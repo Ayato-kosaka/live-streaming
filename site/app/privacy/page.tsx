@@ -233,7 +233,7 @@ function Japanese() {
       </Panel>
 
       <Panel>
-        <h2>投げ銭をしたとき、何を保存するか</h2>
+        <h2>投げ銭で保存するもの</h2>
         <p>
           投げ銭の支払いは、Stripe（決済の会社）の支払いの画面で行います。支払いが済むと、1回ごとに、次のものを Google の Firebase（Google Cloud）のデータベースに保存します。
         </p>
@@ -291,12 +291,14 @@ function Japanese() {
         <h2>Stripe と Google に渡るもの</h2>
         <ul>
           <li>
-            Stripe（投げ銭の支払い） … 支払いの画面で入力したもの（カードの情報など）と、額・アカウントの ID・チャンネルID・名前・メッセージ。
+            Stripe（投げ銭の支払い） … 支払いの画面で入力したもの（カードの情報など）と、額・アカウントの ID・チャンネルID・名前・メッセージ。扱いは
             <Out href={STRIPE_PRIVACY}>Stripe のプライバシーポリシー</Out>
+            のとおりです
           </li>
           <li>
-            Google（ログイン・データの置き場・YouTube） … ログインのときの Google アカウントの基本の情報と、上の「何を保存するか」「投げ銭をしたとき、何を保存するか」のもの（Firebase・Google Cloud の上に置きます）。投げ銭の配信のチャットの1行は、YouTube に書きます。
+            Google（ログイン・データの置き場・YouTube） … ログインのときの Google アカウントの基本の情報と、上の「何を保存するか」「投げ銭で保存するもの」（Firebase・Google Cloud の上に置きます）。投げ銭の配信のチャットの1行は、YouTube に書きます。扱いは
             <Out href={GOOGLE_PRIVACY}>Google のプライバシーポリシー</Out>
+            のとおりです
           </li>
         </ul>
       </Panel>
@@ -476,7 +478,7 @@ function English() {
       </Panel>
 
       <Panel>
-        <h2>What we store when you send a tip</h2>
+        <h2>What we store for a tip</h2>
         <p>
           Tips are paid on the checkout page of Stripe (our payment provider). When a payment is completed, we store
           the following for each tip in Google&rsquo;s Firebase (Google Cloud) database:
@@ -565,8 +567,7 @@ function English() {
           </li>
           <li>
             Google (sign-in, where we store data, and YouTube): your Google account&rsquo;s basic profile at sign-in,
-            and everything listed under &ldquo;What we store&rdquo; and &ldquo;What we store when you send a
-            tip&rdquo; (kept on Firebase and Google Cloud). The live chat message for a tip is posted on YouTube.{" "}
+            and everything listed under &ldquo;What we store&rdquo; and &ldquo;What we store for a tip&rdquo; (kept on Firebase and Google Cloud). The live chat message for a tip is posted on YouTube.{" "}
             <Out href={GOOGLE_PRIVACY}>Google Privacy Policy</Out>
           </li>
         </ul>
