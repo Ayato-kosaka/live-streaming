@@ -1,0 +1,63 @@
+/* 特定商取引法に基づく表記。**欄と中身の表を1枚**置くだけの紙。
+
+   柱は 640px。`/privacy`（`privacy.css`）は文を読む面なので 45字で 506px に切ったが、
+   ここは左に欄の名前（いちばん長い「商品代金以外の必要料金」が 11字）を取るぶん広げる。
+   右の中身は PC で1行 30字前後になる。
+
+   欄の並びは、払う前の最終確認の1枚（`app/tip/tip.css` の `.tip-slip`）と同じ形
+   （罫線で区切り、欄の名前は小さく茶色、中身は本文の字）。同じ投げ銭の条件を言う紙なので、
+   見た目を揃える（`docs/island-standards.md` 33.6）。
+
+   **狭い画面は、欄の名前を上に置いて縦に積む。** 390px で左右に割ると、
+   中身の列が 12字ほどになって、1つの欄が5〜6行に折れる。 */
+.tks {
+  max-width: 640px;
+  margin-inline: auto;
+}
+.tks-rows { margin: 0; }
+.tks-rows > div {
+  display: grid;
+  gap: var(--sp-1);
+  padding: var(--sp-3) 0;
+  border-top: 1px solid color-mix(in srgb, var(--rule) 60%, transparent);
+}
+.tks-rows > div:first-child { border-top: 0; padding-top: 0; }
+.tks-rows dt {
+  font-size: var(--fs-note);
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.tks-rows dd {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.8;
+  color: var(--ink);
+  /* メールアドレスは 22字つづきの1語。いちばん狭いところで列から出ないように */
+  overflow-wrap: anywhere;
+}
+@media (min-width: 560px) {
+  .tks-rows > div {
+    grid-template-columns: 11.5em minmax(0, 1fr);
+    gap: var(--sp-3);
+    align-items: baseline;
+  }
+}
+
+/* 宛先。**文の中を流れる行き先**なので板にしない（`privacy.css` の `.ppol :is(p, li) > a` と同じ手）。
+   インラインの上下 padding は行の箱を押し広げないので、行送りは動かない */
+.tks-rows dd > a {
+  padding-block: var(--tap-inline);
+  position: relative;
+}
+
+/* 呼び名の断り。表の外に1行 */
+.tks-note {
+  margin: var(--sp-4) 0 0;
+  padding-top: var(--sp-3);
+  border-top: 1px dashed color-mix(in srgb, var(--rule) 60%, transparent);
+  font-size: var(--fs-note);
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--ink-2);
+}

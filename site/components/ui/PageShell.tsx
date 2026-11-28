@@ -197,6 +197,10 @@ export function IslandFooter() {
         </a>
       )}
       <Link href="/privacy" prefetch={false} className="ifoot-privacy">プライバシーポリシー</Link>
+      {/* 特商法の表記（#1469）。**島の全部の面の足もとに置く**——Stripe の審査は「ヘッダーかフッターから
+          特商法のページへ」を見る。字は面の題と同じ（Stripe の手引きが題に求める字）。
+          道は種類の表から引く（M-6） */}
+      <Link href={hrefOf("/tokushoho")} prefetch={false} className="ifoot-privacy">特定商取引法に基づく表記</Link>
     </footer>
   );
 }
