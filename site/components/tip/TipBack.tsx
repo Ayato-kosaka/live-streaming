@@ -47,27 +47,36 @@ export function TipBackView({
         </p>
       </div>
       <div className="tip-done-go">
-        {view === "recorded" && (
+        {wait ? (
+          /* 答えを待つあいだは、押しどころの形の薄い板（`docs/island-design.md` 4章「読み込み中」）。
+             答えが来ても下が跳ねない */
+          <div className="wait tip-go-wait" aria-hidden>
+            <span />
+            <span />
+          </div>
+        ) : (
           <>
-            {/* 打ちかけは、届いたと答えが来たときに捨ててある（次は空の紙から） */}
-            <Link prefetch={false} href="/tip" className="blank-go">
-              もう一回なげる
-            </Link>
+            {view === "recorded" && (
+              /* 打ちかけは、届いたと答えが来たときに捨ててある（次は空の紙から） */
+              <Link prefetch={false} href="/tip" className="blank-go">
+                もう一回なげる
+              </Link>
+            )}
+            {view === "unknown" && (
+              <button type="button" className="blank-go tip-ask" onClick={onAsk} disabled={asking}>
+                {asking ? "確認しています…" : "確認する"}
+              </button>
+            )}
+            {view === "notpaid" && (
+              /* 打ちかけは残っている。入力の紙で、そのまま払い直せる */
+              <Link prefetch={false} href="/tip" replace className="blank-go">
+                入力にもどる
+              </Link>
+            )}
             <Link prefetch={false} href="/" className="tip-back">
               島へもどる
             </Link>
           </>
-        )}
-        {view === "unknown" && (
-          <button type="button" className="bbtn tip-go" onClick={onAsk} disabled={asking}>
-            {asking ? "確認しています…" : "確認する"}
-          </button>
-        )}
-        {view === "notpaid" && (
-          /* 打ちかけは残っている。入力の紙で、そのまま払い直せる */
-          <Link prefetch={false} href="/tip" replace className="blank-go">
-            入力にもどる
-          </Link>
         )}
       </div>
     </section>
