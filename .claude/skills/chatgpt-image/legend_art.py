@@ -10,7 +10,23 @@
     python3 .claude/skills/chatgpt-image/legend_art.py <企画> finalize --work <スクラッチ>
     python3 .claude/skills/chatgpt-image/legend_art.py <企画> sheet  --work <スクラッチ>
 
-品は `cover` `map` `dish:<id>`。終了コード: 0=通った / 1=落ちた / 2=見るものが無い。
+**ワンキック（ふつうはこの2行だけ）:**
+
+    python3 .claude/skills/chatgpt-image/legend_art.py <企画> kick --work <スクラッチ> [--only 品…] [--tries 3]
+    python3 .claude/skills/chatgpt-image/legend_art.py <企画> take --work <スクラッチ> --wait   # run_in_background で
+
+- `kick` は描けていない品を全部 EC2 に送り、`ec2-queue hold chatgpt -- legend_art.py ec2-batch …` を EC2 の上で
+  こちらの手を離れて回す（札を持つあいだ EC2 は止まらず、終われば `idle_stop.sh` が30分で止める）。**もう一度蹴っても
+  続きから**（EC2 に描けている品は、頼んだ文が同じなら描かない。違えば止まる＝頼み書きの `v` を上げる。回っている最中なら何もしない）
+- `ec2-batch`（EC2 の上）は ChatGPT との接続が切れたら（WebSocket の時間切れ・Chrome の落ち）Chrome を落として繋ぎ直し、
+  同じ品を `--reconnect` 回まで試し直す。品ごとの試しは `--tries` 回まで。ログイン切れ・プロジェクトの外・繋ぎ直しても
+  3品続けて繋がらない、は止まって `STOP` に理由を書く（パスワードは打たない）
+- `take` は EC2 から持ち帰り → `site/public/legends/<企画>/`（`dishes/<id>.webp`・`cover.webp`・`map.webp`・`manifest.json`）
+  に焼き → 描けた料理を縮めて番号つきで並べた1枚（`<スクラッチ>/sheet-tone.png`）まで。`--wait` は一括が終わるまで
+  `--every` 秒ごとに1回だけ聞き（`--limit` 秒で 3 を返す。もう一度 `take --wait`）、EC2 の上の一括が死んでいたら
+  （再起動など）`kick` し直す（2回まで）
+
+品は `cover` `map` `dish:<id>`。終了コード: 0=通った / 1=落ちた / 2=見るものが無い / 3=まだ回っている（`take --wait` の上限）。
 注文書（`art_order.json`）と材料（`book.json`）がまだ master に無い日は `--order` `--book` で道を渡す。
 
 ## なぜ `guide_art.py` と分けたか
@@ -358,7 +374,7 @@ def run(spec, order, root, work, only=None, all_=False) -> int:
              + " ".join(f"{a} {b}" for a, b in conv) + "\n" if conv else "") +
           f"rm -f {D}/DONE-jobs.json\n"
           f"nohup {ga.QUEUE} hold chatgpt --who {who(spec)} --purpose 'legend art {spec['_slug']} {len(jobs)}' "
-          f"--wait 14400 -- python3 {ga.EC2_TOOLS}/guide_art.py batch {D}/jobs.json {D} > {D}/log-jobs.txt 2>&1 &\n"
+          f"--wait 21600 -- python3 {ga.EC2_TOOLS}/guide_art.py batch {D}/jobs.json {D} > {D}/log-jobs.txt 2>&1 &\n"
           f"sleep 8\n{ga.QUEUE} list 2>&1 | tail -4\ntail -3 {D}/log-jobs.txt\n")
     st, out = e.run(sh, 300, quiet=True)
     if "STALE:" in out:
@@ -439,6 +455,210 @@ def fetch(spec, order, root, work, only=None) -> int:
     tar.unlink()
     print(f"持ち帰った {m.group(1)}件 → {raw}")
     return 0
+
+
+# ---------------------------------------------------------------- ワンキック（EC2 の上の一括と、蹴る・取り込む）
+
+# 接続が切れた印（品のせいではない）。WebSocket の時間切れ（2026-11-25 19:51 UTC の再起動で7件これで落ちた）・
+# Chrome が落ちて繋がらない。ほかのセッションが ChatGPT の鍵を持っている（Busy）は Chrome を落とさずに待つ
+CONN = ("WebSocket", "ConnectionRefused", "ConnectionReset", "BrokenPipe", "RemoteDisconnected", "URLError",
+        "Connection refused", "Connection reset")
+STOP_WORDS = ("ログイン", "プロジェクト", "接続が戻らない")
+
+
+def ec2_batch(jobs_path: str, D: str, tries: int = 3, reconnect: int = 3, make=None, down=None, nap=time.sleep) -> int:
+    """**EC2 の上で回る一括。** `guide_art.batch` を1周ずつ（rounds=1）回し、品ごとに `tries` 回まで試す。
+    接続が切れたら Chrome を落とし（次の `fresh()` が起こし直す）、同じ品を `reconnect` 回まで試し直す。
+    繋ぎ直しても繋がらない品が3つ続いたら、残りを回さずに止める。止めた理由は `<D>/STOP`、最後に `<D>/DONE-jobs.json`"""
+    if make is None:
+        sys.path.insert(0, ga.EC2_TOOLS)
+        from chatgpt_image import make  # noqa: E402
+    if down is None:
+        def down():
+            from cdp import down as d
+            d("chatgpt")
+    jobs = json.loads(Path(jobs_path).read_text(encoding="utf-8"))
+    done, stopf, inner = Path(D) / "DONE-jobs.json", Path(D) / "STOP", Path(D) / "jobs-round.json"
+    for f in (done, stopf):
+        f.unlink(missing_ok=True)
+    dead = [0]
+
+    def wrapped(prompt, pre, title, files=(), timeout=900):
+        if dead[0] >= 3:
+            raise SystemExit("接続が戻らない（繋ぎ直しても3品続けて繋がらなかった）")
+        for k in range(reconnect + 1):
+            try:
+                r = make(prompt, pre, title, files, timeout=timeout)
+                dead[0] = 0
+                return r
+            except BaseException as e:  # noqa: BLE001
+                busy = type(e).__name__ == "Busy"
+                conn = busy or any(w in repr(e) for w in CONN)
+                if not conn:
+                    raise
+                if k == reconnect:
+                    dead[0] += 1
+                    raise
+                print(f"{time.strftime('%H:%M:%S')} 接続が切れた（{type(e).__name__}）。"
+                      f"{'鍵が空くのを待つ' if busy else 'Chrome を落として繋ぎ直す'}（{k + 1}/{reconnect}）", flush=True)
+                if not busy:
+                    try:
+                        down()
+                    except Exception as e2:  # noqa: BLE001
+                        print(f"  Chrome を落とせなかった: {e2!r}"[:200], flush=True)
+                nap(120 if busy else 30 * (k + 1))
+
+    why = None
+    for rnd in range(tries):
+        left = [j for j in jobs if not os.path.exists(f"{D}/{j['id']}-0.png")]
+        if not left:
+            break
+        print(f"{time.strftime('%H:%M:%S')} {rnd + 1}周目: 残り {len(left)}", flush=True)
+        inner.write_text(json.dumps(left, ensure_ascii=False), encoding="utf-8")
+        st = ga.batch(str(inner), D, make=wrapped, rounds=1)
+        why = next((st[j["id"]]["error"] for j in left
+                    if any(w in str(st.get(j["id"], {}).get("error", "")) for w in STOP_WORDS)), None)
+        if why:
+            stopf.write_text(why[:400], encoding="utf-8")
+            print(f"止めた: {why[:200]}", flush=True)
+            break
+    n = sum(os.path.exists(f"{D}/{j['id']}-0.png") for j in jobs)
+    print(f"{time.strftime('%H:%M:%S')} 描けた {n}/{len(jobs)}", flush=True)
+    done.write_text(time.strftime("%Y-%m-%dT%H:%M:%S"))
+    return 0 if n == len(jobs) else 1
+
+
+# EC2 の上で、送った頼みと前の頼みを比べる。同じ id の絵が在って頼んだ文が違えば STALE（描き直しは v を上げる）。
+# 文が同じなら続きから（描かずに使う）。描けていない品の前の様子は消す（status で「まだ」に戻す）
+KICK_PY = r"""
+import hashlib, json, os, sys
+D, trust = sys.argv[1], sys.argv[2] == "1"
+new = json.load(open(D + "/jobs-new.json"))
+sha = lambda t: hashlib.sha1(t.encode()).hexdigest()
+known = json.load(open(D + "/prompts.json")) if os.path.exists(D + "/prompts.json") else {}
+if os.path.exists(D + "/jobs.json"):
+    for j in json.load(open(D + "/jobs.json")):
+        known.setdefault(j["id"], sha(j["prompt"]))
+has = lambda i: os.path.exists(f"{D}/{i}-0.png")
+stale = [j["id"] for j in new if has(j["id"]) and known.get(j["id"], sha(j["prompt"]) if trust else None) != sha(j["prompt"])]
+if stale:
+    print("STALE: " + " ".join(stale)); sys.exit(0)
+for j in new:
+    known[j["id"]] = sha(j["prompt"])
+json.dump(known, open(D + "/prompts.json", "w"))
+os.replace(D + "/jobs-new.json", D + "/jobs.json")
+st = json.load(open(D + "/status.json")) if os.path.exists(D + "/status.json") else {}
+json.dump({k: v for k, v in st.items() if has(k)}, open(D + "/status.json", "w"), ensure_ascii=False)
+print("RESUME", sum(has(j["id"]) for j in new), len(new))
+"""
+
+
+def kick(spec, order, root, work, only=None, all_=False, tries=3, trust_old=False) -> int:
+    """描けていない品を全部送り、EC2 の上で `ec2-queue hold chatgpt -- legend_art.py ec2-batch` を起こして手を離す"""
+    picked = select(spec, order, root, work, only, all_)
+    for s in picked:
+        if s.get("later"):
+            print(f"後回し {s['slot']}: {s['later']}")
+    jobs = [{"id": s["id"], "prompt": s["prompt"], "title": s["title"], "files": [r for _, r in s["files"]]}
+            for s in picked if not s.get("later")]
+    if not jobs:
+        print("送る品が無い（manifest に全部ある。描き直しは頼み書きの v を上げて --only で）")
+        return 0
+    e = ga.ec2()
+    D = spec["ec2_dir"]
+    work.mkdir(parents=True, exist_ok=True)
+    jf = work / "jobs.json"
+    jf.write_text(json.dumps(jobs, ensure_ascii=False, indent=1), encoding="utf-8")
+    e.ensure_running()
+    st, out = e.run(ALIVE_SH.format(D=D), 60, quiet=True)
+    if out.strip().startswith("ALIVE"):
+        print("EC2 の上で一括がもう回っている（札を待っているのも含む）。何もしない")
+        return 0
+    for f in (HERE.parent / "ec2-chrome" / "cdp.py", HERE.parent / "chatgpt" / "chatgpt.py", HERE / "chatgpt_image.py",
+              HERE / "guide_art.py", HERE / "legend_art.py"):
+        e.put(str(f), f"{ga.EC2_TOOLS}/{f.name}")
+    conv, sent = [], set()
+    for s in picked:
+        for local, remote in ([] if s.get("later") else s["files"]):
+            if remote in sent:
+                continue
+            sent.add(remote)
+            if remote.endswith(".png") and local.endswith(".webp"):
+                e.put(local, remote[:-4] + ".webp")
+                conv.append((remote[:-4] + ".webp", remote))
+            else:
+                e.put(local, remote)
+    e.put(str(jf), f"{D}/jobs-new.json")
+    sh = (f"mkdir -p {D}/in\n"
+          + (f"python3 -c 'import sys; from PIL import Image; a=sys.argv[1:]; "
+             f"[Image.open(a[i]).convert(\"RGB\").save(a[i+1]) for i in range(0, len(a), 2)]' "
+             + " ".join(f"{a} {b}" for a, b in conv) + "\n" if conv else "")
+          + f"R=$(python3 - {D} {1 if trust_old else 0} <<'PY'\n{KICK_PY}\nPY\n)\necho \"$R\"\n"
+          f"case \"$R\" in STALE*) exit 0;; esac\nrm -f {D}/DONE-jobs.json {D}/STOP\n"
+          f"nohup {ga.QUEUE} hold chatgpt --who {who(spec)} --purpose 'legend art {spec['_slug']} {len(jobs)}' "
+          f"--wait 21600 -- python3 {ga.EC2_TOOLS}/legend_art.py ec2-batch {D}/jobs.json {D} --tries {tries} "
+          f"> {D}/log-jobs.txt 2>&1 &\n"
+          f"sleep 8\n{ga.QUEUE} list 2>&1 | tail -4\ntail -3 {D}/log-jobs.txt\n")
+    st, out = e.run(sh, 300, quiet=True)
+    if "STALE:" in out:
+        print(f"蹴らなかった: EC2 に前の頼みで描いた絵が在る品 {out.split('STALE:', 1)[1].split()[:20]}。"
+              "頼み書きの v を上げてもう一度（前の頼みが分からないだけなら --trust-old）")
+        return 1
+    print(out.strip()[-600:])
+    m = re.search(r"RESUME (\d+) (\d+)", out)
+    print(f"蹴った {len(jobs)}件（うち EC2 に描けている {m.group(1) if m else '?'}件は描かない。1件 1.5〜5分）。"
+          f"取り込むのは `take --work {work} --wait` を run_in_background で")
+    return 0 if st == "Success" else 1
+
+
+# 札を待っているあいだも cmdline は同じ（ec2-queue hold がコマンドに成り代わる）ので、待ちも「回っている」に数える
+ALIVE_SH = ("pgrep -f 'legend_art.py ec2-batch {D}/' >/dev/null && echo ALIVE || echo DEAD\n"
+            "head -c 300 {D}/STOP 2>/dev/null | tr '\\n' ' '; echo\n")
+
+
+def wait_done(spec, order, root, work, every: int, limit: int, rekick: int = 2) -> int:
+    """裏の待ち。`every` 秒ごとに1回だけ聞き、一括が終われば 0。EC2 の上の一括が死んでいれば蹴り直す（`rekick` 回まで）"""
+    end, kicked, D = time.time() + limit, 0, spec["ec2_dir"]
+    while True:
+        alive, head, ok, n, stop = False, "?", 0, 0, ""
+        try:
+            if ga.ec2().state() != "running":
+                head = "STOPPED"
+            else:
+                st, out = ga.ec2().run(ALIVE_SH.format(D=D) + f"python3 - {D} <<'PY'\n{ga.STATUS_PY}\nPY\n", 90, quiet=True)
+                lines = out.strip("\n").splitlines()
+                if len(lines) > 2 and lines[2] in ("DONE", "RUNNING"):
+                    alive, stop, head = lines[0] == "ALIVE", lines[1].strip(), lines[2]
+                    rows = [ln.split(" ", 2) for ln in lines[3:]]
+                    ok, n = sum(1 for x in rows if x[1] == "ok"), len(rows)
+        except BaseException as e:  # noqa: BLE001 — 1回聞けなくても待ちは続ける
+            print(f"聞けなかった: {e!r}"[:200], flush=True)
+        if head == "DONE" and not alive or (n and ok >= n):
+            print(f"一括が終わった: 描けた {ok}/{n}" + (f"・止めた理由: {stop}" if stop else ""))
+            return 0
+        if head in ("RUNNING", "STOPPED") and not alive:
+            if kicked >= rekick:
+                print(f"一括が回っていない（再起動など）。蹴り直しは {rekick}回まで。描けた {ok}/{n}")
+                return 1
+            kicked += 1
+            print(f"{time.strftime('%H:%M:%S')} 一括が回っていない（再起動など）。続きから蹴り直す（{kicked}/{rekick}）", flush=True)
+            kick(spec, order, root, work)
+        if time.time() > end:
+            print(f"まだ回っている: 描けた {ok}/{n}（もう一度 take --wait）")
+            return 3
+        time.sleep(every)
+
+
+def take(spec, order, book, root, work, wait_: bool, every: int, limit: int) -> int:
+    """持ち帰る → 置き場に焼く → 縮めて並べた1枚、までを1本で"""
+    if wait_:
+        r = wait_done(spec, order, root, work, every, limit)
+        if r:
+            return r
+    if fetch(spec, order, root, work) == 1:
+        return 1
+    finalize(spec, order, book, root, work)
+    return sheet(spec, order, root, work, check=False)
 
 
 # ---------------------------------------------------------------- 焼く
@@ -658,8 +878,9 @@ def ref_url(ref: str) -> str | None:
     return re.sub(r"/(\d+)px-", "/330px-", t) if t else None
 
 
-def sheet(spec, order, root, work, only=None) -> int:
-    """`sheet-tone.png`（描いた100枚を縮めて10列に並べた1枚）と、`sheet-check-<n>.png`（20品ずつ、Wikipedia の写真｜描いた絵）"""
+def sheet(spec, order, root, work, only=None, check=True) -> int:
+    """`sheet-tone.png`（描いた100枚を縮めて10列に並べ、左上に注文書の順の番号）と、`check` なら
+    `sheet-check-<n>.png`（10品ずつ、Wikipedia の写真｜描いた絵）"""
     from PIL import Image, ImageDraw, ImageFont
     out = out_dir(spec, root)
     ds = [d for d in order["dishes"] if (out / "dishes" / f"{d['id']}.webp").is_file()
@@ -669,10 +890,18 @@ def sheet(spec, order, root, work, only=None) -> int:
         return 2
     c, per = 150, 10
     tone = Image.new("RGB", (per * c, ((len(ds) + per - 1) // per) * c), (238, 232, 210))
+    td = ImageDraw.Draw(tone)
+    fn = ImageFont.truetype(str(gl().font("Bold")), 15)
+    no = {d["id"]: k + 1 for k, d in enumerate(order["dishes"])}
     for i, d in enumerate(ds):
-        tone.paste(Image.open(out / "dishes" / f"{d['id']}.webp").convert("RGB").resize((c - 4, c - 4), Image.LANCZOS),
-                   ((i % per) * c + 2, (i // per) * c + 2))
+        x, y = (i % per) * c + 2, (i // per) * c + 2
+        tone.paste(Image.open(out / "dishes" / f"{d['id']}.webp").convert("RGB").resize((c - 4, c - 4), Image.LANCZOS), (x, y))
+        td.rectangle((x, y, x + 30, y + 19), fill=(255, 255, 255))
+        td.text((x + 3, y + 1), str(no[d["id"]]), font=fn, fill=(60, 40, 20))
     tone.save(work / "sheet-tone.png")
+    if not check:
+        print(f"並べた1枚: {work / 'sheet-tone.png'}（{len(ds)}品。番号は注文書の順）")
+        return 0
     refd = work / "ref"
     refd.mkdir(parents=True, exist_ok=True)
     f = ImageFont.truetype(str(gl().font("Bold")), 18)
@@ -713,9 +942,19 @@ def sheet(spec, order, root, work, only=None) -> int:
 # ---------------------------------------------------------------- 入口
 
 def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["ec2-batch"]:   # EC2 の上（kick が起こす）。頼み書きも注文書も読まない
+        bp = argparse.ArgumentParser(prog="legend_art.py ec2-batch")
+        bp.add_argument("jobs")
+        bp.add_argument("dir")
+        bp.add_argument("--tries", type=int, default=3)
+        bp.add_argument("--reconnect", type=int, default=3)
+        b = bp.parse_args(argv[1:])
+        return ec2_batch(b.jobs, b.dir, b.tries, b.reconnect)
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("slug", help="企画（site/public/legends の下の道）")
-    ap.add_argument("cmd", choices=["plan", "layout", "run", "status", "wait", "fetch", "finalize", "sheet"])
+    ap.add_argument("cmd", choices=["plan", "layout", "run", "kick", "take", "status", "wait", "fetch", "finalize",
+                                    "sheet"])
     ap.add_argument("--only", nargs="*", help="品（cover・map・dish:<id>）か id")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--work")
@@ -725,11 +964,14 @@ def main(argv=None) -> int:
     ap.add_argument("--every", type=int, default=600)
     ap.add_argument("--limit", type=int, default=6 * 3600)
     ap.add_argument("--root", default=str(ROOT))
+    ap.add_argument("--tries", type=int, default=3, help="kick: 品ごとに試す回数の上限")
+    ap.add_argument("--trust-old", action="store_true", help="kick: 前の頼みが分からない EC2 の絵も続きとして使う")
+    ap.add_argument("--wait", action="store_true", help="take: 一括が終わるまで待ってから取り込む")
     a = ap.parse_args(argv)
     root = Path(a.root)
     spec, order, book = load(a.slug, root, a.order, a.book)
     work = Path(a.work) if a.work else None
-    if a.cmd in ("layout", "run", "fetch", "finalize", "sheet") and work is None:
+    if a.cmd in ("layout", "run", "kick", "take", "fetch", "finalize", "sheet") and work is None:
         die(f"{a.cmd} には --work が要る")
     if a.cmd == "plan":
         for s in select(spec, order, root, work, a.only, a.all or not a.only):
@@ -740,6 +982,10 @@ def main(argv=None) -> int:
         return layout(spec, book, work)
     if a.cmd == "run":
         return run(spec, order, root, work, a.only, a.all)
+    if a.cmd == "kick":
+        return kick(spec, order, root, work, a.only, a.all, a.tries, a.trust_old)
+    if a.cmd == "take":
+        return take(spec, order, book, root, work, a.wait, a.every, min(a.limit, 6900) if a.wait else a.limit)
     if a.cmd == "status":
         return status(spec)
     if a.cmd == "wait":
