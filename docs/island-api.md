@@ -528,7 +528,19 @@ OAuth アクセストークン）だけで、口が
   島を開くたびに往復すると割り当てを削る。そのとき `channelId` は
   **触らない**（消しもしない）
 - 確かめが取れなかった回（トークンが腐っている／YouTube が落ちている）も同じ。
-  **区別しない**——どちらでも「確かめられなかった」だけなので、書けば嘘になる
+  **書くか書かないかは区別しない**——どちらでも「確かめられなかった」だけなので、書けば嘘になる
+- **ただし理由は捨てない（#1469）。** `ytToken` が来た回だけ、答えに
+  `link: {ok: true}` か `link: {ok: false, why}` を足す。`why` は5つ:
+  `scope`（同意画面で YouTube のチェックが無い）・`quota`（YouTube の割り当て・混み）・
+  `no-channel`（そのアカウントにチャンネルが無い）・`bad-token`（合言葉が腐っている・
+  **島のクライアントに出た合言葉でない**）・`down`（それ以外）。
+  画面はこれだけを見て、文とボタンを分ける（`site/components/live/SignIn.tsx` の `ChannelFix`）。
+  空の body の回は `link` を返さない
+- **合言葉の発行先を先に見る。** `oauth2.googleapis.com/tokeninfo` の `aud`/`azp` が
+  島の OAuth クライアント（`youtubeOwner.ts` の `ISLAND_CLIENT`）でなければ、YouTube を叩かずに
+  `bad-token`。`mine=true` だけだと、よそのアプリに渡した合言葉で結べた
+- ログは `youtube mine failed <why> <どこで> <状態番号> <理由の英字>` と、うまくいった回の
+  `youtube mine ok` だけ（合言葉・チャンネルID・Google の文面は出さない）
 - 見張り: `functions/selftest/me_channel_selftest.mjs`（対照つき）
 
 ## 8. どねID の紐付け（#190）
@@ -803,6 +815,8 @@ node functions/selftest/api_trust_selftest.mjs --routes
 | `POST /remote` | 席の `owner` と `uid` を取引の中で突き合わせ |
 | `POST /roulette/{席}/…` | 同じ（5本とも `owner !== uid` なら 404） |
 | `POST /fund/replay` | **送られてきた字は1文字も通らない。** 受け取るのは「どの1件か」だけ |
+| `GET /tip/status` | 記録の `uid`、無ければ Stripe の Session の `metadata.uid`（この口が入れた印）を、合言葉の uid と突き合わせ。**違えば、無いときと同じ 404**（13章） |
+| `POST /tip/checkout` | 合言葉の uid と `islandUsers/{uid}.channelId`。**送られてきた `channelId`・名前・uid は見ない**（13章） |
 
 ### 塞いだもの（2と4の答え）
 
@@ -894,10 +908,21 @@ node functions/selftest/api_trust_selftest.mjs
 | --- | --- | --- | --- |
 | `POST` | `/tip/checkout` | ログイン済みで、**YouTube のチャンネルを結んだ人だけ** | Stripe の支払い画面（Checkout Session）を作り、その URL を返す |
 | `POST` | `/stripe/webhook` | **Stripe だけ**（`Stripe-Signature` の署名で見分ける） | 払い終わった知らせを受け、`islandSiteTips` と `islandAlertFeed` に書く。本番の支払いで、そのとき配信していれば、配信のチャットに案内鳥として1行書く（下） |
+| `GET` | `/tip/status?session={Session の ID}` | ログイン済みで、**その支払いを払った本人だけ** | 届いたかを答える。Stripe で払い済みなのに記録が無ければ、知らせと同じ1本で書いてから `recorded` を返す（下「届いたかを確かめる」） |
+| — | 定期実行 `tipReconcile`（毎時17分） | Functions だけ（口ではない） | Stripe と `islandSiteTips` を突き合わせ、知らせが届かなかった1件を書く（下「Stripe と照合する」） |
+
+**払われた1件を書くのは `tip.ts` の `recordPaid` 1本**（決定の記録 0023）。知らせ・確かめの口・照合の3つが同じ取引に入るので、
+どの順に何回来ても1件・豚は1回。どの道で書いたかは `islandSiteTips.via` に残る。
 
 ### `/tip/checkout` が受け取るもの・受け取らないもの
 
-- `body` から読むのは **`yen` と `message` の2つだけ**
+- `body` から読むのは **`yen` と `message` と `attempt` の3つだけ**
+- `attempt` は**1回ぶんの合言葉**（16〜64字の英数字と `-` `_`。画面が「送る」を1回押すごとに作り、連打・送り直しでは同じ字を送る）。
+  Stripe の idempotency key（`tip-checkout-{uid}-{attempt}`）にするので、**同じ合言葉なら支払い画面は1枚。**
+  同じ合言葉で額やメッセージが違えば 409 `{"error":"attempt reused"}`（画面は合言葉を作り直す）。形が違えば 400 `{"error":"bad attempt"}`。
+  無ければ鍵なしで作る（古い画面）
+- 払い終わったあとの戻り先は `/tip?done=1&session={CHECKOUT_SESSION_ID}`（Stripe が Session の ID に置き換える）。
+  画面は `session` で `GET /tip/status` に聞いてから「届いた」を出す
 - **名前は送らせない。** アラートに出す名前は、口が `islandUsers/{uid}.channelId` のチャンネル名を引く（スパチャと同じ）。
   `channelId` を送ってきても見ない（7章「チャンネルを名乗らせない」と同じ）
 - `yen` は整数で ¥100 以上。**1回の上限は置かない**（Doneru も上限なし。あやと 2026-11-23「上限はなくていいですよ」）。守りとして Stripe の1回の上限（¥99,999,999）だけを持つ。外れたら 400
@@ -913,8 +938,61 @@ node functions/selftest/api_trust_selftest.mjs
 - **署名が合わなければ 400 で断り、1バイトも書かない。** 本文は署名を確かめる前に JSON にしない（生の本文で確かめる）
 - **額は Stripe が知らせてきた額だけを使う。** 支払い画面を作るときに画面から来た額は使わない
 - **同じ知らせが何度来ても1件**（書類IDが Checkout Session の ID）
+- **書けなかったら 503 `{"error":"try again"}` を返す。200 で飲まない。** Stripe は 2xx を受け取るまで3日送り直してくる。
+  取引の途中で落ちたなら何も入っていないし、書いた直後に落ちたなら送り直しは `already`（二重にならない）。
+  返金・払い戻し請求を書くのが落ちたときも同じ
+- 受ける知らせの種類は5つ:
+
+  | 種類 | 扱い（ログの札） |
+  | --- | --- |
+  | `checkout.session.completed` | `payment_status` が `paid` なら書く（`written` / `already`）。`unpaid`（後から確定する支払いのまだ）は書かない（`processing`） |
+  | `checkout.session.async_payment_succeeded` | 後から確定する支払いが払い終わった。**completed の払い済みと同じ道で書く** |
+  | `checkout.session.async_payment_failed` | 後から確定する支払いが落ちた。**書かない**（「失敗」の行も作らない。`failed`） |
+  | `charge.refunded`（全額だけ） | `status` を `refunded` に |
+  | `charge.dispute.created` | `status` を `disputed` に |
 - **`livemode` が偽（テスト環境）なら、テスト用の合言葉の `islandAlertFeed` にだけ書く。** 台帳・貯金箱・本番のアラートに入れない
 - 返金（`charge.refunded`）と払い戻し請求（`charge.dispute.created`）は、`islandSiteTips.status` を直す。アラートには出さない
+
+### 届いたかを確かめる（`GET /tip/status`。決定の記録 0023）
+
+払ったあとに戻ってきた画面が、**記録に入ったことを確かめてから**「届いた」を出すための口。
+
+- ログイン必須（無ければ 401）。**答えるのは払った本人だけ**: 記録があれば `islandSiteTips.uid`、無ければ Stripe の Session の
+  `metadata.uid`（この口が支払い画面に入れた印。鍵で引くので言い値ではない）が、呼んだ人の uid と同じとき
+- **よその人の支払い・でたらめの ID・形の違う ID・`session` なしは、どれも同じ 404 `{"error":"not found"}`。** 記録が在るかどうかを渡さない。書かない
+- 返すのは `{"state": …, "yen": …}` の2つだけ。額は Stripe の額（記録の `amount` か Session の `amount_total`）。聞く側が額を付けても見ない
+
+| Stripe の Session | 支払い（PaymentIntent） | `state` | 書くか |
+| --- | --- | --- | --- |
+| 記録が在る | — | `recorded` | 書かない（Stripe も引かない） |
+| `complete` かつ `paid` | — | `recorded` | **記録が無ければ `recordPaid` で書く。アラートとチャットも鳴らす**（払った直後の画面なので。あとの知らせは `already`） |
+| `complete` かつ `unpaid` | `processing`・`requires_action` | `processing` | 書かない |
+| `complete` かつ `unpaid` | `requires_payment_method`・`canceled` | `failed` | 書かない |
+| `expired` | — | `expired` | 書かない |
+| `open` | — | `unpaid` | 書かない |
+
+- Stripe を引くのは、記録が無いときだけ。1人1日300回まで（`takeQuota` の `tipstatus`。超えたら 429）
+- Stripe に届かない・書くのが落ちた → 503（画面は聞き直せばよい）
+- 確かめは `functions/selftest/tip_selftest.mjs` の9章
+
+### Stripe と照合する（定期実行 `tipReconcile`。決定の記録 0023）
+
+**知らせ（Webhook）だけに頼らない。** 毎時17分に、Stripe の「Session を作ってから7日以内・`complete`・島の印つき・払い済み」を全部引き
+（100件ずつ、上限20ページ）、`islandSiteTips` と1件ずつ合わせる。中身は `functions/src/tipReconcile.ts`。
+
+| 見つけたもの | すること |
+| --- | --- |
+| 記録が無い | **`recordPaid` で書く（`via: reconcile`）。アラートもチャットも鳴らさない。** 豚には1回だけ足す |
+| 記録が無いが、払ってから30分より新しい | **触らない**（知らせと確かめの口に任せる） |
+| 額・本番かどうか・返金の状態が食い違う | **直さない。** 札に残す |
+| 島の印はあるのに欄が欠けている・書くのがしくじった | 札に残す（しくじりは次の回にもう一度） |
+
+- 結果は札 `islandFundHealth/tipReconcile` 1枚（`docs/island-db.md`）。**数と Stripe の ID の頭（16字）だけ。** 名前・メッセージ・uid・額は書かない
+- 札は `python/tip_watch.py`（`.github/workflows/tip_watch.yml`）が issue 1本に映す（札 `tip-watch`）。
+  書けなかったもの・食い違いがあればあやとを呼ぶ。照合が書いたもの（知らせが届いていない）・札が3時間より古い・見られなかったときも開く。
+  何も無ければ閉じる（`docs/island-tickets.md`「全部には入れない」）
+- 照合は Stripe の鍵の環境（いまはテスト）の Session だけを見る。テストの Session は `livemode: false` で書き、豚にも台帳にも入れない
+- 確かめは `functions/selftest/tip_selftest.mjs` の11章と `python/tip_watch_selftest.py`
 
 ### 配信のチャットに書く（決定の記録 0019）
 
@@ -939,6 +1017,8 @@ node functions/selftest/api_trust_selftest.mjs
 | 配信していない | **書かない。あとからまとめもしない** | `not-live`（info） | 200 |
 | テストの支払い（`livemode` が偽） | 書かない。配信も探さない | 出さない | 200 |
 | Stripe の再送（`already`） | 書かない | 出さない | 200 |
+| 確かめの口（`GET /tip/status`）が先に書いた | 確かめの口が1回書く（あとの知らせは `already` で書かない） | `said` など | 確かめの口は 200 |
+| 照合（`tipReconcile`）が書いた | **書かない**（知らせない札） | 出さない | — |
 | 案内鳥の鍵（`YOUTUBE_GUIDE_REFRESH_TOKEN`）が無い | 書かない。配信も探さない | `no-key`（warn）を1行 | 200 |
 | YouTube が断った | 書き直さない | `failed (403 forbidden)` の形。状態番号と理由の札だけ（warn） | 200 |
 | YouTube が `TIP_CHAT_WAIT_MS`（4秒）で返ってこない | 待たずに返す | `timeout`（warn） | 200 |

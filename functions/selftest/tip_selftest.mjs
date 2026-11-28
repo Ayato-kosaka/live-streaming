@@ -43,8 +43,26 @@
  * | `chatwho` | 書くのにあやとの鍵を使う | 配信中・本番 |
  * | `chatcatch` | YouTube が投げたものを飲まない | 例外でも 200 |
  * | `chatcap` | 待つ上限を外す | 上限まで |
+ * | `tx5xx` | 書けなかった知らせに 200 を返す（飲む） | DB の一時的な失敗・書いた直後に落ちる・返金が落ちる |
+ * | `async` | 後から確定した知らせ（`async_payment_succeeded`）を受けない | 後から確定（succeeded） |
+ * | `unpaid` | 払われていない Session でも書く | 払われていない知らせ・後から確定の2本 |
+ * | `owner` | `GET /tip/status` で本人かを見ない | 他人の session |
+ * | `statuspaid` | `GET /tip/status` が、払い済みでも書かない | 遅れて届くの2本・聞いて書くのが落ちる・テストの Session・額の改ざん |
+ * | `idem` | 支払い画面に idempotency key を渡さない | 連打の2本 |
+ * | `quiet` | 照合で書いた1件も鳴らす | 届かないの2本・照合の本番とテストの混在 |
+ * | `grace` | 払ったばかりの1件にも照合が触る | 30分より新しい |
+ * | `diff` | 照合が食い違いを見ない | 額が食い違う・札の中身 |
  *
  * `dup` と `ng` も、チャットの足を赤くする（同じ守りに乗っているので）。
+ * `dup` は、送り直し・同時・遅れて届く・照合のあとの知らせも赤くする
+ * （どれも「もう在るか」の1本に乗っている）。
+ *
+ * ## 偽の置き場のしくじり（決定の記録 0023）
+ *
+ * `fail.txFails`（取引が何も書かずに投げる）・`fail.txCrash`（取引が**書き終えて
+ * から**投げる）・`fail.setFails`（取引の外の書き込みが投げる）。取引は1本ずつ
+ * 通す（本物はぶつかった取引をやり直させるので、結果は同じ）。
+ * Stripe の側の Session は `sessions`（`onStripe()` で置く）。
  *
  * 回しかた:
  *
@@ -55,7 +73,7 @@
  * 0=ぜんぶ通った / 1=抜けたものがある / 2=確かめられなかった
  */
 
-import {execFileSync, spawnSync} from "node:child_process";
+import {execFileSync, spawn} from "node:child_process";
 import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
 import {dirname, join} from "node:path";
@@ -109,6 +127,16 @@ let writes = [];
 let hideOnce = "";
 /** 出たログ。**素性が出ていないかを最後に数える。** */
 const logs = [];
+/**
+ * 置き場のしくじりを作る。**DB の一時的な失敗**と**書いた直後に落ちる**の2つ。
+ * 当たるのは **`islandSiteTips` を読む取引だけ**（1日の枠の取引は落とさない）。
+ * txFails: 次の n 回の取引が、何も書かずに投げる（`UNAVAILABLE`）
+ * txCrash: 次の n 回の取引が、**書き終えてから**投げる（書いたのに返事が届かない）
+ * setFails: 次の n 回の `set`（取引の外）が投げる
+ */
+let fail = {txFails: 0, txCrash: 0, setFails: 0};
+const unavailable = () =>
+  Object.assign(new Error("selftest unavailable"), {code: 14});
 
 /** `FieldValue.increment` の印 */
 const INC = Symbol("increment");
@@ -162,6 +190,10 @@ function refOf(col, id) {
       return snapOf(col, id, read(col, id));
     },
     set: async (v, opt) => {
+      if (fail.setFails > 0) {
+        fail.setFails -= 1;
+        throw unavailable();
+      }
       writes.push({col, id});
       seed(col, id, apply(read(col, id), v, !!opt?.merge));
     },
@@ -217,20 +249,49 @@ const fakeDb = {
     return refOf(p.slice(0, i), p.slice(i + 1));
   },
   getAll: async (...refs) => Promise.all(refs.map((r) => r.get())),
-  runTransaction: async (fn) =>
-    fn({
-      get: async (x) => x.get(),
-      set: (r, v, o) => r.set(v, o),
-      update: (r, v) => r.update(v),
-      delete: (r) => r.delete(),
-    }),
+  /* **取引は1本ずつ通す**（本物は、同じ書類に触る取引がぶつかると片方を
+     やり直させるので、結果は1本ずつ通したのと同じになる）。 */
+  runTransaction: (fn) => {
+    const run = txLock.then(async () => {
+      let tips = false;
+      const out = await fn({
+        get: async (x) => {
+          if (String(x.path).startsWith("islandSiteTips/")) {
+            tips = true;
+            if (fail.txFails > 0) {
+              fail.txFails -= 1;
+              throw unavailable();
+            }
+          }
+          return x.get();
+        },
+        set: (r, v, o) => {
+          writes.push({col: r.path.split("/")[0], id: r.id});
+          seed(r.path.split("/")[0], r.id, apply(read(r.path.split("/")[0],
+            r.id), v, !!o?.merge));
+        },
+        update: (r, v) => r.update(v),
+        delete: (r) => r.delete(),
+      });
+      if (tips && fail.txCrash > 0) {
+        fail.txCrash -= 1;
+        throw unavailable();
+      }
+      return out;
+    });
+    txLock = run.catch(() => {});
+    return run;
+  },
 };
+/** 取引を1本ずつ通すための鎖 */
+let txLock = Promise.resolve();
 
 /** 合言葉。**ぜんぶ偽の字。** */
 const TOKENS = {
   "tok-ayato": {uid: "uid-ayato", name: "おーなー"},
   "tok-a": {uid: "uid-a", name: "ひとりめ"},
   "tok-b": {uid: "uid-b", name: "ふたりめ"},
+  "tok-c": {uid: "uid-c", name: "さんにんめ"},
 };
 
 const fakeAdmin = {
@@ -278,8 +339,25 @@ const nodeRequire = createRequire(join(FUNCTIONS, "package.json"));
 const RealStripe = nodeRequire("stripe");
 /** 支払い画面を作ったときに渡された中身 */
 let created = [];
+/** 支払い画面を作ったときに渡された idempotency key（無ければ null） */
+let createdKeys = [];
+/** 鍵 → 最初に頼まれた中身と返したもの（**Stripe と同じく、同じ鍵には同じ返事**） */
+let idem = new Map();
 /** 支払いを引きに来たら、しくじるか */
 let retrieveFails = false;
+/**
+ * Stripe の側に在る Session（画面の確かめと照合が引く）。ID → Session。
+ * **偽の字だけ。** 本物の Stripe には1回も届かない。
+ */
+let sessions = new Map();
+/** Session を引く・並べるのが、しくじるか */
+let stripeDown = false;
+/** Session を並べに来た回数・1つ引きに来た回数 */
+let listed = 0;
+let asked = 0;
+
+const stripeRefusal = (type, extra = {}) =>
+  Object.assign(new Error(`selftest ${type}`), {type, ...extra});
 
 /**
  * 窓口の偽物。`new Stripe(key)` の形で作られる。
@@ -287,10 +365,52 @@ let retrieveFails = false;
  */
 function FakeStripe(key) {
   if (!(this instanceof FakeStripe)) return new FakeStripe(key);
-  this.checkout = {sessions: {create: async (p) => {
-    created.push(structuredClone(p));
-    return {id: "cs_test_selftest", url: "https://checkout.invalid/c/pay/x"};
-  }}};
+  this.checkout = {sessions: {
+    create: async (p, opt) => {
+      const k = opt?.idempotencyKey ?? null;
+      createdKeys.push(k);
+      const want = JSON.stringify(p);
+      if (k && idem.has(k)) {
+        const was = idem.get(k);
+        if (was.want !== want) throw stripeRefusal("StripeIdempotencyError");
+        return was.out;
+      }
+      created.push(structuredClone(p));
+      const out = {id: `cs_test_selftest${created.length}`,
+        url: `https://checkout.invalid/c/pay/x${created.length}`};
+      if (k) idem.set(k, {want, out});
+      return out;
+    },
+    retrieve: async (id, opt) => {
+      asked += 1;
+      if (stripeDown) throw stripeRefusal("StripeConnectionError");
+      const s = sessions.get(id);
+      if (!s) {
+        throw stripeRefusal("StripeInvalidRequestError",
+          {code: "resource_missing", statusCode: 404});
+      }
+      const out = structuredClone(s);
+      /* 頼まれたら手数料まで展開する（本物と同じ）。 */
+      if ((opt?.expand ?? []).includes(
+        "payment_intent.latest_charge.balance_transaction")) {
+        out.payment_intent.latest_charge.balance_transaction = {net: 745};
+      }
+      return out;
+    },
+    list: async (p) => {
+      if (stripeDown) throw stripeRefusal("StripeConnectionError");
+      listed += 1;
+      let rows = [...sessions.values()]
+        .filter((s) => s.created >= (p?.created?.gte ?? 0) &&
+          (!p?.status || s.status === p.status))
+        .sort((a, b) => b.created - a.created || (a.id < b.id ? -1 : 1));
+      if (p?.starting_after) {
+        rows = rows.slice(rows.findIndex((s) => s.id === p.starting_after) + 1);
+      }
+      const page = rows.slice(0, p?.limit ?? 10);
+      return {data: structuredClone(page), has_more: rows.length > page.length};
+    },
+  }};
   this.paymentIntents = {retrieve: async () => {
     if (retrieveFails) throw Object.assign(new Error("x"), {type: "Err"});
     return {latest_charge: {balance_transaction: {net: 745}}};
@@ -398,12 +518,12 @@ const BREAKS = {
     ["tip", "if (cur.exists)", "if (false)"]],
   ng: [["tip", "return words.some((w) => m.includes(w));", "return false;"]],
   live: [["tip",
-    "const livemode = event.livemode === true;",
+    "const livemode = o.livemode === true;",
     "const livemode = true;",
   ]],
   chatlive: [["tip",
-    "const chat = livemode ? (0, exports.tipChatLine)(name, yen, shown) : \"\";",
-    "const chat = (0, exports.tipChatLine)(name, yen, shown);",
+    "const chat = livemode && conf ? (0, exports.tipChatLine)(name, yen, shown) : \"\";",
+    "const chat = conf ? (0, exports.tipChatLine)(name, yen, shown) : \"\";",
   ]],
   chatdup: [["tip", "if (outcome === \"written\" && chat)", "if (chat)"]],
   chatkey: [["youtubeClient", "if (!token)\n        return null;", ""]],
@@ -417,12 +537,38 @@ const BREAKS = {
     "",
   ]],
   chatcap: [["tip", "Promise.race([said, late])", "said"]],
+  /* ---- 決定の記録 0023（届かない・遅れる・落ちる） ---- */
+  tx5xx: [["tip",
+    "not written`, codeOf(e));\n            res.status(503).json({ error: \"try again\" });",
+    "not written`, codeOf(e));\n            res.json({ received: true });",
+  ]],
+  async: [["tip",
+    "event.type === \"checkout.session.async_payment_succeeded\"", "false"]],
+  unpaid: [["tip",
+    "if (s.payment_status !== \"paid\")\n        return { outcome: \"unpaid\", chat: \"\" };",
+    "",
+  ]],
+  owner: [["tip", "if (v.uid !== who.uid) {", "if (false) {"],
+    ["tip", "md.src !== exports.TIP_SRC || md.uid !== who.uid",
+      "md.src !== exports.TIP_SRC"]],
+  statuspaid: [["tip", "if (state !== \"paid\") {", "if (true) {"]],
+  idem: [["tip",
+    "idempotencyKey: `tip-checkout-${who.uid}-${attempt}`",
+    "idempotencyKey: undefined",
+  ]],
+  quiet: [["tipReconcile", "notify: false,", "notify: true,"]],
+  grace: [["tipReconcile",
+    "if (now - paidAtOf(s) < exports.RECONCILE_GRACE_MS) {", "if (false) {"]],
+  diff: [["tipReconcile", "const diff = differences(rec, s);",
+    "const diff = [];"]],
 };
 if (BREAK && !BREAKS[BREAK]) blind(`知らない TIP_BREAK: ${BREAK}`);
 /** 当たった細工の数。**読み込みのあとで、全部当たったかを見る** */
 let broke = 0;
 
 let handler = null;
+/** 定期実行（`tipReconcile`）の本体 */
+let scheduled = null;
 const loaded = new Map();
 
 function load(name) {
@@ -445,6 +591,12 @@ function load(name) {
     if (id === "firebase-functions/v2/https") {
       return {onRequest: (_o, h) => {
         handler = h;
+        return h;
+      }};
+    }
+    if (id === "firebase-functions/v2/scheduler") {
+      return {onSchedule: (_o, h) => {
+        if (name === "islandApi") scheduled = h;
         return h;
       }};
     }
@@ -476,6 +628,7 @@ try {
   blind(`lib/islandApi.js を読み込めなかった: ${String(e).slice(0, 300)}`);
 }
 if (typeof handler !== "function") blind("onRequest から本体を取り出せなかった");
+if (typeof scheduled !== "function") blind("onSchedule から照合の本体を取り出せなかった");
 if (BREAK && broke !== BREAKS[BREAK].length) {
   blind(`TIP_BREAK=${BREAK} の細工が ${broke}/${BREAKS[BREAK].length} しか当たらなかった`);
 }
@@ -499,7 +652,14 @@ const CH_B = "UCbbbbbbbbbbbbbbbbbbbbbb";
 function setup() {
   store.clear();
   created = [];
+  createdKeys = [];
+  idem = new Map();
   retrieveFails = false;
+  sessions = new Map();
+  stripeDown = false;
+  listed = 0;
+  asked = 0;
+  fail = {txFails: 0, txCrash: 0, setFails: 0};
   hideOnce = "";
   ytReset();
   process.env.STRIPE_SECRET_KEY = SK;
@@ -511,6 +671,9 @@ function setup() {
     name: "ひとりめ"});
   // チャンネルを結んでいない人
   seed("islandUsers", "uid-b", {name: "ふたりめ"});
+  // よその人（チャンネルを結んである）
+  seed("islandUsers", "uid-c", {channelId: CH_B, handle: "@sanninme",
+    name: "さんにんめ"});
   seed("islandFundConfig", "tip", {testAlertboxId: TEST_KEY,
     ngWords: ["ばかもの", "ＮＧワード"]});
   seed("island", "state", {fund: {box: {superchat: 5000, start: -2000,
@@ -551,7 +714,7 @@ async function call(c) {
     headers,
     body: c.body ?? {},
     rawBody: c.raw,
-    query: {},
+    query: c.query ?? {},
   };
   try {
     await handler(req, res);
@@ -579,7 +742,7 @@ function paidEvent(o = {}) {
   return {
     id: o.evt ?? "evt_selftest_1",
     object: "event",
-    type: "checkout.session.completed",
+    type: o.type ?? "checkout.session.completed",
     livemode,
     created: Math.floor(Date.now() / 1000) - 5,
     data: {object: {
@@ -838,9 +1001,11 @@ console.log("\n# 3. 支払い画面を作る口");
     a?.mode === "payment" && pd.currency === "jpy" && pd.unit_amount === 1000 &&
       pd.product_data?.name === "メッセージをあやとの配信のアラートに出す" &&
       !/寄付|ドネーション/.test(JSON.stringify(a)) &&
-      a.success_url === "https://live-streaming-d3cac.web.app/tip?done=1" &&
+      a.success_url === "https://live-streaming-d3cac.web.app/tip?done=1" +
+        "&session={CHECKOUT_SESSION_ID}" &&
       a.cancel_url === "https://live-streaming-d3cac.web.app/tip" &&
-      b?.success_url === "https://ayato-arigato.com/tip?done=1" &&
+      b?.success_url ===
+        "https://ayato-arigato.com/tip?done=1&session={CHECKOUT_SESSION_ID}" &&
       a.metadata?.src === "island-tip" &&
       a.payment_intent_data?.metadata?.message === "やあ",
     JSON.stringify({mode: a?.mode, success: a?.success_url,
@@ -1102,6 +1267,440 @@ const LINE_1000 =
   console.log(`  待った時間: ${ms}ms（上限 ${CHAT_WAIT}ms）`);
 }
 
+/* ================= 7. 置き場がしくじる・知らせが重なる ================= */
+
+console.log("\n# 7. 置き場がしくじっても、払われた1件は1件で残る（決定の記録 0023）");
+/** その足の、本番の1件ぶんの様子（件数・アラートの seq・豚・チャット） */
+const one = () =>
+  `tips=${count("islandSiteTips")} seq=${feedOf(OWNER_KEY)?.seq} ` +
+  `box=${islandBox()} chat=${yt.inserts.length}`;
+const ONE = "tips=1 seq=1 box=777 chat=1";
+const NONE = "tips=0 seq=undefined box=undefined chat=0";
+const QUIET = "tips=1 seq=undefined box=777 chat=0";
+{
+  setup();
+  fail.txFails = 1;
+  const a = await deliver(paidEvent());
+  const mid = count("islandSiteTips");
+  const b = await deliver(paidEvent());
+  check("DB の一時的な失敗 → 503・何も入らない → Stripe の送り直しで1件",
+    a.code === 503 && a.body?.error === "try again" && mid === 0 &&
+      b.code === 200 && b.body?.outcome === "written" && one() === ONE,
+    `${a.code} ${mid} / ${b.code} ${b.body?.outcome} / ${one()}`);
+}
+{
+  setup();
+  fail.txCrash = 1;
+  const a = await deliver(paidEvent());
+  const mid = count("islandSiteTips");
+  const b = await deliver(paidEvent());
+  /* 1回目は書けたのに返事が届かなかった。**チャットは1回欠ける**
+     （2回書くより1回欠けるほうがよい。決定の記録 0019）が、記録・アラート・豚は1回。 */
+  check("DB に書いた直後に落ちる → 503 → 送り直しは already（二重にならない）",
+    a.code === 503 && mid === 1 && b.code === 200 &&
+      b.body?.outcome === "already" &&
+      one() === "tips=1 seq=1 box=777 chat=0",
+    `${a.code} ${mid} / ${b.code} ${b.body?.outcome} / ${one()}`);
+}
+{
+  setup();
+  const rs = [];
+  for (let i = 0; i < 4; i += 1) rs.push(await deliver(paidEvent()));
+  check("同じ知らせが4回 → 1件・アラート1回・豚1回・チャット1回",
+    rs.every((r) => r.code === 200) &&
+      rs.filter((r) => r.body?.outcome === "written").length === 1 &&
+      one() === ONE,
+    `${rs.map((r) => r.body?.outcome).join(",")} / ${one()}`);
+}
+{
+  setup();
+  const rs = await Promise.all([deliver(paidEvent()), deliver(paidEvent()),
+    deliver(paidEvent())]);
+  check("同じ知らせが同時に3通（本当に並んで）→ 1件・チャット1回",
+    rs.every((r) => r.code === 200) &&
+      rs.filter((r) => r.body?.outcome === "written").length === 1 &&
+      one() === ONE,
+    `${rs.map((r) => r.body?.outcome).join(",")} / ${one()}`);
+}
+{
+  setup();
+  await deliver(paidEvent());
+  fail.setFails = 1;
+  const refund = {id: "evt_r", object: "event", type: "charge.refunded",
+    livemode: true, created: 1, data: {object: {object: "charge", amount: 777,
+      amount_refunded: 777, payment_intent: "pi_selftest_1"}}};
+  const a = await deliver(refund);
+  const mid = read("islandSiteTips", "cs_live_selftest1")?.status;
+  const b = await deliver(refund);
+  check("返金を書くのが落ちる → 503 → 送り直しで status が変わる（豚は動かない）",
+    a.code === 503 && mid === "paid" && b.code === 200 &&
+      read("islandSiteTips", "cs_live_selftest1")?.status === "refunded" &&
+      islandBox() === 777,
+    `${a.code} ${mid} / ${b.code} / box=${islandBox()}`);
+}
+
+/* ================= 8. 後から確定する支払い ================= */
+
+console.log("\n# 8. 後から確定する支払い（PayPay・コンビニなど）");
+{
+  setup();
+  const a = await deliver(paidEvent({status: "unpaid"}));
+  const mid = one();
+  const b = await deliver(paidEvent({evt: "evt_selftest_2",
+    type: "checkout.session.async_payment_succeeded"}));
+  check("完了（まだ）→ 書かない（processing）→ 確定（succeeded）で1件・アラート・豚・チャット1回",
+    a.code === 200 && a.body?.outcome === "processing" && mid === NONE &&
+      yt.lists.length === 1 &&
+      b.code === 200 && b.body?.outcome === "written" && one() === ONE,
+    `${a.body?.outcome} ${mid} / ${b.body?.outcome} ${one()}`);
+}
+{
+  setup();
+  const a = await deliver(paidEvent({status: "unpaid"}));
+  const b = await deliver(paidEvent({evt: "evt_selftest_3", status: "unpaid",
+    type: "checkout.session.async_payment_failed"}));
+  check("完了（まだ）→ 落ちた（failed）→ 0件・アラートも豚もチャットも動かない",
+    a.body?.outcome === "processing" && b.code === 200 &&
+      b.body?.outcome === "failed" && one() === NONE,
+    `${a.body?.outcome} / ${b.body?.outcome} / ${one()}`);
+}
+
+/* ================= 9. 画面の確かめ（GET /tip/status） ================= */
+
+console.log("\n# 9. 払った本人が「届いたか」を聞く（GET /tip/status）");
+/**
+ * Stripe の側に在る Session を1つ置く。**偽の字だけ。**
+ * @param {object} o 変えるところ（paidAgo: 払ってからの ms）
+ * @return {object} 置いた Session
+ */
+function onStripe(o = {}) {
+  const livemode = o.livemode ?? true;
+  const id = o.session ??
+    (livemode ? "cs_live_selftest1" : "cs_test_selftest1");
+  const paidAt = Date.now() - (o.paidAgo ?? 2 * 60 * 60 * 1000);
+  const s = {
+    id, object: "checkout.session", livemode,
+    created: Math.floor((paidAt - 60 * 1000) / 1000),
+    status: o.sstatus ?? "complete",
+    payment_status: o.status ?? "paid",
+    amount_total: o.yen ?? 777,
+    currency: "jpy",
+    metadata: {...MD, ...(o.md ?? {})},
+    payment_intent: {
+      id: o.pi ?? "pi_selftest_1", object: "payment_intent",
+      status: o.pistatus ?? "succeeded",
+      latest_charge: {id: "ch_selftest", object: "charge",
+        created: Math.floor(paidAt / 1000),
+        refunded: !!o.refunded, disputed: !!o.disputed,
+        balance_transaction: "txn_selftest"},
+    },
+  };
+  sessions.set(id, s);
+  return s;
+}
+const ask = (session, token = "tok-a", extra = {}) =>
+  call({method: "GET", path: "/tip/status", token,
+    query: session === undefined ? {...extra} : {session, ...extra}});
+{
+  setup();
+  onStripe({paidAgo: 3000});
+  await deliver(paidEvent());
+  const r = await ask("cs_live_selftest1");
+  check("通常: 知らせのあとに聞く → recorded と額だけ（Stripe は引かない）",
+    r.code === 200 && asked === 0 &&
+      JSON.stringify(r.body) === JSON.stringify({state: "recorded", yen: 777}),
+    `${r.code} asked=${asked} ${JSON.stringify(r.body)}`);
+}
+{
+  /* 払って画面に戻ったのが、知らせより先だった。 */
+  setup();
+  onStripe({paidAgo: 3000});
+  const r = await ask("cs_live_selftest1");
+  const t = read("islandSiteTips", "cs_live_selftest1") ?? {};
+  const mid = one();
+  const late = await deliver(paidEvent());
+  check("Webhook が遅れて届く: 先に聞く → 同じ1本で書いて recorded（Stripe の額・時刻・手数料）",
+    r.code === 200 && r.body?.state === "recorded" && r.body?.yen === 777 &&
+      t.via === "status" && t.amount === 777 && t.settlementAmount === 745 &&
+      Math.abs(t.paidAt - (Date.now() - 3000)) < 2500,
+    `${r.code} ${JSON.stringify(r.body)} via=${t.via} net=${t.settlementAmount}`);
+  check("Webhook が遅れて届く: 遅れた知らせは already（1件・アラート1回・豚1回・チャット1回）",
+    mid === ONE && late.code === 200 && late.body?.outcome === "already" &&
+      one() === ONE,
+    `${mid} / ${late.body?.outcome} / ${one()}`);
+}
+{
+  setup();
+  const seen = [];
+  for (const [o, want] of [
+    [{status: "unpaid", pistatus: "processing"}, "processing"],
+    [{status: "unpaid", pistatus: "requires_action"}, "processing"],
+    [{status: "unpaid", pistatus: "requires_payment_method"}, "failed"],
+    [{status: "unpaid", pistatus: "canceled"}, "failed"],
+    [{sstatus: "expired", status: "unpaid"}, "expired"],
+    [{sstatus: "open", status: "unpaid"}, "unpaid"],
+  ]) {
+    sessions.clear();
+    onStripe(o);
+    const r = await ask("cs_live_selftest1");
+    seen.push(`${want}:${r.code}/${r.body?.state}/${r.body?.yen}`);
+  }
+  check("処理中・落ちた・切れた・まだ → その状態を返すだけ（足さない・完了扱いにしない）",
+    seen.every((x) => {
+      const [want, got] = x.split(":");
+      return got === `200/${want}/777`;
+    }) && one() === NONE,
+    `${seen.join(" ")} / ${one()}`);
+}
+{
+  setup();
+  onStripe({session: "cs_live_only_on_stripe"});
+  await deliver(paidEvent());
+  const body404 = JSON.stringify({error: "not found"});
+  const tries = [
+    ["よその人の記録", await ask("cs_live_selftest1", "tok-c")],
+    ["よその人の Stripe の Session", await ask("cs_live_only_on_stripe", "tok-c")],
+    ["でたらめの Session", await ask("cs_live_nothing_here")],
+    ["形が違う", await ask("../islandSiteTips/x")],
+    ["session なし", await ask(undefined)],
+  ];
+  check("他人の session・でたらめの session → 404（どれも同じ返事・記録の有無を漏らさない・書かない）",
+    tries.every(([, r]) => r.code === 404 &&
+      JSON.stringify(r.body) === body404) &&
+      count("islandSiteTips") === 1 &&
+      !read("islandSiteTips", "cs_live_only_on_stripe"),
+    tries.map(([n, r]) => `${n}:${r.code}`).join(" "));
+}
+{
+  setup();
+  onStripe();
+  const r = await call({method: "GET", path: "/tip/status",
+    query: {session: "cs_live_selftest1"}});
+  stripeDown = true;
+  const d = await ask("cs_live_selftest1");
+  check("未ログイン → 401／Stripe に届かない → 503（どちらも書かない）",
+    r.code === 401 && d.code === 503 && count("islandSiteTips") === 0,
+    `${r.code} / ${d.code}`);
+}
+{
+  setup();
+  onStripe({paidAgo: 3000});
+  fail.txFails = 1;
+  const a = await ask("cs_live_selftest1");
+  const b = await ask("cs_live_selftest1");
+  check("聞いたときに書くのが落ちる → 503 → 聞き直しで recorded（1件）",
+    a.code === 503 && b.code === 200 && b.body?.state === "recorded" &&
+      one() === ONE,
+    `${a.code} / ${b.code} ${b.body?.state} / ${one()}`);
+}
+{
+  setup();
+  onStripe({livemode: false, paidAgo: 3000});
+  const r = await ask("cs_test_selftest1");
+  const t = read("islandSiteTips", "cs_test_selftest1") ?? {};
+  check("本番とテストの混在: テストの Session を聞く → テストの印・テストの1枚だけ・豚もチャットも動かない",
+    r.body?.state === "recorded" && t.livemode === false &&
+      feedOf(TEST_KEY)?.items?.length === 1 &&
+      feedOf(OWNER_KEY) === undefined &&
+      islandBox() === undefined && yt.inserts.length === 0,
+    `${r.body?.state} live=${t.livemode} ${one()}`);
+}
+{
+  /* 聞く側が額を付けてきても見ない。**額は Stripe の Session の値だけ。** */
+  setup();
+  onStripe({yen: 777, paidAgo: 3000});
+  const r = await ask("cs_live_selftest1", "tok-a", {yen: "1", amount: "1"});
+  check("額の改ざん: 聞く側の額は見ない（Stripe の 777 だけ）",
+    r.body?.yen === 777 &&
+      read("islandSiteTips", "cs_live_selftest1")?.amount === 777 &&
+      islandBox() === 777,
+    `${r.body?.yen} / ${islandBox()}`);
+}
+
+/* ================= 10. 支払い画面を2回作らない ================= */
+
+console.log("\n# 10. 連打しても支払い画面は1枚（Stripe の idempotency key）");
+const AT1 = "attempt-selftest-0001";
+const AT2 = "attempt-selftest-0002";
+{
+  setup();
+  const a = await checkout({yen: 500, attempt: AT1});
+  const b = await checkout({yen: 500, attempt: AT1});
+  check("同じ合言葉で2回 → 同じ鍵で頼む・画面は1枚・同じ URL",
+    a.code === 200 && b.code === 200 && a.body?.url === b.body?.url &&
+      created.length === 1 && createdKeys.length === 2 &&
+      createdKeys.every((k) => k === `tip-checkout-uid-a-${AT1}`),
+    `${created.length} ${JSON.stringify(createdKeys)}`);
+}
+{
+  setup();
+  await checkout({yen: 500, attempt: AT1});
+  await checkout({yen: 500, attempt: AT2});
+  await checkout({yen: 500, attempt: AT1}, "tok-c");
+  const re = await checkout({yen: 600, attempt: AT1});
+  const bad = [await checkout({yen: 500, attempt: "short"}),
+    await checkout({yen: 500, attempt: 1234567890123456}),
+    await checkout({yen: 500, attempt: "a/b".repeat(8)})];
+  const none = await checkout({yen: 500});
+  check("合言葉が違う・人が違う → 別の画面／同じ合言葉で別の額 → 409／形が違う → 400／無し → 鍵なし",
+    created.length === 4 && new Set(createdKeys.slice(0, 3)).size === 3 &&
+      re.code === 409 && re.body?.error === "attempt reused" &&
+      bad.every((r) => r.code === 400 && r.body?.error === "bad attempt") &&
+      none.code === 200 && createdKeys[createdKeys.length - 1] === null,
+    `${created.length} ${re.code} ${bad.map((r) => r.code)} ` +
+      `${JSON.stringify(createdKeys)}`);
+}
+
+/* ================= 11. 1時間ごとの照合 ================= */
+
+console.log("\n# 11. 1時間ごとに Stripe と突き合わせる（tipReconcile）");
+const report = () => read("islandFundHealth", "tipReconcile") ?? {};
+{
+  /* 知らせが1通も届かなかった（宛先の設定違い・署名の鍵の入れ替えなど）。 */
+  setup();
+  onStripe();
+  await scheduled();
+  const t = read("islandSiteTips", "cs_live_selftest1") ?? {};
+  const r1 = report();
+  const mid = one();
+  const looked = yt.lists.length;
+  await scheduled();
+  const r2 = report();
+  const late = await deliver(paidEvent());
+  check("Webhook が届かない → 照合で1件（Stripe の額・時刻・手数料）・アラートもチャットも鳴らない・豚は1回",
+    t.via === "reconcile" && t.amount === 777 && t.settlementAmount === 745 &&
+      t.status === "paid" && t.livemode === true &&
+      Math.abs(t.paidAt - (Date.now() - 2 * 60 * 60 * 1000)) < 5000 &&
+      mid === QUIET && looked === 0 &&
+      r1.recoveredNow === 1 && r1.recoveredCount === 1 && r1.ok === true,
+    `via=${t.via} ${mid} now=${r1.recoveredNow}`);
+  check("照合をもう1回・遅れた知らせが来ても → 1件のまま・豚は1回・鳴らない",
+    r2.recoveredNow === 0 && r2.recoveredCount === 1 &&
+      late.body?.outcome === "already" && one() === QUIET,
+    `${r2.recoveredNow}/${r2.recoveredCount} ${late.body?.outcome} ${one()}`);
+}
+{
+  setup();
+  onStripe({paidAgo: 5 * 60 * 1000});
+  await scheduled();
+  check("払って30分より新しい・記録なし → 照合は触らない（知らせと画面の確かめに任せる）",
+    count("islandSiteTips") === 0 && report().fresh === 1 &&
+      report().recoveredNow === 0,
+    `tips=${count("islandSiteTips")} fresh=${report().fresh}`);
+}
+{
+  setup();
+  onStripe({yen: 777});
+  seed("islandSiteTips", "cs_live_selftest1", {livemode: true, amount: 999,
+    status: "paid", uid: "uid-a", via: "webhook"});
+  onStripe({session: "cs_live_selftest_refunded", refunded: true});
+  seed("islandSiteTips", "cs_live_selftest_refunded", {livemode: true,
+    amount: 777, status: "paid", uid: "uid-a", via: "webhook"});
+  await scheduled();
+  const r = report();
+  const whats = (r.mismatched ?? []).map((x) => `${x.id}:${x.what}`).sort();
+  check("照合で額が食い違う → 直さずに札へ（ID の頭と欄の名前だけ）",
+    read("islandSiteTips", "cs_live_selftest1")?.amount === 999 &&
+      read("islandSiteTips", "cs_live_selftest_refunded")?.status === "paid" &&
+      r.mismatchedCount === 2 &&
+      JSON.stringify(whats) === JSON.stringify(
+        ["cs_live_selftest:amount", "cs_live_selftest:status"]) &&
+      r.recoveredNow === 0 && count("islandSiteTips") === 2,
+    JSON.stringify(r.mismatched));
+}
+{
+  setup();
+  onStripe({session: "cs_live_selftest_l", livemode: true});
+  onStripe({session: "cs_test_selftest_t", livemode: false, yen: 500});
+  await scheduled();
+  check("本番とテストの混在（照合）: テストは livemode false で書き、豚に入れない",
+    read("islandSiteTips", "cs_live_selftest_l")?.livemode === true &&
+      read("islandSiteTips", "cs_test_selftest_t")?.livemode === false &&
+      islandBox() === 777 && feedOf(TEST_KEY) === undefined,
+    `box=${islandBox()}`);
+}
+{
+  setup();
+  onStripe({session: "cs_live_selftest_other", md: {src: ""}});
+  onStripe({session: "cs_live_selftest_broken", md: {channelId: ""}});
+  onStripe({session: "cs_live_selftest_unpaid", status: "unpaid",
+    pistatus: "processing"});
+  await scheduled();
+  const r = report();
+  check("島の印が無い・払われていない → 数えない／印はあるが欄が欠けている → 書かずに札へ",
+    count("islandSiteTips") === 0 && r.sessions === 1 &&
+      JSON.stringify(r.unfixable) ===
+        JSON.stringify([{id: "cs_live_selftest", what: "fields"}]),
+    `${r.sessions} ${JSON.stringify(r.unfixable)}`);
+}
+{
+  setup();
+  onStripe();
+  fail.txFails = 1;
+  await scheduled();
+  const r1 = report();
+  await scheduled();
+  const r2 = report();
+  check("照合で書くのが落ちる → 札に write → 次の回で1件",
+    r1.unfixableCount === 1 && r1.unfixable?.[0]?.what === "write" &&
+      r2.unfixableCount === 0 && r2.recoveredNow === 1 &&
+      count("islandSiteTips") === 1 && islandBox() === 777,
+    `${JSON.stringify(r1.unfixable)} / ${r2.recoveredNow}`);
+}
+{
+  setup();
+  onStripe();
+  stripeDown = true;
+  await scheduled();
+  const a = report();
+  delete process.env.STRIPE_SECRET_KEY;
+  await scheduled();
+  const b = report();
+  check("Stripe に届かない・鍵が無い → 札に理由（ok でない）・何も書かない",
+    a.ok === false && a.why === "stripe" && b.ok === false &&
+      b.why === "no-key" && count("islandSiteTips") === 0,
+    `${a.why} / ${b.why}`);
+}
+{
+  /* 窓の中に 150件。いちばん古い1件だけ記録が無い（2ページ目にある）。 */
+  setup();
+  for (let i = 0; i < 150; i += 1) {
+    const id = `cs_live_selftest_p${String(i).padStart(3, "0")}`;
+    onStripe({session: id, paidAgo: (2 + i / 100) * 60 * 60 * 1000});
+    if (i < 149) {
+      seed("islandSiteTips", id, {livemode: true, amount: 777,
+        status: "paid", uid: "uid-a", via: "webhook"});
+    }
+  }
+  onStripe({session: "cs_live_selftest_old",
+    paidAgo: 9 * 24 * 60 * 60 * 1000});
+  await scheduled();
+  const r = report();
+  check("ページを跨いでも窓の中は全部見る（150件・2ページ）・窓の外（9日前）は触らない",
+    listed === 2 && r.sessions === 150 && r.recoveredNow === 1 &&
+      count("islandSiteTips") === 150 &&
+      !read("islandSiteTips", "cs_live_selftest_old") && r.ok === true,
+    `listed=${listed} sessions=${r.sessions} now=${r.recoveredNow}`);
+}
+{
+  setup();
+  onStripe();
+  onStripe({session: "cs_live_selftest_m", yen: 500});
+  seed("islandSiteTips", "cs_live_selftest_m", {livemode: true, amount: 1,
+    status: "paid", uid: "uid-a", via: "webhook"});
+  await scheduled();
+  const text = JSON.stringify(report());
+  const leaked = [
+    ["uid", /uid-/], ["チャンネルID", /UC[A-Za-z0-9_-]{22}/],
+    ["名前", /hitorime|ひとりめ/], ["メッセージ", /にせのメッセージ/],
+    ["額", /\b(777|500)\b/], ["ID の全部", /cs_live_selftest_m|selftest1/],
+  ].filter(([, re]) => re.test(text)).map(([n]) => n);
+  check("照合の札に名前・uid・チャンネル・額・メッセージ・ID の全部が無い",
+    leaked.length === 0 && /"recoveredCount":1/.test(text) &&
+      /"mismatchedCount":1/.test(text),
+    leaked.join(" / "));
+}
+
 /* ================= 6. ログ ================= */
 
 console.log("\n# 6. ログに素性・額・メッセージ・Stripe の ID・チャットの1行が出ない");
@@ -1125,12 +1724,31 @@ console.log("\n# 6. ログに素性・額・メッセージ・Stripe の ID・�
 const C_TEST = "テストの支払い → チャット0回（配信も探さない）";
 const C_RACE =
   "同じ知らせが同時に2通（手前の門をすり抜けた）→ 2通目は already・チャット1回";
+const C_RACE3 = "同じ知らせが同時に3通（本当に並んで）→ 1件・チャット1回";
+const C_CRASH =
+  "DB に書いた直後に落ちる → 503 → 送り直しは already（二重にならない）";
+const C_ASYNC =
+  "完了（まだ）→ 書かない（processing）→ 確定（succeeded）で1件・アラート・豚・チャット1回";
+const C_LATE =
+  "Webhook が遅れて届く: 遅れた知らせは already（1件・アラート1回・豚1回・チャット1回）";
+const C_MIXSTATUS =
+  "本番とテストの混在: テストの Session を聞く → テストの印・テストの1枚だけ・豚もチャットも動かない";
+const C_LOST =
+  "Webhook が届かない → 照合で1件（Stripe の額・時刻・手数料）・アラートもチャットも鳴らない・豚は1回";
+const C_LOST2 = "照合をもう1回・遅れた知らせが来ても → 1件のまま・豚は1回・鳴らない";
+const C_MIXREC =
+  "本番とテストの混在（照合）: テストは livemode false で書き、豚に入れない";
 const WANT = {
   sig: ["署名違い → 400 で何も書かない"],
   dup: [
     "同じ知らせ2回 → 1件のまま・seq も豚も1回だけ",
     "同じ知らせ2回 → チャット1回",
     C_RACE,
+    C_CRASH,
+    "同じ知らせが4回 → 1件・アラート1回・豚1回・チャット1回",
+    C_RACE3,
+    C_LATE,
+    C_LOST2,
   ],
   ng: [
     "知らせを受けたときも禁止ワードを見る → アラートの字は空",
@@ -1142,9 +1760,11 @@ const WANT = {
     "テストの支払い → テストの合言葉の1枚だけ。本番の1枚と豚は動かない",
     "テスト用の合言葉が本番と同じなら、どの1枚にも書かない",
     C_TEST,
+    C_MIXSTATUS,
+    C_MIXREC,
   ],
-  chatlive: [C_TEST],
-  chatdup: [C_RACE],
+  chatlive: [C_TEST, C_MIXSTATUS],
+  chatdup: [C_RACE, C_RACE3],
   chatkey: ["鍵なし → チャット0回・配信も探さない・ログ1行・200"],
   chatoff: ["配信していない → チャット0回（探すのは1回だけ）・200"],
   chatwho: [
@@ -1152,14 +1772,71 @@ const WANT = {
   ],
   chatcatch: ["書くのが例外を投げても 200（台帳は入っている）"],
   chatcap: ["書くのが返ってこなくても、待つのは上限まで・200"],
+  tx5xx: [
+    "DB の一時的な失敗 → 503・何も入らない → Stripe の送り直しで1件",
+    C_CRASH,
+    "返金を書くのが落ちる → 503 → 送り直しで status が変わる（豚は動かない）",
+  ],
+  async: [C_ASYNC],
+  unpaid: [
+    "この口の印が無い・払われていない知らせは書かない（200 で受ける）",
+    C_ASYNC,
+    "完了（まだ）→ 落ちた（failed）→ 0件・アラートも豚もチャットも動かない",
+  ],
+  owner: [
+    "他人の session・でたらめの session → 404（どれも同じ返事・記録の有無を漏らさない・書かない）",
+  ],
+  statuspaid: [
+    "Webhook が遅れて届く: 先に聞く → 同じ1本で書いて recorded（Stripe の額・時刻・手数料）",
+    C_LATE,
+    "聞いたときに書くのが落ちる → 503 → 聞き直しで recorded（1件）",
+    C_MIXSTATUS,
+    "額の改ざん: 聞く側の額は見ない（Stripe の 777 だけ）",
+  ],
+  idem: [
+    "同じ合言葉で2回 → 同じ鍵で頼む・画面は1枚・同じ URL",
+    "合言葉が違う・人が違う → 別の画面／同じ合言葉で別の額 → 409／形が違う → 400／無し → 鍵なし",
+  ],
+  quiet: [C_LOST, C_LOST2, C_MIXREC],
+  grace: [
+    "払って30分より新しい・記録なし → 照合は触らない（知らせと画面の確かめに任せる）",
+  ],
+  diff: [
+    "照合で額が食い違う → 直さずに札へ（ID の頭と欄の名前だけ）",
+    "照合の札に名前・uid・チャンネル・額・メッセージ・ID の全部が無い",
+  ],
 };
 
-if (!BREAK) {
+/* `TIP_NODRILL=1` で対照を飛ばす（足を足しているあいだだけ。CI では空）。 */
+if (!BREAK && !process.env.TIP_NODRILL) {
   console.log("\n# 対照: 守りを1本ずつ外して、狙った足だけが赤くなる");
-  for (const [name, want] of Object.entries(WANT)) {
-    const r = spawnSync(process.execPath, [SELF], {
-      env: {...process.env, TIP_BREAK: name}, encoding: "utf8",
+  /* **子は4本ずつ並べて起こす。** 子の時間のほとんどはチャットの上限を待つ
+     足（`TIP_CHAT_WAIT_MS`）の寝ている時間で、CPU は食わない。1本ずつだと
+     対照だけで2分かかる。並べても子どうしは何も書き合わない（`lib/` は親が
+     書き出し済みで、子は `tsc` を回さない）。結果は WANT の順に出す。 */
+  const runChild = (name) => new Promise((done) => {
+    const c = spawn(process.execPath, [SELF], {
+      env: {...process.env, TIP_BREAK: name},
     });
+    let stdout = "";
+    let stderr = "";
+    c.stdout.on("data", (b) => {
+      stdout += b;
+    });
+    c.stderr.on("data", (b) => {
+      stderr += b;
+    });
+    c.on("close", (status) => done({status, stdout, stderr}));
+  });
+  const names = Object.keys(WANT);
+  const results = new Map();
+  for (let i = 0; i < names.length; i += 4) {
+    const batch = names.slice(i, i + 4);
+    const rs = await Promise.all(batch.map(runChild));
+    batch.forEach((n, k) => results.set(n, rs[k]));
+  }
+  for (const [name, want] of Object.entries(WANT)) {
+    const r = results.get(name);
     const got = (r.stdout ?? "").split("\n")
       .filter((l) => l.startsWith("  NG   "))
       .map((l) => l.slice(7).split(" — ")[0]);

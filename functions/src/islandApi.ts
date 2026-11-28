@@ -92,7 +92,7 @@ import {
 } from "./streamEvents";
 /* **チャンネルの持ち主を確かめる唯一の道。** ここ以外から
    `islandUsers.channelId` に値が入らないようにしてある（`POST /me` の注）。 */
-import {ownedChannel} from "./youtubeOwner";
+import {linkAnswer, linkWrites, ownedChannel} from "./youtubeOwner";
 /* 写真の取り込み（Google フォト → カード）。同じ理由で外に置いてある。
    **登録はここの `saveEventImage` を借りる**（手で貼る口と同じ道。
    `docs/card-import.md` 3章）。 */
@@ -108,6 +108,10 @@ import {
   handleTip,
   islandYenOf,
 } from "./tip";
+/* 1時間ごとの Stripe との照合（決定の記録 0023）。**書く道は `tip.ts` の
+   `recordPaid` 1本**で、ここは定期実行の取り付けだけ（字を整える `clean` を渡す）。 */
+import {reconcileTips} from "./tipReconcile";
+import {onSchedule} from "firebase-functions/v2/scheduler";
 
 if (admin.apps.length === 0) admin.initializeApp();
 const db = admin.firestore();
@@ -2779,7 +2783,8 @@ export const islandApi = onRequest(
          中身は `tip.ts`。ここは取り付けだけ。扱ったら true。
          **Stripe の知らせは生の本文（`req.rawBody`）で確かめる**ので、
          JSON にした `body` とは別に渡す。戻り先は来たホストから決める
-         （知らないホストなら正の URL。向こうの `originOf`）。 */
+         （知らないホストなら正の URL。向こうの `originOf`）。
+         `query` は `GET /tip/status` の `session` だけが読む。 */
       if (
         await handleTip(
           {
@@ -2787,6 +2792,7 @@ export const islandApi = onRequest(
             path,
             auth: req.headers.authorization,
             body,
+            query: (req.query ?? {}) as Json,
             rawBody: req.rawBody,
             signature: String(req.headers["stripe-signature"] ?? ""),
             host: String(
@@ -2848,8 +2854,16 @@ export const islandApi = onRequest(
            `channels?mine=true` は**こちらが引く**（`youtubeOwner.ts`）。
            `mine=true` はトークンの持ち主のチャンネルしか返さないので、
            **「名乗る」という言葉が入口から消える。**
-           検算にしないのは、検算を1か所忘れた日に元へ戻るため。 */
-        const owned = await ownedChannel(body.ytToken);
+           検算にしないのは、検算を1か所忘れた日に元へ戻るため。
+
+           **合言葉が来た回だけ訊く。** 空の body（画面が開くたびの `loadMe`）で
+           YouTube を叩くと、島を開くだけで割り当てを削る。
+           訊いた回は、結べたか・結べなかった理由を `link` で返す（#1469）。
+           前は返さなかったので、画面はどの失敗でも「見つからなかった」1枚で、
+           同じ要求を出し直すボタンしか出せなかった。 */
+        const got =
+          body.ytToken !== undefined ? await ownedChannel(body.ytToken) : null;
+        const owned = got && got.ok ? got.channel : null;
         const channelId = owned?.channelId ?? "";
         const now = Date.now();
         const ref = USERS.doc(t.uid);
@@ -2886,11 +2900,10 @@ export const islandApi = onRequest(
           clean(was.name ?? t.name ?? "", MAX_NAME_LEN);
         if (handle) patch.handle = handle;
         if (name) patch.name = name;
-        if (channelId) patch.channelId = channelId;
-        /* 顔も、確かめの取れたチャンネルのもの。**`body.thumbnail` は見ない。**
-           ここだけ言い値のままにすると、他人の顔で島に立てる。
-           取れなかった回は触らない（いまの顔がそのまま残る）。 */
-        if (owned && owned.thumbnail) patch.photo = owned.thumbnail;
+        /* チャンネルと顔は、**確かめの取れた回だけ、取れた値だけ**足す
+           （`linkWrites`）。取れなかった回は1欄も足さないので、`merge` で
+           書けば前に結んだ値がそのまま残る。**消す道を作らない。** */
+        Object.assign(patch, linkWrites(got));
         // 島での見え方。出すか出さないかは、本人が決める。
         if (body.nickname !== undefined) {
           patch.nickname = clean(body.nickname, MAX_NAME_LEN) || null;
@@ -2939,6 +2952,10 @@ export const islandApi = onRequest(
              実際に書けるかは、書く先のルート側でもう一度見ている。
              ここを信じて権限を決めているわけではない。 */
           admin: !!saved.admin,
+          /* **合言葉が来た回だけ**、結べたか・結べなかった理由。
+             空の body の回は返さない（訊いていないことを「結べた」とも
+             「結べなかった」とも言わない）。 */
+          link: linkAnswer(got),
         });
         return;
       }
@@ -4933,5 +4950,31 @@ export const islandApi = onRequest(
       });
       res.status(500).json({error: "internal"});
     }
+  },
+);
+
+/**
+ * 島の投げ銭を、1時間ごとに Stripe と突き合わせる（決定の記録 0023）。
+ *
+ * 中身は `tipReconcile.ts`。**知らせ（Webhook）だけに頼らない**ための2本目の道で、
+ * 知らせが届かなかった1件を、知らせと同じ1本（`recordPaid`）で書く。
+ * 結果は `islandFundHealth/tipReconcile` の札に置き、`python/tip_watch.py` が
+ * issue に映す。
+ *
+ * **Functions の定期実行に置いた理由**: 書く道と Stripe の鍵が、知らせを受ける
+ * 口と同じ箱の中で済む。GitHub Actions の定時実行は、このリポジトリでは何時間も
+ * 遅れて走る（`.github/workflows/bake_down.yml` の頭）。
+ *
+ * 分を 17 にずらしてあるのは、ちょうどの時刻に集まる定時実行を避けるため。
+ */
+export const tipReconcile = onSchedule(
+  {
+    schedule: "17 * * * *",
+    timeZone: "Asia/Tokyo",
+    region: "us-central1",
+    timeoutSeconds: 300,
+  },
+  async () => {
+    await reconcileTips({clean});
   },
 );

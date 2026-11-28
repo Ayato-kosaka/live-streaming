@@ -195,7 +195,9 @@ const KNOWN_ROUTES = [
   "publicPurge.ts q.method === 'GET'",
   /* 島で受ける投げ銭(#1405)。支払い画面はログインとチャンネルが要り、
      知らせは Stripe の署名で見分ける（あやとだけの口ではない）。
+     届いたかの確かめは払った本人だけ（よその人には 404。決定の記録 0023）。
      断りの試験は `tip_selftest.mjs` */
+  "tip.ts q.method === 'GET' && q.path === '/tip/status'",
   "tip.ts q.method === 'POST' && q.path === '/stripe/webhook'",
   "tip.ts q.method === 'POST' && q.path === '/tip/checkout'",
 ];
