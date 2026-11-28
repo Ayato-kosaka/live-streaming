@@ -87,7 +87,7 @@
   {
    "src": "f_f6db54cbd8",
    "in": 0,
-   "out": 47,
+   "out": 48,
    "row": 0,
    "blur": [
     {
@@ -327,7 +327,7 @@
       }
      ],
      "from": 41,
-     "to": 47,
+     "to": 48,
      "note": "face_scan（1箱・幅 15px まで）"
     },
     {
@@ -344,7 +344,7 @@
       }
      ],
      "from": 41,
-     "to": 47,
+     "to": 48,
      "note": "face_scan（1箱・幅 17px まで）"
     },
     {
@@ -361,7 +361,7 @@
       }
      ],
      "from": 41,
-     "to": 47,
+     "to": 48,
      "note": "face_scan（1箱・幅 43px まで）"
     },
     {
@@ -378,7 +378,7 @@
       }
      ],
      "from": 46,
-     "to": 47,
+     "to": 48,
      "note": "face_scan（1箱・幅 14px まで）"
     },
     {
@@ -395,7 +395,7 @@
       }
      ],
      "from": 46,
-     "to": 47,
+     "to": 48,
      "note": "face_scan（1箱・幅 18px まで）"
     }
    ],
@@ -403,16 +403,16 @@
    "shows": "光の入る白い吹き抜けと本棚（cărturești の中）",
    "kind": "footage",
    "scene": {
-    "key": "c:7c99a312361eaf2b",
+    "key": "c:28bc81a66d7f4e6e",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "光る白い吹き抜けと本棚の本屋の中",
+    "why": "光の入る白い吹き抜けの本屋の中",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
@@ -2104,35 +2104,35 @@
     "painted": false,
     "why": "本屋の吹き抜けを上から見下ろす画",
     "frames": 2,
-    "judge": "claude",
+    "model": "claude-opus-5-5",
     "at": "2026-11-27"
    }
   },
   {
    "src": "f_fb1e1f5471",
    "in": 45,
-   "out": 73,
+   "out": 74,
    "row": 1,
    "note": "写っている物: 青空の下のブカレストの国民の館と観覧車（撮影の素材・音なし）。「東欧を旅してて、」の東欧の街。v3 は配信の曇った道中（あやと「画質の悪い映像を使う理由がない」F-094・F-104）",
    "shows": "青空の下のブカレストの国民の館と観覧車",
    "kind": "footage",
    "scene": {
-    "key": "c:d74da6959f6d2f45",
+    "key": "c:cd99eb1cd9835e80",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "着いたブカレストの国民の館と観覧車",
+    "why": "着いたブカレストの街の画",
     "frames": 1,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "c2_01",
    "in": 15,
-   "out": 56,
+   "out": 57,
    "row": 1,
    "zoom": {
     "from": 1.0,
@@ -2142,21 +2142,22 @@
    "shows": "あやと島のブカレストのガイドページの「光あふれる本屋さんに行きたい！」の絵と見出し",
    "kind": "island",
    "scene": {
-    "key": "c:c8fd24f8d681803c",
+    "key": "c:034c43e600ad1f8b",
     "related": true,
     "shows_true": true,
     "selfie": false,
+    "face_event": false,
     "painted": false,
-    "why": "ガイドページの本屋の項目が写る",
+    "why": "ガイドサイトの本屋のページ",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "c2_02",
    "in": 15,
-   "out": 49,
+   "out": 50,
    "row": 1,
    "zoom": {
     "from": 1.08,
@@ -2166,23 +2167,119 @@
    "shows": "あやと島のガイドページの「光あふれる本屋さんに行きたい！」とカルトゥレシュティ・カルセルの札",
    "kind": "island",
    "scene": {
-    "key": "c:630f7cf445eb3e1f",
+    "key": "c:2c839ed5732d1ca8",
     "related": true,
     "shows_true": true,
     "selfie": false,
+    "face_event": false,
     "painted": false,
-    "why": "ガイドページとカルセルの札が写る",
+    "why": "ガイドの本屋のページと札",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "c02",
    "in": 435,
-   "out": 504,
+   "out": 507,
    "row": 2,
    "blur": [
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 510,
+       "rect": [
+        403,
+        739,
+        49,
+        71
+       ]
+      },
+      {
+       "f": 512,
+       "rect": [
+        410,
+        742,
+        53,
+        70
+       ]
+      }
+     ],
+     "from": 506,
+     "to": 513,
+     "note": "face_scan（2箱・幅 18px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 510,
+       "rect": [
+        329,
+        736,
+        61,
+        85
+       ]
+      },
+      {
+       "f": 512,
+       "rect": [
+        334,
+        738,
+        63,
+        82
+       ]
+      }
+     ],
+     "from": 506,
+     "to": 513,
+     "note": "face_scan（2箱・幅 22px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 510,
+       "rect": [
+        33,
+        763,
+        41,
+        60
+       ]
+      },
+      {
+       "f": 512,
+       "rect": [
+        40,
+        762,
+        37,
+        51
+       ]
+      }
+     ],
+     "from": 506,
+     "to": 513,
+     "note": "face_scan（2箱・幅 14px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 510,
+       "rect": [
+        188,
+        1120,
+        71,
+        94
+       ]
+      }
+     ],
+     "from": 506,
+     "to": 513,
+     "note": "face_scan（1箱・幅 25px まで）"
+    },
     {
      "cells": 7,
      "keys": [
@@ -3317,26 +3414,43 @@
      "from": 435,
      "to": 459,
      "note": "手で足した: yld-p5-v4c の faces が 6.77・7.00秒に見つけた通行人の小さい顔（face_scan の列から漏れた）"
+    },
+    {
+     "keys": [
+      {
+       "f": 435,
+       "rect": [
+        650,
+        685,
+        55,
+        62
+       ]
+      }
+     ],
+     "from": 435,
+     "to": 459,
+     "note": "手で足した: 声を作り直して行の長さが変わり、書き出しの faces が見つけた本屋の前の通行人の小さい顔（face_scan の列から漏れた）"
     }
    ],
    "note": "写っている物: 旧市街の通りを歩いて、cărturești の白い本屋の建物が見えてくる所（配信 0:35:38.5〜40.8。0:35:18〜23 に本人が「どれや？…これや本屋さんあったよ」）。「探しながら歩いてたら、あった、本屋さん！」。v3 は5分前の道中 0:30:52（検査役「ただの道中」F-104）",
    "shows": "旧市街の通りの先に、cărturești の字の白い本屋の建物が見えてくる",
    "scene": {
-    "key": "c:1df0d4665c26e49d",
+    "key": "c:3224bb1758542b1c",
     "related": true,
     "shows_true": true,
     "selfie": false,
+    "face_event": false,
     "painted": false,
-    "why": "cărturești の白い本屋の正面が写り、見つけた場面と合う",
+    "why": "cărturești の看板の店の正面",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "c2_03",
    "in": 15,
-   "out": 51,
+   "out": 53,
    "row": 3,
    "zoom": {
     "from": 1.0,
@@ -3346,22 +3460,22 @@
    "shows": "あやと島のガイドページの「何をする」の字（カルトゥレシュティ・カルセル…銀行の本店として建った建物）",
    "kind": "island",
    "scene": {
-    "key": "c:1d2151e5132855bb",
+    "key": "c:211b8e4caf1a6f1b",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "ガイドの字に銀行の本店として建てたと書いてある",
+    "why": "銀行の本店だった旨の説明文",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "c02",
    "in": 840,
-   "out": 872,
+   "out": 873,
    "row": 3,
    "blur": [
     {
@@ -3556,26 +3670,43 @@
      "from": 860,
      "to": 869,
      "note": "face_scan（1箱・幅 20px まで）"
+    },
+    {
+     "keys": [
+      {
+       "f": 840,
+       "rect": [
+        538,
+        468,
+        52,
+        58
+       ]
+      }
+     ],
+     "from": 840,
+     "to": 885,
+     "note": "手で足した: 声を作り直して行の長さが変わり、書き出しの faces が見つけた本屋の正面の通行人の小さい顔（face_scan の列から漏れた）"
     }
    ],
    "note": "写っている物: 本屋の石造りの建物の正面（配信 0:35:52）。「建物なんやって。」",
    "shows": "本屋（元銀行）の石造りの建物の正面",
    "scene": {
-    "key": "c:766c37de8151ab95",
+    "key": "c:bbd7fd464e94c2d6",
     "related": true,
     "shows_true": true,
     "selfie": false,
+    "face_event": false,
     "painted": false,
-    "why": "元銀行の本屋の石造りの正面が写っている",
+    "why": "元銀行の本屋の建物の正面",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "f_f6db54cbd8",
    "in": 69,
-   "out": 145,
+   "out": 147,
    "row": 4,
    "blur": [
     {
@@ -3886,7 +4017,7 @@
       }
      ],
      "from": 116,
-     "to": 145,
+     "to": 147,
      "note": "face_scan（6箱・幅 16px まで）"
     },
     {
@@ -4065,24 +4196,67 @@
       }
      ],
      "from": 141,
-     "to": 145,
+     "to": 147,
      "note": "face_scan（1箱・幅 12px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 150,
+       "rect": [
+        682,
+        833,
+        44,
+        58
+       ]
+      },
+      {
+       "f": 155,
+       "rect": [
+        682,
+        822,
+        41,
+        58
+       ]
+      }
+     ],
+     "from": 146,
+     "to": 147,
+     "note": "face_scan（2箱・幅 15px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 150,
+       "rect": [
+        782,
+        604,
+        37,
+        51
+       ]
+      }
+     ],
+     "from": 146,
+     "to": 147,
+     "note": "face_scan（1箱・幅 13px まで）"
     }
    ],
    "note": "写っている物: 白い吹き抜けを棚と通路に沿って歩く（撮影の素材）。「中に入ると、白い吹き抜けに光が溢れてる」",
    "shows": "白い吹き抜けの本屋の棚と通路",
    "kind": "footage",
    "scene": {
-    "key": "c:53b7fcb70ebf8882",
+    "key": "c:b4244131cd8e5f7a",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "店内の白い吹き抜けと棚が写る",
+    "why": "店内の白い吹き抜けと光",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
@@ -4435,14 +4609,14 @@
     "painted": false,
     "why": "階段から白い吹き抜けを見下ろす",
     "frames": 2,
-    "judge": "claude",
+    "model": "claude-opus-5-5",
     "at": "2026-11-27"
    }
   },
   {
    "src": "f_fe2d70c4b4",
    "in": 0,
-   "out": 54,
+   "out": 53,
    "row": 6,
    "blur": [
     {
@@ -4923,7 +5097,7 @@
       }
      ],
      "from": 46,
-     "to": 54,
+     "to": 53,
      "note": "face_scan（1箱・幅 48px まで）"
     },
     {
@@ -4940,7 +5114,7 @@
       }
      ],
      "from": 46,
-     "to": 54,
+     "to": 53,
      "note": "face_scan（1箱・幅 37px まで）"
     },
     {
@@ -4966,7 +5140,7 @@
       }
      ],
      "from": 51,
-     "to": 54,
+     "to": 53,
      "note": "face_scan（2箱・幅 48px まで）"
     }
    ],
@@ -4974,16 +5148,16 @@
    "shows": "1階のカラフルな雑貨の棚",
    "kind": "footage",
    "scene": {
-    "key": "c:16c577b48cdadef8",
+    "key": "c:699fd7933e3bbb7e",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "雑貨屋のような棚の画で行と合う",
+    "why": "1階の雑貨の棚。クリスマス色は薄い",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
@@ -5243,7 +5417,7 @@
     "painted": false,
     "why": "アドベントカレンダー等クリスマス売り場",
     "frames": 2,
-    "judge": "claude",
+    "model": "claude-opus-5-5",
     "at": "2026-11-27"
    },
    "scene_headings": [
@@ -5257,7 +5431,7 @@
   {
    "src": "c03",
    "in": 60,
-   "out": 148,
+   "out": 147,
    "row": 7,
    "blur": [
     {
@@ -5280,15 +5454,16 @@
    ],
    "shows": "ゴッホのひまわりの絵のポットと箱",
    "scene": {
-    "key": "c:7b5d50d1b533ca7a",
+    "key": "c:07e63c9a4f6e7bb8",
     "related": true,
     "shows_true": true,
     "selfie": false,
+    "face_event": false,
     "painted": false,
-    "why": "ひまわりのポットの箱が棚に写る",
+    "why": "ひまわり柄のポットの箱が写る",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
@@ -5341,14 +5516,14 @@
     "painted": false,
     "why": "ポットのふたを持ち上げる手",
     "frames": 2,
-    "judge": "claude",
+    "model": "claude-opus-5-5",
     "at": "2026-11-27"
    }
   },
   {
    "src": "c07",
    "in": 60,
-   "out": 92,
+   "out": 93,
    "row": 9,
    "blur": [
     {
@@ -5611,20 +5786,53 @@
      "from": 86,
      "to": 92,
      "note": "face_scan（2箱・幅 20px まで）"
+    },
+    {
+     "keys": [
+      {
+       "f": 75,
+       "rect": [
+        493,
+        582,
+        52,
+        58
+       ]
+      }
+     ],
+     "from": 75,
+     "to": 102,
+     "note": "手で足した: 声を作り直して行の長さが変わり、書き出しの faces が見つけたらせん階段の下のお客さんの小さい顔（face_scan の列から漏れた）"
+    },
+    {
+     "keys": [
+      {
+       "f": 75,
+       "rect": [
+        460,
+        470,
+        48,
+        52
+       ]
+      }
+     ],
+     "from": 75,
+     "to": 102,
+     "note": "手で足した: 声を作り直して行の長さが変わり、書き出しの faces が見つけたらせん階段の下のお客さんの小さい顔（face_scan の列から漏れた）"
     }
    ],
    "note": "写っている物: 上の階へ続く白いらせん階段（配信 0:55:46）。「上の階に行くと、」",
    "shows": "本の売り場から上の階へ続く白いらせん階段",
    "scene": {
-    "key": "c:a4dce85d6e25898c",
+    "key": "c:fa6bdb8efdb4b569",
     "related": true,
     "shows_true": true,
     "selfie": false,
+    "face_event": false,
     "painted": false,
-    "why": "上の階へ続く白いらせん階段",
+    "why": "上の階へ続くらせん階段",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    },
    "scene_headings": [
     {
@@ -5637,7 +5845,7 @@
   {
    "src": "c06",
    "in": 60,
-   "out": 91,
+   "out": 93,
    "row": 9,
    "blur": [
     {
@@ -5679,40 +5887,42 @@
    "note": "写っている物: 上の階の本棚の並び（配信 0:56:12）。「ここは全部本。」",
    "shows": "上の階の本棚の並び",
    "scene": {
-    "key": "c:c5413bc58073dd7d",
+    "key": "c:8cbb0fc670b89c9d",
     "related": true,
     "shows_true": true,
     "selfie": false,
+    "face_event": false,
     "painted": false,
-    "why": "本がぎっしりの本棚",
+    "why": "上の階の本棚が一面に並ぶ",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "c06",
    "in": 390,
-   "out": 443,
+   "out": 442,
    "row": 10,
    "note": "写っている物: ルーマニア語の太宰治の本の表紙（配信 0:56:23）。「ルーマニア語に訳された、太宰治の」。v3 はここに本棚だけの画を挟んでいた（F-104）",
    "shows": "ルーマニア語の太宰治の本（OSAMU DAZAI Soția lui Villon）の表紙を指さす手",
    "scene": {
-    "key": "c:66b336a8c11f45c2",
+    "key": "c:6989ca4c9ebe0368",
     "related": true,
     "shows_true": true,
     "selfie": false,
+    "face_event": false,
     "painted": false,
     "why": "太宰治の本を指さす手",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "c3_01",
    "in": 15,
-   "out": 59,
+   "out": 58,
    "row": 10,
    "zoom": {
     "from": 1.0,
@@ -5722,15 +5932,16 @@
    "shows": "太宰治の写真（1948年・田村茂。パブリックドメイン）",
    "kind": "stock",
    "scene": {
-    "key": "c:973945a379d7b58b",
+    "key": "c:bff81dcfb5602293",
     "related": true,
     "shows_true": true,
     "selfie": false,
+    "face_event": false,
     "painted": false,
-    "why": "太宰治本人の白黒写真",
+    "why": "言葉に出る太宰治本人の写真",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
@@ -5749,14 +5960,14 @@
     "painted": false,
     "why": "棚の太宰治の本を手で指している",
     "frames": 2,
-    "judge": "claude",
+    "model": "claude-opus-5-5",
     "at": "2026-11-27"
    }
   },
   {
    "src": "c09",
    "in": 60,
-   "out": 92,
+   "out": 94,
    "row": 12,
    "blur": [
     {
@@ -5797,16 +6008,16 @@
    "note": "写っている物: 下から見上げた吹き抜けのいちばん上の階（配信 0:58:47。本人が「見て一番上カフェになってる」と言った所）。「いちばん上の階はカフェで」",
    "shows": "見上げた吹き抜けのいちばん上の階（カフェの階）",
    "scene": {
-    "key": "c:fb379dbbddc91f5e",
+    "key": "c:c4f2435a6119fb5b",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "見上げた吹き抜けの最上階が映る。ケーキは見えない",
+    "why": "最上階を見上げる画。ケーキは無い",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    },
    "scene_headings": [
     {
@@ -5819,7 +6030,7 @@
   {
    "src": "c10",
    "in": 60,
-   "out": 108,
+   "out": 110,
    "row": 12,
    "blur": [
     {
@@ -5903,21 +6114,22 @@
    "note": "写っている物: カフェのケーキの棚（配信 1:19:35）。「美味しそうなケーキも置いてる！」",
    "shows": "カフェのケーキの棚",
    "scene": {
-    "key": "c:a5c7e855ceba31a3",
+    "key": "c:3ff516a2cbf3b8d9",
     "related": true,
     "shows_true": true,
     "selfie": false,
+    "face_event": false,
     "painted": false,
-    "why": "カフェのケーキのショーケース",
+    "why": "カフェのケーキとデザートの棚",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "f_f65bd667f4",
    "in": 45,
-   "out": 123,
+   "out": 124,
    "row": 13,
    "blur": [
     {
@@ -6481,7 +6693,7 @@
       }
      ],
      "from": 45,
-     "to": 123,
+     "to": 124,
      "note": "face_scan（26箱・幅 18px まで）"
     },
     {
@@ -8055,7 +8267,7 @@
       }
      ],
      "from": 101,
-     "to": 123,
+     "to": 124,
      "note": "face_scan（5箱・幅 20px まで）"
     },
     {
@@ -8126,7 +8338,7 @@
       }
      ],
      "from": 101,
-     "to": 123,
+     "to": 124,
      "note": "face_scan（7箱・幅 21px まで）"
     },
     {
@@ -8197,7 +8409,7 @@
       }
      ],
      "from": 101,
-     "to": 123,
+     "to": 124,
      "note": "face_scan（7箱・幅 25px まで）"
     },
     {
@@ -8421,7 +8633,7 @@
       }
      ],
      "from": 116,
-     "to": 123,
+     "to": 124,
      "note": "face_scan（1箱・幅 13px まで）"
     },
     {
@@ -8438,7 +8650,7 @@
       }
      ],
      "from": 116,
-     "to": 123,
+     "to": 124,
      "note": "face_scan（1箱・幅 12px まで）"
     },
     {
@@ -8455,7 +8667,7 @@
       }
      ],
      "from": 116,
-     "to": 123,
+     "to": 124,
      "note": "face_scan（1箱・幅 17px まで）"
     },
     {
@@ -8472,7 +8684,7 @@
       }
      ],
      "from": 116,
-     "to": 123,
+     "to": 124,
      "note": "face_scan（1箱・幅 8px まで）"
     },
     {
@@ -8489,7 +8701,7 @@
       }
      ],
      "from": 121,
-     "to": 123,
+     "to": 124,
      "note": "face_scan（1箱・幅 16px まで）"
     },
     {
@@ -8506,7 +8718,7 @@
       }
      ],
      "from": 121,
-     "to": 123,
+     "to": 124,
      "note": "face_scan（1箱・幅 12px まで）"
     },
     {
@@ -8523,7 +8735,7 @@
       }
      ],
      "from": 121,
-     "to": 123,
+     "to": 124,
      "note": "face_scan（1箱・幅 13px まで）"
     },
     {
@@ -8540,7 +8752,7 @@
       }
      ],
      "from": 121,
-     "to": 123,
+     "to": 124,
      "note": "face_scan（1箱・幅 11px まで）"
     },
     {
@@ -8557,7 +8769,7 @@
       }
      ],
      "from": 121,
-     "to": 123,
+     "to": 124,
      "note": "face_scan（1箱・幅 19px まで）"
     },
     {
@@ -8574,7 +8786,7 @@
       }
      ],
      "from": 121,
-     "to": 123,
+     "to": 124,
      "note": "face_scan（1箱・幅 8px まで）"
     }
    ],
@@ -8582,22 +8794,22 @@
    "shows": "上の階から見下ろす白い吹き抜け（カフェの階から）",
    "kind": "footage",
    "scene": {
-    "key": "c:70d214837c5ef066",
+    "key": "c:86229cbbfbef23b4",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "上の階から吹き抜けを見下ろす画",
+    "why": "上の階から吹き抜けを見下ろす",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "c09",
    "in": 120,
-   "out": 162,
+   "out": 159,
    "row": 14,
    "blur": [
     {
@@ -8716,21 +8928,22 @@
    "note": "写っている物: 上の階から見たツリーのある白い吹き抜け（配信 0:58:49）。「こんな天国みたいな本屋さん」",
    "shows": "ツリーのある白い吹き抜けの本屋",
    "scene": {
-    "key": "c:28c8bfc9436f8126",
+    "key": "c:c2c2aba6fe03ebe4",
     "related": true,
     "shows_true": true,
     "selfie": false,
+    "face_event": false,
     "painted": false,
-    "why": "ツリーと白い吹き抜けの本屋",
+    "why": "ツリーのある白い吹き抜けの本屋",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "f_f1ae9e4841",
    "in": 9,
-   "out": 61,
+   "out": 57,
    "row": 14,
    "blur": [
     {
@@ -9372,7 +9585,7 @@
       }
      ],
      "from": 46,
-     "to": 60,
+     "to": 57,
      "note": "face_scan（2箱・幅 25px まで）"
     },
     {
@@ -9406,7 +9619,7 @@
       }
      ],
      "from": 51,
-     "to": 60,
+     "to": 57,
      "note": "face_scan（1箱・幅 39px まで）"
     },
     {
@@ -9423,7 +9636,7 @@
       }
      ],
      "from": 51,
-     "to": 60,
+     "to": 57,
      "note": "face_scan（1箱・幅 37px まで）"
     },
     {
@@ -9440,7 +9653,7 @@
       }
      ],
      "from": 56,
-     "to": 61,
+     "to": 57,
      "note": "face_scan（1箱・幅 37px まで）"
     },
     {
@@ -9457,7 +9670,7 @@
       }
      ],
      "from": 56,
-     "to": 61,
+     "to": 57,
      "note": "face_scan（1箱・幅 42px まで）"
     }
    ],
@@ -9465,16 +9678,16 @@
    "shows": "トナカイのぬいぐるみ越しの本屋の吹き抜け",
    "kind": "footage",
    "scene": {
-    "key": "c:f6563effa5ad7fe5",
-    "related": false,
+    "key": "c:440c190a9505b4ca",
+    "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "ぬいぐるみが主で天国の吹き抜けが見えない",
+    "why": "店内のトナカイ越しの吹き抜け",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   }
  ],
@@ -9487,18 +9700,18 @@
  },
  "telops": [
   {
-   "from": 525,
-   "to": 555,
+   "from": 536,
+   "to": 566,
    "text": "1. 1階は雑貨"
   },
   {
-   "from": 728,
-   "to": 791,
+   "from": 738,
+   "to": 804,
    "text": "2. 上の階は本"
   },
   {
-   "from": 954,
-   "to": 1034,
+   "from": 965,
+   "to": 1049,
    "text": "3. てっぺんはカフェ"
   }
  ],
@@ -9508,116 +9721,116 @@
   "lines": [
    {
     "text": "ルーマニアの光溢れる本屋さんに行ったら天国みたいな世界だった！",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/yld-p5-v1/p5/01.wav",
-    "tts_text": "ルーマニアの光溢れる本屋さんに行ったら天国みたいな世界だった！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/e/p5/01.wav",
+    "tts_text": "[excited]ルーマニアの光溢れる本屋さんに行ったら天国みたいな世界だった！",
     "caption": "",
     "at": 0
    },
    {
     "text": "東欧を旅してて、ガイドサイトで見て行きたかったルーマニアの本屋さんへ！",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/yld-p5-v1/p5/02.wav",
-    "tts_text": "東欧を旅してて、ガイドサイトで見て行きたかったルーマニアの本屋さんへ！",
-    "at": 94
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/e/p5/02.wav",
+    "tts_text": "[happy]東欧を旅してて、ガイドサイトで見て行きたかったルーマニアの本屋さんへ！",
+    "at": 95
    },
    {
     "text": "探しながら歩いてたら、あった、本屋さん！",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/yld-p5-v1/p5/03.wav",
-    "tts_text": "探しながら歩いてたら、あった、本屋さん！",
-    "at": 197
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/e/p5/03.wav",
+    "tts_text": "[surprised]探しながら歩いてたら、あった、本屋さん！",
+    "at": 201
    },
    {
     "text": "元は銀行の本店やった建物なんやって。",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/yld-p5-v1/p5/04.wav",
-    "tts_text": "元は銀行の本店やった建物なんやって。",
-    "at": 266,
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/e/p5/04.wav",
+    "tts_text": "[curious]元は銀行の本店やった建物なんやって。",
+    "at": 273,
     "big": "static_white"
    },
    {
     "text": "中に入ると、白い吹き抜けに光が溢れてる！",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/yld-p5-v1/p5/05.wav",
-    "tts_text": "中に入ると、白い吹き抜けに光が溢れてる！",
-    "at": 334
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/e/p5/05.wav",
+    "tts_text": "[delighted]中に入ると、白い吹き抜けに光が溢れてる！",
+    "at": 344
    },
    {
     "text": "これはすごいよ！",
     "orig_voice": true,
     "file": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/narr/orig_p5_05.wav",
-    "at": 410,
+    "at": 422,
     "mood": "up_pop"
    },
    {
     "text": "1階は雑貨屋さんみたいになってて、クリスマス仕様や。",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/yld-p5-v1/p5/07.wav",
-    "tts_text": "いっかいは雑貨屋さんみたいになってて、クリスマス仕様や。",
-    "at": 471
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/e/p5/07.wav",
+    "tts_text": "[happy]いっかいは雑貨屋さんみたいになってて、クリスマス仕様や。",
+    "at": 483
    },
    {
     "text": "ゴッホのひまわりのポットは、ふたを閉めると絵が完成する！",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/yld-p5-v1/p5/08.wav",
-    "tts_text": "ゴッホのひまわりのポットは、ふたを閉めると絵が完成する！",
-    "at": 555
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/e/p5/08.wav",
+    "tts_text": "[enthusiastic]ゴッホのひまわりのポットは、ふたを閉めると絵が完成する！",
+    "at": 566
    },
    {
     "text": "発明した人天才やん！",
     "orig_voice": true,
     "file": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/narr/orig_p5_08.wav",
-    "at": 643,
+    "at": 653,
     "mood": "up_pop"
    },
    {
     "text": "上の階に行くと、ここは全部本。",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/yld-p5-v1/p5/10.wav",
-    "tts_text": "上の階に行くと、ここは全部本。",
-    "at": 728
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/e/p5/10.wav",
+    "tts_text": "[satisfied]上の階に行くと、ここは全部本。",
+    "at": 738
    },
    {
     "text": "ルーマニア語に訳された、太宰治の本を見つけた！",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/yld-p5-v1/p5/11.wav",
-    "tts_text": "ルーマニア語に訳された、だざいおさむの本を見つけた！",
-    "at": 801,
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/e/p5/11.wav",
+    "tts_text": "[excited]ルーマニア語に訳された、だざいおさむの本を見つけた！",
+    "at": 814,
     "big": "glow_yellow",
-    "caption_from": 791
+    "caption_from": 804
    },
    {
     "text": "日本の本が置いてあるのは、誇らしいな。",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/yld-p5-v1/p5/12.wav",
-    "tts_text": "日本の本が置いてあるのは、誇らしいな。",
-    "at": 888
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/e/p5/12.wav",
+    "tts_text": "[proud]日本の本が置いてあるのは、誇らしいな。",
+    "at": 899
    },
    {
     "text": "いちばん上の階はカフェで、美味しそうなケーキも置いてる！",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/yld-p5-v1/p5/13.wav",
-    "tts_text": "いちばん上の階はカフェで、美味しそうなケーキも置いてる！",
-    "at": 954
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/e/p5/13.wav",
+    "tts_text": "[delighted]いちばん上の階はカフェで、美味しそうなケーキも置いてる！",
+    "at": 965
    },
    {
     "text": "カフェから吹き抜けを見下ろすと、まるで天国みたい！",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/yld-p5-v1/p5/14.wav",
-    "tts_text": "カフェから吹き抜けを見下ろすと、まるで天国みたい！",
-    "at": 1034,
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/e/p5/14.wav",
+    "tts_text": "[moved]カフェから吹き抜けを見下ろすと、まるで天国みたい！",
+    "at": 1049,
     "big": "static_white"
    },
    {
     "text": "みんなも、こんな天国みたいな本屋さん行ってみたい？",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/yld-p5-v1/p5/15.wav",
-    "tts_text": "みんなも、こんな天国みたいな本屋さん行ってみたい？",
-    "at": 1112
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_YLda-SgcF6k/voice/e/p5/15.wav",
+    "tts_text": "[curious]みんなも、こんな天国みたいな本屋さん行ってみたい？",
+    "at": 1128
    }
   ]
  },
  "meta": {
   "spec": "/home/user/live-streaming/shorts/videos/YLda-SgcF6k/p5/spec.json",
   "fps": 30,
-  "frames": 1206,
-  "seconds": 40.2,
+  "frames": 1215,
+  "seconds": 40.5,
   "rows": [
    {
     "row": 0,
     "from": 0,
-    "frames": 94,
-    "voice_frames": 90,
+    "frames": 95,
+    "voice_frames": 91,
     "cuts": [
-     "f6db54cbd8 0.00+1.57s",
+     "f6db54cbd8 0.00+1.60s",
      "f65bd667f4 0.20+1.57s"
     ],
     "line": "ルーマニアの光溢れる本屋さんに行ったら天国みたいな世界だった！",
@@ -9625,36 +9838,36 @@
    },
    {
     "row": 1,
-    "from": 94,
-    "frames": 103,
-    "voice_frames": 99,
+    "from": 95,
+    "frames": 106,
+    "voice_frames": 102,
     "cuts": [
-     "fb1e1f5471 1.50+0.93s",
-     "artYldGuide 0:00:00.5+1.37s",
-     "artYldGuide 0:01:00.5+1.13s"
+     "fb1e1f5471 1.50+0.97s",
+     "artYldGuide 0:00:00.5+1.40s",
+     "artYldGuide 0:01:00.5+1.17s"
     ],
     "line": "東欧を旅してて、ガイドサイトで見て行きたかったルーマニアの本屋さんへ！",
     "telop": null
    },
    {
     "row": 2,
-    "from": 197,
-    "frames": 69,
-    "voice_frames": 65,
+    "from": 201,
+    "frames": 72,
+    "voice_frames": 68,
     "cuts": [
-     "0:35:38.5+2.30s"
+     "0:35:38.5+2.40s"
     ],
     "line": "探しながら歩いてたら、あった、本屋さん！",
     "telop": null
    },
    {
     "row": 3,
-    "from": 266,
-    "frames": 68,
-    "voice_frames": 64,
+    "from": 273,
+    "frames": 71,
+    "voice_frames": 67,
     "cuts": [
-     "artYldGuide 0:02:00.5+1.20s",
-     "0:35:52.0+1.07s"
+     "artYldGuide 0:02:00.5+1.27s",
+     "0:35:52.0+1.10s"
     ],
     "line": "元は銀行の本店やった建物なんやって。",
     "telop": null,
@@ -9662,18 +9875,18 @@
    },
    {
     "row": 4,
-    "from": 334,
-    "frames": 76,
-    "voice_frames": 72,
+    "from": 344,
+    "frames": 78,
+    "voice_frames": 74,
     "cuts": [
-     "f6db54cbd8 2.30+2.53s"
+     "f6db54cbd8 2.30+2.60s"
     ],
     "line": "中に入ると、白い吹き抜けに光が溢れてる！",
     "telop": null
    },
    {
     "row": 5,
-    "from": 410,
+    "from": 422,
     "frames": 61,
     "voice_frames": 57,
     "cuts": [
@@ -9685,34 +9898,35 @@
    },
    {
     "row": 6,
-    "from": 471,
-    "frames": 84,
-    "voice_frames": 80,
+    "from": 483,
+    "frames": 83,
+    "voice_frames": 79,
     "cuts": [
-     "fe2d70c4b4 0.00+1.80s",
+     "fe2d70c4b4 0.00+1.77s",
      "fda1ae107b 0.00+1.00s"
     ],
     "line": "1階は雑貨屋さんみたいになってて、クリスマス仕様や。",
     "telop": {
      "text": "1. 1階は雑貨",
      "coverage": 1.0,
-     "shown": true
+     "shown": true,
+     "heading": true
     }
    },
    {
     "row": 7,
-    "from": 555,
-    "frames": 88,
-    "voice_frames": 84,
+    "from": 566,
+    "frames": 87,
+    "voice_frames": 83,
     "cuts": [
-     "0:43:16.0+2.93s"
+     "0:43:16.0+2.90s"
     ],
     "line": "ゴッホのひまわりのポットは、ふたを閉めると絵が完成する！",
     "telop": null
    },
    {
     "row": 8,
-    "from": 643,
+    "from": 653,
     "frames": 85,
     "voice_frames": 81,
     "cuts": [
@@ -9724,28 +9938,29 @@
    },
    {
     "row": 9,
-    "from": 728,
-    "frames": 63,
-    "voice_frames": 59,
+    "from": 738,
+    "frames": 66,
+    "voice_frames": 62,
     "cuts": [
-     "0:55:46.0+1.07s",
-     "0:56:12.0+1.03s"
+     "0:55:46.0+1.10s",
+     "0:56:12.0+1.10s"
     ],
     "line": "上の階に行くと、ここは全部本。",
     "telop": {
      "text": "2. 上の階は本",
      "coverage": 0.5,
-     "shown": true
+     "shown": true,
+     "heading": true
     }
    },
    {
     "row": 10,
-    "from": 791,
-    "frames": 97,
-    "voice_frames": 83,
+    "from": 804,
+    "frames": 95,
+    "voice_frames": 81,
     "cuts": [
-     "0:56:23.0+1.77s",
-     "stkYldDazai 0:00:00.5+1.47s"
+     "0:56:23.0+1.73s",
+     "stkYldDazai 0:00:00.5+1.43s"
     ],
     "line": "ルーマニア語に訳された、太宰治の本を見つけた！",
     "telop": null,
@@ -9753,7 +9968,7 @@
    },
    {
     "row": 11,
-    "from": 888,
+    "from": 899,
     "frames": 66,
     "voice_frames": 62,
     "cuts": [
@@ -9764,27 +9979,28 @@
    },
    {
     "row": 12,
-    "from": 954,
-    "frames": 80,
-    "voice_frames": 76,
+    "from": 965,
+    "frames": 84,
+    "voice_frames": 80,
     "cuts": [
-     "0:58:47.0+1.07s",
-     "1:19:35.0+1.60s"
+     "0:58:47.0+1.13s",
+     "1:19:35.0+1.67s"
     ],
     "line": "いちばん上の階はカフェで、美味しそうなケーキも置いてる！",
     "telop": {
      "text": "3. てっぺんはカフェ",
      "coverage": 0.44,
-     "shown": true
+     "shown": true,
+     "heading": true
     }
    },
    {
     "row": 13,
-    "from": 1034,
-    "frames": 78,
-    "voice_frames": 74,
+    "from": 1049,
+    "frames": 79,
+    "voice_frames": 75,
     "cuts": [
-     "f65bd667f4 1.50+2.60s"
+     "f65bd667f4 1.50+2.63s"
     ],
     "line": "カフェから吹き抜けを見下ろすと、まるで天国みたい！",
     "telop": null,
@@ -9792,12 +10008,12 @@
    },
    {
     "row": 14,
-    "from": 1112,
-    "frames": 94,
-    "voice_frames": 75,
+    "from": 1128,
+    "frames": 87,
+    "voice_frames": 68,
     "cuts": [
-     "0:58:49.0+1.40s",
-     "f1ae9e4841 0.30+1.73s"
+     "0:58:49.0+1.30s",
+     "f1ae9e4841 0.30+1.60s"
     ],
     "line": "みんなも、こんな天国みたいな本屋さん行ってみたい？",
     "telop": null
@@ -9805,13 +10021,13 @@
   ],
   "speech": {
    "chars": 288,
-   "raw_voice_s": 45.8,
+   "raw_voice_s": 46.2,
    "tempo": 1.4,
    "target_cps": 9.0,
-   "voiced_s": 32.77,
-   "cps_voiced": 8.79,
-   "video_s": 40.2,
-   "cps_video": 7.16
+   "voiced_s": 33.07,
+   "cps_voiced": 8.71,
+   "video_s": 40.5,
+   "cps_video": 7.11
   }
  },
  "bgm": {
@@ -9820,25 +10036,25 @@
  },
  "sfx": [
   {
-   "at": 266,
+   "at": 273,
    "file": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/sfx/hakuryoku.mp3",
    "db": -2,
    "note": "驚きの事実「元は銀行の本店」の大きい字の出"
   },
   {
-   "at": 525,
+   "at": 536,
    "file": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/sfx/pito.mp3",
    "db": -3,
    "note": "見出し「1.」の出"
   },
   {
-   "at": 728,
+   "at": 738,
    "file": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/sfx/pito.mp3",
    "db": -3,
    "note": "見出し「2.」の出"
   },
   {
-   "at": 954,
+   "at": 965,
    "file": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/sfx/pito.mp3",
    "db": -3,
    "note": "見出し「3.」の出"
