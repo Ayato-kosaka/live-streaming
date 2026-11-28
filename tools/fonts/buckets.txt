@@ -136,6 +136,6 @@
 400	travel/armenia/yerevan/market	491字	56KB	travel/armenia/yerevan/market
 700	travel/armenia/yerevan/market	379字	35KB	travel/armenia/yerevan/market
 900	travel/armenia/yerevan/market	385字	35KB	travel/armenia/yerevan/market
-400	legends/india-street-food	884字	132KB	legends/india-street-food
+400	legends/india-street-food	888字	133KB	legends/india-street-food
 700	legends/india-street-food	395字	38KB	legends/india-street-food
 900	legends/india-street-food	508字	59KB	legends/india-street-food

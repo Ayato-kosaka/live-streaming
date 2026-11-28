@@ -34,16 +34,19 @@ const FAIL: Record<Why, string[]> = {
  * | 1 | 入っているか分からない | 形だけの板 |
  * | 2 | 入っていない | ① YouTube で入る |
  * | 3 | 自分（`POST /me`）が読めない | 読めなかった（もう一度） |
- * | 4 | チャンネルが結ばれていない（口の 403 も） | ② チャンネルで入りなおす |
+ * | 4 | チャンネルが結ばれていない（口の 403 も）。**結んでいる最中は形だけの板** | ② 理由ごとの1枚 |
  * | 5 | 幅（`GET /state` の `limits`）が読めない／入っていない（口の 503 も） | 読めなかった／⑥ お休み |
  * | 6 | それ以外 | ③ 入力 → ④ 最終確認 → 支払いの画面へ |
  *
- * **チャンネルは `/me` の答え（サーバーが結んだもの）で見る。** ログインを押した瞬間に画面が取った
- * チャンネルは使わない——結べたかどうかは、口の側でしか決まらない。
+ * **チャンネルは `/me` の答え（サーバーが結んだもの）で見る。** 結べなかった理由も、口が返した
+ * `link` だけで決める（画面は YouTube を自分で引かない）。
+ *
+ * **結んでいる最中（`linking`）は「無い」と言わない。** 入った直後は、結ぶ前の自分が先に
+ * 読めることがある。そこで②を出すと、結べている人にも一瞬「入りなおして」と言うことになる。
  */
 export default function TipDesk() {
   const done = useSearchParams().get("done") === "1";
-  const { user, me, meRead, reloadMe, token } = useAuth();
+  const { user, me, meRead, reloadMe, token, linking } = useAuth();
   const [lim, retryLim] = useTipLimits();
   const [step, setStep] = useState<"form" | "check">("form");
   /** 打っている額（字のまま）。幅が届くまでは `null`——初期値は幅のいちばん下（口が決める） */
@@ -92,8 +95,8 @@ export default function TipDesk() {
   if (done) return <TipDone />;
   if (user === undefined) return <TipWaiting />;
   if (!user) return <TipSignIn />;
-  if (!me) return meRead === "down" ? <ReadAgainPanel what="じぶんのこと" onRetry={reloadMe} /> : <TipWaiting />;
-  if (!me.channelId || why === "channel") return <TipNoChannel name={user.name} />;
+  if (!me) return meRead === "down" && !linking ? <ReadAgainPanel what="じぶんのこと" onRetry={reloadMe} /> : <TipWaiting />;
+  if (!me.channelId || why === "channel") return linking ? <TipWaiting /> : <TipNoChannel name={user.name} />;
   if (lim.st === "wait" || (lim.st === "ok" && yen === null)) return <TipWaiting />;
   if (lim.st === "down") return <ReadAgainPanel what="投げ銭" onRetry={retryLim} />;
   if (lim.st === "off" || why === "closed") return <TipClosed />;
