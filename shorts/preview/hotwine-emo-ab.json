@@ -1,0 +1,29 @@
+{
+ "name": "hotwine-emo-ab",
+ "place": "hosting",
+ "action": "up",
+ "files": [
+  {
+   "name": "hotwine-d-v6.mp4",
+   "bytes": 35435299,
+   "sha256": "02bae7e52441d426150470a009d9e1cb8134a73e716f8876a8219742af4eee18"
+  },
+  {
+   "name": "hotwine-d-v6emo.mp4",
+   "bytes": 35423944,
+   "sha256": "62f7f518fe8287d8424b1bc2f62d7cbcf1f58fd06d9bc971dfec5bc2cd4d87bd"
+  },
+  {
+   "name": "narr-v6.mp4",
+   "bytes": 208570,
+   "sha256": "182789eb1bd9cc17c4e6dd93eb82639bc4733bc0d89e9834708d700a75fed724"
+  },
+  {
+   "name": "narr-v6emo.mp4",
+   "bytes": 221643,
+   "sha256": "b4aac6f83ef2e3b1ff4796a00c3ec0a61c2e86d9c6adc6d6a21f8a01dc551851"
+  }
+ ],
+ "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAr6aE6pMuoGcElneW48Co\n1Ws7V37180NYa4GJK2IRuo0gqBNiKEisJgV2adjDS7FaO6rPuEDHIGGKEYoJMrA6\noUQEcy+E6jd1bG/TZuqDbmI3L0qSFF8eJbRsr3ZtbOA1vkdCpnmoFxWgzL7s+geh\nLBTJsloWO1JWJx/gHTy/qAU6K/BYwevEusBoHOVTZa66MMz2yjo3Fe2faSounlsR\nbBeEuacNqO3CwpULfPYVVGpvuCD4jUh0kgY5aggDrh6UVKlnLr3YSEIPkLulw/jo\nZJtKi8FZFVLBR7yFBS5i4wRUivW4OidlvaYpIiYaNwyQHhwxFbOw8pqcCorhdwJ8\nV9qTrszuKLqjV1iM9DXBXo4I862+Y6CiDEJpdAJmzPb60BCbUTZBZW4oHmd0IJwS\n2KD1rVS9aknS9EnYHuCBdhH2TJgtAuXu+9xYLqHzRZG1uiT+hV6bj/KnNkWrmXpm\nBQVE8CZSByCQPOmg8vxFRE9g0v4ha4Mt93THu1dtg9nXAgMBAAE=\n-----END PUBLIC KEY-----\n",
+ "nonce": "3d8bc9e90e7255da80bd4a1f"
+}
