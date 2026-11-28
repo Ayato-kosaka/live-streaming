@@ -1,0 +1,122 @@
+name: 島の投げ銭の照合を issue に映す
+
+# 島の投げ銭（Stripe）を1時間ごとに Stripe と突き合わせる照合
+# （Functions の定期実行 `tipReconcile`。決定の記録 0023）は、結果を Firestore の札
+# `islandFundHealth/tipReconcile` 1枚に書くだけ。**札は誰も見に行かない。**
+# だから札を読んで、**issue を1本だけ開け閉めする**（`python/tip_watch.py`）。
+#
+# ## ここに Stripe の鍵は来ない
+#
+# 照合も書き込みも Functions の中で済んでいる（書く道は `functions/src/tip.ts` の
+# `recordPaid` 1本）。ここが読むのは札だけで、Stripe には1回も触らない。
+#
+# ## 何を見て開くか（`python/tip_watch.py` の頭）
+#
+# 書けなかったもの・Stripe と額や状態が食い違うもの → 開いて、あやとを呼ぶ（変わり目だけ）。
+# 照合が書いたもの（＝知らせが届いていない）・札が3時間より古い・照合が窓の中を
+# 見られなかった → 開く（呼ばない）。どれも無ければ閉じる。札が読めなければ触らない。
+#
+# ## いつ回すか
+#
+# 照合は毎時17分（日本時間。分はどの時間帯でも同じ）。こちらは毎時41分。
+# 定時実行はこのリポジトリでは遅れて走る（`bake_down.yml` の頭）が、札の古さは
+# 札の `checkedAt` といまで測るので、遅れて走っても判定は変わらない。
+#
+# ## 止まっていても赤くしない
+#
+# 見つけたものが在っても job は緑（issue が知らせる）。赤くなるのは
+# 「札が読めない」「GitHub に届かない」＝この仕組みそのものが動いていないときだけ。
+
+on:
+  schedule:
+    - cron: "41 * * * *"
+
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "issue を実際に開く／書き換える／閉じる（off なら見るだけ）"
+        required: false
+        default: false
+        type: boolean
+
+# 2本同時に走ると、同じ issue を2本立てにいく。1本ずつ通す
+concurrency:
+  group: tip-watch
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  tip_watch:
+    runs-on: ubuntu-latest
+    env:
+      BQ_PROJECT_ID: ${{ vars.BQ_PROJECT_ID || secrets.BQ_PROJECT_ID }}
+    steps:
+      - name: リポジトリのチェックアウト
+        uses: actions/checkout@v5
+
+      - name: Python 環境のセットアップ
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      # 札（`islandFundHealth/tipReconcile`）を読むだけ。書かない
+      - name: Google Cloud 認証
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: Firestore のクライアントを入れる
+        run: |
+          python -m pip install --upgrade pip
+          pip install "google-cloud-firestore>=2.16.0" PyYAML
+          # 素性の見張り（下）が島の道具を読み込むので要る
+          pip install -r python/requirements.txt
+
+      # **公開のログに素性が出ない側が効いているか**を、口を開く前に見る（#500）。
+      # 同じ job に置く（job が違えばランナーが別）
+      - name: 公開のログに素性が出ない側が効いているか
+        run: python3 python/logsafe_selftest.py
+
+      # 偽の札と偽の GitHub で回すだけ。外へは1バイトも出ない
+      - name: 判断のところを、偽物で先に回す
+        run: python3 python/tip_watch_selftest.py
+
+      - name: 照合の札を読んで、issue を合わせる
+        env:
+          # 手で押したときだけ既定が「見るだけ」。cron は読む人がいないので apply
+          APPLY: ${{ github.event_name == 'workflow_dispatch' && inputs.apply || github.event_name != 'workflow_dispatch' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          rc=0
+          if [ "$APPLY" = "true" ]; then
+            python python/tip_watch.py --apply || rc=$?
+          else
+            python python/tip_watch.py || rc=$?
+          fi
+          echo "TIP_WATCH_RC=$rc" >> "$GITHUB_ENV"
+          echo "終了コード: $rc（0=札を読んだ / 1=GitHub に届かない / 2=札が読めない）"
+
+      - name: 読めなかったら赤くする
+        run: |
+          set -euo pipefail
+          if [ "${TIP_WATCH_RC:-0}" = "2" ]; then
+            {
+              echo "### 照合の札を読めませんでした"
+              echo ""
+              echo '`islandFundHealth/tipReconcile` が読めていません。**何も見つからなかった、という意味ではありません。**'
+              echo '読んでいないので、issue は開きも閉じもしていません。'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          if [ "${TIP_WATCH_RC:-0}" = "1" ]; then
+            {
+              echo "### issue を読み書きできませんでした"
+              echo ""
+              echo '資格・権限（issues: write）を見てください。'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
