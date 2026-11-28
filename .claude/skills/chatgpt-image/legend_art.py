@@ -325,7 +325,8 @@ def layout(spec: dict, book: dict, work: Path, size: int = 1024) -> int:
               for c in book["route"]]
     (work / "map-geo.json").write_text(json.dumps({"bbox": bb, "centers": cen, "cities": cities, "sources": used},
                                                   ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"下敷き: {out}（{size}x{size}）。地域 {', '.join(f'{k} {v['px']}' for k, v in cen.items())}・街 {len(cities)}")
+    px = ", ".join(f"{k} {v['px']}" for k, v in cen.items())   # 3.11 は f-string の中に同じ引用符を置けない（CI は 3.11）
+    print(f"下敷き: {out}（{size}x{size}）。地域 {px}・街 {len(cities)}")
     return 0
 
 
