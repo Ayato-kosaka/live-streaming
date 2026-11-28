@@ -11,7 +11,9 @@
 # また渡る。** だから渡す口の手前で止める。
 #
 # 見るところは2つ:
-#   PreToolUse … 通知・issue・PR・ほかのセッションへ送る字（tool_input 全体）
+#   PreToolUse … 通知・issue・PR・ほかのセッションへ送る字・**担当への依頼文**（Agent・SendMessage）
+#                （tool_input 全体）。2026-11-23、依頼文に書いた古い道を、担当がそのまま
+#                案内鳥の YouTube チャンネルのリンクに書いた（`docs/island-misses.md` #347）
 #   Stop       … 終わりぎわにチャットへ書いた最後の返事（transcript の最後の assistant）
 #
 # 古い道そのものを話題にする文（引っ越しの issue など）は、字のどこかに
