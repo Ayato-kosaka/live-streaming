@@ -37,14 +37,15 @@ type FixGo = { signIn: true; prompt?: Prompt } | { signIn: false };
 
 /** 結べなかった理由ごとの、札・文・ボタン・ボタンの先で起きること。 */
 type Fix = {
-  head: string;
+  /** 紙の札。**折ってよいところで切る**（390px で「ア／カウント」と折れた） */
+  head: string[];
   /** 折ってよいところで切った文（`components/ui/Phrase.tsx`） */
   lead: string[];
   /** 「いまの ◯◯ には、」を頭に付けるか（どのアカウントで入ったかを見せる） */
   who?: true;
   go: string;
-  /** ボタンの先で何が起きるか。**「チャンネル」が分からない人にも、何を選べばいいかが分かる1行** */
-  note?: string;
+  /** ボタンの先（開いた Google の画面）で何をするか。**「チャンネル」が分からない人にも、何を選べばいいかが分かる1行** */
+  note?: string[];
   act: FixGo;
 };
 
@@ -57,43 +58,43 @@ type Fix = {
  */
 export const FIX: Record<LinkWhy | "none", Fix> = {
   scope: {
-    head: "YouTube のチェックを入れよう",
-    lead: ["Google の画面で、", "YouTube のところに", "チェックが", "入っていなかったよ。"],
+    head: ["YouTube のチェックを", "入れよう"],
+    lead: ["YouTube のチェックが、", "入っていなかったよ。"],
     go: "チェックを入れて、もう一度",
-    note: "押すと Google の画面が開くよ。「YouTube」と書いてある行にチェックを入れて、続けてね。",
+    note: ["開いた画面で", "「YouTube」と書いてある行に", "チェックを入れて、続けてね。"],
     act: { signIn: true, prompt: "consent" },
   },
   "no-channel": {
-    head: "チャンネルのあるアカウントを選ぼう",
+    head: ["チャンネルのある", "アカウントを選ぼう"],
     who: true,
     lead: ["YouTube のチャンネルが", "なかったよ。"],
     go: "アカウントを選びなおす",
-    note: "押すと Google の画面が開くよ。配信にコメントしているアカウントを選んでね。",
+    note: ["開いた画面で、", "配信にコメントしている", "アカウントを選んでね。"],
     act: { signIn: true, prompt: "select_account" },
   },
   quota: {
-    head: "いま確かめられなかった",
-    lead: ["少し待って、", "もう一度おしてね。"],
-    go: "もう一度",
+    head: ["いま確かめられなかった"],
+    lead: ["YouTube のチャンネルを、", "少し待って", "もう一度たしかめよう。"],
+    go: "もう一度たしかめる",
     act: { signIn: false },
   },
   down: {
-    head: "いま確かめられなかった",
-    lead: ["少し待って、", "もう一度おしてね。"],
-    go: "もう一度",
+    head: ["いま確かめられなかった"],
+    lead: ["YouTube のチャンネルを、", "少し待って", "もう一度たしかめよう。"],
+    go: "もう一度たしかめる",
     act: { signIn: false },
   },
   "bad-token": {
-    head: "入りなおそう",
+    head: ["入りなおそう"],
     lead: ["うまくつながらなかった。", "もう一度、", "入りなおしてね。"],
     go: "YouTubeで入りなおす",
     act: { signIn: true },
   },
   none: {
-    head: "YouTube とつなごう",
-    lead: ["配信にコメントしている", "アカウントで、", "入りなおしてね。"],
+    head: ["YouTube とつなごう"],
+    lead: ["YouTube のチャンネルと、", "まだつながっていないよ。"],
     go: "アカウントを選んで入りなおす",
-    note: "押すと Google の画面が開くよ。アカウントを選んで、「YouTube」の行にもチェックを入れてね。",
+    note: ["開いた画面で、", "配信にコメントしている", "アカウントを選んで、", "「YouTube」の行にも", "チェックを入れてね。"],
     act: { signIn: true, prompt: "select_account consent" },
   },
 };
@@ -123,7 +124,9 @@ export function ChannelFix({ name }: { name: string }) {
   const wait = busy || linking;
   return (
     <>
-      <h2>{f.head}</h2>
+      <h2>
+        <Phrase parts={f.head} />
+      </h2>
       <p className="fix-lead">
         {f.who && (
           <>
@@ -143,7 +146,11 @@ export function ChannelFix({ name }: { name: string }) {
       >
         {wait ? "つないでいます…" : f.go}
       </button>
-      {f.note && <p className="fix-note">{f.note}</p>}
+      {f.note && (
+        <p className="fix-note">
+          <Phrase parts={f.note} />
+        </p>
+      )}
       {error && <p className="err">{error}</p>}
     </>
   );
