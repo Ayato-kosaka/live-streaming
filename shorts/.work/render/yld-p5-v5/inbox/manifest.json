@@ -1,0 +1,34 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "render__yld-p5-v5",
+ "mode": "render",
+ "dest": "render/yld-p5-v5/inbox",
+ "video": null,
+ "channel": null,
+ "request": "shorts/render/yld-p5-v5.json",
+ "status": "ok",
+ "stages": {
+  "render": "ok"
+ },
+ "counts": {
+  "files": 1
+ },
+ "bytes": {
+  "plain": 14084,
+  "tar_gz": 5465,
+  "encrypted": 5472
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 5472,
+   "sha256": "9ade95beb88c93d462f7a11b0993c375c894dfcfb9fcfa2680ceb4f81eba2bef"
+  }
+ ],
+ "hmac_sha256": "267253f0995fbc982097774c1fdd31c73be37d20d024bd7e4eba90da6cc3b48f",
+ "pubkey_sha256": "d75569f119d2376d844ef848dbae4db5c7486a0d562ef8ce0ef28ae7a7e6e915",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": null,
+ "created_at": "2026-11-28T21:10:32+00:00",
+ "nonce": "108a4f3965a35194fcf30ee1"
+}
