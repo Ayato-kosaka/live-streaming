@@ -228,12 +228,31 @@
   text-decoration-skip-ink: none;
 }
 
-/* --- 届きました --- */
+/* --- 支払いの画面から戻ってきた紙（確認しています／お届けしています／届きました／確かめられない／払われていない） ---
+   どの紙も同じ形: カモメの吹き出しと、下の押しどころの段。**字が替わっても下が跳ねないように、
+   押しどころの段は押しどころが無い紙でも同じ背を取る**（いちばん背の高い「届きました」の2行ぶん。
+   `docs/island-standards.md` 33.4） */
 .tip-say { margin: var(--sp-2) 0 var(--sp-4); }
 .tip-say .gsay-bubble { flex: 1; min-width: 0; }
+/* 吹き出しは2行ぶんの背を先に取る（1行の「確認しています」から2行の「届きました」に替わっても跳ねない）。
+   いちばん長い「確かめられない」は、狭い幅ではこれより伸びる */
+.tip-done .gsay-bubble {
+  display: flex;
+  align-items: center;
+  min-height: calc(2lh + 2 * var(--sp-3) + 2 * var(--bw-2));
+}
+/* 押しどころの段。どの紙も「板のボタン1つ＋字のリンク1つ」の背 */
 .tip-done-go {
   display: grid;
   justify-items: center;
+  align-content: start;
   gap: var(--sp-1);
+  min-height: calc(48px + var(--sp-1) + var(--sp-1) + 48px);
 }
 .tip-done-go .blank-go { margin-top: 0; }
+.tip-done-go .blank-go:disabled { color: var(--ink-2); transform: none; box-shadow: var(--pop); }
+/* 答えを待つあいだの薄い板。上はボタン、下はリンクの字の形
+   （`.wait` の「最後の1本は 62%」より強く当てる。PC の幅で、字の形が紙いっぱいに伸びていた） */
+.tip-done .tip-done-go .wait.tip-go-wait { justify-items: center; gap: var(--sp-1); margin: 0; width: 100%; }
+.tip-done .tip-done-go .wait.tip-go-wait > span:first-child { --wait-h: 48px; width: min(100%, 11em); }
+.tip-done .tip-done-go .wait.tip-go-wait > span:last-child { --wait-h: 14px; width: 5.5em; margin-top: calc(var(--sp-1) + 17px); }

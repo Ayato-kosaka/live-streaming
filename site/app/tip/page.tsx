@@ -22,8 +22,9 @@ export const metadata: Metadata = share({
  * 中身はぜんぶ画面が出てから決まる（入っているか・チャンネル・額の幅）ので、
  * 静的に出るのは器と見出しと、入力の紙と同じ背の板だけ。
  *
- * `?done=1` は払い終わって戻ってきた印。`useSearchParams` は書き出した面では画面が出てから読むので、
- * Suspense で包む（包まないと書き出しで落ちる。`app/roulette/page.tsx` と同じ）。
+ * `?session=…` は支払いの画面から戻ってきた印（届いたかは、その ID で口に聞く。`components/tip/TipBack.tsx`）。
+ * `useSearchParams` は書き出した面では画面が出てから読むので、Suspense で包む
+ * （包まないと書き出しで落ちる。`app/roulette/page.tsx` と同じ）。
  */
 export default function TipPage() {
   return (

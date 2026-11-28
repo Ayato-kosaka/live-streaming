@@ -345,4 +345,9 @@ EXCUSES: dict[str, str] = {
     "tools/sprites/dexspot.mjs":
         "図鑑の札の「今日いるところ」を1枚ずつ開いて見る。`dexdays.mjs` と同じく"
         "本番の口が要る（2026-09-19）",
+    "tools/tip/tip_screens.mjs":
+        "島の投げ銭の面（/tip）の支払いのあとの紙を、状態ごとに本物のブラウザで動かして 390px と PC で撮る。"
+        "書き出し（`tools/build.sh`）とブラウザが要り、2幅×7筋書きで 25秒（2026-11-28 実測。この箱）。"
+        "判定の芯（字・聞き直し・打ちかけ・連打）は `site/selftest/tipback_selftest.mjs` が毎 PR で見る。"
+        "**/tip の面を触ったときに手で回す**（#1469）",
 }

@@ -1,0 +1,362 @@
+/**
+ * 島の投げ銭の面（`/tip`）の、**支払いのあとの紙を状態ごとに本物のブラウザで動かして撮る**（#1469）。
+ *
+ *   tools/build.sh 4517                                  # 書き出し（1本だけ）
+ *   OUT=/tmp/tip-screens node tools/tip/tip_screens.mjs 4517
+ *   # 0=全部通った / 1=落ちたものがある / 2=回せなかった（書き出しが無い・ブラウザが無い）
+ *
+ * 書き出した面（`site/.next-<番号>`）を、この道具が自分で配る（`/tip` → `tip.html`）。
+ * ログインは `tools/sprites/asme.mjs` の差し込み（Firebase の控えを先に置く）。口（`/island-api/*`）と
+ * Stripe の支払いの画面は、筋書きごとにここで返す。**本番にも Stripe にも1バイトも出ない。**
+ *
+ * `site/selftest/tipback_selftest.mjs` は紙の判定を Node で回す（効果が走らない描き方）。ここは
+ * **効果が走る本物の React** で、聞き直し・確認ボタン・読み直し・同じ瞬間の連打・ブラウザの戻るを動かす。
+ * 時計は Playwright の偽の時計で進める（「約1分で確かめられない」を1分待たない）。
+ *
+ * 撮るのは状態ごとに 390px（スマホ）と 1280px（PC）の2枚。横にはみ出していないか・紙の背が状態で
+ * 変わらないか（字が替わっても下が跳ねない）も数える。
+ */
+import { mkdirSync, existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { dirname, extname, join, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
+import { chromium } from "../sprites/node_modules/playwright-core/index.mjs";
+import { chromePath } from "../sprites/chrome.mjs";
+import { apply as asMe } from "../sprites/asme.mjs";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const PORT = process.argv[2] || process.env.PORT || "";
+const DIST = join(HERE, "../../site", `.next-${PORT}`);
+const OUT = process.env.OUT || "/tmp/tip-screens";
+const VIEWS = [
+  { tag: "390", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+  { tag: "1280", viewport: { width: 1280, height: 800 } },
+];
+const DRAFT = "ayato-island-tip-draft";
+const FAKE_PAY = "https://checkout.stripe.com/c/pay/cs_test_screens0000000000000000";
+
+if (!PORT || !existsSync(join(DIST, "tip.html"))) {
+  console.log(`書き出しが無い: ${DIST}/tip.html（先に tools/build.sh ${PORT || "<番号>"}）`);
+  process.exit(2);
+}
+mkdirSync(OUT, { recursive: true });
+
+/* ---------------------------------------------------------------- 配る */
+
+const TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".svg": "image/svg+xml",
+  ".woff2": "font/woff2",
+};
+
+/** 書き出しを配る。**`/tip` は `tip.html`**（Hosting の cleanUrls と同じ） */
+async function serve(dir) {
+  const srv = createServer(async (req, res) => {
+    const rel = normalize(decodeURIComponent(req.url.split("?")[0])).replace(/^(\.\.[/\\])+/, "").replace(/^\/+/, "");
+    for (const cand of [rel, `${rel}.html`, join(rel, "index.html")]) {
+      try {
+        const body = await readFile(join(dir, cand || "index.html"));
+        res.writeHead(200, { "content-type": TYPES[extname(cand || "index.html")] || "application/octet-stream" });
+        res.end(body);
+        return;
+      } catch {
+        /* 次の候補 */
+      }
+    }
+    res.writeHead(404, { "content-type": "text/plain" });
+    res.end("no");
+  });
+  await new Promise((r) => srv.listen(0, "127.0.0.1", r));
+  return { base: `http://127.0.0.1:${srv.address().port}`, close: () => srv.close() };
+}
+
+/* ---------------------------------------------------------------- 結果 */
+
+const rows = [];
+const check = (name, ok, detail = "") => {
+  rows.push({ name, ok, detail });
+  console.log(`  ${ok ? "ok" : "NG"}   ${name}${detail ? `  — ${detail}` : ""}`);
+};
+
+/* ---------------------------------------------------------------- 筋書き */
+
+/**
+ * 1つの筋書きの箱。`status` は `GET /tip/status` への答えを返す関数（`null` を返すと返事をしない）。
+ * 口に来た回数と、支払いの画面を頼んだ中身を数える
+ */
+async function room(browser, base, view, { status = () => ({ state: "recorded", yen: 1000 }), clock = false } = {}) {
+  const ctx = await browser.newContext({ ...view, locale: "ja-JP", timezoneId: "Asia/Tokyo", baseURL: base });
+  await asMe(ctx);
+  const seen = { status: 0, checkout: [], stripe: 0 };
+  /* asme の受け皿より後に足す（後に足した route が先に当たる） */
+  await ctx.route(/\/island-api\//, async (r) => {
+    const u = new URL(r.request().url());
+    const path = u.pathname.replace("/island-api", "");
+    const json = (code, body) =>
+      r.fulfill({ status: code, contentType: "application/json", body: JSON.stringify(body) });
+    if (path === "/state") {
+      return json(200, {
+        current: { place: "ジョージア・トビリシ", theme: "georgia", word: "トビリシにいます。", week: [], updatedAt: "2026-09-04" },
+        stats: {}, ideas: [], notes: [], residents: [], nordic: {},
+        limits: { tipYenMin: 100, tipYenMax: 99999999, tipMessageMax: 70 },
+      });
+    }
+    if (path === "/tip/status") {
+      seen.status += 1;
+      const a = await status(seen.status, u.searchParams.get("session"));
+      if (a === null) return; /* 返事をしない（時間切れまで待たせる） */
+      if (a === "abort") return r.abort("failed");
+      if (typeof a === "number") return json(a, { error: "x" });
+      return json(200, a);
+    }
+    if (path === "/tip/checkout") {
+      seen.checkout.push(JSON.parse(r.request().postData() || "{}"));
+      await new Promise((ok) => setTimeout(ok, 400)); /* 口の遅れ（このあいだに連打が届く） */
+      return json(200, { url: FAKE_PAY });
+    }
+    return r.fallback();
+  });
+  await ctx.route(/checkout\.stripe\.com/, (r) => {
+    seen.stripe += 1;
+    return r.fulfill({
+      status: 200,
+      contentType: "text/html; charset=utf-8",
+      body: `<!doctype html><meta charset="utf-8"><title>Stripe</title><a id="back" href="${base}/tip">戻る</a>`,
+    });
+  });
+  const page = await ctx.newPage();
+  if (clock) await page.clock.install();
+  return { ctx, page, seen };
+}
+
+/** いまの紙。`data-view`・字・入力の紙か・横にはみ出しているか・紙の背 */
+const look = (page) =>
+  page.evaluate(() => {
+    const sec = document.querySelector("section.tip-paper");
+    const go = document.querySelector("button.tip-go, button.tip-ask");
+    return {
+      view: sec?.getAttribute("data-view") ?? "",
+      text: (sec?.textContent ?? "").replace(/\s+/g, ""),
+      form: !!document.querySelector('input[aria-label="投げる額（円）"]'),
+      slip: !!document.querySelector(".tip-slip"),
+      goOff: go ? go.disabled : null,
+      wide: document.scrollingElement.scrollWidth > window.innerWidth,
+      h: sec ? Math.round(sec.getBoundingClientRect().height) : 0,
+      yen: document.querySelector('input[aria-label="投げる額（円）"]')?.value ?? null,
+      msg: document.querySelector("textarea.tip-msg")?.value ?? null,
+      draft: sessionStorage.getItem("ayato-island-tip-draft"),
+    };
+  });
+
+/** `want(s)` が真になるまで待つ（偽の時計の筋書きでは、時計も進める） */
+async function until(page, want, ms = 15000, clock = false) {
+  const end = Date.now() + ms;
+  let s = await look(page);
+  while (!want(s) && Date.now() < end) {
+    if (clock) await page.clock.runFor(500);
+    else await page.waitForTimeout(100);
+    s = await look(page);
+  }
+  return s;
+}
+
+const shot = (page, name, tag) => page.screenshot({ path: join(OUT, `${name}-${tag}.png`), fullPage: true });
+
+const SAY = {
+  checking: "お支払いを確認しています。",
+  processing: "ちゅ～るをお届けしています！",
+  recorded: "ちゅ～るが届きました！応援ありがとうございます。",
+  unknown: "お届け状況を確認できていません。もう一度お支払いせず、確認ボタンを押してください。",
+  notpaid: "お支払いは、完了していません。",
+};
+
+async function main() {
+  const exe = chromePath();
+  if (!exe) {
+    console.log("ブラウザが無い（tools/sprites/chrome.mjs）");
+    return 2;
+  }
+  const srv = await serve(DIST);
+  const browser = await chromium.launch({ executablePath: exe, headless: true });
+  const heights = {};
+  try {
+    for (const v of VIEWS) {
+      console.log(`\n# ${v.tag}px`);
+      const H = (heights[v.tag] = {});
+
+      /* 1. 確認しています（返事が来ないあいだ） */
+      {
+        const { ctx, page } = await room(browser, srv.base, v, { status: () => null });
+        await page.goto("/tip?done=1&session=cs_test_wait");
+        const s = await until(page, (x) => x.view === "checking");
+        await shot(page, "checking", v.tag);
+        H.checking = s.h;
+        check(`${v.tag} checking: 「${SAY.checking}」`, s.view === "checking" && s.text.includes(SAY.checking) && !s.wide, `${s.view} 横 ${s.wide ? "はみ出す" : "収まる"}`);
+        await ctx.close();
+      }
+
+      /* 2. お届けしています → 届きました（打ちかけを捨てる） */
+      {
+        const { ctx, page, seen } = await room(browser, srv.base, v, {
+          status: (n) => (n < 3 ? { state: "processing", yen: 1000 } : { state: "recorded", yen: 1000 }),
+        });
+        await page.goto("/tip");
+        await page.evaluate((k) => sessionStorage.setItem(k, JSON.stringify({ yen: "1,000", message: "島の朝ごはん" })), DRAFT);
+        await page.goto("/tip?done=1&session=cs_test_slow");
+        const p = await until(page, (x) => x.view === "processing");
+        await shot(page, "processing", v.tag);
+        H.processing = p.h;
+        check(`${v.tag} processing: 「${SAY.processing}」`, p.text.includes(SAY.processing) && !p.wide, p.view);
+        check(`${v.tag} processing: 打ちかけはまだ残す`, !!p.draft, String(!!p.draft));
+        const r = await until(page, (x) => x.view === "recorded", 20000);
+        await shot(page, "recorded", v.tag);
+        H.recorded = r.h;
+        check(`${v.tag} recorded: 「${SAY.recorded}」`, r.text.includes(SAY.recorded) && !r.wide, `${r.view}・聞いた ${seen.status}回`);
+        check(`${v.tag} recorded: 打ちかけを捨てた`, r.draft === null, String(r.draft));
+        /* もう一回なげる → 空の紙から */
+        await page.getByRole("link", { name: "もう一回なげる" }).click();
+        const f = await until(page, (x) => x.form);
+        check(`${v.tag} 届いたあとの「もう一回なげる」は、前の額とメッセージを出さない`, f.form && f.msg === "" && f.yen === "100", `${f.yen} / ${f.msg}`);
+        await ctx.close();
+      }
+
+      /* 3. 404 → 確かめられない → 確認ボタン（押すと聞き直す・答えまで押せない） */
+      {
+        let flip = false;
+        const { ctx, page, seen } = await room(browser, srv.base, v, {
+          status: async () => {
+            if (!flip) return 404;
+            await new Promise((ok) => setTimeout(ok, 800));
+            return { state: "recorded", yen: 1000 };
+          },
+        });
+        await page.goto("/tip?done=1&session=cs_test_nonsense");
+        const u = await until(page, (x) => x.view === "unknown");
+        await shot(page, "unknown", v.tag);
+        H.unknown = u.h;
+        check(`${v.tag} unknown: 「${SAY.unknown}」と確認ボタン`, u.text.includes(SAY.unknown) && u.goOff === false && !u.wide, `${u.view}・聞いた ${seen.status}回`);
+        check(`${v.tag} 404 は聞き直さない（1回）`, seen.status === 1, `${seen.status}回`);
+        flip = true;
+        await page.evaluate(() => {
+          const b = document.querySelector("button.tip-ask");
+          for (let k = 0; k < 5; k++) b?.click();
+        });
+        const busy = await look(page);
+        await shot(page, "unknown-asking", v.tag);
+        check(`${v.tag} 確認ボタンは答えまで押せない（同じ瞬間に5回で、聞くのは1回）`, busy.goOff === true, `押せない ${busy.goOff}`);
+        const r = await until(page, (x) => x.view === "recorded");
+        check(`${v.tag} 確認ボタン → 届いた答えで「届きました」`, r.view === "recorded" && seen.status === 2, `${r.view}・聞いた ${seen.status}回`);
+        await ctx.close();
+      }
+
+      /* 4. 答えが来ない（503）まま → 約1分で確かめられない（偽の時計） */
+      {
+        const { ctx, page, seen } = await room(browser, srv.base, v, { status: () => 503, clock: true });
+        await page.goto("/tip?done=1&session=cs_test_down");
+        const u = await until(page, (x) => x.view === "unknown", 30000, true);
+        check(`${v.tag} 503 が続けば、聞き直してから「確かめられない」`, u.view === "unknown" && seen.status >= 5 && seen.status <= 10, `聞いた ${seen.status}回`);
+        await ctx.close();
+      }
+
+      /* 5. 払われていない → 入力にもどる（打ちかけのまま） */
+      {
+        const { ctx, page } = await room(browser, srv.base, v, { status: () => ({ state: "unpaid", yen: 500 }) });
+        await page.goto("/tip");
+        await page.evaluate((k) => sessionStorage.setItem(k, JSON.stringify({ yen: "500", message: "また来ます" })), DRAFT);
+        await page.goto("/tip?done=1&session=cs_test_unpaid");
+        const n = await until(page, (x) => x.view === "notpaid");
+        await shot(page, "notpaid", v.tag);
+        H.notpaid = n.h;
+        check(`${v.tag} notpaid: 「${SAY.notpaid}」`, n.text.includes(SAY.notpaid) && !n.text.includes("届きました") && !n.wide, n.view);
+        await page.getByRole("link", { name: "入力にもどる" }).click();
+        const f = await until(page, (x) => x.form);
+        check(`${v.tag} notpaid → 入力にもどる: 額とメッセージが残る`, f.form && f.yen === "500" && f.msg === "また来ます", `${f.yen} / ${f.msg}`);
+        await ctx.close();
+      }
+
+      /* 6. done=1 だけ → 入力の紙（届いたと出さない） */
+      {
+        const { ctx, page, seen } = await room(browser, srv.base, v);
+        await page.goto("/tip?done=1");
+        const f = await until(page, (x) => x.form);
+        check(`${v.tag} done=1 だけ: 届いたと出さない（入力の紙）`, f.form && !f.text.includes("届きました") && seen.status === 0, `口 ${seen.status}回`);
+        await ctx.close();
+      }
+
+      /* 7. 打って読み直す → 残る。同じ瞬間に5回「払う」→ 頼むのは1回。支払いの画面からブラウザの戻る・画面の戻る */
+      {
+        const { ctx, page, seen } = await room(browser, srv.base, v);
+        await page.goto("/tip");
+        await until(page, (x) => x.form);
+        await page.locator('input[aria-label="投げる額（円）"]').fill("1,234");
+        await page.locator("textarea.tip-msg").fill("読み直しても残る？");
+        await page.reload();
+        const f = await until(page, (x) => x.form);
+        await shot(page, "form-reloaded", v.tag);
+        check(`${v.tag} 読み直しても、額とメッセージが残る`, f.yen === "1,234" && f.msg === "読み直しても残る？", `${f.yen} / ${f.msg}`);
+        await page.locator("button.tip-go").click();
+        await page.getByRole("heading", { name: "これで投げる？" }).waitFor();
+        await page.evaluate(() => {
+          const b = document.querySelector("button.tip-go");
+          for (let k = 0; k < 5; k++) b?.click();
+        });
+        await page.waitForURL(/checkout\.stripe\.com/, { timeout: 15000 });
+        check(`${v.tag} 同じ瞬間に5回「払う」→ 支払いの画面を頼むのは1回`, seen.checkout.length === 1, `${seen.checkout.length}回`);
+        const at = seen.checkout[0]?.attempt ?? "";
+        check(`${v.tag} 合言葉を付けて頼む`, /^[A-Za-z0-9_-]{16,64}$/.test(at), `${at.length}字`);
+        await page.goBack();
+        const b = await until(page, (x) => x.form || (x.slip && x.goOff === false));
+        await shot(page, "back", v.tag);
+        check(`${v.tag} ブラウザの戻る: 届いたと出ない・押せる・額が残る`,
+          !b.text.includes("届きました") && (b.form ? b.yen === "1,234" : b.slip && b.goOff === false && b.text.includes("¥1,234")),
+          b.form ? `入力の紙 ${b.yen}` : `最終確認の紙・押せない ${b.goOff}`);
+        /* 支払いの画面の「戻る」（cancel_url） */
+        if (b.slip) await page.locator("button.tip-go").click();
+        else {
+          await page.locator("button.tip-go").click();
+          await page.getByRole("heading", { name: "これで投げる？" }).waitFor();
+          await page.locator("button.tip-go").click();
+        }
+        await page.waitForURL(/checkout\.stripe\.com/, { timeout: 15000 });
+        await page.locator("#back").click();
+        const c = await until(page, (x) => x.form);
+        check(`${v.tag} 支払いの画面の「戻る」: 届いたと出ない・額とメッセージが残る`,
+          c.form && !c.text.includes("届きました") && c.yen === "1,234" && c.msg === "読み直しても残る？", `${c.yen} / ${c.msg}`);
+        check(`${v.tag} 押し直し（同じ紙なら同じ合言葉・紙を開き直せば新しい合言葉）`, seen.checkout.length === 2, `${seen.checkout.length}回`);
+        await ctx.close();
+      }
+
+      /* 確認しています → お届けしています → 届きました／払われていない、は背が変わらない（下が跳ねない）。
+         「確かめられない」だけは字がいちばん長く、狭い幅では吹き出しが伸びる（何px伸びたかを出す） */
+      const hs = ["checking", "processing", "recorded", "notpaid"].map((k) => H[k]);
+      const spread = Math.max(...hs) - Math.min(...hs);
+      check(
+        `${v.tag} 待ち → 答えで紙の背が変わらない（差 ${spread}px）`,
+        spread <= 2,
+        `${hs.join(" / ")}・確かめられないは ${H.unknown - H.checking >= 0 ? "+" : ""}${H.unknown - H.checking}px`
+      );
+    }
+  } finally {
+    await browser.close();
+    srv.close();
+  }
+  const bad = rows.filter((r) => !r.ok).length;
+  console.log(`\n通った ${rows.length - bad} / 落ちた ${bad}（絵: ${OUT}）`);
+  return bad ? 1 : 0;
+}
+
+let code = 2;
+try {
+  code = await main();
+} catch (e) {
+  console.log(`回せなかった: ${String(e?.message ?? e).split("\n")[0].slice(0, 200)}`);
+  code = 2;
+}
+process.exit(code);

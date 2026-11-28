@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
 import { readySignIn, useAuth } from "@/lib/auth";
 import { ChannelFix, SignInWarn } from "@/components/live/SignIn";
-import { Gull } from "@/components/island/Guide";
 import Phrase from "@/components/ui/Phrase";
 
 /**
@@ -76,31 +74,7 @@ export function TipNoChannel({ name }: { name: string }) {
   );
 }
 
-/** ⑤ 払い終わって戻ってきた */
-export function TipDone() {
-  return (
-    <section className="panel paper tip-paper tip-done">
-      <h2>届きました</h2>
-      <div className="gsay tip-say">
-        <span className="gsay-bird">
-          <Gull size={56} />
-        </span>
-        <p className="gsay-bubble">
-          <Phrase parts={["ありがとう！", "メッセージは、", "配信のアラートに", "出るよ。"]} />
-        </p>
-      </div>
-      <div className="tip-done-go">
-        {/* 同じ面の `?done=1` を外すだけ。打ちかけは、この紙を出したときに捨ててある（`TipDesk`） */}
-        <Link prefetch={false} href="/tip" className="blank-go">
-          もう一回なげる
-        </Link>
-        <Link prefetch={false} href="/" className="tip-back">
-          島へもどる
-        </Link>
-      </div>
-    </section>
-  );
-}
+/* ⑤ 払い終わって戻ってきた紙は `TipBack.tsx`（口に聞いた答えで出す。#1469） */
 
 /** ⑥ 受け取れない（口が 503・投げ銭の幅がまだ口から出ていない） */
 export function TipClosed() {
