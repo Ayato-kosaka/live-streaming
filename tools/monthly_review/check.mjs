@@ -281,6 +281,9 @@ try {
       await np.evaluate(() => document.fonts.ready);
       await np.evaluate((i) => window.__jump(i, 0), si);
       await sleep(700);
+      // 大写しの順は面ごとに決まる（流行語・投げ銭は下の順位から）。1件目・2件目は、その面の順から読む
+      const j1 = String(spotInfo[si].steps[spotInfo[si].from].j);
+      const j2 = String(spotInfo[si].steps[spotInfo[si].from + 1].j);
       for (let k = 0; k < spotInfo[si].from; k++) await np.keyboard.press("Enter");
       await sleep(80);
       const moving = await np.evaluate(() => {
@@ -288,7 +291,7 @@ try {
         return c ? c.getAnimations().length : -1;
       });
       await sleep(700);
-      const first = await np.evaluate(() => {
+      const first = await np.evaluate((j1) => {
         const c = document.querySelector(".spot-layer .big-card");
         if (!c) return null;
         const r = c.getBoundingClientRect();
@@ -296,18 +299,18 @@ try {
           j: c.dataset.j,
           cx: Math.round(r.left + r.width / 2),
           dim: document.querySelector(".spot-layer").classList.contains("on"),
-          lifted: !!document.querySelector('.spot-item[data-spot="0"].lifted'),
+          lifted: !!document.querySelector(`.spot-item[data-spot="${j1}"].lifted`),
         };
-      });
+      }, j1);
       await np.keyboard.press("Enter");
       await sleep(100);
       const mid = await np.evaluate(() => document.querySelectorAll(".spot-layer .big-card").length);
       await sleep(700);
-      const second = await np.evaluate(() => ({
+      const second = await np.evaluate((j1) => ({
         cards: [...document.querySelectorAll(".spot-layer .big-card")].map((c) => c.dataset.j),
-        back0: !document.querySelector('.spot-item[data-spot="0"].lifted'),
-      }));
-      const ok = moving > 0 && first && first.j === "0" && Math.abs(first.cx - SIDE / 2) < 4 && first.dim && first.lifted && mid === 2 && second.cards.join() === "1" && second.back0;
+        back0: !document.querySelector(`.spot-item[data-spot="${j1}"].lifted`),
+      }), j1);
+      const ok = moving > 0 && first && first.j === j1 && Math.abs(first.cx - SIDE / 2) < 4 && first.dim && first.lifted && mid === 2 && second.cards.join() === j2 && second.back0;
       sum.spot = `#${si} 1件目が動いて真ん中に出る・次の1押しで戻って2件目が出る ${ok ? "ok" : `NG ${JSON.stringify({ moving, first, mid, second })}`}`;
       if (!ok) failed = true;
     }
