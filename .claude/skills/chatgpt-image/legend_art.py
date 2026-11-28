@@ -820,7 +820,8 @@ def finalize(spec, order, book, root, work) -> int:
             if p is None:
                 continue
             c = spec["cover"]
-            base = Image.open(p).convert("RGB")
+            # 面は表紙を 16:9 で出す（`BookCover` の ratio）。描けた 3:2 のまま題を焼くと、切られた上下で題が欠ける
+            base = ga.crop(Image.open(p).convert("RGB"), 16 / 9)
             base.save(out / "cover-base.webp", "WEBP", quality=86, method=6)
             im, box = bake_cover_title(base, c["title"])
             im.save(out / "cover.webp", "WEBP", quality=86, method=6)

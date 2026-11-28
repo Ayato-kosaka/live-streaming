@@ -329,7 +329,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
     "goan-fish-thali",
     "pork-vindaloo"
    ],
-   "body": "ムンバイの屋台の柱は揚げものとパオ。パオはポルトガルが持ち込んだパンで、ゴアから広まった。グジャラートは菜食の人が多く、ダルにも砂糖を入れる。ゴアのカトリックの料理はヤシの酢で酸っぱくし、豚も使う。",
+   "body": "ムンバイの屋台は揚げものとパオが中心。パオはポルトガルが持ち込んだパンで、ゴアから広まった。グジャラートは菜食の人が多く、ダルにも砂糖を入れる。ゴアのカトリックの料理はヤシの酢で酸っぱくし、豚も使う。",
    "src": [
     {
      "name": "Wikipedia「Maharashtrian cuisine」",
@@ -5385,6 +5385,6 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    ]
   }
  ],
- "hash": "5df52afb22fb"
+ "hash": "3738efaf9084"
 }
 /* ここまで */;
