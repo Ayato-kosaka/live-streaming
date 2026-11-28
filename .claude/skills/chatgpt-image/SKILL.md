@@ -211,7 +211,7 @@ python3 $L $P take --work $W --wait   # run_in_background で。終われば持�
 - **落ちても続きから。** EC2 の上の一括（`ec2-batch`）は、ChatGPT との接続が切れたら Chrome を落として繋ぎ直し、同じ品を
   3回まで試し直す。品ごとの試しは `--tries`（既定3）回まで。ログイン切れ・繋がらないままは止まって `STOP` に理由を書く。
   `take --wait` は一括が死んでいたら（EC2 の再起動など）`kick` し直す。もう一度 `kick` しても、同じ頼みで描けた品は描かない
-- `take --wait` は 6900 秒（裏の待ちの上限の手前）で 3 を返す。まだなら、もう一度 `take --wait` を裏に置く
+- `take --wait` は 6600 秒（裏の待ちの2時間の手前）で 3 を返す。まだなら、もう一度 `take --wait` を裏に置く
 - 描き直しは頼み書きの `dishes.<id>.v` を上げて `kick --only dish:<id> …`。見比べの写真つきの表は `sheet --work $W`
 - ばらばらの段（`run`・`wait`・`fetch`・`finalize`・`sheet`）も残してある
 

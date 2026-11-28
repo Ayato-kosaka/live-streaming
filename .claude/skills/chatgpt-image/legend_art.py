@@ -697,7 +697,7 @@ def wait_done(spec, order, root, work, every: int, limit: int, rekick: int = 2) 
         if time.time() > end:
             print(f"まだ回っている: 描けた {ok}/{n}（もう一度 take --wait）")
             return 3
-        time.sleep(every)
+        time.sleep(max(5, min(every, end - time.time())))   # 上限を越えて眠らない（裏の待ちは2時間で切られる）
 
 
 def take(spec, order, book, root, work, wait_: bool, every: int, limit: int) -> int:
@@ -1037,7 +1037,7 @@ def main(argv=None) -> int:
     if a.cmd == "kick":
         return kick(spec, order, root, work, a.only, a.all, a.tries, a.trust_old)
     if a.cmd == "take":
-        return take(spec, order, book, root, work, a.wait, a.every, min(a.limit, 6900) if a.wait else a.limit)
+        return take(spec, order, book, root, work, a.wait, a.every, min(a.limit, 6600) if a.wait else a.limit)
     if a.cmd == "status":
         return status(spec)
     if a.cmd == "wait":
