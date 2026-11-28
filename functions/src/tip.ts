@@ -946,9 +946,9 @@ export async function handleTip(
       nope();
       return true;
     }
-    const cur = await SITE_TIPS.doc(id).get();
-    if (cur.exists) {
-      const v = cur.data() ?? {};
+    const rec = await SITE_TIPS.doc(id).get();
+    if (rec.exists) {
+      const v = rec.data() ?? {};
       if (v.uid !== who.uid) {
         nope();
         return true;

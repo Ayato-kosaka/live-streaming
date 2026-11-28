@@ -43,8 +43,26 @@
  * | `chatwho` | 書くのにあやとの鍵を使う | 配信中・本番 |
  * | `chatcatch` | YouTube が投げたものを飲まない | 例外でも 200 |
  * | `chatcap` | 待つ上限を外す | 上限まで |
+ * | `tx5xx` | 書けなかった知らせに 200 を返す（飲む） | DB の一時的な失敗・書いた直後に落ちる・返金が落ちる |
+ * | `async` | 後から確定した知らせ（`async_payment_succeeded`）を受けない | 後から確定（succeeded） |
+ * | `unpaid` | 払われていない Session でも書く | 払われていない知らせ・後から確定の2本 |
+ * | `owner` | `GET /tip/status` で本人かを見ない | 他人の session |
+ * | `statuspaid` | `GET /tip/status` が、払い済みでも書かない | 遅れて届くの2本・聞いて書くのが落ちる・テストの Session・額の改ざん |
+ * | `idem` | 支払い画面に idempotency key を渡さない | 連打の2本 |
+ * | `quiet` | 照合で書いた1件も鳴らす | 届かないの2本・照合の本番とテストの混在 |
+ * | `grace` | 払ったばかりの1件にも照合が触る | 30分より新しい |
+ * | `diff` | 照合が食い違いを見ない | 額が食い違う・札の中身 |
  *
  * `dup` と `ng` も、チャットの足を赤くする（同じ守りに乗っているので）。
+ * `dup` は、送り直し・同時・遅れて届く・照合のあとの知らせも赤くする
+ * （どれも「もう在るか」の1本に乗っている）。
+ *
+ * ## 偽の置き場のしくじり（決定の記録 0023）
+ *
+ * `fail.txFails`（取引が何も書かずに投げる）・`fail.txCrash`（取引が**書き終えて
+ * から**投げる）・`fail.setFails`（取引の外の書き込みが投げる）。取引は1本ずつ
+ * 通す（本物はぶつかった取引をやり直させるので、結果は同じ）。
+ * Stripe の側の Session は `sessions`（`onStripe()` で置く）。
  *
  * 回しかた:
  *
@@ -519,6 +537,30 @@ const BREAKS = {
     "",
   ]],
   chatcap: [["tip", "Promise.race([said, late])", "said"]],
+  /* ---- 決定の記録 0023（届かない・遅れる・落ちる） ---- */
+  tx5xx: [["tip",
+    "not written`, codeOf(e));\n            res.status(503).json({ error: \"try again\" });",
+    "not written`, codeOf(e));\n            res.json({ received: true });",
+  ]],
+  async: [["tip",
+    "event.type === \"checkout.session.async_payment_succeeded\"", "false"]],
+  unpaid: [["tip",
+    "if (s.payment_status !== \"paid\")\n        return { outcome: \"unpaid\", chat: \"\" };",
+    "",
+  ]],
+  owner: [["tip", "if (v.uid !== who.uid) {", "if (false) {"],
+    ["tip", "md.src !== exports.TIP_SRC || md.uid !== who.uid",
+      "md.src !== exports.TIP_SRC"]],
+  statuspaid: [["tip", "if (state !== \"paid\") {", "if (true) {"]],
+  idem: [["tip",
+    "idempotencyKey: `tip-checkout-${who.uid}-${attempt}`",
+    "idempotencyKey: undefined",
+  ]],
+  quiet: [["tipReconcile", "notify: false,", "notify: true,"]],
+  grace: [["tipReconcile",
+    "if (now - paidAtOf(s) < exports.RECONCILE_GRACE_MS) {", "if (false) {"]],
+  diff: [["tipReconcile", "const diff = differences(rec, s);",
+    "const diff = [];"]],
 };
 if (BREAK && !BREAKS[BREAK]) blind(`知らない TIP_BREAK: ${BREAK}`);
 /** 当たった細工の数。**読み込みのあとで、全部当たったかを見る** */
@@ -1521,6 +1563,7 @@ const report = () => read("islandFundHealth", "tipReconcile") ?? {};
   const t = read("islandSiteTips", "cs_live_selftest1") ?? {};
   const r1 = report();
   const mid = one();
+  const looked = yt.lists.length;
   await scheduled();
   const r2 = report();
   const late = await deliver(paidEvent());
@@ -1528,7 +1571,7 @@ const report = () => read("islandFundHealth", "tipReconcile") ?? {};
     t.via === "reconcile" && t.amount === 777 && t.settlementAmount === 745 &&
       t.status === "paid" && t.livemode === true &&
       Math.abs(t.paidAt - (Date.now() - 2 * 60 * 60 * 1000)) < 5000 &&
-      mid === QUIET && yt.lists.length === 0 &&
+      mid === QUIET && looked === 0 &&
       r1.recoveredNow === 1 && r1.recoveredCount === 1 && r1.ok === true,
     `via=${t.via} ${mid} now=${r1.recoveredNow}`);
   check("照合をもう1回・遅れた知らせが来ても → 1件のまま・豚は1回・鳴らない",
@@ -1681,12 +1724,31 @@ console.log("\n# 6. ログに素性・額・メッセージ・Stripe の ID・�
 const C_TEST = "テストの支払い → チャット0回（配信も探さない）";
 const C_RACE =
   "同じ知らせが同時に2通（手前の門をすり抜けた）→ 2通目は already・チャット1回";
+const C_RACE3 = "同じ知らせが同時に3通（本当に並んで）→ 1件・チャット1回";
+const C_CRASH =
+  "DB に書いた直後に落ちる → 503 → 送り直しは already（二重にならない）";
+const C_ASYNC =
+  "完了（まだ）→ 書かない（processing）→ 確定（succeeded）で1件・アラート・豚・チャット1回";
+const C_LATE =
+  "Webhook が遅れて届く: 遅れた知らせは already（1件・アラート1回・豚1回・チャット1回）";
+const C_MIXSTATUS =
+  "本番とテストの混在: テストの Session を聞く → テストの印・テストの1枚だけ・豚もチャットも動かない";
+const C_LOST =
+  "Webhook が届かない → 照合で1件（Stripe の額・時刻・手数料）・アラートもチャットも鳴らない・豚は1回";
+const C_LOST2 = "照合をもう1回・遅れた知らせが来ても → 1件のまま・豚は1回・鳴らない";
+const C_MIXREC =
+  "本番とテストの混在（照合）: テストは livemode false で書き、豚に入れない";
 const WANT = {
   sig: ["署名違い → 400 で何も書かない"],
   dup: [
     "同じ知らせ2回 → 1件のまま・seq も豚も1回だけ",
     "同じ知らせ2回 → チャット1回",
     C_RACE,
+    C_CRASH,
+    "同じ知らせが4回 → 1件・アラート1回・豚1回・チャット1回",
+    C_RACE3,
+    C_LATE,
+    C_LOST2,
   ],
   ng: [
     "知らせを受けたときも禁止ワードを見る → アラートの字は空",
@@ -1698,9 +1760,11 @@ const WANT = {
     "テストの支払い → テストの合言葉の1枚だけ。本番の1枚と豚は動かない",
     "テスト用の合言葉が本番と同じなら、どの1枚にも書かない",
     C_TEST,
+    C_MIXSTATUS,
+    C_MIXREC,
   ],
-  chatlive: [C_TEST],
-  chatdup: [C_RACE],
+  chatlive: [C_TEST, C_MIXSTATUS],
+  chatdup: [C_RACE, C_RACE3],
   chatkey: ["鍵なし → チャット0回・配信も探さない・ログ1行・200"],
   chatoff: ["配信していない → チャット0回（探すのは1回だけ）・200"],
   chatwho: [
@@ -1708,6 +1772,39 @@ const WANT = {
   ],
   chatcatch: ["書くのが例外を投げても 200（台帳は入っている）"],
   chatcap: ["書くのが返ってこなくても、待つのは上限まで・200"],
+  tx5xx: [
+    "DB の一時的な失敗 → 503・何も入らない → Stripe の送り直しで1件",
+    C_CRASH,
+    "返金を書くのが落ちる → 503 → 送り直しで status が変わる（豚は動かない）",
+  ],
+  async: [C_ASYNC],
+  unpaid: [
+    "この口の印が無い・払われていない知らせは書かない（200 で受ける）",
+    C_ASYNC,
+    "完了（まだ）→ 落ちた（failed）→ 0件・アラートも豚もチャットも動かない",
+  ],
+  owner: [
+    "他人の session・でたらめの session → 404（どれも同じ返事・記録の有無を漏らさない・書かない）",
+  ],
+  statuspaid: [
+    "Webhook が遅れて届く: 先に聞く → 同じ1本で書いて recorded（Stripe の額・時刻・手数料）",
+    C_LATE,
+    "聞いたときに書くのが落ちる → 503 → 聞き直しで recorded（1件）",
+    C_MIXSTATUS,
+    "額の改ざん: 聞く側の額は見ない（Stripe の 777 だけ）",
+  ],
+  idem: [
+    "同じ合言葉で2回 → 同じ鍵で頼む・画面は1枚・同じ URL",
+    "合言葉が違う・人が違う → 別の画面／同じ合言葉で別の額 → 409／形が違う → 400／無し → 鍵なし",
+  ],
+  quiet: [C_LOST, C_LOST2, C_MIXREC],
+  grace: [
+    "払って30分より新しい・記録なし → 照合は触らない（知らせと画面の確かめに任せる）",
+  ],
+  diff: [
+    "照合で額が食い違う → 直さずに札へ（ID の頭と欄の名前だけ）",
+    "照合の札に名前・uid・チャンネル・額・メッセージ・ID の全部が無い",
+  ],
 };
 
 /* `TIP_NODRILL=1` で対照を飛ばす（足を足しているあいだだけ。CI では空）。 */
