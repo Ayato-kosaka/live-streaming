@@ -37,9 +37,11 @@
  *
  * ## 支払いの画面の Session の ID
  *
- * 口が返す支払いの画面の URL に、Session の ID が入っているとは限らない（2026-11-23 の回は、URL から拾えずに
- * 払う前で止まった）。**URL・支払いの画面が Stripe に出す要求・戻り先の `session` のどれかから拾う。**
- * 拾えなければ、本番の鍵かどうか分からないので払わずに止める。
+ * 2026-11-23 と 11-28（1回目）の回は「checkout 200」のまま払う前で止まった。面は口の返事を受けたその場で
+ * 支払いの画面へ移るので、**あとから `response.json()` で読むと中身が読めない**（URL が空に見える）。
+ * いまは口の返事を面に渡す前に読み（`tapCheckout`）、ID は URL・支払いの画面が Stripe に出す要求・
+ * 戻り先の `session` のどれかから拾う。拾えなければ、本番の鍵かどうか分からないので払わずに止める。
+ * 支払いの画面の欄は枠（iframe）の中にあることもあるので、枠ぜんぶから探す（`firstVisible`）。
  *
  * ## ログに出さないもの（`docs/island-verify.md` 2章。Actions のログは公開）
  *
@@ -465,17 +467,62 @@ async function fillForm(page, yen, message) {
   await page.locator("textarea.tip-msg").fill(message);
 }
 
+/**
+ * 支払いの画面を頼んだ回の控え（頼んだ順）。`tapCheckout` が、返事を面に渡す前に書く。
+ *
+ * **面の返事を `response.json()` で後から読まない。** 面は返事を受けたその場で支払いの画面へ移るので、
+ * 移ったあとは返事の中身が読めなくなる（2026-11-23 と 2026-11-28 の回は、これで「checkout 200」のまま
+ * 払う前に止まっていた）。
+ */
+const taps = [];
+
+/** 支払いの画面を頼む口を、面に返す前に読む（中身は変えずにそのまま渡す）。URL はその場で伏せる */
+async function tapCheckout(ctx) {
+  await ctx.route(
+    (u) => u.href.startsWith(`${SITE}/island-api/tip/checkout`),
+    async (route) => {
+      if (route.request().method() !== "POST") return route.fallback();
+      const t = { at: Date.now(), status: 0, url: "", error: null };
+      taps.push(t);
+      let resp;
+      try {
+        resp = await route.fetch();
+      } catch {
+        t.status = -1;
+        return route.abort("failed");
+      }
+      const buf = await resp.body();
+      let body = null;
+      try {
+        body = JSON.parse(buf.toString("utf8"));
+      } catch {
+        /* JSON でない返事 */
+      }
+      if (typeof body?.url === "string") {
+        mask(body.url);
+        t.url = body.url;
+      }
+      t.error = typeof body?.error === "string" ? body.error : null;
+      t.status = resp.status();
+      return route.fulfill({ response: resp, body: buf });
+    }
+  );
+}
+
+/** 頼んだ回（`n` 番目）の返事が来るまで待つ */
+async function tapAt(n, ms = 30000) {
+  const end = Date.now() + ms;
+  while (!(taps[n]?.status) && Date.now() < end) await sleep(100);
+  const t = taps[n];
+  return t?.status ? { status: t.status, body: { url: t.url || undefined, error: t.error ?? undefined } } : { status: 0, body: null };
+}
+
 /** 入力 → 最終確認 → 「払う」まで。口の返事（状態と中身）を返す */
 async function pressPay(page) {
   await toCheck(page);
-  const res = page.waitForResponse(
-    (r) => r.url().startsWith(`${SITE}/island-api/tip/checkout`) && r.request().method() === "POST",
-    { timeout: 30000 }
-  );
+  const n0 = taps.length;
   await page.locator("button.tip-go").click();
-  const r = await res;
-  const body = await r.json().catch(() => null);
-  return { status: r.status(), body };
+  return tapAt(n0);
 }
 
 /** 入力の紙から、最終確認の紙へ */
@@ -611,9 +658,12 @@ async function tipStatus(cs, idToken) {
 async function firstVisible(page, sels, ms) {
   const end = Date.now() + ms;
   do {
-    for (const s of sels) {
-      const l = page.locator(s).first();
-      if (await l.isVisible().catch(() => false)) return l;
+    /* 支払いの画面の欄は、枠（iframe）の中に置かれることがある。**枠ぜんぶ**から探す */
+    for (const f of page.frames()) {
+      for (const s of sels) {
+        const l = f.locator(s).first();
+        if (await l.isVisible().catch(() => false)) return l;
+      }
     }
     await sleep(200);
   } while (Date.now() < end);
@@ -637,18 +687,29 @@ async function captchaShown(page) {
 
 /** 欄が見つからなかったときに残す、画面の形（**入力した値は入れない**。欄の id・name・種類だけ） */
 async function formShape(page) {
-  return page
-    .evaluate(() =>
-      [...document.querySelectorAll("input,select,button")]
-        .filter((e) => e.offsetParent !== null)
-        .slice(0, 40)
-        .map((e) =>
-          [e.tagName.toLowerCase(), e.id && `#${e.id}`, e.name && `name=${e.name}`, e.type, e.getAttribute("autocomplete"), e.dataset?.testid]
-            .filter(Boolean)
-            .join(" ")
-        )
-    )
-    .catch(() => []);
+  const out = [];
+  for (const f of page.frames()) {
+    let host = "";
+    try {
+      host = new URL(f.url()).hostname;
+    } catch {
+      /* about:blank */
+    }
+    const rows = await f
+      .evaluate(() =>
+        [...document.querySelectorAll("input,select,button")]
+          .filter((e) => e.offsetParent !== null)
+          .slice(0, 30)
+          .map((e) =>
+            [e.tagName.toLowerCase(), e.id && `#${e.id}`, e.name && `name=${e.name}`, e.type, e.getAttribute("autocomplete"), e.dataset?.testid]
+              .filter(Boolean)
+              .join(" ")
+          )
+      )
+      .catch(() => []);
+    if (rows.length) out.push(`[${host || "?"}]`, ...rows);
+  }
+  return out.slice(0, 80);
 }
 
 /** 払い終わって `/tip?session=…` に戻ったか（`done=1` は口が外す日が来る。`session` で見る） */
@@ -684,10 +745,21 @@ const typeIn = async (l, text) => {
  * **CAPTCHA が出たら解かずに `captcha` で返す**
  */
 async function payOnStripe(page, email, shotBase, leave = null) {
-  const emailBox = await firstVisible(page, ["#email", 'input[name="email"]', 'input[type="email"]'], 30000);
-  if (!emailBox) return { outcome: "no-form", shape: await formShape(page) };
+  const failed = async (outcome) => {
+    await page.screenshot({ path: `${shotBase}-${outcome}.png` }).catch(() => null);
+    return { outcome, shape: await formShape(page) };
+  };
+  const emailBox = await firstVisible(
+    page,
+    ["#email", 'input[name="email"]', 'input[type="email"]', 'input[autocomplete="email"]'],
+    30000
+  );
+  if (!emailBox) return failed("no-form");
   await typeIn(emailBox, email);
-  const CARD = ["#cardNumber", 'input[name="cardNumber"]', 'input[autocomplete="cc-number"]'];
+  /* 通貨を選ぶ欄（Adaptive Pricing。runner は米国にいるのでドルが先に選ばれる）は触らない。
+     ドルで払っても、Session と支払いの額は円のまま（Stripe の説明「integration currency and amount」）。
+     口が書く額も円で、合格の線（額が合う）はそのまま当てられる */
+  const CARD = ["#cardNumber", 'input[name="cardNumber"]', 'input[name="number"]', 'input[autocomplete="cc-number"]'];
   let card = await firstVisible(page, CARD, 4000);
   if (!card) {
     /* 支払い方法が畳まれているとき（カードの行を開く） */
@@ -699,21 +771,34 @@ async function payOnStripe(page, email, shotBase, leave = null) {
     if (opener) await opener.click().catch(() => null);
     card = await firstVisible(page, CARD, 8000);
   }
-  if (!card) return { outcome: "no-card", shape: await formShape(page) };
+  if (!card) return failed("no-card");
   await typeIn(card, "4242424242424242");
-  const exp = await firstVisible(page, ["#cardExpiry", 'input[name="cardExpiry"]', 'input[autocomplete="cc-exp"]'], 5000);
-  const cvc = await firstVisible(page, ["#cardCvc", 'input[name="cardCvc"]', 'input[autocomplete="cc-csc"]'], 5000);
-  if (!exp || !cvc) return { outcome: "no-card", shape: await formShape(page) };
+  const exp = await firstVisible(page, ["#cardExpiry", 'input[name="cardExpiry"]', 'input[name="expiry"]', 'input[autocomplete="cc-exp"]'], 5000);
+  const cvc = await firstVisible(page, ["#cardCvc", 'input[name="cardCvc"]', 'input[name="cvc"]', 'input[autocomplete="cc-csc"]'], 5000);
+  if (!exp || !cvc) return failed("no-card");
   /* 期限は先の月（2年後の12月） */
   const yy = String((new Date().getUTCFullYear() + 2) % 100).padStart(2, "0");
   await typeIn(exp, `12${yy}`);
   await typeIn(cvc, "123");
   const holder = await firstVisible(page, ["#billingName", 'input[name="billingName"]', 'input[autocomplete="cc-name"]'], 2000);
   if (holder) await typeIn(holder, "Tip E2E");
-  const country = page.locator('select#billingCountry, select[name="billingCountry"]').first();
-  if (await country.isVisible().catch(() => false)) await country.selectOption("JP").catch(() => null);
-  const postal = await firstVisible(page, ["#billingPostalCode", 'input[name="billingPostalCode"]'], 800);
-  if (postal) await typeIn(postal, "1000001");
+  /* 請求先の国。日本にする（郵便番号が要らなくなる）。選べなければ、出ている国の形で郵便番号を入れる */
+  const country = await firstVisible(
+    page,
+    ["select#billingCountry", 'select[name="billingCountry"]', 'select[name="country"]', 'select[autocomplete="country"]'],
+    1500
+  );
+  let land = "";
+  if (country) {
+    await country.selectOption("JP").catch(() => null);
+    land = await country.inputValue().catch(() => "");
+  }
+  const postal = await firstVisible(
+    page,
+    ["#billingPostalCode", 'input[name="billingPostalCode"]', 'input[name="postalCode"]', 'input[autocomplete="postal-code"]'],
+    800
+  );
+  if (postal) await typeIn(postal, land === "JP" ? "1000001" : "10001");
   /* Link に情報を残す欄が立っていたら倒す（立っていると電話番号を求められる） */
   const keep = page.locator("#enableStripePass").first();
   if (await keep.isChecked().catch(() => false)) await keep.uncheck().catch(() => null);
@@ -722,7 +807,7 @@ async function payOnStripe(page, email, shotBase, leave = null) {
     ['button[data-testid="hosted-payment-submit-button"]', "button.SubmitButton", 'button[type="submit"]'],
     5000
   );
-  if (!submit) return { outcome: "no-submit", shape: await formShape(page) };
+  if (!submit) return failed("no-submit");
   if (await captchaShown(page)) return { outcome: "captcha" };
   await page.screenshot({ path: `${shotBase}-stripe.png` }).catch(() => null);
   const t0 = Date.now();
@@ -862,6 +947,7 @@ async function main() {
       recordVideo: { dir: join(OUT, "video-alert"), size: ALERT_VIEW },
     }));
     await alertCtx.addInitScript(alertWatch);
+    await tapCheckout(tipCtx);
     const tip = (open.tip = await tipCtx.newPage());
     const alert = (open.alert = await alertCtx.newPage());
     /* Stripe の画面へ移った回数（対照で 0 のはず） */
@@ -1094,7 +1180,7 @@ async function main() {
               : `口 ${st?.status ?? "-"} ${st?.body?.state ?? st?.body?.error ?? ""}`
           );
         } else {
-          result.legs.close = { outcome: paid.outcome };
+          result.legs.close = { outcome: paid.outcome, shape: paid.shape ?? null };
           check("タブを閉じても、あとで /tip/status が recorded", false, `払えなかった（${paid.outcome}）`);
         }
       } catch (e) {
@@ -1109,21 +1195,7 @@ async function main() {
       try {
         await fillForm(tip, 100, message);
         await toCheck(tip);
-        const posts = [];
-        const pages = new Set();
-        const onReq = (q) => {
-          if (q.url().startsWith(`${SITE}/island-api/tip/checkout`) && q.method() === "POST") posts.push(Date.now());
-        };
-        const onRes = async (q) => {
-          if (!q.url().startsWith(`${SITE}/island-api/tip/checkout`) || q.request().method() !== "POST") return;
-          const b = await q.json().catch(() => null);
-          if (typeof b?.url === "string") {
-            mask(b.url);
-            pages.add(b.url);
-          }
-        };
-        tip.on("request", onReq);
-        tip.on("response", onRes);
+        const n0 = taps.length;
         /* **同じ瞬間に5回**（描き直しの前に5回届く。指の連打より厳しい） */
         await tip.evaluate(() => {
           const b = document.querySelector("button.tip-go");
@@ -1131,8 +1203,9 @@ async function main() {
         });
         await tip.waitForURL((u) => u.hostname.endsWith("stripe.com"), { timeout: 30000 });
         await sleep(3000);
-        tip.off("request", onReq);
-        tip.off("response", onRes);
+        const mine = taps.slice(n0);
+        const posts = mine;
+        const pages = new Set(mine.map((t) => t.url).filter(Boolean));
         result.legs.rapid = { posts: posts.length, pages: pages.size };
         check("連打（同じ瞬間に5回）: 支払いの画面は1つ", pages.size === 1, `頼んだ ${posts.length}回・返ってきた支払いの画面 ${pages.size}つ`);
 
@@ -1347,7 +1420,7 @@ function summary(code) {
   L.push("| 確かめ | 結果 | 中身 |");
   L.push("| --- | --- | --- |");
   for (const c of result.checks) L.push(`| ${c.name} | ${c.ok === true ? "○" : c.ok === false ? "×" : "?"} | ${c.detail || ""} |`);
-  const shapes = result.rounds.filter((r) => r.shape?.length);
+  const shapes = [...result.rounds, result.legs.close ?? {}].filter((r) => r.shape?.length);
   if (shapes.length) {
     L.push("", "<details><summary>支払い画面の欄（見つからなかったとき）</summary>", "", "```");
     for (const r of shapes) L.push(...r.shape);
