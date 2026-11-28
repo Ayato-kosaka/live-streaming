@@ -2,7 +2,7 @@
  "format": "shorts-ingest/1",
  "key": "render__rom-p5-v10",
  "mode": "render",
- "dest": "render/rom-p5-v10/inbox",
+ "dest": "render/rom-p5-v10",
  "video": null,
  "channel": null,
  "request": "shorts/render/rom-p5-v10.json",
@@ -11,24 +11,24 @@
   "render": "ok"
  },
  "counts": {
-  "files": 1
+  "files": 2
  },
  "bytes": {
-  "plain": 17102,
-  "tar_gz": 6520,
-  "encrypted": 6528
+  "plain": 41580,
+  "tar_gz": 9989,
+  "encrypted": 10000
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 6528,
-   "sha256": "ba9e2f509328b74acebf3aeee00c5bed1e59121ba024fbcaf0d0208e377a163e"
+   "bytes": 10000,
+   "sha256": "2a60cf68946275590616cc08d3b9a8b008a0ac086ee3126c91e974e979e84aa5"
   }
  ],
- "hmac_sha256": "e1919e8980ba781b7cfb63f510c5aedde81d009b0896a431bd140ac65b93b5ec",
+ "hmac_sha256": "c4cb09de9406fb0e897a3f736ce258cc01089d8bfe82ce5d3a75331bddbf3cf6",
  "pubkey_sha256": "d75569f119d2376d844ef848dbae4db5c7486a0d562ef8ce0ef28ae7a7e6e915",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
  "run": null,
- "created_at": "2026-11-28T21:44:01+00:00",
+ "created_at": "2026-11-28T21:52:19+00:00",
  "nonce": "871a81f44ce8833a4061c880"
 }
