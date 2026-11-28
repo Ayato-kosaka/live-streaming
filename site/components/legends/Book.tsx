@@ -12,7 +12,7 @@ import type { Src } from "@/content/guidebook/types";
 /**
  * **企画の面（`/legends/<企画>`）の部品。** 中身は焼いたもの（`content/legends/<企画>.ts`）で、**ここに字は書かない**——
  * 節の名前・★の言葉・欄の名前まで焼いた中身から読む（企画書 #1404 の字）。ここで持つ字は、街のガイドの部品と同じ
- * 押しどころの名前（目次へ・閉じる・すべて・出どころ）と、数の単位だけ。
+ * 押しどころの名前（目次へ・閉じる・すべて・出どころ・くわしく）と、数の単位だけ。
  *
  * 形は街のガイド（`components/guidebook/`）のまま: 節（`Sec`）・札の格子と窓（`Tiles`・`Sheet`）・出どころ（`SrcLine`）。
  * 色は地域ごとに1つ（`legends.css` の `--lb-<地域>`）。
@@ -261,14 +261,17 @@ export function Regions({ b, drawn }: { b: LegendBook; drawn: BookDrawn }) {
                   <dd>{r.oil}</dd>
                 </div>
               </dl>
-              <p>{r.body}</p>
               <p className="lb-chips">
                 <span>{L.dishes}</span>
                 {r.dishes.map((id) => (
                   <DishChip key={id} d={dishOf(b, id)} />
                 ))}
               </p>
-              <SrcLine src={r.src} of={r.name} />
+              {/* 説明の文と出どころは押すまで畳む（街のガイドの出どころと同じ `Fold`）。主食・油・よく食べるものは出したまま */}
+              <Fold title="くわしく" tone={`var(--lb-${r.id})`}>
+                <p>{r.body}</p>
+                <SrcLine src={r.src} of={r.name} />
+              </Fold>
             </Ext>
           </li>
         ))}
