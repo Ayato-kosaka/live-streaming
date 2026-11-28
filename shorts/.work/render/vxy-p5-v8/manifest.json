@@ -2,7 +2,7 @@
  "format": "shorts-ingest/1",
  "key": "render__vxy-p5-v8",
  "mode": "render",
- "dest": "render/vxy-p5-v8/inbox",
+ "dest": "render/vxy-p5-v8",
  "video": null,
  "channel": null,
  "request": "shorts/render/vxy-p5-v8.json",
@@ -11,24 +11,24 @@
   "render": "ok"
  },
  "counts": {
-  "files": 1
+  "files": 2
  },
  "bytes": {
-  "plain": 13078,
-  "tar_gz": 5117,
-  "encrypted": 5120
+  "plain": 42350,
+  "tar_gz": 10197,
+  "encrypted": 10208
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 5120,
-   "sha256": "8fa4ff1f5c342eafd8d809a1fabfe6fd472899cd5252d95bb523f7181e207b64"
+   "bytes": 10208,
+   "sha256": "9b8921075426b9dfdcfad1dcc0073e6faa50c18390d484d5d1853a38c01289e3"
   }
  ],
- "hmac_sha256": "2e16ed89916c471fd0a0b0a70ae094557ad8023d3059656fbf281aa48991d9b9",
+ "hmac_sha256": "2a740d97b98d8961518bdeb19475ee49f821aa11b8f901608d4fbfe96693070e",
  "pubkey_sha256": "d75569f119d2376d844ef848dbae4db5c7486a0d562ef8ce0ef28ae7a7e6e915",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
  "run": null,
- "created_at": "2026-11-28T21:00:02+00:00",
+ "created_at": "2026-11-28T21:08:25+00:00",
  "nonce": "6d36293bc66a1bc4fc735e95"
 }
