@@ -204,10 +204,16 @@ EC2 に残っていると、一括は描かずに古い絵を返す。2026-11-18
 ```bash
 L=.claude/skills/chatgpt-image/legend_art.py; P=india-street-food; W=<スクラッチ>/legend-art
 python3 $L $P layout --work $W     # 地図の下敷き（OpenStreetMap の海岸線と州の境界に、地域の色）
-python3 $L $P run --work $W        # manifest に無い品だけ EC2 へ（札 chatgpt を待つ）
-python3 $L $P wait --every 600     # run_in_background で。描けた数が --until に届くか、一括が終わるまで
-python3 $L $P fetch --work $W && python3 $L $P finalize --work $W && python3 $L $P sheet --work $W
+python3 $L $P kick --work $W       # ワンキック。manifest に無い品を全部 EC2 へ送り、札 chatgpt の下で EC2 の上だけで回す
+python3 $L $P take --work $W --wait   # run_in_background で。終われば持ち帰り → 置き場に焼く → 番号つきの1枚（sheet-tone.png）
 ```
+
+- **落ちても続きから。** EC2 の上の一括（`ec2-batch`）は、ChatGPT との接続が切れたら Chrome を落として繋ぎ直し、同じ品を
+  3回まで試し直す。品ごとの試しは `--tries`（既定3）回まで。ログイン切れ・繋がらないままは止まって `STOP` に理由を書く。
+  `take --wait` は一括が死んでいたら（EC2 の再起動など）`kick` し直す。もう一度 `kick` しても、同じ頼みで描けた品は描かない
+- `take --wait` は 6900 秒（裏の待ちの上限の手前）で 3 を返す。まだなら、もう一度 `take --wait` を裏に置く
+- 描き直しは頼み書きの `dishes.<id>.v` を上げて `kick --only dish:<id> …`。見比べの写真つきの表は `sheet --work $W`
+- ばらばらの段（`run`・`wait`・`fetch`・`finalize`・`sheet`）も残してある
 
 - 料理は街のガイドと同じ手本（ソフィアのショプスカ・サラダ）を渡す。並べると街のガイドの料理と同じ卓・角度・光になる
 - 表紙にあやとを描くなら、島に在るあやとの絵（`site/public/characters/ayato.webp`・`ayato-walk.webp`）を手本に渡す。
