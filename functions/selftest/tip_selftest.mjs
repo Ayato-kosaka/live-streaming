@@ -73,7 +73,7 @@
  * 0=ぜんぶ通った / 1=抜けたものがある / 2=確かめられなかった
  */
 
-import {execFileSync, spawnSync} from "node:child_process";
+import {execFileSync, spawn} from "node:child_process";
 import {readFileSync} from "node:fs";
 import {createRequire} from "node:module";
 import {dirname, join} from "node:path";
@@ -1810,10 +1810,33 @@ const WANT = {
 /* `TIP_NODRILL=1` で対照を飛ばす（足を足しているあいだだけ。CI では空）。 */
 if (!BREAK && !process.env.TIP_NODRILL) {
   console.log("\n# 対照: 守りを1本ずつ外して、狙った足だけが赤くなる");
-  for (const [name, want] of Object.entries(WANT)) {
-    const r = spawnSync(process.execPath, [SELF], {
-      env: {...process.env, TIP_BREAK: name}, encoding: "utf8",
+  /* **子は4本ずつ並べて起こす。** 子の時間のほとんどはチャットの上限を待つ
+     足（`TIP_CHAT_WAIT_MS`）の寝ている時間で、CPU は食わない。1本ずつだと
+     対照だけで2分かかる。並べても子どうしは何も書き合わない（`lib/` は親が
+     書き出し済みで、子は `tsc` を回さない）。結果は WANT の順に出す。 */
+  const runChild = (name) => new Promise((done) => {
+    const c = spawn(process.execPath, [SELF], {
+      env: {...process.env, TIP_BREAK: name},
     });
+    let stdout = "";
+    let stderr = "";
+    c.stdout.on("data", (b) => {
+      stdout += b;
+    });
+    c.stderr.on("data", (b) => {
+      stderr += b;
+    });
+    c.on("close", (status) => done({status, stdout, stderr}));
+  });
+  const names = Object.keys(WANT);
+  const results = new Map();
+  for (let i = 0; i < names.length; i += 4) {
+    const batch = names.slice(i, i + 4);
+    const rs = await Promise.all(batch.map(runChild));
+    batch.forEach((n, k) => results.set(n, rs[k]));
+  }
+  for (const [name, want] of Object.entries(WANT)) {
+    const r = results.get(name);
     const got = (r.stdout ?? "").split("\n")
       .filter((l) => l.startsWith("  NG   "))
       .map((l) => l.slice(7).split(" — ")[0]);
