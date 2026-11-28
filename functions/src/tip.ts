@@ -1,7 +1,7 @@
 /**
  * 島で受ける投げ銭（#1405。決定の記録 0017）。
  *
- * 口は2本。`islandApi.ts` からは振り分けだけで、中身はここに置く
+ * 口は3本。`islandApi.ts` からは振り分けだけで、中身はここに置く
  * （`fundDesk.ts` `cards.ts` と同じ形。あのファイルはもう長い）。
  *
  * - `POST /tip/checkout` … ログイン済みで、YouTube のチャンネルを結んだ人だけ。
@@ -10,7 +10,19 @@
  *   `islandSiteTips` と `islandAlertFeed` に書く。本番の支払いで、**そのとき配信して
  *   いれば**、配信のチャットにチャンネル「あやと島案内鳥」として1行書く
  *   （決定の記録 0019）
+ * - `GET /tip/status?session=…` … 払った本人だけ。届いたかを答える。Stripe で
+ *   払い済みなのに記録が無ければ、**知らせと同じ1本（`recordPaid`）で書いてから**
+ *   `recorded` を返す（決定の記録 0023）
  *
+ * ## 書く道は1本（決定の記録 0023）
+ *
+ * 払われた1件を `islandSiteTips` に書くのは `recordPaid` だけ。呼ぶのは3か所
+ * （知らせ・画面の確かめ・1時間ごとの照合 `tipReconcile.ts`）で、**3つとも同じ
+ * 取引に入る**ので、どの順に何回来ても1件・豚は1回。照合だけは「知らせない」の
+ * 札を渡す（アラートもチャットも鳴らさない）。
+ *
+ * **書けなかったら 5xx を返す。** Stripe は 2xx を受け取るまで送り直してくる
+ * （3日）。200 を返して飲むと、払われたお金の記録がそこで消える。
  * ## 信じるもの・信じないもの
  *
  * - **名前もチャンネルも送らせない。** チャンネルは `islandUsers/{uid}.channelId`、
@@ -85,11 +97,23 @@ const PRODUCT_NAME = "メッセージをあやとの配信のアラートに出�
  * 同じ Stripe のアカウントで別の支払い（ダッシュボードの支払いリンクなど）が
  * 作られても、印が無ければ台帳に入れない。
  */
-const TIP_SRC = "island-tip";
+export const TIP_SRC = "island-tip";
 /** アラートの合言葉の形。`islandApi.ts` の `ALERTBOX_ID` と同じ。 */
 const ALERTBOX_ID = /^[0-9a-f]{32}$/;
 /** Checkout Session の ID の形。書類IDに使うので、`/` を含むものを通さない。 */
 const SESSION_ID = /^cs_[A-Za-z0-9_]{1,250}$/;
+/**
+ * 支払い画面を作る1回ぶんの合言葉（`body.attempt`）の形。画面が1回押すごとに
+ * 作って、**連打や送り直しでは同じ字を送る。** Stripe の idempotency key に
+ * 使うので、Stripe が受ける字（255字まで）に収める。
+ */
+const ATTEMPT = /^[A-Za-z0-9_-]{16,64}$/;
+/**
+ * 1人1日に `GET /tip/status` で Stripe を引ける回数。**記録が在れば数えない**
+ * （置き場を1回読むだけ）。払ったあとの画面が数秒おきに聞いても1日で
+ * 使い切らない数で、Stripe の口を叩きすぎないための栓。
+ */
+const STATUS_PER_DAY = 300;
 /**
  * 支払いのあとに戻る先として受けるホスト。**来たホストをそのまま信じない。**
  * 関数を直に叩けば `Host` は好きに書けるので、払った人をよその場所へ
@@ -148,6 +172,8 @@ export type TipReq = {
   path: string;
   auth?: string;
   body: Json;
+  /** 道の後ろの `?…`（`GET /tip/status` の `session` だけ読む） */
+  query?: Json;
   /** **生の本文。** 署名はこれで確かめる */
   rawBody?: unknown;
   /** `Stripe-Signature` */
@@ -172,7 +198,7 @@ let client: {key: string; stripe: Stripe} | null = null;
  * Stripe の窓口。**鍵は呼ばれたときに読む**（入れ替えたあとの1回目から効く）。
  * @return {Stripe | null} 窓口。鍵が無ければ null
  */
-function stripeOrNull(): Stripe | null {
+export function stripeOrNull(): Stripe | null {
   const key = process.env.STRIPE_SECRET_KEY ?? "";
   if (!key) return null;
   if (!client || client.key !== key) {
@@ -353,30 +379,60 @@ async function testAlertbox(conf: TipConfig): Promise<string> {
   return key;
 }
 
+/** 支払い（charge）から読むもの。**どちらも引けなければ null。** */
+type ChargeFacts = {
+  /** 手数料を引いた額（`balance_transaction.net`） */
+  net: number | null;
+  /** 払い終わった時刻（ms。charge の `created`） */
+  at: number | null;
+};
+
 /**
- * 手数料を引いた額（Stripe の `balance_transaction.net`）。**引けなければ null。**
+ * 展開された PaymentIntent から、charge の2つを読む。展開されていなければ null。
+ * @param {unknown} pi `{latest_charge: {created, balance_transaction}}` の形
+ * @return {ChargeFacts | null} 読めたもの。展開されていなければ null
+ */
+const chargeFrom = (pi: unknown): ChargeFacts | null => {
+  const charge = pi && typeof pi === "object" ?
+    (pi as Json).latest_charge : null;
+  if (!charge || typeof charge !== "object") return null;
+  const c = charge as Json;
+  const bt = c.balance_transaction;
+  const net = bt && typeof bt === "object" ? Number((bt as Json).net) : NaN;
+  const at = Number(c.created) * 1000;
+  return {
+    net: Number.isInteger(net) ? net : null,
+    at: Number.isInteger(at) && at > 0 ? at : null,
+  };
+};
+
+/**
+ * 手数料を引いた額と、払い終わった時刻。**引けなければ null。**
  *
  * 引けなくても投げ銭は受ける（台帳の書き手が欠けた欄を null で持つ。
  * `docs/island-db.md` の `islandSiteTips`）。鍵が無い・本番とテストの鍵が
  * 食い違う・Stripe が遅い、のどれでも null。
- * @param {string} pi 支払いの ID
- * @return {Promise<number | null>} 円。引けなければ null
+ *
+ * **もう展開されて来ていれば、Stripe を叩かない**（照合と画面の確かめは、
+ * Session を引くときに支払いまで展開してある）。
+ * @param {unknown} pi 支払いの ID か、展開された支払い
+ * @return {Promise<ChargeFacts>} 読めたもの
  */
-async function settlementOf(pi: string): Promise<number | null> {
+async function chargeOf(pi: unknown): Promise<ChargeFacts> {
+  const had = chargeFrom(pi);
+  if (had && had.net !== null) return had;
   const stripe = stripeOrNull();
-  if (!stripe || !pi) return null;
+  const id = idOf(pi);
+  if (!stripe || !id) return had ?? {net: null, at: null};
   try {
-    const p = await stripe.paymentIntents.retrieve(pi, {
+    const p = await stripe.paymentIntents.retrieve(id, {
       expand: ["latest_charge.balance_transaction"],
     });
-    const charge = p.latest_charge;
-    const bt = charge && typeof charge === "object" ?
-      charge.balance_transaction : null;
-    const net = bt && typeof bt === "object" ? Number(bt.net) : NaN;
-    return Number.isInteger(net) ? net : null;
+    const got = chargeFrom(p);
+    return {net: got?.net ?? had?.net ?? null, at: got?.at ?? had?.at ?? null};
   } catch (e) {
     logger.warn("stripe settlement: not read", errType(e));
-    return null;
+    return had ?? {net: null, at: null};
   }
 }
 
@@ -416,86 +472,121 @@ export async function islandYenOf(
 /* ---------------------------------------------------------------- 知らせ */
 
 /** 知らせを扱った結果。**ログにはこの名前だけ出す。** */
-type Outcome =
+export type Outcome =
   | "written"
   | "already"
   | "unpaid"
+  | "processing"
+  | "failed"
   | "not-ours"
   | "status"
   | "no-tip"
   | "ignored";
 
-/** 払い終わった知らせを扱った結果と、**書けたときに**配信のチャットへ書く1行。 */
-type Paid = {
+/** 払われた1件を書いた結果と、**書けたときに**配信のチャットへ書く1行。 */
+export type Paid = {
   outcome: Outcome;
-  /** 書く1行。本番の支払いだけ。テストの支払い・この口のものでない知らせは空 */
+  /** 書く1行。本番の支払いで、知らせるときだけ。ほかは空 */
   chat: string;
 };
 
+/** どの道で書いたか。`islandSiteTips.via` に残す（照合が「届かなかった」を数える） */
+export type PaidVia = "webhook" | "status" | "reconcile";
+
+/** `recordPaid` に渡すもの。 */
+export type PaidHow = {
+  /**
+   * 本番の支払いか。**知らせなら署名を確かめた知らせの印、画面の確かめと
+   * 照合なら Stripe から鍵で引いた Session の印**（どちらも言い値ではない）
+   */
+  livemode: boolean;
+  /** 払い終わった時刻（ms）。null なら支払い（charge）の時刻、無ければ Session の時刻 */
+  paidAt: number | null;
+  via: PaidVia;
+  /**
+   * アラートとチャットを鳴らすか。**照合だけ false**（あとから見つけた1件を、
+   * 何十分も遅れて配信に出さない）。豚には鳴らすかどうかに関係なく1回足す
+   */
+  notify: boolean;
+  /** 字を整える道具（`islandApi.ts` の `clean`） */
+  clean: TipDeps["clean"];
+};
+
 /**
- * 払い終わった知らせ（`checkout.session.completed`）を書く。
+ * Session が、この口が作った・額の読める支払いか。**払われたかは見ない。**
+ * @param {Stripe.Checkout.Session} s Session
+ * @return {boolean} この口のものなら true
+ */
+const isOurs = (s: Stripe.Checkout.Session): boolean => {
+  const md = (s.metadata ?? {}) as Record<string, string>;
+  const yen = Number(s.amount_total);
+  return md.src === TIP_SRC && !!md.uid && !!md.channelId &&
+    SESSION_ID.test(String(s.id)) &&
+    s.currency === "jpy" && Number.isInteger(yen) && yen > 0;
+};
+
+/**
+ * 払われた1件を書く。**書く道はここ1本**（知らせ・画面の確かめ・照合）。
  *
  * **1つの取引で3つ書く。** 台帳の元（`islandSiteTips`）・アラートの1枚・豚。
  * どれか1つだけ入ると、豚とアラートと台帳が別のことを言う。
  *
- * **同じ知らせが何度来ても1件。** 書類IDが Session の ID で、取引の中で
+ * **同じ1件が何度来ても1件。** 書類IDが Session の ID で、取引の中で
  * 「もう在るか」を見る。在れば何も書かない（`seq` も豚も動かない）。
- * Stripe は 2xx を受け取るまで何度でも送り直してくるので、ここが要る。
+ * Stripe は 2xx を受け取るまで何度でも送り直してくるし、画面の確かめと
+ * 照合も同じ1件に来るので、ここが要る。
+ *
+ * **書けなければ投げる。** 飲まない（呼ぶ側が 5xx にして、送り直させる）。
  *
  * **配信のチャットには、ここでは書かない。** 書く1行を返すだけで、書くのは
- * 呼ぶ側が取引のあとに、`written` のときだけ（同じ知らせで2回書かない）。
- * @param {Stripe.Event} event 確かめた知らせ
- * @param {Function} clean 字を整える道具
+ * 呼ぶ側が取引のあとに、`written` のときだけ（同じ1件で2回書かない）。
+ * @param {Stripe.Checkout.Session} s 払われた Session
+ * @param {PaidHow} o どう書くか
  * @return {Promise<Paid>} どう扱ったかと、チャットに書く1行
  */
-async function onPaid(
-  event: Stripe.Event,
-  clean: TipDeps["clean"],
+export async function recordPaid(
+  s: Stripe.Checkout.Session,
+  o: PaidHow,
 ): Promise<Paid> {
-  const s = event.data.object as Stripe.Checkout.Session;
-  /* カードだけを受けているので、払い終わった知らせはいつも `paid`。
-     そうでないものが来たら、お金が動いていないので書かない。 */
+  /* **お金が動いていなければ書かない。** 後から確定する支払い（PayPay・
+     コンビニなど）は、完了の知らせのときは `unpaid` で、確定の知らせ
+     （`async_payment_succeeded`）で `paid` になって来る。 */
   if (s.payment_status !== "paid") return {outcome: "unpaid", chat: ""};
+  if (!isOurs(s)) return {outcome: "not-ours", chat: ""};
   const md = (s.metadata ?? {}) as Record<string, string>;
   const yen = Number(s.amount_total);
-  if (
-    md.src !== TIP_SRC || !md.uid || !md.channelId ||
-    !SESSION_ID.test(String(s.id)) ||
-    s.currency !== "jpy" || !Number.isInteger(yen) || yen <= 0
-  ) {
-    return {outcome: "not-ours", chat: ""};
-  }
-  /* **本番かどうかは、署名を確かめた知らせの印で決める。** */
-  const livemode = event.livemode === true;
+  const livemode = o.livemode === true;
   const tipRef = SITE_TIPS.doc(String(s.id));
 
-  /* 2回目の知らせなら、Stripe を叩かずに返す（手数料を引きに行かない）。
+  /* 2回目なら、Stripe を叩かずに返す（手数料を引きに行かない）。
      **守りは下の取引の中にもある。** ここは安く返すためだけ。 */
   const before = await tipRef.get();
   if (before.exists) return {outcome: "already", chat: ""};
 
-  const conf = await tipConfig();
-  const [key, settlement] = await Promise.all([
-    livemode ? ownerAlertbox() : testAlertbox(conf),
-    settlementOf(idOf(s.payment_intent)),
+  const conf = o.notify ? await tipConfig() : null;
+  const [key, charge] = await Promise.all([
+    conf ? (livemode ? ownerAlertbox() : testAlertbox(conf)) : "",
+    chargeOf(s.payment_intent),
   ]);
-  if (!key) {
+  if (conf && !key) {
     /* 台帳の元には書く（払われたお金は残す）。アラートに出す先が無いだけ。 */
     logger.warn(`stripe webhook: no alertbox (${livemode ? "live" : "test"})`);
   }
 
-  /* **時刻は Stripe の値**（払い終わった知らせが作られた時刻）。 */
-  const paidAt = Number(event.created) * 1000;
-  const name = clean(md.name, 64);
+  /* **時刻は Stripe の値。** 知らせなら知らせが作られた時刻、それ以外は
+     支払い（charge）の時刻。どちらも引けなければ Session を作った時刻 */
+  const paidAt = o.paidAt ?? charge.at ?? Number(s.created) * 1000;
+  const name = o.clean(md.name, 64);
   const who = name || "名無しさん";
-  const text = clean(md.message, TIP_MESSAGE_MAX);
+  const text = o.clean(md.message, TIP_MESSAGE_MAX);
   /* **支払い画面を作ったあとで禁止ワードが足されたとき**のための2つめの門。
      払われたお金は受ける（台帳の元にはメッセージも残す）が、配信には
      名前と額だけを出す。**チャットの1行も同じ字から作る**（アラートと
      チャットで出す字を変えない）。 */
-  const shown = hasNgWord(text, conf.ngWords) ? "" : text;
-  /* **テストの支払いはチャットに書かない**（あやとの決め。決定の記録 0019）。 */
-  const chat = livemode ? tipChatLine(name, yen, shown) : "";
+  const shown = conf && hasNgWord(text, conf.ngWords) ? "" : text;
+  /* **テストの支払いはチャットに書かない**（あやとの決め。決定の記録 0019）。
+     **照合で見つけた1件も書かない**（決定の記録 0023）。 */
+  const chat = livemode && conf ? tipChatLine(name, yen, shown) : "";
   const iso = new Date().toISOString();
   const feedRef = key ? ALERT_FEED.doc(key) : null;
 
@@ -513,8 +604,9 @@ async function onPaid(
       message: text,
       paidAt,
       paymentIntentId: idOf(s.payment_intent),
-      settlementAmount: settlement,
+      settlementAmount: charge.net,
       status: "paid",
+      via: o.via,
       createdAt: iso,
       updatedAt: iso,
     });
@@ -530,7 +622,8 @@ async function onPaid(
     }
     /* **豚を伸ばすのは本番の支払いだけ。** スパチャが台帳に1件入るのと同じ
        「受けた口が伸ばす」形。毎晩の焼き直し（`python/fund_daily.py`）が
-       `islandSiteTips` から同じ欄を数え直すので、ずれても翌朝そろう。 */
+       `islandSiteTips` から同じ欄を数え直すので、ずれても翌朝そろう。
+       **知らせない（照合）ときも足す**（払われたお金は豚に入っている）。 */
     if (livemode) {
       tx.set(
         STATE,
@@ -627,6 +720,73 @@ async function onChargeTrouble(event: Stripe.Event): Promise<Outcome> {
   return "status";
 }
 
+/**
+ * 書けた1件を、配信のチャットに書いてログを1行残す。**投げない。**
+ * 書く1行が空（テスト・照合）なら何もしない。
+ * @param {string} line 書く1行
+ * @return {Promise<void>} 書き終えたら（か上限で）返る
+ */
+async function sayTip(line: string): Promise<void> {
+  if (!line) return;
+  const {said, why} = await chatTip(line);
+  /* 出すのは結果の名前と札だけ。1行そのものは出さない。 */
+  const note = `tip chat: ${said}${why ? ` (${why})` : ""}`;
+  if (said === "said" || said === "not-live") logger.info(note);
+  else logger.warn(note);
+}
+
+/**
+ * 置き場のしくじりの札（`ABORTED` `UNAVAILABLE` など）。**本文は出さない**
+ * （書類の道＝Session の ID が混ざることがある）。
+ * @param {unknown} e 投げられたもの
+ * @return {string} 札。分からなければ空文字
+ */
+const codeOf = (e: unknown): string =>
+  String((e as {code?: unknown} | null)?.code ?? "")
+    .replace(/[^A-Za-z0-9_-]/g, "").slice(0, 30);
+
+/** `GET /tip/status` が返す状態。**これと額のほかは返さない。** */
+export type TipState =
+  | "recorded"
+  | "processing"
+  | "unpaid"
+  | "failed"
+  | "expired";
+
+/**
+ * Stripe の Session から、払い終わったか・まだか・しくじったかを読む。
+ *
+ * - `complete` かつ `paid` → `paid`（呼ぶ側が書いて `recorded`）
+ * - `complete` かつ `unpaid` で、支払いが `requires_payment_method`・`canceled`
+ *   → `failed`（後から確定する支払いが落ちた）
+ * - `complete` かつ `unpaid` で、それ以外（`processing`・`requires_action`）
+ *   → `processing`
+ * - `expired` → `expired`／`open` ほか → `unpaid`
+ * @param {Stripe.Checkout.Session} s Session（支払いを展開してあるもの）
+ * @return {string} 状態
+ */
+export const sessionState = (
+  s: Stripe.Checkout.Session,
+): Exclude<TipState, "recorded"> | "paid" => {
+  if (s.status === "expired") return "expired";
+  if (s.status !== "complete") return "unpaid";
+  if (s.payment_status === "paid") return "paid";
+  const pi = s.payment_intent;
+  const st = pi && typeof pi === "object" ? String(pi.status ?? "") : "";
+  if (st === "requires_payment_method" || st === "canceled") return "failed";
+  return "processing";
+};
+
+/**
+ * Stripe が「その ID は無い」と言ったか（でたらめの ID・テストと本番の鍵違い）。
+ * @param {unknown} e 投げられたもの
+ * @return {boolean} 無いと言われたなら true
+ */
+const isMissing = (e: unknown): boolean => {
+  const x = (e ?? {}) as {code?: unknown; statusCode?: unknown};
+  return x.code === "resource_missing" || x.statusCode === 404;
+};
+
 /* ---------------------------------------------------------------- 口 */
 
 /**
@@ -663,7 +823,7 @@ export async function handleTip(
       res.status(403).json({error: "channel required"});
       return true;
     }
-    /* `body` から読むのは `yen` と `message` の2つだけ。 */
+    /* `body` から読むのは `yen` と `message` と `attempt` の3つだけ。 */
     const yen = q.body.yen;
     if (
       typeof yen !== "number" || !Number.isInteger(yen) ||
@@ -688,6 +848,19 @@ export async function handleTip(
        なぜ出なかったか分からない。ここで 400 なら、打ち直してから払える。 */
     if (hasNgWord(message, (await tipConfig()).ngWords)) {
       res.status(400).json({error: "ng word"});
+      return true;
+    }
+    /* **1回ぶんの合言葉。** 画面が「送る」を1回押すごとに作り、連打や
+       送り直しでは同じ字を送る。Stripe はこの字（idempotency key）で
+       2回目以降に同じ支払い画面を返すので、**連打しても画面は1枚。**
+       人の名前で区切って、よその人の字と重ならないようにする。
+       無ければ鍵なしで作る（古い画面）。形が違えば断る。 */
+    const attempt = q.body.attempt;
+    if (
+      attempt !== undefined &&
+      (typeof attempt !== "string" || !ATTEMPT.test(attempt))
+    ) {
+      res.status(400).json({error: "bad attempt"});
       return true;
     }
     if (!(await deps.takeQuota(who.uid, "tip", CHECKOUT_PER_DAY))) {
@@ -727,16 +900,122 @@ export async function handleTip(
            （メッセージが Stripe にも残る。`docs/island-db.md` の責務の表）。 */
         payment_intent_data: {metadata},
         locale: "ja",
-        success_url: `${origin}/tip?done=1`,
+        /* **戻り先に Session の ID を付ける**（Stripe が `{CHECKOUT_SESSION_ID}` を
+           置き換える）。画面はこれで `GET /tip/status` に聞いて、記録に入った
+           ことを確かめてから「届いた」を出す（決定の記録 0023）。
+           `done=1` は、`session` を読まない古い画面のための残り（現状との差）。 */
+        success_url: `${origin}/tip?done=1&session={CHECKOUT_SESSION_ID}`,
         cancel_url: `${origin}/tip`,
-      });
+      }, typeof attempt === "string" ?
+        {idempotencyKey: `tip-checkout-${who.uid}-${attempt}`} : undefined);
       if (!session.url) throw new Error("no url");
       res.json({url: session.url});
     } catch (e) {
+      /* 同じ合言葉で、**別の中身**（額・メッセージ）を頼んだ。Stripe は断る。
+         画面は合言葉を作り直してから送り直せばよい。 */
+      if (errType(e) === "StripeIdempotencyError") {
+        logger.warn("tip checkout: attempt reused");
+        res.status(409).json({error: "attempt reused"});
+        return true;
+      }
       /* **Stripe の返事をそのまま出さない**（送った字が混ざることがある）。 */
       logger.warn("tip checkout: stripe failed", errType(e));
       res.status(502).json({error: "stripe unavailable"});
     }
+    return true;
+  }
+
+  /* ---- 届いたかを、払った本人が確かめる ---- */
+  if (q.method === "GET" && q.path === "/tip/status") {
+    res.set("Cache-Control", "no-store");
+    const stripe = stripeOrNull();
+    if (!stripe) {
+      res.status(503).json({error: "tip not configured"});
+      return true;
+    }
+    const who = await deps.whoIs(q.auth);
+    if (!who) {
+      res.status(401).json({error: "login required"});
+      return true;
+    }
+    /* **本人のものでなければ、形が違っても・無くても・よその人のでも、
+       同じ 404 を返す。** 記録が在るかどうかを、よその人に1ビットも渡さない。 */
+    const nope = () => res.status(404).json({error: "not found"});
+    const id = String(q.query?.session ?? "");
+    if (!SESSION_ID.test(id)) {
+      nope();
+      return true;
+    }
+    const cur = await SITE_TIPS.doc(id).get();
+    if (cur.exists) {
+      const v = cur.data() ?? {};
+      if (v.uid !== who.uid) {
+        nope();
+        return true;
+      }
+      res.json({state: "recorded" as TipState, yen: Number(v.amount)});
+      return true;
+    }
+    if (!(await deps.takeQuota(who.uid, "tipstatus", STATUS_PER_DAY))) {
+      res.status(429).json({error: "too many"});
+      return true;
+    }
+    let s: Stripe.Checkout.Session;
+    try {
+      /* 支払いまで展開する（後から確定する支払いの「まだ」と「落ちた」を
+         見分ける・書くときに手数料と時刻を引き直さない）。 */
+      s = await stripe.checkout.sessions.retrieve(id, {
+        expand: ["payment_intent.latest_charge.balance_transaction"],
+      });
+    } catch (e) {
+      if (isMissing(e)) {
+        nope();
+      } else {
+        logger.warn("tip status: stripe failed", errType(e));
+        res.status(503).json({error: "stripe unavailable"});
+      }
+      return true;
+    }
+    /* **誰のものかは、この口が支払い画面に入れた印で決める**（鍵で引いた
+       Session なので言い値ではない）。 */
+    const md = (s.metadata ?? {}) as Record<string, string>;
+    if (md.src !== TIP_SRC || md.uid !== who.uid) {
+      nope();
+      return true;
+    }
+    const yen = Number(s.amount_total);
+    const state = sessionState(s);
+    if (state !== "paid") {
+      res.json({state, yen});
+      return true;
+    }
+    /* **Stripe では払い終わっているのに、記録が無い。** 知らせが遅れているか、
+       届いていない。**知らせと同じ1本**で書く（あとから知らせが来ても1件）。
+       払った直後の画面なので、アラートとチャットも鳴らす。 */
+    let paid: Paid;
+    try {
+      paid = await recordPaid(s, {
+        livemode: s.livemode === true,
+        paidAt: null,
+        via: "status",
+        notify: true,
+        clean: deps.clean,
+      });
+    } catch (e) {
+      logger.warn("tip status: not written", codeOf(e));
+      res.status(503).json({error: "try again"});
+      return true;
+    }
+    if (paid.outcome !== "written" && paid.outcome !== "already") {
+      logger.warn(`tip status: ${paid.outcome}`);
+      nope();
+      return true;
+    }
+    logger.info(`tip status: ${paid.outcome}`);
+    const outcome = paid.outcome;
+    const chat = paid.chat;
+    if (outcome === "written" && chat) await sayTip(chat);
+    res.json({state: "recorded" as TipState, yen});
     return true;
   }
 
@@ -762,15 +1041,43 @@ export async function handleTip(
     }
     let outcome: Outcome = "ignored";
     let chat = "";
-    if (event.type === "checkout.session.completed") {
-      const paid = await onPaid(event, deps.clean);
-      outcome = paid.outcome;
-      chat = paid.chat;
-    } else if (
-      event.type === "charge.refunded" ||
-      event.type === "charge.dispute.created"
-    ) {
-      outcome = await onChargeTrouble(event);
+    try {
+      if (
+        event.type === "checkout.session.completed" ||
+        event.type === "checkout.session.async_payment_succeeded"
+      ) {
+        /* **後から確定する支払いも、払い終わったら同じ道。** 完了の知らせは
+           `unpaid` で来て（書かない）、確定の知らせが `paid` で来る。 */
+        const s = event.data.object as Stripe.Checkout.Session;
+        const paid = await recordPaid(s, {
+          /* **本番かどうかは、署名を確かめた知らせの印で決める。** */
+          livemode: event.livemode === true,
+          /* **時刻は Stripe の値**（払い終わった知らせが作られた時刻）。 */
+          paidAt: Number(event.created) * 1000,
+          via: "webhook",
+          notify: true,
+          clean: deps.clean,
+        });
+        outcome = paid.outcome === "unpaid" ? "processing" : paid.outcome;
+        chat = paid.chat;
+      } else if (event.type === "checkout.session.async_payment_failed") {
+        /* **後から確定する支払いが落ちた。** お金は動いていないので書かない
+           （記録に「失敗」の行も作らない。Stripe に残っている）。 */
+        outcome = "failed";
+      } else if (
+        event.type === "charge.refunded" ||
+        event.type === "charge.dispute.created"
+      ) {
+        outcome = await onChargeTrouble(event);
+      }
+    } catch (e) {
+      /* **書けなかったら 5xx。** Stripe が時間をおいて送り直してくる（3日）。
+         200 を返すと、Stripe はもう送ってこない＝払われたお金の記録が消える。
+         取引の途中で落ちたなら何も入っていないし、入ったあとで落ちたなら
+         送り直しは `already` になる（二重にならない）。 */
+      logger.warn(`stripe webhook: ${event.type} not written`, codeOf(e));
+      res.status(503).json({error: "try again"});
+      return true;
     }
     /* 出すのは知らせの種類と扱いだけ。名前も額も ID も出さない。 */
     if (outcome === "not-ours" || outcome === "no-tip") {
@@ -781,13 +1088,7 @@ export async function handleTip(
     /* **配信のチャットは、書けたときだけ。** Stripe の再送（`already`）では
        書かない。同じ知らせが同時に2通来て、両方が手前の安い門をすり抜けても、
        取引の中で `written` になるのは1通だけ。 */
-    if (outcome === "written" && chat) {
-      const {said, why} = await chatTip(chat);
-      /* 出すのは結果の名前と札だけ。1行そのものは出さない。 */
-      const note = `tip chat: ${said}${why ? ` (${why})` : ""}`;
-      if (said === "said" || said === "not-live") logger.info(note);
-      else logger.warn(note);
-    }
+    if (outcome === "written" && chat) await sayTip(chat);
     res.json({received: true, outcome});
     return true;
   }
