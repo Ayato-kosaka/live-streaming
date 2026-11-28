@@ -1,5 +1,6 @@
 /**
- * 島の投げ銭の面（`/tip`）の、**支払いのあとの紙を状態ごとに本物のブラウザで動かして撮る**（#1469）。
+ * あやと配信の応援所（`/tip`。島の投げ銭）の、**支払いのあとの紙を状態ごとに本物のブラウザで動かして撮る**（#1469）。
+ * **数の欄（打つ・消す・ボタン・全角・カンマ）も、iPhone・Android・PC の大きさで動かして確かめる**（#1477。下の `amount`）。
  *
  *   tools/build.sh 4517                                  # 書き出し（1本だけ）
  *   OUT=/tmp/tip-screens node tools/tip/tip_screens.mjs 4517
@@ -15,13 +16,21 @@
  *
  * 撮るのは状態ごとに 390px（スマホ）と 1280px（PC）の2枚。横にはみ出していないか・紙の背が状態で
  * 変わらないか（字が替わっても下が跳ねない）も数える。
+ *
+ * ## 数の欄（#1477）
+ *
+ * Playwright の端末の真似（`devices` の iPhone 13・Pixel 7・Desktop Chrome）を、**Chromium で**動かす。
+ * **実機ではない**（iPhone の Safari・キーボード・日本語の入力の確定は再現しない。全角は `insertText` で入れる）。
+ * 始めの数を 100（何も触っていない）・500・1,000（ボタン）の3つにして、それぞれから
+ * 打つ（欄に入ると全部選んでいて、打てば上書き）・消す（空になって欄に戻る）・ボタン・全角・カンマで別の数に変える。
+ * 外れた数（空・100未満・数字でない字）で、欄の下の1行が字と印で言うか、押すところが 44px 以上か、字が切れていないかも見る。
  */
 import { mkdirSync, existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { dirname, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium } from "../sprites/node_modules/playwright-core/index.mjs";
+import { chromium, devices } from "../sprites/node_modules/playwright-core/index.mjs";
 import { chromePath } from "../sprites/chrome.mjs";
 import { apply as asMe } from "../sprites/asme.mjs";
 
@@ -144,12 +153,12 @@ const look = (page) =>
     return {
       view: sec?.getAttribute("data-view") ?? "",
       text: (sec?.textContent ?? "").replace(/\s+/g, ""),
-      form: !!document.querySelector('input[aria-label="投げる額（円）"]'),
+      form: !!document.querySelector("input#tip-yen"),
       slip: !!document.querySelector(".tip-slip"),
       goOff: go ? go.disabled : null,
       wide: document.scrollingElement.scrollWidth > window.innerWidth,
       h: sec ? Math.round(sec.getBoundingClientRect().height) : 0,
-      yen: document.querySelector('input[aria-label="投げる額（円）"]')?.value ?? null,
+      yen: document.querySelector("input#tip-yen")?.value ?? null,
       msg: document.querySelector("textarea.tip-msg")?.value ?? null,
       draft: sessionStorage.getItem("ayato-island-tip-draft"),
     };
@@ -177,6 +186,202 @@ const SAY = {
   notpaid: "お支払いは、完了していません。",
 };
 
+/* ---------------------------------------------------------------- 数の欄（#1477） */
+
+/** 端末の真似。**Chromium で動かす**（iPhone 13 の既定は WebKit だが、この箱の道具は Chromium だけ） */
+const AMOUNT_DEVICES = [
+  { tag: "iphone", shot: "390", ...devices["iPhone 13"], defaultBrowserType: undefined },
+  { tag: "android", ...devices["Pixel 7"], defaultBrowserType: undefined },
+  { tag: "pc", shot: "1280", ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 }, defaultBrowserType: undefined },
+];
+/** 欄の下の1行に出るはずの字（`components/tip/yen.ts` の `sayYen`。幅は room の `limits`） */
+const HINT = {
+  ask: "数を入れてね（100ちゅ～るから）",
+  low: "100ちゅ～る（100円）からだよ",
+  shape: "数字だけで入れてね（例: 500）",
+  pay: (n) => `${n.toLocaleString("ja-JP")}円のお支払い`,
+};
+
+/** 数の欄のいま。値・選んでいる範囲・欄にいるか・下の1行・押せるか・沈んでいるボタン・切れ・はみ出し */
+const field = (page) =>
+  page.evaluate(() => {
+    const el = document.querySelector("input#tip-yen");
+    const hint = document.querySelector("#tip-yen-hint");
+    const go = document.querySelector("button.tip-go");
+    const pressed = [...document.querySelectorAll(".tip-preset[aria-pressed='true']")].map((b) => b.textContent.replace(/\s+/g, ""));
+    const clipped = [...document.querySelectorAll(".tip-preset, .tip-clear, .tip-hint, .tip-paper h2, .tip-unit")]
+      .filter((e) => e.scrollWidth > e.clientWidth + 1)
+      .map((e) => e.className);
+    return {
+      value: el?.value ?? null,
+      all: !!el && el.value.length > 0 && el.selectionStart === 0 && el.selectionEnd === el.value.length,
+      inField: document.activeElement === el,
+      hint: hint?.textContent.replace(/\s+/g, "") ?? "",
+      tone: hint?.getAttribute("data-tone") ?? "",
+      mark: !!hint?.querySelector(".tip-hint-mark"),
+      invalid: el?.getAttribute("aria-invalid") === "true",
+      goOff: go ? go.disabled : null,
+      pressed,
+      clearShown: getComputedStyle(document.querySelector(".tip-clear")).visibility === "visible",
+      clipped,
+      wide: document.scrollingElement.scrollWidth > window.innerWidth,
+      mode: el?.getAttribute("inputmode") ?? "",
+    };
+  });
+
+/** 押すところの大きさ（小さいほうの辺）。**44px 以上**（島の決めは 48px。`docs/island-design.md` 3章） */
+const sizes = (page) =>
+  page.evaluate(() =>
+    [
+      ["数の欄", "input#tip-yen"],
+      ["消す", ".tip-clear"],
+      ["数のボタン", ".tip-preset"],
+      ["たしかめる", "button.tip-go"],
+    ].map(([name, sel]) => {
+      const rs = [...document.querySelectorAll(sel)].map((e) => e.getBoundingClientRect());
+      return { name, min: rs.length ? Math.round(Math.min(...rs.map((r) => Math.min(r.width, r.height)))) : 0 };
+    })
+  );
+
+/**
+ * 1台ぶん。始めの数（100・500・1,000）ごとに、打つ・消す・ボタン・全角・カンマで別の数に変える。
+ * 1回ごとに打ちかけを捨てて開き直す（前の回の数を引き継がない）
+ */
+async function amount(browser, base, dev) {
+  const { ctx, page } = await room(browser, base, dev);
+  const press = (loc) => (dev.hasTouch ? loc.tap() : loc.click());
+  const preset = (n) => page.locator(".tip-preset", { hasText: n.toLocaleString("ja-JP") }).first();
+  const fresh = async () => {
+    await page.goto("/tip");
+    await page.evaluate((k) => sessionStorage.removeItem(k), DRAFT);
+    await page.goto("/tip");
+    await until(page, (x) => x.form);
+  };
+  /** 始めの数にする。100 は何も触らない、500・1,000 はボタン */
+  const start = async (n) => {
+    await fresh();
+    if (n !== 100) await press(preset(n));
+    return field(page);
+  };
+  const rowsOf = [];
+  const op = (from, name, ok, detail) => {
+    rowsOf.push({ from, name, ok });
+    check(`${dev.tag} ${from.toLocaleString("ja-JP")}から ${name}`, ok, detail);
+  };
+
+  for (const from of [100, 500, 1000]) {
+    const s0 = await start(from);
+    const want0 = from.toLocaleString("ja-JP");
+    check(
+      `${dev.tag} 始め ${want0}: 欄に ${want0}・${from === 100 ? "ボタンは沈まない" : `${want0} のボタンだけ沈む`}・下は払う額`,
+      s0.value === (from === 100 ? "100" : want0) &&
+        s0.pressed.length === (from === 100 ? 0 : 1) &&
+        (from === 100 || s0.pressed[0].startsWith(want0)) &&
+        s0.hint === HINT.pay(from) && s0.tone === "ok" && !s0.mark,
+      `${s0.value}・沈む [${s0.pressed.join(",")}]・${s0.hint}`
+    );
+    if (from === 500) await shot(page, `amount-preset500`, dev.tag);
+
+    /* 打つ: 欄に入ると全部選んでいる → 打てば上書き */
+    {
+      await press(page.locator("input#tip-yen"));
+      const a = await field(page);
+      await page.keyboard.type("3000");
+      const b = await field(page);
+      op(from, "打つ（入ると全部選ぶ → 3000 で上書き）",
+        a.all && a.inField && b.value === "3000" && b.hint === HINT.pay(3000) && b.pressed.length === 0 && b.goOff === false,
+        `入った時 全部選ぶ ${a.all}・打ったあと ${b.value}・${b.hint}`);
+    }
+    /* 消す: 空になって欄に戻る（打てばそのまま入る）→ 700 */
+    {
+      await start(from);
+      await press(page.locator(".tip-clear"));
+      const a = await field(page);
+      if (from === 1000) await shot(page, "amount-cleared", dev.tag);
+      await page.keyboard.type("700");
+      const b = await field(page);
+      op(from, "消す（空・欄に戻る・打つと入る）",
+        a.value === "" && a.inField && a.tone === "ask" && a.mark && a.hint === HINT.ask && a.goOff === true && !a.clearShown &&
+          b.value === "700" && b.hint === HINT.pay(700) && b.goOff === false,
+        `消したあと「${a.value}」・欄に ${a.inField}・${a.hint}・押せない ${a.goOff}・打ったあと ${b.value}`);
+    }
+    /* ボタン: 2,000 が欄に入り、2,000 だけ沈む */
+    {
+      await start(from);
+      await press(preset(2000));
+      const b = await field(page);
+      op(from, "ボタン（2,000 が入る・2,000 だけ沈む）",
+        b.value === "2,000" && b.pressed.length === 1 && b.pressed[0].startsWith("2,000") && b.hint === HINT.pay(2000),
+        `${b.value}・沈む [${b.pressed.join(",")}]・${b.hint}`);
+    }
+    /* 全角: 欄の字は書き換えない・払う額は 2,500円・最終確認も 2,500 */
+    {
+      await start(from);
+      await press(page.locator("input#tip-yen"));
+      await page.keyboard.insertText("２５００");
+      const b = await field(page);
+      if (from === 100) await shot(page, "amount-zenkaku", dev.tag);
+      await press(page.locator("button.tip-go"));
+      await page.locator(".tip-slip").waitFor({ timeout: 10000 });
+      const slip = await page.evaluate(() => ({
+        count: document.querySelector(".tip-slip-count dd")?.textContent ?? "",
+        yen: document.querySelector(".tip-slip-yen dd")?.textContent ?? "",
+        pay: document.querySelector("button.tip-go")?.textContent ?? "",
+        wide: document.scrollingElement.scrollWidth > window.innerWidth,
+      }));
+      if (from === 100) await shot(page, "amount-check", dev.tag);
+      op(from, "全角（２５００ のまま・払う額 2,500円・最終確認も 2,500）",
+        b.value === "２５００" && b.hint === HINT.pay(2500) && b.goOff === false &&
+          slip.count === "2,500ちゅ～る" && slip.yen === "2,500円" && slip.pay === "2,500円を払う" && !slip.wide,
+        `欄 ${b.value}・${b.hint}・伝票 ${slip.count} / ${slip.yen} / ${slip.pay}`);
+    }
+    /* カンマ: 1,500 を1字ずつ打つ。**打っている途中で欄の字が替わらない** */
+    {
+      await start(from);
+      await press(page.locator("input#tip-yen"));
+      const seen = [];
+      for (const ch of "1,500") {
+        await page.keyboard.type(ch);
+        seen.push((await field(page)).value);
+      }
+      const b = await field(page);
+      op(from, "カンマ（1,500・打っている途中で書き換えない）",
+        JSON.stringify(seen) === JSON.stringify(["1", "1,", "1,5", "1,50", "1,500"]) && b.hint === HINT.pay(1500) && b.goOff === false,
+        `途中 ${seen.join(" → ")}・${b.hint}`);
+    }
+  }
+
+  /* 外れた数。**字と印で言う**（色だけにしない）・押せない・欄は aria-invalid */
+  for (const [typed, want, tag] of [
+    ["50", HINT.low, "low"],
+    ["5a0", HINT.shape, "shape"],
+    ["1.5", HINT.shape, "decimal"],
+  ]) {
+    await fresh();
+    await page.locator("input#tip-yen").fill(typed);
+    const b = await field(page);
+    if (tag !== "decimal") await shot(page, `amount-${tag}`, dev.tag);
+    check(`${dev.tag} 外れた数「${typed}」→「${want}」と印・押せない`,
+      b.hint === want && b.tone === "bad" && b.mark && b.invalid && b.goOff === true && !b.wide,
+      `${b.hint}・印 ${b.mark}・押せない ${b.goOff}`);
+  }
+
+  /* 数字のキーボード・押すところの大きさ・切れ・はみ出し（いちばん長い 99,999,999 も） */
+  await fresh();
+  const f0 = await field(page);
+  await shot(page, "amount-default", dev.tag);
+  const sz = await sizes(page);
+  check(`${dev.tag} 数の欄は数字のキーボード（inputmode=numeric）`, f0.mode === "numeric", f0.mode);
+  check(`${dev.tag} 押すところが 44px 以上（${sz.map((x) => `${x.name} ${x.min}`).join("・")}）`, sz.every((x) => x.min >= 44), "");
+  await page.locator("input#tip-yen").fill("99,999,999");
+  const big = await field(page);
+  check(`${dev.tag} 字が切れない・横にはみ出さない（99,999,999 も）`,
+    f0.clipped.length === 0 && !f0.wide && big.clipped.length === 0 && !big.wide && big.hint === HINT.pay(99999999),
+    `切れ [${[...f0.clipped, ...big.clipped].join(",")}]・横 ${f0.wide || big.wide ? "はみ出す" : "収まる"}`);
+  await ctx.close();
+  return rowsOf;
+}
+
 async function main() {
   const exe = chromePath();
   if (!exe) {
@@ -194,7 +399,7 @@ async function main() {
       /* 1. 確認しています（返事が来ないあいだ） */
       {
         const { ctx, page } = await room(browser, srv.base, v, { status: () => null });
-        await page.goto("/tip?done=1&session=cs_test_wait");
+        await page.goto("/tip?session=cs_test_wait");
         const s = await until(page, (x) => x.view === "checking");
         await shot(page, "checking", v.tag);
         H.checking = s.h;
@@ -209,7 +414,7 @@ async function main() {
         });
         await page.goto("/tip");
         await page.evaluate((k) => sessionStorage.setItem(k, JSON.stringify({ yen: "1,000", message: "島の朝ごはん" })), DRAFT);
-        await page.goto("/tip?done=1&session=cs_test_slow");
+        await page.goto("/tip?session=cs_test_slow");
         const p = await until(page, (x) => x.view === "processing");
         await shot(page, "processing", v.tag);
         H.processing = p.h;
@@ -221,9 +426,9 @@ async function main() {
         check(`${v.tag} recorded: 「${SAY.recorded}」`, r.text.includes(SAY.recorded) && !r.wide, `${r.view}・聞いた ${seen.status}回`);
         check(`${v.tag} recorded: 打ちかけを捨てた`, r.draft === null, String(r.draft));
         /* もう一回なげる → 空の紙から */
-        await page.getByRole("link", { name: "もう一回なげる" }).click();
+        await page.getByRole("link", { name: "もう一回届ける" }).click();
         const f = await until(page, (x) => x.form);
-        check(`${v.tag} 届いたあとの「もう一回なげる」は、前の額とメッセージを出さない`, f.form && f.msg === "" && f.yen === "100", `${f.yen} / ${f.msg}`);
+        check(`${v.tag} 届いたあとの「もう一回届ける」は、前の額とメッセージを出さない`, f.form && f.msg === "" && f.yen === "100", `${f.yen} / ${f.msg}`);
         await ctx.close();
       }
 
@@ -237,7 +442,7 @@ async function main() {
             return { state: "recorded", yen: 1000 };
           },
         });
-        await page.goto("/tip?done=1&session=cs_test_nonsense");
+        await page.goto("/tip?session=cs_test_nonsense");
         const u = await until(page, (x) => x.view === "unknown");
         await shot(page, "unknown", v.tag);
         H.unknown = u.h;
@@ -259,7 +464,7 @@ async function main() {
       /* 4. 答えが来ない（503）まま → 約1分で確かめられない（偽の時計） */
       {
         const { ctx, page, seen } = await room(browser, srv.base, v, { status: () => 503, clock: true });
-        await page.goto("/tip?done=1&session=cs_test_down");
+        await page.goto("/tip?session=cs_test_down");
         const u = await until(page, (x) => x.view === "unknown", 30000, true);
         check(`${v.tag} 503 が続けば、聞き直してから「確かめられない」`, u.view === "unknown" && seen.status >= 5 && seen.status <= 10, `聞いた ${seen.status}回`);
         await ctx.close();
@@ -270,7 +475,7 @@ async function main() {
         const { ctx, page } = await room(browser, srv.base, v, { status: () => ({ state: "unpaid", yen: 500 }) });
         await page.goto("/tip");
         await page.evaluate((k) => sessionStorage.setItem(k, JSON.stringify({ yen: "500", message: "また来ます" })), DRAFT);
-        await page.goto("/tip?done=1&session=cs_test_unpaid");
+        await page.goto("/tip?session=cs_test_unpaid");
         const n = await until(page, (x) => x.view === "notpaid");
         await shot(page, "notpaid", v.tag);
         H.notpaid = n.h;
@@ -295,14 +500,14 @@ async function main() {
         const { ctx, page, seen } = await room(browser, srv.base, v);
         await page.goto("/tip");
         await until(page, (x) => x.form);
-        await page.locator('input[aria-label="投げる額（円）"]').fill("1,234");
+        await page.locator("input#tip-yen").fill("1,234");
         await page.locator("textarea.tip-msg").fill("読み直しても残る？");
         await page.reload();
         const f = await until(page, (x) => x.form);
         await shot(page, "form-reloaded", v.tag);
         check(`${v.tag} 読み直しても、額とメッセージが残る`, f.yen === "1,234" && f.msg === "読み直しても残る？", `${f.yen} / ${f.msg}`);
         await page.locator("button.tip-go").click();
-        await page.getByRole("heading", { name: "これで投げる？" }).waitFor();
+        await page.locator(".tip-slip").waitFor();
         await page.evaluate(() => {
           const b = document.querySelector("button.tip-go");
           for (let k = 0; k < 5; k++) b?.click();
@@ -315,13 +520,13 @@ async function main() {
         const b = await until(page, (x) => x.form || (x.slip && x.goOff === false));
         await shot(page, "back", v.tag);
         check(`${v.tag} ブラウザの戻る: 届いたと出ない・押せる・額が残る`,
-          !b.text.includes("届きました") && (b.form ? b.yen === "1,234" : b.slip && b.goOff === false && b.text.includes("¥1,234")),
+          !b.text.includes("届きました") && (b.form ? b.yen === "1,234" : b.slip && b.goOff === false && b.text.includes("1,234円")),
           b.form ? `入力の紙 ${b.yen}` : `最終確認の紙・押せない ${b.goOff}`);
         /* 支払いの画面の「戻る」（cancel_url） */
         if (b.slip) await page.locator("button.tip-go").click();
         else {
           await page.locator("button.tip-go").click();
-          await page.getByRole("heading", { name: "これで投げる？" }).waitFor();
+          await page.locator(".tip-slip").waitFor();
           await page.locator("button.tip-go").click();
         }
         await page.waitForURL(/checkout\.stripe\.com/, { timeout: 15000 });
@@ -342,6 +547,19 @@ async function main() {
         spread <= 2,
         `${hs.join(" / ")}・確かめられないは ${H.unknown - H.checking >= 0 ? "+" : ""}${H.unknown - H.checking}px`
       );
+    }
+    /* 数の欄。端末 × 始めの数 × 操作の表を最後に出す（PR に貼る表） */
+    const table = [];
+    for (const dev of AMOUNT_DEVICES) {
+      console.log(`\n# 数の欄 ${dev.tag}`);
+      table.push([dev.tag, await amount(browser, srv.base, dev)]);
+    }
+    console.log("\n| 端末 | 始め | 打つ | 消す | ボタン | 全角 | カンマ |\n| --- | --- | --- | --- | --- | --- | --- |");
+    for (const [tag, rs] of table) {
+      for (const from of [100, 500, 1000]) {
+        const mine = rs.filter((r) => r.from === from).map((r) => (r.ok ? "○" : "×"));
+        console.log(`| ${tag} | ${from.toLocaleString("ja-JP")} | ${mine.join(" | ")} |`);
+      }
     }
   } finally {
     await browser.close();

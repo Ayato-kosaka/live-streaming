@@ -1,5 +1,5 @@
 /* =========================================================
-   あやとに投げ銭（/tip）
+   あやと配信の応援所（/tip）
    ---------------------------------------------------------
    面は紙1枚（`.panel.paper`）。押すもの・書くものだけが板（`docs/island-world.md` 2.1）。
    押せる合図は厚みだけ（`docs/island-design.md` 3-3）。押せないものは平ら。
@@ -51,32 +51,36 @@
 .tip-who span { min-width: 0; overflow-wrap: anywhere; }
 .tip-who b { color: var(--ink); }
 
-/* --- 額の欄。書く場所は「へこんでいる」（`.bin` と同じ言い方） --- */
+/* --- 数の欄。書く場所は「へこんでいる」（`.bin` と同じ言い方）。右に「消す」の板 --- */
 .tip-yen {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  padding: var(--sp-2) var(--sp-4);
+  padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-4);
   border: var(--bw-2) solid var(--frame);
   border-radius: var(--r-2);
   background: var(--paper-2);
   box-shadow: inset 0 3px 6px color-mix(in srgb, var(--frame-deep) 24%, transparent);
-  cursor: text;
 }
-.tip-yen > span {
-  flex: none;
-  font-size: 28px;
-  font-weight: 900;
-  color: var(--ink-2);
+/* 欄と単位。**ここを押しても欄に入る**（label。単位の字を押した指も欄へ） */
+.tip-yen-in {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: var(--sp-1);
+  min-width: 0;
+  cursor: text;
 }
 .tip-yen input {
   flex: 1;
   min-width: 0;
   width: 100%;
+  min-height: 48px;
   border: 0;
   background: none;
   font: inherit;
-  font-size: 34px;
+  /* 狭い幅では少し小さく（99,999,999 まで打っても、単位と「消す」を押し出さない） */
+  font-size: clamp(26px, 8vw, 34px);
   font-weight: 900;
   letter-spacing: 0.02em;
   color: var(--ink);
@@ -84,11 +88,42 @@
   font-variant-numeric: tabular-nums;
 }
 .tip-yen input:focus { outline: none; }
+.tip-unit {
+  flex: none;
+  font-size: var(--fs-h3);
+  font-weight: 900;
+  color: var(--ink-2);
+}
 .tip-yen:focus-within { outline: 3px solid var(--accent-2); outline-offset: 3px; }
 .tip-yen[data-bad] { border-color: var(--accent-ink); }
 
-/* 額の下の1行。**背はいつも1行ぶん**（外れたときに字が替わるだけ） */
+/* 「消す」。押せるので厚み4px（額のボタンと同じ言い方）。**空のあいだは場所だけ取る**（出たり消えたりで欄が伸び縮みしない） */
+.tip-clear {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  min-width: 48px;
+  margin-bottom: var(--pop-d4);
+  padding: 0 var(--sp-3);
+  border: var(--bw-2) solid var(--frame-dark);
+  border-radius: var(--r-pill);
+  background: linear-gradient(var(--paper), var(--paper-2));
+  color: var(--ink);
+  font-size: var(--fs-body);
+  font-weight: 900;
+  box-shadow: 0 var(--pop-d4) 0 var(--frame-dark);
+  transition: transform 0.13s ease, box-shadow 0.13s ease;
+}
+.tip-clear:active { transform: translateY(4px); box-shadow: none; }
+.tip-clear[data-off] { visibility: hidden; }
+
+/* 欄の下の1行。**背はいつも1行ぶん**（字が替わるだけ）。外れたときは印「!」と字で言う（色だけで言わない） */
 .tip-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
   margin: var(--sp-2) 0 var(--sp-3);
   min-height: 1.8em;
   font-size: var(--fs-note);
@@ -96,9 +131,23 @@
   line-height: 1.8;
   color: var(--ink-2);
 }
-.tip-hint[data-bad] { color: var(--accent-ink); font-weight: 900; }
+.tip-hint[data-tone="bad"] { color: var(--accent-ink); font-weight: 900; }
+.tip-hint-mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: var(--ink-2);
+  color: var(--paper);
+  font-size: var(--fs-note);
+  font-weight: 900;
+  line-height: 1;
+}
+.tip-hint[data-tone="bad"] .tip-hint-mark { background: var(--accent-ink); }
 
-/* --- 額のボタン。押すと額が入る。押せるので厚み4px（30px 台の札の厚み。3-3） --- */
+/* --- 額のボタン。押すと数が入る。押せるので厚み4px（30px 台の札の厚み。3-3） --- */
 .tip-presets {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -106,25 +155,36 @@
   padding-bottom: var(--pop-d4);
 }
 .tip-preset {
-  min-height: 48px;
-  padding: 0 var(--sp-1);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 56px;
+  padding: 2px var(--sp-1);
   border: var(--bw-2) solid var(--frame-dark);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-2);
   background: linear-gradient(var(--paper), var(--paper-2));
   color: var(--ink);
-  font-size: var(--fs-body);
-  font-weight: 900;
+  line-height: 1.25;
   font-variant-numeric: tabular-nums;
   box-shadow: 0 var(--pop-d4) 0 var(--frame-dark);
   transition: transform 0.13s ease, box-shadow 0.13s ease;
 }
+.tip-preset b { font-size: var(--fs-h3); font-weight: 900; }
+.tip-preset small { font-size: var(--fs-min); font-weight: 700; color: var(--ink-2); }
 .tip-preset:active { transform: translateY(4px); box-shadow: none; }
-/* いま入っている額。**沈んだまま**にして言う（色を変えるのではなく、押した形） */
+/* いま入っている数。**沈んだまま＋左上の印**で言う（色だけで言わない） */
 .tip-preset[aria-pressed="true"] {
   transform: translateY(4px);
   box-shadow: none;
   background: color-mix(in srgb, var(--marker) 55%, var(--paper));
   border-color: var(--ink);
+}
+.tip-preset-on {
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  color: var(--ink);
 }
 
 /* --- メッセージ --- */
@@ -212,8 +272,10 @@
   color: var(--ink);
   overflow-wrap: anywhere;
 }
+/* 届ける数と払う額。**払う額は、届ける数と同じ強さで言う**（最終確認の紙で読み飛ばされると困る字） */
+.tip-slip-count dd,
 .tip-slip-yen dd {
-  font-size: 30px;
+  font-size: clamp(22px, 6.4vw, 28px);
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }

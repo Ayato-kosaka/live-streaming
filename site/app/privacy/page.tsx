@@ -5,12 +5,13 @@ import { share } from "@/lib/share";
 import PageShell, { PageHead } from "@/components/ui/PageShell";
 import { Panel } from "@/components/ui/Bits";
 import { LINKS, OPERATOR, SITE } from "@/content/site";
+import { TIP_NAME, TIP_PLACE } from "@/content/tip";
 import "./privacy.css";
 
 export const metadata: Metadata = share({
   key: "home",
   title: "プライバシーポリシー",
-  description: "あやと島が YouTube のログインと島の投げ銭で何を受け取り、何に使い、何を保存するか。Stripe と Google に渡るもの、いつまで置いておくか、やめたいとき・消したいときと、お問い合わせ。",
+  description: `あやと島が YouTube のログインと${TIP_PLACE}の${TIP_NAME}（投げ銭）で何を受け取り、何に使い、何を保存するか。Stripe と Google に渡るもの、いつまで置いておくか、やめたいとき・消したいときと、お問い合わせ。`,
   path: "/privacy",
 });
 
@@ -201,7 +202,7 @@ function Japanese() {
           <li>島に貼った付箋・出した企画・投票を、端末を変えても、あなたのものとして扱います</li>
           <li>「出す」と選んだときだけ、島の上に名前とアイコンを出します</li>
           <li>
-            島で投げ銭をしたときは、名前・額・メッセージを、配信のアラートと配信のチャットに出します。額は、応援の記録（投げ銭の台帳・月ごとのふりかえり・貯金箱）に入れます
+            {TIP_PLACE}で{TIP_NAME}を届けたときは、名前・数・メッセージを、配信のアラートと配信のチャットに出します。額（1{TIP_NAME}＝1円）は、応援の記録（投げ銭の台帳・月ごとのふりかえり・貯金箱）に入れます
           </li>
         </ul>
         <p>
@@ -233,9 +234,9 @@ function Japanese() {
       </Panel>
 
       <Panel>
-        <h2>投げ銭で保存するもの</h2>
+        <h2>{TIP_NAME}で保存するもの</h2>
         <p>
-          投げ銭の支払いは、Stripe（決済の会社）の支払いの画面で行います。支払いが済むと、1回ごとに、次のものを Google の Firebase（Google Cloud）のデータベースに保存します。
+          {TIP_NAME}の支払いは、Stripe（決済の会社）の支払いの画面で行います。支払いが済むと、1回ごとに、次のものを Google の Firebase（Google Cloud）のデータベースに保存します。
         </p>
         <ul>
           {TIP_STORED.map((s) => (
@@ -261,7 +262,7 @@ function Japanese() {
           <li>リフレッシュトークン。オフラインアクセスを求めていないので、受け取りません</li>
           <li>上の4つ以外の、YouTube の情報</li>
           <li>Google アカウントのパスワード。島には届きません</li>
-          <li>カードの番号・有効期限・セキュリティコード。投げ銭のカードの情報は Stripe の支払いの画面で入力し、島には届きません</li>
+          <li>カードの番号・有効期限・セキュリティコード。{TIP_NAME}のカードの情報は Stripe の支払いの画面で入力し、島には届きません</li>
         </ul>
       </Panel>
 
@@ -273,7 +274,7 @@ function Japanese() {
           </li>
           <li>出すと選ぶと、いま島にいることと、どのページを見ているかも、ほかの人の画面に出ます</li>
           <li>
-            投げ銭をすると、名前（ハンドル。無ければチャンネル名）・額・メッセージが、配信のアラートと配信のチャットに出て、配信を見ている人に見えます。島に名前を出すかどうかの選択にかかわらず出ます。チャットの1行は、島のチャンネル「あやと島案内鳥」が書き、YouTube に残ります
+            {TIP_NAME}を届けると、名前（ハンドル。無ければチャンネル名）・数・メッセージが、配信のアラートと配信のチャットに出て、配信を見ている人に見えます。島に名前を出すかどうかの選択にかかわらず出ます。チャットの1行は、島のチャンネル「あやと島案内鳥」が書き、YouTube に残ります
           </li>
           <li>月ごとのふりかえりの応援の順位に、名前と、その月の応援の額（スパチャ・Doneru と合わせたもの）が出ることがあります</li>
           <li>
@@ -291,12 +292,12 @@ function Japanese() {
         <h2>Stripe と Google に渡るもの</h2>
         <ul>
           <li>
-            Stripe（投げ銭の支払い） … 支払いの画面で入力したもの（カードの情報など）と、額・アカウントの ID・チャンネルID・名前・メッセージ。扱いは
+            Stripe（{TIP_NAME}の支払い） … 支払いの画面で入力したもの（カードの情報など）と、額・アカウントの ID・チャンネルID・名前・メッセージ。扱いは
             <Out href={STRIPE_PRIVACY}>Stripe のプライバシーポリシー</Out>
             のとおりです
           </li>
           <li>
-            Google（ログイン・データの置き場・YouTube） … ログインのときの Google アカウントの基本の情報と、上の「何を保存するか」「投げ銭で保存するもの」（Firebase・Google Cloud の上に置きます）。投げ銭の配信のチャットの1行は、YouTube に書きます。扱いは
+            Google（ログイン・データの置き場・YouTube） … ログインのときの Google アカウントの基本の情報と、上の「何を保存するか」「{TIP_NAME}で保存するもの」（Firebase・Google Cloud の上に置きます）。{TIP_NAME}の配信のチャットの1行は、YouTube に書きます。扱いは
             <Out href={GOOGLE_PRIVACY}>Google のプライバシーポリシー</Out>
             のとおりです
           </li>
@@ -333,7 +334,7 @@ function Japanese() {
             保存したものを消す … 島の中には、まだ自分で消すボタンがありません。下の「お問い合わせ」のメールに、ログインに使ったチャンネルの名前かハンドルを添えて「あやと島のデータを消して」と書いてください。確かめたうえで、上の「何を保存するか」の本人の記録と Firebase のログインの記録を消し、付箋・企画・投票・ハートに付いたアカウントの ID と名前も消します
           </li>
           <li>
-            投げ銭の記録を消す … 同じメールに書いてください。確かめたうえで、島の記録から名前・メッセージ・アカウントの ID・チャンネルID を消します。額・時刻・Stripe の支払いの ID は、返金と払い戻しの請求に答えるために残します。Stripe に残る記録は、Stripe のプライバシーポリシーのとおりに扱われます
+            {TIP_NAME}の記録を消す … 同じメールに書いてください。確かめたうえで、島の記録から名前・メッセージ・アカウントの ID・チャンネルID を消します。額・時刻・Stripe の支払いの ID は、返金と払い戻しの請求に答えるために残します。Stripe に残る記録は、Stripe のプライバシーポリシーのとおりに扱われます
           </li>
         </ul>
       </Panel>
@@ -346,7 +347,7 @@ function Japanese() {
           <li>
             ログインしなくても置くもの … 端末ごとのランダムな ID（1人1票と、書き込みの回数の歯止めのため）と、押したハート・選んだ票・来た日などの覚え書き
           </li>
-          <li>投げ銭の打ちかけの額とメッセージ（支払いの画面から戻ったときに、打ち直さないため）。そのタブを閉じると消えます</li>
+          <li>{TIP_NAME}の打ちかけの数とメッセージ（支払いの画面から戻ったときに、打ち直さないため）。そのタブを閉じると消えます</li>
         </ul>
         <p>アクセス解析や広告の仕組みは使っていません。どれも、ブラウザの設定から消せます。</p>
       </Panel>
@@ -480,7 +481,8 @@ function English() {
       <Panel>
         <h2>What we store for a tip</h2>
         <p>
-          Tips are paid on the checkout page of Stripe (our payment provider). When a payment is completed, we store
+          Tips (called &ldquo;{TIP_NAME}&rdquo; on the support page {TIP_PLACE}; 1 {TIP_NAME} = 1 yen) are paid on the checkout
+          page of Stripe (our payment provider). When a payment is completed, we store
           the following for each tip in Google&rsquo;s Firebase (Google Cloud) database:
         </p>
         <ul>
@@ -675,7 +677,7 @@ export default function PrivacyPage() {
           title="プライバシーポリシー"
           lead={
             <>
-              {SITE.name}（{SITE.url}）で YouTube のログインと島の投げ銭を使ったときに、何を受け取り、何を保存し、どう扱うか。{" "}
+              {SITE.name}（{SITE.url}）で YouTube のログインと{TIP_PLACE}の{TIP_NAME}（投げ銭）を使ったときに、何を受け取り、何を保存し、どう扱うか。{" "}
               <a className="phead-go" href="#en" lang="en" hrefLang="en">
                 English
               </a>

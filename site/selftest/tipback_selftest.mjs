@@ -377,7 +377,7 @@ console.log("\n# 2. 戻ってきた面は、口に聞くまで「届いた」と
 {
   const d1 = desk({ q: "done=1" });
   check("done=1 だけでは、届いたと出さない", !d1.text.includes(RECORDED) && !d1.text.includes("届きました"), d1.text.slice(0, 90));
-  check("done=1 だけなら、入力の紙を出す", d1.html.includes('aria-label="投げる額（円）"'), d1.text.slice(0, 90));
+  check("done=1 だけなら、入力の紙を出す", d1.html.includes('id="tip-yen"'), d1.text.slice(0, 90));
   const d2 = desk({ q: "done=1&session=cs_test_nonsense0000" });
   check("でたらめの session で戻っても、届いたと出さない（まず「確認しています」）",
     !d2.text.includes(RECORDED) && d2.text.includes(WORDS.checking), d2.text.slice(0, 90));
@@ -386,7 +386,7 @@ console.log("\n# 2. 戻ってきた面は、口に聞くまで「届いた」と
   const d4 = desk({ q: "session=cs_test_x", over: { user: undefined, me: null } });
   check("入っているか分からないあいだは形だけの板", d4.html.includes('aria-busy="true"') && !d4.text.includes(RECORDED), d4.text.slice(0, 90));
   const d5 = desk({ q: "" });
-  check("支払いの画面で戻る（cancel_url は /tip）: 届いたと出さない", !d5.text.includes(RECORDED) && d5.html.includes('aria-label="投げる額（円）"'), d5.text.slice(0, 90));
+  check("支払いの画面で戻る（cancel_url は /tip）: 届いたと出さない", !d5.text.includes(RECORDED) && d5.html.includes('id="tip-yen"'), d5.text.slice(0, 90));
 }
 
 console.log("\n# 3. 聞き直し（偽の口・止まらない時計）");
