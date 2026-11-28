@@ -210,13 +210,23 @@ const field = (page) =>
     const go = document.querySelector("button.tip-go");
     const pressed = [...document.querySelectorAll(".tip-preset[aria-pressed='true']")].map((b) => b.textContent.replace(/\s+/g, ""));
     const clipped = [...document.querySelectorAll(".tip-preset, .tip-clear, .tip-hint, .tip-paper h2, .tip-unit")]
-      .filter((e) => e.scrollWidth > e.clientWidth + 1)
-      .map((e) => e.className);
+      /* 切れ = 字（Range）が箱の外へ出ている、か、はみ出しを隠す箱で中身が箱より広い。
+         札の飾り（擬似要素）で scrollWidth だけが広い見出しは、字が出ていれば切れではない */
+      .filter((e) => {
+        const r = document.createRange();
+        r.selectNodeContents(e);
+        const t = r.getBoundingClientRect();
+        const b = e.getBoundingClientRect();
+        const hides = getComputedStyle(e).overflowX !== "visible";
+        return t.right > b.right + 1 || t.left < b.left - 1 || (hides && e.scrollWidth > e.clientWidth + 1);
+      })
+      .map((e) => `${e.tagName.toLowerCase()}.${e.className}「${e.textContent.trim().slice(0, 12)}」`);
     return {
       value: el?.value ?? null,
       all: !!el && el.value.length > 0 && el.selectionStart === 0 && el.selectionEnd === el.value.length,
       inField: document.activeElement === el,
-      hint: hint?.textContent.replace(/\s+/g, "") ?? "",
+      /* 字だけ（印「!」は別に見る） */
+      hint: hint?.lastElementChild?.textContent ?? "",
       tone: hint?.getAttribute("data-tone") ?? "",
       mark: !!hint?.querySelector(".tip-hint-mark"),
       invalid: el?.getAttribute("aria-invalid") === "true",
@@ -425,7 +435,7 @@ async function main() {
         H.recorded = r.h;
         check(`${v.tag} recorded: 「${SAY.recorded}」`, r.text.includes(SAY.recorded) && !r.wide, `${r.view}・聞いた ${seen.status}回`);
         check(`${v.tag} recorded: 打ちかけを捨てた`, r.draft === null, String(r.draft));
-        /* もう一回なげる → 空の紙から */
+        /* もう一回届ける → 空の紙から */
         await page.getByRole("link", { name: "もう一回届ける" }).click();
         const f = await until(page, (x) => x.form);
         check(`${v.tag} 届いたあとの「もう一回届ける」は、前の額とメッセージを出さない`, f.form && f.msg === "" && f.yen === "100", `${f.yen} / ${f.msg}`);

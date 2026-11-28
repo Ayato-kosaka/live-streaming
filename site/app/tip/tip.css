@@ -7,7 +7,7 @@
    ボタンは島の先例を借りる（`docs/island-standards.md` 33.6）:
      払う・たしかめる … `.bbtn`（島でいちばん押してほしいボタンの桃）
      ログイン        … `.signin-go`
-     もう一回なげる  … `.blank-go`
+     もう一回届ける  … `.blank-go`
      メッセージの欄  … `.bin`（へこんでいる）
    ここに書くのは、この面にしか無い形（額の欄・額のボタン・伝票）だけ。
    ========================================================= */
@@ -86,6 +86,8 @@
   color: var(--ink);
   padding: var(--sp-1) 0;
   font-variant-numeric: tabular-nums;
+  /* 数を単位（ちゅ～る）のすぐ左に寄せる（PC の広い欄で、数と単位が離れて別のものに見えないように） */
+  text-align: right;
 }
 .tip-yen input:focus { outline: none; }
 .tip-unit {
