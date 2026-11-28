@@ -45,6 +45,22 @@ class Busy(RuntimeError):
     pass
 
 
+class Limited(RuntimeError):
+    """ChatGPT が「Too many requests」などで受け付けていない。休めば戻る（2026-11-28、100枚の一括の途中で出た）"""
+
+
+# 混んでいる・上限の知らせ。出ているあいだは入力欄もファイルの口も出ず、送っても描かれない
+LIMIT_RE = (r"too many requests|requests too quickly|you['’]ve (hit|reached)|limit resets|image generation limit"
+            r"|try again (later|in)|リクエストが多すぎ|上限に達|しばらく(待って|してから)")
+
+
+def limited(t) -> str:
+    """画面に混んでいる・上限の知らせが出ていれば、その行（無ければ空）"""
+    return t.js(f"""(() => {{ const re = new RegExp({json.dumps(LIMIT_RE)}, 'i');
+        const l = ((document.body && document.body.innerText) || '').split('\\n').find(x => re.test(x));
+        return l ? l.trim().slice(0, 200) : ''; }})()""") or ""
+
+
 def lock(owner, what=""):
     """ChatGPT の Chrome を使い始める。owner はセッションの名前（あとで unlock に同じものを渡す）"""
     held = holder()
@@ -95,6 +111,9 @@ def fresh(url=PROJECT, wait=6, owner=None):
     p = next(p for p in pages(NAME) if p["id"] == tid)
     t = Tab(port, p, timeout=120)
     t.go(url, wait=wait)
+    w = limited(t)
+    if w:
+        raise Limited(w)
     return t
 
 
@@ -314,6 +333,9 @@ def attach(t, paths, timeout=120):
             || [...f.querySelectorAll('input[type=file]')].find(i => !i.getAttribute('accept'));
         if (!e) return false;
         e.setAttribute('data-cg-attach', ''); return true; }})()"""):
+        w = limited(t)
+        if w:
+            raise Limited(w)
         raise RuntimeError("ファイルを付ける口（input[type=file]）が見つからない")
     t.set_files("input[data-cg-attach]", paths)
     # 付けた絵の札（サムネイル）が出るまで待つ

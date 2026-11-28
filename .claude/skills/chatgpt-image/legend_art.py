@@ -21,6 +21,9 @@
 - `ec2-batch`（EC2 の上）は ChatGPT との接続が切れたら（WebSocket の時間切れ・Chrome の落ち）Chrome を落として繋ぎ直し、
   同じ品を `--reconnect` 回まで試し直す。品ごとの試しは `--tries` 回まで。ログイン切れ・プロジェクトの外・繋ぎ直しても
   3品続けて繋がらない、は止まって `STOP` に理由を書く（パスワードは打たない）
+- **ChatGPT が混んでいたら（「Too many requests」・絵の上限）、EC2 の上で10→20→40→60分と休んで同じ品から続ける**
+  （試しの数に入れない・送る間は20秒から、混むたびに倍）。休みの合計が2時間を超えたら止めて `STOP` に理由。
+  こちらは放っておいてよい（`take --wait` が終わりを待つ）
 - `take` は EC2 から持ち帰り → `site/public/legends/<企画>/`（`dishes/<id>.webp`・`cover.webp`・`map.webp`・`manifest.json`）
   に焼き → 描けた料理を縮めて番号つきで並べた1枚（`<スクラッチ>/sheet-tone.png`）まで。`--wait` は一括が終わるまで
   `--every` 秒ごとに1回だけ聞き（`--limit` 秒で 3 を返す。もう一度 `take --wait`）、EC2 の上の一括が死んでいたら
@@ -463,13 +466,30 @@ def fetch(spec, order, root, work, only=None) -> int:
 # Chrome が落ちて繋がらない。ほかのセッションが ChatGPT の鍵を持っている（Busy）は Chrome を落とさずに待つ
 CONN = ("WebSocket", "ConnectionRefused", "ConnectionReset", "BrokenPipe", "RemoteDisconnected", "URLError",
         "Connection refused", "Connection reset")
-STOP_WORDS = ("ログイン", "プロジェクト", "接続が戻らない")
+STOP_WORDS = ("ログイン", "プロジェクト", "接続が戻らない", "上限が戻らない")
 
 
-def ec2_batch(jobs_path: str, D: str, tries: int = 3, reconnect: int = 3, make=None, down=None, nap=time.sleep) -> int:
+def limit_re() -> str:
+    """混んでいる・上限の知らせの形は `chatgpt.py` の `LIMIT_RE` 1つ（同じ型を2か所に持たない）。
+    cdp を起こさずに字だけ読む（EC2 では同じ置き場、手元では隣のスキル）"""
+    import ast
+    for p in (HERE / "chatgpt.py", HERE.parent / "chatgpt" / "chatgpt.py"):
+        m = p.is_file() and re.search(r"^LIMIT_RE = (\(.*?\))\n", p.read_text(encoding="utf-8"), re.S | re.M)
+        if m:
+            return ast.literal_eval(m.group(1))
+    die("chatgpt.py の LIMIT_RE が読めない")
+
+
+def ec2_batch(jobs_path: str, D: str, tries: int = 3, reconnect: int = 3, make=None, down=None, nap=time.sleep,
+              gap: int = 20, cools=(600, 1200, 2400, 3600), cool_cap: int = 2 * 3600) -> int:
     """**EC2 の上で回る一括。** `guide_art.batch` を1周ずつ（rounds=1）回し、品ごとに `tries` 回まで試す。
     接続が切れたら Chrome を落とし（次の `fresh()` が起こし直す）、同じ品を `reconnect` 回まで試し直す。
-    繋ぎ直しても繋がらない品が3つ続いたら、残りを回さずに止める。止めた理由は `<D>/STOP`、最後に `<D>/DONE-jobs.json`"""
+    繋ぎ直しても繋がらない品が3つ続いたら、残りを回さずに止める。止めた理由は `<D>/STOP`、最後に `<D>/DONE-jobs.json`
+
+    **ChatGPT が混んでいたら（「Too many requests」・絵の上限。`chatgpt.LIMIT_RE`）、休んでから同じ品をやり直す。**
+    休みは `cools` 秒の順に延ばし（10→20→40→60分）、試しの数には入れない。送る間は `gap` 秒あけ、混むたびに倍
+    （120秒まで）。休みの合計が `cool_cap` を超えたら止めて STOP に理由（EC2 は札が外れて30分で止まる。
+    もう一度 `kick` すれば続きから）。2026-11-28、100枚の途中で混み、7品が「ファイルの口が見つからない」で落ちた"""
     if make is None:
         sys.path.insert(0, ga.EC2_TOOLS)
         from chatgpt_image import make  # noqa: E402
@@ -477,21 +497,44 @@ def ec2_batch(jobs_path: str, D: str, tries: int = 3, reconnect: int = 3, make=N
         def down():
             from cdp import down as d
             d("chatgpt")
+    LIM = re.compile(limit_re(), re.I)
     jobs = json.loads(Path(jobs_path).read_text(encoding="utf-8"))
     done, stopf, inner = Path(D) / "DONE-jobs.json", Path(D) / "STOP", Path(D) / "jobs-round.json"
     for f in (done, stopf):
         f.unlink(missing_ok=True)
-    dead = [0]
+    dead, hits, rest, last, gap_now = [0], [0], [0], [0.0], [gap]
+
+    def full() -> str:
+        return f"上限が戻らない（{rest[0] // 60}分休んでも ChatGPT が混んだまま）" if rest[0] >= cool_cap else ""
+
+    def cool(why: str):
+        if full():
+            raise SystemExit(f"{full()}: {why[:160]}")
+        s = min(cools[min(hits[0], len(cools) - 1)], cool_cap - rest[0])
+        hits[0] += 1
+        rest[0] += s
+        gap_now[0] = min(gap_now[0] * 2, 120)
+        print(f"{time.strftime('%H:%M:%S')} ChatGPT が混んでいる（{why[:100]}）。{s // 60}分休んで同じ品から続ける"
+              f"（休みの合計 {rest[0] // 60}/{cool_cap // 60}分・送る間 {gap_now[0]}秒）", flush=True)
+        nap(s)
 
     def wrapped(prompt, pre, title, files=(), timeout=900):
         if dead[0] >= 3:
             raise SystemExit("接続が戻らない（繋ぎ直しても3品続けて繋がらなかった）")
-        for k in range(reconnect + 1):
+        if full():
+            raise SystemExit(full())
+        k = 0
+        while True:
+            w = gap_now[0] - (time.time() - last[0])
+            if last[0] and w > 0:
+                nap(w)
             try:
                 r = make(prompt, pre, title, files, timeout=timeout)
-                dead[0] = 0
-                return r
             except BaseException as e:  # noqa: BLE001
+                last[0] = time.time()
+                if type(e).__name__ == "Limited" or LIM.search(repr(e)):
+                    cool(repr(e))
+                    continue
                 busy = type(e).__name__ == "Busy"
                 conn = busy or any(w in repr(e) for w in CONN)
                 if not conn:
@@ -499,14 +542,22 @@ def ec2_batch(jobs_path: str, D: str, tries: int = 3, reconnect: int = 3, make=N
                 if k == reconnect:
                     dead[0] += 1
                     raise
+                k += 1
                 print(f"{time.strftime('%H:%M:%S')} 接続が切れた（{type(e).__name__}）。"
-                      f"{'鍵が空くのを待つ' if busy else 'Chrome を落として繋ぎ直す'}（{k + 1}/{reconnect}）", flush=True)
+                      f"{'鍵が空くのを待つ' if busy else 'Chrome を落として繋ぎ直す'}（{k}/{reconnect}）", flush=True)
                 if not busy:
                     try:
                         down()
                     except Exception as e2:  # noqa: BLE001
                         print(f"  Chrome を落とせなかった: {e2!r}"[:200], flush=True)
-                nap(120 if busy else 30 * (k + 1))
+                nap(120 if busy else 30 * k)
+                continue
+            last[0] = time.time()
+            if not r.get("images") and LIM.search(r.get("text") or ""):
+                cool(r["text"])
+                continue
+            dead[0] = hits[0] = 0
+            return r
 
     why = None
     for rnd in range(tries):

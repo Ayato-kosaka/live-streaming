@@ -11,6 +11,8 @@
 4. 繋ぎ直しても繋がらない品が3つ続いたら止める（無限に回らない）
 5. 描けている品は描かない（続きから）
 6. 蹴るときの比べ: 文が同じなら続き・違えば STALE・前が分からなければ STALE（--trust-old で続き）
+7. ChatGPT が混んでいたら（Too many requests・絵の上限の返事）休んで同じ品をやり直し、試しの数に入れない
+8. 休みの合計が上限を超えたら、残りを回さずに止め、STOP に理由（EC2 を休みで抱え続けない）
 """
 from __future__ import annotations
 
@@ -27,6 +29,10 @@ import legend_art as la  # noqa: E402
 
 
 class WebSocketTimeoutException(Exception):
+    pass
+
+
+class Limited(RuntimeError):
     pass
 
 
@@ -48,6 +54,11 @@ def fake(plan: dict):
         what = seq[k] if k < len(seq) else "ok"
         if what == "ws":
             raise WebSocketTimeoutException("timed out")
+        if what == "busy":
+            raise Limited("Too many requests")
+        if what == "cap":
+            return {"images": [], "url": "u", "seconds": 1,
+                    "text": "You've hit the plus plan limit for image generation requests."}
         if what == "login":
             raise SystemExit("ログインしていない。chatgpt スキルの 3 を見る")
         if what == "refuse":
@@ -57,17 +68,17 @@ def fake(plan: dict):
     return make, calls
 
 
-def case(name, ids, plan, pre_drawn=(), tries=3):
+def case(name, ids, plan, pre_drawn=(), tries=3, **kw):
     d = Path(tempfile.mkdtemp(prefix="legend-selftest-"))
     for i in pre_drawn:
         (d / f"{i}-0.png").write_bytes(b"old")
     make, calls = fake(plan)
-    downs = []
+    downs, naps = [], []
     rc = la.ec2_batch(jobs(d, ids), str(d), tries=tries, reconnect=3, make=make, down=lambda: downs.append(1),
-                      nap=lambda s: None)
+                      nap=naps.append, **kw)
     drawn = sorted(i for i in ids if (d / f"{i}-0.png").is_file())
     stop = (d / "STOP").read_text(encoding="utf-8") if (d / "STOP").is_file() else ""
-    return {"rc": rc, "drawn": drawn, "calls": calls, "downs": len(downs), "stop": stop,
+    return {"rc": rc, "drawn": drawn, "calls": calls, "downs": len(downs), "stop": stop, "naps": naps,
             "done": (d / "DONE-jobs.json").is_file()}
 
 
@@ -108,6 +119,15 @@ def main() -> int:
          f"4 繋がらない品が3つ続けば止まる（呼んだ {n}回 = 3品 × 4回・STOP「{r['stop'][:8]}」）")
     r = case("resume", ["a", "b", "c"], {}, pre_drawn=["a", "b"])
     want(r["drawn"] == ["a", "b", "c"] and r["calls"] == {"c": 1}, f"5 描けている品は描かない（呼んだ {r['calls']}）")
+
+    r = case("busy", ["a", "b"], {"a": ["busy", "cap", "busy", "busy"]}, tries=1, cool_cap=10**5)
+    rests = [x for x in r["naps"] if x >= 600]
+    want(r["drawn"] == ["a", "b"] and r["calls"]["a"] == 5 and rests == [600, 1200, 2400, 3600] and r["downs"] == 0,
+         f"7 混んでいたら休んで同じ品をやり直す（tries=1 でも a を {r['calls'].get('a')}回・休み {rests}）")
+    r = case("full", list("abc"), {i: ["busy"] * 99 for i in "abc"}, cool_cap=1800)
+    n = sum(r["calls"].values())
+    want(r["drawn"] == [] and "上限が戻らない" in r["stop"] and n == 3 and sum(x for x in r["naps"] if x >= 600) == 1800,
+         f"8 休みの合計が上限で止まる（呼んだ {n}回・STOP「{r['stop'][:8]}」）")
 
     j = lambda i, p: {"id": i, "prompt": p, "title": i, "files": []}  # noqa: E731
     d = Path(tempfile.mkdtemp(prefix="legend-kick-"))
