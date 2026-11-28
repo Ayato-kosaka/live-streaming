@@ -551,7 +551,7 @@ function English() {
           </li>
           <li>
             We do not sell your data. We do not give it to other companies or people, except what we send to Stripe for
-            payments (see &ldquo;What goes to Stripe and Google&rdquo; below). It is stored on Google (Firebase and
+            payments (see &ldquo;Sent to Stripe and Google&rdquo; below). It is stored on Google (Firebase and
             Google Cloud). Our nightly maintenance jobs (backups and refreshing icons) run on GitHub Actions and read it
             there while they run
           </li>
@@ -559,7 +559,7 @@ function English() {
       </Panel>
 
       <Panel>
-        <h2>What goes to Stripe and Google</h2>
+        <h2>Sent to Stripe and Google</h2>
         <ul>
           <li>
             Stripe (tip payments): what you enter on the checkout page (such as your card details), and the amount,
