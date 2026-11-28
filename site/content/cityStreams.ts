@@ -3739,6 +3739,31 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "-Zw_89-eL2Q",
         "title": "🇷🇴ルーマニアついたし、湖みにいこか！",
         "date": "2026-11-22"
+      },
+      {
+        "videoId": "43BT1vLo_ZA",
+        "title": "🇷🇴ルーマニアついたし、ちょい街アルコか",
+        "date": "2026-11-23"
+      },
+      {
+        "videoId": "vXYYLJy1Uyc",
+        "title": "🇷🇴ルーマニアで風邪引きました",
+        "date": "2026-11-24"
+      },
+      {
+        "videoId": "YLda-SgcF6k",
+        "title": "🇷🇴ルーマニアで光溢れる本谷さんにいきたい！",
+        "date": "2026-11-25"
+      },
+      {
+        "videoId": "oMPiUcccEJs",
+        "title": "🇷🇴ルーマニアでクッキング配信の準備しよか",
+        "date": "2026-11-26"
+      },
+      {
+        "videoId": "9znUNPkikBQ",
+        "title": "🇷🇴ルーマニアでクスクスつくります",
+        "date": "2026-11-27"
       }
     ]
   }

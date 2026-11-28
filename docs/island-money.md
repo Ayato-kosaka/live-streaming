@@ -147,6 +147,7 @@ Doneru の1,068件はすべて通貨が空＝円。
 | Firestore `islandTips.amount` | 持つ。**クライアントから読めない** | — |
 | Firestore `islandSiteTips`（島の投げ銭の受け取り） | 持つ。**クライアントから読めない** | — |
 | Firestore `islandAlertFeed`（アラートが購読する1枚） | **持たない** | 持つ。配信のアラートに出す額と同じ |
+| 配信の YouTube チャット（案内鳥が書く1行。決定の記録 0019） | **出さない** | 出す。島の投げ銭1件の額（払った額のまま＝貢献額）を、アラートと同じだけ。配信中・本番の支払いのときだけ |
 
 ### 2.1 額つきの順位を出してよいのは、月ごとのふりかえりだけ（例外）
 
@@ -264,6 +265,8 @@ Doneru 側が `lookupKeys` なのは、**配信中のカードとアラートボ
 | 月末ランキングの決め方（外に出ない） | `python/monthly_tips.py` | 手元 |
 | その見張り | `python/monthly_tips_selftest.py` | 毎 PR |
 | 本番の値を作る | `python/admin/monthly_tips_run.py` | Actions（`run_admin_script`） |
+| 卓上カレンダーの上位7人（**月末と同じ `standing()` を暦の月ごとに呼ぶ。額は出さない**） | `python/admin/calendar_top.py` | Actions（`run_admin_script`） |
+| その見張り | `python/admin/calendar_top_selftest.py` | 毎 PR |
 | 月ごとの面へ焼く | `python/build_monthly.py` | 手元（上の出力を読む） |
 | 貯金箱の見張り | `python/admin/fund_check.py` ほか | Actions |
 
