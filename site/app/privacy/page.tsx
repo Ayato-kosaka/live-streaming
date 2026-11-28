@@ -31,8 +31,8 @@ export const metadata: Metadata = share({
  *
  * - 本人の書類 … `functions/src/islandApi.ts` の `POST /me`（`islandUsers/{uid}`）。
  *   視聴者さんの書類に書くのは、島じゅうでここ1か所だけ（下の `STORED`）
- * - 読みに行く先 … `functions/src/youtubeOwner.ts`（`channels?mine=true` の1回）と
- *   `site/lib/auth.tsx` の `fetchChannel`（画面に出すための同じ1回）
+ * - 読みに行く先 … `functions/src/youtubeOwner.ts` の1か所だけ。受け取ったトークンの発行先を Google の
+ *   `tokeninfo` で確かめてから、`channels?mine=true` を1回（#1472 から。ブラウザは YouTube を引かない）
  * - 書き手の名前 … 同じ `islandApi.ts` の `POST /stickies`・`POST /nextplans` の `by`
  * - いま島にいる人 … `site/components/live/Here.tsx`（`islandHere/{uid}`。出すと決めた人だけ）
  * - 毎晩の退避 … `python/backup/sink.py` の `KEEP_DAYS`（90日）
@@ -182,7 +182,7 @@ function Japanese() {
           <li>チャンネルアイコンの画像 URL</li>
         </ul>
         <p>
-          同じ問い合わせを2回します。名前とアイコンをすぐ出すためにブラウザの中で1回、そのチャンネルが本当にあなたのものかを確かめるために島のサーバーで1回です。
+          読むのは島のサーバーだけで、1回です。読む前に、受け取った許可が島のために発行されたものかを Google に確かめます。
         </p>
         <p>
           動画・再生リスト・登録チャンネル・コメント・メンバーシップ・アナリティクスは読みません。YouTube への投稿・編集・削除・設定の変更も、一切しません。
@@ -256,7 +256,7 @@ function Japanese() {
         <h2>保存しないもの</h2>
         <ul>
           <li>
-            Google の OAuth のアクセストークン。島のサーバーに HTTPS で1回だけ送り、上の4つを読む1回の問い合わせに使って、捨てます。データベースにもログにも書きません
+            Google の OAuth のアクセストークン。島のサーバーに HTTPS で1回だけ送り、島に発行されたものかを Google に確かめてから、上の4つを読む1回の問い合わせに使って、捨てます。データベースにもログにも書きません
           </li>
           <li>リフレッシュトークン。オフラインアクセスを求めていないので、受け取りません</li>
           <li>上の4つ以外の、YouTube の情報</li>
@@ -413,8 +413,8 @@ function English() {
           <li>Channel icon URL</li>
         </ul>
         <p>
-          We make the same request twice: once in your browser, to show your name and icon right away, and once on our
-          server, to confirm that the channel really belongs to you.
+          Only our server makes this request, once. Before it does, it asks Google to confirm that the access you
+          granted was issued to {NAME_EN}.
         </p>
         <p>
           We do not read your videos, playlists, subscriptions, comments, memberships or analytics. We never post, edit,
@@ -509,8 +509,8 @@ function English() {
         <h2>What we do not store</h2>
         <ul>
           <li>
-            Your Google OAuth access token. It is sent to our server once over HTTPS, used for the single request
-            above, and then discarded. It is never written to our database or to logs
+            Your Google OAuth access token. It is sent to our server once over HTTPS, checked with Google to confirm it
+            was issued to {NAME_EN}, used for the single request above, and then discarded. It is never written to our database or to logs
           </li>
           <li>A refresh token. We do not ask for offline access, so we never receive one</li>
           <li>Any YouTube data other than the four items above</li>
