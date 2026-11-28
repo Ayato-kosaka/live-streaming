@@ -12,11 +12,13 @@
  */
 
 .gb {
-  --lb-north: #f2c98a;
-  --lb-west: #f4b3a0;
-  --lb-east: #b8d8a8;
-  --lb-south: #f6dd8c;
-  --lb-srilanka: #a9d3d9;
+  /* 地域の色は地図（`public/legends/<企画>/map.webp`）の札と同じ（`.claude/skills/chatgpt-image/legend/<企画>.json` の `map.regions.<地域>.tag`）。
+     地図は北＝小麦・西＝落花生・東＝からし・南＝バナナの葉・スリランカ＝赤米の色で描いてあるので、カードと札を地図に合わせる */
+  --lb-north: #f5dea5;
+  --lb-west: #deba96;
+  --lb-east: #eed46e;
+  --lb-south: #c4e2aa;
+  --lb-srilanka: #eeaa9b;
   /* 牛肉の札（窓の中だけ。豚・酒と同じ大きさ） */
   --gb-beef: #8a4b2a;
 }
