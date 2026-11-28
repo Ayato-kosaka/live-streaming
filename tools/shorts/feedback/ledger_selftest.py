@@ -33,7 +33,7 @@
 | `guard_cli` | `ledger.py --check` が、こしらえた帳面と控えから1行消した写しで 1 を返す |
 
 4. **2回目からは、人の目だけにしない**（2026-11-27）。「言われた」が2行以上か「絶対」の項目は、当てる場所に
-   コードに在る機械の名前（`lint:`・`check:`・`brief:`・`post:`）を持つ。いまの違反は控えに載せ、減ることしか許さない
+   コードに在る機械の名前（`lint:`・`check:`・`brief:`・`post:`・`voice:`）を持つ。いまの違反は控えに載せ、減ることしか許さない
 """
 from __future__ import annotations
 
@@ -82,7 +82,7 @@ CUTS = {
     "g_reason": ("ledger.py", '        elif not kinds & set(JUDGES) and not it.fields.get(REASON, "").strip():\n', "        elif False:\n",
                  {"guard_reason"}, "関所だけの項目に理由を求めない"),
     # 違反には数えたまま、理由の字だけを外す（`if not kinds` を外すと、理由の欄だけ書いた本物の項目まで動き、帳面の今の中身で落ちる足が変わる）
-    "g_nomachine": ("ledger.py", '            out.append("当てる場所に機械の名前（`lint:`・`check:`・`brief:`・`post:`）が無い")\n',
+    "g_nomachine": ("ledger.py", '            out.append("当てる場所に機械の名前（`lint:`・`check:`・`brief:`・`post:`・`voice:`）が無い")\n',
                     '            out.append("違反")\n', {"guard_new"}, "機械の名前の無い項目を、名前が無いと言わない"),
     "g_target": ("ledger.py", '    return it.times >= 2 or "絶対" in it.title or "絶対" in it.fields.get("決まり", "")\n',
                  "    return it.times >= 2\n", {"guard_absolute"}, "1回の「絶対」を対象にしない"),
@@ -258,8 +258,9 @@ def leg_guard_real(c):
     return [(f"本物の帳面と控えと本物のコード: 機械の関所の崩れが無い（対象 {n}項目・控え {len(bad)}行）"
              + (f" ← {probs[:3]}" if probs else ""), not probs),
             ("対象の項目が1つ以上ある（0 を答えにしない）", n > 0),
-            ("本物のコードから名前を引ける（lint の L-NICK・check.py の cut_length・brief.py の edit_size）",
-             all(x in c.ledger.code_names()[k] for k, x in (("lint", "L-NICK"), ("check", "cut_length"), ("brief", "edit_size"))))]
+            ("本物のコードから名前を引ける（lint の L-NICK・check.py の cut_length・brief.py の edit_size・voice/emotion.py の emotion_tag）",
+             all(x in c.ledger.code_names()[k] for k, x in (("lint", "L-NICK"), ("check", "cut_length"), ("brief", "edit_size"),
+                                                          ("voice", "emotion_tag"))))]
 
 
 def two_bad():

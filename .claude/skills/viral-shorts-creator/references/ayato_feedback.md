@@ -1582,7 +1582,7 @@ issue を立てる。帳面はどの枝にあっても数える（作業枝に�
   > クリスマスマーケット以降を全て差し替えてください
 - **決まり:** する — ナレーションの各行の `tts_text` の頭に、その行の気持ちに合う感情の印を1つ書く（`[excited]`・`[happy]`・`[surprised]`・`[nervous]` など。効く印は Fish Audio の emotion reference。今の声のモデル S2.1 Pro で日本語に効く）。印は `caption`（字幕）には入れない。作ったら聞き取り直して、印を読み上げていないかを確かめる。しない — 印の無い平らな読みで作る
 - **直す前 → 直した後:** 印なし（hotwine-d-v6）→ 16行に印（hotwine-d-v6emo。excited・happy・surprised・nervous・moved ほか）
-- **当てる場所:** 機械（声を作る道具が、印の無い行・知らない印の行を作らずに止める）／人の目（行と感情が合っているか）
+- **当てる場所:** `voice:emotion_tag`（`fish_web.py gen` が、印の無い行・知らない印の行で1文も作らずに止まる）／ `voice:tag_read`（`collect.py` が印を読み上げた行を合格にしない）／ `brief:voice_emotion`（声の字の雛形に行ごとの気持ちの欄）／人の目（行と感情が合っているか）
 
 ## 指摘ではないコメント
 

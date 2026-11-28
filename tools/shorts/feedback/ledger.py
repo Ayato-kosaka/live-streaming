@@ -17,7 +17,8 @@
 
 「言われた」が2行以上か、題か決まりに「絶対」がある項目は、当てる場所に**機械の名前**を1つ以上持つ。名前は全部コードに在ること
 （`lint:<規則>` は `lint.py` の `Rule("<規則>"`・`check:<項目>` は `check.py` の `CHECKS` の鍵・`brief:<札>` は `brief.py` の `GATES`・
-`post:<関所>` は `tools/shorts/post/*.py` の `GATES`）。`lint:`・`check:` を持たず関所（`brief:`・`post:`）だけの項目は、
+`post:<関所>` は `tools/shorts/post/*.py` の `GATES`・`voice:<関所>` は `tools/shorts/voice/*.py` の `GATES`）。
+`lint:`・`check:` を持たず関所（`brief:`・`post:`・`voice:`）だけの項目は、
 `- **機械にできない理由:**` の欄も要る（承認の読みかた・進めかた・好みの選択のように、機械が当否を決められない項目。
 関所は、担当が埋める欄や止まる段で、中身を数えられるもの）。
 
@@ -77,8 +78,8 @@ FIELD = re.compile(r"^- \*\*(.+?):\*\*\s*(.*)$")
 DATE = re.compile(r"20\d\d-\d\d-\d\d")
 LINT = re.compile(r"`lint:([A-Z]-[A-Z]+)`")
 # 機械の名前（当てる場所の `<種類>:<名前>`）。種類ごとに、どこを引けば在るかが分かる（`code_names`）
-MACHINE = re.compile(r"`(lint|check|brief|post):([A-Za-z0-9_-]+)`")
-JUDGES = ("lint", "check")   # 当否を機械が決めるもの。brief・post は関所（止まる段・埋める欄）
+MACHINE = re.compile(r"`(lint|check|brief|post|voice):([A-Za-z0-9_-]+)`")
+JUDGES = ("lint", "check")   # 当否を機械が決めるもの。brief・post・voice は関所（止まる段・埋める欄）
 REASON = "機械にできない理由"
 UNGUARDED = ROOT / "tools/shorts/feedback/unguarded.txt"
 GUARD_FROZEN = "2026-11-27"   # 控えに載せてよいのは、この日までに言われた項目だけ
@@ -273,6 +274,9 @@ def code_names(root: Path = ROOT) -> dict:
         "brief": _gate_keys(read("tools/shorts/script/brief.py")),
         "post": set().union(*[_gate_keys(p.read_text(encoding="utf-8"))
                               for p in sorted((root / "tools/shorts/post").glob("*.py"))]),
+        # 声を作る道具（tools/shorts/voice/）の関所。感情の印（帳面 F-107）は emotion.py の GATES
+        "voice": set().union(*[_gate_keys(p.read_text(encoding="utf-8"))
+                               for p in sorted((root / "tools/shorts/voice").glob("*.py"))]),
     }
 
 
@@ -282,9 +286,9 @@ def unguarded(it, names: dict) -> list:
     if guard_target(it):
         kinds = {k for k, _ in it.machine}
         if not kinds:
-            out.append("当てる場所に機械の名前（`lint:`・`check:`・`brief:`・`post:`）が無い")
+            out.append("当てる場所に機械の名前（`lint:`・`check:`・`brief:`・`post:`・`voice:`）が無い")
         elif not kinds & set(JUDGES) and not it.fields.get(REASON, "").strip():
-            out.append(f"関所（`brief:`・`post:`）だけで、「{REASON}」の欄が無い")
+            out.append(f"関所（`brief:`・`post:`・`voice:`）だけで、「{REASON}」の欄が無い")
     return out
 
 

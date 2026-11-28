@@ -9,6 +9,8 @@
 | `asr_check.py` | EC2（venv の faster-whisper） | 作った声を全部聞き取り直して `asr.json` を書く |
 | `collect.py` | 手元 | 1文1ファイルに揃え、48kHz モノラル wav・長さ・音量を出し、原稿と聞き取りを比べて `lines.json` を書く |
 | `fish_login.py` | EC2（`~/cdp/` に `cdp.py`・`google_login.py` と並べる） | `~/cdp-fish` が入っているかを見て、切れていれば「Googleで続行」から入り直す（3） |
+| `emotion.py` | 手元・EC2（`~/cdp/` に `fish_web.py` と並べる） | 感情の印（`[excited]` など）の一覧と関所。`check`（印の無い行・知らない印の行を並べる）・`apply`（`emotion` の欄を `tts_text` の頭に写す）・`list`。`fish_web.py gen` と `collect.py` がこれを読む（2-2） |
+| `emotion_selftest.py` | 手元 | 印の関所・`gen` の入口・`collect.py` の「印を読み上げた行を落とす」の見張り（EC2 に触らない） |
 | `fish_login_selftest.py` | 手元 | `fish_login.py` の判定と押す相手の探しかたを、偽の画面と偽の要求で当てる（EC2 に触らない） |
 
 この紙の `~` は、EC2 の ubuntu のホーム（SSM のコマンドは root で走るので、道具の中では `EC2_HOME` から組む）。
@@ -53,6 +55,25 @@ Cookie や `authorization` の値には触らない。
 
 2026-10-15 の27文は、この決まりで直した字のまま、**1回目で全部が聞き取りと合った**（数・1A・プーレ・スタバ・マクドも）。
 ただし Holiday Twist は「1A」「プーレ」をそのままでも読めたかは試していない（直さずに作った文が無い）。
+
+## 2-2. 感情の印（帳面 F-107。2026-11-29 から全部の回）
+
+あやと（#1467、クリスマスマーケットの回で印なしの v6 と印つきの v6emo を聞き比べて）:「感情つきの方が断然良いですね。次回からこれになるように永続化してください」。
+
+- **印と効くモデル:** いまの声のモデル **Fish Audio S2.1 Pro**（S2 の系統）は、字の中の角括弧の印で感情が付く。日本語を含む13言語に効き、
+  **文の頭に置くのが効く**（https://docs.fish.audio/developer-guide/core-features/emotions ・一覧は https://docs.fish.audio/api-reference/emotion-reference ）。
+  旧モデル S1 の `(丸括弧)` は S2 の系統では印にならない。画面に感情のつまみは無い（temperature 1.0・top_p 0.9 で固定。2026-11-28 に読んだ）
+- **書きかた:** `tts_text` の頭に1つだけ（`[surprised]めちゃくちゃアルコールの匂いする！`）。**`caption`（字幕）には書かない。**
+  担当は行ごとの気持ちを `emotion` の欄に書き（`brief.py edit --voice-lines` の雛形に空の欄がある。spec の行に `emotion` があれば埋まって来る）、
+  `python3 tools/shorts/voice/emotion.py apply <lines_in.json>` で頭に写す。通すのは公式の一覧にある印だけ（`emotion.py list`。頭は気持ちか語気、途中は音も可）。
+  印を付けない訳がある行は `"no_emotion": "<訳>"`。本人の声の行（`orig_voice`）は声を作らないので並ばない
+- **道具が止める:** `fish_web.py gen` は、作る行に印の無い行・知らない印の行が1つでもあれば、Chrome を開く前に1文も作らずに止まる（`emotion.py` の `GATES["emotion_tag"]`）。
+  なので `emotion.py` も `~/cdp/` に置く（`ec2.py put tools/shorts/voice/emotion.py /home/ubuntu/cdp/emotion.py`）
+- **聞き取り直し:** `collect.py` は印を除いた字と聞き取りを比べる。印の名前を聞き取った行（英字の語・頭に足された読み）は `tag_read` を付けて合格にせず、
+  `--accept` でも通さない（`GATES["tag_read"]`）。2026-11-28 の16文（32本）は、印を読み上げた文が0だった
+- **クレジットは印の字の分だけ増える:** 印も送る字なので UTF-8 のバイト数に数える（`[excited]` で 9、`[surprised]` で 11）。
+  クリスマスマーケットの回は 16文で 975 → 1,128（+16%）。`--budget-credits` はその分を見込む
+- **長さ:** 1.4倍で詰めたあとの行の長さは、印なしと比べて −3〜+9コマ（30コマ/秒）だった。気持ちで遅くなる行（怖い・感動）がある
 
 ## 3. 作る（EC2）
 

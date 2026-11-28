@@ -60,7 +60,7 @@
 
 `e_clips` の「下ろしてある」と `e_name` は、本物の履歴ではなく、その場で作る小さな git（`git_fixture`）で見る。CI は浅い checkout（履歴1つ）で、本物の履歴に頼ると CI だけで落ちる（#1012 で落ちた）。
 | `e_type` | 回の型（`tools/shorts/render/presets/*.json` の `_axis`。帳面 F-092）: 5つの型のどれでも、様式の重ねかた・大きい字・効果音の行が入り、いまの道具で作れない決め（6章・BGM を止める）は入らない。型が無ければ5つを並べて `--type` で作り直すと書く。無い型は止まる。`--type` の1枚に節が入る（2026-11-25 #1441） |
-| `e_voice` | 声に渡す字の雛形は、spec の `tts_text`（無ければ行の字）・key は `<id>/NN`・bytes は UTF-8 のバイト数 |
+| `e_voice` | 声に渡す字の雛形は、spec の `tts_text`（無ければ行の字）・key は `<id>/NN`・bytes は UTF-8 のバイト数・行の気持ち `emotion` は頭の `[印]`（字幕には入れない。F-107） |
 """
 from __future__ import annotations
 
@@ -225,6 +225,9 @@ CUTS = {
               "声に渡す字を、かなに直した字でなく字幕の字にする"),
     "e_origv": ("brief.py", '        if r.get("orig_voice"):  # 元の声の行（帳面 F-051）\n',
                 '        if False:  # 元の声の行（帳面 F-051）\n', {"e_voice"}, "元の声の行の声まで Fish で作らせる"),
+    "e_emotion": ("brief.py", '        if emo:  # 感情の印（帳面 F-107）は声に渡す字の頭にだけ。字幕（caption）には入れない\n',
+                  '        if False:  # 感情の印（帳面 F-107）は声に渡す字の頭にだけ。字幕（caption）には入れない\n', {"e_voice"},
+                  "spec の行の気持ち（emotion）を声に渡す字の頭に書かない（印の無い平らな声になる。帳面 F-107）"),
     "e_name": ("brief.py", '    while f"{head}{v}" in used:\n', "    while False:\n", {"e_name"},
                "頼んだことのある書き出しの名前を勧める"),
     "e_hist": ("brief.py", '"log", "--full-history", "--format=", "--name-only", "--",\n', '"log", "--format=", "--name-only", "--",\n',
@@ -1234,13 +1237,18 @@ def leg_e_voice(B):
     bare = B.voice_lines({"id": "p1", "rows": [{"line": "みんなは？"}]})
     orig = B.voice_lines({"id": "p2", "rows": [{"line": "犬が来た。"}, {"line": "ああーっ！", "orig_voice": "0:10:24〜0:10:29"},
                                                  {"line": "沼や。"}]})
+    emo = B.voice_lines({"id": "p3", "rows": [{"line": "匂いする！", "emotion": "surprised"}]})
     return [("13文・key は A/01 から", len(v) == 13 and v[0]["key"] == "A/01" and v[-1]["key"] == "A/13" and v[0]["plan"] == "A"),
             ("声に渡す字は spec の tts_text（かなに直した字）", v[0]["tts_text"] == spec["rows"][0]["tts_text"] != spec["rows"][0]["line"]),
             ("字幕は行の字・bytes は UTF-8 のバイト数", v[0]["caption"] == spec["rows"][0]["line"]
              and all(x["bytes"] == len(x["tts_text"].encode("utf-8")) for x in v)),
             ("tts_text の無い行は、行の字をそのまま", bare[0]["tts_text"] == "みんなは？" and bare[0]["key"] == "p1/01"),
             ("元の声の行（F-051）は声を作らない（番号はそのまま欠ける）",
-             [x["key"] for x in orig] == ["p2/01", "p2/03"] and "ああーっ！" not in [x["caption"] for x in orig])]
+             [x["key"] for x in orig] == ["p2/01", "p2/03"] and "ああーっ！" not in [x["caption"] for x in orig]),
+            ("行の気持ち（emotion）は声に渡す字の頭に [印] で書き、字幕には入れない（F-107）",
+             emo[0]["tts_text"] == "[surprised]匂いする！" and emo[0]["caption"] == "匂いする！" and emo[0]["emotion"] == "surprised"
+             and emo[0]["bytes"] == len("[surprised]匂いする！".encode("utf-8"))),
+            ("気持ちの無い行も、担当が埋める emotion の欄を空で持つ", all(x.get("emotion") == "" for x in v + bare))]
 
 
 def fixture_env() -> dict:

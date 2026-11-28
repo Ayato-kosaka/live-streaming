@@ -73,11 +73,12 @@
    - **カクつき**: 使う区間は先に `python3 tools/shorts/qa/stutter.py <窓の mp4> --from <秒> --to <秒>` で測り、✕（繰り返し 60% 越え）の秒を避ける
    - **0秒目**: `python3 tools/shorts/plan/hook.py {{spec}} --material $S/ingest/<videoId> --out $S/hook`
      （開いた clips・zoom から読む。ほかの配信の行はその配信の置き場から、地図の行は外して回る）
-2. **声**（Fish Audio・Holiday Twist。EC2 の Chrome）: 声に渡す字は `{{vl}}`（`key`・`plan`・`n`・`caption`・`tts_text`・`bytes`）。
+2. **声**（Fish Audio・Holiday Twist。EC2 の Chrome）: 声に渡す字は `{{vl}}`（`key`・`plan`・`n`・`caption`・`emotion`・`tts_text`・`bytes`）。
    無ければ `python3 tools/shorts/script/brief.py edit --episode $V{{pat_arg}} --voice-lines {{vl}}` が spec の `tts_text` から作る。
    直すのは読み違えそうな所だけ（数・英字・読みが割れる漢字）。**言う中身は字幕と同じ。** かなの数が助詞と紛れるときは漢数字
-   （「とおか」「二千年」）。札を取ったら（下）:
-   - 道具と字を置く: `python3 $E put tools/shorts/voice/fish_web.py /home/ubuntu/cdp/fish_web.py`（`asr_check.py` も同じ）・
+   （「とおか」「二千年」）。**行ごとの気持ち（F-107）:** 各行の `emotion` に Fish の感情の印を1つ決め（`python3 tools/shorts/voice/emotion.py list`）、
+   `python3 tools/shorts/voice/emotion.py apply {{vl}}` で `tts_text` の頭に `[印]` を写す（字幕には入れない。無い行は `gen` が止まる。付けない訳は `no_emotion`）。札を取ったら（下）:
+   - 道具と字を置く: `python3 $E put tools/shorts/voice/fish_web.py /home/ubuntu/cdp/fish_web.py`（`asr_check.py`・`emotion.py` も同じ）・
      `python3 $E put {{vl}} /home/ubuntu/voice/{{name}}-lines_in.json`
    - `python3 $E run <(echo 'cd /home/ubuntu/cdp && python3 fish_web.py backup && python3 fish_web.py state --model <声のID>') 300`
      （声のID は前の回の `attempts.jsonl` の `model_id` の Holiday Twist。`state` の残りのクレジットを控える）
@@ -132,7 +133,7 @@
    直したら 4 → 5 → 6。前の版と変えたカット（行・前 → 後・なぜ）を控える
 8. **下見と記録**: 下見は本番の書き出しが Hosting に置く（`put.py` は回さない）。URL は `summary.json` の `preview.page`（7日で消える）。
    **報告に書く。** 制作 issue に出すのはまとめ役。記録は `{{qa}}`（版ごとの sha256・秒・カット数・検査の数／帳面の画・音の項目の ○△／
-   行ごとの画と、写せなかった物と代わりの画／声に渡した字と聞き取り／前の版から直したこと／投稿の文に入れるもの: 元のアーカイブ・
+   行ごとの画と、写せなかった物と代わりの画／声に渡した字・行ごとの気持ち（印）と聞き取り／前の版から直したこと／投稿の文に入れるもの: 元のアーカイブ・
    `BGM：ポケットサウンド – https://pocket-se.info/`）と、spec・上書き・指示書・声の字。コミットのしかたは、まとめ役の頼む文に従う
 
 ## EC2 の札（列 `fish`）

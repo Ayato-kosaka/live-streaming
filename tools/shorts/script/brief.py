@@ -1109,6 +1109,7 @@ GATES = {
     "read_mask": "字幕の中の、本人が読み上げた視聴者さんの書き込みを伏せる（帳面 F-048）",
     "tool_calls": "本編集の雛形に書いた道具と引数が、いまの道具に在る（無ければ作らない）",
     "viewer_pass": "本編集の1枚: 今の原稿の指紋つきの視聴者役の返事（viewer*.txt）が無い・ストレス1以上の行が残るなら作らない（帳面 F-100）",
+    "voice_emotion": "声に渡す字の雛形（--voice-lines）: 行ごとの気持ちの欄 emotion を置き、spec の行の気持ちは tts_text の頭の [印] にする（字幕には入れない。帳面 F-107）",
 }
 
 
@@ -1558,7 +1559,11 @@ def material_block(vdir: Path, spec: dict | None, excerpt: str, scratch: str | N
 # 声
 
 def voice_lines(spec: dict) -> list:
-    """声に渡す字の雛形（`tools/shorts/voice/` の lines_in の形）。かなに直すのは担当が `tts_text` を書き換えて。"""
+    """声に渡す字の雛形（`tools/shorts/voice/` の lines_in の形）。かなに直すのは担当が `tts_text` を書き換えて。
+
+    行ごとの気持ちの欄 `emotion`（帳面 F-107。Fish の感情の印の名前。`tools/shorts/voice/emotion.py list`）を必ず置く。
+    spec の行に `emotion` があれば `tts_text` の頭に `[印]` を書いて渡し、無ければ空の欄のまま渡す（担当が決めて
+    `emotion.py apply` で頭に写す。空のままだと `fish_web.py gen` が作らずに止まる）"""
     sid = spec.get("id") or "A"
     out = []
     for n, r in enumerate(spec["rows"], 1):
@@ -1566,7 +1571,10 @@ def voice_lines(spec: dict) -> list:
             # 声は作らず、配信の本人の声を流す（build_edit.py が元の音を置く）。key の番号は行の番号のまま（その番号だけ欠ける）
             continue
         t = r.get("tts_text") or r["line"]
-        out.append({"key": f"{sid}/{n:02d}", "plan": sid, "n": n, "caption": r["line"], "tts_text": t,
+        emo = (r.get("emotion") or "").strip()
+        if emo:  # 感情の印（帳面 F-107）は声に渡す字の頭にだけ。字幕（caption）には入れない
+            t = f"[{emo}]{t}"
+        out.append({"key": f"{sid}/{n:02d}", "plan": sid, "n": n, "caption": r["line"], "emotion": emo, "tts_text": t,
                     "bytes": len(t.encode("utf-8"))})
     return out
 

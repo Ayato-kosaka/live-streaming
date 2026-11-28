@@ -24,6 +24,9 @@
    ページの中で `decodeAudioData` して長さを測ってから書く
 6. 1テイク1行で `attempts.jsonl` に足す（字・バイト・クレジット・長さ・タスク ID・設定）
 
+**作る前に感情の印を見る**（帳面 F-107・`emotion.py`）: 作る行の `tts_text` の頭に印が無い・知らない印の行が1つでもあれば、
+Chrome を開く前に止まる（`emotion_gate`）。`emotion.py` も `~/cdp/` に置く。
+
 **押すのは「音声を生成する」だけ。** 設定（モデル・速度・正規化）はアカウントに入っているまま触らない。
 例外は `gen --speed`（速度のスライダーを矢印キーで動かし、終わったら元の値に戻す）。速度は下書きの
 `audio_settings.prosody.speed` に残るあやとの設定なので、戻すまでが1回ぶん。なお速度は生成された声に効かない
@@ -375,9 +378,25 @@ def spent(rows: list[dict]) -> tuple[int, float]:
 
 # ---------------------------------------------------------------- 入口
 
+def emotion_gate(lines: list[dict], only) -> None:
+    """声を作る前の関所（帳面 F-107・`emotion.py` の `GATES["emotion_tag"]`）: 作る行の tts_text の頭に Fish の感情の印が
+    無い・知らない印がある行が1つでもあれば、1文も作らずに止める（印を付けない訳がある行は `no_emotion`）。
+    Chrome を開く前に見る（クレジットも札も使わない）"""
+    try:
+        import emotion
+    except ImportError:
+        raise SystemExit("emotion.py が無い。手元から ec2.py put tools/shorts/voice/emotion.py /home/ubuntu/cdp/emotion.py で置く")  # 直書き点検: 記録（EC2 の中。手元の道ではない）
+    bad = emotion.check_lines([ln for ln in lines if only is None or ln["key"] in only])
+    if bad:
+        raise SystemExit("感情の印の関所で止めた（1文も作っていない。帳面 F-107）:\n"
+                         + "\n".join(f"  ✕ {k}: {why}" for k, why in bad)
+                         + "\n行ごとの emotion を決めて python3 tools/shorts/voice/emotion.py apply <lines_in.json> で頭に写す")
+
+
 def cmd_gen(a):
     lines = json.load(open(a.lines, encoding="utf-8"))
     only = set(a.only.split(",")) if a.only else None
+    emotion_gate(lines, only)
     log = os.path.join(a.out, "attempts.jsonl")
     os.makedirs(a.out, exist_ok=True)
     t = fresh_tab()
