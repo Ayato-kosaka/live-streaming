@@ -16,7 +16,7 @@ import MyStuff, { type Bag } from "./MyStuff";
 import ReadAgain, { WaitingPanel } from "./ReadAgain";
 import { TOOL_LINE } from "./tools";
 import { withIcons, type PlanDays, type ShownCard } from "@/components/cards/cards";
-import SignIn from "@/components/live/SignIn";
+import SignIn, { ChannelFix } from "@/components/live/SignIn";
 
 /**
  * じぶんのこと。**ログインした人が、自分の島での立ち位置を見る1枚。**
@@ -44,7 +44,7 @@ import SignIn from "@/components/live/SignIn";
 export default function MyPage({ planDays }: { planDays: PlanDays }) {
   /* 自分が誰か（`me`）は島じゅうで1回だけ引く。読み直しも向こうが持っている
      （`lib/auth.tsx`）。ここで別に引くと、机と数字で答えが割れる。 */
-  const { user, token, signOut, me, meRead, owner, reloadMe } = useAuth();
+  const { user, token, signOut, me, meRead, owner, reloadMe, link, linking } = useAuth();
   /** 付箋。**待っている・読めた・読めなかったの3つを別に持つ** */
   const [stickies, setStickies] = useState<Bag<Sticky>>({ st: "wait" });
   /* カードはここで引いて持つ。**この面は付箋とカードを、札1つで
@@ -115,12 +115,20 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
   /* カードは「自分のもの」なので、**自分のチャンネルが読めるまで数えない。**
      読めていないのに数えると、持っている人の画面が 0枚と言い切る。
      **枚数そのものはサーバーが決める**（`GET /cards/mine`）。ここが見るのは
-     「まだ自分が誰か読めていない」のか「読めた」のかだけ。 */
+     「まだ自分が誰か読めていない」のか「読めた」のかだけ。
+     **結んでいる最中も数えない。** 入った直後は結ぶ前の自分が先に読めるので、
+     そこで「0枚」に倒すと、持っている人にも一瞬「ここに並びます」と言う（#1469）。 */
   const myCards: Bag<ShownCard> =
     meRead === "down" && !me ? { st: "down" }
-    : !me ? { st: "wait" }
+    : !me || (!me.channelId && linking) ? { st: "wait" }
     : !me.channelId ? { st: "ok", list: [] }
     : cards;
+
+  /* このタブで入って、チャンネルが結べなかった。**理由ごとの1枚を、/tip と同じ部品で出す。**
+     出さないと、結べなかった人はカードが「ここに並びます」のまま、なぜ並ばないかも
+     どうすれば並ぶかも分からない。前のログインを引き継いだだけの人（`link` が無い）には出さない
+     ——訊いていないことを「結べなかった」と言わない。 */
+  const fix = !!me && !me.channelId && !linking && !!link && !link.ok;
 
   return (
     <>
@@ -146,6 +154,12 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
       {/* 自分が誰かを読めなかったとき。**「あやとではない」に倒さない。**
           押せば読み直せるので、開き直さなくていい。 */}
       {meDown && <ReadAgain what="じぶんのこと" onRetry={retry} />}
+
+      {fix && (
+        <section className="panel paper">
+          <ChannelFix name={user.name} />
+        </section>
+      )}
 
       <MyStuff
         stickies={stickies}

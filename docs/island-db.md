@@ -930,8 +930,9 @@ island/state
 - **`channelId` を body に入れて送ると 400。** 黙って無視せず断るのは、
   本番で塞がりを確かめる手がかりを残すため（`island-api.md` 7章）
 - **確かめが取れなかった回は、1バイトも書かない。消しもしない。**
-  トークンが腐っていても YouTube が落ちていても同じ（区別しても、
-  することが変わらない）。すでに結んである人はそのまま
+  トークンが腐っていても YouTube が落ちていても同じ（書くかどうかは
+  理由で変わらない）。すでに結んである人はそのまま。**理由は画面に返す**
+  （`/me` の `link`。画面がそれで次の一手を分ける。`island-api.md` 7章・#1469）
 - 見張りは `functions/selftest/me_channel_selftest.mjs`（**対照つき**。
   `mine=true` を外す・形を見なくする・`body.channelId` を読む行を戻す、で赤くなる）
 - 本番に残った嘘は `python/admin/channel_claim_audit.py` で数える。

@@ -528,7 +528,19 @@ OAuth アクセストークン）だけで、口が
   島を開くたびに往復すると割り当てを削る。そのとき `channelId` は
   **触らない**（消しもしない）
 - 確かめが取れなかった回（トークンが腐っている／YouTube が落ちている）も同じ。
-  **区別しない**——どちらでも「確かめられなかった」だけなので、書けば嘘になる
+  **書くか書かないかは区別しない**——どちらでも「確かめられなかった」だけなので、書けば嘘になる
+- **ただし理由は捨てない（#1469）。** `ytToken` が来た回だけ、答えに
+  `link: {ok: true}` か `link: {ok: false, why}` を足す。`why` は5つ:
+  `scope`（同意画面で YouTube のチェックが無い）・`quota`（YouTube の割り当て・混み）・
+  `no-channel`（そのアカウントにチャンネルが無い）・`bad-token`（合言葉が腐っている・
+  **島のクライアントに出た合言葉でない**）・`down`（それ以外）。
+  画面はこれだけを見て、文とボタンを分ける（`site/components/live/SignIn.tsx` の `ChannelFix`）。
+  空の body の回は `link` を返さない
+- **合言葉の発行先を先に見る。** `oauth2.googleapis.com/tokeninfo` の `aud`/`azp` が
+  島の OAuth クライアント（`youtubeOwner.ts` の `ISLAND_CLIENT`）でなければ、YouTube を叩かずに
+  `bad-token`。`mine=true` だけだと、よそのアプリに渡した合言葉で結べた
+- ログは `youtube mine failed <why> <どこで> <状態番号> <理由の英字>` と、うまくいった回の
+  `youtube mine ok` だけ（合言葉・チャンネルID・Google の文面は出さない）
 - 見張り: `functions/selftest/me_channel_selftest.mjs`（対照つき）
 
 ## 8. どねID の紐付け（#190）

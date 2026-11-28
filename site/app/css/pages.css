@@ -1494,6 +1494,21 @@ a.chip:active, button.chip:active, .chip.link:active {
   box-shadow: none;
 }
 .signin-skip { margin: var(--sp-2) 0 0; font-size: var(--fs-min); font-weight: 700; color: var(--ink-2); }
+/* チャンネルが結べなかったときの1枚（`components/live/SignIn.tsx` の `ChannelFix`。/tip と /me）。
+   字の柱は /tip の `.tip-lead` と同じ形。/me でも出るので、こちらに置く。
+   紙（`.panel`）の中に置くので、`.panel p` より強く書く（弱いと字の大きさと余白が `.panel p` に戻る） */
+.panel .fix-lead {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.85;
+  color: var(--ink);
+}
+.panel .fix-lead b { overflow-wrap: anywhere; }
+.fix-go { width: 100%; justify-content: center; }
+/* ボタンの先で何をするか。読ませる字なので墨の2番（`.signin li` と同じ）。
+   上はボタンの厚み（影）のぶん空ける。`--sp-2` だと影に字が付いて見えた（390px で撮って確かめた） */
+.panel .fix-note { margin: var(--sp-4) 0 0; font-size: var(--fs-note); font-weight: 700; line-height: 1.8; color: var(--ink-2); }
 /* 外へ出るリンクを水色で言うのをやめた。紙のムラの暗いところでは
    --accent-2 が 4.3 : 1 まで落ちる（docs/island-review-2.md 5.1）。
    リンクであることは下線が言う。色は本文と同じ墨。 */

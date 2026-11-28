@@ -1,5 +1,5 @@
 /**
- * **`islandUsers.channelId` に、名乗っただけの値が入らないこと。**
+ * **`islandUsers.channelId` に、名乗っただけの値が入らないこと。結べなかった理由を捨てないこと。**
  *
  * ## 何を守っているか
  *
@@ -14,30 +14,38 @@
  * 3つとも「送られた値を信じず `islandUsers` から引き直す」正しい形で
  * 書いてあった。**引き直した先が言い値だった**ので空回りしていた。
  *
- * ## 2つを別々に見る
+ * もう1つ（#1469）。結べなかったとき、前は**理由を捨てて `null` ひとつ**を返していた。
+ * 画面はどの失敗でも「チャンネルが見つからなかった」1枚になり、同意画面で
+ * YouTube のチェックを外しただけの人が、何度押しても抜け出せなかった。
+ * いまは理由を5つ（`scope` / `quota` / `no-channel` / `bad-token` / `down`）に分けて返す。
+ * **書く条件は今までのまま**——結べた回だけ、確かめの取れた値だけ。
+ *
+ * ## 3つを別々に見る
  *
  * | | 何を見るか | どう見るか |
  * | --- | --- | --- |
- * | A | `ownedChannel()` が、**合言葉の持ち主のチャンネルしか返さない** | `lib/youtubeOwner.js` に偽の `fetch` を渡して動かす |
- * | B | `POST /me` が、**body から chanelId を読む道を1本も持たない** | `src/islandApi.ts` の字を読む |
+ * | A | `ownedChannel()` が、**合言葉の持ち主のチャンネルしか返さない**。失敗は理由つき | `lib/youtubeOwner.js` に偽の Google を渡して動かす |
+ * | C | 失敗のどれでも `channelId` を書かない／**前に結んだ値が残る** | 同じ答えを `linkWrites()` に通し、`merge` と同じ重ね方で重ねる |
+ * | B | `POST /me` が、**body から chanelId を読む道を1本も持たない**。`link` を返す | `src/islandApi.ts` の字を読む |
  *
  * **B を字で見るのは、`islandApi.ts` を読み込めないから。**
  * あちらは読み込んだ時点で `onRequest` の登録まで走るし、本番の資格情報が
  * この箱に無い（`stampline_mine_selftest.mjs` も同じ理由で `lib/` から読んでいる）。
- * 字で見る確かめは「無いこと」しか言えないので、**A で「在るべき道が
+ * 字で見る確かめは「無いこと」しか言えないので、**A・C で「在るべき道が
  * 1本だけ在ること」を動かして確かめてから**、B で「ほかの道が無いこと」を見る。
+ *
+ * ## 偽の Google の答え
+ *
+ * 形は本物の答えに合わせてある（403 は `error.errors[].reason` と
+ * `error.details[].reason` の両方を持つ。`tokeninfo` の失敗は 400 `invalid_token`）。
+ * 状態番号だけでなく**本文で**理由が決まることを見るため、403 は3通り並べる。
  *
  * ## 対照（`docs/island-standards.md` §13）
  *
  * **毎回いっしょに、わざと緩めた写しで回して、狙った行が赤くなるか**を見る。
- * 緩めるのは6つ:
- *
- *   1. チャンネルIDの形を見なくする → 空の返事が「確かめの取れた値」になる
- *   2. `mine=true` を外す → 他人を引ける URL になる
- *   3. 形の違う合言葉を落とさなくする → ヘッダに何でも入る
- *   4. 合言葉が空でも叩きに行く → 島を開くたびに YouTube の割り当てを削る
- *   5. `POST /me` に `body.channelId` を読む行を戻す → B が赤くなる
- *   6. 言い値を断らず黙って無視する → 本番で塞がりを確かめる手がかりが消える
+ * 緩めるのは `BREAKS` の表（理由を全部 null に戻す・1つに潰す・本文を読まない・
+ * 発行先を見ない・形を見ない・`mine=true` を外す・空でも叩く・成功を数えない・
+ * `/me` が `link` を返さない・失敗でも `channelId` を書く・言い値を読む・言い値を黙って無視する）。
  *
  * 回しかた:
  *
@@ -145,13 +153,15 @@ function load(name) {
   return mod.exports;
 }
 
-const {ownedChannel, MINE_URL} = load("youtubeOwner");
-if (typeof ownedChannel !== "function") {
-  console.error("lib/youtubeOwner.js から ownedChannel を取り出せなかった");
+const {ownedChannel, linkWrites, linkAnswer, MINE_URL, TOKENINFO_URL,
+  ISLAND_CLIENT} = load("youtubeOwner");
+if (typeof ownedChannel !== "function" || typeof linkWrites !== "function" ||
+  typeof linkAnswer !== "function") {
+  console.error("lib/youtubeOwner.js から ownedChannel / linkWrites / linkAnswer を取り出せなかった");
   process.exit(2);
 }
 
-/* ---------------- 偽の YouTube ---------------- */
+/* ---------------- 偽の Google ---------------- */
 
 /** 本物のチャンネル1つ。**ぜんぶ偽の字。** */
 const MINE = {
@@ -165,73 +175,192 @@ const MINE = {
 };
 /** 他人のチャンネル。**合言葉では絶対に出てこない相手** */
 const OTHER_ID = "UCbbbbbbbbbbbbbbbbbbbbbb";
+/** 前に結んであった値。**失敗のどれでも、これが残ること** */
+const PREV = {channelId: "UCcccccccccccccccccccccc", photo: "https://x.invalid/prev.png"};
 
-/** 叩いた記録。URL とヘッダ */
+/** 島の合言葉だと `tokeninfo` が言う答え */
+const INFO_OK = {
+  azp: ISLAND_CLIENT, aud: ISLAND_CLIENT, sub: "1",
+  scope: "openid https://www.googleapis.com/auth/userinfo.email " +
+    "https://www.googleapis.com/auth/youtube.readonly",
+  expires_in: "3599",
+};
+
+/** Google の 403 の答え（形は本物と同じ。文面は偽） */
+const g403 = (reason, info, status = "PERMISSION_DENIED") => ({
+  error: {
+    code: 403,
+    message: "偽の文面。これがログに出たら負け",
+    errors: [{message: "偽", domain: "global", reason}],
+    status,
+    ...(info ? {details: [{"@type": "type.googleapis.com/google.rpc.ErrorInfo",
+      reason: info, domain: "googleapis.com"}]} : {}),
+  },
+});
+
+/**
+ * 答え1つ。`body` は json() が返すもの。`"throw"` は通信の失敗、`"hang"` は時間切れまで返さない。
+ * @param {number} status 状態番号
+ * @param {unknown} body 本文
+ * @return {object} 偽の答え
+ */
+const R = (status, body) => ({status, body});
+const THROW = "throw";
+const HANG = "hang";
+
+/**
+ * 筋書き。**どの口に、何を返すか。** `info` は tokeninfo、`yt` は YouTube。
+ * `want` は決まるべき理由（`ok` は結べる）。`ytCalls` は YouTube を叩いてよい回数。
+ */
+const CASES = [
+  ["ふつうに結べる", {info: R(200, INFO_OK), yt: R(200, {items: [MINE]})}, "ok", 1],
+  ["403 insufficientPermissions（本文つき） → scope",
+    {info: R(200, {...INFO_OK, scope: undefined}),
+      yt: R(403, g403("insufficientPermissions", "ACCESS_TOKEN_SCOPE_INSUFFICIENT"))},
+    "scope", 1],
+  ["403 で details だけが ACCESS_TOKEN_SCOPE_INSUFFICIENT → scope",
+    {info: R(200, {...INFO_OK, scope: undefined}),
+      yt: R(403, {error: {code: 403, details: [{reason: "ACCESS_TOKEN_SCOPE_INSUFFICIENT"}]}})},
+    "scope", 1],
+  ["tokeninfo の許可に YouTube が無い → scope（YouTube を叩かない）",
+    {info: R(200, {...INFO_OK, scope: "openid https://www.googleapis.com/auth/userinfo.email"}),
+      yt: R(200, {items: [MINE]})},
+    "scope", 0],
+  ["403 quotaExceeded → quota",
+    {info: R(200, INFO_OK), yt: R(403, g403("quotaExceeded"))}, "quota", 1],
+  ["403 rateLimitExceeded → quota",
+    {info: R(200, INFO_OK), yt: R(403, g403("rateLimitExceeded"))}, "quota", 1],
+  ["429 → quota", {info: R(200, INFO_OK), yt: R(429, {})}, "quota", 1],
+  ["403 accessNotConfigured → down",
+    {info: R(200, INFO_OK), yt: R(403, g403("accessNotConfigured", "SERVICE_DISABLED"))},
+    "down", 1],
+  ["403 で本文が読めない → down",
+    {info: R(200, INFO_OK), yt: R(403, THROW)}, "down", 1],
+  ["YouTube が 500 → down", {info: R(200, INFO_OK), yt: R(500, {})}, "down", 1],
+  ["YouTube が時間切れ → down", {info: R(200, INFO_OK), yt: HANG}, "down", 1],
+  ["YouTube に届かない → down", {info: R(200, INFO_OK), yt: THROW}, "down", 1],
+  ["200 で items が空 → no-channel",
+    {info: R(200, INFO_OK), yt: R(200, {items: []})}, "no-channel", 1],
+  ["200 で items の欄が無い → no-channel",
+    {info: R(200, INFO_OK), yt: R(200, {kind: "youtube#channelListResponse",
+      pageInfo: {totalResults: 0}})}, "no-channel", 1],
+  ["id の欄が無い → down（「無い」ではない）",
+    {info: R(200, INFO_OK), yt: R(200, {items: [{snippet: {title: "からっぽ"}}]})}, "down", 1],
+  ["id が UC+22字の形でない → down",
+    {info: R(200, INFO_OK), yt: R(200, {items: [{id: "notachannel", snippet: {}}]})},
+    "down", 1],
+  ["YouTube が 401 → bad-token",
+    {info: R(200, INFO_OK), yt: R(401, {error: {code: 401, errors: [{reason: "authError"}]}})},
+    "bad-token", 1],
+  ["aud 違い（よそのアプリの合言葉） → bad-token（YouTube を叩かない）",
+    {info: R(200, {...INFO_OK, aud: "1-other.apps.googleusercontent.com",
+      azp: "1-other.apps.googleusercontent.com"}), yt: R(200, {items: [MINE]})},
+    "bad-token", 0],
+  ["tokeninfo が 400 invalid_token → bad-token",
+    {info: R(400, {error: "invalid_token", error_description: "Invalid Value"}),
+      yt: R(200, {items: [MINE]})}, "bad-token", 0],
+  ["tokeninfo が 503 → down（「腐っている」と言わない）",
+    {info: R(503, {}), yt: R(200, {items: [MINE]})}, "down", 0],
+  ["tokeninfo が時間切れ → down", {info: HANG, yt: R(200, {items: [MINE]})}, "down", 0],
+];
+
+/** 叩いた記録。URL・やりかた・ヘッダ・本文 */
 let calls = [];
 
 /**
- * 偽の `fetch`。**合言葉ごとに違う返事をする。**
- * @param {string} token どの合言葉で叩かれたとき、どう返すか
+ * 偽の `fetch`。**筋書きどおりに返す。** 時間切れは `signal` が止めるまで返さない。
+ * @param {object} plan `{info, yt}`
  * @return {Function} fetch のかわり
  */
-const fakeFetch = (token) => async (url, init) => {
-  calls.push({url, auth: init?.headers?.authorization ?? ""});
-  if (token === "down") throw new Error("getaddrinfo ENOTFOUND");
-  if (token === "401") return {ok: false, status: 401, json: async () => ({})};
-  if (token === "empty") return {ok: true, status: 200, json: async () => ({items: []})};
-  if (token === "noid") {
-    return {ok: true, status: 200,
-      json: async () => ({items: [{snippet: {title: "からっぽ"}}]})};
+const fakeFetch = (plan) => (url, init) => {
+  calls.push({url, method: init?.method ?? "GET",
+    auth: init?.headers?.authorization ?? "", body: init?.body ?? ""});
+  const a = url === TOKENINFO_URL ? plan.info : url === MINE_URL ? plan.yt : R(404, {});
+  if (a === THROW) return Promise.reject(new TypeError("fetch failed"));
+  if (a === HANG) {
+    return new Promise((_, no) => {
+      init.signal.addEventListener("abort", () => {
+        const e = new Error("This operation was aborted");
+        e.name = "AbortError";
+        no(e);
+      });
+    });
   }
-  if (token === "badid") {
-    return {ok: true, status: 200,
-      json: async () => ({items: [{id: "notachannel", snippet: {}}]})};
-  }
-  return {ok: true, status: 200, json: async () => ({items: [MINE]})};
+  return Promise.resolve({
+    ok: a.status >= 200 && a.status < 300,
+    status: a.status,
+    json: async () => {
+      if (a.body === THROW) throw new SyntaxError("Unexpected token <");
+      return a.body;
+    },
+  });
 };
+
+/** 時間切れの筋書きを待つ上限。本物（6秒）を待たない */
+const QUICK_MS = 60;
 
 /* ---------------- A. `ownedChannel()` を動かす ---------------- */
 
 console.log("\n# A. 合言葉の持ち主のチャンネルしか返さない");
 {
   calls = [];
-  const got = await ownedChannel("good-token", fakeFetch("good"));
+  const got = await ownedChannel("good-token", fakeFetch(CASES[0][1]));
   check("合言葉が通れば、そのチャンネルが返る",
-    got?.channelId === MINE.id, JSON.stringify(got));
+    got?.ok === true && got.channel?.channelId === MINE.id, JSON.stringify(got));
   check("ハンドルも、YouTube が言ったほうを使う",
-    got?.handle === "@mine-selftest", String(got?.handle));
+    got?.channel?.handle === "@mine-selftest", String(got?.channel?.handle));
   check("顔も、YouTube が言ったほうを使う",
-    got?.thumbnail === "https://x.invalid/m.png", String(got?.thumbnail));
+    got?.channel?.thumbnail === "https://x.invalid/m.png", String(got?.channel?.thumbnail));
   check("他人のチャンネルは、どうやっても返らない",
-    got?.channelId !== OTHER_ID, String(got?.channelId));
-}
+    got?.channel?.channelId !== OTHER_ID, String(got?.channel?.channelId));
 
-console.log("\n# A2. 叩く先に、他人を指す手がかりが1つも無い");
-{
+  console.log("\n# A2. 叩く先に、他人を指す手がかりが1つも無い。合言葉は URL に出さない");
   check("`mine=true` が付いている", MINE_URL.includes("mine=true"), MINE_URL);
   check("`id=` が付いていない", !/[?&]id=/.test(MINE_URL), MINE_URL);
   check("`forHandle=` が付いていない", !MINE_URL.includes("forHandle"), MINE_URL);
-  check("叩いたのは1回だけ", calls.length === 1, `${calls.length} 回`);
-  check("叩いた URL が `MINE_URL` そのもの",
-    calls[0]?.url === MINE_URL, String(calls[0]?.url));
-  check("合言葉は Authorization に載せる（URL に出さない）",
-    !String(calls[0]?.url).includes("good-token"), String(calls[0]?.url));
+  const yt = calls.filter((c) => c.url === MINE_URL);
+  const info = calls.filter((c) => c.url === TOKENINFO_URL);
+  check("YouTube を叩いたのは1回だけ", yt.length === 1, `${yt.length} 回`);
+  check("発行先（tokeninfo）を、YouTube より先に1回だけ訊く",
+    info.length === 1 && calls[0]?.url === TOKENINFO_URL,
+    calls.map((c) => c.url).join(" → "));
+  check("ほかの先を1つも叩かない", calls.length === 2, `${calls.length} 回`);
+  check("tokeninfo へは POST の本文で渡す（URL に出さない）",
+    info[0]?.method === "POST" && info[0]?.body.includes("good-token") &&
+      !info[0]?.url.includes("good-token"),
+    `${info[0]?.method} ${info[0]?.url}`);
+  check("YouTube へは Authorization に載せる（URL に出さない）",
+    yt[0]?.auth === "Bearer good-token" && !yt[0]?.url.includes("good-token"),
+    String(yt[0]?.url));
 }
 
-console.log("\n# A3. 確かめが取れなかったら、必ず null");
+console.log("\n# A3. 偽の Google の答えごとに、理由が決まる");
+/** C で使う。筋書きの名前 → 答え */
+const answers = [];
+for (const [name, plan, want, ytCalls] of CASES) {
+  calls = [];
+  const got = await ownedChannel("good-token", fakeFetch(plan), QUICK_MS);
+  answers.push([name, got]);
+  const why = got?.ok ? "ok" : got?.why;
+  check(name, why === want, `${JSON.stringify(got)}（${want} のはず）`);
+  const n = calls.filter((c) => c.url === MINE_URL).length;
+  if (ytCalls === 0) {
+    check(`  └ YouTube を叩かない（${name.split(" →")[0]}）`, n === 0, `${n} 回`);
+  }
+}
+
+console.log("\n# A3b. 合言葉そのものが使えない → bad-token（叩かない）");
 for (const [name, token] of [
   ["合言葉が空", ""],
   ["合言葉が文字列でない", null],
-  ["YouTube が 401", "401"],
-  ["YouTube が落ちている", "down"],
-  ["チャンネルが1つも無い", "empty"],
-  ["id の欄が無い", "noid"],
-  ["id が UC+22字の形でない", "badid"],
   ["合言葉に改行が混ざっている", "aaa\nbbb"],
   ["合言葉に空白が混ざっている", "aaa bbb"],
 ]) {
-  const got = await ownedChannel(token, fakeFetch(token));
-  check(`${name} → null`, got === null, JSON.stringify(got));
+  /* **偽の Google は「結べる」と答える。** 形の見張りが外れたら、ここが ok に化けて赤くなる */
+  const got = await ownedChannel(token, fakeFetch(CASES[0][1]));
+  answers.push([name, got]);
+  check(`${name} → bad-token`, got?.ok === false && got?.why === "bad-token",
+    JSON.stringify(got));
 }
 
 console.log("\n# A4. 叩かなくてよい回は、叩かない（割り当てを削らない）");
@@ -241,23 +370,59 @@ for (const [name, token] of [
   ["形の違う合言葉", "aaa bbb"],
 ]) {
   calls = [];
-  await ownedChannel(token, fakeFetch("good"));
+  await ownedChannel(token, fakeFetch(CASES[0][1]));
   check(`${name} → YouTube を1回も叩かない`, calls.length === 0,
     `${calls.length} 回`);
 }
 
-console.log("\n# A5. ログに合言葉が1文字も出ない");
+console.log("\n# A5. ログは状態番号と理由の英字だけ。うまくいった回も数える");
 {
   const all = logs.join("\n");
   check("合言葉が出ていない",
     !all.includes("good-token") && !all.includes("Bearer"), all.slice(0, 120));
   check("チャンネルIDが出ていない", !all.includes("UC"), all.slice(0, 120));
+  check("Google の文面が出ていない", !all.includes("偽"), all.slice(0, 120));
+  const fails = logs.filter((l) => l.startsWith("youtube mine failed"));
+  const shape = /^youtube mine failed (scope|quota|no-channel|bad-token|down) [a-z]+ (\d{3}|-) [A-Za-z_]+$/;
+  const off = fails.filter((l) => !shape.test(l));
+  check("失敗の行は「理由・どこで・状態番号・理由の英字」だけ", fails.length > 0 && off.length === 0,
+    off.slice(0, 2).join(" / "));
+  check("403 の行に、YouTube の理由の英字が残る",
+    fails.some((l) => / youtube 403 insufficientPermissions$/.test(l)) &&
+      fails.some((l) => / youtube 403 quotaExceeded$/.test(l)),
+    fails.filter((l) => l.includes(" 403 ")).join(" / "));
+  const oks = logs.filter((l) => l === "youtube mine ok").length;
+  const wantOk = answers.filter(([, g]) => g?.ok).length + 1;
+  check("うまくいった回も1行数える", oks === wantOk, `${oks} 行（${wantOk} のはず）`);
   console.log(`  出たログ: ${logs.length} 行`);
 }
 
+/* ---------------- C. 失敗のどれでも書かない。前の値が残る ---------------- */
+
+console.log("\n# C. 失敗のどれでも channelId を書かない／前に結んだ値が残る");
+for (const [name, got] of answers) {
+  const w = linkWrites(got);
+  /* `ref.set(patch, {merge: true})` と同じ重ね方 */
+  const after = {...PREV, ...w};
+  if (got?.ok) {
+    check(`${name}: 結べた回は、確かめた値で書く`,
+      w.channelId === MINE.id && after.channelId === MINE.id && w.photo === "https://x.invalid/m.png",
+      JSON.stringify(w));
+    continue;
+  }
+  check(`${name}: channelId も顔も書かない`, Object.keys(w).length === 0, JSON.stringify(w));
+  check(`${name}: 前に結んだ値が残る`,
+    after.channelId === PREV.channelId && after.photo === PREV.photo, JSON.stringify(after));
+  const a = linkAnswer(got);
+  check(`${name}: 画面には理由の英字だけ返す`,
+    a?.ok === false && a?.why === got?.why && Object.keys(a).length === 2, JSON.stringify(a));
+}
+check("訊かなかった回（合言葉が来なかった）は、何も書かない・何も返さない",
+  Object.keys(linkWrites(null)).length === 0 && linkAnswer(null) === undefined);
+
 /* ---------------- B. `POST /me` に、言い値を読む道が無い ---------------- */
 
-console.log("\n# B. `POST /me` が、body からチャンネルを読まない");
+console.log("\n# B. `POST /me` が、body からチャンネルを読まない。理由を返す");
 {
   const src = readFileSync(SRC, "utf8");
   /* **コメントを落としてから数える**（`docs/island-audit.md` の決まり。
@@ -295,9 +460,30 @@ console.log("\n# B. `POST /me` が、body からチャンネルを読まない")
       meHead.indexOf("^Bearer (.+)$"),
     `断り ${meHead.indexOf("channelId not accepted")} / ` +
       `合言葉 ${meHead.indexOf("^Bearer (.+)$")}`);
+  check("`owned` は、結べた答え（`got.ok`）からしか来ない",
+    /const owned = got && got\.ok \? got\.channel : null;/.test(code));
   check("`channelId` に入るのは `owned` から来た値だけ",
     /const channelId = owned\?\.channelId \?\? "";/.test(code));
-  /* **言い値を別の名前で受け直していないか。** 上の4つを avoid しても、
+
+  /* ここから下は `/me` の中だけを見る（ほかの口の `patch` を数えない） */
+  const at = code.indexOf('path === "/me"');
+  const end = code.indexOf("return;\n      }", code.indexOf("res.json({", at));
+  const me = code.slice(at, end > at ? end : at + 6000);
+  check("合言葉が来た回だけ訊く（空の body で YouTube を叩かない）",
+    /body\.ytToken !== undefined \? await ownedChannel\(body\.ytToken\) : null/.test(me));
+  check("チャンネルと顔は `linkWrites(got)` からだけ書く",
+    /Object\.assign\(patch, linkWrites\(got\)\)/.test(me) &&
+      !/patch\.channelId\s*=/.test(me) && !/patch\.photo\s*=/.test(me),
+    (me.match(/.*patch\.(channelId|photo)\s*=.*/) ?? [""])[0].trim());
+  check("`merge` で書く（書かなかった欄は前の値が残る）",
+    /ref\.set\(patch, \{merge: true\}\)/.test(me));
+  check("`channelId` を消す・空で上書きする行が無い",
+    !/FieldValue\.delete/.test(me) && !/channelId:\s*(null|""|undefined)/.test(me),
+    (me.match(/.*(FieldValue\.delete|channelId:\s*(null|""|undefined)).*/) ?? [""])[0].trim());
+  check("`/me` が `link` を返す（結んだ結果を捨てない）",
+    /link: linkAnswer\(got\)/.test(me));
+
+  /* **言い値を別の名前で受け直していないか。** 上の4つを避けても、
      `clean(body.ch, 64)` のような行が1本在れば穴は戻る。だから
      「どの欄を body から読んでいるか」を数えて、**本人が決めるもの
      （`nickname` / `showName` / `showPhoto`）以外が1つも無い**ことを見る。
@@ -321,11 +507,39 @@ console.log("\n# B. `POST /me` が、body からチャンネルを読まない")
 /** [名前, どのファイル, 探す字, 置き換える字, 落ちてほしい行] */
 const BREAKS = [
   [
+    "理由を全部 null に戻す（前の形）",
+    "lib",
+    "return { ok: false, why };",
+    "return null;",
+    "403 insufficientPermissions（本文つき） → scope",
+  ],
+  [
+    "理由を1つ（down）に潰す",
+    "lib",
+    "return { ok: false, why };",
+    "return { ok: false, why: \"down\" };",
+    "200 で items が空 → no-channel",
+  ],
+  [
+    "403 の本文を読まない（状態番号だけで決める）",
+    "lib",
+    "const rs = reasonsOf(await bodyOf(res));",
+    "const rs = [];",
+    "403 quotaExceeded → quota",
+  ],
+  [
+    "合言葉の発行先を見なくする",
+    "lib",
+    "(ib === null || ib === void 0 ? void 0 : ib.aud) !== exports.ISLAND_CLIENT && ",
+    "false && ",
+    "aud 違い（よそのアプリの合言葉） → bad-token（YouTube を叩かない）",
+  ],
+  [
     "チャンネルIDの形を見なくする",
     "lib",
     "/^UC[A-Za-z0-9_-]{22}$/.test(channelId)",
     "true",
-    "id の欄が無い → null",
+    "id の欄が無い → down（「無い」ではない）",
   ],
   [
     "`mine=true` を外す",
@@ -339,14 +553,35 @@ const BREAKS = [
     "lib",
     "/^[A-Za-z0-9._~+/=-]+$/.test(token)",
     "true",
-    "合言葉に改行が混ざっている → null",
+    "合言葉に改行が混ざっている → bad-token",
   ],
   [
     "合言葉が空でも叩きに行く",
     "lib",
-    ["if (!token)\n        return null;", "if (false)\n        return null;"],
+    ["if (!token)\n        return no(", "if (false)\n        return no("],
     ["/^[A-Za-z0-9._~+/=-]+$/.test(token)", "true"],
     "合言葉が空 → YouTube を1回も叩かない",
+  ],
+  [
+    "うまくいった回を数えない",
+    "lib",
+    "firebase_functions_1.logger.info(\"youtube mine ok\");",
+    "",
+    "うまくいった回も1行数える",
+  ],
+  [
+    "`/me` が `link` を返さない（前の形）",
+    "src",
+    "link: linkAnswer(got),",
+    "",
+    "`/me` が `link` を返す（結んだ結果を捨てない）",
+  ],
+  [
+    "失敗でも `channelId` を書く",
+    "src",
+    "Object.assign(patch, linkWrites(got));",
+    "patch.channelId = channelId;",
+    "チャンネルと顔は `linkWrites(got)` からだけ書く",
   ],
   [
     "`POST /me` に言い値を読む行を戻す",
@@ -425,7 +660,9 @@ if (CONTROL) {
     }
     const run = which === "lib" ? runCopy(broken, null) : runCopy(null, broken);
     const hit = (run.stdout ?? "").includes(`NG   ${wantRow}`);
-    check(`${what}: 「${wantRow}」が赤くなる`, run.status === 1 && hit,
+    /* 何行赤くなったかも出す（PR に貼って、効き目の広さを見せる） */
+    const reds = ((run.stdout ?? "").match(/^ {2}NG /gm) ?? []).length;
+    check(`${what}: 「${wantRow}」が赤くなる（赤 ${reds} 行）`, run.status === 1 && hit,
       `終了コード ${run.status} / その行が赤い: ${hit}`);
   }
 }
