@@ -1,0 +1,181 @@
+{
+ "slug": "india-street-food",
+ "updated": "2026-11-28",
+ "note": "ChatGPT（EC2 の Chrome）で描いた絵。字（題・地域と街の名前）はこちらの道具で焼いた。job は描いた頼みの id（版が上がると末尾の数が増える）、prompt_sha は頼んだ文の sha1 の頭",
+ "cover": {
+  "src": "/legends/india-street-food/cover.webp",
+  "w": 1536,
+  "h": 864,
+  "alt": "インド屋台飯100食、食べるまで出られません。夕方のムンバイの屋台。鉄鍋で揚がるヴァダとパオ、湯気の立つチャイを、あやとが後ろから見ている絵",
+  "titled": true,
+  "title_box": {
+   "x": 0.5,
+   "y": 0.2239,
+   "w": 0.6714,
+   "h": 0.3477
+  },
+  "base": {
+   "src": "/legends/india-street-food/cover-base.webp",
+   "w": 1536,
+   "h": 864,
+   "alt": "夕方のムンバイの屋台。鉄鍋で揚がるヴァダとパオ、湯気の立つチャイを、あやとが後ろから見ている絵"
+  },
+  "og": {
+   "src": "/legends/india-street-food/cover-1200x630.jpg",
+   "w": 1200,
+   "h": 630,
+   "alt": "夕方のムンバイの屋台。鉄鍋で揚がるヴァダとパオ、湯気の立つチャイを、あやとが後ろから見ている絵"
+  },
+  "kind": "ai",
+  "people": [
+   "ayato.webp",
+   "ayato-walk.webp"
+  ],
+  "job": "cover",
+  "v": 1,
+  "prompt_sha": "50b90168f4",
+  "drawn": "2026-11-28"
+ },
+ "map": {
+  "src": "/legends/india-street-food/map.webp",
+  "w": 1200,
+  "h": 1200,
+  "alt": "インドとスリランカの料理の地図。北・西・東・南インドとスリランカを5つの色に分け、回る13の街を点線でつないだ絵",
+  "base": {
+   "src": "/legends/india-street-food/map-base.webp",
+   "w": 1200,
+   "h": 1200
+  },
+  "regions": [
+   {
+    "id": "north",
+    "name": "北インド",
+    "x": 0.16,
+    "y": 0.3
+   },
+   {
+    "id": "west",
+    "name": "西インド",
+    "x": 0.125,
+    "y": 0.452
+   },
+   {
+    "id": "east",
+    "name": "東インド",
+    "x": 0.84,
+    "y": 0.24
+   },
+   {
+    "id": "south",
+    "name": "南インド",
+    "x": 0.295,
+    "y": 0.762
+   },
+   {
+    "id": "srilanka",
+    "name": "スリランカ",
+    "x": 0.58,
+    "y": 0.88
+   }
+  ],
+  "cities": [
+   {
+    "city": "ムンバイ",
+    "region": "west",
+    "x": 0.1808,
+    "y": 0.5201
+   },
+   {
+    "city": "ゴア",
+    "region": "west",
+    "x": 0.212,
+    "y": 0.6408
+   },
+   {
+    "city": "コーチ",
+    "region": "south",
+    "x": 0.2904,
+    "y": 0.8246
+   },
+   {
+    "city": "マドゥライ",
+    "region": "south",
+    "x": 0.3511,
+    "y": 0.826
+   },
+   {
+    "city": "チェンナイ",
+    "region": "south",
+    "x": 0.4215,
+    "y": 0.7217
+   },
+   {
+    "city": "ハイデラバード",
+    "region": "south",
+    "x": 0.3628,
+    "y": 0.5779
+   },
+   {
+    "city": "コルカタ",
+    "region": "east",
+    "x": 0.6839,
+    "y": 0.3982
+   },
+   {
+    "city": "バラナシ",
+    "region": "north",
+    "x": 0.51,
+    "y": 0.3002
+   },
+   {
+    "city": "ラクナウ",
+    "region": "north",
+    "x": 0.4427,
+    "y": 0.246
+   },
+   {
+    "city": "アーグラ",
+    "region": "north",
+    "x": 0.3477,
+    "y": 0.2337
+   },
+   {
+    "city": "デリー",
+    "region": "north",
+    "x": 0.3217,
+    "y": 0.181
+   },
+   {
+    "city": "アムリトサル",
+    "region": "north",
+    "x": 0.2461,
+    "y": 0.0678
+   },
+   {
+    "city": "コロンボ",
+    "region": "srilanka",
+    "x": 0.4076,
+    "y": 0.9238
+   }
+  ],
+  "source": "OpenStreetMap（海岸線と境界。下敷き）",
+  "kind": "ai",
+  "job": "map",
+  "v": 1,
+  "prompt_sha": "9347f49eb5",
+  "drawn": "2026-11-28"
+ },
+ "dishes": {
+  "vada-pav": {
+   "src": "/legends/india-street-food/dishes/vada-pav.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ヴァダパオ",
+   "kind": "ai",
+   "job": "food-vada-pav",
+   "v": 1,
+   "prompt_sha": "d672f53145",
+   "drawn": "2026-11-28"
+  }
+ }
+}
