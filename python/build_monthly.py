@@ -75,6 +75,7 @@ JSON が**在って中身が空**のときは持ち越さない。あれは「�
 """
 
 import argparse
+import datetime as dt
 import json
 import os
 import sys
@@ -286,15 +287,32 @@ def taps() -> dict:
             if isinstance(v, dict) and v.get("taps") is not None}
 
 
-def review_pages() -> set:
-    """`public/` に置いてある振り返り資料（OBS のページ）の月。
+
+JST = dt.timezone(dt.timedelta(hours=9))
+
+def review_pages(now=None) -> set:
+    """`public/` に置いてあって、**もう出してよい**振り返り資料（OBS のページ）の月。
 
     **無い月は、無いことを画面で説明しない。** ただ出さない。
+
+    **月末配信の次の日の 0:00（JST）より前は出さない**（`docs/spec/monthly-review.md` MR-31）。
+    授賞式のページは配信の前日に置くので、ファイルが在るだけでリンクを焼くと、
+    配信より先に `/months` から答え（クイズ・順位）が見えてしまう（2026-11 に起きた）。
+    リンクは次の日の 0:00 を過ぎてから焼いた回で初めて出る。
     """
-    return {p.name[:4] + "-" + p.name[4:6]
-            for p in PUBLIC_DIR.glob("20??_monthly_review.html")} | {
-        p.name[:4] + "-" + p.name[4:6]
-        for p in PUBLIC_DIR.glob("??????_monthly_review.html")}
+    now = now or dt.datetime.now(JST)
+    have = {p.name[:4] + "-" + p.name[4:6]
+            for p in PUBLIC_DIR.glob("??????_monthly_review.html")}
+    finals = {x["key"]: x["final"] for x in periods()}
+    out = set()
+    for key in have:
+        final = finals.get(key)
+        if final is None:
+            continue
+        opens = dt.datetime.fromisoformat(final).replace(tzinfo=JST) + dt.timedelta(days=1)
+        if now >= opens:
+            out.add(key)
+    return out
 
 
 def tips_of(key: str, src_dir: Path):
