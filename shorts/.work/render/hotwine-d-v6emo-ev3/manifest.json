@@ -2,7 +2,7 @@
  "format": "shorts-ingest/1",
  "key": "render__hotwine-d-v6emo-ev3",
  "mode": "render",
- "dest": "render/hotwine-d-v6emo-ev3/inbox",
+ "dest": "render/hotwine-d-v6emo-ev3",
  "video": null,
  "channel": null,
  "request": "shorts/render/hotwine-d-v6emo-ev3.json",
@@ -11,24 +11,24 @@
   "render": "ok"
  },
  "counts": {
-  "files": 1
+  "files": 2
  },
  "bytes": {
-  "plain": 1006,
-  "tar_gz": 818,
-  "encrypted": 832
+  "plain": 41852,
+  "tar_gz": 10150,
+  "encrypted": 10160
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 832,
-   "sha256": "883453bf19a29a999faee9b0ce19dbe993e3883b27803b87af176b0d130bd13b"
+   "bytes": 10160,
+   "sha256": "9a075a2461341dacd18e255adb52a8a7f2764ea0876e92debb73fb92571c2ff5"
   }
  ],
- "hmac_sha256": "11f49e93ac36de3bd71c5bcc599991da13ef30005f79a2199b1f1f50b2106ff7",
+ "hmac_sha256": "a24102ba3c87aeb21f3805da7d6ad240b4339041f4be0a43dcf8e422cb2a7786",
  "pubkey_sha256": "d75569f119d2376d844ef848dbae4db5c7486a0d562ef8ce0ef28ae7a7e6e915",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
  "run": null,
- "created_at": "2026-11-28T20:56:16+00:00",
+ "created_at": "2026-11-28T21:03:22+00:00",
  "nonce": "64f6c6078b2df5214d3baf1f"
 }
