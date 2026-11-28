@@ -2,7 +2,7 @@
  "format": "shorts-ingest/1",
  "key": "render__yld-p5-v5b",
  "mode": "render",
- "dest": "render/yld-p5-v5b/inbox",
+ "dest": "render/yld-p5-v5b",
  "video": null,
  "channel": null,
  "request": "shorts/render/yld-p5-v5b.json",
@@ -11,24 +11,24 @@
   "render": "ok"
  },
  "counts": {
-  "files": 1
+  "files": 2
  },
  "bytes": {
-  "plain": 1006,
-  "tar_gz": 822,
-  "encrypted": 832
+  "plain": 41549,
+  "tar_gz": 10017,
+  "encrypted": 10032
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 832,
-   "sha256": "34c0f7816a1d884a8180b9203b34223806f36129b4355670772a781fcd208e85"
+   "bytes": 10032,
+   "sha256": "786da89ae5437c86904df51b2f44b204a1bfa3cfa241978f0579518c87a5071f"
   }
  ],
- "hmac_sha256": "9a0a4db02f754acb87dd98d3636d7d3c0eaa6e4a2658bfd837e6a66387ea3665",
+ "hmac_sha256": "b57625e3af25bcfac751f56a4294d6160326b4a0c570461c8e415da26025f292",
  "pubkey_sha256": "d75569f119d2376d844ef848dbae4db5c7486a0d562ef8ce0ef28ae7a7e6e915",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
  "run": null,
- "created_at": "2026-11-28T21:20:21+00:00",
+ "created_at": "2026-11-28T21:28:13+00:00",
  "nonce": "fc7a4585232ea7d60e575a82"
 }
