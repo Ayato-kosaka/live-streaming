@@ -130,10 +130,10 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "国民の館が無く、ただの大通りの道中",
+    "why": "朝の大通りだけで国民の館は写っていない",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
@@ -151,10 +151,10 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "青空の下の国民の館と屋台の柵が写る",
+    "why": "青空の国民の館と柵が写っている",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
@@ -441,10 +441,10 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "風邪や寒さと関係無い濡れた通りの穴埋め",
+    "why": "濡れた大通りだけで、寒さや風邪は見えない",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
@@ -462,50 +462,50 @@
     "selfie": true,
     "face_event": false,
     "painted": false,
-    "why": "フードとマフラーで寒さに耐える顔だけ",
+    "why": "着込んだ顔の自撮り。話しているだけ",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "c02",
    "in": 60,
-   "out": 112,
+   "out": 110,
    "row": 2,
    "note": "宿を出て、青空の通りを歩き出す",
-   "shows": "青空の下、宿を出て歩く並木の歩道",
+   "shows": "宿を出て、雲ひとつない青空の下を歩き出す本人の視点の並木道（良い天気の外）",
    "scene": {
-    "key": "c:20d517eb0ce7750d",
+    "key": "c:3b798649c8899d9e",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "晴れた並木道へ外出する場面",
+    "why": "晴れた青空の外の並木道で、行の外出を見せる",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "c03",
    "in": 60,
-   "out": 111,
+   "out": 110,
    "row": 2,
    "note": "真っ青な空と雲・通り（良い天気）",
-   "shows": "真っ青な空と雲と歩道",
+   "shows": "真っ青な空と白い雲の下の、晴れた外の歩道",
    "scene": {
-    "key": "c:c67cb17258ffb97c",
+    "key": "c:ba564bc875c96e0c",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "青空と雲の歩道で良い天気を示す",
+    "why": "晴れた青空の下の外の歩道で、外出の行と合う",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
@@ -525,7 +525,7 @@
     "why": "車列の奥に国民の館が見える",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
@@ -547,10 +547,10 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "青空の国民の館と観覧車",
+    "why": "国民の館と観覧車の写真",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
@@ -570,7 +570,7 @@
     "why": "横断歩道に人が集まっている",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
@@ -590,7 +590,7 @@
     "why": "人の群れが横断歩道を渡る",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
@@ -607,50 +607,50 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "混雑した交差点で東京を連想",
+    "why": "混んだ横断歩道で東京らしさが伝わる",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "c07",
    "in": 30,
-   "out": 70,
+   "out": 72,
    "row": 6,
    "note": "石造りの建物が並ぶ並木の歩道（パリみたい）",
    "shows": "石造りの建物が並ぶ並木の歩道",
    "scene": {
-    "key": "c:608e9ee64f4c9b41",
+    "key": "c:fdbf039eda1076b7",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "石造りの建物と並木の街並み",
+    "why": "石造りの建物と並木の通りの景観",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "c08",
    "in": 30,
-   "out": 71,
+   "out": 72,
    "row": 6,
    "note": "同じ通りの、店が並ぶ建物の正面",
    "shows": "店が並ぶ石造りの建物の正面と歩道",
    "scene": {
-    "key": "c:7dcdd422632c3251",
+    "key": "c:140394b96a1ca854",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "石造りの店の正面と歩道",
+    "why": "石造りの建物の正面に店が並ぶ通り",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
@@ -667,31 +667,31 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "石畳の広場の奥に国民の館",
+    "why": "広場の奥に館が大きく見える",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "f_fb1e1f5471",
    "in": 0,
-   "out": 62,
+   "out": 60,
    "row": 7,
    "note": "「どーん！」: 撮影の素材の青空の国民の館。v5 は配信の 0:36:13（鮮明さ 43.5）",
    "shows": "青空の国民の館",
    "kind": "footage",
    "scene": {
-    "key": "c:02969d5be530499a",
+    "key": "c:de83300e48e082cb",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "立派な国民の館が大きく写る",
+    "why": "青空に建つ国民の館",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
@@ -708,16 +708,16 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "国民の館と観覧車を正面から",
+    "why": "館と観覧車を正面から撮っている",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "c2_01",
    "in": 90,
-   "out": 141,
+   "out": 139,
    "row": 9,
    "zoom": {
     "from": 1.0,
@@ -729,117 +729,117 @@
    "shows": "青空の国民の館と観覧車（あやと島カードの写真）",
    "kind": "card",
    "scene": {
-    "key": "c:a9ad08dd045935ca",
+    "key": "c:2a336a3f1f5bea1b",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "議会の建物（国民の館）が青空の下に大きく写る",
+    "why": "議会の建物である館の写真",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "c12",
    "in": 15,
-   "out": 66,
+   "out": 64,
    "row": 9,
    "note": "「重さは世界一らしい」: 館と観覧車の正面（配信の画）",
    "shows": "国民の館と観覧車の正面",
    "scene": {
-    "key": "c:b89685a014c464fd",
+    "key": "c:38d5efb7b5a7428e",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "議会の建物の国民の館が写る",
+    "why": "館の正面と観覧車",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "c13",
    "in": 30,
-   "out": 107,
+   "out": 108,
    "row": 10,
    "note": "館の前の広場に並ぶ屋台の小屋（マーケットの準備中）",
    "shows": "館の前の広場に並ぶクリスマスマーケットの屋台の小屋",
    "scene": {
-    "key": "c:536fc814c24c77e2",
+    "key": "c:68d050fce59b7161",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "館の前に屋台の小屋が並ぶ",
+    "why": "館前に屋台の小屋が並んでいる",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "f_fb1e1f5471",
    "in": 66,
-   "out": 137,
+   "out": 134,
    "row": 11,
    "note": "撮影の素材の観覧車と屋台（館から観覧車へ流れる後半）",
    "shows": "観覧車と屋台の小屋",
    "kind": "footage",
    "scene": {
-    "key": "c:6b8761b2a5073450",
+    "key": "c:881bde7f1076de48",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "観覧車と屋台の小屋がはっきり写る",
+    "why": "観覧車と屋台の小屋が写る",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "c15",
    "in": 120,
-   "out": 158,
+   "out": 156,
    "row": 12,
    "note": "「けど風が強くて」: 風でテープが舞う秒",
    "shows": "強風で宙に舞う赤白の規制テープと、吹き寄せられた落ち葉の道",
    "scene": {
-    "key": "c:e2604e5cee90aefe",
+    "key": "c:6eb08798ff0dd34a",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "道を横切るテープと散る落ち葉が強い風の跡",
+    "why": "風で舞うテープと吹き寄せられた落ち葉",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "c16",
    "in": 135,
-   "out": 174,
+   "out": 171,
    "row": 12,
    "note": "「手袋してても手が凍る」: 配信に手袋の手が写る秒は無い（0:44:09 の声の所も道の画）。風の画を続ける",
    "shows": "風に飛ばされた赤白テープが道路を横切り、落ち葉が散る",
    "scene": {
-    "key": "c:229ea063b59d5aa8",
+    "key": "c:3fd9e9346bb98111",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "赤白テープが宙に浮き、風で道路を横切る",
+    "why": "風に飛ばされたテープが道路を横切る",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
@@ -864,7 +864,7 @@
     "why": "カフェDRIPの入口",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
@@ -881,16 +881,16 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "カフェのカウンターの豆挽き",
+    "why": "カフェのカウンターにある豆挽き",
     "frames": 1,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
    "src": "c2_03",
    "in": 30,
-   "out": 59,
+   "out": 57,
    "row": 13,
    "zoom": {
     "from": 1.0,
@@ -900,16 +900,16 @@
    "shows": "カフェのカウンターとケーキ（あやと島カードの写真）",
    "kind": "card",
    "scene": {
-    "key": "c:a089116bf1950978",
+    "key": "c:2375767f79705f03",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "カフェのカウンターに焼き菓子",
+    "why": "カフェのカウンターとケーキ",
     "frames": 1,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   },
   {
@@ -926,10 +926,10 @@
     "selfie": true,
     "face_event": true,
     "painted": false,
-    "why": "コーヒーカップを手前に持つ本人",
+    "why": "コーヒーカップを手前に見せる自撮り",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-11-27"
+    "at": "2026-11-28"
    }
   }
  ],
@@ -947,53 +947,53 @@
   "lines": [
    {
     "text": "ルーマニアで風邪ひいたけど、快晴やから国民の館に行ってみた！",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice/out/p5/01.wav",
-    "tts_text": "ルーマニアで風邪ひいたけど、快晴やから国民のやかたに行ってみた！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice8/out/p5/01.wav",
+    "tts_text": "[excited]ルーマニアで風邪ひいたけど、快晴やから国民のやかたに行ってみた！",
     "caption": "",
     "at": 0
    },
    {
     "text": "東欧を旅してて、冬のルーマニアの寒さで、完全に風邪ひいた。",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice/out/p5/02.wav",
-    "tts_text": "東欧を旅してて、冬のルーマニアの寒さで、完全に風邪ひいた。",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice8/out/p5/02.wav",
+    "tts_text": "[sad]東欧を旅してて、冬のルーマニアの寒さで、完全に風邪ひいた。",
     "at": 103,
     "mood": "tense_still"
    },
    {
     "text": "宿で休むつもりやったけど、良い天気やから、外に出ることにした！",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice/out/p5/03.wav",
-    "tts_text": "やどで休むつもりやったけど、いい天気やから、外に出ることにした！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice8/out/p5/03.wav",
+    "tts_text": "[happy]やどで休むつもりやったけど、いい天気やから、外に出ることにした！",
     "at": 210
    },
    {
     "text": "目指すは、この国でいちばんすごい建物「国民の館」！",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice/out/p5/04.wav",
-    "tts_text": "目指すは、この国でいちばんすごい建物「国民のやかた」！",
-    "at": 313
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice8/out/p5/04.wav",
+    "tts_text": "[confident]目指すは、この国でいちばんすごい建物「国民のやかた」！",
+    "at": 310
    },
    {
     "text": "宿から歩いて向かうと、通勤の時間かな、通りは人でいっぱい。",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice/out/p5/05.wav",
-    "tts_text": "やどから歩いて向かうと、通勤の時間かな、通りは人でいっぱい。",
-    "at": 409
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice8/out/p5/05.wav",
+    "tts_text": "[curious]やどから歩いて向かうと、通勤の時間かな、通りは人でいっぱい。",
+    "at": 406
    },
    {
     "text": "ちょっと東京思い出すわ。",
     "orig_voice": true,
     "file": "edit_p5.narr/orig_p5_05.wav",
-    "at": 517
+    "at": 514
    },
    {
     "text": "さらに歩くと、通りの景観はめっちゃパリみたい！",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice/out/p5/07.wav",
-    "tts_text": "さらに歩くと、通りの景観はめっちゃパリみたい！",
-    "at": 591,
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice8/out/p5/07.wav",
+    "tts_text": "[delighted]さらに歩くと、通りの景観はめっちゃパリみたい！",
+    "at": 588,
     "big": "shake_white"
    },
    {
     "text": "国民の館に着いたら、とんでもなく立派な建物がどーん！",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice/out/p5/08.wav",
-    "tts_text": "国民のやかたに着いたら、とんでもなく立派な建物がどーん！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice8/out/p5/08.wav",
+    "tts_text": "[surprised]国民のやかたに着いたら、とんでもなく立派な建物がどーん！",
     "at": 682,
     "big": "glow_yellow",
     "caption_from": 672
@@ -1002,53 +1002,53 @@
     "text": "バカかっこいいよ！",
     "orig_voice": true,
     "file": "edit_p5.narr/orig_p5_08.wav",
-    "at": 784
+    "at": 782
    },
    {
     "text": "なんとこれ、議会の建物で、重さは世界一らしい！",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice/out/p5/10.wav",
-    "tts_text": "なんとこれ、議会の建物で、重さは世界一らしい！",
-    "at": 824,
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice8/out/p5/10.wav",
+    "tts_text": "[interested]なんとこれ、議会の建物で、重さは世界一らしい！",
+    "at": 822,
     "big": "jump_word"
    },
    {
     "text": "前の広場では、クリスマスマーケットの準備中。",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice/out/p5/11.wav",
-    "tts_text": "前の広場では、クリスマスマーケットの準備中。",
-    "at": 926
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice8/out/p5/11.wav",
+    "tts_text": "[happy]前の広場では、クリスマスマーケットの準備中。",
+    "at": 920
    },
    {
     "text": "観覧車まであって、始まったらまた来るで！",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice/out/p5/12.wav",
-    "tts_text": "観覧車まであって、始まったらまた来るで！",
-    "at": 1003
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice8/out/p5/12.wav",
+    "tts_text": "[excited]観覧車まであって、始まったらまた来るで！",
+    "at": 998
    },
    {
     "text": "けど風が強くて、手袋してても手が凍る！",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice/out/p5/13.wav",
-    "tts_text": "けど風が強くて、手袋してても手が凍る！",
-    "at": 1074,
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice8/out/p5/13.wav",
+    "tts_text": "[upset]けど風が強くて、手袋してても手が凍る！",
+    "at": 1066,
     "big": "brush_zoom"
    },
    {
     "text": "たまらず、あったかいカフェに逃げ込んで、アメリカーノを頼んだ。",
-    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice/out/p5/14.wav",
-    "tts_text": "たまらず、あったかいカフェに逃げ込んで、アメリカーノを頼んだ。",
-    "at": 1151
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_vXYYLJy1Uyc/voice8/out/p5/14.wav",
+    "tts_text": "[relaxed]たまらず、あったかいカフェに逃げ込んで、アメリカーノを頼んだ。",
+    "at": 1138
    },
    {
     "text": "あったかくて美味しいよ。",
     "orig_voice": true,
     "file": "edit_p5.narr/orig_p5_14.wav",
-    "at": 1243
+    "at": 1228
    }
   ]
  },
  "meta": {
   "spec": "/home/user/live-streaming/shorts/videos/vXYYLJy1Uyc/p5/spec.json",
   "fps": 30,
-  "frames": 1305,
-  "seconds": 43.5,
+  "frames": 1290,
+  "seconds": 43.0,
   "rows": [
    {
     "row": 0,
@@ -1077,18 +1077,18 @@
    {
     "row": 2,
     "from": 210,
-    "frames": 103,
-    "voice_frames": 95,
+    "frames": 100,
+    "voice_frames": 92,
     "cuts": [
-     "0:07:24.0+1.73s",
-     "0:07:37.0+1.70s"
+     "0:07:24.0+1.67s",
+     "0:07:37.0+1.67s"
     ],
     "line": "宿で休むつもりやったけど、良い天気やから、外に出ることにした！",
     "telop": null
    },
    {
     "row": 3,
-    "from": 313,
+    "from": 310,
     "frames": 96,
     "voice_frames": 88,
     "cuts": [
@@ -1100,7 +1100,7 @@
    },
    {
     "row": 4,
-    "from": 409,
+    "from": 406,
     "frames": 108,
     "voice_frames": 100,
     "cuts": [
@@ -1112,7 +1112,7 @@
    },
    {
     "row": 5,
-    "from": 517,
+    "from": 514,
     "frames": 74,
     "voice_frames": 66,
     "cuts": [
@@ -1124,12 +1124,12 @@
    },
    {
     "row": 6,
-    "from": 591,
-    "frames": 81,
-    "voice_frames": 73,
+    "from": 588,
+    "frames": 84,
+    "voice_frames": 76,
     "cuts": [
-     "0:33:29.0+1.33s",
-     "0:34:11.0+1.37s"
+     "0:33:29.0+1.40s",
+     "0:34:11.0+1.40s"
     ],
     "line": "さらに歩くと、通りの景観はめっちゃパリみたい！",
     "telop": null,
@@ -1138,11 +1138,11 @@
    {
     "row": 7,
     "from": 672,
-    "frames": 112,
-    "voice_frames": 94,
+    "frames": 110,
+    "voice_frames": 92,
     "cuts": [
      "0:36:00.5+1.67s",
-     "fb1e1f5471 0.00+2.07s"
+     "fb1e1f5471 0.00+2.00s"
     ],
     "line": "国民の館に着いたら、とんでもなく立派な建物がどーん！",
     "telop": null,
@@ -1150,7 +1150,7 @@
    },
    {
     "row": 8,
-    "from": 784,
+    "from": 782,
     "frames": 40,
     "voice_frames": 32,
     "cuts": [
@@ -1162,12 +1162,12 @@
    },
    {
     "row": 9,
-    "from": 824,
-    "frames": 102,
-    "voice_frames": 94,
+    "from": 822,
+    "frames": 98,
+    "voice_frames": 90,
     "cuts": [
-     "cardRo1124a 0:00:03.0+1.70s",
-     "0:36:29.0+1.70s"
+     "cardRo1124a 0:00:03.0+1.63s",
+     "0:36:29.0+1.63s"
     ],
     "line": "なんとこれ、議会の建物で、重さは世界一らしい！",
     "telop": null,
@@ -1175,34 +1175,34 @@
    },
    {
     "row": 10,
-    "from": 926,
-    "frames": 77,
-    "voice_frames": 69,
+    "from": 920,
+    "frames": 78,
+    "voice_frames": 70,
     "cuts": [
-     "0:38:11.0+2.57s"
+     "0:38:11.0+2.60s"
     ],
     "line": "前の広場では、クリスマスマーケットの準備中。",
     "telop": null
    },
    {
     "row": 11,
-    "from": 1003,
-    "frames": 71,
-    "voice_frames": 63,
+    "from": 998,
+    "frames": 68,
+    "voice_frames": 60,
     "cuts": [
-     "fb1e1f5471 2.20+2.37s"
+     "fb1e1f5471 2.20+2.27s"
     ],
     "line": "観覧車まであって、始まったらまた来るで！",
     "telop": null
    },
    {
     "row": 12,
-    "from": 1074,
-    "frames": 77,
-    "voice_frames": 69,
+    "from": 1066,
+    "frames": 72,
+    "voice_frames": 64,
     "cuts": [
-     "0:42:06.0+1.27s",
-     "0:42:16.5+1.30s"
+     "0:42:06.0+1.20s",
+     "0:42:16.5+1.20s"
     ],
     "line": "けど風が強くて、手袋してても手が凍る！",
     "telop": null,
@@ -1210,20 +1210,20 @@
    },
    {
     "row": 13,
-    "from": 1151,
-    "frames": 92,
-    "voice_frames": 84,
+    "from": 1138,
+    "frames": 90,
+    "voice_frames": 82,
     "cuts": [
      "cardRo1124a 0:01:01.0+1.20s",
      "1:04:41.0+0.90s",
-     "cardRo1124a 0:02:01.0+0.97s"
+     "cardRo1124a 0:02:01.0+0.90s"
     ],
     "line": "たまらず、あったかいカフェに逃げ込んで、アメリカーノを頼んだ。",
     "telop": null
    },
    {
     "row": 14,
-    "from": 1243,
+    "from": 1228,
     "frames": 62,
     "voice_frames": 39,
     "cuts": [
@@ -1236,29 +1236,29 @@
   ],
   "speech": {
    "chars": 277,
-   "raw_voice_s": 47.63,
+   "raw_voice_s": 47.0,
    "tempo": 1.4,
    "target_cps": 9.0,
-   "voiced_s": 34.1,
-   "cps_voiced": 8.12,
-   "video_s": 43.5,
-   "cps_video": 6.37
+   "voiced_s": 33.6,
+   "cps_voiced": 8.24,
+   "video_s": 43.0,
+   "cps_video": 6.44
   }
  },
  "notes": [
   {
-   "from": 313,
-   "to": 409,
+   "from": 310,
+   "to": 406,
    "text": "◆国民の館へ"
   },
   {
    "from": 672,
-   "to": 784,
+   "to": 782,
    "text": "◆国民の館"
   },
   {
-   "from": 1151,
-   "to": 1243,
+   "from": 1138,
+   "to": 1228,
    "text": "◆カフェ"
   }
  ],
@@ -1268,7 +1268,7 @@
  },
  "sfx": [
   {
-   "at": 591,
+   "at": 588,
    "file": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/sfx/hakuryoku.mp3",
    "db": 0,
    "note": "予想外し「めっちゃパリみたい」の大きい字の出（迫力のアクセント音）"
@@ -1280,13 +1280,13 @@
    "note": "館が目の前に（どーん）の大きい字の出"
   },
   {
-   "at": 824,
+   "at": 822,
    "file": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/sfx/hakuryoku.mp3",
    "db": 0,
    "note": "数「重さは世界一」の大きい字の出"
   },
   {
-   "at": 1252,
+   "at": 1237,
    "file": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/sfx/kirakirabuty18.mp3",
    "db": -6,
    "note": "結果が良い「あったかくて美味しいよ」。本人の声の行なので声より小さく"
