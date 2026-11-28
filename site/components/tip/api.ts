@@ -49,12 +49,13 @@ export function useTipLimits(): [LimitsRead, () => void] {
  * | 400 `ng word` | メッセージに使えない言葉が入っている（どの語かは言わない） | 入力にもどって、メッセージを直す |
  * | 400 | 額か字数が幅の外 | 入力にもどる |
  * | 429 | 今日はもう作れない（1人1日の栓） | また明日 |
+ * | 409 `attempt reused` | 同じ合言葉で、別の中身を頼んだ | 合言葉を作り直して、もう一度 |
  * | 503 `tip not configured` | 受け取る準備が無い | お休み |
  * | それ以外・返事が無い | つながらなかった | もう一度 |
  */
 export type CheckoutResult =
   | { ok: true; url: string }
-  | { ok: false; why: "signin" | "channel" | "ngword" | "range" | "today" | "closed" | "down" };
+  | { ok: false; why: "signin" | "channel" | "ngword" | "range" | "today" | "closed" | "again" | "down" };
 
 /** 移る先は https だけ。口の返事でも、確かめずに `location` へ渡さない（`docs/island-standards.md` 29.3） */
 function httpsUrl(v: unknown): string | null {
@@ -66,16 +67,21 @@ function httpsUrl(v: unknown): string | null {
   }
 }
 
-export async function postTipCheckout(yen: number, message: string, token: string): Promise<CheckoutResult> {
+export async function postTipCheckout(
+  yen: number,
+  message: string,
+  attempt: string,
+  token: string,
+): Promise<CheckoutResult> {
   let res: Response;
   try {
     res = await withRead(
       fetch(`${API_BASE}/tip/checkout`, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-        /* **送るのは額とメッセージの2つだけ。** 名前もチャンネルも送らない——口が本人の書類から引く
-           （`docs/island-api.md` 13章「名前は送らせない」） */
-        body: JSON.stringify({ yen, message }),
+        /* **送るのは額とメッセージと合言葉の3つだけ。** 名前もチャンネルも送らない——口が本人の書類から引く
+           （`docs/island-api.md` 13章「名前は送らせない」）。合言葉が同じなら、口は同じ支払いの画面を返す */
+        body: JSON.stringify({ yen, message, attempt }),
       }),
     );
   } catch {
@@ -87,6 +93,7 @@ export async function postTipCheckout(yen: number, message: string, token: strin
     const e: unknown = await res.json().catch(() => null);
     return { ok: false, why: (e as { error?: unknown } | null)?.error === "ng word" ? "ngword" : "range" };
   }
+  if (res.status === 409) return { ok: false, why: "again" };
   if (res.status === 429) return { ok: false, why: "today" };
   if (res.status === 503) return { ok: false, why: "closed" };
   if (!res.ok) return { ok: false, why: "down" };
@@ -96,8 +103,55 @@ export async function postTipCheckout(yen: number, message: string, token: strin
 }
 
 /**
- * 打ちかけの額とメッセージ。**支払いの画面から戻ってきたとき**（やめた・戻るを押した）に、打ち直させないため。
- * この端末のこのタブだけの控え（sessionStorage）。置けない端末では、打ち直すだけ。
+ * 1回の「払う」の合言葉（口の `body.attempt`。16〜64字の英数字と `-` `_`）。
+ * **最終確認の紙を開くたびに1つ作り**、その紙で何回押しても同じ字を送る。口はこれを Stripe の
+ * 二重防止の鍵にするので、連打しても・返事が遅れて押し直しても、支払いの画面は1枚（決定の記録 0023 の5）。
+ */
+export function newAttempt(): string {
+  try {
+    if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+    const b = crypto.getRandomValues(new Uint8Array(16));
+    return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  } catch {
+    /* crypto の無い端末。重なりにくければよい（口が形を確かめる） */
+    return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 14)}`.padEnd(16, "0");
+  }
+}
+
+/**
+ * 押しどころを1本にする。**走っているあいだに押されたら、何もしない**（2本目の要求を出さない）。
+ *
+ * 「押せない」はボタンの `disabled` でも言うが、それは描き直したあとにしか効かない。
+ * 同じ瞬間の2回目の押下は描き直しより先に来るので、ここで止める。
+ * `run` に渡した仕事が `true` を返したら（支払いの画面へ移った）、閉じたままにする。開け直すのは `open`
+ * （ブラウザの戻るで、この面が控えから戻ってきたとき）。
+ */
+export type Gate = { run: (job: () => Promise<boolean>) => Promise<void>; open: () => void };
+
+export function makeGate(): Gate {
+  let busy = false;
+  return {
+    async run(job) {
+      if (busy) return;
+      busy = true;
+      let away = false;
+      try {
+        away = await job();
+      } finally {
+        if (!away) busy = false;
+      }
+    },
+    open() {
+      busy = false;
+    },
+  };
+}
+
+/**
+ * 打ちかけの額とメッセージ。**読み直し・ログインの行き来・支払いの画面への行き来**で、打ち直させないため。
+ * 打つたびに置き、**届いたと口が答えたときだけ**捨てる（`TipBack`）。
+ * この端末のこのタブだけの控え（sessionStorage）。**メッセージは端末の外に出さない**（ログにも口にも、払うときのほかは送らない）。
+ * 置けない端末では、打ち直すだけ。
  */
 const DRAFT = "ayato-island-tip-draft";
 

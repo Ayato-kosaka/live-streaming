@@ -228,12 +228,18 @@
   text-decoration-skip-ink: none;
 }
 
-/* --- 届きました --- */
+/* --- 支払いの画面から戻ってきた紙（確認しています／お届けしています／届きました／確かめられない／払われていない） ---
+   どの紙も同じ形: カモメの吹き出しと、下の押しどころの段。**字が替わっても下が跳ねないように、
+   押しどころの段は押しどころが無い紙でも同じ背を取る**（いちばん背の高い「届きました」の2行ぶん。
+   `docs/island-standards.md` 33.4） */
 .tip-say { margin: var(--sp-2) 0 var(--sp-4); }
 .tip-say .gsay-bubble { flex: 1; min-width: 0; }
 .tip-done-go {
   display: grid;
   justify-items: center;
+  align-content: start;
   gap: var(--sp-1);
+  min-height: calc(56px + var(--pop-d4) + var(--sp-1) + 48px);
 }
 .tip-done-go .blank-go { margin-top: 0; }
+.tip-done-go .tip-go { margin-top: 0; }
