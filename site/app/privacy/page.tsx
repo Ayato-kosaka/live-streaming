@@ -4,13 +4,13 @@ import type { ReactNode } from "react";
 import { share } from "@/lib/share";
 import PageShell, { PageHead } from "@/components/ui/PageShell";
 import { Panel } from "@/components/ui/Bits";
-import { LINKS, SITE } from "@/content/site";
+import { LINKS, OPERATOR, SITE } from "@/content/site";
 import "./privacy.css";
 
 export const metadata: Metadata = share({
   key: "home",
   title: "プライバシーポリシー",
-  description: "あやと島が YouTube のログインで何を読み、何に使い、何を保存するか。いつまで置いておくか、やめたいとき・消したいときと、お問い合わせ。",
+  description: "あやと島が YouTube のログインと島の投げ銭で何を受け取り、何に使い、何を保存するか。Stripe と Google に渡るもの、いつまで置いておくか、やめたいとき・消したいときと、お問い合わせ。",
   path: "/privacy",
 });
 
@@ -31,11 +31,16 @@ export const metadata: Metadata = share({
  *
  * - 本人の書類 … `functions/src/islandApi.ts` の `POST /me`（`islandUsers/{uid}`）。
  *   視聴者さんの書類に書くのは、島じゅうでここ1か所だけ（下の `STORED`）
- * - 読みに行く先 … `functions/src/youtubeOwner.ts`（`channels?mine=true` の1回）と
- *   `site/lib/auth.tsx` の `fetchChannel`（画面に出すための同じ1回）
+ * - 読みに行く先 … `functions/src/youtubeOwner.ts` の1か所だけ。受け取ったトークンの発行先を Google の
+ *   `tokeninfo` で確かめてから、`channels?mine=true` を1回（#1472 から。ブラウザは YouTube を引かない）
  * - 書き手の名前 … 同じ `islandApi.ts` の `POST /stickies`・`POST /nextplans` の `by`
  * - いま島にいる人 … `site/components/live/Here.tsx`（`islandHere/{uid}`。出すと決めた人だけ）
  * - 毎晩の退避 … `python/backup/sink.py` の `KEEP_DAYS`（90日）
+ * - 島の投げ銭 … `functions/src/tip.ts`。`onPaid` が `islandSiteTips/{checkoutSessionId}` に書く欄（下の `TIP_STORED`）と、
+ *   アラートの1枚（`islandAlertFeed`。名前・額・メッセージ・時刻だけ）。支払いの画面を作るときに Stripe へ渡す
+ *   `metadata`（uid・チャンネルID・名前・メッセージ）。配信のチャットの1行は案内鳥のチャンネルが書く（`functions/src/liveChat.ts`）
+ * - 投げ銭の台帳 … `python/island_tips.py` が毎晩 `islandSiteTips` から `islandTips` へ写す欄
+ * - 投げ銭の打ちかけ … `site/components/tip/api.ts` の `DRAFT`（sessionStorage）
  *
  * `islandUsers` には運営者（あやと）の書類にだけ入る欄もある
  * （`admin`・`rouletteId`・`alertboxId`・`doneruKey`。どれも `ownerUid()` を通った口だけが書く）。
@@ -54,7 +59,7 @@ export const metadata: Metadata = share({
  */
 
 /** 最終更新の日。中身を変えたら、ここを変える（日本語と英語の両方に出る）。 */
-const UPDATED = "2026-11-14";
+const UPDATED = "2026-11-28";
 
 const [UY, UM, UD] = UPDATED.split("-").map(Number);
 const UPDATED_JA = `${UY}年${UM}月${UD}日`;
@@ -65,7 +70,8 @@ const UPDATED_EN = new Date(Date.UTC(UY, UM - 1, UD)).toLocaleDateString("en-US"
   timeZone: "UTC",
 });
 
-/** 問い合わせ先。**名刺の表（`LINKS`）から引く。** ここに宛先を書き写さない。 */
+/** 問い合わせ先（配信のチャット）。**名刺の表（`LINKS`）から引く。** ここに宛先を書き写さない。
+    メールの宛先は `OPERATOR.mail`（特商法の表記と同じ1か所）。 */
 const CONTACT = (() => {
   const yt = LINKS.find((l) => l.id === "youtube");
   // 無ければ書き出しで落とす。宛先の無いプライバシーポリシーを黙って配らない
@@ -83,6 +89,7 @@ const USER_DATA_POLICY = "https://developers.google.com/terms/api-services-user-
 const REVOKE = "https://security.google.com/settings/security/permissions";
 const YT_TERMS = "https://www.youtube.com/t/terms";
 const GOOGLE_PRIVACY = "https://policies.google.com/privacy";
+const STRIPE_PRIVACY = "https://stripe.com/jp/privacy";
 
 /**
  * 本人の書類（`islandUsers/{uid}`）に保存するもの。**`POST /me` が書く欄と1対1。**
@@ -119,6 +126,37 @@ const STORED: { field: string; ja: string; en: string }[] = [
   },
 ];
 
+/**
+ * 島の投げ銭で、1回ごとに保存するもの（`islandSiteTips/{checkoutSessionId}`）。
+ * **`functions/src/tip.ts` の `onPaid` が書く欄と1対1**（`docs/island-db.md` の `islandSiteTips`）。
+ * 欄を足したり減らしたりしたら、ここも同じだけ動かす。
+ */
+const TIP_STORED: { field: string; ja: string; en: string }[] = [
+  { field: "uid", ja: "アカウントの ID", en: "Account ID" },
+  { field: "channelId", ja: "YouTube のチャンネルID（ログインのときに島に結んだもの）", en: "YouTube channel ID (the one linked to the island when you signed in)" },
+  {
+    field: "displayNameSnapshot",
+    ja: "配信に出した名前（そのときのハンドル。無ければチャンネル名）",
+    en: "The name shown on the stream (your handle at the time; if there is none, your channel name)",
+  },
+  { field: "amount / currency", ja: "払った額（円）", en: "The amount you paid (in yen)" },
+  { field: "message", ja: "メッセージ", en: "Your message" },
+  { field: "paidAt", ja: "支払いが済んだ時刻", en: "When the payment was completed" },
+  {
+    field: "paymentIntentId",
+    ja: "Stripe の支払いの ID（返金と払い戻しの請求を確かめるため）",
+    en: "Stripe payment ID (to look up refunds and chargebacks)",
+  },
+  { field: "settlementAmount", ja: "手数料を引いて、あやとに届く額", en: "The amount Ayato receives after fees" },
+  {
+    field: "status",
+    ja: "状態（支払い済み・返金済み・払い戻しの請求あり）",
+    en: "Status (paid, refunded, or disputed)",
+  },
+  { field: "livemode", ja: "本番の支払いか、試しの支払いかの印", en: "Whether it was a real payment or a test payment" },
+  { field: "createdAt / updatedAt", ja: "記録を書いた時刻と、直した時刻", en: "When the record was written and last updated" },
+];
+
 /** よその場所への行き先。新しいタブで開く。 */
 function Out({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -144,7 +182,7 @@ function Japanese() {
           <li>チャンネルアイコンの画像 URL</li>
         </ul>
         <p>
-          同じ問い合わせを2回します。名前とアイコンをすぐ出すためにブラウザの中で1回、そのチャンネルが本当にあなたのものかを確かめるために島のサーバーで1回です。
+          読むのは島のサーバーだけで、1回です。読む前に、受け取った許可が島のためのものかを Google に確かめます。
         </p>
         <p>
           動画・再生リスト・登録チャンネル・コメント・メンバーシップ・アナリティクスは読みません。YouTube への投稿・編集・削除・設定の変更も、一切しません。
@@ -162,6 +200,9 @@ function Japanese() {
           </li>
           <li>島に貼った付箋・出した企画・投票を、端末を変えても、あなたのものとして扱います</li>
           <li>「出す」と選んだときだけ、島の上に名前とアイコンを出します</li>
+          <li>
+            島で投げ銭をしたときは、名前・額・メッセージを、配信のアラートと配信のチャットに出します。額は、応援の記録（投げ銭の台帳・月ごとのふりかえり・貯金箱）に入れます
+          </li>
         </ul>
         <p>
           広告には使いません。売りません。汎用の AI や機械学習のモデルを作ったり鍛えたりするためにも使いません。
@@ -192,14 +233,35 @@ function Japanese() {
       </Panel>
 
       <Panel>
+        <h2>投げ銭で保存するもの</h2>
+        <p>
+          投げ銭の支払いは、Stripe（決済の会社）の支払いの画面で行います。支払いが済むと、1回ごとに、次のものを Google の Firebase（Google Cloud）のデータベースに保存します。
+        </p>
+        <ul>
+          {TIP_STORED.map((s) => (
+            <li key={s.field}>{s.ja}</li>
+          ))}
+        </ul>
+        <p>ほかに、次のものも残ります。</p>
+        <ul>
+          <li>配信のアラートに出すための1枚に、名前・額・メッセージ・時刻（新しいものから20件まで）。アカウントの ID とチャンネルID は入れません</li>
+          <li>毎晩、投げ銭の台帳（スパチャ・Doneru と1つにした記録）に、チャンネルID・名前・額・手数料を引いた額・時刻と、そのとき配信していた回を写します</li>
+          <li>
+            支払いの画面を作るときに、額・アカウントの ID・チャンネルID・名前・メッセージを Stripe に渡します。Stripe の支払いの記録にも残ります
+          </li>
+        </ul>
+      </Panel>
+
+      <Panel>
         <h2>保存しないもの</h2>
         <ul>
           <li>
-            Google の OAuth のアクセストークン。島のサーバーに HTTPS で1回だけ送り、上の4つを読む1回の問い合わせに使って、捨てます。データベースにもログにも書きません
+            Google の OAuth のアクセストークン。島のサーバーに HTTPS で1回だけ送り、島のためのものかを Google に確かめてから、上の4つを読む1回の問い合わせに使って、捨てます。データベースにもログにも書きません
           </li>
           <li>リフレッシュトークン。オフラインアクセスを求めていないので、受け取りません</li>
           <li>上の4つ以外の、YouTube の情報</li>
           <li>Google アカウントのパスワード。島には届きません</li>
+          <li>カードの番号・有効期限・セキュリティコード。投げ銭のカードの情報は Stripe の支払いの画面で入力し、島には届きません</li>
         </ul>
       </Panel>
 
@@ -211,12 +273,32 @@ function Japanese() {
           </li>
           <li>出すと選ぶと、いま島にいることと、どのページを見ているかも、ほかの人の画面に出ます</li>
           <li>
+            投げ銭をすると、名前（ハンドル。無ければチャンネル名）・額・メッセージが、配信のアラートと配信のチャットに出て、配信を見ている人に見えます。島に名前を出すかどうかの選択にかかわらず出ます。チャットの1行は、島のチャンネル「あやと島案内鳥」が書き、YouTube に残ります
+          </li>
+          <li>月ごとのふりかえりの応援の順位に、名前と、その月の応援の額（スパチャ・Doneru と合わせたもの）が出ることがあります</li>
+          <li>
             ログインしたまま付箋を貼ったり企画を出したりすると、書き手としてあなたの名前（ハンドルなど）が付き、誰でも読めます
           </li>
           <li>チャンネルID とメールアドレスは、ほかの人に見せません</li>
           <li>本人の記録（「何を保存するか」の最初の一覧）は、ブラウザから直接は読めません。読めるのは島のサーバーと、島の運営だけです</li>
           <li>
-            売りません。ほかの会社や人に渡しません。保存しているのは Google（Firebase・Google Cloud）の上です。毎晩の手入れ（バックアップやアイコンの取り直し）は GitHub Actions の上で動かしていて、そのあいだだけそこで読みます
+            売りません。支払いのために Stripe に渡すもの（下の「Stripe と Google に渡るもの」）のほかは、ほかの会社や人に渡しません。保存しているのは Google（Firebase・Google Cloud）の上です。毎晩の手入れ（バックアップやアイコンの取り直し）は GitHub Actions の上で動かしていて、そのあいだだけそこで読みます
+          </li>
+        </ul>
+      </Panel>
+
+      <Panel>
+        <h2>Stripe と Google に渡るもの</h2>
+        <ul>
+          <li>
+            Stripe（投げ銭の支払い） … 支払いの画面で入力したもの（カードの情報など）と、額・アカウントの ID・チャンネルID・名前・メッセージ。扱いは
+            <Out href={STRIPE_PRIVACY}>Stripe のプライバシーポリシー</Out>
+            のとおりです
+          </li>
+          <li>
+            Google（ログイン・データの置き場・YouTube） … ログインのときの Google アカウントの基本の情報と、上の「何を保存するか」「投げ銭で保存するもの」（Firebase・Google Cloud の上に置きます）。投げ銭の配信のチャットの1行は、YouTube に書きます。扱いは
+            <Out href={GOOGLE_PRIVACY}>Google のプライバシーポリシー</Out>
+            のとおりです
           </li>
         </ul>
       </Panel>
@@ -250,6 +332,9 @@ function Japanese() {
           <li>
             保存したものを消す … 島の中には、まだ自分で消すボタンがありません。下の「お問い合わせ」のメールに、ログインに使ったチャンネルの名前かハンドルを添えて「あやと島のデータを消して」と書いてください。確かめたうえで、上の「何を保存するか」の本人の記録と Firebase のログインの記録を消し、付箋・企画・投票・ハートに付いたアカウントの ID と名前も消します
           </li>
+          <li>
+            投げ銭の記録を消す … 同じメールに書いてください。確かめたうえで、島の記録から名前・メッセージ・アカウントの ID・チャンネルID を消します。額・時刻・Stripe の支払いの ID は、返金と払い戻しの請求に答えるために残します。Stripe に残る記録は、Stripe のプライバシーポリシーのとおりに扱われます
+          </li>
         </ul>
       </Panel>
 
@@ -261,6 +346,7 @@ function Japanese() {
           <li>
             ログインしなくても置くもの … 端末ごとのランダムな ID（1人1票と、書き込みの回数の歯止めのため）と、押したハート・選んだ票・来た日などの覚え書き
           </li>
+          <li>投げ銭の打ちかけの額とメッセージ（支払いの画面から戻ったときに、打ち直さないため）。そのタブを閉じると消えます</li>
         </ul>
         <p>アクセス解析や広告の仕組みは使っていません。どれも、ブラウザの設定から消せます。</p>
       </Panel>
@@ -288,7 +374,7 @@ function Japanese() {
         <h2>お問い合わせ</h2>
         <p>
           このページのことや、保存している情報を見たい・消してほしいときは、
-          <a href="mailto:kosaka.ayato@gmail.com">kosaka.ayato@gmail.com</a>
+          <a href={`mailto:${OPERATOR.mail}`}>{OPERATOR.mail}</a>
           にメールしてください。ログインに使ったチャンネルの名前かハンドルを書いてもらえると、どの記録かが分かります。
           <Out href={CONTACT}>あやとの YouTube チャンネル</Out>
           の配信のチャットや動画のコメントでも受けますが、コメントは誰でも読めるので、メールアドレスなどは書かないでください。
@@ -305,7 +391,8 @@ function English() {
         <h2 id="ppol-en">Privacy Policy (English)</h2>
         <p>
           How {NAME_EN} (<span lang="ja">{SITE.name}</span>, {SITE.url}) handles the information it
-          receives when you sign in with YouTube. This is the English version of the policy above.
+          receives when you sign in with YouTube and when you send a tip on the island. This is the English version of
+          the policy above.
         </p>
         <p>
           Last updated: <time dateTime={UPDATED}>{UPDATED_EN}</time>
@@ -326,8 +413,8 @@ function English() {
           <li>Channel icon URL</li>
         </ul>
         <p>
-          We make the same request twice: once in your browser, to show your name and icon right away, and once on our
-          server, to confirm that the channel really belongs to you.
+          Only our server makes this request, once. Before it does, it asks Google to confirm that the access you
+          granted was issued to {NAME_EN}.
         </p>
         <p>
           We do not read your videos, playlists, subscriptions, comments, memberships or analytics. We never post, edit,
@@ -348,6 +435,11 @@ function English() {
           </li>
           <li>To keep the sticky notes, plan ideas and votes you post as yours, on any device</li>
           <li>To show your name and icon on the island, only if you choose to</li>
+          <li>
+            When you send a tip on the island, to show your name, the amount and your message in the stream&rsquo;s
+            alert and live chat, and to add the amount to our records of support (the tip ledger, the monthly review
+            and the island&rsquo;s piggy bank)
+          </li>
         </ul>
         <p>
           We do not use it for advertising and we do not sell it. We do not use it to develop or train generalized AI
@@ -386,15 +478,47 @@ function English() {
       </Panel>
 
       <Panel>
+        <h2>What we store for a tip</h2>
+        <p>
+          Tips are paid on the checkout page of Stripe (our payment provider). When a payment is completed, we store
+          the following for each tip in Google&rsquo;s Firebase (Google Cloud) database:
+        </p>
+        <ul>
+          {TIP_STORED.map((s) => (
+            <li key={s.field}>{s.en}</li>
+          ))}
+        </ul>
+        <p>We also keep:</p>
+        <ul>
+          <li>
+            The name, amount, message and time (up to the latest 20 tips) in the record the stream&rsquo;s alert reads.
+            It does not contain your account ID or channel ID
+          </li>
+          <li>
+            Each night, a copy of your channel ID, name, amount, amount after fees, time and the stream that was live
+            at the time, in our tip ledger (one record with Super Chats and Doneru)
+          </li>
+          <li>
+            When we create the checkout page, we send the amount, your account ID, channel ID, name and message to
+            Stripe. They also remain in Stripe&rsquo;s payment records
+          </li>
+        </ul>
+      </Panel>
+
+      <Panel>
         <h2>What we do not store</h2>
         <ul>
           <li>
-            Your Google OAuth access token. It is sent to our server once over HTTPS, used for the single request
-            above, and then discarded. It is never written to our database or to logs
+            Your Google OAuth access token. It is sent to our server once over HTTPS, checked with Google to confirm it
+            was issued to {NAME_EN}, used for the single request above, and then discarded. It is never written to our database or to logs
           </li>
           <li>A refresh token. We do not ask for offline access, so we never receive one</li>
           <li>Any YouTube data other than the four items above</li>
           <li>Your Google password. It never reaches us</li>
+          <li>
+            Your card number, expiry date or security code. You enter your card details for a tip on Stripe&rsquo;s
+            checkout page, and they never reach us
+          </li>
         </ul>
       </Panel>
 
@@ -407,6 +531,16 @@ function English() {
           </li>
           <li>If you show them, other visitors can also see that you are on the island and which page you are viewing</li>
           <li>
+            When you send a tip, your name (your handle; if there is none, your channel name), the amount and your
+            message appear in the stream&rsquo;s alert and live chat, and everyone watching the stream can see them.
+            This happens whether or not you chose to show your name on the island. The chat message is posted by our
+            own channel, &ldquo;<span lang="ja">あやと島案内鳥</span>&rdquo;, and stays on YouTube
+          </li>
+          <li>
+            Your name and your support for the month (together with Super Chats and Doneru) may appear in the ranking
+            of the monthly review
+          </li>
+          <li>
             Sticky notes and plan ideas you post while signed in carry your name (such as your handle) as the author,
             and anyone can read them
           </li>
@@ -416,9 +550,25 @@ function English() {
             browsers. Only our server and the people who run {NAME_EN} can
           </li>
           <li>
-            We do not sell your data or give it to other companies or people. It is stored on Google (Firebase and
+            We do not sell your data. We do not give it to other companies or people, except what we send to Stripe for
+            payments (see &ldquo;Sent to Stripe and Google&rdquo; below). It is stored on Google (Firebase and
             Google Cloud). Our nightly maintenance jobs (backups and refreshing icons) run on GitHub Actions and read it
             there while they run
+          </li>
+        </ul>
+      </Panel>
+
+      <Panel>
+        <h2>Sent to Stripe and Google</h2>
+        <ul>
+          <li>
+            Stripe (tip payments): what you enter on the checkout page (such as your card details), and the amount,
+            your account ID, channel ID, name and message. <Out href={STRIPE_PRIVACY}>Stripe Privacy Policy</Out>
+          </li>
+          <li>
+            Google (sign-in, where we store data, and YouTube): your Google account&rsquo;s basic profile at sign-in,
+            and everything listed under &ldquo;What we store&rdquo; and &ldquo;What we store for a tip&rdquo; (kept on Firebase and Google Cloud). The live chat message for a tip is posted on YouTube.{" "}
+            <Out href={GOOGLE_PRIVACY}>Google Privacy Policy</Out>
           </li>
         </ul>
       </Panel>
@@ -456,6 +606,12 @@ function English() {
             under &ldquo;What we store&rdquo; and your Firebase sign-in record, and remove your account ID and name from
             your sticky notes, plan ideas, votes and hearts
           </li>
+          <li>
+            Delete your tip records: email us at the same address. After checking, we delete your name, message,
+            account ID and channel ID from our tip records. We keep the amount, the time and the Stripe payment ID so
+            that we can answer refunds and chargebacks. What remains at Stripe is handled under Stripe&rsquo;s privacy
+            policy
+          </li>
         </ul>
       </Panel>
 
@@ -467,6 +623,10 @@ function English() {
           <li>
             Even without signing in: a random ID for this device (for one vote per person and limits on posting), and
             small notes such as the hearts you pressed, the votes you chose and the days you visited
+          </li>
+          <li>
+            The amount and message of a tip you started (so you do not have to type them again when you come back from
+            the checkout page). They are removed when you close that tab
           </li>
         </ul>
         <p>We do not use analytics or advertising tools. You can clear all of this in your browser settings.</p>
@@ -494,7 +654,7 @@ function English() {
         <h2>Contact</h2>
         <p>
           For questions about this page, or to see or delete your data, email{" "}
-          <a href="mailto:kosaka.ayato@gmail.com">kosaka.ayato@gmail.com</a>. Tell us the name or handle of the
+          <a href={`mailto:${OPERATOR.mail}`}>{OPERATOR.mail}</a>. Tell us the name or handle of the
           channel you signed in with so we can find your record. You can also write in the live chat or a video
           comment on <Out href={CONTACT}>Ayato&rsquo;s YouTube channel</Out>, but comments are public, so please do
           not include your email address or other personal details there.
@@ -515,7 +675,7 @@ export default function PrivacyPage() {
           title="プライバシーポリシー"
           lead={
             <>
-              {SITE.name}（{SITE.url}）で YouTube のログインを使ったときに、何を受け取り、何を保存し、どう扱うか。{" "}
+              {SITE.name}（{SITE.url}）で YouTube のログインと島の投げ銭を使ったときに、何を受け取り、何を保存し、どう扱うか。{" "}
               <a className="phead-go" href="#en" lang="en" hrefLang="en">
                 English
               </a>

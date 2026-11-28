@@ -157,6 +157,9 @@ const MEMBERS: Record<Route, Member> = {
   "/all": { listed: true, pages: () => one("/all", "島のなか ぜんぶ") },
   /* 読み物ではないが、Google の OAuth 審査に URL を出す都合で索引に持つ */
   "/privacy": { listed: true, pages: () => one("/privacy", "プライバシーポリシー") },
+  /* 特商法の表記（#1469）。**索引に出さない**（面も `robots: index: false`）。法が求めるのは表示で、
+     Stripe の審査が見るのは足もとのリンク。本名を検索で引けるようにする理由は無い */
+  "/tokushoho": { listed: false, pages: () => one("/tokushoho", "特定商取引法に基づく表記") },
   /* ここから下の道具は、索引に出さない（R-25。面も自分で `robots: index: false` を言っている） */
   "/design": { listed: false, pages: () => one("/design", "デザインの見本") },
   "/me": { listed: false, pages: () => one("/me", "じぶんのこと") },

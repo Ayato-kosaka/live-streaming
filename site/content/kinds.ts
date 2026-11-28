@@ -58,6 +58,7 @@ export const KINDS = [
   { route: "/updates", kind: "島をなおしたところ", entrance: "やってほしいこと", state: "現行" },
   { route: "/all", kind: "索引", entrance: "建物の外", state: "現行" },
   { route: "/privacy", kind: "決まりごと", entrance: "建物の外", state: "現行" },
+  { route: "/tokushoho", kind: "決まりごと（特商法の表記）", entrance: "建物の外", state: "現行" },
   { route: "/design", kind: "道具（部品の見本）", entrance: "建物の外", state: "現行" },
   { route: "/me", kind: "道具（自分のこと）", entrance: "建物の外", state: "現行" },
   { route: "/me/desk", kind: "道具（机）", entrance: "建物の外", state: "現行" },
