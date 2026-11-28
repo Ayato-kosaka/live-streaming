@@ -15,7 +15,11 @@
  *   （month, period, opening, recap, newcomers, quiz, buzzwords, meigen, funny, fusen, guides, omake, letter, ending）
  *   - `recap[i].cards: [{img, caption}]` … 6分割の各コマに出す、あやと島カードの写真（1〜3枚。MR-14）
  *   - `quiz[i].card: {img} | null`        … 問いと一緒に大きく出す写真（MR-15）
- *   - `fusen: {lead, categories:[{label,text,by,hearts,date,after,img}], grandPrix:{同じ形}}` … 付箋大賞（MR-19）
+ *   - `fusen: {lead, categories:[{label,text,by,hearts,date,after,img}]}` … 付箋大賞（MR-19。部門賞だけ。
+ *     11月までは `grandPrix:{同じ形}` があった。12月からは置かない）
+ *   - `buzzwords: {nominees:[{word,count,first,note}], grandPrix?}` … 流行語（MR-18）。全部を合わせて
+ *     件数で並べ、1位が大賞（`grandPrix` は省いてよい。在っても大賞を決めるのは件数）
+ *   - `funny: {categories:[…3まで], grandPrix:{winner,note}}` … おもしろ（MR-11。4選まで）
  *   `img` は tools/monthly_review/ からの相対パス。長い辺 960px の JPEG に縮めて data URI で焼き込む。
  *   ファイルが無い写真は出さない（書き出しの終わりに「無い」と数えて出す）
  * - `2026-11.kinkin.json`  … 出席 `{denom, winners:[{name,streak,word}], others:[{name,d}], note}`
@@ -43,6 +47,8 @@ import { tmpdir } from "node:os";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, "../..");
 const MONTH = "2026-11";
+// 11月の月末配信のあとの指摘（docs/adr/0022）は 12月から効く。写した月で MONTH を変えれば、検査も新しい条になる
+const AFTER_NOV = MONTH >= "2026-12";
 const TEMPLATE = join(HERE, "202611.template.html");
 const CACHE = join(HERE, ".cache");
 const CASTLE = join(ROOT, "public/alert/themes/castle");
@@ -123,10 +129,15 @@ function validate(D) {
   (D.quiz || []).forEach((q, i) =>
     need(arr(q.choices) && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.choices.length, `quiz[${i}] の answer が choices の外`)
   );
-  need(D.buzzwords && arr(D.buzzwords.nominees) && D.buzzwords.grandPrix && D.buzzwords.grandPrix.word, "buzzwords{nominees[],grandPrix{word,note,first}}");
+  // 流行語は件数のランキング（MR-18）。nominees と grandPrix を合わせて件数で並べ、1位が大賞。grandPrix は省いてよい
+  const B = D.buzzwords || {};
+  const buzzAll = [...(arr(B.nominees) ? B.nominees : []), ...(B.grandPrix ? [B.grandPrix] : [])];
+  need(arr(B.nominees) && buzzAll.length > 0 && buzzAll.every((n) => n && n.word), "buzzwords{nominees[{word,count,first,note}],grandPrix?}");
+  need(B.grandPrix == null || B.grandPrix.word, "buzzwords.grandPrix は {word,count,first,note} か省く");
+  if (AFTER_NOV) need(buzzAll.every((n) => Number.isFinite(Number(n.count)) && n.count != null), "流行語は全部に件数（count）が要る（件数のランキング。MR-18）");
   need(arr(D.meigen), "meigen[]");
   need(D.funny && arr(D.funny.categories) && D.funny.grandPrix && D.funny.grandPrix.winner, "funny{categories[],grandPrix{winner,note}}");
-  need((D.funny?.categories || []).length <= 6, "おもしろコメントの部門賞は6まで（SKILL §6-2）");
+  need((D.funny?.categories || []).length <= (AFTER_NOV ? 3 : 6), AFTER_NOV ? "おもしろコメントは4選まで（部門賞3まで＋グランプリ1。MR-11）" : "おもしろコメントの部門賞は6まで");
   need(D.guides && arr(D.guides.rows), "guides{lead,rows[]}");
   need(arr(D.omake), "omake[]");
   const T = D.tips || {};
@@ -143,7 +154,9 @@ function validate(D) {
     const okNote = (f) => f && f.label && f.text && (f.hearts == null || Number.isFinite(Number(f.hearts)));
     need(arr(F.categories) && F.categories.every(okNote), "fusen.categories[]{label,text,by,hearts,date,after,img}");
     need((F.categories || []).length <= 5, "付箋大賞の部門賞は5まで（MR-11）");
-    need(F.grandPrix == null || okNote(F.grandPrix), "fusen.grandPrix{label,text,by,hearts,date,after,img}");
+    // 付箋大賞は部門賞だけ（MR-19）。grandPrix は必須にしない。12月からは置かない
+    if (AFTER_NOV) need(F.grandPrix == null, "付箋大賞は大賞を置かない（部門賞だけ。MR-19）。fusen.grandPrix を外す");
+    else need(F.grandPrix == null || okNote(F.grandPrix), "fusen.grandPrix{label,text,by,hearts,date,after,img}");
   }
   // 見せる名前は「あやと島案内鳥」。画面にも署名にも中の名前を書かない
   const blob = JSON.stringify(D);

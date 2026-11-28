@@ -1010,7 +1010,7 @@
         { key: "attend", label: "今月の出席日数", short: "出席日数" },
         { key: "kinkin", label: "皆勤賞" },
         { key: "new", label: "はじめまして" },
-        { key: "quiz", label: "どの配信でしょうクイズ", short: "クイズ" },
+        { key: "quiz", label: "おぼえてるかなクイズ", short: "クイズ" },
         { key: "buzz", label: "流行語大賞" },
         { key: "meigen", label: "名言・いい話アワード", short: "名言" },
         { key: "funny", label: "おもしろコメント大賞", short: "おもしろ" },
@@ -1287,13 +1287,13 @@
         });
       }
 
-      /* ⑤ どの配信でしょうクイズ: 1問1面。step0 問題（カードの写真があれば大きく）/ step1 選択肢 / step2 正解 */
+      /* ⑤ おぼえてるかなクイズ（MR-15。配信の題を当てる問いではないので、名前に「配信」を出さない）: 1問1面。step0 問題（カードの写真があれば大きく）/ step1 選択肢 / step2 正解 */
       function renderQuiz(qi) {
         const q = D.quiz[qi];
         const abc = ["A", "B", "C", "D"];
         const photo = q.card && imgOf(q.card.img);
         return `
-          ${head(tagOf("quiz", 0, 1, `Q${qi + 1} / ${D.quiz.length}`), "どの配信でしょうクイズ")}
+          ${head(tagOf("quiz", 0, 1, `Q${qi + 1} / ${D.quiz.length}`), "おぼえてるかなクイズ")}
           <div class="body"><div class="panel quiz" ${photo ? `data-at="1:after"` : ""}>
             ${pipoOn("peek")}
             <div class="quiz-q" data-step="0">
@@ -1316,51 +1316,71 @@
           </div></div>`;
       }
 
-      /* ⑥ 流行語大賞: ノミネート（2列・6つまで）を1つずつ大写し → 発表。
+      /* ⑥ 流行語大賞（MR-18）: 件数の多い順のランキング。1位が大賞。
+         中身は `nominees`（と、あれば `grandPrix`）を**合わせて件数で並べる**。`grandPrix` は無くてよく、
+         在っても大賞を決めるのは件数（1位）。同じ件数は同じ順位。
+         2位以下の一覧（1列・1面 12 行まで）を、下の順位から1件ずつ大写し → ドラムロール → 1位を大賞（紙吹雪）。
          `first` は道具の「初出の日」。**期間より前から在る語は null** で、そのときは
-         「◯◯から」を出さずに今月の件数だけ出す（件数は個人別ではないので出してよい。MR-18） */
+         「◯◯から」を出さずに今月の件数だけ出す（件数は個人別ではないので出してよい） */
       function buzzWhen(n) {
         const parts = [];
         if (n.first) parts.push(`<span class="pill">${e(n.first)} から</span>`);
         if (n.count != null) parts.push(`<span class="pill gold">今月 ${e(n.count)}件</span>`);
         return parts.join("");
       }
-      const BUZZ_PAGES = split(D.buzzwords.nominees, 6);
+      const BUZZ_ALL = (() => {
+        const B = D.buzzwords || {};
+        const list = [...(B.nominees || [])];
+        if (B.grandPrix && B.grandPrix.word && !list.some((n) => n.word === B.grandPrix.word)) list.push({ ...B.grandPrix, gp: true });
+        const cnt = (n) => (Number.isFinite(Number(n.count)) && n.count != null ? Number(n.count) : -1);
+        // 件数の多い順。同じ件数なら、中身で大賞と書かれた語を上に、そのあとは中身の並びのまま
+        const rows = list.map((n, i) => ({ n, i })).sort((a, b) => cnt(b.n) - cnt(a.n) || (b.n.gp ? 1 : 0) - (a.n.gp ? 1 : 0) || a.i - b.i).map(({ n }) => n);
+        return rows.map((n, k) => ({ ...n, rank: 1 + rows.filter((m) => cnt(m) > cnt(n)).length, top: k === 0 }));
+      })();
+      const BUZZ_WIN = BUZZ_ALL.filter((n) => n.rank === 1);
+      const BUZZ_LOW = BUZZ_ALL.filter((n) => n.rank !== 1);
+      const BUZZ_PAGES = BUZZ_LOW.length ? split(BUZZ_LOW, PER_SCREEN) : [];
       function buzzScene(i) {
+        const rows = BUZZ_PAGES[i];
         return spotScene({
-          items: BUZZ_PAGES[i],
+          items: rows,
+          // 一覧は上の順位から並べ、大写しは下の順位から上がっていく（投げ銭の4位以下と同じ）
+          order: rows.map((_, j) => rows.length - 1 - j),
           small: (n) => `
-            <div class="sc bw">
-              <div class="word">${e(n.word)}</div>
-              <div class="who">${buzzWhen(n)}</div>
+            <div class="row" data-row>
+              <span class="rk">${n.rank}位</span>
+              <span class="nm fit">${e(n.word)}</span>
+              ${n.count != null ? `<span class="yen">${e(n.count)}件</span>` : ""}
             </div>`,
           big: (n) => `
             <div class="big-card">
-              <div class="b-top" style="justify-content:center"><span class="pill red">ノミネート</span>${buzzWhen(n)}</div>
+              <div class="b-top" style="justify-content:center"><span class="pill red">第${n.rank}位</span>${buzzWhen(n)}</div>
               <div class="b-word">${e(n.word)}</div>
-              <div class="b-body sub">${e(n.note)}</div>
+              ${n.note ? `<div class="b-body sub">${e(n.note)}</div>` : ""}
             </div>`,
           wrap: (items) => `
-            ${head(tagOf("buzz", i, BUZZ_PAGES.length), "今月の流行語大賞")}
+            ${head(tagOf("buzz", BUZZ_PAGES.length - 1 - i, BUZZ_PAGES.length, "ランキング"), "今月の流行語大賞")}
             <div class="body"><div class="panel">
               ${pipoOn("sit")}
-              <p class="lead" data-step="0">ノミネート</p>
-              <div class="g2" data-step="0">${items}</div>
+              <p class="lead" data-step="0">今月よく出たことば（第${rows[0].rank}位〜第${rows[rows.length - 1].rank}位）</p>
+              <div class="list" data-step="0">${items}</div>
             </div></div>`,
         });
       }
       function renderBuzzWinner() {
-        const B = D.buzzwords;
         return `
-          ${head(tagOf("buzz", 0, 1, "大賞"), "今月の流行語大賞")}
+          ${head(tagOf("buzz", 0, 1, "第1位"), "今月の流行語大賞")}
           <div class="body"><div class="panel">
             ${pipoOn("cheer")}
-            <div class="drum" data-step="0" data-until="0">大賞は・・・・・・</div>
+            <div class="drum" data-step="0" data-until="0">第1位は・・・・・・</div>
             <div class="win" data-step="1" data-hold>
               <span class="pill red prize">${YEAR}年${e(D.month)} 流行語大賞</span>
-              <div class="big">${e(B.grandPrix.word)}</div>
-              <div class="who" style="display:flex;margin:0 0 14px">${buzzWhen(B.grandPrix)}</div>
-              <div class="note">${e(B.grandPrix.note)}</div>
+              ${BUZZ_WIN.map(
+                (w) => `
+              <div class="big">${e(w.word)}</div>
+              <div class="who" style="display:flex;margin:0 0 14px">${buzzWhen(w)}</div>
+              ${w.note ? `<div class="note">${e(w.note)}</div>` : ""}`
+              ).join("")}
             </div>
           </div></div>`;
       }
@@ -1410,7 +1430,8 @@
           </div></div>`;
       }
 
-      /* ⑨ 付箋大賞（MR-19）: 部門賞を1枚ずつ大写し → 大賞（紙吹雪）。
+      /* ⑨ 付箋大賞（MR-19）: 部門賞を1枚ずつ大写しして、一覧に戻して終わる。大賞は置かない。
+         （`grandPrix` が中身に在る月だけ、最後に大賞の面を出す。11月まではこの形だった）
          1件ごとに 付箋の本文（原文）・貼った人・ハート・そのあと。「そのあと」は2押し目 */
       const FUSEN = D.fusen || { categories: [] };
       const FUSEN_CATS = FUSEN.categories || [];
@@ -1667,8 +1688,9 @@
       push("kinkin", kinkinScene());
       NEW_PAGES.forEach((_, i) => push("new", newcomersScene(i)));
       D.quiz.forEach((_, i) => push("quiz", { total: 2, render: () => renderQuiz(i) }));
-      BUZZ_PAGES.forEach((_, i) => push("buzz", buzzScene(i)));
-      push("buzz", { total: 1, render: renderBuzzWinner, confettiAt: 1 });
+      // 面が2枚以上になっても、下の順位の面から出す（投げ銭と同じ。最後に1位）
+      BUZZ_PAGES.map((_, i) => i).reverse().forEach((i) => push("buzz", buzzScene(i)));
+      if (BUZZ_WIN.length) push("buzz", { total: 1, render: renderBuzzWinner, confettiAt: 1 });
       quoteListScenes("meigen", "名言・いい話アワード", D.meigen, "wait", () => null).forEach((s) => push("meigen", s));
       quoteListScenes("funny", "おもしろコメント大賞　部門賞", D.funny.categories, "jump", (o) => o.label).forEach((s) => push("funny", s));
       push("funny", { total: 1, render: renderFunnyGP, confettiAt: 1, confettiBig: true });
