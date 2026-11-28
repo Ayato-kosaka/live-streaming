@@ -5,7 +5,13 @@
  "ec2_dir": "/home/ubuntu/chatgpt/india-street-food",
  "model": "bulgaria/sofia:food-shopska-salata",
  "dish_size": 600,
- "dishes": {},
+ "dishes": {
+  "bun-maska-irani-chai": {
+   "v": 2,
+   "fix": "Put everything on exactly the same warm honey-colored wooden table as the reference image (NOT a marble table, NOT a white or grey stone surface). ",
+   "why": "1回目は大理石の卓に描けて、ほかの99品と卓の色がそろわなかった"
+  }
+ },
  "cover": {
   "v": 1,
   "people": [

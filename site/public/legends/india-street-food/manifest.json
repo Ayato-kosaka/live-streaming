@@ -249,10 +249,11 @@
    "h": 600,
    "alt": "ブンマスカとイラニ・チャイ",
    "kind": "ai",
-   "job": "food-bun-maska-irani-chai",
-   "v": 1,
-   "prompt_sha": "ebcebf1348",
-   "drawn": "2026-11-28"
+   "job": "food-bun-maska-irani-chai2",
+   "v": 2,
+   "prompt_sha": "e79e30a8bc",
+   "drawn": "2026-11-28",
+   "why": "1回目は大理石の卓に描けて、ほかの99品と卓の色がそろわなかった"
   },
   "keema-pav": {
    "src": "/legends/india-street-food/dishes/keema-pav.webp",
