@@ -108,6 +108,10 @@ import {
   handleTip,
   islandYenOf,
 } from "./tip";
+/* 1時間ごとの Stripe との照合（決定の記録 0023）。**書く道は `tip.ts` の
+   `recordPaid` 1本**で、ここは定期実行の取り付けだけ（字を整える `clean` を渡す）。 */
+import {reconcileTips} from "./tipReconcile";
+import {onSchedule} from "firebase-functions/v2/scheduler";
 
 if (admin.apps.length === 0) admin.initializeApp();
 const db = admin.firestore();
@@ -2779,7 +2783,8 @@ export const islandApi = onRequest(
          中身は `tip.ts`。ここは取り付けだけ。扱ったら true。
          **Stripe の知らせは生の本文（`req.rawBody`）で確かめる**ので、
          JSON にした `body` とは別に渡す。戻り先は来たホストから決める
-         （知らないホストなら正の URL。向こうの `originOf`）。 */
+         （知らないホストなら正の URL。向こうの `originOf`）。
+         `query` は `GET /tip/status` の `session` だけが読む。 */
       if (
         await handleTip(
           {
@@ -2787,6 +2792,7 @@ export const islandApi = onRequest(
             path,
             auth: req.headers.authorization,
             body,
+            query: (req.query ?? {}) as Json,
             rawBody: req.rawBody,
             signature: String(req.headers["stripe-signature"] ?? ""),
             host: String(
@@ -4944,5 +4950,31 @@ export const islandApi = onRequest(
       });
       res.status(500).json({error: "internal"});
     }
+  },
+);
+
+/**
+ * 島の投げ銭を、1時間ごとに Stripe と突き合わせる（決定の記録 0023）。
+ *
+ * 中身は `tipReconcile.ts`。**知らせ（Webhook）だけに頼らない**ための2本目の道で、
+ * 知らせが届かなかった1件を、知らせと同じ1本（`recordPaid`）で書く。
+ * 結果は `islandFundHealth/tipReconcile` の札に置き、`python/tip_watch.py` が
+ * issue に映す。
+ *
+ * **Functions の定期実行に置いた理由**: 書く道と Stripe の鍵が、知らせを受ける
+ * 口と同じ箱の中で済む。GitHub Actions の定時実行は、このリポジトリでは何時間も
+ * 遅れて走る（`.github/workflows/bake_down.yml` の頭）。
+ *
+ * 分を 17 にずらしてあるのは、ちょうどの時刻に集まる定時実行を避けるため。
+ */
+export const tipReconcile = onSchedule(
+  {
+    schedule: "17 * * * *",
+    timeZone: "Asia/Tokyo",
+    region: "us-central1",
+    timeoutSeconds: 300,
+  },
+  async () => {
+    await reconcileTips({clean});
   },
 );

@@ -383,7 +383,7 @@ YouTube を100人ぶん引き直す**ので、すぐ前の `channel_alias` に�
 | その日の出来事 | Firestore `islandStreamEvent` | あやと（種入れ・動画を結ぶ口） | 机の「配信」・写真を貼る先・カード | 種は Git の企画から入れ直せる。**結んだ動画は戻らない**。採らなかった視聴者さんの提案が `hidden` のまま3件入っている（人の字） |
 | 島の見え方の設定 | Firestore `islandUsers` | 本人（島での見え方を保存する口） | 島の状態が返す `residents` | 本人が入れ直せる |
 | どねID とチャンネルの対応 | Firestore `islandDonors` | 毎朝の種＋あやとが手で結ぶ | 投げ銭台帳の `channelId` | **手で結んだぶんは戻らない** |
-| 島で受けた投げ銭 | Firestore `islandSiteTips`（決定の記録 0017・#1405） | Stripe の知らせを受ける口だけ（`functions/src/islandApi.ts`） | 投げ銭台帳・アラートの1枚・貯金箱・机の履歴と内訳（`GET /fund/feed`・`/fund/desk`）・キャラクターの洗い出しの今日のぶん（`python/admin/characters_gap.py`） | 額と時刻は Stripe に残る。**メッセージは Stripe の `metadata` にも写すので戻る** |
+| 島で受けた投げ銭 | Firestore `islandSiteTips`（決定の記録 0017・#1405） | `functions/src/tip.ts` の `recordPaid` 1本（呼ぶのは Stripe の知らせ・`GET /tip/status`・1時間ごとの照合。決定の記録 0023）と、返金・払い戻し請求の知らせ（`status` だけ） | 投げ銭台帳・アラートの1枚・貯金箱・机の履歴と内訳（`GET /fund/feed`・`/fund/desk`）・キャラクターの洗い出しの今日のぶん（`python/admin/characters_gap.py`） | 額と時刻は Stripe に残る。**メッセージは Stripe の `metadata` にも写すので戻る** |
 | 手で書くコンテンツ | Git `site/content/*.ts` | 人（レビューあり） | 島の全ページ | Git に履歴がある |
 | **スタンプに乗せることば** | Firestore `islandStampLine.lines` | 本人（`POST /stampline/mine`）だった。**2026-10-14 に口を閉じた**（#860）。いまは管理の道具（`python/admin/stamp_line_*.py`）だけ | LINE スタンプを作るとき（2026-10-13 に申請済み。公開の面には出さない） | **戻らない。** 人の字。**閉じたあとも記録として残す** |
 | ~~いまいる場所・書き置き~~ | ~~Firestore `island/state.current`~~ | — | — | **読む面も書く口も無い**（#1278・#1281）。居場所は滞在の表（`site/content/stays.ts`）。書類には古い字が残っている。書く道も #1389 で無くなる |
@@ -1208,8 +1208,11 @@ YouTube の `event_id` が Base64 風で `/` を含みうるから。
 
 **`islandSiteTips/{checkoutSessionId}`** — 島で受けた投げ銭（決定の記録 0017・#1405）
 
-**Stripe の知らせ（`checkout.session.completed`）を受けた口だけが書く。** 書類IDは
-Stripe の Checkout Session の ID なので、**同じ知らせが2回届いても1件のまま**。
+**書くのは `functions/src/tip.ts` の `recordPaid` 1本**（決定の記録 0023）。呼ぶのは3か所——
+Stripe の知らせ（`checkout.session.completed` の払い済み・`checkout.session.async_payment_succeeded`）、
+払った本人の確かめ（`GET /tip/status`）、1時間ごとの照合（`functions/src/tipReconcile.ts`）。
+3つとも同じ取引に入る。書類IDは Stripe の Checkout Session の ID なので、
+**どの道から何回来ても1件のまま**（豚にも1回だけ足す）。
 毎晩 `python/island_tips.py` がここを読み、`islandTips`（`source: island`）へ畳む。
 台帳の書き手は `island_tips.py` の1本のまま。
 
@@ -1225,7 +1228,8 @@ Stripe の Checkout Session の ID なので、**同じ知らせが2回届いて
 | `paidAt` | number | 払い終わった時刻（ミリ秒。Stripe の `created`） |
 | `paymentIntentId` | string | Stripe の支払いの ID（返金・払い戻し請求を引くため） |
 | `settlementAmount` | number \| null | 手数料を引いた額（Stripe の `balance_transaction.net`）。引けなければ null |
-| `status` | string | `paid` / `refunded` / `disputed` |
+| `status` | string | `paid` / `refunded` / `disputed`。**払われていない支払い（後から確定する支払いのまだ・落ちた）の行は作らない** |
+| `via` | string | どの道で書いたか。`webhook`（知らせ）/ `status`（払った本人の確かめが先に書いた）/ `reconcile`（照合。**知らせが届かなかった**。アラートもチャットも鳴らしていない）。2026-11-28 より前の行には無い（知らせで書いたもの） |
 | `createdAt` / `updatedAt` | string | ISO8601 |
 
 **ルール: 読みも書きも閉じる**（`islandTips` と同じ）。書くのは Admin SDK だけ。
@@ -1372,20 +1376,40 @@ Functions から BigQuery は引けないので、`python/doneru_ledger.py` が�
 目標が島から消える。** 消す口（`DELETE /fund/goals/{from}`）が在るのは
 そのため。
 
-**`islandFundHealth/{last, donations, superchatText}`** — 毎晩の札
+**`islandFundHealth/{last, donations, superchatText, tipReconcile}`** — 毎晩の札と、照合の札
 
 | 書類 | 書くもの | 何を言う札か |
 | --- | --- | --- |
 | `last` | `python/fund_daily.py` | 掃除が通ったか |
 | `donations` | `python/doneru_ledger.py` | ドネの写しが**いつまで**入っているか（`okDay` `count` `yen`）。**画面が内訳を出してよいかは、ここで決まる** |
 | `superchatText` | `python/superchat_text.py` | 本文をあとから何件足したか |
+| `tipReconcile` | `functions/src/tipReconcile.ts`（定期実行。毎時） | 島の投げ銭を Stripe と突き合わせた結果（決定の記録 0023）。下の表 |
 
-**この3本に書ける道は2つだけ。** 画面（`/me/desk` の「貯金箱」→
+**`last`・`donations`・`superchatText` の3本に書ける道は2つだけ。** 画面（`/me/desk` の「貯金箱」→
 `functions/src/fundDesk.ts`）と、GitHub Actions（`python/admin/fund_add.py`）。
 **書類IDの式は `python/fund_box.py` が正で、TypeScript 側はその写し。**
 ずれていないことは `functions/selftest/fund_docid_selftest.mjs` が
 毎 PR で突き合わせる（同じ入力を両方に食わせて、1文字でも違えば落ちる）。
 口の一覧は [`island-api.md`](./island-api.md) の 1.1。
+
+**`islandFundHealth/tipReconcile`** — 島の投げ銭の照合の札（決定の記録 0023）
+
+**書くのは照合（`functions/src/tipReconcile.ts`）だけ。毎回まるごと置き換える。** 読むのは
+`python/tip_watch.py`（`.github/workflows/tip_watch.yml`）だけで、中身を issue 1本に映す。
+**数と Stripe の ID の頭（16字）と、何が食い違ったかの名前だけ**を持つ（issue は公開）。
+
+| 項目 | 型 | 中身 |
+| --- | --- | --- |
+| `checkedAt` | string | 照合した時刻（ISO8601）。3時間より古ければ `tip_watch` が「止まっている」と issue に出す |
+| `ok` / `why` | boolean / string | 窓の中を全部見られたか。見られなかった理由は `no-key`・`stripe`・`truncated` |
+| `livemode` | boolean | 照合した鍵が本番（`sk_live_`）か |
+| `windowDays` | number | 遡った日数（Session を作った日で数える） |
+| `sessions` / `fresh` | number | 窓の中の島の払い済み Session の数 / 記録が無いが払って30分より新しく、触らなかった数 |
+| `recoveredNow` / `recoveredCount` / `recovered` | number / number / string[] | この回に照合が書いた数 / 窓の中で `via: reconcile` の数と ID の頭（20件まで） |
+| `mismatchedCount` / `mismatched` | number / `{id, what}[]` | 額（`amount`）・本番かどうか（`livemode`）・返金の状態（`status`）が食い違う数と中身。**直していない** |
+| `unfixableCount` / `unfixable` | number / `{id, what}[]` | 書けなかった数と中身（`fields` 島の印はあるが欄が欠けている・`write` 書くのがしくじった） |
+
+**ルール: 読みも書きも閉じる**（`islandFundHealth` のほかの札と同じ）。書くのは Admin SDK だけ。
 
 **`islandFundConfig/tip`** — 島の投げ銭の設定（決定の記録 0017・#1405）
 
