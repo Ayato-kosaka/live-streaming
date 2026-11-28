@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { readySignIn, useAuth } from "@/lib/auth";
-import { SignInWarn } from "@/components/live/SignIn";
+import { ChannelFix, SignInWarn } from "@/components/live/SignIn";
 import { Gull } from "@/components/island/Guide";
 import Phrase from "@/components/ui/Phrase";
 
@@ -61,16 +61,17 @@ export function TipSignIn() {
   );
 }
 
-/** ② 入っているが、チャンネルが結ばれていない（口の 403 もここ） */
+/**
+ * ② 入っているが、チャンネルが結ばれていない（口の 403 もここ）。
+ *
+ * **文とボタンは、結べなかった理由ごとに分ける**（`components/live/SignIn.tsx` の `ChannelFix`。#1469）。
+ * 前はどの理由でも「見つからなかった」1枚で、ボタンは同じ要求を出し直すだけだった。
+ * 同意画面で YouTube のチェックを外した人は、何度押しても同じところへ戻っていた。
+ */
 export function TipNoChannel({ name }: { name: string }) {
   return (
     <section className="panel paper tip-paper">
-      <h2>チャンネルで入りなおそう</h2>
-      <p className="tip-lead">
-        いまの <b>{name}</b> には、
-        <Phrase parts={["YouTube のチャンネルが", "見つからなかった。", "アラートに名前を出す", "チャンネルを選んで、", "入りなおしてね。"]} />
-      </p>
-      <GoSignIn label="チャンネルを選んで入りなおす" />
+      <ChannelFix name={name} />
     </section>
   );
 }
