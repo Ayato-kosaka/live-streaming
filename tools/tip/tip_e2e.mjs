@@ -676,8 +676,31 @@ async function captchaShown(page) {
     if (!/captcha/i.test(f.url())) continue;
     try {
       const el = await f.frameElement();
-      const bb = await el.boundingBox();
-      if (bb && bb.width > 100 && bb.height > 100 && (await el.isVisible())) return true;
+      /* **人の目に見えているか**で決める。支払いの画面は見えない hCaptcha の枠を、大きさを持ったまま
+         画面の外・不透明度 0 で置いている（2026-11-28 の回は、これを「出た」と読んで払う前に止まった。
+         録画には問いが1度も写っていない）。画面の中にあって、祖先ぜんぶの不透明度の積が 0.1 を超えるときだけ */
+      const seen = await el.evaluate((e) => {
+        const r = e.getBoundingClientRect();
+        if (r.width < 100 || r.height < 100) return null;
+        if (r.bottom <= 0 || r.right <= 0 || r.top >= innerHeight || r.left >= innerWidth) return null;
+        let o = 1;
+        for (let x = e; x && x.nodeType === 1; x = x.parentElement) {
+          const cs = getComputedStyle(x);
+          if (cs.display === "none" || cs.visibility === "hidden") return null;
+          o *= parseFloat(cs.opacity || "1");
+        }
+        return o > 0.1 ? `${Math.round(r.width)}x${Math.round(r.height)}` : null;
+      });
+      if (seen) {
+        let host = "";
+        try {
+          host = new URL(f.url()).hostname;
+        } catch {
+          /* about:blank */
+        }
+        result.notes.push(`CAPTCHA の枠が見えた: ${host} ${seen}`);
+        return true;
+      }
     } catch {
       /* 枠が消えた */
     }
@@ -808,7 +831,10 @@ async function payOnStripe(page, email, shotBase, leave = null) {
     5000
   );
   if (!submit) return failed("no-submit");
-  if (await captchaShown(page)) return { outcome: "captcha" };
+  if (await captchaShown(page)) {
+    await page.screenshot({ path: `${shotBase}-captcha.png` }).catch(() => null);
+    return { outcome: "captcha" };
+  }
   await page.screenshot({ path: `${shotBase}-stripe.png` }).catch(() => null);
   const t0 = Date.now();
   await submit.click();
