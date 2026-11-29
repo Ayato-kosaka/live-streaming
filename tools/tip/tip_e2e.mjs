@@ -39,8 +39,12 @@
  *    - 払った直後にタブを閉じる（戻り先を開かせない）→ あとで `GET /tip/status` が `recorded` を返すまでの秒と、書いた道（`via`）
  *    - でたらめの `session` を付けた戻り先 → 届いたと出ない（口は 404）
  *    - 別の試しの人の `session` → 届いたと出ない（口は 404。払った本人には `recorded`）
- * 8. 回したあとの数を、1 と突き合わせる。テストの1枚の `seq` は払えた回数ぶん増えているはず
- * 9. **片づけはいつも**（落ちても）: 試しの人（2人）の `islandUsers`・`islandHere`・1日の枠（`islandRate`）・
+ * 8. **本番の口の確かめ**（`TIP_E2E_LIVE_SMOKE=1`。ワークフローの入力 `live_smoke`。**既定は回さない**）:
+ *    印（`tipTest`）の**無い**試しの人をもう1人作り、`POST /tip/checkout` で支払い画面を1枚だけ作って、
+ *    **Session の ID の頭が `cs_live_` かだけを見る。** 画面は開かない・払わない（本番の Session は払わずに置けば24時間で切れる）。
+ *    ID も URL も印字しない（頭の字だけ）。本番の鍵に切り替えた日に、ふつうの人の支払い画面が本番になったことを見るため（決定の記録 0029）
+ * 9. 回したあとの数を、1 と突き合わせる。テストの1枚の `seq` は払えた回数ぶん増えているはず
+ * 10. **片づけはいつも**（落ちても）: 試しの人（2人。本番の口を見た回は3人）の `islandUsers`・`islandHere`・1日の枠（`islandRate`）・
  *    custom claim（`tipTest`）・Auth、足した印
  *
  * ## 支払いの画面の Session の ID
@@ -101,6 +105,8 @@ const admin = createRequire(join(root, "functions/package.json"))("firebase-admi
 
 const SITE = (process.env.TIP_E2E_SITE || "https://ayato-arigato.com").replace(/\/+$/, "");
 const OUT = process.env.TIP_E2E_OUT || "/tmp/tip-e2e";
+/** 本番の口の確かめ（上の 8）を回すか。**`1` のときだけ**（既定は回さない） */
+const LIVE_SMOKE = process.env.TIP_E2E_LIVE_SMOKE === "1";
 const PUB = join(OUT, "pub");
 const GHA = !!process.env.GITHUB_ACTIONS;
 
@@ -270,10 +276,15 @@ const MARK = "tipE2e";
  */
 const TIP_TEST_CLAIM = "tipTest";
 
-async function makeTester(uid) {
+/**
+ * 試しの人を1人作る。
+ * @param {string} uid uid（`tip-e2e-` で始める。前の回の片づけ損ねを拾えるように）
+ * @param {boolean} claim 試しの印（`tipTest`）を付けるか。**付けないのは本番の口の確かめ（上の 8）だけ**
+ */
+async function makeTester(uid, claim = true) {
   await auth.createUser({ uid, displayName: LABEL });
   /* **ID トークンを作る前に付ける**（印は、付けたあとに作られた ID トークンにだけ載る） */
-  await auth.setCustomUserClaims(uid, { [TIP_TEST_CLAIM]: true });
+  if (claim) await auth.setCustomUserClaims(uid, { [TIP_TEST_CLAIM]: true });
   const now = Date.now();
   /* **名前も顔も「出す」にしない**（`showName`・`showPhoto` が偽）。島の住人（`listResidents`）・
      いま島にいる人（`Here.tsx`）には、その2つのどちらかが真の人しか載らない。
@@ -450,21 +461,28 @@ const want = (page, yen, message) =>
  * 見つけたほうから IndexedDB へ移す）を置いてから開き直す。
  * トークンの引き替えは**面の上で**する（鍵がリファラで縛られていても通るように）
  */
+/** カスタムトークンを ID トークンに替える窓口。面の上（`signIn`）と、面を開かない本番の口の確かめ（`liveSmoke`）の2か所が使う */
+const SIGN_IN_URL = `https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=${API_KEY}`;
+
+/**
+ * カスタムトークンを ID トークンに替える。**面の上でも手元でも同じ1本**（`page.evaluate` に渡して面の上で回す）
+ * @param {{token: string, url: string}} a トークンと窓口
+ * @return {Promise<object>} `{ok, idToken, refreshToken, expiresIn}` か `{ok: false, status, code}`
+ */
+async function exchangeToken({ token, url }) {
+  const r = await fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ token, returnSecureToken: true }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.idToken) return { ok: false, status: r.status, code: String(j?.error?.message ?? "").slice(0, 40) };
+  return { ok: true, idToken: j.idToken, refreshToken: j.refreshToken, expiresIn: Number(j.expiresIn) || 3600 };
+}
+
 async function signIn(page, uid, token) {
   await page.goto(`${SITE}/tip`, { waitUntil: "domcontentloaded" });
-  const got = await page.evaluate(
-    async ({ token, key }) => {
-      const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=${key}`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ token, returnSecureToken: true }),
-      });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.idToken) return { ok: false, status: r.status, code: String(j?.error?.message ?? "").slice(0, 40) };
-      return { ok: true, idToken: j.idToken, refreshToken: j.refreshToken, expiresIn: Number(j.expiresIn) || 3600 };
-    },
-    { token, key: API_KEY }
-  );
+  const got = await page.evaluate(exchangeToken, { token, url: SIGN_IN_URL });
   if (!got.ok) throw new Error(`カスタムトークンを引き替えられない（${got.status} ${got.code.replace(/[^A-Z_ ]/g, "")}）`);
   mask(got.idToken);
   mask(got.refreshToken);
@@ -1326,6 +1344,48 @@ async function saveVideos(open) {
   }
 }
 
+/** 本番の口の確かめの合否の名前（表の行と、回さなかったときの控えで同じ字） */
+const LIVE_CHECK = "本番の口: 印の無い人の支払い画面が cs_live_（開かない・払わない）";
+
+/**
+ * 本番の口の確かめ（頭の 8）。印（`tipTest`）の無い試しの人で支払い画面を1枚作り、**Session の ID の頭だけ**を見る。
+ * 画面は開かない・払わない。ID・URL・トークンは見つけたその場で伏せ、印字するのは頭の字（`cs_live_`・`cs_test_`）だけ。
+ * **落ちても片づける**（試しの人と1日の枠）
+ */
+async function liveSmoke() {
+  const uidL = `tip-e2e-${randomBytes(6).toString("hex")}`;
+  mask(uidL);
+  const startedMs = Date.now();
+  try {
+    await makeTester(uidL, false);
+    const token = await auth.createCustomToken(uidL);
+    mask(token);
+    const got = await exchangeToken({ token, url: SIGN_IN_URL });
+    if (!got.ok) throw new Error(`カスタムトークンを引き替えられない（${got.status} ${got.code.replace(/[^A-Z_ ]/g, "")}）`);
+    mask(got.idToken);
+    mask(got.refreshToken);
+    /* 印が載っていれば、口はテストの鍵で作る（本番の口を見たことにならない） */
+    if (testerClaimed(got.idToken)) throw new Error(`印の無いはずの人の ID トークンに ${TIP_TEST_CLAIM} が載っている`);
+    const attempt = `live-smoke-${randomBytes(12).toString("hex")}`;
+    const co = await postJson("/island-api/tip/checkout", { yen: ROUNDS[0], message: "", attempt }, got.idToken);
+    const url = typeof co.body?.url === "string" ? co.body.url : "";
+    mask(url);
+    const cs = url.match(/\/(cs_(?:live|test)_[A-Za-z0-9]+)/)?.[1] ?? "";
+    mask(cs);
+    const head = cs.startsWith("cs_live_") ? "cs_live_" : cs.startsWith("cs_test_") ? "cs_test_" : null;
+    const err = typeof co.body?.error === "string" ? co.body.error.replace(/[^a-z ]/g, "").slice(0, 30) : null;
+    result.legs.live = { status: co.status, head, error: err };
+    check(LIVE_CHECK, co.status === 200 && head === "cs_live_", `${co.status} ${head ?? err ?? "ID が拾えない"}`);
+  } catch (e) {
+    result.legs.live = { status: null, head: null, error: why(e) };
+    check(LIVE_CHECK, false, why(e));
+  } finally {
+    const days = [...new Set([utcDay(startedMs), utcDay(Date.now())])];
+    await dropTester(uidL, days).catch((e) => result.notes.push(`本番の口を見た試しの人を消せなかった: ${why(e)}`));
+    check("本番の口を見た試しの人が残っていない（islandUsers・Auth）", await testerGone(uidL).catch(() => false));
+  }
+}
+
 const sec = (ms) => (typeof ms === "number" && Number.isFinite(ms) ? `${(ms / 1000).toFixed(2)}s` : "—");
 
 async function main() {
@@ -1870,6 +1930,10 @@ async function main() {
     if (uidB) await dropTester(uidB, days).catch((e) => result.notes.push(`2人目の試しの人を消せなかった: ${why(e)}`));
   }
 
+  /* ---- 本番の口（入力 live_smoke のときだけ。回す前と後の数え合わせの手前で、本番に何も書かないことも一緒に見る） ---- */
+  if (LIVE_SMOKE) await liveSmoke();
+  else result.notes.push("本番の口の確かめは回していない（入力 live_smoke が切ってある）");
+
   /* ---- 回す前と後 ---- */
   await sleep(3000);
   const after = await snapshot(owners);
@@ -1932,6 +1996,7 @@ function summary(code) {
   L.push(`| 支払いの画面の「戻る」 | ${g.cancel ? (g.cancel.link ? `届いた ${g.cancel.done ? "出た" : "出ない"}・入力が残った ${g.cancel.kept ? "はい" : "いいえ"}` : "戻るのリンクが無い") : "回していない"} |`);
   L.push(`| でたらめの session | ${g.fake ? `届いた ${g.fake.done ? "出た" : "出ない"}・紙 ${g.fake.views.join("→") || "—"}・口 ${g.fake.api}` : "回していない"} |`);
   L.push(`| 別の試しの人の session | ${g.other ? `届いた ${g.other.done ? "出た" : "出ない"}・紙 ${g.other.views.join("→") || "—"}・口 ${g.other.apiB}（本人 ${g.other.apiA} ${g.other.stateA ?? ""}）` : "回していない"} |`);
+  L.push(`| 本番の口（印の無い人の支払い画面。開かない・払わない） | ${g.live ? `口 ${g.live.status ?? "—"}・ID の頭 ${g.live.head ?? "—"}${g.live.error ? `・${g.live.error}` : ""}` : "回していない（入力 live_smoke）"} |`);
   if (result.urlShape) L.push("", `支払いの画面の URL の形: \`${result.urlShape}\``);
   L.push("");
   L.push("| 確かめ | 結果 | 中身 |");

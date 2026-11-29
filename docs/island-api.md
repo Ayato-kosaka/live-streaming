@@ -1021,7 +1021,7 @@ node functions/selftest/api_trust_selftest.mjs
 | 2 | Stripe の本番のダッシュボード | 本番の Webhook の宛先（`https://ayato-arigato.com/island-api/stripe/webhook`）に、知らせの種類5つ（下の表）を入れて作り、その秘密を控える。本番の支払い方法の設定を作る（決定の記録 0025） | テストの宛先は消さない（試しの人の知らせが来る） |
 | 3 | GitHub Secrets | 上の行を本番に入れ替える: `STRIPE_SECRET_KEY` に本番の鍵（`sk_live_…` か `rk_live_…`）、`STRIPE_WEBHOOK_SECRET` に段2の本番の宛先の秘密、`STRIPE_TIP_PMC` に本番の設定の ID（無ければ空） | — |
 | 4 | GitHub Actions | `Deploy Firebase Functions` を回す（`.env` は配るときにだけ書かれる） | ログの `::notice::` に、6つのうち空のものだけが出る |
-| 5 | GitHub Actions | `島の投げ銭を通しで確かめる`（`tip_e2e.yml`）を回す | 支払い画面が `cs_test_`・3回払えてテストのアラートに出る・本番の豚・`/fund`・台帳・本番のアラートが動かない |
+| 5 | GitHub Actions | `島の投げ銭を通しで確かめる`（`tip_e2e.yml`）を、入力 `live_smoke` を入れて回す | 支払い画面が `cs_test_`・3回払えてテストのアラートに出る・本番の豚・`/fund`・台帳・本番のアラートが動かない・**印の無い人の支払い画面が `cs_live_`**（下「本番で通して確かめる」） |
 | 6 | 本番 | 次の毎時17分のあと、照合の札（`islandFundHealth/tipReconcile`）を読む | `modes` が `["live","test"]`・`ok` が真 |
 
 戻すとき: 上の行にテストの3つを入れ直して（か、上の行を空にして）、段4から回す。
@@ -1170,6 +1170,11 @@ node functions/selftest/api_trust_selftest.mjs
 ID トークンに印が載らなかったとき・支払い画面が `cs_live_` だったときは、払わずに止まる。
 異常系（払った直後にタブを閉じる・支払いの画面で戻る・「払う」の連打・でたらめの `session`・よその人の `session`）も同じ回で数える。
 表は job summary、録画は枝 `review-media/tip-e2e`。
+
+**本番の口**（入力 `live_smoke`。**既定は切ってある**。本番の鍵に切り替えた日に入れる）: 印の**無い**試しの人をもう1人作り、
+`POST /tip/checkout` で支払い画面を1枚だけ作って、**Session の ID の頭が `cs_live_` か**を見る。画面は開かない・払わない
+（本番の Session は払わずに置けば24時間で切れる。払われないので `islandSiteTips` にも照合にも入らない）。ID と URL は印字せず、頭の字だけを表に出す。
+試しの人は終わりに消す。上の行がまだテストの鍵なら `cs_test_` になり、この行は落ちる。
 
 **合格の線（5秒）は、払ってからアラートが出始めるまで**（面のログ `notificationDisplayed`。#1477）。高い段は名前の札が
 演出のあとに出る作り（札は4秒遅れて出る）なので、札が見えるまでは線にせず、表に控える。
