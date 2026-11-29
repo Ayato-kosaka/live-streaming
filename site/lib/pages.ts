@@ -35,6 +35,7 @@ import { DAY_PAGES, NORDIC_GUIDE_HREF, dayHref, dayName } from "@/content/nordic
 import { RECIPES } from "@/content/recipes";
 import { SITE } from "@/content/site";
 import { STREAM_TYPES } from "@/content/streamTypes";
+import { TIP_PLACE } from "@/content/tip";
 import { TRAVEL, TRAVEL_ARTICLES, TRAVEL_CITIES, TRAVEL_LABEL, TRAVEL_PLACES } from "@/content/travel";
 import { articleOf } from "@/content/travel/articles";
 import { LASTMOD } from "@/lib/lastmod";
@@ -168,7 +169,7 @@ const MEMBERS: Record<Route, Member> = {
   "/cards/import": { listed: false, pages: () => one("/cards/import", "写真をまとめて登録") },
   "/roulette": { listed: false, pages: () => one("/roulette", "ルーレット") },
   /* 島の投げ銭（#1405）。**公開するまで、島のどこからも繋がない**（面は `robots: index: false`） */
-  "/tip": { listed: false, pages: () => one("/tip", "あやとに投げ銭") },
+  "/tip": { listed: false, pages: () => one("/tip", TIP_PLACE) },
   /* `/next` と `/next/new` は #1277 で畳んだ（`/board` へ 301）。`/now` は #1278 で畳んだ（`/` へ 301）。
      `/nordic/photos` は #1279 で面を消した（`/cards` へ 301。`firebase.json`）。廃止予定の道は、もう無い */
 };

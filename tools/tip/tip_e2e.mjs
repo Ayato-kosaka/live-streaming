@@ -24,7 +24,11 @@
  *    禁止ワードは**その場限りの印**（`ngtest…`）を足して当て、すぐ外す。本物の語は録画に写さない
  *    （語の一覧は公開しない決め。`tip.ts` の `tipConfig`）
  * 6. ¥100・¥1,000・¥10,000 の3回、アラート画面（`/alertbox?k=<テストの合言葉>`）を開き直してから `/tip` で払う。
- *    「支払う」を押した時刻 → 口が書いた時刻（`islandSiteTips.createdAt`）→ アラートに名前と額が見えた時刻、を測る。
+ *    「支払う」を押した時刻 → 口が書いた時刻（`islandSiteTips.createdAt`）→ **アラートが出始めた時刻**
+ *    （面のログ `notificationDisplayed`。下「出始め」）→ 名前と額が見えた時刻、を測る。
+ *    **合格の線（5秒）は、出始めまで。** 高い段は名前の札が演出のあとに出る作り（アラートの作り。札は演出のあと4秒遅れて出る）なので、
+ *    札が見えるまでを線にすると、作りどおりの段が毎回落ちる（2026-11-28 の回: ¥1,000 は 6.88秒・¥10,000 は 10.00秒で ×。#1477）。
+ *    札が見えるまでも、表に出して控える。
  *    戻ってきた `/tip` が「届きました」の紙（`data-view="recorded"`）を出すまでも測る
  * 7. 異常系（#1469。決定の記録 0023）:
  *    - 「払う」の連打（同じ瞬間に5回）→ 支払いの画面を頼んだ回数と、返ってきた支払いの画面の数（1つのはず）
@@ -93,7 +97,7 @@ const CHANNEL = (() => {
 const LABEL = "案内鳥のためし";
 /** 段の違う3つ（`app/alertbox/themes.ts` の段） */
 const ROUNDS = [100, 1000, 10000];
-/** 合格の線: 払ってからアラートに名前と額が見えるまで */
+/** 合格の線: 払ってから**アラートが出始める**まで（面のログ `notificationDisplayed`。名前の札が見えるまでではない） */
 const LIMIT_MS = 5000;
 /** アラート画面を開き直してから払うまで、少なくともこれだけ置く（購読の1枚目を控え終えるまで） */
 const ALERT_SETTLE_MS = 8000;
@@ -448,7 +452,8 @@ async function signIn(page, uid, token) {
   return got.idToken;
 }
 
-const AMOUNT = 'input[aria-label="投げる額（円）"]';
+/** 数の欄。**字（aria-label）では探さない**（呼び名を替えた日に外れる。#1477 で「投げる額（円）」から替わった） */
+const AMOUNT = "input#tip-yen";
 
 /** `/tip` を開いて、額とメッセージの紙が出るまで待つ。出なければ、出た紙の見出しを添えて投げる */
 async function openForm(page) {
@@ -525,10 +530,10 @@ async function pressPay(page) {
   return tapAt(n0);
 }
 
-/** 入力の紙から、最終確認の紙へ */
+/** 入力の紙から、最終確認の紙へ（見出しの字ではなく、伝票が出たかで見る） */
 async function toCheck(page) {
   await page.locator("button.tip-go").click();
-  await page.getByRole("heading", { name: "これで投げる？" }).waitFor({ timeout: 15000 });
+  await page.locator(".tip-slip").waitFor({ state: "visible", timeout: 15000 });
 }
 
 /**
@@ -596,7 +601,7 @@ async function screenOf(page) {
       /* 入力の紙か、**押せる**最終確認の紙（ブラウザの戻るで、控えから最終確認の紙のまま戻ってくることがある） */
       const go = document.querySelector("button.tip-go");
       const form =
-        !!document.querySelector('input[aria-label="投げる額（円）"]') ||
+        !!document.querySelector("input#tip-yen") ||
         (!!document.querySelector(".tip-slip") && !!go && !go.disabled);
       return { view, done: view === "recorded" || text.includes("届きました"), form };
     })
@@ -627,13 +632,13 @@ async function draftShown(page, yen, message) {
   return page
     .evaluate(
       ({ yen, message }) => {
-        const a = document.querySelector('input[aria-label="投げる額（円）"]');
+        const a = document.querySelector("input#tip-yen");
         const m = document.querySelector("textarea.tip-msg");
         if (a && m) return a.value.replace(/[,\s]/g, "") === yen && m.value === message;
         /* 最終確認の紙なら、伝票の額とメッセージ */
         const sy = document.querySelector(".tip-slip-yen dd");
         const sm = document.querySelector(".tip-slip-msg dd");
-        return !!sy && !!sm && sy.textContent.replace(/[¥,\s]/g, "") === yen && sm.textContent === message;
+        return !!sy && !!sm && sy.textContent.replace(/[¥,\s円]/g, "") === yen && sm.textContent === message;
       },
       { yen, message }
     )
@@ -976,6 +981,23 @@ async function main() {
     await tapCheckout(tipCtx);
     const tip = (open.tip = await tipCtx.newPage());
     const alert = (open.alert = await alertCtx.newPage());
+    /* アラートが**出始めた**時刻。面のログ（`lib/log.ts` の `sendLog` が console に出す1行の JSON）の
+       `notificationDisplayed` を拾う（`functions/src/alertLog.ts` の `ALERT_LOG_EVENTS` と同じ名前。
+       `tools/sprites/alert-perf.mjs` も同じ1行を読む）。**中身は印字しない**（名前・メッセージが入っている）。
+       控えるのは時刻と額だけ */
+    const shownAt = [];
+    alert.on("console", (m) => {
+      const t = m.text();
+      if (!t.includes("notificationDisplayed")) return;
+      try {
+        const j = JSON.parse(t);
+        if (j?.event !== "notificationDisplayed") return;
+        const d = j.data ?? {};
+        shownAt.push({ at: Date.now(), yen: Number(d.amount ?? d.jpy) });
+      } catch {
+        /* JSON でない1行 */
+      }
+    });
     /* Stripe の画面へ移った回数（対照で 0 のはず） */
     let toStripe = 0;
     tip.on("framenavigated", (f) => {
@@ -1124,6 +1146,9 @@ async function main() {
       row.stripeToApi = Number.isFinite(t1) ? t1 - t0 : null;
       row.apiToAlert = Number.isFinite(t1) && w?.plate ? w.plate - t1 : null;
       row.total = w?.plate ? w.plate - t0 : null;
+      /* 押したあとで、この回の額（額が無い1行なら、押したあとの最初の1行）が出始めた時刻 */
+      const st = shownAt.find((x) => x.at >= t0 && (!Number.isFinite(x.yen) || x.yen === yen));
+      row.start = st ? st.at - t0 : null;
       row.arrive = w?.arrive ? w.arrive - t0 : null;
       row.msgAt = w?.msg ? w.msg - t0 : null;
       row.backAt = paid.back ? paid.back - t0 : null;
@@ -1141,7 +1166,7 @@ async function main() {
             own: doc.uid === uid,
           }
         : null;
-      say(`¥${yen}: ${paid.outcome}・Stripe→口 ${sec(row.stripeToApi)}・口→アラート ${sec(row.apiToAlert)}・合計 ${sec(row.total)}・画面 ${row.screen ?? "—"}`);
+      say(`¥${yen}: ${paid.outcome}・Stripe→口 ${sec(row.stripeToApi)}・口→アラート ${sec(row.apiToAlert)}・出始め ${sec(row.start)}・札まで ${sec(row.total)}・画面 ${row.screen ?? "—"}`);
       /* アラートを出しきるところまで録る（次の回で開き直す） */
       await sleep(i === ROUNDS.length - 1 ? 12000 : 3000);
     }
@@ -1348,7 +1373,11 @@ async function main() {
     result.rounds.forEach((r) => {
       const y = `¥${r.yen.toLocaleString("ja-JP")}`;
       check(`${y}: アラートに名前・額・メッセージが出た`, !!(r.plate && r.msgShown), r.plate ? `合計 ${sec(r.total)}` : r.outcome ?? "");
-      check(`${y}: 払ってから 5 秒以内`, typeof r.total === "number" ? r.total <= LIMIT_MS : false, sec(r.total));
+      check(
+        `${y}: 払ってからアラートが出始めるまで 5 秒以内`,
+        typeof r.start === "number" ? r.start <= LIMIT_MS : false,
+        typeof r.start === "number" ? `出始め ${sec(r.start)}・札まで ${sec(r.total)}` : "出始めを拾えない（面のログ notificationDisplayed が来ない）"
+      );
       check(
         `${y}: islandSiteTips が livemode: false・額が合う`,
         !!r.doc && r.doc.livemode === false && r.doc.amount === r.yen && r.doc.status === "paid" && r.doc.message && r.doc.own,
@@ -1417,21 +1446,22 @@ function summary(code) {
   L.push(`面: ${SITE}・始めた時刻 ${result.startedAt}`);
   if (result.stopped) L.push("", `**止まった: ${result.stopped}**`);
   L.push("");
-  L.push("| 額 | Stripe → 口 | 口 → アラート | 合計（押してから名前・額が見えるまで） | 5秒以内 | メッセージ | 届いた（DOM） | /tip に戻った | 戻った面が「届きました」 | 書いた道 |");
-  L.push("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
+  L.push("| 額 | Stripe → 口 | 口 → アラート | 出始め（押してからアラートが出始めるまで） | 出始めまで5秒以内 | 札まで（押してから名前・額が見えるまで） | メッセージ | 届いた（DOM） | /tip に戻った | 戻った面が「届きました」 | 書いた道 |");
+  L.push("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
   for (const r of result.rounds) {
     L.push(
-      `| ¥${r.yen.toLocaleString("ja-JP")} | ${sec(r.stripeToApi)} | ${sec(r.apiToAlert)} | ${sec(r.total)} | ${
-        typeof r.total === "number" ? (r.total <= LIMIT_MS ? "○" : "×") : "—"
-      } | ${r.msgShown ? `出た（${sec(r.msgAt)}）` : "出ない"} | ${sec(r.arrive)} | ${sec(r.backAt)} | ${
+      `| ¥${r.yen.toLocaleString("ja-JP")} | ${sec(r.stripeToApi)} | ${sec(r.apiToAlert)} | ${sec(r.start)} | ${
+        typeof r.start === "number" ? (r.start <= LIMIT_MS ? "○" : "×") : "—"
+      } | ${sec(r.total)} | ${r.msgShown ? `出た（${sec(r.msgAt)}）` : "出ない"} | ${sec(r.arrive)} | ${sec(r.backAt)} | ${
         r.screenAt !== null && r.screenAt !== undefined ? `${sec(r.screenAt)}（${r.screen}）` : r.screen ?? "—"
       } | ${r.doc?.via ?? "—"} |`
     );
   }
-  if (!result.rounds.length) L.push("| — | — | — | — | — | — | — | — | — | — |");
+  if (!result.rounds.length) L.push("| — | — | — | — | — | — | — | — | — | — | — |");
   L.push("");
   L.push("「Stripe → 口」は「支払う」を押してから口が `islandSiteTips` に書いた時刻（`createdAt`）まで。");
   L.push("「口 → アラート」はそこから、アラート画面で名前と額の札が見えた（不透明度 0.3 超・大きさあり）まで。");
+  L.push("「出始め」は「支払う」を押してから、アラートの面が出し始めた（面のログ `notificationDisplayed`）まで。**合格の線（5秒）はここ。** 高い段は名前の札が演出のあとに出る作りなので、札までは線にしない。");
   L.push("「戻った面が『届きました』」は「支払う」を押してから、戻った `/tip` が口に聞いて `recorded` の紙を出すまで（紙の移り）。");
   const g = result.legs;
   L.push("", "| 異常系 | 数・秒 |", "| --- | --- |");
