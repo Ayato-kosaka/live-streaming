@@ -1390,6 +1390,53 @@
   color: var(--ink-2);
 }
 
+/* 応援所の「困ったとき」（`components/live/TipHelp.tsx`。#1480）。
+   上にみんなの質問（公開の付箋）、下に「あやとにだけ送る」（非公開の付箋）。 */
+.th { display: grid; gap: var(--sp-4); }
+.th-h { margin: 0; font-size: var(--fs-h3); font-weight: 900; }
+/* あやとにだけ送る（`AskPrivate.tsx`）。**公開の付箋の書く欄（`.nt-write` の黄色い紙）と
+   別の紙にする。** 同じ紙だと、どちらに書けば板に出るのかを字だけで読み分けることになる
+   （あやと 2026-09-30「見た目も同じで使い分けがわかりにくいね」と同じ穴）。手紙の水色。 */
+.ap {
+  position: relative;
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-5) var(--sp-4) var(--sp-4);
+  border-radius: 9px;
+  background: linear-gradient(#eef6ff, #e0edfa);
+  box-shadow: 2px 4px 3px rgba(40, 70, 120, 0.16);
+  color: var(--ink);
+}
+@media (min-width: 720px) {
+  .ap { max-width: 34em; }
+}
+.ap-h { margin: 0; font-size: var(--fs-h3); font-weight: 900; }
+.ap > .muted { margin: 0; }
+.ap-no {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: var(--fs-note);
+  font-weight: 800;
+  color: var(--accent-ink);
+}
+/* 添える手がかり。**押せるのは行ぜんぶ**（48px）。小さい四角だけを狙わせない */
+.ap-env {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  min-height: 48px;
+  font-size: var(--fs-note);
+  font-weight: 800;
+  cursor: pointer;
+}
+.ap-env input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; }
+.ap-env i { display: block; font-style: normal; font-weight: 700; color: var(--ink-2); }
+/* 罠の欄。**画面の外に置く**（`display: none` だと、欄を読まない機械が素通りする） */
+.ap-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.ap-done .nt-open { justify-self: start; margin-top: 0; }
+
 /* 畳んである書く欄を開く（`.nt-open`）と、しまったものを見る（`.nt-bin`。
    **あやとだけ**）、締め切った宛先から掲示板へ送る（`.nt-shut-go`）。
    **どれも同じ形の板。** 同じ場所に出る同じ大きさの押しどころなので、
