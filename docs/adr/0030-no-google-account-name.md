@@ -1,4 +1,4 @@
-# 0029 Google アカウントの表示名と写真を島に出す名前・顔の候補から外し、メール・表示名・写真は合言葉を開いたその場で捨てる
+# 0030 Google アカウントの表示名と写真を島に出す名前・顔の候補から外し、メール・表示名・写真は合言葉を開いたその場で捨てる
 
 - 日付: 2026-11-29
 - 状態: 採用
@@ -29,15 +29,18 @@
 本人は「島の名前」として出すつもりでそこに書いていない。
 
 メールは、島のコードのどこも読んでいなかった（Firebase Auth の記録と ID トークンの中、
-`tokeninfo` の返事の中にあるだけ）。
+`tokeninfo` の返事の中にあるだけ）。ID トークンを開く所は4か所（`islandApi.ts` に3つ・`tip.ts` の試しの人の印に1つ）で、
+表示名を読んでいたのは上の2つ。
 
 ## 決定
 
 1. **島に出す名前は「ハンドル > チャンネル名」だけにする。** Google の表示名は候補から外す。
    どちらも無い人は名前を持たない（口は「名無しさん」と呼ぶ。名札には名前を出さない）
 2. **島に出す顔は YouTube のアイコンだけ。** Google のプロフィール写真は、画面も口も読まない
-3. **ID トークンを開くのは `functions/src/idToken.ts` の `verifiedUid()` 1か所だけにし、
-   `const {uid} = …` の形で uid だけ取り出して、ほかはその場で捨てる。** 呼ぶ側は合言葉の中身を1欄も持たない
+3. **ID トークンを開くのは `functions/src/idToken.ts` の1か所（`verifiedClaims()` / `verifiedUid()`）だけにし、
+   `const {uid, tipTest} = …` の形で uid と島の印だけを名指しして取り出し、ほかはその場で捨てる。**
+   島の印は、島が Admin SDK で自分で付けた custom claim だけ（いまは応援所の試しの人の `tipTest`。決定の記録 0029）。
+   呼ぶ側は Google が入れた欄を1つも持たない
 4. **チャンネルの無い書類の `name` は読まない。** チャンネルの無い人に YouTube の名前は入らないので、
    在ればそれは Google の表示名の残り。消すのは運営が数を見てから（`python/admin/users_google_name.py`）
 5. **メール・表示名・写真は、Firestore にも、公開の面にも、Functions と Actions のログにも書かない。**
@@ -69,7 +72,7 @@
 
 ## 影響
 
-- 足したもの: `functions/src/idToken.ts`（`verifiedUid`）・`functions/src/youtubeOwner.ts` の `islandName` / `nameWrite`・
+- 足したもの: `functions/src/idToken.ts`（`verifiedClaims` / `verifiedUid`。`tip.ts` の試しの人の印もここを通す）・`functions/src/youtubeOwner.ts` の `islandName` / `nameWrite`・
   `python/logsafe.py` の `scrub`・`python/admin/users_google_name.py`（残りを抜く道具）・見張り3本
   （`python/google_account_selftest.py`・`functions/selftest/google_account_selftest.mjs`・`python/admin/users_google_name_selftest.py`）と、
   `python/logsafe_selftest.py` の1口

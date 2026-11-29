@@ -34,7 +34,7 @@ export const metadata: Metadata = share({
  *   視聴者さんの書類に書くのは、島じゅうでここ1か所だけ（下の `STORED`）
  * - Google アカウントの字 … ログインの合言葉を開くのは `functions/src/idToken.ts` の1か所だけで、
  *   uid のほか（メール・表示名・写真）はその場で捨てる。名前は `youtubeOwner.ts` の `islandName` /
- *   `nameWrite`（ハンドル > チャンネル名。決定の記録 0029）。読む所の台帳は `python/google_account_selftest.py`
+ *   `nameWrite`（ハンドル > チャンネル名。決定の記録 0030）。読む所の台帳は `python/google_account_selftest.py`
  * - 読みに行く先 … `functions/src/youtubeOwner.ts` の1か所だけ。受け取ったトークンの発行先を Google の
  *   `tokeninfo` で確かめてから、`channels?mine=true` を1回（#1472 から。ブラウザは YouTube を引かない）
  * - 書き手の名前 … 同じ `islandApi.ts` の `POST /stickies`・`POST /nextplans` の `by`

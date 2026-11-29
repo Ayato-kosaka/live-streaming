@@ -534,7 +534,7 @@ async function whoIs(header?: string): Promise<Who> {
     return {
       uid,
       /* 島に出す名前は **ハンドル > チャンネル名** だけ（`islandName`）。
-         **Google の表示名には落とさない**（決定の記録 0029）。ここで決めた名前は
+         **Google の表示名には落とさない**（決定の記録 0030）。ここで決めた名前は
          付箋の書き手（公開の掲示板）と、投げ銭の名前（配信のアラート・Stripe）に
          そのまま出る。チャンネルを結んでいない人は「名無しさん」。 */
       name: islandName(saved) || "名無しさん",
@@ -2978,7 +2978,7 @@ export const islandApi = onRequest(
           handle = await fetchHandle(known);
         }
         /* 名前は **ハンドル > チャンネル名** の順（`nameWrite`）。
-           **Google の表示名は候補に無い**（決定の記録 0029。前は3番目にあった）。
+           **Google の表示名は候補に無い**（決定の記録 0030。前は3番目にあった）。
            チャンネルを結んでいない人は名前を書かない——空のまま。 */
         const name = nameWrite(handle, owned, was);
         if (handle) patch.handle = handle;

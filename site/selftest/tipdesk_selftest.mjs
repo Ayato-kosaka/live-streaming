@@ -36,10 +36,16 @@
  * 「同意のやり直しを頼まない」「送り直しのボタンで入りなおさせる」「/me で結んでいる最中も出す」の5つ。
  *
  * じぶんのこと（`components/me/MyPage.tsx`）も同じ部品で同じ判定をしているので、同じ筋書きで描く（4）。
+ *
+ * ## 描いた紙を書き出す（`TIPDESK_DUMP=<置き場>`）
+ *
+ * 結べなかった理由ごとの紙は、ブラウザでは作れない（理由はログインの直後にだけ口から来る）。
+ * `tools/tip/tip_screens.mjs` が理由ごとの紙を撮るときに、ここで描いた HTML を `channel-<理由>.html` に書き出す。
+ * 書き出すのは本物のとき（対照ではない回）だけで、判定は変わらない。
  */
 
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -48,6 +54,13 @@ const SITE = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SELF = fileURLToPath(import.meta.url);
 /** 対照のとき、どれを崩しているか（`BREAKS` の番号）。立っていなければ本物 */
 const BREAK = process.env.TIPDESK_BREAK ?? "";
+/** 理由ごとの紙の HTML を書き出す置き場（`tools/tip/tip_screens.mjs` が撮る）。立っていなければ書き出さない */
+const DUMP = BREAK === "" ? process.env.TIPDESK_DUMP ?? "" : "";
+const dump = (name, html) => {
+  if (!DUMP) return;
+  mkdirSync(DUMP, { recursive: true });
+  writeFileSync(join(DUMP, `${name}.html`), html);
+};
 
 let OK = 0;
 let BAD = 0;
@@ -245,6 +258,7 @@ const OLD = "見つからなかった";
 console.log("# 1. 結んでいる最中は「無い」と言わない");
 {
   const d = draw({ linking: true });
+  dump("channel-linking", d.html);
   check("結んでいる最中は形だけの板（②を出さない）",
     d.html.includes('aria-busy="true"') && !anyFix(d.text), anyFix(d.text) || d.text.slice(0, 80));
   check("結んでいる最中に「見つからなかった」が出ない", !d.text.includes(OLD));
@@ -267,6 +281,7 @@ const WANT = [
 const WARN = "このアプリは確認されていません";
 for (const [why, head, prompt, warn] of WANT) {
   const d = draw({ link: { ok: false, why } });
+  dump(`channel-${why}`, d.html);
   const f = FIX[why];
   check(`${why}: 札が「${head}」`, d.text.includes(head), d.text.slice(0, 80));
   check(`${why}: ボタンの字が「${f.go}」`, d.text.includes(f.go), d.text.slice(0, 120));
@@ -293,6 +308,7 @@ for (const [why, head, prompt, warn] of WANT) {
 console.log("\n# 3. 理由が分からない（このタブで結ぶところを見ていない）");
 {
   const d = draw({ link: null });
+  dump("channel-none", d.html);
   check("札が「YouTube とつなごう」", d.text.includes("YouTube とつなごう"), d.text.slice(0, 80));
   check("アカウントと許可の両方を選び直してもらう", d.prompt === "select_account consent", String(d.prompt));
   check("「見つからなかった」と言い切らない", !d.text.includes(OLD) && !d.text.includes("なかったよ"), d.text.slice(0, 80));

@@ -1,7 +1,7 @@
 /**
  * **Google アカウントのメール・表示名・写真が、口の外へ1字も出ないこと。**
  *
- * ## 何を守っているか（決定の記録 0029）
+ * ## 何を守っているか（決定の記録 0030）
  *
  * 島は Google でログインする。ログインの合言葉（Firebase の ID トークン）にも、
  * YouTube を読む合言葉の `tokeninfo` の返事にも、**Google アカウントのメール**が
@@ -16,7 +16,7 @@
  *
  * | | 何を見るか | どう見るか |
  * | --- | --- | --- |
- * | A | 合言葉を開く1か所（`verifiedUid`）が、**uid の字だけ**を返す | 偽の admin に、メール・表示名・写真・`identities` の詰まった中身を返させる |
+ * | A | 合言葉を開く1か所（`verifiedClaims` / `verifiedUid`）が、**uid と島の印（`tipTest`）だけ**を返す | 偽の admin に、メール・表示名・写真・`identities` の詰まった中身を返させる |
  * | B | 島に出す名前（`islandName` / `nameWrite`）に、**Google の表示名が入る道が無い** | チャンネルの無い書類に表示名が残っている形を食わせる |
  * | C | `tokeninfo` の返事にメールが入っていても、**ログ・書く欄・返り値に出ない** | 成功と失敗の筋書きを全部回し、出た字を `tools/logident.py` で数える |
  *
@@ -29,7 +29,7 @@
  *
  * | 緩めるもの | 赤くなってほしい行 |
  * | --- | --- |
- * | `verifiedUid` が中身ごと返す | A |
+ * | `verifiedClaims` が中身ごと返す | A |
  * | `islandName` がチャンネルを見ない（前の形） | B |
  * | `tokeninfo` の返事をそのままログに出す | C |
  *
@@ -95,6 +95,8 @@ const CLAIMS = {
   iat: 1, exp: 2, auth_time: 1,
   email: EMAIL, email_verified: true,
   name: GOOGLE_NAME, picture: PICTURE,
+  /* 島が Admin SDK で付ける印（応援所の試しの人）。**これは通ってよい** */
+  tipTest: true,
   firebase: {sign_in_provider: "google.com",
     identities: {"google.com": ["100000000000000000001"], "email": [EMAIL]}},
 };
@@ -144,10 +146,11 @@ function load(name) {
   return mod.exports;
 }
 
-const {verifiedUid} = load("idToken");
+const {verifiedUid, verifiedClaims} = load("idToken");
 const {ownedChannel, linkWrites, islandName, nameWrite, TOKENINFO_URL,
   MINE_URL, ISLAND_CLIENT} = load("youtubeOwner");
-if (typeof verifiedUid !== "function" || typeof islandName !== "function" ||
+if (typeof verifiedUid !== "function" || typeof verifiedClaims !== "function" ||
+  typeof islandName !== "function" ||
   typeof nameWrite !== "function" || typeof ownedChannel !== "function") {
   console.error("lib から verifiedUid / islandName / nameWrite / ownedChannel を取り出せなかった");
   process.exit(2);
@@ -186,13 +189,20 @@ function googleBits(v) {
 
 /* ---------------- A. 合言葉は uid だけになる ---------------- */
 
-console.log("\n# A. 合言葉を開く1か所が、uid の字だけを返す");
+console.log("\n# A. 合言葉を開く1か所が、uid と島の印だけを返す");
 {
   const got = await verifiedUid("fake-id-token");
   check("A: uid の字だけが返る", typeof got === "string" && got === UID,
     `型 ${typeof got}`);
   check("A: 返り値に Google アカウントの字が無い", googleBits(got) === 0,
     `${googleBits(got)} 個`);
+  const claims = await verifiedClaims("fake-id-token");
+  const keys = Object.keys(claims ?? {}).sort().join(",");
+  check("A: verifiedClaims が uid と島の印のほかを返さない", keys === "tipTest,uid", keys);
+  check("A: 島の印はそのまま通る（試しの人を見分けられる）",
+    claims?.uid === UID && claims?.tipTest === true);
+  check("A: verifiedClaims の返り値に Google アカウントの字が無い",
+    googleBits(claims) === 0, `${googleBits(claims)} 個`);
 }
 
 /* ---------------- B. 島に出す名前に、表示名が入る道が無い ---------------- */
@@ -275,11 +285,11 @@ console.log("\n# C. tokeninfo の返事のメールが、ログ・書く欄・�
 /** [名前, どのファイル, 探す字, 置き換える字, 落ちてほしい行] */
 const BREAKS = [
   [
-    "verifiedUid が中身ごと返す",
+    "verifiedClaims が中身ごと返す",
     "idToken.js",
-    "const { uid } = await admin.auth().verifyIdToken(idToken);\n    return uid;",
+    "const { uid, tipTest } = await admin.auth().verifyIdToken(idToken);\n    return { uid, tipTest };",
     "const t = await admin.auth().verifyIdToken(idToken);\n    return t;",
-    "A: uid の字だけが返る",
+    "A: verifiedClaims が uid と島の印のほかを返さない",
   ],
   [
     "islandName がチャンネルを見ない（前の形）",

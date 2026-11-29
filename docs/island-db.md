@@ -884,7 +884,7 @@ island/state
 
 | 項目 | 型 | 中身 | 誰が書くか |
 | --- | --- | --- | --- |
-| `name` | string? | 島に出す名前。**ハンドル > チャンネル名**の順。どちらも無い人は持たない。**Google アカウントの表示名は入れない**（下。決定の記録 0029） | ログイン時に自動（`nameWrite`） |
+| `name` | string? | 島に出す名前。**ハンドル > チャンネル名**の順。どちらも無い人は持たない。**Google アカウントの表示名は入れない**（下。決定の記録 0030） | ログイン時に自動（`nameWrite`） |
 | `handle` | string? | YouTube のハンドル（`@…`） | 自動。**引けなかった人は1日1回だけ追いに行く** |
 | `handleAt` | string? | ハンドルを追いに行った日 | 同上 |
 | `channelId` | string | YouTube のチャンネルID | **口が YouTube に訊いて確かめたぶんだけ**（下） |
@@ -900,7 +900,7 @@ island/state
 島の状態の `residents` に載る。何もしていない人の名前は絶対に出ない。
 `showName` が false なら名前は `null`、`showPhoto` が false なら写真は `null` で返る。
 
-#### Google アカウントの字は持たない（2026-11-29。決定の記録 0029）
+#### Google アカウントの字は持たない（2026-11-29。決定の記録 0030）
 
 Firebase Auth の利用者の記録と ID トークンには、Google アカウントの**メール・表示名・
 プロフィール写真**がひとりでに入る。島はどれも持たないし、出さない。
@@ -910,7 +910,8 @@ Firebase Auth の利用者の記録と ID トークンには、Google アカウ�
   口は「名無しさん」と呼ぶ（付箋の書き手・投げ銭の名前）。名札には名前を出さない
 - **島に出す顔は YouTube のアイコンだけ**（`photo` / `islandChannels.photo`）。画面は
   Firebase の `User` の表示名と写真を読まない（`site/lib/auth.tsx`）
-- **ID トークンを開くのは `functions/src/idToken.ts` の `verifiedUid()` だけ。** `{uid}` だけ取り出して、
+- **ID トークンを開くのは `functions/src/idToken.ts`（`verifiedClaims()` / `verifiedUid()`）だけ。**
+  uid と、島が Admin SDK で自分で付けた印（`tipTest`。応援所の試しの人）だけを名指しして取り出し、
   ほかはその場で捨てる
 - **チャンネルの無い書類の `name` は読まない。** チャンネルの無い人に YouTube の名前は入らないので、
   在ればそれは 2026-11-29 より前に Google の表示名を焼いた残り
@@ -1250,7 +1251,7 @@ Stripe の知らせ（`checkout.session.completed` の払い済み・`checkout.s
 
 | 項目 | 型 | 中身 |
 | --- | --- | --- |
-| `livemode` | boolean | Stripe の本番の支払いなら真。**偽（テスト環境）の行は、台帳・貯金箱・貢献額・本番のアラートのどれにも入れない** |
+| `livemode` | boolean | Stripe の本番の支払いなら真。**Stripe の印をそのまま持つ**（署名を確かめた知らせの `livemode`・鍵で引いた Session の `livemode`。画面から来た字は見ない）。鍵を本番とテストの2本持つようになってからは（決定の記録 0029）、**偽の行は試しの人（custom claim `tipTest`）のテストの支払い**か、本番の鍵に替える前の支払い。**偽の行は、台帳・貯金箱・貢献額・机の数・本番のアラート・配信のチャットのどれにも入れない** |
 | `uid` | string | 投げた人の `islandUsers` の書類ID |
 | `channelId` | string | 投げた人の YouTube のチャンネル。**口が `islandUsers/{uid}.channelId` から引く。送られてきた値は見ない** |
 | `displayNameSnapshot` | string | アラートに出した名前（そのときのチャンネル名） |
@@ -1433,8 +1434,9 @@ Functions から BigQuery は引けないので、`python/doneru_ledger.py` が�
 | 項目 | 型 | 中身 |
 | --- | --- | --- |
 | `checkedAt` | string | 照合した時刻（ISO8601）。3時間より古ければ `tip_watch` が「止まっている」と issue に出す |
-| `ok` / `why` | boolean / string | 窓の中を全部見られたか。見られなかった理由は `no-key`・`stripe`・`truncated` |
-| `livemode` | boolean | 照合した鍵が本番（`sk_live_`）か |
+| `ok` / `why` | boolean / string | 窓の中を全部見られたか（**回した鍵の全部で**）。見られなかった理由は `no-key`・`stripe`・`truncated`（片方の鍵だけしくじっても `ok` は偽。`stripe` を先に出す） |
+| `livemode` | boolean | 本番の鍵（`sk_live_`・`rk_live_`）でも照合したか。テストの鍵だけなら偽（`python/tip_watch.py` が issue の1行に使う） |
+| `modes` | string[] | 照合した鍵の種類（`live`・`test` の順。決定の記録 0029）。鍵が1本も無ければ空 |
 | `windowDays` | number | 遡った日数（Session を作った日で数える） |
 | `sessions` / `fresh` | number | 窓の中の島の払い済み Session の数 / 記録が無いが払って30分より新しく、触らなかった数 |
 | `recoveredNow` / `recoveredCount` / `recovered` | number / number / string[] | この回に照合が書いた数 / 窓の中で `via: reconcile` の数と ID の頭（20件まで） |

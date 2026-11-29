@@ -111,7 +111,10 @@ const BREAK_HINT = `わざと壊して、ここが落ちることを見るには
 
   （4) だけ 2 で落ちる。判定が死ぬと「畳んだ宛先を決め打ちしている面」が
   0件になるので、**守りを測る相手そのものが消える**——数字を出さずに止める
-  のが正しい（\`docs/island-standards.md\` 15章）。食い違いの件数は先に出る。`;
+  のが正しい（\`docs/island-standards.md\` 15章）。食い違いの件数は先に出る。
+  # 部品の中の錨（/tip#help）まで見ているか: components/live/TipHelp.tsx の id="help" を id="helpx" にした写しを
+  # NOTEDEST_SRC の置き場（components/live/TipHelp.tsx）に置いて回すと、「# の先の欄が実在する」が落ちる
+`;
 
 if (process.argv.includes("--hint")) {
   console.log(BREAK_HINT);
@@ -197,6 +200,33 @@ console.log(`# 組み立てた表: ${THEMES_SRC}${SRC_OVER ? `\n# 面の写し: 
 console.log(`# 宛先 ${THEMES.length}件`);
 
 /* ---------------------------------------------------------- 面を読む道具 */
+
+/**
+ * 面のファイルと、そこから読む部品（`@/…` と相対。`import()` で後から読むものも）を辿って、`id="<錨>"` が在るか。
+ * 錨が面のファイルに直に無く、組み込んだ部品の中にある面がある（`/tip#help` は `components/live/TipHelp.tsx`）。
+ */
+function anchorIn(rel, frag, seen = new Set()) {
+  if (seen.has(rel)) return false;
+  seen.add(rel);
+  /* 注の中の字（「`id="help"` を持つ」のような説明）を錨と数えない */
+  const src = readSrc(rel).replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+  if (src.includes(`id="${frag}"`)) return true;
+  for (const m of src.matchAll(/(?:from|import\()\s*["']((?:@\/|\.)[^"']+)["']/g)) {
+    const next = srcOf(rel, m[1]);
+    if (next && anchorIn(next, frag, seen)) return true;
+  }
+  return false;
+}
+
+/** 読んでいる道（`@/…` か相対）を、`site` からの相対の道（`.ts`・`.tsx`）に解く。解けなければ `null` */
+function srcOf(from, id) {
+  const base = id.startsWith("@/") ? id.slice(2) : join(dirname(from), id);
+  for (const ext of ["", ".tsx", ".ts", "/index.tsx", "/index.ts"]) {
+    const p = (base + ext).split(sep).join("/");
+    if (/\.tsx?$/.test(p) && existsSync(join(SITE, p)) && statSync(join(SITE, p)).isFile()) return p;
+  }
+  return null;
+}
 
 /** `site` からの相対の道で読む。写しが置いてあればそちらから */
 function readSrc(rel) {
@@ -561,7 +591,7 @@ for (const t of frags) {
     deadFrag.push(`${t.id}→${t.href}（面が無い）`);
     continue;
   }
-  if (readSrc(route.file).includes(`id="${frag}"`)) continue;
+  if (anchorIn(route.file, frag)) continue;
   if (path === "/board" && THEME_IDS.has(frag)) {
     byBoard++;
     continue;

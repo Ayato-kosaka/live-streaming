@@ -41,7 +41,7 @@ def who(client, uid):
         return None
     v = snap.to_dict() or {}
     # チャンネルを結んでいない人の `name` は Google の表示名の残り。読まない
-    # （`functions/src/youtubeOwner.ts` の `islandName`。決定の記録 0029）
+    # （`functions/src/youtubeOwner.ts` の `islandName`。決定の記録 0030）
     return v.get("handle") or (v.get("name") if v.get("channelId") else None) or None
 
 

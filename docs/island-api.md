@@ -966,7 +966,8 @@ node functions/selftest/api_trust_selftest.mjs
   前に付けていた `done=1` は外した（画面はもう読まない。#1476・#1477）
 - **支払い方法はコードで絞らない**（決定の記録 0025）。出すものは Stripe のダッシュボードの支払い方法の設定が決める
   （カード・Link・Apple Pay・Google Pay。コンビニ払いは出さない。PayPay は Stripe の審査のあと）。設定の ID（`pmc_…`）は環境変数
-  `STRIPE_TIP_PMC` で受け、`payment_method_configuration` に渡す。**無い・形が違うときは渡さない**（アカウントの既定の設定が出る）。
+  `STRIPE_TIP_PMC`（テストの鍵の行は `STRIPE_TIP_PMC_TEST`。下「Stripe の鍵」）で受け、支払い画面を作る鍵と同じ行のものを
+  `payment_method_configuration` に渡す。**無い・形が違うときは渡さない**（アカウントの既定の設定が出る）。
   後から確定する支払いが設定に入っても、書くのは払い終わった知らせだけ（下「`/stripe/webhook` が守ること」）
 - 支払いの画面の品名は `500ちゅ～る（あやと配信の応援所）`（数は `yen`）、その下の1行は「メッセージを、あやとの配信のアラートに出します」。
   額は Stripe が円で出す。**「寄付」「ドネーション」と書かない**（決定の記録 0017）
@@ -978,11 +979,59 @@ node functions/selftest/api_trust_selftest.mjs
 - チャンネルを結んでいない人は 403（`{"error":"channel required"}`）。画面は「チャンネルを結ぶ」へ案内する
 - 1人1日に作れる支払い画面は100枚まで（`takeQuota`。投げ銭の額の上限ではなく、口を叩きすぎないための栓）
 - 最小額・上限・字数は `GET /state` の `limits`（`tipYenMin`・`tipYenMax`・`tipMessageMax`）で画面に配る。画面は数字を持たない（1章 `limits`）
-- Stripe の鍵（`STRIPE_SECRET_KEY`・`STRIPE_WEBHOOK_SECRET`）が無いあいだは、2本とも 503 `{"error":"tip not configured"}`。鍵は GitHub Secrets から Functions を配るときに `.env` へ書く（空なら書かない）
+- **支払い画面をどちらの鍵で作るかは、下「Stripe の鍵」の表だけで決める。** 鍵が1本も無いあいだは、3本とも
+  503 `{"error":"tip not configured"}`（未ログインでも）。試しの人なのにテストの鍵が無いときも 503（本番の画面にしない）
+
+### Stripe の鍵（本番とテスト。決定の記録 0029）
+
+鍵は本番とテストの**2本まで**。GitHub Secrets から Functions を配るときに `functions/.env` へ書く（`.github/workflows/firebase-functions-deploy.yml`。
+**空なら書かない・落ちない**）。署名の秘密と支払い方法の設定は、鍵と**同じ行の対**として読む。
+
+| 行 | 鍵 | 署名の秘密（その鍵の Webhook の宛先の `whsec_…`） | 支払い方法の設定（`pmc_…`） |
+| --- | --- | --- | --- |
+| 上 | `STRIPE_SECRET_KEY` | `STRIPE_WEBHOOK_SECRET` | `STRIPE_TIP_PMC` |
+| 下 | `STRIPE_SECRET_KEY_TEST` | `STRIPE_WEBHOOK_SECRET_TEST` | `STRIPE_TIP_PMC_TEST` |
+
+- **本番かテストかは、変数の名前ではなく鍵の字の頭で決める**（`sk_live_`・`rk_live_` は本番、`sk_test_`・`rk_test_` はテスト）。
+  **頭の分からない鍵は使わない。** 同じ種類の鍵が2行にあれば、名前どおりの行（本番は上、テストは下）を使う。
+  いまの「上の行にテストの鍵」は、何もしなくても今までどおり動く
+- **テストの支払いになるのは、試しの人だけ。** 試しの人は、ID トークンの custom claim `tipTest` が真そのもの（`true`）の人
+  （付けられるのは Admin SDK だけ。いまは `tools/tip/tip_e2e.mjs` が作った人だけ）。**体・ヘッダ・クエリは見ない**
+
+  | 鍵 | ふつうの人の支払い画面 | 試しの人の支払い画面 |
+  | --- | --- | --- |
+  | 本番とテストの両方 | 本番 | テスト |
+  | 本番だけ | 本番 | 503（本番の支払い画面を作らない） |
+  | テストだけ（いまの形） | テスト | テスト |
+  | どちらも無い | 503 | 503 |
+
+- **知らせは両方の秘密で照らす**（下「`/stripe/webhook` が守ること」）。対の鍵の頭が分からない秘密では照らさない
+- **Stripe に聞くときは、相手の種類の鍵で聞く**: 確かめの口は Session の ID の頭（`cs_live_`・`cs_test_`）の鍵、手数料は書く1件の `livemode` の鍵。
+  照合は両方の鍵を回す
+- テストの支払いは、どの鍵の形でも**どの合計にも入らない**（豚・`GET /fund`・台帳・机・本番のアラート・配信のチャット。`docs/island-money.md` 1章）
+- 確かめは `functions/selftest/tip_selftest.mjs` の12章（守りを1つずつ外す対照10本つき）
+
+### 本番の鍵に切り替える（決定の記録 0029）
+
+**鍵の値はここにも、issue にも、ログにも書かない。** Secrets の画面に直に入れる。
+
+| 段 | どこで | すること | 確かめ |
+| --- | --- | --- | --- |
+| 1 | GitHub Secrets | いま上の行に入っているテストの3つ（`STRIPE_SECRET_KEY`・`STRIPE_WEBHOOK_SECRET`・あれば `STRIPE_TIP_PMC`）と同じ値を、下の行（`STRIPE_SECRET_KEY_TEST`・`STRIPE_WEBHOOK_SECRET_TEST`・`STRIPE_TIP_PMC_TEST`）に入れる | ここで配り直しても動きは同じ（同じテストの鍵が2行にあるだけ） |
+| 2 | Stripe の本番のダッシュボード | 本番の Webhook の宛先（`https://ayato-arigato.com/island-api/stripe/webhook`）に、知らせの種類5つ（下の表）を入れて作り、その秘密を控える。本番の支払い方法の設定を作る（決定の記録 0025） | テストの宛先は消さない（試しの人の知らせが来る） |
+| 3 | GitHub Secrets | 上の行を本番に入れ替える: `STRIPE_SECRET_KEY` に本番の鍵（`sk_live_…` か `rk_live_…`）、`STRIPE_WEBHOOK_SECRET` に段2の本番の宛先の秘密、`STRIPE_TIP_PMC` に本番の設定の ID（無ければ空） | — |
+| 4 | GitHub Actions | `Deploy Firebase Functions` を回す（`.env` は配るときにだけ書かれる） | ログの `::notice::` に、6つのうち空のものだけが出る |
+| 5 | GitHub Actions | `島の投げ銭を通しで確かめる`（`tip_e2e.yml`）を回す | 支払い画面が `cs_test_`・3回払えてテストのアラートに出る・本番の豚・`/fund`・台帳・本番のアラートが動かない |
+| 6 | 本番 | 次の毎時17分のあと、照合の札（`islandFundHealth/tipReconcile`）を読む | `modes` が `["live","test"]`・`ok` が真 |
+
+戻すとき: 上の行にテストの3つを入れ直して（か、上の行を空にして）、段4から回す。
 
 ### `/stripe/webhook` が守ること
 
 - **署名が合わなければ 400 で断り、1バイトも書かない。** 本文は署名を確かめる前に JSON にしない（生の本文で確かめる）
+- **本番とテストの秘密を順に当てる**（決定の記録 0029）。**照らせた秘密の対の鍵の種類と、知らせの `livemode` が違えば 400 `{"error":"mode mismatch"}`**
+  （何も書かない。秘密の入れ違いのまま受けると、テストの支払いが豚に入る・本番の支払いが抜ける）。どちらでも照らせなければ 400 `{"error":"bad signature"}`。
+  照らせる秘密が1つも無ければ 503（Stripe が3日送り直してくるので、入れたあとに受け取れる）
 - **額は Stripe が知らせてきた額だけを使う。** 支払い画面を作るときに画面から来た額は使わない
 - **同じ知らせが何度来ても1件**（書類IDが Checkout Session の ID）
 - **書けなかったら 503 `{"error":"try again"}` を返す。200 で飲まない。** Stripe は 2xx を受け取るまで3日送り直してくる。
@@ -1019,6 +1068,8 @@ node functions/selftest/api_trust_selftest.mjs
 | `open` | — | `unpaid` | 書かない |
 
 - Stripe を引くのは、記録が無いときだけ。1人1日300回まで（`takeQuota` の `tipstatus`。超えたら 429）
+- **引く鍵は Session の ID の頭**（`cs_live_` は本番の鍵、`cs_test_` はテストの鍵。決定の記録 0029）。頭の分からない ID は 404、
+  その種類の鍵が無ければ 503（Stripe を引かない・書かない）
 - Stripe に届かない・書くのが落ちた → 503（画面は聞き直せばよい）
 - 確かめは `functions/selftest/tip_selftest.mjs` の9章
 
@@ -1062,7 +1113,8 @@ node functions/selftest/api_trust_selftest.mjs
 - 札は `python/tip_watch.py`（`.github/workflows/tip_watch.yml`）が issue 1本に映す（札 `tip-watch`）。
   書けなかったもの・食い違いがあればあやとを呼ぶ。照合が書いたもの（知らせが届いていない）・札が3時間より古い・見られなかったときも開く。
   何も無ければ閉じる（`docs/island-tickets.md`「全部には入れない」）
-- 照合は Stripe の鍵の環境（いまはテスト）の Session だけを見る。テストの Session は `livemode: false` で書き、豚にも台帳にも入れない
+- **照合は、ある鍵を全部回す**（本番とテスト。決定の記録 0029）。どちらの鍵も、その鍵で見える Session だけを引く。片方の鍵がしくじっても、
+  もう片方は見る（札は `ok` にしない・`why` は `stripe`）。テストの Session は `livemode: false` で書き、豚にも台帳にも入れない
 - 確かめは `functions/selftest/tip_selftest.mjs` の11章と `python/tip_watch_selftest.py`
 
 ### 配信のチャットに書く（決定の記録 0019・0024）
@@ -1114,6 +1166,8 @@ node functions/selftest/api_trust_selftest.mjs
 
 テストの Stripe で払ってから、テスト用の合言葉のアラートに出るまでを、本番の面と口で通すのは
 `.github/workflows/tip_e2e.yml`（手で押す。中身と、本番に何を書いて何を消すかは `tools/tip/tip_e2e.mjs` の頭）。
+試しの人には custom claim `tipTest: true` を付けるので、**本番の鍵に替えたあとも、この回はテストの支払いで回る**（上「Stripe の鍵」）。
+ID トークンに印が載らなかったとき・支払い画面が `cs_live_` だったときは、払わずに止まる。
 異常系（払った直後にタブを閉じる・支払いの画面で戻る・「払う」の連打・でたらめの `session`・よその人の `session`）も同じ回で数える。
 表は job summary、録画は枝 `review-media/tip-e2e`。
 

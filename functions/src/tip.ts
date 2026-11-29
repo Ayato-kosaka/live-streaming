@@ -42,6 +42,14 @@
  * 書くのは `islandSiteTips`（`livemode: false` の印つき）と、テスト用の合言葉の
  * `islandAlertFeed` だけ。テスト用の合言葉は `islandFundConfig/tip.testAlertboxId`。
  *
+ * ## 鍵は本番とテストの2本まで（決定の記録 0029）
+ *
+ * 本番の鍵に替えたあとも、通しの確かめ（`tools/tip/tip_e2e.mjs`）がテストの支払いで回るように、
+ * 鍵を2本まで持つ。**本番かテストかは、変数の名前ではなく鍵の字の頭で決める**（`tipKeys`）。
+ * **テストの支払いになるのは、ID トークンに `tipTest: true` がある試しの人だけ**（`isTipTester`。
+ * 付けられるのは Admin SDK だけ）。知らせはどちらの署名の秘密でも照らし、照らせた秘密の対の鍵の
+ * 種類と知らせの `livemode` が違えば断る。
+ *
  * ## ログに素性を出さない
  *
  * 名前・額・メッセージ・uid・チャンネルID・Stripe の ID を1文字も出さない。
@@ -53,6 +61,7 @@ import {logger} from "firebase-functions";
 import * as admin from "firebase-admin";
 import Stripe from "stripe";
 import {GuideSaid, sayOnLiveAsGuide} from "./liveChat";
+import {verifiedClaims} from "./idToken";
 
 if (admin.apps.length === 0) admin.initializeApp();
 const db = admin.firestore();
@@ -119,13 +128,17 @@ const PRODUCT_WHAT = "メッセージを、あやとの配信のアラートに�
  *
  * **どの支払い方法を出すかは、コードで絞らない。** Stripe のダッシュボードの設定が決める
  * （カード・Link・Apple Pay・Google Pay。コンビニ払いは出さない。PayPay は審査のあと。決定の記録 0025）。
- * 本番とテストで設定の ID が違うので、ID は環境変数 `STRIPE_TIP_PMC` で受ける（呼ばれたときに読む）。
+ * 本番とテストで設定の ID が違うので、ID は鍵と対の環境変数で受ける
+ * （`STRIPE_TIP_PMC` ↔ `STRIPE_SECRET_KEY`、
+ * `STRIPE_TIP_PMC_TEST` ↔ `STRIPE_SECRET_KEY_TEST`。
+ * `tipKeys` が呼ばれたときに読む。決定の記録 0029）。
  * **空・形が違うときは渡さない**（`undefined` の欄は Stripe へ送られない）＝そのアカウントの既定の設定
  * （ダッシュボードの「既定」）が出る。形の違う字を Stripe に渡すと、支払い画面そのものが作れなくなる（400）から。
+ * @param {TipKey} k 支払い画面を作る鍵
  * @return {string | undefined} 設定の ID。無ければ undefined（既定の設定）
  */
-export function tipPaymentConfig(): string | undefined {
-  const v = (process.env.STRIPE_TIP_PMC ?? "").trim();
+export function tipPaymentConfig(k: TipKey): string | undefined {
+  const v = k.pmc;
   return PMC_ID.test(v) ? v : undefined;
 }
 const PMC_ID = /^pmc_[A-Za-z0-9]{8,64}$/;
@@ -228,31 +241,174 @@ export type TipRes = {
 
 /* ---------------------------------------------------------------- Stripe */
 
-/** 鍵ごとに1つ。温かいインスタンスで毎回作り直さない。 */
-let client: {key: string; stripe: Stripe} | null = null;
+/** 鍵の種類。Stripe の本番（live）とテスト（test）。 */
+export type TipMode = "live" | "test";
+
+/** 使える鍵1本と、その対（署名の秘密・支払い方法の設定）。 */
+export type TipKey = {
+  mode: TipMode;
+  key: string;
+  /** 対の署名の秘密（`whsec_…`）。無ければ空文字 */
+  secret: string;
+  /** 対の支払い方法の設定（`pmc_…`）。無ければ空文字 */
+  pmc: string;
+};
 
 /**
- * Stripe の窓口。**鍵は呼ばれたときに読む**（入れ替えたあとの1回目から効く）。
- * @return {Stripe | null} 窓口。鍵が無ければ null
+ * 鍵・署名の秘密・支払い方法の設定の**対**（決定の記録 0029）。秘密と設定は、**同じ行の鍵の種類**のものとして読む。
+ * 鍵がどちらの行に入っていても、本番かテストかは字の頭で決める（`keyMode`）。
+ * いまの「`STRIPE_SECRET_KEY` にテストの鍵」は、上の行がテストの鍵になるだけで、今までどおり動く。
  */
-export function stripeOrNull(): Stripe | null {
-  const key = process.env.STRIPE_SECRET_KEY ?? "";
-  if (!key) return null;
-  if (!client || client.key !== key) {
-    client = {
-      key,
-      /* 待ちは10秒まで。支払い画面を作る人を、Stripe の遅れで1分待たせない。 */
-      stripe: new Stripe(key, {timeout: 10000, maxNetworkRetries: 1}),
-    };
+const SLOTS = [
+  {key: "STRIPE_SECRET_KEY", secret: "STRIPE_WEBHOOK_SECRET",
+    pmc: "STRIPE_TIP_PMC"},
+  {key: "STRIPE_SECRET_KEY_TEST", secret: "STRIPE_WEBHOOK_SECRET_TEST",
+    pmc: "STRIPE_TIP_PMC_TEST"},
+] as const;
+
+/**
+ * 鍵の種類を、字の頭で決める。`sk_`（秘密の鍵）と `rk_`（制限つきの鍵）だけ。
+ * **頭が分からない鍵は使わない**（本番かテストか分からない鍵で支払い画面を作らない）。
+ * @param {string} key 鍵
+ * @return {TipMode | null} 種類。分からなければ null
+ */
+export const keyMode = (key: string): TipMode | null =>
+  /^(?:sk|rk)_live_/.test(key) ? "live" :
+    /^(?:sk|rk)_test_/.test(key) ? "test" : null;
+
+/**
+ * 1行ぶんの対を読む。鍵の頭が分からなければ null。
+ * @param {object} s 行（`SLOTS` の1つ）
+ * @return {TipKey | null} 対
+ */
+const slotOf = (s: typeof SLOTS[number]): TipKey | null => {
+  const key = (process.env[s.key] ?? "").trim();
+  const mode = keyMode(key);
+  if (!mode) return null;
+  return {
+    mode,
+    key,
+    secret: (process.env[s.secret] ?? "").trim(),
+    pmc: (process.env[s.pmc] ?? "").trim(),
+  };
+};
+
+/**
+ * いま使える鍵。種類ごとに1本まで。**呼ばれたときに読む**（入れ替えたあとの1回目から効く）。
+ * 同じ種類の鍵が2つの行にあれば、**名前どおりの行が勝つ**（本番は `STRIPE_SECRET_KEY`、
+ * テストは `STRIPE_SECRET_KEY_TEST`）。
+ * @return {object} `{live?, test?}`
+ */
+export function tipKeys(): Partial<Record<TipMode, TipKey>> {
+  const [main, test] = SLOTS.map(slotOf);
+  const out: Partial<Record<TipMode, TipKey>> = {};
+  for (const k of [main, test]) {
+    if (k?.mode === "live" && !out.live) out.live = k;
   }
-  return client.stripe;
+  for (const k of [test, main]) {
+    if (k?.mode === "test" && !out.test) out.test = k;
+  }
+  return out;
 }
+
+/**
+ * 知らせを照らす署名の秘密と、その種類。**対の鍵の頭が分からない秘密は使わない**
+ * （照らせても、本番の知らせかテストの知らせか決められない）。
+ * @return {Array<{mode: TipMode, secret: string}>} 照らす順（上の行から）
+ */
+const webhookSecrets = (): Array<{mode: TipMode; secret: string}> =>
+  SLOTS.map(slotOf)
+    .filter((k): k is TipKey => !!k && !!k.secret)
+    .map((k) => ({mode: k.mode, secret: k.secret}));
+
+/** 鍵ごとに1つ。温かいインスタンスで毎回作り直さない（本番とテストの2本まで）。 */
+const clients = new Map<string, Stripe>();
+
+/**
+ * 鍵1本の Stripe の窓口。
+ * @param {string} key 鍵
+ * @return {Stripe} 窓口
+ */
+export function stripeOf(key: string): Stripe {
+  let s = clients.get(key);
+  if (!s) {
+    /* 鍵を入れ替えた古い窓口は捨てる（増え続けない）。 */
+    if (clients.size >= 4) clients.clear();
+    /* 待ちは10秒まで。支払い画面を作る人を、Stripe の遅れで1分待たせない。 */
+    s = new Stripe(key, {timeout: 10000, maxNetworkRetries: 1});
+    clients.set(key, s);
+  }
+  return s;
+}
+
+/**
+ * その種類の鍵の Stripe の窓口。**書類の `livemode` に合った鍵で聞く**ためのもの。
+ * @param {TipMode} mode 種類
+ * @return {Stripe | null} 窓口。その種類の鍵が無ければ null
+ */
+export function stripeFor(mode: TipMode): Stripe | null {
+  const k = tipKeys()[mode];
+  return k ? stripeOf(k.key) : null;
+}
+
+/**
+ * 試しの人か。**ID トークンの custom claim `tipTest` が真そのもののときだけ。**
+ *
+ * claim を付けられるのは Admin SDK だけ（`tools/tip/tip_e2e.mjs` が作った試しの人に付けて、片づけで消す）。
+ * **リクエストの体・ヘッダ・クエリは1つも見ない。** 確かめられないとき（合言葉が無い・古い・
+ * 別の人のもの）は、試しの人にしない。
+ * @param {string | undefined} header Authorization ヘッダ
+ * @param {string} uid `whoIs` が確かめた人
+ * @return {Promise<boolean>} 試しの人なら true
+ */
+async function isTipTester(
+  header: string | undefined,
+  uid: string,
+): Promise<boolean> {
+  const m = /^Bearer (.+)$/.exec(header ?? "");
+  if (!m) return false;
+  try {
+    /* 合言葉は `idToken.ts` で開く。**メール・表示名・写真はそこで捨ててある**（決定の記録 0030） */
+    const t = await verifiedClaims(m[1]);
+    return t.uid === uid && t.tipTest === true;
+  } catch (e) {
+    logger.warn("tip checkout: claim not read");
+    return false;
+  }
+}
+
+/**
+ * 支払い画面を作る鍵（決定の記録 0029）。
+ *
+ * - 本番の鍵が無い → **今までどおり**、テストの鍵（無ければ null）
+ * - 試しの人 → テストの鍵だけ。**無ければ null**（試しの人に本番の支払い画面を作らない）
+ * - ほかの人 → 本番の鍵
+ * @param {object} keys `tipKeys()`
+ * @param {boolean} tester 試しの人か
+ * @return {TipKey | null} 鍵。作れなければ null
+ */
+const checkoutKey = (
+  keys: Partial<Record<TipMode, TipKey>>,
+  tester: boolean,
+): TipKey | null => {
+  if (!keys.live) return keys.test ?? null;
+  return tester ? keys.test ?? null : keys.live;
+};
+
+/**
+ * Session の ID の頭から、どちらの鍵で引くか（`cs_live_…` / `cs_test_…`）。
+ * @param {string} id Session の ID
+ * @return {TipMode | null} 種類。分からなければ null
+ */
+const sessionMode = (id: string): TipMode | null =>
+  id.startsWith("cs_live_") ? "live" :
+    id.startsWith("cs_test_") ? "test" : null;
 
 /**
  * 知らせの署名を確かめて、中身を返す。**合わなければ投げる。**
  *
  * **生の本文で確かめる。** 確かめる前に JSON にしない。
- * 鍵（`STRIPE_SECRET_KEY`）は要らない——署名の鍵（`whsec_…`）だけで足りる。
+ * 鍵そのものは要らない——署名の鍵（`whsec_…`）だけで足りる（鍵は、照らせた秘密が本番かテストかを決めるのに使う）。
  * @param {Buffer} raw 生の本文
  * @param {string} sig `Stripe-Signature`
  * @param {string} secret 署名の鍵
@@ -457,18 +613,19 @@ const chargeFrom = (pi: unknown): ChargeFacts | null => {
  * 手数料を引いた額と、払い終わった時刻。**引けなければ null。**
  *
  * 引けなくても投げ銭は受ける（台帳の書き手が欠けた欄を null で持つ。
- * `docs/island-db.md` の `islandSiteTips`）。鍵が無い・本番とテストの鍵が
- * 食い違う・Stripe が遅い、のどれでも null。
+ * `docs/island-db.md` の `islandSiteTips`）。その種類の鍵が無い・Stripe が遅い、のどれでも null。
+ * **引くのは支払いの `livemode` に合った鍵**（本番の支払いをテストの鍵で引いても、無いと言われるだけ）。
  *
  * **もう展開されて来ていれば、Stripe を叩かない**（照合と画面の確かめは、
  * Session を引くときに支払いまで展開してある）。
  * @param {unknown} pi 支払いの ID か、展開された支払い
+ * @param {boolean} livemode 本番の支払いか
  * @return {Promise<ChargeFacts>} 読めたもの
  */
-async function chargeOf(pi: unknown): Promise<ChargeFacts> {
+async function chargeOf(pi: unknown, livemode: boolean): Promise<ChargeFacts> {
   const had = chargeFrom(pi);
   if (had && had.net !== null) return had;
-  const stripe = stripeOrNull();
+  const stripe = stripeFor(livemode ? "live" : "test");
   const id = idOf(pi);
   if (!stripe || !id) return had ?? {net: null, at: null};
   try {
@@ -613,7 +770,7 @@ export async function recordPaid(
   const conf = o.notify ? await tipConfig() : null;
   const [key, charge] = await Promise.all([
     conf ? (livemode ? ownerAlertbox() : testAlertbox(conf)) : "",
-    chargeOf(s.payment_intent),
+    chargeOf(s.payment_intent, livemode),
   ]);
   if (conf && !key) {
     /* 台帳の元には書く（払われたお金は残す）。アラートに出す先が無いだけ。 */
@@ -853,8 +1010,8 @@ export async function handleTip(
     res.set("Cache-Control", "no-store");
     /* **鍵が無いあいだは、誰が叩いても 503。** Stripe のアカウントを作る前に
        口だけ配っても、画面は「いまは投げられません」を出せる。 */
-    const stripe = stripeOrNull();
-    if (!stripe) {
+    const keys = tipKeys();
+    if (!keys.live && !keys.test) {
       res.status(503).json({error: "tip not configured"});
       return true;
     }
@@ -910,6 +1067,18 @@ export async function handleTip(
       res.status(400).json({error: "bad attempt"});
       return true;
     }
+    /* **どちらの鍵で作るかは、ID トークンの claim だけで決める**（決定の記録 0029）。
+       本番の鍵が無いあいだは、誰でもテストの鍵（claim を見るまでもない）。
+       試しの人なのにテストの鍵が無ければ、本番の支払い画面は作らずに 503。
+       枠を使う前に決める（作れない回で1日の枠を減らさない）。 */
+    const tester = keys.live ? await isTipTester(q.auth, who.uid) : false;
+    const key = checkoutKey(keys, tester);
+    if (!key) {
+      logger.warn("tip checkout: no test key for a tester");
+      res.status(503).json({error: "tip not configured"});
+      return true;
+    }
+    const stripe = stripeOf(key.key);
     if (!(await deps.takeQuota(who.uid, "tip", CHECKOUT_PER_DAY))) {
       res.status(429).json({error: "too many"});
       return true;
@@ -932,7 +1101,7 @@ export async function handleTip(
            後から確定する支払い（コンビニ・PayPay など）が設定に入っても、
            知らせは `payment_status` を見て、払われていないものは書かない
            （確定の知らせ `async_payment_succeeded` で書く。決定の記録 0023）。 */
-        payment_method_configuration: tipPaymentConfig(),
+        payment_method_configuration: tipPaymentConfig(key),
         line_items: [{
           quantity: 1,
           price_data: {
@@ -974,8 +1143,8 @@ export async function handleTip(
   /* ---- 届いたかを、払った本人が確かめる ---- */
   if (q.method === "GET" && q.path === "/tip/status") {
     res.set("Cache-Control", "no-store");
-    const stripe = stripeOrNull();
-    if (!stripe) {
+    const keys = tipKeys();
+    if (!keys.live && !keys.test) {
       res.status(503).json({error: "tip not configured"});
       return true;
     }
@@ -1000,6 +1169,19 @@ export async function handleTip(
         return true;
       }
       res.json({state: "recorded" as TipState, yen: Number(v.amount)});
+      return true;
+    }
+    /* **引くのは、その Session の種類の鍵**（ID の頭。決定の記録 0029）。
+       本番の Session をテストの鍵で引いても「無い」と言われ、払った人に
+       届いたことを返せなくなる。頭の分からない ID は、ほかの「無い」と同じ 404。 */
+    const mode = sessionMode(id);
+    if (!mode) {
+      nope();
+      return true;
+    }
+    const stripe = stripeFor(mode);
+    if (!stripe) {
+      res.status(503).json({error: "tip not configured"});
       return true;
     }
     if (!(await deps.takeQuota(who.uid, "tipstatus", STATUS_PER_DAY))) {
@@ -1068,21 +1250,40 @@ export async function handleTip(
   /* ---- Stripe からの知らせ ---- */
   if (q.method === "POST" && q.path === "/stripe/webhook") {
     res.set("Cache-Control", "no-store");
-    const secret = process.env.STRIPE_WEBHOOK_SECRET ?? "";
-    if (!secret) {
+    const secrets = webhookSecrets();
+    if (!secrets.length) {
       /* 503 を返すと、Stripe は時間をおいて送り直してくる（3日）。
          鍵を入れ忘れた晩の知らせも、入れたあとに受け取れる。 */
       res.status(503).json({error: "tip not configured"});
       return true;
     }
-    /* **署名が合わなければ、1バイトも書かない。** 確かめる前に何も読まない。 */
-    let event: Stripe.Event;
-    try {
-      if (!Buffer.isBuffer(q.rawBody)) throw new Error("no raw body");
-      event = verifiedEvent(q.rawBody, String(q.signature ?? ""), secret);
-    } catch (e) {
+    /* **署名が合わなければ、1バイトも書かない。** 確かめる前に何も読まない。
+       本番とテストの秘密を順に当てる（決定の記録 0029）。**どちらで照らせたか**が、
+       この知らせが本番かテストかの、こちらの側の答え。 */
+    let event: Stripe.Event | null = null;
+    let mode: TipMode | null = null;
+    const raw = Buffer.isBuffer(q.rawBody) ? q.rawBody : null;
+    for (const w of secrets) {
+      if (!raw) break;
+      try {
+        event = verifiedEvent(raw, String(q.signature ?? ""), w.secret);
+        mode = w.mode;
+        break;
+      } catch (e) {
+        /* 次の秘密を当てる */
+      }
+    }
+    if (!event || !mode) {
       logger.warn("stripe webhook: bad signature");
       res.status(400).json({error: "bad signature"});
+      return true;
+    }
+    /* **照らせた秘密の種類と、知らせの印が違えば断る。** 本番の宛先の秘密で
+       テストの知らせが照らせる（またはその逆）のは、秘密の入れ違いだけ。
+       そのまま受けると、テストの支払いが豚に入る・本番の支払いが抜ける。 */
+    if ((event.livemode === true) !== (mode === "live")) {
+      logger.warn(`stripe webhook: mode mismatch (${mode})`);
+      res.status(400).json({error: "mode mismatch"});
       return true;
     }
     let outcome: Outcome = "ignored";

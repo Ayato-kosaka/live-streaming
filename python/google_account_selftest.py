@@ -5,7 +5,7 @@
 
 BigQuery も Firestore も Firebase Auth も引かない。読むのはこのリポジトリの字だけ。
 
-## なぜ要るか（決定の記録 0029）
+## なぜ要るか（決定の記録 0030）
 
 島は Google でログインする。Firebase Auth の利用者の記録と、ログインの合言葉
 （ID トークン）には、**Google アカウントのメール・表示名・プロフィール写真**が
@@ -46,11 +46,12 @@ BigQuery も Firestore も Firebase Auth も引かない。読むのはこのリ
 利用者の字ではないが、形は同じ。台帳に「対象外」として載せてある。
 **載せずに外す道を作らない**——外す道は、いつか Firebase の `User` も通す。
 
-## ID トークンは `{uid}` だけ取り出して開く
+## ID トークンは、uid と島の印だけ名指しして開く
 
 `functions/src/` で ID トークンを開くのは `idToken.ts` の1か所だけで、
-`const {uid} = await admin.auth().verifyIdToken(…)` の形しか許さない。
-開いたその場で uid のほかを捨てるので、呼ぶ側は合言葉の中身を1欄も持たない
+`const {uid, tipTest} = await admin.auth().verifyIdToken(…)` の形しか許さない
+（名指ししてよいのは `OPEN_NAMES`。`tipTest` は島が Admin SDK で付けた試しの人の印）。
+開いたその場でほかを捨てるので、呼ぶ側は Google が入れた欄を1つも持たない
 （`docs/island-standards.md` 29.1「守りは、呼ぶ側が何を書いても破れない場所に」）。
 
 ## 台帳と1対1
@@ -69,7 +70,8 @@ BigQuery も Firestore も Firebase Auth も引かない。読むのはこのリ
 | --- | --- | --- |
 | 1 | いまのリポジトリ | 台帳と**ぴったり**合う |
 | 2 | `whoIs` で合言葉を開き直して `t.name`（表示名）を読む写し（前の形） | 赤（開く所が1か所の外に増える） |
-| 2b | 開く1か所（`idToken.ts`）が、uid のほかも持ち出す写し | 赤（`{uid}` の形が崩れる） |
+| 2b | 開く1か所（`idToken.ts`）が、中身を丸ごと持つ写し | 赤（名指しの形が崩れる） |
+| 2c | 開く1か所が、メールも名指しして取り出す写し | 赤（島の印でない名前） |
 | 3 | 画面に `fbUser.displayName` を戻した写し | 赤（台帳に無い読み） |
 | 4 | 新しいファイルで `user.email` を読む写し | 赤（台帳に無いファイル） |
 | 5 | 台帳に載っている読みを1つ消した写し | 赤（台帳が古い） |
@@ -137,10 +139,21 @@ _RX = {k: re.compile(v) for k, v in READS.items()}
 # `git -c user.email=…`）は Google の利用者の字ではない。ワークフローに11行ある
 NOISE = re.compile(r"(?:git\s+config\s+|-c\s+)user\.email\b")
 
-# ID トークンを開いてよい形。`{uid}` だけを取り出す
-OPEN_OK = re.compile(
-    r"const\s*\{\s*uid\s*\}\s*=\s*await\s+admin\.auth\(\)\.verifyIdToken\(")
+# ID トークンを開いてよい形。**取り出す名前を `{…}` で名指しして、uid と島の印だけ。**
+# 島の印は、島が Admin SDK で自分で付けた custom claim（`tipTest` は応援所の試しの人）。
+# Google が入れた欄（email・name・picture・firebase）はここに足さない
+OPEN_SHAPE = re.compile(
+    r"const\s*\{([^{}]*)\}\s*=\s*await\s+admin\.auth\(\)\.verifyIdToken\(")
+OPEN_NAMES = {"uid", "tipTest"}
 OPEN_HOME = "functions/src/idToken.ts"
+
+
+def _open_ok(line: str) -> bool:
+    m = OPEN_SHAPE.search(line)
+    if not m:
+        return False
+    names = {x.strip() for x in m.group(1).split(",") if x.strip()}
+    return "uid" in names and names <= OPEN_NAMES
 
 # 行き先の札
 PUB, FS, SELF, EXT, LOG, NONE = ("公開の面", "Firestore", "本人の画面",
@@ -149,12 +162,14 @@ PUB, FS, SELF, EXT, LOG, NONE = ("公開の面", "Firestore", "本人の画面",
 # ---------------------------------------------------------------- 台帳
 #
 # `(ファイル, 札): (数, 何を読むか, どこへ行くか, 漏れるか)`。
-# **漏れるかは「いま」の答え。** 直す前に漏れていた所は、決定の記録 0029 に数で残してある。
+# **漏れるかは「いま」の答え。** 直す前に漏れていた所は、決定の記録 0030 に数で残してある。
 LEDGER = {
     # --- 島の口。ID トークンを開くのはここだけ
     ("functions/src/idToken.ts", "verifyIdToken"):
-        (1, "ID トークンを開いて uid だけ取り出す。メール・表示名・写真はその場で捨てる",
-         f"{NONE}（uid だけ返す）", "漏れない"),
+        (1, "ID トークンを開いて uid と島の印（tipTest）だけ取り出す。メール・表示名・写真は"
+            "その場で捨てる",
+         f"{NONE}（uid と印だけ返す。`islandApi.ts` の3か所と `tip.ts` の試しの人の印が使う）",
+         "漏れない"),
     # --- 島の画面。Firebase の `User` が生まれる所
     ("site/lib/auth.tsx", "authRecord"):
         (5, "ログインの状態（onAuthStateChanged・currentUser・signInWith…・getRedirectResult）。"
@@ -270,7 +285,7 @@ def _count(rel: str, src: str):
             if n:
                 got[k] += n
         if rel.startswith("functions/src/") and re.search(r"\bverifyIdToken\s*\(", line):
-            opens.append(bool(OPEN_OK.search(line)))
+            opens.append(_open_ok(line))
     return got, opens
 
 
@@ -337,7 +352,7 @@ def judge(got: Counter, opens: list) -> list:
         if f != OPEN_HOME:
             bad.append(f"ID トークンを開く所が {OPEN_HOME} の外にある: {f}")
         elif not ok:
-            bad.append(f"ID トークンを `{{uid}}` 以外の形で開いている: {f}")
+            bad.append(f"ID トークンを uid と島の印のほかも取り出す形で開いている: {f}")
     if not any(f == OPEN_HOME and ok for f, ok in opens):
         bad.append(f"ID トークンを開く1か所（{OPEN_HOME}）が見つからない")
     return bad
@@ -367,10 +382,16 @@ def controls() -> list:
         "const t = await admin.auth().verifyIdToken(m[1]);\n    const uid = t.uid;\n"
         "    const snap = await USERS.doc(uid).get();\n"
         "    const saved = {name: t.name, ...(snap.exists ? snap.data() ?? {} : {})};"), True))
-    out.append(("2b. 開く1か所が、uid のほかも持ち出す", _swap(
+    out.append(("2b. 開く1か所が、中身を丸ごと持つ", _swap(
         "functions/src/idToken.ts",
-        "const {uid} = await admin.auth().verifyIdToken(idToken);\n  return uid;",
-        "const t = await admin.auth().verifyIdToken(idToken);\n  return t.uid;"), True))
+        "const {uid, tipTest} = await admin.auth().verifyIdToken(idToken);",
+        "const t = await admin.auth().verifyIdToken(idToken);\n  const {uid, tipTest} = t;"),
+        True))
+    out.append(("2c. 開く1か所が、メールも取り出す", _swap(
+        "functions/src/idToken.ts",
+        "const {uid, tipTest} = await admin.auth().verifyIdToken(idToken);",
+        "const {uid, tipTest, email} = await admin.auth().verifyIdToken(idToken);"),
+        True))
     out.append(("3. 画面に fbUser.displayName を戻す", _swap(
         "site/lib/auth.tsx",
         'name: mine?.name || "名無しさん",',
