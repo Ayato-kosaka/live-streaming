@@ -70,14 +70,14 @@ const DEVICES = [
     name: "iPhone の Safari",
     ctx: { ...devices["iPhone 13"], defaultBrowserType: undefined },
     out: { w: 540, h: 920 },
-    cap: { band: 200, size: 27, small: 17 },
+    cap: { band: 160, size: 27, small: 17 },
   },
   {
     tag: "android",
     name: "Android の Chrome",
     ctx: { ...devices["Pixel 7"], defaultBrowserType: undefined },
     out: { w: 540, h: 1100 },
-    cap: { band: 200, size: 27, small: 17 },
+    cap: { band: 160, size: 27, small: 17 },
   },
   {
     /* LINE の中の画面は、上に LINE の帯、下に戻る・進むの帯が出るので、見える背が Safari より低い（大きさは目安） */
@@ -85,7 +85,7 @@ const DEVICES = [
     name: "LINE の中のブラウザ",
     ctx: { ...devices["iPhone 13"], defaultBrowserType: undefined, viewport: { width: 390, height: 620 }, userAgent: LINE_UA },
     out: { w: 540, h: 858 },
-    cap: { band: 200, size: 27, small: 17 },
+    cap: { band: 160, size: 27, small: 17 },
   },
   {
     tag: "pc",
@@ -125,7 +125,7 @@ async function ring(page, loc, ms = 900) {
   if (!b) return;
   await page
     .evaluate(
-      ({ x, y, w, h, ms }) => {
+      ({ x, y, width: w, height: h, ms }) => {
         const top = document.documentElement || document.body;
         if (!top) return;
         const box = document.createElement("div");
@@ -234,6 +234,24 @@ async function runDevice(browser, dev, uid) {
   /* 支払いの画面の欄は、ブラウザの中で塗ってから撮る（`tip_e2e.mjs` と同じ） */
   await ctx.addInitScript(e2e.stripeVeil);
   await e2e.tapCheckout(ctx);
+  /* 試しの人は、あやと本人のチャンネル（公開の ID）を借りている（`tip_e2e.mjs` の `makeTester`）。
+     初めての人に見せる動画で「送る人」の顔にあやとの写真が出ないよう、面が読む `/me` の写真の欄だけを空にする
+     （名前は架空の「案内鳥のためし」のまま。口と支払いは本物のまま通す） */
+  await ctx.route(
+    (u) => u.href.startsWith(`${SITE}/island-api/me`),
+    async (route) => {
+      const resp = await route.fetch();
+      let body = await resp.text();
+      try {
+        const j = JSON.parse(body);
+        for (const k of ["photo", "channelPhoto"]) if (j && typeof j === "object" && k in j) j[k] = null;
+        body = JSON.stringify(j);
+      } catch {
+        /* JSON でない返事はそのまま */
+      }
+      return route.fulfill({ response: resp, body });
+    }
+  );
   const page = await ctx.newPage();
   let cam = null;
   try {
