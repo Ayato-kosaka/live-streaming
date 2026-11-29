@@ -17,6 +17,10 @@
  * - **島の印はあるのに欄が欠けていて書けない・書くのがしくじった** → 札に残して
  *   issue に映す
  *
+ * **鍵は本番とテストの両方を回す**（決定の記録 0029）。本番の鍵に替えたあとも、
+ * 試しの人のテストの支払いを同じ形で突き合わせる。どちらの鍵も、その鍵で見える
+ * Session だけを引く（本番の鍵にテストの Session は見えない）。
+ *
  * 結果は `islandFundHealth/tipReconcile` の札1枚（毎回まるごと置き換える）。
  * `python/tip_watch.py`（GitHub Actions）がそれを読んで、issue を1本だけ開け閉めする。
  * **新しい表も、管理画面も作らない。** 未解決は issue の一覧で見る。
@@ -30,7 +34,14 @@
 import {logger} from "firebase-functions";
 import * as admin from "firebase-admin";
 import Stripe from "stripe";
-import {TIP_SRC, TipDeps, recordPaid, stripeOrNull} from "./tip";
+import {
+  TIP_SRC,
+  TipDeps,
+  TipMode,
+  recordPaid,
+  stripeOf,
+  tipKeys,
+} from "./tip";
 
 if (admin.apps.length === 0) admin.initializeApp();
 const db = admin.firestore();
@@ -74,8 +85,10 @@ export type ReconcileReport = {
   ok: boolean;
   /** 見られなかった理由。`no-key`・`stripe`・`truncated`。見られたら空 */
   why: string;
-  /** 照合した鍵が本番か（`sk_live_`）。テストの鍵なら false */
+  /** 本番の鍵（`sk_live_`・`rk_live_`）でも照合したか。テストの鍵だけなら false */
   livemode: boolean;
+  /** 照合した鍵の種類（`live`・`test`。この順） */
+  modes: TipMode[];
   windowDays: number;
   /** 窓の中の、島の払い終わった Session の数 */
   sessions: number;
@@ -153,12 +166,14 @@ export async function reconcileTips(deps: {
   now?: number;
 }): Promise<ReconcileReport> {
   const now = deps.now ?? Date.now();
-  const key = process.env.STRIPE_SECRET_KEY ?? "";
+  const keys = tipKeys();
+  const modes = (["live", "test"] as const).filter((m) => !!keys[m]);
   const report: ReconcileReport = {
     checkedAt: new Date(now).toISOString(),
     ok: false,
     why: "",
-    livemode: /^(?:sk|rk)_live_/.test(key),
+    livemode: !!keys.live,
+    modes: [...modes],
     windowDays: RECONCILE_DAYS,
     sessions: 0,
     fresh: 0,
@@ -188,45 +203,50 @@ export async function reconcileTips(deps: {
     return report;
   };
 
-  const stripe = stripeOrNull();
-  if (!stripe) {
+  if (!modes.length) {
     report.why = "no-key";
     return done();
   }
 
-  /* ---- Stripe の、島の払い終わった Session を窓の中ぶん全部 ---- */
+  /* ---- Stripe の、島の払い終わった Session を窓の中ぶん全部（鍵ごと） ----
+     **片方の鍵がしくじっても、もう片方は見る**（札は ok にしない）。 */
   const paid: Stripe.Checkout.Session[] = [];
-  let truncated = false;
-  try {
-    let after: string | undefined;
-    for (let page = 0; ; page += 1) {
-      if (page >= MAX_PAGES) {
-        truncated = true;
-        break;
+  const whys: string[] = [];
+  for (const m of modes) {
+    const stripe = stripeOf(String(keys[m]?.key));
+    const mine: Stripe.Checkout.Session[] = [];
+    try {
+      let after: string | undefined;
+      for (let page = 0; ; page += 1) {
+        if (page >= MAX_PAGES) {
+          whys.push("truncated");
+          break;
+        }
+        const r = await stripe.checkout.sessions.list({
+          created: {gte: Math.floor((now - RECONCILE_DAYS * DAY_MS) / 1000)},
+          status: "complete",
+          limit: PAGE,
+          /* 返金・払い戻し請求と、払い終わった時刻を読むため。
+             手数料（`balance_transaction`）は、書くときだけ `recordPaid` が引く。 */
+          expand: ["data.payment_intent.latest_charge"],
+          ...(after ? {starting_after: after} : {}),
+        });
+        for (const s of r.data) {
+          /* **この口が作ったものだけ**（ダッシュボードの支払いリンクなどは数えない）。 */
+          if ((s.metadata ?? {}).src !== TIP_SRC) continue;
+          if (s.payment_status !== "paid") continue;
+          mine.push(s);
+        }
+        if (!r.has_more || !r.data.length) break;
+        after = r.data[r.data.length - 1].id;
       }
-      const r = await stripe.checkout.sessions.list({
-        created: {gte: Math.floor((now - RECONCILE_DAYS * DAY_MS) / 1000)},
-        status: "complete",
-        limit: PAGE,
-        /* 返金・払い戻し請求と、払い終わった時刻を読むため。
-           手数料（`balance_transaction`）は、書くときだけ `recordPaid` が引く。 */
-        expand: ["data.payment_intent.latest_charge"],
-        ...(after ? {starting_after: after} : {}),
-      });
-      for (const s of r.data) {
-        /* **この口が作ったものだけ**（ダッシュボードの支払いリンクなどは数えない）。 */
-        if ((s.metadata ?? {}).src !== TIP_SRC) continue;
-        if (s.payment_status !== "paid") continue;
-        paid.push(s);
-      }
-      if (!r.has_more || !r.data.length) break;
-      after = r.data[r.data.length - 1].id;
+    } catch (e) {
+      logger.warn(`tip reconcile: stripe failed (${m})`,
+        String((e as {type?: unknown} | null)?.type ?? ""));
+      whys.push("stripe");
+      continue;
     }
-  } catch (e) {
-    logger.warn("tip reconcile: stripe failed",
-      String((e as {type?: unknown} | null)?.type ?? ""));
-    report.why = "stripe";
-    return done();
+    paid.push(...mine);
   }
   report.sessions = paid.length;
 
@@ -282,7 +302,8 @@ export async function reconcileTips(deps: {
   report.recoveredCount = report.recovered.length;
   report.mismatchedCount = report.mismatched.length;
   report.unfixableCount = report.unfixable.length;
-  report.ok = !truncated;
-  report.why = truncated ? "truncated" : "";
+  /* 理由は1つだけ札に出す。届かなかった（`stripe`）を、引き切れなかった（`truncated`）より先に。 */
+  report.ok = !whys.length;
+  report.why = whys.includes("stripe") ? "stripe" : whys[0] ?? "";
   return done();
 }

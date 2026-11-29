@@ -57,6 +57,19 @@
  * | `pmcoff` | 設定の ID があっても渡さない | 設定の ID を渡す |
  * | `pmcshape` | 設定の ID の形を見ない | 形の違う ID |
  * | `namesync` | Functions の面の名前だけを替える（サイトとずれる） | 名前の突き合わせ・支払い画面の中身 |
+ * | `tester` | 誰でも試しの人にする（claim を見ない） | 鍵の4通りのうち本番が在る3本・claim の2本ほか |
+ * | `testerbody` | 体の `tipTest` でも試しの人にする | claim の無い人は何を足しても本番 |
+ * | `testertruthy` | claim が真そのものでなくても（`"true"`・`1`）試しの人にする | claim が真そのものでない |
+ * | `testerlive` | 試しの人にテストの鍵が無ければ本番の鍵で作る | 本番の鍵だけ |
+ * | `keyname` | 鍵の種類を字の頭ではなく変数の名前で決める | テストの鍵だけ・字の頭・いまの形ほか |
+ * | `pmcpair` | 支払い方法の設定をいつも `STRIPE_TIP_PMC` から読む | 設定は鍵と対 |
+ * | `mode` | 照らせた秘密の種類と知らせの `livemode` を突き合わせない | 本番の秘密の livemode:false・テストの秘密の livemode:true |
+ * | `statuskey` | 画面の確かめがいつも本番の鍵で引く | Session の頭の鍵で引くほか |
+ * | `chargekey` | 手数料をいつも本番の鍵で引く | テストの秘密の知らせの手数料 |
+ * | `reconcileone` | 照合が1本目の鍵しか回さない | 照合の両方の鍵・片方がしくじるほか |
+ *
+ * `sig` は 12章の知らせの足も赤くする（署名を確かめないと、どの秘密で照らせたか＝
+ * 本番かテストかも決まらない）。
  *
  * `dup` と `ng` も、チャットの足を赤くする（同じ守りに乗っているので）。
  * `dup` は、送り直し・同時・遅れて届く・照合のあとの知らせも赤くする
@@ -67,7 +80,8 @@
  * `fail.txFails`（取引が何も書かずに投げる）・`fail.txCrash`（取引が**書き終えて
  * から**投げる）・`fail.setFails`（取引の外の書き込みが投げる）。取引は1本ずつ
  * 通す（本物はぶつかった取引をやり直させるので、結果は同じ）。
- * Stripe の側の Session は `sessions`（`onStripe()` で置く）。
+ * Stripe の側の Session は `sessions`（`onStripe()` で置く）。**偽の窓口は、本物と同じく
+ * 自分の鍵の種類（本番・テスト）の Session と支払いだけを見せる**（決定の記録 0029）。
  *
  * 回しかた:
  *
@@ -297,6 +311,11 @@ const TOKENS = {
   "tok-a": {uid: "uid-a", name: "ひとりめ"},
   "tok-b": {uid: "uid-b", name: "ふたりめ"},
   "tok-c": {uid: "uid-c", name: "さんにんめ"},
+  /* 試しの人（custom claim `tipTest: true`。本物は Admin SDK だけが付けられる）と、
+     claim が真そのものでない2人（字の "true"・数の 1）。決定の記録 0029 */
+  "tok-t": {uid: "uid-t", name: "ためし", tipTest: true},
+  "tok-u": {uid: "uid-u", name: "もじ", tipTest: "true"},
+  "tok-v": {uid: "uid-v", name: "いち", tipTest: 1},
 };
 
 const fakeAdmin = {
@@ -342,6 +361,23 @@ const fakeFunctions = {
 const nodeRequire = createRequire(join(FUNCTIONS, "package.json"));
 /** 本物。**署名の確かめと、知らせの署名づくりはこちら。** */
 const RealStripe = nodeRequire("stripe");
+/**
+ * 鍵の種類（字の頭）。**偽の窓口も、本物と同じく自分の種類のものだけを見せる**
+ * （本番の鍵にテストの Session は見えない。逆も）。口が鍵を取り違えると、引けずに落ちる。
+ * 偽の字の約束: `pi_test_` で始まる支払いはテストの側に、ほかは本番の側に在る。
+ * @param {string} k 鍵
+ * @return {string} `live` / `test` / `?`
+ */
+const modeOfKey = (k) => (/^(?:sk|rk)_live_/.test(k) ? "live" :
+  /^(?:sk|rk)_test_/.test(k) ? "test" : "?");
+/** 支払い画面を作った鍵の種類（`created` と同じ順） */
+let createdWith = [];
+/** Session を1つ引いた・並べた・支払いを引いた鍵の種類 */
+let askedWith = [];
+let listedWith = [];
+let piWith = [];
+/** この種類の鍵だけ、Session を並べるのがしくじる（空なら無し） */
+let downMode = "";
 /** 支払い画面を作ったときに渡された中身 */
 let created = [];
 /** 支払い画面を作ったときに渡された idempotency key（無ければ null） */
@@ -370,27 +406,35 @@ const stripeRefusal = (type, extra = {}) =>
  */
 function FakeStripe(key) {
   if (!(this instanceof FakeStripe)) return new FakeStripe(key);
+  const mode = modeOfKey(key);
+  const live = mode === "live";
+  /** 本番の鍵には本番のものだけ、テストの鍵にはテストのものだけ */
+  const mine = (s) => (s?.livemode === true) === live;
   this.checkout = {sessions: {
     create: async (p, opt) => {
       const k = opt?.idempotencyKey ?? null;
       createdKeys.push(k);
       const want = JSON.stringify(p);
-      if (k && idem.has(k)) {
-        const was = idem.get(k);
+      /* idempotency key は鍵（アカウントの本番・テスト）ごと（本物と同じ） */
+      const ik = k ? `${mode}:${k}` : null;
+      if (ik && idem.has(ik)) {
+        const was = idem.get(ik);
         if (was.want !== want) throw stripeRefusal("StripeIdempotencyError");
         return was.out;
       }
       created.push(structuredClone(p));
-      const out = {id: `cs_test_selftest${created.length}`,
+      createdWith.push(mode);
+      const out = {id: `cs_${live ? "live" : "test"}_selftest${created.length}`,
         url: `https://checkout.invalid/c/pay/x${created.length}`};
-      if (k) idem.set(k, {want, out});
+      if (ik) idem.set(ik, {want, out});
       return out;
     },
     retrieve: async (id, opt) => {
       asked += 1;
+      askedWith.push(mode);
       if (stripeDown) throw stripeRefusal("StripeConnectionError");
       const s = sessions.get(id);
-      if (!s) {
+      if (!s || !mine(s)) {
         throw stripeRefusal("StripeInvalidRequestError",
           {code: "resource_missing", statusCode: 404});
       }
@@ -403,10 +447,13 @@ function FakeStripe(key) {
       return out;
     },
     list: async (p) => {
-      if (stripeDown) throw stripeRefusal("StripeConnectionError");
+      if (stripeDown || downMode === mode) {
+        throw stripeRefusal("StripeConnectionError");
+      }
       listed += 1;
+      listedWith.push(mode);
       let rows = [...sessions.values()]
-        .filter((s) => s.created >= (p?.created?.gte ?? 0) &&
+        .filter((s) => mine(s) && s.created >= (p?.created?.gte ?? 0) &&
           (!p?.status || s.status === p.status))
         .sort((a, b) => b.created - a.created || (a.id < b.id ? -1 : 1));
       if (p?.starting_after) {
@@ -416,8 +463,13 @@ function FakeStripe(key) {
       return {data: structuredClone(page), has_more: rows.length > page.length};
     },
   }};
-  this.paymentIntents = {retrieve: async () => {
+  this.paymentIntents = {retrieve: async (id) => {
+    piWith.push(mode);
     if (retrieveFails) throw Object.assign(new Error("x"), {type: "Err"});
+    if (String(id).startsWith("pi_test_") === live) {
+      throw stripeRefusal("StripeInvalidRequestError",
+        {code: "resource_missing", statusCode: 404});
+    }
     return {latest_charge: {balance_transaction: {net: 745}}};
   }};
 }
@@ -569,18 +621,47 @@ const BREAKS = {
   /* ---- #1477（呼び名・チャットの1行・支払い方法） ---- */
   chatsan: [["tip", "name.endsWith(\"さん\") ? name : ", ""]],
   pmcard: [["tip",
-    "payment_method_configuration: tipPaymentConfig(),",
-    "payment_method_configuration: tipPaymentConfig(), " +
+    "payment_method_configuration: tipPaymentConfig(key),",
+    "payment_method_configuration: tipPaymentConfig(key), " +
       "allowed_payment_method_types: [\"card\"],",
   ]],
   pmcoff: [["tip",
-    "payment_method_configuration: tipPaymentConfig(),",
+    "payment_method_configuration: tipPaymentConfig(key),",
     "payment_method_configuration: undefined,",
   ]],
   pmcshape: [["tip", "return PMC_ID.test(v) ? v : undefined;",
     "return v || undefined;"]],
   namesync: [["tip", "exports.TIP_PLACE = \"あやと配信の応援所\";",
     "exports.TIP_PLACE = \"あやとに投げ銭\";"]],
+  /* ---- 決定の記録 0029（本番の鍵とテストの鍵） ---- */
+  tester: [["tip", "return t.uid === uid && t.tipTest === true;",
+    "return true;"]],
+  testerbody: [["tip",
+    "const tester = keys.live ? await isTipTester(q.auth, who.uid) : false;",
+    "const tester = keys.live ? (q.body.tipTest === true || " +
+      "await isTipTester(q.auth, who.uid)) : false;",
+  ]],
+  testertruthy: [["tip", "t.tipTest === true;", "!!t.tipTest;"]],
+  testerlive: [["tip",
+    "return tester ? (_b = keys.test) !== null && _b !== void 0 ? _b : null : keys.live;",
+    "return tester ? (_b = keys.test) !== null && _b !== void 0 ? _b : keys.live : keys.live;",
+  ]],
+  keyname: [["tip", "const mode = (0, exports.keyMode)(key);",
+    "const mode = key ? (s.key === \"STRIPE_SECRET_KEY\" ? \"live\" : \"test\") : null;"]],
+  pmcpair: [["tip",
+    "pmc: ((_c = process.env[s.pmc]) !== null && _c !== void 0 ? _c : \"\").trim(),",
+    "pmc: (process.env.STRIPE_TIP_PMC || \"\").trim(),",
+  ]],
+  mode: [["tip", "if ((event.livemode === true) !== (mode === \"live\")) {",
+    "if (false) {"]],
+  statuskey: [["tip", "const stripe = stripeFor(mode);",
+    "const stripe = stripeFor(\"live\");"]],
+  chargekey: [["tip", "stripeFor(livemode ? \"live\" : \"test\")",
+    "stripeFor(\"live\")"]],
+  reconcileone: [["tipReconcile",
+    "const modes = [\"live\", \"test\"].filter((m) => !!keys[m]);",
+    "const modes = [\"live\", \"test\"].filter((m) => !!keys[m]).slice(0, 1);",
+  ]],
 };
 if (BREAK && !BREAKS[BREAK]) blind(`知らない TIP_BREAK: ${BREAK}`);
 /** 当たった細工の数。**読み込みのあとで、全部当たったかを見る** */
@@ -660,13 +741,21 @@ if (!Number.isInteger(CHAT_WAIT) || CHAT_WAIT <= 0) {
 
 /* ================= 叩く ================= */
 
+/**
+ * 鍵と署名の秘密。**ぜんぶ偽の字。** 仕込み（`setup`）は**両方の鍵がある形**（本番の鍵に替えたあと）。
+ * 本番の知らせは本番の秘密で、テストの知らせはテストの秘密で署名する（`deliver`）。
+ * いまの形（`STRIPE_SECRET_KEY` にテストの鍵だけ）は 12章で見る。
+ */
 const SK = "sk_test_selftest";
+const SK_LIVE = "sk_live_selftest";
 const WHSEC = "whsec_selftest_aaaaaaaaaaaaaaaa";
+const WHSEC_TEST = "whsec_selftest_tttttttttttttttt";
 /** あやとの合言葉と、テスト用の合言葉。**偽の字。** */
 const OWNER_KEY = "a".repeat(32);
 const TEST_KEY = "e".repeat(32);
 const CH_A = "UCaaaaaaaaaaaaaaaaaaaaaa";
 const CH_B = "UCbbbbbbbbbbbbbbbbbbbbbb";
+const CH_T = "UCtttttttttttttttttttttt";
 
 /** 仕込み。**ぜんぶ偽の字。** 鍵も毎回入れ直す。 */
 function setup() {
@@ -679,13 +768,21 @@ function setup() {
   stripeDown = false;
   listed = 0;
   asked = 0;
+  createdWith = [];
+  askedWith = [];
+  listedWith = [];
+  piWith = [];
+  downMode = "";
   fail = {txFails: 0, txCrash: 0, setFails: 0};
   hideOnce = "";
   ytReset();
-  process.env.STRIPE_SECRET_KEY = SK;
+  process.env.STRIPE_SECRET_KEY = SK_LIVE;
   process.env.STRIPE_WEBHOOK_SECRET = WHSEC;
+  process.env.STRIPE_SECRET_KEY_TEST = SK;
+  process.env.STRIPE_WEBHOOK_SECRET_TEST = WHSEC_TEST;
   process.env.YOUTUBE_GUIDE_REFRESH_TOKEN = RT_GUIDE;
   delete process.env.STRIPE_TIP_PMC;
+  delete process.env.STRIPE_TIP_PMC_TEST;
   seed("islandUsers", "uid-ayato", {admin: true, alertboxId: OWNER_KEY,
     channelId: "UCzzzzzzzzzzzzzzzzzzzzzz", name: "おーなー"});
   seed("islandUsers", "uid-a", {channelId: CH_A, handle: "@hitorime",
@@ -695,6 +792,10 @@ function setup() {
   // よその人（チャンネルを結んである）
   seed("islandUsers", "uid-c", {channelId: CH_B, handle: "@sanninme",
     name: "さんにんめ"});
+  // 試しの人と、claim が真そのものでない2人（どれもチャンネルを結んである）
+  for (const u of ["uid-t", "uid-u", "uid-v"]) {
+    seed("islandUsers", u, {channelId: CH_T, name: "ためしのひと"});
+  }
   seed("islandFundConfig", "tip", {testAlertboxId: TEST_KEY,
     ngWords: ["ばかもの", "ＮＧワード"]});
   seed("island", "state", {fund: {box: {superchat: 5000, start: -2000,
@@ -772,7 +873,8 @@ function paidEvent(o = {}) {
       amount_total: o.yen ?? 777,
       currency: "jpy",
       payment_status: o.status ?? "paid",
-      payment_intent: o.pi ?? "pi_selftest_1",
+      payment_intent: o.pi ??
+        (livemode ? "pi_selftest_1" : "pi_test_selftest_1"),
       livemode,
       metadata: {...MD, ...(o.md ?? {})},
     }},
@@ -782,13 +884,15 @@ function paidEvent(o = {}) {
 /**
  * 知らせを送る。**署名は本物の道具で作る。**
  * @param {object} event 中身
+ * **署名の鍵は、知らせの `livemode` に合ったほう**（本番の宛先・テストの宛先。決定の記録 0029）。
  * @param {object} [o] secret（署名の鍵）/ tamper（署名のあとで本文を変える）/ nosig
  * @return {Promise<object>} 返り
  */
 function deliver(event, o = {}) {
   const payload = JSON.stringify(event);
   const sig = RealStripe.webhooks.generateTestHeaderString({
-    payload, secret: o.secret ?? WHSEC,
+    payload,
+    secret: o.secret ?? (event.livemode === true ? WHSEC : WHSEC_TEST),
   });
   const body = o.tamper ? payload.replace("777", "778") : payload;
   return call({
@@ -954,6 +1058,7 @@ console.log("\n# 2. Stripe からの知らせ");
 {
   setup();
   delete process.env.STRIPE_WEBHOOK_SECRET;
+  delete process.env.STRIPE_WEBHOOK_SECRET_TEST;
   const r = await deliver(paidEvent());
   check("署名の鍵が無い → 503・書き込み0",
     r.code === 503 && r.body?.error === "tip not configured" && r.wrote === 0,
@@ -1112,6 +1217,7 @@ console.log("\n# 3. 支払い画面を作る口");
 {
   setup();
   delete process.env.STRIPE_SECRET_KEY;
+  delete process.env.STRIPE_SECRET_KEY_TEST;
   const a = await checkout({yen: 500});
   const b = await call({method: "POST", path: "/tip/checkout", body: {}});
   check("鍵が無い → 503 tip not configured（未ログインでも）・書き込み0",
@@ -1490,7 +1596,8 @@ function onStripe(o = {}) {
     currency: "jpy",
     metadata: {...MD, ...(o.md ?? {})},
     payment_intent: {
-      id: o.pi ?? "pi_selftest_1", object: "payment_intent",
+      id: o.pi ?? (livemode ? "pi_selftest_1" : "pi_test_selftest_1"),
+      object: "payment_intent",
       status: o.pistatus ?? "succeeded",
       latest_charge: {id: "ch_selftest", object: "charge",
         created: Math.floor(paidAt / 1000),
@@ -1757,6 +1864,7 @@ const report = () => read("islandFundHealth", "tipReconcile") ?? {};
   await scheduled();
   const a = report();
   delete process.env.STRIPE_SECRET_KEY;
+  delete process.env.STRIPE_SECRET_KEY_TEST;
   await scheduled();
   const b = report();
   check("Stripe に届かない・鍵が無い → 札に理由（ok でない）・何も書かない",
@@ -1780,10 +1888,12 @@ const report = () => read("islandFundHealth", "tipReconcile") ?? {};
   await scheduled();
   const r = report();
   check("ページを跨いでも窓の中は全部見る（150件・2ページ）・窓の外（9日前）は触らない",
-    listed === 2 && r.sessions === 150 && r.recoveredNow === 1 &&
+    listedWith.filter((m) => m === "live").length === 2 &&
+      r.sessions === 150 && r.recoveredNow === 1 &&
       count("islandSiteTips") === 150 &&
       !read("islandSiteTips", "cs_live_selftest_old") && r.ok === true,
-    `listed=${listed} sessions=${r.sessions} now=${r.recoveredNow}`);
+    `listed=${listedWith.join(",")} sessions=${r.sessions} ` +
+      `now=${r.recoveredNow}`);
 }
 {
   setup();
@@ -1802,6 +1912,340 @@ const report = () => read("islandFundHealth", "tipReconcile") ?? {};
     leaked.length === 0 && /"recoveredCount":1/.test(text) &&
       /"mismatchedCount":1/.test(text),
     leaked.join(" / "));
+}
+
+/* ================= 12. 本番の鍵とテストの鍵 ================= */
+
+console.log("\n# 12. 本番の鍵とテストの鍵（決定の記録 0029）");
+/** 鍵の入れ方。**ぜんぶ偽の字。** 書かなかった変数は消す */
+function keysAre(o) {
+  const all = {STRIPE_SECRET_KEY: null, STRIPE_WEBHOOK_SECRET: null,
+    STRIPE_SECRET_KEY_TEST: null, STRIPE_WEBHOOK_SECRET_TEST: null, ...o};
+  for (const [k, v] of Object.entries(all)) {
+    if (v === null) delete process.env[k];
+    else process.env[k] = v;
+  }
+}
+const LIVE_ONLY = {STRIPE_SECRET_KEY: SK_LIVE, STRIPE_WEBHOOK_SECRET: WHSEC};
+/** **いまの形**: `STRIPE_SECRET_KEY` と `STRIPE_WEBHOOK_SECRET` に、テストの鍵と秘密 */
+const TEST_NOW = {STRIPE_SECRET_KEY: SK, STRIPE_WEBHOOK_SECRET: WHSEC_TEST};
+/** 切り替えの1段目: テストの鍵と秘密を `_TEST` に移した */
+const TEST_MOVED = {STRIPE_SECRET_KEY_TEST: SK,
+  STRIPE_WEBHOOK_SECRET_TEST: WHSEC_TEST};
+const BOTH = {...LIVE_ONLY, ...TEST_MOVED};
+/**
+ * 支払い画面を1枚頼んで、どちらの鍵で作られたか。`200:live` / `503:-` の形
+ * @param {string} token 合言葉
+ * @param {object} [o] body / headers / query
+ * @return {Promise<string>} 返りの番号と鍵の種類
+ */
+async function madeWith(token, o = {}) {
+  const n = createdWith.length;
+  const r = await call({method: "POST", path: "/tip/checkout",
+    body: o.body ?? {yen: 500}, token, headers: o.headers, query: o.query});
+  return `${r.code}:${createdWith.length > n ? createdWith.at(-1) : "-"}`;
+}
+const same = (got, want) => JSON.stringify(got) === JSON.stringify(want);
+{
+  setup();
+  keysAre(LIVE_ONLY);
+  const got = [await madeWith("tok-a"), await madeWith("tok-t")];
+  check("鍵: 本番の鍵だけ → ふつうの人は本番・試しの人は 503（試しの人に本番の支払い画面を作らない）",
+    same(got, ["200:live", "503:-"]), got.join(" "));
+}
+{
+  const got = [];
+  for (const k of [TEST_NOW, TEST_MOVED]) {
+    setup();
+    keysAre(k);
+    got.push(await madeWith("tok-a"), await madeWith("tok-t"));
+  }
+  check("鍵: テストの鍵だけ（STRIPE_SECRET_KEY にでも _TEST にでも）→ ふつうの人も試しの人もテスト（今までどおり）",
+    same(got, ["200:test", "200:test", "200:test", "200:test"]),
+    got.join(" "));
+}
+{
+  setup();
+  keysAre(BOTH);
+  const got = [await madeWith("tok-a"), await madeWith("tok-c"),
+    await madeWith("tok-t")];
+  check("鍵: 両方 → ふつうの人は本番・試しの人はテスト",
+    same(got, ["200:live", "200:live", "200:test"]), got.join(" "));
+}
+{
+  setup();
+  keysAre({});
+  const got = [await madeWith("tok-a"), await madeWith("tok-t"),
+    await madeWith(undefined)];
+  check("鍵: どちらも無い → 誰でも 503（未ログインでも）・支払い画面0枚",
+    same(got, ["503:-", "503:-", "503:-"]) && created.length === 0,
+    got.join(" "));
+}
+{
+  /* 変数の名前ではなく、字の頭。入れ違い・制限つきの鍵（rk_）・頭の分からない鍵 */
+  const got = [];
+  for (const k of [
+    {STRIPE_SECRET_KEY: SK, STRIPE_SECRET_KEY_TEST: SK_LIVE},
+    {STRIPE_SECRET_KEY: "rk_live_selftest", STRIPE_SECRET_KEY_TEST:
+      "rk_test_selftest"},
+    {STRIPE_SECRET_KEY: "pk_live_selftest", STRIPE_SECRET_KEY_TEST:
+      "whsec_selftest"},
+    {STRIPE_SECRET_KEY: "sk_selftest", STRIPE_SECRET_KEY_TEST: SK},
+  ]) {
+    setup();
+    keysAre(k);
+    got.push(`${await madeWith("tok-a")}/${await madeWith("tok-t")}`);
+  }
+  check("鍵の種類は字の頭で決める（入れ違いでも・rk_ でも。頭の分からない鍵は使わない）",
+    same(got, ["200:live/200:test", "200:live/200:test", "503:-/503:-",
+      "200:test/200:test"]),
+    got.join(" "));
+}
+{
+  /* 支払い方法の設定は、鍵と同じ行のもの。入れ違いの形でも、行で対になる */
+  const got = [];
+  for (const [k, pmc] of [
+    [BOTH, {STRIPE_TIP_PMC: "pmc_1SelfTestLive0000000",
+      STRIPE_TIP_PMC_TEST: "pmc_1SelfTestTest0000000"}],
+    [{STRIPE_SECRET_KEY: SK, STRIPE_SECRET_KEY_TEST: SK_LIVE},
+      {STRIPE_TIP_PMC: "pmc_1SelfTestTest0000000",
+        STRIPE_TIP_PMC_TEST: "pmc_1SelfTestLive0000000"}],
+  ]) {
+    setup();
+    keysAre(k);
+    Object.assign(process.env, pmc);
+    for (const t of ["tok-a", "tok-t"]) {
+      await madeWith(t);
+      got.push(`${createdWith.at(-1)}:` +
+        String(created.at(-1)?.payment_method_configuration).slice(13, 17));
+    }
+  }
+  check("支払い方法の設定は鍵と対（本番の鍵の行の STRIPE_TIP_PMC・テストの鍵の行の STRIPE_TIP_PMC_TEST）",
+    same(got, ["live:Live", "test:Test", "live:Live", "test:Test"]),
+    got.join(" "));
+}
+{
+  /* **claim の無い人が、体・ヘッダ・クエリで試しの人を名乗る。** どれも見ない */
+  setup();
+  keysAre(BOTH);
+  const lie = {tipTest: true, test: true, livemode: false, mode: "test",
+    claims: {tipTest: true}};
+  const got = [
+    await madeWith("tok-a", {body: {yen: 500, ...lie}}),
+    await madeWith("tok-a", {headers: {"x-tip-test": "1",
+      "x-firebase-claims": "{\"tipTest\":true}", "stripe-mode": "test"}}),
+    await madeWith("tok-a", {query: {tipTest: "true", test: "1",
+      livemode: "false"}}),
+    await madeWith("tok-c", {body: {yen: 500, ...lie},
+      headers: {"x-tip-test": "1"}, query: {tipTest: "true"}}),
+  ];
+  check("claim の無い人はテストにならない（体・ヘッダ・クエリに何を足しても本番）",
+    same(got, ["200:live", "200:live", "200:live", "200:live"]),
+    got.join(" "));
+}
+{
+  setup();
+  keysAre(BOTH);
+  const got = [await madeWith("tok-u"), await madeWith("tok-v")];
+  check("claim が真そのものでない（字の \"true\"・数の 1）→ テストにならない",
+    same(got, ["200:live", "200:live"]), got.join(" "));
+}
+{
+  setup();
+  keysAre(BOTH);
+  const a = await deliver(paidEvent({livemode: false}), {secret: WHSEC});
+  setup();
+  keysAre(LIVE_ONLY);
+  const b = await deliver(paidEvent({livemode: false}), {secret: WHSEC});
+  check("知らせ: 本番の秘密で照らせた livemode:false → 400 mode mismatch・何も書かない",
+    [a, b].every((r) => r.code === 400 && r.body?.error === "mode mismatch" &&
+      r.wrote === 0) && count("islandSiteTips") === 0,
+    `${a.code} ${a.body?.error} ${a.wrote} / ${b.code} ${b.body?.error}`);
+}
+{
+  setup();
+  keysAre(BOTH);
+  const a = await deliver(paidEvent(), {secret: WHSEC_TEST});
+  /* いまの形（STRIPE_WEBHOOK_SECRET がテストの秘密）でも同じ */
+  setup();
+  keysAre(TEST_NOW);
+  const b = await deliver(paidEvent(), {secret: WHSEC_TEST});
+  check("知らせ: テストの秘密で照らせた livemode:true → 400 mode mismatch・何も書かない（豚も動かない）",
+    [a, b].every((r) => r.code === 400 && r.body?.error === "mode mismatch" &&
+      r.wrote === 0) && count("islandSiteTips") === 0 &&
+      islandBox() === undefined,
+    `${a.code} ${a.body?.error} / ${b.code} ${b.body?.error}`);
+}
+{
+  setup();
+  keysAre(BOTH);
+  const got = [];
+  for (const live of [true, false]) {
+    const r = await deliver(paidEvent({livemode: live}),
+      {secret: "whsec_selftest_zzzzzzzzzzzzzzzz"});
+    got.push(`${r.code}/${r.body?.error}/${r.wrote}`);
+  }
+  check("知らせ: どちらの秘密でも照らせない → 400 bad signature・何も書かない",
+    same(got, ["400/bad signature/0", "400/bad signature/0"]) &&
+      count("islandSiteTips") === 0,
+    got.join(" "));
+}
+{
+  /* 照らせた秘密の種類どおりに書く。テストの支払いの手数料は、テストの鍵で引く */
+  setup();
+  keysAre(BOTH);
+  const t = await deliver(paidEvent({livemode: false,
+    session: "cs_test_selftest_w", pi: "pi_test_selftest_w"}));
+  const l = await deliver(paidEvent());
+  const tr = read("islandSiteTips", "cs_test_selftest_w") ?? {};
+  const lr = read("islandSiteTips", "cs_live_selftest1") ?? {};
+  check("知らせ: テストの秘密の livemode:false はテスト（手数料もテストの鍵で引く）・本番の秘密の livemode:true は本番",
+    t.code === 200 && t.body?.outcome === "written" && tr.livemode === false &&
+      tr.settlementAmount === 745 && l.code === 200 && lr.livemode === true &&
+      lr.settlementAmount === 745 && feedOf(TEST_KEY)?.items?.length === 1 &&
+      feedOf(OWNER_KEY)?.items?.length === 1 && islandBox() === 777,
+    `${t.code} net=${tr.settlementAmount} / ${l.code} net=${lr.settlementAmount} ` +
+      `pi=${piWith.join(",")}`);
+}
+{
+  /* 秘密だけ残っていて、対の鍵が無い。本番の知らせかテストの知らせか決められないので、照らさない */
+  setup();
+  keysAre({STRIPE_WEBHOOK_SECRET: WHSEC, ...TEST_MOVED});
+  const a = await deliver(paidEvent());
+  setup();
+  keysAre({STRIPE_WEBHOOK_SECRET: WHSEC});
+  const b = await deliver(paidEvent());
+  check("知らせ: 対の鍵が無い秘密では照らさない（ほかの秘密があれば 400・どれも無ければ 503）",
+    a.code === 400 && a.body?.error === "bad signature" && b.code === 503 &&
+      b.body?.error === "tip not configured" && count("islandSiteTips") === 0,
+    `${a.code} ${a.body?.error} / ${b.code} ${b.body?.error}`);
+}
+{
+  /* **いまの形**（STRIPE_SECRET_KEY・STRIPE_WEBHOOK_SECRET にテストの鍵と秘密）は、何もしなくても今までどおり */
+  setup();
+  keysAre(TEST_NOW);
+  const made = [await madeWith("tok-a"), await madeWith("tok-t")];
+  const w = await deliver(paidEvent({livemode: false}));
+  onStripe({livemode: false, session: "cs_test_selftest_n"});
+  onStripe({session: "cs_live_selftest_n"});
+  await scheduled();
+  const r = report();
+  check("いまの形（STRIPE_SECRET_KEY にテストの鍵）→ 支払い画面はテスト・テストの知らせは書く・照合はテストの鍵だけ",
+    same(made, ["200:test", "200:test"]) && w.code === 200 &&
+      w.body?.outcome === "written" &&
+      read("islandSiteTips", "cs_test_selftest1")?.livemode === false &&
+      read("islandSiteTips", "cs_test_selftest_n")?.livemode === false &&
+      !read("islandSiteTips", "cs_live_selftest_n") &&
+      same(r.modes, ["test"]) && r.livemode === false && r.ok === true &&
+      islandBox() === undefined,
+    `${made.join(" ")} / ${w.code} ${w.body?.outcome} / ` +
+      `modes=${JSON.stringify(r.modes)} live=${r.livemode}`);
+}
+{
+  setup();
+  keysAre(BOTH);
+  onStripe({livemode: false, session: "cs_test_selftest_s",
+    md: {uid: "uid-t", channelId: CH_T}, paidAgo: 3000});
+  onStripe({session: "cs_live_selftest_s", paidAgo: 3000});
+  const a = await ask("cs_test_selftest_s", "tok-t");
+  const aw = askedWith.join(",");
+  const b = await ask("cs_live_selftest_s", "tok-a");
+  check("画面の確かめ: Session の頭の鍵で引く（cs_test_ はテストの鍵・cs_live_ は本番の鍵）",
+    a.code === 200 && a.body?.state === "recorded" && aw === "test" &&
+      b.code === 200 && b.body?.state === "recorded" &&
+      askedWith.join(",") === "test,live" &&
+      read("islandSiteTips", "cs_test_selftest_s")?.livemode === false &&
+      read("islandSiteTips", "cs_live_selftest_s")?.livemode === true,
+    `${a.code} ${a.body?.state} / ${b.code} ${b.body?.state} / ` +
+      `asked=${askedWith.join(",")}`);
+}
+{
+  setup();
+  keysAre(LIVE_ONLY);
+  onStripe({livemode: false, session: "cs_test_selftest_s",
+    md: {uid: "uid-t", channelId: CH_T}, paidAgo: 3000});
+  const r = await ask("cs_test_selftest_s", "tok-t");
+  check("画面の確かめ: その種類の鍵が無い → 503（Stripe を引かない・書かない）",
+    r.code === 503 && r.body?.error === "tip not configured" &&
+      askedWith.length === 0 && count("islandSiteTips") === 0,
+    `${r.code} ${r.body?.error} asked=${askedWith.length}`);
+}
+{
+  setup();
+  keysAre(BOTH);
+  onStripe({session: "cs_live_selftest_r"});
+  onStripe({livemode: false, session: "cs_test_selftest_r",
+    md: {uid: "uid-t", channelId: CH_T}});
+  await scheduled();
+  const r = report();
+  check("照合: 本番とテストの両方の鍵を回す（1件ずつ書く・札に modes・テストは豚に入れない）",
+    read("islandSiteTips", "cs_live_selftest_r")?.livemode === true &&
+      read("islandSiteTips", "cs_test_selftest_r")?.livemode === false &&
+      same(r.modes, ["live", "test"]) && r.livemode === true &&
+      r.ok === true && r.sessions === 2 && r.recoveredNow === 2 &&
+      same([...listedWith].sort(), ["live", "test"]) && islandBox() === 777,
+    `modes=${JSON.stringify(r.modes)} listed=${listedWith.join(",")} ` +
+      `now=${r.recoveredNow} box=${islandBox()}`);
+}
+{
+  setup();
+  keysAre(BOTH);
+  downMode = "live";
+  onStripe({session: "cs_live_selftest_r"});
+  onStripe({livemode: false, session: "cs_test_selftest_r",
+    md: {uid: "uid-t", channelId: CH_T}});
+  await scheduled();
+  const r = report();
+  check("照合: 片方の鍵がしくじっても、もう片方は見る（札は ok でない・理由は stripe）",
+    !read("islandSiteTips", "cs_live_selftest_r") &&
+      read("islandSiteTips", "cs_test_selftest_r")?.livemode === false &&
+      r.ok === false && r.why === "stripe" && r.recoveredNow === 1,
+    `ok=${r.ok} why=${r.why} now=${r.recoveredNow}`);
+}
+{
+  /* **試しの人のテストの支払いは、どの合計にも入らない。** 3つの道（知らせ・画面の確かめ・照合）の
+     どれで書いても。測る前に「本番の支払いなら動くはず」も同じ足で見る（対照） */
+  setup();
+  keysAre(BOTH);
+  const deskYen = loaded.get("fundDesk")?.islandTipYen;
+  if (typeof deskYen !== "function") blind("fundDesk.ts の islandTipYen が読めない");
+  const f0 = await fund();
+  const b0 = await abFund();
+  const made = await madeWith("tok-t", {body: {yen: 1000, message: "ためし"}});
+  const tmd = {uid: "uid-t", channelId: CH_T, name: "ためしのひと"};
+  const w = await deliver(paidEvent({livemode: false, yen: 1000,
+    session: "cs_test_selftest_t1", pi: "pi_test_selftest_t1", md: tmd}));
+  onStripe({livemode: false, session: "cs_test_selftest_t2",
+    pi: "pi_test_selftest_t2", md: tmd, paidAgo: 3000});
+  const st = await ask("cs_test_selftest_t2", "tok-t");
+  onStripe({livemode: false, session: "cs_test_selftest_t3",
+    pi: "pi_test_selftest_t3", md: tmd});
+  await scheduled();
+  const f1 = await fund();
+  const b1 = await abFund();
+  const rows = ["t1", "t2", "t3"].map((x) =>
+    read("islandSiteTips", `cs_test_selftest_${x}`));
+  const quiet = made === "200:test" && w.body?.outcome === "written" &&
+    st.body?.state === "recorded" &&
+    rows.every((x) => x?.livemode === false && deskYen(x) === null) &&
+    islandBox() === undefined && f0.code === 200 && f1.code === 200 &&
+    f1.body?.total === f0.body?.total && f1.body?.given === f0.body?.given &&
+    b1.body?.currentAmount === b0.body?.currentAmount &&
+    feedOf(OWNER_KEY) === undefined && yt.inserts.length === 0 &&
+    yt.lists.length === 0 && feedOf(TEST_KEY)?.items?.length === 2;
+  /* 対照: 同じ仕込みで本番の支払い1件 → 豚・/fund・本番のアラート・チャット・机の数が動く */
+  await deliver(paidEvent());
+  const f2 = await fund();
+  const lr = read("islandSiteTips", "cs_live_selftest1");
+  const moved = islandBox() === 777 && f2.body?.total === f0.body?.total + 777 &&
+    feedOf(OWNER_KEY)?.items?.length === 1 && yt.inserts.length === 1 &&
+    deskYen(lr) === 777;
+  check("テストの支払い（試しの人）は合計に入らない（豚・/fund・豚の口・机の数・本番のアラート・チャット）／本番の1件は入る",
+    quiet && moved,
+    `made=${made} rows=${rows.map((x) => x?.livemode).join(",")} ` +
+      `box=${islandBox()} owner=${feedOf(OWNER_KEY)?.items?.length} ` +
+      `chat=${yt.inserts.length} test=${feedOf(TEST_KEY)?.items?.length} ` +
+      `quiet=${quiet} moved=${moved}`);
 }
 
 /* ================= 6. ログ ================= */
@@ -1841,8 +2285,39 @@ const C_LOST =
 const C_LOST2 = "照合をもう1回・遅れた知らせが来ても → 1件のまま・豚は1回・鳴らない";
 const C_MIXREC =
   "本番とテストの混在（照合）: テストは livemode false で書き、豚に入れない";
+/* ---- 12章（決定の記録 0029） ---- */
+const K_LIVE = "鍵: 本番の鍵だけ → ふつうの人は本番・試しの人は 503（試しの人に本番の支払い画面を作らない）";
+const K_TEST = "鍵: テストの鍵だけ（STRIPE_SECRET_KEY にでも _TEST にでも）→ ふつうの人も試しの人もテスト（今までどおり）";
+const K_BOTH = "鍵: 両方 → ふつうの人は本番・試しの人はテスト";
+const K_HEAD = "鍵の種類は字の頭で決める（入れ違いでも・rk_ でも。頭の分からない鍵は使わない）";
+const K_PMC = "支払い方法の設定は鍵と対（本番の鍵の行の STRIPE_TIP_PMC・テストの鍵の行の STRIPE_TIP_PMC_TEST）";
+const K_LIE = "claim の無い人はテストにならない（体・ヘッダ・クエリに何を足しても本番）";
+const K_TRUTHY = "claim が真そのものでない（字の \"true\"・数の 1）→ テストにならない";
+const W_LIVESEC = "知らせ: 本番の秘密で照らせた livemode:false → 400 mode mismatch・何も書かない";
+const W_TESTSEC = "知らせ: テストの秘密で照らせた livemode:true → 400 mode mismatch・何も書かない（豚も動かない）";
+const W_NONE = "知らせ: どちらの秘密でも照らせない → 400 bad signature・何も書かない";
+const W_BOTH = "知らせ: テストの秘密の livemode:false はテスト（手数料もテストの鍵で引く）・本番の秘密の livemode:true は本番";
+const W_PAIR = "知らせ: 対の鍵が無い秘密では照らさない（ほかの秘密があれば 400・どれも無ければ 503）";
+const K_NOW = "いまの形（STRIPE_SECRET_KEY にテストの鍵）→ 支払い画面はテスト・テストの知らせは書く・照合はテストの鍵だけ";
+const S_HEAD = "画面の確かめ: Session の頭の鍵で引く（cs_test_ はテストの鍵・cs_live_ は本番の鍵）";
+const S_NOKEY = "画面の確かめ: その種類の鍵が無い → 503（Stripe を引かない・書かない）";
+const R_BOTH = "照合: 本番とテストの両方の鍵を回す（1件ずつ書く・札に modes・テストは豚に入れない）";
+const R_HALF = "照合: 片方の鍵がしくじっても、もう片方は見る（札は ok でない・理由は stripe）";
+const T_SUMS = "テストの支払い（試しの人）は合計に入らない（豚・/fund・豚の口・机の数・本番のアラート・チャット）／本番の1件は入る";
 const WANT = {
-  sig: ["署名違い → 400 で何も書かない"],
+  /* 署名を確かめないと、どの秘密で照らせたか（＝本番かテストか）も決まらない。
+     最初の秘密（本番）で照らせたことになり、テストの知らせが mode mismatch で落ちる */
+  sig: [
+    "署名違い → 400 で何も書かない",
+    "テストの支払い → テストの合言葉の1枚だけ。本番の1枚と豚は動かない",
+    "テスト用の合言葉が本番と同じなら、どの1枚にも書かない",
+    C_TEST,
+    W_TESTSEC,
+    W_NONE,
+    W_BOTH,
+    W_PAIR,
+    T_SUMS,
+  ],
   dup: [
     "同じ知らせ2回 → 1件のまま・seq も豚も1回だけ",
     "同じ知らせ2回 → チャット1回",
@@ -1865,8 +2340,14 @@ const WANT = {
     C_TEST,
     C_MIXSTATUS,
     C_MIXREC,
+    W_BOTH,
+    K_NOW,
+    S_HEAD,
+    R_BOTH,
+    R_HALF,
+    T_SUMS,
   ],
-  chatlive: [C_TEST, C_MIXSTATUS],
+  chatlive: [C_TEST, C_MIXSTATUS, T_SUMS],
   chatdup: [C_RACE, C_RACE3],
   chatkey: ["鍵なし → チャット0回・配信も探さない・ログ1行・200"],
   chatoff: ["配信していない → チャット0回（探すのは1回だけ）・200"],
@@ -1895,12 +2376,14 @@ const WANT = {
     "聞いたときに書くのが落ちる → 503 → 聞き直しで recorded（1件）",
     C_MIXSTATUS,
     "額の改ざん: 聞く側の額は見ない（Stripe の 777 だけ）",
+    S_HEAD,
+    T_SUMS,
   ],
   idem: [
     "同じ合言葉で2回 → 同じ鍵で頼む・画面は1枚・同じ URL",
     "合言葉が違う・人が違う → 別の画面／同じ合言葉で別の額 → 409／形が違う → 400／無し → 鍵なし",
   ],
-  quiet: [C_LOST, C_LOST2, C_MIXREC],
+  quiet: [C_LOST, C_LOST2, C_MIXREC, T_SUMS],
   grace: [
     "払って30分より新しい・記録なし → 照合は触らない（知らせと画面の確かめに任せる）",
   ],
@@ -1912,12 +2395,30 @@ const WANT = {
   pmcard: [
     "支払い方法をコードで絞らない（allowed_payment_method_types も payment_method_types も無い・設定の ID が無ければ既定）",
   ],
-  pmcoff: ["設定の ID（STRIPE_TIP_PMC）があれば payment_method_configuration で渡す"],
+  pmcoff: [
+    "設定の ID（STRIPE_TIP_PMC）があれば payment_method_configuration で渡す",
+    K_PMC,
+  ],
   pmcshape: ["設定の ID の形が違う・空白だけ → 渡さない（既定の設定で作る）"],
   namesync: [
     "呼び名・面の名前・掛け声が、サイトと Functions で同じ字",
     "支払い画面の中身（payment・jpy・品名・戻り先・印）",
   ],
+  /* ---- 12章（決定の記録 0029） ---- */
+  /* 誰でも試しの人になると、ふつうの人の支払い画面がテストの鍵（とその行の設定）で作られる */
+  tester: [
+    "設定の ID（STRIPE_TIP_PMC）があれば payment_method_configuration で渡す",
+    K_LIVE, K_BOTH, K_HEAD, K_PMC, K_LIE, K_TRUTHY,
+  ],
+  testerbody: [K_LIE],
+  testertruthy: [K_TRUTHY],
+  testerlive: [K_LIVE],
+  keyname: [K_TEST, K_HEAD, K_PMC, W_TESTSEC, K_NOW],
+  pmcpair: [K_PMC],
+  mode: [W_LIVESEC, W_TESTSEC],
+  statuskey: [C_MIXSTATUS, S_HEAD, S_NOKEY, T_SUMS],
+  chargekey: [W_BOTH],
+  reconcileone: [C_MIXREC, R_BOTH, R_HALF, T_SUMS],
 };
 
 /* `TIP_NODRILL=1` で対照を飛ばす（足を足しているあいだだけ。CI では空）。 */
