@@ -1,5 +1,5 @@
 {
-  "why": "11/27 のチキンクスクス（recipes.ts の chicken-couscous）の主役。空いている food-* に材料の写るものが無いので、パプリカの輪切り（food-kit の paprika-slice）を足して焼く。色が出ているかは food-pepper で見る",
+  "why": "チキンクスクスの主役の候補を見比べる。焼いた food-paprika-slice は橙1色の輪で、材料に読めなかった。鶏肉・スパイスの写る候補を、コミットせずに焼いて並べる",
   "names": ["food-paprika-slice"],
-  "check": ["food-pepper"]
+  "check": ["food-meat-cooked", "food-meat-raw", "food-mortar", "food-pot", "food-shaker-salt"]
 }

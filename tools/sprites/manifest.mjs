@@ -948,6 +948,7 @@ const SPRITES_BASE = [
     // 丸ごとの玉ねぎは1色の塊で落ちる。本人が食べて「噛むとトマトの酸味がしみ出す」と挙げた
     // パプリカを、断面の見える輪切りにした
     "paprika-slice",
+    "meat-cooked", "meat-raw", "mortar", "pot", "shaker-salt",
   ].map((id) => ({ name: `food-${id}`, parts: [`${FK}/${id}.glb`], opts: { plain: true } })),
 
   /* ---------- 住人 ----------
