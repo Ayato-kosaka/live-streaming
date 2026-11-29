@@ -222,7 +222,7 @@
   font-size: var(--fs-h3);
 }
 .tip-paper .err { margin: 0 0 var(--sp-2); }
-.tip-next {
+.panel .tip-next {
   /* 上のボタンは下へ厚みを持つ（`.bbtn` の側面）。字をその厚みに付けない */
   margin: calc(var(--sp-3) + var(--pop-d4)) 0 0;
   text-align: center;
@@ -301,7 +301,8 @@
    どの紙も同じ形: 配送の絵（背は決まっている）・字・下の押しどころの段。**字が替わっても下が跳ねないように、
    字は2行ぶん、押しどころの段は押しどころが無い紙でも同じ背を取る**（いちばん背の高い「届きました」の2行ぶん。
    `docs/island-standards.md` 33.4） */
-.tip-done-say {
+/* `.panel p` より強く書く（弱いと字の大きさと行の背が `.panel p` に戻り、2行ぶんの背が取れていなかった） */
+.panel.paper > .tip-done-say {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -328,7 +329,7 @@
     radial-gradient(ellipse 22% 26% at 78% 22%, rgba(255, 255, 255, 0.6), transparent 70%),
     linear-gradient(180deg, color-mix(in srgb, var(--sea-shelf) 52%, var(--paper)) 0%, color-mix(in srgb, var(--sea-shelf) 22%, var(--paper)) 100%);
 }
-.tip-trip img { position: absolute; height: auto; display: block; }
+.tip-trip img { position: absolute; width: auto; display: block; }
 .tt-ground {
   position: absolute;
   left: -4%; right: -4%; bottom: -18%;
@@ -345,15 +346,15 @@
   border-radius: 50%;
   background: color-mix(in srgb, var(--sand) 80%, var(--grass2-hi));
 }
-.tt-bird { height: 66%; bottom: 9%; left: 7%; }
-.tt-pipo { height: 52%; bottom: 9%; right: 10%; }
-.tt-parcel { height: 32%; bottom: 9%; left: 34%; }
+.tip-trip .tt-bird { height: 64%; bottom: 8%; left: 8%; }
+.tip-trip .tt-pipo { height: 52%; bottom: 8%; right: 12%; }
+.tip-trip .tt-parcel { height: 30%; bottom: 8%; left: 36%; }
 /* お届けしています: 詰める（はじめの0.9秒）→ 抱えて真ん中へ飛んで、そこでゆっくり揺れる */
 .tt-pack { opacity: 0; animation: ttHold 0.9s linear backwards; }
-.tt-fly { height: 58%; bottom: 30%; left: 34%; animation: ttLate 0.9s linear backwards, ttRise 0.6s ease-out 0.9s backwards, ttHover 2.4s ease-in-out 1.5s infinite; }
+.tip-trip .tt-fly { height: 56%; bottom: 30%; left: 34%; animation: ttLate 0.9s linear backwards, ttRise 0.6s ease-out 0.9s backwards, ttHover 2.4s ease-in-out 1.5s infinite; }
 /* 届きました: 飛んで来て（0.7秒）→ ピポの前に降りて渡す → ピポが抱える（0.6秒）→ 喜ぶ（跳ねて止まる） */
-.tt-fly-in { height: 58%; bottom: 30%; left: 34%; opacity: 0; animation: ttFlyIn 0.7s ease-out backwards; }
-.tt-deliver { left: 38%; animation: ttLate 0.7s linear backwards, ttPop 0.25s ease-out 0.7s backwards; }
+.tip-trip .tt-fly-in { height: 56%; bottom: 30%; left: 34%; opacity: 0; animation: ttFlyIn 0.7s ease-out backwards; }
+.tip-trip .tt-deliver { left: 36%; animation: ttLate 0.7s linear backwards, ttPop 0.25s ease-out 0.7s backwards; }
 .tt-sit-out { opacity: 0; animation: ttHold 0.7s linear backwards; }
 .tt-hug { opacity: 0; animation: ttMid 1.3s linear backwards; }
 .tt-cheer { animation: ttLate 1.3s linear backwards, ttHop 0.42s ease-out 1.3s 2; }
@@ -586,6 +587,16 @@
   transform: rotate(-3deg);
 }
 .tip-guide-do { list-style: none; margin: var(--sp-1) 0 0; padding: 0; display: grid; gap: 2px; }
+/* 狭い幅では、案内鳥は吹き出しのふちの上に立つ（横に並べると吹き出しが細くなって、1行が「ま／す！」で折れた）。
+   吹き出しは幅いっぱいになり、名札は鳥のとなり */
+@media (max-width: 719.98px) {
+  .tip-guide { display: block; position: relative; padding-top: 40px; }
+  .tip-guide-bird { position: absolute; top: 0; left: 12px; z-index: 1; width: 56px; margin: 0; }
+  .tip-guide-say { margin-left: 0; padding-top: calc(var(--sp-3) + 10px); }
+  .tip-guide-say::before,
+  .tip-guide-say::after { display: none; }
+  .tip-guide-name { left: 74px; }
+}
 @keyframes tgNod { 0% { transform: rotate(0); } 40% { transform: rotate(-6deg) translateY(2px); } 100% { transform: rotate(0); } }
 
 /* =========================================================
@@ -607,7 +618,12 @@
   font-weight: 900;
 }
 .tip-yen-treat { flex: none; width: 44px; height: auto; align-self: center; }
-.tip-next-form { margin: 0 0 var(--sp-1); }
+.panel .tip-next-form { margin: 0 0 var(--sp-1); }
+/* 紙の中の段落は柱の幅（`--read-col`）で止まって左に寄る。真ん中にそろえる行は、紙の幅いっぱいにする */
+.panel .tip-next,
+.panel .tip-bar-sum,
+.panel .tip-slip-more,
+.panel.paper > .tip-done-say { max-width: none; }
 
 /* 金額と「内容を確認する」の帯。紙が見えているあいだは画面の下に貼り付く。
    スマホの文字の板が出たら、板の上に持ち上げる（`--tip-kb`。`components/tip/kb.ts`） */
@@ -623,7 +639,7 @@
   box-shadow: 0 -6px 12px -8px color-mix(in srgb, var(--frame-deep) 45%, transparent);
 }
 .tip-bar .tip-go { margin-top: var(--sp-1); }
-.tip-bar-sum {
+.panel .tip-bar-sum {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -685,7 +701,7 @@
   text-decoration-skip-ink: none;
 }
 .tip-slip-but { display: block; margin-top: var(--sp-1); font-size: var(--fs-note); font-weight: 700; line-height: 1.7; color: var(--ink-2); }
-.tip-slip-more { margin: calc(-1 * var(--sp-3)) 0 var(--sp-3); text-align: right; font-size: var(--fs-note); font-weight: 700; }
+.panel .tip-slip-more { margin: calc(-1 * var(--sp-3)) 0 var(--sp-3); text-align: right; font-size: var(--fs-note); font-weight: 700; }
 .tip-slip-more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
 
 /* =========================================================
@@ -890,16 +906,15 @@ html:has(dialog.tip-help[open]) { overflow: hidden; }
 .tip-closed-art { display: block; width: 92px; height: auto; margin: 0 auto var(--sp-2); }
 
 /* =========================================================
-   動きを減らす設定。**何も動かさない**（止まった形が、どれも最後の場面）
+   動きを減らす設定。**面の中は何も動かさない**（止まった形が、どれも最後の場面）。
+   島じゅうの決め（`tokens.css`。動きを一瞬で終わらせる）より強く、動き自体を外す。
+   「困ったときはこちら」の1枚も面の中に置いてあるので、ここで止まる。
+   守れているかは `site/selftest/tipback_selftest.mjs`（この塊が在るか）と `tools/tip/tip_screens.mjs`（動いている数が0か）
    ========================================================= */
 @media (prefers-reduced-motion: reduce) {
-  .tip-trip *,
-  .tip-route *,
-  .tip-route ol::after,
-  .tip-guide-bird,
-  .tip-helpgo,
-  .th-one > summary::after,
-  .th-cat > summary::after {
+  .tip-page *,
+  .tip-page *::before,
+  .tip-page *::after {
     animation: none !important;
     transition: none !important;
   }

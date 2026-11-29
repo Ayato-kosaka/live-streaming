@@ -15,6 +15,7 @@ import {
   type Draft,
 } from "./api";
 import { readYen, yenProblem } from "./yen";
+import Phrase from "@/components/ui/Phrase";
 import { TIP_PLACE, tipYen } from "@/content/tip";
 import TipForm from "./TipForm";
 import TipCheck from "./TipCheck";
@@ -226,7 +227,16 @@ function TipPay() {
         spot={spotOf("check", { sending })}
         guide={
           <p>
-            金額とメッセージを確かめてください。よければ「{tipYen(n)}を払う」を押してください。直すときは「なおす」を押してください。
+            <Phrase
+              parts={[
+                "金額とメッセージを",
+                "確かめてください。",
+                `よければ「${tipYen(n)}を払う」を`,
+                "押してください。",
+                "直すときは「なおす」を",
+                "押してください。",
+              ]}
+            />
           </p>
         }
       >
@@ -256,11 +266,19 @@ function TipPay() {
       beat={n === null ? "" : String(n)}
       guide={
         <>
-          <p>お越しいただきありがとうございます！</p>
+          <p>
+            <Phrase parts={["お越しいただき", "ありがとうございます！"]} />
+          </p>
           <ol className="tip-guide-do">
-            <li>① 応援する金額を選んでください。</li>
-            <li>② あやとへのメッセージを書いてください。（書かなくても送れます）</li>
-            <li>③「内容を確認する」を押してください。</li>
+            <li>
+              <Phrase parts={["① 応援する金額を", "選んでください。"]} />
+            </li>
+            <li>
+              <Phrase parts={["② あやとへのメッセージを", "書いてください。", "（書かなくても送れます）"]} />
+            </li>
+            <li>
+              <Phrase parts={["③「内容を確認する」を", "押してください。"]} />
+            </li>
           </ol>
         </>
       }

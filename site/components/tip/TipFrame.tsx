@@ -245,12 +245,14 @@ export function TipAbout({ lim }: { lim: LimitsRead }) {
         ) : null}
         <div>
           <dt>払いかた</dt>
-          <dd>{TIP_PAY_WAYS.join("・")}</dd>
+          <dd>
+            <Phrase parts={TIP_PAY_WAYS.map((w, i) => (i < TIP_PAY_WAYS.length - 1 ? `${w}・` : w))} />
+          </dd>
         </div>
         <div>
           <dt>届く先</dt>
           <dd>
-            <Phrase parts={["あやとの YouTube の配信の画面と、", "配信のチャット。", "配信していないときは出ません。"]} />
+            <Phrase parts={["あやとの YouTube の", "配信の画面と、", "配信のチャット。", "配信していないときは", "出ません。"]} />
           </dd>
         </div>
       </dl>

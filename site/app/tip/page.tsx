@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { share } from "@/lib/share";
 import { TIP_NAME, TIP_PLACE } from "@/content/tip";
 import PageShell from "@/components/ui/PageShell";
+import Phrase from "@/components/ui/Phrase";
 import TipDesk from "@/components/tip/TipDesk";
 import { TipLoading } from "@/components/tip/TipPanels";
 import "./tip.css";
@@ -35,6 +36,7 @@ export const metadata: Metadata = share({
 export default function TipPage() {
   return (
     <PageShell crumbs={[{ label: TIP_PLACE }]}>
+      <div className="tip-page">
       <div className="tip-hero">
         <img
           className="tip-hero-art"
@@ -48,13 +50,14 @@ export default function TipPage() {
         <div className="phead">
           <h1>{TIP_PLACE}</h1>
           <p className="phead-lead">
-            {TIP_NAME}とメッセージを、あやとの配信に届ける。1{TIP_NAME}は1円。
+            <Phrase parts={[`${TIP_NAME}とメッセージを、`, "あやとの配信に届ける。", `1${TIP_NAME}は1円。`]} />
           </p>
         </div>
       </div>
       <Suspense fallback={<TipLoading />}>
         <TipDesk />
       </Suspense>
+      </div>
     </PageShell>
   );
 }

@@ -57,7 +57,8 @@ export default function TipCheck({
           <div className="tip-slip-who">
             <dt>名前</dt>
             <dd>
-              <Phrase parts={[who, "（アラートに出る名前）"]} />
+              {who}
+              <Phrase className="tip-none" parts={["（アラートに", "出る名前）"]} />
             </dd>
           </div>
         ) : null}
@@ -66,12 +67,17 @@ export default function TipCheck({
           <dd>
             <Phrase
               parts={[
-                "名前と数とメッセージが、",
-                "あやとの YouTube の配信の画面の",
+                "名前と数と",
+                "メッセージが、",
+                "あやとの YouTube の",
+                "配信の画面の",
                 "アラートと、",
-                "配信のチャットに出ます。",
-                "配信していないときは出ません。",
-                "物の発送はありません。",
+                "配信のチャットに",
+                "出ます。",
+                "配信していないときは",
+                "出ません。",
+                "物の発送は",
+                "ありません。",
               ]}
             />
           </dd>
@@ -83,7 +89,7 @@ export default function TipCheck({
         <div className="tip-slip-how">
           <dt>払いかた</dt>
           <dd>
-            <Phrase parts={[`${TIP_PAY_WAYS.join("・")}`, "（Stripe の画面で）"]} />
+            <Phrase parts={[...TIP_PAY_WAYS.map((w, i) => (i < TIP_PAY_WAYS.length - 1 ? `${w}・` : w)), "（Stripe の画面で）"]} />
           </dd>
         </div>
         <div className="tip-slip-no">
