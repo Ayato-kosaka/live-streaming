@@ -56,6 +56,27 @@
  * 鍵・テストの合言葉・あやとの合言葉・試しの uid・メール・トークン・Stripe の ID。見つけたその場で
  * `::add-mask::` を出し、値そのものは1度も印字しない。豚の額も出さない（同じか違うかだけ）。
  *
+ * ## 録画と絵に映さないもの
+ *
+ * 支払いの画面（stripe.com の面と、その中の枠ぜんぶ）の、値の入った欄・打っている欄は、**ブラウザの中で**欄の場所を
+ * 板で塗ってから撮る（`stripeVeil`）。テストの値でも映さない（あやとの決まり「録画にカード番号やメールを映さない」）。
+ * だから録画・回ごとの絵・流れの動画のどれにも、塗った形でしか写らない。板は押す・打つを邪魔しない
+ * （`pointer-events: none`）ので、欄を探す・打つ・見えているかの判定は変わらない。
+ *
+ * ## 流れの動画（¥1,000 の回。`flow.mp4`）
+ *
+ * あやとに見せる1本（左にスマホの幅の `/tip`、右に同じ時刻の配信の画面のアラート）の材料を、¥1,000 の回で撮る。
+ *
+ * - その回だけ、2枚の面のコマを**時刻つきで**残す（CDP の screencast。`OUT/flow/`。公開の枝には載せない）。
+ *   Playwright の録画（`tip.webm`・`alert.webm`）は、速く届いたコマも1枚を 1/25 秒に数えて書くので、
+ *   演出の山ほど間延びする。録画の頭からの秒では、2本の時刻を揃えられない
+ *   （`tools/sprites/alert-record.mjs` が concat で踏んだのと同じこと。52秒が66.9秒になった）
+ * - その回だけ、人の速さで押す（開いた面を見る間・額はボタンで選ぶ・メッセージは1字ずつ・最終確認を読む間）。
+ *   支払いの画面では、日本で開いたときと同じ円を選ぶ（runner は米国にいるのでドルが先に選ばれている。選べなければそのまま）。
+ *   合格の線は「支払う」を押した時刻から数えるので、手前の間は測りに入らない
+ * - 区切りの時刻（開いた・額・最終確認・支払う・出始め・札・戻った・届きました・終わり）を `result.json` の `flow` に残す。
+ *   並べて書き出すのは `tools/tip/tip_flow.mjs`（同じ job の次の段。ffmpeg は Actions の中だけで回す）
+ *
  * ## 止まるところ
  *
  * - 試しの人の ID トークンに `tipTest: true` が載らなかったら、払わずに止める
@@ -110,6 +131,12 @@ const ALERT_SETTLE_MS = 8000;
 const ALERTBOX_ID = /^[0-9a-f]{32}$/;
 const ALERT_VIEW = { width: 432, height: 768 };
 const PHONE_VIEW = { width: 390, height: 844 };
+/** 流れの動画にする回の額（`ROUNDS` の1つ） */
+const FLOW_YEN = 1000;
+/** 流れの動画のコマの置き場（公開の枝 `pub/` の外） */
+const FLOW_DIR = join(OUT, "flow");
+/** コマを残す細かさ（1秒に何枚まで）。書き出しの fps と同じ（`tip_flow.mjs` の `FPS`） */
+const FLOW_FPS = 30;
 
 /* ---------------------------------------------------------------- ログ */
 
@@ -135,6 +162,8 @@ const result = {
   rounds: [],
   legs: {},
   controls: {},
+  /** 流れの動画の回（`FLOW_YEN`）の区切りの時刻（epoch ms）とコマの数。`tip_flow.mjs` がここから切る */
+  flow: null,
   checks: [],
   stopped: null,
   notes: [],
@@ -488,11 +517,16 @@ function testerClaimed(idToken) {
 /** 数の欄。**字（aria-label）では探さない**（呼び名を替えた日に外れる。#1477 で「投げる額（円）」から替わった） */
 const AMOUNT = "input#tip-yen";
 
-/** `/tip` を開いて、額とメッセージの紙が出るまで待つ。出なければ、出た紙の見出しを添えて投げる */
-async function openForm(page) {
+/**
+ * `/tip` を開いて、額とメッセージの紙が出るまで待つ。出なければ、出た紙の見出しを添えて投げる。
+ * `mark` は流れの動画の回の区切り（開いた・紙が出た）を控える
+ */
+async function openForm(page, mark = () => {}) {
   await page.goto(`${SITE}/tip`, { waitUntil: "domcontentloaded" });
+  mark("opened");
   try {
     await page.locator(AMOUNT).waitFor({ state: "visible", timeout: 30000 });
+    mark("form");
   } catch {
     const h = await page.locator("section.tip-paper h2").first().textContent().catch(() => "");
     throw new Error(`入力の紙が出ない（出ていた紙: ${String(h || "なし").slice(0, 30)}）`);
@@ -503,6 +537,255 @@ async function fillForm(page, yen, message) {
   await openForm(page);
   await page.locator(AMOUNT).fill(String(yen));
   await page.locator("textarea.tip-msg").fill(message);
+}
+
+/* ---------------------------------------------------------------- 流れの動画（¥1,000 の回）と、映さないもの */
+
+/**
+ * 支払いの画面の入力欄を、**ブラウザの中で**塗る・ぼかす（試しの面の context の init script。枠の中でも走る）。
+ *
+ * 効くのは stripe.com・stripe.network の面と枠だけ。
+ *
+ * - **塗る**: 値の入った欄・打っている欄（メール・カード番号・期限・CVC・名義・郵便番号）の上に、欄の形の板を重ねる。
+ *   板は `<html>` の直下に置き（支払いの画面の React の木の外）、毎コマ欄の位置に合わせる（`position: fixed`。
+ *   スクロールしても、位置を合わせてから描かれる）。押す・打つは邪魔しない（`pointer-events: none`）。
+ *   2026-11-29 の2回目は、欄の要素に当てた `filter: blur(8px)` が、支払いの画面の作りで 0 近くに戻されていて
+ *   （getComputedStyle で `blur(0.0008px)`。要素の見た目は支払いの画面が持っている）、絵の上では素のまま写っていた。
+ *   だから要素の見た目には頼らず、**欄の場所**を上から塗る
+ * - **ぼかす**: 欄の要素と、欄の外に字で出たメール・カード番号の形の字を持つ要素に `filter: blur()`（塗りの下の受け皿）
+ *
+ * 欄は開いた shadow root の中にもあるので辿る（1回目は light DOM しか見ず、届いていなかった）。
+ * 欄は打つ前に出てきて、打つ前に欄へ入る（focus）ので、板は1字目より先に出ている。
+ * 支払いの画面の CSP に止められないよう、`<style>` は足さずに要素の style を CSSOM で書く。
+ * 打つ欄は `typeIn` も Playwright の locator（shadow root も辿る）で、打つ前と後にぼかす（`veilFields`。これも受け皿で、隠すのは板）
+ */
+function stripeVeil() {
+  let host = "";
+  try {
+    host = location.hostname;
+  } catch {
+    return;
+  }
+  if (!/(^|\.)stripe\.(com|network)$/.test(host)) return;
+  /* 走ったかを、外から数えられるようにしておく（`veilProbe`） */
+  window.__tipVeil = (window.__tipVeil || 0) + 1;
+  const SKIP = /^(checkbox|radio|hidden|submit|button|image|reset|range|color|file)$/i;
+  const EMAIL = /[^\s@]+@[^\s@]+\.[a-z]{2,}/i;
+  const CARD = /\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{2,4}/;
+  const veil = (el) => {
+    if (el.style.getPropertyValue("filter") !== "blur(8px)") el.style.setProperty("filter", "blur(8px)", "important");
+  };
+  /** 文書と、その中の開いた shadow root ぜんぶ */
+  const roots = (root, out) => {
+    out.push(root);
+    for (const el of root.querySelectorAll("*")) if (el.shadowRoot) roots(el.shadowRoot, out);
+    return out;
+  };
+  /** 塗る欄（見回りで足す）と、欄ごとの板 */
+  const fields = new Set();
+  const covers = new Map();
+  window.__tipCover = () => [...covers.values()].filter((c) => c.style.display !== "none").length;
+  const sweep = () => {
+    const top = document.body || document.documentElement;
+    if (!top) return;
+    for (const r of roots(top, [])) {
+      for (const el of r.querySelectorAll("input, textarea")) {
+        if (el.tagName === "INPUT" && SKIP.test(el.type || "")) continue;
+        veil(el);
+        fields.add(el);
+      }
+      const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        const s = n.nodeValue || "";
+        if (s.length < 200 && (EMAIL.test(s) || CARD.test(s)) && n.parentElement) veil(n.parentElement);
+      }
+    }
+  };
+  const place = () => {
+    for (const el of fields) {
+      let c = covers.get(el);
+      let show = false;
+      let r = null;
+      if (el.isConnected) {
+        let focused = false;
+        try {
+          focused = el.matches(":focus");
+        } catch {
+          /* 古い作り */
+        }
+        if (el.value || focused) {
+          r = el.getBoundingClientRect();
+          show = r.width > 4 && r.height > 4;
+        }
+      } else fields.delete(el);
+      if (!show) {
+        if (c && c.style.display !== "none") c.style.display = "none";
+        continue;
+      }
+      if (!c) {
+        c = document.createElement("div");
+        c.setAttribute("aria-hidden", "true");
+        c.style.cssText =
+          "position:fixed;z-index:2147483647;pointer-events:none;border-radius:5px;" +
+          "background:repeating-linear-gradient(135deg,#d5dae1 0 6px,#cbd1d9 6px 12px);display:none";
+        (document.documentElement || document.body).appendChild(c);
+        covers.set(el, c);
+      }
+      const box = `${Math.round(r.left + 2)},${Math.round(r.top + 2)},${Math.round(r.width - 4)},${Math.round(r.height - 4)}`;
+      if (c.dataset.box !== box) {
+        const [x, y, w, h] = box.split(",");
+        Object.assign(c.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
+        c.dataset.box = box;
+      }
+      if (c.style.display !== "block") c.style.display = "block";
+    }
+    requestAnimationFrame(place);
+  };
+  let queued = false;
+  const soon = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      sweep();
+    });
+  };
+  /* style の書き換えは数えない（板を毎コマ動かすので、数えると見回りが毎コマ走る） */
+  new MutationObserver(soon).observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["type", "class"] });
+  setInterval(sweep, 150);
+  soon();
+  requestAnimationFrame(place);
+}
+
+/**
+ * 1枚の面のコマを、**届いた時刻つきで** `dir` に残す（CDP の screencast。Playwright の録画とは別の口で、録画は止めない）。
+ * 時刻は screencast が付ける壁の時計（epoch 秒。Node の `Date.now()` と同じ時計）。
+ * 1/`FLOW_FPS` 秒の枠ごとに、いちばん新しいコマだけを書く（演出の山で速く届くコマは、同じ枠のぶんを捨てる）
+ */
+async function startCam(ctx, page, dir, size) {
+  mkdirSync(dir, { recursive: true });
+  const cdp = await ctx.newCDPSession(page);
+  const rows = [];
+  const base = Date.now() / 1000;
+  let pending = null;
+  const flush = () => {
+    if (!pending) return;
+    const f = `${String(rows.length).padStart(6, "0")}.jpg`;
+    writeFileSync(join(dir, f), Buffer.from(pending.data, "base64"));
+    rows.push({ f, t: pending.t });
+    pending = null;
+  };
+  cdp.on("Page.screencastFrame", (e) => {
+    cdp.send("Page.screencastFrameAck", { sessionId: e.sessionId }).catch(() => null);
+    const t = Number(e.metadata?.timestamp);
+    if (!Number.isFinite(t)) return;
+    const slot = Math.floor((t - base) * FLOW_FPS);
+    if (pending && pending.slot !== slot) flush();
+    pending = { slot, t, data: e.data };
+  });
+  await cdp.send("Page.startScreencast", { format: "jpeg", quality: 85, maxWidth: size.width, maxHeight: size.height, everyNthFrame: 1 });
+  return {
+    async stop() {
+      await cdp.send("Page.stopScreencast").catch(() => null);
+      flush();
+      await cdp.detach().catch(() => null);
+      writeFileSync(join(dir, "frames.json"), JSON.stringify(rows));
+      return { frames: rows.length, first: rows[0]?.t ?? null, last: rows.at(-1)?.t ?? null };
+    },
+  };
+}
+
+/** 2枚（`/tip` とアラート）のコマを撮り始める */
+async function startCams(tipCtx, tip, alertCtx, alert) {
+  const t = await startCam(tipCtx, tip, join(FLOW_DIR, "tip"), PHONE_VIEW);
+  try {
+    return { tip: t, alert: await startCam(alertCtx, alert, join(FLOW_DIR, "alert"), ALERT_VIEW) };
+  } catch (e) {
+    await t.stop();
+    throw e;
+  }
+}
+
+/** 撮り終える。**2回呼ばれても同じ**（止めたものは飛ばす）。コマの数と最初・最後の時刻を返す */
+async function stopCams(cams) {
+  const out = {};
+  for (const k of ["tip", "alert"]) {
+    const c = cams?.[k];
+    if (!c) continue;
+    cams[k] = null;
+    out[k] = await c.stop().catch((e) => ({ error: why(e) }));
+  }
+  return out;
+}
+
+/** 要素を画面の真ん中（か頭）へ、なめらかに送る（流れの動画で、飛ばずに動いて見えるように） */
+async function glide(page, sel, block = "center") {
+  const ok = await page
+    .locator(sel)
+    .first()
+    .evaluate((e, b) => {
+      e.scrollIntoView({ behavior: "smooth", block: b });
+      return true;
+    }, block)
+    .catch(() => false);
+  if (ok) await sleep(800);
+}
+
+/**
+ * 流れの動画の回の入力。**人の速さで**: 開いた面を見る → 額のボタンを押す（無ければ欄に打つ）→ メッセージを1字ずつ。
+ * 入る値は `fillForm` と同じ（額とメッセージ）。額のボタンで入らなかったら、欄に打ち直す
+ */
+async function fillFormSlow(page, yen, message, mark) {
+  mark("open");
+  await openForm(page, mark);
+  await sleep(3500);
+  await glide(page, ".tip-presets");
+  const label = yen.toLocaleString("ja-JP");
+  const preset = page
+    .locator("button.tip-preset")
+    .filter({ hasText: new RegExp(`^\\s*${label}\\D`) })
+    .first();
+  if (await preset.isVisible().catch(() => false)) await preset.click();
+  const amount = page.locator(AMOUNT);
+  if ((await amount.inputValue()).replace(/[,\s]/g, "") !== String(yen)) await amount.fill(String(yen));
+  mark("amount");
+  await sleep(1300);
+  const box = page.locator("textarea.tip-msg");
+  await glide(page, "textarea.tip-msg");
+  await box.fill("");
+  await box.pressSequentially(message, { delay: 120 });
+  mark("message");
+  await sleep(1300);
+}
+
+/** 流れの動画の回の最終確認の紙。見出しから「払う」まで、読む間を置いて送る */
+async function readSlip(page, mark) {
+  mark("check");
+  await sleep(600);
+  await glide(page, "section.tip-paper h2", "start");
+  await sleep(4000);
+  await glide(page, "button.tip-go");
+  await sleep(1200);
+  mark("pay");
+}
+
+/**
+ * 支払いの画面の通貨の欄で、円を選ぶ（流れの動画の回だけ。日本で開いたときの形に揃える）。
+ * 選べるのは字が「¥1,000」だけの押しどころ（支払うのボタンは選ばない）。選べなければ何もしない
+ */
+async function pickYen(page, yen) {
+  const want = new RegExp(`^\\s*[¥￥]\\s*${yen.toLocaleString("en-US")}\\s*$`);
+  for (const f of page.frames()) {
+    const l = f
+      .locator('button:not([type="submit"]), [role="radio"], [role="option"], label')
+      .filter({ hasText: want })
+      .first();
+    if (await l.isVisible().catch(() => false)) {
+      await l.click().catch(() => null);
+      return "円を選んだ";
+    }
+  }
+  return "選べなかった（そのまま）";
 }
 
 /**
@@ -555,9 +838,10 @@ async function tapAt(n, ms = 30000) {
   return t?.status ? { status: t.status, body: { url: t.url || undefined, error: t.error ?? undefined } } : { status: 0, body: null };
 }
 
-/** 入力 → 最終確認 → 「払う」まで。口の返事（状態と中身）を返す */
-async function pressPay(page) {
+/** 入力 → 最終確認 → 「払う」まで。口の返事（状態と中身）を返す。`onCheck` は最終確認の紙が出たところで呼ぶ（流れの動画の回の間） */
+async function pressPay(page, onCheck = null) {
   await toCheck(page);
+  if (onCheck) await onCheck();
   const n0 = taps.length;
   await page.locator("button.tip-go").click();
   return tapAt(n0);
@@ -796,16 +1080,106 @@ async function blockReturn(page) {
   return hit;
 }
 
-const typeIn = async (l, text) => {
-  await l.click();
-  await l.pressSequentially(text, { delay: 25 });
+/** 支払いの画面のホストか（ぼかす面と枠） */
+const onStripe = (f) => {
+  try {
+    return /(^|\.)stripe\.(com|network)$/.test(new URL(f.url()).hostname);
+  } catch {
+    return false;
+  }
 };
+/** 支払いの画面の入力欄（打つ欄と、打った値が残る欄） */
+const FIELD = 'input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"])';
+const BLUR = (e) => e.style.setProperty("filter", "blur(8px)", "important");
+
+/**
+ * 打つ。打つ前と後に、その欄へぼかしを直に当てる（Playwright の locator は開いた shadow root も辿る）。
+ * これは受け皿で、字を隠すのは `stripeVeil` の板（支払いの画面は、欄の要素に当てた blur を 0 近くに戻す）
+ */
+const typeIn = async (l, text, delay = 25) => {
+  await l.evaluate(BLUR).catch(() => null);
+  await l.click();
+  await l.pressSequentially(text, { delay });
+  await l.evaluate(BLUR).catch(() => null);
+};
+
+/** 支払いの画面の欄ぜんぶに、ぼかしを直に当てる（`typeIn` の外で値が入った欄の受け皿。隠すのは `stripeVeil` の板） */
+async function veilFields(page) {
+  for (const f of page.frames().filter(onStripe)) {
+    await f
+      .locator(FIELD)
+      .evaluateAll((els, blur) => els.forEach((e) => e.style.setProperty("filter", blur, "important")), "blur(8px)")
+      .catch(() => null);
+  }
+}
+
+/**
+ * 塗り・ぼかしが効いているかの控え（流れの動画の回）。枠ごとに、見回りが走ったか・欄の数・値のある欄・
+ * そのうちぼけている欄・出ている板の数。値のある最初の欄について、その場所のいちばん上の要素と、欄の見た目の値も控える
+ * （欄の字を欄とは別に描いている作りを、次に直す人が読めるように）。**値そのものは読まない**
+ */
+async function veilProbe(page) {
+  const out = [];
+  for (const f of page.frames().filter(onStripe)) {
+    const script = await f.evaluate(() => window.__tipVeil ?? 0).catch(() => null);
+    const covers = await f.evaluate(() => (typeof window.__tipCover === "function" ? window.__tipCover() : null)).catch(() => null);
+    const rows = await f
+      .locator(FIELD)
+      .evaluateAll((els) =>
+        /* blur は 1px 以上で数える（支払いの画面は当てた blur を 0 近くに戻す。`blur(0.0008px)` を「ぼけている」と数えない） */
+        els.map((e) => ({ v: !!e.value, b: Number((/blur\(([\d.]+)px\)/.exec(getComputedStyle(e).filter) ?? [])[1] ?? 0) >= 1 }))
+      )
+      .catch(() => []);
+    const hit = await f
+      .locator(FIELD)
+      .evaluateAll((els) => {
+        const e = els.find((x) => x.value);
+        if (!e) return null;
+        const d = (x) =>
+          x
+            ? `${x.tagName.toLowerCase()}${x.id ? `#${x.id}` : ""}${typeof x.className === "string" && x.className.trim() ? `.${x.className.trim().split(/\s+/).slice(0, 3).join(".")}` : ""}`
+            : null;
+        const r = e.getBoundingClientRect();
+        const root = e.getRootNode();
+        const at = (root.elementFromPoint ? root : document).elementFromPoint(r.left + 10, r.top + r.height / 2);
+        const cs = getComputedStyle(e);
+        const chain = [];
+        for (let x = e.parentElement, i = 0; x && i < 4; x = x.parentElement, i++) {
+          const s = getComputedStyle(x);
+          chain.push(`${d(x)} filter=${s.filter} opacity=${s.opacity}`);
+        }
+        return {
+          input: d(e),
+          at: d(at),
+          same: at === e,
+          inShadow: root !== document,
+          opacity: cs.opacity,
+          color: cs.color,
+          textFill: cs.webkitTextFillColor,
+          filter: cs.filter,
+          chain,
+        };
+      })
+      .catch(() => null);
+    out.push({
+      host: new URL(f.url()).hostname,
+      script,
+      fields: rows.length,
+      filled: rows.filter((x) => x.v).length,
+      filledBlurred: rows.filter((x) => x.v && x.b).length,
+      covers,
+      ...(hit ? { hit } : {}),
+    });
+  }
+  return out;
+}
 
 /**
  * テストカードで払う。押した時刻（`t0`）と、どう終わったかを返す。
- * **CAPTCHA が出たら解かずに `captcha` で返す**
+ * **CAPTCHA が出たら解かずに `captcha` で返す**。
+ * `flow`（流れの動画の回）を渡すと、打つ前に円を選び（`pickYen`）、押す前に埋めた画面を見る間を置く
  */
-async function payOnStripe(page, email, shotBase, leave = null) {
+async function payOnStripe(page, email, shotBase, leave = null, flow = null) {
   const failed = async (outcome) => {
     await page.screenshot({ path: `${shotBase}-${outcome}.png` }).catch(() => null);
     return { outcome, shape: await formShape(page) };
@@ -816,10 +1190,19 @@ async function payOnStripe(page, email, shotBase, leave = null) {
     30000
   );
   if (!emailBox) return failed("no-form");
-  await typeIn(emailBox, email);
-  /* 通貨を選ぶ欄（Adaptive Pricing。runner は米国にいるのでドルが先に選ばれる）は触らない。
+  await veilFields(page);
+  /* 通貨を選ぶ欄（Adaptive Pricing。runner は米国にいるのでドルが先に選ばれる）は、ふだんは触らない。
      ドルで払っても、Session と支払いの額は円のまま（Stripe の説明「integration currency and amount」）。
-     口が書く額も円で、合格の線（額が合う）はそのまま当てられる */
+     口が書く額も円で、合格の線（額が合う）はそのまま当てられる。
+     流れの動画の回だけは、日本で開いたときの形に揃えて円を選ぶ（`pickYen`。選べなければそのまま） */
+  if (flow) {
+    await sleep(1500);
+    flow.currency = await pickYen(page, flow.yen);
+    await sleep(1500);
+  }
+  /* 流れの動画の回は、人が打つ速さに寄せる（見て分かるように） */
+  const d = flow ? 60 : 25;
+  await typeIn(emailBox, email, d);
   const CARD = ["#cardNumber", 'input[name="cardNumber"]', 'input[name="number"]', 'input[autocomplete="cc-number"]'];
   let card = await firstVisible(page, CARD, 4000);
   if (!card) {
@@ -833,16 +1216,16 @@ async function payOnStripe(page, email, shotBase, leave = null) {
     card = await firstVisible(page, CARD, 8000);
   }
   if (!card) return failed("no-card");
-  await typeIn(card, "4242424242424242");
+  await typeIn(card, "4242424242424242", d);
   const exp = await firstVisible(page, ["#cardExpiry", 'input[name="cardExpiry"]', 'input[name="expiry"]', 'input[autocomplete="cc-exp"]'], 5000);
   const cvc = await firstVisible(page, ["#cardCvc", 'input[name="cardCvc"]', 'input[name="cvc"]', 'input[autocomplete="cc-csc"]'], 5000);
   if (!exp || !cvc) return failed("no-card");
   /* 期限は先の月（2年後の12月） */
   const yy = String((new Date().getUTCFullYear() + 2) % 100).padStart(2, "0");
-  await typeIn(exp, `12${yy}`);
-  await typeIn(cvc, "123");
+  await typeIn(exp, `12${yy}`, d);
+  await typeIn(cvc, "123", d);
   const holder = await firstVisible(page, ["#billingName", 'input[name="billingName"]', 'input[autocomplete="cc-name"]'], 2000);
-  if (holder) await typeIn(holder, "Tip E2E");
+  if (holder) await typeIn(holder, "Tip E2E", d);
   /* 請求先の国。日本にする（郵便番号が要らなくなる）。選べなければ、出ている国の形で郵便番号を入れる */
   const country = await firstVisible(
     page,
@@ -859,7 +1242,7 @@ async function payOnStripe(page, email, shotBase, leave = null) {
     ["#billingPostalCode", 'input[name="billingPostalCode"]', 'input[name="postalCode"]', 'input[autocomplete="postal-code"]'],
     800
   );
-  if (postal) await typeIn(postal, land === "JP" ? "1000001" : "10001");
+  if (postal) await typeIn(postal, land === "JP" ? "1000001" : "10001", d);
   /* Link に情報を残す欄が立っていたら倒す（立っていると電話番号を求められる） */
   const keep = page.locator("#enableStripePass").first();
   if (await keep.isChecked().catch(() => false)) await keep.uncheck().catch(() => null);
@@ -873,7 +1256,13 @@ async function payOnStripe(page, email, shotBase, leave = null) {
     await page.screenshot({ path: `${shotBase}-captcha.png` }).catch(() => null);
     return { outcome: "captcha" };
   }
+  await veilFields(page);
   await page.screenshot({ path: `${shotBase}-stripe.png` }).catch(() => null);
+  if (flow) {
+    flow.veil = await veilProbe(page);
+    await submit.scrollIntoViewIfNeeded().catch(() => null);
+    await sleep(1500);
+  }
   const t0 = Date.now();
   await submit.click();
   while (Date.now() - t0 < 90000) {
@@ -973,6 +1362,8 @@ async function main() {
   let browser = null;
   /** 録画を持つ2枚。**落ちても**閉じて録画を残す（finally） */
   const open = { tipCtx: null, alertCtx: null, tip: null, alert: null };
+  /** 流れの動画の回のコマ（2枚ぶん）。**落ちても**止めて書き残す（finally） */
+  let cams = null;
   let exit = 0;
   try {
     await makeTester(uid);
@@ -1011,6 +1402,8 @@ async function main() {
       recordVideo: { dir: join(OUT, "video-alert"), size: ALERT_VIEW },
     }));
     await alertCtx.addInitScript(alertWatch);
+    /* 支払いの画面の欄は、ブラウザの中で塗ってから撮る（録画・絵・流れの動画のどれにも素のまま写さない） */
+    await tipCtx.addInitScript(stripeVeil);
     await tapCheckout(tipCtx);
     const tip = (open.tip = await tipCtx.newPage());
     const alert = (open.alert = await alertCtx.newPage());
@@ -1094,6 +1487,19 @@ async function main() {
       const row = { yen };
       result.rounds.push(row);
       const shot = join(PUB, `round${i + 1}-${yen}`);
+      /* 流れの動画の回だけ、2枚の面のコマを時刻つきで残し、人の速さで押す（区切りの時刻は flow.marks。epoch ms） */
+      const flow = yen === FLOW_YEN ? { yen, marks: {}, currency: null, cams: null } : null;
+      const mark = (k) => {
+        if (flow) flow.marks[k] = Date.now();
+      };
+      if (flow) {
+        result.flow = flow;
+        cams = await startCams(tipCtx, tip, alertCtx, alert).catch((e) => {
+          result.notes.push(`流れの動画のコマを撮り始められなかった: ${why(e)}`);
+          return null;
+        });
+        mark("cam");
+      }
 
       /* アラート画面を開き直す（前の回のアラートが列に残って、次の回を待たせないように） */
       if (!alertOpened) {
@@ -1102,12 +1508,14 @@ async function main() {
       } else {
         await alert.reload({ waitUntil: "domcontentloaded" });
       }
+      mark("alert");
       const alertAt = Date.now();
       await want(alert, yen, message);
 
-      await fillForm(tip, yen, message);
+      if (flow) await fillFormSlow(tip, yen, message, mark);
+      else await fillForm(tip, yen, message);
       const ws = watchSessions(tip);
-      const r = await pressPay(tip);
+      const r = await pressPay(tip, flow ? () => readSlip(tip, mark) : null);
       const url = typeof r.body?.url === "string" ? r.body.url : "";
       mask(url);
       ws.grab(url);
@@ -1119,6 +1527,7 @@ async function main() {
       }
       if (!result.urlShape) result.urlShape = shapeOf(url);
       await tip.waitForURL((u) => u.hostname.endsWith("stripe.com"), { timeout: 30000 });
+      mark("stripe");
       const cs = await sessionOf(ws, 15000);
       if (!cs) {
         ws.stop();
@@ -1139,8 +1548,12 @@ async function main() {
 
       const email = `tip-e2e-${randomBytes(4).toString("hex")}@example.com`;
       mask(email);
-      const paid = await payOnStripe(tip, email, shot);
+      const paid = await payOnStripe(tip, email, shot, null, flow);
       ws.stop();
+      if (flow) {
+        flow.marks.submit = paid.t0 ?? null;
+        flow.marks.back = paid.back ?? null;
+      }
       row.outcome = paid.outcome;
       if (paid.shape) row.shape = paid.shape;
       if (paid.alerts) row.alerts = paid.alerts;
@@ -1200,8 +1613,21 @@ async function main() {
           }
         : null;
       say(`¥${yen}: ${paid.outcome}・Stripe→口 ${sec(row.stripeToApi)}・口→アラート ${sec(row.apiToAlert)}・出始め ${sec(row.start)}・札まで ${sec(row.total)}・画面 ${row.screen ?? "—"}`);
-      /* アラートを出しきるところまで録る（次の回で開き直す） */
-      await sleep(i === ROUNDS.length - 1 ? 12000 : 3000);
+      if (flow) {
+        flow.marks.start = st?.at ?? null;
+        flow.marks.plate = w?.plate ?? null;
+        flow.marks.msg = w?.msg ?? null;
+        flow.marks.recorded = scr && scr.last.view === "recorded" ? scr.at : null;
+        /* 札とメッセージを読める間（札が出てから6秒）・配送の絵が止まるまで（届きましたから4秒）撮ってから切る */
+        const until = Math.max(Date.now() + 3000, (w?.plate ?? 0) + 6000, (flow.marks.recorded ?? 0) + 4000);
+        await sleep(until - Date.now());
+        mark("end");
+        if (cams) flow.cams = await stopCams(cams);
+        cams = null;
+      } else {
+        /* アラートを出しきるところまで録る（次の回で開き直す） */
+        await sleep(i === ROUNDS.length - 1 ? 12000 : 3000);
+      }
     }
 
     /* ---------------------------------------------------------------- 異常系（#1469） */
@@ -1434,6 +1860,8 @@ async function main() {
     result.stopped = result.stopped ?? `途中で止まった: ${why(e)}`;
     exit = 2;
   } finally {
+    /* 流れの動画の回の途中で止まったときも、撮れたコマは書き残す（`end` が無いので、動画にはしない） */
+    if (cams && result.flow) result.flow.cams = await stopCams(cams);
     await saveVideos(open);
     if (browser) await browser.close().catch(() => null);
     if (marker) await removeNgMarker(marker).catch((e) => result.notes.push(`禁止ワードの印を外せなかった: ${why(e)}`));
@@ -1519,6 +1947,17 @@ function summary(code) {
     L.push("", `支払い画面の知らせ: ${result.rounds.flatMap((r) => r.alerts ?? []).join(" / ")}`);
   }
   if (result.notes.length) L.push("", ...result.notes.map((n) => `- ${n}`));
+  if (result.flow) {
+    const f = result.flow;
+    const n = (k) => (typeof f.cams?.[k]?.frames === "number" ? `${f.cams[k].frames}枚` : "—");
+    const v = Array.isArray(f.veil) ? f.veil.reduce((a, x) => [a[0] + x.filled, a[1] + (x.covers ?? 0)], [0, 0]) : null;
+    L.push(
+      "",
+      `流れの動画の回（¥${f.yen.toLocaleString("ja-JP")}）: 支払いの画面の通貨 ${f.currency ?? "—"}・` +
+        `値のある欄 ${v ? `${v[0]}・塗りの板 ${v[1]}` : "—"}・コマ /tip ${n("tip")}・アラート ${n("alert")}・` +
+        `${f.marks.end ? "終わりまで撮れた" : "途中で止まった"}（動画にするのは次の段 \`tools/tip/tip_flow.mjs\`）`
+    );
+  }
   L.push("", "録画: 枝 `review-media/tip-e2e`（`alert.webm`・`tip.webm`・回ごとの絵）");
   return L.join("\n");
 }
