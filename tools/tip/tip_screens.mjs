@@ -1179,6 +1179,68 @@ async function keysOnly(browser, base, v) {
   const out = await page.evaluate(() => ({ open: !!document.querySelector("dialog.tip-help")?.open, back: document.activeElement?.matches("button.tip-helpgo"), slip: !!document.querySelector(".tip-slip") }));
   check(`${t} キーボードだけ: 困ったときを Enter で開き Esc で閉じる・閉じたら元のボタンへ・紙はそのまま`, inD && !out.open && out.back && out.slip, JSON.stringify({ inD, ...out }));
   await ctx.close();
+  await askByKeys(browser, base, v);
+}
+
+/**
+ * Tab で足もとまで送っても、**聞く欄（`#help`）を焦点の後ろに差し込まない**（#1480）。
+ * 前は Tab で画面が送られると目印が近づいて欄が出ていて、焦点より上に押しどころが入り、Tab の順から抜けていた
+ * （`tools/sprites/reachkeys.mjs` の「じゅんばん」が読み込みの速さしだいで出たり出なかったりした元）。
+ *
+ * - 開いた時点で欄がもう出ている（面が短い）なら: Tab の順で、欄の押しどころが足もとより先に来る
+ * - 出ていないなら: 入口（`.tip-ask-open`。焦点が来たときだけ見える）で止まり、足もとまで送っても欄は出ない。
+ *   入口に戻って Enter を押すと、欄が出て中の欄に入る
+ */
+async function askByKeys(browser, base, v) {
+  const t = v.tag;
+  const { ctx, page } = await room(browser, base, v, {});
+  await page.goto("/tip");
+  await page.evaluate((k) => sessionStorage.removeItem(k), DRAFT);
+  await until(page, (x) => x.form);
+  await page.waitForTimeout(800);
+  const pre = await page.evaluate(() => !!document.querySelector("#help"));
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+    document.activeElement?.blur();
+  });
+  const kinds = [];
+  for (let i = 0; i < 90; i++) {
+    await page.keyboard.press("Tab");
+    const k = await page.evaluate(() => {
+      const e = document.activeElement;
+      if (!e || e === document.body) return "外";
+      if (e.matches(".tip-ask-open")) return "入口";
+      if (e.closest("#help")) return "欄";
+      if (e.closest("footer")) return "足もと";
+      return "";
+    });
+    if (k && kinds[kinds.length - 1] !== k) kinds.push(k);
+    if (k === "足もと" || k === "外") break;
+  }
+  if (pre) {
+    check(`${t} キーボードだけ: 開いたときから出ている聞く欄は、足もとより先に Tab で来る`, kinds.indexOf("欄") >= 0 && kinds.indexOf("欄") < kinds.indexOf("足もと"), kinds.join(" → "));
+    await ctx.close();
+    return;
+  }
+  /* 足もとまで送った。前の作りなら、ここで欄が焦点の後ろに出ていた */
+  await page.waitForTimeout(1500);
+  const behind = await page.evaluate(() => !!document.querySelector("#help"));
+  await page.keyboard.press("Shift+Tab");
+  const open = await page.evaluate(() => {
+    const e = document.activeElement;
+    const r = e?.getBoundingClientRect();
+    return { on: !!e?.matches(".tip-ask-open"), h: r ? Math.round(r.height) : 0, op: e ? getComputedStyle(e).opacity : "" };
+  });
+  await page.keyboard.press("Enter");
+  await page.locator("#help").waitFor({ timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(500);
+  const after = await page.evaluate(() => ({ help: !!document.querySelector("#help"), inside: !!document.querySelector("#help")?.contains(document.activeElement) }));
+  check(
+    `${t} キーボードだけ: 足もとまで Tab で送っても聞く欄を後ろに差し込まない・入口は焦点が来たら見えて ${TAP_MIN}px 以上・Enter で欄が出て中に入る`,
+    kinds.indexOf("入口") >= 0 && kinds.indexOf("入口") < kinds.indexOf("足もと") && !behind && open.on && open.h >= TAP_MIN && open.op === "1" && after.help && after.inside,
+    JSON.stringify({ kinds: kinds.join("→"), behind, ...open, ...after }),
+  );
+  await ctx.close();
 }
 
 /**

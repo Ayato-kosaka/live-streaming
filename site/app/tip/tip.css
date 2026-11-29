@@ -904,7 +904,36 @@ html:has(dialog.tip-help[open]) { overflow: hidden; }
 /* 呼び名の断り（安心の案内の箱の下に小さく1行） */
 .tip-name-note { margin: calc(-1 * var(--sp-3)) 0 var(--sp-5); font-size: var(--fs-min); font-weight: 700; line-height: 1.7; color: var(--ink-2); text-align: center; }
 /* 聞く欄の目印（近づいたら聞く欄を取りに行く。`TipFrame` の `TipAskSlot`）。見えないが、交わりを数えられる背を持つ */
+.tip-ask-slot { position: relative; }
 .tip-ask-mark { height: 1px; }
+/* Tab の人の入口。**焦点が来たときだけ見える**（指とマウスの人には近づけば欄が出るので、見せない・押させない）。
+   見えないあいだも読み上げには残す。焦点が来たら、ふつうの押しどころの形と厚みで出る */
+.tip-ask-open {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.tip-ask-open:focus {
+  position: static;
+  opacity: 1;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin: 0 0 var(--sp-5);
+  padding: var(--sp-2) var(--sp-4);
+  border: var(--bw-2) solid var(--frame-dark);
+  border-radius: var(--r-2);
+  background: linear-gradient(var(--paper), var(--paper-2));
+  color: var(--ink);
+  font-size: var(--fs-body);
+  font-weight: 900;
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-dark);
+}
 
 /* =========================================================
    お休み
