@@ -92,7 +92,14 @@ import {
 } from "./streamEvents";
 /* **チャンネルの持ち主を確かめる唯一の道。** ここ以外から
    `islandUsers.channelId` に値が入らないようにしてある（`POST /me` の注）。 */
-import {linkAnswer, linkWrites, ownedChannel} from "./youtubeOwner";
+import {
+  islandName,
+  linkAnswer,
+  linkWrites,
+  nameWrite,
+  ownedChannel,
+} from "./youtubeOwner";
+import {verifiedUid} from "./idToken";
 /* 写真の取り込み（Google フォト → カード）。同じ理由で外に置いてある。
    **登録はここの `saveEventImage` を借りる**（手で貼る口と同じ道。
    `docs/card-import.md` 3章）。 */
@@ -521,18 +528,16 @@ async function whoIs(header?: string): Promise<Who> {
   const m = /^Bearer (.+)$/.exec(header ?? "");
   if (!m) return null;
   try {
-    const t = await admin.auth().verifyIdToken(m[1]);
-    const snap = await USERS.doc(t.uid).get();
+    const uid = await verifiedUid(m[1]);
+    const snap = await USERS.doc(uid).get();
     const saved = snap.exists ? snap.data() ?? {} : {};
     return {
-      uid: t.uid,
-      /* ハンドルが分かっていれば、それがこの人の名前。
-         `name` には古い Google の表示名が残っている人がいるので、
-         保存し直すのを待たずにここで追い越す。 */
-      name:
-        clean(saved.handle ?? "", MAX_HANDLE_LEN) ||
-        clean(saved.name ?? t.name ?? "", MAX_NAME_LEN) ||
-        "名無しさん",
+      uid,
+      /* 島に出す名前は **ハンドル > チャンネル名** だけ（`islandName`）。
+         **Google の表示名には落とさない**（決定の記録 0029）。ここで決めた名前は
+         付箋の書き手（公開の掲示板）と、投げ銭の名前（配信のアラート・Stripe）に
+         そのまま出る。チャンネルを結んでいない人は「名無しさん」。 */
+      name: islandName(saved) || "名無しさん",
       channelId: (saved.channelId as string) || undefined,
     };
   } catch (e) {
@@ -709,7 +714,7 @@ async function listResidents(): Promise<Json[]> {
          何かを言い切ることはない。分ける値を足すより、黙って静かなほうを取る。 */
       icon: byChannel?.get(u.channelId as string) ?? null,
       name: u.showName ?
-        (u.nickname as string) || (u.name as string) || null :
+        (u.nickname as string) || islandName(u) || null :
         null,
       photo: u.showPhoto ? (u.photo as string) || null : null,
     });
@@ -1852,9 +1857,9 @@ async function ownerUid(header?: string): Promise<string | null> {
   const m = /^Bearer (.+)$/.exec(header ?? "");
   if (!m) return null;
   try {
-    const t = await admin.auth().verifyIdToken(m[1]);
-    const snap = await USERS.doc(t.uid).get();
-    return snap.data()?.admin ? t.uid : null;
+    const uid = await verifiedUid(m[1]);
+    const snap = await USERS.doc(uid).get();
+    return snap.data()?.admin ? uid : null;
   } catch (e) {
     logger.warn("owner token verify failed", String(e));
     return null;
@@ -2914,9 +2919,9 @@ export const islandApi = onRequest(
           res.status(401).json({error: "no token"});
           return;
         }
-        let t;
+        let uid: string;
         try {
-          t = await admin.auth().verifyIdToken(m[1]);
+          uid = await verifiedUid(m[1]);
         } catch {
           res.status(401).json({error: "bad token"});
           return;
@@ -2948,7 +2953,7 @@ export const islandApi = onRequest(
         const owned = got && got.ok ? got.channel : null;
         const channelId = owned?.channelId ?? "";
         const now = Date.now();
-        const ref = USERS.doc(t.uid);
+        const ref = USERS.doc(uid);
         const prev = await ref.get();
         const was = prev.data() ?? {};
         const patch: Json = {
@@ -2972,14 +2977,10 @@ export const islandApi = onRequest(
           patch.handleAt = today();
           handle = await fetchHandle(known);
         }
-        /* 名前は **ハンドル > チャンネル名 > Google の表示名** の順。
-           **送られてこなかったものでは上書きしない。** ここは空の body でも
-           叩かれる口（`loadMe`）なので、無条件に `t.name` へ落とすと、
-           画面を開くたびに Google アカウントの表示名で塗り戻していた。 */
-        const name =
-          handle ||
-          clean(owned?.title, MAX_NAME_LEN) ||
-          clean(was.name ?? t.name ?? "", MAX_NAME_LEN);
+        /* 名前は **ハンドル > チャンネル名** の順（`nameWrite`）。
+           **Google の表示名は候補に無い**（決定の記録 0029。前は3番目にあった）。
+           チャンネルを結んでいない人は名前を書かない——空のまま。 */
+        const name = nameWrite(handle, owned, was);
         if (handle) patch.handle = handle;
         if (name) patch.name = name;
         /* チャンネルと顔は、**確かめの取れた回だけ、取れた値だけ**足す
@@ -3008,12 +3009,15 @@ export const islandApi = onRequest(
         }
 
         res.json({
-          uid: t.uid,
+          uid,
           /* **保存してあるほうを返す。** 空の body で叩いたときは
              `name`/`channelId` が本文から取れないので、そこだけ返すと
              「ログインし直すまで自分のチャンネルが分からない」画面ができる。
-             じぶんのこと(`/me` の面)は、ここでキャラクターを突き合わせる。 */
-          name: name || (saved.name as string) || "",
+             じぶんのこと(`/me` の面)は、ここでキャラクターを突き合わせる。
+             名前は `nameWrite` が保存してある島の名前まで見ている。
+             **`saved.name` に落とさない**——チャンネルの無い書類の `name` は
+             Google の表示名の残りなので、返すと本人の画面にそれが島の名前として出る。 */
+          name,
           /** YouTube のハンドル。画面はこれがあれば名前として出す */
           handle: (saved.handle as string) || undefined,
           channelId: (saved.channelId as string) || undefined,

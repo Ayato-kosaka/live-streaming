@@ -240,7 +240,7 @@ python3 python/audit_counts_selftest.py
 | | どこ | いまどうなっているか |
 | --- | --- | --- |
 | **顔写真** | `islandUsers.photo` / `islandChannels.photo` | 看板とマイページは新しいほう。**島の名札は古いほう**（`listResidents()` が `u.showPhoto ? u.photo : null` で返す）。アイコンを変えると名札だけ古い顔のまま。**残件** |
-| **名前** | `islandApi.ts` の `whoIs()`（ハンドル > チャンネル名 > Google 表示名） / `python/island_channels.py`（毎晩入れ直る） | 名前を決める規則が2系統ある。**残件** |
+| **名前** | `youtubeOwner.ts` の `islandName()`（ハンドル > チャンネル名。Google の表示名は 2026-11-29 に外した。決定の記録 0029） / `python/island_channels.py`（毎晩入れ直る） | 名前を決める規則が2系統ある。**残件** |
 | **旅の写真** | `islandStreamEventImage`（新） / `nordicPhotos`（旧） | **片づいた**（2026-10-13）。読むのも書くのも新しいほう1本。旧に残った書類を消す側だけ両方を触る |
 
 `islandNextPlans`（旧・企画）は **2026-11-23 に退避を取って消した**（2件。#1281）。

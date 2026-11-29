@@ -437,6 +437,49 @@ def case_doneru_viewers():
           lambda: m.log_viewers(rows, known))
 
 
+# Google アカウントのメール（こしらえもの）。**`example.com` は誰のものでもない**
+EMAIL = "fake.person+selftest@example.com"
+EMAIL_LOCAL = EMAIL.split("@")[0]
+
+
+def case_functions_log():
+    """Cloud Functions のログを写す道（`admin/functions_log.py`）。
+
+    **ここは、こちらが書いた字ではなく Functions が書いた字を中継する。**
+    何が混ざっているかを呼ぶ側が知らないので、`mask()` を「ここに1つ」と
+    当てる形にはできない。`logsafe.scrub()` が1行ずつ伏せる。
+    偽の1行には、Functions が実際に書く形（チャンネルIDを足した警告）と、
+    **Google アカウントのメールが混ざった行**の両方を入れる（決定の記録 0029）。
+    """
+    import functions_log as m
+
+    entries = [
+        {"timestamp": "2026-11-29T00:00:00.000Z", "severity": "WARNING",
+         "textPayload": f"channel photo lookup failed {CID_A} Error: x"},
+        {"timestamp": "2026-11-29T00:00:01.000Z", "severity": "INFO",
+         "jsonPayload": {"message": f"token verify failed for {EMAIL}"}},
+        # 300字の切れ目が、メールの `@` のすぐ手前に来る行
+        {"timestamp": "2026-11-29T00:00:02.000Z", "severity": "INFO",
+         "textPayload": "x" * (299 - len(EMAIL_LOCAL)) + " " + EMAIL},
+    ]
+    check("admin/functions_log.line（Functions のログの中継）", m.log,
+          lambda: [m.log.info("%s", m.line(e)) for e in entries])
+
+    # **伏せてから切る**こと。切ってから伏せると `@` から先が落ちて、
+    # 残った名前の部分（`fake.person+selftest`）はメールの形をしていないので
+    # `logident` にも数えられないまま公開のログに残る。だからここは字で見る
+    os.environ["GITHUB_ACTIONS"] = "true"
+    try:
+        cut = m.line(entries[2])
+    finally:
+        os.environ.pop("GITHUB_ACTIONS", None)
+    ok = EMAIL_LOCAL not in cut
+    print(f"  {'○' if ok else '✕'} admin/functions_log.line: 切れ目にかかったメールの"
+          f"名前の部分も残らない")
+    if not ok:
+        FAILED.append("admin/functions_log.line（切ってから伏せている）")
+
+
 def case_youtube_api():
     import youtube_api.discovery as d
     import youtube_api.oauth as o
@@ -594,6 +637,7 @@ def main() -> int:
     print("\n[3] 管理スクリプト（run_admin_script.yml）")
     case_donor_channels()
     case_doneru_viewers()
+    case_functions_log()
     case_control()
 
     print()

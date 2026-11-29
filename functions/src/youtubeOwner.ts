@@ -97,6 +97,9 @@ const YT_SCOPES = [
 /** ハンドルの長さ。`@` を足して31（`islandApi.ts` の `MAX_HANDLE_LEN`）。 */
 const MAX_HANDLE = 31;
 
+/** 島に出す名前の長さ（`islandApi.ts` の `MAX_NAME_LEN`）。 */
+const MAX_NAME = 20;
+
 /** 確かめの取れたチャンネル1つぶん。 */
 export type OwnedChannel = {
   /** YouTube のチャンネルID。**YouTube がトークンから返したもの** */
@@ -388,6 +391,54 @@ export function linkWrites(
      ここだけ言い値のままにすると、他人の顔で島に立てる。 */
   if (got.channel.thumbnail) w.photo = got.channel.thumbnail;
   return w;
+}
+
+/** 島に出す名前を読むのに要る、`islandUsers/{uid}` の欄。 */
+export type NamedDoc = {handle?: unknown; name?: unknown; channelId?: unknown};
+
+/**
+ * 保存してある `islandUsers/{uid}` から、**島に出す名前**を読む。
+ * **ハンドル > チャンネル名。** 無ければ空（呼ぶ側が「名無しさん」などに落とす）。
+ *
+ * **Google アカウントの表示名は、候補に無い**（決定の記録 0029）。
+ * 表示名は本名のことが多いのに、本人は「島の名前」のつもりでそこに書いていない。
+ *
+ * **チャンネルを結んでいない書類の `name` は読まない。** `name` に YouTube の
+ * 名前が入るのはチャンネルが結べた回だけ（`nameWrite`）なので、チャンネルの
+ * 無い書類に `name` が在れば、それは 2026-11-29 より前に Google の表示名を
+ * 焼いた残り。消すのは運営が見てから（`python/admin/users_google_name.py`）で、
+ * それまでのあいだも、ここで読まなければ島のどこにも出ない。
+ * @param {NamedDoc} saved 保存してある書類
+ * @return {string} 島に出す名前。無ければ空
+ */
+export function islandName(saved: NamedDoc): string {
+  const handle = clean(saved.handle, MAX_HANDLE);
+  if (handle) return handle;
+  if (!clean(saved.channelId, 64)) return "";
+  return clean(saved.name, MAX_NAME);
+}
+
+/**
+ * `POST /me` が `islandUsers/{uid}.name` に書く名前。
+ * **ハンドル > チャンネル名 > 前に書いた島の名前。** 無ければ空（空なら書かない）。
+ *
+ * 候補は全部 YouTube から来たもの。Google の表示名はここに渡す道ごと無い
+ * （合言葉は `idToken.ts` で uid だけにして捨てている）。
+ * **送られてこなかったものでは上書きしない。** ここは空の body でも
+ * 叩かれる口（`loadMe`）なので、空の回は前の島の名前をそのまま返す。
+ * @param {string} handle いま分かったハンドル（無ければ空）
+ * @param {?OwnedChannel} owned 確かめの取れたチャンネル。訊かなかった回は null
+ * @param {NamedDoc} was 前の書類
+ * @return {string} 書く名前。無ければ空
+ */
+export function nameWrite(
+  handle: string,
+  owned: OwnedChannel | null,
+  was: NamedDoc,
+): string {
+  return clean(handle, MAX_HANDLE) ||
+    clean(owned?.title, MAX_NAME) ||
+    islandName(was);
 }
 
 /**
