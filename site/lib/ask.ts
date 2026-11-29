@@ -114,7 +114,7 @@ export function askRefusal(err: string): string | null {
     return "パスワードや鍵の字は書かないでね。だれにも教えなくて大丈夫。";
   }
   if (err.includes('"contact"')) {
-    return "メールアドレスや電話番号は、ここには貼れないよ。下の「あやとにだけ送る」からどうぞ。";
+    return "メールアドレスや電話番号は、みんなが読む付箋には貼れないよ。";
   }
   if (err.includes('"bad contact"')) return "メールアドレスの形を、もう一度たしかめてね。";
   if (err.includes('"no picture here"')) return "ここには絵を貼れないよ。字だけで書いてね。";
