@@ -227,15 +227,25 @@ function problems(m, ctx) {
 
 const real = loadTipHelp();
 if (!Array.isArray(real.TIP_HELP) || !real.TIP_HELP.length) nothing("TIP_HELP が空か、取り出せない");
-/* 画面の部品は呼び名を `${TIP_NAME}` で書くので、比べる前に開く */
-const TIP_NAME = read("content/tip.ts").match(/TIP_NAME = "([^"]+)"/)?.[1];
-if (!TIP_NAME) nothing("content/tip.ts の TIP_NAME が読めない");
-const screen = SCREEN_FILES.filter((f) => existsSync(join(SITE, f)))
-  .map((f) => read(f))
-  .join("\n")
-  .replaceAll("${TIP_NAME}", TIP_NAME)
-  .replace(/["`]\s*,\s*["`]/g, "");
-const note = tokushohoNote();
+/*
+ * 画面の部品は名前を定数で書くので、比べる前に開く。字の中は `${TIP_NAME}`、JSX の中は `{TIP_NAME}`
+ * （#1477 から「何{TIP_NAME}届ける？」「いまは、{TIP_NAME}の受け付けを…」・特商法の断りも `{TIP_NAME}`）。
+ * 開かないと、画面に在る字を「無い」と言い、特商法の断りとも食い違って見える
+ */
+const tipTs = read("content/tip.ts");
+const NAMES = Object.fromEntries(
+  ["TIP_NAME", "TIP_PLACE"].map((k) => [k, tipTs.match(new RegExp(`export const ${k} = "([^"]+)"`))?.[1]]),
+);
+for (const [k, v] of Object.entries(NAMES)) if (!v) nothing(`content/tip.ts の ${k} が読めない`);
+const openNames = (src) =>
+  Object.entries(NAMES).reduce((t, [k, v]) => t.replaceAll(`\${${k}}`, v).replaceAll(`{${k}}`, v), src);
+const screen = openNames(
+  SCREEN_FILES.filter((f) => existsSync(join(SITE, f)))
+    .map((f) => read(f))
+    .join("\n"),
+).replace(/["`]\s*,\s*["`]/g, "");
+const rawNote = tokushohoNote();
+const note = rawNote && openNames(rawNote);
 if (!note) nothing("app/tokushoho/page.tsx の断りの1行（tks-note）が読めない");
 const ctx = { screen, note, today: new Date().toISOString().slice(0, 10) };
 
