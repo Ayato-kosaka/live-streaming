@@ -17,7 +17,10 @@
 #            枝 `review-media/fxproto-<PR の番号>` に1コミットだけ置く（orphan・force push。作業箱は artifact を落とせない）
 #   cleanup… 試作を含む PR が閉じたら、その枝を消す
 #
-#   gh workflow run alert_fxproto.yml --ref <枝> -f ref=<枝> -f pr=<番号>      # 既定は組 a,b × テーマ castle,none
+# 試作（`app/alertbox/tipfx/**`）を触った PR で、ひとりでに走る（組 a,b × テーマ castle,none）。PR の外や組を替えるときは:
+#   gh workflow run alert_fxproto.yml --ref <枝> -f ref=<枝> -f pr=<番号> -f sets=a,b -f themes=castle,none
+#
+# **赤くするのは、録画が1本も無い・どの回も測れなかったときだけ。** 重さや明滅の線を越えても赤くしない（選ぶための材料。表に出す）。
 #
 # **配信画面の写真（本人の顔が写る）は使わない。** 地はリポジトリの街の写真（`alert-record.mjs` の代わりの地）、
 # キャラ絵は歩くあやと。視聴者さんの名前も本物のキャラ絵も使わない。秘密の鍵は使わない。
@@ -43,20 +46,22 @@ on:
         required: false
         default: 'castle,none'
   pull_request:
-    types: [closed]
+    types: [opened, synchronize, reopened, closed]
     paths:
       - 'app/alertbox/tipfx/**'
+      - '.github/workflows/alert_fxproto.yml'
 
 permissions:
   contents: read
 
 concurrency:
-  group: alert-fxproto-${{ inputs.ref || github.event.pull_request.number }}
-  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' }}
+  group: alert-fxproto-${{ github.event.pull_request.number || inputs.ref }}
+  # 閉じたときの片づけは、走っている録画を止めずに後ろで待つ（置いたあとに消す）
+  cancel-in-progress: ${{ github.event.action != 'closed' }}
 
 jobs:
   build:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event.action != 'closed'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     outputs:
@@ -67,7 +72,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: ${{ inputs.ref }}
+          ref: ${{ inputs.ref || github.event.pull_request.head.sha }}
 
       - id: sha
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -76,10 +81,10 @@ jobs:
       - name: 回す並びを決める
         id: plan
         env:
-          SETS: ${{ inputs.sets }}
-          THEMES: ${{ inputs.themes }}
-          PR: ${{ inputs.pr }}
-          REF: ${{ inputs.ref }}
+          SETS: ${{ inputs.sets || 'a,b' }}
+          THEMES: ${{ inputs.themes || 'castle,none' }}
+          PR: ${{ inputs.pr || github.event.pull_request.number }}
+          REF: ${{ inputs.ref || github.head_ref }}
         run: |
           python3 - >> "$GITHUB_OUTPUT" <<'PY'
           import json, os, re
@@ -374,7 +379,9 @@ jobs:
         run: |
           set -uo pipefail
           files="$(echo "$PERF" | jq -r '.[] | "/tmp/perf-res/\(.name).json"' | paste -sd, -)"
-          node tools/sprites/alert-perf.mjs --side "$files" --md /tmp/side.md > /dev/null || true
+          code=0
+          node tools/sprites/alert-perf.mjs --side "$files" --md /tmp/side.md > /dev/null || code=$?
+          echo "$code" > /tmp/side.code
           python3 - <<'PY'
           import json, os, glob
           p = json.load(open("app/alertbox/tipfx/protos.json", encoding="utf-8"))
@@ -415,7 +422,7 @@ jobs:
       - name: PR に貼る
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ inputs.pr }}
+          PR: ${{ inputs.pr || github.event.pull_request.number }}
         run: |
           set -euo pipefail
           [ -n "$PR" ] || { echo "PR が無いので job summary だけ"; exit 0; }
@@ -427,8 +434,16 @@ jobs:
             gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@/tmp/fxproto.md > /dev/null
           fi
 
+      - name: 録画が無い・どの回も測れなかったら赤に
+        run: |
+          n="$(find /tmp/fx-pub -name '*.mp4' 2>/dev/null | wc -l)"
+          side="$(cat /tmp/side.code 2>/dev/null || echo 2)"
+          echo "録画 $n 本・重さの表の終了コード $side"
+          if [ "$n" -eq 0 ]; then echo "::error::録画が1本も無い（media の job を見る）"; exit 1; fi
+          if [ "$side" = 2 ] && ! grep -q '^| 段' /tmp/side.md 2>/dev/null; then echo "::error::どの回も測れなかった（perf の job を見る）"; exit 1; fi
+
   cleanup:
-    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    if: github.event.action == 'closed'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
