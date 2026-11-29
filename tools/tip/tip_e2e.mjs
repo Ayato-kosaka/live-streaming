@@ -87,7 +87,7 @@
  * 終了コード: 0=合格 / 1=回せたが、合格の条件に落ちたものがある / 2=回せなかった（準備の失敗・CAPTCHA・本番の鍵だった）
  */
 import { mkdirSync, writeFileSync, readFileSync, appendFileSync } from "node:fs";
-import { join, dirname } from "node:path";
+import { join, dirname, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { randomBytes } from "node:crypto";
@@ -99,7 +99,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../..");
 const admin = createRequire(join(root, "functions/package.json"))("firebase-admin");
 
-const SITE = (process.env.TIP_E2E_SITE || "https://ayato-arigato.com").replace(/\/+$/, "");
+export const SITE = (process.env.TIP_E2E_SITE || "https://ayato-arigato.com").replace(/\/+$/, "");
 const OUT = process.env.TIP_E2E_OUT || "/tmp/tip-e2e";
 const PUB = join(OUT, "pub");
 const GHA = !!process.env.GITHUB_ACTIONS;
@@ -121,7 +121,7 @@ const CHANNEL = (() => {
 })();
 
 /** アラートに出る名前。試しだと分かる字にする */
-const LABEL = "案内鳥のためし";
+export const LABEL = "案内鳥のためし";
 /** 段の違う3つ（`app/alertbox/themes.ts` の段） */
 const ROUNDS = [100, 1000, 10000];
 /** 合格の線: 払ってから**アラートが出始める**まで（面のログ `notificationDisplayed`。名前の札が見えるまでではない） */
@@ -136,13 +136,13 @@ const FLOW_YEN = 1000;
 /** 流れの動画のコマの置き場（公開の枝 `pub/` の外） */
 const FLOW_DIR = join(OUT, "flow");
 /** コマを残す細かさ（1秒に何枚まで）。書き出しの fps と同じ（`tip_flow.mjs` の `FPS`） */
-const FLOW_FPS = 30;
+export const FLOW_FPS = 30;
 
 /* ---------------------------------------------------------------- ログ */
 
 const masked = new Set();
 /** 出してはいけない値を、Actions に伏せさせる。**値そのものは印字しない** */
-function mask(v) {
+export function mask(v) {
   const s = String(v ?? "");
   if (s.length < 4 || masked.has(s)) return;
   masked.add(s);
@@ -150,9 +150,9 @@ function mask(v) {
 }
 /** 進みぐあいの1行。**素性も ID も入れない** */
 const say = (s) => console.log(`[tip-e2e] ${s}`);
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** 投げられた理由を、伏せた値ごと1行に縮める（Playwright の失敗は URL を含むことがある。伏せてあるが短くする） */
-const why = (e) => String(e?.message ?? e).split("\n")[0].slice(0, 160);
+export const why = (e) => String(e?.message ?? e).split("\n")[0].slice(0, 160);
 
 /* ---------------------------------------------------------------- 結果 */
 
@@ -178,7 +178,7 @@ const check = (name, ok, detail = "") => {
 
 let db;
 let auth;
-function initAdmin() {
+export function initAdmin() {
   const file = process.env.GOOGLE_APPLICATION_CREDENTIALS;
   if (!file) throw new Error("GOOGLE_APPLICATION_CREDENTIALS が無い");
   const sa = JSON.parse(readFileSync(file, "utf8"));
@@ -189,14 +189,21 @@ function initAdmin() {
 }
 
 /** あやと（`admin`）の合言葉。**数えるだけで、値は出さない** */
-async function ownerKeys() {
+export async function ownerKeys() {
   const q = await db.collection("islandUsers").where("admin", "==", true).limit(5).get();
   const keys = q.docs.map((d) => String(d.get("alertboxId") ?? "")).filter((k) => ALERTBOX_ID.test(k));
   keys.forEach(mask);
   return keys;
 }
 
-const feedSeq = async (k) => Number((await db.collection("islandAlertFeed").doc(k).get()).get("seq")) || 0;
+/** 試しの人のカスタムトークン（`initAdmin` のあと。**値は伏せる**） */
+export async function customToken(uid) {
+  const t = await auth.createCustomToken(uid);
+  mask(t);
+  return t;
+}
+
+export const feedSeq = async (k) => Number((await db.collection("islandAlertFeed").doc(k).get()).get("seq")) || 0;
 
 /** 公開の口を叩く。**CDN の控えを避ける**ため、毎回ちがう問いを付ける（Hosting は問いごとに控える） */
 async function getJson(path) {
@@ -223,7 +230,7 @@ async function postJson(path, body, token) {
 }
 
 /** 回す前と後で比べる数。**額は持つが印字しない**（同じか違うかだけを出す） */
-async function snapshot(owners) {
+export async function snapshot(owners) {
   const [state, tips, tipsIsland, liveSite, fund, st, seqs] = await Promise.all([
     db.doc("island/state").get(),
     db.collection("islandTips").count().get(),
@@ -247,7 +254,7 @@ async function snapshot(owners) {
 }
 
 /** テスト用の合言葉。**無い・形が違う・本番と同じなら作り直す**。返すだけで、印字しない */
-async function testAlertbox(owners) {
+export async function testAlertbox(owners) {
   const ref = db.doc("islandFundConfig/tip");
   const cur = String((await ref.get()).get("testAlertboxId") ?? "");
   if (ALERTBOX_ID.test(cur) && !owners.includes(cur)) {
@@ -270,7 +277,7 @@ const MARK = "tipE2e";
  */
 const TIP_TEST_CLAIM = "tipTest";
 
-async function makeTester(uid) {
+export async function makeTester(uid) {
   await auth.createUser({ uid, displayName: LABEL });
   /* **ID トークンを作る前に付ける**（印は、付けたあとに作られた ID トークンにだけ載る） */
   await auth.setCustomUserClaims(uid, { [TIP_TEST_CLAIM]: true });
@@ -292,7 +299,7 @@ async function makeTester(uid) {
 }
 
 /** 1人ぶん消す。**無くても投げない**（2回呼ばれても同じ） */
-async function dropTester(uid, days) {
+export async function dropTester(uid, days) {
   const refs = [
     db.collection("islandUsers").doc(uid),
     db.collection("islandHere").doc(uid),
@@ -307,7 +314,7 @@ async function dropTester(uid, days) {
   await auth.deleteUser(uid).catch(gone);
 }
 
-async function testerGone(uid) {
+export async function testerGone(uid) {
   const doc = await db.collection("islandUsers").doc(uid).get();
   let authGone = false;
   try {
@@ -319,7 +326,7 @@ async function testerGone(uid) {
 }
 
 /** 前の回が片づけ損ねた試しの人（印つき）。今回のぶんと一緒に消す */
-async function leftovers() {
+export async function leftovers() {
   const q = await db.collection("islandUsers").where(MARK, "==", true).limit(20).get();
   const ids = q.docs.map((d) => d.id).filter((id) => id.startsWith("tip-e2e-"));
   ids.forEach(mask);
@@ -327,7 +334,7 @@ async function leftovers() {
 }
 
 /** UTC の日付（`islandApi.ts` の `today()` と同じ切り方）。1日の枠の書類IDに入る */
-const utcDay = (ms) => new Date(ms).toISOString().slice(0, 10);
+export const utcDay = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 /* ---------------------------------------------------------------- 禁止ワードの印 */
 
@@ -450,7 +457,7 @@ const want = (page, yen, message) =>
  * 見つけたほうから IndexedDB へ移す）を置いてから開き直す。
  * トークンの引き替えは**面の上で**する（鍵がリファラで縛られていても通るように）
  */
-async function signIn(page, uid, token) {
+export async function signIn(page, uid, token) {
   await page.goto(`${SITE}/tip`, { waitUntil: "domcontentloaded" });
   const got = await page.evaluate(
     async ({ token, key }) => {
@@ -515,13 +522,13 @@ function testerClaimed(idToken) {
 }
 
 /** 数の欄。**字（aria-label）では探さない**（呼び名を替えた日に外れる。#1477 で「投げる額（円）」から替わった） */
-const AMOUNT = "input#tip-yen";
+export const AMOUNT = "input#tip-yen";
 
 /**
  * `/tip` を開いて、額とメッセージの紙が出るまで待つ。出なければ、出た紙の見出しを添えて投げる。
  * `mark` は流れの動画の回の区切り（開いた・紙が出た）を控える
  */
-async function openForm(page, mark = () => {}) {
+export async function openForm(page, mark = () => {}) {
   await page.goto(`${SITE}/tip`, { waitUntil: "domcontentloaded" });
   mark("opened");
   try {
@@ -559,7 +566,7 @@ async function fillForm(page, yen, message) {
  * 支払いの画面の CSP に止められないよう、`<style>` は足さずに要素の style を CSSOM で書く。
  * 打つ欄は `typeIn` も Playwright の locator（shadow root も辿る）で、打つ前と後にぼかす（`veilFields`。これも受け皿で、隠すのは板）
  */
-function stripeVeil() {
+export function stripeVeil() {
   let host = "";
   try {
     host = location.hostname;
@@ -662,7 +669,7 @@ function stripeVeil() {
  * 時刻は screencast が付ける壁の時計（epoch 秒。Node の `Date.now()` と同じ時計）。
  * 1/`FLOW_FPS` 秒の枠ごとに、いちばん新しいコマだけを書く（演出の山で速く届くコマは、同じ枠のぶんを捨てる）
  */
-async function startCam(ctx, page, dir, size) {
+export async function startCam(ctx, page, dir, size) {
   mkdirSync(dir, { recursive: true });
   const cdp = await ctx.newCDPSession(page);
   const rows = [];
@@ -719,7 +726,7 @@ async function stopCams(cams) {
 }
 
 /** 要素を画面の真ん中（か頭）へ、なめらかに送る（流れの動画で、飛ばずに動いて見えるように） */
-async function glide(page, sel, block = "center") {
+export async function glide(page, sel, block = "center") {
   const ok = await page
     .locator(sel)
     .first()
@@ -798,7 +805,7 @@ async function pickYen(page, yen) {
 const taps = [];
 
 /** 支払いの画面を頼む口を、面に返す前に読む（中身は変えずにそのまま渡す）。URL はその場で伏せる */
-async function tapCheckout(ctx) {
+export async function tapCheckout(ctx) {
   await ctx.route(
     (u) => u.href.startsWith(`${SITE}/island-api/tip/checkout`),
     async (route) => {
@@ -831,7 +838,7 @@ async function tapCheckout(ctx) {
 }
 
 /** 頼んだ回（`n` 番目）の返事が来るまで待つ */
-async function tapAt(n, ms = 30000) {
+export async function tapAt(n, ms = 30000) {
   const end = Date.now() + ms;
   while (!(taps[n]?.status) && Date.now() < end) await sleep(100);
   const t = taps[n];
@@ -848,7 +855,7 @@ async function pressPay(page, onCheck = null) {
 }
 
 /** 入力の紙から、最終確認の紙へ（見出しの字ではなく、伝票が出たかで見る） */
-async function toCheck(page) {
+export async function toCheck(page) {
   await page.locator("button.tip-go").click();
   await page.locator(".tip-slip").waitFor({ state: "visible", timeout: 15000 });
 }
@@ -857,7 +864,7 @@ async function toCheck(page) {
  * 支払いの画面の Session の ID を拾う見張り。**画面の URL と、画面が出した要求の URL の両方**から拾う
  * （口が返す URL に ID が入っているとは限らない）。拾った ID はその場で伏せる
  */
-function watchSessions(page) {
+export function watchSessions(page) {
   const ids = [];
   const grab = (u) => {
     for (const m of String(u).matchAll(/cs_(?:test|live)_[A-Za-z0-9]+/g)) {
@@ -888,7 +895,7 @@ function watchSessions(page) {
 }
 
 /** ID が拾えるまで待つ。拾えなければ空 */
-async function sessionOf(w, ms) {
+export async function sessionOf(w, ms) {
   const end = Date.now() + ms;
   while (!w.ids.length && Date.now() < end) await sleep(200);
   return w.ids[0] ?? "";
@@ -909,7 +916,7 @@ function shapeOf(u) {
  * いま `/tip` が出している紙。`data-view`（戻ってきた紙。`components/tip/TipBack.tsx`）を見る。
  * **前の画面（`?done=1` だけで出す紙）は `data-view` を持たない**ので、「届きました」の字でも見る
  */
-async function screenOf(page) {
+export async function screenOf(page) {
   return page
     .evaluate(() => {
       const sec = document.querySelector("main section.tip-paper") ?? document.querySelector("section.tip-paper");
@@ -929,7 +936,7 @@ async function screenOf(page) {
  * 紙を見張る。`until(s)` が真になるか時間切れまで、150ms ごとに見る。**途中で一度でも「届きました」が出たら**覚える
  * （でたらめの session で、一瞬だけ出て消える形も赤にする）
  */
-async function watchScreen(page, until, ms) {
+export async function watchScreen(page, until, ms) {
   const t0 = Date.now();
   const views = [];
   let doneAt = null;
@@ -963,7 +970,7 @@ async function draftShown(page, yen, message) {
 }
 
 /** `GET /tip/status` を、その人の合言葉で1回聞く（`session` は伏せてある） */
-async function tipStatus(cs, idToken) {
+export async function tipStatus(cs, idToken) {
   try {
     const r = await fetch(`${SITE}/island-api/tip/status?session=${encodeURIComponent(cs)}`, {
       headers: { authorization: `Bearer ${idToken}`, "cache-control": "no-cache" },
@@ -1177,9 +1184,14 @@ async function veilProbe(page) {
 /**
  * テストカードで払う。押した時刻（`t0`）と、どう終わったかを返す。
  * **CAPTCHA が出たら解かずに `captcha` で返す**。
- * `flow`（流れの動画の回）を渡すと、打つ前に円を選び（`pickYen`）、押す前に埋めた画面を見る間を置く
+ * `flow`（流れの動画の回）を渡すと、打つ前に円を選び（`pickYen`）、押す前に埋めた画面を見る間を置く。
+ * `cue(欄, 名前)` を渡すと、欄に打つ前と「支払う」を押す前に呼ぶ（端末別の動画が、押すところを丸で示す。`tip_devices.mjs`）。
+ * 名前は email・card・exp・cvc・name・postal・submit
  */
-async function payOnStripe(page, email, shotBase, leave = null, flow = null) {
+export async function payOnStripe(page, email, shotBase, leave = null, flow = null, cue = null) {
+  const show = async (l, k) => {
+    if (cue) await cue(l, k).catch(() => null);
+  };
   const failed = async (outcome) => {
     await page.screenshot({ path: `${shotBase}-${outcome}.png` }).catch(() => null);
     return { outcome, shape: await formShape(page) };
@@ -1202,6 +1214,7 @@ async function payOnStripe(page, email, shotBase, leave = null, flow = null) {
   }
   /* 流れの動画の回は、人が打つ速さに寄せる（見て分かるように） */
   const d = flow ? 60 : 25;
+  await show(emailBox, "email");
   await typeIn(emailBox, email, d);
   const CARD = ["#cardNumber", 'input[name="cardNumber"]', 'input[name="number"]', 'input[autocomplete="cc-number"]'];
   let card = await firstVisible(page, CARD, 4000);
@@ -1216,16 +1229,22 @@ async function payOnStripe(page, email, shotBase, leave = null, flow = null) {
     card = await firstVisible(page, CARD, 8000);
   }
   if (!card) return failed("no-card");
+  await show(card, "card");
   await typeIn(card, "4242424242424242", d);
   const exp = await firstVisible(page, ["#cardExpiry", 'input[name="cardExpiry"]', 'input[name="expiry"]', 'input[autocomplete="cc-exp"]'], 5000);
   const cvc = await firstVisible(page, ["#cardCvc", 'input[name="cardCvc"]', 'input[name="cvc"]', 'input[autocomplete="cc-csc"]'], 5000);
   if (!exp || !cvc) return failed("no-card");
   /* 期限は先の月（2年後の12月） */
   const yy = String((new Date().getUTCFullYear() + 2) % 100).padStart(2, "0");
+  await show(exp, "exp");
   await typeIn(exp, `12${yy}`, d);
+  await show(cvc, "cvc");
   await typeIn(cvc, "123", d);
   const holder = await firstVisible(page, ["#billingName", 'input[name="billingName"]', 'input[autocomplete="cc-name"]'], 2000);
-  if (holder) await typeIn(holder, "Tip E2E", d);
+  if (holder) {
+    await show(holder, "name");
+    await typeIn(holder, "Tip E2E", d);
+  }
   /* 請求先の国。日本にする（郵便番号が要らなくなる）。選べなければ、出ている国の形で郵便番号を入れる */
   const country = await firstVisible(
     page,
@@ -1242,7 +1261,10 @@ async function payOnStripe(page, email, shotBase, leave = null, flow = null) {
     ["#billingPostalCode", 'input[name="billingPostalCode"]', 'input[name="postalCode"]', 'input[autocomplete="postal-code"]'],
     800
   );
-  if (postal) await typeIn(postal, land === "JP" ? "1000001" : "10001", d);
+  if (postal) {
+    await show(postal, "postal");
+    await typeIn(postal, land === "JP" ? "1000001" : "10001", d);
+  }
   /* Link に情報を残す欄が立っていたら倒す（立っていると電話番号を求められる） */
   const keep = page.locator("#enableStripePass").first();
   if (await keep.isChecked().catch(() => false)) await keep.uncheck().catch(() => null);
@@ -1263,6 +1285,7 @@ async function payOnStripe(page, email, shotBase, leave = null, flow = null) {
     await submit.scrollIntoViewIfNeeded().catch(() => null);
     await sleep(1500);
   }
+  await show(submit, "submit");
   const t0 = Date.now();
   await submit.click();
   while (Date.now() - t0 < 90000) {
@@ -1285,7 +1308,7 @@ async function payOnStripe(page, email, shotBase, leave = null, flow = null) {
 }
 
 /** `islandSiteTips/{cs}` が書かれるまで待つ */
-async function waitSiteTip(cs, ms) {
+export async function waitSiteTip(cs, ms) {
   const ref = db.collection("islandSiteTips").doc(cs);
   const end = Date.now() + ms;
   do {
@@ -1962,20 +1985,24 @@ function summary(code) {
   return L.join("\n");
 }
 
-let code = 2;
-try {
-  code = await main();
-} catch (e) {
-  result.stopped = result.stopped ?? `準備で止まった: ${why(e)}`;
-  code = 2;
+/* 端末別の動画（`tip_devices.mjs`）は、ここの試しの人・ログイン・支払いの画面の部品を import して使う。
+   **import されたときは通しを回さない**（直に `node tools/tip/tip_e2e.mjs` で起こしたときだけ回す） */
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  let code = 2;
+  try {
+    code = await main();
+  } catch (e) {
+    result.stopped = result.stopped ?? `準備で止まった: ${why(e)}`;
+    code = 2;
+  }
+  result.finishedAt = new Date().toISOString();
+  result.code = code;
+  mkdirSync(PUB, { recursive: true });
+  const md = summary(code);
+  writeFileSync(join(PUB, "result.json"), JSON.stringify(result, null, 2));
+  writeFileSync(join(OUT, "summary.md"), md + "\n");
+  writeFileSync(join(PUB, "summary.md"), md + "\n");
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + "\n");
+  say(`終わり: ${code}`);
+  process.exit(code);
 }
-result.finishedAt = new Date().toISOString();
-result.code = code;
-mkdirSync(PUB, { recursive: true });
-const md = summary(code);
-writeFileSync(join(PUB, "result.json"), JSON.stringify(result, null, 2));
-writeFileSync(join(OUT, "summary.md"), md + "\n");
-writeFileSync(join(PUB, "summary.md"), md + "\n");
-if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + "\n");
-say(`終わり: ${code}`);
-process.exit(code);
