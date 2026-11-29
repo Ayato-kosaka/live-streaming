@@ -542,14 +542,21 @@ async function fillForm(page, yen, message) {
 /* ---------------------------------------------------------------- 流れの動画（¥1,000 の回）と、映さないもの */
 
 /**
- * 支払いの画面の入力欄を、**ブラウザの中で**ぼかす（試しの面の context の init script。枠の中でも走る）。
+ * 支払いの画面の入力欄を、**ブラウザの中で**塗る・ぼかす（試しの面の context の init script。枠の中でも走る）。
  *
- * 効くのは stripe.com・stripe.network の面と枠だけ。欄（メール・カード番号・期限・CVC・名義・郵便番号）と、
- * 欄の外に字で出たメール・カード番号の形の字を持つ要素に `filter: blur()` を当てる。欄は打つ前に出てくるので、
- * 打った字は1コマも素のまま写らない（出たらすぐ当てる。MutationObserver と 150ms の見回り）。
- * 欄は shadow root の中にもあるので、開いた shadow root は辿る（2026-11-29 の1回目は light DOM しか見ず、欄が素のまま写った）。
- * 支払いの画面の CSP に止められないよう、`<style>` は足さずに要素の style を直に書く。
- * これは見回りの1枚目で、打つ欄は `typeIn` が Playwright の locator（shadow root も辿る）で打つ前と後にも当てる（`veilFields`）
+ * 効くのは stripe.com・stripe.network の面と枠だけ。
+ *
+ * - **塗る**: 値の入った欄・打っている欄（メール・カード番号・期限・CVC・名義・郵便番号）の上に、欄の形の板を重ねる。
+ *   板は `<html>` の直下に置き（支払いの画面の React の木の外）、毎コマ欄の位置に合わせる（`position: fixed`。
+ *   スクロールしても、位置を合わせてから描かれる）。押す・打つは邪魔しない（`pointer-events: none`）。
+ *   2026-11-29 の2回目は、欄の要素に `filter: blur()` が効いている（getComputedStyle で blur）のに、絵の上では素のまま
+ *   写っていた。支払いの画面は、欄の字を欄の要素とは別に描いている。だから要素ではなく、**欄の場所**を塗る
+ * - **ぼかす**: 欄の要素と、欄の外に字で出たメール・カード番号の形の字を持つ要素に `filter: blur()`（塗りの下の受け皿）
+ *
+ * 欄は開いた shadow root の中にもあるので辿る（1回目は light DOM しか見ず、届いていなかった）。
+ * 欄は打つ前に出てきて、打つ前に欄へ入る（focus）ので、板は1字目より先に出ている。
+ * 支払いの画面の CSP に止められないよう、`<style>` は足さずに要素の style を CSSOM で書く。
+ * 打つ欄は `typeIn` も Playwright の locator（shadow root も辿る）で、打つ前と後にぼかす（`veilFields`）
  */
 function stripeVeil() {
   let host = "";
@@ -573,12 +580,18 @@ function stripeVeil() {
     for (const el of root.querySelectorAll("*")) if (el.shadowRoot) roots(el.shadowRoot, out);
     return out;
   };
+  /** 塗る欄（見回りで足す）と、欄ごとの板 */
+  const fields = new Set();
+  const covers = new Map();
+  window.__tipCover = () => [...covers.values()].filter((c) => c.style.display !== "none").length;
   const sweep = () => {
     const top = document.body || document.documentElement;
     if (!top) return;
     for (const r of roots(top, [])) {
       for (const el of r.querySelectorAll("input, textarea")) {
-        if (!(el.tagName === "INPUT" && SKIP.test(el.type || ""))) veil(el);
+        if (el.tagName === "INPUT" && SKIP.test(el.type || "")) continue;
+        veil(el);
+        fields.add(el);
       }
       const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT);
       for (let n = w.nextNode(); n; n = w.nextNode()) {
@@ -586,6 +599,46 @@ function stripeVeil() {
         if (s.length < 200 && (EMAIL.test(s) || CARD.test(s)) && n.parentElement) veil(n.parentElement);
       }
     }
+  };
+  const place = () => {
+    for (const el of fields) {
+      let c = covers.get(el);
+      let show = false;
+      let r = null;
+      if (el.isConnected) {
+        let focused = false;
+        try {
+          focused = el.matches(":focus");
+        } catch {
+          /* 古い作り */
+        }
+        if (el.value || focused) {
+          r = el.getBoundingClientRect();
+          show = r.width > 4 && r.height > 4;
+        }
+      } else fields.delete(el);
+      if (!show) {
+        if (c && c.style.display !== "none") c.style.display = "none";
+        continue;
+      }
+      if (!c) {
+        c = document.createElement("div");
+        c.setAttribute("aria-hidden", "true");
+        c.style.cssText =
+          "position:fixed;z-index:2147483647;pointer-events:none;border-radius:5px;" +
+          "background:repeating-linear-gradient(135deg,#d5dae1 0 6px,#cbd1d9 6px 12px);display:none";
+        (document.documentElement || document.body).appendChild(c);
+        covers.set(el, c);
+      }
+      const box = `${Math.round(r.left + 2)},${Math.round(r.top + 2)},${Math.round(r.width - 4)},${Math.round(r.height - 4)}`;
+      if (c.dataset.box !== box) {
+        const [x, y, w, h] = box.split(",");
+        Object.assign(c.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
+        c.dataset.box = box;
+      }
+      if (c.style.display !== "block") c.style.display = "block";
+    }
+    requestAnimationFrame(place);
   };
   let queued = false;
   const soon = () => {
@@ -596,9 +649,11 @@ function stripeVeil() {
       sweep();
     });
   };
-  new MutationObserver(soon).observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["type", "class", "style"] });
+  /* style の書き換えは数えない（板を毎コマ動かすので、数えると見回りが毎コマ走る） */
+  new MutationObserver(soon).observe(document, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["type", "class"] });
   setInterval(sweep, 150);
   soon();
+  requestAnimationFrame(place);
 }
 
 /**
@@ -1057,21 +1112,59 @@ async function veilFields(page) {
   }
 }
 
-/** ぼかしが効いているかの控え（流れの動画の回）。枠ごとに、見回りが走ったか・欄の数・値のある欄・そのうちぼけている欄。**値は読まない** */
+/**
+ * 塗り・ぼかしが効いているかの控え（流れの動画の回）。枠ごとに、見回りが走ったか・欄の数・値のある欄・
+ * そのうちぼけている欄・出ている板の数。値のある最初の欄について、その場所のいちばん上の要素と、欄の見た目の値も控える
+ * （欄の字を欄とは別に描いている作りを、次に直す人が読めるように）。**値そのものは読まない**
+ */
 async function veilProbe(page) {
   const out = [];
   for (const f of page.frames().filter(onStripe)) {
     const script = await f.evaluate(() => window.__tipVeil ?? 0).catch(() => null);
+    const covers = await f.evaluate(() => (typeof window.__tipCover === "function" ? window.__tipCover() : null)).catch(() => null);
     const rows = await f
       .locator(FIELD)
       .evaluateAll((els) => els.map((e) => ({ v: !!e.value, b: /blur/.test(getComputedStyle(e).filter) })))
       .catch(() => []);
+    const hit = await f
+      .locator(FIELD)
+      .evaluateAll((els) => {
+        const e = els.find((x) => x.value);
+        if (!e) return null;
+        const d = (x) =>
+          x
+            ? `${x.tagName.toLowerCase()}${x.id ? `#${x.id}` : ""}${typeof x.className === "string" && x.className.trim() ? `.${x.className.trim().split(/\s+/).slice(0, 3).join(".")}` : ""}`
+            : null;
+        const r = e.getBoundingClientRect();
+        const root = e.getRootNode();
+        const at = (root.elementFromPoint ? root : document).elementFromPoint(r.left + 10, r.top + r.height / 2);
+        const cs = getComputedStyle(e);
+        const chain = [];
+        for (let x = e.parentElement, i = 0; x && i < 4; x = x.parentElement, i++) {
+          const s = getComputedStyle(x);
+          chain.push(`${d(x)} filter=${s.filter} opacity=${s.opacity}`);
+        }
+        return {
+          input: d(e),
+          at: d(at),
+          same: at === e,
+          inShadow: root !== document,
+          opacity: cs.opacity,
+          color: cs.color,
+          textFill: cs.webkitTextFillColor,
+          filter: cs.filter,
+          chain,
+        };
+      })
+      .catch(() => null);
     out.push({
       host: new URL(f.url()).hostname,
       script,
       fields: rows.length,
       filled: rows.filter((x) => x.v).length,
       filledBlurred: rows.filter((x) => x.v && x.b).length,
+      covers,
+      ...(hit ? { hit } : {}),
     });
   }
   return out;
@@ -1853,11 +1946,11 @@ function summary(code) {
   if (result.flow) {
     const f = result.flow;
     const n = (k) => (typeof f.cams?.[k]?.frames === "number" ? `${f.cams[k].frames}枚` : "—");
-    const v = Array.isArray(f.veil) ? f.veil.reduce((a, x) => [a[0] + x.filled, a[1] + x.filledBlurred], [0, 0]) : null;
+    const v = Array.isArray(f.veil) ? f.veil.reduce((a, x) => [a[0] + x.filled, a[1] + (x.covers ?? 0)], [0, 0]) : null;
     L.push(
       "",
       `流れの動画の回（¥${f.yen.toLocaleString("ja-JP")}）: 支払いの画面の通貨 ${f.currency ?? "—"}・` +
-        `ぼかし 値のある欄 ${v ? `${v[0]}のうち${v[1]}` : "—"}・コマ /tip ${n("tip")}・アラート ${n("alert")}・` +
+        `値のある欄 ${v ? `${v[0]}・塗りの板 ${v[1]}` : "—"}・コマ /tip ${n("tip")}・アラート ${n("alert")}・` +
         `${f.marks.end ? "終わりまで撮れた" : "途中で止まった"}（動画にするのは次の段 \`tools/tip/tip_flow.mjs\`）`
     );
   }
