@@ -6,8 +6,8 @@
  *   OUT=/tmp/tip-screens node tools/tip/tip_screens.mjs 4517
  *   # 0=全部通った / 1=落ちたものがある / 2=回せなかった（書き出しが無い・ブラウザが無い）
  *
- * ふだん回すのは Actions（`.github/workflows/tip_screens.yml`。応援所の面を触った PR で走り、絵と表を
- * 枝 `review-media/tip-screens` に置く）。作業箱では、直しを当てる1幅だけ（`WIDTHS=320 ONLY=states`）にする。
+ * ふだん回すのは Actions（`tip_e2e.yml` を `what=screens` で。`gh workflow run tip_e2e.yml --ref <枝> -f what=screens`。
+ * 絵と表を枝 `review-media/tip-screens` に置く）。作業箱では、直しを当てる1幅だけ（`WIDTHS=320 ONLY=states`）にする。
  *
  * 書き出した面（`site/.next-<番号>`）を、この道具が自分で配る（`/tip` → `tip.html`）。
  * ログインは `tools/sprites/asme.mjs` の差し込み（Firebase の控えを先に置く）。口（`/island-api/*`）と
