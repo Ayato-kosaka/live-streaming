@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { PiggyBank } from "./PiggyBank";
+import { PipoTreat } from "./PipoTreat";
 import type { Season } from "../../season/useSeason";
 import { ThemedGauge } from "../../season/ThemedGauge";
 import { KuroBank } from "../../season/bank/KuroBank";
@@ -13,7 +14,10 @@ export type PiggyGaugeProps = {
   label: string; // ラベル（例: "なに食べよの広告費"）
   /** 季節テーマ。無い日・絵が読めなかった日は豚のまま */
   season?: Season;
-  /** 出す前のアラートがあるか（11月の城が、アラート明けまで額の増えを取っておくため。豚は使わない） */
+  /**
+   * 出す前のアラートがあるか。アラート明けまで額の増えを取っておくため（明けて出直したとき、前の額より増えていたら
+   * ちゅ～るを飛ばす。豚は `PipoTreat`、11月の城は `CastleBank`。豚そのものの溜まり方には使わない）
+   */
   alertPending?: boolean;
 };
 
@@ -149,6 +153,14 @@ export const PiggyGauge: React.FC<PiggyGaugeProps> = ({
               {/* 下部：ラベル */}
               <Text style={styles.bottomText}>{label}</Text>
             </View>
+
+            {/* アラート明けだけ、豚のおしりの横でピポがちゅ～るを受け取る（#1478）。ふだんは何も描かない */}
+            <PipoTreat
+              width={gaugeWidth}
+              height={gaugeHeight}
+              amount={currentAmount}
+              alertPending={!!alertPending}
+            />
           </View>
         </View>
 

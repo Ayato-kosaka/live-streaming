@@ -326,7 +326,11 @@ def build(res):
         b = [f"{x['amount']}円: 終了 {x['exit']}" + ("" if x["probe"] else "・mp4 が読めない") for x in r["records"] if x not in okr]
         if r["compare"]["exit"] != 0:
             b.append(f"同じ秒の一覧: 終了 {r['compare']['exit']}")
-        row("縦の録画・同じ秒の一覧", r["exit"] == 0, f"7段のうち {len(okr)}本" + (f"（{p['w']}×{p['h']}・{p['codec']}）" if p else "") + f"・一覧 {'あり' if r['compare']['file'] else '無し'}（キャラ {r['char']}）", b)
+        pig = r.get("pig") or {}
+        pig_ok = pig.get("exit") == 0 and bool(pig.get("probe"))
+        if not pig_ok:
+            b.append(f"豚のアラート明け（bank-none.mp4）: 終了 {pig.get('exit', '回っていない')}" + ("" if pig.get("probe") else "・mp4 が読めない"))
+        row("縦の録画・同じ秒の一覧", r["exit"] == 0, f"7段のうち {len(okr)}本" + (f"（{p['w']}×{p['h']}・{p['codec']}）" if p else "") + f"・一覧 {'あり' if r['compare']['file'] else '無し'}・豚の明け {'あり' if pig_ok else '無し'}（キャラ {r['char']}）", b)
     else:
         row("縦の録画・同じ秒の一覧", False, "回っていない", [_why(r, "media")])
 
