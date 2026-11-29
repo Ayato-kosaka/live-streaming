@@ -3764,6 +3764,11 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "9znUNPkikBQ",
         "title": "🇷🇴ルーマニアでクスクスつくります",
         "date": "2026-11-27"
+      },
+      {
+        "videoId": "Al2BOIKF7Ns",
+        "title": "🇷🇴ルーマニアで月末配信や！！今月も楽しすぎた！",
+        "date": "2026-11-28"
       }
     ]
   }

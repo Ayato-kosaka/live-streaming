@@ -170,6 +170,7 @@ export const SHORTS: Record<string, Short[]> = {
     { id: "L4Znk-Cb9rY", date: "2026-11-25", title: "無帰国2年の海外ライバーが、世界一わかりやすい観光ガイドサイトを作ってみた！" },
     { id: "_hclwFDTACQ", date: "2026-11-26", title: "🇧🇬ブルガリアの名物ドリンク、ボザを飲んでみた！" },
     { id: "mkKhv8t3bLM", date: "2026-11-27", title: "🇧🇬ブルガリアのめちゃくちゃ美味しい揚げパンを食べてみた！" },
+    { id: "L7hQM7_aSS4", date: "2026-11-28", title: "🇧🇬海外でビリヤニを作ってみたら楽しすぎた！" },
   ],
 };
 
