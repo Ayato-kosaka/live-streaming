@@ -1022,7 +1022,7 @@ node functions/selftest/api_trust_selftest.mjs
 | 3 | GitHub Secrets | 上の行を本番に入れ替える: `STRIPE_SECRET_KEY` に本番の鍵（`sk_live_…` か `rk_live_…`）、`STRIPE_WEBHOOK_SECRET` に段2の本番の宛先の秘密、`STRIPE_TIP_PMC` に本番の設定の ID（無ければ空） | — |
 | 4 | GitHub Actions | `Deploy Firebase Functions` を回す（`.env` は配るときにだけ書かれる） | ログの `::notice::` に、6つのうち空のものだけが出る |
 | 5 | GitHub Actions | `島の投げ銭を通しで確かめる`（`tip_e2e.yml`）を、入力 `live_smoke` を入れて回す | 支払い画面が `cs_test_`・3回払えてテストのアラートに出る・本番の豚・`/fund`・台帳・本番のアラートが動かない・**印の無い人の支払い画面が `cs_live_`**（下「本番で通して確かめる」） |
-| 6 | 本番 | 次の毎時17分のあと、照合の札（`islandFundHealth/tipReconcile`）を読む | `modes` が `["live","test"]`・`ok` が真 |
+| 6 | 本番 | 次の毎時17分のあと、照合の札（`islandFundHealth/tipReconcile`）を読む（「管理スクリプトを実行」で `tip_reconcile_read`。種類と数だけを注記に1行出す） | `modes` が `["live","test"]`・`ok` が真 |
 
 戻すとき: 上の行にテストの3つを入れ直して（か、上の行を空にして）、段4から回す。
 
