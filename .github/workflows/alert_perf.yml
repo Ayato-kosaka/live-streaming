@@ -91,7 +91,10 @@ jobs:
   measure:
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # 豚（theme=none）は 120 分。豚の溜まり方（`PiggyGauge/wave.ts`）は待機中も rAF を回し続けるので、長時間の
+    # `clock.runFor`（偽の時計で 0.2 時間ずつ進める）が rAF を1コマずつ全部起こし、1件に約 3.4 分かかる（城は約 47 秒）。
+    # 20 件で 60 分を越えて、ふだんの回が打ち切られていた（#1489。master の豚でも同じ）
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
