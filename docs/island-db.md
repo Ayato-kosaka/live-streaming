@@ -1435,8 +1435,8 @@ Functions から BigQuery は引けないので、`python/doneru_ledger.py` が�
 | --- | --- | --- |
 | `checkedAt` | string | 照合した時刻（ISO8601）。3時間より古ければ `tip_watch` が「止まっている」と issue に出す |
 | `ok` / `why` | boolean / string | 窓の中を全部見られたか（**回した鍵の全部で**）。見られなかった理由は `no-key`・`stripe`・`truncated`（片方の鍵だけしくじっても `ok` は偽。`stripe` を先に出す） |
-| `livemode` | boolean | 本番の鍵（`sk_live_`・`rk_live_`）でも照合したか。テストの鍵だけなら偽（`python/tip_watch.py` が issue の1行に使う） |
-| `modes` | string[] | 照合した鍵の種類（`live`・`test` の順。決定の記録 0029）。鍵が1本も無ければ空 |
+| `livemode` | boolean | 本番の鍵（`sk_live_`・`rk_live_`）でも照合したか。テストの鍵だけなら偽（`python/tip_watch.py` は `modes` の無い前の札でだけ読む） |
+| `modes` | string[] | 照合した鍵の種類（`live`・`test` の順。決定の記録 0029）。鍵が1本も無ければ空。`python/tip_watch.py` が issue の「見ているのは〜の支払い」（本番・テスト・本番とテストの両方）に使う |
 | `windowDays` | number | 遡った日数（Session を作った日で数える） |
 | `sessions` / `fresh` | number | 窓の中の島の払い済み Session の数 / 記録が無いが払って30分より新しく、触らなかった数 |
 | `recoveredNow` / `recoveredCount` / `recovered` | number / number / string[] | この回に照合が書いた数 / 窓の中で `via: reconcile` の数と ID の頭（20件まで） |
