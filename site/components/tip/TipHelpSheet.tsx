@@ -123,8 +123,11 @@ export default function TipHelpSheet({
   );
 }
 
-/** 件の表がそろったときの中身。いまの段の件を先に、そのあとカテゴリ別に全部 */
-function HelpBookView({ book, where }: { book: HelpBook; where: HelpWhere }) {
+/**
+ * 件の表がそろったときの中身。いまの段の件を先に、そのあとカテゴリ別に全部。
+ * 外にも出してあるのは、件の表（#1484）を当てた形を、面に入れる前に描いて見るため
+ */
+export function HelpBookView({ book, where }: { book: HelpBook; where: HelpWhere }) {
   const first = firstFor(book, where);
   return (
     <>

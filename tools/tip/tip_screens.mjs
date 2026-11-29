@@ -109,7 +109,7 @@ async function serve(dir, ssrDir = "") {
         /* 器（看板・題・CSS）はそのまま、Suspense の中身だけを描いた紙に替える。動かさないので script は外す */
         const page = readFileSync(join(dir, "tip.html"), "utf8")
           .replace(/<script\b[\s\S]*?<\/script>/g, "")
-          .replace(/<!--\$!?-->[\s\S]*?<!--\/\$-->/, body);
+          .replace(/<!--\$!-->[\s\S]*?<!--\/\$-->/, body);
         res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
         res.end(page);
       } catch {

@@ -870,7 +870,8 @@ html:has(dialog.tip-help[open]) { overflow: hidden; }
 .th-one[open] > summary::after,
 .th-cat[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
 .th-cat > summary small { margin-left: auto; font-size: var(--fs-note); font-weight: 700; color: var(--ink-2); }
-.th-cat > summary small + * { margin-left: 0; }
+/* 件数は右はしの印のとなりに寄せる（印にも margin-left: auto があると、空きを2つで分けて件数が真ん中に浮く） */
+.th-cat > summary::after { margin-left: var(--sp-2); }
 .th-body { padding: 0 var(--sp-3) var(--sp-3); font-size: var(--fs-body); font-weight: 700; line-height: 1.8; color: var(--ink); }
 .th-body p { margin: 0 0 var(--sp-2); }
 .th-steps { margin: 0 0 var(--sp-2); }
