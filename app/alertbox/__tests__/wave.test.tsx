@@ -114,10 +114,10 @@ describe("3・4. 待機中に JS を起こさない", () => {
   type Made = { el: string; frames: Keyframe[]; opts: KeyframeAnimationOptions; startTime: number | null; cancelled: boolean };
   let made: Made[] = [];
   let raf: jest.SpyInstance | null = null;
-  const node = (el: { type: string; props: Record<string, unknown> }) => ({
+  const node = (el: React.ReactElement) => ({
     style: {},
     animate(frames: Keyframe[], opts: KeyframeAnimationOptions) {
-      const a: Made = { el: el.type, frames, opts, startTime: null, cancelled: false };
+      const a: Made = { el: String(el.type), frames, opts, startTime: null, cancelled: false };
       made.push(a);
       return {
         set startTime(v: number) {
