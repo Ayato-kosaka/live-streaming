@@ -155,6 +155,11 @@ jobs:
     timeout-minutes: 150
     strategy:
       fail-fast: false
+      # **アカウントのランナーを1本の PR で埋めない**（2026-11-29）。同時に動かせる job は
+      # アカウントで 20 で、ここの束は 24。上限なしだと全部を取り、そのあいだに押された
+      # 本番の配りが 10〜11分ランナーを待った（直近10回の配りの待ちは、ほぼここと
+      # 性能を測る 4本が抱えていた）。束は全部回す。遅くなるのはこの確かめだけ
+      max-parallel: 10
       matrix:
         shard: ${{ fromJSON(needs.prep.outputs.shards) }}
     steps:
