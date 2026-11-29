@@ -18,7 +18,9 @@
  *
  * ## 何を見ているか
  *
- *  1. 分母: 表に下書きの企画が在る（無ければ 2。0件で緑にしない）
+ *  1. 分母: 表に下書きの企画が在る。**無ければ（印を外したあと）、面の印の付いた企画を1つ下書きへ戻した写しを作って、
+ *     その写しを 2・3・5 の「隠れる側」にし、本物の表を 4 の「出る側」にする**（2026-11-29、インド屋台飯100食の印を外した日。
+ *     下書きが0件の日に見張りが黙って空回りしないように。面の印の付いた企画も無ければ 2）
  *  2. 下書きの企画が、次のどこにも出ない（本物の表のまま）
  *     島じゅうの企画（`PROJECTS`）・表紙の「これから」と便り（`AHEAD`・`upNext`・`aheadOn`）・伝説の丘と島の上と掲示板と表紙の棚
  *     （`LEGENDS`・`legendsOf`）・カードの日（`DAY_BRIEFS`）・お題（`THEMES`）・索引と `/all`（`listedPages`）・llms.txt
@@ -65,13 +67,14 @@ function stop(why) {
 }
 
 /** 置き場の写しを作って組み立てる。企画の表と下書きの並びだけ、渡した字に差し替える */
-function build(projectsSrc, draftsSrc) {
+function build(projectsSrc, draftsSrc, themesSrc) {
   const work = mkdtempSync(join(tmpdir(), "draftproject-"));
   process.on("exit", () => rmSync(work, { recursive: true, force: true }));
   for (const d of ["content", "lib", "components", "app"]) cpSync(join(SITE, d), join(work, d), { recursive: true });
   symlinkSync(join(SITE, "node_modules"), join(work, "node_modules"));
   writeFileSync(join(work, "content", "projects.ts"), projectsSrc);
   writeFileSync(join(work, "content", "projectDrafts.ts"), draftsSrc);
+  if (themesSrc) writeFileSync(join(work, "content", "themes.ts"), themesSrc);
   const out = join(work, "out");
   writeFileSync(
     join(work, "tsconfig.json"),
@@ -183,36 +186,65 @@ async function where(m, slug) {
 // ------------------------------------------------------------------ 本物の表
 const realSrc = readFileSync(PROJECTS_SRC, "utf8");
 const draftSrc = readFileSync(DRAFTS_SRC, "utf8");
+const themesSrc = readFileSync(join(SITE, "content", "themes.ts"), "utf8");
 const real = load(build(realSrc, draftSrc));
 const drafts = real.P.PROJECT_ROWS.filter((p) => p.draft);
 console.log(`# 組み立てた企画の表: ${PROJECTS_SRC}（下書き: ${DRAFTS_SRC}）`);
-console.log(`# 企画の行 ${real.P.PROJECT_ROWS.length}・うち下書き ${drafts.length}（${drafts.map((p) => p.slug).join(", ")}）`);
-if (!drafts.length) stop("下書きの企画が1つも無い（無いなら、この見張りは何も見ていない）");
+console.log(`# 企画の行 ${real.P.PROJECT_ROWS.length}・うち下書き ${drafts.length}（${drafts.map((p) => p.slug).join(", ") || "無し"}）`);
 
-console.log("[1-3] 本物の表: 下書きの企画はどこにも出ず、面だけが在る");
-for (const p of drafts) {
-  const at = await where(real, p.slug);
+/** 字の中の `{ … slug: "<slug>" … }` の行（頭の `{` から最初の `}` まで）。ほかの行に触らずに切り出す */
+function rowOf(src, slug) {
+  const at = src.indexOf(`slug: "${slug}"`);
+  if (at < 0) return null;
+  const begin = src.lastIndexOf("{", at);
+  const end = src.indexOf("}", at) + 1;
+  return { begin, end, row: src.slice(begin, end) };
+}
+const head = "export const PROJECTS: Project[] = [";
+const draftHead = "export const DRAFT_PROJECTS: Project[] = [";
+
+/* 隠れる側（下書き）と出る側（印を外した）の2つの組み立て。表に下書きが在れば本物が隠れる側で、写しで印を外す。
+   無ければ本物が出る側で、面の印の付いた企画を1つ下書きへ戻した写し（結んだお題の行も外す）を隠れる側にする */
+let hidden, hiddenSrc, open, slug, hiddenName, openName;
+if (drafts.length) {
+  slug = drafts[0].slug;
+  const r = rowOf(draftSrc, slug);
+  if (!r || !/\n\s*draft: true,/.test(r.row) || !realSrc.includes(head)) stop(`写しが作れない（${slug} の行か、PROJECTS の頭が見つからない）`);
+  const openDrafts = draftSrc.slice(0, r.begin) + draftSrc.slice(r.end).replace(/^,/, "");
+  const openSrc = realSrc.replace(head, `${head}\n  ${r.row.replace(/\n\s*draft: true,/, "")},`);
+  [hidden, hiddenSrc, hiddenName] = [real, realSrc, "本物の表"];
+  [open, openName] = [load(build(openSrc, openDrafts)), "印を外した写し"];
+} else {
+  const back = real.P.PROJECTS.find((p) => p.book);
+  if (!back) stop("下書きの企画も、面の印の付いた企画も無い（無いなら、この見張りは何も見ていない）");
+  slug = back.slug;
+  const r = rowOf(realSrc, slug);
+  if (!r || !draftSrc.includes(draftHead)) stop(`写しが作れない（${slug} の行か、DRAFT_PROJECTS の頭が見つからない）`);
+  const backSrc = realSrc.slice(0, r.begin) + realSrc.slice(r.end).replace(/^,/, "");
+  const backDrafts = draftSrc.replace(draftHead, `${draftHead}\n  ${r.row.replace(/\n(\s*)book: true,/, "\n$1book: true,\n$1draft: true,")},`);
+  /* 結んだお題（`project: "<slug>"`）の行も外す（下書きの企画にお題を結ばない。M-33） */
+  const t = themesSrc.indexOf(`project: "${slug}"`);
+  const tb = t < 0 ? -1 : themesSrc.lastIndexOf("\n  {\n", t);
+  const te = t < 0 ? -1 : themesSrc.indexOf("\n  },", t) + "\n  },".length;
+  const backThemes = t < 0 ? themesSrc : themesSrc.slice(0, tb) + themesSrc.slice(te);
+  [hidden, hiddenSrc, hiddenName] = [load(build(backSrc, backDrafts, backThemes)), backSrc, "下書きへ戻した写し"];
+  [open, openName] = [real, "本物の表"];
+  if (!hidden.P.PROJECT_ROWS.find((p) => p.slug === slug)?.draft) stop(`写しで ${slug} を下書きへ戻せない`);
+}
+
+console.log(`[1-3] ${hiddenName}: 下書きの企画はどこにも出ず、面だけが在る`);
+for (const p of hidden.P.PROJECT_ROWS.filter((x) => x.draft)) {
+  const at = await where(hidden, p.slug);
   check(`${p.slug} がどの面からも引かれていない`, at.length === 0, `出ている所: ${at.join("・")}`);
-  const pg = real.G.pagesOf("/legends/<企画>").find((x) => x.path === `/legends/${p.slug}`);
+  const pg = hidden.G.pagesOf("/legends/<企画>").find((x) => x.path === `/legends/${p.slug}`);
   check(`${p.slug} の面は在る（面の一覧に、索引に出さない面として）`, !!pg && pg.unlisted === true, pg ? `unlisted=${pg.unlisted}` : "面の一覧に無い");
-  const robots = real.B.bookRobots(p.slug);
+  const robots = hidden.B.bookRobots(p.slug);
   check(`${p.slug} の面は検索に出さない（robots の index が false）`, robots?.index === false, JSON.stringify(robots));
-  check(`${p.slug} の名前が、client の束に入る企画の表に無い`, !realSrc.includes(p.slug) && !realSrc.includes(p.title), "content/projects.ts に字が在る");
+  check(`${p.slug} の名前が、client の束に入る企画の表に無い`, !hiddenSrc.includes(`slug: "${p.slug}"`) && !hiddenSrc.includes(p.title), "content/projects.ts に字が在る");
 }
 
 // ------------------------------------------------------------------ 対照
-console.log("[4] 対照: 出す日の手順（印を消して、行を PROJECTS へ移す）をした写しでは、出る側へ倒れる");
-const slug = drafts[0].slug;
-/* その行（`{ … slug: "<slug>" … }`）を下書きの並びから切り出し、印を消して、企画の表の頭へ移す（ほかの行に触らない） */
-const at = draftSrc.indexOf(`slug: "${slug}"`);
-const begin = draftSrc.lastIndexOf("{", at);
-const end = draftSrc.indexOf("}", at) + 1;
-const row = draftSrc.slice(begin, end);
-const head = "export const PROJECTS: Project[] = [";
-if (at < 0 || !/\n\s*draft: true,/.test(row) || !realSrc.includes(head)) stop(`写しが作れない（${slug} の行か、PROJECTS の頭が見つからない）`);
-const openDrafts = draftSrc.slice(0, begin) + draftSrc.slice(end).replace(/^,/, "");
-const openSrc = realSrc.replace(head, `${head}\n  ${row.replace(/\n\s*draft: true,/, "")},`);
-const open = load(build(openSrc, openDrafts));
+console.log(`[4] 対照: ${openName}（印を消して、行を PROJECTS へ）では、出る側へ倒れる`);
 const shown = await where(open, slug);
 for (const want of ["島じゅうの企画（PROJECTS）", "表紙の「これから」（upNext）", "その日の便り（aheadOn）", "索引と /all（listedPages）", "llms.txt"]) {
   check(`印を外すと ${want} に出る`, shown.includes(want), `出た所: ${shown.join("・") || "どこにも"}`);
@@ -220,6 +252,7 @@ for (const want of ["島じゅうの企画（PROJECTS）", "表紙の「これ�
 const lead = open.L.upNext(BEFORE).plans.find((a) => a.id === slug);
 check("印を外すと、表紙の「これから」から面へ送る", lead?.href === `/legends/${slug}`, lead?.href);
 check("印を外すと、面の robots が外れる", open.B.bookRobots(slug) === undefined, JSON.stringify(open.B.bookRobots(slug)));
+if (open === real) check("印を外した企画に、付箋の宛先（お題）が結んである", shown.includes("お題（THEMES）"), `出た所: ${shown.join("・")}`);
 check("印を外しても、伝説の丘には並ばない（面の印は伝説の印ではない。M-8）", !shown.includes("伝説の丘・島の上・表紙の棚（LEGENDS）"));
 
 console.log(`\n${OK}件 ok / ${BAD}件 NG`);

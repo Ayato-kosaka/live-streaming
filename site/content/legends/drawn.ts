@@ -8,7 +8,8 @@ import type { LegendBook } from "./types";
 /**
  * **企画の面の描いた絵**（`public/legends/<企画>/`。絵担当が置く）。書き出すときに1回だけ読む。
  *
- * 置き場（運営が決めた受け渡しの型）: `cover.webp`・`map.webp`・`dishes/<品の id>.webp`・`manifest.json`。
+ * 置き場（運営が決めた受け渡しの型）: `cover.webp`・`map.webp`・`dishes/<品の id>.webp`・`words/<言葉の id>.webp`・`manifest.json`。
+ * **基本用語の絵**は、100品と同じもの（`BookWord.dish`）は品の絵を借り、無いものだけ `words/` に描く（#1404 2026-11-29）。
  * `manifest.json` が在れば、街のガイドの置き場と同じ形（`content/guidebook/manifest.ts` の頭）で読む:
  *
  * ```json
@@ -19,7 +20,7 @@ import type { LegendBook } from "./types";
  *
  * 無い欄は、決まった名前のファイル（`dishes/<id>.webp`）が在れば使う。**ファイルが無ければ使わない**（壊れた絵の枠を出さない）。
  */
-export type BookDrawn = { cover?: Pic; map?: Pic; dishes: Record<string, Pic> };
+export type BookDrawn = { cover?: Pic; map?: Pic; dishes: Record<string, Pic>; words: Record<string, Pic> };
 
 type Raw = Record<string, unknown>;
 const isObj = (v: unknown): v is Raw => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -58,10 +59,17 @@ export function readBookDrawn(b: LegendBook): BookDrawn {
     const p = pic(rawDishes[d.id], `dishes/${d.id}.webp`, d.name);
     if (p) dishes[d.id] = p;
   }
+  const words: Record<string, Pic> = {};
+  const rawWords = isObj(raw.words) ? raw.words : {};
+  for (const w of b.words) {
+    const p = w.dish ? dishes[w.dish] && { ...dishes[w.dish], alt: w.name } : pic(rawWords[w.id], `words/${w.id}.webp`, w.name);
+    if (p) words[w.id] = p;
+  }
   return {
     cover: pic(raw.cover, "cover.webp", b.meta.h1),
     map: pic(raw.map, "map.webp", b.sections.regions),
     dishes,
+    words,
   };
 }
 
@@ -80,6 +88,13 @@ export function mustBeDrawn(b: LegendBook, d: BookDrawn, draft: boolean) {
     throw new Error(
       `content/legends/drawn.ts: ${b.slug} は下書きの印を外したのに、絵の無い品が${lost.length}品ある（${lost.slice(0, 5).join(", ")}…）。` +
         `public/legends/${b.slug}/dishes/ に描いてから外す`,
+    );
+  }
+  const lostWords = b.words.filter((x) => !d.words[x.id]).map((x) => x.id);
+  if (lostWords.length) {
+    throw new Error(
+      `content/legends/drawn.ts: ${b.slug} の基本用語に絵の無い言葉が${lostWords.length}つある（${lostWords.slice(0, 5).join(", ")}）。` +
+        `public/legends/${b.slug}/words/ に描く（.claude/skills/chatgpt-image/legend_art.py の word:<id>）か、同じ品を dish に書く`,
     );
   }
 }

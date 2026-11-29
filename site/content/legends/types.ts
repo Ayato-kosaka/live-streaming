@@ -5,8 +5,9 @@ import type { Fact, Item, Pic, Src } from "@/content/guidebook/types";
  *
  * 焼くのは `python/legend_book_bake.py`（材料 `python/data/legends/<企画>/book.json` から）。**手で書かない。**
  * 節の並びは企画書（#1404 本文5章）: 表紙・目次 → 決まり → 食べた100食 → 基本用語 → 地域ごとの料理の違い →
- * 街ごとの食べ比べ → 食べるべき100品 → 回りかた（見ておきたい5か所）→ お腹を壊さないコツ → よくある質問。
- * 付箋と「この企画の配信」は、動線を繋ぐ日・始まった日に足す（企画書12章）。
+ * 街ごとの食べ比べ → 食べるべき100品 → 回りかた（見ておきたい5か所）→ お腹を壊さないコツ → よくある質問 → 付箋 →
+ * 出どころ（いちばん下に1か所、畳んで。途中の節には出さない。`docs/guide-copy.md` 9章）。
+ * 「この企画の配信」は、始まった日に足す（企画書12章）。
  *
  * 部品は街のガイドと同じもの（`components/guidebook/`）を並べる。**100品の札と窓は `Item` のまま**渡す
  * （`components/guidebook/Items.tsx` の `Tiles`）ので、品はその形に焼いてある。
@@ -15,14 +16,18 @@ import type { Fact, Item, Pic, Src } from "@/content/guidebook/types";
 /** 節の id。目次と錨（`#<id>`）になる。並びは企画書5章 */
 export type BookSection = "rules" | "stamps" | "words" | "regions" | "compare" | "dishes" | "route" | "sights" | "tips" | "faq";
 
-/** 基本用語1つ（ダル・マトン…）。札は名前と一行、押すと窓 */
-export type BookWord = { id: string; name: string; lead: string; body: string; src: Src[] };
+/**
+ * 基本用語1つ（ダル・マトン…）。札は絵と名前と一行、押すと窓。
+ * **本文（品の窓・地域・食べ比べ）に `match` の字が出たら、その場で押すと `lead` が1行開く**（基本用語の節へ飛ばさない。
+ * 札ごとに最初の1回だけ。`docs/guide-copy.md` 9章）。`dish` は絵を借りる100品（同じもののとき）。無ければ描いた絵
+ */
+export type BookWord = { id: string; name: string; lead: string; body: string; src: Src[]; match: string[]; dish?: string };
 
 /** 地域1つ（北・西・東・南インドとスリランカ）。主食・油・よく食べるもの（100品の id） */
 export type BookRegion = { id: string; name: string; staple: string; oil: string; dishes: string[]; body: string; src: Src[] };
 
-/** 街ごとの食べ比べ1組。同じ料理が街で変わる品（100品の id）と、その違い */
-export type BookCompare = { id: string; title: string; lead: string; items: { dish: string; note: string }[]; src: Src[] };
+/** 街ごとの食べ比べ1組。`what` は1行目の「それが何か」、`lead` は違いの一行。同じ料理が街で変わる品（100品の id）と、その違い */
+export type BookCompare = { id: string; title: string; what: string; lead: string; items: { dish: string; note: string }[]; src: Src[] };
 
 /**
  * 食べるべき100品の1品。**札と窓はガイドブックの `Item`**（`rank` 1＝必食・`line`＝街・`kinds`＝地域・`flags` は窓の中だけ）。
@@ -70,8 +75,10 @@ export type LegendBook = {
   /** 地域のカードの欄の名前（企画書6章の表の頭） */
   regionLabels: { staple: string; oil: string; dishes: string };
   rules: string[];
-  /** 本人の言葉1つ。`cite` は「2026年8月2日の配信 0:25:30」、`t` はその秒 */
-  quote: { text: string; date: string; at: string; v: string; t: number; cite: string };
+  /** 食べた100食が0食のあいだ、台紙の上で案内鳥が言う一言 */
+  empty: string;
+  /** 付箋（お題は `content/themes.ts` の同じ id）の見出し */
+  notes: string;
   words: BookWord[];
   regions: BookRegion[];
   compare: BookCompare[];

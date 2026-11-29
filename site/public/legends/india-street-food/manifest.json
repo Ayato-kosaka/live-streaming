@@ -1,6 +1,6 @@
 {
  "slug": "india-street-food",
- "updated": "2026-11-28",
+ "updated": "2026-11-29",
  "note": "ChatGPT（EC2 の Chrome）で描いた絵。字（題・地域と街の名前）はこちらの道具で焼いた。job は描いた頼みの id（版が上がると末尾の数が増える）、prompt_sha は頼んだ文の sha1 の頭",
  "cover": {
   "src": "/legends/india-street-food/cover.webp",
@@ -1266,6 +1266,162 @@
    "v": 1,
    "prompt_sha": "0673c387b7",
    "drawn": "2026-11-28"
+  }
+ },
+ "words": {
+  "mutton": {
+   "src": "/legends/india-street-food/words/mutton.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "マトン",
+   "kind": "ai",
+   "job": "word-mutton",
+   "v": 1,
+   "prompt_sha": "bc663df262",
+   "drawn": "2026-11-29"
+  },
+  "masala": {
+   "src": "/legends/india-street-food/words/masala.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "マサラ",
+   "kind": "ai",
+   "job": "word-masala",
+   "v": 1,
+   "prompt_sha": "b27fda67e2",
+   "drawn": "2026-11-29"
+  },
+  "roti-naan": {
+   "src": "/legends/india-street-food/words/roti-naan.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ロティとナン",
+   "kind": "ai",
+   "job": "word-roti-naan",
+   "v": 1,
+   "prompt_sha": "c32467b725",
+   "drawn": "2026-11-29"
+  },
+  "sambar": {
+   "src": "/legends/india-street-food/words/sambar.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "サンバル",
+   "kind": "ai",
+   "job": "word-sambar",
+   "v": 1,
+   "prompt_sha": "723382fbed",
+   "drawn": "2026-11-29"
+  },
+  "paneer": {
+   "src": "/legends/india-street-food/words/paneer.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "パニール",
+   "kind": "ai",
+   "job": "word-paneer",
+   "v": 1,
+   "prompt_sha": "824b258b7d",
+   "drawn": "2026-11-29"
+  },
+  "ghee": {
+   "src": "/legends/india-street-food/words/ghee.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ギー",
+   "kind": "ai",
+   "job": "word-ghee",
+   "v": 1,
+   "prompt_sha": "a560c0fd36",
+   "drawn": "2026-11-29"
+  },
+  "pav": {
+   "src": "/legends/india-street-food/words/pav.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "パオ",
+   "kind": "ai",
+   "job": "word-pav",
+   "v": 1,
+   "prompt_sha": "7b40ccabc6",
+   "drawn": "2026-11-29"
+  },
+  "chutney": {
+   "src": "/legends/india-street-food/words/chutney.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "チャツネ",
+   "kind": "ai",
+   "job": "word-chutney",
+   "v": 1,
+   "prompt_sha": "b35de45450",
+   "drawn": "2026-11-29"
+  },
+  "tamarind": {
+   "src": "/legends/india-street-food/words/tamarind.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "タマリンド",
+   "kind": "ai",
+   "job": "word-tamarind",
+   "v": 1,
+   "prompt_sha": "12cb4be1a4",
+   "drawn": "2026-11-29"
+  },
+  "tandoor": {
+   "src": "/legends/india-street-food/words/tandoor.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "タンドール",
+   "kind": "ai",
+   "job": "word-tandoor",
+   "v": 1,
+   "prompt_sha": "4dfcf181d3",
+   "drawn": "2026-11-29"
+  },
+  "basmati": {
+   "src": "/legends/india-street-food/words/basmati.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "バスマティ",
+   "kind": "ai",
+   "job": "word-basmati",
+   "v": 1,
+   "prompt_sha": "0a627c9283",
+   "drawn": "2026-11-29"
+  },
+  "curry-leaf": {
+   "src": "/legends/india-street-food/words/curry-leaf.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "カレーリーフ",
+   "kind": "ai",
+   "job": "word-curry-leaf",
+   "v": 1,
+   "prompt_sha": "222bfaae8c",
+   "drawn": "2026-11-29"
+  },
+  "sev": {
+   "src": "/legends/india-street-food/words/sev.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "セヴ",
+   "kind": "ai",
+   "job": "word-sev",
+   "v": 1,
+   "prompt_sha": "ca09041a09",
+   "drawn": "2026-11-29"
+  },
+  "rasam": {
+   "src": "/legends/india-street-food/words/rasam.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ラッサム",
+   "kind": "ai",
+   "job": "word-rasam",
+   "v": 1,
+   "prompt_sha": "394060f1d2",
+   "drawn": "2026-11-29"
   }
  }
 }
