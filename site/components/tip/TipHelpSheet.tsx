@@ -16,12 +16,13 @@ import {
   type HelpWhere,
 } from "./help";
 import TipSafe from "./TipSafe";
+import TipHowto from "./TipHowto";
 
 /**
  * 「困ったときはこちら」。**紙の上に開く1枚**（`<dialog>`）。開いても閉じても、下の紙はそのまま
  * （打ちかけの額とメッセージ・戻ってきた紙の聞き直しを止めない）。閉じたら、開いたボタンへ戻る。
  *
- * 上から: いまの段で多い困りごと → カテゴリ別の全部 → 聞く先 → 安心の案内。
+ * 上から: 動画で見る（端末別。畳んである。`TipHowto`）→ いまの段で多い困りごと → カテゴリ別の全部 → 聞く先 → 安心の案内。
  * 聞く先を押すと、この1枚を閉じて、面のいちばん下の聞く欄（`components/live/TipHelp.tsx`）へ送る。
  * 件の中身は `site/content/tip-help.ts`（#1484）。**開いたときに取りに行く**（`help.ts` の `loadHelpBook`）。
  *
@@ -95,6 +96,7 @@ export default function TipHelpSheet({
               いまの画面: <b>{here}</b>
             </p>
           )}
+          <TipHowto />
           {book === "wait" ? (
             <div className="wait th-wait" aria-hidden>
               <span />

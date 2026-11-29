@@ -38,7 +38,8 @@
  * 前の形（`done=1` だけで届いたと出す）・聞かずに届いたと出す・聞き直しの上限を外す・知らない答えを届いたことにする・
  * 字を入れ替える・呼び名を面に直に書く・打ちかけを控えない／読まない／早く捨てる・連打を止めない・合言葉を押すたびに作る、の12本と、
  * 面の作り直し（#1478・#1480）で足した守りの4本（確認の紙で道のりを進めない・最終確認から届くものの断りを外す・
- * 取り消しの条件から返金のときを外す・動きを減らす設定の塊を外す）。
+ * 取り消しの条件から返金のときを外す・動きを減らす設定の塊を外す）と、「動画で見る」の3本（端末にかかわらず決まった順で出す・
+ * 出したときに読みはじめる・畳んであるあいだも描く）。
  *
  * ## 面の作り直しで足した守り（7章。#1478・#1480）
  *
@@ -48,6 +49,9 @@
  * - **動きを減らす設定で、面の中は何も動かない**: `app/tip/tip.css` の `@media (prefers-reduced-motion: reduce)` が
  *   面の中のすべて（`.tip-page *`）の動きを外し、面（`app/tip/page.tsx`）が `.tip-page` で包んでいる。
  *   動いている数が本当に0かは、効果が走るブラウザで `tools/tip/tip_screens.mjs` が数える
+ * - **「困ったときはこちら」の「動画で見る」**（`TipHowto.tsx`）: 開いた人の端末の1本が先（`help.ts` の `howtoOrder`）・
+ *   畳んであるあいだは `<video>` を描かない・描いても `preload="none"` とポスターで押すまで読まない・
+ *   `site/public/tip/howto/` に4本（1本 2MB まで）とポスターが在る
  */
 
 import { spawnSync } from "node:child_process";
@@ -84,6 +88,8 @@ const API = "components/tip/api.ts";
 const ROUTE = "components/tip/route.ts";
 const CHECK = "components/tip/TipCheck.tsx";
 const CSS = "app/tip/tip.css";
+const HELP_TS = "components/tip/help.ts";
+const HOWTO_TSX = "components/tip/TipHowto.tsx";
 
 /** [名前, [[崩すファイル（site からの道）, 探す字, 置き換える字], …], 赤くなってほしい行] */
 const BREAKS = [
@@ -172,6 +178,21 @@ const BREAKS = [
     "動きを減らす設定の塊を外す",
     [[CSS, "  .tip-page *,\n  .tip-page *::before,\n  .tip-page *::after {", "  .tip-nothing {"]],
     "動きを減らす設定で、面の中の動きを全部外す（tip.css の塊と、面の .tip-page）",
+  ],
+  [
+    "端末別の動画を、開いた人の端末にかかわらず決まった順で出す",
+    [[HELP_TS, "  return [first, ...HOWTO_DEVICES.filter((d) => d !== first)];", "  return [...HOWTO_DEVICES];"]],
+    "動画で見る: 開いた人の端末の1本を先に（iPhone・Android・LINE・パソコン・Android の LINE・Mac と名乗る iPad）・4本とも並ぶ",
+  ],
+  [
+    "端末別の動画を、出したときに読みはじめる",
+    [[HOWTO_TSX, '      preload="none"\n', '      preload="auto"\n']],
+    "動画で見る: 畳んであるあいだは動画を描かない・開いても押すまで読まない（preload none・ポスター・その場で再生・操作つき）",
+  ],
+  [
+    "畳んであるあいだも動画を描く",
+    [[HOWTO_TSX, "{open && <HowtoBody />}", "<HowtoBody />"]],
+    "動画で見る: 畳んであるあいだは動画を描かない・開いても押すまで読まない（preload none・ポスター・その場で再生・操作つき）",
   ],
 ];
 
@@ -678,6 +699,35 @@ console.log("\n# 7. 面の作り直しで足した守り（段・最終確認・
       `${inSign.join(",")} / ふだん ${outSign.join(",")}`);
     check("アプリの中の画面: 段に合わない所（金額）には足さない",
       !ids("form", true).some((id) => hm.IN_APP_FIRST.includes(id)) && JSON.stringify(ids("form", true)) === JSON.stringify(ids("form", false)), ids("form", true).join(","));
+  }
+  /* 動画で見る（端末別。#1480）: 開いた人の端末を先に・押すまで読まない・置き場に4本とポスター */
+  {
+    const hm = load(join(SITE, HELP_TS));
+    const UA = {
+      iphone: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1",
+      android: "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36",
+      line: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Safari Line/14.19.1",
+      pc: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+    };
+    const orders = Object.entries(UA).map(([want, ua]) => [want, hm.howtoOrder(ua)]);
+    const lineOnAndroid = hm.howtoOrder("Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36 Line/14.19.1")[0];
+    const ipadAsMac = hm.howtoOrder("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15", true)[0];
+    check("動画で見る: 開いた人の端末の1本を先に（iPhone・Android・LINE・パソコン・Android の LINE・Mac と名乗る iPad）・4本とも並ぶ",
+      orders.every(([want, o]) => o[0] === want && o.length === 4 && new Set(o).size === 4) && lineOnAndroid === "line" && ipadAsMac === "iphone",
+      `${orders.map(([w, o]) => `${w}→${o.join(",")}`).join(" / ")} / Android の LINE→${lineOnAndroid} / iPad→${ipadAsMac}`);
+    const howto = load(join(SITE, HOWTO_TSX));
+    const closed = renderToStaticMarkup(React.createElement(howto.default));
+    const vids = hm.HOWTO_DEVICES.map((d) => renderToStaticMarkup(React.createElement(howto.HowtoVideo, { dev: d })));
+    check("動画で見る: 畳んであるあいだは動画を描かない・開いても押すまで読まない（preload none・ポスター・その場で再生・操作つき）",
+      !/<video/.test(closed) && /動画で見る/.test(closed) &&
+        vids.every((h, i) => /preload="none"/.test(h) && h.includes(`poster="${hm.howtoFile(hm.HOWTO_DEVICES[i], "webp")}"`) && /playsinline=""/i.test(h) && /controls=""/.test(h)),
+      `畳んだ形に video: ${/<video/.test(closed)} / ${vids[0].slice(0, 160)}`);
+    const MB2 = 2 * 1024 * 1024;
+    const files = hm.HOWTO_DEVICES.flatMap((d) => ["mp4", "webp"].map((k) => [k, join(SITE, "public", hm.howtoFile(d, k))]));
+    const bad = files.filter(([k, f]) => !existsSync(f) || statSync(f).size > (k === "mp4" ? MB2 : 100 * 1024));
+    check("動画で見る: 4本の動画（1本 2MB まで）とポスター（1枚 100KB まで）が site/public/tip/howto に在る",
+      files.length === 8 && bad.length === 0,
+      bad.map(([, f]) => `${f.split("/").pop()} ${existsSync(f) ? `${(statSync(f).size / 1048576).toFixed(2)}MB` : "無い"}`).join(" / "));
   }
   check("「困ったときはこちら」は、閉じているあいだ中身を描かない（紙の字に混ざらない）",
     [out, form, chk, back1].every((d) => /<dialog class="tip-help"[^>]*><\/dialog>/.test(d.html)), "");

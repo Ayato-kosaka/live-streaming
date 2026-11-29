@@ -1093,6 +1093,33 @@ async function states(browser, base, v) {
           .join("・"),
       );
     }
+    /* 動画で見る（端末別。#1480）: 開くと端末の札4つと1本が出る。**押すまで動画は読まない**（ポスターだけ。`TipHowto.tsx`） */
+    {
+      await page.locator("dialog.tip-help .th-howto > summary").click().catch(() => {});
+      await page.locator("dialog.tip-help .th-howto-video").waitFor({ timeout: 5000 }).catch(() => {});
+      await page.waitForTimeout(600);
+      const v = await page.evaluate(() => {
+        const el = document.querySelector("dialog.tip-help .th-howto-video");
+        const devs = [...document.querySelectorAll("dialog.tip-help .th-howto-dev")].map((b) => b.textContent ?? "");
+        const got = performance.getEntriesByType("resource").map((e) => e.name);
+        return {
+          video: !!el,
+          preload: el?.getAttribute("preload") ?? "",
+          poster: got.some((n) => /\/tip\/howto\/device-[a-z]+\.webp/.test(n)),
+          mp4: got.filter((n) => /\/tip\/howto\/.*\.mp4/.test(n)).length,
+          devs: devs.join("・"),
+          on: document.querySelector('dialog.tip-help .th-howto-dev[aria-pressed="true"]')?.textContent ?? "",
+          wide: (document.querySelector("dialog.tip-help")?.scrollWidth ?? 0) > (document.querySelector("dialog.tip-help")?.clientWidth ?? 0) + 1,
+        };
+      });
+      if (!DRILL_MODE) await page.screenshot({ path: join(OUT, `state-help-video-${t}.png`) });
+      check(
+        `${t} 困ったときはこちら（動画で見る）: 端末の札4つ・1つ目を選んである・ポスターだけ読んで動画は読まない・はみ出さない`,
+        v.video && v.devs.split("・").length === 4 && v.on === v.devs.split("・")[0] && v.preload === "none" && v.poster && v.mp4 === 0 && !v.wide,
+        JSON.stringify(v),
+      );
+      await page.locator("dialog.tip-help .th-howto > summary").click().catch(() => {});
+    }
     await page.locator("button.th-x").click();
     const after = await page.evaluate(() => ({
       open: !!document.querySelector("dialog.tip-help")?.open,

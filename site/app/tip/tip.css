@@ -900,6 +900,71 @@ html:has(dialog.tip-help[open]) { overflow: hidden; }
 /* まだ押せない入口は平ら（厚みが無い＝押せない）。枠は点線 */
 .th-door:disabled { box-shadow: none; transform: translateY(var(--pop-d4)); border-style: dashed; border-color: var(--rule); background: var(--paper-out); }
 .tip-help .tip-safe { margin: var(--sp-4) 0 var(--sp-3); }
+/* 動画で見る（端末別。#1480）。いちばん上に畳んで置く。**押すまで読まない**（`TipHowto.tsx`）。
+   見出しの形は件の箱と同じ。端末の札は押しどころ（48px・厚み）で、選んでいる1つは押しこんだ形（金額のボタンと同じ） */
+.th-howto { margin: 0 0 var(--sp-2); border: 1.5px solid color-mix(in srgb, var(--rule) 70%, transparent); border-radius: var(--r-1); background: color-mix(in srgb, var(--paper) 70%, #fff); }
+.th-howto > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--sp-1);
+  min-height: 48px;
+  padding: var(--sp-2) calc(var(--sp-3) + 18px) var(--sp-2) var(--sp-3);
+  position: relative;
+  font-size: var(--fs-body);
+  font-weight: 900;
+  line-height: 1.6;
+  cursor: pointer;
+  list-style: none;
+}
+.th-howto > summary::-webkit-details-marker { display: none; }
+.th-howto > summary small { font-size: var(--fs-note); font-weight: 700; color: var(--ink-2); }
+.th-howto > summary::after {
+  content: "";
+  position: absolute;
+  right: var(--sp-3);
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -6px;
+  border-right: 3px solid var(--ink-2);
+  border-bottom: 3px solid var(--ink-2);
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+}
+.th-howto[open] > summary::after { transform: rotate(-135deg); margin-top: -2px; }
+.th-howto-body { padding: 0 var(--sp-3) var(--sp-3); }
+.th-howto-devs { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-3); padding-bottom: 4px; }
+.th-howto-dev {
+  min-height: 48px;
+  padding: 0 var(--sp-3);
+  border: var(--bw-2) solid var(--frame-dark);
+  border-radius: var(--r-pill);
+  background: linear-gradient(var(--paper), var(--paper-2));
+  color: var(--ink);
+  font-size: var(--fs-body);
+  font-weight: 900;
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-dark);
+}
+.th-howto-dev:active { transform: translateY(var(--pop-d2)); box-shadow: none; }
+.th-howto-dev[aria-pressed="true"] {
+  transform: translateY(var(--pop-d2));
+  box-shadow: none;
+  background: color-mix(in srgb, var(--marker) 55%, var(--paper));
+  border-color: var(--ink);
+}
+/* 縦長の動画が紙より高くならないように、背で抑えて真ん中に置く（比は width・height の属性から） */
+.th-howto-video {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(68dvh, 640px);
+  margin: 0 auto;
+  border-radius: var(--r-1);
+  background: #1c2127;
+}
+.th-howto-note { margin: var(--sp-2) 0 0; font-size: var(--fs-note); font-weight: 700; color: var(--ink-2); text-align: center; }
 .th-back { width: 100%; justify-content: center; }
 /* 呼び名の断り（安心の案内の箱の下に小さく1行） */
 .tip-name-note { margin: calc(-1 * var(--sp-3)) 0 var(--sp-5); font-size: var(--fs-min); font-weight: 700; line-height: 1.7; color: var(--ink-2); text-align: center; }
