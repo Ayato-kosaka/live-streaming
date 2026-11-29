@@ -266,7 +266,12 @@ async function room(
   });
   /* Google のログインの窓へは出さない（Actions からは Google に届くので、この箱と同じ「届かない」に揃える。
      届くと窓が開いたままになり、入れなかった段が出ない） */
-  if (googleDown) await ctx.route(/accounts\.google\.com|apis\.google\.com|\/__\/auth\//, (r) => r.abort("failed"));
+  if (googleDown)
+    await ctx.route(/accounts\.google\.com|apis\.google\.com|\/__\/auth\//, async (r) => {
+      /* すぐ断ると「つないでいます…」が見える前に失敗の字になる。人が待つくらいの間を置いてから断る */
+      await new Promise((ok) => setTimeout(ok, 2500));
+      return r.abort("failed").catch(() => {});
+    });
   const page = await ctx.newPage();
   /* 拾われなかった例外（段ごとに、入ってから出たぶんを数える。`seeState`） */
   const errs = [];
@@ -613,6 +618,15 @@ const inspect = (page, rootSel = ".tip-page") =>
       return null;
     };
     const closedDialog = (e) => !!e.closest("dialog:not([open])");
+    /* 閉じた畳みの中（見出しの summary は除く）。描かれていないのに箱を持つことがあるので、どれにも数えない */
+    const folded = (e) => {
+      for (let d = e.closest("details"); d; d = d.parentElement?.closest("details")) {
+        if (d.open) continue;
+        const sm = d.querySelector(":scope > summary");
+        if (!sm || !sm.contains(e)) return true;
+      }
+      return false;
+    };
 
     /* 字（Text の行ごとの箱） */
     const texts = [];
@@ -620,19 +634,27 @@ const inspect = (page, rootSel = ".tip-page") =>
     for (let n = tw.nextNode(); n; n = tw.nextNode()) {
       if (!(n.nodeValue ?? "").trim()) continue;
       const el = n.parentElement;
-      if (!el || inHelp(el) || el.closest("script,style,noscript,template") || closedDialog(el)) continue;
+      if (!el || inHelp(el) || el.closest("script,style,noscript,template") || closedDialog(el) || folded(el)) continue;
       if (alpha(el) < 0.05 || srOnly(el)) continue;
       const rg = document.createRange();
       rg.selectNodeContents(n);
       const rects = [...rg.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5);
-      if (rects.length) texts.push({ el, rects, s: n.nodeValue.trim().slice(0, 12) });
+      /* 重なりは字の面（字の大きさの正方形の帯。行の箱の真ん中）で見る。行の箱は書体の上下の余白ぶん背が高く、
+         行送りを詰めた2行（金額のボタンの「200」と「ちゅ～る」・2行の見出し）で、字は離れているのに箱だけが重なる */
+      const fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+      const ink = rects.map((r) => {
+        const cy = (r.top + r.bottom) / 2;
+        const h = Math.min(r.height, fs);
+        return { left: r.left, right: r.right, top: cy - h / 2, bottom: cy + h / 2 };
+      });
+      if (rects.length) texts.push({ el, rects, ink, s: n.nodeValue.trim().slice(0, 12) });
     }
 
     /* 字の切れ: 行の箱が、はみ出しを隠す祖先の箱か画面の外へ出ている。`…` と行の打ち切りも */
     const clipped = [];
     for (const t of texts) {
       let cut = "";
-      for (const r of t.rects) {
+      for (const r of t.ink) {
         if (r.right > innerWidth + 1 || r.left < -1) {
           cut = "画面の外";
           break;
@@ -656,14 +678,14 @@ const inspect = (page, rootSel = ".tip-page") =>
     }
 
     /* 重なり。字の行・押しどころ（文の中を流れるリンクは字で見る）・絵 */
-    const atoms = texts.map((t) => ({ el: t.el, rects: t.rects, kind: "字", pin: pinnedOf(t.el) }));
+    const atoms = texts.map((t) => ({ el: t.el, rects: t.ink, kind: "字", pin: pinnedOf(t.el) }));
     for (const e of root.querySelectorAll("button, input, textarea, select, summary, a[href]")) {
-      if (!shown(e) || closedDialog(e) || alpha(e) < 0.05) continue;
+      if (!shown(e) || closedDialog(e) || folded(e) || alpha(e) < 0.05) continue;
       if (e.tagName === "A" && getComputedStyle(e).display === "inline") continue;
       atoms.push({ el: e, rects: [e.getBoundingClientRect()], kind: "押すところ", pin: pinnedOf(e) });
     }
     for (const e of root.querySelectorAll("img, picture, canvas, video, svg")) {
-      if (inHelp(e) || closedDialog(e) || e.closest("button, a, summary, label") || e.parentElement?.closest("svg") || alpha(e) < 0.05) continue;
+      if (inHelp(e) || closedDialog(e) || folded(e) || e.closest("button, a, summary, label") || e.parentElement?.closest("svg") || alpha(e) < 0.05) continue;
       const r = e.getBoundingClientRect();
       if (r.width < 4 || r.height < 4) continue;
       atoms.push({ el: e, rects: [r], kind: "絵", pin: pinnedOf(e) });
