@@ -660,6 +660,11 @@ console.log("\n# 7. 面の作り直しで足した守り（段・最終確認・
     JSON.stringify(["processing", "unknown", "notpaid", "recorded"].map(sp)));
   check("どの紙にも「困ったときはこちら」（入っていない・金額・最終確認・戻ってきた紙）",
     [out, form, chk, back1].every((d) => d.text.includes(HELP)), [out, form, chk, back1].map((d) => d.text.includes(HELP)).join(","));
+  /* 聞く先の入口の字は、困りごとの表（`content/tip-help.ts` の `TIP_HELP_ASK`）と同じ（面の束に表を入れないので2語だけ写してある） */
+  const doors = load(join(SITE, "components/tip/help.ts")).ASK_DOORS;
+  const askTable = load(join(SITE, "content/tip-help.ts")).TIP_HELP_ASK;
+  check("聞く先の入口の字が、困りごとの表の字と同じ（みんなに聞く・運営にだけ聞く）",
+    doors.length === 2 && doors.every((d) => askTable[d.key]?.go === d.go), doors.map((d) => `${d.go}/${askTable[d.key]?.go}`).join(" "));
   check("「困ったときはこちら」は、閉じているあいだ中身を描かない（紙の字に混ざらない）",
     [out, form, chk, back1].every((d) => /<dialog class="tip-help"[^>]*><\/dialog>/.test(d.html)), "");
   /* 動きを減らす設定（CSS の塊が在って、面の中のすべてに当たる） */

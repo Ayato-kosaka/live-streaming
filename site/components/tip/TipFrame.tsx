@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from "react";
 import Icon from "@/components/ui/IconCore";
 import Phrase from "@/components/ui/Phrase";
 import type { LinkWhy } from "@/lib/auth";
@@ -11,6 +11,7 @@ import { leftOf, spotOf, STOPS, type Spot, type TipAt } from "./route";
 import { quiet } from "./kb";
 import { mark } from "./mark";
 import TipHelpSheet from "./TipHelpSheet";
+import { askScreenOf } from "./help";
 import TipSafe from "./TipSafe";
 
 /**
@@ -90,18 +91,42 @@ export default function TipFrame({
           setHelpOpen(false);
           opener.current?.focus();
         }}
+        onAsk={(to) => {
+          setHelpOpen(false);
+          /* 閉じてから送る（開いているあいだは下の面が動かない）。送った先の最初の欄に入る */
+          requestAnimationFrame(() => {
+            const el = document.querySelector<HTMLElement>(to);
+            if (!el) return;
+            el.scrollIntoView({ block: "start" });
+            el.querySelector<HTMLElement>("textarea, input:not([type=hidden]):not([tabindex='-1'])")?.focus({ preventScroll: true });
+          });
+        }}
       />
     </>
   );
 }
 
 /**
- * 聞く先の部品（みんなの質問・運営にだけ送る）を置く場所。**いまは何も出さない。**
- * 部品は別の担当が作っている（#1488。`components/live/TipHelp.tsx`。`id="help"`）。入ったら、ここを
- * `<TipHelp screen={askScreenOf(at)} error={err} />` にして、`help.ts` の `ASK_READY` を立てる。
+ * 聞く欄（みんなの質問・運営にだけ送る。`components/live/TipHelp.tsx`。`id="help"`）。どの紙でも面のいちばん下に置く。
+ * いまの段（`screen`）と断られた理由（`error`）は、本人が「添える」を選んだときだけ口へ渡る（向こうの決め）。
+ *
+ * **画面が出てから取りに行く**（掲示板の部品を抱えるので、面を開いた最初の束に入れない）。
+ * 掲示板の棚から `/tip#help` で来た人は、出たあとに `HashJump` が送る。
  */
-function TipAskSlot(_: { at: TipAt; err?: string }) {
-  return null;
+function TipAskSlot({ at, err }: { at: TipAt; err?: string }) {
+  const [Help, setHelp] = useState<ComponentType<{ screen?: ReturnType<typeof askScreenOf>; error?: string }> | null>(null);
+  useEffect(() => {
+    let alive = true;
+    import("@/components/live/TipHelp")
+      .then((m) => alive && setHelp(() => m.default))
+      .catch(() => {
+        /* 取れなかった。困ったときの1枚と安心の案内は出ている */
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return Help ? <Help screen={askScreenOf(at)} error={err} /> : null;
 }
 
 /* ---------------------------------------------------------------- 道のり */

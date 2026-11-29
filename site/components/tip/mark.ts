@@ -1,13 +1,8 @@
+import { step } from "@/lib/steps";
+
 /**
- * 応援所の道のりを、段ごとに**数だけ**数えてもらう**呼び口**（#1480。数える口は別の担当の #1488）。
- *
- * 面は、段に着いたところでこれを1回呼ぶ。**いまは何もしない。** 数える口（`site/lib/steps.ts` の `step`）が
- * master に入ったら、中身をこの1行に替える:
- *
- * ```ts
- * import { step } from "@/lib/steps";
- * export const mark = (s: TipStep): void => step(s);
- * ```
+ * 応援所の道のりを、段ごとに**数だけ**数えてもらう呼び口（#1480。数える口は `site/lib/steps.ts` の `step`）。
+ * 面は、段に着いたところでこれを1回呼ぶ。同じ段は1つの画面で1回しか送らない（`step` が決める）。
  *
  * 段の名前は、その口の `STEPS` と同じ字の並び（応援所の面が呼ぶぶんだけ。困ったときの4つ
  * `help_open`・`faq_view`・`question`・`ask` は、#1488 の部品が自分で呼ぶ）。
@@ -38,5 +33,5 @@ export type TipStep =
   | "paid"
   | "saved";
 
-/** 段を1つ数えてもらう。**いまは何もしない**（上の注） */
-export const mark = (s: TipStep): void => void s;
+/** 段を1つ数えてもらう。落ちても面は何も変えない（`step` の決め） */
+export const mark = (s: TipStep): void => step(s);

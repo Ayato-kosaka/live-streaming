@@ -516,10 +516,11 @@ const ROUTE_NOW = (page) =>
 const inspect = (page) =>
   page.evaluate(() => {
     const root = document.querySelector(".tip-page") ?? document.body;
+    /* 面のいちばん下の聞く欄（`#help`。掲示板の部品）は、その部品の担当の見張りが見る。ここでは数えない */
     const shown = (e) => {
       const r = e.getBoundingClientRect();
       const cs = getComputedStyle(e);
-      return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none" && !e.closest("[aria-hidden='true']");
+      return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none" && !e.closest("[aria-hidden='true']") && !e.closest("#help");
     };
     const name = (e) => `${e.tagName.toLowerCase()}.${String(e.className).split(" ")[0]}「${(e.textContent || e.getAttribute("aria-label") || "").trim().slice(0, 12)}」`;
     const clipped = [
@@ -555,7 +556,7 @@ const inspect = (page) =>
       nameless,
       small,
       help: !!document.querySelector("button.tip-helpgo"),
-      text: (root.textContent ?? "").replace(/\s+/g, ""),
+      text: [...root.childNodes].filter((n) => !(n instanceof Element && n.id === "help")).map((n) => n.textContent ?? "").join("").replace(/\s+/g, ""),
     };
   });
 
@@ -791,21 +792,24 @@ async function states(browser, base, v) {
     await seeState(page, t, "state-down", { now: "", has: ["もう一度よみこむ"] });
     await ctx.close();
   }
-  /* 困ったときはこちら（金額とメッセージの紙の上に開く → 閉じても打ちかけが残る） */
+  /* 困ったときはこちら（金額とメッセージの紙の上に開く → いまの段の困りごとが先 → 閉じても打ちかけが残る →
+     聞く先を押すと、面のいちばん下の聞く欄へ送る） */
   {
     const { ctx, page } = await go({});
     await toForm(page);
     await page.locator("input#tip-yen").fill("2,345");
     await page.locator("textarea.tip-msg").fill("けさの市場");
     await page.locator("button.tip-helpgo").click();
-    await page.locator("dialog.tip-help[open] .th-paper").waitFor();
+    await page.locator("dialog.tip-help[open] .th-first .th-one").first().waitFor({ timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(300);
     const h = await page.evaluate(() => {
       const d = document.querySelector("dialog.tip-help");
       return {
         open: !!d?.open,
         inDialog: !!d?.contains(document.activeElement),
-        doorsOff: [...document.querySelectorAll(".th-door")].every((b) => b.disabled),
+        first: d?.querySelectorAll(".th-first .th-one").length ?? 0,
+        cats: d?.querySelectorAll(".th-cat").length ?? 0,
+        doorsOn: [...document.querySelectorAll(".th-door")].every((b) => !b.disabled),
         doors: [...document.querySelectorAll(".th-door b")].map((b) => b.textContent).join("・"),
         safe: !!d?.querySelector(".tip-safe"),
         wide: document.scrollingElement.scrollWidth > window.innerWidth,
@@ -813,10 +817,13 @@ async function states(browser, base, v) {
     });
     if (!DRILL_MODE) await page.screenshot({ path: join(OUT, `state-help-${t}.png`) });
     check(
-      `${t} 困ったときはこちら: 紙の上に開き、中に入る・聞く先2つ（まだ押せない）・安心の案内`,
-      h.open && h.inDialog && h.doorsOff && h.doors === "みんなに聞く・運営にだけ聞く" && h.safe && !h.wide,
+      `${t} 困ったときはこちら: 紙の上に開き、中に入る・この画面で多いことが先・カテゴリ6つ・聞く先2つ・安心の案内`,
+      h.open && h.inDialog && h.first >= 1 && h.cats === 6 && h.doorsOn && h.doors === "みんなに聞く・運営にだけ聞く" && h.safe && !h.wide,
       JSON.stringify(h),
     );
+    /* 1件開いて撮る（中身の読める大きさ） */
+    await page.locator("dialog.tip-help .th-first .th-one summary").first().click().catch(() => {});
+    if (!DRILL_MODE) await page.screenshot({ path: join(OUT, `state-help-open-${t}.png`) });
     await page.locator("button.th-x").click();
     const after = await page.evaluate(() => ({
       open: !!document.querySelector("dialog.tip-help")?.open,
@@ -825,6 +832,24 @@ async function states(browser, base, v) {
       msg: document.querySelector("textarea.tip-msg")?.value,
     }));
     check(`${t} 困ったときを閉じると、開いたボタンに戻り、打ちかけはそのまま`, !after.open && after.back && after.yen === "2,345" && after.msg === "けさの市場", JSON.stringify(after));
+    /* 聞く先（運営にだけ聞く）→ 閉じて、面のいちばん下の「あやとにだけ送る」へ送り、欄に入る */
+    await page.locator("#help .ap").waitFor({ timeout: 15000 }).catch(() => {});
+    await page.locator("button.tip-helpgo").click();
+    await page.locator("dialog.tip-help[open] .th-door").first().waitFor();
+    await page.locator(".th-door", { hasText: "運営にだけ聞く" }).click();
+    await page.waitForTimeout(500);
+    const ask = await page.evaluate(() => {
+      const ap = document.querySelector("#help .ap");
+      const r = ap?.getBoundingClientRect();
+      return {
+        open: !!document.querySelector("dialog.tip-help")?.open,
+        seen: !!r && r.top < window.innerHeight && r.bottom > 0,
+        inAp: !!ap?.contains(document.activeElement),
+        yen: document.querySelector("input#tip-yen")?.value,
+      };
+    });
+    if (!DRILL_MODE) await page.screenshot({ path: join(OUT, `state-help-ask-${t}.png`) });
+    check(`${t} 「運営にだけ聞く」→ 閉じて、面の下の「あやとにだけ送る」へ送り、欄に入る・打ちかけはそのまま`, !ask.open && ask.seen && ask.inAp && ask.yen === "2,345", JSON.stringify(ask));
     await ctx.close();
   }
 }

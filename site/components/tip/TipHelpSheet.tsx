@@ -5,7 +5,6 @@ import Icon from "@/components/ui/IconCore";
 import type { TipAt } from "./route";
 import {
   ASK_DOORS,
-  ASK_READY,
   DEVICE_NAME,
   HELP_PAGES,
   firstFor,
@@ -20,7 +19,8 @@ import TipSafe from "./TipSafe";
  * 「困ったときはこちら」。**紙の上に開く1枚**（`<dialog>`）。開いても閉じても、下の紙はそのまま
  * （打ちかけの額とメッセージ・戻ってきた紙の聞き直しを止めない）。閉じたら、開いたボタンへ戻る。
  *
- * 上から: いまの段で多い困りごと → カテゴリ別の全部 → 聞く先（まだ押せない）→ 安心の案内。
+ * 上から: いまの段で多い困りごと → カテゴリ別の全部 → 聞く先 → 安心の案内。
+ * 聞く先を押すと、この1枚を閉じて、面のいちばん下の聞く欄（`components/live/TipHelp.tsx`）へ送る。
  * 件の中身は `site/content/tip-help.ts`（#1484）。**開いたときに取りに行く**（`help.ts` の `loadHelpBook`）。
  *
  * **閉じているあいだは中身を描かない**（読み上げにも、閉じた紙の字にも混ざらない）。
@@ -29,10 +29,13 @@ export default function TipHelpSheet({
   open,
   where,
   onClose,
+  onAsk,
 }: {
   open: boolean;
   where: HelpWhere;
   onClose: () => void;
+  /** 聞く先を押した。閉じて、その欄（`ASK_DOORS` の `to`）へ送る */
+  onAsk: (to: string) => void;
 }) {
   const box = useRef<HTMLDialogElement>(null);
   const [book, setBook] = useState<HelpBook | null | "wait">("wait");
@@ -104,9 +107,9 @@ export default function TipHelpSheet({
             <h3 id="th-ask-h">{book && book !== "wait" ? "ここに無いことを聞く" : "聞いてみる"}</h3>
             <div className="th-doors">
               {ASK_DOORS.map((d) => (
-                <button key={d.key} type="button" className="th-door" disabled={!ASK_READY}>
+                <button key={d.key} type="button" className="th-door" onClick={() => onAsk(d.to)}>
                   <b>{d.go}</b>
-                  <small>{ASK_READY ? d.who : "もうすぐ"}</small>
+                  {book && book !== "wait" && book.ask ? <small>{book.ask[d.key].say}</small> : null}
                 </button>
               ))}
             </div>

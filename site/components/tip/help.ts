@@ -9,17 +9,11 @@ import type { TipAt } from "./route";
  * ここが持つのは、件の**形**（`TipHelp` と同じ欄のうち、面が読むぶん）と、いまの段に関係する件を先に並べる決めだけ。
  * 形は構造で合わせてあるので、`TIP_HELP` をそのまま渡せる。
  *
- * ## つなぎかた（#1484 が master に入ったら、`loadHelpBook` をこの1行に替える）
- *
- * ```ts
- * export const loadHelpBook = (): Promise<HelpBook | null> =>
- *   import("@/content/tip-help").then((m) => ({ cats: m.TIP_HELP_CATS, items: m.TIP_HELP }));
- * ```
- *
- * 件は約130件で字が多いので、**開いたときに取りに行く**（面を開いただけの人に運ばない）。
- * それまでは `null`（件の欄は出さず、聞く先と安心の案内だけを出す）。
+ * 件は約130件で字が多いので、**開いたときに取りに行く**（面を開いただけの人に運ばない。`import()` で別の束になる）。
+ * 取れなければ `null`（件の欄は出さず、聞く先と安心の案内だけを出す）。
  */
-export const loadHelpBook = (): Promise<HelpBook | null> => Promise.resolve(null);
+export const loadHelpBook = (): Promise<HelpBook | null> =>
+  import("@/content/tip-help").then((m) => ({ cats: m.TIP_HELP_CATS, items: m.TIP_HELP, ask: m.TIP_HELP_ASK }));
 
 export type HelpCat = { readonly key: string; readonly title: string };
 
@@ -50,7 +44,12 @@ export type HelpItem = {
   readonly pages?: readonly HelpPage[];
 };
 
-export type HelpBook = { readonly cats: readonly HelpCat[]; readonly items: readonly HelpItem[] };
+export type HelpBook = {
+  readonly cats: readonly HelpCat[];
+  readonly items: readonly HelpItem[];
+  /** 聞く先ごとの一言（`TIP_HELP_ASK`）。入口の札の下に出す */
+  readonly ask?: Readonly<Record<"public" | "private", { readonly say: string }>>;
+};
 
 /** 島の面の道と名前（`lib/pages.ts` の名前と同じ字） */
 export const HELP_PAGES: Record<HelpPage, { href: string; label: string }> = {
@@ -97,16 +96,14 @@ export function firstFor(book: HelpBook, w: HelpWhere, n = 5): HelpItem[] {
 }
 
 /**
- * 聞く先の入口（`docs/spec/tip-help.md` TH-7）。**呼び方と置き場だけ**で、まだ押せない。
- * 押した先（みんなの質問・運営にだけ送る）は別の担当が作っている（#1488。`components/live/TipHelp.tsx`。`id="help"`）。
- * 入ったら `ASK_READY` を立て、面の下に置き場（`TipFrame` の `#help`）へ部品を置いてつなぐ。
- * 字は #1484 の `TIP_HELP_ASK` の `go` と同じ。
+ * 聞く先の入口（`docs/spec/tip-help.md` TH-7）。押すと「困ったときはこちら」を閉じて、面のいちばん下の
+ * 聞く欄（`components/live/TipHelp.tsx`。`id="help"`）の、みんなの質問か運営にだけ送る欄へ送る。
+ * 字は `content/tip-help.ts` の `TIP_HELP_ASK` の `go` と同じ（表まるごとを面の束に入れないため、ここに2語だけ置く。
+ * 同じ字かは `site/selftest/tipback_selftest.mjs` が突き合わせる）。
  */
-export const ASK_READY = false;
-
 export const ASK_DOORS = [
-  { key: "public", go: "みんなに聞く", who: "答えは、ほかの人も読めます" },
-  { key: "private", go: "運営にだけ聞く", who: "お金・アカウントのことは、こちら" },
+  { key: "public", go: "みんなに聞く", to: "#help" },
+  { key: "private", go: "運営にだけ聞く", to: "#help .ap" },
 ] as const;
 
 /**
