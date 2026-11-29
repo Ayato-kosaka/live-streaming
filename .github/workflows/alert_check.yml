@@ -11,7 +11,9 @@
 # ## 流れ
 #
 #   prep   … 書き出し（expo export + public）・名簿のキャラ絵を落として12人選ぶ・地を合成する
-#   check  … 検査を shard に割って並べて回す（重なりは 段×大きさ の14本。ほかは1本ずつ）
+#   check  … 検査を shard に割って並べて回す（重なりは 段×大きさ の14本。ほかは1本ずつ）。
+#            録画の shard（media）は、縦の録画を全部 `tools/alert-theme/flash_check.py` で明滅も数える
+#            （ffmpeg と numpy はその shard に入っている。白黒の入れ替えの対照つき）
 #   unit   … jest app/alertbox と型（prep と並べて）
 #   media  … 7段の縦の録画と一覧の絵を、枝 `review-media/pr-<番号>` に1コミットだけ置く（orphan・force push）。
 #            作業箱は Actions の artifact を落とせないので、git で取れる形にする
