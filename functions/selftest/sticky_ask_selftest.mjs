@@ -52,6 +52,8 @@ import {existsSync, readFileSync} from "node:fs";
 import {createRequire} from "node:module";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
+/* TS の表は**字で読まない**。島じゅうで1本の読み方（`tools/sprites/tsread.mjs`）を通す */
+import {arrayBody, codeOnly, must, readArray, stringsIn} from "../../tools/sprites/tsread.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FUNCTIONS = join(HERE, "..");
@@ -511,34 +513,28 @@ console.log("\n## 9. 段の口に素性が入らない。知らない段は断�
 /* ---- 10. 表どうしが同じ字 ---- */
 console.log("\n## 10. 口と画面の表が同じ字");
 const read = (p) => readFileSync(join(REPO, p), "utf8");
-const listIn = (src, name) => {
-  const m = new RegExp(`export const ${name} = \\[([^\\]]*)\\]`, "s").exec(src);
-  if (!m) nothing(`${name} の並びが読めない`);
-  return [...m[1].matchAll(/"([a-z_]+)"/g)].map((x) => x[1]);
+/** `export const NAME = [ "a", "b" ]` の字の並び。読めなければ 2 で止まる */
+const listIn = (file, name) => {
+  const got = stringsIn(arrayBody(codeOnly(read(file)), name));
+  if (!got.length) nothing(`${file} の ${name} が読めない`);
+  return got;
 };
 {
-  const fn = listIn(read("functions/src/steps.ts"), "STEPS");
-  const site = listIn(read("site/lib/steps.ts"), "STEPS");
-  check("段の名前（functions/src/steps.ts と site/lib/steps.ts）", fn.length > 0 && fn.join() === site.join(),
+  const fn = listIn("functions/src/steps.ts", "STEPS");
+  const site = listIn("site/lib/steps.ts", "STEPS");
+  check("段の名前（functions/src/steps.ts と site/lib/steps.ts）", fn.join() === site.join(),
     `${fn.join()} / ${site.join()}`);
   for (const name of ["ENV_DEVICES", "ENV_BROWSERS", "ENV_SCREENS"]) {
-    const a = listIn(read("functions/src/askGuard.ts"), name);
-    const b = listIn(read("site/lib/ask.ts"), name);
-    check(`手がかりの字 ${name}`, a.length > 0 && a.join() === b.join(), `${a.join()} / ${b.join()}`);
+    const a = listIn("functions/src/askGuard.ts", name);
+    const b = listIn("site/lib/ask.ts", name);
+    check(`手がかりの字 ${name}`, a.join() === b.join(), `${a.join()} / ${b.join()}`);
   }
-  const guard = read("functions/src/askGuard.ts");
-  const m = /NO_PIC_THEMES[^=]*= new Set\(\[([^\]]*)\]\)/.exec(guard);
-  if (!m) nothing("NO_PIC_THEMES が読めない");
-  const noPicFn = [...m[1].matchAll(/"([a-z0-9-]+)"/g)].map((x) => x[1]).sort();
-  const themes = read("site/content/themes.ts");
-  const rows = themes.split(/\n {2}\{\n/).slice(1);
-  const noPicSite = rows
-    .filter((r) => /\n {4}noPic: true,/.test(r))
-    .map((r) => /\n {4}id: "([a-z0-9-]+)"/.exec(r)?.[1])
-    .filter(Boolean)
-    .sort();
+  const noPicFn = listIn("functions/src/askGuard.ts", "NO_PIC_THEME_IDS").sort();
+  const rows = must(readArray(read("site/content/themes.ts"), "THEME_ROWS", {keys: ["id", "noPic"], idKey: "id"}),
+    "themes.ts の THEME_ROWS");
+  const noPicSite = rows.filter((r) => r.noPic === "true").map((r) => r.id).sort();
   check("絵を受けないお題（askGuard.ts と themes.ts の noPic）",
-    noPicFn.length > 0 && noPicFn.join() === noPicSite.join(), `${noPicFn.join()} / ${noPicSite.join()}`);
+    noPicFn.join() === noPicSite.join(), `${noPicFn.join()} / ${noPicSite.join()}`);
 }
 
 /* ---- 11. firestore.rules ---- */

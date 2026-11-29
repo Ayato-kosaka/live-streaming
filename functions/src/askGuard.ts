@@ -234,7 +234,8 @@ export function cleanEnv(v: unknown): AskEnv | null | false {
  * 非公開で受ける（非公開の付箋は、そもそも絵を受けない）。
  * **島の表（`site/content/themes.ts` の `noPic: true`）と同じ字**（selftest が突き合わせる）。
  */
-export const NO_PIC_THEMES: ReadonlySet<string> = new Set(["tip"]);
+export const NO_PIC_THEME_IDS = ["tip"] as const;
+export const NO_PIC_THEMES: ReadonlySet<string> = new Set(NO_PIC_THEME_IDS);
 
 /** 非公開の付箋を、1人（ログインしていれば uid、していなければ端末ID）が1日に送れる数 */
 export const ASKS_PER_DAY = 5;
