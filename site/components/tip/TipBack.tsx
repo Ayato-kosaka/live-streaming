@@ -59,7 +59,7 @@ export function TipBackView({
             {view === "recorded" && (
               /* 打ちかけは、届いたと答えが来たときに捨ててある（次は空の紙から） */
               <Link prefetch={false} href="/tip" className="blank-go">
-                もう一回なげる
+                もう一回届ける
               </Link>
             )}
             {view === "unknown" && (
