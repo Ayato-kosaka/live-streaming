@@ -654,6 +654,20 @@ export const RECIPES: Recipe[] = [
       { label: "調理", date: "2026-11-18", videoId: "sOvaH0tBzSg", title: "🇧🇬ブルガリアのビリヤニつくります！" },
     ],
   },
+  {
+    slug: "chicken-couscous",
+    name: "チキンクスクス",
+    emoji: "🥘",
+    icon: "food-shaker-salt",
+    country: "romania",
+    kind: "rice",
+    date: "2026-11-27",
+    note: "前の晩に雨で買い出しができず、品目だけ決めた北アフリカのクスクスに、鶏肉と玉ねぎ・にんじん・ピーマンとパプリカをトマトペーストとスパイスで煮たスープを添えた。クスクスは芯が残ってレンジにかけると塊になったが、スープは本人いわく「お店の味」。",
+    streams: [
+      { label: "企画会議", date: "2026-11-26", videoId: "oMPiUcccEJs", title: "🇷🇴ルーマニアでクッキング配信の準備しよか" },
+      { label: "調理", date: "2026-11-27", videoId: "9znUNPkikBQ", title: "🇷🇴ルーマニアでクスクスつくります" },
+    ],
+  },
 ];
 
 export const recipeBySlug = (slug: string) => RECIPES.find((r) => r.slug === slug);
