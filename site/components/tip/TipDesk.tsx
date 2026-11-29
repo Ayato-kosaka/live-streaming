@@ -204,7 +204,7 @@ function TipPay() {
   if (!user) return <TipSignIn />;
   if (!me)
     return (
-      <TipFrame at="enter">
+      <TipFrame at="enter" waiting={!(meRead === "down" && !linking)}>
         {meRead === "down" && !linking ? <ReadAgainPanel what="じぶんのこと" onRetry={reloadMe} /> : <TipWaiting />}
       </TipFrame>
     );
@@ -213,6 +213,7 @@ function TipPay() {
     return (
       <TipFrame
         at="channel"
+        waiting={linking}
         fix={fix}
         err={linking ? undefined : `channel_${fix.replace("-", "_")}`}
         guide={
@@ -231,7 +232,7 @@ function TipPay() {
   }
   if (lim.st === "wait")
     return (
-      <TipFrame at="form">
+      <TipFrame at="form" waiting>
         <TipWaiting />
       </TipFrame>
     );

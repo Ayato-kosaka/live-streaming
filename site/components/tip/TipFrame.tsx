@@ -35,6 +35,7 @@ export default function TipFrame({
   guide,
   about,
   beat,
+  waiting = false,
   children,
 }: {
   /** いまの段（困りごとの `at` と同じ鍵） */
@@ -52,9 +53,13 @@ export default function TipFrame({
   about?: LimitsRead;
   /** 金額が替わった印。替わるたびにピポが小さく跳ねる */
   beat?: string;
+  /** 紙がまだ形だけの板（読んでいる途中）。そのあいだは面が短いので、下の聞く欄を「近づいた」と数えない */
+  waiting?: boolean;
   children: ReactNode;
 }) {
   const [helpOpen, setHelpOpen] = useState(false);
+  /** 聞く先の入口を押した。聞く欄（下の `TipAskSlot`）のどこへ送るか */
+  const [askTo, setAskTo] = useState<string | null>(null);
   const opener = useRef<HTMLButtonElement>(null);
   const s = spot ?? spotOf(at, { view });
   useEffect(() => {
@@ -83,7 +88,7 @@ export default function TipFrame({
       {children}
       {about ? <TipAbout lim={about} /> : null}
       <TipSafe />
-      <TipAskSlot at={at} err={err} />
+      <TipAskSlot at={at} err={err} to={askTo} watch={!waiting} onArrived={() => setAskTo(null)} />
       <TipHelpSheet
         open={helpOpen}
         where={{ at, view, fix }}
@@ -93,13 +98,7 @@ export default function TipFrame({
         }}
         onAsk={(to) => {
           setHelpOpen(false);
-          /* 閉じてから送る（開いているあいだは下の面が動かない）。送った先の最初の欄に入る */
-          requestAnimationFrame(() => {
-            const el = document.querySelector<HTMLElement>(to);
-            if (!el) return;
-            el.scrollIntoView({ block: "start" });
-            el.querySelector<HTMLElement>("textarea, input:not([type=hidden]):not([tabindex='-1'])")?.focus({ preventScroll: true });
-          });
+          setAskTo(to);
         }}
       />
     </>
@@ -110,12 +109,43 @@ export default function TipFrame({
  * 聞く欄（みんなの質問・運営にだけ送る。`components/live/TipHelp.tsx`。`id="help"`）。どの紙でも面のいちばん下に置く。
  * いまの段（`screen`）と断られた理由（`error`）は、本人が「添える」を選んだときだけ口へ渡る（向こうの決め）。
  *
- * **画面が出てから取りに行く**（掲示板の部品を抱えるので、面を開いた最初の束に入れない）。
- * 掲示板の棚から `/tip#help` で来た人は、出たあとに `HashJump` が送る。
+ * **近づいたときに取りに行く**: 下まで送ってきた（目印が画面の 600px 手前に入った）・聞く先の入口を押した・
+ * `#help` で来た、のどれか。掲示板の部品とその字（書体の束）を、面を開いただけの人に運ばない。
+ * `#help` で来た人は、出たあとに `HashJump` が送る。入口を押したときは、出てから送った先の最初の欄に入る。
  */
-function TipAskSlot({ at, err }: { at: TipAt; err?: string }) {
+function TipAskSlot({
+  at,
+  err,
+  to,
+  watch,
+  onArrived,
+}: {
+  at: TipAt;
+  err?: string;
+  to: string | null;
+  /** 近づいたかを見るか（紙が形だけの板のあいだは見ない） */
+  watch: boolean;
+  onArrived: () => void;
+}) {
   const [Help, setHelp] = useState<ComponentType<{ screen?: ReturnType<typeof askScreenOf>; error?: string }> | null>(null);
+  const [want, setWant] = useState(false);
+  const near = useRef<HTMLDivElement>(null);
+  /* 近づいたか */
   useEffect(() => {
+    if (want) return;
+    if (location.hash === "#help") return setWant(true);
+    if (!watch) return;
+    const el = near.current;
+    if (!el || typeof IntersectionObserver === "undefined") return setWant(true);
+    const io = new IntersectionObserver((rows) => rows.some((r) => r.isIntersecting) && setWant(true), { rootMargin: "600px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [want, watch]);
+  useEffect(() => {
+    if (to) setWant(true);
+  }, [to]);
+  useEffect(() => {
+    if (!want || Help) return;
     let alive = true;
     import("@/components/live/TipHelp")
       .then((m) => alive && setHelp(() => m.default))
@@ -125,8 +155,21 @@ function TipAskSlot({ at, err }: { at: TipAt; err?: string }) {
     return () => {
       alive = false;
     };
-  }, []);
-  return Help ? <Help screen={askScreenOf(at)} error={err} /> : null;
+  }, [want, Help]);
+  /* 入口を押した: 出てから、送った先の最初の欄に入る */
+  useEffect(() => {
+    if (!to || !Help) return;
+    const raf = requestAnimationFrame(() => {
+      const el = document.querySelector<HTMLElement>(to);
+      if (el) {
+        el.scrollIntoView({ block: "start" });
+        el.querySelector<HTMLElement>("textarea, input:not([type=hidden]):not([tabindex='-1'])")?.focus({ preventScroll: true });
+      }
+      onArrived();
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [to, Help, onArrived]);
+  return Help ? <Help screen={askScreenOf(at)} error={err} /> : <div ref={near} className="tip-ask-mark" aria-hidden />;
 }
 
 /* ---------------------------------------------------------------- 道のり */

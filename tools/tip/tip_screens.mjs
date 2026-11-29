@@ -797,6 +797,9 @@ async function states(browser, base, v) {
   {
     const { ctx, page } = await go({});
     await toForm(page);
+    await page.waitForTimeout(800);
+    /* 開いたまま（いちばん上）のとき、聞く欄はまだ取りに行っていない。スマホの幅だけ見る（PC は面が短く、すぐ近づく） */
+    const before = await page.evaluate(() => !!document.querySelector("#help"));
     await page.locator("input#tip-yen").fill("2,345");
     await page.locator("textarea.tip-msg").fill("けさの市場");
     await page.locator("button.tip-helpgo").click();
@@ -833,10 +836,10 @@ async function states(browser, base, v) {
     }));
     check(`${t} 困ったときを閉じると、開いたボタンに戻り、打ちかけはそのまま`, !after.open && after.back && after.yen === "2,345" && after.msg === "けさの市場", JSON.stringify(after));
     /* 聞く先（運営にだけ聞く）→ 閉じて、面のいちばん下の「あやとにだけ送る」へ送り、欄に入る */
-    await page.locator("#help .ap").waitFor({ timeout: 15000 }).catch(() => {});
     await page.locator("button.tip-helpgo").click();
     await page.locator("dialog.tip-help[open] .th-door").first().waitFor();
     await page.locator(".th-door", { hasText: "運営にだけ聞く" }).click();
+    await page.locator("#help .ap").waitFor({ timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(500);
     const ask = await page.evaluate(() => {
       const ap = document.querySelector("#help .ap");
@@ -849,6 +852,7 @@ async function states(browser, base, v) {
       };
     });
     if (!DRILL_MODE) await page.screenshot({ path: join(OUT, `state-help-ask-${t}.png`) });
+    if (t === "390") check(`${t} 聞く欄は、近づくまで取りに行かない（開いたまま、いちばん上）`, !before, `出ていた ${before}`);
     check(`${t} 「運営にだけ聞く」→ 閉じて、面の下の「あやとにだけ送る」へ送り、欄に入る・打ちかけはそのまま`, !ask.open && ask.seen && ask.inAp && ask.yen === "2,345", JSON.stringify(ask));
     await ctx.close();
   }

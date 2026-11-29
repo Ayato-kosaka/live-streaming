@@ -32,7 +32,7 @@ export function TipWaiting() {
 /** 開いた直後（入っているか分からない）。道のりの枠ごと先に置く（出たときに上が跳ねない） */
 export function TipLoading() {
   return (
-    <TipFrame at="enter">
+    <TipFrame at="enter" waiting>
       <TipWaiting />
     </TipFrame>
   );
