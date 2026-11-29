@@ -176,7 +176,7 @@ const KNOWN_ROUTES = [
   "islandApi.ts method === 'POST' && path === '/roulette/doneru'",
   "islandApi.ts method === 'POST' && path === '/roulette/start'",
   "islandApi.ts method === 'POST' && path === '/roulette/yt-token'",
-  /* 応援所の道のりを数える(#1480。決定の記録 0025)。誰でも叩ける。
+  /* 応援所の道のりを数える(#1480。決定の記録 0028)。誰でも叩ける。
      素性が入らないこと・知らない段の断りは `sticky_ask_selftest.mjs` */
   "islandApi.ts method === 'POST' && path === '/steps'",
   "islandApi.ts method === 'POST' && path === '/stickies'",

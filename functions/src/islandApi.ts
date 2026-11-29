@@ -98,7 +98,7 @@ import {linkAnswer, linkWrites, ownedChannel} from "./youtubeOwner";
    `docs/card-import.md` 3章）。 */
 import {handleCardImport} from "./cardImport";
 import {capHit} from "./capWatch";
-/* 付箋に入れてはいけない字と、非公開の付箋（応援所の問い合わせ）の関所（#1480。決定の記録 0024）。
+/* 付箋に入れてはいけない字と、非公開の付箋（応援所の問い合わせ）の関所（#1480。決定の記録 0027）。
    **公開の板に出るかどうかで、守るものが違う**（`askGuard.ts` 冒頭の表）。 */
 import {
   ASKS_ALL_PER_DAY,
@@ -110,7 +110,7 @@ import {
   contactIn,
   secretIn,
 } from "./askGuard";
-/* 応援所の道のりを段ごとに数だけ数える（#1480。決定の記録 0025）。 */
+/* 応援所の道のりを段ごとに数だけ数える（#1480。決定の記録 0028）。 */
 import {countStep, isStep} from "./steps";
 /* 島で受ける投げ銭（#1405。決定の記録 0017）。同じ理由で外に置いてある。
    **額は Stripe の知らせの値だけ**、名前とチャンネルは口が引く（`tip.ts` 冒頭）。
@@ -1381,7 +1381,7 @@ async function listStickies(q: {
 }): Promise<Page<StickyShape>> {
   const limit = clampPage(q.limit);
   const want = !!q.archived;
-  /* **非公開の付箋は、公開の一覧に1枚も出さない**（#1480。決定の記録 0024）。
+  /* **非公開の付箋は、公開の一覧に1枚も出さない**（#1480。決定の記録 0027）。
      落とすのはここ1か所——テーマ1つの枝も、横断の新着の枝も、この関数を通る。
      既定は「落とす」で、混ぜるほうを名指しさせる（渡し忘れで漏れない向き）。 */
   const hide = (d: FirebaseFirestore.QueryDocumentSnapshot) =>
@@ -3888,7 +3888,7 @@ export const islandApi = onRequest(
         return;
       }
 
-      /* ---------------- 応援所の道のり（#1480。決定の記録 0025） ----------------
+      /* ---------------- 応援所の道のり（#1480。決定の記録 0028） ----------------
          段の名前1つを受けて、**その日・その段の人数を1つ増やす**（1端末1日1回）。
          受け取るのは段の名前と端末IDだけ。**ログインしていても uid を使わない**——
          数えるのは人数で、誰かではない（`steps.ts` 冒頭）。
@@ -3977,7 +3977,7 @@ export const islandApi = onRequest(
           res.json({notes: rows.map(stickyShape), more: false, next: null});
           return;
         }
-        /* **非公開の付箋**（#1480。決定の記録 0024）。あやとだけ。
+        /* **非公開の付箋**（#1480。決定の記録 0027）。あやとだけ。
            公開の一覧（下の `listStickies`）は非公開を1枚も返さないので、机は
            ここを別に引いて「まだ」「ぜんぶ」の棚に混ぜる。**届け先と手がかりを
            返すのはここだけ**（`privateShape`）。URL を分けて `no-store`（上の既読と同じ理由）。 */
@@ -4105,7 +4105,7 @@ export const islandApi = onRequest(
           res.status(400).json({error: "secret", kind: secret});
           return;
         }
-        /* **非公開の付箋**（応援所の問い合わせ。決定の記録 0024）。
+        /* **非公開の付箋**（応援所の問い合わせ。決定の記録 0027）。
            あやとの机にしか出ない。返事の届け先（メール）と、本人が添えると決めた
            手がかり（端末・ブラウザ・画面・エラーの種類）を持てる。 */
         const priv = body.private === true;
@@ -4488,7 +4488,7 @@ export const islandApi = onRequest(
           res.status(404).json({error: "no note"});
           return;
         }
-        /* **非公開の付箋をしまったら、届け先と手がかりを消す**（#1480。決定の記録 0024）。
+        /* **非公開の付箋をしまったら、届け先と手がかりを消す**（#1480。決定の記録 0027）。
            しまうのは「片づいた」の印で、片づいたあとまでメールアドレスを預かる理由が無い。
            本文は残す（消さずにしまう決めは今までどおり）。**戻しても届け先は戻らない。** */
         const forget =

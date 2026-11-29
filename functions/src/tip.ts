@@ -57,6 +57,19 @@ import {GuideSaid, sayOnLiveAsGuide} from "./liveChat";
 if (admin.apps.length === 0) admin.initializeApp();
 const db = admin.firestore();
 
+/* ---------------------------------------------------------------- 名前 */
+
+/**
+ * 投げ銭の呼び名（1円＝1ちゅ～る）・面の名前・掛け声。**視聴者さんに見える字は、ここから引く**
+ * （配信のチャットの1行と、支払いの画面の品名）。あやとの決め（2026-11-28。#1469・#1477）。
+ *
+ * **画面の側にも同じ字が1か所ある**（`site/content/tip.ts`）。サイトと Functions は別々に配るので、
+ * 片方から読めない。2か所が同じ字かは `functions/selftest/tip_selftest.mjs` が毎回突き合わせる。
+ */
+export const TIP_NAME = "ちゅ～る";
+export const TIP_PLACE = "あやと配信の応援所";
+export const TIP_CHEER = `ない${TIP_NAME}👏👏👏`;
+
 /* ---------------------------------------------------------------- 決まった数 */
 
 /**
@@ -90,8 +103,32 @@ const NG_WORD_LEN = 100;
 const CHECKOUT_PER_DAY = 100;
 /** アラートの1枚に残す件数。アラート画面が要るのは、出していない数件だけ。 */
 const FEED_MAX = 20;
-/** 支払い画面の品名。**「寄付」「ドネーション」と書かない**（決定の記録 0017「寄付と呼ばない」）。 */
-const PRODUCT_NAME = "メッセージをあやとの配信のアラートに出す";
+/**
+ * 支払い画面の品名（`500ちゅ～る（あやと配信の応援所）`）と、その下の1行（何に払うか）。
+ * **「寄付」「ドネーション」と書かない**（決定の記録 0017「寄付と呼ばない」）。
+ * 額は Stripe が品名の横に円で出す（`unit_amount`）ので、品名はちゅ～るの数で言う。
+ * @param {number} yen 円（＝ちゅ～るの数）
+ * @return {string} 品名
+ */
+const productName = (yen: number): string =>
+  `${yenText(yen)}${TIP_NAME}（${TIP_PLACE}）`;
+const PRODUCT_WHAT = "メッセージを、あやとの配信のアラートに出します";
+
+/**
+ * 支払い画面に出す支払い方法の設定（Stripe の Payment Method Configuration の ID。`pmc_…`）。
+ *
+ * **どの支払い方法を出すかは、コードで絞らない。** Stripe のダッシュボードの設定が決める
+ * （カード・Link・Apple Pay・Google Pay。コンビニ払いは出さない。PayPay は審査のあと。決定の記録 0025）。
+ * 本番とテストで設定の ID が違うので、ID は環境変数 `STRIPE_TIP_PMC` で受ける（呼ばれたときに読む）。
+ * **空・形が違うときは渡さない**（`undefined` の欄は Stripe へ送られない）＝そのアカウントの既定の設定
+ * （ダッシュボードの「既定」）が出る。形の違う字を Stripe に渡すと、支払い画面そのものが作れなくなる（400）から。
+ * @return {string | undefined} 設定の ID。無ければ undefined（既定の設定）
+ */
+export function tipPaymentConfig(): string | undefined {
+  const v = (process.env.STRIPE_TIP_PMC ?? "").trim();
+  return PMC_ID.test(v) ? v : undefined;
+}
+const PMC_ID = /^pmc_[A-Za-z0-9]{8,64}$/;
 /**
  * 支払い画面の `metadata.src`。**この口が作った支払いだけを数える**ための印。
  * 同じ Stripe のアカウントで別の支払い（ダッシュボードの支払いリンクなど）が
@@ -341,15 +378,16 @@ const yenText = (yen: number): string =>
   String(yen).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
 /**
- * 配信のチャットに書く1行。**形はあやとの決め**（2026-11-23。決定の記録 0019）。
+ * 配信のチャットに書く1行。**形はあやとの決め**（2026-11-28。決定の記録 0024）。
  *
- *     〇〇さん ¥1,000 島の投げ銭ありやと！「メッセージ」
+ *     〇〇さん、500ちゅ～る、「今日も配信ありがとう！」ないちゅ～る👏👏👏
+ *     〇〇さん、500ちゅ～る、ないちゅ～る👏👏👏          （メッセージなし）
  *
- * Doneru が書いている `〇〇 1000 円、投げ銭ありやと！` に、メッセージを足した形。
+ * 数は Stripe が知らせてきた額（1円＝1ちゅ～る）で、3桁で区切る（`1,000ちゅ～る`）。
  * メッセージが無い・禁止ワードに当たった（`text` が空）ときは「」ごと出さない。
- * 名前が無いときは「名無しさん」（「さん」を重ねない）。
+ * 名前が無いときは「名無しさん」。**「さん」を重ねない**（`callName`）。
  *
- * 長さは最長でも 161字（名前 64・額 ¥99,999,999・メッセージ 70）で、
+ * 長さは最長でも 166字（UTF-16。名前 64・99,999,999・メッセージ 70・掛け声の絵文字3つは2つずつ）で、
  * YouTube のチャットの1行の上限（200字）に収まる。だから切らない。
  * @param {string} name アラートに出す名前。無ければ空文字
  * @param {number} yen Stripe が知らせてきた額
@@ -361,8 +399,17 @@ export const tipChatLine = (
   yen: number,
   text: string,
 ): string =>
-  `${name ? `${name}さん` : "名無しさん"} ¥${yenText(yen)} ` +
-  `島の投げ銭ありやと！${text ? `「${text}」` : ""}`;
+  `${callName(name)}、${yenText(yen)}${TIP_NAME}、` +
+  `${text ? `「${text}」` : ""}${TIP_CHEER}`;
+
+/**
+ * 呼ぶときの名前。無ければ「名無しさん」。**名前がもう「さん」で終わっていれば足さない**
+ * （「〇〇さんさん」と読ませない）。
+ * @param {string} name アラートに出す名前。無ければ空文字
+ * @return {string} 「さん」つきの名前
+ */
+const callName = (name: string): string =>
+  !name ? "名無しさん" : name.endsWith("さん") ? name : `${name}さん`;
 
 /**
  * テスト用の合言葉（`islandFundConfig/tip.testAlertboxId`）。
@@ -880,19 +927,18 @@ export async function handleTip(
     try {
       const session = await stripe.checkout.sessions.create({
         mode: "payment",
-        /* **カードだけ**（Apple Pay・Google Pay もここに入る）。後払い
-           （コンビニなど）を通すと、払い終わる前に完了の知らせが来る。
-           この版（API 2026-10-28）では `payment_method_types` が無く、
-           Stripe が選んだ中から絞る `allowed_payment_method_types` になった。
-           知らせのほうでも `payment_status` を見るので、絞りが緩んでも
-           払われていないものは書かない。 */
-        allowed_payment_method_types: ["card"],
+        /* **支払い方法はコードで絞らない**（決定の記録 0025）。出すものは
+           ダッシュボードの設定が決める（`tipPaymentConfig`。無ければ既定の設定）。
+           後から確定する支払い（コンビニ・PayPay など）が設定に入っても、
+           知らせは `payment_status` を見て、払われていないものは書かない
+           （確定の知らせ `async_payment_succeeded` で書く。決定の記録 0023）。 */
+        payment_method_configuration: tipPaymentConfig(),
         line_items: [{
           quantity: 1,
           price_data: {
             currency: "jpy",
             unit_amount: yen,
-            product_data: {name: PRODUCT_NAME},
+            product_data: {name: productName(yen), description: PRODUCT_WHAT},
           },
         }],
         metadata,
@@ -903,8 +949,8 @@ export async function handleTip(
         /* **戻り先に Session の ID を付ける**（Stripe が `{CHECKOUT_SESSION_ID}` を
            置き換える）。画面はこれで `GET /tip/status` に聞いて、記録に入った
            ことを確かめてから「届いた」を出す（決定の記録 0023）。
-           `done=1` は、`session` を読まない古い画面のための残り（現状との差）。 */
-        success_url: `${origin}/tip?done=1&session={CHECKOUT_SESSION_ID}`,
+           前に付けていた `done=1` は外した（画面はもう読まない。#1476）。 */
+        success_url: `${origin}/tip?session={CHECKOUT_SESSION_ID}`,
         cancel_url: `${origin}/tip`,
       }, typeof attempt === "string" ?
         {idempotencyKey: `tip-checkout-${who.uid}-${attempt}`} : undefined);

@@ -5,12 +5,13 @@ import { share } from "@/lib/share";
 import PageShell, { PageHead } from "@/components/ui/PageShell";
 import { Panel } from "@/components/ui/Bits";
 import { LINKS, OPERATOR, SITE } from "@/content/site";
+import { TIP_NAME, TIP_PLACE } from "@/content/tip";
 import "./privacy.css";
 
 export const metadata: Metadata = share({
   key: "home",
   title: "プライバシーポリシー",
-  description: "あやと島が YouTube のログインと島の投げ銭で何を受け取り、何に使い、何を保存するか。Stripe と Google に渡るもの、いつまで置いておくか、やめたいとき・消したいときと、お問い合わせ。",
+  description: `あやと島が YouTube のログインと${TIP_PLACE}の${TIP_NAME}（投げ銭）で何を受け取り、何に使い、何を保存するか。Stripe と Google に渡るもの、いつまで置いておくか、やめたいとき・消したいときと、お問い合わせ。`,
   path: "/privacy",
 });
 
@@ -59,7 +60,7 @@ export const metadata: Metadata = share({
  */
 
 /** 最終更新の日。中身を変えたら、ここを変える（日本語と英語の両方に出る）。 */
-const UPDATED = "2026-11-28";
+const UPDATED = "2026-11-29";
 
 const [UY, UM, UD] = UPDATED.split("-").map(Number);
 const UPDATED_JA = `${UY}年${UM}月${UD}日`;
@@ -201,7 +202,7 @@ function Japanese() {
           <li>島に貼った付箋・出した企画・投票を、端末を変えても、あなたのものとして扱います</li>
           <li>「出す」と選んだときだけ、島の上に名前とアイコンを出します</li>
           <li>
-            島で投げ銭をしたときは、名前・額・メッセージを、配信のアラートと配信のチャットに出します。額は、応援の記録（投げ銭の台帳・月ごとのふりかえり・貯金箱）に入れます
+            {TIP_PLACE}で{TIP_NAME}を届けたときは、名前・数・メッセージを、配信のアラートと配信のチャットに出します。額（1{TIP_NAME}＝1円）は、応援の記録（投げ銭の台帳・月ごとのふりかえり・貯金箱）に入れます
           </li>
         </ul>
         <p>
@@ -229,13 +230,16 @@ function Japanese() {
           <li>
             保存したチャンネルIDで、公開されているハンドルとアイコンを YouTube から取り直して保存することがあります。このときは運営の側の YouTube の許可を使い、あなたの許可は使いません
           </li>
+          <li>
+            応援所の道のりの数 … 応援所で、どの段（開いた・ログイン・金額・たしかめる・支払い・困ったとき など）まで進んだ人が1日に何人いたか。残すのは日ごとの人数だけで、誰が進んだかは残しません。同じ端末を1日1回だけ数えるために、端末ごとのランダムな ID をその日の印にだけ使います。入力した中身や画面の録画は集めません
+          </li>
         </ul>
       </Panel>
 
       <Panel>
-        <h2>投げ銭で保存するもの</h2>
+        <h2>{TIP_NAME}で保存するもの</h2>
         <p>
-          投げ銭の支払いは、Stripe（決済の会社）の支払いの画面で行います。支払いが済むと、1回ごとに、次のものを Google の Firebase（Google Cloud）のデータベースに保存します。
+          {TIP_NAME}の支払いは、Stripe（決済の会社）の支払いの画面で行います。支払いが済むと、1回ごとに、次のものを Google の Firebase（Google Cloud）のデータベースに保存します。
         </p>
         <ul>
           {TIP_STORED.map((s) => (
@@ -253,6 +257,26 @@ function Japanese() {
       </Panel>
 
       <Panel>
+        <h2>あやとにだけ送ったもの</h2>
+        <p>
+          応援所の「あやとにだけ送る」から送ると、ログインしていなくても、次のものを Google の Firebase（Google Cloud）のデータベースに保存します。支払い・返金・アカウントの困りごとに、あやとが返事をするためにだけ使います。
+        </p>
+        <ul>
+          <li>書いたことと、名前（書いたときだけ。ログインしていれば島に出す名前）</li>
+          <li>返事を受け取るメールアドレス（書いたときだけ）</li>
+          <li>
+            この端末のようす（端末の種類・ブラウザ・困っていた画面・エラーの種類）。「添える」を選んだときだけで、決まった言葉から選んだものだけを送ります。ブラウザの細かい情報や、入力した中身は送りません
+          </li>
+          <li>
+            端末ごとのランダムな ID と、ログインしていればアカウントの ID（1日に送れる数の歯止めと、返事を「じぶんのこと」に出すため）
+          </li>
+        </ul>
+        <p>
+          読むのは、あやと（島の運営）だけです。片づけたら、メールアドレスとこの端末のようすを消します。パスワード・カードの番号・確認コードは受け取りません（書いてあると送れません）。
+        </p>
+      </Panel>
+
+      <Panel>
         <h2>保存しないもの</h2>
         <ul>
           <li>
@@ -261,7 +285,7 @@ function Japanese() {
           <li>リフレッシュトークン。オフラインアクセスを求めていないので、受け取りません</li>
           <li>上の4つ以外の、YouTube の情報</li>
           <li>Google アカウントのパスワード。島には届きません</li>
-          <li>カードの番号・有効期限・セキュリティコード。投げ銭のカードの情報は Stripe の支払いの画面で入力し、島には届きません</li>
+          <li>カードの番号・有効期限・セキュリティコード。{TIP_NAME}のカードの情報は Stripe の支払いの画面で入力し、島には届きません</li>
         </ul>
       </Panel>
 
@@ -273,13 +297,14 @@ function Japanese() {
           </li>
           <li>出すと選ぶと、いま島にいることと、どのページを見ているかも、ほかの人の画面に出ます</li>
           <li>
-            投げ銭をすると、名前（ハンドル。無ければチャンネル名）・額・メッセージが、配信のアラートと配信のチャットに出て、配信を見ている人に見えます。島に名前を出すかどうかの選択にかかわらず出ます。チャットの1行は、島のチャンネル「あやと島案内鳥」が書き、YouTube に残ります
+            {TIP_NAME}を届けると、名前（ハンドル。無ければチャンネル名）・数・メッセージが、配信のアラートと配信のチャットに出て、配信を見ている人に見えます。島に名前を出すかどうかの選択にかかわらず出ます。チャットの1行は、島のチャンネル「あやと島案内鳥」が書き、YouTube に残ります
           </li>
           <li>月ごとのふりかえりの応援の順位に、名前と、その月の応援の額（スパチャ・Doneru と合わせたもの）が出ることがあります</li>
           <li>
             ログインしたまま付箋を貼ったり企画を出したりすると、書き手としてあなたの名前（ハンドルなど）が付き、誰でも読めます
           </li>
           <li>チャンネルID とメールアドレスは、ほかの人に見せません</li>
+          <li>「あやとにだけ送る」で送ったものは、ほかの人の画面に出ません</li>
           <li>本人の記録（「何を保存するか」の最初の一覧）は、ブラウザから直接は読めません。読めるのは島のサーバーと、島の運営だけです</li>
           <li>
             売りません。支払いのために Stripe に渡すもの（下の「Stripe と Google に渡るもの」）のほかは、ほかの会社や人に渡しません。保存しているのは Google（Firebase・Google Cloud）の上です。毎晩の手入れ（バックアップやアイコンの取り直し）は GitHub Actions の上で動かしていて、そのあいだだけそこで読みます
@@ -291,12 +316,12 @@ function Japanese() {
         <h2>Stripe と Google に渡るもの</h2>
         <ul>
           <li>
-            Stripe（投げ銭の支払い） … 支払いの画面で入力したもの（カードの情報など）と、額・アカウントの ID・チャンネルID・名前・メッセージ。扱いは
+            Stripe（{TIP_NAME}の支払い） … 支払いの画面で入力したもの（カードの情報など）と、額・アカウントの ID・チャンネルID・名前・メッセージ。扱いは
             <Out href={STRIPE_PRIVACY}>Stripe のプライバシーポリシー</Out>
             のとおりです
           </li>
           <li>
-            Google（ログイン・データの置き場・YouTube） … ログインのときの Google アカウントの基本の情報と、上の「何を保存するか」「投げ銭で保存するもの」（Firebase・Google Cloud の上に置きます）。投げ銭の配信のチャットの1行は、YouTube に書きます。扱いは
+            Google（ログイン・データの置き場・YouTube） … ログインのときの Google アカウントの基本の情報と、上の「何を保存するか」「{TIP_NAME}で保存するもの」（Firebase・Google Cloud の上に置きます）。{TIP_NAME}の配信のチャットの1行は、YouTube に書きます。扱いは
             <Out href={GOOGLE_PRIVACY}>Google のプライバシーポリシー</Out>
             のとおりです
           </li>
@@ -333,8 +358,9 @@ function Japanese() {
             保存したものを消す … 島の中には、まだ自分で消すボタンがありません。下の「お問い合わせ」のメールに、ログインに使ったチャンネルの名前かハンドルを添えて「あやと島のデータを消して」と書いてください。確かめたうえで、上の「何を保存するか」の本人の記録と Firebase のログインの記録を消し、付箋・企画・投票・ハートに付いたアカウントの ID と名前も消します
           </li>
           <li>
-            投げ銭の記録を消す … 同じメールに書いてください。確かめたうえで、島の記録から名前・メッセージ・アカウントの ID・チャンネルID を消します。額・時刻・Stripe の支払いの ID は、返金と払い戻しの請求に答えるために残します。Stripe に残る記録は、Stripe のプライバシーポリシーのとおりに扱われます
+            {TIP_NAME}の記録を消す … 同じメールに書いてください。確かめたうえで、島の記録から名前・メッセージ・アカウントの ID・チャンネルID を消します。額・時刻・Stripe の支払いの ID は、返金と払い戻しの請求に答えるために残します。Stripe に残る記録は、Stripe のプライバシーポリシーのとおりに扱われます
           </li>
+          <li>「あやとにだけ送る」で送ったものを消す … 同じメールに書いてください。確かめたうえで消します</li>
         </ul>
       </Panel>
 
@@ -344,9 +370,9 @@ function Japanese() {
           <li>この端末でログインしたことがある印と、アカウントの ID。ログアウトすると消えます</li>
           <li>Google のログインの状態（Firebase Authentication が、ブラウザの保存領域に置きます）</li>
           <li>
-            ログインしなくても置くもの … 端末ごとのランダムな ID（1人1票と、書き込みの回数の歯止めのため）と、押したハート・選んだ票・来た日などの覚え書き
+            ログインしなくても置くもの … 端末ごとのランダムな ID（1人1票と、書き込みの回数の歯止めと、応援所の道のりを1日1回だけ数えるため）と、押したハート・選んだ票・来た日などの覚え書き
           </li>
-          <li>投げ銭の打ちかけの額とメッセージ（支払いの画面から戻ったときに、打ち直さないため）。そのタブを閉じると消えます</li>
+          <li>{TIP_NAME}の打ちかけの数とメッセージ（支払いの画面から戻ったときに、打ち直さないため）。そのタブを閉じると消えます</li>
         </ul>
         <p>アクセス解析や広告の仕組みは使っていません。どれも、ブラウザの設定から消せます。</p>
       </Panel>
@@ -474,13 +500,20 @@ function English() {
             Your current public handle and channel icon, which we may look up again on YouTube with your stored channel
             ID and save. This uses our own YouTube credentials, not your permission
           </li>
+          <li>
+            Counts for the support page: how many people reached each step (opened, signed in, amount, confirm,
+            checkout, help and so on) on each day. We keep only the daily number of people, not who they were. To count
+            a device once a day, we use its random device ID only as that day&rsquo;s mark. We do not collect what you
+            type, and we do not record your screen
+          </li>
         </ul>
       </Panel>
 
       <Panel>
         <h2>What we store for a tip</h2>
         <p>
-          Tips are paid on the checkout page of Stripe (our payment provider). When a payment is completed, we store
+          Tips (called &ldquo;{TIP_NAME}&rdquo; on the support page {TIP_PLACE}; 1 {TIP_NAME} = 1 yen) are paid on the checkout
+          page of Stripe (our payment provider). When a payment is completed, we store
           the following for each tip in Google&rsquo;s Firebase (Google Cloud) database:
         </p>
         <ul>
@@ -503,6 +536,32 @@ function English() {
             Stripe. They also remain in Stripe&rsquo;s payment records
           </li>
         </ul>
+      </Panel>
+
+      <Panel>
+        <h2>Messages to Ayato only</h2>
+        <p>
+          When you send a message with &ldquo;<span lang="ja">あやとにだけ送る</span>&rdquo; (send to Ayato only) on the
+          support page, signed in or not, we store the following in Google&rsquo;s Firebase (Google Cloud) database. We
+          use it only so that Ayato can answer questions about payments, refunds and accounts.
+        </p>
+        <ul>
+          <li>What you wrote, and your name (only if you gave one; if you are signed in, your island name)</li>
+          <li>The email address for our reply (only if you gave one)</li>
+          <li>
+            About this device (device type, browser, the screen you were stuck on, the kind of error), only if you
+            chose to add it. Only fixed words are sent, never your browser&rsquo;s full details or anything you typed
+          </li>
+          <li>
+            Your random device ID, and your account ID if you are signed in (to limit how many messages can be sent a
+            day, and to show our reply on your page)
+          </li>
+        </ul>
+        <p>
+          Only Ayato (who runs the island) reads it. When it is dealt with, we delete the email address and the device
+          details. We do not accept passwords, card numbers or verification codes (a message containing one cannot be
+          sent).
+        </p>
       </Panel>
 
       <Panel>
@@ -545,6 +604,7 @@ function English() {
             and anyone can read them
           </li>
           <li>We never show your channel ID or email address to other visitors</li>
+          <li>What you send with &ldquo;send to Ayato only&rdquo; is never shown to other visitors</li>
           <li>
             Your account record (the first list under &ldquo;What we store&rdquo;) cannot be read directly from
             browsers. Only our server and the people who run {NAME_EN} can
@@ -612,6 +672,7 @@ function English() {
             that we can answer refunds and chargebacks. What remains at Stripe is handled under Stripe&rsquo;s privacy
             policy
           </li>
+          <li>Delete a message you sent to Ayato only: email us at the same address. After checking, we delete it</li>
         </ul>
       </Panel>
 
@@ -621,7 +682,8 @@ function English() {
           <li>A mark that you have signed in on this device, with your account ID. It is removed when you sign out</li>
           <li>Your sign-in session, kept by Firebase Authentication in your browser&rsquo;s storage</li>
           <li>
-            Even without signing in: a random ID for this device (for one vote per person and limits on posting), and
+            Even without signing in: a random ID for this device (for one vote per person, limits on posting, and
+            counting the support page&rsquo;s steps once a day), and
             small notes such as the hearts you pressed, the votes you chose and the days you visited
           </li>
           <li>
@@ -675,7 +737,7 @@ export default function PrivacyPage() {
           title="プライバシーポリシー"
           lead={
             <>
-              {SITE.name}（{SITE.url}）で YouTube のログインと島の投げ銭を使ったときに、何を受け取り、何を保存し、どう扱うか。{" "}
+              {SITE.name}（{SITE.url}）で YouTube のログインと{TIP_PLACE}の{TIP_NAME}（投げ銭）を使ったときに、何を受け取り、何を保存し、どう扱うか。{" "}
               <a className="phead-go" href="#en" lang="en" hrefLang="en">
                 English
               </a>

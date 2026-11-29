@@ -1527,7 +1527,7 @@ Doneru の鍵も `islandFundConfig/doneru` へ移った。**
 **`islandVisits/{YYYY-MM-DD}`** — その日の訪問者数。`{ n, day, updatedAt }`。
 1日1書類なので、Firestore の「同じ書類に毎秒1回」に当たる。数千人まではこれで足りる。
 
-**`islandSteps/{YYYY-MM-DD}`** — 応援所の道のりの、その日（日本時間）の段ごとの**人数**（2026-11-29・#1480・決定の記録 0025）。
+**`islandSteps/{YYYY-MM-DD}`** — 応援所の道のりの、その日（日本時間）の段ごとの**人数**（2026-11-29・#1480・決定の記録 0028）。
 `{ day, updatedAt, <段>: 人数 }`。段の名前は `functions/src/steps.ts` の `STEPS` のどれか。**誰が来たかは持たない**
 （1日1回の印は `islandRate/step-<段>_<日>_<端末ID>` で、中身は回数と日付だけ）。書くのは `POST /steps` だけ。
 読むのは毎晩の島の集計（`python/island_daily_stats.py`。きのうの1行をログに出す）。ブラウザからは読めない
@@ -1563,7 +1563,7 @@ Doneru の鍵も `islandFundConfig/doneru` へ移った。**
 | `seen` / `seenAt` / `seenBy` | boolean / number / string | **既読**（2026-10-13）。「読んだが、返信はしない」の印で、**まだ返していない数から外れるだけ**。板からは消えないし、ハートも返信欄もそのまま。戻せる（戻すと欄ごと消える）。**口は返さない**——下の注 |
 | `archived` / `archivedAt` / `archivedBy` | boolean / number / string | しまってあるか。**消さずにしまう。戻せる** |
 | `hidden` | boolean | 隠すとき（管理スクリプトから） |
-| `private` | true \| 無い | **非公開の付箋**（応援所の問い合わせ。2026-11-29・#1480・決定の記録 0024）。公開の一覧の口は1枚も返さない。公開の付箋には**欄ごと無い** |
+| `private` | true \| 無い | **非公開の付箋**（応援所の問い合わせ。2026-11-29・#1480・決定の記録 0027）。公開の一覧の口は1枚も返さない。公開の付箋には**欄ごと無い** |
 | `contact` | string \| null | 非公開の付箋だけ。返事の届け先のメール（254字まで）。**しまうと消える** |
 | `env` | object \| null | 非公開の付箋だけ。本人が添えると選んだ手がかり `{device, browser, screen, error}`（どれも決まった字。`functions/src/askGuard.ts`）。**しまうと消える** |
 | `createdAt` | number | ミリ秒 |

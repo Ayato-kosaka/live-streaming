@@ -15,6 +15,7 @@ import {
   type Draft,
 } from "./api";
 import { readYen, yenProblem } from "./yen";
+import { TIP_PLACE } from "@/content/tip";
 import TipForm from "./TipForm";
 import TipCheck from "./TipCheck";
 import TipBack from "./TipBack";
@@ -30,14 +31,14 @@ const FAIL: Record<Why, string[]> = {
   /* どの語かは言わない（言うと、言い換えて通すための答えになる） */
   ngword: ["使えない言葉が", "入っています"],
   range: ["額かメッセージを、", "なおしてもう一度。"],
-  today: ["今日はここまで。", "また明日、投げてね。"],
+  today: ["今日はここまで。", "また明日、届けてね。"],
   closed: [],
   again: ["いま、つなげなかった。", "少し待って、", "もう一度。"],
   down: ["いま、つなげなかった。", "少し待って、", "もう一度。"],
 };
 
 /**
- * 島の投げ銭（`/tip`。決定の記録 0017・#1405）。**どの紙を出すかは、ここだけが決める。**
+ * あやと配信の応援所（`/tip`。島の投げ銭。決定の記録 0017・#1405）。**どの紙を出すかは、ここだけが決める。**
  *
  * | 順 | いま | 出す紙 |
  * | --- | --- | --- |
@@ -70,7 +71,7 @@ export default function TipDesk() {
     if (!user) return <TipSignIn />;
     return <TipBack key={session} session={session} />;
   }
-  /* 入力の紙は、戻ってきた紙のあとに**開き直す**（届いたあとの「もう一回なげる」で、捨てた打ちかけを
+  /* 入力の紙は、戻ってきた紙のあとに**開き直す**（届いたあとの「もう一回届ける」で、捨てた打ちかけを
      前の紙の中身から出し直さない。払われていなかったときは、残した打ちかけから始まる） */
   return <TipPay />;
 }
@@ -155,7 +156,7 @@ function TipPay() {
   if (!me) return meRead === "down" && !linking ? <ReadAgainPanel what="じぶんのこと" onRetry={reloadMe} /> : <TipWaiting />;
   if (!me.channelId || why === "channel") return linking ? <TipWaiting /> : <TipNoChannel name={user.name} />;
   if (lim.st === "wait") return <TipWaiting />;
-  if (lim.st === "down") return <ReadAgainPanel what="投げ銭" onRetry={retryLim} />;
+  if (lim.st === "down") return <ReadAgainPanel what={TIP_PLACE} onRetry={retryLim} />;
   if (lim.st === "off" || why === "closed") return <TipClosed />;
 
   const n = readYen(yen ?? "");
