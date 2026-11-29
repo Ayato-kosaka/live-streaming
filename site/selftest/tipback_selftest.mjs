@@ -665,6 +665,20 @@ console.log("\n# 7. 面の作り直しで足した守り（段・最終確認・
   const askTable = load(join(SITE, "content/tip-help.ts")).TIP_HELP_ASK;
   check("聞く先の入口の字が、困りごとの表の字と同じ（みんなに聞く・運営にだけ聞く）",
     doors.length === 2 && doors.every((d) => askTable[d.key]?.go === d.go), doors.map((d) => `${d.go}/${askTable[d.key]?.go}`).join(" "));
+  /* アプリの中の画面（LINE・X・Instagram）では、ログインの段で「アプリの中で開いたら」の件を先に出す（#1480 の端末別の動画で、
+     LINE の真似から開いた「この画面で多いこと」に入っていなかった）。鍵が表に在ること・段に合わない所では足さないことも見る */
+  {
+    const hm = load(join(SITE, "components/tip/help.ts"));
+    const book = { cats: [], items: load(join(SITE, "content/tip-help.ts")).TIP_HELP };
+    const ids = (at, inApp) => hm.firstFor(book, { at }, 5, { inApp }).map((h) => h.id);
+    const inSign = ids("signin", true);
+    const outSign = ids("signin", false);
+    check("アプリの中の画面: ログインの段の「この画面で多いこと」の1つ目が、アプリの中で開いたときの件・数は5のまま",
+      hm.IN_APP_FIRST.every((id) => book.items.some((h) => h.id === id)) && inSign[0] === hm.IN_APP_FIRST[0] && inSign.length === outSign.length,
+      `${inSign.join(",")} / ふだん ${outSign.join(",")}`);
+    check("アプリの中の画面: 段に合わない所（金額）には足さない",
+      !ids("form", true).some((id) => hm.IN_APP_FIRST.includes(id)) && JSON.stringify(ids("form", true)) === JSON.stringify(ids("form", false)), ids("form", true).join(","));
+  }
   check("「困ったときはこちら」は、閉じているあいだ中身を描かない（紙の字に混ざらない）",
     [out, form, chk, back1].every((d) => /<dialog class="tip-help"[^>]*><\/dialog>/.test(d.html)), "");
   /* 動きを減らす設定（CSS の塊が在って、面の中のすべてに当たる） */

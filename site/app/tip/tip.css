@@ -516,12 +516,13 @@
 }
 .tip-left-n { font-size: var(--fs-note); font-weight: 700; line-height: 1.6; color: var(--ink-2); }
 .tip-left-n b { color: var(--ink); font-weight: 900; }
-/* 「困ったときはこちら」。押せるので厚み4px（44px 台の札） */
+/* 「困ったときはこちら」。押せるので厚み4px。背は島の押しどころの下限 48px（`docs/island-design.md` 3章。
+   44px だった日は、5つの幅のどの段でも当たりが 44.5px で割れていた。#1480 の全画面の確かめ） */
 .tip-helpgo {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 44px;
+  min-height: 48px;
   margin-left: auto;
   padding: 0 var(--sp-4) 0 var(--sp-3);
   border: var(--bw-2) solid var(--frame-dark);
@@ -703,7 +704,7 @@
 }
 .tip-slip-but { display: block; margin-top: var(--sp-1); font-size: var(--fs-note); font-weight: 700; line-height: 1.7; color: var(--ink-2); }
 .panel .tip-slip-more { margin: calc(-1 * var(--sp-3)) 0 var(--sp-3); text-align: right; font-size: var(--fs-note); font-weight: 700; }
-.tip-slip-more a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.tip-slip-more a { display: inline-flex; align-items: center; min-height: 48px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
 
 /* =========================================================
    あらまし（入っていない人）
@@ -764,7 +765,7 @@
 .tip-safe ul { margin: 0; padding: 0 0 0 1.2em; display: grid; gap: var(--sp-1); }
 .tip-safe li { font-size: var(--fs-note); font-weight: 700; line-height: 1.8; color: var(--ink-2); }
 .tip-safe-go { display: flex; flex-wrap: wrap; gap: 0 var(--sp-4); margin: var(--sp-1) 0 0; font-size: var(--fs-note); font-weight: 800; }
-.tip-safe-go a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.tip-safe-go a { display: inline-flex; align-items: center; min-height: 48px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
 /* =========================================================
    困ったときはこちら（紙の上に開く1枚。スマホは下から、PC は真ん中）
@@ -811,7 +812,7 @@ html:has(dialog.tip-help[open]) { overflow: hidden; }
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 var(--sp-3);
   border: var(--bw-2) solid var(--frame-dark);
   border-radius: var(--r-pill);
@@ -879,7 +880,7 @@ html:has(dialog.tip-help[open]) { overflow: hidden; }
 .th-steps ol { margin: 0; padding-left: 1.4em; }
 .th-dev { display: inline-block; margin-bottom: 2px; padding: 0 8px; border-radius: var(--r-pill); background: var(--paper-2); font-size: var(--fs-note); }
 .th-go { display: flex; flex-direction: column; align-items: flex-start; }
-.th-go a { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; font-size: var(--fs-note); font-weight: 800; }
+.th-go a { display: inline-flex; align-items: center; gap: 4px; min-height: 48px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; font-size: var(--fs-note); font-weight: 800; }
 .th-wait > span { --wait-h: 48px; }
 .th-doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--sp-2) var(--sp-3); padding-bottom: var(--pop-d4); }
 .th-door {
@@ -903,7 +904,36 @@ html:has(dialog.tip-help[open]) { overflow: hidden; }
 /* 呼び名の断り（安心の案内の箱の下に小さく1行） */
 .tip-name-note { margin: calc(-1 * var(--sp-3)) 0 var(--sp-5); font-size: var(--fs-min); font-weight: 700; line-height: 1.7; color: var(--ink-2); text-align: center; }
 /* 聞く欄の目印（近づいたら聞く欄を取りに行く。`TipFrame` の `TipAskSlot`）。見えないが、交わりを数えられる背を持つ */
+.tip-ask-slot { position: relative; }
 .tip-ask-mark { height: 1px; }
+/* Tab の人の入口。**焦点が来たときだけ見える**（指とマウスの人には近づけば欄が出るので、見せない・押させない）。
+   見えないあいだも読み上げには残す。焦点が来たら、ふつうの押しどころの形と厚みで出る */
+.tip-ask-open {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.tip-ask-open:focus {
+  position: static;
+  opacity: 1;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin: 0 0 var(--sp-5);
+  padding: var(--sp-2) var(--sp-4);
+  border: var(--bw-2) solid var(--frame-dark);
+  border-radius: var(--r-2);
+  background: linear-gradient(var(--paper), var(--paper-2));
+  color: var(--ink);
+  font-size: var(--fs-body);
+  font-weight: 900;
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-dark);
+}
 
 /* =========================================================
    お休み

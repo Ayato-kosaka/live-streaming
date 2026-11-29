@@ -18,6 +18,18 @@
 # 試しの人。試しの人は終わりに消す）。台帳・豚・本番のアラート・配信のチャットには入らない
 # （入らないことを、この回し自身が前と後で数えて確かめる）。
 #
+# `what=devices` で回すと、通しの代わりに**端末別の動画**を撮る（#1480。`tools/tip/tip_devices.mjs`）。
+#   devices       … 同じ試しの人で、iPhone の Safari・Android の Chrome・LINE の中のブラウザ・PC の真似（Chromium）から
+#                   応援所を開いて ¥500 をテストの支払いで払い、「届きました」まで撮って1台1本の mp4 にする（字幕・押すところの枠）
+#   devices-media … 動画と確かめのコマを、枝 `review-media/tip-devices` に1コミットだけ置く
+#
+# `what=screens` で回すと、**応援所の全画面の確かめ**をする（#1480 の6。`tools/tip/tip_screens.mjs`）。
+#   screens       … 書き出して（next build）、段ごと × 幅ごと（320・390・430・768・1280px）に撮り、横あふれ・字の切れ・
+#                   48px 未満の押しどころ・重なり・JS の例外を数える。口と Stripe は道具が返すので、本番にも Stripe にも出ない（鍵も使わない）
+#   screens-media … 絵と表を、枝 `review-media/tip-screens` に1コミットだけ置く
+#   PR で自動では回さない（PR の枝で走るものは ship.yml の起こしの一覧に並べる決まり。`python/ship_selftest.py`）。
+#   応援所の面を触ったら、その枝でこれを回す（`gh workflow run tip_e2e.yml --ref <枝> -f what=screens`）
+#
 # ログは公開。鍵・合言葉・uid・メール・Stripe の ID は、道具が見つけたその場で伏せる（`::add-mask::`）。
 name: 島の投げ銭を通しで確かめる
 
@@ -28,6 +40,23 @@ on:
         description: 確かめる面（本番の入口）
         required: true
         default: https://ayato-arigato.com
+      what:
+        description: 回すもの（e2e=通しの確かめ / devices=端末別の動画 / screens=全画面の確かめ）
+        required: true
+        type: choice
+        options:
+          - e2e
+          - devices
+          - screens
+        default: e2e
+      widths:
+        description: screens で段ごとを撮る幅（カンマ区切り）
+        required: false
+        default: 320,390,430,768,1280
+      only:
+        description: screens で回す部分（空なら全部。back・amount・states・keys・soft・still）
+        required: false
+        default: ''
       # 本番の鍵に切り替えた日に1回だけ入れる（docs/island-api.md 13章「本番の鍵に切り替える」）。
       # 印の無い試しの人で支払い画面を1枚作り、ID の頭が cs_live_ かだけを見る。開かない・払わない（24時間で切れる）
       live_smoke:
@@ -46,6 +75,7 @@ concurrency:
 
 jobs:
   e2e:
+    if: ${{ inputs.what == 'e2e' }}
     runs-on: ubuntu-24.04  # Playwright 1.56 は ubuntu-26.04 に Chromium を入れられない（selftest.yml と同じ）
     timeout-minutes: 30
     permissions:
@@ -152,4 +182,195 @@ jobs:
             fi
           else
             echo "::warning::review-media/tip-e2e への push に失敗した"
+          fi
+
+  devices:
+    if: ${{ inputs.what == 'devices' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: 依存を入れる
+        run: |
+          set -euo pipefail
+          (cd tools/sprites && npm ci --no-audit --no-fund)
+          (cd functions && npm ci --omit=dev --no-audit --no-fund)
+
+      - name: ブラウザを入れる
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /opt/pw-browsers
+          sudo chown "$(id -u):$(id -g)" /opt/pw-browsers
+          node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium
+
+      # 字幕を書く道具（libx264 と日本語の書体）。撮り終えてから入れると、入らなかった日に払った分が無駄になるので先に入れる
+      - name: 書き出しの道具を入れる
+        timeout-minutes: 10
+        run: bash tools/shorts/ingest/ffmpeg.sh fonts-ipafont-gothic
+
+      - name: Google Cloud 認証
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      # 終了コード 0=4台とも撮れて書けた / 1=条件に外れる / 2=回せなかった。表は道具が job summary に書く
+      - name: 端末ごとに撮って動画にする
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+          TIP_E2E_SITE: ${{ inputs.site }}
+          TIP_DEVICES_OUT: /tmp/tip-devices
+        run: node tools/tip/tip_devices.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tip-devices-pub
+          path: /tmp/tip-devices/pub
+          if-no-files-found: ignore
+          retention-days: 7
+
+  devices-media:
+    needs: devices
+    if: always() && needs.devices.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: tip-devices-pub
+          path: /tmp/tip-devices/pub
+
+      - name: 動画と絵を枝に置く
+        env:
+          TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -uo pipefail
+          pub=/tmp/tip-devices/pub
+          mkdir -p "$pub"
+          if [ -z "$(ls -A "$pub")" ]; then
+            echo "置くものが無い（devices が撮る前に止まった）"
+            exit 0
+          fi
+          who=(-c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com')
+          git -C "$pub" init -q -b media
+          git -C "$pub" add -A
+          git -C "$pub" "${who[@]}" commit -q -m "応援所の端末別の動画（${SHA:0:7}）"
+          if git -C "$pub" push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/review-media/tip-devices"; then
+            echo "置いた: review-media/tip-devices" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::review-media/tip-devices への push に失敗した"
+          fi
+
+  screens:
+    if: ${{ inputs.what == 'screens' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: site の依存を入れる
+        working-directory: site
+        run: npm ci --no-audit --no-fund
+
+      # **開発サーバーでは撮らない**（先読みも束ね方も本番と違う。`CLAUDE.md`）。道具は site/.next-<番号> を自分で配る
+      - name: 書き出す
+        working-directory: site
+        env:
+          NEXT_DIST_DIR: .next-4517
+        run: npx next build
+
+      - name: 確認用の道具の依存を入れる（playwright-core。版は上げない）
+        working-directory: tools/sprites
+        run: npm ci --no-audit --no-fund
+
+      - name: ブラウザを入れる
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /opt/pw-browsers
+          sudo chown "$(id -u):$(id -g)" /opt/pw-browsers
+          node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium
+
+      # 終了コード 0=全部通った / 1=落ちたものがある / 2=回せなかった（対照が外れた日も 2）。表は道具が job summary に書く
+      - name: 段ごと × 幅ごとに撮って数える
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+          OUT: /tmp/tip-screens
+          WIDTHS: ${{ inputs.widths }}
+          ONLY: ${{ inputs.only }}
+        run: node tools/tip/tip_screens.mjs 4517
+
+      - name: 置くものを揃える
+        if: always()
+        run: |
+          set -uo pipefail
+          mkdir -p /tmp/tip-screens/pub
+          cd /tmp/tip-screens
+          for f in *.png *.jpg summary.md screens.json; do
+            [ -e "$f" ] && cp "$f" pub/
+          done
+          ls pub | wc -l
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tip-screens-pub
+          path: /tmp/tip-screens/pub
+          if-no-files-found: ignore
+          retention-days: 7
+
+  screens-media:
+    needs: screens
+    if: always() && needs.screens.result != 'skipped'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: tip-screens-pub
+          path: /tmp/tip-screens/pub
+
+      - name: 絵と表を枝に置く
+        env:
+          TOKEN: ${{ github.token }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -uo pipefail
+          pub=/tmp/tip-screens/pub
+          mkdir -p "$pub"
+          if [ -z "$(ls -A "$pub")" ]; then
+            echo "置くものが無い（screens が撮る前に止まった）"
+            exit 0
+          fi
+          who=(-c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com')
+          git -C "$pub" init -q -b media
+          git -C "$pub" add -A
+          git -C "$pub" "${who[@]}" commit -q -m "応援所の全画面の確かめ（${SHA:0:7}）"
+          if git -C "$pub" push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/review-media/tip-screens"; then
+            echo "置いた: review-media/tip-screens（${SHA:0:7}）" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::review-media/tip-screens への push に失敗した"
           fi

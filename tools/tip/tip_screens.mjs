@@ -6,6 +6,9 @@
  *   OUT=/tmp/tip-screens node tools/tip/tip_screens.mjs 4517
  *   # 0=全部通った / 1=落ちたものがある / 2=回せなかった（書き出しが無い・ブラウザが無い）
  *
+ * ふだん回すのは Actions（`tip_e2e.yml` を `what=screens` で。`gh workflow run tip_e2e.yml --ref <枝> -f what=screens`。
+ * 絵と表を枝 `review-media/tip-screens` に置く）。作業箱では、直しを当てる1幅だけ（`WIDTHS=320 ONLY=states`）にする。
+ *
  * 書き出した面（`site/.next-<番号>`）を、この道具が自分で配る（`/tip` → `tip.html`）。
  * ログインは `tools/sprites/asme.mjs` の差し込み（Firebase の控えを先に置く）。口（`/island-api/*`）と
  * Stripe の支払いの画面は、筋書きごとにここで返す。**本番にも Stripe にも1バイトも出ない。**
@@ -31,6 +34,21 @@
  * 入力の外れ・確認・支払いへ・支払いの画面から戻る・断られた・確認しています・お届けしています・届きました・
  * 確かめられない・払われていない・お休み・読めなかった・困ったときはこちら、を 390px と 1280px で撮り（`state-*.png`）、
  * どの段でも「道のりのいまの段・はみ出し・字の切れ・押すところの名前と大きさ・困ったときの入口」を数える。
+ *
+ * ## 全画面の確かめ（#1480 の6。`states` の段ぜんぶ × 5つの幅）
+ *
+ * 段ごとの面は **320・390・430・768・1280px** で撮る（`WIDTHS=320,1280` で絞れる。ほかの部分は 390 と 1280 のまま）。
+ * 段ごと・幅ごとに、次の5つを**数で**出し、表（`summary.md`・`screens.json`・job summary）にする:
+ *
+ * | 数えるもの | どう数えるか |
+ * | --- | --- |
+ * | 横あふれ | 面の幅（`scrollWidth > innerWidth`）。はみ出している箱の名前も出す |
+ * | 字の切れ | 字（Text の行ごとの箱）が、はみ出しを隠す祖先の箱・画面の外へ出ているか。`…` と行の打ち切りも |
+ * | 48px 未満の押しどころ | **島の物差し `tools/sprites/hitbox.mjs` の `measure`**（当たりを `elementFromPoint` で測る。`docs/island-design.md` 3章の 48px）。畳みは開いて測り、閉じ直す。画面の端で止まった向きは「測れず」に分ける |
+ * | 重なり | 字の行どうし・字と押しどころ・押しどころどうし・絵と字が、2px（絵は4px）より重なっているか。祖先と子は数えない。画面に貼り付く帯（fixed・sticky）と、その下を流れる紙は数えない（帯が上を流れる作り） |
+ * | JS の例外 | `pageerror`（拾われなかった例外）の数。その段に入ってから出たぶん |
+ *
+ * 面のいちばん下の聞く欄（`#help`。付箋の部品）と島の看板・足もとは数えない（あちらの見張りが見る）。
  * そのほか、キーボードだけで払うところまで行けるか、スマホの文字の板が出ても金額と「内容を確認する」が隠れないか
  * （**実機ではない**。画面ごと縮む Android の真似と、見えている範囲だけ縮む iPhone の真似）、
  * 動きを減らす設定で面の中の動きが0か（対照: 設定なしなら数えられる）。
@@ -50,7 +68,7 @@
  * 外れるのは Safari の振る舞いで、この Chromium では起きない。表には「当てられない」と出す（実機の Safari で見る）。
  */
 import { spawnSync } from "node:child_process";
-import { mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { dirname, extname, join, normalize } from "node:path";
@@ -58,6 +76,7 @@ import { fileURLToPath } from "node:url";
 import { chromium, devices } from "../sprites/node_modules/playwright-core/index.mjs";
 import { chromePath } from "../sprites/chrome.mjs";
 import { apply as asMe } from "../sprites/asme.mjs";
+import { measure } from "../sprites/hitbox.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PORT = process.argv[2] || process.env.PORT || "";
@@ -67,6 +86,23 @@ const VIEWS = [
   { tag: "390", viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
   { tag: "1280", viewport: { width: 1280, height: 800 } },
 ];
+/** 段ごと（`states`）を撮る幅（#1480 の6）。320 は小さい iPhone（SE の1代目）、430 は大きい iPhone、768 はタブレットの縦 */
+const SWEEP_ALL = {
+  320: { tag: "320", viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true },
+  390: VIEWS[0],
+  430: { tag: "430", viewport: { width: 430, height: 932 }, isMobile: true, hasTouch: true },
+  768: { tag: "768", viewport: { width: 768, height: 1024 }, isMobile: true, hasTouch: true },
+  1280: VIEWS[1],
+};
+const SWEEP = (process.env.WIDTHS || "320,390,430,768,1280")
+  .split(",")
+  .map((w) => w.trim())
+  .filter(Boolean)
+  .map((w) => SWEEP_ALL[w] ?? (console.log(`知らない幅: ${w}（${Object.keys(SWEEP_ALL).join("・")}）`), process.exit(2)));
+/** 押しどころの下限（`docs/island-design.md` 3章「指で押せる最小 48px」） */
+const TAP_MIN = 48;
+/** 測る押しどころ。面の中だけ・聞く欄（`#help`）の外 */
+const HIT_SEL = '.tip-page :is(a[href],button,[role="button"],input,select,textarea,summary,label,[tabindex]:not([tabindex="-1"])):not(#help *)';
 const DRAFT = "ayato-island-tip-draft";
 /** 撮るときの人の名前。**架空の名前**（画面写しは公開の枝に置く） */
 const TEST_NAME = "ためしのひと";
@@ -168,6 +204,7 @@ async function room(
     motion = undefined,
     js = true,
     init = null,
+    googleDown = false,
   } = {},
 ) {
   const ctx = await browser.newContext({
@@ -227,10 +264,32 @@ async function room(
       body: `<!doctype html><meta charset="utf-8"><title>Stripe</title><a id="back" href="${base}/tip">戻る</a>`,
     });
   });
+  /* Google のログインの窓へは出さない（Actions からは Google に届くので、この箱と同じ「届かない」に揃える。
+     届くと窓が開いたままになり、入れなかった段が出ない） */
+  if (googleDown)
+    await ctx.route(/accounts\.google\.com|apis\.google\.com|\/__\/auth\//, async (r) => {
+      /* すぐ断ると「つないでいます…」が見える前に失敗の字になる。人が待つくらいの間を置いてから断る */
+      await new Promise((ok) => setTimeout(ok, 2500));
+      return r.abort("failed").catch(() => {});
+    });
   const page = await ctx.newPage();
+  /* 拾われなかった例外（段ごとに、入ってから出たぶんを数える。`seeState`） */
+  const errs = [];
+  page.on("pageerror", (e) => errs.push(String(e?.message ?? e).split("\n")[0].slice(0, 140)));
+  ERRS.set(page, errs);
   if (clock) await page.clock.install();
   return { ctx, page, seen };
 }
+
+/** 面ごとの例外と、どこまで数えたか */
+const ERRS = new WeakMap();
+const ERRS_SEEN = new WeakMap();
+const newErrors = (page) => {
+  const all = ERRS.get(page) ?? [];
+  const from = ERRS_SEEN.get(page) ?? 0;
+  ERRS_SEEN.set(page, all.length);
+  return all.slice(from);
+};
 
 /** いまの紙。`data-view`・字・入力の紙か・横にはみ出しているか・紙の背 */
 const look = (page) =>
@@ -515,53 +574,208 @@ const ROUTE_NOW = (page) =>
     done: document.querySelectorAll('.tip-route li[data-st="done"]').length,
   }));
 
-/** 面の中を数える（上の表） */
-const inspect = (page) =>
-  page.evaluate(() => {
-    const root = document.querySelector(".tip-page") ?? document.body;
+/**
+ * 面の中を数える（上の表と、頭の「全画面の確かめ」の表）。**面を変えない**（送らない・開かない）。
+ * 押しどころの大きさは、撮ったあとに `hits` が島の物差しで測る
+ */
+const inspect = (page, rootSel = ".tip-page") =>
+  page.evaluate((rootSel) => {
+    const root = document.querySelector(rootSel) ?? document.body;
     /* 面のいちばん下の聞く欄（`#help`。掲示板の部品）は、その部品の担当の見張りが見る。ここでは数えない */
+    const inHelp = (e) => !!e?.closest?.("#help");
     const shown = (e) => {
       const r = e.getBoundingClientRect();
       const cs = getComputedStyle(e);
-      return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none" && !e.closest("[aria-hidden='true']") && !e.closest("#help");
+      return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none" && !e.closest("[aria-hidden='true']") && !inHelp(e);
     };
-    const name = (e) => `${e.tagName.toLowerCase()}.${String(e.className).split(" ")[0]}「${(e.textContent || e.getAttribute("aria-label") || "").trim().slice(0, 12)}」`;
-    const clipped = [
-      ...root.querySelectorAll(
-        ".tr-label, .tip-guide-say, .tip-paper h2, .tip-helpgo, .tip-paper button, .tip-paper a, .tip-done-say, .tip-bar-sum, .tip-slip dd, .tip-safe h2, .tip-flow li, .tip-facts dd",
-      ),
-    ]
-      .filter(shown)
-      .filter((e) => {
-        const r = document.createRange();
-        r.selectNodeContents(e);
-        const t = r.getBoundingClientRect();
-        const b = e.getBoundingClientRect();
-        const hides = getComputedStyle(e).overflowX !== "visible";
-        return t.right > b.right + 1 || t.left < b.left - 1 || t.right > window.innerWidth || (hides && e.scrollWidth > e.clientWidth + 1);
-      })
+    const name = (e) =>
+      `${e.tagName.toLowerCase()}.${String(e.className?.baseVal ?? e.className).split(" ")[0]}「${(e.textContent || e.getAttribute("aria-label") || "").trim().slice(0, 12)}」`;
+    /* 見えている度合い（祖先の opacity を掛ける）。配送の絵は場面を opacity で切り替えるので、0 の場面を数えない */
+    const alpha = (e) => {
+      let a = 1;
+      for (let x = e; x && x !== document.documentElement; x = x.parentElement) {
+        const cs = getComputedStyle(x);
+        if (cs.display === "none" || cs.visibility === "hidden") return 0;
+        a *= Number(cs.opacity);
+      }
+      return a;
+    };
+    /* 読み上げにだけ残してある字（1px に畳んだ箱の中）。切れにも重なりにも数えない */
+    const srOnly = (e) => {
+      for (let a = e; a && a !== document.body; a = a.parentElement) {
+        const r = a.getBoundingClientRect();
+        const cs = getComputedStyle(a);
+        if ((r.width <= 1 || r.height <= 1) && (cs.overflow !== "visible" || cs.clipPath !== "none" || cs.clip !== "auto")) return true;
+      }
+      return false;
+    };
+    /* 画面に貼り付く箱（金額の帯・看板）。下を流れる紙との重なりは作りなので数えない */
+    const pinnedOf = (e) => {
+      for (let a = e; a && a !== document.body; a = a.parentElement) {
+        const p = getComputedStyle(a).position;
+        if (p === "fixed" || p === "sticky") return a;
+      }
+      return null;
+    };
+    const closedDialog = (e) => !!e.closest("dialog:not([open])");
+    /* 閉じた畳みの中（見出しの summary は除く）。描かれていないのに箱を持つことがあるので、どれにも数えない */
+    const folded = (e) => {
+      for (let d = e.closest("details"); d; d = d.parentElement?.closest("details")) {
+        if (d.open) continue;
+        const sm = d.querySelector(":scope > summary");
+        if (!sm || !sm.contains(e)) return true;
+      }
+      return false;
+    };
+
+    /* 字（Text の行ごとの箱） */
+    const texts = [];
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+      if (!(n.nodeValue ?? "").trim()) continue;
+      const el = n.parentElement;
+      if (!el || inHelp(el) || el.closest("script,style,noscript,template") || closedDialog(el) || folded(el)) continue;
+      if (alpha(el) < 0.05 || srOnly(el)) continue;
+      const rg = document.createRange();
+      rg.selectNodeContents(n);
+      const rects = [...rg.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5);
+      /* 重なりは字の面（字の大きさの正方形の帯。行の箱の真ん中）で見る。行の箱は書体の上下の余白ぶん背が高く、
+         行送りを詰めた2行（金額のボタンの「200」と「ちゅ～る」・2行の見出し）で、字は離れているのに箱だけが重なる */
+      const fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+      const ink = rects.map((r) => {
+        const cy = (r.top + r.bottom) / 2;
+        const h = Math.min(r.height, fs);
+        return { left: r.left, right: r.right, top: cy - h / 2, bottom: cy + h / 2 };
+      });
+      if (rects.length) texts.push({ el, rects, ink, s: n.nodeValue.trim().slice(0, 12) });
+    }
+
+    /* 字の切れ: 行の箱が、はみ出しを隠す祖先の箱か画面の外へ出ている。`…` と行の打ち切りも */
+    const clipped = [];
+    for (const t of texts) {
+      let cut = "";
+      for (const r of t.ink) {
+        if (r.right > innerWidth + 1 || r.left < -1) {
+          cut = "画面の外";
+          break;
+        }
+        for (let a = t.el; a && a !== document.documentElement && !cut; a = a.parentElement) {
+          const cs = getComputedStyle(a);
+          const hx = cs.overflowX === "hidden" || cs.overflowX === "clip";
+          const hy = cs.overflowY === "hidden" || cs.overflowY === "clip";
+          if (!hx && !hy) continue;
+          const b = a.getBoundingClientRect();
+          if ((hx && (r.right > b.right + 1 || r.left < b.left - 1)) || (hy && (r.bottom > b.bottom + 1 || r.top < b.top - 1))) cut = `${name(a)}が隠す`;
+        }
+        if (cut) break;
+      }
+      if (!cut) {
+        const cs = getComputedStyle(t.el);
+        if (cs.textOverflow === "ellipsis" && t.el.scrollWidth > t.el.clientWidth + 1) cut = "…で切れ";
+        else if (cs.webkitLineClamp && cs.webkitLineClamp !== "none" && t.el.scrollHeight > t.el.clientHeight + 1) cut = "行で打ち切り";
+      }
+      if (cut) clipped.push(`${name(t.el)}（${cut}）`);
+    }
+
+    /* 重なり。字の行・押しどころ（文の中を流れるリンクは字で見る）・絵 */
+    const atoms = texts.map((t) => ({ el: t.el, rects: t.ink, kind: "字", pin: pinnedOf(t.el) }));
+    for (const e of root.querySelectorAll("button, input, textarea, select, summary, a[href]")) {
+      if (!shown(e) || closedDialog(e) || folded(e) || alpha(e) < 0.05) continue;
+      if (e.tagName === "A" && getComputedStyle(e).display === "inline") continue;
+      atoms.push({ el: e, rects: [e.getBoundingClientRect()], kind: "押すところ", pin: pinnedOf(e) });
+    }
+    for (const e of root.querySelectorAll("img, picture, canvas, video, svg")) {
+      if (inHelp(e) || closedDialog(e) || folded(e) || e.closest("button, a, summary, label") || e.parentElement?.closest("svg") || alpha(e) < 0.05) continue;
+      const r = e.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4) continue;
+      atoms.push({ el: e, rects: [r], kind: "絵", pin: pinnedOf(e) });
+    }
+    const overlap = [];
+    const seenPair = new Set();
+    for (let i = 0; i < atoms.length; i++) {
+      for (let j = i + 1; j < atoms.length; j++) {
+        const a = atoms[i];
+        const b = atoms[j];
+        if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el)) continue;
+        if (a.pin !== b.pin) continue;
+        if (a.kind === "絵" && b.kind === "絵") continue;
+        const min = a.kind === "絵" || b.kind === "絵" ? 4 : 2;
+        const hit = a.rects.some((p) =>
+          b.rects.some((q) => Math.min(p.right, q.right) - Math.max(p.left, q.left) > min && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > min),
+        );
+        if (!hit) continue;
+        const key = `${name(a.el)}×${name(b.el)}`;
+        if (seenPair.has(key)) continue;
+        seenPair.add(key);
+        overlap.push(`${a.kind}${name(a.el)}×${b.kind}${name(b.el)}`);
+      }
+    }
+
+    /* 横あふれ。はみ出している箱のうち、いちばん外側のもの（親もはみ出しているものは親だけ） */
+    const over = (e) => e.getBoundingClientRect().right > innerWidth + 1;
+    const wideBy = [...root.querySelectorAll("*")]
+      .filter((e) => !inHelp(e) && shown(e) && over(e) && !(e.parentElement && e.parentElement !== root && over(e.parentElement)))
+      .slice(0, 12)
       .map(name);
+
     const acts = [...root.querySelectorAll("button, a[href], input, textarea")].filter(shown);
     const nameless = acts
       .filter((e) => !((e.getAttribute("aria-label") || "").trim() || (e.textContent || "").trim() || e.labels?.length))
       .map(name);
-    const small = acts
-      .filter((e) => !e.closest("dialog:not([open])"))
-      .filter((e) => {
-        const r = e.getBoundingClientRect();
-        const min = e.tagName === "A" ? 24 : 44;
-        return Math.min(r.width, r.height) < min - 0.5;
-      })
-      .map((e) => `${name(e)} ${Math.round(e.getBoundingClientRect().height)}px`);
     return {
       wide: document.scrollingElement.scrollWidth > window.innerWidth,
+      wideBy,
       clipped,
+      overlap,
       nameless,
-      small,
       help: !!document.querySelector("button.tip-helpgo"),
-      text: [...root.childNodes].filter((n) => !(n instanceof Element && n.id === "help")).map((n) => n.textContent ?? "").join("").replace(/\s+/g, ""),
+      text: [...root.childNodes]
+        .filter((n) => !(n instanceof Element && n.id === "help"))
+        .map((n) => n.textContent ?? "")
+        .join("")
+        .replace(/\s+/g, ""),
     };
+  }, rootSel);
+
+/**
+ * 押しどころの当たりを、**島の物差し**（`tools/sprites/hitbox.mjs` の `measure`）で測る。48px 未満を挙げる。
+ * 閉じた畳み（面の中だけ）は開いて測り、測ったら閉じ直して上へ戻す（面を測る前の形に戻す）。
+ * 画面の端で止まった向きが足りないものは、小さいとは言わず「測れず」に分ける（実寸ではない）
+ */
+async function hits(page, sel = HIT_SEL) {
+  const opened = await page.evaluate(() => {
+    let k = 0;
+    for (const d of document.querySelectorAll(".tip-page details:not([open])")) {
+      if (d.closest("#help")) continue;
+      d.dataset.tipShotFold = "1";
+      d.open = true;
+      k++;
+    }
+    return k;
   });
+  if (opened) await page.waitForTimeout(250);
+  const m = await measure(page, { sel, min: TAP_MIN });
+  await page.evaluate(() => {
+    for (const d of document.querySelectorAll("details[data-tip-shot-fold]")) {
+      d.open = false;
+      delete d.dataset.tipShotFold;
+    }
+    window.scrollTo(0, 0);
+  });
+  const small = [];
+  const blind = m.skipped.map((x) => `${x.c}「${x.t}」${x.why}`);
+  for (const r of m.rows) {
+    if (!r.small) continue;
+    const shortW = Math.round(r.hit[0]) < TAP_MIN;
+    const shortH = Math.round(r.hit[1]) < TAP_MIN;
+    if ((shortW && r.edge[0]) || (shortH && r.edge[1])) blind.push(`${r.c}「${r.t}」画面の端で止まった（${r.hit.join("×")}）`);
+    else small.push(`${r.c}「${r.t}」${r.hit.join("×")}`);
+  }
+  return { n: m.rows.length, small, blind };
+}
+
+/** 段ごと・幅ごとの数（頭の表）。`summary.md`・`screens.json` に書く */
+const MATRIX = [];
 
 /** 紙の頭から安心の案内の終わりまでを撮る。帯は撮るときだけ紙の中に置く */
 async function stateShot(page, name, tag) {
@@ -587,27 +801,45 @@ async function stateShot(page, name, tag) {
 
 /** 段1つぶんの数え。`want` は道のりのいまの字（無ければ ""）と、面に在ってほしい字 */
 async function seeState(page, tag, name, { now, done = null, has = [], hasNot = [] }) {
+  /* 書体が揃ってから数える（字の幅で切れと重なりが動く） */
+  await page.evaluate(() => document.fonts?.ready).catch(() => null);
   const r = await ROUTE_NOW(page);
   const s = await inspect(page);
+  const errs = newErrors(page);
   const miss = has.filter((w) => !s.text.includes(w.replace(/\s+/g, "")));
   const extra = hasNot.filter((w) => s.text.includes(w.replace(/\s+/g, "")));
+  await stateShot(page, name, tag);
+  const h = await hits(page);
+  MATRIX.push({
+    w: tag,
+    state: name,
+    wide: s.wide ? 1 : 0,
+    clip: s.clipped.length,
+    small: h.small.length,
+    overlap: s.overlap.length,
+    errors: errs.length,
+    taps: h.n,
+    blind: h.blind.length,
+    detail: { wideBy: s.wideBy, clipped: s.clipped, small: h.small, overlap: s.overlap, errors: errs, blind: h.blind },
+  });
   check(
-    `${tag} 段「${name}」: 道のりは「${now || "なし"}」${done === null ? "" : `・済み ${done}`}・字・はみ出し・切れ・名前・大きさ・困ったとき`,
-    r.now === now && (done === null || r.done === done) && !miss.length && !extra.length && !s.wide && !s.clipped.length && !s.nameless.length && !s.small.length && s.help,
+    `${tag} 段「${name}」: 道のりは「${now || "なし"}」${done === null ? "" : `・済み ${done}`}・字・はみ出し・切れ・重なり・名前・押しどころ ${TAP_MIN}px・例外・困ったとき`,
+    r.now === now && (done === null || r.done === done) && !miss.length && !extra.length && !s.wide && !s.clipped.length && !s.overlap.length && !s.nameless.length && !h.small.length && !errs.length && s.help,
     [
       `道のり「${r.now}」済み${r.done}`,
       miss.length ? `無い字 [${miss.join(" / ")}]` : "",
       extra.length ? `出てはいけない字 [${extra.join(" / ")}]` : "",
-      s.wide ? "横にはみ出す" : "",
+      s.wide ? `横にはみ出す [${s.wideBy.join(", ")}]` : "",
       s.clipped.length ? `切れ [${s.clipped.join(", ")}]` : "",
+      s.overlap.length ? `重なり [${s.overlap.join(", ")}]` : "",
       s.nameless.length ? `名前が無い [${s.nameless.join(", ")}]` : "",
-      s.small.length ? `小さい [${s.small.join(", ")}]` : "",
+      h.small.length ? `${TAP_MIN}px 未満 [${h.small.join(", ")}]` : "",
+      errs.length ? `例外 [${errs.join(" / ")}]` : "",
       s.help ? "" : "困ったときが無い",
     ]
       .filter(Boolean)
       .join("・"),
   );
-  await stateShot(page, name, tag);
 }
 
 const ME_NO_CHANNEL = { uid: "fakeuid0001", name: TEST_NAME, channelId: null, photo: null, channelPhoto: null, nickname: null, showName: true, showPhoto: false, admin: false };
@@ -640,7 +872,7 @@ async function states(browser, base, v) {
   }
   /* 入っていない（あらまし・使える金額・払いかた・安心の案内） */
   {
-    const { ctx, page } = await go({ signedIn: false });
+    const { ctx, page } = await go({ signedIn: false, googleDown: true });
     await page.locator(".tip-facts dd", { hasText: "100円" }).first().waitFor({ timeout: 15000 });
     await seeState(page, t, "signedout", {
       now: "ログイン",
@@ -830,6 +1062,37 @@ async function states(browser, base, v) {
     /* 1件開いて撮る（中身の読める大きさ） */
     await page.locator("dialog.tip-help .th-first .th-one summary").first().click().catch(() => {});
     if (!DRILL_MODE) await page.screenshot({ path: join(OUT, `state-help-open-${t}.png`) });
+    /* 開いた1枚の中も、段と同じ5つを数える（困りごとは畳みを全部開いて、中のリンクまで測る） */
+    {
+      await page.evaluate(() => document.fonts?.ready).catch(() => null);
+      const d = await inspect(page, "dialog.tip-help[open]");
+      const errs = newErrors(page);
+      const hd = await hits(page, 'dialog.tip-help[open] :is(a[href],button,[role="button"],input,select,textarea,summary,label)');
+      MATRIX.push({
+        w: t,
+        state: "help",
+        wide: d.wide ? 1 : 0,
+        clip: d.clipped.length,
+        small: hd.small.length,
+        overlap: d.overlap.length,
+        errors: errs.length,
+        taps: hd.n,
+        blind: hd.blind.length,
+        detail: { wideBy: d.wideBy, clipped: d.clipped, small: hd.small, overlap: d.overlap, errors: errs, blind: hd.blind },
+      });
+      check(
+        `${t} 困ったときはこちら（開いた中）: はみ出し・切れ・重なり・押しどころ ${TAP_MIN}px・例外（押しどころ ${hd.n}）`,
+        !d.wide && !d.clipped.length && !d.overlap.length && !hd.small.length && !errs.length && hd.n > 0,
+        [
+          d.clipped.length ? `切れ [${d.clipped.slice(0, 8).join(", ")}]` : "",
+          d.overlap.length ? `重なり [${d.overlap.slice(0, 8).join(", ")}]` : "",
+          hd.small.length ? `${TAP_MIN}px 未満 ${hd.small.length} [${hd.small.slice(0, 8).join(", ")}]` : "",
+          errs.length ? `例外 [${errs.join(" / ")}]` : "",
+        ]
+          .filter(Boolean)
+          .join("・"),
+      );
+    }
     await page.locator("button.th-x").click();
     const after = await page.evaluate(() => ({
       open: !!document.querySelector("dialog.tip-help")?.open,
@@ -915,6 +1178,68 @@ async function keysOnly(browser, base, v) {
   await page.waitForTimeout(200);
   const out = await page.evaluate(() => ({ open: !!document.querySelector("dialog.tip-help")?.open, back: document.activeElement?.matches("button.tip-helpgo"), slip: !!document.querySelector(".tip-slip") }));
   check(`${t} キーボードだけ: 困ったときを Enter で開き Esc で閉じる・閉じたら元のボタンへ・紙はそのまま`, inD && !out.open && out.back && out.slip, JSON.stringify({ inD, ...out }));
+  await ctx.close();
+  await askByKeys(browser, base, v);
+}
+
+/**
+ * Tab で足もとまで送っても、**聞く欄（`#help`）を焦点の後ろに差し込まない**（#1480）。
+ * 前は Tab で画面が送られると目印が近づいて欄が出ていて、焦点より上に押しどころが入り、Tab の順から抜けていた
+ * （`tools/sprites/reachkeys.mjs` の「じゅんばん」が読み込みの速さしだいで出たり出なかったりした元）。
+ *
+ * - 開いた時点で欄がもう出ている（面が短い）なら: Tab の順で、欄の押しどころが足もとより先に来る
+ * - 出ていないなら: 入口（`.tip-ask-open`。焦点が来たときだけ見える）で止まり、足もとまで送っても欄は出ない。
+ *   入口に戻って Enter を押すと、欄が出て中の欄に入る
+ */
+async function askByKeys(browser, base, v) {
+  const t = v.tag;
+  const { ctx, page } = await room(browser, base, v, {});
+  await page.goto("/tip");
+  await page.evaluate((k) => sessionStorage.removeItem(k), DRAFT);
+  await until(page, (x) => x.form);
+  await page.waitForTimeout(800);
+  const pre = await page.evaluate(() => !!document.querySelector("#help"));
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+    document.activeElement?.blur();
+  });
+  const kinds = [];
+  for (let i = 0; i < 90; i++) {
+    await page.keyboard.press("Tab");
+    const k = await page.evaluate(() => {
+      const e = document.activeElement;
+      if (!e || e === document.body) return "外";
+      if (e.matches(".tip-ask-open")) return "入口";
+      if (e.closest("#help")) return "欄";
+      if (e.closest("footer")) return "足もと";
+      return "";
+    });
+    if (k && kinds[kinds.length - 1] !== k) kinds.push(k);
+    if (k === "足もと" || k === "外") break;
+  }
+  if (pre) {
+    check(`${t} キーボードだけ: 開いたときから出ている聞く欄は、足もとより先に Tab で来る`, kinds.indexOf("欄") >= 0 && kinds.indexOf("欄") < kinds.indexOf("足もと"), kinds.join(" → "));
+    await ctx.close();
+    return;
+  }
+  /* 足もとまで送った。前の作りなら、ここで欄が焦点の後ろに出ていた */
+  await page.waitForTimeout(1500);
+  const behind = await page.evaluate(() => !!document.querySelector("#help"));
+  await page.keyboard.press("Shift+Tab");
+  const open = await page.evaluate(() => {
+    const e = document.activeElement;
+    const r = e?.getBoundingClientRect();
+    return { on: !!e?.matches(".tip-ask-open"), h: r ? Math.round(r.height) : 0, op: e ? getComputedStyle(e).opacity : "" };
+  });
+  await page.keyboard.press("Enter");
+  await page.locator("#help").waitFor({ timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(500);
+  const after = await page.evaluate(() => ({ help: !!document.querySelector("#help"), inside: !!document.querySelector("#help")?.contains(document.activeElement) }));
+  check(
+    `${t} キーボードだけ: 足もとまで Tab で送っても聞く欄を後ろに差し込まない・入口は焦点が来たら見えて ${TAP_MIN}px 以上・Enter で欄が出て中に入る`,
+    kinds.indexOf("入口") >= 0 && kinds.indexOf("入口") < kinds.indexOf("足もと") && !behind && open.on && open.h >= TAP_MIN && open.op === "1" && after.help && after.inside,
+    JSON.stringify({ kinds: kinds.join("→"), behind, ...open, ...after }),
+  );
   await ctx.close();
 }
 
@@ -1064,6 +1389,60 @@ async function stillness(browser, base, v) {
         rows.map((x) => `${x.view} ${x.r.length}`).join("・"),
       );
     }
+  }
+}
+
+/**
+ * 全画面の確かめの**対照**（`docs/island-standards.md` §15）。金額の紙に、外れたものを1つずつ仕込んで、
+ * 5つの数えかたがそれぞれ名前で挙げるか、**挙げてはいけないもの**（60px のボタン・離れた字）を挙げないかを見る。
+ * 1つでも外れたら、本物の段の数を1つも出さずに 2 で落ちる（数える道具が当たっていない日の 0 を読ませない）
+ */
+async function selfCheck(browser, base) {
+  const { ctx, page } = await room(browser, base, SWEEP[0] ?? VIEWS[0], {});
+  try {
+    await page.goto("/tip");
+    await page.evaluate((k) => sessionStorage.removeItem(k), DRAFT);
+    await until(page, (x) => x.form);
+    await page.waitForTimeout(400);
+    newErrors(page);
+    await page.evaluate(() => {
+      const root = document.querySelector(".tip-page");
+      const box = document.createElement("div");
+      box.innerHTML =
+        '<div class="probe-clip" style="width:60px;overflow:hidden;white-space:nowrap"><span>きれるきれるきれるきれる</span></div>' +
+        '<button class="probe-small" style="all:unset;display:block;width:40px;height:40px">小</button>' +
+        '<button class="probe-big" style="all:unset;display:block;width:60px;height:60px;margin-top:20px">大</button>' +
+        '<div style="position:relative;height:60px"><span class="probe-over" style="position:absolute;left:0;top:0">かさなる字</span>' +
+        '<span class="probe-over" style="position:absolute;left:6px;top:3px">かさなる字</span>' +
+        '<span class="probe-apart" style="position:absolute;left:0;top:30px">はなれた字</span>' +
+        '<span class="probe-apart" style="position:absolute;left:160px;top:30px">はなれた字</span></div>';
+      root.appendChild(box);
+      const wide = document.createElement("div");
+      wide.className = "probe-wide";
+      wide.style.cssText = "width:3000px;height:2px";
+      root.appendChild(wide);
+      setTimeout(() => {
+        throw new Error("tip-screens-probe");
+      }, 0);
+    });
+    await page.waitForTimeout(300);
+    const s = await inspect(page);
+    const h = await hits(page);
+    const e = newErrors(page);
+    const has = (list, k) => list.some((x) => x.includes(k));
+    const legs = [
+      ["横あふれ: 3000px の箱を挙げる", s.wide && has(s.wideBy, "probe-wide")],
+      ["字の切れ: 60px の箱に隠れた字を挙げる", has(s.clipped, "probe-clip")],
+      [`押しどころ: 40px を ${TAP_MIN}px 未満に挙げる`, has(h.small, "probe-small")],
+      ["押しどころ: 60px は挙げない", !has(h.small, "probe-big") && !has(h.blind, "probe-big")],
+      ["重なり: 6px ずれて重なった字を挙げる", has(s.overlap, "probe-over")],
+      ["重なり: 離れた字は挙げない", !has(s.overlap, "probe-apart")],
+      ["JS の例外: 投げた1つを数える", has(e, "tip-screens-probe")],
+    ];
+    for (const [n, ok] of legs) check(`対照 ${n}`, ok);
+    return legs.every(([, ok]) => ok);
+  } finally {
+    await ctx.close();
   }
 }
 
@@ -1253,7 +1632,14 @@ async function main() {
       }
     }
     /* 面の段ごと・キーボードだけ・文字の板・動きを減らす設定（#1478・#1480） */
-    for (const v of runs("states") ? VIEWS : []) {
+    if (runs("states")) {
+      console.log("\n# 全画面の確かめの対照");
+      if (!(await selfCheck(browser, srv.base))) {
+        console.log("対照が外れた（数える道具が当たっていない）。段の数は出さない");
+        return 2;
+      }
+    }
+    for (const v of runs("states") ? SWEEP : []) {
       console.log(`\n# 段ごと ${v.tag}px`);
       await states(browser, srv.base, v);
     }
@@ -1269,13 +1655,99 @@ async function main() {
       console.log("\n# 動きを減らす設定");
       for (const v of VIEWS) await stillness(browser, srv.base, v);
     }
+    if (runs("states")) await sheets(browser);
   } finally {
     await browser.close();
     srv.close();
   }
   const bad = rows.filter((r) => !r.ok).length;
   console.log(`\n通った ${rows.length - bad} / 落ちた ${bad}（絵: ${OUT}）`);
+  writeMatrix(bad);
   return bad ? 1 : 0;
+}
+
+/**
+ * 幅ごとの一覧の絵（`sheet-<幅>.jpg`。段の絵を縮めて並べる。PR で一目で見る用）。段の絵（`state-*.png`）は撮ったまま残す
+ */
+async function sheets(browser) {
+  if (DRILL_MODE) return;
+  const srv = await serve(OUT);
+  try {
+    for (const v of SWEEP) {
+      const names = [...new Set(MATRIX.filter((r) => r.w === v.tag && r.state !== "help").map((r) => r.state))];
+      if (!names.length) continue;
+      const thumb = v.viewport.width <= 430 ? 200 : 300;
+      const figs = names.map((n) => `<figure><figcaption>${n}</figcaption><img src="/state-${n}-${v.tag}.png"></figure>`).join("");
+      writeFileSync(
+        join(OUT, `sheet-${v.tag}.html`),
+        `<!doctype html><meta charset="utf-8"><style>body{margin:12px;background:#ddd;font:13px sans-serif}` +
+          `.g{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}figure{margin:0;width:${thumb}px;background:#fff;padding:4px}` +
+          `img{width:100%;display:block}figcaption{padding:2px 0 4px}</style><h1>${v.tag}px</h1><div class="g">${figs}</div>`,
+      );
+      const ctx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+      const p = await ctx.newPage();
+      await p.goto(`${srv.base}/sheet-${v.tag}.html`, { waitUntil: "load" });
+      await p.screenshot({ path: join(OUT, `sheet-${v.tag}.jpg`), fullPage: true, type: "jpeg", quality: 72 });
+      await ctx.close();
+    }
+  } finally {
+    srv.close();
+  }
+}
+
+/**
+ * 段 × 幅の表（`summary.md`・`screens.json`・job summary）。セルは「○」か、0 でない数だけ
+ * （横=横あふれ・切=字の切れ・小=48px 未満・重=重なり・例=JS の例外）。下に、外れたものの名前を幅ごとに
+ */
+function writeMatrix(bad) {
+  if (!MATRIX.length) return;
+  const widths = [...new Set(MATRIX.map((r) => r.w))];
+  const names = [...new Set(MATRIX.map((r) => r.state))];
+  const KEYS = [["wide", "横"], ["clip", "切"], ["small", "小"], ["overlap", "重"], ["errors", "例"]];
+  const cell = (r) => (r ? KEYS.filter(([k]) => r[k]).map(([k, l]) => `${l}${r[k]}`).join("・") || "○" : "—");
+  const sum = (rs, k) => rs.reduce((a, r) => a + r[k], 0);
+  const L = [];
+  const states = names.filter((n) => n !== "help").length;
+  L.push(`## 応援所の全画面の確かめ — 段 ${states}＋困ったときはこちら × 幅 ${widths.length}（${widths.join("・")}px）`);
+  L.push("");
+  L.push(
+    `見た面 ${MATRIX.length}・押しどころ ${sum(MATRIX, "taps")}（測れず ${sum(MATRIX, "blind")}）。` +
+      `横あふれ ${sum(MATRIX, "wide")}面・字の切れ ${sum(MATRIX, "clip")}・${TAP_MIN}px 未満 ${sum(MATRIX, "small")}・重なり ${sum(MATRIX, "overlap")}・JS の例外 ${sum(MATRIX, "errors")}。` +
+      `道具の確かめ全体: 通った ${rows.length - bad} / 落ちた ${bad}`,
+  );
+  L.push("", "横=横あふれ・切=字の切れ・小=48px 未満の押しどころ・重=重なり・例=JS の例外", "");
+  L.push(`| 段 | ${widths.join(" | ")} |`, `| --- | ${widths.map(() => "---").join(" | ")} |`);
+  for (const n of names) L.push(`| ${n} | ${widths.map((w) => cell(MATRIX.find((r) => r.w === w && r.state === n))).join(" | ")} |`);
+  L.push(
+    `| **計** | ${widths
+      .map((w) => {
+        const rs = MATRIX.filter((r) => r.w === w);
+        return KEYS.map(([k, l]) => `${l}${sum(rs, k)}`).join("・");
+      })
+      .join(" | ")} |`,
+  );
+  const off = MATRIX.filter((r) => KEYS.some(([k]) => r[k]) || r.blind);
+  if (off.length) {
+    L.push("", "<details><summary>外れたもの・測れなかったもの</summary>", "");
+    for (const r of off) {
+      const d = r.detail;
+      const parts = [
+        d.wideBy.length && r.wide ? `横 [${d.wideBy.join(", ")}]` : "",
+        d.clipped.length ? `切 [${d.clipped.join(", ")}]` : "",
+        d.small.length ? `小 [${d.small.join(", ")}]` : "",
+        d.overlap.length ? `重 [${d.overlap.join(", ")}]` : "",
+        d.errors.length ? `例 [${d.errors.join(" / ")}]` : "",
+        d.blind.length ? `測れず [${d.blind.join(", ")}]` : "",
+      ].filter(Boolean);
+      L.push(`- ${r.w} ${r.state}: ${parts.join("・")}`);
+    }
+    L.push("", "</details>");
+  }
+  const md = L.join("\n") + "\n";
+  writeFileSync(join(OUT, "summary.md"), md);
+  writeFileSync(join(OUT, "screens.json"), JSON.stringify(MATRIX, null, 1) + "\n");
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
+  console.log(`\n${md}`);
 }
 
 /* ---------------------------------------------------------------- 対照（--drill。#1477） */

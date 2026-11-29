@@ -69,11 +69,23 @@ export const DEVICE_NAME: Record<Exclude<keyof HelpSteps, "all">, string> = {
 export type HelpWhere = { at: TipAt; view?: BackView; fix?: LinkWhy | "none" };
 
 /**
+ * アプリの中の画面（LINE・Instagram・X）で開いた人に、**その件が段に合うなら、いちばん先に出す**件の鍵。
+ * アプリの中では Google がログインを断ることがあり、入口とログインの段で詰まる理由のほとんどがそれになる。
+ * 端末別の動画（#1480）で LINE の真似から開いたとき、「この画面で多いこと」の5件にこの件が入っていなかった。
+ * 鍵は `content/tip-help.ts` に在るか、`site/selftest/tipback_selftest.mjs` が突き合わせる
+ */
+export const IN_APP_FIRST = ["o-inapp"] as const;
+
+/** アプリの中の画面か（`lib/ask.ts` の手がかりの字）。件の問いが名指す3つ（LINE・X・Instagram）だけにする */
+export const IN_APP_BROWSERS = ["line", "instagram", "x"] as const;
+
+/**
  * いまの段で先に出す件。**`at` に今の段がある件を、今の段が前に書いてあるものから**並べる（1つ目がいちばん先）。
+ * `inApp` のときは、段に合う `IN_APP_FIRST` の件を、ほかより先に置く。
  * 戻ってきた紙は字（`views`）、結べなかった紙は理由（`fixes`）が合う件だけ。
  * 最終確認の紙では、支払いの画面（`stripe`）の件も後ろに足す（押した先で困ることなので）。
  */
-export function firstFor(book: HelpBook, w: HelpWhere, n = 5): HelpItem[] {
+export function firstFor(book: HelpBook, w: HelpWhere, n = 5, { inApp = false }: { inApp?: boolean } = {}): HelpItem[] {
   const ats: TipAt[] = w.at === "check" ? ["check", "stripe"] : [w.at];
   const fits = (h: HelpItem) => {
     if (w.at === "back" && h.views && w.view && !h.views.includes(w.view)) return false;
@@ -90,6 +102,7 @@ export function firstFor(book: HelpBook, w: HelpWhere, n = 5): HelpItem[] {
   return book.items
     .map((h, i) => ({ h, i, r: rank(h) }))
     .filter((x) => x.r >= 0 && fits(x.h))
+    .map((x) => (inApp && (IN_APP_FIRST as readonly string[]).includes(x.h.id) ? { ...x, r: -1 } : x))
     .sort((a, b) => a.r - b.r || a.i - b.i)
     .slice(0, n)
     .map((x) => x.h);

@@ -2,11 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/ui/IconCore";
+import { envOfThisDevice } from "@/lib/ask";
 import type { TipAt } from "./route";
 import {
   ASK_DOORS,
   DEVICE_NAME,
   HELP_PAGES,
+  IN_APP_BROWSERS,
   firstFor,
   loadHelpBook,
   type HelpBook,
@@ -144,7 +146,9 @@ function hereOf(w: HelpWhere): string | null {
  * 外にも出してあるのは、件の表（#1484）を当てた形を、面に入れる前に描いて見るため
  */
 export function HelpBookView({ book, where }: { book: HelpBook; where: HelpWhere }) {
-  const first = firstFor(book, where);
+  /* 件の表は開いてから届くので、ここは画面の上でしか描かれない（UA を読んでも、書き出しの HTML と食い違わない） */
+  const inApp = (IN_APP_BROWSERS as readonly string[]).includes(envOfThisDevice().browser);
+  const first = firstFor(book, where, 5, { inApp });
   return (
     <>
       {first.length > 0 && (

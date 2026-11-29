@@ -114,6 +114,12 @@ export default function TipFrame({
  * **近づいたときに取りに行く**: 下まで送ってきた（目印が画面の 600px 手前に入った）・聞く先の入口を押した・
  * `#help` で来た、のどれか。掲示板の部品とその字（書体の束）を、面を開いただけの人に運ばない。
  * `#help` で来た人は、出たあとに `HashJump` が送る。入口を押したときは、出てから送った先の最初の欄に入る。
+ *
+ * **Tab で送ってきたときは、近づいただけでは取りに行かない**（#1480）。Tab で足もとへ進むと画面が送られて目印が近づき、
+ * 聞く欄の押しどころが**焦点より上に**あとから入っていた。焦点はもう先にいるので、その人の Tab の順から欄が抜け、
+ * 一周したときだけ上へ飛び戻って現れる（`tools/sprites/reachkeys.mjs` の「じゅんばん」が、読み込みの速さしだいで
+ * 出たり出なかったりしたのはこれ）。だから Tab の人には、同じ場所に**焦点が来たときだけ見える入口**（`.tip-ask-open`）を置き、
+ * 押したら出して最初の欄に入る。指・マウス・矢印キーで送った人は、前と同じく近づいたら出す
  */
 function TipAskSlot({
   at,
@@ -131,7 +137,14 @@ function TipAskSlot({
 }) {
   const [Help, setHelp] = useState<ComponentType<{ screen?: ReturnType<typeof askScreenOf>; error?: string }> | null>(null);
   const [want, setWant] = useState(false);
+  /** Tab の人が入口を押した（出たら、聞く欄の最初の欄に入る） */
+  const [self, setSelf] = useState<string | null>(null);
   const near = useRef<HTMLDivElement>(null);
+  /** いちばん新しい操作が Tab か（Tab で送られた画面では、近づいても取りに行かない） */
+  const byTab = useRef(false);
+  /** 目印がいま近くにあるか（Tab のあいだに近づいて、そのあと指や矢印で動いた人に出すため） */
+  const inView = useRef(false);
+  const goTo = to ?? self;
   /* 近づいたか */
   useEffect(() => {
     if (want) return;
@@ -139,13 +152,39 @@ function TipAskSlot({
     if (!watch) return;
     const el = near.current;
     if (!el || typeof IntersectionObserver === "undefined") return setWant(true);
-    const io = new IntersectionObserver((rows) => rows.some((r) => r.isIntersecting) && setWant(true), { rootMargin: "600px 0px" });
+    const io = new IntersectionObserver(
+      (rows) => {
+        inView.current = rows.some((r) => r.isIntersecting);
+        if (inView.current && !byTab.current) setWant(true);
+      },
+      { rootMargin: "600px 0px" },
+    );
     io.observe(el);
-    return () => io.disconnect();
+    /* Tab 以外で動いたら「Tab で送られた」を解き、目印が近くにあればそこで出す */
+    const moved = () => {
+      byTab.current = false;
+      if (inView.current) setWant(true);
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Tab") byTab.current = true;
+      else if (!["Shift", "Control", "Alt", "Meta", "Enter"].includes(e.key)) moved();
+    };
+    const opts = { capture: true, passive: true } as const;
+    addEventListener("keydown", key, true);
+    addEventListener("pointerdown", moved, opts);
+    addEventListener("wheel", moved, opts);
+    addEventListener("touchmove", moved, opts);
+    return () => {
+      io.disconnect();
+      removeEventListener("keydown", key, true);
+      removeEventListener("pointerdown", moved, opts);
+      removeEventListener("wheel", moved, opts);
+      removeEventListener("touchmove", moved, opts);
+    };
   }, [want, watch]);
   useEffect(() => {
-    if (to) setWant(true);
-  }, [to]);
+    if (goTo) setWant(true);
+  }, [goTo]);
   useEffect(() => {
     if (!want || Help) return;
     let alive = true;
@@ -160,18 +199,27 @@ function TipAskSlot({
   }, [want, Help]);
   /* 入口を押した: 出てから、送った先の最初の欄に入る */
   useEffect(() => {
-    if (!to || !Help) return;
+    if (!goTo || !Help) return;
     const raf = requestAnimationFrame(() => {
-      const el = document.querySelector<HTMLElement>(to);
+      const el = document.querySelector<HTMLElement>(goTo);
       if (el) {
         el.scrollIntoView({ block: "start" });
         el.querySelector<HTMLElement>("textarea, input:not([type=hidden]):not([tabindex='-1'])")?.focus({ preventScroll: true });
       }
-      onArrived();
+      if (to) onArrived();
+      else setSelf(null);
     });
     return () => cancelAnimationFrame(raf);
-  }, [to, Help, onArrived]);
-  return Help ? <Help screen={askScreenOf(at)} error={err} /> : <div ref={near} className="tip-ask-mark" aria-hidden />;
+  }, [goTo, to, Help, onArrived]);
+  if (Help) return <Help screen={askScreenOf(at)} error={err} />;
+  return (
+    <div className="tip-ask-slot">
+      <div ref={near} className="tip-ask-mark" aria-hidden />
+      <button type="button" className="tip-ask-open" onClick={() => setSelf("#help")}>
+        質問する欄を出す（みんなの質問・運営にだけ聞く）
+      </button>
+    </div>
+  );
 }
 
 /* ---------------------------------------------------------------- 道のり */
