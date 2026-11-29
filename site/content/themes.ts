@@ -536,9 +536,9 @@ const THEME_ROWS: Omit<Theme, "href">[] = [
   {
     /* 応援所の使いかたの質問（#1480。決定の記録 0027）。PayPay の払いかた・ログインのしかた・
        金額の変えかた・表示の意味を**公開の付箋で**聞いて、あやとの返事が溜まり、次の人も読める。
-       面は応援所の「困ったとき」（`components/live/TipHelp.tsx`。`id="help"`）。
-       **`at: "help"` はまだ書かない**——応援所の面（`app/tip/`）が `<TipHelp />` を組み込んだ回に足す
-       （欄の無い `#` を指すと、押した人が面の頭に落ちる。`selftest/notedest_selftest.mjs` が止める）。
+       面は応援所の「困ったとき」（`components/live/TipHelp.tsx`。`id="help"`）。応援所の面がどの紙でもいちばん下に
+       組み込んだ（`components/tip/TipFrame.tsx` の `TipAskSlot`。#1478）ので、`at: "help"` で着く
+       （欄の無い `#` を指すと、押した人が面の頭に落ちる。`selftest/notedest_selftest.mjs` が部品の中まで錨を探して止める）。
 
        **お金・アカウント・返金・メールアドレスの話は、ここに貼らせない。** 口がメールと電話番号を
        断り（公開の付箋すべて）、画面が「あやとにだけ送る」（非公開の付箋）へ渡す。
@@ -549,6 +549,7 @@ const THEME_ROWS: Omit<Theme, "href">[] = [
     name: "応援所の使いかた",
     group: OTHER_GROUP,
     page: "/tip",
+    at: "help",
     lead: "応援所の使いかたで、分からないこと。",
     placeholder: "例）PayPay で払うとき、どこを押せばいい？",
     noPic: true,

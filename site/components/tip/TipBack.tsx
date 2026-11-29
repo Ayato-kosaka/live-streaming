@@ -3,11 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth";
-import { Gull } from "@/components/island/Guide";
 import Phrase from "@/components/ui/Phrase";
 import { TIP_NAME } from "@/content/tip";
 import { askTipStatus, followTip, settled, sleep, type BackView } from "./back";
 import { keepDraft } from "./api";
+import TipFrame from "./TipFrame";
+import { mark } from "./mark";
 
 /**
  * 紙ごとの字。**この4つ（と、払われていなかったときの1つ）だけを、この紙で言う**（#1469 の決め）。
@@ -22,8 +23,11 @@ export const SAY: Record<BackView, string[]> = {
 };
 
 /**
- * 戻ってきた紙の見た目だけ（決めるのは `TipBack`）。**どの紙も同じ背**: カモメの吹き出しと、下の押しどころの段。
+ * 戻ってきた紙の見た目だけ（決めるのは `TipBack`）。**どの紙も同じ背**: 配送の絵・字・下の押しどころの段。
  * 字が替わっても下が跳ねないように、押しどころの段は押しどころが無い紙でも同じ背を取る（`tip.css`）。
+ *
+ * **絵は字のあとを追うだけ。** 届いたかは口の答え（`view`）で決まっていて、絵の動きの終わりで何かを決めることはない
+ * （あやと #1469「単なるアニメーションの終了をもって、決済完了やお届け完了と判定しないでください」）。
  */
 export function TipBackView({
   view,
@@ -38,14 +42,11 @@ export function TipBackView({
   const wait = view === "checking" || view === "processing";
   return (
     <section className="panel paper tip-paper tip-done" aria-busy={wait || asking ? "true" : undefined} data-view={view}>
-      <div className="gsay tip-say">
-        <span className="gsay-bird">
-          <Gull size={56} />
-        </span>
-        <p className="gsay-bubble" role="status" aria-live="polite">
-          <Phrase parts={SAY[view]} />
-        </p>
-      </div>
+      <h2>お届けのようす</h2>
+      <TipTrip view={view} />
+      <p className="tip-done-say" role="status" aria-live="polite">
+        <Phrase parts={SAY[view]} />
+      </p>
       <div className="tip-done-go">
         {wait ? (
           /* 答えを待つあいだは、押しどころの形の薄い板（`docs/island-design.md` 4章「読み込み中」）。
@@ -83,6 +84,87 @@ export function TipBackView({
   );
 }
 
+/** 配送の絵に使う絵。戻ってきた紙が出たら、まだ出ていない場面の絵も先に取っておく（場面が替わったときに抜けない） */
+const TRIP_ART = [
+  "bird-receive",
+  "bird-pack",
+  "bird-fly",
+  "bird-deliver",
+  "pipo-sit",
+  "pipo-hug",
+  "pipo-cheer",
+  "parcel",
+] as const;
+const art = (n: (typeof TRIP_ART)[number]) => `/tip/${n}.webp`;
+
+/**
+ * 配送の絵。**受け取る → 荷物に詰める → 抱えて飛ぶ → ピポに届く → ピポが喜ぶ**を、口の答えごとの場面で見せる。
+ *
+ * | 紙 | 場面 |
+ * | --- | --- |
+ * | 確認しています | 案内鳥が受け付けで待つ（ゆっくり揺れる） |
+ * | お届けしています | 荷物に詰めて、抱えて飛ぶ（飛んでいるあいだ、ゆっくり揺れる） |
+ * | 届きました | ピポの前に降りて渡す → ピポが抱える → 喜ぶ。荷物はピポの横に置かれ、鳥は手ぶらで立つ（約1.5秒で止まる） |
+ * | 確かめられない | 荷物を置いたまま待つ（動かない） |
+ * | 完了していません | 案内鳥だけ（荷物は無い。動かない） |
+ *
+ * 動きは CSS だけで、**止まったときの形が最後の場面**になるように書いてある（`tip.css` の `.tip-trip`）。
+ * 動きを減らす設定では動かさず、最後の場面だけを出す。絵は読み上げない（字が同じことを言う）。
+ */
+function TipTrip({ view }: { view: BackView }) {
+  useEffect(() => {
+    const t = setTimeout(() => {
+      for (const n of TRIP_ART) {
+        const i = new Image();
+        i.src = art(n);
+      }
+    }, 400);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div className="tip-trip" data-view={view} aria-hidden>
+      <span className="tt-ground" />
+      {view === "checking" && (
+        <>
+          <img className="tt-bird tt-receive tt-bob" src={art("bird-receive")} alt="" width={278} height={284} />
+          <img className="tt-pipo tt-sit" src={art("pipo-sit")} alt="" width={193} height={245} />
+        </>
+      )}
+      {view === "processing" && (
+        <>
+          <img className="tt-bird tt-pack" src={art("bird-pack")} alt="" width={321} height={287} />
+          <img className="tt-bird tt-fly" src={art("bird-fly")} alt="" width={331} height={268} />
+          <img className="tt-pipo tt-sit" src={art("pipo-sit")} alt="" width={193} height={245} />
+        </>
+      )}
+      {view === "recorded" && (
+        <>
+          <img className="tt-bird tt-fly-in" src={art("bird-fly")} alt="" width={331} height={268} />
+          <img className="tt-bird tt-deliver" src={art("bird-deliver")} alt="" width={299} height={286} />
+          <img className="tt-bird tt-done-bird" src={art("bird-receive")} alt="" width={278} height={284} />
+          <img className="tt-parcel tt-done-parcel" src={art("parcel")} alt="" width={241} height={270} />
+          <img className="tt-pipo tt-sit tt-sit-out" src={art("pipo-sit")} alt="" width={193} height={245} />
+          <img className="tt-pipo tt-hug" src={art("pipo-hug")} alt="" width={206} height={265} />
+          <img className="tt-pipo tt-cheer" src={art("pipo-cheer")} alt="" width={169} height={270} />
+        </>
+      )}
+      {view === "unknown" && (
+        <>
+          <img className="tt-bird tt-receive" src={art("bird-receive")} alt="" width={278} height={284} />
+          <img className="tt-parcel" src={art("parcel")} alt="" width={241} height={270} />
+          <img className="tt-pipo tt-sit" src={art("pipo-sit")} alt="" width={193} height={245} />
+        </>
+      )}
+      {view === "notpaid" && (
+        <>
+          <img className="tt-bird tt-receive" src={art("bird-receive")} alt="" width={278} height={284} />
+          <img className="tt-pipo tt-sit" src={art("pipo-sit")} alt="" width={193} height={245} />
+        </>
+      )}
+    </div>
+  );
+}
+
 /**
  * 紙が決まったときに、打ちかけをどうするか。**捨てるのは、届いたと口が答えたときだけ。**
  * お届けの途中・払われていない・確かめられないでは残す（払い直すときに打ち直させない）
@@ -109,6 +191,8 @@ export default function TipBack({ session }: { session: string }) {
   const show = useCallback((v: BackView) => {
     landed(v);
     setView(v);
+    if (v === "processing" || v === "recorded") mark("paid");
+    if (v === "recorded") mark("saved");
   }, []);
 
   /* 合言葉の取り出し口は、ログインの状態が動くたびに作り直される。作り直しで聞き直しの回を
@@ -153,5 +237,9 @@ export default function TipBack({ session }: { session: string }) {
     /* 答えが無い → 「確かめられない」のまま、また押せる */
   }, [ask, show, follow]);
 
-  return <TipBackView view={view} asking={asking} onAsk={() => void again()} />;
+  return (
+    <TipFrame at="back" view={view} err={view === "unknown" || view === "notpaid" ? `back_${view}` : undefined}>
+      <TipBackView view={view} asking={asking} onAsk={() => void again()} />
+    </TipFrame>
+  );
 }

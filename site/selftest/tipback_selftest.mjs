@@ -36,7 +36,18 @@
  *
  * **毎回いっしょに**、本物をわざと崩した写し（`BREAKS`）で自分を回し直し、狙った行が赤くなるかを見る。
  * 前の形（`done=1` だけで届いたと出す）・聞かずに届いたと出す・聞き直しの上限を外す・知らない答えを届いたことにする・
- * 字を入れ替える・呼び名を面に直に書く・打ちかけを控えない／読まない／早く捨てる・連打を止めない・合言葉を押すたびに作る、の12本。
+ * 字を入れ替える・呼び名を面に直に書く・打ちかけを控えない／読まない／早く捨てる・連打を止めない・合言葉を押すたびに作る、の12本と、
+ * 面の作り直し（#1478・#1480）で足した守りの4本（確認の紙で道のりを進めない・最終確認から届くものの断りを外す・
+ * 取り消しの条件から返金のときを外す・動きを減らす設定の塊を外す）。
+ *
+ * ## 面の作り直しで足した守り（7章。#1478・#1480）
+ *
+ * - **いまの段が道のりに出る**: 入っていない →「ログイン」、金額の紙 →「金額」、メッセージを書いた →「メッセージ」、
+ *   最終確認 →「確認」、戻ってきた紙は字ごと（`components/tip/route.ts` の `spotOf`）。どの紙にも「困ったときはこちら」
+ * - **最終確認で、払う額・届くもの（提供するサービス）・払いかた・取り消しの条件が出る**
+ * - **動きを減らす設定で、面の中は何も動かない**: `app/tip/tip.css` の `@media (prefers-reduced-motion: reduce)` が
+ *   面の中のすべて（`.tip-page *`）の動きを外し、面（`app/tip/page.tsx`）が `.tip-page` で包んでいる。
+ *   動いている数が本当に0かは、効果が走るブラウザで `tools/tip/tip_screens.mjs` が数える
  */
 
 import { spawnSync } from "node:child_process";
@@ -70,6 +81,9 @@ const DESK = "components/tip/TipDesk.tsx";
 const BACK_TSX = "components/tip/TipBack.tsx";
 const BACK_TS = "components/tip/back.ts";
 const API = "components/tip/api.ts";
+const ROUTE = "components/tip/route.ts";
+const CHECK = "components/tip/TipCheck.tsx";
+const CSS = "app/tip/tip.css";
 
 /** [名前, [[崩すファイル（site からの道）, 探す字, 置き換える字], …], 赤くなってほしい行] */
 const BREAKS = [
@@ -138,6 +152,26 @@ const BREAKS = [
     "合言葉を押すたびに作る",
     [[DESK, "attempt.current = attempt.current ?? newAttempt();", "attempt.current = newAttempt();"]],
     "答えが来ずに押し直しても、同じ合言葉を送る",
+  ],
+  [
+    "確認の紙でも道のりを金額のまま出す",
+    [[ROUTE, "return o.sending ? { now: 4, done: 4 } : { now: 3, done: 3 };", "return { now: 1, done: 1 };"]],
+    "段: 最終確認の紙 → 道のりは「確認」",
+  ],
+  [
+    "最終確認から、配信していないときは出ないことを外す",
+    [[CHECK, '"配信していないときは",\n                "出ません。",\n', ""]],
+    "最終確認に、届くもの（アラート・チャット・配信していないときは出ない・物の発送は無い）",
+  ],
+  [
+    "取り消しの条件から、返金するときを外す",
+    [[CHECK, '"確かめて返金します。"', '"確かめます。"']],
+    "最終確認に、取り消しの条件（取り消せない・返金するとき）",
+  ],
+  [
+    "動きを減らす設定の塊を外す",
+    [[CSS, "  .tip-page *,\n  .tip-page *::before,\n  .tip-page *::after {", "  .tip-nothing {"]],
+    "動きを減らす設定で、面の中の動きを全部外す（tip.css の塊と、面の .tip-page）",
   ],
 ];
 
@@ -580,6 +614,67 @@ console.log("\n# 6. 「払う」の連打（最終確認の紙）");
   const a2 = api.newAttempt();
   check("合言葉は1回ごとに違う字", a1 !== a2 && /^[A-Za-z0-9_-]{16,64}$/.test(a1), `${a1.length}字`);
   delete globalThis.window;
+}
+
+console.log("\n# 7. 面の作り直しで足した守り（段・最終確認・動きを減らす設定。#1478・#1480）");
+{
+  /** 道のりのいまの印の字と、済んだ印の数 */
+  const routeIn = (html) => ({
+    now: (html.match(/<li data-st="now" aria-current="step">[\s\S]*?<span class="tr-label">([^<]*)<\/span>/) ?? [, ""])[1],
+    done: (html.match(/<li data-st="done"/g) ?? []).length,
+  });
+  const HELP = "困ったときはこちら";
+  store.clear();
+  const out = desk({ q: "", over: { user: null, me: null } });
+  const r0 = routeIn(out.html);
+  check("段: 入っていない → 道のりは「ログイン」・入る理由と押すところを言う",
+    r0.now === "ログイン" && out.text.includes("アラートに、あなたのチャンネルの名前を出すためです") && out.text.includes("「YouTubeでログイン」を押してください"), JSON.stringify(r0));
+  const form = desk({ q: "" });
+  const r1 = routeIn(form.html);
+  check("段: 金額の紙 → 道のりは「金額」・済み1・お届けまであと4つ", r1.now === "金額" && r1.done === 1 && /あと<b>4<\/b>つ/.test(form.html), JSON.stringify(r1));
+  check("金額の紙: 案内鳥が①金額 ②メッセージ（書かなくても送れる）③「内容を確認する」を言う",
+    ["① 応援する金額を選んでください。", "② あやとへのメッセージを書いてください。", "（書かなくても送れます）", "③「内容を確認する」を押してください。"].every((w) => form.text.includes(w)), form.text.slice(0, 120));
+  check("金額の紙: 押す前に、押すと何が起きるか（まだ払われない）を言う", form.text.includes("まだお支払いはされません。") && /<button[^>]*class="bbtn tip-go"[^>]*>内容を確認する<\/button>/.test(form.html), "");
+  store.set(DRAFT_KEY, JSON.stringify({ yen: "500", message: "やあ" }));
+  const r2 = routeIn(desk({ q: "" }).html);
+  check("段: メッセージを書いた → 道のりは「メッセージ」・済み2", r2.now === "メッセージ" && r2.done === 2, JSON.stringify(r2));
+  store.set(DRAFT_KEY, JSON.stringify({ yen: "1,000", message: "島の朝ごはん" }));
+  const chk = desk({ q: "", check: true });
+  const r3 = routeIn(chk.html);
+  check("段: 最終確認の紙 → 道のりは「確認」", r3.now === "確認" && r3.done === 3, JSON.stringify(r3));
+  check("最終確認に、払う額と、届ける数と、メッセージ", chk.text.includes("払う額1,000円") && chk.text.includes("届ける1,000" + TIP_NAME) && chk.text.includes("島の朝ごはん"), chk.text.slice(0, 160));
+  check("最終確認に、届くもの（アラート・チャット・配信していないときは出ない・物の発送は無い）",
+    ["届くもの", "アラートと、配信のチャットに出ます。", "配信していないときは出ません。", "物の発送はありません。"].every((w) => chk.text.includes(w)), chk.text.slice(0, 200));
+  check("最終確認に、払いかた", chk.text.includes("払いかたクレジットカード・Apple Pay・Google Pay・Link"), "");
+  check("最終確認に、取り消しの条件（取り消せない・返金するとき）",
+    ["取り消し", "払ったあとは、取り消せない", "二重に払われたときや、島の不具合のときは、確かめて返金します。"].every((w) => chk.text.includes(w)), "");
+  check("最終確認: 押すと何が起きるか（Stripe の支払いの画面に移る）", chk.text.includes("押すと、Stripe の支払いの画面に移ります。"), "");
+  store.clear();
+  const back1 = desk({ q: "session=cs_test_route" });
+  const r4 = routeIn(back1.html);
+  check("段: 戻ってきた（確認しています）→ 道のりは「支払い」", r4.now === "支払い", JSON.stringify(r4));
+  const route = load(join(SITE, ROUTE));
+  const sp = (view) => route.spotOf("back", { view });
+  check("段: お届けしています・確かめられない →「お届け」、払われていない →「支払い」、届いた → 全部済み",
+    sp("processing").now === 5 && sp("unknown").now === 5 && sp("notpaid").now === 4 && sp("recorded").now === null && sp("recorded").done === 6,
+    JSON.stringify(["processing", "unknown", "notpaid", "recorded"].map(sp)));
+  check("どの紙にも「困ったときはこちら」（入っていない・金額・最終確認・戻ってきた紙）",
+    [out, form, chk, back1].every((d) => d.text.includes(HELP)), [out, form, chk, back1].map((d) => d.text.includes(HELP)).join(","));
+  /* 聞く先の入口の字は、困りごとの表（`content/tip-help.ts` の `TIP_HELP_ASK`）と同じ（面の束に表を入れないので2語だけ写してある） */
+  const doors = load(join(SITE, "components/tip/help.ts")).ASK_DOORS;
+  const askTable = load(join(SITE, "content/tip-help.ts")).TIP_HELP_ASK;
+  check("聞く先の入口の字が、困りごとの表の字と同じ（みんなに聞く・運営にだけ聞く）",
+    doors.length === 2 && doors.every((d) => askTable[d.key]?.go === d.go), doors.map((d) => `${d.go}/${askTable[d.key]?.go}`).join(" "));
+  check("「困ったときはこちら」は、閉じているあいだ中身を描かない（紙の字に混ざらない）",
+    [out, form, chk, back1].every((d) => /<dialog class="tip-help"[^>]*><\/dialog>/.test(d.html)), "");
+  /* 動きを減らす設定（CSS の塊が在って、面の中のすべてに当たる） */
+  const css = breakIn(join(SITE, CSS), readFileSync(join(SITE, CSS), "utf8"));
+  const block = (css.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/g) ?? []).join("\n");
+  const page = readFileSync(join(SITE, "app/tip/page.tsx"), "utf8");
+  check("動きを減らす設定で、面の中の動きを全部外す（tip.css の塊と、面の .tip-page）",
+    /\.tip-page \*,\s*\.tip-page \*::before,\s*\.tip-page \*::after \{\s*animation: none !important;\s*transition: none !important;/.test(block) &&
+      /<div className="tip-page">[\s\S]*<TipDesk \/>[\s\S]*<\/div>/.test(page),
+    block.slice(0, 120));
 }
 
 /* ===================================================================

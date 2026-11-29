@@ -32,3 +32,10 @@ export const tipCount = (n: number): string => `${n.toLocaleString("ja-JP")}${TI
 
 /** `1000` → `1,000円`（払う額を言うところで、ちゅ～るの数に添える） */
 export const tipYen = (n: number): string => `${n.toLocaleString("ja-JP")}円`;
+
+/**
+ * 支払いの画面（Stripe）で出している払いかた。応援所の面（あらましと最終確認）が言う。
+ * **出しているものだけを書く**（PayPay は使えるようになるまで書かない。#1479）。
+ * 特商法の表記（`app/tokushoho/page.tsx` の「支払い方法」）にも同じ並びがある。替えるときは両方を直す。
+ */
+export const TIP_PAY_WAYS = ["クレジットカード", "Apple Pay", "Google Pay", "Link"] as const;
