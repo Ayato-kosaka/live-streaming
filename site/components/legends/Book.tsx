@@ -499,6 +499,11 @@ function Radio({ name, id, count, children }: { name: string; id: string; count:
   );
 }
 
+/** 回りかたが検討中のあいだは、図と街の並びを押すまで畳む（あやと 2026-11-29。#1404） */
+function RouteFold({ draft, children }: { draft: boolean; children: ReactNode }) {
+  return draft ? <Fold title="検討中の案を見る">{children}</Fold> : <>{children}</>;
+}
+
 /**
  * 7 回りかた。**順番だけ**（日付は書かない。企画書8章）。点と線の図は、道の街の緯度・経度から描く（国の形は描かない）。
  * その下に見ておきたい5か所（札を押すと窓）
@@ -514,6 +519,7 @@ export function Route({ b }: { b: LegendBook }) {
   const at = (p: { lat: number; lon: number }) => [pad + (p.lon - x0) * k, H - pad - (p.lat - y0) * k] as const;
   return (
     <BookSec b={b} s="route">
+      <RouteFold draft={b.routeDraft}>
       <div className="lb-route">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={pts.map((p) => p.city).join(" → ")}>
           <polyline points={pts.map((p) => at(p).join(",")).join(" ")} />
@@ -538,6 +544,7 @@ export function Route({ b }: { b: LegendBook }) {
           ))}
         </ol>
       </div>
+      </RouteFold>
       <h3 className="gb-sub" id="sights">
         <Icon name={ICON.sights} size={20} />
         {b.sections.sights}
