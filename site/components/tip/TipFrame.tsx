@@ -1,0 +1,259 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import Icon from "@/components/ui/IconCore";
+import Phrase from "@/components/ui/Phrase";
+import type { LinkWhy } from "@/lib/auth";
+import { TIP_NAME, TIP_PAY_WAYS, tipCount, tipYen } from "@/content/tip";
+import type { BackView } from "./back";
+import type { LimitsRead } from "./api";
+import { leftOf, spotOf, STOPS, type Spot, type TipAt } from "./route";
+import { quiet } from "./kb";
+import { mark } from "./mark";
+import TipHelpSheet from "./TipHelpSheet";
+import TipSafe from "./TipSafe";
+
+/**
+ * 応援所の**どの紙にも共通の枠**。上から順に:
+ *
+ * 1. お届けまでの道のり（6つの印。いまの段にピポが立つ）と「困ったときはこちら」
+ * 2. 案内鳥のひとこと（**その紙で何をすればいいか**だけ。自己紹介も世界観の説明もしない）
+ * 3. 紙（`children`）
+ * 4. 入っていない人には、応援所のあらまし（金額・送りかた・払いかた）
+ * 5. 安心の案内（パスワードとカードの番号は島に入れない・チャンネルを何に使うか）
+ *
+ * 「困ったときはこちら」は**紙の上に開く**（紙を閉じない）ので、打ちかけの額とメッセージ・
+ * 戻ってきた紙の聞き直しは、開いても閉じてもそのまま続く。
+ */
+export default function TipFrame({
+  at,
+  spot,
+  view,
+  fix,
+  err,
+  guide,
+  about,
+  beat,
+  children,
+}: {
+  /** いまの段（困りごとの `at` と同じ鍵） */
+  at: TipAt;
+  /** 道のりのどこか。渡さなければ段から決める */
+  spot?: Spot;
+  /** 戻ってきた紙のどれか（困りごとを字で絞る） */
+  view?: BackView;
+  /** チャンネルを結べなかった理由（困りごとを理由で絞る） */
+  fix?: LinkWhy | "none";
+  /** 断られた・落ちた理由の名前（小文字の英数字と `_`。聞く先の部品に「添える」ときに使う） */
+  err?: string;
+  guide?: ReactNode;
+  /** 入っていない人に、応援所のあらましを出す（幅は `/state` から） */
+  about?: LimitsRead;
+  /** 金額が替わった印。替わるたびにピポが小さく跳ねる */
+  beat?: string;
+  children: ReactNode;
+}) {
+  const [helpOpen, setHelpOpen] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  const s = spot ?? spotOf(at, { view });
+  useEffect(() => {
+    mark("open");
+  }, []);
+  return (
+    <>
+      <div className="tip-top">
+        <TipRoute spot={s} beat={beat} />
+        <div className="tip-top-row">
+          <TipLeft spot={s} />
+          <button
+            ref={opener}
+            type="button"
+            className="tip-helpgo"
+            aria-haspopup="dialog"
+            aria-expanded={helpOpen}
+            onClick={() => setHelpOpen(true)}
+          >
+            <Icon name="info" size={18} />
+            困ったときはこちら
+          </button>
+        </div>
+      </div>
+      {guide ? <TipGuide>{guide}</TipGuide> : null}
+      {children}
+      {about ? <TipAbout lim={about} /> : null}
+      <TipSafe />
+      <TipAskSlot at={at} err={err} />
+      <TipHelpSheet
+        open={helpOpen}
+        where={{ at, view, fix }}
+        onClose={() => {
+          setHelpOpen(false);
+          opener.current?.focus();
+        }}
+      />
+    </>
+  );
+}
+
+/**
+ * 聞く先の部品（みんなの質問・運営にだけ送る）を置く場所。**いまは何も出さない。**
+ * 部品は別の担当が作っている（#1488。`components/live/TipHelp.tsx`。`id="help"`）。入ったら、ここを
+ * `<TipHelp screen={askScreenOf(at)} error={err} />` にして、`help.ts` の `ASK_READY` を立てる。
+ */
+function TipAskSlot(_: { at: TipAt; err?: string }) {
+  return null;
+}
+
+/* ---------------------------------------------------------------- 道のり */
+
+/**
+ * お届けまでの6つの印。**済んだ印は「済」の札、いまの印は太い字と「いま」の札とピポ**で言う（色だけで言わない）。
+ * ピポは、いまの印へ歩いて行って座る。金額が替わると小さく跳ねる。動きを減らす設定では歩かない・跳ねない。
+ */
+export function TipRoute({ spot, beat }: { spot: Spot; beat?: string }) {
+  /* ピポの立つ所。いまの印、無ければ済んだ所の終わり（全部済んだらお届けの印）、どちらも無ければ頭 */
+  const at = spot.now ?? Math.min(Math.max(spot.done - 1, 0), STOPS.length - 1);
+  const all = spot.done >= STOPS.length;
+  const [walking, setWalking] = useState(false);
+  const [back, setBack] = useState(false);
+  const [hop, setHop] = useState(0);
+  const was = useRef(at);
+  const beatWas = useRef(beat);
+  useEffect(() => {
+    if (was.current === at) return;
+    setBack(at < was.current);
+    was.current = at;
+    if (quiet()) return;
+    setWalking(true);
+    const t = setTimeout(() => setWalking(false), 620);
+    return () => clearTimeout(t);
+  }, [at]);
+  useEffect(() => {
+    if (beatWas.current === beat) return;
+    beatWas.current = beat;
+    if (!quiet()) setHop((n) => n + 1);
+  }, [beat]);
+  const pose = all ? "cheer" : walking ? "walk" : "sit";
+  return (
+    <div className="tip-route" style={{ ["--at" as string]: at, ["--n" as string]: STOPS.length }}>
+      <ol aria-label="お届けまでの道のり">
+        {STOPS.map((label, i) => {
+          const done = i < spot.done && i !== spot.now;
+          const now = i === spot.now;
+          return (
+            <li key={label} data-st={now ? "now" : done ? "done" : "todo"} aria-current={now ? "step" : undefined}>
+              <span className="tr-dot" aria-hidden>
+                {done ? <Icon name="check" size={14} /> : i + 1}
+              </span>
+              <span className="tr-label">{label}</span>
+              <span className="sr-only">{now ? "（いまここ）" : done ? "（済み）" : ""}</span>
+            </li>
+          );
+        })}
+      </ol>
+      <span
+        className="tr-pipo"
+        data-pose={pose}
+        data-dir={back && pose !== "cheer" ? "back" : undefined}
+        data-hop={hop % 2 ? "b" : hop ? "a" : undefined}
+        aria-hidden
+      >
+        <img src={`/tip/pipo-${pose}-s.webp`} alt="" width={pose === "cheer" ? 31 : 38} height={50} />
+      </span>
+    </div>
+  );
+}
+
+/** 道のりの下の1行。「お届けまで、あと◯つ」（本人がする段にいるときだけ） */
+function TipLeft({ spot }: { spot: Spot }) {
+  const n = leftOf(spot);
+  if (n === null) return <span className="tip-left-n" />;
+  return (
+    <span className="tip-left-n">
+      いまは「<b>{STOPS[spot.now ?? 0]}</b>」。お届けまで、あと<b>{n}</b>つ
+    </span>
+  );
+}
+
+/* ---------------------------------------------------------------- 案内鳥 */
+
+/**
+ * 案内鳥のひとこと。名札は「あやと島案内鳥」（`docs/island-standards.md` §17）。
+ * 字が替わったら、案内鳥が1回だけうなずく（動きを減らす設定ではうなずかない。CSS）。
+ */
+export function TipGuide({ children }: { children: ReactNode }) {
+  return (
+    <div className="tip-guide">
+      <img className="tip-guide-bird" src="/tip/bird-s.webp" alt="" width={67} height={68} />
+      <div className="tip-guide-say">
+        <span className="tip-guide-name">あやと島案内鳥</span>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- あらまし（入っていない人） */
+
+/**
+ * 入っていなくても見られる、応援所のあらまし。**金額・送りかた・払いかた・届く先**。
+ * 額の下限は口（`/state`）から引く（数字を面に書かない）。読めなければその行を出さない。
+ */
+export function TipAbout({ lim }: { lim: LimitsRead }) {
+  return (
+    <section className="panel paper tip-about" aria-labelledby="tip-about-h">
+      <h2 id="tip-about-h">どうやって届くの？</h2>
+      <div className="tip-about-art" aria-hidden>
+        <img className="ta-bird" src="/tip/bird-fly.webp" alt="" width={166} height={134} loading="lazy" />
+        <img className="ta-pipo" src="/tip/pipo-hug.webp" alt="" width={103} height={133} loading="lazy" />
+      </div>
+      <ol className="tip-flow">
+        <li>
+          <b>YouTube でログイン</b>
+          <span>アラートに出る名前は、あなたのチャンネルの名前です。</span>
+        </li>
+        <li>
+          <b>金額とメッセージを決める</b>
+          <span>
+            1{TIP_NAME}は1円。メッセージは書かなくても送れます。
+          </span>
+        </li>
+        <li>
+          <b>Stripe の画面で払う</b>
+          <span>カードの番号は、Stripe の画面に入れます。</span>
+        </li>
+        <li>
+          <b>案内鳥が、ピポに届けます</b>
+          <span>あやとの配信の画面に、名前とメッセージが出ます。</span>
+        </li>
+      </ol>
+      <dl className="tip-facts">
+        {lim.st === "ok" ? (
+          <div>
+            <dt>いくらから</dt>
+            <dd>
+              {tipCount(lim.lim.tipYenMin)}（{tipYen(lim.lim.tipYenMin)}）から
+            </dd>
+          </div>
+        ) : lim.st === "wait" ? (
+          <div aria-hidden>
+            <dt>いくらから</dt>
+            <dd>
+              <span className="tip-facts-wait" />
+            </dd>
+          </div>
+        ) : null}
+        <div>
+          <dt>払いかた</dt>
+          <dd>{TIP_PAY_WAYS.join("・")}</dd>
+        </div>
+        <div>
+          <dt>届く先</dt>
+          <dd>
+            <Phrase parts={["あやとの YouTube の配信の画面と、", "配信のチャット。", "配信していないときは出ません。"]} />
+          </dd>
+        </div>
+      </dl>
+    </section>
+  );
+}

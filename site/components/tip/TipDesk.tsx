@@ -15,11 +15,14 @@ import {
   type Draft,
 } from "./api";
 import { readYen, yenProblem } from "./yen";
-import { TIP_PLACE } from "@/content/tip";
+import { TIP_PLACE, tipYen } from "@/content/tip";
 import TipForm from "./TipForm";
 import TipCheck from "./TipCheck";
 import TipBack from "./TipBack";
-import { TipClosed, TipNoChannel, TipSignIn, TipWaiting } from "./TipPanels";
+import TipFrame from "./TipFrame";
+import { spotOf } from "./route";
+import { mark } from "./mark";
+import { TipClosed, TipLoading, TipNoChannel, TipSignIn, TipWaiting } from "./TipPanels";
 
 type Why = Extract<CheckoutResult, { ok: false }>["why"];
 
@@ -61,13 +64,16 @@ const FAIL: Record<Why, string[]> = {
  *
  * **打ちかけ（額とメッセージ）は、打つたびに控える**（`keepDraft`）。読み直し・ログインの行き来・
  * 支払いの画面から戻る（やめた・ブラウザの戻る）で、打ち直させない。捨てるのは、届いたと口が答えたときだけ。
+ *
+ * **どの紙も枠（`TipFrame`）に入れて出す**: 上に道のり（いまどこ・あと何をすれば届くか）と「困ったときはこちら」、
+ * 案内鳥のひとこと（その紙で何をすればいいか）、下に安心の案内。案内鳥の字は、紙ごとにここで決める。
  */
 export default function TipDesk() {
   const session = useSearchParams().get("session");
   const { user } = useAuth();
   /* 支払いの画面から戻ってきた。**届いたかは口に聞く**（入っていないと聞けない） */
   if (session) {
-    if (user === undefined) return <TipWaiting />;
+    if (user === undefined) return <TipLoading />;
     if (!user) return <TipSignIn />;
     return <TipBack key={session} session={session} />;
   }
@@ -78,7 +84,7 @@ export default function TipDesk() {
 
 /** 入力 → 最終確認 → 支払いの画面へ（上の表の 1〜6） */
 function TipPay() {
-  const { user, me, meRead, reloadMe, token, linking } = useAuth();
+  const { user, me, meRead, reloadMe, token, linking, link } = useAuth();
   const [lim, retryLim] = useTipLimits();
   const [step, setStep] = useState<"form" | "check">("form");
   /** 開いたときの打ちかけ。**描く前に読む**（効果で読むと、1回目の紙が既定の額で出てから替わる） */
@@ -88,6 +94,8 @@ function TipPay() {
   const [typedMessage, setMessage] = useState(saved?.message ?? "");
   const [sending, setSending] = useState(false);
   const [why, setWhy] = useState<Why | null>(null);
+  /** 金額とメッセージの紙で、メッセージの欄に入ったか（道のりのピポが「メッセージ」へ歩く） */
+  const [inMsg, setInMsg] = useState(false);
   /** この最終確認の紙の合言葉。紙を開くたびに作り、その紙で何回押しても同じ字を送る */
   const attempt = useRef<string | null>(null);
   /** 「払う」を1本にする（同じ瞬間の2回目の押下を、描き直しより先に止める） */
@@ -97,6 +105,22 @@ function TipPay() {
      打っていなければ幅のいちばん下。打ちかけのメッセージは、いまの字数に収める */
   const yen = typed ?? (lim.st === "ok" ? lim.lim.tipYenMin.toLocaleString("ja-JP") : null);
   const message = lim.st === "ok" ? typedMessage.slice(0, lim.lim.tipMessageMax) : typedMessage;
+
+  /* 道のりを数える（#1488 の口が入るまでは何もしない。`mark.ts`）。入っていなかった人が、この面で入れたか */
+  const wasOut = useRef(false);
+  useEffect(() => {
+    if (user === null) wasOut.current = true;
+    else if (user && wasOut.current) {
+      wasOut.current = false;
+      mark("login_ok");
+    }
+  }, [user]);
+  const at = paperOf(user, me, lim.st, why, step);
+  useEffect(() => {
+    if (at === "form") mark("channel_ok");
+    if (at === "form") mark("amount");
+    if (at === "check") mark("confirm");
+  }, [at]);
 
   /* 入りなおした（自分を読み直した）ら、前に断られた理由は捨てる */
   useEffect(() => {
@@ -127,6 +151,7 @@ function TipPay() {
       gate.run(async () => {
         const n = yen === null ? null : readYen(yen);
         if (n === null || lim.st !== "ok" || yenProblem(yen ?? "", lim.lim) !== null) return false;
+        mark("pay");
         setSending(true);
         setWhy(null);
         attempt.current = attempt.current ?? newAttempt();
@@ -151,20 +176,64 @@ function TipPay() {
     [gate, yen, message, lim, token],
   );
 
-  if (user === undefined) return <TipWaiting />;
+  if (user === undefined) return <TipLoading />;
   if (!user) return <TipSignIn />;
-  if (!me) return meRead === "down" && !linking ? <ReadAgainPanel what="じぶんのこと" onRetry={reloadMe} /> : <TipWaiting />;
-  if (!me.channelId || why === "channel") return linking ? <TipWaiting /> : <TipNoChannel name={user.name} />;
-  if (lim.st === "wait") return <TipWaiting />;
-  if (lim.st === "down") return <ReadAgainPanel what={TIP_PLACE} onRetry={retryLim} />;
-  if (lim.st === "off" || why === "closed") return <TipClosed />;
+  if (!me)
+    return (
+      <TipFrame at="enter">
+        {meRead === "down" && !linking ? <ReadAgainPanel what="じぶんのこと" onRetry={reloadMe} /> : <TipWaiting />}
+      </TipFrame>
+    );
+  if (!me.channelId || why === "channel") {
+    const fix = link && !link.ok ? link.why : "none";
+    return (
+      <TipFrame
+        at="channel"
+        fix={fix}
+        err={linking ? undefined : `channel_${fix.replace("-", "_")}`}
+        guide={linking ? <p>YouTube のチャンネルを確かめています。少しお待ちください。</p> : <p>あと少しです。下の説明のとおりに、ボタンを押してください。</p>}
+      >
+        {linking ? <TipWaiting /> : <TipNoChannel name={user.name} />}
+      </TipFrame>
+    );
+  }
+  if (lim.st === "wait")
+    return (
+      <TipFrame at="form">
+        <TipWaiting />
+      </TipFrame>
+    );
+  if (lim.st === "down")
+    return (
+      <TipFrame at="enter">
+        <ReadAgainPanel what={TIP_PLACE} onRetry={retryLim} />
+      </TipFrame>
+    );
+  if (lim.st === "off" || why === "closed")
+    return (
+      <TipFrame at="closed">
+        <TipClosed />
+      </TipFrame>
+    );
 
   const n = readYen(yen ?? "");
+  const err = why ? `pay_${why}` : undefined;
   if (step === "check" && n !== null) {
     return (
+      <TipFrame
+        at="check"
+        err={err}
+        spot={spotOf("check", { sending })}
+        guide={
+          <p>
+            金額とメッセージを確かめてください。よければ「{tipYen(n)}を払う」を押してください。直すときは「なおす」を押してください。
+          </p>
+        }
+      >
       <TipCheck
         yen={n}
         message={message}
+        who={user.name}
         sending={sending}
         fail={why ? FAIL[why] : null}
         canPay={why !== "today"}
@@ -176,9 +245,26 @@ function TipPay() {
         }}
         signInAgain={why === "signin" ? <TipSignInAgain /> : null}
       />
+      </TipFrame>
     );
   }
   return (
+    <TipFrame
+      at="form"
+      err={err}
+      spot={spotOf("form", { msg: inMsg || !!message.trim() })}
+      beat={n === null ? "" : String(n)}
+      guide={
+        <>
+          <p>お越しいただきありがとうございます！</p>
+          <ol className="tip-guide-do">
+            <li>① 応援する金額を選んでください。</li>
+            <li>② あやとへのメッセージを書いてください。（書かなくても送れます）</li>
+            <li>③「内容を確認する」を押してください。</li>
+          </ol>
+        </>
+      }
+    >
     <TipForm
       lim={lim.lim}
       who={user.name}
@@ -201,8 +287,27 @@ function TipPay() {
       }}
       fail={why && why !== "ngword" ? FAIL[why] : null}
       msgFail={why === "ngword" ? FAIL.ngword.join("") : null}
+      onWhere={(w) => setInMsg(w === "message")}
     />
+    </TipFrame>
   );
+}
+
+/** いまどの紙か（道のりを数える段の鍵）。上の分かれ道と同じ順で決める */
+function paperOf(
+  user: unknown,
+  me: { channelId?: string | null } | null | undefined,
+  lim: string,
+  why: Why | null,
+  step: "form" | "check",
+): "enter" | "signin" | "channel" | "form" | "check" | "closed" {
+  if (user === undefined) return "enter";
+  if (!user) return "signin";
+  if (!me) return "enter";
+  if (!me.channelId || why === "channel") return "channel";
+  if (lim === "wait" || lim === "down") return "enter";
+  if (lim === "off" || why === "closed") return "closed";
+  return step;
 }
 
 /** 合言葉が切れていたとき。最終確認の紙のまま、入りなおせるようにする */

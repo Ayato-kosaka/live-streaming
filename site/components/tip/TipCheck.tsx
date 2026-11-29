@@ -1,13 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import Phrase from "@/components/ui/Phrase";
-import { tipCount, tipYen } from "@/content/tip";
+import { TIP_PAY_WAYS, tipCount, tipYen } from "@/content/tip";
 
 /**
  * ④ 払う前の、いちばん最後の1枚（特定商取引法 12条の6 の「最終確認」）。
  *
- * ここで言うのは、**払う額・何に払うか・払ったあと取り消せないこと**の3つと、押したら何が起きるか。
- * 「払う」を押すまでは何も払われない。押したら支払いの画面へ移る。
+ * ここで言うのは、**払う額・届くもの（提供するサービスの中身）・メッセージ・払いかた・取り消しの条件**と、
+ * 押したら何が起きるか。「払う」を押すまでは何も払われない。押したら支払いの画面へ移る。
+ * サービスの中身と取り消しの条件は、特商法の表記（`app/tokushoho/page.tsx` の「サービスの内容」「返品・キャンセル」）と
+ * 同じことを短く言う。くわしくはそちらへつなぐ。
  *
  * 届けるのは呼び名（`content/tip.ts`）の数で、**払う額は円で言う**（数は円そのもの。法が求めるのは支払う金額の表示）。
  * 「払う」のボタンも円で言う。
@@ -15,6 +18,7 @@ import { tipCount, tipYen } from "@/content/tip";
 export default function TipCheck({
   yen,
   message,
+  who,
   sending,
   fail,
   canPay,
@@ -24,6 +28,8 @@ export default function TipCheck({
 }: {
   yen: number;
   message: string;
+  /** 島での名前（アラートに出る名前。入力の紙の「◯◯ として届ける」と同じ字） */
+  who?: string;
   sending: boolean;
   /** 口に断られたときの1行（折ってよい塊ごと） */
   fail?: string[] | null;
@@ -35,8 +41,9 @@ export default function TipCheck({
   signInAgain?: React.ReactNode;
 }) {
   return (
-    <section className="panel paper tip-paper">
+    <section className="panel paper tip-paper tip-check">
       <h2>これで届ける？</h2>
+      <img className="tip-slip-art" src="/tip/parcel-s.webp" alt="" width={134} height={150} />
       <dl className="tip-slip">
         <div className="tip-slip-count">
           <dt>届ける</dt>
@@ -46,26 +53,57 @@ export default function TipCheck({
           <dt>払う額</dt>
           <dd>{tipYen(yen)}</dd>
         </div>
-        <div>
-          <dt>なにに</dt>
+        {who ? (
+          <div className="tip-slip-who">
+            <dt>名前</dt>
+            <dd>
+              <Phrase parts={[who, "（アラートに出る名前）"]} />
+            </dd>
+          </div>
+        ) : null}
+        <div className="tip-slip-what">
+          <dt>届くもの</dt>
           <dd>
-            <Phrase parts={["メッセージを、", "配信のアラートに", "出す"]} />
+            <Phrase
+              parts={[
+                "名前と数とメッセージが、",
+                "あやとの YouTube の配信の画面の",
+                "アラートと、",
+                "配信のチャットに出ます。",
+                "配信していないときは出ません。",
+                "物の発送はありません。",
+              ]}
+            />
           </dd>
         </div>
         <div className="tip-slip-msg">
           <dt>メッセージ</dt>
           <dd>{message.trim() ? message : <Phrase className="tip-none" parts={["なし", "（名前と数だけ出る）"]} />}</dd>
         </div>
+        <div className="tip-slip-how">
+          <dt>払いかた</dt>
+          <dd>
+            <Phrase parts={[`${TIP_PAY_WAYS.join("・")}`, "（Stripe の画面で）"]} />
+          </dd>
+        </div>
         <div className="tip-slip-no">
           <dt>取り消し</dt>
           <dd>
             <Phrase parts={["払ったあとは、", "取り消せない"]} />
+            <small className="tip-slip-but">
+              <Phrase parts={["二重に払われたときや、", "島の不具合のときは、", "確かめて返金します。"]} />
+            </small>
           </dd>
         </div>
       </dl>
+      <p className="tip-slip-more">
+        <Link prefetch={false} href="/tokushoho">
+          特定商取引法に基づく表記
+        </Link>
+      </p>
 
       {fail?.length ? (
-        <p className="err">
+        <p className="err tip-err" role="alert">
           <Phrase parts={fail} />
         </p>
       ) : null}
@@ -74,7 +112,7 @@ export default function TipCheck({
         {sending ? "つないでいます…" : `${tipYen(yen)}を払う`}
       </button>
       <p className="tip-next">
-        <Phrase parts={["押すと、", "支払いの画面に移ります。"]} />
+        <Phrase parts={["押すと、", "Stripe の支払いの画面に移ります。", "払うのは、その画面です。"]} />
       </p>
       <button type="button" className="tip-back" onClick={onBack} disabled={sending}>
         なおす
