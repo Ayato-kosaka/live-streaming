@@ -284,6 +284,10 @@
 
 @media (min-width: 720px) { .lb-route { grid-template-columns: 300px 1fr; align-items: start; } }
 
+/* 回りかたの地図: 札と点線を焼いた地図に、道の番号を街の点の上へ重ねる（#351） */
+.lb-routemap { position: relative; width: 100%; max-width: 300px; margin: 0 auto; border-radius: var(--r-1); overflow: hidden; }
+@media (max-width: 719px) { .lb-routemap { max-width: none; } }
+.lb-routemap b { position: absolute; display: grid; place-items: center; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: color-mix(in srgb, var(--lb-tone) 40%, #3b2a20); border: 2px solid #fff; color: #fff; font-size: 11px; font-weight: 900; line-height: 1; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
 .lb-route svg { width: 100%; max-width: 300px; margin: 0 auto; display: block; }
 .lb-route polyline { fill: none; stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 2.5; stroke-dasharray: 6 5; stroke-linejoin: round; }
 .lb-route circle { fill: color-mix(in srgb, var(--lb-tone) 40%, #3b2a20); stroke: #fff; stroke-width: 2; }
