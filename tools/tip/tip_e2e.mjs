@@ -547,7 +547,9 @@ async function fillForm(page, yen, message) {
  * 効くのは stripe.com・stripe.network の面と枠だけ。欄（メール・カード番号・期限・CVC・名義・郵便番号）と、
  * 欄の外に字で出たメール・カード番号の形の字を持つ要素に `filter: blur()` を当てる。欄は打つ前に出てくるので、
  * 打った字は1コマも素のまま写らない（出たらすぐ当てる。MutationObserver と 150ms の見回り）。
- * 支払いの画面の CSP に止められないよう、`<style>` は足さずに要素の style を直に書く
+ * 欄は shadow root の中にもあるので、開いた shadow root は辿る（2026-11-29 の1回目は light DOM しか見ず、欄が素のまま写った）。
+ * 支払いの画面の CSP に止められないよう、`<style>` は足さずに要素の style を直に書く。
+ * これは見回りの1枚目で、打つ欄は `typeIn` が Playwright の locator（shadow root も辿る）で打つ前と後にも当てる（`veilFields`）
  */
 function stripeVeil() {
   let host = "";
@@ -557,22 +559,32 @@ function stripeVeil() {
     return;
   }
   if (!/(^|\.)stripe\.(com|network)$/.test(host)) return;
+  /* 走ったかを、外から数えられるようにしておく（`veilProbe`） */
+  window.__tipVeil = (window.__tipVeil || 0) + 1;
   const SKIP = /^(checkbox|radio|hidden|submit|button|image|reset|range|color|file)$/i;
   const EMAIL = /[^\s@]+@[^\s@]+\.[a-z]{2,}/i;
   const CARD = /\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{2,4}/;
   const veil = (el) => {
     if (el.style.getPropertyValue("filter") !== "blur(8px)") el.style.setProperty("filter", "blur(8px)", "important");
   };
+  /** 文書と、その中の開いた shadow root ぜんぶ */
+  const roots = (root, out) => {
+    out.push(root);
+    for (const el of root.querySelectorAll("*")) if (el.shadowRoot) roots(el.shadowRoot, out);
+    return out;
+  };
   const sweep = () => {
     const top = document.body || document.documentElement;
     if (!top) return;
-    for (const el of top.querySelectorAll("input, textarea")) {
-      if (!(el.tagName === "INPUT" && SKIP.test(el.type || ""))) veil(el);
-    }
-    const w = document.createTreeWalker(top, NodeFilter.SHOW_TEXT);
-    for (let n = w.nextNode(); n; n = w.nextNode()) {
-      const s = n.nodeValue || "";
-      if (s.length < 200 && (EMAIL.test(s) || CARD.test(s)) && n.parentElement) veil(n.parentElement);
+    for (const r of roots(top, [])) {
+      for (const el of r.querySelectorAll("input, textarea")) {
+        if (!(el.tagName === "INPUT" && SKIP.test(el.type || ""))) veil(el);
+      }
+      const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        const s = n.nodeValue || "";
+        if (s.length < 200 && (EMAIL.test(s) || CARD.test(s)) && n.parentElement) veil(n.parentElement);
+      }
     }
   };
   let queued = false;
@@ -670,7 +682,7 @@ async function glide(page, sel, block = "center") {
 async function fillFormSlow(page, yen, message, mark) {
   mark("open");
   await openForm(page, mark);
-  await sleep(1500);
+  await sleep(3500);
   await glide(page, ".tip-presets");
   const label = yen.toLocaleString("ja-JP");
   const preset = page
@@ -681,13 +693,13 @@ async function fillFormSlow(page, yen, message, mark) {
   const amount = page.locator(AMOUNT);
   if ((await amount.inputValue()).replace(/[,\s]/g, "") !== String(yen)) await amount.fill(String(yen));
   mark("amount");
-  await sleep(900);
+  await sleep(1300);
   const box = page.locator("textarea.tip-msg");
   await glide(page, "textarea.tip-msg");
   await box.fill("");
-  await box.pressSequentially(message, { delay: 90 });
+  await box.pressSequentially(message, { delay: 120 });
   mark("message");
-  await sleep(900);
+  await sleep(1300);
 }
 
 /** 流れの動画の回の最終確認の紙。見出しから「払う」まで、読む間を置いて送る */
@@ -695,9 +707,9 @@ async function readSlip(page, mark) {
   mark("check");
   await sleep(600);
   await glide(page, "section.tip-paper h2", "start");
-  await sleep(2200);
+  await sleep(4000);
   await glide(page, "button.tip-go");
-  await sleep(700);
+  await sleep(1200);
   mark("pay");
 }
 
@@ -1012,10 +1024,58 @@ async function blockReturn(page) {
   return hit;
 }
 
-const typeIn = async (l, text) => {
-  await l.click();
-  await l.pressSequentially(text, { delay: 25 });
+/** 支払いの画面のホストか（ぼかす面と枠） */
+const onStripe = (f) => {
+  try {
+    return /(^|\.)stripe\.(com|network)$/.test(new URL(f.url()).hostname);
+  } catch {
+    return false;
+  }
 };
+/** 支払いの画面の入力欄（打つ欄と、打った値が残る欄） */
+const FIELD = 'input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"])';
+const BLUR = (e) => e.style.setProperty("filter", "blur(8px)", "important");
+
+/**
+ * 打つ。**打つ前と後に、その欄へぼかしを直に当てる**（Playwright の locator は開いた shadow root も辿るので、
+ * `stripeVeil` が届かない欄にも当たる）。打つ前の欄は空なので、打った字は1コマも素のまま写らない
+ */
+const typeIn = async (l, text, delay = 25) => {
+  await l.evaluate(BLUR).catch(() => null);
+  await l.click();
+  await l.pressSequentially(text, { delay });
+  await l.evaluate(BLUR).catch(() => null);
+};
+
+/** 支払いの画面の欄ぜんぶに、ぼかしを直に当てる（`typeIn` の外で値が入った欄の受け皿） */
+async function veilFields(page) {
+  for (const f of page.frames().filter(onStripe)) {
+    await f
+      .locator(FIELD)
+      .evaluateAll((els, blur) => els.forEach((e) => e.style.setProperty("filter", blur, "important")), "blur(8px)")
+      .catch(() => null);
+  }
+}
+
+/** ぼかしが効いているかの控え（流れの動画の回）。枠ごとに、見回りが走ったか・欄の数・値のある欄・そのうちぼけている欄。**値は読まない** */
+async function veilProbe(page) {
+  const out = [];
+  for (const f of page.frames().filter(onStripe)) {
+    const script = await f.evaluate(() => window.__tipVeil ?? 0).catch(() => null);
+    const rows = await f
+      .locator(FIELD)
+      .evaluateAll((els) => els.map((e) => ({ v: !!e.value, b: /blur/.test(getComputedStyle(e).filter) })))
+      .catch(() => []);
+    out.push({
+      host: new URL(f.url()).hostname,
+      script,
+      fields: rows.length,
+      filled: rows.filter((x) => x.v).length,
+      filledBlurred: rows.filter((x) => x.v && x.b).length,
+    });
+  }
+  return out;
+}
 
 /**
  * テストカードで払う。押した時刻（`t0`）と、どう終わったかを返す。
@@ -1033,15 +1093,19 @@ async function payOnStripe(page, email, shotBase, leave = null, flow = null) {
     30000
   );
   if (!emailBox) return failed("no-form");
-  if (flow) {
-    await sleep(1000);
-    flow.currency = await pickYen(page, flow.yen);
-    await sleep(1200);
-  }
-  await typeIn(emailBox, email);
-  /* 通貨を選ぶ欄（Adaptive Pricing。runner は米国にいるのでドルが先に選ばれる）は触らない。
+  await veilFields(page);
+  /* 通貨を選ぶ欄（Adaptive Pricing。runner は米国にいるのでドルが先に選ばれる）は、ふだんは触らない。
      ドルで払っても、Session と支払いの額は円のまま（Stripe の説明「integration currency and amount」）。
-     口が書く額も円で、合格の線（額が合う）はそのまま当てられる */
+     口が書く額も円で、合格の線（額が合う）はそのまま当てられる。
+     流れの動画の回だけは、日本で開いたときの形に揃えて円を選ぶ（`pickYen`。選べなければそのまま） */
+  if (flow) {
+    await sleep(1500);
+    flow.currency = await pickYen(page, flow.yen);
+    await sleep(1500);
+  }
+  /* 流れの動画の回は、人が打つ速さに寄せる（見て分かるように） */
+  const d = flow ? 60 : 25;
+  await typeIn(emailBox, email, d);
   const CARD = ["#cardNumber", 'input[name="cardNumber"]', 'input[name="number"]', 'input[autocomplete="cc-number"]'];
   let card = await firstVisible(page, CARD, 4000);
   if (!card) {
@@ -1055,16 +1119,16 @@ async function payOnStripe(page, email, shotBase, leave = null, flow = null) {
     card = await firstVisible(page, CARD, 8000);
   }
   if (!card) return failed("no-card");
-  await typeIn(card, "4242424242424242");
+  await typeIn(card, "4242424242424242", d);
   const exp = await firstVisible(page, ["#cardExpiry", 'input[name="cardExpiry"]', 'input[name="expiry"]', 'input[autocomplete="cc-exp"]'], 5000);
   const cvc = await firstVisible(page, ["#cardCvc", 'input[name="cardCvc"]', 'input[name="cvc"]', 'input[autocomplete="cc-csc"]'], 5000);
   if (!exp || !cvc) return failed("no-card");
   /* 期限は先の月（2年後の12月） */
   const yy = String((new Date().getUTCFullYear() + 2) % 100).padStart(2, "0");
-  await typeIn(exp, `12${yy}`);
-  await typeIn(cvc, "123");
+  await typeIn(exp, `12${yy}`, d);
+  await typeIn(cvc, "123", d);
   const holder = await firstVisible(page, ["#billingName", 'input[name="billingName"]', 'input[autocomplete="cc-name"]'], 2000);
-  if (holder) await typeIn(holder, "Tip E2E");
+  if (holder) await typeIn(holder, "Tip E2E", d);
   /* 請求先の国。日本にする（郵便番号が要らなくなる）。選べなければ、出ている国の形で郵便番号を入れる */
   const country = await firstVisible(
     page,
@@ -1081,7 +1145,7 @@ async function payOnStripe(page, email, shotBase, leave = null, flow = null) {
     ["#billingPostalCode", 'input[name="billingPostalCode"]', 'input[name="postalCode"]', 'input[autocomplete="postal-code"]'],
     800
   );
-  if (postal) await typeIn(postal, land === "JP" ? "1000001" : "10001");
+  if (postal) await typeIn(postal, land === "JP" ? "1000001" : "10001", d);
   /* Link に情報を残す欄が立っていたら倒す（立っていると電話番号を求められる） */
   const keep = page.locator("#enableStripePass").first();
   if (await keep.isChecked().catch(() => false)) await keep.uncheck().catch(() => null);
@@ -1095,10 +1159,12 @@ async function payOnStripe(page, email, shotBase, leave = null, flow = null) {
     await page.screenshot({ path: `${shotBase}-captcha.png` }).catch(() => null);
     return { outcome: "captcha" };
   }
+  await veilFields(page);
   await page.screenshot({ path: `${shotBase}-stripe.png` }).catch(() => null);
   if (flow) {
+    flow.veil = await veilProbe(page);
     await submit.scrollIntoViewIfNeeded().catch(() => null);
-    await sleep(900);
+    await sleep(1500);
   }
   const t0 = Date.now();
   await submit.click();
@@ -1455,8 +1521,8 @@ async function main() {
         flow.marks.plate = w?.plate ?? null;
         flow.marks.msg = w?.msg ?? null;
         flow.marks.recorded = scr && scr.last.view === "recorded" ? scr.at : null;
-        /* 札とメッセージを読める間・配送の絵が止まるまで撮ってから切る（どちらも3秒以上） */
-        const until = Math.max(Date.now() + 3000, (w?.plate ?? 0) + 4000, (flow.marks.recorded ?? 0) + 3500);
+        /* 札とメッセージを読める間（札が出てから6秒）・配送の絵が止まるまで（届きましたから4秒）撮ってから切る */
+        const until = Math.max(Date.now() + 3000, (w?.plate ?? 0) + 6000, (flow.marks.recorded ?? 0) + 4000);
         await sleep(until - Date.now());
         mark("end");
         if (cams) flow.cams = await stopCams(cams);
@@ -1787,9 +1853,11 @@ function summary(code) {
   if (result.flow) {
     const f = result.flow;
     const n = (k) => (typeof f.cams?.[k]?.frames === "number" ? `${f.cams[k].frames}枚` : "—");
+    const v = Array.isArray(f.veil) ? f.veil.reduce((a, x) => [a[0] + x.filled, a[1] + x.filledBlurred], [0, 0]) : null;
     L.push(
       "",
-      `流れの動画の回（¥${f.yen.toLocaleString("ja-JP")}）: 支払いの画面の通貨 ${f.currency ?? "—"}・コマ /tip ${n("tip")}・アラート ${n("alert")}・` +
+      `流れの動画の回（¥${f.yen.toLocaleString("ja-JP")}）: 支払いの画面の通貨 ${f.currency ?? "—"}・` +
+        `ぼかし 値のある欄 ${v ? `${v[0]}のうち${v[1]}` : "—"}・コマ /tip ${n("tip")}・アラート ${n("alert")}・` +
         `${f.marks.end ? "終わりまで撮れた" : "途中で止まった"}（動画にするのは次の段 \`tools/tip/tip_flow.mjs\`）`
     );
   }
