@@ -619,8 +619,31 @@ def media(s, base, log, out):
                 files.append(dst)
         recs.append({"amount": a, "exit": code, "sec": sec, "files": files, "probe": probe(PUB / f"t{a}.mp4")})
     code, _ = sh(node("alert-compare.mjs", "--base", base, "--bg", scene, "--char", ch, "--theme", s["theme"], *fxargs(s), "--out", PUB / "compare.png"), log, cwd=SPRITES, timeout=900)
-    ok = all(r["exit"] == 0 and r["probe"] for r in recs) and code == 0 and (PUB / "compare.png").exists()
-    return {"exit": 0 if ok else 1, "records": recs, "compare": {"exit": code, "file": "compare.png" if (PUB / "compare.png").exists() else None}, "char": ch.stem}
+    pig = pig_treat(base, log, out, scene, ch)
+    ok = all(r["exit"] == 0 and r["probe"] for r in recs) and code == 0 and (PUB / "compare.png").exists() and pig["exit"] == 0 and pig["probe"]
+    return {"exit": 0 if ok else 1, "records": recs, "compare": {"exit": code, "file": "compare.png" if (PUB / "compare.png").exists() else None}, "char": ch.stem, "pig": pig}
+
+
+# 豚のときの、アラート明けの一覧を撮る秒（読み込みの完了から）。500円のアラート（30 秒）は 0.8 秒で出て、薄れて消える
+# 0.5 秒ののち豚が出直す。そこからピポが跳んでくる → ちゅ～るを抱える → バンザイ → 帰る（約 3.4 秒。`PipoTreat.tsx`）
+PIG_SHEET = "31.4,31.9,32.4,32.9,33.4,33.9,34.4,35.0"
+
+
+def pig_treat(base, log, out, scene, ch):
+    """豚のとき（季節の外）のアラート明け: ピポが豚の横でちゅ～るを受け取る（#1478）。季節が効いていても、期間の外に戻れば
+    これが配信に出るので、毎回撮る。7段の録画と同じ枠・同じ拡げ方"""
+    mp4 = out / "bank-none.mp4"
+    cmd = node(
+        "alert-record.mjs", "--base", base, "--portrait", "--ui", "--also-small", "--sheet", PIG_SHEET, "--amount", "500",
+        "--frame", "401,722,607,1082", "--zoom", "1.39", "--theme", "none", "--backdrop", scene, "--character", ch, "--out", mp4,
+    )
+    code, sec = sh(cmd, log, cwd=SPRITES, timeout=600)
+    files = []
+    for src, dst in ((out / "bank-none-small.mp4", "bank-none.mp4"), (out / "bank-none-sheet.png", "bank-none-sheet.png")):
+        if src.exists():
+            shutil.copy(src, PUB / dst)
+            files.append(dst)
+    return {"exit": code, "sec": sec, "files": files, "probe": probe(PUB / "bank-none.mp4")}
 
 
 def probe(p):

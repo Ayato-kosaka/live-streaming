@@ -57,7 +57,7 @@ export const PIPO_POSES = [
   "flag", // 小さな国旗を振る
   "yawn", // あくび
   "sleep", // 丸くなって眠る
-  "catch", // 巾着袋を差し出して金貨を受け取る
+  "catch", // 巾着袋を差し出して、ちゅ～るを受け取る（アラート明け。`treat.ts`）
   "cheer", // バンザイ
 ] as const;
 export type PipoPose = (typeof PIPO_POSES)[number];
@@ -94,16 +94,17 @@ export type CastleDef = {
   /** 旗竿。旗の竿側の辺の x と、旗の上の端が 0% / 100% で来る y */
   pole: { x: number; bottom: number; top: number };
   flag: { file: string; h: number };
-  /** 金貨（アラート明けに城へ飛び込む） */
-  coin: { file: string };
   pipo: {
     /** 顔の幅（場面の幅に対する割合）。どのポーズもこの幅で描く */
     face: number;
     poses: Record<PipoPose, PipoSprite>;
-    /** 門（城の絵の px。足もと）。ここから城に入り、ここで金貨を受け取る */
+    /** 門（城の絵の px。足もと）。ここから城に入り、ここでちゅ～るを受け取る */
     gate: { x: number; y: number };
-    /** 金貨が飛び込む巾着袋の口（`catch` の絵の幅・高さに対する割合） */
-    coinIn: [number, number];
+    /**
+     * ちゅ～るが飛び込む巾着袋の口（`catch` の絵の幅・高さに対する割合）。ちゅ～るの絵は季節の外の共通の絵
+     * （`treat.ts` の `TREAT_URL`）なので、城の部品には持たない
+     */
+    treatIn: [number, number];
     /** 跳び乗って座る岩山（城の絵の px。足もと）。門の左右 */
     ledges: { x: number; y: number }[];
     /** 屋根ごしに顔を出す所 */
@@ -139,14 +140,12 @@ export function readCastleDef(json: unknown): CastleDef | null {
   const light = obj(o.light);
   const pole = obj(o.pole);
   const flag = obj(o.flag);
-  const coin = obj(o.coin);
   const pipo = obj(o.pipo);
   const ribbon = obj(o.ribbon);
   if (!nums(o.size, 2) || !nums(o.content, 4)) return null;
   if (!light || !num(light.bottom) || !num(light.top) || light.top >= light.bottom) return null;
   if (!pole || !num(pole.x) || !num(pole.bottom) || !num(pole.top) || pole.top >= pole.bottom) return null;
   if (!flag || typeof flag.file !== "string" || !num(flag.h)) return null;
-  if (!coin || typeof coin.file !== "string") return null;
   if (!ribbon || typeof ribbon.file !== "string" || !nums(ribbon.text, 4)) return null;
   if (!pipo || !num(pipo.face) || pipo.face <= 0) return null;
   const ps = obj(pipo.poses);
@@ -166,22 +165,21 @@ export function readCastleDef(json: unknown): CastleDef | null {
   };
   const peeks = list(pipo.peeks);
   const ledges = list(pipo.ledges);
-  if (!peeks || !ledges || !nums(pipo.coinIn, 2)) return null;
+  if (!peeks || !ledges || !nums(pipo.treatIn, 2)) return null;
   return {
     size: o.size as [number, number],
     content: o.content as [number, number, number, number],
     light: { bottom: light.bottom, top: light.top },
     pole: { x: pole.x, bottom: pole.bottom, top: pole.top },
     flag: { file: flag.file, h: flag.h },
-    coin: { file: coin.file },
-    pipo: { face: pipo.face, poses, gate, coinIn: pipo.coinIn as [number, number], ledges, peeks },
+    pipo: { face: pipo.face, poses, gate, treatIn: pipo.treatIn as [number, number], ledges, peeks },
     ribbon: { file: ribbon.file, text: ribbon.text as [number, number, number, number] },
   };
 }
 
-/** 城が使う絵のファイル名ぜんぶ（城の 0%・100% の絵は `bank` のコマなので入れない） */
+/** 城が使う絵のファイル名ぜんぶ（城の 0%・100% の絵は `bank` のコマなので入れない。ちゅ～るは共通の絵なので `treat.ts`） */
 export function castleFiles(def: CastleDef): string[] {
-  const out = [def.flag.file, def.coin.file, def.ribbon.file];
+  const out = [def.flag.file, def.ribbon.file];
   for (const name of PIPO_POSES) out.push(def.pipo.poses[name].file);
   return [...new Set(out)];
 }

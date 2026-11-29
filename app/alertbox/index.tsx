@@ -459,7 +459,7 @@ export default function AlertBox() {
           return;
         }
         /* 本番と同じく、投げ銭を受けた時点で貯金箱の額に足す（`handleNotification`）。アラートが明けて
-           貯金箱が出直すと、前の額から今の額まで上がる（11月の城は、金貨が城に入る）のを、試し表示でも撮れるように */
+           貯金箱が出直すと、前の額から今の額まで上がる（ちゅ～るが飛んでピポが受け取る。#1478）のを、試し表示でも撮れるように */
         setGoal((g) => (g ? { ...g, currentAmount: g.currentAmount + amount } : g));
         setNotificationQueue((q) => [
           ...q,
@@ -1532,7 +1532,7 @@ export default function AlertBox() {
               label={goal.label}
               season={season}
               /* 投げ銭は額を足してからアラートを出す。そのすきまに貯金箱が額の増えを受け取らないように、
-                 出す前のアラートがあることを渡す（11月の城は、アラート明けに金貨を入れて上げる） */
+                 出す前のアラートがあることを渡す（アラート明けに、ちゅ～るが飛んでピポが受け取る。豚も11月の城も） */
               alertPending={notificationQueue.length > 0}
             />
           </View>
