@@ -58,10 +58,10 @@
  *
  * ## 録画と絵に映さないもの
  *
- * 支払いの画面（stripe.com の面と、その中の枠ぜんぶ）の入力欄と、欄の外に字で出たメール・カード番号は、
- * **ブラウザの中で**ぼかしてから撮る（`stripeVeil`）。テストの値でも映さない（あやとの決まり「録画にカード番号や
- * メールを映さない」）。だから録画・回ごとの絵・流れの動画のどれにも、ぼかした形でしか写らない。
- * ぼかすのは見た目だけで、欄を探す・打つ・見えているかの判定は変わらない。
+ * 支払いの画面（stripe.com の面と、その中の枠ぜんぶ）の、値の入った欄・打っている欄は、**ブラウザの中で**欄の場所を
+ * 板で塗ってから撮る（`stripeVeil`）。テストの値でも映さない（あやとの決まり「録画にカード番号やメールを映さない」）。
+ * だから録画・回ごとの絵・流れの動画のどれにも、塗った形でしか写らない。板は押す・打つを邪魔しない
+ * （`pointer-events: none`）ので、欄を探す・打つ・見えているかの判定は変わらない。
  *
  * ## 流れの動画（¥1,000 の回。`flow.mp4`）
  *
@@ -549,14 +549,15 @@ async function fillForm(page, yen, message) {
  * - **塗る**: 値の入った欄・打っている欄（メール・カード番号・期限・CVC・名義・郵便番号）の上に、欄の形の板を重ねる。
  *   板は `<html>` の直下に置き（支払いの画面の React の木の外）、毎コマ欄の位置に合わせる（`position: fixed`。
  *   スクロールしても、位置を合わせてから描かれる）。押す・打つは邪魔しない（`pointer-events: none`）。
- *   2026-11-29 の2回目は、欄の要素に `filter: blur()` が効いている（getComputedStyle で blur）のに、絵の上では素のまま
- *   写っていた。支払いの画面は、欄の字を欄の要素とは別に描いている。だから要素ではなく、**欄の場所**を塗る
+ *   2026-11-29 の2回目は、欄の要素に当てた `filter: blur(8px)` が、支払いの画面の作りで 0 近くに戻されていて
+ *   （getComputedStyle で `blur(0.0008px)`。要素の見た目は支払いの画面が持っている）、絵の上では素のまま写っていた。
+ *   だから要素の見た目には頼らず、**欄の場所**を上から塗る
  * - **ぼかす**: 欄の要素と、欄の外に字で出たメール・カード番号の形の字を持つ要素に `filter: blur()`（塗りの下の受け皿）
  *
  * 欄は開いた shadow root の中にもあるので辿る（1回目は light DOM しか見ず、届いていなかった）。
  * 欄は打つ前に出てきて、打つ前に欄へ入る（focus）ので、板は1字目より先に出ている。
  * 支払いの画面の CSP に止められないよう、`<style>` は足さずに要素の style を CSSOM で書く。
- * 打つ欄は `typeIn` も Playwright の locator（shadow root も辿る）で、打つ前と後にぼかす（`veilFields`）
+ * 打つ欄は `typeIn` も Playwright の locator（shadow root も辿る）で、打つ前と後にぼかす（`veilFields`。これも受け皿で、隠すのは板）
  */
 function stripeVeil() {
   let host = "";
@@ -1092,8 +1093,8 @@ const FIELD = 'input:not([type="checkbox"]):not([type="radio"]):not([type="hidde
 const BLUR = (e) => e.style.setProperty("filter", "blur(8px)", "important");
 
 /**
- * 打つ。**打つ前と後に、その欄へぼかしを直に当てる**（Playwright の locator は開いた shadow root も辿るので、
- * `stripeVeil` が届かない欄にも当たる）。打つ前の欄は空なので、打った字は1コマも素のまま写らない
+ * 打つ。打つ前と後に、その欄へぼかしを直に当てる（Playwright の locator は開いた shadow root も辿る）。
+ * これは受け皿で、字を隠すのは `stripeVeil` の板（支払いの画面は、欄の要素に当てた blur を 0 近くに戻す）
  */
 const typeIn = async (l, text, delay = 25) => {
   await l.evaluate(BLUR).catch(() => null);
@@ -1102,7 +1103,7 @@ const typeIn = async (l, text, delay = 25) => {
   await l.evaluate(BLUR).catch(() => null);
 };
 
-/** 支払いの画面の欄ぜんぶに、ぼかしを直に当てる（`typeIn` の外で値が入った欄の受け皿） */
+/** 支払いの画面の欄ぜんぶに、ぼかしを直に当てる（`typeIn` の外で値が入った欄の受け皿。隠すのは `stripeVeil` の板） */
 async function veilFields(page) {
   for (const f of page.frames().filter(onStripe)) {
     await f
@@ -1124,7 +1125,10 @@ async function veilProbe(page) {
     const covers = await f.evaluate(() => (typeof window.__tipCover === "function" ? window.__tipCover() : null)).catch(() => null);
     const rows = await f
       .locator(FIELD)
-      .evaluateAll((els) => els.map((e) => ({ v: !!e.value, b: /blur/.test(getComputedStyle(e).filter) })))
+      .evaluateAll((els) =>
+        /* blur は 1px 以上で数える（支払いの画面は当てた blur を 0 近くに戻す。`blur(0.0008px)` を「ぼけている」と数えない） */
+        els.map((e) => ({ v: !!e.value, b: Number((/blur\(([\d.]+)px\)/.exec(getComputedStyle(e).filter) ?? [])[1] ?? 0) >= 1 }))
+      )
       .catch(() => []);
     const hit = await f
       .locator(FIELD)
@@ -1398,7 +1402,7 @@ async function main() {
       recordVideo: { dir: join(OUT, "video-alert"), size: ALERT_VIEW },
     }));
     await alertCtx.addInitScript(alertWatch);
-    /* 支払いの画面の欄は、ブラウザの中でぼかしてから撮る（録画・絵・流れの動画のどれにも素のまま写さない） */
+    /* 支払いの画面の欄は、ブラウザの中で塗ってから撮る（録画・絵・流れの動画のどれにも素のまま写さない） */
     await tipCtx.addInitScript(stripeVeil);
     await tapCheckout(tipCtx);
     const tip = (open.tip = await tipCtx.newPage());
