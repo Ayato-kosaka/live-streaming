@@ -6,6 +6,7 @@
  *        --char /path/to/panda.png --out /tmp/compare.png
  *   node alert-compare.mjs ... --amounts 1500,10000 --times 0.5,2,3,4.5,8,20
  *   node alert-compare.mjs ... --amounts 1500 --fx ,lux      # 額ごとに、いまの段と試作（?fx=lux）を2行で
+ *   node alert-compare.mjs ... --query fxproto=a              # 試し見の旗をそのまま足す（応援の配信エフェクトの試作 #1481）
  *
  * - 時計は `alert-overlap.mjs` の FREEZE で止める（そのまま読んで使う。写さない）。秒は
  *   キャラ絵の箱が置かれた瞬間（アラートの頭）から数える
@@ -80,6 +81,7 @@ async function shotsFor(browser, amount, fxName) {
   const page = await ctx.newPage();
   const q = new URLSearchParams({ preview: "1", theme, amount: String(amount), name, msg });
   if (fxName) q.set("fx", fxName);
+  for (const [k, v] of new URLSearchParams(arg("query", ""))) q.set(k, v);
   const cells = [];
   try {
     await page.goto(`${base}/alertbox/?${q}`, { waitUntil: "load", timeout: 30000 });

@@ -7,6 +7,8 @@
  *   node alert-perf.mjs --dist <書き出し> --parts mem,tiers,long --fault leak --json leak.json  # 対照: Blob を手放さない
  *   node alert-perf.mjs --dist <書き出し> --parts mem,tiers,long --fault dom --json dom.json    # 対照: video を含む DOM を手放さない
  *   node alert-perf.mjs --combine base.json,raf.json,leak.json,dom.json --md perf.md       # 表と、対照が赤に変わったか
+ *   node alert-perf.mjs --dist <書き出し> --parts tiers --theme none --query fxproto=a --label 豚+a --json pa.json  # 試作の旗を付けて
+ *   node alert-perf.mjs --side p0.json,pa.json,pb.json --md side.md                       # 段ごとの重さを、回ごとに横に並べる（#1481）
  *
  * ## なぜ要るか
  *
@@ -318,6 +320,64 @@ function combine(files) {
   return { md: md.join("\n"), code: base.exit === 2 ? 2 : ok ? 0 : 1 };
 }
 
+/* ------------------------------------------------------------------ --side（#1481） */
+
+/** 段ごとのコマ/秒の線。「どの段も PRISM の条件で1秒60コマ」（`/alert-season` 4節）を、ソフトウェアの合成の揺れの分だけ下げて引く */
+const FPS_LINE = 55;
+
+/** 投げ銭中の7段を、回（テーマ × 試作の旗）ごとに横に並べる。線を越えた所に ⚠ を付け、下に1行ずつ書き出す */
+function side(files) {
+  const all = files.map((f) => {
+    try {
+      return JSON.parse(readFileSync(resolve(f), "utf-8"));
+    } catch (e) {
+      return { file: f, err: String(e).slice(0, 200) };
+    }
+  });
+  const legs = all.filter((x) => x.open?.tiers?.length);
+  if (!legs.length) return { md: `**どの回も測れなかった。** ${all.map((x) => x.err ?? x.errs?.join(" / ") ?? x.file).join(" / ")}`, code: 2 };
+  const tiers = [...new Set(legs.flatMap((x) => x.open.tiers.map((t) => t.tier)))].sort((a, b) => a - b);
+  const over = [];
+  const why = (t) => [
+    t.fps != null && t.fps < FPS_LINE ? `${fmt(t.fps, 0)} コマ/秒` : null,
+    t.jank > LINES.jank ? `50ms超 ${t.jank}` : null,
+    t.headMax > LINES.headFrameMs ? `頭 ${fmt(t.headMax, 0)}ms` : null,
+    t.vTotal && t.vDropped / t.vTotal > LINES.dropped ? `動画の落ち ${fmt((t.vDropped / t.vTotal) * 100, 1)}%` : null,
+  ].filter(Boolean);
+  const name = (x) => x.label ?? `${x.theme ?? "—"}${x.query ? `+${x.query}` : ""}`;
+  const md = [
+    `| 段 | ${legs.map(name).join(" | ")} |`,
+    `| --- | ${legs.map(() => ":---:").join(" | ")} |`,
+  ];
+  for (const n of tiers) {
+    const cells = legs.map((x) => {
+      const t = x.open.tiers.find((y) => y.tier === n);
+      if (!t) return "—";
+      const w = why(t);
+      if (w.length) over.push(`${name(x)} の段${n}（${t.amount.toLocaleString()}円）: ${w.join("・")}`);
+      return `${fmt(t.cpu, 0)}/${fmt(t.gpu, 0)}・${fmt(t.fps, 0)}・${t.jank}${w.length ? " ⚠" : ""}`;
+    });
+    md.push(`| 段${n} | ${cells.join(" | ")} |`);
+  }
+  md.push(
+    "",
+    `各欄は **描画/GPU（ms/秒）・コマ/秒・50ms を超えたコマの間**。線: コマ/秒 ${FPS_LINE} 以上・50ms超 ${LINES.jank} 以下・頭3秒の最長 ${LINES.headFrameMs}ms 以下・動画の落ち ${LINES.dropped * 100}% 以下。` +
+      `${legs[0].prism}・箱 ${legs[0].size}・密度 ${legs[0].dpr}・回線 ${legs[0].netName}。合成はソフトウェア（SwiftShader）なので、数は回どうしの比べ合いとして読む。`,
+    "",
+    over.length ? `線を越えた: ${over.join(" / ")}` : "線を越えた所は無い",
+  );
+  const errs = all.filter((x) => !x.open?.tiers?.length).map((x) => `${x.label ?? x.file}: ${x.err ?? x.errs?.join(" / ") ?? "測れなかった"}`);
+  if (errs.length) md.push("", `測れなかった回: ${errs.join(" / ")}`);
+  return { md: md.join("\n"), code: errs.length ? 2 : 0 };
+}
+
+if (arg("side", "")) {
+  const { md, code } = side(arg("side", "").split(",").filter(Boolean));
+  if (arg("md", "")) writeFileSync(resolve(arg("md", "")), md + "\n");
+  console.log(md);
+  process.exit(code);
+}
+
 if (arg("combine", "")) {
   const { md, code } = combine(arg("combine", "").split(",").filter(Boolean));
   if (arg("md", "")) writeFileSync(resolve(arg("md", "")), md + "\n");
@@ -339,6 +399,9 @@ for (const p of parts) if (!PARTS.includes(p)) die(`--parts は ${PARTS.join(","
 const fault = arg("fault", "none");
 if (!["none", "raf", "leak", "dom"].includes(fault)) die(`--fault は none・raf・leak・dom（${fault}）`);
 const theme = arg("theme", "");
+/* 試し見の旗をそのまま足す（`--query fxproto=a`。応援の配信エフェクトの試作 #1481）。`--label` は --side の列の名前 */
+const query = arg("query", "");
+const label = arg("label", "");
 const NET = {
   off: null,
   mobile5: { offline: false, latency: 80, downloadThroughput: 625_000, uploadThroughput: 250_000 },
@@ -918,6 +981,7 @@ async function waitHeld(env, t0) {
 const url = (base) => {
   const q = new URLSearchParams({ k: K });
   if (theme) q.set("theme", theme);
+  for (const [k, v] of new URLSearchParams(query)) q.set(k, v);
   return `${base}/alertbox/?${q}`;
 };
 
@@ -1114,7 +1178,7 @@ async function main() {
     args: ["--no-sandbox", "--no-proxy-server", "--autoplay-policy=no-user-gesture-required", `--host-resolver-rules=MAP firestore.googleapis.com 127.0.0.1:${FS.port}`],
   });
   console.log(`${prismNote()}・回線 ${netName}・対照 ${fault}・測る ${parts.join(",")}`);
-  const r = { tool: "alert-perf", fault, parts, netName, size: `${W}×${H}`, dpr, prism: prismNote(), commit: process.env.GIT_SHA || null, errs: [] };
+  const r = { tool: "alert-perf", label: label || null, query: query || null, fault, parts, netName, size: `${W}×${H}`, dpr, prism: prismNote(), commit: process.env.GIT_SHA || null, errs: [] };
   try {
     if (parts.some((p) => ["mem", "net", "idle", "tiers"].includes(p))) {
       r.open = await openRun(browser, srv.base);

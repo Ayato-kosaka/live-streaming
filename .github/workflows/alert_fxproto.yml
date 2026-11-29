@@ -1,0 +1,446 @@
+# 応援の配信エフェクトの試作（`app/alertbox/tipfx/`。#1481）を、本番と同じ書き出しで録って測る。
+#
+# ## なぜ要るか
+#
+# 試作は `?fxproto=…` を付けたときだけ出る（付けなければ今のアラートのまま）。あやとが実物を見て選ぶには、
+# 段ごとの縦の録画（配信の画面の大きさ・PRISM の枠と縮み方）と、段ごとの重さを今の城・豚と並べた表が要る。
+# 録画・書き出し・測りは作業箱で回すと重いので、ここで回して PR の1コメントの表だけ読む（#1117）。
+# `alert_perf.yml` は同じ時期に #1489 が触っているので、同じ道具（`tools/sprites/alert-perf.mjs`）をこの別のファイルから回す。
+#
+# ## 流れ
+#
+#   build  … 本番と同じ書き出し（expo export ＋ public）。組と額は `app/alertbox/tipfx/protos.json` から決める
+#   perf   … テーマ × （試作なし・組ごと）で、7段を1件ずつ本物の通知の道で流して測る（`alert-perf.mjs --parts tiers`）
+#   media  … テーマ × 組で、段ごとの縦の録画（`alert-record.mjs`）・同じ秒の一覧（`alert-compare.mjs`）・
+#            明滅の数え（`tools/alert-theme/flash_check.py`。白黒の入れ替えの対照つき）。2つ目からの組は、1つ目と違う段だけ録る
+#   report … 表を組んで job summary と PR のコメント（目印 `<!-- alert-fxproto -->`）に出し、録画と一覧を
+#            枝 `review-media/fxproto-<PR の番号>` に1コミットだけ置く（orphan・force push。作業箱は artifact を落とせない）
+#   cleanup… 試作を含む PR が閉じたら、その枝を消す
+#
+#   gh workflow run alert_fxproto.yml --ref <枝> -f ref=<枝> -f pr=<番号>      # 既定は組 a,b × テーマ castle,none
+#
+# **配信画面の写真（本人の顔が写る）は使わない。** 地はリポジトリの街の写真（`alert-record.mjs` の代わりの地）、
+# キャラ絵は歩くあやと。視聴者さんの名前も本物のキャラ絵も使わない。秘密の鍵は使わない。
+name: 応援の配信エフェクトの試作を録って測る
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 録る枝・タグ・コミット
+        required: true
+        default: master
+      pr:
+        description: 表を貼る PR の番号（空なら job summary だけ。録画の枝は ref の名前で）
+        required: false
+        default: ''
+      sets:
+        description: 録る組（protos.json の sets。, 区切り。1つ目は7段とも、2つ目からは1つ目と違う段だけ録る）
+        required: false
+        default: 'a,b'
+      themes:
+        description: 重ねるテーマ（castle・none など。, 区切り）
+        required: false
+        default: 'castle,none'
+  pull_request:
+    types: [closed]
+    paths:
+      - 'app/alertbox/tipfx/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alert-fxproto-${{ inputs.ref || github.event.pull_request.number }}
+  cancel-in-progress: ${{ github.event_name == 'workflow_dispatch' }}
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+      perf: ${{ steps.plan.outputs.perf }}
+      media: ${{ steps.plan.outputs.media }}
+      branch: ${{ steps.plan.outputs.branch }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+
+      - id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      # 回す並び（perf はテーマ × 試作なし・組、media はテーマ × 組と録る額）
+      - name: 回す並びを決める
+        id: plan
+        env:
+          SETS: ${{ inputs.sets }}
+          THEMES: ${{ inputs.themes }}
+          PR: ${{ inputs.pr }}
+          REF: ${{ inputs.ref }}
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json, os, re
+          p = json.load(open("app/alertbox/tipfx/protos.json", encoding="utf-8"))
+          sets = [s.strip() for s in os.environ["SETS"].split(",") if s.strip()]
+          themes = [t.strip() for t in os.environ["THEMES"].split(",") if t.strip()]
+          bad = [s for s in sets if s not in p["sets"]]
+          if bad or not sets or not themes:
+              raise SystemExit(f"組かテーマが読めない（知らない組 {bad}）")
+          jp = {"castle": "城", "none": "豚"}
+          first = p["sets"][sets[0]]
+          perf, media = [], []
+          for th in themes:
+              perf.append({"theme": th, "proto": "", "name": f"{th}-off", "label": f"{jp.get(th, th)}（試作なし）"})
+              for s in sets:
+                  perf.append({"theme": th, "proto": s, "name": f"{th}-{s}", "label": f"{jp.get(th, th)}＋{s}"})
+                  amounts = [a for a, e, f in zip(p["amounts"], p["sets"][s], first) if s == sets[0] or e != f]
+                  if amounts:
+                      media.append({"theme": th, "proto": s, "name": f"{th}-{s}", "amounts": ",".join(map(str, amounts))})
+          pr = os.environ.get("PR", "").strip()
+          branch = f"review-media/fxproto-{pr}" if pr else "review-media/fxproto-" + re.sub(r"[^A-Za-z0-9._-]", "-", os.environ["REF"])
+          print("perf=" + json.dumps(perf, ensure_ascii=False))
+          print("media=" + json.dumps(media, ensure_ascii=False))
+          print("branch=" + branch)
+          PY
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      # `alert_perf.yml` と同じ形（Hosting の build:web のうち、アラートに要る前半）
+      - name: 書き出し（expo export ＋ public）
+        env:
+          EXPO_PUBLIC_GIT_COMMIT: ${{ steps.sha.outputs.sha }}
+        run: |
+          set -euo pipefail
+          npx expo export --platform web --output-dir /tmp/perf-dist > /tmp/export.log 2>&1 || { tail -n 40 /tmp/export.log; exit 1; }
+          cp -r public/. /tmp/perf-dist/
+          test -d /tmp/perf-dist/alertbox
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fxproto-dist
+          path: /tmp/perf-dist
+          retention-days: 1
+          overwrite: true
+
+  perf:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: ${{ fromJSON(needs.build.outputs.perf) }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: 道具の依存を入れる
+        working-directory: tools/sprites
+        run: npm ci --no-audit --no-fund
+
+      # 置き場は alert_check.yml・alert_perf.yml と同じ。在りかは playwright-core に聞いて CHROME に渡す
+      - name: ブラウザを入れる
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /opt/pw-browsers
+          sudo chown "$(id -u):$(id -g)" /opt/pw-browsers
+          node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium
+          chrome="$(cd tools/sprites && node -e 'import("playwright-core").then((m) => console.log(m.chromium.executablePath()))')"
+          test -x "$chrome"
+          echo "CHROME=$chrome" >> "$GITHUB_ENV"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: fxproto-dist
+          path: /tmp/perf-dist
+
+      # 懸念あり（1）でも落とさない。表は report が組む。豚は段の動画を持たないので、持ち切りの知らせを待たない
+      - name: 測る
+        working-directory: tools/sprites
+        env:
+          THEME: ${{ matrix.leg.theme }}
+          PROTO: ${{ matrix.leg.proto }}
+          NAME: ${{ matrix.leg.name }}
+          LABEL: ${{ matrix.leg.label }}
+          GIT_SHA: ${{ needs.build.outputs.sha }}
+        run: |
+          mkdir -p /tmp/perf-res
+          q=()
+          [ -n "$PROTO" ] && q=(--query "fxproto=$PROTO")
+          hold=300
+          [ "$THEME" = none ] && hold=20
+          rc=0
+          node alert-perf.mjs --dist /tmp/perf-dist --parts tiers --theme "$THEME" "${q[@]}" --hold-max "$hold" --label "$LABEL" \
+            --json "/tmp/perf-res/$NAME.json" > "/tmp/perf-res/$NAME.log" 2>&1 || rc=$?
+          grep -E '^段[0-9]' "/tmp/perf-res/$NAME.log" || tail -n 12 "/tmp/perf-res/$NAME.log"
+          echo "終了コード $rc"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fxproto-perf-${{ matrix.leg.name }}
+          path: /tmp/perf-res
+          retention-days: 7
+          overwrite: true
+
+  media:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: ${{ fromJSON(needs.build.outputs.media) }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: 道具の依存を入れる
+        run: |
+          pip install -q numpy
+          (cd tools/sprites && npm ci --no-audit --no-fund)
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg
+
+      - name: ブラウザを入れる
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /opt/pw-browsers
+          sudo chown "$(id -u):$(id -g)" /opt/pw-browsers
+          node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium
+          chrome="$(cd tools/sprites && node -e 'import("playwright-core").then((m) => console.log(m.chromium.executablePath()))')"
+          test -x "$chrome"
+          echo "CHROME=$chrome" >> "$GITHUB_ENV"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: fxproto-dist
+          path: /tmp/perf-dist
+
+      # 縦の配信（1080×1920）の、ふだんの箱（PRISM 140%）に重ねて録る。枝に載せるのは 720×1280 の版と一覧。
+      # 道具の終了コードはここでは赤くしない（report の表に出す）
+      - name: 録る・一覧・明滅
+        working-directory: tools/sprites
+        env:
+          THEME: ${{ matrix.leg.theme }}
+          PROTO: ${{ matrix.leg.proto }}
+          NAME: ${{ matrix.leg.name }}
+          AMOUNTS: ${{ matrix.leg.amounts }}
+        run: |
+          set +e -uo pipefail
+          pub=/tmp/fx-pub
+          work=/tmp/fx-work
+          res=/tmp/fx-res
+          mkdir -p "$pub" "$work" "$res"
+          python3 -m http.server 4310 --bind 127.0.0.1 --directory /tmp/perf-dist > /dev/null 2>&1 &
+          for _ in $(seq 60); do curl -sf http://127.0.0.1:4310/alertbox/ > /dev/null && break; sleep 0.5; done
+          for a in ${AMOUNTS//,/ }; do
+            node alert-record.mjs --base http://127.0.0.1:4310 --portrait --ui --also-small --sheet 6 --amount "$a" \
+              --frame 401,722,607,1082 --zoom 1.39 --theme "$THEME" --query "fxproto=$PROTO" --seconds 24 \
+              --out "$work/$NAME-$a.mp4" > "$work/$NAME-$a.log" 2>&1
+            echo "$a 円: 録画の終了コード $?"
+            tail -n 2 "$work/$NAME-$a.log"
+            cp "$work/$NAME-$a-small.mp4" "$pub/$NAME-$a.mp4" 2>/dev/null || echo "  小さい版が無い"
+            cp "$work/$NAME-$a-sheet.png" "$pub/$NAME-$a-sheet.png" 2>/dev/null || echo "  一覧が無い"
+          done
+          node alert-compare.mjs --base http://127.0.0.1:4310 --bg ../../public/review/p/0lFQ7XavMQpEsdFkAc7Q-w960.webp \
+            --char ../../site/public/goods/ayato-walk.png --theme "$THEME" --query "fxproto=$PROTO" --amounts "$AMOUNTS" \
+            --times 0.5,1.5,3,5,8,12 --out "$pub/compare-$NAME.png" > "$work/compare.log" 2>&1
+          echo "同じ秒の一覧: 終了コード $?"
+          tail -n 2 "$work/compare.log"
+          shopt -s nullglob
+          vids=("$pub/$NAME"-*.mp4)
+          if [ ${#vids[@]} -gt 0 ]; then
+            python3 ../alert-theme/flash_check.py "${vids[@]}" --control "$work/control.mp4" --json "$res/flash-$NAME.json" | tail -n 12
+          else
+            echo "録画が1本も無い"
+          fi
+          exit 0
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fxproto-pub-${{ matrix.leg.name }}
+          path: /tmp/fx-pub
+          if-no-files-found: ignore
+          retention-days: 3
+          overwrite: true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fxproto-res-${{ matrix.leg.name }}
+          path: /tmp/fx-res
+          if-no-files-found: ignore
+          retention-days: 7
+          overwrite: true
+
+  report:
+    needs: [build, perf, media]
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: fxproto-perf-*
+          path: /tmp/perf-res
+          merge-multiple: true
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: fxproto-pub-*
+          path: /tmp/fx-pub
+          merge-multiple: true
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: fxproto-res-*
+          path: /tmp/fx-res
+          merge-multiple: true
+
+      # 1コミットだけの orphan を force push する（前の版は残さない。枝が太らない）。GITHUB_TOKEN の push はワークフローを起こさない
+      - name: 録画と一覧を枝に置く
+        id: push
+        env:
+          BRANCH: ${{ needs.build.outputs.branch }}
+          SHA: ${{ needs.build.outputs.sha }}
+          TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          pub=/tmp/fx-pub
+          mkdir -p "$pub"
+          if [ -z "$(ls -A "$pub")" ]; then
+            echo "pushed=置くものが無い（録画の job が落ちた）" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          who=(-c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com')
+          git -C "$pub" init -q -b media
+          git -C "$pub" add -A
+          git -C "$pub" "${who[@]}" commit -q -m "応援の配信エフェクトの試作の録画と一覧（${SHA:0:7}）"
+          if git -C "$pub" push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"; then
+            echo "pushed=ok" >> "$GITHUB_OUTPUT"
+          else
+            echo "pushed=push に失敗した" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 表を組む
+        env:
+          PERF: ${{ needs.build.outputs.perf }}
+          BRANCH: ${{ needs.build.outputs.branch }}
+          SHA: ${{ needs.build.outputs.sha }}
+          PUSHED: ${{ steps.push.outputs.pushed }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -uo pipefail
+          files="$(echo "$PERF" | jq -r '.[] | "/tmp/perf-res/\(.name).json"' | paste -sd, -)"
+          node tools/sprites/alert-perf.mjs --side "$files" --md /tmp/side.md > /dev/null || true
+          python3 - <<'PY'
+          import json, os, glob
+          p = json.load(open("app/alertbox/tipfx/protos.json", encoding="utf-8"))
+          names, amounts = p["names"], p["amounts"]
+          jp = {"castle": "城", "none": "豚"}
+          out = ["<!-- alert-fxproto -->", "## 応援の配信エフェクトの試作（#1481）", "",
+                 f"版 `{os.environ['SHA'][:7]}`。旗 `?fxproto=<組>` を付けたときだけ出る（付けなければ今のまま）。", "",
+                 "### 段ごとの案", "", "| 段 | " + " | ".join(f"組 {s}" for s in p["sets"]) + " |", "| --- | " + " | ".join("---" for _ in p["sets"]) + " |"]
+          for i, a in enumerate(amounts):
+              out.append(f"| 段{i + 1}（{max(p['cuts'][i], 100):,}円〜） | " + " | ".join(names[v[i]] for v in p["sets"].values()) + " |")
+          out += ["", "### 重さ（本物の通知の道・PRISM の条件で7段を1件ずつ）", ""]
+          side = "/tmp/side.md"
+          out.append(open(side, encoding="utf-8").read().strip() if os.path.exists(side) else "**表が無い（perf の job を見る）**")
+          out += ["", "### 明滅（WCAG 2.3.1 の一般の閃光の簡易版。`tools/alert-theme/flash_check.py`）", "",
+                  "| 録画 | 3回/秒を超える明滅の面積（10度の視野あたりの最大。線 25% 未満） | 1回/秒以上明滅した面積 |", "| --- | :---: | :---: |"]
+          rows = 0
+          for f in sorted(glob.glob("/tmp/fx-res/flash-*.json")):
+              for r in json.load(open(f, encoding="utf-8")):
+                  rows += 1
+                  name = os.path.basename(r["file"]).removesuffix(".mp4")
+                  if "error" in r:
+                      out.append(f"| {name} | ❌ 読めなかった | — |")
+                  else:
+                      out.append(f"| {name} | {'✅' if r['ok'] else '❌'} {r['over3'] * 100:.1f}% | {r['anyFlash'] * 100:.1f}% |")
+          if not rows:
+              out.append("| （録画が無い。0件見た） | ❌ | — |")
+          br = os.environ["BRANCH"]
+          vids = sorted(os.path.basename(x) for x in glob.glob("/tmp/fx-pub/*"))
+          out += ["", "### 録画と一覧", "",
+                  f"枝 `{br}`（{os.environ.get('PUSHED') or '?'}）。`git fetch origin {br} && git worktree add /tmp/fxproto FETCH_HEAD`。",
+                  "`<テーマ>-<組>-<額>.mp4` は縦の配信（720×1280）のふだんの箱に重ねた 24 秒、`compare-<テーマ>-<組>.png` は段ごとの同じ秒の一覧（キャラ絵が出てからの秒）。",
+                  f"置いたもの {len(vids)} 件: " + " ".join(f"`{v}`" for v in vids[:60]), "", f"[run]({os.environ['RUN']})"]
+          open("/tmp/fxproto.md", "w", encoding="utf-8").write("\n".join(out) + "\n")
+          PY
+          cat /tmp/fxproto.md >> "$GITHUB_STEP_SUMMARY"
+
+      # PR には1つだけ。次に回したら同じコメントを書き換える
+      - name: PR に貼る
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr }}
+        run: |
+          set -euo pipefail
+          [ -n "$PR" ] || { echo "PR が無いので job summary だけ"; exit 0; }
+          id="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- alert-fxproto -->"))) | .id' | head -n1)"
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@/tmp/fxproto.md > /dev/null
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@/tmp/fxproto.md > /dev/null
+          fi
+
+  cleanup:
+    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: 録画の枝を消す
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/review-media/fxproto-$PR" 2>/dev/null; then
+            echo "消した: review-media/fxproto-$PR"
+          else
+            echo "review-media/fxproto-$PR は無かった"
+          fi

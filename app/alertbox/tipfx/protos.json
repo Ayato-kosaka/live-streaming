@@ -1,0 +1,20 @@
+{
+  "cuts": [0, 200, 500, 1000, 2000, 5000, 10000],
+  "amounts": [100, 300, 700, 1500, 3000, 7000, 10000],
+  "sets": {
+    "a": ["heart", "twinkle", "meteor", "snow", "rainbow", "fireworks", "aurora"],
+    "b": ["heart", "starfall", "meteor", "blizzard", "rainbow", "fireworks", "radiance"]
+  },
+  "names": {
+    "heart": "ふわふわハート",
+    "twinkle": "ふちのきらめき",
+    "starfall": "星のシャワー",
+    "meteor": "流れ星",
+    "snow": "粉雪",
+    "blizzard": "雪のうず",
+    "rainbow": "虹と紙吹雪",
+    "fireworks": "大輪の花火",
+    "aurora": "オーロラと光の精",
+    "radiance": "後光と金の花びら"
+  }
+}

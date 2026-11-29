@@ -62,6 +62,8 @@ import {
   getAlertboxReplay,
   postAlertboxSuperchat,
 } from "./api.utils";
+/* 応援の配信エフェクトの試作（#1481）。`?fxproto=` を付けたときだけ出る */
+import { TipFxProto } from "./tipfx/TipFxProto";
 
 // 受け付け可能な通知タイプのリスト（ガードに利用）
 const NOTIFICATION_TYPES = [
@@ -230,6 +232,8 @@ export default function AlertBox() {
     emoji?: string;
     /** 試し表示で、面を開いてから偽の投げ銭を出すまでの秒（段の絵を落とし終えたあとを測るため） */
     at?: string;
+    /** 応援の配信エフェクトの試作（#1481。`a`・`b`・エフェクトの名前）。無ければ何も出さない */
+    fxproto?: string;
   }>();
 
   const preview = previewMode(params.preview);
@@ -1310,6 +1314,19 @@ export default function AlertBox() {
                     H={winH}
                   />
                 )}
+
+                {/* 応援の配信エフェクトの試作（#1481）。`?fxproto=` が無ければ何も組まない（tipfx/TipFxProto.tsx）。
+                    季節の段の後ろの板より後に置く（同じ zIndex の中で上）。季節の段が出ていれば、キャラ絵の箱の外には描かない */}
+                <TipFxProto
+                  key={`tipfx-${notification.id}`}
+                  raw={params.fxproto}
+                  yen={notification.type === "superchat" ? notification.jpy : notification.amount}
+                  seed={notification.id}
+                  durationSec={calculateAdjustedAlertDuration(notification)}
+                  W={winW}
+                  H={winH}
+                  band={season.theme && (stage?.show || stage?.video) ? [charTop, winH - charBottom] : null}
+                />
 
                 {/* 動画の段は、動画が revealAt に来るまで組まない（来たら「いま」出す。revealedStage） */}
                 {!(stage?.video && revealedFor !== notification) && (
