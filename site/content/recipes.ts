@@ -658,7 +658,7 @@ export const RECIPES: Recipe[] = [
     slug: "chicken-couscous",
     name: "チキンクスクス",
     emoji: "🥘",
-    icon: "food-paprika-slice",
+    icon: "food-shaker-salt",
     country: "romania",
     kind: "rice",
     date: "2026-11-27",
