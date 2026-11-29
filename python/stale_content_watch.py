@@ -735,7 +735,12 @@ BOOKS: dict[str, Book] = {
         "国の面（`/travel/<国>`）の名簿。`countries.ts` から組む。**自分では日付を持たない**（#1201）",
     ),
     "travelPath.ts": Book(DERIVED, SKIP, 0, "旅のガイドの区画の道（`/travel`）の字だけ。日付を持たない（#1201）"),
-    "tip.ts": Book(HUMAN, SKIP, 0, "島の投げ銭の呼び名（ちゅ～る）だけ。画面に出る言葉で、日付を持たない（#1469）"),
+    "tip.ts": Book(HUMAN, SKIP, 0, "島の投げ銭の名前（応援所・ちゅ～る・掛け声）と、数と円の言い方だけ。画面に出る言葉で、日付を持たない（#1469・#1477）"),
+    "tip-help.ts": Book(
+        HUMAN, SKIP, 0,
+        "応援所の困りごと（FAQ）の件（#1480）。画面に出る言葉。古さは日ではなく、名指す画面の字と食い違うかで決まり、"
+        "それは `site/selftest/tiphelp_selftest.mjs` が見る（公式のリンクの見た日も件が持つ）",
+    ),
     "cities.ts": Book(DERIVED, SKIP, 0, "街の名簿（slug と名前）だけ。滞在の表が slug で指す（#1357）。日付を持たない"),
     "projectDrafts.ts": Book(
         HUMAN, SKIP, 0,

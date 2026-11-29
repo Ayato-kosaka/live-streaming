@@ -7,6 +7,7 @@
  */
 
 import type { IslandLimits } from "@/lib/api";
+import { tipCount, tipYen } from "@/content/tip";
 
 /**
  * 投げ銭の幅。`GET /state` の `limits` のうち、投げ銭の3つ。
@@ -49,8 +50,31 @@ export function yenProblem(raw: string, lim: TipLimits): YenProblem | null {
   return null;
 }
 
-/** `1000` → `¥1,000` */
-export const yenText = (n: number): string => `¥${n.toLocaleString("ja-JP")}`;
+/**
+ * 額の下の1行。**外れたときは、何が外れていて、どう直せばよいかを字で言う**（色だけで言わない。
+ * 入っている額のときは払う額を円で言うので、外れたときの字と同じ字にはならない）。
+ *
+ * | `tone` | いつ | 字 |
+ * | --- | --- | --- |
+ * | `ok` | 幅に入っている | 払う額（`500円のお支払い`） |
+ * | `ask` | 空 | 入れてほしい数と、いちばん下 |
+ * | `bad` | 数字でない字・いちばん下より少ない・1回の上限より多い | どれに当たったかと、どう直すか |
+ *
+ * 上限はふだん言わない。あやとが「上限はなくていい」と決めたので（2026-11-23）、口が返す上限は
+ * 支払いの側の上限（99,999,999）で、ふつうに打って届く額ではない。**超えたときだけ、何の上限かを添えて言う**
+ * （`docs/island-standards.md` 33.2）。
+ */
+export type YenSay = { tone: "ok" | "ask" | "bad"; text: string };
+
+export function sayYen(raw: string, lim: TipLimits): YenSay {
+  const p = yenProblem(raw, lim);
+  const n = readYen(raw);
+  if (p === "empty") return { tone: "ask", text: `数を入れてね（${tipCount(lim.tipYenMin)}から）` };
+  if (p === "shape" || n === null) return { tone: "bad", text: "数字だけで入れてね（例: 500）" };
+  if (p === "low") return { tone: "bad", text: `${tipCount(lim.tipYenMin)}（${tipYen(lim.tipYenMin)}）からだよ` };
+  if (p === "high") return { tone: "bad", text: `1回 ${tipCount(lim.tipYenMax)}までだよ` };
+  return { tone: "ok", text: `${tipYen(n)}のお支払い` };
+}
 
 /**
  * 口が返した幅を確かめる。**数で無い・整数で無い・幅が逆さのときは受け取らない**

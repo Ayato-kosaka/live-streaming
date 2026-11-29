@@ -1571,3 +1571,9 @@
 /* 押しどころは2つとも 48px（`docs/island-design.md` 3-2） */
 .nt-dest-go { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .nt-dest-go .trip-week-x { min-height: 48px; }
+
+/* 非公開の付箋（応援所の問い合わせ。`components/me/OwnerCare.tsx` の `PrivateWhere`）。
+   **板に出ていない1枚**だと字で分かる印と、返す先の1行。印は字だけ（札にしない。上の決め）。 */
+.mp-note-foot > .mp-private { color: var(--accent-ink); }
+.mp-private-to { display: grid; gap: var(--sp-2); justify-items: start; }
+.mp-private-to > a.mp-send { margin-top: 0; text-decoration: none; color: var(--ink); max-width: 100%; overflow-wrap: anywhere; }

@@ -52,6 +52,11 @@
  * | `quiet` | 照合で書いた1件も鳴らす | 届かないの2本・照合の本番とテストの混在 |
  * | `grace` | 払ったばかりの1件にも照合が触る | 30分より新しい |
  * | `diff` | 照合が食い違いを見ない | 額が食い違う・札の中身 |
+ * | `chatsan` | 名前が「さん」で終わっても「さん」を足す | 「さん」で終わる名前 |
+ * | `pmcard` | 支払い方法をカードに絞る（前の形） | 絞らない |
+ * | `pmcoff` | 設定の ID があっても渡さない | 設定の ID を渡す |
+ * | `pmcshape` | 設定の ID の形を見ない | 形の違う ID |
+ * | `namesync` | Functions の面の名前だけを替える（サイトとずれる） | 名前の突き合わせ・支払い画面の中身 |
  *
  * `dup` と `ng` も、チャットの足を赤くする（同じ守りに乗っているので）。
  * `dup` は、送り直し・同時・遅れて届く・照合のあとの知らせも赤くする
@@ -561,6 +566,21 @@ const BREAKS = {
     "if (now - paidAtOf(s) < exports.RECONCILE_GRACE_MS) {", "if (false) {"]],
   diff: [["tipReconcile", "const diff = differences(rec, s);",
     "const diff = [];"]],
+  /* ---- #1477（呼び名・チャットの1行・支払い方法） ---- */
+  chatsan: [["tip", "name.endsWith(\"さん\") ? name : ", ""]],
+  pmcard: [["tip",
+    "payment_method_configuration: tipPaymentConfig(),",
+    "payment_method_configuration: tipPaymentConfig(), " +
+      "allowed_payment_method_types: [\"card\"],",
+  ]],
+  pmcoff: [["tip",
+    "payment_method_configuration: tipPaymentConfig(),",
+    "payment_method_configuration: undefined,",
+  ]],
+  pmcshape: [["tip", "return PMC_ID.test(v) ? v : undefined;",
+    "return v || undefined;"]],
+  namesync: [["tip", "exports.TIP_PLACE = \"あやと配信の応援所\";",
+    "exports.TIP_PLACE = \"あやとに投げ銭\";"]],
 };
 if (BREAK && !BREAKS[BREAK]) blind(`知らない TIP_BREAK: ${BREAK}`);
 /** 当たった細工の数。**読み込みのあとで、全部当たったかを見る** */
@@ -665,6 +685,7 @@ function setup() {
   process.env.STRIPE_SECRET_KEY = SK;
   process.env.STRIPE_WEBHOOK_SECRET = WHSEC;
   process.env.YOUTUBE_GUIDE_REFRESH_TOKEN = RT_GUIDE;
+  delete process.env.STRIPE_TIP_PMC;
   seed("islandUsers", "uid-ayato", {admin: true, alertboxId: OWNER_KEY,
     channelId: "UCzzzzzzzzzzzzzzzzzzzzzz", name: "おーなー"});
   seed("islandUsers", "uid-a", {channelId: CH_A, handle: "@hitorime",
@@ -999,17 +1020,55 @@ console.log("\n# 3. 支払い画面を作る口");
   const pd = a?.line_items?.[0]?.price_data ?? {};
   check("支払い画面の中身（payment・jpy・品名・戻り先・印）",
     a?.mode === "payment" && pd.currency === "jpy" && pd.unit_amount === 1000 &&
-      pd.product_data?.name === "メッセージをあやとの配信のアラートに出す" &&
+      pd.product_data?.name === "1,000ちゅ～る（あやと配信の応援所）" &&
+      pd.product_data?.description ===
+        "メッセージを、あやとの配信のアラートに出します" &&
       !/寄付|ドネーション/.test(JSON.stringify(a)) &&
-      a.success_url === "https://live-streaming-d3cac.web.app/tip?done=1" +
-        "&session={CHECKOUT_SESSION_ID}" &&
+      a.success_url === "https://live-streaming-d3cac.web.app/tip" +
+        "?session={CHECKOUT_SESSION_ID}" &&
       a.cancel_url === "https://live-streaming-d3cac.web.app/tip" &&
       b?.success_url ===
-        "https://ayato-arigato.com/tip?done=1&session={CHECKOUT_SESSION_ID}" &&
+        "https://ayato-arigato.com/tip?session={CHECKOUT_SESSION_ID}" &&
       a.metadata?.src === "island-tip" &&
       a.payment_intent_data?.metadata?.message === "やあ",
     JSON.stringify({mode: a?.mode, success: a?.success_url,
       evil: b?.success_url}));
+}
+{
+  /* **支払い方法をコードで絞らない**（決定の記録 0025）。出すものはダッシュボードの設定が決める。
+     設定の ID が無ければ、欄ごと送らない（＝アカウントの既定の設定） */
+  setup();
+  await checkout({yen: 500});
+  const a = created[0] ?? {};
+  check("支払い方法をコードで絞らない（allowed_payment_method_types も payment_method_types も無い・設定の ID が無ければ既定）",
+    created.length === 1 && a.allowed_payment_method_types === undefined &&
+      a.payment_method_types === undefined &&
+      a.payment_method_configuration === undefined,
+    JSON.stringify({allowed: a.allowed_payment_method_types,
+      types: a.payment_method_types, pmc: a.payment_method_configuration}));
+}
+{
+  setup();
+  process.env.STRIPE_TIP_PMC = "pmc_1SelfTestConfig000000";
+  await checkout({yen: 500});
+  const a = created[0] ?? {};
+  check("設定の ID（STRIPE_TIP_PMC）があれば payment_method_configuration で渡す",
+    created.length === 1 &&
+      a.payment_method_configuration === "pmc_1SelfTestConfig000000",
+    String(a.payment_method_configuration));
+}
+{
+  /* 形の違う字を渡すと、Stripe が支払い画面そのものを断る。**渡さずに既定の設定で作る** */
+  setup();
+  const got = [];
+  for (const v of ["pm_card_visa", "pmc_", "pmc_abc def0000", "  ", "pmc_x;y=1"]) {
+    process.env.STRIPE_TIP_PMC = v;
+    const r = await checkout({yen: 500});
+    got.push(`${r.code}:${String(created.at(-1)?.payment_method_configuration)}`);
+  }
+  check("設定の ID の形が違う・空白だけ → 渡さない（既定の設定で作る）",
+    got.every((g) => g === "200:undefined") && created.length === 5,
+    got.join(" "));
 }
 {
   setup();
@@ -1059,6 +1118,26 @@ console.log("\n# 3. 支払い画面を作る口");
     a.code === 503 && b.code === 503 &&
       a.body?.error === "tip not configured" && a.wrote === 0 && b.wrote === 0,
     `${a.code} / ${b.code}`);
+}
+
+/* ================= 3b. 呼び名（サイトと Functions で同じ字） ================= */
+
+console.log("\n# 3b. 呼び名・面の名前・掛け声が、サイト（site/content/tip.ts）と同じ字");
+{
+  /* サイトと Functions は別々に配るので、片方から読めない。**2か所が同じ字かを毎回見る**。
+     サイトの側は TypeScript をその場で JS にして読む（字を正規表現で抜かない。テンプレートの字も同じに読む） */
+  const ts = nodeRequire("typescript");
+  const src = readFileSync(join(FUNCTIONS, "../site/content/tip.ts"), "utf8");
+  const js = ts.transpileModule(src, {compilerOptions: {
+    module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020}}).outputText;
+  const site = {};
+  new Function("exports", "require", js)(site, () => ({}));
+  const fn = loaded.get("tip") ?? {};
+  const keys = ["TIP_NAME", "TIP_PLACE", "TIP_CHEER"];
+  const diff = keys.filter((k) =>
+    typeof site[k] !== "string" || !site[k] || site[k] !== fn[k]);
+  check("呼び名・面の名前・掛け声が、サイトと Functions で同じ字",
+    diff.length === 0, diff.map((k) => `${k}: site ${site[k]} / functions ${fn[k]}`).join(" | "));
 }
 
 /* ================= 4. 豚と字の長さ ================= */
@@ -1124,7 +1203,7 @@ const chatLogsSince = (at) =>
   logs.slice(at).filter((l) => l.includes("tip chat:"));
 /** 決めた形の1行（あやと 2026-11-23。**一字一句この字**） */
 const LINE_1000 =
-  "@hitorimeさん ¥1,000 島の投げ銭ありやと！「にせのメッセージ」";
+  "@hitorimeさん、1,000ちゅ～る、「にせのメッセージ」ないちゅ～る👏👏👏";
 {
   setup();
   const at = logs.length;
@@ -1147,9 +1226,10 @@ const LINE_1000 =
     [12345678, "cs_live_c3"]]) {
     await deliver(paidEvent({yen, session: sid}));
   }
-  for (const w of yt.inserts) got.push(String(w.text).split(" ")[1]);
-  check("額は3桁区切り（¥100・¥1,000・¥12,345,678）",
-    JSON.stringify(got) === JSON.stringify(["¥100", "¥1,000", "¥12,345,678"]),
+  for (const w of yt.inserts) got.push(String(w.text).split("、")[1]);
+  check("数は3桁区切り（100ちゅ～る・1,000ちゅ～る・12,345,678ちゅ～る）",
+    JSON.stringify(got) === JSON.stringify(
+      ["100ちゅ～る", "1,000ちゅ～る", "12,345,678ちゅ～る"]),
     JSON.stringify(got));
 }
 {
@@ -1204,7 +1284,7 @@ const LINE_1000 =
   await deliver(paidEvent({md: {message: ""}}));
   check("メッセージなし → 「」ごと出さない",
     yt.inserts.length === 1 &&
-      yt.inserts[0].text === "@hitorimeさん ¥777 島の投げ銭ありやと！",
+      yt.inserts[0].text === "@hitorimeさん、777ちゅ～る、ないちゅ～る👏👏👏",
     String(yt.inserts[0]?.text));
 }
 {
@@ -1212,7 +1292,7 @@ const LINE_1000 =
   await deliver(paidEvent({md: {message: "この ばかもの め"}}));
   check("禁止ワードに当たる → 「」ごと出さない（名前と額は出す）",
     yt.inserts.length === 1 &&
-      yt.inserts[0].text === "@hitorimeさん ¥777 島の投げ銭ありやと！",
+      yt.inserts[0].text === "@hitorimeさん、777ちゅ～る、ないちゅ～る👏👏👏",
     String(yt.inserts[0]?.text));
 }
 {
@@ -1220,8 +1300,31 @@ const LINE_1000 =
   await deliver(paidEvent({md: {name: ""}}));
   check("名前が無い → 名無しさん（さんを重ねない）",
     yt.inserts[0]?.text ===
-      "名無しさん ¥777 島の投げ銭ありやと！「にせのメッセージ」",
+      "名無しさん、777ちゅ～る、「にせのメッセージ」ないちゅ～る👏👏👏",
     String(yt.inserts[0]?.text));
+}
+{
+  /* 名前そのものが「さん」で終わる人。「〇〇さんさん」と読ませない */
+  setup();
+  await deliver(paidEvent({md: {name: "ひとりめさん"}}));
+  const t = String(yt.inserts[0]?.text);
+  check("名前が「さん」で終わる → さんを重ねない",
+    t === "ひとりめさん、777ちゅ～る、「にせのメッセージ」ないちゅ～る👏👏👏",
+    t);
+}
+{
+  /* いちばん長い1行（名前 64字・最大の額・メッセージ 70字）が、YouTube の1行の上限（200字）に収まる。
+     数えるのは UTF-16 の長さ（絵文字は2つ）。**切らずに書けることを、口の作った字で見る** */
+  setup();
+  await deliver(paidEvent({yen: 99999999,
+    md: {name: "な".repeat(64), message: "め".repeat(70)}}));
+  const t = String(yt.inserts[0]?.text);
+  check("いちばん長い1行でも 200字以内（切らない・掛け声まで入る）",
+    t.length <= 200 && t.endsWith("ないちゅ～る👏👏👏") &&
+      t.includes("「" + "め".repeat(70) + "」") &&
+      t.startsWith("な".repeat(64) + "さん、99,999,999ちゅ～る、"),
+    `${t.length}字`);
+  console.log(`  いちばん長い1行: ${t.length}字（UTF-16）`);
 }
 {
   setup();
@@ -1711,7 +1814,7 @@ console.log("\n# 6. ログに素性・額・メッセージ・Stripe の ID・�
     ["名前", /hitorime|ひとりめ|名無しさん/],
     ["メッセージ", /にせのメッセージ|ばかもの/],
     ["額", /\b777\b|¥\d|12,345,678/], ["Stripe の ID", /\b(cs|pi|evt)_[A-Za-z0-9_]+/],
-    ["チャットの1行", /ありやと/],
+    ["チャットの1行", /ちゅ～る|ありやと/],
   ].filter(([, re]) => re.test(text)).map(([n]) => n);
   check("ログに素性・額・メッセージ・Stripe の ID・チャットの1行が出ない",
     leaked.length === 0 && logs.length > 0, leaked.join(" / "));
@@ -1804,6 +1907,16 @@ const WANT = {
   diff: [
     "照合で額が食い違う → 直さずに札へ（ID の頭と欄の名前だけ）",
     "照合の札に名前・uid・チャンネル・額・メッセージ・ID の全部が無い",
+  ],
+  chatsan: ["名前が「さん」で終わる → さんを重ねない"],
+  pmcard: [
+    "支払い方法をコードで絞らない（allowed_payment_method_types も payment_method_types も無い・設定の ID が無ければ既定）",
+  ],
+  pmcoff: ["設定の ID（STRIPE_TIP_PMC）があれば payment_method_configuration で渡す"],
+  pmcshape: ["設定の ID の形が違う・空白だけ → 渡さない（既定の設定で作る）"],
+  namesync: [
+    "呼び名・面の名前・掛け声が、サイトと Functions で同じ字",
+    "支払い画面の中身（payment・jpy・品名・戻り先・印）",
   ],
 };
 

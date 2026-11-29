@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { readySignIn, useAuth } from "@/lib/auth";
 import { ChannelFix, SignInWarn } from "@/components/live/SignIn";
 import Phrase from "@/components/ui/Phrase";
+import { TIP_NAME } from "@/content/tip";
 
 /**
  * 投げ銭の面の、入力のほかの1枚ずつ。どれも紙1枚（`.panel.paper`）で、見出しは紙に貼った札。
@@ -81,7 +82,7 @@ export function TipClosed() {
   return (
     <section className="panel paper tip-paper">
       <div className="blank is-off">
-        <b>いまは、投げ銭をお休みしています</b>
+        <b>いまは、{TIP_NAME}の受け付けをお休みしています</b>
         <p>少しあとで、もう一度。</p>
       </div>
     </section>
