@@ -1044,6 +1044,18 @@ const CAPS = [
     c: {method: "GET", path: "/stickies", query: {seen: "1"},
       token: "tok-ayato"},
   },
+  {
+    /* 非公開の付箋（応援所の問い合わせ。#1480）。既読の棚と同じ窓で引く */
+    name: "`GET /stickies?private=1` の窓（3000）",
+    fill: () => {
+      for (let i = 0; i < 3000; i++) {
+        seed("islandNotes", `q${i}`, {theme: "tip", text: "に",
+          private: true, hidden: false, archived: false, createdAt: i});
+      }
+    },
+    c: {method: "GET", path: "/stickies", query: {private: "1"},
+      token: "tok-ayato"},
+  },
 ];
 
 console.log("\n# 4. 窓が埋まったら、黙らずに鳴る");
