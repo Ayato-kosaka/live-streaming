@@ -49,6 +49,18 @@ export function measure(host: HTMLElement): { C: Rect; T: Rect | null } | null {
   };
 }
 
+/**
+ * 前の板で粒がはっきり見える帯の上の端（顔の穴と字の穴の、消し終わりより少し下）。帯の下 25% は必ず残す。
+ * 顔の穴は「中身の外接矩形の上 45%」を外から囲む楕円なので、箱いっぱいのキャラ絵では箱の上半分がほぼ穴になる。
+ * 前の板の粒は、ここより下に置かないと見えない（2026-11-29 の一覧で、豚の上の段6・7 がほぼ見えなかった）
+ */
+export function frontTop(C: Rect, T: Rect | null, y0: number, y1: number): number {
+  const h = holeOf(faceOf(C));
+  let y = h.cy + h.ry * 1.1;
+  if (T) y = Math.max(y, T.y + T.h / 2 + ((T.h / 2) * Math.SQRT2 + 6) * 1.1);
+  return Math.min(Math.max(y, y0), y1 - (y1 - y0) * 0.25);
+}
+
 /** 楕円の穴（内側は全部消し、半径の 125% で元に戻す。`faceHole.ts` の holeCss と同じ形） */
 function ellipseHole(c: CanvasRenderingContext2D, cx: number, cy: number, rx: number, ry: number, a: number) {
   c.save();
@@ -145,7 +157,10 @@ export function runTipFx(o: RunOpts): () => void {
     const z = W0 / W;
     const sc = (r: Rect): Rect => ({ x: r.x * z, y: r.y * z, w: r.w * z, h: r.h * z });
     const C = sc(m.C);
-    geo = { W: W0, H: H * z, C, F: faceOf(C), T: m.T ? sc(m.T) : null, y0: band ? band[0] * z : 0, y1: band ? band[1] * z : H * z };
+    const T = m.T ? sc(m.T) : null;
+    const y0 = band ? band[0] * z : 0;
+    const y1 = band ? band[1] * z : H * z;
+    geo = { W: W0, H: H * z, C, F: faceOf(C), T, y0, y1, fy: frontTop(C, T, y0, y1) };
     if (key === maskKey) return;
     maskKey = key;
     masks = { back: buildMask(o.back, RES_BACK, W, m.C, m.T, band, false), front: buildMask(o.front, RES_FRONT, W, m.C, m.T, band, true) };

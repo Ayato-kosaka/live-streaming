@@ -10,6 +10,9 @@
  * （光は 0.12 秒より速く上げない・画面の大きな面を一度に明るくしない・明滅は 1 秒に 3 回より遅く）／季節と喧嘩しない。
  * 低い段（〜999円）は短く小さく（7〜10 秒で消える）、上の段ほど広く長く。
  *
+ * キャラ絵は箱いっぱいに出ることが多く、後ろの板はほとんど隠れ、前の板は顔の穴で上半分が消える。なので見せ場の粒は
+ * **前の板の見える帯（`fy`〜`y1`。キャラ絵の足もと）**に置き、後ろの板は輪郭のまわりからのぞく奥行きにする。
+ *
  * 座標は**出始めの箱の CSS px**。箱を手で広げたら、run.ts が板ごと拡げる（箱は 9:16 のまま大きさだけ変わる）。
  * 乱数は通知ごとに決まる（同じ通知からは同じ並び。録画を撮り直しても同じ絵になる）。
  */
@@ -18,8 +21,8 @@ import type { Rect } from "../season/show/faceHole";
 
 /** 板1枚。`b` は 部品の座標（出始めの箱の CSS px）→ 板の画素。`fade` は終わりぎわの全体の薄まり */
 export type Layer = { c: CanvasRenderingContext2D; b: number; fade: number };
-/** キャラ絵の中身 C・顔 F（C の上 45%）・字 T・描いてよい帯 y0〜y1 */
-export type Geo = { W: number; H: number; C: Rect; F: Rect; T: Rect | null; y0: number; y1: number };
+/** キャラ絵の中身 C・顔 F（C の上 45%）・字 T・描いてよい帯 y0〜y1・前の板で見える帯の上の端 fy（run.ts の frontTop） */
+export type Geo = { W: number; H: number; C: Rect; F: Rect; T: Rect | null; y0: number; y1: number; fy: number };
 export type Frame = { t: number; dt: number; g: Geo; back: Layer; front: Layer };
 export type Fx = { life: number; step: (f: Frame) => void };
 export type Make = (g: Geo, R: () => number, dur: number) => Fx;
@@ -65,7 +68,7 @@ const center = (g: Geo) => ({ cx: g.C.x + g.C.w / 2, cy: g.C.y + g.C.h / 2 });
 
 /* ------------------------------------------------------------------ 段1（100円〜） */
 
-/** ふわふわハート: キャラ絵の脇の後ろから湧いて、揺れながら上へ。前には足もとから小さく数個 */
+/** ふわふわハート: 足もとからふわっと湧いて、揺れながら上へ（顔の手前で消える）。4割はキャラ絵の脇の後ろから */
 const heart: Make = (g, R, dur) => {
   const k = g.W / 436;
   const imgs = [
@@ -77,16 +80,17 @@ const heart: Make = (g, R, dur) => {
   const { cx } = center(g);
   const hs = Array.from({ length: 18 }, (_, i) => {
     const side = i % 2 ? 1 : -1;
-    const back = i % 5 < 3;
-    const x = cx + side * g.C.w * (back ? 0.2 + 0.26 * R() : 0.28 + 0.2 * R());
-    const y = back ? g.C.y + g.C.h * (0.3 + 0.3 * R()) : lerp(g.C.y + g.C.h * 0.82, g.y1 - 12 * k, R());
+    const back = i % 5 < 2;
+    const x = back ? cx + side * g.C.w * (0.2 + 0.26 * R()) : g.W / 2 + side * g.W * (0.12 + 0.34 * R());
+    const y = back ? g.C.y + g.C.h * (0.3 + 0.3 * R()) : lerp(g.fy + (g.y1 - g.fy) * 0.35, g.y1 - 12 * k, R());
+    const rise = back ? (230 + 130 * R()) * k : Math.max(60 * k, (y - g.fy) * (0.75 + 0.3 * R()));
     return {
       born: 0.1 + i * 0.2 + R() * 0.12,
       life: back ? 3.2 + R() * 0.8 : 2.3 + R() * 0.6,
       x: clamp(x, 14 * k, g.W - 14 * k),
       y,
       dx: side * (16 + 30 * R()) * k,
-      rise: (back ? 230 + 130 * R() : 100 + 60 * R()) * k,
+      rise,
       size: (back ? 38 + 20 * R() : 44 + 18 * R()) * k,
       sw: (6 + 8 * R()) * k,
       ph: R() * TAU,
@@ -125,21 +129,23 @@ const twinkle: Make = (g, R, dur) => {
   const n = 34;
   const ss = Array.from({ length: n }, (_, i) => {
     const th = -Math.PI / 2 + (i / n) * TAU * 1.5 + (R() - 0.5) * 0.25;
+    const y = clamp(cy + Math.sin(th) * ry + (R() - 0.5) * 22 * k, g.y0 + 10 * k, g.y1 - 10 * k);
     return {
       born: 0.1 + i * 0.17 + R() * 0.08,
       life: 1.25 + R() * 0.55,
       x: clamp(cx + Math.cos(th) * rx + (R() - 0.5) * 22 * k, 10 * k, g.W - 10 * k),
-      y: clamp(cy + Math.sin(th) * ry + (R() - 0.5) * 22 * k, g.y0 + 10 * k, g.y1 - 10 * k),
+      y,
       size: (40 + 34 * R()) * k,
       rot: R() * 0.7,
-      back: R() < 0.5,
+      /* 輪の下側（前の板の見える帯）は前に、上側は輪郭の後ろからのぞく */
+      back: y < g.fy,
       img: imgs[i % 3],
     };
   });
-  const ds = Array.from({ length: 20 }, (_, i) => ({
+  const ds = Array.from({ length: 26 }, (_, i) => ({
     born: 0.4 + i * 0.3 + R() * 0.2,
-    x: cx + (R() - 0.5) * g.C.w * 1.05,
-    y: lerp(g.C.y + g.C.h * 0.85, g.y1 - 8 * k, R()),
+    x: g.W * (0.08 + 0.84 * R()),
+    y: lerp(g.fy + (g.y1 - g.fy) * 0.3, g.y1 - 8 * k, R()),
     rise: (60 + 60 * R()) * k,
     size: (12 + 10 * R()) * k,
   }));
@@ -177,7 +183,7 @@ const starfall: Make = (g, R, dur) => {
     spin: (R() - 0.5) * 3,
     ph: R() * TAU,
     sw: (5 + 8 * R()) * k,
-    back: R() < 0.5,
+    back: R() < 0.3,
     img: imgs[i % 3],
   }));
   const span = g.y1 - g.y0;
@@ -206,17 +212,19 @@ const starfall: Make = (g, R, dur) => {
 type Dust = { x: number; y: number; vx: number; vy: number; born: number; life: number; size: number; img: Img; back: boolean };
 
 /** 流れ星の群れ（流れ星と、段7 の空にも使う） */
-function meteors(g: Geo, R: () => number, times: number[], band: [number, number]) {
+function meteors(g: Geo, R: () => number, times: number[], band: [number, number], split = true) {
   const k = g.W / 436;
   const tail = sp.streak("#BFE3FF");
   const head = sp.glow("#CFE8FF");
   const dustImgs = [sp.sparkle("#DDEBFF"), sp.sparkle("#E8D9FF"), sp.glow("#FFF2C8")];
+  /* split: 1本おきに前の板の見える帯（足もと）を浅い角度で横切る。残りは上の空を、キャラ絵の後ろを抜ける */
   const ms = times.map((t0, i) => {
-    const ang = Math.PI * (0.8 + 0.05 * R());
+    const front = split && i % 2 === 1;
+    const ang = front ? Math.PI * (0.88 + 0.04 * R()) : Math.PI * (0.8 + 0.05 * R());
     const len = g.W * (1.25 + 0.2 * R());
     const sx = g.W * (0.78 + 0.35 * R());
-    const sy = lerp(g.y0, g.y1, lerp(band[0], band[1], R())) - (i % 2) * 10 * k;
-    return { t0, dur: 0.9 + 0.25 * R(), sx, sy, ang, len, size: (1 + 0.3 * R()) * k };
+    const sy = front ? lerp(g.fy, g.y1, 0.08 + 0.3 * R()) : lerp(g.y0, g.y1, lerp(band[0], band[1], R())) - (i % 2) * 10 * k;
+    return { t0, dur: 0.9 + 0.25 * R(), sx, sy, ang, len, size: (1 + 0.3 * R()) * k, front };
   });
   let dust: Dust[] = [];
   return (f: Frame) => {
@@ -230,9 +238,10 @@ function meteors(g: Geo, R: () => number, times: number[], band: [number, number
       const y = m.sy + dy * m.len * u;
       const al = env(u, 0, 0.12, 0.72, 1);
       const L = 320 * m.size;
-      add(f.back, tail, x - dx * L * 0.5, y - dy * L * 0.5, L, m.ang, al * 0.5, 1, 2.6);
-      add(f.back, tail, x - dx * L * 0.5, y - dy * L * 0.5, L, m.ang, al);
-      add(f.back, head, x, y, 54 * m.size, 0, al);
+      const ML = m.front ? f.front : f.back;
+      add(ML, tail, x - dx * L * 0.5, y - dy * L * 0.5, L, m.ang, al * 0.5, 1, 2.6);
+      add(ML, tail, x - dx * L * 0.5, y - dy * L * 0.5, L, m.ang, al);
+      add(ML, head, x, y, 54 * m.size, 0, al);
       for (let j = Math.round(f.dt * 90); j > 0; j--)
         dust.push({
           x: x - dx * R() * 30 * k,
@@ -243,7 +252,7 @@ function meteors(g: Geo, R: () => number, times: number[], band: [number, number
           life: 1.2 + R() * 1.0,
           size: (12 + 12 * R()) * k,
           img: dustImgs[Math.floor(R() * 3)],
-          back: R() < 0.62,
+          back: !m.front && R() < 0.62,
         });
     }
     let dead = 0;
@@ -260,7 +269,7 @@ function meteors(g: Geo, R: () => number, times: number[], band: [number, number
   };
 }
 
-/** 流れ星: 上の空を、6本の流れ星が右上から左下へ。キャラ絵の後ろを抜け、光の粉を落としていく */
+/** 流れ星: 6本の流れ星が右から左へ。上の空はキャラ絵の後ろを抜け、1本おきに足もとの前を横切る。光の粉を落としていく */
 const meteor: Make = (g, R, dur) => {
   const run = meteors(g, R, [0.15, 1.15, 2.25, 3.4, 4.7, 6.0], [0.02, 0.24]);
   return { life: Math.min(dur, 9.5), step: run };
@@ -329,7 +338,7 @@ function snowField(g: Geo, R: () => number, opt: { far: number; mid: number; nea
       const x = s.x + Math.sin(f.t * s.fq + s.ph) * s.sw;
       const edge = 1 - smooth((s.y - (g.y1 - span * 0.1)) / (span * 0.1));
       if (s.layer === 0) put(f.back, dot, x, s.y, s.size, 0, 0.6 * inA * edge);
-      else put(s.layer === 2 ? f.front : f.back, fl, x, s.y, s.size, s.ph + f.t * s.spin, (s.layer === 2 ? 0.95 : 0.85) * inA * edge);
+      else put(s.layer >= 1 ? f.front : f.back, fl, x, s.y, s.size, s.ph + f.t * s.spin, (s.layer === 2 ? 0.95 : 0.85) * inA * edge);
     }
   };
 }
@@ -363,8 +372,9 @@ const blizzard: Make = (g, R, dur) => {
     life,
     step(f) {
       after(f);
-      const yb = g.C.y + g.C.h * 0.98;
-      const yt = Math.max(g.y0 + 30 * k, g.C.y - 18 * k);
+      /* 渦は足もとの見える帯で巻く（上へ昇ると顔の穴に消える） */
+      const yb = g.y1 - (g.y1 - g.y0) * 0.05;
+      const yt = g.fy + (g.y1 - g.fy) * 0.12;
       const { cx } = center(g);
       for (const v of vs) {
         const a = f.t - v.d;
@@ -428,7 +438,7 @@ const rainbow: Make = (g, R, dur) => {
       flip: R() * TAU,
       vf: 6 + 7 * R(),
       color: CONFETTI[Math.floor(R() * CONFETTI.length)],
-      back: R() < 0.7,
+      back: R() < 0.45,
       born,
       ph: R() * TAU,
     };
@@ -507,9 +517,9 @@ const rainbow: Make = (g, R, dur) => {
 
 /* ------------------------------------------------------------------ 段6（5,000円〜） */
 
-type Spark = { x: number; y: number; vx: number; vy: number; born: number; life: number; size: number; img: Img; drag: number; g: number; trail: number; ph: number };
+type Spark = { x: number; y: number; vx: number; vy: number; born: number; life: number; size: number; img: Img; drag: number; g: number; trail: number; ph: number; front: boolean };
 
-/** 大輪の花火: キャラ絵の後ろから9発。牡丹・菊（尾を引く）・柳（金がしだれる）・輪。開く芯の光は小さく、ゆっくり消す。最後に金の粉が前に降る */
+/** 大輪の花火: 9発。上の空ではキャラ絵の後ろに、1発おきに足もとの左右の前に開く。牡丹・菊（尾を引く）・柳（金がしだれる）・輪。開く芯の光は小さく、ゆっくり消す。最後に金の粉が前に降る */
 const fireworks: Make = (g, R, dur) => {
   const k = g.W / 436;
   const PAL = ["#FFD36B", "#FF6FB5", "#7FE3FF", "#C79BFF", "#FFF4D6", "#9CFFB0"];
@@ -519,11 +529,13 @@ const fireworks: Make = (g, R, dur) => {
   const twGold = sp.sparkle("#FFE08A");
   const types = ["peony", "chrys", "peony", "willow", "ring", "peony", "chrys", "peony", "willow"] as const;
   const times = [0.15, 1.05, 1.95, 3.0, 4.1, 5.3, 6.6, 7.0, 8.4];
+  /* 1発おきに、前の板の見える帯（足もと）の左右で開く。残りは上の空でキャラ絵の後ろに開く */
   const shells = times.map((t, i) => ({
     t,
     type: types[i],
-    x: g.W * (0.16 + 0.68 * ((i * 0.37 + R() * 0.12) % 1)),
-    by: lerp(g.y0, g.y1, 0.1 + 0.22 * R()),
+    front: i % 2 === 1,
+    x: i % 2 === 1 ? g.W * (i % 4 === 1 ? 0.24 : 0.76) + (R() - 0.5) * 30 * k : g.W * (0.16 + 0.68 * ((i * 0.37 + R() * 0.12) % 1)),
+    by: i % 2 === 1 ? lerp(g.fy, g.y1, 0.22 + 0.22 * R()) : lerp(g.y0, g.y1, 0.1 + 0.22 * R()),
     color: i % PAL.length,
     done: false,
   }));
@@ -542,9 +554,9 @@ const fireworks: Make = (g, R, dur) => {
         const y0 = g.y1 + 10 * k;
         if (a < rise) {
           const y = lerp(y0, s.by, outCubic(a / rise));
-          add(f.back, rocketImg, s.x, y, 20 * k, 0, 0.95);
+          add(s.front ? f.front : f.back, rocketImg, s.x, y, 20 * k, 0, 0.95);
           for (let j = Math.round(dt * 50); j > 0; j--)
-            sparks.push({ x: s.x, y, vx: (R() - 0.5) * 20 * k, vy: (20 + 30 * R()) * k, born: f.t, life: 0.35 + 0.2 * R(), size: 10 * k, img: rocketImg, drag: 1.5, g: 40 * k, trail: 0, ph: 0 });
+            sparks.push({ x: s.x, y, vx: (R() - 0.5) * 20 * k, vy: (20 + 30 * R()) * k, born: f.t, life: 0.35 + 0.2 * R(), size: 10 * k, img: rocketImg, drag: 1.5, g: 40 * k, trail: 0, ph: 0, front: s.front });
           continue;
         }
         if (!s.done) {
@@ -567,17 +579,18 @@ const fireworks: Make = (g, R, dur) => {
               g: (willow ? 120 : 95) * k,
               trail: s.type === "chrys" || willow ? 4 : 1,
               ph: R() * TAU,
+              front: s.front,
             });
           }
           if (s.type === "ring")
             for (let i = 0; i < 24; i++) {
               const th = (i / 24) * TAU;
-              sparks.push({ x: s.x, y: s.by, vx: Math.cos(th) * 160 * k, vy: Math.sin(th) * 160 * k, born: f.t, life: 1.3, size: 13 * k, img: imgs[(s.color + 2) % PAL.length], drag: 1.9, g: 95 * k, trail: 0, ph: 0 });
+              sparks.push({ x: s.x, y: s.by, vx: Math.cos(th) * 160 * k, vy: Math.sin(th) * 160 * k, born: f.t, life: 1.3, size: 13 * k, img: imgs[(s.color + 2) % PAL.length], drag: 1.9, g: 95 * k, trail: 0, ph: 0, front: s.front });
             }
         }
         /* 開いた芯の光。0.15 秒かけて上げ、0.7 秒で消す（ぱっと光らせない） */
         const b = a - rise;
-        if (b < 0.9) add(f.back, imgs[s.color], s.x, s.by, 170 * k * outCubic(b / 0.18), 0, 0.55 * outCubic(b / 0.15) * (1 - smooth(b / 0.9)));
+        if (b < 0.9) add(s.front ? f.front : f.back, imgs[s.color], s.x, s.by, 170 * k * outCubic(b / 0.18), 0, 0.55 * outCubic(b / 0.15) * (1 - smooth(b / 0.9)));
       }
       let dead = 0;
       for (const p of sparks) {
@@ -594,8 +607,9 @@ const fireworks: Make = (g, R, dur) => {
         const u = a / p.life;
         const al = Math.pow(1 - u, 1.4) * (0.82 + 0.18 * Math.sin(a * 18 + p.ph));
         const sz = p.size * (1 - 0.4 * u);
-        add(f.back, p.img, p.x, p.y, sz, 0, al);
-        for (let j = 1; j <= p.trail; j++) add(f.back, p.img, p.x - p.vx * 0.022 * j, p.y - p.vy * 0.022 * j, sz * (1 - 0.18 * j), 0, (al * 0.55) / j);
+        const PL = p.front ? f.front : f.back;
+        add(PL, p.img, p.x, p.y, sz, 0, al);
+        for (let j = 1; j <= p.trail; j++) add(PL, p.img, p.x - p.vx * 0.022 * j, p.y - p.vy * 0.022 * j, sz * (1 - 0.18 * j), 0, (al * 0.55) / j);
       }
       if (dead > 120) sparks = sparks.filter((p) => f.t - p.born <= p.life);
       for (const d of rain) {
@@ -609,7 +623,7 @@ const fireworks: Make = (g, R, dur) => {
 
 /* ------------------------------------------------------------------ 段7（10,000円〜） */
 
-/** オーロラと光の精: 上の空にオーロラが3枚ゆらぎ、星がまたたき、光の精が3つキャラ絵のまわりを前後に飛ぶ。2 秒で金の粉が降る */
+/** オーロラと光の精: 上の空にオーロラが3枚ゆらぎ、足もとからも光が立ちのぼる。光の精が3つ足もとを前後に飛び、2 秒で金の粉が降る */
 const aurora: Make = (g, R, dur) => {
   const k = g.W / 436;
   const ah = (g.y1 - g.y0) * 0.52;
@@ -625,7 +639,6 @@ const aurora: Make = (g, R, dur) => {
   const wispImgs = ["#E6FFF8", "#F0E0FF", "#FFF3C8"].map((c) => sp.glow(c));
   const dustImgs = [sp.sparkle("#E6FFF8"), sp.sparkle("#F0E0FF"), sp.sparkle("#FFF3C8")];
   const goldTw = sp.sparkle("#FFE08A");
-  const { cx, cy } = center(g);
   const stars = Array.from({ length: 34 }, () => ({ x: R() * g.W, y: lerp(g.y0, g.y0 + ah * 0.9, R()), size: (11 + 11 * R()) * k, per: 2.4 + 1.8 * R(), ph: R() * TAU }));
   const span = g.y1 - g.y0;
   const orbs = Array.from({ length: 22 }, (_, i) => ({
@@ -635,13 +648,13 @@ const aurora: Make = (g, R, dur) => {
     size: (20 + 30 * R()) * k,
     per: 3 + 2 * R(),
     ph: R() * TAU,
-    back: R() < 0.6,
+    back: R() < 0.35,
     img: orbImgs[i % 4],
   }));
   const wisps = [0, 1, 2].map((i) => ({ w: 0.9 + 0.25 * i, ph: (i * TAU) / 3, img: wispImgs[i], dust: dustImgs[i], from: { x: i === 1 ? g.W + 40 * k : -40 * k, y: lerp(g.y0, g.y1, 0.2 + 0.3 * i) } }));
   let dust: Dust[] = [];
   const shower = Array.from({ length: 60 }, () => ({ born: 2.0 + R() * 3, x: R() * g.W, v: (70 + 50 * R()) * k, size: (18 + 14 * R()) * k, back: R() < 0.5, ph: R() * TAU }));
-  const sky = meteors(g, R, [6.5, 13, 21, 30, 41, 52].filter((t) => t < dur - 2), [0.0, 0.12]);
+  const sky = meteors(g, R, [6.5, 13, 21, 30, 41, 52].filter((t) => t < dur - 2), [0.0, 0.12], false);
   let last = 0;
   return {
     life: dur,
@@ -664,6 +677,18 @@ const aurora: Make = (g, R, dur) => {
       });
       c.globalCompositeOperation = "source-over";
       sky(f);
+      /* 足もとから立ちのぼる光（前の板。幕を上下に返して、明るい所を見える帯の下に置く） */
+      const mist = smooth((f.t - 0.8) / 2.5) * (0.42 + 0.1 * Math.sin(0.6 * f.t)) * f.front.fade;
+      if (mist > 0.01) {
+        const fc = f.front.c;
+        const B = f.front.b;
+        const mh = (g.y1 - g.fy) * 1.1;
+        fc.globalCompositeOperation = "lighter";
+        fc.globalAlpha = mist;
+        fc.setTransform(B, 0, 0, (-B * mh) / ah, 0, B * g.y1);
+        fc.drawImage(curt[1], 0, 0, g.W, ah);
+        fc.globalCompositeOperation = "source-over";
+      }
       for (const s of stars) add(f.back, starImg, s.x, s.y, s.size, 0, smooth((f.t - 0.8) / 1.5) * (0.45 + 0.4 * Math.sin((TAU * f.t) / s.per + s.ph)));
       for (const o of orbs) {
         o.y -= o.v * dt;
@@ -676,8 +701,8 @@ const aurora: Make = (g, R, dur) => {
       }
       for (const w of wisps) {
         const th = w.w * f.t + w.ph;
-        const ox = cx + Math.cos(th) * (g.C.w * 0.4 + 10 * k);
-        const oy = cy - g.C.h * 0.08 + Math.sin(2 * th) * g.C.h * 0.3;
+        const ox = g.W / 2 + Math.cos(th) * g.W * 0.36;
+        const oy = lerp(g.fy, g.y1, 0.45) + Math.sin(2 * th) * (g.y1 - g.fy) * 0.28;
         const inU = outCubic(f.t / 1.6);
         const x = lerp(w.from.x, ox, inU);
         const y = lerp(w.from.y, oy, inU);
@@ -759,8 +784,9 @@ const radiance: Make = (g, R, dur) => {
         add(f.back, tw, hx + Math.cos(s.th) * s.r, hy + Math.sin(s.th) * s.r, s.size * Math.sin((Math.PI * ph) / 1.3), ph, 0.9);
       }
       /* 花びらの渦（前と後ろを通って昇り、6 秒で外へ） */
-      const yb = g.C.y + g.C.h * 0.98;
-      const yt = Math.max(g.y0 + 30 * k, g.C.y - 10 * k);
+      /* 渦は足もとの見える帯で巻く（上へ昇ると顔の穴に消える） */
+      const yb = g.y1 - (g.y1 - g.y0) * 0.05;
+      const yt = g.fy + (g.y1 - g.fy) * 0.12;
       for (const p of swirl) {
         const a = f.t - p.d;
         if (a < 0) continue;
