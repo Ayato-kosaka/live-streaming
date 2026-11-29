@@ -22,7 +22,7 @@ import type { SeasonTheme, TextTone } from "../themes";
 import type { SeasonBank } from "./useSeason";
 import { useStableWindow } from "./useBoxSize";
 
-import { emptyClip, useWaveClip } from "../components/PiggyGauge/wave";
+import { WaveFill } from "../components/PiggyGauge/WaveFill";
 
 type Props = {
   theme: SeasonTheme;
@@ -96,8 +96,6 @@ export const ThemedGauge: React.FC<Props> = ({
   const boxW = Math.round(b.width * s);
   const boxH = Math.round(b.height * s);
 
-  const fillRef = useRef<HTMLDivElement | null>(null);
-  useWaveClip(fillRef, true, boxW, boxH, progress, -OVERFILL_PX, boxH);
 
   const frames = (
     imgs: SeasonBank["base"],
@@ -133,20 +131,10 @@ export const ThemedGauge: React.FC<Props> = ({
       <div style={{ position: "absolute", left: 0, top: 0, width: boxW, height: boxH }}>
         {frames(bank.base, baseRefs)}
       </div>
-      <div
-        ref={fillRef}
-        style={{
-          position: "absolute",
-          left: 0,
-          top: 0,
-          width: boxW,
-          height: boxH,
-          clipPath: emptyClip(boxW, boxH),
-          WebkitClipPath: emptyClip(boxW, boxH),
-        }}
-      >
+      {/* 中身は豚と同じ溜まり方（`WaveFill.tsx`）。待機中に JS を起こさない */}
+      <WaveFill width={boxW} height={boxH} progress={progress} top={-OVERFILL_PX} bottom={boxH}>
         {frames(bank.fill, fillRefs)}
-      </div>
+      </WaveFill>
 
       <View style={styles.textOverlay}>
         <Text style={[styles.topText, tone(theme.text.top, 2)]}>{targetText}</Text>
