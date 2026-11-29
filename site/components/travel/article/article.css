@@ -470,7 +470,7 @@
   .ta-vids { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* この記事のショート（#1453）。縦の枠を左に、題と行き先を右に。押せる所は 44px 以上。
+/* この記事のショート（#1453）。縦の枠を左に、題と行き先を右に。押せる所は 48px 以上（`docs/island-design.md` の指の最小）。
    枠の中（`gb-short-*`）は街のガイドの部品（`components/guidebook/ShortPlayer.tsx`）。guidebook.css は記事の面に載せないので、
    枠に要るぶんだけ同じ値をここに置く */
 .ta-shorts { list-style: none; margin: 0 0 var(--sp-3); padding: 0; display: grid; gap: var(--sp-3); }
@@ -486,7 +486,7 @@
 .ta-short-b time { font-size: 12.5px; color: var(--ink-2); }
 .ta-short-go { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .ta-short-go a {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 14px;
   border-radius: var(--r-pill); border: 1px solid var(--frame); background: var(--ta-card); color: var(--ink); font-weight: 700; font-size: 14px; text-decoration: none;
 }
 
