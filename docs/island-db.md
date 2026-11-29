@@ -884,7 +884,7 @@ island/state
 
 | 項目 | 型 | 中身 | 誰が書くか |
 | --- | --- | --- | --- |
-| `name` | string | 島に出す名前。**ハンドル > チャンネル名 > Google の表示名**の順 | ログイン時に自動 |
+| `name` | string? | 島に出す名前。**ハンドル > チャンネル名**の順。どちらも無い人は持たない。**Google アカウントの表示名は入れない**（下。決定の記録 0030） | ログイン時に自動（`nameWrite`） |
 | `handle` | string? | YouTube のハンドル（`@…`） | 自動。**引けなかった人は1日1回だけ追いに行く** |
 | `handleAt` | string? | ハンドルを追いに行った日 | 同上 |
 | `channelId` | string | YouTube のチャンネルID | **口が YouTube に訊いて確かめたぶんだけ**（下） |
@@ -899,6 +899,39 @@ island/state
 **`channelId` があって、かつ `showName` か `showPhoto` のどちらかが true の人だけ**が
 島の状態の `residents` に載る。何もしていない人の名前は絶対に出ない。
 `showName` が false なら名前は `null`、`showPhoto` が false なら写真は `null` で返る。
+
+#### Google アカウントの字は持たない（2026-11-29。決定の記録 0030）
+
+Firebase Auth の利用者の記録と ID トークンには、Google アカウントの**メール・表示名・
+プロフィール写真**がひとりでに入る。島はどれも持たないし、出さない。
+
+- **島に出す名前は、ハンドル > チャンネル名だけ**（`functions/src/youtubeOwner.ts` の
+  `islandName` / `nameWrite`。読む口も書く口もこの2つを通る）。どちらも無い人は名前を持たず、
+  口は「名無しさん」と呼ぶ（付箋の書き手・投げ銭の名前）。名札には名前を出さない
+- **島に出す顔は YouTube のアイコンだけ**（`photo` / `islandChannels.photo`）。画面は
+  Firebase の `User` の表示名と写真を読まない（`site/lib/auth.tsx`）
+- **ID トークンを開くのは `functions/src/idToken.ts`（`verifiedClaims()` / `verifiedUid()`）だけ。**
+  uid と、島が Admin SDK で自分で付けた印（`tipTest`。応援所の試しの人）だけを名指しして取り出し、
+  ほかはその場で捨てる
+- **チャンネルの無い書類の `name` は読まない。** チャンネルの無い人に YouTube の名前は入らないので、
+  在ればそれは 2026-11-29 より前に Google の表示名を焼いた残り
+- メール・表示名・写真は、Firestore にも、公開の面にも、Functions と Actions のログにも書かない。
+  読む所は `python/google_account_selftest.py` の台帳に載った所だけで、増えたら赤
+
+**残りの直しかた。** 2026-11-29 より前は、名前が「ハンドル > チャンネル名 > Google の表示名」の順で
+決まっていたので、チャンネルを結んでいない人の `name` に表示名が入っている。ログインしたまま
+付箋を貼った人は、付箋の `by` にも同じ字がある。数（2026-09-11 の実測で `islandUsers` は2件。
+その後は増えていて、いまの数は道具が出す）と直しは `python/admin/users_google_name.py`:
+
+| どれを | どう |
+| --- | --- |
+| チャンネルが無いのに `name` がある | `name` を消す |
+| チャンネルとハンドルがあり、`name` がハンドルと違う | `name` をハンドルにする |
+| チャンネルはあるがハンドルが無く、`name` が `islandChannels` の名前とも違う | 数えるだけ（`{"drop_unsure": true}` のときだけ消す） |
+| ログインして貼った付箋の `by` が、いまの島の名前と違う | いまの島の名前（無ければ「名無しさん」）にする |
+
+**回すのは運営が空回し（`{}`）で数を見てから**、`{"apply": true}`。出すのは件数だけ。
+Firebase Auth の記録は読まない（読めば表示名を読みに行くことになる）。
 
 #### `channelId` は、名乗りでは入らない（2026-10-13）
 

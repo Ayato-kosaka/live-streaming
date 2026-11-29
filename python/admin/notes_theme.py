@@ -40,7 +40,9 @@ def who(client, uid):
     if not snap.exists:
         return None
     v = snap.to_dict() or {}
-    return v.get("handle") or v.get("name") or None
+    # チャンネルを結んでいない人の `name` は Google の表示名の残り。読まない
+    # （`functions/src/youtubeOwner.ts` の `islandName`。決定の記録 0030）
+    return v.get("handle") or (v.get("name") if v.get("channelId") else None) or None
 
 
 def main() -> None:
@@ -79,12 +81,13 @@ def main() -> None:
         log.info('書いていません。流すなら args に {"apply": true} を入れてください')
         return
 
-    # 書けたことを、引き直して確かめる
+    # 書けたことを、引き直して確かめる。**書き手の名前と本文は `show()` に通す。**
+    # 前はここだけ `by` と本文の頭20字をそのまま出していて、公開の Actions の
+    # ログに書き手の名前（Google の表示名だったこともある）が並ぶ形だった
     for d in todo:
         after = client.collection("islandNotes").document(d.id).get().to_dict()
-        log.info("  後: %s theme=%s by=%s text=%s",
-                 d.id, after.get("theme"), after.get("by"),
-                 str(after.get("text"))[:20])
+        log.info("  後: %s  %s", d.id, show(
+            {k: after.get(k) for k in ("theme", "by", "text")}))
 
 
 main()

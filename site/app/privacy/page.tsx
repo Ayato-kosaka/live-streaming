@@ -32,6 +32,9 @@ export const metadata: Metadata = share({
  *
  * - 本人の書類 … `functions/src/islandApi.ts` の `POST /me`（`islandUsers/{uid}`）。
  *   視聴者さんの書類に書くのは、島じゅうでここ1か所だけ（下の `STORED`）
+ * - Google アカウントの字 … ログインの合言葉を開くのは `functions/src/idToken.ts` の1か所だけで、
+ *   uid のほか（メール・表示名・写真）はその場で捨てる。名前は `youtubeOwner.ts` の `islandName` /
+ *   `nameWrite`（ハンドル > チャンネル名。決定の記録 0030）。読む所の台帳は `python/google_account_selftest.py`
  * - 読みに行く先 … `functions/src/youtubeOwner.ts` の1か所だけ。受け取ったトークンの発行先を Google の
  *   `tokeninfo` で確かめてから、`channels?mine=true` を1回（#1472 から。ブラウザは YouTube を引かない）
  * - 書き手の名前 … 同じ `islandApi.ts` の `POST /stickies`・`POST /nextplans` の `by`
@@ -101,8 +104,8 @@ const STORED: { field: string; ja: string; en: string }[] = [
   { field: "handle", ja: "ハンドル", en: "Handle" },
   {
     field: "name",
-    ja: "名前（ハンドル。無ければチャンネル名。どちらも読めなかったときは Google アカウントの表示名）",
-    en: "Name (your handle; if there is none, your channel name; if neither could be read, your Google account display name)",
+    ja: "名前（ハンドル。無ければチャンネル名。どちらも無いときは保存しません。Google アカウントの表示名は使いません）",
+    en: "Name (your handle; if there is none, your channel name; if neither exists, we keep no name. We never use your Google account display name)",
   },
   {
     field: "photo",
@@ -190,6 +193,7 @@ function Japanese() {
         </p>
         <p>
           ログインの仕組み（Google の Firebase Authentication）は、Google アカウントの基本の情報（アカウントの ID・メールアドレス・表示名・プロフィール写真）を受け取ります。
+          島が使うのはアカウントの ID だけです。メールアドレス・表示名・プロフィール写真は使いません。島のデータベースにも記録（ログ）にも書かず、島にも出しません。島に出す名前とアイコンは、YouTube のハンドル（無ければチャンネル名）とチャンネルアイコンだけです。
         </p>
       </Panel>
 
@@ -220,7 +224,7 @@ function Japanese() {
         </ul>
         <p>ほかに、次のものも残ります。</p>
         <ul>
-          <li>Firebase Authentication のログインの記録（アカウントの ID・メールアドレス・表示名・プロフィール写真・ログインした時刻）</li>
+          <li>Firebase Authentication のログインの記録（アカウントの ID・メールアドレス・表示名・プロフィール写真・ログインした時刻）。Google の仕組みの中の記録で、島が使うのはアカウントの ID だけです</li>
           <li>
             ログインしたまま貼った付箋・出した企画・投票・ハートには、アカウントの ID が付きます。付箋と企画には、そのときの名前も付きます
           </li>
@@ -301,9 +305,9 @@ function Japanese() {
           </li>
           <li>月ごとのふりかえりの応援の順位に、名前と、その月の応援の額（スパチャ・Doneru と合わせたもの）が出ることがあります</li>
           <li>
-            ログインしたまま付箋を貼ったり企画を出したりすると、書き手としてあなたの名前（ハンドルなど）が付き、誰でも読めます
+            ログインしたまま付箋を貼ったり企画を出したりすると、書き手として島の名前（ハンドル。無ければチャンネル名。どちらも無ければ「名無しさん」）が付き、誰でも読めます
           </li>
-          <li>チャンネルID とメールアドレスは、ほかの人に見せません</li>
+          <li>チャンネルID と、Google アカウントのメールアドレス・表示名・プロフィール写真は、ほかの人に見せません</li>
           <li>「あやとにだけ送る」で送ったものは、ほかの人の画面に出ません</li>
           <li>本人の記録（「何を保存するか」の最初の一覧）は、ブラウザから直接は読めません。読めるのは島のサーバーと、島の運営だけです</li>
           <li>
@@ -448,7 +452,10 @@ function English() {
         </p>
         <p>
           Sign-in itself runs on Google&rsquo;s Firebase Authentication, which receives your Google account&rsquo;s basic
-          profile: account ID, email address, display name and profile photo.
+          profile: account ID, email address, display name and profile photo. The island uses only the account ID. We do not
+          use your email address, display name or profile photo: we never write them to the island&rsquo;s database or
+          logs, and never show them on the island. The only name and icon the island shows
+          are your YouTube handle (or, if there is none, your channel name) and your channel icon.
         </p>
       </Panel>
 
@@ -485,7 +492,8 @@ function English() {
         <ul>
           <li>
             Firebase Authentication&rsquo;s sign-in record (account ID, email address, display name, profile photo and
-            sign-in times)
+            sign-in times). This record is kept inside Google&rsquo;s system, and the island uses only the account ID
+            from it
           </li>
           <li>
             Your account ID on the sticky notes, plan ideas, votes and hearts you post while signed in. Sticky notes and
@@ -600,10 +608,14 @@ function English() {
             of the monthly review
           </li>
           <li>
-            Sticky notes and plan ideas you post while signed in carry your name (such as your handle) as the author,
-            and anyone can read them
+            Sticky notes and plan ideas you post while signed in carry your island name (your handle; if there is none,
+            your channel name; if neither exists, &ldquo;Nanashi-san&rdquo;, meaning &ldquo;no name&rdquo;) as the
+            author, and anyone can read them
           </li>
-          <li>We never show your channel ID or email address to other visitors</li>
+          <li>
+            We never show your channel ID, or your Google account&rsquo;s email address, display name or profile photo, to
+            other visitors
+          </li>
           <li>What you send with &ldquo;send to Ayato only&rdquo; is never shown to other visitors</li>
           <li>
             Your account record (the first list under &ldquo;What we store&rdquo;) cannot be read directly from

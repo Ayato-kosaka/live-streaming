@@ -61,6 +61,7 @@ import {logger} from "firebase-functions";
 import * as admin from "firebase-admin";
 import Stripe from "stripe";
 import {GuideSaid, sayOnLiveAsGuide} from "./liveChat";
+import {verifiedClaims} from "./idToken";
 
 if (admin.apps.length === 0) admin.initializeApp();
 const db = admin.firestore();
@@ -367,7 +368,8 @@ async function isTipTester(
   const m = /^Bearer (.+)$/.exec(header ?? "");
   if (!m) return false;
   try {
-    const t = await admin.auth().verifyIdToken(m[1]);
+    /* 合言葉は `idToken.ts` で開く。**メール・表示名・写真はそこで捨ててある**（決定の記録 0030） */
+    const t = await verifiedClaims(m[1]);
     return t.uid === uid && t.tipTest === true;
   } catch (e) {
     logger.warn("tip checkout: claim not read");

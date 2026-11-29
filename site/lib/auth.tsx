@@ -44,15 +44,20 @@ import { API_BASE, loadMe, type Me } from "@/lib/api";
  * 面ごと Google へ移るログイン（リダイレクト）でやり直す。
  */
 
-/** 島でのその人。YouTube のチャンネルと結びついている。 */
+/**
+ * 島でのその人。YouTube のチャンネルと結びついている。
+ *
+ * **Google アカウントの表示名とプロフィール写真は持たない**（決定の記録 0030）。
+ * Firebase の `User` には入っているが、表示名は本名のことが多く、
+ * 本人は「島の名前」のつもりでそこに書いていない。名前はサーバーが YouTube から
+ * 結んだもの（ハンドル > チャンネル名）だけで、分かるまでは「名無しさん」。
+ */
 export type IslandUser = {
   uid: string;
   name: string;
-  photo?: string;
   /** YouTube のチャンネルID。配信のコメントと同じ人かを見るのに使う */
   channelId?: string;
-  /** 毎晩 islandChannels から入れ直る顔。**看板に出すのはこれ。**
-      ログインのとき取った `photo` は、押した日のまま止まる。 */
+  /** 毎晩 islandChannels から入れ直る顔（YouTube のアイコン）。**看板に出すのはこれ。** */
   channelPhoto?: string;
 };
 
@@ -334,7 +339,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   /** ログインの状態を聞いている口。**1本だけ**（引き継ぎ・押した・戻ってきた、のどれから始まっても） */
   const off = useRef<(() => void) | null>(null);
   const giveUp = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  /** 入ったときにサーバーが返した名前とチャンネル。Google の表示名より先に出す */
+  /** 入ったときにサーバーが返した名前とチャンネル。読み直しが通るまで、これを出す */
   const seen = useRef<{ uid: string; channelId?: string; name: string } | null>(null);
   /** 「もう一度」を押されたら増える。読み直しはこれを見て走る（下の `POST /me`） */
   const [again, setAgain] = useState(0);
@@ -346,8 +351,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    * それぞれ `loadMe` / `amIOwner` を叩いていた。細い電波では、その何本かが
    * 落ちる。落ちた面だけが「あやとではない人」の顔になっていた。
    *
-   * 名前もここで重ねる。Firebase が持っているのは Google アカウントの表示名
-   * （`ayato_arigato`）で、**YouTube のハンドルはサーバーが結んだときにしか分からない。**
+   * 名前もここで重ねる。**YouTube のハンドルはサーバーが結んだときにしか分からない。**
+   * Firebase の `User` が持っている Google アカウントの表示名は、島の名前に使わない。
    */
   const [me, setMe] = useState<Me | null>(null);
   const [meRead, setMeRead] = useState<Read>("wait");
@@ -538,10 +543,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     const mine = seen.current?.uid === fbUser.uid ? seen.current : null;
+    /* **`fbUser.displayName` と `fbUser.photoURL` を読まない。** 前は名前が分かるまでの
+       つなぎに Google の表示名を出していて、「（本名） として島にいます」が
+       本人の画面に島の名前の顔で出ていた。つなぎは「名無しさん」 */
     setProfile({
       uid: fbUser.uid,
-      name: mine?.name || (fbUser.displayName ?? "名無しさん"),
-      photo: fbUser.photoURL ?? undefined,
+      name: mine?.name || "名無しさん",
       channelId: mine?.channelId,
     });
   }, [fbUser]);
