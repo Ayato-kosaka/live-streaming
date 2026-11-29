@@ -568,6 +568,8 @@ async function stateShot(page, name, tag) {
     st.id = "__tip-shot";
     st.textContent = ".tip-bar{position:static!important}";
     document.head.appendChild(st);
+    /* 上へ戻してから撮る（送った位置のまま縦に長く撮ると、看板の帯が途中に浮いて写る） */
+    window.scrollTo(0, 0);
   });
   await page.waitForTimeout(80);
   const end = await page.evaluate(() => {
@@ -995,7 +997,10 @@ async function stillness(browser, base, v) {
         view === "recorded"
           ? await page.evaluate(() => {
               const op = (q) => Number(getComputedStyle(document.querySelector(q)).opacity);
-              return op(".tt-deliver") === 1 && op(".tt-cheer") === 1 && op(".tt-fly-in") === 0 && op(".tt-hug") === 0 && op(".tt-sit-out") === 0;
+              return (
+                op(".tt-done-bird") === 1 && op(".tt-done-parcel") === 1 && op(".tt-cheer") === 1 &&
+                op(".tt-deliver") === 0 && op(".tt-fly-in") === 0 && op(".tt-hug") === 0 && op(".tt-sit-out") === 0
+              );
             })
           : true;
       rows.push({ view, r, end });

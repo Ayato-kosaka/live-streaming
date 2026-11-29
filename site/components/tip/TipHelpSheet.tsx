@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Icon from "@/components/ui/IconCore";
-import { STOPS, spotOf } from "./route";
+import type { TipAt } from "./route";
 import {
   ASK_DOORS,
   ASK_READY,
@@ -60,7 +60,7 @@ export default function TipHelpSheet({
     };
   }, [open, book]);
 
-  const stop = spotOf(where.at, { view: where.view }).now;
+  const here = hereOf(where);
   return (
     <dialog
       ref={box}
@@ -85,9 +85,9 @@ export default function TipHelpSheet({
               とじる
             </button>
           </div>
-          {stop !== null && (
+          {here && (
             <p className="th-where">
-              いまの画面: <b>{STOPS[stop]}</b>
+              いまの画面: <b>{here}</b>
             </p>
           )}
           {book === "wait" ? (
@@ -101,7 +101,7 @@ export default function TipHelpSheet({
           ) : null}
 
           <section className="th-ask" aria-labelledby="th-ask-h">
-            <h3 id="th-ask-h">ここに無いことを聞く</h3>
+            <h3 id="th-ask-h">{book && book !== "wait" ? "ここに無いことを聞く" : "聞いてみる"}</h3>
             <div className="th-doors">
               {ASK_DOORS.map((d) => (
                 <button key={d.key} type="button" className="th-door" disabled={!ASK_READY}>
@@ -121,6 +121,19 @@ export default function TipHelpSheet({
       )}
     </dialog>
   );
+}
+
+/** 「いまの画面」の名前。道のりの印の名前と同じ言葉で言う */
+const HERE: Partial<Record<TipAt, string>> = {
+  signin: "ログイン",
+  channel: "ログイン（YouTube のチャンネル）",
+  form: "金額とメッセージ",
+  check: "確認",
+  closed: "お休み",
+};
+function hereOf(w: HelpWhere): string | null {
+  if (w.at === "back") return w.view === "checking" || w.view === "notpaid" ? "支払い" : "お届け";
+  return HERE[w.at] ?? null;
 }
 
 /**

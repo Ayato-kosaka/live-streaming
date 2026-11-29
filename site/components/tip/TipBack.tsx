@@ -104,7 +104,7 @@ const art = (n: (typeof TRIP_ART)[number]) => `/tip/${n}.webp`;
  * | --- | --- |
  * | 確認しています | 案内鳥が受け付けで待つ（ゆっくり揺れる） |
  * | お届けしています | 荷物に詰めて、抱えて飛ぶ（飛んでいるあいだ、ゆっくり揺れる） |
- * | 届きました | ピポの前に降りて渡す → ピポが抱える → 喜ぶ（約1.5秒で止まる） |
+ * | 届きました | ピポの前に降りて渡す → ピポが抱える → 喜ぶ。荷物はピポの横に置かれ、鳥は手ぶらで立つ（約1.5秒で止まる） |
  * | 確かめられない | 荷物を置いたまま待つ（動かない） |
  * | 完了していません | 案内鳥だけ（荷物は無い。動かない） |
  *
@@ -141,6 +141,8 @@ function TipTrip({ view }: { view: BackView }) {
         <>
           <img className="tt-bird tt-fly-in" src={art("bird-fly")} alt="" width={331} height={268} />
           <img className="tt-bird tt-deliver" src={art("bird-deliver")} alt="" width={299} height={286} />
+          <img className="tt-bird tt-done-bird" src={art("bird-receive")} alt="" width={278} height={284} />
+          <img className="tt-parcel tt-done-parcel" src={art("parcel")} alt="" width={241} height={270} />
           <img className="tt-pipo tt-sit tt-sit-out" src={art("pipo-sit")} alt="" width={193} height={245} />
           <img className="tt-pipo tt-hug" src={art("pipo-hug")} alt="" width={206} height={265} />
           <img className="tt-pipo tt-cheer" src={art("pipo-cheer")} alt="" width={169} height={270} />

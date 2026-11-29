@@ -42,6 +42,29 @@ const FAIL: Record<Why, string[]> = {
 };
 
 /**
+ * 断られて入力の紙に戻ったときの、案内鳥のひとこと（**どこを直して、次に何を押すか**）。
+ * 紙の中の1行（`FAIL`）は「何が起きたか」、こちらは「次に何をするか」
+ */
+const FORM_SAY: Record<"ngword" | "range", string[]> = {
+  ngword: ["メッセージに、", "使えない言葉が", "入っています。", "②のメッセージを直してから、", "「内容を確認する」を", "押してください。"],
+  range: ["金額かメッセージを、", "受け付けられませんでした。", "直してから、", "「内容を確認する」を", "押してください。"],
+};
+
+/** 最終確認の紙の、案内鳥のひとこと。断られたときは、次に押すところを言う（払う額は押しどころの字のまま） */
+const CHECK_SAY: Record<Why | "none", (yen: string) => string[]> = {
+  none: (y) => ["金額とメッセージを", "確かめてください。", `よければ「${y}を払う」を`, "押してください。", "直すときは「なおす」を", "押してください。"],
+  signin: (y) => ["ログインが切れていました。", "「YouTubeで入りなおす」を押してから、", `もう一度「${y}を払う」を`, "押してください。"],
+  today: () => ["今日の受け付けは、", "ここまでです。", "また明日、", "届けてください。"],
+  again: (y) => ["いま、つながりませんでした。", "少し待ってから、", `もう一度「${y}を払う」を`, "押してください。", "まだお支払いはされていません。"],
+  down: (y) => ["いま、つながりませんでした。", "少し待ってから、", `もう一度「${y}を払う」を`, "押してください。", "まだお支払いはされていません。"],
+  /* 下の3つは最終確認の紙には出ない（入力の紙・チャンネル・お休みへ移る）。型をそろえるためだけに置く */
+  ngword: (y) => CHECK_SAY.none(y),
+  range: (y) => CHECK_SAY.none(y),
+  channel: (y) => CHECK_SAY.none(y),
+  closed: (y) => CHECK_SAY.none(y),
+};
+
+/**
  * あやと配信の応援所（`/tip`。島の投げ銭。決定の記録 0017・#1405）。**どの紙を出すかは、ここだけが決める。**
  *
  * | 順 | いま | 出す紙 |
@@ -192,7 +215,15 @@ function TipPay() {
         at="channel"
         fix={fix}
         err={linking ? undefined : `channel_${fix.replace("-", "_")}`}
-        guide={linking ? <p>YouTube のチャンネルを確かめています。少しお待ちください。</p> : <p>あと少しです。下の説明のとおりに、ボタンを押してください。</p>}
+        guide={
+          <p>
+            {linking ? (
+              <Phrase parts={["YouTube のチャンネルを", "確かめています。", "少しお待ちください。"]} />
+            ) : (
+              <Phrase parts={["あと少しです。", "下の説明のとおりに、", "ボタンを押してください。"]} />
+            )}
+          </p>
+        }
       >
         {linking ? <TipWaiting /> : <TipNoChannel name={user.name} />}
       </TipFrame>
@@ -227,16 +258,7 @@ function TipPay() {
         spot={spotOf("check", { sending })}
         guide={
           <p>
-            <Phrase
-              parts={[
-                "金額とメッセージを",
-                "確かめてください。",
-                `よければ「${tipYen(n)}を払う」を`,
-                "押してください。",
-                "直すときは「なおす」を",
-                "押してください。",
-              ]}
-            />
+            <Phrase parts={why ? CHECK_SAY[why](tipYen(n)) : CHECK_SAY.none(tipYen(n))} />
           </p>
         }
       >
@@ -265,6 +287,11 @@ function TipPay() {
       spot={spotOf("form", { msg: inMsg || !!message.trim() })}
       beat={n === null ? "" : String(n)}
       guide={
+        why === "ngword" || why === "range" ? (
+          <p>
+            <Phrase parts={FORM_SAY[why]} />
+          </p>
+        ) : (
         <>
           <p>
             <Phrase parts={["お越しいただき", "ありがとうございます！"]} />
@@ -281,6 +308,7 @@ function TipPay() {
             </li>
           </ol>
         </>
+        )
       }
     >
     <TipForm

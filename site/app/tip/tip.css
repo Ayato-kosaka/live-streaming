@@ -354,7 +354,9 @@
 .tip-trip .tt-fly { height: 56%; bottom: 30%; left: 34%; animation: ttLate 0.9s linear backwards, ttRise 0.6s ease-out 0.9s backwards, ttHover 2.4s ease-in-out 1.5s infinite; }
 /* 届きました: 飛んで来て（0.7秒）→ ピポの前に降りて渡す → ピポが抱える（0.6秒）→ 喜ぶ（跳ねて止まる） */
 .tip-trip .tt-fly-in { height: 56%; bottom: 30%; left: 34%; opacity: 0; animation: ttFlyIn 0.7s ease-out backwards; }
-.tip-trip .tt-deliver { left: 36%; animation: ttLate 0.7s linear backwards, ttPop 0.25s ease-out 0.7s backwards; }
+.tip-trip .tt-deliver { left: 36%; opacity: 0; animation: ttMid 1.3s linear backwards; }
+.tip-trip .tt-done-bird { left: 26%; animation: ttLate 1.3s linear backwards; }
+.tip-trip .tt-done-parcel { height: 30%; bottom: 8%; left: auto; right: calc(12% + 62px); animation: ttLate 1.3s linear backwards, ttPop 0.3s ease-out 1.3s backwards; }
 .tt-sit-out { opacity: 0; animation: ttHold 0.7s linear backwards; }
 .tt-hug { opacity: 0; animation: ttMid 1.3s linear backwards; }
 .tt-cheer { animation: ttLate 1.3s linear backwards, ttHop 0.42s ease-out 1.3s 2; }
@@ -679,16 +681,15 @@
    最終確認の伝票の、この面だけの行
    ========================================================= */
 .tip-check { position: relative; }
+/* 荷物の絵は、紙の上ふちの右（札の反対側）に乗せる。伝票の中に置くと、狭い幅で「1,000ちゅ／～る」と折れた */
 .tip-slip-art {
   position: absolute;
-  top: calc(var(--sp-6) + 10px);
-  right: calc(var(--pp-x) + 8px);
-  width: 64px;
+  top: -30px;
+  right: calc(var(--pp-x) - 4px);
+  width: 62px;
   height: auto;
   pointer-events: none;
 }
-.tip-slip > .tip-slip-count,
-.tip-slip > .tip-slip-yen { padding-right: 68px; }
 .tip-slip-what dd,
 .tip-slip-how dd,
 .tip-slip-who dd { font-weight: 700; }
