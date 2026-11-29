@@ -88,6 +88,8 @@ export default function TipFrame({
       {children}
       {about ? <TipAbout lim={about} /> : null}
       <TipSafe />
+      {/* 呼び名の断り。字は特商法の表記（`app/tokushoho/page.tsx` の `tks-note`）と同じ（TH-9） */}
+      <p className="tip-name-note">「{TIP_NAME}」は応援の呼び名です。いなば食品の商品・会社とは関係ありません。</p>
       <TipAskSlot at={at} err={err} to={askTo} watch={!waiting} onArrived={() => setAskTo(null)} />
       <TipHelpSheet
         open={helpOpen}
@@ -106,7 +108,7 @@ export default function TipFrame({
 }
 
 /**
- * 聞く欄（みんなの質問・運営にだけ送る。`components/live/TipHelp.tsx`。`id="help"`）。どの紙でも面のいちばん下に置く。
+ * 聞く欄（みんなの質問・運営にだけ送る。`components/live/TipHelp.tsx`。`#help`）。どの紙でも面のいちばん下に置く。
  * いまの段（`screen`）と断られた理由（`error`）は、本人が「添える」を選んだときだけ口へ渡る（向こうの決め）。
  *
  * **近づいたときに取りに行く**: 下まで送ってきた（目印が画面の 600px 手前に入った）・聞く先の入口を押した・

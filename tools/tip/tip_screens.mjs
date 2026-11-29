@@ -68,6 +68,8 @@ const VIEWS = [
   { tag: "1280", viewport: { width: 1280, height: 800 } },
 ];
 const DRAFT = "ayato-island-tip-draft";
+/** 撮るときの人の名前。**架空の名前**（画面写しは公開の枝に置く） */
+const TEST_NAME = "ためしのひと";
 const FAKE_PAY = "https://checkout.stripe.com/c/pay/cs_test_screens0000000000000000";
 
 /** 対照（`--drill`）。書き出しはこの道具が自分で焼く */
@@ -176,7 +178,8 @@ async function room(
     javaScriptEnabled: js,
     ...(motion ? { reducedMotion: motion } : {}),
   });
-  if (signedIn) await asMe(ctx);
+  /* 架空の人（名前は「ためしのひと」、顔は出さない）として撮る。画面写しは公開の枝に置くので、実在の視聴者さんの名前と顔を写さない */
+  if (signedIn) await asMe(ctx, { name: TEST_NAME, photo: null, ytPhoto: null });
   if (init) await ctx.addInitScript(init[0], init[1]);
   /* 対照のときだけ、差し込んだ切り替えを立てる（本物の書き出しには切り替えが無いので、立てても何も起きない） */
   if (drill) await ctx.addInitScript((k) => void (globalThis.__tipDrill = k), drill);
@@ -607,7 +610,7 @@ async function seeState(page, tag, name, { now, done = null, has = [], hasNot = 
   await stateShot(page, name, tag);
 }
 
-const ME_NO_CHANNEL = { uid: "fakeuid0001", name: "ゆずたつ", channelId: null, nickname: null, showName: true, showPhoto: true, admin: false };
+const ME_NO_CHANNEL = { uid: "fakeuid0001", name: TEST_NAME, channelId: null, photo: null, channelPhoto: null, nickname: null, showName: true, showPhoto: false, admin: false };
 const AWAY = (k) => {
   try {
     sessionStorage.setItem(k, "1");

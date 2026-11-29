@@ -97,7 +97,7 @@ export function firstFor(book: HelpBook, w: HelpWhere, n = 5): HelpItem[] {
 
 /**
  * 聞く先の入口（`docs/spec/tip-help.md` TH-7）。押すと「困ったときはこちら」を閉じて、面のいちばん下の
- * 聞く欄（`components/live/TipHelp.tsx`。`id="help"`）の、みんなの質問か運営にだけ送る欄へ送る。
+ * 聞く欄（`components/live/TipHelp.tsx`。`#help`）の、みんなの質問か運営にだけ送る欄へ送る。
  * 字は `content/tip-help.ts` の `TIP_HELP_ASK` の `go` と同じ（表まるごとを面の束に入れないため、ここに2語だけ置く。
  * 同じ字かは `site/selftest/tipback_selftest.mjs` が突き合わせる）。
  */
