@@ -47,6 +47,14 @@
 
 **毎回変わる字（照合した時刻）を本文に入れない。** `decide()` は本文の字で比べるので、
 入れると毎時「編集しました」が積まれる。
+
+## どちらの支払いを見たか（決定の記録 0029。#1490）
+
+照合は、ある鍵を全部回す（本番とテストの2本まで）。回した鍵の種類は札の `modes`
+（`["live","test"]` など）に入る。本文の「見ているのは〜の支払い」は **`modes` から組む**
+（`livemode` は「本番の鍵でも回したか」でしかなく、鍵が2本の日に「本番だけ」と読み違える）。
+`modes` の無い札（#1490 より前。鍵は1本）だけ `livemode` から読む。鍵が1本も無い日
+（`modes` が空）は、その行を書かない（「Functions に Stripe の鍵が無い」が先に出る）。
 """
 
 import argparse
@@ -97,6 +105,9 @@ WHY = {
     "stripe": "Stripe に届かなかった",
     "truncated": "窓の中を引き切れなかった（ページの上限）",
 }
+# 照合した鍵の種類。**決めた字だけを、この順で**運ぶ（`tipReconcile.ts` の `modes`）
+MODES = ("live", "test")
+MODE_NAME = {"live": "本番", "test": "テスト"}
 # 宛先。**本文から必ず指す**（届いていないとき、まず見るところ）
 WEBHOOK = "https://ayato-arigato.com/island-api/stripe/webhook"
 
@@ -120,6 +131,18 @@ def _findings(rows) -> list:
     return sorted(out)
 
 
+def _modes(doc) -> tuple:
+    """照合した鍵の種類を `MODES` の順で返す。知らない字は捨てる。
+
+    `modes` の無い札（#1490 より前。鍵は1本だけだった）は `livemode` から読む。
+    """
+    raw = doc.get("modes")
+    if isinstance(raw, (list, tuple)):
+        got = {str(m) for m in raw}
+        return tuple(m for m in MODES if m in got)
+    return ("live",) if doc.get("livemode") is True else ("test",)
+
+
 def _count(v) -> int:
     try:
         return max(0, int(v))
@@ -136,13 +159,14 @@ def survey(doc, now: datetime) -> dict:
 
     Returns:
         {"down": 開くか, "ayato": 呼ぶか, "stale": 止まっているか, "why": 見られなかった理由,
-         "livemode": 本番の鍵か, "days": 窓の日数, "sessions": 窓の中の払い済み,
+         "modes": 照合した鍵の種類（`MODES` の順）, "days": 窓の日数,
+         "sessions": 窓の中の払い済み,
          "unfixable": [(頭, 名前)], "mismatched": [...], "recovered": [頭],
          "n": {"unfixable": 件数, "mismatched": 件数, "recovered": 件数}}
     """
     if doc is None:
         return {"down": True, "ayato": False, "stale": "never", "why": "",
-                "livemode": None, "days": None, "sessions": None,
+                "modes": (), "days": None, "sessions": None,
                 "unfixable": [], "mismatched": [], "recovered": [],
                 "n": {"unfixable": 0, "mismatched": 0, "recovered": 0}}
     stale = ""
@@ -167,7 +191,7 @@ def survey(doc, now: datetime) -> dict:
     ayato = bool(n["unfixable"] or n["mismatched"])
     down = bool(ayato or n["recovered"] or why or stale)
     return {"down": down, "ayato": ayato, "stale": stale, "why": why,
-            "livemode": doc.get("livemode") is True,
+            "modes": _modes(doc),
             "days": _count(doc.get("windowDays")) or None,
             "sessions": _count(doc.get("sessions")),
             "unfixable": unfixable, "mismatched": mismatched, "recovered": recovered,
@@ -177,7 +201,7 @@ def survey(doc, now: datetime) -> dict:
 def unknown() -> dict:
     """**読めなかった**ときの見立て。`down` だけ None（0件と同じ顔にしない）。"""
     return {"down": None, "ayato": False, "stale": "", "why": "",
-            "livemode": None, "days": None, "sessions": None,
+            "modes": (), "days": None, "sessions": None,
             "unfixable": [], "mismatched": [], "recovered": [],
             "n": {"unfixable": 0, "mismatched": 0, "recovered": 0}}
 
@@ -247,14 +271,16 @@ def body(a: dict) -> str:
         state.append(f"照合が窓の中を見られませんでした: {WHY.get(a['why'], '理由が読めない')}。")
     if state:
         lines += state + [""]
-    if a["days"]:
-        lines += [f"見ているのは、Session を作ってから {a['days']} 日以内の"
-                  f"{'本番' if a['livemode'] else 'テスト'}の支払い。", ""]
+    if a["days"] and a["modes"]:
+        seen = "と".join(MODE_NAME[m] for m in a["modes"])
+        lines += [f"見ているのは、Session を作ってから {a['days']} 日以内の{seen}"
+                  f"{'の両方' if len(a['modes']) > 1 else ''}の支払い。", ""]
 
     lines += [
         "### 直しかた",
         "",
-        "1. **書けなかった・食い違い**: Stripe のダッシュボードで ID の頭から支払いを開き、"
+        "1. **書けなかった・食い違い**: Stripe のダッシュボードで ID の頭から支払いを開き"
+        "（頭が `cs_test_` ならテストの画面）、"
         "`islandSiteTips/{Session の ID}` と比べる。照合は直さない"
         "（どちらが正しいかを人が決める）",
         f"2. **知らせが届いていない**: Stripe の Webhook の宛先（`{WEBHOOK}`）が生きているか、"
@@ -310,8 +336,9 @@ def say(a: dict) -> None:
     if a["down"] is None:
         logger.info("照合の札を読めていないので、issue は開きも閉じもしません")
         return
-    logger.info("照合: 書けなかった %d件 / 食い違い %d件 / 照合が書いた %d件 / %s",
+    logger.info("照合: 書けなかった %d件 / 食い違い %d件 / 照合が書いた %d件 / 鍵 %s / %s",
                 a["n"]["unfixable"], a["n"]["mismatched"], a["n"]["recovered"],
+                ",".join(a["modes"]) or "—",
                 "止まっている" if a["stale"] else (f"見られなかった（{a['why']}）"
                                                     if a["why"] else "回っている"))
 

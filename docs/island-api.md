@@ -1093,9 +1093,14 @@ node functions/selftest/api_trust_selftest.mjs
   読み直し・ログインの行き来・支払いの画面から戻る（`cancel_url`・ブラウザの戻る）で打ち直させない。メッセージは端末の外に出さない
 - **「払う」は1本**: 最終確認の紙を開くたびに `attempt` を1つ作り、その紙で何回押しても同じ字を送る。同じ瞬間の2回目の押下は
   描き直しより先に止める（`api.ts` の `makeGate`）。409 `attempt reused` なら、次は新しい `attempt`
-- 確かめは `site/selftest/tipback_selftest.mjs`（字・聞き直し・打ちかけ・連打。対照12本）と `tools/tip/tip_screens.mjs`
+- 確かめは `site/selftest/tipback_selftest.mjs`（字・聞き直し・打ちかけ・連打・動画で見る。対照つき）と `tools/tip/tip_screens.mjs`
   （書き出した面を本物のブラウザで動かして、状態ごとに 390px と PC で撮る。数の欄の打つ・消す・ボタン・全角・カンマも、
   iPhone・Android・PC の真似で始めの数 100・500・1,000 から動かす。#1477）
+- **「困ったときはこちら」の「動画で見る」**（#1480）: 応援所を開いてから「届きました」までを、iPhone・Android・LINE・パソコンの
+  真似で1本ずつ（テストの支払い。字幕は焼いてあり、音は無い）。開いた人の端末の1本を先に出し、**押すまで読まない**
+  （畳んであるあいだは描かない・`preload="none"` とポスター）。置き場は `site/public/tip/howto/`（`device-<端末>.mp4` と
+  ポスター `device-<端末>.webp`。1本 2MB まで）。撮るのは `tools/tip/tip_devices.mjs`（`tip_e2e.yml` を `what=devices`。
+  枝 `review-media/tip-devices` に出る）。**面の押しどころや字を変えたら撮り直して、8つを置き替える**
 
 ### Stripe と照合する（定期実行 `tipReconcile`。決定の記録 0023）
 

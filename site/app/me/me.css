@@ -1407,7 +1407,7 @@
 /* ドネは左に細い帯。**色を2つ使わない**——同じ並びの中で、どちらから
    来たかだけが違う（字でも「ドネ」と出る。色だけに頼らない）。
    島の投げ銭（#1405）は同じ色の**縫い目の帯**。3つ目の色を足さずに、
-   スパチャ（帯なし）ともドネ（帯）とも見分けられる。字でも「島の投げ銭」と出る */
+   スパチャ（帯なし）ともドネ（帯）とも見分けられる。字でも応援所の呼び名（`content/tip.ts` の `TIP_NAME`）が出る */
 .fd-got > li.is-doneru { border-left: 4px solid var(--frame-dark); }
 .fd-got > li.is-island { border-left: 4px dashed var(--frame-dark); }
 

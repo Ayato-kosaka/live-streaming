@@ -27,8 +27,15 @@
  *
  * ## 書くもの（`<OUT>/pub/` が枝 `review-media/tip-devices` に載る）
  *
- * `device-<端末>.mp4`・確かめのコマ `device-<端末>-<場面>.png`・`devices.json`・`summary.md`。
+ * `device-<端末>.mp4`・ポスター `device-<端末>.webp`・確かめのコマ `device-<端末>-<場面>.png`・`devices.json`・`summary.md`。
  * コマ（`<OUT>/frames/`）は公開の枝に載せない。
+ *
+ * ## 面に出す（応援所の「困ったときはこちら」の「動画で見る」）
+ *
+ * 面は `site/public/tip/howto/` に置いた写しを出す（`site/components/tip/TipHowto.tsx`。押すまで読まない）。
+ * **面の押しどころや字を変えたら、ここで撮り直して、`device-<端末>.mp4` と `device-<端末>.webp` の8つを置き替える。**
+ * 1本 `MAX_BYTES`（2MB）を超えたら、ここで crf を上げて縮める（作業箱では縮めない）。
+ * ポスターは「① 応援する金額を選ぶ」の出だしのコマ（`POSTER_AT`）。
  *
  * 終了コード: 0=4台とも「届きました」まで撮れて書けた / 1=撮れたが条件に外れる / 2=回せなかった（準備・本番の鍵・CAPTCHA）
  */
@@ -50,7 +57,10 @@ const YEN = 500;
 const MESSAGE = "いつも見てます";
 /** 1本の長さの上限（秒）。区切りの時刻がおかしいときに、長い動画を書かない */
 const MAX_SEC = 120;
-const MAX_BYTES = 20 * 1024 * 1024;
+/** 1本の重さの目安。面の「動画で見る」で押した人が落とす重さなので、超えたら crf を上げて縮める */
+const MAX_BYTES = 2 * 1024 * 1024;
+/** ポスターにする場面（`CAPS` の始めの印）と、そこから何秒あとか。面が読み終わって金額の紙が見えている時刻 */
+const POSTER_AT = ["form", 0.6];
 const BG = "0x1c2127";
 
 const say = (s) => console.log(`[tip-devices] ${s}`);
@@ -62,7 +72,8 @@ const LINE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWeb
 
 /**
  * 端末。`ctx` は Playwright の端末の真似（`devices`）。**Chromium で動かす**（`defaultBrowserType` は外す）。
- * `out` は書き出す動画の面の大きさ（帯を除く）、`cap` は帯の背と字の大きさ
+ * `out` は書き出す動画の面の大きさ（帯を除く）、`cap` は帯の背と字の大きさ。
+ * 帯の1行目は、幅 540 だと 17px で「LINE の中のブラウザ」の行の閉じかっこが切れた（2026-11-29 の撮り直し）ので 16px
  */
 const DEVICES = [
   {
@@ -70,14 +81,14 @@ const DEVICES = [
     name: "iPhone の Safari",
     ctx: { ...devices["iPhone 13"], defaultBrowserType: undefined },
     out: { w: 540, h: 920 },
-    cap: { band: 160, size: 27, small: 17 },
+    cap: { band: 160, size: 27, small: 16 },
   },
   {
     tag: "android",
     name: "Android の Chrome",
     ctx: { ...devices["Pixel 7"], defaultBrowserType: undefined },
     out: { w: 540, h: 1100 },
-    cap: { band: 160, size: 27, small: 17 },
+    cap: { band: 160, size: 27, small: 16 },
   },
   {
     /* LINE の中の画面は、上に LINE の帯、下に戻る・進むの帯が出るので、見える背が Safari より低い（大きさは目安） */
@@ -85,7 +96,7 @@ const DEVICES = [
     name: "LINE の中のブラウザ",
     ctx: { ...devices["iPhone 13"], defaultBrowserType: undefined, viewport: { width: 390, height: 620 }, userAgent: LINE_UA },
     out: { w: 540, h: 858 },
-    cap: { band: 160, size: 27, small: 17 },
+    cap: { band: 160, size: 27, small: 16 },
   },
   {
     tag: "pc",
@@ -424,6 +435,15 @@ function encode(dev, row, font) {
     bytes = statSync(out).size;
     if (bytes <= MAX_BYTES) break;
   }
+  /* ポスター（面の「動画で見る」が押す前に出す1枚）。書けなくても動画は使えるので、止めずに控えだけ残す */
+  let poster = null;
+  const pAt = at(POSTER_AT[0]);
+  if (pAt !== null) {
+    const file = `device-${dev.tag}.webp`;
+    const sec = Math.min(pAt + POSTER_AT[1], span - 0.05);
+    const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", sec.toFixed(3), "-i", out, "-frames:v", "1", "-c:v", "libwebp", "-quality", "72", "-compression_level", "6", join(PUB, file)], { stdio: "inherit" });
+    if (r.status === 0 && existsSync(join(PUB, file))) poster = { file, sec: Number(sec.toFixed(2)), bytes: statSync(join(PUB, file)).size };
+  }
   /* 確かめのコマ（金額・最終確認・支払いの画面・届きました） */
   const stills = [];
   for (const [key, k, off] of [
@@ -442,7 +462,7 @@ function encode(dev, row, font) {
     const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", sec.toFixed(3), "-i", out, "-frames:v", "1", "-update", "1", join(PUB, file)], { stdio: "inherit" });
     stills.push({ file: r.status === 0 ? file : null, key, sec: Number(sec.toFixed(2)) });
   }
-  return { file: `device-${dev.tag}.mp4`, seconds: Number(span.toFixed(1)), bytes, size: `${w}×${h + band}`, caps: shown, stills };
+  return { file: `device-${dev.tag}.mp4`, seconds: Number(span.toFixed(1)), bytes, size: `${w}×${h + band}`, caps: shown, stills, poster };
 }
 
 /* ---------------------------------------------------------------- 本体 */
@@ -543,7 +563,11 @@ function summary({ code, stopped, rows, line }) {
   for (const c of checks) L.push(`| ${c.name} | ${c.ok === true ? "○" : c.ok === false ? "×" : "?"} | ${c.detail || ""} |`);
   L.push("", "### 真似では確かめられないこと（動画に映らない）", "", "| 端末 | こと | なぜ真似で見えないか | どこで見るか |", "| --- | --- | --- | --- |");
   for (const x of LIMITS) L.push(`| ${x.join(" | ")} |`);
-  L.push("", "動画と絵: 枝 `review-media/tip-devices`");
+  const heavy = (rows ?? []).filter((r) => r.video?.bytes > MAX_BYTES).map((r) => r.name);
+  if (heavy.length) L.push("", `**${MAX_BYTES / 1048576}MB を超えた（crf 30 でも）: ${heavy.join("・")}。面に置く前に縮めかたを見直す**`);
+  const noPoster = (rows ?? []).filter((r) => r.video?.file && !r.video?.poster).map((r) => r.name);
+  if (noPoster.length) L.push("", `ポスターを書けなかった: ${noPoster.join("・")}`);
+  L.push("", "動画と絵: 枝 `review-media/tip-devices`。面に出すのは `device-<端末>.mp4` と `device-<端末>.webp` を `site/public/tip/howto/` へ");
   return L.join("\n");
 }
 

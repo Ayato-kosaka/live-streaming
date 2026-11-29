@@ -19,6 +19,7 @@
 | 6 | 照合した時刻が変わっても本文は同じ | 毎時「編集しました」が積まれる |
 | 7 | 本文に名前・uid・チャンネル・額・メッセージ・ID の全部が出ない | 公開の issue に素性が出る |
 | 8 | 呼ぶのは変わり目だけ | 毎時メンションが飛ぶ／1通も飛ばない |
+| 9 | 「見ているのは〜の支払い」を札の `modes` から組む（本番だけ・テストだけ・両方・前の札・鍵なし） | 鍵が2本の日に「本番の支払い」と書き、テストの見張りが抜けて見える |
 
 ## 対照（`BREAK=`）
 
@@ -68,6 +69,11 @@ if BREAK == "leak":
     H._head = lambda v: str(v or "")       # 頭で切らず、字も選ばずに運ぶ
 if BREAK == "ping":
     H.should_ping = lambda action, prev, needs: needs
+if BREAK == "modes":
+    # #1490 より前の読みかた（`livemode` で本番かテストかを決め打ち）に戻す
+    H._modes = lambda doc: ("live",) if doc.get("livemode") is True else ("test",)
+if BREAK == "modename":
+    H.MODE_NAME = {"live": "テスト", "test": "本番"}
 
 bad = 0
 checks = 0
@@ -144,7 +150,7 @@ NOW = datetime(2026, 11, 28, 12, 0, tzinfo=timezone.utc)
 def card(**o):
     """照合の札。**偽の字だけ。** 頭は16字（`cs_live_` と8字）。"""
     base = {"checkedAt": (NOW - timedelta(minutes=20)).isoformat(), "ok": True,
-            "why": "", "livemode": True, "windowDays": 7, "sessions": 12,
+            "why": "", "livemode": True, "modes": ["live"], "windowDays": 7, "sessions": 12,
             "fresh": 0, "recoveredNow": 0, "recoveredCount": 0, "recovered": [],
             "mismatchedCount": 0, "mismatched": [], "unfixableCount": 0,
             "unfixable": []}
@@ -246,6 +252,34 @@ ok("呼ばない本文 → 呼ぶ本文に変わった → コメントで1回�
    r2["action"] == "update" and not r2["pinged"],
    f"{r1['action']}/{r1['pinged']} {r2['action']}/{r2['pinged']}")
 
+print("[9] どちらの支払いを見たかを、札の modes から書く")
+
+
+def seen_line(**o):
+    """札から組んだ本文の「見ているのは〜」の1行（無ければ空）。照合が書いた1件で開いた本文から読む。"""
+    doc = card(recoveredCount=1, recovered=["cs_live_k1l2m3n4"], **o)
+    text = H.body(H.look(FakeDb(doc), now=NOW))
+    return next((ln for ln in text.splitlines() if ln.startswith("見ているのは")), "")
+
+
+line = seen_line(modes=["live"], livemode=True)
+ok("modes が live だけ → 「本番の支払い」（テストと書かない）",
+   line == "見ているのは、Session を作ってから 7 日以内の本番の支払い。", line)
+line = seen_line(modes=["test"], livemode=False)
+ok("modes が test だけ → 「テストの支払い」（本番と書かない）",
+   line == "見ているのは、Session を作ってから 7 日以内のテストの支払い。", line)
+both = [seen_line(modes=m, livemode=True) for m in
+        (["live", "test"], ["test", "live"], ["live", "test", "prod"])]
+ok("modes が両方 → 「本番とテストの両方の支払い」（並びが逆でも・知らない字が混ざっても同じ）",
+   both == ["見ているのは、Session を作ってから 7 日以内の本番とテストの両方の支払い。"] * 3,
+   " / ".join(both))
+old = seen_line(livemode=True, modes=None)
+old_test = seen_line(livemode=False, modes=None)
+nokey = seen_line(livemode=False, modes=[], ok=False, why="no-key")
+ok("modes の無い前の札は livemode から読む／鍵が1本も無い札（modes が空）はその行を書かない",
+   old.endswith("以内の本番の支払い。") and old_test.endswith("以内のテストの支払い。") and
+   nokey == "", f"前の札 {old!r} / {old_test!r} / 鍵なし {nokey!r}")
+
 # ---- 対照 ----------------------------------------------------------------
 WANT = {
     "money": ["書けなかった・食い違い → 開いて、あやとを呼ぶ（本文のメンションが飛ぶ形）",
@@ -258,6 +292,14 @@ WANT = {
     # 重ねない守りは、毎時の「変わっていない」回にも効いている
     "ping": ["1時間あとの同じ中身の札 → 本文は同じ・触らない",
              "呼ばない本文 → 呼ぶ本文に変わった → コメントで1回鳴らす／もう呼んであれば重ねない"],
+    # 前の読みかた: 鍵が2本でも「本番」、鍵が無くても「テスト」と書く
+    "modes": ["modes が両方 → 「本番とテストの両方の支払い」（並びが逆でも・知らない字が混ざっても同じ）",
+              "modes の無い前の札は livemode から読む／鍵が1本も無い札（modes が空）はその行を書かない"],
+    # 呼び名の取り違え: 本番だけ・テストだけ・両方・前の札のどれでも落ちる
+    "modename": ["modes が live だけ → 「本番の支払い」（テストと書かない）",
+                 "modes が test だけ → 「テストの支払い」（本番と書かない）",
+                 "modes が両方 → 「本番とテストの両方の支払い」（並びが逆でも・知らない字が混ざっても同じ）",
+                 "modes の無い前の札は livemode から読む／鍵が1本も無い札（modes が空）はその行を書かない"],
 }
 if not BREAK and "--no-drill" not in sys.argv:
     print("[対照] 守りを1本ずつ外して、狙った足だけが落ちる")

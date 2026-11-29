@@ -65,6 +65,42 @@ export const DEVICE_NAME: Record<Exclude<keyof HelpSteps, "all">, string> = {
   pc: "パソコン",
 };
 
+/**
+ * 端末別の動画（「動画で見る」。#1480）。**応援所を開いてから「届きました」まで**を、端末の真似ごとに1本ずつ。
+ * 撮るのは `tools/tip/tip_devices.mjs`（Actions の `tip_e2e.yml` を `what=devices`）。面に出すのは `public/tip/howto/` に置いた写し。
+ * 大きさは撮ったときの書き出しの大きさ（`width`・`height` に入れて、読む前から場所を空けておく）
+ */
+export const HOWTO = {
+  iphone: { name: "iPhone", w: 540, h: 1080 },
+  android: { name: "Android", w: 540, h: 1260 },
+  line: { name: "LINE", w: 540, h: 1018 },
+  pc: { name: "パソコン", w: 1280, h: 930 },
+} as const;
+export type HowtoDevice = keyof typeof HOWTO;
+/** 並びの決まった順（見出しの字と同じ） */
+export const HOWTO_DEVICES = Object.keys(HOWTO) as HowtoDevice[];
+
+/** 動画とポスターの道（`site/public/tip/howto/`） */
+export const howtoFile = (d: HowtoDevice, kind: "mp4" | "webp"): string => `/tip/howto/device-${d}.${kind}`;
+
+/**
+ * 開いた人の端末に近い1本。LINE の中なら LINE、iPhone・iPad なら iPhone、Android なら Android、ほかはパソコン。
+ * X・Instagram の中は、その端末の1本（LINE の動画は LINE の中の画面の背で撮ってある）。
+ * `touchMac` は、字が Mac と名乗る iPad（`lib/ask.ts` の `envOfThisDevice` と同じ見分けかた）
+ */
+export function howtoFirst(ua: string, touchMac = false): HowtoDevice {
+  if (/\bLine\//i.test(ua)) return "line";
+  if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touchMac)) return "iphone";
+  if (/Android/i.test(ua)) return "android";
+  return "pc";
+}
+
+/** 端末の並び。**開いた人の端末を先に**、残りは決まった順 */
+export function howtoOrder(ua: string, touchMac = false): HowtoDevice[] {
+  const first = howtoFirst(ua, touchMac);
+  return [first, ...HOWTO_DEVICES.filter((d) => d !== first)];
+}
+
 /** いまどこで困っているか。段と、その段の中の分かれ道 */
 export type HelpWhere = { at: TipAt; view?: BackView; fix?: LinkWhy | "none" };
 
