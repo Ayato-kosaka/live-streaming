@@ -357,9 +357,9 @@ const blizzard: Make = (g, R, dur) => {
   const wind = sp.streak("#E6F4FF");
   const life = Math.min(dur, 14);
   const tb = 6.2;
-  const vs = Array.from({ length: 70 }, () => ({
+  const vs = Array.from({ length: 54 }, () => ({
     rx: g.C.w * (0.28 + 0.16 * R()) + 10 * k,
-    w: 1.6 + 0.6 * R(),
+    w: 1.2 + 0.5 * R(),
     th: R() * TAU,
     d: R() * 1.6,
     lift: R(),
