@@ -18,6 +18,13 @@
 旗は、テーマが動画の段（`fxVideo`）を持てば `full`（配信に出す前の7段も、出したあとの7段も同じに数える）。
 `ALERT_THEME`（カンマ区切り）と `ALERT_FX`（`-` で旗なし）で名指しできる。
 決めたものは prep が `in/season.json` に書き、どの shard もそれを読む（全部が同じ条件で数える）。
+物差しの「きょう」（日本時間）とテーマごとの「いま期間の中か」も、そこに一緒に書く。
+
+## 明滅
+
+縦の録画（測るテーマごとの7段・豚の明け）を、録画の shard が `tools/alert-theme/flash_check.py` で数える
+（WCAG 2.3.1 の一般の閃光の簡易版。#1501 で作った道具を、数え方を変えずに呼ぶ）。毎回、白黒の入れ替えの対照が
+落ちることを先に見る。線を越えたら ❌。**前からの件（`FLASH_KNOWN`）だけ、期間の中・期限の前は ⚠️ で出して落とさない。**
 
 ## なぜ Actions に置くか
 
@@ -62,6 +69,30 @@ sys.path.insert(0, str(HERE))
 SOON_DAYS = 60
 
 
+def jst_now():
+    """物差しの「きょう」（日本時間の naive datetime）。測るテーマ選びと明滅の前からの件が、同じ時計を読む"""
+    from datetime import datetime  # noqa: PLC0415
+    from zoneinfo import ZoneInfo  # noqa: PLC0415
+
+    return datetime.now(ZoneInfo("Asia/Tokyo")).replace(tzinfo=None)
+
+
+def at(s):
+    """themes.ts の日時（`2026-11-01T00:00`。日本時間）。空・読めないなら None"""
+    from datetime import datetime  # noqa: PLC0415
+
+    try:
+        return datetime.fromisoformat(s)
+    except (TypeError, ValueError):
+        return None
+
+
+def is_live(t, now):
+    """期間がいま効いているか（始まりを含み、終わりを含まない）"""
+    frm, until = at(t.get("from", "")), at(t.get("until", ""))
+    return frm is not None and frm <= now and (until is None or now < until)
+
+
 def read_themes():
     """themes.ts の THEMES を [{id, from, until, fxVideo}] で。TS を字で読むのは python/ts_read.py だけ"""
     sys.path.insert(0, str(ROOT / "python"))
@@ -79,22 +110,15 @@ def read_themes():
 
 def pick_themes(themes, now):
     """期間がいま効いている、または SOON_DAYS 日以内に始まるテーマ（始まりの順）。now は日本時間の naive datetime"""
-    from datetime import datetime, timedelta  # noqa: PLC0415
-
-    def at(s):
-        try:
-            return datetime.fromisoformat(s)
-        except ValueError:
-            return None
+    from datetime import timedelta  # noqa: PLC0415
 
     got = []
     for t in themes:
-        frm, until = at(t["from"]), at(t["until"])
+        frm = at(t["from"])
         if frm is None:
             continue
-        live = frm <= now and (until is None or now < until)
         soon = now < frm <= now + timedelta(days=SOON_DAYS)
-        if live or soon:
+        if is_live(t, now) or soon:
             got.append(t)
     return sorted(got, key=lambda t: t["from"])
 
@@ -103,23 +127,25 @@ def season(fresh=False):
     p = IN / "season.json"
     if p.exists() and not fresh:
         return json.loads(p.read_text(encoding="utf-8"))
-    from datetime import datetime  # noqa: PLC0415
-    from zoneinfo import ZoneInfo  # noqa: PLC0415
-
+    now = jst_now()
     named = [x for x in os.environ.get("ALERT_THEME", "").split(",") if x]
-    all_themes = read_themes() if not named else []
     if named:
-        picked = [{"id": x, "fxVideo": True} for x in named]
+        # 名指しでも期間は themes.ts から読む（明滅の前からの件は「期間の中」だけ。読めなければ期間の外として落とす側）
+        try:
+            dated = {t["id"]: t for t in read_themes()}
+        except SystemExit:
+            dated = {}
+        picked = [{"id": x, "fxVideo": True, "from": dated.get(x, {}).get("from", ""), "until": dated.get(x, {}).get("until", "")} for x in named]
     else:
-        picked = pick_themes(all_themes, datetime.now(ZoneInfo("Asia/Tokyo")).replace(tzinfo=None))
+        picked = pick_themes(read_themes(), now)
     fx_env = os.environ.get("ALERT_FX", "")
     themes = []
     for t in picked:
         fx = fx_env or ("full" if t["fxVideo"] else "")
-        themes.append({"theme": t["id"], "fx": "" if fx == "-" else fx})
-    # いちばん先に始まったもの（いま配信に出ているもの）を、録画と対照に使う。無ければ豚
+        themes.append({"theme": t["id"], "fx": "" if fx == "-" else fx, "live": is_live(t, now)})
+    # いちばん先に始まったもの（いま配信に出ているもの）を、同じ秒の一覧と対照に使う。無ければ豚
     first = themes[0] if themes else {"theme": "none", "fx": ""}
-    return {"themes": themes, "theme": first["theme"], "fx": first["fx"]}
+    return {"themes": themes, "theme": first["theme"], "fx": first["fx"], "now": now.isoformat(timespec="minutes")}
 
 
 def ink_label(s):
@@ -598,30 +624,99 @@ def devices(s, base, log, out):
 
 
 def media(s, base, log, out):
+    """測るテーマごとの7段の縦の録画・同じ秒の一覧（いちばん先のテーマ）・豚の明け、と明滅。
+    **7段は測るテーマ全部を録る。** 次の季節のテーマは、期間が始まる前の PR で明滅の関所を通らないと意味が無い
+    （いちばん先のテーマだけ録っていたので、城の期間中に作るクリスマスの段は1本も録られていなかった）。
+    名前は、いちばん先のテーマが t<額>.mp4、2つ目からは <id>-t<額>.mp4"""
     info = load(IN / "chars.json") or {}
     ch = IN / "chars" / f"{info.get('typical')}.png"
     if not ch.exists():
         ch = sorted((IN / "chars").glob("*.png"))[0]
     scene = IN / "bg" / "scene.jpg"
     recs = []
-    for a in AMOUNTS:
-        mp4 = out / f"t{a}.mp4"
-        cmd = node(
-            "alert-record.mjs", "--base", base, "--portrait", "--ui", "--also-small", "--sheet", "6", "--amount", str(a),
-            "--frame", "401,722,607,1082", "--zoom", "1.39", "--theme", s["theme"], *fxargs(s), "--backdrop", scene, "--character", ch, "--out", mp4,
-        )
-        code, sec = sh(cmd, log, cwd=SPRITES, timeout=600)
-        files = []
-        # 枝に載せるのは 720×1280 の版（スマホでそのまま再生できる大きさ）と一覧
-        for src, dst in ((out / f"t{a}-small.mp4", f"t{a}.mp4"), (out / f"t{a}-sheet.png", f"t{a}-sheet.png")):
-            if src.exists():
-                shutil.copy(src, PUB / dst)
-                files.append(dst)
-        recs.append({"amount": a, "exit": code, "sec": sec, "files": files, "probe": probe(PUB / f"t{a}.mp4")})
+    for i, t in enumerate(overlap_themes(s)):
+        pre = "" if i == 0 else f"{t['theme']}-"
+        for a in AMOUNTS:
+            mp4 = out / f"{pre}t{a}.mp4"
+            cmd = node(
+                "alert-record.mjs", "--base", base, "--portrait", "--ui", "--also-small", "--sheet", "6", "--amount", str(a),
+                "--frame", "401,722,607,1082", "--zoom", "1.39", "--theme", t["theme"], *fxargs(t), "--backdrop", scene, "--character", ch, "--out", mp4,
+            )
+            code, sec = sh(cmd, log, cwd=SPRITES, timeout=600)
+            files = []
+            # 枝に載せるのは 720×1280 の版（スマホでそのまま再生できる大きさ）と一覧
+            for src, dst in ((out / f"{pre}t{a}-small.mp4", f"{pre}t{a}.mp4"), (out / f"{pre}t{a}-sheet.png", f"{pre}t{a}-sheet.png")):
+                if src.exists():
+                    shutil.copy(src, PUB / dst)
+                    files.append(dst)
+            recs.append({"theme": t["theme"], "amount": a, "file": f"{pre}t{a}.mp4", "exit": code, "sec": sec, "files": files, "probe": probe(PUB / f"{pre}t{a}.mp4")})
     code, _ = sh(node("alert-compare.mjs", "--base", base, "--bg", scene, "--char", ch, "--theme", s["theme"], *fxargs(s), "--out", PUB / "compare.png"), log, cwd=SPRITES, timeout=900)
     pig = pig_treat(base, log, out, scene, ch)
     ok = all(r["exit"] == 0 and r["probe"] for r in recs) and code == 0 and (PUB / "compare.png").exists() and pig["exit"] == 0 and pig["probe"]
-    return {"exit": 0 if ok else 1, "records": recs, "compare": {"exit": code, "file": "compare.png" if (PUB / "compare.png").exists() else None}, "char": ch.stem, "pig": pig}
+    vids = [{"theme": r["theme"], "tier": AMOUNTS.index(r["amount"]) + 1, "amount": r["amount"], "file": r["file"]} for r in recs]
+    vids.append({"theme": "none", "tier": None, "amount": 500, "file": "bank-none.mp4", "what": "豚の明け"})
+    try:
+        fl = flash(s, vids, out)
+    except Exception as e:  # noqa: BLE001 数えられなかったことを明滅の行に出す（録画の行は道連れにしない）
+        fl = {"exit": 2, "error": f"{type(e).__name__}: {str(e)[:200]}", "rows": [], "given": len(vids)}
+    return {"exit": 0 if ok else 1, "records": recs, "compare": {"exit": code, "file": "compare.png" if (PUB / "compare.png").exists() else None}, "char": ch.stem, "pig": pig, "flash": fl}
+
+
+# 明滅の線を越えても、**前からの件**として ⚠️ 懸念ありで出し、確かめの全体を落とさないテーマ → その期限（日本時間）。
+# 効くのは、テーマの期間（themes.ts）の中で、かつ期限より前のときだけ。期限が来れば、ひとりでに落とす側に戻る
+# （期間をのばしても、来年また使っても、期限のほうで止まる）。
+# - castle: 11月のあいだ本番に出ていて、試作なしで段4（1,500円）82.1%・段7（10,000円）28.9%（#1501 の測り。線は 25% 未満）。
+#   11/30 で終わるので作り直さない（2026-11-29 に決めた）
+# **次の季節のテーマを通すためにここへ足さない。** 線を越えたら段の動画を直す（関所として効かせるために入れた行）
+FLASH_KNOWN = {"castle": "2026-12-01T00:00"}
+
+
+def flash_known(theme, live, now):
+    """theme の明滅の線越えを、前からの件（⚠️・落とさない）として扱うか。豚と、期間の外のテーマは落とす"""
+    end = at(FLASH_KNOWN.get(theme, ""))
+    return bool(live and end is not None and now < end)
+
+
+def flash(s, vids, out):
+    """縦の録画ごとの明滅（`tools/alert-theme/flash_check.py` を数え方そのままで）。
+    先に対照（画面いっぱいの白黒を 1 秒に 5 回入れ替える 2 秒）を回し、❌ になることを毎回見る
+    （ならなければ数え方が壊れているので、行ごと落とす）。渡した本数と数えた本数も残す"""
+    sys.path.insert(0, str(HERE.parent))
+    import flash_check  # noqa: PLC0415 #1501 の道具と同じファイル・同じ数え方
+
+    ctl = out / "flash-control.mp4"
+    failed = flash_check.control(str(ctl))
+    c = flash_check.check(str(ctl)) if ctl.exists() else {"error": "対照の動画が書けない"}
+    now = at(s.get("now", "")) or jst_now()
+    live = {t["theme"]: bool(t.get("live")) for t in s["themes"]}
+    rows = []
+    for v in vids:
+        p = PUB / v["file"]
+        try:
+            r = flash_check.check(str(p)) if p.exists() else {"error": "録画が無い"}
+        except Exception as e:  # noqa: BLE001 読めなかった録画は行に残して続ける
+            r = {"error": f"{type(e).__name__}: {str(e)[:160]}"}
+        r = {k: r[k] for k in ("frames", "over3", "at", "anyFlash", "ok", "error") if k in r}
+        if "error" in r:
+            st = "error"
+        elif r["ok"]:
+            st = "ok"
+        elif flash_known(v["theme"], live.get(v["theme"], False), now):
+            st = "known"
+        else:
+            st = "bad"
+        rows.append({**v, **r, "status": st})
+        print(f"  明滅 {v['file']}: {st} {r.get('over3', 0) * 100:.1f}%（{r.get('at')}秒〜）・1回/秒以上 {r.get('anyFlash', 0) * 100:.1f}%{'・' + r['error'] if 'error' in r else ''}")
+    ok = failed and len(rows) == len(vids) and all(r["status"] in ("ok", "known") for r in rows)
+    known = {k: FLASH_KNOWN[k] for k in dict.fromkeys(r["theme"] for r in rows if r["status"] == "known")}
+    return {
+        "exit": 0 if ok else 1,
+        "line": flash_check.AREA_LINE,
+        "control": {"failed": failed, "over3": c.get("over3"), "error": c.get("error")},
+        "given": len(vids),
+        "rows": rows,
+        "known": known,
+    }
 
 
 # 豚のときの、アラート明けの一覧を撮る秒（読み込みの完了から）。500円のアラート（30 秒）は 0.8 秒で出て、薄れて消える
