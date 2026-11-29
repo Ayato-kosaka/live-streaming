@@ -17,9 +17,12 @@
  * 2. テスト用の合言葉（`islandFundConfig/tip.testAlertboxId`）が無ければ作って書く。**本番の合言葉と同じなら作り直す**
  *    （口はそのとき書かない作り。`functions/src/tip.ts` の `testAlertbox`）
  * 3. 試し専用の人を作る。**admin を持たない**新しい uid に、あやと本人のチャンネル（公開の ID。`site/content/site.ts`）を
- *    持たせる。名前も顔も「出す」にしないので、島の住人には載らない（`listResidents`）。載っていないことを `/state` で見る
+ *    持たせる。名前も顔も「出す」にしないので、島の住人には載らない（`listResidents`）。載っていないことを `/state` で見る。
+ *    **custom claim `tipTest: true` を付ける**（決定の記録 0029）。口は、この印が ID トークンにある人の支払い画面だけを
+ *    テストの鍵で作る（本番の鍵に替えたあとも、ここはテストの支払いで回る）。印は片づけで消す
  * 4. その uid のカスタムトークンを面の上で ID トークンに替え、Firebase のログインの控え（`firebase:authUser:…`）と、
- *    面の「この端末は一度ログインした」の印（`site/lib/auth.tsx` の `SIGNED_IN`）を置いて開き直す
+ *    面の「この端末は一度ログインした」の印（`site/lib/auth.tsx` の `SIGNED_IN`）を置いて開き直す。
+ *    **ID トークンに `tipTest: true` が載っていなければ、払わずに止める**
  * 5. 対照を2つ: 禁止ワードを含むメッセージ → 払う前に 400 `ng word`／額 99 → 400（どちらも Stripe の画面へ行かない）。
  *    禁止ワードは**その場限りの印**（`ngtest…`）を足して当て、すぐ外す。本物の語は録画に写さない
  *    （語の一覧は公開しない決め。`tip.ts` の `tipConfig`）
@@ -37,7 +40,8 @@
  *    - でたらめの `session` を付けた戻り先 → 届いたと出ない（口は 404）
  *    - 別の試しの人の `session` → 届いたと出ない（口は 404。払った本人には `recorded`）
  * 8. 回したあとの数を、1 と突き合わせる。テストの1枚の `seq` は払えた回数ぶん増えているはず
- * 9. **片づけはいつも**（落ちても）: 試しの人（2人）の `islandUsers`・`islandHere`・1日の枠（`islandRate`）・Auth、足した印
+ * 9. **片づけはいつも**（落ちても）: 試しの人（2人）の `islandUsers`・`islandHere`・1日の枠（`islandRate`）・
+ *    custom claim（`tipTest`）・Auth、足した印
  *
  * ## 支払いの画面の Session の ID
  *
@@ -54,7 +58,9 @@
  *
  * ## 止まるところ
  *
+ * - 試しの人の ID トークンに `tipTest: true` が載らなかったら、払わずに止める
  * - 支払いの画面が**本番**（`cs_live_`）だったら・Session の ID が拾えなかったら、払わずに止める
+ *   （試しの印があっても、口がテストの鍵を持っていなければ本番の画面にはならず 503 で止まる作りだが、守りは2重に持つ）
  * - CAPTCHA が出たら**解かずに**止める
  *
  * 終了コード: 0=合格 / 1=回せたが、合格の条件に落ちたものがある / 2=回せなかった（準備の失敗・CAPTCHA・本番の鍵だった）
@@ -229,9 +235,16 @@ async function testAlertbox(owners) {
 
 /** 試しの人の印。**前の回が片づけ損ねた人も、これで拾って消す** */
 const MARK = "tipE2e";
+/**
+ * 試しの人の custom claim（決定の記録 0029）。**口はこの印が ID トークンにある人の支払い画面だけを、テストの鍵で作る。**
+ * 付けられるのは Admin SDK（この道具が持つ Firebase の管理の鍵）だけ。名前は `functions/src/tip.ts` の `isTipTester` と同じ
+ */
+const TIP_TEST_CLAIM = "tipTest";
 
 async function makeTester(uid) {
   await auth.createUser({ uid, displayName: LABEL });
+  /* **ID トークンを作る前に付ける**（印は、付けたあとに作られた ID トークンにだけ載る） */
+  await auth.setCustomUserClaims(uid, { [TIP_TEST_CLAIM]: true });
   const now = Date.now();
   /* **名前も顔も「出す」にしない**（`showName`・`showPhoto` が偽）。島の住人（`listResidents`）・
      いま島にいる人（`Here.tsx`）には、その2つのどちらかが真の人しか載らない。
@@ -257,9 +270,12 @@ async function dropTester(uid, days) {
     ...days.flatMap((d) => ["tip", "tipstatus"].map((k) => db.collection("islandRate").doc(`${k}_${d}_${uid}`))),
   ];
   await Promise.all(refs.map((r) => r.delete().catch(() => null)));
-  await auth.deleteUser(uid).catch((e) => {
+  /* 印を先に外す（Auth を消すのがしくじっても、テストの支払いを作れる人を残さない） */
+  const gone = (e) => {
     if (e?.code !== "auth/user-not-found") throw e;
-  });
+  };
+  await auth.setCustomUserClaims(uid, null).catch(gone);
+  await auth.deleteUser(uid).catch(gone);
 }
 
 async function testerGone(uid) {
@@ -423,6 +439,8 @@ async function signIn(page, uid, token) {
   if (!got.ok) throw new Error(`カスタムトークンを引き替えられない（${got.status} ${got.code.replace(/[^A-Z_ ]/g, "")}）`);
   mask(got.idToken);
   mask(got.refreshToken);
+  /* **試しの印が ID トークンに載っていなければ、ここで止める**（載っていないと、口は本番の鍵で支払い画面を作る） */
+  if (!testerClaimed(got.idToken)) throw new Error(`ID トークンに ${TIP_TEST_CLAIM}: true が載っていない（払わない）`);
   const now = Date.now();
   await page.evaluate(
     ({ key, user }) => {
@@ -450,6 +468,21 @@ async function signIn(page, uid, token) {
     }
   );
   return got.idToken;
+}
+
+/**
+ * ID トークンの中身に試しの印があるか。**中身は印字しない**（uid・メールが入っている）。
+ * 署名はここでは確かめない（確かめるのは口。ここは「載ったか」を払う前に見るだけ）
+ * @param {string} idToken ID トークン
+ * @return {boolean} `tipTest` が真そのものなら true
+ */
+function testerClaimed(idToken) {
+  try {
+    const body = JSON.parse(Buffer.from(String(idToken).split(".")[1] ?? "", "base64url").toString("utf8"));
+    return body?.[TIP_TEST_CLAIM] === true;
+  } catch {
+    return false;
+  }
 }
 
 /** 数の欄。**字（aria-label）では探さない**（呼び名を替えた日に外れる。#1477 で「投げる額（円）」から替わった） */
@@ -943,7 +976,7 @@ async function main() {
   let exit = 0;
   try {
     await makeTester(uid);
-    say("試しの人を作った（admin なし・名前も顔も出さない）");
+    say("試しの人を作った（admin なし・名前も顔も出さない・試しの印 tipTest つき）");
     /* 住人に載っていないか（いる間に見る） */
     const during = await getJson("/island-api/state");
     const rs = Array.isArray(during.body?.residents) ? during.body.residents : null;

@@ -1218,7 +1218,7 @@ Stripe の知らせ（`checkout.session.completed` の払い済み・`checkout.s
 
 | 項目 | 型 | 中身 |
 | --- | --- | --- |
-| `livemode` | boolean | Stripe の本番の支払いなら真。**偽（テスト環境）の行は、台帳・貯金箱・貢献額・本番のアラートのどれにも入れない** |
+| `livemode` | boolean | Stripe の本番の支払いなら真。**Stripe の印をそのまま持つ**（署名を確かめた知らせの `livemode`・鍵で引いた Session の `livemode`。画面から来た字は見ない）。鍵を本番とテストの2本持つようになってからは（決定の記録 0029）、**偽の行は試しの人（custom claim `tipTest`）のテストの支払い**か、本番の鍵に替える前の支払い。**偽の行は、台帳・貯金箱・貢献額・机の数・本番のアラート・配信のチャットのどれにも入れない** |
 | `uid` | string | 投げた人の `islandUsers` の書類ID |
 | `channelId` | string | 投げた人の YouTube のチャンネル。**口が `islandUsers/{uid}.channelId` から引く。送られてきた値は見ない** |
 | `displayNameSnapshot` | string | アラートに出した名前（そのときのチャンネル名） |
@@ -1401,8 +1401,9 @@ Functions から BigQuery は引けないので、`python/doneru_ledger.py` が�
 | 項目 | 型 | 中身 |
 | --- | --- | --- |
 | `checkedAt` | string | 照合した時刻（ISO8601）。3時間より古ければ `tip_watch` が「止まっている」と issue に出す |
-| `ok` / `why` | boolean / string | 窓の中を全部見られたか。見られなかった理由は `no-key`・`stripe`・`truncated` |
-| `livemode` | boolean | 照合した鍵が本番（`sk_live_`）か |
+| `ok` / `why` | boolean / string | 窓の中を全部見られたか（**回した鍵の全部で**）。見られなかった理由は `no-key`・`stripe`・`truncated`（片方の鍵だけしくじっても `ok` は偽。`stripe` を先に出す） |
+| `livemode` | boolean | 本番の鍵（`sk_live_`・`rk_live_`）でも照合したか。テストの鍵だけなら偽（`python/tip_watch.py` が issue の1行に使う） |
+| `modes` | string[] | 照合した鍵の種類（`live`・`test` の順。決定の記録 0029）。鍵が1本も無ければ空 |
 | `windowDays` | number | 遡った日数（Session を作った日で数える） |
 | `sessions` / `fresh` | number | 窓の中の島の払い済み Session の数 / 記録が無いが払って30分より新しく、触らなかった数 |
 | `recoveredNow` / `recoveredCount` / `recovered` | number / number / string[] | この回に照合が書いた数 / 窓の中で `via: reconcile` の数と ID の頭（20件まで） |
