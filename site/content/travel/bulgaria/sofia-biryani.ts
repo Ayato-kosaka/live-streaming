@@ -256,11 +256,12 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   {
    "youtube": "L7hQM7_aSS4",
    "tiktok": "https://www.tiktok.com/@ayato_arigato/video/7712426607335525684",
+   "instagram": "https://www.instagram.com/ayato.arigato/reel/DgSQlGohJJ2/",
    "at": "2026-11-28T21:30:00+09:00"
   }
  ],
  "published": "2026-11-26",
- "updated": "2026-11-26",
- "hash": "4c6fc2e4e078ca88"
+ "updated": "2026-11-29",
+ "hash": "4c62e243f4ef201f"
 }
 /* END GUIDE */;

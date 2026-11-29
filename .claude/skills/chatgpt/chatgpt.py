@@ -586,21 +586,29 @@ def rename(t, title):
     _menu(t, "Rename")
     # 「Rename chat」のダイアログの「Chat title」欄に、いまの題が選ばれた状態で入っている。
     # 欄の名前が変わっても拾えるよう、送るボタン（type=submit）のあるダイアログの、ただ1つの字の欄でもよしとする
-    # （2026-11-02 に見たダイアログは、欄「Chat title」1つと Cancel・Save（submit）・Close dialog）
-    if not t.js("""(() => {
+    # （2026-11-02 に見たダイアログは、欄「Chat title」1つと Cancel・Save（submit）・Close dialog）。
+    # 2026-11-29 からは、ダイアログを出さずに会話の頭の題がその場で字の欄（`main header` の「Chat title」）に替わる。
+    # 保存のボタンは無く、Enter で決まる。どちらの形でも拾う（ダイアログだけを探して、11-29 は毎回落ちた）
+    kind = t.js("""(() => {
         document.querySelectorAll('[data-cg-title]').forEach(e => e.removeAttribute('data-cg-title'));
         const one = d => { const s = [...d.querySelectorAll('input[type=text], input:not([type])')];
             return d.querySelector('button[type=submit]') && s.length === 1 ? s[0] : null; };
-        const e = document.querySelector('[role=dialog] input[aria-label="Chat title"]')
+        let e = document.querySelector('[role=dialog] input[aria-label="Chat title"]')
             || [...document.querySelectorAll('[role=dialog]')].map(one).find(Boolean);
-        if (!e) return false;
-        e.setAttribute('data-cg-title', ''); e.focus(); e.select(); return true; })()"""):
+        let k = 'dialog';
+        if (!e) { e = document.querySelector('main header input[aria-label="Chat title"]'); k = 'inline'; }
+        if (!e) return '';
+        e.setAttribute('data-cg-title', ''); e.focus(); e.select(); return k; })()""")
+    if not kind:
         raise RuntimeError("「Rename」を押したが、題を入れる欄が出ない")
     t.type(title)
     time.sleep(0.5)
-    t.click(f"""(() => {{ const e = document.querySelector('[data-cg-title]');
-        const d = (e && e.closest('[role=dialog]')) || document;
-        return [...d.querySelectorAll('button')].find(b => {NAME_OF}(b) === 'Save') || d.querySelector('button[type=submit]'); }})()""")
+    if kind == "inline":
+        t.key("Enter", "Enter", 13)
+    else:
+        t.click(f"""(() => {{ const e = document.querySelector('[data-cg-title]');
+            const d = (e && e.closest('[role=dialog]')) || document;
+            return [...d.querySelectorAll('button')].find(b => {NAME_OF}(b) === 'Save') || d.querySelector('button[type=submit]'); }})()""")
     for _ in range(10):
         time.sleep(0.8)
         if t.js("document.title") == title:
