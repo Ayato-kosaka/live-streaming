@@ -183,6 +183,11 @@ def build(b: dict, slug: str) -> dict:
         raise Bad("quote は置かない（#1404 2026-11-29）")
     empty = text(b.get("empty"), "empty（0食のあいだの案内鳥の一言）")
     notes = text(b.get("notes"), "notes（付箋の見出し）")
+    # 回りかたがまだ決まっていない（あやと 2026-11-29「回り方検討中とかにして、ボタンを押せば開く形に」。#1404）
+    route_draft = b.get("route_draft", False)
+    if not isinstance(route_draft, bool):
+        raise Bad("route_draft は true か false")
+    sections = {**SECTIONS, "route": SECTIONS["route"] + "（検討中）"} if route_draft else SECTIONS
 
     dishes_in = count(b.get("dishes"), "dishes（食べるべき100品）", GOAL["n"])
     dish_ids = ids(dishes_in, "dishes")
@@ -305,7 +310,7 @@ def build(b: dict, slug: str) -> dict:
         "meta": meta,
         "start": f"{jp_date(meta['start'])}ごろ {meta['from']}から",
         "goal": GOAL,
-        "sections": SECTIONS,
+        "sections": sections,
         "stars": STARS,
         "regionLabels": REGION_LABELS,
         "rules": rules,
@@ -316,6 +321,7 @@ def build(b: dict, slug: str) -> dict:
         "compare": compare,
         "dishes": dishes,
         "route": route,
+        "routeDraft": route_draft,
         "sights": sights,
         "tips": tips,
         "faq": faq,

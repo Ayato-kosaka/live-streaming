@@ -79,6 +79,8 @@ export type LegendBook = {
   empty: string;
   /** 付箋（お題は `content/themes.ts` の同じ id）の見出し */
   notes: string;
+  /** 回りかたがまだ決まっていない。節の名前に（検討中）が付き、点と線の図と街の並びは押すまで畳む */
+  routeDraft: boolean;
   words: BookWord[];
   regions: BookRegion[];
   compare: BookCompare[];

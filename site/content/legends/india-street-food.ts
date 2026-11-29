@@ -30,7 +30,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
   "regions": "地域ごとの料理の違い",
   "compare": "街ごとの食べ比べ",
   "dishes": "食べるべき100品",
-  "route": "回りかた",
+  "route": "回りかた（検討中）",
   "sights": "見ておきたい5か所",
   "tips": "屋台でお腹を壊さないコツ",
   "faq": "よくある質問"
@@ -54,7 +54,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
   "ガイドの100品は全部食べなくてよい"
  ],
  "empty": "旅が始まったら、食べた順にここへ足していきます。",
- "notes": "インドでこれ食べて",
+ "notes": "インドでこれやって",
  "words": [
   {
    "id": "dal",
@@ -5300,6 +5300,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "lon": 79.854201
   }
  ],
+ "routeDraft": true,
  "sights": [
   {
    "id": "dabbawala",
@@ -5584,6 +5585,6 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    ]
   }
  ],
- "hash": "9a129dda3c24"
+ "hash": "06106dd9ff77"
 }
 /* ここまで */;
