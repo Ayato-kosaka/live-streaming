@@ -508,8 +508,11 @@ function RouteFold({ draft, children }: { draft: boolean; children: ReactNode })
  * 7 回りかた。**順番だけ**（日付は書かない。企画書8章）。点と線の図は、道の街の緯度・経度から描く（国の形は描かない）。
  * その下に見ておきたい5か所（札を押すと窓）
  */
-export function Route({ b }: { b: LegendBook }) {
+export function Route({ b, drawn }: { b: LegendBook; drawn: BookDrawn }) {
   const pts = b.route;
+  // 地図が在り、道の街が全部地図の上に在れば、地図に番号を重ねる（あやと 2026-11-29「この周り方に地図が出てないの何回も指摘してる」。#351）。
+  // 下敷きの無い点と線だけの図は、地図がまだ描けていない企画のためだけに残す
+  const onMap = drawn.map && pts.every((p) => drawn.mapSpots[p.city]) ? drawn.map : undefined;
   const W = 300;
   const H = 360;
   const pad = 28;
@@ -521,6 +524,19 @@ export function Route({ b }: { b: LegendBook }) {
     <BookSec b={b} s="route">
       <RouteFold draft={b.routeDraft}>
       <div className="lb-route">
+        {onMap ? (
+          <div className="lb-routemap">
+            <Picture pic={onMap} sizes="(min-width: 720px) 300px, 100vw" ratio={null} />
+            {pts.map((p, i) => {
+              const at = drawn.mapSpots[p.city];
+              return (
+                <b key={`${p.city}-${i}`} style={{ ...tone(p.region), left: `${at.x * 100}%`, top: `${at.y * 100}%` }} aria-hidden="true">
+                  {i + 1}
+                </b>
+              );
+            })}
+          </div>
+        ) : (
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={pts.map((p) => p.city).join(" → ")}>
           <polyline points={pts.map((p) => at(p).join(",")).join(" ")} />
           {pts.map((p, i) => {
@@ -535,6 +551,7 @@ export function Route({ b }: { b: LegendBook }) {
             );
           })}
         </svg>
+        )}
         <ol className="lb-stops">
           {pts.map((p, i) => (
             <li key={`${p.city}-${i}`} style={tone(p.region)}>

@@ -64,7 +64,7 @@ export default function IndiaStreetFoodPage() {
         <Regions b={B} drawn={DRAWN} />
         <Compare b={B} drawn={DRAWN} />
         <Dishes b={B} drawn={DRAWN} />
-        <Route b={B} />
+        <Route b={B} drawn={DRAWN} />
         <Tips b={B} />
         <Faq b={B} />
         {/* 付箋（街のガイドの面と同じ部品）。**宛先の id（`india-street-food`）は Firestore に入るので変えない**（`content/themes.ts`）。

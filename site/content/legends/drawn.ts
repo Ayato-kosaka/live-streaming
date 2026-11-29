@@ -20,7 +20,15 @@ import type { LegendBook } from "./types";
  *
  * 無い欄は、決まった名前のファイル（`dishes/<id>.webp`）が在れば使う。**ファイルが無ければ使わない**（壊れた絵の枠を出さない）。
  */
-export type BookDrawn = { cover?: Pic; map?: Pic; dishes: Record<string, Pic>; words: Record<string, Pic> };
+/** 地図の上の街の点（割合 0〜1。地図に札と点線を焼いた道具が書いた位置。回りかたの番号をここに重ねる） */
+export type MapSpot = { x: number; y: number };
+export type BookDrawn = {
+  cover?: Pic;
+  map?: Pic;
+  mapSpots: Record<string, MapSpot>;
+  dishes: Record<string, Pic>;
+  words: Record<string, Pic>;
+};
 
 type Raw = Record<string, unknown>;
 const isObj = (v: unknown): v is Raw => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -65,9 +73,19 @@ export function readBookDrawn(b: LegendBook): BookDrawn {
     const p = w.dish ? dishes[w.dish] && { ...dishes[w.dish], alt: w.name } : pic(rawWords[w.id], `words/${w.id}.webp`, w.name);
     if (p) words[w.id] = p;
   }
+  const mapSpots: Record<string, MapSpot> = {};
+  const rawMap = isObj(raw.map) ? raw.map : {};
+  for (const c of Array.isArray(rawMap.cities) ? rawMap.cities : []) {
+    if (!isObj(c)) continue;
+    const city = str(c.city);
+    const x = num(c.x);
+    const y = num(c.y);
+    if (city && x !== undefined && y !== undefined && x >= 0 && x <= 1 && y >= 0 && y <= 1) mapSpots[city] = { x, y };
+  }
   return {
     cover: pic(raw.cover, "cover.webp", b.meta.h1),
     map: pic(raw.map, "map.webp", b.sections.regions),
+    mapSpots,
     dishes,
     words,
   };
