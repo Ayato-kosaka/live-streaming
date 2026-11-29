@@ -5,6 +5,7 @@ import SheetHost from "@/components/guidebook/SheetHost";
 import Toc from "@/components/guidebook/Toc";
 import { BookCover, BookSources, Compare, Dishes, Faq, Regions, Route, Rules, Stamps, Tips, Words, bookToc } from "@/components/legends/Book";
 import BookLd from "@/components/legends/BookLd";
+import StickyNotes from "@/components/live/Notes";
 import Icon from "@/components/ui/Icon";
 import PageShell from "@/components/ui/PageShell";
 import { mustBeDrawn, readBookDrawn } from "@/content/legends/drawn";
@@ -33,11 +34,12 @@ import "@/components/legends/legends.css";
  * 材料 `python/data/legends/india-street-food/book.json` から焼く）、食べた100食は `content/legends/india-street-food-eaten.ts`、
  * 部品は `components/legends/`（並びは企画書5章）。描いた絵は `public/legends/india-street-food/`（無ければ `content/legends/drawn.ts`）。
  *
- * ## 下書き（M-33）
+ * ## 下書きの印を外した（M-33。2026-11-29）
  *
- * 「まだ動線をつなげるのは待ってほしい」（あやと 2026-11-23）。企画の行が下書きの並び（`content/projectDrafts.ts`）に
- * `draft: true` で居るあいだ、検索に出さず（`bookShare` の `robots`）、島のどこからも引かない。付箋の節（企画書5章の9）と
- * 「この企画の配信」（10）は、印を外す日・始まった日に足す（企画書12章）。
+ * 「これに付箋も追加して、導線繋げてください」（あやと 2026-11-29）。企画の行を `content/projects.ts` の `PROJECTS` へ移し、
+ * 表紙の「これから」・便り・掲示板の棚・`/all`・サイトマップ・llms.txt から引く。付箋の宛先は `content/themes.ts` の
+ * 「これからの企画」（id は企画と同じ。**Firestore に入るので変えない**）。「この企画の配信」（企画書5章の10）は始まった日に足す。
+ * 旅と滞在の行は、日付が決まってから足す
  */
 
 const SLUG = "india-street-food";
@@ -58,13 +60,16 @@ export default function IndiaStreetFoodPage() {
         <Toc items={bookToc(B, EATEN)} />
         <Rules b={B} />
         <Stamps b={B} eaten={EATEN} />
-        <Words b={B} />
+        <Words b={B} drawn={DRAWN} />
         <Regions b={B} drawn={DRAWN} />
         <Compare b={B} drawn={DRAWN} />
         <Dishes b={B} drawn={DRAWN} />
         <Route b={B} />
         <Tips b={B} />
         <Faq b={B} />
+        {/* 付箋（街のガイドの面と同じ部品）。**宛先の id（`india-street-food`）は Firestore に入るので変えない**（`content/themes.ts`）。
+            出どころを面のいちばん下に置くため、付箋はその上 */}
+        <StickyNotes theme={SLUG} title={B.notes} />
         <BookSources b={B} drawn={DRAWN} />
       </article>
       <p className="gb-back">

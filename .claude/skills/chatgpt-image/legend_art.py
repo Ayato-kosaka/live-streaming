@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""**企画の面（`/legends/<企画>`）の絵（料理の100枚・表紙・地域の地図）を、ChatGPT（EC2 の Chrome）に一括で描かせて置き場に出す。**
+"""**企画の面（`/legends/<企画>`）の絵（料理の100枚・基本用語・表紙・地域の地図）を、ChatGPT（EC2 の Chrome）に一括で描かせて置き場に出す。**
 
     python3 .claude/skills/chatgpt-image/legend_art.py <企画> plan   [--only 品…]
     python3 .claude/skills/chatgpt-image/legend_art.py <企画> layout --work <スクラッチ>   # 地図の下敷き（OpenStreetMap）
@@ -29,7 +29,8 @@
   `--every` 秒ごとに1回だけ聞き（`--limit` 秒で 3 を返す。もう一度 `take --wait`）、EC2 の上の一括が死んでいたら
   （再起動など）`kick` し直す（2回まで）
 
-品は `cover` `map` `dish:<id>`。終了コード: 0=通った / 1=落ちた / 2=見るものが無い / 3=まだ回っている（`take --wait` の上限）。
+品は `cover` `map` `dish:<id>` `word:<id>`（基本用語。注文書の `words` に在る言葉だけ。100品と同じものは
+品の絵を使うので注文書に載せない。`words/<id>.webp`・manifest の `words`）。終了コード: 0=通った / 1=落ちた / 2=見るものが無い / 3=まだ回っている（`take --wait` の上限）。
 注文書（`art_order.json`）と材料（`book.json`）がまだ master に無い日は `--order` `--book` で道を渡す。
 
 ## なぜ `guide_art.py` と分けたか
@@ -46,6 +47,7 @@
   街のガイドの料理と同じ卓・角度・光にそろえる）・`dish_size`（`dishes/<id>.webp` の一辺）
 - `dishes.<id>` = `v`（描き直すたびに上げる。id が `food-<id>2` に変わるので EC2 の前の絵に飛ばされない）・
   `fix`（描写の前に足す注意。英語）・`draw`（注文書の `draw` を置き換える。材料担当の字は直さない）・`why`（描き直した理由。日本語）
+- `words.<id>`（基本用語の絵。`word:<id>`）は `dishes.<id>` と同じ欄（`v` `fix` `draw` `why`）
 - `cover`: `scene`（英語）・`people`（人を描くなら手本の絵。島に在るあやとの絵。無ければ人を描かない）・`ayato`（手本の説明）・
   `title`（**題はこちらで焼く**。`lines` 行の並び・`x` `y` 札の上の中心・`scale`）・`og_bias`（1200x630 に切るとき、上 0 下 1）
 - `map`: `bbox`・`regions.<id>`（`name` 焼く名前・`color` 下敷きの色・`tag` 札の色・`states`（OpenStreetMap の州の名前）か
@@ -167,8 +169,15 @@ def slots(spec: dict, order: dict, root: Path, work: Path | None) -> list[dict]:
         files = [(str(mf), f"{D}/in/model-{model.replace('/', '-').replace(':', '-')}.png")] if mf else []
         out.append({"slot": f"dish:{d['id']}", "kind": "dish", "key": d["id"], "v": it.get("v", 1), "prompt": prompt,
                     "files": files, "label": d["title"], "why": it.get("why")})
+    # 基本用語（料理と同じ卓・同じ手本。100品に同じものが無い言葉だけ）
+    for w in order.get("words", []):
+        it = spec.get("words", {}).get(w["id"], {})
+        prompt = (ga.MATCH if mf else "") + order["style"] + " Subject: " + it.get("fix", "") + it.get("draw", w["draw"])
+        files = [(str(mf), f"{D}/in/model-{model.replace('/', '-').replace(':', '-')}.png")] if mf else []
+        out.append({"slot": f"word:{w['id']}", "kind": "word", "key": w["id"], "v": it.get("v", 1), "prompt": prompt,
+                    "files": files, "label": w["title"], "why": it.get("why")})
     for s in out:
-        base = "food-" + s["key"] if s["kind"] == "dish" else s["key"]
+        base = {"dish": "food-", "word": "word-"}.get(s["kind"], "") + s["key"]
         s["id"] = base + (str(s["v"]) if s["v"] > 1 else "")
         s["title"] = (f"{time.strftime('%Y-%m-%d')} {'新しく描く' if s['v'] == 1 else '描き直し'}：{ja}の{s['label']}"
                       f"（企画の面）")
@@ -181,7 +190,9 @@ def read_manifest(path: Path) -> dict:
 
 
 def entry_of(man: dict, s: dict) -> dict | None:
-    return man.get("dishes", {}).get(s["key"]) if s["kind"] == "dish" else man.get(s["key"])
+    if s["kind"] in ("dish", "word"):
+        return man.get(s["kind"] + "es" if s["kind"] == "dish" else "words", {}).get(s["key"])
+    return man.get(s["key"])
 
 
 def select(spec, order, root, work, only=None, all_=False) -> list[dict]:
@@ -846,28 +857,30 @@ def finalize(spec, order, book, root, work) -> int:
     man = {"slug": spec["_slug"], "updated": time.strftime("%Y-%m-%d"),
            "note": "ChatGPT（EC2 の Chrome）で描いた絵。字（題・地域と街の名前）はこちらの道具で焼いた。"
                    "job は描いた頼みの id（版が上がると末尾の数が増える）、prompt_sha は頼んだ文の sha1 の頭",
-           "cover": old.get("cover"), "map": old.get("map"), "dishes": {}}
+           "cover": old.get("cover"), "map": old.get("map"), "dishes": {}, "words": {}}
     today = time.strftime("%Y-%m-%d")
-    got = {"cover": 0, "map": 0, "dish": 0}
+    got = {"cover": 0, "map": 0, "dish": 0, "word": 0}
     U = url_dir(spec)
     for s in slots(spec, order, root, work):
         p = raw_of(work, s["id"])
         e = entry_of(old, s)
         ver = {"job": s["id"], "v": s["v"], "prompt_sha": s["sha"], "drawn": today}
-        if s["kind"] == "dish":
+        if s["kind"] in ("dish", "word"):
+            sub = "dishes" if s["kind"] == "dish" else "words"
             if p is None:
                 if e:
-                    man["dishes"][s["key"]] = e
+                    man[sub][s["key"]] = e
                 continue
             n = spec.get("dish_size", 600)
             im = Image.open(p).convert("RGB")
             im = ga.crop(im, 1.0).resize((n, n), Image.LANCZOS)
-            im.save(out / "dishes" / f"{s['key']}.webp", "WEBP", quality=82, method=6)
+            (out / sub).mkdir(parents=True, exist_ok=True)
+            im.save(out / sub / f"{s['key']}.webp", "WEBP", quality=82, method=6)
             keep = e if e and e.get("job") == s["id"] else {}
-            man["dishes"][s["key"]] = {"src": f"{U}dishes/{s['key']}.webp", "w": n, "h": n, "alt": s["label"],
-                                       "kind": "ai", **ver, "drawn": keep.get("drawn", today),
-                                       **({"why": s["why"]} if s.get("why") else {})}
-            got["dish"] += 1
+            man[sub][s["key"]] = {"src": f"{U}{sub}/{s['key']}.webp", "w": n, "h": n, "alt": s["label"],
+                                  "kind": "ai", **ver, "drawn": keep.get("drawn", today),
+                                  **({"why": s["why"]} if s.get("why") else {})}
+            got[s["kind"]] += 1
         elif s["kind"] == "cover":
             if p is None:
                 continue
@@ -889,7 +902,8 @@ def finalize(spec, order, book, root, work) -> int:
                             "drawn": keep.get("drawn", today)}
             got["cover"] += 1
         else:
-            if p is None and not (out / "map-base.webp").is_file():
+            # 地図の札は `layout` の控え（map-geo.json）から焼く。控えの無い作業箱（言葉だけ描いた日など）では前の地図のまま
+            if p is None and not ((out / "map-base.webp").is_file() and (work / "map-geo.json").is_file()):
                 continue
             base = Image.open(p).convert("RGB") if p else Image.open(out / "map-base.webp").convert("RGB")
             if base.width != 1200:
@@ -907,10 +921,12 @@ def finalize(spec, order, book, root, work) -> int:
             got["map"] += 1
     ordered = {d["id"]: man["dishes"][d["id"]] for d in order["dishes"] if d["id"] in man["dishes"]}
     man["dishes"] = ordered
+    man["words"] = {w["id"]: man["words"][w["id"]] for w in order.get("words", []) if w["id"] in man["words"]} or None
     man = {k: v for k, v in man.items() if v is not None}
     (out / "manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     missing = [d["id"] for d in order["dishes"] if d["id"] not in ordered]
-    print(f"書き出し: 料理 {len(ordered)}/{len(order['dishes'])}（今回 {got['dish']}）・表紙 {'有' if 'cover' in man else '無'}"
+    print(f"書き出し: 料理 {len(ordered)}/{len(order['dishes'])}（今回 {got['dish']}）"
+          f"・言葉 {len(man.get('words') or {})}/{len(order.get('words', []))}（今回 {got['word']}）・表紙 {'有' if 'cover' in man else '無'}"
           f"・地図 {'有' if 'map' in man else '無'} → {out}")
     if missing:
         print(f"まだの料理 {len(missing)}: {' '.join(missing[:20])}{' …' if len(missing) > 20 else ''}")
@@ -936,6 +952,18 @@ def sheet(spec, order, root, work, only=None, check=True) -> int:
     `sheet-check-<n>.png`（10品ずつ、Wikipedia の写真｜描いた絵）"""
     from PIL import Image, ImageDraw, ImageFont
     out = out_dir(spec, root)
+    ws = [w for w in order.get("words", []) if (out / "words" / f"{w['id']}.webp").is_file()]
+    if ws:   # 言葉の絵は別の1枚（番号は注文書の words の順）
+        c = 200
+        im = Image.new("RGB", (min(len(ws), 5) * c, ((len(ws) + 4) // 5) * (c + 24)), (238, 232, 210))
+        dr = ImageDraw.Draw(im)
+        fw = ImageFont.truetype(str(gl().font("Bold")), 16)
+        for i, w in enumerate(ws):
+            x, y = (i % 5) * c, (i // 5) * (c + 24)
+            im.paste(Image.open(out / "words" / f"{w['id']}.webp").convert("RGB").resize((c - 4, c - 4), Image.LANCZOS), (x + 2, y + 2))
+            dr.text((x + 4, y + c), f"{i + 1}. {w['title']}", font=fw, fill=(60, 40, 20))
+        im.save(work / "sheet-words.png")
+        print(f"言葉の1枚: {work / 'sheet-words.png'}（{len(ws)}語）")
     ds = [d for d in order["dishes"] if (out / "dishes" / f"{d['id']}.webp").is_file()
           and (not only or d["id"] in only)]
     if not ds:
@@ -1008,7 +1036,7 @@ def main(argv=None) -> int:
     ap.add_argument("slug", help="企画（site/public/legends の下の道）")
     ap.add_argument("cmd", choices=["plan", "layout", "run", "kick", "take", "status", "wait", "fetch", "finalize",
                                     "sheet"])
-    ap.add_argument("--only", nargs="*", help="品（cover・map・dish:<id>）か id")
+    ap.add_argument("--only", nargs="*", help="品（cover・map・dish:<id>・word:<id>）か id")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--work")
     ap.add_argument("--order", help="art_order.json の道（既定は頼み書きの order）")

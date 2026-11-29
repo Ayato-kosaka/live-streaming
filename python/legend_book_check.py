@@ -18,7 +18,11 @@
    円はレートから計算した額と1円より離れない。スリランカの品はルピー（LKR）、ほかはインド・ルピー（INR）
 5. **道** — 企画書の順のまま。座標は小数6桁まで
 6. **字の形** — リードに読点と括弧の強め（“”『』「」）を置かない・字数・使わない語（`docs/guide-copy.md` 6章・7章の4、`docs/guide-design.md` 5-1）
-7. **絵の注文書** — 品が本と同じ id の同じ順で100、`style` が字と布を描かせない
+7. **絵の注文書** — 品が本と同じ id の同じ順で100、`style` が字と布を描かせない。**基本用語は全部に絵**:
+   100品と同じものは `dish`（品の絵を使う）、無いものだけ注文書の `words` に描く頼みがある（#1404 2026-11-29）
+8. **言葉を数える**（`--words`）— 品・地域・食べ比べ・コツ・問いの本文に2回以上出るカタカナの言葉のうち、
+   基本用語（`words` の `name` と `match`）にも100品の名前にも道の街にも無いものを、数の多い順に出す。
+   足すか、言いかえるか、ふつうの日本語（パン・バター）と見るかを決めるための表（落とさない）
 
 ## 対照
 
@@ -40,7 +44,7 @@ EXPECT = {
     "india-street-food": {
         "dishes": 100,
         "per_region": {"west": 15, "south": 25, "east": 15, "north": 30, "srilanka": 15},
-        "words": 12, "regions": 5, "compare": 5, "sights": 5, "tips": (4, 6), "faq": (4, 6), "rules": (3, 5),
+        "words": (12, 30), "regions": 5, "compare": 5, "sights": 5, "tips": (4, 6), "faq": (4, 6), "rules": (3, 5),
         "route": ["ムンバイ", "ゴア", "コーチ", "マドゥライ", "チェンナイ", "ハイデラバード", "コルカタ", "バラナシ",
                   "ラクナウ", "アーグラ", "デリー", "アムリトサル", "コロンボ"],
         "currency": {"srilanka": "LKR"}, "currency_default": "INR",
@@ -59,12 +63,11 @@ WORD_BAN = ["いまは", "いまも", "いまの", "今年", "最新", "最旬",
             "正解", "できます", "になっています", "おすすめです", "“", "”"]
 
 KEYS = {
-    "top": ["slug", "updated", "meta", "rules", "quote", "words", "regions", "compare", "dishes", "route", "sights", "tips", "faq"],
+    "top": ["slug", "updated", "meta", "rules", "empty", "notes", "words", "regions", "compare", "dishes", "route", "sights", "tips", "faq"],
     "meta": ["title", "description", "h1", "sub", "start", "from"],
-    "quote": ["text", "date", "at", "videoId"],
     "words": ["id", "name", "lead", "body", "src"],
     "regions": ["id", "name", "staple", "oil", "dishes", "body", "src"],
-    "compare": ["id", "title", "lead", "items", "src"],
+    "compare": ["id", "title", "what", "lead", "items", "src"],
     "dishes": ["id", "name", "local", "region", "city", "kind", "star", "flags", "season", "lead", "what", "where",
                "price", "src", "wiki"],
     "price": ["cur", "min", "max", "yen_min", "yen_max", "rate_date"],
@@ -152,11 +155,11 @@ def check_book(c: Check, b: dict, ex: dict):
         if not DATE.match(str(m["start"])):
             c.no("meta.start", "日付の形でない")
         words_ok(c, m["description"], "meta.description")
-    if keys(c, b["quote"], KEYS["quote"], "quote"):
-        if not re.match(r"^[A-Za-z0-9_-]{11}$", str(b["quote"]["videoId"])):
-            c.no("quote.videoId", "11字の動画 id でない")
-        if not re.match(r"^\d+:\d{2}:\d{2}$", str(b["quote"]["at"])):
-            c.no("quote.at", "時刻の形（0:25:30）でない")
+    # 面に関係の無い引用は置かない（あやと 2026-11-29「これいらない」。#1404）。0食のあいだの案内鳥の一言は要る
+    if "quote" in b:
+        c.no("quote", "引用は置かない（#1404 2026-11-29）")
+    if not is_text(b["empty"]):
+        c.no("empty", "0食のあいだの一言が無い")
 
     count(c, "rules", len(b["rules"]), ex["rules"])
     for k, r in enumerate(b["rules"]):
@@ -229,6 +232,11 @@ def check_book(c: Check, b: dict, ex: dict):
             one_line(c, x["lead"], w + " lead")
             words_ok(c, x["body"], w + " body")
             srcs(c, x, w)
+            if "dish" in x and x["dish"] not in ids:
+                c.no(w, f"絵を借りる品が無い: {x['dish']}")
+            m = x.get("match", [x["name"]])
+            if not (isinstance(m, list) and m and all(is_text(t) for t in m)):
+                c.no(w, "match（本文で探す字）が字の並びでない")
     count(c, "regions", len(b["regions"]), ex["regions"])
     got = set()
     for k, x in enumerate(b["regions"]):
@@ -252,6 +260,9 @@ def check_book(c: Check, b: dict, ex: dict):
             w = f"compare {x['id']}"
             one_line(c, x["title"], w + " title", 8, 24)
             one_line(c, x["lead"], w + " lead")
+            if not is_text(x["what"]) or not str(x["what"]).endswith("。"):
+                c.no(w, "1行目（それが何か）が無いか、文で終わっていない")
+            words_ok(c, x["what"], w + " what")
             if len(x["items"]) < 2:
                 c.no(w, "比べる品が2つ未満")
             want = ex["compare_sizes"].get(x["id"])
@@ -305,6 +316,57 @@ def check_book(c: Check, b: dict, ex: dict):
     return ids
 
 
+def check_art_words(c: Check, a: dict, words: list):
+    """基本用語は全部に絵。100品と同じもの（`dish`）は品の絵、無いものだけ注文書の `words` に描く頼み"""
+    art = {x.get("id"): x for x in a.get("words") or []}
+    have = {w.get("id"): w for w in words if isinstance(w, dict)}
+    c.counts.append(("art_order.words", f"{len(art)}（品の絵を使う {sum(1 for w in have.values() if w.get('dish'))}）"))
+    for i, w in have.items():
+        if w.get("dish") and i in art:
+            c.no(f"art word {i}", "品の絵を使う言葉に、描く頼みもある")
+        if not w.get("dish") and i not in art:
+            c.no(f"art word {i}", "絵が無い（dish も注文書の words も無い）")
+    for i, x in art.items():
+        if i not in have:
+            c.no(f"art word {i}", "book.json の words に無い")
+        if x.get("title") != (have.get(i) or {}).get("name"):
+            c.no(f"art word {i}", "title が言葉の名前と違う")
+        if not is_text(x.get("draw")) or not str(x.get("ref", "")).startswith("https://"):
+            c.no(f"art word {i}", "draw が空か ref が https でない")
+
+
+KATA = re.compile(r"[ァ-ヶー]{2,}")
+
+
+def body_texts(b: dict) -> list[tuple[str, str]]:
+    """言葉を数える本文（品・地域・食べ比べ・コツ・問い）。名前と見出しは数えない（札そのもの）"""
+    out = [(f"dish {d['id']}", " ".join(str(d.get(k, "")) for k in ("lead", "what", "where"))) for d in b.get("dishes", [])]
+    out += [(f"region {r['id']}", " ".join(str(r.get(k, "")) for k in ("staple", "oil", "body"))) for r in b.get("regions", [])]
+    out += [(f"compare {x['id']}", " ".join([str(x.get("what", "")), str(x.get("lead", ""))] + [i["note"] for i in x["items"]]))
+            for x in b.get("compare", [])]
+    out += [(f"tip {t['id']}", t["title"] + " " + t["body"]) for t in b.get("tips", [])]
+    out += [(f"faq {k}", f["q"] + " " + f["a"]) for k, f in enumerate(b.get("faq", []))]
+    return out
+
+
+def unexplained(b: dict, at_least: int = 2) -> list[tuple[str, int, int]]:
+    """本文に `at_least` 回以上出るカタカナの言葉で、基本用語・100品の名前・道の街に無いもの（多い順）"""
+    known = set()
+    for w in b.get("words", []):
+        known.update(w.get("match", [w["name"]]))
+    for d in b.get("dishes", []):
+        known.update(KATA.findall(d["name"]))
+    known.update(s["city"] for s in b.get("route", []))
+    n: dict[str, int] = {}
+    where: dict[str, set] = {}
+    for k, t in body_texts(b):
+        for m in KATA.findall(t):
+            if m not in known:
+                n[m] = n.get(m, 0) + 1
+                where.setdefault(m, set()).add(k)
+    return sorted(((m, x, len(where[m])) for m, x in n.items() if x >= at_least), key=lambda r: (-r[1], r[0]))
+
+
 def check_art(c: Check, a: dict, dishes: list):
     if not keys(c, a, ["style", "cover", "map", "dishes"], "art_order"):
         return
@@ -333,6 +395,8 @@ def check_art(c: Check, a: dict, dishes: list):
 
 
 def main(argv: list[str]) -> int:
+    want_words = "--words" in argv
+    argv = [a for a in argv if a != "--words"]
     base = Path(argv[1]) if len(argv) > 1 else DEFAULT
     if base.is_file():
         base = base.parent
@@ -351,7 +415,9 @@ def main(argv: list[str]) -> int:
     art_path = base / "art_order.json"
     if art_path.exists():
         try:
-            check_art(c, json.loads(art_path.read_text(encoding="utf-8")), book.get("dishes") or [])
+            art = json.loads(art_path.read_text(encoding="utf-8"))
+            check_art(c, art, book.get("dishes") or [])
+            check_art_words(c, art, book.get("words") or [])
         except ValueError as e:
             c.no("art_order", f"読めない（{e}）")
     else:
@@ -367,6 +433,10 @@ def main(argv: list[str]) -> int:
         fl = {f: sum(1 for d in ds if f in (d.get("flags") or [])) for f in sorted(FLAGS)}
         print(f"| ★3 | {star3} |")
         print("| flags | " + "・".join(f"{f} {n}" for f, n in fl.items()) + " |")
+    if want_words and isinstance(book.get("dishes"), list):
+        rows = unexplained(book)
+        print(f"\n本文に2回以上出て、基本用語に無いカタカナの言葉 {len(rows)}（言葉・回数・出る札の数）:")
+        print("  " + "　".join(f"{m} {x}/{p}" for m, x, p in rows))
     if c.errors:
         print(f"\n落ちた所 {len(c.errors)}:")
         for e in c.errors:

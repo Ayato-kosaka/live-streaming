@@ -178,16 +178,11 @@ def build(b: dict, slug: str) -> dict:
     }
     if not DAY.match(meta["start"]):
         raise Bad("meta.start が YYYY-MM-DD でない")
-    q = b.get("quote") or {}
-    quote = {
-        "text": text(q.get("text"), "quote.text"),
-        "date": text(q.get("date"), "quote.date"),
-        "at": text(q.get("at"), "quote.at"),
-        "v": text(q.get("videoId"), "quote.videoId"),
-        "t": seconds(q.get("at")),
-    }
-    if not DAY.match(quote["date"]):
-        raise Bad("quote.date が YYYY-MM-DD でない")
+    # 面に関係の無い引用は置かない（あやと 2026-11-29「これいらない」。#1404。`docs/guide-copy.md` 9章）
+    if "quote" in b:
+        raise Bad("quote は置かない（#1404 2026-11-29）")
+    empty = text(b.get("empty"), "empty（0食のあいだの案内鳥の一言）")
+    notes = text(b.get("notes"), "notes（付箋の見出し）")
 
     dishes_in = count(b.get("dishes"), "dishes（食べるべき100品）", GOAL["n"])
     dish_ids = ids(dishes_in, "dishes")
@@ -237,10 +232,17 @@ def build(b: dict, slug: str) -> dict:
         })
 
     words = []
-    for x in count(b.get("words"), "words（基本用語）", 12):
+    for x in count(b.get("words"), "words（基本用語）", 12, 30):
         w = f"words[{x.get('id')}]"
-        words.append({"id": x["id"], "name": text(x.get("name"), f"{w}.name"), "lead": text(x.get("lead"), f"{w}.lead"),
-                      "body": text(x.get("body"), f"{w}.body"), "src": srcs(x.get("src"), w)})
+        name = text(x.get("name"), f"{w}.name")
+        match = x.get("match") or [name]
+        if not all(isinstance(t, str) and t.strip() for t in match):
+            raise Bad(f"{w}: match は字の並び")
+        if x.get("dish") is not None and x["dish"] not in dish_ids:
+            raise Bad(f"{w}: 絵を借りる品 {x['dish']!r} が100品に無い")
+        words.append({"id": x["id"], "name": name, "lead": text(x.get("lead"), f"{w}.lead"),
+                      "body": text(x.get("body"), f"{w}.body"), "src": srcs(x.get("src"), w), "match": match,
+                      **({"dish": x["dish"]} if x.get("dish") else {})})
     ids(words, "words")
 
     regions = []
@@ -264,7 +266,8 @@ def build(b: dict, slug: str) -> dict:
         lost = [i.get("dish") for i in items if i.get("dish") not in dish_ids]
         if lost:
             raise Bad(f"{w}: 100品に無い品（{lost}）")
-        compare.append({"id": x["id"], "title": text(x.get("title"), f"{w}.title"), "lead": text(x.get("lead"), f"{w}.lead"),
+        compare.append({"id": x["id"], "title": text(x.get("title"), f"{w}.title"), "what": text(x.get("what"), f"{w}.what"),
+                        "lead": text(x.get("lead"), f"{w}.lead"),
                         "items": [{"dish": i["dish"], "note": text(i.get("note"), f"{w}.items.note")} for i in items],
                         "src": srcs(x.get("src"), w)})
     ids(compare, "compare")
@@ -306,7 +309,8 @@ def build(b: dict, slug: str) -> dict:
         "stars": STARS,
         "regionLabels": REGION_LABELS,
         "rules": rules,
-        "quote": {**quote, "cite": f"{jp_date(quote['date'])}の配信 {quote['at']}"},
+        "empty": empty,
+        "notes": notes,
         "words": words,
         "regions": regions,
         "compare": compare,

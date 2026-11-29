@@ -13,6 +13,7 @@
 6. 蹴るときの比べ: 文が同じなら続き・違えば STALE・前が分からなければ STALE（--trust-old で続き）
 7. ChatGPT が混んでいたら（Too many requests・絵の上限の返事）休んで同じ品をやり直し、試しの数に入れない
 8. 休みの合計が上限を超えたら、残りを回さずに止め、STOP に理由（EC2 を休みで抱え続けない）
+9. 基本用語の絵（`word:<id>`）は料理と同じ頼みの型で、manifest の `words` から読む（#1404 2026-11-29）
 """
 from __future__ import annotations
 
@@ -146,6 +147,16 @@ def main() -> int:
     d = Path(tempfile.mkdtemp(prefix="legend-kick-"))
     out = kick_py(d, [j("x", "q")], [j("a", "p1")], drawn=["a"], prompts={"a": __import__("hashlib").sha1(b"p1").hexdigest()})
     want(out == "RESUME 1 1", f"6e 前の蹴りの控え（prompts.json）で続き（{out}）")
+    spec = {"ja": "t", "ec2_dir": "/d", "_slug": "t", "cover": {"scene": "s"}, "map": {"prompt": "m"},
+            "words": {"pav": {"v": 2, "why": "w"}}}
+    order = {"style": "S.", "dishes": [{"id": "a", "title": "A", "draw": "da"}],
+             "words": [{"id": "pav", "title": "パオ", "draw": "dp"}]}
+    ss = {s["slot"]: s for s in la.slots(spec, order, Path("/nonexistent"), None)}
+    w = ss.get("word:pav", {})
+    man = {"dishes": {"a": {"job": "food-a"}}, "words": {"pav": {"job": "word-pav2"}}}
+    want(w.get("id") == "word-pav2" and w.get("kind") == "word" and w["prompt"].endswith("S. Subject: dp")
+         and (la.entry_of(man, w) or {}).get("job") == "word-pav2" and (la.entry_of(man, ss["dish:a"]) or {}).get("job") == "food-a",
+         f"9 基本用語の絵は word:<id>（id {w.get('id')}・料理と同じ頼みの型・manifest の words から読む）")
     print("通った" if not bad else f"落ちた {len(bad)}")
     return 1 if bad else 0
 

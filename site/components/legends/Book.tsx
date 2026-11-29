@@ -2,11 +2,11 @@ import type { CSSProperties, ReactNode } from "react";
 
 import Fold from "@/components/ui/Fold";
 import Icon, { type IconName } from "@/components/ui/Icon";
-import { Tiles } from "@/components/guidebook/Items";
+import { Gull } from "@/components/island/Guide";
 import Sheet from "@/components/guidebook/Sheet";
-import { Ext, Facts, MapsLink, Picture, Sec, SrcLine, jpDate, sheetId, shortName } from "@/components/guidebook/parts";
+import { Credit, FlagMarks, LocalName, MapsLink, Marks, Picture, Sec, jpDate, sheetId, shortName } from "@/components/guidebook/parts";
 import type { BookDrawn } from "@/content/legends/drawn";
-import type { BookDish, BookSection, Eaten, LegendBook } from "@/content/legends/types";
+import type { BookDish, BookSection, BookWord, Eaten, LegendBook } from "@/content/legends/types";
 import type { Src } from "@/content/guidebook/types";
 
 /**
@@ -14,8 +14,12 @@ import type { Src } from "@/content/guidebook/types";
  * 節の名前・★の言葉・欄の名前まで焼いた中身から読む（企画書 #1404 の字）。ここで持つ字は、街のガイドの部品と同じ
  * 押しどころの名前（目次へ・閉じる・すべて・出どころ・くわしく）と、数の単位だけ。
  *
- * 形は街のガイド（`components/guidebook/`）のまま: 節（`Sec`）・札の格子と窓（`Tiles`・`Sheet`）・出どころ（`SrcLine`）。
- * 色は地域ごとに1つ（`legends.css` の `--lb-<地域>`）。
+ * 形は街のガイド（`components/guidebook/`）のまま: 節（`Sec`）・札の格子と窓（`gb-tiles`・`Sheet`）。色は地域ごとに1つ（`legends.css` の `--lb-<地域>`）。
+ *
+ * **このサイトから出ずに読み終えられるように**（あやと 2026-11-29。#1404・`docs/guide-copy.md` 9章）:
+ * - 本文（品の窓・地域・食べ比べ）に基本用語が出たら、**その場で押すと1行開く**（`Gloss`。基本用語の節へ飛ばさない。札ごとに最初の1回だけ）
+ * - 出どころは**面のいちばん下に1か所、畳んで**（`BookSources`）。途中の節と窓には出どころの行も外へのリンク（Wikipedia など）も出さない
+ * - 地名には地域の札（地図と同じ色）を添える（`RegionTag`）
  */
 
 /** 節の絵。目次の札と節の見出しで同じ（街のガイドの `tocOf` と同じ決まり） */
@@ -69,6 +73,62 @@ const tone = (region: string) => ({ "--lb-tone": `var(--lb-${region})` }) as CSS
 
 const dishOf = (b: LegendBook, id: string) => b.dishes.find((d) => d.id === id) as BookDish;
 
+/** 地域の名前（id から） */
+const regionName = (b: LegendBook, id: string) => b.regions.find((r) => r.id === id)?.name ?? id;
+
+/** 地域の札（地図と同じ色）。「ムンバイってどこだっけ」とならないよう、街の名前の前に置く */
+function RegionTag({ b, region }: { b: LegendBook; region: string }) {
+  return (
+    <span className="lb-tag" style={tone(region)}>
+      {regionName(b, region)}
+    </span>
+  );
+}
+
+/** カタカナ（言葉の途中かどうかを見る。「ナン」を「ナンヨウ」の中で拾わない） */
+const KATA = /[ァ-ヶー]/;
+
+/**
+ * 本文の字に基本用語（`BookWord.match`）が出たら、**その場で押すと1行（`lead`）開く**ようにして返す。
+ * `seen` は札ごとに1つ（札ごとに最初の1回だけ開けるようにする）。`at` は錨の頭（面じゅうで重ならない字）
+ */
+export function gloss(b: LegendBook, text: string, seen: Set<string>, at: string): ReactNode {
+  const terms = b.words.flatMap((w) => w.match.map((t) => ({ t, w }))).sort((x, y) => y.t.length - x.t.length);
+  const out: ReactNode[] = [];
+  let last = 0;
+  for (let i = 0; i < text.length; ) {
+    const hit = KATA.test(text[i - 1] ?? "")
+      ? undefined
+      : terms.find(({ t, w }) => !seen.has(w.id) && text.startsWith(t, i) && !KATA.test(text[i + t.length] ?? ""));
+    if (!hit) {
+      i++;
+      continue;
+    }
+    if (i > last) out.push(text.slice(last, i));
+    out.push(<Gloss key={`${at}-${hit.w.id}`} id={`${at}-${hit.w.id}`} term={hit.t} w={hit.w} />);
+    seen.add(hit.w.id);
+    i += hit.t.length;
+    last = i;
+  }
+  if (!out.length) return text;
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
+/** 押すとその場に1行開く言葉。JS を使わない（押しどころは checkbox と label、開くのは `:checked`。`legends.css`） */
+function Gloss({ id, term, w }: { id: string; term: string; w: BookWord }) {
+  return (
+    <span className="lb-w">
+      <input type="checkbox" id={id} className="lb-w-in" />
+      <label htmlFor={id}>{term}</label>
+      <span className="lb-w-def">
+        <b>{w.name}</b>
+        {w.lead}
+      </span>
+    </span>
+  );
+}
+
 /** 100品の窓へ送る小さな札（地域・食べ比べから） */
 function DishChip({ d, note }: { d: BookDish; note?: string }) {
   return (
@@ -116,9 +176,8 @@ export function BookCover({ b, eaten, drawn }: { b: LegendBook; eaten: Eaten[]; 
   );
 }
 
-/** 1 決まり。本人の言葉を1つ（場面から開く） */
+/** 1 決まり（面に関係の無い引用は置かない。あやと 2026-11-29「これいらない」） */
 export function Rules({ b }: { b: LegendBook }) {
-  const q = b.quote;
   return (
     <BookSec b={b} s="rules">
       <ol className="lb-rules">
@@ -126,15 +185,6 @@ export function Rules({ b }: { b: LegendBook }) {
           <li key={r}>{r}</li>
         ))}
       </ol>
-      <figure className="lb-quote">
-        <blockquote>「{q.text}」</blockquote>
-        <figcaption>
-          <a href={`https://www.youtube.com/watch?v=${q.v}&t=${q.t}s`} target="_blank" rel="noreferrer">
-            <Icon name="play" size={14} />
-            <time dateTime={q.date}>{q.cite}</time>
-          </a>
-        </figcaption>
-      </figure>
     </BookSec>
   );
 }
@@ -156,6 +206,15 @@ export function Stamps({ b, eaten }: { b: LegendBook; eaten: Eaten[] }) {
         </span>
         {yen > 0 && <i>{yen.toLocaleString("ja-JP")}円</i>}
       </p>
+      {/* 0食のあいだ、何が起きる台紙かを案内鳥が言う（あやと 2026-11-29「みんな困るよ」）。島の案内役の吹き出しと同じ形（`PageHead`） */}
+      {eaten.length === 0 && (
+        <div className="gsay lb-say">
+          <span className="gsay-bird">
+            <Gull size={52} />
+          </span>
+          <p className="gsay-bubble">{b.empty}</p>
+        </div>
+      )}
       {/* 台紙の丸は見るだけ（390幅で1つ 30px ほどなので、押しどころにしない） */}
       <ol className="lb-card" aria-label={`${b.sections.stamps} ${eaten.length}/${b.goal.n}`}>
         {slots.map((e, i) => {
@@ -209,14 +268,15 @@ function Stamp({ e, b }: { e: Eaten; b: LegendBook }) {
   return <span style={d ? tone(d.region) : undefined}>{body}</span>;
 }
 
-/** 3 インド料理の基本用語。札は名前と一行、押すと窓 */
-export function Words({ b }: { b: LegendBook }) {
+/** 3 インド料理の基本用語。札は絵と名前と一行、押すと窓（100品と同じものは品の絵。`content/legends/drawn.ts`） */
+export function Words({ b, drawn }: { b: LegendBook; drawn: BookDrawn }) {
   return (
     <BookSec b={b} s="words">
-      <ul className="lb-words">
+      <ul className="lb-words is-pic">
         {b.words.map((w) => (
           <li key={w.id}>
             <a href={`#${sheetId("word", w.id)}`}>
+              <Picture pic={drawn.words[w.id]} sizes="64px" ratio="1 / 1" label={w.name.slice(0, 1)} />
               <b>{w.name}</b>
               <i>{w.lead}</i>
             </a>
@@ -224,12 +284,15 @@ export function Words({ b }: { b: LegendBook }) {
         ))}
       </ul>
       {b.words.map((w) => (
-        <Sheet key={w.id} id={sheetId("word", w.id)} kicker={b.sections.words} title={w.name}>
-          <Ext>
-            <p className="lb-lead">{w.lead}</p>
-            <p>{w.body}</p>
-            <SrcLine src={w.src} of={w.name} />
-          </Ext>
+        <Sheet
+          key={w.id}
+          id={sheetId("word", w.id)}
+          kicker={b.sections.words}
+          title={w.name}
+          hero={<Picture pic={drawn.words[w.id]} sizes="(min-width: 720px) 440px, 100vw" ratio="4 / 3" label={w.name.slice(0, 1)} />}
+        >
+          <p className="lb-lead">{w.lead}</p>
+          <p>{gloss(b, w.body, new Set([w.id]), `w-word-${w.id}`)}</p>
         </Sheet>
       ))}
     </BookSec>
@@ -247,18 +310,21 @@ export function Regions({ b, drawn }: { b: LegendBook; drawn: BookDrawn }) {
         </div>
       )}
       <ul className="lb-regions">
-        {b.regions.map((r) => (
+        {b.regions.map((r) => {
+          const seen = new Set<string>();
+          const at = `w-region-${r.id}`;
+          return (
           <li key={r.id} id={`region-${r.id}`} style={tone(r.id)}>
             <h3>{r.name}</h3>
-            <Ext>
+            <div>
               <dl className="gb-facts">
                 <div>
                   <dt>{L.staple}</dt>
-                  <dd>{r.staple}</dd>
+                  <dd>{gloss(b, r.staple, seen, `${at}-s`)}</dd>
                 </div>
                 <div>
                   <dt>{L.oil}</dt>
-                  <dd>{r.oil}</dd>
+                  <dd>{gloss(b, r.oil, seen, `${at}-o`)}</dd>
                 </div>
               </dl>
               <p className="lb-chips">
@@ -267,29 +333,35 @@ export function Regions({ b, drawn }: { b: LegendBook; drawn: BookDrawn }) {
                   <DishChip key={id} d={dishOf(b, id)} />
                 ))}
               </p>
-              {/* 説明の文と出どころは押すまで畳む（街のガイドの出どころと同じ `Fold`）。主食・油・よく食べるものは出したまま */}
+              {/* 説明の文は押すまで畳む（街のガイドの出どころと同じ `Fold`）。主食・油・よく食べるものは出したまま。出どころは面の下 */}
               <Fold title="くわしく" tone={`var(--lb-${r.id})`}>
-                <p>{r.body}</p>
-                <SrcLine src={r.src} of={r.name} />
+                <p>{gloss(b, r.body, seen, `${at}-b`)}</p>
               </Fold>
-            </Ext>
+            </div>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </BookSec>
   );
 }
 
-/** 5 街ごとの食べ比べ。同じ料理が街で変わる組。品は100品の窓へ */
+/**
+ * 5 街ごとの食べ比べ。**1行目は「それが何か」**（あやと 2026-11-29「ゴルガッパとプチュカとパニプリってなに？ってなる」）、
+ * 2行目が違いの一行。品ごとに地域の札（地図と同じ色）と街。品の絵と名前は100品の窓へ、違いの字は札の外（言葉を開けるように）
+ */
 export function Compare({ b, drawn }: { b: LegendBook; drawn: BookDrawn }) {
   return (
     <BookSec b={b} s="compare">
       <div className="lb-compare">
-        {b.compare.map((c) => (
-          <article key={c.id} id={`compare-${c.id}`}>
-            <h3>{c.title}</h3>
-            <Ext>
-              <p className="lb-lead">{c.lead}</p>
+        {b.compare.map((c) => {
+          const seen = new Set<string>();
+          const at = `w-compare-${c.id}`;
+          return (
+            <article key={c.id} id={`compare-${c.id}`}>
+              <h3>{c.title}</h3>
+              <p className="lb-what">{gloss(b, c.what, seen, `${at}-w`)}</p>
+              <p className="lb-lead">{gloss(b, c.lead, seen, `${at}-l`)}</p>
               <ul className="lb-row">
                 {c.items.map((it) => {
                   const d = dishOf(b, it.dish);
@@ -297,25 +369,25 @@ export function Compare({ b, drawn }: { b: LegendBook; drawn: BookDrawn }) {
                     <li key={it.dish} style={tone(d.region)}>
                       <a href={`#${sheetId("dish", d.id)}`}>
                         <Picture pic={drawn.dishes[d.id]} sizes="120px" ratio="1 / 1" label={shortName(d.name).slice(0, 1)} />
+                        <RegionTag b={b} region={d.region} />
                         <b>{d.city}</b>
                         <span>{shortName(d.name)}</span>
-                        <i>{it.note}</i>
                       </a>
+                      <i>{gloss(b, it.note, seen, `${at}-${d.id}`)}</i>
                     </li>
                   );
                 })}
               </ul>
-              <SrcLine src={c.src} of={c.title} />
-            </Ext>
-          </article>
-        ))}
+            </article>
+          );
+        })}
       </div>
     </BookSec>
   );
 }
 
 /**
- * 6 食べるべき100品。**札の格子と窓は街のガイドの `Tiles` のまま**（★と豚・酒・牛は窓の中だけ。`docs/guide-design.md` ★7）。
+ * 6 食べるべき100品。**札の格子は街のガイドの `Tiles` と同じ形**（窓は `DishTiles`）（★と豚・酒・牛は窓の中だけ。`docs/guide-design.md` ★7）。
  * 地域で絞る札は、街のガイドの「食べたいもの」と同じ作り（JS を使わず、`:has()` で格子の札を隠す）
  */
 export function Dishes({ b, drawn }: { b: LegendBook; drawn: BookDrawn }) {
@@ -339,9 +411,79 @@ export function Dishes({ b, drawn }: { b: LegendBook; drawn: BookDrawn }) {
         <style>
           {b.regions.map((r) => `.lb-dishes:has(#${name}-${r.id}:checked) .gb-tiles > li:not([data-kinds~="${r.id}"]){display:none}`).join("")}
         </style>
-        <Tiles kind="dish" items={items} cols={3} todo={[]} kicker={b.sections.dishes} stars={b.stars} />
+        <DishTiles b={b} items={items} />
       </div>
     </BookSec>
+  );
+}
+
+/**
+ * 100品の札の格子と窓。**札は街のガイドの `Tiles`（`components/guidebook/Items.tsx`）と同じ形と字**で、窓だけ企画の面の決まりにする:
+ * 本文と「どこで」の字に基本用語が出たらその場で開く・地域の札と街を名前の横に置く・出どころの行は出さない（面の下に1か所）
+ */
+function DishTiles({ b, items }: { b: LegendBook; items: (BookDish & { pic?: BookDrawn["dishes"][string] })[] }) {
+  const kicker = b.sections.dishes;
+  return (
+    <>
+      <ul className="gb-tiles is-3">
+        {items.map((it) => (
+          <li key={it.id} data-kinds={it.kinds?.join(" ")}>
+            <a className="gb-tile" href={`#${sheetId("dish", it.id)}`} aria-label={[`${shortName(it.name)}（${kicker}）`, it.line, ...(it.marks ?? []).map((m) => m.text)].filter(Boolean).join("・")}>
+              <Picture pic={it.pic} sizes="(min-width: 720px) 220px, 31vw" ratio="1 / 1" label={shortName(it.name).slice(0, 1)} />
+              <Marks m={it.marks} />
+              <span className="gb-tile-b">
+                <b>{shortName(it.name)}</b>
+                {it.line && <i>{it.line}</i>}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {items.map((it) => {
+        const seen = new Set<string>();
+        const at = `w-dish-${it.id}`;
+        return (
+          <Sheet
+            key={it.id}
+            id={sheetId("dish", it.id)}
+            kicker={kicker}
+            title={it.name}
+            wide
+            hero={
+              <>
+                <Picture pic={it.pic} sizes="(min-width: 720px) 440px, 100vw" ratio="4 / 3" label={shortName(it.name).slice(0, 1)} />
+                <Credit pic={it.pic} of={it.name} />
+              </>
+            }
+          >
+            <p className="gb-name-row">
+              <LocalName l={it.local} full />
+              {it.rank && (
+                <span className="gb-star">
+                  <b aria-hidden="true">{"★".repeat(4 - it.rank)}</b>
+                  {b.stars[it.rank]}
+                </span>
+              )}
+            </p>
+            <p className="lb-where">
+              <RegionTag b={b} region={it.region} />
+              {it.city}
+            </p>
+            <FlagMarks f={it.flags} big />
+            {it.body && <p>{gloss(b, it.body, seen, `${at}-b`)}</p>}
+            <dl className="gb-facts">
+              {it.facts.map((f, i) => (
+                <div key={f.label}>
+                  <dt>{f.label}</dt>
+                  <dd>{gloss(b, f.text, seen, `${at}-${i}`)}</dd>
+                </div>
+              ))}
+            </dl>
+            {it.maps && <MapsLink href={it.maps} of={it.name} label="近くの店を Google マップで探す" />}
+          </Sheet>
+        );
+      })}
+    </>
   );
 }
 
@@ -412,12 +554,14 @@ export function Route({ b }: { b: LegendBook }) {
       </ul>
       {b.sights.map((s) => (
         <Sheet key={s.id} id={sheetId("sight", s.id)} kicker={b.sections.sights} title={s.name}>
-          <Ext>
-            <p className="lb-lead">{s.lead}</p>
-            <p>{s.what}</p>
-            <Facts rows={[{ label: "入場", text: s.price }]} />
-            <SrcLine src={s.src} of={s.name} />
-          </Ext>
+          <p className="lb-lead">{s.lead}</p>
+          <p>{s.what}</p>
+          <dl className="gb-facts">
+            <div>
+              <dt>入場</dt>
+              <dd>{s.price}</dd>
+            </div>
+          </dl>
           <MapsLink href={s.maps} of={s.name} />
         </Sheet>
       ))}
@@ -433,10 +577,7 @@ export function Tips({ b }: { b: LegendBook }) {
         {b.tips.map((t) => (
           <div className="gb-qa-one" key={t.id}>
             <h3 className="gb-qa-q">{t.title}</h3>
-            <Ext>
-              <p className="gb-qa-a">{t.body}</p>
-              <SrcLine src={t.src} of={t.title} />
-            </Ext>
+            <p className="gb-qa-a">{t.body}</p>
           </div>
         ))}
       </div>
@@ -452,10 +593,7 @@ export function Faq({ b }: { b: LegendBook }) {
         {b.faq.map((f) => (
           <div className="gb-qa-one" key={f.q}>
             <h3 className="gb-qa-q">{f.q}</h3>
-            <Ext>
-              <p className="gb-qa-a">{f.a}</p>
-              <SrcLine src={f.src} of={f.q} />
-            </Ext>
+            <p className="gb-qa-a">{f.a}</p>
           </div>
         ))}
       </div>
@@ -463,7 +601,7 @@ export function Faq({ b }: { b: LegendBook }) {
   );
 }
 
-/** 面の終わりの出どころの一覧（畳む）。窓の中にも、その1件の出どころがある */
+/** 面の終わりの出どころの一覧（畳む）。**出どころはここ1か所だけ**（途中の節と窓には出さない。あやと 2026-11-29「出所は最下部に隠す」） */
 export function BookSources({ b, drawn }: { b: LegendBook; drawn: BookDrawn }) {
   const all: Src[] = [
     ...b.words.flatMap((x) => x.src),
