@@ -368,12 +368,14 @@ const TODAY = new Date();
 const DAYS = [null, TODAY, noon(2026, 9, 1), noon(2026, 10, 20), noon(2027, 3, 1)];
 
 /* 判定そのものを数で当てる。**`isOpenTheme` の裏返しであること**と、
-   **選ばせる面（`undefined`）では立たないこと**の両方。 */
+   **選ばせる面（`undefined`）では立たないこと**の両方。
+   画面が出る前（`null`）だけは別: 決め打ちの面は**字で閉じた宛先（`closed`）だけ**を閉じる。日で閉じる宛先（企画あて・
+   `closesOn`）を焼いた日で閉じると、焼く日で焼いた HTML が変わる（2026-11-29、`/legends/india-street-food`。`content/themes.ts` の `shutDest`） */
 let flip = 0;
 let wrong = 0;
 for (const d of DAYS) {
   for (const t of THEMES) {
-    if (shutDest(t, d) !== !isOpenTheme(t, d)) wrong++;
+    if (shutDest(t, d) !== (d === null ? !!t.closed : !isOpenTheme(t, d))) wrong++;
     else flip++;
   }
   if (shutDest(undefined, d) !== false) wrong++;

@@ -616,6 +616,10 @@ export function isOpenTheme(t: Theme, now: Date | null): boolean {
      ソフィアあては書く側、先の日に焼けば畳みの側に移り、datebake が「焼いたまま」と読む
      （2026-11-20 に master の重い見張りが赤くなった）。板の先頭も、画面が出てからの時計で決まる */
   if (t.closesOn && now && (daysUntil(t.closesOn, now) ?? 1) <= 0) return false;
+  /* 企画あても同じ。画面が出る前に焼いた日で開けると、日の来ていない企画（インド屋台飯100食、2027-01-15）が
+     先の日に焼いた HTML では書く側から消え、焼く日で焼いた HTML が変わる（2026-11-29）。**画面が出る前は書く側に置かず、
+     画面が出てからの時計で開く**（終わった企画は今までどおり、どちらでも書けない） */
+  if (now === null && t.group === PLAN_GROUP && lastDayOf(t)) return false;
   return groupOf(t, now) !== PLAN_DONE_GROUP;
 }
 
@@ -645,7 +649,10 @@ export const openThemes = (now: Date | null): Theme[] =>
  * @return 締め切られているか。決め打ちしていない面はいつも false
  */
 export const shutDest = (fixed: Theme | undefined, now: Date | null): boolean =>
-  !!fixed && !isOpenTheme(fixed, now);
+  /* 日で閉じる宛先（企画あて・`closesOn`）は**画面が出てからの時計だけ**で閉じる。画面が出る前（`now` が null）に
+     焼いた日（`BUILT_AT`）で閉じると、焼く日で焼いた HTML が変わる（2026-11-29、企画あての宛先を初めて決め打ちした
+     `/legends/india-street-food` で datebake が「焼いたまま」と読んだ）。字で閉じた宛先（`closed`）は日に依らないので焼く */
+  !!fixed && (!!fixed.closed || (now !== null && !isOpenTheme(fixed, now)));
 
 /** id から1つ引く。知らない id は undefined。 */
 export const themeById = (id: string): Theme | undefined =>

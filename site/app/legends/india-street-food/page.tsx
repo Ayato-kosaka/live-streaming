@@ -69,7 +69,7 @@ export default function IndiaStreetFoodPage() {
         <Faq b={B} />
         {/* 付箋（街のガイドの面と同じ部品）。**宛先の id（`india-street-food`）は Firestore に入るので変えない**（`content/themes.ts`）。
             出どころを面のいちばん下に置くため、付箋はその上 */}
-        <StickyNotes theme={SLUG} title={B.notes} />
+        <StickyNotes theme="india-street-food" title={B.notes} />
         <BookSources b={B} drawn={DRAWN} />
       </article>
       <p className="gb-back">
