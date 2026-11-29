@@ -11,7 +11,7 @@
 #
 #   build  … 本番と同じ書き出し（expo export ＋ public）。組と額は `app/alertbox/tipfx/protos.json` から決める
 #   perf   … テーマ × （試作なし・組ごと）で、7段を1件ずつ本物の通知の道で流して測る（`alert-perf.mjs --parts tiers`）
-#   media  … テーマ × 組で、段ごとの縦の録画（`alert-record.mjs`）・同じ秒の一覧（`alert-compare.mjs`）・
+#   media  … テーマ × （試作なし・組）で、段ごとの縦の録画（`alert-record.mjs`）・同じ秒の一覧（`alert-compare.mjs`）・
 #            明滅の数え（`tools/alert-theme/flash_check.py`。白黒の入れ替えの対照つき）。2つ目からの組は、1つ目と違う段だけ録る
 #   report … 表を組んで job summary と PR のコメント（目印 `<!-- alert-fxproto -->`）に出し、録画と一覧を
 #            枝 `review-media/fxproto-<PR の番号>` に1コミットだけ置く（orphan・force push。作業箱は artifact を落とせない）
@@ -99,6 +99,8 @@ jobs:
           perf, media = [], []
           for th in themes:
               perf.append({"theme": th, "proto": "", "name": f"{th}-off", "label": f"{jp.get(th, th)}（試作なし）"})
+              # 試作なしも録る（見比べの地と、明滅の数の地。城の段の動画そのものの明滅を、試作のせいと読まないため）
+              media.append({"theme": th, "proto": "", "name": f"{th}-off", "amounts": ",".join(map(str, p["amounts"]))})
               for s in sets:
                   perf.append({"theme": th, "proto": s, "name": f"{th}-{s}", "label": f"{jp.get(th, th)}＋{s}"})
                   amounts = [a for a, e, f in zip(p["amounts"], p["sets"][s], first) if s == sets[0] or e != f]
