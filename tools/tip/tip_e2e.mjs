@@ -846,7 +846,7 @@ export async function tapAt(n, ms = 30000) {
 }
 
 /** 入力 → 最終確認 → 「払う」まで。口の返事（状態と中身）を返す。`onCheck` は最終確認の紙が出たところで呼ぶ（流れの動画の回の間） */
-async function pressPay(page, onCheck = null) {
+export async function pressPay(page, onCheck = null) {
   await toCheck(page);
   if (onCheck) await onCheck();
   const n0 = taps.length;
