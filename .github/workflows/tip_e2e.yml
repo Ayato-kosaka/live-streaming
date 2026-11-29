@@ -49,13 +49,17 @@ on:
           - devices
           - screens
         default: e2e
+      # type を書かないと、API から起こしたときに既定の「320,390,…」がカンマを落とした1つの数
+      # （3203904307681280）で届き、screens が「知らない幅」で止まる。字として受ける
       widths:
         description: screens で段ごとを撮る幅（カンマ区切り）
         required: false
-        default: 320,390,430,768,1280
+        type: string
+        default: '320,390,430,768,1280'
       only:
         description: screens で回す部分（空なら全部。back・amount・states・keys・soft・still）
         required: false
+        type: string
         default: ''
       # 本番の鍵に切り替えた日に1回だけ入れる（docs/island-api.md 13章「本番の鍵に切り替える」）。
       # 印の無い試しの人で支払い画面を1枚作り、ID の頭が cs_live_ かだけを見る。開かない・払わない（24時間で切れる）
