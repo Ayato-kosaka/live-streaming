@@ -183,6 +183,57 @@ def sweep_here(db: firestore.Client) -> int:
     return gone
 
 
+STEPS_TS = __file__.rsplit("/", 2)[0] + "/functions/src/steps.ts"
+
+
+def step_order() -> list:
+    """応援所の段の並び。**正は `functions/src/steps.ts` の `STEPS`**（ここに写しを持たない）。
+
+    読めなければ空を返し、呼ぶ側は書類にある名前を字の順で並べる（数は落とさない）。
+    """
+    import re
+
+    try:
+        src = open(STEPS_TS, encoding="utf-8").read()
+    except OSError:
+        return []
+    m = re.search(r"export const STEPS = \[(.*?)\] as const", src, re.S)
+    return re.findall(r'"([a-z_]+)"', m.group(1)) if m else []
+
+
+def steps_line(day: str, doc: Dict[str, Any], order: list) -> str:
+    """1日ぶんの段の数を1行にする。**数と段の名前だけ**（書類には、そもそもそれしか無い）。"""
+    counts = {k: v for k, v in doc.items() if k not in ("day", "updatedAt") and isinstance(v, int)}
+    names = [k for k in order if k in counts] + sorted(k for k in counts if k not in order)
+    body = " → ".join(f"{k} {counts[k]}" for k in names) or "0件"
+    return f"応援所の道のり {day}（JST）: {body}"
+
+
+def log_tip_steps(db: firestore.Client) -> None:
+    """きのう（日本時間）の応援所の道のりを、毎晩のログに1行出す（#1480。決定の記録 0025）。
+
+    **数を毎日見る道は、この晩の島の集計のログ**（`/nightly-check` が読む）。
+    出すのは段の名前と人数だけ。読めなくても、この晩の集計は止めない（警告1行）。
+    書類が無い日は「書類なし」と出す——0件と、まだ1度も数えていないを分ける。
+    """
+    import os
+
+    jst = timezone(timedelta(hours=9))
+    day = (datetime.now(jst) - timedelta(days=1)).strftime("%Y-%m-%d")
+    try:
+        snap = db.collection("islandSteps").document(day).get()
+    except Exception as e:  # noqa: BLE001
+        logger.warning("応援所の道のりを読めませんでした: %s", type(e).__name__)
+        return
+    if snap.exists:
+        line = steps_line(day, snap.to_dict() or {}, step_order())
+    else:
+        line = f"応援所の道のり {day}（JST）: 書類なし"
+    logger.info("%s", line)
+    if os.getenv("GITHUB_ACTIONS") == "true":
+        print(f"::notice::{line}", flush=True)
+
+
 def main() -> int:
     """エントリポイント。"""
     stats = fetch_stats()
@@ -210,6 +261,7 @@ def main() -> int:
     logger.info("Firestore island/state の stats と fund を更新しました")
 
     sweep_here(db)
+    log_tip_steps(db)
     return 0
 
 

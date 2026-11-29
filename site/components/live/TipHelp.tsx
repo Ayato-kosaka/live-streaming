@@ -21,7 +21,8 @@ import Notes from "./Notes";
  * <TipHelp screen="amount" error="login_popup_blocked" />
  * ```
  *
- * - `id="help"` を持つ。お題の行き先（`content/themes.ts` の `tip`）は `/tip#help`
+ * - `id="help"` を持つ。組み込んだ回に、お題 `tip`（`content/themes.ts`）へ `at: "help"` を足すと、
+ *   掲示板の棚から `/tip#help` へ着く
  * - `screen` / `error` は、本人が「添える」を選んだときだけ口へ渡る（`lib/ask.ts`）
  * - 数える段（`lib/steps.ts`）: 画面に出たら `help_open`、みんなの質問が画面に入ったら
  *   `faq_view`、公開の質問を貼ったら `question`、非公開で送ったら `ask`
