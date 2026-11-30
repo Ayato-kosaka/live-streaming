@@ -1365,8 +1365,8 @@ Functions から BigQuery は引けないので、`python/doneru_ledger.py` が�
 | 項目 | 型 | 中身 |
 | --- | --- | --- |
 | `seq` | number | サーバーの時刻（ミリ秒）。**必ず前より大きい** |
-| `kind` | string | `superchat` / `donation` |
-| `id` | string | もとの1件の書類ID |
+| `kind` | string | `superchat` / `donation` / `island`（島の投げ銭。決定の記録 0017・0034） |
+| `id` | string | もとの1件の書類ID（`kind` ごとに `islandFundSuperChats`・`islandFundDonations`・`islandSiteTips`） |
 | `yen` / `who` / `text` | | **台帳から組んだもの**。押した人が送った字は通らない |
 | `by` | string | 押した人の uid |
 
