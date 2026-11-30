@@ -73,6 +73,22 @@ issue を開く条件は1バイトも変えていない。
 誰なのかは `/me` の画面に出ているので、ここには要らない
 （考え方は `python/logsafe.py` の docstring にそのまま書いてある）。
 
+## 待ちの札は、開き直しても書き換えても揃える
+
+札（`待ち-あやと`）を付けていたのが `create` だけで、開き直し・書き換えは
+本文しか送っていなかった。いま閉じている1本（2026-09-17 に立てた）は、
+札の決まり（2026-09-19）より前に立ったので**待ちの札が1枚も無い。**
+次に誰かが紐付け待ちになると、札なしのまま開き直る。毎週の棚卸し
+（`python/ticket_stock.py`）は札しか読まないので、あやと待ちの数にも、
+棚卸しの呼び出しにも入らない。`python/ingest_down.py` では同じ形が
+実際に起きて、Doneru の cookie 切れ（#406）が12日だれにも拾われなかった。
+
+札は**置き換えではなく、足す・外すの口で**動かす。置き換えると、人が足した札
+（`旅のあと` など）を黙って落とす。揃えかたは `wait_change()` の表で、
+`python/ingest_down.py` と同じ。**人や見回りが裏返した札は、毎晩戻さない**
+（あやとが答えると `待ち-あやと` はひとりでに `待ち-システム` へ裏返る。
+人数が動くたびに本文は書き換わるので、そこで戻すと見回りと綱引きになる）。
+
 ## 既定は書かない。**でも、読みには毎回行く**
 
 `--apply` を付けたときだけ GitHub に**書く**。付けなければ1バイトも書かない
@@ -114,6 +130,7 @@ import logging
 import os
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
@@ -122,7 +139,8 @@ from config import BQ_PROJECT_ID  # noqa: E402
 from doneru_supporters import jst_date  # noqa: E402
 from logsafe import mask  # noqa: E402
 from ticket_labels import (  # noqa: E402
-    HANDLE, WAIT_AYATO, WAIT_STYLE, ping_text, should_ping,
+    HANDLE, WAIT_AYATO, WAIT_STYLE, WAIT_US, mention_live, ping_text,
+    should_ping,
 )
 
 logging.basicConfig(level=logging.INFO,
@@ -392,10 +410,64 @@ def decide(issue, want: str, n: int) -> str:
     return "noop"
 
 
+def wait_change(what: str, labels, prev_body: str, needs_ayato: bool = True):
+    """開き直し・書き換えのときに、**待ちの札をどう動かすか**。GitHub を触らない。
+
+    紐付けを進められるのはあやとだけなので、付けたい札はいつも `待ち-あやと`。
+    `needs_ayato` を引数に残しているのは、`python/ingest_down.py` の
+    `wait_change()` と同じ形にしておくため（片方だけ直る日を作らない）。
+
+    | いつ | すること |
+    | --- | --- |
+    | `reopen` | 付けたい札を足し、逆（`待ち-システム`）を外す |
+    | `update` で、待ちの相手が変わった（前の本文のメンションの有無が、いまと違う） | 同じ |
+    | `update` で、相手は同じ・待ちの札が1枚も無い | 付けたい札を足す |
+    | `update` で、相手は同じ・待ちの札が在る | **触らない** |
+    | それ以外（`create` / `close` / `noop`） | 触らない |
+
+    相手が同じ晩に**逆側の札だけが付いている**のは、人か見回りが裏返したもの
+    （あやとが答えると `待ち-あやと` はひとりでに `待ち-システム` へ裏返る。
+    `ticket_labels.flip_verdict()`）。人数が動くたびに本文は書き換わるので、
+    そこで戻すと毎晩あやと待ちに戻り、見回り（`missed_flips()`）と綱引きになる。
+    タイトルを毎晩戻さないのと同じ考え方。
+
+    「前の本文のメンションの有無」で相手の変わり目を見るのは、
+    `ticket_labels.should_ping()` が鳴らす条件と同じ。**鳴らした晩は札も揃う。**
+
+    **ほかの札は見ない・動かさない。** 足す・外すのは待ちの2枚だけ。
+
+    Args:
+        what: `decide()` の返り値
+        labels: いま付いている札（`{"name": …}` でも名前だけでもよい）
+        prev_body: いま GitHub に載っている本文
+        needs_ayato: いまあやと待ちか（この係ではいつも True）
+
+    Returns:
+        （足す札の並び, 外す札の並び）。何もしなければ両方空
+    """
+    if what not in ("reopen", "update"):
+        return [], []
+    want, other = (WAIT_AYATO, WAIT_US) if needs_ayato else (WAIT_US, WAIT_AYATO)
+    names = set()
+    for x in labels or []:
+        name = x.get("name") if isinstance(x, dict) else x
+        if isinstance(name, str):
+            names.add(name)
+
+    changed = mention_live(prev_body or "") != needs_ayato
+    if what == "reopen" or changed:
+        return ([want] if want not in names else []), \
+               ([other] if other in names else [])
+    if want not in names and other not in names:
+        return [want], []
+    return [], []
+
+
 class Gh:
     """GitHub の issue を触る口。**ここだけが外に出る。**
 
-    偽物と差し替えられるように、呼ぶ側（`run`）はこの3つしか使わない。
+    偽物と差し替えられるように、呼ぶ側（`run`）は `list_issues` / `create` /
+    `patch` / `comment` / `add_labels` / `remove_label` しか使わない。
     """
 
     def __init__(self, repo: str, token: str):
@@ -427,24 +499,56 @@ class Gh:
             f"?labels={label}&state=all&per_page=100",
         )
 
-    def create(self, title: str, text: str, label: str) -> dict:
-        # ラベルは issue に付けるときも作られるが、色も説明も付かない。
-        # 一覧で見分けが付くように、先に作っておく（あれば 422 で、それでよい）
-        #
-        # **待ちの札（`待ち-あやと`）も一緒に付ける。** 付いていないと
-        # 毎週の棚卸し（`python/ticket_stock.py`）から見えない——
-        # あれは題名の【】ではなく札しか読まない
-        for name, color, desc in ((label, LABEL_COLOR, LABEL_DESC),
-                                  (WAIT_AYATO, *WAIT_STYLE[WAIT_AYATO])):
+    def _ensure_labels(self, names) -> None:
+        """札を、色と説明つきで先に作っておく（あれば 422 で、それでよい）。
+
+        札は issue に付けるときも作られるが、色も説明も付かない。
+        一覧で見分けが付くように、付ける前に作る。
+        """
+        styles = {LABEL: (LABEL_COLOR, LABEL_DESC)}
+        styles.update(WAIT_STYLE)
+        for name in names:
+            if name not in styles:
+                continue
+            color, desc = styles[name]
             try:
                 self._call("POST", f"/repos/{self.repo}/labels",
                            {"name": name, "color": color, "description": desc})
             except urllib.error.HTTPError as e:
                 if e.code != 422:
                     raise
+
+    def create(self, title: str, text: str, label: str) -> dict:
+        # **待ちの札（`待ち-あやと`）も一緒に付ける。** 付いていないと
+        # 毎週の棚卸し（`python/ticket_stock.py`）から見えない——
+        # あれは題名の【】ではなく札しか読まない
+        names = [label, WAIT_AYATO]
+        self._ensure_labels(names)
         return self._call("POST", f"/repos/{self.repo}/issues",
-                          {"title": title, "body": text,
-                           "labels": [label, WAIT_AYATO]})
+                          {"title": title, "body": text, "labels": names})
+
+    def add_labels(self, number: int, names: list) -> list:
+        """札を**足す**。いま付いているほかの札には触らない。
+
+        `PATCH` の `labels` は**置き換え**なので使わない。置き換えると、
+        人が足した札（`旅のあと` など）を黙って落とす。
+        """
+        self._ensure_labels(names)
+        return self._call("POST", f"/repos/{self.repo}/issues/{number}/labels",
+                          {"labels": list(names)})
+
+    def remove_label(self, number: int, name: str) -> None:
+        """札を1枚**外す**。もう付いていなければ（404）、それでよい。
+
+        札の名前は日本語なので、道に入れるときは符号化する。
+        """
+        path = (f"/repos/{self.repo}/issues/{number}/labels/"
+                + urllib.parse.quote(name, safe=""))
+        try:
+            self._call("DELETE", path)
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
 
     def patch(self, number: int, payload: dict) -> dict:
         return self._call("PATCH",
@@ -473,7 +577,7 @@ def run(gh, w: dict, apply: bool = False) -> dict:
     「何もしなくてよかった」と見分けが付かなくなる。赤くするのは呼ぶ側。
 
     Args:
-        gh: `Gh` か、同じ3つを持つ偽物
+        gh: `Gh` か、同じ口を持つ偽物
         w: `count_waiting()` の返り値
         apply: 本当に書くか
 
@@ -501,9 +605,18 @@ def run(gh, w: dict, apply: bool = False) -> dict:
     want = body(n, w["since"], w.get("unlinked", 0))
     what = decide(issue, want, n)
 
+    # **紐付けを進められるのはあやとだけ**なので、待ちの相手はいつも `待ち-あやと`。
+    # 開き直し・書き換えでも揃える（docstring の「待ちの札は、開き直しても
+    # 書き換えても揃える」）
+    add, drop = wait_change(what, issue.get("labels") if issue else [],
+                            (issue.get("body") or "") if issue else "", True)
+
     if not apply:
         logger.info("--apply を付けていないので GitHub には書きません")
         logger.info("付けると: %s（紐付け待ち %d人）", PLAN[what], n)
+        if add or drop:
+            logger.info("札も揃えます（足す: %s／外す: %s）",
+                        "・".join(add) or "-", "・".join(drop) or "-")
         return {"action": "dry", "planned": what,
                 "number": issue["number"] if issue else None}
 
@@ -514,13 +627,25 @@ def run(gh, w: dict, apply: bool = False) -> dict:
         return {"action": what, "planned": what, "number": made.get("number")}
 
     if what in ("reopen", "update"):
-        # **タイトルは送らない。** 人が書き換えたものを毎晩戻さない
+        # **タイトルは送らない。** 人が書き換えたものを毎晩戻さない。
+        # **札も `labels` では送らない。** `PATCH` の `labels` は置き換えなので、
+        # 人が足した札まで落とす。札は下で足す・外すの口から動かす
         payload = {"body": want}
         if what == "reopen":
             payload["state"] = "open"
         gh.patch(issue["number"], payload)
         logger.info("issue #%s を%sました（紐付け待ち %d人）", issue["number"],
                     "開き直し" if what == "reopen" else "書き換え", n)
+        # **開き直しても札を揃える。** いま閉じている1本は札が1枚も無いので、
+        # ここが無いと札なしで開き直り、棚卸しのあやと待ちに入らない
+        if add:
+            gh.add_labels(issue["number"], add)
+        for name in drop:
+            gh.remove_label(issue["number"], name)
+        if add or drop:
+            logger.info("issue #%s の札を揃えました（足した: %s／外した: %s）",
+                        issue["number"], "・".join(add) or "-",
+                        "・".join(drop) or "-")
         # **毎晩は鳴らさない。** 書き換えのたびにコメントすると雑音になる。
         # 鳴るのは「閉じていたものが開き直った」ときと、
         # 「前の本文にメンションが無かった」ときだけ（`ticket_labels.should_ping`）
