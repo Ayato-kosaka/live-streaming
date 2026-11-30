@@ -231,7 +231,7 @@ probe: true で押す → 焼き直しが走る → 5c811ba を commit する �
 - 図鑑のハンドル（誰が誰か）
 - **Doneru の cookie**（下に別立て）
 
-### Doneru の cookie は、いつか必ず死ぬ。替えられるのはあやとだけ
+### Doneru の cookie は、いつか必ず死ぬ。取り直すのは運営で、あやとの手は数字1つ
 
 投げ銭の取り込みは cookie（`_dt`）1本で通している。**Doneru はこれを配り直さない**
 （応答に `Set-Cookie` が無いことを確認済み。台帳の `renewed_dt` は23回とも `false`）。
@@ -248,14 +248,23 @@ probe: true で押す → 焼き直しが走る → 5c811ba を commit する �
 
 **あやとの当初の見立ては「3日くらいで切れるかも」だったが、実測の下限は7日以上。**
 
-切れると取り込みが終了コード2で落ちて、`ingest-down` の issue が立つ。
-**入れ直しはあやとにしかできない**（ログインが Google OAuth なので機械にはできない）:
+切れると取り込みが終了コード2で落ちて、`ingest-down` の issue が立つ（札は `待ち-あやと`）。
+ログインが Google OAuth なので Actions の中では取り直せないが、**運営が EC2 のログイン済み
+Chrome から取り直せる。これが既定**（`/doneru-cookie`）。あやとの手が要るのは、Google の
+本人確認でスマホの数字を1つ押すところだけ。issue であやとに頼むのは「スマホを手に持てる時刻」の
+1行で、その時刻に運営が本人確認を出し、押す数字を issue に書く（`docs/island-standards.md` §18）。
+
+セッションが動いていない日や急ぐときは、代わりにあやとが手元のブラウザで入れ直す:
 
 1. https://doneru.jp にログイン
 2. DevTools → Application → Cookies の `_dt` をコピー
 3. `gh secret set DONERU_COOKIE --repo Ayato-kosaka/live-streaming`
    （**対話で貼る。引数で渡さない**——引数は公開ログに出る）
 4. Actions で `Fetch Doneru Donations` を流し直す
+
+**EC2 の Chrome の Google のログインそのものが切れていたら**（取り直しがパスワードの画面で止まる）、
+運営には直せない。そのときはあやとに EC2 で入り直してもらうか、上の手元の道を選んでもらう
+（`.claude/skills/doneru-cookie/SKILL.md` 7章）。
 
 **切れているあいだ、島は壊れない。** 投げ銭の数字が止まるだけで、面は出る。
 

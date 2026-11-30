@@ -2137,9 +2137,18 @@ Firestore を覗くときは `keys_only`、BigQuery はスキーマと数字だ�
 Google OAuth なので Actions の中では通せない）。切れると
 `fetch_doneru_donations` が終了コード2で落ちるので、**Actions の失敗通知メール**で
 気づく。ログの `::error::` に理由が出るため、他の失敗と区別が付く。
+同じ晩に `ingest-down` の issue が `待ち-あやと` の札つきで開く（`python/ingest_down.py`）。
 
 ログの `貼られている値の形` が「Doneru の形と一致」なのに 401 なら、
 貼り損ねではなくセッションのほう。
+
+**既定は、運営が `/doneru-cookie` で取り直す。** EC2 のログイン済み Chrome から `_dt` を読み、
+`DONERU_COOKIE` に入れて、取り込みを流し直すまでが道具に入っている
+（`.claude/skills/doneru-cookie/SKILL.md`）。あやとの手が要るのは、Google の本人確認で
+スマホの数字を1つ押すところだけ。issue であやとに「スマホを手に持てる時刻」を1行もらい、
+その時刻に本人確認を出して、押す数字を issue に書く（`docs/island-standards.md` §18）。
+
+あやとが手元のブラウザで入れ直すとき（急ぐとき・セッションが動いていない日）は、代わりに:
 
 1. ブラウザで https://doneru.jp にログインする
 2. DevTools > Application > Cookies > `https://doneru.jp` の `_dt` の値をコピーする
