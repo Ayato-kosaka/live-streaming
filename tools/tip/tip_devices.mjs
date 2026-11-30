@@ -634,7 +634,12 @@ if (FIT) {
     say("ffmpeg が無い。測れない");
     process.exit(2);
   }
-  const bands = planBands(font);
+  let bands;
+  try {
+    bands = planBands(font);
+  } catch (e) {
+    bands = { code: 2, stopped: `測れなかった: ${why(e)}` };
+  }
   if (!bands.plans) say(bands.stopped);
   else for (const dev of DEVICES) say(`${dev.name}: 「${bands.plans[dev.tag].label.lines.join(" / ")}」`);
   process.exit(bands.plans ? 0 : bands.code);
