@@ -21,7 +21,8 @@ export const ISLAND_ID_PREFIX = "island-";
 
 /**
  * 島で受けた投げ銭の通知か（`id` の頭で見る）。
- * もう一度出す（`replay-`）は島にならない: 口（`GET /alertbox/{合言葉}/replay`）が島の1件も `kind: "donation"` で返し、出どころを持たない
+ * もう一度出すは、口（`GET /alertbox/{合言葉}/replay`）が `kind: "island"` で返した1件だけが島（`island-replay-<印>`。`replay.ts`）。
+ * スパチャと Doneru のもう一度出すは `replay-<印>` で、島にならない（#1516）
  */
 export const isIslandTip = (n: NotificationData): boolean =>
   n.type === "donation" && typeof n.id === "string" && n.id.startsWith(ISLAND_ID_PREFIX);
