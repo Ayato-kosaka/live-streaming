@@ -14,7 +14,7 @@ export type AlertSource = (typeof ALERT_SOURCES)[number];
  * 島の投げ銭の通知の `id` の頭（`IslandTipConnector.ts` の `toIslandNotification` が付ける。`island-<seq>`）。
  *
  * 通知は出どころの欄を持たない（島の投げ銭は Doneru の donation と同じ形で出す。決定の記録 0017）。
- * **出どころを見分けるのは、この頭だけ**（額の後ろの字を呼び名にする。決定の記録 0032）。
+ * **出どころを見分けるのは、この頭だけ**（額の後ろの字を呼び名にする。決定の記録 0033）。
  * Doneru の通知は Doneru が送ってきた形のままで、`id` を持たないこともある
  */
 export const ISLAND_ID_PREFIX = "island-";

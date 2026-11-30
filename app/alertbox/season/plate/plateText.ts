@@ -15,7 +15,7 @@ import { TIP_NAME } from "@/site/content/tip";
 
 /**
  * 額の後ろの字（型の `{単位}`）。**島の投げ銭だけ呼び名**（`1,000ちゅ～る`。1円＝1ちゅ～るなので数は円のまま）、
- * スパチャは通貨の字（JPY なら「円」。`YouTubeConnector.ts`）、Doneru は「円」（あやと 2026-11-30。決定の記録 0032）
+ * スパチャは通貨の字（JPY なら「円」。`YouTubeConnector.ts`）、Doneru は「円」（あやと 2026-11-30。決定の記録 0033）
  */
 export function amountUnit(n: NotificationData): string {
   if (n.type === "superchat") return n.currency;

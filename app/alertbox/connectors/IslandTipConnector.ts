@@ -80,7 +80,7 @@ const toItem = (raw: unknown): IslandFeedItem | null => {
  * 台帳へ送るのはスパチャだけ。島の投げ銭は Stripe の知らせを受けた口が `islandSiteTips` に書いてある）
  */
 export const toIslandNotification = (it: IslandFeedItem): DonationNotification => ({
-  // 頭の字で、アラートが島の投げ銭だと見分ける（額の後ろを呼び名にする。`sources.ts`・決定の記録 0032）
+  // 頭の字で、アラートが島の投げ銭だと見分ける（額の後ろを呼び名にする。`sources.ts`・決定の記録 0033）
   id: `${ISLAND_ID_PREFIX}${it.seq}`,
   type: "donation",
   amount: it.yen,

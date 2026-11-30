@@ -328,7 +328,7 @@ def build(res):
         b = [f"{x.get('theme', '')} {x['amount']}円: 終了 {x['exit']}" + ("" if x["probe"] else "・mp4 が読めない") for x in r["records"] if x not in okr]
         if r["compare"]["exit"] != 0:
             b.append(f"同じ秒の一覧: 終了 {r['compare']['exit']}")
-        # 出どころの見比べ（島の投げ銭とスパチャの ¥1,000。`run.py` の from_compare。決定の記録 0032）
+        # 出どころの見比べ（島の投げ銭とスパチャの ¥1,000。`run.py` の from_compare。決定の記録 0033）
         fr = r.get("from") or []
         b += [f"出どころの見比べ {_th(f['theme'])}: 終了 {f['exit']}" for f in fr if f["exit"] != 0 or not f["file"]]
         pig = r.get("pig") or {}

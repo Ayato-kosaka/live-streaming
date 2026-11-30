@@ -941,7 +941,7 @@ node functions/selftest/api_trust_selftest.mjs
 ## 13. 島で受ける投げ銭（`/tip/*`。決定の記録 0017・#1405）
 
 **名前**（決定の記録 0024）: 面（`/tip`）は「あやと配信の応援所」、投げ銭の呼び名は「ちゅ～る」（**1円＝1ちゅ～る**）、掛け声は「ないちゅ～る👏👏👏」。
-視聴者さんに見える字は、サイトと配信のアラート（`app/alertbox`。書き出しが同じファイルを読み込む。決定の記録 0032）は `site/content/tip.ts`、
+視聴者さんに見える字は、サイトと配信のアラート（`app/alertbox`。書き出しが同じファイルを読み込む。決定の記録 0033）は `site/content/tip.ts`、
 Functions は `functions/src/tip.ts` の `TIP_NAME`・`TIP_PLACE`・`TIP_CHEER` から引く
 （2か所が同じ字かは `functions/selftest/tip_selftest.mjs` の 3b）。道・口・表・コードの名前は「tip」のまま。
 
@@ -1168,7 +1168,7 @@ Functions は `functions/src/tip.ts` の `TIP_NAME`・`TIP_PLACE`・`TIP_CHEER` 
 アラート画面は `islandAlertFeed/{合言葉}` を Firestore のリアルタイム購読で直に読む（約1秒）。
 口を何秒かおきに読む形にしないのは、あやとが「12秒では遅い」と退けたから（決定の記録 0017）。
 
-### 配信のアラートの字（決定の記録 0032）
+### 配信のアラートの字（決定の記録 0033）
 
 **島の投げ銭だけ、額の後ろを呼び名にする。** スパチャと Doneru は円のまま。
 
