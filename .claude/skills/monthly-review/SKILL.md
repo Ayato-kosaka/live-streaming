@@ -73,8 +73,11 @@ node tools/monthly_review/check.mjs             # MR-22〜27 を全面・全ス�
 ```bash
 python3 .claude/skills/ec2-chrome/ec2.py queue     # EC2 の Chrome（使い終えたら stop）
 python3 tools/youtube_taps.py --missing            # python/data/monthly_taps.json へ
-python3 python/build_monthly.py --build            # /months に焼き直す
 ```
+
+台帳を PR で出したら、マージのあとに Actions の `rebake.yml` を `scripts=build_monthly`・`dry_run=false`・`deploy=true` で回して
+/months に焼き直す。`build_monthly.py --build` は BigQuery を読むので、この作業箱では回らない（2026-12-01、11月のタップ数で）。
+`python/data/monthly_taps.json` は道具が書き直すと並びが変わるので、足した月の1行だけを今までの並びで入れる。
 
 台帳に仮の数を置かない。取れないときは `yt_taps.py` の読みどころを直す。
 
