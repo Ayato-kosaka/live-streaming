@@ -161,11 +161,12 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   {
    "youtube": "Z8_a7aU-9Rg",
    "tiktok": "https://www.tiktok.com/@ayato_arigato/video/7712516131415674130",
+   "instagram": "https://www.instagram.com/ayato.arigato/reel/DgU1ak7BtcU/",
    "at": "2026-11-29T21:30:00+09:00"
   }
  ],
  "published": "2026-11-20",
- "updated": "2026-11-27",
- "hash": "50e96fc49d040be9"
+ "updated": "2026-11-30",
+ "hash": "5087bf7661b20984"
 }
 /* END GUIDE */;
