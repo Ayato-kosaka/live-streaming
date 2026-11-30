@@ -159,9 +159,10 @@
    出す名前も額も本文も**台帳から組む**（`remote.ts` の `PLACES` と同じ考え）。
    島の投げ銭は `islandSiteTips` から組み、**履歴に出るもの（本番で、いまも
    `paid`）だけ**を出す。テストの支払いを本番の配信に出さない（決定の記録 0017 の7）。
-   配信には **Doneru の donation と同じ形**で出る（`GET /alertbox/{合言葉}/replay` の
-   `show.kind` が `donation`。島の投げ銭のアラートと同じ描きかた。
-   `app/alertbox/connectors/IslandTipConnector.ts`）
+   配信には**島の投げ銭のアラートと同じ形**で出る（`GET /alertbox/{合言葉}/replay` の
+   `show.kind` が `island`。アラートはつなぎ口と同じ `island-` の頭の通知で組むので、
+   Doneru の donation と同じ描きかたで、額の後ろは呼び名。
+   `app/alertbox/connectors/replay.ts`。決定の記録 0034）
 2. **二度押しで二度出ない。** 同じ1件を1分のうちにもう一度頼まれたら、
    印（`seq`）を進めずに `already: true` を返す。画面のほうでも、出したあと
    1分は押しどころが戻らない（**片方が外れても配信に2回出ない**）
@@ -1183,8 +1184,9 @@ Functions は `functions/src/tip.ts` の `TIP_NAME`・`TIP_PLACE`・`TIP_CHEER` 
 - 3桁の区切りは、どの出どころも同じ形（`1,000`・`10,000`）
 - 呼び名は `site/content/tip.ts` の `TIP_NAME` を、アラートの書き出しがそのまま読み込む。**アラートの中に字で写さない**
 - 島の投げ銭かどうかは、つなぎ口（`app/alertbox/connectors/IslandTipConnector.ts`）が付けた通知の `id` の頭 `island-` だけで見る（`connectors/sources.ts` の `isIslandTip`）。通知に出どころの欄は無い
-- 机の「もう一度出す」で出した島の1件は、口（`GET /alertbox/{合言葉}/replay`）が出どころを返さないので、円で出る（#1516）
-- 確かめは `app/alertbox/__tests__/islandUnit.test.ts`（3つの出どころ・分けを外した写しの対照・字を写していないこと）と、
+- 机の「もう一度出す」も同じ字で出る（決定の記録 0034）。口（`GET /alertbox/{合言葉}/replay`）が島の1件を `show.kind: "island"` で返し、
+  アラートが `island-replay-<印>` の通知で組む（`app/alertbox/connectors/replay.ts`）。スパチャと Doneru のもう一度出すは `replay-<印>` で、円
+- 確かめは `app/alertbox/__tests__/islandUnit.test.ts`（3つの出どころ・分けを外した写しの対照・字を写していないこと・もう一度出すの3つと対照）と、
   投げ銭アラートの確かめ（`.github/workflows/alert_check.yml`）の字の切れの行（長い組を島の投げ銭で撮る）・島とスパチャの見比べ（`from-<テーマ>.png`）
 
 ### 本番で通して確かめる
