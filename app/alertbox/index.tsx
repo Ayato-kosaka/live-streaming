@@ -200,7 +200,7 @@ function previewMode(raw: string | string[] | undefined): "alert" | "bank" | nul
 }
 
 /**
- * 試し表示の投げ銭1件。`from` で出どころを選ぶ（額の後ろの字の分かれを撮るため。決定の記録 0032）:
+ * 試し表示の投げ銭1件。`from` で出どころを選ぶ（額の後ろの字の分かれを撮るため。決定の記録 0033）:
  * `island` は島の投げ銭（つなぎ口と同じ `toIslandNotification` で組む）、`youtube` はスパチャ（JPY のときの形。
  * `YouTubeConnector.ts`）、ほかは Doneru の投げ銭。どれも `test: true`（台帳へ書き戻させない）
  */
@@ -1470,7 +1470,7 @@ export default function AlertBox() {
                     lines={splitPlateText(mainTextTemplate, {
                       name: notification.nickname,
                       amount: notification.amount,
-                      // 島の投げ銭だけ呼び名（ちゅ～る）。スパチャは通貨、Doneru は円（決定の記録 0032）
+                      // 島の投げ銭だけ呼び名（ちゅ～る）。スパチャは通貨、Doneru は円（決定の記録 0033）
                       unit: amountUnit(notification),
                     })}
                     message={notification.message}

@@ -53,7 +53,7 @@ const msg = arg("msg", "これは試し表示です");
 const out = resolve(arg("out", "/tmp/alert-compare.png"));
 /* 試作の旗（`?fx=<名前>`。#1079）。`--fx ,lux` なら、額ごとに「旗なし」と「lux」の2行を並べる */
 const fxRows = arg("fx", "").split(",").map((s) => s.trim());
-/* 試し表示の投げ銭の出どころ（`?from=`。`island`・`youtube`、空は Doneru）。額の後ろの字の分かれを並べる（決定の記録 0032） */
+/* 試し表示の投げ銭の出どころ（`?from=`。`island`・`youtube`、空は Doneru）。額の後ろの字の分かれを並べる（決定の記録 0033） */
 const fromRows = arg("from", "").split(",").map((s) => s.trim());
 const FROM_LABEL = { "": "", island: "島", youtube: "スパチャ" };
 const exe = chromePath() ?? (existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : null);
