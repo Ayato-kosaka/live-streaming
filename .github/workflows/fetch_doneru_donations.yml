@@ -3,11 +3,13 @@ name: Fetch Doneru Donations
 # Doneru の寄付履歴を BigQuery に入れる。
 #
 # 認証はブラウザの cookie（`_dt`）だけ。Doneru に公開 API は無く、ログインは
-# Google OAuth なので、**切れたら自動では戻せない**。あやとが入れ直すしかない。
+# Google OAuth なので、**切れたら自動では戻せない**。運営が `/doneru-cookie` で
+# EC2 の Chrome から取り直す。あやとの手は、スマホの本人確認の数字1つだけ。
 #
-# 気づく道は Actions の失敗通知メールに任せる。認証切れは終了コード 2 で落として、
-# ログに ::error:: で理由を出すので、メールから飛べば他の失敗と区別が付く。
-# セッションを取り直す手順は docs/island-db.md に書いてある。
+# 気づく道は `ingest_down.yml` が開く issue（落ちているあいだ1本開き続ける）。
+# 認証切れは終了コード 2 で落として、ログに ::error:: で理由を出すので、
+# 他の失敗と区別が付く。セッションを取り直す手順は `/doneru-cookie`
+# （手元のブラウザで入れ直すときは docs/island-db.md）。
 
 on:
   schedule:
