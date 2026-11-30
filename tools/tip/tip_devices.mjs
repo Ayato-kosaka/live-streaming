@@ -17,6 +17,10 @@
  * - 押すところは、押す直前に**橙の枠と指の丸**で示す（面の中に重ねる。`ring`）
  * - 字幕だけで分かるように、段ごとの1行を画面の下の帯に出す（`CAPS`。面の案内鳥の字と同じ言い方）。音は無い
  * - 帯の1行目に「テストの支払い・◯◯の真似（実機ではありません）」
+ * - **帯の字は、撮る前に測る**（`tip_band.mjs`）。書き出しと同じ drawtext で描いて字の画素の右端を見て、幅に入らなければ
+ *   1行目は折る・それでもだめなら縮める、字幕はそろえて縮める。下限まで縮めても入らなければ、**払う前に止まる**（終了コード 1）。
+ *   書き出したあとも、字幕ごとに1コマ抜いて帯の字の右端を測り、確かめの表に出す。字や端末の名前を変えたら
+ *   `node tools/tip/tip_devices.mjs --fit` で測れる（撮らない・払わない。Playwright と Firebase を読まない。ffmpeg と IPA ゴシックが要る）
  * - 支払いの画面の欄（メール・カード番号・期限・CVC・名義）は、撮る前にブラウザの中で塗る（`tip_e2e.mjs` の `stripeVeil`）。
  *   試しの人の名前は架空（「案内鳥のためし」）
  * - コマは届いた時刻つきで残し（CDP の screencast）、1/30 秒の刻みに並べて書く（`tip_flow.mjs` と同じ。
@@ -37,21 +41,26 @@
  * 1本 `MAX_BYTES`（2MB）を超えたら、ここで crf を上げて縮める（作業箱では縮めない）。
  * ポスターは「① 応援する金額を選ぶ」の出だしのコマ（`POSTER_AT`）。
  *
- * 終了コード: 0=4台とも「届きました」まで撮れて書けた / 1=撮れたが条件に外れる / 2=回せなかった（準備・本番の鍵・CAPTCHA）
+ * 終了コード: 0=4台とも「届きました」まで撮れて書けた / 1=撮れたが条件に外れる・帯の字が入らない（撮る前に止めた） /
+ * 2=回せなかった（準備・本番の鍵・CAPTCHA・帯の見張りが落ちられない）
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { chromium, devices } from "../sprites/node_modules/playwright-core/index.mjs";
 import { chromePath } from "../sprites/chrome.mjs";
-import * as e2e from "./tip_e2e.mjs";
+import { LS, LS_SMALL, PAD, drawOf, drill, inkOnVideo, layBand } from "./tip_band.mjs";
+
+/** `--fit`: 帯の字が入るかを測るだけ（撮らない・払わない）。Playwright と Firebase（`tip_e2e.mjs`）を読まずに回る */
+const FIT = process.argv.includes("--fit");
+const { chromium, devices } = FIT ? { chromium: null, devices: {} } : await import("../sprites/node_modules/playwright-core/index.mjs");
+const e2e = FIT ? null : await import("./tip_e2e.mjs");
 
 const OUT = process.env.TIP_DEVICES_OUT || "/tmp/tip-devices";
 const PUB = join(OUT, "pub");
 const FRAMES = join(OUT, "frames");
-const SITE = e2e.SITE;
-const FPS = e2e.FLOW_FPS;
+const SITE = e2e?.SITE ?? "";
+const FPS = e2e?.FLOW_FPS ?? 30;
 /** 1台で払う額。ボタンで選べる額にする（打つより押すほうが、見て分かる） */
 const YEN = 500;
 const MESSAGE = "いつも見てます";
@@ -64,16 +73,17 @@ const POSTER_AT = ["form", 0.6];
 const BG = "0x1c2127";
 
 const say = (s) => console.log(`[tip-devices] ${s}`);
-const sleep = e2e.sleep;
-const why = e2e.why;
+const sleep = e2e?.sleep;
+const why = e2e?.why ?? ((e) => String(e?.message ?? e).split("\n")[0].slice(0, 160));
 
 /* iPhone の LINE の中のブラウザの UA（`Line/` が付く。Safari の「Version/…」は付かない） */
 const LINE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Safari Line/14.19.1";
 
 /**
  * 端末。`ctx` は Playwright の端末の真似（`devices`）。**Chromium で動かす**（`defaultBrowserType` は外す）。
- * `out` は書き出す動画の面の大きさ（帯を除く）、`cap` は帯の背と字の大きさ。
- * 帯の1行目は、幅 540 だと 17px で「LINE の中のブラウザ」の行の閉じかっこが切れた（2026-11-29 の撮り直し）ので 16px
+ * `out` は書き出す動画の面の大きさ（帯を除く）、`cap` は帯の背と字の大きさ（上限）。
+ * 字が帯の幅に入るかは、ここで目分量で決めない。`tip_band.mjs` が書き出しと同じ描きかたで測って、折る・縮める・止める
+ * （2026-11-29 の撮り直しで、幅 540・17px の「LINE の中のブラウザ」の行の閉じかっこが切れて面に出た）
  */
 const DEVICES = [
   {
@@ -178,7 +188,8 @@ async function press(page, loc, touch) {
 
 /* ---------------------------------------------------------------- 字幕 */
 
-/** 段ごとの1行（`[始めの印, 終わりの印, 字]`）。面の案内鳥と同じ言い方にする（`components/tip/TipFrame.tsx`） */
+/** 段ごとの1行（`[始めの印, 終わりの印, 字]`）。面の案内鳥と同じ言い方にする（`components/tip/TipFrame.tsx`）。
+ *  改行は読む切れ目として手で書く（帯の幅に入らなければ `tip_band.mjs` が縮めるか止める。勝手には折らない） */
 const yenLabel = `${YEN.toLocaleString("ja-JP")}円`;
 const CAPS = [
   ["opened", "form", "応援所を開く（ログインしたあと）"],
@@ -367,11 +378,34 @@ function fontFile() {
   return ["/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf", "/usr/share/fonts/truetype/fonts-japanese-gothic.ttf"].find((p) => existsSync(p)) ?? null;
 }
 
+/** 帯の1行目 */
+const labelOf = (dev) => `テストの支払い・${dev.name}の真似（実機ではありません）`;
+
+/**
+ * 4台の帯の置きかたを、**撮る前に**決める（払ってから字が入らないと分かっても遅い）。先に見張りが落ちられるかを確かめる。
+ * 返り: `{ plans: { 端末: layBand の返り } }`、止めるときは `{ code, stopped }`
+ */
+function planBands(font) {
+  const dir = join(FRAMES, "band");
+  rmSync(dir, { recursive: true, force: true });
+  const broken = drill(font, join(dir, "drill"));
+  if (broken) return { code: 2, stopped: `帯の字の見張りが落ちられない（${broken}）。測りかたを直すまで撮らない` };
+  const plans = {};
+  for (const dev of DEVICES) {
+    const p = layBand(font, { w: dev.out.w, band: dev.cap.band, small: dev.cap.small, size: dev.cap.size, label: labelOf(dev), caps: CAPS.map((c) => c[2]) }, join(dir, dev.tag));
+    if (p.error) return { code: 1, stopped: `帯の字が入らない（${dev.name}: ${p.error}）。字を短くするか、帯の背と字の上限（\`DEVICES\` の cap）を見直す` };
+    say(`${dev.name}: 帯 1行目 ${p.label.lines.length}行・${p.label.size}px・字幕 ${p.caps.size}px・右端 ${p.right}/${p.room}・下端 ${p.bottom}/${dev.cap.band}`);
+    plans[dev.tag] = p;
+  }
+  return { plans };
+}
+
 /**
  * 1台ぶんを mp4 にする。コマを開いた時刻から終わりまで 1/30 秒ずつ刻み、刻みごとに「その時刻までに届いたいちばん新しいコマ」を当てる
- * （`tip_flow.mjs` の `lay` と同じ）。下に帯を足して、1行目に「テストの支払い・◯◯の真似」、2行目から段の字幕
+ * （`tip_flow.mjs` の `lay` と同じ）。下に帯を足して、1行目に「テストの支払い・◯◯の真似」、その下に段の字幕。
+ * 帯の字の置きかた（折りかた・大きさ・字のファイル）は `planBands` が測って決めたもの（`plan`）をそのまま描く
  */
-function encode(dev, row, font) {
+function encode(dev, row, font, plan) {
   const m = row.marks;
   const S = m.opened;
   const E = m.end;
@@ -396,24 +430,17 @@ function encode(dev, row, font) {
     symlinkSync(join(FRAMES, dev.tag, rows[src].f), join(seq, `${String(i).padStart(6, "0")}.jpg`));
   }
   const at = (k) => (typeof m[k] === "number" ? Math.max(0, (m[k] - S) / 1000) : null);
-  const txt = join(FRAMES, `cap-${dev.tag}`);
-  rmSync(txt, { recursive: true, force: true });
-  mkdirSync(txt, { recursive: true });
-  const label = join(txt, "label.txt");
-  writeFileSync(label, `テストの支払い・${dev.name}の真似（実機ではありません）`);
   const { w, h } = dev.out;
-  const { band, size, small } = dev.cap;
-  const draws = [`drawtext=fontfile=${font}:textfile=${label}:x=22:y=${h + 14}:fontsize=${small}:fontcolor=white@0.78`];
+  const { band } = dev.cap;
+  const draws = [drawOf({ font, file: plan.label.file, x: PAD, y: h + plan.label.y, size: plan.label.size, spacing: LS_SMALL, color: "white@0.78" })];
   const shown = [];
   CAPS.forEach(([a, b, s], i) => {
     const t0 = at(a);
     const t1 = b === "end" ? span : at(b);
     if (t0 === null || t1 === null || t1 <= t0) return;
-    const f = join(txt, `${i}.txt`);
-    writeFileSync(f, s);
     shown.push({ cap: s.replace(/\n/g, ""), from: Number(t0.toFixed(2)), to: Number(t1.toFixed(2)) });
     draws.push(
-      `drawtext=fontfile=${font}:textfile=${f}:x=22:y=${h + 14 + small + 16}:fontsize=${size}:line_spacing=10:fontcolor=white:enable='between(t,${t0.toFixed(2)},${t1.toFixed(2)})'`
+      drawOf({ font, file: plan.caps.files[i], x: PAD, y: h + plan.caps.y, size: plan.caps.size, spacing: LS, color: "white", enable: `between(t,${t0.toFixed(2)},${t1.toFixed(2)})` })
     );
   });
   const out = join(PUB, `device-${dev.tag}.mp4`);
@@ -462,7 +489,19 @@ function encode(dev, row, font) {
     const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", sec.toFixed(3), "-i", out, "-frames:v", "1", "-update", "1", join(PUB, file)], { stdio: "inherit" });
     stills.push({ file: r.status === 0 ? file : null, key, sec: Number(sec.toFixed(2)) });
   }
-  return { file: `device-${dev.tag}.mp4`, seconds: Number(span.toFixed(1)), bytes, size: `${w}×${h + band}`, caps: shown, stills, poster };
+  /* 帯の字を、書き出した動画でも測る（字幕ごとに真ん中の1コマ）。測って決めた見込みと別に、映ったものを見る */
+  const seen = inkOnVideo(out, { w, h, band }, shown.map((c) => (c.from + c.to) / 2));
+  const measured = seen.filter((x) => x.right !== null);
+  const bandInk = {
+    label: { lines: plan.label.lines.length, size: plan.label.size },
+    caps: plan.caps.size,
+    planned: plan.right,
+    right: measured.length ? Math.max(...measured.map((x) => x.right)) : null,
+    bottom: measured.length ? Math.max(...measured.map((x) => x.bottom)) : null,
+    frames: seen.length,
+    unread: seen.length - measured.length,
+  };
+  return { file: `device-${dev.tag}.mp4`, seconds: Number(span.toFixed(1)), bytes, size: `${w}×${h + band}`, caps: shown, stills, poster, band: bandInk };
 }
 
 /* ---------------------------------------------------------------- 本体 */
@@ -479,6 +518,8 @@ async function main() {
   const font = fontFile();
   if (!font) return { code: 2, stopped: "日本語の書体が無い（fonts-ipafont-gothic）。字幕が書けない", rows: [] };
   if (spawnSync("ffmpeg", ["-version"]).status !== 0) return { code: 2, stopped: "ffmpeg が無い（tools/shorts/ingest/ffmpeg.sh）", rows: [] };
+  const bands = planBands(font);
+  if (!bands.plans) return { code: bands.code, stopped: bands.stopped, rows: [] };
   e2e.initAdmin();
   const owners = await e2e.ownerKeys();
   const before = await e2e.snapshot(owners);
@@ -518,7 +559,7 @@ async function main() {
 
   for (const row of rows) {
     const dev = DEVICES.find((d) => d.tag === row.tag);
-    row.video = row.marks.recorded ? encode(dev, row, font) : { error: "届きましたまで撮れていない" };
+    row.video = row.marks.recorded ? encode(dev, row, font, bands.plans[dev.tag]) : { error: "届きましたまで撮れていない" };
     const y = row.name;
     check(`${y}: 払って「届きました」まで`, row.outcome === "done" && !!row.marks.recorded, `${row.outcome}・紙 ${(row.views ?? []).join("→") || "—"}`);
     check(
@@ -528,6 +569,17 @@ async function main() {
     );
     check(`${y}: 支払いの画面の値のある欄が塗られている`, !!row.veil && row.veil[0] > 0 && row.veil[1] >= row.veil[0], row.veil ? `値のある欄 ${row.veil[0]}・板 ${row.veil[1]}` : "控えが無い");
     check(`${y}: 動画が書けた`, !!row.video?.file && row.video.stills.every((s) => s.file), row.video?.file ? `${row.video.seconds}秒・${(row.video.bytes / 1048576).toFixed(1)}MB・${row.video.size}` : row.video?.error ?? "");
+    const bi = row.video?.band;
+    if (bi) {
+      /* 映った字の右端が、幅から PAD の半分より内側か（測って決めた見込みは PAD の内側。圧縮のにじみの分だけ緩める）。
+         下は帯の下2行に字が無いか（字が下で切れていれば、いちばん下まで届く） */
+      const edge = dev.out.w - PAD / 2;
+      check(
+        `${y}: 帯の字が幅 ${dev.out.w} の中（書き出した動画で測る）`,
+        bi.frames > 0 && bi.unread === 0 && bi.right <= edge && bi.bottom <= dev.cap.band - 2,
+        `1行目 ${bi.label.lines}行・${bi.label.size}px・字幕 ${bi.caps}px・右端 ${bi.right ?? "—"}/${edge}（見込み ${bi.planned}）・下端 ${bi.bottom ?? "—"}/${dev.cap.band}・${bi.frames}コマ${bi.unread ? `（${bi.unread}コマ測れない）` : ""}`
+      );
+    }
   }
   if (line) {
     check("LINE: ログインする前の面と「困ったときはこちら」を撮れた", line.signedOut && line.help, JSON.stringify(line));
@@ -569,6 +621,28 @@ function summary({ code, stopped, rows, line }) {
   if (noPoster.length) L.push("", `ポスターを書けなかった: ${noPoster.join("・")}`);
   L.push("", "動画と絵: 枝 `review-media/tip-devices`。面に出すのは `device-<端末>.mp4` と `device-<端末>.webp` を `site/public/tip/howto/` へ");
   return L.join("\n");
+}
+
+/* `--fit`: 帯の字だけを測って帰る（撮らない・払わない・書かない） */
+if (FIT) {
+  const font = fontFile();
+  if (!font) {
+    say("日本語の書体が無い（fonts-ipafont-gothic）。測れない");
+    process.exit(2);
+  }
+  if (spawnSync("ffmpeg", ["-version"]).status !== 0) {
+    say("ffmpeg が無い。測れない");
+    process.exit(2);
+  }
+  let bands;
+  try {
+    bands = planBands(font);
+  } catch (e) {
+    bands = { code: 2, stopped: `測れなかった: ${why(e)}` };
+  }
+  if (!bands.plans) say(bands.stopped);
+  else for (const dev of DEVICES) say(`${dev.name}: 「${bands.plans[dev.tag].label.lines.join(" / ")}」`);
+  process.exit(bands.plans ? 0 : bands.code);
 }
 
 let res = { code: 2, stopped: "準備で止まった", rows: [] };
