@@ -106,11 +106,11 @@ name: 島の数字を焼き直す
 # 暦から当たらないため `python/build_monthly.py` の `FINALS` に人が1行足す
 # （足すまで新しい月の行は出ない。`python/stale_content_watch.py` が45日で鳴る）。
 #
-# **投げ銭の順位だけは、走者の手元に無い。** `python/data/monthly_tips` は
-# `monthly_tips_run` が Actions のログに出した JSON を人が手元へ置くもので、
-# **git に入っていない。** だから毎晩ぶんは順位を作れない——作れない月は
-# **焼いてある `months.ts` の `tipTotal` と `tips` をそのまま据え置く**
-# （焼くほうの `baked_tips()`）。据え置いた月はログに名指しで出る。
+# **投げ銭の順位は、授賞式の材料（`tools/monthly_review/<月>.tips.json`）から焼く。**
+# 月末の授賞式が `monthly_tips_run` の出力を git に置くので、走者の手元にも在る
+# （`build_monthly.py` の `tips_of()`。授賞式が済む翌日の 0:00 JST までは読まない）。
+# 置き場の無い古い月（2026-10 まで）は、**焼いてある `months.ts` の `tipTotal` と
+# `tips` をそのまま据え置く**（焼くほうの `baked_tips()`）。据え置いた月はログに名指しで出る。
 # ここが「無ければ0件」だと、繋いだ晩に9ヶ月ぶんの順位がまるごと消える。
 #
 # **いちばん下は名簿の下流。** 住人の印 → SUZURI のデザイン番号で、焼くのは
@@ -421,8 +421,8 @@ jobs:
               build_chapter_stats) p="site/content/chapterStats.ts site/content/chapterStreams.ts" ;;
               build_residents)     p="site/content/residents.ts" ;;
               # **`months.ts` は `ALL` の中で名簿のすぐ後ろ**（絵の id を名簿から引く）。
-              # 投げ銭の取り置き（`python/data/monthly_tips`）は走者に無いので、
-              # 順位は前のまま据え置かれて焼かれる（焼くほうの `baked_tips()`）。
+              # 投げ銭の順位は授賞式の材料（`tools/monthly_review/<月>.tips.json`）から焼く。
+              # 材料の無い古い月は、前のまま据え置かれて焼かれる（焼くほうの `baked_tips()`）。
               # 下の step「焼く」に名指しの case が在る（`--build` を付けないと
               # 1バイトも書かずに 2 で帰る）
               build_monthly)       p="site/content/months.ts" ;;
@@ -746,15 +746,15 @@ jobs:
                 # **`--build` が要る。** 付けないと1バイトも書かずに 2 で帰るので、
                 # 既定の枝（引数なし）に落とすとこの step ごと落ちる。
                 #
-                # 投げ銭の順位（`python/data/monthly_tips/<月>.json`）は
-                # **git に入っていないので、走者の手元には1枚も無い。**
-                # その月は焼いてある `months.ts` の `tipTotal` と `tips` を
+                # 投げ銭の順位は、授賞式の材料（`tools/monthly_review/<月>.tips.json`。
+                # git に入っている）から焼く（`build_monthly.py` の `tips_of()`）。
+                # 材料の無い古い月は焼いてある `months.ts` の `tipTotal` と `tips` を
                 # そのまま据え置く（焼くほうの `baked_tips()`）。据え置いた月は
-                # ログに名指しで出るので、順位を新しくしたいときは
-                # `monthly_tips_run` を押して、手元で焼き直して出す。
+                # ログに名指しで出る。順位を直したいときは `monthly_tips_run` を押して
+                # 材料の JSON を差し替え、ここを回す。
                 #
                 # 新しい月の行が出るのは、`FINALS` に月末配信の日を人が足したあと。
-                echo "$s は BigQuery を引きます。投げ銭の順位は走者に取り置きが無いので、前に焼いたぶんを据え置きます"
+                echo "$s は BigQuery を引きます。投げ銭の順位は授賞式の材料から焼き、材料の無い月は前に焼いたぶんを据え置きます"
                 python "python/$s.py" --build ;;
               build_shorts)
                 # **ここだけ BigQuery ではなく YouTube を読む**（チャンネルのショートのタブ）。
@@ -1191,8 +1191,8 @@ jobs:
               ],
               # 2026-10-30 の本番の値を () に入れてある。
               # **この面だけ、やせ方が2通りある。** (1) BigQuery が欠けて配信・出席が
-              # 減る (2) **投げ銭の取り置き（`python/data/monthly_tips`）が走者に
-              # 無いまま順位を焼いてしまう**。(2) は9ヶ月ぶんが一度に消えるので、
+              # 減る (2) **投げ銭の材料が走者に無いまま順位を焼いてしまう**
+              # （`tips_of()` の据え置きが外れたとき）。(2) は9ヶ月ぶんが一度に消えるので、
               # 件数と合計の両方から当てる
               "months.ts": [
                   # 月（9）。月末配信は過ぎれば消えないので、減ったら読み落とし。
