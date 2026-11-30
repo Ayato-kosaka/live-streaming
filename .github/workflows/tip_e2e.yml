@@ -30,6 +30,12 @@
 #   PR で自動では回さない（PR の枝で走るものは ship.yml の起こしの一覧に並べる決まり。`python/ship_selftest.py`）。
 #   応援所の面を触ったら、その枝でこれを回す（`gh workflow run tip_e2e.yml --ref <枝> -f what=screens`）
 #
+# `what=ask` で回すと、**応援所の「運営にだけ聞く」（非公開の問い合わせ）を本番で1回通す**（#1480。`tools/tip/tip_ask.mjs`）。
+#   ask … 同じ試しの人（`tipTest`）で /tip の「困ったときはこちら」→「運営にだけ聞く」から1通送り、机の口（あやとだけ）に届く・
+#         公開の一覧とほかの人の口に出ない・関所（罠の欄・カードの番号の形・公開の付箋のメール）が書き込み0件で断る、を数える。
+#         試しの人の付箋・1日の枠・islandUsers・Auth は終わりに消し、残っていたら赤。表は job summary と注記（数と種類だけ）。
+#         **押すと本番に1通書く**（すぐ消す）。あやとに知らせは飛ばない（付箋の口は書くだけ。selftest が見張る）
+#
 # ログは公開。鍵・合言葉・uid・メール・Stripe の ID は、道具が見つけたその場で伏せる（`::add-mask::`）。
 name: 島の投げ銭を通しで確かめる
 
@@ -41,13 +47,14 @@ on:
         required: true
         default: https://ayato-arigato.com
       what:
-        description: 回すもの（e2e=通しの確かめ / devices=端末別の動画 / screens=全画面の確かめ）
+        description: 回すもの（e2e=通しの確かめ / devices=端末別の動画 / screens=全画面の確かめ / ask=非公開の問い合わせ）
         required: true
         type: choice
         options:
           - e2e
           - devices
           - screens
+          - ask
         default: e2e
       # type を書かないと、API から起こしたときに既定の「320,390,…」がカンマを落とした1つの数
       # （3203904307681280）で届き、screens が「知らない幅」で止まる。字として受ける
@@ -277,6 +284,47 @@ jobs:
           else
             echo "::warning::review-media/tip-devices への push に失敗した"
           fi
+
+  ask:
+    if: ${{ inputs.what == 'ask' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: 依存を入れる
+        run: |
+          set -euo pipefail
+          (cd tools/sprites && npm ci --no-audit --no-fund)
+          (cd functions && npm ci --omit=dev --no-audit --no-fund)
+
+      - name: ブラウザを入れる
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /opt/pw-browsers
+          sudo chown "$(id -u):$(id -g)" /opt/pw-browsers
+          node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium
+
+      - name: Google Cloud 認証
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      # 終了コード 0=合格 / 1=落ちた行がある / 2=回せなかった。表は道具が job summary と注記に書く
+      - name: 非公開の問い合わせを本番で1回通す
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+          TIP_E2E_SITE: ${{ inputs.site }}
+          TIP_ASK_OUT: /tmp/tip-ask
+        run: node tools/tip/tip_ask.mjs
 
   screens:
     if: ${{ inputs.what == 'screens' }}
