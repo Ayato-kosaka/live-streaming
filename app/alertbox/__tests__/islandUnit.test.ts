@@ -20,7 +20,7 @@
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import type { NotificationData, SuperChatNotification } from "../types";
+import type { DonationNotification, NotificationData, SuperChatNotification } from "../types";
 
 /* 島の SDK を取りにいく1か所は使わない（`islandTip.test.ts` と同じく、ファイルごと差し替える） */
 jest.mock("../connectors/islandSdk", () => ({
@@ -173,7 +173,7 @@ describe("4. 机の「もう一度出す」も、ふつうに届いたときと�
     return getAlertboxReplay("a".repeat(32));
   };
 
-  type Build = (got: AlertboxReplay) => NotificationData;
+  type Build = (got: AlertboxReplay) => DonationNotification | SuperChatNotification;
   const now: Build = (got) => toReplayNotification(got.seq, got.show!);
   /** 分けない写し（直す前の `index.tsx`。`island` を読む口が無かったので、`api.utils.ts` はスパチャとして読んでいた） */
   const before: Build = (got) => {
@@ -223,7 +223,7 @@ describe("4. 机の「もう一度出す」も、ふつうに届いたときと�
     const n = now(got);
     expect(n).toEqual({ ...toIslandNotification({ seq: SEQ, who: "テスト", yen: 500, text: "ありがとう", at: 0 }), id: `island-replay-${SEQ}`, test: true });
     expect(isIslandTip(n)).toBe(true);
-    expect(n.id).not.toBe(island(500).id);
+    expect(n.id).not.toBe(toIslandNotification({ seq: SEQ, who: "テスト", yen: 500, text: "ありがとう", at: 0 }).id);
     for (const kind of ["superchat", "donation"]) {
       const m = now(await read(said(kind)));
       expect(isIslandTip(m)).toBe(false);

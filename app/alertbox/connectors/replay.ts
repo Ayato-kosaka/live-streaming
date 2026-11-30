@@ -1,7 +1,7 @@
 // 机の「もう一度出す」（`POST /fund/replay` → `GET /alertbox/{合言葉}/replay`）で拾った1件を、アラートの通知に組む（#1516）
 
 import type { AlertboxReplay } from "../api.utils";
-import type { NotificationData } from "../types";
+import type { DonationNotification, SuperChatNotification } from "../types";
 import { toIslandNotification } from "./IslandTipConnector";
 import { ISLAND_ID_PREFIX } from "./sources";
 
@@ -17,9 +17,12 @@ import { ISLAND_ID_PREFIX } from "./sources";
  * もう一度出すたびに貯金箱が伸びる（`index.tsx` の説明）
  * @param {number} seq 口が付けた印（サーバーの時刻）
  * @param {NonNullable<AlertboxReplay["show"]>} show 口が台帳から組んだ名前・額・本文
- * @return {NotificationData} 列に積む通知
+ * @return {DonationNotification | SuperChatNotification} 列に積む通知（`id` を持つ2つのどちらか）
  */
-export function toReplayNotification(seq: number, show: NonNullable<AlertboxReplay["show"]>): NotificationData {
+export function toReplayNotification(
+  seq: number,
+  show: NonNullable<AlertboxReplay["show"]>
+): DonationNotification | SuperChatNotification {
   if (show.kind === "island")
     return {
       ...toIslandNotification({ seq, who: show.who, yen: show.yen, text: show.text, at: 0 }),
