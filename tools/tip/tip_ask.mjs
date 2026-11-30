@@ -178,8 +178,9 @@ export async function leftOf(db, who) {
  *
  * `io` が渡すもの:
  * - `ready()` … 試しの人・ブラウザ・札を用意する（偽の口では何もしない）
- * - `send(text)` … 面から非公開で1通送る → `{status, id, body, signed, done, posts}`
- *   （`body` は面が送った体。`signed` は Authorization を付けて送ったか。`posts` は付箋の口へ送った回数）
+ * - `send(text)` … 面から非公開で1通送る → `{status, json, id, body, signed, locked, done, posts}`
+ *   （`body` は面が送った体。`signed` は Authorization を付けて送ったか。`locked` は名前の欄が「◯◯ として送ります」だったか。
+ *   `posts` は付箋の口へ送った回数）
  * - `api(method, path, body, who)` … 口を1回叩く。`who` は `"anon"`・`"tester"`・`"owner"` → `{status, body}`
  * - `cid` … 口を直に叩くときの端末ID（試しの頭）
  * - `who()` … 置き場で引く試しの人（`{uid, cids, days}`。面が送った端末IDも入れる）
@@ -213,7 +214,8 @@ export async function askRun(io, say = () => {}) {
       b ? b.theme === "tip" && b.private === true && b.hp === "" && Number(b.t) >= 2000 && !b.link && !b.image && s.signed === true : false,
       b
         ? `お題 ${b.theme === "tip" ? "tip" : "違う"}・private ${b.private === true}・罠 ${b.hp === "" ? "空" : "字あり"}・` +
-            `開いてから ${Math.floor((Number(b.t) || 0) / 1000)}秒台・ログイン ${s.signed ? "あり" : "なし"}`
+            `開いてから ${Math.floor((Number(b.t) || 0) / 1000)}秒台・ログイン ${s.signed ? "あり" : "なし"}` +
+            `（名前の欄 ${s.locked ? "「として送ります」" : "打つ欄"}）`
         : "面が付箋の口へ送っていない"
     );
     row(
@@ -366,8 +368,9 @@ async function sendOnPage(page, SITE, text) {
   } catch {
     body = null;
   }
-  const signed = /^Bearer .+/.test((await req.allHeaders().catch(() => ({})))?.authorization ?? "") && locked;
-  return { status: r.status(), json, id: typeof json?.note?.id === "string" ? json.note.id : null, body, signed, done, posts: posts.length };
+  /* ログインして送ったかは、口へ渡した合言葉で見る（名前の欄の形は表に添えるだけ） */
+  const signed = /^Bearer .+/.test((await req.allHeaders().catch(() => ({})))?.authorization ?? "");
+  return { status: r.status(), json, id: typeof json?.note?.id === "string" ? json.note.id : null, body, signed, locked, done, posts: posts.length };
 }
 
 async function main() {

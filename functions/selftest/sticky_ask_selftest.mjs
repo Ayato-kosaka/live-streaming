@@ -748,7 +748,7 @@ console.log("\n## 14. 本番の確かめの道具（tools/tip/tip_ask.mjs）を�
     send: async (text) => {
       const body = {theme: "tip", text, private: true, hp: "", t: 3000, cid: pageCid};
       const r = await call("POST", "/stickies", body, "tok-ask");
-      return {status: r.code, json: r.body, id: r.body?.note?.id ?? null, body, signed: true, done: r.code === 200, posts: 1};
+      return {status: r.code, json: r.body, id: r.body?.note?.id ?? null, body, signed: true, locked: true, done: r.code === 200, posts: 1};
     },
     api: async (method, path, body, who) => {
       const r = await call(method, path, body, TOK[who]);
