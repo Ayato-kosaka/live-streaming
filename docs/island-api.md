@@ -941,7 +941,8 @@ node functions/selftest/api_trust_selftest.mjs
 ## 13. 島で受ける投げ銭（`/tip/*`。決定の記録 0017・#1405）
 
 **名前**（決定の記録 0024）: 面（`/tip`）は「あやと配信の応援所」、投げ銭の呼び名は「ちゅ～る」（**1円＝1ちゅ～る**）、掛け声は「ないちゅ～る👏👏👏」。
-視聴者さんに見える字は、サイトは `site/content/tip.ts`、Functions は `functions/src/tip.ts` の `TIP_NAME`・`TIP_PLACE`・`TIP_CHEER` から引く
+視聴者さんに見える字は、サイトと配信のアラート（`app/alertbox`。書き出しが同じファイルを読み込む。決定の記録 0033）は `site/content/tip.ts`、
+Functions は `functions/src/tip.ts` の `TIP_NAME`・`TIP_PLACE`・`TIP_CHEER` から引く
 （2か所が同じ字かは `functions/selftest/tip_selftest.mjs` の 3b）。道・口・表・コードの名前は「tip」のまま。
 
 | メソッド | パス | 誰が | 何を |
@@ -1168,6 +1169,23 @@ node functions/selftest/api_trust_selftest.mjs
 
 アラート画面は `islandAlertFeed/{合言葉}` を Firestore のリアルタイム購読で直に読む（約1秒）。
 口を何秒かおきに読む形にしないのは、あやとが「12秒では遅い」と退けたから（決定の記録 0017）。
+
+### 配信のアラートの字（決定の記録 0033）
+
+**島の投げ銭だけ、額の後ろを呼び名にする。** スパチャと Doneru は円のまま。
+
+| 出どころ | 名前の札の2行目（¥1,000 のとき） |
+| --- | --- |
+| 島の投げ銭 | `1,000ちゅ～る ありやとう！！`（数は `islandAlertFeed` の `yen`。1円＝1ちゅ～る） |
+| スパチャ | `1,000円 ありやとう！！`（通貨の字。JPY は「円」） |
+| Doneru | `1,000円 ありやとう！！` |
+
+- 3桁の区切りは、どの出どころも同じ形（`1,000`・`10,000`）
+- 呼び名は `site/content/tip.ts` の `TIP_NAME` を、アラートの書き出しがそのまま読み込む。**アラートの中に字で写さない**
+- 島の投げ銭かどうかは、つなぎ口（`app/alertbox/connectors/IslandTipConnector.ts`）が付けた通知の `id` の頭 `island-` だけで見る（`connectors/sources.ts` の `isIslandTip`）。通知に出どころの欄は無い
+- 机の「もう一度出す」で出した島の1件は、口（`GET /alertbox/{合言葉}/replay`）が出どころを返さないので、円で出る（#1516）
+- 確かめは `app/alertbox/__tests__/islandUnit.test.ts`（3つの出どころ・分けを外した写しの対照・字を写していないこと）と、
+  投げ銭アラートの確かめ（`.github/workflows/alert_check.yml`）の字の切れの行（長い組を島の投げ銭で撮る）・島とスパチャの見比べ（`from-<テーマ>.png`）
 
 ### 本番で通して確かめる
 

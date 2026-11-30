@@ -44,7 +44,7 @@ import { RichText } from "./season/plate/RichText";
 import type { PlateStyle } from "./themes";
 import { CharBox } from "./season/plate/CharBox";
 import { CharFit } from "./components/CharFit";
-import { splitPlateText } from "./season/plate/plateText";
+import { amountUnit, splitPlateText } from "./season/plate/plateText";
 import {
   describeNickname,
   matchViewerByNickname,
@@ -53,6 +53,7 @@ import {
 import { speak } from "./tts.utils";
 import { getMainTextStyle, getSubMessageStyle } from "./styles.utils";
 import { DoneruConnector, IslandTipConnector, YouTubeConnector } from "./connectors";
+import { toIslandNotification } from "./connectors/IslandTipConnector";
 /* 出どころの読み方（既定は どねる・YouTube・島 の3つ。`connectors/sources.ts`） */
 import { parseSourceParam } from "./connectors/sources";
 import {
@@ -198,6 +199,19 @@ function previewMode(raw: string | string[] | undefined): "alert" | "bank" | nul
   return null;
 }
 
+/**
+ * 試し表示の投げ銭1件。`from` で出どころを選ぶ（額の後ろの字の分かれを撮るため。決定の記録 0033）:
+ * `island` は島の投げ銭（つなぎ口と同じ `toIslandNotification` で組む）、`youtube` はスパチャ（JPY のときの形。
+ * `YouTubeConnector.ts`）、ほかは Doneru の投げ銭。どれも `test: true`（台帳へ書き戻させない）
+ */
+function previewTip(from: string, amount: number, nickname: string, message: string): NotificationData {
+  if (from === "island")
+    return { ...toIslandNotification({ seq: 1, who: nickname, yen: amount, text: message, at: 0 }), test: true };
+  if (from === "youtube")
+    return { id: `preview-${amount}`, type: "superchat", amount, currency: "円", jpy: amount, message, nickname, test: true };
+  return { id: `preview-${amount}`, type: "donation", amount, assetID: null, message, messageType: 1, nickname, test: true };
+}
+
 /** URL の数。読めなければ既定値 */
 function numParam(raw: string | string[] | undefined, fallback: number): number {
   const v = Number(Array.isArray(raw) ? raw[0] : raw);
@@ -228,6 +242,8 @@ export default function AlertBox() {
     /** 試し表示で、その名前の人が動画（URL）・絵文字を持っていることにする */
     video?: string;
     emoji?: string;
+    /** 試し表示の投げ銭の出どころ（`island`・`youtube`。無ければ Doneru）。額の後ろの字の分かれを撮るため（`previewTip`） */
+    from?: string;
     /** 試し表示で、面を開いてから偽の投げ銭を出すまでの秒（段の絵を落とし終えたあとを測るため） */
     at?: string;
   }>();
@@ -461,18 +477,10 @@ export default function AlertBox() {
         /* 本番と同じく、投げ銭を受けた時点で貯金箱の額に足す（`handleNotification`）。アラートが明けて
            貯金箱が出直すと、前の額から今の額まで上がる（ちゅ～るが飛んでピポが受け取る。#1478）のを、試し表示でも撮れるように */
         setGoal((g) => (g ? { ...g, currentAmount: g.currentAmount + amount } : g));
+        const from = String((Array.isArray(params.from) ? params.from[0] : params.from) ?? "");
         setNotificationQueue((q) => [
           ...q,
-          {
-            id: `preview-${amount}`,
-            type: "donation",
-            amount,
-            assetID: null,
-            message: typeof params.msg === "string" ? params.msg : "これは試し表示です",
-            messageType: 1,
-            nickname,
-            test: true,
-          },
+          previewTip(from, amount, nickname, typeof params.msg === "string" ? params.msg : "これは試し表示です"),
         ]);
       };
       timer = setTimeout(fire, Math.max(800, at));
@@ -1462,10 +1470,8 @@ export default function AlertBox() {
                     lines={splitPlateText(mainTextTemplate, {
                       name: notification.nickname,
                       amount: notification.amount,
-                      unit:
-                        notification.type === "superchat"
-                          ? notification.currency
-                          : "円",
+                      // 島の投げ銭だけ呼び名（ちゅ～る）。スパチャは通貨、Doneru は円（決定の記録 0033）
+                      unit: amountUnit(notification),
                     })}
                     message={notification.message}
                     W={winW}
