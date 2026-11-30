@@ -26,6 +26,7 @@
 - **MR-2** 配信日の境目は 6:00 JST。0時をまたいだ続きの枠は前の日に数える。
 - **MR-3** 出席の日数・分母・皆勤・連続月数・はじめましての人数・しゃべった人数・枠の数は、`site/content/months.ts`（`/months/<年-月>`）の値をそのまま使う。授賞式の側で数え直さない。
 - **MR-4** 投げ銭の順位と額は `python/admin/monthly_tips_run.py`（Actions）が出したものをそのまま使う。額は貢献額。実額を出さない。
+- **MR-4a** Doneru が期間の終わりの翌日まで入っていないときは、投げ銭を数えない。入っているかは Firestore `islandDoneruHealth/last` の `okDay`（Doneru のぶんが最後に BigQuery へ入った日本時間の日）で見て、`okDay` が期間の終わりの日以前なら数えない。札が無い・読めないときも数えない。`monthly_tips_run.py` の `doneru_gate()` が `::error::` で止め（卓上カレンダーの `calendar_top.py` も同じ関所を通る）、`python/admin/monthly_tips_run_selftest.py` が見張る。配信の前の下見だけは `{"doneru_stale_ok": true}` で数えてよい。下見の順位は授賞式に使わない。
 - **MR-5** 個人ごとのコメント数を画面に出さない。コメント数で賞を作らない。
 
 ## 3. 画面の形

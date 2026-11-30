@@ -34,7 +34,7 @@ python3 python/buzzwords.py --from <期間の頭> --to <期間の尻> # 流行�
 | 材料 | 取り方 |
 | --- | --- |
 | 出席・皆勤・オープニングの4つの数 | `python3 tools/monthly_review/kinkin_from_months.py YYYY-MM`（`months.ts` から。皆勤の人のひとことは `content.json` の `kinkinWords`） |
-| 投げ銭 | `run_admin_script.yml` を `script=monthly_tips_run`, `args={"from":..,"to":..}` で回し、ログの JSON を `tools/monthly_review/YYYY-MM.tips.json` に置く |
+| 投げ銭 | `run_admin_script.yml` を `script=monthly_tips_run`, `args={"from":..,"to":..}` で回し、ログの JSON を `tools/monthly_review/YYYY-MM.tips.json` に置く。**`::error::` で赤く止まったら Doneru が期間の終わりの翌日まで入っていない**（MR-4a）: 「◯日までしか入っていません」なら `/doneru-cookie` で取り込みを戻し、`Fetch Doneru Donations` が通ってから回し直す。「読めません」なら同じワークフローの最後の step（`doneru_health`）を見る。下見だけ `"doneru_stale_ok": true`（`::warning::` で続く。その順位は使わない） |
 | 付箋（MR-19） | Firestore `islandNotes`。`run_admin_script.yml` の読み取りで取る |
 | カードの写真（MR-14・15） | Firestore `islandStreamEventImage`（`role: card`、`day` が期間内）と Cloud Storage。横 900px の JPEG にして `tools/monthly_review/YYYY-MM/cards/` に置く |
 | 中身を選ぶ材料 | 目次 `streams/YYYY/MM.md` → 議事録 `streams/YYYY/MM/<stem>.md` → 必要なときだけ `*.chat.txt`・字幕 |
