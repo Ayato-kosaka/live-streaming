@@ -1,0 +1,548 @@
+{
+  "site": "https://ayato-arigato.com",
+  "code": 0,
+  "stopped": null,
+  "line": {
+    "signedOut": true,
+    "help": true,
+    "inappFirst": true
+  },
+  "rows": [
+    {
+      "tag": "iphone",
+      "name": "iPhone の Safari",
+      "outcome": "done",
+      "views": [
+        "checking",
+        "recorded"
+      ],
+      "currency": "円を選んだ",
+      "veil": [
+        5,
+        5
+      ],
+      "video": {
+        "file": "device-iphone.mp4",
+        "seconds": 47.7,
+        "bytes": 1620446,
+        "size": "540×1080",
+        "caps": [
+          {
+            "cap": "応援所を開く（ログインしたあと）",
+            "from": 0,
+            "to": 1.95
+          },
+          {
+            "cap": "① 応援する金額を選ぶ",
+            "from": 1.95,
+            "to": 6.24
+          },
+          {
+            "cap": "② あやとへのメッセージを書く（書かなくても送れます）",
+            "from": 6.24,
+            "to": 10.51
+          },
+          {
+            "cap": "③「内容を確認する」を押す（まだお支払いはされません）",
+            "from": 10.51,
+            "to": 12.77
+          },
+          {
+            "cap": "④ 内容をたしかめて「500円を払う」を押す",
+            "from": 12.77,
+            "to": 20.81
+          },
+          {
+            "cap": "⑤ Stripe の画面でカードを入れて「支払う」を押す（欄は塗ってあります）",
+            "from": 20.81,
+            "to": 37.42
+          },
+          {
+            "cap": "⑥ 応援所にもどって、お届けを待つ（もう一度払わない）",
+            "from": 37.42,
+            "to": 42.71
+          },
+          {
+            "cap": "「ちゅ～るが届きました！」が出たら完了。画面を閉じても大丈夫",
+            "from": 42.71,
+            "to": 47.71
+          }
+        ],
+        "stills": [
+          {
+            "file": "device-iphone-1-form.png",
+            "key": "1-form",
+            "sec": 6.74
+          },
+          {
+            "file": "device-iphone-2-check.png",
+            "key": "2-check",
+            "sec": 15.27
+          },
+          {
+            "file": "device-iphone-3-stripe.png",
+            "key": "3-stripe",
+            "sec": 37.02
+          },
+          {
+            "file": "device-iphone-4-recorded.png",
+            "key": "4-recorded",
+            "sec": 44.71
+          }
+        ],
+        "poster": {
+          "file": "device-iphone.webp",
+          "sec": 2.55,
+          "bytes": 35666
+        },
+        "band": {
+          "label": {
+            "lines": 1,
+            "size": 16
+          },
+          "caps": 27,
+          "planned": 518,
+          "right": 518,
+          "bottom": 109,
+          "frames": 8,
+          "unread": 0
+        }
+      }
+    },
+    {
+      "tag": "android",
+      "name": "Android の Chrome",
+      "outcome": "done",
+      "views": [
+        "checking",
+        "recorded"
+      ],
+      "currency": "円を選んだ",
+      "veil": [
+        5,
+        5
+      ],
+      "video": {
+        "file": "device-android.mp4",
+        "seconds": 46.3,
+        "bytes": 1687755,
+        "size": "540×1260",
+        "caps": [
+          {
+            "cap": "応援所を開く（ログインしたあと）",
+            "from": 0,
+            "to": 0.94
+          },
+          {
+            "cap": "① 応援する金額を選ぶ",
+            "from": 0.94,
+            "to": 5.22
+          },
+          {
+            "cap": "② あやとへのメッセージを書く（書かなくても送れます）",
+            "from": 5.22,
+            "to": 9.49
+          },
+          {
+            "cap": "③「内容を確認する」を押す（まだお支払いはされません）",
+            "from": 9.49,
+            "to": 11.75
+          },
+          {
+            "cap": "④ 内容をたしかめて「500円を払う」を押す",
+            "from": 11.75,
+            "to": 19.71
+          },
+          {
+            "cap": "⑤ Stripe の画面でカードを入れて「支払う」を押す（欄は塗ってあります）",
+            "from": 19.71,
+            "to": 36.17
+          },
+          {
+            "cap": "⑥ 応援所にもどって、お届けを待つ（もう一度払わない）",
+            "from": 36.17,
+            "to": 41.32
+          },
+          {
+            "cap": "「ちゅ～るが届きました！」が出たら完了。画面を閉じても大丈夫",
+            "from": 41.32,
+            "to": 46.32
+          }
+        ],
+        "stills": [
+          {
+            "file": "device-android-1-form.png",
+            "key": "1-form",
+            "sec": 5.72
+          },
+          {
+            "file": "device-android-2-check.png",
+            "key": "2-check",
+            "sec": 14.25
+          },
+          {
+            "file": "device-android-3-stripe.png",
+            "key": "3-stripe",
+            "sec": 35.77
+          },
+          {
+            "file": "device-android-4-recorded.png",
+            "key": "4-recorded",
+            "sec": 43.32
+          }
+        ],
+        "poster": {
+          "file": "device-android.webp",
+          "sec": 1.54,
+          "bytes": 43628
+        },
+        "band": {
+          "label": {
+            "lines": 1,
+            "size": 16
+          },
+          "caps": 27,
+          "planned": 518,
+          "right": 518,
+          "bottom": 109,
+          "frames": 8,
+          "unread": 0
+        }
+      }
+    },
+    {
+      "tag": "line",
+      "name": "LINE の中のブラウザ",
+      "outcome": "done",
+      "views": [
+        "checking",
+        "recorded"
+      ],
+      "currency": "円を選んだ",
+      "veil": [
+        5,
+        5
+      ],
+      "video": {
+        "file": "device-line.mp4",
+        "seconds": 46.1,
+        "bytes": 1487205,
+        "size": "540×1018",
+        "caps": [
+          {
+            "cap": "応援所を開く（ログインしたあと）",
+            "from": 0,
+            "to": 0.93
+          },
+          {
+            "cap": "① 応援する金額を選ぶ",
+            "from": 0.93,
+            "to": 5.2
+          },
+          {
+            "cap": "② あやとへのメッセージを書く（書かなくても送れます）",
+            "from": 5.2,
+            "to": 9.47
+          },
+          {
+            "cap": "③「内容を確認する」を押す（まだお支払いはされません）",
+            "from": 9.47,
+            "to": 11.72
+          },
+          {
+            "cap": "④ 内容をたしかめて「500円を払う」を押す",
+            "from": 11.72,
+            "to": 19.74
+          },
+          {
+            "cap": "⑤ Stripe の画面でカードを入れて「支払う」を押す（欄は塗ってあります）",
+            "from": 19.74,
+            "to": 35.95
+          },
+          {
+            "cap": "⑥ 応援所にもどって、お届けを待つ（もう一度払わない）",
+            "from": 35.95,
+            "to": 41.13
+          },
+          {
+            "cap": "「ちゅ～るが届きました！」が出たら完了。画面を閉じても大丈夫",
+            "from": 41.13,
+            "to": 46.13
+          }
+        ],
+        "stills": [
+          {
+            "file": "device-line-1-form.png",
+            "key": "1-form",
+            "sec": 5.7
+          },
+          {
+            "file": "device-line-2-check.png",
+            "key": "2-check",
+            "sec": 14.22
+          },
+          {
+            "file": "device-line-3-stripe.png",
+            "key": "3-stripe",
+            "sec": 35.55
+          },
+          {
+            "file": "device-line-4-recorded.png",
+            "key": "4-recorded",
+            "sec": 43.13
+          }
+        ],
+        "poster": {
+          "file": "device-line.webp",
+          "sec": 1.53,
+          "bytes": 33148
+        },
+        "band": {
+          "label": {
+            "lines": 1,
+            "size": 16
+          },
+          "caps": 27,
+          "planned": 518,
+          "right": 518,
+          "bottom": 109,
+          "frames": 8,
+          "unread": 0
+        }
+      }
+    },
+    {
+      "tag": "pc",
+      "name": "パソコンの Chrome",
+      "outcome": "done",
+      "views": [
+        "checking",
+        "recorded"
+      ],
+      "currency": "円を選んだ",
+      "veil": [
+        5,
+        5
+      ],
+      "video": {
+        "file": "device-pc.mp4",
+        "seconds": 46.9,
+        "bytes": 1487060,
+        "size": "1280×930",
+        "caps": [
+          {
+            "cap": "応援所を開く（ログインしたあと）",
+            "from": 0,
+            "to": 1.01
+          },
+          {
+            "cap": "① 応援する金額を選ぶ",
+            "from": 1.01,
+            "to": 5.27
+          },
+          {
+            "cap": "② あやとへのメッセージを書く（書かなくても送れます）",
+            "from": 5.27,
+            "to": 9.54
+          },
+          {
+            "cap": "③「内容を確認する」を押す（まだお支払いはされません）",
+            "from": 9.54,
+            "to": 11.8
+          },
+          {
+            "cap": "④ 内容をたしかめて「500円を払う」を押す",
+            "from": 11.8,
+            "to": 19.78
+          },
+          {
+            "cap": "⑤ Stripe の画面でカードを入れて「支払う」を押す（欄は塗ってあります）",
+            "from": 19.78,
+            "to": 36.69
+          },
+          {
+            "cap": "⑥ 応援所にもどって、お届けを待つ（もう一度払わない）",
+            "from": 36.69,
+            "to": 41.95
+          },
+          {
+            "cap": "「ちゅ～るが届きました！」が出たら完了。画面を閉じても大丈夫",
+            "from": 41.95,
+            "to": 46.95
+          }
+        ],
+        "stills": [
+          {
+            "file": "device-pc-1-form.png",
+            "key": "1-form",
+            "sec": 5.77
+          },
+          {
+            "file": "device-pc-2-check.png",
+            "key": "2-check",
+            "sec": 14.3
+          },
+          {
+            "file": "device-pc-3-stripe.png",
+            "key": "3-stripe",
+            "sec": 36.29
+          },
+          {
+            "file": "device-pc-4-recorded.png",
+            "key": "4-recorded",
+            "sec": 43.95
+          }
+        ],
+        "poster": {
+          "file": "device-pc.webp",
+          "sec": 1.61,
+          "bytes": 49180
+        },
+        "band": {
+          "label": {
+            "lines": 1,
+            "size": 19
+          },
+          "caps": 32,
+          "planned": 609,
+          "right": 609,
+          "bottom": 121,
+          "frames": 8,
+          "unread": 0
+        }
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "iPhone の Safari: 払って「届きました」まで",
+      "ok": true,
+      "detail": "done・紙 checking→recorded"
+    },
+    {
+      "name": "iPhone の Safari: islandSiteTips が livemode: false・額 500",
+      "ok": true,
+      "detail": "livemode false・額 合う・paid"
+    },
+    {
+      "name": "iPhone の Safari: 支払いの画面の値のある欄が塗られている",
+      "ok": true,
+      "detail": "値のある欄 5・板 5"
+    },
+    {
+      "name": "iPhone の Safari: 動画が書けた",
+      "ok": true,
+      "detail": "47.7秒・1.5MB・540×1080"
+    },
+    {
+      "name": "iPhone の Safari: 帯の字が幅 540 の中（書き出した動画で測る）",
+      "ok": true,
+      "detail": "1行目 1行・16px・字幕 27px・右端 518/529（見込み 518）・下端 109/160・8コマ"
+    },
+    {
+      "name": "Android の Chrome: 払って「届きました」まで",
+      "ok": true,
+      "detail": "done・紙 checking→recorded"
+    },
+    {
+      "name": "Android の Chrome: islandSiteTips が livemode: false・額 500",
+      "ok": true,
+      "detail": "livemode false・額 合う・paid"
+    },
+    {
+      "name": "Android の Chrome: 支払いの画面の値のある欄が塗られている",
+      "ok": true,
+      "detail": "値のある欄 5・板 5"
+    },
+    {
+      "name": "Android の Chrome: 動画が書けた",
+      "ok": true,
+      "detail": "46.3秒・1.6MB・540×1260"
+    },
+    {
+      "name": "Android の Chrome: 帯の字が幅 540 の中（書き出した動画で測る）",
+      "ok": true,
+      "detail": "1行目 1行・16px・字幕 27px・右端 518/529（見込み 518）・下端 109/160・8コマ"
+    },
+    {
+      "name": "LINE の中のブラウザ: 払って「届きました」まで",
+      "ok": true,
+      "detail": "done・紙 checking→recorded"
+    },
+    {
+      "name": "LINE の中のブラウザ: islandSiteTips が livemode: false・額 500",
+      "ok": true,
+      "detail": "livemode false・額 合う・paid"
+    },
+    {
+      "name": "LINE の中のブラウザ: 支払いの画面の値のある欄が塗られている",
+      "ok": true,
+      "detail": "値のある欄 5・板 5"
+    },
+    {
+      "name": "LINE の中のブラウザ: 動画が書けた",
+      "ok": true,
+      "detail": "46.1秒・1.4MB・540×1018"
+    },
+    {
+      "name": "LINE の中のブラウザ: 帯の字が幅 540 の中（書き出した動画で測る）",
+      "ok": true,
+      "detail": "1行目 1行・16px・字幕 27px・右端 518/529（見込み 518）・下端 109/160・8コマ"
+    },
+    {
+      "name": "パソコンの Chrome: 払って「届きました」まで",
+      "ok": true,
+      "detail": "done・紙 checking→recorded"
+    },
+    {
+      "name": "パソコンの Chrome: islandSiteTips が livemode: false・額 500",
+      "ok": true,
+      "detail": "livemode false・額 合う・paid"
+    },
+    {
+      "name": "パソコンの Chrome: 支払いの画面の値のある欄が塗られている",
+      "ok": true,
+      "detail": "値のある欄 5・板 5"
+    },
+    {
+      "name": "パソコンの Chrome: 動画が書けた",
+      "ok": true,
+      "detail": "46.9秒・1.4MB・1280×930"
+    },
+    {
+      "name": "パソコンの Chrome: 帯の字が幅 1280 の中（書き出した動画で測る）",
+      "ok": true,
+      "detail": "1行目 1行・19px・字幕 32px・右端 609/1269（見込み 609）・下端 121/130・8コマ"
+    },
+    {
+      "name": "LINE: ログインする前の面と「困ったときはこちら」を撮れた",
+      "ok": true,
+      "detail": "{\"signedOut\":true,\"help\":true,\"inappFirst\":true}"
+    },
+    {
+      "name": "本番の豚（fund.box.island）が動かない",
+      "ok": true,
+      "detail": "同じ"
+    },
+    {
+      "name": "台帳 islandTips に入らない",
+      "ok": true,
+      "detail": "1749→1749件"
+    },
+    {
+      "name": "本番の支払い（livemode: true）が増えない",
+      "ok": true,
+      "detail": "0→0件"
+    },
+    {
+      "name": "本番のアラートの1枚が動かない",
+      "ok": true,
+      "detail": "比べた"
+    },
+    {
+      "name": "試しの人が残っていない",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
