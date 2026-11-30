@@ -946,6 +946,13 @@ node functions/selftest/api_trust_selftest.mjs
 Functions は `functions/src/tip.ts` の `TIP_NAME`・`TIP_PLACE`・`TIP_CHEER` から引く
 （2か所が同じ字かは `functions/selftest/tip_selftest.mjs` の 3b）。道・口・表・コードの名前は「tip」のまま。
 
+**公開のしかた**（決定の記録 0035）: `/tip` は直に開けば使える。**島の面・フッター・「Doneru で応援する」・サイトの地図からリンクせず、
+検索にも出さない**（`robots: noindex, nofollow`）。道をつなぐのは、Google の審査（#147）が通ってログインで警告が出なくなってから。
+PayPay の承認は待たない（承認が出た日に、支払い方法の設定で足す。決定の記録 0025）。
+
+**配信エフェクト**（決定の記録 0036）: 段ごとのエフェクトは**島の応援（通知の `id` の頭が `island-`）にだけ**出し、スパチャと Doneru には出さない。
+どの演出になるかは額の段で決まり、見る人が選ぶ仕組みは持たない。段ごとの中身は #1481 で決める（まだ本番に無い）。
+
 | メソッド | パス | 誰が | 何を |
 | --- | --- | --- | --- |
 | `POST` | `/tip/checkout` | ログイン済みで、**YouTube のチャンネルを結んだ人だけ** | Stripe の支払い画面（Checkout Session）を作り、その URL を返す |
