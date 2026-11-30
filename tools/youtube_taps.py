@@ -126,7 +126,7 @@ def take(keys: list, dry: bool) -> int:
         print("%s … %d タップ（%d本を合算）" % (k, got["taps"], len(got["parts"])))
     save(months)
     print("台帳を書きました: python/data/monthly_taps.json")
-    print("**焼き直しを忘れない**: python3 python/build_monthly.py --build")
+    print("**焼き直しを忘れない**: マージのあと Actions の rebake.yml を scripts=build_monthly・dry_run=false・deploy=true で回す（build_monthly は BigQuery を読むので作業箱では回らない）")
     return 1 if bad else 0
 
 
