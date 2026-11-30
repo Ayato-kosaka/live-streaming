@@ -1026,16 +1026,17 @@ export async function replayFor(key: string, now: number): Promise<Json> {
   const v = snap.data() ?? {};
   const seq = Number(v.seq) || 0;
   if (!seq || now - seq > REPLAY_FRESH_MS) return {seq: 0};
+  /* 島の投げ銭は `island` のまま返す（決定の記録 0034・#1516）。配信は
+     つなぎ口と同じ `island-` の頭の通知で組み、**額を呼び名で出す**
+     （`app/alertbox/connectors/replay.ts`）。描きかたは Doneru の donation と
+     同じ形・同じ7段のまま（`toIslandNotification`。あやとの決め）。
+     `donation` に丸めると、2回目だけ「1,000円」で出る */
+  const kind = v.kind === "island" || v.kind === "donation" ?
+    v.kind : "superchat";
   return {
     seq,
     show: {
-      /* 島の投げ銭は、配信では **Doneru の donation と同じ形**で出す
-         （`app/alertbox/connectors/IslandTipConnector.ts` の
-         `toIslandNotification`。あやとの決め「同じ描きかた・同じ7段」）。
-         もう一度出すときも同じ形にしないと、2回目だけスパチャの絵で出る */
-      kind: v.kind === "donation" || v.kind === "island" ?
-        "donation" :
-        "superchat",
+      kind,
       yen: Number(v.yen) || 0,
       who: typeof v.who === "string" ? v.who : "",
       text: typeof v.text === "string" ? v.text : "",

@@ -1122,7 +1122,7 @@ console.log("\n# 14. 島の投げ銭も履歴に出る（本番で、いまも p
     many.join(","));
 }
 
-console.log("\n# 15. 島の投げ銭も、もう一度出せる（配信では Doneru と同じ形）");
+console.log("\n# 15. 島の投げ銭も、もう一度出せる（配信では島の1件として出る）");
 {
   const s = scenario(seedIsland());
   const r = await s.call("POST", "/fund/replay",
@@ -1134,10 +1134,23 @@ console.log("\n# 15. 島の投げ銭も、もう一度出せる（配信では D
     JSON.stringify(r.body?.shown));
   const seq = s.store.islandFundReplay["a".repeat(32)]?.seq ?? 0;
   const got = await s.mod.replayFor("a".repeat(32), seq + 1000);
-  check("島の1件は、配信では Doneru と同じ形で出る",
-    got.show?.kind === "donation" && got.show?.who === "かえで" &&
+  /* 配信は `island` を受けて `island-` の頭の通知で組み、額を呼び名で出す
+     （`app/alertbox/connectors/replay.ts`。決定の記録 0034・#1516）。
+     `donation` に丸めると、2回目だけ円で出る */
+  check("島の1件は、配信へ島の1件として返る（`kind: island`）",
+    got.show?.kind === "island" && got.show?.who === "かえで" &&
     got.show?.yen === 1200,
     JSON.stringify(got));
+  const kinds = [];
+  for (const [kind, id] of [["superchat", "AAAAAAAAAAAAAAAAAAAAAAAAAA"],
+    ["donation", "d0001"]]) {
+    const one = scenario(seedIsland());
+    await one.call("POST", "/fund/replay", {kind, id});
+    const q = one.store.islandFundReplay["a".repeat(32)]?.seq ?? 0;
+    kinds.push((await one.mod.replayFor("a".repeat(32), q + 1000)).show?.kind);
+  }
+  check("スパチャとドネは、今までどおりの種類で返る",
+    kinds.join(",") === "superchat,donation", kinds.join(","));
   const again = await s.call("POST", "/fund/replay",
     {kind: "island", id: "cs_live_aaaa"});
   check("島の1件も、二度押しで二度出ない", again.body.already === true,
@@ -1210,6 +1223,12 @@ console.log("\n# 16. 内訳の5行目（島の投げ銭）。足し引きは「�
  * 対照が通ってしまう。
  */
 const BREAKS = [
+  [
+    "もう一度出す島の1件を donation に丸める（直す前の形。#1516）",
+    'v.kind === "island" || v.kind === "donation" ?',
+    'v.kind === "island" ? "donation" : v.kind === "donation" ?',
+    "島の1件は、配信へ島の1件として返る（`kind: island`）",
+  ],
   [
     "あやとかを見るのをやめる",
     "if (!(await deps.ownerUid(q.auth))) {",
