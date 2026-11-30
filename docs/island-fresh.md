@@ -65,6 +65,7 @@
 | `onThisDay.ts` | `build_on_this_day.py` | 配信が増える |
 | `cityStreams.ts` | `build_city_streams.py` | 配信が増える（街の一覧が増えるのは人待ち） |
 | `countryStats.ts` | `build_country_stats.py` | 配信が増える（国の一覧が増えるのは人待ち） |
+| `months.ts` | `build_monthly.py` | 配信と出席が増える（月が増えるのは人待ち。月末配信の日を `FINALS` に足す）／**投げ銭の順位は、授賞式の材料 `tools/monthly_review/<年-月>.tips.json` を月末配信の次の日の 0:00（JST）から読む**（人が別の場所へ置き直す手は要らない。`python/data/monthly_tips/<年-月>.json` が在ればそちらが先。どちらにも無い月は焼いてあるものを据え置く） |
 | `shorts.ts` | `build_shorts.py` | **あやとがショートを出す**（YouTube を読む。BigQuery ではない） |
 | `site.ts` の `STATS_FALLBACK` | `build_site_stats.py` | 配信・コメント・人が増える（**公開の口** `/island-api/state` を読む。BigQuery ではない） |
 | `characterBox.ts` | `tools/sprites/charbox.py` | **名簿に人が増える**（`build_residents` と同じ回で焼く。BigQuery ではなく**公開の口** `/island-api/characters` を読む） |

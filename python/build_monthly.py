@@ -48,23 +48,44 @@
 **月ごとの面に実額は1円も出さない**（`docs/island-money.md` 2章の例外）。
 ここに入るのも貢献額だけ。
 
-### 取り置きの無い月は、焼いてあるものを据え置く
+### 順位の JSON は、授賞式の材料をそのまま読む（読む順は2つ）
 
-`--tips` の置き場（既定 `python/data/monthly_tips`）は **git に入っていない。**
-`monthly_tips_run` が Actions のログに出した JSON を、人が手元へ置くだけのもの。
-だから**走者（`rebake.yml`）の手元には1枚も無い。**
+| 順 | 置き場 | git | 誰が置くか |
+| --- | --- | --- | --- |
+| 1 | `--tips`（既定 `python/data/monthly_tips/<年-月>.json`） | 置いた月だけ | 人が手元へ |
+| 2 | `tools/monthly_review/<年-月>.tips.json` | **入っている** | 月末配信の手順の2章（`/monthly-review`） |
 
+どちらも `monthly_tips_run` が同じ期間（`FINALS`。MR-1）で出した**同じ形の JSON**
+（`{period, total, rows:[{handle, display, yen, rank, icon}]}`）。授賞式の側は
+2章で必ず置くので、**月のページのために同じ JSON を別の場所へ置き直す手は要らない。**
+2026-11 はその1手が手順に無く、誰も置かないまま `/months/2026-11` の順位が 0 だった。
+1 が在ればそちらが先（数え直した値を手元で当てたいとき用）。`handle` は焼かない。
+
+**月の鍵は月末配信の日の月**（`FINALS` の行）。`2026-11` は 10/31〜11/27 で、
+JSON の `period` がその期間と1日でも違えば**焼かずに止まる**（`tips_of`）。
+前の月の JSON を取り違えて貼っても、黙って別の月の順位にならない。
+
+**2 は授賞式が済むまで読まない。** 材料は配信の前日に置くので、置いた晩に焼くと
+`/months` から順位が配信より先に見える。導線を止めている MR-31 と同じ日付
+（月末配信の次の日の 0:00 JST。`review_opens()`）で開ける。
+
+### どちらにも無い月は、焼いてあるものを据え置く
+
+1 は人が置いた月にしか無く、2 も材料を git に置き始める前の月には無い。
 ここが素直に「無ければ 0 件」と焼くと、毎晩の焼き直しに繋いだ瞬間に
 **9ヶ月ぶんの順位と貢献額がまるごと消えて master に入る。**
 縮みの関所（`rebake.yml` の「中の数が縮んでいないか」）は止めてくれるが、
 止まるのは commit だけで、**毎晩が赤になるだけ**で誰も得をしない。
 
-なので、**その月の JSON が無いときは、いま焼いてある `months.ts` の
+なので、**その月の JSON がどちらにも無いときは、いま焼いてある `months.ts` の
 `tipTotal` と `tips` をそのまま持ち越す。** 読むのは `ts_read`（自前の
 正規表現で TS を読まない）。持ち越した月は走らせたときにログへ名指しで出す。
 
 JSON が**在って中身が空**のときは持ち越さない。あれは「その月は0円だった」と
 人が決めた結果で、取り置きが無いのとは別のこと。
+
+この3つ（2 だけの月・どちらにも無い月・1 にも在る月）は
+`python/build_monthly_selftest.py` が見張る。
 
 ## タップ数
 
@@ -90,6 +111,9 @@ OUT_TS = ROOT / "site" / "content" / "months.ts"
 TAPS_JSON = ROOT / "python" / "data" / "monthly_taps.json"
 RESIDENTS_TS = ROOT / "site" / "content" / "residents.ts"
 PUBLIC_DIR = ROOT / "public"
+# 投げ銭の順位の置き場（読む順。頭の説明「読む順は2つ」）
+TIPS_DIR = ROOT / "python" / "data" / "monthly_tips"
+REVIEW_DIR = ROOT / "tools" / "monthly_review"
 
 PROJECT = "live-streaming-d3cac"
 DATASET = "youtube_chat"
@@ -290,6 +314,17 @@ def taps() -> dict:
 
 JST = dt.timezone(dt.timedelta(hours=9))
 
+
+def review_opens(final: str) -> dt.datetime:
+    """授賞式の答え（クイズ・順位）を島に出してよくなる時刻。
+
+    **月末配信の次の日の 0:00（JST）**（`docs/spec/monthly-review.md` MR-31）。
+    導線（`review_pages()`）と、授賞式の材料から読む順位（`tips_of()`）が
+    同じ1本を使う——片方だけ日付がずれると、ずれたほうから答えが先に見える。
+    """
+    return dt.datetime.fromisoformat(final).replace(tzinfo=JST) + dt.timedelta(days=1)
+
+
 def review_pages(now=None) -> set:
     """`public/` に置いてあって、**もう出してよい**振り返り資料（OBS のページ）の月。
 
@@ -309,26 +344,61 @@ def review_pages(now=None) -> set:
         final = finals.get(key)
         if final is None:
             continue
-        opens = dt.datetime.fromisoformat(final).replace(tzinfo=JST) + dt.timedelta(days=1)
-        if now >= opens:
+        if now >= review_opens(final):
             out.add(key)
     return out
 
 
-def tips_of(key: str, src_dir: Path):
+def tips_of(key: str, src_dir: Path, now=None, review_dir: Path = None):
     """その月の投げ銭ランキング（`monthly_tips_run` が出した JSON）。
 
-    **無いときは `None`。** 「0円だった月」（中身が空の JSON）と
+    読む順は **`src_dir/<月>.json` → `tools/monthly_review/<月>.tips.json`**
+    （頭の説明「読む順は2つ」）。2 つめは授賞式が済むまで読まない（`review_opens()`）。
+
+    **どちらにも無いときは `None`。** 「0円だった月」（中身が空の JSON）と
     「取り置きがそもそも渡っていない月」を分ける——前者は焼いてよく、
     後者は焼くと**前に焼いた順位が消える**（上の説明）。
 
+    **JSON の `period` が `FINALS` の期間と違えば止まる。** 鍵は月末配信の日の月で、
+    期間はその前の月末配信の日から（2026-11 は 10/31〜11/27）。取り違えた JSON を
+    黙って別の月の順位として焼かない。
+
+    Args:
+        key: 月（`2026-11`）
+        src_dir: `--tips` の置き場
+        now: 授賞式が済んだかを見る時刻（既定はいま。selftest が差し込む）
+        review_dir: 授賞式の材料の置き場（既定 `REVIEW_DIR`。selftest が差し込む）
+
     Returns:
-        `{"total", "rows"}`、または取り置きが無ければ `None`
+        `{"total", "rows", "src"}`（`rows` は `rank` `display` `yen` `icon` だけ。
+        `handle` は焼かないので持たない）、または取り置きが無ければ `None`
     """
-    f = src_dir / ("%s.json" % key)
-    if not f.exists():
-        return None
-    return json.loads(f.read_text(encoding="utf-8"))
+    now = now or dt.datetime.now(JST)
+    review_dir = REVIEW_DIR if review_dir is None else review_dir
+    p = {x["key"]: x for x in periods()}.get(key)
+    if p is None:
+        raise SystemExit("::error::%s は FINALS に無い月です" % key)
+    want = "%s〜%s" % (p["from"], p["to"])
+    tries = [src_dir / ("%s.json" % key)]
+    if now >= review_opens(p["final"]):
+        tries.append(review_dir / ("%s.tips.json" % key))
+    for f in tries:
+        if not f.exists():
+            continue
+        d = json.loads(f.read_text(encoding="utf-8"))
+        if d.get("period") != want:
+            raise SystemExit(
+                "::error::%s の期間が %s で、%s の期間（%s）と違います。"
+                "月の鍵は月末配信の日の月です（FINALS）。焼かずに止めました"
+                % (f, d.get("period"), key, want))
+        return {
+            "total": int(d["total"]),
+            "rows": [{"rank": int(x["rank"]), "display": x["display"],
+                      "yen": int(x["yen"]), "icon": x.get("icon")}
+                     for x in d.get("rows") or []],
+            "src": f,
+        }
+    return None
 
 
 def baked_tips() -> dict:
@@ -363,13 +433,22 @@ def ts(v) -> str:
     return json.dumps(v, ensure_ascii=False)
 
 
-def build(rows: list, tips_dir: Path) -> str:
-    """焼いた `months.ts` の中身を返す。"""
+def build(rows: list, tips_dir: Path, now=None) -> str:
+    """焼いた `months.ts` の中身を返す。
+
+    Args:
+        rows: BigQuery の行（`fetch()`）
+        tips_dir: `--tips` の置き場
+        now: 授賞式が済んだかを見る時刻（既定はいま。selftest が差し込む）
+    """
+    now = now or dt.datetime.now(JST)
     icon = icons_by_channel()
     tap = taps()
-    reviews = review_pages()
+    reviews = review_pages(now)
     prev = baked_tips()
     kept = []
+    from_review = []
+    not_yet = []
     body = []
     for r in rows:
         key = r["mk"]
@@ -390,16 +469,21 @@ def build(rows: list, tips_dir: Path) -> str:
             ic = icon.get(a["c"])
             attend.append("{n:%s,d:%d%s}" % (
                 ts(a["n"]), int(a["d"]), ",i:" + ts(ic) if ic else ""))
-        # **取り置きの無い月は、焼いてあるものを据え置く**（上の説明）。
-        # 走者の手元に `python/data/monthly_tips` は無いので、ここが
-        # 「無ければ0件」だと毎晩ぶんが順位をまるごと消しにかかる
-        src = tips_of(key, tips_dir)
+        # **どちらにも無い月は、焼いてあるものを据え置く**（上の説明）。
+        # 走者の手元の `python/data/monthly_tips` は人が置いた月だけで、
+        # 授賞式の材料も置き始める前の月には無い。ここが「無ければ0件」だと
+        # 毎晩ぶんが順位をまるごと消しにかかる
+        src = tips_of(key, tips_dir, now)
         if src is None:
             was = prev.get(key) or {"total": 0, "body": ""}
             tip_total, tips_body = was["total"], was["body"]
             if tip_total or tips_body:
                 kept.append(key)
+            if (REVIEW_DIR / ("%s.tips.json" % key)).exists():
+                not_yet.append(key)
         else:
+            if src["src"].parent == REVIEW_DIR:
+                from_review.append(key)
             tip_total = int(src["total"])
             tips_body = ", ".join(
                 "{r:%d,n:%s,y:%d%s}" % (
@@ -431,8 +515,13 @@ def build(rows: list, tips_dir: Path) -> str:
         )
     # **据え置いた月は黙らない。** 黙ると「焼いたのだから新しい」と読まれる
     if kept:
-        print("投げ銭の取り置き（%s）が無いので、焼いてあるものを据え置いた月: %s"
-              % (tips_dir, " ".join(kept)))
+        print("投げ銭の順位の JSON（%s・%s）が無いので、焼いてあるものを据え置いた月: %s"
+              % (tips_dir, REVIEW_DIR, " ".join(kept)))
+    if from_review:
+        print("投げ銭の順位を授賞式の材料（%s）から焼いた月: %s"
+              % (REVIEW_DIR, " ".join(from_review)))
+    if not_yet:
+        print("授賞式がまだなので、材料の順位をまだ焼かない月: %s" % " ".join(not_yet))
     # **新しい月が上。** 開いた人がまず見たいのは、いちばん近い月
     return HEADER + "\n".join(reversed(body)) + FOOTER
 
@@ -532,8 +621,8 @@ def main() -> None:
     ap.add_argument("--build", action="store_true")
     ap.add_argument("--sql", action="store_true", help="投げる SQL を出す")
     ap.add_argument("--src", help="BigQuery の代わりに読む取り置き（JSON）")
-    ap.add_argument("--tips", default=str(ROOT / "python" / "data" / "monthly_tips"),
-                    help="monthly_tips_run の出した JSON の置き場")
+    ap.add_argument("--tips", default=str(TIPS_DIR),
+                    help="monthly_tips_run の出した JSON の置き場（無い月は tools/monthly_review/<月>.tips.json）")
     a = ap.parse_args()
     if a.sql:
         print(sql())

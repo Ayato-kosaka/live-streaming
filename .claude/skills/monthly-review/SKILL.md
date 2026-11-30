@@ -78,6 +78,9 @@ python3 python/build_monthly.py --build            # /months に焼き直す
 
 台帳に仮の数を置かない。取れないときは `yt_taps.py` の読みどころを直す。
 
+- 月のページ（`/months/<年-月>`）の投げ銭の順位は、2章で置いた `tools/monthly_review/<年-月>.tips.json` を `build_monthly.py` が月末配信の次の日の 0:00（JST）から読んで焼く（毎晩の `rebake.yml` も同じ道）。`python/data/monthly_tips/` に置き直す手は要らない
+- 配信が済んだ月の授賞式ページを直すときは、そのページを作ったコミットの道具で回す（雛形と絵は次の月に合わせて動くので、master の `build_<年月>.mjs` では元のページにならない）
+
 ## 道具の決まり
 
 - BigQuery はこの作業箱から読めない。読むのは Actions（`run_admin_script.yml`・`rebake.yml`）
