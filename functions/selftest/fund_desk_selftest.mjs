@@ -1224,12 +1224,6 @@ console.log("\n# 16. 内訳の5行目（島の投げ銭）。足し引きは「�
  */
 const BREAKS = [
   [
-    "もう一度出す島の1件を donation に丸める（直す前の形。#1516）",
-    'v.kind === "island" || v.kind === "donation" ?',
-    'v.kind === "island" ? "donation" : v.kind === "donation" ?',
-    "島の1件は、配信へ島の1件として返る（`kind: island`）",
-  ],
-  [
     "あやとかを見るのをやめる",
     "if (!(await deps.ownerUid(q.auth))) {",
     "if (false) {",
@@ -1387,9 +1381,15 @@ const BREAKS = [
   ],
   [
     "島の1件を、配信でスパチャの形で出し直す",
-    "kind: v.kind === \"donation\" || v.kind === \"island\" ?",
-    "kind: v.kind === \"donation\" ?",
-    "島の1件は、配信では Doneru と同じ形で出る",
+    'v.kind === "island" || v.kind === "donation" ?',
+    'v.kind === "donation" ?',
+    "島の1件は、配信へ島の1件として返る（`kind: island`）",
+  ],
+  [
+    "島の1件を donation に丸めて出し直す（直す前の形。2回目だけ円で出る。#1516）",
+    'v.kind === "island" || v.kind === "donation" ?',
+    'v.kind === "island" ? "donation" : v.kind === "donation" ?',
+    "島の1件は、配信へ島の1件として返る（`kind: island`）",
   ],
   [
     "期間内の島の投げ銭を5行目に分けない（開始時点に入れる）",
