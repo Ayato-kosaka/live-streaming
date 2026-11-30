@@ -3,6 +3,7 @@
 import { IConnector } from "./types";
 import { DonationNotification, NotificationData } from "../types";
 import { loadIslandSdk } from "./islandSdk";
+import { ISLAND_ID_PREFIX } from "./sources";
 
 /**
  * Firebase の公開の識別子。**秘密ではない**（Firebase Hosting が同じものを `/__/firebase/init.json` で配っている）。
@@ -79,7 +80,8 @@ const toItem = (raw: unknown): IslandFeedItem | null => {
  * 台帳へ送るのはスパチャだけ。島の投げ銭は Stripe の知らせを受けた口が `islandSiteTips` に書いてある）
  */
 export const toIslandNotification = (it: IslandFeedItem): DonationNotification => ({
-  id: `island-${it.seq}`,
+  // 頭の字で、アラートが島の投げ銭だと見分ける（額の後ろを呼び名にする。`sources.ts`・決定の記録 0032）
+  id: `${ISLAND_ID_PREFIX}${it.seq}`,
   type: "donation",
   amount: it.yen,
   assetID: null,

@@ -6,6 +6,7 @@
  *        --char /path/to/panda.png --out /tmp/compare.png
  *   node alert-compare.mjs ... --amounts 1500,10000 --times 0.5,2,3,4.5,8,20
  *   node alert-compare.mjs ... --amounts 1500 --fx ,lux      # 額ごとに、いまの段と試作（?fx=lux）を2行で
+ *   node alert-compare.mjs ... --amounts 1000 --from island,youtube   # 額ごとに、出どころ（島の投げ銭・スパチャ）を1行ずつ
  *
  * - 時計は `alert-overlap.mjs` の FREEZE で止める（そのまま読んで使う。写さない）。秒は
  *   キャラ絵の箱が置かれた瞬間（アラートの頭）から数える
@@ -52,6 +53,9 @@ const msg = arg("msg", "これは試し表示です");
 const out = resolve(arg("out", "/tmp/alert-compare.png"));
 /* 試作の旗（`?fx=<名前>`。#1079）。`--fx ,lux` なら、額ごとに「旗なし」と「lux」の2行を並べる */
 const fxRows = arg("fx", "").split(",").map((s) => s.trim());
+/* 試し表示の投げ銭の出どころ（`?from=`。`island`・`youtube`、空は Doneru）。額の後ろの字の分かれを並べる（決定の記録 0032） */
+const fromRows = arg("from", "").split(",").map((s) => s.trim());
+const FROM_LABEL = { "": "", island: "島", youtube: "スパチャ" };
 const exe = chromePath() ?? (existsSync("/opt/pw-browsers/chromium") ? "/opt/pw-browsers/chromium" : null);
 if (!exe) die("ブラウザが見つからない（chrome.mjs）");
 
@@ -67,7 +71,7 @@ const W = Math.round(fw / zoom);
 const H = Math.round(fh / zoom);
 const b64 = (buf) => buf.toString("base64");
 
-async function shotsFor(browser, amount, fxName) {
+async function shotsFor(browser, amount, fxName, from) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: zoom });
   await prism(ctx);
   await ctx.addInitScript(FREEZE);
@@ -79,6 +83,7 @@ async function shotsFor(browser, amount, fxName) {
   });
   const page = await ctx.newPage();
   const q = new URLSearchParams({ preview: "1", theme, amount: String(amount), name, msg });
+  if (from) q.set("from", from);
   if (fxName) q.set("fx", fxName);
   const cells = [];
   try {
@@ -103,8 +108,10 @@ async function main() {
   const rows = [];
   for (const a of amounts) {
     for (const f of fxRows) {
-      console.log(`  ${a}円${f ? ` fx=${f}` : ""}`);
-      rows.push({ a, f, cells: await shotsFor(browser, a, f) });
+      for (const fr of fromRows) {
+        console.log(`  ${a}円${f ? ` fx=${f}` : ""}${fr ? ` from=${fr}` : ""}`);
+        rows.push({ a, f, fr, cells: await shotsFor(browser, a, f, fr) });
+      }
     }
   }
   // 並べる: 配信画面の箱の部分を地にして、その上にアラートの面を重ねる
@@ -122,7 +129,7 @@ table{border-collapse:separate;border-spacing:6px}td{padding:0;vertical-align:mi
 .c{position:relative;overflow:hidden}.c img{position:absolute;left:0;top:0}
 th{font-weight:700;padding:4px}.amt{writing-mode:vertical-rl;padding:0 4px}
 </style><table><tr><th></th>${times.map((t) => `<th>${t}秒</th>`).join("")}</tr>
-${rows.map((r) => `<tr><th class="amt">${r.a.toLocaleString()}円${r.f ? ` ${r.f}` : ""}</th>${r.cells.map(cell).join("")}</tr>`).join("\n")}
+${rows.map((r) => `<tr><th class="amt">${r.fr ? `${FROM_LABEL[r.fr] ?? r.fr} ` : ""}${r.a.toLocaleString()}円${r.f ? ` ${r.f}` : ""}</th>${r.cells.map(cell).join("")}</tr>`).join("\n")}
 </table>`;
   const ctx = await browser.newContext({ viewport: { width: 60 + (cw + 6) * times.length, height: 600 }, deviceScaleFactor: 1 });
   const page = await ctx.newPage();

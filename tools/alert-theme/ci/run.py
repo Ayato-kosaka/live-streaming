@@ -651,15 +651,36 @@ def media(s, base, log, out):
                     files.append(dst)
             recs.append({"theme": t["theme"], "amount": a, "file": f"{pre}t{a}.mp4", "exit": code, "sec": sec, "files": files, "probe": probe(PUB / f"{pre}t{a}.mp4")})
     code, _ = sh(node("alert-compare.mjs", "--base", base, "--bg", scene, "--char", ch, "--theme", s["theme"], *fxargs(s), "--out", PUB / "compare.png"), log, cwd=SPRITES, timeout=900)
+    froms = from_compare(s, base, log, scene, ch)
     pig = pig_treat(base, log, out, scene, ch)
     ok = all(r["exit"] == 0 and r["probe"] for r in recs) and code == 0 and (PUB / "compare.png").exists() and pig["exit"] == 0 and pig["probe"]
+    ok = ok and all(f["exit"] == 0 and f["file"] for f in froms)
     vids = [{"theme": r["theme"], "tier": AMOUNTS.index(r["amount"]) + 1, "amount": r["amount"], "file": r["file"]} for r in recs]
     vids.append({"theme": "none", "tier": None, "amount": 500, "file": "bank-none.mp4", "what": "豚の明け"})
     try:
         fl = flash(s, vids, out)
     except Exception as e:  # noqa: BLE001 数えられなかったことを明滅の行に出す（録画の行は道連れにしない）
         fl = {"exit": 2, "error": f"{type(e).__name__}: {str(e)[:200]}", "rows": [], "given": len(vids)}
-    return {"exit": 0 if ok else 1, "records": recs, "compare": {"exit": code, "file": "compare.png" if (PUB / "compare.png").exists() else None}, "char": ch.stem, "pig": pig, "flash": fl}
+    return {"exit": 0 if ok else 1, "records": recs, "compare": {"exit": code, "file": "compare.png" if (PUB / "compare.png").exists() else None}, "from": froms, "char": ch.stem, "pig": pig, "flash": fl}
+
+
+# 出どころの見比べを撮る秒（キャラ絵の箱が置かれてから）。動画の段は札が revealAt のあとに組まれるので、頭も入れる
+FROM_TIMES = "1,4,10,25"
+
+
+def from_compare(s, base, log, scene, ch):
+    """島の投げ銭とスパチャの ¥1,000 を、同じ秒で1行ずつ並べた一覧（`from-<テーマ>.png`）。測るテーマ全部と豚。
+    額の後ろの字が分かれる（島だけ呼び名、スパチャは円。決定の記録 0032）のを、字の切れ・はみ出しと一緒に目で見るため"""
+    got = []
+    for t in [*s["themes"], {"theme": "none", "fx": ""}]:
+        png = PUB / f"from-{t['theme']}.png"
+        cmd = node(
+            "alert-compare.mjs", "--base", base, "--bg", scene, "--char", ch, "--theme", t["theme"], *fxargs(t),
+            "--amounts", "1000", "--from", "island,youtube", "--times", FROM_TIMES, "--out", png,
+        )
+        code, sec = sh(cmd, log, cwd=SPRITES, timeout=600)
+        got.append({"theme": t["theme"], "exit": code, "sec": sec, "file": png.name if png.exists() else None})
+    return got
 
 
 # 明滅の線を越えても、**前からの件**として ⚠️ 懸念ありで出し、確かめの全体を落とさないテーマ → その期限（日本時間）。

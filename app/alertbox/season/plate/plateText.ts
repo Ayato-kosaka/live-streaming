@@ -8,6 +8,19 @@
  * 割り目は「`{金額}` の手前」。型が変わっても（語尾が変わっても）付いていく。
  * `{金額}` の無い型は1行のまま。
  */
+import { isIslandTip } from "../../connectors/sources";
+import type { NotificationData } from "../../types";
+/* 島の投げ銭の呼び名は、応援所の字の1か所（`site/content/tip.ts`）を書き出しがそのまま読み込む。写さない（決定の記録 0024 の4） */
+import { TIP_NAME } from "@/site/content/tip";
+
+/**
+ * 額の後ろの字（型の `{単位}`）。**島の投げ銭だけ呼び名**（`1,000ちゅ～る`。1円＝1ちゅ～るなので数は円のまま）、
+ * スパチャは通貨の字（JPY なら「円」。`YouTubeConnector.ts`）、Doneru は「円」（あやと 2026-11-30。決定の記録 0032）
+ */
+export function amountUnit(n: NotificationData): string {
+  if (n.type === "superchat") return n.currency;
+  return isIslandTip(n) ? TIP_NAME : "円";
+}
 
 export type PlateSeg =
   | { kind: "text"; text: string }

@@ -6,6 +6,8 @@
  *
  * オーナーの決まり（2026-10-24）: 本文（メッセージ）は見切れないこと。行数で切らず、… も使わず、
  * 全文を折り返して出す。長いメッセージ（200字前後・改行・絵文字）でも箱の左右・上下で切れない。
+ * **長い組は島の投げ銭で撮る**（額の後ろが呼び名「ちゅ～る」で、いちばん長い。決定の記録 0032）。短い組は Doneru（円）。
+ * 額の行が `<額><単位>` のまま描かれているか（呼び名・円が欠けていないか）も、字の塗りの層の字で見る。
  *
  * 字の層（`data-plate="slot"`）だけを残して、ほかを全部見えなくし、地を透明にして撮る。
  * **箱の縁から 2px の帯に、字の画素（不透明）が1つでもあれば「切れた」**。あわせて、字の
@@ -24,8 +26,9 @@
  *
  * 終了コード: 0 = 全部収まった / 1 = 切れた組がある / 2 = 測れなかった
  */
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { chromePath } from "./chrome.mjs";
 import { prism, prismNote } from "./prism.mjs";
@@ -51,7 +54,19 @@ const themes = (arg("themes", null) ?? [...seasonThemes().map((t) => t.theme), "
 const BAND = 2;
 mkdirSync(out, { recursive: true });
 
-/* 長い名前と、長いメッセージ（約200字・改行・絵文字）。短い組も1つ（ふだんの形が壊れていないか） */
+/* 島の投げ銭の呼び名。応援所の字の1か所（`site/content/tip.ts`）を読む。写さない（`functions/selftest/tip_selftest.mjs` の 3b と同じ読み方） */
+const TIP_NAME = (() => {
+  const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../site/content/tip.ts"), "utf8");
+  const m = /export const TIP_NAME = "([^"]+)";/.exec(src);
+  if (!m) {
+    console.error("site/content/tip.ts に TIP_NAME が見つからない");
+    process.exit(2);
+  }
+  return m[1];
+})();
+
+/* 長い名前と、長いメッセージ（約200字・改行・絵文字）。短い組も1つ（ふだんの形が壊れていないか）。
+   長い組は島の投げ銭（`?from=island`。額の後ろが呼び名でいちばん長い）、短い組は Doneru（円） */
 const LONG_NAME = "もっと豆挽けコーヒー商店の店長さんいつもありがとう";
 const LONG_MSG =
   "今日はマジ緊急の緊急で疲れてしもたな！🎃パンパンでパンと豆挽こうぜ！！\n" +
@@ -60,8 +75,8 @@ const LONG_MSG =
   "最後まで見届けます！🍬🍭🍫 体だけは気をつけて、無理せず続けてくださいね。" +
   "\nあ、それと来週の企画もめちゃくちゃ気になってます✨✨";
 const TEXTS = [
-  { key: "long", name: LONG_NAME, msg: LONG_MSG },
-  { key: "short", name: "おためし", msg: "ありがと〜！" },
+  { key: "long", name: LONG_NAME, msg: LONG_MSG, from: "island", unit: TIP_NAME },
+  { key: "short", name: "おためし", msg: "ありがと〜！", from: "", unit: "円" },
 ];
 /* 字が出そろって止まる秒 */
 const halloweenAt = (a) => (a >= 10000 ? 12 : a >= 5000 ? 10 : a >= 1000 ? 9 : 4);
@@ -78,6 +93,7 @@ async function one(browser, { theme, a, size: [W, H], text }) {
     });
     const p = await ctx.newPage();
     const q = new URLSearchParams({ preview: "1", theme, amount: String(a), name: text.name, msg: text.msg });
+    if (text.from) q.set("from", text.from);
     if (fx && theme !== "none") q.set("fx", fx);
     await p.goto(`${base}/alertbox/?${q}`, { waitUntil: "load" });
     // アラートの頭（動画の段は札が revealAt まで組まれないので、動画の層が先に出る）
@@ -112,6 +128,8 @@ async function one(browser, { theme, a, size: [W, H], text }) {
         for (const r of range.getClientRects()) rects.push([r.left, r.top, r.right, r.bottom]);
       }
       return {
+        // 字の塗りの層だけをつないだ字（縁取りの層は同じ字を重ねるので数えない）。額の行の `<額><単位>` を探す
+        inkText: [...fill].map((e) => e.textContent).join(""),
         msgText: msgEl ? msgEl.textContent : null,
         msgFont: msgEl ? getComputedStyle(msgEl.parentElement).fontSize : null,
         outside: rects.filter(([l, t, r, b]) => l < 0 || t < 0 || r > innerWidth || b > innerHeight).length,
@@ -147,7 +165,8 @@ async function one(browser, { theme, a, size: [W, H], text }) {
       { b64: buf.toString("base64"), band: BAND * DPR }
     );
     const full = dom.msgText === text.msg;
-    return { nm, theme, a, W, H, text: text.key, edge: edge.n, ink: edge.any, outside: dom.outside, full, msgFont: dom.msgFont };
+    const unit = dom.inkText.includes(`${a.toLocaleString("ja-JP")}${text.unit}`);
+    return { nm, theme, a, W, H, text: text.key, edge: edge.n, ink: edge.any, outside: dom.outside, full, unit, msgFont: dom.msgFont };
   } finally {
     await ctx.close();
   }
@@ -170,7 +189,7 @@ async function main() {
       try {
         const r = await one(browser, job);
         rows.push(r);
-        console.log(`${r.nm}: 縁の字の画素 ${r.edge} / 箱の外の行 ${r.outside} / 全文 ${r.full ? "○" : "×"} / メッセージ ${r.msgFont}`);
+        console.log(`${r.nm}: 縁の字の画素 ${r.edge} / 箱の外の行 ${r.outside} / 全文 ${r.full ? "○" : "×"} / 額と単位 ${r.unit ? "○" : "×"} / メッセージ ${r.msgFont}`);
       } catch (e) {
         errs.push(`${job.theme} ${job.a} ${job.size.join("x")} ${job.text.key}: ${String(e).slice(0, 160)}`);
       }
@@ -178,9 +197,9 @@ async function main() {
   };
   await Promise.all(Array.from({ length: jobs }, worker));
   await browser.close();
-  const bad = rows.filter((r) => r.edge > 0 || r.outside > 0 || !r.full || r.ink === 0);
+  const bad = rows.filter((r) => r.edge > 0 || r.outside > 0 || !r.full || !r.unit || r.ink === 0);
   console.log(`\n${rows.length} 組。切れた・欠けた組 ${bad.length}`);
-  for (const r of bad) console.log(`  ${r.nm}: 縁 ${r.edge} / 外 ${r.outside} / 全文 ${r.full} / 字の画素 ${r.ink}`);
+  for (const r of bad) console.log(`  ${r.nm}: 縁 ${r.edge} / 外 ${r.outside} / 全文 ${r.full} / 額と単位 ${r.unit} / 字の画素 ${r.ink}`);
   if (errs.length) {
     console.log(`測れなかった ${errs.length}:`);
     for (const e of errs) console.log("  " + e);
@@ -201,7 +220,7 @@ async function main() {
           tiers: Object.fromEntries(themes.map((t) => [t, new Set(rows.filter((r) => r.theme === t).map((r) => r.a)).size])),
           edge: rows.reduce((s, r) => s + r.edge, 0),
           outside: rows.reduce((s, r) => s + r.outside, 0),
-          bad: bad.map(({ nm, theme, a, W, H, text, edge, outside, full, ink }) => ({ nm, theme, a, size: `${W}x${H}`, text, edge, outside, full, ink })),
+          bad: bad.map(({ nm, theme, a, W, H, text, edge, outside, full, unit, ink }) => ({ nm, theme, a, size: `${W}x${H}`, text, edge, outside, full, unit, ink })),
           errs,
         },
         null,
