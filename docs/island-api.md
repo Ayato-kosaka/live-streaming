@@ -1227,6 +1227,15 @@ ID トークンに印が載らなかったとき・支払い画面が `cs_live_`
 - **読む口は無い。** 数は毎晩の島の集計（`python/island_daily_stats.py`）が、きのうの1行をログと `::notice::` に出す
 - 画面は `site/lib/steps.ts` の `step("open")` の1行で呼ぶ（返事を待たない・`keepalive`）
 
+### 試しの回は数えない（2026-11-30・決定の記録 0037）
+
+- **端末IDの頭が `tiptest-`（`functions/src/steps.ts` の `TEST_DEVICE.prefix`）の端末の段は、どの段も数えない。** 印も数も書かず、
+  返りは `{counted: false}`（2回目と同じ形）。ログインの前の段も同じ。決めるのは `countStep` の1か所。ふつうの端末の ID
+  （`crypto.randomUUID()`）はこの頭にならない
+- 本番の面を開く道具（`tools/tip/`）は、ブラウザの箱を `tools/tip/test_device.mjs` の `tipContext` でだけ作り、面より先に端末IDをこの頭に置く。
+  回したあと、その回の端末の印が0枚かを表に出す（`tip_e2e.yml` の job summary）
+- 見張りは `sticky_ask_selftest.mjs` の 12・13（試しはどの段も数えない／対照のふつうの端末は同じ送りかたでどの段も数える／分けない写しと落としすぎる写しで狙った足だけが赤い）
+
 ## 確かめかた
 
 ### 配ったあと、本番で見るところ（2026-10-13 の3件）
