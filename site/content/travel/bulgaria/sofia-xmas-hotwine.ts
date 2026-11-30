@@ -259,13 +259,14 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "shorts": [
   {
-   "youtube": "RZKVRe5iD3c",
-   "tiktok": "https://www.tiktok.com/@ayato_arigato/video/7712516659457592583",
+   "youtube": "dNvL9UKYIZY",
+   "tiktok": "https://www.tiktok.com/@ayato_arigato/video/7713363278075858184",
+   "instagram": "https://www.instagram.com/ayato.arigato/reel/DgXaKxNB2ZK/",
    "at": "2026-11-30T21:30:00+09:00"
   }
  ],
  "published": "2026-11-27",
- "updated": "2026-11-27",
- "hash": "d3aa6ce5c1bc90f1"
+ "updated": "2026-11-30",
+ "hash": "1126e7f4f42d91ab"
 }
 /* END GUIDE */;
