@@ -27,6 +27,13 @@
  *     書かれるのは段の数と印だけ。知らない段は 400。同じ端末の2回目は数えない
  * 10. **表どうしが同じ字**: 段の名前（口と画面）・手がかりの字（口と画面）・絵を受けないお題（口と島の表）
  * 11. **`firestore.rules` が新しい入れ物（`islandSteps`）を開けていない**
+ * 12. **こちらの試しの回は数えない**（決定の記録 0037）: 道具（`tools/tip/test_device.mjs`）が置く端末IDなら、
+ *     14段のどれも数えず1バイトも書かない。**対照は同じ送りかたのふつうの端末**で、こちらは14段とも1ずつ増える。
+ *     ふつうの端末ID（`crypto.randomUUID()` 1,000本）が1本も試しにならない。頭の字・置く鍵が道具と口と面で同じ。
+ *     道具のブラウザの箱が、どれも試しの印つき（`tools/tip/` の `newContext(` は `test_device.mjs` の1か所だけ。
+ *     外すのは名前で断った1本だけで、断った名前から `newContext(` が消えたら赤）
+ * 13. **対照**: 分けない写し（`nosplit`）と、誰でも試しにする写し（`allsplit`）で自分をもう一度回し、
+ *     **狙った足だけが**赤くなるかを見る（`STICKY_BREAK=`。下の `BREAKS` と `DRILLS`）
  *
  * どの断りも「4xx」と「書き込み0」の2つで見る（400 を返しながら先に1件書いていたら、塞がっていない）。
  *
@@ -47,19 +54,42 @@
  * （4242…。Stripe の試しの番号）と、こちらが書いた字だけ。
  */
 
-import {execFileSync} from "node:child_process";
-import {existsSync, readFileSync} from "node:fs";
+import {execFileSync, spawnSync} from "node:child_process";
+import {randomUUID} from "node:crypto";
+import {existsSync, readFileSync, readdirSync} from "node:fs";
 import {createRequire} from "node:module";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
 /* TS の表は**字で読まない**。島じゅうで1本の読み方（`tools/sprites/tsread.mjs`）を通す */
-import {arrayBody, codeOnly, must, readArray, stringsIn} from "../../tools/sprites/tsread.mjs";
+import {arrayBody, codeOnly, cutBlock, must, readArray, stringsIn} from "../../tools/sprites/tsread.mjs";
+/* 道具が置く試しの端末の印。**道具そのものを読む**（ここに頭の字を写さない） */
+import * as testDevice from "../../tools/tip/test_device.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FUNCTIONS = join(HERE, "..");
 const REPO = join(FUNCTIONS, "..");
 const LIB = process.env.STICKY_LIB_DIR || join(FUNCTIONS, "lib");
 const BUILD = !process.env.STICKY_LIB_DIR;
+const SELF = fileURLToPath(import.meta.url);
+/** 外す守り（13 の対照の子だけが持つ）。親では空 */
+const BREAK = process.env.STICKY_BREAK ?? "";
+
+/**
+ * `STICKY_BREAK=` → `lib/` のどのファイルの、どこをどう外すか。[ファイル, 探す字, 置き換える字]
+ *
+ * - `nosplit`: 試しの端末も、ふつうの端末と同じに数える（**分けない写し**）
+ * - `allsplit`: どの端末も試しにする（**落としすぎる写し**。ふつうの視聴者さんの回が落ちる）
+ */
+const BREAKS = {
+  nosplit: [["steps", "if ((0, exports.isTestCid)(cid))", "if (false)"]],
+  allsplit: [["steps", "cid.startsWith(exports.TEST_DEVICE.prefix)", "true"]],
+};
+if (BREAK && !BREAKS[BREAK]) {
+  console.error(`確かめられません: 知らない STICKY_BREAK: ${BREAK}`);
+  process.exit(2);
+}
+/** 当たった細工の数。**当たらなかった細工を、黙って見逃さない** */
+let broke = 0;
 
 /** 確かめられない。**本物の数字を1つも出さずに落ちる**（§15）。 */
 function nothing(why) {
@@ -215,7 +245,13 @@ const loaded = new Map();
 function load(name) {
   if (loaded.has(name)) return loaded.get(name);
   const file = join(LIB, `${name}.js`);
-  const src = readFileSync(file, "utf8");
+  let src = readFileSync(file, "utf8");
+  for (const [where, from, to] of BREAKS[BREAK] ?? []) {
+    if (where !== name) continue;
+    if (!src.includes(from)) nothing(`STICKY_BREAK=${BREAK} が lib/${name}.js に当たらなかった`);
+    src = src.split(from).join(to);
+    broke += 1;
+  }
   const mod = {exports: {}};
   loaded.set(name, mod.exports);
   const req = (id) => {
@@ -233,6 +269,7 @@ function load(name) {
 
 const api = load("islandApi");
 if (typeof api.islandApi !== "function") nothing("lib/islandApi.js から islandApi を取り出せなかった");
+if (BREAK && broke !== BREAKS[BREAK].length) nothing(`STICKY_BREAK=${BREAK} の細工が ${broke}/${BREAKS[BREAK].length} しか当たらなかった`);
 
 function call(method, path, body, token) {
   const [p, qs] = path.split("?");
@@ -545,6 +582,126 @@ console.log("\n## 11. `firestore.rules` が islandSteps を開けていない");
   check("islandSteps に allow true が無い", !named || !/if true/.test(named[1]), named?.[0] ?? "");
   check("名指しの無いものは、最後の囲いで全部 deny",
     /match \/\{document=\*\*\}\s*\{\s*allow read, write: if false;\s*\}/.test(rules));
+}
+
+/* ---- 12. こちらの試しの回は数えない ---- */
+console.log("\n## 12. 試しの回の端末は数えない（対照: 同じ送りかたのふつうの端末は数える）");
+const STEPS = listIn("functions/src/steps.ts", "STEPS");
+/** 13 の対照が名前で拾う足。**同じ字を2か所に書かない** */
+const LEG = {
+  testNone: `試しの端末は、どの段も数えない（${STEPS.length}段とも 200・counted: false）`,
+  testZero: "試しの端末は、印も数も1バイトも書かない",
+  normAll: `対照: ふつうの端末は、同じ送りかたで${STEPS.length}段とも数える`,
+  normUp: "対照: ふつうの端末の数が、段ごとに1ずつ増える",
+  uuid: "ふつうの端末ID（crypto.randomUUID 1,000本）は、1本も試しにならない",
+};
+{
+  const steps = load("steps");
+  check("試しの頭は、道具（tools/tip/test_device.mjs）と口（TEST_DEVICE）で同じ字",
+    !!testDevice.TEST_PREFIX && testDevice.TEST_PREFIX === steps.TEST_DEVICE?.prefix,
+    `${testDevice.TEST_PREFIX} / ${steps.TEST_DEVICE?.prefix}`);
+  check("道具が置く鍵は、面の clientId と同じ字（site/lib/api.ts）",
+    (cutBlock(read("site/lib/api.ts"), "export function clientId(") ?? "").includes(`"${testDevice.CID_KEY}"`),
+    testDevice.CID_KEY);
+  check("道具の段の表は、口の STEPS と同じ字", testDevice.STEP_NAMES.join() === STEPS.join(),
+    `${testDevice.STEP_NAMES.join()} / ${STEPS.join()}`);
+
+  /* 道具の置きかた（addInitScript に渡す1本）を、偽の localStorage で回す。面が先に置いた字があっても置き直す */
+  const box = new Map([[testDevice.CID_KEY, randomUUID()]]);
+  const had = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {getItem: (k) => box.get(k) ?? null, setItem: (k, v) => void box.set(k, String(v))},
+  });
+  const tcid = testDevice.newTestCid();
+  try {
+    testDevice.seedCid({key: testDevice.CID_KEY, cid: tcid});
+  } finally {
+    if (had) Object.defineProperty(globalThis, "localStorage", had);
+    else delete globalThis.localStorage;
+  }
+  check("道具の置きかた（seedCid）で、面の端末IDが試しの字になる", box.get(testDevice.CID_KEY) === tcid);
+
+  const dayKey = [...STORE.keys()].find((k) => k.startsWith("islandSteps/"));
+  const counts = () => ({...(dayKey ? STORE.get(dayKey) : null)});
+  /* 試しの端末で14段を送る。**書き込み0**で見る */
+  const w0 = writes;
+  const c0 = counts();
+  const test = [];
+  for (const st of STEPS) test.push(await call("POST", "/steps", {step: st, cid: tcid}));
+  check(LEG.testNone,
+    test.every((r) => r.code === 200 && r.body?.counted === false),
+    test.map((r) => `${r.code}:${r.body?.counted}`).join(","));
+  const c1 = counts();
+  check(LEG.testZero,
+    writes === w0 && JSON.stringify(c0) === JSON.stringify(c1) &&
+      ![...STORE.keys()].some((k) => k.includes(tcid)),
+    `書き込み ${writes - w0}`);
+
+  /* 対照: 同じ送りかた・同じ段で、ふつうの端末（面が作るのと同じ crypto.randomUUID()） */
+  const ncid = randomUUID();
+  const norm = [];
+  for (const st of STEPS) norm.push(await call("POST", "/steps", {step: st, cid: ncid}));
+  check(LEG.normAll,
+    norm.every((r) => r.code === 200 && r.body?.counted === true),
+    norm.map((r) => `${r.code}:${r.body?.counted}`).join(","));
+  const after = {...STORE.get([...STORE.keys()].find((k) => k.startsWith("islandSteps/")) ?? "")};
+  check(LEG.normUp,
+    STEPS.every((st) => (Number(after[st]) || 0) === (Number(c1[st]) || 0) + 1),
+    STEPS.map((st) => `${st} ${Number(c1[st]) || 0}→${Number(after[st]) || 0}`).join("・"));
+  let caught = 0;
+  for (let i = 0; i < 1000; i += 1) if (steps.isTestCid(randomUUID())) caught += 1;
+  check(LEG.uuid, caught === 0, `${caught}本`);
+
+  /* 道具のブラウザの箱。**全部拾って、外すものだけ名前で断る**（§25.1） */
+  const TIP = join(REPO, "tools/tip");
+  const SKIP = {
+    "tip_screens.mjs": "手元の書き出し（next build）を開く。口と Stripe は道具が返し、本番の口へは出ない",
+  };
+  const hits = readdirSync(TIP).filter((f) => f.endsWith(".mjs")).map((f) => {
+    const src = codeOnly(readFileSync(join(TIP, f), "utf8"));
+    return [f, (src.match(/\.newContext\(|\.launchPersistentContext\(|\bbrowser\.newPage\(/g) ?? []).length];
+  });
+  const raw = hits.filter(([f, n]) => n > 0 && f !== "test_device.mjs" && !SKIP[f]);
+  const own = hits.find(([f]) => f === "test_device.mjs")?.[1] ?? 0;
+  check("道具のブラウザの箱は、どれも試しの印つき（tools/tip の newContext は test_device.mjs の1か所だけ）",
+    raw.length === 0 && own === 1, `印の無い箱: ${raw.map(([f, n]) => `${f} ${n}`).join("・") || "無し"}／test_device.mjs ${own}`);
+  for (const [f, reason] of Object.entries(SKIP)) {
+    check(`外した道具がまだ箱を作っている（${f}: ${reason}）`, (hits.find(([g]) => g === f)?.[1] ?? 0) > 0,
+      "名前で断った道具から箱が消えた。外す理由が無くなったので SKIP から外す");
+  }
+}
+
+/* ---- 13. 対照: 守りを外した写しで、狙った足だけが赤くなる ---- */
+/** 写し → 赤くなるはずの足（名前は check の1つ目と同じ字） */
+const DRILLS = {
+  nosplit: [LEG.testNone, LEG.testZero],
+  /* ふつうの回が落ちると、0 と 9 の「数える」側の足も赤くなる */
+  allsplit: [
+    "段が 200 で数えられる",
+    "1回目は数える・同じ端末の2回目は数えない・別の端末は数える",
+    "段の数の書類は1日1枚",
+    "pay は2人",
+    "1日1回の印は、回数と日付だけ",
+    LEG.normAll,
+    LEG.normUp,
+    LEG.uuid,
+  ],
+};
+if (!BREAK && BUILD) {
+  console.log("\n## 13. 対照: 分けない写し・落としすぎる写しで、狙った足だけが赤くなる");
+  for (const [name, want] of Object.entries(DRILLS)) {
+    const r = spawnSync(process.execPath, [SELF], {
+      env: {...process.env, STICKY_BREAK: name, STICKY_LIB_DIR: LIB},
+      encoding: "utf8",
+    });
+    const got = String(r.stdout ?? "").split("\n")
+      .filter((l) => l.startsWith("  NG   "))
+      .map((l) => l.slice(7).split(" — ")[0]);
+    const same = r.status === 1 && got.length === want.length && want.every((w) => got.includes(w));
+    check(`STICKY_BREAK=${name} → 赤いのは狙った ${want.length} 本だけ`, same,
+      `終了 ${r.status} / 赤 [${got.join(" | ")}]` + (r.status === 2 ? ` / ${String(r.stderr).slice(0, 160)}` : ""));
+  }
 }
 
 console.log(`\n見た数: ${ok + bad}（ok ${ok} / NG ${bad}）`);

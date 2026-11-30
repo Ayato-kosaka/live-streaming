@@ -1564,6 +1564,8 @@ Doneru の鍵も `islandFundConfig/doneru` へ移った。**
 **`islandSteps/{YYYY-MM-DD}`** — 応援所の道のりの、その日（日本時間）の段ごとの**人数**（2026-11-29・#1480・決定の記録 0028）。
 `{ day, updatedAt, <段>: 人数 }`。段の名前は `functions/src/steps.ts` の `STEPS` のどれか。**誰が来たかは持たない**
 （1日1回の印は `islandRate/step-<段>_<日>_<端末ID>` で、中身は回数と日付だけ）。書くのは `POST /steps` だけ。
+**こちらの試しの回（端末IDの頭が `tiptest-`）は、印も数も書かない**（2026-11-30・決定の記録 0037。ログインの前の段も含めて。
+数え始めた 2026-11-29 から配った日までの数には、試しの回が入ったまま）。
 読むのは毎晩の島の集計（`python/island_daily_stats.py`。きのうの1行をログに出す）。ブラウザからは読めない
 （`firestore.rules` は名指ししていない。最後の囲いの deny に落ちる）。退避は取る（`python/backup/plan.py`）。
 

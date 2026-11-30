@@ -55,6 +55,8 @@ import { LS, LS_SMALL, PAD, drawOf, drill, inkOnVideo, layBand } from "./tip_ban
 const FIT = process.argv.includes("--fit");
 const { chromium, devices } = FIT ? { chromium: null, devices: {} } : await import("../sprites/node_modules/playwright-core/index.mjs");
 const e2e = FIT ? null : await import("./tip_e2e.mjs");
+/* ブラウザの箱は試しの端末の印つきでだけ作る（応援所の道のりの数に入れない。決定の記録 0037） */
+const testDevice = FIT ? null : await import("./test_device.mjs");
 
 const OUT = process.env.TIP_DEVICES_OUT || "/tmp/tip-devices";
 const PUB = join(OUT, "pub");
@@ -208,7 +210,7 @@ const CAPS = [
  * LINE の、ログインする前の面と「困ったときはこちら」（1枚ずつ）。LINE の中の困りごとが先に出ているかも控える
  */
 async function lineBefore(browser, dev) {
-  const ctx = await browser.newContext({ ...dev.ctx, locale: "ja-JP", timezoneId: "Asia/Tokyo" });
+  const ctx = await testDevice.tipContext(browser, { ...dev.ctx, locale: "ja-JP", timezoneId: "Asia/Tokyo" });
   const page = await ctx.newPage();
   const out = { signedOut: false, help: false, inappFirst: null };
   try {
@@ -252,7 +254,7 @@ async function runDevice(browser, dev, uid) {
   const touch = !!dev.ctx.hasTouch;
   const vw = dev.ctx.viewport.width;
   const vh = dev.ctx.viewport.height;
-  const ctx = await browser.newContext({ ...dev.ctx, locale: "ja-JP", timezoneId: "Asia/Tokyo" });
+  const ctx = await testDevice.tipContext(browser, { ...dev.ctx, locale: "ja-JP", timezoneId: "Asia/Tokyo" });
   /* 支払いの画面の欄は、ブラウザの中で塗ってから撮る（`tip_e2e.mjs` と同じ） */
   await ctx.addInitScript(e2e.stripeVeil);
   await e2e.tapCheckout(ctx);
@@ -595,6 +597,7 @@ async function main() {
     before.ownerSeqs.length ? "比べた" : "あやとの合言葉が無い"
   );
   check("試しの人が残っていない", await e2e.testerGone(uid));
+  check("試しの回が応援所の道のりの数（islandSteps）に入らない", ...(await e2e.stepsCheck([testDevice.jstDay(startedMs), testDevice.jstDay(Date.now())])));
   const code = stopped ? 2 : checks.some((c) => c.ok !== true) ? 1 : 0;
   return { code, stopped, rows, line };
 }

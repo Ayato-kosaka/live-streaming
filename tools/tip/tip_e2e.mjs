@@ -43,7 +43,11 @@
  *    印（`tipTest`）の**無い**試しの人をもう1人作り、`POST /tip/checkout` で支払い画面を1枚だけ作って、
  *    **Session の ID の頭が `cs_live_` かだけを見る。** 画面は開かない・払わない（本番の Session は払わずに置けば24時間で切れる）。
  *    ID も URL も印字しない（頭の字だけ）。本番の鍵に切り替えた日に、ふつうの人の支払い画面が本番になったことを見るため（決定の記録 0029）
- * 9. 回したあとの数を、1 と突き合わせる。テストの1枚の `seq` は払えた回数ぶん増えているはず
+ * 9. 回したあとの数を、1 と突き合わせる。テストの1枚の `seq` は払えた回数ぶん増えているはず。
+ *    **応援所の道のり（`islandSteps`）に、この回が入っていないか**も見る（決定の記録 0037）。ブラウザの箱は
+ *    `test_device.mjs` の `tipContext` でだけ作り、端末IDを試しの頭の字に置くので、口は数えない。
+ *    この回の端末の印（`islandRate/step-…`）が0枚なら入っていない（面が段を1回も送っていなければ「確かめられない」）。
+ *    その日の数の前と後は、段の名前と人数だけを notes に出す（ほかの人の回も入るので、合否には使わない）
  * 10. **片づけはいつも**（落ちても）: 試しの人（2人。本番の口を見た回は3人）の `islandUsers`・`islandHere`・1日の枠（`islandRate`）・
  *    custom claim（`tipTest`）・Auth、足した印
  *
@@ -98,6 +102,7 @@ import { randomBytes } from "node:crypto";
 import { chromium } from "../sprites/node_modules/playwright-core/index.mjs";
 import { chromePath } from "../sprites/chrome.mjs";
 import { readArray, readConst, must } from "../sprites/tsread.mjs";
+import { TEST_PREFIX, jstDay, stepCounts, stepDiff, stepMarks, stepsSent, tipContext } from "./test_device.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "../..");
@@ -233,6 +238,19 @@ async function postJson(path, body, token) {
   } catch {
     return { status: 0, body: null };
   }
+}
+
+/**
+ * この回の試しの端末が、応援所の道のりの数に入らなかったか（決定の記録 0037）。
+ * 口が書いた印（端末IDで引くので、ほかの人の回は混ざらない）が0枚なら入っていない。
+ * **面が1回も送っていなければ、確かめられない**（null）
+ * @param {string[]} days 日本時間の暦日
+ * @return {Promise<[boolean | null, string]>} 合否と中身
+ */
+export async function stepsCheck(days) {
+  const sent = stepsSent();
+  const marks = await stepMarks(db, [...new Set(days)]).catch(() => null);
+  return [sent > 0 && marks !== null ? marks === 0 : null, `面が送った段 ${sent}回・口が書いた印 ${marks ?? "?"}枚`];
 }
 
 /** 回す前と後で比べる数。**額は持つが印字しない**（同じか違うかだけを出す） */
@@ -1417,11 +1435,18 @@ async function main() {
     result.stopped = "公開の識別子が読めない（site/lib/firebase.ts・site/content/site.ts）";
     return 2;
   }
+  /* 試しの端末の印が無い箱で本番の面を開くと、応援所の道のりの数に混ざる（決定の記録 0037） */
+  if (!TEST_PREFIX) {
+    result.stopped = "試しの端末の頭が読めない（functions/src/steps.ts の TEST_DEVICE）";
+    return 2;
+  }
   initAdmin();
 
   const owners = await ownerKeys();
   result.notes.push(`本番の合言葉: ${owners.length}本（値は出さない）`);
   const before = await snapshot(owners);
+  const stepsDay = jstDay(Date.now());
+  const stepsBefore = await stepCounts(db, stepsDay);
   say("回す前の数を控えた");
 
   const tk = await testAlertbox(owners);
@@ -1468,7 +1493,7 @@ async function main() {
     const ver = browser.version().split(".")[0];
     /* 面は phone の幅で開く（投げる人のほとんどはスマホ）。UA から Headless の字だけ外す */
     const phoneUA = `Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${ver}.0.0.0 Mobile Safari/537.36`;
-    const tipCtx = (open.tipCtx = await browser.newContext({
+    const tipCtx = (open.tipCtx = await tipContext(browser, {
       viewport: PHONE_VIEW,
       deviceScaleFactor: 2,
       isMobile: true,
@@ -1478,7 +1503,7 @@ async function main() {
       userAgent: phoneUA,
       recordVideo: { dir: join(OUT, "video-tip"), size: PHONE_VIEW },
     }));
-    const alertCtx = (open.alertCtx = await browser.newContext({
+    const alertCtx = (open.alertCtx = await tipContext(browser, {
       viewport: ALERT_VIEW,
       locale: "ja-JP",
       timezoneId: "Asia/Tokyo",
@@ -1871,7 +1896,7 @@ async function main() {
         await makeTester(uidB);
         const tokenB = await auth.createCustomToken(uidB);
         mask(tokenB);
-        const bCtx = await browser.newContext({
+        const bCtx = await tipContext(browser, {
           viewport: PHONE_VIEW,
           deviceScaleFactor: 2,
           isMobile: true,
@@ -1978,6 +2003,8 @@ async function main() {
     before.ownerSeqs.length ? (before.ownerSeqs.every((s, j) => s === after.ownerSeqs[j]) ? "同じ" : "違う") : "あやとの合言葉が無い"
   );
   check("試しの人が残っていない（islandUsers・Auth。2人とも）", (await testerGone(uid)) && (!uidB || (await testerGone(uidB))));
+  check("試しの回が応援所の道のりの数（islandSteps）に入らない", ...(await stepsCheck([jstDay(startedMs), jstDay(Date.now())])));
+  result.notes.push(`応援所の道のりの数（${stepsDay}・日本時間）: ${stepDiff(stepsBefore, await stepCounts(db, stepsDay))}`);
 
   if (result.checks.some((c) => c.ok === false) && exit === 0) exit = 1;
   if (result.checks.some((c) => c.ok === null) && exit === 0) exit = 1;
