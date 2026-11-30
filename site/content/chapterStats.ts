@@ -14,7 +14,7 @@
  * **同じ人が複数の島に出てよい**（`docs/island-atlas.md` 3章）。
  * 島ごとに重複を消さない。ずっと来てくれている人は、ずっと島にいる。
  *
- * 数えた日: 2026-11-29
+ * 数えた日: 2026-11-30
  */
 export type ChapterResident = {
   /** キャラクターの絵（Google Drive の id）。`content/residents.ts` の icon と同じ */
@@ -266,18 +266,18 @@ export const CHAPTER_STATS: Record<string, ChapterStat> = {
   },
   // バルカン諸国周遊
   "balkans": {
-    people: 277,
-    streams: 71,
+    people: 282,
+    streams: 72,
     residents: [
-      { icon: "18okO58dwMaci-9R1go0Rj1dTqliSWlz3", days: 63 },
-      { icon: "cf129e7ea06f499693a002543dcd7c290", days: 63 },
-      { icon: "f203e9529b7941c89940a568e03b83b00", days: 62 },
-      { icon: "1ekFUI08fLxau-_-f3YOlizDLLYpYi21x", days: 60 },
+      { icon: "18okO58dwMaci-9R1go0Rj1dTqliSWlz3", days: 64 },
+      { icon: "cf129e7ea06f499693a002543dcd7c290", days: 64 },
+      { icon: "f203e9529b7941c89940a568e03b83b00", days: 63 },
+      { icon: "1ekFUI08fLxau-_-f3YOlizDLLYpYi21x", days: 61 },
+      { icon: "1XUYZEts8lz9SFqQmKuBd4G8KMRfBmPL-", days: 55 },
       { icon: "1qWjhGcv3Y--7hTEnrzOZk_rzud3qdzqb", days: 55 },
-      { icon: "1XUYZEts8lz9SFqQmKuBd4G8KMRfBmPL-", days: 53 },
       { icon: "1b0Xiz4G4ITGoNeTsNFkzUTXO_xNQd-LU", days: 51 },
       { icon: "0c8468a6411842cdb144f70eefee5b7b0", days: 48 },
-      { icon: "11ygwplCCuzh5OItBynAVyglM1eZyVUO-", days: 39 },
+      { icon: "11ygwplCCuzh5OItBynAVyglM1eZyVUO-", days: 40 },
       { icon: "1wQzpWPNZKnty7DIiEkrSyib145QIWy4K", days: 37 },
       { icon: "1L3c-p3QtcO5HLqCPUtGisxI-_SpwEaZt", days: 29 },
       { icon: "1oRv9hYOkvlbBvDepLcDWEd6CWm19BJkS", days: 24 },
@@ -291,8 +291,8 @@ export const CHAPTER_STATS: Record<string, ChapterStat> = {
       { icon: "02e7cc3109ef45e2bc56aaf7f520ef7c0", days: 5 },
       { icon: "f003927aa7df4f5599a6bd58e2d324450", days: 5 },
       { icon: "1h6oOLYFl6J1jb5_dGWcokkKw_bE78Pt_", days: 4 },
+      { icon: "1FQFqrRn7Rx8mTT4KOs36_-H2LHeA4uWz", days: 3 },
       { icon: "1qXh-o-wpSd_lHP6CjiUgsW56QDK9TbDp", days: 3 },
-      { icon: "1FQFqrRn7Rx8mTT4KOs36_-H2LHeA4uWz", days: 2 },
       { icon: "1LtULnvCDROj6p-_lVx6_QaSgfVxDuUEx", days: 2 },
       { icon: "1bGJUOx4NJU112oix9BwSVrZQJgsakGIq", days: 2 },
       { icon: "1h-O2B6oLncxDyQYVDwEsELSdGdajIc37", days: 2 },

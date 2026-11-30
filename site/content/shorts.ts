@@ -171,6 +171,7 @@ export const SHORTS: Record<string, Short[]> = {
     { id: "_hclwFDTACQ", date: "2026-11-26", title: "🇧🇬ブルガリアの名物ドリンク、ボザを飲んでみた！" },
     { id: "mkKhv8t3bLM", date: "2026-11-27", title: "🇧🇬ブルガリアのめちゃくちゃ美味しい揚げパンを食べてみた！" },
     { id: "L7hQM7_aSS4", date: "2026-11-28", title: "🇧🇬海外でビリヤニを作ってみたら楽しすぎた！" },
+    { id: "Z8_a7aU-9Rg", date: "2026-11-29", title: "🇧🇬ブルガリアの食堂でお任せしたら、めちゃくちゃ美味しい家庭料理が出てきた！" },
   ],
 };
 

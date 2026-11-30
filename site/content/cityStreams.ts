@@ -3769,6 +3769,11 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "Al2BOIKF7Ns",
         "title": "🇷🇴ルーマニアで月末配信や！！今月も楽しすぎた！",
         "date": "2026-11-28"
+      },
+      {
+        "videoId": "AaHIlPiYMdI",
+        "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+        "date": "2026-11-29"
       }
     ]
   }
