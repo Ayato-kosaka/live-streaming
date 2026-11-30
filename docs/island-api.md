@@ -1102,6 +1102,8 @@ Functions は `functions/src/tip.ts` の `TIP_NAME`・`TIP_PLACE`・`TIP_CHEER` 
   （畳んであるあいだは描かない・`preload="none"` とポスター）。置き場は `site/public/tip/howto/`（`device-<端末>.mp4` と
   ポスター `device-<端末>.webp`。1本 2MB まで）。撮るのは `tools/tip/tip_devices.mjs`（`tip_e2e.yml` を `what=devices`。
   枝 `review-media/tip-devices` に出る）。**面の押しどころや字を変えたら撮り直して、8つを置き替える**
+- **練習の道を置かない**（決定の記録 0032）: 支払わずに最後まで試す道は作らない。練習の役は、④の最終確認までの本物の面
+  （③に「まだお支払いはされません」）と、上の「動画で見る」が持つ。払っていない1件に「届きました」の紙を出さない
 
 ### Stripe と照合する（定期実行 `tipReconcile`。決定の記録 0023）
 
