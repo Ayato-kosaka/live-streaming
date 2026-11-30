@@ -122,6 +122,27 @@ on:
         required: false
         default: true
         type: boolean
+      # **Doneru の取り込みが7日より長く止まっていたあとに使う。**
+      # 毎晩ぶんは7日しか引き直さないので、それより前にこぼれた投げ銭は、
+      # 材料が入っても台帳にもカードにも戻らない（`doneru-cookie` の4章3）。
+      # 入れる数は「止まっていた日数 + 2」。
+      #
+      # ## 上限は 60
+      #
+      # **重さは上限の理由にならない。** 台帳（`island_tips.py`）の BigQuery は
+      # 配信の時間帯を出すのに表を丸ごと舐めるので、窓の幅で読む量がほぼ
+      # 変わらない。Firestore の読みは窓の中の行の数だけで、全期間（`--all`）も
+      # 同じコードが通っている（`python/admin/tips_pull.py`）。
+      # 窓を広げても二重に書かないことは `island_tips_selftest.py` の [8] が見ている。
+      #
+      # 上限は**押し間違い（`700` など）を止める線**で、重さの線ではない。
+      # 60日より長い穴は、既定で書かない全期間の口（`run_admin_script.yml` の
+      # `tips_pull` に `{"all": true}`）で件数を見てから入れる。
+      days:
+        description: "何日さかのぼって入れ直すか（1〜60）。止まっていた日数 + 2"
+        required: false
+        default: 7
+        type: number
 
 # 台帳とカードを2本が同時に書かないように1本ずつ
 concurrency:
@@ -204,14 +225,21 @@ jobs:
       # （`inputs.*` が空文字になる）。**ここで決めて env に置き、以降は
       # env だけを見る。** `!inputs.dry_run` を直接書くと、空文字が false と
       # 読まれて**たまたま**動く形になる（`rebake.yml` と同じ手当て）。
+      #
+      # **窓（`days`）も同じ。** 毎晩ぶんは `TIPS_DAYS` を空にして、台帳は
+      # 引数なし（＝`schedule_fetch_chat.yml` と同じ呼び方の7日）、名簿は3日の
+      # まま。手で押したぶんだけ `days` を見る。
       - name: 今回の押しかたを決める
         env:
           EVENT: ${{ github.event_name }}
           IN_DRY: ${{ inputs.dry_run }}
+          IN_DAYS: ${{ inputs.days }}
         run: |
           set -euo pipefail
           if [ "$EVENT" = "schedule" ] || [ "$EVENT" = "workflow_run" ]; then
             echo "TIPS_DRY=0" >> "$GITHUB_ENV"
+            echo "TIPS_DAYS=" >> "$GITHUB_ENV"
+            echo "DONERU_DAYS=3" >> "$GITHUB_ENV"
             echo "毎晩ぶん（$EVENT）: 台帳とカードを入れ直します"
           else
             if [ "$IN_DRY" = "false" ]; then
@@ -219,7 +247,19 @@ jobs:
             else
               echo "TIPS_DRY=1" >> "$GITHUB_ENV"
             fi
-            echo "手で押したぶん: dry_run=$IN_DRY"
+            days="${IN_DAYS:-7}"
+            if ! [[ "$days" =~ ^[0-9]{1,3}$ ]] || [ "$days" -lt 1 ] || [ "$days" -gt 60 ]; then
+              echo "::error::days は 1〜60 の整数で押してください。60日より前は run_admin_script.yml の tips_pull（{\"all\": true}）で下見してから"
+              exit 1
+            fi
+            days=$((10#$days))
+            echo "TIPS_DAYS=$days" >> "$GITHUB_ENV"
+            # **名簿（`doneru_supporters.py`）も同じ窓で引く。** 窓の外で初めて
+            # 投げてくれた人は `islandDonors` に `new` で入らず、紐付けの呼び出し
+            # （`donor_calls.py`）にも出ないので、台帳に戻ってもカードが渡らない。
+            # 3日より狭くはしない（毎晩ぶんより狭い窓で押す理由が無い）
+            echo "DONERU_DAYS=$(( days > 3 ? days : 3 ))" >> "$GITHUB_ENV"
+            echo "手で押したぶん: dry_run=$IN_DRY / days=$days"
           fi
 
       # **いちばん先に置く。** 台帳（`island_tips.py`）は Doneru のぶんを
@@ -265,23 +305,28 @@ jobs:
           set -uo pipefail
           rc=0
           if [ "$TIPS_DRY" = "1" ]; then
-            python python/doneru_supporters.py --days 3 --dry-run || rc=$?
+            python python/doneru_supporters.py --days "$DONERU_DAYS" --dry-run || rc=$?
           else
-            python python/doneru_supporters.py --days 3 || rc=$?
+            python python/doneru_supporters.py --days "$DONERU_DAYS" || rc=$?
           fi
           echo "DONERU_RC=$rc" >> "$GITHUB_ENV"
           echo "終了コード: $rc（0=ぜんぶ紐付いている / 1=紐付けてほしい / 2=元データが読めない）"
 
-      # 呼び方は `schedule_fetch_chat.yml` の `island_stats` と同じ
+      # 毎晩ぶんの呼び方は `schedule_fetch_chat.yml` の `island_stats` と同じ
       # （引数なし＝直近7日ぶん）。**2か所で違う窓を引かない。**
+      # `--days` を付けるのは手で押して `days` を入れたときだけ（上の「今回の押しかた」）。
+      # 窓を広げても二重に書かない（`island_tips.py` の頭の「流し直しても増えない」）
       - name: 投げ銭の台帳を更新
         run: |
           set -euo pipefail
-          if [ "$TIPS_DRY" = "1" ]; then
-            python python/island_tips.py --dry-run
-          else
-            python python/island_tips.py
+          args=()
+          if [ -n "${TIPS_DAYS:-}" ]; then
+            args+=(--days "$TIPS_DAYS")
           fi
+          if [ "$TIPS_DRY" = "1" ]; then
+            args+=(--dry-run)
+          fi
+          python python/island_tips.py "${args[@]}"
 
       # **台帳のあとに置く。** 台帳に入っただけではカードは1枚もできない。
       # 作るのはここ（`islandTips` × `islandStreamEventImage` の `role: "card"`）と、
