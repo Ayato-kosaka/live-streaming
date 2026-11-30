@@ -5,6 +5,10 @@
 
 **1バイトも書かない。** BigQuery と Firestore を読んで、数えて、封をして出すだけ。
 
+**Doneru が期間の終わりの翌日まで入っていなければ、数えずに止まる**（MR-4a。決定の記録 0031）。
+関所は月末と同じ `monthly_tips_run.doneru_gate()` で、BigQuery を引く前に通す。
+下見でわざと数えるときだけ `{"doneru_stale_ok": true}`（`::warning::` を出して続ける）。
+
 ## なぜ封をするのか
 
 オーナーが見る表には**実額と名前**が要る（`docs/island-money.md` 2章で
@@ -58,9 +62,12 @@ from config import BQ_DATASET, BQ_PROJECT_ID  # noqa: E402
 from doneru.dedup import dedup_sql  # noqa: E402
 from fund_box import viewer_yen  # noqa: E402
 from monthly_tips import Roster, island_rows, merge, read_ledger  # noqa: E402
+# **関所は月末と同じ1本を借りる**（MR-4a）。写すと、片方だけ直した日にずれる
+from monthly_tips_run import STALE_OK, doneru_gate  # noqa: E402
 
-# 問い合わせは `monthly_tips_run.py` と同じもの。あちらは import すると
-# main() が走るので写してある。**片方を直したらもう片方も直す。**
+# 問い合わせは `monthly_tips_run.py` と同じもの。前はあちらを import すると
+# main() が走ったので写してある（いまは走らないが、寄せるのは別の作業）。
+# **片方を直したらもう片方も直す。**
 SQL_SC = """
 SELECT
   author_channel_id AS cid,
@@ -162,11 +169,15 @@ def main() -> None:
     d0, d1, pubkey = need(a, "from", "to", "pubkey")
     log.info("期間: %s 〜 %s（日本時間）", d0, d1)
 
+    # **BigQuery を引く前に、Doneru が期間の終わりの翌日まで入っているかを見る**（MR-4a）。
+    # 札は Firestore にあるので、先に開く。合図は月末と同じ鍵・同じ読み方（`true` のときだけ）
+    ro = readonly(db())
+    doneru_gate(ro, d1, a.get(STALE_OK) is True)
+
     sc = [{"channelId": r["cid"], "handle": r["handle"] or "",
            "yen": int(r["yen"] or 0)} for r in bq(SQL_SC, d0, d1)]
     dn = [{"name": r["name"] or "", "yen": int(r["yen"] or 0)}
           for r in bq(SQL_DN, d0, d1)]
-    ro = readonly(db())
     roster, emoji = load_roster(ro)
     # 島の投げ銭（#1405）。月末と同じ1本で台帳から読む。**足せない行は件数だけ**
     isl, isl_stuck = island_rows(read_ledger(ro, d0, d1))

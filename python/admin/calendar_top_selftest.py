@@ -133,6 +133,9 @@ def fake_bq(sql: str, d0: str, d1: str) -> list:
 mtr.bq = fake_bq
 mtr.read_ledger = lambda _ro, d0, d1: [dict(r) for r in LEDGER
                                        if d0 <= r["day"] <= d1]
+# Doneru の関所（`doneru_gate()`。MR-4a）は `monthly_tips_run_selftest.py` が見る。
+# ここは数え方だけを見るので通す（卓上カレンダーが関所を通ることも、あちらが見る）
+mtr.doneru_gate = lambda *_a, **_k: None
 
 
 def by_char(rows: list) -> dict:
