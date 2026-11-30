@@ -1,6 +1,6 @@
 {
  "period": "2026-10-31〜2026-11-27",
- "total": 40619,
+ "total": 43119,
  "rows": [
   {
    "handle": "@まこも-z3i",
@@ -10,18 +10,18 @@
    "icon": "1XUYZEts8lz9SFqQmKuBd4G8KMRfBmPL-"
   },
   {
+   "handle": null,
+   "display": "@aoi1685",
+   "yen": 8500,
+   "rank": 2,
+   "icon": "1wQzpWPNZKnty7DIiEkrSyib145QIWy4K"
+  },
+  {
    "handle": "@田中とら-f6x",
    "display": "@田中とら-f6x",
    "yen": 8080,
-   "rank": 2,
-   "icon": "1ekFUI08fLxau-_-f3YOlizDLLYpYi21x"
-  },
-  {
-   "handle": null,
-   "display": "@aoi1685",
-   "yen": 6500,
    "rank": 3,
-   "icon": "1wQzpWPNZKnty7DIiEkrSyib145QIWy4K"
+   "icon": "1ekFUI08fLxau-_-f3YOlizDLLYpYi21x"
   },
   {
    "handle": "@らん-x2m8e",
@@ -52,24 +52,24 @@
    "icon": "1L3c-p3QtcO5HLqCPUtGisxI-_SpwEaZt"
   },
   {
+   "handle": null,
+   "display": "@dekobokov6229",
+   "yen": 1000,
+   "rank": 8,
+   "icon": "18okO58dwMaci-9R1go0Rj1dTqliSWlz3"
+  },
+  {
    "handle": "@まつしきtuckgene",
    "display": "@まつしきtuckgene",
    "yen": 640,
-   "rank": 8,
-   "icon": "cf129e7ea06f499693a002543dcd7c290"
-  },
-  {
-   "handle": null,
-   "display": "@dekobokov6229",
-   "yen": 500,
    "rank": 9,
-   "icon": "18okO58dwMaci-9R1go0Rj1dTqliSWlz3"
+   "icon": "cf129e7ea06f499693a002543dcd7c290"
   },
   {
    "handle": "@まーさん7286",
    "display": "@まーさん7286",
    "yen": 500,
-   "rank": 9,
+   "rank": 10,
    "icon": "1b0Xiz4G4ITGoNeTsNFkzUTXO_xNQd-LU"
   },
   {
