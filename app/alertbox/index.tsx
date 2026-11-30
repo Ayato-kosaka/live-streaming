@@ -54,6 +54,7 @@ import { speak } from "./tts.utils";
 import { getMainTextStyle, getSubMessageStyle } from "./styles.utils";
 import { DoneruConnector, IslandTipConnector, YouTubeConnector } from "./connectors";
 import { toIslandNotification } from "./connectors/IslandTipConnector";
+import { toReplayNotification } from "./connectors/replay";
 /* 出どころの読み方（既定は どねる・YouTube・島 の3つ。`connectors/sources.ts`） */
 import { parseSourceParam } from "./connectors/sources";
 import {
@@ -720,31 +721,9 @@ export default function AlertBox() {
           seq: got.seq,
           kind: got.show.kind,
         });
-        setNotificationQueue((prev) => [
-          ...prev,
-          got.show!.kind === "donation"
-            ? {
-                id: `replay-${got.seq}`,
-                type: "donation",
-                amount: got.show!.yen,
-                assetID: null,
-                message: got.show!.text,
-                messageType: 1,
-                nickname: got.show!.who,
-                // **台帳へ書き戻させないための印**（上の説明）
-                test: true,
-              }
-            : {
-                id: `replay-${got.seq}`,
-                type: "superchat",
-                amount: got.show!.yen,
-                currency: "¥",
-                jpy: got.show!.yen,
-                message: got.show!.text,
-                nickname: got.show!.who,
-                test: true,
-              },
-        ]);
+        /* ふつうに届いたときと同じ形で組む（島の1件は `island-` の頭で、額が呼び名になる。#1516）。
+           **どれも `test: true`**（台帳へ書き戻させないための印。上の説明） */
+        setNotificationQueue((prev) => [...prev, toReplayNotification(got.seq, got.show!)]);
       } catch (error) {
         /* 聞けなかっただけ。**配信には何も出さない**（印は進めない）。
            1回こけても次の回（REPLAY_POLL_MS）で聞き直すので、ここでは止めない。 */

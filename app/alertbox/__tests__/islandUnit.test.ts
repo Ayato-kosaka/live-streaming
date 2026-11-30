@@ -7,17 +7,20 @@
  *   1. 島の投げ銭だけ `1,000ちゅ～る ありやとう！！`。スパチャ（JPY）と Doneru は `1,000円 ありやとう！！` のまま。
  *      3桁の区切りは円のときと同じ形
  *   2. 呼び名は応援所の字の1か所（`site/content/tip.ts` の `TIP_NAME`）から引く。アラートの中に字で写さない
- *   3. 島かどうかは、つなぎ口が付けた `id` の頭だけで見る。Doneru の `id` が無い通知でも落ちない。
- *      もう一度出す（`replay-`）は口が出どころを返さないので円のまま
+ *   3. 島かどうかは、つなぎ口が付けた `id` の頭だけで見る。Doneru の `id` が無い通知でも落ちない
+ *   4. 机の「もう一度出す」も、ふつうに届いたときと同じ字（#1516）。島の1件は呼び名、スパチャは通貨の字（円）、Doneru は円。
+ *      口（`GET /alertbox/{合言葉}/replay`）の返事を `getAlertboxReplay` で読むところから通す
  *
  * 通知は、つなぎ口が組む形で作る（島は `toIslandNotification` そのもの、Doneru は Doneru が送ってくる JSON のまま）。
  *
  * **対照**: 分けを外した写し（前の形。スパチャなら通貨、ほかは全部「円」）で同じ表を回すと、島の行だけが赤くなる。
  * 逆向きに「donation なら全部呼び名」の写しでは、Doneru の行だけが赤くなる。字を写した面の対照は 2 の中に置く。
+ * もう一度出すの対照は 4 の中: 分けない写し（前の形。`island` をスパチャとして読み、スパチャの通貨を「¥」で組む）では、
+ * 島とスパチャの行が赤くなる。島を Doneru の形で組む写し（口が `donation` を返していたころ）では、島の行だけが赤くなる。
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import type { NotificationData, SuperChatNotification } from "../types";
+import type { DonationNotification, NotificationData, SuperChatNotification } from "../types";
 
 /* 島の SDK を取りにいく1か所は使わない（`islandTip.test.ts` と同じく、ファイルごと差し替える） */
 jest.mock("../connectors/islandSdk", () => ({
@@ -27,7 +30,9 @@ jest.mock("../connectors/islandSdk", () => ({
 }));
 
 import { toIslandNotification } from "../connectors/IslandTipConnector";
+import { toReplayNotification } from "../connectors/replay";
 import { isIslandTip } from "../connectors/sources";
+import { getAlertboxReplay, type AlertboxReplay } from "../api.utils";
 import { amountUnit, plainLine, splitPlateText } from "../season/plate/plateText";
 import { settings } from "../config";
 import { TIP_NAME } from "@/site/content/tip";
@@ -142,7 +147,7 @@ describe("2. 呼び名は応援所の字の1か所から引く", () => {
 });
 
 describe("3. 島かどうかは、つなぎ口が付けた id の頭だけで見る", () => {
-  it("つなぎ口の通知は島。Doneru（id なし）・スパチャ・もう一度出す・試し表示は島ではない", () => {
+  it("つなぎ口の通知は島。Doneru（id なし）・スパチャ・Doneru のもう一度出す・試し表示は島ではない", () => {
     expect(isIslandTip(island(500))).toBe(true);
     expect(isIslandTip(doneru(500))).toBe(false);
     expect(isIslandTip({ ...superchat(500), id: "island-1" })).toBe(false);
@@ -150,5 +155,86 @@ describe("3. 島かどうかは、つなぎ口が付けた id の頭だけで見
     expect(isIslandTip(replay)).toBe(false);
     expect(amountLine(replay)).toBe("500円 ありやとう！！");
     expect(isIslandTip({ ...replay, id: "preview-500" })).toBe(false);
+  });
+});
+
+describe("4. 机の「もう一度出す」も、ふつうに届いたときと同じ字（#1516）", () => {
+  const SEQ = 1_764_400_000_000;
+  /** 口（`GET /alertbox/{合言葉}/replay`）の返事。名前・額・本文は口が台帳から組んだもの */
+  const said = (kind: string, yen = 1000) => ({ seq: SEQ, show: { kind, yen, who: "テスト", text: "ありがとう" } });
+
+  const realFetch = global.fetch;
+  afterEach(() => {
+    global.fetch = realFetch;
+  });
+  /** 口の返事を `getAlertboxReplay` で読む（`index.tsx` の `replayTick` と同じ道） */
+  const read = async (body: unknown): Promise<AlertboxReplay> => {
+    global.fetch = jest.fn(async () => ({ ok: true, status: 200, json: async () => body })) as unknown as typeof fetch;
+    return getAlertboxReplay("a".repeat(32));
+  };
+
+  type Build = (got: AlertboxReplay) => DonationNotification | SuperChatNotification;
+  const now: Build = (got) => toReplayNotification(got.seq, got.show!);
+  /** 分けない写し（直す前の `index.tsx`。`island` を読む口が無かったので、`api.utils.ts` はスパチャとして読んでいた） */
+  const before: Build = (got) => {
+    const show = got.show!;
+    const kind = show.kind === "donation" ? "donation" : "superchat";
+    return kind === "donation"
+      ? { id: `replay-${got.seq}`, type: "donation", amount: show.yen, assetID: null, message: show.text, messageType: 1, nickname: show.who, test: true }
+      : { id: `replay-${got.seq}`, type: "superchat", amount: show.yen, currency: "¥", jpy: show.yen, message: show.text, nickname: show.who, test: true };
+  };
+  /** 島を Doneru の形で組む写し（口が島の1件も `donation` で返していたころの形） */
+  const asDoneru: Build = (got) => toReplayNotification(got.seq, { ...got.show!, kind: got.show!.kind === "island" ? "donation" : got.show!.kind });
+
+  const RCASES: [string, string, string][] = [
+    ["島の投げ銭", "island", `1,000${TIP_NAME} ありやとう！！`],
+    ["スパチャ", "superchat", "1,000円 ありやとう！！"],
+    ["Doneru", "donation", "1,000円 ありやとう！！"],
+  ];
+  const rproblems = async (build: Build) => {
+    const out: string[] = [];
+    for (const [what, kind, want] of RCASES) if (amountLine(build(await read(said(kind)))) !== want) out.push(what);
+    return out;
+  };
+
+  it("島・スパチャ・Doneru の ¥1,000 を、もう一度出しても決まりどおりに分かれる", async () => {
+    const lines: string[] = [];
+    for (const [what, kind] of RCASES) lines.push(`${what}: ${amountLine(now(await read(said(kind))))}`);
+    expect(lines).toEqual([
+      `島の投げ銭: 1,000${TIP_NAME} ありやとう！！`,
+      "スパチャ: 1,000円 ありやとう！！",
+      "Doneru: 1,000円 ありやとう！！",
+    ]);
+    expect(await rproblems(now)).toEqual([]);
+  });
+
+  it("対照: 分けない写し（前の形）では、島とスパチャの行が赤い（島は 1,000¥、スパチャも 1,000¥）", async () => {
+    expect(await rproblems(before)).toEqual(["島の投げ銭", "スパチャ"]);
+    expect(amountLine(before(await read(said("island"))))).toBe("1,000¥ ありやとう！！");
+  });
+
+  it("対照: 島を Doneru の形で組む写しでは、島の行だけが赤い（1,000円）", async () => {
+    expect(await rproblems(asDoneru)).toEqual(["島の投げ銭"]);
+  });
+
+  it("島の1件は island- の頭の Doneru と同じ形。つなぎ口の id と混ざらず、どれも台帳へ書き戻さない（test）", async () => {
+    const got = await read(said("island", 500));
+    expect(got.show?.kind).toBe("island");
+    const n = now(got);
+    expect(n).toEqual({ ...toIslandNotification({ seq: SEQ, who: "テスト", yen: 500, text: "ありがとう", at: 0 }), id: `island-replay-${SEQ}`, test: true });
+    expect(isIslandTip(n)).toBe(true);
+    expect(n.id).not.toBe(toIslandNotification({ seq: SEQ, who: "テスト", yen: 500, text: "ありがとう", at: 0 }).id);
+    for (const kind of ["superchat", "donation"]) {
+      const m = now(await read(said(kind)));
+      expect(isIslandTip(m)).toBe(false);
+      expect(m.test).toBe(true);
+      expect(m.id).toBe(`replay-${SEQ}`);
+    }
+  });
+
+  it("知らない kind はスパチャとして読む（前と同じ）。中身の読めない返事は出さない", async () => {
+    expect((await read(said("なにか"))).show?.kind).toBe("superchat");
+    expect(await read({ seq: SEQ, show: { kind: "island", yen: 0, who: "テスト", text: "" } })).toEqual({ seq: 0 });
+    expect(await read({ seq: 0 })).toEqual({ seq: 0 });
   });
 });
