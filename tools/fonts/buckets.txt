@@ -53,7 +53,7 @@
 700	travel/bulgaria/sofia/hotspring	387字	37KB	travel/bulgaria/sofia/hotspring
 900	travel/bulgaria/sofia/hotspring	385字	36KB	travel/bulgaria/sofia/hotspring
 400	travel/bulgaria/sofia/nevsky	462字	49KB	travel/bulgaria/sofia/nevsky
-700	travel/bulgaria/sofia/nevsky	377字	35KB	travel/bulgaria/sofia/nevsky
+700	travel/bulgaria/sofia/nevsky	387字	37KB	travel/bulgaria/sofia/nevsky
 900	travel/bulgaria/sofia/nevsky	381字	35KB	travel/bulgaria/sofia/nevsky
 400	travel/bulgaria/sofia/mekitsa	435字	45KB	travel/bulgaria/sofia/mekitsa
 700	travel/bulgaria/sofia/mekitsa	383字	36KB	travel/bulgaria/sofia/mekitsa

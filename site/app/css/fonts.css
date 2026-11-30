@@ -1,6 +1,6 @@
 /*
  * 島で使う字だけを焼いた丸ゴシック。**自動生成。手で直さない。**
- * 焼いた元: 076b2f734afc4669（tools/fonts/weights.json と subset.py の指紋。`subset.py --stale` が読む）
+ * 焼いた元: 73da2f1fb3f68109（tools/fonts/weights.json と subset.py の指紋。`subset.py --stale` が読む）
  * PR には入れない。master に入ったあと .github/workflows/fontbake.yml が焼いて積む
  *   DIST=site/.next-3250 SPORT=4250 node tools/sprites/fontweigh.mjs
  *   python3 tools/fonts/subset.py --export site/.next-3250
@@ -463,7 +463,7 @@
   font-weight: 700;
   font-display: swap;
   src: url("/fonts/maru-travel_bulgaria_sofia_nevsky-700.woff2") format("woff2");
-  unicode-range: U+21-7E,U+B1,U+D7,U+F7,U+2010,U+2013-2014,U+2016,U+2018-201A,U+201C-201E,U+2025,U+203B,U+2103,U+2190-2193,U+21D2,U+25A0-25A1,U+25B2-25B3,U+25C6-25C7,U+25CB,U+25CF,U+2605-2606,U+2661,U+266A,U+3001-3015,U+301C-301D,U+301F-3020,U+3041-3094,U+309B-309E,U+30A1-30FE,U+4E16,U+4E8B,U+4EF2,U+4FE1,U+5149,U+53D6,U+5546,U+56FD,U+57FA,U+5802,U+5834,U+5927,U+5B9A,U+5CF6,U+5E97,U+5F15,U+5FEB,U+6109,U+653E,U+65C5,U+65E5,U+6642,U+6669,U+6B69,U+6BCE,U+6CD5,U+7279,U+751F,U+753B,U+754C,U+8056,U+8868,U+898B,U+89B3,U+8A18,U+9001,U+9054,U+914D,U+9593,U+9762,U+FF08-FF09,U+FF1F;
+  unicode-range: U+21-7E,U+B1,U+D7,U+F7,U+2010,U+2013-2014,U+2016,U+2018-201A,U+201C-201E,U+2025,U+203B,U+2103,U+2190-2193,U+21D2,U+25A0-25A1,U+25B2-25B3,U+25C6-25C7,U+25CB,U+25CF,U+2605-2606,U+2661,U+266A,U+3001-3015,U+301C-301D,U+301F-3020,U+3041-3094,U+309B-309E,U+30A1-30FE,U+4E16,U+4E8B,U+4EF2,U+4EFB,U+4FE1,U+5149,U+51FA,U+53D6,U+5473,U+5546,U+56FD,U+57FA,U+5802,U+5834,U+5927,U+5B9A,U+5BB6,U+5CF6,U+5E97,U+5EAD,U+5F15,U+5FEB,U+6109,U+653E,U+6599,U+65C5,U+65E5,U+6642,U+6669,U+6B69,U+6BCE,U+6CD5,U+7279,U+7406,U+751F,U+753B,U+754C,U+7F8E,U+8056,U+8868,U+898B,U+89B3,U+8A18,U+9001,U+9054,U+914D,U+9593,U+9762,U+98DF,U+FF01,U+FF08-FF09,U+FF1F;
 }
 @font-face {
   font-family: "Maru Island travel/bulgaria/sofia/nevsky";
