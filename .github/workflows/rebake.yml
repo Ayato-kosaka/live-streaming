@@ -304,8 +304,9 @@ jobs:
     # 2026-11-28 は「押しても見られない配信」が45分返らず、取り消すまで
     # 揚げパンのショートが記事に焼けなかった（#1464）。
     # ふだんは 18〜31分（2026-11-21〜28 の29回。155分の4回は、ぜんぶその step の待ち）。
-    # その倍
-    timeout-minutes: 60
+    # その倍に、書体の表を測る（全部の面を4枚ずつ）と、表を足した晩に束を焼き終わるまで待つぶん
+    # （fontbake は書き出し＋焼きで数分）を足した
+    timeout-minutes: 75
     permissions:
       # 焼き直した site/content/*.ts を master に押し戻す
       contents: write
@@ -2175,6 +2176,67 @@ jobs:
           echo "押しても見られない配信の取り置きが変わったので、commit するものに足しました"
           git --no-pager diff --stat -- $p
 
+      # ------------------------------------------------------------------
+      # **書体の表（`tools/fonts/weights.json`）を、焼いた面に追いつかせる。commit の前。**
+      #
+      # 焼き直しで面の字が増える（新しい料理・街・人の名前）と、表がその面に追いつかないまま
+      # master に入る。すると `selftest.yml` の reachkeys の fontfall が「表に無い字が、まだ払って
+      # いない1本を引く」で赤くなり、**master が赤いあいだ、どの PR も ship.yml で出せない。**
+      # 2026-11-30 にそれが起きた（acd7ff59・66342dc0 で `/travel/bulgaria/sofia/nevsky` に4字増え、
+      # 全部の PR が止まった）。毎晩ひとりでに積む字を、毎晩人が追いかける形は続かない。
+      #
+      # だから焼き直した書き出しで**全部の面**を測り、表に無い字を描いた面だけ差し込む
+      # （`python/font_table.py`。字は足すだけで減らさない——前の記録の字は残る。下敷きの字が
+      # 増えただけの面は差し替えない）。`heavy_watch.yml` の guide と同じ測りかた。
+      # 束はここで焼かない: master に入れたあと `fontbake.yml` を起こして、積み終わってから配る
+      # （下の「書体の束を焼いて積む」。PR に焼いたものを入れないのと同じ理由で、焼くのは1か所）。
+      #
+      # ## 「commit の前に fontfall を見て止める」にしなかった理由
+      #
+      # 止めると、字が1つ増えた晩に**島の数字まで配られなくなる。** 赤の元（表の古さ）は
+      # 機械で直せるので、止めずに直す。測れなかった晩も数字は止めない（og と同じ）——
+      # 印だけ立てて、deploy のうしろで赤くする（`FONT_BAD`）。
+      #
+      # ブラウザは `fontweigh.mjs` が名指しする `/opt/pw-browsers` に入れる（og は既定の置き場に
+      # 入れるので、og より後ろに置いて、あちらの探しかたを変えない）
+      # ------------------------------------------------------------------
+      - name: 書体の表を、焼いた面に追いつかせる
+        id: fonttable
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+        run: |
+          set -euo pipefail
+          [ -d tools/sprites/node_modules/playwright-core ] || (cd tools/sprites && npm ci --no-audit --no-fund)
+          if [ ! -x /opt/pw-browsers/chromium-1194/chrome-linux/chrome ]; then
+            sudo mkdir -p /opt/pw-browsers
+            sudo chown "$(id -u):$(id -g)" /opt/pw-browsers
+            node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium > /tmp/fontweigh-install.log 2>&1 \
+              || { tail -20 /tmp/fontweigh-install.log; exit 1; }
+          fi
+          # **`site/out`。** 上の素の `next build` の書き出し先（og と同じ。`.next` ではない）
+          python3 -m http.server 4521 --directory site/out > /tmp/fontweigh-serve.log 2>&1 &
+          sv=$!
+          trap 'kill "$sv" 2>/dev/null || true' EXIT
+          for _ in $(seq 30); do curl -sf -o /dev/null "http://127.0.0.1:4521/index.html" && break; sleep 1; done
+          FAST=1 CONC=4 OUT=/tmp/fontweigh.json DIST=site/out SPORT=4521 node tools/sprites/fontweigh.mjs > /tmp/fontweigh.log 2>&1 \
+            || { tail -20 /tmp/fontweigh.log; exit 1; }
+          python3 python/font_table.py --got /tmp/fontweigh.json
+          if git diff --quiet -- tools/fonts/weights.json; then
+            echo "書体の表は、焼いた面に追いついています"
+            exit 0
+          fi
+          echo "REBAKE_PATHS=$REBAKE_PATHS tools/fonts/weights.json" >> "$GITHUB_ENV"
+          echo "FONT_CHANGED=1" >> "$GITHUB_ENV"
+          echo "面の字が増えたので、書体の表を commit するものに足しました"
+          git --no-pager diff --stat -- tools/fonts/weights.json
+
+      - name: 書体の表を測れなかったことを覚えておく
+        if: ${{ !cancelled() && steps.fonttable.outcome == 'failure' }}
+        run: echo "FONT_BAD=1" >> "$GITHUB_ENV"
+
       - name: 見るだけで終わる
         if: env.REBAKE_DRY == '1'
         run: |
@@ -2213,6 +2275,10 @@ jobs:
             title="$title／分かち合う絵も撮り直す"
             why="$why"$'\n\n'"分かち合う1枚（og.png）は、写っている字が変わったので撮り直した。あの絵は焼いた日で止まるので、旅が進むと翌日から嘘になる。"
           fi
+          if [ "${FONT_CHANGED:-0}" = "1" ]; then
+            title="$title／書体の表も追いつかせる"
+            why="$why"$'\n\n'"焼き直しで面の字が増えたので、書体の表（weights.json）にその面の字を足した。表が古いまま入ると、fontfall が赤くなって全部の PR が止まる。束はこのあと fontbake.yml が焼く。"
+          fi
           git commit -m "$title" -m "$why"
           # 毎晩ひとりでに走るので、焼いているあいだに誰かが master へ入れていることが
           # ある。**そのまま push すると落ちて、その晩ぶんが黙って消える。**
@@ -2227,6 +2293,40 @@ jobs:
           echo "changed=1" >> "$GITHUB_OUTPUT"
           echo "" >> "$GITHUB_STEP_SUMMARY"
           echo "**master に入れました。**" >> "$GITHUB_STEP_SUMMARY"
+
+      # **表を足した晩は、束を焼いて積み終わってから配る。**
+      #
+      # この run の push は GITHUB_TOKEN なので、`fontbake.yml` の `push: master` は起きない
+      # （再帰よけ。ship.py が名指しで起こすのと同じ事情）。待たずに配ると、足した字が焼かれる
+      # 前の束で本番に出る（`python/ship.py` の `WAIT_BEFORE_DEPLOY`）。
+      # 焼けなくても配りは止めない（古い束で出るだけで、壊れはしない）——印だけ立てて、うしろで赤くする
+      - name: 書体の束を焼いて積む（表を足した晩だけ）
+        id: fontbake
+        if: env.REBAKE_DRY == '0' && env.FONT_CHANGED == '1' && steps.commit.outputs.changed == '1'
+        continue-on-error: true
+        timeout-minutes: 30
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # ランナーの時計が GitHub より進んでいても取りこぼさないよう、少し前から探す。
+          # 代入は引用符で囲まない（囲むと見張りの棚卸しが中の語を `python/$s.py` に埋めて、`run.py` を探しにいく）
+          since=$(date -u -d '-60 sec' +%Y-%m-%dT%H:%M:%SZ)
+          gh workflow run fontbake.yml --ref master
+          id=""
+          for _ in $(seq 24); do
+            id=$(gh run list --workflow fontbake.yml --event workflow_dispatch --limit 10 --json databaseId,createdAt \
+                  --jq "map(select(.createdAt >= \"$since\")) | sort_by(.createdAt) | first | .databaseId // empty")
+            [ -n "$id" ] && break
+            sleep 5
+          done
+          [ -n "$id" ] || { echo "::error::起こした fontbake の run が見つからない"; exit 1; }
+          echo "fontbake: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/$id"
+          gh run watch "$id" --exit-status --interval 30 > /dev/null
+
+      - name: 書体の束を焼けなかったことを覚えておく
+        if: ${{ !cancelled() && steps.fontbake.outcome == 'failure' }}
+        run: echo "FONTBAKE_BAD=1" >> "$GITHUB_ENV"
 
       # 焼き込みは Hosting を配り直して初めて画面に出る。
       # **deploy を on にしたときだけ**（手で押したときの既定は off。cron は on）
@@ -2480,6 +2580,29 @@ jobs:
           tail -n 40 /tmp/og.log 2>/dev/null || echo "（log が残っていません）"
           echo "---------------------------------------------"
           echo "::error::分かち合う絵（og.png）を撮り直せませんでした。絵は据え置きです"
+          exit 1
+
+      # **書体の表か束を追いつかせられなかった晩を、ここで赤にする。** og と同じ理由で deploy のうしろ。
+      # 表が古いまま残ると、次の PR から reachkeys の fontfall が赤くなるので、黙って緑にしない
+      - name: 書体の表と束を追いつかせられたか
+        if: ${{ !cancelled() && (env.FONT_BAD == '1' || env.FONTBAKE_BAD == '1') }}
+        run: |
+          {
+            echo ""
+            if [ "${FONT_BAD:-0}" = "1" ]; then
+              echo "### 書体の表（weights.json）を、焼いた面で測り直せませんでした"
+              echo ""
+              echo "**表は前のままです。** 焼き直しで面の字が増えていれば、次の PR から reachkeys の fontfall が"
+              echo "「記録が古い」で赤くなります。落ちた理由は上の「書体の表を、焼いた面に追いつかせる」に出ています。"
+              echo "測り直すのは \`heavy_watch.yml\` の \`fonts\`（赤い面を , でつなぐ）です。"
+            else
+              echo "### 書体の表は足しましたが、束（fontbake.yml）を焼けませんでした"
+              echo ""
+              echo "**本番は古い束のまま配っています**（足した字だけ、端末の書体で出ます）。"
+              echo "PR の見張りはその場で焼くので止まりません。\`fontbake.yml\` を master で押し直します。"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::書体の表か束を、焼いた面に追いつかせられませんでした"
           exit 1
 
       # **知らなかった配信が見られなくなった晩を、ここで赤にする。**
