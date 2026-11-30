@@ -24,7 +24,9 @@ BigQuery に行が無いので、0円として黙って数えられる。材料�
 2. 札が無い・`okDay` が読めない・未来の日付・読みに行って落ちたときも止める
 3. 下見でわざと数えるときだけ `{"doneru_stale_ok": true}` を渡す。止めずに `::warning::` を出して続ける。
    下見の順位は授賞式に使わない
-4. 卓上カレンダー（`python/admin/calendar_top.py`）も `standing()` を借りているので、同じ関所を通る
+4. 卓上カレンダー（`python/admin/calendar_top.py`）も `standing()` を借りているので、同じ関所を通る。
+   オーナーの実額の表（`python/admin/tips_sealed.py`）は問い合わせを写していて `standing()` を通らないので、
+   BigQuery を引く前に同じ `doneru_gate()` を呼ぶ（同じ `doneru_stale_ok` を受ける。問い合わせを寄せるのは別の作業）
 5. 札の読み方は `ingest_down` の `read_note()`・`days_since()` を借りる
 
 ## 理由
@@ -47,6 +49,6 @@ BigQuery に行が無いので、0円として黙って数えられる。材料�
 ## 影響
 
 - 変えたもの: `python/admin/monthly_tips_run.py`（`doneru_gate()`・`standing()` の頭・`main()` の `doneru_stale_ok`）・
-  `python/admin/calendar_top.py`（同じ合図を渡す）・`python/admin/calendar_top_selftest.py`（関所は新しい見張りに任せて通す）
-- 足したもの: `python/admin/monthly_tips_run_selftest.py`（札が新しい・古い・無い・下見の4つと、対照4本）
+  `python/admin/calendar_top.py`（同じ合図を渡す）・`python/admin/tips_sealed.py`（BigQuery の前に同じ関所）・`python/admin/calendar_top_selftest.py`（関所は新しい見張りに任せて通す）
+- 足したもの: `python/admin/monthly_tips_run_selftest.py`（札が新しい・古い・無い・下見の4つと `tips_sealed` の1つ、対照5本）
 - 手順: `.claude/skills/monthly-review/SKILL.md` 2章の投げ銭の行に、止まったときの読み方

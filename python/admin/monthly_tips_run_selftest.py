@@ -8,7 +8,9 @@
 **BigQuery にも Firestore にも1バイトも触らない。** Firestore は偽物（`_fake_fs.FakeDb`）を
 本物と同じ読み専用の口（`_fs.readonly`）に通して渡し、BigQuery（`monthly_tips_run.bq`）と
 台帳の読み（`read_ledger`）と図鑑（`roster`）を差し替える。**判断の側は本物**——
-`standing()` と `main()`、卓上カレンダーの `count()` と `main()` をそのまま呼ぶ。
+`standing()` と `main()`、卓上カレンダーの `count()` と `main()`、オーナーの実額の表
+（`tips_sealed.py`）の `main()` をそのまま呼ぶ。`tips_sealed.py` は読み込むと `main()` が
+走るので、**最後の1行（`main()`）だけを外した写し**を読む。
 
 ## なぜ要るか（#406。決定の記録 0031）
 
@@ -23,11 +25,12 @@ Doneru の取り込みが 11/17 から止まっていたあいだの 11/28 に�
 | 2 | `okDay` が期間の終わりの日・期間の途中（古い） | `::error::` ちょうど1行で止める（1）。BigQuery を引かない。卓上カレンダーも止まる |
 | 3 | 札が無い・`okDay` が読めない・未来・読みに行って落ちた | 同じく止める（1） |
 | 4 | 古い・無い札に `{"doneru_stale_ok": true}` | `::warning::` で続ける。`true` 以外の字では止める |
+| 5 | `tips_sealed.py` に古い札 | BigQuery を引く前に止める。`doneru_stale_ok` なら引きに行く |
 
 ## 対照（`BREAK=`。`docs/island-standards.md` §15）
 
-`monthly_tips_run.py` の字を1か所ずつ当てはめた写しを読み、**落ちた確かめの名前が
-狙ったものちょうど**であることまで見る。当たらなければ数字を1つも出さずに 2。
+`monthly_tips_run.py`（`sealed` だけは `tips_sealed.py`）の字を1か所ずつ当てはめた写しを読み、
+**落ちた確かめの名前が狙ったものちょうど**であることまで見る。当たらなければ数字を1つも出さずに 2。
 
 | 足 | 抜くと何が起きるか |
 | --- | --- |
@@ -35,6 +38,7 @@ Doneru の取り込みが 11/17 から止まっていたあいだの 11/28 に�
 | `edge` | 終わりの日に入った札を「入りきった」と読む（その日の夜の寄付が抜ける） |
 | `unread` | 札が無いことを見分けない |
 | `stale` | `doneru_stale_ok` を見ない |
+| `sealed` | `tips_sealed.py` が関所を通らない |
 """
 
 import io
@@ -54,27 +58,39 @@ os.environ.setdefault("BQ_PROJECT_ID", "monthly-tips-run-selftest-reads-no-bigqu
 
 BREAK = os.environ.get("BREAK", "")
 
-#: 対照 → (当てはめる字, 置きかえる字)。**どれも monthly_tips_run.py にちょうど1か所**
+#: 対照 → (ファイル, 当てはめる字, 置きかえる字)。**どれもそのファイルにちょうど1か所**
 CUTS = {
-    "gate": ("    doneru_gate(ro, d1, stale_ok)\n", "    pass\n"),
-    "edge": ("elif date.fromisoformat(ok) <= end:", "elif date.fromisoformat(ok) < end:"),
-    "unread": ("if not why and note is None:", "if False:"),
-    "stale": ("    if stale_ok:\n", "    if False:\n"),
+    "gate": ("monthly_tips_run.py", "    doneru_gate(ro, d1, stale_ok)\n", "    pass\n"),
+    "edge": ("monthly_tips_run.py", "elif date.fromisoformat(ok) <= end:",
+             "elif date.fromisoformat(ok) < end:"),
+    "unread": ("monthly_tips_run.py", "if not why and note is None:", "if False:"),
+    "stale": ("monthly_tips_run.py", "    if stale_ok:\n", "    if False:\n"),
+    "sealed": ("tips_sealed.py", "    doneru_gate(ro, d1, a.get(STALE_OK) is True)\n", "    pass\n"),
 }
 
-if BREAK:
-    if BREAK not in CUTS:
-        print(f"✕ 知らない対照: {BREAK}")
+#: `tips_sealed.py` の最後の1行。読み込むと走るので、**ここだけ外して**読む
+SEALED_TAIL = "\n\nmain()\n"
+
+
+def cut(name: str, src: str) -> str:
+    """いまの対照が `name` のファイルを狙っていれば、字を当てはめた写しを返す。当たらなければ 2。"""
+    if not BREAK or CUTS[BREAK][0] != name:
+        return src
+    _, old, new = CUTS[BREAK]
+    if src.count(old) != 1:
+        print(f"✕ 対照を当てられない: {name} に `{old.strip()}` が {src.count(old)} か所")
         sys.exit(2)
-    _old, _new = CUTS[BREAK]
-    _src = (HERE / "monthly_tips_run.py").read_text(encoding="utf-8")
-    if _src.count(_old) != 1:
-        print(f"✕ 対照を当てられない: monthly_tips_run.py に `{_old.strip()}` が"
-              f" {_src.count(_old)} か所")
-        sys.exit(2)
+    return src.replace(old, new)
+
+
+if BREAK and BREAK not in CUTS:
+    print(f"✕ 知らない対照: {BREAK}")
+    sys.exit(2)
+if BREAK and CUTS[BREAK][0] == "monthly_tips_run.py":
+    _src = cut("monthly_tips_run.py", (HERE / "monthly_tips_run.py").read_text(encoding="utf-8"))
     _mod = types.ModuleType("monthly_tips_run")
     _mod.__file__ = str(HERE / "monthly_tips_run.py")
-    exec(compile(_src.replace(_old, _new), _mod.__file__, "exec"), _mod.__dict__)
+    exec(compile(_src, _mod.__file__, "exec"), _mod.__dict__)
     sys.modules["monthly_tips_run"] = _mod
 
 import calendar_top as ct  # noqa: E402
@@ -82,6 +98,22 @@ import monthly_tips_run as mtr  # noqa: E402
 from _fake_fs import FakeDb, cid  # noqa: E402
 from _fs import readonly  # noqa: E402
 from monthly_tips import Roster  # noqa: E402
+
+
+def load_sealed():
+    """`tips_sealed.py` を、最後の `main()` を外して読む（対照 `sealed` ならその字も当てる）。"""
+    src = (HERE / "tips_sealed.py").read_text(encoding="utf-8")
+    if not src.endswith(SEALED_TAIL):
+        print("✕ tips_sealed.py の最後が `main()` の1行でない（写しを作れない）")
+        sys.exit(2)
+    mod = types.ModuleType("tips_sealed")
+    mod.__file__ = str(HERE / "tips_sealed.py")
+    exec(compile(cut("tips_sealed.py", src[:-len(SEALED_TAIL)] + "\n"), mod.__file__, "exec"),
+         mod.__dict__)
+    return mod
+
+
+SEALED = load_sealed()
 
 FAILED: list = []
 SEEN: list = []
@@ -181,6 +213,29 @@ def calendar_with(note, a: dict):
         ct.args, ct.db = keep
 
 
+class Reached(Exception):
+    """`tips_sealed` が BigQuery を引きに行った（関所を越えた）。"""
+
+
+def sealed_with(note, a: dict):
+    """`tips_sealed.main()` を偽の札で回す。BigQuery は**引きに行った時点で** `Reached` で止める。"""
+    hits = []
+
+    def fake(sql, d0, d1):
+        hits.append(sql)
+        raise Reached()
+
+    keep = (SEALED.args, SEALED.db, SEALED.bq)
+    SEALED.args = lambda: {"from": D0, "to": D1, "pubkey": "fake-pubkey", **a}
+    SEALED.db = lambda: FakeDb({} if note is None else {"islandDoneruHealth": {"last": note}})
+    SEALED.bq = fake
+    try:
+        rc, lines, _ = run(SEALED.main)
+    finally:
+        SEALED.args, SEALED.db, SEALED.bq = keep
+    return rc, lines, hits
+
+
 # 確かめの名前（対照の表と同じ字を使う）
 FRESH = "okDay が期間の終わりの翌日なら数える（BigQuery を引き、::error:: も ::warning:: も出ない）"
 FRESH_MAIN = "main() も数えて JSON を出す（終了コード 0）"
@@ -198,6 +253,8 @@ STALE_NONE = "札が無くても doneru_stale_ok なら ::warning:: で続ける
 STALE_MAIN = "main() に {\"doneru_stale_ok\": true} で続き、JSON を出す"
 STALE_STRICT = "true 以外（\"true\" の字・1）では止める"
 STALE_CAL = "卓上カレンダーも {\"doneru_stale_ok\": true} を受けて続ける"
+TIPS = ("tips_sealed（オーナーの実額の表）も同じ関所: 古い札なら BigQuery を引く前に止まり、"
+        "doneru_stale_ok なら引きに行く")
 
 
 def main() -> int:
@@ -263,6 +320,14 @@ def main() -> int:
     ck(STALE_CAL, rc == 0 and len(tagged(lines, "warning")) == 1
        and any(ln.startswith("JSON=") for ln in lines), f"rc={rc} / {lines[:2]}")
 
+    print("\n[5] オーナーの実額の表（tips_sealed）")
+    rc, lines, hits = sealed_with({"okDay": "2026-11-17"}, {})
+    stop = (rc == 1 and len(tagged(lines, "error")) == 1 and not hits
+            and not any(ln.startswith("SEALED=") for ln in lines))
+    rc2, lines2, hits2 = sealed_with({"okDay": "2026-11-17"}, {"doneru_stale_ok": True})
+    go = rc2 == "例外 Reached" and len(tagged(lines2, "warning")) == 1 and len(hits2) == 1
+    ck(TIPS, stop and go, f"止める側 rc={rc} 引いた {len(hits)} / 下見 rc={rc2} 引いた {len(hits2)}")
+
     print()
     if not SEEN:
         print("✕ 確かめが1つもありませんでした")
@@ -281,7 +346,8 @@ CONTROLS = {
              STALE, STALE_NONE, STALE_MAIN, STALE_STRICT, STALE_CAL],
     "edge": [EDGE],
     "unread": [NONE, STALE_NONE],
-    "stale": [STALE, STALE_NONE, STALE_MAIN, STALE_CAL],
+    "stale": [STALE, STALE_NONE, STALE_MAIN, STALE_CAL, TIPS],
+    "sealed": [TIPS],
 }
 
 
