@@ -278,8 +278,9 @@ export async function askRun(io, say = () => {}) {
       row(name, hit && w1 === w0, `${r.status} ${errOf(r.body) || "—"}・書き込み ${w1 - w0}件`);
     }
   } catch (e) {
-    stopped = `途中で止まった: ${why(e)}`;
+    stopped = `途中で止まった（${askStage}）: ${why(e)}`;
     say(stopped);
+    if (io.shape) say(`止まったときの面: ${await io.shape()}`);
   } finally {
     /* ---- 7・8. 片づけて、残っていないかを見る ---- */
     await io.close().catch((e) => notes.push(`ブラウザを閉じられなかった: ${why(e)}`));
@@ -327,21 +328,56 @@ const isStickyPost = (r) => {
  * 面から非公開で1通送る。押すところは人と同じ（「困ったときはこちら」→「運営にだけ聞く」→ 書く → 送る）。
  * 書く欄が出てから3秒置く（口は開いてから2秒より速い1通を `bad form` で断る。人もそれより速くは書かない）
  */
+/** どの段で止まったかを、止まったときにログへ出す（数と有無だけ。字は出さない） */
+let askStage = "まだ";
+
+/** 止まったときの面のようす。字・名前は拾わない（ログは公開） */
+async function pageShape(page) {
+  return page
+    .evaluate(() => {
+      const d = document.querySelector("dialog.tip-help");
+      const h = document.querySelector("#help");
+      return [
+        `道 ${location.pathname}${location.hash}`,
+        `困ったときの窓 ${d ? (d.open ? "開" : "閉") : "無"}`,
+        `入口 ${document.querySelectorAll("button.tip-helpgo").length}`,
+        `#help ${h ? "有" : "無"}`,
+        `.ap ${document.querySelectorAll("#help .ap").length}`,
+        `書く欄 ${document.querySelectorAll("#help .ap textarea").length}`,
+        `面の段 ${document.querySelector("[data-at]")?.getAttribute("data-at") ?? "—"}`,
+      ].join("・");
+    })
+    .catch((e) => `面を読めない: ${why(e)}`);
+}
+
 async function sendOnPage(page, SITE, text) {
   const posts = [];
   page.on("request", (r) => {
     if (isStickyPost(r)) posts.push(r);
   });
-  await page.goto(`${SITE}/tip`, { waitUntil: "domcontentloaded" });
+  askStage = "面を開く";
+  /* 面が動き出す前に押すと、押したことが消える（窓が開かない）。動き出すまで待ってから押し、開かなければ押し直す */
+  await page.goto(`${SITE}/tip`, { waitUntil: "networkidle" });
+  askStage = "困ったときはこちら";
   const go = page.locator("button.tip-helpgo").first();
   await go.waitFor({ state: "visible", timeout: 30000 });
-  await go.click();
   const door = page.locator("dialog.tip-help .th-door").filter({ hasText: "運営にだけ聞く" }).first();
+  for (let i = 0; i < 3; i++) {
+    await go.click();
+    const open = await door
+      .waitFor({ state: "visible", timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+    if (open) break;
+  }
+  askStage = "運営にだけ聞く";
   await door.waitFor({ state: "visible", timeout: 15000 });
   await door.click();
+  askStage = "書く欄";
   const box = page.locator("#help .ap").first();
   const area = box.locator("textarea").first();
   await area.waitFor({ state: "visible", timeout: 30000 });
+  askStage = "送る";
   /* ログインした人の欄（名前は「◯◯ として送ります」で、打つ欄が無い）。出なければ、ログインの前の面で送ることになる */
   const locked = await box
     .locator(".bin-locked")
@@ -451,6 +487,9 @@ async function main() {
       mask(got.refreshToken);
       tokens.owner = got.idToken;
       say("面にログインし、机の口を読む札を作った");
+    },
+    async shape() {
+      return page ? pageShape(page) : "面が無い";
     },
     async send(text) {
       const s = await sendOnPage(page, SITE, text);
