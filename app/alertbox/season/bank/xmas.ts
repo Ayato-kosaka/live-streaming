@@ -21,8 +21,8 @@
  * | 門の前（入る・金貨を受け取る） | 台座の上の真ん中。入ると帯の陰へ沈む |
  * | 屋根ごしに顔を出す | 帯ごしに顔を出す（帯の陰から） |
  * | 岩山に跳び乗る | 積んだプレゼントのてっぺんに跳び乗る |
- * | 隅で丸くなって眠る | 帯の陰に入って、耳だけ帯の上に出して眠る |
- * | 旗を振る・あくび | 手を振る絵で振る・バンザイの絵で「のび」 |
+ * | 隅で丸くなって眠る | いる隅（ドームの左の雪の上・台座の右の端）でそのまま丸くなって眠る（`napSpot`・`napZzz`） |
+ * | 旗を振る・あくび | 手を振る絵で振る・あくびの絵 |
  *
  * 隅と道の高さが違う所（左の雪の上 ↔ 台座）は、歩かずに跳んで移る（坂を歩いて上がるように見えないように）。
  *
@@ -32,7 +32,7 @@
  * 決まる）に、縦横比を保って下の端をそろえて拡げる（`xmasLayout`）。PRISM の % が何でも豚との比は同じ。
  * 絵の中の目印（ドーム・灯りの範囲・星）は、その絵の幅・高さに対する割合で書く。
  */
-import { BREATH, CASTLE_FONT, PIPO_POSES, castleBox, type PipoPose, type PipoSet, type PipoSprite } from "./castle";
+import { BREATH, CASTLE_FONT, PIPO_POSES, castleBox, fitPipoX, pipoSize, type PipoPose, type PipoSet, type PipoSprite } from "./castle";
 
 export { castleBox as xmasBox };
 
@@ -187,3 +187,43 @@ export function globeLightY(def: GlobeDef, level: number): number {
 
 /** バンザイで跳ねる高さ（場面の高さに対する割合）と、跳ねるときの広がり（城の hop と同じ） */
 export const HOP = { lift: 0.09, scale: BREATH * 1.07 } as const;
+
+/** あくびの絵を出すときの広がり（のびで縦横に少し広がるぶん。城の yawn と同じ） */
+export const YAWN_SCALE = BREATH * 1.01;
+
+/** 眠る絵を出すときの広がり（丸くなるときの「ぽよん」1.05 と、寝息 1.025。城の nap と同じ） */
+export const SLEEP_SCALE = BREATH * 1.05 * 1.025;
+
+/**
+ * 眠っているときの z（場面の座標の割合）。`size` は大きいほうの字の大きさ（場面の幅に対して）、`dx`・`dy` は
+ * 浮かんで流れていく先（右へ場面の幅の `dx`、上へ場面の高さの `dy`）。流れる終わりに字は 1.1 倍になる
+ */
+export const ZZZ = { size: 0.055, dx: 0.05, dy: 0.16 } as const;
+
+/**
+ * 眠る所（場面の座標の足もと）。城と同じく、**いる隅でそのまま**丸くなる（左の隅＝ドームの左の雪の上、右の隅＝台座の上の
+ * 右の端。どちらも丸くなった姿が見える。くじは門の前では眠らせない）。丸くなった絵は座った絵より幅が広いので、寝息で
+ * 広がっても場面（豚の 1.6 倍の四角）から出ない所まで内へ寄せる。`dir` は向き（1 で絵のまま＝頭が右）
+ */
+export function napSpot(def: GlobeDef, x: number, y: number, dir: 1 | -1): { x: number; y: number } {
+  return { x: fitPipoX(def, canvasBox(def), "sleep", x, dir, 0, SLEEP_SCALE), y };
+}
+
+/**
+ * z の出どころ（場面の座標。字の左上）。足もと (x, y)・向き `dir` で丸くなったピポの、頭の上（絵の上の端）に置く。
+ * そこから右上へ流れて大きくなる道が、字の大きさまで含めて場面から出ない所まで寄せる（豚の 1.6 倍の四角から出さない）
+ */
+export function napZzz(def: GlobeDef, x: number, y: number, dir: 1 | -1): { x: number; y: number } {
+  const CB = canvasBox(def);
+  const sp = def.pipo.poses.sleep;
+  const { h, k } = pipoSize(def, CB, "sleep");
+  // 頭（顔の枠の真ん中）の、足もとからの横のずれ（右向きのとき）
+  const hx = ((sp.face[0] + sp.face[2]) / 2 - sp.foot[0] * sp.size[0]) * k;
+  const g = ZZZ.size * CB.width * 1.1;
+  const zx = x + hx * dir - g / 2;
+  const zy = y - h * sp.foot[1] - g / 2;
+  return {
+    x: Math.max(0, Math.min(CB.width * (1 - ZZZ.dx) - g, zx)),
+    y: Math.max(CB.height * ZZZ.dy, Math.min(CB.height - g, zy)),
+  };
+}

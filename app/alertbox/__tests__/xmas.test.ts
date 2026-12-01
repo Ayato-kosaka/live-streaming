@@ -9,7 +9,8 @@
  *   3. 大きさは豚と同じ物差し（Dimensions の幅）。場面は豚の 1.6 倍の四角に収まる
  *   4. 0% は灯りが全部消えた絵、100% で全部灯る。灯りは下から上へ
  *   5. 100% ちょうどは満タン、超えたらあふれ（100% と 120% が違って見える）
- *   6. ピポの顔の幅は場面の幅の 13.5%。どの居場所・どのポーズ（跳ねても・傾けても）でも場面から出ない
+ *   6. ピポの顔の幅は場面の幅の 13.5%。どの居場所・どのポーズ（跳ねても・傾けても）でも場面から出ない。
+ *      眠るのはいる隅でそのまま（丸くなった姿が帯に隠れない）で、寝息で広がっても z が流れても場面から出ない
  *   7. ピポの動きは城のくじ（castleBrain）そのまま。スノードームの場所で、90 秒のうちに全部の動きが入る
  */
 import { readFileSync, existsSync } from "fs";
@@ -17,7 +18,23 @@ import { join } from "path";
 import { THEMES, themeAt, themeFromParam, bankFrameUrl } from "../themes";
 import { BREATH, CASTLE_TIMES, PIG_BOX, PIPO_POSES, castleBox, fitPipoX, pipoFace, pipoReach, pipoRect, pipoSize, type PipoPose } from "../season/bank/castle";
 import { actionMs, initialBrain, nextAction, type PipoAction, type Spot } from "../season/bank/castleBrain";
-import { HOP, XMAS_FONT, canvasBox, globeFiles, globeLightY, isFull, isOver, readGlobeDef, xmasBox, xmasLayout } from "../season/bank/xmas";
+import {
+  HOP,
+  SLEEP_SCALE,
+  XMAS_FONT,
+  YAWN_SCALE,
+  ZZZ,
+  canvasBox,
+  globeFiles,
+  globeLightY,
+  isFull,
+  isOver,
+  napSpot,
+  napZzz,
+  readGlobeDef,
+  xmasBox,
+  xmasLayout,
+} from "../season/bank/xmas";
 import { seededRandom } from "../season/plan";
 
 const jst = (s: string) => new Date(`${s}+09:00`);
@@ -138,8 +155,8 @@ const MOVE: Partial<Record<PipoPose, { sway: number; scale: number; lift: number
   flag: { sway: 7, scale: BREATH, lift: 0 },
   sit: { sway: 6, scale: BREATH * 1.06, lift: 0 },
   wait: { sway: 6, scale: BREATH * 1.06, lift: 0 },
-  yawn: { sway: 0, scale: BREATH * 1.01, lift: 0 },
-  sleep: { sway: 0, scale: BREATH * 1.05 * 1.025, lift: 0 },
+  yawn: { sway: 0, scale: YAWN_SCALE, lift: 0 },
+  sleep: { sway: 0, scale: SLEEP_SCALE, lift: 0 },
   jump: { sway: 0, scale: BREATH * 1.08, lift: 0 },
 };
 
@@ -177,6 +194,54 @@ describe("6. ピポ", () => {
         // 帯の上のふちあたり（帯の四角の中）で切る
         expect(y).toBeGreaterThanOrEqual(def.band.rect[1]);
         expect(y).toBeLessThan(def.band.rect[1] + def.band.rect[3] * 0.4);
+      }
+  });
+  it("あくびと眠るは本物の絵（ほかのポーズの絵の使い回しではない）で、顔の幅はほかのポーズと同じ", () => {
+    const others = PIPO_POSES.filter((p) => p !== "yawn" && p !== "sleep").map((p) => def.pipo.poses[p].file);
+    for (const p of ["yawn", "sleep"] as const) {
+      const sp = def.pipo.poses[p];
+      expect(sp.file).toBe(`pipo-${p}.png`);
+      expect(others).not.toContain(sp.file);
+      expect(sp.face[2] - sp.face[0]).toBeCloseTo(def.pipo.poses.sit.face[2] - def.pipo.poses.sit.face[0], 0);
+    }
+  });
+  it("眠るのはいる隅でそのまま丸くなる。寝息で広がっても、頭の上の z が流れて大きくなっても場面から出ない", () => {
+    const bad: string[] = [];
+    const g = ZZZ.size * CW * 1.1;
+    const at: [string, number, number][] = [
+      ["left", st.left[0], st.left[1]],
+      ["right", st.right[0], st.right[1]],
+      ["gate", st.gate[0], st.gate[1]],
+    ];
+    for (const [name, x, y] of at)
+      for (const d of [1, -1] as const) {
+        const bed = napSpot(def, x, y, d);
+        expect(bed.y).toBe(y);
+        const reach = pipoReach(def, CB, "sleep", 0, SLEEP_SCALE);
+        const l = bed.x - (d === 1 ? reach.l : reach.r);
+        const r = bed.x + (d === 1 ? reach.r : reach.l);
+        const rect = pipoRect(def, CB, "sleep", bed.x, bed.y);
+        // 足もとを軸に広がる（丸くなるときの「ぽよん」と寝息）
+        const top = bed.y - (bed.y - rect.y) * SLEEP_SCALE;
+        const bottom = bed.y + (rect.y + rect.h - bed.y) * SLEEP_SCALE;
+        if (l < -0.5 || r > CW + 0.5 || top < -0.5 || bottom > CH + 0.5) bad.push(`${name}/${d} 絵: ${l.toFixed(0)}..${r.toFixed(0)} × ${top.toFixed(0)}..${bottom.toFixed(0)}`);
+        // z: 出どころ（字の左上）から右へ dx・上へ dy 流れて 1.1 倍
+        const z = napZzz(def, bed.x, bed.y, d);
+        const zr = z.x + CW * ZZZ.dx + g;
+        const zt = z.y - CH * ZZZ.dy;
+        if (z.x < -0.5 || zr > CW + 0.5 || zt < -0.5 || z.y + g > CH + 0.5) bad.push(`${name}/${d} z: ${z.x.toFixed(0)}..${zr.toFixed(0)} × ${zt.toFixed(0)}..${(z.y + g).toFixed(0)}`);
+      }
+    expect(bad).toEqual([]);
+  });
+  it("隅で丸くなった姿は帯に隠れない（左は帯の左、右は帯の上）。z は頭の上（絵の上の端のあたり）", () => {
+    const [bx, by] = def.band.rect;
+    for (const [x, y] of [st.left, st.right])
+      for (const d of [1, -1] as const) {
+        const bed = napSpot(def, x, y, d);
+        const rect = pipoRect(def, CB, "sleep", bed.x, bed.y);
+        expect(rect.x + rect.w <= bx || rect.y + rect.h <= by + 1).toBe(true);
+        const z = napZzz(def, bed.x, bed.y, d);
+        expect(Math.abs(z.y + (ZZZ.size * CW * 1.1) / 2 - rect.y)).toBeLessThan(rect.h * 0.25);
       }
   });
   it("左の隅は場面の左の端まで使う（貯金箱の幅が豚の 1.6 倍に届く）。右は台座の上の右の端", () => {
