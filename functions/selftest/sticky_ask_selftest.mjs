@@ -32,8 +32,13 @@
  *     ふつうの端末ID（`crypto.randomUUID()` 1,000本）が1本も試しにならない。頭の字・置く鍵が道具と口と面で同じ。
  *     道具のブラウザの箱が、どれも試しの印つき（`tools/tip/` の `newContext(` は `test_device.mjs` の1か所だけ。
  *     外すのは名前で断った1本だけで、断った名前から `newContext(` が消えたら赤）
- * 13. **対照**: 分けない写し（`nosplit`）と、誰でも試しにする写し（`allsplit`）で自分をもう一度回し、
- *     **狙った足だけが**赤くなるかを見る（`STICKY_BREAK=`。下の `BREAKS` と `DRILLS`）
+ * 13. **対照**: 分けない写し（`nosplit`）と、誰でも試しにする写し（`allsplit`）と、公開の一覧が非公開を落とさない写し
+ *     （`pubpriv`）と、罠を見ない写し（`nohp`）で自分をもう一度回し、**狙った足だけが**赤くなるかを見る
+ *     （`STICKY_BREAK=`。下の `BREAKS` と `DRILLS`。後ろの2つは 14 の道具の行も狙う）
+ * 14. **本番で通す道具を、偽の口で回す**（#1480）: `tools/tip/tip_ask.mjs` の `askRun`（`tip_e2e.yml` の `what=ask` が
+ *     本番で回すのと同じ1本）に、本物のルータと偽の置き場を渡す。どの行も通り、片づけたあとに試しの人の字が残らない。
+ *     **付箋を書いても鳴る道が無い**（`functions/src` に Firestore の書き込みで起きる関数が無い・`POST /stickies` の枝は外へ送らない。
+ *     道具が本番で1通送っても、あやとに知らせが飛ばないことの見張り）
  *
  * どの断りも「4xx」と「書き込み0」の2つで見る（400 を返しながら先に1件書いていたら、塞がっていない）。
  *
@@ -61,9 +66,11 @@ import {createRequire} from "node:module";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
 /* TS の表は**字で読まない**。島じゅうで1本の読み方（`tools/sprites/tsread.mjs`）を通す */
-import {arrayBody, codeOnly, cutBlock, must, readArray, stringsIn} from "../../tools/sprites/tsread.mjs";
+import {arrayBody, closeAt, codeOnly, cutBlock, must, readArray, stringsIn} from "../../tools/sprites/tsread.mjs";
 /* 道具が置く試しの端末の印。**道具そのものを読む**（ここに頭の字を写さない） */
 import * as testDevice from "../../tools/tip/test_device.mjs";
+/* 本番で非公開の問い合わせを通す道具。**通しの1本（`askRun`）をそのまま読む**（Playwright も Firebase も読まない） */
+import * as tipAsk from "../../tools/tip/tip_ask.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FUNCTIONS = join(HERE, "..");
@@ -79,10 +86,14 @@ const BREAK = process.env.STICKY_BREAK ?? "";
  *
  * - `nosplit`: 試しの端末も、ふつうの端末と同じに数える（**分けない写し**）
  * - `allsplit`: どの端末も試しにする（**落としすぎる写し**。ふつうの視聴者さんの回が落ちる）
+ * - `pubpriv`: 公開の一覧が非公開の付箋を落とさない（`listStickies` の1か所。private の印を見ない写し）
+ * - `nohp`: 罠の欄（`hp`）を見ない
  */
 const BREAKS = {
   nosplit: [["steps", "if ((0, exports.isTestCid)(cid))", "if (false)"]],
   allsplit: [["steps", "cid.startsWith(exports.TEST_DEVICE.prefix)", "true"]],
+  pubpriv: [["islandApi", '!q.withPrivate && d.get("private") === true', "false"]],
+  nohp: [["islandApi", '(hp !== undefined && hp !== null && hp !== "")', "false"]],
 };
 if (BREAK && !BREAKS[BREAK]) {
   console.error(`確かめられません: 知らない STICKY_BREAK: ${BREAK}`);
@@ -673,8 +684,19 @@ const LEG = {
 }
 
 /* ---- 13. 対照: 守りを外した写しで、狙った足だけが赤くなる ---- */
+/** 14 の道具の行の名前（道具の `ROW` の字に頭を付ける。**同じ字を2か所に書かない**） */
+const TOOL = (name) => `道具: ${name}`;
 /** 写し → 赤くなるはずの足（名前は check の1つ目と同じ字） */
 const DRILLS = {
+  /* 1 の3本と、道具の「公開の一覧に0件」だけ。机の口・関所・片づけの行は赤くならない */
+  pubpriv: [
+    "お題1つ: 非公開の1枚は出ない",
+    "お題1つ・ハート順: 非公開の1枚は出ない",
+    "横断の新着: 非公開の1枚は出ない",
+    TOOL(tipAsk.ROW.pubList),
+  ],
+  /* 7 の罠の1本と、道具の罠の行だけ。通った1通は片づけが消すので、片づけの行は赤くならない */
+  nohp: ["罠の欄が埋まっている", TOOL(tipAsk.ROW.hp)],
   nosplit: [LEG.testNone, LEG.testZero],
   /* ふつうの回が落ちると、0 と 9 の「数える」側の足も赤くなる */
   allsplit: [
@@ -689,7 +711,7 @@ const DRILLS = {
   ],
 };
 if (!BREAK && BUILD) {
-  console.log("\n## 13. 対照: 分けない写し・落としすぎる写しで、狙った足だけが赤くなる");
+  console.log("\n## 13. 対照: 公開の一覧が非公開を落とさない写し・罠を見ない写し・分けない写し・落としすぎる写しで、狙った足だけが赤くなる");
   for (const [name, want] of Object.entries(DRILLS)) {
     const r = spawnSync(process.execPath, [SELF], {
       env: {...process.env, STICKY_BREAK: name, STICKY_LIB_DIR: LIB},
@@ -702,6 +724,65 @@ if (!BREAK && BUILD) {
     check(`STICKY_BREAK=${name} → 赤いのは狙った ${want.length} 本だけ`, same,
       `終了 ${r.status} / 赤 [${got.join(" | ")}]` + (r.status === 2 ? ` / ${String(r.stderr).slice(0, 160)}` : ""));
   }
+}
+
+/* ---- 14. 本番で通す道具を、偽の口で回す ---- */
+console.log("\n## 14. 本番の確かめの道具（tools/tip/tip_ask.mjs）を偽の口で回す。付箋を書いても鳴る道が無い");
+{
+  /* 8 で島ぜんぶの枠を埋めて戻したので、その日の枠を新しい日の形にする（道具の1通が 429 にならないように） */
+  for (const k of [...STORE.keys()]) if (k.startsWith("islandRate/askall_")) STORE.delete(k);
+  const tuid = "tip-e2e-ask-selftest";
+  TOKENS["tok-ask"] = tuid;
+  /* 道具が本番で使うのと同じ、試しの頭の端末ID（口を直に叩く1本と、面が送る1本） */
+  const tcid = testDevice.newTestCid();
+  const pageCid = testDevice.newTestCid();
+  STORE.set(`islandUsers/${tuid}`, {name: "案内鳥のためし", showName: false, showPhoto: false, tipE2e: true});
+  const day = new Date().toISOString().slice(0, 10);
+  const TOK = {anon: undefined, tester: "tok-ask", owner: "boss"};
+  const io = {
+    db: DB,
+    cid: tcid,
+    who: () => ({uid: tuid, cids: [tcid, pageCid], days: [day]}),
+    ready: async () => {},
+    /* 面（`AskPrivate.tsx`）が送るのと同じ体。ブラウザはここでは開かない（面の押しどころは本番の回が見る） */
+    send: async (text) => {
+      const body = {theme: "tip", text, private: true, hp: "", t: 3000, cid: pageCid};
+      const r = await call("POST", "/stickies", body, "tok-ask");
+      return {status: r.code, json: r.body, id: r.body?.note?.id ?? null, body, signed: true, locked: true, done: r.code === 200, posts: 1};
+    },
+    api: async (method, path, body, who) => {
+      const r = await call(method, path, body, TOK[who]);
+      return {status: r.code, body: r.body};
+    },
+    close: async () => {},
+    dropUser: async () => void STORE.delete(`islandUsers/${tuid}`),
+    userGone: async () => !STORE.has(`islandUsers/${tuid}`),
+  };
+  const out = await tipAsk.askRun(io);
+  for (const r of out.rows) check(TOOL(r.name), r.ok === true, r.detail);
+  check("道具: 途中で止まらない・行がそろう", !out.stopped && out.rows.length === Object.keys(tipAsk.ROW).length,
+    out.stopped ?? `${out.rows.length}行`);
+  const marks = [tuid, tcid, pageCid];
+  const left = [...STORE.entries()].filter(([k, v]) => marks.some((m) => k.includes(m) || JSON.stringify(v ?? {}).includes(m)));
+  check("道具: 片づけのあと、偽の置き場に試しの人・端末の字が1つも無い", left.length === 0, left.map(([k]) => k.split("/")[0]).join("・"));
+  check("道具: 島ぜんぶの1日の枠を、使ったぶん戻した", !STORE.has(`islandRate/askall_${day}_island`),
+    JSON.stringify(STORE.get(`islandRate/askall_${day}_island`) ?? null));
+
+  /* 鳴る道が無い。**本番で1通送っても、あやとに知らせが飛ばない**ことを、口の字で見張る */
+  const srcDir = join(FUNCTIONS, "src");
+  const trig = readdirSync(srcDir).filter((f) => f.endsWith(".ts")).filter((f) =>
+    /\bonDocument(?:Created|Written|Updated|Deleted)\b|\bfirestore\s*\.\s*document\s*\(/.test(
+      codeOnly(readFileSync(join(srcDir, f), "utf8"))));
+  check("付箋を書いても鳴る道が無い: functions/src に Firestore の書き込みで起きる関数が無い", trig.length === 0,
+    trig.join("・"));
+  const apiSrc = codeOnly(read("functions/src/islandApi.ts"));
+  const HEAD = 'if (method === "POST" && path === "/stickies")';
+  const at = apiSrc.indexOf(HEAD);
+  const block = at < 0 || apiSrc.indexOf(HEAD, at + 1) >= 0 ? "" : apiSrc.slice(at, closeAt(apiSrc, apiSrc.indexOf("{", at)) + 1);
+  const rings = block.match(/\bfetch\s*\(|\.messaging\s*\(|sendMail|liveChatMessages|commentOn|notify/g) ?? [];
+  check("付箋を書いても鳴る道が無い: POST /stickies の枝は外へ送らない",
+    block.includes("ref.set(") && rings.length === 0,
+    `枝 ${block.length}字・外へ送る字 ${rings.join("・") || "無し"}`);
 }
 
 console.log(`\n見た数: ${ok + bad}（ok ${ok} / NG ${bad}）`);

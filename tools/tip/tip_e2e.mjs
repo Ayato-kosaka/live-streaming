@@ -486,15 +486,16 @@ const want = (page, yen, message) =>
  * 見つけたほうから IndexedDB へ移す）を置いてから開き直す。
  * トークンの引き替えは**面の上で**する（鍵がリファラで縛られていても通るように）
  */
-/** カスタムトークンを ID トークンに替える窓口。面の上（`signIn`）と、面を開かない本番の口の確かめ（`liveSmoke`）の2か所が使う */
-const SIGN_IN_URL = `https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=${API_KEY}`;
+/** カスタムトークンを ID トークンに替える窓口。面の上（`signIn`）と、面を開かない本番の口の確かめ（`liveSmoke`）と、
+ * 非公開の問い合わせの確かめ（`tip_ask.mjs` が机の口を読む札を作る）が使う */
+export const SIGN_IN_URL = `https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=${API_KEY}`;
 
 /**
  * カスタムトークンを ID トークンに替える。**面の上でも手元でも同じ1本**（`page.evaluate` に渡して面の上で回す）
  * @param {{token: string, url: string}} a トークンと窓口
  * @return {Promise<object>} `{ok, idToken, refreshToken, expiresIn}` か `{ok: false, status, code}`
  */
-async function exchangeToken({ token, url }) {
+export async function exchangeToken({ token, url }) {
   const r = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
