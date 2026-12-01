@@ -1,0 +1,523 @@
+# 島の応援の配信エフェクト（`app/alertbox/tipfx/`。決定の記録 0036・0038）を、本番と同じ書き出しで録って測る。
+#
+# ## なぜ要るか
+#
+# 演出は**島の応援（通知の id の頭が `island-`）にだけ**重ね、応援した人が選んだものを出す（選ばなければ額の段の演出）。
+# 「島だけに出る」「選んだものが出る」「重くなっていない」は、型とテストだけでは見えない。同じ額の島・Doneru・スパチャを
+# 配信の画面の大きさで録り、DOM で板の数と描いた画素を数え、段ごとの重さを Doneru の回と並べる。
+# 録画・書き出し・測りは作業箱で回すと重いので、ここで回して PR の1コメントの表だけ読む（#1117）。
+#
+# ## 流れ
+#
+#   build  … 本番と同じ書き出し（expo export ＋ public）と、回す並び
+#   perf   … テーマ × （Doneru・島の応援）で、7段を1件ずつ本物の通知の道で流して測る
+#            （`alert-perf.mjs --parts tiers --from island`。島の回は額の段の演出が重なる）
+#   media  … テーマごとに、同じ額の 島（選ばない）・島（選んだ: ハート）・Doneru・スパチャ の縦の録画（`alert-record.mjs`）と、
+#            DOM の数え（板の数・演出の id・描いた画素）と、明滅の数え（`tools/alert-theme/flash_check.py`）
+#   report … 表を job summary と PR のコメント（目印 `<!-- alert-tipfx -->`）に出し、録画を
+#            枝 `review-media/tipfx-<PR の番号>` に1コミットだけ置く（orphan・force push。作業箱は artifact を落とせない）
+#   cleanup… PR が閉じたら、その枝を消す
+#
+# `app/alertbox/tipfx/**` を触った PR で、ひとりでに走る（テーマ none,castle・1万円）。PR の外や額を替えるときは:
+#   gh workflow run alert_tipfx.yml --ref <枝> -f ref=<枝> -f pr=<番号> -f themes=none,castle -f amount=10000
+#
+# **赤くするのは、録画が1本も無い・どの回も測れなかった・DOM の数えで「島だけ」「選んだもの」が崩れたときだけ。**
+# 重さや明滅の線を越えても赤くしない（表に出す）。
+#
+# **配信画面の写真（本人の顔が写る）は使わない。** 地はリポジトリの縦の写真、キャラ絵は歩くあやと。
+# 視聴者さんの名前も本物のキャラ絵も使わない。秘密の鍵は使わない。
+name: 島の応援の配信エフェクトを録って測る
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 録る枝・タグ・コミット
+        required: true
+        default: master
+      pr:
+        description: 表を貼る PR の番号（空なら job summary だけ。録画の枝は ref の名前で）
+        required: false
+        default: ''
+      themes:
+        description: 重ねるテーマ（none・castle など。, 区切り）
+        required: false
+        default: 'none,castle'
+      amount:
+        description: 録る額（円。島・Doneru・スパチャを同じ額で）
+        required: false
+        default: '10000'
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    paths:
+      - 'app/alertbox/tipfx/**'
+      - '.github/workflows/alert_tipfx.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alert-tipfx-${{ github.event.pull_request.number || inputs.ref }}
+  # 閉じたときの片づけは、走っている録画を止めずに後ろで待つ（置いたあとに消す）
+  cancel-in-progress: ${{ github.event.action != 'closed' }}
+
+jobs:
+  build:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      sha: ${{ steps.sha.outputs.sha }}
+      perf: ${{ steps.plan.outputs.perf }}
+      media: ${{ steps.plan.outputs.media }}
+      branch: ${{ steps.plan.outputs.branch }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref || github.event.pull_request.head.sha }}
+
+      - id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: 回す並びを決める
+        id: plan
+        env:
+          THEMES: ${{ inputs.themes || 'none,castle' }}
+          AMOUNT: ${{ inputs.amount || '10000' }}
+          PR: ${{ inputs.pr || github.event.pull_request.number }}
+          REF: ${{ inputs.ref || github.head_ref }}
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import json, os, re
+          themes = [t.strip() for t in os.environ["THEMES"].split(",") if re.fullmatch(r"[a-z0-9_-]+", t.strip())]
+          amount = os.environ["AMOUNT"].strip()
+          if not themes or not re.fullmatch(r"[1-9][0-9]{0,7}", amount):
+              raise SystemExit("テーマか額が読めない")
+          jp = {"castle": "城", "none": "豚"}
+          perf, media = [], []
+          for th in themes:
+              perf.append({"theme": th, "from": "doneru", "name": f"{th}-doneru", "label": f"{jp.get(th, th)}（Doneru）"})
+              perf.append({"theme": th, "from": "island", "name": f"{th}-island", "label": f"{jp.get(th, th)}＋島（選ばない）"})
+              media.append({"theme": th, "amount": amount})
+          pr = os.environ.get("PR", "").strip()
+          branch = f"review-media/tipfx-{pr}" if pr else "review-media/tipfx-" + re.sub(r"[^A-Za-z0-9._-]", "-", os.environ["REF"])
+          print("perf=" + json.dumps(perf, ensure_ascii=False))
+          print("media=" + json.dumps(media, ensure_ascii=False))
+          print("branch=" + branch)
+          PY
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci --no-audit --no-fund
+
+      # `alert_perf.yml` と同じ形（Hosting の build:web のうち、アラートに要る前半）
+      - name: 書き出し（expo export ＋ public）
+        env:
+          EXPO_PUBLIC_GIT_COMMIT: ${{ steps.sha.outputs.sha }}
+        run: |
+          set -euo pipefail
+          npx expo export --platform web --output-dir /tmp/perf-dist > /tmp/export.log 2>&1 || { tail -n 40 /tmp/export.log; exit 1; }
+          cp -r public/. /tmp/perf-dist/
+          test -d /tmp/perf-dist/alertbox
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tipfx-dist
+          path: /tmp/perf-dist
+          retention-days: 1
+          overwrite: true
+
+  perf:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: ${{ fromJSON(needs.build.outputs.perf) }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: 道具の依存を入れる
+        working-directory: tools/sprites
+        run: npm ci --no-audit --no-fund
+
+      # 置き場は alert_check.yml・alert_perf.yml と同じ。在りかは playwright-core に聞いて CHROME に渡す
+      - name: ブラウザを入れる
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /opt/pw-browsers
+          sudo chown "$(id -u):$(id -g)" /opt/pw-browsers
+          node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium
+          chrome="$(cd tools/sprites && node -e 'import("playwright-core").then((m) => console.log(m.chromium.executablePath()))')"
+          test -x "$chrome"
+          echo "CHROME=$chrome" >> "$GITHUB_ENV"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: tipfx-dist
+          path: /tmp/perf-dist
+
+      # 懸念あり（1）でも落とさない。表は report が組む。豚は段の動画を持たないので、持ち切りの知らせを待たない
+      - name: 測る
+        working-directory: tools/sprites
+        env:
+          THEME: ${{ matrix.leg.theme }}
+          FROM: ${{ matrix.leg.from }}
+          NAME: ${{ matrix.leg.name }}
+          LABEL: ${{ matrix.leg.label }}
+          GIT_SHA: ${{ needs.build.outputs.sha }}
+        run: |
+          mkdir -p /tmp/perf-res
+          hold=300
+          [ "$THEME" = none ] && hold=20
+          rc=0
+          node alert-perf.mjs --dist /tmp/perf-dist --parts tiers --theme "$THEME" --from "$FROM" --hold-max "$hold" --label "$LABEL" \
+            --json "/tmp/perf-res/$NAME.json" > "/tmp/perf-res/$NAME.log" 2>&1 || rc=$?
+          grep -E '^段[0-9]' "/tmp/perf-res/$NAME.log" || tail -n 12 "/tmp/perf-res/$NAME.log"
+          echo "終了コード $rc"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tipfx-perf-${{ matrix.leg.name }}
+          path: /tmp/perf-res
+          retention-days: 7
+          overwrite: true
+
+  media:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: ${{ fromJSON(needs.build.outputs.media) }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: 道具の依存を入れる
+        run: |
+          pip install -q numpy
+          (cd tools/sprites && npm ci --no-audit --no-fund)
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg
+
+      - name: ブラウザを入れる
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /opt/pw-browsers
+          sudo chown "$(id -u):$(id -g)" /opt/pw-browsers
+          node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium
+          chrome="$(cd tools/sprites && node -e 'import("playwright-core").then((m) => console.log(m.chromium.executablePath()))')"
+          test -x "$chrome"
+          echo "CHROME=$chrome" >> "$GITHUB_ENV"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: tipfx-dist
+          path: /tmp/perf-dist
+
+      # 縦の配信（1080×1920）の、ふだんの箱（PRISM 140%）に重ねて録る。枝に載せるのは 720×1280 の版と一覧。
+      # 録るのは同じ額の 島（選ばない）・島（選んだ: ハート）・Doneru・スパチャ の4本。
+      # 道具の終了コードはここでは赤くしない（report の表に出す）
+      - name: 録る・DOM を数える・明滅
+        working-directory: tools/sprites
+        env:
+          THEME: ${{ matrix.leg.theme }}
+          AMOUNT: ${{ matrix.leg.amount }}
+        run: |
+          set +e -uo pipefail
+          pub=/tmp/fx-pub
+          work=/tmp/fx-work
+          res=/tmp/fx-res
+          mkdir -p "$pub" "$work" "$res"
+          python3 -m http.server 4310 --bind 127.0.0.1 --directory /tmp/perf-dist > /dev/null 2>&1 &
+          for _ in $(seq 60); do curl -sf http://127.0.0.1:4310/alertbox/ > /dev/null && break; sleep 0.5; done
+          cases=("island|from=island" "island-heart|from=island&effect=heart" "doneru|" "superchat|from=youtube")
+          for c in "${cases[@]}"; do
+            name="${c%%|*}"
+            q="${c#*|}"
+            out="$THEME-$name-$AMOUNT"
+            node alert-record.mjs --base http://127.0.0.1:4310 --portrait --ui --also-small --sheet 6 --amount "$AMOUNT" \
+              --frame 401,722,607,1082 --zoom 1.39 --theme "$THEME" --query "$q" --seconds 24 \
+              --out "$work/$out.mp4" > "$work/$out.log" 2>&1
+            echo "$out: 録画の終了コード $?"
+            tail -n 2 "$work/$out.log"
+            cp "$work/$out-small.mp4" "$pub/$out.mp4" 2>/dev/null || echo "  小さい版が無い"
+            cp "$work/$out-sheet.png" "$pub/$out-sheet.png" 2>/dev/null || echo "  一覧が無い"
+          done
+          # DOM の数え: 板（canvas[data-tipfx]）の数・演出の id・描いた画素（アラートの頭から 3 秒）。
+          # 使い捨ての道具（`_` 付きは git に入らない）。キャラ絵は alert-record.mjs と同じく手元の絵で代える
+          cat > _tipfx_dom.mjs <<'JS'
+          import { readFileSync, writeFileSync } from "node:fs";
+          import { chromium } from "playwright-core";
+          const [base, theme, amount, out] = process.argv.slice(2);
+          const cases = [["island", "from=island"], ["island-heart", "from=island&effect=heart"], ["doneru", ""], ["superchat", "from=youtube"]];
+          const browser = await chromium.launch({ executablePath: process.env.CHROME, args: ["--no-sandbox", "--no-proxy-server"] });
+          const rows = [];
+          for (const [name, q] of cases) {
+            const ctx = await browser.newContext({ viewport: { width: 436, height: 776 } });
+            await ctx.route("**/*", (r) => {
+              const u = r.request().url();
+              if (u.includes("cloudfront.net"))
+                return r.fulfill({ contentType: "image/png", body: readFileSync("../../site/public/goods/ayato-walk.png"), headers: { "access-control-allow-origin": "*" } });
+              return u.startsWith(base) || u.startsWith("data:") ? r.continue() : r.abort();
+            });
+            const page = await ctx.newPage();
+            const row = { name, plate: false, boards: 0, effects: [], back: 0, front: 0, err: null };
+            try {
+              await page.goto(`${base}/alertbox/?preview=1&theme=${theme}&amount=${amount}&name=ためし&msg=やあ${q ? "&" + q : ""}`, { waitUntil: "load", timeout: 30000 });
+              for (let i = 0; i < 80 && !row.plate; i++) {
+                await page.waitForTimeout(250);
+                row.plate = await page.evaluate(() => !!document.querySelector('[data-plate="box"]'));
+              }
+              await page.waitForTimeout(3000);
+              Object.assign(row, await page.evaluate(() => {
+                const cs = [...document.querySelectorAll("canvas[data-tipfx]")];
+                const lit = (c) => {
+                  const g = c.getContext("2d");
+                  if (!g || !c.width || !c.height) return 0;
+                  const d = g.getImageData(0, 0, c.width, c.height).data;
+                  let n = 0;
+                  for (let i = 3; i < d.length; i += 4) if (d[i] > 8) n++;
+                  return n;
+                };
+                const by = (k) => cs.filter((c) => c.dataset.tipfx === k).reduce((s, c) => s + lit(c), 0);
+                return { boards: cs.length, effects: [...new Set(cs.map((c) => c.dataset.tipfxEffect))], back: by("back"), front: by("front") };
+              }));
+            } catch (e) {
+              row.err = String(e).slice(0, 160);
+            }
+            rows.push(row);
+            await ctx.close();
+          }
+          await browser.close();
+          writeFileSync(out, JSON.stringify({ theme, amount: Number(amount), rows }, null, 2));
+          console.log(JSON.stringify(rows));
+          JS
+          node _tipfx_dom.mjs http://127.0.0.1:4310 "$THEME" "$AMOUNT" "$res/dom-$THEME.json"
+          echo "DOM の数え: 終了コード $?"
+          shopt -s nullglob
+          vids=("$pub/$THEME"-*.mp4)
+          if [ ${#vids[@]} -gt 0 ]; then
+            python3 ../alert-theme/flash_check.py "${vids[@]}" --control "$work/control.mp4" --json "$res/flash-$THEME.json" | tail -n 12
+          else
+            echo "録画が1本も無い"
+          fi
+          exit 0
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tipfx-pub-${{ matrix.leg.theme }}
+          path: /tmp/fx-pub
+          if-no-files-found: ignore
+          retention-days: 3
+          overwrite: true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tipfx-res-${{ matrix.leg.theme }}
+          path: /tmp/fx-res
+          if-no-files-found: ignore
+          retention-days: 7
+          overwrite: true
+
+  report:
+    needs: [build, perf, media]
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: tipfx-perf-*
+          path: /tmp/perf-res
+          merge-multiple: true
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: tipfx-pub-*
+          path: /tmp/fx-pub
+          merge-multiple: true
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: tipfx-res-*
+          path: /tmp/fx-res
+          merge-multiple: true
+
+      # 1コミットだけの orphan を force push する（前の版は残さない。枝が太らない）。GITHUB_TOKEN の push はワークフローを起こさない
+      - name: 録画と一覧を枝に置く
+        id: push
+        env:
+          BRANCH: ${{ needs.build.outputs.branch }}
+          SHA: ${{ needs.build.outputs.sha }}
+          TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          pub=/tmp/fx-pub
+          mkdir -p "$pub"
+          if [ -z "$(ls -A "$pub")" ]; then
+            echo "pushed=置くものが無い（録画の job が落ちた）" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          who=(-c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com')
+          git -C "$pub" init -q -b media
+          git -C "$pub" add -A
+          git -C "$pub" "${who[@]}" commit -q -m "島の応援の配信エフェクトの録画と一覧（${SHA:0:7}）"
+          if git -C "$pub" push -q -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}"; then
+            echo "pushed=ok" >> "$GITHUB_OUTPUT"
+          else
+            echo "pushed=push に失敗した" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 表を組む
+        env:
+          PERF: ${{ needs.build.outputs.perf }}
+          BRANCH: ${{ needs.build.outputs.branch }}
+          SHA: ${{ needs.build.outputs.sha }}
+          PUSHED: ${{ steps.push.outputs.pushed }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -uo pipefail
+          files="$(echo "$PERF" | jq -r '.[] | "/tmp/perf-res/\(.name).json"' | paste -sd, -)"
+          code=0
+          node tools/sprites/alert-perf.mjs --side "$files" --md /tmp/side.md > /dev/null || code=$?
+          echo "$code" > /tmp/side.code
+          python3 - <<'PY'
+          import json, os, glob
+          out = ["<!-- alert-tipfx -->", "## 島の応援の配信エフェクト（決定の記録 0036・0038）", "",
+                 f"版 `{os.environ['SHA'][:7]}`。島の応援（id の頭 `island-`）にだけ重なり、選んだ演出が出る（選ばなければ額の段の演出）。", "",
+                 "### 島だけ・選んだもの（DOM で数えた。アラートの頭から 3 秒）", "",
+                 "| テーマ | 額 | 回 | 札 | 板 | 演出 | 描いた画素 back / front | 合否 |", "| --- | ---: | --- | :---: | ---: | --- | ---: | :---: |"]
+          want = {"island": None, "island-heart": "heart", "doneru": "", "superchat": ""}
+          # 演出の層が無い版（このワークフローを足した日の master など）は、どの回にも何も重ならないのが正しい
+          if not os.path.exists("app/alertbox/tipfx/TipFx.tsx"):
+              want = {k: "" for k in want}
+              out.insert(4, "**この版には演出の層（`app/alertbox/tipfx/TipFx.tsx`）が無い。** どの回にも板が無いことを数える。")
+          bad = 0
+          for f in sorted(glob.glob("/tmp/fx-res/dom-*.json")):
+              d = json.load(open(f, encoding="utf-8"))
+              for r in d["rows"]:
+                  w = want.get(r["name"], "")
+                  if r.get("err"):
+                      ok = False
+                  elif w == "":
+                      ok = r["plate"] and r["boards"] == 0
+                  else:
+                      ok = r["plate"] and r["boards"] == 2 and len(r["effects"]) == 1 and (w is None or r["effects"][0] == w) and r["back"] + r["front"] > 0
+                  bad += 0 if ok else 1
+                  out.append(f"| {d['theme']} | {d['amount']:,} | {r['name']} | {'○' if r['plate'] else '×'} | {r['boards']} | {', '.join(r['effects']) or '—'} | {r['back']:,} / {r['front']:,} | {'✅' if ok else '❌'}{(' ' + r['err']) if r.get('err') else ''} |")
+          if not glob.glob("/tmp/fx-res/dom-*.json"):
+              bad += 1
+              out.append("| （DOM の数えが無い。media の job を見る） | | | | | | | ❌ |")
+          open("/tmp/dom.bad", "w").write(str(bad))
+          out += ["", "### 重さ（本物の通知の道・PRISM の条件で7段を1件ずつ）", ""]
+          side = "/tmp/side.md"
+          out.append(open(side, encoding="utf-8").read().strip() if os.path.exists(side) else "**表が無い（perf の job を見る）**")
+          out += ["", "### 明滅（WCAG 2.3.1 の一般の閃光の簡易版。`tools/alert-theme/flash_check.py`）", "",
+                  "| 録画 | 3回/秒を超える明滅の面積（10度の視野あたりの最大。線 25% 未満） | 1回/秒以上明滅した面積 |", "| --- | :---: | :---: |"]
+          rows = 0
+          for f in sorted(glob.glob("/tmp/fx-res/flash-*.json")):
+              for r in json.load(open(f, encoding="utf-8")):
+                  rows += 1
+                  name = os.path.basename(r["file"]).removesuffix(".mp4")
+                  if "error" in r:
+                      out.append(f"| {name} | ❌ 読めなかった | — |")
+                  else:
+                      out.append(f"| {name} | {'✅' if r['ok'] else '❌'} {r['over3'] * 100:.1f}% | {r['anyFlash'] * 100:.1f}% |")
+          if not rows:
+              out.append("| （録画が無い。0件見た） | ❌ | — |")
+          br = os.environ["BRANCH"]
+          vids = sorted(os.path.basename(x) for x in glob.glob("/tmp/fx-pub/*"))
+          out += ["", "### 録画と一覧", "",
+                  f"枝 `{br}`（{os.environ.get('PUSHED') or '?'}）。`git fetch origin {br} && git worktree add /tmp/tipfx FETCH_HEAD`。",
+                  "`<テーマ>-<回>-<額>.mp4` は縦の配信（720×1280）のふだんの箱に重ねた 24 秒（回: island＝島・選ばない／island-heart＝島・ハートを選んだ／doneru／superchat）。",
+                  f"置いたもの {len(vids)} 件: " + " ".join(f"`{v}`" for v in vids[:60]), "", f"[run]({os.environ['RUN']})"]
+          open("/tmp/tipfx.md", "w", encoding="utf-8").write("\n".join(out) + "\n")
+          PY
+          cat /tmp/tipfx.md >> "$GITHUB_STEP_SUMMARY"
+
+      # PR には1つだけ。次に回したら同じコメントを書き換える
+      - name: PR に貼る
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ inputs.pr || github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          [ -n "$PR" ] || { echo "PR が無いので job summary だけ"; exit 0; }
+          id="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- alert-tipfx -->"))) | .id' | head -n1)"
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@/tmp/tipfx.md > /dev/null
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@/tmp/tipfx.md > /dev/null
+          fi
+
+      - name: 録画が無い・測れなかった・島だけが崩れたら赤に
+        run: |
+          n="$(find /tmp/fx-pub -name '*.mp4' 2>/dev/null | wc -l)"
+          side="$(cat /tmp/side.code 2>/dev/null || echo 2)"
+          bad="$(cat /tmp/dom.bad 2>/dev/null || echo 1)"
+          echo "録画 $n 本・重さの表の終了コード $side・DOM の崩れ $bad"
+          if [ "$n" -eq 0 ]; then echo "::error::録画が1本も無い（media の job を見る）"; exit 1; fi
+          if [ "$side" = 2 ] && ! grep -q '^| 段' /tmp/side.md 2>/dev/null; then echo "::error::どの回も測れなかった（perf の job を見る）"; exit 1; fi
+          if [ "$bad" != 0 ]; then echo "::error::DOM の数えで、島だけ・選んだものが崩れた（表を見る）"; exit 1; fi
+
+  cleanup:
+    if: github.event.action == 'closed'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: 録画の枝を消す
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/review-media/tipfx-$PR" 2>/dev/null; then
+            echo "消した: review-media/tipfx-$PR"
+          else
+            echo "review-media/tipfx-$PR は無かった"
+          fi
