@@ -86,7 +86,7 @@
 700	travel/north-macedonia/skopje/debar-maalo	383字	37KB	travel/north-macedonia/skopje/debar-maalo
 900	travel/north-macedonia/skopje/debar-maalo	381字	35KB	travel/north-macedonia/skopje/debar-maalo
 400	travel/romania/bucharest	888字	133KB	travel/romania/bucharest
-700	travel/romania/bucharest	588字	77KB	travel/romania/bucharest
+700	travel/romania/bucharest	590字	77KB	travel/romania/bucharest
 900	travel/romania/bucharest	535字	66KB	travel/romania/bucharest
 400	travel/serbia/belgrade	908字	131KB	travel/serbia/belgrade
 700	travel/serbia/belgrade	612字	75KB	travel/serbia/belgrade
