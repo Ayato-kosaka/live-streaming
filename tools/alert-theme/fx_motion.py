@@ -51,35 +51,44 @@ def premul(fr):
 
 
 def measure(frames, y0, y1):
-    """frames: (n, H, W, 4) uint8 か (n, H, W) bool。返す: (動いている画素 %, 1秒で動いた所 %)"""
+    """frames: (n, H, W, 4) uint8 か (n, H, W) bool。返す: (動いている画素 %, 1秒で動いた所 %)
+    1秒（FPS コマの差）ずつ数える。本ぜんぶを int16 にすると、7秒の登場で 4GB を超える。数は本ぜんぶで数えたときと同じ"""
     band = frames[:, y0:y1]
-    if band.dtype == bool:
-        mv = band[1:] ^ band[:-1]
-    else:
-        p = premul(band)
-        mv = (np.abs(p[1:] - p[:-1]).max(-1) > THR)
-    per = float(mv.mean() * 100)
-    secs = []
-    for s in range(0, len(mv), FPS):
-        chunk = mv[s:s + FPS]
+    moved, total, secs = 0, 0, []
+    for s in range(0, len(band) - 1, FPS):
+        part = band[s:s + FPS + 1]
+        if part.dtype == bool:
+            chunk = part[1:] ^ part[:-1]
+        else:
+            p = premul(part)
+            chunk = (np.abs(p[1:] - p[:-1]).max(-1) > THR)
+        moved += int(np.count_nonzero(chunk))
+        total += chunk.size
         if len(chunk) >= FPS // 2:
             secs.append(float(chunk.any(0).mean() * 100))
+    per = float(np.float64(moved) / total * 100) if total else float("nan")
     return per, (float(np.mean(secs)) if secs else per)
 
 
-def layered(fx, entry, clip):
-    """その本の back（と front）を重ねたコマ。〜999円の段は back だけ"""
+def layered(fx, entry, clip, step=15):
+    """その本の back（と front）を重ねたコマ。〜999円の段は back だけ。
+    step コマずつ重ねる。本ぜんぶを一度に float32 にすると、1コマ 約 90MB 食い、12月の段7 の比べる先（城の段7 の登場 7.0秒・
+    210コマ）で 18GB を超え、Actions のランナー（16GB）が応答を失って止まった（2026-11-23・12-01 の render-7）。
+    1コマずつの計算は同じなので、出る画素も同じ"""
     v = entry["variants"].get("full") or next(iter(entry["variants"].values()))
     back = fx_check.decode(os.path.join(fx, v["back"][clip]))
     if v.get("front"):
         front = fx_check.decode(os.path.join(fx, v["front"][clip]))
         n = min(len(back), len(front))
-        b = back[:n].astype(np.float32) / 255
-        f = front[:n].astype(np.float32) / 255
-        rgb = f[..., :3] * f[..., 3:4] + b[..., :3] * b[..., 3:4] * (1 - f[..., 3:4])
-        a = f[..., 3:4] + b[..., 3:4] * (1 - f[..., 3:4])
-        out = np.concatenate([np.where(a > 1e-4, rgb / np.maximum(a, 1e-4), 0), a], -1)
-        return (np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)
+        res = np.empty((n, H, W, 4), np.uint8)
+        for k in range(0, n, step):
+            b = back[k:k + step].astype(np.float32) / 255
+            f = front[k:k + step].astype(np.float32) / 255
+            rgb = f[..., :3] * f[..., 3:4] + b[..., :3] * b[..., 3:4] * (1 - f[..., 3:4])
+            a = f[..., 3:4] + b[..., 3:4] * (1 - f[..., 3:4])
+            out = np.concatenate([np.where(a > 1e-4, rgb / np.maximum(a, 1e-4), 0), a], -1)
+            res[k:k + step] = (np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8)
+        return res
     return back
 
 
