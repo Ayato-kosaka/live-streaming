@@ -60,7 +60,7 @@ describe("1. 期間と、配信に出すか", () => {
     expect(themeAt(jst("2026-12-31T23:59:00"))?.id).toBe("christmas");
     expect(themeAt(jst("2027-01-01T00:00:00"))).toBeNull();
   });
-  it("演出7段は動画（字・切れ目は11月と同じ）。段7 は11月の城の段7 の写しの仮（manifest に段1〜7 と主役の帯がある）", () => {
+  it("演出7段は動画（字・切れ目は11月と同じ）。段7 も12月のもの（manifest に段1〜7 と主役の帯がある）", () => {
     const castle = THEMES.find((t) => t.id === "castle")!;
     expect(xmas.fxVideo?.dir).toBe("/alert/themes/christmas/fx");
     expect(xmas.fxVideo?.tiers).toBe(castle.fxVideo!.tiers);
