@@ -92,12 +92,33 @@ import {
 } from "./streamEvents";
 /* **チャンネルの持ち主を確かめる唯一の道。** ここ以外から
    `islandUsers.channelId` に値が入らないようにしてある（`POST /me` の注）。 */
-import {ownedChannel} from "./youtubeOwner";
+import {
+  islandName,
+  linkAnswer,
+  linkWrites,
+  nameWrite,
+  ownedChannel,
+} from "./youtubeOwner";
+import {verifiedUid} from "./idToken";
 /* 写真の取り込み（Google フォト → カード）。同じ理由で外に置いてある。
    **登録はここの `saveEventImage` を借りる**（手で貼る口と同じ道。
    `docs/card-import.md` 3章）。 */
 import {handleCardImport} from "./cardImport";
 import {capHit} from "./capWatch";
+/* 付箋に入れてはいけない字と、非公開の付箋（応援所の問い合わせ）の関所（#1480。決定の記録 0027）。
+   **公開の板に出るかどうかで、守るものが違う**（`askGuard.ts` 冒頭の表）。 */
+import {
+  ASKS_ALL_PER_DAY,
+  ASKS_PER_DAY,
+  ASK_MIN_MS,
+  NO_PIC_THEMES,
+  cleanContact,
+  cleanEnv,
+  contactIn,
+  secretIn,
+} from "./askGuard";
+/* 応援所の道のりを段ごとに数だけ数える（#1480。決定の記録 0028）。 */
+import {countStep, isStep} from "./steps";
 /* 島で受ける投げ銭（#1405。決定の記録 0017）。同じ理由で外に置いてある。
    **額は Stripe の知らせの値だけ**、名前とチャンネルは口が引く（`tip.ts` 冒頭）。
    字数と額の線は向こうが正で、`GET /state` の `limits` はそれを配るだけ。 */
@@ -108,6 +129,10 @@ import {
   handleTip,
   islandYenOf,
 } from "./tip";
+/* 1時間ごとの Stripe との照合（決定の記録 0023）。**書く道は `tip.ts` の
+   `recordPaid` 1本**で、ここは定期実行の取り付けだけ（字を整える `clean` を渡す）。 */
+import {reconcileTips} from "./tipReconcile";
+import {onSchedule} from "firebase-functions/v2/scheduler";
 
 if (admin.apps.length === 0) admin.initializeApp();
 const db = admin.firestore();
@@ -503,18 +528,16 @@ async function whoIs(header?: string): Promise<Who> {
   const m = /^Bearer (.+)$/.exec(header ?? "");
   if (!m) return null;
   try {
-    const t = await admin.auth().verifyIdToken(m[1]);
-    const snap = await USERS.doc(t.uid).get();
+    const uid = await verifiedUid(m[1]);
+    const snap = await USERS.doc(uid).get();
     const saved = snap.exists ? snap.data() ?? {} : {};
     return {
-      uid: t.uid,
-      /* ハンドルが分かっていれば、それがこの人の名前。
-         `name` には古い Google の表示名が残っている人がいるので、
-         保存し直すのを待たずにここで追い越す。 */
-      name:
-        clean(saved.handle ?? "", MAX_HANDLE_LEN) ||
-        clean(saved.name ?? t.name ?? "", MAX_NAME_LEN) ||
-        "名無しさん",
+      uid,
+      /* 島に出す名前は **ハンドル > チャンネル名** だけ（`islandName`）。
+         **Google の表示名には落とさない**（決定の記録 0030）。ここで決めた名前は
+         付箋の書き手（公開の掲示板）と、投げ銭の名前（配信のアラート・Stripe）に
+         そのまま出る。チャンネルを結んでいない人は「名無しさん」。 */
+      name: islandName(saved) || "名無しさん",
       channelId: (saved.channelId as string) || undefined,
     };
   } catch (e) {
@@ -691,7 +714,7 @@ async function listResidents(): Promise<Json[]> {
          何かを言い切ることはない。分ける値を足すより、黙って静かなほうを取る。 */
       icon: byChannel?.get(u.channelId as string) ?? null,
       name: u.showName ?
-        (u.nickname as string) || (u.name as string) || null :
+        (u.nickname as string) || islandName(u) || null :
         null,
       photo: u.showPhoto ? (u.photo as string) || null : null,
     });
@@ -1258,7 +1281,22 @@ type StickyShape = {
   repliedAt?: string;
   /** しまってあるか。**しまっても消えない**ので、戻すときに要る */
   archived?: boolean;
+  /**
+   * 非公開の付箋か（#1480）。**公開の一覧には、そもそも出てこない**（`listStickies`）。
+   * 返るのは、書いた本人の一覧（`?mine=1`）と、あやとの机だけ
+   */
+  private?: true;
   createdAt: string;
+};
+
+/** 非公開の付箋を、あやとの机に返す形。**届け先と手がかりは、ここでしか返さない** */
+type PrivateShape = StickyShape & {
+  /** 返事の届け先（メール）。書かなかったら無い */
+  contact?: string;
+  /** 本人が添えた手がかり（端末・ブラウザ・画面・エラーの種類）。添えなかったら無い */
+  env?: Record<string, string>;
+  /** ログインして送ったか。**誰かは返さない**（返事が本人の一覧に届くかだけ分かればよい） */
+  signedIn: boolean;
 };
 
 /**
@@ -1299,7 +1337,28 @@ function stickyShape(d: FirebaseFirestore.QueryDocumentSnapshot): StickyShape {
       new Date(v.repliedAt as number).toISOString() :
       undefined,
     archived: v.archived === true ? true : undefined,
+    /* 印だけ返す。**届け先（`contact`）と手がかり（`env`）はここで拾わない**
+       （拾う欄を名指しで並べる作り。上の注）。あやとの机は `privateShape` を通る */
+    private: v.private === true ? true : undefined,
     createdAt: new Date((v.createdAt as number) ?? Date.now()).toISOString(),
+  };
+}
+
+/**
+ * 非公開の付箋を、あやとの机に返す形に直す。**`GET /stickies?private=1`（あやとだけ）からしか呼ばない。**
+ * @param {FirebaseFirestore.QueryDocumentSnapshot} d 書類
+ * @return {PrivateShape} 付箋と、届け先・手がかり
+ */
+function privateShape(
+  d: FirebaseFirestore.QueryDocumentSnapshot,
+): PrivateShape {
+  const contact = cleanContact(d.get("contact"));
+  const env = cleanEnv(d.get("env"));
+  return {
+    ...stickyShape(d),
+    contact: contact || undefined,
+    env: env ? (env as Record<string, string>) : undefined,
+    signedIn: !!d.get("uid"),
   };
 }
 
@@ -1314,6 +1373,7 @@ function stickyShape(d: FirebaseFirestore.QueryDocumentSnapshot): StickyShape {
  * @param {boolean} [q.byHearts] ハートの多い順にする
  * @param {unknown} [q.limit] 1ページの件数
  * @param {unknown} [q.before] 続きの位置
+ * @param {boolean} [q.withPrivate] 非公開の付箋も混ぜる。**あやとだけの枝からしか渡さない**
  * @return {Promise<Page<StickyShape>>} 付箋の1ページ
  */
 async function listStickies(q: {
@@ -1322,9 +1382,15 @@ async function listStickies(q: {
   byHearts?: boolean;
   limit?: unknown;
   before?: unknown;
+  withPrivate?: boolean;
 }): Promise<Page<StickyShape>> {
   const limit = clampPage(q.limit);
   const want = !!q.archived;
+  /* **非公開の付箋は、公開の一覧に1枚も出さない**（#1480。決定の記録 0027）。
+     落とすのはここ1か所——テーマ1つの枝も、横断の新着の枝も、この関数を通る。
+     既定は「落とす」で、混ぜるほうを名指しさせる（渡し忘れで漏れない向き）。 */
+  const hide = (d: FirebaseFirestore.QueryDocumentSnapshot) =>
+    !q.withPrivate && d.get("private") === true;
   const base: FirebaseFirestore.Query = q.theme ?
     NOTES.where("theme", "==", q.theme) :
     NOTES;
@@ -1348,6 +1414,7 @@ async function listStickies(q: {
       STICKY_THEME_SCAN);
     const rows = snap.docs
       .filter((d) => d.get("hidden") !== true)
+      .filter((d) => !hide(d))
       .filter((d) => (d.get("archived") === true) === want);
     rows.sort((a, b) =>
       q.byHearts ?
@@ -1367,7 +1434,31 @@ async function listStickies(q: {
     stickyShape,
     /* テーマの無い付箋（企画に貼られた旧来のぶん）は、この口からは出さない。
        テーマ横断の新着（`theme` を渡さないとき）で混ざるのを止める。 */
-    (d) => !d.get("theme") || (d.get("archived") === true) !== want,
+    (d) =>
+      !d.get("theme") || hide(d) || (d.get("archived") === true) !== want,
+  );
+}
+
+/**
+ * **非公開の付箋**だけを、新しい順に取る。あやとの机の「まだ」「ぜんぶ」の棚に混ぜる。
+ *
+ * しまったものは出さない（あちらは `?archived=1` の棚。`seenStickies` と同じ決め）。
+ * **`where("private")` を足さない。** `orderBy` と組むと複合索引が要り、その索引は
+ * 配れない（#168）。`waitingStickies` と同じ窓で引いて、手元で絞る。
+ * @return {Promise<FirebaseFirestore.QueryDocumentSnapshot[]>} 新しい順
+ */
+async function privateStickies():
+  Promise<FirebaseFirestore.QueryDocumentSnapshot[]> {
+  const snap = await NOTES.orderBy("createdAt", "desc")
+    .limit(WAITING_SCAN)
+    .get();
+  capHit("privateStickies / WAITING_SCAN", snap.size, WAITING_SCAN);
+  return snap.docs.filter(
+    (d) =>
+      !!d.get("theme") &&
+      d.get("private") === true &&
+      d.get("hidden") !== true &&
+      d.get("archived") !== true,
   );
 }
 
@@ -1766,9 +1857,9 @@ async function ownerUid(header?: string): Promise<string | null> {
   const m = /^Bearer (.+)$/.exec(header ?? "");
   if (!m) return null;
   try {
-    const t = await admin.auth().verifyIdToken(m[1]);
-    const snap = await USERS.doc(t.uid).get();
-    return snap.data()?.admin ? t.uid : null;
+    const uid = await verifiedUid(m[1]);
+    const snap = await USERS.doc(uid).get();
+    return snap.data()?.admin ? uid : null;
   } catch (e) {
     logger.warn("owner token verify failed", String(e));
     return null;
@@ -2779,7 +2870,8 @@ export const islandApi = onRequest(
          中身は `tip.ts`。ここは取り付けだけ。扱ったら true。
          **Stripe の知らせは生の本文（`req.rawBody`）で確かめる**ので、
          JSON にした `body` とは別に渡す。戻り先は来たホストから決める
-         （知らないホストなら正の URL。向こうの `originOf`）。 */
+         （知らないホストなら正の URL。向こうの `originOf`）。
+         `query` は `GET /tip/status` の `session` だけが読む。 */
       if (
         await handleTip(
           {
@@ -2787,6 +2879,7 @@ export const islandApi = onRequest(
             path,
             auth: req.headers.authorization,
             body,
+            query: (req.query ?? {}) as Json,
             rawBody: req.rawBody,
             signature: String(req.headers["stripe-signature"] ?? ""),
             host: String(
@@ -2826,9 +2919,9 @@ export const islandApi = onRequest(
           res.status(401).json({error: "no token"});
           return;
         }
-        let t;
+        let uid: string;
         try {
-          t = await admin.auth().verifyIdToken(m[1]);
+          uid = await verifiedUid(m[1]);
         } catch {
           res.status(401).json({error: "bad token"});
           return;
@@ -2848,11 +2941,19 @@ export const islandApi = onRequest(
            `channels?mine=true` は**こちらが引く**（`youtubeOwner.ts`）。
            `mine=true` はトークンの持ち主のチャンネルしか返さないので、
            **「名乗る」という言葉が入口から消える。**
-           検算にしないのは、検算を1か所忘れた日に元へ戻るため。 */
-        const owned = await ownedChannel(body.ytToken);
+           検算にしないのは、検算を1か所忘れた日に元へ戻るため。
+
+           **合言葉が来た回だけ訊く。** 空の body（画面が開くたびの `loadMe`）で
+           YouTube を叩くと、島を開くだけで割り当てを削る。
+           訊いた回は、結べたか・結べなかった理由を `link` で返す（#1469）。
+           前は返さなかったので、画面はどの失敗でも「見つからなかった」1枚で、
+           同じ要求を出し直すボタンしか出せなかった。 */
+        const got =
+          body.ytToken !== undefined ? await ownedChannel(body.ytToken) : null;
+        const owned = got && got.ok ? got.channel : null;
         const channelId = owned?.channelId ?? "";
         const now = Date.now();
-        const ref = USERS.doc(t.uid);
+        const ref = USERS.doc(uid);
         const prev = await ref.get();
         const was = prev.data() ?? {};
         const patch: Json = {
@@ -2876,21 +2977,16 @@ export const islandApi = onRequest(
           patch.handleAt = today();
           handle = await fetchHandle(known);
         }
-        /* 名前は **ハンドル > チャンネル名 > Google の表示名** の順。
-           **送られてこなかったものでは上書きしない。** ここは空の body でも
-           叩かれる口（`loadMe`）なので、無条件に `t.name` へ落とすと、
-           画面を開くたびに Google アカウントの表示名で塗り戻していた。 */
-        const name =
-          handle ||
-          clean(owned?.title, MAX_NAME_LEN) ||
-          clean(was.name ?? t.name ?? "", MAX_NAME_LEN);
+        /* 名前は **ハンドル > チャンネル名** の順（`nameWrite`）。
+           **Google の表示名は候補に無い**（決定の記録 0030。前は3番目にあった）。
+           チャンネルを結んでいない人は名前を書かない——空のまま。 */
+        const name = nameWrite(handle, owned, was);
         if (handle) patch.handle = handle;
         if (name) patch.name = name;
-        if (channelId) patch.channelId = channelId;
-        /* 顔も、確かめの取れたチャンネルのもの。**`body.thumbnail` は見ない。**
-           ここだけ言い値のままにすると、他人の顔で島に立てる。
-           取れなかった回は触らない（いまの顔がそのまま残る）。 */
-        if (owned && owned.thumbnail) patch.photo = owned.thumbnail;
+        /* チャンネルと顔は、**確かめの取れた回だけ、取れた値だけ**足す
+           （`linkWrites`）。取れなかった回は1欄も足さないので、`merge` で
+           書けば前に結んだ値がそのまま残る。**消す道を作らない。** */
+        Object.assign(patch, linkWrites(got));
         // 島での見え方。出すか出さないかは、本人が決める。
         if (body.nickname !== undefined) {
           patch.nickname = clean(body.nickname, MAX_NAME_LEN) || null;
@@ -2913,12 +3009,15 @@ export const islandApi = onRequest(
         }
 
         res.json({
-          uid: t.uid,
+          uid,
           /* **保存してあるほうを返す。** 空の body で叩いたときは
              `name`/`channelId` が本文から取れないので、そこだけ返すと
              「ログインし直すまで自分のチャンネルが分からない」画面ができる。
-             じぶんのこと(`/me` の面)は、ここでキャラクターを突き合わせる。 */
-          name: name || (saved.name as string) || "",
+             じぶんのこと(`/me` の面)は、ここでキャラクターを突き合わせる。
+             名前は `nameWrite` が保存してある島の名前まで見ている。
+             **`saved.name` に落とさない**——チャンネルの無い書類の `name` は
+             Google の表示名の残りなので、返すと本人の画面にそれが島の名前として出る。 */
+          name,
           /** YouTube のハンドル。画面はこれがあれば名前として出す */
           handle: (saved.handle as string) || undefined,
           channelId: (saved.channelId as string) || undefined,
@@ -2939,6 +3038,10 @@ export const islandApi = onRequest(
              実際に書けるかは、書く先のルート側でもう一度見ている。
              ここを信じて権限を決めているわけではない。 */
           admin: !!saved.admin,
+          /* **合言葉が来た回だけ**、結べたか・結べなかった理由。
+             空の body の回は返さない（訊いていないことを「結べた」とも
+             「結べなかった」とも言わない）。 */
+          link: linkAnswer(got),
         });
         return;
       }
@@ -3108,6 +3211,19 @@ export const islandApi = onRequest(
           return;
         }
         const patch: Json = {updatedAt: Date.now()};
+        /* **写真の日を直す。** 貼るときの日付は手で選ぶので、1日ずれて
+           貼られることがある（2026-11-25、11/17 の写真18枚が 11/18 に入った）。
+           消して貼り直すと画像のIDが変わり、カードのIDも置き方も変わるので、
+           ここで日付だけ差し替えて、下の作り直しに任せる。
+           置き場のパス（`nordic/photos/<日>/…`）は動かさない——
+           `storagePath` を書類が持っているので、日付と揃っていなくてよい。 */
+        if (body.day !== undefined) {
+          if (!isDay(body.day)) {
+            res.status(400).json({error: "bad day"});
+            return;
+          }
+          patch.day = body.day as string;
+        }
         const want = clean(body.streamEventId, 64);
         if (want) {
           if (!(await STREAM_EVENTS.doc(want).get()).exists) {
@@ -3776,6 +3892,34 @@ export const islandApi = onRequest(
         return;
       }
 
+      /* ---------------- 応援所の道のり（#1480。決定の記録 0028） ----------------
+         段の名前1つを受けて、**その日・その段の人数を1つ増やす**（1端末1日1回）。
+         受け取るのは段の名前と端末IDだけ。**ログインしていても uid を使わない**——
+         数えるのは人数で、誰かではない（`steps.ts` 冒頭）。
+         ほかの欄は読まない（本文・名前・メールを載せて送っても、どこにも入らない）。 */
+      if (method === "POST" && path === "/steps") {
+        const cid = String(body.cid ?? "");
+        if (!isStep(body.step)) {
+          res.status(400).json({error: "bad step"});
+          return;
+        }
+        if (!isCid(cid)) {
+          res.status(400).json({error: "bad cid"});
+          return;
+        }
+        const counted = await countStep(
+          db,
+          cid,
+          body.step,
+          jstDay(Date.now()),
+          Date.now(),
+          admin.firestore.FieldValue.increment(1),
+        );
+        res.set("Cache-Control", "no-store");
+        res.json({counted});
+        return;
+      }
+
       /* ---------------- テーマ付きの付箋(#160) ----------------
          企画に貼る旧来の付箋の口（`GET/POST /notes`）は #1281 で畳んだ。
          入れ物（islandNotes）には、あちらの `planId` を持つ古い行が
@@ -3837,6 +3981,20 @@ export const islandApi = onRequest(
           res.json({notes: rows.map(stickyShape), more: false, next: null});
           return;
         }
+        /* **非公開の付箋**（#1480。決定の記録 0027）。あやとだけ。
+           公開の一覧（下の `listStickies`）は非公開を1枚も返さないので、机は
+           ここを別に引いて「まだ」「ぜんぶ」の棚に混ぜる。**届け先と手がかりを
+           返すのはここだけ**（`privateShape`）。URL を分けて `no-store`（上の既読と同じ理由）。 */
+        if (req.query.private === "1") {
+          if (!(await ownerUid(req.headers.authorization))) {
+            res.status(403).json({error: "not allowed"});
+            return;
+          }
+          const rows = await privateStickies();
+          res.set("Cache-Control", "no-store");
+          res.json({notes: rows.map(privateShape), more: false, next: null});
+          return;
+        }
         /* しまったぶんは、戻す人にしか見せない。ここを開けると
            「消さずにしまう」が「畳んで隠しただけ」になる。 */
         const archived = req.query.archived === "1";
@@ -3850,6 +4008,9 @@ export const islandApi = onRequest(
           byHearts: req.query.sort === "hearts",
           limit: req.query.limit ?? 200,
           before: req.query.before,
+          /* しまった棚は**あやとだけ**（上で断っている）なので、非公開の付箋も並べる。
+             並べないと、しまった非公開の1枚を戻す道が無い */
+          withPrivate: archived,
         });
         /* ハートは押した瞬間に数字が動くのが要なので、短めに寝かせる。
            しまったぶんは1人しか見ないので、置いておく意味がない。 */
@@ -3938,6 +4099,83 @@ export const islandApi = onRequest(
           res.status(400).json({error: "bad cid"});
           return;
         }
+        /* **パスワード・カードの番号・鍵・確認コードは、どの付箋にも入れさせない**（#1480）。
+           公開の板に出るものはもちろん、非公開の付箋でも集めない（`askGuard.ts` 冒頭）。
+           名乗りの欄も見る——本文だけ見ると、名乗りに書けば通る。
+           **何に当たったかを返す**（画面がその字で言い分ける。§26.5）。 */
+        const name = clean(body.by, MAX_NAME_LEN);
+        const secret = secretIn(text) ?? secretIn(name);
+        if (secret) {
+          res.status(400).json({error: "secret", kind: secret});
+          return;
+        }
+        /* **非公開の付箋**（応援所の問い合わせ。決定の記録 0027）。
+           あやとの机にしか出ない。返事の届け先（メール）と、本人が添えると決めた
+           手がかり（端末・ブラウザ・画面・エラーの種類）を持てる。 */
+        const priv = body.private === true;
+        if (!priv) {
+          /* **公開の板に、メールアドレスと電話番号を出さない。** 応援所の困りごと
+             （支払い・アカウント・返金）は、書く人がそのまま連絡先を添えてくる。
+             公開の付箋に書かれたものは、誰でも読めてキャッシュに載る（§29.2）。
+             画面は「非公開で送る」へ案内する（`TipHelp.tsx`）。 */
+          const contact = contactIn(text) ?? contactIn(name);
+          if (contact) {
+            res.status(400).json({error: "contact", kind: contact});
+            return;
+          }
+        }
+        /* 罠の欄（`hp`）。人には見えない欄で、埋まっていたら機械が書いている。
+           書く欄を開いてからの時間（`t`）も、送る側が言う値として見る。
+           **どちらも非公開の付箋だけ**——公開の付箋は字の枠を外している
+           （あやと 2026-11-04「性善説でまわってる」）ので、ここで締め直さない。 */
+        let contactTo: string | null = null;
+        let env: ReturnType<typeof cleanEnv> = null;
+        if (priv) {
+          const hp = body.hp;
+          const t = Number(body.t);
+          if ((hp !== undefined && hp !== null && hp !== "") ||
+              !Number.isFinite(t) || t < ASK_MIN_MS) {
+            res.status(400).json({error: "bad form"});
+            return;
+          }
+          if (clean(body.link, MAX_LINK_LEN) || body.image) {
+            /* 非公開の付箋は、リンクも絵も受けない。**絵を受けると、置き場（Storage）に
+               画面写しの実体が残る**——メールや決済の番号が写ったものを預かる理由が無い */
+            res.status(400).json({error: "private takes text only"});
+            return;
+          }
+          if (body.byOwner === true) {
+            res.status(400).json({error: "private by owner"});
+            return;
+          }
+          const c = cleanContact(body.contact);
+          if (c === false) {
+            res.status(400).json({error: "bad contact"});
+            return;
+          }
+          contactTo = c;
+          env = cleanEnv(body.env);
+          if (env === false) {
+            res.status(400).json({error: "bad env"});
+            return;
+          }
+          /* 1人の枠のあとに、島ぜんぶの枠。端末IDは作り直せるので、1人の枠だけでは
+             作り直しながら送り続ける相手を止められない（`ASKS_ALL_PER_DAY` の注）。
+             形の違う1枚で枠が減らないよう、**断るものを全部断ってから**数える。 */
+          if (
+            !(await takeQuota(who?.uid ?? cid, "ask", ASKS_PER_DAY)) ||
+            !(await takeQuota("island", "askall", ASKS_ALL_PER_DAY))
+          ) {
+            res.status(429).json({error: "too many asks today"});
+            return;
+          }
+        }
+        /* 応援所の質問（`tip`）には絵を貼らせない。画面写しにはメール・決済の番号・
+           アカウントの名前が写ったまま、公開の板に出る（`NO_PIC_THEMES` の注）。 */
+        if (!priv && NO_PIC_THEMES.has(theme) && body.image) {
+          res.status(400).json({error: "no picture here"});
+          return;
+        }
         /* 運営者が立てた付箋（おたずねの選択肢になるもの）。
            **`/me` の admin ではなく、ここでもう一度見る。**
            あちらは画面に道具を出すかどうかだけの返事で、
@@ -4008,7 +4246,7 @@ export const islandApi = onRequest(
           /* 名乗った名前。ログインしている人は、島に出す名前をそのまま使う。
              **本文に「by まこも」と書かせない**ための欄なので、
              ログインしていない人にも空けてある。 */
-          by: who?.name || clean(body.by, MAX_NAME_LEN) || null,
+          by: who?.name || name || null,
           hearts: 0,
           byOwner,
           hidden: false,
@@ -4018,14 +4256,22 @@ export const islandApi = onRequest(
           createdAt: now,
           /* **IP は取らない**(#293)。読む仕組みが1つも無いまま、消す期限も
              決めずに溜めていた。付箋は消さない設計なので、持てば永久に残る。 */
+          /* 非公開の付箋だけ、印と届け先と手がかりを持つ。**公開の付箋には欄ごと書かない**
+             （`private: false` を全部に書くと、古い書類と新しい書類で形が割れる）。
+             届け先と手がかりは、しまうと消える（`POST /stickies/:id/archive`） */
+          ...(priv ?
+            {private: true, contact: contactTo, env: env || null} :
+            {}),
         });
         res.json({
           note: {
             id: ref.id,
             theme,
             text,
-            by: who?.name || clean(body.by, MAX_NAME_LEN) || undefined,
+            by: who?.name || name || undefined,
             link: link || undefined,
+            /* 届け先と手がかりは返さない（送った人の画面は、送ったことだけ言えばよい） */
+            private: priv ? true : undefined,
             /* 貼ったその場で画面に出す1枚。**置いたものをそのまま返す**
                （入れ物を読み直さない。読み直すと、貼った人だけが待つ）。 */
             pic: pic ? picShape(pic) : undefined,
@@ -4106,6 +4352,9 @@ export const islandApi = onRequest(
             ]);
             if (!n.exists) throw new Error("no note");
             const data = n.data() ?? {};
+            /* **非公開の付箋は、無いのと同じ 404。** ハートの数が返るだけでも、
+               「その id の付箋が在る」ことが外から分かる（`GET /tip/status` の 404 と同じ決め） */
+            if (data.private === true) throw new Error("no note");
             // しまった付箋・隠した付箋は、IDを知っていても押せない。
             // 一覧に出さないだけだと、前に開いた画面から押し続けられる。
             if (data.hidden === true || data.archived === true) {
@@ -4243,9 +4492,24 @@ export const islandApi = onRequest(
           res.status(404).json({error: "no note"});
           return;
         }
+        /* **非公開の付箋をしまったら、届け先と手がかりを消す**（#1480。決定の記録 0027）。
+           しまうのは「片づいた」の印で、片づいたあとまでメールアドレスを預かる理由が無い。
+           本文は残す（消さずにしまう決めは今までどおり）。**戻しても届け先は戻らない。** */
+        const forget =
+          on && cur.get("private") === true ?
+            {
+              contact: admin.firestore.FieldValue.delete(),
+              env: admin.firestore.FieldValue.delete(),
+            } :
+            {};
         await ref.set(
           on ?
-            {archived: true, archivedAt: Date.now(), archivedBy: uid} :
+            {
+              archived: true,
+              archivedAt: Date.now(),
+              archivedBy: uid,
+              ...forget,
+            } :
             {
               archived: false,
               archivedAt: admin.firestore.FieldValue.delete(),
@@ -4920,5 +5184,31 @@ export const islandApi = onRequest(
       });
       res.status(500).json({error: "internal"});
     }
+  },
+);
+
+/**
+ * 島の投げ銭を、1時間ごとに Stripe と突き合わせる（決定の記録 0023）。
+ *
+ * 中身は `tipReconcile.ts`。**知らせ（Webhook）だけに頼らない**ための2本目の道で、
+ * 知らせが届かなかった1件を、知らせと同じ1本（`recordPaid`）で書く。
+ * 結果は `islandFundHealth/tipReconcile` の札に置き、`python/tip_watch.py` が
+ * issue に映す。
+ *
+ * **Functions の定期実行に置いた理由**: 書く道と Stripe の鍵が、知らせを受ける
+ * 口と同じ箱の中で済む。GitHub Actions の定時実行は、このリポジトリでは何時間も
+ * 遅れて走る（`.github/workflows/bake_down.yml` の頭）。
+ *
+ * 分を 17 にずらしてあるのは、ちょうどの時刻に集まる定時実行を避けるため。
+ */
+export const tipReconcile = onSchedule(
+  {
+    schedule: "17 * * * *",
+    timeZone: "Asia/Tokyo",
+    region: "us-central1",
+    timeoutSeconds: 300,
+  },
+  async () => {
+    await reconcileTips({clean});
   },
 );

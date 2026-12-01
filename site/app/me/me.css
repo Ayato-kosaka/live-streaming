@@ -1407,7 +1407,7 @@
 /* ドネは左に細い帯。**色を2つ使わない**——同じ並びの中で、どちらから
    来たかだけが違う（字でも「ドネ」と出る。色だけに頼らない）。
    島の投げ銭（#1405）は同じ色の**縫い目の帯**。3つ目の色を足さずに、
-   スパチャ（帯なし）ともドネ（帯）とも見分けられる。字でも「島の投げ銭」と出る */
+   スパチャ（帯なし）ともドネ（帯）とも見分けられる。字でも応援所の呼び名（`content/tip.ts` の `TIP_NAME`）が出る */
 .fd-got > li.is-doneru { border-left: 4px solid var(--frame-dark); }
 .fd-got > li.is-island { border-left: 4px dashed var(--frame-dark); }
 
@@ -1571,3 +1571,9 @@
 /* 押しどころは2つとも 48px（`docs/island-design.md` 3-2） */
 .nt-dest-go { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .nt-dest-go .trip-week-x { min-height: 48px; }
+
+/* 非公開の付箋（応援所の問い合わせ。`components/me/OwnerCare.tsx` の `PrivateWhere`）。
+   **板に出ていない1枚**だと字で分かる印と、返す先の1行。印は字だけ（札にしない。上の決め）。 */
+.mp-note-foot > .mp-private { color: var(--accent-ink); }
+.mp-private-to { display: grid; gap: var(--sp-2); justify-items: start; }
+.mp-private-to > a.mp-send { margin-top: 0; text-decoration: none; color: var(--ink); max-width: 100%; overflow-wrap: anywhere; }

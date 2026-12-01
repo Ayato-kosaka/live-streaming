@@ -1,0 +1,1427 @@
+{
+ "slug": "india-street-food",
+ "updated": "2026-11-29",
+ "note": "ChatGPT（EC2 の Chrome）で描いた絵。字（題・地域と街の名前）はこちらの道具で焼いた。job は描いた頼みの id（版が上がると末尾の数が増える）、prompt_sha は頼んだ文の sha1 の頭",
+ "cover": {
+  "src": "/legends/india-street-food/cover.webp",
+  "w": 1536,
+  "h": 864,
+  "alt": "インド屋台飯100食、食べるまで出られません。夕方のムンバイの屋台。鉄鍋で揚がるヴァダとパオ、湯気の立つチャイを、あやとが後ろから見ている絵",
+  "titled": true,
+  "title_box": {
+   "x": 0.5,
+   "y": 0.2239,
+   "w": 0.6714,
+   "h": 0.3477
+  },
+  "base": {
+   "src": "/legends/india-street-food/cover-base.webp",
+   "w": 1536,
+   "h": 864,
+   "alt": "夕方のムンバイの屋台。鉄鍋で揚がるヴァダとパオ、湯気の立つチャイを、あやとが後ろから見ている絵"
+  },
+  "og": {
+   "src": "/legends/india-street-food/cover-1200x630.jpg",
+   "w": 1200,
+   "h": 630,
+   "alt": "夕方のムンバイの屋台。鉄鍋で揚がるヴァダとパオ、湯気の立つチャイを、あやとが後ろから見ている絵"
+  },
+  "kind": "ai",
+  "people": [
+   "ayato.webp",
+   "ayato-walk.webp"
+  ],
+  "job": "cover",
+  "v": 1,
+  "prompt_sha": "50b90168f4",
+  "drawn": "2026-11-28"
+ },
+ "map": {
+  "src": "/legends/india-street-food/map.webp",
+  "w": 1200,
+  "h": 1200,
+  "alt": "インドとスリランカの料理の地図。北・西・東・南インドとスリランカを5つの色に分け、回る13の街を点線でつないだ絵",
+  "base": {
+   "src": "/legends/india-street-food/map-base.webp",
+   "w": 1200,
+   "h": 1200
+  },
+  "regions": [
+   {
+    "id": "north",
+    "name": "北インド",
+    "x": 0.16,
+    "y": 0.3
+   },
+   {
+    "id": "west",
+    "name": "西インド",
+    "x": 0.125,
+    "y": 0.452
+   },
+   {
+    "id": "east",
+    "name": "東インド",
+    "x": 0.84,
+    "y": 0.24
+   },
+   {
+    "id": "south",
+    "name": "南インド",
+    "x": 0.295,
+    "y": 0.762
+   },
+   {
+    "id": "srilanka",
+    "name": "スリランカ",
+    "x": 0.58,
+    "y": 0.88
+   }
+  ],
+  "cities": [
+   {
+    "city": "ムンバイ",
+    "region": "west",
+    "x": 0.1808,
+    "y": 0.5201
+   },
+   {
+    "city": "ゴア",
+    "region": "west",
+    "x": 0.212,
+    "y": 0.6408
+   },
+   {
+    "city": "コーチ",
+    "region": "south",
+    "x": 0.2904,
+    "y": 0.8246
+   },
+   {
+    "city": "マドゥライ",
+    "region": "south",
+    "x": 0.3511,
+    "y": 0.826
+   },
+   {
+    "city": "チェンナイ",
+    "region": "south",
+    "x": 0.4215,
+    "y": 0.7217
+   },
+   {
+    "city": "ハイデラバード",
+    "region": "south",
+    "x": 0.3628,
+    "y": 0.5779
+   },
+   {
+    "city": "コルカタ",
+    "region": "east",
+    "x": 0.6839,
+    "y": 0.3982
+   },
+   {
+    "city": "バラナシ",
+    "region": "north",
+    "x": 0.51,
+    "y": 0.3002
+   },
+   {
+    "city": "ラクナウ",
+    "region": "north",
+    "x": 0.4427,
+    "y": 0.246
+   },
+   {
+    "city": "アーグラ",
+    "region": "north",
+    "x": 0.3477,
+    "y": 0.2337
+   },
+   {
+    "city": "デリー",
+    "region": "north",
+    "x": 0.3217,
+    "y": 0.181
+   },
+   {
+    "city": "アムリトサル",
+    "region": "north",
+    "x": 0.2461,
+    "y": 0.0678
+   },
+   {
+    "city": "コロンボ",
+    "region": "srilanka",
+    "x": 0.4076,
+    "y": 0.9238
+   }
+  ],
+  "source": "OpenStreetMap（海岸線と境界。下敷き）",
+  "kind": "ai",
+  "job": "map",
+  "v": 1,
+  "prompt_sha": "9347f49eb5",
+  "drawn": "2026-11-28"
+ },
+ "dishes": {
+  "vada-pav": {
+   "src": "/legends/india-street-food/dishes/vada-pav.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ヴァダパオ",
+   "kind": "ai",
+   "job": "food-vada-pav",
+   "v": 1,
+   "prompt_sha": "d672f53145",
+   "drawn": "2026-11-28"
+  },
+  "pav-bhaji": {
+   "src": "/legends/india-street-food/dishes/pav-bhaji.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "パオバジ",
+   "kind": "ai",
+   "job": "food-pav-bhaji",
+   "v": 1,
+   "prompt_sha": "ea9f40f1cf",
+   "drawn": "2026-11-28"
+  },
+  "misal-pav": {
+   "src": "/legends/india-street-food/dishes/misal-pav.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ミサル・パオ",
+   "kind": "ai",
+   "job": "food-misal-pav",
+   "v": 1,
+   "prompt_sha": "a0d7c2588c",
+   "drawn": "2026-11-28"
+  },
+  "gujarati-thali": {
+   "src": "/legends/india-street-food/dishes/gujarati-thali.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "グジャラート・ターリー",
+   "kind": "ai",
+   "job": "food-gujarati-thali",
+   "v": 1,
+   "prompt_sha": "bb21f71bf4",
+   "drawn": "2026-11-28"
+  },
+  "berry-pulao": {
+   "src": "/legends/india-street-food/dishes/berry-pulao.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ベリー・プラオ",
+   "kind": "ai",
+   "job": "food-berry-pulao",
+   "v": 1,
+   "prompt_sha": "9be5140e0a",
+   "drawn": "2026-11-28"
+  },
+  "bhel-puri": {
+   "src": "/legends/india-street-food/dishes/bhel-puri.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ベルプリ",
+   "kind": "ai",
+   "job": "food-bhel-puri",
+   "v": 1,
+   "prompt_sha": "e3ca764ac2",
+   "drawn": "2026-11-28"
+  },
+  "pani-puri-mumbai": {
+   "src": "/legends/india-street-food/dishes/pani-puri-mumbai.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "パニプリ",
+   "kind": "ai",
+   "job": "food-pani-puri-mumbai",
+   "v": 1,
+   "prompt_sha": "3e5e7845d0",
+   "drawn": "2026-11-28"
+  },
+  "bun-maska-irani-chai": {
+   "src": "/legends/india-street-food/dishes/bun-maska-irani-chai.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ブンマスカとイラニ・チャイ",
+   "kind": "ai",
+   "job": "food-bun-maska-irani-chai2",
+   "v": 2,
+   "prompt_sha": "e79e30a8bc",
+   "drawn": "2026-11-28",
+   "why": "1回目は大理石の卓に描けて、ほかの99品と卓の色がそろわなかった"
+  },
+  "keema-pav": {
+   "src": "/legends/india-street-food/dishes/keema-pav.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "キーマパオ",
+   "kind": "ai",
+   "job": "food-keema-pav",
+   "v": 1,
+   "prompt_sha": "4e85e2f7e6",
+   "drawn": "2026-11-28"
+  },
+  "goan-fish-thali": {
+   "src": "/legends/india-street-food/dishes/goan-fish-thali.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "フィッシュ・ターリー",
+   "kind": "ai",
+   "job": "food-goan-fish-thali",
+   "v": 1,
+   "prompt_sha": "18e468bb27",
+   "drawn": "2026-11-28"
+  },
+  "pork-vindaloo": {
+   "src": "/legends/india-street-food/dishes/pork-vindaloo.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ポーク・ヴィンダルー",
+   "kind": "ai",
+   "job": "food-pork-vindaloo",
+   "v": 1,
+   "prompt_sha": "6a71f89423",
+   "drawn": "2026-11-28"
+  },
+  "choris-pao": {
+   "src": "/legends/india-street-food/dishes/choris-pao.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "チョリス・パオ",
+   "kind": "ai",
+   "job": "food-choris-pao",
+   "v": 1,
+   "prompt_sha": "521b3e07a0",
+   "drawn": "2026-11-28"
+  },
+  "ros-omelette": {
+   "src": "/legends/india-street-food/dishes/ros-omelette.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ロス・オムレツ",
+   "kind": "ai",
+   "job": "food-ros-omelette",
+   "v": 1,
+   "prompt_sha": "598042f991",
+   "drawn": "2026-11-28"
+  },
+  "chicken-xacuti": {
+   "src": "/legends/india-street-food/dishes/chicken-xacuti.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "チキン・シャクティ",
+   "kind": "ai",
+   "job": "food-chicken-xacuti",
+   "v": 1,
+   "prompt_sha": "4cad16929d",
+   "drawn": "2026-11-28"
+  },
+  "bebinca": {
+   "src": "/legends/india-street-food/dishes/bebinca.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ベビンカ",
+   "kind": "ai",
+   "job": "food-bebinca",
+   "v": 1,
+   "prompt_sha": "804e95cf59",
+   "drawn": "2026-11-28"
+  },
+  "appam-stew": {
+   "src": "/legends/india-street-food/dishes/appam-stew.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "アッパムとシチュー",
+   "kind": "ai",
+   "job": "food-appam-stew",
+   "v": 1,
+   "prompt_sha": "010b6d2991",
+   "drawn": "2026-11-28"
+  },
+  "karimeen-pollichathu": {
+   "src": "/legends/india-street-food/dishes/karimeen-pollichathu.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "カリミーン・ポリチャトゥ",
+   "kind": "ai",
+   "job": "food-karimeen-pollichathu",
+   "v": 1,
+   "prompt_sha": "6f8a4a5c05",
+   "drawn": "2026-11-28"
+  },
+  "beef-fry-parotta": {
+   "src": "/legends/india-street-food/dishes/beef-fry-parotta.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ビーフ・フライとパロッタ",
+   "kind": "ai",
+   "job": "food-beef-fry-parotta",
+   "v": 1,
+   "prompt_sha": "966c17f9f3",
+   "drawn": "2026-11-28"
+  },
+  "thalassery-biryani": {
+   "src": "/legends/india-street-food/dishes/thalassery-biryani.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "タラッセリーのビリヤニ",
+   "kind": "ai",
+   "job": "food-thalassery-biryani",
+   "v": 1,
+   "prompt_sha": "0a76c6acab",
+   "drawn": "2026-11-28"
+  },
+  "puttu-kadala": {
+   "src": "/legends/india-street-food/dishes/puttu-kadala.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "プットゥとカダラ・カレー",
+   "kind": "ai",
+   "job": "food-puttu-kadala",
+   "v": 1,
+   "prompt_sha": "0d5b351df2",
+   "drawn": "2026-11-28"
+  },
+  "kerala-sadya": {
+   "src": "/legends/india-street-food/dishes/kerala-sadya.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "サディヤ",
+   "kind": "ai",
+   "job": "food-kerala-sadya",
+   "v": 1,
+   "prompt_sha": "718db7e58e",
+   "drawn": "2026-11-28"
+  },
+  "kappa-meen-curry": {
+   "src": "/legends/india-street-food/dishes/kappa-meen-curry.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "カッパとミーン・カレー",
+   "kind": "ai",
+   "job": "food-kappa-meen-curry",
+   "v": 1,
+   "prompt_sha": "e0dcd50b6f",
+   "drawn": "2026-11-28"
+  },
+  "pazham-pori": {
+   "src": "/legends/india-street-food/dishes/pazham-pori.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "パザム・ポリ",
+   "kind": "ai",
+   "job": "food-pazham-pori",
+   "v": 1,
+   "prompt_sha": "a13660e281",
+   "drawn": "2026-11-28"
+  },
+  "kari-dosai": {
+   "src": "/legends/india-street-food/dishes/kari-dosai.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "カリ・ドーサイ",
+   "kind": "ai",
+   "job": "food-kari-dosai",
+   "v": 1,
+   "prompt_sha": "c391379e42",
+   "drawn": "2026-11-28"
+  },
+  "bun-parotta": {
+   "src": "/legends/india-street-food/dishes/bun-parotta.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ブン・パロッタ",
+   "kind": "ai",
+   "job": "food-bun-parotta",
+   "v": 1,
+   "prompt_sha": "3a634069cb",
+   "drawn": "2026-11-28"
+  },
+  "kothu-parotta": {
+   "src": "/legends/india-street-food/dishes/kothu-parotta.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "コットゥ・パロッタ",
+   "kind": "ai",
+   "job": "food-kothu-parotta",
+   "v": 1,
+   "prompt_sha": "2e6c35b64a",
+   "drawn": "2026-11-28"
+  },
+  "jigarthanda": {
+   "src": "/legends/india-street-food/dishes/jigarthanda.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ジガルタンダ",
+   "kind": "ai",
+   "job": "food-jigarthanda",
+   "v": 1,
+   "prompt_sha": "664835c0b6",
+   "drawn": "2026-11-28"
+  },
+  "murugan-idli": {
+   "src": "/legends/india-street-food/dishes/murugan-idli.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "イドリ",
+   "kind": "ai",
+   "job": "food-murugan-idli",
+   "v": 1,
+   "prompt_sha": "1ab8286382",
+   "drawn": "2026-11-28"
+  },
+  "banana-leaf-meals": {
+   "src": "/legends/india-street-food/dishes/banana-leaf-meals.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ミールス",
+   "kind": "ai",
+   "job": "food-banana-leaf-meals",
+   "v": 1,
+   "prompt_sha": "678fa05567",
+   "drawn": "2026-11-28"
+  },
+  "idli-sambar-chennai": {
+   "src": "/legends/india-street-food/dishes/idli-sambar-chennai.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "サンバル・イドリ",
+   "kind": "ai",
+   "job": "food-idli-sambar-chennai",
+   "v": 1,
+   "prompt_sha": "715ca5903c",
+   "drawn": "2026-11-28"
+  },
+  "filter-coffee": {
+   "src": "/legends/india-street-food/dishes/filter-coffee.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "フィルター・コーヒー",
+   "kind": "ai",
+   "job": "food-filter-coffee",
+   "v": 1,
+   "prompt_sha": "7b4ac89d79",
+   "drawn": "2026-11-28"
+  },
+  "chicken-65": {
+   "src": "/legends/india-street-food/dishes/chicken-65.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "チキン65",
+   "kind": "ai",
+   "job": "food-chicken-65",
+   "v": 1,
+   "prompt_sha": "df24236b70",
+   "drawn": "2026-11-28"
+  },
+  "atho": {
+   "src": "/legends/india-street-food/dishes/atho.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "アト",
+   "kind": "ai",
+   "job": "food-atho",
+   "v": 1,
+   "prompt_sha": "2274a7a4c2",
+   "drawn": "2026-11-28"
+  },
+  "chettinad-chicken": {
+   "src": "/legends/india-street-food/dishes/chettinad-chicken.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "チェティナード・チキン",
+   "kind": "ai",
+   "job": "food-chettinad-chicken",
+   "v": 1,
+   "prompt_sha": "b54906fcc8",
+   "drawn": "2026-11-28"
+  },
+  "ambur-biryani": {
+   "src": "/legends/india-street-food/dishes/ambur-biryani.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "アンブールのビリヤニ",
+   "kind": "ai",
+   "job": "food-ambur-biryani",
+   "v": 1,
+   "prompt_sha": "a771079640",
+   "drawn": "2026-11-28"
+  },
+  "hyderabadi-biryani": {
+   "src": "/legends/india-street-food/dishes/hyderabadi-biryani.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ハイデラバードのビリヤニ",
+   "kind": "ai",
+   "job": "food-hyderabadi-biryani",
+   "v": 1,
+   "prompt_sha": "5639af25dc",
+   "drawn": "2026-11-28"
+  },
+  "haleem": {
+   "src": "/legends/india-street-food/dishes/haleem.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ハリーム",
+   "kind": "ai",
+   "job": "food-haleem",
+   "v": 1,
+   "prompt_sha": "599ddb8594",
+   "drawn": "2026-11-28"
+  },
+  "irani-chai-osmania": {
+   "src": "/legends/india-street-food/dishes/irani-chai-osmania.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "イラニ・チャイとオスマニア・ビスケット",
+   "kind": "ai",
+   "job": "food-irani-chai-osmania",
+   "v": 1,
+   "prompt_sha": "44b97d51c7",
+   "drawn": "2026-11-28"
+  },
+  "nihari-paya-hyderabad": {
+   "src": "/legends/india-street-food/dishes/nihari-paya-hyderabad.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "マライ・パヤ",
+   "kind": "ai",
+   "job": "food-nihari-paya-hyderabad",
+   "v": 1,
+   "prompt_sha": "3e28f5a039",
+   "drawn": "2026-11-28"
+  },
+  "benne-masala-dosa": {
+   "src": "/legends/india-street-food/dishes/benne-masala-dosa.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ベンネ・マサラ・ドーサ",
+   "kind": "ai",
+   "job": "food-benne-masala-dosa",
+   "v": 1,
+   "prompt_sha": "350d66a017",
+   "drawn": "2026-11-28"
+  },
+  "kathi-roll": {
+   "src": "/legends/india-street-food/dishes/kathi-roll.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "カティ・ロール",
+   "kind": "ai",
+   "job": "food-kathi-roll",
+   "v": 1,
+   "prompt_sha": "65305ef253",
+   "drawn": "2026-11-28"
+  },
+  "puchka": {
+   "src": "/legends/india-street-food/dishes/puchka.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "プチュカ",
+   "kind": "ai",
+   "job": "food-puchka",
+   "v": 1,
+   "prompt_sha": "c0ef5c4d9f",
+   "drawn": "2026-11-28"
+  },
+  "jhalmuri": {
+   "src": "/legends/india-street-food/dishes/jhalmuri.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ジャルムリ",
+   "kind": "ai",
+   "job": "food-jhalmuri",
+   "v": 1,
+   "prompt_sha": "0b8440df9c",
+   "drawn": "2026-11-28"
+  },
+  "kochuri-alur-torkari": {
+   "src": "/legends/india-street-food/dishes/kochuri-alur-torkari.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "コチュリとアルール・トルカリ",
+   "kind": "ai",
+   "job": "food-kochuri-alur-torkari",
+   "v": 1,
+   "prompt_sha": "01fd3ceb16",
+   "drawn": "2026-11-28"
+  },
+  "kolkata-biryani": {
+   "src": "/legends/india-street-food/dishes/kolkata-biryani.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "コルカタのビリヤニ",
+   "kind": "ai",
+   "job": "food-kolkata-biryani",
+   "v": 1,
+   "prompt_sha": "869832ba3e",
+   "drawn": "2026-11-28"
+  },
+  "mutton-chaap": {
+   "src": "/legends/india-street-food/dishes/mutton-chaap.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "マトン・チャープ",
+   "kind": "ai",
+   "job": "food-mutton-chaap",
+   "v": 1,
+   "prompt_sha": "e7717395b5",
+   "drawn": "2026-11-28"
+  },
+  "kosha-mangsho": {
+   "src": "/legends/india-street-food/dishes/kosha-mangsho.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "コシャ・マンショ",
+   "kind": "ai",
+   "job": "food-kosha-mangsho",
+   "v": 1,
+   "prompt_sha": "fa03d3f3ea",
+   "drawn": "2026-11-28"
+  },
+  "pice-hotel-thali": {
+   "src": "/legends/india-street-food/dishes/pice-hotel-thali.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "パイス・ホテルの魚定食",
+   "kind": "ai",
+   "job": "food-pice-hotel-thali",
+   "v": 1,
+   "prompt_sha": "0f60efc90a",
+   "drawn": "2026-11-28"
+  },
+  "shorshe-maach": {
+   "src": "/legends/india-street-food/dishes/shorshe-maach.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ショルシェ・マーチ",
+   "kind": "ai",
+   "job": "food-shorshe-maach",
+   "v": 1,
+   "prompt_sha": "48966ff96a",
+   "drawn": "2026-11-28"
+  },
+  "rosogolla": {
+   "src": "/legends/india-street-food/dishes/rosogolla.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ロショゴッラ",
+   "kind": "ai",
+   "job": "food-rosogolla",
+   "v": 1,
+   "prompt_sha": "8fbbf1ea71",
+   "drawn": "2026-11-28"
+  },
+  "nolen-gur-sandesh": {
+   "src": "/legends/india-street-food/dishes/nolen-gur-sandesh.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ノレン・グルのションデシュ",
+   "kind": "ai",
+   "job": "food-nolen-gur-sandesh",
+   "v": 1,
+   "prompt_sha": "533b49ba9a",
+   "drawn": "2026-11-28"
+  },
+  "mishti-doi": {
+   "src": "/legends/india-street-food/dishes/mishti-doi.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ミシュティ・ドイ",
+   "kind": "ai",
+   "job": "food-mishti-doi",
+   "v": 1,
+   "prompt_sha": "be62b99d37",
+   "drawn": "2026-11-28"
+  },
+  "tiretta-chinese-breakfast": {
+   "src": "/legends/india-street-food/dishes/tiretta-chinese-breakfast.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "チャイナタウンの朝ごはん",
+   "kind": "ai",
+   "job": "food-tiretta-chinese-breakfast",
+   "v": 1,
+   "prompt_sha": "2e8eda0361",
+   "drawn": "2026-11-28"
+  },
+  "chilli-chicken-tangra": {
+   "src": "/legends/india-street-food/dishes/chilli-chicken-tangra.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "チリチキン",
+   "kind": "ai",
+   "job": "food-chilli-chicken-tangra",
+   "v": 1,
+   "prompt_sha": "42dc5b2148",
+   "drawn": "2026-11-28"
+  },
+  "bhaar-chai": {
+   "src": "/legends/india-street-food/dishes/bhaar-chai.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "素焼きのカップのチャイ",
+   "kind": "ai",
+   "job": "food-bhaar-chai",
+   "v": 1,
+   "prompt_sha": "b1dd0ccab9",
+   "drawn": "2026-11-28"
+  },
+  "tamatar-chaat": {
+   "src": "/legends/india-street-food/dishes/tamatar-chaat.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "タマタル・チャート",
+   "kind": "ai",
+   "job": "food-tamatar-chaat",
+   "v": 1,
+   "prompt_sha": "7875368c2c",
+   "drawn": "2026-11-28"
+  },
+  "kachori-sabzi-varanasi": {
+   "src": "/legends/india-street-food/dishes/kachori-sabzi-varanasi.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "カチョリ・サブジとジャレビ",
+   "kind": "ai",
+   "job": "food-kachori-sabzi-varanasi",
+   "v": 1,
+   "prompt_sha": "b2e4aa8907",
+   "drawn": "2026-11-28"
+  },
+  "malaiyo": {
+   "src": "/legends/india-street-food/dishes/malaiyo.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "マライヨ",
+   "kind": "ai",
+   "job": "food-malaiyo",
+   "v": 1,
+   "prompt_sha": "ee6b038914",
+   "drawn": "2026-11-28"
+  },
+  "banarasi-paan": {
+   "src": "/legends/india-street-food/dishes/banarasi-paan.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "バナラシ・パーン",
+   "kind": "ai",
+   "job": "food-banarasi-paan",
+   "v": 1,
+   "prompt_sha": "72a90908e3",
+   "drawn": "2026-11-28"
+  },
+  "blue-lassi": {
+   "src": "/legends/india-street-food/dishes/blue-lassi.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ブルー・ラッシー",
+   "kind": "ai",
+   "job": "food-blue-lassi",
+   "v": 1,
+   "prompt_sha": "ae24d5a898",
+   "drawn": "2026-11-28"
+  },
+  "galouti-kebab": {
+   "src": "/legends/india-street-food/dishes/galouti-kebab.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ガラウティ・カバブ",
+   "kind": "ai",
+   "job": "food-galouti-kebab",
+   "v": 1,
+   "prompt_sha": "f5387e3df9",
+   "drawn": "2026-11-28"
+  },
+  "lucknow-biryani": {
+   "src": "/legends/india-street-food/dishes/lucknow-biryani.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ラクナウのビリヤニ",
+   "kind": "ai",
+   "job": "food-lucknow-biryani",
+   "v": 1,
+   "prompt_sha": "294d4ca9e1",
+   "drawn": "2026-11-28"
+  },
+  "nihari-kulcha-lucknow": {
+   "src": "/legends/india-street-food/dishes/nihari-kulcha-lucknow.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ニハリとクルチャ",
+   "kind": "ai",
+   "job": "food-nihari-kulcha-lucknow",
+   "v": 1,
+   "prompt_sha": "713fc1e714",
+   "drawn": "2026-11-28"
+  },
+  "makhan-malai": {
+   "src": "/legends/india-street-food/dishes/makhan-malai.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "マッカン・マライ",
+   "kind": "ai",
+   "job": "food-makhan-malai",
+   "v": 1,
+   "prompt_sha": "3caf17982b",
+   "drawn": "2026-11-28"
+  },
+  "basket-chaat": {
+   "src": "/legends/india-street-food/dishes/basket-chaat.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "バスケット・チャート",
+   "kind": "ai",
+   "job": "food-basket-chaat",
+   "v": 1,
+   "prompt_sha": "cb4776cc3b",
+   "drawn": "2026-11-28"
+  },
+  "bedai-jalebi": {
+   "src": "/legends/india-street-food/dishes/bedai-jalebi.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ベダイとジャレビ",
+   "kind": "ai",
+   "job": "food-bedai-jalebi",
+   "v": 1,
+   "prompt_sha": "45edca8e51",
+   "drawn": "2026-11-28"
+  },
+  "agra-petha": {
+   "src": "/legends/india-street-food/dishes/agra-petha.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ペタ",
+   "kind": "ai",
+   "job": "food-agra-petha",
+   "v": 1,
+   "prompt_sha": "463822ef5d",
+   "drawn": "2026-11-28"
+  },
+  "chole-bhature": {
+   "src": "/legends/india-street-food/dishes/chole-bhature.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "チョレ・バトゥレ",
+   "kind": "ai",
+   "job": "food-chole-bhature",
+   "v": 1,
+   "prompt_sha": "a485681aab",
+   "drawn": "2026-11-28"
+  },
+  "paratha-old-delhi": {
+   "src": "/legends/india-street-food/dishes/paratha-old-delhi.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "パラータ",
+   "kind": "ai",
+   "job": "food-paratha-old-delhi",
+   "v": 1,
+   "prompt_sha": "4c38a86e72",
+   "drawn": "2026-11-28"
+  },
+  "golgappa": {
+   "src": "/legends/india-street-food/dishes/golgappa.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ゴルガッパ",
+   "kind": "ai",
+   "job": "food-golgappa",
+   "v": 1,
+   "prompt_sha": "41c56aaafe",
+   "drawn": "2026-11-28"
+  },
+  "dahi-bhalla": {
+   "src": "/legends/india-street-food/dishes/dahi-bhalla.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ダヒ・バッラ",
+   "kind": "ai",
+   "job": "food-dahi-bhalla",
+   "v": 1,
+   "prompt_sha": "44c72da762",
+   "drawn": "2026-11-28"
+  },
+  "daulat-ki-chaat": {
+   "src": "/legends/india-street-food/dishes/daulat-ki-chaat.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ダウラット・キ・チャート",
+   "kind": "ai",
+   "job": "food-daulat-ki-chaat",
+   "v": 1,
+   "prompt_sha": "e61f84646b",
+   "drawn": "2026-11-28"
+  },
+  "nagori-halwa-bedmi": {
+   "src": "/legends/india-street-food/dishes/nagori-halwa-bedmi.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ナゴリ・ハルワとベドミ・プーリー",
+   "kind": "ai",
+   "job": "food-nagori-halwa-bedmi",
+   "v": 1,
+   "prompt_sha": "b01afb9803",
+   "drawn": "2026-11-28"
+  },
+  "kulfi-kuremal": {
+   "src": "/legends/india-street-food/dishes/kulfi-kuremal.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "クルフィ",
+   "kind": "ai",
+   "job": "food-kulfi-kuremal",
+   "v": 1,
+   "prompt_sha": "16d68121fc",
+   "drawn": "2026-11-28"
+  },
+  "mutton-korma-karims": {
+   "src": "/legends/india-street-food/dishes/mutton-korma-karims.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "マトン・コルマ",
+   "kind": "ai",
+   "job": "food-mutton-korma-karims",
+   "v": 1,
+   "prompt_sha": "dba8f459b0",
+   "drawn": "2026-11-28"
+  },
+  "butter-chicken-moti-mahal": {
+   "src": "/legends/india-street-food/dishes/butter-chicken-moti-mahal.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "バターチキン",
+   "kind": "ai",
+   "job": "food-butter-chicken-moti-mahal",
+   "v": 1,
+   "prompt_sha": "f3b3a2f2f2",
+   "drawn": "2026-11-28"
+  },
+  "gajar-halwa": {
+   "src": "/legends/india-street-food/dishes/gajar-halwa.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ガジャル・カ・ハルワ",
+   "kind": "ai",
+   "job": "food-gajar-halwa",
+   "v": 1,
+   "prompt_sha": "1f44a03cdc",
+   "drawn": "2026-11-28"
+  },
+  "pyaaz-kachori": {
+   "src": "/legends/india-street-food/dishes/pyaaz-kachori.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ピャーズ・カチョリ",
+   "kind": "ai",
+   "job": "food-pyaaz-kachori",
+   "v": 1,
+   "prompt_sha": "e68066f03c",
+   "drawn": "2026-11-28"
+  },
+  "dal-baati-churma": {
+   "src": "/legends/india-street-food/dishes/dal-baati-churma.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ダール・バーティ・チュルマ",
+   "kind": "ai",
+   "job": "food-dal-baati-churma",
+   "v": 1,
+   "prompt_sha": "7db9bef6c0",
+   "drawn": "2026-11-28"
+  },
+  "amritsari-kulcha": {
+   "src": "/legends/india-street-food/dishes/amritsari-kulcha.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "アムリトサリ・クルチャ",
+   "kind": "ai",
+   "job": "food-amritsari-kulcha",
+   "v": 1,
+   "prompt_sha": "d3893be74d",
+   "drawn": "2026-11-28"
+  },
+  "golden-temple-langar": {
+   "src": "/legends/india-street-food/dishes/golden-temple-langar.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "黄金寺院のランガル",
+   "kind": "ai",
+   "job": "food-golden-temple-langar",
+   "v": 1,
+   "prompt_sha": "d5aa2d30a1",
+   "drawn": "2026-11-28"
+  },
+  "amritsari-fish": {
+   "src": "/legends/india-street-food/dishes/amritsari-fish.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "アムリトサリ・フィッシュ",
+   "kind": "ai",
+   "job": "food-amritsari-fish",
+   "v": 1,
+   "prompt_sha": "766b83df1f",
+   "drawn": "2026-11-28"
+  },
+  "lassi-amritsar": {
+   "src": "/legends/india-street-food/dishes/lassi-amritsar.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ラッシー",
+   "kind": "ai",
+   "job": "food-lassi-amritsar",
+   "v": 1,
+   "prompt_sha": "1c10dd0ede",
+   "drawn": "2026-11-28"
+  },
+  "dal-makhani-kesar": {
+   "src": "/legends/india-street-food/dishes/dal-makhani-kesar.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ダル・マカニ",
+   "kind": "ai",
+   "job": "food-dal-makhani-kesar",
+   "v": 1,
+   "prompt_sha": "46c96a3a6c",
+   "drawn": "2026-11-28"
+  },
+  "sarson-saag-makki-roti": {
+   "src": "/legends/india-street-food/dishes/sarson-saag-makki-roti.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "サルソン・ダ・サーグとマッキ・ディ・ロティ",
+   "kind": "ai",
+   "job": "food-sarson-saag-makki-roti",
+   "v": 1,
+   "prompt_sha": "40f4adb562",
+   "drawn": "2026-11-28"
+  },
+  "kottu-roti": {
+   "src": "/legends/india-street-food/dishes/kottu-roti.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "コットゥ・ロティ",
+   "kind": "ai",
+   "job": "food-kottu-roti",
+   "v": 1,
+   "prompt_sha": "0581afbd48",
+   "drawn": "2026-11-28"
+  },
+  "egg-hopper": {
+   "src": "/legends/india-street-food/dishes/egg-hopper.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "エッグ・ホッパー",
+   "kind": "ai",
+   "job": "food-egg-hopper",
+   "v": 1,
+   "prompt_sha": "f7c12e9c45",
+   "drawn": "2026-11-28"
+  },
+  "string-hoppers": {
+   "src": "/legends/india-street-food/dishes/string-hoppers.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ストリング・ホッパー",
+   "kind": "ai",
+   "job": "food-string-hoppers",
+   "v": 1,
+   "prompt_sha": "3bc853e15b",
+   "drawn": "2026-11-28"
+  },
+  "rice-and-curry": {
+   "src": "/legends/india-street-food/dishes/rice-and-curry.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ライス・アンド・カリー",
+   "kind": "ai",
+   "job": "food-rice-and-curry",
+   "v": 1,
+   "prompt_sha": "3a67c51572",
+   "drawn": "2026-11-28"
+  },
+  "isso-wade": {
+   "src": "/legends/india-street-food/dishes/isso-wade.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "イッソ・ワデー",
+   "kind": "ai",
+   "job": "food-isso-wade",
+   "v": 1,
+   "prompt_sha": "b5754ad27f",
+   "drawn": "2026-11-28"
+  },
+  "short-eats": {
+   "src": "/legends/india-street-food/dishes/short-eats.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ショート・イーツ",
+   "kind": "ai",
+   "job": "food-short-eats",
+   "v": 1,
+   "prompt_sha": "6cb0175608",
+   "drawn": "2026-11-28"
+  },
+  "lamprais": {
+   "src": "/legends/india-street-food/dishes/lamprais.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ランプライス",
+   "kind": "ai",
+   "job": "food-lamprais",
+   "v": 1,
+   "prompt_sha": "ddb75efa42",
+   "drawn": "2026-11-28"
+  },
+  "pol-roti": {
+   "src": "/legends/india-street-food/dishes/pol-roti.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ポル・ロティ",
+   "kind": "ai",
+   "job": "food-pol-roti",
+   "v": 1,
+   "prompt_sha": "73ff1da94c",
+   "drawn": "2026-11-28"
+  },
+  "srilanka-biryani": {
+   "src": "/legends/india-street-food/dishes/srilanka-biryani.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "スリランカのビリヤニ",
+   "kind": "ai",
+   "job": "food-srilanka-biryani",
+   "v": 1,
+   "prompt_sha": "ec7e6b58b0",
+   "drawn": "2026-11-28"
+  },
+  "watalappan": {
+   "src": "/legends/india-street-food/dishes/watalappan.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ワタラッパン",
+   "kind": "ai",
+   "job": "food-watalappan",
+   "v": 1,
+   "prompt_sha": "7e09e408b1",
+   "drawn": "2026-11-28"
+  },
+  "ministry-of-crab": {
+   "src": "/legends/india-street-food/dishes/ministry-of-crab.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "マッドクラブ",
+   "kind": "ai",
+   "job": "food-ministry-of-crab",
+   "v": 1,
+   "prompt_sha": "ae0de9a88d",
+   "drawn": "2026-11-28"
+  },
+  "ceylon-tea": {
+   "src": "/legends/india-street-food/dishes/ceylon-tea.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "セイロン・ティー",
+   "kind": "ai",
+   "job": "food-ceylon-tea",
+   "v": 1,
+   "prompt_sha": "b2bbcd568c",
+   "drawn": "2026-11-28"
+  },
+  "ambul-thiyal": {
+   "src": "/legends/india-street-food/dishes/ambul-thiyal.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "アンブル・ティヤル",
+   "kind": "ai",
+   "job": "food-ambul-thiyal",
+   "v": 1,
+   "prompt_sha": "f97960042c",
+   "drawn": "2026-11-28"
+  },
+  "jaffna-crab-curry": {
+   "src": "/legends/india-street-food/dishes/jaffna-crab-curry.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ジャフナ・クラブ・カレー",
+   "kind": "ai",
+   "job": "food-jaffna-crab-curry",
+   "v": 1,
+   "prompt_sha": "5f07cc32aa",
+   "drawn": "2026-11-28"
+  },
+  "rio-ice-cream": {
+   "src": "/legends/india-street-food/dishes/rio-ice-cream.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "リオ・アイスクリーム",
+   "kind": "ai",
+   "job": "food-rio-ice-cream",
+   "v": 1,
+   "prompt_sha": "0673c387b7",
+   "drawn": "2026-11-28"
+  }
+ },
+ "words": {
+  "mutton": {
+   "src": "/legends/india-street-food/words/mutton.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "マトン",
+   "kind": "ai",
+   "job": "word-mutton",
+   "v": 1,
+   "prompt_sha": "bc663df262",
+   "drawn": "2026-11-29"
+  },
+  "masala": {
+   "src": "/legends/india-street-food/words/masala.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "マサラ",
+   "kind": "ai",
+   "job": "word-masala",
+   "v": 1,
+   "prompt_sha": "b27fda67e2",
+   "drawn": "2026-11-29"
+  },
+  "roti-naan": {
+   "src": "/legends/india-street-food/words/roti-naan.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ロティとナン",
+   "kind": "ai",
+   "job": "word-roti-naan",
+   "v": 1,
+   "prompt_sha": "c32467b725",
+   "drawn": "2026-11-29"
+  },
+  "sambar": {
+   "src": "/legends/india-street-food/words/sambar.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "サンバル",
+   "kind": "ai",
+   "job": "word-sambar",
+   "v": 1,
+   "prompt_sha": "723382fbed",
+   "drawn": "2026-11-29"
+  },
+  "paneer": {
+   "src": "/legends/india-street-food/words/paneer.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "パニール",
+   "kind": "ai",
+   "job": "word-paneer",
+   "v": 1,
+   "prompt_sha": "824b258b7d",
+   "drawn": "2026-11-29"
+  },
+  "ghee": {
+   "src": "/legends/india-street-food/words/ghee.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ギー",
+   "kind": "ai",
+   "job": "word-ghee",
+   "v": 1,
+   "prompt_sha": "a560c0fd36",
+   "drawn": "2026-11-29"
+  },
+  "pav": {
+   "src": "/legends/india-street-food/words/pav.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "パオ",
+   "kind": "ai",
+   "job": "word-pav",
+   "v": 1,
+   "prompt_sha": "7b40ccabc6",
+   "drawn": "2026-11-29"
+  },
+  "chutney": {
+   "src": "/legends/india-street-food/words/chutney.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "チャツネ",
+   "kind": "ai",
+   "job": "word-chutney",
+   "v": 1,
+   "prompt_sha": "b35de45450",
+   "drawn": "2026-11-29"
+  },
+  "tamarind": {
+   "src": "/legends/india-street-food/words/tamarind.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "タマリンド",
+   "kind": "ai",
+   "job": "word-tamarind",
+   "v": 1,
+   "prompt_sha": "12cb4be1a4",
+   "drawn": "2026-11-29"
+  },
+  "tandoor": {
+   "src": "/legends/india-street-food/words/tandoor.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "タンドール",
+   "kind": "ai",
+   "job": "word-tandoor",
+   "v": 1,
+   "prompt_sha": "4dfcf181d3",
+   "drawn": "2026-11-29"
+  },
+  "basmati": {
+   "src": "/legends/india-street-food/words/basmati.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "バスマティ",
+   "kind": "ai",
+   "job": "word-basmati",
+   "v": 1,
+   "prompt_sha": "0a627c9283",
+   "drawn": "2026-11-29"
+  },
+  "curry-leaf": {
+   "src": "/legends/india-street-food/words/curry-leaf.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "カレーリーフ",
+   "kind": "ai",
+   "job": "word-curry-leaf",
+   "v": 1,
+   "prompt_sha": "222bfaae8c",
+   "drawn": "2026-11-29"
+  },
+  "sev": {
+   "src": "/legends/india-street-food/words/sev.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "セヴ",
+   "kind": "ai",
+   "job": "word-sev",
+   "v": 1,
+   "prompt_sha": "ca09041a09",
+   "drawn": "2026-11-29"
+  },
+  "rasam": {
+   "src": "/legends/india-street-food/words/rasam.webp",
+   "w": 600,
+   "h": 600,
+   "alt": "ラッサム",
+   "kind": "ai",
+   "job": "word-rasam",
+   "v": 1,
+   "prompt_sha": "394060f1d2",
+   "drawn": "2026-11-29"
+  }
+ }
+}

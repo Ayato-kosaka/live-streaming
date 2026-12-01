@@ -5,6 +5,8 @@
  * 連投制限やモデレーションもサーバー側でまとめて掛けられる。
  */
 
+import type { AskEnv } from "./ask";
+
 export const API_BASE = "/island-api";
 
 export type IslandStats = {
@@ -314,8 +316,27 @@ export type Sticky = {
   repliedAt?: string;
   /** しまってあるか。戻す画面でしか返ってこない */
   archived?: boolean;
+  /**
+   * 非公開の付箋か（#1480。応援所の問い合わせ）。**公開の一覧には出てこない**ので、
+   * これが付いて返るのは、書いた本人の一覧（`getMyStickies`）とあやとの机だけ
+   */
+  private?: true;
   createdAt: string;
 };
+
+/** 非公開の付箋を、あやとの机で読む形。**届け先と手がかりは、ここにしか無い** */
+export type PrivateSticky = Sticky & {
+  /** 返事の届け先（メール）。書かなかったら無い */
+  contact?: string;
+  /** 本人が添えた手がかり（`lib/ask.ts` の `AskEnv`）。添えなかったら無い */
+  env?: Partial<AskEnv>;
+  /** ログインして送ったか（返事が、本人の「じぶんのこと」に届くか） */
+  signedIn: boolean;
+};
+
+/** 非公開の付箋を読む。**あやとだけ。** 机の「まだ」「ぜんぶ」の棚に混ぜる */
+export const getPrivateStickies = (token: string) =>
+  req<{ notes: PrivateSticky[] }>("/stickies?private=1", { headers: auth(token) });
 
 /**
  * 付箋を読む。
@@ -380,6 +401,19 @@ export const postSticky = (
     h?: number;
     tw?: number;
     th?: number;
+    /**
+     * **非公開で送る**（応援所の問い合わせ。`components/live/AskPrivate.tsx`）。
+     * 立てたら、リンクと絵は送らない（口が 400 で断る）
+     */
+    private?: true;
+    /** 返事の届け先（メール）。非公開のときだけ。書かなくてよい */
+    contact?: string;
+    /** 本人が添えると決めた手がかり。非公開のときだけ（`lib/ask.ts` の `envOfThisDevice`） */
+    env?: AskEnv;
+    /** 罠の欄。人には見えないので、人が送るときはいつも空 */
+    hp?: string;
+    /** 書く欄を開いてから送るまでのミリ秒。非公開のときだけ */
+    t?: number;
   },
   token?: string | null,
 ) =>

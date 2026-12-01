@@ -192,3 +192,31 @@ EC2 に残っていると、一括は描かずに古い絵を返す。2026-11-18
 
 **見どころマップには題の帯と目印の名前も焼く**（#332。画像検索の上位の地図の形）。頼み書きの `areamap.title`（`name` 街・`label`「見どころマップ」）と
 `areamap.names[]`（`label` 行の並び・札の中心 `x` `y`。描けた絵を見て目印の絵の真下か脇へ）。**番号の点は足さない**。名前を焼くのは描いてある目印だけ。
+
+## 7. 企画の面の絵を一括で描く（料理の100枚・表紙・地域の地図）
+
+道具は `legend_art.py`、企画ごとに変わるのは**頼み書き** `legend/<企画>.json` だけ。品と描写は材料担当の注文書
+（`python/data/legends/<企画>/art_order.json`）から読み、描き直しの `v`・`fix` は頼み書きに書く（材料担当の字は直さない）。
+頼む文の型・EC2 の一括・持ち帰り・札の焼きかたは `guide_art.py` と `guide_layout.py` から借りる（街の絵の動きは変えない）。
+置き場は `site/public/legends/<企画>/`（`dishes/<id>.webp`・`cover.webp`（題を焼いた）・`cover-base.webp`・
+`cover-1200x630.jpg`・`map.webp`・`map-base.webp`・`manifest.json`。manifest の `job` `v` `prompt_sha` がどの頼みで描けたか）。
+
+```bash
+L=.claude/skills/chatgpt-image/legend_art.py; P=india-street-food; W=<スクラッチ>/legend-art
+python3 $L $P layout --work $W     # 地図の下敷き（OpenStreetMap の海岸線と州の境界に、地域の色）
+python3 $L $P kick --work $W       # ワンキック。manifest に無い品を全部 EC2 へ送り、札 chatgpt の下で EC2 の上だけで回す
+python3 $L $P take --work $W --wait   # run_in_background で。終われば持ち帰り → 置き場に焼く → 番号つきの1枚（sheet-tone.png）
+```
+
+- **落ちても続きから。** EC2 の上の一括（`ec2-batch`）は、ChatGPT との接続が切れたら Chrome を落として繋ぎ直し、同じ品を
+  3回まで試し直す。品ごとの試しは `--tries`（既定3）回まで。ログイン切れ・繋がらないままは止まって `STOP` に理由を書く。
+  `take --wait` は一括が死んでいたら（EC2 の再起動など）`kick` し直す。もう一度 `kick` しても、同じ頼みで描けた品は描かない
+- `take --wait` は 6600 秒（裏の待ちの2時間の手前）で 3 を返す。まだなら、もう一度 `take --wait` を裏に置く
+- 描き直しは頼み書きの `dishes.<id>.v` を上げて `kick --only dish:<id> …`。見比べの写真つきの表は `sheet --work $W`
+- ばらばらの段（`run`・`wait`・`fetch`・`finalize`・`sheet`）も残してある
+
+- 料理は街のガイドと同じ手本（ソフィアのショプスカ・サラダ）を渡す。並べると街のガイドの料理と同じ卓・角度・光になる
+- 表紙にあやとを描くなら、島に在るあやとの絵（`site/public/characters/ayato.webp`・`ayato-walk.webp`）を手本に渡す。
+  手本は白い地に置いてから送る（透過のまま PNG に直すと、抜けたところが黒になる）。題は `finalize` が上の空に焼く
+- 地図は、ChatGPT に描かせるのは海岸・地域の色・地域ごとの料理の小さな絵だけ。回る街の点・点線・地域と街の名前は
+  `finalize` が緯度経度から焼く（点と名前がずれない）。札の位置は頼み書きの `map.labels` `map.cities` で、重なれば止まる

@@ -44,15 +44,20 @@ import { API_BASE, loadMe, type Me } from "@/lib/api";
  * 面ごと Google へ移るログイン（リダイレクト）でやり直す。
  */
 
-/** 島でのその人。YouTube のチャンネルと結びついている。 */
+/**
+ * 島でのその人。YouTube のチャンネルと結びついている。
+ *
+ * **Google アカウントの表示名とプロフィール写真は持たない**（決定の記録 0030）。
+ * Firebase の `User` には入っているが、表示名は本名のことが多く、
+ * 本人は「島の名前」のつもりでそこに書いていない。名前はサーバーが YouTube から
+ * 結んだもの（ハンドル > チャンネル名）だけで、分かるまでは「名無しさん」。
+ */
 export type IslandUser = {
   uid: string;
   name: string;
-  photo?: string;
   /** YouTube のチャンネルID。配信のコメントと同じ人かを見るのに使う */
   channelId?: string;
-  /** 毎晩 islandChannels から入れ直る顔。**看板に出すのはこれ。**
-      ログインのとき取った `photo` は、押した日のまま止まる。 */
+  /** 毎晩 islandChannels から入れ直る顔（YouTube のアイコン）。**看板に出すのはこれ。** */
   channelPhoto?: string;
 };
 
@@ -74,10 +79,33 @@ export type Read = "wait" | "ok" | "down";
  */
 export type Owner = "yes" | "no" | "unknown";
 
+/**
+ * YouTube のチャンネルを結べなかった理由。**サーバー（`functions/src/youtubeOwner.ts` の
+ * `LinkWhy`）が決めた5つをそのまま持つ。** 画面がこれを見て、文とボタンを分ける。
+ */
+export type LinkWhy = "scope" | "quota" | "no-channel" | "bad-token" | "down";
+
+const WHYS: readonly LinkWhy[] = ["scope", "quota", "no-channel", "bad-token", "down"];
+
+/**
+ * このタブで入ったときに、チャンネルを結べたか。**入った回の `POST /me` の答え。**
+ * 入っていない・前のログインを引き継いだだけの回は `null`（訊いていないことを、
+ * 結べたとも結べなかったとも言わない）。
+ */
+export type Link = { ok: true } | { ok: false; why: LinkWhy };
+
+/**
+ * Google の画面に何を出させるか。
+ * `consent` … 同意をやり直す（YouTube のチェックを入れなおす）
+ * `select_account` … アカウントを選び直す
+ */
+export type Prompt = "consent" | "select_account" | "select_account consent";
+
 type AuthState = {
   /** 読み込み中は null ではなく undefined */
   user: IslandUser | null | undefined;
-  signIn: () => Promise<void>;
+  /** 入る。`prompt` を付けると、Google の画面で同意やアカウントを選び直させる */
+  signIn: (prompt?: Prompt) => Promise<void>;
   signOut: () => Promise<void>;
   /** 直前のログインで起きたこと。画面に出して伝える */
   error: string | null;
@@ -92,6 +120,17 @@ type AuthState = {
   owner: Owner;
   /** もう一度読みにいく。**画面を開き直させないための道。** */
   reloadMe: () => void;
+  /** このタブで入ったときに、チャンネルを結べたか。訊いていなければ null */
+  link: Link | null;
+  /** いま結んでいる最中か。**このあいだは「無い」と言わない** */
+  linking: boolean;
+  /**
+   * 結ぶのをもう一度。入ったときの合言葉がまだ生きていれば `POST /me` だけ送り直す
+   * （**入りなおさせない**）。古ければ入りなおす。押したその場で呼ぶ（ポップアップのため）。
+   */
+  retryLink: () => void;
+  /** `retryLink` が Google の画面を開かずに済むか */
+  linkFresh: () => boolean;
 };
 
 const Ctx = createContext<AuthState | null>(null);
@@ -209,35 +248,18 @@ function forgetOwner() {
 }
 
 /**
- * `customUrl` をハンドル（`@あやとグルメアプリ`）の形にそろえる。
- *
- * ハンドルが付く前からあるチャンネルは `@` の無い名前が返ることがある。
- * `@` の有無で揺れると、同じ人が2通りの名前に見える。
+ * 入ったときの合言葉を、送り直しに使ってよい長さ。Google のアクセストークンは1時間で切れる。
+ * 切れる手前で、送り直しをやめて入りなおすほうへ倒す。
  */
-function handleOf(v: unknown): string {
-  const s = String(v ?? "").trim().replace(/^[/@]+/, "");
-  return s ? `@${s}` : "";
-}
+const YT_FRESH_MS = 55 * 60 * 1000;
 
-async function fetchChannel(accessToken: string) {
-  const r = await fetch(
-    "https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true",
-    { headers: { Authorization: `Bearer ${accessToken}` } },
-  );
-  if (!r.ok) return null;
-  const j = await r.json();
-  const c = j.items?.[0];
-  if (!c) return null;
-  return {
-    channelId: c.id as string,
-    /* 島に出すのはチャンネル名（「あやとアプリ×海外旅」）ではなく
-       **ハンドル**（`@あやとグルメアプリ`）。配信で見えているのが
-       そちらなので、名前が違うと本人にも誰のことか分からない。
-       `part=snippet` に一緒に入っているので、取りにいく回数は増えない。 */
-    handle: handleOf(c.snippet?.customUrl),
-    title: c.snippet?.title as string | undefined,
-    thumbnail: c.snippet?.thumbnails?.default?.url as string | undefined,
-  };
+/** `POST /me` の答えから、結んだ結果を読む。**読めない形は「訊いていない」ではなく落ちた扱い** */
+function linkOf(v: unknown): Link | null | undefined {
+  const l = (v as { link?: unknown } | null)?.link as { ok?: unknown; why?: unknown } | undefined;
+  if (l === undefined) return undefined;
+  if (!l || typeof l !== "object") return { ok: false, why: "down" };
+  if (l.ok === true) return { ok: true };
+  return { ok: false, why: WHYS.includes(l.why as LinkWhy) ? (l.why as LinkWhy) : "down" };
 }
 
 /** 押されたら、待たずにポップアップを開くための一式。 */
@@ -317,11 +339,101 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   /** ログインの状態を聞いている口。**1本だけ**（引き継ぎ・押した・戻ってきた、のどれから始まっても） */
   const off = useRef<(() => void) | null>(null);
   const giveUp = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  /** 押したときに YouTube から取ったチャンネル。Google の表示名より先に出す */
-  const seen = useRef<{ uid: string; channelId: string; name: string } | null>(null);
+  /** 入ったときにサーバーが返した名前とチャンネル。読み直しが通るまで、これを出す */
+  const seen = useRef<{ uid: string; channelId?: string; name: string } | null>(null);
   /** 「もう一度」を押されたら増える。読み直しはこれを見て走る（下の `POST /me`） */
   const [again, setAgain] = useState(0);
   const reloadMe = useCallback(() => setAgain((n) => n + 1), []);
+
+  /* ---------------- 覚えてもらっている自分（`POST /me`） ----------------
+   *
+   * **島じゅうで1回だけ引く。** 前は、じぶんのこと・机・日誌・板が
+   * それぞれ `loadMe` / `amIOwner` を叩いていた。細い電波では、その何本かが
+   * 落ちる。落ちた面だけが「あやとではない人」の顔になっていた。
+   *
+   * 名前もここで重ねる。**YouTube のハンドルはサーバーが結んだときにしか分からない。**
+   * Firebase の `User` が持っている Google アカウントの表示名は、島の名前に使わない。
+   */
+  const [me, setMe] = useState<Me | null>(null);
+  const [meRead, setMeRead] = useState<Read>("wait");
+  /** 前に口が返した答え。読み直しが通るまでは、これで出し分ける */
+  const [knownOwner, setKnownOwner] = useState<boolean | null>(null);
+
+  /* ---------------- チャンネルを結ぶ（#1469） ----------------
+   *
+   * 結べたかは**サーバーの答え（`link`）だけで決める。** 前は画面が自分でも
+   * YouTube を引いて名前を出し、サーバーの答えは `.catch(() => null)` で捨てていた。
+   * 名前は出るのに「チャンネルが見つからなかった」、が同じ画面に並んだのはそのため。 */
+  const [link, setLink] = useState<Link | null>(null);
+  const [linking, setLinking] = useState(false);
+  /** 入ったときの合言葉（YouTube を読む許可）。**送り直しのためだけに、手元のメモリにだけ持つ** */
+  const held = useRef<{ uid: string; yt: string; at: number } | null>(null);
+  /**
+   * 結んだ答えで自分を置き換えた回数。**それより前に出た読みの答えは捨てる。**
+   * 結ぶ前に出ていった空の `POST /me` が結んだあとに着くと、結ぶ前の自分で塗り戻す。
+   */
+  const linked = useRef(0);
+
+  /** 読めた自分を、画面の全部に配る。**読みと結びの2か所から呼ぶので、1つにしてある** */
+  const takeMe = useCallback((u: User, now: Me) => {
+    setMe(now);
+    setKnownOwner(now.admin);
+    rememberOwner(u.uid, now.admin);
+    setMeRead("ok");
+    if (now.name || now.channelId) {
+      seen.current = { uid: u.uid, channelId: now.channelId, name: now.name };
+    }
+    setProfile((p) =>
+      p && p.uid === u.uid
+        ? {
+            ...p,
+            name: now.name || p.name,
+            channelId: now.channelId ?? p.channelId,
+            channelPhoto: now.channelPhoto ?? p.channelPhoto,
+          }
+        : p,
+    );
+  }, []);
+
+  /**
+   * 合言葉を送って、結んでもらう。**答えを捨てない。**
+   * `/me` に届かなかった・読めない答えだったら `down`（「無い」ではない）。
+   */
+  const sendLink = useCallback(
+    async (u: User, yt: string) => {
+      setLinking(true);
+      setLink(null);
+      let got: Link | null = { ok: false, why: "down" };
+      let now: Me | null = null;
+      try {
+        const idToken = await withRead(u.getIdToken());
+        const r = await withRead(
+          fetch(`${API_BASE}/me`, {
+            method: "POST",
+            headers: { "content-type": "application/json", authorization: `Bearer ${idToken}` },
+            body: JSON.stringify({ ytToken: yt }),
+          }),
+        );
+        if (r.ok) {
+          const j = (await withRead(r.json())) as Me & { link?: unknown };
+          now = j;
+          const l = linkOf(j);
+          /* `link` を返さない口（配り替えの途中の古い口）なら、結べているかだけ見る。
+             結べていなければ理由は分からないので、訊いていない扱い（`null`） */
+          got = l !== undefined ? l : j.channelId ? { ok: true } : null;
+        }
+      } catch {
+        /* 届かなかった。`down` のまま */
+      }
+      if (now) {
+        linked.current += 1;
+        takeMe(u, now);
+      }
+      setLink(got);
+      setLinking(false);
+    },
+    [takeMe],
+  );
 
   const watch = useCallback((k: Kit) => {
     if (off.current) return;
@@ -341,44 +453,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // ここまで来たら次からは黙って引き継ぐ
       rememberSignedIn(true);
       const cred = k.fb.GoogleAuthProvider.credentialFromResult(res);
-      /* チャンネルが読めなくても、ログインは済んでいる。**失敗に倒さない** */
-      const channel = cred?.accessToken ?
-        await fetchChannel(cred.accessToken).catch(() => null) :
-        null;
-      const idToken = await res.user.getIdToken();
-      /* サーバー側にも「この人が来た」と伝えておく。
+      const uid = res.user.uid;
+      /* サーバー側にも「この人が来た」と伝えて、チャンネルを結んでもらう。
          **送るのは合言葉（`ytToken`）で、チャンネルIDではない。**
-         長いあいだ、ここで取った `channelId` をそのまま送って、
+         長いあいだ、画面が取った `channelId` をそのまま送って、
          サーバーはそれを確かめずに `islandUsers` へ書いていた。
          チャンネルIDは公開の値なので、島にログインできる人なら
          誰でも他人のIDを名乗れて、名乗った先では他人のカードが読め、
          他人のスタンプのことばが上書きできた。
          いまは `channels?mine=true` を**サーバーが引く**
-         （`functions/src/youtubeOwner.ts`）。
+         （`functions/src/youtubeOwner.ts`）。`channelId` を body に入れると 400。
 
-         **`channelId` は、もう送らない。** 新しい口はこれが body に
-         在るだけで 400 を返す（黙って無視すると、塞がったことを外から
-         確かめられなくなるため）。
-
-         だから**配るのは Hosting が先、Functions があと。**
-         そのあいだ（新しい画面 × 古い口）は、古いほうが `channelId` を
-         見つけられないので**結びが1回ぶん増えないだけ**で、
-         いま結んである人は何も変わらない。**開くほうへは倒れない。**
-
-         `channel` は画面の表示（下の `seen`）にだけ使う。 */
-      await fetch(`${API_BASE}/me`, {
-        method: "POST",
-        headers: { "content-type": "application/json", authorization: `Bearer ${idToken}` },
-        body: JSON.stringify({ ytToken: cred?.accessToken ?? undefined }),
-      }).catch(() => null);
-      const uid = res.user.uid;
-      if (channel) {
-        const name = channel.handle || channel.title || "";
-        seen.current = { uid, channelId: channel.channelId, name };
-        // もう出ている人（戻ってきて、引き継ぎのほうが先に済んだ）には、ここで重ねる
-        setProfile((p) =>
-          p && p.uid === uid ? { ...p, channelId: channel.channelId, name: name || p.name } : p,
-        );
+         **チャンネルが結べなくても、ログインは済んでいる。失敗に倒さない。**
+         結べなかった理由は `link` に入り、面がそれを見て次の一手を出す。 */
+      const yt = cred?.accessToken ?? "";
+      held.current = yt ? { uid, yt, at: Date.now() } : null;
+      if (yt) {
+        await sendLink(res.user, yt);
+      } else {
+        /* 合言葉が付いてこなかった。結びようがないので、入りなおしてもらう */
+        setLink({ ok: false, why: "bad-token" });
+        setLinking(false);
       }
       /* **入ったことを画面に知らせる。** 前はここで聞いている口が1本も無く
          （一度も入っていない端末では、引き継ぎの口を開かない）、押して入っても
@@ -386,10 +481,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       currentUid = uid;
       setFbUser(res.user);
       watch(k);
-      // 結んだあとの自分を読み直す（先に読んだぶんは、結ぶ前の答えのことがある）
-      reloadMe();
     },
-    [watch, reloadMe],
+    [watch, sendLink],
   );
 
   useEffect(() => {
@@ -399,6 +492,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setFbUser(null);
       return;
     }
+    /* リダイレクトから戻ってきた面は、結び終わるまで「無い」と言わない
+       （引き継ぎのほうが先に済んで、結ぶ前の自分が先に読めることがある） */
+    if (back) setLinking(true);
     let gone = false;
     // ログインがまだ有効になっていないと、状態が一度も返ってこないことがある。
     // 待ち続けると画面にログインの入口が出ないので、少し待って諦める。
@@ -410,6 +506,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch {
         clearTimeout(giveUp.current);
         setFbUser(null);
+        setLinking(false);
         return;
       }
       if (gone) return;
@@ -425,7 +522,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } catch (e) {
         if (!gone) setError(sayFailed(e));
       } finally {
-        if (!gone) setBusy(false);
+        if (!gone) {
+          setBusy(false);
+          setLinking(false);
+        }
       }
     })();
     return () => {
@@ -439,32 +539,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!fbUser) {
       currentUid = null;
-      setProfile(fbUser === null ? null : null);
+      setProfile(null);
       return;
     }
     const mine = seen.current?.uid === fbUser.uid ? seen.current : null;
+    /* **`fbUser.displayName` と `fbUser.photoURL` を読まない。** 前は名前が分かるまでの
+       つなぎに Google の表示名を出していて、「（本名） として島にいます」が
+       本人の画面に島の名前の顔で出ていた。つなぎは「名無しさん」 */
     setProfile({
       uid: fbUser.uid,
-      name: mine?.name || (fbUser.displayName ?? "名無しさん"),
-      photo: fbUser.photoURL ?? undefined,
+      name: mine?.name || "名無しさん",
       channelId: mine?.channelId,
     });
   }, [fbUser]);
-
-  /* ---------------- 覚えてもらっている自分（`POST /me`） ----------------
-   *
-   * **島じゅうで1回だけ引く。** 前は、じぶんのこと・机・日誌・板が
-   * それぞれ `loadMe` / `amIOwner` を叩いていた。細い電波では、その何本かが
-   * 落ちる。落ちた面だけが「あやとではない人」の顔になっていた。
-   *
-   * 名前もここで重ねる。Firebase が持っているのは Google アカウントの表示名
-   * （`ayato_arigato`）で、**YouTube のハンドルはログインを押した瞬間にしか
-   * 取れない。** ここが無いと、すでに入っている人はいつまでも古い名前のまま。
-   */
-  const [me, setMe] = useState<Me | null>(null);
-  const [meRead, setMeRead] = useState<Read>("wait");
-  /** 前に口が返した答え。読み直しが通るまでは、これで出し分ける */
-  const [knownOwner, setKnownOwner] = useState<boolean | null>(null);
 
   /* 端末が覚えている答えは、画面が出てから読む。
      書き出しに焼いた HTML と食い違わせないため（`output: "export"`）。 */
@@ -487,29 +574,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let miss = 0;
 
     const read = async () => {
+      const at = linked.current;
       try {
         const idToken = await withRead(fbUser.getIdToken());
         const now = await withRead(loadMe(idToken));
         if (gone) return;
         ok = true;
         miss = 0;
-        setMe(now);
-        setKnownOwner(now.admin);
-        rememberOwner(fbUser.uid, now.admin);
-        setMeRead("ok");
-        setProfile((p) => {
-          if (!p) return p;
-          /* いま押してログインした人は、その場で取ったハンドルがもう入っている。
-             こちらの返事のほうが遅く着くことがあるので、**入っていたら消さない。**
-             （まだ Google の表示名のままの人だけ、こちらで置き換える） */
-          const already = p.name !== (fbUser.displayName ?? "名無しさん");
-          return {
-            ...p,
-            name: already ? p.name : now.name || p.name,
-            channelId: now.channelId ?? p.channelId,
-            channelPhoto: now.channelPhoto ?? p.channelPhoto,
-          };
-        });
+        /* 出ていくあいだに結び終わった。**結んだ答えのほうが新しい**ので、こちらは捨てる */
+        if (linked.current !== at) return;
+        takeMe(fbUser, now);
       } catch {
         if (gone) return;
         setMeRead("down");
@@ -544,7 +618,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener("online", wake);
       document.removeEventListener("visibilitychange", onShow);
     };
-  }, [fbUser, again]);
+  }, [fbUser, again, takeMe]);
 
   /* **読めていないことを、「あやとではない」と同じ顔にしない。**
      前に口が返した答えがあればそれを使い、無ければ `"unknown"` のまま。 */
@@ -572,13 +646,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
    * 一式（`readySignIn`）が届いていれば、この呼び出しの中で `signInWithPopup` まで進む。
    * あいだに通信が1本でも挟まると、iPhone のブラウザは押したことと結びつけずに塞ぐ。
    * 届く前に押されたときだけ待つ——そのときは塞がれやすいので、下でリダイレクトへ移る。
+   *
+   * `prompt` は、結べなかった理由に合わせて Google の画面を選び直させるため（#1469）。
+   * 付けないと、Google は前の選択のまま黙って通すことがあり、同じ失敗をくり返す。
    */
-  const signIn = useCallback((): Promise<void> => {
+  const signIn = useCallback((prompt?: Prompt): Promise<void> => {
     setBusy(true);
     setError(null);
     const popup = (k: Kit) => {
       const provider = new k.fb.GoogleAuthProvider();
       provider.addScope(YOUTUBE_SCOPE);
+      if (prompt) provider.setCustomParameters({ prompt });
       return k.fb.signInWithPopup(k.auth, provider).then(
         (res) => welcome(res, k),
         (e) => {
@@ -600,10 +678,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     );
   }, [welcome]);
 
+  /** 手元の合言葉が、送り直しに使えるか（同じ人で、切れる前か） */
+  const linkFresh = useCallback(() => {
+    const h = held.current;
+    return !!h && !!fbUser && h.uid === fbUser.uid && Date.now() - h.at < YT_FRESH_MS;
+  }, [fbUser]);
+
+  /* 混んでいた・届かなかったときの「もう一度」。**入りなおさせない。**
+     手元の合言葉が生きていれば `/me` だけ送り直す。切れていたら入りなおすしかないので、
+     押したその場で `signIn` を呼ぶ（`await` を挟むとポップアップが塞がれる） */
+  const retryLink = useCallback(() => {
+    const h = held.current;
+    if (fbUser && h && linkFresh()) {
+      void sendLink(fbUser, h.yt);
+      return;
+    }
+    void signIn();
+  }, [fbUser, linkFresh, sendLink, signIn]);
+
   const signOut = useCallback(async () => {
     rememberSignedIn(false);
     /* 覚えている答えも一緒に捨てる。次に入る人の答えではない */
     forgetOwner();
+    held.current = null;
+    seen.current = null;
+    setLink(null);
+    setLinking(false);
     setMe(null);
     setKnownOwner(null);
     setMeRead("ok");
@@ -629,8 +729,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       meRead,
       owner,
       reloadMe,
+      link,
+      linking,
+      retryLink,
+      linkFresh,
     }),
-    [fbUser, profile, signIn, signOut, error, busy, token, me, meRead, owner, reloadMe],
+    [fbUser, profile, signIn, signOut, error, busy, token, me, meRead, owner, reloadMe, link, linking, retryLink, linkFresh],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
@@ -650,6 +754,10 @@ export function useAuth(): AuthState {
       meRead: "ok",
       owner: "no",
       reloadMe: () => {},
+      link: null,
+      linking: false,
+      retryLink: () => {},
+      linkFresh: () => false,
     };
   }
   return v;

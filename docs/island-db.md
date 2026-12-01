@@ -383,7 +383,7 @@ YouTube を100人ぶん引き直す**ので、すぐ前の `channel_alias` に�
 | その日の出来事 | Firestore `islandStreamEvent` | あやと（種入れ・動画を結ぶ口） | 机の「配信」・写真を貼る先・カード | 種は Git の企画から入れ直せる。**結んだ動画は戻らない**。採らなかった視聴者さんの提案が `hidden` のまま3件入っている（人の字） |
 | 島の見え方の設定 | Firestore `islandUsers` | 本人（島での見え方を保存する口） | 島の状態が返す `residents` | 本人が入れ直せる |
 | どねID とチャンネルの対応 | Firestore `islandDonors` | 毎朝の種＋あやとが手で結ぶ | 投げ銭台帳の `channelId` | **手で結んだぶんは戻らない** |
-| 島で受けた投げ銭 | Firestore `islandSiteTips`（決定の記録 0017・#1405） | Stripe の知らせを受ける口だけ（`functions/src/islandApi.ts`） | 投げ銭台帳・アラートの1枚・貯金箱・机の履歴と内訳（`GET /fund/feed`・`/fund/desk`）・キャラクターの洗い出しの今日のぶん（`python/admin/characters_gap.py`） | 額と時刻は Stripe に残る。**メッセージは Stripe の `metadata` にも写すので戻る** |
+| 島で受けた投げ銭 | Firestore `islandSiteTips`（決定の記録 0017・#1405） | `functions/src/tip.ts` の `recordPaid` 1本（呼ぶのは Stripe の知らせ・`GET /tip/status`・1時間ごとの照合。決定の記録 0023）と、返金・払い戻し請求の知らせ（`status` だけ） | 投げ銭台帳・アラートの1枚・貯金箱・机の履歴と内訳（`GET /fund/feed`・`/fund/desk`）・キャラクターの洗い出しの今日のぶん（`python/admin/characters_gap.py`） | 額と時刻は Stripe に残る。**メッセージは Stripe の `metadata` にも写すので戻る** |
 | 手で書くコンテンツ | Git `site/content/*.ts` | 人（レビューあり） | 島の全ページ | Git に履歴がある |
 | **スタンプに乗せることば** | Firestore `islandStampLine.lines` | 本人（`POST /stampline/mine`）だった。**2026-10-14 に口を閉じた**（#860）。いまは管理の道具（`python/admin/stamp_line_*.py`）だけ | LINE スタンプを作るとき（2026-10-13 に申請済み。公開の面には出さない） | **戻らない。** 人の字。**閉じたあとも記録として残す** |
 | ~~いまいる場所・書き置き~~ | ~~Firestore `island/state.current`~~ | — | — | **読む面も書く口も無い**（#1278・#1281）。居場所は滞在の表（`site/content/stays.ts`）。書類には古い字が残っている。書く道も #1389 で無くなる |
@@ -884,7 +884,7 @@ island/state
 
 | 項目 | 型 | 中身 | 誰が書くか |
 | --- | --- | --- | --- |
-| `name` | string | 島に出す名前。**ハンドル > チャンネル名 > Google の表示名**の順 | ログイン時に自動 |
+| `name` | string? | 島に出す名前。**ハンドル > チャンネル名**の順。どちらも無い人は持たない。**Google アカウントの表示名は入れない**（下。決定の記録 0030） | ログイン時に自動（`nameWrite`） |
 | `handle` | string? | YouTube のハンドル（`@…`） | 自動。**引けなかった人は1日1回だけ追いに行く** |
 | `handleAt` | string? | ハンドルを追いに行った日 | 同上 |
 | `channelId` | string | YouTube のチャンネルID | **口が YouTube に訊いて確かめたぶんだけ**（下） |
@@ -899,6 +899,39 @@ island/state
 **`channelId` があって、かつ `showName` か `showPhoto` のどちらかが true の人だけ**が
 島の状態の `residents` に載る。何もしていない人の名前は絶対に出ない。
 `showName` が false なら名前は `null`、`showPhoto` が false なら写真は `null` で返る。
+
+#### Google アカウントの字は持たない（2026-11-29。決定の記録 0030）
+
+Firebase Auth の利用者の記録と ID トークンには、Google アカウントの**メール・表示名・
+プロフィール写真**がひとりでに入る。島はどれも持たないし、出さない。
+
+- **島に出す名前は、ハンドル > チャンネル名だけ**（`functions/src/youtubeOwner.ts` の
+  `islandName` / `nameWrite`。読む口も書く口もこの2つを通る）。どちらも無い人は名前を持たず、
+  口は「名無しさん」と呼ぶ（付箋の書き手・投げ銭の名前）。名札には名前を出さない
+- **島に出す顔は YouTube のアイコンだけ**（`photo` / `islandChannels.photo`）。画面は
+  Firebase の `User` の表示名と写真を読まない（`site/lib/auth.tsx`）
+- **ID トークンを開くのは `functions/src/idToken.ts`（`verifiedClaims()` / `verifiedUid()`）だけ。**
+  uid と、島が Admin SDK で自分で付けた印（`tipTest`。応援所の試しの人）だけを名指しして取り出し、
+  ほかはその場で捨てる
+- **チャンネルの無い書類の `name` は読まない。** チャンネルの無い人に YouTube の名前は入らないので、
+  在ればそれは 2026-11-29 より前に Google の表示名を焼いた残り
+- メール・表示名・写真は、Firestore にも、公開の面にも、Functions と Actions のログにも書かない。
+  読む所は `python/google_account_selftest.py` の台帳に載った所だけで、増えたら赤
+
+**残りの直しかた。** 2026-11-29 より前は、名前が「ハンドル > チャンネル名 > Google の表示名」の順で
+決まっていたので、チャンネルを結んでいない人の `name` に表示名が入っている。ログインしたまま
+付箋を貼った人は、付箋の `by` にも同じ字がある。数（2026-09-11 の実測で `islandUsers` は2件。
+その後は増えていて、いまの数は道具が出す）と直しは `python/admin/users_google_name.py`:
+
+| どれを | どう |
+| --- | --- |
+| チャンネルが無いのに `name` がある | `name` を消す |
+| チャンネルとハンドルがあり、`name` がハンドルと違う | `name` をハンドルにする |
+| チャンネルはあるがハンドルが無く、`name` が `islandChannels` の名前とも違う | 数えるだけ（`{"drop_unsure": true}` のときだけ消す） |
+| ログインして貼った付箋の `by` が、いまの島の名前と違う | いまの島の名前（無ければ「名無しさん」）にする |
+
+**回すのは運営が空回し（`{}`）で数を見てから**、`{"apply": true}`。出すのは件数だけ。
+Firebase Auth の記録は読まない（読めば表示名を読みに行くことになる）。
 
 #### `channelId` は、名乗りでは入らない（2026-10-13）
 
@@ -930,8 +963,9 @@ island/state
 - **`channelId` を body に入れて送ると 400。** 黙って無視せず断るのは、
   本番で塞がりを確かめる手がかりを残すため（`island-api.md` 7章）
 - **確かめが取れなかった回は、1バイトも書かない。消しもしない。**
-  トークンが腐っていても YouTube が落ちていても同じ（区別しても、
-  することが変わらない）。すでに結んである人はそのまま
+  トークンが腐っていても YouTube が落ちていても同じ（書くかどうかは
+  理由で変わらない）。すでに結んである人はそのまま。**理由は画面に返す**
+  （`/me` の `link`。画面がそれで次の一手を分ける。`island-api.md` 7章・#1469）
 - 見張りは `functions/selftest/me_channel_selftest.mjs`（**対照つき**。
   `mine=true` を外す・形を見なくする・`body.channelId` を読む行を戻す、で赤くなる）
 - 本番に残った嘘は `python/admin/channel_claim_audit.py` で数える。
@@ -1207,14 +1241,17 @@ YouTube の `event_id` が Base64 風で `/` を含みうるから。
 
 **`islandSiteTips/{checkoutSessionId}`** — 島で受けた投げ銭（決定の記録 0017・#1405）
 
-**Stripe の知らせ（`checkout.session.completed`）を受けた口だけが書く。** 書類IDは
-Stripe の Checkout Session の ID なので、**同じ知らせが2回届いても1件のまま**。
+**書くのは `functions/src/tip.ts` の `recordPaid` 1本**（決定の記録 0023）。呼ぶのは3か所——
+Stripe の知らせ（`checkout.session.completed` の払い済み・`checkout.session.async_payment_succeeded`）、
+払った本人の確かめ（`GET /tip/status`）、1時間ごとの照合（`functions/src/tipReconcile.ts`）。
+3つとも同じ取引に入る。書類IDは Stripe の Checkout Session の ID なので、
+**どの道から何回来ても1件のまま**（豚にも1回だけ足す）。
 毎晩 `python/island_tips.py` がここを読み、`islandTips`（`source: island`）へ畳む。
 台帳の書き手は `island_tips.py` の1本のまま。
 
 | 項目 | 型 | 中身 |
 | --- | --- | --- |
-| `livemode` | boolean | Stripe の本番の支払いなら真。**偽（テスト環境）の行は、台帳・貯金箱・貢献額・本番のアラートのどれにも入れない** |
+| `livemode` | boolean | Stripe の本番の支払いなら真。**Stripe の印をそのまま持つ**（署名を確かめた知らせの `livemode`・鍵で引いた Session の `livemode`。画面から来た字は見ない）。鍵を本番とテストの2本持つようになってからは（決定の記録 0029）、**偽の行は試しの人（custom claim `tipTest`）のテストの支払い**か、本番の鍵に替える前の支払い。**偽の行は、台帳・貯金箱・貢献額・机の数・本番のアラート・配信のチャットのどれにも入れない** |
 | `uid` | string | 投げた人の `islandUsers` の書類ID |
 | `channelId` | string | 投げた人の YouTube のチャンネル。**口が `islandUsers/{uid}.channelId` から引く。送られてきた値は見ない** |
 | `displayNameSnapshot` | string | アラートに出した名前（そのときのチャンネル名） |
@@ -1224,7 +1261,8 @@ Stripe の Checkout Session の ID なので、**同じ知らせが2回届いて
 | `paidAt` | number | 払い終わった時刻（ミリ秒。Stripe の `created`） |
 | `paymentIntentId` | string | Stripe の支払いの ID（返金・払い戻し請求を引くため） |
 | `settlementAmount` | number \| null | 手数料を引いた額（Stripe の `balance_transaction.net`）。引けなければ null |
-| `status` | string | `paid` / `refunded` / `disputed` |
+| `status` | string | `paid` / `refunded` / `disputed`。**払われていない支払い（後から確定する支払いのまだ・落ちた）の行は作らない** |
+| `via` | string | どの道で書いたか。`webhook`（知らせ）/ `status`（払った本人の確かめが先に書いた）/ `reconcile`（照合。**知らせが届かなかった**。アラートもチャットも鳴らしていない）。2026-11-28 より前の行には無い（知らせで書いたもの） |
 | `createdAt` / `updatedAt` | string | ISO8601 |
 
 **ルール: 読みも書きも閉じる**（`islandTips` と同じ）。書くのは Admin SDK だけ。
@@ -1327,8 +1365,8 @@ Functions から BigQuery は引けないので、`python/doneru_ledger.py` が�
 | 項目 | 型 | 中身 |
 | --- | --- | --- |
 | `seq` | number | サーバーの時刻（ミリ秒）。**必ず前より大きい** |
-| `kind` | string | `superchat` / `donation` |
-| `id` | string | もとの1件の書類ID |
+| `kind` | string | `superchat` / `donation` / `island`（島の投げ銭。決定の記録 0017・0034） |
+| `id` | string | もとの1件の書類ID（`kind` ごとに `islandFundSuperChats`・`islandFundDonations`・`islandSiteTips`） |
 | `yen` / `who` / `text` | | **台帳から組んだもの**。押した人が送った字は通らない |
 | `by` | string | 押した人の uid |
 
@@ -1371,20 +1409,41 @@ Functions から BigQuery は引けないので、`python/doneru_ledger.py` が�
 目標が島から消える。** 消す口（`DELETE /fund/goals/{from}`）が在るのは
 そのため。
 
-**`islandFundHealth/{last, donations, superchatText}`** — 毎晩の札
+**`islandFundHealth/{last, donations, superchatText, tipReconcile}`** — 毎晩の札と、照合の札
 
 | 書類 | 書くもの | 何を言う札か |
 | --- | --- | --- |
 | `last` | `python/fund_daily.py` | 掃除が通ったか |
 | `donations` | `python/doneru_ledger.py` | ドネの写しが**いつまで**入っているか（`okDay` `count` `yen`）。**画面が内訳を出してよいかは、ここで決まる** |
 | `superchatText` | `python/superchat_text.py` | 本文をあとから何件足したか |
+| `tipReconcile` | `functions/src/tipReconcile.ts`（定期実行。毎時） | 島の投げ銭を Stripe と突き合わせた結果（決定の記録 0023）。下の表 |
 
-**この3本に書ける道は2つだけ。** 画面（`/me/desk` の「貯金箱」→
+**`last`・`donations`・`superchatText` の3本に書ける道は2つだけ。** 画面（`/me/desk` の「貯金箱」→
 `functions/src/fundDesk.ts`）と、GitHub Actions（`python/admin/fund_add.py`）。
 **書類IDの式は `python/fund_box.py` が正で、TypeScript 側はその写し。**
 ずれていないことは `functions/selftest/fund_docid_selftest.mjs` が
 毎 PR で突き合わせる（同じ入力を両方に食わせて、1文字でも違えば落ちる）。
 口の一覧は [`island-api.md`](./island-api.md) の 1.1。
+
+**`islandFundHealth/tipReconcile`** — 島の投げ銭の照合の札（決定の記録 0023）
+
+**書くのは照合（`functions/src/tipReconcile.ts`）だけ。毎回まるごと置き換える。** 読むのは
+`python/tip_watch.py`（`.github/workflows/tip_watch.yml`）だけで、中身を issue 1本に映す。
+**数と Stripe の ID の頭（16字）と、何が食い違ったかの名前だけ**を持つ（issue は公開）。
+
+| 項目 | 型 | 中身 |
+| --- | --- | --- |
+| `checkedAt` | string | 照合した時刻（ISO8601）。3時間より古ければ `tip_watch` が「止まっている」と issue に出す |
+| `ok` / `why` | boolean / string | 窓の中を全部見られたか（**回した鍵の全部で**）。見られなかった理由は `no-key`・`stripe`・`truncated`（片方の鍵だけしくじっても `ok` は偽。`stripe` を先に出す） |
+| `livemode` | boolean | 本番の鍵（`sk_live_`・`rk_live_`）でも照合したか。テストの鍵だけなら偽（`python/tip_watch.py` は `modes` の無い前の札でだけ読む） |
+| `modes` | string[] | 照合した鍵の種類（`live`・`test` の順。決定の記録 0029）。鍵が1本も無ければ空。`python/tip_watch.py` が issue の「見ているのは〜の支払い」（本番・テスト・本番とテストの両方）に使う |
+| `windowDays` | number | 遡った日数（Session を作った日で数える） |
+| `sessions` / `fresh` | number | 窓の中の島の払い済み Session の数 / 記録が無いが払って30分より新しく、触らなかった数 |
+| `recoveredNow` / `recoveredCount` / `recovered` | number / number / string[] | この回に照合が書いた数 / 窓の中で `via: reconcile` の数と ID の頭（20件まで） |
+| `mismatchedCount` / `mismatched` | number / `{id, what}[]` | 額（`amount`）・本番かどうか（`livemode`）・返金の状態（`status`）が食い違う数と中身。**直していない** |
+| `unfixableCount` / `unfixable` | number / `{id, what}[]` | 書けなかった数と中身（`fields` 島の印はあるが欄が欠けている・`write` 書くのがしくじった） |
+
+**ルール: 読みも書きも閉じる**（`islandFundHealth` のほかの札と同じ）。書くのは Admin SDK だけ。
 
 **`islandFundConfig/tip`** — 島の投げ銭の設定（決定の記録 0017・#1405）
 
@@ -1492,12 +1551,23 @@ Doneru の鍵も `islandFundConfig/doneru` へ移った。**
 | `nphoto` | 120 | 写真を貼る（あやと） |
 | `nlog` | 60 | 旅の日記を書く（あやと） |
 | `visit` | 1 | 「今日はもう数えたか」の印。上限ではなく目印 |
+| `ask` | 5 | 非公開の付箋（応援所の問い合わせ。#1480） |
+| `askall` | 100 | 非公開の付箋の、**島ぜんぶ**の枠（書類IDの最後は `island`） |
+| `step-<段>` | 1 | 応援所の道のりの「この端末はきょうこの段を数えた」の印。**`day` は日本時間**（ほかの行は UTC）。印と数は同じ取引で書く |
 
 ハートの解除が1回ぶん使うのは、使わないと同じ付箋で押す・外すを繰り返して
 書き込みを無限に起こせるから。
 
 **`islandVisits/{YYYY-MM-DD}`** — その日の訪問者数。`{ n, day, updatedAt }`。
 1日1書類なので、Firestore の「同じ書類に毎秒1回」に当たる。数千人まではこれで足りる。
+
+**`islandSteps/{YYYY-MM-DD}`** — 応援所の道のりの、その日（日本時間）の段ごとの**人数**（2026-11-29・#1480・決定の記録 0028）。
+`{ day, updatedAt, <段>: 人数 }`。段の名前は `functions/src/steps.ts` の `STEPS` のどれか。**誰が来たかは持たない**
+（1日1回の印は `islandRate/step-<段>_<日>_<端末ID>` で、中身は回数と日付だけ）。書くのは `POST /steps` だけ。
+**こちらの試しの回（端末IDの頭が `tiptest-`）は、印も数も書かない**（2026-11-30・決定の記録 0037。ログインの前の段も含めて。
+数え始めた 2026-11-29 から配った日までの数には、試しの回が入ったまま）。
+読むのは毎晩の島の集計（`python/island_daily_stats.py`。きのうの1行をログに出す）。ブラウザからは読めない
+（`firestore.rules` は名指ししていない。最後の囲いの deny に落ちる）。退避は取る（`python/backup/plan.py`）。
 
 **`islandPolls/{id}` / `islandPollVotes/{pollId_uid|cid}`** — おたずねとわかれ道
 
@@ -1529,7 +1599,13 @@ Doneru の鍵も `islandFundConfig/doneru` へ移った。**
 | `seen` / `seenAt` / `seenBy` | boolean / number / string | **既読**（2026-10-13）。「読んだが、返信はしない」の印で、**まだ返していない数から外れるだけ**。板からは消えないし、ハートも返信欄もそのまま。戻せる（戻すと欄ごと消える）。**口は返さない**——下の注 |
 | `archived` / `archivedAt` / `archivedBy` | boolean / number / string | しまってあるか。**消さずにしまう。戻せる** |
 | `hidden` | boolean | 隠すとき（管理スクリプトから） |
+| `private` | true \| 無い | **非公開の付箋**（応援所の問い合わせ。2026-11-29・#1480・決定の記録 0027）。公開の一覧の口は1枚も返さない。公開の付箋には**欄ごと無い** |
+| `contact` | string \| null | 非公開の付箋だけ。返事の届け先のメール（254字まで）。**しまうと消える** |
+| `env` | object \| null | 非公開の付箋だけ。本人が添えると選んだ手がかり `{device, browser, screen, error}`（どれも決まった字。`functions/src/askGuard.ts`）。**しまうと消える** |
 | `createdAt` | number | ミリ秒 |
+
+**付箋には、パスワード・カードの番号・鍵・確認コードが入らない**（公開でも非公開でも口が断る）。
+**公開の付箋には、メールアドレスと電話番号も入らない**（`docs/island-api.md` 4章「どの付箋にも入れさせない字」）。
 
 **`seen` は、貼った人に見せない。** あれは机の側の覚書で、見えると
 「読まれたが、返事はされない」が本人に伝わる。閉じるところは2つあって、
@@ -2031,7 +2107,7 @@ commit の前に止め金が2つある。**`residents.ts` の `ACTIVE_FRIENDS` �
 | 止まったもの | すぐ起きること | 直したら |
 | --- | --- | --- |
 | チャットの取り込み | 島の数字が止まる。**その日が「誰も来なかった日」ではなく「読めていない日」になる** | 7日以内なら翌晩に拾う。7日を過ぎたぶんも、窓の外の枠から1晩20本まで拾い直して `SUCCEEDED` か `SKIPPED` に落とす |
-| Doneru の取り込み | 台帳とカードが止まる。**後ろに繋いである `tips_after_doneru.yml` も起きない**（起きても材料が無いので同じ） | **1回流せば止まっていた期間ごと埋まる**（毎回全件取り直しているため）。台帳は次の晩に7日ぶんを引き直して追いつく |
+| Doneru の取り込み | 台帳とカードが止まる。**後ろに繋いである `tips_after_doneru.yml` も起きない**（起きても材料が無いので同じ） | **1回流せば止まっていた期間ごと埋まる**（毎回全件取り直しているため）。台帳は次の晩に7日ぶんを引き直して追いつく。**7日より長く止まっていたぶんは追いつかない**ので、6.4 の最後の手で入れ直す |
 | 焼き直し | 画面の数字だけが古くなる（本番の島の状態そのものは動いている） | 手で押せば追いつく |
 | 呼び名の追いつき（`channel_alias_nightly.yml`） | **その晩から図鑑に入った人・チャンネル名を変えた人が、ドネルの名乗りで引けない。** 配信の画面にその人の絵が出ない。**赤くはならない側の症状** | 次の晩に追いつく（毎回、図鑑ぜんぶを引き直しているため）。急ぐなら `dry_run: false` で手で押す |
 | 呼び名のぶつかり検査（同じ run の後半） | **違う人どうしが OBS の目で同じ字**になったまま晩を越す。投げ銭した人と別人の絵が配信に出る | run が**赤くなる**（1＝見つかった / 2＝数えられていない）。要約の1枚目に次に何を見るかが出る |
@@ -2063,14 +2139,25 @@ Firestore を覗くときは `keys_only`、BigQuery はスキーマと数字だ�
 Google OAuth なので Actions の中では通せない）。切れると
 `fetch_doneru_donations` が終了コード2で落ちるので、**Actions の失敗通知メール**で
 気づく。ログの `::error::` に理由が出るため、他の失敗と区別が付く。
+同じ晩に `ingest-down` の issue が `待ち-あやと` の札つきで開く（`python/ingest_down.py`）。
 
 ログの `貼られている値の形` が「Doneru の形と一致」なのに 401 なら、
 貼り損ねではなくセッションのほう。
+
+**既定は、運営が `/doneru-cookie` で取り直す。** EC2 のログイン済み Chrome から `_dt` を読み、
+`DONERU_COOKIE` に入れて、取り込みを流し直すまでが道具に入っている
+（`.claude/skills/doneru-cookie/SKILL.md`）。あやとの手が要るのは、Google の本人確認で
+スマホの数字を1つ押すところだけ。issue であやとに「スマホを手に持てる時刻」を1行もらい、
+その時刻に本人確認を出して、押す数字を issue に書く（`docs/island-standards.md` §18）。
+
+あやとが手元のブラウザで入れ直すとき（急ぐとき・セッションが動いていない日）は、代わりに:
 
 1. ブラウザで https://doneru.jp にログインする
 2. DevTools > Application > Cookies > `https://doneru.jp` の `_dt` の値をコピーする
 3. Settings > Secrets and variables > Actions の `DONERU_COOKIE` を更新する
 4. `Fetch Doneru Donations` を `workflow_dispatch` で流し直す
+
+**どちらの道でも、7日より長く止まっていたら**、流し直したあとに `投げ銭の台帳を入れ直す`（`tips_after_doneru.yml`）を、止まっていた日数＋2日を `days` に入れて、まず `dry_run` のまま、次に `dry_run=false` で押す（毎晩ぶんは7日しか引き直さないので、それより前の投げ銭は台帳にもカードにも戻らない。`days` は 1〜60）。
 
 **あやとが Doneru からログアウトすると、その時点で切れる。** これは Doneru が
 サーバ側でセッションを破棄している証拠なので、**直すべき欠陥ではない**

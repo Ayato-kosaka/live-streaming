@@ -1,14 +1,37 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import Icon from "@/components/ui/IconCore";
 import Phrase from "@/components/ui/Phrase";
-import { presetsIn, readYen, yenProblem, yenText, type TipLimits, type YenProblem } from "./yen";
+import { TIP_NAME, tipCount, tipYen } from "@/content/tip";
+import { presetsIn, readYen, sayYen, yenProblem, type TipLimits } from "./yen";
+import { useKeyboardGap } from "./kb";
 
 /**
- * ③ 額とメッセージを決める紙。
+ * ③ 届ける数（呼び名は `content/tip.ts`）とメッセージを決める紙。
  *
  * **額の幅とメッセージの字数は、口から受けた `lim` だけを見る**（数字を画面に書かない）。
- * 幅の外では「たしかめる」を押せない。押せなくても、正はサーバー（外れた額は 400 で断られる）。
+ * 幅の外では「内容を確認する」を押せない。押せなくても、正はサーバー（外れた額は 400 で断られる）。
+ *
+ * ## 数の欄（#1477）
+ *
+ * | こうしたい | どうしているか |
+ * | --- | --- |
+ * | 入れた数を打ち直す | 欄に入ったら**中の数を全部選ぶ**（打てば上書き）。2回目に触ったときは選ばない（途中を直せる） |
+ * | 消す | 欄の右の「消す」。押すと空にして、欄に戻る（キーボードを閉じない）。空のあいだは場所だけ取って見せない |
+ * | ボタンで選ぶ | 押すと欄に入り、そのボタンが**沈んで印が付く**（色だけで言わない）。打った数がボタンと同じでも付く |
+ * | 打つ | スマホでは数字のキーボード（`inputMode="numeric"`）。全角の数字・カンマ・`¥`・`円` も読む（`readYen`） |
+ * | 打っている途中 | **欄の字を書き換えない**（区切りを足す・全角を半角にするのは、読むときだけ） |
+ * | 外れたとき | 欄の下の1行が、何が外れているかとどう直すかを**字で**言い、印を付ける（`sayYen`） |
+ *
+ * 増やす・減らすボタンは作らない（あやと 2026-11-28）。押すところは、どれも 44px 以上（`tip.css`）。
+ *
+ * ## 並び（#1478）
+ *
+ * 案内鳥のひとこと（①金額 ②メッセージ ③「内容を確認する」）と同じ順に、1・2 の札を付けて並べる。
+ * いちばん下は**金額と「内容を確認する」の帯**（`.tip-bar`）で、紙が見えているあいだは画面の下に貼り付く。
+ * スマホの文字の板が出ても、帯は板の上に出る（`kb.ts`）。金額が外れているときは、帯も何が外れているかを字で言う。
+ * 帯の上には、押すと何が起きるか（まだ払われない・次の画面で確かめる）を1行で書く。
  */
 export default function TipForm({
   lim,
@@ -21,6 +44,7 @@ export default function TipForm({
   onNext,
   fail,
   msgFail,
+  onWhere,
 }: {
   lim: TipLimits;
   /** 島での名前（看板の「じぶんのこと」と同じ字） */
@@ -36,40 +60,110 @@ export default function TipForm({
   fail?: string[] | null;
   /** メッセージのほうを直してほしいときの1行（メッセージの欄のすぐ下に出す） */
   msgFail?: string | null;
+  /** 金額の欄とメッセージの欄の、どちらに入ったか（道のりのピポが歩く） */
+  onWhere?: (w: "amount" | "message") => void;
 }) {
   const problem = yenProblem(yen, lim);
+  const say = sayYen(yen, lim);
   const picked = readYen(yen);
   const left = lim.tipMessageMax - message.length;
   /* 顔が落ちたら外す（旅先の電波では顔の置き場が落ちてくるとは限らない。`MeButton` と同じ） */
   const [noFace, setNoFace] = useState(false);
+  const box = useRef<HTMLInputElement>(null);
+  const paper = useRef<HTMLElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  useKeyboardGap(paper, bar);
+  /**
+   * 欄に入ったばかりか。入った直後の指・マウスを離したときに、ブラウザがカーソルを置き直して
+   * 選んだのを外すことがある（Safari と Chrome）。**入った直後の1回だけ**それを止めて、選び直す
+   */
+  const fresh = useRef(false);
+  const selectAll = (el: HTMLInputElement) => {
+    try {
+      el.setSelectionRange(0, el.value.length);
+    } catch {
+      /* 選べない欄（無いはず）。打てば足されるだけで、壊れはしない */
+    }
+  };
   return (
-    <section className="panel paper tip-paper">
-      <h2>いくら投げる？</h2>
+    <section ref={paper} className="panel paper tip-paper tip-form">
+      <h2>何{TIP_NAME}届ける？</h2>
       <p className="tip-who">
         {face && !noFace && <img src={face} alt="" onError={() => setNoFace(true)} />}
         <span>
-          <b>{who}</b> として投げる
+          <b>{who}</b> として届ける
         </span>
       </p>
 
-      <label className="tip-yen" data-bad={problem && problem !== "empty" ? "" : undefined}>
-        <span aria-hidden>¥</span>
-        <input
-          inputMode="numeric"
-          autoComplete="off"
-          enterKeyHint="next"
-          aria-label="投げる額（円）"
-          aria-invalid={problem !== null}
-          aria-describedby="tip-yen-hint"
-          value={yen}
-          onChange={(e) => onYen(e.target.value)}
-        />
-      </label>
-      <p id="tip-yen-hint" className="tip-hint" data-bad={problem && problem !== "empty" ? "" : undefined}>
-        {sayProblem(problem, lim)}
+      <h3 className="tip-part">
+        <span className="tip-num" aria-hidden>
+          1
+        </span>
+        金額
+      </h3>
+      <div className="tip-yen" data-bad={say.tone === "bad" ? "" : undefined}>
+        <img className="tip-yen-treat" src="/tip/treat-s.webp" alt="" width={60} height={17} />
+        <label className="tip-yen-in">
+          <input
+            ref={box}
+            id="tip-yen"
+            inputMode="numeric"
+            autoComplete="off"
+            enterKeyHint="next"
+            aria-label={`届ける${TIP_NAME}の数`}
+            aria-invalid={problem !== null}
+            aria-describedby="tip-yen-hint"
+            value={yen}
+            onChange={(e) => onYen(e.target.value)}
+            onFocus={(e) => {
+              fresh.current = true;
+              selectAll(e.currentTarget);
+              onWhere?.("amount");
+            }}
+            onMouseUp={(e) => {
+              if (!fresh.current) return;
+              fresh.current = false;
+              e.preventDefault();
+              selectAll(e.currentTarget);
+            }}
+            onBlur={() => {
+              fresh.current = false;
+            }}
+            onKeyDown={() => {
+              fresh.current = false;
+            }}
+          />
+          <span className="tip-unit" aria-hidden>
+            {TIP_NAME}
+          </span>
+        </label>
+        <button
+          type="button"
+          className="tip-clear"
+          data-off={yen ? undefined : ""}
+          aria-hidden={yen ? undefined : true}
+          tabIndex={yen ? undefined : -1}
+          /* 押しても欄から出ない（スマホのキーボードを一度閉じて開き直さない） */
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            onYen("");
+            box.current?.focus();
+          }}
+        >
+          <Icon name="close" size={14} />
+          消す
+        </button>
+      </div>
+      <p id="tip-yen-hint" className="tip-hint" data-tone={say.tone}>
+        {say.tone !== "ok" && (
+          <span className="tip-hint-mark" aria-hidden>
+            !
+          </span>
+        )}
+        <span>{say.text}</span>
       </p>
 
-      <div className="tip-presets">
+      <div className="tip-presets" role="group" aria-label={`よく届ける${TIP_NAME}の数`}>
         {presetsIn(lim).map((v) => (
           <button
             key={v}
@@ -78,22 +172,31 @@ export default function TipForm({
             aria-pressed={picked === v}
             onClick={() => onYen(v.toLocaleString("ja-JP"))}
           >
-            {yenText(v)}
+            {picked === v && <Icon name="check" size={14} className="tip-preset-on" />}
+            <b>{v.toLocaleString("ja-JP")}</b>
+            <small>{TIP_NAME}</small>
           </button>
         ))}
       </div>
 
-      <h3>なんて伝える？</h3>
+      <h3 className="tip-part">
+        <span className="tip-num" aria-hidden>
+          2
+        </span>
+        メッセージ
+        <small>（書かなくても送れます）</small>
+      </h3>
       <textarea
         className="bin tip-msg"
         rows={4}
         maxLength={lim.tipMessageMax}
         placeholder="あやとへのメッセージ"
-        aria-label="メッセージ"
+        aria-label="あやとへのメッセージ（書かなくても送れます）"
         aria-invalid={msgFail ? true : undefined}
         aria-describedby={msgFail ? "tip-msg-fail" : undefined}
         value={message}
         onChange={(e) => onMessage(e.target.value)}
+        onFocus={() => onWhere?.("message")}
       />
       <p className="tip-left" aria-live="polite">
         {msgFail && (
@@ -109,22 +212,27 @@ export default function TipForm({
           <Phrase parts={fail} />
         </p>
       ) : null}
-      <button type="button" className="bbtn tip-go" disabled={problem !== null} onClick={onNext}>
-        たしかめる
-      </button>
+      <p className="tip-next tip-next-form">
+        <Phrase parts={["「内容を確認する」を押しても、", "まだお支払いはされません。", "次の画面で、", "金額とメッセージを確かめます。"]} />
+      </p>
+      <div ref={bar} className="tip-bar">
+        <p className="tip-bar-sum" data-tone={say.tone} aria-hidden>
+          {problem === null && picked !== null ? (
+            <>
+              <b>{tipCount(picked)}</b>
+              <span>（{tipYen(picked)}）を届ける</span>
+            </>
+          ) : (
+            <>
+              <span className="tip-hint-mark">!</span>
+              <span>{say.text}</span>
+            </>
+          )}
+        </p>
+        <button type="button" className="bbtn tip-go" disabled={problem !== null} onClick={onNext}>
+          内容を確認する
+        </button>
+      </div>
     </section>
   );
-}
-
-/**
- * 額の下の1行。**いつも同じ背で出す**（外れたときだけ字が替わる。打つたびに下が跳ねない）。
- *
- * 上限はふだん言わない。あやとが「上限はなくていい」と決めたので（2026-11-23）、口が返す上限は
- * 支払いの側の上限（¥99,999,999）で、ふつうに打って届く額ではない。**超えたときだけ、何の上限かを添えて言う**
- * （`docs/island-standards.md` 33.2）。
- */
-function sayProblem(p: YenProblem | null, lim: TipLimits): string {
-  if (p === "shape") return "数字だけで入れてね";
-  if (p === "high") return `1回 ${yenText(lim.tipYenMax)} までだよ`;
-  return `${yenText(lim.tipYenMin)} から投げられるよ`;
 }

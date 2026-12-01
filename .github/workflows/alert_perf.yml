@@ -36,12 +36,18 @@ on:
         description: 表を貼る PR の番号（空なら job summary だけ）
         required: false
         default: ''
+      # 前と後を同じ道具で比べるとき、期間の外（豚）も測れるように（#1478。豚のときのアラート明けのピポ）。
+      # 空なら今までどおり日付で決まるテーマ。名前を付けた回は、PR のコメントも版とテーマごとに別の1つにする
+      theme:
+        description: 測るテーマ（none で豚。空なら日付で決まるもの）
+        required: false
+        default: ''
 
 permissions:
   contents: read
 
 concurrency:
-  group: alert-perf-${{ github.event.pull_request.number || inputs.ref || github.ref }}
+  group: alert-perf-${{ github.event.pull_request.number || inputs.ref || github.ref }}-${{ inputs.theme || 'date' }}
   cancel-in-progress: true
 
 jobs:
@@ -85,7 +91,10 @@ jobs:
   measure:
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # 豚（theme=none）は 120 分。豚の溜まり方（`PiggyGauge/wave.ts`）は待機中も rAF を回し続けるので、長時間の
+    # `clock.runFor`（偽の時計で 0.2 時間ずつ進める）が rAF を1コマずつ全部起こし、1件に約 3.4 分かかる（城は約 47 秒）。
+    # 20 件で 60 分を越えて、ふだんの回が打ち切られていた（#1489。master の豚でも同じ）
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
@@ -141,9 +150,11 @@ jobs:
           PARTS: ${{ matrix.parts }}
           EXTRA: ${{ matrix.extra }}
           GIT_SHA: ${{ needs.build.outputs.sha }}
+          THEME: ${{ inputs.theme || '' }}
         run: |
           mkdir -p /tmp/perf-res
           rc=0
+          [ -n "$THEME" ] && EXTRA="$EXTRA --theme $THEME"
           # shellcheck disable=SC2086
           node alert-perf.mjs --dist /tmp/perf-dist --fault "$LEG" --parts "$PARTS" $EXTRA \
             --json "/tmp/perf-res/$LEG.json" --md "/tmp/perf-res/$LEG.md" || rc=$?
@@ -194,16 +205,26 @@ jobs:
           echo "[run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})" >> /tmp/perf.md
           cat /tmp/perf.md >> "$GITHUB_STEP_SUMMARY"
 
-      # PR には1つだけ。次の push では同じコメントを書き換える
+      # PR には1つだけ。次の push では同じコメントを書き換える。テーマを名指しした回は、版とテーマごとに1つ
+      # （前と後を並べて貼るため。目印の頭に版とテーマを入れ、表の上に1行で書く）
       - name: PR に貼る
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number || inputs.pr }}
+          THEME: ${{ inputs.theme || '' }}
+          REF: ${{ inputs.ref || '' }}
         run: |
           set -euo pipefail
           [ -n "$PR" ] || { echo "PR が無いので job summary だけ"; exit 0; }
+          mark="<!-- alert-perf -->"
+          if [ -n "$THEME" ]; then
+            mark="<!-- alert-perf ref=$REF theme=$THEME -->"
+            { echo "$mark"; echo "**測った版 \`$REF\`・テーマ \`$THEME\`**"; echo; tail -n +2 /tmp/perf.md; } > /tmp/perf-body.md
+            mv /tmp/perf-body.md /tmp/perf.md
+          fi
+          export MARK="$mark"
           id="$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
-            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- alert-perf -->"))) | .id' | head -n1)"
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith(env.MARK))) | .id' | head -n1)"
           if [ -n "$id" ]; then
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@/tmp/perf.md > /dev/null
           else

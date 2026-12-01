@@ -18,6 +18,10 @@
   6. **Doneru と島が、同じ時間帯・同じ選び方の SQL を使う**（当て方を2つにしない）。
      `--probe`（本番の Doneru の時刻で島の当て方を確かめる口）が違いを数えられること
   7. **貯金箱（`fund_daily.py`）が `fund.box.island` を `box()` で焼く**
+  8. **窓（`--days`）を広げても、同じ投げ銭を二重に書かない。** `--days 60` が
+     60日ぶんを引くこと・2回目は1件も書かないこと・**振り込まれて番号の
+     変わった Doneru の寄付が、台帳の番号のまま1枚で直ること**・本文だけ違う
+     別の寄付は畳まないこと・1回の中で同じ書類IDの行は1回しか書かないこと
 
 ## 対照（`BREAK=`。`docs/island-standards.md` §15）
 
@@ -25,6 +29,8 @@
 変わらない）。字が見つからなければ対照を当てられないので 2 で帰る。
 
   livemode … `fund_box.island_counts()` から `livemode` の守りを抜く → [1] だけが落ちる
+  rekey    … `island_tips.main()` から台帳の番号に戻す1行を抜く → [8] の振り込みの段が落ちる
+  twice    … `island_tips.main()` から同じ書類IDを寄せる1行を抜く → [8] の重なりの段が落ちる
 
 終了コード 0=通った / 1=落ちた / 2=確かめが1つも無い・対照を当てられない。
 """
@@ -36,6 +42,7 @@ import io
 import os
 import sys
 import types
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -85,6 +92,20 @@ if BREAK == "livemode":
     broken.__file__ = str(HERE / "fund_box.py")
     exec(compile(src.replace(guard, ""), broken.__file__, "exec"), broken.__dict__)
     sys.modules["fund_box"] = broken
+elif BREAK in ("rekey", "twice"):
+    src = (HERE / "island_tips.py").read_text(encoding="utf-8")
+    line, dummy = {
+        "rekey": ("rows, had, moved, left = back_to_ledger(rows, had, old, d0, d1)",
+                  "moved, left = 0, 0"),
+        "twice": ("rows, twice = one_per_id(rows)", "twice = 0"),
+    }[BREAK]
+    if src.count(line) != 1:
+        print(f"✕ 対照を当てられない: island_tips.py に `{line}` が {src.count(line)} か所")
+        sys.exit(2)
+    broken = types.ModuleType("island_tips")
+    broken.__file__ = str(HERE / "island_tips.py")
+    exec(compile(src.replace(line, dummy), broken.__file__, "exec"), broken.__dict__)
+    sys.modules["island_tips"] = broken
 elif BREAK:
     print(f"✕ 知らない対照: BREAK={BREAK}")
     sys.exit(2)
@@ -273,11 +294,20 @@ def island_rows(db) -> dict:
 SAID: list = []
 
 
-def run(db, *argv) -> int:
-    """`island_tips.main()` を偽の口で回す。**スパチャと Doneru は0件**にする。"""
+# Doneru の偽の口が受け取った窓（`(d0, d1)`）。[8] が窓の幅を見る
+ASKED: list = []
+
+
+def run(db, *argv, dn=()) -> int:
+    """`island_tips.main()` を偽の口で回す。**スパチャは0件、Doneru は `dn`**（既定0件）。"""
     I.firestore = types.SimpleNamespace(Client=lambda project=None: db)
     I.fetch_youtube = lambda d0, d1: []
-    I.fetch_doneru = lambda d0, d1, donors: []
+
+    def fake_doneru(d0, d1, donors):
+        ASKED.append((d0, d1))
+        return [dict(r) for r in dn]
+
+    I.fetch_doneru = fake_doneru
     I.window_hits = lambda ms: {m: HITS[m] for m in ms if m in HITS}
     old = sys.argv
     sys.argv = ["island_tips.py", *argv]
@@ -473,6 +503,111 @@ def case_box():
        (db.data["island"]["state"]["fund"]["superchat"], got.get("keep")), (1, "残す"))
 
 
+def dn_key(donation_id: str) -> str:
+    """Doneru の行の書類ID（`island_tips.doc_id` を通さずに、仕様の字から組む）。"""
+    return hashlib.sha1(f"doneru:{donation_id}".encode("utf-8")).hexdigest()[:32]
+
+
+# 窓の中の日（`--days 60` の30日前）。時刻はその日の正午（日本時間）
+DN_DAY = ((datetime.now(timezone.utc) + timedelta(hours=9)).date()
+          - timedelta(days=30)).isoformat()
+DN_AT = int(datetime.fromisoformat(f"{DN_DAY}T03:00:00+00:00").timestamp() * 1000)
+
+
+def dn(donation_id: str, **over) -> dict:
+    """`fetch_doneru()` が返す1行（振り込み待ち）。**値は全部こしらえもの。**"""
+    v = {"id": dn_key(donation_id), "sourceEventId": f"doneru:{donation_id}",
+         "source": "doneru", "channelId": CID_A, "day": DN_DAY, "donatedAt": DN_AT,
+         "videoId": None, "videoStartedAt": None, "amount": 1000.0, "currency": "JPY",
+         "amountJpy": None, "fxRate": None, "fxDate": None, "fxWhy": None,
+         "settlementAmount": None, "displayNameSnapshot": "ふしぎな視聴者さん",
+         "viewerPk": "900001"}
+    v.update(over)
+    return v
+
+
+def doneru_rows(db) -> dict:
+    """台帳の Doneru の行。"""
+    return {k: v for k, v in db.data.get("islandTips", {}).items()
+            if v.get("source") == "doneru"}
+
+
+def sets(db) -> list:
+    """直前までに書いた書類ID（消したものは入れない）。"""
+    return [w[2] for w in db.writes if w[0] == "set"]
+
+
+def case_wide():
+    """[8] 窓を広げても、同じ投げ銭を二重に書かない。"""
+    print("\n[8] 窓（--days）を広げても、同じ投げ銭を二重に書かない")
+    # 振り込みの前と後。**置き場の主キーが中身の sha256 なので、振り込まれると
+    # 番号が変わる**（`python/doneru/dedup.py`）。寄せる口は振り込まれたほうを返す
+    before = dn("sha256:FAKE-before")
+    after = dn("sha256:FAKE-after", settlementAmount=950.0)
+
+    db = Db()
+    ASKED.clear()
+    run(db, "--days", "60", dn=[before])
+    d0, d1 = (date.fromisoformat(x) for x in ASKED[-1])
+    today = (datetime.now(timezone.utc) + timedelta(hours=9)).date()
+    ok("--days 60 は今日を含む60日前から引く", (today - d0).days, 59)
+    ok("終わりは明日（日本時間）", (d1 - today).days, 1)
+    ok("1回目: 1件書く", sets(db), [dn_key("sha256:FAKE-before")])
+
+    db.writes.clear()
+    run(db, "--days", "60", dn=[before])
+    ok("2回目: 1件も書かない", db.writes, [])
+
+    db.writes.clear()
+    run(db, "--days", "60", dn=[after])
+    ok("振り込まれて番号が変わっても、台帳の Doneru の行は1枚のまま",
+       sorted(doneru_rows(db)), [dn_key("sha256:FAKE-before")])
+    got = doneru_rows(db)[dn_key("sha256:FAKE-before")]
+    ok("その1枚を直す（振り込まれた額が入る）", got["settlementAmount"], 950.0)
+    ok("番号は台帳のまま（書類IDと sourceEventId が食い違わない）",
+       got["sourceEventId"], "doneru:sha256:FAKE-before")
+    ok("書いたのはその1枚だけ", sets(db), [dn_key("sha256:FAKE-before")])
+
+    db.writes.clear()
+    run(db, "--days", "60", dn=[after])
+    ok("振り込まれたあとの2回目: 1件も書かない", db.writes, [])
+
+    # **本文だけ違う別の寄付**（人・時刻・額が同じ）。寄せる口は本文で分けるので、
+    # BigQuery は2件出す。台帳に在る2枚のうち、振り込まれたほうだけが元の番号に戻る
+    other = dn("sha256:FAKE-other")
+    db = Db()
+    run(db, "--days", "60", dn=[before, other])
+    ok("本文だけ違う2件は、2枚入る", len(doneru_rows(db)), 2)
+    db.writes.clear()
+    run(db, "--days", "60", dn=[after, other])
+    ok("片方が振り込まれても2枚のまま（畳まない・増えない）",
+       sorted(doneru_rows(db)),
+       sorted([dn_key("sha256:FAKE-before"), dn_key("sha256:FAKE-other")]))
+    ok("振り込まれたほうだけ直す", sets(db), [dn_key("sha256:FAKE-before")])
+
+    # 戻す相手の無い台帳の行（窓の中なのに BigQuery が出さない）は、消さない
+    db.writes.clear()
+    run(db, "--days", "60", dn=[other, dn("sha256:FAKE-new", donatedAt=DN_AT + 1)])
+    ok("戻す相手の無い台帳の行を消さない",
+       dn_key("sha256:FAKE-before") in doneru_rows(db), True)
+    ok("新しい寄付は新しい番号で1枚", sets(db), [dn_key("sha256:FAKE-new")])
+
+    # **1回の中で同じ書類IDの行が2つ来ても、1回だけ書く。** どちらを残すかは
+    # 来た順に依らない（依ると、毎晩どちらかが「変わった」に見えて書き直す）
+    twin = dn("sha256:FAKE-before", displayNameSnapshot="べつの名乗り")
+    pick1, n1 = I.one_per_id([before, twin])
+    pick2, n2 = I.one_per_id([twin, before])
+    ok("同じ書類IDの2行は1行に寄る", (len(pick1), n1), (1, 1))
+    ok("どちらを残すかは来た順に依らない",
+       [p["displayNameSnapshot"] for p in pick1], [p["displayNameSnapshot"] for p in pick2])
+    db = Db()
+    run(db, "--days", "60", dn=[before, twin])
+    ok("同じ書類IDの2行: 書くのは1回", sets(db), [dn_key("sha256:FAKE-before")])
+    db.writes.clear()
+    run(db, "--days", "60", dn=[twin, before])
+    ok("同じ書類IDの2行: 並びが変わっても2回目は1件も書かない", db.writes, [])
+
+
 def main() -> int:
     print("=== 島の投げ銭を台帳と貯金箱に畳むところを、偽のデータで確かめる ===")
     print("（BigQuery にも Firestore にも1バイトも触りません）")
@@ -485,6 +620,7 @@ def main() -> int:
     case_unreadable()
     case_sql()
     case_box()
+    case_wide()
 
     print()
     if not PROBES:

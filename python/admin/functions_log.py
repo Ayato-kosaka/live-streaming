@@ -16,9 +16,16 @@ ARGS 例:
   {"name": "collectLiveChat", "hours": 24, "limit": 200}
   {"contains": "鍵"}                            本文で絞る
 
-**このリポジトリは公開で、Actions のログも誰でも読める。** 出るのは
-Functions が自分で書いた文なので、鍵や個人を書いていない限り安全だが、
-1行 300文字で切ってある。
+**このリポジトリは公開で、Actions のログも誰でも読める。**
+前は「出るのは Functions が自分で書いた文なので、鍵や個人を書いていない限り安全」
+として、1行ずつそのまま写していた。**その「限り」を守っているのは Functions の
+書き手で、ここではなかった。** Functions は視聴者さんのチャンネルIDを書く行を持っていて
+（`channel photo lookup failed` ほか）、Google アカウントのメールが混ざる行を
+足した日にも、そのまま公開のログへ写る形だった（決定の記録 0030）。
+
+いまは1行ずつ `logsafe.scrub()` に通す。公開の場では、メール・チャンネルID・
+ハンドル・どねIDをその場で指紋に置き換える（行は残す）。**伏せてから切る**——
+切ってから伏せると、切れ目にかかったメールの頭が形を外れて素通りする。
 """
 
 import json
@@ -30,13 +37,25 @@ from _fs import args, log
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from config import BQ_PROJECT_ID  # noqa: E402
+from logsafe import scrub  # noqa: E402
 
 API = "https://logging.googleapis.com/v2/entries:list"
 SCOPE = "https://www.googleapis.com/auth/logging.read"
 
 
+def line(e: dict) -> str:
+    """Cloud Logging の1件を、出す1行にする。**伏せてから切る。**"""
+    msg = e.get("textPayload")
+    if msg is None:
+        p = e.get("jsonPayload") or {}
+        msg = p.get("message") or json.dumps(p, ensure_ascii=False)
+    return "  %s  %s  %s" % (
+        e.get("timestamp", "")[:19], e.get("severity", ""), scrub(str(msg))[:300])
+
+
 def main() -> None:
+    from config import BQ_PROJECT_ID
+
     a = args()
     name = a.get("name", "collectLiveChat")
     hours = int(a.get("hours", 6))
@@ -70,7 +89,7 @@ def main() -> None:
     if res.status_code != 200:
         # 権限が無いのも「分かったこと」なので、隠さずそのまま出す
         log.error("Cloud Logging が %d を返しました", res.status_code)
-        log.error("%s", res.text[:500])
+        log.error("%s", scrub(res.text)[:500])
         raise SystemExit(2)
 
     entries = res.json().get("entries", [])
@@ -81,11 +100,8 @@ def main() -> None:
         return
 
     for e in reversed(entries):  # 古い順に読めるほうが追いやすい
-        msg = e.get("textPayload")
-        if msg is None:
-            p = e.get("jsonPayload") or {}
-            msg = p.get("message") or json.dumps(p, ensure_ascii=False)
-        log.info("  %s  %s  %s", e.get("timestamp", "")[:19], e.get("severity", ""), str(msg)[:300])
+        log.info("%s", line(e))
 
 
-main()
+if __name__ == "__main__":
+    main()

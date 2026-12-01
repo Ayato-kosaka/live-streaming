@@ -588,7 +588,11 @@ export async function apply(ctx, opts = {}) {
   const channel = opts.channel ?? process.env.ASCHAN ?? CHANNEL;
   const who = nochara ?
     { name: "@あやとグルメアプリ", channel: "UCnobodynobodynobody00" } :
-    { name: NAME, channel };
+    { name: opts.name ?? NAME, channel };
+  /* 公開の枝に置く絵を撮る道具は、実在の人の名前と顔を写さない（`tools/tip/tip_screens.mjs`）。
+     `null` を渡すと顔を出さない（無地・頭文字） */
+  const photo = opts.photo === undefined ? PHOTO : opts.photo;
+  const ytPhoto = opts.ytPhoto === undefined ? YT_PHOTO : opts.ytPhoto;
   const json = (r, body) =>
     r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
 
@@ -596,7 +600,7 @@ export async function apply(ctx, opts = {}) {
   await ctx.route(/identitytoolkit\.googleapis\.com/, (r) =>
     json(r, {
       users: [{
-        localId: UID, displayName: who.name, photoUrl: PHOTO, email: "a@example.com",
+        localId: UID, displayName: who.name, photoUrl: photo, email: "a@example.com",
         emailVerified: true, providerUserInfo: [], validSince: "0",
         lastLoginAt: "1600000000000", createdAt: "1600000000000",
       }],
@@ -676,8 +680,8 @@ export async function apply(ctx, opts = {}) {
         /* `channelPhoto` は毎晩 islandChannels から入れ直る顔で、**じぶんのことに
            出るのはこれだけ**（#226 のあと。止まった `photo` は使わない）。
            NOCHARA=1 のときは、まだ入っていない人として空にする。 */
-        uid: UID, name: who.name, channelId: who.channel, photo: PHOTO,
-        channelPhoto: YT_PHOTO,
+        uid: UID, name: who.name, channelId: who.channel, photo,
+        channelPhoto: ytPhoto,
         nickname: null, showName: true, showPhoto: true, admin,
       });
     }
@@ -1026,9 +1030,9 @@ export async function apply(ctx, opts = {}) {
         emailVerified: true,
         displayName: who.name,
         isAnonymous: false,
-        photoURL: PHOTO,
+        photoURL: photo,
         providerData: [
-          { providerId: "google.com", uid: "1", displayName: who.name, email: "a@example.com", phoneNumber: null, photoURL: PHOTO },
+          { providerId: "google.com", uid: "1", displayName: who.name, email: "a@example.com", phoneNumber: null, photoURL: photo },
         ],
         // 期限を先にしておくと、開いた瞬間に取り直しにいかない
         stsTokenManager: { refreshToken: "FAKE_REFRESH", accessToken: "FAKE_ACCESS", expirationTime: now + 3600000 },

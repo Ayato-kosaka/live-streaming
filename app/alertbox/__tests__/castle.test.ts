@@ -136,7 +136,7 @@ describe("castle.json", () => {
     expect(readCastleDef(null)).toBeNull();
     expect(readCastleDef({ ...RAW, pipo: {} })).toBeNull();
     expect(readCastleDef({ ...RAW, light: { bottom: 10, top: 20 } })).toBeNull();
-    expect(readCastleDef({ ...RAW, coin: undefined })).toBeNull();
+    expect(readCastleDef({ ...RAW, pipo: { ...RAW.pipo, treatIn: undefined } })).toBeNull();
     const { yawn: _drop, ...poses } = RAW.pipo.poses;
     expect(readCastleDef({ ...RAW, pipo: { ...RAW.pipo, poses } })).toBeNull();
     expect(readCastleDef({ ...RAW, pipo: { ...RAW.pipo, peeks: [] } })).toBeNull();

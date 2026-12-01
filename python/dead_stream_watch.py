@@ -250,6 +250,9 @@ PAGES: dict[str, str] = {
     "sofia-xmas.ts": "ソフィアのクリスマスマーケットに行ってきたの記事（/travel/bulgaria/sofia/xmas）の、一言と場面のリンク",
     "sofia-hotspring.ts": "ソフィアの温泉の蛇口で温泉水を飲んできたの記事（/travel/bulgaria/sofia/hotspring）の、一言と場面のリンク",
     "sofia-nevsky.ts": "ソフィアのアレクサンドル・ネフスキー大聖堂に行ってきたの記事（/travel/bulgaria/sofia/nevsky）の、一言と場面のリンク",
+    "sofia-mekitsa.ts": "ソフィアで揚げパンのメキツァを食べてきたの記事（/travel/bulgaria/sofia/mekitsa）の、一言と場面のリンク",
+    "sofia-biryani.ts": "ソフィアの宿の共同キッチンでビリヤニを作ってきたの記事（/travel/bulgaria/sofia/biryani）の、一言と場面のリンク",
+    "sofia-xmas-hotwine.ts": "ソフィアで、ブルガリア最大のクリスマスマーケットに行ってきたの記事（/travel/bulgaria/sofia/xmas-hotwine）の、一言と場面のリンク",
     "skopje-panpan.ts": "スコピエでバゲットを探して、パン屋パンパンへ行ってきたの記事（/travel/north-macedonia/skopje/panpan）の、一言と場面のリンク",
     "skopje-debar-maalo.ts": "スコピエのおしゃれ地区デバル・マーロを歩いてきたの記事（/travel/north-macedonia/skopje/debar-maalo）の、一言と場面のリンク",
     "skopje-clement.ts": "スコピエの聖クリメント・オフリド大聖堂に行ってきたの記事（/travel/north-macedonia/skopje/clement）の、一言と場面のリンク",
@@ -274,8 +277,6 @@ PAGES: dict[str, str] = {
     "sofia-yogurt.ts": "ソフィアで本場のヨーグルトを探してきたの記事（/travel/bulgaria/sofia/yogurt）の、一言と場面のリンク",
     # 国の面の「この国であったこと」に添える1〜2行（焼くのは `python/stream_digest.py`）
     "streamDigest.ts": "配信1本の1〜2行（/travel/<国> の「この国であったこと」）",
-    # 企画の面（面の印。`content/legends/<企画>.ts`。焼くのは `python/legend_book_bake.py`。#1404）
-    "india-street-food.ts": "インド屋台飯100食の面（/legends/india-street-food）の、決まりに添えた本人の一言の場面のリンク",
 }
 
 # **島が1件ずつ選んで押し出している面。ここの死にリンクは重い。**
@@ -291,10 +292,9 @@ PAGES: dict[str, str] = {
 FRONT = ("projects.ts", "countries.ts", "recipes.ts", "apps.ts", "voices.ts",
          "countryStats.ts", "nordic.ts", "north-macedonia-skopje.ts", "albania-tirana.ts", "armenia-yerevan.ts", "bulgaria-sofia-went.ts",
          "skopje-prices.ts", "sofia-prices.ts", "skopje-matka.ts", "skopje-vodno.ts", "skopje-kale.ts", "sofia-yogurt.ts",
-         "sofia-xmas.ts", "sofia-banitsa.ts", "sofia-hotspring.ts", "sofia-nevsky.ts",
+         "sofia-xmas.ts", "sofia-banitsa.ts", "sofia-hotspring.ts", "sofia-nevsky.ts", "sofia-mekitsa.ts", "sofia-biryani.ts", "sofia-xmas-hotwine.ts",
          "skopje-oldtown.ts", "skopje-kosmos.ts", "skopje-square.ts", "skopje-panpan.ts", "skopje-clement.ts", "skopje-debar-maalo.ts", "tirana-walk.ts", "tirana-sufllaqe.ts", "tirana-mosque.ts", "tirana-gjelltore.ts", "tirana-airport.ts", "tirana-hostel.ts", "yerevan-sevan.ts", "yerevan-bus.ts", "yerevan-lake.ts",
-         "yerevan-cascade.ts", "yerevan-memorial.ts", "yerevan-bakery.ts", "yerevan-market.ts",
-         "india-street-food.ts")
+         "yerevan-cascade.ts", "yerevan-memorial.ts", "yerevan-bakery.ts", "yerevan-market.ts")
 # `months.ts` は一覧の側。その月の配信を**ぜんぶ**並べる面なので、1本が
 # 見られなくなっても隣に生きた配信が並んでいる（`chapterStreams.ts` と同じ形）。
 # ただし「いちばん集まった日」の1枚だけは1件を選んで押し出しているので、
@@ -371,6 +371,56 @@ def _wait_cool() -> None:
         if left <= 0:
             return
         time.sleep(min(left, 5.0))
+
+
+def _cool_left() -> float:
+    """全員で休む刻限まで、あと何秒か。休んでいなければ 0。"""
+    with _cool_lock:
+        return max(0.0, _cool_until - time.monotonic())
+
+
+# **測る側ぜんたいの締め切り**（`time.monotonic()` の刻限。0 なら締め切り無し）。
+#
+# 1本ずつの口には上限がある（oembed 20秒・2段目 30秒）。**上限が無かったのは
+# 全体のほう**だった。締め出し（429 / UNPLAYABLE）を受けるたびに全員で休む秒数を
+# 倍にしていくので、締め出しが解けない晩は**1本あたり 8回 × 最大10分**を
+# 2本ずつ回すことになり、2026-11-21〜26 の4晩は 155分、11-28 は 45分たっても
+# 返らず、うしろの焼き直し（`build_shorts` ほか）がぜんぶ待たされた（#1464）。
+#
+# **締め切りを過ぎたら、当てに行かずに `BLIND`（測れなかった）を返す。**
+# `OK` にも `GONE` にも畳まないので、取り置きも覚えも書き換わらず、
+# 呼ぶ側は「測れませんでした」（終了コード 2）で終わる。
+_deadline = 0.0
+# 締め切りで諦めた1本があったか。**休み明けを先読みして諦めた晩は、
+# 時計の上ではまだ締め切り前**なので、刻限だけ見ても書き分けられない
+_cut = False
+
+
+def set_deadline(seconds: float) -> None:
+    """今から `seconds` 秒で締め切る。0 以下なら締め切りを外す。"""
+    global _deadline, _cut
+    _deadline = time.monotonic() + seconds if seconds > 0 else 0.0
+    _cut = False
+
+
+def _late(wait: float = 0.0) -> bool:
+    """いま（または `wait` 秒待ったあと）締め切りを過ぎているか。"""
+    return bool(_deadline) and time.monotonic() + wait >= _deadline
+
+
+def timed_out() -> bool:
+    """締め切りで諦めた1本があったか。要約に「時間切れ」と書き分けるため。"""
+    return _cut or _late()
+
+
+LATE = "締め切りを過ぎたので当てていない"
+
+
+def _give_up(vid: str, last: str) -> Probe:
+    """締め切りで諦める。**`OK` にも `GONE` にも畳まない。**"""
+    global _cut
+    _cut = True
+    return Probe(vid, BLIND, f"{last} / {LATE}" if last else LATE)
 
 
 OEMBED = "https://www.youtube.com/oembed?url=https%3A//www.youtube.com/watch%3Fv%3D{}&format=json"
@@ -457,6 +507,8 @@ def probe_oembed(vid: str, timeout: float = 20.0, tries: int = 3) -> Probe:
     """
     last = ""
     for _ in range(tries):
+        if _late():
+            return _give_up(vid, last)
         try:
             req = urllib.request.Request(OEMBED.format(vid), headers={"User-Agent": "island-watch"})
             with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -607,6 +659,10 @@ def probe_play(vid: str, timeout: float = 30.0, tries: int = PLAY_TRIES) -> Prob
     """
     last = ""
     for i in range(tries):
+        # **休み明けが締め切りより後なら、休まずに諦める。** 休んでから気づくと、
+        # 最大10分ぶん締め切りを踏み越える
+        if _late(_cool_left() + PLAY_GAP * 2):
+            return _give_up(vid, last)
         _wait_cool()  # 箱ごと締め出されているあいだは、誰も当てに行かない
         time.sleep(PLAY_GAP * random.random() * 2)  # 同時に出発したぶんをばらす
         try:

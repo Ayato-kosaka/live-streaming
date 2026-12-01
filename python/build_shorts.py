@@ -18,6 +18,7 @@
   3. 題名は一覧の `accessibilityText`（「〜, 1,234回視聴 - ショート動画を再生」）から取る。
      **1本ずつ開かなくていい**ので、ここでは YouTube を叩かない
   4. **公開日だけは一覧に入っていない。** 視聴ページの HTML を1本ずつ開く。
+     視聴ページが sorry（429）に飛ばされたら、ショートの頁（`/shorts/<id>`）を開く（#1453）。
      叩くのは**手元にまだ無いものだけ**なので、毎晩の追加ぶんは0〜数本
 
 **加減する。** 視聴ページは連打すると reCAPTCHA の頁が返る（実際に踏んだ）。
@@ -260,18 +261,53 @@ def fetch_list() -> list[tuple[str, str]] | None:
     return out
 
 
-def fetch_date(vid: str) -> str | None:
-    """視聴ページから公開日（YYYY-MM-DD）を拾う。取れなければ None。
+# 公開日を拾いに行く頁。**上から順に、取れたところで止める。**
+#
+# 視聴ページ（`/watch`）だけだと、YouTube が `google.com/sorry`（429 の reCAPTCHA）へ
+# 飛ばす晩に**1本も取れない。** 2026-11-30 に出したホットワインの `dNvL9UKYIZY` は
+# 2回の焼き直しで2回とも 0.4秒で「取れず」になり、記事に出なかった（#1453）。
+# この箱で同じ id を開くと `/watch` は 302 → sorry の 429、`/shorts/<id>` は 200 で
+# `"publishDate":{"simpleText":"2026/11/30"}` を持っていた。ショートの頁は
+# 視聴ページと別の扱いで、片方が止められても、もう片方は開くことがある。
+DATE_PAGES = (
+    "https://www.youtube.com/watch?v={}",
+    "https://www.youtube.com/shorts/{}",
+)
 
-    **取れない回がある。** 連打すると reCAPTCHA の頁（3.8KB）が返るし、
-    同じ URL でも日付の入っていない HTML が返る回がある。
-    """
-    _, html = curl([f"https://www.youtube.com/watch?v={vid}"])
+
+def date_in(html: str) -> str | None:
+    """頁の HTML から公開日（YYYY-MM-DD）を拾う。無ければ None。**叩かない。**"""
     m = re.search(r'"publishDate":\{"simpleText":"(\d{4})/(\d{2})/(\d{2})"', html)
     if m:
         return "-".join(m.groups())
     m = re.search(r'"publishDate":"(\d{4})-(\d{2})-(\d{2})', html)
     return "-".join(m.groups()) if m else None
+
+
+def fetch_date(vid: str, get=None) -> tuple[str | None, list[str]]:
+    """公開日（YYYY-MM-DD）と、開いた頁ごとの控え。取れなければ (None, 控え)。
+
+    **取れない回がある。** 連打すると reCAPTCHA の頁（3.8KB）が返るし、
+    同じ URL でも日付の入っていない HTML が返る回がある。だから頁を2つ持ち、
+    取れなかったときは**どの頁が何番で何バイトだったか**を返す（ログに出す）。
+    前は番号を捨てていて、「取れず」が sorry なのか形の変化なのか分からなかった。
+
+    `get` は見張り（`build_shorts_selftest.py`）が YouTube を叩かずに当てるための口。
+    """
+    real = get is None
+    get = get or (lambda url: curl([url]))
+    seen: list[str] = []
+    for i, page in enumerate(DATE_PAGES):
+        if i and real:
+            time.sleep(1.0)
+        url = page.format(vid)
+        code, html = get(url)
+        got = date_in(html)
+        if got:
+            return got, seen
+        kind = "sorry" if "google.com/sorry" in html or len(html) < 5000 else "日付なし"
+        seen.append(f"{url.split('/')[3].split('?')[0]} {code} {len(html)}B {kind}")
+    return None, seen
 
 
 # ---------------------------------------------------------------- 手元の表
@@ -451,12 +487,13 @@ def dates(gap: float = WATCH_GAP) -> int:
     print(f"公開日を取りにいきます: {len(todo)}本（1本 {gap:.0f}秒あけます）", flush=True)
     left = 0
     for v in todo:
-        got = fetch_date(v["id"])
+        got, seen = fetch_date(v["id"])
         if got:
             v["date"] = got
         else:
             left += 1
-        print(f"  {v['id']} {got or '取れず'}", flush=True)
+        why = f"（{' / '.join(seen)}）" if seen else ""
+        print(f"  {v['id']} {got or '取れず'}{why}", flush=True)
         save(src)
         time.sleep(gap)
     if left:

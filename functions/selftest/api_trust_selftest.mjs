@@ -176,6 +176,9 @@ const KNOWN_ROUTES = [
   "islandApi.ts method === 'POST' && path === '/roulette/doneru'",
   "islandApi.ts method === 'POST' && path === '/roulette/start'",
   "islandApi.ts method === 'POST' && path === '/roulette/yt-token'",
+  /* 応援所の道のりを数える(#1480。決定の記録 0028)。誰でも叩ける。
+     素性が入らないこと・知らない段の断りは `sticky_ask_selftest.mjs` */
+  "islandApi.ts method === 'POST' && path === '/steps'",
   "islandApi.ts method === 'POST' && path === '/stickies'",
   "islandApi.ts method === 'POST' && path === '/visit'",
   "islandApi.ts method === 'POST' && planVideos",
@@ -195,7 +198,9 @@ const KNOWN_ROUTES = [
   "publicPurge.ts q.method === 'GET'",
   /* 島で受ける投げ銭(#1405)。支払い画面はログインとチャンネルが要り、
      知らせは Stripe の署名で見分ける（あやとだけの口ではない）。
+     届いたかの確かめは払った本人だけ（よその人には 404。決定の記録 0023）。
      断りの試験は `tip_selftest.mjs` */
+  "tip.ts q.method === 'GET' && q.path === '/tip/status'",
   "tip.ts q.method === 'POST' && q.path === '/stripe/webhook'",
   "tip.ts q.method === 'POST' && q.path === '/tip/checkout'",
 ];
@@ -1037,6 +1042,18 @@ const CAPS = [
       }
     },
     c: {method: "GET", path: "/stickies", query: {seen: "1"},
+      token: "tok-ayato"},
+  },
+  {
+    /* 非公開の付箋（応援所の問い合わせ。#1480）。既読の棚と同じ窓で引く */
+    name: "`GET /stickies?private=1` の窓（3000）",
+    fill: () => {
+      for (let i = 0; i < 3000; i++) {
+        seed("islandNotes", `q${i}`, {theme: "tip", text: "に",
+          private: true, hidden: false, archived: false, createdAt: i});
+      }
+    },
+    c: {method: "GET", path: "/stickies", query: {private: "1"},
       token: "tok-ayato"},
   },
 ];

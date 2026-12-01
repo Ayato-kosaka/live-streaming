@@ -20,6 +20,19 @@ export const SITE = {
 };
 
 /**
+ * 島を運営している人の名前と、連絡を受ける宛先。**特商法の表記（`/tokushoho`）と
+ * プライバシーポリシー（`/privacy`）は、ここから引く。** 面に宛先を書き写さない
+ * （片方だけ古くなると、法の表記と問い合わせ先が食い違う）。
+ *
+ * 本名を出すのはあやとが了承した（#1405 Q5）。出してよい欄は 2026-11-28 にあやとが答えた（#1469）。
+ * 所在地と電話番号は持たない——請求があったときに開示する（`app/tokushoho/page.tsx`）。
+ */
+export const OPERATOR = {
+  name: "小坂彩人",
+  mail: "kosaka.ayato@gmail.com",
+} as const;
+
+/**
  * あやと本人のこと。**本人から聞いた事実だけを置く。推測で足さない。**
  *
  * 日付を3つ持っているのは、どれも別のものを数えるから。
@@ -114,10 +127,10 @@ export const LINKS: LinkItem[] = [
 
 /** サイトに出す数字の初期値。/island-api/state の stats で上書きされる。 */
 export const STATS_FALLBACK = {
-  streams: 853,
-  streamDays: 696,
-  comments: 168856,
-  people: 2467,
+  streams: 861,
+  streamDays: 704,
+  comments: 172239,
+  people: 2485,
   /* **歩いた国の数はここに置かない。**「焼き込みから数える」まで来ていたが、
      焼き込みでも足りなかった。この数は**日付で変わる**（旅程を今日で切って
      数える）のに、静的書き出しは焼いた日の数を固める。国境を越えた日の 00:00 から
@@ -138,5 +151,5 @@ export const STATS_FALLBACK = {
      料理が増えるたびに同じことが起きるので、出どころを1つにする。 */
   recipes: RECIPES.length,
   since: "2024-10-28",
-  updatedAt: "2026-11-23",
+  updatedAt: "2026-12-01",
 };

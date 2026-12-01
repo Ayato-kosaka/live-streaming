@@ -1,15 +1,20 @@
 /* =========================================================
-   あやとに投げ銭（/tip）
+   あやと配信の応援所（/tip）
    ---------------------------------------------------------
+   上から: 配送所の絵と題 → お届けまでの道のり（ピポが立つ）と「困ったときはこちら」→
+   案内鳥のひとこと（その紙で何をすればいいか）→ 紙 → あらまし（入っていない人）→ 安心の案内。
+
    面は紙1枚（`.panel.paper`）。押すもの・書くものだけが板（`docs/island-world.md` 2.1）。
    押せる合図は厚みだけ（`docs/island-design.md` 3-3）。押せないものは平ら。
 
    ボタンは島の先例を借りる（`docs/island-standards.md` 33.6）:
-     払う・たしかめる … `.bbtn`（島でいちばん押してほしいボタンの桃）
-     ログイン        … `.signin-go`
-     もう一回なげる  … `.blank-go`
-     メッセージの欄  … `.bin`（へこんでいる）
-   ここに書くのは、この面にしか無い形（額の欄・額のボタン・伝票）だけ。
+     払う・内容を確認する … `.bbtn`（島でいちばん押してほしいボタンの桃）
+     ログイン            … `.signin-go`
+     もう一回届ける      … `.blank-go`
+     メッセージの欄      … `.bin`（へこんでいる）
+   ここに書くのは、この面にしか無い形だけ。
+
+   **動きを減らす設定では、何も動かさない**（いちばん下。止まった形が、動きの終わりの形になるように書いてある）。
    ========================================================= */
 
 /* 紙の中の字の柱。紙の題（`h2`）は紙の上へはみ出す札なので、上を空ける */
@@ -51,44 +56,81 @@
 .tip-who span { min-width: 0; overflow-wrap: anywhere; }
 .tip-who b { color: var(--ink); }
 
-/* --- 額の欄。書く場所は「へこんでいる」（`.bin` と同じ言い方） --- */
+/* --- 数の欄。書く場所は「へこんでいる」（`.bin` と同じ言い方）。右に「消す」の板 --- */
 .tip-yen {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  padding: var(--sp-2) var(--sp-4);
+  padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-4);
   border: var(--bw-2) solid var(--frame);
   border-radius: var(--r-2);
   background: var(--paper-2);
   box-shadow: inset 0 3px 6px color-mix(in srgb, var(--frame-deep) 24%, transparent);
-  cursor: text;
 }
-.tip-yen > span {
-  flex: none;
-  font-size: 28px;
-  font-weight: 900;
-  color: var(--ink-2);
+/* 欄と単位。**ここを押しても欄に入る**（label。単位の字を押した指も欄へ） */
+.tip-yen-in {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: var(--sp-1);
+  min-width: 0;
+  cursor: text;
 }
 .tip-yen input {
   flex: 1;
   min-width: 0;
   width: 100%;
+  min-height: 48px;
   border: 0;
   background: none;
   font: inherit;
-  font-size: 34px;
+  /* 狭い幅では少し小さく（99,999,999 まで打っても、単位と「消す」を押し出さない） */
+  font-size: clamp(26px, 8vw, 34px);
   font-weight: 900;
   letter-spacing: 0.02em;
   color: var(--ink);
   padding: var(--sp-1) 0;
   font-variant-numeric: tabular-nums;
+  /* 数を単位（ちゅ～る）のすぐ左に寄せる（PC の広い欄で、数と単位が離れて別のものに見えないように） */
+  text-align: right;
 }
 .tip-yen input:focus { outline: none; }
+.tip-unit {
+  flex: none;
+  font-size: var(--fs-h3);
+  font-weight: 900;
+  color: var(--ink-2);
+}
 .tip-yen:focus-within { outline: 3px solid var(--accent-2); outline-offset: 3px; }
 .tip-yen[data-bad] { border-color: var(--accent-ink); }
 
-/* 額の下の1行。**背はいつも1行ぶん**（外れたときに字が替わるだけ） */
+/* 「消す」。押せるので厚み4px（額のボタンと同じ言い方）。**空のあいだは場所だけ取る**（出たり消えたりで欄が伸び縮みしない） */
+.tip-clear {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  min-width: 48px;
+  margin-bottom: var(--pop-d4);
+  padding: 0 var(--sp-3);
+  border: var(--bw-2) solid var(--frame-dark);
+  border-radius: var(--r-pill);
+  background: linear-gradient(var(--paper), var(--paper-2));
+  color: var(--ink);
+  font-size: var(--fs-body);
+  font-weight: 900;
+  box-shadow: 0 var(--pop-d4) 0 var(--frame-dark);
+  transition: transform 0.13s ease, box-shadow 0.13s ease;
+}
+.tip-clear:active { transform: translateY(4px); box-shadow: none; }
+.tip-clear[data-off] { visibility: hidden; }
+
+/* 欄の下の1行。**背はいつも1行ぶん**（字が替わるだけ）。外れたときは印「!」と字で言う（色だけで言わない） */
 .tip-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
   margin: var(--sp-2) 0 var(--sp-3);
   min-height: 1.8em;
   font-size: var(--fs-note);
@@ -96,9 +138,23 @@
   line-height: 1.8;
   color: var(--ink-2);
 }
-.tip-hint[data-bad] { color: var(--accent-ink); font-weight: 900; }
+.tip-hint[data-tone="bad"] { color: var(--accent-ink); font-weight: 900; }
+.tip-hint-mark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: var(--ink-2);
+  color: var(--paper);
+  font-size: var(--fs-note);
+  font-weight: 900;
+  line-height: 1;
+}
+.tip-hint[data-tone="bad"] .tip-hint-mark { background: var(--accent-ink); }
 
-/* --- 額のボタン。押すと額が入る。押せるので厚み4px（30px 台の札の厚み。3-3） --- */
+/* --- 額のボタン。押すと数が入る。押せるので厚み4px（30px 台の札の厚み。3-3） --- */
 .tip-presets {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -106,25 +162,36 @@
   padding-bottom: var(--pop-d4);
 }
 .tip-preset {
-  min-height: 48px;
-  padding: 0 var(--sp-1);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 56px;
+  padding: 2px var(--sp-1);
   border: var(--bw-2) solid var(--frame-dark);
-  border-radius: var(--r-pill);
+  border-radius: var(--r-2);
   background: linear-gradient(var(--paper), var(--paper-2));
   color: var(--ink);
-  font-size: var(--fs-body);
-  font-weight: 900;
+  line-height: 1.25;
   font-variant-numeric: tabular-nums;
   box-shadow: 0 var(--pop-d4) 0 var(--frame-dark);
   transition: transform 0.13s ease, box-shadow 0.13s ease;
 }
+.tip-preset b { font-size: var(--fs-h3); font-weight: 900; }
+.tip-preset small { font-size: var(--fs-min); font-weight: 700; color: var(--ink-2); }
 .tip-preset:active { transform: translateY(4px); box-shadow: none; }
-/* いま入っている額。**沈んだまま**にして言う（色を変えるのではなく、押した形） */
+/* いま入っている数。**沈んだまま＋左上の印**で言う（色だけで言わない） */
 .tip-preset[aria-pressed="true"] {
   transform: translateY(4px);
   box-shadow: none;
   background: color-mix(in srgb, var(--marker) 55%, var(--paper));
   border-color: var(--ink);
+}
+.tip-preset-on {
+  position: absolute;
+  top: 5px;
+  left: 7px;
+  color: var(--ink);
 }
 
 /* --- メッセージ --- */
@@ -155,7 +222,7 @@
   font-size: var(--fs-h3);
 }
 .tip-paper .err { margin: 0 0 var(--sp-2); }
-.tip-next {
+.panel .tip-next {
   /* 上のボタンは下へ厚みを持つ（`.bbtn` の側面）。字をその厚みに付けない */
   margin: calc(var(--sp-3) + var(--pop-d4)) 0 0;
   text-align: center;
@@ -212,8 +279,10 @@
   color: var(--ink);
   overflow-wrap: anywhere;
 }
+/* 届ける数と払う額。**払う額は、届ける数と同じ強さで言う**（最終確認の紙で読み飛ばされると困る字） */
+.tip-slip-count dd,
 .tip-slip-yen dd {
-  font-size: 30px;
+  font-size: clamp(22px, 6.4vw, 28px);
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
@@ -228,12 +297,726 @@
   text-decoration-skip-ink: none;
 }
 
-/* --- 届きました --- */
-.tip-say { margin: var(--sp-2) 0 var(--sp-4); }
-.tip-say .gsay-bubble { flex: 1; min-width: 0; }
+/* --- 支払いの画面から戻ってきた紙（確認しています／お届けしています／届きました／確かめられない／払われていない） ---
+   どの紙も同じ形: 配送の絵（背は決まっている）・字・下の押しどころの段。**字が替わっても下が跳ねないように、
+   字は2行ぶん、押しどころの段は押しどころが無い紙でも同じ背を取る**（いちばん背の高い「届きました」の2行ぶん。
+   `docs/island-standards.md` 33.4） */
+/* `.panel p` より強く書く（弱いと字の大きさと行の背が `.panel p` に戻り、2行ぶんの背が取れていなかった） */
+.panel.paper > .tip-done-say {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: var(--sp-3) 0 var(--sp-4);
+  min-height: calc(2 * 1.6em);
+  font-size: clamp(17px, 4.6vw, 21px);
+  font-weight: 900;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--ink);
+}
+.tip-done[data-view="unknown"] .tip-done-say,
+.tip-done[data-view="notpaid"] .tip-done-say { color: var(--accent-ink); }
+
+/* 配送の絵。**止まった形が最後の場面**（動きは前から足すだけ。`animation-fill-mode: backwards`）。
+   絵の大きさは背に合わせた割合で決める（狭い幅でも、鳥とピポが重ならない） */
+.tip-trip {
+  position: relative;
+  height: clamp(150px, 34vw, 196px);
+  margin: 0 calc(-1 * var(--pp-x));
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 30% 40% at 18% 30%, rgba(255, 255, 255, 0.75), transparent 70%),
+    radial-gradient(ellipse 22% 26% at 78% 22%, rgba(255, 255, 255, 0.6), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--sea-shelf) 52%, var(--paper)) 0%, color-mix(in srgb, var(--sea-shelf) 22%, var(--paper)) 100%);
+}
+.tip-trip img { position: absolute; width: auto; display: block; }
+.tt-ground {
+  position: absolute;
+  left: -4%; right: -4%; bottom: -18%;
+  height: 40%;
+  border-radius: 50% 50% 0 0 / 60% 60% 0 0;
+  background: linear-gradient(180deg, var(--grass2-hi) 0%, var(--grass) 60%, var(--grass-lo) 100%);
+}
+.tt-ground::after {
+  /* 鳥からピポへの小道 */
+  content: "";
+  position: absolute;
+  left: 14%; right: 14%; top: 22%;
+  height: 22%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sand) 80%, var(--grass2-hi));
+}
+.tip-trip .tt-bird { height: 64%; bottom: 8%; left: 8%; }
+.tip-trip .tt-pipo { height: 52%; bottom: 8%; right: 12%; }
+.tip-trip .tt-parcel { height: 30%; bottom: 8%; left: 36%; }
+/* お届けしています: 詰める（はじめの0.9秒）→ 抱えて真ん中へ飛んで、そこでゆっくり揺れる */
+.tt-pack { opacity: 0; animation: ttHold 0.9s linear backwards; }
+.tip-trip .tt-fly { height: 56%; bottom: 30%; left: 34%; animation: ttLate 0.9s linear backwards, ttRise 0.6s ease-out 0.9s backwards, ttHover 2.4s ease-in-out 1.5s infinite; }
+/* 届きました: 飛んで来て（0.7秒）→ ピポの前に降りて渡す → ピポが抱える（0.6秒）→ 喜ぶ（跳ねて止まる） */
+.tip-trip .tt-fly-in { height: 56%; bottom: 30%; left: 34%; opacity: 0; animation: ttFlyIn 0.7s ease-out backwards; }
+.tip-trip .tt-deliver { left: 36%; opacity: 0; animation: ttMid 1.3s linear backwards; }
+.tip-trip .tt-done-bird { left: 26%; animation: ttLate 1.3s linear backwards; }
+.tip-trip .tt-done-parcel { height: 30%; bottom: 8%; left: auto; right: calc(12% + 62px); animation: ttLate 1.3s linear backwards, ttPop 0.3s ease-out 1.3s backwards; }
+.tt-sit-out { opacity: 0; animation: ttHold 0.7s linear backwards; }
+.tt-hug { opacity: 0; animation: ttMid 1.3s linear backwards; }
+.tt-cheer { animation: ttLate 1.3s linear backwards, ttHop 0.42s ease-out 1.3s 2; }
+/* 確認しています: 受け付けで、ゆっくり揺れて待つ */
+.tt-bob { animation: ttBob 2.4s ease-in-out infinite; }
+
+@keyframes ttHold { from, to { opacity: 1; } }
+@keyframes ttLate { from, to { opacity: 0; } }
+@keyframes ttMid { 0%, 53% { opacity: 0; } 54%, 100% { opacity: 1; } }
+@keyframes ttPop { from { opacity: 0; transform: translateY(6px) scale(0.94); } to { opacity: 1; transform: none; } }
+@keyframes ttRise { from { transform: translate(-70%, 30%) scale(0.9); } to { transform: none; } }
+@keyframes ttFlyIn { from { opacity: 1; transform: translate(-80%, 10%); } to { opacity: 1; transform: translate(10%, 36%); } }
+@keyframes ttHover { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes ttBob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-3px) rotate(1deg); } }
+@keyframes ttHop { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-12px); } }
+
+/* 押しどころの段。どの紙も「板のボタン1つ＋字のリンク1つ」の背 */
 .tip-done-go {
   display: grid;
   justify-items: center;
+  align-content: start;
   gap: var(--sp-1);
+  min-height: calc(48px + var(--sp-1) + var(--sp-1) + 48px);
 }
 .tip-done-go .blank-go { margin-top: 0; }
+.tip-done-go .blank-go:disabled { color: var(--ink-2); transform: none; box-shadow: var(--pop); }
+/* 答えを待つあいだの薄い板。上はボタン、下はリンクの字の形
+   （`.wait` の「最後の1本は 62%」より強く当てる。PC の幅で、字の形が紙いっぱいに伸びていた） */
+.tip-done .tip-done-go .wait.tip-go-wait { justify-items: center; gap: var(--sp-1); margin: 0; width: 100%; }
+.tip-done .tip-done-go .wait.tip-go-wait > span:first-child { --wait-h: 48px; width: min(100%, 11em); }
+.tip-done .tip-done-go .wait.tip-go-wait > span:last-child { --wait-h: 14px; width: 5.5em; margin-top: calc(var(--sp-1) + 17px); }
+
+/* =========================================================
+   配送所の絵と題
+   ========================================================= */
+.tip-hero {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-1);
+  margin: 0 0 var(--sp-4);
+  text-align: center;
+}
+.tip-hero-art { width: min(84%, 380px); height: auto; aspect-ratio: 803 / 464; }
+.tip-hero .phead { margin: 0; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+.tip-hero .phead > * { grid-column: 1; }
+@media (min-width: 720px) {
+  .tip-hero { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); align-items: center; justify-items: start; gap: var(--sp-5); text-align: left; }
+  .tip-hero-art { width: 100%; }
+  .tip-hero .phead { justify-items: start; text-align: left; }
+}
+
+/* =========================================================
+   お届けまでの道のり。6つの印と、いまの印に立つピポ
+   ---------------------------------------------------------
+   済んだ印はチェック、いまの印は太い字・蛍光ペン・ピポ、まだの印は番号。**色だけで言わない。**
+   字は印の真下にそろえる（「メッセージ」は列より少し広いが、両どなりは短い字なので重ならない）
+   ========================================================= */
+.tip-top { margin: 0 0 var(--sp-5); }
+.tip-route { position: relative; padding-top: 46px; }
+.tip-route ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* 印をつなぐ小道。まだのところは点線、ピポのいる所までは実線 */
+.tip-route ol::before,
+.tip-route ol::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: calc(50% / var(--n));
+  height: 5px;
+  border-radius: 3px;
+}
+.tip-route ol::before {
+  right: calc(50% / var(--n));
+  background: repeating-linear-gradient(90deg, var(--frame) 0 8px, transparent 8px 14px);
+}
+.tip-route ol::after {
+  width: calc(var(--at) * 100% / var(--n));
+  background: var(--frame-dark);
+  transition: width 0.6s ease-in-out;
+}
+.tip-route li { position: relative; z-index: 1; display: grid; justify-items: center; gap: 5px; min-width: 0; }
+.tr-dot {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  border: 2.5px solid var(--frame-dark);
+  background: var(--paper);
+  color: var(--ink-2);
+  font-size: var(--fs-note);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.tip-route li[data-st="done"] .tr-dot { background: var(--frame-dark); color: var(--paper); }
+.tip-route li[data-st="now"] .tr-dot {
+  background: var(--accent-deep);
+  border-color: color-mix(in srgb, var(--accent-deep) 60%, var(--ink));
+  color: var(--paper);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.tr-label {
+  font-size: var(--fs-note);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink-2);
+  white-space: nowrap;
+  letter-spacing: 0;
+}
+.tip-route li[data-st="now"] .tr-label {
+  color: var(--ink);
+  font-weight: 900;
+  text-decoration: underline;
+  text-decoration-color: var(--marker);
+  text-decoration-thickness: 0.5em;
+  text-underline-offset: -0.25em;
+  text-decoration-skip-ink: none;
+}
+/* ピポ。いまの印の上に立つ。印が替わると歩いて行く（左へ戻るときは左を向く） */
+.tr-pipo {
+  position: absolute;
+  top: 0;
+  left: calc((var(--at) + 0.5) * 100% / var(--n));
+  width: 44px;
+  height: 46px;
+  margin-left: -22px;
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  pointer-events: none;
+  transition: left 0.6s ease-in-out;
+}
+.tr-pipo img { height: 44px; width: auto; }
+.tr-pipo[data-dir="back"] img { transform: scaleX(-1); }
+.tr-pipo[data-pose="walk"] img { animation: trWalk 0.2s ease-in-out infinite alternate; }
+.tr-pipo[data-hop="a"] img { animation: trHopA 0.36s ease-out; }
+.tr-pipo[data-hop="b"] img { animation: trHopB 0.36s ease-out; }
+@keyframes trWalk { from { translate: 0 0; } to { translate: 0 -3px; } }
+@keyframes trHopA { 0%, 100% { translate: 0 0; } 45% { translate: 0 -9px; } }
+@keyframes trHopB { 0%, 100% { translate: 0 0; } 45% { translate: 0 -9px; } }
+
+/* 道のりの下の1行と「困ったときはこちら」。狭い幅では2段に折れる */
+.tip-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-3);
+  margin-top: var(--sp-3);
+  padding-bottom: var(--pop-d2);
+}
+.tip-left-n { font-size: var(--fs-note); font-weight: 700; line-height: 1.6; color: var(--ink-2); }
+.tip-left-n b { color: var(--ink); font-weight: 900; }
+/* 「困ったときはこちら」。押せるので厚み4px。背は島の押しどころの下限 48px（`docs/island-design.md` 3章。
+   44px だった日は、5つの幅のどの段でも当たりが 44.5px で割れていた。#1480 の全画面の確かめ） */
+.tip-helpgo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  margin-left: auto;
+  padding: 0 var(--sp-4) 0 var(--sp-3);
+  border: var(--bw-2) solid var(--frame-dark);
+  border-radius: var(--r-pill);
+  background: linear-gradient(var(--paper), var(--paper-2));
+  color: var(--ink);
+  font-size: var(--fs-body);
+  font-weight: 900;
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-dark);
+  transition: transform 0.13s ease, box-shadow 0.13s ease;
+}
+.tip-helpgo:active { transform: translateY(4px); box-shadow: none; }
+
+/* =========================================================
+   案内鳥のひとこと。名札つきの吹き出し（押せないので厚みは無い）
+   ========================================================= */
+.tip-guide {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-1);
+  margin: 0 0 var(--sp-6);
+}
+.tip-guide-bird { flex: none; width: 62px; height: auto; margin-bottom: -2px; animation: tgNod 0.5s ease-out; }
+.tip-guide-say {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  margin-left: 10px;
+  padding: calc(var(--sp-3) + 8px) var(--sp-4) var(--sp-3);
+  border: var(--bw-2) solid var(--frame);
+  border-top-color: color-mix(in srgb, var(--frame) 72%, var(--paper));
+  border-radius: var(--r-3);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 4px var(--pg-rim), var(--pg-drop-s);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.75;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.tip-guide-say::before,
+.tip-guide-say::after {
+  content: "";
+  position: absolute;
+  left: -13px;
+  bottom: 16px;
+  border: 7px solid transparent;
+  border-right-color: var(--frame);
+}
+.tip-guide-say::after { left: -7px; border-right-color: var(--paper); }
+.tip-guide-say p { margin: 0; }
+.tip-guide-say p + p { margin-top: var(--sp-1); }
+/* 名札（どう森の、吹き出しの左上の名前の札） */
+.tip-guide-name {
+  position: absolute;
+  top: -15px;
+  left: 18px;
+  padding: 2px 12px;
+  border-radius: var(--r-pill);
+  background: color-mix(in srgb, var(--frame) 70%, var(--paper));
+  color: var(--ink);
+  font-size: var(--fs-note);
+  font-weight: 900;
+  letter-spacing: var(--ls-body);
+  transform: rotate(-3deg);
+}
+.tip-guide-do { list-style: none; margin: var(--sp-1) 0 0; padding: 0; display: grid; gap: 2px; }
+/* 狭い幅では、案内鳥は吹き出しのふちの上に立つ（横に並べると吹き出しが細くなって、1行が「ま／す！」で折れた）。
+   吹き出しは幅いっぱいになり、名札は鳥のとなり */
+@media (max-width: 719.98px) {
+  .tip-guide { display: block; position: relative; padding-top: 40px; }
+  .tip-guide-bird { position: absolute; top: 0; left: 12px; z-index: 1; width: 56px; margin: 0; }
+  .tip-guide-say { margin-left: 0; padding-top: calc(var(--sp-3) + 10px); }
+  .tip-guide-say::before,
+  .tip-guide-say::after { display: none; }
+  .tip-guide-name { left: 74px; }
+}
+@keyframes tgNod { 0% { transform: rotate(0); } 40% { transform: rotate(-6deg) translateY(2px); } 100% { transform: rotate(0); } }
+
+/* =========================================================
+   金額とメッセージの紙
+   ========================================================= */
+/* 1・2 の札。紙の罫の見出しに、番号の丸を足す（丸数字の字は見出しの印に使わない。`docs/island-design.md` 1章） */
+.panel.paper > h3.tip-part { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--sp-2); text-decoration: none; color: var(--ink); line-height: 1.6; }
+.panel.paper > h3.tip-part small { font-size: var(--fs-note); font-weight: 700; color: var(--ink-2); }
+.tip-num {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--frame-dark);
+  color: var(--paper);
+  font-size: var(--fs-note);
+  font-weight: 900;
+}
+.tip-yen-treat { flex: none; width: 44px; height: auto; align-self: center; }
+.panel .tip-next-form { margin: 0 0 var(--sp-1); }
+/* 紙の中の段落は柱の幅（`--read-col`）で止まって左に寄る。真ん中にそろえる行は、紙の幅いっぱいにする */
+.panel .tip-next,
+.panel .tip-bar-sum,
+.panel .tip-slip-more,
+.panel.paper > .tip-done-say { max-width: none; }
+
+/* 金額と「内容を確認する」の帯。紙が見えているあいだは画面の下に貼り付く。
+   スマホの文字の板が出たら、板の上に持ち上げる（`--tip-kb`。`components/tip/kb.ts`） */
+.tip-bar {
+  position: sticky;
+  bottom: var(--tip-kb, 0px);
+  z-index: 5;
+  margin: var(--sp-2) calc(-1 * var(--pp-x)) calc(-1 * var(--sp-5));
+  padding: var(--sp-2) var(--pp-x) calc(var(--sp-3) + var(--pop-d4) + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--pg-rule);
+  border-radius: 0 0 var(--r-0) var(--r-0);
+  background: color-mix(in srgb, var(--paper) 94%, var(--paper-2));
+  box-shadow: 0 -6px 12px -8px color-mix(in srgb, var(--frame-deep) 45%, transparent);
+}
+.tip-bar .tip-go { margin-top: var(--sp-1); }
+.panel .tip-bar-sum {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 var(--sp-1);
+  margin: 0;
+  min-height: 1.7em;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--ink-2);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.tip-bar-sum b { font-size: var(--fs-h3); font-weight: 900; color: var(--ink); }
+.tip-bar-sum[data-tone="bad"] { color: var(--accent-ink); font-weight: 900; }
+.tip-bar-sum[data-tone="bad"] .tip-hint-mark { background: var(--accent-ink); }
+
+/* 断られたときの1行。字の頭に印「!」（色だけで言わない） */
+.tip-err { display: flex; align-items: baseline; gap: var(--sp-1); }
+.tip-err::before {
+  content: "!";
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.4em;
+  height: 1.4em;
+  border-radius: 50%;
+  background: var(--accent-ink);
+  color: var(--paper);
+  font-size: var(--fs-note);
+  line-height: 1;
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   最終確認の伝票の、この面だけの行
+   ========================================================= */
+.tip-check { position: relative; }
+/* 荷物の絵は、紙の上ふちの右（札の反対側）に乗せる。伝票の中に置くと、狭い幅で「1,000ちゅ／～る」と折れた */
+.tip-slip-art {
+  position: absolute;
+  top: -30px;
+  right: calc(var(--pp-x) - 4px);
+  width: 62px;
+  height: auto;
+  pointer-events: none;
+}
+.tip-slip-what dd,
+.tip-slip-how dd,
+.tip-slip-who dd { font-weight: 700; }
+.tip-slip-no dd { text-decoration: none; }
+.tip-slip-no dd > span:first-child {
+  text-decoration: underline;
+  text-decoration-color: var(--marker);
+  text-decoration-thickness: 0.45em;
+  text-underline-offset: -0.2em;
+  text-decoration-skip-ink: none;
+}
+.tip-slip-but { display: block; margin-top: var(--sp-1); font-size: var(--fs-note); font-weight: 700; line-height: 1.7; color: var(--ink-2); }
+.panel .tip-slip-more { margin: calc(-1 * var(--sp-3)) 0 var(--sp-3); text-align: right; font-size: var(--fs-note); font-weight: 700; }
+.tip-slip-more a { display: inline-flex; align-items: center; min-height: 48px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+
+/* =========================================================
+   あらまし（入っていない人）
+   ========================================================= */
+.tip-about-art { position: relative; height: 112px; margin: 0 0 var(--sp-2); }
+.tip-about-art img { position: absolute; height: auto; }
+.ta-bird { left: 14%; bottom: 16px; width: 132px; }
+.ta-pipo { right: 18%; bottom: 0; width: 78px; }
+.tip-flow { margin: 0 0 var(--sp-4); padding: 0; list-style: none; counter-reset: tf; display: grid; gap: var(--sp-3); }
+.tip-flow li {
+  counter-increment: tf;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  column-gap: var(--sp-2);
+  align-items: baseline;
+}
+.tip-flow li::before {
+  content: counter(tf);
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--frame-dark);
+  color: var(--paper);
+  font-size: var(--fs-note);
+  font-weight: 900;
+  align-self: start;
+}
+.tip-flow b { font-size: var(--fs-body); font-weight: 900; color: var(--ink); line-height: 1.7; }
+.tip-flow span { font-size: var(--fs-note); font-weight: 700; color: var(--ink-2); line-height: 1.7; }
+.tip-facts { margin: 0; padding: var(--sp-1) var(--sp-3); border: 1.5px dashed var(--rule); border-radius: var(--r-1); }
+.tip-facts > div {
+  display: grid;
+  grid-template-columns: 5.5em minmax(0, 1fr);
+  gap: var(--sp-2);
+  align-items: baseline;
+  padding: var(--sp-2) 0;
+  border-top: 1px solid color-mix(in srgb, var(--rule) 60%, transparent);
+}
+.tip-facts > div:first-child { border-top: 0; }
+.tip-facts dt { font-size: var(--fs-note); font-weight: 700; color: var(--ink-2); }
+.tip-facts dd { margin: 0; font-size: var(--fs-body); font-weight: 800; color: var(--ink); line-height: 1.7; overflow-wrap: anywhere; }
+.tip-facts-wait { display: block; width: 9em; height: 1.2em; border-radius: 6px; background: var(--paper-2); }
+
+/* =========================================================
+   安心の案内（押せない。点線の枠）
+   ========================================================= */
+.tip-safe {
+  margin: 0 0 var(--sp-5);
+  padding: var(--sp-3) var(--sp-4) var(--sp-1);
+  border: 2px dashed var(--rule);
+  border-radius: var(--r-1);
+  background: color-mix(in srgb, var(--paper) 80%, transparent);
+}
+.tip-safe h2 { margin: 0 0 var(--sp-2); font-size: var(--fs-h3); font-weight: 900; line-height: 1.5; color: var(--ink); }
+.tip-safe ul { margin: 0; padding: 0 0 0 1.2em; display: grid; gap: var(--sp-1); }
+.tip-safe li { font-size: var(--fs-note); font-weight: 700; line-height: 1.8; color: var(--ink-2); }
+.tip-safe-go { display: flex; flex-wrap: wrap; gap: 0 var(--sp-4); margin: var(--sp-1) 0 0; font-size: var(--fs-note); font-weight: 800; }
+.tip-safe-go a { display: inline-flex; align-items: center; min-height: 48px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+
+/* =========================================================
+   困ったときはこちら（紙の上に開く1枚。スマホは下から、PC は真ん中）
+   ========================================================= */
+html:has(dialog.tip-help[open]) { overflow: hidden; }
+.tip-help {
+  width: min(100% - 16px, 640px);
+  max-width: none;
+  max-height: min(92dvh, 900px);
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-2) var(--r-2) 0 0;
+  background: none;
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+@media (min-width: 720px) { .tip-help { margin: auto; border-radius: var(--r-2); } }
+.tip-help::backdrop { background: color-mix(in srgb, var(--ink) 48%, transparent); }
+.th-paper {
+  padding: var(--sp-4) var(--sp-4) calc(var(--sp-5) + env(safe-area-inset-bottom, 0px));
+  background: var(--paper);
+  border: 1px solid var(--pg-rule);
+  border-radius: inherit;
+}
+.th-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin: calc(-1 * var(--sp-4)) calc(-1 * var(--sp-4)) var(--sp-2);
+  padding: var(--sp-3) var(--sp-4) calc(var(--sp-2) + var(--pop-d2));
+  background: var(--paper);
+  border-bottom: 1px solid var(--pg-rule);
+  border-radius: var(--r-2) var(--r-2) 0 0;
+}
+.th-head h2 { margin: 0; font-size: clamp(18px, 4.8vw, 22px); font-weight: 900; letter-spacing: var(--ls-head); }
+.th-x {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding: 0 var(--sp-3);
+  border: var(--bw-2) solid var(--frame-dark);
+  border-radius: var(--r-pill);
+  background: linear-gradient(var(--paper), var(--paper-2));
+  color: var(--ink);
+  font-size: var(--fs-body);
+  font-weight: 900;
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-dark);
+}
+.th-x:active { transform: translateY(4px); box-shadow: none; }
+.th-where { margin: 0 0 var(--sp-2); font-size: var(--fs-note); font-weight: 700; color: var(--ink-2); }
+.th-where b { color: var(--ink); }
+.tip-help h3 {
+  margin: var(--sp-4) 0 var(--sp-2);
+  font-size: var(--fs-h3);
+  font-weight: 900;
+  color: var(--marker-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--marker);
+  text-decoration-thickness: 1.05em;
+  text-underline-offset: -0.72em;
+  text-decoration-skip-ink: none;
+  line-height: 2;
+}
+.th-list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-2); }
+.th-one,
+.th-cat { border: 1.5px solid color-mix(in srgb, var(--rule) 70%, transparent); border-radius: var(--r-1); background: color-mix(in srgb, var(--paper) 70%, #fff); }
+.th-cat { margin-bottom: var(--sp-2); }
+.th-cat > .th-list { padding: 0 var(--sp-2) var(--sp-2); }
+.th-one > summary,
+.th-cat > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 48px;
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-body);
+  font-weight: 900;
+  line-height: 1.6;
+  cursor: pointer;
+  list-style: none;
+}
+.th-one > summary::-webkit-details-marker,
+.th-cat > summary::-webkit-details-marker { display: none; }
+.th-one > summary::after,
+.th-cat > summary::after {
+  content: "";
+  flex: none;
+  margin-left: auto;
+  width: 9px;
+  height: 9px;
+  border-right: 3px solid var(--ink-2);
+  border-bottom: 3px solid var(--ink-2);
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform 0.15s ease;
+}
+.th-one[open] > summary::after,
+.th-cat[open] > summary::after { transform: rotate(-135deg) translate(-2px, -2px); }
+.th-cat > summary small { margin-left: auto; font-size: var(--fs-note); font-weight: 700; color: var(--ink-2); }
+/* 件数は右はしの印のとなりに寄せる（印にも margin-left: auto があると、空きを2つで分けて件数が真ん中に浮く） */
+.th-cat > summary::after { margin-left: var(--sp-2); }
+.th-body { padding: 0 var(--sp-3) var(--sp-3); font-size: var(--fs-body); font-weight: 700; line-height: 1.8; color: var(--ink); }
+.th-body p { margin: 0 0 var(--sp-2); }
+.th-steps { margin: 0 0 var(--sp-2); }
+.th-steps ol { margin: 0; padding-left: 1.4em; }
+.th-dev { display: inline-block; margin-bottom: 2px; padding: 0 8px; border-radius: var(--r-pill); background: var(--paper-2); font-size: var(--fs-note); }
+.th-go { display: flex; flex-direction: column; align-items: flex-start; }
+.th-go a { display: inline-flex; align-items: center; gap: 4px; min-height: 48px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; font-size: var(--fs-note); font-weight: 800; }
+.th-wait > span { --wait-h: 48px; }
+.th-doors { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--sp-2) var(--sp-3); padding-bottom: var(--pop-d4); }
+.th-door {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 60px;
+  padding: var(--sp-2) var(--sp-3);
+  border: var(--bw-2) solid var(--frame-dark);
+  border-radius: var(--r-2);
+  background: linear-gradient(var(--paper), var(--paper-2));
+  color: var(--ink);
+  box-shadow: 0 var(--pop-d4) 0 var(--frame-dark);
+}
+.th-door b { font-size: var(--fs-body); font-weight: 900; }
+.th-door small { font-size: var(--fs-note); font-weight: 700; color: var(--ink-2); }
+/* まだ押せない入口は平ら（厚みが無い＝押せない）。枠は点線 */
+.th-door:disabled { box-shadow: none; transform: translateY(var(--pop-d4)); border-style: dashed; border-color: var(--rule); background: var(--paper-out); }
+.tip-help .tip-safe { margin: var(--sp-4) 0 var(--sp-3); }
+/* 動画で見る（端末別。#1480）。いちばん上に畳んで置く。**押すまで読まない**（`TipHowto.tsx`）。
+   見出しの形は件の箱と同じ。端末の札は押しどころ（48px・厚み）で、選んでいる1つは押しこんだ形（金額のボタンと同じ） */
+.th-howto { margin: 0 0 var(--sp-2); border: 1.5px solid color-mix(in srgb, var(--rule) 70%, transparent); border-radius: var(--r-1); background: color-mix(in srgb, var(--paper) 70%, #fff); }
+.th-howto > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--sp-1);
+  min-height: 48px;
+  padding: var(--sp-2) calc(var(--sp-3) + 18px) var(--sp-2) var(--sp-3);
+  position: relative;
+  font-size: var(--fs-body);
+  font-weight: 900;
+  line-height: 1.6;
+  cursor: pointer;
+  list-style: none;
+}
+.th-howto > summary::-webkit-details-marker { display: none; }
+.th-howto > summary small { font-size: var(--fs-note); font-weight: 700; color: var(--ink-2); }
+.th-howto > summary::after {
+  content: "";
+  position: absolute;
+  right: var(--sp-3);
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -6px;
+  border-right: 3px solid var(--ink-2);
+  border-bottom: 3px solid var(--ink-2);
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+}
+.th-howto[open] > summary::after { transform: rotate(-135deg); margin-top: -2px; }
+.th-howto-body { padding: 0 var(--sp-3) var(--sp-3); }
+.th-howto-devs { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0 0 var(--sp-3); padding-bottom: 4px; }
+.th-howto-dev {
+  min-height: 48px;
+  padding: 0 var(--sp-3);
+  border: var(--bw-2) solid var(--frame-dark);
+  border-radius: var(--r-pill);
+  background: linear-gradient(var(--paper), var(--paper-2));
+  color: var(--ink);
+  font-size: var(--fs-body);
+  font-weight: 900;
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-dark);
+}
+.th-howto-dev:active { transform: translateY(var(--pop-d2)); box-shadow: none; }
+.th-howto-dev[aria-pressed="true"] {
+  transform: translateY(var(--pop-d2));
+  box-shadow: none;
+  background: color-mix(in srgb, var(--marker) 55%, var(--paper));
+  border-color: var(--ink);
+}
+/* 縦長の動画が紙より高くならないように、背で抑えて真ん中に置く（比は width・height の属性から） */
+.th-howto-video {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(68dvh, 640px);
+  margin: 0 auto;
+  border-radius: var(--r-1);
+  background: #1c2127;
+}
+.th-howto-note { margin: var(--sp-2) 0 0; font-size: var(--fs-note); font-weight: 700; color: var(--ink-2); text-align: center; }
+.th-back { width: 100%; justify-content: center; }
+/* 呼び名の断り（安心の案内の箱の下に小さく1行） */
+.tip-name-note { margin: calc(-1 * var(--sp-3)) 0 var(--sp-5); font-size: var(--fs-min); font-weight: 700; line-height: 1.7; color: var(--ink-2); text-align: center; }
+/* 聞く欄の目印（近づいたら聞く欄を取りに行く。`TipFrame` の `TipAskSlot`）。見えないが、交わりを数えられる背を持つ */
+.tip-ask-slot { position: relative; }
+.tip-ask-mark { height: 1px; }
+/* Tab の人の入口。**焦点が来たときだけ見える**（指とマウスの人には近づけば欄が出るので、見せない・押させない）。
+   見えないあいだも読み上げには残す。焦点が来たら、ふつうの押しどころの形と厚みで出る */
+.tip-ask-open {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.tip-ask-open:focus {
+  position: static;
+  opacity: 1;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin: 0 0 var(--sp-5);
+  padding: var(--sp-2) var(--sp-4);
+  border: var(--bw-2) solid var(--frame-dark);
+  border-radius: var(--r-2);
+  background: linear-gradient(var(--paper), var(--paper-2));
+  color: var(--ink);
+  font-size: var(--fs-body);
+  font-weight: 900;
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-dark);
+}
+
+/* =========================================================
+   お休み
+   ========================================================= */
+.tip-closed { text-align: center; }
+.tip-closed-art { display: block; width: 92px; height: auto; margin: 0 auto var(--sp-2); }
+
+/* =========================================================
+   動きを減らす設定。**面の中は何も動かさない**（止まった形が、どれも最後の場面）。
+   島じゅうの決め（`tokens.css`。動きを一瞬で終わらせる）より強く、動き自体を外す。
+   「困ったときはこちら」の1枚も面の中に置いてあるので、ここで止まる。
+   守れているかは `site/selftest/tipback_selftest.mjs`（この塊が在るか）と `tools/tip/tip_screens.mjs`（動いている数が0か）
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+  .tip-page *,
+  .tip-page *::before,
+  .tip-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

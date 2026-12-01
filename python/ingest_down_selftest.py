@@ -6,7 +6,7 @@
 資格情報もネットワークも要らない（`ingest_down.py` が外に出る口は
 `read_note(db)` と `Gh` の3つだけなので、そこを偽物に差し替える）。
 
-確かめるのは12:
+確かめるのは15:
 
   1. 通っている → 落ちた で issue が **1本**開く（セッション切れは**その晩に**）
   2. **落ちたまま2晩**でも issue は**増えない**。同じ晩に2回走っても
@@ -22,6 +22,11 @@
  10. **0件が返っても落ちない**（ラベルがまだ無い晩＝いまの本番の状態）
  11. **1晩の失敗では開かない。2晩で開く**（`STALE_DAYS` の境目）
  12. **札が無い晩・未来の日付・見たことのない結果**で、勝手に開かない
+ 13. **あやとを呼ぶのはセッション切れのときだけ**（呼ぶのは変わり目の1回）
+ 14. **開き直しても書き換えても、待ちの札を揃える**（セッション切れ＝`待ち-あやと`／
+     何日も＝`待ち-システム`。逆側は外す・ほかの札は消さない・足す外すの口だけ・
+     裏返った札は毎晩戻さない）
+ 15. **本文: 取り直すのは運営、あやとに頼むのは時刻の1行だけ**（「あやとだけ」を残さない）
 
 ## 11 と 12 が、この確かめの本体
 
@@ -61,6 +66,7 @@ Actions の中で、公開のログに積まれるのはそのときの字だか
 import importlib.util
 import io
 import os
+import re
 import sys
 import urllib.error
 
@@ -215,12 +221,20 @@ class FakeGh:
         self.created = 0    # POST（立てた回数）
         self.patched = 0    # PATCH（書き換えた回数）
         self.commented = 0  # コメント（**あやとを呼んだ回数**）
+        self.labeled = 0    # 札を足した回数
+        self.unlabeled = 0  # 札を外した回数
+        # PATCH に `labels` を載せた回数。**載せたら置き換え**になって、
+        # 人が足した札まで落ちる。足す・外すの口だけを使っているかを見る
+        self.replaced = 0
         self.pings: list = []
         self._next = 1
 
     def list_issues(self, label: str) -> list:
         self.gets += 1
-        return [dict(i) for i in self.issues if label in i["labels"]]
+        # **札は GitHub が返す形（`{"name": …}`）で返す。** 名前だけで返すと、
+        # 本物の形を読み損ねる書き方でも通ってしまう
+        return [dict(i, labels=[{"name": n} for n in i["labels"]])
+                for i in self.issues if label in i["labels"]]
 
     def create(self, title: str, text: str, label: str, wait: str = "") -> dict:
         self.created += 1
@@ -237,13 +251,36 @@ class FakeGh:
 
     def patch(self, number: int, payload: dict) -> dict:
         self.patched += 1
+        if "labels" in payload:
+            self.replaced += 1
         for i in self.issues:
             if i["number"] == number:
                 if "body" in payload:
                     i["body"] = payload["body"]
                 if "state" in payload:
                     i["state"] = payload["state"]
+                if "labels" in payload:
+                    i["labels"] = list(payload["labels"])
                 return dict(i)
+        raise KeyError(number)
+
+    def add_labels(self, number: int, names: list) -> list:
+        self.labeled += 1
+        for i in self.issues:
+            if i["number"] == number:
+                for n in names:
+                    if n not in i["labels"]:
+                        i["labels"].append(n)
+                return list(i["labels"])
+        raise KeyError(number)
+
+    def remove_label(self, number: int, name: str) -> None:
+        self.unlabeled += 1
+        for i in self.issues:
+            if i["number"] == number:
+                if name in i["labels"]:
+                    i["labels"].remove(name)
+                return None
         raise KeyError(number)
 
     # ---- 数えるための覗き口
@@ -282,6 +319,12 @@ class Gh403:
 
     def comment(self, *a, **k):
         raise AssertionError("読めていないのに呼びにいった")
+
+    def add_labels(self, *a, **k):
+        raise AssertionError("読めていないのに札を足しにいった")
+
+    def remove_label(self, *a, **k):
+        raise AssertionError("読めていないのに札を外しにいった")
 
 
 # 偽の資格。**ログに出ない形のものを置く**（出たら 6 で拾われる）
@@ -356,8 +399,8 @@ def case1_open():
     ck("立てた回数", gh.created == 1, gh.created)
     ck("開いている issue の本数", len(gh.opened()) == 1, len(gh.opened()))
     b = gh.issues[0]["body"]
-    ck("本文に「入れ直すまで戻りません」が入っている",
-       "入れ直すまで戻りません" in b, "入っている")
+    ck("本文に「取り直すまで戻りません」が入っている",
+       "取り直すまで戻りません" in b, "入っている")
     ck("本文に貼り替える先が入っている", "DONERU_COOKIE" in b, "入っている")
     ck("本文に手順書の場所が入っている", "docs/island-db.md" in b, "入っている")
     ck("本文に見えない印が入っている", ingest_down.MARK in b, "入っている")
@@ -697,8 +740,9 @@ def case6_grep():
 def case13_mention():
     """**あやとを呼ぶのは「セッション切れ」のときだけ。**
 
-    cookie を入れ直せるのはあやとだけで、待っても直らない。
-    一方「何日も入っていない」ほうは、こちらが流し直せば入ることがある。
+    セッション切れは待っても直らず、取り直しの途中であやとがスマホの数字を
+    1つ押す手が要る。一方「何日も入っていない」ほうは、運営が流し直せば
+    入ることがある。
     **そこに毎晩メンションを付けると、そのうち誰も読まなくなる。**
     """
     print("\n[13] あやとを呼ぶところ")
@@ -748,6 +792,196 @@ def case13_mention():
        "効いている")
 
 
+def seeded(state: str, labels: list, prev: dict) -> FakeGh:
+    """**issue が1本だけ在る**偽の GitHub。`prev` は前の晩の見立て（本文を作る元）。"""
+    gh = FakeGh()
+    gh.issues.append({"number": 7, "title": ingest_down.TITLE,
+                      "body": ingest_down.body(prev), "state": state,
+                      "labels": list(labels)})
+    gh._next = 8
+    return gh
+
+
+def case14_labels():
+    """**開き直しても書き換えても、待ちの札を揃える。**
+
+    2026-11-18 に開き直された1本は、待ちの札が1枚も無いまま12日放っておかれた
+    （棚卸しもセッションの頭も札で引く）。札を付けていたのが `create` だけだった。
+    """
+    print("\n[14] 開き直し・書き換えでも、待ちの札を揃える")
+    W_A, W_S = ticket_labels.WAIT_AYATO, ticket_labels.WAIT_US
+    L = ingest_down.LABEL
+    old_exp = look(note("2026-09-10", "session_expired"))
+    old_stale = look(note("2026-09-10", "error"))
+
+    # (a) **いまの本番の形。** 閉じていた1本が、札なしのまま開き直る（セッション切れ）
+    gh = seeded("closed", [L], old_exp)
+    r = night(gh, N_EXP2)
+    labs = gh.issues[0]["labels"]
+    ck("(a) 札なし・閉じていた → 開き直した", r["action"] == "reopen", r["action"])
+    ck("(a) セッション切れなら「待ち-あやと」が付く", W_A in labs, labs)
+    ck("(a) 「待ち-システム」は付かない", W_S not in labs, labs)
+    ck("(a) 札は足す口から（PATCH の置き換えを使わない）",
+       gh.labeled == 1 and gh.replaced == 0, (gh.labeled, gh.replaced))
+    ck("(a) 開き直した回はあやとを1回呼ぶ", gh.commented == 1, gh.commented)
+    ck("(a) 呼ぶ字は、時刻を1行頼んでいる",
+       bool(gh.pings) and "時刻を1行" in gh.pings[0]
+       and ticket_labels.mention_live(gh.pings[0]), gh.pings[:1])
+
+    # (b) 同じ形で、何日も入っていないほう
+    gh = seeded("closed", [L], old_stale)
+    r = night(gh, N_3DAY)
+    labs = gh.issues[0]["labels"]
+    ck("(b) 札なし・閉じていた → 開き直した", r["action"] == "reopen", r["action"])
+    ck("(b) 何日も入っていないなら「待ち-システム」が付く", W_S in labs, labs)
+    ck("(b) 「待ち-あやと」は付かない", W_A not in labs, labs)
+    ck("(b) あやとは呼ばない", gh.commented == 0, gh.commented)
+
+    # (c) 逆側の札が残っていたら外す。**ほかの札は消さない**
+    gh = seeded("closed", [L, W_S, "整備"], old_stale)
+    night(gh, N_EXP2)
+    labs = gh.issues[0]["labels"]
+    ck("(c) 逆側（待ち-システム）を外して、待ち-あやと を足す",
+       W_A in labs and W_S not in labs, labs)
+    ck("(c) ほかの札（ingest-down・整備）は残る",
+       L in labs and "整備" in labs, labs)
+    ck("(c) 外したのは1枚だけ", gh.unlabeled == 1, gh.unlabeled)
+    ck("(c) PATCH の置き換えを使っていない", gh.replaced == 0, gh.replaced)
+
+    # (d) 開いたまま札が無い1本（2026-11-18 からの本番の形）。日数が動いて書き換わる晩
+    gh = seeded("open", [L], old_exp)
+    r = night(gh, N_EXP2)
+    labs = gh.issues[0]["labels"]
+    ck("(d) 開いていて札なし → 書き換えた", r["action"] == "update", r["action"])
+    ck("(d) 書き換えの晩にも「待ち-あやと」が付く", W_A in labs, labs)
+    ck("(d) 落ち方が同じなら、あやとはもう呼ばない", gh.commented == 0, gh.commented)
+    gh = seeded("open", [L], old_stale)
+    night(gh, N_3DAY)
+    labs = gh.issues[0]["labels"]
+    ck("(d) 何日も入っていないほうは「待ち-システム」が付く",
+       W_S in labs and W_A not in labs, labs)
+
+    # (e) 落ち方が変わった晩は、札も入れ替える
+    gh = seeded("open", [L, W_S], old_stale)
+    night(gh, N_EXP2)
+    labs = gh.issues[0]["labels"]
+    ck("(e) 何日も → セッション切れ: 待ち-あやと に入れ替わる",
+       W_A in labs and W_S not in labs, labs)
+    gh = seeded("open", [L, W_A], old_exp)
+    night(gh, N_3DAY)
+    labs = gh.issues[0]["labels"]
+    ck("(e) セッション切れ → 何日も: 待ち-システム に入れ替わる",
+       W_S in labs and W_A not in labs, labs)
+
+    # (f) **裏返った札は毎晩戻さない。** あやとが時刻を答えると、待ち-あやと は
+    #     ひとりでに 待ち-システム へ裏返る。その次の晩も切れたまま（日数だけ動く）
+    gh = seeded("open", [L, W_S], old_exp)
+    r = night(gh, N_EXP2)
+    labs = gh.issues[0]["labels"]
+    ck("(f) 本文は書き換えた", r["action"] == "update", r["action"])
+    ck("(f) 裏返った 待ち-システム はそのまま（待ち-あやと に戻さない）",
+       W_S in labs and W_A not in labs, labs)
+    ck("(f) 札の口を1回も叩いていない",
+       gh.labeled + gh.unlabeled == 0, (gh.labeled, gh.unlabeled))
+
+    # (g) 本文が同じ晩（noop）は、札にも触らない
+    was = (gh.labeled, gh.unlabeled, gh.patched)
+    r = night(gh, N_EXP2)
+    ck("(g) 同じ晩の2回目は何もしない",
+       r["action"] == "noop" and (gh.labeled, gh.unlabeled, gh.patched) == was,
+       (r["action"], gh.labeled, gh.unlabeled, gh.patched))
+
+    # (h) --apply なしでは札も書かない。**揃えるつもりだけはログに出る**
+    gh = seeded("closed", [L], old_exp)
+    r, said = said_while(lambda: night(gh, N_EXP2, apply=False))
+    ck("(h) 見るだけの晩は札を書かない",
+       gh.labeled + gh.unlabeled == 0 and W_A not in gh.issues[0]["labels"],
+       (gh.labeled, gh.unlabeled))
+    ck("(h) 揃えるつもりがログに出る", f"足す: {W_A}" in said, "出る")
+
+    # **対照。** 揃えるところを外すと、(a) の形で札が付かない
+    real = ingest_down.wait_change
+    ingest_down.wait_change = lambda *a, **k: ([], [])
+    try:
+        gh = seeded("closed", [L], old_exp)
+        night(gh, N_EXP2)
+    finally:
+        ingest_down.wait_change = real
+    ck("(対照) 揃えるところを外すと、開き直しても札が付かない",
+       W_A not in gh.issues[0]["labels"], gh.issues[0]["labels"])
+
+    # **対照。** 書き換えの晩も開き直しと同じに揃えると、(f) で裏返りを戻してしまう
+    def strict(what, labels, prev_body, needs_ayato):
+        return real("reopen" if what == "update" else what,
+                    labels, prev_body, needs_ayato)
+
+    ingest_down.wait_change = strict
+    try:
+        gh = seeded("open", [L, W_S], old_exp)
+        night(gh, N_EXP2)
+    finally:
+        ingest_down.wait_change = real
+    ck("(対照) 毎晩揃えると、裏返った札を 待ち-あやと に戻してしまう",
+       W_A in gh.issues[0]["labels"], gh.issues[0]["labels"])
+
+
+def case15_body():
+    """**本文: 取り直すのは運営。あやとに頼むのは時刻の1行だけ。**
+
+    2026-11 までの本文は「cookie を入れ直せるのはあやとだけ」と書いて、
+    DevTools の手順をあやとに渡していた。運営は EC2 の Chrome から取り直せる
+    （`/doneru-cookie`）。あやとの手が要るのは、スマホの数字を1つ押すところだけ
+    （`docs/island-standards.md` §18）。
+    """
+    print("\n[15] 本文: 取り直すのは運営、あやとに頼むのは時刻の1行")
+    exp = ingest_down.body(look(N_EXP2))
+    stale = ingest_down.body(look(N_3DAY))
+
+    for name, word in (
+        ("取り直すのは運営（あやと島案内鳥）", "運営（あやと島案内鳥）"),
+        ("EC2 の Chrome で", "EC2 の Chrome"),
+        ("あやとの手は数字を1つ押すところだけ", "数字を1つ押すところだけ"),
+        ("スマホを持てる時刻を1行頼む", "スマホを手に持てる時刻を1行ください"),
+        ("時刻の書きかた（いま）", "「いま」"),
+        ("時刻の書きかた（JST ◯時）", "「JST ◯時」"),
+        ("数字はこの issue に書く", "押す数字はこの issue に書きます"),
+        ("運営への一言は /doneru-cookie", "運営へ: `/doneru-cookie`"),
+        ("手元で入れ直す道は「急ぐとき」として残す",
+         "手元のブラウザで入れ直すとき（急ぐとき）"),
+        ("DevTools の手順が残っている", "DevTools > Application > Cookies"),
+        ("貼り替える先が残っている", "DONERU_COOKIE"),
+    ):
+        ck(f"セッション切れ — {name}", word in exp, "在る" if word in exp else "無い")
+
+    ck("セッション切れ — DevTools の手順は「急ぐとき」の下に在る",
+       -1 < exp.find("手元のブラウザで入れ直すとき") < exp.find("DevTools"),
+       "下に在る")
+    ck("セッション切れ — メンションは飛ぶ形で1つだけ",
+       ticket_labels.mention_live(exp) and exp.count(ticket_labels.HANDLE) == 1,
+       exp.count(ticket_labels.HANDLE))
+
+    ck("何日も — メンションを入れない", ticket_labels.HANDLE not in stale, "入れない")
+    ck("何日も — 運営に向けて書いている", "運営へ:" in stale, "運営へ")
+    ck("何日も — 流し直すのは運営", "流し直す" in stale, "流し直す")
+    ck("何日も — 入らなければ /doneru-cookie", "`/doneru-cookie`" in stale, "在る")
+    ck("何日も — あやとの手の手順（DevTools）を渡さない",
+       "DevTools" not in stale, "渡さない")
+
+    # **「あやとだけ」の言い方を、どちらの枝にも残さない**
+    for word in ("あやとだけ", "あやとにしか", "あやとしか", "あやただけ"):
+        ck(f"「{word}」が残っていない", word not in exp and word not in stale,
+           "残っていない")
+
+    # docstring の決め: **日付より細かいものは載せない**（札には時刻が入っている）
+    clock = re.compile(r"\d{1,2}:\d{2}")
+    ck("時刻（HH:MM）を載せない",
+       not clock.search(exp) and not clock.search(stale), "載せない")
+    ck("札の時刻は確かに時刻を持っている（上の 0 が素通りではない）",
+       bool(clock.search(str(N_EXP2))), "持っている")
+    # 視聴者さんにも見える場所なので、名乗りは「あやと島案内鳥」（§17）
+    ck("Claude と名乗らない", "Claude" not in exp + stale, "名乗らない")
+
+
 def main() -> int:
     # **毎晩これが走るのは Actions の中。** 公開のログに積まれるのはそのときの
     # 字なので、同じ条件で回して、その出力を 6 で数える
@@ -767,6 +1001,8 @@ def main() -> int:
     case9_forbidden()
     case10_empty()
     case13_mention()
+    case14_labels()
+    case15_body()
     print("\n[6の結果]")
     case6_grep()
 

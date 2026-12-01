@@ -219,7 +219,8 @@ export interface AlertboxReplay {
   /** サーバーの時刻（ミリ秒）。**同じ印は2回出さない** */
   seq: number;
   show?: {
-    kind: "superchat" | "donation";
+    /** `island` は島の投げ銭（額を呼び名で出す。決定の記録 0033・#1516）。知らない字はスパチャとして読む */
+    kind: "superchat" | "donation" | "island";
     yen: number;
     who: string;
     text: string;
@@ -256,7 +257,7 @@ export async function getAlertboxReplay(k: string): Promise<AlertboxReplay> {
   return {
     seq,
     show: {
-      kind: show.kind === "donation" ? "donation" : "superchat",
+      kind: show.kind === "donation" || show.kind === "island" ? show.kind : "superchat",
       yen,
       who: String(show.who ?? ""),
       text: String(show.text ?? ""),

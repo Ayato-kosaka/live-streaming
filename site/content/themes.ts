@@ -70,9 +70,15 @@ export type Theme = {
   /** 結んだ旅の1日（`content/nordic.ts` の日の slug。`chapter` と組で） */
   day?: string;
   /** 名前の鍵を持たない単発の面（種類の表の道の型そのもの） */
-  page?: "/goods" | "/goods/stickers" | "/updates";
+  page?: "/goods" | "/goods/stickers" | "/updates" | "/tip";
   /** 面の中の欄（`#` の先） */
   at?: string;
+  /**
+   * **絵を貼らせないお題。** 書く欄に絵の欄を出さず、口（`functions/src/askGuard.ts` の
+   * `NO_PIC_THEMES`）も断る。応援所の質問（`tip`）がこれで、画面写しにはメールや決済の番号が
+   * 写ったまま公開の板に出る（決定の記録 0027）。**口の表と同じ字**（`sticky_ask_selftest.mjs`）
+   */
+  noPic?: true;
   /** 書く欄の上に出す一行。**何を書けばいいか**だけを言う */
   lead: string;
   /** 書く欄の見本。実際に書けそうなものにする */
@@ -391,6 +397,18 @@ const THEME_ROWS: Omit<Theme, "href">[] = [
     placeholder: "例）3ヶ月で帰るはずが2年。よくここまで来たなと思う",
   },
   {
+    id: "india-street-food",
+    name: "インド屋台飯100食",
+    group: PLAN_GROUP,
+    project: "india-street-food",
+    /* #1404。あやと「視聴者さんは百食の表を見て、付箋で意見するぐらい」（企画書）・2026-11-29「これに付箋も追加して、導線繋げてください」。
+       2026-11-29「インドでこれ食べてじゃなくてインドでこれやってにして、食べてほしいものとか行ってほしい場所とか
+       やってほしいことあったら書いてもらうようにしたい」。見本の文の形が、そのまま集まるものの形になる
+       （`georgia-bye` の注）ので、見本は食べもの以外の「〜してほしい」で書く */
+    lead: "インドで食べてほしいもの・行ってほしい場所・やってほしいことを書いてください。",
+    placeholder: "例）アグラのタージ・マハルは、朝いちばんに行ってほしい",
+  },
+  {
     /* 10月の月末配信（2026-10-15）。**札が聞いている3つと、ここで集めるものを
        揃える**（`georgia-bye` と同じ決め）。札は「どの賞をやるか」「もう一度
        みんなで観たい回」「朝までをどう過ごすか」を聞いているので、
@@ -517,6 +535,27 @@ const THEME_ROWS: Omit<Theme, "href">[] = [
     placeholder: "例）島の住人の絵が入ったマグカップがほしい。朝いちばんに使うから、大きいの",
   },
   {
+    /* 応援所の使いかたの質問（#1480。決定の記録 0027）。PayPay の払いかた・ログインのしかた・
+       金額の変えかた・表示の意味を**公開の付箋で**聞いて、あやとの返事が溜まり、次の人も読める。
+       面は応援所の「困ったとき」（`components/live/TipHelp.tsx`。`id="help"`）。応援所の面がどの紙でもいちばん下に
+       組み込んだ（`components/tip/TipFrame.tsx` の `TipAskSlot`。#1478）ので、`at: "help"` で着く
+       （欄の無い `#` を指すと、押した人が面の頭に落ちる。`selftest/notedest_selftest.mjs` が部品の中まで錨を探して止める）。
+
+       **お金・アカウント・返金・メールアドレスの話は、ここに貼らせない。** 口がメールと電話番号を
+       断り（公開の付箋すべて）、画面が「あやとにだけ送る」（非公開の付箋）へ渡す。
+       **絵も貼らせない**（`noPic`）——画面写しには決済の番号やアカウントの名前が写る。
+
+       締め切らない。応援所が在るあいだ、使いかたの質問は来る。 */
+    id: "tip",
+    name: "応援所の使いかた",
+    group: OTHER_GROUP,
+    page: "/tip",
+    at: "help",
+    lead: "応援所の使いかたで、分からないこと。",
+    placeholder: "例）PayPay で払うとき、どこを押せばいい？",
+    noPic: true,
+  },
+  {
     /* **注文ではない字の置き場。** 本番のデータを見ると、企画の欄に出された
        3件のうち1件が「イラン旅から見てます」という長く見ている人の便りだった
        （2026-09-30）。注文でもサイトへの要望でもないので、`island` にも
@@ -605,6 +644,10 @@ export function isOpenTheme(t: Theme, now: Date | null): boolean {
      ソフィアあては書く側、先の日に焼けば畳みの側に移り、datebake が「焼いたまま」と読む
      （2026-11-20 に master の重い見張りが赤くなった）。板の先頭も、画面が出てからの時計で決まる */
   if (t.closesOn && now && (daysUntil(t.closesOn, now) ?? 1) <= 0) return false;
+  /* 企画あても同じ。画面が出る前に焼いた日で開けると、日の来ていない企画（インド屋台飯100食、2027-01-15）が
+     先の日に焼いた HTML では書く側から消え、焼く日で焼いた HTML が変わる（2026-11-29）。**画面が出る前は書く側に置かず、
+     画面が出てからの時計で開く**（終わった企画は今までどおり、どちらでも書けない） */
+  if (now === null && t.group === PLAN_GROUP && lastDayOf(t)) return false;
   return groupOf(t, now) !== PLAN_DONE_GROUP;
 }
 
@@ -634,7 +677,10 @@ export const openThemes = (now: Date | null): Theme[] =>
  * @return 締め切られているか。決め打ちしていない面はいつも false
  */
 export const shutDest = (fixed: Theme | undefined, now: Date | null): boolean =>
-  !!fixed && !isOpenTheme(fixed, now);
+  /* 日で閉じる宛先（企画あて・`closesOn`）は**画面が出てからの時計だけ**で閉じる。画面が出る前（`now` が null）に
+     焼いた日（`BUILT_AT`）で閉じると、焼く日で焼いた HTML が変わる（2026-11-29、企画あての宛先を初めて決め打ちした
+     `/legends/india-street-food` で datebake が「焼いたまま」と読んだ）。字で閉じた宛先（`closed`）は日に依らないので焼く */
+  !!fixed && (!!fixed.closed || (now !== null && !isOpenTheme(fixed, now)));
 
 /** id から1つ引く。知らない id は undefined。 */
 export const themeById = (id: string): Theme | undefined =>

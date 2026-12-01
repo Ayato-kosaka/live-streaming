@@ -9,7 +9,7 @@ import type { LegendBook } from "./types";
 export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
 {
  "slug": "india-street-food",
- "updated": "2026-11-23",
+ "updated": "2026-11-29",
  "meta": {
   "title": "インド屋台飯100食、食べるまで出られません【インド・スリランカ2027】",
   "description": "2027年1月15日ごろムンバイから入り、インドとスリランカで100食を食べ終わるまで出られない旅の企画。ビリヤニやチャイが街でどう変わるかを毎晩の配信で食べ比べる。食べるべき100品の値段と店も載せた。",
@@ -30,7 +30,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
   "regions": "地域ごとの料理の違い",
   "compare": "街ごとの食べ比べ",
   "dishes": "食べるべき100品",
-  "route": "回りかた",
+  "route": "回りかた（検討中）",
   "sights": "見ておきたい5か所",
   "tips": "屋台でお腹を壊さないコツ",
   "faq": "よくある質問"
@@ -53,14 +53,8 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
   "100食目を食べるまでインドとスリランカから出ない",
   "ガイドの100品は全部食べなくてよい"
  ],
- "quote": {
-  "text": "カレーって言葉じゃ足りひんのよ。",
-  "date": "2026-08-02",
-  "at": "0:25:30",
-  "v": "v1PRwv1CWO0",
-  "t": 1530,
-  "cite": "2026年8月2日の配信 0:25:30"
- },
+ "empty": "旅が始まったら、食べた順にここへ足していきます。",
+ "notes": "インドでこれやって",
  "words": [
   {
    "id": "dal",
@@ -76,7 +70,11 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "Wikipedia「Indian cuisine」",
      "url": "https://en.wikipedia.org/wiki/Indian_cuisine"
     }
-   ]
+   ],
+   "match": [
+    "ダル"
+   ],
+   "dish": "dal-makhani-kesar"
   },
   {
    "id": "biryani",
@@ -88,7 +86,11 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "Wikipedia「Biryani」",
      "url": "https://en.wikipedia.org/wiki/Biryani"
     }
-   ]
+   ],
+   "match": [
+    "ビリヤニ"
+   ],
+   "dish": "hyderabadi-biryani"
   },
   {
    "id": "mutton",
@@ -104,6 +106,9 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "Wikipedia「Indian cuisine」",
      "url": "https://en.wikipedia.org/wiki/Indian_cuisine"
     }
+   ],
+   "match": [
+    "マトン"
    ]
   },
   {
@@ -128,6 +133,9 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "Wikipedia「Chaat」",
      "url": "https://en.wikipedia.org/wiki/Chaat"
     }
+   ],
+   "match": [
+    "マサラ"
    ]
   },
   {
@@ -148,7 +156,11 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "Wikipedia「South Indian cuisine」",
      "url": "https://en.wikipedia.org/wiki/South_Indian_cuisine"
     }
-   ]
+   ],
+   "match": [
+    "ターリー"
+   ],
+   "dish": "gujarati-thali"
   },
   {
    "id": "roti-naan",
@@ -172,6 +184,10 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "Wikipedia「Indian cuisine」",
      "url": "https://en.wikipedia.org/wiki/Indian_cuisine"
     }
+   ],
+   "match": [
+    "ロティ",
+    "ナン"
    ]
   },
   {
@@ -192,7 +208,11 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "Wikipedia「Tamil cuisine」",
      "url": "https://en.wikipedia.org/wiki/Tamil_cuisine"
     }
-   ]
+   ],
+   "match": [
+    "ドーサ"
+   ],
+   "dish": "benne-masala-dosa"
   },
   {
    "id": "sambar",
@@ -208,6 +228,9 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "Wikipedia「Tamil cuisine」",
      "url": "https://en.wikipedia.org/wiki/Tamil_cuisine"
     }
+   ],
+   "match": [
+    "サンバル"
    ]
   },
   {
@@ -228,6 +251,9 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "Wikipedia「Bengali cuisine」",
      "url": "https://en.wikipedia.org/wiki/Bengali_cuisine"
     }
+   ],
+   "match": [
+    "パニール"
    ]
   },
   {
@@ -244,6 +270,9 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "Wikipedia「Rajasthani cuisine」",
      "url": "https://en.wikipedia.org/wiki/Rajasthani_cuisine"
     }
+   ],
+   "match": [
+    "ギー"
    ]
   },
   {
@@ -264,7 +293,11 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "hungrylankan.com",
      "url": "https://www.hungrylankan.com/recipes/sri-lankan-milk-tea/"
     }
-   ]
+   ],
+   "match": [
+    "チャイ"
+   ],
+   "dish": "bhaar-chai"
   },
   {
    "id": "lassi",
@@ -284,6 +317,167 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "timeout.com",
      "url": "https://www.timeout.com/india/restaurants/amritsar-food-guide"
     }
+   ],
+   "match": [
+    "ラッシー"
+   ],
+   "dish": "lassi-amritsar"
+  },
+  {
+   "id": "pav",
+   "name": "パオ",
+   "lead": "ポルトガル人が伝えた柔らかい小さなパン",
+   "body": "パオはムンバイの屋台で揚げものや煮込みを挟む、柔らかい小さなパン。16世紀にゴアへ来たポルトガル人が伝えたとされ、名前はポルトガル語のパン（pão）から来ている。いくつかがくっついた形で焼き、ちぎって使う。",
+   "src": [
+    {
+     "name": "Wikipedia「Pav」",
+     "url": "https://en.wikipedia.org/wiki/Pav"
+    }
+   ],
+   "match": [
+    "パオ"
+   ]
+  },
+  {
+   "id": "chutney",
+   "name": "チャツネ",
+   "lead": "料理の横に添える緑や茶色のたれ",
+   "body": "チャツネは香草・果物・豆・ココナッツなどをすりつぶしたり煮詰めたりした添えもの。屋台ではミントとコリアンダーの緑のチャツネと、タマリンドの甘酸っぱい茶色のチャツネが多い。南インドのドーサやイドリには、ココナッツのチャツネが付く。",
+   "src": [
+    {
+     "name": "Wikipedia「Chutney」",
+     "url": "https://en.wikipedia.org/wiki/Chutney"
+    }
+   ],
+   "match": [
+    "チャツネ"
+   ]
+  },
+  {
+   "id": "tamarind",
+   "name": "タマリンド",
+   "lead": "甘酸っぱい果肉を汁やたれに使う豆の実",
+   "body": "タマリンドはマメ科の木の実で、さやの中の茶色い果肉が甘酸っぱい。インドでは果肉を水に溶いて、サンバルやラッサムの酸味、パニプリの水、茶色いチャツネに使う。",
+   "src": [
+    {
+     "name": "Wikipedia「Tamarind」",
+     "url": "https://en.wikipedia.org/wiki/Tamarind"
+    }
+   ],
+   "match": [
+    "タマリンド"
+   ]
+  },
+  {
+   "id": "paratha",
+   "name": "パラータとパロッタ",
+   "lead": "油を塗って重ねて焼く平たいパン",
+   "body": "パラータは全粒粉の生地に油やギーを塗って折りたたみ、鉄板で焼く北インドのパン。じゃがいもなどを詰めることもある。パロッタはケーララとタミル・ナードゥで食べるパンで、精製した小麦粉の生地を薄くのばして渦に巻き、層にして焼く。",
+   "src": [
+    {
+     "name": "Wikipedia「Paratha」",
+     "url": "https://en.wikipedia.org/wiki/Paratha"
+    },
+    {
+     "name": "Wikipedia「Parotta」",
+     "url": "https://en.wikipedia.org/wiki/Parotta"
+    }
+   ],
+   "match": [
+    "パラータ",
+    "パロッタ"
+   ],
+   "dish": "paratha-old-delhi"
+  },
+  {
+   "id": "idli",
+   "name": "イドリ",
+   "lead": "米と豆の発酵生地を型で蒸した白い円盤",
+   "body": "イドリは米と黒いウラド豆を水に漬けてすりつぶし、一晩おいて発酵させた生地を、丸いくぼみの型で蒸したもの。南インドの朝ごはんで、サンバルやココナッツのチャツネを付けて食べる。",
+   "src": [
+    {
+     "name": "Wikipedia「Idli」",
+     "url": "https://en.wikipedia.org/wiki/Idli"
+    }
+   ],
+   "match": [
+    "イドリ"
+   ],
+   "dish": "murugan-idli"
+  },
+  {
+   "id": "tandoor",
+   "name": "タンドール",
+   "lead": "炭火で熱する粘土の筒の形の窯",
+   "body": "タンドールは粘土で作った筒の形の窯で、底で炭や薪を燃やす。ナンやクルチャは生地を内側の壁に貼り付けて焼き、肉は串に刺して中に吊るして焼く。パンジャーブで使われてきた窯で、1947年の分離のあとデリーに広まった。",
+   "src": [
+    {
+     "name": "Wikipedia「Tandoor」",
+     "url": "https://en.wikipedia.org/wiki/Tandoor"
+    }
+   ],
+   "match": [
+    "タンドール"
+   ]
+  },
+  {
+   "id": "basmati",
+   "name": "バスマティ",
+   "lead": "炊くと粒が長くのびる香りのよい米",
+   "body": "バスマティはインドとパキスタンで作る細長い米。炊くと粒がさらに長くのび、くっつかずにぱらりとする。北インドのビリヤニやプラオに使う。南インドには小粒の米で炊くビリヤニもある。",
+   "src": [
+    {
+     "name": "Wikipedia「Basmati」",
+     "url": "https://en.wikipedia.org/wiki/Basmati"
+    }
+   ],
+   "match": [
+    "バスマティ"
+   ]
+  },
+  {
+   "id": "curry-leaf",
+   "name": "カレーリーフ",
+   "lead": "南インドの料理に入る香りの強い木の葉",
+   "body": "カレーリーフはミカン科の木（オオバゲッキツ）の葉。油で熱して香りを出し、南インドとスリランカのサンバル、ラッサム、ココナッツの料理に入れる。カレー粉とは別のもの。",
+   "src": [
+    {
+     "name": "Wikipedia「Curry tree」",
+     "url": "https://en.wikipedia.org/wiki/Curry_tree"
+    }
+   ],
+   "match": [
+    "カレーリーフ"
+   ]
+  },
+  {
+   "id": "sev",
+   "name": "セヴ",
+   "lead": "ひよこ豆の粉で作る細くてカリカリの揚げ麺",
+   "body": "セヴはひよこ豆の粉の生地を、穴の空いた型から油に押し出して揚げた細い麺。カリカリしていて、ベルプリやチャートの上に山盛りにかける。",
+   "src": [
+    {
+     "name": "Wikipedia「Sev (food)」",
+     "url": "https://en.wikipedia.org/wiki/Sev_(food)"
+    }
+   ],
+   "match": [
+    "セヴ"
+   ]
+  },
+  {
+   "id": "rasam",
+   "name": "ラッサム",
+   "lead": "タマリンドと胡椒で煮た酸っぱくて辛い汁",
+   "body": "ラッサムはタマリンドの汁にトマト・黒胡椒・クミンなどを入れて煮た、さらりとした汁。南インドではご飯にかけて食べ、ミールスやサディヤではサンバルの次に出る。",
+   "src": [
+    {
+     "name": "Wikipedia「Rasam」",
+     "url": "https://en.wikipedia.org/wiki/Rasam"
+    }
+   ],
+   "match": [
+    "ラッサム"
    ]
   }
  ],
@@ -329,7 +523,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
     "goan-fish-thali",
     "pork-vindaloo"
    ],
-   "body": "ムンバイの屋台の柱は揚げものとパオ。パオはポルトガルが持ち込んだパンで、ゴアから広まった。グジャラートは菜食の人が多く、ダルにも砂糖を入れる。ゴアのカトリックの料理はヤシの酢で酸っぱくし、豚も使う。",
+   "body": "ムンバイの屋台は揚げものとパオが中心。パオはポルトガルが持ち込んだパンで、ゴアから広まった。グジャラートは菜食の人が多く、ダルにも砂糖を入れる。ゴアのカトリックの料理はヤシの酢で酸っぱくし、豚も使う。",
    "src": [
     {
      "name": "Wikipedia「Maharashtrian cuisine」",
@@ -443,6 +637,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
   {
    "id": "biryani",
    "title": "ビリヤニ6都市食べ比べ",
+   "what": "ビリヤニは、香辛料に漬けた肉と米を重ねて鍋ごと蒸す米の料理。",
    "lead": "米の粒と蒸しかたが街ごとに違う",
    "items": [
     {
@@ -504,6 +699,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
   {
    "id": "panipuri",
    "title": "ゴルガッパとプチュカとパニプリ",
+   "what": "ゴルガッパ・プチュカ・パニプリは、同じ揚げ玉の土地ごとの呼び名。空洞の玉に穴を開け、具と酸っぱい水を入れて一口で食べる。",
    "lead": "同じ一口でも皮と具と水が街で違う",
    "items": [
     {
@@ -529,7 +725,8 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
   {
    "id": "winter-foam",
    "title": "冬だけの牛乳の泡のお菓子めぐり",
-   "lead": "同じ菓子が3つの街で別の名前になる",
+   "what": "マライヨ・マッカン・マライ・ダウラット・キ・チャートは、冬の夜に牛乳を露に当てて泡立てる同じ菓子の、街ごとの呼び名。",
+   "lead": "器と香りとのせるものが街で違う",
    "items": [
     {
      "dish": "malaiyo",
@@ -562,6 +759,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
   {
    "id": "chai-coffee-tea",
    "title": "チャイとコーヒーと紅茶を飲み比べ",
+   "what": "チャイは紅茶を牛乳で煮出して砂糖で甘くした飲みもの。タミル・ナードゥではコーヒー、スリランカでは香辛料を入れない紅茶をよく飲む。",
    "lead": "器と淹れかたに街が出る毎日の一杯",
    "items": [
     {
@@ -611,7 +809,8 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
   {
    "id": "appam-hopper",
    "title": "アッパムとホッパーを味わおう",
-   "lead": "米粉とココナッツミルクの同じ生地",
+   "what": "アッパムとホッパーは、米粉とココナッツミルクの発酵生地を丸い鍋で焼く同じ料理の、ケーララとスリランカでの呼び名。",
+   "lead": "かけるものとのせるものが違う",
    "items": [
     {
      "dish": "appam-stew",
@@ -1469,7 +1668,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    },
    "rank": 2,
    "line": "コーチ",
-   "body": "米粉とココナッツを交互に筒に詰めて蒸した円柱（プットゥ）を、黒いひよこ豆のカレーで崩して食べる。バナナやパパドを混ぜる人もいる。",
+   "body": "米粉とココナッツを交互に筒に詰めて蒸した円柱（プットゥ）を、黒いひよこ豆のカレーで崩して食べる。バナナや豆の粉の薄いせんべいを混ぜる人もいる。",
    "facts": [
     {
      "label": "どこで",
@@ -1853,7 +2052,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    },
    "rank": 1,
    "line": "チェンナイ",
-   "body": "バナナの葉にご飯を盛り、サンバル、ラッサム、野菜のおかず3〜4品、ヨーグルト、パパド、漬けもの、甘いパヤサムを順に足してもらう。右手で混ぜて食べる。",
+   "body": "バナナの葉にご飯を盛り、サンバル、ラッサム、野菜のおかず3〜4品、ヨーグルト、豆の粉の薄いせんべい、漬けもの、甘いパヤサムを順に足してもらう。右手で混ぜて食べる。",
    "facts": [
     {
      "label": "どこで",
@@ -5101,6 +5300,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "lon": 79.854201
   }
  ],
+ "routeDraft": true,
  "sights": [
   {
    "id": "dabbawala",
@@ -5385,6 +5585,6 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    ]
   }
  ],
- "hash": "5df52afb22fb"
+ "hash": "06106dd9ff77"
 }
 /* ここまで */;

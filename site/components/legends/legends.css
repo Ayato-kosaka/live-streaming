@@ -12,11 +12,13 @@
  */
 
 .gb {
-  --lb-north: #f2c98a;
-  --lb-west: #f4b3a0;
-  --lb-east: #b8d8a8;
-  --lb-south: #f6dd8c;
-  --lb-srilanka: #a9d3d9;
+  /* 地域の色は地図（`public/legends/<企画>/map.webp`）の札と同じ（`.claude/skills/chatgpt-image/legend/<企画>.json` の `map.regions.<地域>.tag`）。
+     地図は北＝小麦・西＝落花生・東＝からし・南＝バナナの葉・スリランカ＝赤米の色で描いてあるので、カードと札を地図に合わせる */
+  --lb-north: #f5dea5;
+  --lb-west: #deba96;
+  --lb-east: #eed46e;
+  --lb-south: #c4e2aa;
+  --lb-srilanka: #eeaa9b;
   /* 牛肉の札（窓の中だけ。豚・酒と同じ大きさ） */
   --gb-beef: #8a4b2a;
 }
@@ -74,10 +76,6 @@
 .lb-rules { display: grid; gap: var(--sp-2); margin: 0 0 var(--sp-3); padding: 0 0 0 1.6em; font-size: 15px; line-height: 1.7; }
 .lb-rules li::marker { color: var(--gb-c); font-weight: 900; }
 
-.lb-quote { margin: 0; padding: var(--sp-3); border-radius: var(--r-1); background: var(--gb-c-lo); }
-.lb-quote blockquote { margin: 0; font-size: 18px; font-weight: 900; line-height: 1.5; }
-.lb-quote figcaption { margin-top: 6px; font-size: 13px; }
-.lb-quote a { display: inline-flex; align-items: center; gap: 4px; min-height: 48px; color: var(--ink); }
 
 /* ---- 2 食べた100食（台紙） -------------------------------------------- */
 
@@ -150,6 +148,51 @@
 .lb-words i { font-style: normal; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); }
 .lb-lead { font-weight: 800; }
 
+/* 絵の付いた言葉の札（絵・名前・一行） */
+.lb-words.is-pic a { grid-template-columns: 56px 1fr; grid-template-rows: auto 1fr; column-gap: 10px; align-items: start; padding: 8px 10px; }
+.lb-words.is-pic .gb-pic { grid-row: 1 / 3; width: 56px; border-radius: var(--r-1); }
+
+/* ---- 言葉をその場で開く（`Book.tsx` の `Gloss`。JS を使わない） ------------- */
+
+.lb-w-in { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.lb-w > label { cursor: pointer; text-decoration: underline dotted 2px; text-decoration-color: var(--gb-c); text-underline-offset: 4px; }
+.lb-w-in:focus-visible + label { outline: 2px solid var(--gb-c); outline-offset: 2px; border-radius: 3px; }
+.lb-w-in:checked + label { text-decoration-style: solid; }
+.lb-w-def { display: none; }
+.lb-w-in:checked ~ .lb-w-def {
+  display: block;
+  margin: 4px 0 6px;
+  padding: 6px 10px;
+  border-radius: var(--r-1);
+  background: var(--gb-c-lo);
+  font-size: 13.5px;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1.6;
+  color: var(--ink);
+}
+.lb-w-def b { margin-right: 0.5em; font-weight: 900; }
+
+/* 地域の札（地図と同じ色）。街の名前の前に置く */
+.lb-tag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--lb-tone);
+  font-size: 11.5px;
+  font-weight: 800;
+  font-style: normal;
+  line-height: 1.6;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.lb-where { margin: 0 0 var(--sp-2); font-size: 14px; font-weight: 800; }
+
+/* 0食のあいだの案内鳥の一言 */
+.lb-say { margin: 0 0 var(--sp-3); }
+.lb-say .gsay-bubble { margin: 0; font-size: 14.5px; }
+
 /* ---- 4 地域ごとの料理の違い -------------------------------------------- */
 
 .lb-map { margin: 0 0 var(--sp-3); border-radius: var(--r-1); overflow: hidden; }
@@ -204,6 +247,7 @@
 .lb-regions > li { min-width: 0; }
 .lb-compare h3 { margin: 0 0 4px; font-size: 17.5px; font-weight: 900; }
 .lb-compare p { margin: 0 0 var(--sp-2); font-size: 14.5px; line-height: 1.7; }
+.lb-compare p.lb-what { margin-bottom: 4px; font-weight: 700; }
 
 /* 同じ料理の街違いを横に並べる。狭い画面は横に送る（ページは横に溢れさせない） */
 .lb-row {
@@ -218,10 +262,12 @@
   overscroll-behavior-x: contain;
 }
 
-.lb-row a { display: grid; gap: 2px; color: var(--ink); text-decoration: none; }
+.lb-row li { display: grid; align-content: start; gap: 4px; }
+.lb-row a { display: grid; justify-items: start; gap: 2px; color: var(--ink); text-decoration: none; }
+.lb-row .lb-tag { margin: 4px 0 0; }
 .lb-row .gb-pic { border-radius: var(--r-1); }
 .lb-row b { font-size: 13.5px; font-weight: 900; }
-.lb-row span { font-size: 12.5px; font-weight: 800; line-height: 1.4; }
+.lb-row a > span:not(.lb-tag) { font-size: 12.5px; font-weight: 800; line-height: 1.4; }
 .lb-row i { font-style: normal; font-size: 12px; line-height: 1.45; color: var(--ink-2); }
 
 /* 絵の無い札の地は、その品の地域の色（下書きのあいだだけ。`content/legends/drawn.ts` の `mustBeDrawn`） */
@@ -238,6 +284,10 @@
 
 @media (min-width: 720px) { .lb-route { grid-template-columns: 300px 1fr; align-items: start; } }
 
+/* 回りかたの地図: 札と点線を焼いた地図に、道の番号を街の点の上へ重ねる（#351） */
+.lb-routemap { position: relative; width: 100%; max-width: 300px; margin: 0 auto; border-radius: var(--r-1); overflow: hidden; }
+@media (max-width: 719px) { .lb-routemap { max-width: none; } }
+.lb-routemap b { position: absolute; display: grid; place-items: center; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: color-mix(in srgb, var(--lb-tone) 40%, #3b2a20); border: 2px solid #fff; color: #fff; font-size: 11px; font-weight: 900; line-height: 1; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); }
 .lb-route svg { width: 100%; max-width: 300px; margin: 0 auto; display: block; }
 .lb-route polyline { fill: none; stroke: color-mix(in srgb, var(--ink) 45%, transparent); stroke-width: 2.5; stroke-dasharray: 6 5; stroke-linejoin: round; }
 .lb-route circle { fill: color-mix(in srgb, var(--lb-tone) 40%, #3b2a20); stroke: #fff; stroke-width: 2; }
