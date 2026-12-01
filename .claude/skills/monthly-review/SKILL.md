@@ -79,7 +79,7 @@ python3 tools/youtube_taps.py --missing            # python/data/monthly_taps.js
 /months に焼き直す。`build_monthly.py --build` は BigQuery を読むので、この作業箱では回らない（2026-12-01、11月のタップ数で）。
 `python/data/monthly_taps.json` は道具が書き直すと並びが変わるので、足した月の1行だけを今までの並びで入れる。
 
-台帳に仮の数を置かない。取れないときは `yt_taps.py` の読みどころを直す。
+台帳に仮の数を置かない。取れないときは `yt_taps.py` の読みどころを直す。画面の `6.0万` のような略した数も仮の数で、道具は「略した数しか無い」で止まる（#1526）。手で入れない。
 
 - 月のページ（`/months/<年-月>`）の投げ銭の順位は、2章で置いた `tools/monthly_review/<年-月>.tips.json` を `build_monthly.py` が月末配信の次の日の 0:00（JST）から読んで焼く（毎晩の `rebake.yml` も同じ道）。`python/data/monthly_tips/` に置き直す手は要らない
 - 配信が済んだ月の授賞式ページを直すときは、そのページを作ったコミットの道具で回す（雛形と絵は次の月に合わせて動くので、master の `build_<年月>.mjs` では元のページにならない）

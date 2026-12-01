@@ -56,6 +56,14 @@ Studio では **動画 → アナリティクス → 概要**（`tab-overview`�
 確かめは `python/yt_taps_selftest.py`（偽の画面の字で `6.0万` `1.2万` は止まり、
 `9,999` は読める。守りを外す `BREAK=` で、その足だけ落ちる）。
 
+**略さない出どころは、まだ見つけていない。** 10月の 60,247 は口の内訳の合計で
+取れていたが、11月（Al2BOIKF7Ns）はその返事が飛んでこなかった。2026-12-01 に
+探しに行ったら、`ytstudio` の Chrome が Google の「本人確認」（Verify it's you）で
+止まっていて Studio に入れなかった（パスワードは打たない）。次に見る先:
+概要タブで拾った返事のうち、`get_cards` 以外にライブ配信カードの数（チャット数と並ぶ
+リアクション数）を持つもの・略した数の要素の属性とホバーの吹き出し・アナリティクスの
+詳細モード（explore）の指標。
+
 ## 分割されていたら合算
 
 あやとの決め（#809）。月末配信は夜から朝まで続くことがあって、
@@ -300,8 +308,14 @@ def taps_for_day(day: str) -> dict:
     """
     ys = _ys()
     t = ys.studio(ys.url_of("videos/live"))
+    host = t.js("location.host") or ""
+    if host != "studio.youtube.com":
+        # ログインが切れると accounts.google.com の本人確認へ飛ばされる（2026-12-01）。
+        # そのまま進むと一覧が空で「その日のライブが無い」と区別がつかない
+        return dict(total(day, []), how=f"Studio に入れない（{host or '無し'} に飛ばされた。ログインが切れている）")
     vids = videos_on(t, day)
-    return total(day, [dict(v, **reactions(t, v["id"])) for v in vids])
+    out = total(day, [dict(v, **reactions(t, v["id"])) for v in vids])
+    return out if vids else dict(out, how="その配信日のライブが一覧に無い")
 
 
 if __name__ == "__main__":
