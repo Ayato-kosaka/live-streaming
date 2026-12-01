@@ -83,7 +83,7 @@ import {logger} from "firebase-functions";
 import * as admin from "firebase-admin";
 import {createHash} from "crypto";
 /* 島の投げ銭（#1405）。「いま」の額を `GET /fund` と同じ1本で出すために借りる。 */
-import {islandYenOf} from "./tip";
+import {isTipEffect, islandYenOf} from "./tip";
 
 if (admin.apps.length === 0) admin.initializeApp();
 const db = admin.firestore();
@@ -357,7 +357,11 @@ const jstAt = (ms: number): string =>
   `${new Date(ms + 9 * 3600 * 1000).toISOString().slice(0, 19)}+09:00`;
 
 /** 島の投げ銭1件を、ほかの2つの台帳と同じ欄に読み替えたもの。 */
-type IslandGot = {yen: number; who: string; text: string; at: string};
+type IslandGot = {
+  yen: number; who: string; text: string; at: string;
+  /** 応援した人が選んだ配信エフェクト（決定の記録 0038）。選ばなかった行には無い */
+  effect?: string;
+};
 
 /**
  * 島の投げ銭1件を、スパチャ・ドネの控えと同じ欄（`yen` / `who` / `text` /
@@ -379,6 +383,8 @@ const islandGot = (v: Json): IslandGot | null => {
     who: typeof v.displayNameSnapshot === "string" ? v.displayNameSnapshot : "",
     text: typeof v.message === "string" ? v.message : "",
     at: jstAt(paidAt),
+    /* 台帳に残った演出。**知っている id だけ**（もう一度出すも、同じ演出で出す） */
+    ...(isTipEffect(v.effect) ? {effect: v.effect} : {}),
   };
 };
 
@@ -1040,6 +1046,9 @@ export async function replayFor(key: string, now: number): Promise<Json> {
       yen: Number(v.yen) || 0,
       who: typeof v.who === "string" ? v.who : "",
       text: typeof v.text === "string" ? v.text : "",
+      /* 演出は島の1件だけ（決定の記録 0036）。台帳に残った演出を、そのまま */
+      ...(kind === "island" && isTipEffect(v.effect) ?
+        {effect: v.effect} : {}),
     },
   };
 }
@@ -1222,6 +1231,10 @@ export async function handleFundDesk(
         yen: Number(v.yen) || 0,
         who: typeof v.who === "string" ? v.who : "",
         text: typeof v.text === "string" ? v.text : "",
+        /* 島の1件は、台帳に残った演出で出す（知っている id かは `islandGot` が
+           見てある。決定の記録 0038）。スパチャとドネには演出が無い（0036） */
+        ...(kind === "island" && typeof v.effect === "string" ?
+          {effect: v.effect} : {}),
       };
       /* **`seq` はサーバーの時刻。** 配信側は「前に見た印より大きい」
          ことと「新しいこと」の両方を見て出す（`REPLAY_FRESH_MS`）。 */

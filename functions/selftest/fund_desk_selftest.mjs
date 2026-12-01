@@ -437,12 +437,16 @@ const SITE = {
     livemode: true, status: "paid", amount: 1200, currency: "JPY",
     displayNameSnapshot: "かえで", message: "ひみつの島",
     channelId: "UC-fake-kaede", uid: "fake-uid-1",
+    // 応援した人が選んだ配信エフェクト（決定の記録 0038）
+    effect: "heart",
     paidAt: Date.parse("2026-09-10T20:15:00+09:00"),
   },
   "cs_live_bbbb": {
     livemode: true, status: "paid", amount: 800, currency: "JPY",
     displayNameSnapshot: "すぎ", message: "",
     channelId: "UC-fake-sugi", uid: "fake-uid-2",
+    // 知らない id（台帳が壊れた・表から消した）。もう一度出すには運ばない
+    effect: "zzz",
     paidAt: Date.parse("2026-07-01T19:30:00+09:00"),
   },
   "cs_test_cccc": {
@@ -1151,6 +1155,21 @@ console.log("\n# 15. 島の投げ銭も、もう一度出せる（配信では�
   }
   check("スパチャとドネは、今までどおりの種類で返る",
     kinds.join(",") === "superchat,donation", kinds.join(","));
+  /* 選んだ演出は、台帳に残ったものをそのまま（決定の記録 0038）。**知っている id だけ** */
+  check("島の1件は、台帳に残った演出（effect）でもう一度出る",
+    r.body.shown?.effect === "heart" && got.show?.effect === "heart",
+    `${r.body.shown?.effect} / ${got.show?.effect}`);
+  {
+    const u = scenario(seedIsland());
+    const rb = await u.call("POST", "/fund/replay",
+      {kind: "island", id: "cs_live_bbbb", effect: "aurora"});
+    const qb = u.store.islandFundReplay["a".repeat(32)]?.seq ?? 0;
+    const gb = await u.mod.replayFor("a".repeat(32), qb + 1000);
+    check("台帳の演出が知らない id → 運ばない（送った effect も通らない）",
+      rb.status === 200 && !("effect" in (rb.body.shown ?? {})) &&
+      !!gb.show && !("effect" in gb.show),
+      `${rb.status} ${JSON.stringify(rb.body?.shown)} / ${JSON.stringify(gb.show)}`);
+  }
   const again = await s.call("POST", "/fund/replay",
     {kind: "island", id: "cs_live_aaaa"});
   check("島の1件も、二度押しで二度出ない", again.body.already === true,
@@ -1325,8 +1344,8 @@ const BREAKS = [
   ],
   [
     "出す中身を、送られてきた本文から組む",
-    "text: typeof v.text === \"string\" ? v.text : \"\",\n            };\n            /* **`seq` はサーバーの時刻。**",
-    "text: String(q.body.text ?? \"\"),\n            };\n            /* **`seq` はサーバーの時刻。**",
+    "text: typeof v.text === \"string\" ? v.text : \"\" }, (kind === \"island\" && typeof v.effect === \"string\" ?",
+    "text: String(q.body.text ?? \"\") }, (kind === \"island\" && typeof v.effect === \"string\" ?",
     "送った本文は通らない",
   ],
   [
@@ -1378,6 +1397,18 @@ const BREAKS = [
     "if (snap.size < step || rows.length > n)",
     "if (true)",
     "テストの支払いが前に150件並んでも、島の1件が落ちない（送って1回ずつ）",
+  ],
+  [
+    "台帳に残った演出を、もう一度出すに運ばない",
+    "((0, tip_1.isTipEffect)(v.effect) ? { effect: v.effect } : {})",
+    "{}",
+    "島の1件は、台帳に残った演出（effect）でもう一度出る",
+  ],
+  [
+    "台帳の演出を、知っている id か見ずに運ぶ",
+    "((0, tip_1.isTipEffect)(v.effect) ?",
+    "(v.effect ?",
+    "台帳の演出が知らない id → 運ばない（送った effect も通らない）",
   ],
   [
     "島の1件を、配信でスパチャの形で出し直す",

@@ -46,6 +46,8 @@ export interface IslandFeedItem {
   yen: number;
   text: string;
   at: number;
+  /** 応援した人が選んだ配信エフェクトの id（決定の記録 0038）。選ばなかった1件には無い */
+  effect?: string;
 }
 
 /** 届いた1枚。読めないもの・形が違うものは捨てる前提で、全部 unknown として受ける */
@@ -71,6 +73,8 @@ const toItem = (raw: unknown): IslandFeedItem | null => {
     who: typeof x.who === "string" ? x.who : "",
     text: typeof x.text === "string" ? x.text : "",
     at: Number(x.at) || 0,
+    /* 字だけ受ける。知らない id は出すときに額の段の演出へ倒す（`tipfx/pick.ts`） */
+    ...(typeof x.effect === "string" && x.effect ? { effect: x.effect } : {}),
   };
 };
 
@@ -89,6 +93,8 @@ export const toIslandNotification = (it: IslandFeedItem): DonationNotification =
   messageType: 1,
   nickname: it.who,
   test: false,
+  // 選んだ配信エフェクト（島の応援だけが持つ。決定の記録 0038）。無ければ額の段の演出
+  ...(it.effect ? { effect: it.effect } : {}),
 });
 
 /** SDK を取りにいくのを1回だけにする（付け直すたびに取りにいかない）。落ちたら捨てて、次に呼ばれたら取り直す */

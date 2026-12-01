@@ -25,7 +25,8 @@ export function toReplayNotification(
 ): DonationNotification | SuperChatNotification {
   if (show.kind === "island")
     return {
-      ...toIslandNotification({ seq, who: show.who, yen: show.yen, text: show.text, at: 0 }),
+      /* 台帳に残った演出もそのまま（同じ演出で出す。決定の記録 0038） */
+      ...toIslandNotification({ seq, who: show.who, yen: show.yen, text: show.text, at: 0, effect: show.effect }),
       id: `${ISLAND_ID_PREFIX}replay-${seq}`,
       test: true,
     };
