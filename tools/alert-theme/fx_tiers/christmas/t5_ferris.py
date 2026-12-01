@@ -2,9 +2,9 @@
 
 流れ（秒は登場の動画の時刻）:
 - 前兆 0〜0.7: 紫の夜空が降りてきて星が瞬き、雪が降り始める。観覧車の電球がてっぺんから順に灯る
-- 登場 0.4〜1.0: 箱の真ん中に、あやとのゴンドラを大きく（箱の幅の 56%）。ゴンドラが揺れながら止まる
+- 登場 0.4〜1.0: 箱の真ん中に、あやとのゴンドラを大きく（箱の幅の 56%）。ゴンドラがゆっくり揺れながら止まる
 - 山場 1.0〜2.95: あやとがマグを高く掲げて「かんぱい！」。金の粒がはじけ、湯気がふわっと昇る。金の光の筋が2本、
-  観覧車の輪をぐるりと走る。あやとは手を振る。2.6〜2.95 にカメラが引いて、観覧車の全体と、下のメリーゴーランドと
+  観覧車の輪をぐるりと走る。あやとは手を振る。2.7〜2.95 にカメラがぶれながら素早く引いて、観覧車の全体と、下のメリーゴーランドと
   マーケットの屋台が見えてくる。ゴンドラは上の帯（観覧車のてっぺん）
 - キャラ絵が出たら（3.0）: 金の輪がはじける。2,000円からは全面の景色のまま
 - 滞在（3秒の輪）: マグを掲げる → 手を振る。ゴンドラがゆっくり揺れ、マグから湯気が昇る。観覧車の電球が輪を回り、
@@ -59,9 +59,14 @@ HY = PLATE_Y0 + P_HANG[1] * PH * PLATE_S
 WCX, WCY, WR = PLATE_X0 + P_WHEEL[0] * PW * PLATE_S, PLATE_Y0 + P_WHEEL[1] * PH * PLATE_S, P_WHEEL[2] * PW * PLATE_S
 # 花火（上がる秒・x・y・色）。夜空の上の隅と、観覧車の輪の外。滞在の 3秒ごとにくり返す
 FIREWORKS = ((3.35, 110.0, 150.0, "gold"), (4.15, 615.0, 110.0, "pink"), (4.95, 640.0, 470.0, "cyan"), (5.7, 85.0, 430.0, "gold"))
-SETTLE = (2.6, 2.95)
+SETTLE = (2.7, 2.95)                # カメラが引く秒（前は 2.6 から。短く素早く引くほうが、ぶれの間が短く明滅が少ない）
 START_ZOOM, START_X, START_Y = 2.7, 360.0, 330.0    # 登場のあいだ、ゴンドラを箱の真ん中に大きく（幅 56%。吊り輪が y 330）
 CHEERS = 1.0
+# 明滅の検査（flash_check.py、#1501）の線の内に入れる（2026-12-01）
+SETTLE_SWING = (6.0, 5.0)        # 登場で揺れながら止まる: 最初の振れ（度）・速さ（rad/秒。0.8回/秒）。前は 12°・9（1.4回/秒）
+CHEERS_POP = (0.03, 0.09)        # かんぱいでゴンドラがふくらむ大きさ・幅（秒）。前は 0.05・0.06（速い1往復）
+WAVE_ROCK = 2.0                  # 登場で手を振るあいだのゴンドラの揺れ（度。0.9秒で1往復）。前は 5° を 0.9秒で3往復
+WHIP, WHIP_N = 3.5, 24           # カメラが引くあいだのぶれ: 3.5コマ前までのカメラの位置を 24枚
 VIOLET_SKY = (np.float32([0.05, 0.04, 0.17]), np.float32([0.20, 0.12, 0.33]))
 
 
@@ -129,14 +134,17 @@ class Scene(Stage):
         if c.clip == "intro":
             if T < 0.4:
                 return None
-            # 揺れながら止まる（0.4〜1.0）。そのあとは滞在と同じ式のゆれへ
-            settle = 12 * math.exp(-(T - 0.4) * 3.0) * math.sin((T - 0.4) * 9)
-            sw = settle + swing * ease(ramp(T, 1.0, 1.6))
-            pop = math.exp(-((T - CHEERS) / 0.06) ** 2)
+            # 揺れながら止まる（0.4〜1.0）。そのあとは滞在と同じ式のゆれへ。
+            # 寄り（2.7倍）のゴンドラは大きいので、揺れはゆっくり小さく（前は 12° を 1秒に 1.4回・手を振るあいだ 5° を
+            # 1秒に 3.3回。ゴンドラの絵の柄が1秒に何度も画素をまたいで、明滅の検査で箱の半分が数えられた）
+            # 滞在と同じ式のゆれも、寄っているあいだは寄りの倍率で割る（画面の上で動く px を滞在と同じくらいに）
+            settle = SETTLE_SWING[0] * math.exp(-(T - 0.4) * 3.0) * math.sin((T - 0.4) * SETTLE_SWING[1])
+            sw = settle + swing * ease(ramp(T, 1.0, 1.6)) / self.cam(c)[0]
+            pop = math.exp(-((T - CHEERS) / CHEERS_POP[1]) ** 2)
             if 1.55 <= T < 2.45:
                 q = (T - 1.55) / 0.9
-                return self.wave, sw + 5 * math.sin(2 * math.pi * 3 * q), 1.0
-            return self.mug, sw, 1 + 0.05 * pop
+                return self.wave, sw + WAVE_ROCK * math.sin(2 * math.pi * q), 1.0
+            return self.mug, sw, 1 + CHEERS_POP[0] * pop
         s = (c.ph * self.STAY) % self.STAY if c.clip == "stay" else 0.0
         if c.clip == "stay" and 1.5 <= s < 3.0:
             q = (s - 1.5) / 1.5
@@ -144,6 +152,29 @@ class Scene(Stage):
         return self.mug, swing, 1.0
 
     def draw(self, c):
+        """カメラが引くあいだ（SETTLE）は、そのコマを少し前（WHIP コマ）までのカメラの位置へ写し直して平均する
+        （寄りから引く速いカメラのぶれ。ぶれが無いと、描き込みの細かい板とゴンドラの柄が1秒に何度も画素をまたいで、
+        明滅の検査で箱のほぼ全部が数えられた）。front（光と粒）は写し直さない"""
+        whip = c.clip == "intro" and SETTLE[0] < c.Ti < SETTLE[1] + WHIP / FPS
+        if not whip:
+            return self.draw_frame(c)
+        edge = self.edge
+        self.edge = np.ones_like(edge)
+        try:
+            b, f = self.draw_frame(c)
+        finally:
+            self.edge = edge
+        z, sx, sy = self.cam(c)
+        acc = np.zeros_like(b)
+        for j in range(WHIP_N):
+            z2, sx2, sy2 = self.cam(self.ctx(c.clip, c.i - WHIP * j / (WHIP_N - 1)))
+            k = z2 / z
+            M = np.float32([[k, 0, sx2 - k * sx], [0, k, sy2 - k * sy]])
+            acc += cv2.warpAffine(b, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        b = (acc / WHIP_N * edge[..., None]).astype(np.float32)
+        return b, (f * edge[..., None]).astype(np.float32)
+
+    def draw_frame(self, c):
         Ti, T, u = c.Ti, c.T, c.u
         intro = c.clip == "intro"
         if c.clip == "outro":
