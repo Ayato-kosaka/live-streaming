@@ -3774,6 +3774,11 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "AaHIlPiYMdI",
         "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
         "date": "2026-11-29"
+      },
+      {
+        "videoId": "Cp7W06SyDnU",
+        "title": "🇷🇴ルーマニアだスタバでもいって企画会議しよか",
+        "date": "2026-11-30"
       }
     ]
   }
