@@ -5,7 +5,8 @@
 - 前兆 0〜1.0: 背景の1枚（オーロラの夜空と雪の町・丘の上の白いお城）が降りてきて、描いたオーロラの上に光のカーテンが
   ゆらめき、星が瞬く。町の窓が左から灯る。雪が降り始める
 - 先触れ 0.3〜2.5: ソリより先に、左の外から光の尾を引くプレゼントが4つ、夜空を横切って降る
-- 登場 0.8〜1.8: 左から、ソリが箱の幅いっぱい（約 90%）の大きさで駆け込んでくる。ソリの後ろに金の星くずの尾
+- 登場 0.8〜1.8: 左から、ソリが少し奥から近づきながら駆け込んできて、箱の幅いっぱい（約 90%）になる。速いあいだは
+  動きのぶれ（2コマぶん）で流れる。ソリの後ろに金の星くずの尾
 - 山場 1.4〜3.1: あやとがプレゼントをぽーんと放る（1.4 に3つ、2.05 に2つを高く）。プレゼントは光の尾を引いて降っていく。真ん中で手を振り、
   金の粒がはじける。2.6〜3.1 にソリが右上へ弧を描いて昇り、上の帯で止まる（大きさは箱の幅の 79%）
 - キャラ絵が出たら（3.2）: 金の輪がはじける。滞在も全面の景色のまま（縁のぼかしは11月の城と同じ。内側は不透明）
@@ -57,6 +58,10 @@ TAIL_PT = (0.06, 0.78)                  # ソリの絵の中の、星くずが�
 # 流れ星（滞在の輪の中の秒・頭の出る所・向き（度）・長さ）。登場の 1.0 秒からも同じ輪で流れる
 SHOOT = ((0.2, 640.0, 300.0, 158.0, 430.0), (0.75, 420.0, 520.0, 152.0, 360.0), (1.25, 560.0, 150.0, 150.0, 380.0),
          (1.75, 690.0, 610.0, 160.0, 420.0), (2.2, 700.0, 430.0, 165.0, 470.0))
+# 明滅の検査（flash_check.py、#1501）の線の内に入れる（2026-12-01）: ソリのぶれ（2コマぶんの道を 4px おきに。最大 48枚）と、
+# 駆け込むときの大きさ（箱の幅の 92% の 0.7 倍から近づいてくる）
+SHUTTER, BLUR_PX, BLUR_MAX = 2.0, 4.0, 48
+ENTER_GROW = 0.7
 AURORA = (  # (下の端の y, 波の高さ, 波長, 1周で何回うねるか, 位相, 下の色, 上の色, 上へのびる長さ)
     (430.0, 60.0, 520.0, 1, 0.1, (0.15, 1.0, 0.55), (0.55, 0.3, 1.0), 170.0),
     (300.0, 45.0, 380.0, 2, 0.6, (0.2, 0.95, 0.85), (0.95, 0.3, 0.8), 130.0),
@@ -104,24 +109,61 @@ class Scene(Stage):
             if T < ENTER[0]:
                 return None
             if T < ENTER[1]:
+                # 少し奥（ENTER_GROW 倍）から、近づきながら駆け込む。前は箱の幅いっぱいのまま 1秒に 740px 走り、
+                # 1秒に 1.4回の首振りも乗っていたので、白いトナカイの柄が画素を何度もまたいで明滅に数えられた
                 p = ease_out(ramp(T, *ENTER))
                 x = lerp(-380, HOVER[0], p)
                 y = lerp(650, HOVER[1], p) - 30 * math.sin(math.pi * p)
-                return self.wave, x, y, W_BIG, -6 * (1 - p) + 2 * math.sin(T * 9)
+                return self.wave, x, y, W_BIG * lerp(ENTER_GROW, 1.0, ease(ramp(T, *ENTER))), -6 * (1 - p)
             if T < SWOOP[0]:
                 art = self.toss if any(t0 <= T < t0 + 0.45 for t0 in TOSS_INTRO) else self.wave
-                return art, HOVER[0], HOVER[1] + 8 * math.sin(T * 6), W_BIG, 2 * math.sin(T * 5)
+                dy, dr = self.hover(T)
+                return art, HOVER[0], HOVER[1] + dy, W_BIG, dr
             if T < SWOOP[1]:
                 p = ease(ramp(T, *SWOOP))
-                # 右上へ弧を描いて昇り、上の帯へ
+                dy, dr = self.hover(SWOOP[0])
+                # 右上へ弧を描いて昇り、上の帯へ（浮かんでいた所から、跳ねずに）
                 x = (1 - p) ** 2 * HOVER[0] + 2 * (1 - p) * p * 600 + p * p * REST[0]
-                y = (1 - p) ** 2 * HOVER[1] + 2 * (1 - p) * p * 300 + p * p * (REST[1] + bob)
-                return self.wave, x, y, lerp(W_BIG, W_REST, p), -10 * math.sin(math.pi * p) + pitch * p
+                y = (1 - p) ** 2 * (HOVER[1] + dy) + 2 * (1 - p) * p * 300 + p * p * (REST[1] + bob)
+                return self.wave, x, y, lerp(W_BIG, W_REST, p), (1 - p) * dr - 10 * math.sin(math.pi * p) + pitch * p
             return (self.toss if toss else self.wave), REST[0], REST[1] + bob, W_REST, pitch
         if c.clip == "outro":
             w = ease_in(ramp(u, 0.05, 0.75))
             return self.wave, REST[0] + w * 820, REST[1] + bob - w * 60, W_REST, pitch - 6 * w
         return (self.toss if toss else self.wave), REST[0], REST[1] + bob, W_REST, pitch
+
+    @staticmethod
+    def hover(T):
+        """真ん中に浮かぶあいだの上下（px）と傾き（度）。駆け込みの終わり（0・0）から、ゆっくり（1秒に1回弱）始める"""
+        q = T - ENTER[1]
+        k = ease(ramp(q, 0.0, 0.3))
+        return 8 * math.sin(q * 6) * k, 2 * math.sin(q * 5) * k
+
+    def sleigh_blurred(self, c, cv, hk):
+        """ソリを、SHUTTER コマのあいだに動いた道に沿って何枚も描いて平均する（動きのぶれ。速いほど長くぶれ、
+        滞在のゆれのようにゆっくりなら1枚のまま）"""
+        def corners(s):
+            art, x, y, wd, rot = s
+            return np.array([self.pt(x, y, wd, rot, f) for f in ((0, 0), (1, 0), (0, 1), (1, 1))])
+        a0 = self.sleigh(self.ctx(c.clip, c.i - SHUTTER / 2))
+        a1 = self.sleigh(self.ctx(c.clip, c.i + SHUTTER / 2))
+        n = 1
+        if a0 is not None and a1 is not None:
+            n = int(np.clip(math.ceil(np.abs(corners(a1) - corners(a0)).max() / BLUR_PX), 1, BLUR_MAX))
+        acc = Canvas()
+        for j in range(n):
+            cc = self.ctx(c.clip, c.i + ((j + 0.5) / n - 0.5) * SHUTTER) if n > 1 else c
+            s = self.sleigh(cc)
+            if s is None:
+                continue
+            art, x, y, wd, rot = s
+            sub = Canvas()
+            sprite(sub, art, x, y, wd * art.h / art.w, anchor=(0.5, 0.5), rot=rot, k=hk, rim=0.5, light_dir=(0.3, -1.0))
+            acc.P += sub.P
+            acc.A += sub.A
+            acc.L += sub.L
+        cv.over(acc.P / n, acc.A / n)
+        cv.L += acc.L / n
 
     def pt(self, x, y, wd, rot, f):
         """ソリの絵の中の点 f（割合）の画面の位置"""
@@ -202,9 +244,7 @@ class Scene(Stage):
         sl = self.sleigh(c)
         hk = 1.0 if c.clip != "outro" else out_k
         if sl is not None:
-            art, x, y, wd, rot = sl
-            h = wd * art.h / art.w
-            sprite(heroc, art, x, y, h, anchor=(0.5, 0.5), rot=rot, k=hk, rim=0.5, light_dir=(0.3, -1.0))
+            self.sleigh_blurred(c, heroc, hk)
             # 星くずの尾（ソリが来た道に沿って。いまの位置から少し前の位置へ）
             tau = np.linspace(0, 0.5, 420)
             tx, ty = [], []

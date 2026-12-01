@@ -3,8 +3,8 @@
 流れ（秒は登場の動画の時刻）:
 - 前兆 0〜0.8: 夜空が降りてきて星が瞬き、満月が金の光の筋を落とす。箱ぜんぶに雪が降り始める（奥・中・手前の3段）
 - 登場 0.3〜1.3: 箱の真ん中に、雪の屋根と煙突を大きく（煙突とあやとの組が箱の幅の 55〜60%）。月から金の光の筋が2本、
-  渦を巻いて降りてきて煙突の口へ吸い込まれる。煙突がかたかた揺れて雪をふく（0.85・1.1）
-- 山場 1.3〜2.95: すぽん！と口から雪と金の粉が噴き出し、あやとが体ごと宙へ飛び出して（ばんざい）、口に落ちて2回弾む。
+  渦を巻いて降りてきて煙突の口へ吸い込まれる。煙突が「がたっ」と2回跳ねて雪をふく（0.85・1.1）
+- 山場 1.3〜2.95: すぽん！と口から雪と金の粉が噴き出し、あやとが体ごと宙へ飛び出して（ばんざい）、口に落ちて1回弾む。
   金の光の筋が3本、口から渦を巻いて夜空いっぱいに走り、夜空の星が順にきらめく。あやとは大きく手を振る。
   2.55〜2.95 にカメラが引いて、屋根と煙突とあやとが上の帯へ縮んで退き、下に町が見えてくる
 - キャラ絵が出たら（3.0〜3.38）: 金の輪がはじけ、景色がすっと引いて、縁（上の帯の煙突と満月・下の隅の町）だけが残る
@@ -73,6 +73,11 @@ SETTLE = (2.55, 2.95)             # カメラが引いて、屋根と煙突と�
 # 登場のあいだのカメラ: 煙突の口を箱の真ん中（360, 780）に、2.3 倍に寄せる。煙突とあやとの組が箱の幅の 55〜60%
 START_ZOOM, START_X, START_Y = 2.3, 360.0, 780.0
 WAVE = 0.1875                     # 手を振る絵を切り替える間（滞在 3秒で 16回＝偶数回なので、継ぎ目でつながる）
+# 明滅の検査（flash_check.py、#1501）の線の内に入れるための、動きのぶれと「がたっ」（2026-12-01）
+HOPS, HOP_PX, HOP_W = (0.85, 1.1), 6.0, 0.06   # 煙突が跳ねる秒・高さ（落ち着いたあとの px）・幅（秒）。前は 1秒に15回のかたかた
+SHUTTER, BLUR_PX, BLUR_MAX = 2.0, 4.0, 48      # あやとのぶれ: 2コマぶんに動いた道を 4px おきに描く（最大 48枚。すぽん！は 1コマ 300px 動く）
+BOUNCE = 0.12                                  # 口に落ちて弾む高さ（あやとの高さの 0.72 倍に掛ける）
+WHIP, WHIP_N = 2.5, 20                         # カメラが引くあいだのぶれ: 2.5コマ前までのカメラの位置を 20枚
 
 
 class Scene(Stage):
@@ -176,21 +181,88 @@ class Scene(Stage):
     def thin_at(self, c):
         return ease(ramp(c.Ti, *self.THIN))
 
+    def mouth(self, c):
+        """煙突の口が写る画面の (x, y) と倍率。すぽん！の前に、雪をふくのと同じ秒（HOPS）で煙突が「がたっ」と2回跳ねる"""
+        hop = sum(HOP_PX * math.exp(-((c.T - t0) / HOP_W) ** 2) for t0 in HOPS) if c.clip == "intro" else 0.0
+        return self.at(c, CX, MOUTH - hop, 1.0)
+
+    def ayato_pose(self, c):
+        """あやとの絵の置き方 (絵, x, y, 高さ, 傾き, 横の伸び, ここより下を切る y)。無ければ None"""
+        ay = self.ayato(c)
+        if ay is None:
+            return None
+        art, r, sx, sy = ay
+        hx, hy, hs = self.mouth(c)
+        h = H_AYATO * hs
+        calm = ease(ramp(c.T, POP_LAND + 0.25, POP_LAND + 0.75))
+        bob = 3.0 * math.sin(2 * math.pi * 2 * (c.T - self.INTRO) / self.STAY) * calm * hs
+        rot = 2.0 * math.sin(2 * math.pi * (c.T - self.INTRO) / self.STAY) * calm
+        return art, hx, hy + (1 - r) * h * 0.72 - bob, h * sy, rot, sx, hy + 5 * hs
+
+    def ayato_blurred(self, c, cv):
+        """あやとを、SHUTTER コマのあいだに動いた道に沿って何枚も描いて平均する（速いほど長くぶれる）。
+        ゆっくりのとき（滞在のゆれ）は1枚のまま（前と同じ絵）"""
+        p0 = self.ayato_pose(self.ctx(c.clip, c.i - SHUTTER / 2))
+        p1 = self.ayato_pose(self.ctx(c.clip, c.i + SHUTTER / 2))
+        n = 1
+        if p0 is not None and p1 is not None:
+            d = max(abs(p1[1] - p0[1]), abs(p1[2] - p0[2]), abs(p1[3] - p0[3]))
+            n = int(np.clip(math.ceil(d / BLUR_PX), 1, BLUR_MAX))
+        acc = cv if n == 1 else Canvas()
+        for j in range(n):
+            p = self.ayato_pose(c if n == 1 else self.ctx(c.clip, c.i + ((j + 0.5) / n - 0.5) * SHUTTER))
+            if p is None:
+                continue
+            art, x, y, h, rot, sx, cut = p
+            sub = acc if n == 1 else Canvas()
+            sprite(sub, art, x, y, h, anchor=(0.5, A_CUT), rot=rot, sx=sx, k=1.0, rim=0.5, light_dir=(0.6, -1.0),
+                   clip_below=cut)
+            if n > 1:
+                acc.P += sub.P
+                acc.A += sub.A
+                acc.L += sub.L
+        if n > 1:
+            cv.over(acc.P / n, acc.A / n)
+            cv.L += acc.L / n
+
+    def draw(self, c):
+        """カメラが引くあいだ（SETTLE）は、そのコマを少し前（WHIP コマ）までのカメラの位置へ写し直して平均する
+        （寄りから引く速いカメラのぶれ。ぶれが無いと、描き込みの細かい屋根と板の柄が1秒に何度も画素をまたいで、
+        明滅の検査で箱の半分が数えられた）。front（光と粒）は写し直さない"""
+        whip = c.clip == "intro" and SETTLE[0] < c.Ti < SETTLE[1] + WHIP / FPS
+        if not whip:
+            return self.draw_frame(c)
+        edge = self.edge
+        self.edge = np.ones_like(edge)
+        try:
+            b, f = self.draw_frame(c)
+        finally:
+            self.edge = edge
+        z, sx, sy = self.cam(c)
+        acc = np.zeros_like(b)
+        for j in range(WHIP_N):
+            z2, sx2, sy2 = self.cam(self.ctx(c.clip, c.i - WHIP * j / (WHIP_N - 1)))
+            k = z2 / z
+            M = np.float32([[k, 0, sx2 - k * sx], [0, k, sy2 - k * sy]])
+            acc += cv2.warpAffine(b, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        b = (acc / WHIP_N * edge[..., None]).astype(np.float32)
+        return b, (f * edge[..., None]).astype(np.float32)
+
     # ---------------- あやと: 口から上へ。返す (絵, 口の画面の y, 持ち上がり 0〜1.1, sx, sy)
     def ayato(self, c):
         T, Ti, u = c.T, c.Ti, c.u
         if c.clip == "intro" and T < POP:
             return None
         if c.clip == "intro":
-            # すぽん！: 口から体ごと宙へ飛び出し（1.62 で頂）、落ちてきて口に腰まで収まり、2回弾んで止まる
+            # すぽん！: 口から体ごと宙へ飛び出し（1.62 で頂）、落ちてきて口に腰まで収まり、1回弾んで止まる
             if T < POP_TOP:
                 r = lerp(0.0, 1.6, ease_out(ramp(T, POP, POP_TOP)))
             elif T < POP_LAND:
                 r = lerp(1.6, 1.0, ease_in(ramp(T, POP_TOP, POP_LAND)))
             else:
+                # 弾むのは1回（前は 0.16・0.06 の2回。小さい2回目でも、跳ねるたびに絵の柄が画素をまたいで明滅に数えられた）
                 q = T - POP_LAND
-                r = 1.0 + 0.16 * abs(math.sin(math.pi * clamp01(q / 0.16))) * (q < 0.16) \
-                    + 0.06 * abs(math.sin(math.pi * clamp01((q - 0.16) / 0.12))) * (0.16 <= q < 0.28)
+                r = 1.0 + BOUNCE * abs(math.sin(math.pi * clamp01(q / 0.16))) * (q < 0.16)
             st = math.exp(-((T - POP - 0.08) / 0.07) ** 2)
             sq = math.exp(-((T - POP_LAND - 0.01) / 0.045) ** 2) + 0.5 * math.exp(-((T - POP_LAND - 0.17) / 0.04) ** 2)
             sx, sy = 1 - 0.08 * st + 0.08 * sq, 1 + 0.14 * st - 0.11 * sq
@@ -207,7 +279,7 @@ class Scene(Stage):
             art = self.wave[int(math.floor((T - self.INTRO) / WAVE + 0.5)) % 2]
         return art, r, sx, sy
 
-    def draw(self, c):
+    def draw_frame(self, c):
         Ti, T, u = c.Ti, c.T, c.u
         intro = c.clip == "intro"
         out_k = 1 - ease(ramp(u, 0.25, 1.0))
@@ -253,10 +325,7 @@ class Scene(Stage):
 
         # ---- 屋根と煙突（真ん中から、カメラが引くと上の帯へ）
         rk = ease(ramp(Ti, 0.3, 0.75)) * out_k
-        shake = 0.0
-        if intro and 0.75 < T < POP + 0.05:
-            shake = 2.6 * ease(ramp(T, 0.75, POP)) * math.sin(T * 95)
-        hx, hy, hs = self.at(c, CX + shake, MOUTH, 1.0)
+        hx, hy, hs = self.mouth(c)
         chim_h = H_CHIM * hs
         sprite(back, self.chim, hx, hy - CHIM_MOUTH * chim_h, chim_h, anchor=(0.5, 0.0), k=rk,
                grade=np.float32([1.0, 0.95, 0.92]) * (0.75 + 0.25 * lit), rim=0.4 * lit, light_dir=(0.6, -1.0))
@@ -296,17 +365,12 @@ class Scene(Stage):
         for t0, nn in ((0.85, 14), (1.1, 18)):
             self.puff(c, sp_b, hx, hy, hs, T - t0, nn, seed=int(t0 * 100), k=rk * intro)
 
-        # ---- あやと（主役だけの層）。口の手前の縁より下は描かない（煙突の中）
+        # ---- あやと（主役だけの層）。口の手前の縁より下は描かない（煙突の中）。すぽん！で速く動くあいだは、
+        # 1コマのあいだに動いた道に沿って何枚も描いて平均する（動きのぶれ。ぶれの無い絵が飛ぶと、絵の細かい柄が
+        # 1秒に何度も画素をまたいで、明滅の検査に数えられた）
         ay = self.ayato(c)
         if ay is not None:
-            art, r, sx, sy = ay
-            h = H_AYATO * hs
-            calm = ease(ramp(T, POP_LAND + 0.25, POP_LAND + 0.75))
-            bob = 3.0 * math.sin(2 * math.pi * 2 * (T - self.INTRO) / self.STAY) * calm * hs
-            rot = 2.0 * math.sin(2 * math.pi * (T - self.INTRO) / self.STAY) * calm
-            y_anchor = hy + (1 - r) * h * 0.72 - bob
-            sprite(hero, art, hx, y_anchor, h * sy, anchor=(0.5, A_CUT), rot=rot, sx=sx, k=1.0, rim=0.5,
-                   light_dir=(0.6, -1.0), clip_below=hy + 5 * hs)
+            self.ayato_blurred(c, hero)
             # 口の手前の雪を、あやとの腰の上に重ねる
             sprite(lipc, self.lip, hx, hy - CHIM_MOUTH * chim_h, chim_h, anchor=(0.5, 0.0), k=rk,
                    grade=np.float32([1.0, 0.95, 0.92]) * (0.75 + 0.25 * lit), rim=0.4 * lit, light_dir=(0.6, -1.0))
