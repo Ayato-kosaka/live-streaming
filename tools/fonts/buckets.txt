@@ -62,7 +62,7 @@
 700	travel/bulgaria/sofia/biryani	397字	38KB	travel/bulgaria/sofia/biryani
 900	travel/bulgaria/sofia/biryani	381字	34KB	travel/bulgaria/sofia/biryani
 400	travel/bulgaria/sofia/xmas-hotwine	471字	52KB	travel/bulgaria/sofia/xmas-hotwine
-700	travel/bulgaria/sofia/xmas-hotwine	385字	37KB	travel/bulgaria/sofia/xmas-hotwine
+700	travel/bulgaria/sofia/xmas-hotwine	390字	37KB	travel/bulgaria/sofia/xmas-hotwine
 900	travel/bulgaria/sofia/xmas-hotwine	379字	34KB	travel/bulgaria/sofia/xmas-hotwine
 400	travel/north-macedonia/skopje	1012字	150KB	travel/north-macedonia/skopje
 700	travel/north-macedonia/skopje	698字	91KB	travel/north-macedonia/skopje
