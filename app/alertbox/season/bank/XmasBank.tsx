@@ -13,9 +13,9 @@
  *
  * 動きの一覧はここに持たない。城の場所をスノードームの場所に置き換えて動かす（`xmas.ts` の `GlobeStage`）。
  * 隅（ドームの左の雪の上・台座の右の端）を行き来し、止まって座り、小芸（あくび・手を振る・跳ねる・見回す）をし、ときどき
- * 台座の真ん中から帯の陰に入って**帯ごしに顔を出し**、積んだプレゼントに**跳び乗り**、**帯の陰で耳だけ出して眠る**。
- * 城の「旗を振る」は手を振る絵で、「あくび」はバンザイの絵の「のび」で振る（12月のピポは旗を持たず、あくびの絵と
- * 丸くなって眠る絵はまだ無い。描けたら `globe.json` の `yawn`・`sleep` の絵を差し替える）。
+ * 台座の真ん中から帯の陰に入って**帯ごしに顔を出し**、積んだプレゼントに**跳び乗り**、**いる隅でそのまま丸くなって眠る**
+ * （あくびをしてから丸くなり、頭の上に z が浮かぶ。城と同じ）。城の「旗を振る」は手を振る絵で振る（12月のピポは旗を持たない）。
+ * あくびと丸くなって眠る絵は、ほかのポーズと顔の幅をそろえた本物の絵（`globe.json` の `yawn`・`sleep`）。
  *
  * ## アラート明けに、お金が入る（SKILL.md 0「アラート明け」）
  *
@@ -40,7 +40,24 @@ import { seededRandom } from "../plan";
 import { outline } from "../ThemedGauge";
 import { BREATH, PIPO_POSES, arcPoints, fitPipoX, pipoSize, type PipoPose } from "./castle";
 import { initialBrain, nextAction, type PipoAction, type Spot, type Trick } from "./castleBrain";
-import { HOP, XMAS_FONT, canvasBox, globeFiles, globeLightY, isFull, isOver, readGlobeDef, xmasBox, xmasLayout, type GlobeDef } from "./xmas";
+import {
+  HOP,
+  SLEEP_SCALE,
+  XMAS_FONT,
+  YAWN_SCALE,
+  ZZZ,
+  canvasBox,
+  globeFiles,
+  globeLightY,
+  isFull,
+  isOver,
+  napSpot,
+  napZzz,
+  readGlobeDef,
+  xmasBox,
+  xmasLayout,
+  type GlobeDef,
+} from "./xmas";
 
 type Props = {
   theme: SeasonTheme;
@@ -525,7 +542,7 @@ const GlobeScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, current
     const trick = async (t: Trick) => {
       faceCenter();
       if (t === "yawn") {
-        show("yawn", 0, HOP.scale);
+        show("yawn", 0, YAWN_SCALE);
         await anim(body, [
           { transform: "scale(1, 1)" },
           { transform: "scale(0.97, 1.05)", offset: 0.45 },
@@ -677,67 +694,55 @@ const GlobeScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, current
       const p = spotXY(to);
       await hopTo(p.x, p.y);
     };
-    /** 眠っているときの z（帯の陰で眠るピポの耳の上に、小さな字 2 つが浮かんで消える） */
-    const zzz = (x: number, y: number) => {
+    /** 眠っているときの z（丸くなったピポの頭の上に、小さな字 2 つが浮かんで消える。流れる道ごと場面の中に収める） */
+    const zzz = () => {
       const z = zzzRef.current;
       if (!z) return [];
-      z.style.transform = tr(x, y);
+      const p = napZzz(def, A.x, A.y, dir);
+      z.style.transform = tr(X(p.x), Y(p.y));
       z.style.visibility = "visible";
       return [...z.children].map((c, n) =>
         m.play(c, [
           { opacity: 0, transform: "translate(0px, 0px) scale(0.6)" },
-          { opacity: 1, transform: `translate(${box.width * 0.02}px, ${-box.height * 0.06}px) scale(0.9)`, offset: 0.3 },
-          { opacity: 0, transform: `translate(${box.width * 0.05}px, ${-box.height * 0.16}px) scale(1.1)` },
+          { opacity: 1, transform: `translate(${CB.width * ZZZ.dx * 0.4 * S}px, ${-CB.height * ZZZ.dy * 0.375 * S}px) scale(0.9)`, offset: 0.3 },
+          { opacity: 0, transform: `translate(${CB.width * ZZZ.dx * S}px, ${-CB.height * ZZZ.dy * S}px) scale(1.1)` },
         ], { duration: 2000, delay: n * 1000, iterations: Infinity, easing: "ease-out" })
       );
     };
     /**
-     * 眠る（城の「隅で丸くなって眠る」）。12月のピポは、のびをしてから台座の真ん中から帯の陰に入り、
-     * **帯の上に耳だけ出して**眠る（z が浮かぶ）。起きたら顔を出して見回し、出てきて元の隅へ戻る
+     * 眠る（城の「隅で丸くなって眠る」）。いる隅（ドームの左の雪の上・台座の右の端）で、あくびをしてから**そのまま丸くなり**、
+     * 頭の上に z が浮かぶ。丸くなった絵は幅が広いので、寝息で広がっても場面から出ない所へ寄せて寝る（`napSpot`）。
+     * 起きたらあくびをして、元の所で座り直す
      */
-    const nap = async (ms: number, back: Spot) => {
+    const nap = async (ms: number) => {
       faceCenter();
-      show("yawn", 0, HOP.scale);
+      const home = { x: A.x, y: A.y };
+      show("yawn", 0, YAWN_SCALE);
       await anim(body, [{ transform: "scale(1, 1)" }, { transform: "scale(0.97, 1.05)" }, { transform: "scale(1, 1)" }], { duration: 1200, easing: "ease-in-out" });
-      const G = spotXY("gate");
-      if (Math.abs(A.x - G.x) > 1 || Math.abs(A.y - G.y) > 1) await walkTo("gate");
-      await goIn();
-      // 台座の真ん中にいちばん近い、帯の陰
-      const P = st.peeks.reduce((a, b) => (Math.abs(b[0] - G.x) < Math.abs(a[0] - G.x) ? b : a));
-      const { inner, pf } = peekOpen(P);
-      peekImg("peek");
-      pf.style.transform = "scaleX(1)";
-      // 耳とずきんだけが帯の上に出るところまで沈める（目は帯の陰）
-      const low = peekH * 0.56;
-      setPhase("nap");
-      await anim(inner, [{ transform: `translateY(${peekH}px)` }, { transform: `translateY(${low}px)` }], { duration: 600, easing: "ease-out" });
-      inner.style.transform = `translateY(${low}px)`;
-      const deep = m.play(inner, [
-        { transform: `translateY(${low}px)` },
-        { transform: `translateY(${low + peekH * 0.035}px)` },
-        { transform: `translateY(${low}px)` },
+      const bed = napSpot(def, A.x, A.y, dir);
+      put(bed.x, bed.y);
+      show("sleep", 0, SLEEP_SCALE);
+      await squash(320, 0.6);
+      const deep = m.play(body, [
+        { transform: "scale(1, 1)" },
+        { transform: "scale(1.025, 0.955)" },
+        { transform: "scale(1, 1)" },
       ], { duration: 2400, iterations: Infinity, easing: "ease-in-out" });
-      const zs = zzz(X(P[0]) + peekSize.w * S * 0.2, Y(P[1]) - (peekH - low) * 0.9);
+      const zs = zzz();
+      setPhase("nap");
       try {
         await wait(ms);
       } finally {
         deep?.cancel();
         zs.forEach((a) => a?.cancel());
         if (zzzRef.current) zzzRef.current.style.visibility = "hidden";
+        setPhase("idle");
       }
-      // 起きる: ひょいと顔を出して見回し、また沈んで、出てくる
-      await anim(inner, [{ transform: `translateY(${low}px)` }, { transform: "translateY(0px)" }], { duration: 380, easing: EASE.out });
-      inner.style.transform = "translateY(0px)";
-      pf.style.transform = "scaleX(-1)";
-      await wait(500);
-      pf.style.transform = "scaleX(1)";
-      await wait(400);
-      await anim(inner, [{ transform: "translateY(0px)" }, { transform: `translateY(${peekH}px)` }], { duration: 360, easing: EASE.in });
-      peekClose();
-      setPhase("idle");
-      await wait(300);
-      await comeOut();
-      await walkTo(back);
+      // 起きる: 元の所であくびをして、座り直す
+      put(home.x, home.y);
+      show("yawn", 0, YAWN_SCALE);
+      await anim(body, [{ transform: "scale(1, 1)" }, { transform: "scale(0.96, 1.06)" }, { transform: "scale(1, 1)" }], { duration: 1100, easing: "ease-in-out" });
+      show(sitPose());
     };
     const dance = async (ms: number) => {
       faceCenter();
@@ -918,7 +923,7 @@ const GlobeScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, current
         else if (act.kind === "trick") await trick(act.trick);
         else if (act.kind === "peek") await peek(act.spot);
         else if (act.kind === "climb") await climb(act.ledge, brain.at === "gate" ? "left" : brain.at);
-        else if (act.kind === "nap") await nap(act.ms, brain.at === "gate" ? "left" : brain.at);
+        else if (act.kind === "nap") await nap(act.ms);
         else await dance(act.ms);
         // 動きの合間に一息（同じ瞬間に次を決め続けない）
         await wait(120);
@@ -1177,7 +1182,7 @@ const GlobeScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, current
               top: 0,
               fontFamily: FONT,
               fontWeight: 900,
-              fontSize: P * (n ? 0.045 : 0.055),
+              fontSize: CBr.width * S * ZZZ.size * (n ? 0.82 : 1),
               lineHeight: 1,
               opacity: 0,
               ...tone(theme.text.top, Math.max(1, P * 0.004)),
