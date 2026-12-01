@@ -4,7 +4,7 @@
  *   npx jest app/alertbox/__tests__/xmas.test.ts
  *
  * 守りたいのは7つ。
- *   1. 期間は 12/1 0:00〜1/1 0:00（JST）。いまは配信に出ない（live: false）。11月の城と豚の切り替えは変わらない
+ *   1. 期間は 12/1 0:00〜1/1 0:00（JST）。配信に出す（live を外した）。11月の城からの切り替えと、1/1 の豚への戻りは日付で決まる
  *   2. 置いてある globe.json が読めて、呼ぶ絵が全部置いてある（ピポは城と同じ 12 のポーズ）
  *   3. 大きさは豚と同じ物差し（Dimensions の幅）。場面は豚の 1.6 倍の四角に収まる
  *   4. 0% は灯りが全部消えた絵、100% で全部灯る。灯りは下から上へ
@@ -47,19 +47,18 @@ const CB = canvasBox(def);
 const [CW, CH] = def.canvas;
 
 describe("1. 期間と、配信に出すか", () => {
-  it("12/1 0:00〜1/1 0:00（JST）。いまは live: false で配信に出ない（試し表示 ?theme=christmas だけ）", () => {
+  it("12/1 0:00〜1/1 0:00（JST）。配信に出す（live を外した）。試し表示 ?theme=christmas でも出る", () => {
     expect(xmas.from).toBe("2026-12-01T00:00");
     expect(xmas.until).toBe("2027-01-01T00:00");
-    expect(xmas.live).toBe(false);
-    expect(themeAt(jst("2026-12-15T12:00:00"))).toBeNull();
+    expect(xmas.live).not.toBe(false);
+    expect(themeAt(jst("2026-12-15T12:00:00"))?.id).toBe("christmas");
     expect(themeFromParam("christmas")?.id).toBe("christmas");
   });
-  it("出すと決めたら（live を外したら）12/1 0:00 から 12/31 23:59 まで", () => {
-    const on = THEMES.map((t) => ({ ...t, live: true }));
-    expect(themeAt(jst("2026-11-30T23:59:00"), on)?.id).toBe("castle");
-    expect(themeAt(jst("2026-12-01T00:00:00"), on)?.id).toBe("christmas");
-    expect(themeAt(jst("2026-12-31T23:59:00"), on)?.id).toBe("christmas");
-    expect(themeAt(jst("2027-01-01T00:00:00"), on)).toBeNull();
+  it("12/1 0:00 から 12/31 23:59 まで。前は11月の城、あとは豚", () => {
+    expect(themeAt(jst("2026-11-30T23:59:00"))?.id).toBe("castle");
+    expect(themeAt(jst("2026-12-01T00:00:00"))?.id).toBe("christmas");
+    expect(themeAt(jst("2026-12-31T23:59:00"))?.id).toBe("christmas");
+    expect(themeAt(jst("2027-01-01T00:00:00"))).toBeNull();
   });
   it("演出7段は動画（字・切れ目は11月と同じ）。段7 は11月の城の段7 の写しの仮（manifest に段1〜7 と主役の帯がある）", () => {
     const castle = THEMES.find((t) => t.id === "castle")!;

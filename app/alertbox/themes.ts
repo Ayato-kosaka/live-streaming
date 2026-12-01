@@ -872,12 +872,12 @@ export const THEMES: SeasonTheme[] = [
   },
   {
     id: "christmas",
-    /* 12月。クリスマス（#1034）。**まだ配信に出さない**（`live: false`。`?theme=christmas` の試し表示だけ）。
+    /* 12月。クリスマス（#1034）。期間のあいだは日付で配信に出て、1/1 0:00 に豚と季節の外のアラートへ戻る。
        貯金箱はスノードーム（あやとが案4 を選んだ 2026-11-23）。0% は町の灯りが全部消えていて、貯まるほど下から灯る。
        投げ銭の演出7段は動画（`public/alert/themes/christmas/fx/`。11月の城と同じ形）。`tiers` の1段は旗 `?fx=off` のときだけ */
     from: "2026-12-01T00:00",
+    // 12/31 23:59 まで。1/1 0:00 からは豚に戻る
     until: "2027-01-01T00:00",
-    live: false,
     dir: "/alert/themes/christmas",
     xmasBank: { kind: "xmas", dir: "/alert/themes/christmas/bank" },
     bank: {

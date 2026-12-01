@@ -70,11 +70,11 @@ describe("期間", () => {
     expect(themeAt(jst("2026-11-15T21:00:00"))?.id).toBe("castle");
     expect(themeAt(jst("2026-11-30T23:59:59.999"))?.id).toBe("castle");
   });
-  it("12/1 0:00（JST）に豚へ戻る", () => {
-    expect(themeAt(jst("2026-12-01T00:00:00"))).toBeNull();
+  it("12/1 0:00（JST）に城が終わり、12月のクリスマスへ替わる", () => {
+    expect(themeAt(jst("2026-12-01T00:00:00"))?.id).toBe("christmas");
     // UTC では 11/30 15:00 が境目
     expect(themeAt(new Date("2026-11-30T14:59:59Z"))?.id).toBe("castle");
-    expect(themeAt(new Date("2026-11-30T15:00:00Z"))).toBeNull();
+    expect(themeAt(new Date("2026-11-30T15:00:00Z"))?.id).toBe("christmas");
   });
 });
 
