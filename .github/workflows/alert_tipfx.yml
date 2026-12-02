@@ -14,6 +14,9 @@
 #            （`alert-perf.mjs --parts tiers --from island`。島の回は額の段の演出が重なる）
 #   media  … テーマごとに、同じ額の 島（選ばない）・島（選んだ: ハート）・Doneru・スパチャ の縦の録画（`alert-record.mjs`）と、
 #            DOM の数え（板の数・演出の id・描いた画素）と、明滅の数え（`tools/alert-theme/flash_check.py`）
+#   samples… 応援所（`/tip`）で見せる手本（演出だけの短い繰り返しの動画と静止画。10個）を、本番と同じ描きかた
+#            （`effects.ts`）で作る（`tools/sprites/tipfx-sample.mjs`）。合計 2MB まで。録画の枝の `samples/` に置き、
+#            `site/public/tip/fx/` に置いてあるものと同じかを表に出す（違えば、枝から写して PR に入れる）
 #   report … 表を job summary と PR のコメント（目印 `<!-- alert-tipfx -->`）に出し、録画を
 #            枝 `review-media/tipfx-<PR の番号>` に1コミットだけ置く（orphan・force push。作業箱は artifact を落とせない）
 #   cleanup… PR が閉じたら、その枝を消す
@@ -21,8 +24,11 @@
 # `app/alertbox/tipfx/**` を触った PR で、ひとりでに走る（テーマは豚と、いま出ている季節。決め方は alert_check と同じ
 # `tools/alert-theme/ci/run.py` の pick_themes。1万円）。PR の外や額・テーマを替えるときは:
 #   gh workflow run alert_tipfx.yml --ref <枝> -f ref=<枝> -f pr=<番号> -f themes=none,christmas -f amount=10000
+# 手本だけ作り直して写すとき（枝の `samples/` から）:
+#   git fetch origin review-media/tipfx-<番号> && git checkout FETCH_HEAD -- samples && cp samples/*.{mp4,webp} site/public/tip/fx/
 #
-# **赤くするのは、録画が1本も無い・どの回も測れなかった・DOM の数えで「島だけ」「選んだもの」が崩れたときだけ。**
+# **赤くするのは、録画が1本も無い・どの回も測れなかった・DOM の数えで「島だけ」「選んだもの」が崩れた・
+# 手本が作れなかった・手本の合計が 2MB を超えたときだけ。**
 # 重さや明滅の線を越えても赤くしない（表に出す）。
 #
 # **配信画面の写真（本人の顔が写る）は使わない。** 地はリポジトリの縦の写真、キャラ絵は歩くあやと。
@@ -52,6 +58,8 @@ on:
     types: [opened, synchronize, reopened, closed]
     paths:
       - 'app/alertbox/tipfx/**'
+      - 'site/content/tip.ts'
+      - 'tools/sprites/tipfx-sample.mjs'
       - '.github/workflows/alert_tipfx.yml'
 
 permissions:
@@ -361,8 +369,83 @@ jobs:
           retention-days: 7
           overwrite: true
 
+  # 応援所の手本（演出だけ・正方形・短い繰り返し・音なし）。書き出しは要らない（描きかたを esbuild でまとめて直に描く）
+  samples:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+
+      - name: 道具の依存を入れる
+        run: |
+          (cd tools/sprites && npm ci --no-audit --no-fund)
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg
+
+      - name: ブラウザを入れる
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /opt/pw-browsers
+          sudo chown "$(id -u):$(id -g)" /opt/pw-browsers
+          node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium
+          chrome="$(cd tools/sprites && node -e 'import("playwright-core").then((m) => console.log(m.chromium.executablePath()))')"
+          test -x "$chrome"
+          echo "CHROME=$chrome" >> "$GITHUB_ENV"
+
+      # 道具の終了コードはここでは赤くしない（report の表に出して、そこで赤くする）
+      - name: 手本を作る
+        working-directory: tools/sprites
+        run: |
+          set +e
+          mkdir -p /tmp/fx-samples/samples /tmp/fx-sres
+          node tipfx-sample.mjs --out /tmp/fx-samples/samples --json /tmp/fx-sres/samples.json
+          echo "$?" > /tmp/fx-sres/samples.code
+          # 置いてあるもの（site/public/tip/fx/）と同じか。動画は箱が変わると符号化が揺れてバイトが合わない
+          # （同じ演出の作り直しどうしで 38〜52 dB、別の演出どうしで 19 dB だった）ので、バイトが違えば絵を PSNR で比べ、33 dB 以上を「同じ絵」とする
+          for f in /tmp/fx-samples/samples/*; do
+            b="$(basename "$f")"
+            p="../../site/public/tip/fx/$b"
+            if [ ! -f "$p" ]; then echo "$b 無い"
+            elif cmp -s "$f" "$p"; then echo "$b 同じ"
+            else
+              db="$(ffmpeg -nostdin -hide_banner -i "$f" -i "$p" -lavfi psnr -f null - 2>&1 | grep -o 'average:[0-9.]*' | tail -n 1 | cut -d: -f2)"
+              if [ -n "$db" ] && awk -v d="$db" 'BEGIN { exit !(d >= 33) }'; then printf '%s 同じ絵（%.0fdB）\n' "$b" "$db"
+              elif [ -n "$db" ]; then printf '%s 違う（%.0fdB）\n' "$b" "$db"
+              else echo "$b 違う"; fi
+            fi
+          done > /tmp/fx-sres/samples.same
+          cat /tmp/fx-sres/samples.same
+          exit 0
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tipfx-samples
+          path: /tmp/fx-samples
+          if-no-files-found: ignore
+          retention-days: 3
+          overwrite: true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tipfx-sres
+          path: /tmp/fx-sres
+          if-no-files-found: ignore
+          retention-days: 7
+          overwrite: true
+
   report:
-    needs: [build, perf, media]
+    needs: [build, perf, media, samples]
     if: always() && needs.build.result == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -398,6 +481,19 @@ jobs:
           pattern: tipfx-res-*
           path: /tmp/fx-res
           merge-multiple: true
+
+      # 手本は録画と同じ枝の `samples/` に置く
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: tipfx-samples
+          path: /tmp/fx-pub
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: tipfx-sres
+          path: /tmp/fx-sres
 
       # 1コミットだけの orphan を force push する（前の版は残さない。枝が太らない）。GITHUB_TOKEN の push はワークフローを起こさない
       - name: 録画と一覧を枝に置く
@@ -486,11 +582,35 @@ jobs:
                       out.append(f"| {name} | {'✅' if r['ok'] else '❌'} {r['over3'] * 100:.1f}% | {r['anyFlash'] * 100:.1f}% |")
           if not rows:
               out.append("| （録画が無い。0件見た） | ❌ | — |")
+          # 応援所の手本（samples の job）
+          out += ["", "### 応援所の手本（`tools/sprites/tipfx-sample.mjs`。演出だけ・正方形・繰り返し・音なし）", ""]
+          sbad = 0
+          try:
+              sj = json.load(open("/tmp/fx-sres/samples.json", encoding="utf-8"))
+              same = dict(l.split(" ", 1) for l in open("/tmp/fx-sres/samples.same", encoding="utf-8").read().split("\n") if " " in l)
+              code = open("/tmp/fx-sres/samples.code").read().strip()
+              out += [f"{sj['size']}px・{sj['fps']}コマ/秒・{sj['loop']}秒（継ぎ目 {sj['xfade']}秒）。道具の終了コード {code}。",
+                      "置いてあるもの＝`site/public/tip/fx/` と比べて 同じ（バイト）／同じ絵（PSNR 33 dB 以上。作り直しの揺れだけ）／違う（枝の `samples/` から写す）", "",
+                      "| 演出 | 区間（秒） | crf | 動画 B | 静止画 B | 形 | 置いてあるもの |", "| --- | --- | ---: | ---: | ---: | :---: | :---: |"]
+              for r in sj["rows"]:
+                  if r.get("error"):
+                      out.append(f"| {r['name']} | ❌ {r['error']} | | | | | |")
+                      continue
+                  pl = "／".join(same.get(f"{r['id']}.{x}", "?") for x in ("mp4", "webp"))
+                  out.append(f"| {r['name']}（`{r['id']}`） | {r['window'][0]}〜{r['window'][1]} | {r['crf']} | {r['mp4']:,} | {r['webp']:,} | {'✅' if r['shape'] == 'ok' else '❌ ' + r['shape']} | {pl} |")
+              ok = sj["total"] <= sj["budget"] and code == "0"
+              out += ["", f"**合計 {sj['total']:,} B**（上限 {sj['budget']:,} B）{'✅' if ok else '❌'}"]
+              sbad = 0 if ok else 1
+          except Exception as e:
+              sbad = 1
+              out.append(f"**手本の表が無い（samples の job を見る）**: {type(e).__name__}")
+          open("/tmp/samples.bad", "w").write(str(sbad))
           br = os.environ["BRANCH"]
-          vids = sorted(os.path.basename(x) for x in glob.glob("/tmp/fx-pub/*"))
+          vids = sorted(os.path.basename(x) for x in glob.glob("/tmp/fx-pub/*") if os.path.isfile(x))
           out += ["", "### 録画と一覧", "",
                   f"枝 `{br}`（{os.environ.get('PUSHED') or '?'}）。`git fetch origin {br} && git worktree add /tmp/tipfx FETCH_HEAD`。",
                   "`<テーマ>-<回>-<額>.mp4` は縦の配信（720×1280）のふだんの箱に重ねた 24 秒（回: island＝島・選ばない／island-heart＝島・ハートを選んだ／doneru／superchat）。",
+                  "`samples/<演出>.mp4`・`.webp` は応援所の手本（`site/public/tip/fx/` に写すもの）。",
                   f"置いたもの {len(vids)} 件: " + " ".join(f"`{v}`" for v in vids[:60]), "", f"[run]({os.environ['RUN']})"]
           open("/tmp/tipfx.md", "w", encoding="utf-8").write("\n".join(out) + "\n")
           PY
@@ -512,12 +632,14 @@ jobs:
             gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@/tmp/tipfx.md > /dev/null
           fi
 
-      - name: 録画が無い・測れなかった・島だけが崩れたら赤に
+      - name: 録画が無い・測れなかった・島だけが崩れた・手本が作れなかったら赤に
         run: |
-          n="$(find /tmp/fx-pub -name '*.mp4' 2>/dev/null | wc -l)"
+          n="$(find /tmp/fx-pub -maxdepth 1 -name '*.mp4' 2>/dev/null | wc -l)"
           side="$(cat /tmp/side.code 2>/dev/null || echo 2)"
           bad="$(cat /tmp/dom.bad 2>/dev/null || echo 1)"
-          echo "録画 $n 本・重さの表の終了コード $side・DOM の崩れ $bad"
+          sbad="$(cat /tmp/samples.bad 2>/dev/null || echo 1)"
+          echo "録画 $n 本・重さの表の終了コード $side・DOM の崩れ $bad・手本の崩れ $sbad"
+          if [ "$sbad" != 0 ]; then echo "::error::手本が作れなかったか、合計が上限を超えた（表を見る）"; exit 1; fi
           if [ "$n" -eq 0 ]; then echo "::error::録画が1本も無い（media の job を見る）"; exit 1; fi
           if [ "$side" = 2 ] && ! grep -q '^| 段' /tmp/side.md 2>/dev/null; then echo "::error::どの回も測れなかった（perf の job を見る）"; exit 1; fi
           if [ "$bad" != 0 ]; then echo "::error::DOM の数えで、島だけ・選んだものが崩れた（表を見る）"; exit 1; fi
