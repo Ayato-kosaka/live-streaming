@@ -1,0 +1,36 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "9znUNPkikBQ__captions",
+ "mode": "captions",
+ "dest": "9znUNPkikBQ/captions",
+ "video": "9znUNPkikBQ",
+ "channel": null,
+ "request": "workflow_dispatch",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "captions": "ok"
+ },
+ "counts": {
+  "caption_segments": 1450,
+  "caption_lines": 1908,
+  "files": 6
+ },
+ "bytes": {
+  "plain": 691201,
+  "tar_gz": 113086,
+  "encrypted": 113088
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 113088,
+   "sha256": "ec4b7b6d14e5a06cf1b88b399273d50b1599d432051ff8ba66f21cb0789d7f69"
+  }
+ ],
+ "hmac_sha256": "e45bb15f46b91aa4bfef7413161ae0d769e755ac006e8f016f0aed44f37986f9",
+ "pubkey_sha256": "d75569f119d2376d844ef848dbae4db5c7486a0d562ef8ce0ef28ae7a7e6e915",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/46947794990",
+ "created_at": "2026-12-02T19:10:19+00:00"
+}
