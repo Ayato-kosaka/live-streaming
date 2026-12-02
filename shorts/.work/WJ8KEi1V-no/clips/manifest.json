@@ -1,0 +1,62 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "WJ8KEi1V-no__clips",
+ "mode": "clips",
+ "dest": "WJ8KEi1V-no/clips",
+ "video": "WJ8KEi1V-no",
+ "channel": null,
+ "request": "shorts/requests/prodD-WJ8KEi1V-no-202612022055-p1.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "clips": "ok",
+  "sheets": "ok"
+ },
+ "counts": {
+  "sheets": 1,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 1,
+  "clips_ok": 1,
+  "clip_seconds": 40.0,
+  "channel_entries": 0,
+  "files": 10
+ },
+ "bytes": {
+  "plain": 14889059,
+  "tar_gz": 14855751,
+  "encrypted": 14855760
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 14855760,
+   "sha256": "6d7f2ec88cdc435d784c479ece7d0aa6a1da25cb6072e31a930e87e2752c89f7"
+  }
+ ],
+ "hmac_sha256": "bfcdf8cd1409d2322c2f9e117a1efe10dccdd06318c9e483fea7f001440a6fd1",
+ "pubkey_sha256": "fae858efb34b59c3efc37a61a164abb79424852b6f3c46cdd67792ddcde74118",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/46968808819",
+ "created_at": "2026-12-02T22:12:05+00:00",
+ "sheets": {
+  "key_file": "sheets.key.enc",
+  "encrypted_files": [
+   {
+    "name": "sheets.enc",
+    "bytes": 262160,
+    "sha256": "3cb61e41e7930151794743fe55a65c52571b3d78c6ae7a226257b6591b15aaea"
+   }
+  ],
+  "hmac_sha256": "93777f19bfbdf88979e2cb2a188c75b76e1f972983753258120245ad4306f443",
+  "files": 5,
+  "sheets": 1,
+  "bytes": {
+   "plain": 272897,
+   "tar_gz": 262147,
+   "encrypted": 262160
+  }
+ }
+}
