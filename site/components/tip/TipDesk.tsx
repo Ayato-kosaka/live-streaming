@@ -16,8 +16,9 @@ import {
 } from "./api";
 import { readYen, yenProblem } from "./yen";
 import Phrase from "@/components/ui/Phrase";
-import { TIP_PLACE, tipYen } from "@/content/tip";
+import { TIP_EFFECTS, TIP_PLACE, tipYen, type TipEffectId } from "@/content/tip";
 import TipForm from "./TipForm";
+import { fxFor } from "./TipFxPick";
 import TipCheck from "./TipCheck";
 import TipBack from "./TipBack";
 import TipFrame from "./TipFrame";
@@ -86,7 +87,7 @@ const CHECK_SAY: Record<Why | "none", (yen: string) => string[]> = {
  * **`?done=1` は読まない。** Stripe の戻り先に付いてくる字で、払ったことも記録に入ったことも言っていない
  * （決定の記録 0023。前はこれだけで「届きました」を出していた）。届いたかは `session` で口に聞く（`TipBack`）。
  *
- * **打ちかけ（額とメッセージ）は、打つたびに控える**（`keepDraft`）。読み直し・ログインの行き来・
+ * **打ちかけ（額とメッセージと、自分で選んだ演出）は、打つたびに控える**（`keepDraft`）。読み直し・ログインの行き来・
  * 支払いの画面から戻る（やめた・ブラウザの戻る）で、打ち直させない。捨てるのは、届いたと口が答えたときだけ。
  *
  * **どの紙も枠（`TipFrame`）に入れて出す**: 上に道のり（いまどこ・あと何をすれば届くか）と「困ったときはこちら」、
@@ -116,6 +117,8 @@ function TipPay() {
   /** 打った額（字のまま）。まだ打っていなければ `null`——出すのは幅のいちばん下（口が決める。下の `yen`） */
   const [typed, setYen] = useState<string | null>(saved?.yen ?? null);
   const [typedMessage, setMessage] = useState(saved?.message ?? "");
+  /** 自分で選んだ演出（選んでいなければ `null`）。**出す演出は `fxFor` で額と合わせて決める**（下の `effect`） */
+  const [picked, setPicked] = useState<TipEffectId | null>(saved?.effect ?? null);
   const [sending, setSending] = useState(false);
   const [why, setWhy] = useState<Why | null>(null);
   /** 金額とメッセージの紙で、メッセージの欄に入ったか（道のりのピポが「メッセージ」へ歩く） */
@@ -129,6 +132,9 @@ function TipPay() {
      打っていなければ幅のいちばん下。打ちかけのメッセージは、いまの字数に収める */
   const yen = typed ?? (lim.st === "ok" ? lim.lim.tipYenMin.toLocaleString("ja-JP") : null);
   const message = lim.st === "ok" ? typedMessage.slice(0, lim.lim.tipMessageMax) : typedMessage;
+  /* 送る演出。**幅に入っている額のときだけ**決める（入力の紙の並びと同じ額で決める。100〜199 は `null` で、送らない） */
+  const okYen = yen !== null && lim.st === "ok" && yenProblem(yen, lim.lim) === null ? readYen(yen) : null;
+  const effect = fxFor(okYen, picked);
 
   /* 道のりを数える（#1488 の口が入るまでは何もしない。`mark.ts`）。入っていなかった人が、この面で入れたか */
   const wasOut = useRef(false);
@@ -168,6 +174,7 @@ function TipPay() {
     keepDraft(d);
     setYen(d.yen);
     setMessage(d.message);
+    setPicked(d.effect ?? null);
   }, []);
 
   const pay = useCallback(
@@ -181,11 +188,11 @@ function TipPay() {
         attempt.current = attempt.current ?? newAttempt();
         const t = await token();
         const got: CheckoutResult = t
-          ? await postTipCheckout(n, message, attempt.current, t)
+          ? await postTipCheckout(n, message, fxFor(n, picked), attempt.current, t)
           : { ok: false, why: "signin" };
         if (got.ok) {
           /* 戻るを押されたときのために、打ちかけを残してから移る。**移るあいだは押せないまま** */
-          keepDraft({ yen: yen ?? "", message });
+          keepDraft({ yen: yen ?? "", message, effect: picked });
           window.location.assign(got.url);
           return true;
         }
@@ -197,7 +204,7 @@ function TipPay() {
         if (got.why === "range" || got.why === "ngword") setStep("form");
         return false;
       }),
-    [gate, yen, message, lim, token],
+    [gate, yen, message, picked, lim, token],
   );
 
   if (user === undefined) return <TipLoading />;
@@ -266,6 +273,7 @@ function TipPay() {
       <TipCheck
         yen={n}
         message={message}
+        effect={TIP_EFFECTS.find((e) => e.id === effect)?.name ?? null}
         who={user.name}
         sending={sending}
         fail={why ? FAIL[why] : null}
@@ -318,12 +326,14 @@ function TipPay() {
       face={me.channelPhoto}
       yen={yen ?? ""}
       message={message}
+      effect={effect}
       onYen={(v) => {
-        edit({ yen: v, message });
+        edit({ yen: v, message, effect: picked });
         if (why !== "ngword") setWhy(null);
       }}
+      onEffect={(id) => edit({ yen: yen ?? "", message, effect: id })}
       onMessage={(v) => {
-        edit({ yen: yen ?? "", message: v });
+        edit({ yen: yen ?? "", message: v, effect: picked });
         setWhy(null);
       }}
       onNext={() => {

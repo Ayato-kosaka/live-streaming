@@ -18,6 +18,7 @@ import { TIP_PAY_WAYS, tipCount, tipYen } from "@/content/tip";
 export default function TipCheck({
   yen,
   message,
+  effect,
   who,
   sending,
   fail,
@@ -28,6 +29,8 @@ export default function TipCheck({
 }: {
   yen: number;
   message: string;
+  /** 配信に出る演出の名前（入力の紙で選んだもの。選べるものが無い額では `null` で、行ごと出さない） */
+  effect?: string | null;
   /** 島での名前（アラートに出る名前。入力の紙の「◯◯ として届ける」と同じ字） */
   who?: string;
   sending: boolean;
@@ -86,6 +89,12 @@ export default function TipCheck({
           <dt>メッセージ</dt>
           <dd>{message.trim() ? message : <Phrase className="tip-none" parts={["なし", "（名前と数だけ出る）"]} />}</dd>
         </div>
+        {effect ? (
+          <div className="tip-slip-fx">
+            <dt>演出</dt>
+            <dd>{effect}</dd>
+          </div>
+        ) : null}
         <div className="tip-slip-how">
           <dt>払いかた</dt>
           <dd>
