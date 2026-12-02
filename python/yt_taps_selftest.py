@@ -22,6 +22,7 @@ Studio の画面は1万を超えるとリアクション数を `6.0万` と略�
 | --- | --- | --- |
 | `rough` | 略した数を見分けて、それ**しか無い**ときは「略した数しか無い」で止まる | 前の形に戻る。`6.0万` を黙って捨て、`how` は「画面の字 無し」になる |
 | `cross` | 口の内訳の合計を使うのは、**略した数と桁が合うときだけ** | `6.0万` の画面に 75,000 の内訳が来ても、そのまま台帳に入る |
+| `exact` | 指標の合計（`LIVE_TOTAL_REACTIONS` の total。略さない整数）を返事から読み、ほかの道と食い違えば出さない | `6.0万` の回が、また「略した数しか無い」で止まる。画面と食い違う合計も見逃す |
 
 **`9,999` はどの足を外しても読める**（守りが、略していない数まで止めていないか）。
 外した足の受け持ちだけが落ち、ほかは通ることを、`BREAK=` を当てずに回したときも
@@ -47,7 +48,7 @@ import youtube_taps  # noqa: E402
 import yt_taps  # noqa: E402
 from monthly_taps import load, save  # noqa: E402
 
-LEGS = ("rough", "cross")
+LEGS = ("rough", "cross", "exact")
 
 # 偽の月と月末配信の日。**本物の `FINALS` から切り離す**（来月ひとりでに意味が変わらない）
 MONTH, DAY = "2099-12", "2099-12-26"
@@ -64,6 +65,12 @@ def api(*kinds: int) -> list:
     return [{"url": "yta_web/get_cards", "resp": {"cards": [{"topLiveReactionsCardData": {"topReactions": top}}]}}]
 
 
+def total(n: int) -> list:
+    """`yta_web/get_cards` に指標 `LIVE_TOTAL_REACTIONS` を聞いた返事の形（`yt_taps.reactions()` が足すもの）。"""
+    tab = {"primaryContent": {"metric": yt_taps.TOTAL_METRIC, "total": n}}
+    return [{"url": "yta_web/get_cards", "resp": {"cards": [{"keyMetricCardData": {"keyMetricTabs": [tab]}}]}}]
+
+
 # (名前, 画面の字, 口の返事, 台帳に入ってほしい数（None=入らない）, how に要る字, 受け持つ足)
 #
 # **受け持つ足**は「その足を外すと落ちてよい」もの。空のものは、どの足を外しても通らないといけない
@@ -73,21 +80,31 @@ CASES = [
     ("画面 9,999・内訳なし", screen("9,999"), [], 9999, "画面の字", set()),
     ("画面 6.0万・内訳 60,247（桁が合う）", screen("6.0万"), api(41000, 12000, 7247), 60247, "内訳の合計", set()),
     ("画面 6.0万・内訳 75,000（桁が合わない）", screen("6.0万"), api(75000), None, "食い違い", {"rough", "cross"}),
+    # 指標の合計（#1526 で見つけた略さない出どころ）。数は 2026-12-02 に本物で読んだ値
+    ("画面 6.0万・指標 60,247（10月の回）", screen("6.0万"), total(60247), 60247, "指標の合計", {"exact"}),
+    ("画面 7,546・指標 7,546（11月の回）", screen("7,546"), total(7546), 7546, "一致", {"exact"}),
+    ("画面 6.0万・指標 75,000（桁が合わない）", screen("6.0万"), total(75000), None, "食い違い",
+     {"rough", "cross", "exact"}),
+    ("画面 7,546・指標 7,500（画面と食い違う）", screen("7,546"), total(7500), None, "食い違い", {"exact"}),
+    ("画面 6.0万・内訳 60,247・指標 60,300（口どうしが食い違う）", screen("6.0万"),
+     api(41000, 12000, 7247) + total(60300), None, "食い違い", {"exact"}),
 ]
 
 
 @contextlib.contextmanager
 def broken(ban: frozenset):
     """足を外す。**本物の判定の部品を差し替える**（判定を写した偽物ではなく）。"""
-    keep = (yt_taps.ROUGH, yt_taps._near)
+    keep = (yt_taps.ROUGH, yt_taps._near, yt_taps._from_total)
     try:
         if "rough" in ban:
             yt_taps.ROUGH = __import__("re").compile(r"(?!)")  # 何にも当たらない＝見分けない
         if "cross" in ban:
             yt_taps._near = lambda n, shown: True  # 桁を見ない
+        if "exact" in ban:
+            yt_taps._from_total = lambda got: []  # 指標の合計を読まない
         yield
     finally:
-        yt_taps.ROUGH, yt_taps._near = keep
+        yt_taps.ROUGH, yt_taps._near, yt_taps._from_total = keep
 
 
 def through(txt: str, got: list) -> tuple:
