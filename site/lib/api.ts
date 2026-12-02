@@ -1551,14 +1551,15 @@ export const addOutfit = (
     body: JSON.stringify(p),
   });
 
-/** 棚の1枚の名前を直す・役どころを足す。**あやとだけ。** 着ている1枚なら島にも写る。 */
+/** 棚の1枚の名前を直す・役どころを足す。**あやとだけ。** 着ている1枚なら島にも写り、
+ *  そのときだけ `character`（`getCharacters` の1人と同じ形）が返る。 */
 export const putOutfit = (
   id: string,
   outfit: string,
   p: { name?: string; plain?: CharacterUpload; scene?: CharacterUpload },
   token: string,
 ) =>
-  req<{ outfit: Outfit } & Wardrobe>(shelf(id, outfit), {
+  req<{ outfit: Outfit; character?: Character } & Wardrobe>(shelf(id, outfit), {
     method: "POST",
     headers: auth(token),
     body: JSON.stringify(p),

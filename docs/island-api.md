@@ -542,7 +542,7 @@ Functions を配り直さなくても貼れるようにしてある（`THEME_ID`
 | --- | --- | --- |
 | `GET` | `/characters/{id}/wardrobe` | 棚と、いま着ているもの |
 | `POST` | `/characters/{id}/wardrobe` | 棚に1枚足す（役どころは1つずつ。棚が空なら先にいまの1組を1枚目に入れる） |
-| `POST` | `/characters/{id}/wardrobe/{絵のid}` | 1枚に役どころを足す・名前を直す（着ている1枚なら島にも写す） |
+| `POST` | `/characters/{id}/wardrobe/{絵のid}` | 1枚に役どころを足す・名前を直す（着ている1枚なら島にも写し、そのときだけ机の一覧を差し替える1人ぶん `character` も返す） |
 | `POST` | `/characters/{id}/wardrobe/{絵のid}/wear` | 着せる |
 | `DELETE` | `/characters/{id}/wardrobe/{絵のid}` | 1枚を消す（着ている絵は 409） |
 
