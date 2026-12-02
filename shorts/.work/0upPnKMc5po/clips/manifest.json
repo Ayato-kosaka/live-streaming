@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "0upPnKMc5po__clips",
+ "mode": "clips",
+ "dest": "0upPnKMc5po/clips",
+ "video": "0upPnKMc5po",
+ "channel": null,
+ "request": "shorts/requests/shortsB-0upPnKMc5po-202612021952-p1.json",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1366,
+  "tar_gz": 1121,
+  "encrypted": 1136
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1136,
+   "sha256": "f9ed484e5f1ca629a8032acb34e9139916062d7245d6322f3b78542a4c38d703"
+  }
+ ],
+ "hmac_sha256": "4652e8ff769d985b47a9498a604fa467d119d5642cb45743bfd3ff4a31ae5dba",
+ "pubkey_sha256": "d75569f119d2376d844ef848dbae4db5c7486a0d562ef8ce0ef28ae7a7e6e915",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/46956941959",
+ "created_at": "2026-12-02T21:12:05+00:00"
+}
