@@ -101,10 +101,13 @@ jobs:
 
       - name: footage-take の道具を入れる（ffmpeg・HEIC）
         if: inputs.mode == 'footage-take'
-        timeout-minutes: 10
+        # album と同じ 20分。apt の鏡が遅い日に 10分で切れたことがある（2026-12-02 zekkei）。
+        # 待ちっぱなしにせず、切れたら取り直す
+        timeout-minutes: 20
         run: |
           python3 -m pip install --quiet pillow pillow-heif
-          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q ffmpeg >/dev/null
+          APT="-o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30"
+          sudo apt-get $APT update -q >/dev/null && sudo apt-get $APT install -y -q ffmpeg >/dev/null
           ffprobe -version | head -1
 
       - name: footage-take の約束を偽物で先に回す（作業用に音が残らない・窓だけ音がある・公開の欄だけ）
