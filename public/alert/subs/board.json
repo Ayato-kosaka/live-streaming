@@ -1,0 +1,5 @@
+{"poses":{
+  "hold": {"file":"/alert/subs/pipo-hold.png","size":[130,207],"face":100,"foot":[0.461,0.928],"board":[27,117,84,50]},
+  "flip": {"file":"/alert/subs/pipo-flip.png","size":[133,208],"face":100,"foot":[0.479,0.928],"board":[28,117,86,50]},
+  "cheer": {"file":"/alert/subs/pipo-cheer.png","size":[160,282],"face":100,"foot":[0.485,0.947],"board":[20,16,120,74]}
+}}
