@@ -146,7 +146,7 @@ const FX_PICK = { 10000: "heart" };
  * 対照（`TIP_E2E_BREAK_FX=1`）: 札を押した回の期待を、**押さなかったときの既定**にすり替える。
  * その回が ❌ になって job が赤になるのを、一度見るため（¥10,000 なら期待がオーロラになる）
  */
-const BREAK_FX = process.env.TIP_E2E_BREAK_FX === "1";
+const BREAK_FX = true; // 対照の1回だけ（すぐ戻す）
 /** 演出の表（`site/content/tip.ts` の `TIP_EFFECTS`。id と、選べるようになる段の下の端）。期待はここから組む（書き写さない） */
 const TIP_FX = must(
   readArray(readFileSync(join(root, "site/content/tip.ts"), "utf8"), "TIP_EFFECTS", { keys: ["id", "from"], idKey: "id" }),
