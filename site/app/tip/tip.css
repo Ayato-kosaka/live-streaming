@@ -38,6 +38,7 @@
 /* --- だれとして投げるか（押せない。平ら） --- */
 .tip-who {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-2);
   margin: 0 0 var(--sp-3);
@@ -46,15 +47,50 @@
   color: var(--ink-2);
   min-width: 0;
 }
-.tip-who img {
+.tip-who > img {
   flex: none;
   width: 32px; height: 32px;
   border-radius: 50%;
   object-fit: cover;
   background: var(--paper-2);
 }
-.tip-who span { min-width: 0; overflow-wrap: anywhere; }
-.tip-who b { color: var(--ink); }
+.tip-who > span { flex: 1 1 8em; min-width: 0; overflow-wrap: anywhere; }
+.tip-who > span b { color: var(--ink); }
+
+/* 着せ替えの札（`components/tip/TipWear.tsx`）。**行の右端に小さく1枚。**
+   払う流れ（①②③）の押しどころより弱く見せる: 厚みは薄く（4px）、地は紙のまま。
+   押しどころの大きさは 44px を割らない（`TipForm.tsx` の頭） */
+.tip-wear-go {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  flex: none;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 var(--sp-3) 0 var(--sp-1);
+  border: var(--bw-1) solid var(--frame-dark);
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  font-size: var(--fs-note);
+  font-weight: 900;
+  color: var(--ink);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--frame-dark) 70%, transparent);
+}
+.tip-wear-go:active { transform: translateY(3px); box-shadow: none; }
+.tip-wear-go img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  object-position: center bottom;
+}
+/* 開いた棚。行（折り返す flex）の下へ、幅いっぱいで出る */
+.tip-wear {
+  flex: 1 0 100%;
+  padding: var(--sp-3) var(--sp-2) var(--sp-2);
+  border: var(--bw-1) solid var(--frame);
+  border-radius: var(--r-2);
+  background: var(--paper);
+}
 
 /* --- 数の欄。書く場所は「へこんでいる」（`.bin` と同じ言い方）。右に「消す」の板 --- */
 .tip-yen {

@@ -166,9 +166,10 @@ export const getState = () => req<IslandState>("/state");
 
 /** 島での見え方。名前もアイコンも、出すか出さないかは本人が決める。 */
 export type MeSettings = {
-  /* キャラクターは本人に選ばせない。割り当てはあやとの表が決める
-     （`content/residents.ts` の channel）。他人の絵を自分のものに
-     できてしまうため。ログインで本人が決めるのは、この下の3つだけ。 */
+  /* キャラクター（誰の絵か）は本人に選ばせない。割り当てはあやとの図鑑が決める。
+     他人の絵を自分のものにできてしまうため。本人が選べるのは、自分のキャラクターの
+     棚の中の「いま着る絵」だけで、それは `getMyWardrobe` の道（決定の記録 0040）。
+     ログインで本人が決めるのは、この下の3つと、その1枚。 */
   /** 本名以外で呼ばれたいときの名前 */
   nickname?: string | null;
   showName?: boolean;
@@ -1475,6 +1476,104 @@ export const deleteCharacter = (id: string, token: string) =>
     method: "DELETE",
     headers: auth(token),
   });
+
+
+/* ---------------- 着せ替え（棚。決定の記録 0040・#1564） ----------------
+   キャラクターは絵を何枚も持てる（棚）。本人はその中から「いま着る絵」を選ぶ
+   （`docs/island-character.md` 5章 C-1〜C-9）。
+
+   **着替えると、島の口（`charImg`）は手前の CDN で最大1時間古いまま。**
+   本人の画面は、押したら棚の絵の URL（`outfits[i].plain.sizes`）でその場で差し替える。 */
+
+/** 棚の1枚（背景なし・背景ありの1組）。 */
+export type Outfit = {
+  /** 棚の絵の id */
+  id: string;
+  /** 「1周年」など。あやとが付ける。**空のこともある** */
+  name: string;
+  /** 足した時刻（ISO）。棚は古い順に並んで返る */
+  addedAt: string;
+  /** URL は棚の置き場の合言葉つき。**押した瞬間に出してよい** */
+  plain: CharacterPicture | null;
+  scene: CharacterPicture | null;
+};
+
+/** 棚まるごと。 */
+export type Wardrobe = {
+  /**
+   * いま着ているもの。**入れ物**で、いまは `outfit`（棚の絵の id。棚が空なら null）だけ。
+   * あとで帽子などが足されると鍵が増える。**知らない鍵は読まない。**
+   */
+  wearing: { outfit: string | null };
+  /** 古い順 */
+  outfits: Outfit[];
+};
+
+/** 本人の棚。チャンネルを結んでいない・キャラクターが居ないときは `character: null`。 */
+export type MyWardrobe =
+  | { character: null }
+  | ({ character: { id: string; emoji: string } } & Wardrobe);
+
+/** 自分のキャラクターの棚。**引き当てはサーバー**（結んだチャンネルで引く。C-4）。 */
+export const getMyWardrobe = (token: string) =>
+  req<MyWardrobe>("/me/wardrobe", { headers: auth(token) });
+
+/** 自分の棚から1枚を着る。返るのは着替えたあとの棚。 */
+export const wearMyOutfit = (outfit: string, token: string) =>
+  req<{ character: { id: string; emoji: string } } & Wardrobe>("/me/wardrobe", {
+    method: "POST",
+    headers: auth(token),
+    body: JSON.stringify({ outfit }),
+  });
+
+const shelf = (id: string, outfit?: string) =>
+  `/characters/${encodeURIComponent(id)}/wardrobe${outfit ? `/${encodeURIComponent(outfit)}` : ""}`;
+
+/** 1人の棚。**あやとだけ。** */
+export const getWardrobe = (id: string, token: string) =>
+  req<Wardrobe>(shelf(id), { headers: auth(token) });
+
+/**
+ * 棚に1枚足す。**あやとだけ。足しただけでは着替えない**（着せるのは `wearOutfit`）。
+ *
+ * **役どころは1つずつ送る**（2枚まとめると細い電波で落ちる）。1本目をここで送って
+ * 新しい1枚を作り、2本目は `putOutfit` で同じ1枚に足す。
+ * 棚が空の人に足すと、先にいまの1組が棚の1枚目に入る（C-9）。その名前が `keepName`。
+ */
+export const addOutfit = (
+  id: string,
+  p: { name: string; plain?: CharacterUpload; scene?: CharacterUpload; keepName?: string },
+  token: string,
+) =>
+  req<{ outfit: Outfit } & Wardrobe>(shelf(id), {
+    method: "POST",
+    headers: auth(token),
+    body: JSON.stringify(p),
+  });
+
+/** 棚の1枚の名前を直す・役どころを足す。**あやとだけ。** 着ている1枚なら島にも写る。 */
+export const putOutfit = (
+  id: string,
+  outfit: string,
+  p: { name?: string; plain?: CharacterUpload; scene?: CharacterUpload },
+  token: string,
+) =>
+  req<{ outfit: Outfit } & Wardrobe>(shelf(id, outfit), {
+    method: "POST",
+    headers: auth(token),
+    body: JSON.stringify(p),
+  });
+
+/** 棚の1枚を着せる。**あやとだけ。** `character` は `getCharacters` の1人と同じ形。 */
+export const wearOutfit = (id: string, outfit: string, token: string) =>
+  req<{ character: Character } & Wardrobe>(`${shelf(id, outfit)}/wear`, {
+    method: "POST",
+    headers: auth(token),
+  });
+
+/** 棚の1枚を消す。**あやとだけ。** 着ている1枚は 409 で断られる。 */
+export const deleteOutfit = (id: string, outfit: string, token: string) =>
+  req<Wardrobe>(shelf(id, outfit), { method: "DELETE", headers: auth(token) });
 
 
 /* ---------------- 豚の貯金箱の出し入れ（#292 のオーナー画面ぶん） ----------

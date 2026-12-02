@@ -44,15 +44,31 @@ export default function MeHero({
   name,
   face,
   channelId,
+  wear,
 }: {
   /** 島に出す名前。決めていなければログインの名前 */
   name: string;
   /** 毎晩入れ直る顔。まだ入っていない人は空 */
   face: string;
   channelId?: string;
+  /**
+   * いま着ている棚の絵（着せ替え。`Wardrobe.tsx`）。**渡されたら、こちらを出す。**
+   *
+   * 島の口（`charImg`）は手前の CDN で最大1時間古いまま残るので、着替えた本人に
+   * 前の絵を見せ続けることになる。棚の絵の URL は着替えたその場で正しい
+   * （決定の記録 0040）。`id` はキャラクターの書類ID（そろえ方の表を引く鍵）。
+   */
+  wear?: { id: string; src: string };
 }) {
   const live = useResidentDays();
   const chara = channelId ? RESIDENTS.find((r) => r.channel === channelId) : undefined;
+  /* 出す絵。**棚の絵があればそれ、無ければ島の口。** 焼き込み（`RESIDENTS`）に
+     まだ載っていない人でも、棚が読めていれば自分の絵が出る。 */
+  const pic = wear
+    ? { id: wear.id, src: wear.src }
+    : chara?.icon
+      ? { id: chara.icon, src: charImg(chara.icon, 256) }
+      : null;
   /* 焼き込みの `days` は Git を出さないと変わらない。毎晩数え直したほうが
      読めていれば、そちらを出す（`lib/residentDays.ts`）。
 
@@ -67,22 +83,22 @@ export default function MeHero({
   return (
     <div className="mh">
       <span className="mh-pics">
-        {chara?.icon ? (
+        {pic ? (
           <img
             className="mh-chara"
-            src={charImg(chara.icon, 256)}
+            src={pic.src}
             alt=""
             /* 0.72 は、84px の器から**誰も出ない**上限（0.73）のすぐ下。
                ここを 0.8 にすると、寝そべった絵（横に 1.37 倍広い）が
                紙の左の縁まで届いて、切れているように見える。撮って戻した。 */
-            style={charFit(chara.icon, 0.72, true)}
+            style={charFit(pic.id, 0.72, true)}
           />
         ) : null}
         {face ? (
-          <img className={`mh-face${chara?.icon ? " is-badge" : ""}`} src={face} alt="" />
+          <img className={`mh-face${pic ? " is-badge" : ""}`} src={face} alt="" />
         ) : (
           <span
-            className={`mh-face mh-face-none${chara?.icon ? " is-badge" : ""}`}
+            className={`mh-face mh-face-none${pic ? " is-badge" : ""}`}
             aria-hidden
           >
             {firstLetter(name)}

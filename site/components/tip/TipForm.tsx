@@ -6,6 +6,7 @@ import Phrase from "@/components/ui/Phrase";
 import { TIP_NAME, tipCount, tipYen, type TipEffectId } from "@/content/tip";
 import { presetsIn, readYen, sayYen, yenProblem, type TipLimits } from "./yen";
 import TipFxPick from "./TipFxPick";
+import TipWear from "./TipWear";
 import { useKeyboardGap } from "./kb";
 
 /**
@@ -95,12 +96,15 @@ export default function TipForm({
   return (
     <section ref={paper} className="panel paper tip-paper tip-form">
       <h2>何{TIP_NAME}届ける？</h2>
-      <p className="tip-who">
+      {/* 誰として届けるか。右端に着せ替えの札（棚が2枚以上ある人だけ。`TipWear.tsx`）。
+          棚を開いたときに中へ紙を入れるので、ここは p ではなく div */}
+      <div className="tip-who">
         {face && !noFace && <img src={face} alt="" onError={() => setNoFace(true)} />}
         <span>
           <b>{who}</b> として届ける
         </span>
-      </p>
+        <TipWear />
+      </div>
 
       <h3 className="tip-part">
         <span className="tip-num" aria-hidden>
