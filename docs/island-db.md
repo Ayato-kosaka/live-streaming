@@ -1258,6 +1258,7 @@ Stripe の知らせ（`checkout.session.completed` の払い済み・`checkout.s
 | `amount` | number | 払った額（円）。**Stripe が知らせてきた額**を入れる。画面から送られてきた額は使わない |
 | `currency` | string | `JPY` だけ |
 | `message` | string | メッセージ。**70字まで**（Doneru であやとが設定している字数。2026-11-23 に読んだ値） |
+| `effect` | string \| 無し | 応援した人が選んだ配信エフェクト（決定の記録 0038）。**口がその額で選べるものかを確かめてから** Stripe の `metadata` に写し、知らせから戻す。選ばなかった・選べる前の行には無い（アラートは額の段の演出を出す） |
 | `paidAt` | number | 払い終わった時刻（ミリ秒。Stripe の `created`） |
 | `paymentIntentId` | string | Stripe の支払いの ID（返金・払い戻し請求を引くため） |
 | `settlementAmount` | number \| null | 手数料を引いた額（Stripe の `balance_transaction.net`）。引けなければ null |

@@ -653,6 +653,7 @@ def media(s, base, log, out):
     code, _ = sh(node("alert-compare.mjs", "--base", base, "--bg", scene, "--char", ch, "--theme", s["theme"], *fxargs(s), "--out", PUB / "compare.png"), log, cwd=SPRITES, timeout=900)
     froms = from_compare(s, base, log, scene, ch)
     pig = pig_treat(base, log, out, scene, ch)
+    banks = season_banks(s, base, log, out, scene)
     ok = all(r["exit"] == 0 and r["probe"] for r in recs) and code == 0 and (PUB / "compare.png").exists() and pig["exit"] == 0 and pig["probe"]
     ok = ok and all(f["exit"] == 0 and f["file"] for f in froms)
     vids = [{"theme": r["theme"], "tier": AMOUNTS.index(r["amount"]) + 1, "amount": r["amount"], "file": r["file"]} for r in recs]
@@ -661,7 +662,7 @@ def media(s, base, log, out):
         fl = flash(s, vids, out)
     except Exception as e:  # noqa: BLE001 数えられなかったことを明滅の行に出す（録画の行は道連れにしない）
         fl = {"exit": 2, "error": f"{type(e).__name__}: {str(e)[:200]}", "rows": [], "given": len(vids)}
-    return {"exit": 0 if ok else 1, "records": recs, "compare": {"exit": code, "file": "compare.png" if (PUB / "compare.png").exists() else None}, "from": froms, "char": ch.stem, "pig": pig, "flash": fl}
+    return {"exit": 0 if ok else 1, "records": recs, "compare": {"exit": code, "file": "compare.png" if (PUB / "compare.png").exists() else None}, "from": froms, "char": ch.stem, "pig": pig, "banks": banks, "flash": fl}
 
 
 # 出どころの見比べを撮る秒（キャラ絵の箱が置かれてから）。動画の段は札が revealAt のあとに組まれるので、頭も入れる
@@ -760,6 +761,40 @@ def pig_treat(base, log, out, scene, ch):
             shutil.copy(src, PUB / dst)
             files.append(dst)
     return {"exit": code, "sec": sec, "files": files, "probe": probe(PUB / "bank-none.mp4")}
+
+
+# 季節の貯金箱（12月のスノードーム・11月の城など）を、豚と並べて録る（オーナーに見せる録画。#1034）。CI は豚の明けしか
+# 録っておらず、貯金箱の動きは手元で録るしかなかった（作業箱で書き出しと録画を回さない。#1117）。
+# - `bank-<テーマ>.mp4`: 0→25→50→75→100→120% を 5 秒おきに進める。進めるたびにアラート明けと同じ道で出し直す
+#   （`steps`。金貨が入る → 前の額から今の額へ上がる → 100% と超えたあと）
+# - `bank-<テーマ>-pipo.mp4`: マスコットの動きを名指しする（`pipoAct`。くじに任せると 30 秒で眠るが出ないことがある）
+# 見せるための録画なので、録れなくても確かめは落とさない（ログと結果の json に終了コードを残す）
+SEASON_BANK = (
+    ("", "steps=0,25,50,75,100,120&stepSec=5&gapSec=0.6", 120, 33),
+    ("-pipo", "pipoAct=yawn,nap:6000,walk:right,flag,sit:2000&pipoSeed=3", 60, 26),
+)
+
+
+def season_banks(s, base, log, out, scene):
+    got = []
+    for t in s["themes"]:
+        for suf, query, fill, sec in SEASON_BANK:
+            name = f"bank-{t['theme']}{suf}"
+            mp4 = out / f"{name}.mp4"
+            cmd = node(
+                "alert-record.mjs", "--base", base, "--mode", "bank", "--portrait", "--ui", "--also-small", "--sheet", "6",
+                "--fill", str(fill), "--seconds", str(sec), "--frame", "401,722,607,1082", "--zoom", "1.39", "--theme", t["theme"],
+                "--backdrop", scene, "--beside-pig", "-383", "--query", query, "--out", mp4,
+            )
+            code, took = sh(cmd, log, cwd=SPRITES, timeout=600)
+            files = []
+            for src, dst in ((out / f"{name}-small.mp4", f"{name}.mp4"), (out / f"{name}-sheet.png", f"{name}-sheet.png")):
+                if src.exists():
+                    shutil.copy(src, PUB / dst)
+                    files.append(dst)
+            print(f"  季節の貯金箱 {name}.mp4: 終了 {code}（{took} 秒）・{'置いた' if files else '置けなかった'}")
+            got.append({"theme": t["theme"], "file": f"{name}.mp4", "exit": code, "sec": took, "files": files, "probe": probe(PUB / f"{name}.mp4")})
+    return got
 
 
 def probe(p):

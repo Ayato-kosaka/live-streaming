@@ -31,6 +31,10 @@
 **決められなければ数を出さずに落ちる。** こちらもそのまま落ちて、
 台帳には1行も書かない。当てずっぽうの数を入れると、
 **その月の記録として島の面に何年も残る。**
+
+**画面の `6.0万` も当てずっぽうの数のうち**（1万を超えると Studio は略す。#1526）。
+`略した数しか無い` と出たら、台帳に丸めた数を手で入れない。ここを通して入るかは
+`python/yt_taps_selftest.py` が毎 PR で、偽の画面の字を `take()` まで通して見ている。
 """
 
 import argparse
@@ -117,6 +121,8 @@ def take(keys: list, dry: bool) -> int:
         if not got.get("ok"):
             bad.append(k)
             print("NG %s（%s）のリアクション数を決められませんでした" % (k, fin[k]))
+            if got.get("how"):
+                print("   %s" % got["how"])
             for p in got.get("parts", []):
                 print("   %s %s … %s" % (p["id"], p.get("title", "")[:28], p.get("how")))
             print("   拾った候補は EC2 の %s に残っています" % OUT)
