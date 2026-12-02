@@ -1,0 +1,23 @@
+{
+ "format": "card-import-footage/1",
+ "batch": "2026-12-02-nightlife-karaoke",
+ "bucket": "live-streaming-d3cac-shorts-preview",
+ "prefix": "uploads/2026-12-02-nightlife-karaoke/",
+ "keepDays": 30,
+ "counts": {
+  "photo": 1,
+  "video": 0
+ },
+ "items": [
+  {
+   "n": 0,
+   "kind": "photo",
+   "sha": "f4ff729541ac5e06f1db155da67fe0fe00fe925c2ba4512caa730fe1e7775ac6",
+   "takenAt": "2026-11-29T22:50:59+02:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "カフェ・レストラン",
+   "object": "uploads/2026-12-02-nightlife-karaoke/f4ff729541ac5e06.jpg"
+  }
+ ]
+}
