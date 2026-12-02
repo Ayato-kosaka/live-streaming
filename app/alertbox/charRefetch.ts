@@ -61,7 +61,7 @@ export type RefetchResult = { decision: RefetchDecision; ok: boolean };
  */
 export function createCharRefetch(
   load: () => Promise<boolean>,
-  now: () => number = Date.now,
+  now: () => number = () => Date.now(),
   gapMs: number = CHAR_REFETCH_GAP_MS
 ) {
   const gate: RefetchGate = { lastAt: null, inFlight: false };
