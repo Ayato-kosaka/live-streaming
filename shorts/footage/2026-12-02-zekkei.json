@@ -1,0 +1,263 @@
+{
+ "format": "card-import-footage/1",
+ "batch": "2026-12-02-zekkei",
+ "bucket": "live-streaming-d3cac-shorts-preview",
+ "prefix": "uploads/2026-12-02-zekkei/",
+ "keepDays": 30,
+ "counts": {
+  "photo": 14,
+  "video": 10
+ },
+ "items": [
+  {
+   "n": 0,
+   "kind": "video",
+   "sha": "b80d929988d4eb3c2ad671576d274756b1c63e95633ff9deac8abc02470f27a2",
+   "takenAt": "2025-03-04T11:45:19+01:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "教会・歴史的な建物・街並み",
+   "object": "uploads/2026-12-02-zekkei/b80d929988d4eb3c.mov",
+   "duration": 6.92
+  },
+  {
+   "n": 1,
+   "kind": "photo",
+   "sha": "b7258c11818113c579754e1848e0b41c3a35c1a6fd79e8d132e8a98a6cc3499a",
+   "takenAt": "2025-03-04T14:18:01+01:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "教会・歴史的な建物",
+   "object": "uploads/2026-12-02-zekkei/b7258c11818113c5.jpg"
+  },
+  {
+   "n": 2,
+   "kind": "photo",
+   "sha": "c53619645a44ba92b87b15c5155326f8db4f20ca7d2a1e377428d0ca10e2a9f2",
+   "takenAt": "2025-03-04T14:24:21+01:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "海・川・湖・街並み",
+   "object": "uploads/2026-12-02-zekkei/c53619645a44ba92.jpg"
+  },
+  {
+   "n": 3,
+   "kind": "photo",
+   "sha": "c176185037f7e19f20c24217cce05f66d1fa7a13007de39e582ecdfb0dc2073c",
+   "takenAt": "2025-03-04T14:26:47+01:00",
+   "w": 2040,
+   "h": 3627,
+   "what": "街並み・海・川・湖",
+   "object": "uploads/2026-12-02-zekkei/c176185037f7e19f.jpg"
+  },
+  {
+   "n": 4,
+   "kind": "photo",
+   "sha": "32c3215726ff8ae8de97cc37aec5e04d8fd4b45f060f1ce5f7f2579d7b74373b",
+   "takenAt": "2025-03-04T14:43:29+01:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "街並み",
+   "object": "uploads/2026-12-02-zekkei/32c3215726ff8ae8.jpg"
+  },
+  {
+   "n": 5,
+   "kind": "photo",
+   "sha": "4a55200b980863037f5ef95ab896491f8a1a7257c8fe74d7d4b3017cd7341051",
+   "takenAt": "2025-03-04T14:52:36+01:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "街並み",
+   "object": "uploads/2026-12-02-zekkei/4a55200b98086303.jpg"
+  },
+  {
+   "n": 6,
+   "kind": "photo",
+   "sha": "f2ac91a45c94a3011184d477145af881358ca359d09416b47b2d0a7cb208c5fa",
+   "takenAt": "2025-03-04T22:08:48+01:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "夜の街・教会・歴史的な建物・イルミネーション",
+   "object": "uploads/2026-12-02-zekkei/f2ac91a45c94a301.jpg"
+  },
+  {
+   "n": 7,
+   "kind": "photo",
+   "sha": "08319f34af49de831d9471b48768777c328c4fdb3a830e9d52363aaa2825beb0",
+   "takenAt": "2025-03-05T09:53:08+01:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "教会・歴史的な建物",
+   "object": "uploads/2026-12-02-zekkei/08319f34af49de83.jpg"
+  },
+  {
+   "n": 8,
+   "kind": "photo",
+   "sha": "f78e14c75492ff8c120720ba5e2b3af87b6045abe95d41aae6e19cd23ea09fbb",
+   "takenAt": "2025-03-05T10:42:30+01:00",
+   "w": 2268,
+   "h": 4032,
+   "what": "教会・歴史的な建物",
+   "object": "uploads/2026-12-02-zekkei/f78e14c75492ff8c.jpg"
+  },
+  {
+   "n": 9,
+   "kind": "video",
+   "sha": "1ce5f2f76c0b3baca732691f1660768a0eb0ca7c4bffbcf3b71149994c8eee14",
+   "takenAt": "2025-03-06T07:52:02+01:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "海・川・湖",
+   "object": "uploads/2026-12-02-zekkei/1ce5f2f76c0b3bac.mov",
+   "duration": 3.6
+  },
+  {
+   "n": 10,
+   "kind": "video",
+   "sha": "9c7cc999b67886a23fabe5a48a007e380c9470c95249c8073b0fc89418cc09ae",
+   "takenAt": "2025-03-06T07:52:10+01:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "教会・歴史的な建物",
+   "object": "uploads/2026-12-02-zekkei/9c7cc999b67886a2.mov",
+   "duration": 3.78
+  },
+  {
+   "n": 11,
+   "kind": "video",
+   "sha": "9c58419851ba83d56cbe3d6b257cba13ab88893ca17c737dafa7c31c0fb4476b",
+   "takenAt": "2025-05-10T09:11:51+03:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "海・川・湖",
+   "object": "uploads/2026-12-02-zekkei/9c58419851ba83d5.mov",
+   "duration": 7.48
+  },
+  {
+   "n": 12,
+   "kind": "photo",
+   "sha": "97b021e04dd1624f3faeca454519727e0b6446a3b05fe91c0ed186b41db3a178",
+   "takenAt": "2025-05-10T10:43:59+03:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "海・川・湖",
+   "object": "uploads/2026-12-02-zekkei/97b021e04dd1624f.jpg"
+  },
+  {
+   "n": 13,
+   "kind": "video",
+   "sha": "8bba1ab4e8d97d755cf3849872674032d5e214460b575779e4df8afa4fd14558",
+   "takenAt": "2025-05-10T19:19:17+03:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "海・川・湖",
+   "object": "uploads/2026-12-02-zekkei/8bba1ab4e8d97d75.mov",
+   "duration": 10.8
+  },
+  {
+   "n": 14,
+   "kind": "video",
+   "sha": "4866818b28081f14b5e81e3304dbe40e255c31bb90363cc7ffac52855434f42f",
+   "takenAt": "2025-05-10T19:28:17+03:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "海・川・湖",
+   "object": "uploads/2026-12-02-zekkei/4866818b28081f14.mov",
+   "duration": 7.55
+  },
+  {
+   "n": 15,
+   "kind": "video",
+   "sha": "2445a772a6179422803b61488b3c08ee628382b0c1974c4081eee2aa86d5ed31",
+   "takenAt": "2025-06-03T19:30:38+03:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "山",
+   "object": "uploads/2026-12-02-zekkei/2445a772a6179422.mov",
+   "duration": 6.43
+  },
+  {
+   "n": 16,
+   "kind": "photo",
+   "sha": "1b6bd79a1d43565cc2070398ff7c0dc5beb179c2a98d3145bfceddebc760f2da",
+   "takenAt": "2025-06-04T17:55:37+03:00",
+   "w": 2316,
+   "h": 3088,
+   "what": "自撮り",
+   "object": "uploads/2026-12-02-zekkei/1b6bd79a1d43565c.jpg"
+  },
+  {
+   "n": 17,
+   "kind": "video",
+   "sha": "2a1458e60e4c37d06ceb82d89cf9ea8b54c621c5a97f9d23a319c41e15a26e04",
+   "takenAt": "2025-06-04T18:18:14+03:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "自撮り・街並み",
+   "object": "uploads/2026-12-02-zekkei/2a1458e60e4c37d0.mov",
+   "duration": 5.06
+  },
+  {
+   "n": 18,
+   "kind": "video",
+   "sha": "89ecfc7d2b3d3b67522936a215db38dfd62624c4c328ef985a8b611d973ae5ab",
+   "takenAt": "2025-06-04T19:58:13+03:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "夜の街・山",
+   "object": "uploads/2026-12-02-zekkei/89ecfc7d2b3d3b67.mov",
+   "duration": 10.15
+  },
+  {
+   "n": 19,
+   "kind": "photo",
+   "sha": "530bd97d44443310692101810bf3b4e02c44e28615e486cb498cc98d49b24b9a",
+   "takenAt": "2026-10-15T18:02:16+02:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "街並み",
+   "object": "uploads/2026-12-02-zekkei/530bd97d44443310.jpg"
+  },
+  {
+   "n": 20,
+   "kind": "video",
+   "sha": "06cee550e3c91e401c0fa8fa0d7fc8404ae0b0fa427195879777c3b9670623cc",
+   "takenAt": "2026-10-15T18:03:32+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "街並み",
+   "object": "uploads/2026-12-02-zekkei/06cee550e3c91e40.mov",
+   "duration": 7.85
+  },
+  {
+   "n": 21,
+   "kind": "photo",
+   "sha": "1d9302b530e84ece52718bc4124d67c02f2e3d73a43f5db98e2476f505d8ee2b",
+   "takenAt": "2026-10-15T18:04:32+02:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "カフェ・レストラン・屋台・市場・夜の街",
+   "object": "uploads/2026-12-02-zekkei/1d9302b530e84ece.jpg"
+  },
+  {
+   "n": 22,
+   "kind": "photo",
+   "sha": "9ba7ee159aa7798b66aae6b84bd013a696530b866ffa28b6b2bf06589127da95",
+   "takenAt": "2026-10-15T18:05:12+02:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "街並み",
+   "object": "uploads/2026-12-02-zekkei/9ba7ee159aa7798b.jpg"
+  },
+  {
+   "n": 23,
+   "kind": "photo",
+   "sha": "2c106fb5a829c6b6c3677a07b39215692a8b29647e6ddbbb723ef7eb193a485f",
+   "takenAt": "2026-10-15T18:08:35+02:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "夜の街・街並み",
+   "object": "uploads/2026-12-02-zekkei/2c106fb5a829c6b6.jpg"
+  }
+ ]
+}
