@@ -71,9 +71,10 @@ function httpsUrl(v: unknown): string | null {
 export async function postTipCheckout(
   yen: number,
   message: string,
-  effect: TipEffectId | null,
   attempt: string,
   token: string,
+  /** 配信に出る演出（`TipFxPick` の `fxFor`）。その額で選べるものが無ければ `null` */
+  effect: TipEffectId | null = null,
 ): Promise<CheckoutResult> {
   let res: Response;
   try {
@@ -83,7 +84,7 @@ export async function postTipCheckout(
         headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
         /* **送るのは額とメッセージと演出と合言葉の4つだけ。** 名前もチャンネルも送らない——口が本人の書類から引く
            （`docs/island-api.md` 13章「名前は送らせない」）。合言葉が同じなら、口は同じ支払いの画面を返す。
-           演出は**その額で選べるものがあるときだけ**入れる（100〜199 ちゅ～るは選べるものが無いので、欄ごと送らない。
+           演出は**その額で選べるものがあるときだけ**入れる（いちばん下の段は選べるものが無いので、欄ごと送らない。
            選べない id は口が 400 `bad effect` で断る。決定の記録 0039） */
         body: JSON.stringify({ yen, message, ...(effect ? { effect } : {}), attempt }),
       }),

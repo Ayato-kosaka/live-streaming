@@ -85,7 +85,7 @@ export default function TipFxPick({
               {now && <Icon name="check" size={14} className="tip-fx-on" />}
               <img src={stillOf(e.id)} alt="" width={40} height={40} loading="lazy" decoding="async" />
               <span className="tip-fx-name">
-                {e.name}
+                <Phrase parts={chunks(e.name)} />
                 {!ok && (
                   <small className="tip-fx-from">
                     <Phrase parts={[tipCount(e.from), "から"]} />
@@ -98,6 +98,15 @@ export default function TipFxPick({
       </div>
     </div>
   );
+}
+
+/**
+ * 名前を折ってよい所で切る（「と」のあと）。札の幅で「オーロラと光の / 精」のように1字だけ落ちないように。
+ * 後ろ読みの正規表現は古い Safari で面ごと落ちるので使わない
+ */
+function chunks(name: string): string[] {
+  const i = name.indexOf("と");
+  return i > 0 && i < name.length - 1 ? [name.slice(0, i + 1), name.slice(i + 1)] : [name];
 }
 
 /** 手本の静止画と動画（`alert_tipfx.yml` の `samples` が作る） */

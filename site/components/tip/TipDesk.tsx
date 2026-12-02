@@ -188,7 +188,7 @@ function TipPay() {
         attempt.current = attempt.current ?? newAttempt();
         const t = await token();
         const got: CheckoutResult = t
-          ? await postTipCheckout(n, message, fxFor(n, picked), attempt.current, t)
+          ? await postTipCheckout(n, message, attempt.current, t, fxFor(n, picked))
           : { ok: false, why: "signin" };
         if (got.ok) {
           /* 戻るを押されたときのために、打ちかけを残してから移る。**移るあいだは押せないまま** */
