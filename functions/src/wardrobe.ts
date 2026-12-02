@@ -557,11 +557,19 @@ export async function handleWardrobe(
          棚では新しく、島では古いままになる */
       const w = (typeof had.wearing === "object" && had.wearing ?
         had.wearing : {}) as Json;
+      let rewore = false;
       if (put.changed && w.outfit === oid) {
-        had = (await wear(id, oid, uid)) ?? had;
+        const after = await wear(id, oid, uid);
+        if (after) {
+          had = after;
+          rewore = true;
+        }
       }
+      /* 写し直したら、机の一覧もそのまま差し替えられるように1人ぶんを返す
+         （写すと古い絵の合言葉が切れるので、一覧が古い URL のまま割れる） */
       res.json({
         outfit: shapeOutfit(oid, {...ov, ...patch}),
+        ...(rewore ? {character: shapeFull(id, had)} : {}),
         ...(await readShelf(id, had)),
       });
       return true;

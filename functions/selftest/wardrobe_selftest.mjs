@@ -329,6 +329,8 @@ async function run(mod, loud) {
   });
   check("2f 同じ1枚に役どころを足せる", r.status === 200 && !!r.body?.outfit?.scene,
     `${r.status} ${JSON.stringify(r.body?.outfit)}`);
+  check("2g 着ていない1枚に足しても、character は返さない（島は変わらない）",
+    r.body?.character === undefined, JSON.stringify(r.body?.character));
 
   /* 3・4 */
   r = await call(mod, "POST", `/characters/${CH_A}/wardrobe/${y2}/wear`, "Bearer owner");
@@ -354,6 +356,16 @@ async function run(mod, loud) {
   check("4 棚の1枚が持っていない役どころは、いまの images からも消える",
     !!d4?.images?.plain && d4?.images?.scene === undefined && !charFiles(CH_A).some((n) => n.startsWith("scene-")),
     `${JSON.stringify(Object.keys(d4?.images ?? {}))} ${charFiles(CH_A).join(" ")}`);
+
+  /* 着ている1枚に役どころを足すと、島にも写り、机の一覧を差し替える1人ぶんが返る */
+  r = await call(mod, "POST", `/characters/${CH_A}/wardrobe/${only}`, "Bearer owner", {
+    scene: {full: b64(PNG), sizes: {}, w: 1200, h: 1200},
+  });
+  const d4b = DOCS.get(`islandCharacter/${CH_A}`);
+  check("4b 着ている1枚に足すと島にも写り、character を返す",
+    r.status === 200 && !!d4b?.images?.scene && r.body?.character?.id === CH_A &&
+      !!r.body?.character?.scene,
+    `${r.status} ${JSON.stringify(r.body?.character?.scene ?? null)}`);
 
   /* 5 */
   r = await call(mod, "GET", "/me/wardrobe", "Bearer a");
@@ -411,6 +423,8 @@ const CONTROLS = [
     "6a 着ている絵は消せない"],
   ["同じ絵は枠を使わない", ["if (now.outfit !== oid) {", "if (true) {"],
     "7a 着ている絵をもう一度押しても枠を使わない"],
+  ["写し直したら1人ぶんを返す", ["(rewore ? {", "(false ? {"],
+    "4b 着ている1枚に足すと島にも写り、character を返す"],
 ];
 
 console.log("\n# 対照（守りを1つ外すと、その確かめだけが落ちるか）");

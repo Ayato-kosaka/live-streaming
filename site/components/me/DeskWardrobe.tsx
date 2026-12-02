@@ -169,6 +169,8 @@ export default function DeskWardrobe({
       const r = await putOutfit(c.id, o.id, { [role]: up }, t);
       if (!alive.current) return "";
       setW(only(r));
+      /* 着ている1枚に入れたら島にも写る。一覧の絵も差し替える */
+      if (r.character) onWorn(r.character);
       return `${ROLE_NAME[role]}を入れました`;
     });
 
