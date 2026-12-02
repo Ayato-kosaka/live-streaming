@@ -1,0 +1,62 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "TI2MBw1UTEQ__clips",
+ "mode": "clips",
+ "dest": "TI2MBw1UTEQ/clips",
+ "video": "TI2MBw1UTEQ",
+ "channel": null,
+ "request": "shorts/requests/prodD-TI2MBw1UTEQ-202612022055-p1.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "clips": "ok",
+  "sheets": "ok"
+ },
+ "counts": {
+  "sheets": 1,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 1,
+  "clips_ok": 1,
+  "clip_seconds": 40.0,
+  "channel_entries": 0,
+  "files": 10
+ },
+ "bytes": {
+  "plain": 27017231,
+  "tar_gz": 26989599,
+  "encrypted": 26989600
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 26989600,
+   "sha256": "f2583491a82e0f2604920b073415882ee5cc77dcb0193e566b1729a9b03b4307"
+  }
+ ],
+ "hmac_sha256": "61cd123dae1bc2c20b0b9f6a2622ab02a55ed08bcfff6f8ec6dfb1d2809c2b66",
+ "pubkey_sha256": "fae858efb34b59c3efc37a61a164abb79424852b6f3c46cdd67792ddcde74118",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/46968808819",
+ "created_at": "2026-12-02T22:13:16+00:00",
+ "sheets": {
+  "key_file": "sheets.key.enc",
+  "encrypted_files": [
+   {
+    "name": "sheets.enc",
+    "bytes": 213696,
+    "sha256": "ae73b0efe3ebe2ce52621d4a26fbdb21000a50198ec2f8f4ddd07b7c4e5cb320"
+   }
+  ],
+  "hmac_sha256": "03544a0d612675dc45bdfd66a847aedfae51a5e8de5ed5d3e2e56b9733399179",
+  "files": 5,
+  "sheets": 1,
+  "bytes": {
+   "plain": 225358,
+   "tar_gz": 213695,
+   "encrypted": 213696
+  }
+ }
+}
