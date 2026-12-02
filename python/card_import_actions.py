@@ -13,6 +13,7 @@
 | `url-link` | 共有リンク1行の受け取り口（`<回>.link`）への署名付き PUT URL を、`url` と同じく包んで置く |
 | `album` | 受け取り口の共有リンクから写真と動画を落とし、写真は数えて選んで `ingest` と同じ道で候補にし、全部をショートの素材の置き場に置いて目録を作る（`docs/card-import.md` 7章） |
 | `footage` | `album` から候補づくりを抜いたもの。**ショートの素材だけ**にして目録を作り、`/cards/import` に書かない（ショートの回の共有リンク） |
+| `footage-take` | 目録の素材を撮影の素材の ID に載せる（音なしの作業用を `footage/<sha256>` へ・台帳の行を作業枝へ。`card_import/take.py`） |
 | `labels` | 認識合わせの答えと外したものを `{sha: "yes"|"no"|"excluded"}` で job summary に出す |
 | `status` | 回ごとの範囲・数・状態の内訳を job summary に表で出す |
 
@@ -780,6 +781,62 @@ def mode_album(batch: str, pubkey: str, nonce: str, branch: str, cards: bool = T
     return 0
 
 
+# ---------------------------------------------------------------- 撮影の素材の ID に載せる（footage-take）
+
+AUDIO = re.compile(r"^(all|[0-9a-f]{16}(,[0-9a-f]{16})*)?$")
+
+
+def mode_take(batch: str, nonce: str, branch: str, audio: str) -> int:
+    """目録（作業枝の `shorts/footage/<回>.json`）の素材を、撮影の素材の ID に載せる。
+
+    作業用（音なし）と一覧の絵は私有の置き場 `footage/<sha256>` へ。台帳の行（公開の欄だけ）と音の窓の札を
+    作業枝の `shorts/footage/<回>.take.json` に平文で置く。作業箱は `footage.py take` でそれを台帳に足す。"""
+    sys.path.insert(0, str(ROOT / "tools/shorts/preview"))
+    import branch as br  # noqa: E402
+
+    sys.path.insert(0, str(HERE))
+    from card_import import take  # noqa: E402
+
+    inbox_object(batch)
+    if not NONCE.match(nonce or ""):
+        raise Bad("nonce が無い・形が違う")
+    if not re.match(r"^claude/[A-Za-z0-9._/-]+$", branch or ""):
+        raise Bad("結果を置く枝は claude/ で始まる名前にする")
+    if not AUDIO.match(audio or ""):
+        raise Bad("audio は all か、目録の置き場の頭16字を , でつないだもの")
+    cat = br.read_json(br.fetch(branch), f"{CATALOG_DIR}/{batch}.json")
+    if not cat or cat.get("batch") != batch:
+        raise Bad("作業枝にその回の目録が無い（先に album か footage で流す）")
+    bucket = gcs_bucket()
+
+    def get_obj(obj: str, path: Path) -> None:
+        b = bucket.blob(obj)
+        if not b.exists():
+            raise Bad("置き場に素材が無い（30日たって消えた・回の名前違い）。共有リンクから流し直す")
+        b.download_to_filename(str(path))
+
+    with tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as td:
+        try:
+            r = take.take_core(cat, batch, get_obj=get_obj,
+                               put_obj=lambda n, p, ct: bucket.blob(n).upload_from_filename(str(p), content_type=ct),
+                               has_obj=lambda n: bucket.blob(n).exists(), work=Path(td),
+                               audio=set(filter(None, (audio or "").split(","))),
+                               today=dt.datetime.now(take.JST).strftime("%Y-%m-%d"))
+        except take.TakeError as e:
+            raise Bad(str(e)) from None
+    r["nonce"] = nonce
+    log(f"載せた {len(r['rows'])}本・音を残した窓 {len(r['windows'])}本")
+    summary(f"## 撮影の素材の ID に載せた `{batch}`\n\n| ID | 種類 | 長さ | 縦横 |\n| --- | --- | ---: | --- |\n"
+            + "".join(f"| {x['id']} | {x['kind']} | {x['seconds']} | {x['w']}x{x['h']} |\n" for x in r["rows"])
+            + (f"\n音を残した窓: {', '.join(w['id'] for w in r['windows'])}\n" if r["windows"] else ""))
+    br.push_change(branch, {f"{CATALOG_DIR}/{batch}.take.json":
+                            (json.dumps(r, ensure_ascii=False, indent=1) + "\n").encode()}, [],
+                   f"共有リンクの素材（{batch}）を撮影の素材の ID に載せた行を置く"
+                   f"（run {os.environ.get('GITHUB_RUN_ID', '?')}）\n\n"
+                   "作業箱が footage.py take で台帳に足す。中身は私有の置き場の footage/ にだけ在る。")
+    return 0
+
+
 # ---------------------------------------------------------------- labels / status
 
 def mode_labels(batch: str, store=None) -> int:
@@ -881,6 +938,9 @@ def main() -> int:
     if mode in ("album", "footage"):
         return mode_album(batch, g("IN_PUBKEY", ""), (g("IN_NONCE") or "").strip(),
                           (g("IN_BRANCH") or "").strip(), cards=mode == "album")
+    if mode == "footage-take":
+        return mode_take(batch, (g("IN_NONCE") or "").strip(), (g("IN_BRANCH") or "").strip(),
+                         (g("IN_AUDIO") or "").strip())
     if mode == "ingest":
         inbox_object(batch)
         return mode_ingest(batch)
@@ -897,7 +957,7 @@ def main() -> int:
         if mode == "register" and not exp.isdigit():
             raise Bad("register には expect（登録する枚数）が要る")
         return mode_register(batch, mode == "register-dry", int(exp or 0))
-    raise Bad(f"mode は url / url-link / album / footage / ingest / labels / status / register-dry / register（来たのは {mode!r}）")
+    raise Bad(f"mode は url / url-link / album / footage / footage-take / ingest / labels / status / register-dry / register（来たのは {mode!r}）")
 
 
 if __name__ == "__main__":
