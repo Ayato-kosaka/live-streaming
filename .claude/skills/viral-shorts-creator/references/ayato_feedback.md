@@ -1682,3 +1682,9 @@ issue を立てる。帳面はどの枝にあっても数える（作業枝に�
 - https://github.com/Ayato-kosaka/live-streaming/issues/1467#issuecomment-7246512041（④〜⑦を、感情の印をつけた版 hotwine-d-v6emo・rom-p5-v10・vxy-p5-v8・yld-p5-v5b に「かえて」。予約の時刻は変えない）
 - https://github.com/Ayato-kosaka/live-streaming/issues/1448#issuecomment-7191714724（聖ソフィア教会の回: いまの版（ago-a-v5）を「2026/11/29」に出す。時刻の指定は無いので 21:30 JST）
 - https://github.com/Ayato-kosaka/live-streaming/issues/1551#issuecomment-7352366435（素材: 週の共有アルバムに無い画（オンフルール・ザッハトルテ・猫）は、登録済みのあやと島カードから探してよい。無ければその画だけ別に送ってもらう。チャットの書き置き）
+- https://github.com/Ayato-kosaka/live-streaming/issues/1554#issuecomment-7356115241（ナイトライフの回: あやとが書き直した原稿＝この字で本編集へ。場面ごとに素材の共有リンクを付けてくれた（カラオケの自分の番の1本だけ音声あり）。「あとは適当に素材使ってください」）
+- https://github.com/Ayato-kosaka/live-streaming/issues/1555#issuecomment-7355088979（2,000人の軌跡: B「途中経過」の約束を土台に、挑戦の思い出・苦労・アナリティクスのグラフ・仲間との絆・北欧ヒッチハイク完走・東欧とショートをみんなで・3000人4000人へ一緒に・新しい人も仲間に、を前回と同じ蜃気楼の曲に乗せる。あやと島カードと動画で。「何案か出してもらいながら整理する」＝原稿は複数案で出す）
+- https://github.com/Ayato-kosaka/live-streaming/issues/1556#issuecomment-7355266866（絶景の回: A ランキングを5選に広げる（5 シワ・4 ペトラ・3 モン・サン・ミシェル・2 スコピエの夕日・1 オンフルール）。3位の字はあやとの文。「原稿が一番大事なので競合を徹底的に調査してバズるものを」。素材は共有リンク。作って＝本編集まで）
+- https://github.com/Ayato-kosaka/live-streaming/issues/1557#issuecomment-7356679749（スイーツの回: 3位 メレンゲのクロワッサン・2位 ザッハトルテ・1位 イギリスのティーハウスのアフタヌーンティー。素材は共有リンク。足りない画は ChatGPT の画像生成で作ってよい。作って＝本編集まで）
+- https://github.com/Ayato-kosaka/live-streaming/issues/1558#issuecomment-7356384036（野良猫の回: 子猫と仲良くなる画は無いので配信から切り抜く。あやとの書いた原稿で整えて本編集へ。落ちは「撫でようとしたら逃げられた」）
+- https://github.com/Ayato-kosaka/live-streaming/issues/1559#issuecomment-7356155191（クッキーの回: あやとが書き直した原稿＝この字で本編集へ）
