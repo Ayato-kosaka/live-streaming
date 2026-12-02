@@ -1,0 +1,62 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "fSYAepSlDLI__clips",
+ "mode": "clips",
+ "dest": "fSYAepSlDLI/clips",
+ "video": "fSYAepSlDLI",
+ "channel": null,
+ "request": "shorts/requests/prodD-fSYAepSlDLI-202612022055-p1.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "clips": "ok",
+  "sheets": "ok"
+ },
+ "counts": {
+  "sheets": 4,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 4,
+  "clips_ok": 4,
+  "clip_seconds": 115.0,
+  "channel_entries": 0,
+  "files": 16
+ },
+ "bytes": {
+  "plain": 33389552,
+  "tar_gz": 33289951,
+  "encrypted": 33289952
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 33289952,
+   "sha256": "8104343f915a001ffccbd1c7758a6340dd634fa13ce2a8b02a6ddd01ad2d8a42"
+  }
+ ],
+ "hmac_sha256": "0ad778353d6aa1de47b8990b6fbbf743e4f6714d9a1ee27c679d8d2b126b4f61",
+ "pubkey_sha256": "fae858efb34b59c3efc37a61a164abb79424852b6f3c46cdd67792ddcde74118",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/46968808819",
+ "created_at": "2026-12-02T22:13:01+00:00",
+ "sheets": {
+  "key_file": "sheets.key.enc",
+  "encrypted_files": [
+   {
+    "name": "sheets.enc",
+    "bytes": 761200,
+    "sha256": "d7f014e225dae300d9a748f906280975c0b48e606ba846fc572744f58ddbee40"
+   }
+  ],
+  "hmac_sha256": "2cea1b67076522c446a921d9ee3b56904aae087d4ae42c7dc0a77c3962b6b342",
+  "files": 8,
+  "sheets": 4,
+  "bytes": {
+   "plain": 789460,
+   "tar_gz": 761196,
+   "encrypted": 761200
+  }
+ }
+}
