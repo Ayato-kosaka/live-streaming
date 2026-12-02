@@ -36,5 +36,13 @@
   "ambiguous": {"margin": 0.06},
   "calib": {"count": 24, "sim": 0.85, "k": 5, "gain": 0.15},
   "missing": {"minDays": 14},
-  "prune": {"afterEachSource": true}
+  "prune": {"afterEachSource": true},
+  "album": {
+    "_": "共有リンクの回（album）だけに重ねる。あやと 2026-12-02「ほぼ全部出して。不要なものは自分で外す」（#1551）。外すのは壊れ・時刻なしか期間の外・画面だけ、束はまったく同じものだけ",
+    "read": {"minSide": 0},
+    "quality": {"blurHard": 0.001, "darkHard": -1, "clipHard": 2},
+    "group": {"phash": 0, "clip": 0.995},
+    "existing": {"phash": 2, "clip": 0.99},
+    "day": {"floor": -1, "min": 100000, "max": 100000}
+  }
 }
