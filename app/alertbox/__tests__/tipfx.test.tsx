@@ -93,7 +93,7 @@ describe("どの演出を出すか", () => {
 
   it("知らない id・空 → その額の段の演出", () => {
     expect(tipFxOf(island(10000, "zzz"))).toBe("aurora");
-    expect(tipFxOf(island(500, ""))).toBe("meteor");
+    expect(tipFxOf(island(500, ""))).toBe("twinkle");
   });
 
   it("机の「もう一度出す」の島の1件も、台帳に残った演出で出る", () => {
