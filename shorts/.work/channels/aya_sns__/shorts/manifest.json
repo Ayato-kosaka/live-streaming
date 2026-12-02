@@ -1,0 +1,42 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "channels__aya_sns____shorts",
+ "mode": "channel",
+ "dest": "channels/aya_sns__/shorts",
+ "video": null,
+ "channel": "@aya_sns__",
+ "request": "shorts/requests/prodD-rank-channels-1202b.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "channel": "ok"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 60,
+  "files": 5
+ },
+ "bytes": {
+  "plain": 41832,
+  "tar_gz": 8150,
+  "encrypted": 8160
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 8160,
+   "sha256": "c1809760269487aab88b1a24d3c8038a4d8d74185a0f9e0a1a55a62a562e4d42"
+  }
+ ],
+ "hmac_sha256": "1118a0a1da1fa829adb3beb7546e2f09b4c3b4bc129738156de6e154c40b6fb1",
+ "pubkey_sha256": "fae858efb34b59c3efc37a61a164abb79424852b6f3c46cdd67792ddcde74118",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/46968808819",
+ "created_at": "2026-12-02T22:11:59+00:00"
+}
