@@ -3779,6 +3779,16 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "Cp7W06SyDnU",
         "title": "🇷🇴ルーマニアだスタバでもいって企画会議しよか",
         "date": "2026-11-30"
+      },
+      {
+        "videoId": "MozFyJWAoBs",
+        "title": "🇷🇴ルーマニアの建国記念日なので、軍事博物館行きます&アジアスーパー",
+        "date": "2026-12-01"
+      },
+      {
+        "videoId": "sM7InNg3vA0",
+        "title": "🇷🇴ルーマニアですき焼き作って友達にカッコつけたい",
+        "date": "2026-12-02"
       }
     ]
   }
