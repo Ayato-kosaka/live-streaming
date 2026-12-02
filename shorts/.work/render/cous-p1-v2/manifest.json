@@ -1,0 +1,34 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "render__cous-p1-v2",
+ "mode": "render",
+ "dest": "render/cous-p1-v2",
+ "video": null,
+ "channel": null,
+ "request": "shorts/render/cous-p1-v2.json",
+ "status": "failed",
+ "stages": {
+  "render": "failed"
+ },
+ "counts": {
+  "files": 2
+ },
+ "bytes": {
+  "plain": 42934,
+  "tar_gz": 10401,
+  "encrypted": 10416
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 10416,
+   "sha256": "cb6ace6b807018c438961d980179470883c9667f5cf2cfdae9a6b3ad97635220"
+  }
+ ],
+ "hmac_sha256": "6ddc1d59334d5dad86f4862912785ed394e5191be5d3e7ea3d9cea9a16feaff5",
+ "pubkey_sha256": "d75569f119d2376d844ef848dbae4db5c7486a0d562ef8ce0ef28ae7a7e6e915",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": null,
+ "created_at": "2026-12-02T20:28:32+00:00",
+ "nonce": "f7c37d0e1173dda85d5a560b"
+}
