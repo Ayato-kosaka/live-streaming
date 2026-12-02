@@ -126,10 +126,11 @@ class Store:
 
 
 def fixture():
-    """写真5枚（良い3・ブレ1・カメラ無しのスクショ1）と動画1本。2日に分ける。"""
+    """写真6枚（良い3・ブレ1・良い1枚の撮り直しで中身が同じもの1・時刻もカメラも無い画1）と動画1本。2日に分ける。"""
     day1, day2 = (2026, 11, 29, 12, 0), (2026, 11, 30, 9, 0)
+    first = cst.scene(1, "street", 0.9, 1, size=(1200, 900))
     photos = [
-        (0, cst.scene(1, "street", 0.9, 1, size=(1200, 900)), "2026:11:29 14:00:00", day1),
+        (0, first, "2026:11:29 14:00:00", day1),
         (1, cst.scene(2, "food", 0.9, 2, size=(1200, 900)), "2026:11:29 15:00:00", day1),
         (2, cst.scene(3, "building", 0.9, 3, size=(1200, 900)), "2026:11:30 11:00:00", day2),
         (3, cst.scene(4, "nature", 0.9, 4, size=(1200, 900), blur=12), "2026:11:30 12:00:00", day2),
@@ -139,6 +140,14 @@ def fixture():
     for n, im, dto, t in photos:
         files[n] = (cst.jpeg(im, dto, "+02:00"), "image/jpeg")
         entries.append({"n": n, "w": 1200, "h": 900, "ts": ms(*t), "video": False})
+    # 0 と中身が同じで、書き出しだけ違う1枚（バイトが違うので sha も違う）
+    ex = Image.Exif()
+    ex.get_ifd(0x8769)[36867] = "2026:11:29 14:00:01"
+    ex[271] = "FakeCam"
+    b = io.BytesIO()
+    first.save(b, "JPEG", quality=88, exif=ex.tobytes())
+    files[6] = (b.getvalue(), "image/jpeg")
+    entries.append({"n": 6, "w": 1200, "h": 900, "ts": ms(*day1), "video": False})
     files[4] = (b"\x00\x00\x00\x18ftypqt  not-a-real-movie", "video/quicktime")
     entries.insert(4, {"n": 4, "w": 320, "h": 568, "ts": ms(2026, 11, 30, 10, 0), "video": True})
     return entries, files
@@ -235,8 +244,7 @@ def run_core(album) -> None:
                     upload=lambda s, c, t: uploads.append(s) or True,
                     put_footage=lambda o, p, ct: put.__setitem__(o, (p.read_bytes(), ct)),
                     embedder=Clip(), work=work, existing_photos=[],
-                    cfg_override={**cst.CFG, "irrelevant": {"requireCamera": True},
-                                  "read": {"minFreeGB": 0}})
+                    cfg_override={"read": {"minFreeGB": 0}})
         finally:
             cia.log = real["log"]
             sys.modules["card_import.album"] = album_mod
@@ -247,11 +255,16 @@ def run_core(album) -> None:
     cands = {s for s, d in store.docs.items() if d.get("status") == "candidate"}
     vid = next(e for e in cat["items"] if e["kind"] == "video")
     photo_shas = {e["sha"] for e in cat["items"] if e["kind"] == "photo"}
-    check("写真が候補になる（良い写真）", 1 <= len(cands) <= 3 and cands <= photo_shas, f"候補 {len(cands)}")
     sel = r["select"]
-    check("ブレと、撮った時刻もカメラも無い画は候補にならない",
-          sel.get("lowQuality", 0) == 1 and sel.get("irrelevant", 0) + sel.get("outOfRange", 0) == 1
-          and sel.get("scanned") == 5, json.dumps(sel))
+    shas = {e["n"]: e["sha"] for e in cat["items"]}
+    check("ブレた写真も候補に残す（B: 外すのはあやと）", shas[3] in cands, json.dumps(sel))
+    check("良い写真は全部候補になる（1日の上限を当てない）", {shas[1], shas[2]} <= cands, json.dumps(sel))
+    check("中身が同じ撮り直しは1枚にする", len({shas[0], shas[6]} & cands) == 1 and sel.get("nearDup") == 1,
+          json.dumps(sel))
+    check("時刻もカメラも無い画は候補にならない", shas[5] not in cands
+          and sel.get("irrelevant", 0) + sel.get("outOfRange", 0) == 1, json.dumps(sel))
+    check("候補の数 = 写真 − 外したもの", len(cands) == 4 and sel.get("selected") == 4 and sel.get("scanned") == 6,
+          json.dumps(sel))
     check("動画は候補にならない", vid["sha"] not in cands)
     check("外したもの（excluded）に触らない", store.docs["f" * 64] == {"batch": "old", "status": "excluded"})
     check("候補は置き場に置いてから書く", set(uploads) >= cands)
@@ -331,6 +344,24 @@ def main() -> int:
                 print(f"  NG   落ちた {type(e).__name__}")
         ok, bad = keep
         check(f"{what}: 「{want}」が赤くなる", f"NG   {want}" in buf.getvalue())
+    # album の重ね（config.json の `album`）を外すと、Takeout の選びかたに戻って赤くなるか
+    from card_import import conf
+    real_load = conf.load
+
+    def no_album(override=None):
+        c = real_load(override)
+        c.pop("album", None)
+        return c
+    keep = (ok, bad)
+    buf = io.StringIO()
+    conf.load = no_album
+    try:
+        with contextlib.redirect_stdout(buf):
+            run_core(album_mod)
+    finally:
+        conf.load = real_load
+    ok, bad = keep
+    check("album の重ねを外す: 「ブレた写真も候補に残す」が赤くなる", "NG   ブレた写真も候補に残す" in buf.getvalue())
     print(f"\n通った {ok}件 / 落ちた {bad}件")
     if ok == 0:
         return 2

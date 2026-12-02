@@ -607,8 +607,12 @@ def album_core(batch: str, link: str, *, get, store, upload, put_footage, embedd
     files = album.download(items, work / "media", get, log=log)
     log(f"落とした: {len(files)}・{sum(f['bytes'] for f in files) // 1024 // 1024}MB")
 
-    # 写真 → カードの候補。Takeout と同じ数えかた・選びかた（4章）。認識合わせは混ぜない（Takeout の最初の回だけ）
-    cfg = conf.load(cfg_override)
+    # 写真 → カードの候補。数えかたは Takeout と同じ（4章）。選びかたは config.json の `album` を重ねる:
+    # ほぼ全部を候補にし、要らないものはあやとが外す（docs 4章の終わり）。認識合わせは混ぜない
+    cfg = conf.load()
+    cfg = conf._merge(cfg, {k: v for k, v in (cfg.get("album") or {}).items() if k != "_"})
+    if cfg_override:
+        cfg = conf._merge(cfg, cfg_override)
     root = conf.root(str(work / "cardimport"))
     db = open_db(root)
     lab = labels_of(store.all_items())
