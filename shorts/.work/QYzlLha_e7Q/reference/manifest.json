@@ -1,0 +1,47 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "QYzlLha_e7Q__reference",
+ "mode": "reference",
+ "dest": "QYzlLha_e7Q/reference",
+ "video": "QYzlLha_e7Q",
+ "channel": null,
+ "request": "shorts/requests/prodD-rank-ref-1202b.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "captions": "ok",
+  "audio": "ok",
+  "visual": "ok",
+  "whisper": "ok",
+  "structure": "ok"
+ },
+ "counts": {
+  "sheets": 5,
+  "caption_segments": 18,
+  "transcript_segments": 2,
+  "cuts": 18,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 19
+ },
+ "bytes": {
+  "plain": 1515802,
+  "tar_gz": 1466681,
+  "encrypted": 1466688
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1466688,
+   "sha256": "27911144ee73b8fcb8884699445ed3e53ea295ee9056143be2f87973a965798c"
+  }
+ ],
+ "hmac_sha256": "b7fb40d8da5f5b192075e88522cb32ad47f965526d7444f70f807a07902c4ea2",
+ "pubkey_sha256": "fae858efb34b59c3efc37a61a164abb79424852b6f3c46cdd67792ddcde74118",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/46968808819",
+ "created_at": "2026-12-02T22:15:23+00:00"
+}

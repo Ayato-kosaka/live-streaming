@@ -1,0 +1,42 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "channels__Koyotabi__shorts",
+ "mode": "channel",
+ "dest": "channels/Koyotabi/shorts",
+ "video": null,
+ "channel": "@Koyotabi",
+ "request": "shorts/requests/prodD-rank-channels-1202b.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "channel": "ok"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 60,
+  "files": 5
+ },
+ "bytes": {
+  "plain": 43178,
+  "tar_gz": 8779,
+  "encrypted": 8784
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 8784,
+   "sha256": "b1c4e2398c8bea033b876f7615a05e400aa37642cb4066e9c060907d9c2cf979"
+  }
+ ],
+ "hmac_sha256": "7f47761d17852f54d7c5c05cdf908352382852796e886add5503f3d476b1d9b7",
+ "pubkey_sha256": "fae858efb34b59c3efc37a61a164abb79424852b6f3c46cdd67792ddcde74118",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/46968808819",
+ "created_at": "2026-12-02T22:11:37+00:00"
+}

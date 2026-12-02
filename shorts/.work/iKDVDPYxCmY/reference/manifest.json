@@ -1,0 +1,47 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "iKDVDPYxCmY__reference",
+ "mode": "reference",
+ "dest": "iKDVDPYxCmY/reference",
+ "video": "iKDVDPYxCmY",
+ "channel": null,
+ "request": "shorts/requests/prodD-rank-ref-1202b.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "captions": "ok",
+  "audio": "ok",
+  "visual": "ok",
+  "whisper": "ok",
+  "structure": "ok"
+ },
+ "counts": {
+  "sheets": 5,
+  "caption_segments": 22,
+  "transcript_segments": 2,
+  "cuts": 9,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 19
+ },
+ "bytes": {
+  "plain": 1386657,
+  "tar_gz": 1317002,
+  "encrypted": 1317008
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1317008,
+   "sha256": "417f77789487e85a9954bd298f75e1d64a70433d429ba210179452f2fa77c6e6"
+  }
+ ],
+ "hmac_sha256": "9200f47344a98a881f1e21675f0495b94afd8caf87165242da8176fee65041b1",
+ "pubkey_sha256": "fae858efb34b59c3efc37a61a164abb79424852b6f3c46cdd67792ddcde74118",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/46968808819",
+ "created_at": "2026-12-02T22:19:09+00:00"
+}
