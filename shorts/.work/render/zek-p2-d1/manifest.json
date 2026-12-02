@@ -2,33 +2,33 @@
  "format": "shorts-ingest/1",
  "key": "render__zek-p2-d1",
  "mode": "render",
- "dest": "render/zek-p2-d1/inbox",
+ "dest": "render/zek-p2-d1",
  "video": null,
  "channel": null,
  "request": "shorts/render/zek-p2-d1.json",
- "status": "ok",
+ "status": "failed",
  "stages": {
-  "render": "ok"
+  "render": "failed"
  },
  "counts": {
-  "files": 1
+  "files": 2
  },
  "bytes": {
-  "plain": 19114,
-  "tar_gz": 7306,
-  "encrypted": 7312
+  "plain": 4595,
+  "tar_gz": 1285,
+  "encrypted": 1296
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 7312,
-   "sha256": "adbe01a34ec16b9057a33331e453ececfed29ab3e0c5274ac8d81efa19736359"
+   "bytes": 1296,
+   "sha256": "d0e53f8abdba0e0691339e21ef53ff0bc6b9e2998eb9ac27c94d776a87bbffeb"
   }
  ],
- "hmac_sha256": "ca019a3c51ce5a490649eca6acedd26354b8fcebc57ea9b03f4b518647a86326",
+ "hmac_sha256": "503f4cd0d23a7bdaa36a39af9e666e2029522a07a2520295a4bbc13922a0b094",
  "pubkey_sha256": "fae858efb34b59c3efc37a61a164abb79424852b6f3c46cdd67792ddcde74118",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
  "run": null,
- "created_at": "2026-12-02T23:33:38+00:00",
+ "created_at": "2026-12-02T23:35:33+00:00",
  "nonce": "03985f40bec7ab36f7f50a2e"
 }
