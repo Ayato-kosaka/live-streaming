@@ -1,0 +1,88 @@
+{
+ "format": "card-import-footage/1",
+ "batch": "2026-12-02-sweets",
+ "bucket": "live-streaming-d3cac-shorts-preview",
+ "prefix": "uploads/2026-12-02-sweets/",
+ "keepDays": 30,
+ "counts": {
+  "photo": 2,
+  "video": 5
+ },
+ "items": [
+  {
+   "n": 0,
+   "kind": "photo",
+   "sha": "792b5693fbe49f72379093dae398d4495f0f6a75c4c5f4b2af21c42e585767c6",
+   "takenAt": "2024-11-28T10:41:50+01:00",
+   "w": 4032,
+   "h": 3024,
+   "what": "カフェ・レストラン・お菓子・パン・店",
+   "object": "uploads/2026-12-02-sweets/792b5693fbe49f72.jpg"
+  },
+  {
+   "n": 1,
+   "kind": "video",
+   "sha": "a8cd48c3b61e8bf649ae0e4f6e23f1ba8c6b2682090d73192b2c7609ba15bcd7",
+   "takenAt": "2024-11-28T11:04:25+01:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "カフェ・レストラン",
+   "object": "uploads/2026-12-02-sweets/a8cd48c3b61e8bf6.mov",
+   "duration": 3.85
+  },
+  {
+   "n": 2,
+   "kind": "video",
+   "sha": "349591d19c074aaf6ac66d5fe55ef1d63983908de8e33104531c44c49f503ab2",
+   "takenAt": "2024-11-28T11:25:53+01:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "お菓子・パン",
+   "object": "uploads/2026-12-02-sweets/349591d19c074aaf.mov",
+   "duration": 2.76
+  },
+  {
+   "n": 3,
+   "kind": "video",
+   "sha": "e57af8c0dd9070728f8bab6dd0accd30fc844ca5c6d751adcc1bb72675d38cbe",
+   "takenAt": "2024-11-28T11:26:30+01:00",
+   "w": 720,
+   "h": 1280,
+   "what": "自撮り",
+   "object": "uploads/2026-12-02-sweets/e57af8c0dd907072.mov",
+   "duration": 9.75
+  },
+  {
+   "n": 4,
+   "kind": "video",
+   "sha": "a292207663be820629f97594b1f94d65d0e87da9021d7777737d76a35ec34c96",
+   "takenAt": "2024-12-29T11:53:40+00:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "料理・お菓子・パン",
+   "object": "uploads/2026-12-02-sweets/a292207663be8206.mov",
+   "duration": 10.73
+  },
+  {
+   "n": 5,
+   "kind": "video",
+   "sha": "474849e5e4d9fa4d5b2a5b8c1cb23647cb41643d900b1b1e057b559848ae2416",
+   "takenAt": "2024-12-29T11:54:46+00:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "料理・お菓子・パン",
+   "object": "uploads/2026-12-02-sweets/474849e5e4d9fa4d.mov",
+   "duration": 4.62
+  },
+  {
+   "n": 6,
+   "kind": "photo",
+   "sha": "749104917b92769a7e29a8312e7eeb16387b2bc63672d979bc4424d7f11f2977",
+   "takenAt": "2024-12-29T11:55:53+00:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "お菓子・パン・料理",
+   "object": "uploads/2026-12-02-sweets/749104917b92769a.jpg"
+  }
+ ]
+}
