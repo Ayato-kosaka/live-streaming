@@ -8,6 +8,11 @@ name: 写真の取り込み
 # - ingest … 受け取った tar を開いて検め、候補を私有の置き場（Functions 経由）と Firestore に置く。tar は消す
 # - labels … 認識合わせの答えと外したものを `{sha: yes|no|excluded}` で job summary に出す
 # - status … 回ごとの範囲・数・状態の内訳を job summary に表で出す
+# - url-link … 共有リンク1行の受け取り口（`<回>.link`）の URL を、url と同じく包んで置く
+# - album  … 受け取り口の共有リンク（Google フォトのアルバム）から写真と動画を元の画質で落とし、写真は
+#            Takeout と同じく数えて選んで候補にし、全部をショートの素材の置き場（`uploads/<回>/`・30日）に置く。
+#            目録は作業枝に平文、一覧画は封をして置く。作業箱からは `python3 python/card_import_album.py`（#1551）
+#            **リンクはログに出さない**（受け取り口から読み、`::add-mask::` で伏せる）。CLIP はランナーの CPU で回す
 #
 # **なぜ暗号化か。** このリポジトリは公開で、Actions のログも誰でも読める。URL は持っている人なら
 # 誰でも上げられる鍵なので、ログにも summary にも出さない（`shorts_preview.yml` と同じ形）。
@@ -20,20 +25,20 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "url / ingest / labels / status / register-dry / register"
+        description: "url / url-link / album / ingest / labels / status / register-dry / register"
         required: true
         type: choice
-        options: [url, ingest, labels, status, register-dry, register]
+        options: [url, url-link, album, ingest, labels, status, register-dry, register]
       batch:
         description: "取り込みの名前（英数字と . _ -。url / ingest は必須・labels は空なら全部）"
         required: false
         default: ""
       pubkey:
-        description: "url のとき: 結果を包む RSA 公開鍵（PEM。改行が空白に化けてもよい）"
+        description: "url / url-link / album のとき: 結果を包む RSA 公開鍵（PEM。改行が空白に化けてもよい）"
         required: false
         default: ""
       nonce:
-        description: "url のとき: 作業箱が作った乱数（結果の置き場の名前になる）"
+        description: "url / url-link / album のとき: 作業箱が作った乱数（結果の置き場の名前になる）"
         required: false
         default: ""
       expect:
@@ -41,7 +46,7 @@ on:
         required: false
         default: ""
       branch:
-        description: "url のとき: 結果を置く枝（claude/ で始まる）"
+        description: "url / url-link / album のとき: 結果を置く枝（claude/ で始まる）"
         required: false
         default: "claude/card-import-inbox"
 
@@ -56,7 +61,8 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # album は CLIP を CPU で回す（写真と動画で100ほど・既存のカードの写真も数える）
+    timeout-minutes: 120
     permissions:
       # url の結果（暗号文）を作業枝に積むためだけ
       contents: write
@@ -81,6 +87,16 @@ jobs:
         run: |
           python3 -m pip install --quiet -r python/requirements.txt
           python3 -m pip install --quiet "google-cloud-storage==3.17.1"
+
+      - name: album の道具を入れる（CLIP・HEIC・ffmpeg）
+        if: inputs.mode == 'album'
+        # torch は CPU 版（既定の wheel は CUDA の部品で数GB）。python/card_import/setup.sh と同じ組
+        timeout-minutes: 20
+        run: |
+          python3 -m pip install --quiet torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          python3 -m pip install --quiet open_clip_torch pillow pillow-heif requests
+          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q ffmpeg >/dev/null
+          ffprobe -version | head -1
 
       # 資格情報に触る前に、偽物で約束を回す（状態の決まり・断る tar・URL を出さない）
       - name: 約束を偽物で先に回す

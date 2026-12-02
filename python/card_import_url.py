@@ -54,9 +54,9 @@ def keypair(td: Path) -> tuple[Path, str]:
     return priv, pub
 
 
-def dispatch(batch: str, pub: str, nonce: str, branch: str, ref: str) -> None:
+def dispatch(batch: str, pub: str, nonce: str, branch: str, ref: str, mode: str = "url") -> None:
     args = ["gh", "api", "-X", "POST", f"repos/{REPO}/actions/workflows/{WORKFLOW}/dispatches",
-            "-f", f"ref={ref}", "-f", "inputs[mode]=url", "-f", f"inputs[batch]={batch}",
+            "-f", f"ref={ref}", "-f", f"inputs[mode]={mode}", "-f", f"inputs[batch]={batch}",
             "-f", f"inputs[pubkey]={pub}", "-f", f"inputs[nonce]={nonce}",
             "-f", f"inputs[branch]={branch}"]
     r = subprocess.run(args, capture_output=True, text=True)
@@ -90,43 +90,51 @@ def open_url(sha: str, rel: str, priv: Path, out: Path) -> dict:
     return json.loads((out / "cardimport" / nonce / "inbox.json").read_text(encoding="utf-8"))
 
 
-def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--batch", required=True, help="取り込みの名前（manifest の batch と同じ）")
-    ap.add_argument("--branch", default=BRANCH, help="結果を置く作業枝（claude/ で始まる）")
-    ap.add_argument("--ref", default="master", help="ワークフローを起こす枝")
-    ap.add_argument("--timeout", type=float, default=900)
-    a = ap.parse_args(argv)
-    cia.inbox_object(a.batch)
+def get_url(batch: str, what: str = "tar", branch: str = BRANCH, ref: str = "master",
+            timeout: float = 900) -> str:
+    """受け取り口の署名付き PUT URL を1本。`what` は `tar`（EC2 が上げる1本）か `link`（共有リンク1行）。"""
+    cia.inbox_object(batch)
     nonce = secrets.token_urlsafe(18)
     rel = cia.result_dir(nonce)
-    # 秘密鍵と、開いた URL はリポジトリの外にだけ置く（decrypt.py もそれを見る）
     td = Path(tempfile.mkdtemp(prefix="cardimport-"))
     try:
         if decrypt.inside_git(td):
             raise RuntimeError("一時の場所が git の中にある。TMPDIR をリポジトリの外にする")
         priv, pub = keypair(td)
-        say(f"Actions を起こす（{a.batch}）")
-        dispatch(a.batch, pub, nonce, a.branch, a.ref)
-        sha = wait(a.branch, rel, a.timeout)
+        say(f"Actions を起こす（{batch}・{what}）")
+        dispatch(batch, pub, nonce, branch, ref, "url-link" if what == "link" else "url")
+        sha = wait(branch, rel, timeout)
         say("結果が届いた。開く")
         out = td / "out"
         out.mkdir()
         body = open_url(sha, rel, priv, out)
-        if body.get("batch") != a.batch or not str(body.get("put", "")).startswith("https://"):
-            raise RuntimeError("届いた中身が頼んだ回のものでない")
-        print(body["put"], flush=True)
-        say(f"URL は {body.get('put_expires')} まで。置いた tar は1日で消える"
-            "（その前に card_import.yml の mode=ingest を回す）")
+        want = cia.link_object(batch) if what == "link" else cia.inbox_object(batch)
+        if (body.get("batch") != batch or body.get("object") != want
+                or not str(body.get("put", "")).startswith("https://")):
+            raise RuntimeError("届いた中身が頼んだ回・受け取り口のものでない")
         try:
-            br.push_change(a.branch, {}, [rel],
+            br.push_change(branch, {}, [rel],
                            "写真の取り込みの受け取り口の暗号文を下ろす\n\n"
                            "開き終わったので、包んだ URL を作業枝に残さない。")
         except RuntimeError as e:
             say(f"暗号文を下ろせなかった（残っていても鍵が無いので開けない）: {e}")
-        return 0
+        say(f"URL は {body.get('put_expires')} まで。置いたものは1日で消える")
+        return body["put"]
     finally:
         shutil.rmtree(td, ignore_errors=True)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--batch", required=True, help="取り込みの名前（manifest の batch と同じ）")
+    ap.add_argument("--what", choices=("tar", "link"), default="tar",
+                    help="tar（EC2 が上げる1本）・link（共有リンク1行。ふつうは card_import_album.py が使う）")
+    ap.add_argument("--branch", default=BRANCH, help="結果を置く作業枝（claude/ で始まる）")
+    ap.add_argument("--ref", default="master", help="ワークフローを起こす枝")
+    ap.add_argument("--timeout", type=float, default=900)
+    a = ap.parse_args(argv)
+    print(get_url(a.batch, a.what, a.branch, a.ref, a.timeout), flush=True)
+    return 0
 
 
 if __name__ == "__main__":
