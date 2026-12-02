@@ -183,6 +183,12 @@ jobs:
           hold=300
           [ "$THEME" = none ] && hold=20
           rc=0
+          # 島の回（--from island）と横に並べる表（--side）を持たない版の道具では、島の回を測らない（黙って Doneru の回を
+          # 島と名乗らせない）。表は report が「この版の道具では並べられない」と書く
+          if [ "$FROM" != doneru ] && ! grep -q 'arg("from"' alert-perf.mjs; then
+            echo "この版の alert-perf.mjs は --from を持たない。島の回は測らない"
+            exit 0
+          fi
           node alert-perf.mjs --dist /tmp/perf-dist --parts tiers --theme "$THEME" --from "$FROM" --hold-max "$hold" --label "$LABEL" \
             --json "/tmp/perf-res/$NAME.json" > "/tmp/perf-res/$NAME.log" 2>&1 || rc=$?
           grep -E '^段[0-9]' "/tmp/perf-res/$NAME.log" || tail -n 12 "/tmp/perf-res/$NAME.log"
@@ -422,7 +428,12 @@ jobs:
           set -uo pipefail
           files="$(echo "$PERF" | jq -r '.[] | "/tmp/perf-res/\(.name).json"' | paste -sd, -)"
           code=0
-          node tools/sprites/alert-perf.mjs --side "$files" --md /tmp/side.md > /dev/null || code=$?
+          if grep -q 'arg("side"' tools/sprites/alert-perf.mjs; then
+            node tools/sprites/alert-perf.mjs --side "$files" --md /tmp/side.md > /dev/null || code=$?
+          else
+            echo "**この版の \`tools/sprites/alert-perf.mjs\` は回を横に並べられない（\`--side\`・\`--from\` が無い）。** 重さは測っていない。" > /tmp/side.md
+            code=nope
+          fi
           echo "$code" > /tmp/side.code
           python3 - <<'PY'
           import json, os, glob
