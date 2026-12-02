@@ -25,6 +25,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 WORK_OK = re.compile(r"^shorts/\.work/.+/(manifest\.json|key\.enc|payload\.enc(\.\d{3})?|inbox\.json)$")
 REQ_OK = re.compile(r"^shorts/(preview|render|upload|metrics)/[A-Za-z0-9][A-Za-z0-9._-]{0,63}\.json$")
+# 共有リンクで来たショートの素材の目録（docs/card-import.md 7章）。中身は入らない（札・時刻・置き場の道だけ）
+FOOTAGE_OK = re.compile(r"^shorts/footage/[A-Za-z0-9][A-Za-z0-9._-]{0,63}\.(json|md)$")
 MAX_FILE = 90 * 1024 * 1024
 # Actions の中では git の名前が無いので、ここで決める（作業箱では clone の設定を使う）
 BOT = {"GIT_AUTHOR_NAME": "github-actions[bot]",
@@ -65,7 +67,7 @@ def _commit_env() -> dict:
 
 
 def check_path(path: str, size: int) -> None:
-    if not (WORK_OK.match(path) or REQ_OK.match(path)) or ".." in path.split("/"):
+    if not (WORK_OK.match(path) or REQ_OK.match(path) or FOOTAGE_OK.match(path)) or ".." in path.split("/"):
         raise RuntimeError(f"積まないはずの道: {path}")
     if size >= MAX_FILE:
         raise RuntimeError(f"90MB 以上のファイルは積まない: {path}")

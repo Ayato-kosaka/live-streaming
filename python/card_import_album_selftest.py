@@ -267,6 +267,20 @@ def run_core(album) -> None:
     check("リンクと画の URL がログに出ない", not any(b in out for b in SECRET_BITS))
     check("落としたものを手元に残さない", not left, f"{len(left)}個残った")
     check("一覧画を作る", bool(r["sheets"]))
+    sys.path.insert(0, str(HERE.parent / "tools/shorts/preview"))
+    import branch as br
+    paths = [f"{cia.CATALOG_DIR}/2026-12-02-album.json", f"{cia.CATALOG_DIR}/2026-12-02-album.md"]
+    try:
+        for p in paths:
+            br.check_path(p, 1000)
+        check("目録の道は作業枝に積める", True)
+    except RuntimeError as e:
+        check("目録の道は作業枝に積める", False, str(e))
+    try:
+        br.check_path(f"{cia.CATALOG_DIR}/x.jpg", 1000)
+        check("目録の道でも絵は積めない", False, "積めた")
+    except RuntimeError:
+        check("目録の道でも絵は積めない", True)
 
 
 def _ok(fn, *a) -> bool:
