@@ -43,29 +43,31 @@ export const TIP_PAY_WAYS = ["クレジットカード", "Apple Pay", "Google Pa
 /* ---------------------------------------------------------------- 配信エフェクト */
 
 /**
- * 島の応援の**配信エフェクト**（決定の記録 0036・0038。#1481）。演出は島の応援にだけ出し、スパチャと Doneru には出さない。
+ * 島の応援の**配信エフェクト**（決定の記録 0036・0038・0039。#1481）。演出は島の応援にだけ出し、スパチャと Doneru には出さない。
  *
  * - `id` … 支払いの `metadata.effect`・台帳（`islandSiteTips.effect`）・アラートの1枚が運ぶ字。**一度出したら変えない**
  *   （台帳に残った字で、机の「もう一度出す」も同じ演出を出す）
  * - `name` … 応援所で見せる名前
- * - `from` … その演出の段の下の端（円）。段の切れ目はスパチャの7色（11月の城の動画の段と同じ）。いちばん下の段は 0 から
- *   （島の応援は `TIP_YEN_MIN` の 100 円から）
+ * - `from` … その演出が選べるようになる段の下の端（円）。段の切れ目はスパチャの7色（11月の城の動画の段と同じ）。
+ *   **いちばん下の段（100〜199 円）には演出が無い**（決定の記録 0039。アラートは出る）
  *
- * **同じ段の中では、先に書いたものが「選ばなかったときの演出」**（`defaultEffect`。試作の組 a）。
+ * 置き場は決定の記録 0039 の表（選べる数 0・1・2・5・6・8・10 はあやと、どれをどの段に置くかは運営。
+ * どの演出も試作より安い段には下ろさない）。
+ * **同じ段の中では、先に書いたものが「選ばなかったときの演出」**（`defaultEffect`。試作でいちばん上の段にあったもの）。
  * 描きかたは `app/alertbox/tipfx/effects.ts` の `MAKERS`（ここに無い id・描きかたの無い id は型で落ちる）。
  *
  * **Functions にも写しがある**（`functions/src/tip.ts`。支払いを作る口と台帳を書く1本が、選べるものかを確かめる）。
  * 2か所が同じかは `functions/selftest/tip_selftest.mjs` の 3c が毎回突き合わせる（ずれたら赤）。
  */
 export const TIP_EFFECTS = [
-  { id: "heart", name: "ふわふわハート", from: 0 },
-  { id: "twinkle", name: "ふちのきらめき", from: 200 },
-  { id: "starfall", name: "星のシャワー", from: 200 },
-  { id: "meteor", name: "流れ星", from: 500 },
+  { id: "heart", name: "ふわふわハート", from: 200 },
+  { id: "twinkle", name: "ふちのきらめき", from: 500 },
   { id: "snow", name: "粉雪", from: 1000 },
-  { id: "blizzard", name: "雪のうず", from: 1000 },
-  { id: "rainbow", name: "虹と紙吹雪", from: 2000 },
+  { id: "starfall", name: "星のシャワー", from: 1000 },
+  { id: "meteor", name: "流れ星", from: 1000 },
+  { id: "blizzard", name: "雪のうず", from: 2000 },
   { id: "fireworks", name: "大輪の花火", from: 5000 },
+  { id: "rainbow", name: "虹と紙吹雪", from: 5000 },
   { id: "aurora", name: "オーロラと光の精", from: 10000 },
   { id: "radiance", name: "後光と金の花びら", from: 10000 },
 ] as const;
@@ -77,7 +79,7 @@ export type TipEffectId = TipEffect["id"];
 export const isTipEffect = (v: unknown): v is TipEffectId =>
   typeof v === "string" && TIP_EFFECTS.some((e) => e.id === v);
 
-/** その額の段の下の端（円）。読めない額は 0 の段 */
+/** その額の段の下の端（円）。200 円より下・読めない額は 0（演出の無い段） */
 const stepOf = (yen: number): number => {
   const y = Number.isFinite(yen) ? yen : 0;
   return TIP_EFFECTS.reduce<number>((s, e) => (e.from <= y && e.from > s ? e.from : s), 0);
@@ -86,13 +88,12 @@ const stepOf = (yen: number): number => {
 /**
  * **その額で選べる演出。選べるものを決めるのは、この1本だけ**（口の確かめ・台帳の確かめ・応援所の並びが、全部ここを通る）。
  *
- * いまは「その額までの段の演出から全部」（A。100〜/200〜/500〜/1,000〜/2,000〜/5,000〜/10,000〜 で 1/3/4/6/7/8/10 個）。
- * どちらにするかは #1481 であやとに聞いている。「その額の段の演出だけ」（B。1/2/1/2/1/1/2 個）になったら、
- * 下の `<=` を `===` に替え、`functions/src/tip.ts` の写しと、数え上げの見張り（`app/alertbox/__tests__/tipfx.test.tsx`）を直す
+ * 「その額までの段の演出から全部」（決定の記録 0039。100〜/200〜/500〜/1,000〜/2,000〜/5,000〜/10,000〜 で 0/1/2/5/6/8/10 個）。
+ * 変えるときは `functions/src/tip.ts` の写しと、数え上げの見張り（`app/alertbox/__tests__/tipfx.test.tsx`）も同じに直す
  */
 export const choosableEffects = (yen: number): TipEffect[] =>
   TIP_EFFECTS.filter((e) => e.from <= stepOf(yen));
 
-/** 選ばずに払った・知らない id のときの演出。**その額の段の、先に書いたもの**（2案ある段は試作の組 a） */
-export const defaultEffect = (yen: number): TipEffectId =>
-  (TIP_EFFECTS.find((e) => e.from === stepOf(yen)) ?? TIP_EFFECTS[0]).id;
+/** 選ばずに払った・知らない id のときの演出。**その額の段の、先に書いたもの**。200 円より下は演出なし（null） */
+export const defaultEffect = (yen: number): TipEffectId | null =>
+  TIP_EFFECTS.find((e) => e.from === stepOf(yen))?.id ?? null;

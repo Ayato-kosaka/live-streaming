@@ -82,7 +82,7 @@ export const TIP_CHEER = `ない${TIP_NAME}👏👏👏`;
 /* ---------------------------------------------------------------- 配信エフェクト */
 
 /**
- * 島の応援の配信エフェクト（決定の記録 0036・0038。#1481）。**持ち主は
+ * 島の応援の配信エフェクト（決定の記録 0036・0038・0039。#1481）。**持ち主は
  * `site/content/tip.ts` の `TIP_EFFECTS`。ここは写し**（サイトと Functions は
  * 別々に配るので、片方から読めない）。2か所が同じかは
  * `functions/selftest/tip_selftest.mjs` の 3c が毎回突き合わせる（表と、
@@ -92,14 +92,14 @@ export const TIP_CHEER = `ない${TIP_NAME}👏👏👏`;
  * （Stripe が知らせてきた額で、もう一度確かめる）の2つ。
  */
 export const TIP_EFFECTS = [
-  {id: "heart", name: "ふわふわハート", from: 0},
-  {id: "twinkle", name: "ふちのきらめき", from: 200},
-  {id: "starfall", name: "星のシャワー", from: 200},
-  {id: "meteor", name: "流れ星", from: 500},
+  {id: "heart", name: "ふわふわハート", from: 200},
+  {id: "twinkle", name: "ふちのきらめき", from: 500},
   {id: "snow", name: "粉雪", from: 1000},
-  {id: "blizzard", name: "雪のうず", from: 1000},
-  {id: "rainbow", name: "虹と紙吹雪", from: 2000},
+  {id: "starfall", name: "星のシャワー", from: 1000},
+  {id: "meteor", name: "流れ星", from: 1000},
+  {id: "blizzard", name: "雪のうず", from: 2000},
   {id: "fireworks", name: "大輪の花火", from: 5000},
+  {id: "rainbow", name: "虹と紙吹雪", from: 5000},
   {id: "aurora", name: "オーロラと光の精", from: 10000},
   {id: "radiance", name: "後光と金の花びら", from: 10000},
 ] as const;
@@ -107,7 +107,7 @@ export const TIP_EFFECTS = [
 type TipEffect = (typeof TIP_EFFECTS)[number];
 
 /**
- * その額の段の下の端（円）。読めない額は 0 の段。
+ * その額の段の下の端（円）。200 円より下・読めない額は 0（演出の無い段）。
  * @param {number} yen 円
  * @return {number} 段の下の端
  */
@@ -118,9 +118,9 @@ const stepOf = (yen: number): number => {
 };
 
 /**
- * その額で選べる演出（サイトの `choosableEffects` の写し。いまは
- * 「その額までの段の演出から全部」。#1481 の答えで替えるときは、サイトと
- * ここの2か所を同じに直す）。
+ * その額で選べる演出（サイトの `choosableEffects` の写し。「その額までの
+ * 段の演出から全部」。決定の記録 0039。替えるときは、サイトとここの2か所を
+ * 同じに直す）。
  * @param {number} yen 円
  * @return {TipEffect[]} 選べる演出
  */
@@ -130,10 +130,10 @@ export const choosableEffects = (yen: number): TipEffect[] =>
 /**
  * 選ばずに払った・知らない id のときの演出（サイトの `defaultEffect` の写し）。
  * @param {number} yen 円
- * @return {string} その額の段の、先に書いた演出の id
+ * @return {string | null} その額の段の、先に書いた演出の id。200 円より下は null
  */
-export const defaultEffect = (yen: number): string =>
-  (TIP_EFFECTS.find((e) => e.from === stepOf(yen)) ?? TIP_EFFECTS[0]).id;
+export const defaultEffect = (yen: number): string | null =>
+  TIP_EFFECTS.find((e) => e.from === stepOf(yen))?.id ?? null;
 
 /**
  * 知っている演出の id か（台帳から読んだ字を確かめる。机の「もう一度出す」）。

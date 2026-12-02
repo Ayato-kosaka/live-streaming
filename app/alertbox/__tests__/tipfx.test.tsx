@@ -83,7 +83,7 @@ describe("島の応援にだけ出す", () => {
 describe("どの演出を出すか", () => {
   it("選ばなかった → その額の段の演出（2案ある段は先に書いたもの）", () => {
     const amounts = [100, 300, 700, 1500, 3000, 7000, 10000];
-    expect(amounts.map((y) => tipFxOf(island(y)))).toEqual(["heart", "twinkle", "meteor", "snow", "rainbow", "fireworks", "aurora"]);
+    expect(amounts.map((y) => tipFxOf(island(y)))).toEqual([null, "heart", "twinkle", "snow", "blizzard", "fireworks", "aurora"]);
   });
 
   it("選んだ → その演出（1万円でハート・1,000円で雪のうず）", () => {
@@ -117,22 +117,31 @@ describe("表と描きかた・選べる数", () => {
     for (const e of TIP_EFFECTS) expect(e.name.length).toBeGreaterThan(0);
   });
 
-  it("段の切れ目はスパチャの7色（11月の城の動画の段と同じ）", () => {
+  it("段の切れ目はスパチャの7色（11月の城の動画の段と同じ。いちばん下の段には演出が無い）", () => {
     const castle = THEMES.find((t) => t.id === "castle")!;
-    expect([...new Set(TIP_EFFECTS.map((e) => e.from))]).toEqual(castle.fxVideo!.tiers.map((t) => t.min));
+    expect([0, ...new Set(TIP_EFFECTS.map((e) => e.from))]).toEqual(castle.fxVideo!.tiers.map((t) => t.min));
   });
 
-  /* **選べる形（#1481）。** いまは A（その額までの段の演出から全部）。B（その額の段の演出だけ）になったら
-     `choosableEffects` と一緒にここを [1, 2, 1, 2, 1, 1, 2] に直す */
-  it("その額で選べる数（A: 1/3/4/6/7/8/10）", () => {
+  /* **選べる数（決定の記録 0039）。** その額までの段の演出から全部、数は 0/1/2/5/6/8/10 */
+  it("その額で選べる数（0/1/2/5/6/8/10）", () => {
     const at = [100, 200, 500, 1000, 2000, 5000, 10000];
-    expect(at.map((y) => choosableEffects(y).length)).toEqual([1, 3, 4, 6, 7, 8, 10]);
-    expect([199, 999, 9999, 50000].map((y) => choosableEffects(y).length)).toEqual([1, 4, 8, 10]);
+    expect(at.map((y) => choosableEffects(y).length)).toEqual([0, 1, 2, 5, 6, 8, 10]);
+    expect([199, 999, 9999, 50000].map((y) => choosableEffects(y).length)).toEqual([0, 2, 8, 10]);
   });
 
-  it("選ばなかったときの演出は、いつもその額で選べるものの中にある", () => {
-    for (const y of [100, 150, 200, 499, 500, 1000, 1999, 2000, 4999, 5000, 9999, 10000, 99999]) {
+  it("どの演出も試作の段より安い段には無い（決定の記録 0039）", () => {
+    const proto: Record<string, number> = { heart: 0, twinkle: 200, starfall: 200, meteor: 500, snow: 1000, blizzard: 1000, rainbow: 2000, fireworks: 5000, aurora: 10000, radiance: 10000 };
+    for (const e of TIP_EFFECTS) expect(e.from).toBeGreaterThanOrEqual(proto[e.id]);
+  });
+
+  it("選ばなかったときの演出は、いつもその額で選べるものの中にある（200 円より下は演出なし）", () => {
+    for (const y of [100, 150, 199]) {
+      expect(defaultEffect(y)).toBeNull();
+      expect(choosableEffects(y)).toEqual([]);
+    }
+    for (const y of [200, 499, 500, 1000, 1999, 2000, 4999, 5000, 9999, 10000, 99999]) {
       expect(choosableEffects(y).map((e) => e.id)).toContain(defaultEffect(y));
     }
+    expect([200, 500, 1000, 2000, 5000, 10000].map((y) => defaultEffect(y))).toEqual(["heart", "twinkle", "snow", "blizzard", "fireworks", "aurora"]);
   });
 });
