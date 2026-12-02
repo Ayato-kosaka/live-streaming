@@ -68,15 +68,15 @@ if (admin.apps.length === 0) admin.initializeApp();
 const db = admin.firestore();
 
 /** キャラクター1人 = 1書類。書類IDは絵の識別子（下の CHARACTER_ID）。 */
-const CHARACTERS = db.collection("islandCharacter");
+export const CHARACTERS = db.collection("islandCharacter");
 
 /** 置き場。写真（#202）と同じバケット。 */
-const BUCKET =
+export const BUCKET =
   process.env.NORDIC_BUCKET ||
   `${process.env.GCLOUD_PROJECT || "live-streaming-d3cac"}.firebasestorage.app`;
 
 /** 書類IDの形。ドライブの画像IDと同じ形にそろえてある。 */
-const CHARACTER_ID = /^[A-Za-z0-9_-]{10,64}$/;
+export const CHARACTER_ID = /^[A-Za-z0-9_-]{10,64}$/;
 
 /** 一度に返す人数。いま97人。増えても指で見る量には限りがある。 */
 const MAX_CHARACTERS = 500;
@@ -96,7 +96,7 @@ const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
  * 欲しい大きさ以上でいちばん小さいものを返す（引き伸ばさない）。
  * `=s96` は 128 が、`=s512` は 640 が受ける。
  */
-const WIDTHS = [128, 256, 640];
+export const WIDTHS = [128, 256, 640];
 
 /**
  * 置き場に入っている拡張子と、返すときの型。
@@ -110,18 +110,18 @@ const WIDTHS = [128, 256, 640];
  * **短い名前（`plain-128.webp`）は呼ぶ側の合言葉であって、置き場の
  * ファイル名ではない。** 下の口は実物を探して、実物の型で返す。
  */
-const IMAGE_TYPES: Record<string, string> = {
+export const IMAGE_TYPES: Record<string, string> = {
   webp: "image/webp",
   png: "image/png",
   jpg: "image/jpeg",
   jpeg: "image/jpeg",
 };
 
-type Json = Record<string, unknown>;
+export type Json = Record<string, unknown>;
 
 /** 絵の役どころ。`plain` が背景なし、`scene` が背景あり。 */
-type Role = "plain" | "scene";
-const ROLES: Role[] = ["plain", "scene"];
+export type Role = "plain" | "scene";
+export const ROLES: Role[] = ["plain", "scene"];
 
 /** 呼ぶ側から借りるもの。「誰か」を見るところを増やさないため。 */
 export type CharacterDeps = {
@@ -562,7 +562,7 @@ export function withChannelTitle(
 }
 
 /** 画面に返す絵1枚ぶん。 */
-type Picture = {
+export type Picture = {
   /** 元のまま。**持ち帰るのはこれ**（縮めたものを配らない） */
   full: string | null;
   /** 焼いてある幅 → URL。無い幅は入っていない */
@@ -576,7 +576,7 @@ type Picture = {
  * @param {unknown} raw 入っている値
  * @return {Picture | null} 絵。入っていなければ null
  */
-function picture(raw: unknown): Picture | null {
+export function picture(raw: unknown): Picture | null {
   const v = (typeof raw === "object" && raw ? raw : null) as Json | null;
   if (!v) return null;
   const url = typeof v.url === "string" ? v.url : null;
@@ -624,7 +624,7 @@ function shapePublic(id: string, v: Json): Json {
  * @param {Json} v 入っている値
  * @return {Json} 名前まで入った形
  */
-function shapeFull(id: string, v: Json): Json {
+export function shapeFull(id: string, v: Json): Json {
   return {
     ...shapePublic(id, v),
     channelName: typeof v.channelName === "string" ? v.channelName : "",
@@ -685,6 +685,17 @@ async function findBy(
 type PutResult = {url: string; bytes: number} | {error: string};
 
 /**
+ * 置き場の1ファイルを、合言葉つきで開ける URL。
+ * @param {string} stored 置き場の名前
+ * @param {string} token 合言葉
+ * @return {string} URL
+ */
+export function storageUrl(stored: string, token: string): string {
+  return "https://firebasestorage.googleapis.com/v0/b/" +
+    `${BUCKET}/o/${encodeURIComponent(stored)}?alt=media&token=${token}`;
+}
+
+/**
  * 送られてきた絵を Storage に置く。
  *
  * **何の絵かは、名乗りではなく中身の頭で見る**（`islandApi.ts` の
@@ -693,14 +704,17 @@ type PutResult = {url: string; bytes: number} | {error: string};
  * **縮めるのはブラウザの仕事。** Functions に画像を扱う道具を足すと、
  * 冷えた1回目が目に見えて遅くなる。北欧の写真（#202）も同じで、
  * ブラウザ側で焼いてから送っている。
- * @param {string} id 書類ID
+ *
+ * **置く先は `dir` で受ける。** いまの1組（`island/characters/{id}`）と、
+ * 着せ替えの棚（`island/wardrobe/{id}/{絵のid}`。`wardrobe.ts`）の2か所に置く。
+ * @param {string} dir 置き場の頭（末尾の / なし）
  * @param {Role} role 背景なし(plain)か背景あり(scene)か
  * @param {string} name 置き場の名前の後ろ（"full" か幅の数字）
  * @param {unknown} raw data URL か、base64 の中身
  * @return {Promise<PutResult>} 置けた URL とバイト数、または断った理由
  */
 async function putImage(
-  id: string,
+  dir: string,
   role: Role,
   name: string,
   raw: unknown,
@@ -727,7 +741,7 @@ async function putImage(
   if (!kind) return {error: "not an image"};
 
   const ext = kind === "jpeg" ? "jpg" : kind;
-  const stored = `island/characters/${id}/${role}-${name}.${ext}`;
+  const stored = `${dir}/${role}-${name}.${ext}`;
   const token = randomUUID();
   await admin
     .storage()
@@ -740,31 +754,26 @@ async function putImage(
         metadata: {firebaseStorageDownloadTokens: token},
       },
     });
-  return {
-    url:
-      "https://firebasestorage.googleapis.com/v0/b/" +
-      `${BUCKET}/o/${encodeURIComponent(stored)}?alt=media&token=${token}`,
-    bytes: buf.length,
-  };
+  return {url: storageUrl(stored, token), bytes: buf.length};
 }
 
 /**
  * 送られてきた1人ぶんの絵を、幅ごとにまとめて置く。
- * @param {string} id 書類ID
+ * @param {string} dir 置き場の頭（`island/characters/{id}` か棚の1枚）
  * @param {Role} role 役どころ
  * @param {Json} b 送られてきたもの（`full` と `sizes`）
  * @param {Json} had 前に入っていた同じ役どころ。送られてこなかった欄はここから残す
  * @return {Promise<Json | {error: string}>} Firestore に入れる形
  */
-async function saveRole(
-  id: string,
+export async function saveRole(
+  dir: string,
   role: Role,
   b: Json,
   had: Json,
 ): Promise<Json | {error: string}> {
   const out: Json = {sizes: {} as Json};
   if (b.full) {
-    const r = await putImage(id, role, "full", b.full);
+    const r = await putImage(dir, role, "full", b.full);
     if ("error" in r) return r;
     out.url = r.url;
     out.bytes = r.bytes;
@@ -780,7 +789,7 @@ async function saveRole(
   const s = (typeof b.sizes === "object" && b.sizes ? b.sizes : {}) as Json;
   for (const w of WIDTHS) {
     if (!s[String(w)]) continue;
-    const r = await putImage(id, role, String(w), s[String(w)]);
+    const r = await putImage(dir, role, String(w), s[String(w)]);
     if ("error" in r) return r;
     (out.sizes as Json)[String(w)] = r.url;
   }
@@ -1156,7 +1165,7 @@ export async function handleCharacters(
       if (!sent || typeof sent !== "object") continue;
       const was = images[role];
       const saved = await saveRole(
-        id,
+        `island/characters/${id}`,
         role,
         sent as Json,
         (typeof was === "object" && was ? was : {}) as Json,
@@ -1189,14 +1198,23 @@ export async function handleCharacters(
       return true;
     }
     res.set("Cache-Control", "no-store");
+    /* **着せ替えの棚（`island/wardrobe/{id}/` と書類の下の `wardrobe`）も
+       一緒に落とす。** Firestore は親を消しても子の書類を消さないので、
+       残すと「居ない人の絵」が合言葉つきの URL で開けたままになる。 */
+    const prefixes = [`island/characters/${id}/`, `island/wardrobe/${id}/`];
+    for (const prefix of prefixes) {
+      try {
+        await admin.storage().bucket(BUCKET).deleteFiles({prefix});
+      } catch (e) {
+        // 書類は消す。置き場の掃除に失敗しても、画面からは消える
+        logger.warn("character files delete failed", id, String(e));
+      }
+    }
     try {
-      await admin
-        .storage()
-        .bucket(BUCKET)
-        .deleteFiles({prefix: `island/characters/${id}/`});
+      const shelf = await CHARACTERS.doc(id).collection("wardrobe").get();
+      await Promise.all(shelf.docs.map((d) => d.ref.delete()));
     } catch (e) {
-      // 書類は消す。置き場の掃除に失敗しても、画面からは消える
-      logger.warn("character files delete failed", id, String(e));
+      logger.warn("character wardrobe delete failed", id, String(e));
     }
     await CHARACTERS.doc(id).delete();
     res.json({deleted: id});

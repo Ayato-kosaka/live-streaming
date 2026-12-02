@@ -196,6 +196,16 @@ const KNOWN_ROUTES = [
   "islandCharacter.ts q.method === 'GET' && q.path === '/characters'",
   "islandCharacter.ts q.method === 'GET' && q.path === '/characters/lookup'",
   "publicPurge.ts q.method === 'GET'",
+  /* 着せ替え（棚）(#1564)。本人の口（`/me/wardrobe` の GET・POST）は
+     結んだチャンネルで引く。残りはあやとだけ（`OWNER_ONLY`）。
+     中の試験は `wardrobe_selftest.mjs` */
+  "wardrobe.ts q.method === 'DELETE' && !m[3]",
+  "wardrobe.ts q.method === 'GET' && !m[2]",
+  "wardrobe.ts q.method === 'POST'",
+  "wardrobe.ts q.method === 'POST'",
+  "wardrobe.ts q.method === 'POST' && !m[2]",
+  "wardrobe.ts q.method === 'POST' && !m[3]",
+  "wardrobe.ts q.method === 'POST' && m[3]",
   /* 島で受ける投げ銭(#1405)。支払い画面はログインとチャンネルが要り、
      知らせは Stripe の署名で見分ける（あやとだけの口ではない）。
      届いたかの確かめは払った本人だけ（よその人には 404。決定の記録 0023）。
@@ -887,6 +897,12 @@ for (const [name, body, want] of [
  * ここに無い口が増えたら、下の「口の数」が合わなくなって気づく。
  */
 const OWNER_ONLY = [
+  /* 着せ替えの棚（#1564）。足す・直す・着せる・消すはあやとだけ */
+  ["GET", "/characters/aaaaaaaaaaaa/wardrobe"],
+  ["POST", "/characters/aaaaaaaaaaaa/wardrobe"],
+  ["POST", "/characters/aaaaaaaaaaaa/wardrobe/abcdef0123"],
+  ["POST", "/characters/aaaaaaaaaaaa/wardrobe/abcdef0123/wear"],
+  ["DELETE", "/characters/aaaaaaaaaaaa/wardrobe/abcdef0123"],
   /* 付箋の貼り先（2026-10-14、#880）。足す・消すはあやとだけ。
      **`GET` は誰でも**（付箋を貼る人が貼り先を選ぶため）なのでここには入れない。 */
   ["POST", "/notes/themes"],

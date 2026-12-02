@@ -56,6 +56,7 @@ import {SHUT_THEMES} from "./shutThemes";
    引き方が2つ（スパチャ＝チャンネル名 / Doneru＝他の呼び名）あって、
    どちらも単一フィールドで引く（`islandCharacter.ts` 冒頭）。 */
 import {handleCharacters} from "./islandCharacter";
+import {handleWardrobe} from "./wardrobe";
 /* 公開バケットの片づけ(#289)。**1回きりの道具。用が済んだら1本ごと外す。**
    投げ銭してくれた113人の名前と金額が、ログイン無しで誰でも読める置き場に
    残っている。Actions のサービスアカウントは `list` と `get` しか持って
@@ -2767,6 +2768,21 @@ export const islandApi = onRequest(
           {method, path, auth: req.headers.authorization, body},
           res,
           {ownerUid},
+        )
+      ) {
+        return;
+      }
+
+      /* ---------------- 着せ替え（棚）(#1564) ----------------
+         中身は `wardrobe.ts`。ここは取り付けだけ。扱ったら true。
+         **キャラクターの口より先に置く**（`/characters/{id}/wardrobe` を
+         向こうが拾わないことに頼らない）。本人を見る `whoIs` と、あやとを見る
+         `ownerUid`、1日の枠の `takeQuota` を渡す。 */
+      if (
+        await handleWardrobe(
+          {method, path, auth: req.headers.authorization, body},
+          res,
+          {whoIs, ownerUid, takeQuota},
         )
       ) {
         return;

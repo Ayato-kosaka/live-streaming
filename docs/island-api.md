@@ -527,10 +527,24 @@ Functions を配り直さなくても貼れるようにしてある（`THEME_ID`
 | メソッド | パス | 誰が | 何を |
 | --- | --- | --- | --- |
 | `POST` | `/me` | ログイン済み | 島での見え方を保存する（`nickname` / `showName` / `showPhoto`）＋**チャンネルを結ぶ**（`ytToken`） |
+| `GET` | `/me/wardrobe` | ログイン済み | 自分のキャラクターの着せ替えの棚（`{character, wearing, outfits}`。結んでいない・居ない・2人当たるときは `{character: null}`） |
+| `POST` | `/me/wardrobe` | ログイン済み | 棚の1枚を着る（`{outfit}`）。**1日30回**。いま着ている絵をもう一度押しても数えない |
 
-**キャラクターは本人に選ばせない。** 誰にどの絵かはあやとの表が決めていて
-`site/content/residents.ts` に焼いてある。本人に選ばせると、他人の絵を
-自分のものにできてしまう。
+**どのキャラクターが誰のものかは、本人に選ばせない。** 誰にどの絵かはあやとが
+決めていて、本人の口は結んだチャンネル（`islandUsers.channelId`）と
+`islandCharacter.channelId` の一致でしか引かない。本人に選ばせると、他人の絵を
+自分のものにできてしまう。**本人が選べるのは、自分のキャラクターの棚の中で
+「いま着る絵」だけ**（`docs/island-character.md` 5章。中身は `functions/src/wardrobe.ts`）。
+
+棚に足す・名前を付ける・着せる・消すのは**あやとだけ**:
+
+| メソッド | パス | 何を |
+| --- | --- | --- |
+| `GET` | `/characters/{id}/wardrobe` | 棚と、いま着ているもの |
+| `POST` | `/characters/{id}/wardrobe` | 棚に1枚足す（役どころは1つずつ。棚が空なら先にいまの1組を1枚目に入れる） |
+| `POST` | `/characters/{id}/wardrobe/{絵のid}` | 1枚に役どころを足す・名前を直す（着ている1枚なら島にも写す） |
+| `POST` | `/characters/{id}/wardrobe/{絵のid}/wear` | 着せる |
+| `DELETE` | `/characters/{id}/wardrobe/{絵のid}` | 1枚を消す（着ている絵は 409） |
 
 ### チャンネルを名乗らせない（2026-10-13）
 

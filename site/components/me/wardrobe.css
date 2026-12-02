@@ -1,0 +1,120 @@
+/* =========================================================
+   着せ替え（棚。`components/me/Wardrobe.tsx`）
+   ---------------------------------------------------------
+   `/me` と応援所（`/tip`）の両方で開くので、どちらの面の css にも置かず、
+   部品が自分で持つ。
+
+   1枚ずつが押しどころ。**押せるので厚みを付ける**（額のボタン `.tip-preset` と同じ
+   6px の板）。いま着ている1枚は、額のボタンと同じく**沈んだまま＋右上の印**で言う
+   （色だけで言わない。`docs/island-design.md` 3章）。
+   ========================================================= */
+
+.wr-lead {
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-note);
+  font-weight: 700;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+/* 3列。390px で1枚 100px 前後。**1年に1枚ずつ増える**ものなので、
+   増えても行が足されるだけ（4枚で2行） */
+.wr-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-3) var(--sp-2);
+  margin: 0;
+  padding: 0 0 var(--pop-d4, 6px);
+  list-style: none;
+}
+.wr-grid > li { min-width: 0; }
+
+.wr-one {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--sp-2) var(--sp-1) var(--sp-2);
+  border: var(--bw-2) solid var(--frame-dark);
+  border-radius: var(--r-2);
+  background: linear-gradient(var(--paper), var(--paper-2));
+  color: var(--ink);
+  box-shadow: 0 var(--pop-d4, 6px) 0 var(--frame-dark);
+  transition: transform 0.13s ease, box-shadow 0.13s ease, opacity 0.13s ease;
+}
+.wr-one:not(:disabled):active {
+  transform: translateY(var(--pop-d4, 6px));
+  box-shadow: none;
+}
+.wr-one[aria-pressed="true"] {
+  transform: translateY(var(--pop-d4, 6px));
+  box-shadow: none;
+  background: color-mix(in srgb, var(--marker) 55%, var(--paper));
+  border-color: var(--ink);
+}
+/* 着替えている最中。**押した1枚以外を薄くする**（どれも押せないことを、形で言う） */
+.wr-one:disabled { cursor: default; }
+.wr-one:disabled:not([data-going]):not([aria-pressed="true"]) { opacity: 0.55; }
+.wr-one[data-going] {
+  transform: translateY(var(--pop-d4, 6px));
+  box-shadow: none;
+}
+
+/* 絵の器は正方形。**中に描かれた部分は切らない**（contain） */
+.wr-pic {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.wr-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
+.wr-mark {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.wr-name {
+  width: 100%;
+  font-size: var(--fs-note);
+  font-weight: 900;
+  line-height: 1.3;
+  text-align: center;
+  /* 2行で切る。長い名前で1枚だけ背が伸びると、棚の行がガタつく */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.wr-state {
+  font-size: var(--fs-min);
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--ink-2);
+}
+.wr-one[aria-pressed="true"] .wr-state { color: var(--ink); }
+
+.wr-say {
+  margin: var(--sp-3) 0 0;
+  font-size: var(--fs-note);
+  font-weight: 800;
+  line-height: 1.6;
+  color: var(--accent-ink);
+  text-wrap: pretty;
+}
