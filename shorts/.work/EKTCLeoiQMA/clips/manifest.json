@@ -6,36 +6,72 @@
  "video": "EKTCLeoiQMA",
  "channel": null,
  "request": "workflow_dispatch",
- "status": "failed",
+ "status": "ok",
  "stages": {
-  "download": "failed"
+  "download": "ok",
+  "meta": "ok",
+  "clips": "ok",
+  "sheets": "ok"
  },
  "counts": {
-  "sheets": 0,
+  "sheets": 7,
   "caption_segments": 0,
   "transcript_segments": 0,
   "cuts": 0,
-  "clips": 0,
-  "clips_ok": 0,
-  "clip_seconds": 0,
+  "clips": 2,
+  "clips_ok": 2,
+  "clip_seconds": 340.0,
   "channel_entries": 0,
-  "files": 2
+  "files": 17
  },
  "bytes": {
-  "plain": 1239,
-  "tar_gz": 1059,
-  "encrypted": 1072
+  "plain": 167871185,
+  "tar_gz": 167643691,
+  "encrypted": 167643696
  },
  "encrypted_files": [
   {
-   "name": "payload.enc",
-   "bytes": 1072,
-   "sha256": "9e6512851479316daa9422bd5206d1b721e6371fec7754c6aa3413f91c9390ed"
+   "name": "payload.enc.000",
+   "bytes": 47185920,
+   "sha256": "7a6936201510feb53aad6577200cd91484b4891f5de8417a4d251c01395d9fc7"
+  },
+  {
+   "name": "payload.enc.001",
+   "bytes": 47185920,
+   "sha256": "a47761c2996ab26d191704988989e812d97c063f8aa7a7f23c13ba506af248ba"
+  },
+  {
+   "name": "payload.enc.002",
+   "bytes": 47185920,
+   "sha256": "f39899b3c91eb644d35cc716ce63d753d1c8b6e8a064402469155d11764824a3"
+  },
+  {
+   "name": "payload.enc.003",
+   "bytes": 26085936,
+   "sha256": "110ad261ad3f8d56ff3f371e06abbf54934a3914c0d346b65d169faca2a810ef"
   }
  ],
- "hmac_sha256": "077e135c4a945ffd1c23483c9534c1f193a825111332bc8770093206fb8d70bb",
+ "hmac_sha256": "4a7781c5db0a61b8ba8a4026000aaa2e4dde9873d994a90123c32b8e23e911c1",
  "pubkey_sha256": "d75569f119d2376d844ef848dbae4db5c7486a0d562ef8ce0ef28ae7a7e6e915",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
- "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/46977134456",
- "created_at": "2026-12-02T21:51:24+00:00"
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/46994772354",
+ "created_at": "2026-12-02T23:45:32+00:00",
+ "sheets": {
+  "key_file": "sheets.key.enc",
+  "encrypted_files": [
+   {
+    "name": "sheets.enc",
+    "bytes": 2601440,
+    "sha256": "956dbb281038fd023e20457042c1227f2fc1d6b1ed991613bd428fbf44e51bc4"
+   }
+  ],
+  "hmac_sha256": "63e473b4711dd470060756906cf43c03d298e1220ee6f783be94a73935da29d4",
+  "files": 11,
+  "sheets": 7,
+  "bytes": {
+   "plain": 2674465,
+   "tar_gz": 2601425,
+   "encrypted": 2601440
+  }
+ }
 }
