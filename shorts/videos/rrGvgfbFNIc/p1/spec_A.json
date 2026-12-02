@@ -1,0 +1,171 @@
+{
+ "persona": "海外ハプニングを面白おかしく見たい人",
+ "baseline": [
+  "北マケドニアを旅行中、動物が好きやないのに、野良猫と旅する企画を始める",
+  "スーパーで、ドイツ製の猫のエサに決める",
+  "雨の日、前は猫だらけやったゴミ箱に猫はおらず、やっと会えた黒猫はこっちを向かへん",
+  "4日後、食堂の前で白黒の子猫2匹に会う",
+  "手袋をしてエサをあげたら、蓋がちゃんと開いておらず、開け直したら兄弟で取り合いになる",
+  "1個ぜんぶ食べきったら見向きもされず、それでも「猫欲しいな」と言い、撫でようとしたら逃げられる"
+ ],
+ "title_card": "🇲🇰動物嫌いの僕が、海外の野良猫に餌付けしてみた！",
+ "title_card_seconds": 4.0,
+ "shape": "配信",
+ "next_stream": null,
+ "rows": [
+  {
+   "line": "動物嫌いの僕が、海外の野良猫に餌付けしてみた！",
+   "why": "題の札",
+   "visual": "（画は確認中）rrGvgfbFNIc 1:37:30 2匹が食べる",
+   "orig_voice": "",
+   "kind": "題",
+   "turn": "o"
+  },
+  {
+   "line": "北マケドニアを旅してる僕が、野良猫を探しに街へ出た。",
+   "why": "EKTCLeoiQMA 0:51:30〜0:55:00（企画を変えて猫探しに出る）",
+   "visual": "（画は確認中）EKTCLeoiQMA 0:56:00〜0:58:00 街を歩き出す",
+   "orig_voice": "",
+   "kind": "出来事",
+   "turn": "-"
+  },
+  {
+   "line": "ほんまは動物好きやないけど、猫を好きになれるかな？",
+   "why": "EKTCLeoiQMA 0:53:30「動物は好きではない」・0:55:30「猫嫌いの僕が野良猫好きになりたいよ。なれるかな?」",
+   "visual": "（画は確認中）EKTCLeoiQMA 0:55:30",
+   "orig_voice": "",
+   "kind": "前置き",
+   "turn": "o"
+  },
+  {
+   "line": "スーパーで、ドイツ製の猫のエサに決めた。",
+   "why": "EKTCLeoiQMA 1:06:00",
+   "visual": "（画は確認中）EKTCLeoiQMA 1:06:00 エサを手に取る",
+   "orig_voice": "",
+   "kind": "出来事",
+   "turn": "-"
+  },
+  {
+   "line": "猫だらけやったゴミ箱に行ったら、雨で1匹もおらへん。",
+   "why": "EKTCLeoiQMA 1:29:00〜1:29:30",
+   "visual": "（画は確認中）EKTCLeoiQMA 1:29:00",
+   "orig_voice": "",
+   "kind": "出来事",
+   "turn": "o"
+  },
+  {
+   "line": "やっと会えた黒猫は、こっちを向いてくれへん。",
+   "why": "EKTCLeoiQMA 1:32:00〜1:34:00",
+   "visual": "（画は確認中）EKTCLeoiQMA 1:34:00",
+   "orig_voice": "",
+   "kind": "出来事",
+   "turn": "c"
+  },
+  {
+   "line": "4日後、食堂の前で、白黒の子猫2匹に会えた！",
+   "why": "rrGvgfbFNIc 0:39:00〜0:39:30（4日後は配信日 11/1→11/5）",
+   "visual": "（画は確認中）rrGvgfbFNIc 0:39:00",
+   "orig_voice": "",
+   "kind": "出来事",
+   "turn": "-"
+  },
+  {
+   "line": "思わず「可愛いな」って声が出た！",
+   "why": "rrGvgfbFNIc 0:39:00",
+   "visual": "（画は確認中）rrGvgfbFNIc 0:39:00",
+   "orig_voice": "0:39:00「可愛いなあ」",
+   "kind": "反応",
+   "turn": "-"
+  },
+  {
+   "line": "手袋をして、買っておいたエサをあげることに。",
+   "why": "rrGvgfbFNIc 0:40:00, 1:28:30",
+   "visual": "（画は確認中）rrGvgfbFNIc 1:28:30",
+   "orig_voice": "",
+   "kind": "引っ張り",
+   "turn": "o"
+  },
+  {
+   "line": "けど蓋がちゃんと開いてへんくて、食べられへん！",
+   "why": "rrGvgfbFNIc 1:31:00",
+   "visual": "（画は確認中）rrGvgfbFNIc 1:31:00",
+   "orig_voice": "",
+   "kind": "出来事",
+   "turn": "oc"
+  },
+  {
+   "line": "エサを狙う2匹に「開けるから、ちょっと待って！」",
+   "why": "rrGvgfbFNIc 1:36:30",
+   "visual": "（画は確認中）rrGvgfbFNIc 1:36:30",
+   "orig_voice": "1:36:30「開けるからちょっと待って」",
+   "kind": "反応",
+   "turn": "-"
+  },
+  {
+   "line": "開け直したら、兄弟で取り合い！",
+   "why": "rrGvgfbFNIc 1:37:00〜1:37:30",
+   "visual": "（画は確認中）rrGvgfbFNIc 1:37:30",
+   "orig_voice": "",
+   "kind": "出来事",
+   "turn": "c"
+  },
+  {
+   "line": "兄ばっかり食べて、弟は食べられへん。",
+   "why": "rrGvgfbFNIc 1:50:30〜1:51:00",
+   "visual": "（画は確認中）rrGvgfbFNIc 1:50:30",
+   "orig_voice": "",
+   "kind": "出来事",
+   "turn": "o"
+  },
+  {
+   "line": "僕も「弟頑張れ！」って応援してもうた。",
+   "why": "rrGvgfbFNIc 1:51:00",
+   "visual": "（画は確認中）rrGvgfbFNIc 1:51:00",
+   "orig_voice": "1:51:00「弟頑張れ」",
+   "kind": "反応",
+   "turn": "-"
+  },
+  {
+   "line": "2匹で、エサを1個ぜんぶ食べきった！",
+   "why": "rrGvgfbFNIc 1:53:00, 1:59:00",
+   "visual": "（画は確認中）rrGvgfbFNIc 1:53:00",
+   "orig_voice": "",
+   "kind": "数",
+   "turn": "c"
+  },
+  {
+   "line": "けど食べ終わったら、見向きもされへん。",
+   "why": "rrGvgfbFNIc 1:54:30",
+   "visual": "（画は確認中）rrGvgfbFNIc 1:54:30",
+   "orig_voice": "",
+   "kind": "出来事",
+   "turn": "o"
+  },
+  {
+   "line": "それでも口から「猫、欲しいな」が出た。",
+   "why": "rrGvgfbFNIc 1:57:00",
+   "visual": "（画は確認中）rrGvgfbFNIc 1:57:00",
+   "orig_voice": "1:57:00「欲しいな。猫」",
+   "kind": "反応",
+   "turn": "oc"
+  },
+  {
+   "line": "最後に撫でようとしたら、逃げられた！",
+   "why": "rrGvgfbFNIc 1:58:30〜1:59:00",
+   "visual": "（画は確認中）rrGvgfbFNIc 1:58:30",
+   "orig_voice": "",
+   "kind": "出来事",
+   "turn": "c"
+  },
+  {
+   "line": "野良猫と仲良くなるコツ、みんな教えて！",
+   "why": "みんなへの問い（撫でようとして逃げられた 1:58:30〜1:59:00 を受けて）",
+   "visual": "（画は確認中）rrGvgfbFNIc 1:59:00",
+   "orig_voice": "",
+   "kind": "締め",
+   "turn": "o"
+  }
+ ],
+ "id": "A",
+ "no_price": "買ったエサの値段は配信で言っていない（EKTCLeoiQMA 1:05:30 の75円は手に取ったチュールの値段で、1:06:00 で選んだドイツ製のエサの値段は字幕に無い）"
+}
