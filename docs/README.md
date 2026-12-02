@@ -53,7 +53,7 @@
 | `docs/spec/monthly-review.md` | 仕様 | 月末配信の授賞式（期間・数えてよいとき・画面の形・コーナーと並び・中身の選びかた・読みやすさの線） | 有効 |
 | `docs/spec/tip-help.md` | 仕様 | 応援所の困りごと（FAQ）の中身（置き場・1件が持つもの・先に出す段・聞く先・守ること）。件そのものは `site/content/tip-help.ts` | 有効 |
 | `docs/island-cards.md` | 仕様 | あやと島カード | 有効 |
-| `docs/card-import.md` | 仕様 | 写真のまとめ取り込み | 有効 |
+| `docs/card-import.md` | 仕様 | 写真のまとめ取り込み（Takeout・毎週の共有リンク）と、共有リンクで来たショートの素材の置き場 | 有効 |
 | `docs/island-here.md` | 仕様 | いま島にいる人を島に出す | 有効 |
 | `docs/island-character.md` | 仕様 | キャラクターの絵と呼び名の置き場 | 有効 |
 | `docs/guide-design.md` | 仕様 | 街のガイドの面のかたち | 有効 |
