@@ -50,6 +50,7 @@ import {
   matchViewerByNickname,
   toViewers,
 } from "./matching.utils";
+import { changedIconUrl, createCharRefetch, shownCharUrl } from "./charRefetch";
 import { speak } from "./tts.utils";
 import { getMainTextStyle, getSubMessageStyle } from "./styles.utils";
 import { DoneruConnector, IslandTipConnector, YouTubeConnector } from "./connectors";
@@ -85,6 +86,11 @@ const SUPERCHAT_CONVERSION_RATE = 0.5;
    あやとに「開き直して」と言わせないための下限がここ。
    配信4時間でも24回しか叩かないので、口の負担にはならない。 */
 const CHARACTERS_REFRESH_MS = 10 * 60 * 1000;
+
+/* その人の絵が読めなかったとき（着替えで URL が変わった。決定の記録 0040 の決定8）、名簿を読み直す答えを
+   アラートを出す前に待つ上限。過ぎたら既定の絵で出す（読み直しは裏で続き、次の投げ銭から効く）。
+   動画が動き出すのを待つ上限（`VIDEO_START_TIMEOUT_MS`）と同じ長さ。60秒の守りと2本目を出さない守りは `charRefetch.ts` */
+const CHAR_RECOVER_WAIT_MS = 3000;
 
 /* 「もう一度出して」を聞きにいく間隔（2026-09-25。あやとの要件）。
    あやとが机で押してから配信に出るまでの遅れが、だいたいこの半分（いちばん遅くてこの長さ）になる。
@@ -308,6 +314,25 @@ export default function AlertBox() {
      こちらは「当たったかどうか」をログに残すためだけに読む。 */
   const normViewersRef = useRef<AlertViewer[]>([]);
 
+  /* 名簿の読み直しを1本に束ねる（起動時・10分ごと・絵が読めなかったとき）。絵が読めなかったときだけ
+     60秒の守りを通る（`charRefetch.ts`）。中身（`fetchCharacters`）は合言葉を見る effect の中で決まる */
+  const loadRosterRef = useRef<(() => Promise<boolean>) | null>(null);
+  const charRefetch = useMemo(
+    () => createCharRefetch(() => loadRosterRef.current?.() ?? Promise.resolve(false)),
+    []
+  );
+
+  /* このアラートのあいだに読めなかった絵の URL → 出し直す URL（決まるまでは null＝何も出さない）。
+     アラートごとに空にする（一度こけた URL を、次のアラートで二度と試さない、にはしない）。
+     ref は同じ URL の知らせを二度受けないため（本絵の測りと `<Image>` の両方が気づく） */
+  const [charFix, setCharFix] = useState<ReadonlyMap<string, string | null>>(() => new Map());
+  const charFixRef = useRef<Map<string, string | null>>(new Map());
+  const putCharFix = useCallback((from: string | null, to: string | null) => {
+    const m = from === null ? new Map<string, string | null>() : new Map(charFixRef.current).set(from, to);
+    charFixRef.current = m;
+    setCharFix(m);
+  }, []);
+
   // Goals 情報（起動時に取得し currentAmount を算出して保持）
   const [goal, setGoal] = useState<GoalState | null>(null);
   /** 試し表示の `steps` で、アラートのあいだ貯金箱が消えるのを真似ているか */
@@ -317,6 +342,9 @@ export default function AlertBox() {
   const [notification, setNotification] = useState<NotificationData | null>(
     null
   );
+  /* いま出ている通知。絵の読み直しの答えが返ったとき、まだ同じアラートかを見る */
+  const notificationRef = useRef<NotificationData | null>(null);
+  notificationRef.current = notification;
 
   // 現在表示中メディア（画像/動画）
   const [displaySource, setDisplaySource] = useState<{
@@ -544,7 +572,7 @@ export default function AlertBox() {
        取れなければ通知タイプごとの既定の絵が出るだけで、通知そのものは
        ちゃんと出る。ひとつの口が落ちた日に、ブタの貯金箱まで消さない
        （前は Viewers がこけると Goals も doneruAmount も止まっていた）。 */
-    const fetchCharacters = async () => {
+    const fetchCharacters = async (): Promise<boolean> => {
       try {
         const characters = await getAlertboxCharacters(alertboxId);
         const normViewers = toViewers(characters);
@@ -562,6 +590,7 @@ export default function AlertBox() {
           withIcon: normViewers.filter((v) => v.iconUrl).length,
           withVideo: normViewers.filter((v) => v.videoUrl).length,
         });
+        return true;
       } catch (error) {
         /* **絵が出ないだけ。** 画面には出さない（配信に映るので）。
            **ここで名簿を空にしない。** 取り直しがこけただけで、
@@ -571,8 +600,10 @@ export default function AlertBox() {
           // 何人ぶん抱えたまま続けるのか。0 なら一度も取れていない
           kept: normViewersRef.current.length,
         });
+        return false;
       }
     };
+    loadRosterRef.current = fetchCharacters;
 
     /* 豚の貯金箱に出す額を取ってくる（#305）。
 
@@ -600,7 +631,8 @@ export default function AlertBox() {
         setDead("init");
       }
     };
-    fetchCharacters();
+    /* 起動時と10分ごとの読み直しも、絵が読めなかったときの読み直しと同じ1本に束ねる（同時に2本走らせない） */
+    charRefetch.run({ timer: true });
     fetchInitialData();
 
     // Initialize connectors based on URL parameter
@@ -719,7 +751,7 @@ export default function AlertBox() {
        404 を返すので、叩いても意味がない）。
        **こけても今の名簿は捨てない** — `fetchCharacters` は取れたときしか
        差し替えない作りにしてある。 */
-    const charactersTimer = setInterval(fetchCharacters, CHARACTERS_REFRESH_MS);
+    const charactersTimer = setInterval(() => charRefetch.run({ timer: true }), CHARACTERS_REFRESH_MS);
     cleanupFunctions.push(() => clearInterval(charactersTimer));
 
     /* あやとが机から「もう一度出して」と押したものを拾う（2026-09-25）。
@@ -837,7 +869,7 @@ export default function AlertBox() {
       sendLog("AlertBox", sessionId, "unmount");
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabledSources, alertboxId, preview]);
+  }, [enabledSources, alertboxId, preview, charRefetch]);
 
   /**
    * 金額に応じてアラート時間を調整
@@ -970,6 +1002,8 @@ export default function AlertBox() {
     if (notificationQueue.length === 0) return;
 
     const currentNotification = notificationQueue[0];
+    // 前のアラートで読めなかった絵の置き換えは持ち越さない
+    putCharFix(null, null);
     // 表示ログ
     sendLog(
       "AlertBox",
@@ -1165,6 +1199,78 @@ export default function AlertBox() {
     }
   }, []);
 
+  /**
+   * その人の絵（`failedUrl`）が読めなかった。名簿を読み直して（60秒に1回・同時に1本。`charRefetch.ts`）、
+   * 同じ人の URL が変わっていれば、読めるのを確かめてから返す。変わっていない・読み直しもこけた・新しいのも
+   * 読めない → null（呼んだ側が既定の絵に落とす）。
+   * **ログに名前も URL も出さない**（ログは誰でも読める。URL は合言葉つき）
+   */
+  const recoverCharUrl = useCallback(
+    async (n: NotificationData, failedUrl: string, where: "prefetch" | "main" | "under"): Promise<string | null> => {
+      const r = await charRefetch.run();
+      const next = changedIconUrl(normViewersRef.current, n.nickname, failedUrl);
+      const used = next ? await warm(next) : false;
+      sendLog("AlertBox", sessionId, "charRefetch", {
+        where,
+        // go: 読み直した / inFlight: 走っていた1本の答えを待った / tooSoon: 60秒たっていないので手元の名簿で見た
+        decision: r.decision,
+        fetched: r.ok,
+        changed: !!next,
+        used,
+        roster: normViewersRef.current.length,
+      });
+      return used ? next : null;
+    },
+    [charRefetch, warm]
+  );
+
+  /**
+   * 出す前に、その人の絵を選ぶ。読めればそのまま。読めなければ名簿を読み直して出し直す
+   * （待つのは `CHAR_RECOVER_WAIT_MS` まで）。それでもだめなら既定の絵。
+   * 既定の絵まで取れないこともある（電波が切れている）。**それでも url を返す。** `<Image>` は出ないが、
+   * 名前と金額と本文は出る。**何も出ないより、字だけでも出るほうがよい。**
+   */
+  const pickCharImage = useCallback(
+    async (n: NotificationData, icon: string | null): Promise<string> => {
+      if (icon && (await warm(icon))) return icon;
+      const fallback = imageUrl(n.type);
+      if (icon) {
+        sendLog("AlertBox", sessionId, "charImageError", { where: "prefetch", isDefault: false });
+        const next = await Promise.race([
+          recoverCharUrl(n, icon, "prefetch"),
+          new Promise<null>((r) => setTimeout(() => r(null), CHAR_RECOVER_WAIT_MS)),
+        ]);
+        if (next) return next;
+      }
+      await warm(fallback);
+      return fallback;
+    },
+    [imageUrl, recoverCharUrl, warm]
+  );
+
+  /**
+   * 出したあとで絵が読めなかった（`CharFit` の知らせ。本絵と、動画の人の下敷き）。
+   * 読み直しが決まるまでその URL は出さず（空の枠を出さない）、決まったら新しい URL か既定の絵で出し直す。
+   */
+  const onCharError = useCallback(
+    (url: string, where: "main" | "under") => {
+      const n = notificationRef.current;
+      if (!n) return;
+      const fallback = imageUrl(n.type);
+      const isDefault = url === fallback;
+      if (charFixRef.current.has(url)) return;
+      sendLog("AlertBox", sessionId, "charImageError", { where, isDefault });
+      // 既定の絵が読めないのは名簿のせいではない（`CharFit` が出さないので、字だけになる）
+      if (isDefault) return;
+      putCharFix(url, null);
+      recoverCharUrl(n, url, where).then((next) => {
+        if (notificationRef.current !== n) return;
+        putCharFix(url, next ?? fallback);
+      });
+    },
+    [imageUrl, putCharFix, recoverCharUrl]
+  );
+
   async function calculateAdjustedSource(
     n: NotificationData
   ): Promise<{ type: "image" | "video"; url: string | null }> {
@@ -1189,31 +1295,14 @@ export default function AlertBox() {
       return { type: "video", url: viewer.videoUrl };
     }
 
-    // その人の絵。取れなければ通知タイプごとの既定の絵に落とす
-    if (await warm(fallbackIconUrl)) {
-      return { type: "image", url: fallbackIconUrl };
-    }
-
-    /* 既定の絵まで取れないこともある（電波が切れている）。
-       **それでも url を返す。** `<Image>` は出ないが、名前と金額と
-       本文は出る。**何も出ないより、字だけでも出るほうがよい。** */
-    await warm(fallbackImageUrl);
-    return { type: "image", url: fallbackImageUrl };
+    // その人の絵。読めなければ名簿を読み直し、それでもだめなら通知タイプごとの既定の絵に落とす
+    return { type: "image", url: await pickCharImage(n, fallbackIconUrl) };
   }
 
   const fallbackToImageSource = useCallback(async () => {
     if (!notification) return;
-
-    const fallbackIconUrl = iconUrl(notification);
-    if (await warm(fallbackIconUrl)) {
-      showSource({ type: "image", url: fallbackIconUrl });
-      return;
-    }
-
-    const fallbackImageUrl = imageUrl(notification.type);
-    await warm(fallbackImageUrl);
-    showSource({ type: "image", url: fallbackImageUrl });
-  }, [iconUrl, imageUrl, notification, warm, showSource]);
+    showSource({ type: "image", url: await pickCharImage(notification, iconUrl(notification)) });
+  }, [iconUrl, notification, pickCharImage, showSource]);
 
   // play() の失敗を拾う useEffect
   useEffect(() => {
@@ -1436,11 +1525,13 @@ export default function AlertBox() {
                     }}
                   />
                 ) : (
-                  <CharFit
-                    url={displaySource.url || imageUrl(notification.type)}
-                    width={winW}
-                    height={charAreaH}
-                  />
+                  (() => {
+                    // 読めなかった絵は、読み直しで決まった URL か既定の絵に置き換える（決まるまでは出さない）
+                    const url = shownCharUrl(displaySource.url, imageUrl(notification.type), charFix);
+                    return url ? (
+                      <CharFit url={url} width={winW} height={charAreaH} onError={(u) => onCharError(u, "main")} />
+                    ) : null;
+                  })()
                 )}
 
                 {/* 動画が動き出すまでの地。**その人の絵**を、透明な
@@ -1450,13 +1541,13 @@ export default function AlertBox() {
                     **絵だけの人はここを通らない。** */}
                 {displaySource.type === "video" &&
                   !!displaySource.url &&
-                  !videoStarted && (
-                    <CharFit
-                      url={iconUrl(notification) || imageUrl(notification.type)}
-                      width={winW}
-                      height={charAreaH}
-                    />
-                  )}
+                  !videoStarted &&
+                  (() => {
+                    const url = shownCharUrl(iconUrl(notification), imageUrl(notification.type), charFix);
+                    return url ? (
+                      <CharFit url={url} width={winW} height={charAreaH} onError={(u) => onCharError(u, "under")} />
+                    ) : null;
+                  })()}
                 </CharBox>
                 )}
 
