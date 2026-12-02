@@ -1038,6 +1038,116 @@
   color: var(--ink-2);
 }
 
+/* --- 机の図鑑の、絵の棚（`components/me/DeskWardrobe.tsx`。決定の記録 0040） ---
+   1枚ずつ「絵・名前・着ているか・押しどころ」を1つの紙にまとめる。並べるのは古い順。
+   絵は市松の地に置く（`.ch-pic-now` と同じ。背景なしの絵の透明が見えるように）。 */
+.wd { display: grid; gap: var(--sp-3); }
+.wd-list { display: grid; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.wd-one {
+  display: grid;
+  gap: var(--sp-2);
+  padding: var(--sp-3);
+  border-radius: var(--r-2);
+  border: var(--bw-1) solid var(--frame);
+  background: var(--paper);
+}
+/* 着ている1枚。**枠と印の両方で言う**（色だけで言わない） */
+.wd-one.is-on {
+  border: var(--bw-2) solid var(--ink);
+  background: color-mix(in srgb, var(--marker) 22%, var(--paper));
+}
+.wd-pics { display: flex; gap: var(--sp-2); }
+.wd-pic {
+  width: 96px;
+  height: 96px;
+  flex: none;
+  object-fit: contain;
+  border-radius: var(--r-2);
+  background-color: var(--paper-2);
+  background-image:
+    linear-gradient(45deg, color-mix(in srgb, var(--frame) 40%, transparent) 25%, transparent 25%),
+    linear-gradient(-45deg, color-mix(in srgb, var(--frame) 40%, transparent) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, color-mix(in srgb, var(--frame) 40%, transparent) 75%),
+    linear-gradient(-45deg, transparent 75%, color-mix(in srgb, var(--frame) 40%, transparent) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+/* 入っていない役どころ。押すとファイルを選べる（足す途中で落ちたときの入れ直し） */
+.wd-pic-none {
+  display: grid;
+  place-items: center;
+  padding: var(--sp-1);
+  background-image: none;
+  border: var(--bw-1) dashed var(--frame-dark);
+  font-size: var(--fs-min);
+  font-weight: 900;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--ink-2);
+}
+.wd-fill { cursor: pointer; color: var(--ink); }
+.wd-fill input { display: none; }
+.wd-head { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.wd-title { font-size: var(--fs-note); font-weight: 900; color: var(--ink); }
+.wd-name { flex: 1; min-width: 0; }
+.wd-acts { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.wd-on {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  min-height: 48px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--fs-note);
+  font-weight: 900;
+}
+.wd-head .wd-on { min-height: 32px; }
+/* 着せる。**この紙でいちばん強い押しどころ**（落とす・消すより厚い） */
+.wd-go {
+  min-height: 48px;
+  min-width: 96px;
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-pill);
+  border: var(--bw-2) solid var(--frame-dark);
+  background: linear-gradient(var(--paper), color-mix(in srgb, var(--marker) 45%, var(--paper)));
+  font-size: var(--fs-note);
+  font-weight: 900;
+  color: var(--ink);
+  box-shadow: 0 4px 0 var(--frame-dark);
+}
+.wd-go:not(:disabled):active { transform: translateY(4px); box-shadow: none; }
+/* 消すは、ほかより弱く見せる（`.ch-drop` と同じ考え方）。右の端へ寄せて、着せると離す */
+.wd-drop {
+  min-height: 48px;
+  margin-left: auto;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-pill);
+  border: var(--bw-1) solid var(--frame);
+  background: var(--paper);
+  font-size: var(--fs-note);
+  font-weight: 800;
+  color: var(--ink-2);
+}
+.wd button:disabled { opacity: 0.55; cursor: default; }
+.wd-wait { --wait-h: 168px; margin: 0; }
+/* 「足したら着せる」。ここは label の中の字なので、`.dform label span`（小さい灰の札）を戻す */
+.wd-check {
+  display: flex !important;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 48px;
+  cursor: pointer;
+}
+.wd-check input { width: 22px; height: 22px; flex: none; }
+.wd-check span {
+  font-size: var(--fs-note) !important;
+  font-weight: 800 !important;
+  letter-spacing: normal !important;
+  color: var(--ink) !important;
+}
+
 /* --- スパチャの控え（`components/me/FundHistory.tsx`。#292） ------------
    読むだけの道具。**押しどころは「もっと古いぶん」1つだけ**なので、
    1行1行には厚みを付けない（`docs/island-design.md` 3-3）。

@@ -12,6 +12,7 @@ import Fold from "@/components/ui/Fold";
 import Icon from "@/components/ui/IconCore";
 import IslandMe from "@/components/live/IslandMe";
 import MeHero from "./MeHero";
+import Wardrobe, { canPick, outfitPic, useMyShelf, wornOutfit } from "./Wardrobe";
 import MyStuff, { type Bag } from "./MyStuff";
 import ReadAgain, { WaitingPanel } from "./ReadAgain";
 import { TOOL_LINE } from "./tools";
@@ -51,6 +52,9 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
      まとめて読み直す**ので、どちらも同じ `Bag` に揃えておく。
      企画のタブは畳んだ（#1277。視聴者さんが企画を出す道は 2026-10-01 に畳んであり、声は付箋1つで受ける） */
   const [cards, setCards] = useState<Bag<ShownCard>>({ st: "wait" });
+  /* 着せ替えの棚。**チャンネルを結んだ人だけ読みに行く**（結んでいなければ口は必ず
+     `character: null` を返すので、1本ぶん無駄に引かない）。結び終わったら読みに行く。 */
+  const shelf = useMyShelf(!!user && !!me?.channelId);
 
   const load = useCallback(async () => {
     const t = await token();
@@ -107,6 +111,12 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
      `user.photo` は使わない（`docs/island-misses.md` #1・#2）。 */
   const face = me?.channelPhoto || "";
 
+  /* 着ている棚の絵。**押したその場で立ち位置の絵も替える**（島の口は CDN で最大1時間古い。
+     決定の記録 0040）。開き直したときも、棚が言う1枚を出す——島の口のほうを出すと、
+     着替えた人がこの面を開き直したときに前の絵へ戻って見える。 */
+  const worn = wornOutfit(shelf.s);
+  const wornSrc = worn ? outfitPic(worn, 256) : null;
+
   /* 自分が誰かを読めていない。**このとき、下の3つもそろって落ちている。**
      押しどころつきの札はこの1枚だけにして、下は何が欠けているかだけ言う
      （同じボタンを縦に並べない）。 */
@@ -132,7 +142,12 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
 
   return (
     <>
-      <MeHero name={me?.nickname || user.name} face={face} channelId={me?.channelId} />
+      <MeHero
+        name={me?.nickname || user.name}
+        face={face}
+        channelId={me?.channelId}
+        wear={wornSrc && shelf.s.st === "ok" ? { id: shelf.s.who, src: wornSrc } : undefined}
+      />
 
       {/* 島の管理（`/me/desk`）。**あやとだけ。じぶんのものより上。**
           旅の途中は、ここを開くために `/me` へ来る。
@@ -158,6 +173,17 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
       {fix && (
         <section className="panel paper">
           <ChannelFix name={user.name} />
+        </section>
+      )}
+
+      {/* 着せ替え。**選ぶものがある人にだけ**（棚が2枚以上）。それ以外・読めないときは
+          紙ごと出さない（`Wardrobe.tsx` の頭）。じぶんのものより上に置くのは、押した絵が
+          立ち位置の1枚に写るのを、同じ画面の中で見られるようにするため。 */}
+      {canPick(shelf.s) && (
+        <section className="panel paper wr-panel">
+          <h2>着せ替え</h2>
+          <p className="wr-lead">えらんだ絵で、島と配信に出ます。</p>
+          <Wardrobe shelf={shelf} />
         </section>
       )}
 
