@@ -1,0 +1,164 @@
+[
+ {
+  "key": "p1/01",
+  "plan": "p1",
+  "n": 1,
+  "caption": "ルーマニア最大のクリスマスマーケット行ったら奇跡が起きました",
+  "emotion": "excited",
+  "tts_text": "[excited]ルーマニア最大のクリスマスマーケット行ったら奇跡が起きました",
+  "bytes": 99
+ },
+ {
+  "key": "p1/02",
+  "plan": "p1",
+  "n": 2,
+  "caption": "旅の途中で、ルーマニアに来たで！",
+  "emotion": "happy",
+  "tts_text": "[happy]旅の途中で、ルーマニアに来たで！",
+  "bytes": 55
+ },
+ {
+  "key": "p1/03",
+  "plan": "p1",
+  "n": 3,
+  "caption": "マイナス1度の中、手袋をはめてクリスマスマーケットへ向かう！",
+  "emotion": "excited",
+  "tts_text": "[excited]マイナスいちどの中、手袋をはめてクリスマスマーケットへ向かう！",
+  "bytes": 102
+ },
+ {
+  "key": "p1/04",
+  "plan": "p1",
+  "n": 4,
+  "caption": "入り口に着いたら、中はまるで遊園地！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]入り口に着いたら、中はまるで遊園地！",
+  "bytes": 65
+ },
+ {
+  "key": "p1/05",
+  "plan": "p1",
+  "n": 5,
+  "caption": "ツリーは僕の身長の7倍ぐらい！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]ツリーは僕の身長のななばいぐらい！",
+  "bytes": 62
+ },
+ {
+  "key": "p1/06",
+  "plan": "p1",
+  "n": 6,
+  "caption": "屋台の人たちが民族衣装を着てて、映画の世界みたい！",
+  "emotion": "delighted",
+  "tts_text": "[delighted]屋台の人たちが民族衣装を着てて、映画の世界みたい！",
+  "bytes": 86
+ },
+ {
+  "key": "p1/07",
+  "plan": "p1",
+  "n": 7,
+  "caption": "お腹すいたから、肉の屋台で晩ごはん！",
+  "emotion": "happy",
+  "tts_text": "[happy]お腹すいたから、肉の屋台で晩ごはん！",
+  "bytes": 61
+ },
+ {
+  "key": "p1/08",
+  "plan": "p1",
+  "n": 8,
+  "caption": "出てきたのは、バカでかいホットドッグ！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]出てきたのは、バカでかいホットドッグ！",
+  "bytes": 68
+ },
+ {
+  "key": "p1/09",
+  "plan": "p1",
+  "n": 9,
+  "caption": "でかすぎて、どうやって食べたらいいか分からん！",
+  "emotion": "confused",
+  "tts_text": "[confused]でかすぎて、どうやって食べたらいいか分からん！",
+  "bytes": 79
+ },
+ {
+  "key": "p1/10",
+  "plan": "p1",
+  "n": 10,
+  "caption": "食べ始めたら、手袋も机もベッタベタに！",
+  "emotion": "frustrated",
+  "tts_text": "[frustrated]食べ始めたら、手袋も机もベッタベタに！",
+  "bytes": 69
+ },
+ {
+  "key": "p1/11",
+  "plan": "p1",
+  "n": 11,
+  "caption": "困ってたら、知らない人に「日本人ですか？」って日本語で話しかけられた！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]困ってたら、知らない人に「日本人ですか？」って日本語で話しかけられた！",
+  "bytes": 116
+ },
+ {
+  "key": "p1/12",
+  "plan": "p1",
+  "n": 12,
+  "caption": "話しかけてきたのは、日本が上手なルーマニア人のお兄さん！",
+  "emotion": "excited",
+  "tts_text": "[excited]話しかけてきたのは、日本が上手なルーマニア人のお兄さん！",
+  "bytes": 93
+ },
+ {
+  "key": "p1/13",
+  "plan": "p1",
+  "n": 13,
+  "caption": "そのまま一緒に、マーケットを回ることに！",
+  "emotion": "happy",
+  "tts_text": "[happy]そのまま一緒に、マーケットを回ることに！",
+  "bytes": 67
+ },
+ {
+  "key": "p1/14",
+  "plan": "p1",
+  "n": 14,
+  "caption": "歩きながら聞いたら、アニメがきっかけで日本語を独学したんやって！",
+  "emotion": "moved",
+  "tts_text": "[moved]歩きながら聞いたら、アニメがきっかけで日本語を独学したんやって！",
+  "bytes": 103
+ },
+ {
+  "key": "p1/15",
+  "plan": "p1",
+  "n": 15,
+  "caption": "海外では初めての観覧車にも、一緒に乗った！",
+  "emotion": "excited",
+  "tts_text": "[excited]海外では初めての観覧車にも、一緒に乗った！",
+  "bytes": 72
+ },
+ {
+  "key": "p1/16",
+  "plan": "p1",
+  "n": 16,
+  "caption": "高所恐怖症なので、ちょっと怖いんですけど！",
+  "emotion": "nervous",
+  "tts_text": "[nervous]高所恐怖症なので、ちょっと怖いんですけど！",
+  "bytes": 72
+ },
+ {
+  "key": "p1/17",
+  "plan": "p1",
+  "n": 17,
+  "caption": "ちょっと怖かったけど、お兄さんのおかげでいい思い出や！",
+  "emotion": "grateful",
+  "tts_text": "[grateful]ちょっと怖かったけど、お兄さんのおかげでいい思い出や！",
+  "bytes": 91
+ },
+ {
+  "key": "p1/18",
+  "plan": "p1",
+  "n": 18,
+  "caption": "みんなにも、海外でこんな出会いしてみたい？",
+  "emotion": "curious",
+  "tts_text": "[curious]みんなにも、海外でこんな出会いしてみたい？",
+  "bytes": 72
+ }
+]
