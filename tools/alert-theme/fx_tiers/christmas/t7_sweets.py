@@ -71,7 +71,7 @@ A_REST, TOP_REST = 310.0, 8.0           # 滞在（顔の幅 84px）
 CLOUD_W, CLOUD_SY = 1.55, 0.55          # 登場の雲（あやとの絵の幅に対する幅・縦のつぶし）
 BANK = (190.0, 520.0, 160.0)            # 滞在の雲の土手（上の端・幅・高さ）
 CLIP_IN = 0.19                          # 雲の上の端から、あやとを切る線まで（雲の高さに対する割合。雲の中身が詰まっている所）
-DESCEND = (0.15, 0.85)
+DESCEND, LAND_S = (0.15, 0.85), 0.5      # 降りてくる秒と、着くときの行き過ぎ（back_out の s。前は 1.2）
 RETREAT = (3.95, 4.65)                  # ツリーとお城が立ち上がるのと一緒に退く（大きな雲が、立ち上がるところを隠さない）
 STAR_UP = (0.19, 0.12)                  # あやとの絵の中の、杖の星（掲げた／振り下ろした）
 STAR_SWING = (0.54, 0.79)
@@ -83,6 +83,11 @@ SWINGS = ((1.42, ((360.0, 1120.0),)), (2.62, ((175.0, 1000.0), (545.0, 1000.0)))
 SWING_LEN = 0.42
 STAY_CAST = (0.7, 1.95)                 # 滞在の輪の中で杖の星から光を飛ばす秒（はじけ終わるのが輪の終わり 3.0 をまたがないように）
 ROLL = (1.5, 2.6)
+# 明滅の検査（flash_check.py、#1501）の線の内に入れるための、動きのぶれ（2026-12-02）
+SHUTTER, BLUR_PX, BLUR_MAX = 2.0, 4.0, 48      # あやとと雲のぶれ: 2コマぶんに動いた道を 4px おきに描く（最大 48枚）
+# 門の扇の光5本（向きの真ん中・太さ。rad）。開いた扇のまま ±RAY_SWAY だけ、滞在の輪で1往復ゆっくり首を振る
+RAYS = ((-0.76, 0.09), (-0.38, 0.08), (0.0, 0.05), (0.38, 0.07), (0.76, 0.06))
+RAY_SWAY = 0.6
 
 # ---- お菓子の世界（奥行き d・横 lat・高さ（奥行き 1 での px）・立ち上がる秒）
 # ケインと兵隊さんは、じゅうたんの両の縁に1列に並ぶ（兵隊さんはケインの列の2か所に立つ衛兵）
@@ -104,6 +109,12 @@ RIBBONS = (((-60.0, 250.0), (250.0, 120.0), (40.0, 520.0), (300.0, 660.0), 40.0,
 # ---- 花火（1秒ごとに1発。3か所を順に。滞在の輪で3発）
 FW_SPOTS = ((115.0, 440.0, GOLD * 1.1 + WHITE * 0.2), (605.0, 410.0, PINK * 0.9 + WHITE * 0.4),
             (360.0, 560.0, WHITE * 0.7 + GOLD * 0.5))
+
+
+def descend_top(T):
+    """登場で降りてくるあやとの上の端。着くときの行き過ぎを小さくしてある（はね返りで、ゆっくり動く王子の柄が同じ画素を
+    行って戻ってまたぐので、ぶれを付けたあとも明滅の数の半分以上がここだった。s 1.2 → 0.5 で 15.3% → 6.5%）"""
+    return lerp(-700.0, TOP_BIG, back_out(ramp(T, *DESCEND), LAND_S))
 
 
 def bez(P, s):
@@ -201,7 +212,7 @@ class Scene(Stage):
         if c.clip == "intro":
             if T < DESCEND[0]:
                 return None
-            top_b = lerp(-700.0, TOP_BIG, back_out(ramp(T, *DESCEND), 1.2))
+            top_b = descend_top(T)
             r = ease(ramp(T, *RETREAT))
             swing = any(t0 <= T < t0 + SWING_LEN for t0, _ in SWINGS)
         else:
@@ -221,6 +232,44 @@ class Scene(Stage):
             top, cy = top - up_, cy - up_
         return dict(art=self.sw if swing else self.up, x=360.0, top=top, A=A, rot=rot, cw=cw, ch=ch, cy=cy,
                     clip=cy + CLIP_IN * ch, swing=swing)
+
+    def put_hero(self, hp, heroc, cloudc, hk):
+        """あやと（主役の層）と雲（手前の層）を1回描く"""
+        x, A = hp["x"], hp["A"]
+        ay = (hp["clip"] - hp["top"]) / A
+        sprite(heroc, hp["art"], x, hp["clip"], A, anchor=(0.5, ay), rot=hp["rot"], k=hk, rim=0.45, light_dir=(-0.3, -1.0),
+               clip_below=hp["clip"])
+        sprite(cloudc, self.cloud, x, hp["cy"], hp["ch"], anchor=(0.5, 0.0), sx=(hp["cw"] / hp["ch"]) / (self.cloud.w / self.cloud.h),
+               k=hk, rim=0.25, light_dir=(-0.3, -1.0))
+
+    def hero_blurred(self, c, hp, heroc, cloudc, hk):
+        """あやとと雲を、SHUTTER コマのあいだに動いた道に沿って何枚も描いて平均する（速いほど長くぶれる。段4 と同じ）。
+        ぶれが無いと、寄りで大きく写した王子の黒と金の柄が、降りてくる・退くあいだに1秒に何度も画素をまたいで、
+        明滅の検査で箱の 3割が数えられた。ゆっくりのとき（滞在のゆれ）は1枚のまま（前と同じ絵）"""
+        n = 1
+        if c.clip != "stay":
+            p0 = self.hero(self.ctx(c.clip, c.i - SHUTTER / 2)) or hp
+            p1 = self.hero(self.ctx(c.clip, c.i + SHUTTER / 2)) or hp
+            d = max(abs(p1[k] - p0[k]) for k in ("top", "A", "cy", "ch", "clip"))
+            d = max(d, abs(p1["cw"] - p0["cw"]) / 2, abs(p1["rot"] - p0["rot"]) * hp["A"] * 0.0175)
+            n = int(np.clip(math.ceil(d / BLUR_PX), 1, BLUR_MAX))
+        if n == 1:
+            self.put_hero(hp, heroc, cloudc, hk)
+            return
+        acc_h, acc_c = Canvas(), Canvas()
+        for j in range(n):
+            p = self.hero(self.ctx(c.clip, c.i + ((j + 0.5) / n - 0.5) * SHUTTER))
+            if p is None:
+                continue
+            sh, sc = Canvas(), Canvas()
+            self.put_hero(p, sh, sc, hk)
+            for acc, sub in ((acc_h, sh), (acc_c, sc)):
+                acc.P += sub.P
+                acc.A += sub.A
+                acc.L += sub.L
+        for cv, acc in ((heroc, acc_h), (cloudc, acc_c)):
+            cv.over(acc.P / n, acc.A / n)
+            cv.L += acc.L / n
 
     def star_at(self, hp, swing=None):
         swing = hp["swing"] if swing is None else swing
@@ -329,11 +378,7 @@ class Scene(Stage):
         cloudc = Canvas()
         if hp is not None:
             x, A = hp["x"], hp["A"]
-            ay = (hp["clip"] - hp["top"]) / A
-            sprite(heroc, hp["art"], x, hp["clip"], A, anchor=(0.5, ay), rot=hp["rot"], k=hk, rim=0.45, light_dir=(-0.3, -1.0),
-                   clip_below=hp["clip"])
-            sprite(cloudc, self.cloud, x, hp["cy"], hp["ch"], anchor=(0.5, 0.0), sx=(hp["cw"] / hp["ch"]) / (self.cloud.w / self.cloud.h),
-                   k=hk, rim=0.25, light_dir=(-0.3, -1.0))
+            self.hero_blurred(c, hp, heroc, cloudc, hk)
             sx_, sy_ = self.star_at(hp)
             z = A / A_REST
             self.cloud_fluff(c, back, x, hp["cy"] + hp["ch"] * 0.8, hp["cw"], z, hk)
@@ -356,7 +401,7 @@ class Scene(Stage):
             if intro and T < DESCEND[1] + 0.2:
                 # 降りてくる雲のうしろの、ピンクと金のきらきらの尾
                 tau = np.linspace(0, 0.45, 200)
-                ty = np.array([lerp(-700.0, TOP_BIG, back_out(ramp(T - tt, *DESCEND), 1.2)) for tt in tau]) + A * 0.95
+                ty = np.array([descend_top(T - tt) for tt in tau]) + A * 0.95
                 fade = (1 - tau / 0.45) ** 1.3 * (T - tau > DESCEND[0])
                 for side in (-1, 1):
                     trail(self.kit, back, sp_b, x + side * hp["cw"] * 0.3 + 0 * ty, ty, fade, 0.8 * (1 - ramp(T, 0.8, 1.05)),
@@ -551,7 +596,12 @@ class Scene(Stage):
             glow(cv, float(hx), float(hy), 26, GOLD * 0.8 + WHITE * 0.4, 0.6 * k)
 
     def gate_rays(self, c, cv, k):
-        """地平線の門から昇る扇の光（やわらかい光なので焼いても軽い。滞在の輪の周期）"""
+        """地平線の門から昇る扇の光（やわらかい光なので焼いても軽い。滞在の輪の周期）。
+        前は5本が同じ扇（±0.95 rad）を行き来し、うち2本は輪で2往復（速いときは 1秒に 2 rad）していた。あやとが上へ退いて
+        門の上が見えると、5本の筋が1秒に何度も同じ画素をまたいで、明滅の検査で区画の 2割が数えられた。いまは5本を扇に
+        開いて置き、扇ごとゆっくり首を振る（1つの画素をまたぐのは 1秒に2本ほど）。1本ずつ ±0.2 rad で振ると明滅は
+        もっと減るが、滞在の動き（城の段7 比）が 1.96倍 → 0.86倍に落ちた。扇ごと ±0.6 rad で 1.5倍に戻る。
+        輪の継ぎ目は扇が振り切って止まる所に置く（いちばん速い所に置くと、焼いた継ぎ目の差が中のコマ送りの差を超える）"""
         if k <= 0.003:
             return
         if not hasattr(self, "_rg"):
@@ -564,8 +614,9 @@ class Scene(Stage):
         ang = np.arctan2(dx, np.maximum(dy, 1e-3))
         dist = np.hypot(dx, dy)
         out = np.zeros((ys.shape[0], xs.shape[1], 3), np.float32)
-        for j, (cyc, ph, wdt) in enumerate(((1, 0.0, 0.09), (2, 0.35, 0.07), (1, 0.6, 0.08), (2, 0.8, 0.06), (1, 0.2, 0.05))):
-            a0 = 0.95 * math.sin(2 * math.pi * (c.ph * cyc + ph))
+        sway = RAY_SWAY * math.cos(2 * math.pi * c.ph)
+        for cen, wdt in RAYS:
+            a0 = cen + sway
             beam = np.exp(-((ang - a0) / wdt) ** 2) * np.clip(dist / 80, 0, 1) * np.exp(-dist / 700) * (dy > 0)
             out += beam[..., None] * (GOLD * 0.7 + WHITE * 0.25 + RED * 0.1) * 0.5
         up = cv2.resize(out, (W, H), interpolation=cv2.INTER_CUBIC)
