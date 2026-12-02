@@ -1,0 +1,24 @@
+{
+ "format": "card-import-footage/1",
+ "batch": "2026-12-02-nightlife-club",
+ "bucket": "live-streaming-d3cac-shorts-preview",
+ "prefix": "uploads/2026-12-02-nightlife-club/",
+ "keepDays": 30,
+ "counts": {
+  "photo": 0,
+  "video": 1
+ },
+ "items": [
+  {
+   "n": 0,
+   "kind": "video",
+   "sha": "bda69d0dce251f21ae9476b8eb5f09dc6072c59cfc65c784bba21389b3dfb5e0",
+   "takenAt": "2026-11-30T00:22:27+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "自撮り",
+   "object": "uploads/2026-12-02-nightlife-club/bda69d0dce251f21.mov",
+   "duration": 13.26
+  }
+ ]
+}
