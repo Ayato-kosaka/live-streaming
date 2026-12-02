@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "rrGvgfbFNIc__clips",
+ "mode": "clips",
+ "dest": "rrGvgfbFNIc/clips",
+ "video": "rrGvgfbFNIc",
+ "channel": null,
+ "request": "shorts/requests/shortsB-rrGvgfbFNIc-202612021952-p1.json",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1576,
+  "tar_gz": 1181,
+  "encrypted": 1184
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1184,
+   "sha256": "acaf01a48b25bf35cc8c0e3ef26c3a25590580da440a50857019958ad4501106"
+  }
+ ],
+ "hmac_sha256": "6b186d1626c8bf8e5b79e408939a88d38d2ab13311ea8654136cbdf52e804d36",
+ "pubkey_sha256": "d75569f119d2376d844ef848dbae4db5c7486a0d562ef8ce0ef28ae7a7e6e915",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/46956941959",
+ "created_at": "2026-12-02T21:11:06+00:00"
+}
