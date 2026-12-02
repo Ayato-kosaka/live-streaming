@@ -72,6 +72,8 @@ export type ShelfHook = {
   busy: string | null;
   say: string;
   wear: (outfit: string) => Promise<void>;
+  /** 読み直す（面の「もう一度よみこむ」から） */
+  reload: () => void;
 };
 
 /**
@@ -145,7 +147,11 @@ export function useMyShelf(on: boolean): ShelfHook {
     [token, s, load],
   );
 
-  return { s, busy, say, wear };
+  const reload = useCallback(() => {
+    if (on) void load();
+  }, [on, load]);
+
+  return { s, busy, say, wear, reload };
 }
 
 /**

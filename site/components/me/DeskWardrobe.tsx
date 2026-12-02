@@ -239,8 +239,8 @@ export default function DeskWardrobe({
               return src ? (
                 <img key={role} className="wd-pic" src={src} alt={ROLE_NAME[role]} />
               ) : (
-                <span key={role} className="wd-pic wd-pic-none">
-                  {ROLE_NAME[role]}なし
+                <span key={role} className="wd-pic wd-pic-none" aria-label={ROLE_NAME[role]}>
+                  絵なし
                 </span>
               );
             })}
@@ -283,7 +283,12 @@ export default function DeskWardrobe({
                     ) : (
                       /* 入っていない役どころ。**その場で入れられる**（足す途中で落ちたとき） */
                       <label key={`${role}-${pick}`} className="wd-pic wd-pic-none wd-fill">
-                        {ROLE_NAME[role]}を入れる
+                        {/* 96px の器で「入れ / る」と切れないよう、折る場所を決めておく */}
+                        <span>
+                          {ROLE_NAME[role]}を
+                          <br />
+                          入れる
+                        </span>
                         <input
                           type="file"
                           accept="image/*"

@@ -1132,20 +1132,21 @@
 }
 .wd button:disabled { opacity: 0.55; cursor: default; }
 .wd-wait { --wait-h: 168px; margin: 0; }
-/* 「足したら着せる」。ここは label の中の字なので、`.dform label span`（小さい灰の札）を戻す */
-.wd-check {
-  display: flex !important;
+/* 「足したら着せる」。ここは label の中の字なので、`.dform label span`（小さい灰の札）を
+   `.dform` から数えて1段強い選び方で戻す */
+.dform .wd-check {
+  display: flex;
   align-items: center;
   gap: var(--sp-2);
   min-height: 48px;
   cursor: pointer;
 }
 .wd-check input { width: 22px; height: 22px; flex: none; }
-.wd-check span {
-  font-size: var(--fs-note) !important;
-  font-weight: 800 !important;
-  letter-spacing: normal !important;
-  color: var(--ink) !important;
+.dform .wd-check span {
+  font-size: var(--fs-note);
+  font-weight: 800;
+  letter-spacing: normal;
+  color: var(--ink);
 }
 
 /* --- スパチャの控え（`components/me/FundHistory.tsx`。#292） ------------

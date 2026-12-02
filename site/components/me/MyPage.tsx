@@ -92,7 +92,8 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
     setCards({ st: "wait" });
     reloadMe();
     load();
-  }, [load, reloadMe]);
+    shelf.reload();
+  }, [load, reloadMe, shelf.reload]);
 
   // ログインの状態が決まるまで。ここで「入っていません」と言うと、
   // 引き継ぎの終わった人に一瞬だけ嘘をつくことになる
