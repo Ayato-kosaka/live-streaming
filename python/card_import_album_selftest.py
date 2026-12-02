@@ -19,6 +19,7 @@
 | 6 | 目録は約束の欄だけ（位置・元の名前・URL を入れない）。候補になった写真に印 |
 | 7 | **リンクと画の URL が、ログ・返り値・目録のどこにも出ない** |
 | 8 | 落としたものは手元から消える（ランナーの一時の場所に残さない） |
+| 9 | 素材だけ（mode `footage`）: `/cards/import` に1枚も書かず、全部が素材の置き場と目録に入る |
 
 ## わざと壊して落ちるところまで見る
 
@@ -221,6 +222,48 @@ def legs(album) -> None:
 
     print("# 5〜8 通し（album_core）")
     run_core(album)
+    print("# 9 素材だけ（footage）")
+    run_footage(album)
+
+
+def run_footage(album) -> None:
+    """ショートの原稿に貼られたリンクは、カードの週の流れに混ぜない（#1554）。"""
+    entries, files = fixture()
+    put: dict = {}
+    uploads: list = []
+    store = Store()
+    with tempfile.TemporaryDirectory() as td:
+        work = Path(td)
+        logbuf = io.StringIO()
+        real_log = cia.log
+        cia.log = lambda m: logbuf.write(m + "\n")
+        import card_import as pkg
+        sys.modules["card_import.album"] = album
+        pkg.album = album
+        try:
+            with contextlib.redirect_stdout(logbuf):
+                r = cia.album_core(
+                    "2026-12-02-nightlife-club", LINK, get=fake_get(entries, files, []), store=store,
+                    upload=lambda s, c, t: uploads.append(s) or True,
+                    put_footage=lambda o, p, ct: put.__setitem__(o, (p.read_bytes(), ct)),
+                    embedder=Clip(), work=work, existing_photos=[], cards=False)
+        finally:
+            cia.log = real_log
+            sys.modules["card_import.album"] = album_mod
+            pkg.album = album_mod
+        left = [p for p in (work / "media").rglob("*") if p.is_file()]
+    cat = r["catalog"]
+    check("素材だけ: /cards/import に1枚も書かない", not store.docs and not uploads and r["ingest"] is None,
+          f"書いた {len(store.docs)}・置いた {len(uploads)}")
+    check("素材だけ: 全部が素材の置き場と目録に入る", len(put) == len(entries) == len(cat["items"])
+          and all(o.startswith("uploads/2026-12-02-nightlife-club/") for o in put))
+    check("素材だけ: 候補の印が付かない", not any(e.get("card") for e in cat["items"]))
+    check("素材だけ: 一覧画を作り、手元に残さない", bool(r["sheets"]) and not left)
+    blob = json.dumps({k: v for k, v in r.items() if k != "sheets"}, ensure_ascii=False) + footage.markdown(cat)
+    check("素材だけ: リンクと画の URL が返り値・目録・ログに出ない",
+          not any(b in blob or b in logbuf.getvalue() for b in SECRET_BITS))
+    check("素材だけ: summary が数えていない欄を0と書かない",
+          "写真で数えたもの" not in cia.album_summary("2026-12-02-nightlife-club", r))
 
 
 def run_core(album) -> None:

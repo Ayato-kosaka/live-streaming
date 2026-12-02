@@ -3,6 +3,9 @@
     python3 python/card_import_album.py --batch 2026-12-02-album --link-file <スクラッチパッド>/link.txt \
         --out <スクラッチパッド>/album
 
+ショートの原稿にあやとが貼った共有リンク（古い旅の写真が多い）は `--footage-only` で、**素材だけ**にする
+（mode `footage`。`/cards/import` に候補を書かない。カードの週の流れに混ぜないため）。
+
 仕様は `docs/card-import.md`（1章の流れ・7章のショートの素材）。回しかたは `/import-ayatojima-cards` の「共有リンクから」。
 
 やること:
@@ -45,7 +48,7 @@ def put_link(url: str, link: str) -> None:
         raise RuntimeError(f"リンクを上げられなかった（curl {r.returncode}・HTTP {r.stdout.decode().strip() or '?'}）")
 
 
-def run_album(batch: str, branch: str, ref: str, timeout: float, out: Path) -> dict:
+def run_album(batch: str, branch: str, ref: str, timeout: float, out: Path, mode: str = "album") -> dict:
     nonce = secrets.token_urlsafe(18)
     rel = cia.result_dir(nonce)
     td = Path(tempfile.mkdtemp(prefix="cardimport-album-"))
@@ -53,8 +56,8 @@ def run_album(batch: str, branch: str, ref: str, timeout: float, out: Path) -> d
         if decrypt.inside_git(td):
             raise RuntimeError("一時の場所が git の中にある。TMPDIR をリポジトリの外にする")
         priv, pub = ciu.keypair(td)
-        say(f"Actions を起こす（{batch}・album）。落として数えるので20〜40分")
-        ciu.dispatch(batch, pub, nonce, branch, ref, "album")
+        say(f"Actions を起こす（{batch}・{mode}）。落として数えるので20〜40分")
+        ciu.dispatch(batch, pub, nonce, branch, ref, mode)
         sha = ciu.wait(branch, rel, timeout, every=30)
         say("結果が届いた。開く")
         opened = td / "out"
@@ -86,6 +89,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--branch", default=ciu.BRANCH)
     ap.add_argument("--ref", default="master", help="ワークフローを起こす枝")
     ap.add_argument("--timeout", type=float, default=5400)
+    ap.add_argument("--footage-only", action="store_true",
+                    help="ショートの素材だけにする（/cards/import に候補を書かない。mode footage）")
     a = ap.parse_args(argv)
     cia.inbox_object(a.batch)
     out = Path(a.out).resolve()
@@ -95,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
     url = ciu.get_url(a.batch, "link", a.branch, a.ref)
     put_link(url, link)
     say("リンクを受け取り口に上げた")
-    c = run_album(a.batch, a.branch, a.ref, a.timeout, out)
+    c = run_album(a.batch, a.branch, a.ref, a.timeout, out, "footage" if a.footage_only else "album")
     sel, ing = c.get("select") or {}, c.get("ingest") or {}
     say(f"写真 {c['photos']}・動画 {c['videos']} → 候補 {sel.get('selected', 0)}"
         f"（書いた {sum((ing.get('written') or {}).values())}）。目録は作業枝 {a.branch} の "

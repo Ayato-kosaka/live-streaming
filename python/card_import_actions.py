@@ -12,6 +12,7 @@
 | `ingest` | tar を開いて manifest を検め、候補を私有の置き場（Functions 経由）と Firestore に置く。tar は消す |
 | `url-link` | 共有リンク1行の受け取り口（`<回>.link`）への署名付き PUT URL を、`url` と同じく包んで置く |
 | `album` | 受け取り口の共有リンクから写真と動画を落とし、写真は数えて選んで `ingest` と同じ道で候補にし、全部をショートの素材の置き場に置いて目録を作る（`docs/card-import.md` 7章） |
+| `footage` | `album` から候補づくりを抜いたもの。**ショートの素材だけ**にして目録を作り、`/cards/import` に書かない（ショートの回の共有リンク） |
 | `labels` | 認識合わせの答えと外したものを `{sha: "yes"|"no"|"excluded"}` で job summary に出す |
 | `status` | 回ごとの範囲・数・状態の内訳を job summary に表で出す |
 
@@ -588,24 +589,28 @@ def footage_object(batch: str, sha: str, ext: str) -> str:
 
 
 def album_core(batch: str, link: str, *, get, store, upload, put_footage, embedder, work: Path,
-               existing_photos=None, cfg_override=None) -> dict:
+               existing_photos=None, cfg_override=None, cards: bool = True) -> dict:
     """共有リンク → 落とす → 写真を数えて選ぶ → 候補を置く → 全部を素材の置き場へ → 目録。
+
+    `cards=False`（mode `footage`）は**ショートの素材だけ**: 数えも選びもせず、`/cards/import` に
+    1枚も書かない。ショートの原稿にあやとが貼った古い旅の写真を、カードの週の流れに混ぜないため（#1554）。
 
     `get` `store` `upload` `put_footage(object, path, content_type)` `embedder` は selftest が偽物を渡す。
     **リンクと画の URL は、返り値にもログにも入れない。**
     """
     sys.path.insert(0, str(HERE))
-    from card_import import album, conf, existing, footage, pack, scan, sources  # noqa: E402
+    from card_import import album, conf, existing, pack, scan, sources  # noqa: E402
     from card_import.choose import select  # noqa: E402
-    from card_import.measure import _fit, sha256  # noqa: E402
     from card_import.store import open_db  # noqa: E402
-    from PIL import Image, ImageOps  # noqa: E402
 
     items = album.parse(album.fetch_page(link, get))
     n_video = sum(i.video for i in items)
     log(f"アルバム: {len(items)}（写真 {len(items) - n_video}・動画 {n_video}）")
     files = album.download(items, work / "media", get, log=log)
     log(f"落とした: {len(files)}・{sum(f['bytes'] for f in files) // 1024 // 1024}MB")
+
+    if not cards:
+        return _to_footage(batch, items, files, set(), put_footage, embedder, work, album.span(items), {}, None)
 
     # 写真 → カードの候補。数えかたは Takeout と同じ（4章）。選びかたは config.json の `album` を重ねる:
     # ほぼ全部を候補にし、要らないものはあやとが外す（docs 4章の終わり）。認識合わせは混ぜない
@@ -632,8 +637,17 @@ def album_core(batch: str, link: str, *, get, store, upload, put_footage, embedd
         tar, _ = pack.pack(db, root, cfg, batch, out=work / "batch.tar", source="album")
         res = ingest_core(tar, batch, store, upload)
         tar.unlink(missing_ok=True)
+    return _to_footage(batch, items, files, picked, put_footage, embedder, work, rng, sel["counts"], res)
 
-    # 全部 → ショートの素材の置き場と目録
+
+def _to_footage(batch: str, items, files, picked: set, put_footage, embedder, work: Path, rng,
+                counts: dict, res) -> dict:
+    """全部 → ショートの素材の置き場と目録。落としたものは置いたら手元から消す。"""
+    from card_import import footage  # noqa: E402
+    from card_import.measure import _fit, sha256  # noqa: E402
+    from PIL import Image, ImageOps  # noqa: E402
+
+    n_video = sum(i.video for i in items)
     by_n = {i.n: i for i in items}
     entries, thumbs = [], []
     for f in files:
@@ -669,7 +683,7 @@ def album_core(batch: str, link: str, *, get, store, upload, put_footage, embedd
     for k in range(0, len(thumbs), 48):
         sheets.append(footage.contact_sheet(thumbs[k:k + 48], work / "sealed" / f"sheet_{k // 48 + 1}.jpg"))
     return {"items": len(items), "photos": len(items) - n_video, "videos": n_video,
-            "range": {"from": rng[0], "to": rng[1]}, "select": sel["counts"],
+            "range": {"from": rng[0], "to": rng[1]}, "select": counts,
             "ingest": res, "catalog": cat, "sheets": sheets}
 
 
@@ -686,13 +700,17 @@ def album_summary(batch: str, r: dict) -> str:
             ("候補に書いた", sum((ing.get("written") or {}).values())),
             ("置き場に置けなかった", ing.get("uploadFailed", 0)),
             ("素材の置き場に置いた", len(r["catalog"]["items"]))]
+    if not c:  # mode footage: 数えも選びもしていない
+        rows = [rows[0], ("候補に書いた", "（素材だけの回なので書かない）"), rows[-1]]
     return "\n".join([f"## 共有リンクの取り込み `{batch}`", "",
                       f"範囲 {r['range']['from']} 〜 {r['range']['to']}", "",
                       "| 何 | 数 |", "| --- | ---: |", *[f"| {k} | {v} |" for k, v in rows]]) + "\n"
 
 
-def mode_album(batch: str, pubkey: str, nonce: str, branch: str) -> int:
-    """本物の配線。受け取り口のリンクを読み、`album_core` を回し、目録と封を作業枝に置く。"""
+def mode_album(batch: str, pubkey: str, nonce: str, branch: str, cards: bool = True) -> int:
+    """本物の配線。受け取り口のリンクを読み、`album_core` を回し、目録と封を作業枝に置く。
+
+    `cards=False` は mode `footage`（ショートの素材だけ。`/cards/import` に書かない）。"""
     sys.path.insert(0, str(ROOT / "tools/shorts/preview"))
     sys.path.insert(0, str(ROOT / "tools/shorts/ingest"))
     import branch as br  # noqa: E402
@@ -725,7 +743,7 @@ def mode_album(batch: str, pubkey: str, nonce: str, branch: str) -> int:
         work = Path(td)
         try:
             r = album_core(batch, link, get=album.http_get(), store=FsStore(), upload=api_uploader(),
-                           put_footage=put_footage, embedder=embed.load(None), work=work)
+                           put_footage=put_footage, embedder=embed.load(None), work=work, cards=cards)
         except album.AlbumError as e:
             raise Bad(str(e)) from None
         summary(album_summary(batch, r))
@@ -740,7 +758,7 @@ def mode_album(batch: str, pubkey: str, nonce: str, branch: str) -> int:
         dest = work / "dest"
         item = {"key": f"cardimport__{nonce}", "mode": "cardimport-album", "dest": f"cardimport/{nonce}",
                 "pubkey": pem, "pubkey_sha256": fp, "req": "workflow_dispatch"}
-        man = seal.seal(item, out, dest, {"stages": {"album": "ok"},
+        man = seal.seal(item, out, dest, {"stages": {"album" if cards else "footage": "ok"},
                                           "counts": {"photos": r["photos"], "videos": r["videos"]}})
         man["nonce"] = nonce
         seal.write_json(dest / "manifest.json", man)
@@ -860,9 +878,9 @@ def main() -> int:
     if mode in ("url", "url-link"):
         return mode_url(batch, g("IN_PUBKEY", ""), (g("IN_NONCE") or "").strip(),
                         (g("IN_BRANCH") or "").strip(), what="link" if mode == "url-link" else "tar")
-    if mode == "album":
+    if mode in ("album", "footage"):
         return mode_album(batch, g("IN_PUBKEY", ""), (g("IN_NONCE") or "").strip(),
-                          (g("IN_BRANCH") or "").strip())
+                          (g("IN_BRANCH") or "").strip(), cards=mode == "album")
     if mode == "ingest":
         inbox_object(batch)
         return mode_ingest(batch)
@@ -879,7 +897,7 @@ def main() -> int:
         if mode == "register" and not exp.isdigit():
             raise Bad("register には expect（登録する枚数）が要る")
         return mode_register(batch, mode == "register-dry", int(exp or 0))
-    raise Bad(f"mode は url / url-link / album / ingest / labels / status / register-dry / register（来たのは {mode!r}）")
+    raise Bad(f"mode は url / url-link / album / footage / ingest / labels / status / register-dry / register（来たのは {mode!r}）")
 
 
 if __name__ == "__main__":
