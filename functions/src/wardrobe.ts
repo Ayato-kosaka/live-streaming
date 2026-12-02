@@ -1,13 +1,13 @@
 /**
  * 着せ替え（棚）の口（#1564）。決まりは `docs/island-character.md` 5章と
- * `docs/adr/0040-character-wardrobe.md`・`0041-wardrobe-slots.md`。
+ * `docs/adr/0040-character-wardrobe.md`・`0043-wardrobe-slots.md`。
  *
  * ## 形
  *
  * - **棚**: キャラクターの書類の下の `wardrobe/{絵のid}`。1枚は背景なし・背景ありの1組
  *   （`images`）と名前・足した日。絵の実物は `island/wardrobe/{id}/{絵のid}/` に置く
  * - **いま着ているもの**: キャラクターの書類の `wearing`。**入れ物（map）**で、
- *   いまは `outfit`（棚の絵のid）だけ。帽子・サングラス・ペットは、あとで鍵を足す（0041）
+ *   いまは `outfit`（棚の絵のid）だけ。帽子・サングラス・ペットは、あとで鍵を足す（0043）
  * - **いまの1組**: キャラクターの書類の `images` と `island/characters/{id}/`。
  *   **着ているものから作った出来上がり**で、書くのはここの着替えだけ。
  *   読む側（島・図鑑・`/me`・カード・アラート）は、いままでどおりここだけを読む
@@ -19,7 +19,7 @@
  * 選び続ける（`islandCharacter.ts` の「短い名前で絵を返す」）。
  *
  * 帽子やペットを足す日は、ここの「写す」が「棚の絵に小物を重ねて焼く」に
- * 変わるだけで、読む側はそのまま（0041）。
+ * 変わるだけで、読む側はそのまま（0043）。
  *
  * ## 誰が何をできるか
  *
@@ -210,7 +210,7 @@ async function readShelf(id: string, had: Json): Promise<Json> {
   const w = (typeof had.wearing === "object" && had.wearing ?
     had.wearing : {}) as Json;
   return {
-    /* **入れ物で返す。** あとで帽子（`head`）などが増える（0041）。
+    /* **入れ物で返す。** あとで帽子（`head`）などが増える（0043）。
        画面は知らない鍵を無視する */
     wearing: {outfit: typeof w.outfit === "string" ? w.outfit : null},
     outfits,
