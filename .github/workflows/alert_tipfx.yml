@@ -409,12 +409,19 @@ jobs:
           mkdir -p /tmp/fx-samples/samples /tmp/fx-sres
           node tipfx-sample.mjs --out /tmp/fx-samples/samples --json /tmp/fx-sres/samples.json
           echo "$?" > /tmp/fx-sres/samples.code
-          # 置いてあるもの（site/public/tip/fx/）と同じか
+          # 置いてあるもの（site/public/tip/fx/）と同じか。動画は箱が変わると符号化が揺れてバイトが合わない
+          # （同じ演出の作り直しどうしで 38〜52 dB、別の演出どうしで 19 dB だった）ので、バイトが違えば絵を PSNR で比べ、33 dB 以上を「同じ絵」とする
           for f in /tmp/fx-samples/samples/*; do
             b="$(basename "$f")"
-            if [ ! -f "../../site/public/tip/fx/$b" ]; then echo "$b 無い"
-            elif cmp -s "$f" "../../site/public/tip/fx/$b"; then echo "$b 同じ"
-            else echo "$b 違う"; fi
+            p="../../site/public/tip/fx/$b"
+            if [ ! -f "$p" ]; then echo "$b 無い"
+            elif cmp -s "$f" "$p"; then echo "$b 同じ"
+            else
+              db="$(ffmpeg -nostdin -hide_banner -i "$f" -i "$p" -lavfi psnr -f null - 2>&1 | grep -o 'average:[0-9.]*' | tail -n 1 | cut -d: -f2)"
+              if [ -n "$db" ] && awk -v d="$db" 'BEGIN { exit !(d >= 33) }'; then printf '%s 同じ絵（%.0fdB）\n' "$b" "$db"
+              elif [ -n "$db" ]; then printf '%s 違う（%.0fdB）\n' "$b" "$db"
+              else echo "$b 違う"; fi
+            fi
           done > /tmp/fx-sres/samples.same
           cat /tmp/fx-sres/samples.same
           exit 0
@@ -583,7 +590,7 @@ jobs:
               same = dict(l.split(" ", 1) for l in open("/tmp/fx-sres/samples.same", encoding="utf-8").read().split("\n") if " " in l)
               code = open("/tmp/fx-sres/samples.code").read().strip()
               out += [f"{sj['size']}px・{sj['fps']}コマ/秒・{sj['loop']}秒（継ぎ目 {sj['xfade']}秒）。道具の終了コード {code}。",
-                      "置いてあるもの＝`site/public/tip/fx/` と同じバイトか（違えば枝の `samples/` から写す）", "",
+                      "置いてあるもの＝`site/public/tip/fx/` と比べて 同じ（バイト）／同じ絵（PSNR 33 dB 以上。作り直しの揺れだけ）／違う（枝の `samples/` から写す）", "",
                       "| 演出 | 区間（秒） | crf | 動画 B | 静止画 B | 形 | 置いてあるもの |", "| --- | --- | ---: | ---: | ---: | :---: | :---: |"]
               for r in sj["rows"]:
                   if r.get("error"):
