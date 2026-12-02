@@ -31,7 +31,7 @@ import { shortsOf, type Short } from "@/content/shorts";
 import { staysOfChapter } from "@/content/stayChapters";
 import { STAYS, type StayGuide } from "@/content/stays";
 import { chapterCountries } from "@/content/walked";
-import { ALBANIA_GROUP, BULGARIA_GROUP, MACEDONIA_GROUP, NORDIC_GROUP, ROMANIA_GROUP } from "@/content/themes";
+import { ALBANIA_GROUP, BULGARIA_GROUP, MACEDONIA_GROUP, NORDIC_GROUP, ROMANIA_GROUP, SERBIA_GROUP } from "@/content/themes";
 import { guideOn, type GuideSpan } from "@/lib/guideDay";
 import { artOf, type IslandArt } from "@/components/chain/shapes";
 import { boardPlate, type IsleBoardSpec } from "./board";
@@ -430,6 +430,7 @@ export function isleSpec(c: Chapter, prev?: Neighbour, next?: Neighbour): IsleSp
  * 並びは**新しい国が先**。国を1つ越えたら、その国の組を先頭に足す。
  */
 const BALKAN_BOARDS: { name: string; group: string }[] = [
+  { name: "セルビア", group: SERBIA_GROUP },
   { name: "ルーマニア", group: ROMANIA_GROUP },
   { name: "ブルガリア", group: BULGARIA_GROUP },
   { name: "北マケドニア", group: MACEDONIA_GROUP },
