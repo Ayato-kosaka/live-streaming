@@ -32,7 +32,9 @@
  *    **合格の線（5秒）は、出始めまで。** 高い段は名前の札が演出のあとに出る作り（アラートの作り。札は演出のあと4秒遅れて出る）なので、
  *    札が見えるまでを線にすると、作りどおりの段が毎回落ちる（2026-11-28 の回: ¥1,000 は 6.88秒・¥10,000 は 10.00秒で ×。#1477）。
  *    札が見えるまでも、表に出して控える。
- *    戻ってきた `/tip` が「届きました」の紙（`data-view="recorded"`）を出すまでも測る
+ *    戻ってきた `/tip` が「届きました」の紙（`data-view="recorded"`）を出すまでも測る。
+ *    **配信の演出**（#1481）: ¥10,000 の回だけ、額を入れたあと既定ではない札（`FX_PICK`。ハート）を押し、3回とも
+ *    口へ送った本文の `effect`・台帳 `islandSiteTips.effect`・アラートの板（`data-tipfx-effect`）を期待（`fxWant`）と比べる
  * 7. 異常系（#1469。決定の記録 0023）:
  *    - 「払う」の連打（同じ瞬間に5回）→ 支払いの画面を頼んだ回数と、返ってきた支払いの画面の数（1つのはず）
  *    - 支払いの画面でブラウザの戻る・画面の「戻る」（`cancel_url`）→ 届いたと出ない・額とメッセージが残る
@@ -135,6 +137,31 @@ const CHANNEL = (() => {
 export const LABEL = "案内鳥のためし";
 /** 段の違う3つ（`app/alertbox/themes.ts` の段） */
 const ROUNDS = [100, 1000, 10000];
+/**
+ * 回ごとに押す配信の演出の札（#1481。`button.tip-fx-tile[data-fx=…]`）。**額の既定ではないもの**を選んで、
+ * 選んだものが口・台帳・アラートまで届くかを見る。書いていない回は押さない（額の既定が届くか・100〜199 は送らないかを見る）
+ */
+const FX_PICK = { 10000: "heart" };
+/**
+ * 対照（`TIP_E2E_BREAK_FX=1`）: 札を押した回の期待を、**押さなかったときの既定**にすり替える。
+ * その回が ❌ になって job が赤になるのを、一度見るため（¥10,000 なら期待がオーロラになる）
+ */
+const BREAK_FX = process.env.TIP_E2E_BREAK_FX === "1";
+/** 演出の表（`site/content/tip.ts` の `TIP_EFFECTS`。id と、選べるようになる段の下の端）。期待はここから組む（書き写さない） */
+const TIP_FX = must(
+  readArray(readFileSync(join(root, "site/content/tip.ts"), "utf8"), "TIP_EFFECTS", { keys: ["id", "from"], idKey: "id" }),
+  "site/content/tip.ts の TIP_EFFECTS"
+).map((r) => ({ id: r.id, from: Number(r.from) }));
+/** その額の既定の演出。**その額の段の、表で先に書いたもの**（`site/content/tip.ts` の `defaultEffect` と同じ決め）。100〜199 は `null` */
+const fxDefault = (yen) => {
+  const step = Math.max(0, ...TIP_FX.filter((e) => e.from <= yen).map((e) => e.from));
+  return TIP_FX.find((e) => e.from === step)?.id ?? null;
+};
+/** その回に届くはずの演出: 押した札があればそれ（対照ではすり替える）、無ければ額の既定 */
+const fxWant = (yen) => {
+  const pick = FX_PICK[yen] ?? null;
+  return pick && !BREAK_FX ? pick : fxDefault(yen);
+};
 /** 合格の線: 払ってから**アラートが出始める**まで（面のログ `notificationDisplayed`。名前の札が見えるまでではない） */
 const LIMIT_MS = 5000;
 /** アラート画面を開き直してから払うまで、少なくともこれだけ置く（購読の1枚目を控え終えるまで） */
@@ -440,9 +467,16 @@ function alertWatch() {
     );
   };
   const seen = (needles) => deepest(needles).some((e) => boxShown(e) && leavesShown(e));
+  /** 島の応援の演出の板（`app/alertbox/tipfx/TipFx.tsx` の `data-tipfx-effect`）。板1枚につき、出た時刻と id を1度だけ控える */
+  const fxSeen = new WeakSet();
   setInterval(() => {
     const w = window.__want;
     if (!w || !document.body) return;
+    for (const c of document.querySelectorAll('canvas[data-tipfx="front"][data-tipfx-effect]')) {
+      if (fxSeen.has(c)) continue;
+      fxSeen.add(c);
+      (w.fxs ??= []).push({ id: c.getAttribute("data-tipfx-effect"), at: Date.now() });
+    }
     const body = norm(document.body.textContent);
     if (!w.arrive && ((w.text && body.includes(w.text)) || (has(body, [w.name, w.amount]) && deepest([w.name, w.amount]).length)))
       w.arrive = Date.now();
@@ -841,13 +875,28 @@ async function pickYen(page, yen) {
  */
 const taps = [];
 
-/** 支払いの画面を頼む口を、面に返す前に読む（中身は変えずにそのまま渡す）。URL はその場で伏せる */
+/**
+ * 面が口へ送った本文の演出（#1481）。本文に `effect` が**無ければ `null`**（100〜199 は送らない作り）、
+ * あればその値（字でなければ JSON の字）。本文が読めなければ `undefined`
+ */
+const sentFx = (req) => {
+  try {
+    const b = JSON.parse(req.postData() ?? "");
+    if (!b || typeof b !== "object") return undefined;
+    if (!("effect" in b)) return null;
+    return typeof b.effect === "string" ? b.effect : JSON.stringify(b.effect);
+  } catch {
+    return undefined;
+  }
+};
+
+/** 支払いの画面を頼む口を、面に返す前に読む（中身は変えずにそのまま渡す）。URL はその場で伏せる。送った演出も控える */
 export async function tapCheckout(ctx) {
   await ctx.route(
     (u) => u.href.startsWith(`${SITE}/island-api/tip/checkout`),
     async (route) => {
       if (route.request().method() !== "POST") return route.fallback();
-      const t = { at: Date.now(), status: 0, url: "", error: null };
+      const t = { at: Date.now(), status: 0, url: "", error: null, fx: sentFx(route.request()) };
       taps.push(t);
       let resp;
       try {
@@ -874,12 +923,44 @@ export async function tapCheckout(ctx) {
   );
 }
 
-/** 頼んだ回（`n` 番目）の返事が来るまで待つ */
+/** 頼んだ回（`n` 番目）の返事が来るまで待つ。`fx` は面が送った演出（`sentFx`） */
 export async function tapAt(n, ms = 30000) {
   const end = Date.now() + ms;
   while (!(taps[n]?.status) && Date.now() < end) await sleep(100);
   const t = taps[n];
-  return t?.status ? { status: t.status, body: { url: t.url || undefined, error: t.error ?? undefined } } : { status: 0, body: null };
+  return t?.status
+    ? { status: t.status, body: { url: t.url || undefined, error: t.error ?? undefined }, fx: t.fx }
+    : { status: 0, body: null, fx: t?.fx };
+}
+
+/** 応援所の演出の札を押して、選ばれた（`aria-pressed="true"`）のを見る。押せない・選ばれないなら false */
+async function pickFx(page, id) {
+  const tile = page.locator(`button.tip-fx-tile[data-fx="${id}"]`);
+  try {
+    await tile.click({ timeout: 10000 });
+    await page.locator(`button.tip-fx-tile[data-fx="${id}"][aria-pressed="true"]`).waitFor({ state: "attached", timeout: 5000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 回の演出の合否（#1481）。送った本文・台帳・アラートの板が、どれも期待（`fxWant`）と同じか。
+ * アラートが出なかった回は、アラートを比べない（出たかどうかは別の確かめが落とす）
+ */
+function fxVerdict(r) {
+  if (!("fxWant" in r)) return { ok: null, text: "—" };
+  const name = (v) => (v === undefined ? "読めない" : v ?? "無し");
+  const doc = r.doc ? r.doc.effect : undefined;
+  const ok =
+    r.fxPicked !== false &&
+    r.fxSent === r.fxWant &&
+    doc === r.fxWant &&
+    (r.fxAlert === undefined || r.fxAlert === r.fxWant);
+  const head = r.fxPick ? `${r.fxPick} を${r.fxPicked ? "押した" : "選べない"}・` : "";
+  const alert = r.fxAlert === undefined ? "—" : name(r.fxAlert);
+  return { ok, text: `${ok ? "○" : "❌"} 期待 ${name(r.fxWant)}（${head}送った ${name(r.fxSent)}・台帳 ${name(doc)}・アラート ${alert}）` };
 }
 
 /** 入力 → 最終確認 → 「払う」まで。口の返事（状態と中身）を返す。`onCheck` は最終確認の紙が出たところで呼ぶ（流れの動画の回の間） */
@@ -1623,8 +1704,13 @@ async function main() {
 
       if (flow) await fillFormSlow(tip, yen, message, mark);
       else await fillForm(tip, yen, message);
+      /* 配信の演出（#1481）: 札を押す回は、額を入れたあと・「内容を確認する」の前に押す */
+      row.fxWant = fxWant(yen);
+      row.fxPick = FX_PICK[yen] ?? null;
+      if (row.fxPick) row.fxPicked = await pickFx(tip, row.fxPick);
       const ws = watchSessions(tip);
       const r = await pressPay(tip, flow ? () => readSlip(tip, mark) : null);
+      row.fxSent = r.fx;
       const url = typeof r.body?.url === "string" ? r.body.url : "";
       mask(url);
       ws.grab(url);
@@ -1719,6 +1805,8 @@ async function main() {
             via: doc.via ?? null,
             message: doc.message === message,
             own: doc.uid === uid,
+            /* 演出が無い行は `null`（選ばなかった・選べる前の行には書かない作り。`docs/island-db.md`） */
+            effect: doc.effect == null ? null : String(doc.effect),
           }
         : null;
       say(`¥${yen}: ${paid.outcome}・Stripe→口 ${sec(row.stripeToApi)}・口→アラート ${sec(row.apiToAlert)}・出始め ${sec(row.start)}・札まで ${sec(row.total)}・画面 ${row.screen ?? "—"}`);
@@ -1737,6 +1825,12 @@ async function main() {
         /* アラートを出しきるところまで録る（次の回で開き直す） */
         await sleep(i === ROUNDS.length - 1 ? 12000 : 3000);
       }
+      /* アラートの板に出た演出（押したあとの最初の1枚。無ければ null）。アラートが出なかった回は比べない（undefined） */
+      if (typeof row.start === "number" || row.plate) {
+        const fxs = await alert.evaluate(() => window.__want?.fxs ?? []).catch(() => null);
+        if (fxs) row.fxAlert = fxs.find((x) => x.at >= t0)?.id ?? null;
+      }
+      say(`¥${yen}: 演出 ${fxVerdict(row).text}`);
     }
 
     /* ---------------------------------------------------------------- 異常系（#1469） */
@@ -1951,6 +2045,8 @@ async function main() {
         !!r.doc && r.doc.livemode === false && r.doc.amount === r.yen && r.doc.status === "paid" && r.doc.message && r.doc.own,
         r.doc ? `livemode ${r.doc.livemode}・額 ${r.doc.amount === r.yen ? "合う" : "違う"}・${r.doc.status}・${r.doc.via ?? "?"}` : "書かれていない"
       );
+      const fx = fxVerdict(r);
+      check(`${y}: 配信の演出が、送った本文・台帳・アラートまで期待どおり`, fx.ok, fx.text);
       check(
         `${y}: 戻った /tip が、口に聞いてから「届きました」`,
         r.screenAt !== null && r.screenAt !== undefined && r.sameSession === true,
@@ -2022,23 +2118,28 @@ function summary(code) {
   L.push(`面: ${SITE}・始めた時刻 ${result.startedAt}`);
   if (result.stopped) L.push("", `**止まった: ${result.stopped}**`);
   L.push("");
-  L.push("| 額 | Stripe → 口 | 口 → アラート | 出始め（押してからアラートが出始めるまで） | 出始めまで5秒以内 | 札まで（押してから名前・額が見えるまで） | メッセージ | 届いた（DOM） | /tip に戻った | 戻った面が「届きました」 | 書いた道 |");
-  L.push("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
+  L.push("| 額 | Stripe → 口 | 口 → アラート | 出始め（押してからアラートが出始めるまで） | 出始めまで5秒以内 | 札まで（押してから名前・額が見えるまで） | メッセージ | 届いた（DOM） | /tip に戻った | 戻った面が「届きました」 | 書いた道 | 演出 |");
+  L.push("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |");
   for (const r of result.rounds) {
     L.push(
       `| ¥${r.yen.toLocaleString("ja-JP")} | ${sec(r.stripeToApi)} | ${sec(r.apiToAlert)} | ${sec(r.start)} | ${
         typeof r.start === "number" ? (r.start <= LIMIT_MS ? "○" : "×") : "—"
       } | ${sec(r.total)} | ${r.msgShown ? `出た（${sec(r.msgAt)}）` : "出ない"} | ${sec(r.arrive)} | ${sec(r.backAt)} | ${
         r.screenAt !== null && r.screenAt !== undefined ? `${sec(r.screenAt)}（${r.screen}）` : r.screen ?? "—"
-      } | ${r.doc?.via ?? "—"} |`
+      } | ${r.doc?.via ?? "—"} | ${fxVerdict(r).text} |`
     );
   }
-  if (!result.rounds.length) L.push("| — | — | — | — | — | — | — | — | — | — | — |");
+  if (!result.rounds.length) L.push("| — | — | — | — | — | — | — | — | — | — | — | — |");
   L.push("");
   L.push("「Stripe → 口」は「支払う」を押してから口が `islandSiteTips` に書いた時刻（`createdAt`）まで。");
   L.push("「口 → アラート」はそこから、アラート画面で名前と額の札が見えた（不透明度 0.3 超・大きさあり）まで。");
   L.push("「出始め」は「支払う」を押してから、アラートの面が出し始めた（面のログ `notificationDisplayed`）まで。**合格の線（5秒）はここ。** 高い段は名前の札が演出のあとに出る作りなので、札までは線にしない。");
   L.push("「戻った面が『届きました』」は「支払う」を押してから、戻った `/tip` が口に聞いて `recorded` の紙を出すまで（紙の移り）。");
+  L.push(
+    `「演出」は、期待（¥100〜199 は無し・札を押した回はその演出・ほかは額の既定。\`site/content/tip.ts\` の \`TIP_EFFECTS\` から組む）と、` +
+      "面が口へ送った本文の `effect`・台帳 `islandSiteTips.effect`・アラートの板（`data-tipfx-effect`。アラートが出なかった回は —）を比べる（#1481）。" +
+      `**1つでも違えば ❌ で、job は赤。**${BREAK_FX ? " **この回は対照（`TIP_E2E_BREAK_FX=1`）: 札を押した回の期待を額の既定にすり替えてある。**" : ""}`
+  );
   const g = result.legs;
   L.push("", "| 異常系 | 数・秒 |", "| --- | --- |");
   L.push(`| 払った直後にタブを閉じる → /tip/status | ${g.close ? `${g.close.state ?? g.close.outcome}・${sec(g.close.recordedAt)}・道 ${g.close.via ?? "—"}` : "回していない"} |`);
