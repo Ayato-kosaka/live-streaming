@@ -1,0 +1,122 @@
+{
+ "format": "card-import-footage/1",
+ "batch": "2026-12-02-nightlife-finale",
+ "bucket": "live-streaming-d3cac-shorts-preview",
+ "prefix": "uploads/2026-12-02-nightlife-finale/",
+ "keepDays": 30,
+ "counts": {
+  "photo": 1,
+  "video": 9
+ },
+ "items": [
+  {
+   "n": 0,
+   "kind": "video",
+   "sha": "a256364b3b5328960cd744df44539c903c4d6b917783a466ea0540d062c85c72",
+   "takenAt": "2026-11-29T17:12:11+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "クリスマスマーケット・イルミネーション",
+   "object": "uploads/2026-12-02-nightlife-finale/a256364b3b532896.mov",
+   "duration": 5.99
+  },
+  {
+   "n": 1,
+   "kind": "video",
+   "sha": "a85d83f9d1bfff759cc15067fe41f21c368a81348393298a9e18bcdedd038e80",
+   "takenAt": "2026-11-29T17:17:48+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "クリスマスマーケット・屋台・市場",
+   "object": "uploads/2026-12-02-nightlife-finale/a85d83f9d1bfff75.mov",
+   "duration": 2.95
+  },
+  {
+   "n": 2,
+   "kind": "video",
+   "sha": "ab1534f3030aca52dcd8b375d34f6746cbd6d92bd80cb166e563441c154d37b1",
+   "takenAt": "2026-11-29T17:25:25+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "クリスマスマーケット",
+   "object": "uploads/2026-12-02-nightlife-finale/ab1534f3030aca52.mov",
+   "duration": 6.15
+  },
+  {
+   "n": 3,
+   "kind": "video",
+   "sha": "3c56d74b816fdbb435d680b80e392a39fdeb5b77e497164e879667b8c91b9b29",
+   "takenAt": "2026-11-29T17:38:37+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "クリスマスマーケット・屋台・市場",
+   "object": "uploads/2026-12-02-nightlife-finale/3c56d74b816fdbb4.mov",
+   "duration": 3.3
+  },
+  {
+   "n": 4,
+   "kind": "photo",
+   "sha": "5aba60013d8b7ebdf361d35e5ea1cf513806a761536c24dce8986e214163d78f",
+   "takenAt": "2026-11-29T22:49:35+02:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "カフェ・レストラン",
+   "object": "uploads/2026-12-02-nightlife-finale/5aba60013d8b7ebd.jpg"
+  },
+  {
+   "n": 5,
+   "kind": "video",
+   "sha": "bda69d0dce251f21ae9476b8eb5f09dc6072c59cfc65c784bba21389b3dfb5e0",
+   "takenAt": "2026-11-30T00:22:27+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "自撮り",
+   "object": "uploads/2026-12-02-nightlife-finale/bda69d0dce251f21.mov",
+   "duration": 13.26
+  },
+  {
+   "n": 6,
+   "kind": "video",
+   "sha": "18891feb923735449117da4a65c153c30677eb8d7614345e8a2dfa311ea3b49d",
+   "takenAt": "2026-11-30T01:16:41+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "自撮り",
+   "object": "uploads/2026-12-02-nightlife-finale/18891feb92373544.mov",
+   "duration": 19.02
+  },
+  {
+   "n": 7,
+   "kind": "video",
+   "sha": "753c6f8af0fe9a4ea10b0c1d8fd5d137c9029cc43d1cb5ca16cf95f3ccaf304c",
+   "takenAt": "2026-11-30T01:25:01+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "自撮り・カフェ・レストラン・人",
+   "object": "uploads/2026-12-02-nightlife-finale/753c6f8af0fe9a4e.mov",
+   "duration": 6.22
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "sha": "94ad46e4884b4150660d5b20053c5d30c3997fc51f54f0c07dafb65155890f62",
+   "takenAt": "2026-11-30T01:25:39+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "自撮り",
+   "object": "uploads/2026-12-02-nightlife-finale/94ad46e4884b4150.mov",
+   "duration": 9.91
+  },
+  {
+   "n": 9,
+   "kind": "video",
+   "sha": "fd483ce045b8c99a5f875835e4bb2a95888744f6e439b0248a3a8dc4e150cfde",
+   "takenAt": "2026-11-30T01:44:47+02:00",
+   "w": 478,
+   "h": 850,
+   "what": "自撮り",
+   "object": "uploads/2026-12-02-nightlife-finale/fd483ce045b8c99a.mp4",
+   "duration": 7.27
+  }
+ ]
+}
