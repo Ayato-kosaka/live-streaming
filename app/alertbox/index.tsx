@@ -64,6 +64,8 @@ import {
   getAlertboxReplay,
   postAlertboxSuperchat,
 } from "./api.utils";
+/* 島の応援の配信エフェクト（決定の記録 0036・0038）。島の応援の通知にだけ重ねる */
+import { TipFx } from "./tipfx/TipFx";
 
 // 受け付け可能な通知タイプのリスト（ガードに利用）
 const NOTIFICATION_TYPES = [
@@ -205,9 +207,9 @@ function previewMode(raw: string | string[] | undefined): "alert" | "bank" | nul
  * `island` は島の投げ銭（つなぎ口と同じ `toIslandNotification` で組む）、`youtube` はスパチャ（JPY のときの形。
  * `YouTubeConnector.ts`）、ほかは Doneru の投げ銭。どれも `test: true`（台帳へ書き戻させない）
  */
-function previewTip(from: string, amount: number, nickname: string, message: string): NotificationData {
+function previewTip(from: string, amount: number, nickname: string, message: string, effect: string): NotificationData {
   if (from === "island")
-    return { ...toIslandNotification({ seq: 1, who: nickname, yen: amount, text: message, at: 0 }), test: true };
+    return { ...toIslandNotification({ seq: 1, who: nickname, yen: amount, text: message, at: 0, effect }), test: true };
   if (from === "youtube")
     return { id: `preview-${amount}`, type: "superchat", amount, currency: "円", jpy: amount, message, nickname, test: true };
   return { id: `preview-${amount}`, type: "donation", amount, assetID: null, message, messageType: 1, nickname, test: true };
@@ -253,6 +255,8 @@ export default function AlertBox() {
     emoji?: string;
     /** 試し表示の投げ銭の出どころ（`island`・`youtube`。無ければ Doneru）。額の後ろの字の分かれを撮るため（`previewTip`） */
     from?: string;
+    /** 試し表示の島の応援で、応援した人が選んだことにする配信エフェクトの id（`site/content/tip.ts`）。島の応援のときだけ運ぶ */
+    effect?: string;
     /** 試し表示で、面を開いてから偽の投げ銭を出すまでの秒（段の絵を落とし終えたあとを測るため） */
     at?: string;
   }>();
@@ -510,7 +514,13 @@ export default function AlertBox() {
         const from = String((Array.isArray(params.from) ? params.from[0] : params.from) ?? "");
         setNotificationQueue((q) => [
           ...q,
-          previewTip(from, amount, nickname, typeof params.msg === "string" ? params.msg : "これは試し表示です"),
+          previewTip(
+            from,
+            amount,
+            nickname,
+            typeof params.msg === "string" ? params.msg : "これは試し表示です",
+            typeof params.effect === "string" ? params.effect : ""
+          ),
         ]);
       };
       timer = setTimeout(fire, Math.max(800, at));
@@ -1326,6 +1336,17 @@ export default function AlertBox() {
                     H={winH}
                   />
                 )}
+
+                {/* 島の応援の配信エフェクト（決定の記録 0036・0038。tipfx/）。島の応援でなければ何も組まない。
+                    季節の段の後ろの板より後に置く（同じ zIndex の中で上）。季節の段が出ていれば、キャラ絵の箱の外には描かない */}
+                <TipFx
+                  key={`tipfx-${notification.id}`}
+                  notification={notification}
+                  durationSec={calculateAdjustedAlertDuration(notification)}
+                  W={winW}
+                  H={winH}
+                  band={season.theme && (stage?.show || stage?.video) ? [charTop, winH - charBottom] : null}
+                />
 
                 {/* 動画の段は、動画が revealAt に来るまで組まない（来たら「いま」出す。revealedStage） */}
                 {!(stage?.video && revealedFor !== notification) && (

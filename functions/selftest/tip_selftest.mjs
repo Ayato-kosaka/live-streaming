@@ -661,7 +661,17 @@ const BREAKS = {
   reconcileone: [["tipReconcile",
     "const modes = [\"live\", \"test\"].filter((m) => !!keys[m]);",
     "const modes = [\"live\", \"test\"].filter((m) => !!keys[m]).slice(0, 1);",
-  ]],
+  ]],  /* ---- 配信エフェクト（決定の記録 0038） ---- */
+  fxbody: [["tip", "!(0, exports.canChooseEffect)(effect, yen)", "false"]],
+  fxmeta: [["tip", ", (typeof effect === \"string\" ? { effect } : {}));",
+    ");"]],
+  fxpaid: [["tip",
+    "const effect = (0, exports.canChooseEffect)(fx, yen) ? fx : null;",
+    "const effect = fx || null;"]],
+  fxfeed: [["tip",
+    "at: paidAt }, (effect ? { effect } : {}))", "at: paidAt })"]],
+  fxsync: [["tip", "{ id: \"radiance\", name: \"後光と金の花びら\", from: 10000 }",
+    "{ id: \"radiance\", name: \"後光と金の花びら\", from: 5000 }"]],
 };
 if (BREAK && !BREAKS[BREAK]) blind(`知らない TIP_BREAK: ${BREAK}`);
 /** 当たった細工の数。**読み込みのあとで、全部当たったかを見る** */
@@ -1244,6 +1254,118 @@ console.log("\n# 3b. 呼び名・面の名前・掛け声が、サイト（site/
     typeof site[k] !== "string" || !site[k] || site[k] !== fn[k]);
   check("呼び名・面の名前・掛け声が、サイトと Functions で同じ字",
     diff.length === 0, diff.map((k) => `${k}: site ${site[k]} / functions ${fn[k]}`).join(" | "));
+}
+
+/* ================= 3c. 配信エフェクト（決定の記録 0036・0038） ================= */
+
+/* 足の名前（対照の WANT からも引く） */
+const F_SYNC = "演出の表・額ごとの選べるもの・選ばなかったときの演出が、サイトと Functions で同じ";
+const F_NONE = "(a) effect 無し → 作れる・metadata にも支払いの metadata にも effect が無い";
+const F_OK = "(b) 1,000円で snow → 通る・metadata.effect と支払いの metadata.effect に snow";
+const F_TIER = "(c) 200円で aurora（その額で選べない）→ 400 bad effect・支払い画面を作らない";
+const F_UNKNOWN = "(d) 知らない id・字でない → 400 bad effect・支払い画面を作らない";
+const F_PAID = "(e) 正しい effect の知らせ → 台帳とアラートの1件に effect";
+const F_FORGED = "(f) metadata を書き換えて額に合わない effect → 台帳にもアラートにも書かない（お金と言葉は受ける）";
+const F_LOG = "(f) 書かなかった effect は、ログに形と長さだけ（id・名前・メッセージを出さない）";
+
+console.log("\n# 3c. 配信エフェクト（選べるものだけ運ぶ。決定の記録 0038）");
+{
+  /* サイト（持ち主）と Functions（写し）を、表そのものと、額ごとの答えで突き合わせる。
+     関数の中身がずれても（A と B の片方だけ替えた）、表が同じでも赤になる */
+  const ts = nodeRequire("typescript");
+  const src = readFileSync(join(FUNCTIONS, "../site/content/tip.ts"), "utf8");
+  const js = ts.transpileModule(src, {compilerOptions: {
+    module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020}}).outputText;
+  const site = {};
+  new Function("exports", "require", js)(site, () => ({}));
+  const fn = loaded.get("tip") ?? {};
+  const amounts = [0, 1, 99, 100, 199, 200, 201, 499, 500, 999, 1000, 1999,
+    2000, 4999, 5000, 9999, 10000, 10001, 99999999, NaN];
+  const ids = (f, y) => (typeof f === "function" ? f(y).map((e) => e.id) : null);
+  const bad = [];
+  if (JSON.stringify(site.TIP_EFFECTS) !== JSON.stringify(fn.TIP_EFFECTS) ||
+      !Array.isArray(site.TIP_EFFECTS) || site.TIP_EFFECTS.length === 0) {
+    bad.push("TIP_EFFECTS");
+  }
+  for (const y of amounts) {
+    if (JSON.stringify(ids(site.choosableEffects, y)) !==
+        JSON.stringify(ids(fn.choosableEffects, y))) bad.push(`選べるもの ${y}`);
+    if (typeof site.defaultEffect !== "function" ||
+        site.defaultEffect(y) !== fn.defaultEffect?.(y)) bad.push(`選ばない ${y}`);
+  }
+  check(F_SYNC, bad.length === 0, bad.slice(0, 6).join(" | "));
+}
+{
+  setup();
+  const r = await checkout({yen: 500, message: "やあ"});
+  const p = created[0] ?? {};
+  check(F_NONE,
+    r.code === 200 && !!p.metadata && !("effect" in p.metadata) &&
+      !("effect" in (p.payment_intent_data?.metadata ?? {})),
+    `${r.code} ${JSON.stringify(Object.keys(p.metadata ?? {}))}`);
+}
+{
+  setup();
+  const r = await checkout({yen: 1000, message: "やあ", effect: "snow"});
+  const p = created[0] ?? {};
+  check(F_OK,
+    r.code === 200 && p.metadata?.effect === "snow" &&
+      p.payment_intent_data?.metadata?.effect === "snow",
+    `${r.code} ${JSON.stringify(r.body)} ${p.metadata?.effect}`);
+}
+{
+  setup();
+  const r = await checkout({yen: 200, message: "やあ", effect: "aurora"});
+  check(F_TIER,
+    r.code === 400 && r.body?.error === "bad effect" && created.length === 0,
+    `${r.code} ${JSON.stringify(r.body)} 作った ${created.length}`);
+}
+{
+  setup();
+  const rs = [];
+  for (const effect of ["zzz", "Snow", "snow ", "", 1, {id: "snow"}, ["snow"]]) {
+    rs.push(await checkout({yen: 10000, message: "やあ", effect}));
+  }
+  check(F_UNKNOWN,
+    rs.every((r) => r.code === 400 && r.body?.error === "bad effect") &&
+      created.length === 0,
+    `${rs.map((r) => r.code).join(",")} 作った ${created.length}`);
+}
+{
+  setup();
+  const r = await deliver(paidEvent({yen: 1500, md: {effect: "snow"}}));
+  const t = read("islandSiteTips", "cs_live_selftest1") ?? {};
+  const item = feedOf(OWNER_KEY)?.items?.[0] ?? {};
+  check(F_PAID,
+    r.code === 200 && t.effect === "snow" && item.effect === "snow" &&
+      JSON.stringify(Object.keys(item).sort()) ===
+        JSON.stringify(["at", "effect", "seq", "text", "who", "yen"]),
+    `${r.code} 台帳 ${t.effect} / 1件 ${JSON.stringify(item)}`);
+}
+{
+  /* 支払い画面は 1万円で aurora を通したが、Stripe が知らせてきた額は 777円（書き換え・
+     クーポン）。**知らせの額で確かめ直す**ので、777円では aurora は選べない */
+  setup();
+  const at = logs.length;
+  const r = await deliver(paidEvent({md: {effect: "aurora"}}));
+  const r2 = await deliver(paidEvent({evt: "evt_selftest_2",
+    session: "cs_live_selftest2", pi: "pi_selftest_2", yen: 10000,
+    md: {effect: "<script>にせ"}}));
+  const t = read("islandSiteTips", "cs_live_selftest1") ?? {};
+  const t2 = read("islandSiteTips", "cs_live_selftest2") ?? {};
+  const items = feedOf(OWNER_KEY)?.items ?? [];
+  check(F_FORGED,
+    r.code === 200 && r2.code === 200 && t.amount === 777 &&
+      t.message === "にせのメッセージ" && !("effect" in t) &&
+      t2.amount === 10000 && !("effect" in t2) &&
+      items.length === 2 && items.every((x) => !("effect" in x)),
+    `${r.code}/${r2.code} 台帳 ${t.effect}/${t2.effect} 1件 ${JSON.stringify(items.map((x) => x.effect))}`);
+  const said = logs.slice(at).join("\n");
+  check(F_LOG,
+    said.includes("effect dropped (id/6)") &&
+      said.includes("effect dropped (other/") &&
+      !/aurora|script|にせ|hitorime|cs_live/.test(said),
+    said.slice(0, 200));
 }
 
 /* ================= 4. 豚と字の長さ ================= */
@@ -2419,6 +2541,17 @@ const WANT = {
   statuskey: [C_MIXSTATUS, S_HEAD, S_NOKEY, T_SUMS],
   chargekey: [W_BOTH],
   reconcileone: [C_MIXREC, R_BOTH, R_HALF, T_SUMS],
+  /* ---- 配信エフェクト（決定の記録 0038） ---- */
+  /* 口が選べるかを見ない → 選べない・知らない id がそのまま支払い画面に乗る */
+  fxbody: [F_TIER, F_UNKNOWN],
+  /* 通ったものを metadata に写さない → 選んだ演出が運ばれない */
+  fxmeta: [F_OK],
+  /* 台帳を書く1本が、知らせの額で確かめ直さない → 書き換えた effect が台帳とアラートに乗る（ログにも出ない） */
+  fxpaid: [F_FORGED, F_LOG],
+  /* アラートの1枚に運ばない */
+  fxfeed: [F_PAID],
+  /* Functions の写しだけがずれる */
+  fxsync: [F_SYNC],
 };
 
 /* `TIP_NODRILL=1` で対照を飛ばす（足を足しているあいだだけ。CI では空）。 */

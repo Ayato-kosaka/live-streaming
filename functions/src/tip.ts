@@ -79,6 +79,90 @@ export const TIP_NAME = "ちゅ～る";
 export const TIP_PLACE = "あやと配信の応援所";
 export const TIP_CHEER = `ない${TIP_NAME}👏👏👏`;
 
+/* ---------------------------------------------------------------- 配信エフェクト */
+
+/**
+ * 島の応援の配信エフェクト（決定の記録 0036・0038・0039。#1481）。**持ち主は
+ * `site/content/tip.ts` の `TIP_EFFECTS`。ここは写し**（サイトと Functions は
+ * 別々に配るので、片方から読めない）。2か所が同じかは
+ * `functions/selftest/tip_selftest.mjs` の 3c が毎回突き合わせる（表と、
+ * 額ごとの選べるもの・選ばなかったときの演出。ずれたら赤）。
+ *
+ * ここで使うのは、**支払いを作る口**（選べないものは 400）と**台帳を書く1本**
+ * （Stripe が知らせてきた額で、もう一度確かめる）の2つ。
+ */
+export const TIP_EFFECTS = [
+  {id: "heart", name: "ふわふわハート", from: 200},
+  {id: "twinkle", name: "ふちのきらめき", from: 500},
+  {id: "snow", name: "粉雪", from: 1000},
+  {id: "starfall", name: "星のシャワー", from: 1000},
+  {id: "meteor", name: "流れ星", from: 1000},
+  {id: "blizzard", name: "雪のうず", from: 2000},
+  {id: "fireworks", name: "大輪の花火", from: 5000},
+  {id: "rainbow", name: "虹と紙吹雪", from: 5000},
+  {id: "aurora", name: "オーロラと光の精", from: 10000},
+  {id: "radiance", name: "後光と金の花びら", from: 10000},
+] as const;
+
+type TipEffect = (typeof TIP_EFFECTS)[number];
+
+/**
+ * その額の段の下の端（円）。200 円より下・読めない額は 0（演出の無い段）。
+ * @param {number} yen 円
+ * @return {number} 段の下の端
+ */
+const stepOf = (yen: number): number => {
+  const y = Number.isFinite(yen) ? yen : 0;
+  return TIP_EFFECTS.reduce<number>(
+    (s, e) => (e.from <= y && e.from > s ? e.from : s), 0);
+};
+
+/**
+ * その額で選べる演出（サイトの `choosableEffects` の写し。「その額までの
+ * 段の演出から全部」。決定の記録 0039。替えるときは、サイトとここの2か所を
+ * 同じに直す）。
+ * @param {number} yen 円
+ * @return {TipEffect[]} 選べる演出
+ */
+export const choosableEffects = (yen: number): TipEffect[] =>
+  TIP_EFFECTS.filter((e) => e.from <= stepOf(yen));
+
+/**
+ * 選ばずに払った・知らない id のときの演出（サイトの `defaultEffect` の写し）。
+ * @param {number} yen 円
+ * @return {string | null} その額の段の、先に書いた演出の id。200 円より下は null
+ */
+export const defaultEffect = (yen: number): string | null =>
+  TIP_EFFECTS.find((e) => e.from === stepOf(yen))?.id ?? null;
+
+/**
+ * 知っている演出の id か（台帳から読んだ字を確かめる。机の「もう一度出す」）。
+ * @param {unknown} v 調べる字
+ * @return {boolean} 知っている id なら true
+ */
+export const isTipEffect = (v: unknown): v is string =>
+  typeof v === "string" && TIP_EFFECTS.some((e) => e.id === v);
+
+/**
+ * その額で選べる演出の id か。
+ * @param {unknown} v 調べる字
+ * @param {number} yen 円
+ * @return {boolean} 選べるなら true
+ */
+export const canChooseEffect = (v: unknown, yen: number): v is string =>
+  typeof v === "string" && choosableEffects(yen).some((e) => e.id === v);
+
+/**
+ * 選べなかった演出の字を、**ログに出してよい形**に縮める（id の形と長さだけ。
+ * 中身は出さない。支払いの metadata は払った人の字が混ざりうる）。
+ * @param {unknown} v 選べなかった字
+ * @return {string} `id/6` のような札
+ */
+const effectShape = (v: unknown): string => {
+  if (typeof v !== "string") return typeof v;
+  return `${/^[a-z]{1,16}$/.test(v) ? "id" : "other"}/${v.length}`;
+};
+
 /* ---------------------------------------------------------------- 決まった数 */
 
 /**
@@ -791,6 +875,15 @@ export async function recordPaid(
   /* **テストの支払いはチャットに書かない**（あやとの決め。決定の記録 0019）。
      **照合で見つけた1件も書かない**（決定の記録 0023）。 */
   const chat = livemode && conf ? tipChatLine(name, yen, shown) : "";
+  /* **選んだ演出は、Stripe が知らせてきた額でもう一度確かめる**（決定の記録
+     0038）。口は作るときに確かめたが、`metadata` は額と別に運ばれてくる。
+     通らなければ書かない（アラートは額の段の演出を出す）。払われたお金と
+     名前・メッセージは、演出が通らなくてもそのまま受ける。 */
+  const fx = md.effect;
+  const effect = canChooseEffect(fx, yen) ? fx : null;
+  if (fx !== undefined && !effect) {
+    logger.warn(`tip: effect dropped (${effectShape(fx)})`);
+  }
   const iso = new Date().toISOString();
   const feedRef = key ? ALERT_FEED.doc(key) : null;
 
@@ -806,6 +899,7 @@ export async function recordPaid(
       amount: yen,
       currency: "JPY",
       message: text,
+      ...(effect ? {effect} : {}),
       paidAt,
       paymentIntentId: idOf(s.payment_intent),
       settlementAmount: charge.net,
@@ -819,9 +913,11 @@ export async function recordPaid(
       const seq = (Number(was.seq) || 0) + 1;
       const items = Array.isArray(was.items) ? (was.items as Json[]) : [];
       /* **1件に入れるのは、配信のアラートに出すものだけ。**
-         `channelId`・`uid`・Stripe の ID は入れない（合言葉を知っていれば読める1枚）。 */
-      const next = [...items, {seq, who, yen, text: shown, at: paidAt}]
-        .slice(-FEED_MAX);
+         `channelId`・`uid`・Stripe の ID は入れない（合言葉を知っていれば読める1枚）。
+         選んだ演出は、選んだときだけ（無ければアラートが額の段の演出を出す）。 */
+      const next = [...items, {
+        seq, who, yen, text: shown, at: paidAt, ...(effect ? {effect} : {}),
+      }].slice(-FEED_MAX);
       tx.set(feedRef, {seq, items: next, updatedAt: iso});
     }
     /* **豚を伸ばすのは本番の支払いだけ。** スパチャが台帳に1件入るのと同じ
@@ -1027,7 +1123,7 @@ export async function handleTip(
       res.status(403).json({error: "channel required"});
       return true;
     }
-    /* `body` から読むのは `yen` と `message` と `attempt` の3つだけ。 */
+    /* `body` から読むのは `yen` と `message` と `effect` と `attempt` の4つだけ。 */
     const yen = q.body.yen;
     if (
       typeof yen !== "number" || !Number.isInteger(yen) ||
@@ -1052,6 +1148,18 @@ export async function handleTip(
        なぜ出なかったか分からない。ここで 400 なら、打ち直してから払える。 */
     if (hasNgWord(message, (await tipConfig()).ngWords)) {
       res.status(400).json({error: "ng word"});
+      return true;
+    }
+    /* **配信エフェクト**（決定の記録 0038）。送られてこなければ今までどおり
+       （古い画面。アラートは額の段の演出を出す）。送られてきたら、**その額で
+       選べるものだけ**を通す。知らない id・その額で選べないものは、払う前に
+       断る（払ったあとで黙って替えると、選んだ人に分からない）。 */
+    const effect = q.body.effect;
+    if (
+      effect !== undefined && effect !== null &&
+      !canChooseEffect(effect, yen)
+    ) {
+      res.status(400).json({error: "bad effect"});
       return true;
     }
     /* **1回ぶんの合言葉。** 画面が「送る」を1回押すごとに作り、連打や
@@ -1092,6 +1200,8 @@ export async function handleTip(
       channelId,
       name: who.name,
       message,
+      /* 通ったものだけ写す。選ばなかった支払いには欄ごと無い */
+      ...(typeof effect === "string" ? {effect} : {}),
     };
     try {
       const session = await stripe.checkout.sessions.create({

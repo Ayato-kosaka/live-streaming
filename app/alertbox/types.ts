@@ -69,6 +69,11 @@ export interface DonationNotification {
   nickname: string;
   test: boolean;
   type: 'donation';
+  /**
+   * 島の応援で、応援した人が選んだ配信エフェクトの id（決定の記録 0038）。**島の応援の通知にだけ付く**
+   * （つなぎ口 `IslandTipConnector.ts`・もう一度出す `connectors/replay.ts`）。どれを出すかは `tipfx/pick.ts`
+   */
+  effect?: string;
 }
 
 export interface SuperChatNotification {

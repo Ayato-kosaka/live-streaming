@@ -224,6 +224,8 @@ export interface AlertboxReplay {
     yen: number;
     who: string;
     text: string;
+    /** 島の1件で、応援した人が選んだ配信エフェクト（台帳に残った id。決定の記録 0038）。ほかには無い */
+    effect?: string;
   };
 }
 
@@ -261,6 +263,7 @@ export async function getAlertboxReplay(k: string): Promise<AlertboxReplay> {
       yen,
       who: String(show.who ?? ""),
       text: String(show.text ?? ""),
+      ...(show.kind === "island" && typeof show.effect === "string" && show.effect ? { effect: show.effect } : {}),
     },
   };
 }
