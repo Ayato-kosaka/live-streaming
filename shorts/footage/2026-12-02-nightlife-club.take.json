@@ -1,0 +1,25 @@
+{
+ "format": "footage-take/1",
+ "batch": "2026-12-02-nightlife-club",
+ "rows": [
+  {
+   "id": "f720e091e9",
+   "kind": "video",
+   "taken_utc": "2026-11-29T22:22:27+00:00",
+   "taken_local": "2026-11-30 00:22:27",
+   "tz": "+0200",
+   "taken_jst": "2026-11-30 07:22:27",
+   "seconds": 13.2,
+   "w": 1080,
+   "h": 1920,
+   "desc": "自撮り",
+   "sha256": "0261491423b5bba10b8ff37fd5bc19d661d550617306509b43ea1ea561467786",
+   "bytes": 20823437,
+   "ext": ".mp4",
+   "sheet": "ac370831e918e233b382f5d2de154131eae2d974149734dcd3aeced2333d0511",
+   "added": "2026-12-03"
+  }
+ ],
+ "windows": [],
+ "nonce": "bsFtkx1jXbix4qZ-66vAsKfN"
+}
