@@ -1,0 +1,34 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "render__xmro-p1-d1",
+ "mode": "render",
+ "dest": "render/xmro-p1-d1/inbox",
+ "video": null,
+ "channel": null,
+ "request": "shorts/render/xmro-p1-d1.json",
+ "status": "ok",
+ "stages": {
+  "render": "ok"
+ },
+ "counts": {
+  "files": 1
+ },
+ "bytes": {
+  "plain": 47282,
+  "tar_gz": 17267,
+  "encrypted": 17280
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 17280,
+   "sha256": "4810cc05e27c6b65d7a3168323b3bf8f101d580524dff94f80defce117c66b3e"
+  }
+ ],
+ "hmac_sha256": "b80cbd3d51e47ceb2772e4ab15de7be0af6514c0c3b27ec7fcbed0c26a5f4e67",
+ "pubkey_sha256": "d75569f119d2376d844ef848dbae4db5c7486a0d562ef8ce0ef28ae7a7e6e915",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": null,
+ "created_at": "2026-12-02T20:37:39+00:00",
+ "nonce": "aef3cf20e7ec43f84a97a03e"
+}
