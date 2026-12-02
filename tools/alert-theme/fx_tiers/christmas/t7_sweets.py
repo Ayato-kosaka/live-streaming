@@ -600,7 +600,8 @@ class Scene(Stage):
         前は5本が同じ扇（±0.95 rad）を行き来し、うち2本は輪で2往復（速いときは 1秒に 2 rad）していた。あやとが上へ退いて
         門の上が見えると、5本の筋が1秒に何度も同じ画素をまたいで、明滅の検査で区画の 2割が数えられた。いまは5本を扇に
         開いて置き、扇ごとゆっくり首を振る（1つの画素をまたぐのは 1秒に2本ほど）。1本ずつ ±0.2 rad で振ると明滅は
-        もっと減るが、滞在の動き（城の段7 比）が 1.96倍 → 0.86倍に落ちた。扇ごと ±0.6 rad で 1.3倍ほどに戻る"""
+        もっと減るが、滞在の動き（城の段7 比）が 1.96倍 → 0.86倍に落ちた。扇ごと ±0.6 rad で 1.5倍に戻る。
+        輪の継ぎ目は扇が振り切って止まる所に置く（いちばん速い所に置くと、焼いた継ぎ目の差が中のコマ送りの差を超える）"""
         if k <= 0.003:
             return
         if not hasattr(self, "_rg"):
@@ -613,7 +614,7 @@ class Scene(Stage):
         ang = np.arctan2(dx, np.maximum(dy, 1e-3))
         dist = np.hypot(dx, dy)
         out = np.zeros((ys.shape[0], xs.shape[1], 3), np.float32)
-        sway = RAY_SWAY * math.sin(2 * math.pi * c.ph)
+        sway = RAY_SWAY * math.cos(2 * math.pi * c.ph)
         for cen, wdt in RAYS:
             a0 = cen + sway
             beam = np.exp(-((ang - a0) / wdt) ** 2) * np.clip(dist / 80, 0, 1) * np.exp(-dist / 700) * (dy > 0)
