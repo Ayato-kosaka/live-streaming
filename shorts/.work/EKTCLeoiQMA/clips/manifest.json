@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "EKTCLeoiQMA__clips",
+ "mode": "clips",
+ "dest": "EKTCLeoiQMA/clips",
+ "video": "EKTCLeoiQMA",
+ "channel": null,
+ "request": "shorts/requests/shortsB-EKTCLeoiQMA-202612021952-p1.json",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1396,
+  "tar_gz": 1134,
+  "encrypted": 1136
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1136,
+   "sha256": "5582ea8e61c37e3817b0bf4b4eb1812a0bbaa071ff861b827b0232485658c5da"
+  }
+ ],
+ "hmac_sha256": "1ff2b40f904f9c69548e7e5c6b53443731fa7ff8ba7585c7daed69f048eb5e2d",
+ "pubkey_sha256": "d75569f119d2376d844ef848dbae4db5c7486a0d562ef8ce0ef28ae7a7e6e915",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/46956941959",
+ "created_at": "2026-12-02T21:10:58+00:00"
+}
