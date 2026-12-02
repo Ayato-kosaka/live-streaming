@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { API_BASE } from "@/lib/api";
 import { withRead } from "@/lib/auth";
 import { loadState, reloadState } from "@/lib/liveStats";
+import { isTipEffect, type TipEffectId } from "@/content/tip";
 import { tipLimitsOf, type TipLimits } from "./yen";
 
 /**
@@ -72,6 +73,8 @@ export async function postTipCheckout(
   message: string,
   attempt: string,
   token: string,
+  /** 配信に出る演出（`TipFxPick` の `fxFor`）。その額で選べるものが無ければ `null` */
+  effect: TipEffectId | null = null,
 ): Promise<CheckoutResult> {
   let res: Response;
   try {
@@ -79,9 +82,11 @@ export async function postTipCheckout(
       fetch(`${API_BASE}/tip/checkout`, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-        /* **送るのは額とメッセージと合言葉の3つだけ。** 名前もチャンネルも送らない——口が本人の書類から引く
-           （`docs/island-api.md` 13章「名前は送らせない」）。合言葉が同じなら、口は同じ支払いの画面を返す */
-        body: JSON.stringify({ yen, message, attempt }),
+        /* **送るのは額とメッセージと演出と合言葉の4つだけ。** 名前もチャンネルも送らない——口が本人の書類から引く
+           （`docs/island-api.md` 13章「名前は送らせない」）。合言葉が同じなら、口は同じ支払いの画面を返す。
+           演出は**その額で選べるものがあるときだけ**入れる（いちばん下の段は選べるものが無いので、欄ごと送らない。
+           選べない id は口が 400 `bad effect` で断る。決定の記録 0039） */
+        body: JSON.stringify({ yen, message, ...(effect ? { effect } : {}), attempt }),
       }),
     );
   } catch {
@@ -148,19 +153,21 @@ export function makeGate(): Gate {
 }
 
 /**
- * 打ちかけの額とメッセージ。**読み直し・ログインの行き来・支払いの画面への行き来**で、打ち直させないため。
+ * 打ちかけの額とメッセージと、自分で選んだ演出。**読み直し・ログインの行き来・支払いの画面への行き来**で、打ち直させないため。
  * 打つたびに置き、**届いたと口が答えたときだけ**捨てる（`TipBack`）。
  * この端末のこのタブだけの控え（sessionStorage）。**メッセージは端末の外に出さない**（ログにも口にも、払うときのほかは送らない）。
  * 置けない端末では、打ち直すだけ。
  */
 const DRAFT = "ayato-island-tip-draft";
 
-export type Draft = { yen: string; message: string };
+/** `effect` は**自分で選んだ**演出だけ（選んでいなければ無い。額の既定は控えない。額が変われば既定も変わるので） */
+export type Draft = { yen: string; message: string; effect?: TipEffectId | null };
 
 export function readDraft(): Draft | null {
   try {
     const v = JSON.parse(sessionStorage.getItem(DRAFT) || "null");
-    return v && typeof v.yen === "string" && typeof v.message === "string" ? { yen: v.yen, message: v.message } : null;
+    if (!(v && typeof v.yen === "string" && typeof v.message === "string")) return null;
+    return { yen: v.yen, message: v.message, effect: isTipEffect(v.effect) ? v.effect : null };
   } catch {
     return null;
   }

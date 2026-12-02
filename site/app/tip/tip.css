@@ -194,6 +194,115 @@
   color: var(--ink);
 }
 
+/* --- 配信に出る演出（決定の記録 0038・0039。#1481。`components/tip/TipFxPick.tsx`）---
+   10個を全部並べる。その額で選べるものは押せるので厚み6px（額のボタンと同じ）、まだ選べないものは薄く平ら（3-3。
+   並びに押せないマスが混ざるので、押せるマスには1枚ずつ厚みを付ける）。選んだものは額のボタンと同じく沈んで印が付く。
+   上の画面だけが手本の動画で動く（並びの絵は静止画）。画面の地は手本の地と同じ夜の色（手本が読み込まれる前も同じ色） */
+.tip-fx { --fx-night: #251c38; margin: var(--sp-3) 0 var(--sp-1); }
+.panel .tip-fx-head {
+  max-width: none;
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-note);
+  font-weight: 900;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.tip-fx-stage {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin: 0 0 var(--sp-3);
+  min-width: 0;
+}
+.tip-fx-screen {
+  flex: none;
+  width: 132px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: var(--bw-2) solid var(--frame-dark);
+  border-radius: var(--r-1);
+  background: var(--fx-night);
+}
+.tip-fx-screen > video,
+.tip-fx-screen > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.panel .tip-fx-now {
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--fs-h3);
+  font-weight: 900;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.tip-fx-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+  gap: var(--sp-2);
+  padding-bottom: var(--pop-d4);
+}
+.tip-fx-tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  min-height: 56px;
+  padding: 6px var(--sp-2);
+  border: var(--bw-2) solid var(--frame-dark);
+  border-radius: var(--r-1);
+  background: linear-gradient(var(--paper), var(--paper-2));
+  color: var(--ink);
+  text-align: left;
+  box-shadow: 0 var(--pop-d4) 0 var(--frame-dark);
+  transition: transform 0.13s ease, box-shadow 0.13s ease;
+}
+.tip-fx-tile img {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  background: var(--fx-night);
+  object-fit: cover;
+}
+.tip-fx-name {
+  display: grid;
+  min-width: 0;
+  font-size: var(--fs-note);
+  font-weight: 900;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.tip-fx-from {
+  font-size: var(--fs-min);
+  font-weight: 700;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.tip-fx-tile:not(:disabled):active { transform: translateY(var(--pop-d4)); box-shadow: none; }
+/* いま選ばれているもの。**沈んだまま＋右上の印**で言う（色だけで言わない。額のボタンと同じ） */
+.tip-fx-tile[aria-pressed="true"] {
+  transform: translateY(var(--pop-d4));
+  box-shadow: none;
+  background: color-mix(in srgb, var(--marker) 55%, var(--paper));
+  border-color: var(--ink);
+}
+.tip-fx-on { position: absolute; top: 4px; right: 6px; color: var(--ink); }
+/* まだ選べないもの。平らで薄い（押せないものに厚みを付けない） */
+.tip-fx-tile:disabled {
+  box-shadow: none;
+  border-color: var(--frame);
+  background: var(--paper);
+  opacity: 0.55;
+  cursor: default;
+}
+.tip-fx-tile:disabled img { filter: grayscale(0.7); }
+
 /* --- メッセージ --- */
 .tip-msg { display: block; min-height: 7.5em; }
 .tip-left {
