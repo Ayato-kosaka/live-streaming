@@ -83,6 +83,8 @@ SWINGS = ((1.42, ((360.0, 1120.0),)), (2.62, ((175.0, 1000.0), (545.0, 1000.0)))
 SWING_LEN = 0.42
 STAY_CAST = (0.7, 1.95)                 # 滞在の輪の中で杖の星から光を飛ばす秒（はじけ終わるのが輪の終わり 3.0 をまたがないように）
 ROLL = (1.5, 2.6)
+# 明滅の検査（flash_check.py、#1501）の線の内に入れるための、動きのぶれ（2026-12-02）
+SHUTTER, BLUR_PX, BLUR_MAX = 2.0, 4.0, 48      # あやとと雲のぶれ: 2コマぶんに動いた道を 4px おきに描く（最大 48枚）
 
 # ---- お菓子の世界（奥行き d・横 lat・高さ（奥行き 1 での px）・立ち上がる秒）
 # ケインと兵隊さんは、じゅうたんの両の縁に1列に並ぶ（兵隊さんはケインの列の2か所に立つ衛兵）
@@ -104,6 +106,11 @@ RIBBONS = (((-60.0, 250.0), (250.0, 120.0), (40.0, 520.0), (300.0, 660.0), 40.0,
 # ---- 花火（1秒ごとに1発。3か所を順に。滞在の輪で3発）
 FW_SPOTS = ((115.0, 440.0, GOLD * 1.1 + WHITE * 0.2), (605.0, 410.0, PINK * 0.9 + WHITE * 0.4),
             (360.0, 560.0, WHITE * 0.7 + GOLD * 0.5))
+
+
+def descend_top(T):
+    """登場で降りてくるあやとの上の端"""
+    return lerp(-700.0, TOP_BIG, back_out(ramp(T, *DESCEND), 1.2))
 
 
 def bez(P, s):
@@ -201,7 +208,7 @@ class Scene(Stage):
         if c.clip == "intro":
             if T < DESCEND[0]:
                 return None
-            top_b = lerp(-700.0, TOP_BIG, back_out(ramp(T, *DESCEND), 1.2))
+            top_b = descend_top(T)
             r = ease(ramp(T, *RETREAT))
             swing = any(t0 <= T < t0 + SWING_LEN for t0, _ in SWINGS)
         else:
@@ -221,6 +228,44 @@ class Scene(Stage):
             top, cy = top - up_, cy - up_
         return dict(art=self.sw if swing else self.up, x=360.0, top=top, A=A, rot=rot, cw=cw, ch=ch, cy=cy,
                     clip=cy + CLIP_IN * ch, swing=swing)
+
+    def put_hero(self, hp, heroc, cloudc, hk):
+        """あやと（主役の層）と雲（手前の層）を1回描く"""
+        x, A = hp["x"], hp["A"]
+        ay = (hp["clip"] - hp["top"]) / A
+        sprite(heroc, hp["art"], x, hp["clip"], A, anchor=(0.5, ay), rot=hp["rot"], k=hk, rim=0.45, light_dir=(-0.3, -1.0),
+               clip_below=hp["clip"])
+        sprite(cloudc, self.cloud, x, hp["cy"], hp["ch"], anchor=(0.5, 0.0), sx=(hp["cw"] / hp["ch"]) / (self.cloud.w / self.cloud.h),
+               k=hk, rim=0.25, light_dir=(-0.3, -1.0))
+
+    def hero_blurred(self, c, hp, heroc, cloudc, hk):
+        """あやとと雲を、SHUTTER コマのあいだに動いた道に沿って何枚も描いて平均する（速いほど長くぶれる。段4 と同じ）。
+        ぶれが無いと、寄りで大きく写した王子の黒と金の柄が、降りてくる・退くあいだに1秒に何度も画素をまたいで、
+        明滅の検査で箱の 3割が数えられた。ゆっくりのとき（滞在のゆれ）は1枚のまま（前と同じ絵）"""
+        n = 1
+        if c.clip != "stay":
+            p0 = self.hero(self.ctx(c.clip, c.i - SHUTTER / 2)) or hp
+            p1 = self.hero(self.ctx(c.clip, c.i + SHUTTER / 2)) or hp
+            d = max(abs(p1[k] - p0[k]) for k in ("top", "A", "cy", "ch", "clip"))
+            d = max(d, abs(p1["cw"] - p0["cw"]) / 2, abs(p1["rot"] - p0["rot"]) * hp["A"] * 0.0175)
+            n = int(np.clip(math.ceil(d / BLUR_PX), 1, BLUR_MAX))
+        if n == 1:
+            self.put_hero(hp, heroc, cloudc, hk)
+            return
+        acc_h, acc_c = Canvas(), Canvas()
+        for j in range(n):
+            p = self.hero(self.ctx(c.clip, c.i + ((j + 0.5) / n - 0.5) * SHUTTER))
+            if p is None:
+                continue
+            sh, sc = Canvas(), Canvas()
+            self.put_hero(p, sh, sc, hk)
+            for acc, sub in ((acc_h, sh), (acc_c, sc)):
+                acc.P += sub.P
+                acc.A += sub.A
+                acc.L += sub.L
+        for cv, acc in ((heroc, acc_h), (cloudc, acc_c)):
+            cv.over(acc.P / n, acc.A / n)
+            cv.L += acc.L / n
 
     def star_at(self, hp, swing=None):
         swing = hp["swing"] if swing is None else swing
@@ -329,11 +374,7 @@ class Scene(Stage):
         cloudc = Canvas()
         if hp is not None:
             x, A = hp["x"], hp["A"]
-            ay = (hp["clip"] - hp["top"]) / A
-            sprite(heroc, hp["art"], x, hp["clip"], A, anchor=(0.5, ay), rot=hp["rot"], k=hk, rim=0.45, light_dir=(-0.3, -1.0),
-                   clip_below=hp["clip"])
-            sprite(cloudc, self.cloud, x, hp["cy"], hp["ch"], anchor=(0.5, 0.0), sx=(hp["cw"] / hp["ch"]) / (self.cloud.w / self.cloud.h),
-                   k=hk, rim=0.25, light_dir=(-0.3, -1.0))
+            self.hero_blurred(c, hp, heroc, cloudc, hk)
             sx_, sy_ = self.star_at(hp)
             z = A / A_REST
             self.cloud_fluff(c, back, x, hp["cy"] + hp["ch"] * 0.8, hp["cw"], z, hk)
@@ -356,7 +397,7 @@ class Scene(Stage):
             if intro and T < DESCEND[1] + 0.2:
                 # 降りてくる雲のうしろの、ピンクと金のきらきらの尾
                 tau = np.linspace(0, 0.45, 200)
-                ty = np.array([lerp(-700.0, TOP_BIG, back_out(ramp(T - tt, *DESCEND), 1.2)) for tt in tau]) + A * 0.95
+                ty = np.array([descend_top(T - tt) for tt in tau]) + A * 0.95
                 fade = (1 - tau / 0.45) ** 1.3 * (T - tau > DESCEND[0])
                 for side in (-1, 1):
                     trail(self.kit, back, sp_b, x + side * hp["cw"] * 0.3 + 0 * ty, ty, fade, 0.8 * (1 - ramp(T, 0.8, 1.05)),
