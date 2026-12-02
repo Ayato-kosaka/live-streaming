@@ -2,7 +2,7 @@
  "format": "shorts-ingest/1",
  "key": "render__night-p1-d1",
  "mode": "render",
- "dest": "render/night-p1-d1/inbox",
+ "dest": "render/night-p1-d1",
  "video": null,
  "channel": null,
  "request": "shorts/render/night-p1-d1.json",
@@ -11,24 +11,24 @@
   "render": "ok"
  },
  "counts": {
-  "files": 1
+  "files": 2
  },
  "bytes": {
-  "plain": 17102,
-  "tar_gz": 6532,
-  "encrypted": 6544
+  "plain": 30941,
+  "tar_gz": 7903,
+  "encrypted": 7904
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 6544,
-   "sha256": "091339c4115c77b828f289fdd1c3ceebf0c7433d377027cc5d62ffae44152ca7"
+   "bytes": 7904,
+   "sha256": "362343e94ae7e7cc83d9b98deb518ba48c7907715d9916a34b68fa800f07bd57"
   }
  ],
- "hmac_sha256": "a9e51944de6f1722b5b87e22af995ceca1bb2f90cf0443d298d7c0debfaf037c",
+ "hmac_sha256": "5d2f50eba77a8ff259ba3fd0d7a82280f99784c7d400a50702b4de2950b6fe16",
  "pubkey_sha256": "d75569f119d2376d844ef848dbae4db5c7486a0d562ef8ce0ef28ae7a7e6e915",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
  "run": null,
- "created_at": "2026-12-02T20:45:59+00:00",
+ "created_at": "2026-12-02T20:53:19+00:00",
  "nonce": "20c496c09ed726105f33f82c"
 }
