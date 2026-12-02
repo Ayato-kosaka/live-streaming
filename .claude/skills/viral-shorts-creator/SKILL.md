@@ -66,6 +66,8 @@ master からは `workflow_dispatch` でも回せる。
 配信チャットは BigQuery（`youtube_chat.chat_messages`、配信開始 `videos.actual_start_time` からの秒）。**出来事の 15〜35秒あと**に付く。
 視聴者さんの名前はチャットから読まない・どこにも書かない。
 
+**週の共有アルバムに無い画は、まず登録済みのあやと島カードから探す**（あやと 2026-12-02 #1551）。一覧は誰でも読める `GET https://live-streaming-d3cac.web.app/island-api/nordic/photos`（日ごと。メモの無い日は `site/content/stays.ts` と `streams/` の議事録で居た所を当て、画を見て確かめる）。カードにも無ければ、その画だけ送ってもらうよう回の issue に1行書く。
+
 ## 3. 見どころ（いちばん大事な段）
 
 `references/highlight_rubric.md` に従う。要点だけ:

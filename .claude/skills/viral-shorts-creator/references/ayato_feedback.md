@@ -1677,3 +1677,4 @@ issue を立てる。帳面はどの枝にあっても数える（作業枝に�
 - https://github.com/Ayato-kosaka/live-streaming/issues/1450#issuecomment-7216431774（国民の館の回: 12/2 に予約した vxy-p5-v6 を、行の言葉と関係の無い画を替えた vxy-p5-v7 に「かえて」）
 - https://github.com/Ayato-kosaka/live-streaming/issues/1467#issuecomment-7246512041（④〜⑦を、感情の印をつけた版 hotwine-d-v6emo・rom-p5-v10・vxy-p5-v8・yld-p5-v5b に「かえて」。予約の時刻は変えない）
 - https://github.com/Ayato-kosaka/live-streaming/issues/1448#issuecomment-7191714724（聖ソフィア教会の回: いまの版（ago-a-v5）を「2026/11/29」に出す。時刻の指定は無いので 21:30 JST）
+- https://github.com/Ayato-kosaka/live-streaming/issues/1551#issuecomment-7352366435（素材: 週の共有アルバムに無い画（オンフルール・ザッハトルテ・猫）は、登録済みのあやと島カードから探してよい。無ければその画だけ別に送ってもらう。チャットの書き置き）
