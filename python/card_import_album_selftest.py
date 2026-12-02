@@ -19,6 +19,8 @@
 | 6 | 目録は約束の欄だけ（位置・元の名前・URL を入れない）。候補になった写真に印 |
 | 7 | **リンクと画の URL が、ログ・返り値・目録のどこにも出ない** |
 | 8 | 落としたものは手元から消える（ランナーの一時の場所に残さない） |
+| 9 | 素材だけ（mode `footage`）: `/cards/import` に1枚も書かず、全部が素材の置き場と目録に入る |
+| 10 | 撮影の素材の ID に載せる（mode `footage-take`。`--take` でこれだけ）: 作業用に音の流れが無い・名指した1本だけ音を残した窓がある・上げるのは `footage/<中身の sha256>` だけ・台帳の行は公開の欄だけで置き場の道が出ない・写真の位置（EXIF）を落とす・手元に残さない・音が残る組なら止まる |
 
 ## わざと壊して落ちるところまで見る
 
@@ -31,6 +33,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import shutil
 import sys
 import tempfile
 import types
@@ -221,6 +224,48 @@ def legs(album) -> None:
 
     print("# 5〜8 通し（album_core）")
     run_core(album)
+    print("# 9 素材だけ（footage）")
+    run_footage(album)
+
+
+def run_footage(album) -> None:
+    """ショートの原稿に貼られたリンクは、カードの週の流れに混ぜない（#1554）。"""
+    entries, files = fixture()
+    put: dict = {}
+    uploads: list = []
+    store = Store()
+    with tempfile.TemporaryDirectory() as td:
+        work = Path(td)
+        logbuf = io.StringIO()
+        real_log = cia.log
+        cia.log = lambda m: logbuf.write(m + "\n")
+        import card_import as pkg
+        sys.modules["card_import.album"] = album
+        pkg.album = album
+        try:
+            with contextlib.redirect_stdout(logbuf):
+                r = cia.album_core(
+                    "2026-12-02-nightlife-club", LINK, get=fake_get(entries, files, []), store=store,
+                    upload=lambda s, c, t: uploads.append(s) or True,
+                    put_footage=lambda o, p, ct: put.__setitem__(o, (p.read_bytes(), ct)),
+                    embedder=Clip(), work=work, existing_photos=[], cards=False)
+        finally:
+            cia.log = real_log
+            sys.modules["card_import.album"] = album_mod
+            pkg.album = album_mod
+        left = [p for p in (work / "media").rglob("*") if p.is_file()]
+    cat = r["catalog"]
+    check("素材だけ: /cards/import に1枚も書かない", not store.docs and not uploads and r["ingest"] is None,
+          f"書いた {len(store.docs)}・置いた {len(uploads)}")
+    check("素材だけ: 全部が素材の置き場と目録に入る", len(put) == len(entries) == len(cat["items"])
+          and all(o.startswith("uploads/2026-12-02-nightlife-club/") for o in put))
+    check("素材だけ: 候補の印が付かない", not any(e.get("card") for e in cat["items"]))
+    check("素材だけ: 一覧画を作り、手元に残さない", bool(r["sheets"]) and not left)
+    blob = json.dumps({k: v for k, v in r.items() if k != "sheets"}, ensure_ascii=False) + footage.markdown(cat)
+    check("素材だけ: リンクと画の URL が返り値・目録・ログに出ない",
+          not any(b in blob or b in logbuf.getvalue() for b in SECRET_BITS))
+    check("素材だけ: summary が数えていない欄を0と書かない",
+          "写真で数えたもの" not in cia.album_summary("2026-12-02-nightlife-club", r))
 
 
 def run_core(album) -> None:
@@ -326,9 +371,108 @@ def load_broken(text: str):
     return m
 
 
+def run_take() -> None:
+    """footage-take の芯（card_import/take.py）を、ffmpeg で作った小さな動画と写真で回す（GCS は偽物）。"""
+    import hashlib
+    import subprocess
+    from card_import import take
+
+    print("# 10 撮影の素材の ID に載せる（footage-take）")
+    batch = "2026-12-02-nightlife-test"
+    with tempfile.TemporaryDirectory() as td:
+        d = Path(td)
+        src = {}
+        # 音つき・30コマ・h264（写すだけの道）と、音つき・25コマ・mpeg4（符号化し直す道）
+        for name, args in (("a.mov", ["-f", "lavfi", "-i", "testsrc2=s=720x1280:r=30:d=2", "-f", "lavfi", "-i",
+                                      "sine=f=440:d=2", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac"]),
+                           ("b.mov", ["-f", "lavfi", "-i", "testsrc2=s=320x568:r=25:d=2", "-f", "lavfi", "-i",
+                                      "sine=f=220:d=2", "-c:v", "mpeg4", "-c:a", "aac"])):
+            subprocess.run(["ffmpeg", "-v", "error", "-y", *args, "-shortest", "-metadata",
+                            "location=+44.4268+026.1025/", str(d / name)], check=True)
+            src[name] = (d / name).read_bytes()
+        im = Image.new("RGB", (400, 300), (200, 120, 40))
+        ex = Image.Exif()
+        ex[0x8825] = {1: "N", 2: (44.0, 25.0, 0.0)}
+        im.save(d / "c.jpg", "JPEG", exif=ex)
+        src["c.jpg"] = (d / "c.jpg").read_bytes()
+        shas = {k: hashlib.sha256(v).hexdigest() for k, v in src.items()}
+        bucket = {f"uploads/{batch}/{shas[k][:16]}{Path(k).suffix}": v for k, v in src.items()}
+        cat = {"batch": batch, "items": [
+            {"n": i, "kind": "photo" if k.endswith(".jpg") else "video", "sha": shas[k], "what": "人・店",
+             "takenAt": "2026-12-02T21:14:33+02:00", "object": f"uploads/{batch}/{shas[k][:16]}{Path(k).suffix}"}
+            for i, k in enumerate(sorted(src))]}
+        work = d / "work"
+        work.mkdir()
+        put: dict[str, bytes] = {}
+
+        def get_obj(o, path):
+            path.write_bytes(bucket[o])
+
+        r = take.take_core(cat, batch, get_obj=get_obj, put_obj=lambda n, p, ct: put.__setitem__(n, p.read_bytes()),
+                           has_obj=lambda n: n in put, work=work, audio={shas["a.mov"][:16]}, today="2026-12-02")
+
+        def probe(b: bytes) -> dict:
+            f = d / "probe.mp4"
+            f.write_bytes(b)
+            return take.ffprobe(f)
+        rows = {x["id"]: x for x in r["rows"]}
+        vids = [x for x in r["rows"] if x["kind"] == "video"]
+        check("載せる: 目録の全部が ID になる（ID は元の中身から決まる）",
+              set(rows) == {take.take_id(h) for h in shas.values()}, f"{sorted(rows)}")
+        check("載せる: 作業用の動画に音の流れが無い",
+              len(vids) == 2 and all(not any(s["codec_type"] == "audio" for s in probe(put["footage/" + x["sha256"]])["streams"])
+                                     for x in vids))
+        check("載せる: 作業用は 30コマ/秒・付け札（位置）なし",
+              all(probe(put["footage/" + x["sha256"]])["streams"][0]["r_frame_rate"] == "30/1"
+                  and "location" not in json.dumps(probe(put["footage/" + x["sha256"]])["format"].get("tags", {}))
+                  for x in vids))
+        w = r["windows"]
+        check("載せる: 名指した1本だけ、音を残した窓がある",
+              len(w) == 1 and w[0]["id"] == take.take_id(shas["a.mov"])
+              and sum(s["codec_type"] == "audio" for s in probe(put["footage/" + w[0]["sha256"]])["streams"]) == 1)
+        check("載せる: 上げるのは footage/<中身の sha256> だけ",
+              all(n.startswith("footage/") and hashlib.sha256(b).hexdigest() == n[8:] for n, b in put.items()))
+        blob = json.dumps(r, ensure_ascii=False)
+        check("載せる: 台帳の行は公開の欄だけ・置き場の道も元の sha も出ない",
+              all(set(x) <= set(take.PUBLIC_KEYS) for x in r["rows"]) and "uploads/" not in blob
+              and not any(h in blob for h in shas.values()))
+        ph = next(x for x in r["rows"] if x["kind"] == "photo")
+        with Image.open(io.BytesIO(put["footage/" + ph["sha256"]])) as pim:
+            check("載せる: 写真の位置（EXIF）を落とす", 0x8825 not in pim.getexif())
+        check("載せる: 日本時間に直す", ph["taken_jst"] == "2026-12-03 04:14:33" and ph["tz"] == "+0200")
+        check("載せる: 手元（ランナーの一時の場所）に残さない", not any(work.iterdir()))
+        # 音が残る組で作業用を作ったら、置かずに止まるか
+        real = take.STRIP
+        take.STRIP = ["-map", "0"]
+        put.clear()
+        try:
+            take.take_core(cat, batch, get_obj=get_obj, put_obj=lambda n, p, ct: put.__setitem__(n, p.read_bytes()),
+                           has_obj=lambda n: n in put, work=work, audio=set(), today="2026-12-02")
+            stopped = False
+        except take.TakeError:
+            stopped = True
+        finally:
+            take.STRIP = real
+        check("載せる: 作業用に音が残る組なら止まり、その1本を置かない",
+              stopped and not any(n == "footage/" + x["sha256"] for n in put for x in vids))
+
+
 def main() -> int:
     global ok, bad
+    have_ff = shutil.which("ffmpeg") is not None and shutil.which("ffprobe") is not None
+    if "--take" in sys.argv[1:]:
+        if not have_ff:
+            print("✕ 回せない: ffmpeg・ffprobe が無い（footage-take の前に入れる）")
+            return 2
+        run_take()
+        print(f"\n通った {ok}件 / 落ちた {bad}件")
+        return 1 if bad or not ok else 0
     legs(album_mod)
+    if have_ff:
+        run_take()
+    else:
+        # 見張りをまとめて回す箱には ffmpeg が無い。10 は card_import.yml の footage-take が --take で回す
+        print("# 10 撮影の素材の ID に載せる（footage-take）: ffmpeg が無いので飛ばす（footage-take の前に --take で回る）")
     print("\n# 対照（壊した写しで回して、狙った行が赤くなるか）")
     src = (HERE / "card_import" / "album.py").read_text(encoding="utf-8")
     for what, frm, to, want in BREAKS:

@@ -205,6 +205,8 @@ manifest.json
 | `url` | 受け取り口への署名付き PUT URL（1時間）を1本作り、依頼の公開鍵で包んで作業枝 `shorts/.work/cardimport/<nonce>/` に置く（`tools/shorts/ingest/seal.py` の形） |
 | `url-link` | 同じことを、共有リンク1行の受け取り口（`<batch>.link`）に |
 | `album` | 受け取り口のリンクを読み（`::add-mask::` で伏せる）、写真と動画を落とす。写真は `scan` → `select`（認識合わせなし）→ `pack` → `ingest` と同じ検めと状態の決まりで候補にする。全部を素材の置き場に置き、目録（7章）を作業枝に平文で、一覧画を封をして置く。リンクを消す |
+| `footage` | `album` から候補づくりを抜いたもの。落として、全部を素材の置き場に置き、目録と一覧画を `album` と同じ形で返す。**`/cards/import` には1枚も書かない**（7章の「素材だけの回」） |
+| `footage-take` | `footage` の目録の素材を、撮影の素材の ID に載せる（音なしの作業用を `footage/<sha256>` へ・台帳の行を作業枝の `shorts/footage/<回>.take.json` へ。名指した素材だけ音を残した窓も。7章） |
 | `ingest` | tar を開いて検める（ふつうのファイルだけ・名前は `manifest.json` `<sha>.webp` `<sha>.t.webp` だけ・中身が webp・大きさ・day が日付・kind・位置や名前の欄が無い・manifest と tar の写真が一致）。1つでも外れたら回ごと断って何も書かない。通れば本体と一覧用を Functions に置かせ、状態の決まりに沿って Firestore に書き、tar を消す。置けなかった1枚があれば tar を残して赤く終わる |
 | `labels` | `{sha: "yes"\|"no"\|"excluded"}` を job summary に出す（`batch` を空にすれば全部の回） |
 | `status` | 回ごとの範囲・選んだ数・状態の内訳を job summary に表で出す |
@@ -308,4 +310,17 @@ curl --fail -T batch.tar "$(python3 python/card_import_url.py --batch 2026-11-14
 | `card` | カードの候補になった写真に `候補` |
 
 **位置・元のファイル名・URL・リンクは入れない。**
+
+### 素材だけの回（ショートの原稿に貼られたリンク）
+
+ショートの原稿の issue にあやとが貼った共有リンク（場面ごとの素材。古い旅の写真が多い）は、
+**素材だけ**にする（mode `footage`）。カードの候補にすると、古い旅の写真が `/cards/import` の週の流れに混ざるため（[`adr/0041`](./adr/0041-footage-only-share-links.md)）。
+回の名前は `<日付>-<企画>[-<場面>]`（例 `2026-12-02-nightlife-club`）。目録と一覧画は `album` と同じ形・同じ置き場:
+
+```bash
+python3 python/card_import_album.py --footage-only --batch 2026-12-02-zekkei \
+    --link-file <スクラッチパッド>/zekkei.link --out <スクラッチパッド>/zekkei
+```
+
+書き出しで使うときは、目録の素材を**撮影の素材の ID に載せる**（mode `footage-take`。`python3 tools/shorts/footage/footage.py take --batch <回> [--audio <置き場の頭16字>]`）。Actions が1本ずつ落として音なしの作業用（`footage.py` の pull と同じ組）を私有の置き場 `footage/<sha256>` に置き、台帳（`shorts/footage/index.json`）の行を返す。作業箱には何も落とさない。音を残すのは名指した素材だけで、音つきの窓（`index.json` つき mp4）として渡す。（[`adr/0042`](./adr/0042-footage-take.md)）
 

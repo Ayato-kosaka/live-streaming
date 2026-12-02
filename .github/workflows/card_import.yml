@@ -13,6 +13,13 @@ name: 写真の取り込み
 #            Takeout と同じく数えて選んで候補にし、全部をショートの素材の置き場（`uploads/<回>/`・30日）に置く。
 #            目録は作業枝に平文、一覧画は封をして置く。作業箱からは `python3 python/card_import_album.py`（#1551）
 #            **リンクはログに出さない**（受け取り口から読み、`::add-mask::` で伏せる）。CLIP はランナーの CPU で回す
+# - footage … album から候補づくりを抜いたもの。ショートの素材の置き場と目録だけで、/cards/import に書かない
+#            （ショートの原稿に貼られた共有リンク。古い旅の写真をカードの週の流れに混ぜない）。
+#            作業箱からは `python3 python/card_import_album.py --footage-only`
+# - footage-take … footage の目録（作業枝の shorts/footage/<回>.json）の素材を、撮影の素材の ID に載せる。
+#            1本ずつ落として音なしの作業用（tools/shorts/footage/footage.py の pull と同じ組）と一覧の絵を作り、
+#            私有の置き場 footage/<sha256> へ上げて消す。台帳の行は作業枝の <回>.take.json。audio に名指した
+#            素材だけ音を残した窓も作る。作業箱からは `python3 tools/shorts/footage/footage.py take --batch <回>`
 #
 # **なぜ暗号化か。** このリポジトリは公開で、Actions のログも誰でも読める。URL は持っている人なら
 # 誰でも上げられる鍵なので、ログにも summary にも出さない（`shorts_preview.yml` と同じ形）。
@@ -25,20 +32,20 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "url / url-link / album / ingest / labels / status / register-dry / register"
+        description: "url / url-link / album / footage / footage-take / ingest / labels / status / register-dry / register"
         required: true
         type: choice
-        options: [url, url-link, album, ingest, labels, status, register-dry, register]
+        options: [url, url-link, album, footage, footage-take, ingest, labels, status, register-dry, register]
       batch:
         description: "取り込みの名前（英数字と . _ -。url / ingest は必須・labels は空なら全部）"
         required: false
         default: ""
       pubkey:
-        description: "url / url-link / album のとき: 結果を包む RSA 公開鍵（PEM。改行が空白に化けてもよい）"
+        description: "url / url-link / album / footage のとき: 結果を包む RSA 公開鍵（PEM。改行が空白に化けてもよい）"
         required: false
         default: ""
       nonce:
-        description: "url / url-link / album のとき: 作業箱が作った乱数（結果の置き場の名前になる）"
+        description: "url / url-link / album / footage / footage-take のとき: 作業箱が作った乱数（結果の置き場の名前になる）"
         required: false
         default: ""
       expect:
@@ -46,9 +53,13 @@ on:
         required: false
         default: ""
       branch:
-        description: "url / url-link / album のとき: 結果を置く枝（claude/ で始まる）"
+        description: "url / url-link / album / footage / footage-take のとき: 結果を置く枝（claude/ で始まる）"
         required: false
         default: "claude/card-import-inbox"
+      audio:
+        description: "footage-take のとき: 音を残した窓も作る素材（目録の置き場の頭16字を , でつなぐ・all）。空なら作らない"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -88,8 +99,24 @@ jobs:
           python3 -m pip install --quiet -r python/requirements.txt
           python3 -m pip install --quiet "google-cloud-storage==3.17.1"
 
+      - name: footage-take の道具を入れる（ffmpeg・HEIC）
+        if: inputs.mode == 'footage-take'
+        # album と同じ 20分。apt の鏡が遅い日に 10分で切れたことがある（2026-12-02 zekkei）。
+        # 待ちっぱなしにせず、切れたら取り直す
+        timeout-minutes: 20
+        run: |
+          python3 -m pip install --quiet pillow pillow-heif
+          APT="-o Acquire::Retries=5 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30"
+          sudo apt-get $APT update -q >/dev/null && sudo apt-get $APT install -y -q ffmpeg >/dev/null
+          ffprobe -version | head -1
+
+      - name: footage-take の約束を偽物で先に回す（作業用に音が残らない・窓だけ音がある・公開の欄だけ）
+        if: inputs.mode == 'footage-take'
+        run: python3 python/card_import_album_selftest.py
+
       - name: album の道具を入れる（CLIP・HEIC・ffmpeg）
-        if: inputs.mode == 'album'
+        # footage も目録の「何が写っているか」に CLIP を使う
+        if: inputs.mode == 'album' || inputs.mode == 'footage'
         # torch は CPU 版（既定の wheel は CUDA の部品で数GB）。python/card_import/setup.sh と同じ組
         timeout-minutes: 20
         run: |
@@ -121,6 +148,7 @@ jobs:
           IN_NONCE: ${{ inputs.nonce }}
           IN_BRANCH: ${{ inputs.branch }}
           IN_EXPECT: ${{ inputs.expect }}
+          IN_AUDIO: ${{ inputs.audio }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: python3 python/card_import_actions.py
 
