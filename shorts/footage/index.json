@@ -150,6 +150,522 @@
    "added": "2026-12-03"
   },
   {
+   "id": "f0fd745b4a",
+   "kind": "video",
+   "taken_utc": "2025-03-04T10:45:19+00:00",
+   "taken_local": "2025-03-04 11:45:19",
+   "tz": "+0100",
+   "taken_jst": "2025-03-04 19:45:19",
+   "seconds": 6.867,
+   "w": 1080,
+   "h": 1920,
+   "desc": "教会・歴史的な建物・街並み",
+   "sha256": "57916a047ebc2b5e4d253515157404a8b0c9ddfaa097c6ee59e773a31d97d39a",
+   "bytes": 6460288,
+   "ext": ".mp4",
+   "sheet": "3c3bd37ffa2b930b957e3304f6d9aec1c2c7f785d5a3de40a45e47ec5bbc8ad7",
+   "stream": {
+    "video": null,
+    "note": "配信の外（NWVWtIVn-pg の終わりから 2:17:49 後・Lmk2lp9iFQ8 の始まりの 22:24:41 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "fefa067963",
+   "kind": "photo",
+   "taken_utc": "2025-03-04T13:18:01+00:00",
+   "taken_local": "2025-03-04 14:18:01",
+   "tz": "+0100",
+   "taken_jst": "2025-03-04 22:18:01",
+   "seconds": 0,
+   "w": 1080,
+   "h": 1440,
+   "desc": "教会・歴史的な建物",
+   "sha256": "8e2692e5be97f3176e4be0ce89fc240fe8d3bdd3b94c4d5c91ba9a71e5cd8c3f",
+   "bytes": 407624,
+   "ext": ".jpg",
+   "sheet": "8e2692e5be97f3176e4be0ce89fc240fe8d3bdd3b94c4d5c91ba9a71e5cd8c3f",
+   "stream": {
+    "video": null,
+    "note": "配信の外（NWVWtIVn-pg の終わりから 4:50:31 後・Lmk2lp9iFQ8 の始まりの 19:51:59 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "f1179018a2",
+   "kind": "photo",
+   "taken_utc": "2025-03-04T13:24:21+00:00",
+   "taken_local": "2025-03-04 14:24:21",
+   "tz": "+0100",
+   "taken_jst": "2025-03-04 22:24:21",
+   "seconds": 0,
+   "w": 1080,
+   "h": 1440,
+   "desc": "海・川・湖・街並み",
+   "sha256": "b3d0d37d00274c7a18d0fd4c2b247e3615484adcab83cf685fdbe3214ccd1812",
+   "bytes": 316665,
+   "ext": ".jpg",
+   "sheet": "b3d0d37d00274c7a18d0fd4c2b247e3615484adcab83cf685fdbe3214ccd1812",
+   "stream": {
+    "video": null,
+    "note": "配信の外（NWVWtIVn-pg の終わりから 4:56:51 後・Lmk2lp9iFQ8 の始まりの 19:45:39 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "ff64f42436",
+   "kind": "photo",
+   "taken_utc": "2025-03-04T13:26:47+00:00",
+   "taken_local": "2025-03-04 14:26:47",
+   "tz": "+0100",
+   "taken_jst": "2025-03-04 22:26:47",
+   "seconds": 0,
+   "w": 1080,
+   "h": 1920,
+   "desc": "街並み・海・川・湖",
+   "sha256": "815b4094a949a2ca57957c8806ae308d0005a779a024e3915177feb08298ef89",
+   "bytes": 516261,
+   "ext": ".jpg",
+   "sheet": "815b4094a949a2ca57957c8806ae308d0005a779a024e3915177feb08298ef89",
+   "stream": {
+    "video": null,
+    "note": "配信の外（NWVWtIVn-pg の終わりから 4:59:17 後・Lmk2lp9iFQ8 の始まりの 19:43:13 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "f7ee6c2576",
+   "kind": "photo",
+   "taken_utc": "2025-03-04T13:43:29+00:00",
+   "taken_local": "2025-03-04 14:43:29",
+   "tz": "+0100",
+   "taken_jst": "2025-03-04 22:43:29",
+   "seconds": 0,
+   "w": 1080,
+   "h": 1440,
+   "desc": "街並み",
+   "sha256": "81160690ac2d4aff7064f080f08d78ec6ffbbdf376e59a0265cc5b1657f8cb12",
+   "bytes": 489337,
+   "ext": ".jpg",
+   "sheet": "81160690ac2d4aff7064f080f08d78ec6ffbbdf376e59a0265cc5b1657f8cb12",
+   "stream": {
+    "video": null,
+    "note": "配信の外（NWVWtIVn-pg の終わりから 5:15:59 後・Lmk2lp9iFQ8 の始まりの 19:26:31 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "fe40565112",
+   "kind": "photo",
+   "taken_utc": "2025-03-04T13:52:36+00:00",
+   "taken_local": "2025-03-04 14:52:36",
+   "tz": "+0100",
+   "taken_jst": "2025-03-04 22:52:36",
+   "seconds": 0,
+   "w": 1080,
+   "h": 1440,
+   "desc": "街並み",
+   "sha256": "905d558dd961a5d889394c2ff7c8d52d6196095d464bbc3a71665e8959ca1ccd",
+   "bytes": 512344,
+   "ext": ".jpg",
+   "sheet": "905d558dd961a5d889394c2ff7c8d52d6196095d464bbc3a71665e8959ca1ccd",
+   "stream": {
+    "video": null,
+    "note": "配信の外（NWVWtIVn-pg の終わりから 5:25:06 後・Lmk2lp9iFQ8 の始まりの 19:17:24 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "f39de080f6",
+   "kind": "photo",
+   "taken_utc": "2025-03-04T21:08:48+00:00",
+   "taken_local": "2025-03-04 22:08:48",
+   "tz": "+0100",
+   "taken_jst": "2025-03-05 06:08:48",
+   "seconds": 0,
+   "w": 1080,
+   "h": 1440,
+   "desc": "夜の街・教会・歴史的な建物・イルミネーション",
+   "sha256": "8f5a268d4b6a3f2ff2fb0bf22f49e98069671fe6c5be051ea38db489dc44b911",
+   "bytes": 452851,
+   "ext": ".jpg",
+   "sheet": "8f5a268d4b6a3f2ff2fb0bf22f49e98069671fe6c5be051ea38db489dc44b911",
+   "stream": {
+    "video": null,
+    "note": "配信の外（NWVWtIVn-pg の終わりから 12:41:18 後・Lmk2lp9iFQ8 の始まりの 12:01:12 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "f008b48e91",
+   "kind": "photo",
+   "taken_utc": "2025-03-05T08:53:08+00:00",
+   "taken_local": "2025-03-05 09:53:08",
+   "tz": "+0100",
+   "taken_jst": "2025-03-05 17:53:08",
+   "seconds": 0,
+   "w": 1080,
+   "h": 1440,
+   "desc": "教会・歴史的な建物",
+   "sha256": "42c220881a200bb69f374852b514f7e70fbe5b466758e5255cd54c56be829fc2",
+   "bytes": 407105,
+   "ext": ".jpg",
+   "sheet": "42c220881a200bb69f374852b514f7e70fbe5b466758e5255cd54c56be829fc2",
+   "stream": {
+    "video": null,
+    "note": "配信の外（NWVWtIVn-pg の終わりから 24:25:38 後・Lmk2lp9iFQ8 の始まりの 0:16:52 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "f94ca1282d",
+   "kind": "photo",
+   "taken_utc": "2025-03-05T09:42:30+00:00",
+   "taken_local": "2025-03-05 10:42:30",
+   "tz": "+0100",
+   "taken_jst": "2025-03-05 18:42:30",
+   "seconds": 0,
+   "w": 1080,
+   "h": 1920,
+   "desc": "教会・歴史的な建物",
+   "sha256": "7e87190916e232797fb2f831604f63b7d706eb1e3e7cc1e975be3ff839572682",
+   "bytes": 472289,
+   "ext": ".jpg",
+   "sheet": "7e87190916e232797fb2f831604f63b7d706eb1e3e7cc1e975be3ff839572682",
+   "stream": {
+    "video": null,
+    "note": "配信の外（Lmk2lp9iFQ8 の終わりから 0:14:30 後・9H5ZzwTB2V4 の始まりの 32:23:30 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "ff5fb2eac2",
+   "kind": "video",
+   "taken_utc": "2025-03-06T06:52:02+00:00",
+   "taken_local": "2025-03-06 07:52:02",
+   "tz": "+0100",
+   "taken_jst": "2025-03-06 15:52:02",
+   "seconds": 3.533,
+   "w": 1080,
+   "h": 1920,
+   "desc": "海・川・湖",
+   "sha256": "b079f1943b9850eab89faedcb38a27da9afa2ced78c6a79780d2c184884322cb",
+   "bytes": 4348493,
+   "ext": ".mp4",
+   "sheet": "2a352d1bd6c45d7bc8e501c9c17bf0e5bebb58b2c8f258074486b4f4a3c20311",
+   "stream": {
+    "video": null,
+    "note": "配信の外（Lmk2lp9iFQ8 の終わりから 21:24:02 後・9H5ZzwTB2V4 の始まりの 11:13:58 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "fd7ccd8ed6",
+   "kind": "video",
+   "taken_utc": "2025-03-06T06:52:10+00:00",
+   "taken_local": "2025-03-06 07:52:10",
+   "tz": "+0100",
+   "taken_jst": "2025-03-06 15:52:10",
+   "seconds": 3.733,
+   "w": 1080,
+   "h": 1920,
+   "desc": "教会・歴史的な建物",
+   "sha256": "4c12b6b8e7f2065ee5489cc188d34db4e58bf989880e7454a73a377c25df9fca",
+   "bytes": 3563158,
+   "ext": ".mp4",
+   "sheet": "d3a1d2ee0bb860585a7d2be34eb4e4c997eee41c920c3cf6ccdbc602dc3a1cf8",
+   "stream": {
+    "video": null,
+    "note": "配信の外（Lmk2lp9iFQ8 の終わりから 21:24:10 後・9H5ZzwTB2V4 の始まりの 11:13:50 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "f5504232ea",
+   "kind": "video",
+   "taken_utc": "2025-05-10T06:11:51+00:00",
+   "taken_local": "2025-05-10 09:11:51",
+   "tz": "+0300",
+   "taken_jst": "2025-05-10 15:11:51",
+   "seconds": 7.433,
+   "w": 1080,
+   "h": 1920,
+   "desc": "海・川・湖",
+   "sha256": "59794bdb8706a0b781ea783570abc3c3baee96717e94d298642b7ec3256d7bb3",
+   "bytes": 6508182,
+   "ext": ".mp4",
+   "sheet": "ab2f9da546aed69d76a917d95e4ed6613c683d2c4c831e40bd4ebeb00f90aa2f",
+   "stream": {
+    "video": null,
+    "note": "配信の外（TI2MBw1UTEQ の終わりから 0:32:21 後・dRodwhG8esg の始まりの 0:12:09 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "f1a35e4183",
+   "kind": "photo",
+   "taken_utc": "2025-05-10T07:43:59+00:00",
+   "taken_local": "2025-05-10 10:43:59",
+   "tz": "+0300",
+   "taken_jst": "2025-05-10 16:43:59",
+   "seconds": 0,
+   "w": 1080,
+   "h": 1440,
+   "desc": "海・川・湖",
+   "sha256": "502c30d2658e0362be02319392a2dbb57d49af45f021f93d82494f2b545bd49c",
+   "bytes": 440485,
+   "ext": ".jpg",
+   "sheet": "502c30d2658e0362be02319392a2dbb57d49af45f021f93d82494f2b545bd49c",
+   "stream": {
+    "video": null,
+    "note": "配信の外（b0j3eqiK4jY の終わりから 0:05:29 後・8jKvOuhS-Wc の始まりの 0:57:01 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "f65d91d185",
+   "kind": "video",
+   "taken_utc": "2025-05-10T16:19:17+00:00",
+   "taken_local": "2025-05-10 19:19:17",
+   "tz": "+0300",
+   "taken_jst": "2025-05-11 01:19:17",
+   "seconds": 10.767,
+   "w": 1080,
+   "h": 1920,
+   "desc": "海・川・湖",
+   "sha256": "089c6d0daa295fcbf24a8cac400777440bec63c29329bed293ed3501f14b338a",
+   "bytes": 3539581,
+   "ext": ".mp4",
+   "sheet": "fe66346bcd06939cb494090d1f1e2c246e439226f6605b4a3545e30cdabe5af6",
+   "stream": {
+    "video": "x6s9FF_lNlI",
+    "title": "【神回】エジプト・シワの隠れ塩湖とサハラ砂漠の夕焼けが神すぎた🌊",
+    "at": "0:49:17",
+    "at_s": 2957,
+    "start_jst": "2025-05-11 00:30"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "f3204d933b",
+   "kind": "video",
+   "taken_utc": "2025-05-10T16:28:17+00:00",
+   "taken_local": "2025-05-10 19:28:17",
+   "tz": "+0300",
+   "taken_jst": "2025-05-11 01:28:17",
+   "seconds": 7.5,
+   "w": 1080,
+   "h": 1920,
+   "desc": "海・川・湖",
+   "sha256": "9ff75d39417f0411f8e0337659473b03a864afb3fe6e233f362fd0a58ef45b3f",
+   "bytes": 6441564,
+   "ext": ".mp4",
+   "sheet": "91004dd84e8968a1a8920453f6f3914f097aef86ab7dc364e6f786aba863f530",
+   "stream": {
+    "video": "x6s9FF_lNlI",
+    "title": "【神回】エジプト・シワの隠れ塩湖とサハラ砂漠の夕焼けが神すぎた🌊",
+    "at": "0:58:17",
+    "at_s": 3497,
+    "start_jst": "2025-05-11 00:30"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "f0f2655801",
+   "kind": "video",
+   "taken_utc": "2025-06-03T16:30:38+00:00",
+   "taken_local": "2025-06-03 19:30:38",
+   "tz": "+0300",
+   "taken_jst": "2025-06-04 01:30:38",
+   "seconds": 6.4,
+   "w": 1080,
+   "h": 1920,
+   "desc": "山",
+   "sha256": "c8b244ea4ee53c723502e5f06a289292d3f22c5e92dc19d5e8ee05d9438d85b8",
+   "bytes": 2819842,
+   "ext": ".mp4",
+   "sheet": "aff42b2dcc4616a9d8859f9bdd1a60afe88d9f8903de70b2dc3a20cdc92a16d6",
+   "stream": {
+    "video": null,
+    "note": "配信の外（LLwAoluAk5I の終わりから 1:29:42 後・WQoPrnF_x70 の始まりの 20:59:22 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "fc33161792",
+   "kind": "photo",
+   "taken_utc": "2025-06-04T14:55:37+00:00",
+   "taken_local": "2025-06-04 17:55:37",
+   "tz": "+0300",
+   "taken_jst": "2025-06-04 23:55:37",
+   "seconds": 0,
+   "w": 1080,
+   "h": 1440,
+   "desc": "自撮り",
+   "sha256": "bb7747dd40fc56e9b9f4a5cc387c63c0d47eb6e8623777c2769254ec1a360e67",
+   "bytes": 348044,
+   "ext": ".jpg",
+   "sheet": "bb7747dd40fc56e9b9f4a5cc387c63c0d47eb6e8623777c2769254ec1a360e67",
+   "stream": {
+    "video": null,
+    "note": "配信の外（WQoPrnF_x70 の終わりから 0:33:37 後・X9aD51kD00Y の始まりの 21:32:23 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "fab2f961ff",
+   "kind": "video",
+   "taken_utc": "2025-06-04T15:18:14+00:00",
+   "taken_local": "2025-06-04 18:18:14",
+   "tz": "+0300",
+   "taken_jst": "2025-06-05 00:18:14",
+   "seconds": 5.0,
+   "w": 1080,
+   "h": 1920,
+   "desc": "自撮り・街並み",
+   "sha256": "2763b95c81457406fbec8f73c7d9d722b7846b7abf9cad1a001c38c807252d62",
+   "bytes": 5474522,
+   "ext": ".mp4",
+   "sheet": "c524165b359676720a980ebe1169c057afda55ea82daec07742b674f506ef2d3",
+   "stream": {
+    "video": null,
+    "note": "配信の外（WQoPrnF_x70 の終わりから 0:56:14 後・X9aD51kD00Y の始まりの 21:09:46 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "ffe0b81cd4",
+   "kind": "video",
+   "taken_utc": "2025-06-04T16:58:13+00:00",
+   "taken_local": "2025-06-04 19:58:13",
+   "tz": "+0300",
+   "taken_jst": "2025-06-05 01:58:13",
+   "seconds": 10.1,
+   "w": 1080,
+   "h": 1920,
+   "desc": "夜の街・山",
+   "sha256": "2f8f168bbd4ad8481f556012bbd1395f6fd128d96c58e436c5f43b2b1f8f07a3",
+   "bytes": 6429866,
+   "ext": ".mp4",
+   "sheet": "0c9b7850ace1579a0287a4c84d2362b4862d2a274c1a95c73ad09671936274d2",
+   "stream": {
+    "video": null,
+    "note": "配信の外（WQoPrnF_x70 の終わりから 2:36:13 後・X9aD51kD00Y の始まりの 19:29:47 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "fc1a81c48c",
+   "kind": "photo",
+   "taken_utc": "2026-10-15T16:02:16+00:00",
+   "taken_local": "2026-10-15 18:02:16",
+   "tz": "+0200",
+   "taken_jst": "2026-10-16 01:02:16",
+   "seconds": 0,
+   "w": 1080,
+   "h": 1440,
+   "desc": "街並み",
+   "sha256": "68fb89854a029b5bbf7d36f60a3683ef27417383a16fd333a34ec70e561251da",
+   "bytes": 252247,
+   "ext": ".jpg",
+   "sheet": "68fb89854a029b5bbf7d36f60a3683ef27417383a16fd333a34ec70e561251da",
+   "stream": {
+    "video": null,
+    "note": "配信の外（CKJvprUMOgA の終わりから 0:44:44 後・WJ8KEi1V-no の始まりの 0:03:44 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "fc9d74f710",
+   "kind": "video",
+   "taken_utc": "2026-10-15T16:03:32+00:00",
+   "taken_local": "2026-10-15 18:03:32",
+   "tz": "+0200",
+   "taken_jst": "2026-10-16 01:03:32",
+   "seconds": 7.8,
+   "w": 1080,
+   "h": 1920,
+   "desc": "街並み",
+   "sha256": "2dba7111fda85e073a44271bc9935a1f6d384533c92cbe1ceb88af6a1e3ea074",
+   "bytes": 3698248,
+   "ext": ".mp4",
+   "sheet": "6441893f4f15b21d5f9b4661c273182cb49b73f595416903ce0ce3144c0d36df",
+   "stream": {
+    "video": null,
+    "note": "配信の外（CKJvprUMOgA の終わりから 0:46:00 後・WJ8KEi1V-no の始まりの 0:02:28 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "f870ca7320",
+   "kind": "photo",
+   "taken_utc": "2026-10-15T16:04:32+00:00",
+   "taken_local": "2026-10-15 18:04:32",
+   "tz": "+0200",
+   "taken_jst": "2026-10-16 01:04:32",
+   "seconds": 0,
+   "w": 1080,
+   "h": 1440,
+   "desc": "カフェ・レストラン・屋台・市場・夜の街",
+   "sha256": "684857c560ccd740df8cf2ee135b00e1ef1cb5c05f83111a7c11deeb15e236da",
+   "bytes": 401445,
+   "ext": ".jpg",
+   "sheet": "684857c560ccd740df8cf2ee135b00e1ef1cb5c05f83111a7c11deeb15e236da",
+   "stream": {
+    "video": null,
+    "note": "配信の外（CKJvprUMOgA の終わりから 0:47:00 後・WJ8KEi1V-no の始まりの 0:01:28 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "fe60b8b81b",
+   "kind": "photo",
+   "taken_utc": "2026-10-15T16:05:12+00:00",
+   "taken_local": "2026-10-15 18:05:12",
+   "tz": "+0200",
+   "taken_jst": "2026-10-16 01:05:12",
+   "seconds": 0,
+   "w": 1080,
+   "h": 1440,
+   "desc": "街並み",
+   "sha256": "399a3168dd219dd32b60004c02a8dd980ed696f1104fad4918bbc1e820befea6",
+   "bytes": 420176,
+   "ext": ".jpg",
+   "sheet": "399a3168dd219dd32b60004c02a8dd980ed696f1104fad4918bbc1e820befea6",
+   "stream": {
+    "video": "WJ8KEi1V-no",
+    "title": "【緊急】北マケドニアの夕日が美しすぎます",
+    "at": "0:00:00",
+    "at_s": 0,
+    "start_jst": "2026-10-16 01:06"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "fe2fef3597",
+   "kind": "photo",
+   "taken_utc": "2026-10-15T16:08:35+00:00",
+   "taken_local": "2026-10-15 18:08:35",
+   "tz": "+0200",
+   "taken_jst": "2026-10-16 01:08:35",
+   "seconds": 0,
+   "w": 1080,
+   "h": 1440,
+   "desc": "夜の街・街並み",
+   "sha256": "4e46bfda6ba79c6e962397a6027b4f29265602ccde1a8d6287f84d39bf06f023",
+   "bytes": 413637,
+   "ext": ".jpg",
+   "sheet": "4e46bfda6ba79c6e962397a6027b4f29265602ccde1a8d6287f84d39bf06f023",
+   "stream": {
+    "video": "WJ8KEi1V-no",
+    "title": "【緊急】北マケドニアの夕日が美しすぎます",
+    "at": "0:02:35",
+    "at_s": 155,
+    "start_jst": "2026-10-16 01:06"
+   },
+   "added": "2026-12-03"
+  },
+  {
    "id": "ffdb9709b1",
    "kind": "video",
    "taken_utc": "2026-11-20T15:31:10+00:00",
@@ -858,6 +1374,15 @@
     "fc9b7da3f3"
    ]
   },
+  "WJ8KEi1V-no": {
+   "title": "【緊急】北マケドニアの夕日が美しすぎます",
+   "start_jst": "2026-10-16 01:06",
+   "seconds": 368,
+   "ids": [
+    "fe60b8b81b",
+    "fe2fef3597"
+   ]
+  },
   "YLda-SgcF6k": {
    "title": "🇷🇴ルーマニアで光溢れる本谷さんにいきたい！",
    "start_jst": "2026-11-25 22:01",
@@ -890,6 +1415,15 @@
     "fb1e1f5471"
    ],
    "sheet": "ef2ba29bf7abfe708b6141b3e3269717f39a77c848d27cdd23176849bfa5cb2b"
+  },
+  "x6s9FF_lNlI": {
+   "title": "【神回】エジプト・シワの隠れ塩湖とサハラ砂漠の夕焼けが神すぎた🌊",
+   "start_jst": "2025-05-11 00:30",
+   "seconds": 3582,
+   "ids": [
+    "f65d91d185",
+    "f3204d933b"
+   ]
   }
  }
 }
