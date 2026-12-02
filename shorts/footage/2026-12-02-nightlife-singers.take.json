@@ -1,0 +1,25 @@
+{
+ "format": "footage-take/1",
+ "batch": "2026-12-02-nightlife-singers",
+ "rows": [
+  {
+   "id": "ff1332f47a",
+   "kind": "video",
+   "taken_utc": "2026-11-29T23:25:39+00:00",
+   "taken_local": "2026-11-30 01:25:39",
+   "tz": "+0200",
+   "taken_jst": "2026-11-30 08:25:39",
+   "seconds": 4.1,
+   "w": 1080,
+   "h": 1920,
+   "desc": "人・自撮り",
+   "sha256": "3cfde2ae1dd6a0e0d9b60d9004eea5b24a93724f327ccc8b776775391472322b",
+   "bytes": 7288438,
+   "ext": ".mp4",
+   "sheet": "1d70f820c1571bd92cef5029846aa38378812d31c90502101cb1bd3a9caabe26",
+   "added": "2026-12-03"
+  }
+ ],
+ "windows": [],
+ "nonce": "JBGaHSgmo0-v7P5rUzh9evH6"
+}
