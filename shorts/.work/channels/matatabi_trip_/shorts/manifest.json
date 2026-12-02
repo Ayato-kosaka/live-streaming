@@ -1,0 +1,42 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "channels__matatabi_trip___shorts",
+ "mode": "channel",
+ "dest": "channels/matatabi_trip_/shorts",
+ "video": null,
+ "channel": "@matatabi_trip_",
+ "request": "shorts/requests/prodD-rank-channels-1202b.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "channel": "ok"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 60,
+  "files": 5
+ },
+ "bytes": {
+  "plain": 48942,
+  "tar_gz": 9528,
+  "encrypted": 9536
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 9536,
+   "sha256": "2342589bcd56807cf780be095a63fc0ccbc431e2af0d6b92ef81f15b2a42d0cf"
+  }
+ ],
+ "hmac_sha256": "a7f0dc985c441da31856291949b0cceeac096949fd455a3fbf1f2d5cc4904d7c",
+ "pubkey_sha256": "fae858efb34b59c3efc37a61a164abb79424852b6f3c46cdd67792ddcde74118",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/46968808819",
+ "created_at": "2026-12-02T22:15:34+00:00"
+}
