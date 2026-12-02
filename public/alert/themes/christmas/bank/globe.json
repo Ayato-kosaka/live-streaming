@@ -3,7 +3,6 @@
   1000,
   635
  ],
- "coin": "coin.png",
  "band": {
   "file": "band.png",
   "rect": [
@@ -78,6 +77,10 @@
  ],
  "pipo": {
   "face": 0.135,
+  "treatIn": [
+   0.255,
+   0.6
+  ],
   "poses": {
    "sit": {
     "file": "pipo-sit.png",
