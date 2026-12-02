@@ -17,7 +17,8 @@
    "w": 627,
    "h": 836,
    "what": "カフェ・レストラン",
-   "object": "uploads/2026-12-02-album/9c23ba2b3427ba3d.jpg"
+   "object": "uploads/2026-12-02-album/9c23ba2b3427ba3d.jpg",
+   "card": "候補"
   },
   {
    "n": 1,
@@ -38,7 +39,8 @@
    "w": 627,
    "h": 836,
    "what": "飲みもの・料理",
-   "object": "uploads/2026-12-02-album/6981d34affb6ecb7.jpg"
+   "object": "uploads/2026-12-02-album/6981d34affb6ecb7.jpg",
+   "card": "候補"
   },
   {
    "n": 3,
@@ -70,7 +72,8 @@
    "w": 3024,
    "h": 4032,
    "what": "店",
-   "object": "uploads/2026-12-02-album/6c641eccfb4f8ca7.jpg"
+   "object": "uploads/2026-12-02-album/6c641eccfb4f8ca7.jpg",
+   "card": "候補"
   },
   {
    "n": 6,
@@ -80,7 +83,8 @@
    "w": 4032,
    "h": 3024,
    "what": "飲みもの",
-   "object": "uploads/2026-12-02-album/190d8bfcd58c3be5.jpg"
+   "object": "uploads/2026-12-02-album/190d8bfcd58c3be5.jpg",
+   "card": "候補"
   },
   {
    "n": 7,
@@ -90,7 +94,8 @@
    "w": 3024,
    "h": 4032,
    "what": "夜の街・雪",
-   "object": "uploads/2026-12-02-album/25a74cde156cc6b6.jpg"
+   "object": "uploads/2026-12-02-album/25a74cde156cc6b6.jpg",
+   "card": "候補"
   },
   {
    "n": 8,
@@ -100,7 +105,8 @@
    "w": 3024,
    "h": 4032,
    "what": "夜の街・雪",
-   "object": "uploads/2026-12-02-album/d6f5774964d232ac.jpg"
+   "object": "uploads/2026-12-02-album/d6f5774964d232ac.jpg",
+   "card": "候補"
   },
   {
    "n": 9,
@@ -110,7 +116,8 @@
    "w": 3024,
    "h": 4032,
    "what": "電車・駅",
-   "object": "uploads/2026-12-02-album/811bf5d159c1e823.jpg"
+   "object": "uploads/2026-12-02-album/811bf5d159c1e823.jpg",
+   "card": "候補"
   },
   {
    "n": 10,
@@ -120,7 +127,8 @@
    "w": 3024,
    "h": 4032,
    "what": "料理",
-   "object": "uploads/2026-12-02-album/259b9c69d0bc39e5.jpg"
+   "object": "uploads/2026-12-02-album/259b9c69d0bc39e5.jpg",
+   "card": "候補"
   },
   {
    "n": 11,
@@ -130,7 +138,8 @@
    "w": 3024,
    "h": 4032,
    "what": "夜の街",
-   "object": "uploads/2026-12-02-album/a9babee652eb110c.jpg"
+   "object": "uploads/2026-12-02-album/a9babee652eb110c.jpg",
+   "card": "候補"
   },
   {
    "n": 12,
@@ -140,7 +149,8 @@
    "w": 3024,
    "h": 4032,
    "what": "雪",
-   "object": "uploads/2026-12-02-album/015013e0644e9e01.jpg"
+   "object": "uploads/2026-12-02-album/015013e0644e9e01.jpg",
+   "card": "候補"
   },
   {
    "n": 13,
@@ -150,39 +160,40 @@
    "w": 3024,
    "h": 4032,
    "what": "夜の街・クリスマスマーケット",
-   "object": "uploads/2026-12-02-album/586e8c5b0dad10a5.jpg"
+   "object": "uploads/2026-12-02-album/586e8c5b0dad10a5.jpg",
+   "card": "候補"
   },
   {
    "n": 14,
    "kind": "video",
-   "sha": "56cc393c50308e15a6a1d33f7caa31d91479609d9a534c8233a38ceaf7d9ad00",
+   "sha": "0e15da0f1f9e80472a4eb8b4fb18107ece5ca1dc6dc2c9955f0b031b0e8bf1df",
    "takenAt": "2026-11-29T16:56:09+02:00",
    "w": 320,
    "h": 568,
    "what": "イルミネーション・クリスマスマーケット",
-   "object": "uploads/2026-12-02-album/56cc393c50308e15.mov",
+   "object": "uploads/2026-12-02-album/0e15da0f1f9e8047.mov",
    "duration": 5.18
   },
   {
    "n": 15,
    "kind": "video",
-   "sha": "679fe9c5eeae82a5f681ba3a07bbb94672730d808f7cc84f5fd854eeb7656e5f",
+   "sha": "06c7c0827b44b7129544d77f0bf7b2ea989ed2fff3e00d631cff861b1ddfcbee",
    "takenAt": "2026-11-29T16:56:44+02:00",
    "w": 320,
    "h": 568,
    "what": "店",
-   "object": "uploads/2026-12-02-album/679fe9c5eeae82a5.mov",
+   "object": "uploads/2026-12-02-album/06c7c0827b44b712.mov",
    "duration": 3.6
   },
   {
    "n": 16,
    "kind": "video",
-   "sha": "7f68eb3a367c8a8e79d015a4ade6b6e5dc9c8fafa18254990dc00f0fe3e7308e",
+   "sha": "db6eccc18469995b4975476387f9d05a8271f307ec1d05a801946ca7c2fe16db",
    "takenAt": "2026-11-29T16:57:13+02:00",
    "w": 320,
    "h": 568,
    "what": "イルミネーション",
-   "object": "uploads/2026-12-02-album/7f68eb3a367c8a8e.mov",
+   "object": "uploads/2026-12-02-album/db6eccc18469995b.mov",
    "duration": 3.53
   },
   {
@@ -193,7 +204,8 @@
    "w": 3024,
    "h": 4032,
    "what": "イルミネーション",
-   "object": "uploads/2026-12-02-album/4b11794e15c3ee33.jpg"
+   "object": "uploads/2026-12-02-album/4b11794e15c3ee33.jpg",
+   "card": "候補"
   },
   {
    "n": 18,
@@ -203,7 +215,8 @@
    "w": 3024,
    "h": 4032,
    "what": "イルミネーション",
-   "object": "uploads/2026-12-02-album/170a810409398d8b.jpg"
+   "object": "uploads/2026-12-02-album/170a810409398d8b.jpg",
+   "card": "候補"
   },
   {
    "n": 19,
@@ -213,28 +226,29 @@
    "w": 3024,
    "h": 4032,
    "what": "クリスマスマーケット",
-   "object": "uploads/2026-12-02-album/a59a56dae65bf9a5.jpg"
+   "object": "uploads/2026-12-02-album/a59a56dae65bf9a5.jpg",
+   "card": "候補"
   },
   {
    "n": 20,
    "kind": "video",
-   "sha": "5aa01375eb40feaa6cf9b39b062aeaa22c38a1c46f32d33b3c2654189e9cc7c1",
+   "sha": "dc33366458bcb792ec372e532e7ad71bbcb592f7f738cdd49d4bad6a3375ec55",
    "takenAt": "2026-11-29T16:57:46+02:00",
    "w": 320,
    "h": 568,
    "what": "クリスマスマーケット・イルミネーション・店",
-   "object": "uploads/2026-12-02-album/5aa01375eb40feaa.mov",
+   "object": "uploads/2026-12-02-album/dc33366458bcb792.mov",
    "duration": 3.58
   },
   {
    "n": 21,
    "kind": "video",
-   "sha": "a0fa8f94846f2cd075a91d41c8b753b54cf32cf806ae4fa712f56fdc09f6214f",
+   "sha": "40264cc0482b685796eda7e49a9b0cf7cec9e57cf06f9f52939ee53ad78843dc",
    "takenAt": "2026-11-29T17:01:22+02:00",
    "w": 320,
    "h": 568,
    "what": "店",
-   "object": "uploads/2026-12-02-album/a0fa8f94846f2cd0.mov",
+   "object": "uploads/2026-12-02-album/40264cc0482b6857.mov",
    "duration": 4.83
   },
   {
@@ -245,7 +259,8 @@
    "w": 3024,
    "h": 4032,
    "what": "店",
-   "object": "uploads/2026-12-02-album/cee7a6dd73ce24f8.jpg"
+   "object": "uploads/2026-12-02-album/cee7a6dd73ce24f8.jpg",
+   "card": "候補"
   },
   {
    "n": 23,
@@ -255,28 +270,29 @@
    "w": 3024,
    "h": 4032,
    "what": "店",
-   "object": "uploads/2026-12-02-album/060debe64ecb163d.jpg"
+   "object": "uploads/2026-12-02-album/060debe64ecb163d.jpg",
+   "card": "候補"
   },
   {
    "n": 24,
    "kind": "video",
-   "sha": "1fb11abc55c5432ad9e4ac703d2a4950c084d99f7412c9c0ebe2f423726a5fe8",
+   "sha": "b75231bb85cec9171779725f2028fe091af74e2a9adf74db06d729b3d7c419bc",
    "takenAt": "2026-11-29T17:01:43+02:00",
    "w": 320,
    "h": 568,
    "what": "店",
-   "object": "uploads/2026-12-02-album/1fb11abc55c5432a.mov",
+   "object": "uploads/2026-12-02-album/b75231bb85cec917.mov",
    "duration": 3.04
   },
   {
    "n": 25,
    "kind": "video",
-   "sha": "9caeca6040b813b2e8a25362cebc9739171ce7bb70902c7d0b11767d791ef177",
+   "sha": "9355366e9908a4a3a1fcd744919ac66425d6de0af455b80e80a605ea0b897c4e",
    "takenAt": "2026-11-29T17:03:05+02:00",
    "w": 320,
    "h": 568,
    "what": "夜の街",
-   "object": "uploads/2026-12-02-album/9caeca6040b813b2.mov",
+   "object": "uploads/2026-12-02-album/9355366e9908a4a3.mov",
    "duration": 4.5
   },
   {
@@ -287,17 +303,18 @@
    "w": 3024,
    "h": 4032,
    "what": "夜の街・クリスマスマーケット",
-   "object": "uploads/2026-12-02-album/619e3c06e6777ea9.jpg"
+   "object": "uploads/2026-12-02-album/619e3c06e6777ea9.jpg",
+   "card": "候補"
   },
   {
    "n": 27,
    "kind": "video",
-   "sha": "69b7eb714aa0381d331fb7b08ae3fb77174baa3bff2721775be64715137b72b1",
+   "sha": "d8fba2371b7830b71770025a9928e07b00506fd0c93ecf51ce501c0ccb99efd4",
    "takenAt": "2026-11-29T17:07:43+02:00",
    "w": 320,
    "h": 568,
    "what": "夜の街・クリスマスマーケット",
-   "object": "uploads/2026-12-02-album/69b7eb714aa0381d.mov",
+   "object": "uploads/2026-12-02-album/d8fba2371b7830b7.mov",
    "duration": 3.41
   },
   {
@@ -319,28 +336,29 @@
    "w": 3024,
    "h": 4032,
    "what": "クリスマスマーケット",
-   "object": "uploads/2026-12-02-album/4ab63756a2466c03.jpg"
+   "object": "uploads/2026-12-02-album/4ab63756a2466c03.jpg",
+   "card": "候補"
   },
   {
    "n": 30,
    "kind": "video",
-   "sha": "e148818e57e456828b9b8983c7909163c79c5b8fc1daaf7f4d6958aebf848c12",
+   "sha": "1bbdce56e50fca0a7e9c0911dd00d0535b92efcab88a2e8eb8dd64fcb31d4081",
    "takenAt": "2026-11-29T17:11:55+02:00",
    "w": 320,
    "h": 568,
    "what": "クリスマスマーケット",
-   "object": "uploads/2026-12-02-album/e148818e57e45682.mov",
+   "object": "uploads/2026-12-02-album/1bbdce56e50fca0a.mov",
    "duration": 4.67
   },
   {
    "n": 31,
    "kind": "video",
-   "sha": "3158e97ea4d26bde5423a230a101c11ed61a62e42fb8820588fa128227e888c7",
+   "sha": "92cb07e6f0dacb46edfe05391d9bc6e05de6387de645b40ec48d44b6b3ce6fa3",
    "takenAt": "2026-11-29T17:12:11+02:00",
    "w": 320,
    "h": 568,
    "what": "クリスマスマーケット・イルミネーション",
-   "object": "uploads/2026-12-02-album/3158e97ea4d26bde.mov",
+   "object": "uploads/2026-12-02-album/92cb07e6f0dacb46.mov",
    "duration": 6.04
   },
   {
@@ -351,28 +369,29 @@
    "w": 3024,
    "h": 4032,
    "what": "イルミネーション",
-   "object": "uploads/2026-12-02-album/fe2061d83ab2410f.jpg"
+   "object": "uploads/2026-12-02-album/fe2061d83ab2410f.jpg",
+   "card": "候補"
   },
   {
    "n": 33,
    "kind": "video",
-   "sha": "cf64a866d95c6a08002465f1b8caaee802cb6dfcde8e18903ed9741ab02722ca",
+   "sha": "85a7de1e00fec0b23eda9bd9f3716f81b10adf0aa68c750aee5ec40072757e36",
    "takenAt": "2026-11-29T17:12:57+02:00",
    "w": 320,
    "h": 568,
    "what": "イルミネーション",
-   "object": "uploads/2026-12-02-album/cf64a866d95c6a08.mov",
+   "object": "uploads/2026-12-02-album/85a7de1e00fec0b2.mov",
    "duration": 4.81
   },
   {
    "n": 34,
    "kind": "video",
-   "sha": "50079d73574e9bab59c0f43cbc56483c12b26dd34f215a3f566cd9b5831ec351",
+   "sha": "79a5e035cf43efbf641ecf19964c99f6ae691fed69153452dafc45347e7abc22",
    "takenAt": "2026-11-29T17:17:48+02:00",
    "w": 320,
    "h": 568,
    "what": "屋台・市場・クリスマスマーケット",
-   "object": "uploads/2026-12-02-album/50079d73574e9bab.mov",
+   "object": "uploads/2026-12-02-album/79a5e035cf43efbf.mov",
    "duration": 3.0
   },
   {
@@ -383,7 +402,8 @@
    "w": 3024,
    "h": 4032,
    "what": "クリスマスマーケット・屋台・市場",
-   "object": "uploads/2026-12-02-album/1e110dcc01d4bd2f.jpg"
+   "object": "uploads/2026-12-02-album/1e110dcc01d4bd2f.jpg",
+   "card": "候補"
   },
   {
    "n": 36,
@@ -393,17 +413,18 @@
    "w": 3024,
    "h": 4032,
    "what": "屋台・市場",
-   "object": "uploads/2026-12-02-album/be084357943fbd52.jpg"
+   "object": "uploads/2026-12-02-album/be084357943fbd52.jpg",
+   "card": "候補"
   },
   {
    "n": 37,
    "kind": "video",
-   "sha": "9c245c28b2d57baf8a11d6f88ef235cd2d3046c03f8f8463bb676a028b00ea96",
+   "sha": "2b7ff3e7f57ce038eafcc29411335acb17afe84520d6b5f75fd51a59b40a1c49",
    "takenAt": "2026-11-29T17:18:56+02:00",
    "w": 320,
    "h": 568,
    "what": "料理・屋台・市場",
-   "object": "uploads/2026-12-02-album/9c245c28b2d57baf.mov",
+   "object": "uploads/2026-12-02-album/2b7ff3e7f57ce038.mov",
    "duration": 8.85
   },
   {
@@ -414,17 +435,18 @@
    "w": 3024,
    "h": 4032,
    "what": "屋台・市場・クリスマスマーケット",
-   "object": "uploads/2026-12-02-album/45c2baafc4b303c9.jpg"
+   "object": "uploads/2026-12-02-album/45c2baafc4b303c9.jpg",
+   "card": "候補"
   },
   {
    "n": 39,
    "kind": "video",
-   "sha": "4b65cf456d18332ae75bad887b61997f48405c3e650b87e8cea6a069725626ed",
+   "sha": "86709e2996d28c54793d683d37222a5a14aea40e3faca14ff191ba42b62d5fe0",
    "takenAt": "2026-11-29T17:23:43+02:00",
    "w": 320,
    "h": 568,
    "what": "イルミネーション",
-   "object": "uploads/2026-12-02-album/4b65cf456d18332a.mov",
+   "object": "uploads/2026-12-02-album/86709e2996d28c54.mov",
    "duration": 3.34
   },
   {
@@ -435,7 +457,8 @@
    "w": 3024,
    "h": 4032,
    "what": "イルミネーション",
-   "object": "uploads/2026-12-02-album/028c93dfa65de95e.jpg"
+   "object": "uploads/2026-12-02-album/028c93dfa65de95e.jpg",
+   "card": "候補"
   },
   {
    "n": 41,
@@ -445,17 +468,18 @@
    "w": 3024,
    "h": 4032,
    "what": "クリスマスマーケット",
-   "object": "uploads/2026-12-02-album/bac682ab2bb4052a.jpg"
+   "object": "uploads/2026-12-02-album/bac682ab2bb4052a.jpg",
+   "card": "候補"
   },
   {
    "n": 42,
    "kind": "video",
-   "sha": "93404ea868aa5b4c53a98e6087f728f137fb5eefd5d78fcba98daf6a7c0ab0b4",
+   "sha": "31f333f8107a7654d43697fc093a95d63e532430e300488dbdaaa829da6c067a",
    "takenAt": "2026-11-29T17:25:25+02:00",
    "w": 320,
    "h": 568,
    "what": "クリスマスマーケット",
-   "object": "uploads/2026-12-02-album/93404ea868aa5b4c.mov",
+   "object": "uploads/2026-12-02-album/31f333f8107a7654.mov",
    "duration": 6.2
   },
   {
@@ -472,34 +496,34 @@
   {
    "n": 44,
    "kind": "video",
-   "sha": "e00f3bd26f8d403127f6efb12abaee6a31097951141cfdf44d2cd9e879ca94aa",
+   "sha": "fcfdd1887d07967d1f80df981d0cdc384eaedeec4b5799d6d4189963723d1f13",
    "takenAt": "2026-11-29T17:35:38+02:00",
    "w": 320,
    "h": 568,
    "what": "屋台・市場",
-   "object": "uploads/2026-12-02-album/e00f3bd26f8d4031.mov",
+   "object": "uploads/2026-12-02-album/fcfdd1887d07967d.mov",
    "duration": 3.6
   },
   {
    "n": 45,
    "kind": "video",
-   "sha": "3ca3869250dda5b525888d645adbfd589a537a1cbbdc532aeec3b4371cdd73cf",
+   "sha": "014cb564c5c54ab124c3fa871e2893743004b37f1a30963e5fb69e40859e6110",
    "takenAt": "2026-11-29T17:35:44+02:00",
    "w": 320,
    "h": 568,
    "what": "屋台・市場",
-   "object": "uploads/2026-12-02-album/3ca3869250dda5b5.mov",
+   "object": "uploads/2026-12-02-album/014cb564c5c54ab1.mov",
    "duration": 4.83
   },
   {
    "n": 46,
    "kind": "video",
-   "sha": "cbe9ce5b3ba1a8a395afe89ab3a4cf9b441658ed795c9570457727936d338ffa",
+   "sha": "37c3db19cabced3dd1370064240ed0846dbcc208e270f680a88c09f9611bf695",
    "takenAt": "2026-11-29T17:37:22+02:00",
    "w": 320,
    "h": 568,
    "what": "屋台・市場・料理",
-   "object": "uploads/2026-12-02-album/cbe9ce5b3ba1a8a3.mov",
+   "object": "uploads/2026-12-02-album/37c3db19cabced3d.mov",
    "duration": 2.07
   },
   {
@@ -510,28 +534,29 @@
    "w": 3024,
    "h": 4032,
    "what": "人・料理・お菓子・パン",
-   "object": "uploads/2026-12-02-album/54cdfa67973271dd.jpg"
+   "object": "uploads/2026-12-02-album/54cdfa67973271dd.jpg",
+   "card": "候補"
   },
   {
    "n": 48,
    "kind": "video",
-   "sha": "a74a6e528702eb6476e57d6099ded1ead108ec5f57e2d9816657134547d102c4",
+   "sha": "1bf75a279d0b3a14d5d54939ce9864e04de0dba7e2ff7453f327a2aac08ceff9",
    "takenAt": "2026-11-29T17:38:26+02:00",
    "w": 320,
    "h": 568,
    "what": "料理・お菓子・パン",
-   "object": "uploads/2026-12-02-album/a74a6e528702eb64.mov",
+   "object": "uploads/2026-12-02-album/1bf75a279d0b3a14.mov",
    "duration": 4.13
   },
   {
    "n": 49,
    "kind": "video",
-   "sha": "26210b88a81d4a9966b5a5074663adf509fcd4c17105d6cc16144b5ac8cd2aba",
+   "sha": "fc64e88af7091a96f5395c3d934f5b3d1d1ca453b14260ed49f12192a2531189",
    "takenAt": "2026-11-29T17:38:37+02:00",
    "w": 320,
    "h": 568,
    "what": "クリスマスマーケット・屋台・市場",
-   "object": "uploads/2026-12-02-album/26210b88a81d4a99.mov",
+   "object": "uploads/2026-12-02-album/fc64e88af7091a96.mov",
    "duration": 3.34
   },
   {
@@ -542,17 +567,18 @@
    "w": 3024,
    "h": 4032,
    "what": "クリスマスマーケット",
-   "object": "uploads/2026-12-02-album/420aeb70feba0715.jpg"
+   "object": "uploads/2026-12-02-album/420aeb70feba0715.jpg",
+   "card": "候補"
   },
   {
    "n": 51,
    "kind": "video",
-   "sha": "9e38d18d607748da5eda63fd417d1ebf42f65a399de22a862b37c5ff8fb0bf87",
+   "sha": "6a5d514a69f18cfdaa57190c0cde40ca6c4c2898b9549797e9ed05da40da5276",
    "takenAt": "2026-11-29T18:03:53+02:00",
    "w": 320,
    "h": 568,
    "what": "クリスマスマーケット・夜の街",
-   "object": "uploads/2026-12-02-album/9e38d18d607748da.mov",
+   "object": "uploads/2026-12-02-album/6a5d514a69f18cfd.mov",
    "duration": 3.07
   },
   {
@@ -563,17 +589,18 @@
    "w": 627,
    "h": 836,
    "what": "クリスマスマーケット",
-   "object": "uploads/2026-12-02-album/cf5578dad508616a.jpg"
+   "object": "uploads/2026-12-02-album/cf5578dad508616a.jpg",
+   "card": "候補"
   },
   {
    "n": 53,
    "kind": "video",
-   "sha": "391dd86b1fda86028f5eb7ca76be11c1ba901b88273de3439b86f35294c5184f",
+   "sha": "6442d770a42583e95adf2ebd0afe140c77de58cd5e40e19ac77e333d1ef03bd6",
    "takenAt": "2026-11-29T18:10:05+02:00",
    "w": 320,
    "h": 568,
    "what": "イルミネーション・クリスマスマーケット・夜の街",
-   "object": "uploads/2026-12-02-album/391dd86b1fda8602.mov",
+   "object": "uploads/2026-12-02-album/6442d770a42583e9.mov",
    "duration": 3.88
   },
   {
@@ -584,17 +611,18 @@
    "w": 3024,
    "h": 4032,
    "what": "クリスマスマーケット",
-   "object": "uploads/2026-12-02-album/bdc96475cf6b82b7.jpg"
+   "object": "uploads/2026-12-02-album/bdc96475cf6b82b7.jpg",
+   "card": "候補"
   },
   {
    "n": 55,
    "kind": "video",
-   "sha": "b2c4e826575197e13aeeab5ab934d9735587fa2e154f1bef35ae80c68b530c87",
+   "sha": "c4c8d59ff6c8ce9510172f68eaba3ba5f8e7cb15e3f943abc1c0806327cf8ac6",
    "takenAt": "2026-11-29T18:24:14+02:00",
    "w": 320,
    "h": 568,
    "what": "自撮り・電車・駅",
-   "object": "uploads/2026-12-02-album/b2c4e826575197e1.mov",
+   "object": "uploads/2026-12-02-album/c4c8d59ff6c8ce95.mov",
    "duration": 4.06
   },
   {
@@ -605,7 +633,8 @@
    "w": 3024,
    "h": 4032,
    "what": "人・バス・車・自撮り",
-   "object": "uploads/2026-12-02-album/dee6d6039749aaa6.jpg"
+   "object": "uploads/2026-12-02-album/dee6d6039749aaa6.jpg",
+   "card": "候補"
   },
   {
    "n": 57,
@@ -615,7 +644,8 @@
    "w": 4032,
    "h": 3024,
    "what": "自撮り・バス・車",
-   "object": "uploads/2026-12-02-album/28c5cbb915dfd5be.jpg"
+   "object": "uploads/2026-12-02-album/28c5cbb915dfd5be.jpg",
+   "card": "候補"
   },
   {
    "n": 58,
@@ -625,7 +655,8 @@
    "w": 4032,
    "h": 3024,
    "what": "自撮り・人",
-   "object": "uploads/2026-12-02-album/0cfc4ee3e82e7270.jpg"
+   "object": "uploads/2026-12-02-album/0cfc4ee3e82e7270.jpg",
+   "card": "候補"
   },
   {
    "n": 59,
@@ -635,7 +666,8 @@
    "w": 3024,
    "h": 4032,
    "what": "人",
-   "object": "uploads/2026-12-02-album/a4a414a011740ea9.jpg"
+   "object": "uploads/2026-12-02-album/a4a414a011740ea9.jpg",
+   "card": "候補"
   },
   {
    "n": 60,
@@ -655,7 +687,8 @@
    "w": 3024,
    "h": 4032,
    "what": "店・カフェ・レストラン・お菓子・パン",
-   "object": "uploads/2026-12-02-album/cf70207ecd97b84c.jpg"
+   "object": "uploads/2026-12-02-album/cf70207ecd97b84c.jpg",
+   "card": "候補"
   },
   {
    "n": 62,
@@ -665,7 +698,8 @@
    "w": 3024,
    "h": 4032,
    "what": "カフェ・レストラン・看板・文字",
-   "object": "uploads/2026-12-02-album/17f58121143f2bfd.jpg"
+   "object": "uploads/2026-12-02-album/17f58121143f2bfd.jpg",
+   "card": "候補"
   },
   {
    "n": 63,
@@ -675,7 +709,8 @@
    "w": 3024,
    "h": 4032,
    "what": "料理",
-   "object": "uploads/2026-12-02-album/e945e35418ebe1b8.jpg"
+   "object": "uploads/2026-12-02-album/e945e35418ebe1b8.jpg",
+   "card": "候補"
   },
   {
    "n": 64,
@@ -685,7 +720,8 @@
    "w": 3024,
    "h": 4032,
    "what": "カフェ・レストラン",
-   "object": "uploads/2026-12-02-album/5aba60013d8b7ebd.jpg"
+   "object": "uploads/2026-12-02-album/5aba60013d8b7ebd.jpg",
+   "card": "候補"
   },
   {
    "n": 65,
@@ -695,7 +731,8 @@
    "w": 3024,
    "h": 4032,
    "what": "カフェ・レストラン",
-   "object": "uploads/2026-12-02-album/f4ff729541ac5e06.jpg"
+   "object": "uploads/2026-12-02-album/f4ff729541ac5e06.jpg",
+   "card": "候補"
   },
   {
    "n": 66,
@@ -705,149 +742,150 @@
    "w": 3024,
    "h": 4032,
    "what": "カフェ・レストラン",
-   "object": "uploads/2026-12-02-album/e58798d45adb1513.jpg"
+   "object": "uploads/2026-12-02-album/e58798d45adb1513.jpg",
+   "card": "候補"
   },
   {
    "n": 67,
    "kind": "video",
-   "sha": "0b57a1ad34aa35033762df021860b675254f9faf2893f2f3dcab708001a6e9aa",
+   "sha": "b29045ef32c13e2c16a310a39cf6fa86b38427d363329571252faab006f2f78e",
    "takenAt": "2026-11-30T00:22:27+02:00",
    "w": 320,
    "h": 568,
    "what": "自撮り",
-   "object": "uploads/2026-12-02-album/0b57a1ad34aa3503.mov",
+   "object": "uploads/2026-12-02-album/b29045ef32c13e2c.mov",
    "duration": 13.31
   },
   {
    "n": 68,
    "kind": "video",
-   "sha": "3d7f95b567a038855efbd0cafc483a26d408068022c3cbac2863b93ddcd7e4b0",
+   "sha": "a7dece52bc9ddc6b48fe0a230d56701f38d45afcd74d3c17cdf86f37060a2c1c",
    "takenAt": "2026-11-30T01:16:41+02:00",
    "w": 320,
    "h": 568,
    "what": "自撮り・画面・書類",
-   "object": "uploads/2026-12-02-album/3d7f95b567a03885.mov",
+   "object": "uploads/2026-12-02-album/a7dece52bc9ddc6b.mov",
    "duration": 19.06
   },
   {
    "n": 69,
    "kind": "video",
-   "sha": "0aa9672dc5c7267cad2f963cb556b60633bb32552836e2dfdfc91b60cead3b92",
+   "sha": "2a7b36da997c7566601e3301be1666747f1d5bb61b345857d3c9e777e451809c",
    "takenAt": "2026-11-30T01:25:01+02:00",
    "w": 320,
    "h": 568,
    "what": "自撮り",
-   "object": "uploads/2026-12-02-album/0aa9672dc5c7267c.mov",
+   "object": "uploads/2026-12-02-album/2a7b36da997c7566.mov",
    "duration": 6.27
   },
   {
    "n": 70,
    "kind": "video",
-   "sha": "1ea838f322083d17e0602e63d357250d7174164709e2b2a405e3314e6e19dc22",
+   "sha": "8fc5b9e1a06d0e31517731ff3c7afe87985899856ced069f141ec434e61b2f7d",
    "takenAt": "2026-11-30T01:25:39+02:00",
    "w": 320,
    "h": 568,
    "what": "自撮り",
-   "object": "uploads/2026-12-02-album/1ea838f322083d17.mov",
+   "object": "uploads/2026-12-02-album/8fc5b9e1a06d0e31.mov",
    "duration": 9.96
   },
   {
    "n": 71,
    "kind": "video",
-   "sha": "78c34126ec7b0075cefcb8ede551d3b3a6ecc9099aa6fa856d7bbafa5d7ddc56",
+   "sha": "bd43b6543febf59febdba9f325a6dca7a3c8addad73e1f086462e95122b799d5",
    "takenAt": "2026-11-30T01:26:10+02:00",
    "w": 1080,
    "h": 1920,
    "what": "カフェ・レストラン・クリスマスマーケット",
-   "object": "uploads/2026-12-02-album/78c34126ec7b0075.mov",
+   "object": "uploads/2026-12-02-album/bd43b6543febf59f.mov",
    "duration": 264.24
   },
   {
    "n": 72,
    "kind": "video",
-   "sha": "5b72b82d36daeffd80bbe30ed90ab6c29963a7c8b06faf669c983efba7cc9c07",
+   "sha": "300b6f61d8f8ccd6ff1a35bfabfb1942941b21a2bbecafd94a72efe89a4ff67c",
    "takenAt": "2026-11-30T01:44:47+02:00",
    "w": 478,
    "h": 850,
    "what": "自撮り",
-   "object": "uploads/2026-12-02-album/5b72b82d36daeffd.mp4",
+   "object": "uploads/2026-12-02-album/300b6f61d8f8ccd6.mp4",
    "duration": 7.27
   },
   {
    "n": 73,
    "kind": "video",
-   "sha": "647dc111f394856b2959a7b523343b2fdbd6693aeed422342d8c5dc7ebe3d1ab",
+   "sha": "a2e51fa083337bea3722bf3e50ef644388aecb921d0abf5ec7253217f9204907",
    "takenAt": "2026-11-30T01:45:33+02:00",
    "w": 720,
    "h": 1280,
    "what": "自撮り・看板・文字",
-   "object": "uploads/2026-12-02-album/647dc111f394856b.mp4",
+   "object": "uploads/2026-12-02-album/a2e51fa083337bea.mp4",
    "duration": 241.44
   },
   {
    "n": 74,
    "kind": "video",
-   "sha": "631ef8a430da9ad4bd8ea942e3b356dc302ba5d89d9c56b69ecb2fe03adb0a7f",
+   "sha": "c0d002dc2330e87101aa9a4aa5a9bd71ae274e6e29897ad473cc835df4342304",
    "takenAt": "2026-11-30T01:47:33+02:00",
    "w": 720,
    "h": 1280,
    "what": "看板・文字",
-   "object": "uploads/2026-12-02-album/631ef8a430da9ad4.mp4",
+   "object": "uploads/2026-12-02-album/c0d002dc2330e871.mp4",
    "duration": 227.67
   },
   {
    "n": 75,
    "kind": "video",
-   "sha": "44db3c1292978dea6eab254ca65e66d672147212c92c81ec2cee2eedb640eb06",
+   "sha": "0092ef1bed568632e498994a1800295f500754e35e390a4079f6ebc82ace5af3",
    "takenAt": "2026-11-30T01:47:50+02:00",
    "w": 720,
    "h": 1280,
    "what": "自撮り・人",
-   "object": "uploads/2026-12-02-album/44db3c1292978dea.mp4",
+   "object": "uploads/2026-12-02-album/0092ef1bed568632.mp4",
    "duration": 238.03
   },
   {
    "n": 76,
    "kind": "video",
-   "sha": "cdf8dd5e1da61007b62a61f75242751b71d57ebf8f41a515a5b0f9fb73fe2526",
+   "sha": "f34df58efc0b68b0b0ce3ac260c86e0cb2d6bb27aebd455f8177cc1fc8b03392",
    "takenAt": "2026-11-30T01:47:50+02:00",
    "w": 720,
    "h": 1280,
    "what": "人・自撮り",
-   "object": "uploads/2026-12-02-album/cdf8dd5e1da61007.mp4",
+   "object": "uploads/2026-12-02-album/f34df58efc0b68b0.mp4",
    "duration": 232.8
   },
   {
    "n": 77,
    "kind": "video",
-   "sha": "eee5cd0dbfd8fe4f70ef0618279a3c56d745a7b004f6451aa4e097819d16e0e1",
+   "sha": "6b875b80757d842ede128b6624e80987fa16df551a9edf69de6e6677e7d5b2ba",
    "takenAt": "2026-11-30T15:24:41+02:00",
    "w": 320,
    "h": 568,
    "what": "街並み",
-   "object": "uploads/2026-12-02-album/eee5cd0dbfd8fe4f.mov",
+   "object": "uploads/2026-12-02-album/6b875b80757d842e.mov",
    "duration": 3.13
   },
   {
    "n": 78,
    "kind": "video",
-   "sha": "cc6b5a3bf236e80cb7a0445a6cdc1fd4a3bd88275161a3647143e4862c40c041",
+   "sha": "d07fd19ed7cd45a6898e4186331ba93c36876e2ce38c240a5a13350e4321ae58",
    "takenAt": "2026-11-30T15:25:10+02:00",
    "w": 320,
    "h": 568,
    "what": "街並み・店",
-   "object": "uploads/2026-12-02-album/cc6b5a3bf236e80c.mov",
+   "object": "uploads/2026-12-02-album/d07fd19ed7cd45a6.mov",
    "duration": 2.6
   },
   {
    "n": 79,
    "kind": "video",
-   "sha": "f4a8e3e5d417d040cd1e308820a42b74334044ae844a32a43a49bb6b609b5a21",
+   "sha": "55b3a86ee9d124828eddf3f81695f79fcf49b4a32e9b3cb79319e3abe5dbf98e",
    "takenAt": "2026-11-30T15:27:15+02:00",
    "w": 320,
    "h": 568,
    "what": "カフェ・レストラン・店",
-   "object": "uploads/2026-12-02-album/f4a8e3e5d417d040.mov",
+   "object": "uploads/2026-12-02-album/55b3a86ee9d12482.mov",
    "duration": 3.53
   },
   {
@@ -864,12 +902,12 @@
   {
    "n": 81,
    "kind": "video",
-   "sha": "4e22c159fa9b17aaccb82c961849fc60767c9e29441d2a79742862873b9d865b",
+   "sha": "8a8c0173bfb0fc32f9aa86b89bf953c501d38e38d62909de8cacc52cb8ec3941",
    "takenAt": "2026-11-30T15:28:51+02:00",
    "w": 320,
    "h": 568,
    "what": "お菓子・パン・屋台・市場・店",
-   "object": "uploads/2026-12-02-album/4e22c159fa9b17aa.mov",
+   "object": "uploads/2026-12-02-album/8a8c0173bfb0fc32.mov",
    "duration": 4.3
   },
   {
@@ -880,7 +918,8 @@
    "w": 3024,
    "h": 4032,
    "what": "飲みもの",
-   "object": "uploads/2026-12-02-album/dc67ea5e04f1a0a7.jpg"
+   "object": "uploads/2026-12-02-album/dc67ea5e04f1a0a7.jpg",
+   "card": "候補"
   },
   {
    "n": 83,
@@ -890,39 +929,40 @@
    "w": 3024,
    "h": 4032,
    "what": "飲みもの",
-   "object": "uploads/2026-12-02-album/af55a65332d83466.jpg"
+   "object": "uploads/2026-12-02-album/af55a65332d83466.jpg",
+   "card": "候補"
   },
   {
    "n": 84,
    "kind": "video",
-   "sha": "059171dcc958ec07ddfbe170d3b43feaaa0d81dc59355773295985680afe32ec",
+   "sha": "1767fd628b0fe302b6854b987fc72be2f92ebd71688579e2eca5a2740043cf8b",
    "takenAt": "2026-11-30T15:37:06+02:00",
    "w": 320,
    "h": 568,
    "what": "飲みもの・料理",
-   "object": "uploads/2026-12-02-album/059171dcc958ec07.mov",
+   "object": "uploads/2026-12-02-album/1767fd628b0fe302.mov",
    "duration": 7.78
   },
   {
    "n": 85,
    "kind": "video",
-   "sha": "4fc05ab6915f50b539098f3e1d4c56ac12fe467e762dac4b699a9a964b06a9d3",
+   "sha": "6d17153c8ca90dfc022059016e8ffad18d94b21452b39ba02d32335724b4e762",
    "takenAt": "2026-11-30T15:37:16+02:00",
    "w": 320,
    "h": 568,
    "what": "飲みもの",
-   "object": "uploads/2026-12-02-album/4fc05ab6915f50b5.mov",
+   "object": "uploads/2026-12-02-album/6d17153c8ca90dfc.mov",
    "duration": 5.5
   },
   {
    "n": 86,
    "kind": "video",
-   "sha": "13cf54de5b20aaf6621879913e67736b55778d7cd012aca36edefddb2e26b973",
+   "sha": "c51bdfd79304562ee3eff5179cfe96c181628c9847178a34de6c5f4bc0a06156",
    "takenAt": "2026-11-30T21:57:25+02:00",
    "w": 320,
    "h": 568,
    "what": "夜の街・人",
-   "object": "uploads/2026-12-02-album/13cf54de5b20aaf6.mov",
+   "object": "uploads/2026-12-02-album/c51bdfd79304562e.mov",
    "duration": 2.67
   },
   {
@@ -933,7 +973,8 @@
    "w": 2062,
    "h": 3664,
    "what": "自撮り",
-   "object": "uploads/2026-12-02-album/015ca4baa802bd2c.jpg"
+   "object": "uploads/2026-12-02-album/015ca4baa802bd2c.jpg",
+   "card": "候補"
   },
   {
    "n": 88,
@@ -943,28 +984,29 @@
    "w": 3024,
    "h": 4032,
    "what": "街並み",
-   "object": "uploads/2026-12-02-album/7ea940415d10d482.jpg"
+   "object": "uploads/2026-12-02-album/7ea940415d10d482.jpg",
+   "card": "候補"
   },
   {
    "n": 89,
    "kind": "video",
-   "sha": "ab586774215a0f29bb80e1c73af970aa0ad9f773bdf34bcadb3cf6ec1449a888",
+   "sha": "5d6ed68a86cf75c8241dcb36f6fc0a5f383e439db4a5d1cdc9e34fd2ea55ec61",
    "takenAt": "2026-12-01T14:35:45+02:00",
    "w": 320,
    "h": 568,
    "what": "バス・車・街並み",
-   "object": "uploads/2026-12-02-album/ab586774215a0f29.mov",
+   "object": "uploads/2026-12-02-album/5d6ed68a86cf75c8.mov",
    "duration": 2.76
   },
   {
    "n": 90,
    "kind": "video",
-   "sha": "0940d1ab384d1667b4d739195be676e95a2e8daf7db9c3dbe517475256883f17",
+   "sha": "83e3534e1f6576e0de70e6fd90ccd806752056617bc41edba31858ba5f23e6f8",
    "takenAt": "2026-12-01T14:37:24+02:00",
    "w": 320,
    "h": 568,
    "what": "人・自撮り",
-   "object": "uploads/2026-12-02-album/0940d1ab384d1667.mov",
+   "object": "uploads/2026-12-02-album/83e3534e1f6576e0.mov",
    "duration": 4.5
   },
   {
@@ -975,17 +1017,18 @@
    "w": 3024,
    "h": 4032,
    "what": "街並み・鳥・雪",
-   "object": "uploads/2026-12-02-album/34ab98fc730cdc54.jpg"
+   "object": "uploads/2026-12-02-album/34ab98fc730cdc54.jpg",
+   "card": "候補"
   },
   {
    "n": 92,
    "kind": "video",
-   "sha": "6d4f824e9a44cb5a291095ec0b4bf4a059842469add566a4042b91989a8d5352",
+   "sha": "4298107fe55f2e42695156802313233d892b1e6c5bf2b8481e35dee7422abf93",
    "takenAt": "2026-12-01T14:45:44+02:00",
    "w": 320,
    "h": 568,
    "what": "街並み・飛行機・空港",
-   "object": "uploads/2026-12-02-album/6d4f824e9a44cb5a.mov",
+   "object": "uploads/2026-12-02-album/4298107fe55f2e42.mov",
    "duration": 3.97
   },
   {
@@ -996,28 +1039,29 @@
    "w": 3024,
    "h": 4032,
    "what": "電車・駅",
-   "object": "uploads/2026-12-02-album/5f61293bba7f91ee.jpg"
+   "object": "uploads/2026-12-02-album/5f61293bba7f91ee.jpg",
+   "card": "候補"
   },
   {
    "n": 94,
    "kind": "video",
-   "sha": "fb9a8b7f3b8fb514e23e80f82d2cbdc5154254b756da635df8feb821d7bb6f2d",
+   "sha": "411e198dd7c5ed1fb1c69191b139f10433ea9eab541434683fed60f752f48bf7",
    "takenAt": "2026-12-01T14:46:59+02:00",
    "w": 320,
    "h": 568,
    "what": "電車・駅・バス・車",
-   "object": "uploads/2026-12-02-album/fb9a8b7f3b8fb514.mov",
+   "object": "uploads/2026-12-02-album/411e198dd7c5ed1f.mov",
    "duration": 3.67
   },
   {
    "n": 95,
    "kind": "video",
-   "sha": "b86d81ebd7e52ef36e6dded067d060e16179cb06a29ff9eb26fee48896646bac",
+   "sha": "a52a9226678cb0cfbb2c7884bea62802103ba0d84c8299ab1eb0ac573fbef475",
    "takenAt": "2026-12-01T14:48:03+02:00",
    "w": 320,
    "h": 568,
    "what": "バス・車・電車・駅・飛行機・空港",
-   "object": "uploads/2026-12-02-album/b86d81ebd7e52ef3.mov",
+   "object": "uploads/2026-12-02-album/a52a9226678cb0cf.mov",
    "duration": 5.2
   },
   {
@@ -1028,7 +1072,8 @@
    "w": 2066,
    "h": 3672,
    "what": "飛行機・空港・バス・車・鳥",
-   "object": "uploads/2026-12-02-album/5b06f880ddc702c1.jpg"
+   "object": "uploads/2026-12-02-album/5b06f880ddc702c1.jpg",
+   "card": "候補"
   },
   {
    "n": 97,
@@ -1038,39 +1083,40 @@
    "w": 2066,
    "h": 3672,
    "what": "バス・車・飛行機・空港",
-   "object": "uploads/2026-12-02-album/9b049679a36df774.jpg"
+   "object": "uploads/2026-12-02-album/9b049679a36df774.jpg",
+   "card": "候補"
   },
   {
    "n": 98,
    "kind": "video",
-   "sha": "1d5e8fcbb14eeeb44a4d0f06fbc6f8c160daa4b81cc84cc8b5f1938d78903e21",
+   "sha": "69e2e58af7d0ac7a68acbed23018a96d4c213bd63537cb5d57125f828bb0211f",
    "takenAt": "2026-12-01T14:51:51+02:00",
    "w": 320,
    "h": 568,
    "what": "飛行機・空港・バス・車",
-   "object": "uploads/2026-12-02-album/1d5e8fcbb14eeeb4.mov",
+   "object": "uploads/2026-12-02-album/69e2e58af7d0ac7a.mov",
    "duration": 5.04
   },
   {
    "n": 99,
    "kind": "video",
-   "sha": "8038318324e294ac71b9ea65b6c17db10e71e069e0231838239b0a86718fceab",
+   "sha": "7d5464f0f257e7803d4c99e9bb12e4aed8162db8663243b5d1adbb60c23b0d16",
    "takenAt": "2026-12-01T15:00:54+02:00",
    "w": 320,
    "h": 568,
    "what": "バス・車・電車・駅",
-   "object": "uploads/2026-12-02-album/8038318324e294ac.mov",
+   "object": "uploads/2026-12-02-album/7d5464f0f257e780.mov",
    "duration": 2.83
   },
   {
    "n": 100,
    "kind": "video",
-   "sha": "f5e4418a2a94c571b4f14b9cb04284c434a13fd520c537d625699746029e5730",
+   "sha": "ddf03ea74bccad6249d58b22eb70151c14b469443b911139496a9c17e1fe2c9f",
    "takenAt": "2026-12-01T15:08:02+02:00",
    "w": 320,
    "h": 568,
    "what": "飛行機・空港",
-   "object": "uploads/2026-12-02-album/f5e4418a2a94c571.mov",
+   "object": "uploads/2026-12-02-album/ddf03ea74bccad62.mov",
    "duration": 6.01
   },
   {
@@ -1092,28 +1138,29 @@
    "w": 3024,
    "h": 4032,
    "what": "海・川・湖・看板・文字",
-   "object": "uploads/2026-12-02-album/7e8454666f9599c4.jpg"
+   "object": "uploads/2026-12-02-album/7e8454666f9599c4.jpg",
+   "card": "候補"
   },
   {
    "n": 103,
    "kind": "video",
-   "sha": "5dbf489398cedc4b045a9d830b5df099e22000eb4a36d2fd41b80d57cef02c94",
+   "sha": "9c624eebb8b770dfc9100cea904acfe394eb6b2141bd8ca5950a3f9b442fd865",
    "takenAt": "2026-12-01T15:39:56+02:00",
    "w": 320,
    "h": 568,
    "what": "看板・文字・飛行機・空港",
-   "object": "uploads/2026-12-02-album/5dbf489398cedc4b.mov",
+   "object": "uploads/2026-12-02-album/9c624eebb8b770df.mov",
    "duration": 3.83
   },
   {
    "n": 104,
    "kind": "video",
-   "sha": "4ee44d4316939599c77aac966283d4dc7826730c7671c9d0ba6750900e1c533b",
+   "sha": "69b7a699c2d9dbacb2c1b1da024577268a088c589e6e58cafca47278c813702b",
    "takenAt": "2026-12-01T16:38:07+02:00",
    "w": 320,
    "h": 568,
    "what": "猫・自撮り",
-   "object": "uploads/2026-12-02-album/4ee44d4316939599.mov",
+   "object": "uploads/2026-12-02-album/69b7a699c2d9dbac.mov",
    "duration": 1.9
   },
   {
@@ -1135,7 +1182,8 @@
    "w": 3024,
    "h": 4032,
    "what": "料理",
-   "object": "uploads/2026-12-02-album/d89b282a77f272dc.jpg"
+   "object": "uploads/2026-12-02-album/d89b282a77f272dc.jpg",
+   "card": "候補"
   },
   {
    "n": 107,
@@ -1145,7 +1193,8 @@
    "w": 3024,
    "h": 4032,
    "what": "料理",
-   "object": "uploads/2026-12-02-album/53750f9f76613c21.jpg"
+   "object": "uploads/2026-12-02-album/53750f9f76613c21.jpg",
+   "card": "候補"
   },
   {
    "n": 108,
