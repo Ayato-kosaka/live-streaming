@@ -1,0 +1,42 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "channels__ue_trave.life130__shorts",
+ "mode": "channel",
+ "dest": "channels/ue_trave.life130/shorts",
+ "video": null,
+ "channel": "@ue_trave.life130",
+ "request": "shorts/requests/prodD-rank-channels-1202b.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "channel": "ok"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 60,
+  "files": 5
+ },
+ "bytes": {
+  "plain": 44414,
+  "tar_gz": 8658,
+  "encrypted": 8672
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 8672,
+   "sha256": "289cdf2b8dac89437479b372e4662c3d4d931740e8f48260f71b4a0f88a5d01d"
+  }
+ ],
+ "hmac_sha256": "a46d525c3f086b311e48070edc7c3d57b676913d722c3e9f50bf0934421db843",
+ "pubkey_sha256": "fae858efb34b59c3efc37a61a164abb79424852b6f3c46cdd67792ddcde74118",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/46968808819",
+ "created_at": "2026-12-02T22:14:13+00:00"
+}
