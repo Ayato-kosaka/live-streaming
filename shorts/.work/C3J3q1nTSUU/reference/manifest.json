@@ -1,0 +1,47 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "C3J3q1nTSUU__reference",
+ "mode": "reference",
+ "dest": "C3J3q1nTSUU/reference",
+ "video": "C3J3q1nTSUU",
+ "channel": null,
+ "request": "shorts/requests/kiseki2000-C3J3q1nTSUU-reference-20261202.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "captions": "ok",
+  "audio": "ok",
+  "visual": "ok",
+  "whisper": "ok",
+  "structure": "ok"
+ },
+ "counts": {
+  "sheets": 2,
+  "caption_segments": 6,
+  "transcript_segments": 0,
+  "cuts": 1,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 17
+ },
+ "bytes": {
+  "plain": 1101673,
+  "tar_gz": 1076269,
+  "encrypted": 1076272
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1076272,
+   "sha256": "13b717c4ff06d1eac96c36d10edf1e3ce7293f5acef8075c67037b40863a32b3"
+  }
+ ],
+ "hmac_sha256": "5c590559c1a2e336b5b868061443f233324496b77572474730cdb506e81e01f3",
+ "pubkey_sha256": "9ae2d1f58b3ac2d5f0476345f706033be52f07a1d8e26b0e33a23c9d5795cf58",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/46884417747",
+ "created_at": "2026-12-02T12:51:48+00:00"
+}
