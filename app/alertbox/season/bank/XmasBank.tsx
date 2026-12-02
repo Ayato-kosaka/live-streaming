@@ -245,7 +245,6 @@ const GlobeScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, current
     const setPhase = (p: string) => host?.setAttribute("data-xmas-phase", p);
     const tr = (x: number, y: number) => `translate(${x}px, ${y}px)`;
     const CB = canvasBox(def);
-    const g = def.globe;
     const st = def.stage;
 
     const anim = (el: Element | null | undefined, frames: Keyframe[], opts: KeyframeAnimationOptions) =>
