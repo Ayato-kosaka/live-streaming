@@ -32,6 +32,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
 import { chromePath } from "./chrome.mjs";
+import { must, readArray } from "./tsread.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "../..");
@@ -63,14 +64,11 @@ const only = String(arg("only", ""))
 
 if (!(SIZE % 2 === 0 && SIZE >= 120)) die(`--size は 120 以上の偶数で（${SIZE}）`);
 
-/* 表（id と名前）は site/content/tip.ts の TIP_EFFECTS から読む（ここで書き写さない） */
-const tipSrc = readFileSync(join(root, "site/content/tip.ts"), "utf8");
-const EFFECTS = [...tipSrc.matchAll(/\{\s*id:\s*"([a-z]+)",\s*name:\s*"([^"]+)",\s*from:\s*(\d+)\s*\}/g)].map((m) => ({
-  id: m[1],
-  name: m[2],
-  from: Number(m[3]),
-}));
-if (EFFECTS.length === 0) die("site/content/tip.ts の TIP_EFFECTS が読めない");
+/* 表（id と名前）は site/content/tip.ts の TIP_EFFECTS から読む（ここで書き写さない）。読み口は1本（`tsread.mjs`。読み落としは 2 で止まる） */
+const EFFECTS = must(
+  readArray(readFileSync(join(root, "site/content/tip.ts"), "utf8"), "TIP_EFFECTS", { keys: ["id", "name", "from"], idKey: "id" }),
+  "site/content/tip.ts の TIP_EFFECTS",
+).map((e) => ({ id: e.id, name: e.name, from: Number(e.from) }));
 const todo = only.length ? EFFECTS.filter((e) => only.includes(e.id)) : EFFECTS;
 if (todo.length === 0) die(`--only に当たる演出が無い（${only.join(",")}）`);
 
