@@ -66,6 +66,14 @@ master からは `workflow_dispatch` でも回せる。
 配信チャットは BigQuery（`youtube_chat.chat_messages`、配信開始 `videos.actual_start_time` からの秒）。**出来事の 15〜35秒あと**に付く。
 視聴者さんの名前はチャットから読まない・どこにも書かない。
 
+### あやとの旅の写真と動画（週1回の共有リンク）
+
+あやとが毎週渡す Google フォトの共有リンクの写真と動画は、**全部ショートの素材にしてよい**（あやと 2026-12-02。#1551）。
+取り込むのはカードの担当（`/import-ayatojima-cards` の W章）。ショートの担当は**目録だけを読む**:
+`git show origin/claude/card-import-inbox:shorts/footage/<回>.md`（1行1素材。撮った時刻・長さ・縦横・何が写っているか）。
+中身は非公開の置き場 `gs://live-streaming-d3cac-shorts-preview/uploads/<回>/`（30日で消える）にあり、書き出しの Actions の中で読む。
+**元の動画・顔の写る画をリポジトリに置かない**（`docs/card-import.md` 7章）。
+
 ## 3. 見どころ（いちばん大事な段）
 
 `references/highlight_rubric.md` に従う。要点だけ:
