@@ -20,7 +20,8 @@
  * - 時計は使わない: 1コマずつ `step` を呼ぶ（Actions の遅さでコマが飛ばない。同じ版からは同じ絵）
  * - 1本目で全部のコマの「光っている量」を数え、いちばん賑やかな区間を選ぶ。2本目でその区間を描いて、
  *   終わりと頭を `XFADE` 秒かけて重ね、継ぎ目の無い繰り返しにする。静止画は区間の中でいちばん賑やかなコマ
- * - 動画は iPhone の Safari でそのまま流せる形（H.264 main・yuv420p・faststart・音なし）。1本ずつ `crf` を上げて
+ * - 動画は iPhone の Safari でそのまま流せる形（H.264 main・yuv420p・faststart・音なし）。**同じコマからは同じバイト**
+ *   （1本で符号化・版の名乗りなし）にして、置いてある手本と作り直したものをバイトで比べられるようにする。1本ずつ `crf` を上げて
  *   `--per-clip` バイトに収める。10個の動画と静止画の合計が `--budget`（既定 2,000,000 バイト）を超えたら 1
  *
  * 出すもの: `<id>.mp4`・`<id>.webp`（`--out` の下）と、表（`--json`。id・区間・crf・バイト）
@@ -255,8 +256,11 @@ for (const e of todo) {
       [
         "-y", "-loglevel", "error",
         "-framerate", String(FPS), "-i", join(dir, "f%04d.png"),
-        "-c:v", "libx264", "-profile:v", "main", "-preset", "slow", "-tune", "animation",
+        /* 同じコマからは同じバイトにする（1本で符号化し、版の名乗りを書かない）。置いてある手本と作り直した手本を
+           バイトで比べるため（並べて符号化すると、コマが同じでもバイトが毎回変わった。2026-12-02 の2回目の run） */
+        "-c:v", "libx264", "-threads", "1", "-profile:v", "main", "-preset", "slow", "-tune", "animation",
         "-crf", String(crf), "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an",
+        "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:v", "+bitexact",
         mp4,
       ],
       { encoding: "utf8" },
