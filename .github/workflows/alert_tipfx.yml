@@ -18,8 +18,9 @@
 #            枝 `review-media/tipfx-<PR の番号>` に1コミットだけ置く（orphan・force push。作業箱は artifact を落とせない）
 #   cleanup… PR が閉じたら、その枝を消す
 #
-# `app/alertbox/tipfx/**` を触った PR で、ひとりでに走る（テーマ none,castle・1万円）。PR の外や額を替えるときは:
-#   gh workflow run alert_tipfx.yml --ref <枝> -f ref=<枝> -f pr=<番号> -f themes=none,castle -f amount=10000
+# `app/alertbox/tipfx/**` を触った PR で、ひとりでに走る（テーマは豚と、いま出ている季節。決め方は alert_check と同じ
+# `tools/alert-theme/ci/run.py` の pick_themes。1万円）。PR の外や額・テーマを替えるときは:
+#   gh workflow run alert_tipfx.yml --ref <枝> -f ref=<枝> -f pr=<番号> -f themes=none,christmas -f amount=10000
 #
 # **赤くするのは、録画が1本も無い・どの回も測れなかった・DOM の数えで「島だけ」「選んだもの」が崩れたときだけ。**
 # 重さや明滅の線を越えても赤くしない（表に出す）。
@@ -40,9 +41,9 @@ on:
         required: false
         default: ''
       themes:
-        description: 重ねるテーマ（none・castle など。, 区切り）
+        description: 重ねるテーマ（none・christmas など。, 区切り。空なら豚といま出ている季節）
         required: false
-        default: 'none,castle'
+        default: ''
       amount:
         description: 録る額（円。島・Doneru・スパチャを同じ額で）
         required: false
@@ -82,18 +83,24 @@ jobs:
       - name: 回す並びを決める
         id: plan
         env:
-          THEMES: ${{ inputs.themes || 'none,castle' }}
+          THEMES: ${{ inputs.themes }}
           AMOUNT: ${{ inputs.amount || '10000' }}
           PR: ${{ inputs.pr || github.event.pull_request.number }}
           REF: ${{ inputs.ref || github.head_ref }}
         run: |
           python3 - >> "$GITHUB_OUTPUT" <<'PY'
-          import json, os, re
-          themes = [t.strip() for t in os.environ["THEMES"].split(",") if re.fullmatch(r"[a-z0-9_-]+", t.strip())]
+          import json, os, re, sys
+          named = os.environ.get("THEMES", "").strip()
+          if not named:
+              # 名指しが無ければ、豚と、いま配信に出ている（もうすぐ出る）季節。終わった季節を撮っても配信の確かめにならない
+              sys.path.insert(0, "tools/alert-theme/ci")
+              import run
+              named = ",".join(["none"] + [t["id"] for t in run.pick_themes(run.read_themes(), run.jst_now())])
+          themes = [t.strip() for t in named.split(",") if re.fullmatch(r"[a-z0-9_-]+", t.strip())]
           amount = os.environ["AMOUNT"].strip()
           if not themes or not re.fullmatch(r"[1-9][0-9]{0,7}", amount):
               raise SystemExit("テーマか額が読めない")
-          jp = {"castle": "城", "none": "豚"}
+          jp = {"castle": "城", "christmas": "クリスマス", "none": "豚"}
           perf, media = [], []
           for th in themes:
               perf.append({"theme": th, "from": "doneru", "name": f"{th}-doneru", "label": f"{jp.get(th, th)}（Doneru）"})
