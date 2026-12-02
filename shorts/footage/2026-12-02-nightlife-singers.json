@@ -1,0 +1,24 @@
+{
+ "format": "card-import-footage/1",
+ "batch": "2026-12-02-nightlife-singers",
+ "bucket": "live-streaming-d3cac-shorts-preview",
+ "prefix": "uploads/2026-12-02-nightlife-singers/",
+ "keepDays": 30,
+ "counts": {
+  "photo": 0,
+  "video": 1
+ },
+ "items": [
+  {
+   "n": 0,
+   "kind": "video",
+   "sha": "10fc1691321dd3ad5e0da7fa6ec746cbc9c227c7a5b35747efbac9f74e6da439",
+   "takenAt": "2026-11-30T01:25:39+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "人・自撮り",
+   "object": "uploads/2026-12-02-nightlife-singers/10fc1691321dd3ad.mov",
+   "duration": 4.13
+  }
+ ]
+}
