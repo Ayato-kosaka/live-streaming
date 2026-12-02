@@ -18,13 +18,19 @@
  * | 左の隅（地面） | ドームの左の雪の上（積んだプレゼントの前） |
  * | 右の隅（地面） | 台座の上の右の端 |
  * | リボンの後ろの道 | 台座の上（ドームの前） |
- * | 門の前（入る・金貨を受け取る） | 台座の上の真ん中。入ると帯の陰へ沈む |
+ * | 門の前（入る・ちゅ～るを受け取る） | 台座の上の真ん中。入ると帯の陰へ沈む |
  * | 屋根ごしに顔を出す | 帯ごしに顔を出す（帯の陰から） |
  * | 岩山に跳び乗る | 積んだプレゼントのてっぺんに跳び乗る |
  * | 隅で丸くなって眠る | いる隅（ドームの左の雪の上・台座の右の端）でそのまま丸くなって眠る（`napSpot`・`napZzz`） |
  * | 旗を振る・あくび | 手を振る絵で振る・あくびの絵 |
  *
  * 隅と道の高さが違う所（左の雪の上 ↔ 台座）は、歩かずに跳んで移る（坂を歩いて上がるように見えないように）。
+ *
+ * ## アラート明けのちゅ～る（豚・11月の城と同じ。#1478）
+ *
+ * 飛ばすのは季節の外の共通のちゅ～る（`treat.ts` の `TREAT_URL`）で、スノードームの部品には持たない（前は金貨 6 枚を
+ * 持っていた。#1478 より前に城を写して作ったため）。ピポは門で `catch` の絵（両手を上げる）になり、ちゅ～るは
+ * 上げた両手のあいだ（`pipo.treatIn`）へ着く（`globeTreatIn`）。
  *
  * ## 座標
  *
@@ -53,7 +59,7 @@ export type GlobeStage = {
   right: XY;
   /** 台座の上の道（足もとの高さと、歩ける x の範囲）。隅から隅へは、この道を通る */
   lane: { y: number; x: [number, number] };
-  /** 門（台座の上の真ん中）。ここから帯の陰へ入り、ここで金貨を見上げる */
+  /** 門（台座の上の真ん中）。ここから帯の陰へ入り、ここでちゅ～るを受け取る */
   gate: XY;
   /** 跳び乗って座る所（積んだプレゼントのてっぺん） */
   ledges: XY[];
@@ -62,10 +68,15 @@ export type GlobeStage = {
 };
 
 export type GlobeDef = PipoSet & {
+  pipo: {
+    /**
+     * ちゅ～るが着く所（`catch` の絵の幅・高さに対する割合。上げた両手のあいだ）。城の `castle.json` の `treatIn` と同じ。
+     * ちゅ～るの絵は季節の外の共通の絵（`treat.ts` の `TREAT_URL`）なので、スノードームの部品には持たない
+     */
+    treatIn: XY;
+  };
   /** 場面の座標の幅と高さ */
   canvas: XY;
-  /** アラート明けに飛び込む金貨 */
-  coin: string;
   /** 字の帯。`rect` は場面の座標、`text` は帯の絵に対する割合（左・上・右・下） */
   band: { file: string; rect: Box4; text: [number, number, number, number] };
   globe: {
@@ -108,9 +119,9 @@ export function readGlobeDef(json: unknown): GlobeDef | null {
   const pipo = obj(o.pipo);
   const g = obj(o.globe);
   const st = obj(o.stage);
-  if (!nums(o.canvas, 2) || !str(o.coin)) return null;
+  if (!nums(o.canvas, 2)) return null;
   if (!band || !str(band.file) || !nums(band.rect, 4) || !nums(band.text, 4)) return null;
-  if (!pipo || !num(pipo.face) || pipo.face <= 0) return null;
+  if (!pipo || !num(pipo.face) || pipo.face <= 0 || !nums(pipo.treatIn, 2)) return null;
   const ps = obj(pipo.poses);
   if (!ps) return null;
   const poses = {} as Record<PipoPose, PipoSprite>;
@@ -129,9 +140,8 @@ export function readGlobeDef(json: unknown): GlobeDef | null {
   if (!lane || !num(lane.y) || !nums(lane.x, 2)) return null;
   return {
     canvas: o.canvas as XY,
-    coin: o.coin,
     band: { file: band.file, rect: band.rect as Box4, text: band.text as [number, number, number, number] },
-    pipo: { face: pipo.face, poses },
+    pipo: { face: pipo.face, poses, treatIn: pipo.treatIn as XY },
     globe: {
       base: g.base,
       lit: g.lit,
@@ -152,9 +162,9 @@ export function readGlobeDef(json: unknown): GlobeDef | null {
   };
 }
 
-/** 使う絵のファイル名ぜんぶ */
+/** 使う絵のファイル名ぜんぶ（スノードームの置き場の中のもの。ちゅ～るは共通の絵なので `treat.ts` の `TREAT_URL`） */
 export function globeFiles(def: GlobeDef): string[] {
-  const out = [def.coin, def.band.file, def.globe.base, def.globe.lit, ...def.deco.map((d) => d.file)];
+  const out = [def.band.file, def.globe.base, def.globe.lit, ...def.deco.map((d) => d.file)];
   for (const p of PIPO_POSES) out.push(def.pipo.poses[p].file);
   return [...new Set(out)];
 }
@@ -227,3 +237,19 @@ export function napZzz(def: GlobeDef, x: number, y: number, dir: 1 | -1): { x: n
     y: Math.max(CB.height * ZZZ.dy, Math.min(CB.height - g, zy)),
   };
 }
+
+/**
+ * アラート明けのちゅ～るが着く所（場面の座標）。ピポが足もと (x, y) で右向きの `catch` の絵（両手を上げる）を取ったときの、
+ * 上げた両手のあいだ（`pipo.treatIn`）。城の `CastleBank` の `pouch` と同じ求め方
+ */
+export function globeTreatIn(def: GlobeDef, x: number, y: number): { x: number; y: number } {
+  const sp = def.pipo.poses.catch;
+  const cs = pipoSize(def, canvasBox(def), "catch");
+  return { x: x + (def.pipo.treatIn[0] - sp.foot[0]) * cs.w, y: y + (def.pipo.treatIn[1] - sp.foot[1]) * cs.h };
+}
+
+/**
+ * 飛ぶちゅ～るの大きさと、着いたときの大きさ・傾き。場面の幅は城と同じ（豚の 1.6 倍）で、ピポの顔も同じ 13.5% なので、
+ * 飛ぶ幅は城と同じ場面の幅の 15%。着くときは縦に立てて（絵の軸は -30° なので -60° 回す）、両手のあいだに収まる長さまで縮む
+ */
+export const GLOBE_TREAT = { w: 0.15, endScale: 0.32, endAngle: -60 } as const;

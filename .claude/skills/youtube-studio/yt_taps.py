@@ -26,17 +26,21 @@ Studio では **動画 → アナリティクス → 概要**（`tab-overview`�
 `creator/list_creator_videos` の mask にも**入っていない**（あれは一覧の列で、
 高評価もリアクションも持たない）。
 
-## 2つの道で読んで、食い違ったら出さない
+## 3つの道で読んで、食い違ったら出さない
 
 1. **画面の字**: 行に割って、「数の行 → 次の行が `リアクション`」を拾う
 2. **口の返事**: 概要を開いたときに飛ぶ `yta_web/get_cards` が
    `topLiveReactionsCardData.topReactions[{numberOfReactions, reactionType}]`
-   を持っている（種類ごとの内訳）。これを足す
+   を持っていることがある（種類ごとの内訳）。これを足す
+3. **指標の合計**: こちらから `yta_web/get_cards` に、指標 `LIVE_TOTAL_REACTIONS` の
+   `keyMetricCardConfig`（期間は公開以降）を送る。返事の
+   `cards[].keyMetricCardData.keyMetricTabs[].primaryContent.total` が、**略さない整数**
+   （下の「画面は1万を超えると略す」）
 
-**両方取れて食い違ったら、数を出さない。** 内訳が「上位いくつか」だけで
+**2つ以上取れて食い違ったら、数を出さない。** 内訳が「上位いくつか」だけで
 全部の種類を持っていないかもしれないし、画面の読み違いかもしれない。
-どちらが正しいかをこちらで決めずに、両方の値を `how` に並べて 2 で帰る。
-片方しか取れなければその片方を使い、どちらで取ったかを `how` に書く。
+どれが正しいかをこちらで決めずに、取れた値を全部 `how` に並べて 2 で帰る。
+1つしか取れなければそれを使い、どれで取ったかを `how` に書く。
 
 **当てずっぽうの数を台帳へ入れない。** 台帳はそのまま島の面に出るので、
 間違った数が「その月の記録」として何年も残る。
@@ -50,19 +54,29 @@ Studio では **動画 → アナリティクス → 概要**（`tab-overview`�
 いまは略した数（`6.0万`・`1.2億`・`60.2K`）を**見分けて別に持つ**:
 
 - 略した数**しか無い**ときは数を出さず、`how` に「略した数しか無い」と書いて止まる
-- 口の内訳の合計が取れていれば、それを使う。ただし**略した数と桁が合うときだけ**
+- 内訳の合計か指標の合計が取れていれば、それを使う。ただし**略した数と桁が合うときだけ**
   （`6.0万` なら 59,000〜61,000 の外は食い違い）。合わなければ出さない
 
 確かめは `python/yt_taps_selftest.py`（偽の画面の字で `6.0万` `1.2万` は止まり、
 `9,999` は読める。守りを外す `BREAK=` で、その足だけ落ちる）。
 
-**略さない出どころは、まだ見つけていない。** 10月の 60,247 は口の内訳の合計で
-取れていたが、11月（Al2BOIKF7Ns）はその返事が飛んでこなかった。2026-12-01 に
-探しに行ったら、`ytstudio` の Chrome が Google の「本人確認」（Verify it's you）で
-止まっていて Studio に入れなかった（パスワードは打たない）。次に見る先:
-概要タブで拾った返事のうち、`get_cards` 以外にライブ配信カードの数（チャット数と並ぶ
-リアクション数）を持つもの・略した数の要素の属性とホバーの吹き出し・アナリティクスの
-詳細モード（explore）の指標。
+**略さない出どころは、指標の合計（3）。** 2026-12-02 に見つけた。画面の JS に在る指標の
+名前を拾い、`get_cards` に1つずつ送って当てた:
+
+| 回 | 画面 | `LIVE_TOTAL_REACTIONS` の total |
+| --- | --- | --- |
+| 10月 dv6hDuR0teU | `6.0万` | **60,247**（台帳と同じ） |
+| 11月 Al2BOIKF7Ns | `7,546` | **7,546**（画面と同じ） |
+
+- 似た名前の `LIVE_REACTIONS` は、カードが失敗（`statusCode` 13）で返る。使わない
+- 種類ごとの `topLiveReactionsCardConfig` をこちらから送ると 500。2 は画面が送ったときだけ
+- 概要タブは、いまは `browse` が字（`6.0万`）で返すだけで、数の口を自分では叩かない。
+  なので3はこちらから聞く。聞けなければ（指標の名前が変わって 400 など）、
+  前と同じく略した数で止まる。理由は `total_err` に残す
+- 詳細モード（explore）でも、指標「リアクション」（`t_metrics=LIVE_TOTAL_REACTIONS`・全期間）の
+  表に 10月の回が `60,247` と略さずに出る。裏は `yta_web/join` の
+  `results[].value.resultTable.metricColumns[].counts.total`。同じ数なので、道具は本文の短い
+  `get_cards` のほうで聞く。画面で確かめたいときは詳細モードを開けばよい
 
 ## 分割されていたら合算
 
@@ -86,6 +100,9 @@ NUM = re.compile(r"^[\d,]+$")
 # これは数ではない。見分けて別に持ち、**台帳へは決して流さない**
 ROUGH = re.compile(r"^(\d+(?:\.(\d+))?)\s*(万|億|K|M|B)$", re.I)
 UNIT = {"万": 10 ** 4, "億": 10 ** 8, "K": 10 ** 3, "M": 10 ** 6, "B": 10 ** 9}
+# **略さない数の出どころ**（#1526）。`yta_web/get_cards` の主要指標のカードに、この名前で聞く。
+# 似た名前の `LIVE_REACTIONS` はカードが失敗で返る（頭の「画面は1万を超えると略す」）
+TOTAL_METRIC = "LIVE_TOTAL_REACTIONS"
 
 
 def _ys():
@@ -217,6 +234,65 @@ def _from_api(got: list) -> tuple:
     return sums, parts
 
 
+def total_body(video_id: str) -> dict:
+    """`yta_web/get_cards` に送る本文。指標 `LIVE_TOTAL_REACTIONS` の主要指標カード1枚、期間は公開以降。
+
+    形は `tools/shorts/metrics/studio_metrics.py` の `cards_body()` と同じ（あちらで通っている）。
+    """
+    tp = {"referencePoint": "TIME_PERIOD_REFERENCE_POINT_SINCE_PUBLISH",
+          "timePeriodType": "ANALYTICS_TIME_PERIOD_TYPE_SINCE_PUBLISH", "entity": {"videoId": video_id}}
+    card = {"autoUpdateInterval": "ANALYTICS_AUTO_UPDATE_INTERVAL_NEVER",
+            "keyMetricCardConfig": {"timePeriod": {}, "metricTabConfigs": [{"metric": TOTAL_METRIC}]},
+            "failureMode": "ANALYTICS_CARD_FAILURE_MODE_HIDE"}
+    return {"screenConfig": {"entity": {"videoId": video_id}, "timePeriod": tp,
+                             "currency": "JPY", "timeZoneOffsetSecs": 0},
+            "cardConfigs": [card], "fetchingType": "FETCHING_TYPE_FOREGROUND"}
+
+
+def _whole(v):
+    """返事の total を整数にする。整数でないもの（小数・字・真偽）は None。"""
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, int):
+        return v
+    if isinstance(v, float) and v.is_integer():
+        return int(v)
+    if isinstance(v, str) and re.fullmatch(r"\d{1,12}", v):
+        return int(v)
+    return None
+
+
+def _metric_totals(obj, out: list) -> None:
+    """返事を歩いて、主要指標カードのうち `TOTAL_METRIC` の total を全部集める。"""
+    if isinstance(obj, dict):
+        km = obj.get("keyMetricCardData")
+        if isinstance(km, dict):
+            for tb in km.get("keyMetricTabs") or []:
+                pc = (tb or {}).get("primaryContent") or {}
+                if pc.get("metric") == TOTAL_METRIC and pc.get("total") is not None:
+                    out.append(_whole(pc["total"]))
+        for v in obj.values():
+            _metric_totals(v, out)
+    elif isinstance(obj, list):
+        for v in obj:
+            _metric_totals(v, out)
+
+
+def _from_total(got: list) -> list:
+    """口の返事から、指標の合計（略さない整数）。整数にならない total は捨てる。
+
+    Args:
+        got: `capture()` の返り＋`reactions()` が自分で聞いた `get_cards` の返事
+
+    Returns:
+        total の並び（カード1枚につき1つ）
+    """
+    found = []
+    for r in got:
+        _metric_totals(r.get("resp"), found)
+    return [n for n in found if n is not None]
+
+
 def _one(vals: list):
     """同じ道で複数取れたときは、全部同じ値のときだけ採る。"""
     return vals[0] if vals and len(set(vals)) == 1 else None
@@ -228,34 +304,42 @@ def decide(video_id: str, txt: str, got: list) -> dict:
     Args:
         video_id: 動画 id
         txt: 概要タブの `document.body.innerText`
-        got: そのとき拾った youtubei の要求と返事（`capture()` の返り）
+        got: そのとき拾った youtubei の要求と返事（`capture()` の返り）。
+            `reactions()` が聞いた指標の合計の返事もここに足してある
 
     Returns:
-        `{"id", "n", "how", "screen", "rough", "api", "kinds"}`。
-        決められなければ `n` は None で、`how` に理由と両方の値が入る
+        `{"id", "n", "how", "screen", "rough", "api", "total", "kinds"}`。
+        決められなければ `n` は None で、`how` に理由と取れた値が全部入る
     """
     screen, rough = _from_screen(txt or "")
     sums, kinds = _from_api(got)
-    a, b = _one(screen), _one(sums)
-    base = {"id": video_id, "screen": screen, "rough": rough, "api": sums, "kinds": kinds}
-    if a is not None and b is not None:
-        if a == b:
-            return dict(base, n=a, how="画面の字と内訳の合計が一致")
-        return dict(base, n=None, how=f"食い違い: 画面の字 {a} / 内訳の合計 {b}")
-    if a is not None:
-        return dict(base, n=a, how="画面の字（内訳は取れず: %s）" % (sums or "無し"))
-    if b is not None:
-        if rough:
-            off = [r for r in rough if not _near(b, r)]
+    totals = _from_total(got)
+    a = _one(screen)
+    base = {"id": video_id, "screen": screen, "rough": rough, "api": sums, "total": totals, "kinds": kinds}
+    # 道ごとの値。**取れたものが2つ以上あって食い違ったら、どれも採らない**
+    ways = [("画面の字", a), ("内訳の合計", _one(sums)), ("指標の合計", _one(totals))]
+    have = [(w, v) for w, v in ways if v is not None]
+    if len({v for _, v in have}) > 1:
+        return dict(base, n=None, how="食い違い: " + " / ".join(f"{w} {v}" for w, v in have))
+    if have:
+        n = have[0][1]
+        names = "と".join(w for w, _ in have)
+        if a is None and rough:
+            # 画面は略した数だけ。口の数は、**略した数と桁が合うときだけ**採る
+            off = [r for r in rough if not _near(n, r)]
             if off:
-                return dict(base, n=None, how=f"食い違い: 画面の略した数 {'・'.join(off)} / 内訳の合計 {b}")
-            return dict(base, n=b, how=f"内訳の合計（画面は略した数 {'・'.join(rough)} だけで、桁は合う）")
-        return dict(base, n=b, how="内訳の合計（画面の字は取れず: %s）" % (screen or "無し"))
+                return dict(base, n=None, how=f"食い違い: 画面の略した数 {'・'.join(off)} / {names} {n}")
+            return dict(base, n=n, how=f"{names}（画面は略した数 {'・'.join(rough)} だけで、桁は合う）")
+        if len(have) > 1:
+            return dict(base, n=n, how=f"{names}が一致")
+        lack = "・".join(f"{w} 無し" for w, v in ways if v is None)
+        return dict(base, n=n, how=f"{names}（ほかは取れず: {lack}）")
     if rough:
         # **ここが守り（#1526）。** 略した数は丸めた数なので、台帳へは入れない
         return dict(base, n=None, how=f"決められない: 略した数しか無い（画面 {'・'.join(rough)}）"
-                                       f" / 内訳の合計 {sums or '無し'}")
-    return dict(base, n=None, how=f"決められない: 画面の字 {screen or '無し'} / 内訳の合計 {sums or '無し'}")
+                                       f" / 内訳の合計 {sums or '無し'} / 指標の合計 {totals or '無し'}")
+    return dict(base, n=None, how=f"決められない: 画面の字 {screen or '無し'} / 内訳の合計 {sums or '無し'}"
+                                   f" / 指標の合計 {totals or '無し'}")
 
 
 def reactions(t, video_id: str) -> dict:
@@ -274,7 +358,16 @@ def reactions(t, video_id: str) -> dict:
     ys = _ys()
     url = ys.url_of(f"video/{video_id}/analytics/tab-overview/period-default")
     got = ys.capture(t, url=url, wait=14)
-    return decide(video_id, t.js("document.body.innerText") or "", got)
+    txt = t.js("document.body.innerText") or ""
+    # 指標の合計は画面が自分では聞かないので、こちらから聞く（読むだけの口。頭の 3）
+    err = None
+    try:
+        got = got + [{"url": "yta_web/get_cards", "post": TOTAL_METRIC, "status": 200,
+                      "resp": ys.api(t, "yta_web/get_cards", total_body(video_id))}]
+    except Exception as ex:  # 聞けなくても、画面の字と内訳で前と同じに決める（略した数なら止まる）
+        err = str(ex)[:200]
+    out = decide(video_id, txt, got)
+    return dict(out, total_err=err) if err else out
 
 
 def total(day: str, parts: list) -> dict:

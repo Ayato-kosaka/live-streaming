@@ -17,10 +17,14 @@
  * （あくびをしてから丸くなり、頭の上に z が浮かぶ。城と同じ）。城の「旗を振る」は手を振る絵で振る（12月のピポは旗を持たない）。
  * あくびと丸くなって眠る絵は、ほかのポーズと顔の幅をそろえた本物の絵（`globe.json` の `yawn`・`sleep`）。
  *
- * ## アラート明けに、お金が入る（SKILL.md 0「アラート明け」）
+ * ## アラート明けに、ピポがちゅ～るを受け取る（SKILL.md 0「アラート明け」。豚・11月の城と同じ。#1478）
  *
- * 前に出ていたときより額が増えて出直したら、ピポが台座の真ん中で見上げ、アラートの面の真ん中から金貨 6 枚が弧を描いて
- * ドームのてっぺんへ飛び込む → ドームがひと揺れして雪が舞う → 灯りが前の額から今の額まで上がる（約 2.3 秒。城と同じ）。
+ * 前に出ていたときより額が増えて出直したら、ピポが台座の真ん中（門）で両手を上げ（`catch` の絵）、アラートの面の真ん中
+ * （額の字が出ていた所）から**ちゅ～る**が 3 本、くるっと回りながら弧を描いて上げた両手のあいだへ飛び込む（1本ごとに
+ * きらっ・ぽよん）→ ドームがひと揺れして雪が舞う → バンザイしながら、灯りが前の額から今の額まで上がる（約 2.8 秒）。
+ * 飛ばし方は `treat.ts` の1か所（豚のときは `components/PiggyGauge/PipoTreat.tsx`、城は `CastleBank.tsx`）。
+ * 季節ごとに別の物を飛ばさない（初めは城を写した金貨 6 枚のまま出してしまった。`docs/island-misses.md` #352）。
+ * ちゅ～るが飛んでいるあいだだけは、豚の 1.6 倍の外を通る（城と同じ）。
  *
  * ## 大きさは豚と同じ物差し
  *
@@ -41,6 +45,20 @@ import { outline } from "../ThemedGauge";
 import { BREATH, PIPO_POSES, arcPoints, fitPipoX, pipoSize, type PipoPose } from "./castle";
 import { initialBrain, nextAction, type PipoAction, type Spot, type Trick } from "./castleBrain";
 import {
+  CATCH_SQUASH,
+  SPARK_BG,
+  SPARK_FRAMES,
+  SPARK_MS,
+  TREAT_EASING,
+  TREAT_FLIGHT,
+  TREAT_URL,
+  TREATS,
+  alertCenterIn,
+  treatFlights,
+  treatsLandBy,
+} from "./treat";
+import {
+  GLOBE_TREAT,
   HOP,
   SLEEP_SCALE,
   XMAS_FONT,
@@ -49,6 +67,7 @@ import {
   canvasBox,
   globeFiles,
   globeLightY,
+  globeTreatIn,
   isFull,
   isOver,
   napSpot,
@@ -65,7 +84,7 @@ type Props = {
   currentAmount: number;
   targetAmount: number;
   label: string;
-  /** 出す前のアラートがあるか（あるあいだは額の増えを取っておき、アラート明けに金貨と一緒に見せる。城と同じ） */
+  /** 出す前のアラートがあるか（あるあいだは額の増えを取っておき、アラート明けにちゅ～ると一緒に見せる。城と同じ） */
   alertPending: boolean;
   /** 部品が読めなかったときに出すもの（コマ送りの貯金箱） */
   fallback: React.ReactNode;
@@ -86,9 +105,11 @@ function loadParts(dir: string): Promise<Loaded | null> {
       const def = readGlobeDef(await res.json());
       if (!def) return null;
       const files = globeFiles(def);
-      const imgs = await Promise.all(files.map((f) => loadImage(`${dir}/${f}`)));
+      // ちゅ～るは季節の外の共通の絵（`treat.ts`）。スノードームの部品と一緒に読み、同じ表に公開側のパスで置く（城と同じ）
+      const urls = [...files.map((f) => `${dir}/${f}`), TREAT_URL];
+      const imgs = await Promise.all(urls.map((u) => loadImage(u)));
       if (!imgs.every(Boolean)) return null;
-      return { def, imgs: new Map(files.map((f, i) => [f, imgs[i]!])) };
+      return { def, imgs: new Map([...files, TREAT_URL].map((f, i) => [f, imgs[i]!])) };
     } catch {
       return null;
     }
@@ -149,8 +170,6 @@ const fmt = (n: number) => `${Math.round(n).toLocaleString("ja-JP")}円`;
 /** 豚と同じ字体（react-native-web の既定） */
 const FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
 
-/** 金貨の枚数（城と同じ。スマホで重くならないよう絞る） */
-const COINS = 6;
 /** ドームの雪（ふだん）・舞う雪（アラート明け）・金の雪（あふれ）の数 */
 const SNOW = 12;
 const FLURRY = 16;
@@ -191,7 +210,7 @@ const GlobeScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, current
   const peekInRef = useRef<HTMLDivElement | null>(null);
   const peekFlipRef = useRef<HTMLDivElement | null>(null);
   const zzzRef = useRef<HTMLDivElement | null>(null);
-  const coinRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const treatRefs = useRef<(HTMLDivElement | null)[]>([]);
   const sparkRef = useRef<HTMLDivElement | null>(null);
   // スノードーム
   const domeRef = useRef<HTMLDivElement | null>(null);
@@ -218,15 +237,14 @@ const GlobeScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, current
     let started = false;
     const fromAmount = shown.seen ? shown.amount : 0;
     const { level: lv0, amount: am0, over: ov0 } = live.current;
-    /** アラート明け（前に出ていたときより額が増えて出直した）。金貨を入れる */
-    const coinsIn = shown.seen && am0 > shown.amount;
+    /** アラート明け（前に出ていたときより額が増えて出直した）。ちゅ～るを飛ばす */
+    const treatsIn = shown.seen && am0 > shown.amount;
     const fresh = !shown.seen || shown.amount !== am0;
     shown.seen = true;
     const host = hostRef.current;
     const setPhase = (p: string) => host?.setAttribute("data-xmas-phase", p);
     const tr = (x: number, y: number) => `translate(${x}px, ${y}px)`;
     const CB = canvasBox(def);
-    const g = def.globe;
     const st = def.stage;
 
     const anim = (el: Element | null | undefined, frames: Keyframe[], opts: KeyframeAnimationOptions) =>
@@ -756,9 +774,10 @@ const GlobeScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, current
       show(sitPose());
     };
 
-    /* ---- アラート明け: 金貨がドームに飛び込む → ドームがひと揺れして雪が舞う → 灯りが上がる ---- */
-    const coins = async () => {
-      setPhase("coins");
+    /* ---- アラート明け: ちゅ～るがピポの両手に飛び込む → ドームがひと揺れして雪が舞う → バンザイ → 灯りが上がる
+       （飛ばし方は `treat.ts`。城の `treats` と同じ組み立て） ---- */
+    const treats = async () => {
+      setPhase("treats");
       put(st.gate[0], st.gate[1]);
       face(1);
       show("catch");
@@ -766,49 +785,42 @@ const GlobeScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, current
         { opacity: 0, transform: `translateY(${box.height * 0.03}px) scale(0.85)` },
         { opacity: 1, transform: "translateY(0px) scale(1)" },
       ], { duration: 220, easing: EASE.out });
-      const [cx, cy, , ry] = g.dome;
-      const goal = { x: X(g.rect[0] + cx * g.rect[2]), y: Y(g.rect[1] + (cy - ry * 0.86) * g.rect[3]) };
-      const hr = host?.getBoundingClientRect();
-      const de = typeof document !== "undefined" ? document.documentElement : null;
-      const start = hr && de ? { x: de.clientWidth / 2 - hr.left, y: de.clientHeight / 2 - hr.top } : { x: box.width / 2, y: -box.height };
-      const rnd = seededRandom(`coins-${am0}`);
-      const FLIGHT = 720;
-      const GAP = 90;
-      const n = coinRefs.current.length;
-      for (let i = 0; i < n; i++) {
-        const el = coinRefs.current[i];
-        if (!el) continue;
-        const a = { x: start.x + (rnd() - 0.5) * box.width * 0.36, y: start.y + (rnd() - 0.5) * box.height * 0.2 };
-        const pts = arcPoints(a, goal, box.height * 0.28, 11);
-        const turns = 1.5 + rnd();
-        const frames = pts.map((p, j) => {
-          const t = j / (pts.length - 1);
-          const sz = 1 - 0.55 * t;
-          const spin = Math.max(0.18, Math.abs(Math.cos(t * Math.PI * turns)));
-          return { transform: `${tr(p.x, p.y)} scale(${sz * spin}, ${sz})`, opacity: j === pts.length - 1 ? 0 : 1 };
-        });
-        m.after(i * GAP, () => {
+      // 上げた両手のあいだ（`globe.json` の `pipo.treatIn`）。場面の座標 → 四角の px
+      const hands = globeTreatIn(def, A.x, A.y);
+      const catchAt = { x: X(hands.x), y: Y(hands.y) };
+      // アラートの面の真ん中（額の字が出ていた所）。四角の左上からの px
+      const start = alertCenterIn(host, { x: box.width / 2, y: -box.height });
+      const flights = treatFlights(start, catchAt, {
+        lift: box.height * 0.28,
+        spread: { x: box.width * 0.36, y: box.height * 0.2 },
+        endScale: GLOBE_TREAT.endScale,
+        endAngle: GLOBE_TREAT.endAngle,
+        rnd: seededRandom(`treats-${am0}`),
+        n: treatRefs.current.length,
+      });
+      flights.forEach((f, i) => {
+        const el = treatRefs.current[i];
+        if (!el) return;
+        m.after(f.delay, () => {
           el.style.visibility = "visible";
-          const fly = m.play(el, frames, { duration: FLIGHT, easing: "cubic-bezier(0.35, 0, 0.8, 0.7)" });
+          const fly = m.play(el, f.frames, { duration: TREAT_FLIGHT, easing: TREAT_EASING });
           const done = () => {
             el.style.visibility = "hidden";
           };
           if (fly) fly.finished.then(done, done);
           else done();
         });
-        // 入った瞬間: きらっ
-        m.after(i * GAP + FLIGHT - 30, () => {
+        // 受け取った瞬間: ピポがぽよん、両手のあいだがきらっ
+        m.after(f.delay + TREAT_FLIGHT - 30, () => {
+          m.play(body, CATCH_SQUASH, { duration: 200, easing: "ease-out" });
           const sk = sparkRef.current;
-          if (!sk) return;
-          sk.style.transform = tr(goal.x, goal.y);
-          m.play(sk.firstElementChild, [
-            { opacity: 0, transform: "scale(0.2) rotate(0deg)" },
-            { opacity: 1, transform: "scale(1.15) rotate(45deg)", offset: 0.4 },
-            { opacity: 0, transform: "scale(0.5) rotate(90deg)" },
-          ], { duration: 320, easing: "ease-out" });
+          if (sk) {
+            sk.style.transform = tr(catchAt.x, catchAt.y);
+            m.play(sk.firstElementChild, SPARK_FRAMES, { duration: SPARK_MS, easing: "ease-out" });
+          }
         });
-      }
-      await wait((n - 1) * GAP + FLIGHT + 120);
+      });
+      await wait(treatsLandBy(flights.length) + 120);
       // ドームがひと揺れして、雪が舞う
       setPhase("shake");
       m.play(domeRef.current, [
@@ -863,7 +875,7 @@ const GlobeScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, current
     api.current = {
       setLevel(lv, amount, ov) {
         live.current = { level: lv, amount, over: ov };
-        // アラートを出す前の増えは、アラート明けに金貨と一緒に見せる（ここでは「前の額」を書き換えない）
+        // アラートを出す前の増えは、アラート明けにちゅ～ると一緒に見せる（ここでは「前の額」を書き換えない）
         if (!started || (pending.current && amount > shown.amount)) return;
         cancelAnimationFrame(countRaf);
         shown.level = lv;
@@ -881,12 +893,12 @@ const GlobeScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, current
       place(cur, false);
       setOverflow(curOver, false);
       let startAt: Spot | undefined;
-      if (coinsIn) {
+      if (treatsIn) {
         if (amountRef.current) amountRef.current.textContent = fmt(fromAmount);
-        await coins();
+        await treats();
         startAt = "gate";
       } else if (fresh && (cur !== lv0 || curOver !== ov0)) {
-        /* 初めて開いたとき: 0 から今の額まで上げる（金貨は出さない） */
+        /* 初めて開いたとき: 0 から今の額まで上げる（ちゅ～るは出さない） */
         if (amountRef.current) amountRef.current.textContent = fmt(fromAmount);
         await wait(300);
         started = true;
@@ -987,8 +999,10 @@ const GlobeScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, current
   );
   const P = box.width;
   const CBr = canvasBox(def);
-  const coinIm = imgs.get(def.coin)!;
-  const coinW = P * 0.11;
+  const treatIm = imgs.get(TREAT_URL)!;
+  // 城と同じ大きさ（場面の幅の 15%。場面もピポの顔も城と同じ大きさ）
+  const treatW = P * GLOBE_TREAT.w;
+  const treatH = (treatIm.height / treatIm.width) * treatW;
   const tone = (t: TextTone, w: number): React.CSSProperties => ({ color: t.color, textShadow: outline(t.shadow, w) });
   /** ピポの絵1枚（足もとが (0,0)） */
   const pose = (p: PipoPose, ref?: (el: HTMLImageElement | null) => void, visible = false) => {
@@ -1251,16 +1265,16 @@ const GlobeScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, current
           {label}
         </div>
       </div>
-      {/* 金貨（アラート明けだけ）と、入った所のきらっ */}
-      {Array.from({ length: COINS }, (_, i) => (
+      {/* ちゅ～る（アラート明けだけ）と、受け取った所のきらっ */}
+      {Array.from({ length: TREATS }, (_, i) => (
         <div
           key={i}
           ref={(el) => {
-            coinRefs.current[i] = el;
+            treatRefs.current[i] = el;
           }}
           style={{ ...abs, width: 0, height: 0, visibility: "hidden", pointerEvents: "none" }}
         >
-          {img(def.coin, -coinW / 2, -coinW / 2, coinW, (coinIm.height / coinIm.width) * coinW)}
+          {img(TREAT_URL, -treatW / 2, -treatH / 2, treatW, treatH)}
         </div>
       ))}
       <div ref={sparkRef} style={{ ...abs, width: 0, height: 0, pointerEvents: "none" }}>
@@ -1273,7 +1287,7 @@ const GlobeScene: React.FC<Props & { parts: Loaded }> = ({ theme, parts, current
             height: P * 0.1,
             opacity: 0,
             borderRadius: "50%",
-            background: "radial-gradient(circle, #FFFFFF 0 18%, rgba(255,232,140,0.95) 32%, rgba(255,200,60,0) 68%)",
+            background: SPARK_BG,
           }}
         />
       </div>

@@ -3,7 +3,7 @@
  *
  *   npx jest app/alertbox/__tests__/treat.test.tsx
  *
- * 守りたいのは5つ。どれも対照（守りを外すと落ちる形）を並べる。
+ * 守りたいのは7つ。どれも対照（守りを外すと落ちる形）を並べる。
  *   1. 飛ばし方（`season/bank/treat.ts`）: 本数・順・着く所・着いたときの傾きと大きさ。同じ額なら同じ飛び方
  *   2. いつ飛ばすか: アラートが明けて額が増えて出直したときだけ。初めて開いたとき・「もう一度出して」（額が増えない）・
  *      続けて来たアラートのすきまでは飛ばさない。アラートを待っているあいだは前の額を書き換えない
@@ -12,10 +12,14 @@
  *   4. 豚のときの出し方（`PipoTreat.tsx`）: ふだんは何も描かない（豚は今と画素まで同じ）。明けたときだけ出て、
  *      終わったら DOM に何も残さない
  *   5. 城: ちゅ～るは共通の絵を使い、城の部品に金貨を持たない
+ *   6. 12月のスノードーム: 5 と同じ（部品に金貨を持たない）。ちゅ～るはピポの上げた両手のあいだ（`treatIn`）へ着く。
+ *      #1478 より前に城を写して作ったので、金貨 6 枚のまま配信に出してしまった（`docs/island-misses.md` #352）
+ *   7. 季節の貯金箱（`season/bank/*Bank.tsx`）は全部、飛ばし方を `./treat` から取る（季節ごとに別の物を飛ばさない）。
+ *      10月のハロウィン（`KuroBank.tsx`）だけは、アラート明けの動きそのものが無いので #1543 まで断る
  */
 import React from "react";
 import renderer, { act } from "react-test-renderer";
-import { existsSync, readFileSync } from "fs";
+import { existsSync, readFileSync, readdirSync } from "fs";
 import { join } from "path";
 import {
   TREATS,
@@ -28,7 +32,8 @@ import {
   treatsLandBy,
   type ShownAmount,
 } from "../season/bank/treat";
-import { castleBox, castleFiles, readCastleDef } from "../season/bank/castle";
+import { castleBox, castleFiles, fitPipoX, pipoRect, readCastleDef } from "../season/bank/castle";
+import { GLOBE_TREAT, canvasBox, globeFiles, globeTreatIn, readGlobeDef, xmasBox, xmasLayout } from "../season/bank/xmas";
 import { seededRandom } from "../season/plan";
 import { HUG_TREAT, TIP_FACE, TIP_POSES, tipPoseSize, treatLayout, type TipPose } from "../components/PiggyGauge/treatLayout";
 
@@ -245,5 +250,92 @@ describe("5. 城", () => {
   it("対照: 前の形（coinIn だけ）の castle.json は読まない（城の部品が欠けたらコマ送りに落ちる）", () => {
     const { treatIn, ...rest } = RAW.pipo;
     expect(readCastleDef({ ...RAW, pipo: { ...rest, coinIn: treatIn } })).toBeNull();
+  });
+});
+
+describe("6. 12月（スノードーム）", () => {
+  const DIR = join(PUB, "alert/themes/christmas/bank");
+  const RAW = JSON.parse(readFileSync(join(DIR, "globe.json"), "utf8"));
+  const def = readGlobeDef(RAW)!;
+  it("スノードームの部品に金貨を持たず、両手のあいだ（treatIn）を持つ。ちゅ～るは共通の絵", () => {
+    expect(def).not.toBeNull();
+    expect(RAW.coin).toBeUndefined();
+    expect(def.pipo.treatIn).toHaveLength(2);
+    expect(globeFiles(def).some((f) => /coin/.test(f))).toBe(false);
+    expect(existsSync(join(DIR, "coin.png"))).toBe(false);
+  });
+  it("対照: 前の形（金貨を持ち、treatIn が無い）の globe.json は読まない（部品が欠けたらコマ送りに落ちる）", () => {
+    const { treatIn, ...rest } = RAW.pipo;
+    expect(treatIn).toHaveLength(2);
+    expect(readGlobeDef({ ...RAW, coin: "coin.png", pipo: rest })).toBeNull();
+  });
+  it("ちゅ～るは、門で両手を上げたピポ（catch の絵）の、上げた両手のあいだ（treatIn）へ着く", () => {
+    const CB = canvasBox(def);
+    // `XmasBank` の `treats` と同じ: 門に置いて右向きで catch を出す（場面から出るなら寄せる）
+    const x = fitPipoX(def, CB, "catch", def.stage.gate[0], 1);
+    const y = def.stage.gate[1];
+    const r = pipoRect(def, CB, "catch", x, y);
+    const at = globeTreatIn(def, x, y);
+    expect((at.x - r.x) / r.w).toBeCloseTo(def.pipo.treatIn[0], 3);
+    expect((at.y - r.y) / r.h).toBeCloseTo(def.pipo.treatIn[1], 3);
+    // 四角の px に直した所へ、3 本とも縦に立って（絵の軸 -30° を -60° 回す）小さくなって着く
+    const box = xmasBox(218);
+    const L = xmasLayout(box, def);
+    const to = { x: L.ox + at.x * L.s, y: L.oy + at.y * L.s };
+    const fl = treatFlights({ x: box.width / 2, y: -box.height }, to, {
+      lift: box.height * 0.28,
+      spread: { x: box.width * 0.36, y: box.height * 0.2 },
+      endScale: GLOBE_TREAT.endScale,
+      endAngle: GLOBE_TREAT.endAngle,
+      rnd: seededRandom("treats-1500"),
+    });
+    expect(fl).toHaveLength(TREATS);
+    for (const f of fl) {
+      const z = readT(f.frames[f.frames.length - 1].transform as string);
+      expect(z.x).toBeCloseTo(to.x);
+      expect(z.y).toBeCloseTo(to.y);
+      expect(z.a).toBeCloseTo(GLOBE_TREAT.endAngle);
+      expect(z.s).toBeCloseTo(GLOBE_TREAT.endScale);
+    }
+  });
+  it("対照: treatIn を変えると、着く所も変わる（globe.json の treatIn を本当に読んでいる）", () => {
+    const moved = readGlobeDef({ ...RAW, pipo: { ...RAW.pipo, treatIn: [0.7, 0.3] } })!;
+    const [gx, gy] = def.stage.gate;
+    expect(globeTreatIn(moved, gx, gy).x).not.toBeCloseTo(globeTreatIn(def, gx, gy).x, 1);
+  });
+});
+
+describe("7. 季節の貯金箱は全部、飛ばし方を ./treat から取る", () => {
+  const BANK_DIR = join(__dirname, "../season/bank");
+  /** アラート明けのちゅ～るを、まだ持たない貯金箱と、その理由 */
+  const NOT_YET: Record<string, string> = {
+    "KuroBank.tsx": "10月のハロウィン。アラート明けの動きそのものが無い（#1543 で、ちゅ～るを入れる）",
+  };
+  const banks = readdirSync(BANK_DIR).filter((f) => /Bank\.tsx$/.test(f)).sort();
+  /** `./treat` から取り込んでいる名前 */
+  const treatImports = (src: string): string[] => {
+    const m = src.match(/import\s*\{([^}]*)\}\s*from\s*["']\.\/treat["']/);
+    return m ? m[1].split(",").map((n) => n.trim()).filter(Boolean) : [];
+  };
+  /** 共通の絵・飛ばし方・着くまでの時間を、`./treat` から取っているか */
+  const usesTreat = (src: string) => ["TREAT_URL", "treatFlights", "treatsLandBy"].every((n) => treatImports(src).includes(n));
+  const read = (f: string) => readFileSync(join(BANK_DIR, f), "utf8");
+
+  it("季節の貯金箱を見落としていない（城・スノードーム・ハロウィンを含む）", () => {
+    expect(banks).toEqual(expect.arrayContaining(["CastleBank.tsx", "KuroBank.tsx", "XmasBank.tsx"]));
+  });
+  it.each(banks.filter((f) => !NOT_YET[f]))("%s は ./treat の共通のちゅ～る（TREAT_URL・treatFlights・treatsLandBy）を使う", (f) => {
+    expect(usesTreat(read(f))).toBe(true);
+  });
+  it("断っているのは、まだ ./treat を使っていないものだけ（使い始めたら断りを外す）", () => {
+    for (const f of Object.keys(NOT_YET)) {
+      expect(banks).toContain(f);
+      expect(usesTreat(read(f))).toBe(false);
+    }
+  });
+  it("対照: XmasBank から ./treat の取り込みを外すと、使っていないと分かる", () => {
+    const src = read("XmasBank.tsx");
+    expect(usesTreat(src)).toBe(true);
+    expect(usesTreat(src.replace(/import\s*\{[^}]*\}\s*from\s*["']\.\/treat["'];?/, ""))).toBe(false);
   });
 });

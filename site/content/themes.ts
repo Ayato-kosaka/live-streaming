@@ -157,6 +157,8 @@ export const MACEDONIA_GROUP = "北マケドニアの旅";
 export const BULGARIA_GROUP = "ブルガリアの旅";
 /** ルーマニアの宛先を束ねる見出し（2026-11-20）。**時制を入れない**（上の北マケドニアと同じ理由） */
 export const ROMANIA_GROUP = "ルーマニアの旅";
+/** セルビアの宛先を束ねる見出し（2026-12-02）。**時制を入れない**（上の北マケドニアと同じ理由） */
+export const SERBIA_GROUP = "セルビアの旅";
 
 /**
  * 企画あての札を束ねる見出し。**日で行き先が変わるのは、この2つだけ。**
@@ -194,6 +196,18 @@ export const OTHER_GROUP = "そのほか";
  */
 const THEME_ROWS: Omit<Theme, "href">[] = [
   {
+    /* ベオグラード（2026-12-05 から）。**いちばん上に置く**——いま注文を受け付けている先が先頭、という決まり（下の注）。
+       **`id` は変えない**——付箋の宛先として Firestore に `serbia` で入る（ルーマニアの `romania` と同じ持ち方） */
+    id: "serbia",
+    name: "ベオグラードでこれやって",
+    group: SERBIA_GROUP,
+    country: "serbia",
+    city: "belgrade",
+    /* **時制を1文字も書かない**（`docs/island-standards.md` 16章）。決まっている2つ（街と、紙に載せた見どころ）を置く */
+    lead: "ベオグラードでやってほしいこと。紙に載っていないお店や道でも。",
+    placeholder: "例）カレメグダンの要塞から、ドナウとサヴァの合流を夕方に眺めてほしい",
+  },
+  {
     /* ブカレスト（2026-11-21 から）。**いちばん上に置く**——いま注文を受け付けている先が先頭、という決まり（下の注）。
        **`id` は変えない**——付箋の宛先として Firestore に `romania` で入る。国の slug と同じ字にした
        （ソフィアの `bulgaria`・`north-macedonia` と同じ持ち方。街が増えても国あての1枚で受ける） */
@@ -206,6 +220,8 @@ const THEME_ROWS: Omit<Theme, "href">[] = [
     /* **時制を1文字も書かない**（`docs/island-standards.md` 16章）。決まっている2つ（街と、紙に載せた見どころ）を置く */
     lead: "ブカレストでやってほしいこと。紙に載っていないお店や道でも。",
     placeholder: "例）旧市街のビアホールで、いちばん安いビールを頼んでほしい",
+    /* あやと 2026-12-02「12/5にブカレストは『これから』の予定から終わるように」。セルビアへ移る日に、焼き直さなくても閉じる */
+    closesOn: "2026-12-05",
   },
   {
     /* ソフィア（2026-11-12 から一週間ほど）。ルーマニアへ移る 2026-11-21 に閉じる（`closesOn`）。 */
@@ -720,6 +736,7 @@ export type Shelf = { group: string; themes: Theme[] };
  */
 const ORDER = [
   // **いま注文を受け付けている先が先頭**（`THEMES` の並びと同じ考え）
+  SERBIA_GROUP,
   ROMANIA_GROUP,
   BULGARIA_GROUP,
   MACEDONIA_GROUP,
