@@ -33,6 +33,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import shutil
 import sys
 import tempfile
 import types
@@ -458,12 +459,20 @@ def run_take() -> None:
 
 def main() -> int:
     global ok, bad
+    have_ff = shutil.which("ffmpeg") is not None and shutil.which("ffprobe") is not None
     if "--take" in sys.argv[1:]:
+        if not have_ff:
+            print("✕ 回せない: ffmpeg・ffprobe が無い（footage-take の前に入れる）")
+            return 2
         run_take()
         print(f"\n通った {ok}件 / 落ちた {bad}件")
         return 1 if bad or not ok else 0
     legs(album_mod)
-    run_take()
+    if have_ff:
+        run_take()
+    else:
+        # 見張りをまとめて回す箱には ffmpeg が無い。10 は card_import.yml の footage-take が --take で回す
+        print("# 10 撮影の素材の ID に載せる（footage-take）: ffmpeg が無いので飛ばす（footage-take の前に --take で回る）")
     print("\n# 対照（壊した写しで回して、狙った行が赤くなるか）")
     src = (HERE / "card_import" / "album.py").read_text(encoding="utf-8")
     for what, frm, to, want in BREAKS:
