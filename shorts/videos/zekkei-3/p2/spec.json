@@ -20,7 +20,12 @@
    "visual": "1位オンフルールの港の水鏡を先に（f1179018a2）",
    "orig_voice": "",
    "kind": "題",
-   "turn": "o"
+   "turn": "o",
+   "tts_text": "[excited]海外にねんむきこくライバーの、一生で絶対行くべき絶景ごせん",
+   "emotion": "excited",
+   "telop": "",
+   "mood": "plain",
+   "card": true
   },
   {
    "line": "2年日本に帰らず世界を旅してる僕が、実際に行った所から選んだで。",
@@ -28,7 +33,11 @@
    "visual": "5か所の画を速く切り替え",
    "orig_voice": "",
    "kind": "前置き",
-   "turn": "-"
+   "turn": "-",
+   "tts_text": "[happy]にねん日本に帰らず世界を旅してる僕が、実際に行ったところから選んだで。",
+   "emotion": "happy",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "5位は、エジプトのシワオアシス！",
@@ -36,7 +45,11 @@
    "visual": "f5504232ea 湖に浮かぶ足とエメラルドの水",
    "orig_voice": "",
    "kind": "引っ張り",
-   "turn": "o"
+   "turn": "o",
+   "tts_text": "[excited]ごいは、エジプトのシワオアシス！",
+   "emotion": "excited",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "バスで12時間かけて行ったら、雪みたいに真っ白な塩湖やった。",
@@ -44,7 +57,11 @@
    "visual": "TI2MBw1UTEQ 0:02:00 真っ白な塩の大地と湖",
    "orig_voice": "",
    "kind": "出来事",
-   "turn": "c"
+   "turn": "c",
+   "tts_text": "[surprised]バスでじゅうにじかんかけて行ったら、雪みたいに真っ白な塩湖やった。",
+   "emotion": "surprised",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "綺麗すぎて、この日は4回も泣いた。",
@@ -52,7 +69,11 @@
    "visual": "f65d91d185 夕方の湖・f1a35e4183 オアシスの池",
    "orig_voice": "",
    "kind": "反応",
-   "turn": "-"
+   "turn": "-",
+   "tts_text": "[moved]綺麗すぎて、この日はよんかいも泣いた。",
+   "emotion": "moved",
+   "telop": "",
+   "mood": "up_pop"
   },
   {
    "line": "4位は、ヨルダンのペトラ遺跡！",
@@ -60,7 +81,11 @@
    "visual": "f0f2655801 ペトラの山の夕日",
    "orig_voice": "",
    "kind": "引っ張り",
-   "turn": "o"
+   "turn": "o",
+   "tts_text": "[excited]よんいは、ヨルダンのペトラ遺跡！",
+   "emotion": "excited",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "世界一高い世界遺産の入場券、約1万円で中に入った。",
@@ -68,7 +93,11 @@
    "visual": "tQvjhxMivZQ 0:18:00 チケット",
    "orig_voice": "",
    "kind": "数",
-   "turn": "-"
+   "turn": "-",
+   "tts_text": "[surprised]世界一高い世界遺産の入場券、やくいちまんえんでなかに入った。",
+   "emotion": "surprised",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "岩の谷間を抜けたら、岩山を削った巨大な建物が現れた。",
@@ -76,7 +105,11 @@
    "visual": "tQvjhxMivZQ 0:33:00 峡谷 → 0:43:00 エル・ハズネ",
    "orig_voice": "",
    "kind": "出来事",
-   "turn": "c"
+   "turn": "c",
+   "tts_text": "[surprised]岩の谷間を抜けたら、岩山を削った巨大な建物が現れた。",
+   "emotion": "surprised",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "これずっと見てられんねんけど！",
@@ -84,7 +117,9 @@
    "visual": "tQvjhxMivZQ 0:43:30 エル・ハズネ",
    "orig_voice": "tQvjhxMivZQ 0:43:30〜0:43:33（秒は素材で確かめる）",
    "kind": "反応",
-   "turn": "-"
+   "turn": "-",
+   "telop": "",
+   "mood": "up_pop"
   },
   {
    "line": "３位は、フランスのモン・サン・ミシェル！",
@@ -92,7 +127,11 @@
    "visual": "f94ca1282d 海に浮く島",
    "orig_voice": "",
    "kind": "引っ張り",
-   "turn": "o"
+   "turn": "o",
+   "tts_text": "[excited]さんいは、フランスのモン・サン・ミシェル！",
+   "emotion": "excited",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "行った日は満潮で、海の上に浮いていた！",
@@ -100,7 +139,11 @@
    "visual": "Lmk2lp9iFQ8 0:00:10 海に浮く島（配信）",
    "orig_voice": "",
    "kind": "出来事",
-   "turn": "c"
+   "turn": "c",
+   "tts_text": "[surprised]行った日は満潮で、海の上に浮いていた！",
+   "emotion": "surprised",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "夕日も見れてめちゃくちゃ、まさに日本人が大好きな絶景といえるでしょう…",
@@ -108,7 +151,11 @@
    "visual": "fd7ccd8ed6 光の島・ff5fb2eac2 海の夕日",
    "orig_voice": "",
    "kind": "反応",
-   "turn": "-"
+   "turn": "-",
+   "tts_text": "[moved]夕日も見れてめちゃくちゃ、まさに日本人が大好きな絶景といえるでしょう…",
+   "emotion": "moved",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "2位は、ヨーロッパの北マケドニアの首都、スコピエの夕日！",
@@ -116,7 +163,11 @@
    "visual": "fc9d74f710 銅像の広場の上の真っ赤な空",
    "orig_voice": "",
    "kind": "引っ張り",
-   "turn": "o"
+   "turn": "o",
+   "tts_text": "[excited]にいは、ヨーロッパの北マケドニアの首都、スコピエの夕日！",
+   "emotion": "excited",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "配信後に休んでたら、空が真っ赤に焼けた。",
@@ -124,7 +175,11 @@
    "visual": "fc1a81c48c 真っ赤な空と銅像",
    "orig_voice": "",
    "kind": "出来事",
-   "turn": "c"
+   "turn": "c",
+   "tts_text": "[surprised]配信後に休んでたら、空が真っ赤に焼けた。",
+   "emotion": "surprised",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "今まで見た夕日の中で一番すごいよ！",
@@ -132,7 +187,9 @@
    "visual": "WJ8KEi1V-no 0:00:00 焼けた空（配信）",
    "orig_voice": "WJ8KEi1V-no 0:00:03〜0:00:07（秒は素材で確かめる）",
    "kind": "反応",
-   "turn": "-"
+   "turn": "-",
+   "telop": "",
+   "mood": "up_pop"
   },
   {
    "line": "そして1位は…",
@@ -140,7 +197,11 @@
    "visual": "f0fd745b4a 港町の家",
    "orig_voice": "",
    "kind": "引っ張り",
-   "turn": "o"
+   "turn": "o",
+   "tts_text": "[nervous]そして、いちいは…",
+   "emotion": "nervous",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "フランスの港町、オンフルール！",
@@ -148,7 +209,11 @@
    "visual": "f1179018a2 港と家並みの水鏡",
    "orig_voice": "",
    "kind": "出来事",
-   "turn": "c"
+   "turn": "c",
+   "tts_text": "[delighted]フランスの港町、オンフルール！",
+   "emotion": "delighted",
+   "telop": "",
+   "mood": "up_pop"
   },
   {
    "line": "ヨットの港に、青や灰色の家がずらっと並ぶ。",
@@ -156,7 +221,11 @@
    "visual": "ff64f42436 ヨット・f7ee6c2576 港の石畳",
    "orig_voice": "",
    "kind": "出来事",
-   "turn": "-"
+   "turn": "-",
+   "tts_text": "[relaxed]ヨットの港に、青や灰色の家がずらっと並ぶ。",
+   "emotion": "relaxed",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "この街が、フランスで一番好きや。",
@@ -164,7 +233,11 @@
    "visual": "fefa067963 木の鐘楼の教会・fe40565112 石畳の通り",
    "orig_voice": "",
    "kind": "反応",
-   "turn": "-"
+   "turn": "-",
+   "tts_text": "[happy]この街が、フランスで一番好きや。",
+   "emotion": "happy",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "みんなは、どこに一番行きたい？",
@@ -172,7 +245,20 @@
    "visual": "f1179018a2 港の水鏡の引き",
    "orig_voice": "",
    "kind": "締め",
-   "turn": "o"
+   "turn": "o",
+   "tts_text": "[curious]みんなは、どこに一番行きたい？",
+   "emotion": "curious",
+   "telop": "",
+   "mood": "plain"
   }
- ]
+ ],
+ "narration_cps_target": 9.0,
+ "voice_speed_max": 1.4,
+ "videos": {
+  "TI2MBw1UTEQ": "2025-05-10 シワオアシスへ（塩湖）",
+  "tQvjhxMivZQ": "2025-05-31 ペトラ遺跡",
+  "Lmk2lp9iFQ8": "2025-03-05 モン・サン・ミシェル（満潮）",
+  "WJ8KEi1V-no": "2026-10-16 スコピエの夕日（緊急配信）"
+ },
+ "_note": "#1556 の本編集。順位と3位の文はあやとの字（7355266866）。撮影の素材は footage の ID（台帳は PR #1567）、写真は zekArtP2v01 の絵の窓（card）。拍は beats.md"
 }
