@@ -8,6 +8,8 @@
     python3 $F table <配信の id>                             # その配信の時間帯に撮った素材の表（制作の担当が読むのはこれ）
     python3 $F stash --key <秘密鍵.pem> --out <リポジトリの外> # 作業用と一覧の絵を、私有の置き場（GCS の footage/）へ上げる
     python3 $F look  <配信の id> --key … --out …             # その回の1枚の一覧の絵を、私有の置き場から落とす
+    python3 $F take  --batch <回> [--audio <置き場の頭16字>]  # 共有リンクの回（docs/card-import.md 7章）の素材を
+                                                             # Actions で ID に載せ、台帳に足す。作業箱には落とさない
 
 あやと（2026-11-25）「今回から動画素材を自分で撮影して、ショートの画質向上作戦とします」
 「※ルール 動画の音声はミュートにすること」。
@@ -608,6 +610,104 @@ def cmd_look(a) -> int:
     return 0
 
 
+# ---------------------------------------------------------------- 共有リンクの回を載せる（Actions。docs/card-import.md 7章）
+
+REPO = "Ayato-kosaka/live-streaming"
+TAKE_BRANCH = "claude/card-import-inbox"
+# 音つきの窓の秒（配信の時間軸の外。地図の窓 MAP_T=100000 より前・どの配信より後）。窓ごとに 100秒ずつずらす
+WIN_T = 90000.0
+
+
+def take_dispatch(batch: str, audio: str, wf_ref: str) -> str:
+    """card_import.yml の mode footage-take を起こす。ランナーが目録の素材を1本ずつ落として作業用を
+    `footage/<sha256>` に置き、作業枝に `shorts/footage/<回>.take.json` を返す。作業箱には何も落とさない。"""
+    nonce = secrets.token_urlsafe(18)
+    r = subprocess.run(["gh", "api", "-X", "POST", f"repos/{REPO}/actions/workflows/card_import.yml/dispatches",
+                        "-f", f"ref={wf_ref}", "-f", "inputs[mode]=footage-take", "-f", f"inputs[batch]={batch}",
+                        "-f", f"inputs[nonce]={nonce}", "-f", f"inputs[branch]={TAKE_BRANCH}",
+                        "-f", f"inputs[audio]={audio}"], capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.exit(f"!! ワークフローを起こせなかった: {r.stderr.strip()[:300]}")
+    print(f"Actions を起こした（{batch}）。1本ずつ落として作業用を作る")
+    return nonce
+
+
+def take_wait(batch: str, nonce: str, timeout: float) -> dict:
+    _, got = _remote().br.wait_json(TAKE_BRANCH, f"shorts/footage/{batch}.take.json",
+                                    lambda j: j.get("nonce") == nonce, timeout)
+    return got
+
+
+def take_merge(d: dict, got: dict, ref: str | None) -> list[str]:
+    """返った行（公開の欄だけ）を台帳に足す。台帳に在る ID は足さない。足した ID を返す。"""
+    have = set(by_id(d))
+    new = [public_row(r) for r in got.get("rows", []) if r.get("id") not in have]
+    for r in new:
+        if not re.match(r"^f[0-9a-f]{9}$", r["id"]) or not re.match(r"^[0-9a-f]{64}$", r.get("sha256", "")):
+            sys.exit(f"!! 返った行の形が違う: {r.get('id')}")
+    d["items"] += new
+    relink(d, ref)
+    fresh = {r["id"] for r in new}
+    for s in d["streams"].values():
+        if fresh & set(s["ids"]):
+            s.pop("sheet", None)   # 回の1枚は作業箱に一覧の絵が在るときだけ作り直す（link）
+    return [r["id"] for r in new]
+
+
+def window_index(w: dict, k: int, file: str) -> dict:
+    """音つきの窓の一覧（build_edit.py の --clips に足す形。hookmap.py の窓と同じ欄）。"""
+    t0 = WIN_T + 100 * k
+    return {"_note": f"共有リンクの回 {w['batch']} の撮影の素材 {w['id']} の音つきの窓（あやとが音を残すと名指した）。"
+                     f"秒は配信の時間軸の外（{hms(t0)}〜）。spec の src にその秒を書く。組んだあと sources の watermark を null に",
+            "clips": [{"n": 1, "range": f"footage-{w['id']}", "start": t0, "end": t0 + w["seconds"], "file": file,
+                       "duration": w["seconds"], "width": w["w"], "height": w["h"], "fps": w["fps"],
+                       "frames": w["frames"], "ok": True, "watermark": None, "sha256": w["sha256"]}]}
+
+
+def cmd_take(a) -> int:
+    d = load_ledger()
+    added, wins = [], []
+    if a.reuse:
+        # 前に流して作業枝に返った行を、起こし直さずに足す（流し直しを、落ちた回だけにするため）
+        sha = _remote().br.fetch(TAKE_BRANCH)
+        prev = {b: _remote().br.read_json(sha, f"shorts/footage/{b}.take.json") for b in a.batch}
+        missing = [b for b, j in prev.items() if not j or j.get("batch") != b]
+        if missing:
+            sys.exit(f"!! 作業枝に返った行が無い回: {', '.join(missing)}（--reuse を外して流す）")
+    else:
+        nonces = {b: take_dispatch(b, a.audio, a.wf_ref) for b in a.batch}
+    for b in a.batch:
+        got = prev[b] if a.reuse else take_wait(b, nonces[b], a.timeout)
+        ids = take_merge(d, got, a.ref)
+        added += ids
+        wins += got.get("windows", [])
+        print(f"  {b}: 返った {len(got.get('rows', []))}本・台帳に足した {len(ids)}本・音つきの窓 {len(got.get('windows', []))}本")
+    save_ledger(d)
+    rows = by_id(d)
+    for i in added:
+        r = rows[i]
+        print(f"  {i} {r['kind']} {r['taken_jst']} JST {r.get('seconds')}秒 {r['w']}x{r['h']} {r.get('desc', '')}")
+    if wins:
+        # 音つきの窓だけは手元に置く（書き出しの窓は作業箱のファイルを上げる形。数秒・数MB）
+        R = _remote()
+        with tempfile.TemporaryDirectory() as td:
+            key = Path(td) / "k.pem"
+            subprocess.run(["openssl", "genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:3072",
+                            "-out", str(key)], check=True, capture_output=True)
+            a.key = str(key)
+            got, out = footage_request(R, a, None, [w["sha256"] for w in wins])
+            for k, w in enumerate(wins):
+                dest = out / "windows" / w["id"]
+                url = got.get("gets", {}).get(w["sha256"])
+                st, h, _ = R.get_one(url, dest / f"{w['id']}.audio.mp4") if url else (0, "", 0)
+                if st != 200 or h != w["sha256"]:
+                    sys.exit(f"!! 音つきの窓 {w['id']} を落とせなかった")
+                (dest / "index.json").write_text(json.dumps(window_index(w, k, f"{w['id']}.audio.mp4"),
+                                                            ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+                print(f"  音つきの窓 {w['id']}: {dest / 'index.json'}（src {hms(WIN_T + 100 * k)}.0〜）")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -635,11 +735,21 @@ def main() -> int:
         p.add_argument("--name", default=None)
         p.add_argument("--branch", default=None)
         p.add_argument("--timeout", type=float, default=1800)
+    p = sub.add_parser("take", help="共有リンクの回の素材を Actions で ID に載せ、台帳に足す")
+    p.add_argument("--batch", action="append", required=True, help="回の名前（目録 shorts/footage/<回>.json）。何回でも")
+    p.add_argument("--audio", default="", help="音を残した窓も作る素材（目録の置き場の頭16字を , でつなぐ・all）")
+    p.add_argument("--wf-ref", default="master", help="card_import.yml を起こす枝")
+    p.add_argument("--reuse", action="store_true", help="起こさずに、作業枝に前に返った行を足す（--audio は前の回のまま）")
+    p.add_argument("--ref", default="origin/master", help="streams/ を読む git の ref")
+    p.add_argument("--out", default=str(default_dir()), help="音つきの窓を置く場所（リポジトリの外）")
+    p.add_argument("--name", default=None)
+    p.add_argument("--branch", default=None)
+    p.add_argument("--timeout", type=float, default=3600)
     a = ap.parse_args()
     if getattr(a, "branch", "x") is None:
         a.branch = _remote().BRANCH
     return {"scan": cmd_scan, "pull": cmd_pull, "link": cmd_link, "desc": cmd_desc, "table": cmd_table,
-            "stash": cmd_stash, "look": cmd_look}[a.cmd](a)
+            "stash": cmd_stash, "look": cmd_look, "take": cmd_take}[a.cmd](a)
 
 
 if __name__ == "__main__":

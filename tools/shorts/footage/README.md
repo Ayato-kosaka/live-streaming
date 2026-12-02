@@ -46,6 +46,16 @@ python3 $F stash --key <秘密鍵.pem> --out <リポジトリの外>       # 私
 元の画質は、あやとのアカウントで入った Chrome から落とすしかない。EC2 の `~/cdp-gphotos` は 2026-11-25 には
 共有のページで「Sign in」が出ていて、入れていなかった。
 
+## 共有リンクの回を載せる（ショートの原稿に貼られたリンク。`docs/card-import.md` 7章）
+
+```bash
+python3 tools/shorts/footage/footage.py take --batch 2026-12-02-nightlife-club [--batch …] [--audio <置き場の頭16字>]
+```
+
+`card_import.yml` の mode `footage-take` が、目録（`shorts/footage/<回>.json`）の素材を1本ずつ落として pull と同じ組の
+音なしの作業用を `footage/<sha256>` に置き、台帳の行を返す（作業箱には落とさない）。ID は `f` + sha256(`upload:` + 元の中身の sha256) の頭9桁。
+`--audio` に名指した素材だけ、音つきの窓（`<置き場>/windows/<ID>/index.json`・`build_edit.py --clips` に足す。秒は 25:00:00 から）も渡す。
+
 ## 使いかた（制作の担当）
 
 その回に撮った素材は、配信の id で引く。読むのは表と1枚の絵だけでよい。
