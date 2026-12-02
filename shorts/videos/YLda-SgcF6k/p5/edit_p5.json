@@ -2104,7 +2104,7 @@
     "painted": false,
     "why": "本屋の吹き抜けを上から見下ろす画",
     "frames": 2,
-    "model": "claude-opus-5-5",
+    "model": "opus",
     "at": "2026-11-27"
    }
   },
@@ -4609,7 +4609,7 @@
     "painted": false,
     "why": "階段から白い吹き抜けを見下ろす",
     "frames": 2,
-    "model": "claude-opus-5-5",
+    "model": "opus",
     "at": "2026-11-27"
    }
   },
@@ -5417,7 +5417,7 @@
     "painted": false,
     "why": "アドベントカレンダー等クリスマス売り場",
     "frames": 2,
-    "model": "claude-opus-5-5",
+    "model": "opus",
     "at": "2026-11-27"
    },
    "scene_headings": [
@@ -5516,7 +5516,7 @@
     "painted": false,
     "why": "ポットのふたを持ち上げる手",
     "frames": 2,
-    "model": "claude-opus-5-5",
+    "model": "opus",
     "at": "2026-11-27"
    }
   },
@@ -5960,7 +5960,7 @@
     "painted": false,
     "why": "棚の太宰治の本を手で指している",
     "frames": 2,
-    "model": "claude-opus-5-5",
+    "model": "opus",
     "at": "2026-11-27"
    }
   },
