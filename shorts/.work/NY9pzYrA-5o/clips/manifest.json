@@ -5,7 +5,7 @@
  "dest": "NY9pzYrA-5o/clips",
  "video": "NY9pzYrA-5o",
  "channel": null,
- "request": "workflow_dispatch",
+ "request": "shorts/requests/P-cookie-noblur-NY9pzYrA-5o.json",
  "status": "ok",
  "stages": {
   "download": "ok",
@@ -25,58 +25,58 @@
   "files": 24
  },
  "bytes": {
-  "plain": 228344156,
-  "tar_gz": 227998213,
+  "plain": 228344187,
+  "tar_gz": 227998209,
   "encrypted": 227998224
  },
  "encrypted_files": [
   {
    "name": "payload.enc.000",
    "bytes": 47185920,
-   "sha256": "a2d3c6b2bdccbe966145d4e48d34924b82b83d61adbc84f37d1f8c370e863673"
+   "sha256": "9c1e65f6acae49eea1bdcd8bea2c4c2bc18fe7cda008fba5829398d7379da702"
   },
   {
    "name": "payload.enc.001",
    "bytes": 47185920,
-   "sha256": "b8f8ad879aed5aaf85d8ce5e9fe101f4fffe4c6ca4e00681064362631fef580f"
+   "sha256": "f411718a941bc39da9e5d5982a80ea159aaa75350b7b60cbaaf8f4acb6339c96"
   },
   {
    "name": "payload.enc.002",
    "bytes": 47185920,
-   "sha256": "64eca2dc6327a53cd40d3af5603f5544b5caf8082e447c6bbb45e796d53169e8"
+   "sha256": "6510cbfc73dbfcba6b3dba9566178a660b7a3e6351ada06d03c7dda9199192c3"
   },
   {
    "name": "payload.enc.003",
    "bytes": 47185920,
-   "sha256": "a3f8987540a583694a83370339d0ea8f52b7a825a3b3b4a02278c92eec9558fb"
+   "sha256": "212e9c54605ae5e2a1671919b596f135d8de9fb54ad96a85ae6a14ad2492318f"
   },
   {
    "name": "payload.enc.004",
    "bytes": 39254544,
-   "sha256": "a9d5c2da0f406517b65a1fda5c9c0b87738cf0d35d5101a6037bc273d0407b98"
+   "sha256": "9611ccb0a4cbc0ef65430b2e542a49adf7ff72938dfe72de4321a7a54d51f097"
   }
  ],
- "hmac_sha256": "d93372947e46f3a77a539afc9cd5e01037ad30db923f42b70cff9df41ff56cc1",
- "pubkey_sha256": "d75569f119d2376d844ef848dbae4db5c7486a0d562ef8ce0ef28ae7a7e6e915",
+ "hmac_sha256": "246383e49837f050be8824e3ce83473e1d159924a4da7e5e7854a70fa404b619",
+ "pubkey_sha256": "d3c94590e706783c59d874889516971c888ca36c9603a33ece400ad1f460426a",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
- "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/46998892230",
- "created_at": "2026-12-03T00:13:00+00:00",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47093421301",
+ "created_at": "2026-12-03T12:31:49+00:00",
  "sheets": {
   "key_file": "sheets.key.enc",
   "encrypted_files": [
    {
     "name": "sheets.enc",
-    "bytes": 3878240,
-    "sha256": "8fb3716f369d48308cc700473539be55d3c6ce334c557a6ab5598d58b213ab5a"
+    "bytes": 3878256,
+    "sha256": "a9004e452569a23df6ba4e35ce54d7e7d59aeddc762d4379e67a39eb506f1ca8"
    }
   ],
-  "hmac_sha256": "f6b875a00bf461ec4eb83f289bbd89997c1a3dcd9be6e53775ab93821eaeabe3",
+  "hmac_sha256": "313eb99e8f68b400d6f0f6794dcc6b49ba5bc7335d87bf189731adf6a5d3f5e3",
   "files": 16,
   "sheets": 12,
   "bytes": {
    "plain": 3974684,
-   "tar_gz": 3878224,
-   "encrypted": 3878240
+   "tar_gz": 3878240,
+   "encrypted": 3878256
   }
  }
 }
