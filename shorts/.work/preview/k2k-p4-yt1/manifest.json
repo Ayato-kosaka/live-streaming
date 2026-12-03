@@ -1,0 +1,35 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "preview__k2k-p4-yt1",
+ "mode": "preview",
+ "dest": "preview/k2k-p4-yt1",
+ "video": null,
+ "channel": null,
+ "request": "shorts/preview/k2k-p4-yt1.json",
+ "status": "ok",
+ "stages": {
+  "up": "ok"
+ },
+ "counts": {
+  "files": 3
+ },
+ "bytes": {
+  "plain": 78659,
+  "tar_gz": 72322,
+  "encrypted": 72336
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 72336,
+   "sha256": "731971d9e29f61cc70b10f7801401d9092d7dfa49f9d219c71a7282a9bf22014"
+  }
+ ],
+ "hmac_sha256": "0118f32aad9709b6476d44aa1d03658736c85eb01eeecdf3e983be57a9d167b7",
+ "pubkey_sha256": "78459452ec2621da5c7e9f4493836f2767a9465cbd432580799a2394f5a4b09b",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47225479482",
+ "created_at": "2026-12-03T23:24:32+00:00",
+ "nonce": "ded36393c5ed1c5fc30f6deb",
+ "place": "hosting"
+}
