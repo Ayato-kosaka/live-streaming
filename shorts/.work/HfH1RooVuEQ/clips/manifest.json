@@ -5,37 +5,73 @@
  "dest": "HfH1RooVuEQ/clips",
  "video": "HfH1RooVuEQ",
  "channel": null,
- "request": "shorts/requests/clips-HfH1RooVuEQ-k2k1203b-p1.json",
- "status": "failed",
+ "request": "shorts/requests/clips-HfH1RooVuEQ-k2k1203A-p1.json",
+ "status": "ok",
  "stages": {
-  "download": "failed"
+  "download": "ok",
+  "meta": "ok",
+  "clips": "ok",
+  "sheets": "ok"
  },
  "counts": {
-  "sheets": 0,
+  "sheets": 4,
   "caption_segments": 0,
   "transcript_segments": 0,
   "cuts": 0,
-  "clips": 0,
-  "clips_ok": 0,
-  "clip_seconds": 0,
+  "clips": 1,
+  "clips_ok": 1,
+  "clip_seconds": 240.0,
   "channel_entries": 0,
-  "files": 2
+  "files": 13
  },
  "bytes": {
-  "plain": 1228,
-  "tar_gz": 1080,
-  "encrypted": 1088
+  "plain": 142782295,
+  "tar_gz": 142641359,
+  "encrypted": 142641360
  },
  "encrypted_files": [
   {
-   "name": "payload.enc",
-   "bytes": 1088,
-   "sha256": "3aa6ab75f7ec664bdb5aa05364935723e0f6e77820e73e756954ec2bcf3b35fc"
+   "name": "payload.enc.000",
+   "bytes": 47185920,
+   "sha256": "ee793d11eef28c520ae3bb1c5997234822b9589655627b8cb7be7a462645e249"
+  },
+  {
+   "name": "payload.enc.001",
+   "bytes": 47185920,
+   "sha256": "fdd11744dda677c9ddff479131f256bb8514c957bf038eaf569bb032da68ea2e"
+  },
+  {
+   "name": "payload.enc.002",
+   "bytes": 47185920,
+   "sha256": "ab22ab08e22f390aa18aff44d980d38b27fc4ed3510b972e970924fe20e856d9"
+  },
+  {
+   "name": "payload.enc.003",
+   "bytes": 1083600,
+   "sha256": "c456b7181975e781856c88681aa8175befe206c96631deca538d2f5bd8ae2264"
   }
  ],
- "hmac_sha256": "e2b37d7bfa971ad8d49ffe70942ada61b32a7fdd438300699e4df28e632d4ea1",
+ "hmac_sha256": "e733e5e8c8a509428f5de6ddaa381f02d3dcd4e00938638a4df68d5029664594",
  "pubkey_sha256": "bbca7f093084c0a6041d6faf14eba1e25daa96ff2cc247e2f1bcb1aebe8168dd",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
- "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47104306002",
- "created_at": "2026-12-03T15:09:15+00:00"
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47136519103",
+ "created_at": "2026-12-03T15:57:06+00:00",
+ "sheets": {
+  "key_file": "sheets.key.enc",
+  "encrypted_files": [
+   {
+    "name": "sheets.enc",
+    "bytes": 1635264,
+    "sha256": "598e7b1266d7bf0f9f9d70cfabdd39e6171b0a88acb902abe83c38cc447c4c39"
+   }
+  ],
+  "hmac_sha256": "6dad6e7f66198706e6c40e74e8b5717f77b0f7c6381779fea5556af353c7b77f",
+  "files": 8,
+  "sheets": 4,
+  "bytes": {
+   "plain": 1686607,
+   "tar_gz": 1635248,
+   "encrypted": 1635264
+  }
+ }
 }
