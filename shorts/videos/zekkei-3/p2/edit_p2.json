@@ -4,42 +4,43 @@
  "id": "p2",
  "style": "presets/try.json",
  "sources": {
-  "f_fc9d74f710": {
-   "footage": "fc9d74f710"
-  },
-  "c5_01": {
-   "path": "/dev/shm/tmp-D/art_z/01_f1179018a2.mp4",
-   "watermark": "prism_live",
-   "t0": 0.0
+  "f_fc3c55b2a1": {
+   "footage": "fc3c55b2a1"
   },
   "f_fd7ccd8ed6": {
    "footage": "fd7ccd8ed6"
   },
-  "c03": {
+  "f_f75ddd7385": {
+   "footage": "f75ddd7385"
+  },
+  "c2_03": {
    "path": "/dev/shm/tmp-D/clips/tQvjhxMivZQ/clips/03_0-43-00_0-43-45.mp4",
    "watermark": "prism_live",
    "t0": 2580.0
   },
-  "f_f65d91d185": {
-   "footage": "f65d91d185"
-  },
   "f_f5504232ea": {
    "footage": "f5504232ea"
   },
-  "c2_01": {
+  "f_fbeef16387": {
+   "footage": "fbeef16387"
+  },
+  "c01": {
    "path": "/dev/shm/tmp-D/clips/TI2MBw1UTEQ/clips/01_0-02-00_0-02-40.mp4",
    "watermark": "prism_live",
    "t0": 120.0
   },
+  "f_fea560b5ac": {
+   "footage": "fea560b5ac"
+  },
   "f_f0f2655801": {
    "footage": "f0f2655801"
   },
-  "c01": {
+  "c2_01": {
    "path": "/dev/shm/tmp-D/clips/tQvjhxMivZQ/clips/01_0-18-00_0-18-15.mp4",
    "watermark": "prism_live",
    "t0": 1080.0
   },
-  "c02": {
+  "c2_02": {
    "path": "/dev/shm/tmp-D/clips/tQvjhxMivZQ/clips/02_0-33-00_0-33-45.mp4",
    "watermark": "prism_live",
    "t0": 1980.0
@@ -62,15 +63,13 @@
   "f_ff5fb2eac2": {
    "footage": "ff5fb2eac2"
   },
+  "f_fc9d74f710": {
+   "footage": "fc9d74f710"
+  },
   "c5_09": {
    "path": "/dev/shm/tmp-D/art_z/09_fe2fef3597.mp4",
    "watermark": "prism_live",
    "t0": 480.0
-  },
-  "c5_08": {
-   "path": "/dev/shm/tmp-D/art_z/08_fc1a81c48c.mp4",
-   "watermark": "prism_live",
-   "t0": 420.0
   },
   "c5_10": {
    "path": "/dev/shm/tmp-D/art_z/10_f870ca7320.mp4",
@@ -87,6 +86,11 @@
    "watermark": "prism_live",
    "t0": 60.0
   },
+  "c5_01": {
+   "path": "/dev/shm/tmp-D/art_z/01_f1179018a2.mp4",
+   "watermark": "prism_live",
+   "t0": 0.0
+  },
   "c5_03": {
    "path": "/dev/shm/tmp-D/art_z/03_f7ee6c2576.mp4",
    "watermark": "prism_live",
@@ -100,318 +104,83 @@
  },
  "cuts": [
   {
-   "src": "f_fc9d74f710",
-   "in": 9,
-   "out": 74,
+   "src": "f_fc3c55b2a1",
+   "in": 75,
+   "out": 140,
    "row": 0,
-   "blur": [
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 0,
-       "rect": [
-        929,
-        1259,
-        82,
-        121
-       ]
-      },
-      {
-       "f": 10,
-       "rect": [
-        937,
-        1237,
-        107,
-        150
-       ]
-      }
-     ],
-     "from": 9,
-     "to": 15,
-     "note": "face_scan（2箱・幅 37px まで）"
-    },
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 5,
-       "rect": [
-        976,
-        1258,
-        82,
-        121
-       ]
-      }
-     ],
-     "from": 9,
-     "to": 10,
-     "note": "face_scan（1箱・幅 28px まで）"
-    },
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 5,
-       "rect": [
-        891,
-        1245,
-        90,
-        124
-       ]
-      }
-     ],
-     "from": 9,
-     "to": 10,
-     "note": "face_scan（1箱・幅 31px まで）"
-    },
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 10,
-       "rect": [
-        1028,
-        1253,
-        78,
-        124
-       ]
-      },
-      {
-       "f": 15,
-       "rect": [
-        997,
-        1251,
-        99,
-        126
-       ]
-      },
-      {
-       "f": 20,
-       "rect": [
-        1036,
-        1266,
-        41,
-        51
-       ]
-      }
-     ],
-     "from": 9,
-     "to": 25,
-     "note": "face_scan（3箱・幅 34px まで）"
-    },
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 60,
-       "rect": [
-        55,
-        1248,
-        32,
-        39
-       ]
-      },
-      {
-       "f": 65,
-       "rect": [
-        49,
-        1251,
-        44,
-        54
-       ]
-      }
-     ],
-     "from": 56,
-     "to": 70,
-     "note": "face_scan（2箱・幅 15px まで）"
-    },
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 60,
-       "rect": [
-        0,
-        1251,
-        46,
-        60
-       ]
-      }
-     ],
-     "from": 56,
-     "to": 65,
-     "note": "face_scan（1箱・幅 16px まで）"
-    },
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 65,
-       "rect": [
-        104,
-        1246,
-        29,
-        36
-       ]
-      }
-     ],
-     "from": 61,
-     "to": 70,
-     "note": "face_scan（1箱・幅 10px まで）"
-    },
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 70,
-       "rect": [
-        98,
-        1257,
-        34,
-        46
-       ]
-      }
-     ],
-     "from": 66,
-     "to": 74,
-     "note": "face_scan（1箱・幅 12px まで）"
-    },
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 70,
-       "rect": [
-        154,
-        1245,
-        29,
-        36
-       ]
-      }
-     ],
-     "from": 66,
-     "to": 74,
-     "note": "face_scan（1箱・幅 10px まで）"
-    },
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 75,
-       "rect": [
-        204,
-        1244,
-        29,
-        36
-       ]
-      }
-     ],
-     "from": 71,
-     "to": 74,
-     "note": "face_scan（1箱・幅 10px まで）"
-    }
-   ],
-   "note": "写っている物: スコピエの広場の上の真っ赤な夕焼け",
-   "shows": "スコピエの広場の上の真っ赤な夕焼け",
+   "note": "あやと 12/03（7375598576）のイントロの動画。「初めは少し切る」で、ぶれた頭の2.5秒を切った（2.0秒は0コマ目がまだぶれていた）",
+   "shows": "夕暮れの丘に座る本人の後ろ姿と、灯りのつき始めた斜面の街（あやとの動画。初めのぶれた1秒は切った）",
    "kind": "footage",
    "scene": {
-    "key": "c:48f2546ad8b4276a",
+    "key": "c:5dcd273b51aab0b7",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "題の絶景の一つ、スコピエの夕焼け",
+    "why": "題の絶景として丘からの夕暮れの街の眺め",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-12-02"
-   }
-  },
-  {
-   "src": "c5_01",
-   "in": 9,
-   "out": 53,
-   "row": 0,
-   "zoom": {
-    "from": 1.0,
-    "to": 1.12,
-    "x": 0.5,
-    "y": 0.5
-   },
-   "note": "写っている物: オンフルールの港の水鏡と家並み（1位。あやとが撮った写真）",
-   "shows": "オンフルールの港の水鏡と家並み（1位。あやとが撮った写真）",
-   "kind": "card",
-   "scene": {
-    "key": "c:0002ebd71ef8f469",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "1位の港の水鏡で、題の絶景に合う",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-02"
+    "at": "2026-12-03"
    }
   },
   {
    "src": "f_fd7ccd8ed6",
-   "in": 9,
-   "out": 41,
-   "row": 1,
-   "note": "写っている物: 夕日に光るモン・サン・ミシェル",
-   "shows": "夕日に光るモン・サン・ミシェル",
+   "in": 60,
+   "out": 104,
+   "row": 0,
+   "note": "video_first（静止画 30% まで）: 1位の写真の先見せを、あやとの動画に",
+   "shows": "朝日で金色に光るモン・サン・ミシェル（あやとの動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:700b58747874f619",
+    "key": "c:6c3b702d39e6abc4",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "行った場所の一つ、夕日のモン・サン・ミシェル",
+    "why": "絶景の一つのモン・サン・ミシェル",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-03"
    }
   },
   {
-   "src": "c03",
+   "src": "f_f75ddd7385",
+   "in": 9,
+   "out": 61,
+   "row": 1,
+   "note": "あやと 12/03 のイントロの次のリンク（ピラミッド）。イントロの続きの行に当てた",
+   "shows": "ギザのピラミッドの前でラクダに乗って手を振る本人（あやとの動画）",
+   "kind": "footage",
+   "scene": {
+    "key": "c:73dcd880625b90e5",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "本人が実際に行ったピラミッドの画",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c2_03",
    "in": 660,
-   "out": 692,
+   "out": 703,
    "row": 1,
    "note": "写っている物: ペトラ遺跡のエル・ハズネの正面",
    "shows": "ペトラ遺跡のエル・ハズネの正面",
    "scene": {
-    "key": "c:7b859394db87b8ce",
+    "key": "c:87485094f41b618f",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "行った場所のペトラ、エル・ハズネの正面",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-03"
-   }
-  },
-  {
-   "src": "f_f65d91d185",
-   "in": 240,
-   "out": 271,
-   "row": 1,
-   "note": "写っている物: オアシスの湖に沈む夕日",
-   "shows": "オアシスの湖に沈む夕日",
-   "kind": "footage",
-   "scene": {
-    "key": "c:abddb9f2b3775937",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "行った場所の湖に沈む夕日",
+    "why": "実際に行ったペトラのエル・ハズネ",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-03"
@@ -432,158 +201,72 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "シワの塩湖に浮かぶ足と碧い水",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-02"
-   }
-  },
-  {
-   "src": "c2_01",
-   "in": 120,
-   "out": 168,
-   "row": 3,
-   "note": "写っている物: バスの窓から見える湖と一本道",
-   "shows": "バスの窓から見える湖と一本道",
-   "scene": {
-    "key": "c:3bc6386f80fd1bc9",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "車の上から見える湖と道。塩湖への道中",
+    "why": "シワの塩湖で浮く足、行の場所の画",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-03"
    }
   },
   {
-   "src": "c2_01",
-   "in": 900,
-   "out": 958,
+   "src": "f_fbeef16387",
+   "in": 9,
+   "out": 62,
    "row": 3,
-   "note": "写っている物: 雪のように真っ白な塩の大地",
+   "note": "あやと 12/03 の「雪みたいに真っ白」の指定の動画",
+   "shows": "シワの湖の岸のヤシと貸しボート（あやとの動画）",
+   "kind": "footage",
+   "scene": {
+    "key": "c:c495e547d787ebae",
+    "related": false,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "ヤシと貸しボートの湖で、白い塩湖ではない",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c01",
+   "in": 900,
+   "out": 953,
+   "row": 3,
+   "note": "写っている物: 雪のように真っ白な塩の大地（配信）。あやとの動画は青い湖面で、同じ湖の画が3つ続くと similar_run に掛かるので、後半は真っ白が写る配信の画",
    "shows": "雪のように真っ白な塩の大地",
    "scene": {
-    "key": "c:3fc21b2699fde93d",
+    "key": "c:f4915ead9bff9ee3",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "白い塩の大地が写り、行の塩湖と合う",
+    "why": "真っ白な塩の大地が写る",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-03"
    }
   },
   {
-   "src": "f_f65d91d185",
+   "src": "f_fea560b5ac",
    "in": 9,
    "out": 72,
    "row": 4,
-   "blur": [
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 35,
-       "rect": [
-        245,
-        1137,
-        61,
-        71
-       ]
-      }
-     ],
-     "from": 31,
-     "to": 40,
-     "note": "face_scan（1箱・幅 21px まで）"
-    },
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 40,
-       "rect": [
-        197,
-        1144,
-        44,
-        51
-       ]
-      }
-     ],
-     "from": 36,
-     "to": 45,
-     "note": "face_scan（1箱・幅 15px まで）"
-    },
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 45,
-       "rect": [
-        147,
-        1138,
-        37,
-        51
-       ]
-      }
-     ],
-     "from": 41,
-     "to": 50,
-     "note": "face_scan（1箱・幅 13px まで）"
-    },
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 50,
-       "rect": [
-        96,
-        1132,
-        41,
-        51
-       ]
-      }
-     ],
-     "from": 46,
-     "to": 55,
-     "note": "face_scan（1箱・幅 14px まで）"
-    },
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 55,
-       "rect": [
-        44,
-        1124,
-        46,
-        60
-       ]
-      }
-     ],
-     "from": 51,
-     "to": 60,
-     "note": "face_scan（1箱・幅 16px まで）"
-    }
-   ],
-   "note": "写っている物: ヤシの木が映るオアシスの湖",
-   "shows": "ヤシの木が映るオアシスの湖",
+   "note": "あやと 12/03 の「綺麗すぎて4回」の指定の動画",
+   "shows": "ヤシの並ぶ岸と、空とヤシが映るシワの湖（あやとの動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:24bde74c8048b2cd",
+    "key": "c:22159642748fa297",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "泣くほど綺麗なオアシスの湖の景色",
+    "why": "その日の綺麗な湖の景色",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-12-02"
+    "at": "2026-12-03"
    }
   },
   {
@@ -601,14 +284,14 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "ペトラの岩山に沈む夕日",
+    "why": "ペトラ周辺の岩山と夕日で行の場所",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-12-02"
+    "at": "2026-12-03"
    }
   },
   {
-   "src": "c01",
+   "src": "c2_01",
    "in": 270,
    "out": 328,
    "row": 6,
@@ -621,7 +304,7 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "ペトラの入場券に50.000の金額が写る",
+    "why": "ペトラの入場券と50.000の字",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-03"
@@ -642,14 +325,14 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "道路脇から見た夕景の岩山で、入場や中の様子ではない",
+    "why": "遠景の岩山のみ、入場券も中も無い",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-03"
    }
   },
   {
-   "src": "c02",
+   "src": "c2_02",
    "in": 1200,
    "out": 1252,
    "row": 7,
@@ -662,14 +345,14 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "行の岩の谷間シーク。建物はまだ無い",
+    "why": "岩の谷間シークの道",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-12-02"
+    "at": "2026-12-03"
    }
   },
   {
-   "src": "c03",
+   "src": "c2_03",
    "in": 360,
    "out": 411,
    "row": 7,
@@ -682,14 +365,14 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "太陽の下、岩を削ったエル・ハズネが写る",
+    "why": "岩山を削ったエル・ハズネが現れる",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-03"
    }
   },
   {
-   "src": "c03",
+   "src": "c2_03",
    "in": 963,
    "out": 1040,
    "row": 8,
@@ -702,16 +385,37 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "見続けたい建物の全景",
+    "why": "見ていられるエル・ハズネの全景",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-12-02"
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "f_fd7ccd8ed6",
+   "in": 9,
+   "out": 39,
+   "row": 9,
+   "note": "F-094: 写真の前に動画。モン・サン・ミシェルのあやとの動画を先に",
+   "shows": "朝日に光るモン・サン・ミシェル（あやとの動画）",
+   "kind": "footage",
+   "scene": {
+    "key": "c:3d3b36ed0ac83e7a",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "3位のモン・サン・ミシェル",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
    }
   },
   {
    "src": "c5_07",
    "in": 9,
-   "out": 68,
+   "out": 38,
    "row": 9,
    "zoom": {
     "from": 1.0,
@@ -723,16 +427,16 @@
    "shows": "海の上に浮かぶモン・サン・ミシェル（あやとが撮った写真）",
    "kind": "card",
    "scene": {
-    "key": "c:854ec2543f40aa2a",
+    "key": "c:49c994fb98b9b193",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
     "why": "海上のモン・サン・ミシェル",
-    "frames": 2,
+    "frames": 1,
     "judge": "claude",
-    "at": "2026-12-02"
+    "at": "2026-12-03"
    }
   },
   {
@@ -749,10 +453,10 @@
     "selfie": true,
     "face_event": true,
     "painted": false,
-    "why": "自撮りの背に海に浮かぶ修道院",
+    "why": "顔の横に海に浮かぶ島が写る",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-12-02"
+    "at": "2026-12-03"
    }
   },
   {
@@ -779,7 +483,7 @@
     "why": "満潮の海に浮かぶ姿",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-12-02"
+    "at": "2026-12-03"
    }
   },
   {
@@ -800,7 +504,7 @@
     "why": "夕日に光るモン・サン・ミシェル",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-12-02"
+    "at": "2026-12-03"
    }
   },
   {
@@ -818,10 +522,10 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "行の夕日そのものが写る",
+    "why": "水面に沈む夕日で行の夕日の絶景",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-12-02"
+    "at": "2026-12-03"
    }
   },
   {
@@ -829,127 +533,6 @@
    "in": 105,
    "out": 146,
    "row": 12,
-   "blur": [
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 115,
-       "rect": [
-        711,
-        1248,
-        37,
-        48
-       ]
-      }
-     ],
-     "from": 111,
-     "to": 120,
-     "note": "face_scan（1箱・幅 13px まで）"
-    },
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 130,
-       "rect": [
-        815,
-        1252,
-        44,
-        54
-       ]
-      }
-     ],
-     "from": 126,
-     "to": 135,
-     "note": "face_scan（1箱・幅 15px まで）"
-    },
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 135,
-       "rect": [
-        806,
-        1276,
-        37,
-        48
-       ]
-      }
-     ],
-     "from": 131,
-     "to": 140,
-     "note": "face_scan（1箱・幅 13px まで）"
-    },
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 135,
-       "rect": [
-        867,
-        1260,
-        37,
-        48
-       ]
-      }
-     ],
-     "from": 131,
-     "to": 140,
-     "note": "face_scan（1箱・幅 13px まで）"
-    },
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 140,
-       "rect": [
-        915,
-        1270,
-        37,
-        46
-       ]
-      }
-     ],
-     "from": 136,
-     "to": 145,
-     "note": "face_scan（1箱・幅 13px まで）"
-    },
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 145,
-       "rect": [
-        894,
-        1296,
-        34,
-        46
-       ]
-      }
-     ],
-     "from": 141,
-     "to": 146,
-     "note": "face_scan（1箱・幅 12px まで）"
-    },
-    {
-     "cells": 7,
-     "keys": [
-      {
-       "f": 145,
-       "rect": [
-        959,
-        1277,
-        37,
-        48
-       ]
-      }
-     ],
-     "from": 141,
-     "to": 146,
-     "note": "face_scan（1箱・幅 13px まで）"
-    }
-   ],
    "note": "写っている物: スコピエの広場と銅像の上の真っ赤な空",
    "shows": "スコピエの広場と銅像の上の真っ赤な空",
    "kind": "footage",
@@ -960,7 +543,7 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "スコピエの広場と銅像、赤い夕焼け空",
+    "why": "スコピエの広場と夕焼け",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-03"
@@ -987,37 +570,31 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "夕焼けを映す水面と銅像。スコピエの夕日",
+    "why": "夕焼けを映す水面と銅像",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-03"
    }
   },
   {
-   "src": "c5_08",
-   "in": 9,
-   "out": 46,
+   "src": "f_fc9d74f710",
+   "in": 180,
+   "out": 217,
    "row": 13,
-   "zoom": {
-    "from": 1.12,
-    "to": 1.0,
-    "x": 0.5,
-    "y": 0.5
-   },
-   "note": "写っている物: 真っ赤な空の下のスコピエの広場（あやとが撮った写真）",
-   "shows": "真っ赤な空の下のスコピエの広場（あやとが撮った写真）",
-   "kind": "card",
+   "note": "F-094: 写真2枚の行を、動画1カット＋写真1枚に",
+   "shows": "真っ赤な夕焼けの下のスコピエの広場（あやとの動画）",
+   "kind": "footage",
    "scene": {
-    "key": "c:864bd874f89737cd",
+    "key": "c:e76f0569235ab33d",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "赤く焼けた空の広場",
+    "why": "真っ赤な空の下の広場",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-12-02"
+    "at": "2026-12-03"
    }
   },
   {
@@ -1041,7 +618,7 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "テラスの上に真っ赤に焼けた空",
+    "why": "真っ赤な夕焼けの街角",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-03"
@@ -1061,7 +638,7 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "真っ赤な空と噴水の銅像。すごい夕日",
+    "why": "すごい赤い空と噴水の銅像",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-03"
@@ -1088,10 +665,10 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "1位の港の予告として港とマストを見せている",
+    "why": "1位の港の先出し",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-12-02"
+    "at": "2026-12-03"
    }
   },
   {
@@ -1115,10 +692,10 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "オンフルールの港の家並み",
+    "why": "オンフルールの港と家並み",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-12-02"
+    "at": "2026-12-03"
    }
   },
   {
@@ -1142,10 +719,10 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "ヨットと青灰色の家並み",
+    "why": "ヨットの港と並ぶ家",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-12-02"
+    "at": "2026-12-03"
    }
   },
   {
@@ -1169,10 +746,10 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "港の石畳と帆船、奥に家並み",
+    "why": "港の帆船と奥の家並み",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-12-02"
+    "at": "2026-12-03"
    }
   },
   {
@@ -1196,52 +773,52 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "オンフルールの木造鐘楼。好きな街の画",
+    "why": "この街オンフルールの教会",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-03"
    }
   },
   {
-   "src": "f_f5504232ea",
-   "in": 135,
-   "out": 172,
+   "src": "f_fbeef16387",
+   "in": 279,
+   "out": 316,
    "row": 19,
-   "note": "写っている物: エメラルド色のシワの湖",
-   "shows": "エメラルド色のシワの湖",
+   "note": "あやと 12/03「時間が余れば夕日の動画」。真っ白の動画の最後の夕日を締めに",
+   "shows": "シワの湖の上に沈む夕日（あやとの動画の最後）",
    "kind": "footage",
    "scene": {
-    "key": "c:7a21075f5250b8ac",
+    "key": "c:6e817a29b3e3f7ce",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "候補地のシワの湖を振り返る画",
+    "why": "紹介した湖の夕日で行き先の振り返り",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-12-02"
+    "at": "2026-12-03"
    }
   },
   {
-   "src": "f_fd7ccd8ed6",
-   "in": 73,
-   "out": 110,
+   "src": "f_fc9d74f710",
+   "in": 15,
+   "out": 52,
    "row": 19,
-   "note": "写っている物: 夕日に光るモン・サン・ミシェル",
-   "shows": "夕日に光るモン・サン・ミシェル",
+   "note": "写っている物: スコピエの時計塔の上の真っ赤な空",
+   "shows": "スコピエの時計塔の上の真っ赤な空（あやとの動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:007ba30285f97860",
+    "key": "c:11d6c200e6ce1c58",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "行きたい場所の問いに旅先の名所を見せている",
+    "why": "紹介したスコピエの赤い空",
     "frames": 2,
     "judge": "claude",
-    "at": "2026-12-02"
+    "at": "2026-12-03"
    }
   }
  ],
@@ -1396,8 +973,8 @@
     "frames": 109,
     "voice_frames": 101,
     "cuts": [
-     "fc9d74f710 0.30+2.17s",
-     "zekArtP2v01 0:00:00.3+1.47s"
+     "fc3c55b2a1 2.50+2.17s",
+     "fd7ccd8ed6 2.00+1.47s"
     ],
     "line": "海外二年無帰国ライバーの一生で絶対行くべき絶景５選",
     "telop": null
@@ -1408,9 +985,8 @@
     "frames": 95,
     "voice_frames": 87,
     "cuts": [
-     "fd7ccd8ed6 0.30+1.07s",
-     "tQvjhxMivZQ 0:43:22.0+1.07s",
-     "f65d91d185 8.00+1.03s"
+     "f75ddd7385 0.30+1.73s",
+     "tQvjhxMivZQ 0:43:22.0+1.43s"
     ],
     "line": "2年旅してる僕が、実際に行った中から選んだで。",
     "telop": null
@@ -1432,8 +1008,8 @@
     "frames": 106,
     "voice_frames": 98,
     "cuts": [
-     "TI2MBw1UTEQ 0:02:04.0+1.60s",
-     "TI2MBw1UTEQ 0:02:30.0+1.93s"
+     "fbeef16387 0.30+1.77s",
+     "TI2MBw1UTEQ 0:02:30.0+1.77s"
     ],
     "line": "バスで12時間かけて行ったら、雪みたいに真っ白な塩湖やった。",
     "telop": null
@@ -1444,7 +1020,7 @@
     "frames": 63,
     "voice_frames": 55,
     "cuts": [
-     "f65d91d185 0.30+2.10s"
+     "fea560b5ac 0.30+2.10s"
     ],
     "line": "綺麗すぎて、この日は4回も泣いた。",
     "telop": null
@@ -1502,7 +1078,8 @@
     "frames": 59,
     "voice_frames": 51,
     "cuts": [
-     "zekArtP2v01 0:06:00.3+1.97s"
+     "fd7ccd8ed6 0.30+1.00s",
+     "zekArtP2v01 0:06:00.3+0.97s"
     ],
     "line": "３位は、フランスのモン・サン・ミシェル！",
     "telop": null
@@ -1549,7 +1126,7 @@
     "frames": 74,
     "voice_frames": 66,
     "cuts": [
-     "zekArtP2v01 0:07:00.3+1.23s",
+     "fc9d74f710 6.00+1.23s",
      "zekArtP2v01 0:09:00.3+1.23s"
     ],
     "line": "配信後に休んでたら、空が真っ赤に焼けた。",
@@ -1618,8 +1195,8 @@
     "frames": 74,
     "voice_frames": 51,
     "cuts": [
-     "f5504232ea 4.50+1.23s",
-     "fd7ccd8ed6 2.43+1.23s"
+     "fbeef16387 9.30+1.23s",
+     "fc9d74f710 0.50+1.23s"
     ],
     "line": "みんなは、どこに一番行きたい？",
     "telop": null
