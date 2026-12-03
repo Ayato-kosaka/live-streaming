@@ -29,7 +29,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  "items": 0,
  "streams": {
   "country": "romania",
-  "city": "ブカレスト",
+  "city": "ルーマニア",
   "videos": [
    "A_cJ9CNM0G8"
   ]
@@ -226,6 +226,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-03",
  "updated": "2026-12-03",
- "hash": "5c4f56fb18d046e7"
+ "hash": "8b2664d2055227c3"
 }
 /* END GUIDE */;
