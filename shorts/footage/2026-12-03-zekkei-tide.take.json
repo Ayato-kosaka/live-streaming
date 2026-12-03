@@ -1,0 +1,37 @@
+{
+ "format": "footage-take/1",
+ "batch": "2026-12-03-zekkei-tide",
+ "rows": [
+  {
+   "id": "fea560b5ac",
+   "kind": "video",
+   "taken_utc": "2025-05-10T16:28:17+00:00",
+   "taken_local": "2025-05-10 19:28:17",
+   "tz": "+0300",
+   "taken_jst": "2025-05-11 01:28:17",
+   "seconds": 7.5,
+   "w": 1080,
+   "h": 1920,
+   "desc": "海・川・湖",
+   "sha256": "9ff75d39417f0411f8e0337659473b03a864afb3fe6e233f362fd0a58ef45b3f",
+   "bytes": 6441564,
+   "ext": ".mp4",
+   "sheet": "91004dd84e8968a1a8920453f6f3914f097aef86ab7dc364e6f786aba863f530",
+   "added": "2026-12-03"
+  }
+ ],
+ "windows": [
+  {
+   "id": "fea560b5ac",
+   "batch": "2026-12-03-zekkei-tide",
+   "w": 1080,
+   "h": 1920,
+   "fps": 30,
+   "frames": 225,
+   "seconds": 7.5,
+   "sha256": "87cbed1f13b32f63b107d74431257bf5367114cf431c5475d91708b0e0111786",
+   "bytes": 10950598
+  }
+ ],
+ "nonce": "INv8tkegTqH4JFu3TWkcd_3F"
+}
