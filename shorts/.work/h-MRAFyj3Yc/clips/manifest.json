@@ -1,0 +1,77 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "h-MRAFyj3Yc__clips",
+ "mode": "clips",
+ "dest": "h-MRAFyj3Yc/clips",
+ "video": "h-MRAFyj3Yc",
+ "channel": null,
+ "request": "shorts/requests/clips-h-MRAFyj3Yc-k2k1203P4c-p1.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "clips": "ok",
+  "sheets": "ok"
+ },
+ "counts": {
+  "sheets": 6,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 2,
+  "clips_ok": 2,
+  "clip_seconds": 360.0,
+  "channel_entries": 0,
+  "files": 16
+ },
+ "bytes": {
+  "plain": 163904585,
+  "tar_gz": 163650595,
+  "encrypted": 163650608
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc.000",
+   "bytes": 47185920,
+   "sha256": "3ef6305c5017e00987167f89f07c7016064ae9306c9415863b1032879e63d5ec"
+  },
+  {
+   "name": "payload.enc.001",
+   "bytes": 47185920,
+   "sha256": "0e9f371913da2b27ef59e11a1efe5f3ef7a8ba832ab439f88621c8ad7ee34924"
+  },
+  {
+   "name": "payload.enc.002",
+   "bytes": 47185920,
+   "sha256": "188d351c84e9c1fddc77a45be5f66adfdcf9876fd8b402f04d3abac692e28849"
+  },
+  {
+   "name": "payload.enc.003",
+   "bytes": 22092848,
+   "sha256": "e9206d7ae65cf41d35475572e23e680031862dcdc96e59ec33e94d8b5414a1b5"
+  }
+ ],
+ "hmac_sha256": "1858defc31ace21b24457c827866926b73422c37e1e2531e95289b8158474a82",
+ "pubkey_sha256": "78459452ec2621da5c7e9f4493836f2767a9465cbd432580799a2394f5a4b09b",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47213392732",
+ "created_at": "2026-12-03T22:17:50+00:00",
+ "sheets": {
+  "key_file": "sheets.key.enc",
+  "encrypted_files": [
+   {
+    "name": "sheets.enc",
+    "bytes": 2461712,
+    "sha256": "78f08072ba8d96bd0f09c94314ef38b0672c14db03e80bbfcdeb2512ebf3da2b"
+   }
+  ],
+  "hmac_sha256": "2add3f5ba06a418357115b5773ad4b450092611e77d6af0b0056820313a6304a",
+  "files": 10,
+  "sheets": 6,
+  "bytes": {
+   "plain": 2533951,
+   "tar_gz": 2461707,
+   "encrypted": 2461712
+  }
+ }
+}
