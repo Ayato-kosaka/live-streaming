@@ -1,0 +1,37 @@
+{
+ "format": "footage-take/1",
+ "batch": "2026-12-03-nightlife-singers",
+ "rows": [
+  {
+   "id": "fb085127f6",
+   "kind": "video",
+   "taken_utc": "2026-11-29T23:26:10+00:00",
+   "taken_local": "2026-11-30 01:26:10",
+   "tz": "+0200",
+   "taken_jst": "2026-11-30 08:26:10",
+   "seconds": 8.433,
+   "w": 1080,
+   "h": 1920,
+   "desc": "カフェ・レストラン",
+   "sha256": "ccd0f40ac56a9245935d3b15a3ce3a55d0590bdbe5c80ce7681a636dcce0e7fc",
+   "bytes": 9933486,
+   "ext": ".mp4",
+   "sheet": "accdd658e4d034f38f59f7b0aac56ac8aa850ddbe947bf3e86962916c8524d56",
+   "added": "2026-12-03"
+  }
+ ],
+ "windows": [
+  {
+   "id": "fb085127f6",
+   "batch": "2026-12-03-nightlife-singers",
+   "w": 1080,
+   "h": 1920,
+   "fps": 30,
+   "frames": 253,
+   "seconds": 8.433,
+   "sha256": "6c98a8b5443f7a2e5f0bbb8898af5d03d21a14f6d05e7dc84480fef2bc5ffea4",
+   "bytes": 10144977
+  }
+ ],
+ "nonce": "BwDABAWYQNYxgkbkNWM0Z0FN"
+}
