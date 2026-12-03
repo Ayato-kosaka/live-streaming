@@ -64,12 +64,14 @@ spec の `src`（と overrides の `cuts[].t`）に**撮影の素材の ID と�
 作業用（30コマ/秒）のコマ番号で取る。長さの上限は台帳（`--footage`、既定 `shorts/footage/index.json`）の `seconds`。
 越えるなら入りを前にずらして知らせる（区間の終わりと `until` も上限）。**音は無い**: そのカットに `audio_db` を書く・
 元の声の行（`orig_voice`）に当てると止まる（書き出しの `footage_guard` と同じ決まりを、組む段で先に断る）。
-「同上」の続きは同じ素材の続きのコマから。ぼかしの帳面の窓の箱（配信の秒）は掛からない。
+「同上」の続きは同じ素材の続きのコマから。
 
-**撮影の素材に写る人の顔は必ずぼかす。** ぼかしの帳面（`--blur`。何冊でも）の `footage` に、その素材を顔の検出に
-通した記録（`face_scan.py --footage <ID>` が書く。顔が無くても記録は残る）が無いカットは、組まずに止まる。
-帳面の箱（`from_t` が `<ID> <秒>`）のうち、そのカットに掛かるものが `cuts[].blur` に入る。カメラを持つ本人しか
-写らない素材などで外すときだけ、overrides のそのカットに `"faces": false`。
+## 顔はぼかさない（帳面 F-109。2026-12-03）
+
+あやと（#1553・#1554）「モザイクは不要です。今後も全て不要」。友人・店の人・通りがかりの人も、顔はそのまま出す。
+**指示書のカットに `blur` を入れない。** 前は撮影の素材の顔を必ずぼかし（顔の検出の記録が無い素材は組まずに止まった）、
+ぼかしの帳面（`--blur`）の箱を配信の窓のカットにも掛けていた。`--blur` と overrides の `blur`・`faces` は、前の呼びかたの
+まま回せるよう受けるが読まない（読まなかった数を知らせる）。指示書に `blur` が残れば、品質チェックの `no_blur` が落とす。
 
 ## 仕上げ（札・効果音・窓の帯）は overrides に（組み直しても消えない）
 
@@ -537,41 +539,6 @@ def clip_kind(clip: dict) -> str | None:
     return None
 
 
-def blur_regions(regs: list[dict], clip: dict) -> list[dict]:
-    """overrides のぼかし（元動画の時刻）→ 指示書のぼかし（窓の頭からのコマ番号）。"""
-    out = []
-    for r in regs or []:
-        o = {k: v for k, v in r.items() if k not in ("keys", "from_t", "to_t", "note")}
-        if "keys" in r:
-            o["keys"] = [{"f": round((sec(k["t"]) - clip["start"]) * FPS), "rect": k["rect"]} for k in r["keys"]]
-        if "from_t" in r:
-            o["from"] = round((sec(r["from_t"]) - clip["start"]) * FPS)
-        if "to_t" in r:
-            o["to"] = round((sec(r["to_t"]) - clip["start"]) * FPS)
-        if r.get("note"):
-            o["note"] = r["note"]
-        out.append(o)
-    return out
-
-
-def library_for(lib: list[dict], clip: dict, t0: float, t1: float, pools: "Pools | None" = None) -> list[dict]:
-    """ぼかしの帳面（元動画の時刻で書いた顔の箱）のうち、このカット [t0, t1) に掛かるもの。
-
-    顔は「元動画のこの時刻に、この人が写っている」という事実なので、案ごとではなく動画ごとに1冊にする。
-    同じ店・同じバスを3案が使い回しても、1回決めた箱がどの案にも効く。カットの入りを動かしても外れない。
-    ほかの回の箱は from_t に回の名前を付けて書く（'kunXt2sXnFQ 0:17:20'）。名前の無い箱はこの回の窓にだけ掛ける
-    （秒だけで突き合わせると、別の回の同じ秒のカットに、関係の無い顔の箱が掛かる）。
-    """
-    out = []
-    for r in lib:
-        if pools is not None and not any(c is clip for c in pools.get(src_video(str(r["from_t"])))):
-            continue
-        a, b = sec(r["from_t"]), sec(r["to_t"])
-        if a < t1 and b > t0:
-            out.append(r)
-    return blur_regions(out, clip)
-
-
 def fsec(s) -> float:
     """撮影の素材の秒（'ffdb9709b1 1.0' でも '1.0' でも）"""
     f = M.footage_ref(str(s))
@@ -579,15 +546,10 @@ def fsec(s) -> float:
 
 
 class Footage:
-    """撮影の素材の台帳と、ぼかしの帳面に書いた素材の顔の箱。台帳は撮影の素材のカットがあるときだけ読む
-    （無い回は、台帳が無くても今までどおり組める）"""
+    """撮影の素材の台帳。撮影の素材のカットがあるときだけ読む（無い回は、台帳が無くても今までどおり組める）"""
 
-    def __init__(self, index: Path, books: list[dict]) -> None:
+    def __init__(self, index: Path) -> None:
         self.index, self._items = Path(index), None
-        self.regions = [r for b in books for r in b.get("regions") or [] if M.footage_ref(str(r.get("from_t", "")))]
-        self.scanned: dict[str, dict] = {}
-        for b in books:
-            self.scanned.update(b.get("footage") or {})
 
     def item(self, fid: str) -> dict:
         if self._items is None:
@@ -613,35 +575,6 @@ class Footage:
                   f"{(lim - m) / FPS:.2f}秒からにした", file=sys.stderr)
             fin = lim - m
         return fin
-
-    def faces(self, i: int, fid: str, fin: int, fout: int) -> list[dict]:
-        """帳面の顔の箱のうち、このカットに掛かるもの（作業用のコマ番号に直し、カットの中に切る）。検出の記録が無ければ止まる"""
-        rec = self.scanned.get(fid)
-        if rec is None:
-            sys.exit(f"{i}行目: 撮影の素材 {fid} の顔を、まだ検出に通していない（ぼかしの帳面に記録が無い）。"
-                     f"python3 tools/shorts/render/face_scan.py --footage {fid} <見る絵の置き場> --book <帳面> を回して、"
-                     f"絵を見てから --blur で渡す（人の写らない素材でも記録は要る。外すならそのカットに \"faces\": false）")
-        sha = self.item(fid).get("sha256")
-        if rec.get("sha256") and sha and rec["sha256"] != sha:
-            sys.exit(f"{i}行目: 撮影の素材 {fid} の帳面は前の作業用の顔（sha256 が台帳と違う）。face_scan.py --footage で取り直す")
-        a, b = fin / FPS, fout / FPS
-        if not any(s0 - 0.5 / FPS <= a and b <= s1 + 0.5 / FPS for s0, s1 in rec.get("scanned") or []):   # 記録は 3桁に丸めてある
-            sys.exit(f"{i}行目: 撮影の素材 {fid} の {a:.2f}〜{b:.2f}秒は、顔の検出に通した範囲（{rec.get('scanned')}）の外")
-        out = []
-        for r in self.regions:
-            if M.footage_ref(str(r["from_t"]))[0] != fid:
-                continue
-            ra, rb = fsec(r["from_t"]), fsec(r["to_t"])
-            if not (ra < b and rb > a):
-                continue
-            o = {k: v for k, v in r.items() if k not in ("keys", "from_t", "to_t", "note")}
-            if "keys" in r:
-                o["keys"] = [{"f": round(fsec(k["t"]) * FPS), "rect": k["rect"]} for k in r["keys"]]
-            o["from"], o["to"] = max(fin, round(ra * FPS)), min(fout, round(rb * FPS))
-            if r.get("note"):
-                o["note"] = r["note"]
-            out.append(o)
-        return out
 
 
 def anchor(a, meta_rows: list[dict], cuts: list[dict], where: str) -> int:
@@ -798,10 +731,9 @@ def orig_audio(pieces: list[dict], work: Path, name: str) -> Path:
 
 def build(spec: dict, clips: list[dict], voice: list[dict] | None, args) -> dict:
     ov = json.loads(Path(args.overrides).read_text()) if args.overrides else {}
-    books = [json.loads(Path(b).read_text()) for b in (args.blur or [])]
-    # 窓の箱（配信の秒）と、撮影の素材の箱（from_t が '<ID> <秒>'）を分ける
-    lib = [r for bk in books for r in bk["regions"] if not M.footage_ref(str(r.get("from_t", "")))]
-    foot = Footage(getattr(args, "footage", None) or FOOTAGE_INDEX, books)
+    # 顔はぼかさない（F-109）。--blur の帳面は前の呼びかたのまま受けて、読まない
+    unread = {"books": len(args.blur or []), "blur": 0}
+    foot = Footage(getattr(args, "footage", None) or FOOTAGE_INDEX)
     rows_ov = ov.get("rows", {})
     rows = spec["rows"]
     # 元の声の行（帳面 F-051）: AI の声を作らず、その秒の元の音を声の行に置く。声の一覧にはこの行のぶんが無い
@@ -1070,7 +1002,7 @@ def build(spec: dict, clips: list[dict], voice: list[dict] | None, args) -> dict
         for k, (cs, m) in enumerate(zip(specs, lens)):
             fr = M.footage_ref(cs["t"])
             if fr is not None:
-                # 撮影の素材（#1441）。音は無いので audio_db は断る。窓の帳面の箱は掛けず、素材の顔の箱を掛ける
+                # 撮影の素材（#1441）。音は無いので audio_db は断る。顔はぼかさない（F-109）
                 fid = fr[0]
                 if cs.get("audio_db") is not None:
                     sys.exit(f"{i}行目: 撮影の素材 {fid} のカットに audio_db は書けない（撮影の素材の音は使わない。F-094）")
@@ -1115,14 +1047,8 @@ def build(spec: dict, clips: list[dict], voice: list[dict] | None, args) -> dict
                     cut["zoom"] = {"from": 1.0, "to": ZOOM_TO, **cs["zoom"]}
             elif zooms[k]:
                 cut["zoom"] = {"from": 1.0, "to": ZOOM_TO}
-            if fr is not None:
-                blur = blur_regions(cs.get("blur"), clip)
-                if cs.get("faces") is not False:
-                    blur += foot.faces(i, fr[0], fin, fin + m)
-            else:
-                blur = blur_regions(cs.get("blur"), clip) + library_for(lib, clip, t0, t0 + m / FPS, pools)
-            if blur:
-                cut["blur"] = blur
+            if cs.get("blur"):
+                unread["blur"] += len(cs["blur"])
             if cs.get("audio_db") is not None:
                 cut["audio_db"] = cs["audio_db"]
             if cs.get("gamma"):
@@ -1231,6 +1157,9 @@ def build(spec: dict, clips: list[dict], voice: list[dict] | None, args) -> dict
         # 続きものの前の回の指示書（F-089）・街を回る回の印（F-060）。品質チェック（qa/scene.py）が読む
         if spec.get(key) is not None:
             edit[key] = spec[key]
+    if unread["books"] or unread["blur"]:
+        print(f"  注意: 顔はぼかさない（帳面 F-109）。--blur の帳面 {unread['books']} 冊・overrides の blur {unread['blur']} 件を"
+              "読まなかった（指示書に blur は入れない）", file=sys.stderr)
     if no_shows:
         print(f"  注意: 写っている物（shows）の無いカット {len(no_shows)} 本（{'・'.join(no_shows[:6])}"
               f"{' ほか' if len(no_shows) > 6 else ''}）。品質チェックの shows_tag で落ちる", file=sys.stderr)
@@ -1263,7 +1192,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--bgm")
     ap.add_argument("--overrides")
     ap.add_argument("--blur", action="append",
-                    help="ぼかしの帳面（動画ごとに1冊。元動画の時刻で書いた顔の箱・撮影の素材の顔の箱）。何冊でも")
+                    help="（読まない。顔はぼかさない＝帳面 F-109。前の呼びかたのまま回せるよう受けるだけ）")
     ap.add_argument("--footage", type=Path, default=FOOTAGE_INDEX,
                     help="撮影の素材の台帳（既定 shorts/footage/index.json。撮影の素材のカットがあるときだけ読む）")
     ap.add_argument("--speed", type=float, default=1.15, help="open_jtalk の速さ（下書きのとき）")

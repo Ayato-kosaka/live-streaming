@@ -1,4 +1,4 @@
-"""**撮影の素材のカット・素材の顔のぼかし・仕上げ（札・効果音・窓の帯）を overrides から組む（`build_edit.py`）の見張り。**
+"""**撮影の素材のカット・顔をぼかさない（帳面 F-109）・仕上げ（札・効果音・窓の帯）を overrides から組む（`build_edit.py`）の見張り。**
 
     python3 tools/shorts/plan/footage_cut_selftest.py
     BREAK=foot_audio python3 tools/shorts/plan/footage_cut_selftest.py   # 守りを1つ外した版で回す（対照の子）
@@ -16,7 +16,7 @@
 | --- | --- |
 | `same_out` | 新しい欄（撮影の素材の秒・帳面の footage・sfx・stickers・bands・corner_note_to）を使わない回は、**撮影の素材を入れる前の build_edit と1バイトも同じ指示書**（下の `SAME_SHA`。前の版で組んで控えた）。台帳（`--footage`）が無くても組める |
 | `footage` | spec の `src`・overrides の `t` の `<ID> <秒>` → `sources` の `f_<ID>` = `{"footage": ID}` だけ（道・透かし・t0 を持たない）・入りは秒×30・カットに `audio_db` を書かない・meta の行に素材の秒。長さを越えるなら前にずらして知らせる・区間の終わりと `until` も上限・「同上」は同じ素材の続きのコマ。台帳に無い ID・`audio_db`・元の声の行に当てる・素材が短すぎる、は止まる |
-| `faces` | 撮影の素材のカットに、帳面のその素材の箱（`from_t` が `<ID> <秒>`）のうち掛かるものだけが、作業用のコマ番号でカットの中に切って入る（ほかの素材・掛からない秒の箱は入らない）。配信の窓の箱は撮影の素材に掛からない。検出の記録が無い・作業用が作り直された（sha256 が違う）・通した範囲の外、は止まる。`"faces": false` なら箱を入れず止まらない |
+| `faces` | 顔はぼかさない（帳面 F-109。2026-12-03 から）: 顔の検出の記録が無い撮影の素材のカットも止まらずに組み、ぼかしの帳面（`--blur`。撮影の素材の箱も窓の箱も）・overrides のカットの `blur` を渡しても、どのカットにも `blur` を入れず、読まなかった数を知らせる。前は撮影の素材の顔を必ずぼかし、記録が無ければ止まった |
 | `finish` | overrides の `sfx`・`stickers` の時（行の頭・行の何本目のカット＋コマ・終わりから・割合・秒）が、組んだ行とカットのコマに付く・相対の道は overrides の置き場から・`bands` は区間に掛かる窓の素材にだけ・行の `corner_note_to` で注を早く消す・同じ材料で2回組むと同じ指示書・知らない時の形は止まる |
 
 ## 守りを1つずつ外す
@@ -46,8 +46,10 @@ BREAK = os.environ.get("BREAK", "")
 FPS = 30
 
 # 新しい欄を使わない回の指示書の sha256（置き場の道は <tmp> に直してから）。撮影の素材を入れる前の build_edit.py
-# （コミット 26c4ecf57）で組んで控えた。build_edit の出力を変える直しをしたら、理由をコミットに書いてここを直す
-SAME_SHA = "edcc2e655680de4b14bf0c32fc7a02ac28f001e8eca91f6a604bb7b141a40434"
+# （コミット 26c4ecf57）で組んで控えた。build_edit の出力を変える直しをしたら、理由をコミットに書いてここを直す。
+# 2026-12-03（帳面 F-109）: 顔をぼかさなくなり、足に渡す帳面の窓の箱が入らなくなった。いまの値は、ぼかしを止める前の
+# build_edit に帳面を渡さずに組んだ指示書と同じ（前は edcc2e655680…＝箱入り）。ほかの欄は1バイトも変わっていない
+SAME_SHA = "719e40e6761d7b2470584c94dcf4d4ca8e6ddbb42adcc70ca5e6403491272e38"
 
 CUTS: dict[str, tuple[str, str, set[str], str]] = {
     "stream_src": ('                    sources.setdefault(key, {"path": clip["path"], "watermark": "prism_live", "t0": clip["start"]})\n',
@@ -61,19 +63,9 @@ CUTS: dict[str, tuple[str, str, set[str], str]] = {
     "foot_orig": ("        if M.footage_ref(cs[\"t\"]):\n            sys.exit(f\"{i}行目は元の声の行",
                   "        if False:\n            sys.exit(f\"{i}行目は元の声の行",
                   {"footage"}, "元の声の行に撮影の素材を当てても断らない（音の無い素材から声を取る）"),
-    "faces_stop": ("        if rec is None:\n            sys.exit(f\"{i}行目: 撮影の素材 {fid} の顔を",
-                   "        if rec is None:\n            return []\n            sys.exit(f\"{i}行目: 撮影の素材 {fid} の顔を",
-                   {"faces"}, "顔を検出に通していない撮影の素材のカットも、ぼかしなしで組む"),
-    "faces_sha": ('        if rec.get("sha256") and sha and rec["sha256"] != sha:\n', "        if False:\n",
-                  {"faces"}, "作り直した作業用に、前の作業用の顔の箱を当てる"),
-    "faces_range": ("        if not any(s0 - 0.5 / FPS <= a and b <= s1 + 0.5 / FPS", "        if False and not any(s0 - 0.5 / FPS <= a and b <= s1 + 0.5 / FPS",
-                    {"faces"}, "顔の検出に通していない秒のカットも組む"),
-    "faces_other": ('            if M.footage_ref(str(r["from_t"]))[0] != fid:\n                continue\n',
-                    '            if False:\n                continue\n',
-                    {"faces"}, "ほかの撮影の素材の顔の箱まで掛ける"),
-    "faces_clip": ('            o["from"], o["to"] = max(fin, round(ra * FPS)), min(fout, round(rb * FPS))\n',
-                   '            o["from"], o["to"] = round(ra * FPS), round(rb * FPS)\n',
-                   {"faces"}, "顔の箱をカットの中に切らない（同じ素材の次のカットに前の箱が残る）"),
+    "blur_keep": ('            if cs.get("blur"):\n                unread["blur"] += len(cs["blur"])\n',
+                  '            if cs.get("blur"):\n                cut["blur"] = cs["blur"]\n',
+                  {"faces"}, "overrides のカットの blur をそのまま指示書に入れる（F-109 の前の形。顔がぼける）"),
     "anchor_cut": ('        base += sum(c["out"] - c["in"] for c in rc[:k])\n', "        base += 0\n",
                    {"finish"}, "行の何本目のカットの時を、行の頭から数える"),
     "rel_path": ("        return str(q if q.is_absolute() else (ov_dir / q).resolve())\n", "        return str(q)\n",
@@ -163,7 +155,7 @@ def line(n: int) -> str:
 # ---- 足 ---------------------------------------------------------------
 
 def leg_same_out(b: Bench):
-    """新しい欄を使わない回（窓・同上・注・帳面の窓の箱・寄る・明るさ）。台帳は無い道を渡す"""
+    """新しい欄を使わない回（窓・同上・注・寄る・明るさ。帳面の窓の箱は渡すが読まない＝F-109）。台帳は無い道を渡す"""
     rows = [{"line": line(12), "src": ["0:01:00"], "corner_note": "◆注"},
             {"line": line(18), "src": ["0:02:00", "0:03:00"], "fx": "寄る"},
             {"line": line(9), "src": ["0:03:30"], "same_as_prev": True},
@@ -227,46 +219,28 @@ def leg_footage(b: Bench):
 
 
 def leg_faces(b: Bench):
+    """顔はぼかさない（F-109）。検出の記録が無い撮影の素材も組み、帳面・overrides の blur はどのカットにも入れない"""
     out = []
-    book = {"footage": {"fa00000001": {"sha256": "aa" * 32, "scanned": [[0, 5]]},
-                        "fb00000002": {"sha256": "bb" * 32, "scanned": [[0, 1.5]]}},
+    book = {"footage": {"fa00000001": {"sha256": "aa" * 32, "scanned": [[0, 5]]}},
             "regions": [{"from_t": "fa00000001 0.3", "to_t": "fa00000001 1.5", "cells": 7, "note": "face_scan",
-                         "keys": [{"t": "0.9", "rect": [10, 20, 30, 40]}, {"t": "1.2", "rect": [40, 20, 30, 40]}]},
-                        {"from_t": "fa00000001 3.0", "to_t": "fa00000001 3.5", "rect": [5, 5, 5, 5]},
-                        {"from_t": "fb00000002 0.0", "to_t": "fb00000002 1.0", "rect": [7, 7, 7, 7]},
+                         "keys": [{"t": "0.9", "rect": [10, 20, 30, 40]}]},
                         {"from_t": "0:00:00", "to_t": "0:00:59", "rect": [9, 9, 9, 9]}]}
     rows = [{"line": line(12), "src": ["fa00000001 0.5"]}, {"line": line(12), "src": ["0:00:01"]}]
     r = b.run(rows, None, [book])
     cuts = (r["edit"] or {}).get("cuts") or []
-    out.append((f"組む（{r['rc']}）{r['text'][-160:]!r}", r["rc"] == 0 and len(cuts) == 2))
-    if len(cuts) != 2:
-        return out
-    bl = cuts[0].get("blur") or []
-    c = cuts[0]
-    out.append((f"掛かる箱だけ（1つ。{len(bl)}）", len(bl) == 1))
-    if bl:
-        x = bl[0]
-        out.append((f"秒 → 作業用のコマ（keys {[k['f'] for k in x.get('keys', [])]}）・カットの中に切る（{x.get('from')}〜{x.get('to')} / "
-                    f"カット {c['in']}〜{c['out']}）",
-                    [k["f"] for k in x.get("keys", [])] == [27, 36] and x.get("from") == c["in"] == 15
-                    and x.get("to") == min(c["out"], 45) and x.get("cells") == 7))
-    out.append(("窓のカットには窓の箱（撮影の素材の箱は掛からない）",
-                [z.get("rect") for z in cuts[1].get("blur") or []] == [[9, 9, 9, 9]]))
-    # 同じ素材の後ろのカットに、前の秒の箱を持ち越さない
-    r2 = b.run([{"line": line(6), "src": ["fa00000001 2.6"]}], None, [book])
-    bl2 = (((r2["edit"] or {}).get("cuts") or [{}])[0]).get("blur") or []
-    out.append((f"3.0〜3.5秒の箱だけ（{[z.get('rect') for z in bl2]}）", [z.get("rect") for z in bl2] == [[5, 5, 5, 5]]))
-    for what, rows_, ov_, bk, want in [
-            ("検出の記録が無い", [{"line": line(6), "src": ["fa00000001 0"]}], None, {"regions": []}, "face_scan.py --footage fa00000001"),
-            ("作業用が作り直された", [{"line": line(6), "src": ["fa00000001 0"]}], None,
-             {"footage": {"fa00000001": {"sha256": "cc" * 32, "scanned": [[0, 5]]}}, "regions": []}, "sha256"),
-            ("通した範囲の外", [{"line": line(6), "src": ["fb00000002 1.2"]}], None, book, "範囲")]:
-        rr = b.run(rows_, ov_, [bk])
-        out.append((f"{what} は止まる（{rr['rc']}・{rr['text'][-80:]!r}）", rr["rc"] not in (0, None) and want in rr["text"]))
-    rr = b.run([{"line": line(6), "src": ["0:00:01"]}], {"rows": {"0": {"cuts": [{"t": "fa00000001 0", "faces": False}]}}},
-               [{"regions": []}])
+    out.append((f"帳面を渡しても組む（{r['rc']}）{r['text'][-160:]!r}", r["rc"] == 0 and len(cuts) == 2))
+    out.append((f"撮影の素材のカットにも窓のカットにも blur が無い（{[bool(c.get('blur')) for c in cuts]}）",
+                len(cuts) == 2 and not any(c.get("blur") for c in cuts)))
+    out.append(("読まなかった帳面の数を知らせる", "F-109" in r["text"] and "帳面 1 冊" in r["text"]))
+    rr = b.run([{"line": line(6), "src": ["fb00000002 1.2"]}])
     c = ((rr["edit"] or {}).get("cuts") or [{}])[0]
-    out.append((f"faces: false は箱を入れず止まらない（{rr['rc']}）", rr["rc"] == 0 and "blur" not in c))
+    out.append((f"顔の検出の記録が無い撮影の素材も止まらずに組む（{rr['rc']}・{rr['text'][-80:]!r}）",
+                rr["rc"] == 0 and c.get("src") == "f_fb00000002" and "blur" not in c))
+    ov = {"rows": {"0": {"cuts": [{"t": "0:00:01", "blur": [{"from_t": "0:00:01", "to_t": "0:00:02", "rect": [1, 1, 1, 1]}]}]}}}
+    r3 = b.run([{"line": line(6), "src": ["0:00:01"]}], ov)
+    c3 = ((r3["edit"] or {}).get("cuts") or [{}])[0]
+    out.append((f"overrides のカットの blur も入れない（{r3['rc']}・{sorted(c3)}）",
+                r3["rc"] == 0 and "blur" not in c3 and "overrides の blur 1 件" in r3["text"]))
     return out
 
 

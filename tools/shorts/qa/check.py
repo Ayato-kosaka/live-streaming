@@ -32,6 +32,7 @@ import container  # noqa: E402
 import cuts  # noqa: E402
 import faces  # noqa: E402
 import linebreak  # noqa: E402
+import noblur  # noqa: E402
 import reuse  # noqa: E402
 import scene  # noqa: E402
 import sharp  # noqa: E402
@@ -55,13 +56,15 @@ CHECKS = {
     "safe_area": text.check_safe_area,
     "live_badge": badge.check,
     "watermark": watermark.check,
-    "faces": faces.check,
+    "faces": faces.check,   # 顔は数えるだけ（2026-12-03 から合否に使わない。帳面 F-109）
+    "no_blur": noblur.check,   # 顔をぼかす指定（時間割の blur）が1つでもあれば落ちる（F-109）
     "text_on_face": textface.check,
     "black": video.check_black,
     "frozen": video.check_frozen,
     "cut_length": cuts.check_cut_length,
     "similar_run": cuts.check_similar_run,
     "still_image": still.check,
+    "video_first": still.check_share,   # 静止画のカットが 30% を越えたら落ちる（F-094。素材は動画が先）
     "source_stutter": stutter.check,
     "shot_reuse": reuse.check,
     "sharpness": sharp.check,
@@ -84,8 +87,8 @@ CHECKS = {
     "original_audio": audio.check_original_audio,
 }
 # 絵だけを見る検査（音を差し替えた動画には、前の結果がそのまま使える）
-VIDEO_ONLY = ("safe_area", "live_badge", "watermark", "faces", "text_on_face", "black", "frozen", "cut_length", "similar_run",
-              "still_image", "source_stutter", "shot_reuse", "sharpness") + tuple(scene.CHECKS)
+VIDEO_ONLY = ("safe_area", "live_badge", "watermark", "faces", "no_blur", "text_on_face", "black", "frozen", "cut_length",
+              "similar_run", "still_image", "video_first", "source_stutter", "shot_reuse", "sharpness") + tuple(scene.CHECKS)
 # 下書き（render.py --draft）で回す最低限。中身を直している間に崩れやすいものだけ:
 # 字幕と声のずれ・字が安全域から出ていないか・真っ黒なコマ・強調の字の言い直し（時間割だけで測るので速い）。
 # 元素材のカクつきと使い回しも下書きで回す。どちらも「どの区間をどこに使うか」で決まり、それを直すのは
@@ -100,8 +103,9 @@ VIDEO_ONLY = ("safe_area", "live_badge", "watermark", "faces", "text_on_face", "
 # YouTube ライブの札（出す回だけ。出さない回は対象外で pass）も、字の置き場が決まる下書きの段でぶつかりが分かる。
 # 1秒に1コマを読むだけで軽い
 # 画と言葉の検査（scene.py）も、検査役を起こす scene_match のほかは時間割の字だけで決まるので下書きで回す
+# ぼかしの指定（no_blur）と静止画の割合（video_first）も時間割だけで決まるので、下書きで回す（F-109・F-094。2026-12-03）
 DRAFT_CHECKS = ("subtitle_sync", "safe_area", "live_badge", "black", "text_dup", "line_breaks", "cut_length", "similar_run",
-                "still_image", "source_stutter", "shot_reuse") + scene.PLAN_ONLY
+                "still_image", "video_first", "no_blur", "source_stutter", "shot_reuse") + scene.PLAN_ONLY
 
 LABEL = {PASS: "合格", FAIL: "不合格", HUMAN: "人が見る", NA: "測れない"}
 

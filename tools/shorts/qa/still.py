@@ -58,6 +58,32 @@ v9 はカクつく区間を直すのに、いちばんくっきりした1コマ�
 外接矩形（`footprint`。影は含めない）が画面に占める割合を測り、**6割以上**なら止め絵と数える（線 `STICKER_COVER_STILL`。
 見本 `insert_line12.jpg` の札は 7%、全面の絵は 100%）。どの札がどれだけ覆ったかは `measured.stickers` に並ぶ。
 
+## 静止画の割合（`video_first`。帳面 F-094・2026-12-03）
+
+あやと（#1553、クリスマスマーケットの回 xmro-p1-v2 を見て）:「優先度は動画>静止画」「一カットずつが超重要」
+「静止画より動画の方が視聴数が伸びる」。素材の順番は **あやとが渡した動画（撮影の素材）→ 配信の動画 → 静止画**。
+静止画（あやと島カード・写真・描いた絵・フリー素材の写真）は、動画の無い行だけに使う。
+
+上の `still_image` はカットごとに「止まって見えるか」を見る（寄せで動かした絵のカットは通す）。こちらは**動いて見えても、
+元が1枚の絵のカットを数え**、全カットに占める割合が線を越えたら落とす。数えるのは、上の 1.・2. の印（画像のファイル・
+`still` / `image`・台帳の `source_png` / `source_image` / `still`）か、絵の窓の印（`art`: generated / free / card / island）のある
+カット。札（`stickers`）は動く画の上に重ねるので数えない（画面の 6割以上を覆う札は `still_image` が落とす）。
+
+**線は 30%（`VIDEO_FIRST_MAX`）。** 割合がこれを**越えたら**落とす。2026-12-03 に指示書（`shorts/videos/*/edit_*.json`）で数えた
+静止画のカット / 全カット:
+
+| 回 | 静止画 | あやとの返事 |
+| --- | --- | --- |
+| バス移動 rom-p5-v10（`ro-move/p5`） | 8 / 29 = **28%** | 「かえて」で予約（#1467）。通した回でいちばん多い |
+| 国民の館 vxy-p5-v8（`vXYYLJy1Uyc/p5`） | 4 / 26 = 15% | 「かえて」で予約（#1467） |
+| 本屋 yld-p5-v5b（`YLda-SgcF6k/p5`） | 4 / 24 = 17% | 「かえて」で予約（#1467） |
+| ホットワイン hotwine-d-v6emo（`tr_YBmyLGUc/p1`） | 0 / 24 = 0% | 「かえて」で予約（#1467） |
+| 絶景5選 zek-p2-v3（`zekkei-3/p2`） | 11 / 32 = **34%** | 行ごとの素材を共有した動画に差し替える指定（#1556） |
+| クリスマスマーケット xmro-p1-v2（`AaHIlPiYMdI/p1`） | 15 / 34 = **44%** | 「優先度は動画>静止画」（#1553。この検査の元） |
+
+通した回の最大 28% を通し、差し替えを言われた 34%・44% を落とす所に線を置いた。F-094 の前に通した温泉（31%）・
+パソコン待ち（48%）は、いまの決まりでは落ちる（「静止画は動画の無い行だけ」）。
+
 ## 弱いところ
 
 - **寄せを元素材のファイルに焼き込んだ止め絵は、画素では見分けない。** 1枚の絵を ffmpeg の zoompan などで動かして
@@ -80,6 +106,7 @@ MIN_PAIRS = 5         # 隣どうしの対がこれに満たないカット（6�
 ART_KINDS = ("generated", "free", "card", "island")   # 絵の窓の台帳の印（art_clips.py の KINDS と同じ）。画像生成・フリー素材・カードの写真・島の画面
 ART_MIN_MOVE = 0.06   # 絵のカットは、時間割の寄せでこれ以上動く（倍率の比か、寄る先の流れ）。上の「絵のカット」
 STICKER_COVER_STILL = 0.6   # 札（stickers）が画面のこの割合以上を覆えば止め絵。上の「札で重ねた画像」
+VIDEO_FIRST_MAX = 0.30      # 静止画のカットが全カットのこの割合を越えたら落とす（F-094）。上の「静止画の割合」の表
 
 
 def plan_mark(ctx: Ctx, s: dict) -> str | None:
@@ -234,3 +261,36 @@ def check(ctx: Ctx) -> dict:
             summ += (f"。札 {len(stks)} 枚は動く画の上（いちばん大きい札で画面の "
                      f"{max(r['cover'] for r in stks):.0%}・線 {STICKER_COVER_STILL:.0%}）")
     return result(cid, title, status, summ, measured=m, thresholds=th, problems=problems)
+
+
+def check_share(ctx: Ctx) -> dict:
+    """静止画の割合（`video_first`。帳面 F-094）。元が1枚の絵のカットを、動いて見えても数える。上の「静止画の割合」。"""
+    cid, title = "video_first", "動画が先（静止画の割合。F-094）"
+    th = {"still_share_max": VIDEO_FIRST_MAX, "order": "あやとが渡した動画（撮影の素材）→ 配信の動画 → 静止画（動画の無い行だけ）",
+          "art_kinds": list(ART_KINDS), "image_ext": sorted(IMAGE_EXT)}
+    segs = segments(ctx.plan)
+    if not segs:
+        return result(cid, title, NA, "時間割（plan.json の cuts）が無く、カットの素材に戻れない", thresholds=th)
+    fps = float(ctx.plan["fps"])
+    cuts = ctx.plan["cuts"]
+    rows = []
+    for s in segs:
+        mark = plan_mark(ctx, s)
+        art = None if mark else art_kind(s)
+        kind = "still" if (mark or art) else ("footage" if cuts[s["k"]].get("footage") else "video")
+        rows.append({"k": s["k"], "from_s": round(s["from_s"], 2), "to_s": round(s["to_s"], 2), "file": s["file"],
+                     "sec": round(s["frames"] / fps, 2), "kind": kind, "why": mark or (f"絵の窓（{art}）" if art else None)})
+    stills = [r for r in rows if r["kind"] == "still"]
+    share = len(stills) / len(rows)
+    m = {"cuts": len(rows), "still_cuts": len(stills), "still_share": round(share, 3),
+         "footage_cuts": sum(r["kind"] == "footage" for r in rows), "video_cuts": sum(r["kind"] == "video" for r in rows),
+         "still_seconds": round(sum(r["sec"] for r in stills), 2),
+         "stills": [{k: r[k] for k in ("from_s", "to_s", "sec", "file", "why")} for r in stills]}
+    summ = (f"静止画 {len(stills)} / {len(rows)} カット（{share:.0%}・線 {VIDEO_FIRST_MAX:.0%}）。"
+            f"撮影の素材 {m['footage_cuts']}・配信の動画 {m['video_cuts']}")
+    if share > VIDEO_FIRST_MAX:
+        probs = [(f"静止画のカットが {share:.0%}（{len(stills)} / {len(rows)}）で、線 {VIDEO_FIRST_MAX:.0%} を越えた → "
+                  "静止画の行を、あやとが渡した動画（撮影の素材）か配信の動く画に替える（静止画は動画の無い行だけ。F-094）")]
+        probs += [f"{r['from_s']:.2f}〜{r['to_s']:.2f}秒 {r['file']}（{r['why']}）" for r in stills]
+        return result(cid, title, FAIL, summ, measured=m, thresholds=th, problems=probs)
+    return result(cid, title, PASS, summ, measured=m, thresholds=th)

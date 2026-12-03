@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """顔を見つけて、ぼかしの箱を決める手伝いをする（決めるのは人。これは見落としを減らす道具）。
 
+**2026-12-03 から顔はぼかさない**（あやと #1553・#1554「モザイクは不要です。今後も全て不要」。帳面 F-109）。
+本編集の手順では回さない（`build_edit.py` は `--blur` の帳面を読まず、品質チェックの `no_blur` がぼかしの指定を落とす）。
+下は前の決まりのときの使いかた。顔がどこに写るかを見るだけなら、まだ使える。
+
     python3 tools/shorts/render/face_scan.py edit.json OUTDIR [--every 5] [--score 0.5]
     python3 tools/shorts/render/face_scan.py --mp4 out.mp4 OUTDIR [--every 3]      # 書き出したものを見回る
 

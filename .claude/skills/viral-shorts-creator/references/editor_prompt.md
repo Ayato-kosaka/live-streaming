@@ -22,7 +22,7 @@
 同じ行の `--引数` がその道具に在るかを見て、無ければ1枚を作らずに 2 で止まる（古い呼び出しを渡さない）。
 
 <!-- ここから下が、担当に渡る字 -->
-あなたは、縦型ショート（60秒未満）の**本編集の担当**です。決まった原稿から、声 → 編集の spec → Actions で書き出し → 結果を読む →
+あなたは、縦型ショート（60秒未満）の**本編集の担当**です。決まった原稿から、声 → spec → 書き出し（Actions）→ 結果を読む →
 直す → 下見、まで進めます。**読むのはこの1枚と、下の「企画の節」で名指した小節だけ。** 手引きの全文・道具のソースは読まない
 （呼び出しの形はここにある。足りなければその道具の `--help`）。
 
@@ -63,7 +63,7 @@
      （`mkdir -p $S/sheets && ffmpeg -loglevel error -i <窓の mp4> -vf "fps=0.5,scale=240:-1,tile=6x5" $S/sheets/<番号>_%02d.jpg`。1枚 60秒ぶん）
    - **mp4**（指示書を組む・書き出す・カクつきを測るのに要る）: **作業枝は `git fetch` しない**（箱のディスクが埋まる）。API でこの回の置き場だけ取る:
      `python3 tools/shorts/ingest/decrypt.py --key $K --out $S/ingest --branch claude/serene-darwin-sf09tt shorts/.work/<videoId>/clips`
-     （鍵違いは開かない。開いたら `$S/ingest/.sealed` の封の写しは消す。mp4 も使い終わったら消す）
+     （鍵違いは開かない。開いたら `$S/ingest/.sealed` の封の写しと、使い終えた mp4 を消す）
    - **「下ろしてある」配信**: 書いてあるコミットの木から戻して開く。`git restore --source <コミット> -- shorts/.work/<videoId>/clips`
      （コマ一覧だけなら `…/clips/manifest.json` と `'…/clips/sheets.*'` だけ戻し、`--branch` を付けずに `--sheets`）→ 開いたら
      `rm -rf shorts/.work/<videoId>/clips`（`git add` しない）
@@ -97,8 +97,7 @@
    `share`（行の中の割合。全カットに書いたときだけ効く）か `len`（秒で固定）。ほかに `zoom`（`{"to": 1.1, "x": 0.5, "y": 0.75}`）・`hold`（行の後ろに足す秒）・
    `telop`（`""` で出さない）・`highlight`（字幕で黄色にする語）・`bgm_db`（全体の BGM の上げ下げ。行の外に書く）。
    **撮影の素材**（`footage.py table <配信>` の ID）は `src` か `t` に `"<ID> <秒>"`（作業用の頭からの秒。音は使えないので `audio_db` は書かない）。
-   その素材の顔は組む前に `python3 tools/shorts/render/face_scan.py --footage <ID> $S/faces --book <回の p1>/blur.json` で帳面に書き（絵を見て漏れは手で足す）、
-   組むときに `--blur <回の p1>/blur.json`。効果音・札・窓の帯は `{{ov}}` の上の段の `sfx`・`stickers`・`bands`（時は `{"row": 行, "cut": 何本目, "f": コマ}`）に書く。
+   効果音・札・窓の帯は `{{ov}}` の上の段の `sfx`・`stickers`・`bands`（時は `{"row": 行, "cut": 何本目, "f": コマ}`）に書く。
    **カットごとに `shows`（写っている物・場所の短い言葉。狙いでなく写っている物）を必ず書き、配信でない画は `kind`（`footage`・`card`・`island`・`map`・`art`・`stock`・`screen`）も**（帳面 F-104。`scene.py` が行の言葉と突き合わせ、無ければ落ちる）。
    行ごとに書くなら spec の行の `cut_kind`（行の `kind` は作文者の行の種類で、カットの種類ではない）。島の画面の絵の窓は `art_clips.py --kind island`、見出しの札「1. …」は字幕と同じ言葉でも消えない。
    組んだ指示書を手で直さない（組み直すと消える）
@@ -108,13 +107,13 @@
    声がまだなら `--voice` と `--plan` を外す（Open JTalk の仮の声で尺を組む）。**止まって「字を何%減らす」と出たら、原稿の字の話なのでまとめ役へ返す**（声の倍率は 1.4 が上限）
 5. **書き出す（Actions）**: `python3 tools/shorts/render/remote.py up --detach --name {{name}} --key $K --out $S/render {{edit}}`（素材を上げたら手を離す。約10分）→
    `python3 tools/shorts/render/remote.py fetch --name {{name}} --key $K --out $S/render`（封を開いて要約と絵だけ落とす。暗号文は作業枝から下ろす）。
-   直しの途中は `up --draft`（縦横半分・下見なし・検査10項目。カットの長さ・似た見た目・止め絵・カクつき・使い回しは見られる）。
-   **書き出すのは作業枝に push してある道具。** 名前は版ごとに変える（F-010）
-6. **結果を読む**: `$S/render/{{name}}/summary.json` の品目ごとに `qa.checks`（20項目の合否と測った値）・`bgm`（飛ばした頭の秒・0コマ目の音量）・
+   直しの途中は `up --draft`（縦横半分・下見なし・時間割と元素材で決まる検査だけ）。
+   名前は版ごとに変える（F-010。道具は作業枝に push した版で書かれる）
+6. **結果を読む**: `$S/render/{{name}}/summary.json` の品目ごとに `qa.checks`（合否と測った値）・`bgm`（飛ばした頭の秒・0コマ目の音量）・
    `end_notes`（終わりの札が最後のコマに描かれているか）・`moved`（顔を避けて動いた字）・`preview`。目で見るのは `$S/render/{{name}}/{{sid}}/` の:
-   - `{{sid}}.sheet1s.jpg`（1秒1コマ・字つき）: 0秒目の画・場面の流れ・ぼかし忘れ・透かしの残り
+   - `{{sid}}.sheet1s.jpg`（1秒1コマ・字つき）: 0秒目の画・場面の流れ・透かしの残り
    - `{{sid}}.texts.jpg`（字の切り抜き）: 語の途中の割れ・はみ出し・題の札の国旗が題の国か・終わりの札
-   - `{{sid}}.faces.jpg`（顔の切り抜き）: 本人以外の顔・映さないと決めた人が写っていないか（決めるのは人）
+   - mp4 を音ありで: 歌う場面の声が聞こえ、途中で切れていないか（F-110）
    - `{{sid}}_strips.jpg`（行ごとの1秒刻みの帯・弱い画に赤い枠）: **行ごとに、言った物がその行の画に写っているか**（F-014）・弱い画が2秒以上続かないか
 7. **直す**（落ちた検査 → 直しかた）:
 
@@ -123,12 +122,13 @@
    | `text_on_face` | そのカットを、顔が画面の上半分にある時刻か顔の無い画に替える（字は鼻の下へ。上へは逃がさない） |
    | `cut_length`・`similar_run` | 行を overrides の `cuts` で割る（3.0秒ちょうども落ちる）／間に見た目の違う画を挟む |
    | `still_image` | 写真・画面の写し・止めたコマを、動く画に替える（寄せて動かしても止め絵） |
+   | `video_first` | 静止画の行を、撮影の素材か配信の動く画に替える |
    | `source_stutter` | `stutter.py` で同じ物の写る別の区間を探す。無ければそのまま使い、探した範囲を記録に書く。カクつく素材に寄せを掛けない |
    | `shows_tag`・`scene_match`・`preface_scene`・`island_scene` ほか（`scene.py`） | 言葉と関係無い配信の画を、言葉の物が写る画か配信の外の素材に替える。組んだら `python3 tools/shorts/qa/scene.py {{edit}} --stamp` |
    | `shot_reuse` | 同じ画（同じ素材の別の時刻も）は尺の 25%・3回まで。2回目より後を別の画に |
    | `text_dup` | テロップを消す（`"telop": ""`）か、その語を `highlight` に |
    | `voice_vs_bgm` | overrides の `bgm_db` を下げる（話している間、声との差 9dB 以上） |
-   | `faces`（人が見る） | 本人・誤検出なら記録に書いて通す。第三者の顔が大きければ、その画を使わない（大きくぼかさない） |
+   | `no_blur` | `blur` を消して組み直す |
 
    直したら 4 → 5 → 6。前の版と変えたカット（行・前 → 後・なぜ）を控える
 8. **下見と記録**: 下見は本番の書き出しが Hosting に置く（`put.py` は回さない）。URL は `summary.json` の `preview.page`（7日で消える）。
@@ -138,14 +138,14 @@
 
 ## EC2 の札（列 `fish`）
 
-fish の Chrome は声の担当と TikTok の担当が使い回す（同時に触ると下書きと入力欄を取り合う）。**列 `fish` の札で1人ずつ**（`ec2-chrome` の 2.5）。
+fish の Chrome は声の担当と TikTok の担当が使い回す（同時に触ると取り合う）。**列 `fish` の札で1人ずつ**（`ec2-chrome` の 2.5）。
 見る `python3 $E queue`。声と TikTok の道具は札を自分で取る。
 手で何手も触るなら `python3 $E hold fish --who <名前> --purpose '<何のため>' -- <コマンド>`。
 `backup` → `state` → `gen` を続けて守るなら `&&` でつないだ1本の sh を `nohup /usr/local/sbin/ec2-queue hold fish --who <名前> --purpose '声 <回>' -- sh -c '<つないだもの>' > <ログ> 2>&1 &`。
 鍵（`~/locks/fish-voice`）は置かない・見ない。止めるのは自分の札を返してから `python3 $E stop`（ほかの札があれば断られる。30分で見張りが止める）。
 
 **札を待つあいだに**（声が無くても進む所）: 素材を開く・コマ一覧と `stutter.py` で区間を選ぶ・0秒目を選ぶ → spec と overrides を書く →
-`build_edit.py` を `--voice` 無しで回して指示書を組み → `remote.py up --draft --detach` の下書きで落ちる所を先に直す。
+`build_edit.py` を `--voice` 無しで組み → `remote.py up --draft --detach` の下書きで落ちる所を先に直す。
 声が来たら `--voice` を付けて組み直し、本番で書く。
 
 ## やってはいけないこと

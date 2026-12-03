@@ -56,6 +56,7 @@
 | `e_pick` | 案を付けない回はいちばん新しい版（銅像は p2）。案が要る回で案が無い・無い案は止まる |
 | `e_cmds` | 雛形に書いた道具と `--引数` が今の道具に在る。無い引数・無い道具は止まる。同じ行の別の道具の引数は通す |
 | `e_clips` | 配信ごとの clips を「作業枝に在る・コマ一覧の封あり／古い形」「下ろしてある（在った木のコミット）」「記録が無い」に分ける |
+| `e_order` | 素材の節の頭に、素材の順番の決まり（`MATERIAL_ORDER`。あやとが渡した動画 → 配信の動画 → 静止画は動画の無い行だけ。帳面 F-094）と顔をぼかさない（F-109）が入る。フランス A と銅像の回の両方 |
 | `e_name` | 勧める書き出しの名前は、作業枝に頼んだことのある名前（`shorts/render/<名前>.json` の今と履歴）と重ならない。担当の枝で足して下ろした依頼も数える |
 
 `e_clips` の「下ろしてある」と `e_name` は、本物の履歴ではなく、その場で作る小さな git（`git_fixture`）で見る。CI は浅い checkout（履歴1つ）で、本物の履歴に頼ると CI だけで落ちる（#1012 で落ちた）。
@@ -230,6 +231,8 @@ CUTS = {
                   "spec の行の気持ち（emotion）を声に渡す字の頭に書かない（印の無い平らな声になる。帳面 F-107）"),
     "e_name": ("brief.py", '    while f"{head}{v}" in used:\n', "    while False:\n", {"e_name"},
                "頼んだことのある書き出しの名前を勧める"),
+    "e_order": ("brief.py", "    parts = [MATERIAL_ORDER]\n", "    parts = []\n", {"e_order"},
+                "素材の順番（動画が先・静止画は動画の無い行だけ。F-094）を1枚に入れない"),
     "e_hist": ("brief.py", '"log", "--full-history", "--format=", "--name-only", "--",\n', '"log", "--format=", "--name-only", "--",\n',
                {"e_name"}, "担当の枝で足して下ろした書き出しの依頼を、既定の省略のまま数えない"),
     # ---- 2026-11-25（#1441、帳面 F-092・F-093）: 回の型の様式と編集の決め ----
@@ -1123,6 +1126,23 @@ def leg_e_streams(B):
             ("回の名前（france-2025）は videoId に数えない", "france-2025" not in ids)]
 
 
+def leg_e_order(B):
+    out = []
+    for what, text in (("フランス A", edit_brief(B, str(FR), "A")), ("銅像", edit_brief(B, "shorts/videos/CKJvprUMOgA"))):
+        mat = text.split("## 素材（", 1)[-1].split("\n## ", 1)[0]
+        head = next((ln for ln in mat.split("\n")[1:] if ln.strip()), "")   # 見出しの次の、空でない最初の行
+        out.append((f"{what}: 素材の節の頭に素材の順番の決まり（F-094）", head == B.MATERIAL_ORDER))
+    o = B.MATERIAL_ORDER
+    out.append(("順番は、あやとが渡した動画 → 配信の動画 → 静止画（動画の無い行だけ）。線と検査の名前、顔はぼかさない",
+                o.index("あやとが渡した動画") < o.index("配信の動画") < o.index("静止画") and "動画の無い行だけ" in o
+                and "video_first" in o and "30%" in o and "F-109" in o))
+    # 検査の道具（numpy を読む）は import せず、線の行を字で読む（この見張りは numpy の無い Selftests でも回る）
+    m = re.search(r"^VIDEO_FIRST_MAX = ([0-9.]+)", (ROOT / "tools/shorts/qa/still.py").read_text(encoding="utf-8"), re.M)
+    out.append((f"線の字が検査の線（still.VIDEO_FIRST_MAX = {m and m.group(1)}）と同じ",
+                bool(m) and f"{round(float(m.group(1)) * 100)}%" in o))
+    return out
+
+
 def fake_episode(td: Path) -> Path:
     """本編集の1枚の大きさを見る、作り物の回（案 A・B・C の企画と、A の原稿・spec）。企画は上限の倍（4万字）を越え、
     その大半は1枚に入れない所（読まない小節・ほかの案の節）。入れてよい所は小さく置く。
@@ -1405,7 +1425,7 @@ LEGS = {
     "e_ledger": leg_e_ledger, "e_check": leg_e_check, "e_lines": leg_e_lines, "e_secs": leg_e_secs,
     "e_plan": leg_e_plan, "e_streams": leg_e_streams, "e_fill": leg_e_fill, "e_others": leg_e_others,
     "e_pick": leg_e_pick, "e_cmds": leg_e_cmds, "e_voice": leg_e_voice, "e_clips": leg_e_clips, "e_name": leg_e_name,
-    "e_type": leg_e_type, "caps_sheets": leg_caps_sheets, "caps_fixed": leg_caps_fixed}
+    "e_type": leg_e_type, "e_order": leg_e_order, "caps_sheets": leg_caps_sheets, "caps_fixed": leg_caps_fixed}
 
 
 class _Tee:

@@ -30,8 +30,8 @@ ffmpeg のフィルタだと、寄りが整数の画素に丸められて震え�
 ```bash
 python3 tools/shorts/plan/build_edit.py shorts/videos/<id>/p1/spec_A.json \
   --clips <clips>/index.json --voice <voice>/lines.json --bgm <bgm>.mp3 \
-  --overrides ov_A.json --blur blur_<id>.json --video <id> --out edit_A.json
-python3 tools/shorts/render/face_scan.py edit_A.json faces_A/          # 顔の見落としを探す（決めるのは人）
+  --overrides ov_A.json --video <id> --out edit_A.json                 # 顔はぼかさない（F-109。--blur は読まない）
+python3 tools/shorts/qa/noblur.py edit_A.json ov_A.json                # ぼかしの指定が残っていないか（あれば 1）
 python3 tools/shorts/render/render.py edit_A.json --out A.mp4 --work A.work
 python3 tools/shorts/render/contact_sheet.py A.mp4 A.work A_sheet.jpg       # 行ごとの真ん中の1コマを並べた1枚
 python3 tools/shorts/render/render.py edit_A.json --out A_bare.mp4 --work A_bare.work --no-text
@@ -301,7 +301,7 @@ python3 tools/shorts/render/apply_patch.py edit.json comment.md --out edit2.json
 | `cuts[].zoom` | ゆっくり寄る。`{"from": 1.0, "to": 1.12, "x": 0.5, "y": 0.4}`（x, y は元素材の 0〜1。その点を動かさずに寄る。`"ease": "out"` で終わりを緩める）。`"sx"` / `"sy"`（画面の 0〜1）を書くと、元の (x, y) を画面のその位置へ運ぶ（素材の上の端にある被写体を真ん中へ。素材の外は見せないので、端では止まる） |
 | `cuts[].gamma` | 暗い素材を持ち上げる（`0.72` など。1 より小さいほど明るい。白は飛ばさない） |
 | `grade` / `cuts[].grade` | 色の整え（`{"saturation": 1.5, "contrast": 1.08, "warmth": 0.05}`）。指示書の `grade` は全カット、カットの `grade` は欄ごとに上書き、`false` でそのカットだけ整えない（下の「編集の磨き」） |
-| `cuts[].blur` | 顔を潰す箱。元素材の画素 `[x, y, w, h]`。`{"rect": …}` か `{"keys": [{"f": 元素材のコマ, "rect": …}, …]}`（直線で補う）。`from` / `to`（元素材のコマ）で出す間を絞る。`cells` はモザイクの細かさ（短い辺を何マスに。既定 7） |
+| `cuts[].blur` | **書かない**（2026-12-03 から顔はぼかさない。F-109。品質チェックの `no_blur` が落とす）。顔を潰す箱。元素材の画素 `[x, y, w, h]`。`{"rect": …}` か `{"keys": [{"f": 元素材のコマ, "rect": …}, …]}`（直線で補う）。`from` / `to`（元素材のコマ）で出す間を絞る。`cells` はモザイクの細かさ（短い辺を何マスに。既定 7） |
 | `cuts[].inset` | 元素材の一部を札にして大きく見せる。`{"rect": [x, y, w, h], "w": 840, "cy": 765}`（下の「字の置き場」）。`"keys": [{"f", "rect"}]` で枠を動かせる（手ぶれを追う・寄る。札の高さは最初の枠の縦横比で決まる）。`bg_blur: 0` で後ろの画をぼかさない、`dim` で後ろを暗くする量、`border: 0` / `radius: 0` で縁なしの帯にする |
 | `cuts[].audio_db` | 元の音を入れる（既定は消す）。本人の短い一言を残すとき。ナレーションの間は BGM と同じだけ下がる |
 | `title.text` | 上のタイトル。`\n` で改行。無ければ文節で折り返す。**国旗の絵文字（🇦🇱）を書けば、そこに国旗の絵を1字ぶん置く**（下の「国旗」）。spec の `title_card` に書けば `build_edit.py` がそのまま運ぶ |
@@ -477,6 +477,10 @@ d2 は白い字に黒縁で止まったまま）。下の v2 の表（`style_p3.
 
 ## 顔のぼかし・透かし
 
+**2026-12-03 から顔はぼかさない**（あやと #1553・#1554「モザイクは不要です。今後も全て不要」。帳面 F-109）。書き出しは
+`cuts[].blur` を描けるが、指示書に入れない（`build_edit.py` は入れない・品質チェックの `no_blur` が落とす）。
+下の顔の項目（モザイク・箱を決める・大きな面）は、前の決まりのときの記録として残す。
+
 - **透かし（PRISM Live）は切り落とす。** 18窓・273コマの「どの場面でも明るい画素」の外枠が
   720×1280 で `[405, 1204, 270, 39]`。その帯より12px上（y=1192）から下を捨て、cover で左右を切る。
   ぼかしや描き埋めと違って跡が残らない。捨てる帯（下の 7%）はどのみち説明文とチャンネル名で隠れる。
@@ -557,10 +561,10 @@ spec に書けないこと（どの画を使うか・どこに寄るか・誰の
 | `telop` / `telop_cuts` | テロップの文字を差し替える（`""` で出さない）/ 出すカットの番号 |
 | `telop_keep` / `highlight` | テロップを出すかを人が決める / 字幕で目立たせる言葉を人が決める |
 | `cuts[].zoom` / `gamma` / `inset` | 指示書の同じ欄へそのまま入る。`inset.keys` だけは時刻（`"t"`）で書き、窓のコマ番号に直す |
-| `cuts[].t` が `<ID> <秒>` / `cuts[].faces` | 撮影の素材のカット（`build_edit.py` の頭「撮影の素材」）/ `false` で帳面の顔の箱を掛けない |
+| `cuts[].t` が `<ID> <秒>` / `cuts[].faces` | 撮影の素材のカット（`build_edit.py` の頭「撮影の素材」）/ 読まない（顔はぼかさない。F-109） |
 | `sfx` / `stickers` / `bands`（行の外）・行の `corner_note_to` | 仕上げ。組み直しても残る（`build_edit.py` の頭「仕上げ」） |
 
-帳面（`--blur`）は `{"regions": [{"from_t", "to_t", "rect" か "keys": [{"t", "rect"}], "cells", "note"}]}`。
+帳面（`--blur`）は**読まない**（2026-12-03、F-109。前の呼びかたのまま回せるよう受けるだけ）。前の形は `{"regions": [{"from_t", "to_t", "rect" か "keys": [{"t", "rect"}], "cells", "note"}]}`。
 箱は元素材（720×1280）の画素。そのカットに掛かる時間のぶんだけ、指示書の `cuts[].blur` に入る。撮影の素材の箱は `from_t` を `<ID> <秒>` で書き、`footage.<ID>` に検出に通した記録を置く（`face_scan.py --footage` が書く）。
 
 ### 描いた絵・フリー素材を1カットにする（`art_clips.py`。帳面 F-014）

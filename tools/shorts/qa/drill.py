@@ -33,7 +33,7 @@
 | 1行目の声を割る（頭が平ら。RMS は元のまま） | clipping | qa |
 | 元の音を下げずに入れる（カットの audio_db = 0） | original_audio | qa |
 | 1〜3秒に PRISM Live の透かしを貼る | watermark | qa_video |
-| ぼかしていない顔を2秒貼る | faces（needs-human） | qa_video |
+| ぼかしていない顔を2秒貼る | どれも落ちない（顔はそのまま出してよい。帳面 F-109。顔は検出され、切り抜きが出ること） | qa_video |
 | ぼかした顔を2秒貼る | どれも落ちない（検出はされ、ぼかし済みと判定されること） | qa_video |
 | 字なしの版の、1行目の字幕の下に、ぼかしていない顔を 1.3秒貼る（仕上がりは clean のまま） | text_on_face | qa_video |
 | 2秒を真っ黒にする | black | qa_video |
@@ -964,7 +964,7 @@ CASES = {
     "clipped": ("qa", "clipping", "fail"),
     "source_loud": ("qa", "original_audio", "fail"),
     "watermark": ("qa_video", "watermark", "fail"),
-    "face": ("qa_video", "faces", "needs-human"),
+    "face": ("qa_video", None, None),   # 顔はそのまま出してよい（2026-12-03、帳面 F-109）。前は faces が needs-human
     "face_blurred": ("qa_video", None, None),
     "text_face": ("qa_video", "text_on_face", "fail"),
     "black": ("qa_video", "black", "fail"),
@@ -1206,8 +1206,8 @@ def run(half: str, keep: Path | None = None) -> int:
                 bad.append(("flat", [msg]))
         if "face" in reports:
             fs = {r["id"]: r for r in reports["face"]["checks"]}["faces"]
-            if not fs["artifacts"]:
-                bad.append(("face", ["人に見せる顔の切り抜きが出ていない"]))
+            if not fs["artifacts"] or not fs["measured"].get("unblurred_tracks"):
+                bad.append(("face", ["貼った顔が検出されていない（顔の切り抜きが出ていない）"]))
         if half in ("qa", "all"):
             for cid, fn in (("text_dup", text_dup_legs), ("line_breaks", linebreak_legs)):
                 for name, want, got, summ in fn(C, clean, cwork, box):

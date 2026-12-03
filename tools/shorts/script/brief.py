@@ -1109,6 +1109,7 @@ GATES = {
     "read_mask": "字幕の中の、本人が読み上げた視聴者さんの書き込みを伏せる（帳面 F-048）",
     "tool_calls": "本編集の雛形に書いた道具と引数が、いまの道具に在る（無ければ作らない）",
     "viewer_pass": "本編集の1枚: 今の原稿の指紋つきの視聴者役の返事（viewer*.txt）が無い・ストレス1以上の行が残るなら作らない（帳面 F-100）",
+    "material_order": "本編集の1枚の素材の節の頭に、素材の順番（あやとが渡した動画 → 配信の動画 → 静止画は動画の無い行だけ）を決まりとして入れる（帳面 F-094）",
     "voice_emotion": "声に渡す字の雛形（--voice-lines）: 行ごとの気持ちの欄 emotion を置き、spec の行の気持ちは tts_text の頭の [印] にする（字幕には入れない。帳面 F-107）",
 }
 
@@ -1529,8 +1530,14 @@ def clips_state(vid: str) -> str:
                                                 else "古い形）")
 
 
+# 素材の順番（帳面 F-094。あやと 2026-12-03 #1553「優先度は動画>静止画」「一カットずつが超重要」）。1枚の素材の節の頭に、
+# 決まりとして毎回入れる。数は品質チェックの video_first（静止画のカットが 30% を越えたら落ちる）
+MATERIAL_ORDER = ("- **素材の順番（F-094）:** あやとが渡した動画 → 配信の動画 → 静止画（カード・写真・絵）は動画の無い行だけ。"
+                  "1カットずつ動画から探す（静止画 30% 越えで `video_first` が落ちる）。顔はぼかさない（`blur` を書かない。F-109）")
+
+
 def material_block(vdir: Path, spec: dict | None, excerpt: str, scratch: str | None) -> str:
-    parts = []
+    parts = [MATERIAL_ORDER]
     if spec and spec.get("_note"):
         parts.append(f"- 時間軸（spec の `_note`）: {short(str(spec['_note']), 700)}")
     ids = stream_ids(vdir, spec)

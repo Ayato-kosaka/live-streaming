@@ -39,7 +39,7 @@
 | tour_false | 題は同じだが spec の tour が false | どれも pass |
 | photo_painted | 本編の差し込みの絵が「水彩の吹き抜けの絵」 | `photo_look` |
 
-ほかに3つ: 人の目の表（`human_table`）が F-020・F-082 の行と印で通り、行が無いと落ちる／検査役の答えを指示書に押す
+ほかに3つ: 人の目の表（`human_table`）が F-020・F-082・F-110 の行と印で通り、行が無いと落ちる／検査役の答えを指示書に押す
 （`--stamp`）と、検査役を起こせない箱でも同じ答えで通り、`shows` を直すと答えを使わず not-checkable になる／
 **検査を1本ずつ外す**（`scene.CHECKS` のその検査を「いつも合格」に差し替える）と、その検査を落とすはずの足だけが外れる。
 
@@ -240,14 +240,15 @@ def leg_stamp(box: Path, src: Path) -> list[str]:
 def leg_human(box: Path) -> list[str]:
     out = []
     ok = box / "qa_ok.md"
-    ok.write_text("| 項目 | 当否 | 理由 |\n| --- | --- | --- |\n| F-020 冒頭3秒 | ○ | 答えの画 |\n| F-082 写真の見た目 | － | 差し込み無し |\n")
+    ok.write_text("| 項目 | 当否 | 理由 |\n| --- | --- | --- |\n| F-020 冒頭3秒 | ○ | 答えの画 |\n| F-082 写真の見た目 | － | 差し込み無し |\n"
+                  "| F-110 歌の場面 | － | 歌う場面が無い |\n")
     ng = box / "qa_ng.md"
     ng.write_text("| 項目 | 当否 | 理由 |\n| --- | --- | --- |\n| F-020 冒頭3秒 | | |\n")
     a = scene.check_human_table(None, ok)
     b = scene.check_human_table(None, ng)
     if a["status"] != PASS:
-        out.append(f"human_table: 2つの行と印があれば通る（{a['status']}・{a['problems']}）")
-    if b["status"] != FAIL or len(b["problems"]) != 2:
+        out.append(f"human_table: 3つの行と印があれば通る（{a['status']}・{a['problems']}）")
+    if b["status"] != FAIL or len(b["problems"]) != 3:
         out.append(f"human_table: 印の無い行と無い行で落ちる（{b['status']}・{b['problems']}）")
     return out
 

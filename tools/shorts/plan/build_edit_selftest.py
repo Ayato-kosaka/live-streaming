@@ -26,7 +26,7 @@
 | `orig_voice` | 元の声の行（あやと F-051「叫びは配信の本人の声で」）: 声の一覧にその行のぶんが無くても組む（あれば止まる）・その行の声はカットと同じ区間の元の音（`file`）で、仮の声にも倍率にも数えない・画は声と同じコマから取り、最後のカットだけ行の間ぶん延ばす・【大】でも声を遅らせない・延ばした画が until を越えるなら入りをずらさずに止まる |
 | `shows_kind` | 写っている物と素材の種類（帳面 F-104・F-014）: spec の行の `shows`（字は行の全部のカット・並びは何本目か）と overrides のカットの `shows` を運ぶ・`kind` は書いたもの、無ければ窓の台帳（カード・地図）・spec の `follows`・`tour` を指示書の頭に・書いていないカットを1行で知らせる・知らない kind で止まる |
 | `line_kind` | spec の行の種類（題・数。作文者が書く `kind`）でカットを止めず、カットの種類は行の `cut_kind`・窓の台帳から。art が island の窓（`art_clips.py --kind island`）は `island`。行の字幕と同じ言葉の段の見出しの札（「1. 1階は雑貨」）は消さない（2026-11-27） |
-| `named_src` | ほかの回の秒（`OTHERvid_02 0:01:00–…`。夫婦の車の回 A・クラムチャウダーの回）: 名前の付いた秒はその回の窓から・名前の無い秒は同じ秒を持つほかの回の窓を取らずにこの回の窓から・地図の行（`27:46:40.0`）は地図の窓から・「同上」の続きは前の行と同じ回から・ぼかしの帳面は名前の付いた回の窓にだけ掛かる・index.json に video が無い一覧は `<videoId>=<index.json>` で名指せる・窓の無い回は止まる |
+| `named_src` | ほかの回の秒（`OTHERvid_02 0:01:00–…`。夫婦の車の回 A・クラムチャウダーの回）: 名前の付いた秒はその回の窓から・名前の無い秒は同じ秒を持つほかの回の窓を取らずにこの回の窓から・地図の行（`27:46:40.0`）は地図の窓から・「同上」の続きは前の行と同じ回から・ぼかしの帳面を渡しても、どのカットにも `blur` を入れない（帳面 F-109）・index.json に video が無い一覧は `<videoId>=<index.json>` で名指せる・窓の無い回は止まる |
 
 数の手計算（`expect_frames`）は `build_edit.py` の関数を使わずに書く。見張りの側が本物と同じ式を
 借りると、本物の式が壊れても一緒に壊れて、緑のままになる。
@@ -155,9 +155,6 @@ CUTS: dict[str, tuple[str, str, set[str], str]] = {
     "named_cont": ("            cont = {\"t\": M.ref(prev_video, fmt_exact(prev_end)), \"note\": \"前の行の画の続き\"}\n",
                    "            cont = {\"t\": fmt_exact(prev_end), \"note\": \"前の行の画の続き\"}\n",
                    {"named_src"}, "「同上」の続きを、前の行の回ではなくこの回から取る"),
-    "named_lib": ("        if pools is not None and not any(c is clip for c in pools.get(src_video(str(r[\"from_t\"])))):\n",
-                  "        if False:\n",
-                  {"named_src"}, "ぼかしの帳面の箱を、秒だけで突き合わせる（別の回の同じ秒のカットに掛かる）"),
     "index_video": ("        video = m.group(1) if m else M.index_video(path, d)\n",
                     "        video = m.group(1) if m else None\n",
                     {"named_src", "shows_kind", "line_kind"}, "窓の一覧がどの回のものかを index.json の video から読まない"),
@@ -558,7 +555,7 @@ def run_named(b: Bench, rows: list[dict], clips: list[str], lib: list | None = N
 
 
 def leg_named_src(b: Bench):
-    """ほかの回の秒（spec の src に回の名前）: その回の窓から引く。名前の無い秒・地図の行・続き・ぼかしの帳面も取り違えない"""
+    """ほかの回の秒（spec の src に回の名前）: その回の窓から引く。名前の無い秒・地図の行・続きも取り違えない。ぼかしの帳面は読まない（F-109）"""
     d = b.tmp / "named"
     d.mkdir(exist_ok=True)
     # 2つの回の窓は同じ秒（0〜600秒）を持つ。ほかの回の一覧を先に渡す（並びの頭から探すと、ほかの回の窓を先に見つける）
@@ -589,8 +586,8 @@ def leg_named_src(b: Bench):
            ("「同上」の続きは前の行と同じ回の、前のカットの次のコマから",
             len(cuts) > 2 and cuts[2].get("in") == cuts[1].get("out")),
            ("地図の行は地図の窓の頭から（0コマ目）", len(cuts) > 3 and cuts[3].get("in") == 0),
-           (f"ぼかしの帳面は名前の付いた回の窓にだけ掛かる（{notes[:2]}）",
-            notes[:2] == [["この回の人"], ["ほかの回の人"]]),
+           (f"ぼかしの帳面を渡しても、どのカットにも blur を入れない（F-109。{notes}）",
+            len(notes) == 4 and not any(notes)),
            ("meta の行のカットに回の名前が出る",
             any(OTHER_V in s for s in (((e.get("meta") or {}).get("rows") or [{}, {}])[1].get("cuts") or [])))]
     # index.json に video の無い一覧は <videoId>=<index.json> で名指す
