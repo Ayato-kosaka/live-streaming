@@ -1856,6 +1856,18 @@
    "added": "2026-12-03"
   }
  ],
- "windows": [],
- "nonce": "x-8Y_n0V_CJ3Y1Kx5emSPxoF"
+ "windows": [
+  {
+   "id": "fce896c9ec",
+   "batch": "2026-12-03-xmas",
+   "w": 720,
+   "h": 1280,
+   "fps": 30,
+   "frames": 7139,
+   "seconds": 237.967,
+   "sha256": "3a3242edcf75c41f9808cf3ef257568655e2e6ec739b8a3071f2ea8d7e0c249b",
+   "bytes": 182627462
+  }
+ ],
+ "nonce": "idDjllM0IJ8KuwNe0doVmWKl"
 }
