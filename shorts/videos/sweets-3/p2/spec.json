@@ -20,7 +20,9 @@
    "visual": "1位のケーキスタンド fqk0KVAqMps 3:05:30 を先に",
    "orig_voice": "",
    "kind": "題",
-   "turn": "o"
+   "turn": "o",
+   "emotion": "excited",
+   "tts_text": "[excited]海外にねんむきこくライバーの、一生で絶対食べるべきスイーツさんせん！"
   },
   {
    "line": "3位は、メレンゲのクロワッサン",
@@ -28,7 +30,9 @@
    "visual": "fSYAepSlDLI 1:48:30 ショーケースのクロワッサン",
    "orig_voice": "",
    "kind": "引っ張り",
-   "turn": "o"
+   "turn": "o",
+   "emotion": "excited",
+   "tts_text": "[excited]さんいは、メレンゲのクロワッサン"
   },
   {
    "line": "黒海のそばのジョージアで、TikTokでも見たことないクロワッサンを食べた！",
@@ -36,7 +40,9 @@
    "visual": "fSYAepSlDLI 2:03:00 鬼の角みたいなメレンゲ",
    "orig_voice": "",
    "kind": "出来事",
-   "turn": "-"
+   "turn": "-",
+   "emotion": "surprised",
+   "tts_text": "[surprised]黒海のそばのジョージアで、ティックトックでも見たことないクロワッサンを食べた！"
   },
   {
    "line": "上は生クリームかと思ったら、固まる前のプルプルのメレンゲやった。",
@@ -44,7 +50,9 @@
    "visual": "fSYAepSlDLI 2:25:00 プルプルのメレンゲ",
    "orig_voice": "",
    "kind": "出来事",
-   "turn": "c"
+   "turn": "c",
+   "emotion": "surprised",
+   "tts_text": "[surprised]上は生クリームかと思ったら、固まる前のプルプルのメレンゲやった。"
   },
   {
    "line": "バターの香りがわーって香って、500円もしただけあるわ。",
@@ -60,7 +68,9 @@
    "visual": "fb0bdaf92b 生クリーム添えのザッハトルテ（撮影の素材）",
    "orig_voice": "",
    "kind": "引っ張り",
-   "turn": "o"
+   "turn": "o",
+   "emotion": "excited",
+   "tts_text": "[excited]にいは、ザッハトルテ"
   },
   {
    "line": "ウィーンで、元祖ザッハトルテのお店に行った！",
@@ -68,7 +78,9 @@
    "visual": "f8aca50c99 カフェ・ザッハーの外観（字幕で店の名前「カフェ・ザッハー」を出す）",
    "orig_voice": "",
    "kind": "出来事",
-   "turn": "-"
+   "turn": "-",
+   "emotion": "happy",
+   "tts_text": "[happy]ウィーンで、元祖ザッハトルテのお店に行った！"
   },
   {
    "line": "本場のザッハトルテを食べたくて、15分並んで入った。",
@@ -76,7 +88,9 @@
    "visual": "f8aca50c99 カフェ・ザッハーの入口に並ぶ列（あやとが撮った写真）",
    "orig_voice": "",
    "kind": "出来事",
-   "turn": "-"
+   "turn": "-",
+   "emotion": "confident",
+   "tts_text": "[confident]本場のザッハトルテを食べたくて、十五分並んで入った。"
   },
   {
    "line": "中はシャンデリアがビカビカのゴージャス！",
@@ -84,15 +98,29 @@
    "visual": "fdfa8005c4 シャンデリアの店内・fa7e00de51 店内の本人",
    "orig_voice": "",
    "kind": "反応",
-   "turn": "-"
+   "turn": "-",
+   "emotion": "surprised",
+   "tts_text": "[surprised]なかはシャンデリアがビカビカのゴージャス！"
   },
   {
-   "line": "食べたら、ちょっと柑橘の酸味があるチョコケーキで、1切れ約1,600円！",
+   "line": "食べたら、ちょっと柑橘の酸味があるチョコケーキ！",
+   "why": "8WG7ilvRePs 0:05:30「チョコレートケーキにちょっと柑橘系の酸味」・0:10:00「単品で10ユーロ、1600円」",
+   "visual": "f48ab159aa ザッハトルテ・f6ff01a066",
+   "orig_voice": "",
+   "kind": "味",
+   "turn": "-",
+   "emotion": "delighted",
+   "tts_text": "[delighted]食べたら、ちょっと柑橘の酸味があるチョコケーキ！"
+  },
+  {
+   "line": "これで1切れ約1,600円！",
    "why": "8WG7ilvRePs 0:05:30「チョコレートケーキにちょっと柑橘系の酸味」・0:10:00「単品で10ユーロ、1600円」",
    "visual": "f48ab159aa ザッハトルテ・f6ff01a066",
    "orig_voice": "",
    "kind": "数",
-   "turn": "-"
+   "turn": "-",
+   "emotion": "surprised",
+   "tts_text": "[surprised]これで、ひときれ、約千六百円！"
   },
   {
    "line": "いよいよ、1位の発表！",
@@ -100,7 +128,9 @@
    "visual": "fqk0KVAqMps 2:44:30 ティーハウスの店内",
    "orig_voice": "",
    "kind": "引っ張り",
-   "turn": "o"
+   "turn": "o",
+   "emotion": "nervous",
+   "tts_text": "[nervous]いよいよ、いちいの発表！"
   },
   {
    "line": "1位は、イギリスのティーハウスで食べたアフタヌーンティー！",
@@ -108,7 +138,9 @@
    "visual": "fqk0KVAqMps 3:05:30 ケーキスタンド",
    "orig_voice": "",
    "kind": "出来事",
-   "turn": "c"
+   "turn": "c",
+   "emotion": "excited",
+   "tts_text": "[excited]いちいは、イギリスのティーハウスで食べたアフタヌーンティー！"
   },
   {
    "line": "ロンドンのお店で、チップ込みで約6,000円払った。",
@@ -116,7 +148,9 @@
    "visual": "fqk0KVAqMps 2:51:00 メニュー",
    "orig_voice": "",
    "kind": "数",
-   "turn": "-"
+   "turn": "-",
+   "emotion": "surprised",
+   "tts_text": "[surprised]ロンドンのお店で、チップ込みで約六千円払った。"
   },
   {
    "line": "紅茶は、顔の半分くらいあるポットで来た！",
@@ -124,7 +158,9 @@
    "visual": "fqk0KVAqMps 3:03:30 大きなポット",
    "orig_voice": "",
    "kind": "出来事",
-   "turn": "-"
+   "turn": "-",
+   "emotion": "surprised",
+   "tts_text": "[surprised]紅茶は、顔の半分くらいあるポットで来た！"
   },
   {
    "line": "うまい、うまい！",
@@ -140,7 +176,9 @@
    "visual": "fqk0KVAqMps 3:05:30 ケーキスタンドの引き",
    "orig_voice": "",
    "kind": "締め",
-   "turn": "o"
+   "turn": "o",
+   "emotion": "curious",
+   "tts_text": "[curious]みんなが食べてみたいのは、何位？"
   }
  ],
  "answer_note": "ランキングの回なので、題の答えは3つの順位の全体。1位の行に【答】を付けず、どの順位も同じ枠（発表 → 事実 → 反応）で並べる"

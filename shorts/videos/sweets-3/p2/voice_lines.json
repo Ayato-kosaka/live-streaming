@@ -1,0 +1,137 @@
+[
+ {
+  "key": "p2/01",
+  "plan": "p2",
+  "n": 1,
+  "caption": "海外二年無帰国ライバーの一生で絶対食べるべきスイーツ3選！",
+  "emotion": "excited",
+  "tts_text": "[excited]海外にねんむきこくライバーの、一生で絶対食べるべきスイーツさんせん！",
+  "bytes": 111
+ },
+ {
+  "key": "p2/02",
+  "plan": "p2",
+  "n": 2,
+  "caption": "3位は、メレンゲのクロワッサン",
+  "emotion": "excited",
+  "tts_text": "[excited]さんいは、メレンゲのクロワッサン",
+  "bytes": 57
+ },
+ {
+  "key": "p2/03",
+  "plan": "p2",
+  "n": 3,
+  "caption": "黒海のそばのジョージアで、TikTokでも見たことないクロワッサンを食べた！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]黒海のそばのジョージアで、ティックトックでも見たことないクロワッサンを食べた！",
+  "bytes": 128
+ },
+ {
+  "key": "p2/04",
+  "plan": "p2",
+  "n": 4,
+  "caption": "上は生クリームかと思ったら、固まる前のプルプルのメレンゲやった。",
+  "emotion": "surprised",
+  "tts_text": "[surprised]上は生クリームかと思ったら、固まる前のプルプルのメレンゲやった。",
+  "bytes": 107
+ },
+ {
+  "key": "p2/06",
+  "plan": "p2",
+  "n": 6,
+  "caption": "2位は、ザッハトルテ",
+  "emotion": "excited",
+  "tts_text": "[excited]にいは、ザッハトルテ",
+  "bytes": 39
+ },
+ {
+  "key": "p2/07",
+  "plan": "p2",
+  "n": 7,
+  "caption": "ウィーンで、元祖ザッハトルテのお店に行った！",
+  "emotion": "happy",
+  "tts_text": "[happy]ウィーンで、元祖ザッハトルテのお店に行った！",
+  "bytes": 73
+ },
+ {
+  "key": "p2/08",
+  "plan": "p2",
+  "n": 8,
+  "caption": "本場のザッハトルテを食べたくて、15分並んで入った。",
+  "emotion": "confident",
+  "tts_text": "[confident]本場のザッハトルテを食べたくて、十五分並んで入った。",
+  "bytes": 89
+ },
+ {
+  "key": "p2/09",
+  "plan": "p2",
+  "n": 9,
+  "caption": "中はシャンデリアがビカビカのゴージャス！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]なかはシャンデリアがビカビカのゴージャス！",
+  "bytes": 74
+ },
+ {
+  "key": "p2/10",
+  "plan": "p2",
+  "n": 10,
+  "caption": "食べたら、ちょっと柑橘の酸味があるチョコケーキ！",
+  "emotion": "delighted",
+  "tts_text": "[delighted]食べたら、ちょっと柑橘の酸味があるチョコケーキ！",
+  "bytes": 83
+ },
+ {
+  "key": "p2/11",
+  "plan": "p2",
+  "n": 11,
+  "caption": "これで1切れ約1,600円！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]これで、ひときれ、約千六百円！",
+  "bytes": 56
+ },
+ {
+  "key": "p2/12",
+  "plan": "p2",
+  "n": 12,
+  "caption": "いよいよ、1位の発表！",
+  "emotion": "nervous",
+  "tts_text": "[nervous]いよいよ、いちいの発表！",
+  "bytes": 45
+ },
+ {
+  "key": "p2/13",
+  "plan": "p2",
+  "n": 13,
+  "caption": "1位は、イギリスのティーハウスで食べたアフタヌーンティー！",
+  "emotion": "excited",
+  "tts_text": "[excited]いちいは、イギリスのティーハウスで食べたアフタヌーンティー！",
+  "bytes": 99
+ },
+ {
+  "key": "p2/14",
+  "plan": "p2",
+  "n": 14,
+  "caption": "ロンドンのお店で、チップ込みで約6,000円払った。",
+  "emotion": "surprised",
+  "tts_text": "[surprised]ロンドンのお店で、チップ込みで約六千円払った。",
+  "bytes": 80
+ },
+ {
+  "key": "p2/15",
+  "plan": "p2",
+  "n": 15,
+  "caption": "紅茶は、顔の半分くらいあるポットで来た！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]紅茶は、顔の半分くらいあるポットで来た！",
+  "bytes": 71
+ },
+ {
+  "key": "p2/17",
+  "plan": "p2",
+  "n": 17,
+  "caption": "みんなが食べてみたいのは、何位？",
+  "emotion": "curious",
+  "tts_text": "[curious]みんなが食べてみたいのは、何位？",
+  "bytes": 57
+ }
+]
