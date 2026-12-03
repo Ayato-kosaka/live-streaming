@@ -15,6 +15,7 @@
 | 2 | 頁の一覧を読む: 写真と動画の見分け・その土地の日付・範囲は前後1日広げる |
 | 3 | 頁が約束と違えば断る: 続きの頁がある（半分だけ入れない）・画の URL が googleusercontent でない・一覧が無い |
 | 4 | 写真は `=d`、動画は `=dv` で落とす。型が違えば断る。**断る文にも URL を入れない** |
+| 4b | 動画が一覧の縦横の半分に届かない縮小版なら `=m37` を試し、それでも小さければ回ごと断る（上げてすぐは Google がまだ作り直していない） |
 | 5 | 通しで: 写真は Takeout と同じ数えかたで候補になり、動画は候補にならない。全部が素材の置き場（`uploads/<回>/`）に入る |
 | 6 | 目録は約束の欄だけ（位置・元の名前・URL を入れない）。候補になった写真に印 |
 | 7 | **リンクと画の URL が、ログ・返り値・目録のどこにも出ない** |
@@ -222,6 +223,48 @@ def legs(album) -> None:
             check("型が違えば断る", True)
             check("断る文に URL を入れない", not any(b in str(e) for b in SECRET_BITS), str(e))
 
+    print("# 4b 縮小版の動画（上げてすぐは =dv が縮小版で返る。2026-12-03）")
+    vid = album.Item(9, base(9), 1080, 1920, ms(2026, 11, 30, 10, 0), TZ, True)
+
+    def shrunk(sizes: dict, calls: list):
+        def get(url, cap):
+            suf = url[len(base(9)):]
+            calls.append(suf)
+            if suf not in sizes:
+                raise album_mod.AlbumError(f"HTTP 404（{suf}）")
+            return b"FAKEMOVIE" + suf.encode(), "video/mp4"
+
+        def probe(path):
+            return sizes.get(path.read_bytes()[len(b"FAKEMOVIE"):].decode())
+        return get, probe
+
+    with tempfile.TemporaryDirectory() as td:
+        calls = []
+        g, pr = shrunk({"=dv": (320, 568), "=m37": (1080, 1920)}, calls)
+        try:
+            got = album.download([vid], Path(td) / "a", g, log=lambda *_: None, probe=pr)
+        except album_mod.AlbumError:
+            got = []
+        check("縮小版なら 1080p の作り直しを試して受ける", calls == ["=dv", "=m37"] and len(got) == 1
+              and got[0]["path"].read_bytes().endswith(b"=m37") and len(list((Path(td) / "a" / "v").iterdir())) == 1,
+              str(calls))
+        calls = []
+        g, pr = shrunk({"=dv": (320, 568)}, calls)
+        try:
+            album.download([vid], Path(td) / "b", g, log=lambda *_: None, probe=pr)
+            check("どれも縮小版なら回ごと断る", False, "断らなかった")
+        except album_mod.AlbumError as e:
+            check("どれも縮小版なら回ごと断る", not list((Path(td) / "b" / "v").iterdir()))
+            check("縮小版で断る文に URL を入れない", not any(b in str(e) for b in SECRET_BITS), str(e))
+        calls = []
+        g, pr = shrunk({"=dv": (720, 1280), "=m37": (1080, 1920)}, calls)
+        got = album.download([vid], Path(td) / "c", g, log=lambda *_: None, probe=pr)
+        check("半分より上の違い（720×1280）は =dv のまま受ける", calls == ["=dv"] and len(got) == 1, str(calls))
+        calls = []
+        g, _ = shrunk({"=dv": (320, 568)}, calls)
+        got = album.download([vid], Path(td) / "d", g, log=lambda *_: None, probe=lambda p: None)
+        check("縦横を測れないときは比べずに受ける", calls == ["=dv"] and len(got) == 1, str(calls))
+
     print("# 5〜8 通し（album_core）")
     run_core(album)
     print("# 9 素材だけ（footage）")
@@ -360,6 +403,7 @@ BREAKS = [
     ("動画も =d で落とす", 'suffix, cap = ("=dv", MAX_VIDEO) if it.video else ("=d", MAX_PHOTO)',
      'suffix, cap = ("=d", MAX_VIDEO) if it.video else ("=d", MAX_PHOTO)', "写真は =d・動画は =dv"),
     ("断る文に型の代わりに URL", "（{ctype or '?'}）\")", "（{it.base}）\")", "断る文に URL を入れない"),
+    ("縮小版を見ない", "SMALL = 0.5\n", "SMALL = 0.0\n", "縮小版なら 1080p の作り直しを試して受ける"),
 ]
 
 
