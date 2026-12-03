@@ -24,6 +24,7 @@ firebase-tools は偽物（`tools/node_modules/.bin/firebase` に置いた Pytho
 | `settle_bad_keeps` | 確かめで落ちた版は、前の版を消さない |
 | `delete_by_sha` | sha256 の並びで消す。下見の形のものだけを消し、live は断り、無いものは「もう無い」と返す |
 | `listing_rows` | 数える段は sha256・時刻・札だけを返し、ログに URL もチャンネル名も出さない |
+| `page_yt_audio` | `put.py up --yt-audio` が無ければ、下見のページは足す前と1バイトも変わらない（sha256 で固定）。あれば公式の埋め込みを見える大きさで置き、動画は muted。形の違う札は無視する。曲のファイルは指さない |
 | `both_paths_wired` | 2つの道がどちらも `host.place` と `host.settle` を通る。`hosting:channel:deploy` を起こすのは `host.place` の1か所だけ（録画を受け取るページ `upload/serve.py` は下見ではないので名指しで外す） |
 """
 
@@ -340,8 +341,34 @@ def leg_both_paths_wired() -> None:
     check("both_paths_wired", n > 10, f"見た .py が {n}本しか無い")
 
 
+def leg_page_yt_audio() -> None:
+    """`--yt-audio` が無ければ、ページは足す前と1バイトも変わらない（足す前の page_html の sha256 で固定）。
+    あれば、公式の埋め込みを見える形で置き、動画は muted。曲のファイル（<audio>・音の拡張子）は1つも指さない。"""
+    import hashlib
+    req = {"name": "golden-v1", "files": [{"name": "a.mp4"}, {"name": "b.mp4"}, {"name": "note.txt"}]}
+    meta = {"title": "下見 <金>", "items": [{"name": "a.mp4", "label": "A案", "title": "題 & 字", "duration": 59.4},
+                                          {"name": "b.mp4", "duration": 71.2}]}
+    golden = "560ef3f80c3a2e25959cc10f30d53892a76dc5ead074d6e4096aa92cd95d1452"
+    plain = host.page_html(req, meta)
+    check("page_yt_audio", hashlib.sha256(plain.encode()).hexdigest() == golden, "引数なしのページが前と違う")
+    for bad in ({"id": "pZYkT4Ugx8", "start": 52.2}, {"id": "pZYkT4Ugx88\"><x", "start": 1},
+                {"id": "pZYkT4Ugx88", "start": -1}, {"id": "pZYkT4Ugx88", "start": "52"}, "pZYkT4Ugx88@52"):
+        check("page_yt_audio", host.page_html(req, dict(meta, yt_audio=bad)) == plain,
+              f"形の違う札 {bad!r} でページが変わった")
+    page = host.page_html(req, dict(meta, yt_audio={"id": "pZYkT4Ugx88", "start": 52.2}))
+    check("page_yt_audio", page.startswith(plain.split("</main>")[0]), "曲ありのページの頭が、曲なしと違う")
+    check("page_yt_audio", "data-yt-audio" in page and "youtube.com/iframe_api" in page
+          and "youtube.com/embed/" in page, "公式の埋め込みが無い")
+    check("page_yt_audio", re.search(r"\.ytframe\{[^}]*width:240px;height:135px", page) is not None
+          and "display:none" not in page.split(".ytframe{")[1].split("}")[0], "埋め込みが見える大きさで置かれていない")
+    check("page_yt_audio", "v.muted=true" in page, "動画が muted で流れない")
+    check("page_yt_audio", "<audio" not in page and not re.search(r"\.(m4a|mp3|wav|aac|opus|ogg)\b", page),
+          "曲のファイルを指している")
+
+
 LEGS = [leg_place_tidies_first, leg_place_draft_short, leg_place_quota_words, leg_place_api_down,
-        leg_settle, leg_delete_by_sha, leg_listing_rows, leg_both_paths_wired]
+        leg_settle, leg_delete_by_sha, leg_listing_rows, leg_both_paths_wired,
+        leg_page_yt_audio]
 
 
 def main() -> int:
