@@ -1,0 +1,654 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "NY9pzYrA-5o-p1",
+ "style": "presets/try.json",
+ "sources": {
+  "c03": {
+   "path": "/dev/shm/tmp-B/ck/NY9pzYrA-5o/clips/03_0-32-00_0-35-10.mp4",
+   "watermark": "prism_live",
+   "t0": 1920.0
+  },
+  "c04": {
+   "path": "/dev/shm/tmp-B/ck/NY9pzYrA-5o/clips/04_0-39-50_0-42-00.mp4",
+   "watermark": "prism_live",
+   "t0": 2390.0
+  },
+  "f_fc9d74f710": {
+   "footage": "fc9d74f710"
+  },
+  "c01": {
+   "path": "/dev/shm/tmp-B/ck/NY9pzYrA-5o/clips/01_0-15-20_0-16-30.mp4",
+   "watermark": "prism_live",
+   "t0": 920.0
+  },
+  "c02": {
+   "path": "/dev/shm/tmp-B/ck/NY9pzYrA-5o/clips/02_0-18-20_0-20-40.mp4",
+   "watermark": "prism_live",
+   "t0": 1100.0
+  },
+  "c2_01": {
+   "path": "/dev/shm/tmp-B/ck/donehL4hO68/clips/01_1-17-00_1-18-30.mp4",
+   "watermark": "prism_live",
+   "t0": 4620.0
+  },
+  "c3_01": {
+   "path": "/dev/shm/tmp-B/ck/CKJvprUMOgA/CKJvprUMOgA/clips/01_1-29-20_1-30-20.mp4",
+   "watermark": "prism_live",
+   "t0": 5360.0
+  },
+  "c4_01": {
+   "path": "/dev/shm/tmp-B/ck/0upPnKMc5po/0upPnKMc5po/clips/01_1-03-40_1-06-30.mp4",
+   "watermark": "prism_live",
+   "t0": 3820.0
+  },
+  "c3_02": {
+   "path": "/dev/shm/tmp-B/ck/CKJvprUMOgA/CKJvprUMOgA/clips/02_1-31-00_1-31-40.mp4",
+   "watermark": "prism_live",
+   "t0": 5460.0
+  },
+  "c5_01": {
+   "path": "/dev/shm/tmp-B/ck/_XzkJJIvpOE/_XzkJJIvpOE/clips/01_1-13-00_1-15-30.mp4",
+   "watermark": "prism_live",
+   "t0": 4380.0
+  },
+  "c6_01": {
+   "path": "/dev/shm/tmp-B/ck/9S3zuyByWgo/9S3zuyByWgo/clips/01_0-32-00_0-33-30.mp4",
+   "watermark": "prism_live",
+   "t0": 1920.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c03",
+   "in": 4155,
+   "out": 4186,
+   "row": 0,
+   "note": "写っている物: カメラの前に掲げた粉砂糖のバニラクッキー",
+   "event": "美味しすぎたクッキーそのもの（題の答えの画）",
+   "shows": "カメラの前に掲げた粉砂糖のバニラクッキー"
+  },
+  {
+   "src": "c04",
+   "in": 2295,
+   "out": 2326,
+   "row": 0,
+   "note": "写っている物: かじった跡のあるクッキーの寄り",
+   "event": "美味しすぎたクッキーそのもの（題の答えの画）",
+   "shows": "かじった跡のあるクッキーの寄り"
+  },
+  {
+   "src": "f_fc9d74f710",
+   "in": 30,
+   "out": 70,
+   "row": 1,
+   "blur": [
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 60,
+       "rect": [
+        55,
+        1248,
+        32,
+        39
+       ]
+      },
+      {
+       "f": 65,
+       "rect": [
+        49,
+        1251,
+        44,
+        54
+       ]
+      }
+     ],
+     "from": 56,
+     "to": 70,
+     "note": "face_scan（2箱・幅 15px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 60,
+       "rect": [
+        0,
+        1251,
+        46,
+        60
+       ]
+      }
+     ],
+     "from": 56,
+     "to": 65,
+     "note": "face_scan（1箱・幅 16px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 65,
+       "rect": [
+        104,
+        1246,
+        29,
+        36
+       ]
+      }
+     ],
+     "from": 61,
+     "to": 70,
+     "note": "face_scan（1箱・幅 10px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 70,
+       "rect": [
+        98,
+        1257,
+        34,
+        46
+       ]
+      }
+     ],
+     "from": 66,
+     "to": 70,
+     "note": "face_scan（1箱・幅 12px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 70,
+       "rect": [
+        154,
+        1245,
+        29,
+        36
+       ]
+      }
+     ],
+     "from": 66,
+     "to": 70,
+     "note": "face_scan（1箱・幅 10px まで）"
+    }
+   ],
+   "note": "写っている物: 夕焼けのスコピエの広場と時計塔（あやとが撮った動画）",
+   "shows": "夕焼けのスコピエの広場と時計塔（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c01",
+   "in": 480,
+   "out": 506,
+   "row": 1,
+   "note": "写っている物: 着いたばかりのスコピエの、ガラスのビルと交差点",
+   "shows": "着いたばかりのスコピエの、ガラスのビルと交差点"
+  },
+  {
+   "src": "c01",
+   "in": 900,
+   "out": 934,
+   "row": 2,
+   "note": "写っている物: 古い大きなビル（ショッピングセンター）の入口",
+   "shows": "古い大きなビル（ショッピングセンター）の入口"
+  },
+  {
+   "src": "c02",
+   "in": 1290,
+   "out": 1324,
+   "row": 2,
+   "note": "写っている物: ビルの中のスーパーの売り場の通路",
+   "shows": "ビルの中のスーパーの売り場の通路"
+  },
+  {
+   "src": "c03",
+   "in": 4365,
+   "out": 4407,
+   "row": 3,
+   "note": "写っている物: クッキーをかじる本人",
+   "event": "クッキーを食べて美味しさに驚く本人の顔（0:34:30「めっちゃ美味しいねんけど」）",
+   "shows": "クッキーをかじる本人"
+  },
+  {
+   "src": "c03",
+   "in": 4440,
+   "out": 4481,
+   "row": 3,
+   "note": "写っている物: かじったあと目を見開く本人",
+   "event": "クッキーを食べて美味しさに驚く本人の顔（0:34:30「めっちゃ美味しいねんけど」）",
+   "shows": "かじったあと目を見開く本人"
+  },
+  {
+   "src": "c04",
+   "in": 2295,
+   "out": 2377,
+   "row": 4,
+   "note": "写っている物: ほろほろに割れた、粉砂糖のかかったクッキーの寄り",
+   "shows": "ほろほろに割れた、粉砂糖のかかったクッキーの寄り"
+  },
+  {
+   "src": "c03",
+   "in": 5055,
+   "out": 5096,
+   "row": 5,
+   "note": "写っている物: かじりかけのクッキーを手に、また食べる本人",
+   "event": "クッキーが止まらない本人（もう1枚）",
+   "shows": "かじりかけのクッキーを手に、また食べる本人",
+   "order_ok": "同じ席で食べ続けている所（0:34〜0:41 は同じ場面）。もう1枚手に取る画"
+  },
+  {
+   "src": "c03",
+   "in": 2970,
+   "out": 3032,
+   "row": 6,
+   "note": "写っている物: クッキーの入ったケースを持つ本人",
+   "shows": "クッキーの入ったケースを持つ本人",
+   "order_ok": "宿の夜の画は配信に無い。その日に買った同じケースの画"
+  },
+  {
+   "src": "c2_01",
+   "in": 1140,
+   "out": 1207,
+   "row": 7,
+   "note": "写っている物: 売り場で手に取ったアーモンドクッキー（Гурабии 400g）のケース",
+   "shows": "売り場で手に取ったアーモンドクッキー（Гурабии 400g）のケース"
+  },
+  {
+   "src": "c3_01",
+   "in": 345,
+   "out": 433,
+   "row": 8,
+   "note": "写っている物: 激安スーパーKAMの赤い看板と入口",
+   "shows": "激安スーパーKAMの赤い看板と入口"
+  },
+  {
+   "src": "c4_01",
+   "in": 1470,
+   "out": 1519,
+   "row": 9,
+   "note": "写っている物: KAMの棚の前で手に取ったバタークッキーのケースと値札",
+   "event": "300gで150円のクッキー（0upPnKMc5po 1:04:30 の配信で値段を言った所）",
+   "shows": "KAMの棚の前で手に取ったバタークッキーのケースと値札"
+  },
+  {
+   "src": "c3_02",
+   "in": 180,
+   "out": 220,
+   "row": 9,
+   "note": "写っている物: KAMのクッキーの棚から1パック取る手",
+   "shows": "KAMのクッキーの棚から1パック取る手"
+  },
+  {
+   "src": "c4_01",
+   "in": 2490,
+   "out": 2542,
+   "row": 10,
+   "note": "写っている物: バター味のクッキーのケースの表",
+   "shows": "バター味のクッキーのケースの表"
+  },
+  {
+   "src": "c3_02",
+   "in": 840,
+   "out": 931,
+   "row": 11,
+   "note": "写っている物: クッキーの棚を指して手を広げる本人の手",
+   "shows": "クッキーの棚を指して手を広げる本人の手"
+  },
+  {
+   "src": "c4_01",
+   "in": 3060,
+   "out": 3118,
+   "row": 12,
+   "note": "写っている物: ココナツ味のクッキーのケース",
+   "shows": "ココナツ味のクッキーのケース"
+  },
+  {
+   "src": "c5_01",
+   "in": 2685,
+   "out": 2769,
+   "row": 13,
+   "note": "写っている物: クッキー生活の続くスコピエの、黄葉の残る住宅街の通り",
+   "shows": "クッキー生活の続くスコピエの、黄葉の残る住宅街の通り"
+  },
+  {
+   "src": "c6_01",
+   "in": 615,
+   "out": 712,
+   "row": 14,
+   "note": "写っている物: 北マケドニア最終日、手でOKを作って笑う本人",
+   "event": "北マケドニア最終日の本人（3週間で15パックの数の行）",
+   "shows": "北マケドニア最終日、手でOKを作って笑う本人"
+  },
+  {
+   "src": "c6_01",
+   "in": 1305,
+   "out": 1393,
+   "row": 15,
+   "note": "写っている物: 最終日にカメラに向かって笑う本人（呼びかけ）",
+   "shows": "最終日にカメラに向かって笑う本人（呼びかけ）"
+  }
+ ],
+ "title": {
+  "text": "🇲🇰北マケドニアの\nクッキーが美味しすぎた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "lines": [
+   {
+    "text": "北マケドニアのクッキーが美味しすぎた！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cookie-p1-v1/p1/01.wav",
+    "tts_text": "[excited]北マケドニアのクッキーが美味しすぎた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "旅の途中、北マケドニアに着いた日。",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cookie-p1-v1/p1/02.wav",
+    "tts_text": "[relaxed]旅の途中、北マケドニアに着いた日。",
+    "at": 62
+   },
+   {
+    "text": "廃墟みたいなビルの中に、スーパーがあった！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cookie-p1-v1/p1/03.wav",
+    "tts_text": "[surprised]廃墟みたいなビルの中に、スーパーがあった！",
+    "at": 128
+   },
+   {
+    "text": "そこで買ったバニラクッキーを食べたら、めっちゃ美味しい！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cookie-p1-v1/p1/04.wav",
+    "tts_text": "[delighted]そこで買ったバニラクッキーを食べたら、めっちゃ美味しい！",
+    "at": 196,
+    "mood": "up_pop"
+   },
+   {
+    "text": "ほろほろサクサクで、粉砂糖がたっぷりかかってる。",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cookie-p1-v1/p1/05.wav",
+    "tts_text": "[satisfied]ほろほろサクサクで、粉砂糖がたっぷりかかってる。",
+    "at": 279
+   },
+   {
+    "text": "このクッキー止まらへん！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cookie-p1-v1/p1/06.wav",
+    "tts_text": "[happy]このクッキー止まらへん！",
+    "at": 361
+   },
+   {
+    "text": "その夜、宿で全部食べてもうた。",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cookie-p1-v1/p1/07.wav",
+    "tts_text": "[embarrassed]その夜、宿で全部食べてもうた。",
+    "at": 402
+   },
+   {
+    "text": "次の日は、アーモンドクッキーも買ったで。",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cookie-p1-v1/p1/08.wav",
+    "tts_text": "[happy]次の日は、アーモンドクッキーも買ったで。",
+    "at": 464
+   },
+   {
+    "text": "それから通うようになったのが、激安スーパーのKAM。",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cookie-p1-v1/p1/09.wav",
+    "tts_text": "[excited]それから通うようになったのが、激安スーパーのカム。",
+    "at": 531
+   },
+   {
+    "text": "ここのクッキーは、300gでたったの150円！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cookie-p1-v1/p1/10.wav",
+    "tts_text": "[surprised]ここのクッキーは、三百グラムでたったの百五十円！",
+    "at": 619,
+    "mood": "up_pop"
+   },
+   {
+    "text": "バターの味がしっかり効いてる。",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cookie-p1-v1/p1/11.wav",
+    "tts_text": "[satisfied]バターの味がしっかり効いてる。",
+    "at": 708
+   },
+   {
+    "text": "思わず「北マケドニアはクッキーが美味しい！」と力説。",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cookie-p1-v1/p1/12.wav",
+    "tts_text": "[excited]思わず「北マケドニアはクッキーが美味しい！」と力説。",
+    "at": 760
+   },
+   {
+    "text": "この日は、ココナツ味を選んでみた。",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cookie-p1-v1/p1/13.wav",
+    "tts_text": "[curious]この日は、ココナツ味を選んでみた。",
+    "at": 851
+   },
+   {
+    "text": "朝起きて、コーヒーと一緒に食べるのが幸せなんよ。",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cookie-p1-v1/p1/14.wav",
+    "tts_text": "[relaxed]朝起きて、コーヒーと一緒に食べるのが幸せなんよ。",
+    "at": 909
+   },
+   {
+    "text": "北マケドニア最終日、3週間で15パックは食べたで！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cookie-p1-v1/p1/15.wav",
+    "tts_text": "[proud]北マケドニア最終日、三週間で十五パックは食べたで！",
+    "at": 993,
+    "mood": "up_pop"
+   },
+   {
+    "text": "誰か、このクッキーを日本に輸入してくれ！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cookie-p1-v1/p1/16.wav",
+    "tts_text": "[shouting]誰か、このクッキーを日本に輸入してくれ！",
+    "at": 1090
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/dev/shm/ls/shorts/videos/mk-cookie/p1/spec.json",
+  "fps": 30,
+  "frames": 1178,
+  "seconds": 39.267,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 62,
+    "voice_frames": 54,
+    "cuts": [
+     "0:34:18.5+1.03s",
+     "0:41:06.5+1.03s"
+    ],
+    "line": "北マケドニアのクッキーが美味しすぎた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 62,
+    "frames": 66,
+    "voice_frames": 58,
+    "cuts": [
+     "fc9d74f710 1.00+1.33s",
+     "0:15:36.0+0.87s"
+    ],
+    "line": "旅の途中、北マケドニアに着いた日。",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 128,
+    "frames": 68,
+    "voice_frames": 60,
+    "cuts": [
+     "0:15:50.0+1.13s",
+     "0:19:03.0+1.13s"
+    ],
+    "line": "廃墟みたいなビルの中に、スーパーがあった！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 196,
+    "frames": 83,
+    "voice_frames": 75,
+    "cuts": [
+     "0:34:25.5+1.40s",
+     "0:34:28.0+1.37s"
+    ],
+    "line": "そこで買ったバニラクッキーを食べたら、めっちゃ美味しい！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 279,
+    "frames": 82,
+    "voice_frames": 74,
+    "cuts": [
+     "0:41:06.5+2.73s"
+    ],
+    "line": "ほろほろサクサクで、粉砂糖がたっぷりかかってる。",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 361,
+    "frames": 41,
+    "voice_frames": 33,
+    "cuts": [
+     "0:34:48.5+1.37s"
+    ],
+    "line": "このクッキー止まらへん！",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 402,
+    "frames": 62,
+    "voice_frames": 54,
+    "cuts": [
+     "0:33:39.0+2.07s"
+    ],
+    "line": "その夜、宿で全部食べてもうた。",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 464,
+    "frames": 67,
+    "voice_frames": 59,
+    "cuts": [
+     "donehL4hO68 1:17:38.0+2.23s"
+    ],
+    "line": "次の日は、アーモンドクッキーも買ったで。",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 531,
+    "frames": 88,
+    "voice_frames": 80,
+    "cuts": [
+     "CKJvprUMOgA 1:29:31.5+2.93s"
+    ],
+    "line": "それから通うようになったのが、激安スーパーのKAM。",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 619,
+    "frames": 89,
+    "voice_frames": 81,
+    "cuts": [
+     "0upPnKMc5po 1:04:29.0+1.63s",
+     "CKJvprUMOgA 1:31:06.0+1.33s"
+    ],
+    "line": "ここのクッキーは、300gでたったの150円！",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 708,
+    "frames": 52,
+    "voice_frames": 44,
+    "cuts": [
+     "0upPnKMc5po 1:05:03.0+1.73s"
+    ],
+    "line": "バターの味がしっかり効いてる。",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 760,
+    "frames": 91,
+    "voice_frames": 83,
+    "cuts": [
+     "CKJvprUMOgA 1:31:28.0+3.03s"
+    ],
+    "line": "思わず「北マケドニアはクッキーが美味しい！」と力説。",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 851,
+    "frames": 58,
+    "voice_frames": 50,
+    "cuts": [
+     "0upPnKMc5po 1:05:22.0+1.93s"
+    ],
+    "line": "この日は、ココナツ味を選んでみた。",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 909,
+    "frames": 84,
+    "voice_frames": 76,
+    "cuts": [
+     "_XzkJJIvpOE 1:14:29.5+2.80s"
+    ],
+    "line": "朝起きて、コーヒーと一緒に食べるのが幸せなんよ。",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 993,
+    "frames": 97,
+    "voice_frames": 89,
+    "cuts": [
+     "9S3zuyByWgo 0:32:20.5+3.23s"
+    ],
+    "line": "北マケドニア最終日、3週間で15パックは食べたで！",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 1090,
+    "frames": 88,
+    "voice_frames": 65,
+    "cuts": [
+     "9S3zuyByWgo 0:32:43.5+2.93s"
+    ],
+    "line": "誰か、このクッキーを日本に輸入してくれ！",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 301,
+   "raw_voice_s": 48.17,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 34.5,
+   "cps_voiced": 8.72,
+   "video_s": 39.27,
+   "cps_video": 7.67
+  }
+ },
+ "bgm": {
+  "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}
