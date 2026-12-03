@@ -1,0 +1,24 @@
+{
+ "format": "card-import-footage/1",
+ "batch": "2026-12-03-zekkei-next",
+ "bucket": "live-streaming-d3cac-shorts-preview",
+ "prefix": "uploads/2026-12-03-zekkei-next/",
+ "keepDays": 30,
+ "counts": {
+  "photo": 0,
+  "video": 1
+ },
+ "items": [
+  {
+   "n": 0,
+   "kind": "video",
+   "sha": "dfae3fece2eff487abc9cc1aae58d896f9abe70202241cec5a57290f60d24623",
+   "takenAt": "2025-05-19T10:18:48+03:00",
+   "w": 720,
+   "h": 1280,
+   "what": "自撮り",
+   "object": "uploads/2026-12-03-zekkei-next/dfae3fece2eff487.mov",
+   "duration": 10.24
+  }
+ ]
+}
