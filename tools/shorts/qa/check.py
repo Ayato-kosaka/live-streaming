@@ -32,6 +32,7 @@ import container  # noqa: E402
 import cuts  # noqa: E402
 import faces  # noqa: E402
 import linebreak  # noqa: E402
+import musiclen  # noqa: E402
 import noblur  # noqa: E402
 import reuse  # noqa: E402
 import scene  # noqa: E402
@@ -48,6 +49,7 @@ from common import FAIL, HUMAN, NA, PASS, SEVERITY, Ctx, ffprobe, load_plan, loa
 # id → 検査。並びは報告の並び（形式 → 音 → 字 → 絵）
 CHECKS = {
     "container": container.check,
+    "music_len": musiclen.check,   # 曲に乗せる回は、尺が曲の切り出しを越えたら落ちる（F-108。様式の music_clip_sec）
     "loudness": audio.check_loudness,
     "voice_vs_bgm": audio.check_voice_vs_bgm,
     "subtitle_sync": text.check_subtitle_sync,
@@ -104,7 +106,7 @@ VIDEO_ONLY = ("safe_area", "live_badge", "watermark", "faces", "no_blur", "text_
 # 1秒に1コマを読むだけで軽い
 # 画と言葉の検査（scene.py）も、検査役を起こす scene_match のほかは時間割の字だけで決まるので下書きで回す
 # ぼかしの指定（no_blur）と静止画の割合（video_first）も時間割だけで決まるので、下書きで回す（F-109・F-094。2026-12-03）
-DRAFT_CHECKS = ("subtitle_sync", "safe_area", "live_badge", "black", "text_dup", "line_breaks", "cut_length", "similar_run",
+DRAFT_CHECKS = ("music_len", "subtitle_sync", "safe_area", "live_badge", "black", "text_dup", "line_breaks", "cut_length", "similar_run",
                 "still_image", "video_first", "no_blur", "source_stutter", "shot_reuse") + scene.PLAN_ONLY
 
 LABEL = {PASS: "合格", FAIL: "不合格", HUMAN: "人が見る", NA: "測れない"}
