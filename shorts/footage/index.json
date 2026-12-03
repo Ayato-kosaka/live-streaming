@@ -3,6 +3,96 @@
  "_note": "あやとが撮った素材の台帳（#1441）。公開してよい欄だけ。動画と絵は私有の置き場（tools/shorts/footage/README.md）",
  "items": [
   {
+   "id": "fbeef16387",
+   "kind": "video",
+   "taken_utc": "2025-05-10T16:19:17+00:00",
+   "taken_local": "2025-05-10 19:19:17",
+   "tz": "+0300",
+   "taken_jst": "2025-05-11 01:19:17",
+   "seconds": 10.767,
+   "w": 1080,
+   "h": 1920,
+   "desc": "海・川・湖",
+   "sha256": "089c6d0daa295fcbf24a8cac400777440bec63c29329bed293ed3501f14b338a",
+   "bytes": 3539581,
+   "ext": ".mp4",
+   "sheet": "fe66346bcd06939cb494090d1f1e2c246e439226f6605b4a3545e30cdabe5af6",
+   "stream": {
+    "video": "x6s9FF_lNlI",
+    "title": "【神回】エジプト・シワの隠れ塩湖とサハラ砂漠の夕焼けが神すぎた🌊",
+    "at": "0:49:17",
+    "at_s": 2957,
+    "start_jst": "2025-05-11 00:30"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "fea560b5ac",
+   "kind": "video",
+   "taken_utc": "2025-05-10T16:28:17+00:00",
+   "taken_local": "2025-05-10 19:28:17",
+   "tz": "+0300",
+   "taken_jst": "2025-05-11 01:28:17",
+   "seconds": 7.5,
+   "w": 1080,
+   "h": 1920,
+   "desc": "海・川・湖",
+   "sha256": "9ff75d39417f0411f8e0337659473b03a864afb3fe6e233f362fd0a58ef45b3f",
+   "bytes": 6441564,
+   "ext": ".mp4",
+   "sheet": "91004dd84e8968a1a8920453f6f3914f097aef86ab7dc364e6f786aba863f530",
+   "stream": {
+    "video": "x6s9FF_lNlI",
+    "title": "【神回】エジプト・シワの隠れ塩湖とサハラ砂漠の夕焼けが神すぎた🌊",
+    "at": "0:58:17",
+    "at_s": 3497,
+    "start_jst": "2025-05-11 00:30"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "f75ddd7385",
+   "kind": "video",
+   "taken_utc": "2025-05-19T07:18:48+00:00",
+   "taken_local": "2025-05-19 10:18:48",
+   "tz": "+0300",
+   "taken_jst": "2025-05-19 16:18:48",
+   "seconds": 10.167,
+   "w": 720,
+   "h": 1280,
+   "desc": "自撮り",
+   "sha256": "20f9a45cc5eb42770b22afd4c1cfe91ab3eeb3373387da72123ea1379d78e6c0",
+   "bytes": 1563933,
+   "ext": ".mp4",
+   "sheet": "9fd5123c8aa1b0c7091c7c38b79422f10b697114e07d49cd2040f664050f09bd",
+   "stream": {
+    "video": null,
+    "note": "配信の外（8p_FiajQj8Q の終わりから 16:27:37 後・CcGFm1W6o44 の始まりの 6:48:12 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "fc3c55b2a1",
+   "kind": "video",
+   "taken_utc": "2025-06-04T16:58:44+00:00",
+   "taken_local": "2025-06-04 19:58:44",
+   "tz": "+0300",
+   "taken_jst": "2025-06-05 01:58:44",
+   "seconds": 6.8,
+   "w": 1080,
+   "h": 1920,
+   "desc": "夜の街・人・猫",
+   "sha256": "04c9531cae84f903cdf59ffc03eb673952a14203759f2bb69258d3f39f9a2356",
+   "bytes": 4661682,
+   "ext": ".mp4",
+   "sheet": "1c3157b38a80e88da389d9d4c1edb073f837fce4d7472a23f815ccaee859c093",
+   "stream": {
+    "video": null,
+    "note": "配信の外（WQoPrnF_x70 の終わりから 2:36:44 後・X9aD51kD00Y の始まりの 19:29:16 前）"
+   },
+   "added": "2026-12-03"
+  },
+  {
    "id": "ffdb9709b1",
    "kind": "video",
    "taken_utc": "2026-11-20T15:31:10+00:00",
@@ -385,6 +475,48 @@
     "note": "配信の外（vXYYLJy1Uyc の終わりから 23:13:21 後）"
    },
    "added": "2026-11-26"
+  },
+  {
+   "id": "fb085127f6",
+   "kind": "video",
+   "taken_utc": "2026-11-29T23:26:10+00:00",
+   "taken_local": "2026-11-30 01:26:10",
+   "tz": "+0200",
+   "taken_jst": "2026-11-30 08:26:10",
+   "seconds": 8.433,
+   "w": 1080,
+   "h": 1920,
+   "desc": "カフェ・レストラン",
+   "sha256": "ccd0f40ac56a9245935d3b15a3ce3a55d0590bdbe5c80ce7681a636dcce0e7fc",
+   "bytes": 9933486,
+   "ext": ".mp4",
+   "sheet": "accdd658e4d034f38f59f7b0aac56ac8aa850ddbe947bf3e86962916c8524d56",
+   "stream": {
+    "video": null,
+    "note": "配信の外（vXYYLJy1Uyc の終わりから 128:11:59 後）"
+   },
+   "added": "2026-12-03"
+  },
+  {
+   "id": "fca0851e15",
+   "kind": "video",
+   "taken_utc": "2026-12-02T19:14:33+00:00",
+   "taken_local": "2026-12-02 21:14:33",
+   "tz": "+0200",
+   "taken_jst": "2026-12-03 04:14:33",
+   "seconds": 3.967,
+   "w": 720,
+   "h": 1280,
+   "desc": "カフェ・レストラン・人・店",
+   "sha256": "f2b2de01e8f98a5a1a9970b28f409d0eb83a6158c3f0a2f7319f1f6266ae24ff",
+   "bytes": 1780354,
+   "ext": ".mp4",
+   "sheet": "7553a5c00a08ea56887ada789dd64aee6548531c02459aa4a7b74a418221f36b",
+   "stream": {
+    "video": null,
+    "note": "配信の外（vXYYLJy1Uyc の終わりから 196:00:22 後）"
+   },
+   "added": "2026-12-03"
   }
  ],
  "streams": {
@@ -420,6 +552,15 @@
     "fb1e1f5471"
    ],
    "sheet": "ef2ba29bf7abfe708b6141b3e3269717f39a77c848d27cdd23176849bfa5cb2b"
+  },
+  "x6s9FF_lNlI": {
+   "title": "【神回】エジプト・シワの隠れ塩湖とサハラ砂漠の夕焼けが神すぎた🌊",
+   "start_jst": "2025-05-11 00:30",
+   "seconds": 3582,
+   "ids": [
+    "fbeef16387",
+    "fea560b5ac"
+   ]
   }
  }
 }
