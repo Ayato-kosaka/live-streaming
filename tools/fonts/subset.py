@@ -301,6 +301,7 @@ SOLO = [
     "travel/north-macedonia/skopje/cookie",
     "travel/romania/bucharest",
     "travel/romania/bucharest/couscous",
+    "travel/romania/bucharest/nightlife",
     "travel/serbia/belgrade",
     "travel/albania/tirana",
     "travel/albania/tirana/hostel",
