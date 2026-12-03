@@ -5,7 +5,7 @@
  "dest": "9S3zuyByWgo/clips",
  "video": "9S3zuyByWgo",
  "channel": null,
- "request": "workflow_dispatch",
+ "request": "shorts/requests/P-cookie-noblur-9S3zuyByWgo.json",
  "status": "ok",
  "stages": {
   "download": "ok",
@@ -25,38 +25,38 @@
   "files": 11
  },
  "bytes": {
-  "plain": 41314221,
-  "tar_gz": 41251016,
+  "plain": 41314252,
+  "tar_gz": 41251017,
   "encrypted": 41251024
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
    "bytes": 41251024,
-   "sha256": "d7c046853cfc20390cecf473cff139f5cde0ca98a966675b4ce6b1dcd6f6345e"
+   "sha256": "09c9e87fa8bf8dc4fde8225b58256a490729c8000303e8f40b8b8a1f5b1bc84b"
   }
  ],
- "hmac_sha256": "9925fbab613e36a17b29cf4c3d79d6127027e906caa14f03e90793eacb25609c",
- "pubkey_sha256": "d75569f119d2376d844ef848dbae4db5c7486a0d562ef8ce0ef28ae7a7e6e915",
+ "hmac_sha256": "2a9a0da212f3ffc2fb1468ad1222ab89015ad74900854aceaecd2a96a38d797b",
+ "pubkey_sha256": "d3c94590e706783c59d874889516971c888ca36c9603a33ece400ad1f460426a",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
- "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47015115074",
- "created_at": "2026-12-03T02:05:38+00:00",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47093421301",
+ "created_at": "2026-12-03T12:31:50+00:00",
  "sheets": {
   "key_file": "sheets.key.enc",
   "encrypted_files": [
    {
     "name": "sheets.enc",
-    "bytes": 715648,
-    "sha256": "de1c34af62e6c34b0a8bb8589759223a47d5856cd64d973294334fd416442cf6"
+    "bytes": 715664,
+    "sha256": "a4a01a2c10a9c4d10c83519eb457c8e807fc4bca37a676e3831bc846c94158ae"
    }
   ],
-  "hmac_sha256": "22c55c7aa827a4a2b288ffddd723ed9dc2d1c21a87dba7a9f1297c3e2e4fc3f4",
+  "hmac_sha256": "140dfbfd3448d09b2baf83530115849fb4974999fcd19cf15bc13a9618c76130",
   "files": 6,
   "sheets": 2,
   "bytes": {
    "plain": 735994,
-   "tar_gz": 715638,
-   "encrypted": 715648
+   "tar_gz": 715656,
+   "encrypted": 715664
   }
  }
 }
