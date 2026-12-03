@@ -1,0 +1,341 @@
+{
+ "format": "card-import-footage/1",
+ "batch": "2026-12-03-xmas2",
+ "bucket": "live-streaming-d3cac-shorts-preview",
+ "prefix": "uploads/2026-12-03-xmas2/",
+ "keepDays": 30,
+ "counts": {
+  "photo": 13,
+  "video": 18
+ },
+ "items": [
+  {
+   "n": 0,
+   "kind": "video",
+   "sha": "f4197dbcb82f5d6cce9a48e9a0c1f3fd3b7892a29eed011d390d3824384fce58",
+   "takenAt": "2026-11-29T16:56:09+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "クリスマスマーケット・イルミネーション",
+   "object": "uploads/2026-12-03-xmas2/f4197dbcb82f5d6c.mov",
+   "duration": 5.13
+  },
+  {
+   "n": 1,
+   "kind": "video",
+   "sha": "60e27f19d6f857739ee2d4e8078645c60fe4beac8f189ed356530cdec3042126",
+   "takenAt": "2026-11-29T16:57:13+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "イルミネーション",
+   "object": "uploads/2026-12-03-xmas2/60e27f19d6f85773.mov",
+   "duration": 3.48
+  },
+  {
+   "n": 2,
+   "kind": "video",
+   "sha": "79b33f2da95abb7e7cf49991e62bf23bf3f18d35c180a021be36c41432478134",
+   "takenAt": "2026-11-29T17:03:05+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "夜の街",
+   "object": "uploads/2026-12-03-xmas2/79b33f2da95abb7e.mov",
+   "duration": 4.46
+  },
+  {
+   "n": 3,
+   "kind": "photo",
+   "sha": "619e3c06e6777ea9a8cce13df11e58dfc449fb5e62352dd6ed35ca38cb69ab34",
+   "takenAt": "2026-11-29T17:07:39+02:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "夜の街・クリスマスマーケット",
+   "object": "uploads/2026-12-03-xmas2/619e3c06e6777ea9.jpg"
+  },
+  {
+   "n": 4,
+   "kind": "video",
+   "sha": "76e648a70e09c68a25e3bf81c88c0f6d5b36521249a9d74b167ab02a27a6ec74",
+   "takenAt": "2026-11-29T17:07:43+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "クリスマスマーケット・夜の街",
+   "object": "uploads/2026-12-03-xmas2/76e648a70e09c68a.mov",
+   "duration": 3.37
+  },
+  {
+   "n": 5,
+   "kind": "photo",
+   "sha": "3a5a6ea9664cb3860a713040fee483072deb76f3451c3378ee989edd6b71087d",
+   "takenAt": "2026-11-29T17:08:57+02:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "夜の街",
+   "object": "uploads/2026-12-03-xmas2/3a5a6ea9664cb386.jpg"
+  },
+  {
+   "n": 6,
+   "kind": "photo",
+   "sha": "4ab63756a2466c03f271b016ce8795abce9c23a1b6f58c5534ea584c78013444",
+   "takenAt": "2026-11-29T17:11:28+02:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "クリスマスマーケット",
+   "object": "uploads/2026-12-03-xmas2/4ab63756a2466c03.jpg"
+  },
+  {
+   "n": 7,
+   "kind": "video",
+   "sha": "2b472ba8554a41a6d098e7b6d24ddfcf0b41d8947ae830737397a28447f9444c",
+   "takenAt": "2026-11-29T17:11:55+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "クリスマスマーケット",
+   "object": "uploads/2026-12-03-xmas2/2b472ba8554a41a6.mov",
+   "duration": 4.62
+  },
+  {
+   "n": 8,
+   "kind": "video",
+   "sha": "a256364b3b5328960cd744df44539c903c4d6b917783a466ea0540d062c85c72",
+   "takenAt": "2026-11-29T17:12:11+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "クリスマスマーケット・イルミネーション",
+   "object": "uploads/2026-12-03-xmas2/a256364b3b532896.mov",
+   "duration": 5.99
+  },
+  {
+   "n": 9,
+   "kind": "photo",
+   "sha": "fe2061d83ab2410fb0d47c99e4e9a22eb42a1fb94a253d1882946e201a75c230",
+   "takenAt": "2026-11-29T17:12:54+02:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "イルミネーション",
+   "object": "uploads/2026-12-03-xmas2/fe2061d83ab2410f.jpg"
+  },
+  {
+   "n": 10,
+   "kind": "video",
+   "sha": "c37bee4bf0d7163af651413feb6b1e9f68ced71d684c734ec2689b9436ffc84e",
+   "takenAt": "2026-11-29T17:12:57+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "イルミネーション",
+   "object": "uploads/2026-12-03-xmas2/c37bee4bf0d7163a.mov",
+   "duration": 4.76
+  },
+  {
+   "n": 11,
+   "kind": "video",
+   "sha": "a85d83f9d1bfff759cc15067fe41f21c368a81348393298a9e18bcdedd038e80",
+   "takenAt": "2026-11-29T17:17:48+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "クリスマスマーケット・屋台・市場",
+   "object": "uploads/2026-12-03-xmas2/a85d83f9d1bfff75.mov",
+   "duration": 2.95
+  },
+  {
+   "n": 12,
+   "kind": "photo",
+   "sha": "1e110dcc01d4bd2f23c85a84cfdddc4ddf85eb8fe921d71803912b507ce45bdc",
+   "takenAt": "2026-11-29T17:17:56+02:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "クリスマスマーケット・屋台・市場",
+   "object": "uploads/2026-12-03-xmas2/1e110dcc01d4bd2f.jpg"
+  },
+  {
+   "n": 13,
+   "kind": "photo",
+   "sha": "be084357943fbd5223fbc7d11f75303526e69ffc32f9a58cd233d4617e345cfc",
+   "takenAt": "2026-11-29T17:18:28+02:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "屋台・市場",
+   "object": "uploads/2026-12-03-xmas2/be084357943fbd52.jpg"
+  },
+  {
+   "n": 14,
+   "kind": "video",
+   "sha": "22dfe8d447d52e419b853e21f003c5f68c5f5a555cf7d17b5a21316b26b4fab6",
+   "takenAt": "2026-11-29T17:18:56+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "屋台・市場・料理",
+   "object": "uploads/2026-12-03-xmas2/22dfe8d447d52e41.mov",
+   "duration": 8.8
+  },
+  {
+   "n": 15,
+   "kind": "photo",
+   "sha": "45c2baafc4b303c9b643c9f3a0f308c6e55d3c089b00118f6dfa26717af67bf7",
+   "takenAt": "2026-11-29T17:19:09+02:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "屋台・市場・クリスマスマーケット",
+   "object": "uploads/2026-12-03-xmas2/45c2baafc4b303c9.jpg"
+  },
+  {
+   "n": 16,
+   "kind": "video",
+   "sha": "2c3a3fc7381c072d186de0a18e37267154076214a87f9e39474be79caab736f0",
+   "takenAt": "2026-11-29T17:23:43+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "イルミネーション",
+   "object": "uploads/2026-12-03-xmas2/2c3a3fc7381c072d.mov",
+   "duration": 3.3
+  },
+  {
+   "n": 17,
+   "kind": "photo",
+   "sha": "028c93dfa65de95ebcc586e3552325bd886ffbf1eae238b6ed5b5157540adc57",
+   "takenAt": "2026-11-29T17:23:49+02:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "イルミネーション",
+   "object": "uploads/2026-12-03-xmas2/028c93dfa65de95e.jpg"
+  },
+  {
+   "n": 18,
+   "kind": "photo",
+   "sha": "bac682ab2bb4052aab8336589208a8d4b4a2cf73a7931c11a84491242bb695df",
+   "takenAt": "2026-11-29T17:25:22+02:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "クリスマスマーケット",
+   "object": "uploads/2026-12-03-xmas2/bac682ab2bb4052a.jpg"
+  },
+  {
+   "n": 19,
+   "kind": "video",
+   "sha": "ab1534f3030aca52dcd8b375d34f6746cbd6d92bd80cb166e563441c154d37b1",
+   "takenAt": "2026-11-29T17:25:25+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "クリスマスマーケット",
+   "object": "uploads/2026-12-03-xmas2/ab1534f3030aca52.mov",
+   "duration": 6.15
+  },
+  {
+   "n": 20,
+   "kind": "photo",
+   "sha": "589877468efc6e975da6330140b5e4067607c7d4fbb824c099555fe2c1fae5ff",
+   "takenAt": "2026-11-29T17:27:23+02:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "店",
+   "object": "uploads/2026-12-03-xmas2/589877468efc6e97.jpg"
+  },
+  {
+   "n": 21,
+   "kind": "video",
+   "sha": "7bb25a1feed84b30d21b1b13df73b7b623819482cfe2971eae032492742cbc50",
+   "takenAt": "2026-11-29T17:35:38+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "屋台・市場",
+   "object": "uploads/2026-12-03-xmas2/7bb25a1feed84b30.mov",
+   "duration": 3.55
+  },
+  {
+   "n": 22,
+   "kind": "video",
+   "sha": "1399757e5b96249fab1309fd0f6f55781e2fbf12c8853a58f435e7ff2ef69d8e",
+   "takenAt": "2026-11-29T17:35:44+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "屋台・市場",
+   "object": "uploads/2026-12-03-xmas2/1399757e5b96249f.mov",
+   "duration": 4.78
+  },
+  {
+   "n": 23,
+   "kind": "video",
+   "sha": "0b91b9db5a9ae4c7c9dc2782218f14f44743b32350546da8389c706b1e8f8b3f",
+   "takenAt": "2026-11-29T17:37:22+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "屋台・市場・お菓子・パン",
+   "object": "uploads/2026-12-03-xmas2/0b91b9db5a9ae4c7.mov",
+   "duration": 2.02
+  },
+  {
+   "n": 24,
+   "kind": "video",
+   "sha": "3c56d74b816fdbb435d680b80e392a39fdeb5b77e497164e879667b8c91b9b29",
+   "takenAt": "2026-11-29T17:38:37+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "クリスマスマーケット・屋台・市場",
+   "object": "uploads/2026-12-03-xmas2/3c56d74b816fdbb4.mov",
+   "duration": 3.3
+  },
+  {
+   "n": 25,
+   "kind": "photo",
+   "sha": "420aeb70feba07154ce6cd58e6da08c93bbac82b8245ba7c9bce5cf99dd2afc3",
+   "takenAt": "2026-11-29T18:03:48+02:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "クリスマスマーケット",
+   "object": "uploads/2026-12-03-xmas2/420aeb70feba0715.jpg"
+  },
+  {
+   "n": 26,
+   "kind": "video",
+   "sha": "7a472a48a152455a49e65ca06ea33546af12ff22ac8125079966e81c61f12764",
+   "takenAt": "2026-11-29T18:03:53+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "クリスマスマーケット",
+   "object": "uploads/2026-12-03-xmas2/7a472a48a152455a.mov",
+   "duration": 3.02
+  },
+  {
+   "n": 27,
+   "kind": "photo",
+   "sha": "2f82e65588bbeb0bc3e8e5dfc9e481dad46e7ea201c2763affa0f7f57356fdff",
+   "takenAt": "2026-11-29T18:09:45+02:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "クリスマスマーケット",
+   "object": "uploads/2026-12-03-xmas2/2f82e65588bbeb0b.jpg"
+  },
+  {
+   "n": 28,
+   "kind": "video",
+   "sha": "a5e54df0de00cf72a1f87fcc5da638ea03e7b643997485a3cc66640a8da74856",
+   "takenAt": "2026-11-29T18:10:05+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "クリスマスマーケット・イルミネーション",
+   "object": "uploads/2026-12-03-xmas2/a5e54df0de00cf72.mov",
+   "duration": 3.83
+  },
+  {
+   "n": 29,
+   "kind": "photo",
+   "sha": "bdc96475cf6b82b7efa27fe07b39c7c9e5efae6c94d3ee1d16c1b8038fc69ec8",
+   "takenAt": "2026-11-29T18:24:10+02:00",
+   "w": 3024,
+   "h": 4032,
+   "what": "クリスマスマーケット",
+   "object": "uploads/2026-12-03-xmas2/bdc96475cf6b82b7.jpg"
+  },
+  {
+   "n": 30,
+   "kind": "video",
+   "sha": "7480ef871a8459831cec9d8a43d290bd8bde2b8730a43bdba67dfab7465ca4a5",
+   "takenAt": "2026-11-29T18:24:14+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "電車・駅・自撮り",
+   "object": "uploads/2026-12-03-xmas2/7480ef871a845983.mov",
+   "duration": 4.02
+  }
+ ]
+}
