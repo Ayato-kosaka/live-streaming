@@ -316,6 +316,10 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   /* ブカレストのホステルのキッチンでクスクスを作ってきた【2026年11月】（F-097。クスクスのショートの行き先。マトカ渓谷と同じ型）。
      街の面はもう公開なので、公開前の印は付けない */
   { country: "romania", city: "bucharest", slug: "couscous", crumb: "クスクス" },
+  /* スコピエで野良猫に餌付けしてきた【2026年11月】（F-097。野良猫のショートの行き先。マトカ渓谷と同じ型）。街の面はもう公開 */
+  { country: "north-macedonia", city: "skopje", slug: "stray-cats", crumb: "野良猫" },
+  /* 北マケドニアのクッキーにハマった【2026年10月】（F-097。クッキーのショートの行き先。マトカ渓谷と同じ型）。街の面はもう公開 */
+  { country: "north-macedonia", city: "skopje", slug: "cookie", crumb: "クッキー" },
   /* ティラナの中心を歩いて回ってきた（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
   { country: "albania", city: "tirana", slug: "walk", crumb: "中心を歩いた日" },
   /* ティラナでスフラキとケバブを食べ比べてきた（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */

@@ -255,6 +255,8 @@ PAGES: dict[str, str] = {
     "sofia-xmas-hotwine.ts": "ソフィアで、ブルガリア最大のクリスマスマーケットに行ってきたの記事（/travel/bulgaria/sofia/xmas-hotwine）の、一言と場面のリンク",
     "sofia-flixbus.ts": "ソフィアからブカレストへフリックスバスで移動してきたの記事（/travel/bulgaria/sofia/flixbus）の、一言と場面のリンク",
     "bucharest-couscous.ts": "ブカレストのホステルのキッチンでクスクスを作ってきたの記事（/travel/romania/bucharest/couscous）の、一言と場面のリンク",
+    "skopje-stray-cats.ts": "スコピエで野良猫に餌付けしてきたの記事（/travel/north-macedonia/skopje/stray-cats）の、一言と場面のリンク",
+    "skopje-cookie.ts": "北マケドニアのクッキーにハマったの記事（/travel/north-macedonia/skopje/cookie）の、一言と場面のリンク",
     "skopje-panpan.ts": "スコピエでバゲットを探して、パン屋パンパンへ行ってきたの記事（/travel/north-macedonia/skopje/panpan）の、一言と場面のリンク",
     "skopje-debar-maalo.ts": "スコピエのおしゃれ地区デバル・マーロを歩いてきたの記事（/travel/north-macedonia/skopje/debar-maalo）の、一言と場面のリンク",
     "skopje-clement.ts": "スコピエの聖クリメント・オフリド大聖堂に行ってきたの記事（/travel/north-macedonia/skopje/clement）の、一言と場面のリンク",
@@ -295,7 +297,7 @@ FRONT = ("projects.ts", "countries.ts", "recipes.ts", "apps.ts", "voices.ts",
          "countryStats.ts", "nordic.ts", "north-macedonia-skopje.ts", "albania-tirana.ts", "armenia-yerevan.ts", "bulgaria-sofia-went.ts",
          "skopje-prices.ts", "sofia-prices.ts", "skopje-matka.ts", "skopje-vodno.ts", "skopje-kale.ts", "sofia-yogurt.ts",
          "sofia-xmas.ts", "sofia-banitsa.ts", "sofia-hotspring.ts", "sofia-nevsky.ts", "sofia-mekitsa.ts", "sofia-biryani.ts", "sofia-xmas-hotwine.ts", "sofia-flixbus.ts",
-         "bucharest-couscous.ts",
+         "bucharest-couscous.ts", "skopje-stray-cats.ts", "skopje-cookie.ts",
          "skopje-oldtown.ts", "skopje-kosmos.ts", "skopje-square.ts", "skopje-panpan.ts", "skopje-clement.ts", "skopje-debar-maalo.ts", "tirana-walk.ts", "tirana-sufllaqe.ts", "tirana-mosque.ts", "tirana-gjelltore.ts", "tirana-airport.ts", "tirana-hostel.ts", "yerevan-sevan.ts", "yerevan-bus.ts", "yerevan-lake.ts",
          "yerevan-cascade.ts", "yerevan-memorial.ts", "yerevan-bakery.ts", "yerevan-market.ts")
 # `months.ts` は一覧の側。その月の配信を**ぜんぶ**並べる面なので、1本が

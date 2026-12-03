@@ -297,6 +297,8 @@ SOLO = [
     "travel/north-macedonia/skopje/panpan",
     "travel/north-macedonia/skopje/clement",
     "travel/north-macedonia/skopje/debar-maalo",
+    "travel/north-macedonia/skopje/stray-cats",
+    "travel/north-macedonia/skopje/cookie",
     "travel/romania/bucharest",
     "travel/romania/bucharest/couscous",
     "travel/serbia/belgrade",
