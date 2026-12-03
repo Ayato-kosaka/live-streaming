@@ -28,13 +28,13 @@
    "card": true
   },
   {
-   "line": "2年日本に帰らず世界を旅してる僕が、実際に行った所から選んだで。",
+   "line": "2年旅してる僕が、実際に行った中から選んだで。",
    "why": "基本線1（日本を出て2年。stays.ts 2024-09〜）",
    "visual": "5か所の画を速く切り替え",
    "orig_voice": "",
    "kind": "前置き",
    "turn": "-",
-   "tts_text": "[happy]にねん日本に帰らず世界を旅してる僕が、実際に行ったところから選んだで。",
+   "tts_text": "[happy]にねん旅してる僕が、実際に行った中から選んだで。",
    "emotion": "happy",
    "telop": "",
    "mood": "plain"
@@ -115,7 +115,7 @@
    "line": "これずっと見てられんねんけど！",
    "why": "tQvjhxMivZQ 0:43:30「これずっと見てられんねんけど」",
    "visual": "tQvjhxMivZQ 0:43:30 エル・ハズネ",
-   "orig_voice": "tQvjhxMivZQ 0:43:30〜0:43:33（秒は素材で確かめる）",
+   "orig_voice": "tQvjhxMivZQ 0:43:32.1〜0:43:34.4",
    "kind": "反応",
    "turn": "-",
    "telop": "",
@@ -158,13 +158,13 @@
    "mood": "plain"
   },
   {
-   "line": "2位は、ヨーロッパの北マケドニアの首都、スコピエの夕日！",
+   "line": "2位は、北マケドニアのスコピエで見た夕日！",
    "why": "WJ8KEi1V-no（2026-10-16 01:06 JST 緊急配信）",
    "visual": "fc9d74f710 銅像の広場の上の真っ赤な空",
    "orig_voice": "",
    "kind": "引っ張り",
    "turn": "o",
-   "tts_text": "[excited]にいは、ヨーロッパの北マケドニアの首都、スコピエの夕日！",
+   "tts_text": "[excited]にいは、北マケドニアのスコピエで見た夕日！",
    "emotion": "excited",
    "telop": "",
    "mood": "plain"
@@ -182,10 +182,10 @@
    "mood": "plain"
   },
   {
-   "line": "今まで見た夕日の中で一番すごいよ！",
+   "line": "これはすごいよ！",
    "why": "WJ8KEi1V-no 0:00:00「今まで見た夕日の中で一番すごいよ」",
    "visual": "WJ8KEi1V-no 0:00:00 焼けた空（配信）",
-   "orig_voice": "WJ8KEi1V-no 0:00:03〜0:00:07（秒は素材で確かめる）",
+   "orig_voice": "WJ8KEi1V-no 0:00:11.3〜0:00:12.85（本人の声「これはすごいよ」）",
    "kind": "反応",
    "turn": "-",
    "telop": "",
