@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "h-MRAFyj3Yc__clips",
+ "mode": "clips",
+ "dest": "h-MRAFyj3Yc/clips",
+ "video": "h-MRAFyj3Yc",
+ "channel": null,
+ "request": "shorts/requests/clips-h-MRAFyj3Yc-k2k1203-p1.json",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1225,
+  "tar_gz": 1095,
+  "encrypted": 1104
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1104,
+   "sha256": "f403be17bb261aee0825c6ca2929faed93d5b40d37009cc82fa01cd4821d9bb4"
+  }
+ ],
+ "hmac_sha256": "7d967a926ae989bec4b1fb1db921ec1d6f6a0761bc3e51619f9f6c77a8ee1625",
+ "pubkey_sha256": "bbca7f093084c0a6041d6faf14eba1e25daa96ff2cc247e2f1bcb1aebe8168dd",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47093448495",
+ "created_at": "2026-12-03T11:30:26+00:00"
+}
