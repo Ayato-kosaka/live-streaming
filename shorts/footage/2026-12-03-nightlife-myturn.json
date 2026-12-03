@@ -1,0 +1,24 @@
+{
+ "format": "card-import-footage/1",
+ "batch": "2026-12-03-nightlife-myturn",
+ "bucket": "live-streaming-d3cac-shorts-preview",
+ "prefix": "uploads/2026-12-03-nightlife-myturn/",
+ "keepDays": 30,
+ "counts": {
+  "photo": 0,
+  "video": 1
+ },
+ "items": [
+  {
+   "n": 0,
+   "kind": "video",
+   "sha": "030e7b6d42f321a5946cede1bcb32942c68ab46a8a81f4845964b22409c3f0f4",
+   "takenAt": "2026-12-02T21:14:33+02:00",
+   "w": 720,
+   "h": 1280,
+   "what": "カフェ・レストラン・人・店",
+   "object": "uploads/2026-12-03-nightlife-myturn/030e7b6d42f321a5.mov",
+   "duration": 4.02
+  }
+ ]
+}
