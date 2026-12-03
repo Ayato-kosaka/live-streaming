@@ -353,14 +353,14 @@
    "in": 90,
    "out": 133,
    "row": 7,
-   "focus_x": 0.95,
+   "focus_x": 0.8,
    "zoom": {
     "from": 1.0,
     "to": 1.08,
     "x": 0.5,
     "y": 0.6
    },
-   "note": "写っている物: CAFE SACHER の入口と、並ぶ人の列（後ろ姿。あやとが撮った写真）",
+   "note": "写っている物: CAFE SACHER の入口と、並ぶ人の列（後ろ姿。あやとが撮った写真）。列の右端の横顔の人は切り出しの外に出す",
    "shows": "CAFE SACHER の入口と、並ぶ人の列（後ろ姿。あやとが撮った写真）",
    "kind": "card",
    "scene": {
@@ -2620,18 +2620,18 @@
   {
    "src": "c01",
    "in": 0,
-   "out": 36,
+   "out": 32,
    "row": 16,
    "note": "写っている物: メレンゲのクロワッサンが並ぶショーケース（3位）",
    "shows": "メレンゲのクロワッサンが並ぶショーケース（3位）",
    "scene": {
-    "key": "c:2c64dcac43dbd381",
+    "key": "c:586abccfd05791be",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "順位を問う行に3位のショーケース",
+    "why": "順位の食べ物、白いクリームのクロワッサンが並ぶ",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-03"
@@ -2639,19 +2639,19 @@
   },
   {
    "src": "c2_04",
-   "in": 180,
-   "out": 216,
+   "in": 45,
+   "out": 85,
    "row": 16,
    "note": "写っている物: 3段のケーキスタンド（1位）",
    "shows": "3段のケーキスタンド（1位）",
    "scene": {
-    "key": "c:499cdc267ee6c0ee",
+    "key": "c:0f4932c532b054e9",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "1位の3段ケーキスタンドが写る",
+    "why": "順位の食べ物、3段のケーキスタンドが写る",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-03"
@@ -2976,8 +2976,8 @@
     "frames": 72,
     "voice_frames": 49,
     "cuts": [
-     "fSYAepSlDLI 1:48:30.0+1.20s",
-     "fqk0KVAqMps 3:05:36.0+1.20s"
+     "fSYAepSlDLI 1:48:30.0+1.07s",
+     "fqk0KVAqMps 3:05:31.5+1.33s"
     ],
     "line": "みんなが食べてみたいのは、何位？",
     "telop": null
