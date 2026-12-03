@@ -227,6 +227,138 @@ def set_date(t, want_date):
     return {"ok": got == want_date, "error": None if got == want_date else "date_not_set", "head": head, "date": got}
 
 
+# 2026-12-03 から、日付と時刻の欄は入力欄ではなく Picker（role=combobox。aria-label が Select date / Select time）に変わった。
+# 暦は DatePicker（見出し .DatePicker__titleMonth / __titleYear・矢印 aria-label Previous / Next month・日は button.DatePicker__day の
+# aria-label「Sunday, December 6th, 2026」と data-outside / data-disabled）、時刻は TimePicker（role=option の aria-label「Hours 12」「Minutes 30」。
+# 分は5分おき）。時刻を1つ押しても欄は開いたまま。隣に時間帯の欄（「(GMT+0) Local Time」）が増えた（ナイトライフの回に写した）
+NEW_DATE = """document.querySelector('[role=combobox][aria-label="Select date"]')"""
+NEW_TIME = """document.querySelector('[role=combobox][aria-label="Select time"]')"""
+NEW_SCHED = r"""(() => { const v = l => { const e = document.querySelector(`[role=combobox][aria-label="${l}"] .Picker__value`); return e ? e.innerText.trim() : null; };
+  const tz = [...document.querySelectorAll('span,div')].filter(e => e.children.length === 0).map(e => (e.innerText || '').trim()).find(s => /^\(GMT[+-]\d/.test(s)) || null;
+  return {date: v('Select date'), time: v('Select time'), tz}; })()"""
+
+
+def new_date_iso(label):
+    """Picker の日付の字（「Dec 6, 2026」）を ISO の日付にする。読めなければ None"""
+    try:
+        return datetime.datetime.strptime((label or "").strip(), "%b %d, %Y").date().isoformat()
+    except ValueError:
+        return None
+
+
+def new_sched(t):
+    r = t.js(NEW_SCHED) or {}
+    tm = r.get("time")
+    return {"time": tm if tm and re.fullmatch(r"\d{2}:\d{2}", tm) else None, "date": new_date_iso(r.get("date")),
+            "date_label": r.get("date"), "tz": r.get("tz")}
+
+
+def expanded(t, el):
+    return t.js(f"(() => {{ const e = {el}; return !!(e && e.getAttribute('aria-expanded') === 'true'); }})()")
+
+
+def set_date_new(t, want_date):
+    """新しい暦（DatePicker）で want_date の月まで矢印で送って、その日を押す。欄から読み直した値を返す"""
+    if not expanded(t, NEW_DATE):
+        t.click(NEW_DATE)
+        time.sleep(1.5)
+    head_js = """(() => { const m = document.querySelector('.DatePicker__titleMonth'), y = document.querySelector('.DatePicker__titleYear');
+      return m && y ? [m.innerText.trim(), y.innerText.trim()] : null; })()"""
+    head = None
+    for _ in range(4):
+        head = t.js(head_js)
+        steps = month_steps(*(head or [None, None]), want_date)
+        if steps is None:
+            return {"ok": False, "error": "calendar_header", "head": head}
+        if steps == 0:
+            break
+        if abs(steps) > 2:
+            # TikTok が予約できるのは先の数日だけ。暦を何か月も送る指定は、--at の書き違いとみて押さない
+            return {"ok": False, "error": "date_too_far", "head": head, "want": want_date}
+        arrow = f"""document.querySelector('.DatePicker__nav[aria-label="{'Previous' if steps < 0 else 'Next'} month"]')"""
+        if not t.js(f"!!({arrow})"):
+            return {"ok": False, "error": "calendar_arrow", "head": head}
+        t.click(arrow)
+        time.sleep(1)
+    else:
+        return {"ok": False, "error": "calendar_header", "head": head}
+    w = datetime.date.fromisoformat(want_date)
+    rx = f"^\\w+, {MONTHS[w.month - 1]} {w.day}(st|nd|rd|th), {w.year}$"
+    day = (f"[...document.querySelectorAll('button.DatePicker__day')].find(b => new RegExp({json.dumps(rx)}).test(b.getAttribute('aria-label') || '')"
+           " && b.dataset.outside !== 'true')")
+    st = t.js(f"(() => {{ const b = {day}; return b ? {{label: b.getAttribute('aria-label'), disabled: !!b.disabled || b.dataset.disabled === 'true'}} : null; }})()")
+    if not st:
+        shot(t, "tt_sched_date_fail")
+        return {"ok": False, "error": "day_missing", "head": head, "want": want_date}
+    if st.get("disabled"):
+        shot(t, "tt_sched_date_fail")
+        return {"ok": False, "error": "day_disabled", "head": head, "day": st}
+    t.click(day)
+    time.sleep(1.5)
+    if expanded(t, NEW_DATE):
+        key(t, "Escape", "Escape", 27)
+        time.sleep(0.8)
+    got = new_sched(t).get("date")
+    return {"ok": got == want_date, "error": None if got == want_date else "date_not_set", "head": head, "date": got, "day": st}
+
+
+def set_schedule_new(t, want_date, hh, mm, probe=False):
+    """新しい欄（Picker）で、日付と時刻を合わせて読み直す。返す形は set_schedule と同じ"""
+    before = new_sched(t)
+    log("schedule fields before (picker)", before)
+    if before.get("tz") and "GMT+0)" not in before["tz"]:
+        # --at は UTC。時間帯の欄が UTC でなければ、合わせた時刻がずれるので押さない
+        return {"ok": False, "error": "schedule_tz_not_utc", "before": before}
+    if not before.get("time") or not before.get("date"):
+        return {"ok": False, "error": "schedule_fields_missing", "before": before}
+    if probe:
+        t.click(NEW_TIME)
+        time.sleep(1.5)
+        shot(t, "tt_sched_time_open")
+        opts = t.js("[...document.querySelectorAll('[role=listbox] [role=option]')].map(o => [o.getAttribute('aria-label'), o.dataset.disabled])")
+        key(t, "Escape", "Escape", 27)
+        time.sleep(0.8)
+        t.click(NEW_DATE)
+        time.sleep(1.5)
+        shot(t, "tt_sched_date_open")
+        days = t.js("[...document.querySelectorAll('button.DatePicker__day')].map(b => [b.getAttribute('aria-label'), b.dataset.outside, b.dataset.disabled])")
+        key(t, "Escape", "Escape", 27)
+        return {"ok": True, "before": before, "time_options": opts, "days": days}
+    date_r = None
+    if before.get("date") != want_date:
+        date_r = set_date_new(t, want_date)
+        log("date", json.dumps(date_r, ensure_ascii=False))
+        if not date_r.get("ok"):
+            return {"ok": False, "error": date_r.get("error") or "date_not_set", "before": before, "date_step": date_r}
+    if not expanded(t, NEW_TIME):
+        t.click(NEW_TIME)
+        time.sleep(1.5)
+    for lab in (f"Hours {hh}", f"Minutes {mm}"):
+        opt = f"""document.querySelector('[role=listbox] [role=option][aria-label="{lab}"]')"""
+        if not t.js(f"!!({opt})"):
+            return {"ok": False, "error": "time_option_missing", "want": lab, "before": before}
+        if t.js(f"({opt}).dataset.disabled === 'true' || !!({opt}).disabled"):
+            return {"ok": False, "error": "time_option_disabled", "want": lab, "before": before}
+        t.js(f"({opt}).scrollIntoView({{block: 'center'}})")
+        time.sleep(0.5)
+        t.click(opt)
+        time.sleep(1)
+    # 時刻を押しても欄は開いたまま。Escape で閉じ、閉じなければ欄をもう一度押す（開いたまま「Schedule」を押さない）
+    key(t, "Escape", "Escape", 27)
+    time.sleep(1)
+    if expanded(t, NEW_TIME):
+        t.click(NEW_TIME)
+        time.sleep(1)
+    still_open = bool(expanded(t, NEW_TIME) or expanded(t, NEW_DATE))
+    log("time picker still open:", still_open)
+    after = new_sched(t)
+    radio_on = t.js("(() => { const r = document.querySelector('input[type=radio][value=schedule]'); return !!(r && r.checked); })()")
+    shot(t, "tt_sched_set")
+    ok = all((after.get("time") == f"{hh}:{mm}", after.get("date") == want_date, radio_on, not still_open))
+    return {"ok": ok, "error": None if ok else "schedule_not_set", "before": before, "after": after, "schedule_radio": radio_on,
+            "time_picker_open": still_open, "date_step": date_r, "utc": f"{want_date}T{hh}:{mm}:00Z"}
+
+
 def schedule_label(at_utc):
     """一覧の行に出る時刻の札の字（EC2 の Chrome の時計＝UTC で出る）。2026-10-21T10:00:00Z なら Oct 21, 10:00 AM"""
     import datetime as dt
@@ -276,6 +408,8 @@ def set_schedule(t, at, probe=False):
     want_date, hh, mm = parsed
     t.click("document.querySelector('input[type=radio][value=schedule]')")
     time.sleep(2)
+    if t.js(f"!!({NEW_DATE}) && !!({NEW_TIME})"):
+        return set_schedule_new(t, want_date, hh, mm, probe)
     before = t.js(SCHED_INPUTS)
     log("schedule fields before", before)
     if not before.get("time"):

@@ -197,5 +197,8 @@
  {"plan": "9znUNPkikBQ/p1", "place": "youtube", "state": "done", "id": "gGmgS1lV4ok", "sha256": "5553668bd46aec3134976e1143f4028600d4ab606c7d4b98cf8d70b2429c5e51", "at": "2026-12-02T23:28:04Z", "approval": "7361497780"},
  {"plan": "9znUNPkikBQ/p1", "place": "tiktok", "state": "done", "id": "7714855534838533377", "sha256": "5553668bd46aec3134976e1143f4028600d4ab606c7d4b98cf8d70b2429c5e51", "at": "2026-12-02T23:38:31Z", "approval": "7361497780"},
  {"plan": "9znUNPkikBQ/p1", "place": "instagram", "state": "pending", "id": null, "sha256": "5553668bd46aec3134976e1143f4028600d4ab606c7d4b98cf8d70b2429c5e51", "at": "2026-12-02T23:47:10Z", "approval": "7361497780"},
- {"plan": "9znUNPkikBQ/p1", "place": "instagram", "state": "done", "id": "4044713429196677951", "sha256": "5553668bd46aec3134976e1143f4028600d4ab606c7d4b98cf8d70b2429c5e51", "at": "2026-12-02T23:49:27Z", "approval": "7361497780", "again": true}
+ {"plan": "9znUNPkikBQ/p1", "place": "instagram", "state": "done", "id": "4044713429196677951", "sha256": "5553668bd46aec3134976e1143f4028600d4ab606c7d4b98cf8d70b2429c5e51", "at": "2026-12-02T23:49:27Z", "approval": "7361497780", "again": true},
+ {"plan": "ro-nightlife/p1", "place": "youtube", "state": "done", "id": "HBRijJiVUcI", "sha256": "406f454aabd5dc357a3c2387f6260953e5f99b83605dd08cd4b0c18800868ce8", "at": "2026-12-03T12:32:04Z", "approval": "7375302739"},
+ {"plan": "ro-nightlife/p1", "place": "tiktok", "state": "pending", "id": null, "sha256": "406f454aabd5dc357a3c2387f6260953e5f99b83605dd08cd4b0c18800868ce8", "at": "2026-12-03T12:38:46Z", "approval": "7375302739"},
+ {"plan": "ro-nightlife/p1", "place": "tiktok", "state": "done", "id": "7715059481410948373", "sha256": "406f454aabd5dc357a3c2387f6260953e5f99b83605dd08cd4b0c18800868ce8", "at": "2026-12-03T12:49:50Z", "approval": "7375302739", "again": true}
 ]
