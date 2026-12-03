@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "HfH1RooVuEQ__clips",
+ "mode": "clips",
+ "dest": "HfH1RooVuEQ/clips",
+ "video": "HfH1RooVuEQ",
+ "channel": null,
+ "request": "shorts/requests/clips-HfH1RooVuEQ-k2k1203-p1.json",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1227,
+  "tar_gz": 1079,
+  "encrypted": 1088
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1088,
+   "sha256": "ae7845efae62043eb68d29dbeba5f36a57f07676632ca6fd6ef240e35ab5563c"
+  }
+ ],
+ "hmac_sha256": "f57490c9715b96f921ce39db6829421aef27a16c09d9ea72aabdf87513cfd2e2",
+ "pubkey_sha256": "bbca7f093084c0a6041d6faf14eba1e25daa96ff2cc247e2f1bcb1aebe8168dd",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47093448495",
+ "created_at": "2026-12-03T11:30:15+00:00"
+}
