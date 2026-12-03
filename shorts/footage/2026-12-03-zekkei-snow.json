@@ -1,0 +1,24 @@
+{
+ "format": "card-import-footage/1",
+ "batch": "2026-12-03-zekkei-snow",
+ "bucket": "live-streaming-d3cac-shorts-preview",
+ "prefix": "uploads/2026-12-03-zekkei-snow/",
+ "keepDays": 30,
+ "counts": {
+  "photo": 0,
+  "video": 1
+ },
+ "items": [
+  {
+   "n": 0,
+   "kind": "video",
+   "sha": "d088a953a005ecc00e5c93ab0a03e2a4b3f4496fd9e70a86f575e94b8ae7f77e",
+   "takenAt": "2025-05-10T19:19:17+03:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "海・川・湖",
+   "object": "uploads/2026-12-03-zekkei-snow/d088a953a005ecc0.mov",
+   "duration": 10.8
+  }
+ ]
+}
