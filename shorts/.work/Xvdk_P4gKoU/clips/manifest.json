@@ -5,7 +5,7 @@
  "dest": "Xvdk_P4gKoU/clips",
  "video": "Xvdk_P4gKoU",
  "channel": null,
- "request": "shorts/requests/clips-Xvdk_P4gKoU-k2k1203P4-p1.json",
+ "request": "shorts/requests/clips-Xvdk_P4gKoU-k2k1203P4b-p1.json",
  "status": "failed",
  "stages": {
   "download": "failed"
@@ -22,7 +22,7 @@
   "files": 2
  },
  "bytes": {
-  "plain": 1358,
+  "plain": 1359,
   "tar_gz": 1119,
   "encrypted": 1120
  },
@@ -30,12 +30,12 @@
   {
    "name": "payload.enc",
    "bytes": 1120,
-   "sha256": "e9411a985ea233e6db792dac3ec89b586e1b4f3677ba237a2696e2904d754a4e"
+   "sha256": "4a558455039603a4b54e938fbcb93ee74bede275f02ac3fe0176a062672f985e"
   }
  ],
- "hmac_sha256": "3abda1dc0ae2c83704e8e8929581874fae40f9b3ea658536e836788f37915a75",
+ "hmac_sha256": "d79d6926dd97ad1f4e6a15e2a30262bdde935a43db00ca61bc8246efd875ac02",
  "pubkey_sha256": "78459452ec2621da5c7e9f4493836f2767a9465cbd432580799a2394f5a4b09b",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
- "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47199301986",
- "created_at": "2026-12-03T21:07:13+00:00"
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47203370434",
+ "created_at": "2026-12-03T21:31:23+00:00"
 }
