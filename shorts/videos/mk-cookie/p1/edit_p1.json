@@ -47,11 +47,6 @@
    "watermark": "prism_live",
    "t0": 5460.0
   },
-  "c5_01": {
-   "path": "/dev/shm/tmp-B/ck/_XzkJJIvpOE/_XzkJJIvpOE/clips/01_1-13-00_1-15-30.mp4",
-   "watermark": "prism_live",
-   "t0": 4380.0
-  },
   "c6_01": {
    "path": "/dev/shm/tmp-B/ck/9S3zuyByWgo/9S3zuyByWgo/clips/01_0-32-00_0-33-30.mp4",
    "watermark": "prism_live",
@@ -66,7 +61,19 @@
    "row": 0,
    "note": "写っている物: カメラの前に掲げた粉砂糖のバニラクッキー",
    "event": "美味しすぎたクッキーそのもの（題の答えの画）",
-   "shows": "カメラの前に掲げた粉砂糖のバニラクッキー"
+   "shows": "カメラの前に掲げた粉砂糖のバニラクッキー",
+   "scene": {
+    "key": "c:913210f7ce9c199a",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "粉砂糖クッキーを顔の前に掲げる自撮り",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
   },
   {
    "src": "c04",
@@ -75,7 +82,19 @@
    "row": 0,
    "note": "写っている物: かじった跡のあるクッキーの寄り",
    "event": "美味しすぎたクッキーそのもの（題の答えの画）",
-   "shows": "かじった跡のあるクッキーの寄り"
+   "shows": "かじった跡のあるクッキーの寄り",
+   "scene": {
+    "key": "c:5967b3762cbf6648",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "かじったクッキーの寄りで行と一致",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
   },
   {
    "src": "f_fc9d74f710",
@@ -180,7 +199,19 @@
    ],
    "note": "写っている物: 夕焼けのスコピエの広場と時計塔（あやとが撮った動画）",
    "shows": "夕焼けのスコピエの広場と時計塔（あやとが撮った動画）",
-   "kind": "footage"
+   "kind": "footage",
+   "scene": {
+    "key": "c:6c66987b973a2870",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "着いた街スコピエの広場と時計塔の夕景",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
   },
   {
    "src": "c01",
@@ -188,7 +219,19 @@
    "out": 506,
    "row": 1,
    "note": "写っている物: 着いたばかりのスコピエの、ガラスのビルと交差点",
-   "shows": "着いたばかりのスコピエの、ガラスのビルと交差点"
+   "shows": "着いたばかりのスコピエの、ガラスのビルと交差点",
+   "scene": {
+    "key": "c:1e17538e0c830fff",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "着いた街のガラスのビルと交差点",
+    "frames": 1,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
   },
   {
    "src": "c01",
@@ -196,7 +239,19 @@
    "out": 934,
    "row": 2,
    "note": "写っている物: 古い大きなビル（ショッピングセンター）の入口",
-   "shows": "古い大きなビル（ショッピングセンター）の入口"
+   "shows": "古い大きなビル（ショッピングセンター）の入口",
+   "scene": {
+    "key": "c:1ccf8ada3a92249b",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "古いショッピングセンターの入口",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
   },
   {
    "src": "c02",
@@ -204,25 +259,40 @@
    "out": 1324,
    "row": 2,
    "note": "写っている物: ビルの中のスーパーの売り場の通路",
-   "shows": "ビルの中のスーパーの売り場の通路"
+   "shows": "ビルの中のスーパーの売り場の通路",
+   "scene": {
+    "key": "c:aace2fe2c0e75c7e",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "ビル内スーパーの売り場通路",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
   },
   {
    "src": "c03",
-   "in": 4365,
-   "out": 4407,
+   "in": 4350,
+   "out": 4433,
    "row": 3,
-   "note": "写っている物: クッキーをかじる本人",
+   "note": "写っている物: クッキーを口に入れてかじる本人",
    "event": "クッキーを食べて美味しさに驚く本人の顔（0:34:30「めっちゃ美味しいねんけど」）",
-   "shows": "クッキーをかじる本人"
-  },
-  {
-   "src": "c03",
-   "in": 4440,
-   "out": 4481,
-   "row": 3,
-   "note": "写っている物: かじったあと目を見開く本人",
-   "event": "クッキーを食べて美味しさに驚く本人の顔（0:34:30「めっちゃ美味しいねんけど」）",
-   "shows": "かじったあと目を見開く本人"
+   "shows": "クッキーを口に入れてかじる本人",
+   "scene": {
+    "key": "c:3fc81e0f7d7e84af",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "クッキーをかじる自撮りで食べる出来事が写る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
   },
   {
    "src": "c04",
@@ -230,7 +300,19 @@
    "out": 2377,
    "row": 4,
    "note": "写っている物: ほろほろに割れた、粉砂糖のかかったクッキーの寄り",
-   "shows": "ほろほろに割れた、粉砂糖のかかったクッキーの寄り"
+   "shows": "ほろほろに割れた、粉砂糖のかかったクッキーの寄り",
+   "scene": {
+    "key": "c:9fef71f798591187",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "粉砂糖の割れたクッキーの寄り、後半ぶれ",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
   },
   {
    "src": "c03",
@@ -240,16 +322,396 @@
    "note": "写っている物: かじりかけのクッキーを手に、また食べる本人",
    "event": "クッキーが止まらない本人（もう1枚）",
    "shows": "かじりかけのクッキーを手に、また食べる本人",
-   "order_ok": "同じ席で食べ続けている所（0:34〜0:41 は同じ場面）。もう1枚手に取る画"
+   "order_ok": "同じ席で食べ続けている所（0:34〜0:41 は同じ場面）。もう1枚手に取る画",
+   "scene": {
+    "key": "c:d3e494e2a75c813c",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "かじりかけクッキーを見せる自撮り",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
   },
   {
-   "src": "c03",
-   "in": 2970,
-   "out": 3032,
+   "src": "f_fc9d74f710",
+   "in": 165,
+   "out": 227,
    "row": 6,
-   "note": "写っている物: クッキーの入ったケースをカメラに見せる本人",
-   "shows": "クッキーの入ったケースをカメラに見せる本人",
-   "order_ok": "宿の夜の画は配信に無い。その日に買った同じケースの画"
+   "blur": [
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 160,
+       "rect": [
+        994,
+        1321,
+        37,
+        48
+       ]
+      },
+      {
+       "f": 170,
+       "rect": [
+        1001,
+        1327,
+        26,
+        32
+       ]
+      }
+     ],
+     "from": 165,
+     "to": 175,
+     "note": "face_scan（2箱・幅 13px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 160,
+       "rect": [
+        1003,
+        1311,
+        32,
+        42
+       ]
+      },
+      {
+       "f": 165,
+       "rect": [
+        1006,
+        1321,
+        29,
+        36
+       ]
+      }
+     ],
+     "from": 165,
+     "to": 170,
+     "note": "face_scan（2箱・幅 11px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 165,
+       "rect": [
+        272,
+        1348,
+        66,
+        90
+       ]
+      }
+     ],
+     "from": 165,
+     "to": 170,
+     "note": "face_scan（1箱・幅 23px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 165,
+       "rect": [
+        1025,
+        1331,
+        41,
+        54
+       ]
+      }
+     ],
+     "from": 165,
+     "to": 170,
+     "note": "face_scan（1箱・幅 14px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 165,
+       "rect": [
+        1029,
+        1324,
+        41,
+        51
+       ]
+      }
+     ],
+     "from": 165,
+     "to": 170,
+     "note": "face_scan（1箱・幅 14px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 170,
+       "rect": [
+        294,
+        1354,
+        75,
+        99
+       ]
+      }
+     ],
+     "from": 166,
+     "to": 175,
+     "note": "face_scan（1箱・幅 26px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 170,
+       "rect": [
+        345,
+        1415,
+        49,
+        66
+       ]
+      }
+     ],
+     "from": 166,
+     "to": 175,
+     "note": "face_scan（1箱・幅 17px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 174,
+       "rect": [
+        315,
+        1365,
+        71,
+        94
+       ]
+      },
+      {
+       "f": 175,
+       "rect": [
+        318,
+        1365,
+        71,
+        99
+       ]
+      }
+     ],
+     "from": 170,
+     "to": 180,
+     "note": "face_scan（2箱・幅 25px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 180,
+       "rect": [
+        335,
+        1370,
+        82,
+        105
+       ]
+      }
+     ],
+     "from": 176,
+     "to": 185,
+     "note": "face_scan（1箱・幅 28px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 180,
+       "rect": [
+        201,
+        1012,
+        54,
+        70
+       ]
+      }
+     ],
+     "from": 176,
+     "to": 185,
+     "note": "face_scan（1箱・幅 19px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 185,
+       "rect": [
+        364,
+        1384,
+        70,
+        90
+       ]
+      }
+     ],
+     "from": 181,
+     "to": 190,
+     "note": "face_scan（1箱・幅 24px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 190,
+       "rect": [
+        384,
+        1392,
+        71,
+        99
+       ]
+      },
+      {
+       "f": 195,
+       "rect": [
+        403,
+        1398,
+        66,
+        90
+       ]
+      },
+      {
+       "f": 200,
+       "rect": [
+        419,
+        1408,
+        63,
+        85
+       ]
+      }
+     ],
+     "from": 186,
+     "to": 205,
+     "note": "face_scan（3箱・幅 25px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 205,
+       "rect": [
+        204,
+        797,
+        61,
+        87
+       ]
+      }
+     ],
+     "from": 201,
+     "to": 210,
+     "note": "face_scan（1箱・幅 21px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 205,
+       "rect": [
+        437,
+        1415,
+        61,
+        87
+       ]
+      },
+      {
+       "f": 210,
+       "rect": [
+        451,
+        1420,
+        61,
+        85
+       ]
+      },
+      {
+       "f": 215,
+       "rect": [
+        460,
+        1421,
+        63,
+        87
+       ]
+      },
+      {
+       "f": 220,
+       "rect": [
+        468,
+        1419,
+        70,
+        97
+       ]
+      },
+      {
+       "f": 225,
+       "rect": [
+        467,
+        1422,
+        66,
+        85
+       ]
+      },
+      {
+       "f": 230,
+       "rect": [
+        476,
+        1421,
+        63,
+        87
+       ]
+      }
+     ],
+     "from": 201,
+     "to": 227,
+     "note": "face_scan（6箱・幅 24px まで）"
+    },
+    {
+     "cells": 7,
+     "keys": [
+      {
+       "f": 225,
+       "rect": [
+        240,
+        803,
+        71,
+        102
+       ]
+      },
+      {
+       "f": 232,
+       "rect": [
+        253,
+        814,
+        61,
+        85
+       ]
+      }
+     ],
+     "from": 221,
+     "to": 227,
+     "note": "face_scan（2箱・幅 25px まで）"
+    }
+   ],
+   "note": "写っている物: 日が暮れたスコピエの広場の像（あやとが撮った動画）",
+   "shows": "日が暮れたスコピエの広場の像（あやとが撮った動画）",
+   "kind": "footage",
+   "scene": {
+    "key": "c:be87e0a4e8d138f0",
+    "related": false,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "夕方の広場の像で宿で食べる場面が無い",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
   },
   {
    "src": "c2_01",
@@ -257,7 +719,19 @@
    "out": 1207,
    "row": 7,
    "note": "写っている物: 売り場で手に取ったアーモンドクッキー（Гурабии 400g）のケース",
-   "shows": "売り場で手に取ったアーモンドクッキー（Гурабии 400g）のケース"
+   "shows": "売り場で手に取ったアーモンドクッキー（Гурабии 400g）のケース",
+   "scene": {
+    "key": "c:6706011cba0f7efe",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "売り場で白いクッキーのケースを持つ",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
   },
   {
    "src": "c3_01",
@@ -265,7 +739,19 @@
    "out": 433,
    "row": 8,
    "note": "写っている物: 激安スーパーKAMの赤い看板と入口",
-   "shows": "激安スーパーKAMの赤い看板と入口"
+   "shows": "激安スーパーKAMの赤い看板と入口",
+   "scene": {
+    "key": "c:44e08cc83ad22aaf",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "KAMの赤い看板と入口が写る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
   },
   {
    "src": "c4_01",
@@ -274,7 +760,19 @@
    "row": 9,
    "note": "写っている物: KAMの棚の前で手に取ったバタークッキーのケースと値札",
    "event": "300gで150円のクッキー（0upPnKMc5po 1:04:30 の配信で値段を言った所）",
-   "shows": "KAMの棚の前で手に取ったバタークッキーのケースと値札"
+   "shows": "KAMの棚の前で手に取ったバタークッキーのケースと値札",
+   "scene": {
+    "key": "c:d1270e74ed7d5a58",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "バタークッキーのケースと値札51",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
   },
   {
    "src": "c3_02",
@@ -282,7 +780,19 @@
    "out": 220,
    "row": 9,
    "note": "写っている物: KAMのクッキーの棚から1パック取る手",
-   "shows": "KAMのクッキーの棚から1パック取る手"
+   "shows": "KAMのクッキーの棚から1パック取る手",
+   "scene": {
+    "key": "c:743c237c73b92057",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "棚からクッキーのパックを取る手",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
   },
   {
    "src": "c4_01",
@@ -290,7 +800,19 @@
    "out": 2542,
    "row": 10,
    "note": "写っている物: バター味のクッキーのケースの表",
-   "shows": "バター味のクッキーのケースの表"
+   "shows": "バター味のクッキーのケースの表",
+   "scene": {
+    "key": "c:a6bc24ca2235c622",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "butter表記のクッキーケースの表",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
   },
   {
    "src": "c3_02",
@@ -298,7 +820,19 @@
    "out": 931,
    "row": 11,
    "note": "写っている物: クッキーの棚を指して手を広げる本人の手",
-   "shows": "クッキーの棚を指して手を広げる本人の手"
+   "shows": "クッキーの棚を指して手を広げる本人の手",
+   "scene": {
+    "key": "c:33fa9874247f21d1",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "クッキー棚を指す手で力説の場",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
   },
   {
    "src": "c4_01",
@@ -306,32 +840,82 @@
    "out": 3118,
    "row": 12,
    "note": "写っている物: ココナツ味のクッキーのケース",
-   "shows": "ココナツ味のクッキーのケース"
+   "shows": "ココナツ味のクッキーのケース",
+   "scene": {
+    "key": "c:0fa416391df95ef0",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "coconut表記のクッキーケース",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
   },
   {
-   "src": "c5_01",
-   "in": 2685,
-   "out": 2769,
+   "src": "c04",
+   "in": 1875,
+   "out": 1959,
    "row": 13,
-   "note": "写っている物: クッキー生活の続くスコピエの、黄葉の残る住宅街の通り",
-   "shows": "クッキー生活の続くスコピエの、黄葉の残る住宅街の通り"
+   "note": "写っている物: 粉砂糖のクッキーを1枚手に取って、幸せそうに食べる本人",
+   "event": "このクッキーを食べる幸せ（行の言う「食べるのが幸せ」そのもの）",
+   "shows": "粉砂糖のクッキーを1枚手に取って、幸せそうに食べる本人",
+   "order_ok": "朝のコーヒーの画は配信に無い。同じクッキーを食べて幸せな顔の画",
+   "scene": {
+    "key": "c:1341e6261a985557",
+    "related": false,
+    "shows_true": false,
+    "selfie": true,
+    "face_event": false,
+    "painted": false,
+    "why": "店内の横顔で、クッキーもコーヒーも見えない",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
   },
   {
    "src": "c6_01",
    "in": 615,
    "out": 712,
    "row": 14,
-   "note": "写っている物: 北マケドニア最終日、手でOKを作って笑う本人",
-   "event": "北マケドニア最終日の本人（3週間で15パックの数の行）",
-   "shows": "北マケドニア最終日、手でOKを作って笑う本人"
+   "note": "写っている物: 北マケドニア最終日、ピースして笑う本人の自撮り",
+   "event": "北マケドニア最終日の本人（3週間で15パック食べきった報告の顔）",
+   "shows": "北マケドニア最終日、ピースして笑う本人の自撮り",
+   "scene": {
+    "key": "c:da97eb0a01d07f16",
+    "related": false,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": false,
+    "painted": false,
+    "why": "ピースの自撮りのみでクッキー15パック無し",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
   },
   {
    "src": "c4_01",
-   "in": 4275,
-   "out": 4363,
+   "in": 4890,
+   "out": 4978,
    "row": 15,
-   "note": "写っている物: 棚から取った、MILORD のバニラクッキーの袋",
-   "shows": "棚から取った、MILORD のバニラクッキーの袋"
+   "note": "写っている物: 手に持った MILORD のバニラクッキーの袋",
+   "shows": "手に持った MILORD のバニラクッキーの袋",
+   "scene": {
+    "key": "c:2a44a4ee5152031c",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "話題のバニラクッキーの袋を手に持つ画",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
   }
  ],
  "title": {
@@ -496,8 +1080,7 @@
     "frames": 83,
     "voice_frames": 75,
     "cuts": [
-     "0:34:25.5+1.40s",
-     "0:34:28.0+1.37s"
+     "0:34:25.0+2.77s"
     ],
     "line": "そこで買ったバニラクッキーを食べたら、めっちゃ美味しい！",
     "telop": null
@@ -530,7 +1113,7 @@
     "frames": 62,
     "voice_frames": 54,
     "cuts": [
-     "0:33:39.0+2.07s"
+     "fc9d74f710 5.50+2.07s"
     ],
     "line": "その夜、宿で全部食べてもうた。",
     "telop": null
@@ -608,7 +1191,7 @@
     "frames": 84,
     "voice_frames": 76,
     "cuts": [
-     "_XzkJJIvpOE 1:14:29.5+2.80s"
+     "0:40:52.5+2.80s"
     ],
     "line": "朝起きて、コーヒーと一緒に食べるのが幸せなんよ。",
     "telop": null
@@ -630,7 +1213,7 @@
     "frames": 88,
     "voice_frames": 65,
     "cuts": [
-     "0upPnKMc5po 1:06:02.5+2.93s"
+     "0upPnKMc5po 1:06:23.0+2.93s"
     ],
     "line": "誰か、このクッキーを日本に輸入してくれ！",
     "telop": null
