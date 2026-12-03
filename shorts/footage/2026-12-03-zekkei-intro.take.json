@@ -1,0 +1,37 @@
+{
+ "format": "footage-take/1",
+ "batch": "2026-12-03-zekkei-intro",
+ "rows": [
+  {
+   "id": "fc3c55b2a1",
+   "kind": "video",
+   "taken_utc": "2025-06-04T16:58:44+00:00",
+   "taken_local": "2025-06-04 19:58:44",
+   "tz": "+0300",
+   "taken_jst": "2025-06-05 01:58:44",
+   "seconds": 6.8,
+   "w": 1080,
+   "h": 1920,
+   "desc": "夜の街・人・猫",
+   "sha256": "04c9531cae84f903cdf59ffc03eb673952a14203759f2bb69258d3f39f9a2356",
+   "bytes": 4661682,
+   "ext": ".mp4",
+   "sheet": "1c3157b38a80e88da389d9d4c1edb073f837fce4d7472a23f815ccaee859c093",
+   "added": "2026-12-03"
+  }
+ ],
+ "windows": [
+  {
+   "id": "fc3c55b2a1",
+   "batch": "2026-12-03-zekkei-intro",
+   "w": 1080,
+   "h": 1920,
+   "fps": 30,
+   "frames": 204,
+   "seconds": 6.8,
+   "sha256": "61a6bcd2a42ffd61a1a61512b45466fdbbcad6960077d3dd59029c2d728a4a1d",
+   "bytes": 10692236
+  }
+ ],
+ "nonce": "x9_2T8g9U8YsTb2HmKMIUwvY"
+}
