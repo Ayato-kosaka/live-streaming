@@ -16,8 +16,8 @@ for p in paras:
                  "kind": p.get("cut_kind", "footage")})
     rows.append({"row": p["n"] - 1, "from": at, "frames": n, "line": p["text"], "src": p["src"].get("id") or p["src"].get("ref") or p["src"].get("kind")})
     at += n
-edit = {"_note": "2,000人の軌跡 p3。段落ごとの窓（画＋明朝の字。compose.py）をつなぐだけ。声なし・曲なし（曲は投稿のときに媒体の音源を付ける。北欧旅の回と同じ）",
-        "version": 2, "id": "p3", "style": "style_k2k.json", "sources": sources, "cuts": cuts,
+edit = {"_note": "2,000人の軌跡 p3・p4。段落ごとの窓（画＋明朝の字。compose.py）をつなぐだけ。声なし・曲なし（曲は投稿のときに媒体の音源を付ける。北欧旅の回と同じ）",
+        "version": 2, "id": sys.argv[4] if len(sys.argv) > 4 else "p3", "style": "style_k2k.json", "sources": sources, "cuts": cuts,
         "telops": [], "narration": {"engine": "files", "lines": []},
         "meta": {"fps": 30, "frames": at, "seconds": round(at / 30, 3), "rows": rows}}
 out.write_text(json.dumps(edit, ensure_ascii=False, indent=1) + "\n")
