@@ -34,7 +34,7 @@ export type MyShelf =
   | { st: "ok"; who: string; w: Shelf };
 
 /** 棚の1枚の絵。背景なしを先に、無ければ背景あり。幅が無ければ近いほうへ */
-export function outfitPic(o: Outfit, width: 128 | 256 = 256): string | null {
+export function outfitPic(o: Outfit, width: 128 | 256 | 640 = 256): string | null {
   const p = o.plain ?? o.scene;
   if (!p) return null;
   const s = p.sizes ?? {};
@@ -159,13 +159,41 @@ export function useMyShelf(on: boolean): ShelfHook {
  *
  * いま着ている1枚は、印（チェック）と字の両方で言う（色だけで言わない）。
  * 押しているあいだは、どれも押せない（1日の回数を二重押しで減らさない）。
+ *
+ * `stage` を付けると、棚の上に**いま着ている1枚を大きく**出す（`/me`）。
+ * `/me` の名前の横の絵は 84px で、着替えても目が行かない（2026-12-03 の録画で、
+ * 押した本人が変わったことに気づきにくかった）。押した手元で、大きく入れ替わるのを見せる。
+ * 入れ替わったときだけ1回はずむ（開いたときは、はずまない）。
  */
-export default function Wardrobe({ shelf }: { shelf: ShelfHook }) {
+export default function Wardrobe({ shelf, stage = false }: { shelf: ShelfHook; stage?: boolean }) {
   const { s, busy, say, wear } = shelf;
+  const worn = wornOutfit(s);
+  const wornId = worn?.id ?? null;
+  /* 最初に見た1枚。これと違う1枚になったら「着替えた」 */
+  const first = useRef<string | null>(null);
+  if (first.current === null && wornId) first.current = wornId;
+  const changed = !!wornId && first.current !== null && first.current !== wornId;
+  useEffect(() => {
+    if (changed) first.current = "";
+  }, [changed]);
   if (!canPick(s)) return null;
   const now = s.w.wearing.outfit;
+  const big = worn ? outfitPic(worn, 640) : null;
   return (
     <div className="wr">
+      {stage && worn && (
+        <div className="wr-stage" aria-live="polite">
+          <span className="wr-stage-pic">
+            {big ? (
+              <img key={worn.id} src={big} alt="" decoding="async" data-pop={changed ? "" : undefined} />
+            ) : null}
+          </span>
+          <span className="wr-stage-name">
+            <span className="wr-stage-k">いま着ている</span>
+            {outfitName(worn)}
+          </span>
+        </div>
+      )}
       <ul className="wr-grid">
         {s.w.outfits.map((o) => {
           const on = o.id === now;

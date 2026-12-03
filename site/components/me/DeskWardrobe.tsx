@@ -205,17 +205,30 @@ export default function DeskWardrobe({
           );
         }
       }
+      /* 着せるまで済んでから欄を空ける。先に空けると、ボタンが「足しています…」の
+         あいだに欄だけ消えて、足し損ねたように見える（2026-12-03 の録画） */
+      let x: Awaited<ReturnType<typeof wearOutfit>> | null = null;
+      let missed: unknown = null;
+      if (wearNew) {
+        try {
+          x = await wearOutfit(c.id, made.id, t);
+        } catch (e) {
+          missed = e;
+        }
+      }
       if (!alive.current) return "";
       setName("");
       setKeep("");
       setFiles({});
       setPick((n) => n + 1);
-      if (!wearNew) return "棚に足しました";
-      const x = await wearOutfit(c.id, made.id, t);
-      if (!alive.current) return "";
-      setW(only(x));
-      onWorn(x.character);
-      return "棚に足して、着せました";
+      if (x) {
+        setW(only(x));
+        onWorn(x.character);
+        return "棚に足して、着せました";
+      }
+      /* 足すまでは済んでいる。棚の1枚の「着せる」から押し直せる */
+      if (missed) throw new Error(`棚には足しました。着せられませんでした（${said(missed)}）。棚の「着せる」から押してください`);
+      return "棚に足しました";
     });
 
   const worn = w?.wearing.outfit ?? null;

@@ -17,6 +17,65 @@
   color: var(--ink-2);
 }
 
+/* いま着ている1枚を大きく（`/me` だけ）。地面の影の上に立たせる。
+   入れ替わったときだけ1回はずむ（`data-pop`。動きを減らす設定では止める） */
+.wr-stage {
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-1);
+  margin: 0 0 var(--sp-4);
+}
+.wr-stage-pic {
+  position: relative;
+  display: block;
+  width: min(180px, 52vw);
+  aspect-ratio: 1;
+}
+.wr-stage-pic::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -4px;
+  height: 14px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--frame-dark) 22%, transparent);
+  z-index: 0;
+}
+.wr-stage-pic img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  transform-origin: 50% 100%;
+}
+.wr-stage-pic img[data-pop] { animation: wr-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+@keyframes wr-pop {
+  0% { transform: scale(0.82); opacity: 0.3; }
+  60% { transform: scale(1.06); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wr-stage-pic img[data-pop] { animation: none; }
+}
+.wr-stage-name {
+  display: grid;
+  justify-items: center;
+  font-size: var(--fs-body);
+  font-weight: 900;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.wr-stage-k {
+  font-size: var(--fs-min);
+  font-weight: 800;
+  color: var(--ink-2);
+}
+
 /* 3列。390px で1枚 100px 前後。**1年に1枚ずつ増える**ものなので、
    増えても行が足されるだけ（4枚で2行） */
 .wr-grid {
