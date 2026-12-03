@@ -1,0 +1,37 @@
+{
+ "format": "footage-take/1",
+ "batch": "2026-12-03-nightlife-myturn",
+ "rows": [
+  {
+   "id": "fca0851e15",
+   "kind": "video",
+   "taken_utc": "2026-12-02T19:14:33+00:00",
+   "taken_local": "2026-12-02 21:14:33",
+   "tz": "+0200",
+   "taken_jst": "2026-12-03 04:14:33",
+   "seconds": 3.967,
+   "w": 720,
+   "h": 1280,
+   "desc": "カフェ・レストラン・人・店",
+   "sha256": "f2b2de01e8f98a5a1a9970b28f409d0eb83a6158c3f0a2f7319f1f6266ae24ff",
+   "bytes": 1780354,
+   "ext": ".mp4",
+   "sheet": "7553a5c00a08ea56887ada789dd64aee6548531c02459aa4a7b74a418221f36b",
+   "added": "2026-12-03"
+  }
+ ],
+ "windows": [
+  {
+   "id": "fca0851e15",
+   "batch": "2026-12-03-nightlife-myturn",
+   "w": 720,
+   "h": 1280,
+   "fps": 30,
+   "frames": 119,
+   "seconds": 3.967,
+   "sha256": "02ccea56002a7abb5e635bc1c1f09f1f8173869c6a0b07748f3c7d90b8f4ab04",
+   "bytes": 3384600
+  }
+ ],
+ "nonce": "jRNfw8oyPrZdcCYSjlkFkV3b"
+}
