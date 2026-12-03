@@ -25,6 +25,7 @@
 | `bands` | 様式の透かしに帯（上 135〜235・下 1115〜。720x1280 の画素・余白 5）を書くと、元素材の 240〜1110 だけを使う（編集案 2章 #11）。素材の `bands` でも同じ。帯の画素（赤と青）が書き出しの画に1画素も出ない |
 | `sticker_look` | 札が見本の形で描ける: 白い縁（面積が縁の幅×周りの 7〜11割）・傾き（白い縁の上端の傾きが −4° ±0.7°）・影（札の下が地より暗く、上は地のまま）・写真のまん中が写真の色。ポンの1コマ目は落ち着いた札の 15〜40% の面積。消える最後のコマは薄い。漂いで位置が動き、漂いなしなら毎コマ同じ。2回描いて同じバイト |
 | `sticker_check` | 知らない欄・画面の外の真ん中・無い画像は、書き出さずに止まる |
+| `sticker_alpha` | 透けのある PNG（矢印など）は、透けた所が地のまま・絵の所は絵の色・影は絵の形 |
 | `sfx_level` | 効果音の束: at のコマより前は無音・鳴っている間の RMS が様式の −22dBFS（db −6 なら −28）±0.5dB・動画の終わりを越えるぶんは切って、最後は 0 へ消える。範囲の外の at・知らない欄は止まる |
 | `e2e` | 本物の書き出し（下書き・BGM 抜きの版も）を4つの欄を全部書いた指示書で回す: 時間割に札・効果音・カットごとの整え・帯で切った切り方が載る。札が字ありの版にも字なしの版（`--no-text`）にも同じ所に出る。効果音が BGM 入り・BGM 抜きの仕上がりの両方で鳴り、BGM 抜きの置き場にも束がある。品質チェックの束の当てはめが効果音の束を1列に入れ（効果音とナレーションの倍率の比 0.8〜1.25・効果音の鳴る所の残りが −45dB より小さい）、止め絵の検査は札を止め絵と数えない |
 
@@ -81,13 +82,15 @@ CUTS: dict[str, tuple[str, str, str, set[str], str]] = {
     "sticker_fade": ("sticker.py", "        alpha = u\n", "        alpha = 1.0\n",
                      {"sticker_look"}, "消えるときに薄くしない"),
     "sticker_shadow": ("sticker.py", "    if sh:\n        # 影は画面の上で", "    if False:\n        # 影は画面の上で",
-                       {"sticker_look"}, "影を描かない"),
+                       {"sticker_look", "sticker_alpha"}, "影を描かない"),
     "sticker_rotate": ("sticker.py", "-(it[\"rotate\"] + dt)", "-(dt)",
                        {"sticker_look"}, "札を傾けない"),
     "sticker_border": ("sticker.py", "    if b:\n        col = ", "    if False:\n        col = ",
                        {"sticker_look"}, "白い縁を描かない"),
     "sticker_drift": ("sticker.py", "    dr = it.get(\"drift\")\n    if dr:\n", "    dr = None\n    if dr:\n",
                       {"sticker_look"}, "いるあいだ漂わない"),
+    "sticker_alpha": ("sticker.py", "    clear = src.mode in (", "    clear = False and src.mode in (",
+                      {"sticker_alpha"}, "透けのある PNG の透けを読まない（矢印が四角い札になる）"),
     "sticker_keys": ("sticker.py", "        if bad:\n            sys.exit(f\"{where}: 知らない欄",
                      "        if False:\n            sys.exit(f\"{where}: 知らない欄",
                      {"sticker_check"}, "知らない欄を黙って既定に落とす"),
@@ -391,6 +394,29 @@ def leg_sticker_look(R, d: Path) -> list[tuple[str, bool]]:
     return out
 
 
+def leg_sticker_alpha(R, d: Path) -> list[tuple[str, bool]]:
+    """透けのある PNG（矢印など）は、透けた所が地のまま・絵の所は絵の色・影は絵の形（箱の形でない）。"""
+    import cv2
+    import numpy as np
+    from PIL import Image
+    import sticker as ST
+    rgba = np.zeros((400, 400, 4), dtype=np.uint8)
+    rgba[150:250, :, :] = (255, 0, 0, 255)          # 横一本の赤い帯だけ見え、上下は透ける
+    Image.fromarray(rgba, "RGBA").save(d / "arrow.png")
+    it = sticker_item(R, d, image="arrow.png", border=0, rotate=0, drift=False,
+                      shadow={"dx": 0, "dy": 12, "blur": 4, "alpha": 0.5})
+    fr = np.full((1920, 1080, 3), 128, dtype=np.uint8)
+    ST.draw(cv2, fr, ST.sprite(it), it, 10)
+    out = []
+    corner = fr[960 - 180, 540 - 180]
+    out.append((f"透けた所（札の箱の左上の内側）が地のまま {corner.tolist()}", int(np.abs(corner.astype(int) - 128).max()) <= 2))
+    mid = fr[960, 540]
+    out.append((f"絵の所は絵の色（赤）{mid.tolist()}", int(mid[0]) >= 240 and int(mid[1]) <= 15))
+    under = fr[960 + 50 + 8, 540]
+    out.append((f"影は絵の形: 帯のすぐ下が地より暗い {under.tolist()}", int(under.max()) <= 120))
+    return out
+
+
 def leg_sticker_check(R, d: Path) -> list[tuple[str, bool]]:
     out = []
     for why, kw in (("知らない欄", {"angle": 5}), ("画面の外の真ん中", {"x": 1500}), ("無い画像", {"image": "nope.png"})):
@@ -500,6 +526,7 @@ LEGS = {
     "bands": leg_bands,
     "sticker_look": leg_sticker_look,
     "sticker_check": leg_sticker_check,
+    "sticker_alpha": leg_sticker_alpha,
     "sfx_level": leg_sfx_level,
     "e2e": leg_e2e,
 }

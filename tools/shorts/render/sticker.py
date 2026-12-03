@@ -109,13 +109,19 @@ def _rounded(w: int, h: int, r: int) -> np.ndarray:
 
 def sprite(it: dict) -> dict:
     """札の絵（影・縁・写真）を premultiplied の RGBA（uint8）で1枚作る。札の真ん中の座標も返す。"""
-    im = ImageOps.exif_transpose(Image.open(it["path"])).convert("RGB")
+    src = ImageOps.exif_transpose(Image.open(it["path"]))
+    # 透けのある画像（矢印・字の切り抜きなどの PNG）は、透けた所を地のまま残す。影も絵の形に落ちる
+    # （#1554「一番左の私に矢印でこれ僕」。透けの無い写真は今までどおり1バイトも変わらない）
+    clear = src.mode in ("RGBA", "LA", "PA") or (src.mode == "P" and "transparency" in src.info)
+    im = src.convert("RGBA" if clear else "RGB")
     if it.get("crop"):
         x, y, w, h = it["crop"]
         im = im.crop((x, y, x + w, y + h))
     pw = max(1, round(it["w"]))
     ph = max(1, round(im.height * pw / im.width))
-    photo = np.asarray(im.resize((pw, ph), Image.LANCZOS), dtype=np.float32)
+    im = im.resize((pw, ph), Image.LANCZOS)
+    see = np.asarray(im.getchannel("A"), dtype=np.float32) / 255.0 if clear else None
+    photo = np.asarray(im.convert("RGB"), dtype=np.float32)
     b, r = max(0, it["border"]), max(0, it["radius"])
     fw, fh = pw + 2 * b, ph + 2 * b
     sh = it.get("shadow")
@@ -125,7 +131,9 @@ def sprite(it: dict) -> dict:
     frame_m = np.zeros((SH, SW), dtype=np.float32)
     frame_m[pad:pad + fh, pad:pad + fw] = _rounded(fw, fh, r + b if r else 0)
     photo_m = np.zeros((SH, SW), dtype=np.float32)
-    photo_m[pad + b:pad + b + ph, pad + b:pad + b + pw] = _rounded(pw, ph, r)
+    photo_m[pad + b:pad + b + ph, pad + b:pad + b + pw] = _rounded(pw, ph, r) * (see if see is not None else 1.0)
+    if see is not None and not b:
+        frame_m = photo_m.copy()   # 縁の無い透けた絵は、影を箱でなく絵の形に落とす
     canvas = np.zeros((SH, SW, 3), dtype=np.float32)
     canvas[pad + b:pad + b + ph, pad + b:pad + b + pw] = photo
     pre = np.zeros((SH, SW, 3), dtype=np.float32)
