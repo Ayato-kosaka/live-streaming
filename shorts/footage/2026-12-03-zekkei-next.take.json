@@ -1,0 +1,37 @@
+{
+ "format": "footage-take/1",
+ "batch": "2026-12-03-zekkei-next",
+ "rows": [
+  {
+   "id": "f75ddd7385",
+   "kind": "video",
+   "taken_utc": "2025-05-19T07:18:48+00:00",
+   "taken_local": "2025-05-19 10:18:48",
+   "tz": "+0300",
+   "taken_jst": "2025-05-19 16:18:48",
+   "seconds": 10.167,
+   "w": 720,
+   "h": 1280,
+   "desc": "自撮り",
+   "sha256": "20f9a45cc5eb42770b22afd4c1cfe91ab3eeb3373387da72123ea1379d78e6c0",
+   "bytes": 1563933,
+   "ext": ".mp4",
+   "sheet": "9fd5123c8aa1b0c7091c7c38b79422f10b697114e07d49cd2040f664050f09bd",
+   "added": "2026-12-03"
+  }
+ ],
+ "windows": [
+  {
+   "id": "f75ddd7385",
+   "batch": "2026-12-03-zekkei-next",
+   "w": 720,
+   "h": 1280,
+   "fps": 30,
+   "frames": 305,
+   "seconds": 10.167,
+   "sha256": "c6af57c532155344d882be2b5a4bbac514ec3f888317b9d18cc1096b4b20ee1e",
+   "bytes": 8483340
+  }
+ ],
+ "nonce": "Jt6QKJ4RJdxpeywpflk7AvVl"
+}
