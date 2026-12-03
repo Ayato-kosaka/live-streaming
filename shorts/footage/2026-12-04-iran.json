@@ -1,0 +1,35 @@
+{
+ "format": "card-import-footage/1",
+ "batch": "2026-12-04-iran",
+ "bucket": "live-streaming-d3cac-shorts-preview",
+ "prefix": "uploads/2026-12-04-iran/",
+ "keepDays": 30,
+ "counts": {
+  "photo": 0,
+  "video": 2
+ },
+ "items": [
+  {
+   "n": 0,
+   "kind": "video",
+   "sha": "5b8d47885ca3ab504f2d5ad1ac2172497e868e48c00a51cd5f388cd0ee81f9c4",
+   "takenAt": "2026-05-08T13:25:01+04:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "雪",
+   "object": "uploads/2026-12-04-iran/5b8d47885ca3ab50.mov",
+   "duration": 3.6
+  },
+  {
+   "n": 1,
+   "kind": "video",
+   "sha": "1837b162207f179a1c53dec7b375e71b73c3c0b9f3aab39222e8618492c80f97",
+   "takenAt": "2026-05-12T14:07:33+03:00",
+   "w": 886,
+   "h": 1920,
+   "what": "自撮り・人・画面・書類",
+   "object": "uploads/2026-12-04-iran/1837b162207f179a.mp4",
+   "duration": 9.66
+  }
+ ]
+}
