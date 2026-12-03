@@ -1,0 +1,35 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "preview__xmro-p1-v5",
+ "mode": "preview",
+ "dest": "preview/xmro-p1-v5",
+ "video": null,
+ "channel": null,
+ "request": "shorts/preview/xmro-p1-v5.json",
+ "status": "failed",
+ "stages": {
+  "up": "failed"
+ },
+ "counts": {
+  "files": 3
+ },
+ "bytes": {
+  "plain": 114063,
+  "tar_gz": 108439,
+  "encrypted": 108448
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 108448,
+   "sha256": "d8f174bbed6b178fa7fa1ca990beca1581ba58787eb92ad12dbc18be06702021"
+  }
+ ],
+ "hmac_sha256": "66a5a388673f8ab69b261cfe78fcaa5e3a5b28f06a5cd0eadee42089e08e10f1",
+ "pubkey_sha256": "2ae1867c136344d50d74f5578f20de3ad56388802faa01c25f0e2d7d5b68f89e",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47212389524",
+ "created_at": "2026-12-03T22:03:52+00:00",
+ "nonce": "034e17930066441f5d4fca07",
+ "place": "hosting"
+}
