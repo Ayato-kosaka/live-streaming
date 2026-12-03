@@ -1,0 +1,19 @@
+{
+ "name": "xmro-p1-v5",
+ "place": "hosting",
+ "action": "up",
+ "files": [
+  {
+   "name": "xmro-p1-v5.mp4",
+   "bytes": 53149738,
+   "sha256": "20fc1bbc062fc32114084399a3435d32077bdb4af9aa7e45e94ac7db0a98f367"
+  },
+  {
+   "name": "xmro-p1-v5-hook.jpg",
+   "bytes": 360516,
+   "sha256": "b484a9c85639e2af9aac56e5d5c6ca5013c8a64c002bc2d91514d14d0bfecfcc"
+  }
+ ],
+ "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAzTfVSfudwXRDj7w+jF7o\nYjiHFAq41OjGe4n+ppCYu9RwgtgQEEfWVMyoVfAcILnYHQjK2mWK+0M/Yfbv4DSQ\nqwn0FPdV0lum9i8MAv1kymSlAxTSaheO6y55k1tye8wxAsrjwi+qI7hEfSk2u2is\nnFi3dTHlarX+UNAPFJVup1CKk0kvhD09J0pvfiWQYcy9MAbuA2AhO7Rn7goCh+Fo\nqfba/BnPc52uTZ8DxkuchrKuwRAMBHBP+sfWgg+no91z3R2G+KQq5MWYgEqVhpkm\nksPxXY1YWD7vLt61TxgNvWp3hqinTa+Iy5B355zi0d4+x2zP60irsBZZ2qyZUV0J\nhpJi+niYKXw7Ij8rSjSlOmtTuy/xwLs3W92omSByFqKqOBCqgILZ4JXNBzAllQFL\neNOD78vpWXca9YIK4fKiDxd+PH1dYVTUe0cUIbrClxUHOOroI7AtODiRYrwgBjPP\nrp24/N3xMhKHedBZHqVjSyATBBKkJ72eUTOadXzaCyOTAgMBAAE=\n-----END PUBLIC KEY-----\n",
+ "nonce": "034e17930066441f5d4fca07"
+}
