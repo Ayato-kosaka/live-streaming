@@ -83,6 +83,8 @@ master からは `workflow_dispatch` でも回せる。
 **刺し素材（コードで描く差し込み）: `tools/shorts/hookmap/`。** 国の地図に街の位置を出して寄り、その日の道のりを線で伸ばすアニメーションを、回ごとの `hookmap.json`（街・場所・絵・時間）から mp4 にして、`build_edit.py --clips` で行の画として使う。
 街を回る回のフックは必ずこれ（帳面 F-060）。場所や道のりを見せると伝わる回なら、ほかの行でも使う。あやと（2026-10-31）「刺し素材すごく良い！これからも必要に応じて使えるようにしたい」。手本はリーズ `shorts/videos/S5yf_Ir50xU/p3/hookmap.json`
 
+**撮影の素材（あやとが撮った動画）: `tools/shorts/footage/`。** 原稿の issue に貼られた共有リンクの回は、`footage.py take --batch <回>` で Actions が撮影の素材の ID に載せる（音なし。あやとが名指した素材だけ `--audio` で音つきの窓も。`docs/card-import.md` 7章）。
+
 ## 4. 企画3案
 
 `references/planning.md` に従う。要点だけ:
