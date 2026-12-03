@@ -22,7 +22,10 @@
    "kind": "題",
    "turn": "o",
    "emotion": "excited",
-   "tts_text": "[excited]海外にねんむきこくライバーの、一生で絶対食べるべきスイーツさんせん！"
+   "tts_text": "[excited]海外にねんむきこくライバーの、一生で絶対食べるべきスイーツさんせん！",
+   "telop": "",
+   "mood": "plain",
+   "card": true
   },
   {
    "line": "3位は、メレンゲのクロワッサン",
@@ -32,7 +35,9 @@
    "kind": "引っ張り",
    "turn": "o",
    "emotion": "excited",
-   "tts_text": "[excited]さんいは、メレンゲのクロワッサン"
+   "tts_text": "[excited]さんいは、メレンゲのクロワッサン",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "黒海のそばのジョージアで、TikTokでも見たことないクロワッサンを食べた！",
@@ -42,7 +47,9 @@
    "kind": "出来事",
    "turn": "-",
    "emotion": "surprised",
-   "tts_text": "[surprised]黒海のそばのジョージアで、ティックトックでも見たことないクロワッサンを食べた！"
+   "tts_text": "[surprised]黒海のそばのジョージアで、ティックトックでも見たことないクロワッサンを食べた！",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "上は生クリームかと思ったら、固まる前のプルプルのメレンゲやった。",
@@ -52,15 +59,21 @@
    "kind": "出来事",
    "turn": "c",
    "emotion": "surprised",
-   "tts_text": "[surprised]上は生クリームかと思ったら、固まる前のプルプルのメレンゲやった。"
+   "tts_text": "[surprised]上は生クリームかと思ったら、固まる前のプルプルのメレンゲやった。",
+   "telop": "",
+   "mood": "up_pop"
   },
   {
    "line": "バターの香りがわーって香って、500円もしただけあるわ。",
    "why": "fSYAepSlDLI 2:21:00〜2:21:30「バターの香りがしっかりわーって香ってきて」「500円もしただけあるわ」",
    "visual": "fSYAepSlDLI 2:21:00 食べる本人",
-   "orig_voice": "fSYAepSlDLI 2:21:30〜2:21:34「500円もしただけあるわ」（秒は素材で確かめる）",
+   "orig_voice": "",
    "kind": "数",
-   "turn": "-"
+   "turn": "-",
+   "telop": "",
+   "mood": "plain",
+   "emotion": "happy",
+   "tts_text": "[happy]バターの香りがわーって香って、五百円もしただけあるわ。"
   },
   {
    "line": "2位は、ザッハトルテ",
@@ -70,7 +83,9 @@
    "kind": "引っ張り",
    "turn": "o",
    "emotion": "excited",
-   "tts_text": "[excited]にいは、ザッハトルテ"
+   "tts_text": "[excited]にいは、ザッハトルテ",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "ウィーンで、元祖ザッハトルテのお店に行った！",
@@ -80,7 +95,10 @@
    "kind": "出来事",
    "turn": "-",
    "emotion": "happy",
-   "tts_text": "[happy]ウィーンで、元祖ザッハトルテのお店に行った！"
+   "tts_text": "[happy]ウィーンで、元祖ザッハトルテのお店に行った！",
+   "telop": "",
+   "mood": "plain",
+   "corner_note": "◆カフェ・ザッハー（ウィーン）"
   },
   {
    "line": "本場のザッハトルテを食べたくて、15分並んで入った。",
@@ -90,7 +108,9 @@
    "kind": "出来事",
    "turn": "-",
    "emotion": "confident",
-   "tts_text": "[confident]本場のザッハトルテを食べたくて、十五分並んで入った。"
+   "tts_text": "[confident]本場のザッハトルテを食べたくて、十五分並んで入った。",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "中はシャンデリアがビカビカのゴージャス！",
@@ -100,7 +120,9 @@
    "kind": "反応",
    "turn": "-",
    "emotion": "surprised",
-   "tts_text": "[surprised]なかはシャンデリアがビカビカのゴージャス！"
+   "tts_text": "[surprised]なかはシャンデリアがビカビカのゴージャス！",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "食べたら、ちょっと柑橘の酸味があるチョコケーキ！",
@@ -110,7 +132,9 @@
    "kind": "味",
    "turn": "-",
    "emotion": "delighted",
-   "tts_text": "[delighted]食べたら、ちょっと柑橘の酸味があるチョコケーキ！"
+   "tts_text": "[delighted]食べたら、ちょっと柑橘の酸味があるチョコケーキ！",
+   "telop": "",
+   "mood": "up_pop"
   },
   {
    "line": "これで1切れ約1,600円！",
@@ -120,7 +144,9 @@
    "kind": "数",
    "turn": "-",
    "emotion": "surprised",
-   "tts_text": "[surprised]これで、ひときれ、約千六百円！"
+   "tts_text": "[surprised]これで、ひときれ、約千六百円！",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "いよいよ、1位の発表！",
@@ -130,7 +156,9 @@
    "kind": "引っ張り",
    "turn": "o",
    "emotion": "nervous",
-   "tts_text": "[nervous]いよいよ、いちいの発表！"
+   "tts_text": "[nervous]いよいよ、いちいの発表！",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "1位は、イギリスのティーハウスで食べたアフタヌーンティー！",
@@ -140,7 +168,9 @@
    "kind": "出来事",
    "turn": "c",
    "emotion": "excited",
-   "tts_text": "[excited]いちいは、イギリスのティーハウスで食べたアフタヌーンティー！"
+   "tts_text": "[excited]いちいは、イギリスのティーハウスで食べたアフタヌーンティー！",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "ロンドンのお店で、チップ込みで約6,000円払った。",
@@ -150,7 +180,9 @@
    "kind": "数",
    "turn": "-",
    "emotion": "surprised",
-   "tts_text": "[surprised]ロンドンのお店で、チップ込みで約六千円払った。"
+   "tts_text": "[surprised]ロンドンのお店で、チップ込みで約六千円払った。",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "紅茶は、顔の半分くらいあるポットで来た！",
@@ -160,7 +192,9 @@
    "kind": "出来事",
    "turn": "-",
    "emotion": "surprised",
-   "tts_text": "[surprised]紅茶は、顔の半分くらいあるポットで来た！"
+   "tts_text": "[surprised]紅茶は、顔の半分くらいあるポットで来た！",
+   "telop": "",
+   "mood": "up_pop"
   },
   {
    "line": "うまい、うまい！",
@@ -168,7 +202,9 @@
    "visual": "fqk0KVAqMps 3:13:30 食べる本人",
    "orig_voice": "fqk0KVAqMps 3:13:30〜3:13:33（秒は素材で確かめる）",
    "kind": "反応",
-   "turn": "-"
+   "turn": "-",
+   "telop": "",
+   "mood": "plain"
   },
   {
    "line": "みんなが食べてみたいのは、何位？",
@@ -178,8 +214,17 @@
    "kind": "締め",
    "turn": "o",
    "emotion": "curious",
-   "tts_text": "[curious]みんなが食べてみたいのは、何位？"
+   "tts_text": "[curious]みんなが食べてみたいのは、何位？",
+   "telop": "",
+   "mood": "plain"
   }
  ],
- "answer_note": "ランキングの回なので、題の答えは3つの順位の全体。1位の行に【答】を付けず、どの順位も同じ枠（発表 → 事実 → 反応）で並べる"
+ "answer_note": "ランキングの回なので、題の答えは3つの順位の全体。1位の行に【答】を付けず、どの順位も同じ枠（発表 → 事実 → 反応）で並べる",
+ "narration_cps_target": 9.0,
+ "voice_speed_max": 1.4,
+ "videos": {
+  "fSYAepSlDLI": "ジョージア（トビリシ）のパン屋でメレンゲのクロワッサン",
+  "fqk0KVAqMps": "ロンドンのティーハウスでアフタヌーンティー"
+ },
+ "_note": "#1557 の本編集。順位と題はあやとの字（7356679749）。カフェ・ザッハーとザッハトルテはあやとが撮った動画・写真（footage の ID と sweArtP2v01）。生成画像は使わない（本物の画が揃った）"
 }
