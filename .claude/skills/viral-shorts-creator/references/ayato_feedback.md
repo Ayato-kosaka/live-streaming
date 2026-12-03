@@ -1400,6 +1400,7 @@ issue を立てる。帳面はどの枝にあっても数える（作業枝に�
   - 2026-12-03 #1554 https://github.com/Ayato-kosaka/live-streaming/issues/1554#issuecomment-7375302739（6回目。ナイトライフの回 night-p1-v5 の素材を、あやとが共有した動画2本に差し替える指定。「一番左の私に矢印でこれ僕」。同じコメントで 12/06 に出す）
   - 2026-12-03 #1556 https://github.com/Ayato-kosaka/live-streaming/issues/1556#issuecomment-7375598576（7回目。絶景5選 zek-p2-v3 の行ごとの素材を、あやとが共有した動画に差し替える指定（イントロは頭を少し切る・時間が余れば夕日の動画））
   - 2026-12-03 #1553 https://github.com/Ayato-kosaka/live-streaming/issues/1553#issuecomment-7391110441（8回目。xmro-p1-v4 の前半（クリスマスマーケットの話）に配信の粗い画を当てていた。「わざわざ配信の低画質の映像を使う理由はありますか？」と、素材を選ぶ順のはしごを書いて「このルールは認識してますか？」。動画2本を渡し直した。同じコメントの別の指摘は F-111・F-112）
+  - 2026-12-04 #1555 https://github.com/Ayato-kosaka/live-streaming/issues/1555#issuecomment-7395773925（9回目。2,000人の軌跡 k2k-p4-v1 で、スウェーデンへのヒッチハイクの段落に、在るはずのスウェーデン1日目のヒッチハイクの看板を持った素材を使っていなかった。「スウェーデンの1日目にヒッチハイクボード持った素材あるはず」。イラン旅の段落には動画を渡し直した。「あやと島の画像を複数使っても良い」。同じコメントで、曲の長さの問いと「内部確認用に、蜃気楼の該当部分をそのまま使って欲しい」）
 - **分類:** 画
 - **あやとの言葉:**
   > 今回から動画素材を自分で撮影して、ショートの画質向上作戦とします。もろもろ取得とかトークン最適化の仕組み作りながらやってください。
@@ -1665,6 +1666,7 @@ issue を立てる。帳面はどの枝にあっても数える（作業枝に�
 
 承認・選択の返事・時刻の指定・素材の受け渡し・操作の報告。中身に指摘を含むコメントは、上の「指摘」に入れる（両方には入れない）。
 
+- https://github.com/Ayato-kosaka/live-streaming/issues/1553#issuecomment-7395834387（出す日「2026/12/05」）
 - https://github.com/Ayato-kosaka/live-streaming/issues/1555#issuecomment-7391347049（曲「ハカネ」・曲を仮に入れた版を聞かせての頼み・あやとが直した原稿の全文。原稿は p4 として受け取る）
 - https://github.com/Ayato-kosaka/live-streaming/issues/1556#issuecomment-7391126618（出す日「2026/12/08」）
 - https://github.com/Ayato-kosaka/live-streaming/issues/1557#issuecomment-7391157332（出す日「2026/12/09」）
