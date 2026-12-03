@@ -124,7 +124,7 @@ const DRILL_MODE = process.argv.slice(3).includes("--drill");
 const ONLY = new Set((process.env.ONLY || "").split(",").filter(Boolean));
 const runs = (k) => !ONLY.size || ONLY.has(k);
 /** 着せ替えの札（`wear`）を撮るときの棚の枚数。対照は 1（札が出ない） */
-const WEAR_SHELF = Math.max(0, Math.floor(Number(process.env.WEAR_SHELF || 3)) || 0);
+const WEAR_SHELF = Math.max(0, Math.floor(Number(process.env.WEAR_SHELF || 1)) || 0);
 
 if (!PORT || (!DRILL_MODE && !existsSync(join(DIST, "tip.html")))) {
   console.log(`書き出しが無い: ${DIST}/tip.html（先に tools/build.sh ${PORT || "<番号>"}）`);
