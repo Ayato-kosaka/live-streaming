@@ -53,6 +53,16 @@
  * （**実機ではない**。画面ごと縮む Android の真似と、見えている範囲だけ縮む iPhone の真似）、
  * 動きを減らす設定で面の中の動きが0か（対照: 設定なしなら数えられる）。
  *
+ * ## 着せ替えの札（#1469 の受け入れの3・#1564。下の `wear`。`ONLY=wear` で絞れる）
+ *
+ * 「◯◯として届ける」の行の右端の札（`site/components/tip/TipWear.tsx`）は、**棚が2枚以上ある人にだけ出る**。
+ * 口の差し替えの棚（`GET /me/wardrobe`）は、既定では「選ぶものが無い」（`{ character: null }`。札は出ず、ほかの段は前と同じ絵）。
+ * `wear` だけ、棚が `WEAR_SHELF` 枚（既定 3）の人として、金額の段（`form` と同じ画面）を ①札が閉じている（`wear-closed`）
+ * ②札を押して棚が開いた（`wear-open`）の2つで、段ごとと同じ幅・同じ物差しで撮って数える。そのうえで、
+ * 札が「◯◯として届ける」の字に重ならないか、開いた棚の下で額のボタン・数の欄・演出の札がまだ押せるかを見る。
+ * 棚の絵は応援所のピポ（`site/public/tip/pipo-*.webp`）。**視聴者さんのキャラクターの絵は使わない**（公開の枝に置く）。
+ * 対照は `WEAR_SHELF=1`（1枚では札が出ないので、`wear` が「札が出ない」で赤になる）。
+ *
  * ## 対照（`--drill`。`docs/island-standards.md` §15）
  *
  *   node tools/tip/tip_screens.mjs 4518 --drill        # 番号はふだんの回しと別にする（書き出しを上書きする）
@@ -110,9 +120,11 @@ const FAKE_PAY = "https://checkout.stripe.com/c/pay/cs_test_screens0000000000000
 
 /** 対照（`--drill`）。書き出しはこの道具が自分で焼く */
 const DRILL_MODE = process.argv.slice(3).includes("--drill");
-/** 回す部分を絞る（`ONLY=states,keys` のように。既定は全部）: back・amount・states・keys・soft・still */
+/** 回す部分を絞る（`ONLY=states,keys` のように。既定は全部）: back・amount・states・keys・soft・still・wear */
 const ONLY = new Set((process.env.ONLY || "").split(",").filter(Boolean));
 const runs = (k) => !ONLY.size || ONLY.has(k);
+/** 着せ替えの札（`wear`）を撮るときの棚の枚数。対照は 1（札が出ない） */
+const WEAR_SHELF = Math.max(0, Math.floor(Number(process.env.WEAR_SHELF || 3)) || 0);
 
 if (!PORT || (!DRILL_MODE && !existsSync(join(DIST, "tip.html")))) {
   console.log(`書き出しが無い: ${DIST}/tip.html（先に tools/build.sh ${PORT || "<番号>"}）`);
@@ -205,6 +217,8 @@ async function room(
     js = true,
     init = null,
     googleDown = false,
+    /* 自分の棚（`GET /me/wardrobe` の答え。`shelfOf`）。null は「選ぶものが無い」で、札は出ない（前と同じ見た目） */
+    wardrobe = null,
   } = {},
 ) {
   const ctx = await browser.newContext({
@@ -236,6 +250,8 @@ async function room(
       });
     }
     if (path === "/me" && me) return json(200, me);
+    /* 棚を読む口。着替える（POST）は撮らないので差し替えない */
+    if (path === "/me/wardrobe" && r.request().method() === "GET") return json(200, wardrobe ?? { character: null });
     if (path === "/tip/status") {
       seen.status += 1;
       const a = await status(seen.status, u.searchParams.get("session"));
@@ -1164,6 +1180,149 @@ async function states(browser, base, v) {
   }
 }
 
+/* ---------------------------------------------------------------- 着せ替えの札（#1469 の3・#1564） */
+
+/** 棚の絵。応援所のピポ（`site/public/tip`）。**視聴者さんのキャラクターの絵は使わない**（画面写しは公開の枝に置く） */
+const WEAR_PICS = ["pipo-sit", "pipo-cheer", "pipo-hop"];
+/** 棚の名前。3枚目は空（口は名前の無い1枚も返す。画面は足した月で呼ぶ） */
+const WEAR_NAMES = ["いつもの", "1周年", ""];
+
+/**
+ * `n` 枚の棚（`GET /me/wardrobe` の答えの形。`site/lib/api.ts` の `MyWardrobe`・`functions/src/wardrobe.ts` の `readShelf`）。
+ * いま着ているのは1枚目。キャラクターの id・絵文字は作り物
+ */
+const shelfOf = (n) => {
+  const outfits = Array.from({ length: n }, (_, i) => {
+    const src = `/tip/${WEAR_PICS[i % WEAR_PICS.length]}.webp`;
+    return {
+      id: `outfit${String(i + 1).padStart(4, "0")}`,
+      name: WEAR_NAMES[i] ?? "",
+      addedAt: new Date(Date.UTC(2026, 8 + i, 1)).toISOString(),
+      plain: { full: src, sizes: { 128: src, 256: src, 640: src }, w: null, h: null },
+      scene: null,
+    };
+  });
+  return { character: { id: "testchar0001", emoji: "🐦" }, wearing: { outfit: outfits[0]?.id ?? null }, outfits };
+};
+
+/**
+ * 1つの幅で、着せ替えの札。棚が `WEAR_SHELF` 枚の人として、金額の段（`form` と同じ画面）を
+ * ①札が閉じている（`wear-closed`）②札を押して棚が開いた（`wear-open`）で撮り、段ごとと同じ物差しで数える。
+ * そのうえで、札が「◯◯として届ける」の字に重ならないか・開いた棚の下で額と演出がまだ押せるかを見る
+ */
+async function wear(browser, base, v) {
+  const t = v.tag;
+  const { ctx, page } = await room(browser, base, v, { wardrobe: shelfOf(WEAR_SHELF) });
+  try {
+    await page.goto("/tip");
+    await page.evaluate((k) => sessionStorage.removeItem(k), DRAFT);
+    await until(page, (x) => x.form);
+    /* 棚は面が出てから読みに行く（`useMyShelf`）。出なければ、それが答え */
+    const shown = await page.locator("button.tip-wear-go").waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
+    check(`${t} 着せ替え: 棚が ${WEAR_SHELF} 枚の人に、札が出る`, shown, shown ? "" : `札が出ない（棚 ${WEAR_SHELF} 枚）`);
+    if (!shown) return;
+    /* 札の絵（いま着ている1枚）が読めてから */
+    await page.waitForFunction(() => [...document.querySelectorAll(".tip-wear-go img")].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(700);
+
+    /* ① 閉じている */
+    await seeState(page, t, "wear-closed", { now: "金額", done: 1, has: ["として届ける", "着せ替える"] });
+    const row = await page.evaluate(() => {
+      const who = document.querySelector(".tip-who > span");
+      const go = document.querySelector("button.tip-wear-go");
+      const rowEl = document.querySelector(".tip-who");
+      const b = go.getBoundingClientRect();
+      const rg = document.createRange();
+      rg.selectNodeContents(who);
+      const rs = [...rg.getClientRects()].filter((r) => r.width > 0.5 && r.height > 0.5);
+      const hit = rs.some((r) => Math.min(r.right, b.right) - Math.max(r.left, b.left) > 2 && Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) > 2);
+      const textBottom = Math.max(...rs.map((r) => r.bottom));
+      return {
+        hit,
+        /* 字と同じ行にいるか、字の下へ折り返したか（行は折り返す flex） */
+        wrapped: b.top >= textBottom - 1,
+        size: `${Math.round(b.width)}×${Math.round(b.height)}`,
+        rowH: Math.round(rowEl.getBoundingClientRect().height),
+        art: [...go.querySelectorAll("img")].every((i) => i.complete && i.naturalWidth > 0),
+      };
+    });
+    check(
+      `${t} 着せ替え: 札が「◯◯として届ける」の字に重ならない・札の絵が読める`,
+      !row.hit && row.art,
+      `札 ${row.size}px・${row.wrapped ? "字の下へ折り返す" : "字と同じ行"}・行の背 ${row.rowH}px${row.hit ? "・字に重なる" : ""}${row.art ? "" : "・絵が読めない"}`,
+    );
+
+    /* ② 押して開く */
+    await page.locator("button.tip-wear-go").click();
+    const opened = await page
+      .waitForFunction((n) => document.querySelectorAll(".tip-wear .wr-one").length === n, WEAR_SHELF, { timeout: 5000 })
+      .then(() => true)
+      .catch(() => false);
+    await page.waitForFunction(() => [...document.querySelectorAll(".tip-wear img")].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(400);
+    const shelf = await page.evaluate(() => ({
+      expanded: document.querySelector("button.tip-wear-go")?.getAttribute("aria-expanded"),
+      label: (document.querySelector("button.tip-wear-go")?.textContent ?? "").trim(),
+      n: document.querySelectorAll(".tip-wear .wr-one").length,
+      worn: document.querySelectorAll(".tip-wear .wr-one[aria-pressed='true']").length,
+      art: [...document.querySelectorAll(".tip-wear img")].every((i) => i.complete && i.naturalWidth > 0),
+    }));
+    check(
+      `${t} 着せ替え: 札を押すと、行の下に棚が開く（${WEAR_SHELF} 枚・いま着ている1枚に印・札は「閉じる」）`,
+      opened && shelf.expanded === "true" && shelf.n === WEAR_SHELF && shelf.worn === 1 && shelf.label === "閉じる" && shelf.art,
+      JSON.stringify(shelf),
+    );
+    if (!opened) return;
+    await seeState(page, t, "wear-open", { now: "金額", done: 1, has: ["閉じる", "いま着ている", "これを着る", "1周年"] });
+
+    /* 開いたまま、額のボタン・数の欄・演出の札が押せる（棚が上にかぶって押せなくしない）。
+       押す前に、真ん中を突いて自分が返るかも見る（かぶっていれば、かぶったものの名前を出す） */
+    const covered = await page.evaluate(() => {
+      const out = [];
+      const targets = [
+        ...document.querySelectorAll(".tip-preset, input#tip-yen, .tip-fx-tile:not([disabled])"),
+      ];
+      for (const e of targets) {
+        e.scrollIntoView({ block: "center" });
+        const r = e.getBoundingClientRect();
+        const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        if (!at || !(at === e || e.contains(at))) {
+          const nm = (x) => (x ? `${x.tagName.toLowerCase()}.${String(x.className?.baseVal ?? x.className).split(" ")[0]}` : "なし");
+          out.push(`${nm(e)}「${(e.textContent || "").trim().slice(0, 8)}」に ${nm(at)}`);
+        }
+      }
+      window.scrollTo(0, 0);
+      return out;
+    });
+    const tryClick = (loc) => loc.click({ timeout: 5000 }).then(() => true).catch(() => false);
+    const yenOk = await tryClick(page.locator(".tip-preset", { hasText: "1,000" }).first());
+    const afterYen = await field(page);
+    const fieldOk = await tryClick(page.locator("input#tip-yen"));
+    const inField = await page.evaluate(() => document.activeElement === document.querySelector("input#tip-yen"));
+    /* 1,000 では5つ選べて、既定は粉雪。ふわふわハートに選び直す */
+    const fxOk = await tryClick(page.locator(".tip-fx-tile[data-fx='heart']"));
+    const fx = await page.evaluate(() => ({
+      heart: document.querySelector(".tip-fx-tile[data-fx='heart']")?.getAttribute("aria-pressed"),
+      stillOpen: document.querySelector("button.tip-wear-go")?.getAttribute("aria-expanded") === "true" && !!document.querySelector(".tip-wear .wr-one"),
+    }));
+    check(
+      `${t} 着せ替え: 棚を開いたまま、額のボタン（1,000）・数の欄・演出の札（ふわふわハート）が押せる`,
+      !covered.length && yenOk && afterYen.pressed.some((p) => p.includes("1,000")) && fieldOk && inField && fxOk && fx.heart === "true" && fx.stillOpen,
+      [
+        covered.length ? `かぶっている [${covered.join(", ")}]` : "",
+        `額 ${yenOk ? afterYen.pressed.join("/") || "沈まない" : "押せない"}`,
+        `欄 ${fieldOk && inField ? "入れた" : "入れない"}`,
+        `演出 ${fxOk ? `ハート ${fx.heart}` : "押せない"}`,
+        fx.stillOpen ? "棚は開いたまま" : "棚が閉じた",
+      ]
+        .filter(Boolean)
+        .join("・"),
+    );
+  } finally {
+    await ctx.close();
+  }
+}
+
 /* ---------------------------------------------------------------- キーボードだけで・文字の板・動きを減らす */
 
 /** キーボードだけで、金額 → メッセージ → 内容を確認する → 払う まで行けるか。困ったときを開いて閉じられるか */
@@ -1672,7 +1831,7 @@ async function main() {
       }
     }
     /* 面の段ごと・キーボードだけ・文字の板・動きを減らす設定（#1478・#1480） */
-    if (runs("states")) {
+    if (runs("states") || runs("wear")) {
       console.log("\n# 全画面の確かめの対照");
       if (!(await selfCheck(browser, srv.base))) {
         console.log("対照が外れた（数える道具が当たっていない）。段の数は出さない");
@@ -1682,6 +1841,10 @@ async function main() {
     for (const v of runs("states") ? SWEEP : []) {
       console.log(`\n# 段ごと ${v.tag}px`);
       await states(browser, srv.base, v);
+    }
+    for (const v of runs("wear") ? SWEEP : []) {
+      console.log(`\n# 着せ替えの札 ${v.tag}px`);
+      await wear(browser, srv.base, v);
     }
     if (runs("keys")) {
       console.log("\n# キーボードだけ");
@@ -1695,7 +1858,7 @@ async function main() {
       console.log("\n# 動きを減らす設定");
       for (const v of VIEWS) await stillness(browser, srv.base, v);
     }
-    if (runs("states")) await sheets(browser);
+    if (runs("states") || runs("wear")) await sheets(browser);
   } finally {
     await browser.close();
     srv.close();
@@ -1747,8 +1910,11 @@ function writeMatrix(bad) {
   const cell = (r) => (r ? KEYS.filter(([k]) => r[k]).map(([k, l]) => `${l}${r[k]}`).join("・") || "○" : "—");
   const sum = (rs, k) => rs.reduce((a, r) => a + r[k], 0);
   const L = [];
-  const states = names.filter((n) => n !== "help").length;
-  L.push(`## 応援所の全画面の確かめ — 段 ${states}＋困ったときはこちら × 幅 ${widths.length}（${widths.join("・")}px）`);
+  /* 着せ替えの札（`wear-*`）は段と分けて数える（段の数を前と同じに読めるように） */
+  const wears = names.filter((n) => n.startsWith("wear-")).length;
+  const states = names.filter((n) => n !== "help" && !n.startsWith("wear-")).length;
+  const what = [states ? `段 ${states}` : "", names.includes("help") ? "困ったときはこちら" : "", wears ? `着せ替えの札 ${wears}` : ""].filter(Boolean).join("＋");
+  L.push(`## 応援所の全画面の確かめ — ${what} × 幅 ${widths.length}（${widths.join("・")}px）`);
   L.push("");
   L.push(
     `見た面 ${MATRIX.length}・押しどころ ${sum(MATRIX, "taps")}（測れず ${sum(MATRIX, "blind")}）。` +
