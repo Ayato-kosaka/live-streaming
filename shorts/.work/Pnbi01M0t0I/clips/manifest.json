@@ -5,7 +5,7 @@
  "dest": "Pnbi01M0t0I/clips",
  "video": "Pnbi01M0t0I",
  "channel": null,
- "request": "shorts/requests/clips-Pnbi01M0t0I-k2k1203b-p1.json",
+ "request": "shorts/requests/clips-Pnbi01M0t0I-k2k1203B-p1.json",
  "status": "failed",
  "stages": {
   "download": "failed"
@@ -22,20 +22,20 @@
   "files": 2
  },
  "bytes": {
-  "plain": 1261,
-  "tar_gz": 1089,
-  "encrypted": 1104
+  "plain": 1393,
+  "tar_gz": 1144,
+  "encrypted": 1152
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 1104,
-   "sha256": "6d43d34abb0fbbb54bd0ba3581f97b9f9c1a2ddf54feaa13252fd15b58191480"
+   "bytes": 1152,
+   "sha256": "524ba1037eb3056d49d4265a505f47548fa2b183b6fa2af351f4661a75700048"
   }
  ],
- "hmac_sha256": "d25df485d1d5970d48d3bda7d30a441fc34bc8263f0bb839a2f73c45fd066342",
+ "hmac_sha256": "e94121190ccd94f215e24db7c9a86c617c02cbd0ce2fc65b11ebc77acdccdce8",
  "pubkey_sha256": "bbca7f093084c0a6041d6faf14eba1e25daa96ff2cc247e2f1bcb1aebe8168dd",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
- "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47104306002",
- "created_at": "2026-12-03T15:11:39+00:00"
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47136837355",
+ "created_at": "2026-12-03T15:58:59+00:00"
 }
