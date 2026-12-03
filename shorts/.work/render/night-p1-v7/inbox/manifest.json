@@ -1,0 +1,34 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "render__night-p1-v7",
+ "mode": "render",
+ "dest": "render/night-p1-v7/inbox",
+ "video": null,
+ "channel": null,
+ "request": "shorts/render/night-p1-v7.json",
+ "status": "ok",
+ "stages": {
+  "render": "ok"
+ },
+ "counts": {
+  "files": 1
+ },
+ "bytes": {
+  "plain": 1006,
+  "tar_gz": 820,
+  "encrypted": 832
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 832,
+   "sha256": "13cd79b0a593fcbd810de3b29d8b8001ba2897c01bcb30d4c1b42e2147f7776f"
+  }
+ ],
+ "hmac_sha256": "edac68665842015ad4984ac7e8ba256017b2f0eb06e450564454a726b992f19d",
+ "pubkey_sha256": "d75569f119d2376d844ef848dbae4db5c7486a0d562ef8ce0ef28ae7a7e6e915",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": null,
+ "created_at": "2026-12-03T11:55:59+00:00",
+ "nonce": "a265b4dd9d57ade792104a3f"
+}
