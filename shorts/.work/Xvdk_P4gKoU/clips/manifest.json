@@ -5,37 +5,58 @@
  "dest": "Xvdk_P4gKoU/clips",
  "video": "Xvdk_P4gKoU",
  "channel": null,
- "request": "shorts/requests/clips-Xvdk_P4gKoU-k2k1203P4e-p1.json",
- "status": "failed",
+ "request": "shorts/requests/clips-Xvdk_P4gKoU-k2k1203R1-p1.json",
+ "status": "ok",
  "stages": {
-  "download": "failed"
+  "download": "ok",
+  "meta": "ok",
+  "clips": "ok",
+  "sheets": "ok"
  },
  "counts": {
-  "sheets": 0,
+  "sheets": 2,
   "caption_segments": 0,
   "transcript_segments": 0,
   "cuts": 0,
-  "clips": 0,
-  "clips_ok": 0,
-  "clip_seconds": 0,
+  "clips": 1,
+  "clips_ok": 1,
+  "clip_seconds": 90.0,
   "channel_entries": 0,
-  "files": 2
+  "files": 11
  },
  "bytes": {
-  "plain": 1359,
-  "tar_gz": 1135,
-  "encrypted": 1136
+  "plain": 45101520,
+  "tar_gz": 45033654,
+  "encrypted": 45033664
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 1136,
-   "sha256": "052f97de8d240a4afee399f553db20a97a7b0aca5731b99cf298950f48ae2800"
+   "bytes": 45033664,
+   "sha256": "bcd444f9d48a464fea56b7c8553a8bd4e383ad09f751b2d6c05bf24d5378939d"
   }
  ],
- "hmac_sha256": "dae1613b0f726aca61eaa21f3a21e7fdb64ba7a77e8b169b7d20115e6b84a367",
+ "hmac_sha256": "680a5effd23886a2b0b85b86ddb2e86dae5d5385c559aeb04b057e20bb164121",
  "pubkey_sha256": "78459452ec2621da5c7e9f4493836f2767a9465cbd432580799a2394f5a4b09b",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
- "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47218573783",
- "created_at": "2026-12-03T22:38:59+00:00"
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47219678969",
+ "created_at": "2026-12-03T22:59:10+00:00",
+ "sheets": {
+  "key_file": "sheets.key.enc",
+  "encrypted_files": [
+   {
+    "name": "sheets.enc",
+    "bytes": 725472,
+    "sha256": "64353d1b8f7721282d56d87579c29226f0a7bc831f78cb0003349018c8df4f26"
+   }
+  ],
+  "hmac_sha256": "82f8538d4783f6960cc3bcfd0795a399f2ef57afcd51be055e61822a566c5e28",
+  "files": 6,
+  "sheets": 2,
+  "bytes": {
+   "plain": 750155,
+   "tar_gz": 725464,
+   "encrypted": 725472
+  }
+ }
 }
