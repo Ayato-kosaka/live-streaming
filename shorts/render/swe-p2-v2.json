@@ -1,6 +1,6 @@
 {
- "name": "swe-p2-v1",
- "nonce": "1e0d49415c1ef31515707a97",
+ "name": "swe-p2-v2",
+ "nonce": "f10dc484105af22654e6b342",
  "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAnRy0qLVlkIqkKiiWf7F8\n+x2VMrJOQBJfYrzxvrQJsiphmb9WiYr1qGI7Pg7NZy97G1DhlpdwKPhAfW28OW28\niZSMtI8tP0YVPjg36Db66EBwqnLlncNDeQL7XtQfdIWero+Y+5jxwfeCDbVHRINs\ngwdm6t1XLGMxfVPaAlwAVFINHMcSWyvm9ZhkuFBsFK395cwl8IaNlEu2efbvrUx+\nDbU0bZfzfDsYpqQRdSiltTE4AMaY6yOPbv1S4jSd2ds7EbkTUPc4V1b7gBxoQtuc\nO0Kbp4CTBcdrP2yDS6jVfRRG7Feb7GY8/QMF2muKfli0+EGXHup8Pe017LFK8GlY\n5yj+NkLTS4NBmCRsgnw1weSWBdslmVgv0PJc31XAhw/G7K+f6h8eRvu/tfURMlyc\nBhGnYDN84Nto/WFtNPgE6A2VsPJQ19W/z3n63JyZCrP6/9vaBdhZVb9/6iURwwHL\npIVw4N5jLa8oUPBZov7lTFrjlEfz7Bh2Ry8Dg+KswVYRAgMBAAE=\n-----END PUBLIC KEY-----\n",
  "draft": false,
  "twin": true,
@@ -8,7 +8,7 @@
  "items": [
   {
    "id": "p2",
-   "edit": "647c3f76c1f59ad4b3c1ff92b53689c6bc6c6dfd223960d3e149a5ce2983c743"
+   "edit": "6278f73273b8ad51f3de22df9162db5ea7c6ce6a712724712b41f2a0fef8c6a6"
   }
  ],
  "objects": [
@@ -65,8 +65,8 @@
    "bytes": 4462135
   },
   {
-   "sha256": "647c3f76c1f59ad4b3c1ff92b53689c6bc6c6dfd223960d3e149a5ce2983c743",
-   "bytes": 55591
+   "sha256": "6278f73273b8ad51f3de22df9162db5ea7c6ce6a712724712b41f2a0fef8c6a6",
+   "bytes": 55688
   },
   {
    "sha256": "652edee6b421f71a38277b4723e314961e71f376840e172f99fa609a38489efb",
