@@ -102,7 +102,7 @@ const BOX: Record<string, CharBox> = {
   "1vGDZvd5HVIcMuRvmWRySHZrby1u_otDV": [0.0063, 0.0906, 0.9656, 0.8797, 1.0],
   "1vSGLidkOCS4jkjbBrUYbJETo3wkGd3yD": [0.0047, 0.0609, 0.9844, 0.9094, 1.0],
   "1wj98nVodWV6j-5pPdrP4YVQUEJsO072j": [0.0, 0.1016, 1.0, 0.8984, 1.0],
-  "1wQzpWPNZKnty7DIiEkrSyib145QIWy4K": [0.0109, 0.0109, 0.9859, 0.9219, 1.0],
+  "1wQzpWPNZKnty7DIiEkrSyib145QIWy4K": [0.0109, 0.0, 0.9891, 0.975, 1.0],
   "1xBrE8SUvCt4P9jwrrVv-Ok1dA0AaXCf4": [0.0047, 0.0203, 0.9891, 0.9766, 1.0],
   "1Xe4pfpOYsRBZqnZtZpXnydZiOm-ijzn9": [0.225, 0.0172, 0.675, 0.9641, 1.0],
   "1xsgHUd1SDC049DHL7yLWAIfal8DQvT8Z": [0.1688, 0.0031, 0.7094, 0.9938, 1.0],
@@ -246,7 +246,7 @@ export function charFit(
  */
 export const CHARACTER_BOX_BAKED = {
   /** 焼いた日 */
-  at: "2026-12-02",
+  at: "2026-12-03",
   /** そのとき口（`/island-api/characters`）が返した人数 */
   people: 103,
   /** そのうち、実際に測れた人数 */

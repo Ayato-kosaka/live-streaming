@@ -175,6 +175,7 @@ export const SHORTS: Record<string, Short[]> = {
     { id: "dNvL9UKYIZY", date: "2026-11-30", title: "🇧🇬ブルガリア最大のクリスマスマーケットで、ノンアルのホットワインを買ったらまさかの事態に！" },
     { id: "WX52Minb6hg", date: "2026-12-01", title: "🇧🇬ブルガリアからルーマニア行きのバス移動してみた！" },
     { id: "EAaUOSsUw-c", date: "2026-12-02", title: "🇷🇴ルーマニアで風邪ひいたけど、快晴やから国民の館に行ってみた！" },
+    { id: "nBdX2YURSIc", date: "2026-12-03", title: "🇷🇴ルーマニアの光溢れる本屋さんに行ったら天国みたいな世界だった！" },
   ],
 };
 

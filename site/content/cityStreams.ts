@@ -3789,6 +3789,11 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "sM7InNg3vA0",
         "title": "🇷🇴ルーマニアですき焼き作って友達にカッコつけたい",
         "date": "2026-12-02"
+      },
+      {
+        "videoId": "PVvrm5ddR3M",
+        "title": "🇷🇴ルーマニアで現地民にカレー作って感動させたい",
+        "date": "2026-12-03"
       }
     ]
   }
