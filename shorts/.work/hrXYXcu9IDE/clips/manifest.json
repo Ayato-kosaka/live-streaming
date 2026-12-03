@@ -5,7 +5,7 @@
  "dest": "hrXYXcu9IDE/clips",
  "video": "hrXYXcu9IDE",
  "channel": null,
- "request": "shorts/requests/clips-hrXYXcu9IDE-k2k1203-p1.json",
+ "request": "shorts/requests/clips-hrXYXcu9IDE-k2k1203b-p1.json",
  "status": "failed",
  "stages": {
   "download": "failed"
@@ -22,20 +22,20 @@
   "files": 2
  },
  "bytes": {
-  "plain": 1229,
-  "tar_gz": 1080,
+  "plain": 1230,
+  "tar_gz": 1083,
   "encrypted": 1088
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
    "bytes": 1088,
-   "sha256": "72e30ef282f516866ba58e0022d3e8734a61dc1233e9fd831c9faaa367c1efcc"
+   "sha256": "c1dcf13d9c257cd6fc6df62d6f65345b0a8dfceee3fd3656a6cbd6e285d5c66c"
   }
  ],
- "hmac_sha256": "b0c7b4c9c881988e1af9fe00b0574fddd07d102f69f1aad25c9426c8fec931d2",
+ "hmac_sha256": "95374edd58cf3afc09e96c782f6e70731958f47d0b92f2f92d91731eb14310c2",
  "pubkey_sha256": "bbca7f093084c0a6041d6faf14eba1e25daa96ff2cc247e2f1bcb1aebe8168dd",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
- "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47093448495",
- "created_at": "2026-12-03T11:30:33+00:00"
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47104306002",
+ "created_at": "2026-12-03T15:13:19+00:00"
 }
