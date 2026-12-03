@@ -11,7 +11,7 @@
 | `approval` | あやと本人のコメントは通り、こちらの署名つき・bot の呼び出し・ほかの書き手・URL が無いは止める（F-002） |
 | `approval_wire` | `post.py` の投稿の段は、承認が無ければ EC2 に触らずに止まり、通ったらコメントID を台帳の行に残す |
 | `one` | ほかの案の pending（6時間以内）があれば、投稿の段が EC2 に触らずに止まる。同じ案・古い pending では止めない（F-085） |
-| `article` | 記事のリンクが無い投稿文を止め、在れば通す（F-097） |
+| `article` | 記事のリンクが無い投稿文を止め、在れば通す。街のページ（`/travel/<国>/<街>`）だけの投稿文も止める（F-097） |
 | `credit` | ポケットサウンドのクレジット・TikTok の #ポケットサウンド が無ければ止める（F-038） |
 | `bgm` | 指示書の曲が pocket_csikos でなければ止める。あやとのコメントの URL を `not_csikos` に書いた回は通す（F-038） |
 | `rounds` | あやとに見せた版が上限を越えたら、訳が無ければ止める（F-044） |
@@ -61,6 +61,9 @@ CUTS = {
     "one_old": ("preflight.py", " and now - _at(r[\"at\"]) < timedelta(hours=hours)]", "]", {"one"}, "止まった古い pending でも止める"),
     "article": ("preflight.py", "for where, t in texts(post) if not ARTICLE.search(t)]", "for where, t in texts(post) if False]",
                 {"article", "send_wire"}, "記事のリンクを見ない"),
+    "article_depth": ("preflight.py", 'ARTICLE = re.compile(r"https://ayato-arigato\\.com/travel/[\\w-]+/[\\w-]+/[\\w-]+")',
+                      'ARTICLE = re.compile(r"https://ayato-arigato\\.com/travel/[\\w/-]+")', {"article"},
+                      "街のページ（/travel/<国>/<街>）でも記事として通す"),
     "credit": ("preflight.py", "for where, t in texts(post) if CREDIT not in t]", "for where, t in texts(post) if False]",
                {"credit"}, "クレジットを見ない"),
     "bgm": ("preflight.py", "    if CSIKOS.search(name):\n        return []\n", "    if True:\n        return []\n", {"bgm"},
@@ -245,9 +248,16 @@ def leg_one(b):
 def leg_article(b):
     bad = dict(GOOD_POST, tiktok={"caption": GOOD_POST["tiktok"]["caption"].replace("https://ayato-arigato.com/travel/bulgaria/sofia/mekitsa", "")})
     ig = dict(GOOD_POST, instagram={"caption": "記事なし"})
+    # 街のページ（/travel/<国>/<街>）で止まる URL は記事ではない（ブカレストのクスクス・バス移動が、これで片方向のまま出た）
+    city = {k: {f: t.replace("https://ayato-arigato.com/travel/bulgaria/sofia/mekitsa", "https://ayato-arigato.com/travel/romania/bucharest")
+                for f, t in v.items()} for k, v in GOOD_POST.items() if k in ("youtube", "tiktok")}
+    city_slash = {k: {f: t.replace("https://ayato-arigato.com/travel/bulgaria/sofia/mekitsa", "https://ayato-arigato.com/travel/romania/bucharest/")
+                      for f, t in v.items()} for k, v in GOOD_POST.items() if k in ("youtube", "tiktok")}
     return [("記事のリンクがあれば通す", b.pre.article_why(GOOD_POST) == []),
             ("TikTok のキャプションに無ければ止める", len(b.pre.article_why(bad)) == 1),
-            ("Instagram のキャプションがあるなら、そこも見る", len(b.pre.article_why(ig)) == 1)]
+            ("Instagram のキャプションがあるなら、そこも見る", len(b.pre.article_why(ig)) == 1),
+            ("街のページ（/travel/<国>/<街>）だけなら、YouTube も TikTok も止める", len(b.pre.article_why(dict(GOOD_POST, **city))) == 2),
+            ("街のページの末尾に / が付いただけでも止める", len(b.pre.article_why(dict(GOOD_POST, **city_slash))) == 2)]
 
 
 def leg_credit(b):
