@@ -1,0 +1,24 @@
+{
+ "format": "card-import-footage/1",
+ "batch": "2026-12-03-nightlife-singers",
+ "bucket": "live-streaming-d3cac-shorts-preview",
+ "prefix": "uploads/2026-12-03-nightlife-singers/",
+ "keepDays": 30,
+ "counts": {
+  "photo": 0,
+  "video": 1
+ },
+ "items": [
+  {
+   "n": 0,
+   "kind": "video",
+   "sha": "29eafa3654051d78b6b95ea7ce78106da6e8b8a89e638f1e13432cafba4b4e15",
+   "takenAt": "2026-11-30T01:26:10+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "カフェ・レストラン",
+   "object": "uploads/2026-12-03-nightlife-singers/29eafa3654051d78.mov",
+   "duration": 8.48
+  }
+ ]
+}
