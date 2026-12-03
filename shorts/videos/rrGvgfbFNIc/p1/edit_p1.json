@@ -1,0 +1,774 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "rrGvgfbFNIc-p1",
+ "style": "presets/try.json",
+ "sources": {
+  "c05": {
+   "path": "/dev/shm/tmp-B/cat/rrGvgfbFNIc/clips/05_1-40-50_1-44-00.mp4",
+   "watermark": "prism_live",
+   "t0": 6050.0
+  },
+  "c04": {
+   "path": "/dev/shm/tmp-B/cat/rrGvgfbFNIc/clips/04_1-36-00_1-38-00.mp4",
+   "watermark": "prism_live",
+   "t0": 5760.0
+  },
+  "f_f1d4845d13": {
+   "footage": "f1d4845d13"
+  },
+  "f_fb1e1f5471": {
+   "footage": "fb1e1f5471"
+  },
+  "c2_01": {
+   "path": "/dev/shm/tmp-B/cat/EKTCLeoiQMA/clips/01_0-53-20_0-56-40.mp4",
+   "watermark": "prism_live",
+   "t0": 3200.0
+  },
+  "c01": {
+   "path": "/dev/shm/tmp-B/cat/rrGvgfbFNIc/clips/01_0-38-50_0-40-10.mp4",
+   "watermark": "prism_live",
+   "t0": 2330.0
+  },
+  "c02": {
+   "path": "/dev/shm/tmp-B/cat/rrGvgfbFNIc/clips/02_1-27-00_1-29-10.mp4",
+   "watermark": "prism_live",
+   "t0": 5220.0
+  },
+  "c2_02": {
+   "path": "/dev/shm/tmp-B/cat/EKTCLeoiQMA/clips/02_1-04-20_1-06-40.mp4",
+   "watermark": "prism_live",
+   "t0": 3860.0
+  },
+  "c03": {
+   "path": "/dev/shm/tmp-B/cat/rrGvgfbFNIc/clips/03_1-30-20_1-32-30.mp4",
+   "watermark": "prism_live",
+   "t0": 5420.0
+  },
+  "c06": {
+   "path": "/dev/shm/tmp-B/cat/rrGvgfbFNIc/clips/06_1-50-20_1-55-00.mp4",
+   "watermark": "prism_live",
+   "t0": 6620.0
+  },
+  "c07": {
+   "path": "/dev/shm/tmp-B/cat/rrGvgfbFNIc/clips/07_1-57-00_1-59-40.mp4",
+   "watermark": "prism_live",
+   "t0": 7020.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c05",
+   "in": 405,
+   "out": 451,
+   "row": 0,
+   "note": "写っている物: エサを食べる弟の横で、こっちを見る兄",
+   "event": "子猫2匹がエサを食べる、餌付けの答えの画",
+   "shows": "エサを食べる弟の横で、こっちを見る兄",
+   "scene": {
+    "key": "c:472594338bcc0e65",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "野良猫2匹がエサを食べ、三毛がこちらを見る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c04",
+   "in": 3300,
+   "out": 3346,
+   "row": 0,
+   "note": "写っている物: 並んで1つのエサを食べる子猫2匹",
+   "event": "子猫2匹がエサを食べる、餌付けの答えの画",
+   "shows": "並んで1つのエサを食べる子猫2匹",
+   "scene": {
+    "key": "c:5d5cca8fd70e423a",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "野良の子猫2匹がエサを食べている",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "f_f1d4845d13",
+   "in": 9,
+   "out": 49,
+   "row": 1,
+   "note": "写っている物: 朝焼けで建物が赤く染まる旅先の大通り（あやとが撮った動画）",
+   "shows": "朝焼けで建物が赤く染まる旅先の大通り（あやとが撮った動画）",
+   "kind": "footage",
+   "scene": {
+    "key": "c:7899d5e40ae89cf1",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "海外の旅先の大通りで、海外旅の言葉に合う",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "f_fb1e1f5471",
+   "in": 15,
+   "out": 55,
+   "row": 1,
+   "note": "写っている物: 青空の下の大きな宮殿と観覧車（あやとが撮った動画）",
+   "shows": "青空の下の大きな宮殿と観覧車（あやとが撮った動画）",
+   "kind": "footage",
+   "scene": {
+    "key": "c:93f128d6050f262b",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "海外の宮殿と観覧車で、旅先の景色",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c2_01",
+   "in": 1920,
+   "out": 2002,
+   "row": 2,
+   "note": "写っている物: 笑って話す本人の顔",
+   "event": "動物は好きではないと話す本人の顔（話の中身。0:53:30「動物は好きではない」・0:55:30「猫嫌いの僕が」）",
+   "shows": "笑って話す本人の顔",
+   "scene": {
+    "key": "c:89d920eaa41b2def",
+    "related": false,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": false,
+    "painted": false,
+    "why": "話す顔だけで、動物も猫も写っていない",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c01",
+   "in": 840,
+   "out": 902,
+   "row": 3,
+   "note": "写っている物: 食堂の前の階段にいる子猫",
+   "shows": "食堂の前の階段にいる子猫",
+   "scene": {
+    "key": "c:9ba3de87b00f8cdb",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "店前の階段で出会った子猫",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c02",
+   "in": 300,
+   "out": 363,
+   "row": 3,
+   "note": "写っている物: 階段を駆けてくる子猫",
+   "shows": "階段を駆けてくる子猫",
+   "scene": {
+    "key": "c:2fc38ae84663f21a",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "階段を駆ける子猫が写っている",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c2_02",
+   "in": 1440,
+   "out": 1472,
+   "row": 4,
+   "note": "写っている物: スーパーの棚の前で猫のエサの缶を手に取る",
+   "shows": "スーパーの棚の前で猫のエサの缶を手に取る",
+   "scene": {
+    "key": "c:cfafdaeb7ada8c8b",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "スーパーの棚で猫缶を手に取る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c2_02",
+   "in": 1980,
+   "out": 2011,
+   "row": 4,
+   "note": "写っている物: 猫のエサの袋を手に持つ",
+   "shows": "猫のエサの袋を手に持つ",
+   "scene": {
+    "key": "c:4727e25fffff8fa2",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "店内で猫のエサの袋を持っている",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c03",
+   "in": 120,
+   "out": 191,
+   "row": 5,
+   "note": "写っている物: 手袋の手に持った猫のエサと、階段の先の子猫",
+   "shows": "手袋の手に持った猫のエサと、階段の先の子猫",
+   "scene": {
+    "key": "c:5df76d555e25996e",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "手袋の手でエサを持ち、子猫がいる",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c04",
+   "in": 0,
+   "out": 71,
+   "row": 6,
+   "note": "写っている物: 階段に置いた、蓋が半分ついたままのエサ",
+   "shows": "階段に置いた、蓋が半分ついたままのエサ",
+   "scene": {
+    "key": "c:5c6a4e5edbe94357",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "階段脇に蓋が半端なエサ容器が写る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c03",
+   "in": 600,
+   "out": 675,
+   "row": 7,
+   "note": "写っている物: 手袋の手のエサに、階段を上がってくる子猫",
+   "shows": "手袋の手のエサに、階段を上がってくる子猫",
+   "scene": {
+    "key": "c:05189bdc7623e643",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "手袋の手のエサと階段の子猫。写るのは1匹",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c04",
+   "in": 2310,
+   "out": 2364,
+   "row": 8,
+   "note": "写っている物: 1つのエサに顔を突っ込んで取り合う子猫2匹",
+   "shows": "1つのエサに顔を突っ込んで取り合う子猫2匹",
+   "scene": {
+    "key": "c:c35c17ad0391da3b",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "子猫2匹が1つのエサに顔を寄せて取り合う",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c05",
+   "in": 1020,
+   "out": 1094,
+   "row": 9,
+   "note": "写っている物: エサを食べる兄と、その後ろで待つ弟",
+   "shows": "エサを食べる兄と、その後ろで待つ弟",
+   "scene": {
+    "key": "c:3db68a99fbd4b7ec",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "手前の猫が食べ、奥の猫が後ろから覗く",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c06",
+   "in": 1245,
+   "out": 1278,
+   "row": 10,
+   "note": "写っている物: エサに近づいていく弟",
+   "shows": "エサに近づいていく弟",
+   "scene": {
+    "key": "c:78682258362a29cc",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "階段上の猫がエサの方へ降りて近づく",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c05",
+   "in": 5160,
+   "out": 5228,
+   "row": 11,
+   "note": "写っている物: 1つのエサを顔を寄せて食べる子猫2匹",
+   "shows": "1つのエサを顔を寄せて食べる子猫2匹",
+   "order_ok": "2匹で食べきるまでの画。1:53 の空の器は階段の同じ見た目が続くので、同じ餌やりの途中の 1:43 を当てる（食べきった、の言う出来事の続き）",
+   "scene": {
+    "key": "c:1fa01eee3dce1734",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "2匹が顔を寄せて食べる。完食は見えない",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c06",
+   "in": 7500,
+   "out": 7559,
+   "row": 12,
+   "note": "写っている物: エサから離れて歩いていく子猫",
+   "shows": "エサから離れて歩いていく子猫",
+   "scene": {
+    "key": "c:018b4993c1a99269",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "子猫が階段を歩いて離れていく",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c07",
+   "in": 2910,
+   "out": 2944,
+   "row": 13,
+   "note": "写っている物: 段の上の子猫に、手袋の手を伸ばす",
+   "event": "撫でようと手を伸ばした瞬間（落ちの言葉が指す時刻）",
+   "shows": "段の上の子猫に、手袋の手を伸ばす",
+   "scene": {
+    "key": "c:543eced679a4ce13",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "手袋の手を伸ばし、子猫が離れていく",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c07",
+   "in": 2985,
+   "out": 3019,
+   "row": 13,
+   "note": "写っている物: 伸ばした手から離れて、広場を歩いていく子猫",
+   "event": "子猫が手から逃げていく瞬間",
+   "shows": "伸ばした手から離れて、広場を歩いていく子猫",
+   "scene": {
+    "key": "c:32b7fe30130e94d8",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "広場を歩いて逃げていく子猫",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c06",
+   "in": 3720,
+   "out": 3807,
+   "row": 14,
+   "note": "写っている物: 階段で並んで寝そべる子猫2匹",
+   "shows": "階段で並んで寝そべる子猫2匹",
+   "order_ok": "締めの問いの行（時点を言わない）。2匹がいちばん仲良く写る画",
+   "scene": {
+    "key": "c:d0916757db7fcc28",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "話題の野良猫2匹が階段で並んで休む",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  }
+ ],
+ "title": {
+  "text": "🇲🇰動物嫌いの僕が、\n海外の野良猫に餌付けしてみた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "lines": [
+   {
+    "text": "動物嫌いの僕が、海外の野良猫に餌付けしてみた！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cat-p1-v1/p1/01.wav",
+    "tts_text": "[excited]動物嫌いの僕が、海外の野良猫に餌付けしてみた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "海外を二年無帰国で旅してる僕やねんけど。",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cat-p1-v1/p1/02.wav",
+    "tts_text": "[relaxed]海外を二年、無帰国で旅してる僕やねんけど。",
+    "at": 92
+   },
+   {
+    "text": "動物割と怖くて野良猫と戯れたことないんよ。",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cat-p1-v1/p1/03.wav",
+    "tts_text": "[embarrassed]動物割と怖くて野良猫と戯れたことないんよ。",
+    "at": 172
+   },
+   {
+    "text": "北マケドニアでスープ食べた帰りに偶然会った白黒の子猫2匹がめちゃくちゃかわええ！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cat-p1-v1/p1/04.wav",
+    "tts_text": "[delighted]北マケドニアでスープ食べた帰りに偶然会った白黒の子猫二匹がめちゃくちゃかわええ！",
+    "at": 254,
+    "mood": "up_pop"
+   },
+   {
+    "text": "スーパーで、猫のエサを買ってみた！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cat-p1-v1/p1/05.wav",
+    "tts_text": "[happy]スーパーで、猫のエサを買ってみた！",
+    "at": 379
+   },
+   {
+    "text": "怖いから手袋をして、エサをあげることに。",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cat-p1-v1/p1/06.wav",
+    "tts_text": "[nervous]怖いから手袋をして、エサをあげることに。",
+    "at": 442
+   },
+   {
+    "text": "けど蓋がちゃんと開いてへんくて、食べられへん！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cat-p1-v1/p1/07.wav",
+    "tts_text": "[frustrated]けど蓋がちゃんと開いてへんくて、食べられへん！",
+    "at": 513,
+    "mood": "tense_tilt"
+   },
+   {
+    "text": "エサを狙う2匹に「開けるから、ちょっと待って！」",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cat-p1-v1/p1/08.wav",
+    "tts_text": "[in a hurry tone]エサを狙う二匹に「開けるから、ちょっと待って！」",
+    "at": 584
+   },
+   {
+    "text": "開け直したら、兄弟で取り合い！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cat-p1-v1/p1/09.wav",
+    "tts_text": "[excited]あけなおしたら、兄弟で取り合い！",
+    "at": 659,
+    "mood": "up_pop"
+   },
+   {
+    "text": "兄ばっかり食べて、弟は食べられへん。",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cat-p1-v1/p1/10.wav",
+    "tts_text": "[sympathetic]兄ばっかり食べて、弟は食べられへん。",
+    "at": 713,
+    "mood": "tense_still"
+   },
+   {
+    "text": "弟がんばれ！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cat-p1-v1/p1/11.wav",
+    "tts_text": "[determined]弟がんばれ！",
+    "at": 787
+   },
+   {
+    "text": "2匹で、エサを1個ぜんぶ食べきった！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cat-p1-v1/p1/12.wav",
+    "tts_text": "[surprised]二匹で、エサを一個ぜんぶ食べきった！",
+    "at": 820,
+    "mood": "up_pop"
+   },
+   {
+    "text": "食べ終わったら、そっけなくなっちゃった。",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cat-p1-v1/p1/13.wav",
+    "tts_text": "[disappointed]食べ終わったら、そっけなくなっちゃった。",
+    "at": 888,
+    "mood": "tense_still"
+   },
+   {
+    "text": "最後に撫でようとしたら、逃げられたわ！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cat-p1-v1/p1/14.wav",
+    "tts_text": "[embarrassed]最後に撫でようとしたら、逃げられたわ！",
+    "at": 947,
+    "mood": "tense_tilt"
+   },
+   {
+    "text": "野良猫と仲良くなるコツ、みんな教えて！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/cat-p1-v1/p1/15.wav",
+    "tts_text": "[curious]野良猫と仲良くなるコツ、みんな教えて！",
+    "at": 1015
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/dev/shm/ls/shorts/videos/rrGvgfbFNIc/p1/spec.json",
+  "fps": 30,
+  "frames": 1102,
+  "seconds": 36.733,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 92,
+    "voice_frames": 84,
+    "cuts": [
+     "1:41:03.5+1.53s",
+     "1:37:50.0+1.53s"
+    ],
+    "line": "動物嫌いの僕が、海外の野良猫に餌付けしてみた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 92,
+    "frames": 80,
+    "voice_frames": 72,
+    "cuts": [
+     "f1d4845d13 0.30+1.33s",
+     "fb1e1f5471 0.50+1.33s"
+    ],
+    "line": "海外を二年無帰国で旅してる僕やねんけど。",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 172,
+    "frames": 82,
+    "voice_frames": 74,
+    "cuts": [
+     "EKTCLeoiQMA 0:54:24.0+2.73s"
+    ],
+    "line": "動物割と怖くて野良猫と戯れたことないんよ。",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 254,
+    "frames": 125,
+    "voice_frames": 117,
+    "cuts": [
+     "0:39:18.0+2.07s",
+     "1:27:10.0+2.10s"
+    ],
+    "line": "北マケドニアでスープ食べた帰りに偶然会った白黒の子猫2匹がめちゃくちゃかわええ！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 379,
+    "frames": 63,
+    "voice_frames": 55,
+    "cuts": [
+     "EKTCLeoiQMA 1:05:08.0+1.07s",
+     "EKTCLeoiQMA 1:05:26.0+1.03s"
+    ],
+    "line": "スーパーで、猫のエサを買ってみた！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 442,
+    "frames": 71,
+    "voice_frames": 63,
+    "cuts": [
+     "1:30:24.0+2.37s"
+    ],
+    "line": "怖いから手袋をして、エサをあげることに。",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 513,
+    "frames": 71,
+    "voice_frames": 63,
+    "cuts": [
+     "1:36:00.0+2.37s"
+    ],
+    "line": "けど蓋がちゃんと開いてへんくて、食べられへん！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 584,
+    "frames": 75,
+    "voice_frames": 67,
+    "cuts": [
+     "1:30:40.0+2.50s"
+    ],
+    "line": "エサを狙う2匹に「開けるから、ちょっと待って！」",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 659,
+    "frames": 54,
+    "voice_frames": 46,
+    "cuts": [
+     "1:37:17.0+1.80s"
+    ],
+    "line": "開け直したら、兄弟で取り合い！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 713,
+    "frames": 74,
+    "voice_frames": 66,
+    "cuts": [
+     "1:41:24.0+2.47s"
+    ],
+    "line": "兄ばっかり食べて、弟は食べられへん。",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 787,
+    "frames": 33,
+    "voice_frames": 25,
+    "cuts": [
+     "1:51:01.5+1.10s"
+    ],
+    "line": "弟がんばれ！",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 820,
+    "frames": 68,
+    "voice_frames": 60,
+    "cuts": [
+     "1:43:42.0+2.27s"
+    ],
+    "line": "2匹で、エサを1個ぜんぶ食べきった！",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 888,
+    "frames": 59,
+    "voice_frames": 51,
+    "cuts": [
+     "1:54:30.0+1.97s"
+    ],
+    "line": "食べ終わったら、そっけなくなっちゃった。",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 947,
+    "frames": 68,
+    "voice_frames": 60,
+    "cuts": [
+     "1:58:37.0+1.13s",
+     "1:58:39.5+1.13s"
+    ],
+    "line": "最後に撫でようとしたら、逃げられたわ！",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 1015,
+    "frames": 87,
+    "voice_frames": 64,
+    "cuts": [
+     "1:52:24.0+2.90s"
+    ],
+    "line": "野良猫と仲良くなるコツ、みんな教えて！",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 275,
+   "raw_voice_s": 45.0,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 32.23,
+   "cps_voiced": 8.53,
+   "video_s": 36.73,
+   "cps_video": 7.49
+  }
+ },
+ "bgm": {
+  "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}
