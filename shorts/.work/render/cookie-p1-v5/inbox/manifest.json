@@ -1,0 +1,34 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "render__cookie-p1-v5",
+ "mode": "render",
+ "dest": "render/cookie-p1-v5/inbox",
+ "video": null,
+ "channel": null,
+ "request": "shorts/render/cookie-p1-v5.json",
+ "status": "ok",
+ "stages": {
+  "render": "ok"
+ },
+ "counts": {
+  "files": 1
+ },
+ "bytes": {
+  "plain": 2012,
+  "tar_gz": 1181,
+  "encrypted": 1184
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1184,
+   "sha256": "619cf2fd9325d77fc5c03f0b8e03a0093f30f0c940045b169a832d3383f5ab47"
+  }
+ ],
+ "hmac_sha256": "9c8249608d01f1c925769b50170e3d539086e4ca70bed1dff6e7efdf85305957",
+ "pubkey_sha256": "d3c94590e706783c59d874889516971c888ca36c9603a33ece400ad1f460426a",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": null,
+ "created_at": "2026-12-03T12:54:58+00:00",
+ "nonce": "e7f814fed5c43a51768b92cf"
+}
