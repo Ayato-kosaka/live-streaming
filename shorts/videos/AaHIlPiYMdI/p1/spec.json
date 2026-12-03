@@ -194,7 +194,7 @@
    "kind": "出来事",
    "turn": "o",
    "orig_voice": "",
-   "visual": "話しかけられた瞬間（相手の顔は写さない・ぼかす）",
+   "visual": "話しかけられた瞬間（顔はぼかさない。F-109）",
    "telop": "",
    "mood": "plain",
    "src": [
@@ -221,7 +221,7 @@
    "kind": "説明",
    "turn": "c",
    "orig_voice": "",
-   "visual": "お兄さんと並ぶ（顔はぼかす）",
+   "visual": "お兄さんと並ぶ（顔はぼかさない。F-109）",
    "telop": "",
    "mood": "plain",
    "src": [
