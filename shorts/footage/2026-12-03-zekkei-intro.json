@@ -1,0 +1,24 @@
+{
+ "format": "card-import-footage/1",
+ "batch": "2026-12-03-zekkei-intro",
+ "bucket": "live-streaming-d3cac-shorts-preview",
+ "prefix": "uploads/2026-12-03-zekkei-intro/",
+ "keepDays": 30,
+ "counts": {
+  "photo": 0,
+  "video": 1
+ },
+ "items": [
+  {
+   "n": 0,
+   "kind": "video",
+   "sha": "bc705b5c730147538b14df121e47bc9f8e8d7825b1a3f808e3f9804fe3700e8d",
+   "takenAt": "2025-06-04T19:58:44+03:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "夜の街・人・猫",
+   "object": "uploads/2026-12-03-zekkei-intro/bc705b5c73014753.mov",
+   "duration": 6.85
+  }
+ ]
+}
