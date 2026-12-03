@@ -1,0 +1,34 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "render__footage-k2k-v",
+ "mode": "render",
+ "dest": "render/footage-k2k-v/inbox",
+ "video": null,
+ "channel": null,
+ "request": "shorts/render/footage-k2k-v.json",
+ "status": "ok",
+ "stages": {
+  "render": "ok"
+ },
+ "counts": {
+  "files": 1
+ },
+ "bytes": {
+  "plain": 23782,
+  "tar_gz": 9044,
+  "encrypted": 9056
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 9056,
+   "sha256": "ee155bb53dd214b6df0c3536903b2c615d9ed71c72c376b568549b7af3140435"
+  }
+ ],
+ "hmac_sha256": "132665c0a04b7b934cb0dca99677e482906ca5c21d6f4289860e1b68b390fbbf",
+ "pubkey_sha256": "bbca7f093084c0a6041d6faf14eba1e25daa96ff2cc247e2f1bcb1aebe8168dd",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": null,
+ "created_at": "2026-12-03T11:11:52+00:00",
+ "nonce": "b04ec13e0acf27938868ad47"
+}
