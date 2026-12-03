@@ -5,37 +5,63 @@
  "dest": "h-MRAFyj3Yc/clips",
  "video": "h-MRAFyj3Yc",
  "channel": null,
- "request": "shorts/requests/clips-h-MRAFyj3Yc-k2k1203b-p1.json",
- "status": "failed",
+ "request": "shorts/requests/clips-h-MRAFyj3Yc-k2k1203A-p1.json",
+ "status": "ok",
  "stages": {
-  "download": "failed"
+  "download": "ok",
+  "meta": "ok",
+  "clips": "ok",
+  "sheets": "ok"
  },
  "counts": {
-  "sheets": 0,
+  "sheets": 2,
   "caption_segments": 0,
   "transcript_segments": 0,
   "cuts": 0,
-  "clips": 0,
-  "clips_ok": 0,
-  "clip_seconds": 0,
+  "clips": 1,
+  "clips_ok": 1,
+  "clip_seconds": 120.0,
   "channel_entries": 0,
-  "files": 2
+  "files": 11
  },
  "bytes": {
-  "plain": 1226,
-  "tar_gz": 1096,
-  "encrypted": 1104
+  "plain": 55472187,
+  "tar_gz": 55364755,
+  "encrypted": 55364768
  },
  "encrypted_files": [
   {
-   "name": "payload.enc",
-   "bytes": 1104,
-   "sha256": "dcb1ee3d98170022f670329f0ec025fd8ce407b3e26e211ab3992e567a3fa5e7"
+   "name": "payload.enc.000",
+   "bytes": 47185920,
+   "sha256": "d3044cbb3973daa261334f9d5d9d2f5b58e34b47b4bbdd609b59ab67c6dce943"
+  },
+  {
+   "name": "payload.enc.001",
+   "bytes": 8178848,
+   "sha256": "522fdaaf1fb206f342931bf1c832d85bfe7c7ee38bff7c3b610362479aa2dd50"
   }
  ],
- "hmac_sha256": "7085f8a6024d7f37940c2acce53fefb9925d4598ef337097436470788dfdc0b3",
+ "hmac_sha256": "60a0dc1cfe8b5da5f88b42502027adfaed482659cc7a3e4d9e7dc7d506d5a026",
  "pubkey_sha256": "bbca7f093084c0a6041d6faf14eba1e25daa96ff2cc247e2f1bcb1aebe8168dd",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
- "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47104306002",
- "created_at": "2026-12-03T15:13:03+00:00"
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47136519103",
+ "created_at": "2026-12-03T15:55:53+00:00",
+ "sheets": {
+  "key_file": "sheets.key.enc",
+  "encrypted_files": [
+   {
+    "name": "sheets.enc",
+    "bytes": 875984,
+    "sha256": "7d745f81312a05bc828a8feeb1437d23d233deaf02e9c975cc9fd2f4871686d1"
+   }
+  ],
+  "hmac_sha256": "321058a8cf088900065e9ea4f675fe25f1c7225fa4423c59afc2073b27de092b",
+  "files": 6,
+  "sheets": 2,
+  "bytes": {
+   "plain": 925013,
+   "tar_gz": 875983,
+   "encrypted": 875984
+  }
+ }
 }
