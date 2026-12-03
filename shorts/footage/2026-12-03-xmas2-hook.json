@@ -1,0 +1,35 @@
+{
+ "format": "card-import-footage/1",
+ "batch": "2026-12-03-xmas2-hook",
+ "bucket": "live-streaming-d3cac-shorts-preview",
+ "prefix": "uploads/2026-12-03-xmas2-hook/",
+ "keepDays": 30,
+ "counts": {
+  "photo": 0,
+  "video": 2
+ },
+ "items": [
+  {
+   "n": 0,
+   "kind": "video",
+   "sha": "c37bee4bf0d7163af651413feb6b1e9f68ced71d684c734ec2689b9436ffc84e",
+   "takenAt": "2026-11-29T17:12:57+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "イルミネーション",
+   "object": "uploads/2026-12-03-xmas2-hook/c37bee4bf0d7163a.mov",
+   "duration": 4.76
+  },
+  {
+   "n": 1,
+   "kind": "video",
+   "sha": "a85d83f9d1bfff759cc15067fe41f21c368a81348393298a9e18bcdedd038e80",
+   "takenAt": "2026-11-29T17:17:48+02:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "クリスマスマーケット・屋台・市場",
+   "object": "uploads/2026-12-03-xmas2-hook/a85d83f9d1bfff75.mov",
+   "duration": 2.95
+  }
+ ]
+}
