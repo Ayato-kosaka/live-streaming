@@ -1,0 +1,24 @@
+{
+ "format": "card-import-footage/1",
+ "batch": "2026-12-03-zekkei-tide",
+ "bucket": "live-streaming-d3cac-shorts-preview",
+ "prefix": "uploads/2026-12-03-zekkei-tide/",
+ "keepDays": 30,
+ "counts": {
+  "photo": 0,
+  "video": 1
+ },
+ "items": [
+  {
+   "n": 0,
+   "kind": "video",
+   "sha": "48573bb5945ec1f4ebf072cb5757ffd8ee262bf5c69a74c7d2ec17e9be3c8d66",
+   "takenAt": "2025-05-10T19:28:17+03:00",
+   "w": 1080,
+   "h": 1920,
+   "what": "海・川・湖",
+   "object": "uploads/2026-12-03-zekkei-tide/48573bb5945ec1f4.mov",
+   "duration": 7.55
+  }
+ ]
+}
