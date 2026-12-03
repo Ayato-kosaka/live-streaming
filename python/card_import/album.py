@@ -9,7 +9,13 @@
 | --- | --- | --- |
 | 一覧 | リンクの頁の `AF_initDataCallback({key: 'ds:1'…})` の JSON | 1枚ごとの画の URL・元の縦横・撮った時刻（UTC の ms）・その土地の時差（ms）・動画の印 |
 | 写真 | 画の URL に `=d` | **元の画素・EXIF の撮った時刻と時差・機種が残る。** `=s0` や `=w…-h…` は EXIF を落とす（タグ13個 → 2個） |
-| 動画 | 画の URL に `=dv` | 元の mov / mp4（撮った時刻の札つき） |
+| 動画 | 画の URL に `=dv` | Google が作り直した mov / mp4（撮った時刻の札つき）。**元のファイルではない**（入れ物の札が「Google」・ビットレートは元の 1/3〜1/4）。縦横と長さは元のまま |
+
+**上げてすぐの動画は、`=dv` が縮小版で返る**（2026-12-03 に測った）。12/02 12:39 UTC に足された50本を
+20分後に落としたら 44本が 320×568 だった。同じ動画を翌日落とすと、一覧の縦横どおり 1080×1920 で返る。
+Google がまだ作り直し終えていないので、落とした動画の縦横を一覧の縦横と比べ、短い辺が半分に届かなければ
+`=m37`（1080p の作り直し）を試し、それでも小さければ**回ごと断る**（縮小版を素材にしない。時間をおいて落とし直す）。
+半分より上の違い（一覧 1080×1920 に 720×1280 が返る、など）は、Google がそれしか持っていないので受ける。
 
 **位置（GPS）は、どの落としかたでも来ない。** 持ち主の設定（リンクで共有したものから位置を隠す）が
 効いているため。カードは位置を使わない（2章で落とす）ので困らない。撮った日は EXIF の時刻と時差で決まる。
@@ -123,9 +129,42 @@ def span(items: list[Item]) -> tuple[str, str]:
     return ((days[0] - timedelta(days=1)).isoformat(), (days[-1] + timedelta(days=1)).isoformat())
 
 
+# 一覧の縦横に対して、落とした動画の短い辺がこれより小さければ縮小版（まだ作り直し中）とみる
+SMALL = 0.5
+# 縮小版のときに試す、作り直しの指定（1080p）
+FALLBACK = ("=m37",)
+
+
+def video_size(path: Path) -> tuple[int, int] | None:
+    """ffprobe で縦横（回転を反映）。測れなければ None（そのときは比べない）。"""
+    import subprocess
+    try:
+        r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-print_format", "json",
+                            "-show_streams", str(path)], capture_output=True, text=True, timeout=120)
+        v = (json.loads(r.stdout or "{}").get("streams") or [{}])[0]
+    except (OSError, subprocess.SubprocessError, json.JSONDecodeError, IndexError):
+        return None
+    w, h = int(v.get("width") or 0), int(v.get("height") or 0)
+    rot = 0
+    for sd in v.get("side_data_list") or []:
+        if "rotation" in sd:
+            rot = int(sd["rotation"])
+    rot = int((v.get("tags") or {}).get("rotate", rot) or 0)
+    if abs(rot) % 180 == 90:
+        w, h = h, w
+    return (w, h) if w and h else None
+
+
+def too_small(got: tuple[int, int] | None, it: Item) -> bool:
+    return bool(got) and min(got) < SMALL * min(it.w, it.h)
+
+
 def download(items: list[Item], dest: Path, get: Callable[[str, int], tuple[bytes, str]],
-             log=print) -> list[dict]:
+             log=print, probe: Callable[[Path], tuple[int, int] | None] = video_size) -> list[dict]:
     """1枚ずつ落とす。`get(url, 上限) -> (中身, content-type)`。写真は `p/`、動画は `v/` に置く。
+
+    動画は `probe(path) -> (w, h)` で縦横を測り、一覧の縦横の半分に届かない縮小版なら `FALLBACK` を試し、
+    それでも小さければ断る（上げてすぐの動画は Google がまだ作り直していない）。
 
     返すのは `{n, video, path, ctype, bytes}`。**URL は返さない。**
     """
@@ -141,6 +180,25 @@ def download(items: list[Item], dest: Path, get: Callable[[str, int], tuple[byte
             raise AlbumError(f"{it.n}番目が{'動画' if it.video else '写真'}として返らない（{ctype or '?'}）")
         path = dest / ("v" if it.video else "p") / f"{it.n:04d}{EXT.get(ctype, '.bin')}"
         path.write_bytes(body)
+        if it.video and too_small(got := probe(path), it):
+            for alt in FALLBACK:
+                try:
+                    b2, c2 = get(it.base + alt, cap)
+                except AlbumError:
+                    continue
+                c2 = (c2 or "").split(";")[0].strip().lower()
+                if not c2.startswith("video/"):
+                    continue
+                p2 = path.with_name(f"{it.n:04d}{EXT.get(c2, '.bin')}")
+                path.unlink()
+                p2.write_bytes(b2)
+                path, body, ctype, got = p2, b2, c2, probe(p2)
+                if not too_small(got, it):
+                    break
+            if too_small(got, it):
+                path.unlink(missing_ok=True)
+                raise AlbumError(f"{it.n}番目の動画が縮小版でしか返らない（{got[0]}×{got[1]}・一覧は {it.w}×{it.h}）。"
+                                 "Google がまだ作り直している。時間をおいて落とし直す")
         out.append({"n": it.n, "video": it.video, "path": path, "ctype": ctype, "bytes": len(body)})
         if i % 20 == 0:
             log(f"  落とした {i}/{len(items)}")
