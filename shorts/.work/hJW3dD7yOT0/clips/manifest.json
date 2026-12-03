@@ -5,7 +5,7 @@
  "dest": "hJW3dD7yOT0/clips",
  "video": "hJW3dD7yOT0",
  "channel": null,
- "request": "shorts/requests/clips-hJW3dD7yOT0-k2k1203-p1.json",
+ "request": "shorts/requests/clips-hJW3dD7yOT0-k2k1203b-p1.json",
  "status": "failed",
  "stages": {
   "download": "failed"
@@ -22,20 +22,20 @@
   "files": 2
  },
  "bytes": {
-  "plain": 1257,
-  "tar_gz": 1103,
+  "plain": 1258,
+  "tar_gz": 1090,
   "encrypted": 1104
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
    "bytes": 1104,
-   "sha256": "5c446d08bf9e11f4fcd9ea1832d60b5eac577963ce04f8cbaf12e60798f8f039"
+   "sha256": "db4851969dd1f1ebd4942d5d515116c38b06fd269b69b46b464e24da57ecd5e9"
   }
  ],
- "hmac_sha256": "a8340c1836ebd6576e22db8acf5804665936244af970db14701f790a54f3cffc",
+ "hmac_sha256": "06ad814d95cda05661b902f73ea321eb6298a6452a3e4ba46f6617eb4cb3ad7d",
  "pubkey_sha256": "bbca7f093084c0a6041d6faf14eba1e25daa96ff2cc247e2f1bcb1aebe8168dd",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
- "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47093448495",
- "created_at": "2026-12-03T11:30:47+00:00"
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47104306002",
+ "created_at": "2026-12-03T15:09:20+00:00"
 }
