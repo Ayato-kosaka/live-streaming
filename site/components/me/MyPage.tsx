@@ -184,7 +184,7 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
         <section className="panel paper wr-panel">
           <h2>着せ替え</h2>
           <p className="wr-lead">えらんだ絵で、島と配信に出ます。</p>
-          <Wardrobe shelf={shelf} />
+          <Wardrobe shelf={shelf} stage />
         </section>
       )}
 
