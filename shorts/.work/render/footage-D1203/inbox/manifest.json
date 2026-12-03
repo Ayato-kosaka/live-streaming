@@ -14,21 +14,21 @@
   "files": 1
  },
  "bytes": {
-  "plain": 4972,
-  "tar_gz": 2252,
-  "encrypted": 2256
+  "plain": 2992,
+  "tar_gz": 1539,
+  "encrypted": 1552
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 2256,
-   "sha256": "c02bb87cb11af4890fdee1ac271f470d694695e63a7dad30c2ddd9858355cabf"
+   "bytes": 1552,
+   "sha256": "ad98b7e933c832d5b93db7d5fc87a7adda98b2a00bebf2cb250e16262ba215e3"
   }
  ],
- "hmac_sha256": "b14e8a11399609c5e828f915eee2b662cd2db5f9391bf27aec2ab39428b02168",
+ "hmac_sha256": "510811a87dd01b13d6cef868279f7dc8ca61719c79285129db88b383b9383e4f",
  "pubkey_sha256": "fae858efb34b59c3efc37a61a164abb79424852b6f3c46cdd67792ddcde74118",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
  "run": null,
- "created_at": "2026-12-03T11:51:53+00:00",
- "nonce": "c67865219080a774a6fe370f"
+ "created_at": "2026-12-03T12:06:54+00:00",
+ "nonce": "c6ca924393c7db13b6f6af40"
 }
