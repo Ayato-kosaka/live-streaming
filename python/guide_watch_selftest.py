@@ -428,6 +428,40 @@ e = floor_of(floor_html("other/city"), key="xx/test")
 ok("drawn", "ほかの街の描いた絵を入れた札 → 落ちる", any("描いた絵ではない" in x for x in e), True)
 
 
+# ---------------------------------------------------------------- 5d. 小さな町（人口10万人未満・出どころつき。docs/adr/0046）
+
+print("[5d] 小さな町は見たいものの下限を求めない。黙ってゆるめない")
+POP = {"n": 25031, "src": "https://example.com/pop", "seen": "2026-12-04"}
+
+
+def town_table(pop) -> dict:
+    c = {"name": "x"}
+    if pop is not None:
+        c["pop"] = pop
+    return {"countries": {"xx": {"cities": {"test": c}}}}
+
+
+def small_floor(pop, **kw) -> list[str]:
+    art, _ = gw.parse(f'<html><body><article class="gb"><p>道が広い。</p>{floor_html("xx/test", **kw)}</article></body></html>')
+    r = gw.Report("xx/test")
+    gw.check_floor(art, "xx/test", r, small=gw.gbc.small_town(town_table(pop), "xx/test") is not None)
+    return r.errors
+
+
+ok("floor", "小さな町（人口25,031・出どころつき）で、見たいもの18は通る", small_floor(POP, see=18), [])
+ok("floor", "対照: 同じ面で pop を外すと、見たいものの下限で落ちる", any("見たいもの" in x for x in small_floor(None, see=18)), True)
+ok("floor", "pop が10万以上なら小さな町ではない → 落ちる", any("見たいもの" in x for x in small_floor({**POP, "n": 100000}, see=18)), True)
+ok("floor", "出どころの無い pop は小さな町と読まない → 落ちる", any("見たいもの" in x for x in small_floor({"n": 25031, "seen": "2026-12-04"}, see=18)), True)
+ok("floor", "見た日の無い pop も小さな町と読まない → 落ちる", any("見たいもの" in x for x in small_floor({"n": 25031, "src": "https://example.com/p"}, see=18)), True)
+for k, low in (("do", 7), ("eat", 22)):
+    ok("floor", f"小さな町でも{gw.FLOOR_NAME[k]}の下限は守る（{low}で落ちる）",
+       any(gw.FLOOR_NAME[k] in x and "下限" in x for x in small_floor(POP, **{k: low})), True)
+ok("drawn", "小さな町でも、やりたいことの札が借りた写真なら落ちる", any("描いた絵ではない" in x for x in small_floor(POP, see=18, photo=frozenset({3}))), True)
+ok("-", "本物の街の表: シワは小さな町・ソフィア・スコピエ・ブカレストは違う",
+   [gw.gbc.small_town(gw.gf.load_table(ROOT / "python/data/guide/cities.json"), k) is not None
+    for k in ("egypt/siwa", "bulgaria/sofia", "north-macedonia/skopje", "romania/bucharest")], [True, False, False, False])
+
+
 # ---------------------------------------------------------------- 5c. 手で組んだ街（ソフィア）を入口から回す（2026-11-24）
 
 print("[5c] 手で組んだ街（ソフィア）の材料を、見張りの入口から読む")

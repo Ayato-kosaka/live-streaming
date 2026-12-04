@@ -21,6 +21,7 @@
 ## 合格の条件
 
 1. **数**（`python3 python/guide_book_check.py <国>/<街>` の表）: やりたいこと **8**・見たいもの **22以上**（日帰りを含む）・食べたいもの **23以上**・買いたいもの **9以上**・店 **9以上**
+   - 小さな町（0章。人口10万人未満・出どころつきの `pop` を `cities.json` に）は見たいもの・店の下限を求めない。当たった出どころを PR 本文に並べる
 2. やりたいことは8つとも `photo.drawn: "do"`（札は全部描いた絵。写真と混ぜない）で、`art_order.json` の `do` に同じ鍵で8行
 3. 次が全部 **0**（2 は「数えるものが無い」で、合格ではない）:
    `python3 python/guide_book_build.py build <国>/<街> --check`・`python3 python/guide_book_check.py <国>/<街>`・
