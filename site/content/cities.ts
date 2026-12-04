@@ -52,13 +52,12 @@ export const CITIES: CityRow[] = [
   { country: "albania", slug: "tirana", name: "ティラナ" },
   /* 行った街（2026-04-19〜04-28・05-10〜05-23）。運営が本番の390幅と確かめ表（`.claude/skills/city-guide/review.md`）で見て、2026-11-23 に公開前の印を外した */
   { country: "armenia", slug: "yerevan", name: "エレバン" },
-  /* 行った街（2025-05-09〜05-14）。骨組みを先に置き、行った担当が facts から肉付けする。
-     運営が確かめ表（`.claude/skills/city-guide/review.md`）で見てから印を外す */
-  { country: "egypt", slug: "siwa", name: "シワ・オアシス", draft: true },
+  /* 行った街（2025-05-09〜05-14）。運営が本番の390幅と確かめ表（`.claude/skills/city-guide/review.md`）で見て公開した（2026-12-05 に公開前の印を外した） */
+  { country: "egypt", slug: "siwa", name: "シワ・オアシス" },
   /* 行く前の街（移る日は未定）。国の面はまだ無い（`travel.ts` の `CITY_ONLY`）。2026-12-05 に公開前の印を外した（運営が本番の390幅・型の数・見張りを見て） */
   { country: "croatia", slug: "dubrovnik", name: "ドゥブロヴニク" },
   /* 行った街（2025-04-24〜05-21 のうちカイロ・ルクソール）。ガイドは書かず記事だけ（入口の面。#1534・ADR 0045）。
-     公開の記事が1本以上になってから、運営が本番を見て印を外す */
+     2026-12-05 に公開前の印を外した（運営が本番の390幅・記事を見て） */
   { country: "egypt", slug: "cairo", name: "カイロ", entry: true },
   { country: "egypt", slug: "luxor", name: "ルクソール", entry: true },
 ];
