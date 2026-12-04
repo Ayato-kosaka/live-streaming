@@ -295,23 +295,10 @@
     "name": "アブ・シュルーフ",
     "local": "Abu Shuruf",
     "dir": "s",
-    "x": 0.5,
+    "x": 0.4,
     "y": 1.0,
     "lat": 29.182889,
     "lon": 25.743379,
-    "source": [
-     "https://en.wikivoyage.org/wiki/Siwa"
-    ]
-   },
-   {
-    "id": "zeitun",
-    "name": "ザイトゥーン村",
-    "local": "Zaytoun",
-    "dir": "se",
-    "x": 1.0,
-    "y": 1.0,
-    "lat": 29.176042,
-    "lon": 25.733301,
     "source": [
      "https://en.wikivoyage.org/wiki/Siwa"
     ]
