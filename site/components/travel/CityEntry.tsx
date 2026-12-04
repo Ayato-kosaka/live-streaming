@@ -53,7 +53,11 @@ export default function CityEntry({ country, city }: { country: string; city: st
       />
       <PageHead mark={<Flag slug={country} size={30} />} title={e.city.name} lead={`${e.countryName}。${period}に居ました。`} />
 
-      {e.cover && <Figure p={e.cover} sizes="(min-width: 940px) 900px, 100vw" eager className="ta-cover" />}
+      {e.cover && (
+        <div style={{ marginBottom: "var(--sp-5)" }}>
+          <Figure p={e.cover} sizes="(min-width: 940px) 900px, 100vw" eager className="ta-cover" />
+        </div>
+      )}
 
       <Panel>
         <h2>{e.city.name}の記事</h2>

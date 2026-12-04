@@ -88,7 +88,7 @@ function EntryCard({ city }: { city: TravelCity }) {
       )}
       <span className="tg-city-b">
         <b>{city.name}</b>
-        <span>{e.articles.slice(0, 3).map((a) => a.title).join("・")}</span>
+        <span>{e.articles[0]?.note}</span>
         <em>
           {e.articles.length}本の記事
           <Icon name="right" size={14} />
