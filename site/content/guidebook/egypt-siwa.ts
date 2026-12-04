@@ -373,8 +373,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
    "tip": "",
    "route": "",
    "see": [
-    "birwahed",
-    "dunes"
+    "birwahed"
    ],
    "src": [
     {
@@ -415,7 +414,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
    "tip": "",
    "route": "",
    "see": [
-    "dunes"
+    "birwahed"
    ],
    "src": [
     {
@@ -1162,77 +1161,6 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     "line": "中心から11km"
    },
    {
-    "id": "dunes",
-    "name": "大砂海（砂丘）",
-    "local": {
-     "text": "بحر الرمال",
-     "lang": "ar",
-     "roman": "Bahr er-Raml"
-    },
-    "rank": 1,
-    "pic": {
-     "src": "/guide/egypt/siwa/photos/dunes-in-siwa-oasis-copy-01-d8298bf8-960.webp",
-     "small": "/guide/egypt/siwa/photos/dunes-in-siwa-oasis-copy-01-d8298bf8-500.webp",
-     "w": 960,
-     "h": 469,
-     "alt": "なめらかな稜線の砂丘",
-     "kind": "photo",
-     "credit": {
-      "by": "Nahedmahmoud",
-      "lic": "CC BY-SA 4.0",
-      "page": "https://commons.wikimedia.org/wiki/File:DUNES_IN_SIWA_OASIS_copy_01.jpg"
-     }
-    },
-    "body": "シワの東に広がるグレート・サンド・シーの砂丘の海。砂丘のあいだに、冷たい泉と温泉、貝の化石の出る「化石の海」が隠れている。",
-    "facts": [
-     {
-      "label": "行きかた",
-      "text": "町から車で10分ほどで砂漠。入るには警察の許可が要るので、ツアーか案内の人と行く。砂漠の入口で砂漠専門の運転手に代わる"
-     },
-     {
-      "label": "コツ",
-      "text": "自分の四輪駆動で入るのはすすめられていない"
-     }
-    ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Great+Sand+Sea+Siwa+Siwa+Oasis&hl=ja",
-    "todo": [
-     "safari",
-     "camp"
-    ],
-    "src": [
-     {
-      "name": "Siwawi「Travel with Siwawi」（行程の例）",
-      "url": "https://www.siwawi.com/en/services",
-      "seen": "2026-12-04"
-     },
-     {
-      "name": "Wikipedia「Great Sand Sea」",
-      "url": "https://en.wikipedia.org/wiki/Great_Sand_Sea",
-      "seen": "2026-12-04"
-     },
-     {
-      "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
-      "url": "https://www.arukikata.co.jp/tokuhain/361271/",
-      "seen": "2026-12-04"
-     },
-     {
-      "name": "Siwawi「Frequently Asked Questions」",
-      "url": "https://www.siwawi.com/en/faqs",
-      "seen": "2026-12-04"
-     },
-     {
-      "name": "Wikipedia（アラビア語）「واحة سيوة」",
-      "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
-      "seen": "2026-12-04"
-     },
-     {
-      "name": "Wikimedia Commons（ファイルのページ）",
-      "url": "https://commons.wikimedia.org/wiki/File:DUNES_IN_SIWA_OASIS_copy_01.jpg",
-      "seen": "2026-12-04"
-     }
-    ]
-   },
-   {
     "id": "shuruf",
     "name": "アブ・シュルーフ",
     "local": {
@@ -1329,68 +1257,6 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     "line": "中心から21km"
    },
    {
-    "id": "maraqi",
-    "name": "マラキ（西の小さなオアシス）",
-    "local": {
-     "text": "المراقي",
-     "lang": "ar",
-     "roman": "El-Maraqi"
-    },
-    "rank": 3,
-    "pic": {
-     "src": "/guide/egypt/siwa/photos/siwamaraqibutte-b5a13d39-960.webp",
-     "small": "/guide/egypt/siwa/photos/siwamaraqibutte-b5a13d39-500.webp",
-     "w": 800,
-     "h": 530,
-     "alt": "平らな頂の岩山が塩の池の向こうに立つマラキ",
-     "kind": "photo",
-     "credit": {
-      "by": "Roland Unger",
-      "lic": "CC BY-SA 3.0",
-      "page": "https://commons.wikimedia.org/wiki/File:SiwaMaraqiButte.jpg"
-     }
-    },
-    "body": "町の西30〜35kmにある小さなオアシスで、岩の墓と神殿の跡が点々とある。畑は肥えているが、取り囲む湖の水はとても塩辛い。人類の足跡の化石も見つかっている。",
-    "facts": [
-     {
-      "label": "注意",
-      "text": "リビアの国境に近く、軍に見学を止められることがある。リビア国境地帯は外務省が渡航中止勧告（レベル3）。シワのオアシスはレベル1"
-     },
-     {
-      "label": "行きかた",
-      "text": "車と案内の人（4WDは1日5,000ポンド。マラキもアブ・シュルーフも行ける）"
-     }
-    ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=El+Maraqi+Siwa+Siwa+Oasis&hl=ja",
-    "src": [
-     {
-      "name": "Wikivoyage「Siwa」",
-      "url": "https://en.wikivoyage.org/wiki/Siwa",
-      "seen": "2026-12-04"
-     },
-     {
-      "name": "外務省 海外安全ホームページ（エジプトの危険情報。2026年9月11日更新）",
-      "url": "https://www.anzen.mofa.go.jp/info/pchazardspecificinfo_2026T082.html",
-      "seen": "2026-12-04"
-     },
-     {
-      "name": "Siwawi「Prices」（2026年10月25日更新）",
-      "url": "https://www.siwawi.com/en/prices",
-      "seen": "2026-12-04"
-     },
-     {
-      "name": "Wikipedia（アラビア語）「واحة سيوة」",
-      "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
-      "seen": "2026-12-04"
-     },
-     {
-      "name": "Wikimedia Commons（ファイルのページ）",
-      "url": "https://commons.wikimedia.org/wiki/File:SiwaMaraqiButte.jpg",
-      "seen": "2026-12-04"
-     }
-    ]
-   },
-   {
     "id": "museum",
     "name": "シワの歴史の小さな博物館",
     "rank": 3,
@@ -1409,54 +1275,6 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
      "lon": 25.519767
     },
     "area": "shali"
-   },
-   {
-    "id": "bilad",
-    "name": "ビラド・エル・ルーム（岩の墓と神殿の跡）",
-    "local": {
-     "text": "بلاد الروم",
-     "lang": "ar",
-     "roman": "Bilad er-Rum"
-    },
-    "rank": 3,
-    "pic": {
-     "src": "/guide/egypt/siwa/photos/siwabiladtombs-4265d36b-960.webp",
-     "small": "/guide/egypt/siwa/photos/siwabiladtombs-4265d36b-500.webp",
-     "w": 800,
-     "h": 530,
-     "alt": "岩山の斜面に掘られた、ビラド・エル・ルームの墓",
-     "kind": "photo",
-     "credit": {
-      "by": "Roland Unger",
-      "lic": "CC BY-SA 3.0",
-      "page": "https://commons.wikimedia.org/wiki/File:SiwaBiladTombs.jpg"
-     }
-    },
-    "body": "町の西30kmにある、岩の墓がたくさんあり、ドーリア式の神殿が崩れて残る場所。アレクサンドロス大王の墓だと言われることがあるが、そうではない。",
-    "facts": [
-     {
-      "label": "注意",
-      "text": "リビア国境に近く、軍に見学を止められることがある"
-     }
-    ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bilad+er-Rum+Siwa+Siwa+Oasis&hl=ja",
-    "src": [
-     {
-      "name": "Wikivoyage「Siwa」",
-      "url": "https://en.wikivoyage.org/wiki/Siwa",
-      "seen": "2026-12-04"
-     },
-     {
-      "name": "Wikipedia（アラビア語）「واحة سيوة」",
-      "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
-      "seen": "2026-12-04"
-     },
-     {
-      "name": "Wikimedia Commons（ファイルのページ）",
-      "url": "https://commons.wikimedia.org/wiki/File:SiwaBiladTombs.jpg",
-      "seen": "2026-12-04"
-     }
-    ]
    },
    {
     "id": "market",
@@ -1581,7 +1399,14 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     "maps": "https://www.google.com/maps/search/?api=1&query=El+Zeitun+Siwa+Siwa+Oasis&hl=ja",
     "km": 21
    }
-  ]
+  ],
+  "map": {
+   "mid": "1n3y_iko5y210opY8A87hrx_Dzaf8HxY",
+   "title": "シワ・オアシス｜見たいもの",
+   "ll": "29.2063,25.5309",
+   "z": 14,
+   "pins": 15
+  }
  },
  "eat": {
   "kinds": [
@@ -2513,7 +2338,14 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     "roman": "Cleopatra's Spring shops",
     "km": 3.1
    }
-  ]
+  ],
+  "map": {
+   "mid": "1l7ZqqCOlznLj0-9AItgsCODZbr2iucw",
+   "title": "シワ・オアシス｜食べたいもの",
+   "ll": "29.2006,25.5347",
+   "z": 13,
+   "pins": 5
+  }
  },
  "buy": {
   "items": [
@@ -2858,7 +2690,14 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     "km": 3.1,
     "went": false
    }
-  ]
+  ],
+  "map": {
+   "mid": "13Blz1qXGnIh8bE4gVdI-ccE8ARWpg2Q",
+   "title": "シワ・オアシス｜買いたいもの",
+   "ll": "29.1990,25.5342",
+   "z": 13,
+   "pins": 2
+  }
  },
  "videos": {
   "streams": {
@@ -3565,6 +3404,6 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-04",
  "updated": "2026-12-05",
- "hash": "0b410874b42f9183"
+ "hash": "b8b2489e550cde8b"
 }
 /* END GUIDE */;
