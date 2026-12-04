@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Figure } from "@/components/travel/article/Article";
-import { jpRange } from "@/components/travel/article/scene";
+import { jpDate } from "@/components/travel/article/scene";
 import Flag from "@/components/ui/Flag";
 import Icon from "@/components/ui/Icon";
 import { Panel, StreamCard } from "@/components/ui/Bits";
 import Fold from "@/components/ui/Fold";
 import { PageHead } from "@/components/ui/PageHead";
 import PageShell from "@/components/ui/PageShell";
-import { streamsOfCity } from "@/content/cityStreams";
 import { travelCityCrumbs, travelCityShare, travelPage } from "@/content/travel";
 import { entryOf } from "@/content/travel/entry";
 import { JsonLd, abs } from "@/lib/jsonld";
@@ -33,14 +32,23 @@ export function entryMetadata(country: string, slug: string): Metadata {
   });
 }
 
+/** 「2025年4月24日〜29日」。同じ日なら1日だけ、同じ月なら後ろの月を省く、月がちがえば「〜5月2日」 */
+function spanJa(from: string, to: string, sameYear = false): string {
+  const head = (d: string) => (sameYear ? jpDate(d).replace(/^\d+年/, "") : jpDate(d));
+  if (from === to) return head(from);
+  const [y1, m1] = from.split("-").map(Number);
+  const [y2, m2, d2] = to.split("-").map(Number);
+  return `${head(from)}〜${y1 !== y2 ? `${y2}年` : ""}${y1 === y2 && m1 === m2 ? "" : `${m2}月`}${d2}日`;
+}
+
 /** 配信は先の数本だけ並べ、残りは畳む（多い街で面が長くならないように） */
 const STREAMS_SHOWN = 6;
 
 export default function CityEntry({ country, city }: { country: string; city: string }) {
   const e = entryOf(country, city);
   const place = travelPage(country);
-  const streams = streamsOfCity(country, e.city.name);
-  const period = e.stays.map((s) => (s.to ? jpRange(s.from, s.to) : `${s.from.replaceAll("-", "/")}から`)).join("・");
+  const streams = e.streams;
+  const period = e.spans.map((s, i) => spanJa(s.from, s.to, i > 0 && e.spans[i - 1].to.slice(0, 4) === s.from.slice(0, 4))).join("・");
   return (
     <PageShell crumbs={travelCityCrumbs(country, city)}>
       <JsonLd
@@ -51,7 +59,7 @@ export default function CityEntry({ country, city }: { country: string; city: st
           itemListElement: e.articles.map((a, i) => ({ "@type": "ListItem", position: i + 1, name: a.title, url: abs(a.href) })),
         }}
       />
-      <PageHead mark={<Flag slug={country} size={30} />} title={e.city.name} lead={`${e.countryName}。${period}に居ました。`} />
+      <PageHead mark={<Flag slug={country} size={30} />} title={e.city.name} lead={period ? `${e.countryName}。${period}（配信${streams.length}本）` : e.countryName} />
 
       {e.cover && (
         <div style={{ marginBottom: "var(--sp-5)" }}>
