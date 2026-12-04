@@ -780,14 +780,9 @@ jobs:
         run: |
           set -euo pipefail
           printf '%s' "$GUIDE" | grep -Eq '^[a-z-]+/[a-z-]+$' || { echo "::error::guide は <国>/<街>（小文字と - だけ）: $GUIDE"; exit 2; }
-          # 材料（guidebook.json）が在るか、手で組んだ街（`guide_watch.HAND`。街の名前はここに書かない）
-          if [ -f "python/data/guide/$GUIDE/guidebook.json" ]; then
-            echo "HAND=0" >> "$GITHUB_ENV"
-          elif python3 -c 'import sys; sys.path.insert(0,"python"); import guide_watch; sys.exit(0 if sys.argv[1] in guide_watch.HAND else 1)' "$GUIDE"; then
-            echo "HAND=1" >> "$GITHUB_ENV"
-          else
-            echo "::error::材料が無い（guidebook.json も HAND も無い）: $GUIDE"; exit 2
-          fi
+          # 入力の決まりは `guide_run.py kind`（book=材料が在る / hand=`guide_watch.HAND` / articles=記事の台本だけ。街の名前はここに書かない）
+          kind="$(python3 python/guide_run.py kind "$GUIDE")" || { echo "::error::材料が無い（guidebook.json・HAND・記事の台本のどれも無い）: $GUIDE"; exit 2; }
+          echo "KIND=$kind" >> "$GITHUB_ENV"
           [[ "$PR" =~ ^[0-9]+$ ]] || { echo "::error::pr は PR の番号だけ: $PR"; exit 2; }
           case "$GITHUB_REF_NAME" in master|main) echo "::error::master には積み戻さない。PR の枝で押す（--ref <枝>）"; exit 2;; esac
           head="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" -q 'select(.state=="open") | .head.ref')"
@@ -813,19 +808,26 @@ jobs:
 
       # 置いてある写真は取り直さない（道具がそうしている）。2回目からは、足した写真のぶんだけ待つ
       - name: 1. 写真を取る（--gentle）
-        run: python3 python/guide_run.py run --rows "$ROWS" --name "写真（guide_photos --gentle）" -- python3 python/guide_photos.py --gentle "$GUIDE"
+        run: |
+          if [ "$KIND" = articles ]; then
+            python3 python/guide_run.py row "写真（guide_photos --gentle）" skip --why "記事だけの街（写真の取り込み先が無い）" --rows "$ROWS"
+          else
+            python3 python/guide_run.py run --rows "$ROWS" --name "写真（guide_photos --gentle）" -- python3 python/guide_photos.py --gentle "$GUIDE"
+          fi
 
       - name: 2. 材料から焼く
         run: |
           set -uo pipefail
           d="python/data/guide/$GUIDE"
           R=(python3 python/guide_run.py run --rows "$ROWS")
-          if [ "${HAND:-0}" = 1 ]; then
-            # 手で組んだ街は骨組みの材料（guidebook.json）が無い。材料から焼く3段は回さず、行った箱が組み立てと facts に合うかを見る
+          if [ "$KIND" != book ]; then
+            # guidebook.json が無い街（手で組んだ街・記事だけの街）は、材料から焼く3段を回さない。手で組んだ街は行った箱が組み立てと facts に合うかを見る
             for n in "材料（guide_book_build build）" "面の中身（guidebook_bake）" "マイマップの CSV（guide_book_check --mymaps）"; do
-              python3 python/guide_run.py row "$n" skip --why "手で組んだ街（HAND）は材料の guidebook.json が無い" --rows "$ROWS"
+              python3 python/guide_run.py row "$n" skip --why "guidebook.json が無い（$KIND）" --rows "$ROWS"
             done
-            "${R[@]}" --name "行った箱（guidebook_went --check）" -- python3 python/guidebook_went.py "$GUIDE" --check
+            if [ "$KIND" = hand ]; then
+              "${R[@]}" --name "行った箱（guidebook_went --check）" -- python3 python/guidebook_went.py "$GUIDE" --check
+            fi
           else
             if [ -f "$d/book.py" ]; then
               "${R[@]}" --name "材料（guide_book_build build）" -- python3 python/guide_book_build.py build "$GUIDE"
@@ -833,7 +835,7 @@ jobs:
             "${R[@]}" --name "面の中身（guidebook_bake）" -- python3 python/guidebook_bake.py "$GUIDE"
           fi
           # 記事の台本は、街の台本の1段下の JSON のうち `streams` と `h1` を持つもの（`guide_article.script_path`）
-          arts="$(python3 -c 'import json,pathlib,sys; print(" ".join(sorted(p.stem for p in pathlib.Path(sys.argv[1]).glob("*.json") if isinstance(d:=json.loads(p.read_text()), dict) and "streams" in d and "h1" in d)))' "$d")"
+          arts="$(python3 -c 'import sys; sys.path.insert(0,"python"); import guide_run; print(" ".join(guide_run.articles(sys.argv[1])))' "$GUIDE")"
           echo "$arts" > /tmp/guide/arts.txt
           if [ -n "$arts" ]; then
             "${R[@]}" --name "記事を焼く（$(echo $arts | wc -w)本）" -- \
@@ -841,7 +843,7 @@ jobs:
           else
             python3 python/guide_run.py row "記事を焼く" skip --why "記事の台本が無い（行く前の街）" --rows "$ROWS"
           fi
-          if [ "${HAND:-0}" != 1 ]; then
+          if [ "$KIND" = book ]; then
             "${R[@]}" --name "マイマップの CSV（guide_book_check --mymaps）" -- python3 python/guide_book_check.py "$GUIDE" --mymaps
           fi
 
@@ -898,7 +900,11 @@ jobs:
             "${R[@]}" --name "記事の面（guide_article --dist）" -- \
               bash -c 'rc=0; for a in $1; do python3 python/guide_article.py "$0/$a" --check --dist site/.next-ci || rc=$?; done; exit $rc' "$GUIDE" "$arts"
           fi
-          "${R[@]}" --name "地図と表紙の 240px（guide_thumb）" -- python3 python/guide_thumb.py "$GUIDE" --out /tmp/guide-shots/thumb240.png
+          if [ -f "site/public/guide/$GUIDE/manifest.json" ]; then
+            "${R[@]}" --name "地図と表紙の 240px（guide_thumb）" -- python3 python/guide_thumb.py "$GUIDE" --out /tmp/guide-shots/thumb240.png
+          else
+            python3 python/guide_run.py row "地図と表紙の 240px（guide_thumb）" skip --why "絵の manifest が無い（記事だけの街）" --rows "$ROWS"
+          fi
 
       - name: 撮った絵を置く（artifact guide-shots）
         if: ${{ always() }}

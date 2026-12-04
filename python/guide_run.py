@@ -184,6 +184,36 @@ def upsert(gh, pr: int, body: str) -> str:
     return "posted"
 
 
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def articles(key: str, root: Path = ROOT) -> list[str]:
+    """街の置き場にある記事の台本（`streams` と `h1` を持つ JSON）の名前。`guide_article.script_path` と同じ見つけかた"""
+    out = []
+    for p in sorted((root / "python/data/guide" / key).glob("*.json")):
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if isinstance(d, dict) and "streams" in d and "h1" in d:
+            out.append(p.stem)
+    return out
+
+
+def kind(key: str, root: Path = ROOT, hand: set[str] | None = None) -> str:
+    """入力の決まり。`book`（guidebook.json が在る）・`hand`（`guide_watch.HAND` に在る手で組んだ街）・
+    `articles`（記事の台本だけの街）・`none`（どれでもない。止める）。材料から焼く段は `book` のときだけ"""
+    if (root / "python/data/guide" / key / "guidebook.json").is_file():
+        return "book"
+    if hand is None:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import guide_watch
+        hand = set(guide_watch.HAND)
+    if key in hand:
+        return "hand"
+    return "articles" if articles(key, root) else "none"
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -197,6 +227,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("log", nargs="?", type=Path)
     r.add_argument("--rows", type=Path, required=True)
     r.add_argument("--why", default="", help="落ちた所の欄（skip の理由など）。ログより先に使う")
+    k = sub.add_parser("kind", help="入力の種類を1語で出す（book / hand / articles。どれでもなければ none で 2）")
+    k.add_argument("guide")
     p = sub.add_parser("report")
     p.add_argument("--rows", type=Path, required=True)
     p.add_argument("--pr", type=int, required=True)
@@ -213,6 +245,10 @@ def main(argv: list[str] | None = None) -> int:
             ap.error("run は -- のあとにコマンドが要る")
         run(a.rows, a.name, cmd)
         return 0
+    if a.cmd == "kind":
+        k = kind(a.guide)
+        print(k)
+        return 2 if k == "none" else 0
     if a.cmd == "row":
         if a.why:
             with a.rows.open("a", encoding="utf-8") as f:
