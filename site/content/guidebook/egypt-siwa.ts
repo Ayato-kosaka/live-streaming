@@ -272,7 +272,18 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
      "url": "https://www.mota.gov.eg/media/5a2ja2iu/ticket-english-5-11-2024-1.pdf",
      "seen": "2026-12-04"
     }
-   ]
+   ],
+   "went": {
+    "date": "2025-05-10",
+    "scene": {
+     "v": "b0j3eqiK4jY",
+     "t": 965,
+     "date": "2025-05-10"
+    },
+    "story": [
+     "アモン神殿は、入れませんでした。ただ、そこから神殿もオアシスも見えて、綺麗でした。"
+    ]
+   }
   },
   {
    "id": "cleopatra",
@@ -303,7 +314,18 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
      "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
      "seen": "2026-12-04"
     }
-   ]
+   ],
+   "went": {
+    "date": "2025-05-09",
+    "scene": {
+     "v": "jX6NIopOoLY",
+     "t": 2340,
+     "date": "2025-05-09"
+    },
+    "story": [
+     "クレオパトラの泉は、見に行ったけれど入りませんでした。電波が悪くて何も見られず、とんぼ帰りした日もあります。着いたのに、入るのをやめた日もありました。"
+    ]
+   }
   },
   {
    "id": "fatnas",
@@ -334,7 +356,19 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
    "eat": [
     "siwatea",
     "juice"
-   ]
+   ],
+   "went": {
+    "date": "2025-05-10",
+    "scene": {
+     "v": "x6s9FF_lNlI",
+     "t": 1690,
+     "date": "2025-05-10"
+    },
+    "story": [
+     "夕日の席は、水辺に決めました。川は少し臭かったけれど、この場所がとても気に入りました。"
+    ],
+    "say": "ちょ、感動してきた。"
+   }
   },
   {
    "id": "saltpool",
@@ -360,7 +394,22 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
      "url": "https://www.arukikata.co.jp/tokuhain/361271/",
      "seen": "2026-12-04"
     }
-   ]
+   ],
+   "went": {
+    "date": "2025-05-10",
+    "scene": {
+     "v": "dRodwhG8esg",
+     "t": 455,
+     "date": "2025-05-10"
+    },
+    "story": [
+     "道の両側が塩で、雪のように真っ白でした。入ってみると、めちゃくちゃ浮きます。ただ、はしごが無くて出入りは難しく、湖の中では電波が消えました。"
+    ],
+    "more": {
+     "href": "/travel/egypt/siwa/lake",
+     "title": "シワの塩湖に入ってきた【2025年5月】"
+    }
+   }
   },
   {
    "id": "safari",
@@ -430,7 +479,18 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
    ],
    "eat": [
     "siwatea"
-   ]
+   ],
+   "went": {
+    "date": "2025-05-11",
+    "scene": {
+     "v": "cisSYeOGDUE",
+     "t": 700,
+     "date": "2025-05-11"
+    },
+    "story": [
+     "砂漠の星は見えましたが、思っていた教科書のような星空ではなく、月が明るかったです。"
+    ]
+   }
   },
   {
    "id": "dates",
@@ -466,7 +526,18 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     "dates",
     "stuffeddates",
     "datecake"
-   ]
+   ],
+   "went": {
+    "date": "2025-05-11",
+    "scene": {
+     "v": "DldXnHtl2RI",
+     "t": 95,
+     "date": "2025-05-13"
+    },
+    "story": [
+     "生のデーツを初めて見ました。ツヤツヤに光っていて、めちゃくちゃ甘かったです。店先のデーツは、全部ゴリゴリ洗ってから食べました。"
+    ]
+   }
   }
  ],
  "see": {
@@ -605,6 +676,17 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-04"
      }
     ],
+    "went": {
+     "date": "2025-05-10",
+     "scene": {
+      "v": "b0j3eqiK4jY",
+      "t": 965,
+      "date": "2025-05-10"
+     },
+     "story": [
+      "アモン神殿は、入れませんでした。ただ、そこから神殿もオアシスも見えて、綺麗でした。"
+     ]
+    },
     "geo": {
      "lat": 29.205136,
      "lon": 25.543406
@@ -746,6 +828,17 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-04"
      }
     ],
+    "went": {
+     "date": "2025-05-09",
+     "scene": {
+      "v": "jX6NIopOoLY",
+      "t": 2340,
+      "date": "2025-05-09"
+     },
+     "story": [
+      "クレオパトラの泉は、見に行ったけれど入りませんでした。電波が悪くて何も見られず、とんぼ帰りした日もあります。着いたのに、入るのをやめた日もありました。"
+     ]
+    },
     "geo": {
      "lat": 29.196957,
      "lon": 25.550101
@@ -816,6 +909,17 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-04"
      }
     ],
+    "went": {
+     "date": "2025-05-10",
+     "scene": {
+      "v": "cisSYeOGDUE",
+      "t": 390,
+      "date": "2025-05-11"
+     },
+     "story": [
+      "ファントムアイランドは、座る場所や飲み物が多くて、マンゴーの飲み物も美味しかったです。夕日の席は、水辺に決めました。"
+     ]
+    },
     "geo": {
      "lat": 29.192554,
      "lon": 25.479378
@@ -885,6 +989,22 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-04"
      }
     ],
+    "went": {
+     "date": "2025-05-10",
+     "scene": {
+      "v": "dRodwhG8esg",
+      "t": 455,
+      "date": "2025-05-10"
+     },
+     "story": [
+      "道の両側が塩で、雪のように真っ白でした。入ってみると、めちゃくちゃ浮きます。ただ、はしごが無くて出入りは難しく、湖の中では電波が消えました。"
+     ],
+     "more": {
+      "href": "/travel/egypt/siwa/lake",
+      "title": "シワの塩湖に入ってきた【2025年5月】"
+     },
+     "say": "はしごないプール。入ったが最後登るの超大変"
+    },
     "geo": {
      "lat": 29.203957,
      "lon": 25.614722
@@ -1257,6 +1377,164 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     "line": "中心から21km"
    },
    {
+    "id": "maraqi",
+    "name": "マラキ（西の小さなオアシス）",
+    "local": {
+     "text": "المراقي",
+     "lang": "ar",
+     "roman": "El-Maraqi"
+    },
+    "rank": 3,
+    "pic": {
+     "src": "/guide/egypt/siwa/photos/siwamaraqibutte-b5a13d39-960.webp",
+     "small": "/guide/egypt/siwa/photos/siwamaraqibutte-b5a13d39-500.webp",
+     "w": 800,
+     "h": 530,
+     "alt": "平らな頂の岩山が塩の池の向こうに立つマラキ",
+     "kind": "photo",
+     "credit": {
+      "by": "Roland Unger",
+      "lic": "CC BY-SA 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:SiwaMaraqiButte.jpg"
+     }
+    },
+    "body": "町の西30〜35kmにある小さなオアシスで、岩の墓と神殿の跡が点々とある。畑は肥えているが、取り囲む湖の水はとても塩辛い。人類の足跡の化石も見つかっている。",
+    "facts": [
+     {
+      "label": "注意",
+      "text": "リビアの国境に近く、軍に見学を止められることがある。リビア国境地帯は外務省が渡航中止勧告（レベル3）。シワのオアシスはレベル1"
+     },
+     {
+      "label": "行きかた",
+      "text": "車と案内の人（4WDは1日5,000ポンド。マラキもアブ・シュルーフも行ける）"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=El+Maraqi+Siwa+Siwa+Oasis&hl=ja",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "外務省 海外安全ホームページ（エジプトの危険情報。2026年9月11日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pchazardspecificinfo_2026T082.html",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Siwawi「Prices」（2026年10月25日更新）",
+      "url": "https://www.siwawi.com/en/prices",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikipedia（アラビア語）「واحة سيوة」",
+      "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:SiwaMaraqiButte.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "geo": {
+     "lat": 29.238,
+     "lon": 25.325
+    },
+    "line": "中心から19km"
+   },
+   {
+    "id": "bilad",
+    "name": "ビラド・エル・ルーム（岩の墓と神殿の跡）",
+    "local": {
+     "text": "بلاد الروم",
+     "lang": "ar",
+     "roman": "Bilad er-Rum"
+    },
+    "rank": 3,
+    "pic": {
+     "src": "/guide/egypt/siwa/photos/siwabiladtombs-4265d36b-960.webp",
+     "small": "/guide/egypt/siwa/photos/siwabiladtombs-4265d36b-500.webp",
+     "w": 800,
+     "h": 530,
+     "alt": "岩山の斜面に掘られた、ビラド・エル・ルームの墓",
+     "kind": "photo",
+     "credit": {
+      "by": "Roland Unger",
+      "lic": "CC BY-SA 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:SiwaBiladTombs.jpg"
+     }
+    },
+    "body": "町の西30kmにある、岩の墓がたくさんあり、ドーリア式の神殿が崩れて残る場所。アレクサンドロス大王の墓だと言われることがあるが、そうではない。",
+    "facts": [
+     {
+      "label": "注意",
+      "text": "リビア国境に近く、軍に見学を止められることがある"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bilad+er-Rum+Siwa+Siwa+Oasis&hl=ja",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikipedia（アラビア語）「واحة سيوة」",
+      "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:SiwaBiladTombs.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "geo": {
+     "lat": 29.2284,
+     "lon": 25.407
+    },
+    "line": "中心から11km"
+   },
+   {
+    "id": "duheiba",
+    "name": "アイン・ドゥヘイバ（西の村の墓）",
+    "rank": 3,
+    "pic": {
+     "src": "/guide/egypt/siwa/photos/siwaduheibaviewsouthwest-15d2b7da-960.webp",
+     "small": "/guide/egypt/siwa/photos/siwaduheibaviewsouthwest-15d2b7da-500.webp",
+     "w": 960,
+     "h": 640,
+     "alt": "岩山の上から見渡すドゥヘイバの眺め",
+     "kind": "photo",
+     "credit": {
+      "by": "Roland Unger",
+      "lic": "CC BY-SA 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:SiwaDuheibaViewSouthWest.jpg"
+     }
+    },
+    "body": "町の西25kmの村で、ギリシャ・ローマ時代の墓がある。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ain+Duheiba+Siwa+Siwa+Oasis&hl=ja",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:SiwaDuheibaViewSouthWest.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "geo": {
+     "lat": 29.2336,
+     "lon": 25.4384
+    },
+    "line": "中心から8.6km"
+   },
+   {
     "id": "museum",
     "name": "シワの歴史の小さな博物館",
     "rank": 3,
@@ -1398,6 +1676,27 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     "what": "",
     "maps": "https://www.google.com/maps/search/?api=1&query=El+Zeitun+Siwa+Siwa+Oasis&hl=ja",
     "km": 21
+   },
+   {
+    "id": "maraqi",
+    "name": "マラキ",
+    "what": "",
+    "maps": "https://www.google.com/maps/search/?api=1&query=El+Maraqi+Siwa+Siwa+Oasis&hl=ja",
+    "km": 19
+   },
+   {
+    "id": "bilad",
+    "name": "ビラド・エル・ルーム",
+    "what": "",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bilad+er-Rum+Siwa+Siwa+Oasis&hl=ja",
+    "km": 11
+   },
+   {
+    "id": "duheiba",
+    "name": "アイン・ドゥヘイバ",
+    "what": "",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ain+Duheiba+Siwa+Siwa+Oasis&hl=ja",
+    "km": 8.6
    }
   ],
   "map": {
@@ -1581,7 +1880,18 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "url": "https://en.wikivoyage.org/wiki/Siwa",
       "seen": "2026-12-04"
      }
-    ]
+    ],
+    "went": {
+     "date": "2025-05-13",
+     "scene": {
+      "v": "DldXnHtl2RI",
+      "t": 1410,
+      "date": "2025-05-13"
+     },
+     "story": [
+      "大好きなパン「フェターメシャレット」を買いました。パイ生地をぎゅっと練り込み、油たっぷりで窯で焼く、甘くないおかずパンです。"
+     ]
+    }
    },
    {
     "id": "eish",
@@ -1838,7 +2148,18 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
       "seen": "2026-12-04"
      }
-    ]
+    ],
+    "went": {
+     "date": "2025-05-11",
+     "scene": {
+      "v": "DldXnHtl2RI",
+      "t": 95,
+      "date": "2025-05-13"
+     },
+     "story": [
+      "生のデーツを初めて見ました。ツヤツヤに光っていて、めちゃくちゃ甘かったです。1kgで75円ほど、500gなら50円ほどでした。"
+     ]
+    }
    },
    {
     "id": "stuffeddates",
@@ -1934,7 +2255,18 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
       "seen": "2026-12-04"
      }
-    ]
+    ],
+    "went": {
+     "date": "2025-05-11",
+     "scene": {
+      "v": "cisSYeOGDUE",
+      "t": 840,
+      "date": "2025-05-11"
+     },
+     "story": [
+      "瓶入りのオリーブは、あまり美味しくなくて、トルコのほうが美味しいと感じました。蓋が壊れていて、傾けると中の液体が全部出てきます。"
+     ]
+    }
    },
    {
     "id": "konafa",
@@ -2191,7 +2523,18 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
       "seen": "2026-12-04"
      }
-    ]
+    ],
+    "went": {
+     "date": "2025-05-10",
+     "scene": {
+      "v": "x6s9FF_lNlI",
+      "t": 1805,
+      "date": "2025-05-10"
+     },
+     "story": [
+      "デーツの生搾りジュースと、マンゴージュースを飲みました。マンゴージュースには、砂糖を入れてもらいました。"
+     ]
+    }
    },
    {
     "id": "sahlab",
@@ -2376,7 +2719,18 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
       "seen": "2026-12-04"
      }
-    ]
+    ],
+    "went": {
+     "date": "2025-05-11",
+     "scene": {
+      "v": "cisSYeOGDUE",
+      "t": 555,
+      "date": "2025-05-11"
+     },
+     "story": [
+      "デーツは、1kgで75円ほど。500gなら50円ほどでした。"
+     ]
+    }
    },
    {
     "id": "stuffeddates",
@@ -2433,7 +2787,18 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
       "seen": "2026-12-04"
      }
-    ]
+    ],
+    "went": {
+     "date": "2025-05-11",
+     "scene": {
+      "v": "cisSYeOGDUE",
+      "t": 640,
+      "date": "2025-05-11"
+     },
+     "story": [
+      "瓶入りのオリーブは、300円ほどで買いました。100粒ほど入っていて、3日では食べきれません。蓋が壊れていて、傾けると中の液体が全部出てきます。"
+     ]
+    }
    },
    {
     "id": "oliveoil",
@@ -2780,7 +3145,18 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "url": "https://www.siwawi.com/en/prices",
       "seen": "2026-12-04"
      }
-    ]
+    ],
+    "went": {
+     "date": "2025-05-09",
+     "scene": {
+      "v": "jX6NIopOoLY",
+      "t": 270,
+      "date": "2025-05-09"
+     },
+     "story": [
+      "カイロから深夜にバスに乗って、朝に着く予定が遅延を重ねて、約12時間かかりました。夜行バスは地元の人で満席で、首が取れそうになりながら寝たり起きたりでした。"
+     ]
+    }
    },
    {
     "id": "transit",
@@ -2830,7 +3206,18 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "url": "https://www.siwawi.com/en/prices",
       "seen": "2026-12-04"
      }
-    ]
+    ],
+    "went": {
+     "date": "2025-05-11",
+     "scene": {
+      "v": "cisSYeOGDUE",
+      "t": 195,
+      "date": "2025-05-11"
+     },
+     "story": [
+      "車を持つ人は珍しいらしく、移動はバイクかトゥクトゥクの人が多いです。宿から大きなオアシスまでは、徒歩1時間ぐらい。夜に歩いて行くと、帰りに犬が鳴き出して怖かったです。"
+     ]
+    }
    },
    {
     "id": "pay",
@@ -3404,6 +3791,6 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-04",
  "updated": "2026-12-05",
- "hash": "b8b2489e550cde8b"
+ "hash": "ff986e2fddfeec65"
 }
 /* END GUIDE */;
