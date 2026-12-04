@@ -3739,6 +3739,61 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "-Zw_89-eL2Q",
         "title": "🇷🇴ルーマニアついたし、湖みにいこか！",
         "date": "2026-11-22"
+      },
+      {
+        "videoId": "43BT1vLo_ZA",
+        "title": "🇷🇴ルーマニアついたし、ちょい街アルコか",
+        "date": "2026-11-23"
+      },
+      {
+        "videoId": "vXYYLJy1Uyc",
+        "title": "🇷🇴ルーマニアで風邪引きました",
+        "date": "2026-11-24"
+      },
+      {
+        "videoId": "YLda-SgcF6k",
+        "title": "🇷🇴ルーマニアで光溢れる本谷さんにいきたい！",
+        "date": "2026-11-25"
+      },
+      {
+        "videoId": "oMPiUcccEJs",
+        "title": "🇷🇴ルーマニアでクッキング配信の準備しよか",
+        "date": "2026-11-26"
+      },
+      {
+        "videoId": "9znUNPkikBQ",
+        "title": "🇷🇴ルーマニアでクスクスつくります",
+        "date": "2026-11-27"
+      },
+      {
+        "videoId": "Al2BOIKF7Ns",
+        "title": "🇷🇴ルーマニアで月末配信や！！今月も楽しすぎた！",
+        "date": "2026-11-28"
+      },
+      {
+        "videoId": "AaHIlPiYMdI",
+        "title": "🇷🇴ルーマニアでタップタップ結果発表&クリスマスマーケット観に行くぞい！",
+        "date": "2026-11-29"
+      },
+      {
+        "videoId": "Cp7W06SyDnU",
+        "title": "🇷🇴ルーマニアだスタバでもいって企画会議しよか",
+        "date": "2026-11-30"
+      },
+      {
+        "videoId": "MozFyJWAoBs",
+        "title": "🇷🇴ルーマニアの建国記念日なので、軍事博物館行きます&アジアスーパー",
+        "date": "2026-12-01"
+      },
+      {
+        "videoId": "sM7InNg3vA0",
+        "title": "🇷🇴ルーマニアですき焼き作って友達にカッコつけたい",
+        "date": "2026-12-02"
+      },
+      {
+        "videoId": "PVvrm5ddR3M",
+        "title": "🇷🇴ルーマニアで現地民にカレー作って感動させたい",
+        "date": "2026-12-03"
       }
     ]
   }

@@ -65,6 +65,7 @@ class OpenClip:
         self.model.eval()
         tok = open_clip.get_tokenizer(model)
         self.name = f"openclip:{model}:{pretrained}"
+        self.arch = model
         with torch.no_grad():
             self.cats = list(CATEGORIES)
             rows = []
@@ -87,6 +88,27 @@ class OpenClip:
             al = (AES_SCALE * v @ self.aes.T)[0].tolist()
         probs = dict(zip(self.cats, softmax(logits)))
         return v[0].tolist(), probs, softmax(al)[0]
+
+    def zero_shot(self, vec, table: dict[str, list[str]]) -> dict[str, float]:
+        """埋め込み（`analyze` の1つ目）を、`table` の文と比べた確からしさ。ショートの素材の目録（`footage.py`）が使う。"""
+        import open_clip  # type: ignore
+
+        torch = self.torch
+        key = tuple(table)
+        cache = self.__dict__.setdefault("_zs", {})
+        if key not in cache:
+            tok = open_clip.get_tokenizer(self.arch)
+            with torch.no_grad():
+                rows = []
+                for k in table:
+                    t = self.model.encode_text(tok(table[k]))
+                    t = t / t.norm(dim=-1, keepdim=True)
+                    m = t.mean(dim=0)
+                    rows.append(m / m.norm())
+                cache[key] = torch.stack(rows)
+        v = torch.tensor([vec])
+        logits = (100.0 * v @ cache[key].T)[0].tolist()
+        return dict(zip(table, softmax(logits)))
 
 
 def load(spec: str | None):

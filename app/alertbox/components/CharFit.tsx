@@ -11,23 +11,28 @@
  *   それでも四角からははみ出さない
  * - 置いた中身の矩形は `data-char="content"` の印で読める（重なりを数える道具が使う）
  * - 絵そのものは今までどおり `<Image>` で出す（名簿の当たり・動画の待ちの試験がこれを数える）
+ * - **読めなかった絵（403/404・電波切れ）は出さない**（壊れた絵や空の枠を配信に出さない）。`onError` で知らせて、
+ *   何を出し直すかは親が決める（名簿を読み直す。`charRefetch.ts`）。読めなかったことは覚えない（次に開いたらまた読む）
  */
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Image } from "react-native";
 
 type Box = { x: number; y: number; w: number; h: number };
 type Fit = { natW: number; natH: number; box: Box };
+/** 読めなかった（許しの有る無しどちらでも読めない）。測れない（null）とは別。**覚えない** */
+const BROKEN = "broken" as const;
+type Measured = Fit | null | typeof BROKEN;
 
 const cache = new Map<string, Fit | null>();
-const pending = new Map<string, Promise<Fit | null>>();
+const pending = new Map<string, Promise<Measured>>();
 
 /** 絵を読んで、中身の外接矩形（0〜1 の割合）を測る */
-function measure(url: string): Promise<Fit | null> {
+function measure(url: string): Promise<Measured> {
   const hit = cache.get(url);
   if (hit !== undefined) return Promise.resolve(hit);
   const p0 = pending.get(url);
   if (p0) return p0;
-  const p = new Promise<Fit | null>((resolve) => {
+  const p = new Promise<Measured>((resolve) => {
     if (typeof document === "undefined") return resolve(null);
     const img = new window.Image();
     // よそ（Firebase Storage）の絵でも、許されていれば画素を読める
@@ -84,8 +89,9 @@ function measure(url: string): Promise<Fit | null> {
         resolve(fit);
       };
       plain.onerror = () => {
-        cache.set(url, null);
-        resolve(null);
+        /* 読めない（着替えで消えた URL の 403/404・電波切れ）。**覚えない**: 一度こけた URL を
+           ずっと「測れない絵」として外枠で出すと、それは壊れた絵の枠になる */
+        resolve(BROKEN);
       };
       plain.src = url;
     };
@@ -116,36 +122,52 @@ type Props = {
   height: number;
   /** 置いた中身の高さ（px）を知らせる。測れなかったら null */
   onContent?: (h: number | null) => void;
+  /** 絵が読めなかった。その URL は出さない（何を出し直すかは親が決める） */
+  onError?: (url: string) => void;
 };
 
 /** 測っている途中は undefined、測れなかった（読めない・画面が無い）ときは null */
-const initial = (url: string): Fit | null | undefined =>
+const initial = (url: string): Measured | undefined =>
   cache.has(url) ? cache.get(url) : typeof document === "undefined" ? null : undefined;
 
-export const CharFit: React.FC<Props> = ({ url, width, height, onContent }) => {
-  const [fit, setFit] = useState<Fit | null | undefined>(() => initial(url));
+export const CharFit: React.FC<Props> = ({ url, width, height, onContent, onError }) => {
+  const [fit, setFit] = useState<Measured | undefined>(() => initial(url));
+  /* 読めなかったことを知らせるのは URL ごとに1回（測るほうと `<Image>` の両方が気づいても1回） */
+  const told = useRef<string | null>(null);
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
+  const fail = useCallback(() => {
+    if (told.current === url) return;
+    told.current = url;
+    onErrorRef.current?.(url);
+  }, [url]);
   useEffect(() => {
     let alive = true;
     setFit(initial(url));
     measure(url).then((f) => {
-      if (alive) setFit(f);
+      if (!alive) return;
+      setFit(f);
+      if (f === BROKEN) fail();
     });
     return () => {
       alive = false;
     };
-  }, [url]);
-  const contentH = fit && width > 0 && height > 0 ? fitContent(fit, width, height).content.height : null;
+  }, [url, fail]);
+  const contentH = fit && fit !== BROKEN && width > 0 && height > 0 ? fitContent(fit, width, height).content.height : null;
   useEffect(() => {
     onContent?.(contentH);
     // 高さが変わったときだけ知らせる
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [contentH]);
+  // 読めなかった絵は出さない（壊れた絵の枠を配信に出さない）
+  if (fit === BROKEN) return null;
   // 面の大きさがまだ分からない（画面の外で描いている）ときは、今までどおり箱いっぱいに収める
   if (width <= 0 || height <= 0) {
     return (
       <Image
         source={{ uri: url }}
         resizeMode="contain"
+        onError={fail}
         style={{ position: "absolute", left: 0, top: 0, width: "100%", height: "100%" }}
       />
     );
@@ -161,6 +183,7 @@ export const CharFit: React.FC<Props> = ({ url, width, height, onContent }) => {
       <Image
         source={{ uri: url }}
         resizeMode={fit ? "stretch" : "contain"}
+        onError={fail}
         style={{ position: "absolute", ...at.img }}
       />
       <div data-char="content" aria-hidden style={{ position: "absolute", ...at.content, pointerEvents: "none" }} />

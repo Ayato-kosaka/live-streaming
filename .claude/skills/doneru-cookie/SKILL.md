@@ -143,8 +143,10 @@ bash .claude/skills/doneru-cookie/wait_challenge.sh <上の出力ファイル>  
    WHERE donated_at >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 10 DAY) GROUP BY d ORDER BY d
    ```
 3. `投げ銭の台帳を入れ直す`（`tips_after_doneru.yml`）が `workflow_run` で後に続いたかを見る。
-   **台帳は直近7日しか引き直さない**（`island_tips.py` の `DEFAULT_DAYS`）。
-   7日より前にこぼれた投げ銭のカードは、これでは戻らない
+   **あちらは直近7日しか引き直さない**（`island_tips.py` の `DEFAULT_DAYS`）ので、
+   **止まっていた日数＋2日を `days` に入れて、まず `dry_run` のまま押し、件数を見てから
+   `dry_run=false` で押す**（`days` は 1〜60。同じ投げ銭は二重に書かない）。
+   読むのはログの件数（`入れる / 直すもの`）だけ
 4. `ingest-down` の issue を閉じる。書くのは「何をしたか」と `_dt` の**形**（長さ 33）だけ
 
 ## 5. 本人確認とあやと
