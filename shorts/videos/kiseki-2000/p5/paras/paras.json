@@ -36,26 +36,26 @@
     ]
    },
    "src": {
-    "path": "<work>/ingest/hJW3dD7yOT0/clips/01_0-37-42_0-39-42.mp4",
-    "t": 28.5,
+    "path": "<work>/ingest/h-MRAFyj3Yc/clips/02_0-50-32_0-53-32.mp4",
+    "t": 107.0,
     "crop": [
      0,
-     285,
+     380,
      720,
-     905
+     820
     ],
     "place": "bottom_fill",
-    "ref": "hJW3dD7yOT0 0:38:10",
-    "fg_w": 760
+    "fg_w": 860,
+    "ref": "h-MRAFyj3Yc 0:52:19"
    },
-   "shows": "前の日の大雨の広場で1,000人を待つ本人（hJW3dD7yOT0 0:38:10）",
+   "shows": "1,000人の日、ジョージア料理屋のお祝いの席でシュクメルリを前に笑う本人（h-MRAFyj3Yc。p4 の2段落目の後半と同じ画）",
    "zoom": [
     1.0,
-    1.04
+    1.03
    ],
    "zc": [
     0.5,
-    0.7
+    0.85
    ],
    "timing": {
     "t0": 0.15,
