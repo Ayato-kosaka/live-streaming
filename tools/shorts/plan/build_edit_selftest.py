@@ -26,6 +26,7 @@
 | `orig_voice` | 元の声の行（あやと F-051「叫びは配信の本人の声で」）: 声の一覧にその行のぶんが無くても組む（あれば止まる）・その行の声はカットと同じ区間の元の音（`file`）で、仮の声にも倍率にも数えない・画は声と同じコマから取り、最後のカットだけ行の間ぶん延ばす・【大】でも声を遅らせない・延ばした画が until を越えるなら入りをずらさずに止まる |
 | `shows_kind` | 写っている物と素材の種類（帳面 F-104・F-014）: spec の行の `shows`（字は行の全部のカット・並びは何本目か）と overrides のカットの `shows` を運ぶ・`kind` は書いたもの、無ければ窓の台帳（カード・地図）・spec の `follows`・`tour` を指示書の頭に・書いていないカットを1行で知らせる・知らない kind で止まる |
 | `line_kind` | spec の行の種類（題・数。作文者が書く `kind`）でカットを止めず、カットの種類は行の `cut_kind`・窓の台帳から。art が island の窓（`art_clips.py --kind island`）は `island`。行の字幕と同じ言葉の段の見出しの札（「1. 1階は雑貨」）は消さない（2026-11-27） |
+| `sing` | あやとが歌う場面の印（帳面 F-110）: spec の行の `sing: true` はその行の全部のカットに・overrides のカットの `sing` はそのカットだけに・「同上」の行は前の行の最後のカットが歌なら引き継ぐ・印の無い行には付けない（書かない回の指示書は変わらない） |
 | `named_src` | ほかの回の秒（`OTHERvid_02 0:01:00–…`。夫婦の車の回 A・クラムチャウダーの回）: 名前の付いた秒はその回の窓から・名前の無い秒は同じ秒を持つほかの回の窓を取らずにこの回の窓から・地図の行（`27:46:40.0`）は地図の窓から・「同上」の続きは前の行と同じ回から・ぼかしの帳面を渡しても、どのカットにも `blur` を入れない（帳面 F-109）・index.json に video が無い一覧は `<videoId>=<index.json>` で名指せる・窓の無い回は止まる |
 
 数の手計算（`expect_frames`）は `build_edit.py` の関数を使わずに書く。見張りの側が本物と同じ式を
@@ -95,6 +96,8 @@ CUTS: dict[str, tuple[str, str, set[str], str]] = {
     "island_window": ('        return {"card": "card", "free": "stock", "island": "island"}.get(clip["art"], "art")\n',
                       '        return {"card": "card", "free": "stock"}.get(clip["art"], "art")\n', {"line_kind"},
                       "島の画面の窓（art_clips.py --kind island）を描いた絵と読む"),
+    # 歌の場面の印（帳面 F-110。品質チェックの sing_len・cut_length が読む）
+    "sing_carry": ('                cut["sing"] = True\n', "                pass\n", {"sing"}, "歌の印（sing）を指示書のカットへ運ばない"),
     "heading_keep": ('            keep = ro.get("telop_keep", cov < TELOP_DUP or heading)\n',
                      '            keep = ro.get("telop_keep", cov < TELOP_DUP)\n', {"line_kind"},
                      "段の見出しの札が行の字幕と同じ言葉なら消す（前の形。⑦ は約1秒しか出せなかった）"),
@@ -718,6 +721,48 @@ def leg_line_kind(b: Bench):
             (f"見出しの札「1. 1階は雑貨」は消さず、番号の無い「2階は本」は消す（{tels}）", tels == ["1. 1階は雑貨"])]
 
 
+def leg_sing(b: Bench):
+    """歌の印（帳面 F-110）を指示書のカットへ運ぶ: spec の行の sing は行の全部のカット・overrides のカットの sing はそのカット・
+    「同上」の行は前の行の最後のカットが歌なら引き継ぐ・印の無い行には付けない"""
+    d = b.tmp / "sing"
+    d.mkdir(exist_ok=True)
+    main_ = d / "main_index.json"
+    main_.write_text(json.dumps({"video": MAIN_V, "clips": [{"n": 1, "start": 0, "end": 600, "file": "m01.mp4"}]}))
+    rows = [{"line": "あいうえおかきくけこ。", "src": ["0:01:00"], "shows": "店の前"},
+            {"line": "いよいよ僕の番。", "src": ["0:02:00"], "shows": "マイクを持つ本人", "sing": True},
+            {"line": "さしすせそたちつてと。", "src": ["0:02:20"], "shows": "歌う本人", "same_as_prev": True},
+            {"line": "なにぬねのはひふへほ。", "src": ["0:03:00", "0:03:10"], "shows": "腕を上げる本人"},
+            {"line": "まみむめもやゆよらり。", "src": ["0:05:00"], "shows": "店を出る本人"}]
+    b.n += 1
+    spec_d = b.tmp / f"run{b.n}"
+    spec_d.mkdir()
+    spec = spec_d / "spec_G.json"
+    spec.write_text(json.dumps({"id": "G", "title": "見張り", "rows": rows}, ensure_ascii=False))
+    ov = spec_d / "ov.json"
+    ov.write_text(json.dumps({"rows": {"3": {"cuts": [{"t": "0:03:00", "share": 0.5, "sing": True},
+                                                      {"t": "0:03:10", "share": 0.5}]}}}, ensure_ascii=False))
+    sys.modules["render"] = fake_render(CAP)
+    b.be.narration_frames = lambda lines, narr, work: [(45, []) for _ in lines]
+    out_p = spec_d / "edit_G.json"
+    buf = io.StringIO()
+    try:
+        with redirect_stdout(buf), redirect_stderr(buf):
+            rc = b.be.main([str(spec), "--clips", str(main_), "--overrides", str(ov), "--out", str(out_p),
+                            "--work", str(spec_d / "work")])
+    except SystemExit as e:
+        rc = e.code if isinstance(e.code, int) else 1
+        buf.write("" if isinstance(e.code, int) or e.code is None else str(e.code))
+    except Exception:
+        rc = 1
+        buf.write(traceback.format_exc())
+    e = json.loads(out_p.read_text()) if out_p.exists() else {}
+    got = [(c.get("row"), bool(c.get("sing"))) for c in e.get("cuts") or []]
+    want = [(0, False), (1, True), (2, True), (3, True), (3, False), (4, False)]
+    return [(f"組む（終了コード {rc}）{'' if rc == 0 else buf.getvalue()[-300:]}", rc == 0 and bool(e)),
+            (f"歌の印が行・カット・「同上」の続きに付き、ほかには付かない（{got} / 欲しいのは {want}）", got == want),
+            ("印の無いカットに sing の欄を足さない", all("sing" not in c for c in e.get("cuts") or [] if c.get("row") in (0, 4)))]
+
+
 LEGS = {
     "under_cap": leg_under_cap,
     "over_cap_fits": leg_over_cap_fits,
@@ -729,6 +774,7 @@ LEGS = {
     "named_src": leg_named_src,
     "shows_kind": leg_shows_kind,
     "line_kind": leg_line_kind,
+    "sing": leg_sing,
 }
 
 

@@ -563,6 +563,7 @@ spec に書けないこと（どの画を使うか・どこに寄るか・誰の
 | `cuts[].zoom` / `gamma` / `inset` | 指示書の同じ欄へそのまま入る。`inset.keys` だけは時刻（`"t"`）で書き、窓のコマ番号に直す |
 | `cuts[].t` が `<ID> <秒>` / `cuts[].faces` | 撮影の素材のカット（`build_edit.py` の頭「撮影の素材」）/ 読まない（顔はぼかさない。F-109） |
 | `sfx` / `stickers` / `bands`（行の外）・行の `corner_note_to` | 仕上げ。組み直しても残る（`build_edit.py` の頭「仕上げ」） |
+| 行の `sing` / `cuts[].sing` | あやとが歌う場面の印（`true`。spec の行にも書ける。帳面 F-110）。指示書と時間割のカットに `sing: true` が付き、品質チェックの `sing_len` が隣り合う歌のカットを1場面として 8秒を越えたら落とし、`cut_length` は3秒の決まりを当てない（`build_edit.py` の頭「あやとが歌う場面」） |
 
 帳面（`--blur`）は**読まない**（2026-12-03、F-109。前の呼びかたのまま回せるよう受けるだけ）。前の形は `{"regions": [{"from_t", "to_t", "rect" か "keys": [{"t", "rect"}], "cells", "note"}]}`。
 箱は元素材（720×1280）の画素。そのカットに掛かる時間のぶんだけ、指示書の `cuts[].blur` に入る。撮影の素材の箱は `from_t` を `<ID> <秒>` で書き、`footage.<ID>` に検出に通した記録を置く（`face_scan.py --footage` が書く）。

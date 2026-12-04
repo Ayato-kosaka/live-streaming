@@ -1535,9 +1535,14 @@ def clips_state(vid: str) -> str:
 MATERIAL_ORDER = ("- **素材の順番（F-094）:** あやとが渡した動画 → 配信の動画 → 静止画（カード・写真・絵）は動画の無い行だけ。"
                   "1カットずつ動画から探す（静止画 30% 越えで `video_first` が落ちる）。顔はぼかさない（`blur` を書かない。F-109）")
 
+# 歌の場面（帳面 F-110。あやと 2026-12-03 #1554「歌ってるシーンが聞こえないし、カットしない」・2026-12-04 チャット「歌ってるシーン
+# 長すぎる。ワンピースって腕を上げてるところで終わりで切って」）。印は build_edit.py が時間割まで運び、品質チェックの sing_len が
+# 1場面 8秒を越えたら落とし、cut_length は3秒の決まりを当てない
+SING_LINE = "- あやとが歌う場面のカットには `sing: true` を付ける。声は切らずに聞かせ、山の動きで終える（F-110）"
+
 
 def material_block(vdir: Path, spec: dict | None, excerpt: str, scratch: str | None) -> str:
-    parts = [MATERIAL_ORDER]
+    parts = [MATERIAL_ORDER, SING_LINE]
     if spec and spec.get("_note"):
         parts.append(f"- 時間軸（spec の `_note`）: {short(str(spec['_note']), 700)}")
     ids = stream_ids(vdir, spec)

@@ -73,6 +73,13 @@ spec の `src`（と overrides の `cuts[].t`）に**撮影の素材の ID と�
 ぼかしの帳面（`--blur`）の箱を配信の窓のカットにも掛けていた。`--blur` と overrides の `blur`・`faces` は、前の呼びかたの
 まま回せるよう受けるが読まない（読まなかった数を知らせる）。指示書に `blur` が残れば、品質チェックの `no_blur` が落とす。
 
+## あやとが歌う場面（帳面 F-110。2026-12-04）
+
+spec の行・overrides の行（`rows.<i>.sing`）・overrides のカット（`rows.<i>.cuts[].sing`）に **`"sing": true`** と書くと、
+そのカット（行に書けば行の全部のカット）の指示書に `"sing": true` が付き、書き出しが時間割（`plan.json`）へ写す。
+品質チェックの `sing_len` が、隣り合う歌のカットを1場面として 8秒を越えたら落とし、`cut_length` は3秒の決まり（F-028）を
+当てない（声を切らずに聞かせ、山の動き＝腕を上げた所などで終える）。「同上」の行は、前の行の最後のカットが歌なら印を引き継ぐ。
+
 ## 仕上げ（札・効果音・窓の帯）は overrides に（組み直しても消えない）
 
 前は組んだあとの指示書に、担当が手のスクリプトで `stickers`・`sfx`・素材の `bands` を足していて、組み直すたびに消えた
@@ -957,6 +964,8 @@ def build(spec: dict, clips: list[dict], voice: list[dict] | None, args) -> dict
             for k in ("gamma", "inset", "focus_x", "focus_y", "audio_db", "view"):
                 if k in prev_spec:
                     cont[k] = prev_spec[k]
+            if cuts and cuts[-1].get("sing"):
+                cont["sing"] = True   # 歌の続き（F-110）。同じ画のまま歌が続くので、場面の長さに数える
             if prev_spec.get("zoom"):
                 z = dict(prev_spec["zoom"])
                 z["from"] = z.get("to", z.get("from", 1.0))
@@ -1084,6 +1093,11 @@ def build(spec: dict, clips: list[dict], voice: list[dict] | None, args) -> dict
             for key in ("order_ok", "selfie"):
                 if cs.get(key):
                     cut[key] = cs[key]
+            if cs.get("sing") or ro.get("sing") or r.get("sing"):
+                # あやとが歌う場面（帳面 F-110）。カットか行（spec・上書き）に書いた印を、指示書のカットへ運ぶ。
+                # 書き出しはカットをそのまま時間割に写し、品質チェックの sing_len が場面の長さ（8秒まで）を見て、
+                # cut_length は3秒の決まりを当てない。書かない回の指示書は1バイトも変わらない
+                cut["sing"] = True
             cuts.append(cut)
             row_cuts.append(f"{M.ref(fr[0], f'{fin / FPS:.2f}') if fr else M.ref(video, fmt(t0))}+{m / FPS:.2f}s")
         prev_end = clip["start"] + cuts[-1]["out"] / FPS

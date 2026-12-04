@@ -56,7 +56,7 @@
 | `e_pick` | 案を付けない回はいちばん新しい版（銅像は p2）。案が要る回で案が無い・無い案は止まる |
 | `e_cmds` | 雛形に書いた道具と `--引数` が今の道具に在る。無い引数・無い道具は止まる。同じ行の別の道具の引数は通す |
 | `e_clips` | 配信ごとの clips を「作業枝に在る・コマ一覧の封あり／古い形」「下ろしてある（在った木のコミット）」「記録が無い」に分ける |
-| `e_order` | 素材の節の頭に、素材の順番の決まり（`MATERIAL_ORDER`。あやとが渡した動画 → 配信の動画 → 静止画は動画の無い行だけ。帳面 F-094）と顔をぼかさない（F-109）が入る。フランス A と銅像の回の両方 |
+| `e_order` | 素材の節の頭に、素材の順番の決まり（`MATERIAL_ORDER`。あやとが渡した動画 → 配信の動画 → 静止画は動画の無い行だけ。帳面 F-094）と顔をぼかさない（F-109）が入り、続けて歌の場面の印の決まり（`SING_LINE`。`sing: true`・山の動きで終える。F-110）が入る。フランス A と銅像の回の両方 |
 | `e_name` | 勧める書き出しの名前は、作業枝に頼んだことのある名前（`shorts/render/<名前>.json` の今と履歴）と重ならない。担当の枝で足して下ろした依頼も数える |
 
 `e_clips` の「下ろしてある」と `e_name` は、本物の履歴ではなく、その場で作る小さな git（`git_fixture`）で見る。CI は浅い checkout（履歴1つ）で、本物の履歴に頼ると CI だけで落ちる（#1012 で落ちた）。
@@ -231,7 +231,7 @@ CUTS = {
                   "spec の行の気持ち（emotion）を声に渡す字の頭に書かない（印の無い平らな声になる。帳面 F-107）"),
     "e_name": ("brief.py", '    while f"{head}{v}" in used:\n', "    while False:\n", {"e_name"},
                "頼んだことのある書き出しの名前を勧める"),
-    "e_order": ("brief.py", "    parts = [MATERIAL_ORDER]\n", "    parts = []\n", {"e_order"},
+    "e_order": ("brief.py", "    parts = [MATERIAL_ORDER, SING_LINE]\n", "    parts = []\n", {"e_order"},
                 "素材の順番（動画が先・静止画は動画の無い行だけ。F-094）を1枚に入れない"),
     "e_hist": ("brief.py", '"log", "--full-history", "--format=", "--name-only", "--",\n', '"log", "--format=", "--name-only", "--",\n',
                {"e_name"}, "担当の枝で足して下ろした書き出しの依頼を、既定の省略のまま数えない"),
@@ -1132,6 +1132,8 @@ def leg_e_order(B):
         mat = text.split("## 素材（", 1)[-1].split("\n## ", 1)[0]
         head = next((ln for ln in mat.split("\n")[1:] if ln.strip()), "")   # 見出しの次の、空でない最初の行
         out.append((f"{what}: 素材の節の頭に素材の順番の決まり（F-094）", head == B.MATERIAL_ORDER))
+        out.append((f"{what}: 素材の節に歌の場面の印の決まり（F-110。`sing: true`・山の動きで終える）",
+                    B.SING_LINE in mat and "`sing: true`" in B.SING_LINE and "山の動き" in B.SING_LINE))
     o = B.MATERIAL_ORDER
     out.append(("順番は、あやとが渡した動画 → 配信の動画 → 静止画（動画の無い行だけ）。線と検査の名前、顔はぼかさない",
                 o.index("あやとが渡した動画") < o.index("配信の動画") < o.index("静止画") and "動画の無い行だけ" in o

@@ -37,6 +37,7 @@ import noblur  # noqa: E402
 import reuse  # noqa: E402
 import scene  # noqa: E402
 import sharp  # noqa: E402
+import sing  # noqa: E402
 import still  # noqa: E402
 import stutter  # noqa: E402
 import text  # noqa: E402
@@ -63,7 +64,8 @@ CHECKS = {
     "text_on_face": textface.check,
     "black": video.check_black,
     "frozen": video.check_frozen,
-    "cut_length": cuts.check_cut_length,
+    "cut_length": cuts.check_cut_length,   # 歌のカット（sing: true）は当てない（F-110。値は measured の exempt_sing）
+    "sing_len": sing.check,   # あやとが歌う場面が 8秒を越えたら落ちる（F-110 の2回目。山の動きで終える）
     "similar_run": cuts.check_similar_run,
     "still_image": still.check,
     "video_first": still.check_share,   # 静止画のカットが 30% を越えたら落ちる（F-094。素材は動画が先）
@@ -90,7 +92,7 @@ CHECKS = {
 }
 # 絵だけを見る検査（音を差し替えた動画には、前の結果がそのまま使える）
 VIDEO_ONLY = ("safe_area", "live_badge", "watermark", "faces", "no_blur", "text_on_face", "black", "frozen", "cut_length",
-              "similar_run", "still_image", "video_first", "source_stutter", "shot_reuse", "sharpness") + tuple(scene.CHECKS)
+              "sing_len", "similar_run", "still_image", "video_first", "source_stutter", "shot_reuse", "sharpness") + tuple(scene.CHECKS)
 # 下書き（render.py --draft）で回す最低限。中身を直している間に崩れやすいものだけ:
 # 字幕と声のずれ・字が安全域から出ていないか・真っ黒なコマ・強調の字の言い直し（時間割だけで測るので速い）。
 # 元素材のカクつきと使い回しも下書きで回す。どちらも「どの区間をどこに使うか」で決まり、それを直すのは
@@ -106,7 +108,9 @@ VIDEO_ONLY = ("safe_area", "live_badge", "watermark", "faces", "no_blur", "text_
 # 1秒に1コマを読むだけで軽い
 # 画と言葉の検査（scene.py）も、検査役を起こす scene_match のほかは時間割の字だけで決まるので下書きで回す
 # ぼかしの指定（no_blur）と静止画の割合（video_first）も時間割だけで決まるので、下書きで回す（F-109・F-094。2026-12-03）
-DRAFT_CHECKS = ("music_len", "subtitle_sync", "safe_area", "live_badge", "black", "text_dup", "line_breaks", "cut_length", "similar_run",
+# 歌の場面の長さ（sing_len）も時間割の印と長さだけで決まり、区間を選び直すのは下書きの段なので回す（F-110。2026-12-04）
+DRAFT_CHECKS = ("music_len", "subtitle_sync", "safe_area", "live_badge", "black", "text_dup", "line_breaks", "cut_length", "sing_len",
+                "similar_run",
                 "still_image", "video_first", "no_blur", "source_stutter", "shot_reuse") + scene.PLAN_ONLY
 
 LABEL = {PASS: "合格", FAIL: "不合格", HUMAN: "人が見る", NA: "測れない"}
