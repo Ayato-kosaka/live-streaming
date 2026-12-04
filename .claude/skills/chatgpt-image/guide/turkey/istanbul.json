@@ -223,38 +223,38 @@
           "アヤソフィア"
         ],
         "x": 0.42,
-        "y": 0.6
+        "y": 0.62
       },
       {
         "id": "blue",
         "label": [
           "ブルーモスク"
         ],
-        "x": 0.3,
-        "y": 0.68
+        "x": 0.27,
+        "y": 0.69
       },
       {
         "id": "bazaar",
         "label": [
           "グランドバザール"
         ],
-        "x": 0.2,
-        "y": 0.58
+        "x": 0.14,
+        "y": 0.62
       },
       {
         "id": "galatabridge",
         "label": [
           "ガラタ橋"
         ],
-        "x": 0.18,
-        "y": 0.44
+        "x": 0.37,
+        "y": 0.49
       },
       {
         "id": "galata",
         "label": [
           "ガラタ塔"
         ],
-        "x": 0.42,
+        "x": 0.27,
         "y": 0.4
       },
       {
@@ -262,24 +262,24 @@
         "label": [
           "イスティクラル通り"
         ],
-        "x": 0.48,
-        "y": 0.27
+        "x": 0.37,
+        "y": 0.3
       },
       {
         "id": "maiden",
         "label": [
           "乙女の塔"
         ],
-        "x": 0.75,
-        "y": 0.42
+        "x": 0.61,
+        "y": 0.47
       },
       {
         "id": "kadikoy",
         "label": [
           "カドゥキョイ"
         ],
-        "x": 0.82,
-        "y": 0.86
+        "x": 0.85,
+        "y": 0.84
       }
     ],
     "areas": [
@@ -291,8 +291,8 @@
         ],
         "local": "Sultanahmet / Fatih",
         "color": "#ffd98a",
-        "x": 0.2,
-        "y": 0.66,
+        "x": 0.1,
+        "y": 0.52,
         "source": [
           "https://en.wikivoyage.org/wiki/Istanbul/Sultanahmet-Old_City",
           "https://ja.wikipedia.org/wiki/%E3%82%A4%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%96%E3%83%BC%E3%83%AB"
@@ -306,8 +306,8 @@
         ],
         "local": "Beyoğlu",
         "color": "#d9ccf5",
-        "x": 0.3,
-        "y": 0.3,
+        "x": 0.22,
+        "y": 0.22,
         "source": [
           "https://ja.wikipedia.org/wiki/%E3%82%A4%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%96%E3%83%BC%E3%83%AB",
           "https://en.wikivoyage.org/wiki/Istanbul/Galata"
@@ -321,8 +321,8 @@
         ],
         "local": "Anadolu Yakası",
         "color": "#ffc4d2",
-        "x": 0.85,
-        "y": 0.62,
+        "x": 0.8,
+        "y": 0.5,
         "source": [
           "https://ja.wikipedia.org/wiki/%E3%82%A4%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%96%E3%83%BC%E3%83%AB",
           "https://en.wikivoyage.org/wiki/Istanbul/Kad%C4%B1k%C3%B6y",
