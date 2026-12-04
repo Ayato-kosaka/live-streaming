@@ -61,8 +61,9 @@ export default function CityEntry({ country, city }: { country: string; city: st
       />
       <PageHead mark={<Flag slug={country} size={30} />} title={e.city.name} lead={period ? `${e.countryName}。${period}（配信${streams.length}本）` : e.countryName} />
 
+      {/* 写真の出どころのリンクの当たりは下へ25px伸びる（article.css）。下の箱に食われて48pxを割らないよう、余白を足す */}
       {e.cover && (
-        <div style={{ marginBottom: "var(--sp-5)" }}>
+        <div style={{ marginBottom: "calc(var(--sp-5) + 12px)" }}>
           <Figure p={e.cover} sizes="(min-width: 940px) 900px, 100vw" eager className="ta-cover" />
         </div>
       )}
