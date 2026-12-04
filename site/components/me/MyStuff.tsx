@@ -154,6 +154,8 @@ function Notes({
                 押せない札が押しどころの隣に並ぶと、合図が濁る。 */}
             <p className="mp-note-foot">
               <span>{th?.name ?? n.theme}</span>
+              {/* あやとにだけ送った1枚（応援所の問い合わせ）。板には出ていないので、そう分かるように */}
+              {n.private && <span>あやとにだけ</span>}
               {jstDay(n.createdAt) && <span>{jstDay(n.createdAt)}</span>}
               {n.hearts > 0 && (
                 <span className="mp-hearts">

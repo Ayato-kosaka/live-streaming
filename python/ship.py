@@ -1049,7 +1049,7 @@ def ship_one(gh: Gh, d: Decision, docs: dict) -> bool:
     sha = b["sha"]
     sha7 = sha[:7]
 
-    woke, waited = [], []
+    woke, waited, later = [], [], []
     for a in after_merge(docs, d.files):
         if not a["ok"]:
             continue
@@ -1059,31 +1059,40 @@ def ship_one(gh: Gh, d: Decision, docs: dict) -> bool:
             woke.append(a["name"])
             if c != "success":
                 waited.append(f"{a['name']} が {c}（[run]({run.get('html_url')})。古い束のまま配った）")
-        elif dispatch(gh, a["file"], a["inputs"]) == 204:
-            woke.append(a["name"])
+        else:
+            later.append(a)
 
     plan = route(d.files)
     deps = [k for k in ROUTES if plan[k]]
     base = prod_base((raw_file(gh, STAGE, sha) or b"").decode("utf-8") or None)
     lines_dep, fails, check_line = [], [], ""
-    for k in deps:
-        before = prod_marks(base, ["/"]) if k == "hosting" else {}
-        run = dispatch_and_wait(gh, ROUTES[k]["file"], sha)
-        c = run.get("conclusion")
-        lines_dep.append(f"{ROUTES[k]['name']} [run]({run.get('html_url')}) {c}"
-                         f"（{minutes(run.get('waited', 0))}分）")
-        if c != "success":
-            why = failed_steps(gh, run)
-            fails.append(f"{ROUTES[k]['name']} の配りが {c}" + (f"（{why}）" if why else ""))
-            continue
-        if k == "hosting":
-            v = verify_hosting(gh, d, sha, base, before)
-            skip = f"・外した {len(v['skip'])}本" if v["skip"] else ""
-            check_line = (f"本番の突き合わせ: {v['ok']}/{v['total']}（{'・'.join(v['parts'])}{skip}）"
-                          if v["total"] else f"本番の突き合わせ: 見るものなし（配りの結論だけ）{skip}")
-            fails += v["bad"]
-            for s in v["skip"]:
-                print(f"    外した: {s}")
+    try:
+        for k in deps:
+            before = prod_marks(base, ["/"]) if k == "hosting" else {}
+            run = dispatch_and_wait(gh, ROUTES[k]["file"], sha)
+            c = run.get("conclusion")
+            lines_dep.append(f"{ROUTES[k]['name']} [run]({run.get('html_url')}) {c}"
+                             f"（{minutes(run.get('waited', 0))}分）")
+            if c != "success":
+                why = failed_steps(gh, run)
+                fails.append(f"{ROUTES[k]['name']} の配りが {c}" + (f"（{why}）" if why else ""))
+                continue
+            if k == "hosting":
+                v = verify_hosting(gh, d, sha, base, before)
+                skip = f"・外した {len(v['skip'])}本" if v["skip"] else ""
+                check_line = (f"本番の突き合わせ: {v['ok']}/{v['total']}（{'・'.join(v['parts'])}{skip}）"
+                              if v["total"] else f"本番の突き合わせ: 見るものなし（配りの結論だけ）{skip}")
+                fails += v["bad"]
+                for s in v["skip"]:
+                    print(f"    外した: {s}")
+    finally:
+        # **master の見張りは、配りが終わってから起こす**（2026-11-29）。先に起こすと、
+        # 見張りの job が配る job とランナーの空きを取り合う（アカウントで同時に 20 まで）。
+        # 見張りは配りの関所ではない（配りは見張りの結果を待たない）ので、遅らせても
+        # 守りは変わらない。配りで何が起きても（例外でも）必ず起こす
+        for a in later:
+            if dispatch(gh, a["file"], a["inputs"]) == 204:
+                woke.append(a["name"])
 
     if fails:
         report_fail(gh, d, fails, merged=True, closes=closes, sha7=sha7)

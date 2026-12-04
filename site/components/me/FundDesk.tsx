@@ -21,6 +21,7 @@ import { useAuth, withRead, type Read } from "@/lib/auth";
 import { useDraft, useOnline } from "@/lib/draft";
 import Fold from "@/components/ui/Fold";
 import Icon from "@/components/ui/Icon";
+import { TIP_NAME } from "@/content/tip";
 import ReadAgain, { sayable } from "./ReadAgain";
 
 /**
@@ -42,6 +43,10 @@ import ReadAgain, { sayable } from "./ReadAgain";
  * Stripe の投げ銭）の3つが1本の並びで来る。札の名前を「スパチャ・ドネ」の
  * ままにすると、札の言葉に当てはまらない行が並ぶ（`docs/island-standards.md` 33.5）
  * ので、3つをまとめて呼ぶ「投げ銭」にした。
+ *
+ * **島の投げ銭の行の字は、応援所の面と同じ呼び名（`content/tip.ts` の `TIP_NAME`）から組む。**
+ * 面は「ちゅ～る」と言っているのに机だけ「島の投げ銭」と言うと、あやとの目には別のものに見える。
+ * 呼び名を替える日も、替えるのは `content/tip.ts` の1行で済む。
  *
  * ## リアルタイムは、聞きにいく形
  *
@@ -539,7 +544,8 @@ function GotPane({
       {got.length === 0 ? (
         <div className="blank">
           <b>まだ1件も来ていない</b>
-          <p>配信で投げ銭が来たら、いちばん上に出る。</p>
+          {/* 応援所の分は配信の外でも来る（「配信で」と言わない） */}
+          <p>スパチャ・ドネ・{TIP_NAME}が来たら、いちばん上に出る。</p>
         </div>
       ) : (
         <ul className="fd-got">
@@ -571,12 +577,13 @@ function GotPane({
 
 /**
  * どこから来たか。**字で出す**（色だけに頼らない）。並びの左の帯は
- * 字の補い（`me.css` の `.fd-got`）。島の投げ銭は内訳の5行目と同じ言葉
+ * 字の補い（`me.css` の `.fd-got`）。島の投げ銭は応援所の面と同じ呼び名
+ * （`TIP_NAME`）で、内訳の行と同じ字
  */
 const GOT_KIND: Record<FundGot["kind"], { label: string; row?: string }> = {
   superchat: { label: "スパチャ" },
   donation: { label: "ドネ", row: "is-doneru" },
-  island: { label: "島の投げ銭", row: "is-island" },
+  island: { label: TIP_NAME, row: "is-island" },
 };
 
 /** もらった1件。**押すと、配信にもう一度出せる。** */
@@ -813,7 +820,7 @@ function MoneyPane({
               <dd>{yen(split.doneru)}</dd>
             </div>
             <div>
-              <dt>島の投げ銭</dt>
+              <dt>{TIP_NAME}</dt>
               <dd>{yen(split.island)}</dd>
             </div>
             <div>

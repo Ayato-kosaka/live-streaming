@@ -10,6 +10,10 @@
 | --- | --- |
 | `url` | 受け取り口（tar 1本ぶん）への署名付き PUT URL を1本作り、**依頼の公開鍵で包んで**作業枝に置く |
 | `ingest` | tar を開いて manifest を検め、候補を私有の置き場（Functions 経由）と Firestore に置く。tar は消す |
+| `url-link` | 共有リンク1行の受け取り口（`<回>.link`）への署名付き PUT URL を、`url` と同じく包んで置く |
+| `album` | 受け取り口の共有リンクから写真と動画を落とし、写真は数えて選んで `ingest` と同じ道で候補にし、全部をショートの素材の置き場に置いて目録を作る（`docs/card-import.md` 7章） |
+| `footage` | `album` から候補づくりを抜いたもの。**ショートの素材だけ**にして目録を作り、`/cards/import` に書かない（ショートの回の共有リンク） |
+| `footage-take` | 目録の素材を撮影の素材の ID に載せる（音なしの作業用を `footage/<sha256>` へ・台帳の行を作業枝へ。`card_import/take.py`） |
 | `labels` | 認識合わせの答えと外したものを `{sha: "yes"|"no"|"excluded"}` で job summary に出す |
 | `status` | 回ごとの範囲・数・状態の内訳を job summary に表で出す |
 
@@ -108,6 +112,12 @@ def inbox_object(batch: str) -> str:
     if not BATCH.match(batch or ""):
         raise Bad(f"batch の形が違う: {batch!r}（英数字と . _ - で64字まで）")
     return f"{INBOX_PREFIX}{batch}.tar"
+
+
+def link_object(batch: str) -> str:
+    """共有リンク1行の受け取り口。tar と同じ `transfer/`（1日で消える）。**中身は出さない。**"""
+    inbox_object(batch)
+    return f"{INBOX_PREFIX}{batch}.link"
 
 
 def is_day(s) -> bool:
@@ -499,12 +509,13 @@ def mode_ingest(batch: str) -> int:
 
 # ---------------------------------------------------------------- 受け取り口の URL（url）
 
-def sign_put(batch: str) -> dict:
-    blob = gcs_bucket().blob(inbox_object(batch))
+def sign_put(batch: str, what: str = "tar") -> dict:
+    obj = link_object(batch) if what == "link" else inbox_object(batch)
+    blob = gcs_bucket().blob(obj)
     now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
     url = blob.generate_signed_url(version="v4", method="PUT", expiration=PUT_TTL)
     return {"format": "card-import-inbox/1", "batch": batch, "bucket": INBOX_BUCKET,
-            "object": inbox_object(batch), "put": url,
+            "object": obj, "put": url,
             "put_expires": (now + PUT_TTL).isoformat(), "keep_days": 1}
 
 
@@ -512,7 +523,7 @@ def result_dir(nonce: str) -> str:
     return f"shorts/.work/cardimport/{nonce}"
 
 
-def mode_url(batch: str, pubkey: str, nonce: str, branch: str, sign=sign_put) -> int:
+def mode_url(batch: str, pubkey: str, nonce: str, branch: str, sign=sign_put, what: str = "tar") -> int:
     """URL を作って、依頼の公開鍵で包んで作業枝に置く。**URL はログに出さない。**"""
     sys.path.insert(0, str(ROOT / "tools/shorts/preview"))
     sys.path.insert(0, str(ROOT / "tools/shorts/ingest"))
@@ -526,7 +537,7 @@ def mode_url(batch: str, pubkey: str, nonce: str, branch: str, sign=sign_put) ->
     if not re.match(r"^claude/[A-Za-z0-9._/-]+$", branch or ""):
         raise Bad("結果を置く枝は claude/ で始まる名前にする")
     pem, fp = norm_pem(pubkey)
-    body = sign(batch)
+    body = sign(batch) if what == "tar" else sign(batch, what)
     with tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as td:
         dest = seal_url(body, pem, fp, nonce, Path(td), seal)
         rel = result_dir(nonce)
@@ -560,6 +571,270 @@ def ensure_branch(br, branch: str) -> None:
         br.fetch(branch)
     except RuntimeError:
         br.git("push", "--quiet", "origin", f"{os.environ.get('GITHUB_SHA', 'HEAD')}:refs/heads/{branch}")
+
+
+# ---------------------------------------------------------------- 共有リンク（album）
+
+# ショートの素材の置き場。録画の受け取り口と同じ `uploads/`（30日で消える。tools/shorts/upload/store.py）
+FOOTAGE_PREFIX = "uploads/"
+FOOTAGE_DAYS = 30
+# 目録を平文で置く道（作業枝）。中身（写真・動画）とリンクは入らない
+CATALOG_DIR = "shorts/footage"
+
+
+def footage_object(batch: str, sha: str, ext: str) -> str:
+    inbox_object(batch)
+    if not SHA.match(sha) or not re.match(r"^\.[a-z0-9]{2,5}$", ext):
+        raise Bad("素材の名前の形が違う")
+    return f"{FOOTAGE_PREFIX}{batch}/{sha[:16]}{ext}"
+
+
+def album_core(batch: str, link: str, *, get, store, upload, put_footage, embedder, work: Path,
+               existing_photos=None, cfg_override=None, cards: bool = True) -> dict:
+    """共有リンク → 落とす → 写真を数えて選ぶ → 候補を置く → 全部を素材の置き場へ → 目録。
+
+    `cards=False`（mode `footage`）は**ショートの素材だけ**: 数えも選びもせず、`/cards/import` に
+    1枚も書かない。ショートの原稿にあやとが貼った古い旅の写真を、カードの週の流れに混ぜないため（#1554）。
+
+    `get` `store` `upload` `put_footage(object, path, content_type)` `embedder` は selftest が偽物を渡す。
+    **リンクと画の URL は、返り値にもログにも入れない。**
+    """
+    sys.path.insert(0, str(HERE))
+    from card_import import album, conf, existing, pack, scan, sources  # noqa: E402
+    from card_import.choose import select  # noqa: E402
+    from card_import.store import open_db  # noqa: E402
+
+    items = album.parse(album.fetch_page(link, get))
+    n_video = sum(i.video for i in items)
+    log(f"アルバム: {len(items)}（写真 {len(items) - n_video}・動画 {n_video}）")
+    files = album.download(items, work / "media", get, log=log)
+    log(f"落とした: {len(files)}・{sum(f['bytes'] for f in files) // 1024 // 1024}MB")
+
+    if not cards:
+        return _to_footage(batch, items, files, set(), put_footage, embedder, work, album.span(items), {}, None)
+
+    # 写真 → カードの候補。数えかたは Takeout と同じ（4章）。選びかたは config.json の `album` を重ねる:
+    # ほぼ全部を候補にし、要らないものはあやとが外す（docs 4章の終わり）。認識合わせは混ぜない
+    cfg = conf.load()
+    cfg = conf._merge(cfg, {k: v for k, v in (cfg.get("album") or {}).items() if k != "_"})
+    if cfg_override:
+        cfg = conf._merge(cfg, cfg_override)
+    root = conf.root(str(work / "cardimport"))
+    db = open_db(root)
+    lab = labels_of(store.all_items())
+    for sha, ans in lab.items():
+        db.execute("INSERT OR REPLACE INTO labels VALUES(?,?,?)", (sha, ans, time.time()))
+    db.commit()
+    ex = existing.refresh(db, cfg, embedder, photos=existing_photos, log=log)
+    log(f"既存のカードの写真: {ex['total']}（読めない {ex['unreadable']}）")
+    rng = album.span(items)
+    st = scan.scan(db, root, cfg, sources.Folder(work / "media" / "p"), embedder, rng, log=log)
+    if not st.get("done"):
+        raise Bad("写真を数えきれなかった（ディスクの空きが足りない）。半分では選ばない")
+    sel = select(db, root, cfg, batch, rng, calib=False)
+    picked = {it["sha"] for it in sel["items"] if it["kind"] == "candidate"}
+    res = None
+    if picked:
+        tar, _ = pack.pack(db, root, cfg, batch, out=work / "batch.tar", source="album")
+        res = ingest_core(tar, batch, store, upload)
+        tar.unlink(missing_ok=True)
+    return _to_footage(batch, items, files, picked, put_footage, embedder, work, rng, sel["counts"], res)
+
+
+def _to_footage(batch: str, items, files, picked: set, put_footage, embedder, work: Path, rng,
+                counts: dict, res) -> dict:
+    """全部 → ショートの素材の置き場と目録。落としたものは置いたら手元から消す。"""
+    from card_import import footage  # noqa: E402
+    from card_import.measure import _fit, sha256  # noqa: E402
+    from PIL import Image, ImageOps  # noqa: E402
+
+    n_video = sum(i.video for i in items)
+    by_n = {i.n: i for i in items}
+    entries, thumbs = [], []
+    for f in files:
+        it = by_n[f["n"]]
+        path = f["path"]
+        sha = sha256(path.read_bytes())
+        taken = it.local.isoformat(timespec="seconds")
+        if f["video"]:
+            info = footage.probe_video(path)
+            frames = footage.video_frames(path, info.get("duration") or 0)
+            probs = footage.mean_probs([embedder.zero_shot(embedder.analyze(_fit(fr, 512))[0], footage.LABELS)
+                                        for fr in frames])
+            w, h, dur = info.get("w") or it.w, info.get("h") or it.h, info.get("duration")
+            thumb = frames[len(frames) // 2] if frames else None
+        else:
+            try:
+                with Image.open(path) as im:
+                    small = _fit(ImageOps.exif_transpose(im).convert("RGB"), 512)
+                probs = embedder.zero_shot(embedder.analyze(small)[0], footage.LABELS)
+            except Exception:  # noqa: BLE001
+                small, probs = None, {}
+            w, h, dur, thumb = it.w, it.h, None, small
+        obj = footage_object(batch, sha, path.suffix.lower())
+        put_footage(obj, path, f["ctype"])
+        desc = footage.describe(probs) if probs else "（読めない）"
+        entries.append(footage.entry(f["n"], f["video"], sha, taken, w, h, desc, obj, dur,
+                                     "候補" if sha in picked else None))
+        if thumb is not None:
+            thumbs.append((f["n"], thumb))
+        path.unlink()
+    cat = footage.catalog(batch, INBOX_BUCKET, f"{FOOTAGE_PREFIX}{batch}/", FOOTAGE_DAYS, entries)
+    sheets = []
+    for k in range(0, len(thumbs), 48):
+        sheets.append(footage.contact_sheet(thumbs[k:k + 48], work / "sealed" / f"sheet_{k // 48 + 1}.jpg"))
+    return {"items": len(items), "photos": len(items) - n_video, "videos": n_video,
+            "range": {"from": rng[0], "to": rng[1]}, "select": counts,
+            "ingest": res, "catalog": cat, "sheets": sheets}
+
+
+def album_summary(batch: str, r: dict) -> str:
+    c = r["select"]
+    ing = r["ingest"] or {}
+    rows = [("アルバム（写真・動画）", f"{r['photos']}・{r['videos']}"),
+            ("写真で数えたもの", c.get("scanned", 0)),
+            ("外した: 期間の外", c.get("outOfRange", 0)), ("外した: 同じ写真", c.get("exactDup", 0)),
+            ("外した: 読めない", c.get("broken", 0)), ("外した: ブレ・暗い・白飛び・小さい", c.get("lowQuality", 0)),
+            ("外した: 画面・書類・カメラでない", c.get("irrelevant", 0)), ("外した: 似た写真の束で負けた", c.get("nearDup", 0)),
+            ("外した: もうカードにある", c.get("alreadyCard", 0)), ("残った（選ぶ前）", c.get("pool", 0)),
+            ("選んだ（候補）", c.get("selected", 0)),
+            ("候補に書いた", sum((ing.get("written") or {}).values())),
+            ("置き場に置けなかった", ing.get("uploadFailed", 0)),
+            ("素材の置き場に置いた", len(r["catalog"]["items"]))]
+    if not c:  # mode footage: 数えも選びもしていない
+        rows = [rows[0], ("候補に書いた", "（素材だけの回なので書かない）"), rows[-1]]
+    return "\n".join([f"## 共有リンクの取り込み `{batch}`", "",
+                      f"範囲 {r['range']['from']} 〜 {r['range']['to']}", "",
+                      "| 何 | 数 |", "| --- | ---: |", *[f"| {k} | {v} |" for k, v in rows]]) + "\n"
+
+
+def mode_album(batch: str, pubkey: str, nonce: str, branch: str, cards: bool = True) -> int:
+    """本物の配線。受け取り口のリンクを読み、`album_core` を回し、目録と封を作業枝に置く。
+
+    `cards=False` は mode `footage`（ショートの素材だけ。`/cards/import` に書かない）。"""
+    sys.path.insert(0, str(ROOT / "tools/shorts/preview"))
+    sys.path.insert(0, str(ROOT / "tools/shorts/ingest"))
+    import branch as br  # noqa: E402
+    import seal  # noqa: E402
+    from plan import norm_pem  # noqa: E402
+
+    sys.path.insert(0, str(HERE))
+    from card_import import album, embed, footage  # noqa: E402
+
+    if not NONCE.match(nonce or ""):
+        raise Bad("nonce が無い・形が違う")
+    if not re.match(r"^claude/[A-Za-z0-9._/-]+$", branch or ""):
+        raise Bad("結果を置く枝は claude/ で始まる名前にする")
+    pem, fp = norm_pem(pubkey)
+    bucket = gcs_bucket()
+    lb = bucket.blob(link_object(batch))
+    if not lb.exists():
+        raise Bad("受け取り口に共有リンクが無い（上げていない・1日たって消えた・batch 違い）")
+    try:
+        link = album.check_link(lb.download_as_bytes().decode("utf-8"))
+    except album.AlbumError as e:
+        raise Bad(str(e)) from None
+    # 万一どこかの段がリンクを出しても、ログでは伏せる
+    print(f"::add-mask::{link}", flush=True)
+
+    def put_footage(obj: str, path: Path, ctype: str) -> None:
+        bucket.blob(obj).upload_from_filename(str(path), content_type=ctype)
+
+    with tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as td:
+        work = Path(td)
+        try:
+            r = album_core(batch, link, get=album.http_get(), store=FsStore(), upload=api_uploader(),
+                           put_footage=put_footage, embedder=embed.load(None), work=work, cards=cards)
+        except album.AlbumError as e:
+            raise Bad(str(e)) from None
+        summary(album_summary(batch, r))
+        log("数: " + json.dumps({"select": r["select"], "ingest": r["ingest"]}, ensure_ascii=False))
+        out = work / "sealed"
+        out.mkdir(exist_ok=True)
+        cat = r["catalog"]
+        (out / "catalog.json").write_text(json.dumps(cat, ensure_ascii=False, indent=1), encoding="utf-8")
+        (out / "counts.json").write_text(json.dumps({k: r[k] for k in ("items", "photos", "videos", "range",
+                                                                         "select", "ingest")},
+                                                    ensure_ascii=False, indent=1), encoding="utf-8")
+        dest = work / "dest"
+        item = {"key": f"cardimport__{nonce}", "mode": "cardimport-album", "dest": f"cardimport/{nonce}",
+                "pubkey": pem, "pubkey_sha256": fp, "req": "workflow_dispatch"}
+        man = seal.seal(item, out, dest, {"stages": {"album" if cards else "footage": "ok"},
+                                          "counts": {"photos": r["photos"], "videos": r["videos"]}})
+        man["nonce"] = nonce
+        seal.write_json(dest / "manifest.json", man)
+        rel = result_dir(nonce)
+        adds: dict = {f"{rel}/{p.name}": p for p in sorted(dest.iterdir())}
+        # 目録は平文（写っているものの札・時刻・置き場だけ。リンク・URL・顔は入らない）
+        adds[f"{CATALOG_DIR}/{batch}.json"] = (json.dumps(cat, ensure_ascii=False, indent=1) + "\n").encode()
+        adds[f"{CATALOG_DIR}/{batch}.md"] = footage.markdown(cat).encode()
+        ensure_branch(br, branch)
+        br.push_change(branch, adds, [],
+                       f"共有リンクの取り込み（{batch}）の目録と、一覧画の封を置く"
+                       f"（run {os.environ.get('GITHUB_RUN_ID', '?')}）\n\n"
+                       "ショートの担当が目録だけで素材を選べるように。一覧画は顔が写るので封をする。")
+    lb.delete()
+    log("共有リンクの受け取り口を消した")
+    if r["ingest"] and r["ingest"].get("uploadFailed"):
+        log("::error::置き場に置けなかった候補がある。同じ batch で流し直す（リンクを上げ直す）")
+        return 1
+    return 0
+
+
+# ---------------------------------------------------------------- 撮影の素材の ID に載せる（footage-take）
+
+AUDIO = re.compile(r"^(all|[0-9a-f]{16}(,[0-9a-f]{16})*)?$")
+
+
+def mode_take(batch: str, nonce: str, branch: str, audio: str) -> int:
+    """目録（作業枝の `shorts/footage/<回>.json`）の素材を、撮影の素材の ID に載せる。
+
+    作業用（音なし）と一覧の絵は私有の置き場 `footage/<sha256>` へ。台帳の行（公開の欄だけ）と音の窓の札を
+    作業枝の `shorts/footage/<回>.take.json` に平文で置く。作業箱は `footage.py take` でそれを台帳に足す。"""
+    sys.path.insert(0, str(ROOT / "tools/shorts/preview"))
+    import branch as br  # noqa: E402
+
+    sys.path.insert(0, str(HERE))
+    from card_import import take  # noqa: E402
+
+    inbox_object(batch)
+    if not NONCE.match(nonce or ""):
+        raise Bad("nonce が無い・形が違う")
+    if not re.match(r"^claude/[A-Za-z0-9._/-]+$", branch or ""):
+        raise Bad("結果を置く枝は claude/ で始まる名前にする")
+    if not AUDIO.match(audio or ""):
+        raise Bad("audio は all か、目録の置き場の頭16字を , でつないだもの")
+    cat = br.read_json(br.fetch(branch), f"{CATALOG_DIR}/{batch}.json")
+    if not cat or cat.get("batch") != batch:
+        raise Bad("作業枝にその回の目録が無い（先に album か footage で流す）")
+    bucket = gcs_bucket()
+
+    def get_obj(obj: str, path: Path) -> None:
+        b = bucket.blob(obj)
+        if not b.exists():
+            raise Bad("置き場に素材が無い（30日たって消えた・回の名前違い）。共有リンクから流し直す")
+        b.download_to_filename(str(path))
+
+    with tempfile.TemporaryDirectory(dir=os.environ.get("RUNNER_TEMP")) as td:
+        try:
+            r = take.take_core(cat, batch, get_obj=get_obj,
+                               put_obj=lambda n, p, ct: bucket.blob(n).upload_from_filename(str(p), content_type=ct),
+                               has_obj=lambda n: bucket.blob(n).exists(), work=Path(td),
+                               audio=set(filter(None, (audio or "").split(","))),
+                               today=dt.datetime.now(take.JST).strftime("%Y-%m-%d"))
+        except take.TakeError as e:
+            raise Bad(str(e)) from None
+    r["nonce"] = nonce
+    log(f"載せた {len(r['rows'])}本・音を残した窓 {len(r['windows'])}本")
+    summary(f"## 撮影の素材の ID に載せた `{batch}`\n\n| ID | 種類 | 長さ | 縦横 |\n| --- | --- | ---: | --- |\n"
+            + "".join(f"| {x['id']} | {x['kind']} | {x['seconds']} | {x['w']}x{x['h']} |\n" for x in r["rows"])
+            + (f"\n音を残した窓: {', '.join(w['id'] for w in r['windows'])}\n" if r["windows"] else ""))
+    br.push_change(branch, {f"{CATALOG_DIR}/{batch}.take.json":
+                            (json.dumps(r, ensure_ascii=False, indent=1) + "\n").encode()}, [],
+                   f"共有リンクの素材（{batch}）を撮影の素材の ID に載せた行を置く"
+                   f"（run {os.environ.get('GITHUB_RUN_ID', '?')}）\n\n"
+                   "作業箱が footage.py take で台帳に足す。中身は私有の置き場の footage/ にだけ在る。")
+    return 0
 
 
 # ---------------------------------------------------------------- labels / status
@@ -657,9 +932,15 @@ def main() -> int:
     g = os.environ.get
     mode = (g("IN_MODE") or "").strip()
     batch = (g("IN_BATCH") or "").strip()
-    if mode == "url":
+    if mode in ("url", "url-link"):
         return mode_url(batch, g("IN_PUBKEY", ""), (g("IN_NONCE") or "").strip(),
-                        (g("IN_BRANCH") or "").strip())
+                        (g("IN_BRANCH") or "").strip(), what="link" if mode == "url-link" else "tar")
+    if mode in ("album", "footage"):
+        return mode_album(batch, g("IN_PUBKEY", ""), (g("IN_NONCE") or "").strip(),
+                          (g("IN_BRANCH") or "").strip(), cards=mode == "album")
+    if mode == "footage-take":
+        return mode_take(batch, (g("IN_NONCE") or "").strip(), (g("IN_BRANCH") or "").strip(),
+                         (g("IN_AUDIO") or "").strip())
     if mode == "ingest":
         inbox_object(batch)
         return mode_ingest(batch)
@@ -676,7 +957,7 @@ def main() -> int:
         if mode == "register" and not exp.isdigit():
             raise Bad("register には expect（登録する枚数）が要る")
         return mode_register(batch, mode == "register-dry", int(exp or 0))
-    raise Bad(f"mode は url / ingest / labels / status / register-dry / register（来たのは {mode!r}）")
+    raise Bad(f"mode は url / url-link / album / footage / footage-take / ingest / labels / status / register-dry / register（来たのは {mode!r}）")
 
 
 if __name__ == "__main__":

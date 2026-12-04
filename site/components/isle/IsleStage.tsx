@@ -13,6 +13,7 @@ import { charPlace } from "@/content/characterBox";
 import { AYATO_ASPECT } from "@/lib/ayatoArt";
 import AyatoSprite, { ayatoFlip, ayatoTurn, newAyatoTurn, setAyatoDir, setAyatoWalking } from "@/components/isle/AyatoSprite";
 import { useSinceWord } from "./ChapDays";
+import { useWalkedWord } from "./ChapCountries";
 import IsleGround, { Building } from "./IsleGround";
 import IsleSheet from "./IsleSheet";
 import {
@@ -1655,7 +1656,7 @@ function PlaceMark({
      から数え直す（`components/isle/ChapDays.tsx`）。島に建てるものの表は
      丸ごと焼かれてブラウザへ渡るので、ここが字を持ったままだと
      「この島のこと 17日目」がデプロイした日で止まる。 */
-  const blurb = useSinceWord(place.since, place.blurb);
+  const blurb = useWalkedWord(place.walked, useSinceWord(place.since, place.blurb));
   return (
     <button
       data-ui

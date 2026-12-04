@@ -44,15 +44,18 @@ import { RichText } from "./season/plate/RichText";
 import type { PlateStyle } from "./themes";
 import { CharBox } from "./season/plate/CharBox";
 import { CharFit } from "./components/CharFit";
-import { splitPlateText } from "./season/plate/plateText";
+import { amountUnit, splitPlateText } from "./season/plate/plateText";
 import {
   describeNickname,
   matchViewerByNickname,
   toViewers,
 } from "./matching.utils";
+import { changedIconUrl, createCharRefetch, shownCharUrl } from "./charRefetch";
 import { speak } from "./tts.utils";
 import { getMainTextStyle, getSubMessageStyle } from "./styles.utils";
 import { DoneruConnector, IslandTipConnector, YouTubeConnector } from "./connectors";
+import { toIslandNotification } from "./connectors/IslandTipConnector";
+import { toReplayNotification } from "./connectors/replay";
 /* 出どころの読み方（既定は どねる・YouTube・島 の3つ。`connectors/sources.ts`） */
 import { parseSourceParam } from "./connectors/sources";
 import {
@@ -62,6 +65,8 @@ import {
   getAlertboxReplay,
   postAlertboxSuperchat,
 } from "./api.utils";
+/* 島の応援の配信エフェクト（決定の記録 0036・0038）。島の応援の通知にだけ重ねる */
+import { TipFx } from "./tipfx/TipFx";
 
 // 受け付け可能な通知タイプのリスト（ガードに利用）
 const NOTIFICATION_TYPES = [
@@ -81,6 +86,11 @@ const SUPERCHAT_CONVERSION_RATE = 0.5;
    あやとに「開き直して」と言わせないための下限がここ。
    配信4時間でも24回しか叩かないので、口の負担にはならない。 */
 const CHARACTERS_REFRESH_MS = 10 * 60 * 1000;
+
+/* その人の絵が読めなかったとき（着替えで URL が変わった。決定の記録 0040 の決定8）、名簿を読み直す答えを
+   アラートを出す前に待つ上限。過ぎたら既定の絵で出す（読み直しは裏で続き、次の投げ銭から効く）。
+   動画が動き出すのを待つ上限（`VIDEO_START_TIMEOUT_MS`）と同じ長さ。60秒の守りと2本目を出さない守りは `charRefetch.ts` */
+const CHAR_RECOVER_WAIT_MS = 3000;
 
 /* 「もう一度出して」を聞きにいく間隔（2026-09-25。あやとの要件）。
    あやとが机で押してから配信に出るまでの遅れが、だいたいこの半分（いちばん遅くてこの長さ）になる。
@@ -198,6 +208,19 @@ function previewMode(raw: string | string[] | undefined): "alert" | "bank" | nul
   return null;
 }
 
+/**
+ * 試し表示の投げ銭1件。`from` で出どころを選ぶ（額の後ろの字の分かれを撮るため。決定の記録 0033）:
+ * `island` は島の投げ銭（つなぎ口と同じ `toIslandNotification` で組む）、`youtube` はスパチャ（JPY のときの形。
+ * `YouTubeConnector.ts`）、ほかは Doneru の投げ銭。どれも `test: true`（台帳へ書き戻させない）
+ */
+function previewTip(from: string, amount: number, nickname: string, message: string, effect: string): NotificationData {
+  if (from === "island")
+    return { ...toIslandNotification({ seq: 1, who: nickname, yen: amount, text: message, at: 0, effect }), test: true };
+  if (from === "youtube")
+    return { id: `preview-${amount}`, type: "superchat", amount, currency: "円", jpy: amount, message, nickname, test: true };
+  return { id: `preview-${amount}`, type: "donation", amount, assetID: null, message, messageType: 1, nickname, test: true };
+}
+
 /** URL の数。読めなければ既定値 */
 function numParam(raw: string | string[] | undefined, fallback: number): number {
   const v = Number(Array.isArray(raw) ? raw[0] : raw);
@@ -222,12 +245,24 @@ export default function AlertBox() {
     amount?: string;
     /** 試し表示で、貯金箱を 0 から `fill` まで何秒かけて溜めるか（溜まる様子を録るため） */
     rise?: string;
+    /**
+     * 試し表示（`preview=bank`）で、貯金箱の溜まり具合（%）をこの順に `stepSec` 秒おきに進める（`0,25,50,75,100,120`）。
+     * 進めるたびに貯金箱を `gapSec` 秒だけ消して出し直す＝**アラートが明けて貯金箱が出直す**のと同じ道を通る
+     * （12月の貯金箱が、アラート明けに金貨を入れてから前の額→今の額へ上げるのを、アラートを待たずに続けて録るため）
+     */
+    steps?: string;
+    stepSec?: string;
+    gapSec?: string;
     /** 試し表示の名前とメッセージ（長い名前・3行のメッセージで並べ方を確かめるため） */
     name?: string;
     msg?: string;
     /** 試し表示で、その名前の人が動画（URL）・絵文字を持っていることにする */
     video?: string;
     emoji?: string;
+    /** 試し表示の投げ銭の出どころ（`island`・`youtube`。無ければ Doneru）。額の後ろの字の分かれを撮るため（`previewTip`） */
+    from?: string;
+    /** 試し表示の島の応援で、応援した人が選んだことにする配信エフェクトの id（`site/content/tip.ts`）。島の応援のときだけ運ぶ */
+    effect?: string;
     /** 試し表示で、面を開いてから偽の投げ銭を出すまでの秒（段の絵を落とし終えたあとを測るため） */
     at?: string;
   }>();
@@ -279,13 +314,37 @@ export default function AlertBox() {
      こちらは「当たったかどうか」をログに残すためだけに読む。 */
   const normViewersRef = useRef<AlertViewer[]>([]);
 
+  /* 名簿の読み直しを1本に束ねる（起動時・10分ごと・絵が読めなかったとき）。絵が読めなかったときだけ
+     60秒の守りを通る（`charRefetch.ts`）。中身（`fetchCharacters`）は合言葉を見る effect の中で決まる */
+  const loadRosterRef = useRef<(() => Promise<boolean>) | null>(null);
+  const charRefetch = useMemo(
+    () => createCharRefetch(() => loadRosterRef.current?.() ?? Promise.resolve(false)),
+    []
+  );
+
+  /* このアラートのあいだに読めなかった絵の URL → 出し直す URL（決まるまでは null＝何も出さない）。
+     アラートごとに空にする（一度こけた URL を、次のアラートで二度と試さない、にはしない）。
+     ref は同じ URL の知らせを二度受けないため（本絵の測りと `<Image>` の両方が気づく） */
+  const [charFix, setCharFix] = useState<ReadonlyMap<string, string | null>>(() => new Map());
+  const charFixRef = useRef<Map<string, string | null>>(new Map());
+  const putCharFix = useCallback((from: string | null, to: string | null) => {
+    const m = from === null ? new Map<string, string | null>() : new Map(charFixRef.current).set(from, to);
+    charFixRef.current = m;
+    setCharFix(m);
+  }, []);
+
   // Goals 情報（起動時に取得し currentAmount を算出して保持）
   const [goal, setGoal] = useState<GoalState | null>(null);
+  /** 試し表示の `steps` で、アラートのあいだ貯金箱が消えるのを真似ているか */
+  const [bankGap, setBankGap] = useState(false);
 
   // 現在表示中の通知（なければ null）
   const [notification, setNotification] = useState<NotificationData | null>(
     null
   );
+  /* いま出ている通知。絵の読み直しの答えが返ったとき、まだ同じアラートかを見る */
+  const notificationRef = useRef<NotificationData | null>(null);
+  notificationRef.current = notification;
 
   // 現在表示中メディア（画像/動画）
   const [displaySource, setDisplaySource] = useState<{
@@ -412,6 +471,25 @@ export default function AlertBox() {
       /* `rise` 秒かけて額を上げていく。本番の溜まり方（2.2秒で今の額まで）は
          一瞬で終わって録画では見えないので、試し表示のときだけ額のほうを動かす */
       const rise = Math.max(0, numParam(params.rise, 0));
+      const steps = String(params.steps ?? "")
+        .split(",")
+        .map((v) => Number(v))
+        .filter((v) => Number.isFinite(v) && v >= 0 && v <= 150);
+      if (steps.length > 1 && preview === "bank") {
+        const atPct = (pct: number) => ({ currentAmount: Math.round((target * pct) / 100), targetAmount: target, label: "おためし表示" });
+        const every = Math.max(2, numParam(params.stepSec, 8)) * 1000;
+        const gap = Math.max(0.2, numParam(params.gapSec, 0.9)) * 1000;
+        setGoal(atPct(steps[0]));
+        const timers: ReturnType<typeof setTimeout>[] = [];
+        steps.slice(1).forEach((pct, i) => {
+          const t = (i + 1) * every;
+          // 本番と同じ順: 額を足す → アラート（貯金箱は消える）→ 明けて出直す
+          timers.push(setTimeout(() => setBankGap(true), t - gap));
+          timers.push(setTimeout(() => setGoal(atPct(pct)), t - gap + 50));
+          timers.push(setTimeout(() => setBankGap(false), t));
+        });
+        return () => timers.forEach(clearTimeout);
+      }
       if (rise > 0 && preview === "bank") {
         const started = Date.now();
         setGoal(goalAt(0));
@@ -459,20 +537,18 @@ export default function AlertBox() {
           return;
         }
         /* 本番と同じく、投げ銭を受けた時点で貯金箱の額に足す（`handleNotification`）。アラートが明けて
-           貯金箱が出直すと、前の額から今の額まで上がる（11月の城は、金貨が城に入る）のを、試し表示でも撮れるように */
+           貯金箱が出直すと、前の額から今の額まで上がる（ちゅ～るが飛んでピポが受け取る。#1478）のを、試し表示でも撮れるように */
         setGoal((g) => (g ? { ...g, currentAmount: g.currentAmount + amount } : g));
+        const from = String((Array.isArray(params.from) ? params.from[0] : params.from) ?? "");
         setNotificationQueue((q) => [
           ...q,
-          {
-            id: `preview-${amount}`,
-            type: "donation",
+          previewTip(
+            from,
             amount,
-            assetID: null,
-            message: typeof params.msg === "string" ? params.msg : "これは試し表示です",
-            messageType: 1,
             nickname,
-            test: true,
-          },
+            typeof params.msg === "string" ? params.msg : "これは試し表示です",
+            typeof params.effect === "string" ? params.effect : ""
+          ),
         ]);
       };
       timer = setTimeout(fire, Math.max(800, at));
@@ -496,7 +572,7 @@ export default function AlertBox() {
        取れなければ通知タイプごとの既定の絵が出るだけで、通知そのものは
        ちゃんと出る。ひとつの口が落ちた日に、ブタの貯金箱まで消さない
        （前は Viewers がこけると Goals も doneruAmount も止まっていた）。 */
-    const fetchCharacters = async () => {
+    const fetchCharacters = async (): Promise<boolean> => {
       try {
         const characters = await getAlertboxCharacters(alertboxId);
         const normViewers = toViewers(characters);
@@ -514,6 +590,7 @@ export default function AlertBox() {
           withIcon: normViewers.filter((v) => v.iconUrl).length,
           withVideo: normViewers.filter((v) => v.videoUrl).length,
         });
+        return true;
       } catch (error) {
         /* **絵が出ないだけ。** 画面には出さない（配信に映るので）。
            **ここで名簿を空にしない。** 取り直しがこけただけで、
@@ -523,8 +600,10 @@ export default function AlertBox() {
           // 何人ぶん抱えたまま続けるのか。0 なら一度も取れていない
           kept: normViewersRef.current.length,
         });
+        return false;
       }
     };
+    loadRosterRef.current = fetchCharacters;
 
     /* 豚の貯金箱に出す額を取ってくる（#305）。
 
@@ -552,7 +631,8 @@ export default function AlertBox() {
         setDead("init");
       }
     };
-    fetchCharacters();
+    /* 起動時と10分ごとの読み直しも、絵が読めなかったときの読み直しと同じ1本に束ねる（同時に2本走らせない） */
+    charRefetch.run({ timer: true });
     fetchInitialData();
 
     // Initialize connectors based on URL parameter
@@ -671,7 +751,7 @@ export default function AlertBox() {
        404 を返すので、叩いても意味がない）。
        **こけても今の名簿は捨てない** — `fetchCharacters` は取れたときしか
        差し替えない作りにしてある。 */
-    const charactersTimer = setInterval(fetchCharacters, CHARACTERS_REFRESH_MS);
+    const charactersTimer = setInterval(() => charRefetch.run({ timer: true }), CHARACTERS_REFRESH_MS);
     cleanupFunctions.push(() => clearInterval(charactersTimer));
 
     /* あやとが机から「もう一度出して」と押したものを拾う（2026-09-25）。
@@ -712,31 +792,9 @@ export default function AlertBox() {
           seq: got.seq,
           kind: got.show.kind,
         });
-        setNotificationQueue((prev) => [
-          ...prev,
-          got.show!.kind === "donation"
-            ? {
-                id: `replay-${got.seq}`,
-                type: "donation",
-                amount: got.show!.yen,
-                assetID: null,
-                message: got.show!.text,
-                messageType: 1,
-                nickname: got.show!.who,
-                // **台帳へ書き戻させないための印**（上の説明）
-                test: true,
-              }
-            : {
-                id: `replay-${got.seq}`,
-                type: "superchat",
-                amount: got.show!.yen,
-                currency: "¥",
-                jpy: got.show!.yen,
-                message: got.show!.text,
-                nickname: got.show!.who,
-                test: true,
-              },
-        ]);
+        /* ふつうに届いたときと同じ形で組む（島の1件は `island-` の頭で、額が呼び名になる。#1516）。
+           **どれも `test: true`**（台帳へ書き戻させないための印。上の説明） */
+        setNotificationQueue((prev) => [...prev, toReplayNotification(got.seq, got.show!)]);
       } catch (error) {
         /* 聞けなかっただけ。**配信には何も出さない**（印は進めない）。
            1回こけても次の回（REPLAY_POLL_MS）で聞き直すので、ここでは止めない。 */
@@ -811,7 +869,7 @@ export default function AlertBox() {
       sendLog("AlertBox", sessionId, "unmount");
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabledSources, alertboxId, preview]);
+  }, [enabledSources, alertboxId, preview, charRefetch]);
 
   /**
    * 金額に応じてアラート時間を調整
@@ -944,6 +1002,8 @@ export default function AlertBox() {
     if (notificationQueue.length === 0) return;
 
     const currentNotification = notificationQueue[0];
+    // 前のアラートで読めなかった絵の置き換えは持ち越さない
+    putCharFix(null, null);
     // 表示ログ
     sendLog(
       "AlertBox",
@@ -1139,6 +1199,78 @@ export default function AlertBox() {
     }
   }, []);
 
+  /**
+   * その人の絵（`failedUrl`）が読めなかった。名簿を読み直して（60秒に1回・同時に1本。`charRefetch.ts`）、
+   * 同じ人の URL が変わっていれば、読めるのを確かめてから返す。変わっていない・読み直しもこけた・新しいのも
+   * 読めない → null（呼んだ側が既定の絵に落とす）。
+   * **ログに名前も URL も出さない**（ログは誰でも読める。URL は合言葉つき）
+   */
+  const recoverCharUrl = useCallback(
+    async (n: NotificationData, failedUrl: string, where: "prefetch" | "main" | "under"): Promise<string | null> => {
+      const r = await charRefetch.run();
+      const next = changedIconUrl(normViewersRef.current, n.nickname, failedUrl);
+      const used = next ? await warm(next) : false;
+      sendLog("AlertBox", sessionId, "charRefetch", {
+        where,
+        // go: 読み直した / inFlight: 走っていた1本の答えを待った / tooSoon: 60秒たっていないので手元の名簿で見た
+        decision: r.decision,
+        fetched: r.ok,
+        changed: !!next,
+        used,
+        roster: normViewersRef.current.length,
+      });
+      return used ? next : null;
+    },
+    [charRefetch, warm]
+  );
+
+  /**
+   * 出す前に、その人の絵を選ぶ。読めればそのまま。読めなければ名簿を読み直して出し直す
+   * （待つのは `CHAR_RECOVER_WAIT_MS` まで）。それでもだめなら既定の絵。
+   * 既定の絵まで取れないこともある（電波が切れている）。**それでも url を返す。** `<Image>` は出ないが、
+   * 名前と金額と本文は出る。**何も出ないより、字だけでも出るほうがよい。**
+   */
+  const pickCharImage = useCallback(
+    async (n: NotificationData, icon: string | null): Promise<string> => {
+      if (icon && (await warm(icon))) return icon;
+      const fallback = imageUrl(n.type);
+      if (icon) {
+        sendLog("AlertBox", sessionId, "charImageError", { where: "prefetch", isDefault: false });
+        const next = await Promise.race([
+          recoverCharUrl(n, icon, "prefetch"),
+          new Promise<null>((r) => setTimeout(() => r(null), CHAR_RECOVER_WAIT_MS)),
+        ]);
+        if (next) return next;
+      }
+      await warm(fallback);
+      return fallback;
+    },
+    [imageUrl, recoverCharUrl, warm]
+  );
+
+  /**
+   * 出したあとで絵が読めなかった（`CharFit` の知らせ。本絵と、動画の人の下敷き）。
+   * 読み直しが決まるまでその URL は出さず（空の枠を出さない）、決まったら新しい URL か既定の絵で出し直す。
+   */
+  const onCharError = useCallback(
+    (url: string, where: "main" | "under") => {
+      const n = notificationRef.current;
+      if (!n) return;
+      const fallback = imageUrl(n.type);
+      const isDefault = url === fallback;
+      if (charFixRef.current.has(url)) return;
+      sendLog("AlertBox", sessionId, "charImageError", { where, isDefault });
+      // 既定の絵が読めないのは名簿のせいではない（`CharFit` が出さないので、字だけになる）
+      if (isDefault) return;
+      putCharFix(url, null);
+      recoverCharUrl(n, url, where).then((next) => {
+        if (notificationRef.current !== n) return;
+        putCharFix(url, next ?? fallback);
+      });
+    },
+    [imageUrl, putCharFix, recoverCharUrl]
+  );
+
   async function calculateAdjustedSource(
     n: NotificationData
   ): Promise<{ type: "image" | "video"; url: string | null }> {
@@ -1163,31 +1295,14 @@ export default function AlertBox() {
       return { type: "video", url: viewer.videoUrl };
     }
 
-    // その人の絵。取れなければ通知タイプごとの既定の絵に落とす
-    if (await warm(fallbackIconUrl)) {
-      return { type: "image", url: fallbackIconUrl };
-    }
-
-    /* 既定の絵まで取れないこともある（電波が切れている）。
-       **それでも url を返す。** `<Image>` は出ないが、名前と金額と
-       本文は出る。**何も出ないより、字だけでも出るほうがよい。** */
-    await warm(fallbackImageUrl);
-    return { type: "image", url: fallbackImageUrl };
+    // その人の絵。読めなければ名簿を読み直し、それでもだめなら通知タイプごとの既定の絵に落とす
+    return { type: "image", url: await pickCharImage(n, fallbackIconUrl) };
   }
 
   const fallbackToImageSource = useCallback(async () => {
     if (!notification) return;
-
-    const fallbackIconUrl = iconUrl(notification);
-    if (await warm(fallbackIconUrl)) {
-      showSource({ type: "image", url: fallbackIconUrl });
-      return;
-    }
-
-    const fallbackImageUrl = imageUrl(notification.type);
-    await warm(fallbackImageUrl);
-    showSource({ type: "image", url: fallbackImageUrl });
-  }, [iconUrl, imageUrl, notification, warm, showSource]);
+    showSource({ type: "image", url: await pickCharImage(notification, iconUrl(notification)) });
+  }, [iconUrl, notification, pickCharImage, showSource]);
 
   // play() の失敗を拾う useEffect
   useEffect(() => {
@@ -1311,6 +1426,17 @@ export default function AlertBox() {
                   />
                 )}
 
+                {/* 島の応援の配信エフェクト（決定の記録 0036・0038。tipfx/）。島の応援でなければ何も組まない。
+                    季節の段の後ろの板より後に置く（同じ zIndex の中で上）。季節の段が出ていれば、キャラ絵の箱の外には描かない */}
+                <TipFx
+                  key={`tipfx-${notification.id}`}
+                  notification={notification}
+                  durationSec={calculateAdjustedAlertDuration(notification)}
+                  W={winW}
+                  H={winH}
+                  band={season.theme && (stage?.show || stage?.video) ? [charTop, winH - charBottom] : null}
+                />
+
                 {/* 動画の段は、動画が revealAt に来るまで組まない（来たら「いま」出す。revealedStage） */}
                 {!(stage?.video && revealedFor !== notification) && (
                 <CharBox
@@ -1399,11 +1525,13 @@ export default function AlertBox() {
                     }}
                   />
                 ) : (
-                  <CharFit
-                    url={displaySource.url || imageUrl(notification.type)}
-                    width={winW}
-                    height={charAreaH}
-                  />
+                  (() => {
+                    // 読めなかった絵は、読み直しで決まった URL か既定の絵に置き換える（決まるまでは出さない）
+                    const url = shownCharUrl(displaySource.url, imageUrl(notification.type), charFix);
+                    return url ? (
+                      <CharFit url={url} width={winW} height={charAreaH} onError={(u) => onCharError(u, "main")} />
+                    ) : null;
+                  })()
                 )}
 
                 {/* 動画が動き出すまでの地。**その人の絵**を、透明な
@@ -1413,13 +1541,13 @@ export default function AlertBox() {
                     **絵だけの人はここを通らない。** */}
                 {displaySource.type === "video" &&
                   !!displaySource.url &&
-                  !videoStarted && (
-                    <CharFit
-                      url={iconUrl(notification) || imageUrl(notification.type)}
-                      width={winW}
-                      height={charAreaH}
-                    />
-                  )}
+                  !videoStarted &&
+                  (() => {
+                    const url = shownCharUrl(iconUrl(notification), imageUrl(notification.type), charFix);
+                    return url ? (
+                      <CharFit url={url} width={winW} height={charAreaH} onError={(u) => onCharError(u, "under")} />
+                    ) : null;
+                  })()}
                 </CharBox>
                 )}
 
@@ -1462,10 +1590,8 @@ export default function AlertBox() {
                     lines={splitPlateText(mainTextTemplate, {
                       name: notification.nickname,
                       amount: notification.amount,
-                      unit:
-                        notification.type === "superchat"
-                          ? notification.currency
-                          : "円",
+                      // 島の投げ銭だけ呼び名（ちゅ～る）。スパチャは通貨、Doneru は円（決定の記録 0033）
+                      unit: amountUnit(notification),
                     })}
                     message={notification.message}
                     W={winW}
@@ -1524,7 +1650,7 @@ export default function AlertBox() {
         )}
 
         {/* 豚の貯金箱ゲージ（アラート非表示時のみ） */}
-        {!notification && goal && (
+        {!notification && goal && !bankGap && (
           <View style={styles.piggyGaugeContainer}>
             <PiggyGauge
               currentAmount={goal.currentAmount}
@@ -1532,7 +1658,7 @@ export default function AlertBox() {
               label={goal.label}
               season={season}
               /* 投げ銭は額を足してからアラートを出す。そのすきまに貯金箱が額の増えを受け取らないように、
-                 出す前のアラートがあることを渡す（11月の城は、アラート明けに金貨を入れて上げる） */
+                 出す前のアラートがあることを渡す（アラート明けに、ちゅ～るが飛んでピポが受け取る。豚も11月の城も） */
               alertPending={notificationQueue.length > 0}
             />
           </View>

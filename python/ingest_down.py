@@ -6,7 +6,8 @@
 ## なぜ要るか
 
 Doneru の取り込み（`fetch_doneru_donations.yml`）は cookie ひとつで動いていて、
-**切れたら、あやとが入れ直すまで二度と通らない。**
+**切れたら、取り直すまで二度と通らない。** 取り直すのは運営（EC2 の Chrome から。
+`/doneru-cookie`）で、あやとの手が要るのはスマホの本人確認の数字を1つ押すところだけ。
 2026-09-13 と 09-14 に3回続けて `session_expired` で落ちていたのに、
 **見つかったのは偶然だった。**
 
@@ -50,13 +51,34 @@ Doneru のほうは手順から漏れていた。#294 に「毎晩の手順か�
 | `lastOutcome` が `session_expired` | **入り直すまで絶対に直らない** | **その晩に出す** |
 | `okDay` が古い | 遅れや1晩の失敗でも古くなる | **2日**待ってから出す |
 
-## 本文に書くのは「あやとがこれから何をすればいいか」だけ
+## 本文に書くのは「読む人がこれから何をすればいいか」だけ
 
-何日入っていないか、いつまで入っているか、どこを直すか、手順書の場所。
+何日入っていないか、いつまで入っているか、誰が何をするか、手順書の場所。
 **仕組みの説明を書かない**（`CLAUDE.md`「画面で、システムの仕様を説明しない」）。
 どういう条件でこの issue が開いたかは中の話で、読む人には要らない。
 
+読む人は落ち方で変わる。セッション切れは**あやと**（頼むのはスマホを持てる時刻の
+1行だけ。取り直すのは運営）、何日も入っていないほうは**運営**（流し直すのは運営）。
+2026-11 まで本文は「cookie を入れ直せるのはあやとだけ」と書いて、DevTools の手順を
+あやとに渡していた。運営が取り直せる（`/doneru-cookie`）のに、あやとの手を
+最初から当てにする書き方は `docs/island-standards.md` §18（認証は基本こちら）に反する。
+DevTools の手順は「手元のブラウザで入れ直すとき（急ぐとき）」として残す。
+
 **名前・どねID・チャンネルID・金額は1文字も書かない。** issue も公開。
+
+## 待ちの札は、開き直しても書き換えても揃える
+
+2026-11-17 から Doneru が13日止まっていたのに、開き直された issue に
+**待ちの札（`待ち-あやと`／`待ち-システム`）が1枚も付いていなかった。**
+札を付けていたのが `create` だけで、開き直し・書き換えは本文しか送っていなかった。
+毎週の棚卸し（`python/ticket_stock.py`）は札しか読まず、セッションの頭
+（`.claude/hooks/session-start.sh`）も札で引くので、**どちらからも見えないまま
+12日だれも手を付けなかった。**
+
+札は**置き換えではなく、足す・外すの口で**動かす。置き換えると、人が足した札
+（`旅のあと` など）を黙って落とす。揃えかたは `wait_change()` の表。
+**人や見回りが裏返した札は、毎晩戻さない**（あやとが答えると `待ち-あやと` は
+ひとりでに `待ち-システム` へ裏返る。それを毎晩戻すと、見回りと綱引きになる）。
 
 ## 既定は書かない。**でも、読みには毎回行く**
 
@@ -86,6 +108,7 @@ import logging
 import os
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import date, datetime, timezone
 
@@ -102,7 +125,8 @@ from donor_calls import PLAN, find_issue  # noqa: E402
 # **待ちの相手の札と、あやとの呼び方もここから借りる。**
 # メンションの字を各所に散らすと、変わった日に半分だけ直る
 from ticket_labels import (  # noqa: E402
-    HANDLE, WAIT_AYATO, WAIT_STYLE, WAIT_US, ping_text, should_ping,
+    HANDLE, WAIT_AYATO, WAIT_STYLE, WAIT_US, mention_live, ping_text,
+    should_ping,
 )
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -239,7 +263,11 @@ def assess(note, today: str) -> dict:
 
 
 def body(a: dict) -> str:
-    """issue の本文。**あやとがこれから何をすればいいかだけ。**
+    """issue の本文。**読む人がこれから何をすればいいかだけ。**
+
+    読む人は落ち方で変わる。セッション切れは**あやと**に向けて、頼むのは
+    「スマホを手に持てる時刻を1行」だけ（取り直すのは運営。§18）。
+    何日も入っていないほうは**運営**に向けて書く（流し直すのは運営）。
 
     どこを見て決めているか・何日で出す決まりかは書かない。中の話なので、
     読む人には要らない。**日付より細かいものは載せない**（時刻まで出すと、
@@ -258,40 +286,51 @@ def body(a: dict) -> str:
              else "いつまで入っているかが分かりません。")
 
     if a["why"] == "expired":
-        head = [
+        lines = [
             "Doneru のぶんが、島に入らなくなっています。"
-            "**セッションが切れているので、入れ直すまで戻りません。**",
+            "**セッションが切れているので、取り直すまで戻りません。**",
             "",
             since,
             "",
             # **ここだけがメンションを入れる分岐。**
-            # cookie を入れ直せるのはあやとだけで、待っても直らない。
-            # 下の「何日も入っていない」ほうは、こちらが流し直せば入ることが
+            # 待っても直らず、取り直しの途中でスマホの数字を1つ押す手が要る。
+            # 下の「何日も入っていない」ほうは、運営が流し直せば入ることが
             # あるので入れない——毎晩鳴るものに毎晩メンションすると、
             # そのうち誰も読まなくなる
-            f"{HANDLE} cookie を入れ直せるのはあやとだけなので、"
-            "ここはお願いします。",
+            f"{HANDLE} 取り直しは運営（あやと島案内鳥）が EC2 の Chrome でやります。"
+            "あやとの手が要るのは、スマホの本人確認で数字を1つ押すところだけです。",
+            "",
+            # 頼むのは時刻だけ。**本人確認の画面は、開いた時点でスマホが鳴る**ので、
+            # 持っていない時刻に開くと知らない通知を1通送ることになる
+            "**スマホを手に持てる時刻を1行ください**（「いま」か「JST ◯時」）。"
+            "その時刻に本人確認を出して、押す数字はこの issue に書きます。",
+            "",
+            "運営へ: `/doneru-cookie` で取り直す。",
+            "",
+            # 運営が取り直せる日でも、あやとが手元で済ませたほうが早い日はある。
+            # その道は消さずに、**急ぐとき**の代わりとして残す
+            "手元のブラウザで入れ直すとき（急ぐとき）:",
+            "",
+            "1. https://doneru.jp にログインして、"
+            "DevTools > Application > Cookies の `_dt` をコピーする",
+            "2. Settings > Secrets and variables > Actions の "
+            "`DONERU_COOKIE` を貼り替える",
+            "3. `Fetch Doneru Donations` を workflow_dispatch で流し直す",
         ]
     else:
         n = a["days"]
-        head = [
+        lines = [
             f"Doneru のぶんが **{n}日** 島に入っていません。"
             if n else "Doneru のぶんが、島に入らなくなっています。",
             "",
             since,
             "",
-            "まず `Fetch Doneru Donations` を workflow_dispatch で流し直して"
-            "ください。それで入れば終わりです。入らなければ、"
-            "セッションが切れています。",
+            "運営へ: まず `Fetch Doneru Donations` を workflow_dispatch で"
+            "流し直す。それで入れば終わり。入らなければセッションが"
+            "切れているので、`/doneru-cookie` で取り直す。",
         ]
 
-    return "\n".join([MARK, ""] + head + [
-        "",
-        "1. https://doneru.jp にログインして、"
-        "DevTools > Application > Cookies の `_dt` をコピーする",
-        "2. Settings > Secrets and variables > Actions の "
-        "`DONERU_COOKIE` を貼り替える",
-        "3. `Fetch Doneru Donations` を workflow_dispatch で流し直す",
+    return "\n".join([MARK, ""] + lines + [
         "",
         "手順は `docs/island-db.md` の 6.4。",
     ]) + "\n"
@@ -334,6 +373,55 @@ def decide(issue, want: str, down: bool) -> str:
     return "noop"
 
 
+def wait_change(what: str, labels, prev_body: str, needs_ayato: bool):
+    """開き直し・書き換えのときに、**待ちの札をどう動かすか**。GitHub を触らない。
+
+    付けたい札は落ち方で決まる（セッション切れ＝`待ち-あやと`／
+    何日も入っていない＝`待ち-システム`）。逆側の札が「逆」。
+
+    | いつ | すること |
+    | --- | --- |
+    | `reopen` | 付けたい札を足し、逆を外す |
+    | `update` で、落ち方が変わった（前の本文のメンションの有無が、いまと違う） | 同じ |
+    | `update` で、落ち方は同じ・待ちの札が1枚も無い | 付けたい札を足す |
+    | `update` で、落ち方は同じ・待ちの札が在る | **触らない** |
+    | それ以外（`create` / `close` / `noop`） | 触らない |
+
+    落ち方が同じ晩に**逆側の札だけが付いている**のは、人か見回りが裏返したもの
+    （あやとが答えると `待ち-あやと` はひとりでに `待ち-システム` へ裏返る。
+    `ticket_labels.flip_verdict()`）。日数が動くたびに本文は書き換わるので、
+    そこで戻すと毎晩あやと待ちに戻り、見回り（`missed_flips()`）と綱引きになる。
+    タイトルを毎晩戻さないのと同じ考え方。
+
+    **ほかの札は見ない・動かさない。** 足す・外すのは待ちの2枚だけ。
+
+    Args:
+        what: `decide()` の返り値
+        labels: いま付いている札（`{"name": …}` でも名前だけでもよい）
+        prev_body: いま GitHub に載っている本文
+        needs_ayato: いまセッション切れか
+
+    Returns:
+        （足す札の並び, 外す札の並び）。何もしなければ両方空
+    """
+    if what not in ("reopen", "update"):
+        return [], []
+    want, other = (WAIT_AYATO, WAIT_US) if needs_ayato else (WAIT_US, WAIT_AYATO)
+    names = set()
+    for x in labels or []:
+        name = x.get("name") if isinstance(x, dict) else x
+        if isinstance(name, str):
+            names.add(name)
+
+    changed = mention_live(prev_body or "") != needs_ayato
+    if what == "reopen" or changed:
+        return ([want] if want not in names else []), \
+               ([other] if other in names else [])
+    if want not in names and other not in names:
+        return [want], []
+    return [], []
+
+
 class Gh:
     """GitHub の issue を触る口。**ここだけが外に出る。**
 
@@ -342,7 +430,8 @@ class Gh:
     「手を動かさないと進まない用事」の見た目で作られる。
     一覧で2つを見分けられなくなるのは、この仕組みの目的そのものに反する。
 
-    偽物と差し替えられるように、呼ぶ側（`run`）はこの3つしか使わない。
+    偽物と差し替えられるように、呼ぶ側（`run`）は `list_issues` / `create` /
+    `patch` / `comment` / `add_labels` / `remove_label` しか使わない。
     """
 
     def __init__(self, repo: str, token: str):
@@ -371,18 +460,17 @@ class Gh:
             "GET", f"/repos/{self.repo}/issues?labels={label}&state=all&per_page=100"
         )
 
-    def create(self, title: str, text: str, label: str, wait: str = "") -> dict:
-        # ラベルは issue に付けるときも作られるが、色も説明も付かない。
-        # 一覧で見分けが付くように、先に作っておく（あれば 422 で、それでよい）
-        #
-        # **待ちの札も一緒に付ける。** 付いていないと毎週の棚卸し
-        # （`python/ticket_stock.py`）から見えない。あれは題名の【】ではなく
-        # 札しか読まない。どちらの札かは、落ち方で変わる
-        # （セッション切れ＝あやと待ち／何日も入っていない＝こちら）
-        names = [label] + ([wait] if wait else [])
-        styles = {label: (LABEL_COLOR, LABEL_DESC)}
-        styles.update({k: v for k, v in WAIT_STYLE.items()})
+    def _ensure_labels(self, names) -> None:
+        """札を、色と説明つきで先に作っておく（あれば 422 で、それでよい）。
+
+        札は issue に付けるときも作られるが、色も説明も付かない。
+        一覧で見分けが付くように、付ける前に作る。
+        """
+        styles = {LABEL: (LABEL_COLOR, LABEL_DESC)}
+        styles.update(WAIT_STYLE)
         for name in names:
+            if name not in styles:
+                continue
             color, desc = styles[name]
             try:
                 self._call("POST", f"/repos/{self.repo}/labels",
@@ -390,8 +478,39 @@ class Gh:
             except urllib.error.HTTPError as e:
                 if e.code != 422:
                     raise
+
+    def create(self, title: str, text: str, label: str, wait: str = "") -> dict:
+        # **待ちの札も一緒に付ける。** 付いていないと毎週の棚卸し
+        # （`python/ticket_stock.py`）から見えない。あれは題名の【】ではなく
+        # 札しか読まない。どちらの札かは、落ち方で変わる
+        # （セッション切れ＝あやと待ち／何日も入っていない＝運営）
+        names = [label] + ([wait] if wait else [])
+        self._ensure_labels(names)
         return self._call("POST", f"/repos/{self.repo}/issues",
                           {"title": title, "body": text, "labels": names})
+
+    def add_labels(self, number: int, names: list) -> list:
+        """札を**足す**。いま付いているほかの札には触らない。
+
+        `PATCH` の `labels` は**置き換え**なので使わない。置き換えると、
+        人が足した札（`旅のあと` など）を黙って落とす。
+        """
+        self._ensure_labels(names)
+        return self._call("POST", f"/repos/{self.repo}/issues/{number}/labels",
+                          {"labels": list(names)})
+
+    def remove_label(self, number: int, name: str) -> None:
+        """札を1枚**外す**。もう付いていなければ（404）、それでよい。
+
+        札の名前は日本語なので、道に入れるときは符号化する。
+        """
+        path = (f"/repos/{self.repo}/issues/{number}/labels/"
+                + urllib.parse.quote(name, safe=""))
+        try:
+            self._call("DELETE", path)
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
 
     def patch(self, number: int, payload: dict) -> dict:
         return self._call("PATCH", f"/repos/{self.repo}/issues/{number}", payload)
@@ -417,7 +536,7 @@ def run(gh, a: dict, apply: bool = False) -> dict:
     「何もしなくてよかった」と見分けが付かなくなる。赤くするのは呼ぶ側。
 
     Args:
-        gh: `Gh` か、同じ3つを持つ偽物
+        gh: `Gh` か、同じ口を持つ偽物
         a: `assess()` の返り値
         apply: 本当に書くか
 
@@ -442,15 +561,23 @@ def run(gh, a: dict, apply: bool = False) -> dict:
     want = body(a)
     what = decide(issue, want, a["down"])
 
+    # **待ちの相手は、落ち方で決まる。** セッション切れは、取り直しの途中で
+    # あやとがスマホの数字を1つ押す手が要るので `待ち-あやと`。
+    # 何日も入っていないほうは、運営が流し直せば入ることがあるので `待ち-システム`。
+    # メンションを入れるのも「セッション切れ」のときだけ
+    needs_ayato = a["why"] == "expired"
+    add, drop = wait_change(what, issue.get("labels") if issue else [],
+                            (issue.get("body") or "") if issue else "",
+                            needs_ayato)
+
     if not apply:
         logger.info("--apply を付けていないので GitHub には書きません")
         logger.info("付けると: %s", PLAN[what])
+        if add or drop:
+            logger.info("札も揃えます（足す: %s／外す: %s）",
+                        "・".join(add) or "-", "・".join(drop) or "-")
         return {"action": "dry", "planned": what,
                 "number": issue["number"] if issue else None}
-
-    # **メンションを入れるのは「セッション切れ」のときだけ。**
-    # 何日も入っていないほうは、こちらが流し直せば入ることがある
-    needs_ayato = a["why"] == "expired"
 
     if what == "create":
         made = gh.create(TITLE, want, LABEL,
@@ -459,18 +586,31 @@ def run(gh, a: dict, apply: bool = False) -> dict:
         return {"action": what, "planned": what, "number": made.get("number")}
 
     if what in ("reopen", "update"):
-        # **タイトルは送らない。** 人が書き換えたものを毎晩戻さない
+        # **タイトルは送らない。** 人が書き換えたものを毎晩戻さない。
+        # **札も `labels` では送らない。** `PATCH` の `labels` は置き換えなので、
+        # 人が足した札まで落とす。札は下で足す・外すの口から動かす
         payload = {"body": want}
         if what == "reopen":
             payload["state"] = "open"
         gh.patch(issue["number"], payload)
         logger.info("issue #%s を%sました", issue["number"],
                     "開き直し" if what == "reopen" else "書き換え")
+        # **開き直しても札を揃える。** 2026-11-18 に開き直された1本は、
+        # 待ちの札が1枚も無いまま棚卸しにもセッションの頭にも出ず、12日放っておかれた
+        if add:
+            gh.add_labels(issue["number"], add)
+        for name in drop:
+            gh.remove_label(issue["number"], name)
+        if add or drop:
+            logger.info("issue #%s の札を揃えました（足した: %s／外した: %s）",
+                        issue["number"], "・".join(add) or "-",
+                        "・".join(drop) or "-")
         # **毎晩は鳴らさない。** 鳴るのは開き直したときと、
         # 「何日も入っていない」から「セッション切れ」に変わったとき
         if should_ping(what, issue.get("body") or "", needs_ayato):
-            gh.comment(issue["number"],
-                       ping_text("Doneru の cookie が切れています"))
+            gh.comment(issue["number"], ping_text(
+                "Doneru の cookie が切れています。取り直しは運営がやるので、"
+                "スマホを手に持てる時刻を1行ください"))
             logger.info("issue #%s であやとを呼びました", issue["number"])
         return {"action": what, "planned": what, "number": issue["number"]}
 

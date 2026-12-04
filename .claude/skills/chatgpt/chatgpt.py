@@ -45,6 +45,22 @@ class Busy(RuntimeError):
     pass
 
 
+class Limited(RuntimeError):
+    """ChatGPT が「Too many requests」などで受け付けていない。休めば戻る（2026-11-28、100枚の一括の途中で出た）"""
+
+
+# 混んでいる・上限の知らせ。出ているあいだは入力欄もファイルの口も出ず、送っても描かれない
+LIMIT_RE = (r"too many requests|requests too quickly|you['’]ve (hit|reached)|limit resets|image generation limit"
+            r"|try again (later|in)|リクエストが多すぎ|上限に達|しばらく(待って|してから)")
+
+
+def limited(t) -> str:
+    """画面に混んでいる・上限の知らせが出ていれば、その行（無ければ空）"""
+    return t.js(f"""(() => {{ const re = new RegExp({json.dumps(LIMIT_RE)}, 'i');
+        const l = ((document.body && document.body.innerText) || '').split('\\n').find(x => re.test(x));
+        return l ? l.trim().slice(0, 200) : ''; }})()""") or ""
+
+
 def lock(owner, what=""):
     """ChatGPT の Chrome を使い始める。owner はセッションの名前（あとで unlock に同じものを渡す）"""
     held = holder()
@@ -95,6 +111,9 @@ def fresh(url=PROJECT, wait=6, owner=None):
     p = next(p for p in pages(NAME) if p["id"] == tid)
     t = Tab(port, p, timeout=120)
     t.go(url, wait=wait)
+    w = limited(t)
+    if w:
+        raise Limited(w)
     return t
 
 
@@ -314,6 +333,9 @@ def attach(t, paths, timeout=120):
             || [...f.querySelectorAll('input[type=file]')].find(i => !i.getAttribute('accept'));
         if (!e) return false;
         e.setAttribute('data-cg-attach', ''); return true; }})()"""):
+        w = limited(t)
+        if w:
+            raise Limited(w)
         raise RuntimeError("ファイルを付ける口（input[type=file]）が見つからない")
     t.set_files("input[data-cg-attach]", paths)
     # 付けた絵の札（サムネイル）が出るまで待つ
@@ -564,21 +586,29 @@ def rename(t, title):
     _menu(t, "Rename")
     # 「Rename chat」のダイアログの「Chat title」欄に、いまの題が選ばれた状態で入っている。
     # 欄の名前が変わっても拾えるよう、送るボタン（type=submit）のあるダイアログの、ただ1つの字の欄でもよしとする
-    # （2026-11-02 に見たダイアログは、欄「Chat title」1つと Cancel・Save（submit）・Close dialog）
-    if not t.js("""(() => {
+    # （2026-11-02 に見たダイアログは、欄「Chat title」1つと Cancel・Save（submit）・Close dialog）。
+    # 2026-11-29 からは、ダイアログを出さずに会話の頭の題がその場で字の欄（`main header` の「Chat title」）に替わる。
+    # 保存のボタンは無く、Enter で決まる。どちらの形でも拾う（ダイアログだけを探して、11-29 は毎回落ちた）
+    kind = t.js("""(() => {
         document.querySelectorAll('[data-cg-title]').forEach(e => e.removeAttribute('data-cg-title'));
         const one = d => { const s = [...d.querySelectorAll('input[type=text], input:not([type])')];
             return d.querySelector('button[type=submit]') && s.length === 1 ? s[0] : null; };
-        const e = document.querySelector('[role=dialog] input[aria-label="Chat title"]')
+        let e = document.querySelector('[role=dialog] input[aria-label="Chat title"]')
             || [...document.querySelectorAll('[role=dialog]')].map(one).find(Boolean);
-        if (!e) return false;
-        e.setAttribute('data-cg-title', ''); e.focus(); e.select(); return true; })()"""):
+        let k = 'dialog';
+        if (!e) { e = document.querySelector('main header input[aria-label="Chat title"]'); k = 'inline'; }
+        if (!e) return '';
+        e.setAttribute('data-cg-title', ''); e.focus(); e.select(); return k; })()""")
+    if not kind:
         raise RuntimeError("「Rename」を押したが、題を入れる欄が出ない")
     t.type(title)
     time.sleep(0.5)
-    t.click(f"""(() => {{ const e = document.querySelector('[data-cg-title]');
-        const d = (e && e.closest('[role=dialog]')) || document;
-        return [...d.querySelectorAll('button')].find(b => {NAME_OF}(b) === 'Save') || d.querySelector('button[type=submit]'); }})()""")
+    if kind == "inline":
+        t.key("Enter", "Enter", 13)
+    else:
+        t.click(f"""(() => {{ const e = document.querySelector('[data-cg-title]');
+            const d = (e && e.closest('[role=dialog]')) || document;
+            return [...d.querySelectorAll('button')].find(b => {NAME_OF}(b) === 'Save') || d.querySelector('button[type=submit]'); }})()""")
     for _ in range(10):
         time.sleep(0.8)
         if t.js("document.title") == title:

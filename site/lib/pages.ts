@@ -35,6 +35,7 @@ import { DAY_PAGES, NORDIC_GUIDE_HREF, dayHref, dayName } from "@/content/nordic
 import { RECIPES } from "@/content/recipes";
 import { SITE } from "@/content/site";
 import { STREAM_TYPES } from "@/content/streamTypes";
+import { TIP_PLACE } from "@/content/tip";
 import { TRAVEL, TRAVEL_ARTICLES, TRAVEL_CITIES, TRAVEL_LABEL, TRAVEL_PLACES } from "@/content/travel";
 import { articleOf } from "@/content/travel/articles";
 import { LASTMOD } from "@/lib/lastmod";
@@ -157,6 +158,9 @@ const MEMBERS: Record<Route, Member> = {
   "/all": { listed: true, pages: () => one("/all", "島のなか ぜんぶ") },
   /* 読み物ではないが、Google の OAuth 審査に URL を出す都合で索引に持つ */
   "/privacy": { listed: true, pages: () => one("/privacy", "プライバシーポリシー") },
+  /* 特商法の表記（#1469）。**索引に出さない**（面も `robots: index: false`）。法が求めるのは表示で、
+     Stripe の審査が見るのは足もとのリンク。本名を検索で引けるようにする理由は無い */
+  "/tokushoho": { listed: false, pages: () => one("/tokushoho", "特定商取引法に基づく表記") },
   /* ここから下の道具は、索引に出さない（R-25。面も自分で `robots: index: false` を言っている） */
   "/design": { listed: false, pages: () => one("/design", "デザインの見本") },
   "/me": { listed: false, pages: () => one("/me", "じぶんのこと") },
@@ -165,7 +169,7 @@ const MEMBERS: Record<Route, Member> = {
   "/cards/import": { listed: false, pages: () => one("/cards/import", "写真をまとめて登録") },
   "/roulette": { listed: false, pages: () => one("/roulette", "ルーレット") },
   /* 島の投げ銭（#1405）。**公開するまで、島のどこからも繋がない**（面は `robots: index: false`） */
-  "/tip": { listed: false, pages: () => one("/tip", "あやとに投げ銭") },
+  "/tip": { listed: false, pages: () => one("/tip", TIP_PLACE) },
   /* `/next` と `/next/new` は #1277 で畳んだ（`/board` へ 301）。`/now` は #1278 で畳んだ（`/` へ 301）。
      `/nordic/photos` は #1279 で面を消した（`/cards` へ 301。`firebase.json`）。廃止予定の道は、もう無い */
 };

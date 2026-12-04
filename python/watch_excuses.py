@@ -128,12 +128,9 @@ EXCUSES: dict[str, str] = {
     # `python/seo_audit.py` はここに在ったが、**線（`--expect`）と対照
     # （`python/seo_audit_selftest.py`）を足して、毎 PR で走るようになったので外した**
     # （2026-11-13、#1199。見張りが向けるのは手元の偽の島で、本番へは出ない）。
-    "tools/youtube_taps.py":
-        "月末配信アーカイブのリアクション数（タップタップ）を取ってくる道具。"
-        "**この箱から YouTube Studio には届かない**ので、EC2 のログイン済み"
-        "Chrome を SSM ごしに起こして回す（起こすだけで数分。2026-10-13）。"
-        "外に出るうえに本番のアカウントを使うので、PR ごとには回さない。"
-        "渡っていない月が無いかは `python/monthly_taps_selftest.py` が毎 PR で見る",
+    # `tools/youtube_taps.py` はここに在ったが、**台帳へ書く `take()` を、EC2 に出ずに
+    # 偽の画面の字で通す見張り（`python/yt_taps_selftest.py`）を足して、毎 PR で走るように
+    # なったので外した**（2026-12-01、#1526。略した数「6.0万」を台帳に入れないかを見る）。
 
     # ---- 手元の記録か、LLM を起こす（CI では回せない）----
     "tools/shorts/script/critic.py":

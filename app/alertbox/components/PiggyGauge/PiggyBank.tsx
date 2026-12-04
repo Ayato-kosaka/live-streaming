@@ -1,10 +1,10 @@
-import React, { useRef } from "react";
+import React from "react";
 import { Platform, View, StyleSheet } from "react-native";
 
 // 既存SVG（そのまま使う）
 import PiggyGaugeFill from "../../assets/PiggyGaugeFill.svg";
 import PiggyGaugeBase from "../../assets/PiggyGaugeBase.svg";
-import { emptyClip, useWaveClip } from "./wave";
+import { WaveFill } from "./WaveFill";
 
 type Props = {
   width: number;
@@ -16,34 +16,17 @@ export const PiggyBank: React.FC<Props> = ({ width, height, progress }) => {
   // Web以外はこの方式は使えない（必要なら別実装にする）
   const isWeb = Platform.OS === "web";
 
-  const fillLayerRef = useRef<HTMLDivElement | null>(null);
-
-  // 溜まり方（波の切り抜き）は季節の貯金箱と共通。`wave.ts`
-  useWaveClip(fillLayerRef, isWeb, width, height, progress);
-
   return (
     <View style={[styles.wrap, { width, height }]}>
       {/* ベース（グレー） */}
       <PiggyGaugeBase width={width} height={height} />
 
-      {/* Fill（青）を“波形の上端”で切り抜くレイヤー */}
-      {/* Webだけ div を使う（RN Webなら View が div になるが、ref型が弱いので素直にdiv） */}
+      {/* Fill（青）を“波形の上端”で切り抜く。溜まり方は季節の貯金箱と共通（`WaveFill.tsx`・`wave.ts`）。
+          待機中に JS を起こさない（合成だけで回る動き） */}
       {isWeb ? (
-        <div
-          ref={fillLayerRef}
-          style={{
-            position: "absolute",
-            left: 0,
-            top: 0,
-            width,
-            height,
-            // 初期状態（見えない）
-            clipPath: emptyClip(width, height),
-            WebkitClipPath: emptyClip(width, height),
-          }}
-        >
+        <WaveFill width={width} height={height} progress={progress}>
           <PiggyGaugeFill width={width} height={height} />
-        </div>
+        </WaveFill>
       ) : (
         // Web以外は一旦そのまま表示（必要ならここにネイティブ用実装を入れる）
         <View style={StyleSheet.absoluteFill} pointerEvents="none">

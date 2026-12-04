@@ -304,6 +304,23 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "bulgaria", city: "sofia", slug: "hotspring", crumb: "温泉の蛇口" },
   /* ソフィアのアレクサンドル・ネフスキー大聖堂に行ってきた【2026年11月】（#1228。マトカ渓谷と同じ型） */
   { country: "bulgaria", city: "sofia", slug: "nevsky", crumb: "ネフスキー大聖堂" },
+  /* ソフィアで揚げパンのメキツァを食べてきた【2026年11月】（#1453。③揚げパンのショートの行き先。マトカ渓谷と同じ型） */
+  { country: "bulgaria", city: "sofia", slug: "mekitsa", crumb: "メキツァ" },
+  /* ソフィアの宿の共同キッチンでビリヤニを作ってきた【2026年11月】（#1453。②ビリヤニのショートの行き先。マトカ渓谷と同じ型） */
+  { country: "bulgaria", city: "sofia", slug: "biryani", crumb: "ビリヤニ" },
+  /* ソフィアで、ブルガリア最大のクリスマスマーケットに行ってきた【2026年11月】（#1453。④ホットワインのショートの行き先。11-14 の xmas とは別の会場・別の記事。マトカ渓谷と同じ型） */
+  { country: "bulgaria", city: "sofia", slug: "xmas-hotwine", crumb: "ホットワイン" },
+  /* ソフィアからブカレストへフリックスバスで移動してきた【2026年11月】（F-097。バス移動のショートの行き先。マトカ渓谷と同じ型）。
+     材料の配信の facts がソフィアに寄っているので、ブカレストでなくソフィアの下に置く */
+  { country: "bulgaria", city: "sofia", slug: "flixbus", crumb: "フリックスバス" },
+  /* ブカレストのホステルのキッチンでクスクスを作ってきた【2026年11月】（F-097。クスクスのショートの行き先。マトカ渓谷と同じ型）。
+     街の面はもう公開なので、公開前の印は付けない */
+  { country: "romania", city: "bucharest", slug: "couscous", crumb: "クスクス" },
+  { country: "romania", city: "bucharest", slug: "nightlife", crumb: "ナイトライフ" },
+  /* スコピエで野良猫に餌付けしてきた【2026年11月】（F-097。野良猫のショートの行き先。マトカ渓谷と同じ型）。街の面はもう公開 */
+  { country: "north-macedonia", city: "skopje", slug: "stray-cats", crumb: "野良猫" },
+  /* 北マケドニアのクッキーにハマった【2026年10月】（F-097。クッキーのショートの行き先。マトカ渓谷と同じ型）。街の面はもう公開 */
+  { country: "north-macedonia", city: "skopje", slug: "cookie", crumb: "クッキー" },
   /* ティラナの中心を歩いて回ってきた（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
   { country: "albania", city: "tirana", slug: "walk", crumb: "中心を歩いた日" },
   /* ティラナでスフラキとケバブを食べ比べてきた（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */

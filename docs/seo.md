@@ -156,7 +156,7 @@
 | 鍵 | `FIREBASE_SERVICE_ACCOUNT` のサービスアカウントを Search Console に「制限付き」で（2026-11-18）。プロジェクト `live-streaming-d3cac` で Search Console API を有効に（同じ日） | 表の「読めなかったもの」 |
 | 枝の上で表を試す | Actions の「管理スクリプトを実行」で `seo_weekly_dry`（issue に書かずにログへ） | — |
 | サイトの作りの線 | `python/seo_audit.py --expect prod`（`PRESETS["prod"]`） | `python/seo_audit_selftest.py` |
-| IndexNow | `python/indexnow.py`（配りの run の `indexnow` job）・鍵 `site/public/<32桁>.txt` | `python/indexnow_selftest.py` |
+| IndexNow | `python/indexnow.py`（配る job の最後のほうの step `変わった面を知らせる`）・鍵 `site/public/<32桁>.txt` | `python/indexnow_selftest.py` |
 | 題と一文 | `site/lib/seoText.ts`（面ごとの `generateMetadata` から） | `title-short` `desc-short` |
 | 構造化データ | `site/lib/jsonld.tsx` | `jsonld-bad` と型ごとの線 |
 | `/llms.txt` | `site/app/llms.txt/route.ts`（面の名簿から毎回作る） | `file:/llms.txt=200` |

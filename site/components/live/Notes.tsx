@@ -35,6 +35,7 @@ import { Pin } from "./art";
 import NotePic from "./NotePic";
 import SignIn from "./SignIn";
 import { pickPic, type PickedPic } from "./notePic";
+import { askRefusal } from "@/lib/ask";
 
 /**
  * みんなの付箋（#160）。
@@ -223,6 +224,11 @@ type Props = {
    * 国や区間の面は読みに来る場所なので、畳んだままでよい。
    */
   writeOpen?: boolean;
+  /**
+   * 1枚貼れたあとに呼ぶ。応援所の「困ったとき」（`TipHelp.tsx`）が、
+   * 公開の質問を貼った段を数えるのに使う（`lib/steps.ts`）。**貼った字は渡さない**
+   */
+  onPosted?: () => void;
 };
 
 /** 運営者の付箋を先に、そのあとは新しい順。表示のたびに並びが動かないようにする。 */
@@ -240,6 +246,7 @@ export default function Notes({
   title,
   ask,
   writeOpen = false,
+  onPosted,
 }: Props) {
   /* 字の長さの上限。**サーバーが持っている**（`GET /state` の `limits`）。
      `useLiveStats` と同じ `load()` を通るので、往復は増えない。 */
@@ -541,8 +548,17 @@ export default function Notes({
       setText("");
       setLink("");
       dropPic();
+      onPosted?.();
     } catch (e) {
       const s = String(e);
+      /* **何に当たったかで言い分ける**（口は `{error, kind}` を返す。`lib/ask.ts`）。
+         パスワード・カードの番号・メールアドレスを「いま貼れなかった」で返すと、
+         書いた人は同じ字のまま何度も送り直す */
+      const refused = askRefusal(s);
+      if (refused) {
+        setErr(refused);
+        return;
+      }
       setErr(
         /* **429 は、いまは絵の枠だけ**（1日6枚。サーバー側の `PICS_PER_DAY`）。
            字の枚数は 2026-11-04 に数えるのをやめた（性善説。不正が出たら戻す）。
@@ -835,6 +851,9 @@ export default function Notes({
               ログインしていない人には、**押す前に**そう言う。押してから
               断られる形にすると、絵をえらんで焼いてから「駄目でした」になる。
               ここで入ってもらえば、書いた字はそのまま残る（同じ面のまま）。 */}
+          {/* **絵を受けないお題では、欄ごと出さない**（`noPic`。応援所の質問）。
+              口も断るので、出しておくと「えらんで焼いてから断られる」になる */}
+          {!dest.noPic && (
           <div className="nt-field nt-pics">
             <span>絵（なくてもいい）</span>
             {user ? (
@@ -876,6 +895,7 @@ export default function Notes({
               </span>
             )}
           </div>
+          )}
           <div className="brow">
             <button className="bbtn" onClick={submit} disabled={sending || baking}>
               {sending ? "はりだし中…" : "はりだす"}

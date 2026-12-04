@@ -22,6 +22,13 @@ Doneru・円以外のスパチャ）も、台帳（`islandTips`。円に直し�
 （#951。台帳の換算）と Doneru の寄せ（#1067。`doneru/dedup.py`）も抜けていた——
 どれも月末の側にだけ足されて、写しには届いていなかった。
 
+### Doneru が月の終わりの翌日まで入っていない月は、数えずに止まる（MR-4a）
+
+関所も月末と同じ1本（`monthly_tips_run.standing()` の頭の `doneru_gate()`）を
+通る。暦の月でも、Doneru が止まっていれば住人の7人は月末と同じ形で入れ替わる。
+まだ終わっていない月（今月）を含めて回すと止まるので、わざと途中まで数える
+ときだけ `{"doneru_stale_ok": true}` を渡す（`::warning::` を出して続ける）。
+
 ## 上位7人の切りかた
 
 **順位が7以内の人を全部**（同額の7位は全員。`docs/goods-calendar.md` 1章）。
@@ -129,20 +136,21 @@ def shown(rows: list) -> list:
             for r in rows]
 
 
-def count(ro, r, spans: list) -> dict:
+def count(ro, r, spans: list, stale_ok: bool = False) -> dict:
     """期間ごとに順位を組んで、上位を返す。**額は持ったまま返す**（selftest が式と突き合わせる）。
 
     Args:
         ro: 読み専用のクライアント
         r: 図鑑（`monthly_tips_run.roster()`）
         spans: `periods_of()` の返り値
+        stale_ok: Doneru が月の終わりの翌日まで入っていなくても数える（下見だけ）
 
     Returns:
         名前 → `{"top", "people", "island_stuck", "fx_stuck"}`
     """
     out = {}
     for name, d0, d1 in spans:
-        st = mtr.standing(ro, r, d0, d1)
+        st = mtr.standing(ro, r, d0, d1, stale_ok=stale_ok)
         out[name] = {
             "span": [d0, d1],
             "top": top(st["rows"]),
@@ -154,8 +162,9 @@ def count(ro, r, spans: list) -> dict:
 
 
 def main() -> None:
+    a = args()
     try:
-        spans = periods_of(args())
+        spans = periods_of(a)
     except ValueError as e:
         log.error("%s", e)
         sys.exit(1)
@@ -163,7 +172,8 @@ def main() -> None:
 
     ro = readonly(db())
     r = mtr.roster(ro)
-    got = count(ro, r, spans)
+    # 関所の合図は月末と同じ鍵・同じ読み方（**`true` のときだけ**通す）
+    got = count(ro, r, spans, stale_ok=a.get(mtr.STALE_OK) is True)
 
     for name, g in got.items():
         log.info("--- %s（%s 〜 %s）: 貢献した人 %d人 ---", name, g["span"][0], g["span"][1],

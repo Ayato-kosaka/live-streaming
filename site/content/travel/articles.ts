@@ -5,6 +5,14 @@ import { ARTICLE as SOFIA_BANITSA } from "./bulgaria/sofia-banitsa";
 import { ARTICLE as SOFIA_XMAS } from "./bulgaria/sofia-xmas";
 import { ARTICLE as SOFIA_HOTSPRING } from "./bulgaria/sofia-hotspring";
 import { ARTICLE as SOFIA_NEVSKY } from "./bulgaria/sofia-nevsky";
+import { ARTICLE as SOFIA_MEKITSA } from "./bulgaria/sofia-mekitsa";
+import { ARTICLE as SOFIA_BIRYANI } from "./bulgaria/sofia-biryani";
+import { ARTICLE as SOFIA_XMAS_HOTWINE } from "./bulgaria/sofia-xmas-hotwine";
+import { ARTICLE as SOFIA_FLIXBUS } from "./bulgaria/sofia-flixbus";
+import { ARTICLE as BUCHAREST_COUSCOUS } from "./romania/bucharest-couscous";
+import { ARTICLE as BUCHAREST_NIGHTLIFE } from "./romania/bucharest-nightlife";
+import { ARTICLE as SKOPJE_STRAY_CATS } from "./north-macedonia/skopje-stray-cats";
+import { ARTICLE as SKOPJE_COOKIE } from "./north-macedonia/skopje-cookie";
 import { ARTICLE as SKOPJE_PANPAN } from "./north-macedonia/skopje-panpan";
 import { ARTICLE as SKOPJE_DEBAR_MAALO } from "./north-macedonia/skopje-debar-maalo";
 import { ARTICLE as SKOPJE_CLEMENT } from "./north-macedonia/skopje-clement";
@@ -43,6 +51,14 @@ const ARTICLES: Record<string, GuideArticle> = {
   "bulgaria/sofia/xmas": SOFIA_XMAS,
   "bulgaria/sofia/hotspring": SOFIA_HOTSPRING,
   "bulgaria/sofia/nevsky": SOFIA_NEVSKY,
+  "bulgaria/sofia/mekitsa": SOFIA_MEKITSA,
+  "bulgaria/sofia/biryani": SOFIA_BIRYANI,
+  "bulgaria/sofia/xmas-hotwine": SOFIA_XMAS_HOTWINE,
+  "bulgaria/sofia/flixbus": SOFIA_FLIXBUS,
+  "romania/bucharest/couscous": BUCHAREST_COUSCOUS,
+  "romania/bucharest/nightlife": BUCHAREST_NIGHTLIFE,
+  "north-macedonia/skopje/stray-cats": SKOPJE_STRAY_CATS,
+  "north-macedonia/skopje/cookie": SKOPJE_COOKIE,
   "north-macedonia/skopje/panpan": SKOPJE_PANPAN,
   "north-macedonia/skopje/debar-maalo": SKOPJE_DEBAR_MAALO,
   "north-macedonia/skopje/clement": SKOPJE_CLEMENT,

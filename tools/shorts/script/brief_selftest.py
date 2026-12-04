@@ -29,8 +29,9 @@
 | `w_nochat` | 作文者の1枚にチャットの本文が1行も入らない（同じ区間のチャットがあっても、本人が読み上げて自動字幕に入っていても。読み上げは〔コメントの読み上げ〕に伏せる）。`--chat` を渡すと止まる（F-048） |
 | `w_read` | 本人が読み上げた書き込みを伏せる（こしらえた字幕とチャットで）: 6字のそのまま・かな ↔ 漢字（漢字の側まで伏せる）・長音と句読点と絵文字の名前・1行に2回・長い書き込みの一部（切れ目なく12字）・5字のめずらしい字・6字の頭4字（末尾の笑いの w を除いて 2/3）。伏せないもの: 書き込みから80秒を越えた読み上げ（4字の書き込みも）・本人が先に言った字（前の行・同じ行の前のほう。5字の書き込みも）・3字と挨拶・合う字が少ない書き込み・8字の書き込みの半分だけ。伏せた所の前後の本人の言葉は残す |
 | `w_real` | クラムチャウダーの回（E2oGYjnVQSA）の本物の字幕とチャットで、1:11:29・1:16:48 の書き込みを本人が読み上げた 1:12:00・1:17:00 の行が伏せられ、行の残りの字は残る（字は写さない。2026-11-04 に作文者が本人の言葉として拾った所） |
-| `w_short` | マトカ渓谷の回（eHBAnQF56-E）の本物で、6字に満たない書き込み（1:38:00 の5字・1:38:52 の5字）と、7字の書き込みの頭4字（1:37:48。末尾は笑いの w）を本人が読み上げた 1:38:00・1:39:00 の行が伏せられ、行の残りの字は残る（2026-11-12 に C 案の原稿に2回入った所） |
-| `w_keep` | 同じ回で、4〜5字の書き込みと同じ字を本人が窓の中で言った所のうち、ありふれた相づち・反応（ほかの回の1割を越える回に出る字。0:15:00・2:23:00・2:59:30）と、本人がこの回のほかの所でも言う字（1:25:00）は伏せない |
+| `w_short` | マトカ渓谷の回（eHBAnQF56-E）の本物で、6字に満たない書き込み（1:38:00 の5字・1:38:52 の5字）と、7字の書き込みの頭4字（1:37:48。末尾は笑いの w）を本人が読み上げた 1:38:00・1:39:00 の行が伏せられ、行の残りの字は残る（2026-11-12 に C 案の原稿に2回入った所）。めずらしいかは、こしらえたほかの回の字幕で「ほかの回に無い」と決めて見る（`pinned_rows`） |
+| `w_keep` | 同じ回で、4〜5字の書き込みと同じ字を本人が窓の中で言った所のうち、ありふれた相づち・反応（ほかの回の1割を越える回に出る字。0:15:00・2:23:00・2:59:30）と、本人がこの回のほかの所でも言う字（1:25:00）は伏せない。ありふれているかは本物の streams/ ではなく、こしらえたほかの回の字幕で決める（相づちは「1割を越える回に出る」、1:25:00 は「ほかの回に無い」。本物の回の数で動くと、1% の線の近くの字で守りが見えなくなる。2026-11-30） |
+| `w_marks` | 字幕の行の中の言った秒の印（`‹h:mm:ss›`。`python/stream_text.py`）: 印をまたいで読み上げた書き込みも伏せ、伏せた所に挟まった印は残す。読み上げの秒は印の秒で見る（行の頭の印が窓の後ろのほうなら、行の中の位置から見積もると「本人が先に言った」に見えて素通りした所） |
 | `w_corpus` | ほかの回の字幕を畳んだ字の控え（一時置き場）は、字幕が同じあいだは使い、1本でも変われば読み直す（控えるのは、対照の子が起き直すたびに1秒あまり読み直して、回し役の上限を越えたから） |
 | `w_multi` | 作文者の1枚に、`--video` 2本ぶんの字幕が回ごとの見出しで入り、2本目の回の読み上げも伏せる。区間の頭の `<videoId>@` で回を名指し、書かない区間は最初の回。区間の無い回は止まる。表の行の数は `--lines` のまま（伏せた数で上書きしない） |
 | `c_multi` | 批評役の1枚: spec の why・src の「videoId H:MM:SS」「videoId@H:MM:SS」から回ごとに区間を切る（回を書かない時刻は最初の回）。why で名指した、`--video` に無い回も入る。2本目にも伏せ字が効く |
@@ -106,7 +107,13 @@ CUTS = {
                  "表の4欄目（選んだ理由）を外す"),
     "orig_voice": ("brief.py", '    if r.get("orig_voice"):\n', "    if False:\n", {"ayato"}, "元の声の行に印を付けない"),
     "w_mask": ("brief.py", "        for a, b2 in sorted(spans):\n", "        for a, b2 in sorted([]):\n",
-               {"w_nochat", "w_read", "w_real", "w_short", "w_multi", "c_multi", "c_extra"}, "字幕の中のコメントの読み上げを伏せない"),
+               {"w_nochat", "w_read", "w_real", "w_short", "w_multi", "c_multi", "c_extra", "w_marks"}, "字幕の中のコメントの読み上げを伏せない"),
+    # 言った秒の印（2026-11-26。python/stream_text.py）
+    "mark_fold": ("brief.py", '        if ch in "[‹":\n', '        if ch == "[":\n', {"w_marks"}, "畳むときに言った秒の印の数字を残す"),
+    "mark_clock": ("brief.py", "        return got[-1] if got else t + w * k / n\n", "        return t + w * k / n\n", {"w_marks"},
+                   "読み上げの秒を、印があっても行の中の位置から見積もる（前の形）"),
+    "mark_keep": ("brief.py", "            text = text[:a] + READ_MARK + kept + text[b2:]\n", "            text = text[:a] + READ_MARK + text[b2:]\n",
+                  {"w_marks"}, "伏せた所に挟まった言った秒の印を消す"),
     # 読み上げの伏せ字（2026-11-04。クラムチャウダーの回で、6字・かな ↔ 漢字・絵文字の名前つきの書き込みが素通りした）
     # 6〜7字は、めずらしい字の決まり（本人がほかで言う字・ありふれた字は当てない）でも拾える。下限を上げると、本人がこの回の
     # ほかの所で言う字を読み上げた所（こしらえた字幕の 0:01:30）が残る
@@ -668,6 +675,45 @@ def masked_rows(B, vid: str, rng: str) -> dict:
     return {ln.split("]")[0].lstrip("["): ln.split("] ", 1)[1] for ln in got}
 
 
+# ありふれているか（`brief.common`）の物差しにする、こしらえたほかの回の数と、「1割を越える回に出る」で字を入れる本数。
+# CORPUS_KEEP より少なくする（こしらえた置き場の控えを一時置き場に書かない）
+PIN_N, PIN_OFTEN = 20, 3
+
+
+def pinned_rows(B, vid: str, points, spread: int) -> dict:
+    """本物の回 vid の字幕の、points（[(書き込みの時刻, 行の時刻)]）の行に、その書き込みだけを当てて伏せる。{時刻: 行の字}。
+
+    字幕・チャット・「この回で本人がほかに言ったか」は本物の回のまま。**ありふれているか**の物差し（ほかの回の字幕）だけは
+    本物の streams/ ではなく、こしらえたほかの回 PIN_N 本にする: 当てる書き込みの字（挨拶を除く）を spread 本に入れる
+    （0 = ほかの回に無い・PIN_OFTEN = 1割を越える回に出る）。
+
+    本物の streams/ は、字幕が足されるたびにほかの回の数が動く。1% の線の近くの字は、1本増えただけでありふれた側へ移り、
+    その字で見ていた守りが見えなくなる（2026-11-30。KEEP の 1:24:33 の4字がほかの回の 8本 / 789本 に出て線の 7.89 を越え、
+    本人がほかで言う字の守りを外した対照 `read_own` が赤くならなくなった）。足が確かめるのは道具の決まりで、本物の回の数ではない。
+    ほかの書き込みを当てないのも同じ理由（その字の物差しは本物の回の数で動く）。
+    """
+    tr = B.stream_file(vid, "transcript")
+    hist = tr.read_text(encoding="utf-8").splitlines()
+    lines = B.cut(tr, B.parse_ranges([f"{t}-{t}" for _, t in points]))
+    secs = {sum(int(x) * k for x, k in zip(at.split(":"), (3600, 60, 1))) for at, _ in points}
+    posts = [p for p in B.comment_posts(vid) if p[0] in secs]
+    real = B.STREAMS
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td) / "2026/08"
+            d.mkdir(parents=True)
+            for i in range(PIN_N):
+                words = "".join(f"[0:00:{k:02d}] {B.GREET.sub('', b)}\n" for k, (_, b) in enumerate(posts)) if i < spread else ""
+                (d / f"2026-08-01_2200_P{i:010d}.transcript.txt").write_text(f"[0:00:00] 。\n{words}", encoding="utf-8")
+            B.STREAMS = Path(td)
+            got, _ = B.mask_read(lines, posts, hist, vid)
+            B._CORPUS.pop(td, None)
+            B._COMMON.pop((td, vid), None)
+    finally:
+        B.STREAMS = real
+    return {ln.split("]")[0].lstrip("["): ln.split("] ", 1)[1] for ln in got}
+
+
 # マトカ渓谷の回（eHBAnQF56-E）。6字の下限の下と「まるごと切れ目なく」の外で素通りし、2026-11-12 に C 案の原稿に2回入った読み上げ
 # （と、同じ窓のもう1件）。書き込みの時刻 → 読み上げた行。字は写さない
 SHORT = ("eHBAnQF56-E", "1:36:00-1:39:30",
@@ -677,8 +723,9 @@ SHORT = ("eHBAnQF56-E", "1:36:00-1:39:30",
 
 
 def leg_w_short(B):
-    vid, rng, posts = SHORT
-    rows, chat = masked_rows(B, vid, rng), chat_at(B, vid)
+    vid, _, posts = SHORT
+    # めずらしい字かは、ほかの回に無いと決めて見る（本物の streams/ では、のちの回が同じ地名を言えば線を越える。pinned_rows）
+    rows, chat = pinned_rows(B, vid, [(at, t) for at, t, _ in posts], 0), chat_at(B, vid)
     out = []
     for at, t, what in posts:
         b = chat.get(at, "")
@@ -691,21 +738,24 @@ def leg_w_short(B):
 
 
 # 同じ回で、4〜5字の書き込みと同じ字を、本人が書き込みのすぐあと（窓の中）で言った所。読み上げかもしれないが、本人の相づち・反応でもある。
-# 書き込みの時刻 → 本人が言った行・残す理由。字は写さない
-KEEP = ("eHBAnQF56-E", (("0:14:57", "0:15:00", "ありふれた4字の反応（本人のほかの回の1割を越える回に出る）"),
-                        ("2:22:56", "2:23:00", "ありふれた5字の反応"),
-                        ("2:58:59", "2:59:30", "ありふれた4字の擬音"),
-                        ("1:24:33", "1:25:00", "本人がこの回のほかの所でも言う4字。ほかの回では1%以下")))
+# 書き込みの時刻 → 本人が言った行・どの守りで残すか・残す理由。字は写さない
+#   common: ありふれた字（ほかの回の1割を越える回に出る）。ほかの回の物差しを PIN_OFTEN / PIN_N 本に決めて見る
+#   own:    本人がこの回のほかの所でも言う字。ほかの回には無いと決めて見る（ありふれた字の守りで残っても、この守りは見えない）
+KEEP = ("eHBAnQF56-E", (("0:14:57", "0:15:00", "common", "ありふれた4字の反応（本物ではほかの回の1割あまりに出る）"),
+                        ("2:22:56", "2:23:00", "common", "ありふれた5字の反応"),
+                        ("2:58:59", "2:59:30", "common", "ありふれた4字の擬音"),
+                        ("1:24:33", "1:25:00", "own", "本人がこの回のほかの所でも言う4字")))
 
 
 def leg_w_keep(B):
     vid, posts = KEEP
     chat, out = chat_at(B, vid), []
-    _, got, _ = B.masked_lines(vid, B.parse_ranges([f"{t}-{t}" for _, t, _ in posts]))   # 行ごとに1回ずつ組まない（対照の子の数だけ回る）
-    rows = {ln.split("]")[0].lstrip("["): ln.split("] ", 1)[1] for ln in got}
-    for at, t, what in posts:
+    # 守りごとに1回ずつ組む（行ごとには組まない。対照の子の数だけ回る）
+    rows = {g: pinned_rows(B, vid, [(at, t) for at, t, gg, _ in posts if gg == g], spread)
+            for g, spread in (("common", PIN_OFTEN), ("own", 0))}
+    for at, t, g, what in posts:
         b = chat.get(at, "")
-        row = rows.get(t, "")
+        row = rows[g].get(t, "")
         kept = any(b in plain(x) for x in row.split(B.READ_MARK))
         out.append((f"{vid} の {at} の書き込み（{len(b)}字。{what}）と同じ本人の言葉が、{t} の行に伏せずに残る", 4 <= len(b) <= 5 and kept))
     return out
@@ -1300,12 +1350,38 @@ def leg_e_name(B):
             (f"勧める名前（{got}）は、頼んだことのある名前を飛ばした次（fra-a-v4）", got == "fra-a-v4")]
 
 
+# 言った秒の印の入った字幕（2026-11-26。`python/stream_text.py` が字幕の区切りごとに入れる）。字もチャットもこしらえたもの
+MARK_TR = ["[0:30:00] ‹0:30:02›今日は市場に来た。‹0:30:25›カボチャのスープ‹0:30:27›全部飲みたい。",
+           "[0:40:00] ‹0:40:27›ことこと煮込むのがコツ。"]
+MARK_CHAT = ["[0:30:20] @みはり1: かぼちゃのスープ全部飲みたい",
+             "[0:40:25] @みはり2: ことこと煮込む"]
+MARK_WANT = {"0:30:00": "‹0:30:02›今日は市場に来た。‹0:30:25›〔コメントの読み上げ〕‹0:30:27›。",
+             "0:40:00": "‹0:40:27›〔コメントの読み上げ〕のがコツ。"}
+
+
+def leg_w_marks(B):
+    real = B.STREAMS
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td) / "2026/08"
+            d.mkdir(parents=True)
+            (d / "2026-08-06_2200_Zzzzzzzzzz3.transcript.txt").write_text("# 印の回\n" + "\n".join(MARK_TR) + "\n", encoding="utf-8")
+            (d / "2026-08-06_2200_Zzzzzzzzzz3.chat.txt").write_text("\n".join(MARK_CHAT) + "\n", encoding="utf-8")
+            B.STREAMS = Path(td)
+            got = {ln.split("]")[0].lstrip("["): ln.split("] ", 1)[1] for ln in B.masked_lines("Zzzzzzzzzz3", [(0, 3600)])[1]}
+    finally:
+        B.STREAMS = real
+    return [("印をまたいで読み上げた書き込みを伏せ、伏せた所に挟まった印は残す（0:30:00）", got.get("0:30:00") == MARK_WANT["0:30:00"]),
+            ("読み上げの秒は印の秒（0:40:27。行の中の位置で見積もると 0:40:00 で、書き込みの25秒前に見える）",
+             got.get("0:40:00") == MARK_WANT["0:40:00"])]
+
+
 LEGS = {
     "cards": leg_cards, "full": leg_full, "replaced": leg_replaced, "grows": leg_grows, "holdout": leg_holdout,
     "ranges": leg_ranges, "fill": leg_fill, "ayato": leg_ayato,
     "c_source": leg_c_source, "c_ranges": leg_c_ranges, "c_leak": leg_c_leak, "c_cards": leg_c_cards, "rows_stop": leg_rows_stop,
     "w_fixed": leg_w_fixed, "w_order": leg_w_order, "w_nochat": leg_w_nochat, "w_ate": leg_w_ate, "w_watch": leg_w_watch,
-    "w_read": leg_w_read, "w_real": leg_w_real, "w_short": leg_w_short, "w_keep": leg_w_keep, "w_corpus": leg_w_corpus, "w_multi": leg_w_multi, "c_multi": leg_c_multi, "c_extra": leg_c_extra,
+    "w_read": leg_w_read, "w_real": leg_w_real, "w_short": leg_w_short, "w_keep": leg_w_keep, "w_corpus": leg_w_corpus, "w_marks": leg_w_marks, "w_multi": leg_w_multi, "c_multi": leg_c_multi, "c_extra": leg_c_extra,
     "c_pending": leg_c_pending, "w_pairs": leg_w_pairs, "w_stay": leg_w_stay, "c_retouch": leg_c_retouch,
     "e_ledger": leg_e_ledger, "e_check": leg_e_check, "e_lines": leg_e_lines, "e_secs": leg_e_secs,
     "e_plan": leg_e_plan, "e_streams": leg_e_streams, "e_fill": leg_e_fill, "e_others": leg_e_others,

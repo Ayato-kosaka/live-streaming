@@ -1226,6 +1226,12 @@ def write_manifest(script, out):
     for clip, s in durs.items():
         if len(s) != 1:
             raise SystemExit(f"段{S.TIER} の {clip} のコマ数が層・通りでそろっていない: {sorted(s)}")
+    # 札の道の上の端（plateTop）は主役の顔の箱から手で引く値で、焼いても変わらない。台本に PLATE_TOP が
+    # あればそれ、無ければ前の manifest の値を残す（前は段を丸ごと書き直していたので、焼き直すたびに落ち、
+    # 札が 40vh 上から主役の顔を通って落ちた。12月の段7、2026-12-02）
+    plate = getattr(S, "PLATE_TOP", None)
+    if plate is None:
+        plate = man["tiers"].get(str(S.TIER), {}).get("plateTop")
     man["tiers"][str(S.TIER)] = {
         "variants": variants,
         "revealAt": round(S.REVEAL, 3),
@@ -1235,6 +1241,8 @@ def write_manifest(script, out):
     }
     if getattr(S, "CHAR_BOTTOM", None) is not None:
         man["tiers"][str(S.TIER)]["charBottom"] = S.CHAR_BOTTOM
+    if plate is not None:
+        man["tiers"][str(S.TIER)]["plateTop"] = plate
     man["tiers"] = dict(sorted(man["tiers"].items(), key=lambda kv: int(kv[0])))
     with open(path, "w", encoding="utf-8") as f:
         json.dump(man, f, ensure_ascii=False, indent=2)
