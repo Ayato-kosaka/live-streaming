@@ -348,7 +348,7 @@ def leg_page_yt_audio() -> None:
     req = {"name": "golden-v1", "files": [{"name": "a.mp4"}, {"name": "b.mp4"}, {"name": "note.txt"}]}
     meta = {"title": "下見 <金>", "items": [{"name": "a.mp4", "label": "A案", "title": "題 & 字", "duration": 59.4},
                                           {"name": "b.mp4", "duration": 71.2}]}
-    golden = "560ef3f80c3a2e25959cc10f30d53892a76dc5ead074d6e4096aa92cd95d1452"
+    golden = "1b6bae3ef718372e7f9658e9967b6e388276223c4c0d5aa1dc9172417b92704b"  # 2026-12-04 スマホに保存のボタンを足して固定し直した
     plain = host.page_html(req, meta)
     check("page_yt_audio", hashlib.sha256(plain.encode()).hexdigest() == golden, "引数なしのページが前と違う")
     for bad in ({"id": "pZYkT4Ugx8", "start": 52.2}, {"id": "pZYkT4Ugx88\"><x", "start": 1},

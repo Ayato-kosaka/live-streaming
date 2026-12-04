@@ -148,6 +148,12 @@ def page_html(req: dict, meta: dict) -> str:
            "p{margin:0 0 10px;color:#aaa;font-size:13px}",
            "video{display:block;width:100%;height:auto;aspect-ratio:9/16;background:#000;"
            "border-radius:10px}",
+           # スマホに保存（あやと 2026-12-04「1555ダウンロード出来ない」）。リンクの長押しは
+           # iPhone で動画を開くだけで写真に入らないので、共有シートの「ビデオを保存」に渡す
+           ".save{display:block;width:100%;margin:10px 0 4px;padding:14px;border:0;"
+           "border-radius:10px;background:#2b6;color:#fff;font-size:16px;font-weight:700}",
+           ".save:disabled{background:#555}",
+           "a.dl{color:#8cf;font-size:13px}",
            "</style></head><body><main>", f"<h1>{title}</h1>"]
     for f in req["files"]:
         name = f["name"]
@@ -162,12 +168,37 @@ def page_html(req: dict, meta: dict) -> str:
                    f"{'<p>' + dur + '</p>' if dur else ''}"
                    # `#t=0.001` は iPhone で最初のコマを見せるため（無いと黒い四角のまま）
                    f'<video src="{src}#t=0.001" controls playsinline preload="metadata"></video>'
+                   f'<button class="save" data-src="{src}" disabled>準備中…</button>'
+                   f'<p><a class="dl" href="{src}" download>うまくいかないときはファイルとして落とす</a></p>'
                    "</section>")
     yt = yt_audio_of(meta)
     if yt:
         out.extend(yt_audio_block(*yt))
-    out.append("</main></body></html>")
+    out.append("</main>" + SAVE_JS + "</body></html>")
     return "\n".join(out) + "\n"
+
+
+# 先に落としておき、押したらすぐ共有シートを開く（落とすのを押してから待つと、iPhone は
+# 「人が押した」と見なさなくなり共有が断られる）。共有できない端末は blob の download に落とす
+SAVE_JS = """<script>
+document.querySelectorAll('button.save').forEach(function(b){
+ var src=b.dataset.src, file=null;
+ fetch(src).then(function(r){if(!r.ok)throw r.status;return r.blob();}).then(function(bl){
+  file=new File([bl],src.split('/').pop(),{type:bl.type||'video/mp4'});
+  b.disabled=false;b.textContent='スマホに保存する';
+ }).catch(function(){b.textContent='読み込めませんでした（下のリンクから）';});
+ b.onclick=function(){
+  if(!file)return;
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   navigator.share({files:[file]}).catch(function(){});
+   b.textContent='「ビデオを保存」を選んでください';
+  }else{
+   var a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;
+   document.body.appendChild(a);a.click();a.remove();b.textContent='保存しました';
+  }
+ };
+});
+</script>"""
 
 
 YT_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
