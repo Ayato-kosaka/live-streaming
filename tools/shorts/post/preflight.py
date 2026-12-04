@@ -163,6 +163,14 @@ def texts(post: dict) -> list:
 
 
 def article_why(post: dict) -> list:
+    # まとめ・節目のショートは島の記事を作らない（あやと 2026-12-04「ブログは不要です」#1551 7417200062。帳面 F-097 の例外）。
+    # 通すのは、no_article にあやとの言葉のコメントの URL があるときだけ。空・URL でない値は止める
+    if "no_article" in post:
+        na = str(post.get("no_article") or "").strip()
+        if APPROVED_BY.fullmatch(na):
+            return []
+        return [f"no_article が「{na}」で、あやとの言葉の issue のコメントの URL（https://github.com/{REPO}/issues/<番号>#issuecomment-<ID>）ではない。"
+                "記事を作らない回は、そう言ったコメントの URL を書く（F-097 の例外）"]
     return [f"{where}に島の記事のリンク（https://ayato-arigato.com/travel/<国>/<街>/<話題>。街のページだけでは足りない）が無い。記事を書いて、ショート → 記事・記事 → ショートの"
             "双方向にする（F-097）" for where, t in texts(post) if not ARTICLE.search(t)]
 
