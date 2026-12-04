@@ -33,6 +33,9 @@
     {"label": "エレバン 観光", "page": "/travel/armenia/yerevan", "queries": ["エレバン 観光", "アルメニア エレバン 観光"]},
     {"label": "エレバン 見どころ／地図", "page": "/travel/armenia/yerevan", "queries": ["エレバン 見どころ", "エレバン 地図"]},
     {"label": "エレバン 日帰り", "page": "/travel/armenia/yerevan", "queries": ["エレバン 日帰り", "ガルニ神殿 行き方"]},
+    {"label": "シワオアシス 観光", "page": "/travel/egypt/siwa", "queries": ["シワオアシス 観光", "シワ・オアシス 観光"]},
+    {"label": "シワオアシス 見どころ／地図", "page": "/travel/egypt/siwa", "queries": ["シワオアシス 見どころ", "シワオアシス 地図"]},
+    {"label": "シワオアシス 行き方", "page": "/travel/egypt/siwa", "queries": ["シワオアシス 行き方", "シワ 砂漠 ツアー"]},
     {"label": "ブルガリア 観光", "page": "/travel/bulgaria", "queries": ["ブルガリア 観光", "ブルガリア 旅行"]}
   ],
   "image_contains": ["見どころマップ"],
@@ -48,6 +51,7 @@
     {"label": "ドゥブロヴニク", "path": "/travel/croatia/dubrovnik", "kind": "guide", "head": "ドゥブロヴニク観光"},
     {"label": "ティラナ", "path": "/travel/albania/tirana", "kind": "guide", "head": "ティラナ観光"},
     {"label": "エレバン", "path": "/travel/armenia/yerevan", "kind": "guide", "head": "エレバン観光"},
+    {"label": "シワ・オアシス", "path": "/travel/egypt/siwa", "kind": "guide", "head": "シワ・オアシス観光"},
     {"label": "スコピエの物価", "path": "/travel/north-macedonia/skopje/prices", "kind": "article", "head": "スコピエの物価"},
     {"label": "ソフィアの物価", "path": "/travel/bulgaria/sofia/prices", "kind": "article", "head": "ソフィアの物価"}
   ]
