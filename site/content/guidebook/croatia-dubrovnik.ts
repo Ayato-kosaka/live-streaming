@@ -1677,7 +1677,14 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     "maps": "https://www.google.com/maps/search/?api=1&query=Kotor&hl=ja",
     "km": 59
    }
-  ]
+  ],
+  "map": {
+   "mid": "14OwVydAP6mRrtNY-pxFEX5amTZWr7j0",
+   "title": "ドゥブロヴニク｜見たいもの",
+   "ll": "42.6391,18.1124",
+   "z": 13,
+   "pins": 22
+  }
  },
  "eat": {
   "kinds": [
@@ -2601,7 +2608,14 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     "roman": "Dubravka 1836",
     "went": false
    }
-  ]
+  ],
+  "map": {
+   "mid": "1-U9dkEu-9Vq7qSe71WHJbQnNuxXZ0s4",
+   "title": "ドゥブロヴニク｜食べたいもの",
+   "ll": "42.6643,18.0879",
+   "z": 12,
+   "pins": 6
+  }
  },
  "buy": {
   "items": [
@@ -2890,7 +2904,14 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     ],
     "roman": "Bačan"
    }
-  ]
+  ],
+  "map": {
+   "mid": "1nKbw57C6bMANm0apFzBq-wHnGJb4sZ4",
+   "title": "ドゥブロヴニク｜買いたいもの",
+   "ll": "42.6498,18.0977",
+   "z": 13,
+   "pins": 3
+  }
  },
  "videos": {
   "streams": {
@@ -3526,7 +3547,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-12-04",
- "updated": "2026-12-04",
- "hash": "bf1e3b7391c34f97"
+ "updated": "2026-12-05",
+ "hash": "f8832df4d1ff0c20"
 }
 /* END GUIDE */;
