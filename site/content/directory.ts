@@ -129,6 +129,14 @@ const CITY_Q: Record<string, Line> = {
         "スカダルリヤ skadarlija ゼムン zemun ノヴィ・サド novi sad チェヴァプチチ ćevapi ブレク burek ディナール dinar バルカン",
     ),
   },
+  /* 2026-12-05 に公開した行く前の街。国の面はまだ無い */
+  "croatia/dubrovnik": {
+    note: "どんな街か・やりたいこと8選・見どころ・食べもの・買いもの・ことば",
+    q: q(
+      "クロアチア croatia ドゥブロヴニク dubrovnik 城壁 walls ピレ門 pile ストラドゥン stradun スルジ山 srd " +
+        "ロクルム lokrum ストン ston モスタル mostar ゲーム・オブ・スローンズ ブロデット brudet ロザタ rožata ユーロ euro アドリア海",
+    ),
+  },
   "romania/bucharest": {
     note: "どんな街か・やりたいこと8選・見どころ・食べもの・買いもの・ことば",
     q: q(
@@ -177,7 +185,9 @@ const FROM_TABLES: Record<string, Line> = Object.fromEntries<Line>([
   }),
   ...TRAVEL_CITIES.map((c) => {
     const hand = CITY_Q[`${c.country}/${c.slug}`];
-    return [c.href, hand ?? { note: "見る・食べる・買う・すること", q: q(c.name, c.slug, "観光 見どころ 食べ物") }] as const;
+    /* 入口の面（ガイドを書かない街。ADR 0045）は、見どころの案内ではなく記事への入口 */
+    const rest = c.entry ? { note: "行ってきた話の記事", q: q(c.name, c.slug, "旅 記事 行ってきた") } : { note: "見る・食べる・買う・すること", q: q(c.name, c.slug, "観光 見どころ 食べ物") };
+    return [c.href, hand ?? rest] as const;
   }),
   ...TRAVEL_ARTICLES.map((a) => {
     const g = articleOf(a.country, a.city, a.slug);

@@ -87,6 +87,8 @@ const WALKED_FIXED: { slug: string; card: ShareKey }[] = [
   { slug: "turkey", card: "map" },
   /* エレバンのガイドが同じ段に入った（2026-11-23）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "armenia", card: "map" },
+  /* シワのガイドが同じ段に入った（2026-12-04）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "egypt", card: "map" },
 ];
 
 function build(): TravelPlace[] {
@@ -174,6 +176,8 @@ export type TravelCity = {
   href: string;
   /** 公開前。付いているあいだ、検索・索引・`/all`・国の面のカードに出さない */
   draft?: true;
+  /** 入口の面（ガイドを書かず、記事だけの街。中身は `content/travel/entry.ts` が引く。`content/cities.ts` の注） */
+  entry?: true;
 };
 
 /* 街の名簿そのものは `content/cities.ts`（滞在の表が slug で指すので、何も読まない1枚に分けた。#1357） */
@@ -182,7 +186,7 @@ export type TravelCity = {
  * **国の面（`/travel/<国>`）を持たず、街の面だけを持つ国。** パンくずは 島 › 歩いた国 › <街> で、国の段を飛ばす
  * （行き止まりの段を作らない）。貼られたときの絵は国の1枚（`card`）。
  *
- * いまはセルビア（行く前）だけ。ブルガリアがここに居たが、国の面（街の一覧）を建てて `GUIDE_ONLY` へ移した（#1262）。
+ * いまはセルビア・クロアチア（どちらも行く前）。ブルガリアがここに居たが、国の面（街の一覧）を建てて `GUIDE_ONLY` へ移した（#1262）。
  * ルーマニアも 2026-11-19 から**行く前の国**（`before`）としてここに居て、入った日（11-21）に `GUIDE_ONLY` へ移した。
  * 国の面を建てた日に、ここから消して `GUIDE_ONLY` か `COUNTRIES` へ移す——両方に居ると書き出しを止める（下）。
  */
@@ -190,6 +194,8 @@ const CITY_ONLY: { country: string; card: ShareKey; before?: true }[] = [
   /* セルビア（2026-11-22）。**行く前の国**（`before`）。入った日に国の面を建てて `GUIDE_ONLY` へ移すまで、
      パンくずは 島 › 歩いた国 › ベオグラード */
   { country: "serbia", card: "map", before: true },
+  /* クロアチア（2026-12-04）。**行く前の国**（`before`）。移る日は未定なので滞在の表（`stays.ts`）には足さない */
+  { country: "croatia", card: "map", before: true },
 ];
 
 /** 街の上の国。国の面が在ればそれ、無ければ `CITY_ONLY` の行（どちらにも無ければ書き出しを止める） */
@@ -359,6 +365,13 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "armenia", city: "yerevan", slug: "bakery", crumb: "パン屋とガタ" },
   /* エレバンの市場を歩いてきた【2026年4〜5月】（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
   { country: "armenia", city: "yerevan", slug: "market", crumb: "市場" },
+  /* カイロ・ルクソールの記事（#1534。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。
+     街の面が公開前なので、記事も印を付けておき、街と一緒に外す */
+  { country: "egypt", city: "cairo", slug: "giza", crumb: "ギザのピラミッド", draft: true },
+  { country: "egypt", city: "cairo", slug: "arrival", crumb: "着いた日と街の動き", draft: true },
+  { country: "egypt", city: "cairo", slug: "food", crumb: "コシャリと屋台の寿司", draft: true },
+  { country: "egypt", city: "luxor", slug: "arrival", crumb: "バスで着いた日", draft: true },
+  { country: "egypt", city: "luxor", slug: "west-bank", crumb: "墓と葬祭殿", draft: true },
 ];
 
 /* 街の面が無い記事を立てない（`travelCity` が止める）。パンくずの1つ上が行き止まりになる */

@@ -50,6 +50,9 @@ NO_PREF = ("mark", "like", "syrup")
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 FID = re.compile(r"^([A-Za-z0-9_-]{11})@(\d+)#([a-z]+)$")
 REF = re.compile(r"^(\d{2})-(\d{2}) (\d+):(\d{2}):(\d{2})$")
+#: 小さな町の線（人口。これ未満で、出どころつきの `pop` を持つ街だけ小さな町。docs/adr/0046。**線はここ1か所**。
+#: 面の見張り `guide_watch.py` も同じ関数を読む）
+SMALL_TOWN_POP = 100_000
 #: 座標の枠（南, 北, 西, 東）は国の表（`python/data/guide/cities.json`）の街の `bbox` と、日帰りの遠出の `bbox`。
 #: 外の座標は打ち間違いか、別の街。前はスコピエとマトカ渓谷の枠をここに決め打ちしていた（#1292）
 GUIDE_KEYS = ("airport", "transit", "pay", "sim", "safety", "phrases")
@@ -62,6 +65,24 @@ CSV_COLS = ["名前", "緯度", "経度", "説明", "現地表記", "印", "Goog
 def plen(s: str) -> int:
     """面で読む字数。数字・英字も1字に数える（len と同じ）。"""
     return len(s)
+
+
+def small_town(table: dict, key: str) -> dict | None:
+    """街の表（cities.json）の `<国>/<街>` に、出どころつきで人口10万人未満の `pop` が在れば、その `pop`。無ければ None。
+
+    **黙ってゆるめない**: `pop` が無い・数が整数でない・出どころ（https の URL）か見た日（YYYY-MM-DD）が無い・
+    10万以上なら、小さな町とは読まない（今までどおりの下限）
+    """
+    country, _, city = key.partition("/")
+    pop = (((table.get("countries") or {}).get(country) or {}).get("cities") or {}).get(city, {}).get("pop")
+    if not isinstance(pop, dict):
+        return None
+    n, src, seen = pop.get("n"), pop.get("src"), pop.get("seen")
+    if not (isinstance(n, int) and not isinstance(n, bool) and 0 < n < SMALL_TOWN_POP):
+        return None
+    if not (isinstance(src, str) and src.startswith("https://") and isinstance(seen, str) and DAY.match(seen)):
+        return None
+    return pop
 
 
 class Book:
@@ -535,10 +556,12 @@ class Book:
         empty = [it["name"] for it in eat if not it.get("stores")]
         guide = (d.get("basics") or {}).get("guide") or []
         areas = (d.get("about") or {}).get("areas") or []
+        pop = small_town(json.loads((self.root / "python/data/guide/cities.json").read_text(encoding="utf-8")), self.key)
+        note = f"・小さな町（人口{pop['n']:,}人）なので下限を求めない" if pop else ""
         return [
             ("やりたいこと", f"{len(todo)}（うち行った {went(todo)}）"),
-            ("見たいもの", f"{len(see)}（うち行った {went(see)}・座標あり {sum(1 for x in see if 'lat' in x)}）"),
-            ("食べたいもの", f"{len(eat)}品（店 {nstores('eat')}軒・うち行った店 {sum(1 for _, s in self.stores('eat') if s.get('went'))}。店の無い品 {len(empty)}: {'・'.join(empty) or 'なし'}）"),
+            ("見たいもの", f"{len(see)}（うち行った {went(see)}・座標あり {sum(1 for x in see if 'lat' in x)}{note}）"),
+            ("食べたいもの", f"{len(eat)}品（店 {nstores('eat')}軒・うち行った店 {sum(1 for _, s in self.stores('eat') if s.get('went'))}{note}。店の無い品 {len(empty)}: {'・'.join(empty) or 'なし'}）"),
             ("買いたいもの", f"{len(buy)}品（店 {nstores('buy')}軒）"),
             ("実用ガイド", f"{len(guide)}項目"),
             ("エリア", f"{len(areas)}（うち行った {went(areas)}）"),

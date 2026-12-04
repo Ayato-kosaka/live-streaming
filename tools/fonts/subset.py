@@ -303,6 +303,7 @@ SOLO = [
     "travel/romania/bucharest/couscous",
     "travel/romania/bucharest/nightlife",
     "travel/serbia/belgrade",
+    "travel/croatia/dubrovnik",
     "travel/albania/tirana",
     "travel/albania/tirana/hostel",
     "travel/albania/tirana/airport",
@@ -324,6 +325,11 @@ SOLO = [
     "travel/armenia/yerevan/memorial",
     "travel/armenia/yerevan/bakery",
     "travel/armenia/yerevan/market",
+    "travel/egypt/cairo/giza",
+    "travel/egypt/cairo/arrival",
+    "travel/egypt/cairo/food",
+    "travel/egypt/luxor/arrival",
+    "travel/egypt/luxor/west-bank",
     # 企画の面（面の印。M-8）。100品の窓と用語・地域・食べ比べの字で、街のガイドと同じく字の多い面（#1404）
     "legends/india-street-food",
 ]
