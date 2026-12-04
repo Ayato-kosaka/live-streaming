@@ -1,0 +1,34 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "preview-in__k2k-p5-yt2",
+ "mode": "preview-in",
+ "dest": "preview-in/k2k-p5-yt2",
+ "video": null,
+ "channel": null,
+ "request": "shorts/preview/k2k-p5-yt2.json",
+ "status": "ok",
+ "stages": {
+  "upload": "ok"
+ },
+ "counts": {
+  "files": 2
+ },
+ "bytes": {
+  "plain": 17600734,
+  "tar_gz": 17593816,
+  "encrypted": 17593824
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 17593824,
+   "sha256": "65c8b362a675055f4cc6d1db7a1a37d42faecf7e584a7c1288ebb3abe7e00e55"
+  }
+ ],
+ "hmac_sha256": "4eaab680c73f4f89b5eac477b73b173dd09b6519390da442c59f718d16955d71",
+ "pubkey_sha256": "789cd87d26cff0b10b64cfe6105aec2e8041a6bea96461d9b2d4c302ec3383bb",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": null,
+ "created_at": "2026-12-04T02:05:15+00:00",
+ "nonce": "7f25f5466ba84c2f08f21784"
+}
