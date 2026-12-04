@@ -1,0 +1,460 @@
+{
+  "walls": {
+    "file": "City walls of Dubrovnik 01.jpg",
+    "by": "Bernard Gagnon",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:City_walls_of_Dubrovnik_01.jpg",
+    "alt": "",
+    "w": 5091,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:City_walls_of_Dubrovnik_01.jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/City_walls_of_Dubrovnik_01.jpg/250px-City_walls_of_Dubrovnik_01.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/City_walls_of_Dubrovnik_01.jpg/500px-City_walls_of_Dubrovnik_01.jpg",
+      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/City_walls_of_Dubrovnik_01.jpg/960px-City_walls_of_Dubrovnik_01.jpg"
+    }
+  },
+  "pile": {
+    "file": "Pile Gate, Dubrovnik 01.jpg",
+    "by": "Bernard Gagnon",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pile_Gate,_Dubrovnik_01.jpg",
+    "alt": "",
+    "w": 4484,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:Pile_Gate,_Dubrovnik_01.jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Pile_Gate%2C_Dubrovnik_01.jpg/250px-Pile_Gate%2C_Dubrovnik_01.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Pile_Gate%2C_Dubrovnik_01.jpg/500px-Pile_Gate%2C_Dubrovnik_01.jpg",
+      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Pile_Gate%2C_Dubrovnik_01.jpg/960px-Pile_Gate%2C_Dubrovnik_01.jpg"
+    }
+  },
+  "stradun": {
+    "file": "Stradun Dubrovnik.jpg",
+    "by": "Anica Ana Bašić",
+    "lic": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Stradun_Dubrovnik.jpg",
+    "alt": "",
+    "w": 912,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:Stradun_Dubrovnik.jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Stradun_Dubrovnik.jpg/250px-Stradun_Dubrovnik.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Stradun_Dubrovnik.jpg/500px-Stradun_Dubrovnik.jpg"
+    }
+  },
+  "onofrio": {
+    "file": "Onofrio's Fountain, Dubrovnik, Croatia.JPG",
+    "by": "Neoneo13",
+    "lic": "PD",
+    "page": "https://commons.wikimedia.org/wiki/File:Onofrio%27s_Fountain,_Dubrovnik,_Croatia.JPG",
+    "alt": "",
+    "w": 1600,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:Onofrio%27s_Fountain,_Dubrovnik,_Croatia.JPG",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Onofrio%27s_Fountain%2C_Dubrovnik%2C_Croatia.JPG/250px-Onofrio%27s_Fountain%2C_Dubrovnik%2C_Croatia.JPG",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Onofrio%27s_Fountain%2C_Dubrovnik%2C_Croatia.JPG/500px-Onofrio%27s_Fountain%2C_Dubrovnik%2C_Croatia.JPG",
+      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Onofrio%27s_Fountain%2C_Dubrovnik%2C_Croatia.JPG/960px-Onofrio%27s_Fountain%2C_Dubrovnik%2C_Croatia.JPG"
+    }
+  },
+  "bell": {
+    "file": "Clock Tower of Dubrovnik 03.jpg",
+    "by": "Bernard Gagnon",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Clock_Tower_of_Dubrovnik_03.jpg",
+    "alt": "",
+    "w": 2425,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:Clock_Tower_of_Dubrovnik_03.jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Clock_Tower_of_Dubrovnik_03.jpg/250px-Clock_Tower_of_Dubrovnik_03.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Clock_Tower_of_Dubrovnik_03.jpg/500px-Clock_Tower_of_Dubrovnik_03.jpg",
+      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Clock_Tower_of_Dubrovnik_03.jpg/960px-Clock_Tower_of_Dubrovnik_03.jpg"
+    }
+  },
+  "sponza": {
+    "file": "Sponza Palace, Dubrovnik 01.jpg",
+    "by": "Bernard Gagnon",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sponza_Palace,_Dubrovnik_01.jpg",
+    "alt": "",
+    "w": 3582,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:Sponza_Palace,_Dubrovnik_01.jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Sponza_Palace%2C_Dubrovnik_01.jpg/250px-Sponza_Palace%2C_Dubrovnik_01.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Sponza_Palace%2C_Dubrovnik_01.jpg/500px-Sponza_Palace%2C_Dubrovnik_01.jpg",
+      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Sponza_Palace%2C_Dubrovnik_01.jpg/960px-Sponza_Palace%2C_Dubrovnik_01.jpg"
+    }
+  },
+  "rector": {
+    "file": "Rector's Palace Dubrovnik.jpg",
+    "by": "László Szalai (Beyond silence)",
+    "lic": "PD",
+    "page": "https://commons.wikimedia.org/wiki/File:Rector%27s_Palace_Dubrovnik.jpg",
+    "alt": "",
+    "w": 1536,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:Rector%27s_Palace_Dubrovnik.jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Rector%27s_Palace_Dubrovnik.jpg/250px-Rector%27s_Palace_Dubrovnik.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Rector%27s_Palace_Dubrovnik.jpg/500px-Rector%27s_Palace_Dubrovnik.jpg",
+      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Rector%27s_Palace_Dubrovnik.jpg/960px-Rector%27s_Palace_Dubrovnik.jpg"
+    }
+  },
+  "cathedral": {
+    "file": "Cathedral of the Assumption, Dubrovnik 01.jpg",
+    "by": "Bernard Gagnon",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Cathedral_of_the_Assumption,_Dubrovnik_01.jpg",
+    "alt": "",
+    "w": 4868,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:Cathedral_of_the_Assumption,_Dubrovnik_01.jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Cathedral_of_the_Assumption%2C_Dubrovnik_01.jpg/250px-Cathedral_of_the_Assumption%2C_Dubrovnik_01.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Cathedral_of_the_Assumption%2C_Dubrovnik_01.jpg/500px-Cathedral_of_the_Assumption%2C_Dubrovnik_01.jpg",
+      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Cathedral_of_the_Assumption%2C_Dubrovnik_01.jpg/960px-Cathedral_of_the_Assumption%2C_Dubrovnik_01.jpg"
+    }
+  },
+  "synagogue": {
+    "file": "Dubrovnik synagogue exterior.jpg",
+    "by": "Alaexis",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dubrovnik_synagogue_exterior.jpg",
+    "alt": "",
+    "w": 4032,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:Dubrovnik_synagogue_exterior.jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Dubrovnik_synagogue_exterior.jpg/250px-Dubrovnik_synagogue_exterior.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Dubrovnik_synagogue_exterior.jpg/500px-Dubrovnik_synagogue_exterior.jpg",
+      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Dubrovnik_synagogue_exterior.jpg/960px-Dubrovnik_synagogue_exterior.jpg"
+    }
+  },
+  "oldport": {
+    "file": "Old harbour, Dubrovnik 01.jpg",
+    "by": "Bernard Gagnon",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Old_harbour,_Dubrovnik_01.jpg",
+    "alt": "",
+    "w": 4377,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:Old_harbour,_Dubrovnik_01.jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Old_harbour%2C_Dubrovnik_01.jpg/250px-Old_harbour%2C_Dubrovnik_01.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Old_harbour%2C_Dubrovnik_01.jpg/500px-Old_harbour%2C_Dubrovnik_01.jpg",
+      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Old_harbour%2C_Dubrovnik_01.jpg/960px-Old_harbour%2C_Dubrovnik_01.jpg"
+    }
+  },
+  "lovrijenac": {
+    "file": "Fort Lovrijenac,Dubrovnik,Croatia.jpg",
+    "by": "Pufacz",
+    "lic": "PD",
+    "page": "https://commons.wikimedia.org/wiki/File:Fort_Lovrijenac,Dubrovnik,Croatia.jpg",
+    "alt": "",
+    "w": 1251,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:Fort_Lovrijenac,Dubrovnik,Croatia.jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Fort_Lovrijenac%2CDubrovnik%2CCroatia.jpg/250px-Fort_Lovrijenac%2CDubrovnik%2CCroatia.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Fort_Lovrijenac%2CDubrovnik%2CCroatia.jpg/500px-Fort_Lovrijenac%2CDubrovnik%2CCroatia.jpg",
+      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Fort_Lovrijenac%2CDubrovnik%2CCroatia.jpg/960px-Fort_Lovrijenac%2CDubrovnik%2CCroatia.jpg"
+    }
+  },
+  "srd": {
+    "file": "Dubrovnik and Otok Lokrum as seen from Mount Srđ.jpg",
+    "by": "Jeegfullcrum",
+    "lic": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dubrovnik_and_Otok_Lokrum_as_seen_from_Mount_Sr%C4%91.jpg",
+    "alt": "",
+    "w": 1600,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:Dubrovnik_and_Otok_Lokrum_as_seen_from_Mount_Sr%C4%91.jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Dubrovnik_and_Otok_Lokrum_as_seen_from_Mount_Sr%C4%91.jpg/250px-Dubrovnik_and_Otok_Lokrum_as_seen_from_Mount_Sr%C4%91.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Dubrovnik_and_Otok_Lokrum_as_seen_from_Mount_Sr%C4%91.jpg/500px-Dubrovnik_and_Otok_Lokrum_as_seen_from_Mount_Sr%C4%91.jpg",
+      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Dubrovnik_and_Otok_Lokrum_as_seen_from_Mount_Sr%C4%91.jpg/960px-Dubrovnik_and_Otok_Lokrum_as_seen_from_Mount_Sr%C4%91.jpg"
+    }
+  },
+  "banje": {
+    "file": "Banje Beach.jpg",
+    "by": "Chris Brown",
+    "lic": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Banje_Beach.jpg",
+    "alt": "",
+    "w": 5616,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:Banje_Beach.jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Banje_Beach.jpg/250px-Banje_Beach.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Banje_Beach.jpg/500px-Banje_Beach.jpg",
+      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Banje_Beach.jpg/960px-Banje_Beach.jpg"
+    }
+  },
+  "lapad": {
+    "file": "Lapad, Dubrovnik, July 2011 (01).jpg",
+    "by": "Ardfern",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lapad,_Dubrovnik,_July_2011_(01).jpg",
+    "alt": "",
+    "w": 2848,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:Lapad,_Dubrovnik,_July_2011_(01).jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Lapad%2C_Dubrovnik%2C_July_2011_%2801%29.jpg/250px-Lapad%2C_Dubrovnik%2C_July_2011_%2801%29.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Lapad%2C_Dubrovnik%2C_July_2011_%2801%29.jpg/500px-Lapad%2C_Dubrovnik%2C_July_2011_%2801%29.jpg",
+      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Lapad%2C_Dubrovnik%2C_July_2011_%2801%29.jpg/960px-Lapad%2C_Dubrovnik%2C_July_2011_%2801%29.jpg"
+    }
+  },
+  "lokrum": {
+    "file": "Lokrum Island, Croatia.jpg",
+    "by": "Bernard Gagnon",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lokrum_Island,_Croatia.jpg",
+    "alt": "",
+    "w": 4800,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:Lokrum_Island,_Croatia.jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Lokrum_Island%2C_Croatia.jpg/250px-Lokrum_Island%2C_Croatia.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Lokrum_Island%2C_Croatia.jpg/500px-Lokrum_Island%2C_Croatia.jpg",
+      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Lokrum_Island%2C_Croatia.jpg/960px-Lokrum_Island%2C_Croatia.jpg"
+    }
+  },
+  "cavtat": {
+    "file": "Cavtat - harbour.jpg",
+    "by": "Tiia Monto",
+    "lic": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Cavtat_-_harbour.jpg",
+    "alt": "",
+    "w": 4979,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:Cavtat_-_harbour.jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Cavtat_-_harbour.jpg/250px-Cavtat_-_harbour.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Cavtat_-_harbour.jpg/500px-Cavtat_-_harbour.jpg",
+      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Cavtat_-_harbour.jpg/960px-Cavtat_-_harbour.jpg"
+    }
+  },
+  "ston": {
+    "file": "Ston-walls.jpg",
+    "by": "The original uploader was Zivan56 at English Wikipedia .",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ston-walls.jpg",
+    "alt": "",
+    "w": 800,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:Ston-walls.jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Ston-walls.jpg/250px-Ston-walls.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Ston-walls.jpg/500px-Ston-walls.jpg"
+    }
+  },
+  "mostar": {
+    "file": "Mostar Stari Most BW 2024-10-01 11-58-11.jpg",
+    "by": "Berthold Werner",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mostar_Stari_Most_BW_2024-10-01_11-58-11.jpg",
+    "alt": "",
+    "w": 4000,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:Mostar_Stari_Most_BW_2024-10-01_11-58-11.jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Mostar_Stari_Most_BW_2024-10-01_11-58-11.jpg/250px-Mostar_Stari_Most_BW_2024-10-01_11-58-11.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Mostar_Stari_Most_BW_2024-10-01_11-58-11.jpg/500px-Mostar_Stari_Most_BW_2024-10-01_11-58-11.jpg",
+      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Mostar_Stari_Most_BW_2024-10-01_11-58-11.jpg/960px-Mostar_Stari_Most_BW_2024-10-01_11-58-11.jpg"
+    }
+  },
+  "kotor": {
+    "file": "View of Kotor bay and old town.jpg",
+    "by": "Jaakko Luttinen",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:View_of_Kotor_bay_and_old_town.jpg",
+    "alt": "",
+    "w": 10358,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:View_of_Kotor_bay_and_old_town.jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/View_of_Kotor_bay_and_old_town.jpg/250px-View_of_Kotor_bay_and_old_town.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/View_of_Kotor_bay_and_old_town.jpg/500px-View_of_Kotor_bay_and_old_town.jpg",
+      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/View_of_Kotor_bay_and_old_town.jpg/960px-View_of_Kotor_bay_and_old_town.jpg"
+    }
+  },
+  "cover": {
+    "file": "Aerial view of the Old Town of Dubrovnik - Croatia.jpg",
+    "by": "Akira Takiguchi",
+    "lic": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_the_Old_Town_of_Dubrovnik_-_Croatia.jpg",
+    "alt": "",
+    "w": 4704,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_the_Old_Town_of_Dubrovnik_-_Croatia.jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Aerial_view_of_the_Old_Town_of_Dubrovnik_-_Croatia.jpg/250px-Aerial_view_of_the_Old_Town_of_Dubrovnik_-_Croatia.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Aerial_view_of_the_Old_Town_of_Dubrovnik_-_Croatia.jpg/500px-Aerial_view_of_the_Old_Town_of_Dubrovnik_-_Croatia.jpg",
+      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Aerial_view_of_the_Old_Town_of_Dubrovnik_-_Croatia.jpg/960px-Aerial_view_of_the_Old_Town_of_Dubrovnik_-_Croatia.jpg"
+    }
+  },
+  "minceta": {
+    "file": "Croatia-01550 - Minčeta Tower in the Morning (10008001305).jpg",
+    "by": "Dennis G. Jarvis",
+    "lic": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Croatia-01550_-_Min%C4%8Deta_Tower_in_the_Morning_(10008001305).jpg",
+    "alt": "",
+    "w": 4207,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:Croatia-01550_-_Min%C4%8Deta_Tower_in_the_Morning_(10008001305).jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Croatia-01550_-_Min%C4%8Deta_Tower_in_the_Morning_%2810008001305%29.jpg/250px-Croatia-01550_-_Min%C4%8Deta_Tower_in_the_Morning_%2810008001305%29.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Croatia-01550_-_Min%C4%8Deta_Tower_in_the_Morning_%2810008001305%29.jpg/500px-Croatia-01550_-_Min%C4%8Deta_Tower_in_the_Morning_%2810008001305%29.jpg",
+      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Croatia-01550_-_Min%C4%8Deta_Tower_in_the_Morning_%2810008001305%29.jpg/960px-Croatia-01550_-_Min%C4%8Deta_Tower_in_the_Morning_%2810008001305%29.jpg"
+    }
+  },
+  "gruz": {
+    "file": "Gruz Harbour, Dubrovnik, July 2011 (01).jpg",
+    "by": "Ardfern",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gruz_Harbour,_Dubrovnik,_July_2011_(01).jpg",
+    "alt": "",
+    "w": 4272,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:Gruz_Harbour,_Dubrovnik,_July_2011_(01).jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Gruz_Harbour%2C_Dubrovnik%2C_July_2011_%2801%29.jpg/250px-Gruz_Harbour%2C_Dubrovnik%2C_July_2011_%2801%29.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Gruz_Harbour%2C_Dubrovnik%2C_July_2011_%2801%29.jpg/500px-Gruz_Harbour%2C_Dubrovnik%2C_July_2011_%2801%29.jpg",
+      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Gruz_Harbour%2C_Dubrovnik%2C_July_2011_%2801%29.jpg/960px-Gruz_Harbour%2C_Dubrovnik%2C_July_2011_%2801%29.jpg"
+    }
+  },
+  "buza": {
+    "file": "Steep coast near the city wall in the Old Town of Dubrovnik, Croatia (48613191222).jpg",
+    "by": "dronepicr",
+    "lic": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Steep_coast_near_the_city_wall_in_the_Old_Town_of_Dubrovnik,_Croatia_(48613191222).jpg",
+    "alt": "",
+    "w": 5111,
+    "src": [
+      {
+        "name": "Wikimedia Commons（ファイルのページ）",
+        "url": "https://commons.wikimedia.org/wiki/File:Steep_coast_near_the_city_wall_in_the_Old_Town_of_Dubrovnik,_Croatia_(48613191222).jpg",
+        "seen": "2026-12-04"
+      }
+    ],
+    "thumbs": {
+      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Steep_coast_near_the_city_wall_in_the_Old_Town_of_Dubrovnik%2C_Croatia_%2848613191222%29.jpg/250px-Steep_coast_near_the_city_wall_in_the_Old_Town_of_Dubrovnik%2C_Croatia_%2848613191222%29.jpg",
+      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Steep_coast_near_the_city_wall_in_the_Old_Town_of_Dubrovnik%2C_Croatia_%2848613191222%29.jpg/500px-Steep_coast_near_the_city_wall_in_the_Old_Town_of_Dubrovnik%2C_Croatia_%2848613191222%29.jpg",
+      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Steep_coast_near_the_city_wall_in_the_Old_Town_of_Dubrovnik%2C_Croatia_%2848613191222%29.jpg/960px-Steep_coast_near_the_city_wall_in_the_Old_Town_of_Dubrovnik%2C_Croatia_%2848613191222%29.jpg"
+    }
+  }
+}
