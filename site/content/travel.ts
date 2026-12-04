@@ -172,6 +172,8 @@ export type TravelCity = {
   href: string;
   /** 公開前。付いているあいだ、検索・索引・`/all`・国の面のカードに出さない */
   draft?: true;
+  /** 入口の面（ガイドを書かず、記事だけの街。中身は `content/travel/entry.ts` が引く。`content/cities.ts` の注） */
+  entry?: true;
 };
 
 /* 街の名簿そのものは `content/cities.ts`（滞在の表が slug で指すので、何も読まない1枚に分けた。#1357） */
