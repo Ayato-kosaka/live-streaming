@@ -2,6 +2,7 @@ import { TIRANA } from "./albania-tirana";
 import { YEREVAN } from "./armenia-yerevan";
 import { SIWA } from "./egypt-siwa";
 import { SOFIA } from "./bulgaria-sofia";
+import { DUBROVNIK } from "./croatia-dubrovnik";
 import { SKOPJE } from "./north-macedonia-skopje";
 import { BUCHAREST } from "./romania-bucharest";
 import { BELGRADE } from "./serbia-belgrade";
@@ -13,7 +14,7 @@ import type { Guidebook } from "./types";
  * ソフィアは手で組んだもの（`bulgaria-sofia.ts`）、スコピエは焼いたもの（`north-macedonia-skopje.ts`。
  * `python/guidebook_bake.py` が材料から焼く）。どちらも同じ型なので、面の部品は同じものを使う。
  */
-export const GUIDEBOOKS: Guidebook[] = [SOFIA, SKOPJE, BUCHAREST, BELGRADE, TIRANA, YEREVAN, SIWA];
+export const GUIDEBOOKS: Guidebook[] = [SOFIA, SKOPJE, BUCHAREST, BELGRADE, TIRANA, YEREVAN, SIWA, DUBROVNIK];
 
 export const guidebookOf = (country: string, city: string) =>
   GUIDEBOOKS.find((g) => g.country === country && g.city === city);

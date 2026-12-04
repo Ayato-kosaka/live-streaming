@@ -1,0 +1,6056 @@
+{
+ "_meta": {
+  "何か": "ドゥブロヴニクを「ガイドブック型の街の面」（/travel/croatia/dubrovnik）にするための材料。行く前の街（facts は無い）。焼くのは python/guidebook_bake.py",
+  "見張り": "python3 python/guide_book_check.py croatia/dubrovnik（出どころの無い事実・座標の無い店・枠の外の座標）。マイマップの CSV も同じ道具が書く（--mymaps）",
+  "出どころ": "事実を持つ欄には src（https と見た日）。座標は OpenStreetMap（Nominatim）。値段と「いまも」は2024年以降の出どころ。確かめきれないものは unknown へ",
+  "行った": "まだ行っていない（クロアチアへ移る日は未定）。went は全部 false。行ったあとは配信の facts に結ぶ（スコピエの形）",
+  "円": "クロアチアは2023年からユーロ。円は 1ユーロ＝173.61円（2026年12月3日の欧州中央銀行の参照レート）で直し、10円で丸めた",
+  "地図": "多角形（range.polygon）は、その地区に入っている目印の座標を囲んで外へ広げた、おおよその範囲。区の境ではない",
+  "rank": "見たいものの rank は、初めての人に向けた見どころの大きさ（1 が定番）",
+  "選んだ問い": "どんな街の問いは、日本語の頁がドゥブロヴニクを語る「アドリア海の真珠」と1991年の砲撃（日本語版 Wikipedia）、近年の観光の目玉の『ゲーム・オブ・スローンズ』（Wikivoyage）の3つ。前の街の問いを写していない（about.why_src）",
+  "キャッチ": "あやとの好み（型3『◯◯』と称えられた街。「東欧のパリ」は良い・「小パリ」はダサい）に従って、日本語版 Wikipedia の「アドリア海の真珠とも謳われる」から型3を当てた。手本は「『ドナウの真珠』と称えられる歴史都市ブダペスト」",
+  "店": "店に結んだのは、2024年以降の献立・店の一覧に載っている品だけ。食べる店はジャルディーノ（2024年8月）・エデン（2025年）・タヴェルナ・アルカ（2026年）・ロカンダ・ペスカリヤ（2026年4月）・グラツカ・カヴァナ・アルセナルとドゥブラフカ1836（2026年秋の第103・56版）。買う店は観光局のお土産屋の一覧（2026年）のクラシュ・グリゴラ・バチャン。ほかの店の献立（2024〜2026年）は、街のどの店かを確かめきれなかったので結ばなかった（unknown）"
+ },
+ "city": {
+  "key": "croatia/dubrovnik",
+  "name": "ドゥブロヴニク",
+  "town": "dubrovnik",
+  "pre_trip": true,
+  "local": {
+   "text": "Dubrovnik",
+   "lang": "hr",
+   "roman": "Dubrovnik",
+   "src": [
+    {
+     "name": "Wikipedia（日本語）「ドゥブロヴニク」",
+     "url": "https://ja.wikipedia.org/wiki/%E3%83%89%E3%82%A5%E3%83%96%E3%83%AD%E3%83%B4%E3%83%8B%E3%82%AF",
+     "seen": "2026-12-04"
+    }
+   ]
+  }
+ },
+ "rate": {
+  "text": "クロアチアは2023年1月1日からユーロ。円は 1ユーロ＝173.61円（2026年12月3日の欧州中央銀行の参照レート）で直した。",
+  "src": [
+   {
+    "name": "欧州中央銀行（ユーロの参照レート。2026年12月3日）",
+    "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+    "seen": "2026-12-04"
+   }
+  ],
+  "unit": "ユーロ",
+  "eur_local": 1.0,
+  "eur_jpy": 173.61,
+  "date": "2026-12-03"
+ },
+ "cover": {
+  "catch": [
+   {
+    "text": "「アドリア海の真珠」と称えられた街",
+    "type": "型3（「愛称」と称えられる＋呼び名。手本「『ドナウの真珠』と称えられる歴史都市ブダペスト」）",
+    "src": [
+     {
+      "name": "Wikipedia（日本語）「ドゥブロヴニク」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%83%89%E3%82%A5%E3%83%96%E3%83%AD%E3%83%B4%E3%83%8B%E3%82%AF",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "text": "世界遺産の城壁にいだかれた街",
+    "type": "型2（決まった動詞＋呼び名の変形）",
+    "src": [
+     {
+      "name": "Wikipedia「Walls of Dubrovnik」",
+      "url": "https://en.wikipedia.org/wiki/Walls_of_Dubrovnik",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikipedia（日本語）「ドゥブロヴニク」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%83%89%E3%82%A5%E3%83%96%E3%83%AD%E3%83%B4%E3%83%8B%E3%82%AF",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "text": "石の城壁に囲まれた、海辺の古い街",
+    "type": "型1（短い描写）",
+    "src": [
+     {
+      "name": "Wikipedia「Walls of Dubrovnik」",
+      "url": "https://en.wikipedia.org/wiki/Walls_of_Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   }
+  ],
+  "photo": {
+   "file": "Aerial view of the Old Town of Dubrovnik - Croatia.jpg",
+   "by": "Akira Takiguchi",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_the_Old_Town_of_Dubrovnik_-_Croatia.jpg",
+   "alt": "海に面した城壁と赤い屋根が広がる、ドゥブロヴニクの旧市街を空から見たところ",
+   "w": 4704,
+   "src": [
+    {
+     "name": "Wikimedia Commons（ファイルのページ）",
+     "url": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_the_Old_Town_of_Dubrovnik_-_Croatia.jpg",
+     "seen": "2026-12-04"
+    }
+   ],
+   "thumbs": {
+    "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Aerial_view_of_the_Old_Town_of_Dubrovnik_-_Croatia.jpg/250px-Aerial_view_of_the_Old_Town_of_Dubrovnik_-_Croatia.jpg",
+    "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Aerial_view_of_the_Old_Town_of_Dubrovnik_-_Croatia.jpg/500px-Aerial_view_of_the_Old_Town_of_Dubrovnik_-_Croatia.jpg",
+    "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/84/Aerial_view_of_the_Old_Town_of_Dubrovnik_-_Croatia.jpg/960px-Aerial_view_of_the_Old_Town_of_Dubrovnik_-_Croatia.jpg"
+   }
+  }
+ },
+ "about": {
+  "cards": [
+   {
+    "key": "pearl",
+    "title": "アドリア海の真珠",
+    "text": "1979年に世界遺産になった旧市街は、「アドリア海の真珠」と謳われる。中世はラグーザ共和国。",
+    "src": [
+     {
+      "name": "Wikipedia（日本語）「ドゥブロヴニク」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%83%89%E3%82%A5%E3%83%96%E3%83%AD%E3%83%B4%E3%83%8B%E3%82%AF",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "key": "got",
+    "title": "ゲーム・オブ・スローンズ",
+    "text": "2010年代、ドラマ『ゲーム・オブ・スローンズ』の舞台として新しい人にも知られた。",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikipedia「Trsteno Arboretum」",
+      "url": "https://en.wikipedia.org/wiki/Trsteno_Arboretum",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "key": "siege",
+    "title": "守り抜いた旧市街",
+    "text": "1991年10月から7か月包囲されたが、旧市街は残った。石畳には、いまも砲弾の跡が見える。",
+    "src": [
+     {
+      "name": "Wikipedia（日本語）「ドゥブロヴニク」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%83%89%E3%82%A5%E3%83%96%E3%83%AD%E3%83%B4%E3%83%8B%E3%82%AF",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   }
+  ],
+  "why_src": [
+   {
+    "name": "Wikipedia（日本語）「ドゥブロヴニク」",
+    "url": "https://ja.wikipedia.org/wiki/%E3%83%89%E3%82%A5%E3%83%96%E3%83%AD%E3%83%B4%E3%83%8B%E3%82%AF",
+    "seen": "2026-12-04",
+    "words": "「アドリア海の真珠」・海洋共和国・1991年の砲撃と7か月の包囲"
+   },
+   {
+    "name": "Wikivoyage「Dubrovnik」",
+    "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+    "seen": "2026-12-04",
+    "words": "Pearl of the Adriatic・Game of Thrones・砲弾の跡"
+   }
+  ],
+  "areas": [
+   {
+    "key": "pile",
+    "name": "ピレ門周辺",
+    "local": {
+     "text": "Pile",
+     "roman": "Pile",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "tone": {
+     "text": "旧市街の西の入口。ピレ門と大オノフリオの噴水、城壁の外の海に立つロヴリイェナツ要塞。",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Wikipedia「Lovrijenac」",
+       "url": "https://en.wikipedia.org/wiki/Lovrijenac",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "center": {
+     "lat": 42.641729,
+     "lon": 18.106838,
+     "coord_src": [
+      {
+       "name": "OpenStreetMap「Vrata od Pila」",
+       "url": "https://www.openstreetmap.org/way/668283215",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "range": {
+     "polygon": [
+      [
+       42.6445,
+       18.103
+      ],
+      [
+       42.6445,
+       18.1085
+      ],
+      [
+       42.6385,
+       18.1085
+      ],
+      [
+       42.6385,
+       18.103
+      ]
+     ],
+     "how": "ピレ門・大オノフリオの噴水・ミンチェタ塔・ロヴリイェナツ要塞の点のまわりを囲んだおおよその範囲",
+     "src": [
+      {
+       "name": "OpenStreetMap「Vrata od Pila」",
+       "url": "https://www.openstreetmap.org/way/668283215",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "OpenStreetMap「Lovrijenac」",
+       "url": "https://www.openstreetmap.org/way/165354386",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "landmarks": [
+     {
+      "name": "ピレ門",
+      "local": "Vrata od Pila",
+      "lat": 42.641729,
+      "lon": 18.106838,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Vrata od Pila」",
+        "url": "https://www.openstreetmap.org/way/668283215",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "name": "ロヴリイェナツ要塞",
+      "local": "Lovrijenac",
+      "lat": 42.640803,
+      "lon": 18.104233,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Lovrijenac」",
+        "url": "https://www.openstreetmap.org/way/165354386",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "went": false,
+    "name_src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04",
+      "words": "Pile Gate・the western (Pile) entrance（目印＋周辺。docs/guide-copy.md 5章の2）"
+     }
+    ]
+   },
+   {
+    "key": "old-town",
+    "name": "ストラドゥン周辺",
+    "local": {
+     "text": "Stradun",
+     "roman": "Stradun",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "tone": {
+     "text": "旧市街を東西に貫く大通りと、ルジャ広場に並ぶ鐘楼・宮殿・大聖堂。",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Wikipedia「Sponza Palace」",
+       "url": "https://en.wikipedia.org/wiki/Sponza_Palace",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "center": {
+     "lat": 42.641342,
+     "lon": 18.108851,
+     "coord_src": [
+      {
+       "name": "OpenStreetMap「Stradun」",
+       "url": "https://www.openstreetmap.org/way/935856636",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "range": {
+     "polygon": [
+      [
+       42.643,
+       18.1085
+      ],
+      [
+       42.643,
+       18.112
+      ],
+      [
+       42.6385,
+       18.112
+      ],
+      [
+       42.6385,
+       18.1085
+      ]
+     ],
+     "how": "ストラドゥン通り・スポンザ宮殿・総督邸・大聖堂・シナゴーグの点のまわりを囲んだおおよその範囲",
+     "src": [
+      {
+       "name": "OpenStreetMap「Stradun」",
+       "url": "https://www.openstreetmap.org/way/935856636",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "OpenStreetMap「Knežev dvor」",
+       "url": "https://www.openstreetmap.org/relation/5861269",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "landmarks": [
+     {
+      "name": "スポンザ宮殿",
+      "local": "Palača Sponza",
+      "lat": 42.641243,
+      "lon": 18.110559,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Palača Sponza」",
+        "url": "https://www.openstreetmap.org/relation/2301265",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "name": "総督邸",
+      "local": "Knežev dvor",
+      "lat": 42.640315,
+      "lon": 18.110728,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Knežev dvor」",
+        "url": "https://www.openstreetmap.org/relation/5861269",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "went": false,
+    "name_src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04",
+      "words": "Placa Stradun（旧市街を東西に貫く大通り。目印＋周辺）"
+     }
+    ]
+   },
+   {
+    "key": "harbour",
+    "name": "旧港周辺",
+    "local": {
+     "text": "Stara luka",
+     "roman": "Stara luka",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "tone": {
+     "text": "旧市街の東の端の港と、すぐ東のバニェ・ビーチ。ロクルム島へ渡る船が出る。",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "center": {
+     "lat": 42.640054,
+     "lon": 18.112654,
+     "coord_src": [
+      {
+       "name": "OpenStreetMap「Porporela」",
+       "url": "https://www.openstreetmap.org/node/8618003627",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "range": {
+     "polygon": [
+      [
+       42.643,
+       18.112
+      ],
+      [
+       42.643,
+       18.118
+      ],
+      [
+       42.638,
+       18.118
+      ],
+      [
+       42.638,
+       18.112
+      ]
+     ],
+     "how": "旧港（ポルポレラ）・バニェ・ビーチの点のまわりを囲んだおおよその範囲",
+     "src": [
+      {
+       "name": "OpenStreetMap「Porporela」",
+       "url": "https://www.openstreetmap.org/node/8618003627",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "OpenStreetMap「Banje」",
+       "url": "https://www.openstreetmap.org/way/171254027",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "landmarks": [
+     {
+      "name": "旧港",
+      "local": "Stara luka",
+      "lat": 42.640054,
+      "lon": 18.112654,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Porporela」",
+        "url": "https://www.openstreetmap.org/node/8618003627",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "name": "バニェ・ビーチ",
+      "local": "Plaža Banje",
+      "lat": 42.641611,
+      "lon": 18.116377,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Banje」",
+        "url": "https://www.openstreetmap.org/way/171254027",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "went": false,
+    "name_src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04",
+      "words": "Old Port（旧市街の東の港。目印＋周辺）"
+     }
+    ]
+   }
+  ]
+ },
+ "todo": [
+  {
+   "key": "walls",
+   "town": "dubrovnik",
+   "title": "城壁をぐるっと歩きたい！",
+   "head": "海と赤い屋根を見下ろす、約1,940mの石の道",
+   "points": {
+    "what": [
+     {
+      "text": "旧市街を囲む城壁の上を、1周する。",
+      "src": [
+       {
+        "name": "Wikipedia「Walls of Dubrovnik」",
+        "url": "https://en.wikipedia.org/wiki/Walls_of_Dubrovnik",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "城壁は約1,940mとぎれずに続き、いちばん高い所で約25m。塔は丸いものが3つ、四角いものが14。",
+      "src": [
+       {
+        "name": "Wikipedia「Walls of Dubrovnik」",
+        "url": "https://en.wikipedia.org/wiki/Walls_of_Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "ミンチェタ塔・ボカル要塞・聖イヴァン要塞をつないでいる。ボカル要塞は、この形の砲台としてヨーロッパで最も古く残るもの。",
+      "src": [
+       {
+        "name": "Wikipedia「Walls of Dubrovnik」",
+        "url": "https://en.wikipedia.org/wiki/Walls_of_Dubrovnik",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "1979年に旧市街が世界遺産になった。2019年の入場者は120万人を超えた。",
+      "src": [
+       {
+        "name": "Wikipedia「Walls of Dubrovnik」",
+        "url": "https://en.wikipedia.org/wiki/Walls_of_Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "入口は3つ。ピレ門の内側のストラドゥン、聖イヴァン要塞のそば、税関の門。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "切符は1回の見学ぶん。歩き終わるまで持っておく（出入りは1回きり）。",
+      "src": [
+       {
+        "name": "City walls Dubrovnik（ドゥブロヴニクの城壁の公式サイト。2026年の頁）",
+        "url": "https://www.citywallsdubrovnik.hr",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "time": [
+     {
+      "text": "暑くて混むのは夏の昼。早い朝か夕方がすすめられている。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "money": [
+     {
+      "text": "大人は40ユーロ（約6,900円）。7〜18歳と学生は15ユーロ。ロヴリイェナツ要塞も入れる。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "tips": [
+     {
+      "text": "急な階段が多い。城壁の低い所では、手すりの壁が膝ほどの高さしかない。高い所が苦手な人は気をつける。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Walls of Dubrovnik」",
+     "url": "https://en.wikipedia.org/wiki/Walls_of_Dubrovnik",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Wikivoyage「Dubrovnik」",
+     "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "City walls Dubrovnik（ドゥブロヴニクの城壁の公式サイト。2026年の頁）",
+     "url": "https://www.citywallsdubrovnik.hr",
+     "seen": "2026-12-04"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "walls",
+     "minceta",
+     "lovrijenac",
+     "pile"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "srd",
+   "town": "dubrovnik",
+   "title": "スルジ山から旧市街を見下ろしたい！",
+   "head": "ロープウェイで4分、山の上の十字架と要塞",
+   "points": {
+    "what": [
+     {
+      "text": "旧市街の真うしろのスルジ山へ上がり、旧市街・ロクルム島・アドリア海を見渡す。",
+      "src": [
+       {
+        "name": "Wikipedia「Srđ」",
+        "url": "https://en.wikipedia.org/wiki/Sr%C4%91",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "標高412m。てっぺんに白い石の十字架と、1810年にフランス軍が築いたインペリアル要塞がある。",
+      "src": [
+       {
+        "name": "Wikipedia「Srđ」",
+        "url": "https://en.wikipedia.org/wiki/Sr%C4%91",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "要塞の中は、独立戦争（1991〜95年）の博物館。",
+      "src": [
+       {
+        "name": "Wikipedia「Srđ」",
+        "url": "https://en.wikipedia.org/wiki/Sr%C4%91",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "ロープウェイで4分ほど。歩いて上るなら旧市街から90分ほどで、道は岩がちなので歩きやすい靴で。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "ロープウェイの乗り場は、旧市街の北のペトラ・クレシミラ通り4番。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "time": [
+     {
+      "text": "ロープウェイは毎日9時から24時。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "money": [
+     {
+      "text": "往復30ユーロ（約5,200円。2025年9月の更新）。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "tips": [
+     {
+      "text": "公式サイトは、年に一度の整備で休み、4月1日に再開すると知らせている。行く日が冬なら、開いているか先に確かめる。",
+      "src": [
+       {
+        "name": "Dubrovnik Cable Car（ロープウェイの公式サイト。2026年の頁）",
+        "url": "https://www.dubrovnikcablecar.com",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Srđ」",
+     "url": "https://en.wikipedia.org/wiki/Sr%C4%91",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Wikivoyage「Dubrovnik」",
+     "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Dubrovnik Cable Car（ロープウェイの公式サイト。2026年の頁）",
+     "url": "https://www.dubrovnikcablecar.com",
+     "seen": "2026-12-04"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "srd"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "lokrum",
+   "town": "dubrovnik",
+   "title": "ロクルム島へ船で渡りたい！",
+   "head": "旧港から10分、修道院と植物園の島",
+   "points": {
+    "what": [
+     {
+      "text": "旧港から船でロクルム島へ渡り、修道院・植物園・要塞を歩く。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "Wikipedia「Lokrum」",
+        "url": "https://en.wikipedia.org/wiki/Lokrum",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "旧市街から600mほど沖。1023年に修道院ができ、1859年にマクシミリアン大公が別荘と植物園をつくった。",
+      "src": [
+       {
+        "name": "Wikipedia「Lokrum」",
+        "url": "https://en.wikipedia.org/wiki/Lokrum",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "いちばん高い所（96m）に、フランス軍が建てた要塞がある。",
+      "src": [
+       {
+        "name": "Wikipedia「Lokrum」",
+        "url": "https://en.wikipedia.org/wiki/Lokrum",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "定期の船が旧港から出る。船で10分ほど。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "Wikipedia「Lokrum」",
+        "url": "https://en.wikipedia.org/wiki/Lokrum",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "島には、水着を着ないで過ごす浜もある。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikivoyage「Dubrovnik」",
+     "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Wikipedia「Lokrum」",
+     "url": "https://en.wikipedia.org/wiki/Lokrum",
+     "seen": "2026-12-04"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "lokrum",
+     "oldport"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "stradun",
+   "town": "dubrovnik",
+   "title": "ストラドゥン通りで旧市街を歩きたい！",
+   "head": "白い石の大通りと、広場に並ぶ宮殿",
+   "points": {
+    "what": [
+     {
+      "text": "ピレ門から入って、ストラドゥン通りを東の端のルジャ広場まで歩く。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "通りの家並みは、1667年の大地震のあと同じ造りのバロック風に建て直されたもの。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "東の端のルジャ広場に、鐘楼・スポンザ宮殿・総督邸が並ぶ。スポンザ宮殿は、1667年の大地震でも無傷だった。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "Wikipedia「Sponza Palace」",
+        "url": "https://en.wikipedia.org/wiki/Sponza_Palace",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "総督邸は、14世紀から1808年までラグーザ共和国の元首の館で、政庁だった。",
+      "src": [
+       {
+        "name": "Wikipedia「Rector's Palace, Dubrovnik」",
+        "url": "https://en.wikipedia.org/wiki/Rector%27s_Palace,_Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "旧市街は車が入れない。通りの南北は、階段の細い道が続く。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "time": [
+     {
+      "text": "スポンザ宮殿は毎日10時から22時。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "money": [
+     {
+      "text": "スポンザ宮殿は5ユーロ。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "tips": [
+     {
+      "text": "2023年の夏から、旧市街でキャリーケースを転がすと、250ユーロ以上の罰金になることがある。持ち上げて運ぶ。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikivoyage「Dubrovnik」",
+     "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Wikipedia「Sponza Palace」",
+     "url": "https://en.wikipedia.org/wiki/Sponza_Palace",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Wikipedia「Rector's Palace, Dubrovnik」",
+     "url": "https://en.wikipedia.org/wiki/Rector%27s_Palace,_Dubrovnik",
+     "seen": "2026-12-04"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "stradun",
+     "pile",
+     "onofrio",
+     "bell",
+     "sponza",
+     "rector",
+     "cathedral"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "buza",
+   "town": "dubrovnik",
+   "title": "崖のバーで夕日を見ながら一杯したい！",
+   "head": "城壁の下の崖にテーブルが並ぶカフェ",
+   "points": {
+    "what": [
+     {
+      "text": "旧市街の南の崖のふちのカフェ、ブジャで、海を見ながら飲む。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "「冷たい飲み物」の看板に従って、壁の穴をくぐって入る。テーブルは崖の斜面に出してある。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "夕日が沈むころ、ロクルム島を眺められる。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "旧市街のストラドゥン通り（ピレ門から来て右側）の階段を上って城壁まで行き、そのまま下る。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "ビールは瓶とプラスチックのコップで出る。値段は高め。悪い天気の日は開かない。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "岩の上で日光浴や飛びこみをする人もいるが、下の岩に注意。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikivoyage「Dubrovnik」",
+     "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+     "seen": "2026-12-04"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "buza",
+     "banje"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "ston",
+   "town": "dubrovnik",
+   "title": "ストンで城壁と牡蠣を楽しみたい！",
+   "head": "半島の付け根の長い城壁と、有名な牡蠣",
+   "points": {
+    "what": [
+     {
+      "text": "ストンの城壁を見て、牡蠣を食べる。",
+      "src": [
+       {
+        "name": "Wikivoyage「Ston」",
+        "url": "https://en.wikivoyage.org/wiki/Ston",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "Wikipedia「Ston」",
+        "url": "https://en.wikipedia.org/wiki/Ston",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "1333年から、ドゥブロヴニクが半島を守るために、ストンと小ストンの要塞とあいだの城壁を造った。ヨーロッパでも指折りの長さ。",
+      "src": [
+       {
+        "name": "Wikipedia「Ston」",
+        "url": "https://en.wikipedia.org/wiki/Ston",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "Wikivoyage「Ston」",
+        "url": "https://en.wikivoyage.org/wiki/Ston",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "塩田から毎年15,900ドゥカートが上がり、貝の養殖もあった。その両方を守る壁だった。",
+      "src": [
+       {
+        "name": "Wikipedia「Ston」",
+        "url": "https://en.wikipedia.org/wiki/Ston",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "ドゥブロヴニクから見学の申し込みの便がある。",
+      "src": [
+       {
+        "name": "Wikivoyage「Ston」",
+        "url": "https://en.wikivoyage.org/wiki/Ston",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "小ストンの海辺のレストラン「ボタ・サレ」は、牡蠣で知られる（Wikivoyage の案内）。",
+      "src": [
+       {
+        "name": "Wikivoyage「Ston」",
+        "url": "https://en.wikivoyage.org/wiki/Ston",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "ストンの牡蠣は特に有名で、「ストンへ行ったら牡蠣を食べるべき」と書かれている。",
+      "src": [
+       {
+        "name": "Wikivoyage「Ston」",
+        "url": "https://en.wikivoyage.org/wiki/Ston",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikivoyage「Ston」",
+     "url": "https://en.wikivoyage.org/wiki/Ston",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Wikipedia「Ston」",
+     "url": "https://en.wikipedia.org/wiki/Ston",
+     "seen": "2026-12-04"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "ston"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "mostar",
+   "town": "dubrovnik",
+   "title": "国境をこえてモスタルの古い橋を見たい！",
+   "head": "ボスニア・ヘルツェゴビナへ日帰りのバス旅",
+   "points": {
+    "what": [
+     {
+      "text": "ボスニア・ヘルツェゴビナのモスタルへ日帰りして、ネレトヴァ川の古い橋を見る。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "橋は1557年にスレイマン大帝が命じて造った。1993年に砲撃で壊れ、2004年に作り直して開いた。",
+      "src": [
+       {
+        "name": "Wikipedia「Stari Most」",
+        "url": "https://en.wikipedia.org/wiki/Stari_Most",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "モスタルはドゥブロヴニクから約3時間、日帰りしやすい。トルコ（オスマン）の名残を感じる街。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "ドゥブロヴニクのバスターミナルから、1日2本。約3時間で14ユーロ。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "ボスニア・ヘルツェゴビナはEUの外なので、国境で出入国の確認がある。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "橋の下の川岸では、地元のダイビングクラブの人が橋から飛びこむ。まねしない（川の水は12℃で、とても冷たい）。",
+      "src": [
+       {
+        "name": "Wikivoyage「Mostar」",
+        "url": "https://en.wikivoyage.org/wiki/Mostar",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikivoyage「Dubrovnik」",
+     "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Wikipedia「Stari Most」",
+     "url": "https://en.wikipedia.org/wiki/Stari_Most",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Wikivoyage「Mostar」",
+     "url": "https://en.wikivoyage.org/wiki/Mostar",
+     "seen": "2026-12-04"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "mostar"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "rizot",
+   "town": "dubrovnik",
+   "title": "ダルマチアの海の幸を食べたい！",
+   "head": "黒いリゾットとブロデット、タコのサラダ",
+   "points": {
+    "what": [
+     {
+      "text": "黒いリゾット（クロアチア語でツルニ・リゾット）や、魚のブロデットなど、海辺の料理を食べる。",
+      "src": [
+       {
+        "name": "Wikipedia「Croatian cuisine」",
+        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "ドゥブロヴニクの旧市街の店は、地元の海の幸の料理を出すところが多い。品は似ているけれど、新鮮でおいしいと書かれている。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "ブロデットは、ドゥブロヴニクとダルマチアの魚のシチュー。数種類の魚で作るのがよいとされる。",
+      "src": [
+       {
+        "name": "Wikipedia「Croatian cuisine」",
+        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "ヴィラ・ドゥブロヴニクの店ジャルディーノの昼の献立は、黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ（2024年8月）。",
+      "src": [
+       {
+        "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
+        "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [
+     {
+      "text": "ドゥブロヴニクはクロアチアでいちばん物価の高い街で、食事は国内のほかの町の倍ほどになる。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "tips": [
+     {
+      "text": "11月から3月は、高級店がほとんど閉まる。開いている店でも値段は高いままで、値引きの交渉ができることもある。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Croatian cuisine」",
+     "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Wikivoyage「Dubrovnik」",
+     "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
+     "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
+     "seen": "2026-12-04"
+    }
+   ],
+   "went": false,
+   "links": {
+    "eat": [
+     "crni-rizot",
+     "brudet",
+     "salata-hobotnica",
+     "lignje"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  }
+ ],
+ "see": [
+  {
+   "key": "walls",
+   "town": "dubrovnik",
+   "name": "城壁",
+   "local": {
+    "text": "Gradske zidine",
+    "roman": "Gradske zidine",
+    "src": [
+     {
+      "name": "City walls Dubrovnik（ドゥブロヴニクの城壁の公式サイト。2026年の頁）",
+      "url": "https://www.citywallsdubrovnik.hr",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "旧市街をぐるりと囲む石の城壁。長さはとぎれず約1,940m、いちばん高い所で約25m。13〜17世紀につくられた。1979年に旧市街が世界遺産になった。",
+    "src": [
+     {
+      "name": "Wikipedia「Walls of Dubrovnik」",
+      "url": "https://en.wikipedia.org/wiki/Walls_of_Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.641729,
+   "lon": 18.111624,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Gradske zidine」",
+     "url": "https://www.openstreetmap.org/node/11226453874",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "入口",
+     "text": "入口は3つ。ピレ門の内側のストラドゥン、聖イヴァン要塞のそば、税関の門",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "営業",
+     "text": "毎日。夏は8時から19時半、冬は10時から15時",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "ひとこと",
+     "text": "歩き終わるまで切符を持っておく。出入りは1回きり（公式サイト）",
+     "src": [
+      {
+       "name": "City walls Dubrovnik（ドゥブロヴニクの城壁の公式サイト。2026年の頁）",
+       "url": "https://www.citywallsdubrovnik.hr",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Dubrovnik+City+Walls&hl=ja",
+   "links": {
+    "todo": [
+     "walls"
+    ]
+   },
+   "photo": {
+    "file": "City walls of Dubrovnik 01.jpg",
+    "by": "Bernard Gagnon",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:City_walls_of_Dubrovnik_01.jpg",
+    "alt": "海と屋根の上に続く、ドゥブロヴニクの城壁",
+    "w": 5091,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:City_walls_of_Dubrovnik_01.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/City_walls_of_Dubrovnik_01.jpg/250px-City_walls_of_Dubrovnik_01.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/City_walls_of_Dubrovnik_01.jpg/500px-City_walls_of_Dubrovnik_01.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/City_walls_of_Dubrovnik_01.jpg/960px-City_walls_of_Dubrovnik_01.jpg"
+    }
+   }
+  },
+  {
+   "key": "pile",
+   "town": "dubrovnik",
+   "name": "ピレ門",
+   "local": {
+    "text": "Vrata od Pila",
+    "roman": "Vrata od Pila",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "旧市街の西の入口。門を入ると、ストラドゥン通りの西の端に出る。旧市街を歩き始めるのにちょうどいい場所。",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.641729,
+   "lon": 18.106838,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Vrata od Pila」",
+     "url": "https://www.openstreetmap.org/way/668283215",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "市バス1A・1B・3番がピレまで来る",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Vrata+od+Pila+Dubrovnik&hl=ja",
+   "links": {
+    "todo": [
+     "walls",
+     "stradun"
+    ]
+   },
+   "photo": {
+    "file": "Pile Gate, Dubrovnik 01.jpg",
+    "by": "Bernard Gagnon",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pile_Gate,_Dubrovnik_01.jpg",
+    "alt": "石の橋の先に立つ、旧市街の西の入口のピレ門",
+    "w": 4484,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Pile_Gate,_Dubrovnik_01.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Pile_Gate%2C_Dubrovnik_01.jpg/250px-Pile_Gate%2C_Dubrovnik_01.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Pile_Gate%2C_Dubrovnik_01.jpg/500px-Pile_Gate%2C_Dubrovnik_01.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Pile_Gate%2C_Dubrovnik_01.jpg/960px-Pile_Gate%2C_Dubrovnik_01.jpg"
+    }
+   }
+  },
+  {
+   "key": "stradun",
+   "town": "dubrovnik",
+   "name": "ストラドゥン通り",
+   "local": {
+    "text": "Stradun (Placa)",
+    "roman": "Stradun (Placa)",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "旧市街を東西に貫く大通り。1667年の大地震のあと、同じ造りのバロック風の家並みに建て直された。いまも買い物の中心で、大きな催しの会場。",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.641342,
+   "lon": 18.108851,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Stradun」",
+     "url": "https://www.openstreetmap.org/way/935856636",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Stradun+Dubrovnik&hl=ja",
+   "links": {
+    "todo": [
+     "stradun"
+    ]
+   },
+   "photo": {
+    "file": "Stradun Dubrovnik.jpg",
+    "by": "Anica Ana Bašić",
+    "lic": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Stradun_Dubrovnik.jpg",
+    "alt": "白い石の道の両側に家が並ぶ、ストラドゥン通り",
+    "w": 912,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Stradun_Dubrovnik.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Stradun_Dubrovnik.jpg/250px-Stradun_Dubrovnik.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Stradun_Dubrovnik.jpg/500px-Stradun_Dubrovnik.jpg"
+    }
+   }
+  },
+  {
+   "key": "onofrio",
+   "town": "dubrovnik",
+   "name": "大オノフリオの噴水",
+   "local": {
+    "text": "Velika Onofrijeva česma",
+    "roman": "Velika Onofrijeva cesma",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "ピレ門を入ってすぐの場所にある噴水。階段のまわりは地元の若い人の待ち合わせの場所で、観光客もハトも涼みにくる。",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.641554,
+   "lon": 18.107303,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Velika Onofrijeva česma」",
+     "url": "https://www.openstreetmap.org/way/171862545",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Onofrio%27s+Fountain+Dubrovnik&hl=ja",
+   "links": {
+    "todo": [
+     "stradun"
+    ]
+   },
+   "photo": {
+    "file": "Onofrio's Fountain, Dubrovnik, Croatia.JPG",
+    "by": "Neoneo13",
+    "lic": "PD",
+    "page": "https://commons.wikimedia.org/wiki/File:Onofrio%27s_Fountain,_Dubrovnik,_Croatia.JPG",
+    "alt": "ピレ門の内側にある、大オノフリオの噴水",
+    "w": 1600,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Onofrio%27s_Fountain,_Dubrovnik,_Croatia.JPG",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Onofrio%27s_Fountain%2C_Dubrovnik%2C_Croatia.JPG/250px-Onofrio%27s_Fountain%2C_Dubrovnik%2C_Croatia.JPG",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Onofrio%27s_Fountain%2C_Dubrovnik%2C_Croatia.JPG/500px-Onofrio%27s_Fountain%2C_Dubrovnik%2C_Croatia.JPG",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Onofrio%27s_Fountain%2C_Dubrovnik%2C_Croatia.JPG/960px-Onofrio%27s_Fountain%2C_Dubrovnik%2C_Croatia.JPG"
+    }
+   }
+  },
+  {
+   "key": "bell",
+   "town": "dubrovnik",
+   "name": "鐘楼とローランドの柱（ルジャ広場）",
+   "local": {
+    "text": "Gradski zvonik",
+    "roman": "Gradski zvonik",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "ストラドゥン通りの東の端、ルジャ広場の鐘楼。てっぺんの緑のブロンズ像「ゼレンツィ」が1時間ごとに鐘を打つ（いまのは複製で、本物はスポンザ宮殿の中庭）。前の柱は騎士ローランドの旗ざおで、1950年から毎年、夏の演劇祭の始まりにここへ旗を上げる。",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikipedia「Sponza Palace」",
+      "url": "https://en.wikipedia.org/wiki/Sponza_Palace",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.640959,
+   "lon": 18.110638,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Gradski zvonik」",
+     "url": "https://www.openstreetmap.org/way/290668137",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Gradski+zvonik+Dubrovnik&hl=ja",
+   "links": {
+    "todo": [
+     "stradun"
+    ]
+   },
+   "photo": {
+    "file": "Clock Tower of Dubrovnik 03.jpg",
+    "by": "Bernard Gagnon",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Clock_Tower_of_Dubrovnik_03.jpg",
+    "alt": "ルジャ広場に立つ、ドゥブロヴニクの鐘楼",
+    "w": 2425,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Clock_Tower_of_Dubrovnik_03.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Clock_Tower_of_Dubrovnik_03.jpg/250px-Clock_Tower_of_Dubrovnik_03.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Clock_Tower_of_Dubrovnik_03.jpg/500px-Clock_Tower_of_Dubrovnik_03.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Clock_Tower_of_Dubrovnik_03.jpg/960px-Clock_Tower_of_Dubrovnik_03.jpg"
+    }
+   }
+  },
+  {
+   "key": "sponza",
+   "town": "dubrovnik",
+   "name": "スポンザ宮殿",
+   "local": {
+    "text": "Palača Sponza",
+    "roman": "Palaca Sponza",
+    "src": [
+     {
+      "name": "Wikipedia「Sponza Palace」",
+      "url": "https://en.wikipedia.org/wiki/Sponza_Palace",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "1516〜1522年に建てた、ゴシックとルネサンスが混ざった宮殿。税関・造幣所・武器庫・銀行・学校と、いろいろに使われてきた。1667年の大地震でも無傷だった。いまは国の古文書館で、12世紀からの記録（いちばん古いのは1022年）が残る。",
+    "src": [
+     {
+      "name": "Wikipedia「Sponza Palace」",
+      "url": "https://en.wikipedia.org/wiki/Sponza_Palace",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.641243,
+   "lon": 18.110559,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Palača Sponza」",
+     "url": "https://www.openstreetmap.org/relation/2301265",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "営業",
+     "text": "毎日10時から22時。入るのは5ユーロ",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Pala%C4%8Da+Sponza+Dubrovnik&hl=ja",
+   "links": {
+    "todo": [
+     "stradun"
+    ]
+   },
+   "photo": {
+    "file": "Sponza Palace, Dubrovnik 01.jpg",
+    "by": "Bernard Gagnon",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sponza_Palace,_Dubrovnik_01.jpg",
+    "alt": "石の柱廊のあるスポンザ宮殿の正面",
+    "w": 3582,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Sponza_Palace,_Dubrovnik_01.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Sponza_Palace%2C_Dubrovnik_01.jpg/250px-Sponza_Palace%2C_Dubrovnik_01.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Sponza_Palace%2C_Dubrovnik_01.jpg/500px-Sponza_Palace%2C_Dubrovnik_01.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Sponza_Palace%2C_Dubrovnik_01.jpg/960px-Sponza_Palace%2C_Dubrovnik_01.jpg"
+    }
+   }
+  },
+  {
+   "key": "rector",
+   "town": "dubrovnik",
+   "name": "総督邸（ラグーザ共和国の政庁）",
+   "local": {
+    "text": "Knežev dvor",
+    "roman": "Knezev dvor",
+    "src": [
+     {
+      "name": "Wikipedia「Rector's Palace, Dubrovnik」",
+      "url": "https://en.wikipedia.org/wiki/Rector%27s_Palace,_Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "14世紀から1808年まで、ラグーザ共和国の元首（レクトル）の館で、政庁でもあった。ゴシックにルネサンスとバロックが混ざる。1872年から、ドゥブロヴニク博物館の歴史部門が入っている。",
+    "src": [
+     {
+      "name": "Wikipedia「Rector's Palace, Dubrovnik」",
+      "url": "https://en.wikipedia.org/wiki/Rector%27s_Palace,_Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.640315,
+   "lon": 18.110728,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Knežev dvor」",
+     "url": "https://www.openstreetmap.org/relation/5861269",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kne%C5%BEev+dvor+Dubrovnik&hl=ja",
+   "links": {
+    "todo": [
+     "stradun"
+    ]
+   },
+   "photo": {
+    "file": "Rector's Palace Dubrovnik.jpg",
+    "by": "László Szalai (Beyond silence)",
+    "lic": "PD",
+    "page": "https://commons.wikimedia.org/wiki/File:Rector%27s_Palace_Dubrovnik.jpg",
+    "alt": "石のアーチが並ぶ、総督邸の正面",
+    "w": 1536,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Rector%27s_Palace_Dubrovnik.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Rector%27s_Palace_Dubrovnik.jpg/250px-Rector%27s_Palace_Dubrovnik.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Rector%27s_Palace_Dubrovnik.jpg/500px-Rector%27s_Palace_Dubrovnik.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Rector%27s_Palace_Dubrovnik.jpg/960px-Rector%27s_Palace_Dubrovnik.jpg"
+    }
+   }
+  },
+  {
+   "key": "cathedral",
+   "town": "dubrovnik",
+   "name": "大聖堂（聖母被昇天大聖堂）",
+   "local": {
+    "text": "Katedrala Uznesenja Blažene Djevice Marije",
+    "roman": "Katedrala Uznesenja Blazene Djevice Marije",
+    "src": [
+     {
+      "name": "Wikipedia「Dubrovnik Cathedral」",
+      "url": "https://en.wikipedia.org/wiki/Dubrovnik_Cathedral",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "1667年の大地震で壊れた教会のあとに、18世紀の初めに建てたバロックの大聖堂。中にティツィアーノなどの絵がある。下から古いビザンツ様式の聖堂の跡が出ていて、イングランド王リチャード獅子心王が難破を生きのびたお礼に建てるお金を出したという言い伝えがある。",
+    "src": [
+     {
+      "name": "Wikipedia「Dubrovnik Cathedral」",
+      "url": "https://en.wikipedia.org/wiki/Dubrovnik_Cathedral",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.639906,
+   "lon": 18.110422,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「katedrala Uznesenja Blažene Djevice Marije」",
+     "url": "https://www.openstreetmap.org/way/737699509",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "宝物館",
+     "text": "宝物館に聖遺物の入れ物が138ある（毎日9時から18時）",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Dubrovnik+Cathedral&hl=ja",
+   "photo": {
+    "file": "Cathedral of the Assumption, Dubrovnik 01.jpg",
+    "by": "Bernard Gagnon",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Cathedral_of_the_Assumption,_Dubrovnik_01.jpg",
+    "alt": "バロックの大聖堂の正面",
+    "w": 4868,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Cathedral_of_the_Assumption,_Dubrovnik_01.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Cathedral_of_the_Assumption%2C_Dubrovnik_01.jpg/250px-Cathedral_of_the_Assumption%2C_Dubrovnik_01.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Cathedral_of_the_Assumption%2C_Dubrovnik_01.jpg/500px-Cathedral_of_the_Assumption%2C_Dubrovnik_01.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Cathedral_of_the_Assumption%2C_Dubrovnik_01.jpg/960px-Cathedral_of_the_Assumption%2C_Dubrovnik_01.jpg"
+    }
+   }
+  },
+  {
+   "key": "synagogue",
+   "town": "dubrovnik",
+   "name": "シナゴーグ（ユダヤ博物館）",
+   "local": {
+    "text": "Sinagoga",
+    "roman": "Sinagoga",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "スペインとポルトガルを追われたセファルディム（ユダヤ人）が築いた小さなシナゴーグで、いまも使われているものではヨーロッパで2番目に古いとされる。濃い青の天井に、重いビロードのカーテン。博物館にメノーラーと律法の巻物がある。",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.641427,
+   "lon": 18.110096,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Sinagoga」",
+     "url": "https://www.openstreetmap.org/node/3081845597",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "営業",
+     "text": "毎日10時から15時（住所 ジュディオスカ通り5番）",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Dubrovnik+Synagogue&hl=ja",
+   "photo": {
+    "file": "Dubrovnik synagogue exterior.jpg",
+    "by": "Alaexis",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dubrovnik_synagogue_exterior.jpg",
+    "alt": "旧市街の細い道に面した、シナゴーグの外観",
+    "w": 4032,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Dubrovnik_synagogue_exterior.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Dubrovnik_synagogue_exterior.jpg/250px-Dubrovnik_synagogue_exterior.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Dubrovnik_synagogue_exterior.jpg/500px-Dubrovnik_synagogue_exterior.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Dubrovnik_synagogue_exterior.jpg/960px-Dubrovnik_synagogue_exterior.jpg"
+    }
+   }
+  },
+  {
+   "key": "oldport",
+   "town": "dubrovnik",
+   "name": "旧港（ポルポレラの防波堤）",
+   "local": {
+    "text": "Stara luka",
+    "roman": "Stara luka",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "旧市街の東にある港。クルーズ船のお客を小舟で運んでくることもある。ロクルム島へ渡る船は、ここから約10分。",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikipedia「Lokrum」",
+      "url": "https://en.wikipedia.org/wiki/Lokrum",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.640054,
+   "lon": 18.112654,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Porporela」",
+     "url": "https://www.openstreetmap.org/node/8618003627",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "旧市街の東の端、ポルチェ門の外",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Dubrovnik+Old+Port&hl=ja",
+   "links": {
+    "todo": [
+     "lokrum"
+    ]
+   },
+   "photo": {
+    "file": "Old harbour, Dubrovnik 01.jpg",
+    "by": "Bernard Gagnon",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Old_harbour,_Dubrovnik_01.jpg",
+    "alt": "石の岸壁と小舟が並ぶ、旧港",
+    "w": 4377,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Old_harbour,_Dubrovnik_01.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Old_harbour%2C_Dubrovnik_01.jpg/250px-Old_harbour%2C_Dubrovnik_01.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Old_harbour%2C_Dubrovnik_01.jpg/500px-Old_harbour%2C_Dubrovnik_01.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Old_harbour%2C_Dubrovnik_01.jpg/960px-Old_harbour%2C_Dubrovnik_01.jpg"
+    }
+   }
+  },
+  {
+   "key": "lovrijenac",
+   "town": "dubrovnik",
+   "name": "ロヴリイェナツ要塞",
+   "local": {
+    "text": "Lovrijenac",
+    "roman": "Lovrijenac",
+    "src": [
+     {
+      "name": "Wikipedia「Lovrijenac」",
+      "url": "https://en.wikipedia.org/wiki/Lovrijenac",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "城壁の西の外、37mの岩の上に立つ要塞。「ドゥブロヴニクのジブラルタル」と呼ばれる。海側の壁は厚さ12m、街に向いた壁は60cmしかない（司令官が反乱を起こさないように）。入口の上に「自由は黄金のためには売らない」と刻んである。シェイクスピアの『ハムレット』の上演が、夏の演劇祭の象徴になっている。",
+    "src": [
+     {
+      "name": "Wikipedia「Lovrijenac」",
+      "url": "https://en.wikipedia.org/wiki/Lovrijenac",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.640803,
+   "lon": 18.104233,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Lovrijenac」",
+     "url": "https://www.openstreetmap.org/way/165354386",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "営業",
+     "text": "毎日9時から19時。15ユーロ。城壁の切符があれば無料（2024年10月の更新）",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Fort+Lovrijenac+Dubrovnik&hl=ja",
+   "links": {
+    "todo": [
+     "walls"
+    ]
+   },
+   "photo": {
+    "file": "Fort Lovrijenac,Dubrovnik,Croatia.jpg",
+    "by": "Pufacz",
+    "lic": "PD",
+    "page": "https://commons.wikimedia.org/wiki/File:Fort_Lovrijenac,Dubrovnik,Croatia.jpg",
+    "alt": "海の岩の上に立つ、ロヴリイェナツ要塞",
+    "w": 1251,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Fort_Lovrijenac,Dubrovnik,Croatia.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Fort_Lovrijenac%2CDubrovnik%2CCroatia.jpg/250px-Fort_Lovrijenac%2CDubrovnik%2CCroatia.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Fort_Lovrijenac%2CDubrovnik%2CCroatia.jpg/500px-Fort_Lovrijenac%2CDubrovnik%2CCroatia.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Fort_Lovrijenac%2CDubrovnik%2CCroatia.jpg/960px-Fort_Lovrijenac%2CDubrovnik%2CCroatia.jpg"
+    }
+   }
+  },
+  {
+   "key": "minceta",
+   "town": "dubrovnik",
+   "name": "ミンチェタ塔",
+   "local": {
+    "text": "Minčeta",
+    "roman": "Minceta",
+    "src": [
+     {
+      "name": "Wikipedia「Walls of Dubrovnik」",
+      "url": "https://en.wikipedia.org/wiki/Walls_of_Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "城壁の北のいちばん高い所に立つ、丸い大きな塔。ルネサンスの建築家ユライ・ダルマティナツの設計。城壁を歩くと、ここが上りのいちばんの山になる。",
+    "src": [
+     {
+      "name": "Wikipedia「Walls of Dubrovnik」",
+      "url": "https://en.wikipedia.org/wiki/Walls_of_Dubrovnik",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.642974,
+   "lon": 18.108435,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Minčeta」",
+     "url": "https://www.openstreetmap.org/way/172454061",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Min%C4%8Deta+Tower+Dubrovnik&hl=ja",
+   "links": {
+    "todo": [
+     "walls"
+    ]
+   },
+   "photo": {
+    "file": "Croatia-01550 - Minčeta Tower in the Morning (10008001305).jpg",
+    "by": "Dennis G. Jarvis",
+    "lic": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Croatia-01550_-_Min%C4%8Deta_Tower_in_the_Morning_(10008001305).jpg",
+    "alt": "朝の光の中に立つ、丸いミンチェタ塔",
+    "w": 4207,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Croatia-01550_-_Min%C4%8Deta_Tower_in_the_Morning_(10008001305).jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Croatia-01550_-_Min%C4%8Deta_Tower_in_the_Morning_%2810008001305%29.jpg/250px-Croatia-01550_-_Min%C4%8Deta_Tower_in_the_Morning_%2810008001305%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Croatia-01550_-_Min%C4%8Deta_Tower_in_the_Morning_%2810008001305%29.jpg/500px-Croatia-01550_-_Min%C4%8Deta_Tower_in_the_Morning_%2810008001305%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Croatia-01550_-_Min%C4%8Deta_Tower_in_the_Morning_%2810008001305%29.jpg/960px-Croatia-01550_-_Min%C4%8Deta_Tower_in_the_Morning_%2810008001305%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "buza",
+   "town": "dubrovnik",
+   "name": "崖のバー ブジャ",
+   "local": {
+    "text": "Buža",
+    "roman": "Buza",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "旧市街の南の城壁の外、崖のふちにテーブルを出したカフェ。「冷たい飲み物」の看板に従って、壁の穴をくぐって入る。夕日が沈むころ、ロクルム島を眺められる。ビールは瓶とプラスチックのコップで出る。値段は高め。悪い天気の日は開かない。",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.63899,
+   "lon": 18.108843,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Buža Bar」",
+     "url": "https://www.openstreetmap.org/node/897464872",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Bu%C5%BEa+Bar+Dubrovnik&hl=ja",
+   "links": {
+    "todo": [
+     "buza"
+    ]
+   },
+   "photo": {
+    "file": "Steep coast near the city wall in the Old Town of Dubrovnik, Croatia (48613191222).jpg",
+    "by": "dronepicr",
+    "lic": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Steep_coast_near_the_city_wall_in_the_Old_Town_of_Dubrovnik,_Croatia_(48613191222).jpg",
+    "alt": "城壁の下の急な崖と海",
+    "w": 5111,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Steep_coast_near_the_city_wall_in_the_Old_Town_of_Dubrovnik,_Croatia_(48613191222).jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Steep_coast_near_the_city_wall_in_the_Old_Town_of_Dubrovnik%2C_Croatia_%2848613191222%29.jpg/250px-Steep_coast_near_the_city_wall_in_the_Old_Town_of_Dubrovnik%2C_Croatia_%2848613191222%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Steep_coast_near_the_city_wall_in_the_Old_Town_of_Dubrovnik%2C_Croatia_%2848613191222%29.jpg/500px-Steep_coast_near_the_city_wall_in_the_Old_Town_of_Dubrovnik%2C_Croatia_%2848613191222%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e3/Steep_coast_near_the_city_wall_in_the_Old_Town_of_Dubrovnik%2C_Croatia_%2848613191222%29.jpg/960px-Steep_coast_near_the_city_wall_in_the_Old_Town_of_Dubrovnik%2C_Croatia_%2848613191222%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "srd",
+   "town": "dubrovnik",
+   "name": "スルジ山",
+   "local": {
+    "text": "Srđ",
+    "roman": "Srdj",
+    "src": [
+     {
+      "name": "Wikipedia「Srđ」",
+      "url": "https://en.wikipedia.org/wiki/Sr%C4%91",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "旧市街の真うしろにある標高412mの山。てっぺんに白い石の十字架と、1810年にフランス軍が築いたインペリアル要塞がある。旧市街・ロクルム島・アドリア海を見渡せる。要塞の中は、独立戦争（1991〜95年）の博物館。",
+    "src": [
+     {
+      "name": "Wikipedia「Srđ」",
+      "url": "https://en.wikipedia.org/wiki/Sr%C4%91",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.650559,
+   "lon": 18.109733,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Srđ」",
+     "url": "https://www.openstreetmap.org/node/1609295113",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "上りかた",
+     "text": "ロープウェイで4分ほど。往復30ユーロ（2025年9月の更新）。歩くなら旧市街から90分ほど",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "営業",
+     "text": "ロープウェイは毎日9時から24時。公式サイトは、年に一度の整備で休み、4月1日に再開すると知らせている",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Dubrovnik Cable Car（ロープウェイの公式サイト。2026年の頁）",
+       "url": "https://www.dubrovnikcablecar.com",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Sr%C4%91+Dubrovnik&hl=ja",
+   "links": {
+    "todo": [
+     "srd"
+    ]
+   },
+   "photo": {
+    "file": "Dubrovnik and Otok Lokrum as seen from Mount Srđ.jpg",
+    "by": "Jeegfullcrum",
+    "lic": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dubrovnik_and_Otok_Lokrum_as_seen_from_Mount_Sr%C4%91.jpg",
+    "alt": "スルジ山から見下ろす、旧市街とロクルム島",
+    "w": 1600,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Dubrovnik_and_Otok_Lokrum_as_seen_from_Mount_Sr%C4%91.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Dubrovnik_and_Otok_Lokrum_as_seen_from_Mount_Sr%C4%91.jpg/250px-Dubrovnik_and_Otok_Lokrum_as_seen_from_Mount_Sr%C4%91.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Dubrovnik_and_Otok_Lokrum_as_seen_from_Mount_Sr%C4%91.jpg/500px-Dubrovnik_and_Otok_Lokrum_as_seen_from_Mount_Sr%C4%91.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/Dubrovnik_and_Otok_Lokrum_as_seen_from_Mount_Sr%C4%91.jpg/960px-Dubrovnik_and_Otok_Lokrum_as_seen_from_Mount_Sr%C4%91.jpg"
+    }
+   }
+  },
+  {
+   "key": "banje",
+   "town": "dubrovnik",
+   "name": "バニェ・ビーチ",
+   "local": {
+    "text": "Plaža Banje",
+    "roman": "Plaza Banje",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "旧市街のすぐ東の小石の浜。お金のかかる区画と、無料で人の多い区画がある。城壁・旧市街・ロクルム島の眺めがいい。ビーチバレーやウォーターポロもできる。",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.641611,
+   "lon": 18.116377,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Banje」",
+     "url": "https://www.openstreetmap.org/way/171254027",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Banje+Beach+Dubrovnik&hl=ja",
+   "links": {
+    "todo": [
+     "buza"
+    ]
+   },
+   "photo": {
+    "file": "Banje Beach.jpg",
+    "by": "Chris Brown",
+    "lic": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Banje_Beach.jpg",
+    "alt": "旧市街の城壁を背にした、バニェ・ビーチ",
+    "w": 5616,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Banje_Beach.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Banje_Beach.jpg/250px-Banje_Beach.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Banje_Beach.jpg/500px-Banje_Beach.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Banje_Beach.jpg/960px-Banje_Beach.jpg"
+    }
+   }
+  },
+  {
+   "key": "lapad",
+   "town": "dubrovnik",
+   "name": "ラパド半島",
+   "local": {
+    "text": "Lapad",
+    "roman": "Lapad",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "旧市街から3.5kmほど北西の半島。車の入らない通りにカフェとレストランが並び、そのはずれに小石の浜が続く。浜の右手の岬の道は、チトー時代につくった小さなコンクリートの浜と、海に下りるはしごが並ぶ。",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.654003,
+   "lon": 18.077169,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Lapad」",
+     "url": "https://www.openstreetmap.org/relation/9291593",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "バスターミナル・グルージュから市バス7番でバビン・クック方面",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Lapad+Dubrovnik&hl=ja",
+   "photo": {
+    "file": "Lapad, Dubrovnik, July 2011 (01).jpg",
+    "by": "Ardfern",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lapad,_Dubrovnik,_July_2011_(01).jpg",
+    "alt": "ラパド半島の浜と松の緑",
+    "w": 2848,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Lapad,_Dubrovnik,_July_2011_(01).jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Lapad%2C_Dubrovnik%2C_July_2011_%2801%29.jpg/250px-Lapad%2C_Dubrovnik%2C_July_2011_%2801%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Lapad%2C_Dubrovnik%2C_July_2011_%2801%29.jpg/500px-Lapad%2C_Dubrovnik%2C_July_2011_%2801%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Lapad%2C_Dubrovnik%2C_July_2011_%2801%29.jpg/960px-Lapad%2C_Dubrovnik%2C_July_2011_%2801%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "lokrum",
+   "town": "dubrovnik",
+   "name": "ロクルム島",
+   "local": {
+    "text": "Lokrum",
+    "roman": "Lokrum",
+    "src": [
+     {
+      "name": "Wikipedia「Lokrum」",
+      "url": "https://en.wikipedia.org/wiki/Lokrum",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "旧市街から600mほど沖の島。旧港から定期の船で渡る。1023年に修道院ができ、1859年にオーストリアのマクシミリアン大公が別荘と植物園をつくった。島のいちばん高い所（96m）に、フランス軍が建てた要塞がある。「島は呪われている」という言い伝えがある。",
+    "src": [
+     {
+      "name": "Wikipedia「Lokrum」",
+      "url": "https://en.wikipedia.org/wiki/Lokrum",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.627567,
+   "lon": 18.120664,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Lokrum」",
+     "url": "https://www.openstreetmap.org/way/6193666",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "旧港から船で10分ほど",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Lokrum+Dubrovnik&hl=ja",
+   "links": {
+    "todo": [
+     "lokrum"
+    ]
+   },
+   "photo": {
+    "file": "Lokrum Island, Croatia.jpg",
+    "by": "Bernard Gagnon",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lokrum_Island,_Croatia.jpg",
+    "alt": "海に浮かぶ緑のロクルム島",
+    "w": 4800,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Lokrum_Island,_Croatia.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Lokrum_Island%2C_Croatia.jpg/250px-Lokrum_Island%2C_Croatia.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Lokrum_Island%2C_Croatia.jpg/500px-Lokrum_Island%2C_Croatia.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Lokrum_Island%2C_Croatia.jpg/960px-Lokrum_Island%2C_Croatia.jpg"
+    }
+   }
+  },
+  {
+   "key": "gruz",
+   "town": "dubrovnik",
+   "name": "グルージュ港（島と遠くへの船・バスの港）",
+   "local": {
+    "text": "Luka Gruž",
+    "roman": "Luka Gruz",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "市の北のフェリーとクルーズ船の港で、長距離バスのターミナルも近くにある。ここから出る毎日の船で、エラフィティ諸島の3つの島（コロチェプ・ロプド・シパン）へ渡れる。いちばん近いコロチェプ島はグルージュ港からすぐ。",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikipedia「Elaphiti Islands」",
+      "url": "https://en.wikipedia.org/wiki/Elaphiti_Islands",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.65835,
+   "lon": 18.088725,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Gradski kotar Gruž」",
+     "url": "https://www.openstreetmap.org/relation/16822485",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "バス",
+     "text": "長距離バスはグルージュの中央バスターミナルに着く。ロクルム島の船は旧港から出る（ここではない）",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Gru%C5%BE+harbour+Dubrovnik&hl=ja",
+   "photo": {
+    "file": "Gruz Harbour, Dubrovnik, July 2011 (01).jpg",
+    "by": "Ardfern",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gruz_Harbour,_Dubrovnik,_July_2011_(01).jpg",
+    "alt": "山にかこまれた、グルージュ港の入り江",
+    "w": 4272,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Gruz_Harbour,_Dubrovnik,_July_2011_(01).jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Gruz_Harbour%2C_Dubrovnik%2C_July_2011_%2801%29.jpg/250px-Gruz_Harbour%2C_Dubrovnik%2C_July_2011_%2801%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Gruz_Harbour%2C_Dubrovnik%2C_July_2011_%2801%29.jpg/500px-Gruz_Harbour%2C_Dubrovnik%2C_July_2011_%2801%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Gruz_Harbour%2C_Dubrovnik%2C_July_2011_%2801%29.jpg/960px-Gruz_Harbour%2C_Dubrovnik%2C_July_2011_%2801%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "cavtat",
+   "town": "cavtat",
+   "name": "ツァヴタット",
+   "local": {
+    "text": "Cavtat",
+    "roman": "Cavtat",
+    "src": [
+     {
+      "name": "Wikipedia「Cavtat」",
+      "url": "https://en.wikipedia.org/wiki/Cavtat",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "ドゥブロヴニクの15km南の海辺の町。紀元前6世紀にギリシアの人が築いた町エピダウロスの跡で、名前は「古い町（civitas vetus）」から。港の前にレストランと店が並ぶ。画家ヴラホ・ブコヴァツの家が美術館になっている。",
+    "src": [
+     {
+      "name": "Wikipedia「Cavtat」",
+      "url": "https://en.wikipedia.org/wiki/Cavtat",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.581431,
+   "lon": 18.217746,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Cavtat」",
+     "url": "https://www.openstreetmap.org/relation/15909658",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "ドゥブロヴニクとの間に船が通っている",
+     "src": [
+      {
+       "name": "Wikipedia「Cavtat」",
+       "url": "https://en.wikipedia.org/wiki/Cavtat",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Cavtat&hl=ja",
+   "links": {},
+   "photo": {
+    "file": "Cavtat - harbour.jpg",
+    "by": "Tiia Monto",
+    "lic": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Cavtat_-_harbour.jpg",
+    "alt": "港の前に家が並ぶ、ツァヴタットの町",
+    "w": 4979,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Cavtat_-_harbour.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Cavtat_-_harbour.jpg/250px-Cavtat_-_harbour.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Cavtat_-_harbour.jpg/500px-Cavtat_-_harbour.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Cavtat_-_harbour.jpg/960px-Cavtat_-_harbour.jpg"
+    }
+   }
+  },
+  {
+   "key": "ston",
+   "town": "ston",
+   "name": "ストン",
+   "local": {
+    "text": "Ston",
+    "roman": "Ston",
+    "src": [
+     {
+      "name": "Wikipedia「Ston」",
+      "url": "https://en.wikipedia.org/wiki/Ston",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "ペリェシャツ半島の付け根の町。1333年に、ドゥブロヴニクが半島を守るために、ストンと小ストン（マリ・ストン）の2つの町と、その間をつなぐ長い城壁を造り始めた。ヨーロッパでも指折りの長い城壁。塩田の塩と貝の養殖を守るための壁で、ストンの牡蠣は有名。",
+    "src": [
+     {
+      "name": "Wikipedia「Ston」",
+      "url": "https://en.wikipedia.org/wiki/Ston",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikivoyage「Ston」",
+      "url": "https://en.wikivoyage.org/wiki/Ston",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.838348,
+   "lon": 17.69627,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Općina Ston」",
+     "url": "https://www.openstreetmap.org/relation/8796468",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "ドゥブロヴニクから見学の申し込みの便がある",
+     "src": [
+      {
+       "name": "Wikivoyage「Ston」",
+       "url": "https://en.wikivoyage.org/wiki/Ston",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Ston&hl=ja",
+   "links": {},
+   "photo": {
+    "file": "Ston-walls.jpg",
+    "by": "The original uploader was Zivan56 at English Wikipedia .",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Ston-walls.jpg",
+    "alt": "山の斜面に続く、ストンの城壁",
+    "w": 800,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Ston-walls.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Ston-walls.jpg/250px-Ston-walls.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Ston-walls.jpg/500px-Ston-walls.jpg"
+    }
+   }
+  },
+  {
+   "key": "mostar",
+   "town": "mostar",
+   "name": "モスタルの古い橋（ボスニア・ヘルツェゴビナ）",
+   "local": {
+    "text": "Stari Most",
+    "roman": "Stari Most",
+    "src": [
+     {
+      "name": "Wikipedia「Stari Most」",
+      "url": "https://en.wikipedia.org/wiki/Stari_Most",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "ネレトヴァ川にかかる石の橋。1557年にスレイマン大帝が命じて造った（設計はミマール・ハイルディン）。長さ30m・幅4m・川から24mの高さ。1993年11月9日の砲撃で壊れ、2004年7月23日に作り直して開いた。",
+    "src": [
+     {
+      "name": "Wikipedia「Stari Most」",
+      "url": "https://en.wikipedia.org/wiki/Stari_Most",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.337264,
+   "lon": 17.815037,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Stari most」",
+     "url": "https://www.openstreetmap.org/way/444333266",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "ドゥブロヴニクのバスターミナルから1日2本、約3時間、14ユーロ。ボスニアはEUの外なのでパスポートを持って行く",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Stari+Most+Mostar&hl=ja",
+   "links": {},
+   "photo": {
+    "file": "Mostar Stari Most BW 2024-10-01 11-58-11.jpg",
+    "by": "Berthold Werner",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mostar_Stari_Most_BW_2024-10-01_11-58-11.jpg",
+    "alt": "ネレトヴァ川にかかる、モスタルの古い橋",
+    "w": 4000,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Mostar_Stari_Most_BW_2024-10-01_11-58-11.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Mostar_Stari_Most_BW_2024-10-01_11-58-11.jpg/250px-Mostar_Stari_Most_BW_2024-10-01_11-58-11.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Mostar_Stari_Most_BW_2024-10-01_11-58-11.jpg/500px-Mostar_Stari_Most_BW_2024-10-01_11-58-11.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Mostar_Stari_Most_BW_2024-10-01_11-58-11.jpg/960px-Mostar_Stari_Most_BW_2024-10-01_11-58-11.jpg"
+    }
+   }
+  },
+  {
+   "key": "kotor",
+   "town": "kotor",
+   "name": "コトル（モンテネグロ）",
+   "local": {
+    "text": "Kotor",
+    "roman": "Kotor",
+    "src": [
+     {
+      "name": "Wikipedia「Kotor」",
+      "url": "https://en.wikipedia.org/wiki/Kotor",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "モンテネグロのコトル湾の奥にある、ヴェネツィア時代の城壁に囲まれた古い港町。世界遺産「コトルの自然と文化歴史地域」の一部。入り組んだ湾と、そびえる石灰岩の崖が景色をつくる。",
+    "src": [
+     {
+      "name": "Wikipedia「Kotor」",
+      "url": "https://en.wikipedia.org/wiki/Kotor",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 42.42492,
+   "lon": 18.771333,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Kotor」",
+     "url": "https://www.openstreetmap.org/relation/18452118",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "高い季節は、毎日11時にドゥブロヴニクを出てコトル・ブドヴァなどへ行くバスがある。モンテネグロもEUの外",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kotor&hl=ja",
+   "links": {},
+   "photo": {
+    "file": "View of Kotor bay and old town.jpg",
+    "by": "Jaakko Luttinen",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:View_of_Kotor_bay_and_old_town.jpg",
+    "alt": "山と湾にかこまれた、コトルの古い町",
+    "w": 10358,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:View_of_Kotor_bay_and_old_town.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/View_of_Kotor_bay_and_old_town.jpg/250px-View_of_Kotor_bay_and_old_town.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/View_of_Kotor_bay_and_old_town.jpg/500px-View_of_Kotor_bay_and_old_town.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/View_of_Kotor_bay_and_old_town.jpg/960px-View_of_Kotor_bay_and_old_town.jpg"
+    }
+   }
+  }
+ ],
+ "eat": {
+  "kinds": [
+   {
+    "key": "local",
+    "name": "ダルマチアの料理"
+   },
+   {
+    "key": "sweets",
+    "name": "甘いもの"
+   },
+   {
+    "key": "drinks",
+    "name": "飲み物"
+   }
+  ],
+  "items": [
+   {
+    "key": "crni-rizot",
+    "name": "黒いリゾット（コウイカのリゾット）",
+    "local": {
+     "text": "Crni rižot",
+     "roman": "Crni rižot",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "コウイカのリゾット。クロアチア語で「黒いリゾット」。ジャルディーノの献立では、エビとスカンピの海の幸のソースがつく（35ユーロ）。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
+       "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "giardino",
+      "name": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）",
+      "local": "Giardino",
+      "area": "harbour",
+      "lat": 42.638285,
+      "lon": 18.127143,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Villa Dubrovnik」",
+        "url": "https://www.openstreetmap.org/node/3904052210",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。",
+       "src": [
+        {
+         "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
+         "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Villa Dubrovnik」",
+         "url": "https://www.openstreetmap.org/node/3904052210",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "eden",
+      "name": "エデン（旧市街の外の魚と肉の店）",
+      "local": "Eden",
+      "area": "pile",
+      "lat": 42.656937,
+      "lon": 18.070741,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+        "url": "https://www.openstreetmap.org/node/4833153077",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。",
+       "src": [
+        {
+         "name": "Restaurant Eden の献立（2025年の英語版 PDF）",
+         "url": "https://cdn.website.dish.co/media/fb/5f/9192810/Menu-EN.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+         "url": "https://www.openstreetmap.org/node/4833153077",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "arka",
+      "name": "タヴェルナ・アルカ（ザトン湾のレストラン）",
+      "local": "Tavern Arka",
+      "area": "pile",
+      "lat": 42.690353,
+      "lon": 18.048631,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Na ratu」",
+        "url": "https://www.openstreetmap.org/way/288954806",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+       "src": [
+        {
+         "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
+         "url": "https://www.tavern-arka.restaurant/menus",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Na ratu」",
+         "url": "https://www.openstreetmap.org/way/288954806",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "lokanda",
+      "name": "ロカンダ・ペスカリヤ（旧港の魚料理の店）",
+      "local": "Lokanda Peskarija",
+      "area": "harbour",
+      "lat": 42.640301,
+      "lon": 18.111015,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Lokanda Peskarija」",
+        "url": "https://www.openstreetmap.org/way/171261361",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。",
+       "src": [
+        {
+         "name": "Lokanda Peskarija の献立（2026年4月版の PDF）",
+         "url": "https://www.lokandapeskarija.com/_files/ugd/47b4f8_4b63144739f44157a5cfcd6e35bc00f8.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Lokanda Peskarija」",
+         "url": "https://www.openstreetmap.org/way/171261361",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "arsenal",
+      "name": "グラツカ・カヴァナ・アルセナル（総督邸の前のカフェレストラン）",
+      "local": "Gradska Kavana Arsenal",
+      "area": "old-town",
+      "lat": 42.640479,
+      "lon": 18.110167,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Grad Dubrovnik」",
+        "url": "https://www.openstreetmap.org/way/620727220",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "総督邸の前、プレド・ドヴォロム1のカフェレストラン。2026年秋冬の献立（第103版）に、黒いリゾット21.30ユーロ・ダルマチアの生ハム17.80ユーロ・イカ20.30ユーロ（いまの値段）。",
+       "src": [
+        {
+         "name": "Gradska Kavana Arsenal の献立（2026年秋冬・第103版の PDF）",
+         "url": "https://www.nautikarestaurants.com/menu/arsenal/english.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Grad Dubrovnik」",
+         "url": "https://www.openstreetmap.org/way/620727220",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Gradska+Kavana+Arsenal+Dubrovnik&hl=ja"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "salata-hobotnica",
+    "name": "タコのサラダ",
+    "local": {
+     "text": "Salata od hobotnice",
+     "roman": "Salata od hobotnice",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ゆでたタコのサラダ。ジャルディーノの献立では、ミニトマト・赤玉ねぎ・オリーブ・パセリを合わせる（30ユーロ）。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
+       "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "giardino",
+      "name": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）",
+      "local": "Giardino",
+      "area": "harbour",
+      "lat": 42.638285,
+      "lon": 18.127143,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Villa Dubrovnik」",
+        "url": "https://www.openstreetmap.org/node/3904052210",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。",
+       "src": [
+        {
+         "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
+         "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Villa Dubrovnik」",
+         "url": "https://www.openstreetmap.org/node/3904052210",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "eden",
+      "name": "エデン（旧市街の外の魚と肉の店）",
+      "local": "Eden",
+      "area": "pile",
+      "lat": 42.656937,
+      "lon": 18.070741,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+        "url": "https://www.openstreetmap.org/node/4833153077",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。",
+       "src": [
+        {
+         "name": "Restaurant Eden の献立（2025年の英語版 PDF）",
+         "url": "https://cdn.website.dish.co/media/fb/5f/9192810/Menu-EN.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+         "url": "https://www.openstreetmap.org/node/4833153077",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "arka",
+      "name": "タヴェルナ・アルカ（ザトン湾のレストラン）",
+      "local": "Tavern Arka",
+      "area": "pile",
+      "lat": 42.690353,
+      "lon": 18.048631,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Na ratu」",
+        "url": "https://www.openstreetmap.org/way/288954806",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+       "src": [
+        {
+         "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
+         "url": "https://www.tavern-arka.restaurant/menus",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Na ratu」",
+         "url": "https://www.openstreetmap.org/way/288954806",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "lokanda",
+      "name": "ロカンダ・ペスカリヤ（旧港の魚料理の店）",
+      "local": "Lokanda Peskarija",
+      "area": "harbour",
+      "lat": 42.640301,
+      "lon": 18.111015,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Lokanda Peskarija」",
+        "url": "https://www.openstreetmap.org/way/171261361",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。",
+       "src": [
+        {
+         "name": "Lokanda Peskarija の献立（2026年4月版の PDF）",
+         "url": "https://www.lokandapeskarija.com/_files/ugd/47b4f8_4b63144739f44157a5cfcd6e35bc00f8.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Lokanda Peskarija」",
+         "url": "https://www.openstreetmap.org/way/171261361",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "dubravka",
+      "name": "ドゥブラフカ1836（ピレ門の外のカフェレストラン）",
+      "local": "Dubravka 1836",
+      "area": "pile",
+      "lat": 42.641623,
+      "lon": 18.106223,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Dubravka 1836 Restaurant & Cafe」",
+        "url": "https://www.openstreetmap.org/node/1871515447",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "ピレ門の外、ブルサリェのカフェレストラン。2026年秋の献立（第56版）に、タコのサラダ16.20ユーロ・イカのグリル19.80ユーロ（いまの値段）。",
+       "src": [
+        {
+         "name": "Dubravka 1836 の献立（2026年秋・第56版の PDF）",
+         "url": "https://www.nautikarestaurants.com/menu/dubravka/english.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Dubravka 1836 Restaurant & Cafe」",
+         "url": "https://www.openstreetmap.org/node/1871515447",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dubravka+1836+Dubrovnik&hl=ja"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "brudet",
+    "name": "ブロデット（魚のシチュー）",
+    "local": {
+     "text": "Brudet",
+     "roman": "Brudet",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ドゥブロヴニクとダルマチアの魚のシチュー。数種類の魚（カサゴ・アナゴ・アンコウ・タラの仲間）で作るのがよいとされる。ジャルディーノでは、魚の切り身・貝・スカンピにポレンタを添える（46ユーロ）。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
+       "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "giardino",
+      "name": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）",
+      "local": "Giardino",
+      "area": "harbour",
+      "lat": 42.638285,
+      "lon": 18.127143,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Villa Dubrovnik」",
+        "url": "https://www.openstreetmap.org/node/3904052210",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。",
+       "src": [
+        {
+         "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
+         "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Villa Dubrovnik」",
+         "url": "https://www.openstreetmap.org/node/3904052210",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "eden",
+      "name": "エデン（旧市街の外の魚と肉の店）",
+      "local": "Eden",
+      "area": "pile",
+      "lat": 42.656937,
+      "lon": 18.070741,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+        "url": "https://www.openstreetmap.org/node/4833153077",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。",
+       "src": [
+        {
+         "name": "Restaurant Eden の献立（2025年の英語版 PDF）",
+         "url": "https://cdn.website.dish.co/media/fb/5f/9192810/Menu-EN.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+         "url": "https://www.openstreetmap.org/node/4833153077",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "arka",
+      "name": "タヴェルナ・アルカ（ザトン湾のレストラン）",
+      "local": "Tavern Arka",
+      "area": "pile",
+      "lat": 42.690353,
+      "lon": 18.048631,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Na ratu」",
+        "url": "https://www.openstreetmap.org/way/288954806",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+       "src": [
+        {
+         "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
+         "url": "https://www.tavern-arka.restaurant/menus",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Na ratu」",
+         "url": "https://www.openstreetmap.org/way/288954806",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "lokanda",
+      "name": "ロカンダ・ペスカリヤ（旧港の魚料理の店）",
+      "local": "Lokanda Peskarija",
+      "area": "harbour",
+      "lat": 42.640301,
+      "lon": 18.111015,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Lokanda Peskarija」",
+        "url": "https://www.openstreetmap.org/way/171261361",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。",
+       "src": [
+        {
+         "name": "Lokanda Peskarija の献立（2026年4月版の PDF）",
+         "url": "https://www.lokandapeskarija.com/_files/ugd/47b4f8_4b63144739f44157a5cfcd6e35bc00f8.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Lokanda Peskarija」",
+         "url": "https://www.openstreetmap.org/way/171261361",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik&hl=ja"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "lignje",
+    "name": "イカ料理（グリル・揚げ物）",
+    "local": {
+     "text": "Lignje",
+     "roman": "Lignje",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "イカを焼く・揚げる・詰める・煮るなどして、ポレンタと食べる。ジャルディーノでは、揚げた魚・イカ・エビにタルタルソースを添える（39ユーロ）。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
+       "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "giardino",
+      "name": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）",
+      "local": "Giardino",
+      "area": "harbour",
+      "lat": 42.638285,
+      "lon": 18.127143,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Villa Dubrovnik」",
+        "url": "https://www.openstreetmap.org/node/3904052210",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。",
+       "src": [
+        {
+         "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
+         "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Villa Dubrovnik」",
+         "url": "https://www.openstreetmap.org/node/3904052210",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "eden",
+      "name": "エデン（旧市街の外の魚と肉の店）",
+      "local": "Eden",
+      "area": "pile",
+      "lat": 42.656937,
+      "lon": 18.070741,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+        "url": "https://www.openstreetmap.org/node/4833153077",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。",
+       "src": [
+        {
+         "name": "Restaurant Eden の献立（2025年の英語版 PDF）",
+         "url": "https://cdn.website.dish.co/media/fb/5f/9192810/Menu-EN.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+         "url": "https://www.openstreetmap.org/node/4833153077",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "arka",
+      "name": "タヴェルナ・アルカ（ザトン湾のレストラン）",
+      "local": "Tavern Arka",
+      "area": "pile",
+      "lat": 42.690353,
+      "lon": 18.048631,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Na ratu」",
+        "url": "https://www.openstreetmap.org/way/288954806",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+       "src": [
+        {
+         "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
+         "url": "https://www.tavern-arka.restaurant/menus",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Na ratu」",
+         "url": "https://www.openstreetmap.org/way/288954806",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "dubravka",
+      "name": "ドゥブラフカ1836（ピレ門の外のカフェレストラン）",
+      "local": "Dubravka 1836",
+      "area": "pile",
+      "lat": 42.641623,
+      "lon": 18.106223,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Dubravka 1836 Restaurant & Cafe」",
+        "url": "https://www.openstreetmap.org/node/1871515447",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "ピレ門の外、ブルサリェのカフェレストラン。2026年秋の献立（第56版）に、タコのサラダ16.20ユーロ・イカのグリル19.80ユーロ（いまの値段）。",
+       "src": [
+        {
+         "name": "Dubravka 1836 の献立（2026年秋・第56版の PDF）",
+         "url": "https://www.nautikarestaurants.com/menu/dubravka/english.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Dubravka 1836 Restaurant & Cafe」",
+         "url": "https://www.openstreetmap.org/node/1871515447",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dubravka+1836+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "arsenal",
+      "name": "グラツカ・カヴァナ・アルセナル（総督邸の前のカフェレストラン）",
+      "local": "Gradska Kavana Arsenal",
+      "area": "old-town",
+      "lat": 42.640479,
+      "lon": 18.110167,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Grad Dubrovnik」",
+        "url": "https://www.openstreetmap.org/way/620727220",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "総督邸の前、プレド・ドヴォロム1のカフェレストラン。2026年秋冬の献立（第103版）に、黒いリゾット21.30ユーロ・ダルマチアの生ハム17.80ユーロ・イカ20.30ユーロ（いまの値段）。",
+       "src": [
+        {
+         "name": "Gradska Kavana Arsenal の献立（2026年秋冬・第103版の PDF）",
+         "url": "https://www.nautikarestaurants.com/menu/arsenal/english.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Grad Dubrovnik」",
+         "url": "https://www.openstreetmap.org/way/620727220",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Gradska+Kavana+Arsenal+Dubrovnik&hl=ja"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "buzara",
+    "name": "ブザラ（貝の白ワイン蒸し）",
+    "local": {
+     "text": "Buzara",
+     "roman": "Buzara",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "貝やエビを、にんにく・オリーブ油・パセリ・白ワインで炒め煮にする。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "eden",
+      "name": "エデン（旧市街の外の魚と肉の店）",
+      "local": "Eden",
+      "area": "pile",
+      "lat": 42.656937,
+      "lon": 18.070741,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+        "url": "https://www.openstreetmap.org/node/4833153077",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。",
+       "src": [
+        {
+         "name": "Restaurant Eden の献立（2025年の英語版 PDF）",
+         "url": "https://cdn.website.dish.co/media/fb/5f/9192810/Menu-EN.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+         "url": "https://www.openstreetmap.org/node/4833153077",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "arka",
+      "name": "タヴェルナ・アルカ（ザトン湾のレストラン）",
+      "local": "Tavern Arka",
+      "area": "pile",
+      "lat": 42.690353,
+      "lon": 18.048631,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Na ratu」",
+        "url": "https://www.openstreetmap.org/way/288954806",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+       "src": [
+        {
+         "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
+         "url": "https://www.tavern-arka.restaurant/menus",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Na ratu」",
+         "url": "https://www.openstreetmap.org/way/288954806",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "lokanda",
+      "name": "ロカンダ・ペスカリヤ（旧港の魚料理の店）",
+      "local": "Lokanda Peskarija",
+      "area": "harbour",
+      "lat": 42.640301,
+      "lon": 18.111015,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Lokanda Peskarija」",
+        "url": "https://www.openstreetmap.org/way/171261361",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。",
+       "src": [
+        {
+         "name": "Lokanda Peskarija の献立（2026年4月版の PDF）",
+         "url": "https://www.lokandapeskarija.com/_files/ugd/47b4f8_4b63144739f44157a5cfcd6e35bc00f8.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Lokanda Peskarija」",
+         "url": "https://www.openstreetmap.org/way/171261361",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik&hl=ja"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "bakalar",
+    "name": "バカラル・ナ・ビイェロ（塩だらの白煮）",
+    "local": {
+     "text": "Bakalar na bijelo",
+     "roman": "Bakalar na bijelo",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "塩だらを、オリーブ油とにんにく（じゃがいもを入れることもある）で作る。ドゥブロヴニクとダルマチアなどの料理で、クリスマスイブや聖金曜日によく食べる。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "zelena-menestra",
+    "name": "ゼレナ・メネストラ（キャベツと肉の煮込み）",
+    "local": {
+     "text": "Zelena menestra",
+     "roman": "Zelena menestra",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "キャベツなどの野菜と肉の煮込み。ドゥブロヴニクとそのまわりの伝統の料理。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false,
+    "pork_note": {
+     "text": "肉の種類は確かめていない。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   },
+   {
+    "key": "pasticada",
+    "name": "パシュティツァダ（牛肉の煮込み）",
+    "local": {
+     "text": "Pašticada",
+     "roman": "Pašticada",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ダルマチアの牛肉の煮込みで、干しスモモと干しイチジクを入れる。ニョッキを添えることが多い。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "eden",
+      "name": "エデン（旧市街の外の魚と肉の店）",
+      "local": "Eden",
+      "area": "pile",
+      "lat": 42.656937,
+      "lon": 18.070741,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+        "url": "https://www.openstreetmap.org/node/4833153077",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。",
+       "src": [
+        {
+         "name": "Restaurant Eden の献立（2025年の英語版 PDF）",
+         "url": "https://cdn.website.dish.co/media/fb/5f/9192810/Menu-EN.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+         "url": "https://www.openstreetmap.org/node/4833153077",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik&hl=ja"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "sporki-makaruli",
+    "name": "シュポルキ・マカルリ（ドゥブロヴニクの汚れたマカロニ）",
+    "local": {
+     "text": "Šporki makaruli",
+     "roman": "Šporki makaruli",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "ドゥブロヴニクとそのまわりの、シナモンで味をつけた肉ソースのパスタ。ジャルディーノでは、牛のラグーにトマトのコンフィとパグ島のチーズ（31ユーロ）。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
+       "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "giardino",
+      "name": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）",
+      "local": "Giardino",
+      "area": "harbour",
+      "lat": 42.638285,
+      "lon": 18.127143,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Villa Dubrovnik」",
+        "url": "https://www.openstreetmap.org/node/3904052210",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。",
+       "src": [
+        {
+         "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
+         "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Villa Dubrovnik」",
+         "url": "https://www.openstreetmap.org/node/3904052210",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik&hl=ja"
+     }
+    ],
+    "went": false,
+    "pork_note": {
+     "text": "ジャルディーノの献立では牛のラグー。ほかの店の肉は確かめていない。",
+     "src": [
+      {
+       "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
+       "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   },
+   {
+    "key": "gregada",
+    "name": "グレガダ（魚介のシチュー）",
+    "local": {
+     "text": "Gregada",
+     "roman": "Gregada",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ダルマチアの魚介のシチュー。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "pod-pekom",
+    "name": "ペカ（蓋の下で焼く料理）",
+    "local": {
+     "text": "Pod pekom",
+     "roman": "Pod pekom",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "石のかまどで金属の蓋をかぶせ、蓋の上に熱い炭をのせて、肉汁でゆっくり焼く。子羊・子牛・タコが定番。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false,
+    "pork_note": {
+     "text": "定番は子羊・子牛・タコ。ほかの肉の作りは確かめていない。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   },
+   {
+    "key": "prsut",
+    "name": "プルシュット（ダルマチアの生ハム）",
+    "local": {
+     "text": "Pršut",
+     "roman": "Pršut",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": true,
+    "what": {
+     "text": "イストリアとダルマチアの、乾かして作る生ハム。ジャルディーノの「クロアチアの盛り合わせ」は、ダルマチアの生ハムとチーズに、玉ねぎの酢漬け・オリーブ・ミニトマト（30ユーロ）。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
+       "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "giardino",
+      "name": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）",
+      "local": "Giardino",
+      "area": "harbour",
+      "lat": 42.638285,
+      "lon": 18.127143,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Villa Dubrovnik」",
+        "url": "https://www.openstreetmap.org/node/3904052210",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。",
+       "src": [
+        {
+         "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
+         "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Villa Dubrovnik」",
+         "url": "https://www.openstreetmap.org/node/3904052210",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "arsenal",
+      "name": "グラツカ・カヴァナ・アルセナル（総督邸の前のカフェレストラン）",
+      "local": "Gradska Kavana Arsenal",
+      "area": "old-town",
+      "lat": 42.640479,
+      "lon": 18.110167,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Grad Dubrovnik」",
+        "url": "https://www.openstreetmap.org/way/620727220",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "総督邸の前、プレド・ドヴォロム1のカフェレストラン。2026年秋冬の献立（第103版）に、黒いリゾット21.30ユーロ・ダルマチアの生ハム17.80ユーロ・イカ20.30ユーロ（いまの値段）。",
+       "src": [
+        {
+         "name": "Gradska Kavana Arsenal の献立（2026年秋冬・第103版の PDF）",
+         "url": "https://www.nautikarestaurants.com/menu/arsenal/english.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Grad Dubrovnik」",
+         "url": "https://www.openstreetmap.org/way/620727220",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Gradska+Kavana+Arsenal+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "arka",
+      "name": "タヴェルナ・アルカ（ザトン湾のレストラン）",
+      "local": "Tavern Arka",
+      "area": "pile",
+      "lat": 42.690353,
+      "lon": 18.048631,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Na ratu」",
+        "url": "https://www.openstreetmap.org/way/288954806",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+       "src": [
+        {
+         "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
+         "url": "https://www.tavern-arka.restaurant/menus",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Na ratu」",
+         "url": "https://www.openstreetmap.org/way/288954806",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "punjena-paprika",
+    "name": "プニェナ・パプリカ（ピーマンの肉詰め）",
+    "local": {
+     "text": "Punjena paprika",
+     "roman": "Punjena paprika",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "ピーマンにひき肉を詰めた料理（トルコ料理のドルマと同じ）。ジャルディーノでは、牛のひき肉をトマトソースで煮て、ポテトのピュレを添える（37ユーロ）。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
+       "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "giardino",
+      "name": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）",
+      "local": "Giardino",
+      "area": "harbour",
+      "lat": 42.638285,
+      "lon": 18.127143,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Villa Dubrovnik」",
+        "url": "https://www.openstreetmap.org/node/3904052210",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。",
+       "src": [
+        {
+         "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
+         "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Villa Dubrovnik」",
+         "url": "https://www.openstreetmap.org/node/3904052210",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik&hl=ja"
+     }
+    ],
+    "went": false,
+    "pork_note": {
+     "text": "ジャルディーノの献立では牛のひき肉。ほかの店の肉は確かめていない。",
+     "src": [
+      {
+       "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
+       "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   },
+   {
+    "key": "sarma",
+    "name": "サルマ（ロールキャベツ）",
+    "local": {
+     "text": "Sarma",
+     "roman": "Sarma",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": true,
+    "what": {
+     "text": "酢漬けのキャベツで、豚のひき肉と米を包んだ料理。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "soparnik",
+    "name": "ソパルニク（スイスチャードのパイ）",
+    "local": {
+     "text": "Soparnik",
+     "roman": "Soparnik",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ダルマチアの、スイスチャード（フダンソウ）を詰めたパイ。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "paski-sir",
+    "name": "パグ島のチーズ",
+    "local": {
+     "text": "Paški sir",
+     "roman": "Paški sir",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "パグ島の羊の乳のチーズ。ジャルディーノのシュポルキ・マカルリにも、パグ島のチーズが入る。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
+       "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "rozata",
+    "name": "ロザタ（ドゥブロヴニクのプリン）",
+    "local": {
+     "text": "Rožata",
+     "roman": "Rožata",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "カラメルをかけたプリン（フラン）。ドゥブロヴニクを代表するデザートとして知られる。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "arka",
+      "name": "タヴェルナ・アルカ（ザトン湾のレストラン）",
+      "local": "Tavern Arka",
+      "area": "pile",
+      "lat": 42.690353,
+      "lon": 18.048631,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Na ratu」",
+        "url": "https://www.openstreetmap.org/way/288954806",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+       "src": [
+        {
+         "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
+         "url": "https://www.tavern-arka.restaurant/menus",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Na ratu」",
+         "url": "https://www.openstreetmap.org/way/288954806",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "lokanda",
+      "name": "ロカンダ・ペスカリヤ（旧港の魚料理の店）",
+      "local": "Lokanda Peskarija",
+      "area": "harbour",
+      "lat": 42.640301,
+      "lon": 18.111015,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Lokanda Peskarija」",
+        "url": "https://www.openstreetmap.org/way/171261361",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。",
+       "src": [
+        {
+         "name": "Lokanda Peskarija の献立（2026年4月版の PDF）",
+         "url": "https://www.lokandapeskarija.com/_files/ugd/47b4f8_4b63144739f44157a5cfcd6e35bc00f8.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Lokanda Peskarija」",
+         "url": "https://www.openstreetmap.org/way/171261361",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik&hl=ja"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "fritule",
+    "name": "フリトゥレ（小さな揚げ菓子）",
+    "local": {
+     "text": "Fritule",
+     "roman": "Fritule",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "生地を揚げたお祭りの菓子で、とくにクリスマスに食べる。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "krostule",
+    "name": "クロシュトゥレ（さくさくの揚げ菓子）",
+    "local": {
+     "text": "Kroštule",
+     "roman": "Kroštule",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "さくさくの揚げ菓子。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "palacinke",
+    "name": "パラチンケ（クレープ）",
+    "local": {
+     "text": "Palačinke",
+     "roman": "Palačinke",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "甘い詰めものを巻いた、クレープ。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "plavac-mali",
+    "name": "プラヴァツ・マリ（赤ワイン）",
+    "local": {
+     "text": "Plavac Mali",
+     "roman": "Plavac Mali",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "クロアチアの赤ワインの品種。ドゥブロヴニクのまわりでは、ペリェシャツ半島とコナヴレのワインがおいしい。しばしばコーラより安い。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "malvazija",
+    "name": "マルヴァジヤ（白ワイン）",
+    "local": {
+     "text": "Malvazija",
+     "roman": "Malvazija",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "クロアチアの白ワイン（甘口のデザートワインもある）。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "prosek",
+    "name": "プロシェク（甘口のデザートワイン）",
+    "local": {
+     "text": "Prošek",
+     "roman": "Prošek",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "クロアチアの甘口のデザートワイン。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "rakija",
+    "name": "ラキヤ（果物の蒸留酒）",
+    "local": {
+     "text": "Rakija",
+     "roman": "Rakija",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "果物から作る強い蒸留酒。ぶどうのロザ（ロザにハーブを入れたトラヴァリツァ）・すもものシュリヴォヴィツァ・くるみのオラホヴィツァなど。クロアチアでいちばん人気の酒。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "ozujsko",
+    "name": "オジュイスコ（クロアチアのビール）",
+    "local": {
+     "text": "Ožujsko",
+     "roman": "Ožujsko",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "ザグレブで造るビール。名前は3月（ozujak）から。ドゥブロヴニクのあたりには、ビール工場がない。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "bevanda",
+    "name": "ベヴァンダ（ワインの水割り）",
+    "local": {
+     "text": "Bevanda",
+     "roman": "Bevanda",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "ワインを水で割った飲み物。ダルマチアでよく飲まれる。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   }
+  ]
+ },
+ "buy": {
+  "items": [
+   {
+    "key": "rakija",
+    "name": "ラキヤの瓶",
+    "local": {
+     "text": "Rakija",
+     "roman": "Rakija",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "what": {
+     "text": "果物から作る強い蒸留酒。自家製のものも多い。ロザ（ぶどう）・シュリヴォヴィツァ（すもも）・オラホヴィツァ（くるみ）。",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "alcohol": true,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "vino",
+    "name": "地元のワイン",
+    "local": {
+     "text": "Vino",
+     "roman": "Vino",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "what": {
+     "text": "ペリェシャツ半島とコナヴレのおいしいワイン。1リットル1.5ユーロほどの安いものもあるが、免許のない売り手から買うと質が低いことがある。",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "alcohol": true,
+    "stores": [
+     {
+      "key": "gligora",
+      "name": "グリゴラ・デリカテセ（食べ物とワインのお土産の店）",
+      "local": "Gligora delikatese",
+      "area": "gruz",
+      "lat": 42.653108,
+      "lon": 18.086102,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Ulica Nikole Tesle」",
+        "url": "https://www.openstreetmap.org/way/36931048",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "ニコレ・テスレ通り10の店。観光局の一覧に、食べ物のお土産とワインと載る（2026年）。",
+       "src": [
+        {
+         "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
+         "url": "https://experiencedubrovnik.com/lang/en/get/suveniri/1384/odjeli.html",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Ulica Nikole Tesle」",
+         "url": "https://www.openstreetmap.org/way/36931048",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Gligora+delikatese+Dubrovnik&hl=ja"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "olive",
+    "name": "オリーブ油",
+    "local": {
+     "text": "Maslinovo ulje",
+     "roman": "Maslinovo ulje",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "what": {
+     "text": "クロアチアのオリーブ油。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "kras",
+    "name": "クラシュのチョコレート",
+    "local": {
+     "text": "Kraš",
+     "roman": "Kras",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "what": {
+     "text": "店で売っているクラシュのチョコレートが、おいしいと書かれている。",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [
+     {
+      "key": "kras",
+      "name": "ボンボニエール・クラシュ（グルージュのチョコレート店）",
+      "local": "Bonbonnière Kraš",
+      "area": "gruz",
+      "lat": 42.657916,
+      "lon": 18.087391,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Obala Stjepana Radića」",
+        "url": "https://www.openstreetmap.org/way/37135702",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "グルージュ港のそばのお店。観光局の一覧に、クロアチアのチョコレート・ボンボン・リキュール・ビスケットと載る（2026年）。",
+       "src": [
+        {
+         "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
+         "url": "https://experiencedubrovnik.com/lang/en/get/suveniri/1384/odjeli.html",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Obala Stjepana Radića」",
+         "url": "https://www.openstreetmap.org/way/37135702",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Bonbonni%C3%A8re+Kra%C5%A1+Dubrovnik&hl=ja"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "kravata",
+    "name": "ネクタイ（クラヴァタ）",
+    "local": {
+     "text": "Kravata",
+     "roman": "Kravata",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "what": {
+     "text": "ネクタイはクロアチアで生まれたと言う売り手が多い。",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "linen",
+    "name": "手編みのテーブルクロスと布",
+    "local": {
+     "text": "Stolnjak",
+     "roman": "Stolnjak",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "what": {
+     "text": "地元の職人が作る手編みのテーブルクロス・リネン・ナプキンが、よく買われている。",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "konavle",
+    "name": "コナヴレの刺繍",
+    "local": {
+     "text": "Konavoski vez",
+     "roman": "Konavoski vez",
+     "src": [
+      {
+       "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
+       "url": "https://experiencedubrovnik.com/lang/en/get/suveniri/1384/odjeli.html",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "what": {
+     "text": "ドゥブロヴニクの南のコナヴレ地方の刺繍。観光局のお土産屋の一覧に、旧市街のプリイェコ通りの店が載っている。",
+     "src": [
+      {
+       "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
+       "url": "https://experiencedubrovnik.com/lang/en/get/suveniri/1384/odjeli.html",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [
+     {
+      "key": "bacan",
+      "name": "バチャン（プリイェコ通りのコナヴレ刺繍の店）",
+      "local": "Bačan",
+      "area": "old-town",
+      "lat": 42.641677,
+      "lon": 18.109362,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Prijeko」",
+        "url": "https://www.openstreetmap.org/way/37384489",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "プリイェコ通り6の店。観光局の一覧に、コナヴレの刺繍と載る（2026年）。",
+       "src": [
+        {
+         "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
+         "url": "https://experiencedubrovnik.com/lang/en/get/suveniri/1384/odjeli.html",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Prijeko」",
+         "url": "https://www.openstreetmap.org/way/37384489",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Ba%C4%8Dan+Dubrovnik&hl=ja"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "cream",
+    "name": "フランシスコ会薬局のハンドクリーム",
+    "local": {
+     "text": "Ljekarna Male braće",
+     "roman": "Ljekarna Male brace",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "what": {
+     "text": "フランシスコ会修道院の薬局が、昔の処方でハンドクリームなどを作っている。この薬局は、世界でも古い薬局の1つ。",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "coral",
+    "name": "アドリア海の珊瑚・真珠の飾り",
+    "local": {
+     "text": "Koraljni nakit",
+     "roman": "Koraljni nakit",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "what": {
+     "text": "アドリア海の珊瑚・真珠・宝石の手作りの飾り。本物の証明書がつく店がある。",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "doll",
+    "name": "民族衣装の小さな人形",
+    "local": {
+     "text": "Lutka u narodnoj nošnji",
+     "roman": "Lutka u narodnoj nosnji",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "what": {
+     "text": "地元の民族衣装を着せた小さな人形も、名物の1つ。",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   }
+  ]
+ },
+ "basics": {
+  "summary": [
+   {
+    "key": "season",
+    "title": "旬の季節",
+    "text": "平年の最高気温が21〜28℃になるのは5〜10月。12月は最高13℃・最低8℃（1971〜2000年の平年値）。",
+    "src": [
+     {
+      "name": "Wikipedia「Dubrovnik」（気候の表は1971〜2000年の平年値）",
+      "url": "https://en.wikipedia.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "key": "safety",
+    "title": "治安",
+    "text": "クロアチアは中・東欧の中では比較的安全。ドゥブロヴニクでは、夏を中心に、観光客のスリ被害が増える。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "key": "budget",
+    "title": "予算",
+    "text": "市バスは1時間有効の切符が1.73ユーロ（約300円）、24時間券が5.31ユーロ（約920円。2025年9月）。城壁は40ユーロ。",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "key": "transit",
+    "title": "移動",
+    "text": "旧市街は車が入れない歩行者専用。市バスがピレ門のあたりまで来る。",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   }
+  ],
+  "guide": [
+   {
+    "key": "airport",
+    "title": "空港から市内へ",
+    "points": [
+     {
+      "text": "空港バス（クロアチア航空の連絡バス）がある。片道10ユーロ・往復15ユーロ（2025年6月）。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "市内から空港へのバスは、国際線の出発の2時間前に、中央バスターミナルを出る。旧市街の上のペトラ・クレシミラ通り4番（ロープウェイの下の乗り場）からも乗れる。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "市バスで空港へ行くのは、本数が少なく乗り換えも要るので難しい。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "transit",
+    "title": "市内の乗り物",
+    "points": [
+     {
+      "text": "旧市街は車が入れない歩行者専用の街。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "市バスは、1時間有効（乗り放題）の切符が1.73ユーロ、バスの中で買う1回券は別の値段（2025年9月）。24時間券は5.31ユーロで、売店で買う。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "ドゥブロヴニク・パスは市バスの乗り放題がつく。城壁を歩くには、切符かパスが要る。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "pay",
+    "title": "払いかたとチップ",
+    "points": [
+     {
+      "text": "クロアチアは2023年にユーロになった。1ユーロは約173.61円（2026年12月3日の参照レート）。",
+      "src": [
+       {
+        "name": "欧州中央銀行（ユーロの参照レート。2026年12月3日）",
+        "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "観光客向けの場所にある Euronet の ATM は、カードによって余計な手数料を取ることがある。OTP 銀行の ATM は、現地通貨で払えば手数料がかからない。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "sim",
+    "title": "ネットと SIM",
+    "points": [
+     {
+      "text": "携帯の4Gは、クロアチアのどの会社でもつながり、海ぞいの道にも広がっている（2021年9月の記述）。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "Wi-Fiは、公共の場所に多い。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "safety",
+    "title": "治安のコツ",
+    "points": [
+     {
+      "text": "ドゥブロヴニクやザグレブなどの人気の観光地では、日本人旅行者も、かばんやポケットから貴重品を抜き取られている。写真を撮っているあいだにリュックを開けられる被害もある。",
+      "src": [
+       {
+        "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "夜の旧市街の細い道は避け、街灯のある通りを歩く。石畳はすり減って、とても滑る。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "サッカーなどの試合の日は、酔った人の集まる場所を避ける。",
+      "src": [
+       {
+        "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "phrases",
+    "title": "クロアチア語のひとこと",
+    "phrases": [
+     {
+      "local": "Dobar dan",
+      "roman": "dobar dan",
+      "kana": "ドバル・ダン",
+      "ja": "こんにちは"
+     },
+     {
+      "local": "Dobro jutro",
+      "roman": "dobro jutro",
+      "kana": "ドブロ・ユトロ",
+      "ja": "おはようございます"
+     },
+     {
+      "local": "Hvala",
+      "roman": "hvala",
+      "kana": "フヴァラ",
+      "ja": "ありがとう"
+     },
+     {
+      "local": "Hvala lijepa",
+      "roman": "hvala lijepa",
+      "kana": "フヴァラ・リイェパ",
+      "ja": "どうもありがとうございます"
+     },
+     {
+      "local": "Da",
+      "roman": "da",
+      "kana": "ダ",
+      "ja": "はい"
+     },
+     {
+      "local": "Ne",
+      "roman": "ne",
+      "kana": "ネ",
+      "ja": "いいえ"
+     },
+     {
+      "local": "Oprostite",
+      "roman": "oprostite",
+      "kana": "オプロスティテ",
+      "ja": "すみません（呼びかけ）"
+     },
+     {
+      "local": "Molim",
+      "roman": "molim",
+      "kana": "モリム",
+      "ja": "どうぞ・お願いします"
+     },
+     {
+      "local": "Do viđenja",
+      "roman": "do vidjenja",
+      "kana": "ド・ヴィジェニャ",
+      "ja": "さようなら"
+     },
+     {
+      "local": "Hitno je",
+      "roman": "hitno je",
+      "kana": "ヒトノ・イェ",
+      "ja": "緊急です"
+     }
+    ],
+    "phrases_src": [
+     {
+      "name": "Wikivoyage「Croatian phrasebook」",
+      "url": "https://en.wikivoyage.org/wiki/Croatian_phrasebook",
+      "seen": "2026-12-04"
+     }
+    ]
+   }
+  ],
+  "budget": {
+   "days": [],
+   "extras": [
+    {
+     "label": "市バス（1時間有効）",
+     "local": "1.73",
+     "yen": "300",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "市バスの24時間券",
+     "local": "5.31",
+     "yen": "920",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "空港バス（片道）",
+     "local": "10",
+     "yen": "1,740",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "城壁（大人・夏）",
+     "local": "40",
+     "yen": "6,940",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "スルジ山のロープウェイ（往復）",
+     "local": "30",
+     "yen": "5,210",
+     "src": [
+      {
+       "name": "Wikivoyage「Dubrovnik」",
+       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "ジャルディーノの黒いリゾット",
+     "local": "35",
+     "yen": "6,080",
+     "src": [
+      {
+       "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
+       "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ]
+  },
+  "packing": [
+   {
+    "key": "passport",
+    "text": "パスポート。シェンゲン領域では、いつも持ち歩く。ボスニアやモンテネグロへの日帰りでも要る。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "key": "cash",
+    "text": "ユーロの現金とカード。観光地の Euronet の ATM は避ける。",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "key": "shoes",
+    "text": "歩きやすい靴。旧市街の石畳はすり減って滑り、城壁には急な階段が多い。",
+    "src": [
+     {
+      "name": "Wikivoyage「Dubrovnik」",
+      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "key": "warm",
+    "text": "冬の上着。12月の平年の最低気温は8℃ほど。10月から4月はアドリア海から冷たい風（ボラ）が吹く。",
+    "src": [
+     {
+      "name": "Wikipedia「Dubrovnik」（気候の表は1971〜2000年の平年値）",
+      "url": "https://en.wikipedia.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikipedia（日本語）「ドゥブロヴニク」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%83%89%E3%82%A5%E3%83%96%E3%83%AD%E3%83%B4%E3%83%8B%E3%82%AF",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "key": "bottle",
+    "text": "水のボトル。水道水は石灰の多い硬水。山あいではミネラルウォーターがすすめられている。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "key": "insurance",
+    "text": "海外旅行の保険。救急は医師が同行し、病院の支払いは日本より高額になりやすい。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+      "seen": "2026-12-04"
+     }
+    ]
+   }
+  ],
+  "climate": {
+   "where": "ドゥブロヴニク（1971〜2000年の平年値）",
+   "src": [
+    {
+     "name": "Wikipedia「Dubrovnik」（気候の表は1971〜2000年の平年値）",
+     "url": "https://en.wikipedia.org/wiki/Dubrovnik",
+     "seen": "2026-12-04"
+    }
+   ],
+   "months": [
+    {
+     "month": "1月",
+     "high": 12.3,
+     "low": 6.6,
+     "rain_mm": 98.3
+    },
+    {
+     "month": "2月",
+     "high": 12.6,
+     "low": 6.8,
+     "rain_mm": 97.9
+    },
+    {
+     "month": "3月",
+     "high": 14.4,
+     "low": 8.4,
+     "rain_mm": 93.1
+    },
+    {
+     "month": "4月",
+     "high": 16.9,
+     "low": 11.0,
+     "rain_mm": 91.4
+    },
+    {
+     "month": "5月",
+     "high": 21.5,
+     "low": 15.3,
+     "rain_mm": 70.1
+    },
+    {
+     "month": "6月",
+     "high": 25.3,
+     "low": 18.9,
+     "rain_mm": 44.0
+    },
+    {
+     "month": "7月",
+     "high": 28.2,
+     "low": 21.4,
+     "rain_mm": 28.3
+    },
+    {
+     "month": "8月",
+     "high": 28.5,
+     "low": 21.6,
+     "rain_mm": 72.5
+    },
+    {
+     "month": "9月",
+     "high": 25.1,
+     "low": 18.4,
+     "rain_mm": 86.1
+    },
+    {
+     "month": "10月",
+     "high": 21.1,
+     "low": 14.9,
+     "rain_mm": 120.1
+    },
+    {
+     "month": "11月",
+     "high": 16.6,
+     "low": 10.7,
+     "rain_mm": 142.3
+    },
+    {
+     "month": "12月",
+     "high": 13.4,
+     "low": 7.8,
+     "rain_mm": 119.8
+    }
+   ]
+  },
+  "emergency": {
+   "numbers": [
+    {
+     "no": "112",
+     "what": "警察・救急・消防の共通",
+     "src": [
+      {
+       "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "no": "192",
+     "what": "警察",
+     "src": [
+      {
+       "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "no": "193",
+     "what": "消防",
+     "src": [
+      {
+       "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "no": "194",
+     "what": "救急",
+     "src": [
+      {
+       "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "embassy": {
+    "name": "在クロアチア日本国大使館",
+    "exists": false,
+    "address": "Boskoviceva 2, 10000 Zagreb",
+    "tel": "（01）4870-650（国外から +385-1-4870-650）",
+    "url": "https://www.hr.emb-japan.go.jp/itprtop_ja/index.html",
+    "text": "大使館はザグレブにあり、ドゥブロヴニクにはない。開館は平日の8時半から17時（昼休みあり）で、閉館のあいだは緊急の電話に回る。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+      "seen": "2026-12-04"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=Veleposlanstvo+Japana+Zagreb+Dubrovnik&hl=ja"
+   },
+   "water": {
+    "text": "水道水は石灰の多い硬水。山あいなど水道のない地域では、市販のミネラルウォーターがすすめられている。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+      "seen": "2026-12-04"
+     }
+    ]
+   }
+  },
+  "holidays": {
+   "text": "夏（7月10日から8月25日）はドゥブロヴニク夏祭りの季節。ロヴリイェナツ要塞の『ハムレット』の上演が象徴になっている。",
+   "src": [
+    {
+     "name": "Wikipedia「Dubrovnik Summer Festival」",
+     "url": "https://en.wikipedia.org/wiki/Dubrovnik_Summer_Festival",
+     "seen": "2026-12-04"
+    }
+   ]
+  },
+  "time": {
+   "text": "クロアチアは中央ヨーロッパ時間（UTC+1）で、日本より8時間遅い。3月の最終日曜から10月の最終日曜までは夏時間（UTC+2）で7時間遅い。",
+   "src": [
+    {
+     "name": "Wikipedia「Time in Croatia」",
+     "url": "https://en.wikipedia.org/wiki/Time_in_Croatia",
+     "seen": "2026-12-04"
+    }
+   ]
+  }
+ },
+ "unknown": [
+  {
+   "what": "城壁の入場料（大人40ユーロ）がいまの値段か",
+   "why": "Wikivoyage の値段で、更新の日付が書いていない。公式サイト（citywallsdubrovnik.hr）の頁には値段が出ていない"
+  },
+  {
+   "what": "スルジ山のロープウェイが冬に動いているか・次の再開の日",
+   "why": "公式サイトは「年に一度の整備で休み、4月1日に再開」と知らせるだけで、どの年の4月かが書いていない"
+  },
+  {
+   "what": "ロクルム島の船の値段・時刻・入島料",
+   "why": "船が旧港から10分ほどで出ることしか見つからない。2024年以降の値段と時刻の出どころが無い"
+  },
+  {
+   "what": "スポンザ宮殿・総督邸・大聖堂の宝物館の入場料と時間",
+   "why": "Wikivoyage の値段は更新の日付が無く、総督邸は15ユーロと5.30ユーロで食い違う"
+  },
+  {
+   "what": "モスタル・コトル・ストンの日帰りの便の値段と時刻",
+   "why": "Wikivoyage の「約3時間・14ユーロ・1日2本」（モスタル）しか確かめていない。コトルとストンのバスと見学の便は見つからない"
+  },
+  {
+   "what": "店に結べなかった料理（ゼレナ・メネストラ・バカラル・グレガダ・ペカ・フリトゥレほか）を出す店",
+   "why": "2024年以降の献立で、街の店だと分かるものが見つからない（グレガダ38ユーロを載せた2025年の献立はあったが、店の場所が書かれていなかった）"
+  },
+  {
+   "what": "お土産の店（クラシュ・グリゴラ・バチャン）のいまの品ぞろえと値段",
+   "why": "観光局の一覧（2026年）は売る物の種類（チョコレート・食べ物とワイン・コナヴレの刺繍）だけで、品書きと値段は載っていない。店で確かめる"
+  },
+  {
+   "what": "フランシスコ会の薬局・珊瑚の店・スーパー（コンズム）の場所と、いまの品ぞろえ",
+   "why": "Wikivoyage の案内しか無く、座標（OpenStreetMap の点）を取れなかった"
+  },
+  {
+   "what": "ストンの牡蠣のレストランがいま開いているか・値段",
+   "why": "Wikivoyage の「ボタ・サレ」の案内に日付が無い"
+  },
+  {
+   "what": "旧市街の食堂の昼と夜の値段（ジャルディーノ以外）",
+   "why": "標準の値段が書かれた2024年以降の献立が見つからない。Wikivoyage の値段は古い（ユーロになる前のものを含む）"
+  }
+ ],
+ "shorts": {
+  "src": [
+   {
+    "name": "site/content/shorts.ts の balkans の章（チャンネルのショートのタブから焼いたもの）",
+    "url": "https://www.youtube.com/channel/UCCwutAH6ieHNvdyJAfSld7w/shorts",
+    "seen": "2026-12-04"
+   }
+  ],
+  "items": []
+ }
+}

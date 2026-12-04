@@ -29,6 +29,13 @@ export type CityRow = {
   name: string;
   /** 公開前（`content/travel.ts` の `TravelCity` の注） */
   draft?: true;
+  /**
+   * **入口の面**（ガイドを書かず、記事だけの街。B の街。`docs/adr/0045-city-entry-page.md`）。
+   * 面は `components/travel/CityEntry.tsx` の3行の `page.tsx`。中身は持たず、記事・滞在の表から引く。
+   * 足すときは `draft: true` も付け、**公開の記事が1本以上になってから**印を外す
+   * （見張り `site/selftest/cityentry_selftest.mjs`）。ガイドを書いたら `entry` を外す（道は同じ）
+   */
+  entry?: true;
 };
 
 export const CITIES: CityRow[] = [
@@ -48,6 +55,8 @@ export const CITIES: CityRow[] = [
   /* 行った街（2025-05-09〜05-14）。骨組みを先に置き、行った担当が facts から肉付けする。
      運営が確かめ表（`.claude/skills/city-guide/review.md`）で見てから印を外す */
   { country: "egypt", slug: "siwa", name: "シワ・オアシス", draft: true },
+  /* 行く前の街（移る日は未定）。国の面はまだ無い（`travel.ts` の `CITY_ONLY`）。2026-12-05 に公開前の印を外した（運営が本番の390幅・型の数・見張りを見て） */
+  { country: "croatia", slug: "dubrovnik", name: "ドゥブロヴニク" },
 ];
 
 /** 名簿の街。無ければ `undefined` */

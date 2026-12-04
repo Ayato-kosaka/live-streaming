@@ -107,6 +107,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import guide_book_check as gbc  # noqa: E402  小さな町の線と読みかた（人口の `pop`）は材料の見張りと1本
 import guide_facts as gf  # noqa: E402  facts の読みかた・単位の表は、束ねる道具と同じものを使う
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -619,12 +620,15 @@ FLOOR_NAME = {"do": "やりたいこと", "see": "見たいもの", "eat": "食�
 # 新しい街を下限の前で出すときも、外さずに届くまで出さない（`/city-guide` 2-5b）
 
 
-def check_floor(art: Node, key: str, r: Report) -> dict[str, int]:
+def check_floor(art: Node, key: str, r: Report, small: bool = False) -> dict[str, int]:
     """札の数と、やりたいことの札の絵が全部描いた絵（`/guide/<国>/<街>/do-<id>-*.webp`）か。
 
     札の数は窓（`<dialog id="do-…">` など）で数える。写真の無い見たいものは面から落ちる（`dress` のあと絞る）ので、
     材料の数ではなく窓の数がいま見えている札の数。絵は札（`a.gb-todo-card`）の `<img src>` で見る——描いた絵は
     manifest から `do-<id>` の名前で入り、借りた写真は `photos/` の下から入る
+
+    `small` は小さな町（人口10万人未満・出どころつき。`gbc.small_town`、docs/adr/0046）。見たいものの下限だけ求めない。
+    やりたいこと・食べたいもの・札の絵は同じに守る
     """
     n = {k: 0 for k in FLOOR}
     for d in art.walk():
@@ -633,6 +637,8 @@ def check_floor(art: Node, key: str, r: Report) -> dict[str, int]:
             if head in n:
                 n[head] += 1
     for k, low in FLOOR.items():
+        if small and k == "see":
+            continue
         if n[k] < low and "floor" not in BREAK:
             r.ng("数", f"{FLOOR_NAME[k]}が {n[k]}（下限 {low}。ソフィアの面の数）")
     drawn = re.compile(rf"^/guide/{re.escape(key)}/do-([a-z0-9-]+)-\d+\.webp$")
@@ -769,8 +775,9 @@ def main(argv: list[str] | None = None) -> int:
         if r is None or not r.seen["字"] or (not pre and not r.seen["一言"]):
             print(f"::error::{k}: 面の本文（article.tg / article.gb）か一言が読めない。見るものが無い")
             return 2
-        n = check_floor(parse(text)[0], k, r)
-        print(f"  {k}: 札の数 " + "・".join(f"{FLOOR_NAME[x]}{n[x]}（下限{FLOOR[x]}）" for x in FLOOR))
+        pop = gbc.small_town(table, k)
+        n = check_floor(parse(text)[0], k, r, small=pop is not None)
+        print(f"  {k}: 札の数 " + "・".join(f"{FLOOR_NAME[x]}{n[x]}（" + ("下限なし。小さな町" if pop and x == "see" else f"下限{FLOOR[x]}") + "）" for x in FLOOR))
         if pre:
             print(f"  {k}: 行く前の街（材料の city.pre_trip）。facts が {len(rows)}行なので、「行った」の突き合わせは飛ばした")
             if r.seen["一言"]:
