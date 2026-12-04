@@ -32,7 +32,8 @@ const line = (name: string, path: string, note?: string) =>
 
 export function GET() {
   const youtube = LINKS.find((l) => l.id === "youtube")?.href;
-  const guides = publicCities().map((c) => {
+  /* 街の案内（ガイドブック）は、ガイドを書いた街だけ。入口の面（`entry`）の街は、記事の行から辿れる（ADR 0045） */
+  const guides = publicCities().filter((c) => !c.entry).map((c) => {
     const g = guidebookOf(c.country, c.slug);
     return line(g?.title ?? c.name, c.href, g?.description);
   });
