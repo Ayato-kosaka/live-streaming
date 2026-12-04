@@ -87,6 +87,7 @@
 | 2026-11-23 | **ベオグラードを検索に出した**（ガイド `/travel/serbia/belgrade` の公開前の印を外した。行く前の街で、移る日は未定。物価の面はまだ無い。運営が本番の390幅・型の数・見張りを見て公開した。`/city-guide` 段5）。`/travel`・索引・IndexNow はひとりでに。`/all` にセルビアの棚を立てた。国の面はまだ無い（`CITY_ONLY`）。付箋・島の板・足もとのリンクは、セルビアへ移る日が決まってから | `--expect prod` の `jsonld:/travel/serbia/belgrade`・採点の「検索に出している」 |
 | 2026-11-23 | **ティラナを検索に出した**（ガイド `/travel/albania/tirana` と記事6本 `walk` `sufllaqe` `airport` `hostel` `gjelltore` `mosque` の公開前の印を外した。行った街で、骨組みは外の出どころの事実、行った箱は配信の facts から。運営が本番の390幅・型の数・記事を見て公開した。`/city-guide` 段5）。`/travel`・索引・IndexNow・`/all` はひとりでに。アルバニアの国の面の「行った街」は配信16本の畳みから街の札へ替わり、記事は札の下に畳まれ、配信は「この国であったこと」へ移る（スコピエと同じ。`app/travel/record.tsx`）。付箋・島の板・足もとのリンクは足さない（もう出た国） | `--expect prod` の `jsonld:/travel/albania/tirana` と記事6本の `Article`・採点の「検索に出している」 |
 | 2026-11-23 | **エレバンを検索に出した**（ガイド `/travel/armenia/yerevan` の公開前の印を外した。行った街で、骨組みは外の出どころの事実、行った箱は配信の facts から。運営が型の数と見張りを見て公開した。`/city-guide` 段5）。`/travel`・索引・IndexNow はひとりでに。`/all` の棚は名簿から（探し言葉は `CITY_Q`）。付箋・島の板は、もうアルメニアを出た街なので足さない | `--expect prod` の `jsonld:/travel/armenia/yerevan`・採点の「検索に出している」 |
+| 2026-12-04 | **シワを検索に出した**（ガイド `/travel/egypt/siwa` の公開前の印を外した。行った街で、骨組みは外の出どころの事実、行った箱は配信の facts から。運営が型の数と見張りを見て公開する。`/city-guide` 段5）。`/travel`・索引・IndexNow はひとりでに。`/all` の棚は名簿から（探し言葉は `CITY_Q`）。付箋・島の板は、もうエジプトを出た街なので足さない | `--expect prod` の `jsonld:/travel/egypt/siwa`・採点の「検索に出している」 |
 
 **入れていないもの**: Bing Webmaster Tools（入るには、あやとの Google アカウントの情報を bing.com に渡す同意と、
 新しい Bing の利用者の作成が要る。#1262 で止めた）。IndexNow で URL は Bing に届く。順位や語の数を Bing の側で見たくなったら、そのとき入る。

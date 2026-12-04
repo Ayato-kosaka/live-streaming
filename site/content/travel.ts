@@ -349,10 +349,10 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "armenia", city: "yerevan", slug: "bakery", crumb: "パン屋とガタ" },
   /* エレバンの市場を歩いてきた【2026年4〜5月】（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
   { country: "armenia", city: "yerevan", slug: "market", crumb: "市場" },
-  /* シワの塩湖に入ってきた【2025年5月】（#1534。マトカ渓谷と同じ型）。シワの街の面が公開前なので、記事も印を付けておき、街と一緒に外す */
-  { country: "egypt", city: "siwa", slug: "lake", crumb: "塩湖", draft: true },
-  /* シワのオアシスで夕日を待った【2025年5月】（#1534。マトカ渓谷と同じ型）。シワの街の面が公開前なので、記事も印を付けておき、街と一緒に外す */
-  { country: "egypt", city: "siwa", slug: "sunset", crumb: "オアシスの夕日", draft: true },
+  /* シワの塩湖に入ってきた【2025年5月】（#1534。マトカ渓谷と同じ型）。2026-12-04 に街の面と一緒に公開前の印を外した */
+  { country: "egypt", city: "siwa", slug: "lake", crumb: "塩湖" },
+  /* シワのオアシスで夕日を待った【2025年5月】（#1534。マトカ渓谷と同じ型）。2026-12-04 に街の面と一緒に公開前の印を外した */
+  { country: "egypt", city: "siwa", slug: "sunset", crumb: "オアシスの夕日" },
 ];
 
 /* 街の面が無い記事を立てない（`travelCity` が止める）。パンくずの1つ上が行き止まりになる */
