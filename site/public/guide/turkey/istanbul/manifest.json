@@ -78,7 +78,7 @@
     "local": "Beyoğlu",
     "color": "#d9ccf5",
     "x": 0.2,
-    "y": 0.33,
+    "y": 0.36,
     "source": [
      "https://ja.wikipedia.org/wiki/%E3%82%A4%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%96%E3%83%BC%E3%83%AB",
      "https://en.wikivoyage.org/wiki/Istanbul/Galata"
@@ -135,7 +135,7 @@
      "https://en.wikivoyage.org/wiki/Istanbul/Golden_Horn"
     ],
     "x": 0.1,
-    "y": 0.15,
+    "y": 0.2,
     "dir": "nw"
    },
    {
@@ -187,15 +187,15 @@
    },
    {
     "name": "ガラタ橋",
-    "x": 0.37,
-    "y": 0.49,
+    "x": 0.4,
+    "y": 0.5,
     "w": 0.1367,
     "h": 0.0407
    },
    {
     "name": "ガラタ塔",
-    "x": 0.27,
-    "y": 0.4,
+    "x": 0.4,
+    "y": 0.42,
     "w": 0.1367,
     "h": 0.0407
    },
