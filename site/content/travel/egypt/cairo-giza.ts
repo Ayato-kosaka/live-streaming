@@ -17,7 +17,16 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "description": "2025年4月、エジプトのギザでピラミッドを初めて見た配信者あやとの記録。中には入れず、馬に乗って一周りし、ラクダが座る瞬間がいちばん怖かった一日。",
  "lead": "エジプトに来て4日目に、ピラミッドを初めて見ました。中には入れず、馬とラクダに乗って回って、揺れと座る瞬間がいちばん怖かった記録です。",
- "cover": null,
+ "cover": {
+  "src": "/travel/egypt/cairo/pyramids-960.webp",
+  "srcSet": "/travel/egypt/cairo/pyramids-480.webp 480w, /travel/egypt/cairo/pyramids-960.webp 960w",
+  "w": 960,
+  "h": 540,
+  "alt": "ギザの砂漠に3つのピラミッドが並び、手前の砂の斜面を、ラクダに乗った3人と歩く1人が進んでいく",
+  "by": "Ludovic Delot",
+  "lic": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Giza_Pyramids_Egypt_Camels_Desert_Landscape_Photo_by_Ludovic_Delot_Bravo.jpg"
+ },
  "items": 0,
  "streams": {
   "country": "egypt",
@@ -184,6 +193,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "6f61d98285542124"
+ "hash": "0e0380b29ecdf30a"
 }
 /* END GUIDE */;
