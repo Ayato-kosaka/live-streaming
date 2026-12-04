@@ -129,6 +129,14 @@ const CITY_Q: Record<string, Line> = {
         "スカダルリヤ skadarlija ゼムン zemun ノヴィ・サド novi sad チェヴァプチチ ćevapi ブレク burek ディナール dinar バルカン",
     ),
   },
+  /* 2026-12-05 に公開した行く前の街。国の面はまだ無い */
+  "croatia/dubrovnik": {
+    note: "どんな街か・やりたいこと8選・見どころ・食べもの・買いもの・ことば",
+    q: q(
+      "クロアチア croatia ドゥブロヴニク dubrovnik 城壁 walls ピレ門 pile ストラドゥン stradun スルジ山 srd " +
+        "ロクルム lokrum ストン ston モスタル mostar ゲーム・オブ・スローンズ ブロデット brudet ロザタ rožata ユーロ euro アドリア海",
+    ),
+  },
   "romania/bucharest": {
     note: "どんな街か・やりたいこと8選・見どころ・食べもの・買いもの・ことば",
     q: q(
