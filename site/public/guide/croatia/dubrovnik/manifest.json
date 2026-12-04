@@ -1,0 +1,668 @@
+{
+ "cover": {
+  "src": "/guide/croatia/dubrovnik/ドゥブロヴニク-観光ガイド-1600.webp",
+  "src_small": "/guide/croatia/dubrovnik/ドゥブロヴニク-観光ガイド-800.webp",
+  "w": 1600,
+  "h": 900,
+  "alt": "ドゥブロヴニク観光ガイド「「アドリア海の真珠」と称えられた街」。夕方の日に照らされた、石の城壁と赤い屋根の旧市街。青いアドリア海の向こうに緑のロクルム島が見える、ドゥブロヴニクの絵",
+  "kind": "ai",
+  "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。旧市街は写真を形の手本として渡した（写真のふりはさせない）。上の3分の1は空。3:2 で描かせて 16:9 に切った。字なし",
+  "titled": true,
+  "og": {
+   "src": "/guide/croatia/dubrovnik/dubrovnik-cover-1200x630.jpg",
+   "w": 1200,
+   "h": 630,
+   "alt": "夕方の日に照らされた、石の城壁と赤い屋根の旧市街。青いアドリア海の向こうに緑のロクルム島が見える、ドゥブロヴニクの絵"
+  },
+  "ld": [
+   {
+    "src": "/guide/croatia/dubrovnik/dubrovnik-cover-16x9.jpg",
+    "w": 1200,
+    "h": 675
+   },
+   {
+    "src": "/guide/croatia/dubrovnik/dubrovnik-cover-4x3.jpg",
+    "w": 1200,
+    "h": 900
+   },
+   {
+    "src": "/guide/croatia/dubrovnik/dubrovnik-cover-1x1.jpg",
+    "w": 1200,
+    "h": 1200
+   }
+  ]
+ },
+ "cover_tall": {
+  "src": "/guide/croatia/dubrovnik/ドゥブロヴニク-観光ガイド-縦-1600.webp",
+  "src_small": "/guide/croatia/dubrovnik/ドゥブロヴニク-観光ガイド-縦-800.webp",
+  "w": 1600,
+  "h": 2000,
+  "alt": "ドゥブロヴニク観光ガイド「「アドリア海の真珠」と称えられた街」。夕方の日に照らされた、石の城壁と赤い屋根の旧市街と、遠くのロクルム島。ドゥブロヴニクの絵",
+  "kind": "ai",
+  "prompt_note": "横と同じ頼みかたで縦に。2:3 で描かせて 4:5 に切った。字なし",
+  "titled": true
+ },
+ "areamap": {
+  "src": "/guide/croatia/dubrovnik/ドゥブロヴニク-見どころマップ-地区分け-1200.webp",
+  "src_small": "/guide/croatia/dubrovnik/ドゥブロヴニク-見どころマップ-地区分け-800.webp",
+  "w": 1200,
+  "h": 1500,
+  "alt": "ドゥブロヴニクの見どころマップ（地区分け）。ピレ門周辺・ストラドゥン周辺・旧港周辺の3つの地区を色で分け、名前を書いた絵地図。ピレ門・ロヴリイェナツ要塞・ミンチェタ塔・鐘楼とスポンザ宮殿・大聖堂・旧港・バニェ・ビーチの目印の絵と名前つき",
+  "kind": "ai",
+  "prompt_note": "OpenStreetMap（OpenFreeMap のベクトルタイル）から作った字の無い下敷き（道・海・3つの地区の色・目印7か所の番号。guide_art.py layout）を渡し、その配置どおりに、家と木を描かない水彩の地図（#1228 の D2）として描かせた。北が上。地区の名前・題の帯・目印の名前は描かせず、こちらで面と同じ丸ゴシックで焼いた（#1262・#332。番号の点は足さない）。城壁・スルジ山・ロクルム島は地図の外（矢印）",
+  "baked": true,
+  "areas": [
+   {
+    "id": "pile",
+    "name": "ピレ門周辺",
+    "label": [
+     "ピレ門周辺"
+    ],
+    "local": "Pile",
+    "color": "#ffd98a",
+    "x": 0.15,
+    "y": 0.3,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Dubrovnik"
+    ],
+    "w": 0.265,
+    "h": 0.0687
+   },
+   {
+    "id": "old-town",
+    "name": "ストラドゥン周辺",
+    "label": [
+     "ストラドゥン",
+     "周辺"
+    ],
+    "local": "Stradun",
+    "color": "#d9ccf5",
+    "x": 0.44,
+    "y": 0.745,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Dubrovnik"
+    ],
+    "w": 0.3067,
+    "h": 0.108
+   },
+   {
+    "id": "harbour",
+    "name": "旧港周辺",
+    "label": [
+     "旧港周辺"
+    ],
+    "local": "Stara luka",
+    "color": "#ffc4d2",
+    "x": 0.78,
+    "y": 0.7,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Dubrovnik"
+    ],
+    "w": 0.2233,
+    "h": 0.0687
+   }
+  ],
+  "bbox": {
+   "west": 18.1035,
+   "east": 18.1175,
+   "south": 42.6335,
+   "north": 42.649
+  },
+  "beyond": [
+   {
+    "id": "srd",
+    "name": "スルジ山",
+    "local": "Srđ",
+    "lat": 42.650559,
+    "lon": 18.109733,
+    "source": [
+     "https://en.wikipedia.org/wiki/Sr%C4%91"
+    ],
+    "x": 0.44,
+    "y": 0.04,
+    "dir": "n"
+   },
+   {
+    "id": "lokrum",
+    "name": "ロクルム島",
+    "local": "Lokrum",
+    "lat": 42.627567,
+    "lon": 18.120664,
+    "source": [
+     "https://en.wikipedia.org/wiki/Lokrum"
+    ],
+    "x": 0.94,
+    "y": 0.96,
+    "dir": "se"
+   }
+  ],
+  "base": {
+   "by": "© OpenStreetMap contributors",
+   "licence": "https://www.openstreetmap.org/copyright"
+  },
+  "painted": [
+   {
+    "name": "ドゥブロヴニク 見どころマップ",
+    "x": 0.5,
+    "y": 0.0468,
+    "w": 1.0,
+    "h": 0.0936
+   },
+   {
+    "name": "ピレ門",
+    "x": 0.24,
+    "y": 0.5,
+    "w": 0.11,
+    "h": 0.0407
+   },
+   {
+    "name": "ロヴリイェナツ要塞",
+    "x": 0.13,
+    "y": 0.62,
+    "w": 0.2167,
+    "h": 0.0667
+   },
+   {
+    "name": "ミンチェタ塔",
+    "x": 0.52,
+    "y": 0.33,
+    "w": 0.19,
+    "h": 0.0407
+   },
+   {
+    "name": "鐘楼とスポンザ宮殿",
+    "x": 0.69,
+    "y": 0.45,
+    "w": 0.19,
+    "h": 0.0667
+   },
+   {
+    "name": "大聖堂",
+    "x": 0.46,
+    "y": 0.65,
+    "w": 0.11,
+    "h": 0.0407
+   },
+   {
+    "name": "旧港",
+    "x": 0.7,
+    "y": 0.64,
+    "w": 0.0833,
+    "h": 0.0407
+   },
+   {
+    "name": "バニェ・ビーチ",
+    "x": 0.88,
+    "y": 0.54,
+    "w": 0.2167,
+    "h": 0.0407
+   }
+  ]
+ },
+ "food": {
+  "crni-rizot": {
+   "src": "/guide/croatia/dubrovnik/food-crni-rizot-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-crni-rizot-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "イカ墨で真っ黒に炊いた、コウイカをのせたリゾット。レモンを添えて",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "salata-hobotnica": {
+   "src": "/guide/croatia/dubrovnik/food-salata-hobotnica-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-salata-hobotnica-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ゆでたタコの輪切りに、ミニトマトと黒オリーブ、赤玉ねぎを合わせたサラダ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "brudet": {
+   "src": "/guide/croatia/dubrovnik/food-brudet-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-brudet-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "魚の切り身と貝、スカンピの入った赤いシチューの鍋と、焼いたポレンタ。ブロデット",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "lignje": {
+   "src": "/guide/croatia/dubrovnik/food-lignje-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-lignje-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "揚げたイカの輪とエビ、白身魚のフライ。タルタルソースとレモンを添えて",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "buzara": {
+   "src": "/guide/croatia/dubrovnik/food-buzara-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-buzara-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "白ワインのだしに浸かった殻つきの貝の鍋。ブザラにパンを添えて",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "bakalar": {
+   "src": "/guide/croatia/dubrovnik/food-bakalar-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-bakalar-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "オリーブ油とにんにくで白く煮た塩だらに、ゆでたじゃがいも。バカラル",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "zelena-menestra": {
+   "src": "/guide/croatia/dubrovnik/food-zelena-menestra-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-zelena-menestra-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ちぎったキャベツの緑の煮込みに、肉とじゃがいも。ゼレナ・メネストラ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "pasticada": {
+   "src": "/guide/croatia/dubrovnik/food-pasticada-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-pasticada-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "濃い色のソースで煮た牛肉の薄切りと、ニョッキ。パシュティツァダ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "sporki-makaruli": {
+   "src": "/guide/croatia/dubrovnik/food-sporki-makaruli-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-sporki-makaruli-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "茶色い肉のソースをかけたマカロニに、おろしたチーズ。シュポルキ・マカルリ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "gregada": {
+   "src": "/guide/croatia/dubrovnik/food-gregada-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-gregada-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "魚と貝とじゃがいもの入った、白いスープの浅い鍋。グレガダ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "pod-pekom": {
+   "src": "/guide/croatia/dubrovnik/food-pod-pekom-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-pod-pekom-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "鉄の鍋に盛った、焼いた子羊の肉とじゃがいも。蓋のペカ焼き",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "prsut": {
+   "src": "/guide/croatia/dubrovnik/food-prsut-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-prsut-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "薄切りの生ハムに、チーズ、黒オリーブ、玉ねぎの酢漬けを盛った木の皿。プルシュット",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "punjena-paprika": {
+   "src": "/guide/croatia/dubrovnik/food-punjena-paprika-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-punjena-paprika-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ひき肉を詰めた赤いピーマン2つに、トマトソースとポテトのピュレ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "sarma": {
+   "src": "/guide/croatia/dubrovnik/food-sarma-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-sarma-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "小さな鍋に重ねた3つのロールキャベツと、白いサワークリーム。サルマ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "soparnik": {
+   "src": "/guide/croatia/dubrovnik/food-soparnik-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-soparnik-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "半月形に焼いたスイスチャードのパイを切り分けたところ。ソパルニク",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "paski-sir": {
+   "src": "/guide/croatia/dubrovnik/food-paski-sir-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-paski-sir-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "かたい羊乳のチーズの楔形の塊と薄切り、オリーブの枝。パグ島のチーズ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "rozata": {
+   "src": "/guide/croatia/dubrovnik/food-rozata-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-rozata-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "カラメルのかかった小さなプリンに、ミントの葉。ロザタ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "fritule": {
+   "src": "/guide/croatia/dubrovnik/food-fritule-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-fritule-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "粉砂糖をかけた、小さな丸い揚げ菓子。フリトゥレ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "krostule": {
+   "src": "/guide/croatia/dubrovnik/food-krostule-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-krostule-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ねじった形の、さくさくの揚げ菓子の山に粉砂糖。クロシュトゥレ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "palacinke": {
+   "src": "/guide/croatia/dubrovnik/food-palacinke-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-palacinke-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "三角に畳んだクレープに、チョコレートソースとバナナといちご。パラチンケ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "plavac-mali": {
+   "src": "/guide/croatia/dubrovnik/food-plavac-mali-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-plavac-mali-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "濃い赤ワインを注いだグラスと、ラベルの無いボトル。プラヴァツ・マリ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "malvazija": {
+   "src": "/guide/croatia/dubrovnik/food-malvazija-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-malvazija-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "淡い金色の白ワインを注いだグラスと、ラベルの無いボトル。マルヴァジヤ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "prosek": {
+   "src": "/guide/croatia/dubrovnik/food-prosek-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-prosek-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "琥珀色の甘いワインの小さなグラスと、小さなボトル。プロシェク",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "rakija": {
+   "src": "/guide/croatia/dubrovnik/food-rakija-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-rakija-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "透明な蒸留酒のラベルの無い瓶と、ハーブの束、小さなグラス2つ。ラキヤ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "ozujsko": {
+   "src": "/guide/croatia/dubrovnik/food-ozujsko-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-ozujsko-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "金色のビールを注いだ大きなジョッキと、ラベルの無い緑の瓶。オジュイスコ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "bevanda": {
+   "src": "/guide/croatia/dubrovnik/food-bevanda-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/food-bevanda-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "薄い赤色に割ったワインの背の低いグラスと、水差し。ベヴァンダ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし"
+  }
+ },
+ "buy": {
+  "rakija": {
+   "src": "/guide/croatia/dubrovnik/buy-rakija-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/buy-rakija-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ラベルの無いガラス瓶のラキヤ2本と、小さなグラス",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし"
+  },
+  "vino": {
+   "src": "/guide/croatia/dubrovnik/buy-vino-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/buy-vino-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ラベルの無い赤ワインのボトル2本と、ぶどうの房",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし"
+  },
+  "olive": {
+   "src": "/guide/croatia/dubrovnik/buy-olive-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/buy-olive-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "濃い緑の瓶のオリーブ油と、オリーブの枝",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし"
+  },
+  "kras": {
+   "src": "/guide/croatia/dubrovnik/buy-kras-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/buy-kras-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "銀紙に包んだチョコレートの板を重ねたところ",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし"
+  },
+  "kravata": {
+   "src": "/guide/croatia/dubrovnik/buy-kravata-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/buy-kravata-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "赤と白の格子のネクタイを丸めて置いたところ",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし"
+  },
+  "linen": {
+   "src": "/guide/croatia/dubrovnik/buy-linen-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/buy-linen-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "白い糸で手編みしたレースのテーブルクロスと小さな敷物を重ねたところ",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし"
+  },
+  "konavle": {
+   "src": "/guide/croatia/dubrovnik/buy-konavle-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/buy-konavle-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "白い布に、赤と青の糸で花の模様を刺したコナヴレの刺繍",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし"
+  },
+  "cream": {
+   "src": "/guide/croatia/dubrovnik/buy-cream-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/buy-cream-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "白い陶器の小瓶のハンドクリームと、乾かしたハーブの小束",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし"
+  },
+  "coral": {
+   "src": "/guide/croatia/dubrovnik/buy-coral-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/buy-coral-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "赤い珊瑚と白い真珠の首飾りを、石の皿に置いたところ",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし"
+  },
+  "doll": {
+   "src": "/guide/croatia/dubrovnik/buy-doll-800.webp",
+   "src_small": "/guide/croatia/dubrovnik/buy-doll-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "民族衣装を着た小さな布の人形2つ",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし"
+  }
+ },
+ "do": {
+  "walls": {
+   "src": "/guide/croatia/dubrovnik/do-walls-1200.webp",
+   "src_small": "/guide/croatia/dubrovnik/do-walls-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "夕方の城壁の上の石の道。海へ向かって赤い屋根が段々に下り、遠くを歩く小さな後ろ姿の人の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の建物と景色は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/croatia/dubrovnik/do-walls-1200.webp",
+     "src_small": "/guide/croatia/dubrovnik/do-walls-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "srd": {
+   "src": "/guide/croatia/dubrovnik/do-srd-1200.webp",
+   "src_small": "/guide/croatia/dubrovnik/do-srd-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "山の上の白い石の十字架の足もとから、遠くの旧市街とロクルム島を見下ろす、昼前の光の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の建物と景色は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/croatia/dubrovnik/do-srd-1200.webp",
+     "src_small": "/guide/croatia/dubrovnik/do-srd-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "lokrum": {
+   "src": "/guide/croatia/dubrovnik/do-lokrum-1200.webp",
+   "src_small": "/guide/croatia/dubrovnik/do-lokrum-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "旧港の石の岸から緑のロクルム島へ向かう小さな船と、後ろ姿の人たち。きらきらの海の昼の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の建物と景色は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/croatia/dubrovnik/do-lokrum-1200.webp",
+     "src_small": "/guide/croatia/dubrovnik/do-lokrum-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "stradun": {
+   "src": "/guide/croatia/dubrovnik/do-stradun-1200.webp",
+   "src_small": "/guide/croatia/dubrovnik/do-stradun-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "雨上がりの夕暮れ、ぴかぴかの石畳に灯りが映るストラドゥン通りと、突き当たりの鐘楼の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の建物と景色は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/croatia/dubrovnik/do-stradun-1200.webp",
+     "src_small": "/guide/croatia/dubrovnik/do-stradun-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "buza": {
+   "src": "/guide/croatia/dubrovnik/do-buza-1200.webp",
+   "src_small": "/guide/croatia/dubrovnik/do-buza-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "崖のふちの小さなテーブルに、冷たい飲み物が2つ。夕日の海に島が浮かぶ絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の建物と景色は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/croatia/dubrovnik/do-buza-1200.webp",
+     "src_small": "/guide/croatia/dubrovnik/do-buza-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "ston": {
+   "src": "/guide/croatia/dubrovnik/do-ston-1200.webp",
+   "src_small": "/guide/croatia/dubrovnik/do-ston-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "山の斜面を登る長い石の城壁と、手前の石の縁に牡蠣の殻を積んだ皿。朝もやの絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の建物と景色は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/croatia/dubrovnik/do-ston-1200.webp",
+     "src_small": "/guide/croatia/dubrovnik/do-ston-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "mostar": {
+   "src": "/guide/croatia/dubrovnik/do-mostar-1200.webp",
+   "src_small": "/guide/croatia/dubrovnik/do-mostar-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "川にかかる背の高い1つのアーチの石の橋。橋の上に小さな後ろ姿の人がいる、午後の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の建物と景色は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/croatia/dubrovnik/do-mostar-1200.webp",
+     "src_small": "/guide/croatia/dubrovnik/do-mostar-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "rizot": {
+   "src": "/guide/croatia/dubrovnik/do-rizot-1200.webp",
+   "src_small": "/guide/croatia/dubrovnik/do-rizot-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "海辺の卓に並ぶ、黒いリゾットの深皿とブロデットの鍋、タコのサラダ。ぶどう棚ごしの昼の光の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の建物と景色は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/croatia/dubrovnik/do-rizot-1200.webp",
+     "src_small": "/guide/croatia/dubrovnik/do-rizot-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  }
+ }
+}
