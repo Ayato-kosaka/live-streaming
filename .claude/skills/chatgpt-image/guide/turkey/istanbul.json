@@ -263,7 +263,7 @@
           "イスティクラル通り"
         ],
         "x": 0.62,
-        "y": 0.38
+        "y": 0.41
       },
       {
         "id": "maiden",
@@ -271,7 +271,7 @@
           "乙女の塔"
         ],
         "x": 0.61,
-        "y": 0.47
+        "y": 0.48
       },
       {
         "id": "kadikoy",
@@ -341,7 +341,7 @@
           "https://en.wikipedia.org/wiki/Dolmabah%C3%A7e_Palace"
         ],
         "x": 0.8,
-        "y": 0.17,
+        "y": 0.16,
         "dir": "ne"
       },
       {
@@ -354,7 +354,7 @@
           "https://en.wikivoyage.org/wiki/Istanbul/Golden_Horn"
         ],
         "x": 0.1,
-        "y": 0.28,
+        "y": 0.3,
         "dir": "nw"
       },
       {
