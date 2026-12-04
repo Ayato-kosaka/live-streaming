@@ -111,6 +111,23 @@ def main() -> int:
     else:
         print(f"[6] ✕ rc {rc}/{rc0} 行 {rs}")
         ng += 1
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        g = root / "python/data/guide"
+        (g / "egypt/cairo").mkdir(parents=True)
+        (g / "egypt/cairo/koshari.json").write_text('{"streams": [], "h1": "x"}', encoding="utf-8")
+        (g / "egypt/cairo/other.json").write_text('{"a": 1}', encoding="utf-8")
+        (g / "a/book").mkdir(parents=True)
+        (g / "a/book/guidebook.json").write_text("{}", encoding="utf-8")
+        (g / "a/empty").mkdir(parents=True)
+        ks = [gr.kind("egypt/cairo", root, set()), gr.kind("a/book", root, set()),
+              gr.kind("x/hand", root, {"x/hand"}), gr.kind("a/empty", root, set())]
+        arts = gr.articles("egypt/cairo", root)
+    if ks == ["articles", "book", "hand", "none"] and arts == ["koshari"]:
+        print("[7] ○ 入力: 材料 / 手で組んだ街 / 記事の台本だけの街は通り、どれでもなければ none。記事は streams と h1 を持つ JSON だけ")
+    else:
+        print(f"[7] ✕ {ks} {arts}")
+        ng += 1
     return 1 if ng else 0
 
 
