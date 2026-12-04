@@ -137,6 +137,29 @@ export const COLLECT = (nearSrc) => {
   return Object.fromEntries(Object.entries(bucket).map(([k, v]) => [k, [...v].sort().join("")]));
 };
 
+/**
+ * **JS が走る前の HTML の字も、記録に入れる**（2026-12-04）。
+ *
+ * ここは長いあいだ、JS が走ったあとの画面だけを数えていた。ところが面によっては、
+ * 焼いた HTML（JS が走る前）にだけ出る字がある。`components/nordic/GoalRow.tsx` は
+ * 日付が締まるまで「船で渡って降りる街。…この旅でいちばん長い滞在。」を出し、JS が
+ * 走ると「着いた」側の字に替わる。**読み込みの最初にブラウザはその字を描くので、
+ * その字の入った束（`subset.py` が冷たい束に回す）も本当に取りに行く。**
+ * 数えないと、表の記録が古いまま `fontbudget_selftest.mjs` の「記録の古さ」で赤くなり、
+ * この道具で測り直しても直らない（2026-12-04 の `/island/nordic`。降長滞在の4字・20.5KB。
+ * 書体の束を焼き直した 01d85451 から master が赤かった）。
+ *
+ * だから面ごとに2回見る: いつもの画面（JS のあと）と、**最初に届いた HTML から `<script>` を
+ * 抜いて読ませた画面**（JS が走らないので、焼いた HTML の字がそのまま残る）。字の太さは
+ * どちらも `COLLECT` が CSS から読む。2つを太さごとに合わせて記録する。
+ * `subset.py` の「HTML だけの字は冷たい束へ」は変えない（どの束に入れるかは、あちらの決めごと）。
+ */
+export const preJsHtml = (html) => html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, "");
+
+/** 太さごとに字を合わせる（重ねず、並べて書く）。`COLLECT` の答えどうしを合わせる */
+export const unionChars = (a, b) =>
+  Object.fromEntries(["400", "700", "900"].map((w) => [w, [...new Set([...(a?.[w] || ""), ...(b?.[w] || "")])].sort().join("")]));
+
 /* 対照（`fontbudget_selftest.mjs`）はこのファイルから `NEAR` だけを読む。
    名指しで起こされたときだけ、ブラウザを立てて数えにいく。
 
@@ -207,7 +230,21 @@ async function one(path, slot) {
       }
     }, { STEP: FAST ? 1500 : 700, WAIT: FAST ? 20 : 60 });
     await p.waitForTimeout(FAST ? 500 : 1200);
-    const chars = await p.evaluate(COLLECT, NEAR);
+    const after = await p.evaluate(COLLECT, NEAR);
+    // JS が走る前の字（上の `preJsHtml`）。払ったバイト数は上の1枚で測り終えているので、ここは字だけ
+    const q = await ctx.newPage();
+    let before = null;
+    try {
+      await q.route(BASE + path, async (route) => {
+        const r = await route.fetch();
+        await route.fulfill({ response: r, body: preJsHtml(await r.text()) });
+      });
+      await q.goto(BASE + path, { waitUntil: "load", timeout: 90000 });
+      before = await q.evaluate(COLLECT, NEAR);
+    } finally {
+      await q.close();
+    }
+    const chars = unionChars(after, before);
     const bytes = [...got.values()].reduce((a, v) => a + v, 0);
     const key = keyOf(path);
     out[key] = chars;
@@ -215,7 +252,8 @@ async function one(path, slot) {
     total += bytes;
     console.log(
       `${String(++done).padStart(3)}/${pages.length}  ${(bytes / 1024).toFixed(1).padStart(7)}KB ${String(got.size).padStart(2)}本  ` +
-      `400:${chars["400"].length} 700:${chars["700"].length} 900:${chars["900"].length}  ${path}`
+      `400:${chars["400"].length} 700:${chars["700"].length} 900:${chars["900"].length}  ${path}` +
+      ((n) => (n ? `  （JS の前だけの字 ${n}）` : ""))(["400", "700", "900"].reduce((a, w) => a + chars[w].length - after[w].length, 0))
     );
   } catch (e) {
     console.log(`     ${path}  開けなかった: ${e.message.split("\n")[0]}`);

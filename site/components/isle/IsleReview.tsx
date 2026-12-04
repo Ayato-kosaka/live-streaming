@@ -10,6 +10,7 @@ import { chapterDays, type Chapter } from "@/content/chapters";
 import { shortsOf } from "@/content/shorts";
 import { chapterCountries } from "@/content/walked";
 import ChapDays from "./ChapDays";
+import ChapCountries from "./ChapCountries";
 import IsleSpan from "./IsleSpan";
 import { MarkList, ShortGrid } from "./IsleLists";
 import { isleSpanNote } from "./span";
@@ -108,7 +109,7 @@ export default function IsleReview({
               { n: <ChapDays chapter={c} baked={days} />, unit: "日", label: "この島にいた" },
               { n: st.streams.toLocaleString(), unit: "本", label: "配信した" },
               { n: st.people.toLocaleString(), unit: "人", label: "来てくれた" },
-              { n: countries.length, unit: "カ国", label: "歩いた" },
+              { n: <ChapCountries chapter={c} baked={countries.length} />, unit: "カ国", label: "歩いた" },
             ]}
           />
         </Zone>
@@ -116,7 +117,7 @@ export default function IsleReview({
 
       {countries.length > 0 && (
         <Zone>
-          <H note={`${countries.length}カ国`}>この島で歩いた国</H>
+          <H note={<ChapCountries chapter={c} baked={countries.length} tail="カ国" />}>この島で歩いた国</H>
           <ul className="isle-kuni">
             {countries.map((k) => {
               const cities = k.stays.flatMap((s) => s.cities);

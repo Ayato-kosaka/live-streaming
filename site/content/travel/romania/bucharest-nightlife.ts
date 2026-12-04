@@ -233,13 +233,18 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "shorts": [
   {
-   "youtube": "HBRijJiVUcI",
-   "tiktok": "https://www.tiktok.com/@ayato_arigato/video/7715059481410948373",
+   "youtube": "CqRvfJB4VSI",
+   "tiktok": "https://www.tiktok.com/@ayato_arigato/video/7715233422150618389",
+   "at": "2026-12-05T21:30:00+09:00"
+  },
+  {
+   "youtube": "ASfJSjvLuUE",
+   "tiktok": "https://www.tiktok.com/@ayato_arigato/video/7715273058713357586",
    "at": "2026-12-06T21:30:00+09:00"
   }
  ],
  "published": "2026-12-03",
- "updated": "2026-12-03",
- "hash": "47083a315f4ccd21"
+ "updated": "2026-12-04",
+ "hash": "7f7bf2f07fcf862c"
 }
 /* END GUIDE */;

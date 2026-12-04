@@ -154,7 +154,7 @@ function tripPlace(c: Chapter, days: number, today: Date): IslePlaceSpec {
       { n: String(days), unit: "日", cap: "この島にいる", since: c.slug },
       ...(st ? [{ n: String(st.streams), unit: "本", cap: "配信した" }] : []),
       ...(st ? [{ n: st.people.toLocaleString(), unit: "人", cap: "来てくれた" }] : []),
-      ...(countries ? [{ n: String(countries), unit: "カ国", cap: "歩いた" }] : []),
+      ...(countries ? [{ n: String(countries), unit: "カ国", cap: "歩いた", walked: c.slug }] : []),
     ],
     ...(g ?
       {
