@@ -1,5 +1,5 @@
 {
- "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字。v9 は v8 の書き出し（406f454aabd5）を ffmpeg で切って継いだ（歌の行の後ろ12.1秒を外し、後ろの行を356コマ詰めた）。tmp-B の材料（歌の窓・配信の切り抜き・札の絵）が消えていて、組み直しはしていない",
  "version": 2,
  "id": "AaHIlPiYMdI-p1",
  "style": "presets/try.json",
@@ -203,10 +203,17 @@
   {
    "src": "c2_01",
    "in": 0,
-   "out": 488,
+   "out": 132,
    "row": 11,
-   "note": "写っている物: 自分の番で歌う本人。fce896c9ec（週のアルバムの約4分の動画）の音つきの窓の 35.0秒〜51.0秒。あやとが渡した myturn の4秒（fca0851e15）はこの窓の 35.0〜39.0秒と同じで、その直後から続けて声ごと16秒（F-110。切らない）",
-   "shows": "ステージでマイクを持って歌う本人"
+   "note": "写っている物: 自分の番で歌う本人。fce896c9ec（週のアルバムの約4分の動画）の音つきの窓の 35.0秒〜39.4秒。v9（#1554 あやと 12/04「ワンピースって腕を上げてるところで終わりで切って」）で、16.27秒を4.40秒に切った。画は窓の 35.0〜38.67秒をそのまま、38.67〜39.03秒（腕を上げきる11コマ）を半分の速さで22コマ。声は窓の 35.0〜39.40秒を切らずに（「ス」の摩擦音が39.37秒ごろまで。終わりに40msのフェード）",
+   "shows": "ステージでマイクを持って歌う本人",
+   "sing": true,
+   "speed_tail": {
+    "from": 110,
+    "to": 121,
+    "speed": 0.5,
+    "why": "腕を上げきる11コマを半分の速さにして、声「ワンピース」の「ス」の終わり（窓の39.40秒）まで画を腕の上がった形のままにする"
+   }
   },
   {
    "src": "f_fdd8b85c51",
@@ -346,28 +353,28 @@
     "text": "海外でもワンピースは人気で大盛り上がり！",
     "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/night-p1-v1/p1/12.wav",
     "tts_text": "[excited]海外でもワンピースは人気で大盛り上がり！",
-    "at": 1363,
+    "at": 1007,
     "mood": "up_pop"
    },
    {
     "text": "ブロのおかげで、最高の夜になった！",
     "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/night-p1-v1/p1/13.wav",
     "tts_text": "[happy]ブロのおかげで、最高の夜になった！",
-    "at": 1433
+    "at": 1077
    },
    {
     "text": "みんなは、50人の前で歌える？",
     "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/night-p1-v1/p1/14.wav",
     "tts_text": "[curious]みんなは、五十人の前で歌える？",
-    "at": 1496
+    "at": 1140
    }
   ]
  },
  "meta": {
   "spec": "/dev/shm/ls/shorts/videos/ro-nightlife/p1/spec.json",
   "fps": 30,
-  "frames": 1575,
-  "seconds": 52.5,
+  "frames": 1219,
+  "seconds": 40.633,
   "rows": [
    {
     "row": 0,
@@ -499,18 +506,19 @@
    {
     "row": 11,
     "from": 875,
-    "frames": 488,
-    "voice_frames": 480,
+    "frames": 132,
+    "voice_frames": 132,
     "cuts": [
-     "25:00:00.0+16.27s"
+     "25:00:00.0+4.40s（後ろ0.37秒は腕を上げきる11コマを半分の速さ）"
     ],
     "line": "（熱唱中♪）",
     "telop": null,
-    "orig_voice": true
+    "orig_voice": true,
+    "sing": true
    },
    {
     "row": 12,
-    "from": 1363,
+    "from": 1007,
     "frames": 70,
     "voice_frames": 62,
     "cuts": [
@@ -522,7 +530,7 @@
    },
    {
     "row": 13,
-    "from": 1433,
+    "from": 1077,
     "frames": 63,
     "voice_frames": 55,
     "cuts": [
@@ -534,7 +542,7 @@
    },
    {
     "row": 14,
-    "from": 1496,
+    "from": 1140,
     "frames": 79,
     "voice_frames": 56,
     "cuts": [
@@ -551,8 +559,8 @@
    "target_cps": 9.0,
    "voiced_s": 32.0,
    "cps_voiced": 8.97,
-   "video_s": 52.5,
-   "cps_video": 5.47
+   "video_s": 40.633,
+   "cps_video": 7.06
   }
  },
  "bgm": {
