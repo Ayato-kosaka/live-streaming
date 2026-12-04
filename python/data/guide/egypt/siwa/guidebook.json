@@ -3,7 +3,7 @@
   "何か": "シワ（シワ・オアシス）を「ガイドブック型の街の面」（/travel/egypt/siwa）にするための材料。行った街（2025-05-09〜05-14）。焼くのは python/guidebook_bake.py",
   "見張り": "python3 python/guide_book_check.py egypt/siwa（出どころの無い事実・座標の無い店・枠の外の座標）。マイマップの CSV も同じ道具が書く（--mymaps）",
   "出どころ": "事実を持つ欄には src（https と見た日）。座標は OpenStreetMap（Nominatim）。値段・営業・入場料・行きかたは2024年以降の出どころだけ（Wikivoyage の日付の無い値段と営業時間は使わない）。確かめきれないものは unknown へ",
-  "行った": "行った街。went は全部 false（行った箱は行った担当が配信の facts から足す）",
+  "行った": "行った街（2025-05-09〜05-14）。went は配信の facts の行だけを持つ（台本の「行った」の段。ファトナス島に結んだ理由はそこ）。骨組みの字には混ぜない",
   "円": "円は 1ユーロ＝58.33ポンド・173.95円（ポンドは2026年12月4日の ExchangeRate-API、円は同じ日の欧州中央銀行の参照レート）で直し、10円で丸めた",
   "地図": "多角形（range.polygon）は、その地区に入っている目印の座標を囲んで外へ広げた、おおよその範囲。区の境ではない。塩湖・ファトナス島・ビル・ワヒド・アブ・シュルーフなど遠い所は見どころマップの外（矢印）。座標の無い大砂海・マラキ・ビラド・エル・ルームは見たいものに置かない（面の構造化データが全部座標を求める）",
   "rank": "見たいものの rank は、初めての人に向けた見どころの大きさ（1 が定番）",
@@ -667,7 +667,26 @@
      "seen": "2026-12-04"
     }
    ],
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "b0j3eqiK4jY@965#place",
+      "ref": "05-10 0:16:05",
+      "video": "b0j3eqiK4jY",
+      "t": 965,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=b0j3eqiK4jY&t=965s"
+     },
+     {
+      "id": "b0j3eqiK4jY@1140#fact",
+      "ref": "05-10 0:19:00",
+      "video": "b0j3eqiK4jY",
+      "t": 1140,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=b0j3eqiK4jY&t=1140s"
+     }
+    ]
+   },
    "links": {
     "see": [
      "aghurmi",
@@ -676,6 +695,12 @@
    },
    "photo": {
     "drawn": "do"
+   },
+   "scene": {
+    "id": "b0j3eqiK4jY@965#place",
+    "video": "b0j3eqiK4jY",
+    "t": 965,
+    "url": "https://www.youtube.com/watch?v=b0j3eqiK4jY&t=965s"
    }
   },
   {
@@ -784,7 +809,34 @@
      "seen": "2026-12-04"
     }
    ],
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "jX6NIopOoLY@2340#place",
+      "ref": "05-09 0:39:00",
+      "video": "jX6NIopOoLY",
+      "t": 2340,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=jX6NIopOoLY&t=2340s"
+     },
+     {
+      "id": "b0j3eqiK4jY@905#place",
+      "ref": "05-10 0:15:05",
+      "video": "b0j3eqiK4jY",
+      "t": 905,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=b0j3eqiK4jY&t=905s"
+     },
+     {
+      "id": "QmUl3HrOOC4@2500#fact",
+      "ref": "05-10 0:41:40",
+      "video": "QmUl3HrOOC4",
+      "t": 2500,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=QmUl3HrOOC4&t=2500s"
+     }
+    ]
+   },
    "links": {
     "see": [
      "cleopatra"
@@ -792,6 +844,12 @@
    },
    "photo": {
     "drawn": "do"
+   },
+   "scene": {
+    "id": "jX6NIopOoLY@2340#place",
+    "video": "jX6NIopOoLY",
+    "t": 2340,
+    "url": "https://www.youtube.com/watch?v=jX6NIopOoLY&t=2340s"
    }
   },
   {
@@ -884,7 +942,42 @@
      "seen": "2026-12-04"
     }
    ],
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "cisSYeOGDUE@390#place",
+      "ref": "05-11 0:06:30",
+      "video": "cisSYeOGDUE",
+      "t": 390,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=390s"
+     },
+     {
+      "id": "x6s9FF_lNlI@1630#move",
+      "ref": "05-10 0:27:10",
+      "video": "x6s9FF_lNlI",
+      "t": 1630,
+      "kind": "move",
+      "url": "https://www.youtube.com/watch?v=x6s9FF_lNlI&t=1630s"
+     },
+     {
+      "id": "x6s9FF_lNlI@1935#fact",
+      "ref": "05-10 0:32:15",
+      "video": "x6s9FF_lNlI",
+      "t": 1935,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=x6s9FF_lNlI&t=1935s"
+     },
+     {
+      "id": "x6s9FF_lNlI@1690#quote",
+      "ref": "05-10 0:28:10",
+      "video": "x6s9FF_lNlI",
+      "t": 1690,
+      "kind": "quote",
+      "url": "https://www.youtube.com/watch?v=x6s9FF_lNlI&t=1690s"
+     }
+    ]
+   },
    "links": {
     "see": [
      "fatnas",
@@ -897,6 +990,12 @@
    },
    "photo": {
     "drawn": "do"
+   },
+   "scene": {
+    "id": "x6s9FF_lNlI@1690#quote",
+    "video": "x6s9FF_lNlI",
+    "t": 1690,
+    "url": "https://www.youtube.com/watch?v=x6s9FF_lNlI&t=1690s"
    }
   },
   {
@@ -1000,7 +1099,58 @@
      "seen": "2026-12-04"
     }
    ],
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "TI2MBw1UTEQ@130#fact",
+      "ref": "05-10 0:02:10",
+      "video": "TI2MBw1UTEQ",
+      "t": 130,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=TI2MBw1UTEQ&t=130s"
+     },
+     {
+      "id": "dRodwhG8esg@545#fact",
+      "ref": "05-10 0:09:05",
+      "video": "dRodwhG8esg",
+      "t": 545,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=dRodwhG8esg&t=545s"
+     },
+     {
+      "id": "dRodwhG8esg@490#caution",
+      "ref": "05-10 0:08:10",
+      "video": "dRodwhG8esg",
+      "t": 490,
+      "kind": "caution",
+      "url": "https://www.youtube.com/watch?v=dRodwhG8esg&t=490s"
+     },
+     {
+      "id": "dRodwhG8esg@35#caution",
+      "ref": "05-10 0:00:35",
+      "video": "dRodwhG8esg",
+      "t": 35,
+      "kind": "caution",
+      "url": "https://www.youtube.com/watch?v=dRodwhG8esg&t=35s"
+     },
+     {
+      "id": "b0j3eqiK4jY@215#place",
+      "ref": "05-10 0:03:35",
+      "video": "b0j3eqiK4jY",
+      "t": 215,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=b0j3eqiK4jY&t=215s"
+     },
+     {
+      "id": "dRodwhG8esg@455#quote",
+      "ref": "05-10 0:07:35",
+      "video": "dRodwhG8esg",
+      "t": 455,
+      "kind": "quote",
+      "url": "https://www.youtube.com/watch?v=dRodwhG8esg&t=455s"
+     }
+    ]
+   },
    "links": {
     "see": [
      "saltpools"
@@ -1008,6 +1158,12 @@
    },
    "photo": {
     "drawn": "do"
+   },
+   "scene": {
+    "id": "dRodwhG8esg@455#quote",
+    "video": "dRodwhG8esg",
+    "t": 455,
+    "url": "https://www.youtube.com/watch?v=dRodwhG8esg&t=455s"
    }
   },
   {
@@ -1215,7 +1371,26 @@
      "seen": "2026-12-04"
     }
    ],
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "cisSYeOGDUE@700#fact",
+      "ref": "05-11 0:11:40",
+      "video": "cisSYeOGDUE",
+      "t": 700,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=700s"
+     },
+     {
+      "id": "cisSYeOGDUE@760#quote",
+      "ref": "05-11 0:12:40",
+      "video": "cisSYeOGDUE",
+      "t": 760,
+      "kind": "quote",
+      "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=760s"
+     }
+    ]
+   },
    "links": {
     "see": [
      "birwahed"
@@ -1226,6 +1401,12 @@
    },
    "photo": {
     "drawn": "do"
+   },
+   "scene": {
+    "id": "cisSYeOGDUE@700#fact",
+    "video": "cisSYeOGDUE",
+    "t": 700,
+    "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=700s"
    }
   },
   {
@@ -1313,7 +1494,42 @@
      "seen": "2026-12-04"
     }
    ],
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "DldXnHtl2RI@95#food",
+      "ref": "05-13 0:01:35",
+      "video": "DldXnHtl2RI",
+      "t": 95,
+      "kind": "food",
+      "url": "https://www.youtube.com/watch?v=DldXnHtl2RI&t=95s"
+     },
+     {
+      "id": "cisSYeOGDUE@555#price",
+      "ref": "05-11 0:09:15",
+      "video": "cisSYeOGDUE",
+      "t": 555,
+      "kind": "price",
+      "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=555s"
+     },
+     {
+      "id": "cisSYeOGDUE@580#price",
+      "ref": "05-11 0:09:40",
+      "video": "cisSYeOGDUE",
+      "t": 580,
+      "kind": "price",
+      "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=580s"
+     },
+     {
+      "id": "cisSYeOGDUE@1280#caution",
+      "ref": "05-11 0:21:20",
+      "video": "cisSYeOGDUE",
+      "t": 1280,
+      "kind": "caution",
+      "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=1280s"
+     }
+    ]
+   },
    "links": {
     "see": [
      "market"
@@ -1326,6 +1542,12 @@
    },
    "photo": {
     "drawn": "do"
+   },
+   "scene": {
+    "id": "DldXnHtl2RI@95#food",
+    "video": "DldXnHtl2RI",
+    "t": 95,
+    "url": "https://www.youtube.com/watch?v=DldXnHtl2RI&t=95s"
    }
   }
  ],
@@ -1453,7 +1675,26 @@
      }
     ]
    },
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "b0j3eqiK4jY@965#place",
+      "ref": "05-10 0:16:05",
+      "video": "b0j3eqiK4jY",
+      "t": 965,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=b0j3eqiK4jY&t=965s"
+     },
+     {
+      "id": "b0j3eqiK4jY@1140#fact",
+      "ref": "05-10 0:19:00",
+      "video": "b0j3eqiK4jY",
+      "t": 1140,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=b0j3eqiK4jY&t=1140s"
+     }
+    ]
+   },
    "lat": 29.205136,
    "lon": 25.543406,
    "coord_src": [
@@ -1511,6 +1752,12 @@
      "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/SiwaAghurmiTemple.jpg/250px-SiwaAghurmiTemple.jpg",
      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/SiwaAghurmiTemple.jpg/500px-SiwaAghurmiTemple.jpg"
     }
+   },
+   "scene": {
+    "id": "b0j3eqiK4jY@965#place",
+    "video": "b0j3eqiK4jY",
+    "t": 965,
+    "url": "https://www.youtube.com/watch?v=b0j3eqiK4jY&t=965s"
    }
   },
   {
@@ -1620,7 +1867,34 @@
      }
     ]
    },
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "jX6NIopOoLY@2340#place",
+      "ref": "05-09 0:39:00",
+      "video": "jX6NIopOoLY",
+      "t": 2340,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=jX6NIopOoLY&t=2340s"
+     },
+     {
+      "id": "b0j3eqiK4jY@905#place",
+      "ref": "05-10 0:15:05",
+      "video": "b0j3eqiK4jY",
+      "t": 905,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=b0j3eqiK4jY&t=905s"
+     },
+     {
+      "id": "QmUl3HrOOC4@2500#fact",
+      "ref": "05-10 0:41:40",
+      "video": "QmUl3HrOOC4",
+      "t": 2500,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=QmUl3HrOOC4&t=2500s"
+     }
+    ]
+   },
    "lat": 29.196957,
    "lon": 25.550101,
    "coord_src": [
@@ -1690,6 +1964,12 @@
      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Cleopatra%27s_Pool_-_Spring_of_Juba.jpg/500px-Cleopatra%27s_Pool_-_Spring_of_Juba.jpg",
      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Cleopatra%27s_Pool_-_Spring_of_Juba.jpg/960px-Cleopatra%27s_Pool_-_Spring_of_Juba.jpg"
     }
+   },
+   "scene": {
+    "id": "jX6NIopOoLY@2340#place",
+    "video": "jX6NIopOoLY",
+    "t": 2340,
+    "url": "https://www.youtube.com/watch?v=jX6NIopOoLY&t=2340s"
    }
   },
   {
@@ -1718,7 +1998,34 @@
      }
     ]
    },
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "cisSYeOGDUE@390#place",
+      "ref": "05-11 0:06:30",
+      "video": "cisSYeOGDUE",
+      "t": 390,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=390s"
+     },
+     {
+      "id": "x6s9FF_lNlI@1630#move",
+      "ref": "05-10 0:27:10",
+      "video": "x6s9FF_lNlI",
+      "t": 1630,
+      "kind": "move",
+      "url": "https://www.youtube.com/watch?v=x6s9FF_lNlI&t=1630s"
+     },
+     {
+      "id": "x6s9FF_lNlI@1935#fact",
+      "ref": "05-10 0:32:15",
+      "video": "x6s9FF_lNlI",
+      "t": 1935,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=x6s9FF_lNlI&t=1935s"
+     }
+    ]
+   },
    "lat": 29.192554,
    "lon": 25.479378,
    "coord_src": [
@@ -1788,6 +2095,12 @@
      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Fatnas_Island_2025_%2812654%29.jpg/500px-Fatnas_Island_2025_%2812654%29.jpg",
      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Fatnas_Island_2025_%2812654%29.jpg/960px-Fatnas_Island_2025_%2812654%29.jpg"
     }
+   },
+   "scene": {
+    "id": "cisSYeOGDUE@390#place",
+    "video": "cisSYeOGDUE",
+    "t": 390,
+    "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=390s"
    }
   },
   {
@@ -1821,7 +2134,58 @@
      }
     ]
    },
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "TI2MBw1UTEQ@130#fact",
+      "ref": "05-10 0:02:10",
+      "video": "TI2MBw1UTEQ",
+      "t": 130,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=TI2MBw1UTEQ&t=130s"
+     },
+     {
+      "id": "dRodwhG8esg@545#fact",
+      "ref": "05-10 0:09:05",
+      "video": "dRodwhG8esg",
+      "t": 545,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=dRodwhG8esg&t=545s"
+     },
+     {
+      "id": "dRodwhG8esg@490#caution",
+      "ref": "05-10 0:08:10",
+      "video": "dRodwhG8esg",
+      "t": 490,
+      "kind": "caution",
+      "url": "https://www.youtube.com/watch?v=dRodwhG8esg&t=490s"
+     },
+     {
+      "id": "dRodwhG8esg@35#caution",
+      "ref": "05-10 0:00:35",
+      "video": "dRodwhG8esg",
+      "t": 35,
+      "kind": "caution",
+      "url": "https://www.youtube.com/watch?v=dRodwhG8esg&t=35s"
+     },
+     {
+      "id": "b0j3eqiK4jY@215#place",
+      "ref": "05-10 0:03:35",
+      "video": "b0j3eqiK4jY",
+      "t": 215,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=b0j3eqiK4jY&t=215s"
+     },
+     {
+      "id": "dRodwhG8esg@455#quote",
+      "ref": "05-10 0:07:35",
+      "video": "dRodwhG8esg",
+      "t": 455,
+      "kind": "quote",
+      "url": "https://www.youtube.com/watch?v=dRodwhG8esg&t=455s"
+     }
+    ]
+   },
    "lat": 29.203957,
    "lon": 25.614722,
    "coord_src": [
@@ -1891,6 +2255,12 @@
      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Siwa_salt_pools_18.jpg/500px-Siwa_salt_pools_18.jpg",
      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Siwa_salt_pools_18.jpg/960px-Siwa_salt_pools_18.jpg"
     }
+   },
+   "scene": {
+    "id": "dRodwhG8esg@455#quote",
+    "video": "dRodwhG8esg",
+    "t": 455,
+    "url": "https://www.youtube.com/watch?v=dRodwhG8esg&t=455s"
    }
   },
   {
@@ -2725,7 +3095,18 @@
      ]
     },
     "stores": [],
-    "went": false,
+    "went": {
+     "facts": [
+      {
+       "id": "DldXnHtl2RI@1410#food",
+       "ref": "05-13 0:23:30",
+       "video": "DldXnHtl2RI",
+       "t": 1410,
+       "kind": "food",
+       "url": "https://www.youtube.com/watch?v=DldXnHtl2RI&t=1410s"
+      }
+     ]
+    },
     "pork_note": {
      "text": "肉の種類は出どころに書かれていない。店で確かめる。",
      "src": [
@@ -2735,6 +3116,12 @@
        "seen": "2026-12-04"
       }
      ]
+    },
+    "scene": {
+     "id": "DldXnHtl2RI@1410#food",
+     "video": "DldXnHtl2RI",
+     "t": 1410,
+     "url": "https://www.youtube.com/watch?v=DldXnHtl2RI&t=1410s"
     }
    },
    {
@@ -3118,7 +3505,48 @@
      ]
     },
     "stores": [],
-    "went": false
+    "went": {
+     "facts": [
+      {
+       "id": "DldXnHtl2RI@95#food",
+       "ref": "05-13 0:01:35",
+       "video": "DldXnHtl2RI",
+       "t": 95,
+       "kind": "food",
+       "url": "https://www.youtube.com/watch?v=DldXnHtl2RI&t=95s"
+      },
+      {
+       "id": "cisSYeOGDUE@555#price",
+       "ref": "05-11 0:09:15",
+       "video": "cisSYeOGDUE",
+       "t": 555,
+       "kind": "price",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=555s"
+      },
+      {
+       "id": "cisSYeOGDUE@580#price",
+       "ref": "05-11 0:09:40",
+       "video": "cisSYeOGDUE",
+       "t": 580,
+       "kind": "price",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=580s"
+      },
+      {
+       "id": "cisSYeOGDUE@1280#caution",
+       "ref": "05-11 0:21:20",
+       "video": "cisSYeOGDUE",
+       "t": 1280,
+       "kind": "caution",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=1280s"
+      }
+     ]
+    },
+    "scene": {
+     "id": "DldXnHtl2RI@95#food",
+     "video": "DldXnHtl2RI",
+     "t": 95,
+     "url": "https://www.youtube.com/watch?v=DldXnHtl2RI&t=95s"
+    }
    },
    {
     "key": "stuffeddates",
@@ -3254,7 +3682,48 @@
       "maps": "https://www.google.com/maps/search/?api=1&query=OLA+restaurant+Siwa+Oasis&hl=ja"
      }
     ],
-    "went": false
+    "went": {
+     "facts": [
+      {
+       "id": "cisSYeOGDUE@640#price",
+       "ref": "05-11 0:10:40",
+       "video": "cisSYeOGDUE",
+       "t": 640,
+       "kind": "price",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=640s"
+      },
+      {
+       "id": "cisSYeOGDUE@650#caution",
+       "ref": "05-11 0:10:50",
+       "video": "cisSYeOGDUE",
+       "t": 650,
+       "kind": "caution",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=650s"
+      },
+      {
+       "id": "cisSYeOGDUE@840#food",
+       "ref": "05-11 0:14:00",
+       "video": "cisSYeOGDUE",
+       "t": 840,
+       "kind": "food",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=840s"
+      },
+      {
+       "id": "cisSYeOGDUE@1180#fact",
+       "ref": "05-11 0:19:40",
+       "video": "cisSYeOGDUE",
+       "t": 1180,
+       "kind": "fact",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=1180s"
+      }
+     ]
+    },
+    "scene": {
+     "id": "cisSYeOGDUE@840#food",
+     "video": "cisSYeOGDUE",
+     "t": 840,
+     "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=840s"
+    }
    },
    {
     "key": "konafa",
@@ -3758,7 +4227,40 @@
       "maps": "https://www.google.com/maps/search/?api=1&query=Abdu+Restaurant+Siwa+Oasis&hl=ja"
      }
     ],
-    "went": false
+    "went": {
+     "facts": [
+      {
+       "id": "8jKvOuhS-Wc@1490#food",
+       "ref": "05-10 0:24:50",
+       "video": "8jKvOuhS-Wc",
+       "t": 1490,
+       "kind": "food",
+       "url": "https://www.youtube.com/watch?v=8jKvOuhS-Wc&t=1490s"
+      },
+      {
+       "id": "x6s9FF_lNlI@1805#food",
+       "ref": "05-10 0:30:05",
+       "video": "x6s9FF_lNlI",
+       "t": 1805,
+       "kind": "food",
+       "url": "https://www.youtube.com/watch?v=x6s9FF_lNlI&t=1805s"
+      },
+      {
+       "id": "x6s9FF_lNlI@1930#food",
+       "ref": "05-10 0:32:10",
+       "video": "x6s9FF_lNlI",
+       "t": 1930,
+       "kind": "food",
+       "url": "https://www.youtube.com/watch?v=x6s9FF_lNlI&t=1930s"
+      }
+     ]
+    },
+    "scene": {
+     "id": "x6s9FF_lNlI@1805#food",
+     "video": "x6s9FF_lNlI",
+     "t": 1805,
+     "url": "https://www.youtube.com/watch?v=x6s9FF_lNlI&t=1805s"
+    }
    },
    {
     "key": "sahlab",
@@ -3859,7 +4361,32 @@
     },
     "alcohol": false,
     "stores": [],
-    "went": false
+    "went": {
+     "facts": [
+      {
+       "id": "cisSYeOGDUE@555#price",
+       "ref": "05-11 0:09:15",
+       "video": "cisSYeOGDUE",
+       "t": 555,
+       "kind": "price",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=555s"
+      },
+      {
+       "id": "cisSYeOGDUE@580#price",
+       "ref": "05-11 0:09:40",
+       "video": "cisSYeOGDUE",
+       "t": 580,
+       "kind": "price",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=580s"
+      }
+     ]
+    },
+    "scene": {
+     "id": "cisSYeOGDUE@555#price",
+     "video": "cisSYeOGDUE",
+     "t": 555,
+     "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=555s"
+    }
    },
    {
     "key": "stuffeddates",
@@ -3975,7 +4502,40 @@
       "maps": "https://www.google.com/maps/search/?api=1&query=Cleopatra%27s+Spring+shops+Siwa+Oasis&hl=ja"
      }
     ],
-    "went": false
+    "went": {
+     "facts": [
+      {
+       "id": "cisSYeOGDUE@640#price",
+       "ref": "05-11 0:10:40",
+       "video": "cisSYeOGDUE",
+       "t": 640,
+       "kind": "price",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=640s"
+      },
+      {
+       "id": "cisSYeOGDUE@650#caution",
+       "ref": "05-11 0:10:50",
+       "video": "cisSYeOGDUE",
+       "t": 650,
+       "kind": "caution",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=650s"
+      },
+      {
+       "id": "cisSYeOGDUE@1180#fact",
+       "ref": "05-11 0:19:40",
+       "video": "cisSYeOGDUE",
+       "t": 1180,
+       "kind": "fact",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=1180s"
+      }
+     ]
+    },
+    "scene": {
+     "id": "cisSYeOGDUE@640#price",
+     "video": "cisSYeOGDUE",
+     "t": 640,
+     "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=640s"
+    }
    },
    {
     "key": "oliveoil",
@@ -4481,6 +5041,27 @@
         "seen": "2026-12-04"
        }
       ]
+     },
+     {
+      "text": "カイロから深夜にバスに乗って、朝に着く予定が遅延を重ねて、約12時間かかりました。夜行バスは地元の人で満席で、首が取れそうになりながら寝たり起きたりでした。",
+      "facts": [
+       {
+        "id": "jX6NIopOoLY@270#move",
+        "ref": "05-09 0:04:30",
+        "video": "jX6NIopOoLY",
+        "t": 270,
+        "kind": "move",
+        "url": "https://www.youtube.com/watch?v=jX6NIopOoLY&t=270s"
+       },
+       {
+        "id": "jX6NIopOoLY@300#caution",
+        "ref": "05-09 0:05:00",
+        "video": "jX6NIopOoLY",
+        "t": 300,
+        "kind": "caution",
+        "url": "https://www.youtube.com/watch?v=jX6NIopOoLY&t=300s"
+       }
+      ]
      }
     ]
    },
@@ -4540,6 +5121,35 @@
         "name": "Siwawi「Prices」（2026年10月25日更新）",
         "url": "https://www.siwawi.com/en/prices",
         "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "車を持つ人は珍しいらしく、移動はバイクかトゥクトゥクの人が多いです。宿から大きなオアシスまでは、徒歩1時間ぐらい。夜に歩いて行くと、帰りに犬が鳴き出して怖かったです。",
+      "facts": [
+       {
+        "id": "cisSYeOGDUE@195#move",
+        "ref": "05-11 0:03:15",
+        "video": "cisSYeOGDUE",
+        "t": 195,
+        "kind": "move",
+        "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=195s"
+       },
+       {
+        "id": "AVJG-lUAZ8A@1920#move",
+        "ref": "05-14 0:32:00",
+        "video": "AVJG-lUAZ8A",
+        "t": 1920,
+        "kind": "move",
+        "url": "https://www.youtube.com/watch?v=AVJG-lUAZ8A&t=1920s"
+       },
+       {
+        "id": "AVJG-lUAZ8A@1930#caution",
+        "ref": "05-14 0:32:10",
+        "video": "AVJG-lUAZ8A",
+        "t": 1930,
+        "kind": "caution",
+        "url": "https://www.youtube.com/watch?v=AVJG-lUAZ8A&t=1930s"
        }
       ]
      }

@@ -1,7 +1,7 @@
 {
  "_meta": {
   "何か": "シワのガイドブックの面（/travel/egypt/siwa）の組み立て。材料（guidebook.json）にあるのは事実で、ここにあるのは選びかたと並べかただけ。焼くのは python/guidebook_bake.py",
-  "行った": "行った街。カード・話・一言は行った担当が足す（この台本は骨組み）",
+  "行った": "行った街。この街の日のあやと島カードは使っていないので、行った箱は話と場面だけ。話（story）は facts の行をつないだあやとの一人称（docs/guide-blog.md）で、記事のある品は要約だけ（article）。一言は節に1つ",
   "どんな街": "問いは日本語の頁がシワを語る3つ（材料の about.why_src）。前の街の問いを写していない",
   "題": "「シワ・オアシス観光ガイド」が頭（docs/island-misses.md #332・#333）"
  },
@@ -27,8 +27,167 @@
   "catch": 0
  },
  "cards": {},
- "say": {},
- "items": {},
+ "say": {
+  "see": "saltpools",
+  "todo": "fatnas"
+ },
+ "items": {
+  "see/saltpools": {
+   "story": {
+    "text": "道の両側が塩で、雪のように真っ白でした。入ってみると、めちゃくちゃ浮きます。ただ、はしごが無くて出入りは難しく、湖の中では電波が消えました。",
+    "facts": [
+     "TI2MBw1UTEQ@130#fact",
+     "dRodwhG8esg@545#fact",
+     "dRodwhG8esg@490#caution",
+     "dRodwhG8esg@35#caution"
+    ]
+   },
+   "article": "lake"
+  },
+  "todo/saltpool": {
+   "story": {
+    "text": "道の両側が塩で、雪のように真っ白でした。入ってみると、めちゃくちゃ浮きます。ただ、はしごが無くて出入りは難しく、湖の中では電波が消えました。",
+    "facts": [
+     "TI2MBw1UTEQ@130#fact",
+     "dRodwhG8esg@545#fact",
+     "dRodwhG8esg@490#caution",
+     "dRodwhG8esg@35#caution"
+    ]
+   },
+   "article": "lake"
+  },
+  "see/aghurmi": {
+   "story": {
+    "text": "アモン神殿は、入れませんでした。ただ、そこから神殿もオアシスも見えて、綺麗でした。",
+    "facts": [
+     "b0j3eqiK4jY@965#place",
+     "b0j3eqiK4jY@1140#fact"
+    ]
+   }
+  },
+  "todo/oracle": {
+   "story": {
+    "text": "アモン神殿は、入れませんでした。ただ、そこから神殿もオアシスも見えて、綺麗でした。",
+    "facts": [
+     "b0j3eqiK4jY@965#place",
+     "b0j3eqiK4jY@1140#fact"
+    ]
+   }
+  },
+  "see/cleopatra": {
+   "story": {
+    "text": "クレオパトラの泉は、見に行ったけれど入りませんでした。電波が悪くて何も見られず、とんぼ帰りした日もあります。着いたのに、入るのをやめた日もありました。",
+    "facts": [
+     "jX6NIopOoLY@2340#place",
+     "b0j3eqiK4jY@905#place",
+     "QmUl3HrOOC4@2500#fact"
+    ]
+   }
+  },
+  "todo/cleopatra": {
+   "story": {
+    "text": "クレオパトラの泉は、見に行ったけれど入りませんでした。電波が悪くて何も見られず、とんぼ帰りした日もあります。着いたのに、入るのをやめた日もありました。",
+    "facts": [
+     "jX6NIopOoLY@2340#place",
+     "b0j3eqiK4jY@905#place",
+     "QmUl3HrOOC4@2500#fact"
+    ]
+   }
+  },
+  "see/fatnas": {
+   "story": {
+    "text": "ファントムアイランドは、座る場所や飲み物が多くて、マンゴーの飲み物も美味しかったです。夕日の席は、水辺に決めました。",
+    "facts": [
+     "cisSYeOGDUE@390#place",
+     "x6s9FF_lNlI@1630#move"
+    ]
+   },
+   "article": "sunset"
+  },
+  "todo/fatnas": {
+   "story": {
+    "text": "夕日の席は、水辺に決めました。川は少し臭かったけれど、この場所がとても気に入りました。",
+    "facts": [
+     "x6s9FF_lNlI@1630#move",
+     "x6s9FF_lNlI@1935#fact"
+    ]
+   },
+   "article": "sunset"
+  },
+  "todo/camp": {
+   "story": {
+    "text": "砂漠の星は見えましたが、思っていた教科書のような星空ではなく、月が明るかったです。",
+    "facts": [
+     "cisSYeOGDUE@700#fact"
+    ]
+   }
+  },
+  "todo/dates": {
+   "story": {
+    "text": "生のデーツを初めて見ました。ツヤツヤに光っていて、めちゃくちゃ甘かったです。店先のデーツは、全部ゴリゴリ洗ってから食べました。",
+    "facts": [
+     "DldXnHtl2RI@95#food",
+     "cisSYeOGDUE@1280#caution"
+    ]
+   }
+  },
+  "eat/dates": {
+   "story": {
+    "text": "生のデーツを初めて見ました。ツヤツヤに光っていて、めちゃくちゃ甘かったです。1kgで75円ほど、500gなら50円ほどでした。",
+    "facts": [
+     "DldXnHtl2RI@95#food",
+     "cisSYeOGDUE@555#price",
+     "cisSYeOGDUE@580#price"
+    ]
+   }
+  },
+  "eat/olives": {
+   "story": {
+    "text": "瓶入りのオリーブは、あまり美味しくなくて、トルコのほうが美味しいと感じました。蓋が壊れていて、傾けると中の液体が全部出てきます。",
+    "facts": [
+     "cisSYeOGDUE@840#food",
+     "cisSYeOGDUE@650#caution"
+    ]
+   }
+  },
+  "eat/juice": {
+   "story": {
+    "text": "デーツの生搾りジュースと、マンゴージュースを飲みました。マンゴージュースには、砂糖を入れてもらいました。",
+    "facts": [
+     "8jKvOuhS-Wc@1490#food",
+     "x6s9FF_lNlI@1805#food",
+     "x6s9FF_lNlI@1930#food"
+    ]
+   }
+  },
+  "eat/feteer": {
+   "story": {
+    "text": "大好きなパン「フェターメシャレット」を買いました。パイ生地をぎゅっと練り込み、油たっぷりで窯で焼く、甘くないおかずパンです。",
+    "facts": [
+     "DldXnHtl2RI@1410#food"
+    ]
+   }
+  },
+  "buy/dates": {
+   "story": {
+    "text": "デーツは、1kgで75円ほど。500gなら50円ほどでした。",
+    "facts": [
+     "cisSYeOGDUE@555#price",
+     "cisSYeOGDUE@580#price"
+    ]
+   }
+  },
+  "buy/olives": {
+   "story": {
+    "text": "瓶入りのオリーブは、300円ほどで買いました。100粒ほど入っていて、3日では食べきれません。蓋が壊れていて、傾けると中の液体が全部出てきます。",
+    "facts": [
+     "cisSYeOGDUE@640#price",
+     "cisSYeOGDUE@1180#fact",
+     "cisSYeOGDUE@650#caution"
+    ]
+   }
+  }
+ },
  "about": {
   "water": {
    "q": "なぜ砂漠のまん中に水が？",
