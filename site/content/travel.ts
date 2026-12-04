@@ -85,6 +85,8 @@ const WALKED_FIXED: { slug: string; card: ShareKey }[] = [
   { slug: "albania", card: "map" },
   /* エレバンのガイドが同じ段に入った（2026-11-23）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "armenia", card: "map" },
+  /* シワのガイドが同じ段に入った（2026-12-04）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "egypt", card: "map" },
 ];
 
 function build(): TravelPlace[] {
