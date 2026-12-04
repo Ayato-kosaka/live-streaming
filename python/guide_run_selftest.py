@@ -128,6 +128,12 @@ def main() -> int:
     else:
         print(f"[7] ✕ {ks} {arts}")
         ng += 1
+    ws = [gr.watch_skips(k) for k in ("articles", "book", "hand")]
+    if ws[0] == ["面の見張り（guide_watch）", "形の見張り（guidebook.mjs・390幅を撮る）"] and ws[1] == [] and ws[2] == []:
+        print("[8] ○ 記事だけの街は guide_watch と guidebook.mjs を飛ばす（材料の街・手で組んだ街は飛ばさない）")
+    else:
+        print(f"[8] ✕ {ws}")
+        ng += 1
     return 1 if ng else 0
 
 

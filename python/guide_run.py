@@ -214,6 +214,15 @@ def kind(key: str, root: Path = ROOT, hand: set[str] | None = None) -> str:
     return "articles" if articles(key, root) else "none"
 
 
+# 入口の面にガイドの本文（article.tg / article.gb）も窓（dialog.gb-dlg）も無い街（ADR 0045）で、見張りの「面」の2本を飛ばす。
+# 記事は記事の `--check --dist` が見る。heavy_watch.yml の「5. 面の見張り」はこの表を読む
+WATCH_SKIP = {"articles": ["面の見張り（guide_watch）", "形の見張り（guidebook.mjs・390幅を撮る）"]}
+
+
+def watch_skips(k: str) -> list[str]:
+    return WATCH_SKIP.get(k, [])
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -229,6 +238,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--why", default="", help="落ちた所の欄（skip の理由など）。ログより先に使う")
     k = sub.add_parser("kind", help="入力の種類を1語で出す（book / hand / articles。どれでもなければ none で 2）")
     k.add_argument("guide")
+    w = sub.add_parser("watch-skips", help="この種類で飛ばす面の見張りの名前を1行ずつ出す")
+    w.add_argument("kind")
     p = sub.add_parser("report")
     p.add_argument("--rows", type=Path, required=True)
     p.add_argument("--pr", type=int, required=True)
@@ -249,6 +260,9 @@ def main(argv: list[str] | None = None) -> int:
         k = kind(a.guide)
         print(k)
         return 2 if k == "none" else 0
+    if a.cmd == "watch-skips":
+        print("\n".join(watch_skips(a.kind)))
+        return 0
     if a.cmd == "row":
         if a.why:
             with a.rows.open("a", encoding="utf-8") as f:
