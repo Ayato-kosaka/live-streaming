@@ -282,6 +282,11 @@ PAGES: dict[str, str] = {
     "siwa-lake.ts": "シワの塩湖に入ってきたの記事（/travel/egypt/siwa/lake）の、一言と場面のリンク",
     "siwa-sunset.ts": "シワのオアシスで夕日を待ったの記事（/travel/egypt/siwa/sunset）の、一言と場面のリンク",
     "sofia-yogurt.ts": "ソフィアで本場のヨーグルトを探してきたの記事（/travel/bulgaria/sofia/yogurt）の、一言と場面のリンク",
+    "cairo-giza.ts": "ギザのピラミッドに行ってきたの記事（/travel/egypt/cairo/giza）の、一言と場面のリンク",
+    "cairo-arrival.ts": "カイロに着いた日と街の動きかたの記事（/travel/egypt/cairo/arrival）の、一言と場面のリンク",
+    "cairo-food.ts": "カイロで食べてきたものの記事（/travel/egypt/cairo/food）の、一言と場面のリンク",
+    "luxor-arrival.ts": "ルクソールにバスで着いたの記事（/travel/egypt/luxor/arrival）の、一言と場面のリンク",
+    "luxor-west-bank.ts": "ルクソールの墓と葬祭殿に行ってきたの記事（/travel/egypt/luxor/west-bank）の、一言と場面のリンク",
     # 国の面の「この国であったこと」に添える1〜2行（焼くのは `python/stream_digest.py`）
     "streamDigest.ts": "配信1本の1〜2行（/travel/<国> の「この国であったこと」）",
 }
@@ -303,6 +308,7 @@ FRONT = ("projects.ts", "countries.ts", "recipes.ts", "apps.ts", "voices.ts",
          "bucharest-couscous.ts", "bucharest-nightlife.ts", "skopje-stray-cats.ts", "skopje-cookie.ts",
          "skopje-oldtown.ts", "skopje-kosmos.ts", "skopje-square.ts", "skopje-panpan.ts", "skopje-clement.ts", "skopje-debar-maalo.ts", "tirana-walk.ts", "tirana-sufllaqe.ts", "tirana-mosque.ts", "tirana-gjelltore.ts", "tirana-airport.ts", "tirana-hostel.ts", "yerevan-sevan.ts", "yerevan-bus.ts", "yerevan-lake.ts",
          "yerevan-cascade.ts", "yerevan-memorial.ts", "yerevan-bakery.ts", "yerevan-market.ts",
+         "cairo-giza.ts", "cairo-arrival.ts", "cairo-food.ts", "luxor-arrival.ts", "luxor-west-bank.ts",
          "siwa-lake.ts", "siwa-sunset.ts")
 # `months.ts` は一覧の側。その月の配信を**ぜんぶ**並べる面なので、1本が
 # 見られなくなっても隣に生きた配信が並んでいる（`chapterStreams.ts` と同じ形）。

@@ -48,6 +48,17 @@ export default function CityEntry({ country, city }: { country: string; city: st
   const e = entryOf(country, city);
   const place = travelPage(country);
   const streams = e.streams;
+  /* 同じ日に同じ題の配信が2本ある回（止まって立て直した回。ルクソール 2025-05-03）は、読み上げる名前に「この日の何本目か」を足す。
+     数えるのは面に出る全部（畳みをまたぐ）。ぶつかっていない配信には渡さない（`app/travel/record.tsx` と同じ形） */
+  const sameDay = new Map<string, string[]>();
+  for (const v of streams) {
+    const key = `${v.date}\u0000${v.title}`;
+    sameDay.set(key, [...(sameDay.get(key) ?? []), v.videoId]);
+  }
+  const nthOf = (v: { date: string; videoId: string; title: string }) => {
+    const ids = sameDay.get(`${v.date}\u0000${v.title}`);
+    return ids && ids.length > 1 ? ids.indexOf(v.videoId) + 1 : undefined;
+  };
   const period = e.spans.map((s, i) => spanJa(s.from, s.to, i > 0 && e.spans[i - 1].to.slice(0, 4) === s.from.slice(0, 4))).join("・");
   return (
     <PageShell crumbs={travelCityCrumbs(country, city)}>
@@ -61,8 +72,9 @@ export default function CityEntry({ country, city }: { country: string; city: st
       />
       <PageHead mark={<Flag slug={country} size={30} />} title={e.city.name} lead={period ? `${e.countryName}。${period}（配信${streams.length}本）` : e.countryName} />
 
+      {/* 写真の出どころのリンクの当たりは下へ25px伸びる（article.css）。下の箱に食われて48pxを割らないよう、余白を足す */}
       {e.cover && (
-        <div style={{ marginBottom: "var(--sp-5)" }}>
+        <div style={{ marginBottom: "calc(var(--sp-5) + 12px)" }}>
           <Figure p={e.cover} sizes="(min-width: 940px) 900px, 100vw" eager className="ta-cover" />
         </div>
       )}
@@ -88,14 +100,14 @@ export default function CityEntry({ country, city }: { country: string; city: st
           <h2>{e.city.name}からの配信</h2>
           <div className="scards">
             {streams.slice(0, STREAMS_SHOWN).map((v) => (
-              <StreamCard key={v.videoId} videoId={v.videoId} title={v.title} date={v.date} />
+              <StreamCard key={v.videoId} videoId={v.videoId} title={v.title} date={v.date} nth={nthOf(v)} />
             ))}
           </div>
           {streams.length > STREAMS_SHOWN && (
             <Fold title="ほかの配信" note={`${streams.length - STREAMS_SHOWN}本`}>
               <div className="scards">
                 {streams.slice(STREAMS_SHOWN).map((v) => (
-                  <StreamCard key={v.videoId} videoId={v.videoId} title={v.title} date={v.date} />
+                  <StreamCard key={v.videoId} videoId={v.videoId} title={v.title} date={v.date} nth={nthOf(v)} />
                 ))}
               </div>
             </Fold>

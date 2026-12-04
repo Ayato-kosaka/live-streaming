@@ -38,6 +38,11 @@ import { ARTICLE as YEREVAN_BAKERY } from "./armenia/yerevan-bakery";
 import { ARTICLE as YEREVAN_MARKET } from "./armenia/yerevan-market";
 import { ARTICLE as SIWA_LAKE } from "./egypt/siwa-lake";
 import { ARTICLE as SIWA_SUNSET } from "./egypt/siwa-sunset";
+import { ARTICLE as CAIRO_GIZA } from "./egypt/cairo-giza";
+import { ARTICLE as CAIRO_ARRIVAL } from "./egypt/cairo-arrival";
+import { ARTICLE as CAIRO_FOOD } from "./egypt/cairo-food";
+import { ARTICLE as LUXOR_ARRIVAL } from "./egypt/luxor-arrival";
+import { ARTICLE as LUXOR_WEST_BANK } from "./egypt/luxor-west-bank";
 
 /**
  * 記事（`/travel/<国>/<街>/<話>`）の中身（焼いたもの）の名簿。鍵は `<国>/<街>/<話>`。
@@ -86,6 +91,11 @@ const ARTICLES: Record<string, GuideArticle> = {
   "armenia/yerevan/market": YEREVAN_MARKET,
   "egypt/siwa/lake": SIWA_LAKE,
   "egypt/siwa/sunset": SIWA_SUNSET,
+  "egypt/cairo/giza": CAIRO_GIZA,
+  "egypt/cairo/arrival": CAIRO_ARRIVAL,
+  "egypt/cairo/food": CAIRO_FOOD,
+  "egypt/luxor/arrival": LUXOR_ARRIVAL,
+  "egypt/luxor/west-bank": LUXOR_WEST_BANK,
 };
 
 /** 記事の中身。**無ければ書き出しを止める**（名簿に在るのに中身の無い記事を黙って出さない） */
