@@ -8,6 +8,7 @@ import IsleBoard from "./IsleBoard";
 import Icon from "@/components/ui/IconCore";
 import { shortHref, shortThumb } from "@/content/shorts";
 import { useChapterDays } from "./ChapDays";
+import { useChapterCountryCount } from "./ChapCountries";
 import { NOT_YET } from "@/lib/useToday";
 import type { IsleFact, IslePlaceSpec } from "./spec";
 
@@ -21,7 +22,10 @@ import type { IsleFact, IslePlaceSpec } from "./spec";
 function Fact({ f }: { f: IsleFact }) {
   const n = useChapterDays(f.since, NaN);
   /* 歩いている島の日数は、今日が分かるまで場所だけ取る（`ChapDays.tsx`。#339） */
-  const v = !f.since ? f.n : n === null ? NOT_YET : Number.isFinite(n) ? n.toLocaleString() : f.n;
+  const k = useChapterCountryCount(f.walked, NaN);
+  const v = f.walked
+    ? k === null ? NOT_YET : Number.isFinite(k) ? k.toLocaleString() : f.n
+    : !f.since ? f.n : n === null ? NOT_YET : Number.isFinite(n) ? n.toLocaleString() : f.n;
   return (
     <li>
       <b>

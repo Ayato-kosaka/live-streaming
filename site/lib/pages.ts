@@ -38,6 +38,7 @@ import { STREAM_TYPES } from "@/content/streamTypes";
 import { TIP_PLACE } from "@/content/tip";
 import { TRAVEL, TRAVEL_ARTICLES, TRAVEL_CITIES, TRAVEL_LABEL, TRAVEL_PLACES } from "@/content/travel";
 import { articleOf } from "@/content/travel/articles";
+import { entryOf } from "@/content/travel/entry";
 import { LASTMOD } from "@/lib/lastmod";
 
 /** 面1枚 */
@@ -112,6 +113,8 @@ const MEMBERS: Record<Route, Member> = {
     pages: () =>
       TRAVEL_CITIES.map((c) => {
         if (c.draft) return { path: c.href, name: c.name, unlisted: true };
+        /* 入口の面（ガイドを書かない街。ADR 0045）。絵は記事のほうが持つので、街の面の画像には出さない */
+        if (c.entry) return { path: c.href, name: c.name, lastmod: entryOf(c.country, c.slug).updated };
         const g = guidebookOf(c.country, c.slug);
         if (!g) throw new Error(`lib/pages.ts: ${c.country}/${c.slug} の中身が content/guidebook/ に無い`);
         const d = readDrawn(c.country, c.slug);

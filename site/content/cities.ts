@@ -29,6 +29,13 @@ export type CityRow = {
   name: string;
   /** 公開前（`content/travel.ts` の `TravelCity` の注） */
   draft?: true;
+  /**
+   * **入口の面**（ガイドを書かず、記事だけの街。B の街。`docs/adr/0045-city-entry-page.md`）。
+   * 面は `components/travel/CityEntry.tsx` の3行の `page.tsx`。中身は持たず、記事・滞在の表から引く。
+   * 足すときは `draft: true` も付け、**公開の記事が1本以上になってから**印を外す
+   * （見張り `site/selftest/cityentry_selftest.mjs`）。ガイドを書いたら `entry` を外す（道は同じ）
+   */
+  entry?: true;
 };
 
 export const CITIES: CityRow[] = [
