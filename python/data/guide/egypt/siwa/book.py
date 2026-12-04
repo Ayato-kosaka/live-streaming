@@ -494,12 +494,111 @@ unknown = [
     {"what": "町の中心のレストランの献立と値段（オラ・アブドゥ・テケイェットなど）", "why": "店の頁の「1人200〜400ポンド」の目安だけ。品ごとの値段が書かれた2024年以降の献立が見つからない"},
 ]
 
+# ------------------------------------------------------------------ 行った箱（配信の facts の行。2025-05-09〜05-14）
+# 行った箱は、ガイドの品にだけ肉付けする（facts から品を作らない）。この街の日のあやと島カードは使っていない。
+# 厚い所は記事にした: 塩湖（lake。05-10 の4本）・夕日の席と暑さと星（sunset。05-10 の夜と 05-11）。
+# **ファトナス島の品に結んだ根拠**: 05-11 の配信が「ファントムアイランドに行き、座る場所や飲み物が多く、マンゴーの飲み物も美味しかった」と
+# 言い、05-10 の夕方の配信に「島に近づくほど電波が良い」「足こぎボート」「水辺の席」「マンゴージュース」が在る（島の名前は 05-10 の行に無い）。
+# 使わなかった行: 確かめが要る行（verify）・チャットが出どころの行（via）・どの品にも結べない行（食べ物の屋台・宿・ツアーの値段など）
+
+import json as _json
+
+
+def _days() -> dict:
+    """動画の id → 配信の日（MM-DD）。facts.json の date_local（見張りの ref と同じ物差し）"""
+    out = {}
+    for p in sorted((ROOT / "streams").glob("*/*/*.facts.json")):
+        d = _json.loads(p.read_text(encoding="utf-8"))
+        out[d["video_id"]] = d["date_local"][5:]
+    return out
+
+
+_DAY = _days()
+
+
+def fx(fid: str) -> dict:
+    """facts の行の結び（`<動画>@<秒>#<種類>`）を、材料の形（ref・url つき）にする"""
+    v, rest = fid.split("@")
+    t, kind = rest.split("#")
+    t = int(t)
+    if v not in _DAY:
+        raise BookError(f"facts の行「{fid}」の配信が streams に無い")
+    return {"id": fid, "ref": f"{_DAY[v]} {t // 3600}:{t % 3600 // 60:02d}:{t % 60:02d}", "video": v, "t": t, "kind": kind,
+            "url": f"https://www.youtube.com/watch?v={v}&t={t}s"}
+
+
+def went(xs: list, key: str, ids: list, scene: str) -> None:
+    """品（鍵）に行った行と場面を付ける。場面は結んだ行のどれか（一言に選ぶ品は、一言の行）"""
+    x = next((x for x in xs if x["key"] == key), None)
+    if x is None or scene not in ids:
+        raise BookError(f"行った: 品「{key}」が無いか、場面「{scene}」が結んだ行に無い")
+    x["went"] = {"facts": [fx(i) for i in ids]}
+    sc = fx(scene)
+    x["scene"] = {"id": sc["id"], "video": sc["video"], "t": sc["t"], "url": sc["url"]}
+
+
+# 配信（日付順）。05-10 は6本
+BUS = "jX6NIopOoLY"    # 05-09 夜行バスで着いた日
+CAR = "h8mxqPKtVoo"    # 05-10 ツアーの車で出発
+RD = "TI2MBw1UTEQ"     # 05-10 塩の道と湖に着いた回
+SW = "dRodwhG8esg"     # 05-10 湖で浮いた回
+SL = "b0j3eqiK4jY"     # 05-10 塩湖・ヤシの森・泉・神殿
+FOOD = "8jKvOuhS-Wc"   # 05-10 ドライバーさん推薦のレストラン
+HEAT = "QmUl3HrOOC4"   # 05-10 39度の暑さ・泉・オアシスへ
+SUN = "x6s9FF_lNlI"    # 05-10 夕日の席（水辺）
+NEXT = "cisSYeOGDUE"   # 05-11 前日のふりかえり・デーツとオリーブ・星
+DATE = "DldXnHtl2RI"   # 05-13 生のデーツ・フェターメシャレット
+WALK = "AVJG-lUAZ8A"   # 05-14 最後の街歩き
+
+LAKE = [f"{RD}@130#fact", f"{SW}@545#fact", f"{SW}@490#caution", f"{SW}@35#caution", f"{SL}@215#place", f"{SW}@455#quote"]
+CLEO = [f"{BUS}@2340#place", f"{SL}@905#place", f"{HEAT}@2500#fact"]
+ORACLE = [f"{SL}@965#place", f"{SL}@1140#fact"]
+FATNAS = [f"{NEXT}@390#place", f"{SUN}@1630#move", f"{SUN}@1935#fact", f"{SUN}@1690#quote"]
+STARS = [f"{NEXT}@700#fact", f"{NEXT}@760#quote"]
+DATES = [f"{DATE}@95#food", f"{NEXT}@555#price", f"{NEXT}@580#price", f"{NEXT}@1280#caution"]
+OLIVES = [f"{NEXT}@640#price", f"{NEXT}@650#caution", f"{NEXT}@840#food", f"{NEXT}@1180#fact"]
+
+went(see, "saltpools", LAKE, f"{SW}@455#quote")
+went(see, "aghurmi", ORACLE, f"{SL}@965#place")
+went(see, "cleopatra", CLEO, f"{BUS}@2340#place")
+went(see, "fatnas", FATNAS[:3], f"{NEXT}@390#place")
+
+went(todos, "saltpool", LAKE, f"{SW}@455#quote")
+went(todos, "oracle", ORACLE, f"{SL}@965#place")
+went(todos, "cleopatra", CLEO, f"{BUS}@2340#place")
+went(todos, "fatnas", FATNAS, f"{SUN}@1690#quote")
+went(todos, "camp", STARS, f"{NEXT}@700#fact")
+went(todos, "dates", DATES, f"{DATE}@95#food")
+
+went(eat_items, "dates", DATES, f"{DATE}@95#food")
+went(eat_items, "olives", OLIVES, f"{NEXT}@840#food")
+went(eat_items, "juice", [f"{FOOD}@1490#food", f"{SUN}@1805#food", f"{SUN}@1930#food"], f"{SUN}@1805#food")
+went(eat_items, "feteer", [f"{DATE}@1410#food"], f"{DATE}@1410#food")
+
+went(buy_items, "dates", [f"{NEXT}@555#price", f"{NEXT}@580#price"], f"{NEXT}@555#price")
+went(buy_items, "olives", [f"{NEXT}@640#price", f"{NEXT}@650#caution", f"{NEXT}@1180#fact"], f"{NEXT}@640#price")
+
+
+def own(key: str, text: str, ids: list) -> None:
+    """基本情報の札に、行った人の話を1つ足す（出どころの無い、facts だけを持つ字。行った箱に入る）"""
+    g = next(g for g in basics["guide"] if g["key"] == key)
+    g["points"].append({"text": text, "facts": [fx(i) for i in ids]})
+
+
+own("airport", "カイロから深夜にバスに乗って、朝に着く予定が遅延を重ねて、約12時間かかりました。夜行バスは地元の人で満席で、"
+               "首が取れそうになりながら寝たり起きたりでした。",
+    [f"{BUS}@270#move", f"{BUS}@300#caution"])
+own("transit", "車を持つ人は珍しいらしく、移動はバイクかトゥクトゥクの人が多いです。宿から大きなオアシスまでは、徒歩1時間ぐらい。"
+               "夜に歩いて行くと、帰りに犬が鳴き出して怖かったです。",
+    [f"{NEXT}@195#move", f"{WALK}@1920#move", f"{WALK}@1930#caution"])
+
+
 book = {
     "_meta": {
         "何か": "シワ（シワ・オアシス）を「ガイドブック型の街の面」（/travel/egypt/siwa）にするための材料。行った街（2025-05-09〜05-14）。焼くのは python/guidebook_bake.py",
         "見張り": "python3 python/guide_book_check.py egypt/siwa（出どころの無い事実・座標の無い店・枠の外の座標）。マイマップの CSV も同じ道具が書く（--mymaps）",
         "出どころ": "事実を持つ欄には src（https と見た日）。座標は OpenStreetMap（Nominatim）。値段・営業・入場料・行きかたは2024年以降の出どころだけ（Wikivoyage の日付の無い値段と営業時間は使わない）。確かめきれないものは unknown へ",
-        "行った": "行った街。went は全部 false（行った箱は行った担当が配信の facts から足す）",
+        "行った": "行った街（2025-05-09〜05-14）。went は配信の facts の行だけを持つ（台本の「行った」の段。ファトナス島に結んだ理由はそこ）。骨組みの字には混ぜない",
         "円": "円は 1ユーロ＝58.33ポンド・173.95円（ポンドは2026年12月4日の ExchangeRate-API、円は同じ日の欧州中央銀行の参照レート）で直し、10円で丸めた",
         "地図": "多角形（range.polygon）は、その地区に入っている目印の座標を囲んで外へ広げた、おおよその範囲。区の境ではない。塩湖・ファトナス島・ビル・ワヒド・アブ・シュルーフなど遠い所は見どころマップの外（矢印）",
         "rank": "見たいものの rank は、初めての人に向けた見どころの大きさ（1 が定番）",
@@ -526,7 +625,7 @@ book = {
 compose = {
     "_meta": {
         "何か": "シワのガイドブックの面（/travel/egypt/siwa）の組み立て。材料（guidebook.json）にあるのは事実で、ここにあるのは選びかたと並べかただけ。焼くのは python/guidebook_bake.py",
-        "行った": "行った街。カード・話・一言は行った担当が足す（この台本は骨組み）",
+        "行った": "行った街。この街の日のあやと島カードは使っていないので、行った箱は話と場面だけ。話（story）は facts の行をつないだあやとの一人称（docs/guide-blog.md）で、記事のある品は要約だけ（article）。一言は節に1つ",
         "どんな街": "問いは日本語の頁がシワを語る3つ（材料の about.why_src）。前の街の問いを写していない",
         "題": "「シワ・オアシス観光ガイド」が頭（docs/island-misses.md #332・#333）",
     },
@@ -542,8 +641,41 @@ compose = {
     "published": "2026-12-04",
     "cover": {"catch": 0},
     "cards": {},
-    "say": {},
-    "items": {},
+    "say": {"see": "saltpools", "todo": "fatnas"},
+    "items": {
+        "see/saltpools": {"story": {"text": "道の両側が塩で、雪のように真っ白でした。入ってみると、めちゃくちゃ浮きます。ただ、はしごが無くて出入りは難しく、湖の中では電波が消えました。",
+                                    "facts": [f"{RD}@130#fact", f"{SW}@545#fact", f"{SW}@490#caution", f"{SW}@35#caution"]},
+                          "article": "lake"},
+        "todo/saltpool": {"story": {"text": "道の両側が塩で、雪のように真っ白でした。入ってみると、めちゃくちゃ浮きます。ただ、はしごが無くて出入りは難しく、湖の中では電波が消えました。",
+                                    "facts": [f"{RD}@130#fact", f"{SW}@545#fact", f"{SW}@490#caution", f"{SW}@35#caution"]},
+                          "article": "lake"},
+        "see/aghurmi": {"story": {"text": "アモン神殿は、入れませんでした。ただ、そこから神殿もオアシスも見えて、綺麗でした。", "facts": ORACLE}},
+        "todo/oracle": {"story": {"text": "アモン神殿は、入れませんでした。ただ、そこから神殿もオアシスも見えて、綺麗でした。", "facts": ORACLE}},
+        "see/cleopatra": {"story": {"text": "クレオパトラの泉は、見に行ったけれど入りませんでした。電波が悪くて何も見られず、とんぼ帰りした日もあります。着いたのに、入るのをやめた日もありました。",
+                                    "facts": CLEO}},
+        "todo/cleopatra": {"story": {"text": "クレオパトラの泉は、見に行ったけれど入りませんでした。電波が悪くて何も見られず、とんぼ帰りした日もあります。着いたのに、入るのをやめた日もありました。",
+                                     "facts": CLEO}},
+        "see/fatnas": {"story": {"text": "ファントムアイランドは、座る場所や飲み物が多くて、マンゴーの飲み物も美味しかったです。夕日の席は、水辺に決めました。",
+                                 "facts": [f"{NEXT}@390#place", f"{SUN}@1630#move"]},
+                       "article": "sunset"},
+        "todo/fatnas": {"story": {"text": "夕日の席は、水辺に決めました。川は少し臭かったけれど、この場所がとても気に入りました。",
+                                  "facts": [f"{SUN}@1630#move", f"{SUN}@1935#fact"]},
+                        "article": "sunset"},
+        "todo/camp": {"story": {"text": "砂漠の星は見えましたが、思っていた教科書のような星空ではなく、月が明るかったです。", "facts": [f"{NEXT}@700#fact"]}},
+        "todo/dates": {"story": {"text": "生のデーツを初めて見ました。ツヤツヤに光っていて、めちゃくちゃ甘かったです。店先のデーツは、全部ゴリゴリ洗ってから食べました。",
+                                 "facts": [f"{DATE}@95#food", f"{NEXT}@1280#caution"]}},
+        "eat/dates": {"story": {"text": "生のデーツを初めて見ました。ツヤツヤに光っていて、めちゃくちゃ甘かったです。1kgで75円ほど、500gなら50円ほどでした。",
+                                "facts": [f"{DATE}@95#food", f"{NEXT}@555#price", f"{NEXT}@580#price"]}},
+        "eat/olives": {"story": {"text": "瓶入りのオリーブは、あまり美味しくなくて、トルコのほうが美味しいと感じました。蓋が壊れていて、傾けると中の液体が全部出てきます。",
+                                 "facts": [f"{NEXT}@840#food", f"{NEXT}@650#caution"]}},
+        "eat/juice": {"story": {"text": "デーツの生搾りジュースと、マンゴージュースを飲みました。マンゴージュースには、砂糖を入れてもらいました。",
+                                "facts": [f"{FOOD}@1490#food", f"{SUN}@1805#food", f"{SUN}@1930#food"]}},
+        "eat/feteer": {"story": {"text": "大好きなパン「フェターメシャレット」を買いました。パイ生地をぎゅっと練り込み、油たっぷりで窯で焼く、甘くないおかずパンです。",
+                                 "facts": [f"{DATE}@1410#food"]}},
+        "buy/dates": {"story": {"text": "デーツは、1kgで75円ほど。500gなら50円ほどでした。", "facts": [f"{NEXT}@555#price", f"{NEXT}@580#price"]}},
+        "buy/olives": {"story": {"text": "瓶入りのオリーブは、300円ほどで買いました。100粒ほど入っていて、3日では食べきれません。蓋が壊れていて、傾けると中の液体が全部出てきます。",
+                                 "facts": [f"{NEXT}@640#price", f"{NEXT}@1180#fact", f"{NEXT}@650#caution"]}},
+    },
     "about": {"water": {"q": "なぜ砂漠のまん中に水が？", "icon": "mountain"}, "oracle": {"q": "大王が神託を受けに来たの？", "icon": "ruins"},
               "palms": {"q": "ヤシとオリーブの畑はすごいの？", "icon": "sun"}},
     "areas": {"shali": {"color": "#ffd98a", "plan": [2, 1, 2]}, "cleo": {"color": "#bfe3f5", "plan": [1, 2, 2]}},
