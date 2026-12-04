@@ -222,16 +222,16 @@
         "label": [
           "アヤソフィア"
         ],
-        "x": 0.42,
-        "y": 0.62
+        "x": 0.44,
+        "y": 0.64
       },
       {
         "id": "blue",
         "label": [
           "ブルーモスク"
         ],
-        "x": 0.27,
-        "y": 0.69
+        "x": 0.3,
+        "y": 0.72
       },
       {
         "id": "bazaar",
@@ -239,7 +239,7 @@
           "グランドバザール"
         ],
         "x": 0.14,
-        "y": 0.62
+        "y": 0.64
       },
       {
         "id": "galatabridge",
@@ -292,7 +292,7 @@
         "local": "Sultanahmet / Fatih",
         "color": "#ffd98a",
         "x": 0.1,
-        "y": 0.52,
+        "y": 0.54,
         "source": [
           "https://en.wikivoyage.org/wiki/Istanbul/Sultanahmet-Old_City",
           "https://ja.wikipedia.org/wiki/%E3%82%A4%E3%82%B9%E3%82%BF%E3%83%B3%E3%83%96%E3%83%BC%E3%83%AB"
