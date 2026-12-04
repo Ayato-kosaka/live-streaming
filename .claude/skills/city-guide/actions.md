@@ -10,6 +10,7 @@ gh workflow run heavy_watch.yml --ref <PR の枝> -f guide=<国>/<街> -f pr=<PR
 ```
 
 - 押す前に、材料（`python/data/guide/<国>/<街>/guidebook.json`、台本があれば `book.py`）と面（`page.tsx`）を枝に push しておく
+- **手で組んだ街（`python/guide_watch.py` の `HAND`。いまはソフィア `bulgaria/sofia`）も同じ口で押せる。** 材料から焼く3段（`guide_book_build`・`guidebook_bake`・`--mymaps`）は「─」で飛ばし、代わりに `guidebook_went.py --check` を回す。残りの段は同じ
 - 枝と PR が合っていないと、1つも回さずに止まる（積み戻す先を取り違えないため）。master では押せない
 - 待つときはポーリングしない。`subscribe_pr_activity` でコメントを待つ
 - 札 `出す` を付けたままでも押してよい。ship.yml は終わるまで待ち、終わったら起き直る（#1329）
