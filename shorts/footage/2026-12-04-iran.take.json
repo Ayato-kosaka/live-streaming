@@ -1,0 +1,42 @@
+{
+ "format": "footage-take/1",
+ "batch": "2026-12-04-iran",
+ "rows": [
+  {
+   "id": "f52124bdf4",
+   "kind": "video",
+   "taken_utc": "2026-05-08T09:25:01+00:00",
+   "taken_local": "2026-05-08 13:25:01",
+   "tz": "+0400",
+   "taken_jst": "2026-05-08 18:25:01",
+   "seconds": 3.567,
+   "w": 1080,
+   "h": 1920,
+   "desc": "雪",
+   "sha256": "8e6efbc43a92817d2ee94968bf93de0e93cbcfbc77b3891e4bc22ac57aced2a5",
+   "bytes": 3428120,
+   "ext": ".mp4",
+   "sheet": "7990aaec7527879d3221d6b322569ab23ddb32b25bb17cb82f22d270f9f1338b",
+   "added": "2026-12-04"
+  },
+  {
+   "id": "fbe36281f2",
+   "kind": "video",
+   "taken_utc": "2026-05-12T11:07:33+00:00",
+   "taken_local": "2026-05-12 14:07:33",
+   "tz": "+0300",
+   "taken_jst": "2026-05-12 20:07:33",
+   "seconds": 9.6,
+   "w": 886,
+   "h": 1920,
+   "desc": "自撮り・人・画面・書類",
+   "sha256": "6259bd7329db45b8547591ad3cb72085ab6d34ab30fba030a2275f1035a3a174",
+   "bytes": 3594338,
+   "ext": ".mp4",
+   "sheet": "00e223d2d94157f51bf7b940d821effae56ef1f0e8c250a379969f1f40bd0a5c",
+   "added": "2026-12-04"
+  }
+ ],
+ "windows": [],
+ "nonce": "hVIhDhKAIYabCoPVaxZrI3M4"
+}
