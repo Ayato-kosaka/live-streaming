@@ -54,6 +54,10 @@ export const CITIES: CityRow[] = [
   { country: "armenia", slug: "yerevan", name: "エレバン" },
   /* 行く前の街（移る日は未定）。国の面はまだ無い（`travel.ts` の `CITY_ONLY`）。2026-12-05 に公開前の印を外した（運営が本番の390幅・型の数・見張りを見て） */
   { country: "croatia", slug: "dubrovnik", name: "ドゥブロヴニク" },
+  /* 行った街（2025-04-24〜05-21 のうちカイロ・ルクソール）。ガイドは書かず記事だけ（入口の面。#1534・ADR 0045）。
+     公開の記事が1本以上になってから、運営が本番を見て印を外す */
+  { country: "egypt", slug: "cairo", name: "カイロ", entry: true, draft: true },
+  { country: "egypt", slug: "luxor", name: "ルクソール", entry: true, draft: true },
 ];
 
 /** 名簿の街。無ければ `undefined` */
