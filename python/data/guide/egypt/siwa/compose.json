@@ -1,0 +1,127 @@
+{
+ "_meta": {
+  "何か": "シワのガイドブックの面（/travel/egypt/siwa）の組み立て。材料（guidebook.json）にあるのは事実で、ここにあるのは選びかたと並べかただけ。焼くのは python/guidebook_bake.py",
+  "行った": "行った街。カード・話・一言は行った担当が足す（この台本は骨組み）",
+  "どんな街": "問いは日本語の頁がシワを語る3つ（材料の about.why_src）。前の街の問いを写していない",
+  "題": "「シワ・オアシス観光ガイド」が頭（docs/island-misses.md #332・#333）"
+ },
+ "title": "シワ・オアシス観光ガイド【2026年】見どころマップ・やりたいこと・グルメ｜エジプト",
+ "description": {
+  "text": "エジプトの砂漠のオアシス、シワの観光ガイド。見どころマップと、やりたいこと{todo}つ（泥の城塞シャーリー、クレオパトラの泉、塩の池、砂丘のサファリと砂漠の星空）、シワのデーツとオリーブ。",
+  "facts": []
+ },
+ "persona": [
+  "エジプトを周る20〜30代の個人旅行者。カイロから夜行バスで行くか、遠いので行くのをやめるか決めかねている（いちばん大事な読み手）",
+  "塩の池・温泉・砂丘のサファリと、砂漠の星空を体験したい人",
+  "アレクサンドロス大王の神託で知られるアモン神殿を見たい人"
+ ],
+ "terms": [
+  "シワオアシス 観光",
+  "シワ・オアシス 見どころ",
+  "シワオアシス 行き方",
+  "シワオアシス 地図",
+  "シワ 砂漠 ツアー"
+ ],
+ "published": "2026-12-04",
+ "cover": {
+  "catch": 0
+ },
+ "cards": {},
+ "say": {},
+ "items": {},
+ "about": {
+  "water": {
+   "q": "なぜ砂漠のまん中に水が？",
+   "icon": "mountain"
+  },
+  "oracle": {
+   "q": "大王が神託を受けに来たの？",
+   "icon": "ruins"
+  },
+  "palms": {
+   "q": "ヤシとオリーブの畑はすごいの？",
+   "icon": "sun"
+  }
+ },
+ "areas": {
+  "shali": {
+   "color": "#ffd98a",
+   "plan": [
+    2,
+    1,
+    2
+   ]
+  },
+  "cleo": {
+   "color": "#bfe3f5",
+   "plan": [
+    1,
+    2,
+    2
+   ]
+  }
+ },
+ "summary": {
+  "season": {
+   "icon": "sun",
+   "value": "11〜3月",
+   "lead": "平年の最高気温が20〜26℃台",
+   "to": "#guide-season"
+  },
+  "safety": {
+   "icon": "key",
+   "value": "レベル1",
+   "lead": "外務省の危険情報（十分注意）",
+   "to": "#guide-safety"
+  },
+  "budget": {
+   "icon": "wallet",
+   "label": "1日の目安",
+   "value": "食事50〜90ポンド",
+   "lead": "自転車は1日60〜100ポンド",
+   "to": "#budget"
+  },
+  "transit": {
+   "icon": "bus",
+   "value": "歩き・自転車",
+   "lead": "砂漠は案内の人と行く",
+   "to": "#guide-transit"
+  }
+ },
+ "guides": {
+  "airport": {
+   "icon": "bus",
+   "lead": "カイロから夜行バスで約10時間"
+  },
+  "transit": {
+   "icon": "bike",
+   "lead": "歩き・自転車・トゥクトゥク"
+  },
+  "pay": {
+   "icon": "currency",
+   "lead": "通貨はポンド。ATM は2台だけ"
+  },
+  "sim": {
+   "icon": "sim",
+   "lead": "宿の Wi-Fi は遅い。eSIM が安心"
+  },
+  "safety": {
+   "icon": "firstaid",
+   "lead": "服装と、病院の遠さに注意"
+  },
+  "phrases": {
+   "icon": "phrase"
+  }
+ },
+ "season": {
+  "lead": "歩きやすいのは11〜3月"
+ },
+ "pack": {
+  "cash": "coin",
+  "swim": "towel",
+  "sandals": "shoes",
+  "bug": "bottle",
+  "passport": "passport",
+  "insurance": "firstaid"
+ }
+}
