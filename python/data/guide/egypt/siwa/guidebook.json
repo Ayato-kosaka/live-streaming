@@ -2714,6 +2714,210 @@
    }
   },
   {
+   "key": "maraqi",
+   "town": "siwa",
+   "name": "マラキ（西の小さなオアシス）",
+   "local": {
+    "text": "المراقي",
+    "roman": "El-Maraqi",
+    "src": [
+     {
+      "name": "Wikipedia（アラビア語）「واحة سيوة」",
+      "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "町の西30〜35kmにある小さなオアシスで、岩の墓と神殿の跡が点々とある。畑は肥えているが、取り囲む湖の水はとても塩辛い。人類の足跡の化石も見つかっている。",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 29.238,
+   "lon": 25.325,
+   "coord_src": [
+    {
+     "name": "Wikivoyage「Siwa」",
+     "url": "https://en.wikivoyage.org/wiki/Siwa",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "注意",
+     "text": "リビアの国境に近く、軍に見学を止められることがある。リビア国境地帯は外務省が渡航中止勧告（レベル3）。シワのオアシスはレベル1",
+     "src": [
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "外務省 海外安全ホームページ（エジプトの危険情報。2026年9月11日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pchazardspecificinfo_2026T082.html",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "行きかた",
+     "text": "車と案内の人（4WDは1日5,000ポンド。マラキもアブ・シュルーフも行ける）",
+     "src": [
+      {
+       "name": "Siwawi「Prices」（2026年10月25日更新）",
+       "url": "https://www.siwawi.com/en/prices",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=El+Maraqi+Siwa+Siwa+Oasis&hl=ja",
+   "photo": {
+    "file": "SiwaMaraqiButte.jpg",
+    "by": "Roland Unger",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:SiwaMaraqiButte.jpg",
+    "alt": "平らな頂の岩山が塩の池の向こうに立つマラキ",
+    "w": 800,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:SiwaMaraqiButte.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/SiwaMaraqiButte.jpg/250px-SiwaMaraqiButte.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/SiwaMaraqiButte.jpg/500px-SiwaMaraqiButte.jpg"
+    }
+   }
+  },
+  {
+   "key": "bilad",
+   "town": "siwa",
+   "name": "ビラド・エル・ルーム（岩の墓と神殿の跡）",
+   "local": {
+    "text": "بلاد الروم",
+    "roman": "Bilad er-Rum",
+    "src": [
+     {
+      "name": "Wikipedia（アラビア語）「واحة سيوة」",
+      "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "町の西30kmにある、岩の墓がたくさんあり、ドーリア式の神殿が崩れて残る場所。アレクサンドロス大王の墓だと言われることがあるが、そうではない。",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 29.2284,
+   "lon": 25.407,
+   "coord_src": [
+    {
+     "name": "Wikivoyage「Siwa」",
+     "url": "https://en.wikivoyage.org/wiki/Siwa",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "注意",
+     "text": "リビア国境に近く、軍に見学を止められることがある",
+     "src": [
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Bilad+er-Rum+Siwa+Siwa+Oasis&hl=ja",
+   "photo": {
+    "file": "SiwaBiladTombs.jpg",
+    "by": "Roland Unger",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:SiwaBiladTombs.jpg",
+    "alt": "岩山の斜面に掘られた、ビラド・エル・ルームの墓",
+    "w": 800,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:SiwaBiladTombs.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/SiwaBiladTombs.jpg/250px-SiwaBiladTombs.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/SiwaBiladTombs.jpg/500px-SiwaBiladTombs.jpg"
+    }
+   }
+  },
+  {
+   "key": "duheiba",
+   "town": "siwa",
+   "name": "アイン・ドゥヘイバ（西の村の墓）",
+   "rank": 3,
+   "what": {
+    "text": "町の西25kmの村で、ギリシャ・ローマ時代の墓がある。",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 29.2336,
+   "lon": 25.4384,
+   "coord_src": [
+    {
+     "name": "Wikivoyage「Siwa」",
+     "url": "https://en.wikivoyage.org/wiki/Siwa",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Ain+Duheiba+Siwa+Siwa+Oasis&hl=ja",
+   "photo": {
+    "file": "SiwaDuheibaViewSouthWest.jpg",
+    "by": "Roland Unger",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:SiwaDuheibaViewSouthWest.jpg",
+    "alt": "岩山の上から見渡すドゥヘイバの眺め",
+    "w": 1800,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:SiwaDuheibaViewSouthWest.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/SiwaDuheibaViewSouthWest.jpg/250px-SiwaDuheibaViewSouthWest.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/SiwaDuheibaViewSouthWest.jpg/500px-SiwaDuheibaViewSouthWest.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/SiwaDuheibaViewSouthWest.jpg/960px-SiwaDuheibaViewSouthWest.jpg"
+    }
+   }
+  },
+  {
    "key": "museum",
    "town": "siwa",
    "name": "シワの歴史の小さな博物館",
