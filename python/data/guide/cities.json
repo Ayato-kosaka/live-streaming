@@ -337,6 +337,7 @@
       "cities": {
         "siwa": {
           "name": "シワ",
+          "pop": {"n": 25031, "src": "https://en.wikipedia.org/wiki/Siwa_Oasis", "seen": "2026-12-04"},
           "bbox": [29.05, 29.35, 25.25, 25.8],
           "heads": ["シワ", "シワ・オアシス", "シワオアシス"],
           "places": {
