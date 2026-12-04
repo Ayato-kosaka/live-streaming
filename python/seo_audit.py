@@ -1097,6 +1097,10 @@ PRESETS = {
         "jsonld:/travel/armenia/yerevan/memorial=Article",
         "jsonld:/travel/armenia/yerevan/bakery=Article",
         "jsonld:/travel/armenia/yerevan/market=Article",
+        # カイロ・ルクソール（記事だけの街。2026-12-04 に街の入口の面2枚と記事5本の公開前の印を外した。ADR 0045）。入口の面は BreadcrumbList と ItemList、記事は Article
+        "jsonld:/travel/egypt/cairo=BreadcrumbList+ItemList", "jsonld:/travel/egypt/luxor=BreadcrumbList+ItemList",
+        "jsonld:/travel/egypt/cairo/arrival=Article", "jsonld:/travel/egypt/cairo/food=Article", "jsonld:/travel/egypt/cairo/giza=Article",
+        "jsonld:/travel/egypt/luxor/arrival=Article", "jsonld:/travel/egypt/luxor/west-bank=Article",
         "jsonld-bad=0", "crumbs=jsonld", "time-plain<=1", "tools-noindex=all",
         # img-main-blank: 58 → 40（2026-11-18。国の面の配信の小さな絵に alt。#1296）
         "title-short<=0", "desc-short<=0", "img-main-blank<=40", "youtube-none<=0",

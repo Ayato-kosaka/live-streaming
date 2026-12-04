@@ -54,8 +54,8 @@ export const CITIES: CityRow[] = [
   { country: "armenia", slug: "yerevan", name: "エレバン" },
   /* 行った街（2025-04-24〜05-21 のうちカイロ・ルクソール）。ガイドは書かず記事だけ（入口の面。#1534・ADR 0045）。
      公開の記事が1本以上になってから、運営が本番を見て印を外す */
-  { country: "egypt", slug: "cairo", name: "カイロ", entry: true, draft: true },
-  { country: "egypt", slug: "luxor", name: "ルクソール", entry: true, draft: true },
+  { country: "egypt", slug: "cairo", name: "カイロ", entry: true },
+  { country: "egypt", slug: "luxor", name: "ルクソール", entry: true },
 ];
 
 /** 名簿の街。無ければ `undefined` */
