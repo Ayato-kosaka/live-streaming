@@ -204,5 +204,7 @@
  {"plan": "NY9pzYrA-5o/p1", "place": "youtube", "state": "done", "id": "orqf4jZclh4", "sha256": "8d06936c7533192f32b6da7693906c5827cc8c431456eba3326855d5cf462de6", "at": "2026-12-03T13:06:37Z", "approval": "7375732585"},
  {"plan": "NY9pzYrA-5o/p1", "place": "tiktok", "state": "done", "id": "7715065385673837844", "sha256": "8d06936c7533192f32b6da7693906c5827cc8c431456eba3326855d5cf462de6", "at": "2026-12-03T13:12:40Z", "approval": "7375732585"},
  {"plan": "rrGvgfbFNIc/p1", "place": "youtube", "state": "done", "id": "Xw88ceuDHUc", "sha256": "15cdfcc6239df63a9bca47044c19a532691c1b3c22a018d0d3870ba359ab50b0", "at": "2026-12-03T15:38:00Z", "approval": "7375683630"},
- {"plan": "rrGvgfbFNIc/p1", "place": "tiktok", "state": "done", "id": "7715104857887280404", "sha256": "15cdfcc6239df63a9bca47044c19a532691c1b3c22a018d0d3870ba359ab50b0", "at": "2026-12-03T15:45:29Z", "approval": "7375683630"}
+ {"plan": "rrGvgfbFNIc/p1", "place": "tiktok", "state": "done", "id": "7715104857887280404", "sha256": "15cdfcc6239df63a9bca47044c19a532691c1b3c22a018d0d3870ba359ab50b0", "at": "2026-12-03T15:45:29Z", "approval": "7375683630"},
+ {"plan": "AaHIlPiYMdI/p1", "place": "youtube", "state": "done", "id": "CqRvfJB4VSI", "sha256": "20fc1bbc062fc32114084399a3435d32077bdb4af9aa7e45e94ac7db0a98f367", "at": "2026-12-03T23:57:46Z", "approval": "7395834387"},
+ {"plan": "AaHIlPiYMdI/p1", "place": "tiktok", "state": "done", "id": "7715233422150618389", "sha256": "20fc1bbc062fc32114084399a3435d32077bdb4af9aa7e45e94ac7db0a98f367", "at": "2026-12-04T00:04:28Z", "approval": "7395834387"}
 ]
