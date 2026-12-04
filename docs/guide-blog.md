@@ -92,6 +92,7 @@
 | 街 | 置き場 | 道具 |
 | --- | --- | --- |
 | 材料から焼く街（スコピエ・ブカレスト・次の街） | `python/data/guide/<国>/<街>/guidebook.json` の、facts だけを持つ字（行った箱に入る）と `compose.json` の `items[].story`。台本（`book.py`）のある街は台本を直して `python3 python/guide_book_build.py build <国>/<街>`（JSON を手で直さない） | `python3 python/guidebook_bake.py <国>/<街>` |
+| ガイドを書かない街（B の街。カイロ・ルクソールなど。記事だけ） | 街の面は入口の面（`entry`）。字は持たず、記事の置き場はそのまま記事の台本（上の段落）。足しかたは `.claude/skills/city-guide/briefs/articles.md` の配線の表。決まりの本体は [ADR 0045](./adr/0045-city-entry-page.md) | — |
 | 手で組んだ街（ソフィア） | `python/data/guide/<国>/<街>/went.json` の `items[].story` | `python3 python/guidebook_went.py <国>/<街>` |
 
 **行った日の話が厚い場所（目安800字以上）は、1枚の記事にする**（あやと 2026-11-19「マトカ渓谷の行ったがかなり寂しい。
