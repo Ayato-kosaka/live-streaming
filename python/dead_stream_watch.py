@@ -239,6 +239,7 @@ PAGES: dict[str, str] = {
     # 街のガイドブック（`content/guidebook/<国>-<街>.ts`。焼くのは `python/guidebook_bake.py`。#1228）
     "north-macedonia-skopje.ts": "スコピエのガイドブック（/travel/north-macedonia/skopje）の、行った所の場面・一言・あやとの1日の額のリンク",
     "albania-tirana.ts": "ティラナのガイドブック（/travel/albania/tirana）の、行った所の場面・一言のリンク",
+    "turkey-istanbul.ts": "イスタンブールのガイドブック（/travel/turkey/istanbul）の、行った所の場面・一言のリンク",
     "armenia-yerevan.ts": "エレバンのガイドブック（/travel/armenia/yerevan）の、行った所の場面・一言のリンク",
     "egypt-siwa.ts": "シワのガイドブック（/travel/egypt/siwa）の、行った所の場面・一言のリンク",
     # 手で組んだ街のガイドブックの「行った」だけ（焼くのは `python/guidebook_went.py`）
@@ -273,6 +274,11 @@ PAGES: dict[str, str] = {
     "tirana-gjelltore.ts": "ティラナの大衆食堂でミートボールのスープを食べてきたの記事（/travel/albania/tirana/gjelltore）の、一言と場面のリンク",
     "tirana-airport.ts": "ティラナ空港からバスで市街へ出てきたの記事（/travel/albania/tirana/airport）の、一言と場面のリンク",
     "tirana-hostel.ts": "ティラナのホステルで2回盗まれたの記事（/travel/albania/tirana/hostel）の、一言と場面のリンク",
+    "istanbul-blue.ts": "ブルーモスクに入ってきたの記事（/travel/turkey/istanbul/blue）の、一言と場面のリンク",
+    "istanbul-galata.ts": "新市街のガラタ塔まで歩いてきたの記事（/travel/turkey/istanbul/galata）の、一言と場面のリンク",
+    "istanbul-ferry.ts": "フェリーでアジア側へ渡ってきたの記事（/travel/turkey/istanbul/ferry）の、一言と場面のリンク",
+    "istanbul-touts.ts": "イスタンブールで声をかけてきたおじさんについて行ったの記事（/travel/turkey/istanbul/touts）の、一言と場面のリンク",
+    "istanbul-arrival.ts": "イスタンブールに着いた日の記事（/travel/turkey/istanbul/arrival）の、一言と場面のリンク",
     "yerevan-sevan.ts": "セヴァン湖に行ってきたの記事（/travel/armenia/yerevan/sevan）の、一言と場面のリンク",
     "yerevan-bus.ts": "エレバンの市バスに乗ってきたの記事（/travel/armenia/yerevan/bus）の、一言と場面のリンク",
     "yerevan-lake.ts": "エレバン湖まで歩いてきたの記事（/travel/armenia/yerevan/lake）の、一言と場面のリンク",
@@ -309,7 +315,8 @@ FRONT = ("projects.ts", "countries.ts", "recipes.ts", "apps.ts", "voices.ts",
          "bucharest-couscous.ts", "bucharest-nightlife.ts", "skopje-stray-cats.ts", "skopje-cookie.ts",
          "skopje-oldtown.ts", "skopje-kosmos.ts", "skopje-square.ts", "skopje-panpan.ts", "skopje-clement.ts", "skopje-debar-maalo.ts", "tirana-walk.ts", "tirana-sufllaqe.ts", "tirana-mosque.ts", "tirana-gjelltore.ts", "tirana-airport.ts", "tirana-hostel.ts", "yerevan-sevan.ts", "yerevan-bus.ts", "yerevan-lake.ts",
          "yerevan-cascade.ts", "yerevan-memorial.ts", "yerevan-bakery.ts", "yerevan-market.ts",
-         "cairo-giza.ts", "cairo-arrival.ts", "cairo-food.ts", "luxor-arrival.ts", "luxor-west-bank.ts",
+         "turkey-istanbul.ts", "istanbul-blue.ts", "istanbul-galata.ts", "istanbul-ferry.ts", "istanbul-touts.ts", "istanbul-arrival.ts",
+                  "cairo-giza.ts", "cairo-arrival.ts", "cairo-food.ts", "luxor-arrival.ts", "luxor-west-bank.ts",
          "siwa-lake.ts", "siwa-sunset.ts")
 # `months.ts` は一覧の側。その月の配信を**ぜんぶ**並べる面なので、1本が
 # 見られなくなっても隣に生きた配信が並んでいる（`chapterStreams.ts` と同じ形）。

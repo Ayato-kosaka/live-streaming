@@ -29,6 +29,11 @@ import { ARTICLE as TIRANA_MOSQUE } from "./albania/tirana-mosque";
 import { ARTICLE as TIRANA_GJELLTORE } from "./albania/tirana-gjelltore";
 import { ARTICLE as TIRANA_AIRPORT } from "./albania/tirana-airport";
 import { ARTICLE as TIRANA_HOSTEL } from "./albania/tirana-hostel";
+import { ARTICLE as ISTANBUL_BLUE } from "./turkey/istanbul-blue";
+import { ARTICLE as ISTANBUL_GALATA } from "./turkey/istanbul-galata";
+import { ARTICLE as ISTANBUL_FERRY } from "./turkey/istanbul-ferry";
+import { ARTICLE as ISTANBUL_TOUTS } from "./turkey/istanbul-touts";
+import { ARTICLE as ISTANBUL_ARRIVAL } from "./turkey/istanbul-arrival";
 import { ARTICLE as YEREVAN_SEVAN } from "./armenia/yerevan-sevan";
 import { ARTICLE as YEREVAN_BUS } from "./armenia/yerevan-bus";
 import { ARTICLE as YEREVAN_LAKE } from "./armenia/yerevan-lake";
@@ -82,6 +87,11 @@ const ARTICLES: Record<string, GuideArticle> = {
   "albania/tirana/gjelltore": TIRANA_GJELLTORE,
   "albania/tirana/airport": TIRANA_AIRPORT,
   "albania/tirana/hostel": TIRANA_HOSTEL,
+  "turkey/istanbul/blue": ISTANBUL_BLUE,
+  "turkey/istanbul/galata": ISTANBUL_GALATA,
+  "turkey/istanbul/ferry": ISTANBUL_FERRY,
+  "turkey/istanbul/touts": ISTANBUL_TOUTS,
+  "turkey/istanbul/arrival": ISTANBUL_ARRIVAL,
   "armenia/yerevan/sevan": YEREVAN_SEVAN,
   "armenia/yerevan/bus": YEREVAN_BUS,
   "armenia/yerevan/lake": YEREVAN_LAKE,
