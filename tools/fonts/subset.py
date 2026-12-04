@@ -303,6 +303,7 @@ SOLO = [
     "travel/romania/bucharest/couscous",
     "travel/romania/bucharest/nightlife",
     "travel/serbia/belgrade",
+    "travel/croatia/dubrovnik",
     "travel/albania/tirana",
     "travel/albania/tirana/hostel",
     "travel/albania/tirana/airport",

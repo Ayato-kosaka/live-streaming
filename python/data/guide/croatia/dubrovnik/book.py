@@ -459,7 +459,7 @@ basics = {
         "embassy": {"name": "在クロアチア日本国大使館", "exists": False, "address": "Boskoviceva 2, 10000 Zagreb",
                     "tel": "（01）4870-650（国外から +385-1-4870-650）", "url": "https://www.hr.emb-japan.go.jp/itprtop_ja/index.html",
                     "text": "大使館はザグレブにあり、ドゥブロヴニクにはない。開館は平日の8時半から17時（昼休みあり）で、閉館のあいだは緊急の電話に回る。",
-                    "src": s("mofa")},
+                    "src": s("mofa"), "maps": maps("Veleposlanstvo Japana Zagreb")},
         "water": t("水道水は石灰の多い硬水。山あいなど水道のない地域では、市販のミネラルウォーターがすすめられている。", "mofa")},
     "holidays": t("夏（7月10日から8月25日）はドゥブロヴニク夏祭りの季節。ロヴリイェナツ要塞の『ハムレット』の上演が象徴になっている。", "festival"),
     "time": {"text": "クロアチアは中央ヨーロッパ時間（UTC+1）で、日本より8時間遅い。3月の最終日曜から10月の最終日曜までは夏時間（UTC+2）で7時間遅い。",
@@ -530,7 +530,7 @@ compose = {
     "say": {},
     "items": {},
     "about": {"pearl": {"q": "なぜ「アドリア海の真珠」？", "icon": "plaza"}, "got": {"q": "ゲーム・オブ・スローンズの街？", "icon": "castle"},
-              "siege": {"q": "1991年に何があった？", "icon": "museum"}},
+              "siege": {"q": "街は何を守り抜いた？", "icon": "museum"}},
     "areas": {"pile": {"color": "#ffd98a", "plan": [2, 1, 2]}, "old-town": {"color": "#d9ccf5", "plan": [3, 1, 2]},
               "harbour": {"color": "#ffc4d2", "plan": [1, 1, 2]}},
     "summary": {
