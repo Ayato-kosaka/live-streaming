@@ -39,6 +39,7 @@
 | 焼く | `python3 python/guide_article.py <国>/<街>/<場所>` → `site/content/travel/<国>/<街>-<場所>.ts` |
 | 面 | `site/app/travel/<国>/<街>/<場所>/page.tsx`（matka のを写す。字を書かない） |
 | 名簿 | `site/content/travel.ts` の `ARTICLES` に1行・`site/content/travel/articles.ts` に import と1行 |
+| **B の街（ガイドを書かない街）の入口の面** | 名簿 `site/content/cities.ts` に1行（`entry: true`・`draft: true`）・滞在の表 `site/content/stays.ts` の `cities` にその街の slug・`site/app/travel/<国>/<街>/page.tsx`（`CityEntry` を呼ぶだけ。字を書かない）。**公開の記事が1本以上になってから `draft` を外す**（見張り `site/selftest/cityentry_selftest.mjs`）。決まりの本体は `docs/adr/0045-city-entry-page.md`。下の「窓」の行は、この街には無い |
 | 窓の「続きを読む」 | 組み立ての `items[].article`（台本の街は `book.py` を直して `python3 python/guide_book_build.py build <国>/<街>`。JSON の街は `compose.json`。手で組んだ街は `went.json`） |
 | 書体 | `tools/fonts/subset.py` の `SOLO` に1行。**焼くのは `actions.md` の書体**（作業箱で `fontweigh`・`subset.py` を回さない・woff2 を積まない）。測る面は最初から3つ渡す: 記事・街の面・国の面（`/travel/<国>/<街>/<場所>.html,/travel/<国>/<街>.html,/travel/<国>.html`。国の面を漏らして1回落ちた） |
 | 見張りの表 | `python/dead_stream_watch.py` の表（記事の焼いたファイルの行と、並びの行の2か所） |
