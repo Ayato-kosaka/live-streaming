@@ -1701,10 +1701,10 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
   ],
   "map": {
    "mid": "1n3y_iko5y210opY8A87hrx_Dzaf8HxY",
-   "title": "シワ・オアシス｜見たいもの",
+   "title": "シワ｜見たいもの",
    "ll": "29.2063,25.5309",
    "z": 14,
-   "pins": 15
+   "pins": 18
   }
  },
  "eat": {
@@ -2684,7 +2684,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
   ],
   "map": {
    "mid": "1l7ZqqCOlznLj0-9AItgsCODZbr2iucw",
-   "title": "シワ・オアシス｜食べたいもの",
+   "title": "シワ｜食べたいもの",
    "ll": "29.2006,25.5347",
    "z": 13,
    "pins": 5
@@ -3058,7 +3058,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
   ],
   "map": {
    "mid": "13Blz1qXGnIh8bE4gVdI-ccE8ARWpg2Q",
-   "title": "シワ・オアシス｜買いたいもの",
+   "title": "シワ｜買いたいもの",
    "ll": "29.1990,25.5342",
    "z": 13,
    "pins": 2
@@ -3791,6 +3791,6 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-04",
  "updated": "2026-12-05",
- "hash": "ff986e2fddfeec65"
+ "hash": "ee745cd8833003a7"
 }
 /* END GUIDE */;
