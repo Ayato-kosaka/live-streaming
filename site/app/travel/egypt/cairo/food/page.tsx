@@ -1,29 +1,29 @@
 import type { Metadata } from "next";
 
 import { Body, Head, NextRead, Points, SceneButton, Sec, Sources, Streams, Toc, Writer } from "@/components/travel/article/Article";
-import { jpDate } from "@/components/travel/article/scene";
+import { jpRange } from "@/components/travel/article/scene";
 import { CITY_STREAMS } from "@/content/cityStreams";
 import { travelArticle, travelArticleCrumbs, travelArticleShare, travelCity, travelPage, TRAVEL, TRAVEL_LABEL } from "@/content/travel";
-import { ARTICLE as A } from "@/content/travel/egypt/luxor-camel";
+import { ARTICLE as A } from "@/content/travel/egypt/cairo-food";
 import PageShell from "@/components/ui/PageShell";
 import { JsonLd, articleLd } from "@/lib/jsonld";
 
 import "@/components/travel/article/article.css";
 
 /**
- * 記事「ルクソールでラクダ肉を食べてきた」。#1534。型はマトカ渓谷（`north-macedonia/skopje/matka/page.tsx`）と同じ。
- * ルクソールはガイドを書かない街（入口の面。`docs/adr/0045-city-entry-page.md`）なので、窓の「続きを読む」は無く、街の入口の面の札から来る。
+ * 記事「カイロで食べてきたもの」。#1534。型はマトカ渓谷（`north-macedonia/skopje/matka/page.tsx`）と同じ。
+ * カイロはガイドを書かない街（入口の面。`docs/adr/0045-city-entry-page.md`）なので、窓の「続きを読む」は無く、街の入口の面の札から来る。
  *
- * - **読む人**: ルクソールで名物を食べたい個人旅行者が、前の晩に「ラクダ肉は臭いか」「商店街や馬車の客引きはどうか」を調べる
- * - **狙う語**: ルクソール ラクダ肉／ルクソール 商店街／ルクソール 馬車 値段
+ * - **読む人**: カイロで食べ歩きをしたい個人旅行者が、前の晩に「コシャリはどんな味か・辛いソースはどれくらい辛いか」「屋台の寿司は食べられるか」を調べる
+ * - **狙う語**: カイロ コシャリ／コシャリ 辛いソース／カイロ 寿司／エジプト 寿司 屋台
  *
- * **字は1つもここに書かない。** 記事の字は `content/travel/egypt/luxor-camel.ts`（`python/guide_article.py` が台本
- * `python/data/guide/egypt/luxor/camel.json` と facts.json から焼く）。本文はあやとの一人称の旅の記録（`docs/guide-blog.md`）。
+ * **字は1つもここに書かない。** 記事の字は `content/travel/egypt/cairo-food.ts`（`python/guide_article.py` が台本
+ * `python/data/guide/egypt/cairo/food.json` と facts.json から焼く）。本文はあやとの一人称の旅の記録（`docs/guide-blog.md`）。
  */
 
 const COUNTRY = "egypt";
-const CITY = "luxor";
-const SLUG = "camel";
+const CITY = "cairo";
+const SLUG = "food";
 const PATH = travelArticle(COUNTRY, CITY, SLUG).href;
 
 export const metadata: Metadata = travelArticleShare(COUNTRY, CITY, SLUG, {
@@ -31,19 +31,20 @@ export const metadata: Metadata = travelArticleShare(COUNTRY, CITY, SLUG, {
   description: A.description,
 });
 
-/** 行った日（配信の日） */
-const DAY = "2025-05-04";
+/** 話した日（配信の日）。複数の配信にまたがるので、最初と最後の日 */
+const FROM = "2025-04-28";
+const TO = "2025-05-20";
 
 /** 配信の一覧で、畳まずに見せる本数（場面をよく引いた回から） */
 const STREAMS_OPEN = 2;
 
-export default function LuxorCamelPage() {
+export default function CairoFoodPage() {
   const country = travelPage(COUNTRY);
   const city = travelCity(COUNTRY, CITY);
   const all = CITY_STREAMS[A.streams.country]?.[A.streams.city] ?? [];
   const cited = A.streams.videos.map((v) => {
     const s = all.find((x) => x.videoId === v);
-    if (!s) throw new Error(`egypt/luxor/camel/page.tsx: 場面を引いた回 ${v} が配信の一覧（cityStreams.ts）に無い`);
+    if (!s) throw new Error(`egypt/cairo/food/page.tsx: 場面を引いた回 ${v} が配信の一覧（cityStreams.ts）に無い`);
     return s;
   });
   const ext = A.sections.flatMap((s) => s.keyword?.ext ?? []);
@@ -66,7 +67,7 @@ export default function LuxorCamelPage() {
           h1={A.h1}
           lead={A.lead}
           cover={A.cover}
-          went={{ from: DAY, text: jpDate(DAY) }}
+          went={{ from: FROM, text: jpRange(FROM, TO) }}
           published={A.published}
           updated={A.updated}
         />

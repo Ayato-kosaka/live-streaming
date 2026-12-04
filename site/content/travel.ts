@@ -354,13 +354,10 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   /* カイロ・ルクソールの記事（#1534。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。
      街の面が公開前なので、記事も印を付けておき、街と一緒に外す */
   { country: "egypt", city: "cairo", slug: "giza", crumb: "ギザのピラミッド", draft: true },
-  { country: "egypt", city: "cairo", slug: "arrival", crumb: "空港から市街へ", draft: true },
-  { country: "egypt", city: "cairo", slug: "getting-around", crumb: "バイクと配車アプリ", draft: true },
-  { country: "egypt", city: "cairo", slug: "koshari", crumb: "コシャリ", draft: true },
-  { country: "egypt", city: "cairo", slug: "sushi", crumb: "屋台の寿司", draft: true },
+  { country: "egypt", city: "cairo", slug: "arrival", crumb: "着いた日と街の動き", draft: true },
+  { country: "egypt", city: "cairo", slug: "food", crumb: "コシャリと屋台の寿司", draft: true },
   { country: "egypt", city: "luxor", slug: "arrival", crumb: "バスで着いた日", draft: true },
   { country: "egypt", city: "luxor", slug: "west-bank", crumb: "墓と葬祭殿", draft: true },
-  { country: "egypt", city: "luxor", slug: "camel", crumb: "ラクダ肉", draft: true },
 ];
 
 /* 街の面が無い記事を立てない（`travelCity` が止める）。パンくずの1つ上が行き止まりになる */

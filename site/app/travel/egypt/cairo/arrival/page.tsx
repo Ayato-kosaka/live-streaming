@@ -11,11 +11,11 @@ import { JsonLd, articleLd } from "@/lib/jsonld";
 import "@/components/travel/article/article.css";
 
 /**
- * 記事「カイロ空港から市街へ行ってきた」。#1534。型はマトカ渓谷（`north-macedonia/skopje/matka/page.tsx`）と同じ。
+ * 記事「カイロに着いた日と街の動きかた」。#1534。型はマトカ渓谷（`north-macedonia/skopje/matka/page.tsx`）と同じ。
  * カイロはガイドを書かない街（入口の面。`docs/adr/0045-city-entry-page.md`）なので、窓の「続きを読む」は無く、街の入口の面の札から来る。
  *
- * - **読む人**: カイロ空港に夜着く個人旅行者が、前の日に「配車アプリでぼったくられないか」「SIMはどこで買うか」を調べる
- * - **狙う語**: カイロ空港 タクシー／カイロ空港 ぼったくり／エジプト SIM 空港
+ * - **読む人**: カイロ空港に夜着く個人旅行者が、前の晩に「空港から配車アプリでぼったくられないか」「街なかは配車アプリとバイクのどちらで動くか」を調べる
+ * - **狙う語**: カイロ空港 タクシー／カイロ空港 ぼったくり／カイロ バイク タクシー／カイロ Uber 捕まらない
  *
  * **字は1つもここに書かない。** 記事の字は `content/travel/egypt/cairo-arrival.ts`（`python/guide_article.py` が台本
  * `python/data/guide/egypt/cairo/arrival.json` と facts.json から焼く）。本文はあやとの一人称の旅の記録（`docs/guide-blog.md`）。
@@ -33,7 +33,7 @@ export const metadata: Metadata = travelArticleShare(COUNTRY, CITY, SLUG, {
 
 /** 話した日（配信の日）。複数の配信にまたがるので、最初と最後の日 */
 const FROM = "2025-04-23";
-const TO = "2025-04-25";
+const TO = "2025-05-19";
 
 /** 配信の一覧で、畳まずに見せる本数（場面をよく引いた回から） */
 const STREAMS_OPEN = 2;
