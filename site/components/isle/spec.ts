@@ -66,6 +66,11 @@ export type IsleFact = {
    * （`components/isle/ChapDays.tsx`）。
    */
   since?: string;
+  /**
+   * 歩いた国の数を名乗っている欄。章の slug を渡すと画面が出てから今日で数え直す
+   * （`components/isle/ChapCountries.tsx`）。`n` は焼いた日の答え。
+   */
+  walked?: string;
 };
 
 export type IslePlaceSpec = {
@@ -103,6 +108,8 @@ export type IslePlaceSpec = {
    * 作る（`components/isle/ChapDays.tsx` の `useSinceWord`）。
    */
   since?: { chapter: string; tail: string };
+  /** 添え字が「◯カ国」を名乗っているとき、数え直す材料（`since` と同じ考え。`ChapCountries.tsx`） */
+  walked?: { chapter: string; tail: string };
   /** 島の「！」の札に出す6つ。いまは全部が出る（島に建つのが最大6つなので） */
   sign?: true;
 };
@@ -254,6 +261,7 @@ export function isleSpec(c: Chapter, prev?: Neighbour, next?: Neighbour): IsleSp
       id: "countries",
       label: "この島で歩いた国",
       blurb: `${countries.length}カ国`,
+      walked: { chapter: c.slug, tail: "カ国" },
       icon: isleIcon(c.slug, "countries", "signpost-flags"),
       size: 64,
       sign: true,
@@ -392,7 +400,7 @@ export function isleSpec(c: Chapter, prev?: Neighbour, next?: Neighbour): IsleSp
         { n: String(days), unit: "日", cap: "この島にいた", since: c.slug },
         { n: String(st.streams), unit: "本", cap: "配信した" },
         { n: st.people.toLocaleString(), unit: "人", cap: "来てくれた" },
-        { n: String(countries.length), unit: "カ国", cap: "歩いた" },
+        { n: String(countries.length), unit: "カ国", cap: "歩いた", walked: c.slug },
       ],
     });
   }
