@@ -134,6 +134,19 @@ def main() -> int:
     else:
         print(f"[8] ✕ {ws}")
         ng += 1
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        g = root / "python/data/guide/egypt/cairo"
+        g.mkdir(parents=True)
+        (g / "a.json").write_text('{"streams": [], "h1": "x", "commons": {"k": {}}}', encoding="utf-8")
+        (g / "b.json").write_text('{"streams": [], "h1": "x", "commons": {}}', encoding="utf-8")
+        (g / "c.json").write_text('{"streams": [], "h1": "x"}', encoding="utf-8")
+        lent = gr.lent_articles("egypt/cairo", root)
+    if lent == ["a"] and gr.PHOTO_SKIP_ARTICLES and gr.PHOTO_ROW_ARTICLES != gr.PHOTO_ROW:
+        print("[9] ○ 記事だけの街の写真は、commons が空でない台本だけを落とす（無ければ ─ の理由が在る）")
+    else:
+        print(f"[9] ✕ {lent}")
+        ng += 1
     return 1 if ng else 0
 
 

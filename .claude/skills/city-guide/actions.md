@@ -20,6 +20,7 @@ gh workflow run heavy_watch.yml --ref <PR の枝> -f guide=<国>/<街> -f pr=<PR
 | 段 | 何をするか | 生まれるもの |
 | --- | --- | --- |
 | 1 写真 | `guide_photos.py --gentle`。1枚ごとに60秒。**429 が返ったら止めて表に書く。迂回しない** | `site/public/guide/<国>/<街>/photos/` |
+| 1 写真（記事だけの街） | 記事だけの街は台本の `commons` を落とす（`guide_bake.py <国>/<街>/<話> --photos --commons`）。借りた写真が1枚も無ければ ─ | `site/public/travel/<国>/<街>/` |
 | 2 焼く | 台本があれば `guide_book_build.py build` → `guidebook_bake.py` → 記事（`streams` と `h1` を持つ台本）ぜんぶ `guide_article.py` → `guide_book_check.py --mymaps` | 材料の JSON・`site/content/guidebook/`・マイマップの CSV |
 | 3 書き出す | `next build` | — |
 | 4 書体 | **全部の面**を測り（`fontweigh.mjs` FAST）、表に無い字を描いた面だけ差し込む（`python/font_table.py`）。差し込んだら焼き直して書き出し直す（焼いた束は見張りのためだけ。**積まない**——master に入ったあと `fontbake.yml` が焼く） | `tools/fonts/weights.json` |
