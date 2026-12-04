@@ -36,6 +36,14 @@ import { ARTICLE as YEREVAN_CASCADE } from "./armenia/yerevan-cascade";
 import { ARTICLE as YEREVAN_MEMORIAL } from "./armenia/yerevan-memorial";
 import { ARTICLE as YEREVAN_BAKERY } from "./armenia/yerevan-bakery";
 import { ARTICLE as YEREVAN_MARKET } from "./armenia/yerevan-market";
+import { ARTICLE as CAIRO_GIZA } from "./egypt/cairo-giza";
+import { ARTICLE as CAIRO_ARRIVAL } from "./egypt/cairo-arrival";
+import { ARTICLE as CAIRO_GETTING_AROUND } from "./egypt/cairo-getting-around";
+import { ARTICLE as CAIRO_KOSHARI } from "./egypt/cairo-koshari";
+import { ARTICLE as CAIRO_SUSHI } from "./egypt/cairo-sushi";
+import { ARTICLE as LUXOR_ARRIVAL } from "./egypt/luxor-arrival";
+import { ARTICLE as LUXOR_WEST_BANK } from "./egypt/luxor-west-bank";
+import { ARTICLE as LUXOR_CAMEL } from "./egypt/luxor-camel";
 
 /**
  * 記事（`/travel/<国>/<街>/<話>`）の中身（焼いたもの）の名簿。鍵は `<国>/<街>/<話>`。
@@ -82,6 +90,14 @@ const ARTICLES: Record<string, GuideArticle> = {
   "armenia/yerevan/memorial": YEREVAN_MEMORIAL,
   "armenia/yerevan/bakery": YEREVAN_BAKERY,
   "armenia/yerevan/market": YEREVAN_MARKET,
+  "egypt/cairo/giza": CAIRO_GIZA,
+  "egypt/cairo/arrival": CAIRO_ARRIVAL,
+  "egypt/cairo/getting-around": CAIRO_GETTING_AROUND,
+  "egypt/cairo/koshari": CAIRO_KOSHARI,
+  "egypt/cairo/sushi": CAIRO_SUSHI,
+  "egypt/luxor/arrival": LUXOR_ARRIVAL,
+  "egypt/luxor/west-bank": LUXOR_WEST_BANK,
+  "egypt/luxor/camel": LUXOR_CAMEL,
 };
 
 /** 記事の中身。**無ければ書き出しを止める**（名簿に在るのに中身の無い記事を黙って出さない） */
