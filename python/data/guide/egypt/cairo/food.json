@@ -2,7 +2,7 @@
  "_meta": {
   "about": "記事「カイロで食べてきたもの」（/travel/egypt/cairo/food）の台本。#1534。焼くのは python3 python/guide_article.py egypt/cairo/food",
   "why": "コシャリ（2025-04-28）と屋台の寿司（2025-05-15）は、どちらも本文が800字に届かなかったので、同じカイロの「食べたもの」として1本にまとめた（2026-12-04 運営の決め。#1363 Q4 の目安800字）。カイロは街のガイドを書かない街なので、厚い話だけを記事にする",
-  "voice": "本文はあやとの一人称の旅の記録（docs/guide-blog.md の型）。コシャリは 04-28 の配信（xuC2Qbr3wpE）と、有名店で食べた 05-08・食べ直した 05-20 の facts。コシャリの値段（60）は単位が字幕に無く確かめが要る行なので書かない。友達になった人の名前は書かない（視聴者さんでも出演者でもない現地の人。名前を出す理由が無い）。寿司は 05-15 の配信（Sw9gFWCvsfk）の facts だけ。「今朝カイロに着いた」の行は字幕が崩れていて確かめが要る行なので使わない。寿司屋台の店の名前は配信で言っていないので書かない。表紙は置かない（どちらの日もあやと島カードが無く、借りた写真も無い）",
+  "voice": "本文はあやとの一人称の旅の記録（docs/guide-blog.md の型）。コシャリは 04-28 の配信（xuC2Qbr3wpE）と、有名店で食べた 05-08・食べ直した 05-20 の facts。コシャリの値段（60）は単位が字幕に無く確かめが要る行なので書かない。友達になった人の名前は書かない（視聴者さんでも出演者でもない現地の人。名前を出す理由が無い）。寿司は 05-15 の配信（Sw9gFWCvsfk）の facts だけ。「今朝カイロに着いた」の行は字幕が崩れていて確かめが要る行なので使わない。寿司屋台の店の名前は配信で言っていないので書かない。表紙は Wikimedia Commons から借りたコシャリの寄りの1枚（どちらの日もあやと島カードが無いため。作者とライセンスは面に出す）",
   "persona": "カイロで食べ歩きをしたい個人旅行者が、前の晩に「コシャリはどんな味か・辛いソースはどれくらい辛いか」「屋台の寿司は食べられるか」を調べる",
   "terms": ["カイロ コシャリ", "コシャリ 辛いソース", "カイロ 寿司", "エジプト 寿司 屋台"]
  },
@@ -17,8 +17,8 @@
   "text": "カイロでは、エジプトの国民食らしいコシャリと、屋台の寿司を食べました。コシャリはレモンと激辛ソースで味が変わり、7ヶ月ぶりの寿司は日本の原型がない味でした。",
   "refs": ["04-28 0:11:05", "04-28 0:25:35", "04-28 0:27:40", "05-15 0:06:00", "05-15 0:10:30#food", "05-15 0:21:30", "05-15 0:24:30#quote"]
  },
- "commons": {"food_c1": {"file": "Abu tariq koshari.jpg", "by": "Morios", "lic": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Abu_tariq_koshari.jpg", "alt": "仮の説明（選んだあとに書き直す）"}, "food_c2": {"file": "Egyptian Koshari.jpg", "by": "Basma", "lic": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Egyptian_Koshari.jpg", "alt": "仮の説明（選んだあとに書き直す）"}, "food_c3": {"file": "Koshari.jpg", "by": "Youmna9115", "lic": "CC0", "page": "https://commons.wikimedia.org/wiki/File:Koshari.jpg", "alt": "仮の説明（選んだあとに書き直す）"}},
- "cover": null,
+ "commons": {"koshari": {"file": "Egyptian Koshari.jpg", "by": "Basma", "lic": "CC BY-SA 4.0", "page": "https://commons.wikimedia.org/wiki/File:Egyptian_Koshari.jpg", "alt": "アルミの器に、パスタ・赤いトマトソース・ひよこ豆・揚げた玉ねぎを丸く盛ったコシャリ。上からスプーンでソースをかけている"}},
+ "cover": "koshari",
  "photos": {},
  "answer": {
   "id": "answer",

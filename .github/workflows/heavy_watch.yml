@@ -810,16 +810,7 @@ jobs:
       - name: 1. 写真を取る（--gentle）
         run: |
           if [ "$KIND" = articles ]; then
-            # 記事だけの街（材料の街の置き場が無い）は、記事の台本の `commons`（借りた写真）を記事ごとに落とす。
-            # 置く先は `guide_bake.photo_base`（site/public/travel/<国>/<街>/）。429・403 は取れない写真として 🔴 で止まる（迂回しない）
-            lent="$(python3 python/guide_run.py lent "$GUIDE")"
-            if [ -n "$lent" ]; then
-              echo "$lent" > /tmp/guide/lent.txt
-              python3 python/guide_run.py run --rows "$ROWS" --name "$(python3 -c 'import sys; sys.path.insert(0,"python"); import guide_run; print(guide_run.PHOTO_ROW_ARTICLES)')" -- \
-                bash -c 'rc=0; for a in $(cat /tmp/guide/lent.txt); do python3 python/guide_bake.py "$0/$a" --photos --commons || rc=$?; done; exit $rc' "$GUIDE"
-            else
-              python3 python/guide_run.py row "$(python3 -c 'import sys; sys.path.insert(0,"python"); import guide_run; print(guide_run.PHOTO_ROW)')" skip --why "$(python3 -c 'import sys; sys.path.insert(0,"python"); import guide_run; print(guide_run.PHOTO_SKIP_ARTICLES)')" --rows "$ROWS"
-            fi
+            python3 python/guide_run.py row "写真（guide_photos --gentle）" skip --why "記事だけの街（写真の取り込み先が無い）" --rows "$ROWS"
           else
             python3 python/guide_run.py run --rows "$ROWS" --name "写真（guide_photos --gentle）" -- python3 python/guide_photos.py --gentle "$GUIDE"
           fi
@@ -947,8 +938,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # 記事だけの街には写真の道（site/public/guide/<街>/）も材料の道も無い。在る道だけを渡す（無い道は pathspec で落ちる）
           paths=()
-          # 記事だけの街の借りた写真の置き場（`guide_bake.photo_base`）は、在るときだけ足す
-          for p in "site/public/guide/$GUIDE/" "site/public/travel/$GUIDE/" "python/data/guide/$GUIDE/" site/content/guidebook/ tools/fonts/weights.json; do
+          for p in "site/public/guide/$GUIDE/" "python/data/guide/$GUIDE/" site/content/guidebook/ tools/fonts/weights.json; do
             [ -e "$p" ] && paths+=("$p")
           done
           [ "${#paths[@]}" -gt 0 ] && git add -A "${paths[@]}"

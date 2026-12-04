@@ -17,7 +17,16 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "description": "2025年4月と5月、エジプトのカイロでコシャリと屋台の寿司を食べた配信者あやとの記録。コシャリはレモンと激辛ソースで味が変わり、7ヶ月ぶりの寿司は魚が1個も無く、カニカマとキッシュ味でした。",
  "lead": "カイロでは、エジプトの国民食らしいコシャリと、屋台の寿司を食べました。コシャリはレモンと激辛ソースで味が変わり、7ヶ月ぶりの寿司は日本の原型がない味でした。",
- "cover": null,
+ "cover": {
+  "src": "/travel/egypt/cairo/koshari-960.webp",
+  "srcSet": "/travel/egypt/cairo/koshari-480.webp 480w, /travel/egypt/cairo/koshari-960.webp 960w",
+  "w": 960,
+  "h": 640,
+  "alt": "アルミの器に、パスタ・赤いトマトソース・ひよこ豆・揚げた玉ねぎを丸く盛ったコシャリ。上からスプーンでソースをかけている",
+  "by": "Basma",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Egyptian_Koshari.jpg"
+ },
  "items": 0,
  "streams": {
   "country": "egypt",
@@ -233,6 +242,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "2609f8707be9b9b8"
+ "hash": "e2e666f4e5f6e2db"
 }
 /* END GUIDE */;
