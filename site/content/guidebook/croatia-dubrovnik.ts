@@ -81,7 +81,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     "id": "siege",
     "icon": "museum",
     "q": "街は何を守り抜いた？",
-    "a": "1991年10月から7か月包囲された。石畳には、いまも砲弾の跡が見える。",
+    "a": "1991年10月から7か月包囲されたが、旧市街は残った。石畳には、いまも砲弾の跡が見える。",
     "src": [
      {
       "name": "Wikipedia（日本語）「ドゥブロヴニク」",
@@ -1707,12 +1707,16 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     "facts": [
      {
       "label": "どこで",
-      "text": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）"
+      "text": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）・エデン（旧市街の外の魚と肉の店）・タヴェルナ・アルカ（ザトン湾のレストラン）・ロカンダ・ペスカリヤ（旧港の魚料理の店）・グラツカ・カヴァナ・アルセナル（総督邸の前のカフェレストラン）"
      }
     ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Crni+ri%C5%BEot+Dubrovnik&hl=ja",
     "places": [
-     "giardino"
+     "giardino",
+     "eden",
+     "arka",
+     "lokanda",
+     "arsenal"
     ],
     "kinds": [
      "local"
@@ -1742,12 +1746,16 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     "facts": [
      {
       "label": "どこで",
-      "text": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）"
+      "text": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）・エデン（旧市街の外の魚と肉の店）・タヴェルナ・アルカ（ザトン湾のレストラン）・ロカンダ・ペスカリヤ（旧港の魚料理の店）・ドゥブラフカ1836（ピレ門の外のカフェレストラン）"
      }
     ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Salata+od+hobotnice+Dubrovnik&hl=ja",
     "places": [
-     "giardino"
+     "giardino",
+     "eden",
+     "arka",
+     "lokanda",
+     "dubravka"
     ],
     "kinds": [
      "local"
@@ -1777,12 +1785,15 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     "facts": [
      {
       "label": "どこで",
-      "text": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）"
+      "text": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）・エデン（旧市街の外の魚と肉の店）・タヴェルナ・アルカ（ザトン湾のレストラン）・ロカンダ・ペスカリヤ（旧港の魚料理の店）"
      }
     ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Brudet+Dubrovnik&hl=ja",
     "places": [
-     "giardino"
+     "giardino",
+     "eden",
+     "arka",
+     "lokanda"
     ],
     "kinds": [
      "local"
@@ -1812,12 +1823,16 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     "facts": [
      {
       "label": "どこで",
-      "text": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）"
+      "text": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）・エデン（旧市街の外の魚と肉の店）・タヴェルナ・アルカ（ザトン湾のレストラン）・ドゥブラフカ1836（ピレ門の外のカフェレストラン）・グラツカ・カヴァナ・アルセナル（総督邸の前のカフェレストラン）"
      }
     ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Lignje+Dubrovnik&hl=ja",
     "places": [
-     "giardino"
+     "giardino",
+     "eden",
+     "arka",
+     "dubravka",
+     "arsenal"
     ],
     "kinds": [
      "local"
@@ -1844,8 +1859,18 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
      "roman": "Buzara"
     },
     "body": "貝やエビを、にんにく・オリーブ油・パセリ・白ワインで炒め煮にする。",
-    "facts": [],
+    "facts": [
+     {
+      "label": "どこで",
+      "text": "エデン（旧市街の外の魚と肉の店）・タヴェルナ・アルカ（ザトン湾のレストラン）・ロカンダ・ペスカリヤ（旧港の魚料理の店）"
+     }
+    ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Buzara+Dubrovnik&hl=ja",
+    "places": [
+     "eden",
+     "arka",
+     "lokanda"
+    ],
     "kinds": [
      "local"
     ],
@@ -1923,8 +1948,16 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
      "roman": "Pašticada"
     },
     "body": "ダルマチアの牛肉の煮込みで、干しスモモと干しイチジクを入れる。ニョッキを添えることが多い。",
-    "facts": [],
+    "facts": [
+     {
+      "label": "どこで",
+      "text": "エデン（旧市街の外の魚と肉の店）"
+     }
+    ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Pa%C5%A1ticada+Dubrovnik&hl=ja",
+    "places": [
+     "eden"
+    ],
     "kinds": [
      "local"
     ],
@@ -2036,12 +2069,14 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     "facts": [
      {
       "label": "どこで",
-      "text": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）"
+      "text": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）・グラツカ・カヴァナ・アルセナル（総督邸の前のカフェレストラン）・タヴェルナ・アルカ（ザトン湾のレストラン）"
      }
     ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Pr%C5%A1ut+Dubrovnik&hl=ja",
     "places": [
-     "giardino"
+     "giardino",
+     "arsenal",
+     "arka"
     ],
     "kinds": [
      "local"
@@ -2184,8 +2219,17 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
      "roman": "Rožata"
     },
     "body": "カラメルをかけたプリン（フラン）。ドゥブロヴニクを代表するデザートとして知られる。",
-    "facts": [],
+    "facts": [
+     {
+      "label": "どこで",
+      "text": "タヴェルナ・アルカ（ザトン湾のレストラン）・ロカンダ・ペスカリヤ（旧港の魚料理の店）"
+     }
+    ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Ro%C5%BEata+Dubrovnik&hl=ja",
+    "places": [
+     "arka",
+     "lokanda"
+    ],
     "kinds": [
      "sweets"
     ],
@@ -2454,6 +2498,108 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     ],
     "roman": "Giardino",
     "went": false
+   },
+   {
+    "id": "eden",
+    "name": "エデン（旧市街の外の魚と肉の店）",
+    "what": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik&hl=ja",
+    "src": [
+     {
+      "name": "Restaurant Eden の献立（2025年の英語版 PDF）",
+      "url": "https://cdn.website.dish.co/media/fb/5f/9192810/Menu-EN.pdf",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+      "url": "https://www.openstreetmap.org/node/4833153077",
+      "seen": "2026-12-04"
+     }
+    ],
+    "roman": "Eden",
+    "km": 3.7,
+    "went": false
+   },
+   {
+    "id": "arka",
+    "name": "タヴェルナ・アルカ（ザトン湾のレストラン）",
+    "what": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja",
+    "src": [
+     {
+      "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
+      "url": "https://www.tavern-arka.restaurant/menus",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "OpenStreetMap「Na ratu」",
+      "url": "https://www.openstreetmap.org/way/288954806",
+      "seen": "2026-12-04"
+     }
+    ],
+    "roman": "Tavern Arka",
+    "km": 7.5,
+    "went": false
+   },
+   {
+    "id": "lokanda",
+    "name": "ロカンダ・ペスカリヤ（旧港の魚料理の店）",
+    "what": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik&hl=ja",
+    "src": [
+     {
+      "name": "Lokanda Peskarija の献立（2026年4月版の PDF）",
+      "url": "https://www.lokandapeskarija.com/_files/ugd/47b4f8_4b63144739f44157a5cfcd6e35bc00f8.pdf",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "OpenStreetMap「Lokanda Peskarija」",
+      "url": "https://www.openstreetmap.org/way/171261361",
+      "seen": "2026-12-04"
+     }
+    ],
+    "roman": "Lokanda Peskarija",
+    "went": false
+   },
+   {
+    "id": "arsenal",
+    "name": "グラツカ・カヴァナ・アルセナル（総督邸の前のカフェレストラン）",
+    "what": "総督邸の前、プレド・ドヴォロム1のカフェレストラン。2026年秋冬の献立（第103版）に、黒いリゾット21.30ユーロ・ダルマチアの生ハム17.80ユーロ・イカ20.30ユーロ（いまの値段）。",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gradska+Kavana+Arsenal+Dubrovnik&hl=ja",
+    "src": [
+     {
+      "name": "Gradska Kavana Arsenal の献立（2026年秋冬・第103版の PDF）",
+      "url": "https://www.nautikarestaurants.com/menu/arsenal/english.pdf",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "OpenStreetMap「Grad Dubrovnik」",
+      "url": "https://www.openstreetmap.org/way/620727220",
+      "seen": "2026-12-04"
+     }
+    ],
+    "roman": "Gradska Kavana Arsenal",
+    "went": false
+   },
+   {
+    "id": "dubravka",
+    "name": "ドゥブラフカ1836（ピレ門の外のカフェレストラン）",
+    "what": "ピレ門の外、ブルサリェのカフェレストラン。2026年秋の献立（第56版）に、タコのサラダ16.20ユーロ・イカのグリル19.80ユーロ（いまの値段）。",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dubravka+1836+Dubrovnik&hl=ja",
+    "src": [
+     {
+      "name": "Dubravka 1836 の献立（2026年秋・第56版の PDF）",
+      "url": "https://www.nautikarestaurants.com/menu/dubravka/english.pdf",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "OpenStreetMap「Dubravka 1836 Restaurant & Cafe」",
+      "url": "https://www.openstreetmap.org/node/1871515447",
+      "seen": "2026-12-04"
+     }
+    ],
+    "roman": "Dubravka 1836",
+    "went": false
    }
   ]
  },
@@ -2495,8 +2641,16 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
      "roman": "Vino"
     },
     "body": "ペリェシャツ半島とコナヴレのおいしいワイン。1リットル1.5ユーロほどの安いものもあるが、免許のない売り手から買うと質が低いことがある。",
-    "facts": [],
+    "facts": [
+     {
+      "label": "どこで",
+      "text": "グリゴラ・デリカテセ（食べ物とワインのお土産の店）"
+     }
+    ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Vino+Dubrovnik&hl=ja",
+    "places": [
+     "gligora"
+    ],
     "flags": {
      "alcohol": true
     },
@@ -2536,8 +2690,16 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
      "roman": "Kras"
     },
     "body": "店で売っているクラシュのチョコレートが、おいしいと書かれている。",
-    "facts": [],
+    "facts": [
+     {
+      "label": "どこで",
+      "text": "ボンボニエール・クラシュ（グルージュのチョコレート店）"
+     }
+    ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Kra%C5%A1+Dubrovnik&hl=ja",
+    "places": [
+     "kras"
+    ],
     "src": [
      {
       "name": "Wikivoyage「Dubrovnik」",
@@ -2580,6 +2742,33 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "id": "konavle",
+    "name": "コナヴレの刺繍",
+    "local": {
+     "text": "Konavoski vez",
+     "lang": "hr",
+     "roman": "Konavoski vez"
+    },
+    "body": "ドゥブロヴニクの南のコナヴレ地方の刺繍。観光局のお土産屋の一覧に、旧市街のプリイェコ通りの店が載っている。",
+    "facts": [
+     {
+      "label": "どこで",
+      "text": "バチャン（プリイェコ通りのコナヴレ刺繍の店）"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=Konavoski+vez+Dubrovnik&hl=ja",
+    "places": [
+     "bacan"
+    ],
+    "src": [
+     {
+      "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
+      "url": "https://experiencedubrovnik.com/lang/en/get/suveniri/1384/odjeli.html",
       "seen": "2026-12-04"
      }
     ]
@@ -2642,7 +2831,66 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     ]
    }
   ],
-  "places": []
+  "places": [
+   {
+    "id": "gligora",
+    "name": "グリゴラ・デリカテセ（食べ物とワインのお土産の店）",
+    "what": "ニコレ・テスレ通り10の店。観光局の一覧に、食べ物のお土産とワインと載る（2026年）。",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gligora+delikatese+Dubrovnik&hl=ja",
+    "src": [
+     {
+      "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
+      "url": "https://experiencedubrovnik.com/lang/en/get/suveniri/1384/odjeli.html",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "OpenStreetMap「Ulica Nikole Tesle」",
+      "url": "https://www.openstreetmap.org/way/36931048",
+      "seen": "2026-12-04"
+     }
+    ],
+    "roman": "Gligora delikatese"
+   },
+   {
+    "id": "kras",
+    "name": "ボンボニエール・クラシュ（グルージュのチョコレート店）",
+    "what": "グルージュ港のそばのお店。観光局の一覧に、クロアチアのチョコレート・ボンボン・リキュール・ビスケットと載る（2026年）。",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bonbonni%C3%A8re+Kra%C5%A1+Dubrovnik&hl=ja",
+    "src": [
+     {
+      "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
+      "url": "https://experiencedubrovnik.com/lang/en/get/suveniri/1384/odjeli.html",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "OpenStreetMap「Obala Stjepana Radića」",
+      "url": "https://www.openstreetmap.org/way/37135702",
+      "seen": "2026-12-04"
+     }
+    ],
+    "roman": "Bonbonnière Kraš",
+    "km": 2.7
+   },
+   {
+    "id": "bacan",
+    "name": "バチャン（プリイェコ通りのコナヴレ刺繍の店）",
+    "what": "プリイェコ通り6の店。観光局の一覧に、コナヴレの刺繍と載る（2026年）。",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ba%C4%8Dan+Dubrovnik&hl=ja",
+    "src": [
+     {
+      "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
+      "url": "https://experiencedubrovnik.com/lang/en/get/suveniri/1384/odjeli.html",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "OpenStreetMap「Prijeko」",
+      "url": "https://www.openstreetmap.org/way/37384489",
+      "seen": "2026-12-04"
+     }
+    ],
+    "roman": "Bačan"
+   }
+  ]
  },
  "videos": {
   "streams": {
@@ -3279,6 +3527,6 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-04",
  "updated": "2026-12-04",
- "hash": "4224560bbd624538"
+ "hash": "bf1e3b7391c34f97"
 }
 /* END GUIDE */;

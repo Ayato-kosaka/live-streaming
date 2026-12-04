@@ -9,7 +9,7 @@
   "rank": "見たいものの rank は、初めての人に向けた見どころの大きさ（1 が定番）",
   "選んだ問い": "どんな街の問いは、日本語の頁がドゥブロヴニクを語る「アドリア海の真珠」と1991年の砲撃（日本語版 Wikipedia）、近年の観光の目玉の『ゲーム・オブ・スローンズ』（Wikivoyage）の3つ。前の街の問いを写していない（about.why_src）",
   "キャッチ": "あやとの好み（型3『◯◯』と称えられた街。「東欧のパリ」は良い・「小パリ」はダサい）に従って、日本語版 Wikipedia の「アドリア海の真珠とも謳われる」から型3を当てた。手本は「『ドナウの真珠』と称えられる歴史都市ブダペスト」",
-  "店": "店に結んだのは、ヴィラ・ドゥブロヴニクの Giardino の昼の献立（2024年8月）に載っている7品だけ。ほかのホテルのレストランの献立（2024〜2026年）は、街のどの店かを確かめきれなかったので結ばなかった（unknown）"
+  "店": "店に結んだのは、2024年以降の献立・店の一覧に載っている品だけ。食べる店はジャルディーノ（2024年8月）・エデン（2025年）・タヴェルナ・アルカ（2026年）・ロカンダ・ペスカリヤ（2026年4月）・グラツカ・カヴァナ・アルセナルとドゥブラフカ1836（2026年秋の第103・56版）。買う店は観光局のお土産屋の一覧（2026年）のクラシュ・グリゴラ・バチャン。ほかの店の献立（2024〜2026年）は、街のどの店かを確かめきれなかったので結ばなかった（unknown）"
  },
  "city": {
   "key": "croatia/dubrovnik",
@@ -148,8 +148,8 @@
    },
    {
     "key": "siege",
-    "title": "1991年の砲撃",
-    "text": "1991年10月から7か月包囲された。石畳には、いまも砲弾の跡が見える。",
+    "title": "守り抜いた旧市街",
+    "text": "1991年10月から7か月包囲されたが、旧市街は残った。石畳には、いまも砲弾の跡が見える。",
     "src": [
      {
       "name": "Wikipedia（日本語）「ドゥブロヴニク」",
@@ -3155,6 +3155,134 @@
       },
       "went": false,
       "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "eden",
+      "name": "エデン（旧市街の外の魚と肉の店）",
+      "local": "Eden",
+      "area": "pile",
+      "lat": 42.656937,
+      "lon": 18.070741,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+        "url": "https://www.openstreetmap.org/node/4833153077",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。",
+       "src": [
+        {
+         "name": "Restaurant Eden の献立（2025年の英語版 PDF）",
+         "url": "https://cdn.website.dish.co/media/fb/5f/9192810/Menu-EN.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+         "url": "https://www.openstreetmap.org/node/4833153077",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "arka",
+      "name": "タヴェルナ・アルカ（ザトン湾のレストラン）",
+      "local": "Tavern Arka",
+      "area": "pile",
+      "lat": 42.690353,
+      "lon": 18.048631,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Na ratu」",
+        "url": "https://www.openstreetmap.org/way/288954806",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+       "src": [
+        {
+         "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
+         "url": "https://www.tavern-arka.restaurant/menus",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Na ratu」",
+         "url": "https://www.openstreetmap.org/way/288954806",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "lokanda",
+      "name": "ロカンダ・ペスカリヤ（旧港の魚料理の店）",
+      "local": "Lokanda Peskarija",
+      "area": "harbour",
+      "lat": 42.640301,
+      "lon": 18.111015,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Lokanda Peskarija」",
+        "url": "https://www.openstreetmap.org/way/171261361",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。",
+       "src": [
+        {
+         "name": "Lokanda Peskarija の献立（2026年4月版の PDF）",
+         "url": "https://www.lokandapeskarija.com/_files/ugd/47b4f8_4b63144739f44157a5cfcd6e35bc00f8.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Lokanda Peskarija」",
+         "url": "https://www.openstreetmap.org/way/171261361",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "arsenal",
+      "name": "グラツカ・カヴァナ・アルセナル（総督邸の前のカフェレストラン）",
+      "local": "Gradska Kavana Arsenal",
+      "area": "old-town",
+      "lat": 42.640479,
+      "lon": 18.110167,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Grad Dubrovnik」",
+        "url": "https://www.openstreetmap.org/way/620727220",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "総督邸の前、プレド・ドヴォロム1のカフェレストラン。2026年秋冬の献立（第103版）に、黒いリゾット21.30ユーロ・ダルマチアの生ハム17.80ユーロ・イカ20.30ユーロ（いまの値段）。",
+       "src": [
+        {
+         "name": "Gradska Kavana Arsenal の献立（2026年秋冬・第103版の PDF）",
+         "url": "https://www.nautikarestaurants.com/menu/arsenal/english.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Grad Dubrovnik」",
+         "url": "https://www.openstreetmap.org/way/620727220",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Gradska+Kavana+Arsenal+Dubrovnik&hl=ja"
      }
     ],
     "went": false
@@ -3225,6 +3353,134 @@
       },
       "went": false,
       "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "eden",
+      "name": "エデン（旧市街の外の魚と肉の店）",
+      "local": "Eden",
+      "area": "pile",
+      "lat": 42.656937,
+      "lon": 18.070741,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+        "url": "https://www.openstreetmap.org/node/4833153077",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。",
+       "src": [
+        {
+         "name": "Restaurant Eden の献立（2025年の英語版 PDF）",
+         "url": "https://cdn.website.dish.co/media/fb/5f/9192810/Menu-EN.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+         "url": "https://www.openstreetmap.org/node/4833153077",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "arka",
+      "name": "タヴェルナ・アルカ（ザトン湾のレストラン）",
+      "local": "Tavern Arka",
+      "area": "pile",
+      "lat": 42.690353,
+      "lon": 18.048631,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Na ratu」",
+        "url": "https://www.openstreetmap.org/way/288954806",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+       "src": [
+        {
+         "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
+         "url": "https://www.tavern-arka.restaurant/menus",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Na ratu」",
+         "url": "https://www.openstreetmap.org/way/288954806",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "lokanda",
+      "name": "ロカンダ・ペスカリヤ（旧港の魚料理の店）",
+      "local": "Lokanda Peskarija",
+      "area": "harbour",
+      "lat": 42.640301,
+      "lon": 18.111015,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Lokanda Peskarija」",
+        "url": "https://www.openstreetmap.org/way/171261361",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。",
+       "src": [
+        {
+         "name": "Lokanda Peskarija の献立（2026年4月版の PDF）",
+         "url": "https://www.lokandapeskarija.com/_files/ugd/47b4f8_4b63144739f44157a5cfcd6e35bc00f8.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Lokanda Peskarija」",
+         "url": "https://www.openstreetmap.org/way/171261361",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "dubravka",
+      "name": "ドゥブラフカ1836（ピレ門の外のカフェレストラン）",
+      "local": "Dubravka 1836",
+      "area": "pile",
+      "lat": 42.641623,
+      "lon": 18.106223,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Dubravka 1836 Restaurant & Cafe」",
+        "url": "https://www.openstreetmap.org/node/1871515447",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "ピレ門の外、ブルサリェのカフェレストラン。2026年秋の献立（第56版）に、タコのサラダ16.20ユーロ・イカのグリル19.80ユーロ（いまの値段）。",
+       "src": [
+        {
+         "name": "Dubravka 1836 の献立（2026年秋・第56版の PDF）",
+         "url": "https://www.nautikarestaurants.com/menu/dubravka/english.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Dubravka 1836 Restaurant & Cafe」",
+         "url": "https://www.openstreetmap.org/node/1871515447",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dubravka+1836+Dubrovnik&hl=ja"
      }
     ],
     "went": false
@@ -3295,6 +3551,102 @@
       },
       "went": false,
       "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "eden",
+      "name": "エデン（旧市街の外の魚と肉の店）",
+      "local": "Eden",
+      "area": "pile",
+      "lat": 42.656937,
+      "lon": 18.070741,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+        "url": "https://www.openstreetmap.org/node/4833153077",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。",
+       "src": [
+        {
+         "name": "Restaurant Eden の献立（2025年の英語版 PDF）",
+         "url": "https://cdn.website.dish.co/media/fb/5f/9192810/Menu-EN.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+         "url": "https://www.openstreetmap.org/node/4833153077",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "arka",
+      "name": "タヴェルナ・アルカ（ザトン湾のレストラン）",
+      "local": "Tavern Arka",
+      "area": "pile",
+      "lat": 42.690353,
+      "lon": 18.048631,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Na ratu」",
+        "url": "https://www.openstreetmap.org/way/288954806",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+       "src": [
+        {
+         "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
+         "url": "https://www.tavern-arka.restaurant/menus",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Na ratu」",
+         "url": "https://www.openstreetmap.org/way/288954806",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "lokanda",
+      "name": "ロカンダ・ペスカリヤ（旧港の魚料理の店）",
+      "local": "Lokanda Peskarija",
+      "area": "harbour",
+      "lat": 42.640301,
+      "lon": 18.111015,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Lokanda Peskarija」",
+        "url": "https://www.openstreetmap.org/way/171261361",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。",
+       "src": [
+        {
+         "name": "Lokanda Peskarija の献立（2026年4月版の PDF）",
+         "url": "https://www.lokandapeskarija.com/_files/ugd/47b4f8_4b63144739f44157a5cfcd6e35bc00f8.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Lokanda Peskarija」",
+         "url": "https://www.openstreetmap.org/way/171261361",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik&hl=ja"
      }
     ],
     "went": false
@@ -3365,6 +3717,134 @@
       },
       "went": false,
       "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "eden",
+      "name": "エデン（旧市街の外の魚と肉の店）",
+      "local": "Eden",
+      "area": "pile",
+      "lat": 42.656937,
+      "lon": 18.070741,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+        "url": "https://www.openstreetmap.org/node/4833153077",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。",
+       "src": [
+        {
+         "name": "Restaurant Eden の献立（2025年の英語版 PDF）",
+         "url": "https://cdn.website.dish.co/media/fb/5f/9192810/Menu-EN.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+         "url": "https://www.openstreetmap.org/node/4833153077",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "arka",
+      "name": "タヴェルナ・アルカ（ザトン湾のレストラン）",
+      "local": "Tavern Arka",
+      "area": "pile",
+      "lat": 42.690353,
+      "lon": 18.048631,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Na ratu」",
+        "url": "https://www.openstreetmap.org/way/288954806",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+       "src": [
+        {
+         "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
+         "url": "https://www.tavern-arka.restaurant/menus",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Na ratu」",
+         "url": "https://www.openstreetmap.org/way/288954806",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "dubravka",
+      "name": "ドゥブラフカ1836（ピレ門の外のカフェレストラン）",
+      "local": "Dubravka 1836",
+      "area": "pile",
+      "lat": 42.641623,
+      "lon": 18.106223,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Dubravka 1836 Restaurant & Cafe」",
+        "url": "https://www.openstreetmap.org/node/1871515447",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "ピレ門の外、ブルサリェのカフェレストラン。2026年秋の献立（第56版）に、タコのサラダ16.20ユーロ・イカのグリル19.80ユーロ（いまの値段）。",
+       "src": [
+        {
+         "name": "Dubravka 1836 の献立（2026年秋・第56版の PDF）",
+         "url": "https://www.nautikarestaurants.com/menu/dubravka/english.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Dubravka 1836 Restaurant & Cafe」",
+         "url": "https://www.openstreetmap.org/node/1871515447",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dubravka+1836+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "arsenal",
+      "name": "グラツカ・カヴァナ・アルセナル（総督邸の前のカフェレストラン）",
+      "local": "Gradska Kavana Arsenal",
+      "area": "old-town",
+      "lat": 42.640479,
+      "lon": 18.110167,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Grad Dubrovnik」",
+        "url": "https://www.openstreetmap.org/way/620727220",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "総督邸の前、プレド・ドヴォロム1のカフェレストラン。2026年秋冬の献立（第103版）に、黒いリゾット21.30ユーロ・ダルマチアの生ハム17.80ユーロ・イカ20.30ユーロ（いまの値段）。",
+       "src": [
+        {
+         "name": "Gradska Kavana Arsenal の献立（2026年秋冬・第103版の PDF）",
+         "url": "https://www.nautikarestaurants.com/menu/arsenal/english.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Grad Dubrovnik」",
+         "url": "https://www.openstreetmap.org/way/620727220",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Gradska+Kavana+Arsenal+Dubrovnik&hl=ja"
      }
     ],
     "went": false
@@ -3398,7 +3878,104 @@
       }
      ]
     },
-    "stores": [],
+    "stores": [
+     {
+      "key": "eden",
+      "name": "エデン（旧市街の外の魚と肉の店）",
+      "local": "Eden",
+      "area": "pile",
+      "lat": 42.656937,
+      "lon": 18.070741,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+        "url": "https://www.openstreetmap.org/node/4833153077",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。",
+       "src": [
+        {
+         "name": "Restaurant Eden の献立（2025年の英語版 PDF）",
+         "url": "https://cdn.website.dish.co/media/fb/5f/9192810/Menu-EN.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+         "url": "https://www.openstreetmap.org/node/4833153077",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "arka",
+      "name": "タヴェルナ・アルカ（ザトン湾のレストラン）",
+      "local": "Tavern Arka",
+      "area": "pile",
+      "lat": 42.690353,
+      "lon": 18.048631,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Na ratu」",
+        "url": "https://www.openstreetmap.org/way/288954806",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+       "src": [
+        {
+         "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
+         "url": "https://www.tavern-arka.restaurant/menus",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Na ratu」",
+         "url": "https://www.openstreetmap.org/way/288954806",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "lokanda",
+      "name": "ロカンダ・ペスカリヤ（旧港の魚料理の店）",
+      "local": "Lokanda Peskarija",
+      "area": "harbour",
+      "lat": 42.640301,
+      "lon": 18.111015,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Lokanda Peskarija」",
+        "url": "https://www.openstreetmap.org/way/171261361",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。",
+       "src": [
+        {
+         "name": "Lokanda Peskarija の献立（2026年4月版の PDF）",
+         "url": "https://www.lokandapeskarija.com/_files/ugd/47b4f8_4b63144739f44157a5cfcd6e35bc00f8.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Lokanda Peskarija」",
+         "url": "https://www.openstreetmap.org/way/171261361",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik&hl=ja"
+     }
+    ],
     "went": false
    },
    {
@@ -3509,7 +4086,40 @@
       }
      ]
     },
-    "stores": [],
+    "stores": [
+     {
+      "key": "eden",
+      "name": "エデン（旧市街の外の魚と肉の店）",
+      "local": "Eden",
+      "area": "pile",
+      "lat": 42.656937,
+      "lon": 18.070741,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+        "url": "https://www.openstreetmap.org/node/4833153077",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。",
+       "src": [
+        {
+         "name": "Restaurant Eden の献立（2025年の英語版 PDF）",
+         "url": "https://cdn.website.dish.co/media/fb/5f/9192810/Menu-EN.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「EDEN Kitchen & Bar」",
+         "url": "https://www.openstreetmap.org/node/4833153077",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik&hl=ja"
+     }
+    ],
     "went": false
    },
    {
@@ -3732,6 +4342,70 @@
       },
       "went": false,
       "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "arsenal",
+      "name": "グラツカ・カヴァナ・アルセナル（総督邸の前のカフェレストラン）",
+      "local": "Gradska Kavana Arsenal",
+      "area": "old-town",
+      "lat": 42.640479,
+      "lon": 18.110167,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Grad Dubrovnik」",
+        "url": "https://www.openstreetmap.org/way/620727220",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "総督邸の前、プレド・ドヴォロム1のカフェレストラン。2026年秋冬の献立（第103版）に、黒いリゾット21.30ユーロ・ダルマチアの生ハム17.80ユーロ・イカ20.30ユーロ（いまの値段）。",
+       "src": [
+        {
+         "name": "Gradska Kavana Arsenal の献立（2026年秋冬・第103版の PDF）",
+         "url": "https://www.nautikarestaurants.com/menu/arsenal/english.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Grad Dubrovnik」",
+         "url": "https://www.openstreetmap.org/way/620727220",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Gradska+Kavana+Arsenal+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "arka",
+      "name": "タヴェルナ・アルカ（ザトン湾のレストラン）",
+      "local": "Tavern Arka",
+      "area": "pile",
+      "lat": 42.690353,
+      "lon": 18.048631,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Na ratu」",
+        "url": "https://www.openstreetmap.org/way/288954806",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+       "src": [
+        {
+         "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
+         "url": "https://www.tavern-arka.restaurant/menus",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Na ratu」",
+         "url": "https://www.openstreetmap.org/way/288954806",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja"
      }
     ],
     "went": false
@@ -3951,7 +4625,72 @@
       }
      ]
     },
-    "stores": [],
+    "stores": [
+     {
+      "key": "arka",
+      "name": "タヴェルナ・アルカ（ザトン湾のレストラン）",
+      "local": "Tavern Arka",
+      "area": "pile",
+      "lat": 42.690353,
+      "lon": 18.048631,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Na ratu」",
+        "url": "https://www.openstreetmap.org/way/288954806",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+       "src": [
+        {
+         "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
+         "url": "https://www.tavern-arka.restaurant/menus",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Na ratu」",
+         "url": "https://www.openstreetmap.org/way/288954806",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja"
+     },
+     {
+      "key": "lokanda",
+      "name": "ロカンダ・ペスカリヤ（旧港の魚料理の店）",
+      "local": "Lokanda Peskarija",
+      "area": "harbour",
+      "lat": 42.640301,
+      "lon": 18.111015,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Lokanda Peskarija」",
+        "url": "https://www.openstreetmap.org/way/171261361",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。",
+       "src": [
+        {
+         "name": "Lokanda Peskarija の献立（2026年4月版の PDF）",
+         "url": "https://www.lokandapeskarija.com/_files/ugd/47b4f8_4b63144739f44157a5cfcd6e35bc00f8.pdf",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Lokanda Peskarija」",
+         "url": "https://www.openstreetmap.org/way/171261361",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik&hl=ja"
+     }
+    ],
     "went": false
    },
    {
@@ -4319,7 +5058,40 @@
      ]
     },
     "alcohol": true,
-    "stores": [],
+    "stores": [
+     {
+      "key": "gligora",
+      "name": "グリゴラ・デリカテセ（食べ物とワインのお土産の店）",
+      "local": "Gligora delikatese",
+      "area": "gruz",
+      "lat": 42.653108,
+      "lon": 18.086102,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Ulica Nikole Tesle」",
+        "url": "https://www.openstreetmap.org/way/36931048",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "ニコレ・テスレ通り10の店。観光局の一覧に、食べ物のお土産とワインと載る（2026年）。",
+       "src": [
+        {
+         "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
+         "url": "https://experiencedubrovnik.com/lang/en/get/suveniri/1384/odjeli.html",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Ulica Nikole Tesle」",
+         "url": "https://www.openstreetmap.org/way/36931048",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Gligora+delikatese+Dubrovnik&hl=ja"
+     }
+    ],
     "went": false
    },
    {
@@ -4375,7 +5147,40 @@
      ]
     },
     "alcohol": false,
-    "stores": [],
+    "stores": [
+     {
+      "key": "kras",
+      "name": "ボンボニエール・クラシュ（グルージュのチョコレート店）",
+      "local": "Bonbonnière Kraš",
+      "area": "gruz",
+      "lat": 42.657916,
+      "lon": 18.087391,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Obala Stjepana Radića」",
+        "url": "https://www.openstreetmap.org/way/37135702",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "グルージュ港のそばのお店。観光局の一覧に、クロアチアのチョコレート・ボンボン・リキュール・ビスケットと載る（2026年）。",
+       "src": [
+        {
+         "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
+         "url": "https://experiencedubrovnik.com/lang/en/get/suveniri/1384/odjeli.html",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Obala Stjepana Radića」",
+         "url": "https://www.openstreetmap.org/way/37135702",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Bonbonni%C3%A8re+Kra%C5%A1+Dubrovnik&hl=ja"
+     }
+    ],
     "went": false
    },
    {
@@ -4432,6 +5237,67 @@
     },
     "alcohol": false,
     "stores": [],
+    "went": false
+   },
+   {
+    "key": "konavle",
+    "name": "コナヴレの刺繍",
+    "local": {
+     "text": "Konavoski vez",
+     "roman": "Konavoski vez",
+     "src": [
+      {
+       "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
+       "url": "https://experiencedubrovnik.com/lang/en/get/suveniri/1384/odjeli.html",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "what": {
+     "text": "ドゥブロヴニクの南のコナヴレ地方の刺繍。観光局のお土産屋の一覧に、旧市街のプリイェコ通りの店が載っている。",
+     "src": [
+      {
+       "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
+       "url": "https://experiencedubrovnik.com/lang/en/get/suveniri/1384/odjeli.html",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [
+     {
+      "key": "bacan",
+      "name": "バチャン（プリイェコ通りのコナヴレ刺繍の店）",
+      "local": "Bačan",
+      "area": "old-town",
+      "lat": 42.641677,
+      "lon": 18.109362,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Prijeko」",
+        "url": "https://www.openstreetmap.org/way/37384489",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "プリイェコ通り6の店。観光局の一覧に、コナヴレの刺繍と載る（2026年）。",
+       "src": [
+        {
+         "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
+         "url": "https://experiencedubrovnik.com/lang/en/get/suveniri/1384/odjeli.html",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "OpenStreetMap「Prijeko」",
+         "url": "https://www.openstreetmap.org/way/37384489",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Ba%C4%8Dan+Dubrovnik&hl=ja"
+     }
+    ],
     "went": false
    },
    {
@@ -5157,8 +6023,12 @@
    "why": "Wikivoyage の「約3時間・14ユーロ・1日2本」（モスタル）しか確かめていない。コトルとストンのバスと見学の便は見つからない"
   },
   {
-   "what": "店に結べなかった料理（ブザラ・バカラル・ゼレナ・メネストラ・ロザタほか）を出す店",
-   "why": "2024年以降の献立で、店の名前・場所・品がそろった出どころが、ジャルディーノ以外に見つからない（ホテルのレストランの献立は、街のどの店かを確かめきれなかった）"
+   "what": "店に結べなかった料理（ゼレナ・メネストラ・バカラル・グレガダ・ペカ・フリトゥレほか）を出す店",
+   "why": "2024年以降の献立で、街の店だと分かるものが見つからない（グレガダ38ユーロを載せた2025年の献立はあったが、店の場所が書かれていなかった）"
+  },
+  {
+   "what": "お土産の店（クラシュ・グリゴラ・バチャン）のいまの品ぞろえと値段",
+   "why": "観光局の一覧（2026年）は売る物の種類（チョコレート・食べ物とワイン・コナヴレの刺繍）だけで、品書きと値段は載っていない。店で確かめる"
   },
   {
    "what": "フランシスコ会の薬局・珊瑚の店・スーパー（コンズム）の場所と、いまの品ぞろえ",
