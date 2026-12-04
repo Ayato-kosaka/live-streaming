@@ -223,6 +223,23 @@ def watch_skips(k: str) -> list[str]:
     return WATCH_SKIP.get(k, [])
 
 
+# 写真の行（heavy_watch.yml の「1. 写真を取る」）。材料の街は `guide_photos --gentle`、記事だけの街は記事の台本の `commons`
+# （借りた写真）を `guide_bake --photos --commons` で落とす。借りた写真が1枚も無い街は ─（#1534）
+PHOTO_ROW = "写真（guide_photos --gentle）"
+PHOTO_ROW_ARTICLES = "写真（記事の借り写真 guide_bake --photos --commons）"
+PHOTO_SKIP_ARTICLES = "記事だけの街で、借りた写真（台本の commons）が1枚も無い"
+
+
+def lent_articles(key: str, root: Path = ROOT) -> list[str]:
+    """記事の台本のうち、借りた写真（`commons`）が空でないものの名前。記事だけの街で落とす相手"""
+    out = []
+    for a in articles(key, root):
+        d = json.loads((root / "python/data/guide" / key / f"{a}.json").read_text(encoding="utf-8"))
+        if d.get("commons"):
+            out.append(a)
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -240,6 +257,8 @@ def main(argv: list[str] | None = None) -> int:
     k.add_argument("guide")
     w = sub.add_parser("watch-skips", help="この種類で飛ばす面の見張りの名前を1行ずつ出す")
     w.add_argument("kind")
+    le = sub.add_parser("lent", help="借りた写真（commons）の在る記事の名前を1行ずつ出す")
+    le.add_argument("guide")
     p = sub.add_parser("report")
     p.add_argument("--rows", type=Path, required=True)
     p.add_argument("--pr", type=int, required=True)
@@ -262,6 +281,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2 if k == "none" else 0
     if a.cmd == "watch-skips":
         print("\n".join(watch_skips(a.kind)))
+        return 0
+    if a.cmd == "lent":
+        print("\n".join(lent_articles(a.guide)))
         return 0
     if a.cmd == "row":
         if a.why:
