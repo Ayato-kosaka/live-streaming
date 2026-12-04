@@ -17,7 +17,16 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "description": "2025年4月、エジプトのカイロに着いた配信者あやとの記録。空港では配車アプリで現金払いを迫られ、5ユーロで市街へ。街なかでは配車アプリが捕まらない日に、23エジプトポンドのバイクにも乗りました。",
  "lead": "エジプトに着いた日、空港で配車アプリを呼ぶと、出待ちしていた人たちに現金で払えと迫られました。ぼったくりを断って5ユーロで市街へ行き、そのあと街なかでは、配車アプリが捕まらない日にバイクにも乗った記録です。",
- "cover": null,
+ "cover": {
+  "src": "/travel/egypt/cairo/traffic-960.webp",
+  "srcSet": "/travel/egypt/cairo/traffic-480.webp 480w, /travel/egypt/cairo/traffic-960.webp 640w",
+  "w": 640,
+  "h": 480,
+  "alt": "昼のカイロの広い通りを、白い車が行き交う。高架の下から見たところで、奥にヤシと建物が並ぶ",
+  "by": "Brataffe",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Traffic_in_Cairo.jpg"
+ },
  "items": 0,
  "streams": {
   "country": "egypt",
@@ -249,6 +258,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "220792c8e6300bc8"
+ "hash": "6fac14b5c66ad5e3"
 }
 /* END GUIDE */;

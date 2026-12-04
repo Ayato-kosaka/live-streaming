@@ -1,0 +1,528 @@
+{
+ "ja": "シワ",
+ "items": {
+  "guidebook": "python/data/guide/egypt/siwa/guidebook.json"
+ },
+ "ec2_dir": "/home/ubuntu/chatgpt/siwa",
+ "style": "editorial",
+ "style_ref": ".claude/skills/chatgpt-image/guide/bulgaria/sofia-style.webp",
+ "scene": "Scene: Siwa Oasis, a desert oasis town in western Egypt, on a clear, calm late-morning in winter. In the middle ground rises Shali, the old fortress town: houses piled up like a mountain on a rocky hill, built of pale brownish mud and salt bricks (kershef) with rough rounded walls, small dark window openings, palm-trunk beams, and a slim brick-colored minaret at the top. In front of it, a dense grove of tall date palms with green fronds, and a small, still pond of turquoise-green water in the foreground reflecting the palms. The bare desert rocks and golden-ochre sand behind and on both sides. A few tiny cheerful people stroll along a sandy path by the pond. A calm, simple pale sky fills the upper part.",
+ "title": {
+  "name": "シワ・オアシス",
+  "label": "観光ガイド",
+  "catch": "ヤシの木に抱かれた 砂漠のオアシス",
+  "kicker": "エジプト"
+ },
+ "cover": {
+  "v": 1,
+  "bias": 0.5,
+  "file": "シワ-観光ガイド",
+  "title": {
+   "x": 0.04,
+   "y": 0.955,
+   "anchor": "bl",
+   "scale": 0.62
+  },
+  "alt": "ヤシの林と池の向こうに、泥と塩のれんがの家が山のように重なる城塞シャーリー。砂漠のオアシス、シワの絵",
+  "note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。シャーリーは写真を形の手本として渡した。上の3分の1は空。3:2 で描かせて 16:9 に切った。字なし",
+  "photos": [
+   "site/public/guide/egypt/siwa/photos/shali-historic-center-of-siwa-02-07b5153c-500.webp"
+  ]
+ },
+ "cover_tall": {
+  "v": 1,
+  "bias": 0.5,
+  "file": "シワ-観光ガイド-縦",
+  "title": {
+   "x": 0.5,
+   "y": 0.955,
+   "anchor": "bc",
+   "scale": 1.0
+  },
+  "alt": "ヤシの林と池の向こうに、泥と塩のれんがの城塞シャーリー。砂漠のオアシス、シワの絵",
+  "note": "横と同じ頼みかたで縦に。2:3 で描かせて 4:5 に切った。字なし",
+  "photos": [
+   "site/public/guide/egypt/siwa/photos/shali-historic-center-of-siwa-02-07b5153c-500.webp"
+  ]
+ },
+ "areamap": {
+  "v": 1,
+  "layout": "layout1.png",
+  "file": "シワ-見どころマップ-地区分け",
+  "ratio": 0.8,
+  "sizes": [
+   1200,
+   800
+  ],
+  "fix": "POSITIONS MATTER MORE THAN DECORATION. Before painting, trace the layout: every road, every green palm-garden area, every water body and the two district colors must stay where they are in the layout, and each landmark sits exactly on its numbered dot. Shali (1) is the biggest landmark, at the left; the Mountain of the Dead (2) is the rocky hill just north of it; the Temple of Amun (3) stands on its hill in the middle; Cleopatra's Spring (4) is at the right, and Mount Dakrour (5) is the flat-topped mountain at the bottom right. Keep every icon small so that it fits on its own dot and does not cover its neighbours. Leave the middle of each district calm and empty (only the wash and the roads): names will be placed there later. ",
+  "prompt": "Paint an illustrated sightseeing map of the central part of Siwa Oasis, Egypt, as a tall portrait image (2:3, 1024x1536), using the attached layout as the exact base. North is up. Keep every white road, every green palm garden, every water body and the two colored districts in exactly the same place and the same shape as in the layout; do not move, add or remove roads, water or districts. This is a calm, clean picture map: do NOT draw any houses, buildings, rooftops, trees, palms, people or cars except the five landmarks below. The land between the roads stays flat warm sand-ochre paper with a faint watercolor texture; palm gardens are flat soft green watercolor washes; lakes and pools are a soft turquoise-blue; roads are clean cream-white ribbons. Paint the two districts as flat translucent watercolor washes in their own colors from the layout (warm yellow for the Shali area on the left, soft sky blue for the Cleopatra's Spring area on the right), with gently darker soft edges, so the roads inside them stay visible. At each numbered dark dot in the layout, draw ONE small cute illustrated landmark (about 7% of the image width; Shali may be about 12%), standing exactly on its dot with a soft contact shadow; do NOT draw the numbers or the dots themselves: 1 Shali (a small mountain of piled-up pale brown mud-and-salt-brick houses with a slim brick-colored minaret on top); 2 the Mountain of the Dead (a low rocky hill of tan stone with a few dark tomb doorways); 3 the Temple of Amun (a ruined pale stone temple wall with a doorway on a small hill); 4 Cleopatra's Spring (a round pool of turquoise water ringed by rock and a few palms); 5 Mount Dakrour (a tall mountain of ochre rock with a flat top). These five landmarks are the only drawn objects on the map.",
+  "alt": "シワ・オアシスの見どころマップ（地区分け）。シャーリー周辺・クレオパトラの泉周辺の2つの地区を色で分け、名前を書いた絵地図。シャーリー・死者の山・アモン神殿・クレオパトラの泉・ダクルール山の目印の絵と名前つき",
+  "note": "OpenStreetMap（OpenFreeMap のベクトルタイル）から作った字の無い下敷き（道・水・ヤシ畑・2つの地区の色・目印5か所の番号。guide_art.py layout）を渡し、その配置どおりに、家と木を描かない水彩の地図（#1228 の D2）として描かせた。北が上。地区の名前・題の帯・目印の名前は描かせず、こちらで面と同じ丸ゴシックで焼いた（#1262・#332。番号の点は足さない）。ファトナス島・塩湖・ビル・ワヒド・アブ・シュルーフ・シワ湖・ザイトゥーン村は地図の外（矢印）",
+  "bbox": {
+   "west": 25.51,
+   "east": 25.56,
+   "south": 29.175,
+   "north": 29.228
+  },
+  "districts": [
+   {
+    "id": "shali",
+    "color": "#ffd98a",
+    "poly": [
+     [
+      29.2155,
+      25.5115
+     ],
+     [
+      29.2155,
+      25.5315
+     ],
+     [
+      29.2085,
+      25.5335
+     ],
+     [
+      29.1965,
+      25.5315
+     ],
+     [
+      29.1935,
+      25.5215
+     ],
+     [
+      29.1975,
+      25.5115
+     ]
+    ]
+   },
+   {
+    "id": "cleo",
+    "color": "#bfe3f5",
+    "poly": [
+     [
+      29.2105,
+      25.5365
+     ],
+     [
+      29.2105,
+      25.5575
+     ],
+     [
+      29.1985,
+      25.5585
+     ],
+     [
+      29.1835,
+      25.5585
+     ],
+     [
+      29.1825,
+      25.5455
+     ],
+     [
+      29.1935,
+      25.5365
+     ]
+    ]
+   }
+  ],
+  "marks": [
+   {
+    "n": 1,
+    "what": "シャーリー",
+    "lat": 29.201074,
+    "lon": 25.518377
+   },
+   {
+    "n": 2,
+    "what": "死者の山",
+    "lat": 29.211441,
+    "lon": 25.525135
+   },
+   {
+    "n": 3,
+    "what": "アモン神殿",
+    "lat": 29.205136,
+    "lon": 25.543406
+   },
+   {
+    "n": 4,
+    "what": "クレオパトラの泉",
+    "lat": 29.196957,
+    "lon": 25.550101
+   },
+   {
+    "n": 5,
+    "what": "ダクルール山",
+    "lat": 29.187676,
+    "lon": 25.553346
+   }
+  ],
+  "title": {
+   "name": "シワ・オアシス",
+   "label": "見どころマップ"
+  },
+  "names": [
+   {
+    "id": "shali",
+    "label": [
+     "シャーリー"
+    ],
+    "x": 0.17,
+    "y": 0.62
+   },
+   {
+    "id": "mawta",
+    "label": [
+     "死者の山"
+    ],
+    "x": 0.3,
+    "y": 0.4
+   },
+   {
+    "id": "aghurmi",
+    "label": [
+     "アモン神殿"
+    ],
+    "x": 0.67,
+    "y": 0.55
+   },
+   {
+    "id": "cleopatra",
+    "label": [
+     "クレオパトラの泉"
+    ],
+    "x": 0.8,
+    "y": 0.72
+   },
+   {
+    "id": "dakrour",
+    "label": [
+     "ダクルール山"
+    ],
+    "x": 0.83,
+    "y": 0.88
+   }
+  ],
+  "areas": [
+   {
+    "id": "shali",
+    "name": "シャーリー周辺",
+    "label": [
+     "シャーリー周辺"
+    ],
+    "local": "Shali",
+    "color": "#ffd98a",
+    "x": 0.2,
+    "y": 0.3,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Siwa",
+     "https://www.arukikata.co.jp/tokuhain/361271/"
+    ]
+   },
+   {
+    "id": "cleo",
+    "name": "クレオパトラの泉周辺",
+    "label": [
+     "クレオパトラの",
+     "泉周辺"
+    ],
+    "local": "Ain Kleopatra",
+    "color": "#bfe3f5",
+    "x": 0.7,
+    "y": 0.25,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Siwa",
+     "https://www.arukikata.co.jp/tokuhain/361271/"
+    ]
+   }
+  ],
+  "beyond": [
+   {
+    "id": "lake",
+    "name": "シワ湖",
+    "local": "Siwa Lake",
+    "dir": "nw",
+    "x": 0.0,
+    "y": 0.17,
+    "lat": 29.215498,
+    "lon": 25.468973,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Siwa"
+    ]
+   },
+   {
+    "id": "fatnas",
+    "name": "ファトナス島",
+    "local": "Fatnas",
+    "dir": "w",
+    "x": 0.0,
+    "y": 0.73,
+    "lat": 29.192554,
+    "lon": 25.479378,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Siwa"
+    ]
+   },
+   {
+    "id": "birwahed",
+    "name": "ビル・ワヒド",
+    "local": "Bir Wahed",
+    "dir": "sw",
+    "x": 0.0,
+    "y": 1.0,
+    "lat": 29.127362,
+    "lon": 25.439312,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Siwa"
+    ]
+   },
+   {
+    "id": "saltpools",
+    "name": "塩湖",
+    "local": "Siwa Salt Lake",
+    "dir": "e",
+    "x": 1.0,
+    "y": 0.45,
+    "lat": 29.203957,
+    "lon": 25.614722,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Siwa"
+    ]
+   }
+  ],
+  "base": {
+   "by": "© OpenStreetMap contributors",
+   "licence": "https://www.openstreetmap.org/copyright"
+  },
+  "bias": 0.25
+ },
+ "food": {
+  "model": "bulgaria/sofia:food-shopska-salata",
+  "note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし",
+  "items": {
+   "koshary": {
+    "desc": "Egyptian koshary: a deep plain bowl of mixed rice, brown lentils and short elbow macaroni, topped with a ladle of red tomato sauce and a heap of crispy fried onions.",
+    "alt": "米と茶色いレンズ豆と短いパスタの混ぜごはん。赤いトマトソースと揚げ玉ねぎをのせて"
+   },
+   "ful": {
+    "desc": "Egyptian ful medames: a rustic bowl of mashed stewed fava beans, brown and creamy, topped with a glossy pool of olive oil and diced fresh tomato, with a round flat loaf of baladi bread beside it.",
+    "alt": "つぶしたそら豆の煮込みの鉢。オリーブオイルと刻んだトマト、脇に丸いパン"
+   },
+   "taameya": {
+    "desc": "Egyptian taameya: four flat round fava-bean fritters with a green-tinged interior (one broken open to show it), golden-brown and crisp with sesame seeds, beside chopped tomato, a small dish of tahini and a few arugula leaves.",
+    "alt": "緑がかった中身の丸く平たいそら豆のコロッケ。刻んだトマト、ゴマのペースト、ルッコラを添えて"
+   },
+   "molokhiya": {
+    "desc": "Egyptian molokhiya: a deep bowl of dark green, silky, thick leaf soup with a little glossy garlic oil, and a separate plate of plain white rice beside it.",
+    "alt": "濃い緑のとろりとしたモロヘイヤのスープの深い鉢と、白いごはん"
+   },
+   "feteer": {
+    "desc": "Egyptian feteer meshaltet: a thick square pie of many flaky golden layers of pastry on a plain plate, one corner pulled apart to show the layers, a little butter sheen.",
+    "alt": "何層にも重なった四角い黄金色のパイ生地。1枚を割って層を見せる"
+   },
+   "eish": {
+    "desc": "Egyptian baladi flatbread (eish baladi): a round puffed whole-wheat pita torn open to show the hollow pocket inside, a second whole loaf behind it, lightly floured.",
+    "alt": "ふくらんだ丸いピタパンを割って、中が空洞なところを見せたところ"
+   },
+   "kofta": {
+    "desc": "Egyptian grilled kofta: two long skewers of seasoned minced-meat kofta with char marks, resting on a plain plate with a grilled tomato and a grilled onion half beside them.",
+    "alt": "長い串焼きのひき肉の串2本と、焼いたトマト・玉ねぎ"
+   },
+   "pigeon": {
+    "desc": "Egyptian stuffed pigeon (hamam mahshi): one small whole roasted pigeon with crisp golden-brown skin on a plain plate, its belly opened slightly so the herbed rice (or freekeh) stuffing shows, with a lemon wedge.",
+    "alt": "皮がきつね色の小さな鳩の丸焼き。米の詰め物がのぞく"
+   },
+   "mahshi": {
+    "desc": "Egyptian mahshi: a wide pot filled with small green bell peppers, little aubergines and tight rolls of vine leaves, all stuffed with herbed rice and packed together, one pepper cut open to show the rice.",
+    "alt": "米を詰めた小さな緑のピーマンとなす、ぶどうの葉の包みを並べた鍋"
+   },
+   "couscous": {
+    "desc": "Egyptian-style couscous: a deep plate with a mound of fine pale couscous granules topped with a stew of carrot, courgette, chickpeas and a piece of braised meat.",
+    "alt": "つぶの細かいクスクスの山に、野菜の煮込みをのせた深皿"
+   },
+   "hummus": {
+    "desc": "A mezze spread: a small round dish of smooth chickpea hummus with a swirl of olive oil, a small plate of white cheese cubes, and a small salad of tomato and cucumber, with a few strips of flatbread.",
+    "alt": "ひよこ豆のペースト、白いチーズ、サラダの小皿が並ぶ前菜"
+   },
+   "domiati": {
+    "desc": "Egyptian domiati cheese: five square-cut blocks of soft white brined cheese on a plain plate, with wedges of tomato and a torn piece of flatbread beside them.",
+    "alt": "四角く切った白いチーズ。トマトとパンを添えて"
+   },
+   "shawarma": {
+    "desc": "Shawarma: a thin flatbread wrapped around sliced roast meat, pickles and salad, cut in half diagonally so the filling shows, standing up on a plain plate.",
+    "alt": "薄いパンに、そぎ切りの肉と野菜を巻いて半分に切ったシャワルマ"
+   },
+   "dates": {
+    "desc": "Siwa dates: a rustic wooden bowl heaped with glossy dark-brown dates, with a green date-palm frond lying beside it.",
+    "alt": "光沢のある茶色いデーツを盛った木の鉢と、ヤシの葉"
+   },
+   "stuffeddates": {
+    "desc": "Stuffed dates: a plain plate with several dates split open and filled with a whole almond, and several dates half-dipped in dark chocolate.",
+    "alt": "割ってアーモンドを詰めたデーツと、チョコレートをかけたデーツが並ぶ皿"
+   },
+   "datecake": {
+    "desc": "A slice of dense brown date cake on a plain plate, with a swirl of dark chocolate cream on top and one whole date beside it.",
+    "alt": "デーツを入れた茶色いケーキの1切れと、チョコレートのクリーム"
+   },
+   "olives": {
+    "desc": "A small ceramic bowl of green and black olives glistening with oil, with a small sprig of olive leaves lying beside it.",
+    "alt": "緑と黒のオリーブを盛った小鉢と、小さなオリーブの枝"
+   },
+   "konafa": {
+    "desc": "Konafa: a square golden-brown slice of crisp shredded-pastry dessert soaked in syrup, topped with crushed green pistachios, on a plain plate.",
+    "alt": "細い麺状の生地を焼いたコナファの1切れ。砕いたピスタチオをのせて"
+   },
+   "basbousa": {
+    "desc": "Basbousa: diamond-cut pieces of golden semolina cake glistening with syrup, each topped with one whole blanched almond, on a plain plate.",
+    "alt": "ひし形に切ったセモリナのケーキ。上にアーモンドを1つずつのせて"
+   },
+   "qatayef": {
+    "desc": "Qatayef: three small folded half-moon pancakes stuffed with nuts, drizzled with syrup and sprinkled with chopped pistachios, on a plain plate.",
+    "alt": "半月形に折ったカターイフ。ナッツと蜜をかけて"
+   },
+   "baklava": {
+    "desc": "Baklava: several diamond-shaped pieces of golden, many-layered flaky pastry with syrup, with chopped pistachios scattered over and between them, on a plain plate.",
+    "alt": "薄い生地を重ねたひし形のバクラワ。刻んだナッツを散らして"
+   },
+   "siwatea": {
+    "desc": "Siwa tea: a small clear glass cup with reddish-brown tea, standing on a small plain saucer, with a few fresh mint leaves beside it and a small brass teapot behind.",
+    "alt": "小さなガラスのグラスに入った赤茶色のお茶と、ミントの葉"
+   },
+   "tea": {
+    "desc": "Egyptian mint tea: a small clear glass of amber tea with fresh mint leaves floating in it, on a small plain saucer with a sugar bowl behind.",
+    "alt": "ミントの葉を浮かべた、小さなガラスの紅茶"
+   },
+   "karkadeh": {
+    "desc": "Karkadeh: a tall glass of deep crimson hibiscus tea over ice with a straw, a few dried hibiscus calyces beside it on the table.",
+    "alt": "氷の入った背の高いグラスの、深い赤色のハイビスカスのお茶。乾いた萼を添えて"
+   },
+   "coffee": {
+    "desc": "Egyptian coffee: a small long-handled brass pot (kanaka) next to a tiny handleless coffee cup filled with dark coffee with a thin foam on top.",
+    "alt": "小さな取っ手つきの鍋と、小さなコーヒーカップ"
+   },
+   "juice": {
+    "desc": "Fresh mango juice: a tall glass of thick orange-yellow mango juice with a straw, with a halved mango and a few slices beside it.",
+    "alt": "背の高いグラスのマンゴージュースと、切ったマンゴー"
+   },
+   "sahlab": {
+    "desc": "Sahlab: a ceramic cup of thick, creamy white hot drink topped with chopped nuts, coconut and a dusting of cinnamon, a little steam rising.",
+    "alt": "白いとろりとした温かいサフラブの器に、ナッツとシナモン"
+   },
+   "tamrhindi": {
+    "desc": "Tamarind drink (tamr hindi): a glass of cold brown tamarind drink with ice, beside a few brown tamarind pods, one cracked open.",
+    "alt": "茶色い冷たいタマリンドの飲み物のグラスと、タマリンドの実のさや"
+   }
+  }
+ },
+ "buy": {
+  "model": "bulgaria/sofia:buy-rose-oil",
+  "note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（刺繍は品そのもの）。瓶・箱・包みは字なし",
+  "items": {
+   "dates": {
+    "desc": "a small open wooden crate packed with glossy dark-brown Siwa dates, with a green date-palm leaf resting on the edge.",
+    "alt": "木の箱に詰めたシワのデーツ"
+   },
+   "stuffeddates": {
+    "desc": "a small plain cardboard-colored gift box holding a neat row of stuffed dates: some filled with whole almonds, some dipped in dark chocolate; the box has NO label and no writing.",
+    "alt": "アーモンドとチョコレートを詰めたデーツを並べた小さな箱"
+   },
+   "olives": {
+    "desc": "a glass jar filled with green olives in brine, closed with a plain metal lid; the jar has NO label, no logo and no writing.",
+    "alt": "緑のオリーブを詰めた瓶"
+   },
+   "oliveoil": {
+    "desc": "a clear glass bottle filled with yellow-green olive oil with a cork stopper; the bottle has NO label, no logo and no writing.",
+    "alt": "黄緑色のオリーブオイルの瓶"
+   },
+   "bathsalt": {
+    "desc": "a glass jar packed with coarse, translucent, pale pinkish-white Siwa salt crystals with a wooden lid and a small wooden scoop; no label, no writing.",
+    "alt": "塩の結晶を詰めたバスソルトの瓶"
+   },
+   "embroidery": {
+    "desc": "a handmade Siwan embroidered cloth pouch (the item itself is a small cloth craft) with bold embroidery in red, orange, green and black thread in geometric patterns and tiny silver-colored discs; no writing.",
+    "alt": "赤・橙・緑・黒の糸で刺繍した布の小物"
+   },
+   "lamps": {
+    "desc": "a small round perforated metal lantern with cut-out geometric holes, glowing warm light that casts a pattern of dots around it; no writing.",
+    "alt": "穴の模様から光がもれる金属のランプ"
+   },
+   "baskets": {
+    "desc": "a round woven date-palm-leaf basket with a flat lid, in natural straw colors with a thin band of colored weave; no writing.",
+    "alt": "ヤシの葉で編んだ丸いかご"
+   },
+   "jewelry": {
+    "desc": "a silver Siwan necklace with a large round pendant and a wide silver bracelet with fine engraved patterns, lying on a plain wooden surface; no writing.",
+    "alt": "銀色の細工のネックレスと腕輪"
+   },
+   "tealeaves": {
+    "desc": "two small plain paper-and-string pouches side by side, one filled with dark red dried tea leaves and one with green tea leaves, both open at the top; no label and no writing.",
+    "alt": "赤い茶葉と緑の茶葉を入れた2つの小袋"
+   }
+  }
+ },
+ "do": {
+  "note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。シャーリー・アモン神殿・クレオパトラの泉・塩の池・砂丘などは写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+  "shape": "card43",
+  "items": {
+   "shali": {
+    "ja": "泥の城塞シャーリーを登る",
+    "desc": "the old mud-brick fortress town of Shali in Siwa Oasis; the architecture is the hero. Composition: a narrow, winding stepped alley climbing between rough, rounded walls of pale brownish mud and salt brick (kershef) with palm-trunk beams, houses piled steeply up the rocky hill above, a slim brick-colored minaret at the very top against the sky. One small person seen from behind climbs the alley. Light: late-morning sun, hard and warm, deep soft shadows in the alley. Palette: pale mud-brown, warm sand and cream, with a deep clear blue sky.",
+    "alt": "泥と塩のれんがの家が重なるシャーリーの細い路地を上る、小さな人の後ろ姿の絵",
+    "photos": [
+     "site/public/guide/egypt/siwa/photos/shali-historic-center-of-siwa-02-07b5153c-500.webp"
+    ]
+   },
+   "oracle": {
+    "ja": "アモン神殿の丘に立つ",
+    "desc": "the ruined Temple of the Oracle of Amun (Aghurmi) on its small hill; the ruin is the hero. Composition: looking along the hill top at a long ancient wall of weathered pale stone blocks with a dark rectangular doorway, partly broken, and low ruined walls; far below and beyond, a wide green sea of date palms stretching to the haze. One small person stands on the hill, seen from behind, at the right. Light: afternoon sun low from the left, long soft shadows. Palette: warm honey stone and ochre, with palm green and a pale hazy sky.",
+    "alt": "丘の上に残る石の神殿の壁と戸口、向こうに広がるヤシの林を眺める小さな人の後ろ姿の絵",
+    "photos": [
+     "site/public/guide/egypt/siwa/photos/siwaaghurmitemple-585015db-500.webp"
+    ]
+   },
+   "cleopatra": {
+    "ja": "クレオパトラの泉に入る",
+    "desc": "Cleopatra's Spring, a round natural pool in Siwa; the water is the hero. Composition: a high, looking-down view of a circular pool of clear turquoise-green water with a rim of pale rough rock, ringed by tall date palms whose fronds curve in over the water and reflect in it; sunlight dapples the pool. One small person wades in from the edge, seen from behind. Light: bright midday sun filtered through fronds. Palette: turquoise and emerald, with pale stone and palm green.",
+    "alt": "ヤシにかこまれた丸い岩の泉に入る、小さな人の後ろ姿の絵",
+    "photos": [
+     "site/public/guide/egypt/siwa/photos/cleopatra-s-pool-spring-of-juba-39d6a3df-500.webp"
+    ]
+   },
+   "fatnas": {
+    "ja": "夕日の湖でお茶をする",
+    "desc": "sunset on Fatnas Island at the edge of a calm lake; the sky and water are the hero. Composition: a wide, quiet lake in the lower half mirroring the sky, a few tall date palms in silhouette at the left on the shore, a low wooden chair and a tiny low table at the water's edge. One small person sits seen from behind holding a small glass of tea. Light: the sun is just touching the horizon, the sky glows orange, rose and soft violet. Palette: coral, rose and lilac, with dark palm silhouettes.",
+    "alt": "夕焼けの湖のほとり、ヤシの木の下で紅茶のグラスを手にした小さな人の後ろ姿の絵",
+    "photos": [
+     "site/public/guide/egypt/siwa/photos/fatnas-island-2025-12654-6c611ee8-500.webp"
+    ]
+   },
+   "saltpool": {
+    "ja": "塩の池に浮かぶ",
+    "desc": "a salt pool in Siwa; the strange colors are the hero. Composition: an eye-level, close view across an emerald-green pool whose edges are crusted with brilliant white salt crystals like frost, a low white salt ridge behind, and a distant pale salt mountain under a hazy sky. One small person floats on their back in the water, seen from a little distance, arms out. Light: bright, clear mid-afternoon. Palette: emerald green and snow white, with pale pink salt and a pale blue sky.",
+    "alt": "白い塩の結晶でふちが固まったエメラルドグリーンの池に、ぷかぷか浮かぶ小さな人の絵",
+    "photos": [
+     "site/public/guide/egypt/siwa/photos/siwa-salt-pools-18-20aa87c9-500.webp"
+    ]
+   },
+   "safari": {
+    "ja": "砂丘の海をサファリする",
+    "desc": "the Great Sand Sea near Siwa seen from above a dune crest; the landscape is the hero. Composition: a vast sweep of smooth golden dunes with sharp wind-carved ridges in the foreground and rolling away in layers, a small blue spring-fed pool between two dunes, and a white four-wheel-drive jeep with its tiny trail crossing a dune slope. One small person stands at the crest in the foreground, seen from behind. Light: early morning, long cool shadows on the dune slopes. Palette: gold and apricot, with violet-blue shadows and a small turquoise spot.",
+    "alt": "なめらかな稜線の大きな砂丘と青い泉、四輪駆動の車と小さな人の後ろ姿の絵",
+    "photos": [
+     "site/public/guide/egypt/siwa/photos/dunes-in-siwa-oasis-copy-01-d8298bf8-500.webp"
+    ]
+   },
+   "camp": {
+    "ja": "砂漠で満天の星を見る",
+    "desc": "a desert camp under the Milky Way; the night sky is the hero. Composition: low on the bottom edge, the dark curved silhouette of a dune, a tiny campfire glowing with two low canvas tents beside it; above, a huge sky full of stars with the Milky Way arching across. One small person seen from behind sits by the fire looking up. Light: the fire lights the sand warmly around it, the sky is lit by starlight. Palette: deep indigo and midnight blue, with warm fire orange at the bottom.",
+    "alt": "夜の砂丘の小さな焚き火のキャンプと、天の川の星空を見上げる小さな人の後ろ姿の絵"
+   },
+   "dates": {
+    "ja": "シワのデーツを選ぶ",
+    "desc": "a date stall in the market square of Siwa; the food is the hero. Composition: a close view from slightly above onto a rustic wooden market table piled with mounds of glossy dark-brown dates of several kinds, in woven baskets and wooden crates, a few green palm leaves behind. Two hands come in from the bottom edge, one picking a date to taste. Light: soft shade with warm reflected light. Palette: chocolate brown and amber, with palm green and warm wood.",
+    "alt": "木の台に並ぶつやのあるデーツの山と、デーツを選ぶ手元の絵"
+   }
+  }
+ }
+}

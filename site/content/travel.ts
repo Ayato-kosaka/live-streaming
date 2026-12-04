@@ -365,6 +365,10 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "armenia", city: "yerevan", slug: "bakery", crumb: "パン屋とガタ" },
   /* エレバンの市場を歩いてきた【2026年4〜5月】（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
   { country: "armenia", city: "yerevan", slug: "market", crumb: "市場" },
+  /* シワの塩湖に入ってきた【2025年5月】（#1534。マトカ渓谷と同じ型）。シワの街の面が公開前なので、記事も印を付けておき、街と一緒に外す */
+  { country: "egypt", city: "siwa", slug: "lake", crumb: "塩湖", draft: true },
+  /* シワのオアシスで夕日を待った【2025年5月】（#1534。マトカ渓谷と同じ型）。シワの街の面が公開前なので、記事も印を付けておき、街と一緒に外す */
+  { country: "egypt", city: "siwa", slug: "sunset", crumb: "オアシスの夕日", draft: true },
   /* カイロ・ルクソールの記事（#1534。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。
      街の面が公開前なので、記事も印を付けておき、街と一緒に外す */
   { country: "egypt", city: "cairo", slug: "giza", crumb: "ギザのピラミッド", draft: true },

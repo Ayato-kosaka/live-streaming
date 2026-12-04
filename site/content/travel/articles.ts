@@ -41,6 +41,8 @@ import { ARTICLE as YEREVAN_CASCADE } from "./armenia/yerevan-cascade";
 import { ARTICLE as YEREVAN_MEMORIAL } from "./armenia/yerevan-memorial";
 import { ARTICLE as YEREVAN_BAKERY } from "./armenia/yerevan-bakery";
 import { ARTICLE as YEREVAN_MARKET } from "./armenia/yerevan-market";
+import { ARTICLE as SIWA_LAKE } from "./egypt/siwa-lake";
+import { ARTICLE as SIWA_SUNSET } from "./egypt/siwa-sunset";
 import { ARTICLE as CAIRO_GIZA } from "./egypt/cairo-giza";
 import { ARTICLE as CAIRO_ARRIVAL } from "./egypt/cairo-arrival";
 import { ARTICLE as CAIRO_FOOD } from "./egypt/cairo-food";
@@ -97,6 +99,8 @@ const ARTICLES: Record<string, GuideArticle> = {
   "armenia/yerevan/memorial": YEREVAN_MEMORIAL,
   "armenia/yerevan/bakery": YEREVAN_BAKERY,
   "armenia/yerevan/market": YEREVAN_MARKET,
+  "egypt/siwa/lake": SIWA_LAKE,
+  "egypt/siwa/sunset": SIWA_SUNSET,
   "egypt/cairo/giza": CAIRO_GIZA,
   "egypt/cairo/arrival": CAIRO_ARRIVAL,
   "egypt/cairo/food": CAIRO_FOOD,
