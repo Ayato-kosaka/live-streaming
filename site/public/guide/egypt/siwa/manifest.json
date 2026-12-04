@@ -127,7 +127,7 @@
     "local": "Bir Wahed",
     "dir": "sw",
     "x": 0.0,
-    "y": 0.85,
+    "y": 1.0,
     "lat": 29.127362,
     "lon": 25.439312,
     "source": [
@@ -143,19 +143,6 @@
     "y": 0.45,
     "lat": 29.203957,
     "lon": 25.614722,
-    "source": [
-     "https://en.wikivoyage.org/wiki/Siwa"
-    ]
-   },
-   {
-    "id": "shuruf",
-    "name": "アブ・シュルーフ",
-    "local": "Abu Shuruf",
-    "dir": "s",
-    "x": 0.35,
-    "y": 1.0,
-    "lat": 29.182889,
-    "lon": 25.743379,
     "source": [
      "https://en.wikivoyage.org/wiki/Siwa"
     ]
