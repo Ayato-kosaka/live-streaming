@@ -888,8 +888,15 @@ jobs:
           for a in $(cat /tmp/guide/arts.txt); do [ -f "site/.next-ci/travel/$GUIDE/$a.html" ] && pages="$pages,/travel/$GUIDE/$a.html"; done
           echo "見る面: $pages"
           R=(python3 python/guide_run.py run --rows "$ROWS")
-          "${R[@]}" --name "面の見張り（guide_watch）" -- python3 python/guide_watch.py --dist site/.next-ci "$GUIDE"
-          "${R[@]}" --name "形の見張り（guidebook.mjs・390幅を撮る）" -- env DIST=site/.next-ci SPORT=4214 PAGE="/travel/$GUIDE" OUT=/tmp/guide-shots/guidebook node tools/sprites/guidebook.mjs
+          if [ "$KIND" = articles ]; then
+            # 記事だけの街の入口の面（ADR 0045）にはガイドの本文（article.tg / article.gb）も窓（dialog.gb-dlg）も無い。記事は下の記事の `--check --dist` が見る
+            python3 python/guide_run.py watch-skips "$KIND" | while read -r n; do
+              python3 python/guide_run.py row "$n" skip --why "入口の面にはガイドの本文と窓が無い（記事だけの街）。記事は記事の --check --dist が見る" --rows "$ROWS"
+            done
+          else
+            "${R[@]}" --name "面の見張り（guide_watch）" -- python3 python/guide_watch.py --dist site/.next-ci "$GUIDE"
+            "${R[@]}" --name "形の見張り（guidebook.mjs・390幅を撮る）" -- env DIST=site/.next-ci SPORT=4214 PAGE="/travel/$GUIDE" OUT=/tmp/guide-shots/guidebook node tools/sprites/guidebook.mjs
+          fi
           "${R[@]}" --name "検索の作り（seo_audit）" -- python3 python/seo_audit.py --dist site/.next-ci --no-site --detail "/travel/$GUIDE"
           "${R[@]}" --name "書体の重さと表の古さ（fontbudget）" -- env DIST=site/.next-ci node tools/sprites/fontbudget_selftest.mjs
           "${R[@]}" --name "端末の書体に落ちる字（fontfall）" -- env SPORT=4214 node tools/sprites/fontfall.mjs $(echo "$pages" | tr ',' '\n' | sed 's/\.html$//')
@@ -929,8 +936,12 @@ jobs:
           git clean -fdq -- site/public/fonts
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A "site/public/guide/$GUIDE/" "python/data/guide/$GUIDE/" site/content/guidebook/ \
-            tools/fonts/weights.json
+          # 記事だけの街には写真の道（site/public/guide/<街>/）も材料の道も無い。在る道だけを渡す（無い道は pathspec で落ちる）
+          paths=()
+          for p in "site/public/guide/$GUIDE/" "python/data/guide/$GUIDE/" site/content/guidebook/ tools/fonts/weights.json; do
+            [ -e "$p" ] && paths+=("$p")
+          done
+          [ "${#paths[@]}" -gt 0 ] && git add -A "${paths[@]}"
           extra="$(git status --porcelain | grep -v '^[MADR] ' || true)"
           if [ -n "$extra" ]; then
             echo "::error::許す置き場の外が変わった。積まない:"; echo "$extra"
