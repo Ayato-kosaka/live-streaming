@@ -17,8 +17,8 @@
   "text": "トルコからキプロスのニコシアに着いた最初の週の記録です。南北に分かれた首都で、物価はトルコの5倍に感じて、店も郵便局も閉まっていました。",
   "refs": ["04-14 0:04:30", "04-15 0:42:40", "04-18 0:47:30"]
  },
- "commons": {},
- "cover": null,
+ "commons": {"ledra": {"file": "Nicosia Ledra street border.jpg", "by": "MatthiasKabel", "w": 2918, "lic": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Nicosia_Ledra_street_border.jpg", "alt": "ニコシアのレドラ通りの南北の境の検問所"}},
+ "cover": "ledra",
  "photos": {},
  "answer": {
   "id": "answer",

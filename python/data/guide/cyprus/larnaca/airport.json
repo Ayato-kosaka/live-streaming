@@ -17,8 +17,8 @@
   "text": "ラルナカの一番大きいバス停から、425番のバスで空港へ行った記録です。現金に慣れていなくて恥をかき、手荷物検査では水と歯磨き粉を取られました。",
   "refs": ["04-23 0:03:00", "04-23 0:15:30#quote", "04-23 0:04:00#caution", "04-23 0:05:30#caution"]
  },
- "commons": {},
- "cover": null,
+ "commons": {"airport": {"file": "Larnaca airport Entrance.jpg", "by": "Andreas2009", "w": 1024, "lic": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Larnaca_airport_Entrance.jpg", "alt": "ラルナカ空港の入口"}},
+ "cover": "airport",
  "photos": {},
  "answer": {
   "id": "answer",

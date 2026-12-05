@@ -17,8 +17,8 @@
   "text": "ニコシアの旧市街を、暑い中で歩きました。イースターで教会も市立博物館も閉まっていて、残ったのは街並みとチーズバーガーでした。",
   "refs": ["04-19 4:19:00", "04-19 3:48:30#fact", "04-19 2:40:00"]
  },
- "commons": {},
- "cover": null,
+ "commons": {"walls": {"file": "Historic Venetian Walls of Nicosia Republic of Cyprus.jpg", "by": "London2012Cyprus", "w": 1024, "lic": "CC BY-SA 3.0", "page": "https://commons.wikimedia.org/wiki/File:Historic_Venetian_Walls_of_Nicosia_Republic_of_Cyprus.jpg", "alt": "ニコシア旧市街を囲むヴェネツィア時代の城壁"}},
+ "cover": "walls",
  "photos": {},
  "answer": {
   "id": "answer",
