@@ -387,10 +387,10 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "egypt", city: "luxor", slug: "arrival", crumb: "バスで着いた日" },
   { country: "egypt", city: "luxor", slug: "west-bank", crumb: "墓と葬祭殿" },
   /* キプロスの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
-  { country: "cyprus", city: "nicosia", slug: "old-town", crumb: "旧市街", draft: true },
-  { country: "cyprus", city: "nicosia", slug: "first-week", crumb: "着いた週", draft: true },
-  { country: "cyprus", city: "larnaca", slug: "after-egypt", crumb: "エジプトのあと", draft: true },
-  { country: "cyprus", city: "larnaca", slug: "airport", crumb: "バスと空港", draft: true },
+  { country: "cyprus", city: "nicosia", slug: "old-town", crumb: "旧市街" },
+  { country: "cyprus", city: "nicosia", slug: "first-week", crumb: "着いた週" },
+  { country: "cyprus", city: "larnaca", slug: "after-egypt", crumb: "エジプトのあと" },
+  { country: "cyprus", city: "larnaca", slug: "airport", crumb: "バスと空港" },
   /* フランスの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
   { country: "france", city: "south-france", slug: "villages", crumb: "車で回った前半", draft: true },
   { country: "france", city: "south-france", slug: "baux-collioure", crumb: "車で回った後半", draft: true },
