@@ -179,9 +179,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "座席は前のバスよりだいぶ広く、充電器つき。揺れも少なく、評判の悪いフリックスバスでも、めちゃくちゃ快適でした。",
    "body": [
     {
-     "text": "座席は前回のバスよりだいぶ広く、充電器もついていました。"
-    },
-    {
      "text": "バスが出るともう満席でしたが、隣の席は空いていて、荷物を置いて充電もできました。窓も大きいです。"
     },
     {
@@ -225,7 +222,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   }
  ],
  "published": "2026-12-03",
- "updated": "2026-12-03",
- "hash": "8b2664d2055227c3"
+ "updated": "2026-12-05",
+ "hash": "cf2c5de5455e0598"
 }
 /* END GUIDE */;
