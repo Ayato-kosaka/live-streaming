@@ -89,6 +89,8 @@ const WALKED_FIXED: { slug: string; card: ShareKey }[] = [
   { slug: "armenia", card: "map" },
   /* シワのガイドが同じ段に入った（2026-12-04）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "egypt", card: "map" },
+  /* ヨルダンの街が記事だけの入口の面（`app/travel/jordan/<街>/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "jordan", card: "map" },
 ];
 
 function build(): TravelPlace[] {
@@ -376,6 +378,8 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "egypt", city: "cairo", slug: "food", crumb: "コシャリと屋台の寿司" },
   { country: "egypt", city: "luxor", slug: "arrival", crumb: "バスで着いた日" },
   { country: "egypt", city: "luxor", slug: "west-bank", crumb: "墓と葬祭殿" },
+  /* ヨルダンの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
+  { country: "jordan", city: "petra", slug: "ruins", crumb: "ペトラ遺跡", draft: true },
 ];
 
 /* 街の面が無い記事を立てない（`travelCity` が止める）。パンくずの1つ上が行き止まりになる */

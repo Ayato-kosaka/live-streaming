@@ -326,6 +326,39 @@
         }
       }
     },
+    "jordan": {
+      "name": "ヨルダン",
+      "flag": "🇯🇴",
+      "tz": "Asia/Amman",
+      "heads": ["ヨルダン"],
+      "base": "amman",
+      "money": {
+        "ヨルダン・ディナール": ["ディナール", "jd", "jod", "dinar", "dinars", "ジョルダンディナール"]
+      },
+      "cities": {
+        "amman": {
+          "name": "アンマン",
+          "bbox": [31.8, 32.1, 35.8, 36.1],
+          "heads": ["アンマン"],
+          "places": {},
+          "trips": {}
+        },
+        "petra": {
+          "name": "ペトラ",
+          "bbox": [30.25, 30.4, 35.4, 35.55],
+          "heads": ["ペトラ", "ペトラ遺跡", "ワディ・ムーサ"],
+          "places": {},
+          "trips": {}
+        },
+        "dead-sea": {
+          "name": "死海",
+          "bbox": [31.3, 31.8, 35.4, 35.65],
+          "heads": ["死海"],
+          "places": {},
+          "trips": {}
+        }
+      }
+    },
     "egypt": {
       "name": "エジプト",
       "flag": "🇪🇬",
