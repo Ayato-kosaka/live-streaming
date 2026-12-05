@@ -42,7 +42,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "id": "answer",
   "h": "リエージュのワッフルはどうだった？",
   "toc": "どうだった？",
-  "icon": "food",
+  "icon": "cake",
   "text": "日本で思い浮かべる甘くてカリッとした方が、リエージュ風でした。1日に3回食べて、いちばん好みだったのはチョコでした。焼き立ては外がカリカリ、中がもちもちでした。",
   "days": [],
   "points": [
@@ -66,7 +66,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "id": "types",
    "h": "リエージュのワッフルは、ほかと何が違う？",
    "toc": "違い",
-   "icon": "food",
+   "icon": "cake",
    "answer": "ワッフルは2種類あって、日本人が思い浮かべる甘くてカリッとした方がリエージュ風です。",
    "body": [
     {
@@ -102,7 +102,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "id": "second",
    "h": "チェリーがぎっしりのワッフルはどうだった？",
    "toc": "チェリー",
-   "icon": "food",
+   "icon": "cake",
    "answer": "チェリー入りの四角いワッフルは3.5ユーロで、めちゃくちゃ甘かったです。",
    "body": [
     {
@@ -135,7 +135,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "id": "third",
    "h": "1日に3回食べたら、どれがよかった？",
    "toc": "3回",
-   "icon": "food",
+   "icon": "cake",
    "answer": "1つ目は素朴、2つ目はチェリーがぎっしり、3つ目はチョコでした。",
    "body": [
     {
@@ -168,7 +168,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "id": "baked",
    "h": "焼き立てを食べ直したら違った？",
    "toc": "焼き立て",
-   "icon": "food",
+   "icon": "cake",
    "answer": "焼き立ては外がカリカリ、中がもちもちで、チョコは溶けていました。",
    "body": [
     {
@@ -203,6 +203,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "6cd0e4b6f70c529b"
+ "hash": "b4436a7af60ace5f"
 }
 /* END GUIDE */;

@@ -64,7 +64,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "id": "picnic",
    "h": "公園でバゲットとフムスのピクニックはできた？",
    "toc": "ピクニック",
-   "icon": "food",
+   "icon": "eat",
    "answer": "公園は工事で空っぽでしたが、バゲットとフムスは食べられました。",
    "body": [
     {
@@ -134,6 +134,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "d81918be65cc9f5c"
+ "hash": "b0f8408d7959f4a1"
 }
 /* END GUIDE */;
