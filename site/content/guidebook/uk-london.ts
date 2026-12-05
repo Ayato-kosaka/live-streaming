@@ -347,7 +347,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
    "lead": "バッキンガム宮殿の柵の前で、無料",
    "what": "バッキンガム宮殿の前で、衛兵が交代する式を見る。ロンドンらしさを感じるなら、衛兵交代式は見逃せない。宮殿はイギリスの君主のロンドンの公式の住まい。",
    "how": "地下鉄のグリーン・パーク駅かセント・ジェームズ・パーク駅から。入場の切符はなく、宮殿の前の柵に立って見る。",
-   "time": "5〜7月は毎日11時30分。ほかの季節は1日おきで、天気しだい。",
+   "time": "",
    "money": "",
    "tip": "その日にあるかどうかは、朝に宮殿の前に出る板で分かる。いい場所に立つには、早めに着く。",
    "route": "",
@@ -1270,7 +1270,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
    },
    {
     "id": "vam",
-    "name": "V&A（ヴィクトリア＆アルバート博物館）",
+    "name": "V＆A（ヴィクトリア＆アルバート博物館）",
     "local": {
      "text": "Victoria and Albert Museum",
      "lang": "en",
@@ -2043,7 +2043,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
    },
    {
     "id": "vam",
-    "name": "V&A",
+    "name": "V＆A",
     "what": "",
     "maps": "https://www.google.com/maps/search/?api=1&query=Victoria+and+Albert+Museum+London&hl=ja",
     "km": 3.3
@@ -2104,7 +2104,14 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     "maps": "https://www.google.com/maps/search/?api=1&query=HMS+Belfast+London&hl=ja",
     "km": 3.0
    }
-  ]
+  ],
+  "map": {
+   "mid": "1JkvqjSUU-DORw4vhJu4aeFz1w3erz-s",
+   "title": "ロンドン｜見たいもの",
+   "ll": "51.5093,-0.1166",
+   "z": 12,
+   "pins": 26
+  }
  },
  "eat": {
   "kinds": [
@@ -3288,7 +3295,14 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     "roman": "The Churchill Arms",
     "km": 4.9
    }
-  ]
+  ],
+  "map": {
+   "mid": "13fDaw_x9hMvFBc9IiDvgwTcnLii0QZk",
+   "title": "ロンドン｜食べたいもの",
+   "ll": "51.5056,-0.1388",
+   "z": 12,
+   "pins": 6
+  }
  },
  "buy": {
   "items": [
@@ -3444,7 +3458,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     "facts": [
      {
       "label": "どこで",
-      "text": "リバティ（リージェント・ストリートそばの百貨店）"
+      "text": "リバティ（グレート・マールボロ・ストリートの百貨店）"
      }
     ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Liberty+Tana+Lawn+London&hl=ja",
@@ -3556,7 +3570,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
    },
    {
     "id": "liberty",
-    "name": "リバティ（リージェント・ストリートそばの百貨店）",
+    "name": "リバティ（グレート・マールボロ・ストリートの百貨店）",
     "what": "グレート・マールボロ・ストリートに建つ百貨店。生地の売り場に、コットンの「タナ・ローン」とシルクがある。",
     "maps": "https://www.google.com/maps/search/?api=1&query=Liberty+London&hl=ja",
     "src": [
@@ -3573,7 +3587,14 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     ],
     "roman": "Liberty"
    }
-  ]
+  ],
+  "map": {
+   "mid": "1g9GOPgVxR52lBq9J3NriQKPhPVXVrCw",
+   "title": "ロンドン｜買いたいもの",
+   "ll": "51.5153,-0.1334",
+   "z": 14,
+   "pins": 3
+  }
  },
  "videos": {
   "streams": {
@@ -4223,6 +4244,6 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "b08dc51058c4904c"
+ "hash": "f6f1b5dfcdca1a32"
 }
 /* END GUIDE */;

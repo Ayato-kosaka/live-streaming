@@ -754,18 +754,7 @@
       ]
      }
     ],
-    "time": [
-     {
-      "text": "5〜7月は毎日11時30分。ほかの季節は1日おきで、天気しだい。",
-      "src": [
-       {
-        "name": "Wikivoyage「London」",
-        "url": "https://en.wikivoyage.org/wiki/London",
-        "seen": "2026-12-05"
-       }
-      ]
-     }
-    ],
+    "time": [],
     "money": [],
     "tips": [
      {
@@ -2358,7 +2347,7 @@
   {
    "key": "vam",
    "town": "london",
-   "name": "V&A（ヴィクトリア＆アルバート博物館）",
+   "name": "V＆A（ヴィクトリア＆アルバート博物館）",
    "local": {
     "text": "Victoria and Albert Museum",
     "roman": "Victoria and Albert Museum",
@@ -5251,7 +5240,7 @@
     "stores": [
      {
       "key": "liberty",
-      "name": "リバティ（リージェント・ストリートそばの百貨店）",
+      "name": "リバティ（グレート・マールボロ・ストリートの百貨店）",
       "local": "Liberty",
       "area": "westend",
       "lat": 51.513835,
