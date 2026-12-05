@@ -17,16 +17,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "description": "2025年5月から6月、ヨルダンのアンマンで食べ歩いた配信者あやとの記録。ファラフェルは100円、ピザは200円で、中東の肉は「まずい」けれど「まあでもうまい」と話しました。",
  "lead": "アンマンで、ピザ、セルフ式のサンドイッチ、ファラフェル、ケバブ弁当、ホットドッグを食べ歩きました。閉まっていた店も、辛すぎたソースもあった記録です。",
- "cover": {
-  "src": "/travel/jordan/amman/falafel-960.webp",
-  "srcSet": "/travel/jordan/amman/falafel-480.webp 480w, /travel/jordan/amman/falafel-960.webp 960w",
-  "w": 960,
-  "h": 640,
-  "alt": "アンマンのレインボーストリートで売られているファラフェル",
-  "by": "miriam ;o)",
-  "lic": "CC BY 2.0",
-  "page": "https://commons.wikimedia.org/wiki/File:A_falafel_in_rainbow_street.jpg"
- },
+ "cover": null,
  "items": 0,
  "streams": {
   "country": "jordan",
@@ -240,6 +231,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "44193d658cf3bb34"
+ "hash": "95013a289f71bfb6"
 }
 /* END GUIDE */;

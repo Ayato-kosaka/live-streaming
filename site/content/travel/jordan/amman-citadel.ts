@@ -17,16 +17,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "description": "2025年6月、ヨルダンのアンマン城塞とローマ劇場を歩いた配信者あやとの記録。ヘラクレス神殿は想像よりずっと大きく、ローマ劇場はペトラの劇場より断然大きかったです。",
  "lead": "アンマンの城塞に歩いて行き、ヘラクレス神殿とローマ劇場を見てきました。神殿は想像よりずっと大きく、劇場には入らず外から見た記録です。",
- "cover": {
-  "src": "/travel/jordan/amman/hercules-960.webp",
-  "srcSet": "/travel/jordan/amman/hercules-480.webp 480w, /travel/jordan/amman/hercules-960.webp 960w",
-  "w": 960,
-  "h": 640,
-  "alt": "アンマン城塞の、ヘラクレス神殿の大きな柱",
-  "by": "Deror_avi",
-  "lic": "CC BY-SA 3.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Amman_Citadel,_Temple_of_Hercules_P1090387.JPG"
- },
+ "cover": null,
  "items": 0,
  "streams": {
   "country": "jordan",
@@ -197,6 +188,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "07e32d31744d7014"
+ "hash": "4679a48ee5985b13"
 }
 /* END GUIDE */;

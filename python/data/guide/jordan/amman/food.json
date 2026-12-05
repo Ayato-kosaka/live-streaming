@@ -17,7 +17,7 @@
   "text": "アンマンで、ピザ、セルフ式のサンドイッチ、ファラフェル、ケバブ弁当、ホットドッグを食べ歩きました。閉まっていた店も、辛すぎたソースもあった記録です。",
   "refs": ["05-28 0:31:30", "06-09 0:37:30", "06-10 0:53:00", "06-17 0:34:10", "06-23 0:30:30"]
  },
- "cover": "falafel",
+ "cover": null,
  "photos": {},
  "commons": {"falafel": {"file": "A falafel in rainbow street.jpg", "by": "miriam ;o)", "w": 3000, "lic": "CC BY 2.0", "page": "https://commons.wikimedia.org/wiki/File:A_falafel_in_rainbow_street.jpg", "alt": "アンマンのレインボーストリートで売られているファラフェル"}},
  "answer": {
