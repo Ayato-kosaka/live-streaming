@@ -143,7 +143,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "海が見えて、ついにカスピ海まで来たと言いました。炎が燃え上がるような3本のタワーが見えました。",
    "body": [
     {
-     "text": "炎が燃え上がるような3本のフレイムタワーズが見えました。海の近くは蒸し暑かったです。"
+     "text": "海の近くは蒸し暑かったです。"
     },
     {
      "text": "夜のプロジェクションマッピングは、日本時間では深夜になるので見送りました。"
@@ -193,6 +193,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "6b5b6c5f50754ba6"
+ "hash": "2d6a74de28b6efef"
 }
 /* END GUIDE */;

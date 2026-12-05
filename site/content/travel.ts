@@ -385,10 +385,11 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "jordan", city: "amman", slug: "walk", crumb: "街歩き" },
   { country: "jordan", city: "amman", slug: "citadel", crumb: "城塞とローマ劇場" },
   { country: "jordan", city: "amman", slug: "arrival", crumb: "着いた日" },
+  /* ヨルダンの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
+  /* ペトラの入口のカードの絵は、公開日が同じ記事のうち名簿で先の1本の表紙（`content/travel/entry.ts`）。宝物殿の写真が軽く（国の面の最初の1画面が 810KB を超えた。#1605）、ペトラらしいので遺跡の記事を先に置く */
+  { country: "jordan", city: "petra", slug: "ruins", crumb: "ペトラ遺跡" },
   { country: "jordan", city: "petra", slug: "town", crumb: "お菓子の食べ歩き" },
   { country: "jordan", city: "petra", slug: "dinner", crumb: "家でマンサフ" },
-  /* ヨルダンの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
-  { country: "jordan", city: "petra", slug: "ruins", crumb: "ペトラ遺跡" },
   /* バクーの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。
      街の面が公開前なので、記事も印を付けておき、街と一緒に外す */
   { country: "azerbaijan", city: "baku", slug: "old-town", crumb: "旧市街とカスピ海沿い" },

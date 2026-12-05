@@ -121,12 +121,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "モールから家まで、15分ぐらいかけて行きました。家は高台にあり、眺めがすごく良かったです。",
    "body": [
     {
-     "text": "ショッピングモールから家まで、15分ぐらいかけて行きました。"
-    },
-    {
-     "text": "家は高い山の上のような高台にあり、眺めがすごく良かったです。"
-    },
-    {
      "text": "行ったときは、おばちゃま方6人、少年、お姉さんで8人でした。"
     }
    ],
@@ -143,9 +137,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "icon": "rice",
    "answer": "米を羊のミルクでリゾットのように煮て、ナッツと羊の肉をのせた料理でした。いちばん野生の味がしました。",
    "body": [
-    {
-     "text": "マンサフは、米を羊のミルクでリゾットのように煮て、ナッツと羊の肉をのせた料理でした。"
-    },
     {
      "text": "テーブルはなく、床にビニールシートを敷いて食べました。手でつかみ、薄いクレープのようなパンで包んで食べます。"
     },
@@ -202,6 +193,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "e317724a40d6dcdf"
+ "hash": "749d95adc055da8c"
 }
 /* END GUIDE */;

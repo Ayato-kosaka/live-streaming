@@ -179,9 +179,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "思ったより行けたので、最後の神殿らしい場所まで先へ進みました。",
    "body": [
     {
-     "text": "思ったより行けるので、最後の神殿らしい場所まで先へ進むことにしました。"
-    },
-    {
      "text": "ここから先はアップダウンが少なく、割と歩きやすいと感じました。中間あたりにトイレがありました。"
     },
     {
@@ -201,9 +198,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "icon": "sun",
    "answer": "遺跡の帰り道は馬のふんとハエがすごかったです。夜は坂の上のレストランに歩いて行き、高台で夕日を見ました。",
    "body": [
-    {
-     "text": "遺跡からの帰り道は、道に馬のふんが多く、ハエがすごかったです。"
-    },
     {
      "text": "レストランへの道は目印がほとんど無く、迷いそうでした。ヨルダンではタクシーが高いので、歩くことにしました。"
     },
@@ -236,6 +230,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "f4dcbe130b648513"
+ "hash": "c63b1e6c52857b08"
 }
 /* END GUIDE */;

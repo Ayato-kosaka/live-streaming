@@ -104,9 +104,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "博物館の前に着く予定が迷子になり、20分ほど歩いて向かうことになりました。",
    "body": [
     {
-     "text": "博物館の前に着く予定でしたが、迷子になり、ここから20分ほど歩いて向かうことになりました。"
-    },
-    {
      "text": "入口が見当たらず、人もいないので、逆側から入っていたと気づきました。"
     },
     {
@@ -214,6 +211,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "8d650c5d2853efa1"
+ "hash": "dda62ed85c154730"
 }
 /* END GUIDE */;
