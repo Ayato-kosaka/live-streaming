@@ -94,6 +94,10 @@ const WALKED_FIXED: { slug: string; card: ShareKey }[] = [
   { slug: "egypt", card: "map" },
   /* キプロスの街が記事だけの入口の面（`app/travel/cyprus/<街>/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "cyprus", card: "map" },
+  /* ヨルダンの街が記事だけの入口の面（`app/travel/jordan/<街>/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "jordan", card: "map" },
+  /* バクーの入口の面が同じ段に入った（2026-12-05）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "azerbaijan", card: "map" },
 ];
 
 function build(): TravelPlace[] {
@@ -383,6 +387,20 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "cyprus", city: "nicosia", slug: "first-week", crumb: "着いた週", draft: true },
   { country: "cyprus", city: "larnaca", slug: "after-egypt", crumb: "エジプトのあと", draft: true },
   { country: "cyprus", city: "larnaca", slug: "airport", crumb: "バスと空港", draft: true },
+  { country: "jordan", city: "dead-sea", slug: "beach", crumb: "ホテルのビーチ", draft: true },
+  { country: "jordan", city: "amman", slug: "food", crumb: "食べ歩き", draft: true },
+  { country: "jordan", city: "amman", slug: "walk", crumb: "街歩き", draft: true },
+  { country: "jordan", city: "amman", slug: "citadel", crumb: "城塞とローマ劇場", draft: true },
+  { country: "jordan", city: "amman", slug: "arrival", crumb: "着いた日", draft: true },
+  { country: "jordan", city: "petra", slug: "town", crumb: "お菓子の食べ歩き", draft: true },
+  { country: "jordan", city: "petra", slug: "dinner", crumb: "家でマンサフ", draft: true },
+  /* ヨルダンの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
+  { country: "jordan", city: "petra", slug: "ruins", crumb: "ペトラ遺跡", draft: true },
+  /* バクーの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。
+     街の面が公開前なので、記事も印を付けておき、街と一緒に外す */
+  { country: "azerbaijan", city: "baku", slug: "old-town", crumb: "旧市街とカスピ海沿い" },
+  { country: "azerbaijan", city: "baku", slug: "food", crumb: "ケバブとピラフ" },
+  { country: "azerbaijan", city: "baku", slug: "border-bus", crumb: "ジョージアへのバス" },
 ];
 
 /* 街の面が無い記事を立てない（`travelCity` が止める）。パンくずの1つ上が行き止まりになる */

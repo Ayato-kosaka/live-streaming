@@ -335,10 +335,22 @@ SOLO = [
     "travel/cyprus/larnaca/after-egypt",
     "travel/cyprus/nicosia/first-week",
     "travel/cyprus/nicosia/old-town",
+    "travel/jordan/dead-sea/beach",
+    "travel/jordan/amman/food",
+    "travel/jordan/amman/walk",
+    "travel/jordan/amman/citadel",
+    "travel/jordan/amman/arrival",
+    "travel/jordan/petra/town",
+    "travel/jordan/petra/dinner",
+    "travel/jordan/petra/ruins",
     # 企画の面（面の印。M-8）。100品の窓と用語・地域・食べ比べの字で、街のガイドと同じく字の多い面（#1404）
     "legends/india-street-food",
     "travel/egypt/siwa/lake",
     "travel/egypt/siwa/sunset",
+    "travel/azerbaijan/baku",
+    "travel/azerbaijan/baku/old-town",
+    "travel/azerbaijan/baku/food",
+    "travel/azerbaijan/baku/border-bus",
 ]
 
 

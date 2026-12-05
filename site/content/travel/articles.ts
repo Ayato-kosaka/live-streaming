@@ -52,6 +52,17 @@ import { ARTICLE as LARNACA_AIRPORT } from "./cyprus/larnaca-airport";
 import { ARTICLE as LARNACA_AFTER_EGYPT } from "./cyprus/larnaca-after-egypt";
 import { ARTICLE as NICOSIA_FIRST_WEEK } from "./cyprus/nicosia-first-week";
 import { ARTICLE as NICOSIA_OLD_TOWN } from "./cyprus/nicosia-old-town";
+import { ARTICLE as DEAD_SEA_BEACH } from "./jordan/dead-sea-beach";
+import { ARTICLE as AMMAN_FOOD } from "./jordan/amman-food";
+import { ARTICLE as AMMAN_WALK } from "./jordan/amman-walk";
+import { ARTICLE as AMMAN_CITADEL } from "./jordan/amman-citadel";
+import { ARTICLE as AMMAN_ARRIVAL } from "./jordan/amman-arrival";
+import { ARTICLE as PETRA_TOWN } from "./jordan/petra-town";
+import { ARTICLE as PETRA_DINNER } from "./jordan/petra-dinner";
+import { ARTICLE as PETRA_RUINS } from "./jordan/petra-ruins";
+import { ARTICLE as BAKU_OLD_TOWN } from "./azerbaijan/baku-old-town";
+import { ARTICLE as BAKU_FOOD } from "./azerbaijan/baku-food";
+import { ARTICLE as BAKU_BORDER_BUS } from "./azerbaijan/baku-border-bus";
 
 /**
  * 記事（`/travel/<国>/<街>/<話>`）の中身（焼いたもの）の名簿。鍵は `<国>/<街>/<話>`。
@@ -114,6 +125,17 @@ const ARTICLES: Record<string, GuideArticle> = {
   "cyprus/larnaca/after-egypt": LARNACA_AFTER_EGYPT,
   "cyprus/nicosia/first-week": NICOSIA_FIRST_WEEK,
   "cyprus/nicosia/old-town": NICOSIA_OLD_TOWN,
+  "jordan/dead-sea/beach": DEAD_SEA_BEACH,
+  "jordan/amman/food": AMMAN_FOOD,
+  "jordan/amman/walk": AMMAN_WALK,
+  "jordan/amman/citadel": AMMAN_CITADEL,
+  "jordan/amman/arrival": AMMAN_ARRIVAL,
+  "jordan/petra/town": PETRA_TOWN,
+  "jordan/petra/dinner": PETRA_DINNER,
+  "jordan/petra/ruins": PETRA_RUINS,
+  "azerbaijan/baku/old-town": BAKU_OLD_TOWN,
+  "azerbaijan/baku/food": BAKU_FOOD,
+  "azerbaijan/baku/border-bus": BAKU_BORDER_BUS,
 };
 
 /** 記事の中身。**無ければ書き出しを止める**（名簿に在るのに中身の無い記事を黙って出さない） */

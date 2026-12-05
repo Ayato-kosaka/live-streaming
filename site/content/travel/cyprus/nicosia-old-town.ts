@@ -122,9 +122,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "サラダとポテト付きのハンバーガーを食べて、チーズバーガーも買いました。",
    "body": [
     {
-     "text": "サラダとポテト付きのハンバーガーが来ました。"
-    },
-    {
      "quote": {
       "q": "あ、うまい。",
       "at": {
@@ -203,6 +200,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "2146510927e91ab3"
+ "hash": "46df6ffec9dbf3fb"
 }
 /* END GUIDE */;

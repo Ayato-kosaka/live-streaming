@@ -70,9 +70,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "首都ニコシアは、世界で唯一の分断された首都です。南側はユーロで、北側はトルコリラでした。",
    "body": [
     {
-     "text": "首都ニコシアは、世界で唯一、分断された首都です。"
-    },
-    {
      "text": "南北の検問所は、徒歩1分ほどでした。パスポートの確認があり、配信中に止められると面倒なので、配信せず一人で行きました。越えると、別の国に来たような感じでした。"
     },
     {
@@ -98,9 +95,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "icon": "bus",
    "answer": "前日、空港から市内までローカルバスで来ました。タクシーは高いからです。",
    "body": [
-    {
-     "text": "前日、空港から市内までローカルバスで来ました。タクシーは高いからです。"
-    },
     {
      "text": "買ったものが動かず、電波がゼロでした。降りる所も分からず焦って、翻訳アプリでバスの運転手さんに助けられました。"
     },
@@ -251,6 +245,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "fe7fc2abe8e83072"
+ "hash": "873bb524caff6cec"
 }
 /* END GUIDE */;
