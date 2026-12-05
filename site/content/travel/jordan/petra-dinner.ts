@@ -22,7 +22,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "srcSet": "/travel/jordan/petra/mansaf-480.webp 480w, /travel/jordan/petra/mansaf-960.webp 960w",
   "w": 960,
   "h": 640,
-  "alt": "大きな皿に盛られたマンサフ。ご飯の上に羊の肉がのっている",
+  "alt": "大きな丸い皿に盛られたマンサフ。ご飯の上に肉とナッツがのり、横に小さな器とスプーンがある",
   "by": "Ben Meyer",
   "lic": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Mansaf.jpg"
@@ -205,6 +205,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "759113d295e49c88"
+ "hash": "2fbd66bb79ba562a"
 }
 /* END GUIDE */;
