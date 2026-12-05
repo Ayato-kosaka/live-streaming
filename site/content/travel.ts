@@ -60,6 +60,9 @@ const GUIDE_ONLY: { slug: string; card: ShareKey }[] = [
   /* 2026-11-21（入った日）まで `CITY_ONLY` の行く前の国だった。国の絵はまだ焼いていないので、
      歩いた記録の面と同じ地図の1枚 */
   { slug: "romania", card: "map" },
+  /* 2026-12-05（移った日。**予定の日**で、配信で着いた日を確かめたら直す。セルビアからの配信はまだ無い）まで
+     `CITY_ONLY` の行く前の国だった。国の絵はまだ焼いていないので、歩いた記録の面と同じ地図の1枚 */
+  { slug: "serbia", card: "map" },
 ];
 
 /** 歩いた記録の面の絵。国ごとに焼かない（区画ごとに1枚。`lib/share.ts` の頭） */
@@ -91,6 +94,8 @@ const WALKED_FIXED: { slug: string; card: ShareKey }[] = [
   { slug: "egypt", card: "map" },
   /* ヨルダンの街が記事だけの入口の面（`app/travel/jordan/<街>/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "jordan", card: "map" },
+  /* バクーの入口の面が同じ段に入った（2026-12-05）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "azerbaijan", card: "map" },
 ];
 
 function build(): TravelPlace[] {
@@ -188,14 +193,11 @@ export type TravelCity = {
  * **国の面（`/travel/<国>`）を持たず、街の面だけを持つ国。** パンくずは 島 › 歩いた国 › <街> で、国の段を飛ばす
  * （行き止まりの段を作らない）。貼られたときの絵は国の1枚（`card`）。
  *
- * いまはセルビア・クロアチア（どちらも行く前）。ブルガリアがここに居たが、国の面（街の一覧）を建てて `GUIDE_ONLY` へ移した（#1262）。
+ * いまはクロアチア（行く前）。セルビアも 2026-12-05 までここに居て `GUIDE_ONLY` へ移した。ブルガリアがここに居たが、国の面（街の一覧）を建てて `GUIDE_ONLY` へ移した（#1262）。
  * ルーマニアも 2026-11-19 から**行く前の国**（`before`）としてここに居て、入った日（11-21）に `GUIDE_ONLY` へ移した。
  * 国の面を建てた日に、ここから消して `GUIDE_ONLY` か `COUNTRIES` へ移す——両方に居ると書き出しを止める（下）。
  */
 const CITY_ONLY: { country: string; card: ShareKey; before?: true }[] = [
-  /* セルビア（2026-11-22）。**行く前の国**（`before`）。入った日に国の面を建てて `GUIDE_ONLY` へ移すまで、
-     パンくずは 島 › 歩いた国 › ベオグラード */
-  { country: "serbia", card: "map", before: true },
   /* クロアチア（2026-12-04）。**行く前の国**（`before`）。移る日は未定なので滞在の表（`stays.ts`）には足さない */
   { country: "croatia", card: "map", before: true },
 ];
@@ -343,16 +345,16 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "albania", city: "tirana", slug: "airport", crumb: "空港から市街へ" },
   /* ティラナのホステルで2回盗まれた（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
   { country: "albania", city: "tirana", slug: "hostel", crumb: "ホステルの盗難" },
-  /* ブルーモスクに入ってきた（#1228。マトカ渓谷と同じ型）。イスタンブールの街の面が公開前なので、記事も印を付けておき、街と一緒に外す */
-  { country: "turkey", city: "istanbul", slug: "blue", crumb: "ブルーモスク", draft: true },
-  /* 新市街のガラタ塔まで歩いてきた（#1228。マトカ渓谷と同じ型）。イスタンブールの街の面が公開前なので、記事も印を付けておき、街と一緒に外す */
-  { country: "turkey", city: "istanbul", slug: "galata", crumb: "ガラタ塔", draft: true },
-  /* フェリーでアジア側へ渡ってきた（#1228。マトカ渓谷と同じ型）。イスタンブールの街の面が公開前なので、記事も印を付けておき、街と一緒に外す */
-  { country: "turkey", city: "istanbul", slug: "ferry", crumb: "フェリーでアジア側へ", draft: true },
-  /* イスタンブールで声をかけてきたおじさんについて行った（#1228。マトカ渓谷と同じ型）。イスタンブールの街の面が公開前なので、記事も印を付けておき、街と一緒に外す */
-  { country: "turkey", city: "istanbul", slug: "touts", crumb: "声をかけてきた人", draft: true },
-  /* イスタンブールに着いた日（#1228。マトカ渓谷と同じ型）。イスタンブールの街の面が公開前なので、記事も印を付けておき、街と一緒に外す */
-  { country: "turkey", city: "istanbul", slug: "arrival", crumb: "着いた日", draft: true },
+  /* ブルーモスクに入ってきた（#1228。マトカ渓谷と同じ型）。2026-12-05 に街の面と一緒に公開前の印を外した（運営が本番の390幅と確かめ表で見て） */
+  { country: "turkey", city: "istanbul", slug: "blue", crumb: "ブルーモスク" },
+  /* 新市街のガラタ塔まで歩いてきた（#1228。マトカ渓谷と同じ型）。2026-12-05 に街の面と一緒に公開前の印を外した（運営が本番の390幅と確かめ表で見て） */
+  { country: "turkey", city: "istanbul", slug: "galata", crumb: "ガラタ塔" },
+  /* フェリーでアジア側へ渡ってきた（#1228。マトカ渓谷と同じ型）。2026-12-05 に街の面と一緒に公開前の印を外した（運営が本番の390幅と確かめ表で見て） */
+  { country: "turkey", city: "istanbul", slug: "ferry", crumb: "フェリーでアジア側へ" },
+  /* イスタンブールで声をかけてきたおじさんについて行った（#1228。マトカ渓谷と同じ型）。2026-12-05 に街の面と一緒に公開前の印を外した（運営が本番の390幅と確かめ表で見て） */
+  { country: "turkey", city: "istanbul", slug: "touts", crumb: "声をかけてきた人" },
+  /* イスタンブールに着いた日（#1228。マトカ渓谷と同じ型）。2026-12-05 に街の面と一緒に公開前の印を外した（運営が本番の390幅と確かめ表で見て） */
+  { country: "turkey", city: "istanbul", slug: "arrival", crumb: "着いた日" },
   /* セヴァン湖に行ってきた【2026年5月】（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
   { country: "armenia", city: "yerevan", slug: "sevan", crumb: "セヴァン湖" },
   /* エレバンの市バスに乗ってきた【2026年5月】（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
@@ -387,6 +389,11 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "jordan", city: "petra", slug: "dinner", crumb: "家でマンサフ", draft: true },
   /* ヨルダンの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
   { country: "jordan", city: "petra", slug: "ruins", crumb: "ペトラ遺跡", draft: true },
+  /* バクーの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。
+     街の面が公開前なので、記事も印を付けておき、街と一緒に外す */
+  { country: "azerbaijan", city: "baku", slug: "old-town", crumb: "旧市街とカスピ海沿い", draft: true },
+  { country: "azerbaijan", city: "baku", slug: "food", crumb: "ケバブとピラフ", draft: true },
+  { country: "azerbaijan", city: "baku", slug: "border-bus", crumb: "ジョージアへのバス", draft: true },
 ];
 
 /* 街の面が無い記事を立てない（`travelCity` が止める）。パンくずの1つ上が行き止まりになる */

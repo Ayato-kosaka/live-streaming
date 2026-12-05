@@ -343,6 +343,10 @@ SOLO = [
     "legends/india-street-food",
     "travel/egypt/siwa/lake",
     "travel/egypt/siwa/sunset",
+    "travel/azerbaijan/baku",
+    "travel/azerbaijan/baku/old-town",
+    "travel/azerbaijan/baku/food",
+    "travel/azerbaijan/baku/border-bus",
 ]
 
 

@@ -50,8 +50,8 @@ export const CITIES: CityRow[] = [
   { country: "serbia", slug: "belgrade", name: "ベオグラード" },
   /* 行った街（2026-09-28〜10-11）。2026-11-23 に、運営が本番の390幅・型の数・記事を見て公開前の印を外した */
   { country: "albania", slug: "tirana", name: "ティラナ" },
-  /* 行った街（2025-03-30〜04-13）。過ぎた国なので付箋と島の板は無い。noindex のまま出して、運営が確かめてから外す */
-  { country: "turkey", slug: "istanbul", name: "イスタンブール", draft: true },
+  /* 行った街（2025-03-30〜04-13）。過ぎた国なので付箋と島の板は無い。2026-12-05 に運営が本番の390幅と確かめ表（`.claude/skills/city-guide/review.md`）で見て公開前の印を外した */
+  { country: "turkey", slug: "istanbul", name: "イスタンブール" },
   /* 行った街（2026-04-19〜04-28・05-10〜05-23）。運営が本番の390幅と確かめ表（`.claude/skills/city-guide/review.md`）で見て、2026-11-23 に公開前の印を外した */
   { country: "armenia", slug: "yerevan", name: "エレバン" },
   /* 行った街（2025-05-09〜05-14）。運営が本番の390幅と確かめ表（`.claude/skills/city-guide/review.md`）で見て公開した（2026-12-05 に公開前の印を外した） */
@@ -66,6 +66,9 @@ export const CITIES: CityRow[] = [
   { country: "jordan", slug: "amman", name: "アンマン", entry: true, draft: true },
   { country: "jordan", slug: "petra", name: "ペトラ", entry: true, draft: true },
   { country: "jordan", slug: "dead-sea", name: "死海", entry: true, draft: true },
+  /* 行った街（2025-06-29〜07-18 のうちバクー）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。
+     公開の記事が1本以上になってから、運営が本番を見て印を外す */
+  { country: "azerbaijan", slug: "baku", name: "バクー", entry: true, draft: true },
 ];
 
 /** 名簿の街。無ければ `undefined` */

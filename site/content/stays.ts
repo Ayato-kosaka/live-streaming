@@ -128,7 +128,7 @@ export const STAYS: Stay[] = [
   { country: "jordan", cities: ["amman", "petra", "dead-sea"], from: "2025-05-27", to: "2025-06-25" },
   { country: "uae", cities: ["アブダビ"], from: "2025-06-26", to: "2025-06-28" },
   // コーカサス周遊
-  { country: "azerbaijan", cities: ["バクー"], from: "2025-06-29", to: "2025-07-18" },
+  { country: "azerbaijan", cities: ["baku"], from: "2025-06-29", to: "2025-07-18" },
   {
     country: "georgia",
     cities: ["トビリシ", "クタイシ", "ズグディディ", "メスティア", "カズベキ", "ボルジョミ", "バトゥミ"],
