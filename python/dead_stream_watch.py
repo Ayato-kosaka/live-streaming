@@ -298,6 +298,11 @@ PAGES: dict[str, str] = {
     "larnaca-after-egypt.ts": "エジプトのあとのラルナカの記事（/travel/cyprus/larnaca/after-egypt）の、一言と場面のリンク",
     "nicosia-first-week.ts": "ニコシアに着いた週の記事（/travel/cyprus/nicosia/first-week）の、一言と場面のリンク",
     "nicosia-old-town.ts": "ニコシアの旧市街を歩いた日の記事（/travel/cyprus/nicosia/old-town）の、一言と場面のリンク",
+    "south-france-villages.ts": "南フランスを車で回った前半の記事（/travel/france/south-france/villages）の、一言と場面のリンク",
+    "south-france-baux-collioure.ts": "南フランスを車で回った後半の記事（/travel/france/south-france/baux-collioure）の、一言と場面のリンク",
+    "paris-arrival.ts": "パリに戻って街を歩いた記事（/travel/france/paris/arrival）の、一言と場面のリンク",
+    "paris-walk.ts": "パリを歩き尽くした日の記事（/travel/france/paris/walk）の、一言と場面のリンク",
+    "paris-baguette.ts": "パリで暮らすように過ごした数日の記事（/travel/france/paris/baguette）の、一言と場面のリンク",
     "dead-sea-beach.ts": "死海のホテルのビーチに行ってきたの記事（/travel/jordan/dead-sea/beach）の、一言と場面のリンク",
     "amman-food.ts": "アンマンで食べ歩いたの記事（/travel/jordan/amman/food）の、一言と場面のリンク",
     "amman-walk.ts": "アンマンの街を歩いたの記事（/travel/jordan/amman/walk）の、一言と場面のリンク",
@@ -341,7 +346,8 @@ FRONT = ("projects.ts", "countries.ts", "recipes.ts", "apps.ts", "voices.ts",
                   "baku-old-town.ts", "baku-food.ts", "baku-border-bus.ts", "liege-waffle.ts", "liege-walk.ts", "liege-outdoors.ts",
                   "cologne-arrival.ts", "cologne-cathedral.ts", "cologne-airport.ts",
          "siwa-lake.ts", "siwa-sunset.ts", "dead-sea-beach.ts", "amman-food.ts", "amman-walk.ts", "amman-citadel.ts", "amman-arrival.ts", "petra-town.ts", "petra-dinner.ts", "petra-ruins.ts",
-         "larnaca-airport.ts", "larnaca-after-egypt.ts", "nicosia-first-week.ts", "nicosia-old-town.ts")
+         "larnaca-airport.ts", "larnaca-after-egypt.ts", "nicosia-first-week.ts", "nicosia-old-town.ts",
+         "south-france-villages.ts", "south-france-baux-collioure.ts", "paris-arrival.ts", "paris-walk.ts", "paris-baguette.ts")
 # `months.ts` は一覧の側。その月の配信を**ぜんぶ**並べる面なので、1本が
 # 見られなくなっても隣に生きた配信が並んでいる（`chapterStreams.ts` と同じ形）。
 # ただし「いちばん集まった日」の1枚だけは1件を選んで押し出しているので、

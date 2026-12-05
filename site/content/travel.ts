@@ -96,6 +96,8 @@ const WALKED_FIXED: { slug: string; card: ShareKey }[] = [
   { slug: "germany", card: "map" },
   /* キプロスの街が記事だけの入口の面（`app/travel/cyprus/<街>/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "cyprus", card: "map" },
+  /* フランスの街が記事だけの入口の面（`app/travel/france/<街>/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "france", card: "map" },
   /* ヨルダンの街が記事だけの入口の面（`app/travel/jordan/<街>/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "jordan", card: "map" },
   /* バクーの入口の面が同じ段に入った（2026-12-05）。絵は `[slug]` のときと同じ地図の1枚 */
@@ -391,6 +393,12 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "cyprus", city: "nicosia", slug: "first-week", crumb: "着いた週" },
   { country: "cyprus", city: "larnaca", slug: "after-egypt", crumb: "エジプトのあと" },
   { country: "cyprus", city: "larnaca", slug: "airport", crumb: "バスと空港" },
+  /* フランスの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
+  { country: "france", city: "south-france", slug: "villages", crumb: "車で回った前半", draft: true },
+  { country: "france", city: "south-france", slug: "baux-collioure", crumb: "車で回った後半", draft: true },
+  { country: "france", city: "paris", slug: "arrival", crumb: "戻って歩いた日", draft: true },
+  { country: "france", city: "paris", slug: "walk", crumb: "歩き尽くした日", draft: true },
+  { country: "france", city: "paris", slug: "baguette", crumb: "バゲットとホステル", draft: true },
   { country: "jordan", city: "dead-sea", slug: "beach", crumb: "ホテルのビーチ" },
   { country: "jordan", city: "amman", slug: "food", crumb: "食べ歩き" },
   { country: "jordan", city: "amman", slug: "walk", crumb: "街歩き" },

@@ -52,6 +52,11 @@ import { ARTICLE as LARNACA_AIRPORT } from "./cyprus/larnaca-airport";
 import { ARTICLE as LARNACA_AFTER_EGYPT } from "./cyprus/larnaca-after-egypt";
 import { ARTICLE as NICOSIA_FIRST_WEEK } from "./cyprus/nicosia-first-week";
 import { ARTICLE as NICOSIA_OLD_TOWN } from "./cyprus/nicosia-old-town";
+import { ARTICLE as SOUTH_FRANCE_VILLAGES } from "./france/south-france-villages";
+import { ARTICLE as SOUTH_FRANCE_BAUX_COLLIOURE } from "./france/south-france-baux-collioure";
+import { ARTICLE as PARIS_ARRIVAL } from "./france/paris-arrival";
+import { ARTICLE as PARIS_WALK } from "./france/paris-walk";
+import { ARTICLE as PARIS_BAGUETTE } from "./france/paris-baguette";
 import { ARTICLE as DEAD_SEA_BEACH } from "./jordan/dead-sea-beach";
 import { ARTICLE as AMMAN_FOOD } from "./jordan/amman-food";
 import { ARTICLE as AMMAN_WALK } from "./jordan/amman-walk";
@@ -131,6 +136,11 @@ const ARTICLES: Record<string, GuideArticle> = {
   "cyprus/larnaca/after-egypt": LARNACA_AFTER_EGYPT,
   "cyprus/nicosia/first-week": NICOSIA_FIRST_WEEK,
   "cyprus/nicosia/old-town": NICOSIA_OLD_TOWN,
+  "france/south-france/villages": SOUTH_FRANCE_VILLAGES,
+  "france/south-france/baux-collioure": SOUTH_FRANCE_BAUX_COLLIOURE,
+  "france/paris/arrival": PARIS_ARRIVAL,
+  "france/paris/walk": PARIS_WALK,
+  "france/paris/baguette": PARIS_BAGUETTE,
   "jordan/dead-sea/beach": DEAD_SEA_BEACH,
   "jordan/amman/food": AMMAN_FOOD,
   "jordan/amman/walk": AMMAN_WALK,
