@@ -1,0 +1,598 @@
+{
+ "ja": "ロンドン",
+ "items": {
+  "guidebook": "python/data/guide/uk/london/guidebook.json"
+ },
+ "ec2_dir": "/home/ubuntu/chatgpt/london",
+ "stitch": "English",
+ "style": "editorial",
+ "style_ref": ".claude/skills/chatgpt-image/guide/bulgaria/sofia-style.webp",
+ "scene": "Scene: London, the capital of the United Kingdom, at dusk on a clear late-autumn evening, seen from the south bank across the River Thames. In the middle ground stands the Palace of Westminster with the Elizabeth Tower (Big Ben): a long Gothic Revival palace of warm honey-coloured limestone with many pointed windows, pinnacles and spires, and at its north end the tall square clock tower with a gilded, spiky top, a lit clock face and a pointed dark roof. In front, the Westminster Bridge spans the river with its green-painted arches, and a red double-decker bus crosses it; the rim of the London Eye wheel peeks in at the far right edge. The Thames fills the foreground with calm water reflecting a glowing apricot, pink and soft violet sky and the warm lights of the palace. A few tiny cheerful people walk along the embankment. A calm, simple evening sky fills the upper third.",
+ "title": {
+  "name": "ロンドン",
+  "label": "観光ガイド",
+  "catch": "「世界一革新的な都市」と称えられた街",
+  "kicker": "イギリス"
+ },
+ "cover": {
+  "v": 1,
+  "bias": 0.5,
+  "file": "ロンドン-観光ガイド",
+  "title": {
+   "x": 0.04,
+   "y": 0.955,
+   "anchor": "bl",
+   "scale": 0.85
+  },
+  "alt": "夕暮れのテムズ川ごしに見る、ウェストミンスター宮殿とエリザベス・タワー（ビッグ・ベン）。橋を渡る赤い二階建てバスとロンドン・アイの輪の端。ロンドンの絵",
+  "note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。ビッグ・ベンは写真を形の手本として渡した。上の3分の1は空。3:2 で描かせて 16:9 に切った。字なし",
+  "photos": [
+   "site/public/guide/uk/london/photos/elizabeth-tower-and-the-north-fr-05d381a7-500.webp"
+  ]
+ },
+ "cover_tall": {
+  "v": 1,
+  "bias": 0.5,
+  "file": "ロンドン-観光ガイド-縦",
+  "title": {
+   "x": 0.5,
+   "y": 0.955,
+   "anchor": "bc",
+   "scale": 1.2
+  },
+  "alt": "夕暮れのテムズ川ごしに見る、ウェストミンスター宮殿とエリザベス・タワー（ビッグ・ベン）と、橋を渡る赤い二階建てバス。ロンドンの絵",
+  "note": "横と同じ頼みかたで縦に。2:3 で描かせて 4:5 に切った。字なし",
+  "photos": [
+   "site/public/guide/uk/london/photos/elizabeth-tower-and-the-north-fr-05d381a7-500.webp"
+  ]
+ },
+ "areamap": {
+  "v": 1,
+  "layout": "layout1.png",
+  "file": "ブカレスト-見どころマップ-地区分け",
+  "ratio": 0.8,
+  "sizes": [
+   1200,
+   800
+  ],
+  "fix": "POSITIONS MATTER MORE THAN DECORATION. Before painting, trace the layout: every road, every park, the River Thames and the three district colors must stay where they are in the layout, and each landmark sits exactly on its numbered dot. Big Ben (1) and the London Eye (2) are close together on the river at the lower left; Piccadilly Circus (3), Trafalgar Square (4) and Covent Garden (5) are in the lavender district at the upper left; St Paul's (6), the Tower of London (7) and Tower Bridge (8) are in the pink district at the right. Keep every icon small so that it fits on its own dot and does not cover its neighbours. Leave the middle of each district calm and empty (only the wash and the roads): names will be placed there later. ",
+  "prompt": "Paint an illustrated sightseeing map of central London, England, as a tall portrait image (2:3, 1024x1536), using the attached layout as the exact base. North is up. Keep every white road, every green park, the blue River Thames and the three colored districts in exactly the same place and the same shape as in the layout; do not move, add or remove roads or districts. This is a calm, clean picture map: do NOT draw any houses, buildings, rooftops, trees, people, boats or cars except the landmarks named below. The blocks between the roads stay flat warm cream paper with a faint watercolor texture; parks are flat soft green watercolor washes; the River Thames is a broad soft blue ribbon meandering across the middle, from the west to the east; roads are clean cream-white ribbons. Paint the three districts as flat translucent watercolor washes in their own colors from the layout (warm yellow for the Westminster area at the lower left, soft lavender for the West End at the upper left, soft pink for the City area at the right), with gently darker soft edges, so the roads inside them stay visible. At each numbered dark dot in the layout, draw ONE small cute illustrated landmark (about 6% of the image width), standing exactly on its dot with a soft contact shadow; do NOT draw the numbers or the dots themselves: 1 Big Ben, the tall square Gothic clock tower with a gilded spiky top and a lit clock face, in honey-coloured stone; 2 the London Eye, a tall white observation wheel with small capsules on a slim A-frame; 3 Piccadilly Circus (a small round junction with the little winged statue on a fountain and a curved building behind); 4 Trafalgar Square (a pale column with a small figure on top, with a bronze lion at its foot and a fountain); 5 Covent Garden Market (a long low stone hall with arched openings and a glass roof); 6 St Paul's Cathedral (a big grey-white dome with a lantern and cross, two small west towers); 7 the Tower of London (the pale square White Tower with four corner turrets inside a low stone wall); 8 Tower Bridge (two stone Gothic towers joined by a blue-and-white walkway and a bridge deck). These eight landmarks are the only drawn objects on the map.",
+  "alt": "ロンドンの見どころマップ（地区分け）。ウェストミンスター周辺・ウェスト・エンド・シティ周辺の3つの地区を色で分け、名前を書いた絵地図。まん中をテムズ川が流れる。ビッグ・ベン・ロンドン・アイ・ピカデリー・サーカス・トラファルガー広場・コヴェント・ガーデン・セント・ポール大聖堂・ロンドン塔・タワーブリッジの目印の絵と名前つき",
+  "note": "OpenStreetMap から作った字の無い下敷き（道・公園・川・3つの地区の色・目印8か所の番号。guide_art.py layout）を渡し、その配置どおりに、家と木を描かない水彩の地図として描かせた。北が上。字は描かせず、こちらで焼いた。ウェストミンスター寺院はビッグ・ベンと近すぎて目印が重なるので外した",
+  "bbox": {
+   "west": -0.147,
+   "east": -0.07,
+   "south": 51.471,
+   "north": 51.543
+  },
+  "districts": [
+   {
+    "id": "westminster",
+    "color": "#ffd98a",
+    "poly": [
+     [
+      51.493,
+      -0.147
+     ],
+     [
+      51.5078,
+      -0.147
+     ],
+     [
+      51.5078,
+      -0.1135
+     ],
+     [
+      51.5,
+      -0.1115
+     ],
+     [
+      51.493,
+      -0.1135
+     ]
+    ]
+   },
+   {
+    "id": "westend",
+    "color": "#d9ccf5",
+    "poly": [
+     [
+      51.5082,
+      -0.147
+     ],
+     [
+      51.5232,
+      -0.147
+     ],
+     [
+      51.5232,
+      -0.1135
+     ],
+     [
+      51.5082,
+      -0.1135
+     ]
+    ]
+   },
+   {
+    "id": "city",
+    "color": "#ffc4d2",
+    "poly": [
+     [
+      51.5232,
+      -0.11
+     ],
+     [
+      51.5232,
+      -0.07
+     ],
+     [
+      51.4975,
+      -0.07
+     ],
+     [
+      51.4975,
+      -0.1
+     ],
+     [
+      51.506,
+      -0.11
+     ]
+    ]
+   }
+  ],
+  "marks": [
+   {
+    "n": 1,
+    "what": "ビッグ・ベン",
+    "lat": 51.500694,
+    "lon": -0.124575
+   },
+   {
+    "n": 2,
+    "what": "ロンドン・アイ",
+    "lat": 51.503342,
+    "lon": -0.119677
+   },
+   {
+    "n": 3,
+    "what": "ピカデリー・サーカス",
+    "lat": 51.510138,
+    "lon": -0.133936
+   },
+   {
+    "n": 4,
+    "what": "トラファルガー広場",
+    "lat": 51.50845,
+    "lon": -0.12845
+   },
+   {
+    "n": 5,
+    "what": "コヴェント・ガーデン",
+    "lat": 51.511979,
+    "lon": -0.122741
+   },
+   {
+    "n": 6,
+    "what": "セント・ポール大聖堂",
+    "lat": 51.513787,
+    "lon": -0.098451
+   },
+   {
+    "n": 7,
+    "what": "ロンドン塔",
+    "lat": 51.508217,
+    "lon": -0.076188
+   },
+   {
+    "n": 8,
+    "what": "タワーブリッジ",
+    "lat": 51.505516,
+    "lon": -0.075367
+   }
+  ],
+  "title": {
+   "name": "ロンドン",
+   "label": "見どころマップ"
+  },
+  "names": [
+   {
+    "id": "bigben",
+    "label": [
+     "ビッグ・ベン"
+    ],
+    "x": 0.291,
+    "y": 0.6479999999999999
+   },
+   {
+    "id": "eye",
+    "label": [
+     "ロンドン・アイ"
+    ],
+    "x": 0.355,
+    "y": 0.611
+   },
+   {
+    "id": "piccadilly",
+    "label": [
+     "ピカデリー・",
+     "サーカス"
+    ],
+    "x": 0.17,
+    "y": 0.516
+   },
+   {
+    "id": "trafalgar",
+    "label": [
+     "トラファルガー広場"
+    ],
+    "x": 0.241,
+    "y": 0.54
+   },
+   {
+    "id": "covent",
+    "label": [
+     "コヴェント・",
+     "ガーデン"
+    ],
+    "x": 0.315,
+    "y": 0.491
+   },
+   {
+    "id": "stpauls",
+    "label": [
+     "セント・",
+     "ポール大聖堂"
+    ],
+    "x": 0.631,
+    "y": 0.466
+   },
+   {
+    "id": "tower",
+    "label": [
+     "ロンドン塔"
+    ],
+    "x": 0.92,
+    "y": 0.5429999999999999
+   },
+   {
+    "id": "towerbridge",
+    "label": [
+     "タワーブリッジ"
+    ],
+    "x": 0.93,
+    "y": 0.581
+   }
+  ],
+  "areas": [
+   {
+    "id": "westminster",
+    "name": "ウェストミンスター周辺",
+    "label": [
+     "ウェストミンスター",
+     "周辺"
+    ],
+    "local": "Westminster",
+    "color": "#ffd98a",
+    "x": 0.2,
+    "y": 0.76,
+    "source": [
+     "https://ja.wikipedia.org/wiki/%E3%82%A6%E3%82%A7%E3%82%B9%E3%83%88%E3%83%9F%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%BC"
+    ]
+   },
+   {
+    "id": "westend",
+    "name": "ウェスト・エンド",
+    "label": [
+     "ウェスト・エンド"
+    ],
+    "local": "West End",
+    "color": "#d9ccf5",
+    "x": 0.3,
+    "y": 0.2,
+    "source": [
+     "https://ja.wikipedia.org/wiki/%E3%82%A6%E3%82%A7%E3%82%B9%E3%83%88%E3%83%BB%E3%82%A8%E3%83%B3%E3%83%89"
+    ]
+   },
+   {
+    "id": "city",
+    "name": "シティ周辺",
+    "label": [
+     "シティ周辺"
+    ],
+    "local": "City of London",
+    "color": "#ffc4d2",
+    "x": 0.78,
+    "y": 0.2,
+    "source": [
+     "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%86%E3%82%A3%E3%83%BB%E3%82%AA%E3%83%96%E3%83%BB%E3%83%AD%E3%83%B3%E3%83%89%E3%83%B3"
+    ]
+   }
+  ],
+  "beyond": [
+   {
+    "id": "hyde",
+    "name": "ハイド・パーク",
+    "local": "Hyde Park",
+    "lat": 51.507489,
+    "lon": -0.162207,
+    "source": [
+     "https://en.wikipedia.org/wiki/Hyde_Park,_London"
+    ],
+    "x": 0.06,
+    "y": 0.5,
+    "dir": "w"
+   },
+   {
+    "id": "camden",
+    "name": "カムデン・マーケット",
+    "local": "Camden Market",
+    "lat": 51.541263,
+    "lon": -0.146192,
+    "source": [
+     "https://en.wikipedia.org/wiki/Camden_Market"
+    ],
+    "x": 0.2,
+    "y": 0.04,
+    "dir": "n"
+   },
+   {
+    "id": "greenwich",
+    "name": "グリニッジ天文台",
+    "local": "Royal Observatory",
+    "lat": 51.47685,
+    "lon": -0.000532,
+    "source": [
+     "https://en.wikipedia.org/wiki/Royal_Observatory,_Greenwich"
+    ],
+    "x": 0.94,
+    "y": 0.94,
+    "dir": "se"
+   },
+   {
+    "id": "kew",
+    "name": "キュー・ガーデンズ",
+    "local": "Kew Gardens",
+    "lat": 51.483291,
+    "lon": -0.293095,
+    "source": [
+     "https://en.wikipedia.org/wiki/Kew_Gardens"
+    ],
+    "x": 0.06,
+    "y": 0.94,
+    "dir": "sw"
+   }
+  ],
+  "base": {
+   "by": "© OpenStreetMap contributors",
+   "licence": "https://www.openstreetmap.org/copyright"
+  }
+ },
+ "do": {
+  "note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。衛兵交代・大英博物館・グリニッジは写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+  "shape": "card43",
+  "items": {
+   "river": {
+    "ja": "テムズ川をクルーズ",
+    "desc": "a Thames river cruise: seen from the open top deck of a small sightseeing boat at golden hour, a tiny figure from behind leans on the white railing and looks across the wide river. Far ahead the Gothic pinnacles and the Elizabeth Tower of the Palace of Westminster, and to one side the twin blue-and-white towers of Tower Bridge small on the horizon. Composition: the railing and deck in the lower left foreground, a wide band of rippling water with long reflections in the middle, the skyline small and distant. Light: low warm evening sun from the right, glints on the water. Palette: apricot, soft teal-grey water, honey stone, touches of red from a passing bus on a far bridge.",
+    "alt": "夕方の光のテムズ川を行く観光船の甲板から、国会議事堂の塔とタワーブリッジを眺める小さな後ろ姿の絵"
+   },
+   "guard": {
+    "ja": "衛兵交代式",
+    "desc": "the Changing of the Guard at Buckingham Palace, faithful to the photo: in the foreground a crowd of about a dozen onlookers seen from behind, tiny against the scale, pressed against the tall black-and-gilt iron railings. Beyond the railings a squad of guardsmen in scarlet tunics and tall black bearskin hats marches in a straight line across the gravel forecourt; behind them the long pale-stone palace front with flagpole and balcony. Light: crisp late-morning light, long soft shadows. Palette: scarlet red, black, cream stone, pale blue sky.",
+    "alt": "バッキンガム宮殿の黒い柵の前に集まる見物の人たちと、柵の向こうを行進する赤い制服に黒い毛皮の帽子の衛兵の絵",
+    "photos": [
+     "site/public/guide/uk/london/photos/buckingham-palace-london-morning-8d2e421b-500.webp"
+    ]
+   },
+   "tea": {
+    "ja": "アフタヌーンティー",
+    "desc": "afternoon tea, an intimate close view from a raised angle: a three-tier white porcelain cake stand with small crustless finger sandwiches on the bottom, plump golden scones in the middle, and little pastel cakes and a tartlet on top; beside it two small dishes of thick clotted cream and strawberry jam; a hand (only the hand and wrist, no face) lifts a delicate china teacup with a gold rim from its saucer, steam curling from a white teapot. Light: soft warm window light from the left. Palette: cream, blush pink, gold, strawberry red, soft sage green.",
+    "alt": "三段のスタンドのスコーンとサンドイッチとケーキ、クロテッド・クリームとジャム、ティーカップを持つ手元の絵"
+   },
+   "fishchips": {
+    "ja": "フィッシュ＆チップス",
+    "desc": "a close, appetizing view of fish and chips: a heap of thick golden chips and one large piece of crisp, bubbly golden-battered white fish served in a cone of plain, unprinted paper (no writing), a wedge of lemon and a small paper tub of pale tartare sauce beside it; a hand holds a small wooden fork above it. Behind, out of focus, a hint of a grey seawall and cool sky. Light: bright cool daylight with warm highlights on the batter. Palette: golden yellow, cream paper, lemon yellow, soft grey-blue.",
+    "alt": "紙に包んだ揚げたてのフィッシュ＆チップスと、レモン、タルタルソース。フォークを持つ手元の絵"
+   },
+   "museum": {
+    "ja": "大英博物館",
+    "desc": "the Great Court of the British Museum, seen looking down from an upper floor: the huge glass roof made of a lattice of triangles floats over the white-stone courtyard; in the middle, the round reading room drum, and a white sweeping spiral staircase wraps around it. A few dozen tiny visitors walk across the floor and up the stairs, seen from above. Composition: strong geometry of the glass lattice, seen from a high viewpoint. Light: soft white daylight filtered through the glass, with the lattice's shadows on the stone. Palette: warm white stone, pale sky-blue glass, cream and thin lines of dark steel.",
+    "alt": "大英博物館のガラス屋根の中庭と、白い螺旋の階段を上から見下ろす絵",
+    "photos": [
+     "site/public/guide/uk/london/photos/british-museum-from-ne-2-3a737ecb-500.webp"
+    ]
+   },
+   "pub": {
+    "ja": "パブでエール",
+    "desc": "an English corner pub in the evening: the brick corner building is covered with hanging baskets and flower boxes bursting with red geraniums, purple and white petunias and trailing green, under a dark green fascia (no lettering), warm light glowing from the windows. In the foreground, a hand (only the hand, no face) holds a pint glass of amber real ale with a creamy head, resting on the edge of a wooden bar counter or outdoor barrel table. Light: dusk blue sky, golden window glow. Palette: dark green, brick red, amber, flower pink and purple.",
+    "alt": "花で飾った角のパブと、琥珀色のエールのパイント・グラスを持つ手元の絵"
+   },
+   "market": {
+    "ja": "マーケットをはしご",
+    "desc": "a covered market hall such as Borough Market: under a high roof of dark green-painted wrought iron and glass, rows of stalls under striped awnings, piled high with wheels of cheese, crusty loaves, crates of apples and pears and bright vegetables. About eight tiny shoppers seen from behind carry cloth shopping bags, strolling between the stalls. Composition: a receding aisle with the iron roof arches in perspective. Light: shafts of warm afternoon sunlight through the glass roof. Palette: iron green, bread gold, apple red, cheese yellow, warm brick.",
+    "alt": "鉄とガラスの屋根の下の市場の屋台と、買いものの袋を下げた小さな後ろ姿の絵"
+   },
+   "meridian": {
+    "ja": "経度0度に立つ",
+    "desc": "the Prime Meridian at the Royal Observatory Greenwich: a small figure seen from behind stands with one foot on each side of a straight brass line set into the stone courtyard, arms slightly out, in front of the red-brick Flamsteed House with the red time-ball on its roof. Far beyond the hill, the River Thames and the glass towers of Canary Wharf in a soft blue haze. Composition: the metal line leading diagonally into the picture. Light: clear bright afternoon light, long shadow. Palette: brick red, brass gold, blue haze, fresh green lawn.",
+    "alt": "グリニッジの天文台の庭で、本初子午線の金属の線をまたぐ小さな後ろ姿の絵。遠くにテムズ川と高層ビル",
+    "photos": [
+     "site/public/guide/uk/london/photos/flamsteed-house-greenwich-2023-0-f9c7c349-500.webp"
+    ]
+   }
+  }
+ },
+ "food": {
+  "model": "bulgaria/sofia:food-shopska-salata",
+  "note": "料理の写真風・正方形。ソフィアの1枚目（ソフィアのショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし",
+  "items": {
+   "fish-chips": {
+    "desc": "British fish and chips: one large piece of crisp, bubbly golden-battered white fish and a generous heap of thick golden chips, served in a shallow open box of plain brown paper (no printing), with a wedge of lemon and a small ramekin of pale tartare sauce.",
+    "alt": "紙の箱に入った、衣をつけて揚げた白身魚と太いチップス。レモンとタルタルソース"
+   },
+   "full-breakfast": {
+    "desc": "a full English breakfast on one large white oval plate: two grilled pork sausages, two crisp bacon rashers, a fried egg with a runny yolk, a grilled tomato half, sautéed mushrooms, a spoonful of baked beans in tomato sauce and a triangle of golden toast.",
+    "alt": "白い大皿のフル・ブレックファスト。ソーセージ・ベーコン・目玉焼き・焼きトマト・マッシュルーム・ベイクドビーンズ・トースト"
+   },
+   "sunday-roast": {
+    "desc": "a British Sunday roast on a warm white plate: thin slices of pink roast beef, three golden crisp roast potatoes, a puffed Yorkshire pudding, glazed carrots and green cabbage, with glossy brown gravy poured over the beef.",
+    "alt": "ローストビーフ・焼いたじゃがいも・ヨークシャー・プディングに、グレイヴィーをかけた皿"
+   },
+   "pie-mash": {
+    "desc": "London pie and mash: a round golden-brown meat pie with a crimped edge and a scoop of creamy mashed potatoes on a white plate, both covered with a bright green parsley sauce (liquor).",
+    "alt": "丸いミートパイとマッシュポテトに、緑色のパセリのソースをかけた皿"
+   },
+   "jellied-eels": {
+    "desc": "jellied eels: chopped pieces of eel set in clear, pale-amber jelly, in a small white bowl, with a metal spoon and a few drops of vinegar and a pinch of white pepper beside it.",
+    "alt": "白い小鉢に入った、透明なゼリーに固めたウナギのぶつ切りとスプーン"
+   },
+   "steak-kidney-pie": {
+    "desc": "a steak and kidney pie: a golden puff-pastry-topped pie whose lid is broken open to show dark brown stewed beef in thick gravy, served on a white plate with a scoop of mashed potatoes and green peas.",
+    "alt": "パイの蓋を割ると牛肉の煮込みが見えるパイに、マッシュポテトとグリーンピース"
+   },
+   "welsh-rarebit": {
+    "desc": "Welsh rarebit: a thick slice of toasted bread covered with a bubbling, golden-brown cheddar cheese sauce with a lightly charred top, on a white plate, with a small bottle of dark Worcestershire sauce (no label) beside it.",
+    "alt": "トーストの上で焼き色のついたチーズのソースと、ウスターソースの瓶"
+   },
+   "bangers-mash": {
+    "desc": "bangers and mash: a mound of creamy mashed potatoes with two thick browned pork sausages leaning on it, covered with glossy onion gravy with soft onion strands, in a wide white bowl.",
+    "alt": "マッシュポテトの山に太いソーセージ2本、玉ねぎのグレイヴィー"
+   },
+   "scotch-egg": {
+    "desc": "a Scotch egg cut in half: a golden breadcrumb-coated round with a layer of seasoned sausage meat around a halved boiled egg with a bright yellow yolk, the two halves on a small white plate with a little mustard.",
+    "alt": "半分に切って、ゆで卵の黄身とソーセージの肉の層が見えるスコッチ・エッグ"
+   },
+   "cornish-pasty": {
+    "desc": "a Cornish pasty: a half-moon shaped baked pastry with a thick crimped edge along the curved side, golden brown with a glossy glaze; one is broken in half to show a filling of beef, potato, swede and onion.",
+    "alt": "端がひだ状の半月形のパスティ。半分に割って肉とじゃがいもの具が見える"
+   },
+   "shepherds-pie": {
+    "desc": "a shepherd's pie in a white oval baking dish: a golden-browned mashed potato top with fork-drawn ridges, a portion spooned out to show the minced lamb and vegetable filling in gravy below.",
+    "alt": "フォークで筋をつけたマッシュポテトで覆い、焼き色のついたシェパーズ・パイ。耐熱皿から取り分ける"
+   },
+   "beef-wellington": {
+    "desc": "beef Wellington: a thick slice cut from a golden, lattice-scored puff pastry parcel showing pink beef fillet surrounded by a dark layer of mushroom duxelles; the slice on a white plate with roasted baby carrots and a little dark gravy.",
+    "alt": "金色のパイ生地で包んだ牛ヒレの切り口。ピンクの肉ときのこの層"
+   },
+   "yorkshire-pudding": {
+    "desc": "a Yorkshire pudding: one tall, hollow, golden-brown crisp pudding with ruffled edges, in a white bowl, with brown gravy being poured into the middle.",
+    "alt": "高く膨らんだ金色のヨークシャー・プディングに、グレイヴィーを注ぐ"
+   },
+   "toad-in-the-hole": {
+    "desc": "toad in the hole: four browned pork sausages half-buried in a puffed golden Yorkshire pudding batter in a dark metal baking tin, a ladle of onion gravy poured over, with green peas on the side.",
+    "alt": "ヨークシャー・プディングの生地に埋もれた焼きソーセージ。天板ごと。オニオン・グレイヴィー"
+   },
+   "ploughmans": {
+    "desc": "a ploughman's lunch on a rustic wooden board: a chunk of crusty bread, a wedge of cheddar cheese, pickled small onions, slices of red apple, folded ham, fresh green lettuce and tomato, and a small dish of dark sweet pickle.",
+    "alt": "木の板に、パン・チェダーチーズ・ピクルスの玉ねぎ・りんご・ハム・サラダ・甘いピクルス"
+   },
+   "black-pudding": {
+    "desc": "black pudding: three thick round slices of dark, nearly black sausage with a crisp seared surface and crumbly texture, on a white plate with a fried egg with a runny yolk at the edge.",
+    "alt": "厚く切って焼き色をつけた黒いソーセージと、目玉焼き"
+   },
+   "bubble-squeak": {
+    "desc": "bubble and squeak: a round, thick patty of fried mashed potato and cabbage with a deep golden-brown crust and flecks of green, topped with a soft poached egg, on a white plate.",
+    "alt": "じゃがいもとキャベツを丸く焼いた円盤。上に半熟の卵"
+   },
+   "sausage-roll": {
+    "desc": "sausage rolls: two golden flaky puff-pastry rolls with glossy glaze, one cut in half to show the pink seasoned sausage meat inside, on a small white plate.",
+    "alt": "パイ生地でソーセージの肉を巻いたソーセージ・ロール。半分に切って中の肉が見える"
+   },
+   "tikka-masala": {
+    "desc": "chicken tikka masala: chunks of charred chicken in a creamy orange-red sauce in a white bowl, a sprig of coriander on top, with a golden naan bread and a bowl of fluffy white basmati rice beside it.",
+    "alt": "オレンジ色のクリームのソースの鶏肉のかたまり。ナンとバスマティライス"
+   },
+   "sticky-toffee": {
+    "desc": "sticky toffee pudding: a square of dark moist date sponge soaked in glossy, thick toffee sauce, with a scoop of pale vanilla custard or ice cream melting beside it, in a shallow white bowl.",
+    "alt": "黒いスポンジにトフィーのソースをかけ、バニラのカスタードを添えたプディング"
+   },
+   "eton-mess": {
+    "desc": "Eton mess in a tall clear glass: layers of crushed white meringue, softly whipped cream and fresh strawberries, with a few whole strawberries and a mint leaf on top.",
+    "alt": "ガラスの器に、メレンゲ・ホイップクリーム・いちごを重ねたイートン・メス"
+   },
+   "bakewell-tart": {
+    "desc": "a Bakewell tart: a round tart with white sugar icing, a feathered pattern of jam and toasted flaked almonds on top and a single glacé cherry; one slice taken out shows the red jam layer and the golden frangipane.",
+    "alt": "白い砂糖の衣とアーモンドスライスのタルト。1切れ取ってジャムの赤い層が見える"
+   },
+   "treacle-tart": {
+    "desc": "a treacle tart: a golden-amber syrup-filled tart in a shortcrust pastry case, decorated with a lattice of thin pastry strips on top; one slice cut out, on a white plate with a spoon of cream.",
+    "alt": "黄金色のシロップのフィリングと、格子のパイ生地のタルト"
+   },
+   "banoffee": {
+    "desc": "banoffee pie: a slice showing layers of a crumbly biscuit base, thick golden toffee, banana slices and a cloud of whipped cream dusted with cocoa powder, on a white plate.",
+    "alt": "ビスケットの土台・キャラメル・バナナ・ホイップクリームの層のバノフィー・パイ"
+   },
+   "cream-tea": {
+    "desc": "a cream tea: a split fresh golden scone topped with clotted cream and a spoon of strawberry jam, with a white china teapot and a teacup with steam on the table beside it.",
+    "alt": "割ったスコーンにクロテッド・クリームとイチゴのジャム。ティーカップとポット"
+   },
+   "crumpet": {
+    "desc": "toasted crumpets: two round crumpets, golden-brown with many small holes on top, with butter melting and soaking into the holes, on a small white plate.",
+    "alt": "表面に小さな穴が並ぶ、バターのしみたクランペット"
+   },
+   "real-ale": {
+    "desc": "a pint of real ale: a classic pint glass of amber ale with a creamy white head, standing on a dark wooden bar counter, with the brass hand pump (no label) behind it, softly out of focus.",
+    "alt": "木のカウンターの、琥珀色のエールのパイント・グラスと手動のポンプ"
+   },
+   "cider": {
+    "desc": "English cider: a glass of golden sparkling cider with fine bubbles, on a wooden table, with a halved red-and-green apple and a whole apple beside it.",
+    "alt": "黄金色の発泡するりんご酒のグラスと、半分に切ったりんご"
+   },
+   "pimms": {
+    "desc": "a summer Pimm's cup: a tall glass jug of amber Pimm's with ice, cucumber slices, strawberries, orange slices and mint, and one filled tall glass beside it.",
+    "alt": "きゅうり・いちご・オレンジ・ミントを浮かべたピムズのピッチャーとグラス"
+   },
+   "afternoon-tea": {
+    "desc": "afternoon tea: a three-tier white porcelain stand with small crustless finger sandwiches at the bottom, golden scones in the middle and pastel cakes on top, with a white teapot and a china teacup with a gold rim beside it.",
+    "alt": "三段のスタンドのサンドイッチ・スコーン・ケーキと、白いポットとティーカップ"
+   }
+  }
+ },
+ "buy": {
+  "model": "bulgaria/sofia:buy-rose-oil",
+  "note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（ブラウスは品そのもの）。瓶・袋・箱は字なし",
+  "items": {
+   "earlgrey": {
+    "desc": "a small round tea tin with a closed lid in dark blue with a gold pattern (no lettering), an open second tin showing loose Earl Grey tea leaves with dried blue cornflower petals, and a bergamot fruit and one bergamot leaf beside them.",
+    "alt": "アールグレイの茶葉の缶と、ベルガモットの実"
+   },
+   "fortnum": {
+    "desc": "a gift box of tea and biscuits in pale duck-egg blue-green: a rectangular blue-green tea caddy and a round biscuit tin with a gold ribbon, with a few round shortbread biscuits and a cup of tea on a saucer next to them; no lettering.",
+    "alt": "淡い青緑の箱に入れた紅茶とビスケットの詰め合わせ"
+   },
+   "shortbread": {
+    "desc": "shortbread: golden finger-shaped biscuits with fork-pricked lines and a sprinkle of sugar, neatly packed in a round red tartan-patterned gift tin with its lid beside it, and a few fingers laid in front; no lettering.",
+    "alt": "お土産の缶に詰めた、指の形のショートブレッド"
+   },
+   "marmite": {
+    "desc": "Marmite: a squat dark glass jar with a bright yellow lid and no readable label, and a slice of buttered toast on a small white plate with a thin spread of dark brown paste on top and a knife beside it.",
+    "alt": "黄色い蓋のずんぐりした瓶のマーマイトと、黒いペーストをのせたトースト"
+   },
+   "umbrella": {
+    "desc": "a classic black long umbrella with a curved wooden handle, closed and standing in a brass-and-black metal umbrella stand, next to a second folded umbrella with a pale handle.",
+    "alt": "木の握りの黒い長い傘を、傘立てに立てたところ"
+   },
+   "coffee": {
+    "desc": "coffee beans: a brown kraft paper bag (no printing) rolled open with glossy dark roasted coffee beans, and a wooden scoop heaped with beans in front of it, a few loose beans on the table.",
+    "alt": "紙の袋に入ったコーヒー豆と、スプーンですくった豆"
+   },
+   "liberty": {
+    "desc": "Liberty print fabric: three small rolls of cotton fabric with tiny colourful flowers in rust, blue, pink and green on cream, standing upright, with a wooden spool of thread, a pair of small silver scissors and a small pin cushion beside them. The fabric is the souvenir itself.",
+    "alt": "小さな花の模様のコットンの生地の巻きと、裁縫の道具"
+   },
+   "toy": {
+    "desc": "a toy Queen's Guard: a plush soldier in a scarlet tunic with a tall black bearskin hat and black trousers, standing next to a wooden toy soldier in the same uniform, and a small red toy double-decker bus; no lettering.",
+    "alt": "赤い制服の衛兵のぬいぐるみと、木のおもちゃの兵隊と赤いバス"
+   },
+   "antiques": {
+    "desc": "Portobello antiques on a market stall table: an old silver teapot, a brass carriage clock, a blue-and-white china plate and a small cut-glass bottle, arranged on a rough wooden table with an old leather suitcase behind.",
+    "alt": "古い銀のティーポット・真鍮の置き時計・陶器の皿を市の台に並べたところ"
+   },
+   "pimms": {
+    "desc": "a bottle of Pimm's: a dark glass bottle with a plain red-and-cream label without readable text, with a tall glass of Pimm's with ice, cucumber slices and fresh mint beside it.",
+    "alt": "ピムズの瓶と、きゅうり・ミントを添えたグラス"
+   }
+  }
+ }
+}
