@@ -96,6 +96,8 @@ const WALKED_FIXED: { slug: string; card: ShareKey }[] = [
   { slug: "jordan", card: "map" },
   /* バクーの入口の面が同じ段に入った（2026-12-05）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "azerbaijan", card: "map" },
+  /* リエージュが記事だけの入口の面（`app/travel/belgium/liege/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "belgium", card: "map" },
 ];
 
 function build(): TravelPlace[] {
@@ -394,6 +396,10 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "azerbaijan", city: "baku", slug: "old-town", crumb: "旧市街とカスピ海沿い" },
   { country: "azerbaijan", city: "baku", slug: "food", crumb: "ケバブとピラフ" },
   { country: "azerbaijan", city: "baku", slug: "border-bus", crumb: "ジョージアへのバス" },
+  /* ベルギーの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
+  { country: "belgium", city: "liege", slug: "waffle", crumb: "ワッフルの食べ比べ", draft: true },
+  { country: "belgium", city: "liege", slug: "walk", crumb: "階段と旧市街", draft: true },
+  { country: "belgium", city: "liege", slug: "outdoors", crumb: "公園と川べり", draft: true },
 ];
 
 /* 街の面が無い記事を立てない（`travelCity` が止める）。パンくずの1つ上が行き止まりになる */

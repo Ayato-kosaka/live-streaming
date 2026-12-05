@@ -347,6 +347,9 @@ SOLO = [
     "travel/azerbaijan/baku/old-town",
     "travel/azerbaijan/baku/food",
     "travel/azerbaijan/baku/border-bus",
+    "travel/belgium/liege/waffle",
+    "travel/belgium/liege/walk",
+    "travel/belgium/liege/outdoors",
 ]
 
 
