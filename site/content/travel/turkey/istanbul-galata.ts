@@ -147,7 +147,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "新市街の街並みはヨーロッパっぽくて、安心しました。たまたま見つけた眼鏡屋で、サングラスも直りました。",
    "body": [
     {
-     "text": "新市街は、街並みがヨーロッパっぽくて安心しました。泊まっているあたりは、新市街より高いと感じます。"
+     "text": "泊まっているあたりは、新市街より高いと感じます。"
     },
     {
      "quote": {
@@ -174,7 +174,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   }
  ],
  "published": "2026-11-24",
- "updated": "2026-11-24",
- "hash": "586ffec1e41460ad"
+ "updated": "2026-12-05",
+ "hash": "0ae9583c624cd46d"
 }
 /* END GUIDE */;
