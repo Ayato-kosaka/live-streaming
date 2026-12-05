@@ -60,7 +60,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "安いスーパーで、250gのバケットが50円ぐらいでした。",
    "body": [
     {
-     "text": "安いスーパーで買える250gのバケットは、50円ぐらいです。バケットが食べられれば、大満足です。"
+     "text": "バケットが食べられれば、大満足です。"
     },
     {
      "text": "17日は、パリの市街から東へ離れて、スーパーのLidlへ向かいました。何を買うかは決めていませんでしたが、フランスパンを買うことにしました。"
@@ -209,6 +209,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "e6636726bd8907f3"
+ "hash": "e9572ba35b0c02cc"
 }
 /* END GUIDE */;

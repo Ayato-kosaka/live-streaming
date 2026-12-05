@@ -189,7 +189,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "前回の11月は見えなくなっていましたが、今回は見えるようになっていました。",
    "body": [
     {
-     "text": "ノートルダム大聖堂が見えてきました。前回の11月は見えなくなっていましたが、今は見えるようになっていました。"
+     "text": "ノートルダム大聖堂が見えてきました。"
     },
     {
      "text": "門の彫刻を、ちゃんと見ました。"
@@ -207,6 +207,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "f32bb0b7dbca87fa"
+ "hash": "13bc89f244d3c95f"
 }
 /* END GUIDE */;

@@ -163,9 +163,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "去年11月は感じなかった不穏さを、今回は感じました。ロンドンほどではありません。",
    "body": [
     {
-     "text": "去年11月に来たときは、治安の悪さを感じませんでした。今回は不穏に感じました。ロンドンほどではありません。"
-    },
-    {
      "text": "スリをしそうに見える人が多いと感じました。見た目で判断するのは良くないとも思っています。"
     },
     {
@@ -184,6 +181,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "63fe5d8b8d650681"
+ "hash": "6a4a668a9d2b1911"
 }
 /* END GUIDE */;
