@@ -99,7 +99,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "交渉の末、5ユーロで行ってくれる人が見つかりました。",
    "body": [
     {
-     "text": "交渉の末、5ユーロで行ってくれる人が見つかりました。乗ったタクシーは、知らない人と相乗りでした。"
+     "text": "乗ったタクシーは、知らない人と相乗りでした。"
     },
     {
      "text": "車の中では、Googleマップで確認すると、ちゃんと目的地に向かっていました。道の雰囲気は、イギリスで見たアラブ街に似ているなと感じました。"
@@ -135,9 +135,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "事前に買ったeSIMが動かず、空港で初めて現地SIMを買いました。",
    "body": [
     {
-     "text": "事前に買ったeSIMが動かなくて、空港で初めて現地SIMを買いました。"
-    },
-    {
      "text": "ところが4月25日の配信では、開始直後にSIMが切れてしまい、買いに走ったので、開始が遅れました。SIMがなく、オフラインで保存したGoogleマップを頼りに、片道1時間歩いてSIM屋へ行きました。"
     },
     {
@@ -161,7 +158,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "Uberの車は30分ほどマッチせず、配車されない日がありました。",
    "body": [
     {
-     "text": "Uberの車は30分ほどマッチせず、配車されませんでした。5月17日も、Uberの車が見つからず、バイクにしました。"
+     "text": "5月17日も、Uberの車が見つからず、バイクにしました。"
     },
     {
      "text": "安い選択肢のバイクは、23エジプトポンドでした。前の日の帰りに頼んだバイクは、10分ぐらいで来ました。"
@@ -240,9 +237,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "大きな道路を渡るのに苦戦しました。信号もあまりありません。",
    "body": [
     {
-     "text": "大きな道路を渡るのに苦戦しました。信号はあまりありません。"
-    },
-    {
      "text": "車が平然と逆走しているのも見ました。車の間をすり抜けるときは、前をエジプト人が歩いていたので、その後ろを通りました。"
     },
     {
@@ -258,6 +252,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "6fac14b5c66ad5e3"
+ "hash": "abf51263363d2cca"
 }
 /* END GUIDE */;

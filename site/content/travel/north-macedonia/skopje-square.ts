@@ -101,9 +101,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "橋だけで20体はいて、30体ほどいそうでした。ショットガンと拳銃を持った像や、鼻先の光る牛の像もあります。",
    "body": [
     {
-     "text": "銅像の並ぶ橋は、橋だけで20体はいて、30体ほどいそうでした。"
-    },
-    {
      "photo": {
       "src": "/travel/north-macedonia/skopje/bridge-960.webp",
       "srcSet": "/travel/north-macedonia/skopje/bridge-480.webp 480w, /travel/north-macedonia/skopje/bridge-960.webp 960w",
@@ -205,7 +202,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   }
  ],
  "published": "2026-11-20",
- "updated": "2026-11-22",
- "hash": "7336c3eb3980a3e9"
+ "updated": "2026-12-05",
+ "hash": "0d1f3c1a3a9e55b6"
 }
 /* END GUIDE */;
