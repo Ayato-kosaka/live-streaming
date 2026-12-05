@@ -350,6 +350,7 @@ SOLO = [
     "travel/germany/cologne",
     "travel/germany/cologne/arrival",
     "travel/germany/cologne/cathedral",
+    "travel/germany/cologne/airport",
 ]
 
 
