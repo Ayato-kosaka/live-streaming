@@ -32,8 +32,8 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "country": "uk",
   "city": "グラスゴー",
   "videos": [
-   "1qGn9cUznOM",
    "3BGhCOanPbA",
+   "1qGn9cUznOM",
    "YycnZT-cMeo"
   ]
  },
@@ -124,6 +124,16 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
      "text": "クライド川の橋は輝いていて、古い建築と近代的なガラス張りの建物が混ざるのが、グラスゴーらしさだと思いました。濡れた道路に光が映って、きれいでした。ただ、道に迷って、どこにいるか分からなくなりました。"
     },
     {
+     "quote": {
+      "q": "今日はねあのガイドモードであのガイドモードでやってました",
+      "at": {
+       "v": "3BGhCOanPbA",
+       "t": 4920,
+       "date": "2025-01-28"
+      }
+     }
+    },
+    {
      "text": "晴れた日にもクライド川に行って、グラスゴーで一番大きな川だと話しました。憧れたイギリスそのものの街並みに、特に感動しました。"
     }
    ],
@@ -136,6 +146,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "31d06189b39e7c7f"
+ "hash": "0e50022c368e47d1"
 }
 /* END GUIDE */;
