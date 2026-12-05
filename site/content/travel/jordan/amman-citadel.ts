@@ -110,9 +110,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "ヘラクレス神殿は、想像していたよりずっと大きかったです。柱は、僕の身長20個分ぐらいありました。",
    "body": [
     {
-     "text": "ヘラクレス神殿は、想像していたよりずっと大きいと感じました。"
-    },
-    {
      "text": "柱の下の方は、全部削れていました。柱は、僕の身長20個分ぐらいありました。"
     },
     {
@@ -166,7 +163,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "ヨルダン博物館の場所が分からず、日陰のある店でドリンク休憩をして、フムスを食べました。",
    "body": [
     {
-     "text": "ヨルダン博物館の場所が分かりませんでした。休憩の店では、お酒は売っていませんでした。"
+     "text": "休憩の店では、お酒は売っていませんでした。"
     },
     {
      "text": "日陰のある場所で、ドリンク休憩をしました。シトラスレモンのジュースは、ライムっぽい味がしました。"
@@ -197,6 +194,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "c1cf80d161ccabde"
+ "hash": "31ca0df8327996d5"
 }
 /* END GUIDE */;

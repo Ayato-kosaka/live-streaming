@@ -166,9 +166,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "アストロラーベというカフェは、壁が平らで、椅子と机が壊れておらず、冷房があって落ち着きました。",
    "body": [
     {
-     "text": "アストロラーベというカフェは、壁が平らで、椅子と机が壊れておらず、冷房があって、落ち着きました。"
-    },
-    {
      "text": "カフェを出て、「いいカフェやった」と話しました。香水をもらい、「いい匂い」と言いました。"
     },
     {
@@ -217,6 +214,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "c263d00da58a95f8"
+ "hash": "8d650c5d2853efa1"
 }
 /* END GUIDE */;

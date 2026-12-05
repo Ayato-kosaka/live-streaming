@@ -180,9 +180,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "少年が「この出会いの証に」と、腕のブレスレットをつけてくれました。",
    "body": [
     {
-     "text": "少年が「この出会いの証に」と、腕のブレスレットをつけてくれました。"
-    },
-    {
      "text": "言葉が通じず、飲食店をどう探すかは聞けませんでした。聞けたのは、ほとんど外食はしない、ほとんど旅行にも行かない、ということだけでした。"
     },
     {
@@ -205,6 +202,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "2fbd66bb79ba562a"
+ "hash": "e317724a40d6dcdf"
 }
 /* END GUIDE */;
