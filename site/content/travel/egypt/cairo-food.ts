@@ -69,9 +69,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "炭水化物の塊で、パスタ・米・豆にトマトソースをかけて食べる国民食らしいです。",
    "body": [
     {
-     "text": "コシャリは炭水化物の塊で、パスタ・米・豆にトマトソースをかけて食べる国民食らしいです。"
-    },
-    {
      "text": "値段は、1エジプトポンドを3円で考えて見ていました。"
     },
     {
@@ -188,7 +185,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "魚が1個も無く、エビとサーモンは多分嘘でした。",
    "body": [
     {
-     "text": "屋台の寿司は、冷やす気配がまったく無かったです。食べてみると、魚が1個も無く、エビとサーモンは多分嘘でした。"
+     "text": "屋台の寿司は、冷やす気配がまったく無かったです。"
     },
     {
      "text": "ネギトロは無いと分かって頼んだのに、ネギトロっぽい物が出てきました。カニは、カニカマだと見た瞬間に分かりました。カリフォルニアロールを揚げたような形です。"
@@ -242,6 +239,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "e2e666f4e5f6e2db"
+ "hash": "ad2d5385e5e0e8fe"
 }
 /* END GUIDE */;
