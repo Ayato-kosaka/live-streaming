@@ -52,6 +52,8 @@ export const CITIES: CityRow[] = [
   { country: "albania", slug: "tirana", name: "ティラナ" },
   /* 行った街（2025-03-30〜04-13）。過ぎた国なので付箋と島の板は無い。2026-12-05 に運営が本番の390幅と確かめ表（`.claude/skills/city-guide/review.md`）で見て公開前の印を外した */
   { country: "turkey", slug: "istanbul", name: "イスタンブール" },
+  /* 過ぎた国の街（2025-01-03〜03-03）。付箋と島の板は無い。noindex のまま出して、運営が確かめてから外す */
+  { country: "uk", slug: "london", name: "ロンドン", draft: true },
   /* 行った街（2026-04-19〜04-28・05-10〜05-23）。運営が本番の390幅と確かめ表（`.claude/skills/city-guide/review.md`）で見て、2026-11-23 に公開前の印を外した */
   { country: "armenia", slug: "yerevan", name: "エレバン" },
   /* 行った街（2025-05-09〜05-14）。運営が本番の390幅と確かめ表（`.claude/skills/city-guide/review.md`）で見て公開した（2026-12-05 に公開前の印を外した） */
