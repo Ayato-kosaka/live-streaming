@@ -17,9 +17,9 @@
   "text": "アンマンで、ピザ、セルフ式のサンドイッチ、ファラフェル、ケバブ弁当、ホットドッグを食べ歩きました。閉まっていた店も、辛すぎたソースもあった記録です。",
   "refs": ["05-28 0:31:30", "06-09 0:37:30", "06-10 0:53:00", "06-17 0:34:10", "06-23 0:30:30"]
  },
- "cover": null,
+ "cover": "falafel",
  "photos": {},
- "commons": {"falafel": {"file": "Jordanian Felafel.jpg", "by": "Gopal Venkatesan", "w": 3000, "lic": "CC BY-SA 2.0", "page": "https://commons.wikimedia.org/wiki/File:Jordanian_Felafel.jpg", "alt": "ヨルダンのファラフェル"}},
+ "commons": {"falafel": {"file": "Jordanian Felafel.jpg", "by": "Gopal Venkatesan", "w": 3000, "lic": "CC BY-SA 2.0", "page": "https://commons.wikimedia.org/wiki/File:Jordanian_Felafel.jpg", "alt": "赤茶色の浅い器に盛られた、丸く揚げたファラフェル"}},
  "answer": {
   "id": "answer",
   "h": "アンマンで食べ歩くとどうだった？",
