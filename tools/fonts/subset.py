@@ -331,6 +331,10 @@ SOLO = [
     "travel/egypt/cairo/food",
     "travel/egypt/luxor/arrival",
     "travel/egypt/luxor/west-bank",
+    "travel/cyprus/larnaca/airport",
+    "travel/cyprus/larnaca/after-egypt",
+    "travel/cyprus/nicosia/first-week",
+    "travel/cyprus/nicosia/old-town",
     # 企画の面（面の印。M-8）。100品の窓と用語・地域・食べ比べの字で、街のガイドと同じく字の多い面（#1404）
     "legends/india-street-food",
     "travel/egypt/siwa/lake",

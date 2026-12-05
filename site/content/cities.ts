@@ -62,6 +62,10 @@ export const CITIES: CityRow[] = [
      2026-12-05 に公開前の印を外した（運営が本番の390幅・記事を見て） */
   { country: "egypt", slug: "cairo", name: "カイロ", entry: true },
   { country: "egypt", slug: "luxor", name: "ルクソール", entry: true },
+  /* 行った街（2025-04-14〜04-23・05-22〜05-26 のうちニコシア・ラルナカ）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。
+     パフォスは記事に届く厚さが無く、街の面を作らない。公開前の印を付けておき、運営が出すときに外す */
+  { country: "cyprus", slug: "nicosia", name: "ニコシア", entry: true, draft: true },
+  { country: "cyprus", slug: "larnaca", name: "ラルナカ", entry: true, draft: true },
 ];
 
 /** 名簿の街。無ければ `undefined` */

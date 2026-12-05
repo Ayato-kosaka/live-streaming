@@ -48,6 +48,10 @@ import { ARTICLE as CAIRO_ARRIVAL } from "./egypt/cairo-arrival";
 import { ARTICLE as CAIRO_FOOD } from "./egypt/cairo-food";
 import { ARTICLE as LUXOR_ARRIVAL } from "./egypt/luxor-arrival";
 import { ARTICLE as LUXOR_WEST_BANK } from "./egypt/luxor-west-bank";
+import { ARTICLE as LARNACA_AIRPORT } from "./cyprus/larnaca-airport";
+import { ARTICLE as LARNACA_AFTER_EGYPT } from "./cyprus/larnaca-after-egypt";
+import { ARTICLE as NICOSIA_FIRST_WEEK } from "./cyprus/nicosia-first-week";
+import { ARTICLE as NICOSIA_OLD_TOWN } from "./cyprus/nicosia-old-town";
 
 /**
  * 記事（`/travel/<国>/<街>/<話>`）の中身（焼いたもの）の名簿。鍵は `<国>/<街>/<話>`。
@@ -106,6 +110,10 @@ const ARTICLES: Record<string, GuideArticle> = {
   "egypt/cairo/food": CAIRO_FOOD,
   "egypt/luxor/arrival": LUXOR_ARRIVAL,
   "egypt/luxor/west-bank": LUXOR_WEST_BANK,
+  "cyprus/larnaca/airport": LARNACA_AIRPORT,
+  "cyprus/larnaca/after-egypt": LARNACA_AFTER_EGYPT,
+  "cyprus/nicosia/first-week": NICOSIA_FIRST_WEEK,
+  "cyprus/nicosia/old-town": NICOSIA_OLD_TOWN,
 };
 
 /** 記事の中身。**無ければ書き出しを止める**（名簿に在るのに中身の無い記事を黙って出さない） */
