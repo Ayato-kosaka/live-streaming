@@ -16,7 +16,7 @@
 | 1つの節に本人の一言が2つ以上 | 1節に1つまで（★2）。いちばん効く1つを選ぶ |
 | 案内鳥の文に、結んだ行に無い数 | 言っていない数を足さない（5-1）。日付の数は結んだ行の日付から、外の出どころの数はその行から |
 | 確かめが要る行（`verify`）・チャットが出どころの行（`via`）への結び | 面に出さない（8章） |
-| 節の「先に答え」と、すぐ下の本文の最初の段落が同じ字で始まる（頭12字が一致・または最初の段落が答えに丸ごと入る） | 答えを本文でもう一度言うだけの段落は読み手の時間を取る（ヨルダン・バクー・キプロスで出た）。本文は答えの続きから書く |
+| 節の「先に答え」と、すぐ下の本文の最初の段落が同じ字で始まる（最初の段落のどれか1文が、答えのどれか1文に丸ごと入る・または似ている（difflib の ratio 0.8 以上）） | 答えを本文でもう一度言うだけの段落は読み手の時間を取る（ヨルダン・バクー・キプロスで出た）。本文は答えの続きから書く |
 | 説明口調・画面の仕組みの説明 | `guide_watch.py` の `TONE` `MECH` と同じ物差し |
 
 facts の読みかた・結びの形（`MM-DD h:mm:ss[#種類][@動画]`）・額の見せかた（「ぐらい」→「約」）・写真は、
@@ -43,6 +43,7 @@ facts の読みかた・結びの形（`MM-DD h:mm:ss[#種類][@動画]`）・�
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import re
 import sys
@@ -134,11 +135,14 @@ class ArticleBaker:
         if not body or "text" not in body[0] or "quote" in body[0] or "photo" in body[0]:
             return
         strip = lambda t: re.sub(r"[\s、。，．,.!！?？「」『』（）()・…\-ー]", "", t)
-        a, b = strip(sec["answer"]["text"]), strip(body[0]["text"])
-        if a and b and (a[:12] == b[:12] or b in a):
-            self.errors.append(
-                f"{w}: 先に答えと本文の最初の段落が同じ（答え「{sec['answer']['text'][:20]}」"
-                f"／本文「{body[0]['text'][:20]}」）。本文は答えの続きから書く")
+        sents = lambda t: [x for x in t.split("。") if strip(x)]
+        for bs in sents(body[0]["text"]):
+            for as_ in sents(sec["answer"]["text"]):
+                x, y = strip(bs), strip(as_)
+                if x in y or difflib.SequenceMatcher(None, x, y).ratio() >= 0.8:
+                    self.errors.append(
+                        f"{w}: 先に答えと本文の最初の段落が同じ文（答え「{as_}」／本文「{bs}」）。本文は答えの続きから書く")
+                    return
 
     def text(self, spec: dict, where: str, extra: set[str] | None = None, ext: list[dict] | None = None) -> str:
         """案内鳥の文。結んだ行に無い数を止める（足し算の額・品の数は `extra` で通す）"""
