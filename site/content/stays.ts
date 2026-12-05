@@ -103,7 +103,7 @@ type StayRow = Omit<Stay, "guide" | "towns"> & { guide?: Omit<StayGuide, "href">
 
 export const STAYS: Stay[] = [
   // ヨーロッパ周遊
-  { country: "france", cities: ["パリ"], from: "2024-10-28", to: "2024-11-07" },
+  { country: "france", cities: ["paris"], from: "2024-10-28", to: "2024-11-07" },
   { country: "netherlands", cities: ["アムステルダム"], from: "2024-11-07", to: "2024-11-12" },
   { country: "belgium", cities: ["ブリュッセル"], from: "2024-11-13", to: "2024-11-18" },
   { country: "hungary", cities: ["ブダペスト"], from: "2024-11-19", to: "2024-11-24" },
@@ -117,7 +117,7 @@ export const STAYS: Stay[] = [
     from: "2025-01-03",
     to: "2025-03-03",
   },
-  { country: "france", cities: ["ルーアン", "モン・サン・ミシェル", "南フランス", "パリ"], from: "2025-03-04", to: "2025-03-19" },
+  { country: "france", cities: ["ルーアン", "モン・サン・ミシェル", "south-france", "paris"], from: "2025-03-04", to: "2025-03-19" },
   { country: "belgium", cities: ["リエージュ"], from: "2025-03-21", to: "2025-03-27" },
   { country: "germany", cities: ["ケルン"], from: "2025-03-28", to: "2025-03-30" },
   // 中東周遊

@@ -294,6 +294,11 @@ PAGES: dict[str, str] = {
     "cairo-food.ts": "カイロで食べてきたものの記事（/travel/egypt/cairo/food）の、一言と場面のリンク",
     "luxor-arrival.ts": "ルクソールにバスで着いたの記事（/travel/egypt/luxor/arrival）の、一言と場面のリンク",
     "luxor-west-bank.ts": "ルクソールの墓と葬祭殿に行ってきたの記事（/travel/egypt/luxor/west-bank）の、一言と場面のリンク",
+    "south-france-villages.ts": "南フランスを車で回った前半の記事（/travel/france/south-france/villages）の、一言と場面のリンク",
+    "south-france-baux-collioure.ts": "南フランスを車で回った後半の記事（/travel/france/south-france/baux-collioure）の、一言と場面のリンク",
+    "paris-arrival.ts": "パリに戻って街を歩いた記事（/travel/france/paris/arrival）の、一言と場面のリンク",
+    "paris-walk.ts": "パリを歩き尽くした日の記事（/travel/france/paris/walk）の、一言と場面のリンク",
+    "paris-baguette.ts": "パリで暮らすように過ごした数日の記事（/travel/france/paris/baguette）の、一言と場面のリンク",
     "dead-sea-beach.ts": "死海のホテルのビーチに行ってきたの記事（/travel/jordan/dead-sea/beach）の、一言と場面のリンク",
     "amman-food.ts": "アンマンで食べ歩いたの記事（/travel/jordan/amman/food）の、一言と場面のリンク",
     "amman-walk.ts": "アンマンの街を歩いたの記事（/travel/jordan/amman/walk）の、一言と場面のリンク",
@@ -329,7 +334,8 @@ FRONT = ("projects.ts", "countries.ts", "recipes.ts", "apps.ts", "voices.ts",
          "turkey-istanbul.ts", "istanbul-blue.ts", "istanbul-galata.ts", "istanbul-ferry.ts", "istanbul-touts.ts", "istanbul-arrival.ts",
                   "cairo-giza.ts", "cairo-arrival.ts", "cairo-food.ts", "luxor-arrival.ts", "luxor-west-bank.ts",
                   "baku-old-town.ts", "baku-food.ts", "baku-border-bus.ts",
-         "siwa-lake.ts", "siwa-sunset.ts", "dead-sea-beach.ts", "amman-food.ts", "amman-walk.ts", "amman-citadel.ts", "amman-arrival.ts", "petra-town.ts", "petra-dinner.ts", "petra-ruins.ts")
+         "siwa-lake.ts", "siwa-sunset.ts", "dead-sea-beach.ts", "amman-food.ts", "amman-walk.ts", "amman-citadel.ts", "amman-arrival.ts", "petra-town.ts", "petra-dinner.ts", "petra-ruins.ts",
+         "south-france-villages.ts", "south-france-baux-collioure.ts", "paris-arrival.ts", "paris-walk.ts", "paris-baguette.ts")
 # `months.ts` は一覧の側。その月の配信を**ぜんぶ**並べる面なので、1本が
 # 見られなくなっても隣に生きた配信が並んでいる（`chapterStreams.ts` と同じ形）。
 # ただし「いちばん集まった日」の1枚だけは1件を選んで押し出しているので、

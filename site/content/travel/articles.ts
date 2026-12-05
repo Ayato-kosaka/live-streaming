@@ -48,6 +48,11 @@ import { ARTICLE as CAIRO_ARRIVAL } from "./egypt/cairo-arrival";
 import { ARTICLE as CAIRO_FOOD } from "./egypt/cairo-food";
 import { ARTICLE as LUXOR_ARRIVAL } from "./egypt/luxor-arrival";
 import { ARTICLE as LUXOR_WEST_BANK } from "./egypt/luxor-west-bank";
+import { ARTICLE as SOUTH_FRANCE_VILLAGES } from "./france/south-france-villages";
+import { ARTICLE as SOUTH_FRANCE_BAUX_COLLIOURE } from "./france/south-france-baux-collioure";
+import { ARTICLE as PARIS_ARRIVAL } from "./france/paris-arrival";
+import { ARTICLE as PARIS_WALK } from "./france/paris-walk";
+import { ARTICLE as PARIS_BAGUETTE } from "./france/paris-baguette";
 import { ARTICLE as DEAD_SEA_BEACH } from "./jordan/dead-sea-beach";
 import { ARTICLE as AMMAN_FOOD } from "./jordan/amman-food";
 import { ARTICLE as AMMAN_WALK } from "./jordan/amman-walk";
@@ -117,6 +122,11 @@ const ARTICLES: Record<string, GuideArticle> = {
   "egypt/cairo/food": CAIRO_FOOD,
   "egypt/luxor/arrival": LUXOR_ARRIVAL,
   "egypt/luxor/west-bank": LUXOR_WEST_BANK,
+  "france/south-france/villages": SOUTH_FRANCE_VILLAGES,
+  "france/south-france/baux-collioure": SOUTH_FRANCE_BAUX_COLLIOURE,
+  "france/paris/arrival": PARIS_ARRIVAL,
+  "france/paris/walk": PARIS_WALK,
+  "france/paris/baguette": PARIS_BAGUETTE,
   "jordan/dead-sea/beach": DEAD_SEA_BEACH,
   "jordan/amman/food": AMMAN_FOOD,
   "jordan/amman/walk": AMMAN_WALK,
