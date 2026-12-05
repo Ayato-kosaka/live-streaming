@@ -1119,6 +1119,10 @@ PRESETS = {
         "jsonld:/travel/turkey/istanbul/blue=Article", "jsonld:/travel/turkey/istanbul/galata=Article",
         "jsonld:/travel/turkey/istanbul/ferry=Article", "jsonld:/travel/turkey/istanbul/touts=Article",
         "jsonld:/travel/turkey/istanbul/arrival=Article",
+        # キプロス（記事だけの街。2026-12-05 にニコシア・ラルナカの入口の面2枚と記事4本の公開前の印を外した。ADR 0045）
+        "jsonld:/travel/cyprus/nicosia=BreadcrumbList+ItemList", "jsonld:/travel/cyprus/larnaca=BreadcrumbList+ItemList",
+        "jsonld:/travel/cyprus/nicosia/old-town=Article", "jsonld:/travel/cyprus/nicosia/first-week=Article",
+        "jsonld:/travel/cyprus/larnaca/after-egypt=Article", "jsonld:/travel/cyprus/larnaca/airport=Article",
         "jsonld-bad=0", "crumbs=jsonld", "time-plain<=1", "tools-noindex=all",
         # img-main-blank: 58 → 40（2026-11-18。国の面の配信の小さな絵に alt。#1296）
         "title-short<=0", "desc-short<=0", "img-main-blank<=40", "youtube-none<=0",

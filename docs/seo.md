@@ -92,6 +92,7 @@
 | 2026-12-05 | **バクーを検索に出した**（入口の面 `/travel/azerbaijan/baku`・記事 `baku/{old-town,food,border-bus}` の公開前の印を外した。記事だけの街で、本文は配信の facts から。運営が本番の390幅と重い見張りを見て決めた。#1537） |
 | 2026-12-05 | **ヨルダンを検索に出した**（入口の面 `/travel/jordan/{amman,petra,dead-sea}`・記事 `amman/{arrival,citadel,walk,food}` `petra/{ruins,dinner,town}` `dead-sea/beach` の公開前の印を外した。記事だけの街で、本文は配信の facts から。運営が本番の390幅と見張りを見て決めた。#1537） |
 | 2026-12-05 | **イスタンブールを検索に出した**（ガイド `/travel/turkey/istanbul` と記事5本 `blue` `galata` `ferry` `touts` `arrival` の公開前の印を外した。行った街で、運営が本番の390幅・確かめ表を見て公開した。`/city-guide` 段5）。`/travel`・索引・IndexNow・`/all` はひとりでに。付箋・島の板は足さない（もう過ぎた国） | `--expect prod` の `jsonld:/travel/turkey/istanbul`（Article+ItemList+FAQPage）と記事5本の `Article`・採点の「検索に出している」 |
+| 2026-12-05 | **キプロスを検索に出した**（入口の面 `/travel/cyprus/{nicosia,larnaca}`・記事 `nicosia/{old-town,first-week}` `larnaca/{after-egypt,airport}` の公開前の印を外した。記事だけの街で、本文は配信の facts から。パフォスは話が薄く書いていない。運営が本番の390幅と重い見張りを見て決めた。#1537） |
 
 **入れていないもの**: Bing Webmaster Tools（入るには、あやとの Google アカウントの情報を bing.com に渡す同意と、
 新しい Bing の利用者の作成が要る。#1262 で止めた）。IndexNow で URL は Bing に届く。順位や語の数を Bing の側で見たくなったら、そのとき入る。
