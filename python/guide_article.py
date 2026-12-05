@@ -16,6 +16,7 @@
 | 1つの節に本人の一言が2つ以上 | 1節に1つまで（★2）。いちばん効く1つを選ぶ |
 | 案内鳥の文に、結んだ行に無い数 | 言っていない数を足さない（5-1）。日付の数は結んだ行の日付から、外の出どころの数はその行から |
 | 確かめが要る行（`verify`）・チャットが出どころの行（`via`）への結び | 面に出さない（8章） |
+| 節の「先に答え」と、すぐ下の本文の最初の段落が同じ字で始まる（頭12字が一致・または最初の段落が答えに丸ごと入る） | 答えを本文でもう一度言うだけの段落は読み手の時間を取る（ヨルダン・バクー・キプロスで出た）。本文は答えの続きから書く |
 | 説明口調・画面の仕組みの説明 | `guide_watch.py` の `TONE` `MECH` と同じ物差し |
 
 facts の読みかた・結びの形（`MM-DD h:mm:ss[#種類][@動画]`）・額の見せかた（「ぐらい」→「約」）・写真は、
@@ -127,6 +128,18 @@ class ArticleBaker:
         for m in sorted({m.group() for m in gw.MECH.finditer(text)}):
             self.errors.append(f"{where}: 画面の仕組みの説明「{m}」（{text}）")
 
+    def answer_repeat(self, sec: dict, w: str) -> None:
+        """節の「先に答え」を、本文の最初の段落がそのまま繰り返していないか。"""
+        body = sec.get("body") or []
+        if not body or "text" not in body[0] or "quote" in body[0] or "photo" in body[0]:
+            return
+        strip = lambda t: re.sub(r"[\s、。，．,.!！?？「」『』（）()・…\-ー]", "", t)
+        a, b = strip(sec["answer"]["text"]), strip(body[0]["text"])
+        if a and b and (a[:12] == b[:12] or b in a):
+            self.errors.append(
+                f"{w}: 先に答えと本文の最初の段落が同じ（答え「{sec['answer']['text'][:20]}」"
+                f"／本文「{body[0]['text'][:20]}」）。本文は答えの続きから書く")
+
     def text(self, spec: dict, where: str, extra: set[str] | None = None, ext: list[dict] | None = None) -> str:
         """案内鳥の文。結んだ行に無い数を止める（足し算の額・品の数は `extra` で通す）"""
         t = spec["text"]
@@ -232,6 +245,7 @@ class ArticleBaker:
         quotes_seen: set[tuple] = set()
         for sec, out, w in sections:
             out["answer"] = self.text(sec["answer"], f"{w}.answer")
+            self.answer_repeat(sec, w)
             body, nq = [], 0
             for j, blk in enumerate(sec.get("body") or []):
                 bw = f"{w}.body[{j}]"

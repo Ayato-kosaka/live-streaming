@@ -118,6 +118,20 @@ sec(s, "super")["body"][0]["text"] += "おすすめ。"
 code, out = bake_with(s)
 ok("説明口調", (code, "説明口調" in out), (1, True))
 
+# 節の答えと本文の最初の段落の繰り返し
+s = copy.deepcopy(BASE)
+sc = sec(s, "super")
+sc["body"][0]["text"] = sc["answer"]["text"] + "続き。"
+code, out = bake_with(s)
+ok("答えを繰り返す本文の最初の段落", (code, "先に答えと本文の最初の段落が同じ" in out), (1, True))
+s = copy.deepcopy(BASE)
+sc = sec(s, "super")
+sc["body"][0]["text"] = sc["answer"]["text"][:5]
+code, out = bake_with(s)
+ok("  最初の段落が答えに丸ごと入る場合も", (code, "先に答えと本文の最初の段落が同じ" in out), (1, True))
+code, out = bake_with(BASE)
+ok("  素の台本は通る（答えと本文が別の字）", (code, "先に答えと本文の最初の段落が同じ" in out), (0, False))
+
 print("[3] 見る: こしらえた面")
 SUM_OK = 'data-sum="2400" data-parts="UQdkUSro9Ck:5910,CKJvprUMOgA:7680"'
 
