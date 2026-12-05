@@ -67,12 +67,15 @@ export const CITIES: CityRow[] = [
   { country: "cyprus", slug: "nicosia", name: "ニコシア", entry: true },
   { country: "cyprus", slug: "larnaca", name: "ラルナカ", entry: true },
   /* 行った街（2025-05-27〜06-25）のうちペトラ。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。公開前の印を付けておき、運営が出すときに外す */
-  { country: "jordan", slug: "amman", name: "アンマン", entry: true, draft: true },
-  { country: "jordan", slug: "petra", name: "ペトラ", entry: true, draft: true },
-  { country: "jordan", slug: "dead-sea", name: "死海", entry: true, draft: true },
+  { country: "jordan", slug: "amman", name: "アンマン", entry: true },
+  { country: "jordan", slug: "petra", name: "ペトラ", entry: true },
+  { country: "jordan", slug: "dead-sea", name: "死海", entry: true },
   /* 行った街（2025-06-29〜07-18 のうちバクー）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。
      公開の記事が1本以上になってから、運営が本番を見て印を外す */
   { country: "azerbaijan", slug: "baku", name: "バクー", entry: true },
+  /* 行った街（2025-03-28〜03-30 のうちケルン）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。
+     ベルリン（2024-12）は議事録がまだ無く、街の面を作らない。公開前の印を付けておき、運営が出すときに外す */
+  { country: "germany", slug: "cologne", name: "ケルン", entry: true, draft: true },
 ];
 
 /** 名簿の街。無ければ `undefined` */

@@ -1109,6 +1109,11 @@ PRESETS = {
         # バクー（記事だけの街。2026-12-05 に入口の面と記事3本の公開前の印を外した。ADR 0045）
         "jsonld:/travel/azerbaijan/baku=BreadcrumbList+ItemList",
         "jsonld:/travel/azerbaijan/baku/old-town=Article", "jsonld:/travel/azerbaijan/baku/food=Article", "jsonld:/travel/azerbaijan/baku/border-bus=Article",
+        # ヨルダン（記事だけの街。2026-12-05 にアンマン・ペトラ・死海の入口の面3枚と記事8本の公開前の印を外した。ADR 0045）
+        "jsonld:/travel/jordan/amman=BreadcrumbList+ItemList", "jsonld:/travel/jordan/petra=BreadcrumbList+ItemList", "jsonld:/travel/jordan/dead-sea=BreadcrumbList+ItemList",
+        "jsonld:/travel/jordan/amman/arrival=Article", "jsonld:/travel/jordan/amman/citadel=Article", "jsonld:/travel/jordan/amman/walk=Article", "jsonld:/travel/jordan/amman/food=Article",
+        "jsonld:/travel/jordan/petra/ruins=Article", "jsonld:/travel/jordan/petra/dinner=Article", "jsonld:/travel/jordan/petra/town=Article",
+        "jsonld:/travel/jordan/dead-sea/beach=Article",
         # イスタンブール（行った街。2026-12-05 に公開前の印を外した）
         "jsonld:/travel/turkey/istanbul=Article+ItemList+FAQPage",
         "jsonld:/travel/turkey/istanbul/blue=Article", "jsonld:/travel/turkey/istanbul/galata=Article",

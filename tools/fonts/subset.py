@@ -351,6 +351,10 @@ SOLO = [
     "travel/azerbaijan/baku/old-town",
     "travel/azerbaijan/baku/food",
     "travel/azerbaijan/baku/border-bus",
+    "travel/germany/cologne",
+    "travel/germany/cologne/arrival",
+    "travel/germany/cologne/cathedral",
+    "travel/germany/cologne/airport",
 ]
 
 
