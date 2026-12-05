@@ -331,6 +331,10 @@ SOLO = [
     "travel/egypt/cairo/food",
     "travel/egypt/luxor/arrival",
     "travel/egypt/luxor/west-bank",
+    "travel/cyprus/larnaca/airport",
+    "travel/cyprus/larnaca/after-egypt",
+    "travel/cyprus/nicosia/first-week",
+    "travel/cyprus/nicosia/old-town",
     "travel/france/south-france/villages",
     "travel/france/south-france/baux-collioure",
     "travel/france/paris/arrival",
@@ -352,6 +356,10 @@ SOLO = [
     "travel/azerbaijan/baku/old-town",
     "travel/azerbaijan/baku/food",
     "travel/azerbaijan/baku/border-bus",
+    "travel/germany/cologne",
+    "travel/germany/cologne/arrival",
+    "travel/germany/cologne/cathedral",
+    "travel/germany/cologne/airport",
 ]
 
 
