@@ -1,0 +1,375 @@
+{
+ "cover": {
+  "src": "/guide/uk/london/ロンドン-観光ガイド-1600.webp",
+  "src_small": "/guide/uk/london/ロンドン-観光ガイド-800.webp",
+  "w": 1600,
+  "h": 900,
+  "alt": "ロンドン観光ガイド「「世界一革新的な都市」と称えられた街」。夕暮れのテムズ川ごしに見る、ウェストミンスター宮殿とエリザベス・タワー（ビッグ・ベン）。橋を渡る赤い二階建てバスとロンドン・アイの輪の端。ロンドンの絵",
+  "kind": "ai",
+  "prompt_note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。ビッグ・ベンは写真を形の手本として渡した。上の3分の1は空。3:2 で描かせて 16:9 に切った。字なし",
+  "titled": true,
+  "og": {
+   "src": "/guide/uk/london/london-cover-1200x630.jpg",
+   "w": 1200,
+   "h": 630,
+   "alt": "夕暮れのテムズ川ごしに見る、ウェストミンスター宮殿とエリザベス・タワー（ビッグ・ベン）。橋を渡る赤い二階建てバスとロンドン・アイの輪の端。ロンドンの絵"
+  },
+  "ld": [
+   {
+    "src": "/guide/uk/london/london-cover-16x9.jpg",
+    "w": 1200,
+    "h": 675
+   },
+   {
+    "src": "/guide/uk/london/london-cover-4x3.jpg",
+    "w": 1200,
+    "h": 900
+   },
+   {
+    "src": "/guide/uk/london/london-cover-1x1.jpg",
+    "w": 1200,
+    "h": 1200
+   }
+  ]
+ },
+ "cover_tall": {
+  "src": "/guide/uk/london/ロンドン-観光ガイド-縦-1600.webp",
+  "src_small": "/guide/uk/london/ロンドン-観光ガイド-縦-800.webp",
+  "w": 1600,
+  "h": 2000,
+  "alt": "ロンドン観光ガイド「「世界一革新的な都市」と称えられた街」。夕暮れのテムズ川ごしに見る、ウェストミンスター宮殿とエリザベス・タワー（ビッグ・ベン）と、橋を渡る赤い二階建てバス。ロンドンの絵",
+  "kind": "ai",
+  "prompt_note": "横と同じ頼みかたで縦に。2:3 で描かせて 4:5 に切った。字なし",
+  "titled": true
+ },
+ "areamap": {
+  "src": "/guide/uk/london/ブカレスト-見どころマップ-地区分け-1200.webp",
+  "src_small": "/guide/uk/london/ブカレスト-見どころマップ-地区分け-800.webp",
+  "w": 1200,
+  "h": 1500,
+  "alt": "ロンドンの見どころマップ（地区分け）。ウェストミンスター周辺・ウェスト・エンド・シティ周辺の3つの地区を色で分け、名前を書いた絵地図。まん中をテムズ川が流れる。ビッグ・ベン・ロンドン・アイ・ピカデリー・サーカス・トラファルガー広場・コヴェント・ガーデン・セント・ポール大聖堂・ロンドン塔・タワーブリッジの目印の絵と名前つき",
+  "kind": "ai",
+  "prompt_note": "OpenStreetMap から作った字の無い下敷き（道・公園・川・3つの地区の色・目印8か所の番号。guide_art.py layout）を渡し、その配置どおりに、家と木を描かない水彩の地図として描かせた。北が上。字は描かせず、こちらで焼いた。ウェストミンスター寺院はビッグ・ベンと近すぎて目印が重なるので外した",
+  "baked": true,
+  "areas": [
+   {
+    "id": "westminster",
+    "name": "ウェストミンスター周辺",
+    "label": [
+     "ウェストミンスター",
+     "周辺"
+    ],
+    "local": "Westminster",
+    "color": "#ffd98a",
+    "x": 0.27,
+    "y": 0.76,
+    "source": [
+     "https://ja.wikipedia.org/wiki/%E3%82%A6%E3%82%A7%E3%82%B9%E3%83%88%E3%83%9F%E3%83%B3%E3%82%B9%E3%82%BF%E3%83%BC"
+    ],
+    "w": 0.4317,
+    "h": 0.108
+   },
+   {
+    "id": "westend",
+    "name": "ウェスト・エンド",
+    "label": [
+     "ウェスト・エンド"
+    ],
+    "local": "West End",
+    "color": "#d9ccf5",
+    "x": 0.27,
+    "y": 0.2,
+    "source": [
+     "https://ja.wikipedia.org/wiki/%E3%82%A6%E3%82%A7%E3%82%B9%E3%83%88%E3%83%BB%E3%82%A8%E3%83%B3%E3%83%89"
+    ],
+    "w": 0.39,
+    "h": 0.0687
+   },
+   {
+    "id": "city",
+    "name": "シティ周辺",
+    "label": [
+     "シティ周辺"
+    ],
+    "local": "City of London",
+    "color": "#ffc4d2",
+    "x": 0.78,
+    "y": 0.2,
+    "source": [
+     "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%86%E3%82%A3%E3%83%BB%E3%82%AA%E3%83%96%E3%83%BB%E3%83%AD%E3%83%B3%E3%83%89%E3%83%B3"
+    ],
+    "w": 0.265,
+    "h": 0.0687
+   }
+  ],
+  "bbox": {
+   "west": -0.147,
+   "east": -0.07,
+   "south": 51.471,
+   "north": 51.543
+  },
+  "beyond": [
+   {
+    "id": "hyde",
+    "name": "ハイド・パーク",
+    "local": "Hyde Park",
+    "lat": 51.507489,
+    "lon": -0.162207,
+    "source": [
+     "https://en.wikipedia.org/wiki/Hyde_Park,_London"
+    ],
+    "x": 0.06,
+    "y": 0.5,
+    "dir": "w"
+   },
+   {
+    "id": "camden",
+    "name": "カムデン・マーケット",
+    "local": "Camden Market",
+    "lat": 51.541263,
+    "lon": -0.146192,
+    "source": [
+     "https://en.wikipedia.org/wiki/Camden_Market"
+    ],
+    "x": 0.2,
+    "y": 0.04,
+    "dir": "n"
+   },
+   {
+    "id": "greenwich",
+    "name": "グリニッジ天文台",
+    "local": "Royal Observatory",
+    "lat": 51.47685,
+    "lon": -0.000532,
+    "source": [
+     "https://en.wikipedia.org/wiki/Royal_Observatory,_Greenwich"
+    ],
+    "x": 0.94,
+    "y": 0.94,
+    "dir": "se"
+   },
+   {
+    "id": "kew",
+    "name": "キュー・ガーデンズ",
+    "local": "Kew Gardens",
+    "lat": 51.483291,
+    "lon": -0.293095,
+    "source": [
+     "https://en.wikipedia.org/wiki/Kew_Gardens"
+    ],
+    "x": 0.06,
+    "y": 0.94,
+    "dir": "sw"
+   }
+  ],
+  "base": {
+   "by": "© OpenStreetMap contributors",
+   "licence": "https://www.openstreetmap.org/copyright"
+  },
+  "painted": [
+   {
+    "name": "ロンドン 見どころマップ",
+    "x": 0.5,
+    "y": 0.0468,
+    "w": 1.0,
+    "h": 0.0936
+   },
+   {
+    "name": "ビッグ・ベン",
+    "x": 0.25,
+    "y": 0.675,
+    "w": 0.19,
+    "h": 0.0407
+   },
+   {
+    "name": "ロンドン・アイ",
+    "x": 0.55,
+    "y": 0.62,
+    "w": 0.2167,
+    "h": 0.0407
+   },
+   {
+    "name": "ピカデリーサーカス",
+    "x": 0.13,
+    "y": 0.5,
+    "w": 0.1633,
+    "h": 0.0667
+   },
+   {
+    "name": "トラファルガー広場",
+    "x": 0.2,
+    "y": 0.575,
+    "w": 0.27,
+    "h": 0.0407
+   },
+   {
+    "name": "コヴェントガーデン",
+    "x": 0.38,
+    "y": 0.47,
+    "w": 0.1633,
+    "h": 0.0667
+   },
+   {
+    "name": "セントポール大聖堂",
+    "x": 0.631,
+    "y": 0.43,
+    "w": 0.19,
+    "h": 0.0667
+   },
+   {
+    "name": "ロンドン塔",
+    "x": 0.87,
+    "y": 0.5,
+    "w": 0.1633,
+    "h": 0.0407
+   },
+   {
+    "name": "タワーブリッジ",
+    "x": 0.85,
+    "y": 0.585,
+    "w": 0.2167,
+    "h": 0.0407
+   }
+  ]
+ },
+ "food": {},
+ "buy": {},
+ "do": {
+  "river": {
+   "src": "/guide/uk/london/do-river-1200.webp",
+   "src_small": "/guide/uk/london/do-river-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "夕方の光のテムズ川を行く観光船の甲板から、国会議事堂の塔とタワーブリッジを眺める小さな後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。衛兵交代・大英博物館・グリニッジは写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/uk/london/do-river-1200.webp",
+     "src_small": "/guide/uk/london/do-river-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "guard": {
+   "src": "/guide/uk/london/do-guard-1200.webp",
+   "src_small": "/guide/uk/london/do-guard-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "バッキンガム宮殿の黒い柵の前に集まる見物の人たちと、柵の向こうを行進する赤い制服に黒い毛皮の帽子の衛兵の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。衛兵交代・大英博物館・グリニッジは写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/uk/london/do-guard-1200.webp",
+     "src_small": "/guide/uk/london/do-guard-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "tea": {
+   "src": "/guide/uk/london/do-tea-1200.webp",
+   "src_small": "/guide/uk/london/do-tea-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "三段のスタンドのスコーンとサンドイッチとケーキ、クロテッド・クリームとジャム、ティーカップを持つ手元の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。衛兵交代・大英博物館・グリニッジは写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/uk/london/do-tea-1200.webp",
+     "src_small": "/guide/uk/london/do-tea-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "fishchips": {
+   "src": "/guide/uk/london/do-fishchips-1200.webp",
+   "src_small": "/guide/uk/london/do-fishchips-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "紙に包んだ揚げたてのフィッシュ＆チップスと、レモン、タルタルソース。フォークを持つ手元の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。衛兵交代・大英博物館・グリニッジは写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/uk/london/do-fishchips-1200.webp",
+     "src_small": "/guide/uk/london/do-fishchips-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "museum": {
+   "src": "/guide/uk/london/do-museum-1200.webp",
+   "src_small": "/guide/uk/london/do-museum-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "大英博物館のガラス屋根の中庭と、白い螺旋の階段を上から見下ろす絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。衛兵交代・大英博物館・グリニッジは写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/uk/london/do-museum-1200.webp",
+     "src_small": "/guide/uk/london/do-museum-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "pub": {
+   "src": "/guide/uk/london/do-pub-1200.webp",
+   "src_small": "/guide/uk/london/do-pub-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "花で飾った角のパブと、琥珀色のエールのパイント・グラスを持つ手元の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。衛兵交代・大英博物館・グリニッジは写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/uk/london/do-pub-1200.webp",
+     "src_small": "/guide/uk/london/do-pub-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "market": {
+   "src": "/guide/uk/london/do-market-1200.webp",
+   "src_small": "/guide/uk/london/do-market-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "鉄とガラスの屋根の下の市場の屋台と、買いものの袋を下げた小さな後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。衛兵交代・大英博物館・グリニッジは写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/uk/london/do-market-1200.webp",
+     "src_small": "/guide/uk/london/do-market-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "meridian": {
+   "src": "/guide/uk/london/do-meridian-1200.webp",
+   "src_small": "/guide/uk/london/do-meridian-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "グリニッジの天文台の庭で、本初子午線の金属の線をまたぐ小さな後ろ姿の絵。遠くにテムズ川と高層ビル",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。衛兵交代・大英博物館・グリニッジは写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/uk/london/do-meridian-1200.webp",
+     "src_small": "/guide/uk/london/do-meridian-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  }
+ }
+}
