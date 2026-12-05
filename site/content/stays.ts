@@ -122,9 +122,9 @@ export const STAYS: Stay[] = [
   { country: "germany", cities: ["ケルン"], from: "2025-03-28", to: "2025-03-30" },
   // 中東周遊
   { country: "turkey", cities: ["istanbul"], from: "2025-03-30", to: "2025-04-13" },
-  { country: "cyprus", cities: ["ニコシア", "ラルナカ"], from: "2025-04-14", to: "2025-04-23" },
+  { country: "cyprus", cities: ["nicosia", "larnaca"], from: "2025-04-14", to: "2025-04-23" },
   { country: "egypt", cities: ["cairo", "luxor", "アスワン", "アブ・シンベル", "siwa"], from: "2025-04-24", to: "2025-05-21" },
-  { country: "cyprus", cities: ["ラルナカ", "パフォス"], from: "2025-05-22", to: "2025-05-26" },
+  { country: "cyprus", cities: ["larnaca", "パフォス"], from: "2025-05-22", to: "2025-05-26" },
   { country: "jordan", cities: ["amman", "petra", "dead-sea"], from: "2025-05-27", to: "2025-06-25" },
   { country: "uae", cities: ["アブダビ"], from: "2025-06-26", to: "2025-06-28" },
   // コーカサス周遊
