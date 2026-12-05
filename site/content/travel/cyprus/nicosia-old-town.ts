@@ -17,7 +17,16 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "description": "2025年4月、キプロスのニコシア旧市街を歩いた配信者あやとの記録。教会も市立博物館も閉まっていて、残ったのは街並みとチーズバーガーだった一日。",
  "lead": "ニコシアの旧市街を、暑い中で歩きました。イースターで教会も市立博物館も閉まっていて、残ったのは街並みとチーズバーガーでした。",
- "cover": null,
+ "cover": {
+  "src": "/travel/cyprus/nicosia/walls-960.webp",
+  "srcSet": "/travel/cyprus/nicosia/walls-480.webp 480w, /travel/cyprus/nicosia/walls-960.webp 960w",
+  "w": 960,
+  "h": 720,
+  "alt": "ニコシア旧市街を囲むヴェネツィア時代の城壁",
+  "by": "London2012Cyprus",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Historic_Venetian_Walls_of_Nicosia_Republic_of_Cyprus.jpg"
+ },
  "items": 0,
  "streams": {
   "country": "cyprus",
@@ -194,6 +203,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "75a1306ce6cfb8d2"
+ "hash": "9c3ba2bfb70e0564"
 }
 /* END GUIDE */;

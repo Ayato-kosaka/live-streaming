@@ -17,7 +17,16 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "description": "2025年4月、キプロスのラルナカから空港へバスで行った配信者あやとの記録。425番のバスで現金に慣れず、手荷物検査で水と歯磨き粉を取られた一日。",
  "lead": "ラルナカの一番大きいバス停から、425番のバスで空港へ行った記録です。現金に慣れていなくて恥をかき、手荷物検査では水と歯磨き粉を取られました。",
- "cover": null,
+ "cover": {
+  "src": "/travel/cyprus/larnaca/airport-960.webp",
+  "srcSet": "/travel/cyprus/larnaca/airport-480.webp 480w, /travel/cyprus/larnaca/airport-960.webp 960w",
+  "w": 960,
+  "h": 720,
+  "alt": "ラルナカ空港の入口",
+  "by": "Andreas2009",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Larnaca_airport_Entrance.jpg"
+ },
  "items": 0,
  "streams": {
   "country": "cyprus",
@@ -211,6 +220,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "928ee9bca0c8005e"
+ "hash": "c0daa59f3122172b"
 }
 /* END GUIDE */;

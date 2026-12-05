@@ -17,7 +17,16 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "description": "2025年4月、キプロスのニコシアに着いた配信者あやとの最初の週の記録。南北に分かれた首都、トルコの5倍に感じた物価、閉まっていた郵便局と交差点で転んだこと。",
  "lead": "トルコからキプロスのニコシアに着いた最初の週の記録です。南北に分かれた首都で、物価はトルコの5倍に感じて、店も郵便局も閉まっていました。",
- "cover": null,
+ "cover": {
+  "src": "/travel/cyprus/nicosia/ledra-960.webp",
+  "srcSet": "/travel/cyprus/nicosia/ledra-480.webp 480w, /travel/cyprus/nicosia/ledra-960.webp 960w",
+  "w": 960,
+  "h": 1440,
+  "alt": "ニコシアのレドラ通りの南北の境の検問所",
+  "by": "MatthiasKabel",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Nicosia_Ledra_street_border.jpg"
+ },
  "items": 0,
  "streams": {
   "country": "cyprus",
@@ -242,6 +251,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "d0d48206aa0d8374"
+ "hash": "6d2344e3575219c9"
 }
 /* END GUIDE */;

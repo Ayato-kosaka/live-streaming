@@ -17,7 +17,16 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "description": "2025年5月、エジプトからキプロスのラルナカに戻った配信者あやとの記録。道端にゴミがなく、客引きも犬もいなくて、店に値札があって安心して歩けた一日。",
  "lead": "エジプトからキプロスのラルナカに戻った日の記録です。道端にゴミがなく、客引きも犬もいなくて、安心して街を歩けました。",
- "cover": null,
+ "cover": {
+  "src": "/travel/cyprus/larnaca/phinikoudes-960.webp",
+  "srcSet": "/travel/cyprus/larnaca/phinikoudes-480.webp 480w, /travel/cyprus/larnaca/phinikoudes-960.webp 960w",
+  "w": 960,
+  "h": 540,
+  "alt": "ラルナカの海沿いの遊歩道フィニコウデス",
+  "by": "Qasinka",
+  "lic": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:2022_03_Larnaca_Phinikoudes.jpg"
+ },
  "items": 0,
  "streams": {
   "country": "cyprus",
@@ -191,6 +200,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "b6e30d20eb991009"
+ "hash": "5f630e7b287314af"
 }
 /* END GUIDE */;
