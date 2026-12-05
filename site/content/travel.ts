@@ -380,9 +380,9 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "egypt", city: "luxor", slug: "west-bank", crumb: "墓と葬祭殿" },
   /* バクーの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。
      街の面が公開前なので、記事も印を付けておき、街と一緒に外す */
-  { country: "azerbaijan", city: "baku", slug: "old-town", crumb: "旧市街とカスピ海沿い", draft: true },
-  { country: "azerbaijan", city: "baku", slug: "food", crumb: "ケバブとピラフ", draft: true },
-  { country: "azerbaijan", city: "baku", slug: "border-bus", crumb: "ジョージアへのバス", draft: true },
+  { country: "azerbaijan", city: "baku", slug: "old-town", crumb: "旧市街とカスピ海沿い" },
+  { country: "azerbaijan", city: "baku", slug: "food", crumb: "ケバブとピラフ" },
+  { country: "azerbaijan", city: "baku", slug: "border-bus", crumb: "ジョージアへのバス" },
 ];
 
 /* 街の面が無い記事を立てない（`travelCity` が止める）。パンくずの1つ上が行き止まりになる */
