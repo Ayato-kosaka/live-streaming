@@ -22,7 +22,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "srcSet": "/travel/cyprus/larnaca/phinikoudes-480.webp 480w, /travel/cyprus/larnaca/phinikoudes-960.webp 960w",
   "w": 960,
   "h": 540,
-  "alt": "ラルナカの海沿いの遊歩道フィニコウデス",
+  "alt": "ラルナカの海沿いの通り。ヤシの並木の向こうに、白いホテルの建物が並ぶ",
   "by": "Qasinka",
   "lic": "CC0",
   "page": "https://commons.wikimedia.org/wiki/File:2022_03_Larnaca_Phinikoudes.jpg"
@@ -200,6 +200,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "5f630e7b287314af"
+ "hash": "5d3b28abe408bba6"
 }
 /* END GUIDE */;

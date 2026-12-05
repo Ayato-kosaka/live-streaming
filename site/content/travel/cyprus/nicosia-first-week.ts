@@ -22,7 +22,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "srcSet": "/travel/cyprus/nicosia/ledra-480.webp 480w, /travel/cyprus/nicosia/ledra-960.webp 960w",
   "w": 960,
   "h": 1440,
-  "alt": "ニコシアのレドラ通りの南北の境の検問所",
+  "alt": "ニコシアのレドラ通り。人の影の絵が描かれた壁に挟まれた細い道に、植木鉢が並ぶ",
   "by": "MatthiasKabel",
   "lic": "CC BY-SA 3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Nicosia_Ledra_street_border.jpg"
@@ -251,6 +251,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "6d2344e3575219c9"
+ "hash": "fe7fc2abe8e83072"
 }
 /* END GUIDE */;

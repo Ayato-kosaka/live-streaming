@@ -22,7 +22,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "srcSet": "/travel/cyprus/larnaca/airport-480.webp 480w, /travel/cyprus/larnaca/airport-960.webp 960w",
   "w": 960,
   "h": 720,
-  "alt": "ラルナカ空港の入口",
+  "alt": "夜のラルナカ空港の入口。屋根のある通路を、荷物を引いた人が歩いていく",
   "by": "Andreas2009",
   "lic": "CC BY-SA 3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Larnaca_airport_Entrance.jpg"
@@ -220,6 +220,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "c0daa59f3122172b"
+ "hash": "692e5b981584c380"
 }
 /* END GUIDE */;

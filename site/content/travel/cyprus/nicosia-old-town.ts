@@ -22,7 +22,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "srcSet": "/travel/cyprus/nicosia/walls-480.webp 480w, /travel/cyprus/nicosia/walls-960.webp 960w",
   "w": 960,
   "h": 720,
-  "alt": "ニコシア旧市街を囲むヴェネツィア時代の城壁",
+  "alt": "ニコシアの城壁。石を積んだ稜堡の向こうに、ヤシの木と家が見える",
   "by": "London2012Cyprus",
   "lic": "CC BY-SA 3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Historic_Venetian_Walls_of_Nicosia_Republic_of_Cyprus.jpg"
@@ -203,6 +203,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "9c3ba2bfb70e0564"
+ "hash": "2146510927e91ab3"
 }
 /* END GUIDE */;
