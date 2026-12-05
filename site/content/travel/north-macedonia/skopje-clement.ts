@@ -89,7 +89,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "大きくて、現代建築のような見た目。新しい建物が多い街らしい大聖堂です。",
    "body": [
     {
-     "text": "聖クリメント・オフリド大聖堂に着きました。大きくて、現代建築のような見た目です。目の前にして、これは偉大だと思いました。"
+     "text": "聖クリメント・オフリド大聖堂に着きました。目の前にして、これは偉大だと思いました。"
     },
     {
      "quote": {
@@ -146,7 +146,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   }
  ],
  "published": "2026-11-20",
- "updated": "2026-11-22",
- "hash": "e44280c036d7c568"
+ "updated": "2026-12-05",
+ "hash": "8291b74cea627c23"
 }
 /* END GUIDE */;

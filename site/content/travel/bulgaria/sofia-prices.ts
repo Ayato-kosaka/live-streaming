@@ -256,7 +256,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "コリアンダーパウダーは100gで0.4ユーロ、ボザは1Lで約150円だった。",
    "body": [
     {
-     "text": "女性市場のスパイス店では、紅茶やスパイスが瓶に入って量り売りされていた。コリアンダーパウダーは100gで0.4ユーロ。"
+     "text": "女性市場のスパイス店では、紅茶やスパイスが瓶に入って量り売りされていた。"
     },
     {
      "text": "リドルには、北マケドニアでは売っていなかったハード系のパンがたくさん並んでいた。"
@@ -405,7 +405,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   }
  ],
  "published": "2026-11-19",
- "updated": "2026-11-22",
- "hash": "c3c11bffd3191180"
+ "updated": "2026-12-05",
+ "hash": "49aa6a4557dee59e"
 }
 /* END GUIDE */;

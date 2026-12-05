@@ -122,7 +122,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "スープだけなら460円ぐらい。定食にすると900円でした。",
    "body": [
     {
-     "text": "スープにライスかパスタ、ヨーグルトを付けて定食にすると900円になるので、今回はやめてスープだけに。スープだけなら460円ぐらいです。"
+     "text": "スープにライスかパスタ、ヨーグルトを付けて定食にすると900円になるので、今回はやめてスープだけに。"
     },
     {
      "text": "アルバニアのローカルの外食は、とても安いです。"
@@ -136,7 +136,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   }
  ],
  "published": "2026-11-23",
- "updated": "2026-11-23",
- "hash": "d4d50c4c4a1382ca"
+ "updated": "2026-12-05",
+ "hash": "e835e16bd9421856"
 }
 /* END GUIDE */;
