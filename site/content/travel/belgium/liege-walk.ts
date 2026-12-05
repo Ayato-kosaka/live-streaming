@@ -68,7 +68,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "ベルギーでいちばん美しいと呼ばれている駅だと聞きました。",
    "body": [
     {
-     "text": "この日は、リエージュ・ギユマン駅から歩き始めました。ベルギーでいちばん美しいと呼ばれている駅だそうです。"
+     "text": "この日は、リエージュ・ギユマン駅から歩き始めました。"
     },
     {
      "text": "スペインの建築家サンティアゴ・カラトラバが作ったらしいです。"
@@ -164,6 +164,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "f66a902bf76ad1f2"
+ "hash": "c515b273486e15f3"
 }
 /* END GUIDE */;
