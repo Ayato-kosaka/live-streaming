@@ -69,6 +69,14 @@ export const CITIES: CityRow[] = [
   /* 行った街（2025-06-29〜07-18 のうちバクー）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。
      公開の記事が1本以上になってから、運営が本番を見て印を外す */
   { country: "azerbaijan", slug: "baku", name: "バクー", entry: true },
+  /* 行った街（2025-01-03〜03-03 のうちグラスゴー・リバプール・チェスター・バーミンガム・バース・ブリストル）。ガイドは書かず記事だけ（入口の面。#1535・ADR 0045）。
+     公開前の印を付けておき、運営が出すときに外す */
+  { country: "uk", slug: "birmingham", name: "バーミンガム", entry: true, draft: true },
+  { country: "uk", slug: "liverpool", name: "リバプール", entry: true, draft: true },
+  { country: "uk", slug: "chester", name: "チェスター", entry: true, draft: true },
+  { country: "uk", slug: "glasgow", name: "グラスゴー", entry: true, draft: true },
+  { country: "uk", slug: "bath", name: "バース", entry: true, draft: true },
+  { country: "uk", slug: "bristol", name: "ブリストル", entry: true, draft: true },
 ];
 
 /** 名簿の街。無ければ `undefined` */
