@@ -143,9 +143,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "ピタパンに、ファラフェル・ポテト・トマト・チリソースを挟んだサンドを買いました。100円でした。",
    "body": [
     {
-     "text": "ピタパンに、ファラフェル・ポテト・トマト・チリソースを挟んだサンドを買いました。100円でした。"
-    },
-    {
      "quote": {
       "q": "パラフェル[ファラフェル]美味しいわ",
       "at": {
@@ -240,6 +237,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "a5eede05f67ad1d5"
+ "hash": "f1b0137d01252894"
 }
 /* END GUIDE */;
