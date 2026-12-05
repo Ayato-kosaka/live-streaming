@@ -92,6 +92,8 @@ const WALKED_FIXED: { slug: string; card: ShareKey }[] = [
   { slug: "armenia", card: "map" },
   /* シワのガイドが同じ段に入った（2026-12-04）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "egypt", card: "map" },
+  /* ケルンが記事だけの入口の面（`app/travel/germany/cologne/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "germany", card: "map" },
   /* キプロスの街が記事だけの入口の面（`app/travel/cyprus/<街>/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "cyprus", card: "map" },
   /* ヨルダンの街が記事だけの入口の面（`app/travel/jordan/<街>/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
@@ -401,6 +403,10 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "azerbaijan", city: "baku", slug: "old-town", crumb: "旧市街とカスピ海沿い" },
   { country: "azerbaijan", city: "baku", slug: "food", crumb: "ケバブとピラフ" },
   { country: "azerbaijan", city: "baku", slug: "border-bus", crumb: "ジョージアへのバス" },
+  /* ケルンの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
+  { country: "germany", city: "cologne", slug: "arrival", crumb: "着いた日", draft: true },
+  { country: "germany", city: "cologne", slug: "cathedral", crumb: "ケルン大聖堂", draft: true },
+  { country: "germany", city: "cologne", slug: "airport", crumb: "空港と出国", draft: true },
 ];
 
 /* 街の面が無い記事を立てない（`travelCity` が止める）。パンくずの1つ上が行き止まりになる */
