@@ -122,7 +122,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "朝、近くのリドルへ行って、果物や野菜が傷んでいないことに感動しました。",
    "body": [
     {
-     "text": "朝、近くのリドル（LIDL）へ行きました。果物や野菜が傷んでいないことに感動しました。"
+     "text": "朝、近くのリドル（LIDL）へ行きました。"
     },
     {
      "text": "お菓子コーナーは量が多く、チョコは結局買いませんでした。"
@@ -200,6 +200,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "5d3b28abe408bba6"
+ "hash": "f72157b2ca23f910"
 }
 /* END GUIDE */;

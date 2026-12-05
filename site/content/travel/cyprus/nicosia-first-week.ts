@@ -191,7 +191,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "いくつか見た郵便局は、全部2時半に閉まっていました。",
    "body": [
     {
-     "text": "郵便局に行くつもりでしたが、Googleマップで見ると閉まっていました。いくつか見た郵便局は全部2時半に閉まっていました。"
+     "text": "郵便局に行くつもりでしたが、Googleマップで見ると閉まっていました。"
     },
     {
      "text": "昨日、食べ物を買いに行ったスーパー兼コンビニのような店が、水曜日なのに閉まっていました。"
@@ -245,6 +245,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "873bb524caff6cec"
+ "hash": "114da413fcdb7644"
 }
 /* END GUIDE */;

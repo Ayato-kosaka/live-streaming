@@ -67,7 +67,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "キプロスで一番歴史的なところだと言って歩きました。建物はトルコや中東っぽくて、好きでした。",
    "body": [
     {
-     "text": "旧市街に着きました。キプロスで一番歴史的なところだと言いました。"
+     "text": "旧市街に着きました。"
     },
     {
      "text": "雑貨屋がありました。北京ダックなど中華料理の店も見かけて、お酒がたくさん売られているのも見ました。"
@@ -99,7 +99,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "1週間前と20°ほど違い、体がやられかけたので、水を持って出ました。",
    "body": [
     {
-     "text": "1週間前と比べて気温が20°ほど違いました。体がやられかけたので、水を持って出ました。"
+     "text": "1週間前と比べて気温が20°ほど違いました。"
     },
     {
      "text": "歩いていると、日差しが強く、目が痛くなりました。気温は30°くらいでした。"
@@ -182,11 +182,8 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "h": "気をつけたことは？",
    "toc": "気をつけたこと",
    "icon": "sim",
-   "answer": "SIMが消えたので買い直しました。治安が悪めで怖いと感じました。",
+   "answer": "SIMが消えたので買い直しました。",
    "body": [
-    {
-     "text": "SIMが消えたので、買い直しました。"
-    },
     {
      "text": "治安が悪めで、怖いと感じました。"
     }
@@ -200,6 +197,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "46df6ffec9dbf3fb"
+ "hash": "fc2d0586e3def868"
 }
 /* END GUIDE */;
