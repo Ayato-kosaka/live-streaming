@@ -68,6 +68,9 @@ import { ARTICLE as PETRA_RUINS } from "./jordan/petra-ruins";
 import { ARTICLE as BAKU_OLD_TOWN } from "./azerbaijan/baku-old-town";
 import { ARTICLE as BAKU_FOOD } from "./azerbaijan/baku-food";
 import { ARTICLE as BAKU_BORDER_BUS } from "./azerbaijan/baku-border-bus";
+import { ARTICLE as LIEGE_WAFFLE } from "./belgium/liege-waffle";
+import { ARTICLE as LIEGE_WALK } from "./belgium/liege-walk";
+import { ARTICLE as LIEGE_OUTDOORS } from "./belgium/liege-outdoors";
 import { ARTICLE as COLOGNE_ARRIVAL } from "./germany/cologne-arrival";
 import { ARTICLE as COLOGNE_CATHEDRAL } from "./germany/cologne-cathedral";
 import { ARTICLE as COLOGNE_AIRPORT } from "./germany/cologne-airport";
@@ -149,6 +152,9 @@ const ARTICLES: Record<string, GuideArticle> = {
   "azerbaijan/baku/old-town": BAKU_OLD_TOWN,
   "azerbaijan/baku/food": BAKU_FOOD,
   "azerbaijan/baku/border-bus": BAKU_BORDER_BUS,
+  "belgium/liege/waffle": LIEGE_WAFFLE,
+  "belgium/liege/walk": LIEGE_WALK,
+  "belgium/liege/outdoors": LIEGE_OUTDOORS,
   "germany/cologne/arrival": COLOGNE_ARRIVAL,
   "germany/cologne/cathedral": COLOGNE_CATHEDRAL,
   "germany/cologne/airport": COLOGNE_AIRPORT,
