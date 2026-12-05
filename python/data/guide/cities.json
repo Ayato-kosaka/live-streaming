@@ -427,6 +427,26 @@
         }
       }
     },
+    "germany": {
+      "name": "ドイツ",
+      "flag": "🇩🇪",
+      "tz": "Europe/Berlin",
+      "heads": ["ドイツ"],
+      "money": {
+        "ユーロ": ["eur", "euro", "€"]
+      },
+      "base": "cologne",
+      "no_city": ["ホステル", "宿", "滞在中の宿"],
+      "cities": {
+        "cologne": {
+          "name": "ケルン",
+          "bbox": [50.8, 51.1, 6.8, 7.2],
+          "heads": ["ケルン", "ケルン・ボン空港"],
+          "places": {},
+          "trips": {}
+        }
+      }
+    },
     "uk": {
       "name": "イギリス",
       "flag": "🇬🇧",

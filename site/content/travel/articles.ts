@@ -59,6 +59,8 @@ import { ARTICLE as PETRA_RUINS } from "./jordan/petra-ruins";
 import { ARTICLE as BAKU_OLD_TOWN } from "./azerbaijan/baku-old-town";
 import { ARTICLE as BAKU_FOOD } from "./azerbaijan/baku-food";
 import { ARTICLE as BAKU_BORDER_BUS } from "./azerbaijan/baku-border-bus";
+import { ARTICLE as COLOGNE_ARRIVAL } from "./germany/cologne-arrival";
+import { ARTICLE as COLOGNE_CATHEDRAL } from "./germany/cologne-cathedral";
 
 /**
  * 記事（`/travel/<国>/<街>/<話>`）の中身（焼いたもの）の名簿。鍵は `<国>/<街>/<話>`。
@@ -128,6 +130,8 @@ const ARTICLES: Record<string, GuideArticle> = {
   "azerbaijan/baku/old-town": BAKU_OLD_TOWN,
   "azerbaijan/baku/food": BAKU_FOOD,
   "azerbaijan/baku/border-bus": BAKU_BORDER_BUS,
+  "germany/cologne/arrival": COLOGNE_ARRIVAL,
+  "germany/cologne/cathedral": COLOGNE_CATHEDRAL,
 };
 
 /** 記事の中身。**無ければ書き出しを止める**（名簿に在るのに中身の無い記事を黙って出さない） */
