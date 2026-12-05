@@ -62,10 +62,14 @@ export const CITIES: CityRow[] = [
      2026-12-05 に公開前の印を外した（運営が本番の390幅・記事を見て） */
   { country: "egypt", slug: "cairo", name: "カイロ", entry: true },
   { country: "egypt", slug: "luxor", name: "ルクソール", entry: true },
+  /* 行った街（2025-04-14〜04-23・05-22〜05-26 のうちニコシア・ラルナカ）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。
+     パフォスは記事に届く厚さが無く、街の面を作らない。公開前の印を付けておき、運営が出すときに外す */
+  { country: "cyprus", slug: "nicosia", name: "ニコシア", entry: true, draft: true },
+  { country: "cyprus", slug: "larnaca", name: "ラルナカ", entry: true, draft: true },
   /* 行った街（2025-05-27〜06-25）のうちペトラ。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。公開前の印を付けておき、運営が出すときに外す */
-  { country: "jordan", slug: "amman", name: "アンマン", entry: true, draft: true },
-  { country: "jordan", slug: "petra", name: "ペトラ", entry: true, draft: true },
-  { country: "jordan", slug: "dead-sea", name: "死海", entry: true, draft: true },
+  { country: "jordan", slug: "amman", name: "アンマン", entry: true },
+  { country: "jordan", slug: "petra", name: "ペトラ", entry: true },
+  { country: "jordan", slug: "dead-sea", name: "死海", entry: true },
   /* 行った街（2025-06-29〜07-18 のうちバクー）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。
      公開の記事が1本以上になってから、運営が本番を見て印を外す */
   { country: "azerbaijan", slug: "baku", name: "バクー", entry: true },
@@ -77,6 +81,9 @@ export const CITIES: CityRow[] = [
   { country: "uk", slug: "glasgow", name: "グラスゴー", entry: true, draft: true },
   { country: "uk", slug: "bath", name: "バース", entry: true, draft: true },
   { country: "uk", slug: "bristol", name: "ブリストル", entry: true, draft: true },
+  /* 行った街（2025-03-28〜03-30 のうちケルン）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。
+     ベルリン（2024-12）は議事録がまだ無く、街の面を作らない。公開前の印を付けておき、運営が出すときに外す */
+  { country: "germany", slug: "cologne", name: "ケルン", entry: true, draft: true },
 ];
 
 /** 名簿の街。無ければ `undefined` */

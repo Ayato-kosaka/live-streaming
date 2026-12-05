@@ -92,6 +92,10 @@ const WALKED_FIXED: { slug: string; card: ShareKey }[] = [
   { slug: "armenia", card: "map" },
   /* シワのガイドが同じ段に入った（2026-12-04）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "egypt", card: "map" },
+  /* ケルンが記事だけの入口の面（`app/travel/germany/cologne/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "germany", card: "map" },
+  /* キプロスの街が記事だけの入口の面（`app/travel/cyprus/<街>/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "cyprus", card: "map" },
   /* ヨルダンの街が記事だけの入口の面（`app/travel/jordan/<街>/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "jordan", card: "map" },
   /* バクーの入口の面が同じ段に入った（2026-12-05）。絵は `[slug]` のときと同じ地図の1枚 */
@@ -382,15 +386,21 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "egypt", city: "cairo", slug: "food", crumb: "コシャリと屋台の寿司" },
   { country: "egypt", city: "luxor", slug: "arrival", crumb: "バスで着いた日" },
   { country: "egypt", city: "luxor", slug: "west-bank", crumb: "墓と葬祭殿" },
-  { country: "jordan", city: "dead-sea", slug: "beach", crumb: "ホテルのビーチ", draft: true },
-  { country: "jordan", city: "amman", slug: "food", crumb: "食べ歩き", draft: true },
-  { country: "jordan", city: "amman", slug: "walk", crumb: "街歩き", draft: true },
-  { country: "jordan", city: "amman", slug: "citadel", crumb: "城塞とローマ劇場", draft: true },
-  { country: "jordan", city: "amman", slug: "arrival", crumb: "着いた日", draft: true },
-  { country: "jordan", city: "petra", slug: "town", crumb: "お菓子の食べ歩き", draft: true },
-  { country: "jordan", city: "petra", slug: "dinner", crumb: "家でマンサフ", draft: true },
+  /* キプロスの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
+  { country: "cyprus", city: "nicosia", slug: "old-town", crumb: "旧市街", draft: true },
+  { country: "cyprus", city: "nicosia", slug: "first-week", crumb: "着いた週", draft: true },
+  { country: "cyprus", city: "larnaca", slug: "after-egypt", crumb: "エジプトのあと", draft: true },
+  { country: "cyprus", city: "larnaca", slug: "airport", crumb: "バスと空港", draft: true },
+  { country: "jordan", city: "dead-sea", slug: "beach", crumb: "ホテルのビーチ" },
+  { country: "jordan", city: "amman", slug: "food", crumb: "食べ歩き" },
+  { country: "jordan", city: "amman", slug: "walk", crumb: "街歩き" },
+  { country: "jordan", city: "amman", slug: "citadel", crumb: "城塞とローマ劇場" },
+  { country: "jordan", city: "amman", slug: "arrival", crumb: "着いた日" },
   /* ヨルダンの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
-  { country: "jordan", city: "petra", slug: "ruins", crumb: "ペトラ遺跡", draft: true },
+  /* ペトラの入口のカードの絵は、公開日が同じ記事のうち名簿で先の1本の表紙（`content/travel/entry.ts`）。宝物殿の写真が軽く（国の面の最初の1画面が 810KB を超えた。#1605）、ペトラらしいので遺跡の記事を先に置く */
+  { country: "jordan", city: "petra", slug: "ruins", crumb: "ペトラ遺跡" },
+  { country: "jordan", city: "petra", slug: "town", crumb: "お菓子の食べ歩き" },
+  { country: "jordan", city: "petra", slug: "dinner", crumb: "家でマンサフ" },
   /* バクーの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。
      街の面が公開前なので、記事も印を付けておき、街と一緒に外す */
   { country: "azerbaijan", city: "baku", slug: "old-town", crumb: "旧市街とカスピ海沿い" },
@@ -403,6 +413,10 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "uk", city: "glasgow", slug: "walk", crumb: "雪の日と夜中の街歩き", draft: true },
   { country: "uk", city: "bath", slug: "roman-baths", crumb: "ローマン・バス", draft: true },
   { country: "uk", city: "bristol", slug: "walk", crumb: "マーケットと港", draft: true },
+  /* ケルンの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
+  { country: "germany", city: "cologne", slug: "arrival", crumb: "着いた日", draft: true },
+  { country: "germany", city: "cologne", slug: "cathedral", crumb: "ケルン大聖堂", draft: true },
+  { country: "germany", city: "cologne", slug: "airport", crumb: "空港と出国", draft: true },
 ];
 
 /* 街の面が無い記事を立てない（`travelCity` が止める）。パンくずの1つ上が行き止まりになる */

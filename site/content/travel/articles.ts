@@ -48,6 +48,10 @@ import { ARTICLE as CAIRO_ARRIVAL } from "./egypt/cairo-arrival";
 import { ARTICLE as CAIRO_FOOD } from "./egypt/cairo-food";
 import { ARTICLE as LUXOR_ARRIVAL } from "./egypt/luxor-arrival";
 import { ARTICLE as LUXOR_WEST_BANK } from "./egypt/luxor-west-bank";
+import { ARTICLE as LARNACA_AIRPORT } from "./cyprus/larnaca-airport";
+import { ARTICLE as LARNACA_AFTER_EGYPT } from "./cyprus/larnaca-after-egypt";
+import { ARTICLE as NICOSIA_FIRST_WEEK } from "./cyprus/nicosia-first-week";
+import { ARTICLE as NICOSIA_OLD_TOWN } from "./cyprus/nicosia-old-town";
 import { ARTICLE as DEAD_SEA_BEACH } from "./jordan/dead-sea-beach";
 import { ARTICLE as AMMAN_FOOD } from "./jordan/amman-food";
 import { ARTICLE as AMMAN_WALK } from "./jordan/amman-walk";
@@ -65,6 +69,9 @@ import { ARTICLE as GLASGOW_WALK } from "./uk/glasgow-walk";
 import { ARTICLE as BATH_ROMAN_BATHS } from "./uk/bath-roman-baths";
 import { ARTICLE as BRISTOL_WALK } from "./uk/bristol-walk";
 import { ARTICLE as BAKU_BORDER_BUS } from "./azerbaijan/baku-border-bus";
+import { ARTICLE as COLOGNE_ARRIVAL } from "./germany/cologne-arrival";
+import { ARTICLE as COLOGNE_CATHEDRAL } from "./germany/cologne-cathedral";
+import { ARTICLE as COLOGNE_AIRPORT } from "./germany/cologne-airport";
 
 /**
  * 記事（`/travel/<国>/<街>/<話>`）の中身（焼いたもの）の名簿。鍵は `<国>/<街>/<話>`。
@@ -123,6 +130,10 @@ const ARTICLES: Record<string, GuideArticle> = {
   "egypt/cairo/food": CAIRO_FOOD,
   "egypt/luxor/arrival": LUXOR_ARRIVAL,
   "egypt/luxor/west-bank": LUXOR_WEST_BANK,
+  "cyprus/larnaca/airport": LARNACA_AIRPORT,
+  "cyprus/larnaca/after-egypt": LARNACA_AFTER_EGYPT,
+  "cyprus/nicosia/first-week": NICOSIA_FIRST_WEEK,
+  "cyprus/nicosia/old-town": NICOSIA_OLD_TOWN,
   "jordan/dead-sea/beach": DEAD_SEA_BEACH,
   "jordan/amman/food": AMMAN_FOOD,
   "jordan/amman/walk": AMMAN_WALK,
@@ -140,6 +151,9 @@ const ARTICLES: Record<string, GuideArticle> = {
   "uk/glasgow/walk": GLASGOW_WALK,
   "uk/bath/roman-baths": BATH_ROMAN_BATHS,
   "uk/bristol/walk": BRISTOL_WALK,
+  "germany/cologne/arrival": COLOGNE_ARRIVAL,
+  "germany/cologne/cathedral": COLOGNE_CATHEDRAL,
+  "germany/cologne/airport": COLOGNE_AIRPORT,
 };
 
 /** 記事の中身。**無ければ書き出しを止める**（名簿に在るのに中身の無い記事を黙って出さない） */
