@@ -22,7 +22,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "srcSet": "/travel/azerbaijan/baku/plov-480.webp 480w, /travel/azerbaijan/baku/plov-960.webp 960w",
   "w": 960,
   "h": 610,
-  "alt": "アゼルバイジャンのピラフ",
+  "alt": "金色の縁の皿に盛ったアゼルバイジャンのピラフ。黄色い米の上に、茶色く焼けた皮のようなものが3枚のっている",
   "by": "Urek Meniashvili",
   "lic": "CC BY-SA 3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Azerbaijani_plov.JPG"
@@ -277,6 +277,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "db0c49e7d354600a"
+ "hash": "79c9ddbfe6f47c5e"
 }
 /* END GUIDE */;

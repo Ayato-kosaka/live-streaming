@@ -22,7 +22,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "srcSet": "/travel/azerbaijan/baku/bus-480.webp 480w, /travel/azerbaijan/baku/bus-960.webp 960w",
   "w": 960,
   "h": 959,
-  "alt": "バクーの国際バスターミナルの建物",
+  "alt": "バクーの国際バスターミナルの案内板。アゼルバイジャン語の2段の表示に、下向きの矢印が付いている",
   "by": "Aykhan Zayedzadeh",
   "lic": "CC BY 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Baku_International_Bus_Terminal_in_2025.jpg"
@@ -172,6 +172,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "5cb1c5bbd2a4dff6"
+ "hash": "13dd67d1cc903ea5"
 }
 /* END GUIDE */;

@@ -22,7 +22,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "srcSet": "/travel/azerbaijan/baku/oldtown-480.webp 480w, /travel/azerbaijan/baku/oldtown-960.webp 960w",
   "w": 960,
   "h": 1285,
-  "alt": "バクー旧市街（イチェリ・シェヘル）の石畳の通り",
+  "alt": "バクー旧市街の石畳の通り。両側に石造りの建物とバルコニーが並び、道の端に車が止まっている",
   "by": "Farxad2003",
   "lic": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:Icheri_sheher_streets_baku.jpg"
@@ -196,6 +196,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "bc8e6093dbae3a80"
+ "hash": "57d1812f5dead1e6"
 }
 /* END GUIDE */;
