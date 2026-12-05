@@ -69,7 +69,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "天気予報と違って、雨と雪が降りました。",
    "body": [
     {
-     "text": "傘を持たずに出かけて、大雨になって、テスコに逃げ込みました。天気予報と違って、雨と雪が降りました。"
+     "text": "傘を持たずに出かけて、大雨になって、テスコに逃げ込みました。"
     },
     {
      "text": "スコットランドの雪が降って、これを見たかったと喜びました。イギリスとは思えないほど雨が強くて、髪がべちゃべちゃになりました。"
@@ -146,6 +146,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "0e50022c368e47d1"
+ "hash": "2447492f9f9e993a"
 }
 /* END GUIDE */;

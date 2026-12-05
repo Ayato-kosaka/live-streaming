@@ -101,7 +101,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "鶏むね肉のカレーが2400円でした。",
    "body": [
     {
-     "text": "食べたのは、鶏むね肉のカレーです。2400円でした。"
+     "text": "頼んだのは、鶏むね肉のカレーです。値段を言い忘れていて、配信の途中で思い出しました。"
     },
     {
      "text": "食べたあとは、雨の中をホステルまで戻りました。20分ぐらいかかるかもしれないと思いながら歩きました。外はもう真っ暗で、6時なのに運河は暗いのでやめました。"
@@ -152,6 +152,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "1a6192c460223128"
+ "hash": "6b0ebfdb10e6f9a0"
 }
 /* END GUIDE */;
