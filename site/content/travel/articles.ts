@@ -62,6 +62,12 @@ import { ARTICLE as PETRA_DINNER } from "./jordan/petra-dinner";
 import { ARTICLE as PETRA_RUINS } from "./jordan/petra-ruins";
 import { ARTICLE as BAKU_OLD_TOWN } from "./azerbaijan/baku-old-town";
 import { ARTICLE as BAKU_FOOD } from "./azerbaijan/baku-food";
+import { ARTICLE as BIRMINGHAM_BALTI } from "./uk/birmingham-balti";
+import { ARTICLE as LIVERPOOL_DOCK } from "./uk/liverpool-dock";
+import { ARTICLE as CHESTER_WALLS } from "./uk/chester-walls";
+import { ARTICLE as GLASGOW_WALK } from "./uk/glasgow-walk";
+import { ARTICLE as BATH_ROMAN_BATHS } from "./uk/bath-roman-baths";
+import { ARTICLE as BRISTOL_WALK } from "./uk/bristol-walk";
 import { ARTICLE as BAKU_BORDER_BUS } from "./azerbaijan/baku-border-bus";
 import { ARTICLE as COLOGNE_ARRIVAL } from "./germany/cologne-arrival";
 import { ARTICLE as COLOGNE_CATHEDRAL } from "./germany/cologne-cathedral";
@@ -139,6 +145,12 @@ const ARTICLES: Record<string, GuideArticle> = {
   "azerbaijan/baku/old-town": BAKU_OLD_TOWN,
   "azerbaijan/baku/food": BAKU_FOOD,
   "azerbaijan/baku/border-bus": BAKU_BORDER_BUS,
+  "uk/birmingham/balti": BIRMINGHAM_BALTI,
+  "uk/liverpool/dock": LIVERPOOL_DOCK,
+  "uk/chester/walls": CHESTER_WALLS,
+  "uk/glasgow/walk": GLASGOW_WALK,
+  "uk/bath/roman-baths": BATH_ROMAN_BATHS,
+  "uk/bristol/walk": BRISTOL_WALK,
   "germany/cologne/arrival": COLOGNE_ARRIVAL,
   "germany/cologne/cathedral": COLOGNE_CATHEDRAL,
   "germany/cologne/airport": COLOGNE_AIRPORT,

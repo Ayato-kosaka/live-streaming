@@ -100,6 +100,8 @@ const WALKED_FIXED: { slug: string; card: ShareKey }[] = [
   { slug: "jordan", card: "map" },
   /* バクーの入口の面が同じ段に入った（2026-12-05）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "azerbaijan", card: "map" },
+  /* イギリスの街が記事だけの入口の面（`app/travel/uk/<街>/`）になったので、国の道を固定にする（2026-12-05。#1535）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "uk", card: "map" },
 ];
 
 function build(): TravelPlace[] {
@@ -404,6 +406,13 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "azerbaijan", city: "baku", slug: "old-town", crumb: "旧市街とカスピ海沿い" },
   { country: "azerbaijan", city: "baku", slug: "food", crumb: "ケバブとピラフ" },
   { country: "azerbaijan", city: "baku", slug: "border-bus", crumb: "ジョージアへのバス" },
+  /* イギリスの記事（#1535。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
+  { country: "uk", city: "birmingham", slug: "balti", crumb: "バルティカレー", draft: true },
+  { country: "uk", city: "liverpool", slug: "dock", crumb: "港", draft: true },
+  { country: "uk", city: "chester", slug: "walls", crumb: "城壁と時計台", draft: true },
+  { country: "uk", city: "glasgow", slug: "walk", crumb: "雪の日と夜中の街歩き", draft: true },
+  { country: "uk", city: "bath", slug: "roman-baths", crumb: "ローマン・バス", draft: true },
+  { country: "uk", city: "bristol", slug: "walk", crumb: "マーケットと港", draft: true },
   /* ケルンの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
   { country: "germany", city: "cologne", slug: "arrival", crumb: "着いた日", draft: true },
   { country: "germany", city: "cologne", slug: "cathedral", crumb: "ケルン大聖堂", draft: true },
