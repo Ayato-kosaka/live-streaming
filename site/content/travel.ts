@@ -378,6 +378,8 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "egypt", city: "cairo", slug: "food", crumb: "コシャリと屋台の寿司" },
   { country: "egypt", city: "luxor", slug: "arrival", crumb: "バスで着いた日" },
   { country: "egypt", city: "luxor", slug: "west-bank", crumb: "墓と葬祭殿" },
+  { country: "jordan", city: "petra", slug: "town", crumb: "お菓子の食べ歩き", draft: true },
+  { country: "jordan", city: "petra", slug: "dinner", crumb: "家でマンサフ", draft: true },
   /* ヨルダンの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
   { country: "jordan", city: "petra", slug: "ruins", crumb: "ペトラ遺跡", draft: true },
 ];

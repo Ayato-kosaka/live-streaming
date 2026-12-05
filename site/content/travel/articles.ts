@@ -48,6 +48,8 @@ import { ARTICLE as CAIRO_ARRIVAL } from "./egypt/cairo-arrival";
 import { ARTICLE as CAIRO_FOOD } from "./egypt/cairo-food";
 import { ARTICLE as LUXOR_ARRIVAL } from "./egypt/luxor-arrival";
 import { ARTICLE as LUXOR_WEST_BANK } from "./egypt/luxor-west-bank";
+import { ARTICLE as PETRA_TOWN } from "./jordan/petra-town";
+import { ARTICLE as PETRA_DINNER } from "./jordan/petra-dinner";
 import { ARTICLE as PETRA_RUINS } from "./jordan/petra-ruins";
 
 /**
@@ -107,6 +109,8 @@ const ARTICLES: Record<string, GuideArticle> = {
   "egypt/cairo/food": CAIRO_FOOD,
   "egypt/luxor/arrival": LUXOR_ARRIVAL,
   "egypt/luxor/west-bank": LUXOR_WEST_BANK,
+  "jordan/petra/town": PETRA_TOWN,
+  "jordan/petra/dinner": PETRA_DINNER,
   "jordan/petra/ruins": PETRA_RUINS,
 };
 
