@@ -86,7 +86,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "h": "三ツ星のフレンチはどうだった？",
    "toc": "三ツ星",
    "icon": "plate",
-   "answer": "三ツ星フレンチの「ボマニエル」で食べて、めちゃくちゃ美味しかったです。",
+   "answer": "めちゃくちゃ美味しくて、メインは子羊の足でした。",
    "body": [
     {
      "text": "三ツ星フレンチの「ボマニエル」で食べました。貝、イカ、魚をニンジンで包んだものが出ました。"
@@ -195,6 +195,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "8d922e0aa4d51086"
+ "hash": "7e2e89d8da73f0c7"
 }
 /* END GUIDE */;
