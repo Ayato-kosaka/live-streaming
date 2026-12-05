@@ -1106,6 +1106,11 @@ PRESETS = {
         # シワ（行った街。2026-12-05 に公開前の印を外した。ソフィアと同じ線）
         "jsonld:/travel/egypt/siwa=Article+ItemList+FAQPage",
         "jsonld:/travel/egypt/siwa/lake=Article", "jsonld:/travel/egypt/siwa/sunset=Article",
+        # イスタンブール（行った街。2026-12-05 に公開前の印を外した）
+        "jsonld:/travel/turkey/istanbul=Article+ItemList+FAQPage",
+        "jsonld:/travel/turkey/istanbul/blue=Article", "jsonld:/travel/turkey/istanbul/galata=Article",
+        "jsonld:/travel/turkey/istanbul/ferry=Article", "jsonld:/travel/turkey/istanbul/touts=Article",
+        "jsonld:/travel/turkey/istanbul/arrival=Article",
         "jsonld-bad=0", "crumbs=jsonld", "time-plain<=1", "tools-noindex=all",
         # img-main-blank: 58 → 40（2026-11-18。国の面の配信の小さな絵に alt。#1296）
         "title-short<=0", "desc-short<=0", "img-main-blank<=40", "youtube-none<=0",
