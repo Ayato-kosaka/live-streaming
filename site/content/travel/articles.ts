@@ -66,6 +66,9 @@ import { ARTICLE as BAKU_BORDER_BUS } from "./azerbaijan/baku-border-bus";
 import { ARTICLE as LIEGE_WAFFLE } from "./belgium/liege-waffle";
 import { ARTICLE as LIEGE_WALK } from "./belgium/liege-walk";
 import { ARTICLE as LIEGE_OUTDOORS } from "./belgium/liege-outdoors";
+import { ARTICLE as COLOGNE_ARRIVAL } from "./germany/cologne-arrival";
+import { ARTICLE as COLOGNE_CATHEDRAL } from "./germany/cologne-cathedral";
+import { ARTICLE as COLOGNE_AIRPORT } from "./germany/cologne-airport";
 
 /**
  * 記事（`/travel/<国>/<街>/<話>`）の中身（焼いたもの）の名簿。鍵は `<国>/<街>/<話>`。
@@ -142,6 +145,9 @@ const ARTICLES: Record<string, GuideArticle> = {
   "belgium/liege/waffle": LIEGE_WAFFLE,
   "belgium/liege/walk": LIEGE_WALK,
   "belgium/liege/outdoors": LIEGE_OUTDOORS,
+  "germany/cologne/arrival": COLOGNE_ARRIVAL,
+  "germany/cologne/cathedral": COLOGNE_CATHEDRAL,
+  "germany/cologne/airport": COLOGNE_AIRPORT,
 };
 
 /** 記事の中身。**無ければ書き出しを止める**（名簿に在るのに中身の無い記事を黙って出さない） */

@@ -164,12 +164,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "崖の上からは、ビーチも浮かぶ人もイスラエル側も見渡せました。暑さで携帯が熱暴走して、配信が一度切れました。",
    "body": [
     {
-     "text": "崖の上からは、ビーチ・浮かぶ人・イスラエル側まで見渡せました。"
-    },
-    {
-     "text": "携帯が熱暴走して、配信が一度切れました。"
-    },
-    {
      "text": "死海沿いには、無料で使える公共のビーチがありません。配信を終えて、4時にバスに乗る予定でした。"
     }
    ],
@@ -182,6 +176,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "466e81bf164b9631"
+ "hash": "2a44dbeb953e7d8b"
 }
 /* END GUIDE */;

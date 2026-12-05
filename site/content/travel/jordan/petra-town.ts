@@ -133,9 +133,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "遺跡前のバス停から離れるほど観光客とホテルが減り、地元の人が通うダウンタウンになります。ローカルの店は割と安く、スーパーは高かったです。",
    "body": [
     {
-     "text": "遺跡前のバス停から離れるほど、観光客とホテルが減って、地元の人が飯・パン屋・スーパーに通うダウンタウンになります。"
-    },
-    {
      "text": "トラックの荷台に果物を大量に積んで売っていました。2台ありました。エジプトとは違いました。"
     },
     {
@@ -239,6 +236,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "a57d4805d764d9fb"
+ "hash": "c2b1ce82b6e7df37"
 }
 /* END GUIDE */;
