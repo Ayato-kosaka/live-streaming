@@ -101,7 +101,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "タクシーの勧誘に囲まれて、いらないと言ってもしつこく、威圧的でした。",
    "body": [
     {
-     "text": "着いた場所では、タクシーの勧誘に囲まれました。いらないと言ってもしつこく、威圧的でした。"
+     "text": "着いた場所では、タクシーの勧誘に囲まれました。"
     },
     {
      "quote": {
@@ -188,6 +188,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "f22a26f93101975c"
+ "hash": "5c0a951747400ee8"
 }
 /* END GUIDE */;
