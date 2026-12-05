@@ -32,8 +32,8 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "country": "belgium",
   "city": "リエージュ",
   "videos": [
-   "V6lxgRozDJk",
-   "_Crl6Z-HlBA"
+   "_Crl6Z-HlBA",
+   "V6lxgRozDJk"
   ]
  },
  "answer": {
@@ -143,8 +143,8 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   },
   {
    "id": "rain",
-   "h": "困ったことはあった？",
-   "toc": "困ったこと",
+   "h": "歩いたあと、ほかに何があった？",
+   "toc": "そのあと",
    "icon": "walk",
    "answer": "声をかけてきた人にお金を求められ、詐欺でした。夕方は急な雨でした。",
    "body": [
@@ -153,6 +153,19 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
     },
     {
      "text": "終わりのほうで急に雨が降り出して、屋根の下に入りました。そこで、偶然、美術館のような建物を見つけました。"
+    },
+    {
+     "text": "この日は、チョコレートがたっぷりかかったワッフルが、めちゃくちゃうまかったです。"
+    },
+    {
+     "quote": {
+      "q": "ワッフルのためにベルギーを回る価値はある",
+      "at": {
+       "v": "_Crl6Z-HlBA",
+       "t": 11640,
+       "date": "2025-03-22"
+      }
+     }
     }
    ],
    "scene": {
@@ -164,6 +177,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "c515b273486e15f3"
+ "hash": "e5266a21646462d0"
 }
 /* END GUIDE */;
