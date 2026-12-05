@@ -118,7 +118,7 @@ export const STAYS: Stay[] = [
     to: "2025-03-03",
   },
   { country: "france", cities: ["ルーアン", "モン・サン・ミシェル", "南フランス", "パリ"], from: "2025-03-04", to: "2025-03-19" },
-  { country: "belgium", cities: ["リエージュ"], from: "2025-03-21", to: "2025-03-27" },
+  { country: "belgium", cities: ["liege"], from: "2025-03-21", to: "2025-03-27" },
   { country: "germany", cities: ["cologne"], from: "2025-03-28", to: "2025-03-30" },
   // 中東周遊
   { country: "turkey", cities: ["istanbul"], from: "2025-03-30", to: "2025-04-13" },
