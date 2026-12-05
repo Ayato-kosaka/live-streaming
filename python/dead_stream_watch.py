@@ -294,6 +294,9 @@ PAGES: dict[str, str] = {
     "cairo-food.ts": "カイロで食べてきたものの記事（/travel/egypt/cairo/food）の、一言と場面のリンク",
     "luxor-arrival.ts": "ルクソールにバスで着いたの記事（/travel/egypt/luxor/arrival）の、一言と場面のリンク",
     "luxor-west-bank.ts": "ルクソールの墓と葬祭殿に行ってきたの記事（/travel/egypt/luxor/west-bank）の、一言と場面のリンク",
+    "baku-old-town.ts": "バクーの旧市街とカスピ海沿いを歩いてきたの記事（/travel/azerbaijan/baku/old-town）の、一言と場面のリンク",
+    "baku-food.ts": "バクーで食べてきたものの記事（/travel/azerbaijan/baku/food）の、一言と場面のリンク",
+    "baku-border-bus.ts": "バクーからジョージア国境までバスで行ったの記事（/travel/azerbaijan/baku/border-bus）の、一言と場面のリンク",
     # 国の面の「この国であったこと」に添える1〜2行（焼くのは `python/stream_digest.py`）
     "streamDigest.ts": "配信1本の1〜2行（/travel/<国> の「この国であったこと」）",
 }
@@ -317,6 +320,7 @@ FRONT = ("projects.ts", "countries.ts", "recipes.ts", "apps.ts", "voices.ts",
          "yerevan-cascade.ts", "yerevan-memorial.ts", "yerevan-bakery.ts", "yerevan-market.ts",
          "turkey-istanbul.ts", "istanbul-blue.ts", "istanbul-galata.ts", "istanbul-ferry.ts", "istanbul-touts.ts", "istanbul-arrival.ts",
                   "cairo-giza.ts", "cairo-arrival.ts", "cairo-food.ts", "luxor-arrival.ts", "luxor-west-bank.ts",
+                  "baku-old-town.ts", "baku-food.ts", "baku-border-bus.ts",
          "siwa-lake.ts", "siwa-sunset.ts")
 # `months.ts` は一覧の側。その月の配信を**ぜんぶ**並べる面なので、1本が
 # 見られなくなっても隣に生きた配信が並んでいる（`chapterStreams.ts` と同じ形）。

@@ -92,6 +92,8 @@ const WALKED_FIXED: { slug: string; card: ShareKey }[] = [
   { slug: "armenia", card: "map" },
   /* シワのガイドが同じ段に入った（2026-12-04）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "egypt", card: "map" },
+  /* バクーの入口の面が同じ段に入った（2026-12-05）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "azerbaijan", card: "map" },
 ];
 
 function build(): TravelPlace[] {
@@ -376,6 +378,11 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "egypt", city: "cairo", slug: "food", crumb: "コシャリと屋台の寿司" },
   { country: "egypt", city: "luxor", slug: "arrival", crumb: "バスで着いた日" },
   { country: "egypt", city: "luxor", slug: "west-bank", crumb: "墓と葬祭殿" },
+  /* バクーの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。
+     街の面が公開前なので、記事も印を付けておき、街と一緒に外す */
+  { country: "azerbaijan", city: "baku", slug: "old-town", crumb: "旧市街とカスピ海沿い", draft: true },
+  { country: "azerbaijan", city: "baku", slug: "food", crumb: "ケバブとピラフ", draft: true },
+  { country: "azerbaijan", city: "baku", slug: "border-bus", crumb: "ジョージアへのバス", draft: true },
 ];
 
 /* 街の面が無い記事を立てない（`travelCity` が止める）。パンくずの1つ上が行き止まりになる */

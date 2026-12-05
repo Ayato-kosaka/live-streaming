@@ -48,6 +48,9 @@ import { ARTICLE as CAIRO_ARRIVAL } from "./egypt/cairo-arrival";
 import { ARTICLE as CAIRO_FOOD } from "./egypt/cairo-food";
 import { ARTICLE as LUXOR_ARRIVAL } from "./egypt/luxor-arrival";
 import { ARTICLE as LUXOR_WEST_BANK } from "./egypt/luxor-west-bank";
+import { ARTICLE as BAKU_OLD_TOWN } from "./azerbaijan/baku-old-town";
+import { ARTICLE as BAKU_FOOD } from "./azerbaijan/baku-food";
+import { ARTICLE as BAKU_BORDER_BUS } from "./azerbaijan/baku-border-bus";
 
 /**
  * 記事（`/travel/<国>/<街>/<話>`）の中身（焼いたもの）の名簿。鍵は `<国>/<街>/<話>`。
@@ -106,6 +109,9 @@ const ARTICLES: Record<string, GuideArticle> = {
   "egypt/cairo/food": CAIRO_FOOD,
   "egypt/luxor/arrival": LUXOR_ARRIVAL,
   "egypt/luxor/west-bank": LUXOR_WEST_BANK,
+  "azerbaijan/baku/old-town": BAKU_OLD_TOWN,
+  "azerbaijan/baku/food": BAKU_FOOD,
+  "azerbaijan/baku/border-bus": BAKU_BORDER_BUS,
 };
 
 /** 記事の中身。**無ければ書き出しを止める**（名簿に在るのに中身の無い記事を黙って出さない） */
