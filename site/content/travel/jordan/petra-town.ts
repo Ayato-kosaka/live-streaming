@@ -90,7 +90,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "id": "fake",
    "h": "ヌテラのクッキーは本物だった？",
    "toc": "偽物",
-   "icon": "cookie",
+   "icon": "cake",
    "answer": "ヌテラのクッキーにそっくりな菓子は、よく見ると「ノウレラ」と書いてある偽物でした。",
    "body": [
     {
@@ -239,6 +239,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "79fca8412abf8e7d"
+ "hash": "a57d4805d764d9fb"
 }
 /* END GUIDE */;
