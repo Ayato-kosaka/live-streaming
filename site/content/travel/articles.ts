@@ -48,6 +48,10 @@ import { ARTICLE as CAIRO_ARRIVAL } from "./egypt/cairo-arrival";
 import { ARTICLE as CAIRO_FOOD } from "./egypt/cairo-food";
 import { ARTICLE as LUXOR_ARRIVAL } from "./egypt/luxor-arrival";
 import { ARTICLE as LUXOR_WEST_BANK } from "./egypt/luxor-west-bank";
+import { ARTICLE as LARNACA_AIRPORT } from "./cyprus/larnaca-airport";
+import { ARTICLE as LARNACA_AFTER_EGYPT } from "./cyprus/larnaca-after-egypt";
+import { ARTICLE as NICOSIA_FIRST_WEEK } from "./cyprus/nicosia-first-week";
+import { ARTICLE as NICOSIA_OLD_TOWN } from "./cyprus/nicosia-old-town";
 import { ARTICLE as DEAD_SEA_BEACH } from "./jordan/dead-sea-beach";
 import { ARTICLE as AMMAN_FOOD } from "./jordan/amman-food";
 import { ARTICLE as AMMAN_WALK } from "./jordan/amman-walk";
@@ -120,6 +124,10 @@ const ARTICLES: Record<string, GuideArticle> = {
   "egypt/cairo/food": CAIRO_FOOD,
   "egypt/luxor/arrival": LUXOR_ARRIVAL,
   "egypt/luxor/west-bank": LUXOR_WEST_BANK,
+  "cyprus/larnaca/airport": LARNACA_AIRPORT,
+  "cyprus/larnaca/after-egypt": LARNACA_AFTER_EGYPT,
+  "cyprus/nicosia/first-week": NICOSIA_FIRST_WEEK,
+  "cyprus/nicosia/old-town": NICOSIA_OLD_TOWN,
   "jordan/dead-sea/beach": DEAD_SEA_BEACH,
   "jordan/amman/food": AMMAN_FOOD,
   "jordan/amman/walk": AMMAN_WALK,
