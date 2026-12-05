@@ -126,9 +126,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "空港で1時間半ほどゆっくりして、搭乗開始はその40分ほどあとでした。",
    "body": [
     {
-     "text": "空港に着いて1時間半ほどゆっくりして、搭乗開始は、そこから40分ほどあとでした。"
-    },
-    {
      "text": "3ヶ月で終わる予定だったヨーロッパ旅が、気づけば半年になりました。トルコに着いたら、この半年の振り返りを、YouTubeの投稿とショート動画にすると予告しました。"
     },
     {
@@ -144,6 +141,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "df43a6ad78b8d896"
+ "hash": "b101c6d8525a88ec"
 }
 /* END GUIDE */;
