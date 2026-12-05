@@ -1106,6 +1106,9 @@ PRESETS = {
         # シワ（行った街。2026-12-05 に公開前の印を外した。ソフィアと同じ線）
         "jsonld:/travel/egypt/siwa=Article+ItemList+FAQPage",
         "jsonld:/travel/egypt/siwa/lake=Article", "jsonld:/travel/egypt/siwa/sunset=Article",
+        # バクー（記事だけの街。2026-12-05 に入口の面と記事3本の公開前の印を外した。ADR 0045）
+        "jsonld:/travel/azerbaijan/baku=BreadcrumbList+ItemList",
+        "jsonld:/travel/azerbaijan/baku/old-town=Article", "jsonld:/travel/azerbaijan/baku/food=Article", "jsonld:/travel/azerbaijan/baku/border-bus=Article",
         # イスタンブール（行った街。2026-12-05 に公開前の印を外した）
         "jsonld:/travel/turkey/istanbul=Article+ItemList+FAQPage",
         "jsonld:/travel/turkey/istanbul/blue=Article", "jsonld:/travel/turkey/istanbul/galata=Article",
