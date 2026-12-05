@@ -19,9 +19,9 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  "lead": "バクーからジョージアの首都まで行くバスは無く、国境までのバスに乗りました。行き方も時刻も分からないまま着いたバスステーションで、出発が15分後ぐらいのバスの切符を約2000円で買いました。",
  "cover": {
   "src": "/travel/azerbaijan/baku/bus-960.webp",
-  "srcSet": "/travel/azerbaijan/baku/bus-480.webp 8w, /travel/azerbaijan/baku/bus-960.webp 8w",
-  "w": 8,
-  "h": 8,
+  "srcSet": "/travel/azerbaijan/baku/bus-480.webp 480w, /travel/azerbaijan/baku/bus-960.webp 960w",
+  "w": 960,
+  "h": 959,
   "alt": "バクーの国際バスターミナルの建物",
   "by": "Aykhan Zayedzadeh",
   "lic": "CC BY 4.0",
@@ -172,6 +172,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "5d42f2faa25c149a"
+ "hash": "5cb1c5bbd2a4dff6"
 }
 /* END GUIDE */;

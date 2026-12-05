@@ -19,9 +19,9 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  "lead": "バクーでは、ケバブバーガーと、名物らしいピラフと、ザクロソースをかけた野菜を食べました。ピラフは大きいのしかなく、500gを食べて胃を壊しました。",
  "cover": {
   "src": "/travel/azerbaijan/baku/plov-960.webp",
-  "srcSet": "/travel/azerbaijan/baku/plov-480.webp 8w, /travel/azerbaijan/baku/plov-960.webp 8w",
-  "w": 8,
-  "h": 8,
+  "srcSet": "/travel/azerbaijan/baku/plov-480.webp 480w, /travel/azerbaijan/baku/plov-960.webp 960w",
+  "w": 960,
+  "h": 610,
   "alt": "アゼルバイジャンのピラフ",
   "by": "Urek Meniashvili",
   "lic": "CC BY-SA 3.0",
@@ -277,6 +277,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "cbfd24e1001b1da0"
+ "hash": "db0c49e7d354600a"
 }
 /* END GUIDE */;

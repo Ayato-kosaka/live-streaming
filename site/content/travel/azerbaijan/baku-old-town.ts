@@ -19,9 +19,9 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  "lead": "バクーでは、夜の旧市街と、昼の旧市街と、カスピ海沿いを歩きました。城壁をくぐると石畳の迷路で、海沿いからは3本のタワーが見えました。",
  "cover": {
   "src": "/travel/azerbaijan/baku/oldtown-960.webp",
-  "srcSet": "/travel/azerbaijan/baku/oldtown-480.webp 8w, /travel/azerbaijan/baku/oldtown-960.webp 8w",
-  "w": 8,
-  "h": 8,
+  "srcSet": "/travel/azerbaijan/baku/oldtown-480.webp 480w, /travel/azerbaijan/baku/oldtown-960.webp 960w",
+  "w": 960,
+  "h": 1285,
   "alt": "バクー旧市街（イチェリ・シェヘル）の石畳の通り",
   "by": "Farxad2003",
   "lic": "CC BY-SA 4.0",
@@ -196,6 +196,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-05",
  "updated": "2026-12-05",
- "hash": "1b3f0c9cc56e7e6b"
+ "hash": "bc8e6093dbae3a80"
 }
 /* END GUIDE */;
