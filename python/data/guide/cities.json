@@ -367,6 +367,33 @@
         }
       }
     },
+    "azerbaijan": {
+      "name": "アゼルバイジャン",
+      "flag": "🇦🇿",
+      "tz": "Asia/Baku",
+      "heads": ["アゼルバイジャン"],
+      "money": {
+        "マナト": ["manat", "azn", "マナット"]
+      },
+      "base": "baku",
+      "no_city": ["ホステル", "宿"],
+      "cities": {
+        "baku": {
+          "name": "バクー",
+          "bbox": [40.2, 40.55, 49.6, 50.2],
+          "heads": ["バクー"],
+          "places": {},
+          "trips": {}
+        },
+        "gabala": {
+          "name": "ガバラ",
+          "bbox": [40.9, 41.1, 47.7, 48.1],
+          "heads": ["ガバラ", "カバラ"],
+          "places": {},
+          "trips": {}
+        }
+      }
+    },
     "uk": {
       "name": "イギリス",
       "flag": "🇬🇧",
