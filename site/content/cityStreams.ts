@@ -1004,7 +1004,7 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "date": "2025-05-06"
       }
     ],
-    "シワ": [
+    "シワ・オアシス": [
       {
         "videoId": "jX6NIopOoLY",
         "title": "エジプト🇪🇬シワ着きました〜",
