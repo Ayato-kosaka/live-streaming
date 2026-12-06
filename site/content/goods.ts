@@ -431,6 +431,27 @@ export const STICKERS: Sticker[] = [
     h: 469,
     suzuri: 21298361,
   },
+  {
+    /* **28歳の誕生日の丸**（2026-12-06）。視聴者さんが goods-art の付箋に貼ってくれた絵で、
+       あやとの言葉は「このあやと28thバースデーのステッカーを処理してください」。
+       題はあやとの呼び名そのまま（付箋の字は題ではなく、添えたひとこと）。作者名は出さない。
+
+       届いたのは画面を撮った 1179×1185 の jpeg。地は白い紙なので**手元で抜いた**
+       （`tools/goods/stickercut.py` の `birthday28`）。いちばん外が紺の線で、線と紙の
+       にじみが紺の上で灰色の点線に出ていたので、そこだけ透けにほどいてある（同じ頭の `rim`）。
+       上下の黒い帯（画面を撮ったときのもの）は落ちている。 */
+    id: "birthday28",
+    name: "あやと28thバースデー",
+    art: "/goods/birthday28.webp",
+    file: "/goods/birthday28.png",
+    saveAs: "ayato-birthday28.png",
+    /* 「AYATO」「28th BIRTHDAY」「THE WORLD IS MY HOME」の字が入っている。返すと鏡字になる */
+    canFlip: false,
+    w: 480,
+    h: 477,
+    /* グッズにするかは頼まれていない（`globe` と同じく、島のステッカーだけ） */
+    suzuri: null,
+  },
 ];
 
 /**
