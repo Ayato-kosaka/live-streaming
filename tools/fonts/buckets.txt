@@ -101,7 +101,7 @@
 700	travel/romania/bucharest/couscous	393字	39KB	travel/romania/bucharest/couscous
 900	travel/romania/bucharest/couscous	376字	34KB	travel/romania/bucharest/couscous
 400	travel/romania/bucharest/nightlife	464字	52KB	travel/romania/bucharest/nightlife
-700	travel/romania/bucharest/nightlife	394字	39KB	travel/romania/bucharest/nightlife
+700	travel/romania/bucharest/nightlife	397字	39KB	travel/romania/bucharest/nightlife
 900	travel/romania/bucharest/nightlife	386字	36KB	travel/romania/bucharest/nightlife
 400	travel/serbia/belgrade	908字	131KB	travel/serbia/belgrade
 700	travel/serbia/belgrade	616字	76KB	travel/serbia/belgrade
