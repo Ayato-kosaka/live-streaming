@@ -28,17 +28,6 @@ import "./cities.css";
  * （`content/guidebook/heading.ts`。前は「やりたいこと8選と見どころマップ」で、面の題を「観光ガイド」に
  * 直した日に、ここだけ古い字が残った。#1228・`docs/island-misses.md` #333）。
  */
-/**
- * カードの絵が「いくつの幅で要るか」。**スマホの dpr2 でも小さい版（480〜500w）を選ばせる。**
- *
- * 前は `92vw`（390 幅で 359px → dpr2 で 718px 要る）で、小さい版では足りず、**3枚とも大きい版（960w）が
- * 要求されていた**。エジプトの国の面は 3枚で 330KB を運び、最初の1画面の上限 810KB を超えた（813KB）。
- * 小さい版は「面で使う小さい版」として焼いてあるのに、どの端末でも選ばれていなかった。
- * 窓は 60vw（390 幅で 234px、dpr2 で 468px）。16:9 に切った札の絵なので、1.3 倍の細かさで足りる。
- * 大きい版は、幅が広い画面（720px 以上は 420px の窓）か、画素の細かい端末（dpr3 は 702px で大きい版）に残る。
- */
-const CARD_SIZES = "(min-width: 720px) 420px, 60vw";
-
 export default function CityCard({ city }: { city: TravelCity }) {
   if (city.entry) return <EntryCard city={city} />;
   /* 街の中身はガイドブック（`content/guidebook/`）。**名簿に在るのに中身が無い街は書き出しを止める** */
@@ -50,7 +39,7 @@ export default function CityCard({ city }: { city: TravelCity }) {
         <img
           src={g.cover.src}
           srcSet={g.cover.small ? `${g.cover.small} 480w, ${g.cover.src} 960w` : undefined}
-          sizes={CARD_SIZES}
+          sizes="(min-width: 720px) 420px, 92vw"
           width={g.cover.w}
           height={g.cover.h}
           alt={g.cover.alt}
@@ -86,7 +75,7 @@ function EntryCard({ city }: { city: TravelCity }) {
           <img
             src={e.cover.src}
             srcSet={e.cover.srcSet}
-            sizes={CARD_SIZES}
+            sizes="(min-width: 720px) 420px, 92vw"
             width={e.cover.w}
             height={e.cover.h}
             alt={e.cover.alt}
