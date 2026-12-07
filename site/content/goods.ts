@@ -449,8 +449,8 @@ export const STICKERS: Sticker[] = [
     canFlip: false,
     w: 480,
     h: 477,
-    /* グッズにするかは頼まれていない（`globe` と同じく、島のステッカーだけ） */
-    suzuri: null,
+    /* 2026-12-07 にグッズにした（あやと「スズリは作らないの？」）。5品目・トリブン300円 */
+    suzuri: 21614609,
   },
 ];
 
