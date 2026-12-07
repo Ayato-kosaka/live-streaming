@@ -68,9 +68,6 @@ END = "/* END GUIDE */"
 REF = re.compile(r"^(\d\d-\d\d) (\d+:\d\d:\d\d)(?: ?#(\w+))?(?: ?@([\w-]+))?$")
 DAY = re.compile(r"^\d{4}-\d\d-\d\d$")
 WIDTHS = (480, 960)
-# 写真の WebP の品質。72 から 60 へ（2026-12-07）。国の面の街のカードは dpr2 で 960w を3枚引き、
-# /travel/egypt が最初の1画面の上限を超えた。72→60 で 1枚 7〜10%（SSIM 0.98 以上）。ガイドの写真は細かい絵ばかりで、これ以上は画質に出る
-WEBP_Q = 60
 
 
 class Stop(Exception):
@@ -404,7 +401,7 @@ def _save(im, out: Path, k: str, crop=None) -> None:
     for w in WIDTHS:
         w2 = min(w, im.width)
         h = round(im.height * w2 / im.width)
-        im.resize((w2, h), Image.LANCZOS).save(out / f"{k}-{w}.webp", "WEBP", quality=WEBP_Q, method=6)
+        im.resize((w2, h), Image.LANCZOS).save(out / f"{k}-{w}.webp", "WEBP", quality=72, method=6)
 
 
 def photo_base(key: str) -> str:

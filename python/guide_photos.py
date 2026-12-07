@@ -67,8 +67,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 #: 街のガイドブックの幅。ピン（44px の丸・2倍の画面で 88px）・狭い画面・広い画面
 WIDTHS = (120, 500, 960)
-# 大きい版の品質（`guide_bake.WEBP_Q` と同じ。72→60 の理由はあちらに）
-WEBP_Q = 60
 #: 北欧の国の面の幅。段の頭の 52px 角（`nspot-th`）・国の札と見たいものの一覧・開いた写真と国の表紙。
 #: `python/build_nordic.py` が前から Commons に頼んでいた 250・500・960 と同じ（見た目を変えない）
 NORDIC_WIDTHS = (250, 500, 960)
@@ -340,7 +338,7 @@ def save(data: bytes, key: str, name: str, root: Path = ROOT) -> None:
         h = max(1, round(im.height * w2 / im.width))
         f = d / f"{stem(name)}-{w}.webp"
         tmp = f.with_suffix(".tmp")
-        im.resize((w2, h), Image.LANCZOS).save(tmp, "WEBP", quality=WEBP_Q if w > 120 else 78, method=6)
+        im.resize((w2, h), Image.LANCZOS).save(tmp, "WEBP", quality=72 if w > 120 else 78, method=6)
         tmp.replace(f)
 
 
