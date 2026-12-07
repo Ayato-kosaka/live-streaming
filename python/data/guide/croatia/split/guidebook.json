@@ -1,0 +1,5172 @@
+{
+ "_meta": {
+  "何か": "スプリトを「ガイドブック型の街の面」（/travel/croatia/split）にするための材料。行く前の街（facts は無い）。焼くのは python/guidebook_bake.py",
+  "見張り": "python3 python/guide_book_check.py croatia/split（出どころの無い事実・座標の無い店・枠の外の座標）。マイマップの CSV も同じ道具が書く（--mymaps）",
+  "出どころ": "事実を持つ欄には src（https と見た日）。座標は OpenStreetMap（Nominatim）。値段と「いまも」は2024年以降の出どころ。確かめきれないものは unknown へ",
+  "行った": "まだ行っていない（2026-12-12 20:35 にベオグラードから着く予定。FlixBus。#1618）。went は全部 false",
+  "旅程": "12/12 ベオグラード 09:00 → スプリト 20:35 着、12/12〜12/19 スプリト、12/19 スプリト → ドゥブロヴニク。冬の12月中旬に居る。冬に開かない・船が減る・時間が短いものは見たいもの・日帰りの字に書いた（確かめられなかったものは unknown）",
+  "円": "クロアチアは2023年からユーロ。円は 1ユーロ＝173.61円（2026年12月3日の欧州中央銀行の参照レート）で直し、10円で丸めた",
+  "地図": "多角形（range.polygon）は、その地区に入っている目印の座標を囲んで外へ広げた、おおよその範囲。区の境ではない",
+  "rank": "見たいものの rank は、初めての人に向けた見どころの大きさ（1 が定番）",
+  "選んだ問い": "どんな街の問いは、Wikivoyage と日本語版 Wikipedia がスプリトを語る3つ: 皇帝の宮殿が街になったこと（palace）・地元の人の呼び名「地中海の花」と日照（flower）・スポーツの街（sport）。前の街の問いを写していない（about.why_src）",
+  "キャッチ": "あやとの好み（型3『◯◯』と称えられた街。「東欧のパリ」は良い・「小パリ」はダサい）に従って、Wikivoyage の「地元の人が呼ぶ愛称: Mediterranean flower」から型3を当てた。手本は「『ドナウの真珠』と称えられる歴史都市ブダペスト」",
+  "店": "店に結んだのは、2024年の DiscoverSplit の案内に載っている品だけ。ペシュカリヤは2026年のアドベントの記事、買う店はウイェ・オイルバー（2024年の案内）とスタリ・パザール（Wikivoyage）。店の数（9）は下限ちょうど",
+  "冬": "12月の旅程に合わせ、冬に確かめられたのは、クルカの入場料（2026年の表）・クリス要塞の時間と入場料（2026年11月16日の頁）・アドベントの期間（2026年10月28日の記事）・宮殿の地下の入場料（2026年9月）だけ"
+ },
+ "city": {
+  "key": "croatia/split",
+  "name": "スプリト",
+  "town": "split",
+  "pre_trip": true,
+  "local": {
+   "text": "Split",
+   "lang": "hr",
+   "roman": "Split",
+   "src": [
+    {
+     "name": "Wikipedia（日本語）「スプリト」",
+     "url": "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%97%E3%83%AA%E3%83%88",
+     "seen": "2026-12-07"
+    }
+   ]
+  }
+ },
+ "rate": {
+  "text": "クロアチアは2023年1月1日からユーロ。円は 1ユーロ＝173.61円（2026年12月3日の欧州中央銀行の参照レート）で直した。",
+  "src": [
+   {
+    "name": "欧州中央銀行（ユーロの参照レート。2026年12月3日）",
+    "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+    "seen": "2026-12-07"
+   }
+  ],
+  "unit": "ユーロ",
+  "eur_local": 1.0,
+  "eur_jpy": 173.61,
+  "date": "2026-12-03"
+ },
+ "cover": {
+  "catch": [
+   {
+    "text": "「地中海の花」と称えられた街",
+    "type": "型3（「愛称」と称えられる＋呼び名。手本「『ドナウの真珠』と称えられる歴史都市ブダペスト」）",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   {
+    "text": "皇帝の宮殿が、そのまま街になった港町",
+    "type": "型1（短い描写）",
+    "src": [
+     {
+      "name": "Wikipedia「Diocletian's Palace」",
+      "url": "https://en.wikipedia.org/wiki/Diocletian%27s_Palace",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   {
+    "text": "ローマの宮殿にいだかれた街",
+    "type": "型2（決まった動詞＋呼び名の変形）",
+    "src": [
+     {
+      "name": "Wikipedia「Diocletian's Palace」",
+      "url": "https://en.wikipedia.org/wiki/Diocletian%27s_Palace",
+      "seen": "2026-12-07"
+     }
+    ]
+   }
+  ],
+  "photo": {
+   "file": "Aerial view of Split in Croatia (48608603871).jpg",
+   "by": "dronepicr",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Split_in_Croatia_(48608603871).jpg",
+   "alt": "海と赤い屋根の旧市街と、遠くの山が広がるスプリトを空から見たところ",
+   "w": 5306,
+   "src": [
+    {
+     "name": "Wikimedia Commons（ファイルのページ）",
+     "url": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Split_in_Croatia_(48608603871).jpg",
+     "seen": "2026-12-07"
+    }
+   ],
+   "thumbs": {
+    "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Aerial_view_of_Split_in_Croatia_%2848608603871%29.jpg/250px-Aerial_view_of_Split_in_Croatia_%2848608603871%29.jpg",
+    "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Aerial_view_of_Split_in_Croatia_%2848608603871%29.jpg/500px-Aerial_view_of_Split_in_Croatia_%2848608603871%29.jpg",
+    "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Aerial_view_of_Split_in_Croatia_%2848608603871%29.jpg/960px-Aerial_view_of_Split_in_Croatia_%2848608603871%29.jpg"
+   }
+  }
+ },
+ "about": {
+  "cards": [
+   {
+    "key": "palace",
+    "title": "皇帝の宮殿が街になった",
+    "text": "皇帝が305年ごろまでに建てた宮殿に、いまも3,000人が暮らす。7世紀に逃れてきた人びとが住みついたのが街の始まり。",
+    "src": [
+     {
+      "name": "Wikipedia「Diocletian's Palace」",
+      "url": "https://en.wikipedia.org/wiki/Diocletian%27s_Palace",
+      "seen": "2026-12-07"
+     },
+     {
+      "name": "Wikipedia（日本語）「スプリト」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%97%E3%83%AA%E3%83%88",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   {
+    "key": "flower",
+    "title": "「地中海の花」",
+    "text": "日が当たる時間が年に約2,800時間もあり、地元の人は街を「地中海の花」「世界でいちばん美しい街」と呼ぶ。",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   {
+    "key": "sport",
+    "title": "スポーツの街",
+    "text": "有名なスポーツ選手を何人も生んだ街。サッカーのハイドゥクが誇りで、サポーター団体トルツィダは欧州最古（1950年）。",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   }
+  ],
+  "why_src": [
+   {
+    "name": "Wikipedia「Diocletian's Palace」",
+    "url": "https://en.wikipedia.org/wiki/Diocletian%27s_Palace",
+    "seen": "2026-12-07",
+    "words": "皇帝の宮殿・3,000人が暮らす・世界遺産"
+   },
+   {
+    "name": "Wikivoyage「Split」",
+    "url": "https://en.wikivoyage.org/wiki/Split",
+    "seen": "2026-12-07",
+    "words": "Mediterranean flower・2,800 hours of sunlight・Hajduk・Torcida"
+   }
+  ],
+  "areas": [
+   {
+    "key": "palace",
+    "name": "宮殿周辺",
+    "local": {
+     "text": "Dioklecijanova palača",
+     "roman": "Dioklecijanova palaca",
+     "src": [
+      {
+       "name": "Wikipedia「Diocletian's Palace」",
+       "url": "https://en.wikipedia.org/wiki/Diocletian%27s_Palace",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "tone": {
+     "text": "ペリスチルと大聖堂、鐘楼、地下の広間。宮殿の壁の中の道は、店と食堂でにぎわう。",
+     "src": [
+      {
+       "name": "Wikipedia「Diocletian's Palace」",
+       "url": "https://en.wikipedia.org/wiki/Diocletian%27s_Palace",
+       "seen": "2026-12-07"
+      },
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "center": {
+     "lat": 43.508239,
+     "lon": 16.440169,
+     "coord_src": [
+      {
+       "name": "OpenStreetMap「Peristil」",
+       "url": "https://www.openstreetmap.org/way/29704912",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "range": {
+     "polygon": [
+      [
+       43.51,
+       16.438
+      ],
+      [
+       43.51,
+       16.4425
+      ],
+      [
+       43.5065,
+       16.4425
+      ],
+      [
+       43.5065,
+       16.438
+      ]
+     ],
+     "how": "ペリスチル・大聖堂・ユピテル神殿・地下・金の門の外の像の点のまわりを囲んだおおよその範囲",
+     "src": [
+      {
+       "name": "OpenStreetMap「Peristil」",
+       "url": "https://www.openstreetmap.org/way/29704912",
+       "seen": "2026-12-07"
+      },
+      {
+       "name": "OpenStreetMap「Podrumi Dioklecijanove palače」",
+       "url": "https://www.openstreetmap.org/node/8857605118",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "landmarks": [
+     {
+      "name": "ペリスチル",
+      "local": "Peristil",
+      "lat": 43.508239,
+      "lon": 16.440169,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Peristil」",
+        "url": "https://www.openstreetmap.org/way/29704912",
+        "seen": "2026-12-07"
+       }
+      ]
+     },
+     {
+      "name": "大聖堂",
+      "local": "Katedrala svetog Duje",
+      "lat": 43.508047,
+      "lon": 16.440428,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「katedrala svetog Duje」",
+        "url": "https://www.openstreetmap.org/way/272588434",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "went": false,
+    "name_src": [
+     {
+      "name": "Wikipedia「Diocletian's Palace」",
+      "url": "https://en.wikipedia.org/wiki/Diocletian%27s_Palace",
+      "seen": "2026-12-07",
+      "words": "Diocletian's Palace（目印＋周辺。docs/guide-copy.md 5章の2）"
+     }
+    ]
+   },
+   {
+    "key": "varos",
+    "name": "ヴァロシュ周辺",
+    "local": {
+     "text": "Varoš",
+     "roman": "Varos",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "tone": {
+     "text": "宮殿の西の古い地区。農民と漁師の町で、魚市場とリヴァの西の端がある。",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "center": {
+     "lat": 43.509686,
+     "lon": 16.433803,
+     "coord_src": [
+      {
+       "name": "OpenStreetMap「Gradski kotar Varoš」",
+       "url": "https://www.openstreetmap.org/relation/11384047",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "range": {
+     "polygon": [
+      [
+       43.5125,
+       16.43
+      ],
+      [
+       43.5125,
+       16.438
+      ],
+      [
+       43.505,
+       16.438
+      ],
+      [
+       43.505,
+       16.43
+      ]
+     ],
+     "how": "ヴァロシュ・魚市場・フェラルの点のまわりを囲んだおおよその範囲",
+     "src": [
+      {
+       "name": "OpenStreetMap「Gradski kotar Varoš」",
+       "url": "https://www.openstreetmap.org/relation/11384047",
+       "seen": "2026-12-07"
+      },
+      {
+       "name": "OpenStreetMap「Ribarnica」",
+       "url": "https://www.openstreetmap.org/way/122773766",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "landmarks": [
+     {
+      "name": "ヴァロシュ",
+      "local": "Varoš",
+      "lat": 43.509686,
+      "lon": 16.433803,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Gradski kotar Varoš」",
+        "url": "https://www.openstreetmap.org/relation/11384047",
+        "seen": "2026-12-07"
+       }
+      ]
+     },
+     {
+      "name": "魚市場",
+      "local": "Peškarija",
+      "lat": 43.509113,
+      "lon": 16.437403,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Ribarnica」",
+        "url": "https://www.openstreetmap.org/way/122773766",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "went": false,
+    "name_src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07",
+      "words": "Varoš（街の最も古い地区のひとつ。目印＋周辺）"
+     }
+    ]
+   },
+   {
+    "key": "marjan",
+    "name": "マリヤン丘周辺",
+    "local": {
+     "text": "Marjan",
+     "roman": "Marjan",
+     "src": [
+      {
+       "name": "Wikipedia「Marjan, Split」",
+       "url": "https://en.wikipedia.org/wiki/Marjan,_Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "tone": {
+     "text": "街の西の松の丘と、南の浜。メシュトロヴィッチ美術館とスシュティパン公園がある。",
+     "src": [
+      {
+       "name": "Wikipedia「Marjan, Split」",
+       "url": "https://en.wikipedia.org/wiki/Marjan,_Split",
+       "seen": "2026-12-07"
+      },
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "center": {
+     "lat": 43.508556,
+     "lon": 16.409304,
+     "coord_src": [
+      {
+       "name": "OpenStreetMap「Park-šuma Marjan」",
+       "url": "https://www.openstreetmap.org/relation/9342886",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "range": {
+     "polygon": [
+      [
+       43.512,
+       16.407
+      ],
+      [
+       43.512,
+       16.43
+      ],
+      [
+       43.499,
+       16.43
+      ],
+      [
+       43.499,
+       16.407
+      ]
+     ],
+     "how": "マリヤン丘・メシュトロヴィッチ美術館・アドリアティクの点のまわりを囲んだおおよその範囲",
+     "src": [
+      {
+       "name": "OpenStreetMap「Park-šuma Marjan」",
+       "url": "https://www.openstreetmap.org/relation/9342886",
+       "seen": "2026-12-07"
+      },
+      {
+       "name": "OpenStreetMap「Galerija Meštrović」",
+       "url": "https://www.openstreetmap.org/way/84629308",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "landmarks": [
+     {
+      "name": "マリヤン丘",
+      "local": "Marjan",
+      "lat": 43.508556,
+      "lon": 16.409304,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Park-šuma Marjan」",
+        "url": "https://www.openstreetmap.org/relation/9342886",
+        "seen": "2026-12-07"
+       }
+      ]
+     },
+     {
+      "name": "メシュトロヴィッチ美術館",
+      "local": "Galerija Meštrović",
+      "lat": 43.504917,
+      "lon": 16.41794,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Galerija Meštrović」",
+        "url": "https://www.openstreetmap.org/way/84629308",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "went": false,
+    "name_src": [
+     {
+      "name": "Wikipedia「Marjan, Split」",
+      "url": "https://en.wikipedia.org/wiki/Marjan,_Split",
+      "seen": "2026-12-07",
+      "words": "Marjan（街の西の丘。目印＋周辺）"
+     }
+    ]
+   }
+  ]
+ },
+ "todo": [
+  {
+   "key": "palace",
+   "town": "split",
+   "title": "宮殿の中を歩いて街の始まりに触れたい！",
+   "head": "ローマ皇帝の宮殿が、そのまま街になった",
+   "points": {
+    "what": [
+     {
+      "text": "ディオクレティアヌス宮殿の中を歩き、ペリスチル・大聖堂・ユピテル神殿・地下を見る。",
+      "src": [
+       {
+        "name": "Wikipedia「Diocletian's Palace」",
+        "url": "https://en.wikipedia.org/wiki/Diocletian%27s_Palace",
+        "seen": "2026-12-07"
+       },
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "紀元305年ごろまでに建てた、皇帝の隠居の宮殿。ほとんどの部分が残り、ローマの宮殿としては世界でも最もよく残るとされる。",
+      "src": [
+       {
+        "name": "Wikipedia「Diocletian's Palace」",
+        "url": "https://en.wikipedia.org/wiki/Diocletian%27s_Palace",
+        "seen": "2026-12-07"
+       },
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     },
+     {
+      "text": "7世紀にサロナがアヴァール人とスラヴ人に攻められ、逃げた人びとが宮殿に住みついたのが、街の始まりだった。",
+      "src": [
+       {
+        "name": "Wikipedia（日本語）「スプリト」",
+        "url": "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%97%E3%83%AA%E3%83%88",
+        "seen": "2026-12-07"
+       },
+       {
+        "name": "Wikipedia「Cathedral of Saint Domnius」",
+        "url": "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Domnius",
+        "seen": "2026-12-07"
+       }
+      ]
+     },
+     {
+      "text": "いまも宮殿の中に3,000人が暮らし、店や食堂が入っている。",
+      "src": [
+       {
+        "name": "Wikipedia「Diocletian's Palace」",
+        "url": "https://en.wikipedia.org/wiki/Diocletian%27s_Palace",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "宮殿の中は歩いて回る。西の門を出るとピャツァ、南の海側にリヴァがある。",
+      "src": [
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "time": [
+     {
+      "text": "地下の広間は、案内人を頼むのがすすめられている。",
+      "src": [
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "money": [
+     {
+      "text": "地下の入場は10ユーロ（約1,740円。2026年9月の更新）。",
+      "src": [
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "tips": [
+     {
+      "text": "旧市街で水着や上半身はだかで歩くのは禁止。市の係員がその場で150ユーロの罰金を出す。",
+      "src": [
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Diocletian's Palace」",
+     "url": "https://en.wikipedia.org/wiki/Diocletian%27s_Palace",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "Wikivoyage「Split」",
+     "url": "https://en.wikivoyage.org/wiki/Split",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "Wikipedia（日本語）「スプリト」",
+     "url": "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%97%E3%83%AA%E3%83%88",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "Wikipedia「Cathedral of Saint Domnius」",
+     "url": "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Domnius",
+     "seen": "2026-12-07"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "palace",
+     "peristil",
+     "cathedral",
+     "jupiter",
+     "cellars",
+     "gregory"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "bell",
+   "town": "split",
+   "title": "鐘楼の上から、屋根と海を見渡したい！",
+   "head": "聖ドゥイエの鐘楼からスプリトの全景",
+   "points": {
+    "what": [
+     {
+      "text": "大聖堂の鐘楼に登って、スプリトの街と島、マリヤン丘を見渡す。",
+      "src": [
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "鐘楼は12世紀のもので、大聖堂の守護聖人の名がついている。",
+      "src": [
+       {
+        "name": "Wikipedia「Cathedral of Saint Domnius」",
+        "url": "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Domnius",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "how": [],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "登りは高い所が苦手な人にはきつい。上の眺めはすばらしいと書かれている。",
+      "src": [
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikivoyage「Split」",
+     "url": "https://en.wikivoyage.org/wiki/Split",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "Wikipedia「Cathedral of Saint Domnius」",
+     "url": "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Domnius",
+     "seen": "2026-12-07"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "bell",
+     "cathedral"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "marjan",
+   "town": "split",
+   "title": "マリヤン丘で松の森を歩いて街を見下ろしたい！",
+   "head": "街のすぐ西の、松の森の丘",
+   "points": {
+    "what": [
+     {
+      "text": "マリヤン丘を歩き、てっぺんのテレグリンから、スプリトの街と島を見る。",
+      "src": [
+       {
+        "name": "Wikipedia「Marjan, Split」",
+        "url": "https://en.wikipedia.org/wiki/Marjan,_Split",
+        "seen": "2026-12-07"
+       },
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "高さ178m。松の森に覆われ、街と海に囲まれた不思議な丘。3世紀から市民の公園だった。",
+      "src": [
+       {
+        "name": "Wikipedia「Marjan, Split」",
+        "url": "https://en.wikipedia.org/wiki/Marjan,_Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "リヴァの西の端から丘へ歩いて上がれる。麓の北の入口に自転車の貸し出しがある（Wikivoyage。値段は2012年のものなので書かない）。",
+      "src": [
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "丘の東に聖ニコラ教会（13世紀の初め）、南の道を2.5km行くと聖ヨハネ（聖イェロニム）教会（15世紀）がある。",
+      "src": [
+       {
+        "name": "Wikipedia「Marjan, Split」",
+        "url": "https://en.wikipedia.org/wiki/Marjan,_Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Marjan, Split」",
+     "url": "https://en.wikipedia.org/wiki/Marjan,_Split",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "Wikivoyage「Split」",
+     "url": "https://en.wikivoyage.org/wiki/Split",
+     "seen": "2026-12-07"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "marjan",
+     "varos",
+     "mestrovic"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "advent",
+   "town": "split",
+   "title": "アドベントのリヴァで冬の街を楽しみたい！",
+   "head": "11月27日から1月6日まで、海ぞいと広場が会場",
+   "points": {
+    "what": [
+     {
+      "text": "クリスマスの前の「アドベント」の催しを、リヴァとプロクラティヴェで楽しむ。",
+      "src": [
+       {
+        "name": "Croatia Week「Split Christmas market 2026」（2026年10月28日の記事）",
+        "url": "https://www.croatiaweek.com/split-christmas-market-2026/",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "2026年は2026年11月27日から2027年1月6日まで。主な会場はリヴァとプロクラティヴェで、ジャルディンにスケートリンクが戻ってくる。",
+      "src": [
+       {
+        "name": "Croatia Week「Split Christmas market 2026」（2026年10月28日の記事）",
+        "url": "https://www.croatiaweek.com/split-christmas-market-2026/",
+        "seen": "2026-12-07"
+       }
+      ]
+     },
+     {
+      "text": "プロクラティヴェの前に、球形のドームの中のキリスト降誕の飾りがある。新しく大観覧車とメリーゴーラウンドもできる。",
+      "src": [
+       {
+        "name": "Croatia Week「Split Christmas market 2026」（2026年10月28日の記事）",
+        "url": "https://www.croatiaweek.com/split-christmas-market-2026/",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "土曜日に、子ども向けの「アドベントのろうそく」の点灯がある（11月28日から）。ピャツァでは12月24日にネノ・ベランのコンサート、ペシュカリヤ（魚市場）では同じ日に塩だらの仕込みの催し。",
+      "src": [
+       {
+        "name": "Croatia Week「Split Christmas market 2026」（2026年10月28日の記事）",
+        "url": "https://www.croatiaweek.com/split-christmas-market-2026/",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "time": [
+     {
+      "text": "12月30日にリヴァでディノ・メルリンのコンサート、大みそかは昼の催しと夜の海ぞいのコンサート。",
+      "src": [
+       {
+        "name": "Croatia Week「Split Christmas market 2026」（2026年10月28日の記事）",
+        "url": "https://www.croatiaweek.com/split-christmas-market-2026/",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "money": [],
+    "tips": [
+     {
+      "text": "各日の時刻と、12月12〜19日に何があるかの細かい予定は、出どころの記事に載っていない。着いたら観光案内所（TIC リヴァ）で確かめる。",
+      "src": [
+       {
+        "name": "Croatia Week「Split Christmas market 2026」（2026年10月28日の記事）",
+        "url": "https://www.croatiaweek.com/split-christmas-market-2026/",
+        "seen": "2026-12-07"
+       },
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Croatia Week「Split Christmas market 2026」（2026年10月28日の記事）",
+     "url": "https://www.croatiaweek.com/split-christmas-market-2026/",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "Wikivoyage「Split」",
+     "url": "https://en.wikivoyage.org/wiki/Split",
+     "seen": "2026-12-07"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "riva",
+     "pjaca",
+     "peskarija"
+    ],
+    "eat": [
+     "bakalar"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "salona",
+   "town": "split",
+   "title": "サロナ遺跡で、ローマの首都の跡を歩きたい！",
+   "head": "バスで10〜20分の、巨大な遺跡公園",
+   "points": {
+    "what": [
+     {
+      "text": "ソリンのサロナ遺跡で、円形闘技場や聖堂の跡を歩く。",
+      "src": [
+       {
+        "name": "Wikipedia「Salona」",
+        "url": "https://en.wikipedia.org/wiki/Salona",
+        "seen": "2026-12-07"
+       },
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "ダルマチア属州の首都で、後期ローマ帝国でも指折りの大きな都市（約6万人）。皇帝ディオクレティアヌスの生まれ故郷とされる。",
+      "src": [
+       {
+        "name": "Wikipedia「Salona」",
+        "url": "https://en.wikipedia.org/wiki/Salona",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "スプリトからバスで10〜20分。出土品は、スプリトの考古学博物館にも多い。",
+      "src": [
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "冬の開く時間と入場料は、出どころでは確かめられなかった。行く前に確かめる。",
+      "src": [
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Salona」",
+     "url": "https://en.wikipedia.org/wiki/Salona",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "Wikivoyage「Split」",
+     "url": "https://en.wikivoyage.org/wiki/Split",
+     "seen": "2026-12-07"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "salona",
+     "museum"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "klis",
+   "town": "split",
+   "title": "クリス要塞から、街と海を見渡したい！",
+   "head": "岩の上の要塞。冬も毎日開いている",
+   "points": {
+    "what": [
+     {
+      "text": "スプリトの北東のクリス要塞に登り、スプリト・サロナ・島々を見渡す。",
+      "src": [
+       {
+        "name": "Wikipedia「Klis Fortress」",
+        "url": "https://en.wikipedia.org/wiki/Klis_Fortress",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "9世紀の中ごろにクロアチアの公が居城にして以来、何人もの王の城になった。16世紀には、ペタル・クルジッチがオスマン帝国の攻めを四半世紀以上防いだ。",
+      "src": [
+       {
+        "name": "Wikipedia「Klis Fortress」",
+        "url": "https://en.wikipedia.org/wiki/Klis_Fortress",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "スプリトの北東、パスの上の標高360mの岩の上。",
+      "src": [
+       {
+        "name": "Wikipedia「Klis Fortress」",
+        "url": "https://en.wikipedia.org/wiki/Klis_Fortress",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "time": [
+     {
+      "text": "毎日9時から17時（要塞の公式サイト、2026年11月16日の頁）。冬だけの別の時間は載っていない。",
+      "src": [
+       {
+        "name": "Tvrđava Klis（要塞の公式サイト「Posjetite nas」。2026年11月16日の頁）",
+        "url": "https://www.tvrdavaklis.com/posjetite-nas/",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "money": [
+     {
+      "text": "大人12ユーロ（約2,080円）、15歳までの子どもは4ユーロ。",
+      "src": [
+       {
+        "name": "Tvrđava Klis（要塞の公式サイト「Posjetite nas」。2026年11月16日の頁）",
+        "url": "https://www.tvrdavaklis.com/posjetite-nas/",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "tips": [],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Klis Fortress」",
+     "url": "https://en.wikipedia.org/wiki/Klis_Fortress",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "Tvrđava Klis（要塞の公式サイト「Posjetite nas」。2026年11月16日の頁）",
+     "url": "https://www.tvrdavaklis.com/posjetite-nas/",
+     "seen": "2026-12-07"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "klis"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "krka",
+   "town": "split",
+   "title": "冬のクルカの滝を、ほとんど貸し切りで見たい！",
+   "head": "11〜3月は入場料が安い",
+   "points": {
+    "what": [
+     {
+      "text": "クルカ国立公園のスクラディンスキ・ブクの滝を見る。",
+      "src": [
+       {
+        "name": "Wikipedia「Krka National Park」",
+        "url": "https://en.wikipedia.org/wiki/Krka_National_Park",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "長さ400m・幅100mの中に17の滝が続く。",
+      "src": [
+       {
+        "name": "Wikipedia「Krka National Park」",
+        "url": "https://en.wikipedia.org/wiki/Krka_National_Park",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "スクラディン村から滝へ渡る船は4〜10月（天気しだいで3〜11月）の運航なので、冬は船が無い。冬に行く人は、ほかの入口から歩くことになる。",
+      "src": [
+       {
+        "name": "Wikivoyage「Krka National Park」",
+        "url": "https://en.wikivoyage.org/wiki/Krka_National_Park",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [
+     {
+      "text": "1・2・3・11・12月は、大人7ユーロ（約1,220円）、子ども4ユーロ（2026年の入場料の表）。",
+      "src": [
+       {
+        "name": "NP Krka の入場料の表（2026年・英語版 PDF）",
+        "url": "https://www.npkrka.hr/wp-content/uploads/CJENIK-2026-ENG.pdf",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "tips": [
+     {
+      "text": "10月1日から5月31日は、滝のそばで泳げない。スプリトからの行きかたと冬の入口の時間は、確かめられなかった。",
+      "src": [
+       {
+        "name": "Wikivoyage「Krka National Park」",
+        "url": "https://en.wikivoyage.org/wiki/Krka_National_Park",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Krka National Park」",
+     "url": "https://en.wikipedia.org/wiki/Krka_National_Park",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "Wikivoyage「Krka National Park」",
+     "url": "https://en.wikivoyage.org/wiki/Krka_National_Park",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "NP Krka の入場料の表（2026年・英語版 PDF）",
+     "url": "https://www.npkrka.hr/wp-content/uploads/CJENIK-2026-ENG.pdf",
+     "seen": "2026-12-07"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "krka"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "seafood",
+   "town": "split",
+   "title": "アドリア海の魚介のシチューと黒いリゾットを食べたい！",
+   "head": "ブロデットとコウイカのリゾット",
+   "points": {
+    "what": [
+     {
+      "text": "ダルマチアの魚のシチュー（ブロデット）や、黒いリゾット、小イワシの素揚げなどを食べる。",
+      "src": [
+       {
+        "name": "Wikipedia「Croatian cuisine」",
+        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+        "seen": "2026-12-07"
+       },
+       {
+        "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+        "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "イタリアの影響が強いクロアチアの海ぞいでは、白いスカンピや黒いイカのリゾットが、クロアチア人みんなに愛される料理と書かれている。",
+      "src": [
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     },
+     {
+      "text": "ブロデットは、ドゥブロヴニクとダルマチアの魚のシチュー。数種類の魚で作るのがよいとされる。",
+      "src": [
+       {
+        "name": "Wikipedia「Croatian cuisine」",
+        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "2024年の案内に、イクラ（ブロデットとコウイカのリゾット）・ゾイ（魚介のブロデット）・フェラル（小イワシの素揚げ）が載る。",
+      "src": [
+       {
+        "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+        "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "案内は、夜の8時を過ぎて食べるなら予約するようすすめている。値段は載っていない。",
+      "src": [
+       {
+        "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+        "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Croatian cuisine」",
+     "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+     "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "Wikivoyage「Split」",
+     "url": "https://en.wikivoyage.org/wiki/Split",
+     "seen": "2026-12-07"
+    }
+   ],
+   "went": false,
+   "links": {
+    "eat": [
+     "brudet",
+     "crni-rizot",
+     "gavuni",
+     "lignje"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  }
+ ],
+ "see": [
+  {
+   "key": "palace",
+   "town": "split",
+   "name": "ディオクレティアヌス宮殿",
+   "local": {
+    "text": "Dioklecijanova palača",
+    "roman": "Dioklecijanova palaca",
+    "src": [
+     {
+      "name": "Wikipedia「Diocletian's Palace」",
+      "url": "https://en.wikipedia.org/wiki/Diocletian%27s_Palace",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "ローマ皇帝ディオクレティアヌスが、引退して住むために3世紀の終わりに建てた宮殿と要塞。広さの半分は皇帝の住まい、残りは軍の宿舎だった。いまは旧市街の半分ほどを占め、3,000人が暮らし、店・カフェ・バー・レストランが入っている。1979年に世界遺産になった。",
+    "src": [
+     {
+      "name": "Wikipedia「Diocletian's Palace」",
+      "url": "https://en.wikipedia.org/wiki/Diocletian%27s_Palace",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.508505,
+   "lon": 16.440249,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Dioklecijanova palača」",
+     "url": "https://www.openstreetmap.org/way/124205148",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [
+    {
+     "label": "ひとこと",
+     "text": "歩くだけなら無料。地下は有料で、入る人は多くない（地下の項を見る）",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Diocletian%27s+Palace+Split",
+   "links": {
+    "todo": [
+     "palace"
+    ]
+   },
+   "photo": {
+    "file": "Luftbild vom Diokletianpalast in Split, Kroatien (48608754492).jpg",
+    "by": "dronepicr",
+    "lic": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Luftbild_vom_Diokletianpalast_in_Split,_Kroatien_(48608754492).jpg",
+    "alt": "海ぞいの旧市街の中に残る、ディオクレティアヌス宮殿を空から見たところ",
+    "w": 5339,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Luftbild_vom_Diokletianpalast_in_Split,_Kroatien_(48608754492).jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Luftbild_vom_Diokletianpalast_in_Split%2C_Kroatien_%2848608754492%29.jpg/250px-Luftbild_vom_Diokletianpalast_in_Split%2C_Kroatien_%2848608754492%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Luftbild_vom_Diokletianpalast_in_Split%2C_Kroatien_%2848608754492%29.jpg/500px-Luftbild_vom_Diokletianpalast_in_Split%2C_Kroatien_%2848608754492%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Luftbild_vom_Diokletianpalast_in_Split%2C_Kroatien_%2848608754492%29.jpg/960px-Luftbild_vom_Diokletianpalast_in_Split%2C_Kroatien_%2848608754492%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "peristil",
+   "town": "split",
+   "name": "ペリスチル（宮殿の中央広場）",
+   "local": {
+    "text": "Peristil",
+    "roman": "Peristil",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "ディオクレティアヌス宮殿の中央の広場。ローマ時代の建物がよく残っている。エジプトから運ばれたスフィンクスの1体がここにある。",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.508239,
+   "lon": 16.440169,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Peristil」",
+     "url": "https://www.openstreetmap.org/way/29704912",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Peristil+Split",
+   "links": {
+    "todo": [
+     "palace"
+    ]
+   },
+   "photo": {
+    "file": "Peristyle of Diocletian's Palace - Split - 51387487617.jpg",
+    "by": "TimeTravelRome",
+    "lic": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Peristyle_of_Diocletian%27s_Palace_-_Split_-_51387487617.jpg",
+    "alt": "石の柱が並ぶ、宮殿の中央広場のペリスチル",
+    "w": 4032,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Peristyle_of_Diocletian%27s_Palace_-_Split_-_51387487617.jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Peristyle_of_Diocletian%27s_Palace_-_Split_-_51387487617.jpg/250px-Peristyle_of_Diocletian%27s_Palace_-_Split_-_51387487617.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Peristyle_of_Diocletian%27s_Palace_-_Split_-_51387487617.jpg/500px-Peristyle_of_Diocletian%27s_Palace_-_Split_-_51387487617.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Peristyle_of_Diocletian%27s_Palace_-_Split_-_51387487617.jpg/960px-Peristyle_of_Diocletian%27s_Palace_-_Split_-_51387487617.jpg"
+    }
+   }
+  },
+  {
+   "key": "cathedral",
+   "town": "split",
+   "name": "大聖堂（聖ドゥイエ大聖堂）",
+   "local": {
+    "text": "Katedrala svetog Duje",
+    "roman": "Katedrala svetog Duje",
+    "src": [
+     {
+      "name": "Wikipedia「Cathedral of Saint Domnius」",
+      "url": "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Domnius",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "紀元305年に皇帝ディオクレティアヌスの霊廟として建てた八角形の建物が、7世紀にキリスト教の大聖堂になった。もとの形のまま使われている大聖堂としては世界で最も古いとされる。",
+    "src": [
+     {
+      "name": "Wikipedia「Cathedral of Saint Domnius」",
+      "url": "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Domnius",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.508047,
+   "lon": 16.440428,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「katedrala svetog Duje」",
+     "url": "https://www.openstreetmap.org/way/272588434",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [
+    {
+     "label": "ひとこと",
+     "text": "聖ドゥイエ（ドムニウス）は、街の守護聖人。サロナの初代の司教で、304年に首をはねられた",
+     "src": [
+      {
+       "name": "Wikipedia「Cathedral of Saint Domnius」",
+       "url": "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Domnius",
+       "seen": "2026-12-07"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Cathedral+of+Saint+Domnius+Split",
+   "links": {
+    "todo": [
+     "palace",
+     "bell"
+    ]
+   },
+   "photo": {
+    "file": "Split BW 2024-10-02 13-14-50 (cropped).jpg",
+    "by": "Berthold Werner",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Split_BW_2024-10-02_13-14-50_(cropped).jpg",
+    "alt": "八角形の大聖堂の外観",
+    "w": 3496,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Split_BW_2024-10-02_13-14-50_(cropped).jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Split_BW_2024-10-02_13-14-50_%28cropped%29.jpg/250px-Split_BW_2024-10-02_13-14-50_%28cropped%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Split_BW_2024-10-02_13-14-50_%28cropped%29.jpg/500px-Split_BW_2024-10-02_13-14-50_%28cropped%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Split_BW_2024-10-02_13-14-50_%28cropped%29.jpg/960px-Split_BW_2024-10-02_13-14-50_%28cropped%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "bell",
+   "town": "split",
+   "name": "聖ドゥイエの鐘楼",
+   "local": {
+    "text": "Zvonik svetog Duje",
+    "roman": "Zvonik svetog Duje",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "大聖堂に付いた12世紀の鐘楼。上からスプリトの街・近くの島・マリヤン丘が見渡せる。高い所が苦手な人にはきつい。",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     },
+     {
+      "name": "Wikipedia「Cathedral of Saint Domnius」",
+      "url": "https://en.wikipedia.org/wiki/Cathedral_of_Saint_Domnius",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.508094,
+   "lon": 16.440268,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Zvonik svetog Duje」",
+     "url": "https://www.openstreetmap.org/way/164792284",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Zvonik+svetog+Duje+Split",
+   "links": {
+    "todo": [
+     "bell"
+    ]
+   },
+   "photo": {
+    "file": "Bell tower Saint Dominus - Split.jpg",
+    "by": "Shawabunga",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bell_tower_Saint_Dominus_-_Split.jpg",
+    "alt": "宮殿の上にそびえる、聖ドゥイエの鐘楼",
+    "w": 1836,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Bell_tower_Saint_Dominus_-_Split.jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Bell_tower_Saint_Dominus_-_Split.jpg/250px-Bell_tower_Saint_Dominus_-_Split.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Bell_tower_Saint_Dominus_-_Split.jpg/500px-Bell_tower_Saint_Dominus_-_Split.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Bell_tower_Saint_Dominus_-_Split.jpg/960px-Bell_tower_Saint_Dominus_-_Split.jpg"
+    }
+   }
+  },
+  {
+   "key": "jupiter",
+   "town": "split",
+   "name": "ユピテル神殿（洗礼堂）",
+   "local": {
+    "text": "Jupiterov hram",
+    "roman": "Jupiterov hram",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "宮殿の中のローマ時代の神殿。のちに聖ヨハネの洗礼堂になった。前にスフィンクスがもう1体ある。",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.508315,
+   "lon": 16.439588,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Jupiterov hram」",
+     "url": "https://www.openstreetmap.org/way/124199046",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Jupiterov+hram+Split",
+   "links": {
+    "todo": [
+     "palace"
+    ]
+   },
+   "photo": {
+    "file": "Croatia-01189 - Temple of Jupiter (9548525017).jpg",
+    "by": "Dennis G. Jarvis",
+    "lic": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Croatia-01189_-_Temple_of_Jupiter_(9548525017).jpg",
+    "alt": "宮殿の中に残る、ローマ時代のユピテル神殿",
+    "w": 4000,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Croatia-01189_-_Temple_of_Jupiter_(9548525017).jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Croatia-01189_-_Temple_of_Jupiter_%289548525017%29.jpg/250px-Croatia-01189_-_Temple_of_Jupiter_%289548525017%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Croatia-01189_-_Temple_of_Jupiter_%289548525017%29.jpg/500px-Croatia-01189_-_Temple_of_Jupiter_%289548525017%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Croatia-01189_-_Temple_of_Jupiter_%289548525017%29.jpg/960px-Croatia-01189_-_Temple_of_Jupiter_%289548525017%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "cellars",
+   "town": "split",
+   "name": "宮殿の地下（地下大広間）",
+   "local": {
+    "text": "Podrumi Dioklecijanove palače",
+    "roman": "Podrumi Dioklecijanove palace",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "宮殿の土台にあたる地下の広間。とても状態よく残っていて、いまは博物館として入れる。ドラマ『ゲーム・オブ・スローンズ』の撮影地の1つ。案内人を頼むのがすすめられている（案内がないと、ほとんど空っぽの広間を歩くだけ）。",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.507579,
+   "lon": 16.439785,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Podrumi Dioklecijanove palače」",
+     "url": "https://www.openstreetmap.org/node/8857605118",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [
+    {
+     "label": "入場",
+     "text": "10ユーロ（約1,740円。2026年9月の更新）",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Podrumi+Dioklecijanove+pala%C4%8De+Split",
+   "links": {
+    "todo": [
+     "palace"
+    ]
+   },
+   "photo": {
+    "file": "Basement hall of Diocletian's Palace in Split, Croatia (48693346843).jpg",
+    "by": "dronepicr",
+    "lic": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Basement_hall_of_Diocletian%27s_Palace_in_Split,_Croatia_(48693346843).jpg",
+    "alt": "石のアーチが並ぶ、宮殿の地下の広間",
+    "w": 6072,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Basement_hall_of_Diocletian%27s_Palace_in_Split,_Croatia_(48693346843).jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Basement_hall_of_Diocletian%27s_Palace_in_Split%2C_Croatia_%2848693346843%29.jpg/250px-Basement_hall_of_Diocletian%27s_Palace_in_Split%2C_Croatia_%2848693346843%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Basement_hall_of_Diocletian%27s_Palace_in_Split%2C_Croatia_%2848693346843%29.jpg/500px-Basement_hall_of_Diocletian%27s_Palace_in_Split%2C_Croatia_%2848693346843%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Basement_hall_of_Diocletian%27s_Palace_in_Split%2C_Croatia_%2848693346843%29.jpg/960px-Basement_hall_of_Diocletian%27s_Palace_in_Split%2C_Croatia_%2848693346843%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "gregory",
+   "town": "split",
+   "name": "グルグ・ニンスキの像",
+   "local": {
+    "text": "Grgur Ninski",
+    "roman": "Grgur Ninski",
+    "src": [
+     {
+      "name": "Wikipedia「Gregory of Nin」",
+      "url": "https://en.wikipedia.org/wiki/Gregory_of_Nin",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "高さ8.5mの司教の像。彫刻家イヴァン・メシュトロヴィッチの作品。足の親指をなでると願いがかなうと言われ、親指だけがすり減ってぴかぴかになっている。1929年にペリスチルに建て、いまは金の門の外にある。",
+    "src": [
+     {
+      "name": "Wikipedia「Gregory of Nin」",
+      "url": "https://en.wikipedia.org/wiki/Gregory_of_Nin",
+      "seen": "2026-12-07"
+     },
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.509432,
+   "lon": 16.440794,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Grgur Ninski」",
+     "url": "https://www.openstreetmap.org/node/4221604987",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Grgur+Ninski+Split",
+   "links": {
+    "todo": [
+     "palace"
+    ]
+   },
+   "photo": {
+    "file": "Gregory of Nin statue in Split, Croatia (48693918937).jpg",
+    "by": "dronepicr",
+    "lic": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gregory_of_Nin_statue_in_Split,_Croatia_(48693918937).jpg",
+    "alt": "宮殿の外に立つ、グルグ・ニンスキの大きな像",
+    "w": 3749,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Gregory_of_Nin_statue_in_Split,_Croatia_(48693918937).jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Gregory_of_Nin_statue_in_Split%2C_Croatia_%2848693918937%29.jpg/250px-Gregory_of_Nin_statue_in_Split%2C_Croatia_%2848693918937%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Gregory_of_Nin_statue_in_Split%2C_Croatia_%2848693918937%29.jpg/500px-Gregory_of_Nin_statue_in_Split%2C_Croatia_%2848693918937%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Gregory_of_Nin_statue_in_Split%2C_Croatia_%2848693918937%29.jpg/960px-Gregory_of_Nin_statue_in_Split%2C_Croatia_%2848693918937%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "pjaca",
+   "town": "split",
+   "name": "ピャツァ（人民広場）",
+   "local": {
+    "text": "Narodni trg (Pjaca)",
+    "roman": "Narodni trg (Pjaca)",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "宮殿の西の門を出てすぐの広場で、地元では「ピャツァ」と呼ぶ。まわりにカフェが並ぶ。2026年のアドベントでは、クリスマスイブにここでコンサートがある。",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     },
+     {
+      "name": "Croatia Week「Split Christmas market 2026」（2026年10月28日の記事）",
+      "url": "https://www.croatiaweek.com/split-christmas-market-2026/",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.508915,
+   "lon": 16.438766,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Narodni trg」",
+     "url": "https://www.openstreetmap.org/way/142921052",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Narodni+trg+Split",
+   "links": {
+    "todo": [
+     "advent"
+    ]
+   },
+   "photo": {
+    "file": "Narodni Trg (Pjaca) Split.jpg",
+    "by": "Liilia Moroz",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Narodni_Trg_(Pjaca)_Split.jpg",
+    "alt": "建物に囲まれた、宮殿の西の広場のピャツァ",
+    "w": 3640,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Narodni_Trg_(Pjaca)_Split.jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Narodni_Trg_%28Pjaca%29_Split.jpg/250px-Narodni_Trg_%28Pjaca%29_Split.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Narodni_Trg_%28Pjaca%29_Split.jpg/500px-Narodni_Trg_%28Pjaca%29_Split.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Narodni_Trg_%28Pjaca%29_Split.jpg/960px-Narodni_Trg_%28Pjaca%29_Split.jpg"
+    }
+   }
+  },
+  {
+   "key": "riva",
+   "town": "split",
+   "name": "リヴァ（海ぞいの遊歩道）",
+   "local": {
+    "text": "Riva",
+    "roman": "Riva",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "スプリトのいちばんの遊歩道。外のカフェが並ぶ。2007年に新しい姿になった。2026年のアドベントは、ここが主な会場のひとつ。",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     },
+     {
+      "name": "Croatia Week「Split Christmas market 2026」（2026年10月28日の記事）",
+      "url": "https://www.croatiaweek.com/split-christmas-market-2026/",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.507797,
+   "lon": 16.438172,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Obala hrvatskog narodnog preporoda」",
+     "url": "https://www.openstreetmap.org/relation/10034116",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Riva+Split",
+   "links": {
+    "todo": [
+     "advent"
+    ]
+   },
+   "photo": {
+    "file": "Promenade, Split (P1080864).jpg",
+    "by": "Matti Blume",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Promenade,_Split_(P1080864).jpg",
+    "alt": "海ぞいの石の遊歩道、リヴァ",
+    "w": 3835,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Promenade,_Split_(P1080864).jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Promenade%2C_Split_%28P1080864%29.jpg/250px-Promenade%2C_Split_%28P1080864%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Promenade%2C_Split_%28P1080864%29.jpg/500px-Promenade%2C_Split_%28P1080864%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Promenade%2C_Split_%28P1080864%29.jpg/960px-Promenade%2C_Split_%28P1080864%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "marjan",
+   "town": "split",
+   "name": "マリヤン丘",
+   "local": {
+    "text": "Marjan",
+    "roman": "Marjan",
+    "src": [
+     {
+      "name": "Wikipedia「Marjan, Split」",
+      "url": "https://en.wikipedia.org/wiki/Marjan,_Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "街の西の丘。高さ178mで、松の森に覆われ、まわりを街と海に囲まれている。街・島・遠くの山が見渡せる。3世紀から市民の公園で、散歩・ジョギング・自転車・浜辺の場所になっている。",
+    "src": [
+     {
+      "name": "Wikipedia「Marjan, Split」",
+      "url": "https://en.wikipedia.org/wiki/Marjan,_Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.508556,
+   "lon": 16.409304,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Park-šuma Marjan」",
+     "url": "https://www.openstreetmap.org/relation/9342886",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [
+    {
+     "label": "ひとこと",
+     "text": "リヴァの西の噴水から、観光列車が頂上のテレグリンまで上がる（運行の日と時刻は確かめていない）",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Marjan+Park+Split",
+   "links": {
+    "todo": [
+     "marjan"
+    ]
+   },
+   "photo": {
+    "file": "Marjana-Telegrin hill in Split, Croatia (48693913857).jpg",
+    "by": "dronepicr",
+    "lic": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Marjana-Telegrin_hill_in_Split,_Croatia_(48693913857).jpg",
+    "alt": "松の森の丘、マリヤンのテレグリンからの眺め",
+    "w": 6057,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Marjana-Telegrin_hill_in_Split,_Croatia_(48693913857).jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Marjana-Telegrin_hill_in_Split%2C_Croatia_%2848693913857%29.jpg/250px-Marjana-Telegrin_hill_in_Split%2C_Croatia_%2848693913857%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Marjana-Telegrin_hill_in_Split%2C_Croatia_%2848693913857%29.jpg/500px-Marjana-Telegrin_hill_in_Split%2C_Croatia_%2848693913857%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Marjana-Telegrin_hill_in_Split%2C_Croatia_%2848693913857%29.jpg/960px-Marjana-Telegrin_hill_in_Split%2C_Croatia_%2848693913857%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "varos",
+   "town": "split",
+   "name": "ヴァロシュ",
+   "local": {
+    "text": "Varoš",
+    "roman": "Varos",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "街でいちばん古い地区のひとつ。昔は農民と漁師が暮らした。かわいい家と細い道が続く。",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.509686,
+   "lon": 16.433803,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Gradski kotar Varoš」",
+     "url": "https://www.openstreetmap.org/relation/11384047",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Varo%C5%A1+Split",
+   "links": {
+    "todo": [
+     "marjan"
+    ]
+   },
+   "photo": {
+    "file": "Sv. Križ, Varoš, Split.jpg",
+    "by": "Argo Navis",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sv._Kri%C5%BE,_Varo%C5%A1,_Split.jpg",
+    "alt": "細い道に面した、ヴァロシュの教会",
+    "w": 3096,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Sv._Kri%C5%BE,_Varo%C5%A1,_Split.jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Sv._Kri%C5%BE%2C_Varo%C5%A1%2C_Split.jpg/250px-Sv._Kri%C5%BE%2C_Varo%C5%A1%2C_Split.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Sv._Kri%C5%BE%2C_Varo%C5%A1%2C_Split.jpg/500px-Sv._Kri%C5%BE%2C_Varo%C5%A1%2C_Split.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Sv._Kri%C5%BE%2C_Varo%C5%A1%2C_Split.jpg/960px-Sv._Kri%C5%BE%2C_Varo%C5%A1%2C_Split.jpg"
+    }
+   }
+  },
+  {
+   "key": "bacvice",
+   "town": "split",
+   "name": "バチヴィツェ海岸",
+   "local": {
+    "text": "Bačvice",
+    "roman": "Bacvice",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "細かい砂の浅い浜。夏は地元の人でいっぱいになる。小さなボールを落とさないように打ち合う伝統の遊び「ピチギン」の本場。",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.501937,
+   "lon": 16.445978,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Bačvice」",
+     "url": "https://www.openstreetmap.org/relation/17866195",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "バスターミナルから南へ歩き、線路をわたる道を行く（バス12番も来る）",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    {
+     "label": "冬",
+     "text": "冬の水温と、海辺の店が開いているかは確かめていない",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Ba%C4%8Dvice+beach+Split",
+   "photo": {
+    "file": "Bacvice Beach in Split, Croatia (48608741537).jpg",
+    "by": "dronepicr",
+    "lic": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bacvice_Beach_in_Split,_Croatia_(48608741537).jpg",
+    "alt": "バチヴィツェの浜と、まわりの建物",
+    "w": 5464,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Bacvice_Beach_in_Split,_Croatia_(48608741537).jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Bacvice_Beach_in_Split%2C_Croatia_%2848608741537%29.jpg/250px-Bacvice_Beach_in_Split%2C_Croatia_%2848608741537%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Bacvice_Beach_in_Split%2C_Croatia_%2848608741537%29.jpg/500px-Bacvice_Beach_in_Split%2C_Croatia_%2848608741537%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Bacvice_Beach_in_Split%2C_Croatia_%2848608741537%29.jpg/960px-Bacvice_Beach_in_Split%2C_Croatia_%2848608741537%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "mestrovic",
+   "town": "split",
+   "name": "メシュトロヴィッチ美術館",
+   "local": {
+    "text": "Galerija Meštrović",
+    "roman": "Galerija Mestrovic",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "マリヤン丘の南の、彫刻家イヴァン・メシュトロヴィッチの家だった美術館。作品が展示されている。",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     },
+     {
+      "name": "Wikipedia「Marjan, Split」",
+      "url": "https://en.wikipedia.org/wiki/Marjan,_Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.504917,
+   "lon": 16.41794,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Galerija Meštrović」",
+     "url": "https://www.openstreetmap.org/way/84629308",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Galerija+Me%C5%A1trovi%C4%87+Split",
+   "photo": {
+    "file": "Split-Mestrovic-Galerie-01.jpg",
+    "by": "SchiDD",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Split-Mestrovic-Galerie-01.jpg",
+    "alt": "メシュトロヴィッチ美術館の外観",
+    "w": 3264,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Split-Mestrovic-Galerie-01.jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Split-Mestrovic-Galerie-01.jpg/250px-Split-Mestrovic-Galerie-01.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Split-Mestrovic-Galerie-01.jpg/500px-Split-Mestrovic-Galerie-01.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/Split-Mestrovic-Galerie-01.jpg/960px-Split-Mestrovic-Galerie-01.jpg"
+    }
+   }
+  },
+  {
+   "key": "museum",
+   "town": "split",
+   "name": "考古学博物館",
+   "local": {
+    "text": "Arheološki muzej",
+    "roman": "Arheoloski muzej",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "1820年に開いた、クロアチアでいちばん古い博物館。ローマの植民地サロナとナロナの出土品が多い。説明の多くはクロアチア語だけなので、翻訳アプリがあるとよい。",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.515904,
+   "lon": 16.434582,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Arheološki muzej」",
+     "url": "https://www.openstreetmap.org/way/118154598",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Arheolo%C5%A1ki+muzej+Split",
+   "links": {
+    "todo": [
+     "salona"
+    ]
+   },
+   "photo": {
+    "file": "Split Archaeological Museum 02.jpg",
+    "by": "Bernard Gagnon",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Split_Archaeological_Museum_02.jpg",
+    "alt": "考古学博物館の中庭の展示",
+    "w": 2963,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Split_Archaeological_Museum_02.jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Split_Archaeological_Museum_02.jpg/250px-Split_Archaeological_Museum_02.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Split_Archaeological_Museum_02.jpg/500px-Split_Archaeological_Museum_02.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Split_Archaeological_Museum_02.jpg/960px-Split_Archaeological_Museum_02.jpg"
+    }
+   }
+  },
+  {
+   "key": "peskarija",
+   "town": "split",
+   "name": "魚市場（ペシュカリヤ）",
+   "local": {
+    "text": "Peškarija (Ribarnica)",
+    "roman": "Peskarija (Ribarnica)",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "宮殿の西の魚市場（オブロヴァ通り2番）。新鮮な魚が並ぶ。2026年のアドベントでは、クリスマスイブにここで塩だら（バカラル）の仕込みの催しがある。",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     },
+     {
+      "name": "Croatia Week「Split Christmas market 2026」（2026年10月28日の記事）",
+      "url": "https://www.croatiaweek.com/split-christmas-market-2026/",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.509113,
+   "lon": 16.437403,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Ribarnica」",
+     "url": "https://www.openstreetmap.org/way/122773766",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Ribarnica+Split",
+   "links": {
+    "todo": [
+     "advent"
+    ]
+   },
+   "photo": {
+    "file": "Fish market in Split 20250329 01.jpg",
+    "by": "Argo Navis",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Fish_market_in_Split_20250329_01.jpg",
+    "alt": "魚を売る台が並ぶ、スプリトの魚市場",
+    "w": 3000,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Fish_market_in_Split_20250329_01.jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Fish_market_in_Split_20250329_01.jpg/250px-Fish_market_in_Split_20250329_01.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Fish_market_in_Split_20250329_01.jpg/500px-Fish_market_in_Split_20250329_01.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/14/Fish_market_in_Split_20250329_01.jpg/960px-Fish_market_in_Split_20250329_01.jpg"
+    }
+   }
+  },
+  {
+   "key": "poljud",
+   "town": "split",
+   "name": "ポリュド競技場（ハイドゥクの本拠地）",
+   "local": {
+    "text": "Stadion Poljud",
+    "roman": "Stadion Poljud",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "サッカーのクラブ、ハイドゥク・スプリトの本拠地。収容は3万4千人で、バスターミナルから北へ1km。ハイドゥクは国の1部リーグから落ちたことがない。街のあちこちが、クラブの色とマークで塗られている。",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.519541,
+   "lon": 16.431919,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Gradski stadion u Poljudu」",
+     "url": "https://www.openstreetmap.org/way/142675682",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [
+    {
+     "label": "ひとこと",
+     "text": "いちばん安い席の北側は、熱心なサポーター団体トルツィダの席。試合の日程は確かめていない",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Stadion+Poljud+Split",
+   "photo": {
+    "file": "Croatia dreaming Poljud.jpg",
+    "by": "Frane Kapić",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Croatia_dreaming_Poljud.jpg",
+    "alt": "ポリュド競技場の客席",
+    "w": 2871,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Croatia_dreaming_Poljud.jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Croatia_dreaming_Poljud.jpg/250px-Croatia_dreaming_Poljud.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Croatia_dreaming_Poljud.jpg/500px-Croatia_dreaming_Poljud.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Croatia_dreaming_Poljud.jpg/960px-Croatia_dreaming_Poljud.jpg"
+    }
+   }
+  },
+  {
+   "key": "salona",
+   "town": "solin",
+   "name": "サロナ遺跡（ソリン）",
+   "local": {
+    "text": "Salona",
+    "roman": "Salona",
+    "src": [
+     {
+      "name": "Wikipedia「Salona」",
+      "url": "https://en.wikipedia.org/wiki/Salona",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "ローマ時代のダルマチア属州の首都で、スプリトから6kmのソリンにある遺跡。クロアチアでいちばん大きな遺跡公園。人口は6万人（最近の発掘では8万人以上かもしれない）。円形闘技場・劇場・浴場・水道橋・初期キリスト教の聖堂が残る。",
+    "src": [
+     {
+      "name": "Wikipedia「Salona」",
+      "url": "https://en.wikipedia.org/wiki/Salona",
+      "seen": "2026-12-07"
+     },
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.549226,
+   "lon": 16.478544,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Solin」",
+     "url": "https://www.openstreetmap.org/relation/2827005",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "スプリトからバスで10〜20分",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    {
+     "label": "冬",
+     "text": "冬の開く時間と入場料は確かめていない",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Salona+archaeological+site+Solin",
+   "links": {
+    "todo": [
+     "salona"
+    ]
+   },
+   "photo": {
+    "file": "Salona - amphitheatre - panorama.jpg",
+    "by": "Pudelek (Marcin Szala)",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Salona_-_amphitheatre_-_panorama.jpg",
+    "alt": "草の中に円形に残る、サロナの円形闘技場",
+    "w": 4199,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Salona_-_amphitheatre_-_panorama.jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Salona_-_amphitheatre_-_panorama.jpg/250px-Salona_-_amphitheatre_-_panorama.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Salona_-_amphitheatre_-_panorama.jpg/500px-Salona_-_amphitheatre_-_panorama.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Salona_-_amphitheatre_-_panorama.jpg/960px-Salona_-_amphitheatre_-_panorama.jpg"
+    }
+   }
+  },
+  {
+   "key": "klis",
+   "town": "klis",
+   "name": "クリス要塞",
+   "local": {
+    "text": "Tvrđava Klis",
+    "roman": "Tvrdava Klis",
+    "src": [
+     {
+      "name": "Wikipedia「Klis Fortress」",
+      "url": "https://en.wikipedia.org/wiki/Klis_Fortress",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "スプリトの北東、標高360mの岩の上に立つ要塞。2,000年の歴史があり、クロアチアの王の居城だった。16世紀にオスマン帝国と四半世紀以上戦った砦として知られる。スプリトとサロナ、島々が見渡せる。",
+    "src": [
+     {
+      "name": "Wikipedia「Klis Fortress」",
+      "url": "https://en.wikipedia.org/wiki/Klis_Fortress",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.560034,
+   "lon": 16.524327,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Tvrđava Klis」",
+     "url": "https://www.openstreetmap.org/way/128673613",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [
+    {
+     "label": "営業",
+     "text": "毎日9時から17時（冬だけの別の時間は載っていない）",
+     "src": [
+      {
+       "name": "Tvrđava Klis（要塞の公式サイト「Posjetite nas」。2026年11月16日の頁）",
+       "url": "https://www.tvrdavaklis.com/posjetite-nas/",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    {
+     "label": "入場",
+     "text": "大人12ユーロ（約2,080円）、15歳までは4ユーロ",
+     "src": [
+      {
+       "name": "Tvrđava Klis（要塞の公式サイト「Posjetite nas」。2026年11月16日の頁）",
+       "url": "https://www.tvrdavaklis.com/posjetite-nas/",
+       "seen": "2026-12-07"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Klis+Fortress",
+   "links": {
+    "todo": [
+     "klis"
+    ]
+   },
+   "photo": {
+    "file": "Fortress of Klis 06.jpg",
+    "by": "Bernard Gagnon",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Fortress_of_Klis_06.jpg",
+    "alt": "岩の上に立つ、クリス要塞",
+    "w": 4721,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Fortress_of_Klis_06.jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Fortress_of_Klis_06.jpg/250px-Fortress_of_Klis_06.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Fortress_of_Klis_06.jpg/500px-Fortress_of_Klis_06.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Fortress_of_Klis_06.jpg/960px-Fortress_of_Klis_06.jpg"
+    }
+   }
+  },
+  {
+   "key": "trogir",
+   "town": "trogir",
+   "name": "トロギル旧市街",
+   "local": {
+    "text": "Trogir",
+    "roman": "Trogir",
+    "src": [
+     {
+      "name": "Wikipedia「Trogir」",
+      "url": "https://en.wikipedia.org/wiki/Trogir",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "スプリトの西、島にできた古い街。ロマネスクとゴシックの街並みが、アドリア海でも中央ヨーロッパでも最もよく残っているとされる。1997年から世界遺産。聖ロヴロ大聖堂が中心の建物。",
+    "src": [
+     {
+      "name": "Wikipedia「Trogir」",
+      "url": "https://en.wikipedia.org/wiki/Trogir",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.516414,
+   "lon": 16.249716,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Grad Trogir」",
+     "url": "https://www.openstreetmap.org/relation/10479832",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "空港のバス37番で、スプリトから50分ほど（トロギルから空港は10分）",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      },
+      {
+       "name": "Wikivoyage「Trogir」",
+       "url": "https://en.wikivoyage.org/wiki/Trogir",
+       "seen": "2026-12-07"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Trogir+old+town",
+   "photo": {
+    "file": "Trogir Old Town (Croatia).jpg",
+    "by": "Marija19th11",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Trogir_Old_Town_(Croatia).jpg",
+    "alt": "海ぞいに旧市街が広がる、トロギル",
+    "w": 1440,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Trogir_Old_Town_(Croatia).jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Trogir_Old_Town_%28Croatia%29.jpg/250px-Trogir_Old_Town_%28Croatia%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Trogir_Old_Town_%28Croatia%29.jpg/500px-Trogir_Old_Town_%28Croatia%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Trogir_Old_Town_%28Croatia%29.jpg/960px-Trogir_Old_Town_%28Croatia%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "krka",
+   "town": "krka",
+   "name": "クルカ国立公園（スクラディンスキ・ブク）",
+   "local": {
+    "text": "Nacionalni park Krka",
+    "roman": "Nacionalni park Krka",
+    "src": [
+     {
+      "name": "Wikipedia「Krka National Park」",
+      "url": "https://en.wikipedia.org/wiki/Krka_National_Park",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "1985年にできた国立公園。スクラディンスキ・ブクは、長さ400m・幅100mの中に17の滝が続く、公園でも指折りの見どころ。",
+    "src": [
+     {
+      "name": "Wikipedia「Krka National Park」",
+      "url": "https://en.wikipedia.org/wiki/Krka_National_Park",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.805149,
+   "lon": 15.963996,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Skradinski Buk」",
+     "url": "https://www.openstreetmap.org/node/4380753729",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [
+    {
+     "label": "冬の入場",
+     "text": "1・2・3・11・12月は大人7ユーロ（約1,220円）、子どもは4ユーロ（2026年の入場料の表）",
+     "src": [
+      {
+       "name": "NP Krka の入場料の表（2026年・英語版 PDF）",
+       "url": "https://www.npkrka.hr/wp-content/uploads/CJENIK-2026-ENG.pdf",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    {
+     "label": "冬のひとこと",
+     "text": "スクラディン村から滝へ渡る船は4〜10月の運航（天気しだいで3〜11月）で、冬は無い。10月1日から5月31日は泳げない",
+     "src": [
+      {
+       "name": "Wikivoyage「Krka National Park」",
+       "url": "https://en.wikivoyage.org/wiki/Krka_National_Park",
+       "seen": "2026-12-07"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Skradinski+buk+Krka+National+Park",
+   "links": {
+    "todo": [
+     "krka"
+    ]
+   },
+   "photo": {
+    "file": "Skradinski buk waterfall – NP Krka – 2016.jpg",
+    "by": "Skot",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Skradinski_buk_waterfall_%E2%80%93_NP_Krka_%E2%80%93_2016.jpg",
+    "alt": "水がいくつも落ちる、スクラディンスキ・ブクの滝",
+    "w": 4896,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Skradinski_buk_waterfall_%E2%80%93_NP_Krka_%E2%80%93_2016.jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Skradinski_buk_waterfall_%E2%80%93_NP_Krka_%E2%80%93_2016.jpg/250px-Skradinski_buk_waterfall_%E2%80%93_NP_Krka_%E2%80%93_2016.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Skradinski_buk_waterfall_%E2%80%93_NP_Krka_%E2%80%93_2016.jpg/500px-Skradinski_buk_waterfall_%E2%80%93_NP_Krka_%E2%80%93_2016.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Skradinski_buk_waterfall_%E2%80%93_NP_Krka_%E2%80%93_2016.jpg/960px-Skradinski_buk_waterfall_%E2%80%93_NP_Krka_%E2%80%93_2016.jpg"
+    }
+   }
+  },
+  {
+   "key": "hvar",
+   "town": "hvar",
+   "name": "フヴァル島（フヴァル町）",
+   "local": {
+    "text": "Hvar",
+    "roman": "Hvar",
+    "src": [
+     {
+      "name": "Wikipedia「Hvar」",
+      "url": "https://en.wikipedia.org/wiki/Hvar",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "石の城壁・広場・ルネサンスの劇場・聖ステファン大聖堂のある、アドリア海でいちばん人気の町のひとつ。スプリトから船で渡る。",
+    "src": [
+     {
+      "name": "Wikivoyage「Hvar」",
+      "url": "https://en.wikivoyage.org/wiki/Hvar",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.172324,
+   "lon": 16.442175,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Grad Hvar」",
+     "url": "https://www.openstreetmap.org/relation/11102711",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "ヤドロリニヤの高速船641番（スプリト〜フヴァル）。2026年の時刻表と値段表が公式サイトにあるが、冬の便の時刻は確かめていない",
+     "src": [
+      {
+       "name": "Jadrolinija「Split - Hvar」（高速船641便の頁。2026年の時刻表と値段表の案内）",
+       "url": "https://www.jadrolinija.hr/en/travel/split-hvar",
+       "seen": "2026-12-07"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Hvar+town",
+   "photo": {
+    "file": "Hvar-harbour-panorama-1.jpg",
+    "by": "User: Stop_The_Lies",
+    "lic": "PD",
+    "page": "https://commons.wikimedia.org/wiki/File:Hvar-harbour-panorama-1.jpg",
+    "alt": "港に石の町が広がる、フヴァル",
+    "w": 1024,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Hvar-harbour-panorama-1.jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Hvar-harbour-panorama-1.jpg/250px-Hvar-harbour-panorama-1.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Hvar-harbour-panorama-1.jpg/500px-Hvar-harbour-panorama-1.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Hvar-harbour-panorama-1.jpg/960px-Hvar-harbour-panorama-1.jpg"
+    }
+   }
+  },
+  {
+   "key": "brac",
+   "town": "bol",
+   "name": "ブラチ島（ボルの黄金の角）",
+   "local": {
+    "text": "Zlatni rat",
+    "roman": "Zlatni rat",
+    "src": [
+     {
+      "name": "Wikivoyage「Brač」",
+      "url": "https://en.wikivoyage.org/wiki/Bra%C4%8D",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "ダルマチアでいちばん大きな島。ボルの町のそばに、海へ細く突き出す有名な浜「ズラトニ・ラット」がある。島のワインでは「ボルスキ・プラヴァツ」が最も知られる。",
+    "src": [
+     {
+      "name": "Wikivoyage「Brač」",
+      "url": "https://en.wikivoyage.org/wiki/Bra%C4%8D",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 43.25709,
+   "lon": 16.634647,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Zlatni rat」",
+     "url": "https://www.openstreetmap.org/way/299176619",
+     "seen": "2026-12-07"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "スプリトからブラチ島のスペタルまで船で50分",
+     "src": [
+      {
+       "name": "Wikivoyage「Brač」",
+       "url": "https://en.wikivoyage.org/wiki/Bra%C4%8D",
+       "seen": "2026-12-07"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Zlatni+rat+Bol",
+   "photo": {
+    "file": "Zlatni rat beach twist - Bol Brac Croatia.jpg",
+    "by": "Marin0110",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Zlatni_rat_beach_twist_-_Bol_Brac_Croatia.jpg",
+    "alt": "海に突き出す細い浜、ズラトニ・ラット",
+    "w": 1280,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Zlatni_rat_beach_twist_-_Bol_Brac_Croatia.jpg",
+      "seen": "2026-12-07"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Zlatni_rat_beach_twist_-_Bol_Brac_Croatia.jpg/250px-Zlatni_rat_beach_twist_-_Bol_Brac_Croatia.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Zlatni_rat_beach_twist_-_Bol_Brac_Croatia.jpg/500px-Zlatni_rat_beach_twist_-_Bol_Brac_Croatia.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Zlatni_rat_beach_twist_-_Bol_Brac_Croatia.jpg/960px-Zlatni_rat_beach_twist_-_Bol_Brac_Croatia.jpg"
+    }
+   }
+  }
+ ],
+ "eat": {
+  "kinds": [
+   {
+    "key": "local",
+    "name": "ダルマチアの料理"
+   },
+   {
+    "key": "sweets",
+    "name": "甘いもの"
+   },
+   {
+    "key": "drinks",
+    "name": "飲み物"
+   }
+  ],
+  "items": [
+   {
+    "key": "crni-rizot",
+    "name": "黒いリゾット（コウイカのリゾット）",
+    "local": {
+     "text": "Crni rižot",
+     "roman": "Crni rižot",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "コウイカのリゾット。クロアチア語で「黒いリゾット」。イクラの2024年の案内に、コウイカのリゾットが載る。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      },
+      {
+       "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+       "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "ikra",
+      "name": "イクラ（魚とワインの小さな店）",
+      "local": "Ikra Fish & Wine",
+      "area": "palace",
+      "lat": 43.509586,
+      "lon": 16.438312,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Domaldova」",
+        "url": "https://www.openstreetmap.org/way/119932012",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "宮殿の北のドマルドヴァ通り2番の店。毎日11時から23時。2024年の案内に、ブロデット（魚のシチュー）とコウイカのリゾットが載る。値段は載っていない。",
+       "src": [
+        {
+         "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+         "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Domaldova」",
+         "url": "https://www.openstreetmap.org/way/119932012",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Ikra+Fish+%26+Wine+Split"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "rizot-hobotnica",
+    "name": "タコのリゾット",
+    "local": {
+     "text": "Rižot s hobotnicom",
+     "roman": "Rižot s hobotnicom",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ポルトフィーノの2024年の案内に、タコのリゾットが「驚くほどおいしい」とある。",
+     "src": [
+      {
+       "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+       "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "portofino",
+      "name": "ポルトフィーノ（ペリスチルのそばの中庭の店）",
+      "local": "Portofino",
+      "area": "palace",
+      "lat": 43.508426,
+      "lon": 16.440825,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Portofino」",
+        "url": "https://www.openstreetmap.org/node/6659004385",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "ペリスチル広場のすぐそば、グルグ・ニンスキ広場7番の店。毎日12時から24時。2024年の案内に、タコのリゾットが載る。値段は載っていない。",
+       "src": [
+        {
+         "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+         "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Portofino」",
+         "url": "https://www.openstreetmap.org/node/6659004385",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Portofino+Split"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "salata-hobotnica",
+    "name": "タコのサラダ",
+    "local": {
+     "text": "Salata od hobotnice",
+     "roman": "Salata od hobotnice",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ゆでたタコのサラダ。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "brudet",
+    "name": "ブロデット（魚のシチュー）",
+    "local": {
+     "text": "Brudet",
+     "roman": "Brudet",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ダルマチアの魚のシチュー。数種類の魚で作るのがよいとされる。イクラはスープ状で香りのよいもの、ゾイはアドリア海の天然の魚介のブロデット（2024年の案内）。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      },
+      {
+       "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+       "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "ikra",
+      "name": "イクラ（魚とワインの小さな店）",
+      "local": "Ikra Fish & Wine",
+      "area": "palace",
+      "lat": 43.509586,
+      "lon": 16.438312,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Domaldova」",
+        "url": "https://www.openstreetmap.org/way/119932012",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "宮殿の北のドマルドヴァ通り2番の店。毎日11時から23時。2024年の案内に、ブロデット（魚のシチュー）とコウイカのリゾットが載る。値段は載っていない。",
+       "src": [
+        {
+         "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+         "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Domaldova」",
+         "url": "https://www.openstreetmap.org/way/119932012",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Ikra+Fish+%26+Wine+Split"
+     },
+     {
+      "key": "zoi",
+      "name": "ゾイ（宮殿の壁の中のレストラン）",
+      "local": "ZOI",
+      "area": "palace",
+      "lat": 43.507532,
+      "lon": 16.439936,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「ZOI」",
+        "url": "https://www.openstreetmap.org/node/12344892428",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "リヴァ沿いの建物の上階（16A）の店。夕食は18時から24時。2024年の案内に、アドリア海の天然の魚介のブロデットが載る。値段は載っていない。",
+       "src": [
+        {
+         "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+         "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「ZOI」",
+         "url": "https://www.openstreetmap.org/node/12344892428",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=ZOI+Split"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "lignje",
+    "name": "イカ料理（グリル・揚げ物）",
+    "local": {
+     "text": "Lignje",
+     "roman": "Lignje",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "イカを焼く・揚げる・詰める・煮るなどして食べる。フェラルの2024年の案内に、イカのグリルが載る。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      },
+      {
+       "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+       "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "feral",
+      "name": "コノバ・ピッツェリア・フェラル（家族の店）",
+      "local": "Konoba Pizzeria Feral",
+      "area": "varos",
+      "lat": 43.508519,
+      "lon": 16.434366,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Konoba - Pizzeria Feral」",
+        "url": "https://www.openstreetmap.org/node/9041450445",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "リヴァの西の端、センスカ通り2番の店。毎日11時から23時。2024年の案内に、小イワシの素揚げ（ガヴニ）とイカのグリルが載る。値段は載っていない。",
+       "src": [
+        {
+         "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+         "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Konoba - Pizzeria Feral」",
+         "url": "https://www.openstreetmap.org/node/9041450445",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Konoba+Pizzeria+Feral+Split"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "gavuni",
+    "name": "ガヴニ（小イワシの素揚げ）",
+    "local": {
+     "text": "Gavuni",
+     "roman": "Gavuni",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "小さなイワシを軽く揚げて、そのまま丸ごと食べる大皿。フェラルの名物として、2024年の案内にある。",
+     "src": [
+      {
+       "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+       "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "feral",
+      "name": "コノバ・ピッツェリア・フェラル（家族の店）",
+      "local": "Konoba Pizzeria Feral",
+      "area": "varos",
+      "lat": 43.508519,
+      "lon": 16.434366,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Konoba - Pizzeria Feral」",
+        "url": "https://www.openstreetmap.org/node/9041450445",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "リヴァの西の端、センスカ通り2番の店。毎日11時から23時。2024年の案内に、小イワシの素揚げ（ガヴニ）とイカのグリルが載る。値段は載っていない。",
+       "src": [
+        {
+         "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+         "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Konoba - Pizzeria Feral」",
+         "url": "https://www.openstreetmap.org/node/9041450445",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Konoba+Pizzeria+Feral+Split"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "buzara",
+    "name": "ブザラ（貝の白ワイン蒸し）",
+    "local": {
+     "text": "Buzara",
+     "roman": "Buzara",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "貝やエビを、にんにく・オリーブ油・パセリ・白ワインで炒め煮にする。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "kamenice",
+    "name": "ストンの牡蠣",
+    "local": {
+     "text": "Kamenice",
+     "roman": "Kamenice",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ボタ・シャレは、ストンで自分たちで牡蠣を養殖している。宮殿の中の店で、牡蠣と寿司が食べられる（2024年の案内）。",
+     "src": [
+      {
+       "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+       "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "bota",
+      "name": "ボタ・シャレ（ストンの牡蠣のお店）",
+      "local": "Bota Šare",
+      "area": "palace",
+      "lat": 43.508401,
+      "lon": 16.43937,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Bota Šare Split」",
+        "url": "https://www.openstreetmap.org/node/12168375293",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "宮殿の中、アダモヴァ通り3番の店。毎日11時から23時（月曜は休み）。2024年の案内に、ストンで自分たちで養殖した牡蠣と寿司が載る。値段は載っていない。",
+       "src": [
+        {
+         "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+         "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Bota Šare Split」",
+         "url": "https://www.openstreetmap.org/node/12168375293",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Bota+%C5%A0are+Split"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "bakalar",
+    "name": "バカラル・ナ・ビイェロ（塩だらの白煮）",
+    "local": {
+     "text": "Bakalar na bijelo",
+     "roman": "Bakalar na bijelo",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "塩だらを、オリーブ油とにんにく（じゃがいもを入れることもある）で作る。クリスマスイブや聖金曜日によく食べる。2026年のアドベントでは、クリスマスイブにペシュカリヤ（魚市場）で仕込みの催しがある。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      },
+      {
+       "name": "Croatia Week「Split Christmas market 2026」（2026年10月28日の記事）",
+       "url": "https://www.croatiaweek.com/split-christmas-market-2026/",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "peskarija",
+      "name": "ペシュカリヤ（魚市場）",
+      "local": "Peškarija (Ribarnica)",
+      "area": "varos",
+      "lat": 43.509113,
+      "lon": 16.437403,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Ribarnica」",
+        "url": "https://www.openstreetmap.org/way/122773766",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "オブロヴァ通り2番の魚市場。2026年のアドベントでは、クリスマスイブにここで塩だら（バカラル）の仕込みの催しがある。",
+       "src": [
+        {
+         "name": "Croatia Week「Split Christmas market 2026」（2026年10月28日の記事）",
+         "url": "https://www.croatiaweek.com/split-christmas-market-2026/",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Wikivoyage「Split」",
+         "url": "https://en.wikivoyage.org/wiki/Split",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Ribarnica」",
+         "url": "https://www.openstreetmap.org/way/122773766",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Pe%C5%A1karija+%28Ribarnica%29+Split"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "pasticada",
+    "name": "パシュティツァダ（牛肉の煮込み）",
+    "local": {
+     "text": "Pašticada",
+     "roman": "Pašticada",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ダルマチアの牛肉の煮込みで、干しスモモと干しイチジクを入れる。ニョッキを添えることが多い。Wikivoyage は「食べ逃すな」と書いている。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      },
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "gregada",
+    "name": "グレガダ（魚介のシチュー）",
+    "local": {
+     "text": "Gregada",
+     "roman": "Gregada",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ダルマチアの魚介のシチュー。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "pod-pekom",
+    "name": "ペカ（蓋の下で焼く料理）",
+    "local": {
+     "text": "Pod pekom",
+     "roman": "Pod pekom",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "石のかまどで金属の蓋をかぶせ、蓋の上に熱い炭をのせて、肉汁でゆっくり焼く。子羊・子牛・タコが定番。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false,
+    "pork_note": {
+     "text": "定番は子羊・子牛・タコ。ほかの肉の作りは確かめていない。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    }
+   },
+   {
+    "key": "prsut",
+    "name": "プルシュット（ダルマチアの生ハム）",
+    "local": {
+     "text": "Pršut",
+     "roman": "Pršut",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": true,
+    "what": {
+     "text": "イストリアとダルマチアの、乾かして作る生ハム。アドリアティクの2024年の案内に、クロアチアのチーズと生ハムの2人前の盛り合わせが載る。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      },
+      {
+       "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+       "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "adriatic",
+      "name": "レストラン・アドリアティク（スシュティパン公園のそば）",
+      "local": "Restaurant Adriatic",
+      "area": "marjan",
+      "lat": 43.500801,
+      "lon": 16.428279,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Restaurant Adriatic」",
+        "url": "https://www.openstreetmap.org/node/1573855777",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "リヴァの西の端、スシュティパン公園の隣（スシュティパンスキ・プト2番）の店。毎日12時から24時。2024年の案内に、クロアチアのチーズと生ハムの盛り合わせ（2人前）が載る。値段は載っていない。",
+       "src": [
+        {
+         "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+         "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Restaurant Adriatic」",
+         "url": "https://www.openstreetmap.org/node/1573855777",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Restaurant+Adriatic+Split"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "paski-sir",
+    "name": "パグ島のチーズ",
+    "local": {
+     "text": "Paški sir",
+     "roman": "Paški sir",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "パグ島の羊の乳のチーズ。Wikivoyage が、試す価値があるものとして挙げる。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      },
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "punjena-paprika",
+    "name": "プニェナ・パプリカ（ピーマンの肉詰め）",
+    "local": {
+     "text": "Punjena paprika",
+     "roman": "Punjena paprika",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "ピーマンにひき肉を詰めた料理（トルコ料理のドルマと同じ）。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false,
+    "pork_note": {
+     "text": "肉の種類は確かめていない。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    }
+   },
+   {
+    "key": "sarma",
+    "name": "サルマ（ロールキャベツ）",
+    "local": {
+     "text": "Sarma",
+     "roman": "Sarma",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": true,
+    "what": {
+     "text": "酢漬けのキャベツで、豚のひき肉と米を包んだ料理。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "soparnik",
+    "name": "ソパルニク（スイスチャードのパイ）",
+    "local": {
+     "text": "Soparnik",
+     "roman": "Soparnik",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ダルマチアの、スイスチャード（フダンソウ）を詰めたパイ。Wikivoyage は、冬に食べられるもので、たいてい動物性の食材を使わないと書いている。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      },
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "cevapi",
+    "name": "チェヴァピ（牛・豚・羊のひき肉の串なし焼き）",
+    "local": {
+     "text": "Ćevapi",
+     "roman": "Ćevapi",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "ボスニア発祥の、ひき肉を小さな棒の形にして焼いたもの。玉ねぎ・カイマク（クリームのようなもの）・アイヴァル（ピーマンのペースト）を添える。スプリトもバルカン風の食事の街。",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false,
+    "pork_note": {
+     "text": "牛・豚・羊のどれか、または混ぜたもの。店ごとに違うので確かめる。",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    }
+   },
+   {
+    "key": "fritule",
+    "name": "フリトゥレ（小さな揚げ菓子）",
+    "local": {
+     "text": "Fritule",
+     "roman": "Fritule",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "生地を揚げたお祭りの菓子で、とくにクリスマスに食べる。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "krostule",
+    "name": "クロシュトゥレ（さくさくの揚げ菓子）",
+    "local": {
+     "text": "Kroštule",
+     "roman": "Kroštule",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "さくさくの揚げ菓子。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "palacinke",
+    "name": "パラチンケ（クレープ）",
+    "local": {
+     "text": "Palačinke",
+     "roman": "Palačinke",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "甘い詰めものを巻いた、クレープ。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "plavac-mali",
+    "name": "プラヴァツ・マリ（赤ワイン）",
+    "local": {
+     "text": "Plavac Mali",
+     "roman": "Plavac Mali",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "クロアチアの赤ワインの品種。ブラチ島の「ボルスキ・プラヴァツ」が最も知られる。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      },
+      {
+       "name": "Wikivoyage「Brač」",
+       "url": "https://en.wikivoyage.org/wiki/Bra%C4%8D",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "malvazija",
+    "name": "マルヴァジヤ（白ワイン）",
+    "local": {
+     "text": "Malvazija",
+     "roman": "Malvazija",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "クロアチアの白ワイン（甘口のデザートワインもある）。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "prosek",
+    "name": "プロシェク（甘口のデザートワイン）",
+    "local": {
+     "text": "Prošek",
+     "roman": "Prošek",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "クロアチアの甘口のデザートワイン。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "rakija",
+    "name": "ラキヤ（果物の蒸留酒）",
+    "local": {
+     "text": "Rakija",
+     "roman": "Rakija",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "果物から作る強い蒸留酒。クロアチアでいちばん人気の酒。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "ozujsko",
+    "name": "オジュイスコ（クロアチアのビール）",
+    "local": {
+     "text": "Ožujsko",
+     "roman": "Ožujsko",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "ザグレブで造るビール。名前は3月（ožujak）から。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "bevanda",
+    "name": "ベヴァンダ（ワインの水割り）",
+    "local": {
+     "text": "Bevanda",
+     "roman": "Bevanda",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "ワインを水で割った飲み物。ダルマチアでよく飲まれる。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "pipi-orela",
+    "name": "ピピとオレラ（地元の炭酸飲料）",
+    "local": {
+     "text": "Pipi i Orela",
+     "roman": "Pipi i Orela",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "スプリトの飲料会社ダルマツィヤヴィノが作る炭酸飲料。Wikivoyage が「スプリトでは必ず試す」と書いている。",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   }
+  ]
+ },
+ "buy": {
+  "items": [
+   {
+    "key": "olive",
+    "name": "オリーブ油",
+    "local": {
+     "text": "Maslinovo ulje",
+     "roman": "Maslinovo ulje",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "what": {
+     "text": "ウイェ・オイルバーは、パンをつけて味わうオリーブ油の試食と、クロアチアの物産の売店を持つ（2024年の案内）。シュルタ島はオリーブとはちみつとワインで知られる（Wikivoyage）。",
+     "src": [
+      {
+       "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+       "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+       "seen": "2026-12-07"
+      },
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [
+     {
+      "key": "uje",
+      "name": "ウイェ・オイルバー（オリーブ油の店）",
+      "local": "Uje Oil Bar",
+      "area": "palace",
+      "lat": 43.508946,
+      "lon": 16.439818,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Uje Oil Bar」",
+        "url": "https://www.openstreetmap.org/node/4283022189",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "ドミニソヴァ通り3番の店。毎日正午から24時。オリーブ油・ワイン・料理の試食があり（予約が要る）、クロアチアの物産を売る売店がある（2024年の案内）。",
+       "src": [
+        {
+         "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+         "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Uje Oil Bar」",
+         "url": "https://www.openstreetmap.org/node/4283022189",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Uje+Oil+Bar+Split"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "rakija",
+    "name": "ラキヤの瓶",
+    "local": {
+     "text": "Rakija",
+     "roman": "Rakija",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "what": {
+     "text": "果物から作る強い蒸留酒。ブラチ島には、ぶどうの蒸留酒にハーブを入れたものもある。",
+     "src": [
+      {
+       "name": "Wikipedia「Croatian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
+       "seen": "2026-12-07"
+      },
+      {
+       "name": "Wikivoyage「Brač」",
+       "url": "https://en.wikivoyage.org/wiki/Bra%C4%8D",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "alcohol": true,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "vino",
+    "name": "地元のワイン",
+    "local": {
+     "text": "Vino",
+     "roman": "Vino",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "what": {
+     "text": "ダルマチアは、世界に通じるワインの産地だと書かれている。ブラチ島のボルスキ・プラヴァツがとくに有名。",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      },
+      {
+       "name": "Wikivoyage「Brač」",
+       "url": "https://en.wikivoyage.org/wiki/Bra%C4%8D",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "alcohol": true,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "honey",
+    "name": "島のはちみつ",
+    "local": {
+     "text": "Med",
+     "roman": "Med",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "what": {
+     "text": "シュルタ島は、はちみつ・ワイン・オリーブで知られる。スプリトから船で1時間以内。",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "lavender",
+    "name": "ラベンダーとラベンダー油",
+    "local": {
+     "text": "Lavanda",
+     "roman": "Lavanda",
+     "src": [
+      {
+       "name": "Wikivoyage「Hvar」",
+       "url": "https://en.wikivoyage.org/wiki/Hvar",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "what": {
+     "text": "フヴァル島はラベンダーで知られる。絵つきのガラス瓶に入ったラベンダー油や、ラベンダーの束がおみやげにすすめられている。",
+     "src": [
+      {
+       "name": "Wikivoyage「Hvar」",
+       "url": "https://en.wikivoyage.org/wiki/Hvar",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "prsut",
+    "name": "ダルマチアの生ハム",
+    "local": {
+     "text": "Dalmatinski pršut",
+     "roman": "Dalmatinski prsut",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "what": {
+     "text": "パルマやスペックに並べられるダルマチアの生ハム。",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "paski-sir",
+    "name": "パグ島のチーズ",
+    "local": {
+     "text": "Paški sir",
+     "roman": "Paski sir",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "what": {
+     "text": "パグ島の羊のチーズ。生ハムとあわせて、試す価値のあるものとして挙げられている。",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "pazar",
+    "name": "市場の果物と野菜",
+    "local": {
+     "text": "Pazar",
+     "roman": "Pazar",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "what": {
+     "text": "宮殿の東の市場に、すぐに食べられる果物と野菜がそろう。土曜か日曜の朝がよい。",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [
+     {
+      "key": "pazar",
+      "name": "ストゥーリ・パザール（青空市場）",
+      "local": "Stari pazar",
+      "area": "palace",
+      "lat": 43.508005,
+      "lon": 16.44172,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Stari pazar」",
+        "url": "https://www.openstreetmap.org/way/125506928",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "宮殿の東の市場（スタリ・パザール2番）。果物と野菜などを売る。行くなら土曜か日曜の朝がよいと書かれている（Wikivoyage）。",
+       "src": [
+        {
+         "name": "Wikivoyage「Split」",
+         "url": "https://en.wikivoyage.org/wiki/Split",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Stari pazar」",
+         "url": "https://www.openstreetmap.org/way/125506928",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Stari+pazar+Split"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "soda",
+    "name": "ピピ・オレラの炭酸飲料",
+    "local": {
+     "text": "Pipi i Orela",
+     "roman": "Pipi i Orela",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "what": {
+     "text": "スプリトの飲料会社が作る、地元の炭酸飲料。",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   }
+  ]
+ },
+ "basics": {
+  "summary": [
+   {
+    "key": "season",
+    "title": "旬の季節",
+    "text": "最高気温が23〜31℃になるのは5〜9月。12月は最高11.8℃・最低7.2℃・雨98.7mm（1991〜2020年の平年値）。",
+    "src": [
+     {
+      "name": "Wikipedia「Split, Croatia」（気候の表は1991〜2020年の平年値）",
+      "url": "https://en.wikipedia.org/wiki/Split,_Croatia",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   {
+    "key": "safety",
+    "title": "治安",
+    "text": "クロアチアは中・東欧の中では比較的安全。人気の観光地では、日本人旅行者もスリの被害にあっている。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   {
+    "key": "budget",
+    "title": "冬の入場料の目安",
+    "text": "冬のクルカ国立公園は大人7ユーロ（約1,220円）、クリス要塞は大人12ユーロ（約2,080円）、宮殿の地下は10ユーロ（約1,740円）。",
+    "src": [
+     {
+      "name": "NP Krka の入場料の表（2026年・英語版 PDF）",
+      "url": "https://www.npkrka.hr/wp-content/uploads/CJENIK-2026-ENG.pdf",
+      "seen": "2026-12-07"
+     },
+     {
+      "name": "Tvrđava Klis（要塞の公式サイト「Posjetite nas」。2026年11月16日の頁）",
+      "url": "https://www.tvrdavaklis.com/posjetite-nas/",
+      "seen": "2026-12-07"
+     },
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   {
+    "key": "transit",
+    "title": "移動",
+    "text": "市の中心はコンパクトで、見どころの多くは歩いて回れる。遠くへは市バス（プロメット）が出る。",
+    "src": [
+     {
+      "name": "Wikivoyage「Split」",
+      "url": "https://en.wikivoyage.org/wiki/Split",
+      "seen": "2026-12-07"
+     }
+    ]
+   }
+  ],
+  "guide": [
+   {
+    "key": "airport",
+    "title": "空港から市内へ",
+    "points": [
+     {
+      "text": "空港は市の25km西、トロギルの5km東。空港バスが空港と長距離バスターミナルを、少なくとも1時間に1本、約30分で結ぶ。",
+      "src": [
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     },
+     {
+      "text": "バス37番は、トロギル・空港・スプリトの市内バスターミナル（スコイシャン）を結ぶ。長距離バスターミナルには行かない。",
+      "src": [
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "transit",
+    "title": "市内の乗り物",
+    "points": [
+     {
+      "text": "中心はコンパクトで、見どころの多くは歩いて回れる。",
+      "src": [
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     },
+     {
+      "text": "市バスはプロメットが走らせる。切符は運転手・キオスク・スマホのアプリで買える。",
+      "src": [
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     },
+     {
+      "text": "遠くの見どころ行きは、バス（ソリン・トロギル・オミシュ）と船（フヴァル・ブラチ・シュルタ・ヴィス）。港・バスターミナル・駅は同じ場所に並ぶ。",
+      "src": [
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "pay",
+    "title": "払いかたとチップ",
+    "points": [
+     {
+      "text": "クロアチアは2023年にユーロになった。1ユーロは約173.61円（2026年12月3日の参照レート）。",
+      "src": [
+       {
+        "name": "欧州中央銀行（ユーロの参照レート。2026年12月3日）",
+        "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+        "seen": "2026-12-07"
+       }
+      ]
+     },
+     {
+      "text": "宮殿の中のレストランでも、ほとんどの店でカードが使える（2024年の案内で、現金のみの店は載っていない）。",
+      "src": [
+       {
+        "name": "DiscoverSplit's Restaurant Guide（2024年版。スプリト観光局が後援する店の案内の PDF）",
+        "url": "https://visitsplit.com/clients/1/downloads/63wa1vbhb7bw1bz.pdf?lang=hr",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "sim",
+    "title": "ネットと SIM",
+    "points": [
+     {
+      "text": "スプリトは4Gと5Gが速く、テレマッハ・A1・T-モバイルが使える。",
+      "src": [
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     },
+     {
+      "text": "Wi-Fiは、中心の公共の場所とカフェに多い。",
+      "src": [
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "safety",
+    "title": "治安のコツ",
+    "points": [
+     {
+      "text": "人気の観光地では、日本人旅行者も、かばんやポケットから貴重品を抜き取られている。",
+      "src": [
+       {
+        "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+        "seen": "2026-12-07"
+       }
+      ]
+     },
+     {
+      "text": "ストリップバーは観光客向けの罠だと書かれている。",
+      "src": [
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       }
+      ]
+     },
+     {
+      "text": "旧市街を水着や上半身はだかで歩くのは禁止で、その場で150ユーロの罰金。2026年には市長が、夜9時から朝6時の酒の販売を禁じる方針を示した。",
+      "src": [
+       {
+        "name": "Wikivoyage「Split」",
+        "url": "https://en.wikivoyage.org/wiki/Split",
+        "seen": "2026-12-07"
+       },
+       {
+        "name": "Wikipedia（日本語）「スプリト」",
+        "url": "https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%97%E3%83%AA%E3%83%88",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "phrases",
+    "title": "クロアチア語のひとこと",
+    "phrases": [
+     {
+      "local": "Dobar dan",
+      "roman": "dobar dan",
+      "kana": "ドバル・ダン",
+      "ja": "こんにちは"
+     },
+     {
+      "local": "Dobro jutro",
+      "roman": "dobro jutro",
+      "kana": "ドブロ・ユトロ",
+      "ja": "おはようございます"
+     },
+     {
+      "local": "Hvala",
+      "roman": "hvala",
+      "kana": "フヴァラ",
+      "ja": "ありがとう"
+     },
+     {
+      "local": "Hvala lijepa",
+      "roman": "hvala lijepa",
+      "kana": "フヴァラ・リイェパ",
+      "ja": "どうもありがとうございます"
+     },
+     {
+      "local": "Da",
+      "roman": "da",
+      "kana": "ダ",
+      "ja": "はい"
+     },
+     {
+      "local": "Ne",
+      "roman": "ne",
+      "kana": "ネ",
+      "ja": "いいえ"
+     },
+     {
+      "local": "Oprostite",
+      "roman": "oprostite",
+      "kana": "オプロスティテ",
+      "ja": "すみません（呼びかけ）"
+     },
+     {
+      "local": "Molim",
+      "roman": "molim",
+      "kana": "モリム",
+      "ja": "どうぞ・お願いします"
+     },
+     {
+      "local": "Do viđenja",
+      "roman": "do vidjenja",
+      "kana": "ド・ヴィジェニャ",
+      "ja": "さようなら"
+     },
+     {
+      "local": "Hitno je",
+      "roman": "hitno je",
+      "kana": "ヒトノ・イェ",
+      "ja": "緊急です"
+     }
+    ],
+    "phrases_src": [
+     {
+      "name": "Wikivoyage「Croatian phrasebook」",
+      "url": "https://en.wikivoyage.org/wiki/Croatian_phrasebook",
+      "seen": "2026-12-07"
+     }
+    ]
+   }
+  ],
+  "budget": {
+   "days": [],
+   "extras": [
+    {
+     "label": "宮殿の地下（入場）",
+     "local": "10",
+     "yen": "1,740",
+     "src": [
+      {
+       "name": "Wikivoyage「Split」",
+       "url": "https://en.wikivoyage.org/wiki/Split",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    {
+     "label": "クリス要塞（大人）",
+     "local": "12",
+     "yen": "2,080",
+     "src": [
+      {
+       "name": "Tvrđava Klis（要塞の公式サイト「Posjetite nas」。2026年11月16日の頁）",
+       "url": "https://www.tvrdavaklis.com/posjetite-nas/",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    {
+     "label": "クルカ国立公園（冬・大人）",
+     "local": "7",
+     "yen": "1,220",
+     "src": [
+      {
+       "name": "NP Krka の入場料の表（2026年・英語版 PDF）",
+       "url": "https://www.npkrka.hr/wp-content/uploads/CJENIK-2026-ENG.pdf",
+       "seen": "2026-12-07"
+      }
+     ]
+    }
+   ]
+  },
+  "packing": [
+   {
+    "key": "passport",
+    "text": "パスポート。シェンゲン領域では、いつも持ち歩く。ボスニアへの日帰りでも要る。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   {
+    "key": "cash",
+    "text": "ユーロの現金とカード。",
+    "src": [
+     {
+      "name": "欧州中央銀行（ユーロの参照レート。2026年12月3日）",
+      "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   {
+    "key": "shoes",
+    "text": "歩きやすい靴。マリヤン丘と宮殿の石畳を歩く。",
+    "src": [
+     {
+      "name": "Wikipedia「Marjan, Split」",
+      "url": "https://en.wikipedia.org/wiki/Marjan,_Split",
+      "seen": "2026-12-07"
+     },
+     {
+      "name": "Wikipedia「Diocletian's Palace」",
+      "url": "https://en.wikipedia.org/wiki/Diocletian%27s_Palace",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   {
+    "key": "warm",
+    "text": "冬の上着と雨具。12月は最高11.8℃・最低7.2℃で、雨が年でいちばん多い11月に次いで多い。",
+    "src": [
+     {
+      "name": "Wikipedia「Split, Croatia」（気候の表は1991〜2020年の平年値）",
+      "url": "https://en.wikipedia.org/wiki/Split,_Croatia",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   {
+    "key": "bottle",
+    "text": "水のボトル。山あいでは市販のミネラルウォーターがすすめられている。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+      "seen": "2026-12-07"
+     }
+    ]
+   },
+   {
+    "key": "insurance",
+    "text": "海外旅行の保険。救急は医師が同行し、病院の支払いは日本より高額になりやすい。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+      "seen": "2026-12-07"
+     }
+    ]
+   }
+  ],
+  "climate": {
+   "where": "スプリト・マリヤン丘（1991〜2020年の平年値）",
+   "src": [
+    {
+     "name": "Wikipedia「Split, Croatia」（気候の表は1991〜2020年の平年値）",
+     "url": "https://en.wikipedia.org/wiki/Split,_Croatia",
+     "seen": "2026-12-07"
+    }
+   ],
+   "months": [
+    {
+     "month": "1月",
+     "high": 10.7,
+     "low": 5.9,
+     "rain_mm": 72.7
+    },
+    {
+     "month": "2月",
+     "high": 11.5,
+     "low": 6.0,
+     "rain_mm": 63.8
+    },
+    {
+     "month": "3月",
+     "high": 14.5,
+     "low": 8.5,
+     "rain_mm": 58.4
+    },
+    {
+     "month": "4月",
+     "high": 18.4,
+     "low": 11.8,
+     "rain_mm": 62.0
+    },
+    {
+     "month": "5月",
+     "high": 23.4,
+     "low": 16.1,
+     "rain_mm": 57.8
+    },
+    {
+     "month": "6月",
+     "high": 28.1,
+     "low": 20.2,
+     "rain_mm": 49.2
+    },
+    {
+     "month": "7月",
+     "high": 31.0,
+     "low": 22.8,
+     "rain_mm": 24.6
+    },
+    {
+     "month": "8月",
+     "high": 30.9,
+     "low": 22.9,
+     "rain_mm": 31.7
+    },
+    {
+     "month": "9月",
+     "high": 25.4,
+     "low": 18.4,
+     "rain_mm": 82.3
+    },
+    {
+     "month": "10月",
+     "high": 20.5,
+     "low": 14.7,
+     "rain_mm": 79.6
+    },
+    {
+     "month": "11月",
+     "high": 15.6,
+     "low": 10.8,
+     "rain_mm": 119.8
+    },
+    {
+     "month": "12月",
+     "high": 11.8,
+     "low": 7.2,
+     "rain_mm": 98.7
+    }
+   ]
+  },
+  "emergency": {
+   "numbers": [
+    {
+     "no": "112",
+     "what": "警察・救急・消防の共通",
+     "src": [
+      {
+       "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    {
+     "no": "192",
+     "what": "警察",
+     "src": [
+      {
+       "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    {
+     "no": "193",
+     "what": "消防",
+     "src": [
+      {
+       "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    {
+     "no": "194",
+     "what": "救急",
+     "src": [
+      {
+       "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+       "seen": "2026-12-07"
+      }
+     ]
+    }
+   ],
+   "embassy": {
+    "name": "在クロアチア日本国大使館",
+    "exists": false,
+    "address": "Boskoviceva 2, 10000 Zagreb",
+    "tel": "（01）4870-650（国外から +385-1-4870-650）",
+    "url": "https://www.hr.emb-japan.go.jp/itprtop_ja/index.html",
+    "text": "大使館はザグレブにあり、スプリトにはない。開館は平日の8時半から17時（昼休みあり）で、閉館のあいだは緊急の電話に回る。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+      "seen": "2026-12-07"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=Veleposlanstvo+Japana+Zagreb+Split"
+   },
+   "water": {
+    "text": "山あいなど水道のない地域では、市販のミネラルウォーターがすすめられている。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
+      "seen": "2026-12-07"
+     }
+    ]
+   }
+  },
+  "holidays": {
+   "text": "2026年のアドベントは11月27日から2027年1月6日まで。リヴァとプロクラティヴェが主な会場。",
+   "src": [
+    {
+     "name": "Croatia Week「Split Christmas market 2026」（2026年10月28日の記事）",
+     "url": "https://www.croatiaweek.com/split-christmas-market-2026/",
+     "seen": "2026-12-07"
+    }
+   ]
+  },
+  "time": {
+   "text": "クロアチアは中央ヨーロッパ時間（UTC+1）で、日本より8時間遅い。3月の最終日曜から10月の最終日曜までは夏時間（UTC+2）で7時間遅い。",
+   "src": [
+    {
+     "name": "Wikipedia「Time in Croatia」",
+     "url": "https://en.wikipedia.org/wiki/Time_in_Croatia",
+     "seen": "2026-12-07"
+    }
+   ]
+  }
+ },
+ "unknown": [
+  {
+   "what": "宮殿の地下・鐘楼・大聖堂・ユピテル神殿・考古学博物館・メシュトロヴィッチ美術館の冬の開く時間と、いまの入場料（地下の10ユーロ以外）",
+   "why": "Wikivoyage の値段は2019〜2023年の更新で、2024年以降の出どころが見つからない（地下の10ユーロだけ2026年9月の更新）"
+  },
+  {
+   "what": "サロナ遺跡の冬の開く時間と入場料",
+   "why": "Wikipedia と Wikivoyage に行きかたしか無く、2024年以降の公式の頁が見つからない"
+  },
+  {
+   "what": "クルカ国立公園の冬の入口（ロゾヴァツなど）の時間と、スプリトからの行きかた",
+   "why": "入場料（2026年の表）と船が冬は無いことは確かめたが、冬の入口の時間と、スプリトからの公共の足は出どころが無い"
+  },
+  {
+   "what": "スプリト〜フヴァル・ブラチ・シュルタの船の冬の時刻と値段",
+   "why": "ヤドロリニヤの頁は「2026年の時刻表と値段表がある」と案内するだけで、冬の便の時刻が頁に出ない。冬は便が減るはず"
+  },
+  {
+   "what": "2026年のアドベントの12月12〜19日の細かい予定",
+   "why": "Croatia Week の記事（2026年10月28日）は期間と主な催しの日だけで、毎日の時刻表が無い"
+  },
+  {
+   "what": "空港バス・市バス・長距離バスの、いまの運賃と時刻",
+   "why": "Wikivoyage の運賃は更新の日付が無いか2024年より前"
+  },
+  {
+   "what": "各レストランのいまの値段と冬の営業日",
+   "why": "2024年の案内は営業時間と名物の料理だけで値段が無く、冬の休みは載っていない（チョップスは1・2月休みと載るが、案内にしか無い）"
+  },
+  {
+   "what": "店に結べなかった料理（ゼレナ・グレガダ・ペカ・サルマ・フリトゥレほか）を出す店",
+   "why": "2024年以降の献立で、街の店だと分かるものが見つからない"
+  },
+  {
+   "what": "ガヴニ・ピピとオレラなど、台本で現地の名前の出どころを Croatian cuisine にしていない料理の綴り",
+   "why": "名前は DiscoverSplit の案内と Wikivoyage の綴りに合わせたもので、Wikipedia の頁には載っていない"
+  },
+  {
+   "what": "店の座標（イクラ・ボタ・シャレ・ポルトフィーノなど）が通りの点であること",
+   "why": "OpenStreetMap で番地まで引けなかった店は、通りの中心の点にしている。着いたら地図で確かめる"
+  },
+  {
+   "what": "ストゥーリ・パザール（市場）の冬の営業日と時間",
+   "why": "Wikivoyage が「土曜か日曜の朝がよい」と書くだけ"
+  },
+  {
+   "what": "観光列車・マリヤン丘の自転車貸しの冬の運行",
+   "why": "Wikivoyage の記述に日付が無い（自転車の値段は2012年のもの）"
+  }
+ ],
+ "shorts": {
+  "src": [
+   {
+    "name": "site/content/shorts.ts の balkans の章（チャンネルのショートのタブから焼いたもの）",
+    "url": "https://www.youtube.com/channel/UCCwutAH6ieHNvdyJAfSld7w/shorts",
+    "seen": "2026-12-07"
+   }
+  ],
+  "items": []
+ }
+}
