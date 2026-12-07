@@ -239,12 +239,12 @@ see = [
      "rank": 2, "what": t("ノヴィ・サドの対岸、ドナウ川の右岸に立つ稜堡の要塞で、「ドナウのジブラルタル」と呼ばれる。いまの南の部分の礎石は1692年。時計塔の針は、長い針が時、短い針が分を指す。", "petro"),
      "went": False, **at("petrovaradin"),
      "info": [{"label": "行きかた", "text": "ベオグラードから高速列車「ソコ」で36分ほど", "src": s("wvns")}],
-     "maps": "https://www.google.com/maps/search/?api=1&query=Petrovaradinska+tvr%C4%91ava+Novi+Sad&hl=ja", "links": {"todo": ["novi-sad"]},
+     "maps": "https://www.google.com/maps/search/?api=1&query=Petrovaradinska+tvr%C4%91ava+Novi+Sad", "links": {"todo": ["novi-sad"]},
      "photo": photo("petrovaradin", "ドナウ川の岸の上に続く、ペトロヴァラディン要塞の城壁")},
     {"key": "karlovci", "town": "sremski-karlovci", "name": "スレムスキ・カルロヴツィ", "local": loc("Sremski Karlovci", "Sremski Karlovci", "karl"),
      "rank": 3, "what": t("ノヴィ・サドからドナウ川を下った小さな町。ハプスブルク帝国の時代にセルビア正教会の座が置かれ、1848年の革命のときはセルビア人の政治と文化の中心だった。博物館・教会・画廊が多い。", "karl", "wv"),
      "went": False, **at("karlovci"), "info": [],
-     "maps": "https://www.google.com/maps/search/?api=1&query=Sremski+Karlovci&hl=ja", "links": {"todo": ["novi-sad"]},
+     "maps": "https://www.google.com/maps/search/?api=1&query=Sremski+Karlovci", "links": {"todo": ["novi-sad"]},
      "photo": photo("karlovci", "丘から見下ろした、スレムスキ・カルロヴツィの町並みと教会")},
 ]
 
