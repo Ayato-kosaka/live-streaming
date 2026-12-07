@@ -34,8 +34,8 @@ import "./cities.css";
  * 枠の外に見えない所まで運ぶ（ルクソールの道は 960×1280）。**枠と同じ 16:9 に切った版**があれば、そちらを出す。
  * 切る位置は CSS と同じ（`python/card_crop.py`。表は `cardCrops.json`）。載っていない絵は元のまま。
  */
-type CardArt = { src: string; srcSet?: string; w: number; h: number };
-function cardArt(src: string, srcSet: string | undefined, w: number, h: number): CardArt & { cut: boolean } {
+type CardArt = { src: string; srcSet?: string; w?: number; h?: number };
+function cardArt(src: string, srcSet: string | undefined, w?: number, h?: number): CardArt & { cut: boolean } {
   const c = (CROPS as Record<string, { src: string; small: string }>)[src];
   if (!c) return { src, srcSet, w, h, cut: false };
   return { src: c.src, srcSet: `${c.small} 480w, ${c.src} 960w`, w: 960, h: 540, cut: true };
