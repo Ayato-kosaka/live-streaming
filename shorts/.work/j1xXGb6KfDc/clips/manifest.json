@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "j1xXGb6KfDc__clips",
+ "mode": "clips",
+ "dest": "j1xXGb6KfDc/clips",
+ "video": "j1xXGb6KfDc",
+ "channel": null,
+ "request": "shorts/requests/bday28-j1xXGb6KfDc-clips-20261207.json",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1246,
+  "tar_gz": 1061,
+  "encrypted": 1072
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1072,
+   "sha256": "6fa4db0ad204b018f34b8dae2aaf34c5d054105a4bbf149656cdfc8f8a1cf48f"
+  }
+ ],
+ "hmac_sha256": "16d6439f4c4fca9ee5fb1df157e4d167ddc51db5b5f9d465bda91bc4a3644165",
+ "pubkey_sha256": "a137415d2147a6c16c6c917d14a0c0da619d29ed3bd70fe73634768b581d01e0",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47859039551",
+ "created_at": "2026-12-07T16:02:11+00:00"
+}
