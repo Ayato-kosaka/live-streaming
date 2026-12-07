@@ -1,0 +1,36 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "L0B8yAUmF04__captions",
+ "mode": "captions",
+ "dest": "L0B8yAUmF04/captions",
+ "video": "L0B8yAUmF04",
+ "channel": null,
+ "request": "shorts/requests/bday28-L0B8yAUmF04-j1xXGb6KfDc-captions-20261207.json",
+ "status": "failed",
+ "stages": {
+  "download": "failed",
+  "captions": "failed"
+ },
+ "counts": {
+  "caption_segments": 0,
+  "caption_lines": 0,
+  "files": 5
+ },
+ "bytes": {
+  "plain": 5104,
+  "tar_gz": 2380,
+  "encrypted": 2384
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 2384,
+   "sha256": "1f2cfa5c44b0ba02c7fa862aacf3d19c908e5fa8a1d35aab73d879372e698822"
+  }
+ ],
+ "hmac_sha256": "6769cb5a1cf1edd58a32d9bb48d6520485cf4f909b66d834b5fdca039bc22dda",
+ "pubkey_sha256": "a137415d2147a6c16c6c917d14a0c0da619d29ed3bd70fe73634768b581d01e0",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47858356484",
+ "created_at": "2026-12-07T15:49:19+00:00"
+}
