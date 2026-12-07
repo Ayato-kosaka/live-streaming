@@ -28,7 +28,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 OUT = SITE / "content" / "travel" / "cardCrops.json"
-QUALITY = 72  # guide_bake._save と同じ
+# 切った版は2回目の符号化（元は guide_bake の 72）なので、同じ 72 では劣化が重なる。82 で元の 960 との SSIM 0.97 以上
+QUALITY = 82
 WIDTHS = (960, 480)
 RATIO = 16 / 9
 
