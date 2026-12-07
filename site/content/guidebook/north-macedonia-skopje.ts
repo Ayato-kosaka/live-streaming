@@ -828,7 +828,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "rank": 1,
     "body": "少なくとも12世紀から商いが続く、バルカンでも指折りの古くて大きな市場。オスマン時代のモスクがおよそ30、隊商宿（ハン）もいくつも残っていて、石畳の細い路地に小さな店が並ぶ。石橋からビト・パザルの市場まで、城塞の下からセラヴァ川まで広がっている。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D1%82%D0%B0%D1%80%D0%B0+%D1%87%D0%B0%D1%80%D1%88%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D1%82%D0%B0%D1%80%D0%B0+%D1%87%D0%B0%D1%80%D1%88%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "todo": [
      "carsija-walk"
     ],
@@ -894,7 +894,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ヴァルダル川にかかる石の橋で、街の紋章にも旗にも描かれている、スコピエの顔。ローマ時代の土台の上に、1451〜1469年、メフメト2世のもとで架けられた。長さ214m、幅6mで、半円のアーチが12。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9A%D0%B0%D0%BC%D0%B5%D0%BD+%D0%BC%D0%BE%D1%81%D1%82+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9A%D0%B0%D0%BC%D0%B5%D0%BD+%D0%BC%D0%BE%D1%81%D1%82+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "todo": [
      "square-statues"
     ],
@@ -927,7 +927,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "rank": 1,
     "body": "国でいちばん大きな広場（18,500m²）で、川をまたいで広がる。ユーゴスラビアからの独立は、ここで宣言された。広場とそのまわりの像・噴水・柱の並ぶ建物の多くは、2010〜2014年の「スコピエ2014」計画で建ったもの。136の建造物に、見積もりで8,000万〜5億ユーロがかかり、費用と歴史の描きかたをめぐって国の中でも評判が割れている。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9F%D0%BB%D0%BE%D1%88%D1%82%D0%B0%D0%B4+%D0%9C%D0%B0%D0%BA%D0%B5%D0%B4%D0%BE%D0%BD%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9F%D0%BB%D0%BE%D1%88%D1%82%D0%B0%D0%B4+%D0%9C%D0%B0%D0%BA%D0%B5%D0%B4%D0%BE%D0%BD%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "todo": [
      "square-statues"
     ],
@@ -990,7 +990,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "ただ"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%BA%D0%BE%D0%BF%D1%81%D0%BA%D0%BE+%D0%BA%D0%B0%D0%BB%D0%B5+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%BA%D0%BE%D0%BF%D1%81%D0%BA%D0%BE+%D0%BA%D0%B0%D0%BB%D0%B5+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "todo": [
      "kale"
     ],
@@ -1048,7 +1048,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "rank": 2,
     "body": "マケドニア正教会でいちばん大きな大聖堂。1972年に建てはじめ、1990年8月12日に聖別された。丸屋根とアーチだけでできた、36m四方の円堂。主の丸屋根のキリストの壁画は70m²、目の長さが1.5mある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%B2.+%D0%9A%D0%BB%D0%B8%D0%BC%D0%B5%D0%BD%D1%82+%D0%9E%D1%85%D1%80%D0%B8%D0%B4%D1%81%D0%BA%D0%B8+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%B2.+%D0%9A%D0%BB%D0%B8%D0%BC%D0%B5%D0%BD%D1%82+%D0%9E%D1%85%D1%80%D0%B8%D0%B4%D1%81%D0%BA%D0%B8+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "todo": [
      "debar-maalo-night"
     ],
@@ -1118,7 +1118,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "1963年7月26日の朝5時17分、マグニチュード6.1の地震で街の約8割が壊れ、1,000人以上が亡くなった。博物館は、そのとき大きく壊れた旧駅舎の、残った3分の1に1970年から入っていて、紀元前3000年ごろからの街の歴史を並べている。駅舎の時計は、地震の時刻で止まったまま。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9C%D1%83%D0%B7%D0%B5%D1%98+%D0%BD%D0%B0+%D0%B3%D1%80%D0%B0%D0%B4+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9C%D1%83%D0%B7%D0%B5%D1%98+%D0%BD%D0%B0+%D0%B3%D1%80%D0%B0%D0%B4+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "Wikipedia「1963 Skopje earthquake」",
@@ -1175,7 +1175,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "ただ（ガイドもただ）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%BF%D0%BE%D0%BC%D0%B5%D0%BD+%D0%BA%D1%83%D1%9C%D0%B0+%D0%BD%D0%B0+%D0%9C%D0%B0%D1%98%D0%BA%D0%B0+%D0%A2%D0%B5%D1%80%D0%B5%D0%B7%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%BF%D0%BE%D0%BC%D0%B5%D0%BD+%D0%BA%D1%83%D1%9C%D0%B0+%D0%BD%D0%B0+%D0%9C%D0%B0%D1%98%D0%BA%D0%B0+%D0%A2%D0%B5%D1%80%D0%B5%D0%B7%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "Wikipedia「Memorial House of Mother Teresa」",
@@ -1233,7 +1233,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "独立20年を記念して2012年1月にできた凱旋門。高さ21m、費用は440万ユーロ。外側は大理石の浮き彫りで覆われ、中の階段とエレベーターで屋上まで上がれる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9F%D0%BE%D1%80%D1%82%D0%B0+%D0%9C%D0%B0%D0%BA%D0%B5%D0%B4%D0%BE%D0%BD%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9F%D0%BE%D1%80%D1%82%D0%B0+%D0%9C%D0%B0%D0%BA%D0%B5%D0%B4%D0%BE%D0%BD%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "todo": [
      "square-statues"
     ],
@@ -1294,7 +1294,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "15〜16世紀に建った、オスマン時代の隊商宿。屋根の丸屋根はもとは鉛で葺かれていて、それが名前（鉛の宿）になった。厩には馬が100頭入り、宿にも牢にも使われた。旧市街の中。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9A%D1%83%D1%80%D1%88%D1%83%D0%BC%D0%BB%D0%B8+%D0%B0%D0%BD+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9A%D1%83%D1%80%D1%88%D1%83%D0%BC%D0%BB%D0%B8+%D0%B0%D0%BD+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "todo": [
      "carsija-walk"
     ],
@@ -1345,7 +1345,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "ただ"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9C%D1%83%D1%81%D1%82%D0%B0%D1%84%D0%B0+%D0%BF%D0%B0%D1%88%D0%B8%D0%BD%D0%B0+%D1%9F%D0%B0%D0%BC%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9C%D1%83%D1%81%D1%82%D0%B0%D1%84%D0%B0+%D0%BF%D0%B0%D1%88%D0%B8%D0%BD%D0%B0+%D1%9F%D0%B0%D0%BC%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "todo": [
      "carsija-walk"
     ],
@@ -1444,7 +1444,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "街でいちばん大きな食べ物の市場。旧市街の終わる所から始まり、何百年も同じ場所にある。果物・野菜・サラダ・チーズ・お茶・香辛料・花が並ぶ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%91%D0%B8%D1%82+%D0%BF%D0%B0%D0%B7%D0%B0%D1%80+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%91%D0%B8%D1%82+%D0%BF%D0%B0%D0%B7%D0%B0%D1%80+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "todo": [
      "carsija-walk"
     ],
@@ -1490,7 +1490,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "旧市街でいちばん大事な教会。オスマンの決まりで外は飾らず、床を地面より1m以上低くして建てた。中の木彫りのイコン壁で知られ、中庭に国の英雄ゴツェ・デルチェフの石棺がある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%B2.+%D0%A1%D0%BF%D0%B0%D1%81+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%B2.+%D0%A1%D0%BF%D0%B0%D1%81+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "todo": [
      "carsija-walk"
     ],
@@ -1541,7 +1541,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "1572年に建った六角形の塔で、オスマン帝国で最初の時計塔とされる。上まで105段。時計は1963年の地震のあとの混乱でなくなった。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%B0%D0%B0%D1%82+%D0%BA%D1%83%D0%BB%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%B0%D0%B0%D1%82+%D0%BA%D1%83%D0%BB%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "todo": [
      "carsija-walk"
     ],
@@ -1587,7 +1587,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "1436年に建った、バルカンで残るいちばん古いモスクかもしれないとされるモスク。国でも指折りの大きさ。時計塔のとなり。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D1%83%D0%BB%D1%82%D0%B0%D0%BD+%D0%9C%D1%83%D1%80%D0%B0%D1%82+%D1%9F%D0%B0%D0%BC%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D1%83%D0%BB%D1%82%D0%B0%D0%BD+%D0%9C%D1%83%D1%80%D0%B0%D1%82+%D1%9F%D0%B0%D0%BC%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "Wikivoyage「Skopje/Stara Čaršija」",
@@ -1630,7 +1630,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "15世紀後半の大浴場で、男湯と女湯が並ぶ。いまは19〜20世紀の美術の国立美術館で、丸屋根の内側の飾りだけでも見る価値がある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%94%D0%B0%D1%83%D1%82+%D0%BF%D0%B0%D1%88%D0%B8%D0%BD+%D0%B0%D0%BC%D0%B0%D0%BC+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%94%D0%B0%D1%83%D1%82+%D0%BF%D0%B0%D1%88%D0%B8%D0%BD+%D0%B0%D0%BC%D0%B0%D0%BC+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "Wikivoyage「Skopje/Stara Čaršija」",
@@ -1682,7 +1682,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "300デナル（約860円）、学生150デナル（Wikivoyage の2016年の値段）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%90%D1%80%D1%85%D0%B5%D0%BE%D0%BB%D0%BE%D1%88%D0%BA%D0%B8+%D0%BC%D1%83%D0%B7%D0%B5%D1%98+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%90%D1%80%D1%85%D0%B5%D0%BE%D0%BB%D0%BE%D1%88%D0%BA%D0%B8+%D0%BC%D1%83%D0%B7%D0%B5%D1%98+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "Wikivoyage「Skopje/Centar」",
@@ -1730,7 +1730,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "火〜金 9:00〜19:00、土日 9:00〜15:00、月曜休み（Wikivoyage の2016年の情報）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A5%D0%BE%D0%BB%D0%BE%D0%BA%D0%B0%D1%83%D1%81%D1%82+%D0%BC%D0%B5%D0%BC%D0%BE%D1%80%D0%B8%D1%98%D0%B0%D0%BB%D0%B5%D0%BD+%D1%86%D0%B5%D0%BD%D1%82%D0%B0%D1%80+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A5%D0%BE%D0%BB%D0%BE%D0%BA%D0%B0%D1%83%D1%81%D1%82+%D0%BC%D0%B5%D0%BC%D0%BE%D1%80%D0%B8%D1%98%D0%B0%D0%BB%D0%B5%D0%BD+%D1%86%D0%B5%D0%BD%D1%82%D0%B0%D1%80+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "Wikivoyage「Skopje/Centar」",
@@ -1778,7 +1778,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "300デナル（約860円。Wikivoyage の2016年の値段）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9C%D1%83%D0%B7%D0%B5%D1%98+%D0%BD%D0%B0+%D0%BC%D0%B0%D0%BA%D0%B5%D0%B4%D0%BE%D0%BD%D1%81%D0%BA%D0%B0%D1%82%D0%B0+%D0%B1%D0%BE%D1%80%D0%B1%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9C%D1%83%D0%B7%D0%B5%D1%98+%D0%BD%D0%B0+%D0%BC%D0%B0%D0%BA%D0%B5%D0%B4%D0%BE%D0%BD%D1%81%D0%BA%D0%B0%D1%82%D0%B0+%D0%B1%D0%BE%D1%80%D0%B1%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "Wikivoyage「Skopje/Centar」",
@@ -1821,7 +1821,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ヴォドノ山の中腹の村にある1164年の教会。ビザンツのコムネノス朝の壁画が多く残り、その1場面は50デナル札にも描かれている。街を見わたす場所にある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%B2.+%D0%9F%D0%B0%D0%BD%D1%82%D0%B5%D0%BB%D0%B5%D1%98%D0%BC%D0%BE%D0%BD+%D0%93%D0%BE%D1%80%D0%BD%D0%BE+%D0%9D%D0%B5%D1%80%D0%B5%D0%B7%D0%B8&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%B2.+%D0%9F%D0%B0%D0%BD%D1%82%D0%B5%D0%BB%D0%B5%D1%98%D0%BC%D0%BE%D0%BD+%D0%93%D0%BE%D1%80%D0%BD%D0%BE+%D0%9D%D0%B5%D1%80%D0%B5%D0%B7%D0%B8",
     "todo": [
      "vodno"
     ],
@@ -1867,7 +1867,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "街の南西にそびえるヴォドノ山（1,066m）の頂に、高さ66mの十字架が2002年に建った。北マケドニアのキリスト教2000年の記念で、街を見わたす展望の場所になっている。中腹（標高557m）までバスが通い、そこから頂上へは2011年からロープウェイがある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9C%D0%B8%D0%BB%D0%B5%D0%BD%D0%B8%D1%83%D0%BC%D1%81%D0%BA%D0%B8+%D0%BA%D1%80%D1%81%D1%82+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9C%D0%B8%D0%BB%D0%B5%D0%BD%D0%B8%D1%83%D0%BC%D1%81%D0%BA%D0%B8+%D0%BA%D1%80%D1%81%D1%82+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "todo": [
      "vodno"
     ],
@@ -1918,7 +1918,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "街の北のヴィズベゴヴォ村にある、国でただ一つの水道橋の遺跡。いつ建ったかは分かっていない。55のアーチが386m残る。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%BA%D0%BE%D0%BF%D1%81%D0%BA%D0%B8+%D0%B0%D0%BA%D0%B2%D0%B0%D0%B4%D1%83%D0%BA%D1%82&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%BA%D0%BE%D0%BF%D1%81%D0%BA%D0%B8+%D0%B0%D0%BA%D0%B2%D0%B0%D0%B4%D1%83%D0%BA%D1%82",
     "src": [
      {
       "name": "Wikivoyage「Skopje/Outer Skopje」",
@@ -1948,7 +1948,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "rank": 1,
     "body": "スコピエの中心から西にある、約5,000haの渓谷。国でいちばん古い人造湖があり、洞窟が10（いちばん長いもので176m）と、中世の修道院がいくつも残る。トレスカ川のカヤックも人気で、山歩きの季節は復活祭のころから11月まで。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9A%D0%B0%D1%9A%D0%BE%D0%BD+%D0%9C%D0%B0%D1%82%D0%BA%D0%B0&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9A%D0%B0%D1%9A%D0%BE%D0%BD+%D0%9C%D0%B0%D1%82%D0%BA%D0%B0",
     "todo": [
      "matka"
     ],
@@ -1995,28 +1995,28 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "st-pantaleon",
     "name": "聖パンテレイモン修道院",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%B2.+%D0%9F%D0%B0%D0%BD%D1%82%D0%B5%D0%BB%D0%B5%D1%98%D0%BC%D0%BE%D0%BD+%D0%93%D0%BE%D1%80%D0%BD%D0%BE+%D0%9D%D0%B5%D1%80%D0%B5%D0%B7%D0%B8&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%B2.+%D0%9F%D0%B0%D0%BD%D1%82%D0%B5%D0%BB%D0%B5%D1%98%D0%BC%D0%BE%D0%BD+%D0%93%D0%BE%D1%80%D0%BD%D0%BE+%D0%9D%D0%B5%D1%80%D0%B5%D0%B7%D0%B8",
     "km": 5.2
    },
    {
     "id": "millennium-cross",
     "name": "ミレニアム・クロス",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9C%D0%B8%D0%BB%D0%B5%D0%BD%D0%B8%D1%83%D0%BC%D1%81%D0%BA%D0%B8+%D0%BA%D1%80%D1%81%D1%82+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9C%D0%B8%D0%BB%D0%B5%D0%BD%D0%B8%D1%83%D0%BC%D1%81%D0%BA%D0%B8+%D0%BA%D1%80%D1%81%D1%82+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "km": 4.6
    },
    {
     "id": "aqueduct",
     "name": "スコピエ水道橋",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%BA%D0%BE%D0%BF%D1%81%D0%BA%D0%B8+%D0%B0%D0%BA%D0%B2%D0%B0%D0%B4%D1%83%D0%BA%D1%82&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%BA%D0%BE%D0%BF%D1%81%D0%BA%D0%B8+%D0%B0%D0%BA%D0%B2%D0%B0%D0%B4%D1%83%D0%BA%D1%82",
     "km": 3.1
    },
    {
     "id": "matka",
     "name": "マトカ渓谷",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9A%D0%B0%D1%9A%D0%BE%D0%BD+%D0%9C%D0%B0%D1%82%D0%BA%D0%B0&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9A%D0%B0%D1%9A%D0%BE%D0%BD+%D0%9C%D0%B0%D1%82%D0%BA%D0%B0",
     "km": 12
    }
   ],
@@ -2084,7 +2084,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "豆の料理だが、燻製の豚肉やベーコンなどの干し肉を足す作りもある。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A2%D0%B0%D0%B2%D1%87%D0%B5+%D0%B3%D1%80%D0%B0%D0%B2%D1%87%D0%B5+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A2%D0%B0%D0%B2%D1%87%D0%B5+%D0%B3%D1%80%D0%B0%D0%B2%D1%87%D0%B5+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "places": [
      "kosmos",
      "old-house",
@@ -2150,7 +2150,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "豚と牛を混ぜることが多い。豚だけの作りもあり、牛だけで作る国もある。店で違う。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%8C%D0%B5%D0%B1%D0%B0%D0%BF%D0%B8+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%8C%D0%B5%D0%B1%D0%B0%D0%BF%D0%B8+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "places": [
      "destan",
      "kosmos"
@@ -2232,7 +2232,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "中身はチーズ・ひき肉・ほうれん草・じゃがいもなどで、店と種類で違う。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%91%D1%83%D1%80%D0%B5%D0%BA+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%91%D1%83%D1%80%D0%B5%D0%BA+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "places": [
      "burek-carsija",
      "burek-kuki",
@@ -2334,7 +2334,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "スコプスキ・メラク・ゴスティルニツァ DM"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A8%D0%BE%D0%BF%D1%81%D0%BA%D0%B0+%D1%81%D0%B0%D0%BB%D0%B0%D1%82%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A8%D0%BE%D0%BF%D1%81%D0%BA%D0%B0+%D1%81%D0%B0%D0%BB%D0%B0%D1%82%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "places": [
      "merak",
      "dm"
@@ -2387,7 +2387,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "名前は干した羊肉から来ているが、燻製や干した豚肉を使う作りもある。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9F%D0%B0%D1%81%D1%82%D1%80%D0%BC%D0%B0%D1%98%D0%BB%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9F%D0%B0%D1%81%D1%82%D1%80%D0%BC%D0%B0%D1%98%D0%BB%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "places": [
      "pastrmajlija-house"
     ],
@@ -2425,7 +2425,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "オールド・ハウス（1836年の家の食堂）・スコプスキ・メラク"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%B5%D0%BB%D1%81%D0%BA%D0%BE+%D0%BC%D0%B5%D1%81%D0%BE+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%B5%D0%BB%D1%81%D0%BA%D0%BE+%D0%BC%D0%B5%D1%81%D0%BE+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "places": [
      "old-house",
      "merak"
@@ -2468,7 +2468,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "米だけのものと、米とひき肉のものがある。ひき肉の種類は店で違う。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9F%D0%BE%D0%BB%D0%BD%D0%B5%D1%82%D0%B8+%D0%BF%D0%B8%D0%BF%D0%B5%D1%80%D0%BA%D0%B8+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9F%D0%BE%D0%BB%D0%BD%D0%B5%D1%82%D0%B8+%D0%BF%D0%B8%D0%BF%D0%B5%D1%80%D0%BA%D0%B8+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "places": [
      "old-house",
      "merak"
@@ -2503,7 +2503,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "肉の種類は店で違う。ハムザの肉は確かめていない。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%94%D0%BE%D0%BD%D0%B5%D1%80+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%94%D0%BE%D0%BD%D0%B5%D1%80+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "places": [
      "hamza"
     ],
@@ -2562,7 +2562,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "リガラ（菓子店）・アンテプ・バクラヴァ"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A2%D1%83%D0%BB%D1%83%D0%BC%D0%B1%D0%B0+%2F+%D0%91%D0%B0%D0%BA%D0%BB%D0%B0%D0%B2%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A2%D1%83%D0%BB%D1%83%D0%BC%D0%B1%D0%B0+%2F+%D0%91%D0%B0%D0%BA%D0%BB%D0%B0%D0%B2%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "places": [
      "rigara",
      "antep"
@@ -2725,7 +2725,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "北マケドニアでいちばん飲まれているコーヒー。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A2%D1%83%D1%80%D1%81%D0%BA%D0%BE+%D0%BA%D0%B0%D1%84%D0%B5+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A2%D1%83%D1%80%D1%81%D0%BA%D0%BE+%D0%BA%D0%B0%D1%84%D0%B5+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "kinds": [
      "drinks"
     ],
@@ -2762,7 +2762,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "梨の香りと味の炭酸飲料。北マケドニアで生まれ、そこで好まれている。作るのはプリレプの醸造所。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9F%D1%80%D0%B8%D0%BB%D0%B5%D0%BF%D1%81%D0%BA%D0%B0+%D0%93%D0%B0%D0%B7%D0%BE%D0%B7%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9F%D1%80%D0%B8%D0%BB%D0%B5%D0%BF%D1%81%D0%BA%D0%B0+%D0%93%D0%B0%D0%B7%D0%BE%D0%B7%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "kinds": [
      "drinks"
     ],
@@ -2838,7 +2838,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "アルコールは1%ほど。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%91%D0%BE%D0%B7%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%91%D0%BE%D0%B7%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "kinds": [
      "drinks",
      "sweets"
@@ -2879,7 +2879,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "カイ・ゴツェ"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9C%D0%B0%D1%81%D1%82%D0%B8%D0%BA%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9C%D0%B0%D1%81%D1%82%D0%B8%D0%BA%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "places": [
      "kaj-gotse"
     ],
@@ -2917,7 +2917,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "スコプスキ・メラク"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A0%D0%B0%D0%BA%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A0%D0%B0%D0%BA%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "places": [
      "merak"
     ],
@@ -2968,7 +2968,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "ドロップストップ（ワインのガストロバー）・ワイン・ベリー"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%92%D1%80%D0%B0%D0%BD%D0%B5%D1%86+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%92%D1%80%D0%B0%D0%BD%D0%B5%D1%86+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "places": [
      "dropstop",
      "wine-berry"
@@ -3007,7 +3007,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "ピヴニツァ・スター・グラッド（オールド・タウン・ブルワリー）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%BA%D0%BE%D0%BF%D1%81%D0%BA%D0%BE+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%BA%D0%BE%D0%BF%D1%81%D0%BA%D0%BE+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "places": [
      "star-grad"
     ],
@@ -3036,7 +3036,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "kosmos",
     "name": "コスモス（旧市街の食堂）",
     "what": "旧市街の食堂。OSM で旧市街にある「Kosmos」はこの1軒。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kosmos+%D0%A1%D1%82%D0%B0%D1%80%D0%B0+%D1%87%D0%B0%D1%80%D1%88%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kosmos+%D0%A1%D1%82%D0%B0%D1%80%D0%B0+%D1%87%D0%B0%D1%80%D1%88%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "OpenStreetMap（Kosmos）",
@@ -3051,7 +3051,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "old-house",
     "name": "オールド・ハウス（1836年の家の食堂）",
     "what": "1836年に建った、いまも使われている国で最も古い伝統家屋の食堂。マケドニアの料理を出す。どの料理があるかは確かめていない。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D1%82%D0%B0%D1%80%D0%B0+%D0%BA%D1%83%D1%9C%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D1%82%D0%B0%D1%80%D0%B0+%D0%BA%D1%83%D1%9C%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "Wikivoyage「Skopje」",
@@ -3066,7 +3066,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "merak",
     "name": "スコプスキ・メラク",
     "what": "生演奏のある古典的なマケドニア料理の店。炭火の肉と地元のワインが多い。伝統料理・ワイン・ラキヤで知られる。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%BA%D0%BE%D0%BF%D1%81%D0%BA%D0%B8+%D0%BC%D0%B5%D1%80%D0%B0%D0%BA+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D0%BA%D0%BE%D0%BF%D1%81%D0%BA%D0%B8+%D0%BC%D0%B5%D1%80%D0%B0%D0%BA+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "Wikivoyage「Skopje」",
@@ -3086,7 +3086,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "destan",
     "name": "デスタン（旧市街）",
     "what": "旧市街の安いケバピとケバブの店。地元の人にも旅行者にも人気で、早くて気取らない。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%94%D0%B5%D1%81%D1%82%D0%B0%D0%BD+%D0%A1%D0%B0%D0%BB%D0%B8%D1%85+%D0%90%D1%81%D0%B8%D0%BC+%D0%A1%D1%82%D0%B0%D1%80%D0%B0+%D1%87%D0%B0%D1%80%D1%88%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%94%D0%B5%D1%81%D1%82%D0%B0%D0%BD+%D0%A1%D0%B0%D0%BB%D0%B8%D1%85+%D0%90%D1%81%D0%B8%D0%BC+%D0%A1%D1%82%D0%B0%D1%80%D0%B0+%D1%87%D0%B0%D1%80%D1%88%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "Wikivoyage「Skopje」",
@@ -3100,7 +3100,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "burek-carsija",
     "name": "ブレクの店（旧市街）",
     "what": "旧市街のラザル・タネフ通りにある、名前に「ブレク」を掲げたパン屋（OSM）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Burek+%D0%9B%D0%B0%D0%B7%D0%B0%D1%80+%D0%A2%D0%B0%D0%BD%D0%B5%D0%B2+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Burek+%D0%9B%D0%B0%D0%B7%D0%B0%D1%80+%D0%A2%D0%B0%D0%BD%D0%B5%D0%B2+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "OpenStreetMap（Burek）",
@@ -3114,7 +3114,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "burek-kuki",
     "name": "ブレク・カイ・クキ（デバル・マーロ）",
     "what": "デバル・マーロのオルチェ・ニコロフ通りの、ブレクのパン屋（OSM）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%91%D1%83%D1%80%D0%B5%D0%BA+%D0%9A%D0%B0%D1%98+%D0%9A%D1%83%D0%BA%D0%B8+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%91%D1%83%D1%80%D0%B5%D0%BA+%D0%9A%D0%B0%D1%98+%D0%9A%D1%83%D0%BA%D0%B8+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "OpenStreetMap（Бурек Кај Куки）",
@@ -3128,7 +3128,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "bus-station",
     "name": "長距離バスターミナルの売店",
     "what": "バスターミナルの中に、ブレクを売る店がある。国境を越えるバスの前後に。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%90%D0%B2%D1%82%D0%BE%D0%B1%D1%83%D1%81%D0%BA%D0%B0+%D1%81%D1%82%D0%B0%D0%BD%D0%B8%D1%86%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%90%D0%B2%D1%82%D0%BE%D0%B1%D1%83%D1%81%D0%BA%D0%B0+%D1%81%D1%82%D0%B0%D0%BD%D0%B8%D1%86%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "Wikivoyage「Skopje」",
@@ -3142,7 +3142,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "dm",
     "name": "ゴスティルニツァ DM",
     "what": "デバル・マーロの人気のマケドニア料理の店。炭火の料理と居酒屋風の料理、にぎやかな夜。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%93%D0%BE%D1%81%D1%82%D0%B8%D0%BB%D0%BD%D0%B8%D1%86%D0%B0+%D0%94%D0%9C+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%93%D0%BE%D1%81%D1%82%D0%B8%D0%BB%D0%BD%D0%B8%D1%86%D0%B0+%D0%94%D0%9C+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "Wikivoyage「Skopje」",
@@ -3156,7 +3156,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "pastrmajlija-house",
     "name": "パストルマイリヤ＆グリル・ハウス",
     "what": "アエロドロム区の、店の名前に料理名を掲げる店（OSM）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9F%D0%B0%D1%81%D1%82%D1%80%D0%BC%D0%B0%D1%98%D0%BB%D0%B8%D1%98%D0%B0+%26+%D0%93%D1%80%D0%B8%D0%BB-%D1%85%D0%B0%D1%83%D1%81+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9F%D0%B0%D1%81%D1%82%D1%80%D0%BC%D0%B0%D1%98%D0%BB%D0%B8%D1%98%D0%B0+%26+%D0%93%D1%80%D0%B8%D0%BB-%D1%85%D0%B0%D1%83%D1%81+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "OpenStreetMap（Пастрмајлија & Грил-хаус）",
@@ -3171,7 +3171,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "hamza",
     "name": "ハムザ・ドネル（旧市街）",
     "what": "旧市街のケバブ屋。OSM で旧市街にあるハムザはビトパザルスカ通りのこの1軒（もう1軒は広場の南）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Hamza+Doner+Bitpazarska+Skopje&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Hamza+Doner+Bitpazarska+Skopje",
     "src": [
      {
       "name": "OpenStreetMap（Hamza Doner（Bitpazarska））",
@@ -3186,7 +3186,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "rigara",
     "name": "リガラ（菓子店）",
     "what": "旧市街の、作りたての菓子の店。Wikivoyage はバクラヴァをすすめる。80〜200デナル（2023年1月）。店の中も面白い。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A0%D0%B8%D0%B3%D0%B0%D1%80%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A0%D0%B8%D0%B3%D0%B0%D1%80%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "Wikivoyage「Skopje/Stara Čaršija」",
@@ -3200,7 +3200,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "antep",
     "name": "アンテプ・バクラヴァ",
     "what": "緑の市場の近くの、バクラヴァの菓子店（OSM）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%90%D0%BD%D1%82%D0%B5%D0%BF+%D0%B1%D0%B0%D0%BA%D0%BB%D0%B0%D0%B2%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%90%D0%BD%D1%82%D0%B5%D0%BF+%D0%B1%D0%B0%D0%BA%D0%BB%D0%B0%D0%B2%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "OpenStreetMap（Антеп баклава）",
@@ -3214,7 +3214,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "kaj-gotse",
     "name": "カイ・ゴツェ",
     "what": "旧市街のバルカン料理の店。主菜・野菜・ビール・マスティカで1,000デナル（約2,880円）を切る、と Wikivoyage。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9A%D0%B0%D1%98+%D0%93%D0%BE%D1%86%D0%B5+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9A%D0%B0%D1%98+%D0%93%D0%BE%D1%86%D0%B5+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "Wikivoyage「Skopje/Stara Čaršija」",
@@ -3228,7 +3228,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "dropstop",
     "name": "ドロップストップ（ワインのガストロバー）",
     "what": "マケドニアのワインに力を入れたガストロバー。ワインに合わせたコースもある。1963年の地震を生き残った建物の中。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dropstop+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dropstop+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "Wikivoyage「Skopje」",
@@ -3242,7 +3242,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "wine-berry",
     "name": "ワイン・ベリー",
     "what": "マケドニアと近隣国のワインがそろうワインバー。軽い料理と小皿。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Wine+Berry+Skopje&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Wine+Berry+Skopje",
     "src": [
      {
       "name": "Wikivoyage「Skopje」",
@@ -3256,7 +3256,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "star-grad",
     "name": "ピヴニツァ・スター・グラッド（オールド・タウン・ブルワリー）",
     "what": "生演奏と自家製ビールの店。小皿の料理も出す。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Old+Town+Brewery+Skopje&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Old+Town+Brewery+Skopje",
     "src": [
      {
       "name": "Wikivoyage「Skopje/Stara Čaršija」",
@@ -3309,7 +3309,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "土産の一覧の品は、ほとんどスコピエのふつうのスーパーで買えた、と旅の書き手。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%90%D1%98%D0%B2%D0%B0%D1%80+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%90%D1%98%D0%B2%D0%B0%D1%80+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "places": [
      "kam",
      "ramstore",
@@ -3348,7 +3348,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "カム・マーケット（中心部の店）・ラムストア（カピシュテツ）・スーパー・ヴェロ"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A2%D1%83%D1%80%D1%81%D0%BA%D0%BE+%D0%BA%D0%B0%D1%84%D0%B5+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A2%D1%83%D1%80%D1%81%D0%BA%D0%BE+%D0%BA%D0%B0%D1%84%D0%B5+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "places": [
      "kam",
      "ramstore",
@@ -3396,7 +3396,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "書き手の言う川沿いの店は、OSM では見つからなかった（地図に置いたのは中心部の別の店）。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%95%D0%B2%D1%80%D0%BE%D0%BF%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%95%D0%B2%D1%80%D0%BE%D0%BF%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "places": [
      "evropa"
     ],
@@ -3436,7 +3436,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "ティクヴェシュのワインの店・カムニク（ワインの店）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%92%D1%80%D0%B0%D0%BD%D0%B5%D1%86+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%92%D1%80%D0%B0%D0%BD%D0%B5%D1%86+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "places": [
      "tikves",
      "kamnik"
@@ -3472,7 +3472,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
       "text": "緑の市場（ゼレン・パザル）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A0%D0%B0%D0%BA%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A0%D0%B0%D0%BA%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "places": [
      "zelen-pazar"
     ],
@@ -3534,7 +3534,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "kam",
     "name": "カム・マーケット（中心部の店）",
     "what": "国でいちばん安いスーパーのチェーン（アルディ風）。この店は中心部の50番師団通り。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9A%D0%B0%D0%BC+%D0%BC%D0%B0%D1%80%D0%BA%D0%B5%D1%82+50-%D1%82%D0%B0+%D0%94%D0%B8%D0%B2%D0%B8%D0%B7%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9A%D0%B0%D0%BC+%D0%BC%D0%B0%D1%80%D0%BA%D0%B5%D1%82+50-%D1%82%D0%B0+%D0%94%D0%B8%D0%B2%D0%B8%D0%B7%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "Wikivoyage「North Macedonia」",
@@ -3554,7 +3554,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "ramstore",
     "name": "ラムストア（カピシュテツ）",
     "what": "中心部の南西、カピシュテツのスーパー（OSM）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ramstore+Kapishtec+Skopje&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ramstore+Kapishtec+Skopje",
     "src": [
      {
       "name": "OpenStreetMap（Ramstore（Kapištec））",
@@ -3569,7 +3569,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "vero",
     "name": "スーパー・ヴェロ",
     "what": "大きなスーパーの入ったモール。レストランやカフェ、携帯会社の店もある。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Super+Vero+Skopje&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Super+Vero+Skopje",
     "src": [
      {
       "name": "Wikivoyage「Skopje/Centar」",
@@ -3584,7 +3584,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "evropa",
     "name": "エヴロパの菓子店（中心部）",
     "what": "スコピエのチョコレート工場エヴロパの名前の菓子店（OSM）。ディミトリエ・チュポフスキ通り。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%95%D0%B2%D1%80%D0%BE%D0%BF%D0%B0+%D0%94%D0%B8%D0%BC%D0%B8%D1%82%D1%80%D0%B8%D0%B5+%D0%A7%D1%83%D0%BF%D0%BE%D0%B2%D1%81%D0%BA%D0%B8+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%95%D0%B2%D1%80%D0%BE%D0%BF%D0%B0+%D0%94%D0%B8%D0%BC%D0%B8%D1%82%D1%80%D0%B8%D0%B5+%D0%A7%D1%83%D0%BF%D0%BE%D0%B2%D1%81%D0%BA%D0%B8+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "OpenStreetMap（Европа бр. 4）",
@@ -3603,7 +3603,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "tikves",
     "name": "ティクヴェシュのワインの店",
     "what": "大きな造り手ティクヴェシュの名前のワインの店（OSM）。川沿いの11月13日通り。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A2%D0%B8%D0%BA%D0%B2%D0%B5%D1%88+%D0%9A%D0%B5%D1%98+13-%D1%82%D0%B8+%D0%9D%D0%BE%D0%B5%D0%BC%D0%B2%D1%80%D0%B8+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A2%D0%B8%D0%BA%D0%B2%D0%B5%D1%88+%D0%9A%D0%B5%D1%98+13-%D1%82%D0%B8+%D0%9D%D0%BE%D0%B5%D0%BC%D0%B2%D1%80%D0%B8+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "OpenStreetMap（Tikves）",
@@ -3622,7 +3622,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "kamnik",
     "name": "カムニク（ワインの店）",
     "what": "ディミトリエ・チュポフスキ通りのワインの店（OSM）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9A%D0%B0%D0%BC%D0%BD%D0%B8%D0%BA+%D0%94%D0%B8%D0%BC%D0%B8%D1%82%D1%80%D0%B8%D0%B5+%D0%A7%D1%83%D0%BF%D0%BE%D0%B2%D1%81%D0%BA%D0%B8+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%9A%D0%B0%D0%BC%D0%BD%D0%B8%D0%BA+%D0%94%D0%B8%D0%BC%D0%B8%D1%82%D1%80%D0%B8%D0%B5+%D0%A7%D1%83%D0%BF%D0%BE%D0%B2%D1%81%D0%BA%D0%B8+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "OpenStreetMap（Kamnik）",
@@ -3636,7 +3636,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "zelen-pazar",
     "name": "緑の市場（ゼレン・パザル）",
     "what": "旅行者が少ない農家の市場で、値段が手ごろ。自家製の蒸留酒も売っている。議会の近く。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%97%D0%B5%D0%BB%D0%B5%D0%BD+%D0%BF%D0%B0%D0%B7%D0%B0%D1%80+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%97%D0%B5%D0%BB%D0%B5%D0%BD+%D0%BF%D0%B0%D0%B7%D0%B0%D1%80+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "Wikivoyage「Skopje/Centar」",
@@ -3655,7 +3655,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "id": "old-bazaar",
     "name": "旧市街の店々",
     "what": "通りごとに金・靴・鍋・服と商う品が分かれていた市場。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D1%82%D0%B0%D1%80%D0%B0+%D1%87%D0%B0%D1%80%D1%88%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D0%A1%D1%82%D0%B0%D1%80%D0%B0+%D1%87%D0%B0%D1%80%D1%88%D0%B8%D1%98%D0%B0+%D0%A1%D0%BA%D0%BE%D0%BF%D1%98%D0%B5",
     "src": [
      {
       "name": "Wikivoyage「Skopje/Stara Čaršija」",
@@ -4541,7 +4541,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
     "address": "Filip Vtori Makedonski 3, Soravia Center, floor 6, 1000 Skopje, North Macedonia",
     "tel": "（市外局番 02）3118-063／国外からは +389 2 3118 063",
     "note": "スコピエに日本の大使館がある（兼轄ではない）。ソラヴィア・センターの6階。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Soravia+Center+Skopje&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Soravia+Center+Skopje",
     "src": [
      {
       "name": "外務省 海外安全ホームページ（北マケドニア 安全対策基礎データ）",
@@ -4553,7 +4553,7 @@ export const SKOPJE: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-11-14",
- "updated": "2026-11-22",
- "hash": "fbbc2226f18b731c"
+ "updated": "2026-12-08",
+ "hash": "5605b169c0e12053"
 }
 /* END GUIDE */;

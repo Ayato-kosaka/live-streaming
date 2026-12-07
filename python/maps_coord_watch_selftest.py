@@ -16,6 +16,7 @@
 | `encoded` | 欄の字の %xx を戻してから読む | `query=42.68%2C23.31` |
 | `tpl` | 面を組む字の座標（`${…},${…}`） | `query=${s.lat},${s.lon}` |
 | `at` | `/maps/@緯度,経度` の形 | `maps/@42.68,23.31,15z` |
+| `hl` | 検索リンクの `hl=` を落とす（#1620） | `maps/search/?api=1&query=…&hl=ja` |
 | `escape` | HTML の `&amp;` と埋め込み JSON の `\\u0026` を戻す | 書き出した面の中の座標の道 |
 
 それぞれ**その足の確かめだけ**が落ちることまで見る（`num` だけは `encoded` `escape` も一緒に落ちる。
@@ -77,6 +78,15 @@ check("", "埋め込みの開いたときの中心（ll）は押して飛ぶ先�
 coords, names = mw.scan_text("https://www.google.com/search?q=42.69,23.32")
 check("", "ふつうの Google 検索は Google マップの道として数えない", coords == [] and names == 0)
 
+print("[2b] hl 付きの検索を落とすか（座標の判定とは独立）")
+HL_BAD = "https://www.google.com/maps/search/?api=1&query=Calea+Victoriei+Bucure%C8%99ti&hl=ja"
+check("hl", "hl 付きの検索を1本と数える", len(mw.scan_hl(HL_BAD)) == 1)
+check("hl", "HTML の &amp;hl= も数える", len(mw.scan_hl(HL_BAD.replace("&", "&amp;"))) == 1)
+check("", "hl 無しの検索は数えない", mw.scan_hl(good) == [])
+check("", "マイマップの埋め込みの hl は数えない",
+      mw.scan_hl("https://www.google.com/maps/d/embed?mid=abc&hl=ja&z=15") == [])
+check("", "組む道具が hl を付けない", "hl=" not in ml.search("Calea Victoriei", "București"))
+
 print("[3] 組む道具が座標を受け取らない")
 try:
     ml.search("42.689948,23.327621")
@@ -118,6 +128,9 @@ with tempfile.TemporaryDirectory() as td:
     (t / "root/site/content/b.ts").write_text(BAD["num"], encoding="utf-8")
     rc = run(*["--root", str(t / "root")])
     check("num", "焼いたものに座標の道が1本在れば 1", rc == 1)
+    (t / "root/site/content/b.ts").write_text(HL_BAD, encoding="utf-8")
+    rc = run(*["--root", str(t / "root")])
+    check("hl", "焼いたものに hl 付きの検索が1本在れば 1", rc == 1)
     rc = run(*["--root", str(t / "empty"), "--dist", str(t / "empty")])
     check("", "書き出しに道が1本も無ければ 2", rc == 2)
 
@@ -134,7 +147,7 @@ if not os.environ.get("BREAK") and not os.environ.get("MAPS_SELFTEST_INNER"):
     # `num` だけは3つ一緒に赤くなるのが正しい。%xx を戻した字も、HTML から戻した字も、
     # 最後は「数どうしの座標か」で判じる——土台の足を抜けば、上に乗った足も立たない
     EXPECT = {"num": {"num", "encoded", "escape"}, "encoded": {"encoded"}, "tpl": {"tpl"},
-              "at": {"at"}, "escape": {"escape"}}
+              "at": {"at"}, "escape": {"escape", "hl"}, "hl": {"hl"}}
     for leg, want in EXPECT.items():
         r = subprocess.run([sys.executable, __file__], capture_output=True, text=True,
                            env={**os.environ, "BREAK": leg, "MAPS_SELFTEST_INNER": "1"}, timeout=120)
