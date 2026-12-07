@@ -5,37 +5,93 @@
  "dest": "L0B8yAUmF04/clips",
  "video": "L0B8yAUmF04",
  "channel": null,
- "request": "shorts/requests/bday28-L0B8yAUmF04-clips-20261207.json",
- "status": "failed",
+ "request": "shorts/requests/bday28-L0B8yAUmF04-clips-20261207b.json",
+ "status": "ok",
  "stages": {
-  "download": "failed"
+  "download": "ok",
+  "meta": "ok",
+  "clips": "ok",
+  "sheets": "ok"
  },
  "counts": {
-  "sheets": 0,
+  "sheets": 16,
   "caption_segments": 0,
   "transcript_segments": 0,
   "cuts": 0,
-  "clips": 0,
-  "clips_ok": 0,
-  "clip_seconds": 0,
+  "clips": 3,
+  "clips_ok": 3,
+  "clip_seconds": 960.0,
   "channel_entries": 0,
-  "files": 2
+  "files": 27
  },
  "bytes": {
-  "plain": 1304,
-  "tar_gz": 1079,
-  "encrypted": 1088
+  "plain": 364836847,
+  "tar_gz": 364101449,
+  "encrypted": 364101456
  },
  "encrypted_files": [
   {
-   "name": "payload.enc",
-   "bytes": 1088,
-   "sha256": "8846ecac05b35165c4d637d34c1f9719eeb0058b2d8789f75a0e0a897ad2f016"
+   "name": "payload.enc.000",
+   "bytes": 47185920,
+   "sha256": "24472902ec4c01a7615125cb0e0514596d53a88329bf1e508bafbf4134e4281b"
+  },
+  {
+   "name": "payload.enc.001",
+   "bytes": 47185920,
+   "sha256": "bb8416cc77eef0e183c1bd6d227f7f7406ccf50c311d61ea8d0cde37ee853418"
+  },
+  {
+   "name": "payload.enc.002",
+   "bytes": 47185920,
+   "sha256": "7d95b2031abfb518c96db99b20e10af4b6f1b2785b175afd1aa372a2f6257fc0"
+  },
+  {
+   "name": "payload.enc.003",
+   "bytes": 47185920,
+   "sha256": "b289052d058c99568fc26f78e9451bb67daf0cb3c9f943a97127cd31968b399a"
+  },
+  {
+   "name": "payload.enc.004",
+   "bytes": 47185920,
+   "sha256": "853c4390f229f2e5ef7c058725f6db9b4b60d7db2dd7260e060331f7d1c676b5"
+  },
+  {
+   "name": "payload.enc.005",
+   "bytes": 47185920,
+   "sha256": "03a71717a7ca5b7e03d67a3c1e8d29a99b7618513b10395f1e30e776d5f6342c"
+  },
+  {
+   "name": "payload.enc.006",
+   "bytes": 47185920,
+   "sha256": "7ae34b4c302a5602f9f31f48e664f7095fa82b749a06ae2596a26e8771b579ea"
+  },
+  {
+   "name": "payload.enc.007",
+   "bytes": 33800016,
+   "sha256": "b327067895ce3fec16d85fed28ffda404f3130abd6ad56294dc4f03f8bc3ae48"
   }
  ],
- "hmac_sha256": "59c50577ad34278922a829ce51ddf7d8596048a16dc1631a93aa945da9ae3418",
+ "hmac_sha256": "302e6e20c0c144a89d01d0d82639e692dbd2d19f51cf48dfca84fee49f73453d",
  "pubkey_sha256": "a137415d2147a6c16c6c917d14a0c0da619d29ed3bd70fe73634768b581d01e0",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
- "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47859039551",
- "created_at": "2026-12-07T16:02:18+00:00"
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47861770012",
+ "created_at": "2026-12-07T16:51:01+00:00",
+ "sheets": {
+  "key_file": "sheets.key.enc",
+  "encrypted_files": [
+   {
+    "name": "sheets.enc",
+    "bytes": 6446976,
+    "sha256": "13d46bf175642147f86e333386e64f415ff15adacaa917066f17788d7beeabb6"
+   }
+  ],
+  "hmac_sha256": "8586e6dc8a3eee130dd23238551cb23c76b94cf5a60e302bfd7573b2b073c1f6",
+  "files": 20,
+  "sheets": 16,
+  "bytes": {
+   "plain": 6689107,
+   "tar_gz": 6446967,
+   "encrypted": 6446976
+  }
+ }
 }
