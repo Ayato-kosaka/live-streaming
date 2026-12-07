@@ -780,7 +780,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "人混みで、気づかないうちにバッグを開けられる被害が多い"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Knez+Mihailova+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kneza+Mihaila+Beograd&hl=ja",
     "src": [
      {
       "name": "Wikipedia「Knez Mihailova Street」",
@@ -4035,7 +4035,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-11-22",
- "updated": "2026-11-23",
- "hash": "f3d25eca203e0961"
+ "updated": "2026-12-08",
+ "hash": "8db1e8c2dbdba675"
 }
 /* END GUIDE */;
