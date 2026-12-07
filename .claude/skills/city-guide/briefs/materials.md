@@ -46,7 +46,7 @@
 3. **国の表**: 新しい国・街なら、先に `python/data/guide/cities.json` に国（`flag` `tz` `money`）と、街・日帰りの `bbox` を足す（座標の枠がここから決まる）
 4. **事実**: 出どころは Wikipedia（日本語・英語）・Wikivoyage・観光局・外務省 海外安全ホームページ・店の献立（PDF も）・2024年以降のニュース。
    1本ずつの WebFetch を作業箱で重ねない——`actions.md` の調べで1回にまとめる（無ければ、1つの出どころから複数の項目を取る）
-5. **台本から書く**: `python3 python/guide_book_build.py build <国>/<街>`。座標は `… geo <国>/<街> 鍵=問い …`（枠の外は捨てる）。「地図で見る」の `maps(…)` の字は **Google の地図の札の名前**（英語の通り名・ウィキペディアの見出しを写さない。通り・広場・地区が外れやすい。#353）、借りた写真の欄は `… photo <国>/<街> 鍵=File:… …`。**JSON を手で直さない**
+5. **台本から書く**: `python3 python/guide_book_build.py build <国>/<街>`。座標は `… geo <国>/<街> 鍵=問い …`（枠の外は捨てる）。「地図で見る」の `maps(…)` の字は **Google の地図の札の名前**に寄せ、**通り・広場の行は EC2 の Chrome で開いて札が出るのを見る**（#353）、借りた写真の欄は `… photo <国>/<街> 鍵=File:… …`。**JSON を手で直さない**
 6. **注文書**: 鍵が `guidebook.json` に入ってから `python/data/guide/<国>/<街>/art_order.json` を書く（ブカレストの形。表紙は `catch` を書く）。**ここで一度 push する**
 7. **面**: `python3 python/guidebook_bake.py <国>/<街>` → `site/app/travel/<国>/<街>/page.tsx` はブカレストのを写す → 名簿 `site/content/guidebook/index.ts` に1行・
    `site/content/travel.ts` の `CITIES` に **`draft: true` つきで**1行（国の面が無い国は `CITY_ONLY`）→ `python/data/seo_targets.json` の `targets` と `pages`
