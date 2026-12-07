@@ -575,7 +575,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "夕暮れどきがいい。明るいうちに登る"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Shali+Fortress+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Shali+Fortress+Siwa+Oasis",
     "todo": [
      "shali"
     ],
@@ -650,7 +650,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "外国人の大人120ポンド（約360円）・学生60ポンド（約180円）。9時から17時（2024年11月の料金表）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Temple+of+the+Oracle+Aghurmi+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Temple+of+the+Oracle+Aghurmi+Siwa+Oasis",
     "todo": [
      "oracle"
     ],
@@ -726,7 +726,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "洞窟の墓はおよそ3,000。壁画のよく残った墓に入れる"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Gebel+al-Mawta+Mountain+of+the+Dead+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gebel+al-Mawta+Mountain+of+the+Dead+Siwa+Oasis",
     "src": [
      {
       "name": "Wikivoyage「Siwa」",
@@ -797,7 +797,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "10時前に着くと空いていて水がきれい。水着の上にTシャツとズボンを着て入る"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Cleopatra%27s+Bath+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Cleopatra%27s+Bath+Siwa+Oasis",
     "todo": [
      "cleopatra"
     ],
@@ -883,7 +883,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "虫が多い。虫よけを持って行く"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Fatnas+Island+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Fatnas+Island+Siwa+Oasis",
     "todo": [
      "fatnas"
     ],
@@ -963,7 +963,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "浮くだけで、飛び込まない。水は案内の人が用意した水で洗い流す。更衣室は無く、塩の山のかげで着替える。塩の結晶は鋭いので、ひものあるサンダルで"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Siwa+salt+pools+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Siwa+salt+pools+Siwa+Oasis",
     "todo": [
      "saltpool"
     ],
@@ -1035,7 +1035,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "町のまわりにある大きな塩の湖。水は塩辛くて畑には使えないが、渡り鳥が集まる。農業の排水が流れこんでできた湖だ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Lake+Siwa+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Lake+Siwa+Siwa+Oasis",
     "src": [
      {
       "name": "Wikivoyage「Siwa」",
@@ -1088,7 +1088,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "シャーリーの頂上にあるシワでいちばん古いモスクで、1106〜1107年に建った。泥で建てたものとしてはアフリカでいちばん古いとされる。ケルシェフとヤシの幹で作り、窓はオリーブの木の幹。直しが2011年と2015年に入った。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Atiq+Mosque+Siwa+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Atiq+Mosque+Siwa+Siwa+Oasis",
     "src": [
      {
       "name": "Wikipedia「Atiq Mosque (Siwa)」",
@@ -1131,7 +1131,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "アモン神殿の南400mにある神殿の跡で、紀元前380年ごろにネクタネボ王が建てたとされる。1897年にオスマンの総督が、石を警察署に使おうと爆破した。いまは壁が1枚と、大きな石のかけらが残るだけ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Umm+Ubayda+Temple+Siwa+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Umm+Ubayda+Temple+Siwa+Siwa+Oasis",
     "src": [
      {
       "name": "Wikivoyage「Siwa」",
@@ -1180,7 +1180,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "町の南東4kmの石灰岩の崖で、登ると眺めがいい。熱い砂に20分うまると、リウマチによいとされる。毎年10月には、シワの人が集まる祭り（シヤーハ）が開かれる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Gebel+Dakrour+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gebel+Dakrour+Siwa+Oasis",
     "src": [
      {
       "name": "Wikivoyage「Siwa」",
@@ -1243,7 +1243,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "国立公園の許可料が要る。外国人は1人1日10ドル（約1,600円）。砂漠へは案内の人と行く"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bir+Wahed+Siwa+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bir+Wahed+Siwa+Siwa+Oasis",
     "todo": [
      "safari"
     ],
@@ -1304,7 +1304,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ローマ時代の泉で、真水で泳げる。砂漠のツアーでは、ここで泳いで昼ごはんを食べる行程が組まれる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Abu+Shuruf+Siwa+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Abu+Shuruf+Siwa+Siwa+Oasis",
     "src": [
      {
       "name": "Siwawi「Travel with Siwawi」（行程の例）",
@@ -1352,7 +1352,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "オリーブの搾油で知られる村で、近くには双子の塩湖がある。ツアーの行程の中でシャーリーへ戻る途中に寄る。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=El+Zeitun+Siwa+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=El+Zeitun+Siwa+Siwa+Oasis",
     "src": [
      {
       "name": "Siwawi「Travel with Siwawi」（行程の例）",
@@ -1409,7 +1409,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "車と案内の人（4WDは1日5,000ポンド。マラキもアブ・シュルーフも行ける）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=El+Maraqi+Siwa+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=El+Maraqi+Siwa+Siwa+Oasis",
     "src": [
      {
       "name": "Wikivoyage「Siwa」",
@@ -1472,7 +1472,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "リビア国境に近く、軍に見学を止められることがある"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bilad+er-Rum+Siwa+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bilad+er-Rum+Siwa+Siwa+Oasis",
     "src": [
      {
       "name": "Wikivoyage「Siwa」",
@@ -1515,7 +1515,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "町の西25kmの村で、ギリシャ・ローマ時代の墓がある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ain+Duheiba+Siwa+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ain+Duheiba+Siwa+Siwa+Oasis",
     "src": [
      {
       "name": "Wikivoyage「Siwa」",
@@ -1540,7 +1540,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     "rank": 3,
     "body": "床が塩でできたレストラン、テケイェット・エラミールの中にある、シワの歴史の小さな博物館。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tekeyet+Elamir+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tekeyet+Elamir+Siwa+Oasis",
     "src": [
      {
       "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
@@ -1583,7 +1583,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "デーツ専門の店が市場の広場のまわりに集まっている"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Siwa+market+square+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Siwa+market+square+Siwa+Oasis",
     "src": [
      {
       "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
@@ -1618,84 +1618,84 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     "id": "cleopatra",
     "name": "クレオパトラの泉",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Cleopatra%27s+Bath+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Cleopatra%27s+Bath+Siwa+Oasis",
     "km": 3.1
    },
    {
     "id": "fatnas",
     "name": "ファトナス島",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Fatnas+Island+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Fatnas+Island+Siwa+Oasis",
     "km": 3.9
    },
    {
     "id": "saltpools",
     "name": "塩湖",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Siwa+salt+pools+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Siwa+salt+pools+Siwa+Oasis",
     "km": 9.4
    },
    {
     "id": "lake",
     "name": "シワ湖と渡り鳥",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Lake+Siwa+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Lake+Siwa+Siwa+Oasis",
     "km": 5.1
    },
    {
     "id": "umm",
     "name": "ウンム・ウベイダ神殿",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Umm+Ubayda+Temple+Siwa+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Umm+Ubayda+Temple+Siwa+Siwa+Oasis",
     "km": 2.6
    },
    {
     "id": "dakrour",
     "name": "ダクルール山",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Gebel+Dakrour+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gebel+Dakrour+Siwa+Oasis",
     "km": 3.7
    },
    {
     "id": "birwahed",
     "name": "ビル・ワヒド",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bir+Wahed+Siwa+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bir+Wahed+Siwa+Siwa+Oasis",
     "km": 11
    },
    {
     "id": "shuruf",
     "name": "アブ・シュルーフ",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Abu+Shuruf+Siwa+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Abu+Shuruf+Siwa+Siwa+Oasis",
     "km": 22
    },
    {
     "id": "zeitun",
     "name": "ザイトゥーン村とオリーブ搾り",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=El+Zeitun+Siwa+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=El+Zeitun+Siwa+Siwa+Oasis",
     "km": 21
    },
    {
     "id": "maraqi",
     "name": "マラキ",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=El+Maraqi+Siwa+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=El+Maraqi+Siwa+Siwa+Oasis",
     "km": 19
    },
    {
     "id": "bilad",
     "name": "ビラド・エル・ルーム",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bilad+er-Rum+Siwa+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bilad+er-Rum+Siwa+Siwa+Oasis",
     "km": 11
    },
    {
     "id": "duheiba",
     "name": "アイン・ドゥヘイバ",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ain+Duheiba+Siwa+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ain+Duheiba+Siwa+Siwa+Oasis",
     "km": 8.6
    }
   ],
@@ -1737,7 +1737,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "レンズ豆・米・マカロニなどを混ぜた料理で、国民食と考える人もいる。フライドオニオンをのせる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Koshary+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Koshary+%D8%B3%D9%8A%D9%88%D8%A9",
     "kinds": [
      "local",
      "quick"
@@ -1770,7 +1770,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "アブドゥ・レストラン（町の中心）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ful+medames+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ful+medames+%D8%B3%D9%8A%D9%88%D8%A9",
     "places": [
      "abdu"
     ],
@@ -1801,7 +1801,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "アブドゥ・レストラン（町の中心）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ta%27ameya+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ta%27ameya+%D8%B3%D9%8A%D9%88%D8%A9",
     "places": [
      "abdu"
     ],
@@ -1832,7 +1832,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "鶏やうさぎを合わせる作りが書かれている。豚は書かれていない。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Molokhiya+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Molokhiya+%D8%B3%D9%8A%D9%88%D8%A9",
     "kinds": [
      "local"
     ],
@@ -1864,7 +1864,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "肉の種類は出どころに書かれていない。店で確かめる。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Feteer+meshaltet+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Feteer+meshaltet+%D8%B3%D9%8A%D9%88%D8%A9",
     "kinds": [
      "local",
      "quick"
@@ -1903,7 +1903,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "厚めで、中が空洞になるピタ。どの食事にも添えて、料理をすくったり、ケバブやファラフェルを包んだりする。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Eish+baladi+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Eish+baladi+%D8%B3%D9%8A%D9%88%D8%A9",
     "kinds": [
      "local",
      "quick"
@@ -1931,7 +1931,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "羊と牛が多いと書かれている。店で確かめる。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kofta+%26+Kabab+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kofta+%26+Kabab+%D8%B3%D9%8A%D9%88%D8%A9",
     "kinds": [
      "local"
     ],
@@ -1958,7 +1958,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "鳩・鶏・鴨は、エジプトでよく食べる肉。シワのレストランの献立にも、詰め物をした鳩が載る。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Hamam+mahshi+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Hamam+mahshi+%D8%B3%D9%8A%D9%88%D8%A9",
     "kinds": [
      "local"
     ],
@@ -1990,7 +1990,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "米と野菜の詰め物。肉が入る作りは出どころに書かれていない。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Mahshi+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Mahshi+%D8%B3%D9%8A%D9%88%D8%A9",
     "kinds": [
      "local"
     ],
@@ -2021,7 +2021,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "肉の種類は出どころに書かれていない。店で確かめる。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Couscous+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Couscous+%D8%B3%D9%8A%D9%88%D8%A9",
     "places": [
      "abdu"
     ],
@@ -2056,7 +2056,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "エジプトの食事は、パンと一緒に、サラダ・フムス・チーズなどの前菜から始まる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Hummus+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Hummus+%D8%B3%D9%8A%D9%88%D8%A9",
     "kinds": [
      "local"
     ],
@@ -2078,7 +2078,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "エジプトでいちばん食べられている白いチーズ。エジプトのチーズ作りは第1王朝の時代までさかのぼる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Domiati+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Domiati+%D8%B3%D9%8A%D9%88%D8%A9",
     "kinds": [
      "local"
     ],
@@ -2105,7 +2105,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "肉の種類は出どころに書かれていない。店で確かめる。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Shawarma+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Shawarma+%D8%B3%D9%8A%D9%88%D8%A9",
     "kinds": [
      "quick"
     ],
@@ -2127,7 +2127,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "シワのナツメヤシの実。エジプトの生産のおよそ2%がシワでとれる。デーツ専門の店が、市場の広場のまわりにある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dates+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dates+%D8%B3%D9%8A%D9%88%D8%A9",
     "kinds": [
      "sweets",
      "quick"
@@ -2171,7 +2171,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "普通のデーツのほかに、アーモンドやチョコレートを詰めたものも売られている。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dates+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dates+%D8%B3%D9%8A%D9%88%D8%A9",
     "kinds": [
      "sweets",
      "quick"
@@ -2199,7 +2199,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "シャーリーの入口の食堂のデザートとして、コナファとともに挙げられている。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Date+chocolate+cake+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Date+chocolate+cake+%D8%B3%D9%8A%D9%88%D8%A9",
     "kinds": [
      "sweets"
     ],
@@ -2231,7 +2231,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "オラ・レストラン（ヤシの木ホテルの前）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Olives+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Olives+%D8%B3%D9%8A%D9%88%D8%A9",
     "places": [
      "ola"
     ],
@@ -2278,7 +2278,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "細い麺状の生地にナッツやクリームを詰めた菓子。ラマダンの季節の定番でもある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kunafa+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kunafa+%D8%B3%D9%8A%D9%88%D8%A9",
     "kinds": [
      "sweets"
     ],
@@ -2305,7 +2305,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "セモリナ・砂糖・バター・ナッツで作る、エジプトの定番の菓子。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Basbousa+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Basbousa+%D8%B3%D9%8A%D9%88%D8%A9",
     "kinds": [
      "sweets"
     ],
@@ -2327,7 +2327,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ラマダンに、日没の食事の席に出る菓子。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Qatayef+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Qatayef+%D8%B3%D9%8A%D9%88%D8%A9",
     "kinds": [
      "sweets"
     ],
@@ -2349,7 +2349,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "エジプトの人気の菓子。菓子の材料には、デーツ・はちみつ・アーモンドもよく使う。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Baqlawa+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Baqlawa+%D8%B3%D9%8A%D9%88%D8%A9",
     "kinds": [
      "sweets"
     ],
@@ -2376,7 +2376,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "ムフラ（家族のレストラン）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Siwan+tea+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Siwan+tea+%D8%B3%D9%8A%D9%88%D8%A9",
     "places": [
      "muhra"
     ],
@@ -2416,7 +2416,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "ムフラ（家族のレストラン）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Shai+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Shai+%D8%B3%D9%8A%D9%88%D8%A9",
     "places": [
      "muhra"
     ],
@@ -2441,7 +2441,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ハイビスカスの萼のお茶。とても甘くして冷やして飲むことが多い。シワでもハイビスカスが育てられている。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Karkadeh+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Karkadeh+%D8%B3%D9%8A%D9%88%D8%A9",
     "kinds": [
      "drinks"
     ],
@@ -2473,7 +2473,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "テケイェット・エラミール（塩の床のレストランとカフェ）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ahwa+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ahwa+%D8%B3%D9%8A%D9%88%D8%A9",
     "places": [
      "tekeyet"
     ],
@@ -2503,7 +2503,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "クレオパトラの泉のまわりの店・テケイェット・エラミール（塩の床のレストランとカフェ）・アブドゥ・レストラン（町の中心）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Asir+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Asir+%D8%B3%D9%8A%D9%88%D8%A9",
     "places": [
      "cleoshops",
      "tekeyet",
@@ -2546,7 +2546,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ミント・シナモン・しょうがなどのハーブティーと並んで、よく飲まれる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Sahlab+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Sahlab+%D8%B3%D9%8A%D9%88%D8%A9",
     "kinds": [
      "drinks"
     ],
@@ -2568,7 +2568,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "夏によく飲む、酸っぱい冷たい飲み物。アラビア語の名前は「インドのデーツ」。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tamr+hindi+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tamr+hindi+%D8%B3%D9%8A%D9%88%D8%A9",
     "kinds": [
      "drinks"
     ],
@@ -2586,7 +2586,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     "id": "abdu",
     "name": "アブドゥ・レストラン（町の中心）",
     "what": "町の中心にある食堂で、毎日8時から1時まで。1人200〜400ポンド（2026年10月）。トマトのフール・ファラフェル・ミックスグリル・鶏のオリーブ煮・クスクス・ピザ・パスタが載っている（2026年7月）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Abdu+Restaurant+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Abdu+Restaurant+Siwa+Oasis",
     "src": [
      {
       "name": "Restaurant Guru「Abdu Restaurant」（2026年10月22日更新）",
@@ -2606,7 +2606,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     "id": "ola",
     "name": "オラ・レストラン（ヤシの木ホテルの前）",
     "what": "中庭の席のあるレストランで、毎日12時から23時。1人200〜400ポンド（2026年9月）。献立には、鶏のオリーブ煮・ザクロの糖蜜の鶏・ローズマリーの鶏・スパゲッティ・朝食・ラクダ肉などが載っている（2026年7月）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=OLA+restaurant+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=OLA+restaurant+Siwa+Oasis",
     "src": [
      {
       "name": "Restaurant Guru「OLA restaurant」（2026年9月24日更新）",
@@ -2625,7 +2625,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     "id": "muhra",
     "name": "ムフラ（家族のレストラン）",
     "what": "家族でやっているレストラン。魚介・カレーのほか、ミントティーが載っている（2026年7月）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Muhra+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Muhra+Siwa+Oasis",
     "src": [
      {
       "name": "Wanderlog「Siwa Restaurants, Cafés, and Shops」（2026年7月29日更新）",
@@ -2645,7 +2645,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     "id": "tekeyet",
     "name": "テケイェット・エラミール（塩の床のレストランとカフェ）",
     "what": "床が塩でできたレストラン。小さな博物館もある。朝食・タジン・ジュース・デザートが並び、本物のエスプレッソマシンがある（2026年の旅行記）。毎日9時から24時、1人200〜400ポンド（2026年11月）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tekeyet+Elamir+Restaurant+%26+Caf%C3%A9+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tekeyet+Elamir+Restaurant+%26+Caf%C3%A9+Siwa+Oasis",
     "src": [
      {
       "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
@@ -2665,7 +2665,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     "id": "cleoshops",
     "name": "クレオパトラの泉のまわりの店",
     "what": "泉のまわりには店とレストランが並び、泉の前の小さな店ではスパゲッティとマンゴージュースが出る。みやげ物は、シャーリーの入口か泉のまわりがいちばん揃う（2026年の記事）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Cleopatra%27s+Spring+shops+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Cleopatra%27s+Spring+shops+Siwa+Oasis",
     "src": [
      {
       "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
@@ -2702,7 +2702,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "シワのナツメヤシの実。デーツ専門の店が、市場の広場のまわりにある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dates+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dates+%D8%B3%D9%8A%D9%88%D8%A9",
     "src": [
      {
       "name": "Wikivoyage「Siwa」",
@@ -2742,7 +2742,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "アーモンドやチョコレートを詰めたデーツ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dates+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dates+%D8%B3%D9%8A%D9%88%D8%A9",
     "src": [
      {
       "name": "Wikivoyage「Siwa」",
@@ -2771,7 +2771,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "シャーリーの入口のみやげ物通り・クレオパトラの泉のまわりの店"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Olives+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Olives+%D8%B3%D9%8A%D9%88%D8%A9",
     "places": [
      "shalimarket",
      "cleoshops"
@@ -2815,7 +2815,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "シャーリーの入口のみやげ物通り・クレオパトラの泉のまわりの店"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Olive+oil+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Olive+oil+%D8%B3%D9%8A%D9%88%D8%A9",
     "places": [
      "shalimarket",
      "cleoshops"
@@ -2853,7 +2853,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "シャーリーの入口のみやげ物通り"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bath+salt+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bath+salt+%D8%B3%D9%8A%D9%88%D8%A9",
     "places": [
      "shalimarket"
     ],
@@ -2885,7 +2885,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "シャーリーの入口のみやげ物通り・クレオパトラの泉のまわりの店"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Embroidery+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Embroidery+%D8%B3%D9%8A%D9%88%D8%A9",
     "places": [
      "shalimarket",
      "cleoshops"
@@ -2923,7 +2923,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
       "text": "シャーリーの入口のみやげ物通り"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Lamps+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Lamps+%D8%B3%D9%8A%D9%88%D8%A9",
     "places": [
      "shalimarket"
     ],
@@ -2950,7 +2950,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ヤシの葉で編んだかごは、シワのみやげの定番。昔から、ヤシの葉の細工に飾りを施して織ってきた。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Palm+baskets+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Palm+baskets+%D8%B3%D9%8A%D9%88%D8%A9",
     "src": [
      {
       "name": "Wikivoyage「Siwa」",
@@ -2979,7 +2979,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "地元の工芸品やジュエリーが、人気のみやげ物に挙げられている。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Jewelry+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Jewelry+%D8%B3%D9%8A%D9%88%D8%A9",
     "src": [
      {
       "name": "Wikivoyage「Siwa」",
@@ -3003,7 +3003,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "赤い茶葉と緑の茶葉が、デーツとオリーブの店で売られている。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Siwan+tea+%D8%B3%D9%8A%D9%88%D8%A9&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Siwan+tea+%D8%B3%D9%8A%D9%88%D8%A9",
     "src": [
      {
       "name": "Wikivoyage「Siwa」",
@@ -3023,7 +3023,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     "id": "shalimarket",
     "name": "シャーリーの入口のみやげ物通り",
     "what": "シャーリーの入口にみやげ物の通りがあり、刺繍・ランプ・バスソルト・瓶詰めのオリーブとオリーブオイルが並ぶ。夜9時ごろも開いている（2026年1月の記事）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Shali+souvenir+street+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Shali+souvenir+street+Siwa+Oasis",
     "src": [
      {
       "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
@@ -3038,7 +3038,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     "id": "cleoshops",
     "name": "クレオパトラの泉のまわりの店",
     "what": "泉のまわりには店とレストランが並び、泉の前の小さな店ではスパゲッティとマンゴージュースが出る。みやげ物は、シャーリーの入口か泉のまわりがいちばん揃う（2026年の記事）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Cleopatra%27s+Spring+shops+Siwa+Oasis&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Cleopatra%27s+Spring+shops+Siwa+Oasis",
     "src": [
      {
       "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
@@ -3778,7 +3778,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
     "address": "81 Corniche El Nil Street, Maadi, Cairo",
     "tel": "（市外局番02）2528-5910",
     "note": "日本の大使館はカイロにあり、シワからはとても遠い。パスポートをなくしたら、警察に届けてから大使館に連絡する。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Embassy+of+Japan+Cairo&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Embassy+of+Japan+Cairo",
     "src": [
      {
       "name": "外務省 海外安全ホームページ（エジプト 安全対策基礎データ。2025年8月13日更新）",
@@ -3790,7 +3790,7 @@ export const SIWA: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-12-04",
- "updated": "2026-12-05",
- "hash": "ee745cd8833003a7"
+ "updated": "2026-12-08",
+ "hash": "fa2fd761174b630e"
 }
 /* END GUIDE */;

@@ -566,7 +566,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "街のまん中の広場で、広さはおよそ4万平方メートル。国の英雄スカンデルベグの騎馬像が立つ。まわりにエトヘム・ベイ・モスク・時計塔・国立歴史博物館・オペラの建物が並ぶ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Sheshi+Sk%C3%ABnderbej+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Sheshi+Sk%C3%ABnderbej+Tiran%C3%AB",
     "todo": [
      "bunkart"
     ],
@@ -632,7 +632,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "毎日見学できるが、礼拝の時間は入れない。奥の部屋は靴を脱ぐ"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Xhamia+e+Et%27hem+Beut+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Xhamia+e+Et%27hem+Beut+Tiran%C3%AB",
     "src": [
      {
       "name": "Wikipedia「Et'hem Bey Mosque」",
@@ -680,7 +680,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "エトヘム・ベイ・モスクの隣に立つ、オスマン帝国の時代の塔。1822年にできたとも、1822年に建て始めて1830年にできたとも伝わる。街の古い建物の1つ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kulla+e+Sahatit+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kulla+e+Sahatit+Tiran%C3%AB",
     "src": [
      {
       "name": "Wikipedia「Clock Tower of Tirana」",
@@ -728,7 +728,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "旧内務省の下の、共産主義の時代のトーチカと地下道を使った博物館。20世紀のアルバニアの警察と秘密警察の役目を見せる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bunk%27Art+2+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bunk%27Art+2+Tiran%C3%AB",
     "todo": [
      "bunkart"
     ],
@@ -798,7 +798,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "街の外れの、冷戦の時代の大きな核シェルターを歴史と現代美術の博物館にしたもの。1970年代に国の指導者たちのために造られ、地下の何階にもわたって約3,000平方メートルある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bunk%27Art+1+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bunk%27Art+1+Tiran%C3%AB",
     "todo": [
      "bunkart"
     ],
@@ -844,7 +844,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "1988年にエンヴェル・ホッジャの記念館として開いた建物。1991年からは会議場、1999年のコソボ紛争ではNATOの拠点になった。オランダの設計事務所MVRDVが直し、2023年に若者のITの学びの場として開いた。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Piramida+e+Tiran%C3%ABs&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Piramida+e+Tiran%C3%ABs",
     "todo": [
      "pyramid"
     ],
@@ -915,7 +915,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "共産主義の時代に秘密警察シグリミの本部だった建物で、2017年5月23日に博物館として開いた。見張られ、捕らえられ、罰せられた人たちにささげた博物館。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Sht%C3%ABpia+me+Gjethe+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Sht%C3%ABpia+me+Gjethe+Tiran%C3%AB",
     "src": [
      {
       "name": "Wikipedia「Museum of Secret Surveillance」",
@@ -958,7 +958,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "アルバニア正教会の大聖堂で、バルカンの正教会の教会でも大きな1つとされる。2012年6月24日に開いた。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Katedralja+Ngjallja+e+Krishtit+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Katedralja+Ngjallja+e+Krishtit+Tiran%C3%AB",
     "src": [
      {
       "name": "Wikipedia「Resurrection Cathedral, Tirana」",
@@ -1025,7 +1025,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "1万人が祈れる、バルカンでいちばん大きいモスク。2015年に建て始め、2024年10月10日に開いた。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Xhamia+e+Namazgjas%C3%AB+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Xhamia+e+Namazgjas%C3%AB+Tiran%C3%AB",
     "src": [
      {
       "name": "Wikipedia「Namazgah Mosque」",
@@ -1092,7 +1092,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "共産主義の時代は政治局の人たちだけが住み、ふつうの人は入れなかった一帯。いまはブティックやレストラン、バー、カフェが並ぶ。エンヴェル・ホッジャの家もここに残る。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Blloku+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Blloku+Tiran%C3%AB",
     "todo": [
      "cafe"
     ],
@@ -1143,7 +1143,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "街の南の、人造湖を囲む289ヘクタールの公園。聖プロコピウス教会や大統領の館もある。朝の散歩や走る人が多い。南の端に動物園と植物園。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Parku+i+Madh+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Parku+i+Madh+Tiran%C3%AB",
     "src": [
      {
       "name": "Wikipedia「Grand Park of Tirana」",
@@ -1194,7 +1194,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "時計塔から青いポルチェラン行きのバスで終点へ。坂を少し上ると乗り場"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dajti+Ekspres+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dajti+Ekspres+Tiran%C3%AB",
     "todo": [
      "dajti"
     ],
@@ -1250,7 +1250,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "中心の大通りの東の市場の一帯。1931年に古いバザールの跡に作られ、2017年にすっかり作り直された。古いココノジ・モスクがある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pazari+i+Ri+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pazari+i+Ri+Tiran%C3%AB",
     "src": [
      {
       "name": "Wikipedia「New Bazaar, Tirana」",
@@ -1293,7 +1293,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "18世紀のオスマン帝国の時代の石の歩道橋。東の山あいから家畜と作物を運ぶ道の一部で、肉屋となめし革職人の店のそばで川を渡っていた。1990年代に歩道橋として直した。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ura+e+Tabak%C3%ABve+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ura+e+Tabak%C3%ABve+Tiran%C3%AB",
     "src": [
      {
       "name": "Wikipedia「Tanners' Bridge」",
@@ -1336,7 +1336,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ブロックの入口の角にある、共産主義の時代を思い出すための記念碑。トーチカとベルリンの壁のかけら、スパチ政治犯収容所の柱を置く。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Postbllok+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Postbllok+Tiran%C3%AB",
     "src": [
      {
       "name": "OpenStreetMap「Bunkeri i Memorialit \"Postbllok\"」",
@@ -1384,7 +1384,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "3世紀のローマの家の跡とされ、5〜6世紀にまわりに教会が建った。鳥や魚の模様の床のモザイクが残る。市内で唯一の遺跡。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Mozaiku+i+Tiran%C3%ABs&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Mozaiku+i+Tiran%C3%ABs",
     "src": [
      {
       "name": "Wikipedia「Tirana Mosaic」",
@@ -1426,7 +1426,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "大通りの南の端の広場。ティラナ大学・考古学研究所・芸術大学・国立競技場の建物が囲む。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Sheshi+N%C3%ABn%C3%AB+Tereza+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Sheshi+N%C3%ABn%C3%AB+Tereza+Tiran%C3%AB",
     "src": [
      {
       "name": "Wikivoyage「Tirana」",
@@ -1469,7 +1469,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "第二次世界大戦でティラナのために戦った900人のパルチザンが眠る墓地。1972年にできた高さ12メートルの母なるアルバニア像が立つ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=N%C3%ABna+Shqip%C3%ABri+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=N%C3%ABna+Shqip%C3%ABri+Tiran%C3%AB",
     "src": [
      {
       "name": "Wikivoyage「Tirana」",
@@ -1512,7 +1512,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ティラナの南の岩山に立つ城。6世紀に東ローマのユスティニアヌス1世が建てたのが始まりで、いまの建物は15世紀。スカンデルベグの時代はその妹ママイツァが守った。城の中にレストランがある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kalaja+e+Petrel%C3%ABs+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kalaja+e+Petrel%C3%ABs+Tiran%C3%AB",
     "src": [
      {
       "name": "Wikipedia「Petrelë Castle」",
@@ -1560,7 +1560,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "スカンデルベグがオスマン帝国に立ち向かった拠点の城。中にベクタシュ派の修道場、スカンデルベグ博物館、モスクの跡と塔、民族学博物館、ハマム（浴場）がある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kalaja+e+Kruj%C3%ABs&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kalaja+e+Kruj%C3%ABs",
     "todo": [
      "kruja"
     ],
@@ -1611,7 +1611,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "500レク"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Muzeu+Sk%C3%ABnderbeu+Kruj%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Muzeu+Sk%C3%ABnderbeu+Kruj%C3%AB",
     "todo": [
      "kruja"
     ],
@@ -1667,7 +1667,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "毎日7時〜23時"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pazari+i+Kruj%C3%ABs&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pazari+i+Kruj%C3%ABs",
     "todo": [
      "kruja"
     ],
@@ -1713,7 +1713,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "白い壁にたくさんの窓が並ぶ家々から「千の窓の町」と呼ばれる。オスマン帝国と東ローマの建物が残り、2008年にユネスコの世界遺産になった。ティラナの南70km。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Mangalem+Berat&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Mangalem+Berat",
     "todo": [
      "berat"
     ],
@@ -1764,7 +1764,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "2世紀にトラヤヌス帝の時代に建て始めたローマの円形劇場。バルカン半島でいちばん大きく、2万人が入れた。1966年の終わりに見つかった。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Amfiteatri+i+Durr%C3%ABsit&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Amfiteatri+i+Durr%C3%ABsit",
     "src": [
      {
       "name": "Wikipedia「Amphitheatre of Durrës」",
@@ -1789,63 +1789,63 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     "id": "bunkart1",
     "name": "バンクアート1",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bunk%27Art+1+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bunk%27Art+1+Tiran%C3%AB",
     "km": 4.5
    },
    {
     "id": "dajti",
     "name": "ダイティ山とロープウェイ",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dajti+Ekspres+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dajti+Ekspres+Tiran%C3%AB",
     "km": 4.4
    },
    {
     "id": "motheralbania",
     "name": "母なるアルバニア像",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=N%C3%ABna+Shqip%C3%ABri+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=N%C3%ABna+Shqip%C3%ABri+Tiran%C3%AB",
     "km": 2.8
    },
    {
     "id": "petrela",
     "name": "ペトレラ城",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kalaja+e+Petrel%C3%ABs+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kalaja+e+Petrel%C3%ABs+Tiran%C3%AB",
     "km": 8.7
    },
    {
     "id": "kruja",
     "name": "クルヤ城",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kalaja+e+Kruj%C3%ABs&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kalaja+e+Kruj%C3%ABs",
     "km": 20
    },
    {
     "id": "skmuseum",
     "name": "スカンデルベグ博物館",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Muzeu+Sk%C3%ABnderbeu+Kruj%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Muzeu+Sk%C3%ABnderbeu+Kruj%C3%AB",
     "km": 20
    },
    {
     "id": "krujabazaar",
     "name": "クルヤの古いバザール",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pazari+i+Kruj%C3%ABs&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pazari+i+Kruj%C3%ABs",
     "km": 20
    },
    {
     "id": "berat",
     "name": "ベラト",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Mangalem+Berat&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Mangalem+Berat",
     "km": 70
    },
    {
     "id": "durres",
     "name": "ドゥラスの円形劇場",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Amfiteatri+i+Durr%C3%ABsit&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Amfiteatri+i+Durr%C3%ABsit",
     "km": 31
    }
   ],
@@ -1892,7 +1892,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "テク・ズガラ・エ・ティロネス 2（炭火焼きと郷土料理）・ティミ・キング・ピルス（郷土料理）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=F%C3%ABrges%C3%AB+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=F%C3%ABrges%C3%AB+Tirana",
     "places": [
      "zgara",
      "tymi"
@@ -1932,7 +1932,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "足すレバーが何の肉のものかは、品書きに書かれていない。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tav%C3%AB+dheu+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tav%C3%AB+dheu+Tirana",
     "places": [
      "zgara",
      "tymi"
@@ -1968,7 +1968,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "羊肉と米に、ヨーグルト・卵・バター・小麦粉を合わせてかけ、窯で焼く。エルバサン生まれとされ、国の料理の1つ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tav%C3%AB+kosi+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tav%C3%AB+kosi+Tirana",
     "kinds": [
      "local"
     ],
@@ -2000,7 +2000,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "クイック・バイト（食堂）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tasqebap+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tasqebap+Tirana",
     "places": [
      "quickbite"
     ],
@@ -2034,7 +2034,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "ひき肉の種類は品書きで違う。ティミ・キング・ピルスの品書きには、パンチェッタを合わせた鶏のコフテもある。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Qofte+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Qofte+Tirana",
     "places": [
      "quickbite",
      "tymi"
@@ -2101,7 +2101,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "テク・ズガラ・エ・ティロネス 2（炭火焼きと郷土料理）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Speca+t%C3%AB+mbushura+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Speca+t%C3%AB+mbushura+Tirana",
     "places": [
      "zgara"
     ],
@@ -2126,7 +2126,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ぶどうの葉で、ひき肉と米と香草を包んで煮る。羊肉を入れない作りもある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Japrak+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Japrak+Tirana",
     "kinds": [
      "local"
     ],
@@ -2153,7 +2153,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "クレープのような生地を何層も重ね、クリームを塗りながら焼く。北の地方とコソボの料理で、太陽の形に焼く。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Flija+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Flija+Tirana",
     "kinds": [
      "local"
     ],
@@ -2185,7 +2185,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "ティミ・キング・ピルス（郷土料理）・テク・ズガラ・エ・ティロネス 2（炭火焼きと郷土料理）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Djath%C3%AB+i+bardh%C3%AB+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Djath%C3%AB+i+bardh%C3%AB+Tirana",
     "places": [
      "tymi",
      "zgara"
@@ -2220,7 +2220,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "詰め物は、チーズ・ひき肉と玉ねぎ・ほうれん草と卵など、作りで違う。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Byrek+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Byrek+Tirana",
     "places": [
      "mrchicken"
     ],
@@ -2271,7 +2271,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "肉の種類を書かない品書きがある。ミスター・チキンの品書きには鶏肉のジロ（ジロ・プレ）がある。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Sufllaqe+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Sufllaqe+Tirana",
     "places": [
      "mrchicken"
     ],
@@ -2335,7 +2335,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "ムリリ・イ・ヴィエテル（コーヒーの店）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Petulla+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Petulla+Tirana",
     "places": [
      "mulliri"
     ],
@@ -2371,7 +2371,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "ソメグ ドン・ボスコ通り店（菓子とパン）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bakllava+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bakllava+Tirana",
     "places": [
      "someg"
     ],
@@ -2406,7 +2406,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "ソメグ ドン・ボスコ通り店（菓子とパン）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kadaif+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kadaif+Tirana",
     "places": [
      "someg"
     ],
@@ -2441,7 +2441,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "アルティスティ（ピザとカフェ）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Trile%C3%A7e+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Trile%C3%A7e+Tirana",
     "places": [
      "artisti"
     ],
@@ -2476,7 +2476,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "パノラマ（クルヤ城のそばのレストラン）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kabuni+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kabuni+Tirana",
     "places": [
      "panorama"
     ],
@@ -2506,7 +2506,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "中世のエルバサンで生まれたクッキー。毎年3月の祝日「夏の日」に作る。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ballokume+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ballokume+Tirana",
     "kinds": [
      "sweets"
     ],
@@ -2533,7 +2533,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "エスプレッソ・カプチーノ・マキアートのほか、トルココーヒーもよく飲む。2016年に人口あたりのカフェの数が世界一になった。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kafe+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kafe+Tirana",
     "kinds": [
      "drinks"
     ],
@@ -2571,7 +2571,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "山に生えるシデリティスの花と茎のお茶。蜂蜜とレモンを入れて飲むことが多い。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%C3%87aj+mali+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%C3%87aj+mali+Tirana",
     "kinds": [
      "drinks"
     ],
@@ -2598,7 +2598,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ヨーグルトを水か牛乳でのばした飲み物。夏によく飲み、塩を入れることもある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dhall%C3%AB+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dhall%C3%AB+Tirana",
     "kinds": [
      "drinks"
     ],
@@ -2625,7 +2625,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "とうもろこしと小麦の、甘い麦芽の飲み物。お菓子と一緒によく飲む。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Boza+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Boza+Tirana",
     "kinds": [
      "drinks"
     ],
@@ -2652,7 +2652,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "アルバニアでいちばん飲まれる蒸留酒。ぶどう・すもも・ブラックベリーのものが多い。町や家で作る。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Raki+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Raki+Tirana",
     "kinds": [
      "drinks"
     ],
@@ -2687,7 +2687,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "テク・ズガラ・エ・ティロネス 2（炭火焼きと郷土料理）・ティミ・キング・ピルス（郷土料理）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Birra+Kor%C3%A7a+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Birra+Kor%C3%A7a+Tirana",
     "places": [
      "zgara",
      "tymi"
@@ -2721,7 +2721,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ワインを飲む伝統の国で、食事の席で少しずつ飲む。土地のぶどうの、甘めのワインが知られる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ver%C3%AB+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ver%C3%AB+Tirana",
     "kinds": [
      "drinks"
     ],
@@ -2747,7 +2747,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     "id": "zgara",
     "name": "テク・ズガラ・エ・ティロネス 2（炭火焼きと郷土料理）",
     "what": "炭火焼きの肉と郷土料理の店。品書きにフェルゲセ（430レク）・タヴェ・ゼウ（550レク）・詰め物のピーマン・コルチャのビール。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tek+Zgara+e+Tiron%C3%ABs+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tek+Zgara+e+Tiron%C3%ABs+Tiran%C3%AB",
     "src": [
      {
       "name": "Wikivoyage「Tirana」",
@@ -2767,7 +2767,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     "id": "tymi",
     "name": "ティミ・キング・ピルス（郷土料理）",
     "what": "郷土料理の店。品書きにフェルゲセ（420レク）・タヴェ・ゼウ（540レク）・白いチーズ・コフテ・コルチャのビール。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tymi+King+Pils+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tymi+King+Pils+Tiran%C3%AB",
     "src": [
      {
       "name": "Wolt「Tymi King Pils」（配達の品書き）",
@@ -2782,7 +2782,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     "id": "quickbite",
     "name": "クイック・バイト（食堂）",
     "what": "日替わりのスープと煮込みの食堂。品書きにタスケバプ（350レク）・家のコフテとピラフ（500レク）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Quick+Bite+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Quick+Bite+Tiran%C3%AB",
     "src": [
      {
       "name": "Wolt「Quick Bite」（配達の品書き）",
@@ -2797,7 +2797,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     "id": "mrchicken",
     "name": "ミスター・チキン（ブロックのファストフード）",
     "what": "ブロックの、アルバニアのファストフードの店。品書きにスフラチェ（330レク）・鶏肉のビュレク（350レク）・ジロ。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Mr.+Chicken+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Mr.+Chicken+Tiran%C3%AB",
     "src": [
      {
       "name": "Wikivoyage「Tirana」",
@@ -2817,7 +2817,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     "id": "mulliri",
     "name": "ムリリ・イ・ヴィエテル（コーヒーの店）",
     "what": "アルバニアのコーヒーの店。品書きにトルココーヒーの粉（100gで140レク）と、街の名前の缶（850レク）・揚げ菓子ペトゥラ（160レク）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Mulliri+i+Vjet%C3%ABr+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Mulliri+i+Vjet%C3%ABr+Tiran%C3%AB",
     "src": [
      {
       "name": "Wolt「Mulliri」（配達の品書き）",
@@ -2836,7 +2836,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     "id": "someg",
     "name": "ソメグ ドン・ボスコ通り店（菓子とパン）",
     "what": "菓子とパンの店。品書きにバクラヴァ（150レク）・カダイフ（110レク）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Someg+Don+Bosko+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Someg+Don+Bosko+Tiran%C3%AB",
     "src": [
      {
       "name": "Wolt「Someg Bakery & Pastry, Don Bosko」（配達の品書き）",
@@ -2851,7 +2851,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     "id": "artisti",
     "name": "アルティスティ（ピザとカフェ）",
     "what": "エルバサン通りのピザとカフェの店。品書きにトリレチェ（250レク）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Artisti+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Artisti+Tiran%C3%AB",
     "src": [
      {
       "name": "Wolt「Artisti Pizza」（配達の品書き）",
@@ -2865,7 +2865,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     "id": "panorama",
     "name": "パノラマ（クルヤ城のそばのレストラン）",
     "what": "クルヤ城のそばの店。村の鶏の料理と甘い米の菓子カブニを出し、セイヨウサンシュユとブラックベリーの地元のラキも飲める。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Panorama+Kruj%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Panorama+Kruj%C3%AB",
     "src": [
      {
       "name": "Wikivoyage「Krujë」",
@@ -2902,7 +2902,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "クルヤの古いバザール"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Qeleshe+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Qeleshe+Tirana",
     "places": [
      "krujabazaar"
     ],
@@ -2934,7 +2934,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "クルヤの古いバザール"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Qilim+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Qilim+Tirana",
     "places": [
      "krujabazaar"
     ],
@@ -2961,7 +2961,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "クルヤの古いバザール"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Shqiponja+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Shqiponja+Tirana",
     "places": [
      "krujabazaar"
     ],
@@ -2988,7 +2988,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "クルヤの古いバザール"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Antikitete+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Antikitete+Tirana",
     "places": [
      "krujabazaar"
     ],
@@ -3015,7 +3015,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
       "text": "ムリリ・イ・ヴィエテル（コーヒーの店）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kafe+turke+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kafe+turke+Tirana",
     "places": [
      "mulliri"
     ],
@@ -3042,7 +3042,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "アラバスター（雪花石膏）で作ったトーチカの形の灰皿は、ラキと並ぶアルバニアのみやげ。国じゅうに造られたトーチカの形。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bunker+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bunker+Tirana",
     "src": [
      {
       "name": "Wikivoyage「Albania」",
@@ -3066,7 +3066,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "シデリティスの花と茎を干したもので、たいていの市場で買える。アルバニアの人がいちばん飲むお茶。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%C3%87aj+mali+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%C3%87aj+mali+Tirana",
     "src": [
      {
       "name": "Wikivoyage「Albania」",
@@ -3090,7 +3090,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "アルバニアの料理でいちばん古く、いちばん使われる油。古代から作られている。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Vaj+ulliri+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Vaj+ulliri+Tirana",
     "src": [
      {
       "name": "Wikipedia「Albanian cuisine」",
@@ -3109,7 +3109,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "アルバニアのみやげの定番。いちばん飲まれる蒸留酒で、ぶどう・すもも・ブラックベリーのものが多い。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Raki+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Raki+Tirana",
     "flags": {
      "alcohol": true
     },
@@ -3136,7 +3136,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     },
     "body": "6,000年前までさかのぼるとされるワインの国。土地のぶどうの甘めのワインが知られる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ver%C3%AB+Tirana&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ver%C3%AB+Tirana",
     "flags": {
      "alcohol": true
     },
@@ -3154,7 +3154,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     "id": "krujabazaar",
     "name": "クルヤの古いバザール",
     "what": "城の入口へ続く石畳の古いバザール。毎日7時から23時まで。じゅうたん・手作りのフェルトの品・民族衣装の古着・鷲の旗のみやげ。安いみやげは100レクから。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pazari+i+Kruj%C3%ABs&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pazari+i+Kruj%C3%ABs",
     "src": [
      {
       "name": "Wikivoyage「Krujë」",
@@ -3170,7 +3170,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     "id": "mulliri",
     "name": "ムリリ・イ・ヴィエテル（コーヒーの店）",
     "what": "アルバニアのコーヒーの店。品書きにトルココーヒーの粉（100gで140レク）と、街の名前の缶（850レク）・揚げ菓子ペトゥラ（160レク）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Mulliri+i+Vjet%C3%ABr+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Mulliri+i+Vjet%C3%ABr+Tiran%C3%AB",
     "src": [
      {
       "name": "Wolt「Mulliri」（配達の品書き）",
@@ -3910,7 +3910,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
     "address": "Rruga e Kavajës, Nd 50, H1, 1023 Tirana",
     "tel": "+355-4-454-7930",
     "note": "ティラナに日本の大使館がある。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ambasada+e+Japonis%C3%AB+Tiran%C3%AB&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ambasada+e+Japonis%C3%AB+Tiran%C3%AB",
     "src": [
      {
       "name": "外務省 海外安全ホームページ（アルバニア 安全対策基礎データ。2025年4月9日更新）",
@@ -3927,7 +3927,7 @@ export const TIRANA: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-11-23",
- "updated": "2026-11-23",
- "hash": "ddc72dac59525125"
+ "updated": "2026-12-08",
+ "hash": "7e32dcb04f1a9070"
 }
 /* END GUIDE */;

@@ -515,7 +515,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "歩き終わるまで切符を持っておく。出入りは1回きり（公式サイト）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dubrovnik+City+Walls&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dubrovnik+City+Walls",
     "todo": [
      "walls"
     ],
@@ -576,7 +576,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "市バス1A・1B・3番がピレまで来る"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Vrata+od+Pila+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Vrata+od+Pila+Dubrovnik",
     "todo": [
      "walls",
      "stradun"
@@ -623,7 +623,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "旧市街を東西に貫く大通り。1667年の大地震のあと、同じ造りのバロック風の家並みに建て直された。いまも買い物の中心で、大きな催しの会場。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Stradun+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Stradun+Dubrovnik",
     "todo": [
      "stradun"
     ],
@@ -669,7 +669,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ピレ門を入ってすぐの場所にある噴水。階段のまわりは地元の若い人の待ち合わせの場所で、観光客もハトも涼みにくる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Onofrio%27s+Fountain+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Onofrio%27s+Fountain+Dubrovnik",
     "todo": [
      "stradun"
     ],
@@ -715,7 +715,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ストラドゥン通りの東の端、ルジャ広場の鐘楼。てっぺんの緑のブロンズ像「ゼレンツィ」が1時間ごとに鐘を打つ（いまのは複製で、本物はスポンザ宮殿の中庭）。前の柱は騎士ローランドの旗ざおで、1950年から毎年、夏の演劇祭の始まりにここへ旗を上げる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Gradski+zvonik+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gradski+zvonik+Dubrovnik",
     "todo": [
      "stradun"
     ],
@@ -771,7 +771,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "毎日10時から22時。入るのは5ユーロ"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pala%C4%8Da+Sponza+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pala%C4%8Da+Sponza+Dubrovnik",
     "todo": [
      "stradun"
     ],
@@ -822,7 +822,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "14世紀から1808年まで、ラグーザ共和国の元首（レクトル）の館で、政庁でもあった。ゴシックにルネサンスとバロックが混ざる。1872年から、ドゥブロヴニク博物館の歴史部門が入っている。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kne%C5%BEev+dvor+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kne%C5%BEev+dvor+Dubrovnik",
     "todo": [
      "stradun"
     ],
@@ -873,7 +873,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "宝物館に聖遺物の入れ物が138ある（毎日9時から18時）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dubrovnik+Cathedral&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dubrovnik+Cathedral",
     "src": [
      {
       "name": "Wikipedia「Dubrovnik Cathedral」",
@@ -926,7 +926,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "毎日10時から15時（住所 ジュディオスカ通り5番）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dubrovnik+Synagogue&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dubrovnik+Synagogue",
     "src": [
      {
       "name": "Wikivoyage「Dubrovnik」",
@@ -974,7 +974,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "旧市街の東の端、ポルチェ門の外"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dubrovnik+Old+Port&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dubrovnik+Old+Port",
     "todo": [
      "lokrum"
     ],
@@ -1030,7 +1030,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "毎日9時から19時。15ユーロ。城壁の切符があれば無料（2024年10月の更新）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Fort+Lovrijenac+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Fort+Lovrijenac+Dubrovnik",
     "todo": [
      "walls"
     ],
@@ -1081,7 +1081,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "城壁の北のいちばん高い所に立つ、丸い大きな塔。ルネサンスの建築家ユライ・ダルマティナツの設計。城壁を歩くと、ここが上りのいちばんの山になる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Min%C4%8Deta+Tower+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Min%C4%8Deta+Tower+Dubrovnik",
     "todo": [
      "walls"
     ],
@@ -1132,7 +1132,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "旧市街の南の城壁の外、崖のふちにテーブルを出したカフェ。「冷たい飲み物」の看板に従って、壁の穴をくぐって入る。夕日が沈むころ、ロクルム島を眺められる。ビールは瓶とプラスチックのコップで出る。値段は高め。悪い天気の日は開かない。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bu%C5%BEa+Bar+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bu%C5%BEa+Bar+Dubrovnik",
     "todo": [
      "buza"
     ],
@@ -1187,7 +1187,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "ロープウェイは毎日9時から24時。公式サイトは、年に一度の整備で休み、4月1日に再開すると知らせている"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Sr%C4%91+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Sr%C4%91+Dubrovnik",
     "todo": [
      "srd"
     ],
@@ -1243,7 +1243,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "旧市街のすぐ東の小石の浜。お金のかかる区画と、無料で人の多い区画がある。城壁・旧市街・ロクルム島の眺めがいい。ビーチバレーやウォーターポロもできる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Banje+Beach+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Banje+Beach+Dubrovnik",
     "todo": [
      "buza"
     ],
@@ -1294,7 +1294,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "バスターミナル・グルージュから市バス7番でバビン・クック方面"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Lapad+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Lapad+Dubrovnik",
     "src": [
      {
       "name": "Wikivoyage「Dubrovnik」",
@@ -1342,7 +1342,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "旧港から船で10分ほど"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Lokrum+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Lokrum+Dubrovnik",
     "todo": [
      "lokrum"
     ],
@@ -1397,7 +1397,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "長距離バスはグルージュの中央バスターミナルに着く。ロクルム島の船は旧港から出る（ここではない）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Gru%C5%BE+harbour+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gru%C5%BE+harbour+Dubrovnik",
     "src": [
      {
       "name": "Wikivoyage「Dubrovnik」",
@@ -1450,7 +1450,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "ドゥブロヴニクとの間に船が通っている"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Cavtat&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Cavtat",
     "src": [
      {
       "name": "Wikipedia「Cavtat」",
@@ -1503,7 +1503,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "ドゥブロヴニクから見学の申し込みの便がある"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ston&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ston",
     "src": [
      {
       "name": "Wikipedia「Ston」",
@@ -1556,7 +1556,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "ドゥブロヴニクのバスターミナルから1日2本、約3時間、14ユーロ。ボスニアはEUの外なのでパスポートを持って行く"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Stari+Most+Mostar&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Stari+Most+Mostar",
     "src": [
      {
       "name": "Wikipedia「Stari Most」",
@@ -1609,7 +1609,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "高い季節は、毎日11時にドゥブロヴニクを出てコトル・ブドヴァなどへ行くバスがある。モンテネグロもEUの外"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kotor&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kotor",
     "src": [
      {
       "name": "Wikipedia「Kotor」",
@@ -1639,42 +1639,42 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     "id": "lapad",
     "name": "ラパド半島",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Lapad+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Lapad+Dubrovnik",
     "km": 3.1
    },
    {
     "id": "gruz",
     "name": "グルージュ港",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Gru%C5%BE+harbour+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gru%C5%BE+harbour+Dubrovnik",
     "km": 2.6
    },
    {
     "id": "cavtat",
     "name": "ツァヴタット",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Cavtat&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Cavtat",
     "km": 11
    },
    {
     "id": "ston",
     "name": "ストン",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ston&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ston",
     "km": 40
    },
    {
     "id": "mostar",
     "name": "モスタルの古い橋",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Stari+Most+Mostar&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Stari+Most+Mostar",
     "km": 81
    },
    {
     "id": "kotor",
     "name": "コトル",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kotor&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kotor",
     "km": 59
    }
   ],
@@ -1717,7 +1717,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）・エデン（旧市街の外の魚と肉の店）・タヴェルナ・アルカ（ザトン湾のレストラン）・ロカンダ・ペスカリヤ（旧港の魚料理の店）・グラツカ・カヴァナ・アルセナル（総督邸の前のカフェレストラン）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Crni+ri%C5%BEot+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Crni+ri%C5%BEot+Dubrovnik",
     "places": [
      "giardino",
      "eden",
@@ -1756,7 +1756,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）・エデン（旧市街の外の魚と肉の店）・タヴェルナ・アルカ（ザトン湾のレストラン）・ロカンダ・ペスカリヤ（旧港の魚料理の店）・ドゥブラフカ1836（ピレ門の外のカフェレストラン）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Salata+od+hobotnice+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Salata+od+hobotnice+Dubrovnik",
     "places": [
      "giardino",
      "eden",
@@ -1795,7 +1795,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）・エデン（旧市街の外の魚と肉の店）・タヴェルナ・アルカ（ザトン湾のレストラン）・ロカンダ・ペスカリヤ（旧港の魚料理の店）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Brudet+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Brudet+Dubrovnik",
     "places": [
      "giardino",
      "eden",
@@ -1833,7 +1833,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）・エデン（旧市街の外の魚と肉の店）・タヴェルナ・アルカ（ザトン湾のレストラン）・ドゥブラフカ1836（ピレ門の外のカフェレストラン）・グラツカ・カヴァナ・アルセナル（総督邸の前のカフェレストラン）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Lignje+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Lignje+Dubrovnik",
     "places": [
      "giardino",
      "eden",
@@ -1872,7 +1872,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "エデン（旧市街の外の魚と肉の店）・タヴェルナ・アルカ（ザトン湾のレストラン）・ロカンダ・ペスカリヤ（旧港の魚料理の店）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Buzara+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Buzara+Dubrovnik",
     "places": [
      "eden",
      "arka",
@@ -1902,7 +1902,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "塩だらを、オリーブ油とにんにく（じゃがいもを入れることもある）で作る。ドゥブロヴニクとダルマチアなどの料理で、クリスマスイブや聖金曜日によく食べる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bakalar+na+bijelo+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bakalar+na+bijelo+Dubrovnik",
     "kinds": [
      "local"
     ],
@@ -1929,7 +1929,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "肉の種類は確かめていない。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Zelena+menestra+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Zelena+menestra+Dubrovnik",
     "kinds": [
      "local"
     ],
@@ -1961,7 +1961,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "エデン（旧市街の外の魚と肉の店）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pa%C5%A1ticada+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pa%C5%A1ticada+Dubrovnik",
     "places": [
      "eden"
     ],
@@ -1995,7 +1995,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "ジャルディーノの献立では牛のラグー。ほかの店の肉は確かめていない。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%C5%A0porki+makaruli+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%C5%A0porki+makaruli+Dubrovnik",
     "places": [
      "giardino"
     ],
@@ -2025,7 +2025,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ダルマチアの魚介のシチュー。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Gregada+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gregada+Dubrovnik",
     "kinds": [
      "local"
     ],
@@ -2052,7 +2052,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "定番は子羊・子牛・タコ。ほかの肉の作りは確かめていない。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pod+pekom+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pod+pekom+Dubrovnik",
     "kinds": [
      "local"
     ],
@@ -2079,7 +2079,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）・グラツカ・カヴァナ・アルセナル（総督邸の前のカフェレストラン）・タヴェルナ・アルカ（ザトン湾のレストラン）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pr%C5%A1ut+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pr%C5%A1ut+Dubrovnik",
     "places": [
      "giardino",
      "arsenal",
@@ -2123,7 +2123,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "ジャルディーノの献立では牛のひき肉。ほかの店の肉は確かめていない。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Punjena+paprika+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Punjena+paprika+Dubrovnik",
     "places": [
      "giardino"
     ],
@@ -2153,7 +2153,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "酢漬けのキャベツで、豚のひき肉と米を包んだ料理。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Sarma+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Sarma+Dubrovnik",
     "kinds": [
      "local"
     ],
@@ -2178,7 +2178,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ダルマチアの、スイスチャード（フダンソウ）を詰めたパイ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Soparnik+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Soparnik+Dubrovnik",
     "kinds": [
      "local"
     ],
@@ -2200,7 +2200,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "パグ島の羊の乳のチーズ。ジャルディーノのシュポルキ・マカルリにも、パグ島のチーズが入る。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pa%C5%A1ki+sir+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pa%C5%A1ki+sir+Dubrovnik",
     "kinds": [
      "local"
     ],
@@ -2232,7 +2232,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "タヴェルナ・アルカ（ザトン湾のレストラン）・ロカンダ・ペスカリヤ（旧港の魚料理の店）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ro%C5%BEata+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ro%C5%BEata+Dubrovnik",
     "places": [
      "arka",
      "lokanda"
@@ -2263,7 +2263,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "生地を揚げたお祭りの菓子で、とくにクリスマスに食べる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Fritule+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Fritule+Dubrovnik",
     "kinds": [
      "sweets"
     ],
@@ -2285,7 +2285,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "さくさくの揚げ菓子。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kro%C5%A1tule+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kro%C5%A1tule+Dubrovnik",
     "kinds": [
      "sweets"
     ],
@@ -2307,7 +2307,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "甘い詰めものを巻いた、クレープ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pala%C4%8Dinke+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pala%C4%8Dinke+Dubrovnik",
     "kinds": [
      "sweets"
     ],
@@ -2329,7 +2329,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "クロアチアの赤ワインの品種。ドゥブロヴニクのまわりでは、ペリェシャツ半島とコナヴレのワインがおいしい。しばしばコーラより安い。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Plavac+Mali+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Plavac+Mali+Dubrovnik",
     "kinds": [
      "drinks"
     ],
@@ -2359,7 +2359,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "クロアチアの白ワイン（甘口のデザートワインもある）。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Malvazija+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Malvazija+Dubrovnik",
     "kinds": [
      "drinks"
     ],
@@ -2384,7 +2384,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "クロアチアの甘口のデザートワイン。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pro%C5%A1ek+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pro%C5%A1ek+Dubrovnik",
     "kinds": [
      "drinks"
     ],
@@ -2409,7 +2409,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "果物から作る強い蒸留酒。ぶどうのロザ（ロザにハーブを入れたトラヴァリツァ）・すもものシュリヴォヴィツァ・くるみのオラホヴィツァなど。クロアチアでいちばん人気の酒。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Rakija+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Rakija+Dubrovnik",
     "kinds": [
      "drinks"
     ],
@@ -2439,7 +2439,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ザグレブで造るビール。名前は3月（ozujak）から。ドゥブロヴニクのあたりには、ビール工場がない。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=O%C5%BEujsko+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=O%C5%BEujsko+Dubrovnik",
     "kinds": [
      "drinks"
     ],
@@ -2469,7 +2469,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ワインを水で割った飲み物。ダルマチアでよく飲まれる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bevanda+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bevanda+Dubrovnik",
     "kinds": [
      "drinks"
     ],
@@ -2490,7 +2490,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     "id": "giardino",
     "name": "ジャルディーノ（ヴィラ・ドゥブロヴニクのレストラン）",
     "what": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik",
     "src": [
      {
       "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
@@ -2510,7 +2510,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     "id": "eden",
     "name": "エデン（旧市街の外の魚と肉の店）",
     "what": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik",
     "src": [
      {
       "name": "Restaurant Eden の献立（2025年の英語版 PDF）",
@@ -2531,7 +2531,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     "id": "arka",
     "name": "タヴェルナ・アルカ（ザトン湾のレストラン）",
     "what": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik",
     "src": [
      {
       "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
@@ -2552,7 +2552,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     "id": "lokanda",
     "name": "ロカンダ・ペスカリヤ（旧港の魚料理の店）",
     "what": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik",
     "src": [
      {
       "name": "Lokanda Peskarija の献立（2026年4月版の PDF）",
@@ -2572,7 +2572,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     "id": "arsenal",
     "name": "グラツカ・カヴァナ・アルセナル（総督邸の前のカフェレストラン）",
     "what": "総督邸の前、プレド・ドヴォロム1のカフェレストラン。2026年秋冬の献立（第103版）に、黒いリゾット21.30ユーロ・ダルマチアの生ハム17.80ユーロ・イカ20.30ユーロ（いまの値段）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Gradska+Kavana+Arsenal+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gradska+Kavana+Arsenal+Dubrovnik",
     "src": [
      {
       "name": "Gradska Kavana Arsenal の献立（2026年秋冬・第103版の PDF）",
@@ -2592,7 +2592,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     "id": "dubravka",
     "name": "ドゥブラフカ1836（ピレ門の外のカフェレストラン）",
     "what": "ピレ門の外、ブルサリェのカフェレストラン。2026年秋の献立（第56版）に、タコのサラダ16.20ユーロ・イカのグリル19.80ユーロ（いまの値段）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dubravka+1836+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dubravka+1836+Dubrovnik",
     "src": [
      {
       "name": "Dubravka 1836 の献立（2026年秋・第56版の PDF）",
@@ -2629,7 +2629,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "果物から作る強い蒸留酒。自家製のものも多い。ロザ（ぶどう）・シュリヴォヴィツァ（すもも）・オラホヴィツァ（くるみ）。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Rakija+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Rakija+Dubrovnik",
     "flags": {
      "alcohol": true
     },
@@ -2661,7 +2661,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "グリゴラ・デリカテセ（食べ物とワインのお土産の店）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Vino+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Vino+Dubrovnik",
     "places": [
      "gligora"
     ],
@@ -2686,7 +2686,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "クロアチアのオリーブ油。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Maslinovo+ulje+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Maslinovo+ulje+Dubrovnik",
     "src": [
      {
       "name": "Wikipedia「Croatian cuisine」",
@@ -2710,7 +2710,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "ボンボニエール・クラシュ（グルージュのチョコレート店）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kra%C5%A1+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kra%C5%A1+Dubrovnik",
     "places": [
      "kras"
     ],
@@ -2732,7 +2732,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ネクタイはクロアチアで生まれたと言う売り手が多い。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kravata+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kravata+Dubrovnik",
     "src": [
      {
       "name": "Wikivoyage「Dubrovnik」",
@@ -2751,7 +2751,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "地元の職人が作る手編みのテーブルクロス・リネン・ナプキンが、よく買われている。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Stolnjak+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Stolnjak+Dubrovnik",
     "src": [
      {
       "name": "Wikivoyage「Dubrovnik」",
@@ -2775,7 +2775,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
       "text": "バチャン（プリイェコ通りのコナヴレ刺繍の店）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Konavoski+vez+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Konavoski+vez+Dubrovnik",
     "places": [
      "bacan"
     ],
@@ -2797,7 +2797,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "フランシスコ会修道院の薬局が、昔の処方でハンドクリームなどを作っている。この薬局は、世界でも古い薬局の1つ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ljekarna+Male+bra%C4%87e+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ljekarna+Male+bra%C4%87e+Dubrovnik",
     "src": [
      {
       "name": "Wikivoyage「Dubrovnik」",
@@ -2816,7 +2816,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "アドリア海の珊瑚・真珠・宝石の手作りの飾り。本物の証明書がつく店がある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Koraljni+nakit+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Koraljni+nakit+Dubrovnik",
     "src": [
      {
       "name": "Wikivoyage「Dubrovnik」",
@@ -2835,7 +2835,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     },
     "body": "地元の民族衣装を着せた小さな人形も、名物の1つ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Lutka+u+narodnoj+no%C5%A1nji+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Lutka+u+narodnoj+no%C5%A1nji+Dubrovnik",
     "src": [
      {
       "name": "Wikivoyage「Dubrovnik」",
@@ -2850,7 +2850,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     "id": "gligora",
     "name": "グリゴラ・デリカテセ（食べ物とワインのお土産の店）",
     "what": "ニコレ・テスレ通り10の店。観光局の一覧に、食べ物のお土産とワインと載る（2026年）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Gligora+delikatese+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gligora+delikatese+Dubrovnik",
     "src": [
      {
       "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
@@ -2869,7 +2869,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     "id": "kras",
     "name": "ボンボニエール・クラシュ（グルージュのチョコレート店）",
     "what": "グルージュ港のそばのお店。観光局の一覧に、クロアチアのチョコレート・ボンボン・リキュール・ビスケットと載る（2026年）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bonbonni%C3%A8re+Kra%C5%A1+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bonbonni%C3%A8re+Kra%C5%A1+Dubrovnik",
     "src": [
      {
       "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
@@ -2889,7 +2889,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     "id": "bacan",
     "name": "バチャン（プリイェコ通りのコナヴレ刺繍の店）",
     "what": "プリイェコ通り6の店。観光局の一覧に、コナヴレの刺繍と載る（2026年）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ba%C4%8Dan+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ba%C4%8Dan+Dubrovnik",
     "src": [
      {
       "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
@@ -3535,7 +3535,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
     "address": "Boskoviceva 2, 10000 Zagreb",
     "tel": "（01）4870-650（国外から +385-1-4870-650）",
     "note": "大使館はザグレブにあり、ドゥブロヴニクにはない。開館は平日の8時半から17時（昼休みあり）で、閉館のあいだは緊急の電話に回る。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Veleposlanstvo+Japana+Zagreb+Dubrovnik&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Veleposlanstvo+Japana+Zagreb+Dubrovnik",
     "src": [
      {
       "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
@@ -3547,7 +3547,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-12-04",
- "updated": "2026-12-05",
- "hash": "f8832df4d1ff0c20"
+ "updated": "2026-12-08",
+ "hash": "2982ed0c7f07a4dc"
 }
 /* END GUIDE */;

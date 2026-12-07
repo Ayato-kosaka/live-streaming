@@ -724,7 +724,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "24時間、ただで入れる。中に軍事博物館・教会・動物園がある"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kalemegdan+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kalemegdan+Beograd",
     "todo": [
      "kalemegdan"
     ],
@@ -780,7 +780,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "人混みで、気づかないうちにバッグを開けられる被害が多い"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kneza+Mihaila+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kneza+Mihaila+Beograd",
     "src": [
      {
       "name": "Wikipedia「Knez Mihailova Street」",
@@ -838,7 +838,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "毎日8〜20時。入るのは無料"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Hram+Svetog+Save+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Hram+Svetog+Save+Beograd",
     "todo": [
      "sava"
     ],
@@ -890,7 +890,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "石畳の坂道に古いカファナ（伝統料理の食堂）が並ぶ、ベオグラードのボヘミアン地区。「ベオグラードのモンマルトル」とも呼ばれ、1967年から保護されている。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Skadarlija+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Skadarlija+Beograd",
     "todo": [
      "skadarlija"
     ],
@@ -941,7 +941,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "国立博物館・国立劇場と、ミハイロ公の騎馬像の立つ街の中心の広場。ミハイロ公は、オスマン帝国の兵をベオグラードから退かせる話し合いをした人。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Trg+republike+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Trg+republike+Beograd",
     "src": [
      {
       "name": "Wikipedia「Republic Square (Belgrade)」",
@@ -994,7 +994,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "大人300ディナール。日曜は無料。入口は横のヴァセ・チャラピチャ通り"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Narodni+muzej+Srbije+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Narodni+muzej+Srbije+Beograd",
     "src": [
      {
       "name": "Wikipedia「National Museum of Serbia」",
@@ -1047,7 +1047,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "英語のガイドの見学は毎正時に始まり、実験の実演がある。800ディナールで現金だけ"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Muzej+Nikole+Tesle+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Muzej+Nikole+Tesle+Beograd",
     "todo": [
      "tesla"
     ],
@@ -1108,7 +1108,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "トロリーバス40番か41番"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Muzej+Jugoslavije+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Muzej+Jugoslavije+Beograd",
     "src": [
      {
       "name": "Wikipedia「Museum of Yugoslavia」",
@@ -1166,7 +1166,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "毎日7〜19時"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Crkva+Svetog+Marka+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Crkva+Svetog+Marka+Beograd",
     "src": [
      {
       "name": "Wikipedia「Church of Saint Mark, Belgrade」",
@@ -1214,7 +1214,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "1907〜1936年に建った、ネオ・バロック様式の議会の建物。ニコラ・パシッチ広場に立ち、向かいに大統領の住む新宮殿と、市庁舎の旧宮殿がある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dom+Narodne+skup%C5%A1tine+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dom+Narodne+skup%C5%A1tine+Beograd",
     "src": [
      {
       "name": "Wikivoyage「Belgrade」",
@@ -1267,7 +1267,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "火〜土曜10〜17時、日曜10〜14時。大人200ディナール"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Konak+kneginje+Ljubice+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Konak+kneginje+Ljubice+Beograd",
     "src": [
      {
       "name": "Wikivoyage「Belgrade」",
@@ -1310,7 +1310,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "1575年ごろに建ったモスク。オスマン帝国の時代に街に273あったモスクのうち、残っているのはここだけ。名前はトルコ語で「旗のある」。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bajrakli+d%C5%BEamija+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bajrakli+d%C5%BEamija+Beograd",
     "src": [
      {
       "name": "Wikipedia「Bajrakli Mosque, Belgrade」",
@@ -1358,7 +1358,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "要塞の上に立つ、高さ14mの記念の像。彫刻家イヴァン・メシュトロヴィチの作。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pobednik+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pobednik+Beograd",
     "todo": [
      "kalemegdan"
     ],
@@ -1409,7 +1409,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "火〜日曜10〜17時。大人350ディナール"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Vojni+muzej+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Vojni+muzej+Beograd",
     "todo": [
      "kalemegdan"
     ],
@@ -1460,7 +1460,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ゼムンの、ドナウ川に沿って何kmも続く散歩道。ガルドシュの丘の東に、食事の店が並ぶ。ゼムンは1934年にベオグラードに入った古い町。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Zemunski+kej+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Zemunski+kej+Beograd",
     "todo": [
      "riblja"
     ],
@@ -1512,7 +1512,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ゼムンのガルドシュの丘に立つ、高さ36mの塔。ハンガリー人の定住千年を祝って1896年に建てた7つの記念碑の1つで、いちばん南のもの。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kula+Gardo%C5%A1+Zemun+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kula+Gardo%C5%A1+Zemun+Beograd",
     "todo": [
      "riblja"
     ],
@@ -1559,7 +1559,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "サヴァ川の島をつないで半島にした、湖と浜のある憩いの場。夏は1日に10万人を超える人が来て、「ベオグラードの海」と呼ばれる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ada+Ciganlija+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ada+Ciganlija+Beograd",
     "src": [
      {
       "name": "Wikipedia「Ada Ciganlija」",
@@ -1607,7 +1607,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "水〜月曜11〜19時。大人600ディナール"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Muzej+savremene+umetnosti+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Muzej+savremene+umetnosti+Beograd",
     "src": [
      {
       "name": "Wikipedia「Museum of Contemporary Art, Belgrade」",
@@ -1660,7 +1660,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "大人700ディナール。4〜10月は8〜20時半、11〜3月は8〜17時"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Beo+zoo+vrt+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Beo+zoo+vrt+Beograd",
     "src": [
      {
       "name": "Wikipedia「Belgrade Zoo」",
@@ -1713,7 +1713,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "木〜火曜10〜20時。大人200ディナール"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Etnografski+muzej+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Etnografski+muzej+Beograd",
     "src": [
      {
       "name": "Wikipedia「Ethnographic Museum, Belgrade」",
@@ -1761,7 +1761,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "モスクのあたりからドナウ川の岸まで下る、街でいちばん古く残る地区。名前はトルコ語の「4つの道」から。2000年代から、店と画廊が増えた。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dor%C4%87ol+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dor%C4%87ol+Beograd",
     "src": [
      {
       "name": "Wikipedia「Dorćol」",
@@ -1814,7 +1814,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "ベオグラードから高速列車「ソコ」で36分ほど"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Petrovaradinska+tvr%C4%91ava+Novi+Sad&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Petrovaradinska+tvr%C4%91ava+Novi+Sad",
     "todo": [
      "novi-sad"
     ],
@@ -1865,7 +1865,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ノヴィ・サドからドナウ川を下った小さな町。ハプスブルク帝国の時代にセルビア正教会の座が置かれ、1848年の革命のときはセルビア人の政治と文化の中心だった。博物館・教会・画廊が多い。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Sremski+Karlovci&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Sremski+Karlovci",
     "todo": [
      "novi-sad"
     ],
@@ -1898,56 +1898,56 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     "id": "sava",
     "name": "聖サヴァ大聖堂",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Hram+Svetog+Save+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Hram+Svetog+Save+Beograd",
     "km": 3.2
    },
    {
     "id": "tesla",
     "name": "ニコラ・テスラ博物館",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Muzej+Nikole+Tesle+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Muzej+Nikole+Tesle+Beograd",
     "km": 2.6
    },
    {
     "id": "yugoslavia",
     "name": "ユーゴスラビア博物館",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Muzej+Jugoslavije+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Muzej+Jugoslavije+Beograd",
     "km": 4.0
    },
    {
     "id": "zemun",
     "name": "ゼムン河岸",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Zemunski+kej+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Zemunski+kej+Beograd",
     "km": 4.2
    },
    {
     "id": "gardos",
     "name": "ガルドシュの塔",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kula+Gardo%C5%A1+Zemun+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kula+Gardo%C5%A1+Zemun+Beograd",
     "km": 4.1
    },
    {
     "id": "ada",
     "name": "アダ・ツィガンリヤ",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ada+Ciganlija+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ada+Ciganlija+Beograd",
     "km": 6.9
    },
    {
     "id": "petrovaradin",
     "name": "ペトロヴァラディン要塞",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Petrovaradinska+tvr%C4%91ava+Novi+Sad&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Petrovaradinska+tvr%C4%91ava+Novi+Sad",
     "km": 66
    },
    {
     "id": "karlovci",
     "name": "スレムスキ・カルロヴツィ",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Sremski+Karlovci&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Sremski+Karlovci",
     "km": 59
    }
   ],
@@ -1998,7 +1998,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "ひき肉は豚か牛。ワルテルの献立では牛肉だけ。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%C4%86evapi+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%C4%86evapi+Beograd",
     "places": [
      "walter",
      "trisesira",
@@ -2046,7 +2046,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "もとは豚・牛・羊のひき肉を合わせる。ワルテルとシェシル・モイの献立では牛肉。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pljeskavica+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pljeskavica+Beograd",
     "places": [
      "walter",
      "trisesira",
@@ -2098,7 +2098,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "シェシル・モイの献立では、豚のエスカロープ（1,450ディナール）。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kara%C4%91or%C4%91eva+%C5%A1nicla+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kara%C4%91or%C4%91eva+%C5%A1nicla+Beograd",
     "places": [
      "trisesira",
      "sesirmoj"
@@ -2139,7 +2139,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "ひき肉は豚か牛。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Sarma+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Sarma+Beograd",
     "kinds": [
      "local"
     ],
@@ -2166,7 +2166,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "ひき肉の種類は店や家で違う（料理の説明は「米とひき肉」まで）。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Punjene+paprike+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Punjene+paprike+Beograd",
     "kinds": [
      "local"
     ],
@@ -2197,7 +2197,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "燻製のベーコン・ソーセージ・豚の足を入れることが多い。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pasulj+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pasulj+Beograd",
     "places": [
      "walter"
     ],
@@ -2236,7 +2236,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "シェシル・モイの献立では「セルビアの豆」（580ディナール）。肉が入るかは書いていない。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Prebranac+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Prebranac+Beograd",
     "places": [
      "sesirmoj"
     ],
@@ -2275,7 +2275,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "肉は店や地方で違う。トリ・シェシラの献立は「レスコヴァツ風」（1,280ディナール）。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Mu%C4%87kalica+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Mu%C4%87kalica+Beograd",
     "places": [
      "trisesira",
      "sesirmoj"
@@ -2320,7 +2320,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "シャランの献立では、骨を抜いた鯉の切り身が入る（1,120ディナール）。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Riblja+%C4%8Dorba+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Riblja+%C4%8Dorba+Beograd",
     "places": [
      "saran",
      "trisesira"
@@ -2356,7 +2356,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "シェシル・モイ（スカダルリヤのカファナ）・ワルテル ストラヒニチャ・バナ通り店（チェヴァピ）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kajmak+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kajmak+Beograd",
     "places": [
      "sesirmoj",
      "walter"
@@ -2392,7 +2392,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "シェシル・モイ（スカダルリヤのカファナ）・トリ・シェシラ（スカダルリヤのカファナ）・ワルテル ストラヒニチャ・バナ通り店（チェヴァピ）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ajvar+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ajvar+Beograd",
     "places": [
      "sesirmoj",
      "trisesira",
@@ -2429,7 +2429,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "シェシル・モイ（スカダルリヤのカファナ）・ワルテル ストラヒニチャ・バナ通り店（チェヴァピ）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Urnebes+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Urnebes+Beograd",
     "places": [
      "sesirmoj",
      "walter"
@@ -2465,7 +2465,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "トリ・シェシラ（スカダルリヤのカファナ）・シェシル・モイ（スカダルリヤのカファナ）・シャラン（ゼムン河岸の魚料理）・ワルテル ストラヒニチャ・バナ通り店（チェヴァピ）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%C5%A0opska+salata+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%C5%A0opska+salata+Beograd",
     "places": [
      "trisesira",
      "sesirmoj",
@@ -2493,7 +2493,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "豚の脂を溶かしてラードを作るときに残る、かりかりの脂かす。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%C4%8Cvarci+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%C4%8Cvarci+Beograd",
     "kinds": [
      "local"
     ],
@@ -2528,7 +2528,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "中身はチーズ・肉・ほうれん草・じゃがいもなど。肉の種類は確かめていない。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Burek+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Burek+Beograd",
     "kinds": [
      "quick"
     ],
@@ -2564,7 +2564,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "フレブ・イ・キフレには肉のピタもある（肉の種類は品書きに無い）。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pita+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pita+Beograd",
     "places": [
      "hlebikifle",
      "trisesira"
@@ -2595,7 +2595,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "カッテージチーズと卵を、薄い生地と重ねて焼いたパイ。1818年のヴク・カラジッチのセルビア語の辞書にも出てくる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Gibanica+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gibanica+Beograd",
     "kinds": [
      "quick"
     ],
@@ -2627,7 +2627,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "シェシル・モイ（スカダルリヤのカファナ）・カファナ「？」（ズナク・ピタニャ）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Proja+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Proja+Beograd",
     "places": [
      "sesirmoj",
      "znak"
@@ -2663,7 +2663,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "トリ・シェシラ（スカダルリヤのカファナ）・シェシル・モイ（スカダルリヤのカファナ）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pala%C4%8Dinke+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pala%C4%8Dinke+Beograd",
     "places": [
      "trisesira",
      "sesirmoj"
@@ -2694,7 +2694,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "トリ・シェシラ（スカダルリヤのカファナ）・シェシル・モイ（スカダルリヤのカファナ）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Krempita+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Krempita+Beograd",
     "places": [
      "trisesira",
      "sesirmoj"
@@ -2730,7 +2730,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "トリ・シェシラ（スカダルリヤのカファナ）・シェシル・モイ（スカダルリヤのカファナ）・ワルテル ストラヒニチャ・バナ通り店（チェヴァピ）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Baklava+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Baklava+Beograd",
     "places": [
      "trisesira",
      "sesirmoj",
@@ -2757,7 +2757,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "くるみを詰めたりんごを、砂糖の入った湯で煮た菓子。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tufahije+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tufahije+Beograd",
     "kinds": [
      "sweets"
     ],
@@ -2779,7 +2779,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "バニラのクッキー。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Vanilice+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Vanilice+Beograd",
     "kinds": [
      "sweets"
     ],
@@ -2806,7 +2806,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "トリ・シェシラ（スカダルリヤのカファナ）・ワルテル ストラヒニチャ・バナ通り店（チェヴァピ）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Rakija+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Rakija+Beograd",
     "places": [
      "trisesira",
      "walter"
@@ -2850,7 +2850,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "トリ・シェシラ（スカダルリヤのカファナ）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Doma%C4%87a+kafa+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Doma%C4%87a+kafa+Beograd",
     "places": [
      "trisesira"
     ],
@@ -2885,7 +2885,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "トリ・シェシラ（スカダルリヤのカファナ）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pivo+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pivo+Beograd",
     "places": [
      "trisesira"
     ],
@@ -2918,7 +2918,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "トリ・シェシラ（スカダルリヤのカファナ）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Prokupac+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Prokupac+Beograd",
     "places": [
      "trisesira"
     ],
@@ -2947,7 +2947,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     "id": "walter",
     "name": "ワルテル ストラヒニチャ・バナ通り店（チェヴァピ）",
     "what": "チェヴァピのチェーン。市の中の店の献立に、牛肉のチェヴァピ125gと半分の平たいパンで565ディナール（2026年10月）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Walter+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Walter+Beograd",
     "src": [
      {
       "name": "Walter「Kompakt meni — Centralni」（市の中の店の献立。2026年10月の PDF）",
@@ -2972,7 +2972,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     "id": "trisesira",
     "name": "トリ・シェシラ（スカダルリヤのカファナ）",
     "what": "1864年に開いた、スカダルリヤでいちばん古いいまも営むカファナ（2022年の時点）。献立に炭火焼き・魚のスープ・菓子。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tri+%C5%A1e%C5%A1ira+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tri+%C5%A1e%C5%A1ira+Beograd",
     "src": [
      {
       "name": "Wikipedia「Skadarlija」",
@@ -2992,7 +2992,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     "id": "sesirmoj",
     "name": "シェシル・モイ（スカダルリヤのカファナ）",
     "what": "スカダルリヤ通り21番のカファナ。楽団が舟歌などを演奏し、セルビアの料理を出す。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%C5%A0e%C5%A1ir+moj+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%C5%A0e%C5%A1ir+moj+Beograd",
     "src": [
      {
       "name": "Wikivoyage「Belgrade」",
@@ -3012,7 +3012,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     "id": "znak",
     "name": "カファナ「？」（ズナク・ピタニャ）",
     "what": "店の頁が「ベオグラードでいちばん古い店」と書くカファナ。チェヴァピから、酢漬けキャベツの鶏ももの煮込み・プロヤ・菓子まで出す。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Znak+pitanja+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Znak+pitanja+Beograd",
     "src": [
      {
       "name": "Kafana Znak Pitanja「Najstarija kafana u Beogradu」（店の頁。2026年4月17日更新）",
@@ -3032,7 +3032,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     "id": "saran",
     "name": "シャラン（ゼムン河岸の魚料理）",
     "what": "ゼムン河岸の魚料理の店。2025年11月の献立に魚のスープと魚のパプリカ煮込み。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%C5%A0aran+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%C5%A0aran+Beograd",
     "src": [
      {
       "name": "Wikivoyage「Belgrade」",
@@ -3053,7 +3053,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     "id": "hlebikifle",
     "name": "フレブ・イ・キフレ ゼレニ・ヴェナツ店（パン屋）",
     "what": "パン屋のチェーン。品書きにチーズ・肉・さくらんぼ・りんごの「おばあちゃんのピタ」。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Hleb+%26+Kifle+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Hleb+%26+Kifle+Beograd",
     "src": [
      {
       "name": "Hleb & Kifle「Пите」（店のネットの品書き）",
@@ -3094,7 +3094,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "ラキヤ・バーの土産の店（テラズィイェ通り）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Rakija+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Rakija+Beograd",
     "places": [
      "rakiabar"
     ],
@@ -3129,7 +3129,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "ラキヤ・バーの土産の店（テラズィイェ通り）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Medova%C4%8Da+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Medova%C4%8Da+Beograd",
     "places": [
      "rakiabar"
     ],
@@ -3159,7 +3159,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "ラキヤ・バーの土産の店（テラズィイェ通り）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ajvar+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ajvar+Beograd",
     "places": [
      "rakiabar"
     ],
@@ -3186,7 +3186,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "イデア ツァラ・ドゥシャナ通り店（スーパー）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Plazma+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Plazma+Beograd",
     "places": [
      "idea"
     ],
@@ -3218,7 +3218,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
       "text": "マクシ（スーパー）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Eurocrem+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Eurocrem+Beograd",
     "places": [
      "maxi"
     ],
@@ -3240,7 +3240,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ピーナッツ味の、ふくらませたとうもろこしのスナック。1972年にゼムンで生まれた、南東ヨーロッパで初めての品。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Smoki+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Smoki+Beograd",
     "src": [
      {
       "name": "Wikipedia「Smoki」",
@@ -3259,7 +3259,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "革で作った、ひもの無い農民の伝統の靴。セルビアでは、つま先の角のような形で産地が分かる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Opanci+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Opanci+Beograd",
     "src": [
      {
       "name": "Wikipedia「Opanak」",
@@ -3278,7 +3278,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "南東セルビアの町ピロトで織られてきた、平織りの敷物。セルビアの国の象徴の1つとされる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pirotski+%C4%87ilim+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pirotski+%C4%87ilim+Beograd",
     "src": [
      {
       "name": "Wikipedia「Pirot carpet」",
@@ -3297,7 +3297,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     },
     "body": "セルビアの赤ワインのぶどうプロクパツのワイン。新鮮さと黒い果実の香りで知られ、近年は質の高いワインに使われている。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Prokupac+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Prokupac+Beograd",
     "flags": {
      "alcohol": true
     },
@@ -3315,7 +3315,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     "id": "rakiabar",
     "name": "ラキヤ・バーの土産の店（テラズィイェ通り）",
     "what": "テラズィイェ通り42番の土産の店。ラキヤの瓶と、昔の作りかたのアイバル・ジャムを置く。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Rakia+bar+Gift+shop+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Rakia+bar+Gift+shop+Beograd",
     "src": [
      {
       "name": "Rakia bar「RAKIA BAR - Gift shop」（土産の店の頁）",
@@ -3335,7 +3335,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     "id": "idea",
     "name": "イデア ツァラ・ドゥシャナ通り店（スーパー）",
     "what": "セルビアのおもなスーパーのチェーンの1つ。店の頁で、プラズマ300gを2つ買うと袋がもらえる売り出しをしている。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Idea+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Idea+Beograd",
     "src": [
      {
       "name": "Wikivoyage「Belgrade」",
@@ -3359,7 +3359,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     "id": "maxi",
     "name": "マクシ（スーパー）",
     "what": "セルビアのおもなスーパーのチェーンの1つ。ネットの品書きにエウロクレム。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Maxi+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Maxi+Beograd",
     "src": [
      {
       "name": "Wikivoyage「Belgrade」",
@@ -4018,7 +4018,7 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
     "address": "Trešnjinog cveta 13, Novi Beograd",
     "tel": "（市外局番011）301-2800",
     "note": "新ベオグラードに日本の大使館がある。開館は8時半から17時で、夜と休日は緊急の電話に回る。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ambasada+Japana+Beograd&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ambasada+Japana+Beograd",
     "src": [
      {
       "name": "外務省 海外安全ホームページ（セルビア 安全対策基礎データ。2026年3月16日更新）",
@@ -4036,6 +4036,6 @@ export const BELGRADE: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-11-22",
  "updated": "2026-12-08",
- "hash": "8db1e8c2dbdba675"
+ "hash": "8e20cb5ba6093cd6"
 }
 /* END GUIDE */;
