@@ -64,7 +64,7 @@ export type LegendBook = {
   hash: string;
   /** `<title>`・説明・h1・見出しの下の一行。`start` は始まる日（`YYYY-MM-DD`）、`from` は入る街 */
   meta: { title: string; description: string; h1: string; sub: string; start: string; from: string };
-  /** 始まる日と入る街の字（「2027年1月15日ごろ ムンバイから」）。**あと◯日は言わない**（企画書14章） */
+  /** 始まる日と入る街の字（「2027年1月14日 ムンバイから」。入る便を取るまでは日付のあとに「ごろ」）。**あと◯日は言わない**（企画書14章） */
   start: string;
   /** 数えるゴールと単位（100・食） */
   goal: { n: number; unit: string };
