@@ -5,10 +5,13 @@
  "dest": "L0B8yAUmF04/clips",
  "video": "L0B8yAUmF04",
  "channel": null,
- "request": "shorts/requests/bday28-L0B8yAUmF04-clips-20261207c.json",
- "status": "failed",
+ "request": "shorts/requests/bday28-L0B8yAUmF04-clips-20261207d.json",
+ "status": "partial",
  "stages": {
-  "download": "failed"
+  "download": "ok",
+  "meta": "ok",
+  "clips": "failed",
+  "sheets": "failed"
  },
  "counts": {
   "sheets": 0,
@@ -19,23 +22,23 @@
   "clips_ok": 0,
   "clip_seconds": 0,
   "channel_entries": 0,
-  "files": 2
+  "files": 4
  },
  "bytes": {
-  "plain": 1247,
-  "tar_gz": 1061,
-  "encrypted": 1072
+  "plain": 7425,
+  "tar_gz": 4040,
+  "encrypted": 4048
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 1072,
-   "sha256": "328579e9fd5b959747877569f1c98043dae28b08023e2b503ebe3da910775d95"
+   "bytes": 4048,
+   "sha256": "5954322aeafd471bb7934794a829bbea342eda10a538f6a323dc9e739fef9c2e"
   }
  ],
- "hmac_sha256": "a258561a2e8469811bcd44363d2813d12eb770aed5621052d8b91afcf0b02fbb",
+ "hmac_sha256": "138b1248b6f6ac8d174104ece6957eb8b76ae505c764cef0375248bf2340d4bb",
  "pubkey_sha256": "a137415d2147a6c16c6c917d14a0c0da619d29ed3bd70fe73634768b581d01e0",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
- "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47873563765",
- "created_at": "2026-12-07T17:09:58+00:00"
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47875616177",
+ "created_at": "2026-12-07T18:13:44+00:00"
 }
