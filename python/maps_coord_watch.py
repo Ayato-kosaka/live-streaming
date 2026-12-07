@@ -16,6 +16,11 @@
 **座標は材料の中に正しく在るので、次に面を作る人が手近な座標で道を組むと、黙って同じ形に戻る。**
 ここはそれを止める。
 
+## `hl=` の付いた検索リンクも落とす（2026-12-07・#1620 / `docs/island-misses.md` #353）
+
+`google.com/maps/search/` に `hl=ja` を付けると、Google マップは通り・広場を「見つかりません」にする。
+検索のリンクに `hl` が1本でも在れば落ちる（`/maps/d/embed` の `hl` は埋め込みで別物なので見ない）。
+
 ## 見るところ
 
 | | |
@@ -94,6 +99,18 @@ def is_coord(url: str) -> bool:
     return False
 
 
+def has_hl(url: str) -> bool:
+    """検索のリンク（`/maps/search/`）に `hl` が付いているか。`hl` を外すと通りが出る（#1620）"""
+    if "hl" in BREAK or "/maps/search" not in url:
+        return False
+    qs = urllib.parse.urlsplit(url).query
+    return any(k == "hl" for k, _ in urllib.parse.parse_qsl(qs, keep_blank_values=True))
+
+
+def scan_hl(text: str) -> list[str]:
+    return [m.group(0) for m in URL.finditer(unescape(text)) if has_hl(m.group(0))]
+
+
 def scan_text(text: str) -> tuple[list[str], int]:
     """（座標の道, 名前の道の数）"""
     coords, names = [], 0
@@ -117,15 +134,16 @@ def html_of(dist: Path) -> list[Path]:
     return sorted(dist.rglob("*.html"))
 
 
-def report(label: str, paths: list[Path], base: Path) -> tuple[int, int, dict[str, int]]:
+def report(label: str, paths: list[Path], base: Path) -> tuple[int, int, dict[str, int], int]:
     """置き場ひとつぶんを読んで、座標の道を全部出す。（座標の本数, 名前の本数, 名前の本数の内訳）"""
-    bad, names, per = 0, 0, {}
+    bad, names, per, hls = 0, 0, {}, 0
     for p in paths:
         try:
             text = p.read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             continue
         c, n = scan_text(text)
+        h = scan_hl(text)
         rel = str(p.relative_to(base))
         if n > 0:
             per[rel] = n
@@ -133,8 +151,11 @@ def report(label: str, paths: list[Path], base: Path) -> tuple[int, int, dict[st
         for u in c:
             bad += 1
             print(f"  ✕ {rel}: {u[:160]}")
-    print(f"{label}: {len(paths)}ファイル・名前で探す道 {names}本・座標で開く道 {bad}本")
-    return bad, names, per
+        for u in h:
+            hls += 1
+            print(f"  ✕ hl 付き {rel}: {u[:160]}")
+    print(f"{label}: {len(paths)}ファイル・名前で探す道 {names}本・座標で開く道 {bad}本・hl 付きの検索 {hls}本")
+    return bad, names, per, hls
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -146,11 +167,12 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
 
     root = Path(a.root).resolve()
-    bad, names, _ = report("焼いたもの・面を組む字", files_of(root), root)
+    bad, names, _, hls = report("焼いたもの・面を組む字", files_of(root), root)
     if a.dist:
         dist = Path(a.dist).resolve()
-        b2, n2, per = report(f"書き出した面（{dist.name}）", html_of(dist), dist)
+        b2, n2, per, h2 = report(f"書き出した面（{dist.name}）", html_of(dist), dist)
         bad += b2
+        hls += h2
         if n2 == 0:
             print("✕ 書き出した面に Google マップへの道が1本も無い。置き場が違うか、書き出しが空")
             return 2
@@ -158,6 +180,9 @@ def main(argv: list[str] | None = None) -> int:
             print(f"  {page}: 名前で探す道 {per.get(page, 0)}本")
     if bad > 0:
         print(f"✕ 座標で開く道が {bad}本。名前で探す形に直す（python/maps_link.py・site/lib/mapsSearch.ts）")
+        return 1
+    if hls > 0:
+        print(f"✕ `hl=` の付いた検索リンクが {hls}本。外す（python/maps_link.py・site/lib/mapsSearch.ts。#1620）")
         return 1
     if names == 0:
         print("✕ Google マップへの道を1本も数えなかった。**「0本でした」とは言わない**（置き場が動いた？）")

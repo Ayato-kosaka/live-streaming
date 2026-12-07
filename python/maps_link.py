@@ -2,7 +2,7 @@
 
     from maps_link import search
     search("Ротонда „Свети Георги“", "София")
-    # → https://www.google.com/maps/search/?api=1&query=Ротонда+„Свети+Георги“+София&hl=ja（字は URL の形に直る）
+    # → https://www.google.com/maps/search/?api=1&query=Ротонда+„Свети+Георги“+София（字は URL の形に直る）
 
 ## 座標で開かない（2026-11-15・あやと、ソフィア滞在中）
 
@@ -18,7 +18,11 @@
 日本語で探すより当たる。名前だけでは別の所に当たるもの（チェーン店・「パン屋」の
 意味しかない名前）は、呼ぶ側が通りの名前も渡す。
 
-`hl=ja` は残す。付けないと、現地の端末の言葉で開く。
+**`hl` は付けない**（2026-12-07・#1620 / `docs/island-misses.md` #353）。`hl=ja` を付けると、
+Google マップは通り・広場（道路）の検索を「見つかりません」にする。EC2 の Chrome で
+クネズ・ミハイロ通り／共和国広場／ストラドゥン／カレア・ヴィクトリエイ／イスティクラル通りの5本を
+確かめたら、`hl` を外すと5本とも札が出た（建物・店は付いても付かなくても出る）。
+言葉は開いた端末の設定に任せる。
 
 TS の側は `site/lib/mapsSearch.ts`。**同じ形にしてある**（片方だけ直さない）。
 見張りは `python/maps_coord_watch.py`（焼いたものに座標の検索が1本でも在れば落ちる）。
@@ -53,4 +57,4 @@ def search(*parts: str | None) -> str:
         raise ValueError("検索の字が空です")
     if _COORD.fullmatch(q):
         raise ValueError(f"座標で検索しない（名前を渡す）: {q}")
-    return BASE + urllib.parse.urlencode({"api": "1", "query": q, "hl": "ja"})
+    return BASE + urllib.parse.urlencode({"api": "1", "query": q})

@@ -1519,7 +1519,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Dubrovnik+City+Walls&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Dubrovnik+City+Walls",
    "links": {
     "todo": [
      "walls"
@@ -1595,7 +1595,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Vrata+od+Pila+Dubrovnik&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Vrata+od+Pila+Dubrovnik",
    "links": {
     "todo": [
      "walls",
@@ -1660,7 +1660,7 @@
     }
    ],
    "info": [],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Stradun+Dubrovnik&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Stradun+Dubrovnik",
    "links": {
     "todo": [
      "stradun"
@@ -1723,7 +1723,7 @@
     }
    ],
    "info": [],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Onofrio%27s+Fountain+Dubrovnik&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Onofrio%27s+Fountain+Dubrovnik",
    "links": {
     "todo": [
      "stradun"
@@ -1792,7 +1792,7 @@
     }
    ],
    "info": [],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Gradski+zvonik+Dubrovnik&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Gradski+zvonik+Dubrovnik",
    "links": {
     "todo": [
      "stradun"
@@ -1868,7 +1868,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Pala%C4%8Da+Sponza+Dubrovnik&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Pala%C4%8Da+Sponza+Dubrovnik",
    "links": {
     "todo": [
      "stradun"
@@ -1932,7 +1932,7 @@
     }
    ],
    "info": [],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Kne%C5%BEev+dvor+Dubrovnik&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kne%C5%BEev+dvor+Dubrovnik",
    "links": {
     "todo": [
      "stradun"
@@ -2008,7 +2008,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Dubrovnik+Cathedral&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Dubrovnik+Cathedral",
    "photo": {
     "file": "Cathedral of the Assumption, Dubrovnik 01.jpg",
     "by": "Bernard Gagnon",
@@ -2079,7 +2079,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Dubrovnik+Synagogue&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Dubrovnik+Synagogue",
    "photo": {
     "file": "Dubrovnik synagogue exterior.jpg",
     "by": "Alaexis",
@@ -2155,7 +2155,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Dubrovnik+Old+Port&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Dubrovnik+Old+Port",
    "links": {
     "todo": [
      "lokrum"
@@ -2236,7 +2236,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Fort+Lovrijenac+Dubrovnik&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Fort+Lovrijenac+Dubrovnik",
    "links": {
     "todo": [
      "walls"
@@ -2305,7 +2305,7 @@
     }
    ],
    "info": [],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Min%C4%8Deta+Tower+Dubrovnik&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Min%C4%8Deta+Tower+Dubrovnik",
    "links": {
     "todo": [
      "walls"
@@ -2369,7 +2369,7 @@
     }
    ],
    "info": [],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Bu%C5%BEa+Bar+Dubrovnik&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Bu%C5%BEa+Bar+Dubrovnik",
    "links": {
     "todo": [
      "buza"
@@ -2461,7 +2461,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Sr%C4%91+Dubrovnik&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Sr%C4%91+Dubrovnik",
    "links": {
     "todo": [
      "srd"
@@ -2525,7 +2525,7 @@
     }
    ],
    "info": [],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Banje+Beach+Dubrovnik&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Banje+Beach+Dubrovnik",
    "links": {
     "todo": [
      "buza"
@@ -2601,7 +2601,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Lapad+Dubrovnik&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Lapad+Dubrovnik",
    "photo": {
     "file": "Lapad, Dubrovnik, July 2011 (01).jpg",
     "by": "Ardfern",
@@ -2672,7 +2672,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Lokrum+Dubrovnik&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Lokrum+Dubrovnik",
    "links": {
     "todo": [
      "lokrum"
@@ -2753,7 +2753,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Gru%C5%BE+harbour+Dubrovnik&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Gru%C5%BE+harbour+Dubrovnik",
    "photo": {
     "file": "Gruz Harbour, Dubrovnik, July 2011 (01).jpg",
     "by": "Ardfern",
@@ -2829,7 +2829,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Cavtat&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Cavtat",
    "links": {},
    "photo": {
     "file": "Cavtat - harbour.jpg",
@@ -2906,7 +2906,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Ston&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Ston",
    "links": {},
    "photo": {
     "file": "Ston-walls.jpg",
@@ -2977,7 +2977,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Stari+Most+Mostar&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Stari+Most+Mostar",
    "links": {},
    "photo": {
     "file": "Mostar Stari Most BW 2024-10-01 11-58-11.jpg",
@@ -3049,7 +3049,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Kotor&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kotor",
    "links": {},
    "photo": {
     "file": "View of Kotor bay and old town.jpg",
@@ -3154,7 +3154,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik"
      },
      {
       "key": "eden",
@@ -3186,7 +3186,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik"
      },
      {
       "key": "arka",
@@ -3218,7 +3218,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik"
      },
      {
       "key": "lokanda",
@@ -3250,7 +3250,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik"
      },
      {
       "key": "arsenal",
@@ -3282,7 +3282,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Gradska+Kavana+Arsenal+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Gradska+Kavana+Arsenal+Dubrovnik"
      }
     ],
     "went": false
@@ -3352,7 +3352,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik"
      },
      {
       "key": "eden",
@@ -3384,7 +3384,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik"
      },
      {
       "key": "arka",
@@ -3416,7 +3416,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik"
      },
      {
       "key": "lokanda",
@@ -3448,7 +3448,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik"
      },
      {
       "key": "dubravka",
@@ -3480,7 +3480,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Dubravka+1836+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dubravka+1836+Dubrovnik"
      }
     ],
     "went": false
@@ -3550,7 +3550,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik"
      },
      {
       "key": "eden",
@@ -3582,7 +3582,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik"
      },
      {
       "key": "arka",
@@ -3614,7 +3614,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik"
      },
      {
       "key": "lokanda",
@@ -3646,7 +3646,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik"
      }
     ],
     "went": false
@@ -3716,7 +3716,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik"
      },
      {
       "key": "eden",
@@ -3748,7 +3748,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik"
      },
      {
       "key": "arka",
@@ -3780,7 +3780,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik"
      },
      {
       "key": "dubravka",
@@ -3812,7 +3812,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Dubravka+1836+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dubravka+1836+Dubrovnik"
      },
      {
       "key": "arsenal",
@@ -3844,7 +3844,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Gradska+Kavana+Arsenal+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Gradska+Kavana+Arsenal+Dubrovnik"
      }
     ],
     "went": false
@@ -3909,7 +3909,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik"
      },
      {
       "key": "arka",
@@ -3941,7 +3941,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik"
      },
      {
       "key": "lokanda",
@@ -3973,7 +3973,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik"
      }
     ],
     "went": false
@@ -4117,7 +4117,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik"
      }
     ],
     "went": false
@@ -4187,7 +4187,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik"
      }
     ],
     "went": false,
@@ -4341,7 +4341,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik"
      },
      {
       "key": "arsenal",
@@ -4373,7 +4373,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Gradska+Kavana+Arsenal+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Gradska+Kavana+Arsenal+Dubrovnik"
      },
      {
       "key": "arka",
@@ -4405,7 +4405,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik"
      }
     ],
     "went": false
@@ -4475,7 +4475,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik"
      }
     ],
     "went": false,
@@ -4656,7 +4656,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik"
      },
      {
       "key": "lokanda",
@@ -4688,7 +4688,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik"
      }
     ],
     "went": false
@@ -5089,7 +5089,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Gligora+delikatese+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Gligora+delikatese+Dubrovnik"
      }
     ],
     "went": false
@@ -5178,7 +5178,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Bonbonni%C3%A8re+Kra%C5%A1+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Bonbonni%C3%A8re+Kra%C5%A1+Dubrovnik"
      }
     ],
     "went": false
@@ -5295,7 +5295,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Ba%C4%8Dan+Dubrovnik&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Ba%C4%8Dan+Dubrovnik"
      }
     ],
     "went": false
@@ -5967,7 +5967,7 @@
       "seen": "2026-12-04"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Veleposlanstvo+Japana+Zagreb+Dubrovnik&hl=ja"
+    "maps": "https://www.google.com/maps/search/?api=1&query=Veleposlanstvo+Japana+Zagreb+Dubrovnik"
    },
    "water": {
     "text": "水道水は石灰の多い硬水。山あいなど水道のない地域では、市販のミネラルウォーターがすすめられている。",
