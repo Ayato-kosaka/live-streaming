@@ -12,6 +12,7 @@ import { IslandFooter } from "@/components/ui/PageShell";
 import { LINKS, STATS_FALLBACK } from "@/content/site";
 import { HERO, HOME } from "@/content/voice";
 import { GUIDE_LABEL, guidesOf } from "@/components/isle/spec";
+import { cityRow } from "@/content/cities";
 import NextUp from "@/components/live/NextUp";
 import Icon from "@/components/ui/Icon";
 import Chapter from "@/components/home/Chapter";
@@ -229,6 +230,10 @@ export default function Home() {
             guides={guidesOf(baked.slug).map((g) => ({
               href: g.href,
               name: g.name,
+              /* 行の見出しは街の名前（名簿の名前。国の案内なら札の字） */
+              town: (g.city ? cityRow(g.slug, g.city)?.name : undefined) ?? g.name,
+              country: g.slug,
+              stay: g.stay,
               lead: g.lead,
               from: g.from,
               to: g.to,
