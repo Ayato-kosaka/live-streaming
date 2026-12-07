@@ -5,7 +5,7 @@
  "dest": "L0B8yAUmF04/clips",
  "video": "L0B8yAUmF04",
  "channel": null,
- "request": "shorts/requests/bday28-L0B8yAUmF04-clips-20261207d.json",
+ "request": "shorts/requests/bday28-L0B8yAUmF04-clips-20261208e.json",
  "status": "partial",
  "stages": {
   "download": "ok",
@@ -25,20 +25,20 @@
   "files": 4
  },
  "bytes": {
-  "plain": 7425,
-  "tar_gz": 4040,
-  "encrypted": 4048
+  "plain": 7450,
+  "tar_gz": 4076,
+  "encrypted": 4080
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 4048,
-   "sha256": "5954322aeafd471bb7934794a829bbea342eda10a538f6a323dc9e739fef9c2e"
+   "bytes": 4080,
+   "sha256": "99917f625eabaf994e11232ef3195134da74d78b604aae6df557516688b0b00b"
   }
  ],
- "hmac_sha256": "138b1248b6f6ac8d174104ece6957eb8b76ae505c764cef0375248bf2340d4bb",
+ "hmac_sha256": "ee982012a0e67850c91fc233d66ce74e20783b3bb9aff62ad59664d1cab7da79",
  "pubkey_sha256": "a137415d2147a6c16c6c917d14a0c0da619d29ed3bd70fe73634768b581d01e0",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
- "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47875616177",
- "created_at": "2026-12-07T18:13:44+00:00"
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/47888464264",
+ "created_at": "2026-12-07T19:11:56+00:00"
 }
