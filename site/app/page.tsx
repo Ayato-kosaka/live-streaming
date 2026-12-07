@@ -11,7 +11,7 @@ import { LiveNumber } from "@/lib/liveStats";
 import { IslandFooter } from "@/components/ui/PageShell";
 import { LINKS, STATS_FALLBACK } from "@/content/site";
 import { HERO, HOME } from "@/content/voice";
-import { GUIDE_LABEL, guidesOf } from "@/components/isle/spec";
+import { GUIDE_LABEL, GUIDE_TOWN_LABEL, guidesOf } from "@/components/isle/spec";
 import { cityRow } from "@/content/cities";
 import NextUp from "@/components/live/NextUp";
 import Icon from "@/components/ui/Icon";
@@ -227,6 +227,7 @@ export default function Home() {
               国の名前は札の題が言っているので、ボタンでくり返さない */}
           <NextUp
             guideLabel={GUIDE_LABEL}
+            townLabel={GUIDE_TOWN_LABEL}
             guides={guidesOf(baked.slug).map((g) => ({
               href: g.href,
               name: g.name,

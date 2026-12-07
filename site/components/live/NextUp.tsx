@@ -62,7 +62,7 @@ export type GuideItem = GuideSpan & {
  * - ［いまここ］は**終わった案内を出さない**。［つぎ］は、その滞在の案内を**日付に関係なく全部**出す
  *   （着く日の正午で1本選ぶと、あとから始まる街が札に付かなかった）
  */
-export default function NextUp({ guides, guideLabel }: { guides: GuideItem[]; guideLabel: string }) {
+export default function NextUp({ guides, guideLabel, townLabel }: { guides: GuideItem[]; guideLabel: string; townLabel: string }) {
   const [view, setView] = useState<UpNext>(() => upNext(BUILT_AT));
   /** 今日。**画面が出るまでは `null`**——日数（「あと3日」）は、今日を知ってから出す */
   const [today, setToday] = useState<Date | null>(null);
@@ -88,6 +88,7 @@ export default function NextUp({ guides, guideLabel }: { guides: GuideItem[]; gu
           role="here"
           guides={guidesForStay(guides, here, "here", today ?? BUILT_AT)}
           label={guideLabel}
+          townLabel={townLabel}
           today={today}
         />
       )}
@@ -99,6 +100,7 @@ export default function NextUp({ guides, guideLabel }: { guides: GuideItem[]; gu
             role="next"
             guides={guidesForStay(guides, next, "next", today ?? BUILT_AT)}
             label={guideLabel}
+          townLabel={townLabel}
             today={today}
             small
           />
@@ -145,6 +147,7 @@ function StayBlock({
   role,
   guides,
   label,
+  townLabel,
   today,
   small,
 }: {
@@ -152,6 +155,7 @@ function StayBlock({
   role: "here" | "next";
   guides: GuideItem[];
   label: string;
+  townLabel: string;
   today: Date | null;
   small?: boolean;
 }) {
@@ -205,36 +209,33 @@ function StayBlock({
         {inner}
       </Link>
     );
-  const card = (
+  /* 街ごとの行は、札の中（題・日付の下）に置く。札の外に出すと、街が別の予定に見える。行き先が街ごとに違うので、
+     札ではなく行が押せる（`<a>` を入れ子にしない） */
+  return (
     <div className={cls} data-stay={stay.country} data-role={role}>
       {inner}
-    </div>
-  );
-  if (!towns.length) return card;
-  /* 札の下に、街ごとの行。行き先が街ごとに違うので、札ではなく行が押せる（`<a>` を入れ子にしない） */
-  return (
-    <div className="nextup-stack">
-      {card}
-      <ul className="nextup-towns">
-        {towns.map((g) => (
-          <li key={g.href}>
-            <Link className="nextup-town" href={g.href} prefetch={false} data-town={g.href}>
-              <span className="nextup-town-head">
-                {/* 街の名前の中で折れない（390px で「ドゥブロヴ／ニク」と割れた形を作らない） */}
-                <b className="nextup-town-name">
-                  <Phrase parts={[g.town]} />
-                </b>
-                <i className="nextup-when">{md(g.from)}から</i>
-              </span>
-              <span className="nextup-go" aria-hidden>
-                {g.art}
-                {label}
-                <Icon name="right" size={14} />
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {towns.length > 0 && (
+        <ul className="nextup-towns">
+          {towns.map((g) => (
+            <li key={g.href}>
+              <Link className="nextup-town" href={g.href} prefetch={false} data-town={g.href}>
+                <span className="nextup-town-head">
+                  {/* 街の名前の中で折れない（390px で「ドゥブロヴ／ニク」と割れた形を作らない） */}
+                  <b className="nextup-town-name">
+                    <Phrase parts={[g.town]} />
+                  </b>
+                  <i className="nextup-when">{md(g.from)}から</i>
+                </span>
+                <span className="nextup-go" aria-hidden>
+                  {g.art}
+                  {townLabel}
+                  <Icon name="right" size={14} />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

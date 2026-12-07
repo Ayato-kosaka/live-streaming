@@ -604,6 +604,8 @@ export const guideOf = (
  * **2か所で別の字になると、同じ行き先が別の部屋に見える。**
  */
 export const GUIDE_LABEL = "この国の歩きかた";
+/** 街ごとの行（札の中。行の左に街の名前がある）の字。国の札は `GUIDE_LABEL` */
+export const GUIDE_TOWN_LABEL = "この街の歩きかた";
 export const GUIDE_BLURB = "首都・見どころ・食べもの";
 
 /**

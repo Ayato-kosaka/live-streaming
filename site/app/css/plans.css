@@ -326,15 +326,17 @@
 .nextup-go .nextup-art { flex: none; }
 
 /* 1つの滞在が案内をいくつも持つとき（街を移る国。`components/live/NextUp.tsx` の `StayBlock`）。
-   札（題・日付・ひとこと）は押せない板のまま、その下に**街ごとの行**を並べる。押せるのは行（札ではない）。
+   札（題・日付・ひとこと）は押せない板のまま、**札の中の下**に街ごとの行を並べる。押せるのは行（札ではない）。
    行は小さい札（`.is-small`）と同じ厚み・同じ行き先の押し方。強い合図（金）は使わない。 */
-.nextup-stack { display: grid; gap: var(--sp-2); }
+
 .nextup-towns {
   list-style: none;
   margin: 0;
-  padding: 0 0 0 var(--sp-3);
+  padding: 0;
   display: grid;
   gap: var(--sp-2);
+  /* 札の中、題・日付の下。札の格子の2段目（「go」の段）を全幅で使う */
+  grid-column: 1 / -1;
 }
 .nextup-town {
   display: flex;
