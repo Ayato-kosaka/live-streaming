@@ -14,7 +14,7 @@
  * **同じ人が複数の島に出てよい**（`docs/island-atlas.md` 3章）。
  * 島ごとに重複を消さない。ずっと来てくれている人は、ずっと島にいる。
  *
- * 数えた日: 2026-12-06
+ * 数えた日: 2026-12-07
  */
 export type ChapterResident = {
   /** キャラクターの絵（Google Drive の id）。`content/residents.ts` の icon と同じ */
@@ -266,8 +266,8 @@ export const CHAPTER_STATS: Record<string, ChapterStat> = {
   },
   // バルカン諸国周遊
   "balkans": {
-    people: 296,
-    streams: 78,
+    people: 298,
+    streams: 79,
     residents: [
       { icon: "18okO58dwMaci-9R1go0Rj1dTqliSWlz3", days: 70 },
       { icon: "cf129e7ea06f499693a002543dcd7c290", days: 70 },
@@ -286,10 +286,10 @@ export const CHAPTER_STATS: Record<string, ChapterStat> = {
       { icon: "1pnLoE5eN_KBshkVkc-im25pkffjC3mwc", days: 14 },
       { icon: "5cc99a90acad4e7997d92b27c5207c6c0", days: 12 },
       { icon: "a43e965774df4900b7c8724c66f5deba0", days: 12 },
+      { icon: "1FQFqrRn7Rx8mTT4KOs36_-H2LHeA4uWz", days: 8 },
       { icon: "1yzAcYk81VKiWiONNJnyLvTTjIv5VgpDO", days: 8 },
-      { icon: "1FQFqrRn7Rx8mTT4KOs36_-H2LHeA4uWz", days: 7 },
+      { icon: "02e7cc3109ef45e2bc56aaf7f520ef7c0", days: 6 },
       { icon: "1m_QE_hV46Ppy50vh5ic2H89AdkRVWMLG", days: 6 },
-      { icon: "02e7cc3109ef45e2bc56aaf7f520ef7c0", days: 5 },
       { icon: "f003927aa7df4f5599a6bd58e2d324450", days: 5 },
       { icon: "1h6oOLYFl6J1jb5_dGWcokkKw_bE78Pt_", days: 4 },
       { icon: "1bGJUOx4NJU112oix9BwSVrZQJgsakGIq", days: 3 },

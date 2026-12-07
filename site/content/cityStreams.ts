@@ -3806,6 +3806,15 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "date": "2026-12-05"
       }
     ]
+  },
+  "serbia": {
+    "セルビア": [
+      {
+        "videoId": "j1xXGb6KfDc",
+        "title": "🇷🇴ルーマニアから🇷🇸セルビアまでのバースデー旅🎂ティミショアラなう",
+        "date": "2026-12-06"
+      }
+    ]
   }
 };
 
