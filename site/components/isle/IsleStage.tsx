@@ -38,6 +38,8 @@ import { buildWorld, clampTo, type IsleWorld, type Placed } from "./world";
 import { AIR, MAX_LEAD, MAX_LEAD_NEAR, TAP, TAP_FIT, around, cuts, fitHit, hits, lead, nooks, type Box } from "./plates";
 import Say from "@/components/ui/Say";
 import { charImg } from "@/lib/charImg";
+import { useHeld } from "@/lib/liveStats";
+import { HeldSvg } from "@/components/ui/HeldDish";
 
 /**
  * 歩ける島ひとつ。
@@ -374,6 +376,9 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
     },
     [fullSpan, wideSpan],
   );
+
+  /* 持たせている料理（決定の記録 0049）。いまの島と同じく、絵の上に重ねる */
+  const held = useHeld();
 
   /* --- 住人の絵。外から取ってくるので先に読んでおく ---
      SVG の image に直接 URL を入れると、失敗したとき壊れた画像の枠が出る */
@@ -1369,6 +1374,7 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
                     <>
                       <ellipse cx={0} cy={0} rx={b.fw * 0.25} ry={b.fw * 0.1} fill="#134a2c" opacity={0.18} />
                       <image href={folkIconUrl(v.icon)} x={b.x} y={b.y} width={b.w} height={b.h} />
+                      <HeldSvg held={held.get(v.icon)} x={b.x} y={b.y} w={b.w} h={b.h} />
                     </>
                   );
                 })()}

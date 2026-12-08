@@ -1,6 +1,7 @@
 // 依存なし（RN/Expo標準で動きます）
 
 import type { AlertViewer, AlertboxCharacter } from "./types";
+import { heldOf } from "@/site/lib/held";
 
 /** ゼロ幅系や制御文字など、目に見えない文字を除去 */
 const INVISIBLE_CHARS_RE =
@@ -134,6 +135,8 @@ export function toViewers(chars: AlertboxCharacter[]): AlertViewer[] {
   for (const c of chars) {
     const p = c.plain;
     const iconUrl = p?.full ?? p?.sizes?.["640"] ?? p?.sizes?.["256"] ?? null;
+    /* 持たせている料理（決定の記録 0049）。**絵の無い料理・幅の外は null**（重ねない） */
+    const held = heldOf(c.held);
     /* 名前の重複はここで落とさない。**同じ名前を2人が持っていたら、
        どちらが当たるか決まらない。** それは口のほうで断る話なので、
        ここは表と同じく「並んでいるものを順に見る」だけにする。 */
@@ -146,6 +149,7 @@ export function toViewers(chars: AlertboxCharacter[]): AlertViewer[] {
         emoji: c.emoji ?? "",
         iconUrl,
         videoUrl: c.videoUrl ?? null,
+        held,
       });
     }
   }

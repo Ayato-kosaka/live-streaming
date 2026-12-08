@@ -37,6 +37,7 @@ import {
   noIcons,
   peopleForEveryone,
   charactersByChannel,
+  heldByIcon,
 } from "./cards";
 /* Doneru の どねID を YouTube のアカウントにつなぐ(#190)。同じ理由で外。
    **北欧からスマホで直せないと、毎朝の取り込みが赤いまま残る**
@@ -3356,10 +3357,12 @@ export const islandApi = onRequest(
 
       /* ---------------- 読み取り ---------------- */
       if (method === "GET" && path === "/state") {
-        const [stateSnap, residents, days] = await Promise.all([
+        const [stateSnap, residents, days, held] = await Promise.all([
           STATE_DOC.get(),
           listResidents(),
           residentDays(),
+          /* 名簿の控え（5分）を使い回す。温まっていれば1件も読まない */
+          heldByIcon(),
         ]);
         const state = stateSnap.exists ? stateSnap.data() ?? {} : {};
         res.set(
@@ -3381,6 +3384,11 @@ export const islandApi = onRequest(
              **読めなかったときは `null`。** 空の表と同じ顔にすると、
              画面が「この人とは一緒にいなかった」と言い切る（#115）。 */
           residentDays: days,
+          /* 持たせている料理（決定の記録 0049）。**キャラクターの書類ID ->
+             料理と位置。** 絵には焼いていないので、島・図鑑・/me・カードは
+             これを見て、絵の上に料理を重ねる（`site/lib/held.ts`）。
+             名前もチャンネルも乗らない。読めなかったときは `null`。 */
+          held,
           /* 北欧旅の、日付で言える事実。いまは「着いた日」だけ。
              ここが入ると、企画が「いま行っている」から「行ってきた」に変わる
              (`site/content/plans.ts` の planPhase)。 */
