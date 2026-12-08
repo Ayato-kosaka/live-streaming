@@ -51,6 +51,12 @@ export const CARDS = CARDS_JSON.cards as Record<string, Card>;
 
 export type ShareKey = keyof typeof CARDS_JSON.cards;
 
+/**
+ * その札の絵の道（`og:image` と同じ1枚）。写真を持たない面の `Article.image` に渡す（`lib/jsonld.tsx` の `articleLd`）——
+ * 名札の絵と、貼られたときの顔を同じにしておく
+ */
+export const cardImage = (key: ShareKey): string => CARDS[key].file;
+
 /** 題の後ろに付ける島の名前。`app/layout.tsx` の `title.template` と同じ形にそろえる */
 const suffix = (title: string) => `${title}｜${SITE.name}`;
 

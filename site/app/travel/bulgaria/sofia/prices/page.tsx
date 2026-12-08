@@ -18,7 +18,7 @@ import {
 } from "@/components/travel/article/Article";
 import { jpRange } from "@/components/travel/article/scene";
 import { CITY_STREAMS } from "@/content/cityStreams";
-import { travelArticle, travelArticleCrumbs, travelArticleShare, travelCity, travelPage, TRAVEL, TRAVEL_LABEL } from "@/content/travel";
+import { travelArticle, travelArticleCrumbs, travelArticleImage, travelArticleShare, travelCity, travelPage, TRAVEL, TRAVEL_LABEL } from "@/content/travel";
 import { ARTICLE as A } from "@/content/travel/bulgaria/sofia-prices";
 import PageShell from "@/components/ui/PageShell";
 import { JsonLd, articleLd } from "@/lib/jsonld";
@@ -82,7 +82,7 @@ export default function SofiaPricesPage() {
           description: A.description,
           datePublished: A.published,
           dateModified: A.updated,
-          image: A.cover?.src,
+          image: travelArticleImage(COUNTRY, A.cover),
         })}
       />
       <article className="tg ta">
