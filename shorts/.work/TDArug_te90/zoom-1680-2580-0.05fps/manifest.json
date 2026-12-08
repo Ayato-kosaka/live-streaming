@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "TDArug_te90__zoom-1680-2580-0.05fps",
+ "mode": "zoom",
+ "dest": "TDArug_te90/zoom-1680-2580-0.05fps",
+ "video": "TDArug_te90",
+ "channel": null,
+ "request": "workflow_dispatch",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1278,
+  "tar_gz": 1022,
+  "encrypted": 1024
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1024,
+   "sha256": "b895da1150a18ad44800c68100db10b6c4f735745da45b64bfd96f6752a0190b"
+  }
+ ],
+ "hmac_sha256": "1205446aec63e564a09dfe52c1b077b91fc734db66410139c5d11bae399c9aec",
+ "pubkey_sha256": "dd866170973fc8d63f4c0b6b7c235bccdc9e736c705ef192fcdff68f5daf3969",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48180315498",
+ "created_at": "2026-12-08T23:01:37+00:00"
+}
