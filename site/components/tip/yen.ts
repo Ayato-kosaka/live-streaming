@@ -13,7 +13,10 @@ import { tipCount, tipYen } from "@/content/tip";
  * 投げ銭の幅。`GET /state` の `limits` のうち、投げ銭の3つ。
  * 欄の名前は `IslandLimits`（`site/lib/api.ts`）が決める。ここで同じ名前を書き直すと2か所に戻る
  */
-export type TipLimits = Pick<IslandLimits, "tipYenMin" | "tipYenMax" | "tipMessageMax">;
+export type TipLimits = Pick<IslandLimits, "tipYenMin" | "tipYenMax" | "tipMessageMax"> & {
+  /** キャラクターの希望の字数（決定の記録 0049）。口がまだ配っていなければ無い（そのときは欄を出さない） */
+  tipWishMax?: number;
+};
 
 /**
  * 押すと額が入るボタン（あやと 2026-11-23。決定の記録 0017 の4）。
@@ -92,5 +95,6 @@ export function tipLimitsOf(limits: Record<string, unknown> | undefined): TipLim
   const tipMessageMax = int("tipMessageMax");
   if (tipYenMin === null || tipYenMax === null || tipMessageMax === null) return null;
   if (tipYenMax < tipYenMin) return null;
-  return { tipYenMin, tipYenMax, tipMessageMax };
+  const tipWishMax = int("tipWishMax");
+  return { tipYenMin, tipYenMax, tipMessageMax, ...(tipWishMax !== null ? { tipWishMax } : {}) };
 }

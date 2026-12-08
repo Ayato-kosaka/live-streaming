@@ -36,9 +36,34 @@ export const tipYen = (n: number): string => `${n.toLocaleString("ja-JP")}円`;
 /**
  * 支払いの画面（Stripe）で出している払いかた。応援所の面（あらましと最終確認）が言う。
  * **出しているものだけを書く**（PayPay は使えるようになるまで書かない。#1479）。
+ * Link（Stripe のかんたん支払い）は出さない（決定の記録 0049。ダッシュボードで切る）。
  * 特商法の表記（`app/tokushoho/page.tsx` の「支払い方法」）にも同じ並びがある。替えるときは両方を直す。
  */
-export const TIP_PAY_WAYS = ["クレジットカード", "Apple Pay", "Google Pay", "Link"] as const;
+export const TIP_PAY_WAYS = ["クレジットカード", "Apple Pay", "Google Pay"] as const;
+
+/* ---------------------------------------------------------------- 応援所の札（決定の記録 0049） */
+
+/**
+ * 使いみちの札の1行目（折ってよい塊ごと）。2行目からは**いまの目標の名前と使いみち**で、ここには書かない
+ * （目標の行の `use`。机で書く。`GET /state` の `fundGoal`）。
+ */
+export const TIP_USE_LEAD: readonly string[] = ["届いた応援は、", "ぜんぶ配信で使います。"];
+
+/**
+ * 「ここから届けると」の並び。**額の数字の正は `docs/island-money.md` 1章**
+ * （1,000円で届く額。手数料の率が変わったら、あちらを直してからここを直す）。
+ * 他の投げ銭の場所の名前は書かない。「手数料が一切かからない」とは書かない（決済の手数料はかかる）。
+ */
+export const TIP_GAINS: readonly { head: string; body?: string }[] = [
+  {
+    head: "届ける人の手数料は0円",
+    body: "あやとに届くのは、決済の手数料（約3.6%）を引いた残り全部。1,000円なら約960円（YouTube のスーパーチャットは約636円）",
+  },
+  { head: "配信の画面に、演出つきで出せる", body: "なしも選べる" },
+  { head: "100円から、あなたのキャラクターを島で作る" },
+  { head: "キャラクターの服を選んで、アラートに出せる" },
+  { head: "島のゲームなどにも、少しずつ広げていく" },
+];
 
 /* ---------------------------------------------------------------- 配信エフェクト */
 
@@ -78,6 +103,17 @@ export type TipEffectId = TipEffect["id"];
 /** 知っている演出の id か（台帳・アラートの1枚から読んだ字を確かめる） */
 export const isTipEffect = (v: unknown): v is TipEffectId =>
   typeof v === "string" && TIP_EFFECTS.some((e) => e.id === v);
+
+/**
+ * 「演出なし」の印（決定の記録 0049）。**演出の表には入れない**（表は段ごとの演出の並び）。
+ * これで払うと、名前・額・メッセージのアラートだけが出る（`app/alertbox/tipfx/pick.ts`）。
+ * **Functions にも写しがある**（`functions/src/tip.ts`。3c が同じ字かを見る）。
+ */
+export const TIP_FX_NONE = "none";
+export type TipFx = TipEffectId | typeof TIP_FX_NONE;
+
+/** 演出の表の id か「なし」か（下書き・台帳から読んだ字を確かめる） */
+export const isTipFx = (v: unknown): v is TipFx => v === TIP_FX_NONE || isTipEffect(v);
 
 /** その額の段の下の端（円）。200 円より下・読めない額は 0（演出の無い段） */
 const stepOf = (yen: number): number => {

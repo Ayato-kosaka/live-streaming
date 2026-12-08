@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { API_BASE } from "@/lib/api";
 import { withRead } from "@/lib/auth";
 import { loadState, reloadState } from "@/lib/liveStats";
-import { isTipEffect, type TipEffectId } from "@/content/tip";
+import { isTipFx, type TipFx } from "@/content/tip";
 import { tipLimitsOf, type TipLimits } from "./yen";
 
 /**
@@ -73,8 +73,10 @@ export async function postTipCheckout(
   message: string,
   attempt: string,
   token: string,
-  /** 配信に出る演出（`TipFxPick` の `fxFor`）。その額で選べるものが無ければ `null` */
-  effect: TipEffectId | null = null,
+  /** 配信に出る演出（`TipFxPick` の `fxFor`）。その額で選べるものが無ければ `null`。「なし」は `TIP_FX_NONE` */
+  effect: TipFx | null = null,
+  /** キャラクターの希望（キャラクターがまだ無い人だけ。空なら送らない。決定の記録 0049） */
+  wish = "",
 ): Promise<CheckoutResult> {
   let res: Response;
   try {
@@ -82,11 +84,12 @@ export async function postTipCheckout(
       fetch(`${API_BASE}/tip/checkout`, {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
-        /* **送るのは額とメッセージと演出と合言葉の4つだけ。** 名前もチャンネルも送らない——口が本人の書類から引く
+        /* **送るのは額とメッセージと演出とキャラクターの希望と合言葉の5つだけ。** 名前もチャンネルも送らない——口が本人の書類から引く
            （`docs/island-api.md` 13章「名前は送らせない」）。合言葉が同じなら、口は同じ支払いの画面を返す。
            演出は**その額で選べるものがあるときだけ**入れる（いちばん下の段は選べるものが無いので、欄ごと送らない。
-           選べない id は口が 400 `bad effect` で断る。決定の記録 0039） */
-        body: JSON.stringify({ yen, message, ...(effect ? { effect } : {}), attempt }),
+           選べない id は口が 400 `bad effect` で断る。決定の記録 0039）。「なし」を選んだら `none` を送る。
+           キャラクターの希望は書いたときだけ入れる（配信には出ない。口が台帳と Stripe にだけ残す） */
+        body: JSON.stringify({ yen, message, ...(effect ? { effect } : {}), ...(wish.trim() ? { wish } : {}), attempt }),
       }),
     );
   } catch {
@@ -160,14 +163,22 @@ export function makeGate(): Gate {
  */
 const DRAFT = "ayato-island-tip-draft";
 
-/** `effect` は**自分で選んだ**演出だけ（選んでいなければ無い。額の既定は控えない。額が変われば既定も変わるので） */
-export type Draft = { yen: string; message: string; effect?: TipEffectId | null };
+/**
+ * `effect` は**自分で選んだ**演出だけ（選んでいなければ無い。額の既定は控えない。額が変われば既定も変わるので）。
+ * `wish` はキャラクターの希望（決定の記録 0049。メッセージと同じで、払うときのほかは端末の外に出さない）
+ */
+export type Draft = { yen: string; message: string; effect?: TipFx | null; wish?: string };
 
 export function readDraft(): Draft | null {
   try {
     const v = JSON.parse(sessionStorage.getItem(DRAFT) || "null");
     if (!(v && typeof v.yen === "string" && typeof v.message === "string")) return null;
-    return { yen: v.yen, message: v.message, effect: isTipEffect(v.effect) ? v.effect : null };
+    return {
+      yen: v.yen,
+      message: v.message,
+      effect: isTipFx(v.effect) ? v.effect : null,
+      wish: typeof v.wish === "string" ? v.wish : "",
+    };
   } catch {
     return null;
   }

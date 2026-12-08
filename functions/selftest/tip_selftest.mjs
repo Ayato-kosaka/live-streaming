@@ -662,16 +662,22 @@ const BREAKS = {
     "const modes = [\"live\", \"test\"].filter((m) => !!keys[m]);",
     "const modes = [\"live\", \"test\"].filter((m) => !!keys[m]).slice(0, 1);",
   ]],  /* ---- 配信エフェクト（決定の記録 0038） ---- */
-  fxbody: [["tip", "!(0, exports.canChooseEffect)(effect, yen)", "false"]],
+  fxbody: [["tip", "!(0, exports.canPickEffect)(effect, yen)", "false"]],
   fxmeta: [["tip", ", (typeof effect === \"string\" ? { effect } : {}));",
     ");"]],
   fxpaid: [["tip",
-    "const effect = (0, exports.canChooseEffect)(fx, yen) ? fx : null;",
+    "const effect = (0, exports.canPickEffect)(fx, yen) ? fx : null;",
     "const effect = fx || null;"]],
   fxfeed: [["tip",
     "at: paidAt }, (effect ? { effect } : {}))", "at: paidAt })"]],
   fxsync: [["tip", "{ id: \"radiance\", name: \"後光と金の花びら\", from: 10000 }",
     "{ id: \"radiance\", name: \"後光と金の花びら\", from: 5000 }"]],
+  /* ---- 演出なし・キャラクターの希望（決定の記録 0049） ---- */
+  fxnone: [["tip", "v === exports.TIP_FX_NONE || (0, exports.canChooseEffect)(v, yen)",
+    "(0, exports.canChooseEffect)(v, yen)"]],
+  wishlen: [["tip", "if (wished.length > exports.TIP_WISH_MAX) {", "if (false) {"]],
+  wishchar: [["tip", "wished && !(await hasCharacter(channelId)) ? wished : \"\"",
+    "wished"]],
 };
 if (BREAK && !BREAKS[BREAK]) blind(`知らない TIP_BREAK: ${BREAK}`);
 /** 当たった細工の数。**読み込みのあとで、全部当たったかを見る** */
@@ -1267,6 +1273,12 @@ const F_UNKNOWN = "(d) 知らない id・字でない → 400 bad effect・支�
 const F_PAID = "(e) 正しい effect の知らせ → 台帳とアラートの1件に effect";
 const F_FORGED = "(f) metadata を書き換えて額に合わない effect → 台帳にもアラートにも書かない（お金と言葉は受ける）";
 const F_LOG = "(f) 書かなかった effect は、ログに形と長さだけ（id・名前・メッセージを出さない）";
+const F_NONE_OK = "(g) 「なし」（none）は 100円でも 1万円でも通る・metadata にも支払いの metadata にも effect: none";
+const F_NONE_PAID = "(h) none の知らせ → 台帳とアラートの1件に effect: none（どの額でも）";
+const W_OK = "(i) キャラクターの希望 → metadata と台帳に wish・アラートの1件・チャット・ログには無い";
+const W_LONG = "(j) 希望は100字ちょうどまで通る・101字 → 400 wish too long・字でない → 400 bad wish（支払い画面を作らない）";
+const W_EMPTY = "(k) 希望が空・空白だけ・無い → metadata にも台帳にも wish の欄が無い";
+const W_HAS = "(l) キャラクターがもう居る人の希望 → 黙って捨てる（200・metadata に wish が無い）";
 
 console.log("\n# 3c. 配信エフェクト（選べるものだけ運ぶ。決定の記録 0038）");
 {
@@ -1292,6 +1304,10 @@ console.log("\n# 3c. 配信エフェクト（選べるものだけ運ぶ。決�
         JSON.stringify(ids(fn.choosableEffects, y))) bad.push(`選べるもの ${y}`);
     if (typeof site.defaultEffect !== "function" ||
         site.defaultEffect(y) !== fn.defaultEffect?.(y)) bad.push(`選ばない ${y}`);
+  }
+  /* 「なし」の印（決定の記録 0049）も同じ字か */
+  if (!site.TIP_FX_NONE || site.TIP_FX_NONE !== fn.TIP_FX_NONE) {
+    bad.push("TIP_FX_NONE");
   }
   check(F_SYNC, bad.length === 0, bad.slice(0, 6).join(" | "));
 }
@@ -1368,6 +1384,110 @@ console.log("\n# 3c. 配信エフェクト（選べるものだけ運ぶ。決�
     said.slice(0, 200));
 }
 
+{
+  setup();
+  const r1 = await checkout({yen: 100, message: "やあ", effect: "none"});
+  const r2 = await checkout({yen: 10000, message: "やあ", effect: "none"});
+  check(F_NONE_OK,
+    r1.code === 200 && r2.code === 200 && created.length === 2 &&
+      created.every((p) => p.metadata?.effect === "none" &&
+        p.payment_intent_data?.metadata?.effect === "none"),
+    `${r1.code}/${r2.code} ${created.map((p) => p.metadata?.effect).join(",")}`);
+}
+{
+  setup();
+  const r = await deliver(paidEvent({yen: 150, md: {effect: "none"}}));
+  const r2 = await deliver(paidEvent({evt: "evt_selftest_2",
+    session: "cs_live_selftest2", pi: "pi_selftest_2", yen: 5000,
+    md: {effect: "none"}}));
+  const t = read("islandSiteTips", "cs_live_selftest1") ?? {};
+  const t2 = read("islandSiteTips", "cs_live_selftest2") ?? {};
+  const items = feedOf(OWNER_KEY)?.items ?? [];
+  check(F_NONE_PAID,
+    r.code === 200 && r2.code === 200 && t.effect === "none" &&
+      t2.effect === "none" && items.length === 2 &&
+      items.every((x) => x.effect === "none"),
+    `${r.code}/${r2.code} 台帳 ${t.effect}/${t2.effect} 1件 ${JSON.stringify(items.map((x) => x.effect))}`);
+}
+
+/* ================= 3d. キャラクターの希望（決定の記録 0049） ================= */
+
+console.log("\n# 3d. キャラクターの希望（配信に出さない・まだ居ない人だけ）");
+const WISH = "しろいうさぎ、口ぐせはぴょん";
+{
+  setup();
+  const at = logs.length;
+  const r = await checkout({yen: 1000, message: "やあ", wish: `  ${WISH} `});
+  const p = created[0] ?? {};
+  const d = await deliver(paidEvent({yen: 1000, md: {wish: WISH}}));
+  const t = read("islandSiteTips", "cs_live_selftest1") ?? {};
+  const item = feedOf(OWNER_KEY)?.items?.[0] ?? {};
+  const chat = JSON.stringify(yt.inserts);
+  const said = logs.slice(at).join("\n");
+  check(W_OK,
+    r.code === 200 && p.metadata?.wish === WISH &&
+      p.payment_intent_data?.metadata?.wish === WISH &&
+      d.code === 200 && t.wish === WISH && !("wish" in item) &&
+      !JSON.stringify(item).includes("うさぎ") && !chat.includes("うさぎ") &&
+      !said.includes("うさぎ"),
+    `${r.code}/${d.code} md ${p.metadata?.wish === WISH} 台帳 ${t.wish === WISH} 1件 ${"wish" in item}`);
+}
+{
+  setup();
+  const ok100 = await checkout({yen: 500, message: "", wish: "あ".repeat(100)});
+  const made = created.length;
+  const rs = [];
+  rs.push(await checkout({yen: 500, message: "", wish: "あ".repeat(101)}));
+  for (const wish of [1, {a: 1}, ["x"], true]) {
+    rs.push(await checkout({yen: 500, message: "", wish}));
+  }
+  check(W_LONG,
+    ok100.code === 200 && made === 1 &&
+      created[0]?.metadata?.wish === "あ".repeat(100) &&
+      rs[0].code === 400 && rs[0].body?.error === "wish too long" &&
+      rs.slice(1).every((r) => r.code === 400 && r.body?.error === "bad wish") &&
+      created.length === 1,
+    `${ok100.code} ${rs.map((r) => `${r.code}:${r.body?.error}`).join(",")} 作った ${created.length}`);
+}
+{
+  setup();
+  const rs = [];
+  for (const wish of ["", "   ", undefined, null]) {
+    rs.push(await checkout({yen: 500, message: "やあ", wish}));
+  }
+  const d = await deliver(paidEvent({yen: 500}));
+  const t = read("islandSiteTips", "cs_live_selftest1") ?? {};
+  check(W_EMPTY,
+    rs.every((r) => r.code === 200) && created.length === 4 &&
+      created.every((p) => !("wish" in p.metadata) &&
+        !("wish" in (p.payment_intent_data?.metadata ?? {}))) &&
+      d.code === 200 && !("wish" in t),
+    `${rs.map((r) => r.code).join(",")} ${created.map((p) => "wish" in p.metadata).join(",")} 台帳 ${"wish" in t}`);
+}
+{
+  setup();
+  seed("islandCharacter", "c-a", {channelId: CH_A, name: "ひとりめのこ"});
+  const r = await checkout({yen: 1000, message: "やあ", wish: WISH});
+  const p = created[0] ?? {};
+  check(W_HAS,
+    r.code === 200 && !!p.metadata && !("wish" in p.metadata) &&
+      !("wish" in (p.payment_intent_data?.metadata ?? {})),
+    `${r.code} ${JSON.stringify(Object.keys(p.metadata ?? {}))}`);
+}
+{
+  setup();
+  const r = await call({method: "GET", path: "/state"});
+  const g = r.body?.fundGoal;
+  seed("island", "state", {fund: {box: {goal: {yen: 1, label: "たび",
+    use: "飛行機代"}}}});
+  const r2 = await call({method: "GET", path: "/state"});
+  check("GET /state の fundGoal は目標の名前と使いみちだけ（無ければ use の欄が無い）",
+    r.code === 200 && g?.label === "にせの目標" && !("use" in (g ?? {})) &&
+      JSON.stringify(r2.body?.fundGoal) ===
+        JSON.stringify({label: "たび", use: "飛行機代"}),
+    `${JSON.stringify(g)} / ${JSON.stringify(r2.body?.fundGoal)}`);
+}
+
 /* ================= 4. 豚と字の長さ ================= */
 
 console.log("\n# 4. 豚の額と、画面に配る字の長さ");
@@ -1375,8 +1495,9 @@ console.log("\n# 4. 豚の額と、画面に配る字の長さ");
   setup();
   const r = await call({method: "GET", path: "/state"});
   const l = r.body?.limits ?? {};
-  check("GET /state の limits に tipYenMin・tipYenMax・tipMessageMax",
-    l.tipYenMin === 100 && l.tipYenMax === 99999999 && l.tipMessageMax === 70,
+  check("GET /state の limits に tipYenMin・tipYenMax・tipMessageMax・tipWishMax",
+    l.tipYenMin === 100 && l.tipYenMax === 99999999 && l.tipMessageMax === 70 &&
+      l.tipWishMax === 100,
     JSON.stringify(l));
 }
 const abFund = () =>
@@ -2545,13 +2666,20 @@ const WANT = {
   /* 口が選べるかを見ない → 選べない・知らない id がそのまま支払い画面に乗る */
   fxbody: [F_TIER, F_UNKNOWN],
   /* 通ったものを metadata に写さない → 選んだ演出が運ばれない */
-  fxmeta: [F_OK],
+  fxmeta: [F_OK, F_NONE_OK],
   /* 台帳を書く1本が、知らせの額で確かめ直さない → 書き換えた effect が台帳とアラートに乗る（ログにも出ない） */
   fxpaid: [F_FORGED, F_LOG],
   /* アラートの1枚に運ばない */
-  fxfeed: [F_PAID],
+  fxfeed: [F_PAID, F_NONE_PAID],
   /* Functions の写しだけがずれる */
   fxsync: [F_SYNC],
+  /* ---- 決定の記録 0049 ---- */
+  /* 「なし」を通さない → 口が 400・台帳にも残らない */
+  fxnone: [F_NONE_OK, F_NONE_PAID],
+  /* 希望の字数を見ない → 101字が支払い画面に乗る */
+  wishlen: [W_LONG],
+  /* キャラクターが居る人の希望を捨てない */
+  wishchar: [W_HAS],
 };
 
 /* `TIP_NODRILL=1` で対照を飛ばす（足を足しているあいだだけ。CI では空）。 */

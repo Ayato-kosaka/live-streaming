@@ -1561,6 +1561,16 @@
   color: var(--ink);
   overflow-wrap: anywhere;
 }
+/* 応援所で書いてもらったキャラクターの希望（決定の記録 0049）。本文と同じ大きさで、題だけ太く */
+.fd-gotwish {
+  margin: var(--sp-1) 0 0;
+  font-size: var(--fs-note);
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.fd-gotwish b { font-weight: 900; margin-right: 0.3em; }
 /* もう一度出す。**行の下にまるごと1つ**（題を押しつぶさない） */
 .fd-again { width: 100%; margin-top: var(--sp-2); }
 

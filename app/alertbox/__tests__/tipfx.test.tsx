@@ -91,6 +91,12 @@ describe("どの演出を出すか", () => {
     expect(tipFxOf(island(1000, "blizzard"))).toBe("blizzard");
   });
 
+  it("「なし」を選んだ → 演出を重ねない（どの額でも。もう一度出すも同じ）", () => {
+    expect(tipFxOf(island(10000, "none"))).toBe(null);
+    expect(tipFxOf(island(500, "none"))).toBe(null);
+    expect(tipFxOf(toReplayNotification(9, { kind: "island", yen: 5000, who: "a", text: "b", effect: "none" }))).toBe(null);
+  });
+
   it("知らない id・空 → その額の段の演出", () => {
     expect(tipFxOf(island(10000, "zzz"))).toBe("aurora");
     expect(tipFxOf(island(500, ""))).toBe("twinkle");

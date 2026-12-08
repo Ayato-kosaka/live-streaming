@@ -42,7 +42,7 @@ export const metadata: Metadata = share({
  * - 毎晩の退避 … `python/backup/sink.py` の `KEEP_DAYS`（90日）
  * - 島の投げ銭 … `functions/src/tip.ts`。`onPaid` が `islandSiteTips/{checkoutSessionId}` に書く欄（下の `TIP_STORED`）と、
  *   アラートの1枚（`islandAlertFeed`。名前・額・メッセージ・時刻だけ）。支払いの画面を作るときに Stripe へ渡す
- *   `metadata`（uid・チャンネルID・名前・メッセージ）。配信のチャットの1行は案内鳥のチャンネルが書く（`functions/src/liveChat.ts`）
+ *   `metadata`（uid・チャンネルID・名前・メッセージ・選んだ演出・キャラクターの希望。決定の記録 0049）。配信のチャットの1行は案内鳥のチャンネルが書く（`functions/src/liveChat.ts`）
  * - 投げ銭の台帳 … `python/island_tips.py` が毎晩 `islandSiteTips` から `islandTips` へ写す欄
  * - 投げ銭の打ちかけ … `site/components/tip/api.ts` の `DRAFT`（sessionStorage）
  *
@@ -63,7 +63,7 @@ export const metadata: Metadata = share({
  */
 
 /** 最終更新の日。中身を変えたら、ここを変える（日本語と英語の両方に出る）。 */
-const UPDATED = "2026-11-29";
+const UPDATED = "2026-12-08";
 
 const [UY, UM, UD] = UPDATED.split("-").map(Number);
 const UPDATED_JA = `${UY}年${UM}月${UD}日`;
@@ -145,6 +145,16 @@ const TIP_STORED: { field: string; ja: string; en: string }[] = [
   },
   { field: "amount / currency", ja: "払った額（円）", en: "The amount you paid (in yen)" },
   { field: "message", ja: "メッセージ", en: "Your message" },
+  {
+    field: "effect",
+    ja: "選んだ配信の演出（「なし」を選んだときは、その印）",
+    en: "The stream effect you chose (or a mark that you chose none)",
+  },
+  {
+    field: "wish",
+    ja: "キャラクターの希望（書いたときだけ。配信には出しません）",
+    en: "Your wishes for your character (only if you wrote any; never shown on the stream)",
+  },
   { field: "paidAt", ja: "支払いが済んだ時刻", en: "When the payment was completed" },
   {
     field: "paymentIntentId",
@@ -158,6 +168,11 @@ const TIP_STORED: { field: string; ja: string; en: string }[] = [
     en: "Status (paid, refunded, or disputed)",
   },
   { field: "livemode", ja: "本番の支払いか、試しの支払いかの印", en: "Whether it was a real payment or a test payment" },
+  {
+    field: "via",
+    ja: "記録に入った道（支払いの知らせ・戻ってきた画面・突き合わせ）",
+    en: "How the record came in (payment notice, the page you returned to, or our reconciliation)",
+  },
   { field: "createdAt / updatedAt", ja: "記録を書いた時刻と、直した時刻", en: "When the record was written and last updated" },
 ];
 
@@ -255,7 +270,7 @@ function Japanese() {
           <li>配信のアラートに出すための1枚に、名前・額・メッセージ・時刻（新しいものから20件まで）。アカウントの ID とチャンネルID は入れません</li>
           <li>毎晩、投げ銭の台帳（スパチャ・Doneru と1つにした記録）に、チャンネルID・名前・額・手数料を引いた額・時刻と、そのとき配信していた回を写します</li>
           <li>
-            支払いの画面を作るときに、額・アカウントの ID・チャンネルID・名前・メッセージを Stripe に渡します。Stripe の支払いの記録にも残ります
+            支払いの画面を作るときに、額・アカウントの ID・チャンネルID・名前・メッセージ・選んだ演出・キャラクターの希望を Stripe に渡します。Stripe の支払いの記録にも残ります
           </li>
         </ul>
       </Panel>
@@ -320,7 +335,7 @@ function Japanese() {
         <h2>Stripe と Google に渡るもの</h2>
         <ul>
           <li>
-            Stripe（{TIP_NAME}の支払い） … 支払いの画面で入力したもの（カードの情報など）と、額・アカウントの ID・チャンネルID・名前・メッセージ。扱いは
+            Stripe（{TIP_NAME}の支払い） … 支払いの画面で入力したもの（カードの情報など）と、額・アカウントの ID・チャンネルID・名前・メッセージ・選んだ演出・キャラクターの希望。扱いは
             <Out href={STRIPE_PRIVACY}>Stripe のプライバシーポリシー</Out>
             のとおりです
           </li>
@@ -362,7 +377,7 @@ function Japanese() {
             保存したものを消す … 島の中には、まだ自分で消すボタンがありません。下の「お問い合わせ」のメールに、ログインに使ったチャンネルの名前かハンドルを添えて「あやと島のデータを消して」と書いてください。確かめたうえで、上の「何を保存するか」の本人の記録と Firebase のログインの記録を消し、付箋・企画・投票・ハートに付いたアカウントの ID と名前も消します
           </li>
           <li>
-            {TIP_NAME}の記録を消す … 同じメールに書いてください。確かめたうえで、島の記録から名前・メッセージ・アカウントの ID・チャンネルID を消します。額・時刻・Stripe の支払いの ID は、返金と払い戻しの請求に答えるために残します。Stripe に残る記録は、Stripe のプライバシーポリシーのとおりに扱われます
+            {TIP_NAME}の記録を消す … 同じメールに書いてください。確かめたうえで、島の記録から名前・メッセージ・キャラクターの希望・アカウントの ID・チャンネルID を消します。額・時刻・Stripe の支払いの ID は、返金と払い戻しの請求に答えるために残します。Stripe に残る記録は、Stripe のプライバシーポリシーのとおりに扱われます
           </li>
           <li>「あやとにだけ送る」で送ったものを消す … 同じメールに書いてください。確かめたうえで消します</li>
         </ul>
@@ -540,8 +555,8 @@ function English() {
             at the time, in our tip ledger (one record with Super Chats and Doneru)
           </li>
           <li>
-            When we create the checkout page, we send the amount, your account ID, channel ID, name and message to
-            Stripe. They also remain in Stripe&rsquo;s payment records
+            When we create the checkout page, we send the amount, your account ID, channel ID, name, message, the
+            effect you chose and your wishes for your character to Stripe. They also remain in Stripe&rsquo;s payment records
           </li>
         </ul>
       </Panel>
@@ -635,7 +650,7 @@ function English() {
         <ul>
           <li>
             Stripe (tip payments): what you enter on the checkout page (such as your card details), and the amount,
-            your account ID, channel ID, name and message. <Out href={STRIPE_PRIVACY}>Stripe Privacy Policy</Out>
+            your account ID, channel ID, name, message, the effect you chose and your wishes for your character. <Out href={STRIPE_PRIVACY}>Stripe Privacy Policy</Out>
           </li>
           <li>
             Google (sign-in, where we store data, and YouTube): your Google account&rsquo;s basic profile at sign-in,
@@ -680,7 +695,7 @@ function English() {
           </li>
           <li>
             Delete your tip records: email us at the same address. After checking, we delete your name, message,
-            account ID and channel ID from our tip records. We keep the amount, the time and the Stripe payment ID so
+            wishes for your character, account ID and channel ID from our tip records. We keep the amount, the time and the Stripe payment ID so
             that we can answer refunds and chargebacks. What remains at Stripe is handled under Stripe&rsquo;s privacy
             policy
           </li>

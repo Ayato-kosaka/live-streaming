@@ -54,7 +54,7 @@
 | `GET` | `/fund/spends` | 出費の続き。`?limit=`（既定12・最大120）・`?before=`（`<日付>_<書類ID>`） |
 | `POST` | `/fund/spends` | 出費を1行。`{day, title, yen}` |
 | `DELETE` | `/fund/spends/{書類ID}` | 出費を1行消す |
-| `POST` | `/fund/goals` | 目標をはじめる。`{from, label, yen}`。**書類IDは `from`**。前のは**ここが閉じる** |
+| `POST` | `/fund/goals` | 目標をはじめる。`{from, label, yen, use?}`。**書類IDは `from`**。前のは**ここが閉じる**。`use`（使いみち。120字まで。決定の記録 0049）は送ったときだけ書き換わり、空の字で消える |
 | `DELETE` | `/fund/goals/{from}` | **打ち間違えた**目標を消す（「終わらせる」道ではない） |
 | `POST` | `/fund/chats` | 取りこぼしたスパチャを1件。`{day, yen, who}` |
 | `DELETE` | `/fund/chats/{書類ID}` | スパチャの控えを1件消す |
@@ -196,14 +196,22 @@
 （`site/content/stays.ts`）が持ち、付箋はテーマ付きの `/stickies` だけになった。
 `notes` のために、島を開くたび付箋を200件読んでいた。
 
+#### `fundGoal` — 応援所の上に出す、いまの目標（2026-12-08。決定の記録 0049）
+
+`{label, use?}` か `null`。貯金箱の焼き直し（`island/state.fund.box.goal`）に入っている、いまの目標の**名前と使いみちだけ**
+（額・日付・人を指す値は入れない）。作るのは `functions/src/tip.ts` の `tipGoalOf`。使いみち（`use`）は目標の行
+（`islandFundGoals/{from}.use`）で、机（`/me/desk` の貯金箱）が `POST /fund/goals` の `use` で書く。書いていなければ欄ごと無い。
+応援所は名前と使いみちがそろったときだけ出す（`site/components/tip/TipUse.tsx`）。
+
 #### `limits` — 字の長さは、ここが正（2026-10-13）
 
-`{note, reply, name, link, planTitle, tipYenMin, tipYenMax, tipMessageMax}`。**定数だけで、人を指す値は1つも入らない**
+`{note, reply, name, link, planTitle, tipYenMin, tipYenMax, tipMessageMax, tipWishMax}`。**定数だけで、人を指す値は1つも入らない**
 （だから CDN にも焼いてよい）。
 
 `tip` で始まる3つは、島で受ける投げ銭（13章）の**額の幅と字数**で、正は `functions/src/tip.ts`
-（`TIP_YEN_MIN`・`TIP_YEN_MAX`・`TIP_MESSAGE_MAX`）。`tipYenMax` はあやとの決めた上限ではなく、
-Stripe の1回の上限（13章）。`/tip` の画面は3つそろって届くまで払わせない（`site/components/tip/yen.ts` の `tipLimitsOf`）。
+（`TIP_YEN_MIN`・`TIP_YEN_MAX`・`TIP_MESSAGE_MAX`・`TIP_WISH_MAX`）。`tipYenMax` はあやとの決めた上限ではなく、
+Stripe の1回の上限（13章）。`/tip` の画面は額と字数の3つがそろって届くまで払わせない（`site/components/tip/yen.ts` の `tipLimitsOf`）。
+`tipWishMax`（キャラクターの希望の字数。決定の記録 0049）が無い古い口では、画面は希望の欄を出さない。
 
 画面は長いあいだ同じ数字を自分で持っていた——`site/components/live/Notes.tsx` の
 `const MAX = 120;` に「**サーバー側の `MAX_NOTE_LEN` と同じ**」と書き添えて。
@@ -975,6 +983,8 @@ PayPay の承認は待たない（承認が出た日に、支払い方法の設�
 **どの演出を出すかは、応援する人が応援所で選ぶ。選べる演出は額で変わる**（試作の10個は全部残す）。
 選んだ演出は支払いと一緒に運び、`islandSiteTips` の `effect` に残す（机の「もう一度出す」も同じ演出）。
 **選べるのは、その額までの段の演出すべて**（決定の記録 0039）。選ばなかったときは、下の表の太字の演出を出す。
+**「なし」（`effect: "none"`）はどの額でも選べる**（決定の記録 0049）。選んだ1件は演出を重ねず、名前・額・メッセージのアラートだけが出る
+（`app/alertbox/tipfx/pick.ts`）。「なし」は演出の表（`TIP_EFFECTS`）に入れない印で、サイトと Functions に1つずつ（`TIP_FX_NONE`。3c が突き合わせる）。
 
 | 段 | この段で増える演出 | 選べる数 |
 | --- | --- | --- |
@@ -998,7 +1008,13 @@ PayPay の承認は待たない（承認が出た日に、支払い方法の設�
 
 ### `/tip/checkout` が受け取るもの・受け取らないもの
 
-- `body` から読むのは **`yen` と `message` と `attempt` の3つだけ**
+- `body` から読むのは **`yen` と `message` と `effect` と `wish` と `attempt` の5つだけ**
+- `effect` は、その額で選べる演出の id か `none`（上の表）。それ以外は払う前に 400 `{"error":"bad effect"}`。無ければ今までどおり（額の段の演出）
+- `wish` は**キャラクターの希望**（決定の記録 0049）。無くてよい。**100字まで**（`TIP_WISH_MAX`。数え方は `message` と同じ）。
+  字でなければ 400 `{"error":"bad wish"}`、長すぎれば切らずに 400 `{"error":"wish too long"}`。
+  **そのチャンネルのキャラクターがもう島に居れば、黙って捨てる**（`islandCharacter` を `channelId` で引く。読めなければ残す）。
+  残したものは Stripe の `metadata.wish` と `islandSiteTips.wish` にだけ入る。**配信のアラート・チャット・アラートの1枚・ログには出さない。**
+  読むのはキャラクターを作る運営とあやと（机の履歴 `GET /fund/feed` の島の1件に `wish` が付く）
 - `attempt` は**1回ぶんの合言葉**（16〜64字の英数字と `-` `_`。画面が「送る」を1回押すごとに作り、連打・送り直しでは同じ字を送る）。
   Stripe の idempotency key（`tip-checkout-{uid}-{attempt}`）にするので、**同じ合言葉なら支払い画面は1枚。**
   同じ合言葉で額やメッセージが違えば 409 `{"error":"attempt reused"}`（画面は合言葉を作り直す）。形が違えば 400 `{"error":"bad attempt"}`。
@@ -1007,7 +1023,7 @@ PayPay の承認は待たない（承認が出た日に、支払い方法の設�
   画面は `session` で `GET /tip/status` に聞いてから「届いた」を出す（下「画面が戻ってきたときに出すもの」）。
   前に付けていた `done=1` は外した（画面はもう読まない。#1476・#1477）
 - **支払い方法はコードで絞らない**（決定の記録 0025）。出すものは Stripe のダッシュボードの支払い方法の設定が決める
-  （カード・Link・Apple Pay・Google Pay。コンビニ払いは出さない。PayPay は Stripe の審査のあと）。設定の ID（`pmc_…`）は環境変数
+  （カード・Apple Pay・Google Pay。**Link は出さない**（決定の記録 0049。ダッシュボードで切る）。コンビニ払いは出さない。PayPay は Stripe の審査のあと）。設定の ID（`pmc_…`）は環境変数
   `STRIPE_TIP_PMC`（テストの鍵の行は `STRIPE_TIP_PMC_TEST`。下「Stripe の鍵」）で受け、支払い画面を作る鍵と同じ行のものを
   `payment_method_configuration` に渡す。**無い・形が違うときは渡さない**（アカウントの既定の設定が出る）。
   後から確定する支払いが設定に入っても、書くのは払い終わった知らせだけ（下「`/stripe/webhook` が守ること」）
@@ -1020,7 +1036,7 @@ PayPay の承認は待たない（承認が出た日に、支払い方法の設�
 - `message` に禁止ワード（`islandFundConfig/tip.ngWords`。Doneru の禁止ワードを写したもの）が入っていれば 400 `{"error":"ng word"}`。払う前に直せるように、ここで断る。知らせを受けたときにも当て、当たればアラートにはメッセージを出さない（名前と額だけ）
 - チャンネルを結んでいない人は 403（`{"error":"channel required"}`）。画面は「チャンネルを結ぶ」へ案内する
 - 1人1日に作れる支払い画面は100枚まで（`takeQuota`。投げ銭の額の上限ではなく、口を叩きすぎないための栓）
-- 最小額・上限・字数は `GET /state` の `limits`（`tipYenMin`・`tipYenMax`・`tipMessageMax`）で画面に配る。画面は数字を持たない（1章 `limits`）
+- 最小額・上限・字数は `GET /state` の `limits`（`tipYenMin`・`tipYenMax`・`tipMessageMax`・`tipWishMax`）で画面に配る。画面は数字を持たない（1章 `limits`）
 - **支払い画面をどちらの鍵で作るかは、下「Stripe の鍵」の表だけで決める。** 鍵が1本も無いあいだは、3本とも
   503 `{"error":"tip not configured"}`（未ログインでも）。試しの人なのにテストの鍵が無いときも 503（本番の画面にしない）
 

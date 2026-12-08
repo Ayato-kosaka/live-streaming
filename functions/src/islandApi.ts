@@ -125,6 +125,8 @@ import {countStep, isStep} from "./steps";
    字数と額の線は向こうが正で、`GET /state` の `limits` はそれを配るだけ。 */
 import {
   TIP_MESSAGE_MAX,
+  TIP_WISH_MAX,
+  tipGoalOf,
   TIP_YEN_MAX,
   TIP_YEN_MIN,
   handleTip,
@@ -3365,6 +3367,10 @@ export const islandApi = onRequest(
              ここが入ると、企画が「いま行っている」から「行ってきた」に変わる
              (`site/content/plans.ts` の planPhase)。 */
           nordic: state.nordic ?? null,
+          /* 応援所の上に出す「いまの目標」と使いみち（決定の記録 0049）。
+             貯金箱の焼き直しに入っている目標の**名前と使いみちだけ**
+             （額・日付・人を指す値は入れない）。無ければ null。 */
+          fundGoal: tipGoalOf(state as Record<string, unknown>),
           /* **字の長さの上限。ここが正。**（2026-10-13）
              画面は長いあいだ同じ数字を自分で持っていた
              （`Notes.tsx` の `const MAX = 120;` に「サーバー側の
@@ -3395,6 +3401,8 @@ export const islandApi = onRequest(
             tipYenMax: TIP_YEN_MAX,
             /** メッセージの字数（`TIP_MESSAGE_MAX`） */
             tipMessageMax: TIP_MESSAGE_MAX,
+            /** キャラクターの希望の字数（`TIP_WISH_MAX`。決定の記録 0049） */
+            tipWishMax: TIP_WISH_MAX,
           },
         });
         return;

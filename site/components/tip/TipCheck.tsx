@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import Phrase from "@/components/ui/Phrase";
 import { TIP_PAY_WAYS, tipCount, tipYen } from "@/content/tip";
@@ -14,11 +15,16 @@ import { TIP_PAY_WAYS, tipCount, tipYen } from "@/content/tip";
  *
  * 届けるのは呼び名（`content/tip.ts`）の数で、**払う額は円で言う**（数は円そのもの。法が求めるのは支払う金額の表示）。
  * 「払う」のボタンも円で言う。
+ *
+ * **開いたら、紙の頭（道のりのピポが「確認」に立っているところ）を画面のいちばん上に出し、題に入る**（決定の記録 0049）。
+ * 「内容を確認する」は入力の紙の下の帯にあるので、そのままだと最終確認の紙の途中から見えてしまう。
+ * 上に貼り付く看板の背は `tip.css` の `.tip-top` の `scroll-margin-top` が持つ。
  */
 export default function TipCheck({
   yen,
   message,
   effect,
+  wish,
   who,
   sending,
   fail,
@@ -29,8 +35,10 @@ export default function TipCheck({
 }: {
   yen: number;
   message: string;
-  /** 配信に出る演出の名前（入力の紙で選んだもの。選べるものが無い額では `null` で、行ごと出さない） */
+  /** 配信に出る演出の名前（入力の紙で選んだもの）。「なし」を選んだ・選べるものが無い額では `null` で、「なし」と出す */
   effect?: string | null;
+  /** キャラクターの希望（書いたときだけ行を出す。配信には出ない） */
+  wish?: string | null;
   /** 島での名前（アラートに出る名前。入力の紙の「◯◯ として届ける」と同じ字） */
   who?: string;
   sending: boolean;
@@ -43,9 +51,17 @@ export default function TipCheck({
   /** 入りなおしてからでないと通らないときの押しどころ */
   signInAgain?: React.ReactNode;
 }) {
+  const head = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const top = document.querySelector<HTMLElement>(".tip-top");
+    (top ?? head.current)?.scrollIntoView({ block: "start" });
+    head.current?.focus({ preventScroll: true });
+  }, []);
   return (
     <section className="panel paper tip-paper tip-check">
-      <h2>これで届ける？</h2>
+      <h2 ref={head} tabIndex={-1}>
+        これで届ける？
+      </h2>
       <img className="tip-slip-art" src="/tip/parcel-s.webp" alt="" width={134} height={150} />
       <dl className="tip-slip">
         <div className="tip-slip-count">
@@ -89,10 +105,14 @@ export default function TipCheck({
           <dt>メッセージ</dt>
           <dd>{message.trim() ? message : <Phrase className="tip-none" parts={["なし", "（名前と数だけ出る）"]} />}</dd>
         </div>
-        {effect ? (
-          <div className="tip-slip-fx">
-            <dt>演出</dt>
-            <dd>{effect}</dd>
+        <div className="tip-slip-fx">
+          <dt>演出</dt>
+          <dd>{effect ? effect : <span className="tip-none">なし</span>}</dd>
+        </div>
+        {wish?.trim() ? (
+          <div className="tip-slip-wish">
+            <dt>キャラクターの希望（配信には出ません）</dt>
+            <dd>{wish}</dd>
           </div>
         ) : null}
         <div className="tip-slip-how">

@@ -26,6 +26,10 @@ description: 視聴者さん1人ぶんの「その人を表すキーワード」
 
 **投げ銭の前後10分だけ読めば、一発で出る。**
 
+**応援所（`/tip`）から届けた人は、払うときに「キャラクターの希望」を書けた**（決定の記録 0049）。まずそれを見る:
+`/me/desk` の貯金箱の履歴で、その人の島の1件に「キャラクターの希望」が出る（Firestore `islandSiteTips` の `wish`）。
+中身は本人の言葉なので、issue・コミット・ログ・ワークフローの入力に書き写さない。
+
 ```sql
 SELECT author_name, FORMAT_TIMESTAMP('%m-%d %H:%M', published_at,'Asia/Tokyo') AS jst,
   event_type, message_text

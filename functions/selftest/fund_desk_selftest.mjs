@@ -703,6 +703,43 @@ console.log("\n# 5. 焼き直しが、毎晩の掃除と同じ数を書く");
   check("開いている目標が無くても作れる（閉じた数は 0）",
     zr.status === 200 && zr.body.closed === 0,
     `${zr.status} closed=${zr.body?.closed}`);
+
+  /* 使いみち（決定の記録 0049）。応援所の上に出る。目標の行の `use` に書き、
+     焼き直しの目標にも入る（応援所は `/state` の焼き直しから読む） */
+  const u = scenario(seed());
+  const now = {from: "2026-07-27", label: "きたへいきたい", yen: 50000};
+  const u1 = await u.call("POST", "/fund/goals",
+    {...now, use: "  飛行機代、カフェ。 "});
+  const after1 = u.store.islandFundGoals["2026-07-27"];
+  const box1 = boxOf(u)?.goal;
+  const u2 = await u.call("POST", "/fund/goals", now);
+  const kept = u.store.islandFundGoals["2026-07-27"]?.use;
+  const d1 = await u.call("GET", "/fund/desk");
+  const g1 = (d1.body?.goals ?? []).find((g) => g.id === "2026-07-27");
+  const u3 = await u.call("POST", "/fund/goals", {...now, use: ""});
+  const d2 = await u.call("GET", "/fund/desk");
+  const g2 = (d2.body?.goals ?? []).find((g) => g.id === "2026-07-27");
+  check("目標の使いみちを書ける（前後の空白は落とす・焼き直しの目標にも入る）",
+    u1.status === 200 && after1?.use === "飛行機代、カフェ。" &&
+      box1?.use === "飛行機代、カフェ。" && u1.body?.goal?.use === "飛行機代、カフェ。" &&
+      after1?.to === undefined,
+    `${u1.status} ${JSON.stringify(after1)} / ${JSON.stringify(box1)}`);
+  check("使いみちを送らずに直しても、前の使いみちは残る・机の目標に出る",
+    u2.status === 200 && kept === "飛行機代、カフェ。" &&
+      g1?.use === "飛行機代、カフェ。",
+    `${u2.status} ${kept} / ${JSON.stringify(g1)}`);
+  check("空の使いみちを送ると消える（机の目標に use の欄が無い）",
+    u3.status === 200 && !!g2 && !("use" in g2) && !boxOf(u)?.goal?.use,
+    `${u3.status} ${JSON.stringify(g2)} / ${JSON.stringify(boxOf(u)?.goal)}`);
+  const ux = scenario(seed());
+  const bads = [];
+  for (const use of [1, {a: 1}, ["x"], true]) {
+    bads.push(await ux.call("POST", "/fund/goals", {...now, use}));
+  }
+  check("使いみちが字でない → 400 use・1バイトも書かない",
+    bads.every((r) => r.status === 400 && r.body?.error === "use") &&
+      ux.writes.length === 0,
+    `${bads.map((r) => r.status).join(",")} 書いた回数=${ux.writes.length}`);
 }
 
 console.log("\n# 6. 手入れのスパチャに、二重よけの札が付く");
@@ -1170,6 +1207,29 @@ console.log("\n# 15. 島の投げ銭も、もう一度出せる（配信では�
       !!gb.show && !("effect" in gb.show),
       `${rb.status} ${JSON.stringify(rb.body?.shown)} / ${JSON.stringify(gb.show)}`);
   }
+  {
+    /* 「なし」を選んだ1件（決定の記録 0049）。もう一度出すも「なし」で出る。
+       キャラクターの希望は机の履歴にだけ出て、配信には運ばない */
+    const st = seedIsland();
+    st.islandSiteTips["cs_live_aaaa"] = {...st.islandSiteTips["cs_live_aaaa"],
+      effect: "none", wish: "しろいうさぎ"};
+    const w = scenario(st);
+    const feed = await w.call("GET", "/fund/feed", {}, {limit: 10});
+    const row = (feed.body?.got ?? []).find((g) => g.id === "cs_live_aaaa");
+    const rw = await w.call("POST", "/fund/replay",
+      {kind: "island", id: "cs_live_aaaa"});
+    const qw = w.store.islandFundReplay["a".repeat(32)]?.seq ?? 0;
+    const gw = await w.mod.replayFor("a".repeat(32), qw + 1000);
+    check("「なし」の1件は「なし」のままもう一度出る（effect: none）",
+      rw.status === 200 && rw.body.shown?.effect === "none" &&
+        gw.show?.effect === "none",
+      `${rw.status} ${rw.body?.shown?.effect} / ${gw.show?.effect}`);
+    check("キャラクターの希望は机の履歴にだけ出る（もう一度出す・配信・ログには無い）",
+      row?.wish === "しろいうさぎ" && !("wish" in (rw.body?.shown ?? {})) &&
+        !JSON.stringify(gw).includes("うさぎ") &&
+        !w.logs.join("\n").includes("うさぎ"),
+      `${row?.wish} / ${JSON.stringify(rw.body?.shown)}`);
+  }
   const again = await s.call("POST", "/fund/replay",
     {kind: "island", id: "cs_live_aaaa"});
   check("島の1件も、二度押しで二度出ない", again.body.already === true,
@@ -1400,13 +1460,13 @@ const BREAKS = [
   ],
   [
     "台帳に残った演出を、もう一度出すに運ばない",
-    "((0, tip_1.isTipEffect)(v.effect) ? { effect: v.effect } : {})",
+    "((0, tip_1.isTipFx)(v.effect) ? { effect: v.effect } : {})",
     "{}",
     "島の1件は、台帳に残った演出（effect）でもう一度出る",
   ],
   [
     "台帳の演出を、知っている id か見ずに運ぶ",
-    "((0, tip_1.isTipEffect)(v.effect) ?",
+    "((0, tip_1.isTipFx)(v.effect) ?",
     "(v.effect ?",
     "台帳の演出が知らない id → 運ばない（送った effect も通らない）",
   ],

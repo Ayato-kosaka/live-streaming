@@ -16,10 +16,12 @@ import {
 } from "./api";
 import { readYen, yenProblem } from "./yen";
 import Phrase from "@/components/ui/Phrase";
-import { TIP_EFFECTS, TIP_PLACE, tipYen, type TipEffectId } from "@/content/tip";
+import { TIP_EFFECTS, TIP_PLACE, tipYen, type TipFx } from "@/content/tip";
+import { useMyShelf } from "@/components/me/Wardrobe";
 import TipForm from "./TipForm";
 import { fxFor } from "./TipFxPick";
 import TipCheck from "./TipCheck";
+import TipGains from "./TipGains";
 import TipBack from "./TipBack";
 import TipFrame from "./TipFrame";
 import { spotOf } from "./route";
@@ -118,7 +120,11 @@ function TipPay() {
   const [typed, setYen] = useState<string | null>(saved?.yen ?? null);
   const [typedMessage, setMessage] = useState(saved?.message ?? "");
   /** 自分で選んだ演出（選んでいなければ `null`）。**出す演出は `fxFor` で額と合わせて決める**（下の `effect`） */
-  const [picked, setPicked] = useState<TipEffectId | null>(saved?.effect ?? null);
+  const [picked, setPicked] = useState<TipFx | null>(saved?.effect ?? null);
+  /** キャラクターの希望（打ったまま。決定の記録 0049） */
+  const [typedWish, setWish] = useState(saved?.wish ?? "");
+  /* 着せ替えの棚。**チャンネルを結んだ人だけ引く**（`TipWear` と、希望の欄を出すかの両方がこれを読む） */
+  const shelf = useMyShelf(!!me?.channelId);
   const [sending, setSending] = useState(false);
   const [why, setWhy] = useState<Why | null>(null);
   /** 金額とメッセージの紙で、メッセージの欄に入ったか（道のりのピポが「メッセージ」へ歩く） */
@@ -135,6 +141,10 @@ function TipPay() {
   /* 送る演出。**幅に入っている額のときだけ**決める（入力の紙の並びと同じ額で決める。100〜199 は `null` で、送らない） */
   const okYen = yen !== null && lim.st === "ok" && yenProblem(yen, lim.lim) === null ? readYen(yen) : null;
   const effect = fxFor(okYen, picked);
+  /* 希望の欄の字数。**キャラクターがまだ居ないと棚が答えた人だけ**（読めない・居る・口が配っていないなら欄ごと出さない） */
+  const wishMax = shelf.s.st === "none" && lim.st === "ok" && lim.lim.tipWishMax ? lim.lim.tipWishMax : null;
+  /* 送る希望。欄を出していない人のは送らない（前に打った控えが残っていても） */
+  const wish = wishMax === null ? "" : typedWish.slice(0, wishMax);
 
   /* 道のりを数える（#1488 の口が入るまでは何もしない。`mark.ts`）。入っていなかった人が、この面で入れたか */
   const wasOut = useRef(false);
@@ -175,6 +185,7 @@ function TipPay() {
     setYen(d.yen);
     setMessage(d.message);
     setPicked(d.effect ?? null);
+    setWish(d.wish ?? "");
   }, []);
 
   const pay = useCallback(
@@ -188,11 +199,11 @@ function TipPay() {
         attempt.current = attempt.current ?? newAttempt();
         const t = await token();
         const got: CheckoutResult = t
-          ? await postTipCheckout(n, message, attempt.current, t, fxFor(n, picked))
+          ? await postTipCheckout(n, message, attempt.current, t, fxFor(n, picked), wish)
           : { ok: false, why: "signin" };
         if (got.ok) {
           /* 戻るを押されたときのために、打ちかけを残してから移る。**移るあいだは押せないまま** */
-          keepDraft({ yen: yen ?? "", message, effect: picked });
+          keepDraft({ yen: yen ?? "", message, effect: picked, wish: typedWish });
           window.location.assign(got.url);
           return true;
         }
@@ -204,7 +215,7 @@ function TipPay() {
         if (got.why === "range" || got.why === "ngword") setStep("form");
         return false;
       }),
-    [gate, yen, message, picked, lim, token],
+    [gate, yen, message, picked, wish, typedWish, lim, token],
   );
 
   if (user === undefined) return <TipLoading />;
@@ -274,6 +285,7 @@ function TipPay() {
         yen={n}
         message={message}
         effect={TIP_EFFECTS.find((e) => e.id === effect)?.name ?? null}
+        wish={wish}
         who={user.name}
         sending={sending}
         fail={why ? FAIL[why] : null}
@@ -328,12 +340,19 @@ function TipPay() {
       message={message}
       effect={effect}
       onYen={(v) => {
-        edit({ yen: v, message, effect: picked });
+        edit({ yen: v, message, effect: picked, wish: typedWish });
         if (why !== "ngword") setWhy(null);
       }}
-      onEffect={(id) => edit({ yen: yen ?? "", message, effect: id })}
+      onEffect={(id) => edit({ yen: yen ?? "", message, effect: id, wish: typedWish })}
       onMessage={(v) => {
-        edit({ yen: yen ?? "", message: v, effect: picked });
+        edit({ yen: yen ?? "", message: v, effect: picked, wish: typedWish });
+        setWhy(null);
+      }}
+      shelf={shelf}
+      wish={wish}
+      wishMax={wishMax}
+      onWish={(v) => {
+        edit({ yen: yen ?? "", message, effect: picked, wish: v });
         setWhy(null);
       }}
       onNext={() => {
@@ -346,6 +365,7 @@ function TipPay() {
       msgFail={why === "ngword" ? FAIL.ngword.join("") : null}
       onWhere={(w) => setInMsg(w === "message")}
     />
+    <TipGains />
     </TipFrame>
   );
 }

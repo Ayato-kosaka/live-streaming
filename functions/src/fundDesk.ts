@@ -83,7 +83,7 @@ import {logger} from "firebase-functions";
 import * as admin from "firebase-admin";
 import {createHash} from "crypto";
 /* 島の投げ銭（#1405）。「いま」の額を `GET /fund` と同じ1本で出すために借りる。 */
-import {isTipEffect, islandYenOf} from "./tip";
+import {isTipFx, islandYenOf} from "./tip";
 
 if (admin.apps.length === 0) admin.initializeApp();
 const db = admin.firestore();
@@ -178,6 +178,11 @@ export {YEN_MAX};
 const TITLE_MAX = 60;
 /** 目標の名前。配信の豚のバーの上に出るので、短く。 */
 const LABEL_MAX = 40;
+/**
+ * 目標の使いみち（決定の記録 0049）。応援所の上に小さく1〜2行で出る
+ * （`site/components/tip/TipUse.tsx`）。配信の豚には出ない。
+ */
+const USE_MAX = 120;
 /** 出した人の名前。YouTube のハンドルがこれを超えることはない。 */
 const WHO_MAX = 31;
 /**
@@ -248,6 +253,8 @@ type Goal = {
   to: string | null;
   label: string;
   yen: number;
+  /** 使いみち（決定の記録 0049）。書いていなければ欄ごと無い */
+  use?: string;
 };
 
 /** 焼き直した合計。`island/state.fund.box` にそのまま入る形。 */
@@ -359,8 +366,16 @@ const jstAt = (ms: number): string =>
 /** 島の投げ銭1件を、ほかの2つの台帳と同じ欄に読み替えたもの。 */
 type IslandGot = {
   yen: number; who: string; text: string; at: string;
-  /** 応援した人が選んだ配信エフェクト（決定の記録 0038）。選ばなかった行には無い */
+  /**
+   * 応援した人が選んだ配信エフェクト（決定の記録 0038）。選ばなかった行には無い。
+   * 「なし」を選んだ行は `none`（決定の記録 0049）
+   */
   effect?: string;
+  /**
+   * キャラクターの希望（決定の記録 0049）。**机（あやとだけ）の履歴にだけ出す。**
+   * もう一度出す（配信）には運ばない
+   */
+  wish?: string;
 };
 
 /**
@@ -383,8 +398,10 @@ const islandGot = (v: Json): IslandGot | null => {
     who: typeof v.displayNameSnapshot === "string" ? v.displayNameSnapshot : "",
     text: typeof v.message === "string" ? v.message : "",
     at: jstAt(paidAt),
-    /* 台帳に残った演出。**知っている id だけ**（もう一度出すも、同じ演出で出す） */
-    ...(isTipEffect(v.effect) ? {effect: v.effect} : {}),
+    /* 台帳に残った演出。**知っている id と「なし」だけ**（もう一度出すも、同じ演出で出す） */
+    ...(isTipFx(v.effect) ? {effect: v.effect} : {}),
+    /* キャラクターの希望。作る人が読む（履歴だけ。配信には出さない） */
+    ...(typeof v.wish === "string" && v.wish ? {wish: v.wish} : {}),
   };
 };
 
@@ -996,6 +1013,7 @@ async function listGoals(): Promise<Goal[]> {
       to: typeof v.to === "string" && v.to ? v.to : null,
       label: typeof v.label === "string" ? v.label : "",
       yen: Number(v.yen) || 0,
+      ...(typeof v.use === "string" && v.use ? {use: v.use} : {}),
     };
   });
 }
@@ -1047,7 +1065,7 @@ export async function replayFor(key: string, now: number): Promise<Json> {
       who: typeof v.who === "string" ? v.who : "",
       text: typeof v.text === "string" ? v.text : "",
       /* 演出は島の1件だけ（決定の記録 0036）。台帳に残った演出を、そのまま */
-      ...(kind === "island" && isTipEffect(v.effect) ?
+      ...(kind === "island" && isTipFx(v.effect) ?
         {effect: v.effect} : {}),
     },
   };
@@ -1313,6 +1331,14 @@ export async function handleFundDesk(
       const from = q.body.from;
       const label = clean(q.body.label, LABEL_MAX);
       const yen = yenOf(q.body.yen);
+      /* 使いみち（決定の記録 0049）。**送られてきたときだけ書く**（空の字で
+         消える）。送られてこなければ前の字のまま（`merge`）。字でなければ断る。 */
+      const rawUse = q.body.use;
+      if (rawUse !== undefined && typeof rawUse !== "string") {
+        res.status(400).json({error: "use"});
+        return true;
+      }
+      const use = typeof rawUse === "string" ? clean(rawUse, USE_MAX) : null;
       if (!isDay(from)) {
         res.status(400).json({error: "from"});
         return true;
@@ -1335,13 +1361,18 @@ export async function handleFundDesk(
       /* **`to` は書かない。** 閉じてある目標を同じ日でもう一度作ったときに、
          開き直すのか中身だけ直すのかは、ここでは決められない。
          `merge: true` なので、前に入っていた `to` はそのまま残る。 */
-      batch.set(GOALS.doc(from), {from, label, yen}, {merge: true});
+      /* 使いみちを消すときは空の字を書く（読む側は空を「無い」と読む） */
+      batch.set(
+        GOALS.doc(from),
+        {from, label, yen, ...(use === null ? {} : {use})},
+        {merge: true},
+      );
       await batch.commit();
       logger.info(
         `fund desk: goal ${had ? "same" : "new"} (closed ${open.length})`,
       );
       res.json({
-        goal: {id: from, from, to: null, label, yen},
+        goal: {id: from, from, to: null, label, yen, ...(use ? {use} : {})},
         /** 機械が閉じた数。**画面はこれを見て「前のを終わりにした」と言う** */
         closed: open.length,
         already: had,
