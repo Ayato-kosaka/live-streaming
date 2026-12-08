@@ -1,0 +1,530 @@
+{
+ "ja": "スプリト",
+ "items": {
+  "guidebook": "python/data/guide/croatia/split/guidebook.json"
+ },
+ "ec2_dir": "/home/ubuntu/chatgpt/split",
+ "stitch": "Croatian",
+ "style": "editorial",
+ "style_ref": ".claude/skills/chatgpt-image/guide/bulgaria/sofia-style.webp",
+ "scene": "Scene: Split, the Dalmatian port city of Croatia, on a clear, mild mid-December afternoon. Seen from the sea side, the old town of Diocletian's Palace: a compact mass of warm honey-white limestone walls and houses with terracotta red roofs, the tall slender Romanesque bell tower of the cathedral rising in the middle, and a long stone waterfront promenade (the Riva) with a row of palm trees and a few tiny strolling people. In the foreground, calm deep-blue Adriatic water with a few small moored boats. Behind the town, a rugged grey-blue limestone mountain ridge rises against a calm, simple pale sky that fills the upper part.",
+ "title": {
+  "name": "スプリト",
+  "label": "観光ガイド",
+  "catch": "「地中海の花」と称えられた街",
+  "kicker": "クロアチア"
+ },
+ "cover": {
+  "v": 1,
+  "bias": 0.5,
+  "file": "スプリト-観光ガイド",
+  "title": {
+   "x": 0.04,
+   "y": 0.955,
+   "anchor": "bl",
+   "scale": 0.85
+  },
+  "alt": "冬の日だまりの海から見た、赤い屋根と石の壁の旧市街と鐘楼。遠くに山が連なるスプリトの絵",
+  "note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。旧市街と鐘楼・海は写真を形の手本として渡した。上の3分の1は空。3:2 で描かせて 16:9 に切った。字なし",
+  "photos": [
+   "site/public/guide/croatia/split/photos/aerial-view-of-split-in-croatia-143973f4-500.webp",
+   "site/public/guide/croatia/split/photos/luftbild-vom-diokletianpalast-in-8ece62ce-500.webp"
+  ]
+ },
+ "cover_tall": {
+  "v": 1,
+  "bias": 0.5,
+  "file": "スプリト-観光ガイド-縦",
+  "title": {
+   "x": 0.5,
+   "y": 0.955,
+   "anchor": "bc",
+   "scale": 1.2
+  },
+  "alt": "海から見た、赤い屋根と石の壁の旧市街と鐘楼。遠くに山が連なるスプリトの絵",
+  "note": "横と同じ頼みかたで縦に。2:3 で描かせて 4:5 に切った。字なし",
+  "photos": [
+   "site/public/guide/croatia/split/photos/aerial-view-of-split-in-croatia-143973f4-500.webp",
+   "site/public/guide/croatia/split/photos/luftbild-vom-diokletianpalast-in-8ece62ce-500.webp"
+  ]
+ },
+ "areamap": {
+  "v": 1,
+  "layout": "layout1.png",
+  "file": "スプリト-見どころマップ-地区分け",
+  "ratio": 0.8,
+  "sizes": [
+   1200,
+   800
+  ],
+  "bias": 0.0,
+  "fix": "POSITIONS MATTER MORE THAN DECORATION. Before painting, trace the layout: every road, every park, the sea and the three district colors must stay where they are in the layout, and each landmark sits exactly on its numbered dot. The old town with Diocletian's Palace (1) is the biggest landmark, in the middle right, right on the waterfront; the Varos church (2) and the fish market (3) are close to it on the left; the Marjan hill viewpoint (4) and the Mestrovic gallery (5) are on the green Marjan peninsula at the left; the Poljud stadium (6) is at the top and the Bacvice beach (7) is at the right edge on the shore. The sea is soft blue and stays where the water is. Keep every icon small so that it fits on its own dot and does not cover its neighbours. Leave the middle of each district calm and empty (only the wash and the roads): names will be placed there later. ",
+  "prompt": "Paint an illustrated sightseeing map of central Split, Croatia, as a tall portrait image (2:3, 1024x1536), using the attached layout as the exact base. North is up. Keep every white road, every green park, the sea and the three colored districts in exactly the same place and the same shape as in the layout; do not move, add or remove roads or districts. This is a calm, clean picture map: do NOT draw any houses, buildings, rooftops, trees, people, boats or cars. The blocks between the roads stay flat warm cream paper with a faint watercolor texture; parks and the wooded Marjan hill are flat soft green watercolor washes; the sea is a soft blue wash; roads are clean cream-white ribbons. Paint the three districts as flat translucent watercolor washes in their own colors from the layout (warm yellow for the palace area in the middle right, soft lavender for the Varos area in the middle, soft pink for the Marjan hill area at the left), with gently darker soft edges, so the roads inside them stay visible. At each numbered dark dot in the layout, draw ONE small cute illustrated landmark (about 7% of the image width; the Diocletian's Palace may be about 11%), standing exactly on its dot with a soft contact shadow; do NOT draw the numbers or the dots themselves: 1 Diocletian's Palace (a compact square of warm honey-white limestone walls with a slim Romanesque bell tower rising in the middle and terracotta red roofs); 2 the church of the Holy Cross in Varos (a tiny whitewashed stone chapel with a small bell gable and a red roof); 3 the fish market (a small open stone-and-wood market hall with a low red roof and a few little fish crates); 4 the Marjan hill viewpoint (a small round stone terrace with a low railing on a green hill, among a few dark green pines); 5 the Mestrovic gallery (a long pale limestone villa with a columned entrance and a flat roof, by the sea); 6 the Poljud stadium (a big white oval stadium with a scalloped roof edge like a shell); 7 Bacvice beach (a small curve of pale sand with two tiny colored beach umbrellas). These seven landmarks are the only drawn objects on the map.",
+  "alt": "スプリトの見どころマップ（地区分け）。宮殿周辺・ヴァロシュ周辺・マリヤン丘周辺の3つの地区を色で分け、名前を書いた絵地図。宮殿・聖十字教会・魚市場・マリヤン丘の展望台・メシュトロヴィッチ美術館・ポリュド競技場・バチヴィツェ海岸の目印の絵と名前つき",
+  "note": "OpenStreetMap（OpenFreeMap のベクトルタイル）から作った字の無い下敷き（道・公園・海・3つの地区の色・目印7か所の番号。guide_art.py layout）を渡し、その配置どおりに、家と木を描かない水彩の地図として描かせた。北が上。地区の名前・題の帯・目印の名前は描かせず、こちらで面と同じ丸ゴシックで焼いた（番号の点は足さない）。サロナ・クリス・トロギル・クルカ・フヴァル・ブラチは地図の外",
+  "bbox": {
+   "west": 16.4065,
+   "east": 16.448,
+   "south": 43.489,
+   "north": 43.534
+  },
+  "districts": [
+   {
+    "id": "palace",
+    "color": "#ffd98a",
+    "poly": [
+     [
+      43.5114,
+      16.4372
+     ],
+     [
+      43.5114,
+      16.4432
+     ],
+     [
+      43.5068,
+      16.4434
+     ],
+     [
+      43.5062,
+      16.4376
+     ]
+    ]
+   },
+   {
+    "id": "varos",
+    "color": "#d9ccf5",
+    "poly": [
+     [
+      43.5122,
+      16.43
+     ],
+     [
+      43.5122,
+      16.4366
+     ],
+     [
+      43.5078,
+      16.4366
+     ],
+     [
+      43.5078,
+      16.43
+     ]
+    ]
+   },
+   {
+    "id": "marjan",
+    "color": "#ffc4d2",
+    "poly": [
+     [
+      43.514,
+      16.4085
+     ],
+     [
+      43.514,
+      16.4262
+     ],
+     [
+      43.509,
+      16.429
+     ],
+     [
+      43.5048,
+      16.4255
+     ],
+     [
+      43.5048,
+      16.4085
+     ]
+    ]
+   }
+  ],
+  "marks": [
+   {
+    "n": 1,
+    "what": "ディオクレティアヌス宮殿と鐘楼",
+    "lat": 43.508239,
+    "lon": 16.440169
+   },
+   {
+    "n": 2,
+    "what": "ヴァロシュの聖十字教会",
+    "lat": 43.509686,
+    "lon": 16.433803
+   },
+   {
+    "n": 3,
+    "what": "魚市場",
+    "lat": 43.509113,
+    "lon": 16.437403
+   },
+   {
+    "n": 4,
+    "what": "マリヤン丘の展望台",
+    "lat": 43.508556,
+    "lon": 16.409304
+   },
+   {
+    "n": 5,
+    "what": "メシュトロヴィッチ美術館",
+    "lat": 43.504917,
+    "lon": 16.41794
+   },
+   {
+    "n": 6,
+    "what": "ポリュド競技場",
+    "lat": 43.519541,
+    "lon": 16.431919
+   },
+   {
+    "n": 7,
+    "what": "バチヴィツェ海岸",
+    "lat": 43.501937,
+    "lon": 16.445978
+   }
+  ],
+  "title": {
+   "name": "スプリト",
+   "label": "見どころマップ"
+  },
+  "names": [
+   {
+    "id": "palace",
+    "label": [
+     "宮殿"
+    ],
+    "x": 0.84,
+    "y": 0.57
+   },
+   {
+    "id": "varos",
+    "label": [
+     "聖十字教会"
+    ],
+    "x": 0.5,
+    "y": 0.72
+   },
+   {
+    "id": "fish",
+    "label": [
+     "魚市場"
+    ],
+    "x": 0.72,
+    "y": 0.735
+   },
+   {
+    "id": "marjan",
+    "label": [
+     "マリヤン丘"
+    ],
+    "x": 0.16,
+    "y": 0.75
+   },
+   {
+    "id": "mestrovic",
+    "label": [
+     "メシュトロヴィッチ",
+     "美術館"
+    ],
+    "x": 0.22,
+    "y": 0.86
+   },
+   {
+    "id": "poljud",
+    "label": [
+     "ポリュド競技場"
+    ],
+    "x": 0.615,
+    "y": 0.43
+   },
+   {
+    "id": "bacvice",
+    "label": [
+     "バチヴィツェ"
+    ],
+    "x": 0.84,
+    "y": 0.915
+   }
+  ],
+  "areas": [
+   {
+    "id": "palace",
+    "name": "宮殿周辺",
+    "label": [
+     "宮殿周辺"
+    ],
+    "local": "Dioklecijanova palača",
+    "color": "#ffd98a",
+    "x": 0.87,
+    "y": 0.81,
+    "source": [
+     "https://en.wikipedia.org/wiki/Diocletian%27s_Palace",
+     "https://en.wikivoyage.org/wiki/Split"
+    ]
+   },
+   {
+    "id": "varos",
+    "name": "ヴァロシュ周辺",
+    "label": [
+     "ヴァロシュ周辺"
+    ],
+    "local": "Varoš",
+    "color": "#d9ccf5",
+    "x": 0.58,
+    "y": 0.52,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Split"
+    ]
+   },
+   {
+    "id": "marjan",
+    "name": "マリヤン丘周辺",
+    "label": [
+     "マリヤン丘周辺"
+    ],
+    "local": "Marjan",
+    "color": "#ffc4d2",
+    "x": 0.25,
+    "y": 0.6,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Split"
+    ]
+   }
+  ],
+  "beyond": [],
+  "base": {
+   "by": "© OpenStreetMap contributors",
+   "licence": "https://www.openstreetmap.org/copyright"
+  }
+ },
+ "food": {
+  "model": "bulgaria/sofia:food-shopska-salata",
+  "note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし",
+  "items": {
+   "crni-rizot": {
+    "desc": "Croatian crni rižot (black cuttlefish risotto): a deep, shallow round bowl of glossy jet-black risotto colored by squid ink, creamy with visible rice grains, topped with a few tender pieces of cuttlefish and a pinch of chopped green parsley, one small lemon wedge on the rim.",
+    "alt": "イカ墨で真っ黒に炊いたリゾットに、コウイカの小さな切れをのせた深皿"
+   },
+   "rizot-hobotnica": {
+    "desc": "Croatian octopus risotto: a round white plate of golden-cream risotto with a few tender sliced pieces of octopus tentacle with purple-pink skin on top, a drizzle of olive oil and some chopped parsley.",
+    "alt": "タコの足の切れをのせた、黄みのクリーム色のリゾットの皿"
+   },
+   "salata-hobotnica": {
+    "desc": "Dalmatian octopus salad: a small round pottery bowl of thin round slices of boiled octopus tentacle (pale pink with a purple rim), halved cherry tomatoes, thin red onion rings, a few black olives, chopped green parsley, glistening with olive oil.",
+    "alt": "輪切りのタコにミニトマト・赤玉ねぎ・黒オリーブを合わせた、小さな鉢のサラダ"
+   },
+   "brudet": {
+    "desc": "Dalmatian brudet: a wide round earthenware pot of a reddish-orange tomato fish stew with several chunky white fish fillet pieces, a few slices of onion and a sprig of parsley, steam rising, a slice of crusty bread beside it.",
+    "alt": "赤みのあるソースに魚の切り身がごろごろ入った、魚のシチューの鉢"
+   },
+   "lignje": {
+    "desc": "Croatian grilled squid: a white oval plate with four plump grilled whole small squid with light char marks, a wedge of lemon, a mound of soft yellow polenta and a little cooked green chard beside it, a drizzle of olive oil.",
+    "alt": "グリルしたイカとレモン、黄色いポレンタの皿"
+   },
+   "gavuni": {
+    "desc": "Croatian gavuni: a big oval platter piled with dozens of whole small deep-fried sardines, golden and crisp, with a few lemon wedges and a sprinkle of coarse salt.",
+    "alt": "丸ごと素揚げにした小イワシを山盛りにした大皿とレモン"
+   },
+   "buzara": {
+    "desc": "Croatian buzara: a wide pot of mussels and a few shrimp in a light garlicky white-wine broth with lots of chopped green parsley floating on it, a few open shells and a slice of bread on the side, steam rising.",
+    "alt": "貝とエビをにんにくと白ワインで煮た、パセリの浮く鍋"
+   },
+   "kamenice": {
+    "desc": "Oysters from Ston: six fresh raw oysters in rough grey shells on a bed of crushed ice on a round white plate, two lemon wedges beside them.",
+    "alt": "氷にのせた生牡蠣の皿とレモン"
+   },
+   "bakalar": {
+    "desc": "Dalmatian bakalar na bijelo: a shallow white dish of salt cod stewed in a creamy white sauce, with chunks of boiled potato, a glossy drizzle of olive oil and chopped green parsley.",
+    "alt": "白く煮た塩だらとじゃがいもの皿、オリーブ油が光る"
+   },
+   "pasticada": {
+    "desc": "Dalmatian pašticada: two thick slices of beef stewed in a dark glossy brown sauce, served with a ring of small soft potato gnocchi, on a round white plate, a little grated cheese on top.",
+    "alt": "ニョッキを添えた、濃いこげ茶のソースの牛肉の煮込みの皿"
+   },
+   "gregada": {
+    "desc": "Dalmatian gregada: a white earthenware pot of a pale, creamy fish stew from the island of Hvar with fish fillet pieces, a few clams, slices of potato and parsley in a light broth, glistening with olive oil.",
+    "alt": "魚の切り身と貝の入った、白っぽい魚介のシチューの鉢"
+   },
+   "pod-pekom": {
+    "desc": "Dalmatian lamb under the peka: a round black cast-iron pot with its domed lid taken off and set aside, inside a roasted lamb piece and golden browned potatoes and carrots with a sprig of rosemary, steam rising.",
+    "alt": "金属の蓋を外した、焼けた子羊とじゃがいもの鉄の鍋"
+   },
+   "prsut": {
+    "desc": "Dalmatian pršut platter: paper-thin slices of dark-red air-dried ham folded on a wooden board, with a few slices of pale hard cheese, green and black olives and a small bowl of olive oil.",
+    "alt": "薄く切った生ハムとチーズ、オリーブの盛り合わせ"
+   },
+   "paski-sir": {
+    "desc": "Pag island cheese (Paški sir): a small wheel of pale-ivory hard sheep's cheese with a thin straw-yellow rind and a wedge cut out, and a few thin slices fanned out, on a small wooden board with a few olives.",
+    "alt": "パグ島のチーズの小さな塊と、薄く切った切れ"
+   },
+   "punjena-paprika": {
+    "desc": "Croatian punjena paprika: three glossy red bell peppers stuffed with minced meat and rice, standing upright in a rich red tomato sauce in a round white baking dish, a little chopped parsley on top.",
+    "alt": "ひき肉を詰めた赤いピーマンを、トマトソースに立てた皿"
+   },
+   "sarma": {
+    "desc": "Croatian sarma: a small round earthenware pot of five plump cabbage rolls (pale green soft sauerkraut leaves wrapped around minced meat and rice) with a few pieces of smoked meat, steam rising.",
+    "alt": "キャベツで巻いたロールキャベツの鍋"
+   },
+   "soparnik": {
+    "desc": "Dalmatian soparnik: a thin, flat half-moon pie baked on the hearth, golden-brown crisp crust with dark-green Swiss chard filling peeking at one cut edge, a glossy brush of olive oil, on a round wooden board.",
+    "alt": "スイスチャードを詰めた、薄い半月形の焼きたてパイ"
+   },
+   "cevapi": {
+    "desc": "Croatian ćevapi: a round white plate with eight small short finger-shaped grilled minced-meat sausages with char marks, a small heap of raw chopped white onion, a soft flat round bread (somun) and a small spoon of red ajvar on the side.",
+    "alt": "小さな棒の形に焼いたひき肉と、生の玉ねぎ、平たいパン"
+   },
+   "fritule": {
+    "desc": "Croatian fritule: a small white plate heaped with a pile of small round golden fried dough balls (a little bigger than a walnut) dusted generously with powdered sugar, a few raisins visible.",
+    "alt": "粉砂糖をかけた、小さな丸い揚げ菓子の山"
+   },
+   "krostule": {
+    "desc": "Croatian kroštule: a round white plate with a pile of thin crisp pastry ribbons twisted into bow-like knots, golden and blistered, dusted with powdered sugar.",
+    "alt": "リボンのようにねじって揚げた、薄くさくさくの菓子"
+   },
+   "palacinke": {
+    "desc": "Croatian palačinke: two thin crêpes rolled up on a round white plate, dusted with powdered sugar, with a small spoon of apricot jam beside them.",
+    "alt": "丸めて粉砂糖をかけたクレープ"
+   },
+   "plavac-mali": {
+    "desc": "Plavac mali red wine: one dark green glass wine bottle with a plain blank label, and one stemmed glass of deep ruby-red wine beside it.",
+    "alt": "字の無いラベルの赤ワインのボトルとグラス"
+   },
+   "malvazija": {
+    "desc": "Malvazija white wine: one pale green glass wine bottle with a plain blank label, and one stemmed glass of pale straw-yellow wine beside it.",
+    "alt": "字の無いラベルの白ワインのボトルとグラス"
+   },
+   "prosek": {
+    "desc": "Prošek dessert wine: one small stemmed glass of glowing amber sweet wine, beside a small plain glass bottle with a blank label and a few dried figs.",
+    "alt": "小さなグラスに入った琥珀色の甘口ワイン"
+   },
+   "rakija": {
+    "desc": "Croatian rakija: a plain clear glass bottle with a cork stopper and a blank label holding clear spirit with a few green herbs inside, and a tiny small glass beside it.",
+    "alt": "字の無いガラス瓶の蒸留酒と、小さなグラス"
+   },
+   "ozujsko": {
+    "desc": "Croatian lager beer: one amber-brown glass beer bottle with a plain blank label, and one tall glass of golden lager with a thick white foam head beside it.",
+    "alt": "字の無いラベルのビールの瓶と、泡のたったグラス"
+   },
+   "bevanda": {
+    "desc": "Bevanda: one tall plain glass of a light, thin red-pink wine mixed with water, with a few droplets on the glass, beside a small plain glass bottle of water.",
+    "alt": "水で割った薄い赤ワインの背の高いグラス"
+   },
+   "pipi-orela": {
+    "desc": "Two small plain clear glass bottles of local soda, one with orange fizzy drink and one with pale yellow, blank labels, each with a straw, a few drops of condensation.",
+    "alt": "字の無い小さなガラス瓶の炭酸飲料2本とストロー"
+   }
+  }
+ },
+ "buy": {
+  "model": "bulgaria/sofia:buy-rose-oil",
+  "note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（ブラウスは品そのもの）。瓶・袋・箱は字なし",
+  "items": {
+   "olive": {
+    "desc": "A tall plain glass bottle of golden-green olive oil with a cork stopper and a blank label, beside a small white dish of olive oil with a torn piece of bread dipped in it, and a few green olives.",
+    "alt": "字の無いガラス瓶のオリーブ油と、パンを浸した小皿"
+   },
+   "rakija": {
+    "desc": "Two plain clear glass bottles of rakija with cork stoppers and blank labels, different sizes, and one tiny small glass beside them.",
+    "alt": "字の無いガラス瓶の蒸留酒2本と、小さなグラス"
+   },
+   "vino": {
+    "desc": "Two dark green glass bottles of red wine with plain blank labels standing together, and a small bunch of dark purple grapes lying in front.",
+    "alt": "字の無いラベルの赤ワインのボトル2本と、ぶどうの房"
+   },
+   "honey": {
+    "desc": "A small glass jar of amber honey with a plain blank label, a wooden honey dipper with honey dripping, and a little honeycomb piece.",
+    "alt": "はちみつの小瓶と、はちみつをのせた木のスプーン"
+   },
+   "lavender": {
+    "desc": "A tied bunch of fresh purple lavender sprigs, beside a small plain amber glass bottle of lavender oil with a blank label.",
+    "alt": "ラベンダーの束と、小さな油の瓶"
+   },
+   "prsut": {
+    "desc": "A whole dark-red air-dried ham leg hanging by a cord from a wooden hook, with a long knife and a few thin slices on a small wooden board below.",
+    "alt": "吊るした生ハムの塊と、ナイフと薄い切れ"
+   },
+   "paski-sir": {
+    "desc": "A round wheel of pale-ivory Pag cheese with a straw-yellow rind, a wedge cut out, on a small wooden board.",
+    "alt": "パグ島のチーズの丸い塊"
+   },
+   "pazar": {
+    "desc": "A wicker basket piled high with market produce: oranges, red tomatoes, green peppers, small red apples and a bunch of green leafy chard, on a wooden table.",
+    "alt": "果物と野菜を山に積んだ、市場のかご"
+   },
+   "soda": {
+    "desc": "Two small plain clear glass bottles of local soda, one with orange and one with pale yellow fizzy drink, blank labels, each with a straw.",
+    "alt": "字の無い小さなガラス瓶の炭酸飲料2本"
+   }
+  }
+ },
+ "do": {
+  "note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。宮殿・鐘楼・マリヤン・リヴァ・サロナ・クリス・クルカは写真を形の手本として渡した（写真のふりはさせない）。冬の旅なのでアドベントとクルカは冬の空気で描いた。seafood は料理の卓の絵。3:2 で描かせて 4:3 に切った。字なし",
+  "shape": "card43",
+  "items": {
+   "palace": {
+    "ja": "宮殿の中を歩く",
+    "desc": "walking inside Diocletian's Palace in Split; the ancient stone architecture is the hero. Composition: a narrow, slightly winding old stone lane inside the palace walls seen from a low eye level: tall honey-white limestone walls on both sides with tall round arches, a stone pavement worn smooth, a few mullioned windows with green shutters and the top of the bell tower peeking over the roofs far ahead. A tiny person seen from behind strolls far down the lane. Light: warm low afternoon sun raking along the walls, pale blue sky in the slit above. Palette: honey cream limestone, warm gold, pale blue sky, soft green shutters.",
+    "alt": "宮殿の中の、古い石の壁とアーチに挟まれた石畳の道。遠くを歩く小さな後ろ姿の絵",
+    "photos": [
+     "site/public/guide/croatia/split/photos/luftbild-vom-diokletianpalast-in-8ece62ce-500.webp",
+     "site/public/guide/croatia/split/photos/peristyle-of-diocletian-s-palace-0f1adbc8-500.webp"
+    ]
+   },
+   "bell": {
+    "ja": "鐘楼から見渡す",
+    "desc": "the view from the top of the Cathedral bell tower in Split; the rooftops and sea are the hero. Composition: a high view looking out over a stone balustrade at the foreground edge: below, a dense carpet of terracotta red roofs inside the palace walls, the Riva promenade with palm trees, a stretch of deep-blue Adriatic with a small white ferry and the green islands beyond. A tiny person seen from behind leans on the balustrade at the lower left. Light: clear bright mid-morning, crisp shadows on the roofs. Palette: terracotta red, deep sea blue, pale limestone cream, fresh green on the islands.",
+    "alt": "鐘楼の上から見下ろす、赤い屋根と青い海と島。手すりのそばの小さな後ろ姿の絵",
+    "photos": [
+     "site/public/guide/croatia/split/photos/bell-tower-saint-dominus-split-16ce6165-500.webp",
+     "site/public/guide/croatia/split/photos/aerial-view-of-split-in-croatia-143973f4-500.webp"
+    ]
+   },
+   "marjan": {
+    "ja": "マリヤン丘で街を見下ろす",
+    "desc": "the Marjan hill above Split; the pine forest and the far view are the hero. Composition: a winding dusty path on a hillside among tall dark-green Aleppo pines in the foreground, opening to a wide view down over the town of Split with its red roofs and the harbour, the sea and a long island on the horizon. A tiny hiker seen from behind walks on the path. Light: soft late-afternoon sun filtering through the pine branches, a gentle haze over the sea. Palette: deep pine green, warm ochre earth, terracotta rooftops, soft blue-grey sea.",
+    "alt": "松の森の丘の道から、遠くの街と島を見下ろす絵。小さな後ろ姿の人",
+    "photos": [
+     "site/public/guide/croatia/split/photos/marjana-telegrin-hill-in-split-c-82e2bf8c-500.webp"
+    ]
+   },
+   "advent": {
+    "ja": "冬のリヴァの夕方",
+    "desc": "the Riva promenade in Split on a December evening at dusk, with the Advent festivities. Composition: a wide stone waterfront promenade at blue hour, a row of palm trees strung with tiny warm lights, small wooden market stalls with glowing windows, and a big Ferris wheel lit in warm gold at the right end; the honey-colored palace wall closes the left side; the dark sea reflects the lights. A tiny couple in winter coats seen from behind strolls in the middle. Light: warm gold lamps against a deep blue-violet dusk sky. Palette: deep indigo blue, glowing amber gold, honey stone, touches of red.",
+    "alt": "冬の夕暮れ、小さな明かりの飾りと大観覧車が灯る海ぞいの遊歩道。コートの小さな後ろ姿の2人の絵",
+    "photos": [
+     "site/public/guide/croatia/split/photos/promenade-split-p1080864-c00a92e5-500.webp"
+    ]
+   },
+   "salona": {
+    "ja": "サロナ遺跡の闘技場",
+    "desc": "the ruins of the ancient Roman city of Salona near Split; the earth and stones are the hero. Composition: a broad grassy hollow with the oval outline of a ruined Roman amphitheatre, low honey-grey stone walls and arches half-buried in long green-gold grass, a few cypress trees and wild flowers, a modern town and hills far behind. A tiny person seen from behind stands on the grass looking at the ruins. Light: clear gentle noon, soft cloud shadows moving over the grass. Palette: fresh green and straw gold, pale grey stone, soft blue sky.",
+    "alt": "草の中に円形に残る、古代の闘技場の石の跡。見渡す小さな後ろ姿の絵",
+    "photos": [
+     "site/public/guide/croatia/split/photos/salona-amphitheatre-panorama-6ff3fac2-500.webp"
+    ]
+   },
+   "klis": {
+    "ja": "クリス要塞から街と海",
+    "desc": "the Klis fortress above Split; the rocky crag and the wide view are the hero. Composition: a long grey-white stone fortress with walls and a tower on a steep limestone ridge in the upper half, below it a mountain pass road and the wide coastal plain with the town of Split, the bay and islands far in the haze. A tiny person seen from behind stands on a stone rampart at the lower right. Light: clear bright afternoon with long soft shadows, a mild golden haze over the sea. Palette: pale grey limestone, olive green scrub, warm gold, hazy blue distance.",
+    "alt": "岩の稜線に立つ石の要塞と、下に広がる街と海。城壁に立つ小さな後ろ姿の絵",
+    "photos": [
+     "site/public/guide/croatia/split/photos/fortress-of-klis-06-1157f015-500.webp"
+    ]
+   },
+   "krka": {
+    "ja": "冬のクルカの滝",
+    "desc": "the Skradinski Buk waterfalls in Krka National Park in winter; the water and the quiet are the hero. Composition: a long terraced waterfall with many thin streams of milky turquoise-green water falling over moss-covered travertine steps, bare leafless trees with grey and brown branches on both sides, a wooden boardwalk with a rail crossing in the foreground, mist rising. A tiny person in a dark coat seen from behind stands on the boardwalk looking at the water; the path is otherwise empty. Light: soft, cool, overcast winter daylight with a pale silver sky. Palette: turquoise water, moss green, bare-branch grey brown, pale silver white.",
+    "alt": "冬の静かな滝。葉の落ちた木の通路から、幾筋もの水が落ちるのを眺める小さな後ろ姿の絵",
+    "photos": [
+     "site/public/guide/croatia/split/photos/skradinski-buk-waterfall-np-krka-72b77357-500.webp"
+    ]
+   },
+   "seafood": {
+    "ja": "魚のシチューと黒いリゾット",
+    "desc": "a seafood table in a Dalmatian konoba; the dishes are the hero. Composition: a medium-close view from slightly above a bare, warm light wooden table: a deep round bowl of reddish brodet fish stew with white fish pieces, a shallow bowl of jet-black cuttlefish risotto with a lemon wedge, a small basket of rustic bread and a small dish of olive oil. Two hands (only the hands and sleeves) tear a piece of bread. Behind, softly out of focus: a whitewashed stone wall with a small arched window and a glimpse of the blue sea. Light: warm soft side light from the window, glints on the olive oil. Palette: warm honey wood, tomato red, ink black, lemon yellow, cool blue in the window.",
+    "alt": "木の卓に、赤い魚のシチューと黒いリゾット、パンとオリーブ油の皿。パンをちぎる手の絵"
+   }
+  }
+ }
+}
