@@ -51,6 +51,7 @@ import {
 import { ART, FIGURE_W, houseArt, plotArt, sceneDish, spriteArt, stoveArt, type Art } from "./art";
 import { GROUND_RES, paintGround } from "./ground";
 import type { Figure } from "./look";
+import { storeKey } from "./local";
 import { ACROSS, AVATAR_H, FOOT, PHONE_MAX, REACH, REACH_KITCHEN, SPAN_H, WALK_SPEED, makeGeo } from "./layout";
 import type { HouseDef, IslandDef, PosterDef } from "./islands/types";
 
@@ -184,7 +185,7 @@ function nearPath(x: number, y: number, pts: [number, number][]): number {
 
 function readSeenBuilt(island: string): Set<string> {
   try {
-    const v = JSON.parse(window.localStorage.getItem(`${SEEN_KEY}:${island}`) ?? "[]");
+    const v = JSON.parse(window.localStorage.getItem(`${storeKey(SEEN_KEY)}:${island}`) ?? "[]");
     return new Set(Array.isArray(v) ? v.filter((x) => typeof x === "string") : []);
   } catch {
     return new Set();
@@ -192,7 +193,7 @@ function readSeenBuilt(island: string): Set<string> {
 }
 function saveSeenBuilt(island: string, s: Set<string>) {
   try {
-    window.localStorage.setItem(`${SEEN_KEY}:${island}`, JSON.stringify([...s]));
+    window.localStorage.setItem(`${storeKey(SEEN_KEY)}:${island}`, JSON.stringify([...s]));
   } catch {
     /* 残せない端末では、次も工事から見せる */
   }
@@ -1191,8 +1192,18 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     KeyD: "right",
     ArrowRight: "right",
   };
+  /** 島の枠が、いま画面に入っているか（キーを受けるかどうかだけに使う） */
+  function hostOnScreen() {
+    const r = host.getBoundingClientRect();
+    return r.bottom > 0 && r.top < window.innerHeight && r.right > 0 && r.left < window.innerWidth;
+  }
   function keydown(e: KeyboardEvent) {
     if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || editable(e.target)) return;
+    /* **島を画面の外へ送ったら、キーはページに返す**（G-80）。ホイールで送っても焦点は島に残るので、
+       ここで止めないと矢印・スペースでページが動かず、スペースが近くの建物を開いてしまう。
+       描くのを止める見張り（下の `onScreen`）は描き始めを早めるために 60px 手前から「見えている」と言うので、
+       ここでは使わない。押したその時の枠の位置で、画面に1px でも入っているかを見る */
+    if (!hostOnScreen()) return;
     const k = KEYMAP[e.code];
     if (k) {
       e.preventDefault();

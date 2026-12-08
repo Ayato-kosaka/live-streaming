@@ -9,12 +9,12 @@ import Phrase from "@/components/ui/Phrase";
 import { H, Sheet, Zone } from "@/components/streams/Sheet";
 import { videoUrl } from "@/components/travel/article/scene";
 import { crumbsOf } from "@/lib/pages";
-import { containIn, heldRect } from "@/lib/held";
+import { AYATO_H_PX, AYATO_SRC, AYATO_W } from "@/lib/ayatoArt";
 import { hrefOf } from "@/content/kinds";
 import { countryNameBySlug } from "@/content/countries";
 import { recipeBySlug } from "@/content/recipes";
 import { THEMES } from "@/content/themes";
-import { GAME_RECIPES, PLOTS, STARTER, WEAR_DEFAULT, materialKey, recipePrice, type MaterialId } from "@/content/game";
+import { GAME_RECIPES, PLOTS, STARTER, materialKey, recipePrice, type MaterialId } from "@/content/game";
 import { PLAY_DESCRIPTION, PLAY_LEAD_PARTS, PLAY_NAME } from "@/content/play";
 import { pic } from "./art";
 import "./play.css";
@@ -29,6 +29,13 @@ import "./play.css";
  * 絵（島のくらしの絵の小さい写し。`./art.ts`）と、その人がこれからすることだけを置く。
  * 宿題の言葉（連続・日課・順位・「今日だけ」）は書かない（ADR 0047 決定5）。
  * ジュエルは言わない（投げ銭・広告からの付与は止めてある。G-55・G-57）。
+ *
+ * ## 遊ぶ人の姿と、ログイン（ADR 0051 決定2・3）
+ *
+ * 遊ぶ人として立てるのは**あやとの決まった姿**だけ。キャラクターの無い人は島をこの姿で歩き、料理を手に持てない
+ * （島の旅人の姿は使わない）。だから料理を持った人の絵も置かない。
+ * ログインのボタンは Google の審査（#147）が通るまで遊びの中に無いので、ここも「ログインする」を手順にせず、
+ * ボタンのありかも指さない。遊ぶにはログインが要る、とだけ言う。
  *
  * ## 数は `content/game.ts` から
  *
@@ -118,29 +125,14 @@ function Stand({ k, x, y, w, ar, eager, z }: { k: string; x: number; y: number; 
 }
 
 /**
- * 料理を持った人。**重ね方は `lib/held.ts` の1か所**（島・図鑑・アラートと同じ。C-13）。
- * 位置と大きさは、着せ替えを開いたときの既定（`WEAR_DEFAULT`）。
+ * あやとの決まった姿（遊ぶ人の姿。上の注）。`Stand` と同じ置き方で、絵は島と同じ1枚（`lib/ayatoArt.ts`）。
+ * 中身で切って焼いてあるので、足元は下端の中央
  */
-function Holding({ who, dish, x, y, w, ar, eager, z }: { who: string; dish: string; x: number; y: number; w: number; ar: number; eager?: boolean; z?: number }) {
-  const p = pic(who);
-  const d = pic(dish);
-  const hf = w * ar * (p.h / p.w);
-  const r = containIn(heldRect({ ...WEAR_DEFAULT, dish }, p.w, p.h), d.w / d.h);
-  const lazy = eager ? undefined : ("lazy" as const);
+function Ayato({ x, y, w, ar, eager, z }: { x: number; y: number; w: number; ar: number; eager?: boolean; z?: number }) {
+  const hf = w * ar * (AYATO_H_PX / AYATO_W);
+  const style: CSSProperties = { left: pct(x - 0.5 * w), top: pct(y - hf), width: pct(w), zIndex: z };
   return (
-    <span className="pl-st pl-hold" style={{ left: pct(x - p.ax * w), top: pct(y - p.ay * hf), width: pct(w), zIndex: z }}>
-      <img src={p.src} width={p.w} height={p.h} alt="" decoding="async" loading={lazy} />
-      <img
-        className="pl-hold-dish"
-        src={d.src}
-        width={d.w}
-        height={d.h}
-        alt=""
-        decoding="async"
-        loading={lazy}
-        style={{ left: pct(r.x / p.w), top: pct(r.y / p.h), width: pct(r.w / p.w) }}
-      />
-    </span>
+    <img className="pl-st" src={AYATO_SRC} width={AYATO_W} height={AYATO_H_PX} alt="" style={style} decoding="async" loading={eager ? undefined : "lazy"} />
   );
 }
 
@@ -150,8 +142,6 @@ const HERO_AR = 16 / 10;
 const SCENE_AR = 5 / 4;
 /** 市場の絵の横÷縦（`.pl-market-art`） */
 const MARKET_AR = 16 / 10;
-/** 島と配信の2枚の横÷縦（`.pl-wear-box`） */
-const WEAR_AR = 4 / 5;
 
 /** 「なにをする」の4枚。字はその人がすることだけ */
 const SCENES: { id: string; title: string; line: string[]; art: (ar: number) => ReactNode }[] = [
@@ -163,7 +153,7 @@ const SCENES: { id: string; title: string; line: string[]; art: (ar: number) => 
       <>
         <Stand k="tree-poplar" x={0.2} y={0.62} w={0.16} ar={ar} />
         <Stand k="lamp" x={0.78} y={0.66} w={0.1} ar={ar} />
-        <Stand k="traveler-2" x={0.5} y={0.92} w={0.21} ar={ar} />
+        <Ayato x={0.5} y={0.92} w={0.29} ar={ar} />
       </>
     ),
   },
@@ -213,7 +203,7 @@ function Go() {
       <span className="pl-go-body">
         <b>あやと島へ</b>
         <i>
-          <Phrase parts={["島を歩いて、", "Google でログインして、", `はじめの${STARTER_DISH.name}を焼く`]} />
+          <Phrase parts={["島を歩いて、", "かまどの広場へ"]} />
         </i>
       </span>
       <Icon name="right" size={18} className="pl-go-arrow" />
@@ -227,14 +217,14 @@ export default function PlayPage() {
     <PageShell crumbs={crumbsOf("/play")}>
       <div className="pl">
         <div className="pl-hero">
-          {/* 遊ぶ島の一角。かまどの広場で、焼いたパンを持った人と、おつかいから戻る小鳥 */}
-          <div className="pl-hero-art" role="img" aria-label="かまどの広場で、焼いたパンを持った人と、おつかいから戻ってくる小鳥">
+          {/* 遊ぶ島の一角。かまどの広場に立つあやとと、おつかいから戻る小鳥 */}
+          <div className="pl-hero-art" role="img" aria-label="かまどの広場に立つあやとと、おつかいから戻ってくる小鳥">
             <Stand k="kitchen-plaza" x={0.5} y={0.99} w={0.86} ar={HERO_AR} eager z={1} />
             <Stand k="tree-poplar" x={0.1} y={0.5} w={0.07} ar={HERO_AR} eager z={2} />
             <Stand k="recipe-shop" x={0.25} y={0.55} w={0.26} ar={HERO_AR} eager z={3} />
             <Stand k="tree-olive" x={0.86} y={0.58} w={0.17} ar={HERO_AR} eager z={3} />
             <Stand k="stove-1:open" x={0.42} y={0.78} w={0.17} ar={HERO_AR} eager z={5} />
-            <Holding who="traveler-1" dish={STARTER_DISH.slug} x={0.63} y={0.86} w={0.12} ar={HERO_AR} eager z={6} />
+            <Ayato x={0.63} y={0.86} w={0.16} ar={HERO_AR} eager z={6} />
             <Stand k="flower-box" x={0.85} y={0.95} w={0.11} ar={HERO_AR} eager z={7} />
             <Stand k="errand-bird" x={0.75} y={0.3} w={0.08} ar={HERO_AR} eager z={8} />
           </div>
@@ -354,27 +344,6 @@ export default function PlayPage() {
           </Zone>
 
           <Zone>
-            <H>作った料理は、どうなるんだろう</H>
-            <div className="pl-wear">
-              {/* 島で持たせた姿と、配信のアラートに出る姿。**同じ重ね方の同じ1枚**（`lib/held.ts`） */}
-              <div className="pl-wear-pair">
-                <div className="pl-wear-box" role="img" aria-label="島で、料理を持ったキャラクター">
-                  <span className="pl-tag">島</span>
-                  <Holding who="traveler-3" dish="chicken-curry" x={0.5} y={0.94} w={0.5} ar={WEAR_AR} z={2} />
-                </div>
-                <Icon name="right" size={20} className="pl-wear-arrow" />
-                <div className="pl-wear-box is-live" role="img" aria-label="配信の画面に、料理を持って出てきたキャラクター">
-                  <span className="pl-tag is-live">配信</span>
-                  <Holding who="traveler-3" dish="chicken-curry" x={0.5} y={0.94} w={0.5} ar={WEAR_AR} z={2} />
-                </div>
-              </div>
-              <p>
-                <Phrase parts={["自分のキャラクターに持たせる。", "配信のアラートにも、", "その料理を持って出る。"]} />
-              </p>
-            </div>
-          </Zone>
-
-          <Zone>
             <H>どうやって始めるんだろう</H>
             <ol className="pl-steps">
               <li>
@@ -382,7 +351,6 @@ export default function PlayPage() {
                   <Phrase parts={["あやと島をひらいて、", "島を歩く"]} />
                 </span>
               </li>
-              <li>Google でログインする</li>
               <li>
                 <span>
                   <Phrase parts={[`${STARTER_DISH.name}を`, "焼く"]} />
@@ -393,6 +361,9 @@ export default function PlayPage() {
                 <img className="pl-steps-art" src={starterArt.src} width={starterArt.w} height={starterArt.h} alt="" loading="lazy" decoding="async" />
               </li>
             </ol>
+            <p className="pl-p">
+              <Phrase parts={["かまど・市場・レシピ屋・おつかいで", "遊べるのは、", "あやと島に", "ログインしている人。"]} />
+            </p>
             <p className="pl-p pl-wait">
               <Phrase parts={["おつかいも料理も、", "できあがったら、", "受け取りに来るまで", "待っている。"]} />
             </p>

@@ -35,8 +35,9 @@ import Icon from "@/components/ui/IconCore";
 import { PLACES } from "@/components/island/layout";
 import { rosterOf } from "@/components/island/roster";
 import { RESIDENTS } from "@/content/residents";
-import { PLOTS, STOVES, WEAR_DEFAULT, type ActResult, type IslandState, type MarketBoard, type Me } from "@/content/game";
+import { PLOTS, STOVES, WEAR_DEFAULT, type ActResult, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
 import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";
+import { mockFlagOf } from "./local";
 import { ART, sceneDish } from "./art";
 import { figureOf, lookKey, type Look } from "./look";
 import { makeGeo } from "./layout";
@@ -63,6 +64,8 @@ const MENU: { id: SheetId; label: string; img: string | null }[] = [
 
 /** 島の上の帯に、受け取ったもの・断られた理由を出しておく長さ */
 const SAY_MS = 3600;
+/** 持ち物（`GET /game/me`）が読めなかったときに読み直すまでの間（ミリ秒）。最後の間をくり返す */
+const ME_RETRY_MS = [2000, 5000, 15000, 30000, 60000];
 
 /** 日本時間で数えた通算日数（住人の顔ぶれの日替わりの種。`components/island/roster.ts` と同じ数え方） */
 const jstDay = (d: Date) => Math.floor((d.getTime() + 9 * 3600000) / 86400000);
@@ -106,7 +109,8 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
   const [sheet, setSheet] = useState<{ id: SheetId; arg?: string } | null>(null);
   const [me, setMe] = useState<Me | null>(null);
   const [out, setOut] = useState(false);
-  const [down, setDown] = useState(false);
+  /** 持ち物が読めなかった理由（ログインの切れ以外）。読めていれば null */
+  const [down, setDown] = useState<Why | null>(null);
   const [island, setIsland] = useState<IslandState | null>(null);
   const [board, setBoard] = useState<MarketBoard | null>(null);
   const [busy, setBusy] = useState(false);
@@ -130,7 +134,8 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
   const [own, setOwn] = useState<{ who: string; id: string | null } | null>(null);
   const held = useHeld();
 
-  const mockFlag = useMemo(() => new URLSearchParams(window.location.search).get("gamemock"), []);
+  /* 見本の口は手元の配りでだけ開く（本番の面で `?gamemock` を付けても本物の口のまま。`local.ts`） */
+  const mockFlag = useMemo(() => mockFlagOf(), []);
   const now = useCallback(() => Date.now() + skew.current, []);
 
   /* ------------------------------------------------------------ 口 */
@@ -151,6 +156,7 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
       setApi(null);
       setMe(null);
       setOut(true);
+      setDown(null);
       return;
     }
     setApi(realApi(auth.token));
@@ -170,16 +176,37 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
     toastTimer.current = window.setTimeout(() => setToast(null), SAY_MS);
   }, []);
 
-  const loadMe = useCallback(async () => {
-    if (!api) return;
-    const r = await api.me();
-    if (r.ok) {
-      take(r.me);
-      setOut(false);
-      setDown(false);
-    } else if (r.why === "signin") {
-      setOut(true);
-    } else setDown(true);
+  /** 読みに行っている途中の1本（同じ口へは2本目を出さない。読み直しと、遊び場を押したときが重なっても1本） */
+  const meLoad = useRef<{ api: GameApi; p: Promise<boolean> } | null>(null);
+  /**
+   * 読めていないあいだに押された遊び場（最後に押した1つ）。**どの読み直しで読めても**、
+   * 理由の板がまだ開いていれば、この板に替える。押した回の読みだけを待つと、裏の読み直しや
+   * 画面に戻ったときの読みで読めたとき、理由の板が「ログインすると遊べます」に変わって残る
+   */
+  const wanted = useRef<{ id: SheetId; arg?: string } | null>(null);
+  /** 持ち物を読む。読めたら true */
+  const loadMe = useCallback((): Promise<boolean> => {
+    if (!api) return Promise.resolve(false);
+    if (meLoad.current?.api === api) return meLoad.current.p;
+    const p = (async () => {
+      const r = await api.me();
+      if (r.ok) {
+        take(r.me);
+        setOut(false);
+        setDown(null);
+        const w = wanted.current;
+        wanted.current = null;
+        if (w) setSheet((s) => (s?.id === "needlogin" ? w : s));
+      } else if (r.why === "signin") {
+        setOut(true);
+        setDown(null);
+      } else setDown(r.why);
+      return r.ok;
+    })().finally(() => {
+      if (meLoad.current?.p === p) meLoad.current = null;
+    });
+    meLoad.current = { api, p };
+    return p;
   }, [api, take]);
 
   const loadIsland = useCallback(async () => {
@@ -202,6 +229,44 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
     const id = window.setInterval(() => void loadIsland(), 60_000);
     return () => window.clearInterval(id);
   }, [loadMe, loadIsland]);
+
+  /*
+   * **持ち物が読めなかったら、押されるまで待たない。** 口の目覚めの遅さ・電波の谷は、待てば抜ける。
+   * 2秒・5秒・15秒・30秒、そのあとは1分おきに読み直し、電波が戻った・画面に戻ってきたときは
+   * すぐ読む（`lib/auth.tsx` の `/me` と同じ）。読めたら `down` が消えて、ここも止まる
+   */
+  const isDown = down !== null;
+  useEffect(() => {
+    if (!isDown) return;
+    let gone = false;
+    let miss = 0;
+    let timer = 0;
+    function later() {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => void read(), ME_RETRY_MS[Math.min(miss++, ME_RETRY_MS.length - 1)]);
+    }
+    async function read() {
+      if (gone) return;
+      window.clearTimeout(timer);
+      if (!(await loadMe()) && !gone) later();
+    }
+    later();
+    const wake = () => {
+      miss = 0;
+      void read();
+    };
+    const onShow = () => {
+      if (document.visibilityState === "visible") wake();
+    };
+    window.addEventListener("online", wake);
+    document.addEventListener("visibilitychange", onShow);
+    return () => {
+      gone = true;
+      window.clearTimeout(timer);
+      window.removeEventListener("online", wake);
+      document.removeEventListener("visibilitychange", onShow);
+    };
+  }, [isDown, loadMe]);
 
   /* ------------------------------------------------------------ 姿 */
 
@@ -429,17 +494,31 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
 
   const openSheet = useCallback((id: SheetId, arg?: string) => setSheet({ id, arg }), []);
   const closeSheet = useCallback(() => {
+    wanted.current = null;
     setSheet(null);
     els.keys.focus({ preventScroll: true });
   }, [els.keys]);
 
-  /** 遊ぶにはログインが要る板。ログインしていなければ、1行だけの板を出す（ログインのボタンは置かない） */
+  /**
+   * 遊ぶにはログインが要る板。ログインしていなければ、1行だけの板を出す（ログインのボタンは置かない）。
+   * **ログインしているのに読めていないだけの人には、ログインを言わない。** 理由の1行を出して、
+   * 押したこの時にもう一度読み、読めたら、開こうとした板に替える（閉じたあとなら開かない）
+   */
   const needMe = useCallback(
     (id: SheetId, arg?: string) => {
-      if (me) openSheet(id, arg);
-      else if (out || down) openSheet("needlogin");
+      if (me) {
+        openSheet(id, arg);
+        return;
+      }
+      if (down) {
+        wanted.current = { id, arg };
+        openSheet("needlogin");
+        void loadMe();
+        return;
+      }
+      if (out) openSheet("needlogin");
     },
-    [me, out, down, openSheet],
+    [me, out, down, openSheet, loadMe],
   );
 
   /** 遊び場1つで何をするか（決めるボタンと、押して着いたときで同じ） */
@@ -550,7 +629,7 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
 
   /* ------------------------------------------------------------ 画面 */
 
-  const line = toast ?? (down ? WHY.closed : (step?.say ?? null));
+  const line = toast ?? (down ? WHY[down] : (step?.say ?? null));
   const guideSpot = !toast && step && !step.at.startsWith("menu:") ? step.at : null;
   const guideMenu = !toast && step?.at.startsWith("menu:") ? step.at.slice(5) : null;
   /* ログインしていない人は、図鑑と島のみんなだけ。持たせるは描いたキャラクターを持っている人だけ */
@@ -563,7 +642,7 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
         <Sheet title="島のくらし" onClose={closeSheet}>
           <div className="g-signin">
             <img className="g-bird" src="/tip/bird-deliver.webp" alt="" width={110} height={110} />
-            <p className="g-lead">ログインすると遊べます</p>
+            <p className="g-lead">{down ? WHY[down] : "ログインすると遊べます"}</p>
           </div>
         </Sheet>
       )}

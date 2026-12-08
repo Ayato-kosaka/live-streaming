@@ -16,7 +16,8 @@ import type { Look } from "./look";
 import { UI_ART } from "./art";
 
 /**
- * 板の名前。`needlogin` はログインしていない人が遊び場を押したときの1行だけの板（G-86。ログインのボタンは置かない）、
+ * 板の名前。`needlogin` はログインしていない人が遊び場を押したときの1行だけの板（G-86。ログインのボタンは置かない。
+ * ログインしているのに持ち物が読めていないときは、ログインではなく、その理由の1行）、
  * `landmark` は建った建物の板（名前と「記事を読む」。G-37）
  */
 export type SheetId = "bag" | "book" | "wear" | "island" | "kitchen" | "recipe" | "market" | "errand" | "needlogin" | "landmark";

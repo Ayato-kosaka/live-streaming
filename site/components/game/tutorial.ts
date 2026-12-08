@@ -18,6 +18,7 @@
  */
 
 import { ERRAND_TIERS, GAME_RECIPES, jewelsToFinish, type Me } from "@/content/game";
+import { storeKey } from "./local";
 
 export type Step = {
   id: "cook" | "cook-skip" | "cook-take" | "wear" | "errand" | "errand-skip" | "errand-take" | "book" | "shop";
@@ -37,7 +38,7 @@ type Seen = { book?: true; shop?: true; wore?: true };
 
 export function readSeen(): Seen {
   try {
-    return JSON.parse(localStorage.getItem(SEEN_KEY) ?? "{}") as Seen;
+    return JSON.parse(localStorage.getItem(storeKey(SEEN_KEY)) ?? "{}") as Seen;
   } catch {
     return {};
   }
@@ -48,7 +49,7 @@ export function markSeen(k: keyof Seen) {
     const s = readSeen();
     if (s[k]) return;
     s[k] = true;
-    localStorage.setItem(SEEN_KEY, JSON.stringify(s));
+    localStorage.setItem(storeKey(SEEN_KEY), JSON.stringify(s));
   } catch {
     /* 覚えられない端末では、毎回案内が出るだけ */
   }
@@ -60,7 +61,12 @@ export function markSeen(k: keyof Seen) {
  * 出ていない人に「手に持ってみよう」を出すと、押す先が無いまま案内が止まる
  */
 export function stepOf(me: Me, seen: Seen, now: number, canWear = true): Step | null {
-  const bread = me.stoves["stove-1"];
+  /* 最初のパンは、どのかまどで焼いてもよい（2口目はすぐ開き、広場では同じ「作る」が並ぶ）。
+     はじめの1品のかまどを先に見て、無ければいちばん早く焼けるもの */
+  const jobs = Object.values(me.stoves)
+    .filter((j): j is NonNullable<typeof j> => !!j)
+    .sort((a, b) => a.endsAt - b.endsAt);
+  const bread = jobs.find((j) => j.slug === STARTER) ?? jobs[0];
   const cooked = Object.values(me.cooked).some((n) => n > 0);
   if (!cooked) {
     if (!bread) return { id: "cook", say: "かまどの広場で、パンを焼いてみよう", at: "kitchen" };

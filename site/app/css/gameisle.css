@@ -107,14 +107,16 @@
 /* スマホで島が動き出したら、**看板（ロゴと一言）が引く。** 上の段はコインと帯の場所になる。
    決まりは `hero.css`「札が下へ来たら、看板が引く」と同じ（看板は一度読めば済む飾り。
    止まった1枚のあいだ＝最初の画面では読める）。引くのは絵と一言の両方。
-   章の島の面の名前の札（`.gi-sign`）も同じ（帯とメニューの場所に重なる） */
+   章の島の面の名前の札（`.gi-sign`）も同じ（帯とメニューの場所に重なる）。
+   **引くのは絵だけで、見出しは残す。** どちらもその面のただ1つの h1 なので、`visibility: hidden` で
+   消すと読み上げの見出しの一覧から落ちる。透明にして、指は島に通す */
 @media (max-width: 639px) {
   .gi-frame[data-live] ~ .hero-ui .hero-logo,
   .gi-frame[data-live] ~ .hero-ui .hero-say,
   .gi-frame[data-live] .gi-sign {
     opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.34s ease, visibility 0s linear 0.34s;
+    pointer-events: none;
+    transition: opacity 0.34s ease;
   }
 }
 

@@ -657,46 +657,6 @@
    0.983
   ]
  },
- "traveler-1": {
-  "src": "/game/traveler/traveler-1.webp",
-  "w": 364,
-  "h": 732,
-  "anchor": [
-   0.501,
-   0.992
-  ],
-  "provisional": true
- },
- "traveler-2": {
-  "src": "/game/traveler/traveler-2.webp",
-  "w": 372,
-  "h": 775,
-  "anchor": [
-   0.5,
-   0.992
-  ],
-  "provisional": true
- },
- "traveler-3": {
-  "src": "/game/traveler/traveler-3.webp",
-  "w": 398,
-  "h": 745,
-  "anchor": [
-   0.5,
-   0.993
-  ],
-  "provisional": true
- },
- "traveler-4": {
-  "src": "/game/traveler/traveler-4.webp",
-  "w": 363,
-  "h": 781,
-  "anchor": [
-   0.5,
-   0.994
-  ],
-  "provisional": true
- },
  "tree-olive": {
   "src": "/game/prop/tree-olive.webp",
   "w": 522,

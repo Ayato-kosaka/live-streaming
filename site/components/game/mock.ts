@@ -1,5 +1,7 @@
 /**
  * **口の見本。** `?gamemock=1` のときだけ、本物の口（`/island-api/game/*`）の代わりに答える。
+ * 開くのは手元の配り（127.0.0.1・localhost）だけ（`local.ts`）。本番の面では、付けても本物の口のまま。
+ * 見本で進めた案内・見た工事は、本物の島と別の鍵に残す（`local.ts` の `storeKey`）。
  *
  * 遊ぶ層の一周（料理・おつかい・レシピ・市場・図鑑）を、口ができる前に・この箱の中で
  * 確かめるためのもの。**決まりは `content/game.ts` の関数をそのまま使う**（写しを持たない）ので、
@@ -173,12 +175,8 @@ function settle(w: World) {
       l.sold += want;
       l.proceeds += total - marketFee(total);
     }
-    if (l.left === 0) l.status = "done";
-    else if (t >= l.expiresAt) {
-      me.bag[l.key] = (me.bag[l.key] ?? 0) + l.left;
-      l.left = 0;
-      l.status = "done";
-    }
+    /* 期限が過ぎたら売り台から下ろす。**残りは受け取るまで出品が持つ**（口と同じ。受け取りで袋に戻る） */
+    if (l.left === 0 || t >= l.expiresAt) l.status = "done";
   }
   me.now = t;
 }
@@ -352,14 +350,22 @@ function doTrade(w: World, me: Me, a: MarketBody): ActResult {
       return { ok: true, me: clone(me), got: { bought: got, spent } };
     }
     case "claim": {
+      /* 口（`functions/src/game/store.ts` の claim）と同じ: 売り上げと、売り台から下りたものの残りを受け取る */
       let sum = 0;
+      let touched = 0;
       for (const l of me.listings) {
+        const back = l.status !== "open" || l.expiresAt <= t ? l.left : 0;
+        if (l.proceeds <= 0 && back <= 0) continue;
+        touched += 1;
         sum += l.proceeds;
         l.proceeds = 0;
+        give(me, l.key, back);
+        l.left -= back;
+        if (l.status === "open" && l.expiresAt <= t) l.status = "done";
       }
-      if (!sum) return no("gone", me);
+      if (!touched) return no("gone", me);
       me.coins += sum;
-      me.listings = me.listings.filter((l) => l.status === "open" || l.proceeds > 0);
+      me.listings = me.listings.filter((l) => l.status === "open");
       return { ok: true, me: clone(me), got: { coins: sum } };
     }
   }

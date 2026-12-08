@@ -27,6 +27,7 @@ import Today from "@/components/today/Today";
 import { rememberVisit } from "@/components/today/visit";
 import Icon from "@/components/ui/IconCore";
 import { UI } from "@/content/voice";
+import { posterOf } from "./local";
 import type { PlayEls } from "./PlayLayer";
 
 const PlayLayer = dynamic(() => import("./PlayLayer"), { ssr: false });
@@ -84,10 +85,10 @@ export default function GameLive({
     return () => ro.disconnect();
   }, []);
 
-  /* 最初の1枚を作る道具（`tools/sprites/gameposter.mjs`）だけが使う */
+  /* 最初の1枚を作る道具（`tools/sprites/gameposter.mjs`）だけが使う。本番の面では開かない（`local.ts`） */
   useEffect(() => {
-    const p = new URLSearchParams(window.location.search).get("poster");
-    if (p === "phone" || p === "wide") {
+    const p = posterOf();
+    if (p) {
       setPoster(p);
       setWoke(true);
     }
