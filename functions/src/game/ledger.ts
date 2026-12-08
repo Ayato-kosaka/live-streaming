@@ -27,7 +27,12 @@ export const PLAYERS = "gamePlayers";
 /** くらしの下の、ジュエル1件ずつ */
 export const JEWELS = "jewels";
 
-/** 1人の、残りのあるジュエルを読む窓（`capped` で鳴らす） */
+/**
+ * 1人の、いま使えるジュエルを読む窓（埋まったら `grantsOf` が鳴らす）。
+ * 窓は**消える日の近い順**に切るので、超えても使う順（G-53）は崩れない。
+ * 崩れるのは見せる数（窓の外のぶんが数えられない）だけで、そこまで持つには
+ * 投げ銭で付く月の上限（`SKIP.jewelPerMonth`）を、使わずに2か月以上ためる必要がある
+ */
 export const LOTS_MAX = 200;
 
 /** 出どころ。投げ銭・テスト・運営（試験・お詫び） */
@@ -49,6 +54,15 @@ export type Grant = {
 
 /** 1件の残りを直す */
 export type LotUpdate = {id: string; left: number};
+
+/**
+ * 1件の書類に書く「いま使えるか」（`usable`）。窓の問いが等号で引くための欄。
+ * 残りが 0 になったもの・取り消したものは false にして、窓から外す
+ * （`left > 0` と `expiresAt > いま` の2つの範囲を1つの問いに並べない）
+ * @param {number} left 残り
+ * @return {boolean} 使えるなら true
+ */
+export const usableOf = (left: number): boolean => left > 0;
 
 /** 決まりの数。**呼ぶ側が `rules.gen` から渡す**（冒頭の注） */
 export type JewelRules = {
@@ -211,6 +225,36 @@ export function revokeOne(
 }
 
 /**
+ * 1件を**一部の返金**で減らしたあと。残すのは `keep` 個（今より多くはしない）。
+ * 減らすぶんは、まだ残っているところから引き、足りないぶん（もう使ってしまったぶん）は
+ * 負い目になって、ほかに残っているもので埋められるだけ埋める（全部の取り消しと同じ）。
+ * @param {Grant} grant 減らす1件
+ * @param {number} keep 残す数
+ * @param {Grant[]} others ほかの台帳（減らす1件を含んでいてもよい）
+ * @param {number} debt いまの負い目
+ * @param {number} now いま
+ * @return {object} 1件の新しい数と残り、ほかの残りの直し、負い目
+ */
+export function cutOne(
+  grant: Grant,
+  keep: number,
+  others: readonly Grant[],
+  debt: number,
+  now: number,
+): {n: number; left: number; updates: LotUpdate[]; debt: number} {
+  const cut = Math.max(0, grant.n - Math.max(0, keep));
+  const fromLeft = Math.min(cut, Math.max(0, grant.left));
+  const rest = others.filter((g) => g.id !== grant.id);
+  const after = settleDebt(rest, Math.max(0, debt) + cut - fromLeft, now);
+  return {
+    n: grant.n - cut,
+    left: Math.max(0, grant.left) - fromLeft,
+    updates: after.updates,
+    debt: after.debt,
+  };
+}
+
+/**
  * 新しい1件の残り。**負い目があれば、まずそれを埋める。**
  * @param {number} n 付ける数
  * @param {number} debt いまの負い目
@@ -228,12 +272,23 @@ type Tx = FirebaseFirestore.Transaction;
 type Ref = FirebaseFirestore.DocumentReference;
 
 /**
- * 残りのあるジュエルを引く問い（使い切った・取り消したものは読まない）。
+ * いま使えるジュエルを引く問い。**使い切った・取り消した・期限の過ぎたものは
+ * 読まず、消える日の近い順に** `LOTS_MAX` 件まで（G-53）。
+ *
+ * 前は `left > 0` だけで順を付けずに切っていた。期限の過ぎた使い残しが窓を埋めると、
+ * 使えるものが窓の外に落ちて、残りが 0 に見え、使えなくなる（#1633 の見直し 5）。
+ * 等号（`usable`）と1つの範囲（`expiresAt`）に並べ、索引は
+ * `firestore.indexes.json` の `jewels`（`usable, expiresAt`）。
  * @param {Ref} player くらし
+ * @param {number} now いま
  * @return {FirebaseFirestore.Query} 問い
  */
-export function lotsQuery(player: Ref): FirebaseFirestore.Query {
-  return player.collection(JEWELS).where("left", ">", 0).limit(LOTS_MAX);
+export function lotsQuery(player: Ref, now: number): FirebaseFirestore.Query {
+  return player.collection(JEWELS)
+    .where("usable", "==", true)
+    .where("expiresAt", ">", now)
+    .orderBy("expiresAt", "asc")
+    .limit(LOTS_MAX);
 }
 
 /**
@@ -271,6 +326,7 @@ export type Book = {
  * @param {Db} db Firestore
  * @param {string} island 遊ぶ島
  * @param {string} uid その人
+ * @param {number} now いま（期限の過ぎたものを読まない）
  * @return {Promise<Book>} 台帳
  */
 export async function readBook(
@@ -278,11 +334,12 @@ export async function readBook(
   db: Db,
   island: string,
   uid: string,
+  now: number,
 ): Promise<Book> {
   const player = db.collection(PLAYERS).doc(playerId(island, uid));
   const [p, lots] = await Promise.all([
     tx.get(player),
-    tx.get(lotsQuery(player)),
+    tx.get(lotsQuery(player, now)),
   ]);
   return {player, had: p.exists ? p.data() ?? {} : {}, grants: grantsOf(lots)};
 }
@@ -299,7 +356,8 @@ export function writeLots(
   updates: readonly LotUpdate[],
 ): void {
   for (const u of updates) {
-    tx.set(player.collection(JEWELS).doc(u.id), {left: u.left}, {merge: true});
+    tx.set(player.collection(JEWELS).doc(u.id),
+      {left: u.left, usable: usableOf(u.left)}, {merge: true});
   }
 }
 
@@ -333,6 +391,7 @@ export function addGrant(
   tx.set(book.player.collection(JEWELS).doc(g.id), {
     n: g.n,
     left: paid.left,
+    usable: usableOf(paid.left),
     source: g.source,
     ref: g.ref,
     grantedAt: g.now,
@@ -405,10 +464,53 @@ export async function revokeTipGrant(
     if (!snap.exists) return false;
     const grant = grantOf(ref.id, snap.data() ?? {});
     if (!grant || grant.revoked) return false;
-    const book = await readBook(tx, db, island, uid);
+    const book = await readBook(tx, db, island, uid, now);
     const debt = Number(book.had.jewelDebt) || 0;
     const after = revokeOne(grant, book.grants, debt, now);
-    tx.set(ref, {left: 0, revoked: true, revokedAt: now}, {merge: true});
+    tx.set(ref, {left: 0, usable: false, revoked: true, revokedAt: now},
+      {merge: true});
+    writeLots(tx, player, after.updates);
+    tx.set(player, {jewelDebt: after.debt}, {merge: true});
+    return true;
+  });
+}
+
+/**
+ * **一部の返金**で、投げ銭1件ぶんを減らす。**取引は自分で張る。**
+ *
+ * 残すのは、返したあとの額で付く数（`keep`。呼ぶ側が `jewelsForTip` で数える）と、
+ * いまの数の小さいほう。**同じ知らせが何度来ても、2度目は何もしない**
+ * （数を `keep` に下げたあとは、もう減らすものが無い）。順が入れ替わって
+ * 返した額の小さい知らせが後から来ても、数は増やさない。
+ * 付けていなければ（止めていた・0 だった）・取り消し済みなら何もしない。
+ * @param {Db} db Firestore
+ * @param {string} island 遊ぶ島
+ * @param {string} uid 払った人
+ * @param {string} sessionId Checkout Session の ID
+ * @param {number} keep 残す数
+ * @param {number} now いま
+ * @return {Promise<boolean>} 減らしたか
+ */
+export async function cutTipGrant(
+  db: Db,
+  island: string,
+  uid: string,
+  sessionId: string,
+  keep: number,
+  now: number,
+): Promise<boolean> {
+  const player = db.collection(PLAYERS).doc(playerId(island, uid));
+  const ref = player.collection(JEWELS).doc(tipGrantId(sessionId));
+  return db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) return false;
+    const grant = grantOf(ref.id, snap.data() ?? {});
+    if (!grant || grant.revoked || keep >= grant.n) return false;
+    const book = await readBook(tx, db, island, uid, now);
+    const debt = Number(book.had.jewelDebt) || 0;
+    const after = cutOne(grant, keep, book.grants, debt, now);
+    tx.set(ref, {n: after.n, left: after.left, usable: usableOf(after.left),
+      cutAt: now}, {merge: true});
     writeLots(tx, player, after.updates);
     tx.set(player, {jewelDebt: after.debt}, {merge: true});
     return true;

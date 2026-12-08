@@ -21,6 +21,11 @@
  * 7. 売り台は段ごとの残りだけ。名前は出さない。期限の過ぎたものは出さない
  * 8. 市場の形の違う要求は 400、何も書かない（G-95）
  * 9. いちばん安く、いちばん早く出されたものから売る（G-43）
+ * 10. 期限の過ぎた出品が買いの窓（`BUY_SCAN`）を埋めていても、その先の売り中が買える
+ *     （#1633 の見直し 1。見直しの再現そのまま）
+ * 11. 買えなかった回も、見かけた期限切れは下げる。出した人はあとで受け取れる
+ * 12. 受け取っていない出品が `MARKET.maxUnclaimed` なら出せない。くらしの一覧から欠けない
+ * 13. 売り台は温かいインスタンスで `BOARD_CACHE_MS` 持つ（CDN を通らない叩きかたでも読まない）
  *
  * ## 対照
  *
@@ -91,6 +96,18 @@ function envOf(patches) {
 }
 
 const why = (r) => `${r.status} ${JSON.stringify(r.body).slice(0, 220)}`;
+/**
+ * 出品を直に置く（窓や上限の確かめの材料）。id は32桁の16進。
+ * @param {object} E 道具一式
+ * @param {number} i 何件目か（id になる）
+ * @param {object} v 変えるところ
+ */
+const putListing = (E, i, v) => E.poke(`gameListings/${i.toString(16).padStart(32, "0")}`,
+  (d) => Object.assign(d, {
+    island: R.GAME_ISLAND, seller: `uidZZZZZZ${i}`, key: FLOUR, price: R.priceSteps(FLOUR)[0],
+    step: 0, qty: 1, left: 1, sold: 0, proceeds: 0, createdAt: T0 - 96 * 3600e3,
+    expiresAt: T0 - 24 * 3600e3, status: "open", live: true, updatedAt: T0 - 96 * 3600e3, ...v,
+  }));
 const bagOf = (E, uid, key) => E.doc(E.pid(uid))?.bag?.[key] ?? 0;
 const coinsOf = (E, uid) => E.doc(E.pid(uid))?.coins;
 
@@ -286,6 +303,77 @@ const checks = [
       return JSON.stringify(left) === "[1,0,0]" || `残り ${JSON.stringify(left)}`;
     },
   },
+  {
+    name: "10 期限の過ぎた出品が買いの窓を埋めていても、その先の売り中が買える",
+    run: async (E) => {
+      /* 受け取りに来ない40人の売れ残り（4日前に出し、1日前に期限切れ） */
+      for (let i = 0; i < 40; i++) putListing(E, i);
+      await E.ready("Bearer a", UID.a, {[FLOUR]: 5}, 0);
+      const l = await E.mk("Bearer a", {type: "list", key: FLOUR, lot: 1, step: 0});
+      if (!l.body.ok) return `出せない ${why(l)}`;
+      await E.ready("Bearer b", UID.b, {}, 1000);
+      const b = await E.mk("Bearer b", {type: "buy", key: FLOUR, qty: 1, maxStep: 4});
+      if (!b.body.ok || b.body.got?.bought !== 1) return `嘘の sold-out ${why(b)}`;
+      const open = E.listingDocs().filter((x) => x.status === "open" && x.expiresAt <= T0);
+      return open.length === 0 || `期限切れが売り中のまま ${open.length} 件`;
+    },
+  },
+  {
+    name: "11 買えなかった回も、見かけた期限切れは下げる。出した人はあとで受け取れる",
+    run: async (E) => {
+      for (let i = 0; i < 39; i++) putListing(E, i);
+      await E.ready("Bearer c", UID.c, {}, 0);
+      putListing(E, 39, {seller: UID.c});
+      await E.ready("Bearer b", UID.b, {}, 1000);
+      const b = await E.mk("Bearer b", {type: "buy", key: FLOUR, qty: 1, maxStep: 4});
+      if (b.body.why !== "sold-out") return `売るものが無いのに ${why(b)}`;
+      const docs = E.listingDocs();
+      if (docs.some((x) => x.status !== "done")) return "期限切れが売り中のまま";
+      if (coinsOf(E, UID.b) !== 1000 || bagOf(E, UID.b, FLOUR) !== 0) return "買えなかったのに買う人が動いた";
+      const c = await E.mk("Bearer c", {type: "claim"});
+      return (c.body.ok && c.body.me.bag[FLOUR] === 1) || `下げた売れ残りが戻らない ${why(c)}`;
+    },
+  },
+  {
+    name: "12 受け取っていない出品が MARKET.maxUnclaimed なら出せない。くらしの一覧から欠けない",
+    run: async (E) => {
+      await E.ready("Bearer a", UID.a, {[FLOUR]: 5}, 0);
+      /* 売り切れて、売り上げを受け取っていないもの */
+      for (let i = 0; i < R.MARKET.maxUnclaimed; i++) {
+        putListing(E, i, {seller: UID.a, status: "done", left: 0, sold: 1, proceeds: 10,
+          expiresAt: T0 + 3600e3, createdAt: T0 - i});
+      }
+      const m = await E.me("Bearer a");
+      if (m.body.listings?.length !== R.MARKET.maxUnclaimed) {
+        return `一覧が ${m.body.listings?.length} 件（${R.MARKET.maxUnclaimed} 件あるはず）`;
+      }
+      const l1 = await E.mk("Bearer a", {type: "list", key: FLOUR, lot: 1, step: 0});
+      if (l1.body.why !== "listing-limit" || bagOf(E, UID.a, FLOUR) !== 5) return `上限で出せた ${why(l1)}`;
+      const c = await E.mk("Bearer a", {type: "claim"});
+      if (!c.body.ok || c.body.got?.coins !== 10 * R.MARKET.maxUnclaimed) return `受け取れない ${why(c)}`;
+      const l2 = await E.mk("Bearer a", {type: "list", key: FLOUR, lot: 1, step: 0});
+      return l2.body.ok || `受け取ったのに出せない ${why(l2)}`;
+    },
+  },
+  {
+    name: "13 売り台は温かいインスタンスで BOARD_CACHE_MS 持つ",
+    run: async (E) => {
+      await E.ready("Bearer a", UID.a, {[FLOUR]: 5}, 0);
+      await E.mk("Bearer a", {type: "list", key: FLOUR, lot: 1, step: 0});
+      const r0 = E.fdb.stats.reads;
+      const b1 = await E.call("GET", "/game/market");
+      if (E.fdb.stats.reads === r0) return "1回目に読まなかった（確かめになっていない）";
+      await E.mk("Bearer a", {type: "list", key: FLOUR, lot: 1, step: 1});
+      E.clock.t += 29_000;
+      const r1 = E.fdb.stats.reads;
+      const b2 = await E.call("GET", "/game/market");
+      if (E.fdb.stats.reads !== r1) return `30秒のうちに読み直した（${E.fdb.stats.reads - r1} 件）`;
+      if (JSON.stringify(b2.body) !== JSON.stringify(b1.body)) return "控えと違う答え";
+      E.clock.t += 2_000;
+      const b3 = await E.call("GET", "/game/market");
+      return (b3.body.board[FLOUR]?.length === 2) || `30秒たっても古いまま ${why(b3)}`;
+    },
+  },
 ];
 
 const breaks = {
@@ -318,7 +406,8 @@ const breaks = {
     why: "期限が過ぎても残りを戻さない",
     patches: {"game/store": [["const back = expired || l.status !== \"open\" ? l.left : 0;",
       "const back = 0;"]]},
-    red: [checks[5].name],
+    /* 11 も赤くなる: 下げた売れ残りを、出した人が受け取りに来る */
+    red: [checks[5].name, checks[10].name],
   },
   board: {
     why: "期限の過ぎた出品も売り台に数える",
@@ -326,12 +415,45 @@ const breaks = {
       "return d.status === \"open\" && d.expiresAt > now && d.left > 0;",
       "return d.status === \"open\" && d.left > 0;",
     ]]},
-    red: [checks[6].name],
+    /* 11 も赤くなる: 同じ見分けで、期限の過ぎた出品を売らない */
+    red: [checks[6].name, checks[10].name],
   },
   lots: {
     why: "決まった口数の外の個数を通す",
     patches: {"game/market": [["!rules_gen_1.MARKET.lots.includes(lot)", "false"]]},
     red: [checks[7].name],
+  },
+  retry: {
+    why: "期限切れを下げて買えなかった回を、やり直さない",
+    patches: {"game/store": [[
+      "if (!first.out.ok && first.out.why === \"sold-out\" && first.swept > 0) {",
+      "if (false) {",
+    ]]},
+    red: [checks[9].name],
+  },
+  sweep: {
+    why: "期限切れを見かけても下げない",
+    patches: {"game/store": [["if (l.status === \"open\" && l.expiresAt <= now) {", "if (false) {"]]},
+    red: [checks[9].name, checks[10].name],
+  },
+  sweeplive: {
+    why: "下げた期限切れを、出した人が受け取れないようにする",
+    patches: {"game/store": [["{ status: \"done\", updatedAt: now }",
+      "{ status: \"done\", live: false, updatedAt: now }"]]},
+    red: [checks[10].name],
+  },
+  unclaimed: {
+    why: "受け取っていない出品の数を見ない",
+    patches: {"game/store": [["if (mine.length >= rules_gen_1.MARKET.maxUnclaimed)", "if (false)"]]},
+    red: [checks[11].name],
+  },
+  boardcache: {
+    why: "売り台をインスタンスで持たない",
+    patches: {"game/store": [[
+      "if (boardCache && Math.abs(now - boardCache.at) < exports.BOARD_CACHE_MS) {",
+      "if (false) {",
+    ]]},
+    red: [checks[12].name],
   },
   order: {
     why: "高いものから売る",

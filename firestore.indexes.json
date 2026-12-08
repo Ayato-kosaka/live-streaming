@@ -26,6 +26,14 @@
         { "fieldPath": "price", "order": "ASCENDING" },
         { "fieldPath": "createdAt", "order": "ASCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "jewels",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "usable", "order": "ASCENDING" },
+        { "fieldPath": "expiresAt", "order": "ASCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []
