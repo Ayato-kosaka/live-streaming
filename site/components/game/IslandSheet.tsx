@@ -7,10 +7,9 @@
  * 予定地は、あやとが旅で実際に見た建物。見た日の配信と、その国の面へ出られる。
  */
 
-import { useEffect, useRef } from "react";
-import { PLOTS, STOVES, progressOf, type Plot, type Unlock } from "@/content/game";
+import { Fragment, useEffect, useRef } from "react";
+import { ERRAND_TIERS, PLOTS, STOVES, progressOf, questProgress, type Plot, type Unlock } from "@/content/game";
 import { countryNameBySlug } from "@/content/countries";
-import { recipeBySlug } from "@/content/recipes";
 import { travelHref } from "@/content/travelPath";
 import { Bar, Sheet, type Play } from "./ui";
 
@@ -18,30 +17,48 @@ import { dishName } from "./words";
 
 type Isle = Pick<Play, "island" | "close" | "leave">;
 
-/** 何を作ると進むか（「北マケドニアで作った料理」「ビリヤニ」「料理」） */
-function whatCounts(u: Unlock): string {
-  const m = u.goal?.metric;
-  if (!m || m.kind === "cooks") return "料理";
-  if (m.slugs.length === 1) return dishName(m.slugs[0]);
-  const lands = new Set(m.slugs.map((s) => recipeBySlug(s)?.country));
-  const one = lands.size === 1 ? [...lands][0] : undefined;
-  const name = one ? countryNameBySlug(one)?.name : undefined;
-  return name ? `${name}で作った料理` : "料理";
-}
-
+/** かまどの進み（どの料理でも、島の累計） */
 function Progress({ p, u }: { p: Isle; u: Unlock }) {
   const cooks = p.island?.cooks ?? {};
   const open = !!p.island?.open[u.id] || !u.goal;
   if (open || !u.goal) return null;
-  /* 予定地は、島に置かれてからの数で建つ（`base`。G-35・決定の記録 0052）。口が建てるのと同じ数えで出す */
-  const have = progressOf(u, cooks, p.island?.base);
+  const have = progressOf(u, cooks);
   const need = u.goal.count;
   return (
     <>
-      <span className="g-sub">
-        {whatCounts(u)} あと {Math.max(0, need - have).toLocaleString("ja-JP")}皿
-      </span>
+      <span className="g-sub">料理 あと {Math.max(0, need - have).toLocaleString("ja-JP")}皿</span>
       <Bar have={have} need={need} />
+    </>
+  );
+}
+
+/**
+ * 建設クエストの進み（条件ごと。料理はその料理の皿数、おつかいはその長さの回数）。
+ * 島に置かれてからの数で建つ（`base`。G-35）。口が建てるのと同じ数え（`questProgress`）で出す
+ */
+function QuestProgress({ p, pl }: { p: Isle; pl: Plot }) {
+  if (p.island?.open[pl.id]) return null;
+  const rows = questProgress(pl, {
+    cooks: p.island?.cooks ?? {},
+    errands: p.island?.errands ?? {},
+    base: p.island?.base,
+  });
+  return (
+    <>
+      {pl.needs.map((n, i) => {
+        const { now, goal } = rows[i];
+        const what = n.kind === "dish" ? dishName(n.slug) : `${ERRAND_TIERS.find((t) => t.id === n.tier)?.name ?? ""}へのおつかい`;
+        const unit = n.kind === "dish" ? "皿" : "回";
+        return (
+          <Fragment key={i}>
+            <span className="g-sub">
+              {what} あと {Math.max(0, goal - now).toLocaleString("ja-JP")}
+              {unit}
+            </span>
+            <Bar have={Math.min(now, goal)} need={goal} />
+          </Fragment>
+        );
+      })}
     </>
   );
 }
@@ -53,7 +70,7 @@ export default function IslandSheet({ p, focus }: { p: Isle; focus?: string }) {
     if (!focus) return;
     list.current?.querySelector(`[data-plot="${focus}"]`)?.scrollIntoView({ block: "center" });
   }, [focus]);
-  const open = (u: Unlock) => !u.goal || !!p.island?.open[u.id];
+  const open = (u: { id: string; goal?: Unlock["goal"] }) => u.goal === null || !!p.island?.open[u.id];
   return (
     <Sheet title="島のみんな" onClose={p.close}>
       <p className="g-lead">島のみんなで作った料理 {total.toLocaleString("ja-JP")}皿</p>
@@ -69,7 +86,7 @@ export default function IslandSheet({ p, focus }: { p: Isle; focus?: string }) {
                   {pl.name}
                   {open(pl) && <span className="g-tag">建った</span>}
                 </b>
-                <Progress p={p} u={pl} />
+                <QuestProgress p={p} pl={pl} />
                 <span className="g-links">
                   <a className="g-link" href={`https://www.youtube.com/watch?v=${pl.seen.videoId}`} target="_blank" rel="noopener noreferrer">
                     見た日の配信

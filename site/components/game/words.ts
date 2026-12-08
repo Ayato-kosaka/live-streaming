@@ -20,6 +20,7 @@ export const WHY: Record<Why, string> = {
   "not-done": "まだできあがっていません",
   "stove-closed": "このかまどは、まだ使えません",
   coins: "コインが足りません",
+  locked: "前の料理をもう少し作ると、このレシピが並びます",
   jewels: "ジュエルが足りません",
   "no-character": "この姿では、料理を手に持てません",
   "ad-limit": "きょうの分は、もう見ました",

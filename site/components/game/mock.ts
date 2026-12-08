@@ -41,6 +41,7 @@ import {
   errandHaul,
   findErrand,
   findRecipe,
+  isBuilt,
   isItemKey,
   isOpen,
   jewelsToFinish,
@@ -48,6 +49,7 @@ import {
   materialKey,
   priceSteps,
   recipePrice,
+  recipeUnlocked,
   type ActResult,
   type IslandState,
   type ItemKey,
@@ -70,6 +72,8 @@ type World = {
   errands: number;
   /** 島ぜんぶの受け取った料理（自分以外の人のぶんを少し入れてある） */
   cooks: Record<string, number>;
+  /** 島ぜんぶの受け取ったおつかい（長さごと。建設クエストの条件。自分以外の人のぶんを少し入れてある） */
+  islandErrands: Record<string, number>;
   opened: Record<string, number>;
   others: Other[];
   ops: Map<string, ActResult>;
@@ -98,6 +102,7 @@ function world(): World {
     "choco-cheesecake": 16,
     "tavce-gravce": 4,
   };
+  const islandErrands: Record<string, number> = { s: 8, m: 5, l: 1 };
   const others: Other[] = [];
   let n = 1;
   const seed = (key: ItemKey, step: number, left: number, ago: number) =>
@@ -119,6 +124,7 @@ function world(): World {
     drawn: 0,
     errands: 0,
     cooks,
+    islandErrands,
     opened: {},
     others,
     ops: new Map(),
@@ -129,8 +135,12 @@ function world(): World {
   return W;
 }
 
+/* 見本は置かれた時を持たない（`base` を渡さず、島の累計で数える）。口は置かれてからの数で数える（G-35） */
 function noteOpen(w: World) {
-  for (const u of [...STOVES, ...PLOTS]) if (!(u.id in w.opened) && isOpen(u, w.cooks)) w.opened[u.id] = now();
+  for (const u of STOVES) if (!(u.id in w.opened) && isOpen(u, w.cooks)) w.opened[u.id] = now();
+  for (const p of PLOTS) {
+    if (!(p.id in w.opened) && isBuilt(p, { cooks: w.cooks, errands: w.islandErrands })) w.opened[p.id] = now();
+  }
 }
 
 function newMe(w: World): Me {
@@ -204,6 +214,8 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       const haul = errandHaul(SEED, w.drawn, w.errands, me.errand.tier);
       w.drawn += haul.cards.length;
       w.errands += 1;
+      w.islandErrands[me.errand.tier] = (w.islandErrands[me.errand.tier] ?? 0) + 1;
+      noteOpen(w);
       for (const c of haul.cards) give(me, materialKey(c), 1);
       me.coins += haul.coins;
       me.errand = null;
@@ -240,6 +252,7 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       const r = findRecipe(a.slug);
       if (!r || r.starter) return no("bad-request", me);
       if (me.recipes.includes(r.slug)) return no("bad-request", me);
+      if (!recipeUnlocked(r.slug, me.cooked)) return no("locked", me);
       const price = recipePrice(r.slug);
       if (me.coins < price) return no("coins", me);
       me.coins -= price;
@@ -413,7 +426,7 @@ export function mockApi(flag: string): MockApi {
       await wait();
       const w = world();
       noteOpen(w);
-      return { island: GAME_ISLAND, cooks: clone(w.cooks), open: clone(w.opened), at: now() };
+      return { island: GAME_ISLAND, cooks: clone(w.cooks), errands: clone(w.islandErrands), open: clone(w.opened), at: now() };
     },
     async market(): Promise<MarketBoard> {
       await wait();

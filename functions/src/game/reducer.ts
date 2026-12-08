@@ -29,11 +29,13 @@ import {
   errandHaul,
   findErrand,
   findRecipe,
+  isBuilt,
   isOpen,
   jewelsToFinish,
   materialKey,
-  metricCount,
+  questBase,
   recipePrice,
+  recipeUnlocked,
   type Act,
   type ActResult,
   type CookJob,
@@ -97,9 +99,14 @@ export type Life = {
 /** 島の開き（`gameIsland/{島}` の中身のうち、ここで使うもの） */
 export type IslandView = {
   cooks: Record<string, number>;
+  /** おつかいの長さ → 島で受け取った回数（建設クエストの条件。G-35） */
+  errands: Record<string, number>;
   open: Record<string, number>;
-  /** 予定地 → 島に置かれたときの、その条件の数（G-35。一度書いたら変えない） */
-  base: Record<string, number>;
+  /**
+   * 予定地 → 島に置かれたときの、条件ごとの数（`Plot.needs` と同じ並び。G-35）。
+   * **一度書いた数は変えない。** 条件が後ろに足されたときだけ、足りない分を後ろに足す
+   */
+  base: Record<string, number[]>;
 };
 
 /** くらしの外から渡すもの */
@@ -120,6 +127,7 @@ export type Env = {
 /** 島やほかの書類へのはね返り。`store.ts` が同じ取引の中で書く */
 export type Effect =
   | {kind: "cook"; slug: string}
+  | {kind: "errand"; tier: string}
   | {kind: "jewels"; updates: LotUpdate[]};
 
 /** 1操作の結果 */
@@ -360,58 +368,81 @@ export function starterLife(
 /**
  * 開いているかまど・建った予定地の id。開いた時刻が書いてあるもの・
  * 最初から開いているもの・数えが条件に届いたもの（G-31・G-33）。
- * 予定地は島に置かれてからの数で見る（`base` に無い予定地は、まだ置かれていない。G-35）。
+ * かまどは、どの料理でも島の累計。予定地は島に置かれてからの数で、条件の全部を見る
+ * （`base` に無い予定地は、まだ置かれていない。G-35）。
  * @param {IslandView} island 島の開き
  * @return {Set<string>} 開いている id
  */
 export function opened(island: IslandView): Set<string> {
   const out = new Set<string>();
-  for (const u of [...STOVES, ...PLOTS]) {
-    if (u.goal === null || island.open[u.id] !== undefined ||
-      isOpen(u, island.cooks, island.base)) {
+  for (const u of STOVES) {
+    if (island.open[u.id] !== undefined || isOpen(u, island.cooks)) {
       out.add(u.id);
     }
   }
+  for (const p of PLOTS) {
+    if (island.open[p.id] !== undefined || isBuilt(p, island)) out.add(p.id);
+  }
   return out;
 }
+
+/** 数え札1枚（料理の数と、おつかいの長さごとの回数） */
+export type Shard = {cooks?: unknown; errands?: unknown};
 
 /**
  * 数え札を足し合わせて、島の開きを作り直す。**一度開いたものは閉じない**
  * （数え直しで数が減っても。G-33）。開いた時刻は、はじめて開いたと分かったとき。
  *
  * **予定地は、島に置かれてからの数で建つ**（G-35）。はじめてその予定地を見たまとめで、
- * そのときの条件の数を `base` に控え（**一度書いたら変えない**）、進みは「いま − base」。
- * 控えるのは開いたかを見る前なので、もう作られている国の建物を足しても、置いた日に建たない。
+ * そのときの条件ごとの数を `base` に控え（**一度書いた数は変えない**）、進みは「いま − base」。
+ * 控えるのは開いたかを見る前なので、もう作られている料理の建物を足しても、置いた日に建たない。
+ * 条件が後ろに足されたときは、足りない分だけ、そのときの数を後ろに足す（前の数は動かさない）。
  * かまどは島の累計のまま（`base` に載せない）。
- * @param {Array<Record<string, number>>} shards 数え札ごとの料理の数
+ * @param {Shard[]} shards 数え札（料理の数・おつかいの回数）
  * @param {Record<string, number>} prevOpen いままでの開いた時刻
- * @param {Record<string, number>} prevBase いままでの置かれたときの数
+ * @param {Record<string, number[]>} prevBase いままでの置かれたときの数
  * @param {number} now いま
- * @return {object} `{cooks, open, base}`
+ * @return {IslandView} 島の開き
  */
 export function rollup(
-  shards: ReadonlyArray<Record<string, number>>,
+  shards: ReadonlyArray<Shard>,
   prevOpen: Record<string, number>,
-  prevBase: Record<string, number>,
+  prevBase: Record<string, number[]>,
   now: number,
 ): IslandView {
   const cooks: Record<string, number> = {};
+  const errands: Record<string, number> = {};
   for (const s of shards) {
-    for (const [slug, n] of Object.entries(counts(s))) {
+    for (const [slug, n] of Object.entries(counts(s.cooks))) {
       if (SLUGS.has(slug)) cooks[slug] = (cooks[slug] ?? 0) + n;
     }
+    for (const [tier, n] of Object.entries(counts(s.errands))) {
+      if (TIERS.has(tier)) errands[tier] = (errands[tier] ?? 0) + n;
+    }
   }
-  const base: Record<string, number> = {...prevBase};
+  const base: Record<string, number[]> = {};
+  for (const [id, b] of Object.entries(prevBase)) base[id] = [...b];
   for (const p of PLOTS) {
-    if (base[p.id] === undefined && p.goal) {
-      base[p.id] = metricCount(p.goal.metric, cooks);
+    const was = base[p.id];
+    if (was === undefined) {
+      base[p.id] = questBase(p, cooks, errands);
+    } else if (was.length < p.needs.length) {
+      base[p.id] = [
+        ...was,
+        ...questBase(p, cooks, errands).slice(was.length),
+      ];
     }
   }
   const open: Record<string, number> = {...prevOpen};
-  for (const u of [...STOVES, ...PLOTS]) {
-    if (open[u.id] === undefined && isOpen(u, cooks, base)) open[u.id] = now;
+  for (const u of STOVES) {
+    if (open[u.id] === undefined && isOpen(u, cooks)) open[u.id] = now;
   }
-  return {cooks, open, base};
+  for (const p of PLOTS) {
+    if (open[p.id] === undefined && isBuilt(p, {cooks, errands, base})) {
+      open[p.id] = now;
+    }
+  }
+  return {cooks, errands, open, base};
 }
 
 /**
@@ -426,7 +457,16 @@ export function islandStateOf(
   v: IslandView,
   at: number,
 ): IslandState {
-  return {island, cooks: {...v.cooks}, open: {...v.open}, base: {...v.base}, at};
+  const base: Record<string, number[]> = {};
+  for (const [id, b] of Object.entries(v.base)) base[id] = [...b];
+  return {
+    island,
+    cooks: {...v.cooks},
+    errands: {...v.errands},
+    open: {...v.open},
+    base,
+    at,
+  };
 }
 
 /* ------------------------------------------------------------ 決める */
@@ -507,6 +547,8 @@ export function reduce(
     d.count += 1;
     next.errand = null;
     next.tutorial.errand = false;
+    /* **受け取ったおつかいだけを、島で1回だけ数える**（建設クエストの条件。G-35） */
+    effects.push({kind: "errand", tier: e.tier});
     got = {cards: haul.cards as MaterialId[], coins: haul.coins};
     break;
   }
@@ -550,6 +592,8 @@ export function reduce(
   }
   case "recipe.buy": {
     if (next.recipes.includes(act.slug)) return no("bad-request");
+    /* **1つ前の料理を星まで作るまで、レシピ屋に並ばない**（熟練。G-24） */
+    if (!recipeUnlocked(act.slug, next.cooked)) return no("locked");
     const price = recipePrice(act.slug);
     if (next.coins < price) return no("coins");
     next.coins -= price;

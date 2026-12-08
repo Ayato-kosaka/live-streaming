@@ -1279,10 +1279,10 @@ ID トークンに印が載らなかったとき・支払い画面が `cs_live_`
 
 | メソッド | パス | 誰が | 何を |
 | --- | --- | --- | --- |
-| `GET` | `/game/island` | 誰でも（CDN に60秒） | 島の開き（`IslandState`: 料理の数・開いた時刻・予定地の置かれたときの数 `base`）。前のまとめから1分たっていれば、数え札をまとめ直してから返す。はじめて見た予定地は、そのまとめで置かれたときの数を控える。予定地の進みは「いまの数 − `base`」（`progressOf`）、かまどは島の累計。**開いたものは閉じない。`base` は一度書いたら変えない** |
+| `GET` | `/game/island` | 誰でも（CDN に60秒） | 島の開き（`IslandState`: 料理の数・おつかいの長さごとの回数 `errands`・開いた時刻・予定地の置かれたときの数 `base`）。前のまとめから1分たっていれば、数え札をまとめ直してから返す。はじめて見た予定地は、そのまとめで条件ごとに置かれたときの数を控える。予定地の進みは条件ごとに「いまの数 − `base`」（`questProgress`）、かまどは島の累計。**開いたものは閉じない。`base` に一度書いた数は変えない** |
 | `GET` | `/game/market` | 誰でも（CDN に30秒・温かいインスタンスでも30秒） | 売り台（`MarketBoard`）。品と段ごとの残りだけで、**出した人は返さない**。期限の過ぎたものは数えない |
 | `GET` | `/game/me` | ログイン済み・関所つき | 自分のくらし（`Me`）。はじめての人には `STARTER` と最初のレシピと、はじめのジュエル（`SKIP.starterJewels`。台帳の `starter`）で作る。`character`（描いたキャラクターを持つ人か。`wear` を断るのと同じ引き当て）は、この答えにだけ付ける。**山札の種は返さない** |
-| `POST` | `/game/act` | ログイン済み・関所つき | 1操作（`Act`: `errand.start` / `errand.collect` / `cook.start` / `cook.collect` / `recipe.buy` / `skip` / `ad.ticket` / `wear`）→ `ActResult` |
+| `POST` | `/game/act` | ログイン済み・関所つき | 1操作（`Act`: `errand.start` / `errand.collect` / `cook.start` / `cook.collect` / `recipe.buy` / `skip` / `ad.ticket` / `wear`）→ `ActResult`。`recipe.buy` は、レシピ屋の並びで1つ前の料理を星 `RECIPE_STARS_TO_UNLOCK` まで作っていなければ `locked` で断る。`errand.collect` と `cook.collect` は、受け取った1回を島の数え札に足す |
 | `POST` | `/game/market` | ログイン済み・関所つき | 市場の1操作（`MarketAct`: `list` / `cancel` / `buy` / `claim`）→ `ActResult` |
 | `POST` | `/game/jewels` | あやとだけ | テスト・運営のジュエルを付ける（下） |
 

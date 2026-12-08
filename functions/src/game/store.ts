@@ -6,7 +6,7 @@
  * | `gamePlayers/{島}_{uid}` | くらし（持ち物・用事・山札・操作の控え） | 操作の取引 |
  * | `gamePlayers/{島}_{uid}/jewels/{id}` | ジュエル1件ずつ | `ledger.ts`・`tip.ts`・ここ |
  * | `gameIsland/{島}` | 島の開き（まとめた数・開いた時刻・予定地が置かれたときの数） | `GET /game/island` が1分に1回まで |
- * | `gameIsland/{島}/shards/{0..}` | 受け取った料理の数え札 | 受け取りの取引（`increment`） |
+ * | `gameIsland/{島}/shards/{0..}` | 受け取った料理・おつかいの数え札 | 受け取りの取引（`increment`） |
  * | `gameListings/{id}` | 市場の出品 | 市場の取引 |
  *
  * - **1つの操作は1つの取引**（G-92）。同じ番号の2度目は何も書かない
@@ -48,6 +48,7 @@ import {
   type Got,
   type IslandView,
   type Life,
+  type Shard,
 } from "./reducer";
 import {
   boardOf,
@@ -222,7 +223,26 @@ function viewOf(v: Record<string, unknown>): IslandView {
     }
     return out;
   };
-  return {cooks: nums(v.cooks), open: nums(v.open), base: nums(v.base)};
+  /* 予定地 → 置かれたときの、条件ごとの数。形の違うもの（前の1つの数など）は捨てる
+     （まだ置かれていない扱いになり、次のまとめで控え直す） */
+  const bases = (x: unknown): Record<string, number[]> => {
+    const out: Record<string, number[]> = {};
+    if (x && typeof x === "object") {
+      for (const [k, a] of Object.entries(x as Record<string, unknown>)) {
+        if (Array.isArray(a) &&
+          a.every((n) => typeof n === "number" && Number.isFinite(n))) {
+          out[k] = a as number[];
+        }
+      }
+    }
+    return out;
+  };
+  return {
+    cooks: nums(v.cooks),
+    errands: nums(v.errands),
+    open: nums(v.open),
+    base: bases(v.base),
+  };
 }
 
 /**
@@ -263,15 +283,15 @@ export async function islandNow(now: number): Promise<IslandState> {
     const was = Number(c.rolledAt) || 0;
     /* 同じ1分に、ほかの誰かがまとめ終えていた */
     if (was && now - was < ROLLUP_MS) return {v: viewOf(c), at: was};
-    const parts: Record<string, number>[] = [];
+    const parts: Shard[] = [];
     shards.forEach((d) => {
-      const x = d.data()?.cooks;
-      if (x && typeof x === "object") parts.push(x as Record<string, number>);
+      const x = d.data() ?? {};
+      parts.push({cooks: x.cooks, errands: x.errands});
     });
     const was0 = viewOf(c);
     const r = rollup(parts, was0.open, was0.base, now);
-    tx.set(ref, {island: GAME_ISLAND, cooks: r.cooks, open: r.open,
-      base: r.base, rolledAt: now});
+    tx.set(ref, {island: GAME_ISLAND, cooks: r.cooks, errands: r.errands,
+      open: r.open, base: r.base, rolledAt: now});
     return {v: r, at: now};
   });
   islandCache = {at: now, v: out.v};
@@ -436,6 +456,12 @@ export async function runAct(
         tx.set(
           islandRef().collection(SHARDS).doc(String(shard)),
           {cooks: {[e.slug]: admin.firestore.FieldValue.increment(1)}},
+          {merge: true},
+        );
+      } else if (e.kind === "errand") {
+        tx.set(
+          islandRef().collection(SHARDS).doc(String(shard)),
+          {errands: {[e.tier]: admin.firestore.FieldValue.increment(1)}},
           {merge: true},
         );
       } else {
