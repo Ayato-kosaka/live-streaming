@@ -7,6 +7,7 @@ import { travelArticle, travelArticleCrumbs, travelArticleShare, travelCity, tra
 import { ARTICLE as A } from "@/content/travel/egypt/cairo-food";
 import PageShell from "@/components/ui/PageShell";
 import { JsonLd, articleLd } from "@/lib/jsonld";
+import { articleLead } from "@/lib/seoText";
 
 import "@/components/travel/article/article.css";
 
@@ -28,7 +29,7 @@ const PATH = travelArticle(COUNTRY, CITY, SLUG).href;
 
 export const metadata: Metadata = travelArticleShare(COUNTRY, CITY, SLUG, {
   title: A.title,
-  description: A.description,
+  description: articleLead(A),
 });
 
 /** 話した日（配信の日）。複数の配信にまたがるので、最初と最後の日 */

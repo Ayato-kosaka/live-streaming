@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { share } from "@/lib/share";
+import { fitTitle, lead } from "@/lib/seoText";
 import { notFound } from "next/navigation";
 import PageShell, { PageHead } from "@/components/ui/PageShell";
 import { H, Rec, Sheet, Zone } from "@/components/streams/Sheet";
@@ -25,10 +26,24 @@ export async function generateMetadata({ params }: { params: Promise<{ key: stri
   const { key } = await params;
   const m = MONTHS.find((x) => x.key === key);
   if (!m) return {};
+  /* 題と一文に「どこから（この月に居た国・旅の札）」と、面の頭の数（配信のあった日・しゃべってくれた人）を足す（2026-12-08。
+     題 25字・一文 80字の線。前は「2026年1月のふりかえり」だけで、何の月かが題から分からなかった） */
+  const rows = tagsOfMonth(m.key);
+  const where = (rows.find((r) => r.kind === "country")?.tags ?? []).map((t) => t.label);
+  const trips = (rows.find((r) => r.kind === "trip")?.tags ?? []).map((t) => t.label.replace(/^旅「(.*)」$/, "$1"));
+  const n = m.streams.length;
   return share({
     key: "months",
-    title: `${monthLabel(m)}のふりかえり`,
-    description: `${monthLabel(m)}（${md(m.from)}〜${md(m.to)}）に配信した${m.streams.length}本のふりかえり。出席ランキング、投げ銭ありがとう、タップタップ。`,
+    title: fitTitle(
+      ...(where.length ? [`${monthLabel(m)}のふりかえり — ${where.join("・")}から配信${n}本`] : []),
+      ...(trips.length ? [`${monthLabel(m)}のふりかえり — ${trips.join("・")}の配信${n}本`] : []),
+      `${monthLabel(m)}のふりかえり — 配信${n}本の出席と投げ銭`,
+    ),
+    description: lead(
+      `${monthLabel(m)}（${md(m.from)}〜${md(m.to)}）に${where.length ? `${where.join("・")}から` : ""}配信した${n}本のふりかえり。`,
+      "出席ランキング、投げ銭ありがとう、タップタップ。",
+      `配信のあった${m.denom}日で、しゃべってくれた人は${m.people}人、はじめましての人は${m.newcomers}人。`,
+    ),
     path: `/months/${key}`,
   });
 }

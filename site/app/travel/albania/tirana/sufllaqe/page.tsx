@@ -7,6 +7,7 @@ import { travelArticle, travelArticleCrumbs, travelArticleShare, travelCity, tra
 import { ARTICLE as A } from "@/content/travel/albania/tirana-sufllaqe";
 import PageShell from "@/components/ui/PageShell";
 import { JsonLd, articleLd } from "@/lib/jsonld";
+import { articleLead } from "@/lib/seoText";
 
 import "@/components/travel/article/article.css";
 
@@ -27,7 +28,7 @@ const PATH = travelArticle(COUNTRY, CITY, SLUG).href;
 
 export const metadata: Metadata = travelArticleShare(COUNTRY, CITY, SLUG, {
   title: A.title,
-  description: A.description,
+  description: articleLead(A),
 });
 
 /** 食べた日（配信の日）。4本の配信にまたがるので、最初と最後の日 */

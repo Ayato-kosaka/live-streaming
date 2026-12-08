@@ -94,6 +94,7 @@
 | 2026-12-05 | **ヨルダンを検索に出した**（入口の面 `/travel/jordan/{amman,petra,dead-sea}`・記事 `amman/{arrival,citadel,walk,food}` `petra/{ruins,dinner,town}` `dead-sea/beach` の公開前の印を外した。記事だけの街で、本文は配信の facts から。運営が本番の390幅と見張りを見て決めた。#1537） |
 | 2026-12-05 | **イスタンブールを検索に出した**（ガイド `/travel/turkey/istanbul` と記事5本 `blue` `galata` `ferry` `touts` `arrival` の公開前の印を外した。行った街で、運営が本番の390幅・確かめ表を見て公開した。`/city-guide` 段5）。`/travel`・索引・IndexNow・`/all` はひとりでに。付箋・島の板は足さない（もう過ぎた国） | `--expect prod` の `jsonld:/travel/turkey/istanbul`（Article+ItemList+FAQPage）と記事5本の `Article`・採点の「検索に出している」 |
 | 2026-12-05 | **キプロスを検索に出した**（入口の面 `/travel/cyprus/{nicosia,larnaca}`・記事 `nicosia/{old-town,first-week}` `larnaca/{after-egypt,airport}` の公開前の印を外した。記事だけの街で、本文は配信の facts から。パフォスは話が薄く書いていない。運営が本番の390幅と重い見張りを見て決めた。#1537） |
+| 2026-12-08 | **題と一文の線を、6章の採点の字数へ**（題 25字・一文 80字。前の線は 15字・50字で、25字未満 48面・80字未満 108面が見張られていなかった）。型ごとの組み立て（`site/lib/seoText.ts` の `fitTitle` `lead` `articleLead`）に、面に在る事実だけを足した（料理は何日がかりと作った日のチャット、月はどの国から何本、島と配信の一覧は札の数、北欧の日は日誌の頭、入口の面は居た期間と記事の題、記事は要点の見出し）。`/llms.txt` に国の面2枚（いま歩いている国）と入口の面8枚を名簿から。狙う語「ソフィア クリスマスマーケット」に言い換え「ブルガリア クリスマスマーケット」 | `--expect prod` の `title-short<=0` `desc-short<=0`（字数は `seo_audit.py` の `TITLE_SHORT` `DESC_SHORT`） |
 
 **入れていないもの**: Bing Webmaster Tools（入るには、あやとの Google アカウントの情報を bing.com に渡す同意と、
 新しい Bing の利用者の作成が要る。#1262 で止めた）。IndexNow で URL は Bing に届く。順位や語の数を Bing の側で見たくなったら、そのとき入る。
