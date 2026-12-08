@@ -788,20 +788,37 @@ export type Paid = {
 };
 
 /** どの道で書いたか。`islandSiteTips.via` に残す（照合が「届かなかった」を数える） */
+/** 配信しているかを探すのを待つ上限（ms）。越えたら「していない」（ジュエルを付けない）。 */
+export const TIP_LIVE_WAIT_MS = 2000;
+
 /**
  * いま配信しているか（投げ銭にジュエルを付けるかを決める。G-52）。チャットに書くのと
- * 同じ探しかた（探し直す・1単位）。**探せなかったら「していない」**にする
- * （YouTube が止まっていても、払われたお金を書くのは止めない。付け損ねた分は
- * 運営が `/game/jewels` で付けられる）。
+ * 同じ探しかた（探し直す・1単位）。**探せなかった・遅かったら「していない」**にする
+ * （YouTube が止まっていても遅くても、払われたお金を書くのは止めない・遅らせない。
+ * 待つのは `TIP_LIVE_WAIT_MS` まで）。付け損ねは付け直さない（G-52）。
  * @return {Promise<boolean>} 配信しているか
  */
 async function onAirNow(): Promise<boolean> {
+  /* 投げたものは、ここで飲む（上限で先に返ったあとの reject を拾い手なしにしない） */
+  const found: Promise<boolean> = liveChatId(true).then(
+    (id) => id !== null,
+    (e: unknown) => {
+      const why = e instanceof Error ? e.name : "?";
+      logger.warn(`tip: live check failed (${why})`);
+      return false;
+    },
+  );
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<boolean>((done) => {
+    timer = setTimeout(() => {
+      logger.warn("tip: live check timeout");
+      done(false);
+    }, TIP_LIVE_WAIT_MS);
+  });
   try {
-    return (await liveChatId(true)) !== null;
-  } catch (e) {
-    const why = e instanceof Error ? e.name : "?";
-    logger.warn(`tip: live check failed (${why})`);
-    return false;
+    return await Promise.race([found, late]);
+  } finally {
+    clearTimeout(timer);
   }
 }
 

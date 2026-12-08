@@ -108,7 +108,8 @@ function envOf(patches) {
     stubs: {
       liveChat: {
         sayOnLiveAsGuide: async () => "not-live",
-        liveChatId: async () => (ON_AIR.v ? "chat-selftest" : null),
+        liveChatId: () => (ON_AIR.v === "hang" ? new Promise(() => {}) :
+          Promise.resolve(ON_AIR.v ? "chat-selftest" : null)),
       },
       idToken: {verifiedClaims: async () => null},
     },
@@ -569,7 +570,7 @@ const checks = [
     },
   },
   {
-    name: "16 配信していないときの投げ銭と、照合で見つけた投げ銭には付けない（お金は書く）",
+    name: "16 配信していないとき・YouTube が答えないときの投げ銭と、照合で見つけた投げ銭には付けない（お金は待たずに書く）",
     run: async (E) => {
       await start(E);
       ON_AIR.v = false;
@@ -583,6 +584,15 @@ const checks = [
       if (rec.outcome !== "written" || (await jw(E)).n !== 0) {
         return `照合の1件で付いた ${rec.outcome} ${JSON.stringify(await jw(E))}`;
       }
+      /* YouTube が答えなくても、お金は待たずに書き、ジュエルは付けない */
+      ON_AIR.v = "hang";
+      const t0 = Date.now();
+      const hang = await E.paid({session: "cs_live_hang", yen: 500});
+      ON_AIR.v = true;
+      if (hang.outcome !== "written" || (await jw(E)).n !== 0) {
+        return `答えない YouTube で ${hang.outcome} ${JSON.stringify(await jw(E))}`;
+      }
+      if (Date.now() - t0 > 6000) return `答えない YouTube を ${Date.now() - t0}ms 待った`;
       const on = await E.paid({session: "cs_live_onair", yen: 500});
       return (on.outcome === "written" && (await jw(E)).n === 5) ||
         `配信中の1件で付かない ${on.outcome} ${JSON.stringify(await jw(E))}`;
