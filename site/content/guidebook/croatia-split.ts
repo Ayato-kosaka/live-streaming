@@ -1668,7 +1668,14 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
     "maps": "https://www.google.com/maps/search/?api=1&query=Zlatni+rat+Bol",
     "km": 32
    }
-  ]
+  ],
+  "map": {
+   "mid": "1vnQczenfHG6hYxRq3nBsgjCjJnBHdL4",
+   "title": "スプリト｜見たいもの",
+   "ll": "43.5107,16.4276",
+   "z": 13,
+   "pins": 22
+  }
  },
  "eat": {
   "kinds": [
@@ -2621,7 +2628,14 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
     ],
     "roman": "Restaurant Adriatic"
    }
-  ]
+  ],
+  "map": {
+   "mid": "1L-lE9CBHpYDSdTN8rPeEYXrBNcyb2Jo",
+   "title": "スプリト｜食べたいもの",
+   "ll": "43.5052,16.4346",
+   "z": 14,
+   "pins": 7
+  }
  },
  "buy": {
   "items": [
@@ -2878,7 +2892,14 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
     ],
     "roman": "Stari pazar"
    }
-  ]
+  ],
+  "map": {
+   "mid": "17hOpfKcXqR0YsELaLaMd7icBPYD567o",
+   "title": "スプリト｜買いたいもの",
+   "ll": "43.5085,16.4408",
+   "z": 17,
+   "pins": 2
+  }
  },
  "videos": {
   "streams": {
@@ -3480,6 +3501,6 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-07",
  "updated": "2026-12-08",
- "hash": "43c493641e9b1e0d"
+ "hash": "8c9b5b7c52bfabae"
 }
 /* END GUIDE */;
