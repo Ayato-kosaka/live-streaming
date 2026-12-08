@@ -19,6 +19,11 @@
  * 5. 値段の段は上り続ける。ジュエルの付きかたは上限を守る（G-42・G-52）
  * 6. 試算（`tools/game/econ_sim.mjs`）が決まりを1つも破らず、結果が仕様の帯に入る（G-63・G-64）。
  *    試算の CLI そのもの（人が数を変えたときに回す入口）も1筋だけ子として起こし、0 で終わるかを見る
+ * 7. 難しさの物差し（G-67）: 案内・毎週の増え・いちばん難しいものが帯に入る。**帯を1つずつ外した数を
+ *    判定に通し、その行が落ちることを先に見る**（対照。外れたら本物を見ずに 2）
+ *
+ * 2 では、予定地の記事の道（`Plot.article`）が `site/app` に面として在ること・予定地の条件が
+ * 決まりの式（`plotGoal`・`LAST_COOKS`）どおりであること・絵（`art.json`）と `/play` の写しが在ることも見る。
  *
  * `chapters.ts` は `@/lib/builtAt` を引くので、そのままでは Node から読めない。
  * 作業用の場所に写し、その1行だけを決まった日付の差し替えに向けて読む（字を正規表現で拾わない）。
@@ -120,6 +125,30 @@ for (const p of G.PLOTS) {
     for (const s of p.goal.metric.slugs) ok(G.findRecipe(s), `予定地の条件に無い料理: ${p.id} ${s}`);
   }
 }
+/* 予定地の記事の道（G-35・0051 決定8）。その建物の記事、無ければその街・国の案内。`site/app` に面が在ること */
+const ART = JSON.parse(readFileSync(join(REPO, "site", "public", "game", "art.json"), "utf8"));
+const PLAY_LONG = JSON.parse(readFileSync(join(REPO, "site", "content", "playArt.json"), "utf8")).long ?? {};
+for (const p of G.PLOTS) {
+  const a = p.article;
+  ok(typeof a === "string" && a.startsWith(`/travel/${p.country}`), `予定地の記事の道が、その国の旅の面でない: ${p.id} ${a}`);
+  ok(typeof a === "string" && !/[?#]/.test(a) && existsSync(join(REPO, "site", "app", ...a.split("/").filter(Boolean), "page.tsx")), `予定地の記事の道に面が無い: ${p.id} ${a}`);
+  /* 条件の皿数は決まりの式どおり（手で1つずつ決めない） */
+  if (p.goal && p.goal.metric.kind === "cooks-of") {
+    const slugs = p.goal.metric.slugs;
+    const nth = [0, 1, 2, 3].find((k) => G.plotGoal(slugs, k).count === p.goal.count);
+    ok(nth !== undefined, `予定地の皿数が plotGoal の式に無い: ${p.id} ${p.goal.count}`);
+  } else {
+    ok(p.goal?.count === G.LAST_COOKS, `島ぜんぶで建つ予定地は LAST_COOKS: ${p.id}`);
+  }
+  /* 絵（建った・まだ）と、遊び方の面（/play）の写し */
+  for (const st of ["built", "plan"]) {
+    const row = ART[`${p.id}:${st}`];
+    ok(row && existsSync(join(REPO, "site", "public", ...row.src.split("/").filter(Boolean))), `予定地の絵が無い: ${p.id}:${st}`);
+  }
+  ok(PLAY_LONG[`${p.id}:built`] > 0, `遊び方の面の写しの表に無い: ${p.id}:built`);
+  ok(existsSync(join(REPO, "site", "public", "play", `${p.id}-built.webp`)), `遊び方の面の写しが焼けていない: ${p.id}（python3 tools/game/playthumbs.py）`);
+}
+ok(G.STOVES[G.STOVES.length - 1].goal?.count === G.LAST_COOKS, "最後のかまどは LAST_COOKS");
 ok(G.STOVES[0].goal === null, "1口目のかまどは最初から開いている");
 for (let i = 2; i < G.STOVES.length; i++) {
   ok(G.STOVES[i].goal.count > G.STOVES[i - 1].goal.count, `かまどの条件が上り続けていない: ${G.STOVES[i].id}`);
@@ -176,7 +205,7 @@ ok(G.adDay(Date.UTC(2026, 11, 8, 18, 59)) === "2026-12-08" && G.adDay(Date.UTC(2
 
 /* 6. 試算 */
 const byName = {};
-for (const name of ["solo-casual", "small", "medium", "drought", "empty-start"]) {
+for (const name of ["solo-casual", "small", "medium", "drought", "empty-start", "weekly", "hardest", "large"]) {
   const s = SIM.summarize(SIM.simulate(name));
   byName[name] = s;
   for (const v of s.violations) bad.push(`試算 ${name}: ${v}`);
@@ -199,6 +228,57 @@ const allOpen = byName.medium.stoves[G.STOVES[G.STOVES.length - 1].id];
 ok(allOpen === undefined || allOpen > 14, `40人の島で全部のかまどが ${allOpen} 日で開いた（14日より後）`);
 ok(byName["empty-start"].rows[0].cooksPerDay > 0, "何も持たずに始めた人が1皿も作れない");
 
+/* 7. 難しさの物差し（G-67）。先に対照: 帯を1つずつ外した数を判定に通し、その行だけが新しく落ちるか */
+const measured = SIM.measureDifficulty(byName);
+if (!measured) {
+  console.error("難しさの物差しを測れない（weekly・hardest・large のどれかが無い）");
+  process.exit(2);
+}
+const realRows = SIM.judgeDifficulty(measured);
+const realBad = new Set(realRows.filter((r) => !r.ok).map((r) => r.id));
+const BREAKS = {
+  tutorial: (m) => (m.tutorial.firstDishSec = SIM.DIFFICULTY_BANDS.tutorialSec + 1),
+  "tutorial-left": (m) => (m.tutorial.leftCards = m.tutorial.casualCardsPerDay),
+  "weekly-daily": (m) => (m.weekly.daily.maxBacklog = SIM.DIFFICULTY_BANDS.dailyBacklog + 1),
+  "weekly-casual": (m) => (m.weekly.casual.lag = m.weekly.daily.lag),
+  "weekly-plot": (m) => (m.weekly.plotLag = SIM.DIFFICULTY_BANDS.plotLag + 1),
+  "hard-40": (m) => (m.hardest.plotLast = m.hardest.days - 1),
+  "hard-300": (m) => (m.large.stoveLast = null),
+  star5: (m) => (m.hardest.dailyStar5Share = 1 / 8),
+};
+const bandIds = realRows.map((r) => r.id);
+const missedControl = [];
+for (const id of bandIds) {
+  if (!BREAKS[id]) {
+    missedControl.push(`${id}: 対照が無い`);
+    continue;
+  }
+  const m2 = structuredClone(measured);
+  BREAKS[id](m2);
+  const got = new Set(SIM.judgeDifficulty(m2).filter((r) => !r.ok).map((r) => r.id));
+  const want = new Set([...realBad, id]);
+  if (got.size !== want.size || [...want].some((x) => !got.has(x))) missedControl.push(`${id}: 外したのに [${[...got].join(",")}]`);
+}
+for (const id of Object.keys(BREAKS)) if (!bandIds.includes(id)) missedControl.push(`${id}: 判定に行が無い`);
+if (missedControl.length) {
+  console.error(`難しさの物差しの対照が外れた（${missedControl.length}）`);
+  for (const x of missedControl) console.error(`- ${x}`);
+  process.exit(2);
+}
+for (const r of realRows) ok(r.ok, `G-67 ${r.what}: ${r.got}（帯 ${r.band}）`);
+/* 毎週の増えが、測った数だけ足されたか（足していなければ「追いついた」は何も言っていない） */
+let wantDishes = 0;
+let wantPlots = 0;
+for (let wk = 1; wk <= SIM.WEEKLY.weeks; wk++) {
+  wantDishes += SIM.perWeek(SIM.WEEKLY.dishesTenths, wk);
+  wantPlots += SIM.perWeek(SIM.WEEKLY.plotsTenths, wk);
+}
+ok(byName.weekly.added.dishes === wantDishes && wantDishes > 0, `毎週の増えの料理が ${byName.weekly.added.dishes}（${wantDishes} のはず）`);
+ok(byName.weekly.added.plots === wantPlots && wantPlots > 0, `毎週の増えの予定地が ${byName.weekly.added.plots}（${wantPlots} のはず）`);
+/* 足したものは回し終わったら残らない（ほかの筋書き・画面の表に混ざらない） */
+ok(G.GAME_RECIPES.length === seenSlugs.size, "毎週の増えの料理が、回し終わったあとも表に残っている");
+ok(!G.PLOTS.some((p) => /^w\d+-plot/.test(p.id)), "毎週の増えの予定地が、回し終わったあとも表に残っている");
+
 /* 試算の CLI（数を変えた人が回す入口）。1筋だけ起こして、0 で終わり JSON が読めるか */
 const cli = spawnSync(process.execPath, ["--no-warnings", join(REPO, "tools", "game", "econ_sim.mjs"), "empty-start", "--json"], { encoding: "utf8" });
 ok(cli.status === 0, `試算の CLI が ${cli.status} で終わった: ${(cli.stderr || "").slice(0, 200)}`);
@@ -217,5 +297,8 @@ if (bad.length) {
   for (const b of bad) console.log(`- ${b}`);
   process.exit(1);
 }
-console.log(`通った: 料理 ${G.GAME_RECIPES.length}・素材 ${G.MATERIALS.length}・かまど ${G.STOVES.length}・予定地 ${G.PLOTS.length}・試算 ${Object.keys(byName).length} 筋`);
+console.log(
+  `通った: 料理 ${G.GAME_RECIPES.length}・素材 ${G.MATERIALS.length}・かまど ${G.STOVES.length}・予定地 ${G.PLOTS.length}・試算 ${Object.keys(byName).length} 筋・` +
+    `難しさの帯 ${realRows.length} 行（対照 ${Object.keys(BREAKS).length}）・毎週の増え 料理 ${wantDishes}・予定地 ${wantPlots}`,
+);
 process.exit(0);

@@ -260,8 +260,12 @@ export function errandHaul(seed: number, drawn: number, count: number, tierId: s
 
 /* ------------------------------------------------------------- 熟練 */
 
-/** 何回作ったら星がいくつか。1回作れば星1（＝自分で作れた） */
-export const MASTERY_STEPS: readonly number[] = [1, 5, 15, 35, 70];
+/**
+ * 何回作ったら星がいくつか。1回作れば星1（＝自分で作れた）。
+ * 星3（10回）は、配信で増えた料理を「こなした」めやすで、こまめに遊ぶ人なら足された週のうちに届く。
+ * 星5（80回）はいちばん難しいもの: 全部の料理を星5にするのは、1つの章（約120日）のうちに 30分おきに遊ぶ人だけ（G-67）
+ */
+export const MASTERY_STEPS: readonly number[] = [1, 4, 10, 30, 80];
 /** 星ごとの調理時間の縮み（割合）。**上限は 0.2。** 材料の数は減らない・できる皿は増えない */
 export const MASTERY_SPEEDUP: readonly number[] = [0, 0, 0.05, 0.1, 0.15, 0.2];
 
@@ -294,18 +298,25 @@ export type Unlock = {
 };
 
 /**
+ * **いちばん難しいかまど・予定地の皿数**（島ぜんぶの受け取った料理）。ほんの数人しか届かない（G-67）:
+ * 40人の島では章1つぶん（約120日）のうちに届かず、300人の島なら届く（`tools/game/econ_sim.mjs` の帯）。
+ */
+export const LAST_COOKS = 50_000;
+
+/**
  * かまど。**島に8口まで、置き場は運営が決める。** 開いたかどうかだけを島で共有し、
  * 使うのは一人ひとり別（2口開けば、誰でも自分の2口を使える。ほかの人が使っていても空いている）。
+ * 2口目は1人でもすぐ（案内のあと数皿）、そこから1口ごとに約4.6倍ずつ遠く、最後の1口は `LAST_COOKS`。
  */
 export const STOVES: readonly Unlock[] = [
   { id: "stove-1", name: "パンがま", goal: null },
   { id: "stove-2", name: "サチの鉄ぶた", goal: { metric: { kind: "cooks" }, count: 5 } },
-  { id: "stove-3", name: "土鍋のかまど", goal: { metric: { kind: "cooks" }, count: 40 } },
-  { id: "stove-4", name: "パプリカ焼き台", goal: { metric: { kind: "cooks" }, count: 150 } },
-  { id: "stove-5", name: "炭火のグリル", goal: { metric: { kind: "cooks" }, count: 400 } },
-  { id: "stove-6", name: "砂のコーヒー台", goal: { metric: { kind: "cooks" }, count: 1000 } },
-  { id: "stove-7", name: "大鍋", goal: { metric: { kind: "cooks" }, count: 2200 } },
-  { id: "stove-8", name: "シロップの銅鍋", goal: { metric: { kind: "cooks" }, count: 4500 } },
+  { id: "stove-3", name: "土鍋のかまど", goal: { metric: { kind: "cooks" }, count: 25 } },
+  { id: "stove-4", name: "パプリカ焼き台", goal: { metric: { kind: "cooks" }, count: 110 } },
+  { id: "stove-5", name: "炭火のグリル", goal: { metric: { kind: "cooks" }, count: 500 } },
+  { id: "stove-6", name: "砂のコーヒー台", goal: { metric: { kind: "cooks" }, count: 2300 } },
+  { id: "stove-7", name: "大鍋", goal: { metric: { kind: "cooks" }, count: 10_500 } },
+  { id: "stove-8", name: "シロップの銅鍋", goal: { metric: { kind: "cooks" }, count: LAST_COOKS } },
 ];
 
 export type Plot = Unlock & {
@@ -314,11 +325,27 @@ export type Plot = Unlock & {
   /** 見た配信（videoId）と日付。**実際に見た根拠が無いものは置かない** */
   seen: { videoId: string; date: string };
   /**
-   * 建ったあとに読める記事・街の案内の道（`/travel/...` など、島の中の道）。
-   * **みんなで建てるほど、旅の記事への入口が増える**（G-58）。記事が無い建物は置かない
+   * 建ったあとに読める道（島の中の道。`site/app` に面が在ること）。**その建物を書いた記事、
+   * 無ければその街・国の案内**（G-35）。みんなで建てるほど、旅の記事への入口が増える（0051 決定8）。
+   * 記事も案内も無い建物は置かない
    */
-  article?: string;
+  article: string;
 };
+
+/** 国の料理で建つ予定地の、料理1品あたりの皿数（その国の1つ目の予定地） */
+export const PLOT_PER_DISH = 20;
+/** 同じ国の2つ目・3つ目…の予定地は、1つ前のこの倍 */
+export const PLOT_STEP = 5;
+
+/**
+ * 予定地の条件の決まり（G-35・G-67）。**皿数を1つずつ手で決めない。** その国の料理（`slugs`）を島のみんなで
+ * 「1品あたり `PLOT_PER_DISH` 皿」作ると建ち、同じ国の `nth` 番目（0から）は `PLOT_STEP` 倍ずつ遠い。
+ * 配信で毎週足す予定地も、この式で決める（試算の「毎週の増え」も同じ式を通す）。
+ * 国を問わない最後の1つだけは、島ぜんぶの料理で `LAST_COOKS`。
+ */
+export function plotGoal(slugs: readonly string[], nth: number): { metric: IslandMetric; count: number } {
+  return { metric: { kind: "cooks-of", slugs }, count: PLOT_PER_DISH * slugs.length * PLOT_STEP ** nth };
+}
 
 const NORTH_MACEDONIA = [
   "chicken-cream-stew",
@@ -330,11 +357,13 @@ const NORTH_MACEDONIA = [
   "tavce-gravce",
 ];
 const ALBANIA = ["assassins-pasta", "choco-cheesecake"];
+const BULGARIA = ["biryani"];
 const ROMANIA = ["chicken-couscous", "chicken-sukiyaki", "chicken-curry"];
 
 /**
  * 建物の予定地。**旅で実際に見た建物だけ**を、運営がここに1行足して出す。
  * その国で作った料理を島のみんなで作ると建つ。名前は「〜をまねた」島の建物で、実物の写しではない。
+ * 並びは画面の並び（国の1つ目 → 2つ目 → 最後の1つ）。島の上の置き場は `seen.date` の順（`layout.ts`）。
  */
 export const PLOTS: readonly Plot[] = [
   {
@@ -342,42 +371,66 @@ export const PLOTS: readonly Plot[] = [
     name: "石の橋",
     country: "north-macedonia",
     seen: { videoId: "NY9pzYrA-5o", date: "2026-10-12" },
-    goal: { metric: { kind: "cooks-of", slugs: NORTH_MACEDONIA }, count: 60 },
+    goal: plotGoal(NORTH_MACEDONIA, 0),
+    /* 橋そのものの記事は無い。スコピエの案内に「石橋（カメン・モスト）」の項がある */
+    article: "/travel/north-macedonia/skopje",
   },
   {
     id: "white-stairs",
     name: "白い大階段",
     country: "albania",
     seen: { videoId: "hK0SwIeAxg0", date: "2026-10-03" },
-    goal: { metric: { kind: "cooks-of", slugs: ALBANIA }, count: 40 },
+    goal: plotGoal(ALBANIA, 0),
+    /* 同じ日（10-03）の記事。最後の節が大階段の上 */
+    article: "/travel/albania/tirana/walk",
   },
   {
     id: "mineral-baths",
     name: "黄色い湯の館",
     country: "bulgaria",
     seen: { videoId: "2EKBYEnv850", date: "2026-11-16" },
-    goal: { metric: { kind: "cooks-of", slugs: ["biryani"] }, count: 25 },
+    goal: plotGoal(BULGARIA, 0),
+    /* 同じ日（11-16）の記事。中央鉱泉浴場のそばの温泉の蛇口 */
+    article: "/travel/bulgaria/sofia/hotspring",
   },
   {
     id: "ferris-wheel",
     name: "観覧車",
     country: "romania",
     seen: { videoId: "AaHIlPiYMdI", date: "2026-11-29" },
-    goal: { metric: { kind: "cooks-of", slugs: ROMANIA }, count: 60 },
+    goal: plotGoal(ROMANIA, 0),
+    /* 同じ日（11-29）の記事。乗った観覧車 */
+    article: "/travel/romania/bucharest/nightlife",
   },
   {
     id: "hill-fortress",
     name: "丘の城壁",
     country: "north-macedonia",
     seen: { videoId: "TDArug_te90", date: "2026-10-18" },
-    goal: { metric: { kind: "cooks-of", slugs: NORTH_MACEDONIA }, count: 300 },
+    goal: plotGoal(NORTH_MACEDONIA, 1),
+    /* 同じ日（10-18）の記事 */
+    article: "/travel/north-macedonia/skopje/kale",
   },
   {
+    /* ブカレストの光あふれる本屋（カルトゥレシュティ・カルセル。あやとの「やりたいこと」の1つ）。
+       もとはレシピ屋の見た目だったが、名所に似せた建物は予定地でだけ建てる（0051 決定8） */
+    id: "light-bookstore",
+    name: "光の本屋",
+    country: "romania",
+    seen: { videoId: "YLda-SgcF6k", date: "2026-11-25" },
+    goal: plotGoal(ROMANIA, 1),
+    /* 本屋の記事は無い。ブカレストの案内に「光あふれる本屋さんに行きたい！」の項がある */
+    article: "/travel/romania/bucharest",
+  },
+  {
+    /* 最後の1つ。国を問わず、島ぜんぶの料理で建つ（いちばん難しいもの。G-67） */
     id: "column-theatre",
     name: "柱の劇場",
     country: "bulgaria",
     seen: { videoId: "aGOz5otlEs8", date: "2026-11-17" },
-    goal: { metric: { kind: "cooks" }, count: 1200 },
+    goal: { metric: { kind: "cooks" }, count: LAST_COOKS },
+    /* 劇場の記事は無い。ソフィアの案内に「イヴァン・ヴァゾフ国立劇場と市庭園」の項がある */
+    article: "/travel/bulgaria/sofia",
   },
 ];
 
@@ -454,9 +507,11 @@ export const SKIP = {
   jewelDays: 180,
   /**
    * はじめに配るジュエル（ログインして最初にくらしを作ったときに1度だけ。出どころは「はじめ」）。
-   * 案内（チュートリアル）の時短はこれで行う（0051 決定5）。**数は経済の試算で決める**（仮の値）
+   * 案内（チュートリアル）の時短はこれで行う（0051 決定5）。数は試算で決めた（G-67）: 案内に2つ
+   * （最初の料理・最初のおつかい）、残り3つは自分で押してみる分（おつかい・料理を1回ずつと予備1つ）。
+   * 余りで進む素材は、毎日2回の人の1日の素材の半分より少ない
    */
-  starterJewels: 10,
+  starterJewels: 5,
   /** 投げ銭1回で付くジュエルの上限 */
   jewelPerTip: 50,
   /** ひと月（日本時間の暦の月）に付くジュエルの上限 */
