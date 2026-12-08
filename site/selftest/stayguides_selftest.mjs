@@ -19,6 +19,10 @@
  *     滞在の表を読み込んだとき（`content/stays.ts` の「開く」）に落ちる。印を外せば出る側へ倒れる
  *  c. **［つぎ］の札に、滞在の初日より後に始まる案内が付く**（`guidesForStay`）。［いまここ］は終わった案内を出さない。
  *     本物の表（クロアチア）でも
+ *  d. **ほかに案内を日で選ぶ所も、案内の `from` で切っている**（2026-12-08。足もとがドゥブロヴニクを出していた）。
+ *     足もとの街のガイド（`lib/guideStop.ts`）とカードの「その日に居た所」（`lib/cardDays.ts`）が
+ *     `cutGuides` を呼び、滞在の案内の1本目だけを拾う形（`guides?.find(` / `guides[0]`）を持たない。
+ *     足もとの選びかたそのものは `guidestop_selftest.mjs` が本物の表で1日ずつ当てる
  *
  * ## 対照（先に）
  *
@@ -183,6 +187,17 @@ console.log("\n# c. ［つぎ］の札に、滞在の初日より後に始まる
   );
   /* 対照: 着く日の正午で1本選ぶ前の形（`guideOn`）だと、12/12 の札に付かない */
   check("対照: 着く日の正午で1本選ぶ形では、同じ案内が付かない（直す前の形）", guideOn(real.filter((g) => g.country === "croatia" && g.city === "dubrovnik"), at(cro.from)) === null);
+}
+
+/* ------------------------------- d. ほかに案内を日で選ぶ所も、案内の from で切る */
+console.log("\n# d. ほかに案内を日で選ぶ所も、案内の from で切っている");
+for (const [file, why] of [
+  ["lib/guideStop.ts", "足もとの街のガイド"],
+  ["lib/cardDays.ts", "カードの「その日に居た所」"],
+]) {
+  const src = readFileSync(join(SITE, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+  check(`${why}（${file}）が cutGuides で案内の期間を切っている`, /cutGuides\s*\(/.test(src));
+  check(`${why}（${file}）が、滞在の案内の1本目だけを拾っていない`, !/guides\??\.\s*find\s*\(|guides\??\s*\[\s*0\s*\]/.test(src));
 }
 
 console.log(`\n通った ${OK} / 落ちた ${BAD}`);
