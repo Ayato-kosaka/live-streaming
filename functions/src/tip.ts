@@ -799,7 +799,8 @@ async function onAirNow(): Promise<boolean> {
   try {
     return (await liveChatId(true)) !== null;
   } catch (e) {
-    logger.warn(`tip: live check failed (${e instanceof Error ? e.name : "?"})`);
+    const why = e instanceof Error ? e.name : "?";
+    logger.warn(`tip: live check failed (${why})`);
     return false;
   }
 }
