@@ -28,7 +28,9 @@ import { rememberVisit } from "@/components/today/visit";
 import Icon from "@/components/ui/IconCore";
 import { UI } from "@/content/voice";
 import { posterOf } from "./local";
+import type { FarOut } from "./farLayout";
 import type { PlayEls } from "./PlayLayer";
+import type { Mode } from "./scene";
 
 const PlayLayer = dynamic(() => import("./PlayLayer"), { ssr: false });
 
@@ -70,6 +72,39 @@ export default function GameLive({
   const zoomFn = useRef<((d: 1 | -1) => void) | null>(null);
   const zoomWait = useRef<(1 | -1)[]>([]);
   const press = useRef<{ id: number; x: number; y: number; t: number } | null>(null);
+
+  /*
+   * ---- 0053 の契約（interaction.md 7.0）。段・引きの解・メニューの持ち主はここ ----
+   * 契約の仮: 形と受け渡しだけで、まだ段を替えるボタン（島を歩く・島をながめる）も引きの解も無い。包み C が入れる
+   */
+  /** 段。いつも引きで始め、覚えない（localStorage に置かない）。描き手の切り替えの始めで合わせる */
+  const [mode, setMode] = useState<Mode>("far");
+  /** 寄りへ降ろす遊び場の鍵（眠りで押された・引きの札・描き手の onFarPick）。降りきったら消す */
+  const [pendingAt, setPendingAt] = useState<string | null>(null);
+  /** 引きの解（`farLayout`）。契約の仮: まだ解かない */
+  const [far] = useState<FarOut | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  /** メニューのタイルに新しいもの（時計の赤い点） */
+  const [fresh, setFresh] = useState(false);
+  /** 住人と話している（HUD を隠す） */
+  const [talk, setTalk] = useState(false);
+  /** 案内の行き先（`tutorial.ts` の at）。時計の輪・引きの札の輪に使う */
+  const [guide, setGuide] = useState<string | null>(null);
+  /** 主人公の足元（島をながめるボタンの点）。毎回 React を通さない */
+  const moved = useRef<{ x: number; y: number } | null>(null);
+  const menuSlot = useRef<HTMLDivElement>(null);
+  const watch = useRef<HTMLButtonElement>(null);
+  const onMode = useCallback((m: Mode, phase: "start" | "end") => {
+    if (phase === "start") setMode(m);
+    else if (m === "near") setPendingAt(null);
+  }, []);
+  const onFarPick = useCallback((spot: string) => {
+    setPendingAt(spot);
+    setMode("near");
+  }, []);
+  const onMove = useCallback((x: number, y: number) => {
+    moved.current = { x, y };
+  }, []);
 
   const wake = useCallback(() => setWoke(true), []);
 
@@ -151,6 +186,8 @@ export default function GameLive({
       keys: surface.current!,
       stickBase: stickBase.current!,
       stickKnob: stickKnob.current!,
+      menuSlot: menuSlot.current!,
+      watch: watch.current!,
     });
   }, [woke, els]);
 
@@ -162,6 +199,8 @@ export default function GameLive({
       data-live={live ? "1" : undefined}
       data-poster={poster ?? undefined}
       data-today={cover && phone ? "bar" : undefined}
+      data-view={mode}
+      data-talk={talk ? "1" : undefined}
     >
       <div className="gi-world" ref={host} />
       {/* 止まった1枚と、入口のリンク（`GameIsland.tsx` が焼く） */}
@@ -210,6 +249,29 @@ export default function GameLive({
           <Today place="corner" />
         ))}
 
+      {/*
+        メニュー（時計。interaction.md 3.1）。眠りでも押せる。パネルは遊ぶ層が `.gm-slot` に出す。
+        契約の仮: 形だけ置いて CSS で隠してある（見た目・出し入れは包み C、パネルの中身は包み D）
+      */}
+      <div className="gm" data-open={menuOpen ? "true" : "false"} data-fresh={fresh ? "true" : "false"}>
+        <button
+          type="button"
+          className="gm-watch"
+          ref={watch}
+          aria-expanded={menuOpen}
+          aria-controls="gm-panel"
+          onClick={() => {
+            wake();
+            setMenuOpen((o) => !o);
+          }}
+        >
+          <span className="gm-face" aria-hidden="true" />
+          <span className="gm-cap">{UI.menu}</span>
+          <span className="gm-dot" aria-hidden="true" />
+        </button>
+        <div className="gm-slot" ref={menuSlot} />
+      </div>
+
       {woke && els && (
         <PlayLayer
           island={island}
@@ -220,6 +282,18 @@ export default function GameLive({
           onReady={onReady}
           bindZoom={bindZoom}
           onZoom={onZoom}
+          mode={mode}
+          pendingAt={pendingAt}
+          onMode={onMode}
+          onFarPick={onFarPick}
+          far={far}
+          menuOpen={menuOpen}
+          setMenuOpen={setMenuOpen}
+          onFresh={setFresh}
+          onTalk={setTalk}
+          onMove={onMove}
+          cover={cover}
+          onGuide={setGuide}
         />
       )}
     </div>

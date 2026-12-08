@@ -53,6 +53,7 @@ import { GROUND_RES, paintGround } from "./ground";
 import type { Figure } from "./look";
 import { storeKey } from "./local";
 import { ACROSS, AVATAR_H, FOOT, PHONE_MAX, REACH, REACH_KITCHEN, SPAN_H, WALK_SPEED, makeGeo } from "./layout";
+import type { FarOut } from "./farLayout";
 import type { HouseDef, IslandDef, PosterDef } from "./islands/types";
 
 export { ACROSS, FOOT, SPAN_H };
@@ -88,14 +89,28 @@ export type SceneView = {
   guide: string | null;
 };
 
+/**
+ * カメラの段（0053。引きと寄りの2つだけ。G-82）。持ち主は島の枠（`GameLive.tsx`）で、いつも引きで始める。
+ * 描き手は頼まれた段へ動き、動きの始めと終わりを `onMode` で返す
+ */
+export type Mode = "far" | "near";
+
 export type SceneEvents = {
   onFocus: (spot: string | null) => void;
   onReady: () => void;
   onAction: () => void;
   /** 押した建物・遊び場の前に着いた */
   onArrive: (spot: string) => void;
-  /** 寄せ引きの段が替わった（いまの段・段の数） */
+  /** @deprecated 寄せ引きの段が替わった（いまの段・段の数）。+/− を無くすときに消す（interaction.md 5章） */
   onZoom?: (i: number, n: number) => void;
+  /** 段の切り替えの始めと終わり（`setMode` で頼まれた段。同じ段なら出ない） */
+  onMode: (mode: Mode, phase: "start" | "end") => void;
+  /** 引きで遊びの場所・予定地・ツリーを押した。"kitchen" | "market" | "recipe" | "errand" | "plot:<id>" | "square" */
+  onFarPick: (spot: string) => void;
+  /** 寄りで話せる近さの住人が替わった（居なくなったら null）。引きでは出さない */
+  onFolk: (near: { icon: string } | null) => void;
+  /** 主人公の足元（ワールド単位）。動いたときだけ、4Hz まで（島をながめるボタンの点） */
+  onMove: (x: number, y: number) => void;
 };
 
 /** 島を歩く住人1人。`held` は持たせている料理（決定の記録 0049） */
@@ -129,12 +144,21 @@ export type Scene = {
   walkTo: (spot: string, arrive?: boolean) => void;
   /** 島の枠の中の点を押したのと同じ（描き手が届く前に押された1回を、届いてから渡す） */
   tapAt: (sx: number, sy: number) => void;
-  /** 寄せ引きを1段 */
-  zoomBy: (d: 1 | -1) => void;
-  /** 主人公の足元（ワールド単位）。確かめる道具のため */
-  where: () => { x: number; y: number; zoom: number; look: string | null };
-  /** 確かめる道具だけが使う: その場へ移る・段の外まで引く（島ぜんぶを1枚に撮る） */
-  peek: (x: number, y: number, zoom: number) => void;
+  /** @deprecated 寄せ引きを1段。+/− を無くすときに消す（interaction.md 5章）。呼ぶ側は `zoomBy?.()` で */
+  zoomBy?: (d: 1 | -1) => void;
+  /**
+   * 段を替える（同じ段なら何もしない）。寄りへは `at`（遊び場の鍵）の立つ所へ**移して**（歩かせない）降ろす。
+   * `instant` は動きなし（動きを減らす設定・眠りから起きた直後）
+   */
+  setMode: (mode: Mode, opt?: { at?: string; instant?: boolean }) => void;
+  /** 引きの解（`farLayout`）。引きのカメラはこれに合わせる */
+  setFar: (out: FarOut) => void;
+  /** その住人と話す（止めてこちらを向かせ、カメラを2人のまん中へ）。null で話し終わる */
+  talk: (icon: string | null) => void;
+  /** 主人公の足元（ワールド単位）・段・倍率（px/単位）。確かめる道具のため */
+  where: () => { x: number; y: number; mode: Mode; s: number; look: string | null };
+  /** 確かめる道具だけが使う: その場へ移り、倍率 s（px/単位）で見る（島ぜんぶを1枚に撮る） */
+  peek: (x: number, y: number, s: number) => void;
   /** 最初の1枚の絵（PNG の data URL）。`poster` のときだけ */
   posterPng: () => string | null;
   destroy: () => void;
@@ -964,6 +988,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   function applyView(v: SceneView) {
     view = v;
+    /* 建った予定地で渡れる橋を替える（石の橋。地形の持ち主は `layout.ts`）。0053 の契約で足した口。
+       建つ動き（BUILD_SEC）のあとに開くようにするのは包み B */
+    geo.setOpen(v.built);
     const waits: Promise<unknown>[] = [];
     for (const [id, st] of stoves) {
       const s = v.stoves[id];
@@ -1077,6 +1104,33 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     zi = Math.max(0, Math.min(ZOOMS.length - 1, zi + d));
     cam.goal = ZOOMS[zi];
     ev.onZoom?.(zi, ZOOMS.length);
+  }
+
+  /*
+   * 段（0053。interaction.md 1章）。**契約の仮**: 段を覚えて始めと終わりを返すだけで、カメラはまだ
+   * いまの寄せ引きのまま動かない。引きのカメラ（`setFar` の解）・切り替えの動き・会話のカメラは包み B が入れる
+   */
+  let mode: Mode = "far";
+  let far: FarOut | null = null;
+  let talking: string | null = null;
+  function setMode(m: Mode, opt?: { at?: string; instant?: boolean }) {
+    if (m === mode) return;
+    mode = m;
+    void opt;
+    ev.onMode(m, "start");
+    ev.onMode(m, "end");
+  }
+  /** 島をながめるボタンの点へ、動いたときだけ 4Hz まで知らせる */
+  let moveAt = 0;
+  let movedX = NaN;
+  let movedY = NaN;
+  function tellMove(now: number) {
+    if (now - moveAt < 250) return;
+    moveAt = now;
+    if (me.x === movedX && me.y === movedY) return;
+    movedX = me.x;
+    movedY = me.y;
+    ev.onMove(me.x, me.y);
   }
 
   /* ------------------------------------------------------------ 指・マウス・キー */
@@ -1700,6 +1754,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       stepNpc(dt);
       stepFocus();
       stepBuild(dt, t);
+      tellMove(now);
     } else {
       stepMe(0);
     }
@@ -1839,8 +1894,15 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     walkTo,
     tapAt,
     zoomBy,
-    where: () => ({ x: me.x, y: me.y, zoom: cam.zoom, look: lookSrc }),
-    peek(x, y, zoom) {
+    setMode,
+    setFar(out) {
+      far = out;
+    },
+    talk(icon) {
+      talking = icon;
+    },
+    where: () => ({ x: me.x, y: me.y, mode, s: cam.scale, look: lookSrc }),
+    peek(x, y, s) {
       me.x = x;
       me.y = y;
       me.target = null;
@@ -1848,7 +1910,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       me.arrive = null;
       cam.x = x;
       cam.y = y;
-      cam.zoom = cam.goal = zoom;
+      /* 倍率は px/単位で受け、いまの段の数（寄せ引き）に直す */
+      cam.zoom = cam.goal = s / baseScale();
     },
     posterPng: () => posterUrl,
     destroy() {

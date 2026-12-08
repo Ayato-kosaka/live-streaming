@@ -41,7 +41,8 @@ import { mockFlagOf } from "./local";
 import { ART, sceneDish } from "./art";
 import { figureOf, lookKey, type Look } from "./look";
 import { makeGeo } from "./layout";
-import { FOLK_MAX, createScene, type Scene, type SceneView } from "./scene";
+import { FOLK_MAX, createScene, type Mode, type Scene, type SceneView } from "./scene";
+import type { FarOut } from "./farLayout";
 import { markSeen, readSeen, stepOf } from "./tutorial";
 import { WHY, listingWord } from "./words";
 import { Sheet, Coin, Jewel, type Play, type SheetId } from "./ui";
@@ -79,6 +80,10 @@ export type PlayEls = {
   keys: HTMLElement;
   stickBase: HTMLElement;
   stickKnob: HTMLElement;
+  /** メニューのパネルを portal する所（`.gm-slot`。時計は島の枠が出し、パネルはここが出す。interaction.md 3.1） */
+  menuSlot: HTMLElement;
+  /** メニューの時計（`.gm-watch`）。パネルを閉じたら焦点をここへ戻す */
+  watch: HTMLElement;
 };
 
 export type PlayProps = {
@@ -92,12 +97,65 @@ export type PlayProps = {
   /** 最初の1枚を作るとき（`tools/sprites/gameposter.mjs`） */
   poster?: "phone" | "wide" | null;
   onReady: () => void;
-  /** 寄せ引きのボタンを、描き手につなぐ */
-  bindZoom: (fn: ((d: 1 | -1) => void) | null) => void;
-  onZoom: (i: number, n: number) => void;
+  /** @deprecated 寄せ引きのボタンを、描き手につなぐ。+/− を無くすときに消す（interaction.md 5章） */
+  bindZoom?: (fn: ((d: 1 | -1) => void) | null) => void;
+  /** @deprecated 寄せ引きの段が替わった。+/− を無くすときに消す */
+  onZoom?: (i: number, n: number) => void;
+
+  /* ---- 0053 の契約（interaction.md 7.0）。持ち主は島の枠（GameLive）、ここは描き手と板へ渡す ---- */
+  /** 島の枠が持つ段（いつも引きで始める）。描き手の `setMode` へ渡す */
+  mode: Mode;
+  /** 寄りへ降ろす遊び場の鍵（眠りで押された・引きの札・描き手の `onFarPick`）。描き手が起きたら、ここへ降ろす */
+  pendingAt: string | null;
+  /** 描き手の段の切り替えの始めと終わり（島の枠が段と HUD を合わせる） */
+  onMode: (m: Mode, phase: "start" | "end") => void;
+  /** 引きで遊びの場所・予定地・ツリーを押した（島の枠が寄りにして `pendingAt` を持つ） */
+  onFarPick: (spot: string) => void;
+  /** 引きの解（島の枠が解く）。描き手の `setFar` と確かめる道具へ。解く前は null */
+  far: FarOut | null;
+  /** メニューのパネルが開いているか（時計は島の枠。開け閉めの持ち主も島の枠） */
+  menuOpen: boolean;
+  setMenuOpen: (o: boolean) => void;
+  /** どれかのタイルに新しいものがある（時計の赤い点 `data-fresh`） */
+  onFresh: (f: boolean) => void;
+  /** 住人と話している（枠の `data-talk`。HUD を隠す） */
+  onTalk: (open: boolean) => void;
+  /** 主人公の足元（ワールド単位。島をながめるボタンの点） */
+  onMove: (x: number, y: number) => void;
+  /** 表紙か（メニューの中の「今日の島」と一言は表紙だけ）。契約で足した口 */
+  cover: boolean;
+  /**
+   * 案内の行き先（`tutorial.ts` の `at`。"menu:*" も含む。案内が無ければ null）。
+   * 島の枠が時計の輪と引きの札の輪（ふちの札）に使う。契約で足した口
+   */
+  onGuide: (at: string | null) => void;
 };
 
-export default function PlayLayer({ island: islandKey, els, folk, firstTap, poster, onReady, bindZoom, onZoom }: PlayProps) {
+/**
+ * 確かめる道具の口（`window.__gameScene`。モックサーバーのときだけ出す）。包み B・C・D の検査が同じ形で読む
+ * （interaction.md 5章: 寄せ引きの段の代わりに `peek(x, y, s)`・`mode`・`talk`・`far`）
+ */
+export type GameSceneHook = {
+  where: () => ReturnType<Scene["where"]> | null;
+  walkTo: (id: string, arrive?: boolean) => void;
+  tapAt: (x: number, y: number) => void;
+  /** その場へ移り、倍率 s（px/単位）で見る */
+  peek: (x: number, y: number, s: number) => void;
+  /** 段を替える（描き手の `setMode`。島の枠は `onMode` で合わせる） */
+  mode: (m: Mode, at?: string) => void;
+  talk: (icon: string | null) => void;
+  /** いま描き手に渡している引きの解 */
+  far: () => FarOut | null;
+  look: () => string | null;
+  reload: () => Promise<boolean>;
+  build: (ids: string[]) => void;
+  spots: () => { id: string; x: number; y: number }[];
+  /** @deprecated +/− を無くすときに消す */
+  zoomBy?: (d: 1 | -1) => void;
+};
+
+export default function PlayLayer(props: PlayProps) {
+  const { island: islandKey, els, folk, firstTap, poster, onReady, bindZoom, onZoom, mode, pendingAt, far } = props;
   const def = gameIslandOf(islandKey)!;
   const geo = useMemo(() => makeGeo(def), [def]);
   const auth = useAuth();
@@ -373,6 +431,9 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
   readyRef.current = onReady;
   const zoomRef = useRef(onZoom);
   zoomRef.current = onZoom;
+  /* 描き手は1回だけ作るので、島の枠へ返す口はいちばん新しいものを持つ */
+  const up = useRef(props);
+  up.current = props;
 
   /* 今日の顔ぶれ（日替わり。人数は描き手の上限まで） */
   const roster = useMemo(() => rosterOf(folk.filter((f) => f.icon), FOLK_MAX, jstDay(new Date())), [folk]);
@@ -396,7 +457,12 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
         },
         onAction: () => runAction.current(),
         onArrive: (id) => arrive.current(id),
-        onZoom: (i, n) => zoomRef.current(i, n),
+        onZoom: (i, n) => zoomRef.current?.(i, n),
+        onMode: (m, phase) => up.current.onMode(m, phase),
+        onFarPick: (spot) => up.current.onFarPick(spot),
+        /* 契約の仮: 話す相手はまだ使わない（包み D が決めるボタンと会話の板につなぐ） */
+        onFolk: () => {},
+        onMove: (x, y) => up.current.onMove(x, y),
       },
     })
       .then((s) => {
@@ -404,7 +470,7 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
         else {
           made = s;
           scene.current = s;
-          bindZoom((d) => s.zoomBy(d));
+          bindZoom?.((d) => s.zoomBy?.(d));
           setTick((n) => n + 1);
         }
       })
@@ -413,7 +479,7 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
       });
     return () => {
       dead = true;
-      bindZoom(null);
+      bindZoom?.(null);
       made?.destroy();
       scene.current = null;
     };
@@ -440,19 +506,24 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
 
   const lookRef = useRef(lookId);
   lookRef.current = lookId;
+  const farRef = useRef(far);
+  farRef.current = far;
   /* 見本の口のときだけ、確かめる道具に主人公の居場所と読み直しを渡す（本物の口では出さない） */
   useEffect(() => {
     if (mockFlag === null) return;
-    const w = window as unknown as { __gameScene?: unknown };
+    const w = window as unknown as { __gameScene?: GameSceneHook };
     w.__gameScene = {
       where: () => scene.current?.where() ?? null,
-      walkTo: (id: string, arrive?: boolean) => scene.current?.walkTo(id, arrive),
-      tapAt: (x: number, y: number) => scene.current?.tapAt(x, y),
-      zoomBy: (d: 1 | -1) => scene.current?.zoomBy(d),
-      peek: (x: number, y: number, zoom: number) => scene.current?.peek(x, y, zoom),
+      walkTo: (id, arrive) => scene.current?.walkTo(id, arrive),
+      tapAt: (x, y) => scene.current?.tapAt(x, y),
+      zoomBy: (d) => scene.current?.zoomBy?.(d),
+      peek: (x, y, s) => scene.current?.peek(x, y, s),
+      mode: (m, at) => scene.current?.setMode(m, at ? { at } : undefined),
+      talk: (icon) => scene.current?.talk(icon),
+      far: () => farRef.current,
       look: () => lookRef.current,
       reload: () => loadMe(),
-      build: (ids: string[]) => setForceBuilt(ids),
+      build: (ids) => setForceBuilt(ids),
       spots: () => geo.spots.map((s) => ({ id: s.id, x: s.x, y: s.y })),
     };
     return () => {
@@ -485,6 +556,22 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
   useEffect(() => {
     scene.current?.setPaused(!!sheet);
   }, [sheet, tick]);
+  /*
+   * 段（0053）。島の枠が持つ段を描き手へ渡す（描き手は同じ段なら何もしない）。
+   * 眠りで押された遊び場（pendingAt）へは、描けてからここで降ろす
+   */
+  useEffect(() => {
+    if (!ready) return;
+    scene.current?.setMode(mode, pendingAt ? { at: pendingAt } : undefined);
+  }, [ready, mode, pendingAt]);
+  useEffect(() => {
+    if (far) scene.current?.setFar(far);
+  }, [far, tick]);
+  /* 案内の行き先を島の枠へ（時計の輪・引きの札の輪） */
+  const guideAt = step?.at ?? null;
+  useEffect(() => {
+    up.current.onGuide(guideAt);
+  }, [guideAt]);
   useEffect(() => {
     if (look) scene.current?.setLook(figureOf(look));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 姿が替わったときだけ置き直す
