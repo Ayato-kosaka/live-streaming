@@ -18,6 +18,7 @@ import { AYATO_ASPECT } from "@/lib/ayatoArt";
 import AyatoSprite, { ayatoFlip, ayatoTurn, newAyatoTurn, setAyatoDir, setAyatoWalking } from "@/components/isle/AyatoSprite";
 import { useResidentShow } from "@/lib/liveStats";
 import Icon from "@/components/ui/IconCore";
+import { walkKey } from "@/components/isle/walkKeys";
 import HereFolks from "./HereFolks";
 import { here } from "@/lib/here";
 import { stayHere } from "@/lib/leadPlan";
@@ -1431,10 +1432,11 @@ export default function IslandStage({ residents = [] }: { residents?: Resident[]
     };
   }, [camWant, villagers]);
 
+  /* キーボード。**ページを読む人のキーは取らない**（`components/isle/walkKeys.ts`） */
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "w", "a", "s", "d"].includes(k)) {
+      const k = walkKey(e, hostRef.current);
+      if (k) {
         keys.current[k] = true;
         dismissHint();
         e.preventDefault();
@@ -1513,6 +1515,8 @@ export default function IslandStage({ residents = [] }: { residents?: Resident[]
       return;
     }
     if ((e.target as HTMLElement).closest("[data-ui]")) return;
+    /* 島を押したら、矢印キーは島が受ける（押すまではページが動く） */
+    hostRef.current?.focus({ preventScroll: true });
     // 島を触ったら、行き先の一覧は引っ込める。島を見に来た指の邪魔をしない
     setBarOpen(false);
     const host = hostRef.current!;
@@ -1588,6 +1592,7 @@ export default function IslandStage({ residents = [] }: { residents?: Resident[]
       data-cam={follow ? "close" : "wide"}
       data-mode={mode}
       ref={hostRef}
+      tabIndex={-1}
       onClick={onStageClick}
     >
       <svg

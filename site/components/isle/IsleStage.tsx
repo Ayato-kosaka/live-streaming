@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { rng } from "@/components/island/geometry";
 import { Sprite, spriteWidth } from "@/components/island/Sprite";
 import Icon from "@/components/ui/IconCore";
+import { walkKey } from "./walkKeys";
 import { hasVoice, linesOf } from "@/content/chatter";
 import { UI } from "@/content/voice";
 import { charPlace } from "@/content/characterBox";
@@ -1148,11 +1149,11 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
     };
   }, [camWant, folk, ground, spanOf, world]);
 
-  /* --- キーボード --- */
+  /* --- キーボード。**ページを読む人のキーは取らない**（`walkKeys.ts`） --- */
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "w", "a", "s", "d"].includes(k)) {
+      const k = walkKey(e, hostRef.current);
+      if (k) {
         keys.current[k] = true;
         dismissHint();
         /* キーで歩き出した＝自分で行き先を変えた。留めは解く（上の `dock`） */
@@ -1223,6 +1224,8 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
     }
     if ((e.target as HTMLElement).closest("[data-ui]")) return;
     const host = hostRef.current!;
+    /* 島を押したら、矢印キーは島が受ける（押すまではページが動く。`walkKeys.ts`） */
+    host.focus({ preventScroll: true });
     const r = host.getBoundingClientRect();
     const cam = camRef.current;
     const vbW = cam.span;
@@ -1325,6 +1328,7 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
          引きで道具の名前を戻せる。表紙は同じ隅に看板がいて戻せない。 */
       data-cover={cover ? "" : undefined}
       ref={hostRef}
+      tabIndex={-1}
       onClick={onStageClick}
     >
       <svg
