@@ -145,6 +145,14 @@ const CITY_Q: Record<string, Line> = {
         "ロクルム lokrum ストン ston モスタル mostar ゲーム・オブ・スローンズ ブロデット brudet ロザタ rožata ユーロ euro アドリア海",
     ),
   },
+  /* 2026-12-08 に公開した行く前の街。国の面はまだ無い。探し言葉は面に在る語だけ */
+  "croatia/split": {
+    note: "どんな街か・やりたいこと8選・見どころ・食べもの・買いもの・ことば",
+    q: q(
+      "クロアチア croatia スプリト split ディオクレティアヌス宮殿 diocletian ペリスチル peristil 鐘楼 マリヤン marjan " +
+        "サロナ salona クリス klis トロギル trogir クルカ krka フヴァル hvar アドベント advent ブロデット brudet パシュティツァダ ユーロ euro アドリア海",
+    ),
+  },
   /* 2026-12-05 に公開した行った街。探し言葉は面に在る語だけ */
   "turkey/istanbul": {
     note: "どんな街か・やりたいこと8選・見どころ・食べもの・買いもの。行った人の話つき",

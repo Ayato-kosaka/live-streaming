@@ -159,6 +159,8 @@ export const BULGARIA_GROUP = "ブルガリアの旅";
 export const ROMANIA_GROUP = "ルーマニアの旅";
 /** セルビアの宛先を束ねる見出し（2026-12-02）。**時制を入れない**（上の北マケドニアと同じ理由） */
 export const SERBIA_GROUP = "セルビアの旅";
+/** クロアチアの宛先を束ねる見出し（2026-12-08）。**時制を入れない**（上の北マケドニアと同じ理由） */
+export const CROATIA_GROUP = "クロアチアの旅";
 
 /**
  * 企画あての札を束ねる見出し。**日で行き先が変わるのは、この2つだけ。**
@@ -195,6 +197,20 @@ export const OTHER_GROUP = "そのほか";
  * 次も同じものがある。
  */
 const THEME_ROWS: Omit<Theme, "href">[] = [
+  {
+    /* スプリト（2026-12-12 から）。**いちばん上に置く**——いま注文を受け付けている先が先頭、という決まり（下の注）。
+       **`id` は変えない**——付箋の宛先として Firestore に `croatia` で入る。国の slug と同じ字にした
+       （ブカレストの `romania` と同じ持ち方。街が増えても国あての1枚で受ける）。
+       前の国 `serbia` の `closesOn` は、別の PR（表紙の担当）で入れる */
+    id: "croatia",
+    name: "スプリトでこれやって",
+    group: CROATIA_GROUP,
+    country: "croatia",
+    city: "split",
+    /* **時制を1文字も書かない**（`docs/island-standards.md` 16章）。決まっている2つ（街と、紙に載せた見どころ）を置く */
+    lead: "スプリトでやってほしいこと。紙に載っていないお店や道でも。",
+    placeholder: "例）宮殿の中の細い道で、いちばん古い石の壁にさわってほしい",
+  },
   {
     /* ベオグラード（2026-12-05 から）。**いちばん上に置く**——いま注文を受け付けている先が先頭、という決まり（下の注）。
        **`id` は変えない**——付箋の宛先として Firestore に `serbia` で入る（ルーマニアの `romania` と同じ持ち方） */
@@ -738,6 +754,7 @@ export type Shelf = { group: string; themes: Theme[] };
  */
 const ORDER = [
   // **いま注文を受け付けている先が先頭**（`THEMES` の並びと同じ考え）
+  CROATIA_GROUP,
   SERBIA_GROUP,
   ROMANIA_GROUP,
   BULGARIA_GROUP,
