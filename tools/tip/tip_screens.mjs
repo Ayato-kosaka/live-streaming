@@ -1302,8 +1302,8 @@ async function wear(browser, base, v) {
     await page.waitForTimeout(700);
 
     /* ① 閉じている */
-    /* キャラクターがもう居る人には、希望の欄を出さない（決定の記録 0049） */
-    await seeState(page, t, "wear-closed", { now: "金額", done: 1, has: ["として届ける", "着せ替える"], hasNot: ["キャラクターの希望"] });
+    /* キャラクターがもう居る人には、希望の欄を出さない（決定の記録 0049。安心の案内にも「キャラクターの希望」の字はあるので、欄の題で見る） */
+    await seeState(page, t, "wear-closed", { now: "金額", done: 1, has: ["として届ける", "着せ替える"], hasNot: ["キャラクターの希望（なくてもOK）"] });
     const row = await page.evaluate(() => {
       const who = document.querySelector(".tip-who > span");
       const go = document.querySelector("button.tip-wear-go");
