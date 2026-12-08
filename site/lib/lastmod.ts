@@ -5,9 +5,11 @@ import { streamsOfCity } from "@/content/cityStreams";
 import type { Country } from "@/content/countries";
 import { legendDays } from "@/content/legendDays";
 import { LEGENDS, type Legend } from "@/content/legends";
+import { NORDIC_LOG } from "@/content/nordic";
 import { RECIPES, type Recipe } from "@/content/recipes";
 import type { StreamType } from "@/content/streamTypes";
 import { UPDATES } from "@/content/updates";
+import { shortsOfDay } from "@/components/nordic/shorts";
 
 /**
  * **その面の中身が、最後に増えた日**（sitemap の `<lastmod>`）。
@@ -31,7 +33,9 @@ import { UPDATES } from "@/content/updates";
  * | `/legends/<企画>` | 見どころの回・期間のおわり（`range`）・その期間の配信ぜんぶ（`legendDays`） |
  * | `/months/<月>` | 月末配信の日（`final`）と、その月の配信（`streams[].d`） |
  * | `/streams/<型>` | 見本の回（`samples[].date`） |
- * | `/map/<国>` | その国の街の配信（`cityStreams`）と、出来事（`highlights[].date`） |
+ * | `/travel/<国>`（歩き終わった国） | その国の街の配信（`cityStreams`）と、出来事（`highlights[].date`） |
+ * | `/travel/<国>`（いま歩いている国） | 国の名前の欄に焼かれた、その滞在の配信（`cityStreams`。面の `walkingRecord` と同じ） |
+ * | `/island/nordic/day/<n>` | その日の日誌の日（`NORDIC_LOG`）と、その日のショートを出した日（`content/shorts.ts`） |
  * | `/island/<章>/streams` | その章の配信（`chapterStreams`） |
  * | `/kitchen` `/apps` `/legends` `/months` | 上の、並んでいる全部のうちいちばん新しい日 |
  *
@@ -40,7 +44,7 @@ import { UPDATES } from "@/content/updates";
  *
  * ## 付けない面
  *
- * 表紙・`/about`・`/now`・`/board`・`/friends`・旅の面（`/nordic/*` `/bulgaria` …）・章の島
+ * 表紙・`/about`・`/now`・`/board`・`/friends`・旅の案内（`/island/nordic/guide` …）・章の島
  * （`/island/<章>`）・`/atlas`・`/map`・`/streams`・`/all`・`/goods*`・`/cards`・`/privacy`。
  * **中身がいつ変わったかを、データが持っていない。** 旅の面の日付は「その日のこと」で
  * あって「その日に書いた」ではないし、表紙の直近の配信は画面が出てから取りにいく。
@@ -125,4 +129,16 @@ export const LASTMOD = {
       ...c.highlights.map((h) => h.date),
     ]),
   chapterStreams: (slug: string) => newest((CHAPTER_STREAMS[slug] ?? []).map((s) => s[0])),
+  /**
+   * いま歩いている国（`content/travel.ts` の `GUIDE_ONLY`。国の記録 `Country` をまだ持たない）。
+   * 前は索引がここを引かず（`country` が無いので `undefined`）、面の名札だけが自分で配信の日を数えていた——
+   * `/travel/romania` `/travel/serbia` の `<lastmod>` が無かった（2026-12-08）。面（`app/travel/record.tsx` の
+   * `walkingRecord`）も索引（`lib/pages.ts`）も、この1つを読む
+   */
+  walking: (slug: string, name: string) => newest(streamsOfCity(slug, name).map((v) => v.date)),
+  /**
+   * 北欧の日の面（`/island/nordic/day/<n>`）。並んでいる記録は、その日の日誌（日付は面に見えている）と、
+   * その日のショート（出した日。たいてい翌日）。予定の字（旅程表）は日付を持たないので数えない（2026-12-08）
+   */
+  nordicDay: (dayId: string) => newest([NORDIC_LOG[dayId]?.date, ...shortsOfDay(dayId).map((s) => s.date)]),
 };

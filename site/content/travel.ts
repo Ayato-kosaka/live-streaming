@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { crumbOf } from "@/components/island/layout";
-import { share, type ShareKey } from "@/lib/share";
+import { cardImage, share, type ShareKey } from "@/lib/share";
 import { AHEAD_COUNTRIES, COUNTRIES, type Country } from "./countries";
 import { TRAVEL, travelHref } from "./travelPath";
 import { CITIES } from "./cities";
@@ -463,4 +463,12 @@ export function travelArticleShare(
   }
   const robots = a.draft ? (o.robots ?? { index: false as const, follow: true }) : undefined;
   return share({ key: p.card, title: o.title, description: o.description, path: a.href, ...(robots ? { robots } : {}) });
+}
+
+/**
+ * 記事の名札の絵（`Article.image`）。表紙の写真が在ればそれ、無ければ**貼られたときの顔と同じ1枚**
+ * （`travelArticleShare` と同じ国の札）。空港・宿・物価のような写真の無い記事でも、名札から絵が欠けない（2026-12-08）
+ */
+export function travelArticleImage(country: string, cover: { src: string } | null | undefined): string {
+  return cover?.src ?? cardImage(travelPage(country).card);
 }

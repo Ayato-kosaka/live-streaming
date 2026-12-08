@@ -229,9 +229,13 @@ export function articleLd(o: {
   dateModified?: string;
   /**
    * 記事の絵。**並べて渡せる**——Google の Article の手引きは 16:9・4:3・1:1 の3枚（横 1200px 以上）を勧めている。
-   * 街のガイドは字の無い表紙を3つの比に切って渡す（`content/guidebook/manifest.ts` の `ld`。#332）
+   * 街のガイドは字の無い表紙を3つの比に切って渡す（`content/guidebook/manifest.ts` の `ld`。#332）。
+   *
+   * **省けない**（2026-12-08）。前は省けて、国の面28・記事7・北欧の日10の 45面が絵の無い名札を出していた
+   * （Google の推奨欄。記事の絵が検索結果の顔になる）。写真の無い面は、貼られたときの顔と同じ1枚
+   * （`lib/share.ts` の `cardImage`）を渡す。見張りは `python/seo_audit.py` の `article-no-image=0`
    */
-  image?: string | string[];
+  image: string | string[];
 }): Ld {
   const person = personLd();
   const org = { "@type": "Organization", "@id": ID.org, name: SITE.name, url: abs("/"), founder: person };
@@ -245,7 +249,7 @@ export function articleLd(o: {
     datePublished: o.datePublished,
     ...(o.dateModified ? { dateModified: o.dateModified } : {}),
     /* 借りた写真（Wikimedia）は道が丸ごと外の URL。島の道だけ島の頭を付ける */
-    ...(o.image?.length ? { image: [o.image].flat().map(absAny) } : {}),
+    image: [o.image].flat().map(absAny),
     author: org,
     publisher: org,
     about: person,

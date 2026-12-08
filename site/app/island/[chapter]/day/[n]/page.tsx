@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { share } from "@/lib/share";
+import { cardImage, share } from "@/lib/share";
+import { LASTMOD } from "@/lib/lastmod";
 import { lead, ymd } from "@/lib/seoText";
 import { JsonLd, articleLd } from "@/lib/jsonld";
 import { notFound } from "next/navigation";
@@ -556,7 +557,8 @@ export default async function NordicDayPage({ params }: { params: Promise<{ chap
 
   return (
     <PageShell crumbs={crumbsOf(dayHref(day))}>
-      {/* その日の記録の名札（#1262）。日付は面の頭に見えているその日 */}
+      {/* その日の記録の名札（#1262）。日付は面の頭に見えているその日。更新日は日誌とショートの日（索引の `<lastmod>` と同じ1つ）。
+          絵は貼られたときの顔と同じ1枚（`nordic` の札）——段の写真は幅 250 で、記事の絵には小さい（2026-12-08） */}
       {day.date && (
         <JsonLd
           data={articleLd({
@@ -564,6 +566,8 @@ export default async function NordicDayPage({ params }: { params: Promise<{ chap
             headline: dayName(day),
             description: day.lead ?? `${dayName(day)}の記録`,
             datePublished: day.date,
+            dateModified: LASTMOD.nordicDay(day.id),
+            image: cardImage("nordic"),
           })}
         />
       )}
