@@ -7,6 +7,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { rng } from "@/components/island/geometry";
 import { Sprite, spriteWidth } from "@/components/island/Sprite";
 import Icon from "@/components/ui/IconCore";
+import PlayDoor, { PLAY_EVENT } from "@/components/game/PlayDoor";
+import { walkKey } from "./walkKeys";
 import { hasVoice, linesOf } from "@/content/chatter";
 import { UI } from "@/content/voice";
 import { charPlace } from "@/content/characterBox";
@@ -445,7 +447,8 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
      どちらも読めなかった。**札のほうを下へ逃がす**（矢が建物の方向を指す）。 */
   useEffect(() => {
     /** 島の上に載っていて、避ける相手になるもの */
-    const UI = ".isle-view, .isle-atlas, .isle-sign, .isle-hint, .today";
+    /* 「あそぶ」（`.isle-play`）も入れる。指を取る板なので、下に建物の当たりを残さない */
+    const UI = ".isle-view, .isle-atlas, .isle-play, .isle-sign, .isle-hint, .today";
     let ro: ResizeObserver | null = null;
     const measure = () => {
       const host = hostRef.current;
@@ -491,6 +494,10 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
            （同じ要素をもう一度渡しても増えない）。 */
         ro?.observe(el);
       }
+      /* 「あそぶ」はログインが分かってから出るので、2.6秒の測り直しにも間に合わないことがある。
+         出ると隅の道具の入れ物の寸法が変わる（`chain.css` の `.isle:has(.isle-play)`）ので、入れ物を見張る */
+      const tools = host.querySelector(".isle-tools");
+      if (tools) ro?.observe(tools);
       /* 看板は絵と一言で1かたまり。**絵だけを避けると、札が一言の上に乗る** */
       if (cover) {
         const hero = host.parentElement;
@@ -1125,7 +1132,8 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
     let alive = false;
     let onScreen = true;
     const run = () => {
-      if (alive || document.hidden || !onScreen) return;
+      /* 遊ぶ層が開いているあいだは、下の島は見えないので回さない（`components/game/PlayDoor.tsx`） */
+      if (alive || document.hidden || !onScreen || document.documentElement.dataset.play !== undefined) return;
       alive = true;
       last = performance.now();
       hostRef.current?.classList.remove("is-away");
@@ -1143,21 +1151,23 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
       else stop();
     }, { rootMargin: "80px" });
     if (hostRef.current) io.observe(hostRef.current);
-    const vis = () => (document.hidden ? stop() : run());
+    const vis = () => (document.hidden || document.documentElement.dataset.play !== undefined ? stop() : run());
     document.addEventListener("visibilitychange", vis);
+    window.addEventListener(PLAY_EVENT, vis);
     run();
     return () => {
       stop();
       io.disconnect();
       document.removeEventListener("visibilitychange", vis);
+      window.removeEventListener(PLAY_EVENT, vis);
     };
   }, [camWant, folk, ground, spanOf, world]);
 
-  /* --- キーボード --- */
+  /* --- キーボード。**ページを読む人のキーは取らない**（`walkKeys.ts`） --- */
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "w", "a", "s", "d"].includes(k)) {
+      const k = walkKey(e, hostRef.current);
+      if (k) {
         keys.current[k] = true;
         dismissHint();
         /* キーで歩き出した＝自分で行き先を変えた。留めは解く（上の `dock`） */
@@ -1228,6 +1238,8 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
     }
     if ((e.target as HTMLElement).closest("[data-ui]")) return;
     const host = hostRef.current!;
+    /* 島を押したら、矢印キーは島が受ける（押すまではページが動く。`walkKeys.ts`） */
+    host.focus({ preventScroll: true });
     const r = host.getBoundingClientRect();
     const cam = camRef.current;
     const vbW = cam.span;
@@ -1330,6 +1342,7 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
          引きで道具の名前を戻せる。表紙は同じ隅に看板がいて戻せない。 */
       data-cover={cover ? "" : undefined}
       ref={hostRef}
+      tabIndex={-1}
       onClick={onStageClick}
     >
       <svg
@@ -1633,6 +1646,9 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
           <Icon name="map" size={15} />
           <span className="tool-label">{UI.atlas}</span>
         </Link>
+
+        {/* 島のくらし（遊ぶ層）の入口。表紙の島にだけ置く（G-80）。公開の前は運営と `?play=1` だけに見える */}
+        {cover && <PlayDoor />}
       </div>
 
       {hint && <p className="isle-hint">押したところまで歩いていくよ。建物に近づくと、中が見られる</p>}

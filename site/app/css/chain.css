@@ -1811,6 +1811,80 @@
 .isle-view:focus-visible,
 .isle-atlas:focus-visible { outline: 3px solid #fffdf6; outline-offset: 2px; }
 
+/* 島のくらし（遊ぶ層）の入口（`components/game/PlayDoor.tsx`）。
+   **ほかの道具は島を見わたすためのもの、これは遊びに入る扉。** 同じ板の形のまま、
+   色だけ金に変えて分ける。字は焦げ茶（金の上で 7:1）。スマホでも名前は隠さない——
+   丸だけにすると、何の扉かが押すまで分からない。 */
+.isle-play {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 0 16px 0 13px;
+  border: 2.5px solid var(--frame-dark);
+  border-radius: 999px;
+  background: linear-gradient(#ffe08a 0 46%, var(--gold));
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-deep), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.isle-play:active {
+  transform: translateY(4px);
+  box-shadow: 0 0 0 var(--frame-deep), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+.isle-play:focus-visible { outline: 3px solid #fffdf6; outline-offset: 2px; }
+/* 「始める」の三角。字の前に1つ */
+.isle-play-dot {
+  width: 0;
+  height: 0;
+  border-left: 11px solid var(--accent-deep);
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+}
+/* **スマホでは右下（「今日の島」の板の上）へ降ろす。左上の列には並べない。**
+   左上の列に3つ目として置くと 12〜217px になり、引きで出る看板（164〜378px・
+   実測 390px）に 53px 重なった。看板の幅を削ると看板が読めない。
+   右下なら寄りでも引きでも同じ場所で、親指もいちばん届く。
+   入れ物（`.isle-tools`）を島の下まで伸ばして、扉をその右下の角に留める。
+   入れ物は指を取らないので（上の `pointer-events: none`）、伸ばしても島は押せる。
+   下ふちの 76px は、歩きかたの案内（`.isle-hint`）と同じ段（「今日の島」の板の上）。
+   案内は同じ段の左にいるので、扉の幅（約 94px）と両脇のすき間ぶん（38px）を空けて止める。 */
+@media (max-width: 639px) {
+  .isle:has(.isle-play) .isle-tools {
+    right: 12px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  .isle-play {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+  }
+  .isle:has(.isle-play) .isle-hint {
+    max-width: min(70vw, 340px, calc(100% - 132px));
+  }
+}
+/* 遊ぶ層の束が届くまでの海（`PlayDoor.tsx` の待ち）。届いたら遊ぶ層の「渡っています」がそのまま続く */
+.isle-play-wait {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 45%, #6fd0dc, #3aa8c8 70%);
+  color: #fffdf6;
+  font-size: 16px;
+  font-weight: 900;
+}
+/* 島を押すと、矢印キーを島が受けるために焦点が島へ移る（`components/isle/walkKeys.ts`）。
+   押したところに枠を出さない */
+.isle:focus,
+.stage:focus { outline: none; }
+
 /* スマホの寄りでは絵だけにする（いまの島と同じ）。
    島に降りた1画面目で、島より先に道具の名前を読ませない。
    引きでは名前を戻す——島が小さく収まっていて、隅は海が空いている。 */
@@ -1918,6 +1992,11 @@
   .isle-hint {
     top: auto;
     bottom: calc(132px + env(safe-area-inset-bottom));
+  }
+  /* 「あそぶ」（`.isle-play`）が出ている島は道具が3段（48×3＋8×2＝160px、下から 16px）。
+     上端 176px ＋12px。出ていない島（公開の前の、ふつうの人）は2段のまま */
+  .isle:has(.isle-play) .isle-hint {
+    bottom: calc(188px + env(safe-area-inset-bottom));
   }
 }
 

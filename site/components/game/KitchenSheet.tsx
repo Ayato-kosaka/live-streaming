@@ -1,0 +1,171 @@
+"use client";
+
+/**
+ * **かまどの広場。** 8口を1枚に並べ、開いた口ごとに「作る・待つ・受け取る」。
+ * 開いていない口は、島のみんなであと何皿で開くかだけを出す（G-36: 開きは島で共有）。
+ *
+ * 何を作るかを選ぶと、口に送るのは「どの口で・どの料理を」だけ。
+ * 材料が減る・できあがる時刻は口が決める（G-90）。ここは答えの `me` を映すだけ。
+ */
+
+import { useState } from "react";
+import { GAME_RECIPES, STOVES, cookMinutes, dishKey, findRecipe, materialKey, metricCount, type MaterialId } from "@/content/game";
+import { ART, MATERIAL_ART, artUrl } from "./art";
+import Skip from "./Skip";
+import { Bar, Go, Pic, Sheet, useClock, type Play } from "./ui";
+import { dishImg, dishName, leftWord, materialName, minutesWord } from "./words";
+
+/** 料理1品に要るものと、いま持っている数 */
+export function Needs({ p, slug }: { p: Play; slug: string }) {
+  const r = findRecipe(slug);
+  if (!r) return null;
+  const rows: { key: string; img: string; name: string; need: number }[] = [
+    ...Object.entries(r.uses).map(([m, n]) => ({
+      key: materialKey(m as MaterialId),
+      img: artUrl(MATERIAL_ART[m as MaterialId]),
+      name: materialName(m as MaterialId),
+      need: n ?? 0,
+    })),
+    ...Object.entries(r.dishes ?? {}).map(([d, n]) => ({ key: dishKey(d), img: dishImg(d), name: dishName(d), need: n })),
+  ];
+  return (
+    <span className="g-needs">
+      {rows.map((x) => {
+        const have = p.me.bag[x.key] ?? 0;
+        return (
+          <span key={x.key} className={have >= x.need ? "g-need" : "g-need is-short"} title={x.name}>
+            <Pic src={x.img} size={22} />
+            <span className="g-sr">{x.name}</span>
+            <b>{have}</b>/{x.need}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
+export function canCook(p: Play, slug: string): boolean {
+  const r = findRecipe(slug);
+  if (!r) return false;
+  for (const [m, n] of Object.entries(r.uses)) if ((p.me.bag[materialKey(m as MaterialId)] ?? 0) < (n ?? 0)) return false;
+  for (const [d, n] of Object.entries(r.dishes ?? {})) if ((p.me.bag[dishKey(d)] ?? 0) < n) return false;
+  return true;
+}
+
+export default function KitchenSheet({ p }: { p: Play }) {
+  const t = useClock(p.now);
+  const [pick, setPick] = useState<string | null>(null);
+  const me = p.me;
+
+  if (pick) {
+    const stove = STOVES.find((s) => s.id === pick)!;
+    const mine = GAME_RECIPES.filter((r) => me.recipes.includes(r.slug));
+    return (
+      <Sheet title={`${stove.name}で作る`} onClose={() => setPick(null)}>
+        <ul className="g-list">
+          {mine.map((r) => {
+            const ok = canCook(p, r.slug);
+            return (
+              <li key={r.slug} className="g-row">
+                <Pic src={dishImg(r.slug)} size={44} />
+                <div className="g-row-main">
+                  <b className="g-name">{dishName(r.slug)}</b>
+                  <span className="g-sub">{minutesWord(cookMinutes(r.slug, me.cooked[r.slug] ?? 0))}</span>
+                  <Needs p={p} slug={r.slug} />
+                </div>
+                <Go
+                  disabled={!ok || p.busy}
+                  onClick={async () => {
+                    const res = await p.act({ type: "cook.start", stove: pick, slug: r.slug });
+                    if (res.ok) {
+                      p.say(`${dishName(r.slug)}を作りはじめたよ`);
+                      setPick(null);
+                    }
+                  }}
+                >
+                  作る
+                </Go>
+              </li>
+            );
+          })}
+        </ul>
+        {mine.length < GAME_RECIPES.length && (
+          <p className="g-note">
+            レシピ屋で、作れる料理がふえます。
+            <button className="g-link" onClick={() => p.open("recipe")}>
+              レシピ屋へ
+            </button>
+          </p>
+        )}
+      </Sheet>
+    );
+  }
+
+  return (
+    <Sheet title="かまどの広場" onClose={p.close}>
+      <ul className="g-list">
+        {STOVES.map((s) => {
+          const open = s.id in me.stoves;
+          const job = me.stoves[s.id] ?? null;
+          const vessel = artUrl(ART[s.id]?.src ?? "campfire");
+          if (!open) {
+            const have = s.goal ? metricCount(s.goal.metric, p.island?.cooks ?? {}) : 0;
+            const need = s.goal?.count ?? 0;
+            return (
+              <li key={s.id} className="g-row is-closed">
+                <Pic src={vessel} size={40} dim />
+                <div className="g-row-main">
+                  <b className="g-name">{s.name}</b>
+                  <span className="g-sub">島のみんなで あと {Math.max(0, need - have).toLocaleString("ja-JP")}皿</span>
+                  <Bar have={have} need={need} />
+                </div>
+              </li>
+            );
+          }
+          if (!job) {
+            return (
+              <li key={s.id} className="g-row">
+                <Pic src={vessel} size={40} />
+                <div className="g-row-main">
+                  <b className="g-name">{s.name}</b>
+                  <span className="g-sub">あいています</span>
+                </div>
+                <Go disabled={p.busy} onClick={() => setPick(s.id)}>
+                  作る
+                </Go>
+              </li>
+            );
+          }
+          const left = job.endsAt - t;
+          return (
+            <li key={s.id} className={left <= 0 ? "g-row is-done" : "g-row is-busy"}>
+              <Pic src={dishImg(job.slug)} size={44} />
+              <div className="g-row-main">
+                <b className="g-name">{dishName(job.slug)}</b>
+                <span className="g-sub">
+                  {s.name}・{leftWord(left)}
+                </span>
+                {left > 0 && <Skip p={p} job={s.id} left={left} first="すぐ仕上げる" />}
+              </div>
+              {left <= 0 && (
+                <Go
+                  tone="gold"
+                  disabled={p.busy}
+                  onClick={async () => {
+                    const res = await p.act({ type: "cook.collect", stove: s.id });
+                    if (res.ok) {
+                      p.say(`${dishName(job.slug)}ができた`);
+                      if (p.step?.id === "cook-take") p.close();
+                    }
+                  }}
+                >
+                  受け取る
+                </Go>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </Sheet>
+  );
+}
