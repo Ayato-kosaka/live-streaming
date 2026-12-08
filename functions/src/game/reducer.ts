@@ -584,7 +584,9 @@ export function reduce(
     /* **描いたキャラクターを持つ人だけ**（G-28。0051 決定2）。キャラクターの無い人は
        あやとの決まった姿で歩くので、持たせる枠そのものが無い（外すのも断る） */
     if (env.character !== true) return no("no-character");
-    /* **一度自分で作った料理だけ**（G-27）。外す（null）はいつでも */
+    /* **一度自分で作った料理だけ**（G-27）。外す（null）は、持てる人ならいつでも。
+       キャラクターを持たなくなった人の `wear.dish` は残るが、島でもアラートでも
+       あやとの決まった姿で出るので、どこにも見えない */
     const d = act.wear.dish;
     if (d !== null && !((next.cooked[d] ?? 0) >= 1)) return no("bad-request");
     next.wear = {...act.wear};

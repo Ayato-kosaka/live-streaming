@@ -546,6 +546,12 @@ export type Me = {
    */
   tutorial: { cook: boolean; errand: boolean };
   listings: Listing[];
+  /**
+   * 描いたキャラクターを持つ人か（G-28。0051 決定2）。**`GET /game/me` だけが付ける**
+   * （引くのに1回読むので、ほかの答えには付けない）。持たせる板・案内の「持たせる」段は
+   * これで出し分ける。口が `wear` を断るのと、同じ引き当て（`wardrobe.ts` の `hasCharacter`）
+   */
+  character?: boolean;
   now: number;
   rev: number;
 };

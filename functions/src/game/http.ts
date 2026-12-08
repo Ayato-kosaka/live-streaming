@@ -239,7 +239,11 @@ export async function handleGame(
     }
     await ensureLife(who.uid, now);
     const me = await loadMe(who.uid, now, ads);
-    res.json(me);
+    /* 持たせる板を出すかは、口が `wear` を断るのと同じ引き当てで決める（G-28）。
+       画面の側で別に決めると、出した板で押して断られる人が出る */
+    const character = deps.hasCharacter ?
+      await deps.hasCharacter(who.channelId) : false;
+    res.json(me ? {...me, character} : me);
     return true;
   }
 

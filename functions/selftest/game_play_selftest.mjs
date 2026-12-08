@@ -443,6 +443,9 @@ const checks = [
       };
       /* b はチャンネルを結んでいない。c は結んだチャンネルに2人当たる（決めない。C-4） */
       for (const tok of ["Bearer b", "Bearer c"]) {
+        /* 板を出すかの答えも、断るのと同じ引き当て */
+        const m = await E.me(tok);
+        if (m.body.character !== false) return `${tok} の /me が character=${m.body.character}`;
         if (!(await bake(tok))) return `${tok} が焼けない`;
         for (const w of [wear, {...wear, dish: null}]) {
           const w0 = E.mark();
@@ -456,6 +459,8 @@ const checks = [
       /* 料理・おつかいは、キャラクターの有無で変えない */
       const e = await E.act("Bearer b", {type: "errand.start", tier: "s"});
       if (!e.body.ok) return `キャラクターの無い人がおつかいに出せない ${why(e)}`;
+      const ma = await E.me("Bearer a");
+      if (ma.body.character !== true) return `a の /me が character=${ma.body.character}`;
       if (!(await bake("Bearer a"))) return "a が焼けない";
       const ok = await E.act("Bearer a", {type: "wear", wear});
       return (ok.body.ok && eq(ok.body.me.wear, wear)) ||

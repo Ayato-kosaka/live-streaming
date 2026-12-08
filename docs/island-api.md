@@ -1281,7 +1281,7 @@ ID トークンに印が載らなかったとき・支払い画面が `cs_live_`
 | --- | --- | --- | --- |
 | `GET` | `/game/island` | 誰でも（CDN に60秒） | 島の開き（`IslandState`）。前のまとめから1分たっていれば、数え札をまとめ直してから返す。**開いたものは閉じない** |
 | `GET` | `/game/market` | 誰でも（CDN に30秒・温かいインスタンスでも30秒） | 売り台（`MarketBoard`）。品と段ごとの残りだけで、**出した人は返さない**。期限の過ぎたものは数えない |
-| `GET` | `/game/me` | ログイン済み・関所つき | 自分のくらし（`Me`）。はじめての人には `STARTER` と最初のレシピと、はじめのジュエル（`SKIP.starterJewels`。台帳の `starter`）で作る。**山札の種は返さない** |
+| `GET` | `/game/me` | ログイン済み・関所つき | 自分のくらし（`Me`）。はじめての人には `STARTER` と最初のレシピと、はじめのジュエル（`SKIP.starterJewels`。台帳の `starter`）で作る。`character`（描いたキャラクターを持つ人か。`wear` を断るのと同じ引き当て）は、この答えにだけ付ける。**山札の種は返さない** |
 | `POST` | `/game/act` | ログイン済み・関所つき | 1操作（`Act`: `errand.start` / `errand.collect` / `cook.start` / `cook.collect` / `recipe.buy` / `skip` / `ad.ticket` / `wear`）→ `ActResult` |
 | `POST` | `/game/market` | ログイン済み・関所つき | 市場の1操作（`MarketAct`: `list` / `cancel` / `buy` / `claim`）→ `ActResult` |
 | `POST` | `/game/jewels` | あやとだけ | テスト・運営のジュエルを付ける（下） |
