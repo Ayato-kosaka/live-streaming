@@ -1281,7 +1281,7 @@ ID トークンに印が載らなかったとき・支払い画面が `cs_live_`
 | --- | --- | --- | --- |
 | `GET` | `/game/island` | 誰でも（CDN に60秒） | 島の開き（`IslandState`）。前のまとめから1分たっていれば、数え札をまとめ直してから返す。**開いたものは閉じない** |
 | `GET` | `/game/market` | 誰でも（CDN に30秒・温かいインスタンスでも30秒） | 売り台（`MarketBoard`）。品と段ごとの残りだけで、**出した人は返さない**。期限の過ぎたものは数えない |
-| `GET` | `/game/me` | ログイン済み・関所つき | 自分のくらし（`Me`）。はじめての人には `STARTER` と最初のレシピで作る。**山札の種は返さない** |
+| `GET` | `/game/me` | ログイン済み・関所つき | 自分のくらし（`Me`）。はじめての人には `STARTER` と最初のレシピと、はじめのジュエル（`SKIP.starterJewels`。台帳の `starter`）で作る。**山札の種は返さない** |
 | `POST` | `/game/act` | ログイン済み・関所つき | 1操作（`Act`: `errand.start` / `errand.collect` / `cook.start` / `cook.collect` / `recipe.buy` / `skip` / `ad.ticket` / `wear`）→ `ActResult` |
 | `POST` | `/game/market` | ログイン済み・関所つき | 市場の1操作（`MarketAct`: `list` / `cancel` / `buy` / `claim`）→ `ActResult` |
 | `POST` | `/game/jewels` | あやとだけ | テスト・運営のジュエルを付ける（下） |
@@ -1298,10 +1298,10 @@ ID トークンに印が載らなかったとき・支払い画面が `cs_live_`
 | 変数 | `"1"` のとき | 既定（`"1"` でない） |
 | --- | --- | --- |
 | `GAME_ADS_MOCK` | 広告の見本を出せる（`ad.ticket` → `skip` の `source: "ad"`） | `ad-off`。`Me.ads.enabled` は false。**本物の広告は入れない**（G-57） |
-| `GAME_JEWEL_TIPS` | 島の投げ銭（Stripe）を書く取引の中で、本番の支払いにジュエルを付ける（`tip.ts` の `recordPaid`） | 付けない（G-55）。返金・払い戻し請求での取り消しは、止めていても見る（付けていなければ何もしない） |
+| `GAME_JEWEL_TIPS` | 島の投げ銭（Stripe）を書く取引の中で、本番の支払いにジュエルを付ける（`tip.ts` の `recordPaid`）。付けるのはこの取引の中だけなので、島の投げ銭の導線をつないで倒せば、付与は投げ銭と一緒に動く | 付けない（G-55）。返金・払い戻し請求での取り消しは、止めていても見る（付けていなければ何もしない） |
 
 投げ銭のジュエルは**払った人のログイン（`metadata.uid`）と結べた本番の支払いだけ**。数は `jewelsForTip`
-（¥100 ごとに1つ・1回と日本時間の暦の月に上限）。番号は Checkout Session の ID で、同じ1件が何度来ても1回。
+（¥100 ごとに1つ・**上限なし**。¥20,000 なら 200。0051 決定4）。番号は Checkout Session の ID で、同じ1件が何度来ても1回。
 全額の返金・払い戻し請求の知らせで取り消す。**一部の返金は、その1件を `jewelsForTip(払った額 − 返した額)` まで減らす**
 （いま付いている数より増やさない。同じ知らせが何度来ても、2度目は減らすものが無く何もしない。0050 決定3）。
 どちらも、使ってしまったぶんは負い目（`Me.jewels.debt`）になる。
@@ -1309,7 +1309,7 @@ ID トークンに印が載らなかったとき・支払い画面が `cs_live_`
 
 ジュエルを読む窓は**期限の来ていない使い残しだけを、消える日の近い順に `LOTS_MAX`（200）件まで**
 （`functions/src/game/ledger.ts` の `lotsQuery`。索引は `firestore.indexes.json` の `jewels`: `usable`・`expiresAt`）。
-超えて持てるのは、月の上限ぶんを2か月以上使わずに貯めた人だけで、そのときも使う順は崩れず、`Me.jewels.n` が少なめに出るだけ。
+窓は件数で数える（1回の投げ銭がいくら大きくても1件）。超えて持てるのは、期限の来ていない使い残しを200件より多く持つ人（180日のうちに200回より多く投げ銭をした人など）だけで、そのときも使う順は崩れず、`Me.jewels.n` が少なめに出るだけ。
 窓が満ちたら記録に1行（`capHit`）。
 
 ### 1つの操作は1つの取引（G-92）
@@ -1337,9 +1337,13 @@ ID トークンに印が載らなかったとき・支払い画面が `cs_live_`
 | 403 | `closed` | 関所の外の人（`/game/jewels` はあやとでない人） |
 | 400 | `bad-request` | 形の違う要求（**1日の枠も使わず、何も書かない**。G-95）。形は合っていても、いまのくらしでは意味の無い要求（無い用事を受け取る・使った広告の券など）も 400（枠は使う。何も書かない） |
 | 429 | `limit` | 1日の上限 |
-| 200 | `no-recipe` `no-material` `busy` `not-done` `stove-closed` `coins` `jewels` `ad-limit` `ad-off` `listing-limit` `sold-out` `gone` | 遊びの決まりで断った。`me` に、いまのくらしを付けて返す。何も書かない |
+| 200 | `no-recipe` `no-material` `busy` `not-done` `stove-closed` `coins` `jewels` `no-character` `ad-limit` `ad-off` `listing-limit` `sold-out` `gone` | 遊びの決まりで断った。`me` に、いまのくらしを付けて返す。何も書かない |
 
 `not-done` は、広告の券を出してから `SKIP.adMinMs` たたないうちの `skip`（`source: "ad"`）にも返す。券は残るので、時間がたてば同じ券で進む（G-56）。
+
+`no-character` は、描いたキャラクターを持たない人の `wear`（持たせる・外す、どちらも）。引き当ては着せ替えの口と同じ（`wardrobe.ts` の `hasCharacter`: 結んだチャンネルで1人だけ当たる。C-4）で、`wear` のときだけ引く。何も書かず、キャラクターへも写さない（G-28。0051 決定2）。
+
+`skip` の `source` は `jewel` と `ad` だけ。前の「はじめの1回」（`tutorial`）は形の違う要求で 400（枠も使わない）。案内の時短は、はじめのジュエルで行う（0051 決定5）。
 
 ### 1日の上限（`islandRate`。日は UTC で切る）
 
@@ -1359,7 +1363,7 @@ ID トークンに印が載らなかったとき・支払い画面が `cs_live_`
 （`source: "test"` / `"operator"`。書類IDは `<source>_<op>`）。
 
 ```bash
-# あやとの ID トークンで叩く。uid は付ける相手（Firebase の uid）。n は 1〜SKIP.jewelPerMonth
+# あやとの ID トークンで叩く。uid は付ける相手（Firebase の uid）。n は 1〜1000（OPERATOR_JEWELS_MAX。打ち間違いの歯止め）
 curl -sS -X POST "https://<島のホスト>/island-api/game/jewels" \
   -H "Authorization: Bearer <あやとの ID トークン>" -H "Content-Type: application/json" \
   -d '{"op":"grant-YYYYMMDD-01","uid":"<相手の uid>","n":10,"source":"test"}'
@@ -1372,9 +1376,9 @@ curl -sS -X POST "https://<島のホスト>/island-api/game/jewels" \
 
 ### 見張り
 
-- `node functions/selftest/game_play_selftest.mjs` — はじめての配り・二重送信・できる前の受け取り・レシピ・かまど・種を返さない・持ち帰り・形の違う要求・関所・島の開き・はじめの1回・着せ替え・レシピの値段
+- `node functions/selftest/game_play_selftest.mjs` — はじめての配り（はじめのジュエルつき）・二重送信・できる前の受け取り・レシピ・かまど・種を返さない・持ち帰り・形の違う要求・関所・島の開き・案内の時短（はじめのジュエル。`tutorial` は 400）・着せ替え・レシピの値段・キャラクターの無い人の着せ替え（本物の `hasCharacter`）・はじめのジュエルは1回だけ（同時の2通・くらしの作り直し）
 - `node functions/selftest/game_market_selftest.mjs` — 最後の1個の取り合い・取り下げと買いのぶつかり・残高・自分の出品・出品の上限・売り上げと手数料と期限・売り台・形の違う要求・売る順・期限切れで埋まった買いの窓・受け取っていない出品の上限・売り台の控え
-- `node functions/selftest/game_jewel_selftest.mjs` — ジュエルの期限・使う順・返金の負い目・投げ銭の止めと上限・広告の券と1日の上限・広告の止め・運営のジュエル・広告の券の最短・一部の返金・ジュエルの窓・閉じた取引のやり直し
+- `node functions/selftest/game_jewel_selftest.mjs` — ジュエルの期限・使う順・返金の負い目・投げ銭の止めと上限なし（¥20,000 で 200）・広告の券と1日の上限・広告の止め・運営のジュエル・広告の券の最短・一部の返金・ジュエルの窓・閉じた取引のやり直し・はじめのジュエルの期限
 - `node functions/selftest/game_held_selftest.mjs` — 持たせた料理をキャラクターへ写す道が、続けて持ち替えても、くらしのいまの料理を残す（読みと書きを1つの取引で）
 - `node functions/selftest/gamerules_selftest.mjs` — 決まりの写しが正本とずれていない（`node functions/tools/gamerules.mjs --check`）
 

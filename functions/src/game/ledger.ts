@@ -1,15 +1,16 @@
 /**
  * ジュエルの台帳（`docs/island-game.md` G-51〜G-55・決定の記録 0048）。
  *
- * - 1件ごとに出どころ（投げ銭の Checkout の番号・テスト・運営）と、
+ * - 1件ごとに出どころ（投げ銭の Checkout の番号・はじめ・テスト・運営）と、
  *   付いた日・消える日を持つ。**消える日は付いた日から決まった日数で、延びない**
+ *   （はじめに配るジュエルも同じ。0051 決定5）
  * - 使うときは**消える日の近いものから**
  * - 返金・チャージバックで1件を取り消す。使ってしまったぶんは**負い目**
  *   （`jewelDebt`）になり、負い目のあるあいだは使えない。残っているほかの
  *   ジュエルと、あとから付いたジュエルは、まず負い目を埋める
  *
- * 置き場は `gamePlayers/{島}_{uid}/jewels/{付けた id}`。負い目と、その月に
- * 投げ銭で付いた数は、くらし（`gamePlayers/{島}_{uid}`）が持つ。
+ * 置き場は `gamePlayers/{島}_{uid}/jewels/{付けた id}`。負い目は、くらし
+ * （`gamePlayers/{島}_{uid}`）が持つ。投げ銭で付く数に上限は無い（0051 決定4）。
  *
  * ## ここは実行時に何も読み込まない（`firebase-functions` の記録だけ）
  *
@@ -30,13 +31,14 @@ export const JEWELS = "jewels";
 /**
  * 1人の、いま使えるジュエルを読む窓（埋まったら `grantsOf` が鳴らす）。
  * 窓は**消える日の近い順**に切るので、超えても使う順（G-53）は崩れない。
- * 崩れるのは見せる数（窓の外のぶんが数えられない）だけで、そこまで持つには
- * 投げ銭で付く月の上限（`SKIP.jewelPerMonth`）を、使わずに2か月以上ためる必要がある
+ * 崩れるのは見せる数（窓の外のぶんが数えられない）だけ。窓は件数で数えるので
+ * （1回の投げ銭がいくら大きくても1件）、そこまで持つには、消える前の180日のうちに
+ * 200回より多く投げ銭をして、どれも使い切らずに持っている必要がある
  */
 export const LOTS_MAX = 200;
 
-/** 出どころ。投げ銭・テスト・運営（試験・お詫び） */
-export type JewelSource = "tip" | "test" | "operator";
+/** 出どころ。投げ銭・はじめ（くらしを作ったときに1度だけ）・テスト・運営（試験・お詫び） */
+export type JewelSource = "tip" | "starter" | "test" | "operator";
 
 /** ジュエル1件 */
 export type Grant = {
@@ -44,7 +46,7 @@ export type Grant = {
   n: number;
   left: number;
   source: JewelSource;
-  /** 投げ銭なら Checkout の番号。テスト・運営なら、その操作の番号 */
+  /** 投げ銭なら Checkout の番号。テスト・運営なら、その操作の番号。はじめなら `starter` */
   ref: string;
   grantedAt: number;
   expiresAt: number;
@@ -66,7 +68,7 @@ export const usableOf = (left: number): boolean => left > 0;
 
 /** 決まりの数。**呼ぶ側が `rules.gen` から渡す**（冒頭の注） */
 export type JewelRules = {
-  jewelsForTip: (yen: number, monthSoFar: number) => number;
+  jewelsForTip: (yen: number) => number;
   jewelDays: number;
 };
 
@@ -91,13 +93,10 @@ export function tipGrantId(sessionId: string): string {
 }
 
 /**
- * 日本時間の暦の月（`YYYY-MM`）。投げ銭の月の上限を数える単位。
- * @param {number} ms 時刻
- * @return {string} 月
+ * はじめに配るジュエルの1件の id。**1人に1件で、決まった名前**にするので、
+ * くらしを作る取引が2本ぶつかっても、作り直しても、2件にならない（`store.ts` の `bornLife`）。
  */
-export function jstMonth(ms: number): string {
-  return new Date(ms + 9 * 3600_000).toISOString().slice(0, 7);
-}
+export const STARTER_GRANT = "starter";
 
 /**
  * 書類の中身を、ジュエル1件として読む。読めなければ null。
@@ -372,38 +371,49 @@ export type GrantIn = {
 };
 
 /**
+ * 1件の書類の中身と、付けたあとの負い目（**負い目があれば、まずそれを埋める**）。
+ * 書かない。書くのは呼ぶ側（`addGrant`・くらしを作る取引）。
+ * @param {GrantIn} g 付けるもの
+ * @param {number} debt いまの負い目
+ * @return {object} 書く中身と、埋めたあとの負い目
+ */
+export function lotDoc(
+  g: GrantIn,
+  debt: number,
+): {doc: Record<string, unknown>; debt: number} {
+  const paid = payIn(g.n, debt);
+  return {
+    doc: {
+      n: g.n,
+      left: paid.left,
+      usable: usableOf(paid.left),
+      source: g.source,
+      ref: g.ref,
+      grantedAt: g.now,
+      expiresAt: g.now + g.days * 86400_000,
+    },
+    debt: paid.debt,
+  };
+}
+
+/**
  * 1件を付ける（取引の中で。`readBook` のあと）。**もう在れば付けない**のは、
  * 呼ぶ側が先に確かめる（投げ銭は台帳の元の書類、運営は操作の番号で）。
  * @param {Tx} tx 取引
  * @param {Book} book 読んだ台帳
  * @param {GrantIn} g 付けるもの
- * @param {Record<string, unknown>} extra くらしに一緒に書く欄
  * @return {number} 付けた数
  */
-export function addGrant(
-  tx: Tx,
-  book: Book,
-  g: GrantIn,
-  extra: Record<string, unknown> = {},
-): number {
-  const debt = Number(book.had.jewelDebt) || 0;
-  const paid = payIn(g.n, debt);
-  tx.set(book.player.collection(JEWELS).doc(g.id), {
-    n: g.n,
-    left: paid.left,
-    usable: usableOf(paid.left),
-    source: g.source,
-    ref: g.ref,
-    grantedAt: g.now,
-    expiresAt: g.now + g.days * 86400_000,
-  });
-  tx.set(book.player, {jewelDebt: paid.debt, ...extra}, {merge: true});
+export function addGrant(tx: Tx, book: Book, g: GrantIn): number {
+  const lot = lotDoc(g, Number(book.had.jewelDebt) || 0);
+  tx.set(book.player.collection(JEWELS).doc(g.id), lot.doc);
+  tx.set(book.player, {jewelDebt: lot.debt}, {merge: true});
   return g.n;
 }
 
 /**
  * 本物の投げ銭1件ぶんを付ける（`recordPaid` の取引の中。`readBook` のあと）。
- * 数は `jewelsForTip`（1回と月の上限）。0 なら何も書かない。
+ * 数は `jewelsForTip`（¥100 ごとに1つ。上限なし）。0 なら何も書かない。
  * @param {Tx} tx 取引
  * @param {Book} book 読んだ台帳
  * @param {string} sessionId Checkout Session の ID
@@ -420,24 +430,16 @@ export function addTipGrant(
   now: number,
   rules: JewelRules,
 ): number {
-  const m = jstMonth(now);
-  const had = (book.had.jewelMonth ?? {}) as {m?: unknown; n?: unknown};
-  const soFar = had.m === m ? Number(had.n) || 0 : 0;
-  const n = rules.jewelsForTip(yen, soFar);
+  const n = rules.jewelsForTip(yen);
   if (n <= 0) return 0;
-  return addGrant(
-    tx,
-    book,
-    {
-      id: tipGrantId(sessionId),
-      n,
-      source: "tip",
-      ref: sessionId,
-      now,
-      days: rules.jewelDays,
-    },
-    {jewelMonth: {m, n: soFar + n}},
-  );
+  return addGrant(tx, book, {
+    id: tipGrantId(sessionId),
+    n,
+    source: "tip",
+    ref: sessionId,
+    now,
+    days: rules.jewelDays,
+  });
 }
 
 /**
@@ -479,7 +481,7 @@ export async function revokeTipGrant(
  * **一部の返金**で、投げ銭1件ぶんを減らす。**取引は自分で張る。**
  *
  * 残すのは、返したあとの額で付く数（`keep`。呼ぶ側が `jewelsForTip` で数える）と、
- * いまの数の小さいほう。**同じ知らせが何度来ても、2度目は何もしない**
+ * いまの数の小さいほう（上限が無いので、ふつうは `keep` そのもの）。**同じ知らせが何度来ても、2度目は何もしない**
  * （数を `keep` に下げたあとは、もう減らすものが無い）。順が入れ替わって
  * 返した額の小さい知らせが後から来ても、数は増やさない。
  * 付けていなければ（止めていた・0 だった）・取り消し済みなら何もしない。

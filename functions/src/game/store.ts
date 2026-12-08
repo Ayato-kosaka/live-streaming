@@ -4,7 +4,7 @@
  * | 入れ物 | 何 | 書くのはここ |
  * | --- | --- | --- |
  * | `gamePlayers/{島}_{uid}` | くらし（持ち物・用事・山札・操作の控え） | 操作の取引 |
- * | `gamePlayers/{島}_{uid}/jewels/{id}` | ジュエル1件ずつ | `ledger.ts`・`tip.ts` |
+ * | `gamePlayers/{島}_{uid}/jewels/{id}` | ジュエル1件ずつ | `ledger.ts`・`tip.ts`・ここ |
  * | `gameIsland/{島}` | 島の開き（まとめた数と、開いた時刻） | `GET /game/island` が1分に1回まで |
  * | `gameIsland/{島}/shards/{0..}` | 受け取った料理の数え札 | 受け取りの取引（`increment`） |
  * | `gameListings/{id}` | 市場の出品 | 市場の取引 |
@@ -16,6 +16,7 @@
  * - 数えは数え札に足し、まとめは1分に1回まで（G-93）
  * - 市場の買いは、出品の残りと買う人の残高を**同じ取引で**確かめる。売れたコインは
  *   出品に貯める。出した人のくらしは、買う人の取引で書かない（G-94）
+ * - はじめのジュエル（`jewels/starter`）は、くらしを作る取引が一緒に書く（`newLife`）
  */
 
 import * as admin from "firebase-admin";
@@ -59,13 +60,14 @@ import {
 import {
   JEWELS,
   PLAYERS,
+  STARTER_GRANT,
   addGrant,
   grantsOf,
+  lotDoc,
   lotsQuery,
   playerId,
   readBook,
   writeLots,
-  type JewelSource,
 } from "./ledger";
 
 if (admin.apps.length === 0) admin.initializeApp();
@@ -277,8 +279,67 @@ export async function islandNow(now: number): Promise<IslandState> {
 
 /* ------------------------------------------------------------ くらし */
 
+/** はじめてのくらしと、一緒に書く、はじめのジュエルの1件（無ければ null） */
+type Born = {life: Life; starter: Record<string, unknown> | null};
+
 /**
- * くらしを読む。**はじめての人には `STARTER` で作る**（2度目は作らない）。
+ * **はじめてのくらしを、取引の中で組む**（書かない。読みだけ）。呼ぶのは、
+ * 取引の中で読んだくらしが「まだ始めていない」（`made` が無い）ときだけ。
+ *
+ * はじめのジュエル（`SKIP.starterJewels`。0051 決定5）を、くらしと**同じ取引で**付ける。
+ * 2度は配らない守りは2つ: (1) くらしを作るのは、取引の中で `made` が無いと読めたときだけ
+ * （ぶつかった取引はやり直して `made` を読む） (2) 1件は決まった名前（`STARTER_GRANT`）で、
+ * もう在れば付けない（くらしの書類だけを作り直しても、もう一度は配らない）。
+ * 期限はほかのジュエルと同じく付いた日から `SKIP.jewelDays` 日。負い目があれば、まず埋める。
+ * @param {FirebaseFirestore.Transaction} tx 取引
+ * @param {FirebaseFirestore.DocumentReference} ref くらし
+ * @param {Record<string, unknown>} had 取引の中で読んだくらしの中身
+ * @param {string} uid その人
+ * @param {number} seed 山札の種
+ * @param {number} now いま
+ * @return {Promise<Born>} くらしと、はじめのジュエル
+ */
+async function newLife(
+  tx: FirebaseFirestore.Transaction,
+  ref: FirebaseFirestore.DocumentReference,
+  had: Record<string, unknown>,
+  uid: string,
+  seed: number,
+  now: number,
+): Promise<Born> {
+  const life = starterLife(GAME_ISLAND, uid, seed, now, had);
+  const lot = await tx.get(ref.collection(JEWELS).doc(STARTER_GRANT));
+  if (lot.exists || !(SKIP.starterJewels > 0)) return {life, starter: null};
+  const g = lotDoc({
+    id: STARTER_GRANT,
+    n: SKIP.starterJewels,
+    source: "starter",
+    ref: STARTER_GRANT,
+    now,
+    days: SKIP.jewelDays,
+  }, life.jewelDebt);
+  life.jewelDebt = g.debt;
+  return {life, starter: g.doc};
+}
+
+/**
+ * はじめてのくらしを書く（取引の中で。読みを全部済ませたあと）。
+ * @param {FirebaseFirestore.Transaction} tx 取引
+ * @param {FirebaseFirestore.DocumentReference} ref くらし
+ * @param {Born} born 組んだもの
+ */
+function writeStarter(
+  tx: FirebaseFirestore.Transaction,
+  ref: FirebaseFirestore.DocumentReference,
+  born: Born,
+): void {
+  if (born.starter) {
+    tx.set(ref.collection(JEWELS).doc(STARTER_GRANT), born.starter);
+  }
+}
+
+/**
+ * くらしを読む。**はじめての人には `STARTER` とはじめのジュエルで作る**（2度目は作らない）。
  * @param {string} uid その人
  * @param {number} now いま
  * @return {Promise<Life>} くらし
@@ -294,9 +355,10 @@ export async function ensureLife(uid: string, now: number): Promise<Life> {
     const had = cur.exists ? cur.data() ?? {} : {};
     const made = lifeOf(had);
     if (made) return made;
-    const fresh = starterLife(GAME_ISLAND, uid, seed, now, had);
-    tx.set(ref, docOf(fresh, had, now));
-    return fresh;
+    const born = await newLife(tx, ref, had, uid, seed, now);
+    tx.set(ref, docOf(born.life, had, now));
+    writeStarter(tx, ref, born);
+    return born.life;
   });
 }
 
@@ -334,6 +396,7 @@ export async function loadMe(
  * @param {Act} act 操作
  * @param {number} now いま
  * @param {boolean} adsOn 広告（見本）を出せるか
+ * @param {boolean} character 描いたキャラクターを持つ人か（`wear` のときだけ口が引く。G-28）
  * @return {Promise<Out>} 結果
  */
 export async function runAct(
@@ -341,6 +404,7 @@ export async function runAct(
   act: Act,
   now: number,
   adsOn: boolean,
+  character?: boolean,
 ): Promise<Out> {
   const ref = playerRef(uid);
   const island = await islandView(now);
@@ -354,14 +418,18 @@ export async function runAct(
     const snap = await tx.get(ref);
     const lotsSnap = wantsLots ? await tx.get(lotsQuery(ref, now)) : null;
     const had = snap.exists ? snap.data() ?? {} : {};
-    const life = lifeOf(had) ??
-      starterLife(GAME_ISLAND, uid, seed, now, had);
+    /* はじめての人は、はじめのジュエルと一緒に作る（書くのは通ったときだけ） */
+    const was = lifeOf(had);
+    const born = was ? null : await newLife(tx, ref, had, uid, seed, now);
+    const life = was ?? (born as Born).life;
     const lots = lotsSnap ? grantsOf(lotsSnap) : [];
-    const step = reduce(life, act, now, island, {adsOn, newId: ticket, lots});
+    const step = reduce(life, act, now, island,
+      {adsOn, newId: ticket, lots, character});
     if (!step.ok) return {ok: false, why: step.why};
     /* **2度目は何も書かない**（前の結果を返すだけ） */
     if (step.dup) return {ok: true, ...(step.got ? {got: step.got} : {})};
     tx.set(ref, docOf(step.life, had, now));
+    if (born) writeStarter(tx, ref, born);
     for (const e of step.effects) {
       if (e.kind === "cook") {
         tx.set(
@@ -465,8 +533,10 @@ async function marketTry(
         Promise.resolve(null),
     ]);
     const had = snap.exists ? snap.data() ?? {} : {};
-    const life = lifeOf(had) ??
-      starterLife(GAME_ISLAND, uid, seed, now, had);
+    /* はじめての人は、はじめのジュエルと一緒に作る（書くのは通ったときだけ） */
+    const was = lifeOf(had);
+    const born = was ? null : await newLife(tx, ref, had, uid, seed, now);
+    const life = was ?? (born as Born).life;
     const hit = life.ops.find((o) => o.op === m.op);
     if (hit) {
       return {out: {ok: true, ...(hit.got ? {got: hit.got} : {})}, swept: 0};
@@ -581,6 +651,7 @@ async function marketTry(
 
     remember(next, m.op, got);
     tx.set(ref, docOf(next, had, now));
+    if (born) writeStarter(tx, ref, born);
     return {out: {ok: true, ...(got ? {got} : {})}, swept};
   });
 }
@@ -592,7 +663,7 @@ async function marketTry(
  * 本物の投げ銭からの付与は `tip.ts` の `recordPaid`（止めてある。G-55）。
  * @param {string} uid 付ける相手
  * @param {number} n 数
- * @param {JewelSource} source 出どころ（`test` か `operator`）
+ * @param {string} source 出どころ（`test` か `operator`）
  * @param {string} op 操作の番号
  * @param {number} now いま
  * @return {Promise<boolean>} 付けたか（false はもう付けてあった）
@@ -600,7 +671,7 @@ async function marketTry(
 export async function grantByOperator(
   uid: string,
   n: number,
-  source: Exclude<JewelSource, "tip">,
+  source: "test" | "operator",
   op: string,
   now: number,
 ): Promise<boolean> {

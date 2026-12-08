@@ -895,9 +895,11 @@ export async function recordPaid(
   }
   const iso = new Date().toISOString();
   const feedRef = key ? ALERT_FEED.doc(key) : null;
-  /* **島のくらしのジュエルは、止めを外すまで付けない**（G-55・決定の記録 0048
-     決定6）。外すのは環境の変数 `GAME_JEWEL_TIPS` を "1" にしたときだけで、
-     既定は止める。本番の支払いだけ（テストの支払いには付かない。G-52） */
+  /* **島のくらしのジュエルは、止めを外すまで付けない**（G-55・決定の記録 0051
+     決定4）。外すのは環境の変数 `GAME_JEWEL_TIPS` を "1" にしたときだけで、
+     既定は止める。本番の支払いだけ（テストの支払いには付かない。G-52）。
+     **付けるのはこの取引の中だけ**なので、島の投げ銭の導線をつないで止めを外せば、
+     付与は投げ銭と一緒に動く（別の道・別の起動を持たない） */
   const jewels = livemode && process.env.GAME_JEWEL_TIPS === "1";
 
   const outcome = await db.runTransaction(async (tx) => {
@@ -948,7 +950,7 @@ export async function recordPaid(
       );
     }
     /* **同じ取引で付ける**（1件が何度来ても、上の「もう在るか」で1回だけ）。
-       数は ¥100 ごとに1つ・1回と月の上限つき（`jewelsForTip`） */
+       数は ¥100 ごとに1つ・上限なし（`jewelsForTip`。0051 決定4） */
     if (book) {
       addTipGrant(tx, book, String(s.id), yen, Date.now(),
         {jewelsForTip, jewelDays: SKIP.jewelDays});
@@ -1057,8 +1059,8 @@ async function onChargeTrouble(event: Stripe.Event): Promise<Outcome> {
 /**
  * 一部の返金で、その投げ銭のジュエルを**返したあとの額で付く数まで**減らす（G-54）。
  *
- * 数は `jewelsForTip(残った額)` と、いま付いている数の小さいほう（付けたときに
- * 月の上限で減っていれば、それより増やさない）。使ってしまったぶんは負い目になる。
+ * 数は `jewelsForTip(残った額)` と、いま付いている数の小さいほう（増やさない）。
+ * 使ってしまったぶんは負い目になる。
  * 知らせは何度来ても同じ額を言うので、2度目は減らすものが無く何もしない。
  * 付けていなければ（止めていた・0 だった）何もしない。落ちたら投げて 5xx。
  * @param {string} pi 支払いの ID
@@ -1071,7 +1073,7 @@ async function cutTipJewels(pi: string, kept: number): Promise<void> {
   for (const d of q.docs) {
     const uid = String(d.data()?.uid ?? "");
     if (!uid) continue;
-    await cutTipGrant(db, GAME_ISLAND, uid, d.id, jewelsForTip(kept, 0),
+    await cutTipGrant(db, GAME_ISLAND, uid, d.id, jewelsForTip(kept),
       Date.now());
   }
 }

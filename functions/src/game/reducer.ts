@@ -79,6 +79,10 @@ export type Life = {
   /** かまど → 用事。空のかまどは持たない */
   stoves: Record<string, CookJob>;
   wear: Wear;
+  /**
+   * 案内（G-86）がまだその段を出すか。**その用事をまだ一度も受け取っていなければ true**。
+   * 時短の出どころではない（案内の時短は、はじめに配るジュエル。0051 決定5）
+   */
   tutorial: {cook: boolean; errand: boolean};
   deck: Deck;
   /** 広告で進めた回数（その日の分）。日付は `adDay` */
@@ -103,6 +107,11 @@ export type Env = {
   newId: string;
   /** その人のジュエル（ジュエルで進めるときだけ要る） */
   lots: readonly Grant[];
+  /**
+   * 描いたキャラクターを持つ人か（`wear` のときだけ口が引いて渡す。G-28）。
+   * 引き当ては着せ替えの口と同じ（`wardrobe.ts`）。**true でなければ持たせない**
+   */
+  character?: boolean;
 };
 
 /** 島やほかの書類へのはね返り。`store.ts` が同じ取引の中で書く */
@@ -185,7 +194,8 @@ export function parseAct(body: unknown): Act | null {
       return TICKET_ID.test(ticket) ?
         {op, type: "skip", job, source, ticket} : null;
     }
-    if (source !== "jewel" && source !== "tutorial") return null;
+    /* 出どころはジュエルと広告だけ。前の「はじめの1回」（`tutorial`）は形の違う要求 */
+    if (source !== "jewel") return null;
     return {op, type: "skip", job, source};
   }
   case "ad.ticket":
@@ -479,6 +489,7 @@ export function reduce(
     d.drawn += haul.cards.length;
     d.count += 1;
     next.errand = null;
+    next.tutorial.errand = false;
     got = {cards: haul.cards as MaterialId[], coins: haul.coins};
     break;
   }
@@ -514,6 +525,7 @@ export function reduce(
     next.cooked[job.slug] = (next.cooked[job.slug] ?? 0) + 1;
     addSeen(next.seen, job.slug);
     delete next.stoves[act.stove];
+    next.tutorial.cook = false;
     /* **受け取った皿だけを、島で1回だけ数える**（G-32） */
     effects.push({kind: "cook", slug: job.slug});
     got = {dishes: [job.slug]};
@@ -534,13 +546,7 @@ export function reduce(
     if (!job) return no("bad-request");
     const remaining = job.endsAt - now;
     if (remaining <= 0) return no("bad-request");
-    if (act.source === "tutorial") {
-      /* はじめの1回は、おつかいと調理に1度ずつ。用事を終わらせる */
-      const k = act.job === "errand" ? "errand" : "cook";
-      if (!next.tutorial[k]) return no("bad-request");
-      next.tutorial[k] = false;
-      job.endsAt = now;
-    } else if (act.source === "jewel") {
+    if (act.source === "jewel") {
       /* **負い目のあるあいだは使えない**（G-54）。消える日の近いものから */
       if (next.jewelDebt > 0) return no("jewels");
       const used = spend(env.lots, jewelsToFinish(remaining), now);
@@ -575,6 +581,9 @@ export function reduce(
     break;
   }
   case "wear": {
+    /* **描いたキャラクターを持つ人だけ**（G-28。0051 決定2）。キャラクターの無い人は
+       あやとの決まった姿で歩くので、持たせる枠そのものが無い（外すのも断る） */
+    if (env.character !== true) return no("no-character");
     /* **一度自分で作った料理だけ**（G-27）。外す（null）はいつでも */
     const d = act.wear.dish;
     if (d !== null && !((next.cooked[d] ?? 0) >= 1)) return no("bad-request");

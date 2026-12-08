@@ -493,9 +493,9 @@ export function simulate(name, seed = 20261208) {
       if (day < p.startDay) continue;
       if (p.T.quitDay !== undefined && day - p.startDay >= p.T.quitDay) continue;
       if (p.T.jewelsPerMonth && (day - p.startDay) % 30 === 0) {
-        // 月の投げ銭を ¥1,000 ずつに分けて、上限つきで付ける（G.jewelsForTip）
+        // 月の投げ銭を ¥1,000 ずつに分けて付ける（上限なし。G.jewelsForTip。0051 決定4）
         let month = 0;
-        for (let yen = p.T.jewelsPerMonth * 100; yen > 0; yen -= 1000) month += G.jewelsForTip(Math.min(1000, yen), month);
+        for (let yen = p.T.jewelsPerMonth * 100; yen > 0; yen -= 1000) month += G.jewelsForTip(Math.min(1000, yen));
         p.jewels += month;
         p.stats.jewelsGranted = (p.stats.jewelsGranted ?? 0) + month;
       }

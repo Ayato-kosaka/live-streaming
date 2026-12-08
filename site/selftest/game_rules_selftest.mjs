@@ -16,7 +16,8 @@
  * 2. 建物の予定地は、見た配信の議事録（`streams/`）が在る（G-35）
  * 3. 山札1周に、どの素材も決まった枚数ずつ出る（G-21）
  * 4. おつかいは長いほど1時間あたりが少ない（G-20）。熟練の縮みは2割まで（G-26）
- * 5. 値段の段は上り続ける。ジュエルの付きかたは上限を守る（G-42・G-52）
+ * 5. 値段の段は上り続ける。ジュエルは ¥100 ごとに1つで、上限が無い（G-42・G-52。0051 決定4）。
+ *    はじめのジュエルは 0 より多い整数（G-50。0051 決定5）
  * 6. 試算（`tools/game/econ_sim.mjs`）が決まりを1つも破らず、結果が仕様の帯に入る（G-63・G-64）。
  *    試算の CLI そのもの（人が数を変えたときに回す入口）も1筋だけ子として起こし、0 で終わるかを見る
  *
@@ -166,11 +167,15 @@ for (const k of [...G.MATERIALS.map((x) => G.materialKey(x.id)), ...G.GAME_RECIP
 for (const r of G.GAME_RECIPES) ok(r.starter ? G.recipePrice(r.slug) === 0 : G.recipePrice(r.slug) > 0, `レシピの値段が変: ${r.slug}`);
 ok(G.MARKET.lots.every((n) => Number.isInteger(n) && n > 0 && n <= G.MARKET.maxQty), "出せる口数が上限の外");
 ok(G.marketFee(5) === 1 && G.marketFee(100) === 10, "手数料の切り捨てと最低1コイン");
-ok(G.jewelsForTip(99, 0) === 0, "¥99 でジュエルが付いた");
-ok(G.jewelsForTip(1000, 0) === 10, "¥1,000 で10にならない");
-ok(G.jewelsForTip(100000, 0) === G.SKIP.jewelPerTip, "1回の上限を超えた");
-ok(G.jewelsForTip(5000, G.SKIP.jewelPerMonth - 3) === 3, "月の上限を超えた");
-ok(G.jewelsForTip(Number.NaN, 0) === 0, "数でない額で付いた");
+ok(G.jewelsForTip(99) === 0, "¥99 でジュエルが付いた");
+ok(G.jewelsForTip(1000) === 10, "¥1,000 で10にならない");
+ok(G.jewelsForTip(1099) === 10, "¥100 未満の端数でジュエルが付いた");
+/* **上限なし**（0051 決定4）。前の上限（1回50・月100）に当たる額で確かめる */
+ok(G.jewelsForTip(20000) === 200, `¥20,000 で200にならない（${G.jewelsForTip(20000)}）`);
+ok(G.jewelsForTip(100000) === 1000, `¥100,000 で1000にならない（${G.jewelsForTip(100000)}）`);
+ok(G.jewelsForTip(Number.NaN) === 0 && G.jewelsForTip(Infinity) === 0, "数でない額で付いた");
+ok(!("jewelPerTip" in G.SKIP) && !("jewelPerMonth" in G.SKIP), "ジュエルの上限の数が SKIP に残っている");
+ok(Number.isInteger(G.SKIP.starterJewels) && G.SKIP.starterJewels > 0, `はじめのジュエルが正の整数でない（${G.SKIP.starterJewels}）`);
 ok(G.jewelsToFinish(0) === 0 && G.jewelsToFinish(1) === 1 && G.jewelsToFinish(30 * 60_000) === 1 && G.jewelsToFinish(30 * 60_000 + 1) === 2, "ジュエルの切り上げ");
 ok(G.adDay(Date.UTC(2026, 11, 8, 18, 59)) === "2026-12-08" && G.adDay(Date.UTC(2026, 11, 8, 19, 0)) === "2026-12-09", "広告の日付は日本時間の朝4時で変わる");
 

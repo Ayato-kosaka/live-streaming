@@ -16,7 +16,8 @@
  * 2. 使うのは、消える日の近いものから
  * 3. 返金で取り消す。使ったぶんは負い目になり、負い目を埋めるまで使えない。2通目は何もしない
  * 4. 負い目が残っていれば、手元にジュエルがあっても使えない
- * 5. 投げ銭のジュエルは `GAME_JEWEL_TIPS` が "1" で、本番の支払いだけ。同じ1件は1回。1回と月の上限
+ * 5. 投げ銭のジュエルは `GAME_JEWEL_TIPS` が "1" で、本番の支払いだけ。同じ1件は1回。
+ *    ¥100 ごとに1つで、**1回にも月にも上限が無い**（¥20,000 で 200。0051 決定4）
  * 6. 広告の券は1回きり・短い期限・その人だけ
  * 7. 広告は1日 `SKIP.adPerDay` 回まで。日が変われば戻る
  * 8. 広告を止めている（`GAME_ADS_MOCK` が "1" でない）あいだは `ad-off`
@@ -27,6 +28,10 @@
  * 13. 窓より多く持っていても、消える日の近いものから使う（G-53）
  * 14. ジュエルの読みで「取引が閉じている」と答えられても、時短は1回だけやり直して通る。
  *     減るのは1回ぶん。同じ番号の2度目は何も減らさない（#1633 の見直し 9）
+ * 15. はじめのジュエル（`SKIP.starterJewels`。0051 決定5）は、ほかのジュエルと同じく
+ *     付いた日から `SKIP.jewelDays` で消え、時短に使える
+ *
+ * 1〜14 は、はじめのジュエルを使い切った人で確かめる（`start`。数を混ぜない）。
  *
  * ## 対照
  *
@@ -70,9 +75,10 @@ Date.now = () => CLOCK.t;
 const R = load("game/rules.gen", {holder: {}});
 if (!R.SKIP?.jewelDays) blind("rules.gen が読めない");
 
-/* 細工を、読み込む側ごとに分ける（`load` は、読み込まなかった細工を投げる） */
-const TIP_SIDE = new Set(["tip", "game/ledger"]);
-const GAME_SIDE = new Set(["game/http", "game/store", "game/reducer", "game/ledger"]);
+/* 細工を、読み込む側ごとに分ける（`load` は、読み込まなかった細工を投げる）。
+   決まりの写し（`game/rules.gen`）は両方が読む */
+const TIP_SIDE = new Set(["tip", "game/ledger", "game/rules.gen"]);
+const GAME_SIDE = new Set(["game/http", "game/store", "game/reducer", "game/ledger", "game/rules.gen"]);
 const pick = (patches, side) =>
   Object.fromEntries(Object.entries(patches).filter(([k]) => side.has(k)));
 
@@ -175,12 +181,27 @@ function envOf(patches) {
   const mark = () => fdb.stats.writes.length;
   const wrote = (from) => fdb.stats.writes.slice(from)
     .filter((p) => /^game(Players|Island|Listings)\//.test(p)).length;
-  return {fdb, clock, call, quota, op, act, me, grant, pid, doc, poke, paid, refund,
+  return {http, fdb, clock, call, quota, op, act, me, grant, pid, doc, poke, paid, refund,
     lot, mark, wrote};
 }
 
 const why = (r) => `${r.status} ${JSON.stringify(r.body).slice(0, 220)}`;
 const jw = async (E, tok = "Bearer a") => (await E.me(tok)).body?.jewels;
+const UID_OF = {"Bearer a": UID.a, "Bearer b": UID.b};
+/**
+ * 遊び始めて、はじめのジュエルを使い切った人にする（1〜14 の数に混ぜない）。
+ * 使い切った1件と同じ形（残り 0・窓の外）に直す。はじめのジュエルそのものは 15 で見る
+ */
+const start = async (E, tok = "Bearer a") => {
+  const r = await E.me(tok);
+  const p = `${E.pid(UID_OF[tok])}/jewels/starter`;
+  if (!E.doc(p)) return r;
+  E.poke(p, (v) => {
+    v.left = 0;
+    v.usable = false;
+  });
+  return r;
+};
 /** 15分のおつかいを出して、ジュエルで終わらせる。受け取りまで */
 const jewelErrand = async (E, tok = "Bearer a") => {
   const s = await E.act(tok, {type: "errand.start", tier: "s"});
@@ -198,7 +219,7 @@ const checks = [
   {
     name: "1 期限が来たら使えない・数えない",
     run: async (E) => {
-      await E.me("Bearer a");
+      await start(E);
       const g = await E.grant(UID.a, 3);
       if (!g.body?.ok || g.body.granted !== 3) return `付けられない ${why(g)}`;
       const j0 = await jw(E);
@@ -215,7 +236,7 @@ const checks = [
   {
     name: "2 使うのは、消える日の近いものから",
     run: async (E) => {
-      await E.me("Bearer a");
+      await start(E);
       await E.grant(UID.a, 2, {op: "op-early-001"});
       E.clock.t = T0 + 10 * DAY;
       await E.grant(UID.a, 2, {op: "op-later-001"});
@@ -234,7 +255,7 @@ const checks = [
   {
     name: "3 返金で取り消す。使ったぶんは負い目、埋めるまで使えない。2通目は何もしない",
     run: async (E) => {
-      await E.me("Bearer a");
+      await start(E);
       const p = await E.paid({session: "cs_live_jewel1", yen: 300});
       if (p.outcome !== "written") return `書けない ${p.outcome}`;
       if ((await jw(E)).n !== 3) return `付かない ${JSON.stringify(await jw(E))}`;
@@ -265,7 +286,7 @@ const checks = [
   {
     name: "4 負い目が残っていれば、手元にジュエルがあっても使えない",
     run: async (E) => {
-      await E.me("Bearer a");
+      await start(E);
       await E.grant(UID.a, 3);
       /* 手で直した・古い版の書類のように、負い目と残りが両方ある */
       E.poke(E.pid(UID.a), (v) => {
@@ -279,9 +300,9 @@ const checks = [
     },
   },
   {
-    name: "5 投げ銭のジュエルは止めを外したときの本番の支払いだけ。同じ1件は1回。1回と月の上限",
+    name: "5 投げ銭のジュエルは止めを外したときの本番の支払いだけ。同じ1件は1回。¥100 ごとに1つ・上限なし",
     run: async (E) => {
-      await E.me("Bearer a");
+      await start(E);
       delete process.env.GAME_JEWEL_TIPS;
       const off = await E.paid({session: "cs_live_off", yen: 300});
       process.env.GAME_JEWEL_TIPS = "1";
@@ -297,21 +318,25 @@ const checks = [
       if (again.outcome !== "already" || (await jw(E)).n !== 3) {
         return `同じ1件で2回 ${again.outcome} ${JSON.stringify(await jw(E))}`;
       }
-      await E.paid({session: "cs_live_b", yen: 9000});
-      if ((await jw(E)).n !== 3 + R.SKIP.jewelPerTip) return `1回の上限 ${(await jw(E)).n}`;
-      await E.paid({session: "cs_live_c", yen: 9000});
-      await E.paid({session: "cs_live_d", yen: 500});
+      /* **1回の上限は無い**: ¥20,000 で 200（前の上限なら 50） */
+      await E.paid({session: "cs_live_b", yen: 20000});
+      const b = E.doc(`${E.pid(UID.a)}/jewels/tip_cs_live_b`);
+      if (b?.n !== 200 || (await jw(E)).n !== 203) return `¥20,000 で ${b?.n}（合わせて ${(await jw(E)).n}）`;
+      /* **月の上限も無い**: 同じ月にもう一度 ¥20,000 で、また 200（前の上限なら月 100 で止まる） */
+      await E.paid({session: "cs_live_c", yen: 20000});
+      await E.paid({session: "cs_live_d", yen: 50});
       const j = await jw(E);
-      if (j.n !== R.SKIP.jewelPerMonth) return `月の上限 ${j.n}`;
+      if (j.n !== 403) return `同じ月の2回目 ${j.n}`;
       const g = E.doc(`${E.pid(UID.a)}/jewels/tip_cs_live_a`);
       if (g?.source !== "tip" || g.n !== 3 || g.ref !== "cs_live_a") return `1件 ${JSON.stringify(g)}`;
+      if ("jewelMonth" in (E.doc(E.pid(UID.a)) ?? {})) return "月の数え（jewelMonth）を書いた";
       return !E.doc(`${E.pid(UID.a)}/jewels/tip_cs_live_d`) || "0 の1件を書いた";
     },
   },
   {
     name: "6 広告の券は1回きり・短い期限・その人だけ",
     run: async (E) => {
-      await E.me("Bearer a");
+      await start(E);
       await E.act("Bearer a", {type: "errand.start", tier: "l"});
       const end0 = T0 + 480 * MIN;
       const t = await E.act("Bearer a", {type: "ad.ticket"});
@@ -327,7 +352,7 @@ const checks = [
         return `同じ券で2回 ${why(s2)}`;
       }
       /* よその人の券は使えない */
-      await E.me("Bearer b");
+      await start(E, "Bearer b");
       await E.act("Bearer b", {type: "errand.start", tier: "l"});
       const tb = (await E.act("Bearer b", {type: "ad.ticket"})).body.got?.ticket;
       E.clock.t += R.SKIP.adMinMs;
@@ -343,7 +368,7 @@ const checks = [
   {
     name: "7 広告は1日 SKIP.adPerDay 回まで。日が変われば戻る",
     run: async (E) => {
-      await E.me("Bearer a");
+      await start(E);
       await E.act("Bearer a", {type: "errand.start", tier: "l"});
       for (let i = 0; i < R.SKIP.adPerDay; i++) {
         const id = (await E.act("Bearer a", {type: "ad.ticket"})).body.got?.ticket;
@@ -367,7 +392,7 @@ const checks = [
     run: async (E) => {
       delete process.env.GAME_ADS_MOCK;
       try {
-        const m = await E.me("Bearer a");
+        const m = await start(E);
         const a = m.body.ads;
         if (a.enabled !== false || a.left !== 0) return `見せる広告 ${JSON.stringify(a)}`;
         const t = await E.act("Bearer a", {type: "ad.ticket"});
@@ -387,7 +412,8 @@ const checks = [
       const at = E.mark();
       const no = await E.grant(UID.a, 5, {tok: "Bearer a"});
       if (no.status !== 403 || E.wrote(at) !== 0) return `あやとでない人が付けた ${why(no)}`;
-      for (const [k, source] of [[0, "test"], [R.SKIP.jewelPerMonth + 1, "test"], [5, "tip"]]) {
+      for (const [k, source] of [[0, "test"], [E.http.OPERATOR_JEWELS_MAX + 1, "test"], [5, "tip"],
+        [5, "starter"]]) {
         const b = await E.grant(UID.a, k, {source});
         if (b.status !== 400) return `形の違う頼み ${k} ${source} ${why(b)}`;
       }
@@ -397,15 +423,15 @@ const checks = [
       if (g1.body.granted !== 5 || g2.body.granted !== 0 || g2.body.already !== true) {
         return `${why(g1)} / ${why(g2)}`;
       }
-      /* はじめて来る前に付けたものも、来たら見える */
+      /* はじめて来る前に付けたものも、来たら見える（はじめのジュエルと足して） */
       const j = await jw(E);
-      return (j.n === 5 && j.debt === 0) || `見せる数 ${JSON.stringify(j)}`;
+      return (j.n === 5 + R.SKIP.starterJewels && j.debt === 0) || `見せる数 ${JSON.stringify(j)}`;
     },
   },
   {
     name: "10 広告の券は、出してから SKIP.adMinMs たつまで進まない（券は残る）",
     run: async (E) => {
-      await E.me("Bearer a");
+      await start(E);
       await E.act("Bearer a", {type: "errand.start", tier: "l"});
       const end0 = T0 + 480 * MIN;
       const id = (await E.act("Bearer a", {type: "ad.ticket"})).body.got?.ticket;
@@ -426,12 +452,12 @@ const checks = [
   {
     name: "11 一部の返金は、残った額で付く数まで減らす。使ったぶんは負い目。何度来ても1回",
     run: async (E) => {
-      await E.me("Bearer a");
+      await start(E);
       /* 使っていない1件: ¥5,000 のうち ¥2,000 を返す → 30 個残る */
       await E.paid({session: "cs_live_part0", yen: 5000});
       await E.refund("pi_cs_live_part0", "evt_part0", 5000, 2000);
       const g0 = E.doc(`${E.pid(UID.a)}/jewels/tip_cs_live_part0`);
-      if (g0?.n !== R.jewelsForTip(3000, 0) || g0.left !== g0.n || (await jw(E)).debt !== 0) {
+      if (g0?.n !== R.jewelsForTip(3000) || g0.left !== g0.n || (await jw(E)).debt !== 0) {
         return `使っていない1件 ${JSON.stringify(g0)}`;
       }
       /* 3つ使った1件: ¥5,000 のうち ¥4,900 を返す → 1 個だけ残し、使いすぎた2つは負い目 */
@@ -466,7 +492,7 @@ const checks = [
   {
     name: "12 期限の過ぎた使い残しで窓が埋まっても、使えるジュエルが見えて使える",
     run: async (E) => {
-      await E.me("Bearer a");
+      await start(E);
       for (let i = 0; i < 200; i++) {
         E.lot(UID.a, `old_${String(i).padStart(3, "0")}`, {expiresAt: T0 - DAY + i});
       }
@@ -480,7 +506,7 @@ const checks = [
   {
     name: "13 窓より多く持っていても、消える日の近いものから使う（G-53）",
     run: async (E) => {
-      await E.me("Bearer a");
+      await start(E);
       for (let i = 0; i < 200; i++) {
         E.lot(UID.a, `a_${String(i).padStart(3, "0")}`, {expiresAt: T0 + 50 * DAY + i});
       }
@@ -494,7 +520,7 @@ const checks = [
   {
     name: "14 取引が閉じたと答えられても、時短は1回だけやり直して通る。減るのは1回ぶん",
     run: async (E) => {
-      await E.me("Bearer a");
+      await start(E);
       await E.grant(UID.a, 3);
       const s = await E.act("Bearer a", {type: "errand.start", tier: "s"});
       if (!s.body.ok) return `出せない ${why(s)}`;
@@ -515,6 +541,25 @@ const checks = [
       return (again.body?.ok && j2.n === 2) || `同じ番号の2度目で動いた ${why(again)} ${JSON.stringify(j2)}`;
     },
   },
+  {
+    name: "15 はじめのジュエルは、ほかのジュエルと同じく付いた日から SKIP.jewelDays で消え、時短に使える",
+    run: async (E) => {
+      const S = R.SKIP.starterJewels;
+      const m = await E.me("Bearer a");
+      if (m.body.jewels.n !== S || m.body.jewels.nextExpiry !== T0 + R.SKIP.jewelDays * DAY) {
+        return `はじめ ${JSON.stringify(m.body.jewels)}`;
+      }
+      const g = E.doc(`${E.pid(UID.a)}/jewels/starter`);
+      if (g?.source !== "starter" || g.expiresAt !== T0 + R.SKIP.jewelDays * DAY) return `1件 ${JSON.stringify(g)}`;
+      const k = await jewelErrand(E);
+      if (!k.body.ok || (await jw(E)).n !== S - 1) return `使えない ${why(k)}`;
+      E.clock.t = T0 + R.SKIP.jewelDays * DAY;
+      const j = await jw(E);
+      if (j.n !== 0 || j.nextExpiry !== null) return `期限の日 ${JSON.stringify(j)}`;
+      const k2 = await jewelErrand(E);
+      return k2.body.why === "jewels" || `期限の過ぎたはじめのジュエルで進めた ${why(k2)}`;
+    },
+  },
 ];
 
 const breaks = {
@@ -525,7 +570,8 @@ const breaks = {
         ".filter((g) => !g.revoked && g.left > 0)"],
       [".where(\"expiresAt\", \">\", now)", ".where(\"expiresAt\", \">\", 0)"],
     ]},
-    red: [checks[0].name, checks[11].name],
+    /* 15 も赤くなる: はじめのジュエルも同じ期限で消える */
+    red: [checks[0].name, checks[11].name, checks[14].name],
   },
   nearest: {
     why: "消える日の遠いものから使う",
@@ -547,6 +593,30 @@ const breaks = {
     why: "負い目があっても使える",
     patches: {"game/reducer": [["if (next.jewelDebt > 0)", "if (false)"]]},
     red: [checks[3].name],
+  },
+  tipcap: {
+    why: "投げ銭1回に、前の上限（50）を付け直す",
+    patches: {"game/rules.gen": [[
+      "return Math.floor(amountJpy / 100);",
+      "return Math.min(Math.floor(amountJpy / 100), 50);",
+    ]]},
+    red: [checks[4].name],
+  },
+  jewelflag: {
+    why: "止め（GAME_JEWEL_TIPS）を見ずに、本番の支払いにはいつも付ける",
+    patches: {"tip": [[
+      "const jewels = livemode && process.env.GAME_JEWEL_TIPS === \"1\";",
+      "const jewels = livemode;",
+    ]]},
+    red: [checks[4].name],
+  },
+  starterdays: {
+    why: "はじめのジュエルの期限を、ほかのジュエルより長くする",
+    patches: {"game/store": [[
+      "days: rules_gen_1.SKIP.jewelDays,\n    }, life.jewelDebt);",
+      "days: 100000,\n    }, life.jewelDebt);",
+    ]]},
+    red: [checks[14].name],
   },
   livetips: {
     why: "テストの支払いにもジュエルを付ける",

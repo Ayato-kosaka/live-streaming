@@ -439,7 +439,8 @@ export function marketFee(total: number): number {
 
 /**
  * 時短は1つの仕組み。**残り時間を何分すすめるか**だけを扱い、
- * どこから来たか（ジュエル・広告・はじめの1回）で計算を変えない。
+ * どこから来たか（ジュエル・広告）で計算を変えない。案内（チュートリアル）の時短も、
+ * はじめに配るジュエルで行う（別の出どころを持たない。0051 決定5）。
  */
 export const SKIP = {
   /** ジュエル1つで進む分 */
@@ -457,20 +458,15 @@ export const SKIP = {
    * 案内（チュートリアル）の時短はこれで行う（0051 決定5）。**数は経済の試算で決める**（仮の値）
    */
   starterJewels: 10,
-  /** 投げ銭1回で付くジュエルの上限 */
-  jewelPerTip: 50,
-  /** ひと月（日本時間の暦の月）に付くジュエルの上限 */
-  jewelPerMonth: 100,
 };
 
 /**
- * 投げ銭1回で付くジュエル（¥100 ごとに1つ。上限つき）。
- * `monthSoFar` はその月にすでに付いた数。円以外・¥100 未満の端数は付かない。
+ * 投げ銭1回で付くジュエル（¥100 ごとに1つ。**上限なし**。0051 決定4）。
+ * ¥100 未満の端数は付かない。数でない額は 0。
  */
-export function jewelsForTip(amountJpy: number, monthSoFar: number): number {
+export function jewelsForTip(amountJpy: number): number {
   if (!Number.isFinite(amountJpy) || amountJpy < 100) return 0;
-  const n = Math.min(Math.floor(amountJpy / 100), SKIP.jewelPerTip);
-  return Math.max(0, Math.min(n, SKIP.jewelPerMonth - monthSoFar));
+  return Math.floor(amountJpy / 100);
 }
 
 /** 残り `remainingMs` をジュエルで終わらせるのに要る数（30分ごとに1つ。切り上げ） */
@@ -543,7 +539,11 @@ export type Me = {
   wear: Wear;
   jewels: { n: number; nextExpiry: number | null; debt: number };
   ads: { left: number; perDay: number; enabled: boolean };
-  /** はじめの1回の時短を、まだ使っていない用事 */
+  /**
+   * 案内（G-86）が、まだその段を出すか。**その用事をまだ一度も受け取っていなければ true**
+   * （調理は `cook.collect`、おつかいは `errand.collect` を一度通すと false）。
+   * 時短の出どころではない（時短は、はじめに配るジュエルで行う。0051 決定5）
+   */
   tutorial: { cook: boolean; errand: boolean };
   listings: Listing[];
   now: number;
@@ -570,7 +570,7 @@ export type Act =
   | { op: string; type: "cook.start"; stove: string; slug: string }
   | { op: string; type: "cook.collect"; stove: string }
   | { op: string; type: "recipe.buy"; slug: string }
-  | { op: string; type: "skip"; job: "errand" | string; source: "jewel" | "ad" | "tutorial"; ticket?: string }
+  | { op: string; type: "skip"; job: "errand" | string; source: "jewel" | "ad"; ticket?: string }
   | { op: string; type: "ad.ticket" }
   | { op: string; type: "wear"; wear: Wear };
 
@@ -593,6 +593,8 @@ export type Why =
   | "stove-closed"
   | "coins"
   | "jewels"
+  /** 描いたキャラクターの無い人の `wear`（G-28） */
+  | "no-character"
   | "ad-limit"
   | "ad-off"
   | "limit"
