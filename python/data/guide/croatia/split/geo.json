@@ -1,0 +1,281 @@
+{
+ "palace": {
+  "q": "Dioklecijanova palača, Split",
+  "lat": 43.508505,
+  "lon": 16.440249,
+  "name": "Dioklecijanova palača",
+  "osm": "https://www.openstreetmap.org/way/124205148",
+  "type": "attraction",
+  "addr": "Dioklecijanova palača, Podrum, Gradski kotar Grad, Split, Grad Split, Splitsko-dalmatinska županija, 21102, Croația"
+ },
+ "peristil": {
+  "q": "Peristil, Split",
+  "lat": 43.508239,
+  "lon": 16.440169,
+  "name": "Peristil",
+  "osm": "https://www.openstreetmap.org/way/29704912",
+  "type": "pedestrian",
+  "addr": "Peristil, Gradski kotar Grad, Split, Grad Split, Splitsko-dalmatinska županija, 21102, Croația"
+ },
+ "bell": {
+  "q": "Zvonik svetog Duje, Split",
+  "lat": 43.508094,
+  "lon": 16.440268,
+  "name": "Zvonik svetog Duje",
+  "osm": "https://www.openstreetmap.org/way/164792284",
+  "type": "tower",
+  "addr": "Zvonik svetog Duje, Peristil, Gradski kotar Grad, Split, Grad Split, Splitsko-dalmatinska županija, 21102, Croația"
+ },
+ "jupiter": {
+  "q": "Jupiterov hram, Split",
+  "lat": 43.508315,
+  "lon": 16.439588,
+  "name": "Jupiterov hram",
+  "osm": "https://www.openstreetmap.org/way/124199046",
+  "type": "temple",
+  "addr": "Jupiterov hram, Grabovčeva širina, Gradski kotar Grad, Split, Grad Split, Splitsko-dalmatinska županija, 21102, Croația"
+ },
+ "cellars": {
+  "q": "Podrumi Dioklecijanove palače, Split",
+  "lat": 43.507579,
+  "lon": 16.439785,
+  "name": "Podrumi Dioklecijanove palače",
+  "osm": "https://www.openstreetmap.org/node/8857605118",
+  "type": "archaeological_site",
+  "addr": "Podrumi Dioklecijanove palače, Podrum, Gradski kotar Grad, Split, Grad Split, Splitsko-dalmatinska županija, 21102, Croa"
+ },
+ "pjaca": {
+  "q": "Narodni trg, Split",
+  "lat": 43.508915,
+  "lon": 16.438766,
+  "name": "Narodni trg",
+  "osm": "https://www.openstreetmap.org/way/142921052",
+  "type": "pedestrian",
+  "addr": "Narodni trg, Dobri, Gradski kotar Grad, Split, Grad Split, Splitsko-dalmatinska županija, 21102, Croația"
+ },
+ "riva": {
+  "q": "Riva, Split",
+  "lat": 43.507797,
+  "lon": 16.438172,
+  "name": "Obala hrvatskog narodnog preporoda",
+  "osm": "https://www.openstreetmap.org/relation/10034116",
+  "type": "square",
+  "addr": "Obala hrvatskog narodnog preporoda, Gradski kotar Grad, Split, Grad Split, Splitsko-dalmatinska županija, Croația"
+ },
+ "marjan": {
+  "q": "Park šuma Marjan, Split",
+  "lat": 43.508556,
+  "lon": 16.409304,
+  "name": "Park-šuma Marjan",
+  "osm": "https://www.openstreetmap.org/relation/9342886",
+  "type": "protected_area",
+  "addr": "Park-šuma Marjan, Split, Grad Split, Splitsko-dalmatinska županija, Croația"
+ },
+ "varos": {
+  "q": "Varoš, Split",
+  "lat": 43.509686,
+  "lon": 16.433803,
+  "name": "Gradski kotar Varoš",
+  "osm": "https://www.openstreetmap.org/relation/11384047",
+  "type": "administrative",
+  "addr": "Gradski kotar Varoš, Split, Grad Split, Splitsko-dalmatinska županija, 21105, Croația"
+ },
+ "bacvice": {
+  "q": "Plaža Bačvice, Split",
+  "lat": 43.501937,
+  "lon": 16.445978,
+  "name": "Bačvice",
+  "osm": "https://www.openstreetmap.org/relation/17866195",
+  "type": "beach",
+  "addr": "Bačvice, Gradski kotar Bačvice, Split, Grad Split, Splitsko-dalmatinska županija, Croația"
+ },
+ "mestrovic": {
+  "q": "Galerija Meštrović, Split",
+  "lat": 43.504917,
+  "lon": 16.41794,
+  "name": "Galerija Meštrović",
+  "osm": "https://www.openstreetmap.org/way/84629308",
+  "type": "museum",
+  "addr": "Galerija Meštrović, 46, Šetalište Ivana Meštrovića, Gradski kotar Meje, Split, Grad Split, Splitsko-dalmatinska županija"
+ },
+ "museum": {
+  "q": "Arheološki muzej Split",
+  "lat": 43.515904,
+  "lon": 16.434582,
+  "name": "Arheološki muzej",
+  "osm": "https://www.openstreetmap.org/way/118154598",
+  "type": "museum",
+  "addr": "Arheološki muzej, 25, Zrinsko-Frankopanska, Table, Gradski kotar Spinut, Split, Grad Split, Splitsko-dalmatinska županij"
+ },
+ "peskarija": {
+  "q": "Peškarija, Split",
+  "lat": 43.509113,
+  "lon": 16.437403,
+  "name": "Ribarnica",
+  "osm": "https://www.openstreetmap.org/way/122773766",
+  "type": "marketplace",
+  "addr": "Ribarnica, 5, Obrov, Dobri, Gradski kotar Grad, Split, Grad Split, Splitsko-dalmatinska županija, 21102, Croația"
+ },
+ "salona": {
+  "q": "Salona, Solin",
+  "lat": 43.549226,
+  "lon": 16.478544,
+  "name": "Solin",
+  "osm": "https://www.openstreetmap.org/relation/2827005",
+  "type": "administrative",
+  "addr": "Solin, Grad Solin, Splitsko-dalmatinska županija, Croația"
+ },
+ "klis": {
+  "q": "Tvrđava Klis",
+  "lat": 43.560034,
+  "lon": 16.524327,
+  "name": "Tvrđava Klis",
+  "osm": "https://www.openstreetmap.org/way/128673613",
+  "type": "castle",
+  "addr": "Tvrđava Klis, Skalice, Klis-Megdan, Radići, Klis, Općina Klis, Splitsko-dalmatinska županija, 21231, Croația"
+ },
+ "krka": {
+  "q": "Skradinski buk",
+  "lat": 43.805149,
+  "lon": 15.963996,
+  "name": "Skradinski Buk",
+  "osm": "https://www.openstreetmap.org/node/4380753729",
+  "type": "waterfall",
+  "addr": "Skradinski Buk, Lozovac, Grad Šibenik, Šibensko-kninska županija, 22221, Croația"
+ },
+ "hvar": {
+  "q": "Hvar, Hrvatska",
+  "lat": 43.172324,
+  "lon": 16.442175,
+  "name": "Grad Hvar",
+  "osm": "https://www.openstreetmap.org/relation/11102711",
+  "type": "administrative",
+  "addr": "Grad Hvar, Splitsko-dalmatinska županija, Croația"
+ },
+ "brac": {
+  "q": "Zlatni rat, Bol",
+  "lat": 43.25709,
+  "lon": 16.634647,
+  "name": "Zlatni rat",
+  "osm": "https://www.openstreetmap.org/way/299176619",
+  "type": "beach",
+  "addr": "Zlatni rat, Bol, Općina Bol, Splitsko-dalmatinska županija, Croația"
+ },
+ "feral": {
+  "q": "Konoba Feral, Senjska, Split",
+  "lat": 43.508519,
+  "lon": 16.434366,
+  "name": "Konoba - Pizzeria Feral",
+  "osm": "https://www.openstreetmap.org/node/9041450445",
+  "type": "restaurant",
+  "addr": "Konoba - Pizzeria Feral, 2, Senjska ulica, Gradski kotar Varoš, Split, Grad Split, Splitsko-dalmatinska županija, 21105,"
+ },
+ "portofino": {
+  "q": "Portofino, Poljana Grgura Ninskog, Split",
+  "lat": 43.508426,
+  "lon": 16.440825,
+  "name": "Portofino",
+  "osm": "https://www.openstreetmap.org/node/6659004385",
+  "type": "restaurant",
+  "addr": "Portofino, 7, Poljana Grgura Ninskog, Gradski kotar Grad, Split, Grad Split, Splitsko-dalmatinska županija, 21000, Croaț"
+ },
+ "adriatic": {
+  "q": "Restaurant Adriatic, Sustipanski put, Split",
+  "lat": 43.500801,
+  "lon": 16.428279,
+  "name": "Restaurant Adriatic",
+  "osm": "https://www.openstreetmap.org/node/1573855777",
+  "type": "restaurant",
+  "addr": "Restaurant Adriatic, 2, Sustjepanski put, Gradski kotar Meje, Split, Grad Split, Splitsko-dalmatinska županija, 21109, C"
+ },
+ "zoi": {
+  "q": "Zoi, Obala hrvatskog narodnog preporoda, Split",
+  "lat": 43.507532,
+  "lon": 16.439936,
+  "name": "ZOI",
+  "osm": "https://www.openstreetmap.org/node/12344892428",
+  "type": "restaurant",
+  "addr": "ZOI, 23, Obala hrvatskog narodnog preporoda, Gradski kotar Grad, Split, Grad Split, Splitsko-dalmatinska županija, 21102"
+ },
+ "uje": {
+  "q": "Uje Oil Bar, Dominisova, Split",
+  "lat": 43.508946,
+  "lon": 16.439818,
+  "name": "Uje Oil Bar",
+  "osm": "https://www.openstreetmap.org/node/4283022189",
+  "type": "restaurant",
+  "addr": "Uje Oil Bar, 3, Dominisova ulica, Dobri, Gradski kotar Grad, Split, Grad Split, Splitsko-dalmatinska županija, 21000, Cr"
+ },
+ "pazar": {
+  "q": "Stari pazar, Split",
+  "lat": 43.508005,
+  "lon": 16.44172,
+  "name": "Stari pazar",
+  "osm": "https://www.openstreetmap.org/way/125506928",
+  "type": "pedestrian",
+  "addr": "Stari pazar, Glavna tržnica, Gradski kotar Grad, Split, Grad Split, Splitsko-dalmatinska županija, 21102, Croația"
+ },
+ "cathedral": {
+  "q": "Katedrala Svetog Duje",
+  "lat": 43.508047,
+  "lon": 16.440428,
+  "name": "katedrala svetog Duje",
+  "osm": "https://www.openstreetmap.org/way/272588434",
+  "type": "place_of_worship",
+  "addr": "katedrala svetog Duje, 2, Peristil, Gradski kotar Grad, Split, Grad Split, Splitsko-dalmatinska županija, 21000, Croația"
+ },
+ "gregory": {
+  "q": "Grgur Ninski",
+  "lat": 43.509432,
+  "lon": 16.440794,
+  "name": "Grgur Ninski",
+  "osm": "https://www.openstreetmap.org/node/4221604987",
+  "type": "artwork",
+  "addr": "Grgur Ninski, Ulica kralja Tomislava, Dobri, Gradski kotar Grad, Split, Grad Split, Splitsko-dalmatinska županija, 21102"
+ },
+ "trogir": {
+  "q": "Trogir",
+  "lat": 43.516414,
+  "lon": 16.249716,
+  "name": "Grad Trogir",
+  "osm": "https://www.openstreetmap.org/relation/10479832",
+  "type": "administrative",
+  "addr": "Grad Trogir, Splitsko-dalmatinska županija, Croația"
+ },
+ "ikra": {
+  "q": "Domaldova 2, Split",
+  "lat": 43.509586,
+  "lon": 16.438312,
+  "name": "Domaldova",
+  "osm": "https://www.openstreetmap.org/way/119932012",
+  "type": "pedestrian",
+  "addr": "Domaldova, Dobri, Gradski kotar Grad, Split, Grad Split, Splitsko-dalmatinska županija, 21102, Croația"
+ },
+ "goldengate": {
+  "q": "Zlatna vrata Split",
+  "lat": 43.50918,
+  "lon": 16.440651,
+  "name": "Zlatna vrata",
+  "osm": "https://www.openstreetmap.org/node/327191536",
+  "type": "city_gate",
+  "addr": "Zlatna vrata, Dioklecijanova, Dobri, Gradski kotar Grad, Split, Grad Split, Splitsko-dalmatinska županija, 21102, Croați"
+ },
+ "poljud": {
+  "q": "Stadion Poljud",
+  "lat": 43.519541,
+  "lon": 16.431919,
+  "name": "Gradski stadion u Poljudu",
+  "osm": "https://www.openstreetmap.org/way/142675682",
+  "type": "stadium",
+  "addr": "Gradski stadion u Poljudu, P, Poljud, Gradski kotar Spinut, Split, Grad Split, Splitsko-dalmatinska županija, 21105, Cro"
+ },
+ "bota": {
+  "q": "Bota Šare Adamova Split",
+  "lat": 43.508401,
+  "lon": 16.43937,
+  "name": "Bota Šare Split",
+  "osm": "https://www.openstreetmap.org/node/12168375293",
+  "type": "restaurant",
+  "addr": "Bota Šare Split, 3, Adamova, Gradski kotar Grad, Split, Grad Split, Splitsko-dalmatinska županija, 21102, Croația"
+ }
+}

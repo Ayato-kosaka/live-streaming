@@ -129,6 +129,9 @@
 }
 
 .gb-cover-foot .gb-credit { margin: 0; }
+/* 表紙の出どころの字は1行（高さ16px）。見た目は変えず、指の当たりだけ 48px に広げる（上は絵、下は余白だけ） */
+.gb-cover-foot .gb-credit a { position: relative; }
+.gb-cover-foot .gb-credit a::after { content: ""; position: absolute; inset: -16px -4px; }
 
 /* 題を焼いた表紙（#1228）。絵の上に字を重ねず、h1 は絵の上に記事の題として（ブログの「記事の題 → アイキャッチ」）。
    h1 は1つの文の大きさ。絵の大きな街の名前と張り合わせない（同じ字が二重に見える）。地は紙のまま、字は `--ink` */

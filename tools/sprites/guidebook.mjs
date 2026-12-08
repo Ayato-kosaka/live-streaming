@@ -611,9 +611,16 @@ async function main() {
     await card.scrollIntoViewIfNeeded();
     await p.evaluate(() => window.scrollBy(0, -120));
     await settle(p);
-    const y0 = await p.evaluate(() => window.scrollY);
+    const yBefore = await p.evaluate(() => window.scrollY);
+    /* 開く「押した瞬間」の高さを控える。Playwright は押す前に、上に覆いがあると面を動かして押し直す（押す直前の
+       高さが y0 のままだと、道具の動かした分を「戻らない」と数えてしまう）。窓が開く前（捕まえる段）の高さで測る */
+    await p.evaluate(() => {
+      window.__gbY = null;
+      document.addEventListener("click", () => { window.__gbY = window.scrollY; }, { capture: true, once: true });
+    });
     await card.click();
     await settle(p);
+    const y0 = (await p.evaluate(() => window.__gbY)) ?? yBefore;
     if ((await openId(p)) !== first) fail(`札を押しても ${first} が開かない`);
     if ((await hashOf(p)) !== `#${first}`) fail(`開いたのに URL が #${first} にならない（${await hashOf(p)}）`);
     const overOpen = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -629,7 +636,7 @@ async function main() {
     if (await openId(p)) fail("閉じるボタンで閉じない");
     if ((await hashOf(p)) !== "") fail(`閉じたのに URL にハッシュが残る（${await hashOf(p)}）`);
     const y1 = await p.evaluate(() => window.scrollY);
-    if (Math.abs(y1 - y0) > 4) fail(`閉じたあと元の位置に戻らない（${y0} → ${y1}）`);
+    if (Math.abs(y1 - y0) > 4) fail(`閉じたあと元の位置に戻らない（押した瞬間 ${y0} → ${y1}。押す前 ${yBefore}）`);
     const focused = await p.evaluate((id) => document.activeElement?.getAttribute("href") === `#${id}`, first);
     if (!focused) fail("閉じたあと、押した札にフォーカスが戻らない");
 
