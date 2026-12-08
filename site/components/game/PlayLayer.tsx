@@ -1,18 +1,27 @@
 "use client";
 
 /**
- * **遊ぶ層（島のくらし）。** 表紙の島の「あそぶ」から入る、画面いっぱいの1枚（G-80）。
+ * **遊ぶ層（島のくらし）。** 表紙の島そのものの上で動く（G-80。扉・重ね・出るボタンは無い）。
  *
- * ここから先（描き手・絵の表・板・見本の口）は、押したときにだけ読み込む束に入る（G-83）。
- * 表紙の最初の読み込みに乗るのは、入口のボタン（`PlayDoor.tsx`）だけ。
+ * 表紙はまず止まった1枚（`GameIsland.tsx` の絵と入口のリンク）を出し、島に触れたときに
+ * この束（描き手・絵の表・板・口）を取りにくる（G-83）。ここは島の枠（`GameLive.tsx`）の中に
+ * 道具（コイン・メニュー・決めるボタン・帯）を置き、板だけをページの上（`body`）に出す。
  *
  * ## 画面の決まり
  *
- * - 字は**上の帯1本**にだけ出す（案内鳥のことば・受け取ったもの・断られた理由）。島の上に字を置かない
- * - **決めるボタンは1つ。** 近づいた遊び場の札だけが下に大きく出る（どれか1つに寄っている）
- * - 出るボタンは**いつも左上**。メニューは右の縦1列（ジョイスティックは左半分を使う）
+ * - 字は**帯1本**にだけ出す（案内鳥のことば・受け取ったもの・断られた理由）。島の上に字を置かない
+ * - **決めるボタンは1つ。** 近づいた遊び場の札だけが下に大きく出る
+ * - 建物を押すと、入口の前まで歩いて、着いたら入る（街の9軒はその面へ。遊び場は板が開く）
  * - 板が開いているあいだは歩かない
  * - 結果は口が決める（G-90）。ここは送って、返ってきた `me` を映すだけ。時計は口の時計に合わせて数える
+ *
+ * ## 誰が何をできるか（決定の記録 0051）
+ *
+ * | 人 | 歩く姿 | 持たせる | 遊び場 |
+ * | --- | --- | --- | --- |
+ * | ログインしていない | あやとの決まった姿 | 出さない | 「ログインすると遊べます」の1行（ボタンは置かない。G-86） |
+ * | ログインしている | あやとの決まった姿 | 出さない | 遊べる |
+ * | 描いたキャラクターを持っている | その絵 | 出す | 遊べる |
  */
 
 import "./game.css";
@@ -20,34 +29,34 @@ import "./game.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { readySignIn, useAuth } from "@/lib/auth";
-import { SignInWarn } from "@/components/live/SignIn";
+import { useAuth } from "@/lib/auth";
+import { useHeld } from "@/lib/liveStats";
 import Icon from "@/components/ui/IconCore";
 import { PLACES } from "@/components/island/layout";
+import { rosterOf } from "@/components/island/roster";
 import { RESIDENTS } from "@/content/residents";
 import { PLOTS, STOVES, WEAR_DEFAULT, type ActResult, type IslandState, type MarketBoard, type Me } from "@/content/game";
 import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";
-import type { MockApi } from "./mock";
-import { ART, dishArt } from "./art";
-import { figureOf, lookKey, readTraveler, saveTraveler, type Look } from "./look";
-import { spotById } from "./layout";
-import { createScene, type Scene, type SceneView } from "./scene";
+import { ART, sceneDish } from "./art";
+import { figureOf, lookKey, type Look } from "./look";
+import { makeGeo } from "./layout";
+import { FOLK_MAX, createScene, type Scene, type SceneView } from "./scene";
 import { markSeen, readSeen, stepOf } from "./tutorial";
 import { WHY, listingWord } from "./words";
-import { Go, Sheet, Coin, Jewel, type Play, type SheetId } from "./ui";
+import { Sheet, Coin, Jewel, type Play, type SheetId } from "./ui";
+import { gameIslandOf } from "./islands";
 import KitchenSheet from "./KitchenSheet";
 import ErrandSheet from "./ErrandSheet";
 import ShopSheet from "./ShopSheet";
 import MarketSheet from "./MarketSheet";
 import { BagSheet, BookSheet } from "./BagSheet";
 import WearSheet from "./WearSheet";
-import IslandSheet from "./IslandSheet";
-import LookSheet from "./LookSheet";
+import IslandSheet, { LandmarkSheet } from "./IslandSheet";
 
 /** メニュー（右の縦1列）。「持たせる」の絵は、いま歩いている姿 */
 const MENU: { id: SheetId; label: string; img: string | null }[] = [
   { id: "bag", label: "持ち物", img: "/tip/satchel.webp" },
-  { id: "book", label: "図鑑", img: dishArt("hottarakashi-bread") },
+  { id: "book", label: "図鑑", img: sceneDish("hottarakashi-bread") },
   { id: "wear", label: "持たせる", img: null },
   { id: "island", label: "島のみんな", img: ART["villager-a"].src },
 ];
@@ -55,24 +64,44 @@ const MENU: { id: SheetId; label: string; img: string | null }[] = [
 /** 島の上の帯に、受け取ったもの・断られた理由を出しておく長さ */
 const SAY_MS = 3600;
 
+/** 日本時間で数えた通算日数（住人の顔ぶれの日替わりの種。`components/island/roster.ts` と同じ数え方） */
+const jstDay = (d: Date) => Math.floor((d.getTime() + 9 * 3600000) / 86400000);
+
 type Action = { label: string; run: () => void; tone: "main" | "go" };
 
-export default function PlayLayer({ onClose }: { onClose: () => void }) {
+/** 島の枠（`GameLive.tsx`）が持っている要素。描き手はここに描き、ここで指とキーを聞く */
+export type PlayEls = {
+  host: HTMLElement;
+  surface: HTMLElement;
+  keys: HTMLElement;
+  stickBase: HTMLElement;
+  stickKnob: HTMLElement;
+};
+
+export type PlayProps = {
+  /** 島の定義の鍵（`islands/index.ts`） */
+  island: string;
+  els: PlayEls;
+  /** 住人の候補（その章の名簿）。今日の顔ぶれはここで選ぶ */
+  folk: { icon: string; days: number; score?: number }[];
+  /** 描き手を呼んだきっかけの「押した」（島の枠の中の位置）。描けたら、そこへ歩く */
+  firstTap?: { x: number; y: number } | null;
+  /** 最初の1枚を作るとき（`tools/sprites/gameposter.mjs`） */
+  poster?: "phone" | "wide" | null;
+  onReady: () => void;
+  /** 寄せ引きのボタンを、描き手につなぐ */
+  bindZoom: (fn: ((d: 1 | -1) => void) | null) => void;
+  onZoom: (i: number, n: number) => void;
+};
+
+export default function PlayLayer({ island: islandKey, els, folk, firstTap, poster, onReady, bindZoom, onZoom }: PlayProps) {
+  const def = gameIslandOf(islandKey)!;
+  const geo = useMemo(() => makeGeo(def), [def]);
   const auth = useAuth();
   const router = useRouter();
-  /**
-   * 街の入口・図鑑から面へ。開いたときに積んだ履歴を、その面で置きかえる（戻ると表紙へ1回で戻る）。
-   * 遊ぶ層は閉じずに置いておく——表紙が外れるときに一緒に外れるので、移るあいだに表紙が一瞬見えない
-   */
-  const onLeave = useCallback((href: string) => router.replace(href), [router]);
-  const root = useRef<HTMLDivElement>(null);
-  const host = useRef<HTMLDivElement>(null);
-  const surface = useRef<HTMLDivElement>(null);
-  const stickBase = useRef<HTMLDivElement>(null);
-  const stickKnob = useRef<HTMLDivElement>(null);
+  const leave = useCallback((href: string) => router.push(href), [router]);
   const scene = useRef<Scene | null>(null);
   const [ready, setReady] = useState(false);
-  const [broken, setBroken] = useState(false);
   const [focus, setFocus] = useState<string | null>(null);
   const [sheet, setSheet] = useState<{ id: SheetId; arg?: string } | null>(null);
   const [me, setMe] = useState<Me | null>(null);
@@ -85,14 +114,15 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
   const [seenFlags, setSeenFlags] = useState(readSeen);
   const [tick, setTick] = useState(0);
   const [api, setApi] = useState<GameApi | null>(null);
-  const mock = useRef<MockApi | null>(null);
+  /** 確かめる道具だけが使う、建った予定地の上書き（見本の口のときだけ） */
+  const [forceBuilt, setForceBuilt] = useState<string[]>([]);
   const skew = useRef(0);
   const toastTimer = useRef(0);
   /** いちばん新しい持ち物。断られた答えには持ち物が付かないので、理由の言い分けはこれで見る */
   const meNow = useRef<Me | null>(null);
-  /** 本人のキャラクター（引いた相手ごとに1つ）と、選んだ旅人 */
+  /** 本人のキャラクター（引いた相手ごとに1つ） */
   const [own, setOwn] = useState<{ who: string; id: string | null } | null>(null);
-  const [traveler, setTraveler] = useState<number | null>(readTraveler);
+  const held = useHeld();
 
   const mockFlag = useMemo(() => new URLSearchParams(window.location.search).get("gamemock"), []);
   const now = useCallback(() => Date.now() + skew.current, []);
@@ -100,13 +130,11 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
   /* ------------------------------------------------------------ 口 */
 
   useEffect(() => {
+    if (poster) return;
     if (mockFlag !== null) {
       let alive = true;
       void import("./mock").then((m) => {
-        if (!alive) return;
-        const a = m.mockApi(mockFlag);
-        mock.current = a;
-        setApi(a);
+        if (alive) setApi(m.mockApi(mockFlag));
       });
       return () => {
         alive = false;
@@ -120,7 +148,7 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
       return;
     }
     setApi(realApi(auth.token));
-  }, [mockFlag, auth.user, auth.token]);
+  }, [poster, mockFlag, auth.user, auth.token]);
 
   const take = useCallback((m: Me) => {
     skew.current = m.now - Date.now();
@@ -147,12 +175,13 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
   }, [api, take]);
 
   const loadIsland = useCallback(async () => {
+    if (poster) return;
     /* 島の進み具合はログインしていなくても読める（口が公開している） */
     const reader = api ?? (mockFlag === null ? realApi(async () => null) : null);
     if (!reader) return;
     const s = await reader.island();
     if (s) setIsland(s);
-  }, [api, mockFlag]);
+  }, [api, mockFlag, poster]);
 
   const loadBoard = useCallback(() => {
     if (!api) return;
@@ -168,17 +197,8 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
 
   /* ------------------------------------------------------------ 姿 */
 
-  /**
-   * 誰として姿を引くか。ログインしていない人は旅人。ログインの途中（`me` を読む前）は決めない——
-   * 決めると、キャラクターを持っている人に一瞬だけ旅人の選び直しが出る
-   */
-  const who = me
-    ? `me:${auth.user?.uid ?? "mock"}`
-    : down
-      ? "down"
-      : out && !(mockFlag === null && auth.user)
-        ? "out"
-        : null;
+  /** 誰として姿を引くか。ログインの途中（`me` を読む前）は決めない */
+  const who = me ? `me:${auth.user?.uid ?? "mock"}` : down ? "down" : out && !(mockFlag === null && auth.user) ? "out" : null;
   useEffect(() => {
     if (!who || who === "out" || own?.who === who) return;
     let alive = true;
@@ -194,26 +214,20 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
     };
   }, [who, own, api, mockFlag, auth.user]);
   /** 本人のキャラクターの絵の id。null は持っていない、undefined はまだ分からない */
-  const charId = who === null ? undefined : who === "out" ? null : own?.who === who ? own.id : undefined;
-  const look: Look | null =
-    charId === undefined ? null : charId ? { kind: "char", id: charId } : { kind: "traveler", n: traveler ?? 1 };
+  const charId = poster ? null : who === null ? undefined : who === "out" ? null : own?.who === who ? own.id : undefined;
+  const look: Look | null = charId === undefined ? null : charId ? { kind: "char", id: charId } : { kind: "ayato" };
   const lookId = look ? lookKey(look) : null;
-  const lookSrc = look ? figureOf(look).src : null;
+  /** 持たせる（料理を手に持つ）は、描いたキャラクターを持っている人だけ（決定の記録 0051 決定2） */
+  const canWear = !!me && look?.kind === "char";
 
-  const pickTraveler = useCallback((n: number) => {
-    saveTraveler(n);
-    setTraveler(n);
-    setSheet(null);
-  }, []);
-
-  /** 送って、返ってきた `me` を映す。断られたら上の帯に1行 */
+  /** 送って、返ってきた `me` を映す。断られたら帯に1行 */
   const handle = useCallback(
     (r: ActResult) => {
       if (r.me) take(r.me);
       if (!r.ok) {
         if (r.why === "signin") {
           setOut(true);
-          setSheet({ id: "signin" });
+          setSheet({ id: "needlogin" });
         } else {
           const m = r.me ?? meNow.current;
           say(r.why === "listing-limit" && m ? listingWord(m) : WHY[r.why]);
@@ -262,7 +276,11 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
     return () => window.clearTimeout(id);
   }, [me, now, tick]);
 
-  const step = useMemo(() => (me ? stepOf(me, seenFlags, now()) : null), [me, seenFlags, now, tick]);
+  const step = useMemo(
+    () => (me && look ? stepOf(me, seenFlags, now(), look.kind === "char") : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 時刻が進んだら tick で出し直す
+    [me, look?.kind, seenFlags, now, tick],
+  );
 
   const seen = useCallback((k: "book" | "shop" | "wore") => {
     markSeen(k);
@@ -271,29 +289,76 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
 
   /* ------------------------------------------------------------ 描き手 */
 
+  const runAction = useRef<() => void>(() => {});
+  const arrive = useRef<(spot: string) => void>(() => {});
+  const readyRef = useRef(onReady);
+  readyRef.current = onReady;
+  const zoomRef = useRef(onZoom);
+  zoomRef.current = onZoom;
+
+  /* 今日の顔ぶれ（日替わり。人数は描き手の上限まで） */
+  const roster = useMemo(() => rosterOf(folk.filter((f) => f.icon), FOLK_MAX, jstDay(new Date())), [folk]);
+
   useEffect(() => {
     let dead = false;
     let made: Scene | null = null;
-    createScene(host.current!, surface.current!, { base: stickBase.current!, knob: stickKnob.current! }, {
-      onFocus: (id) => setFocus(id),
-      onReady: () => setReady(true),
-      onAction: () => runAction.current(),
+    createScene({
+      def,
+      host: els.host,
+      surface: els.surface,
+      keys: els.keys,
+      stick: { base: els.stickBase, knob: els.stickKnob },
+      folk: roster.map((f) => ({ icon: f.icon, held: null })),
+      poster: poster ? def.poster[poster] : undefined,
+      ev: {
+        onFocus: (id) => setFocus(id),
+        onReady: () => {
+          setReady(true);
+          readyRef.current();
+        },
+        onAction: () => runAction.current(),
+        onArrive: (id) => arrive.current(id),
+        onZoom: (i, n) => zoomRef.current(i, n),
+      },
     })
       .then((s) => {
         if (dead) s.destroy();
         else {
           made = s;
           scene.current = s;
+          bindZoom((d) => s.zoomBy(d));
           setTick((n) => n + 1);
         }
       })
-      .catch(() => !dead && setBroken(true));
+      .catch(() => {
+        /* 描けない端末（WebGL が無い）。表紙の絵と入口のリンクがそのまま残る */
+      });
     return () => {
       dead = true;
+      bindZoom(null);
       made?.destroy();
       scene.current = null;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 描き手は1回だけ作る
   }, []);
+
+  /* 描き手を呼んだ「押した」へ歩く（表紙の絵を押した人を、押したところへ連れていく） */
+  const tapped = useRef(false);
+  useEffect(() => {
+    if (!ready || tapped.current || !firstTap) return;
+    tapped.current = true;
+    scene.current?.tapAt(firstTap.x, firstTap.y);
+  }, [ready, firstTap]);
+
+  /* 最初の1枚を、作る道具に渡す */
+  useEffect(() => {
+    if (!ready || !poster) return;
+    (window as unknown as { __gamePoster?: string | null }).__gamePoster = scene.current?.posterPng() ?? null;
+  }, [ready, poster]);
+
+  useEffect(() => {
+    scene.current?.setHeld(held);
+  }, [held, tick]);
 
   const lookRef = useRef(lookId);
   lookRef.current = lookId;
@@ -303,15 +368,21 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
     const w = window as unknown as { __gameScene?: unknown };
     w.__gameScene = {
       where: () => scene.current?.where() ?? null,
-      walkTo: (id: string) => scene.current?.walkTo(id),
+      walkTo: (id: string, arrive?: boolean) => scene.current?.walkTo(id, arrive),
+      tapAt: (x: number, y: number) => scene.current?.tapAt(x, y),
+      zoomBy: (d: 1 | -1) => scene.current?.zoomBy(d),
       peek: (x: number, y: number, zoom: number) => scene.current?.peek(x, y, zoom),
       look: () => lookRef.current,
       reload: () => loadMe(),
+      build: (ids: string[]) => setForceBuilt(ids),
+      spots: () => geo.spots.map((s) => ({ id: s.id, x: s.x, y: s.y })),
     };
     return () => {
       delete w.__gameScene;
     };
-  }, [mockFlag, loadMe]);
+  }, [mockFlag, loadMe, geo]);
+
+  const builtOf = useCallback((id: string) => !!island?.open[id] || forceBuilt.includes(id), [island, forceBuilt]);
 
   const view = useMemo<SceneView>(
     () => ({
@@ -323,12 +394,12 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
         }),
       ),
       errand: me?.errand ? { endsAt: me.errand.endsAt } : null,
-      built: Object.fromEntries(PLOTS.map((p) => [p.id, !!island?.open[p.id]])),
-      wear: me?.wear ?? WEAR_DEFAULT,
+      built: Object.fromEntries(PLOTS.map((p) => [p.id, builtOf(p.id)])),
+      wear: canWear ? (me?.wear ?? WEAR_DEFAULT) : null,
       skew: skew.current,
       guide: step && !step.at.startsWith("menu:") ? step.at : null,
     }),
-    [me, island, step],
+    [me, island, step, canWear, builtOf],
   );
   useEffect(() => {
     scene.current?.setView(view);
@@ -341,100 +412,105 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 姿が替わったときだけ置き直す
   }, [lookId, tick]);
 
-  /* ------------------------------------------------------------ 決めるボタン */
+  /* ------------------------------------------------------------ 板と決めるボタン */
 
   const openSheet = useCallback((id: SheetId, arg?: string) => setSheet({ id, arg }), []);
   const closeSheet = useCallback(() => {
     setSheet(null);
-    root.current?.focus({ preventScroll: true });
-  }, []);
+    els.keys.focus({ preventScroll: true });
+  }, [els.keys]);
 
-  /** 遊ぶにはログインが要る板。ログインしていなければ、ログインの板を出す */
+  /** 遊ぶにはログインが要る板。ログインしていなければ、1行だけの板を出す（ログインのボタンは置かない） */
   const needMe = useCallback(
     (id: SheetId, arg?: string) => {
       if (me) openSheet(id, arg);
-      else if (out) openSheet("signin");
+      else if (out || down) openSheet("needlogin");
     },
-    [me, out, openSheet],
+    [me, out, down, openSheet],
   );
 
+  /** 遊び場1つで何をするか（決めるボタンと、押して着いたときで同じ） */
+  const doSpot = useCallback(
+    (id: string) => {
+      const s = geo.spotById(id);
+      if (!s) return;
+      switch (s.kind) {
+        case "town": {
+          const place = PLACES.find((p) => p.id === s.town);
+          if (place) leave(place.href);
+          return;
+        }
+        case "market":
+          return needMe("market");
+        case "recipe":
+          return needMe("recipe");
+        case "kitchen":
+          return needMe("kitchen");
+        case "errand":
+          return needMe("errand");
+        case "plot":
+          if (s.plot && builtOf(s.plot)) openSheet("landmark", s.plot);
+          else openSheet("island", s.plot);
+          return;
+      }
+    },
+    [geo, leave, needMe, openSheet, builtOf],
+  );
+  arrive.current = doSpot;
+
   const action: Action | null = useMemo(() => {
-    const s = focus ? spotById(focus) : undefined;
+    const s = focus ? geo.spotById(focus) : undefined;
     if (!s) return null;
+    const run = () => doSpot(s.id);
     switch (s.kind) {
       case "town": {
         const place = PLACES.find((p) => p.id === s.town);
-        if (!place) return null;
-        return { label: `${place.label}へ`, run: () => onLeave(place.href), tone: "go" };
+        return place ? { label: `${place.label}へ`, run, tone: "go" } : null;
       }
       case "market":
-        return { label: "市場をのぞく", run: () => needMe("market"), tone: "main" };
+        return { label: "市場をのぞく", run, tone: "main" };
       case "recipe":
-        return { label: "レシピ屋に入る", run: () => needMe("recipe"), tone: "main" };
+        return { label: "レシピ屋に入る", run, tone: "main" };
       case "kitchen":
-        return { label: "かまどを見る", run: () => needMe("kitchen"), tone: "main" };
+        return { label: "かまどを見る", run, tone: "main" };
       case "errand":
-        return { label: "小鳥に話しかける", run: () => needMe("errand"), tone: "main" };
+        return { label: "小鳥に話しかける", run, tone: "main" };
       case "plot": {
         const pl = PLOTS.find((p) => p.id === s.plot);
-        return { label: `${pl?.name ?? ""}を見る`, run: () => openSheet("island", s.plot), tone: "main" };
+        return { label: `${pl?.name ?? ""}を見る`, run, tone: "main" };
       }
     }
     return null;
-  }, [focus, needMe, onLeave, openSheet]);
-
-  const runAction = useRef<() => void>(() => {});
+  }, [focus, geo, doSpot]);
   runAction.current = () => action?.run();
 
-  /* ------------------------------------------------------------ キー */
-
+  /* 板は Esc で閉じる（島そのものは閉じない。出るボタンも無い） */
   const sheetRef = useRef(sheet);
   sheetRef.current = sheet;
-
   useEffect(() => {
-    root.current?.focus({ preventScroll: true });
     const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.isComposing) return;
+      if (e.key !== "Escape" || e.isComposing || !sheetRef.current) return;
       e.preventDefault();
-      if (sheetRef.current) closeSheet();
-      else onClose();
+      closeSheet();
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [closeSheet, onClose]);
+  }, [closeSheet]);
 
-  /* ログインの板が見えたら、Google の画面の支度を先にしておく（`SignIn.tsx` と同じ） */
+  /* 板が開いているあいだは、ページを送らない（板の中だけが動く） */
   useEffect(() => {
-    if (sheet?.id === "signin" && mockFlag === null) void readySignIn().catch(() => {});
-  }, [sheet, mockFlag]);
+    if (!sheet) return;
+    const html = document.documentElement;
+    const was = html.style.overflow;
+    html.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = was;
+    };
+  }, [sheet]);
 
-  /* 遊ぶ層を開いたら、ログインしていない人には板を1枚だけ出す（G-86） */
-  const askedSignIn = useRef(false);
+  /* 本物のログインから戻ってきたら、1行の板を閉じる */
   useEffect(() => {
-    if (out && !askedSignIn.current) {
-      askedSignIn.current = true;
-      setSheet({ id: "signin" });
-    }
-  }, [out]);
-
-  const signIn = async () => {
-    if (mock.current) {
-      mock.current.signIn();
-      /* 読み直してから閉じる（閉じた瞬間に、まだ旅人として姿の選び直しが出ないように） */
-      await loadMe();
-      closeSheet();
-      return;
-    }
-    await auth.signIn();
-  };
-  /* キャラクターの絵を持っていない人には、はじめの1回だけ姿を選んでもらう（島が見えてから） */
-  useEffect(() => {
-    if (ready && charId === null && traveler === null && !sheet) setSheet({ id: "look" });
-  }, [ready, charId, traveler, sheet]);
-
-  /* 本物のログインから戻ってきたら、板を閉じて読み直す */
-  useEffect(() => {
-    if (auth.user && sheetRef.current?.id === "signin") setSheet(null);
+    if (auth.user && sheetRef.current?.id === "needlogin") setSheet(null);
   }, [auth.user]);
 
   const play: Play | null = me
@@ -449,51 +525,49 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
         say,
         open: openSheet,
         close: closeSheet,
-        leave: onLeave,
+        leave,
         loadBoard,
         step,
         seen,
-        look: look ?? { kind: "traveler", n: traveler ?? 1 },
+        look: look ?? { kind: "ayato" },
       }
     : null;
 
+  if (poster) return null;
+
   /* ------------------------------------------------------------ 画面 */
 
-  const line = toast ?? (down ? WHY.closed : step?.say ?? null);
+  const line = toast ?? (down ? WHY.closed : (step?.say ?? null));
   const guideSpot = !toast && step && !step.at.startsWith("menu:") ? step.at : null;
   const guideMenu = !toast && step?.at.startsWith("menu:") ? step.at.slice(5) : null;
+  /* ログインしていない人は、図鑑と島のみんなだけ。持たせるは描いたキャラクターを持っている人だけ */
+  const menu = MENU.filter((m) => (m.id === "wear" ? canWear : m.id === "bag" ? !!me : true));
+  const lookSrc = look ? figureOf(look) : null;
 
-  return createPortal(
-    <div
-      className="play"
-      ref={root}
-      tabIndex={-1}
-      role="application"
-      aria-label="島のくらし"
-      data-ready={ready ? "1" : undefined}
-      /* 表紙の島（React の上では親）に、押した・触ったを渡さない */
-      onClick={(e) => e.stopPropagation()}
-      onPointerDown={(e) => e.stopPropagation()}
-      onPointerUp={(e) => e.stopPropagation()}
-      onTouchStart={(e) => e.stopPropagation()}
-    >
-      <div className="play-world" ref={host}>
-        <div className="play-surface" ref={surface} />
-        <div className="play-stick" ref={stickBase} aria-hidden />
-        <div className="play-knob" ref={stickKnob} aria-hidden />
-      </div>
-
-      {!ready && (
-        <div className="play-wait" aria-live="polite">
-          <img src="/tip/bird-fly.webp" alt="" width={120} height={120} />
-          <p>{broken ? "この端末では、島を開けませんでした" : "島へ渡っています"}</p>
-        </div>
+  const sheets = sheet && (
+    <div className="play-sheets">
+      {sheet.id === "needlogin" && (
+        <Sheet title="島のくらし" onClose={closeSheet}>
+          <div className="g-signin">
+            <img className="g-bird" src="/tip/bird-deliver.webp" alt="" width={110} height={110} />
+            <p className="g-lead">ログインすると遊べます</p>
+          </div>
+        </Sheet>
       )}
+      {sheet.id === "island" && <IslandSheet p={{ island, close: closeSheet, leave }} focus={sheet.arg} />}
+      {sheet.id === "landmark" && sheet.arg && <LandmarkSheet id={sheet.arg} close={closeSheet} leave={leave} />}
+      {sheet.id === "book" && <BookSheet p={{ me, close: closeSheet, leave, seen: me ? seen : undefined }} />}
+      {play && sheet.id === "kitchen" && <KitchenSheet p={play} />}
+      {play && sheet.id === "errand" && <ErrandSheet p={play} />}
+      {play && sheet.id === "recipe" && <ShopSheet p={play} />}
+      {play && sheet.id === "market" && <MarketSheet p={play} />}
+      {play && sheet.id === "bag" && <BagSheet p={play} />}
+      {play && canWear && sheet.id === "wear" && <WearSheet p={play} />}
+    </div>
+  );
 
-      <button className="play-exit" onClick={onClose} aria-label="島のくらしを出る">
-        <Icon name="close" size={22} />
-      </button>
-
+  return (
+    <div className="gi-play" data-ready={ready ? "1" : undefined}>
       {me && (
         <button className="play-purse" onClick={() => openSheet("bag")} aria-label="持ち物">
           <Coin n={me.coins} size={18} />
@@ -501,44 +575,39 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
         </button>
       )}
 
-      {line && (
+      {line && ready && (
         <div className={toast ? "play-band is-say" : "play-band"} role="status" aria-live="polite">
           <img src="/tip/bird-s.webp" alt="" width={34} height={34} />
           <p>{line}</p>
           {guideSpot && focus !== guideSpot && !sheet && (
-            <button className="play-band-go" onClick={() => scene.current?.walkTo(guideSpot)}>
+            <button className="play-band-go" onClick={() => scene.current?.walkTo(guideSpot, true)}>
               つれていって
             </button>
           )}
         </div>
       )}
 
-      <nav className="play-menu" aria-label="メニュー">
-        {MENU.map((m) => (
-          <button
-            key={m.id}
-            className={guideMenu === m.id ? "play-menu-btn is-guide" : "play-menu-btn"}
-            onClick={() =>
-              m.id === "island"
-                ? openSheet("island")
-                : /* ログインしていない旅人は、持たせる代わりに姿を選び直せる */
-                  m.id === "wear" && !me && look?.kind === "traveler"
-                  ? openSheet("look")
-                  : needMe(m.id)
-            }
-          >
-            <img
-              className={m.id === "wear" ? "play-menu-look" : undefined}
-              src={(m.id === "wear" ? lookSrc : m.img) ?? "/tip/bird-s.webp"}
-              alt=""
-              width={34}
-              height={34}
-              draggable={false}
-            />
-            <span>{m.label}</span>
-          </button>
-        ))}
-      </nav>
+      {ready && (
+        <nav className="play-menu" aria-label="メニュー">
+          {menu.map((m) => (
+            <button
+              key={m.id}
+              className={guideMenu === m.id ? "play-menu-btn is-guide" : "play-menu-btn"}
+              onClick={() => (m.id === "island" || m.id === "book" ? openSheet(m.id) : needMe(m.id))}
+            >
+              <img
+                className={m.id === "wear" ? "play-menu-look" : undefined}
+                src={(m.id === "wear" && lookSrc?.kind === "char" ? lookSrc.src : m.img) ?? "/tip/bird-s.webp"}
+                alt=""
+                width={34}
+                height={34}
+                draggable={false}
+              />
+              <span>{m.label}</span>
+            </button>
+          ))}
+        </nav>
+      )}
 
       {action && !sheet && (
         <button className={`play-act is-${action.tone}${guideSpot === focus ? " is-guide" : ""}`} onClick={action.run}>
@@ -547,33 +616,7 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
         </button>
       )}
 
-      {sheet?.id === "signin" && (
-        <Sheet title="島のくらし" onClose={closeSheet}>
-          <div className="g-signin">
-            <img className="g-bird" src="/tip/bird-deliver.webp" alt="" width={110} height={110} />
-            <p className="g-lead">ログインすると、パンを焼いたり、小鳥におつかいを頼んだりできます</p>
-            <SignInWarn />
-            <button className="signin-go" onClick={() => void signIn()} disabled={auth.busy}>
-              {auth.busy ? "つないでいます…" : "YouTubeでログイン"}
-            </button>
-          </div>
-        </Sheet>
-      )}
-      {sheet?.id === "island" && <IslandSheet p={{ island, close: closeSheet, leave: onLeave }} focus={sheet.arg} />}
-      {play && sheet?.id === "kitchen" && <KitchenSheet p={play} />}
-      {play && sheet?.id === "errand" && <ErrandSheet p={play} />}
-      {play && sheet?.id === "recipe" && <ShopSheet p={play} />}
-      {play && sheet?.id === "market" && <MarketSheet p={play} />}
-      {play && sheet?.id === "bag" && <BagSheet p={play} />}
-      {play && sheet?.id === "book" && <BookSheet p={play} />}
-      {play && sheet?.id === "wear" && <WearSheet p={play} />}
-      {sheet?.id === "look" && <LookSheet now={traveler} pick={pickTraveler} />}
-      {broken && (
-        <div className="play-wait-go">
-          <Go onClick={onClose}>表紙にもどる</Go>
-        </div>
-      )}
-    </div>,
-    document.body,
+      {sheets && createPortal(sheets, document.body)}
+    </div>
   );
 }

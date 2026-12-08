@@ -5,7 +5,7 @@
  * 段を数で持たない。**「まだやっていない、いちばん前のこと」**を毎回探すので、
  * 途中で閉じても、別の端末で続きをしても、やったことは飛ばされる。
  *
- *   パンを焼く → すぐ焼ける（はじめの1回）→ 受け取る → 持たせる
+ *   パンを焼く → すぐ焼ける（はじめの1回）→ 受け取る → 持たせる（キャラクターを持っている人だけ）
  *   → 小鳥におつかい → すぐ戻る（はじめの1回）→ 受け取る → 図鑑 → レシピ屋
  *
  * 字は案内鳥のことば。**仕組みは説明しない。次にすることだけ**（§6）。
@@ -44,8 +44,12 @@ export function markSeen(k: keyof Seen) {
   }
 }
 
-/** いまの段。全部すんでいたら `null` */
-export function stepOf(me: Me, seen: Seen, now: number): Step | null {
+/**
+ * いまの段。全部すんでいたら `null`。
+ * `canWear` は「持たせる」が出ている人か（描いたキャラクターを持っている人だけ。G-28・決定の記録 0051）。
+ * 出ていない人に「手に持ってみよう」を出すと、押す先が無いまま案内が止まる
+ */
+export function stepOf(me: Me, seen: Seen, now: number, canWear = true): Step | null {
   const bread = me.stoves["stove-1"];
   const cooked = Object.values(me.cooked).some((n) => n > 0);
   if (!cooked) {
@@ -55,7 +59,7 @@ export function stepOf(me: Me, seen: Seen, now: number): Step | null {
     /* 時短を使ったあとで、まだ焼けていない（別の端末で使った、など）。待つだけ */
     return null;
   }
-  if (!me.wear.dish && !seen.wore) return { id: "wear", say: "焼きたてを、手に持ってみよう", at: "menu:wear" };
+  if (canWear && !me.wear.dish && !seen.wore) return { id: "wear", say: "焼きたてを、手に持ってみよう", at: "menu:wear" };
   if (me.tutorial.errand) {
     if (!me.errand) return { id: "errand", say: "小鳥に、おつかいを頼んでみよう", at: "errand" };
     if (me.errand.endsAt > now) return { id: "errand-skip", say: "はじめの1回は、すぐ戻ってくるよ", at: "errand" };

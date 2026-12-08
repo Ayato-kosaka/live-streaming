@@ -26,33 +26,28 @@ const clamp = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi, M
 export default function WearSheet({ p }: { p: Play }) {
   const made = GAME_RECIPES.filter((r) => (p.me.cooked[r.slug] ?? 0) > 0).map((r) => r.slug);
   const [w, setW] = useState<Wear>(() => ({ ...WEAR_DEFAULT, ...p.me.wear, dish: p.me.wear.dish ?? made[0] ?? null }));
-  const fig = figureOf(p.look ?? { kind: "traveler", n: 1 });
+  /* 持たせるのは、描いたキャラクターを持っている人だけ（決定の記録 0051 決定2）。開く側がそう絞っている */
+  const fig = figureOf(p.look);
+  const ar = fig.kind === "char" ? fig.ar : 1;
   /* 寝そべった絵（横に広い）でも紙の幅に収まるよう、横は 250px まで */
-  const bw = Math.min(250, PREVIEW_H * fig.ar);
-  const box = { w: Math.round(bw), h: Math.round(bw / fig.ar) };
+  const bw = Math.min(250, PREVIEW_H * ar);
+  const box = { w: Math.round(bw), h: Math.round(bw / ar) };
   const sq = w.dish ? heldRect({ dish: w.dish, x: w.x, y: w.y, s: w.s }, box.w, box.h) : null;
   const r = sq ? { cx: sq.x + sq.w / 2, cy: sq.y + sq.h / 2, size: sq.w } : { cx: 0, cy: 0, size: 0 };
   const dish = sq ? containIn(sq, DISH_AR) : null;
   const drag = useRef<{ id: number; dx: number; dy: number } | null>(null);
   const stage = useRef<HTMLDivElement>(null);
 
-  /* 旅人で歩いている人だけ、姿を選びなおせる（キャラクターの絵は着せ替えの棚で替える） */
-  const again =
-    p.look.kind === "traveler" ? (
-      <button className="g-link g-look-again" onClick={() => p.open("look")}>
-        すがたを選びなおす
-      </button>
-    ) : null;
-
   const moveTo = (cx: number, cy: number) =>
     setW((v) => ({ ...v, x: +clamp(cx / box.w, WEAR_RANGE.x).toFixed(3), y: +clamp(cy / box.h, WEAR_RANGE.y).toFixed(3) }));
+
+  if (fig.kind !== "char") return null;
 
   if (!made.length) {
     return (
       <Sheet title="持たせる" onClose={p.close}>
         <p className="g-note">かまどで料理を作ると、手に持てます</p>
         <Go onClick={() => p.open("kitchen")}>かまどの広場へ</Go>
-        {again}
       </Sheet>
     );
   }
@@ -130,7 +125,6 @@ export default function WearSheet({ p }: { p: Play }) {
             </label>
           </div>
         )}
-        {again}
         <div className="g-confirm">
           <Go
             disabled={p.busy}
