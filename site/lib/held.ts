@@ -23,7 +23,6 @@
  * アラートだけは字と重ねないために、体と料理を合わせた範囲で箱に収める（`heldUnion`）。
  */
 import { GAME_RECIPES, WEAR_RANGE } from "../content/game";
-import { RECIPES } from "../content/recipes";
 
 /** 持たせている料理と位置。`dish` は料理の slug（`content/game.ts` の `GAME_RECIPES`） */
 export type Held = { dish: string; x: number; y: number; s: number };
@@ -36,26 +35,23 @@ const SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const within = (v: unknown, r: readonly [number, number]): v is number =>
   typeof v === "number" && Number.isFinite(v) && v >= r[0] && v <= r[1];
 
-/** くらしで作れる料理（`GAME_RECIPES`）の slug → 料理のスタンプ（`RECIPES` の `icon`） */
-const STAMP = new Map<string, string>();
+/** くらしで作れる料理（`GAME_RECIPES`）の slug。料理の絵は、この料理にだけ描いてある */
+const DISHES = new Set<string>();
 for (const g of GAME_RECIPES) {
-  const icon = RECIPES.find((r) => r.slug === g.slug)?.icon;
-  if (icon) STAMP.set(g.slug, icon);
+  DISHES.add(g.slug);
 }
 
 /**
  * 料理の絵の URL。**料理の絵を引くのはここだけ。** 無ければ null（描かない）。
  *
- * いまは仮に、料理のスタンプ（`/sprites/food-*.webp`）を使う。
- * 本物の絵（`/game/dish/<slug>.webp`、`/game/art.json` に並ぶ）が届いたら
- * ここだけを切り替える（#1635。`docs/island-character.md` の現状との差）。
+ * 絵は島のくらしの料理の絵（`/game/dish/<slug>.webp`。`/game/art.json` に並ぶ。#1635）。
+ * くらしの板・島の上・持たせる見本と同じ1枚なので、作った皿と持っている皿が同じに見える。
  *
  * 道は `/` から始まる同じ置き場の道。島の画面もアラート（同じ置き場に出る）も、
  * そのまま読める。
  */
 export function dishSrc(slug: string): string | null {
-  const icon = STAMP.get(slug);
-  return icon ? `/sprites/${icon}.webp` : null;
+  return DISHES.has(slug) ? `/game/dish/${slug}.webp` : null;
 }
 
 /**
