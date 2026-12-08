@@ -182,7 +182,7 @@ export default function Home() {
                 焼かれたまま出る（`docs/island-misses.md` #53）。 */}
             <p className="hero-say">
               <b><Say t={HERO.eyebrow} /></b>
-              <i>旅して、食べて、グルメアプリを作る、夜の居場所</i>
+              <i>{HERO.tagline}</i>
             </p>
           </div>
         </div>

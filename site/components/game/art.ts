@@ -21,7 +21,6 @@
 import MANIFEST from "@/public/game/art.json";
 import SPRITE_META from "@/content/sprites.json";
 import type { MaterialId } from "@/content/game";
-import { AYATO_H_PX, AYATO_W } from "@/lib/ayatoArt";
 import { dishSrc } from "@/lib/held";
 
 export type Art = { src: string; foot: readonly [number, number]; k: number };
@@ -141,7 +140,7 @@ export function houseArt(sprite: string, h: number): Art & { w: number } {
 }
 
 /**
- * カメラの物差し。「画面の横幅に主人公が何人ぶん入るか」の**主人公の横幅**（ワールド単位）。
- * 遊ぶ人の姿は人によって違うので、姿では決めない。表紙の島のあやと（背 60）の横幅で固定する
+ * カメラの物差し（主人公の横幅）。数の置き場は `layout.ts`（カメラの数は1か所。interaction.md 0章）。
+ * いままでここから読んでいた所のために、同じものを渡す
  */
-export const FIGURE_W = (60 * AYATO_W) / AYATO_H_PX;
+export { FIGURE_W } from "./layout";

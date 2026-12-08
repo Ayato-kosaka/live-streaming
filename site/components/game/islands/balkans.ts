@@ -20,7 +20,7 @@
  */
 
 import { PLOTS } from "@/content/game";
-import type { IslandDef, PropDef } from "./types";
+import type { HouseDef, IslandDef, PlotSite, PropDef } from "./types";
 
 const SQUARE = { x: 1200, y: 955, rx: 150, ry: 100 } as const;
 const SPAWN = { x: 1200, y: 1018 } as const;
@@ -39,6 +39,36 @@ const LOTS = [
   ...[620, 830, 1040, 1360, 1570, 1780].map((x) => ({ x, y: 455 })),
   ...[725, 935, 1465, 1675].map((x) => ({ x, y: 272 })),
 ];
+/** 予定地を見た日の順に（区画をこの順で埋める） */
+const PLOT_ORDER = [...PLOTS].sort((a, b) => a.seen.date.localeCompare(b.seen.date)).map((p) => p.id);
+
+/*
+ * 0053 の契約で足した欄の**仮の数**（interaction.md 7.0）。いまの島と食い違わないように、いまの置き場から作る
+ * （立つ所 = 遊び場の近さを測るいまの点、足元の幅 = いまの絵の幅）。包み A が `layout.json` の数に入れ替える。
+ * 家の絵の鍵（`art`）だけは目録（assets.json）の名前を先に入れてある
+ */
+type HouseNow = Omit<HouseDef, "art" | "footprint" | "stand" | "signAnchor" | "nearSignAnchorY">;
+const house = (h: HouseNow, art: string, w: number): HouseDef => ({
+  ...h,
+  art,
+  footprint: { w, d: 60 },
+  stand: [h.x, h.y + 34],
+  signAnchor: "roof",
+  nearSignAnchorY: h.y - h.h,
+});
+/** 予定地（いまの格子の区画に、見た日の順で） */
+const PLOT_SITES: PlotSite[] = PLOT_ORDER.slice(0, LOTS.length).map((id, i) => ({
+  id,
+  terrainKind: "meadow",
+  x: LOTS[i].x,
+  y: LOTS[i].y,
+  w: 120,
+  d: 80,
+  h: 120,
+  stand: [LOTS[i].x, LOTS[i].y + 56],
+  before: `${id}:plan`,
+  built: `${id}:built`,
+}));
 
 const decor: PropDef[] = [
   /* 広場: 噴水・街灯4本（南北の道をはさむ）・ベンチ2つ・花箱 */
@@ -112,26 +142,90 @@ export const BALKANS: IslandDef = {
   sand: 70,
   river: RIVER,
   bridge: { x: 1200, half: 56 },
+  /* 仮: いまの橋1本を新しい形で（川は東西に流れるので、橋は南北に渡す） */
+  bridges: [
+    {
+      id: "town-bridge",
+      x: 1200,
+      y: Math.round(riverY(1200)),
+      ends: [
+        [1200, Math.round(riverY(1200) - RIVER.half - 10)],
+        [1200, Math.round(riverY(1200) + RIVER.half + 10)],
+      ],
+      artW: 70,
+      walkW: 112,
+      dayOne: true,
+    },
+  ],
+  hills: [],
+  slopes: [],
+  areas: [{ id: "town-square", x: SQUARE.x, y: SQUARE.y, rx: SQUARE.rx, ry: SQUARE.ry, surface: "cobble-ochre" }],
+  pond: null,
+  hotSpring: null,
+  /* 仮: いまの広場の噴水 */
+  centerpiece: { x: SQUARE.x, y: SQUARE.y - 14, w: 90, h: 50, r: 40, art: "fountain" },
   square: SQUARE,
   spawn: SPAWN,
   town: {
-    streams: { x: 1100, y: 808, sprite: "tower-studio", h: 138, prop: { sprite: "@antenna", dx: 0, dy: 0, h: 34 } },
-    about: { x: 1300, y: 808, sprite: "hut-ayato", h: 96, prop: { sprite: "mailbox", dx: 68, dy: 16, h: 34 } },
-    goods: { x: 940, y: 915, sprite: "hut-workshop", h: 100, flip: true, prop: { sprite: "stall-green", dx: 70, dy: 20, h: 46 } },
-    legends: { x: 1448, y: 915, sprite: "hall-museum", h: 96, prop: { sprite: "stage-award", dx: -74, dy: 20, h: 38 } },
-    friends: { x: 952, y: 1112, sprite: "hut-home", h: 102, flip: true, prop: { sprite: "bench-short", dx: 70, dy: 16, h: 26 } },
-    apps: { x: 1448, y: 1112, sprite: "hut-workshop", h: 100, prop: { sprite: "cart", dx: -76, dy: 18, h: 32, flip: true } },
-    map: { x: 1100, y: 1215, sprite: "hut-home", h: 102, prop: { sprite: "globe-stand", dx: -68, dy: 16, h: 40 } },
-    kitchen: { x: 1300, y: 1215, sprite: "hut-kitchen", h: 104, prop: { sprite: "sack", dx: 66, dy: 16, h: 30 } },
-    board: { x: 1292, y: 905, sprite: "signboard", h: 64 },
+    streams: house({ x: 1100, y: 808, sprite: "tower-studio", h: 138, prop: { sprite: "@antenna", dx: 0, dy: 0, h: 34 } }, "streams-clock-tower", 79),
+    about: house({ x: 1300, y: 808, sprite: "hut-ayato", h: 96, prop: { sprite: "mailbox", dx: 68, dy: 16, h: 34 } }, "about-ayato-house", 106),
+    goods: house(
+      { x: 940, y: 915, sprite: "hut-workshop", h: 100, flip: true, prop: { sprite: "stall-green", dx: 70, dy: 20, h: 46 } },
+      "goods-xmas-chalet",
+      98,
+    ),
+    legends: house({ x: 1448, y: 915, sprite: "hall-museum", h: 96, prop: { sprite: "stage-award", dx: -74, dy: 20, h: 38 } }, "legends-rotunda", 116),
+    friends: house(
+      { x: 952, y: 1112, sprite: "hut-home", h: 102, flip: true, prop: { sprite: "bench-short", dx: 70, dy: 16, h: 26 } },
+      "residents-ohrid-house",
+      100,
+    ),
+    apps: house({ x: 1448, y: 1112, sprite: "hut-workshop", h: 100, prop: { sprite: "cart", dx: -76, dy: 18, h: 32, flip: true } }, "apps-workshop", 98),
+    map: house({ x: 1100, y: 1215, sprite: "hut-home", h: 102, prop: { sprite: "globe-stand", dx: -68, dy: 16, h: 40 } }, "walked-countries-han", 100),
+    kitchen: house({ x: 1300, y: 1215, sprite: "hut-kitchen", h: 104, prop: { sprite: "sack", dx: 66, dy: 16, h: 30 } }, "cooked-dishes-mehana", 101),
+    board: house({ x: 1292, y: 905, sprite: "signboard", h: 64 }, "requests-board", 40),
   },
-  recipe: { x: RECIPE.x, y: RECIPE.y, sprite: "hut-ayato", h: 100, flip: true, prop: { sprite: "barrel", dx: -70, dy: 16, h: 28 } },
-  market: MARKET,
-  kitchen: KITCHEN,
-  errand: ERRAND,
+  recipe: house({ x: RECIPE.x, y: RECIPE.y, sprite: "hut-ayato", h: 100, flip: true, prop: { sprite: "barrel", dx: -70, dy: 16, h: 28 } }, "recipe-shop", 111),
+  /* 仮: 立つ所・屋台・門はいまの遊び場の点と飾りから */
+  market: {
+    ...MARKET,
+    len: 360,
+    w: 90,
+    stand: [MARKET.x, MARKET.y + 20],
+    stalls: [
+      [MARKET.x - 176, MARKET.y + 92],
+      [MARKET.x + 184, MARKET.y + 96],
+      [MARKET.x - 96, MARKET.y + 176],
+    ],
+  },
+  kitchen: {
+    ...KITCHEN,
+    gate: [KITCHEN_GATE.x, KITCHEN_GATE.y],
+    east: [KITCHEN.x + KITCHEN.rx, KITCHEN.y],
+    west: [KITCHEN.x - KITCHEN.rx, KITCHEN.y],
+    stand: [KITCHEN.x, KITCHEN.y + 8],
+  },
+  errand: {
+    ...ERRAND,
+    stand: [ERRAND.x - 8, ERRAND.y + 46],
+    posts: [
+      [ERRAND.x - 48, ERRAND.y],
+      [ERRAND.x + 48, ERRAND.y],
+    ],
+    pier: { from: [ERRAND.x - 8, ERRAND.y + 46], to: [ERRAND.x - 8, ERRAND.y + 120], w: 40 },
+  },
   lots: LOTS,
   /* この島の予定地は、いまの `PLOTS` ぜんぶ（バルカンの旅で見たもの）。見た日の順に区画へ */
-  plots: [...PLOTS].sort((a, b) => a.seen.date.localeCompare(b.seen.date)).map((p) => p.id),
+  plots: PLOT_ORDER,
+  plotSites: PLOT_SITES,
+  /* 仮: 空き地はまだ置かない（いまの島は余りの区画を `lots` の残りで持つ） */
+  reservedSites: [],
+  reservedFallback: {},
+  overflowZones: [],
+  /* 仮: いまの住人は広場と家の前を歩く */
+  residentsWander: [{ area: "town-square", x: SQUARE.x, y: SQUARE.y + 40, rx: 300, ry: 200, max: 10 }],
+  /* 仮: いまの島の外形（浜の外側）。包み A が layout.json の box [245,127,2535,1630] に替える */
+  far: { box: [100, 112, 2290, 1800], westLean: 70 },
   ground: [
     { art: "kitchen-plaza", x: KITCHEN.x, y: KITCHEN.y + 204 },
     /* 広場の四方の入口に敷石 */

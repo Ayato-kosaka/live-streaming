@@ -191,3 +191,10 @@
 .gi-zoom button:disabled { opacity: 0.5; transform: translateY(var(--pop-d2)); box-shadow: none; cursor: default; }
 .gi-zoom button:focus-visible,
 .gi-atlas:focus-visible { outline: 3px solid #fffdf6; outline-offset: 2px; }
+
+/*
+ * メニュー（時計。0053・interaction.md 3.1〜3.2）。契約の仮: 形だけ置いて隠してある。
+ * 包み C が時計の見た目（スマホ 56px・広い枠 64px、右上）を入れるときにこの行を消す。
+ * それまで包み D は、確かめるときだけ道具の側で `.gm { display: block }` を差し込んで見る
+ */
+.gm { display: none; }
