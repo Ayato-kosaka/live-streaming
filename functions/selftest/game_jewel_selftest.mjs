@@ -1,0 +1,461 @@
+/**
+ * **島のくらし（ゲーム）のジュエルと広告の時短が、決まりどおりに付いて・減って・消えるか（#1633）。**
+ *
+ *     node functions/selftest/game_jewel_selftest.mjs
+ *     BREAK=revoke node functions/selftest/game_jewel_selftest.mjs   # 対照を1本だけ
+ *
+ * 終了コード 0=通った / 1=落ちた / 2=見張れない（偽物が壊れている）。
+ *
+ * 決まりは `docs/island-game.md` 5章（G-50〜G-57）。本物の `lib/game/http.js`
+ * （→ `store.js` → `reducer.js` → `ledger.js`）と、本物の `lib/tip.js`
+ * （`recordPaid` と、署名を確かめる知らせの口）を、**同じ偽の Firestore** に差して叩く。
+ * 知らせの署名は本物の `Stripe.webhooks` で作る。鍵は偽の字で、Stripe には1回も届かない。
+ * 時計は口の時計と `Date.now` をそろえる（投げ銭の口はいまの時刻で付ける）。
+ *
+ * 1. 期限（付いた日から `SKIP.jewelDays`）が来たら使えない・数えない
+ * 2. 使うのは、消える日の近いものから
+ * 3. 返金で取り消す。使ったぶんは負い目になり、負い目を埋めるまで使えない。2通目は何もしない
+ * 4. 負い目が残っていれば、手元にジュエルがあっても使えない
+ * 5. 投げ銭のジュエルは `GAME_JEWEL_TIPS` が "1" で、本番の支払いだけ。同じ1件は1回。1回と月の上限
+ * 6. 広告の券は1回きり・短い期限・その人だけ
+ * 7. 広告は1日 `SKIP.adPerDay` 回まで。日が変われば戻る
+ * 8. 広告を止めている（`GAME_ADS_MOCK` が "1" でない）あいだは `ad-off`
+ * 9. テスト・運営のジュエルを付けられるのはあやとだけ。同じ操作の番号は1回
+ *
+ * ## 対照
+ *
+ * 守りを1本ずつ外した写しで回し直して、**狙った確かめだけが**赤くなるかを見る。
+ */
+
+import {createRequire} from "node:module";
+import {
+  UID,
+  blind,
+  build,
+  caller,
+  load,
+  makeDb,
+  runAll,
+} from "./game_harness.mjs";
+
+build();
+
+const nodeRequire = createRequire(import.meta.url);
+const RealStripe = nodeRequire("stripe");
+
+const T0 = Date.UTC(2026, 11, 8, 3, 0, 0);
+const MIN = 60_000;
+const DAY = 86_400_000;
+/** **偽の鍵。** 字の頭だけ本番の形（`tipKeys` が本番の鍵と読む） */
+const SK_LIVE = "sk_live_selftest";
+const WHSEC = "whsec_selftest_jewel_aaaaaaaaaaaa";
+
+process.env.GAME_OPEN = "1";
+delete process.env.GAME_TESTERS;
+process.env.STRIPE_SECRET_KEY = SK_LIVE;
+process.env.STRIPE_WEBHOOK_SECRET = WHSEC;
+delete process.env.STRIPE_SECRET_KEY_TEST;
+delete process.env.STRIPE_WEBHOOK_SECRET_TEST;
+
+/** いまの島の時計。`Date.now` もこれを見る */
+let CLOCK = {t: T0};
+Date.now = () => CLOCK.t;
+
+const R = load("game/rules.gen", {holder: {}});
+if (!R.SKIP?.jewelDays) blind("rules.gen が読めない");
+
+/* 細工を、読み込む側ごとに分ける（`load` は、読み込まなかった細工を投げる） */
+const TIP_SIDE = new Set(["tip", "game/ledger"]);
+const GAME_SIDE = new Set(["game/http", "game/store", "game/reducer", "game/ledger"]);
+const pick = (patches, side) =>
+  Object.fromEntries(Object.entries(patches).filter(([k]) => side.has(k)));
+
+const clean = (v, max) =>
+  String(v ?? "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, max);
+
+/**
+ * 読み込み直して、まっさらの島を1つ作る。
+ * @param {object} patches 細工
+ * @return {object} 叩く道具一式
+ */
+function envOf(patches) {
+  process.env.GAME_ADS_MOCK = "1";
+  process.env.GAME_JEWEL_TIPS = "1";
+  const holder = {};
+  const fdb = makeDb();
+  holder.db = fdb.db;
+  const http = load("game/http", {holder, patches: pick(patches, GAME_SIDE)});
+  const tip = load("tip", {
+    holder,
+    patches: pick(patches, TIP_SIDE),
+    stubs: {
+      liveChat: {sayOnLiveAsGuide: async () => "not-live"},
+      idToken: {verifiedClaims: async () => null},
+    },
+  });
+  const clock = {t: T0};
+  CLOCK = clock;
+  const {call, quota} = caller(http, clock);
+  let n = 0;
+  const op = () => `op-${String(++n).padStart(6, "0")}`;
+  const act = (tok, body) => call("POST", "/game/act", tok, {op: op(), ...body});
+  const me = (tok) => call("GET", "/game/me", tok);
+  const grant = (uid, k, o = {}) => call("POST", "/game/jewels", o.tok ?? "Bearer owner",
+    {op: o.op ?? op(), uid, n: k, source: o.source ?? "operator"});
+  const pid = (uid) => `gamePlayers/${R.GAME_ISLAND}_${uid}`;
+  const doc = (p) => fdb.docs.get(p)?.v;
+  const poke = (p, f) => {
+    const d = fdb.docs.get(p) ?? {v: {}, ver: 0};
+    f(d.v);
+    fdb.docs.set(p, {v: d.v, ver: d.ver + 1000});
+  };
+  /** 払われた1件を、照合の道（知らせない）で書く。額と ID は Stripe の値の形 */
+  const paid = (o) => tip.recordPaid({
+    id: o.session,
+    object: "checkout.session",
+    amount_total: o.yen,
+    currency: "jpy",
+    payment_status: "paid",
+    created: Math.floor(clock.t / 1000),
+    livemode: o.live ?? true,
+    payment_intent: {
+      id: o.pi ?? `pi_${o.session}`,
+      latest_charge: {
+        created: Math.floor(clock.t / 1000),
+        balance_transaction: {net: o.yen - Math.ceil(o.yen * 0.036)},
+      },
+    },
+    metadata: {src: "island-tip", uid: o.uid ?? UID.a,
+      channelId: "UCselftestselftestselftest", name: "にせの名前", message: ""},
+  }, {livemode: o.live ?? true, paidAt: null, via: "reconcile", notify: false, clean});
+  /** 署名つきの知らせを1通送る */
+  const deliver = async (event) => {
+    const payload = JSON.stringify(event);
+    const sig = RealStripe.webhooks.generateTestHeaderString({payload, secret: WHSEC});
+    const out = {status: 200, body: undefined};
+    const res = {
+      set: () => res,
+      status: (k) => {
+        out.status = k;
+        return res;
+      },
+      json: (b) => {
+        out.body = b;
+      },
+    };
+    await tip.handleTip({
+      method: "POST",
+      path: "/stripe/webhook",
+      body: JSON.parse(payload),
+      rawBody: Buffer.from(payload, "utf8"),
+      signature: sig,
+    }, res, {whoIs: async () => null, takeQuota: async () => true, clean});
+    return out;
+  };
+  const refund = (pi, evt = "evt_refund_1") => deliver({
+    id: evt,
+    object: "event",
+    type: "charge.refunded",
+    livemode: true,
+    created: Math.floor(clock.t / 1000),
+    data: {object: {object: "charge", amount: 300, amount_refunded: 300,
+      payment_intent: pi}},
+  });
+  const mark = () => fdb.stats.writes.length;
+  const wrote = (from) => fdb.stats.writes.slice(from)
+    .filter((p) => /^game(Players|Island|Listings)\//.test(p)).length;
+  return {fdb, clock, call, quota, op, act, me, grant, pid, doc, poke, paid, refund,
+    mark, wrote};
+}
+
+const why = (r) => `${r.status} ${JSON.stringify(r.body).slice(0, 220)}`;
+const jw = async (E, tok = "Bearer a") => (await E.me(tok)).body?.jewels;
+/** 15分のおつかいを出して、ジュエルで終わらせる。受け取りまで */
+const jewelErrand = async (E, tok = "Bearer a") => {
+  const s = await E.act(tok, {type: "errand.start", tier: "s"});
+  if (!s.body.ok) return s;
+  const k = await E.act(tok, {type: "skip", job: "errand", source: "jewel"});
+  if (k.body.ok) await E.act(tok, {type: "errand.collect"});
+  else {
+    E.clock.t += 15 * MIN;
+    await E.act(tok, {type: "errand.collect"});
+  }
+  return k;
+};
+
+const checks = [
+  {
+    name: "1 期限が来たら使えない・数えない",
+    run: async (E) => {
+      await E.me("Bearer a");
+      const g = await E.grant(UID.a, 3);
+      if (!g.body?.ok || g.body.granted !== 3) return `付けられない ${why(g)}`;
+      const j0 = await jw(E);
+      if (j0.n !== 3 || j0.nextExpiry !== T0 + R.SKIP.jewelDays * DAY) {
+        return `付いた直後 ${JSON.stringify(j0)}`;
+      }
+      E.clock.t = T0 + R.SKIP.jewelDays * DAY;
+      const j1 = await jw(E);
+      if (j1.n !== 0 || j1.nextExpiry !== null) return `期限の日 ${JSON.stringify(j1)}`;
+      const k = await jewelErrand(E);
+      return k.body.why === "jewels" || `期限の過ぎたもので進めた ${why(k)}`;
+    },
+  },
+  {
+    name: "2 使うのは、消える日の近いものから",
+    run: async (E) => {
+      await E.me("Bearer a");
+      await E.grant(UID.a, 2, {op: "op-early-001"});
+      E.clock.t = T0 + 10 * DAY;
+      await E.grant(UID.a, 2, {op: "op-later-001"});
+      const k = await jewelErrand(E);
+      if (!k.body.ok) return `進められない ${why(k)}`;
+      const early = E.doc(`${E.pid(UID.a)}/jewels/operator_op-early-001`);
+      const later = E.doc(`${E.pid(UID.a)}/jewels/operator_op-later-001`);
+      if (early?.left !== 1 || later?.left !== 2) {
+        return `早いほう ${early?.left}・遅いほう ${later?.left}`;
+      }
+      const j = await jw(E);
+      return (j.n === 3 && j.nextExpiry === T0 + R.SKIP.jewelDays * DAY) ||
+        `見せる数 ${JSON.stringify(j)}`;
+    },
+  },
+  {
+    name: "3 返金で取り消す。使ったぶんは負い目、埋めるまで使えない。2通目は何もしない",
+    run: async (E) => {
+      await E.me("Bearer a");
+      const p = await E.paid({session: "cs_live_jewel1", yen: 300});
+      if (p.outcome !== "written") return `書けない ${p.outcome}`;
+      if ((await jw(E)).n !== 3) return `付かない ${JSON.stringify(await jw(E))}`;
+      for (let i = 0; i < 2; i++) {
+        const k = await jewelErrand(E);
+        if (!k.body.ok) return `使えない ${why(k)}`;
+      }
+      const r1 = await E.refund("pi_cs_live_jewel1");
+      if (r1.status !== 200) return `返金の知らせ ${r1.status}`;
+      const j1 = await jw(E);
+      if (j1.n !== 0 || j1.debt !== 2) return `取り消したあと ${JSON.stringify(j1)}`;
+      const lot = E.doc(`${E.pid(UID.a)}/jewels/tip_cs_live_jewel1`);
+      if (lot?.revoked !== true || lot.left !== 0) return `取り消しの印 ${JSON.stringify(lot)}`;
+      await E.refund("pi_cs_live_jewel1", "evt_refund_2");
+      if ((await jw(E)).debt !== 2) return "2通目で負い目が動いた";
+      await E.grant(UID.a, 1);
+      const j2 = await jw(E);
+      if (j2.n !== 0 || j2.debt !== 1) return `1つ付けたあと ${JSON.stringify(j2)}`;
+      const k1 = await jewelErrand(E);
+      if (k1.body.why !== "jewels") return `負い目のあるうちに使えた ${why(k1)}`;
+      await E.grant(UID.a, 5);
+      const j3 = await jw(E);
+      if (j3.n !== 4 || j3.debt !== 0) return `5つ付けたあと ${JSON.stringify(j3)}`;
+      const k2 = await jewelErrand(E);
+      return k2.body.ok || `埋めたのに使えない ${why(k2)}`;
+    },
+  },
+  {
+    name: "4 負い目が残っていれば、手元にジュエルがあっても使えない",
+    run: async (E) => {
+      await E.me("Bearer a");
+      await E.grant(UID.a, 3);
+      /* 手で直した・古い版の書類のように、負い目と残りが両方ある */
+      E.poke(E.pid(UID.a), (v) => {
+        v.jewelDebt = 1;
+      });
+      const at = E.mark();
+      const k = await jewelErrand(E);
+      if (k.body.why !== "jewels") return `使えた ${why(k)}`;
+      const j = await jw(E);
+      return (j.n === 3 && j.debt === 1 && E.wrote(at) > 0) || `残り ${JSON.stringify(j)}`;
+    },
+  },
+  {
+    name: "5 投げ銭のジュエルは止めを外したときの本番の支払いだけ。同じ1件は1回。1回と月の上限",
+    run: async (E) => {
+      await E.me("Bearer a");
+      delete process.env.GAME_JEWEL_TIPS;
+      const off = await E.paid({session: "cs_live_off", yen: 300});
+      process.env.GAME_JEWEL_TIPS = "1";
+      if (off.outcome !== "written" || (await jw(E)).n !== 0) {
+        return `止めているのに付いた ${off.outcome} ${JSON.stringify(await jw(E))}`;
+      }
+      const test = await E.paid({session: "cs_test_t1", yen: 300, live: false});
+      if (test.outcome !== "written" || (await jw(E)).n !== 0) {
+        return `テストの支払いで付いた ${test.outcome} ${JSON.stringify(await jw(E))}`;
+      }
+      await E.paid({session: "cs_live_a", yen: 300});
+      const again = await E.paid({session: "cs_live_a", yen: 300});
+      if (again.outcome !== "already" || (await jw(E)).n !== 3) {
+        return `同じ1件で2回 ${again.outcome} ${JSON.stringify(await jw(E))}`;
+      }
+      await E.paid({session: "cs_live_b", yen: 9000});
+      if ((await jw(E)).n !== 3 + R.SKIP.jewelPerTip) return `1回の上限 ${(await jw(E)).n}`;
+      await E.paid({session: "cs_live_c", yen: 9000});
+      await E.paid({session: "cs_live_d", yen: 500});
+      const j = await jw(E);
+      if (j.n !== R.SKIP.jewelPerMonth) return `月の上限 ${j.n}`;
+      const g = E.doc(`${E.pid(UID.a)}/jewels/tip_cs_live_a`);
+      if (g?.source !== "tip" || g.n !== 3 || g.ref !== "cs_live_a") return `1件 ${JSON.stringify(g)}`;
+      return !E.doc(`${E.pid(UID.a)}/jewels/tip_cs_live_d`) || "0 の1件を書いた";
+    },
+  },
+  {
+    name: "6 広告の券は1回きり・短い期限・その人だけ",
+    run: async (E) => {
+      await E.me("Bearer a");
+      await E.act("Bearer a", {type: "errand.start", tier: "l"});
+      const end0 = T0 + 480 * MIN;
+      const t = await E.act("Bearer a", {type: "ad.ticket"});
+      const id = t.body.got?.ticket;
+      if (!t.body.ok || !/^[a-f0-9]{32}$/.test(id ?? "")) return `券 ${why(t)}`;
+      const s1 = await E.act("Bearer a", {type: "skip", job: "errand", source: "ad", ticket: id});
+      if (!s1.body.ok || s1.body.me.errand.endsAt !== end0 - R.SKIP.adMinutes * MIN) {
+        return `1回目 ${why(s1)}`;
+      }
+      const s2 = await E.act("Bearer a", {type: "skip", job: "errand", source: "ad", ticket: id});
+      if (s2.status !== 400 || s2.body.me.errand.endsAt !== end0 - R.SKIP.adMinutes * MIN) {
+        return `同じ券で2回 ${why(s2)}`;
+      }
+      /* よその人の券は使えない */
+      await E.me("Bearer b");
+      await E.act("Bearer b", {type: "errand.start", tier: "l"});
+      const tb = (await E.act("Bearer b", {type: "ad.ticket"})).body.got?.ticket;
+      const sx = await E.act("Bearer a", {type: "skip", job: "errand", source: "ad", ticket: tb});
+      if (sx.status !== 400) return `よその人の券 ${why(sx)}`;
+      /* 期限の過ぎた券 */
+      const t3 = (await E.act("Bearer a", {type: "ad.ticket"})).body.got?.ticket;
+      E.clock.t += 16 * MIN;
+      const s3 = await E.act("Bearer a", {type: "skip", job: "errand", source: "ad", ticket: t3});
+      return s3.status === 400 || `期限の過ぎた券 ${why(s3)}`;
+    },
+  },
+  {
+    name: "7 広告は1日 SKIP.adPerDay 回まで。日が変われば戻る",
+    run: async (E) => {
+      await E.me("Bearer a");
+      await E.act("Bearer a", {type: "errand.start", tier: "l"});
+      for (let i = 0; i < R.SKIP.adPerDay; i++) {
+        const id = (await E.act("Bearer a", {type: "ad.ticket"})).body.got?.ticket;
+        const s = await E.act("Bearer a", {type: "skip", job: "errand", source: "ad", ticket: id});
+        if (!s.body.ok) return `${i + 1}回目 ${why(s)}`;
+      }
+      const over = await E.act("Bearer a", {type: "ad.ticket"});
+      if (over.body.why !== "ad-limit" || over.body.me.ads.left !== 0) return `上限を超えた ${why(over)}`;
+      E.clock.t += DAY;
+      await E.act("Bearer a", {type: "errand.collect"});
+      await E.act("Bearer a", {type: "errand.start", tier: "l"});
+      const id = (await E.act("Bearer a", {type: "ad.ticket"})).body.got?.ticket;
+      const s = await E.act("Bearer a", {type: "skip", job: "errand", source: "ad", ticket: id});
+      return (s.body.ok && s.body.me.ads.left === R.SKIP.adPerDay - 1) || `次の日 ${why(s)}`;
+    },
+  },
+  {
+    name: "8 広告を止めているあいだは ad-off",
+    run: async (E) => {
+      delete process.env.GAME_ADS_MOCK;
+      try {
+        const m = await E.me("Bearer a");
+        const a = m.body.ads;
+        if (a.enabled !== false || a.left !== 0) return `見せる広告 ${JSON.stringify(a)}`;
+        const t = await E.act("Bearer a", {type: "ad.ticket"});
+        if (t.body.why !== "ad-off") return `券 ${why(t)}`;
+        await E.act("Bearer a", {type: "errand.start", tier: "s"});
+        const s = await E.act("Bearer a",
+          {type: "skip", job: "errand", source: "ad", ticket: "0".repeat(32)});
+        return s.body.why === "ad-off" || `時短 ${why(s)}`;
+      } finally {
+        process.env.GAME_ADS_MOCK = "1";
+      }
+    },
+  },
+  {
+    name: "9 テスト・運営のジュエルを付けられるのはあやとだけ。同じ操作の番号は1回",
+    run: async (E) => {
+      const at = E.mark();
+      const no = await E.grant(UID.a, 5, {tok: "Bearer a"});
+      if (no.status !== 403 || E.wrote(at) !== 0) return `あやとでない人が付けた ${why(no)}`;
+      for (const [k, source] of [[0, "test"], [R.SKIP.jewelPerMonth + 1, "test"], [5, "tip"]]) {
+        const b = await E.grant(UID.a, k, {source});
+        if (b.status !== 400) return `形の違う頼み ${k} ${source} ${why(b)}`;
+      }
+      if (E.wrote(at) !== 0) return "断ったのに書いた";
+      const g1 = await E.grant(UID.a, 5, {op: "op-grant-001", source: "test"});
+      const g2 = await E.grant(UID.a, 5, {op: "op-grant-001", source: "test"});
+      if (g1.body.granted !== 5 || g2.body.granted !== 0 || g2.body.already !== true) {
+        return `${why(g1)} / ${why(g2)}`;
+      }
+      /* はじめて来る前に付けたものも、来たら見える */
+      const j = await jw(E);
+      return (j.n === 5 && j.debt === 0) || `見せる数 ${JSON.stringify(j)}`;
+    },
+  },
+];
+
+const breaks = {
+  expiry: {
+    why: "期限の過ぎたジュエルも使える",
+    patches: {"game/ledger": [[
+      ".filter((g) => !g.revoked && g.left > 0 && g.expiresAt > now)",
+      ".filter((g) => !g.revoked && g.left > 0)",
+    ]]},
+    red: [checks[0].name],
+  },
+  nearest: {
+    why: "消える日の遠いものから使う",
+    patches: {"game/ledger": [[".sort((a, b) => a.expiresAt - b.expiresAt ||",
+      ".sort((a, b) => b.expiresAt - a.expiresAt ||"]]},
+    red: [checks[1].name],
+  },
+  revoke: {
+    why: "取り消しで、使ったぶんを負い目にしない",
+    patches: {"game/ledger": [[
+      "const used = Math.max(0, grant.n - Math.max(0, grant.left));",
+      "const used = 0;",
+    ]]},
+    red: [checks[2].name],
+  },
+  debt: {
+    why: "負い目があっても使える",
+    patches: {"game/reducer": [["if (next.jewelDebt > 0)", "if (false)"]]},
+    red: [checks[3].name],
+  },
+  livetips: {
+    why: "テストの支払いにもジュエルを付ける",
+    patches: {"tip": [[
+      "const jewels = livemode && process.env.GAME_JEWEL_TIPS === \"1\";",
+      "const jewels = process.env.GAME_JEWEL_TIPS === \"1\";",
+    ]]},
+    red: [checks[4].name],
+  },
+  once: {
+    why: "使った券を消さない",
+    patches: {"game/reducer": [["next.adTicket = null;", ""]]},
+    red: [checks[5].name],
+  },
+  ttl: {
+    why: "券の期限を見ない",
+    patches: {"game/reducer": [["|| t.exp <= now)", ")"]]},
+    red: [checks[5].name],
+  },
+  cap: {
+    why: "広告の1日の上限を見ない",
+    patches: {"game/reducer": [["if (usedToday >= rules_gen_1.SKIP.adPerDay)", "if (false)"]]},
+    red: [checks[6].name],
+  },
+  adsoff: {
+    why: "広告の止めを見ない",
+    patches: {"game/http": [["return process.env.GAME_ADS_MOCK === \"1\";", "return true;"]]},
+    red: [checks[7].name],
+  },
+  opgate: {
+    why: "誰でもジュエルを付けられる",
+    patches: {"game/http": [["if (!owner) {", "if (false) {"]]},
+    red: [checks[8].name],
+  },
+};
+
+await runAll({
+  title: "島のくらしのジュエルと広告",
+  checks,
+  breaks,
+  envOf,
+  mustPass: 7,
+});
