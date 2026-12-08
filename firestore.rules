@@ -324,6 +324,16 @@ service cloud.firestore {
        書類は記録として残し、触るのは管理の道具（`python/admin/`）だけ。 */
     match /islandStampLine/{docId} { allow read, write: if false; }
 
+    /* 島のくらし（ゲーム。#1633・docs/island-game.md G-96）。**ブラウザからは触らせない。**
+       くらし・ジュエル・島の数え札・市場の出品は、どれも口（/island-api/game/*）が
+       取引の中で読み書きする。開けると、コインや品やジュエルを手で書き換えられる・
+       出品から「誰が何を売っているか」が読める（売り台は名前を出さない決め。G-41）。
+       ジュエル（gamePlayers/{id}/jewels）と数え札（gameIsland/{island}/shards）は
+       下の入れ物なので、`{rest=**}` で入れ物ごと閉じる。 */
+    match /gamePlayers/{rest=**} { allow read, write: if false; }
+    match /gameIsland/{rest=**} { allow read, write: if false; }
+    match /gameListings/{docId} { allow read, write: if false; }
+
     // それ以外は禁止
     match /{document=**} {
       allow read, write: if false;
