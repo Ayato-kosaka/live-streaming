@@ -473,11 +473,44 @@ class YouTube:
         self.call("PUT", "videos?part=snippet", {"id": v["id"], "snippet": body}, units=50)
 
 
-def same_after(before: dict, after: dict, desc: str) -> bool:
-    """読み直した1本が、書くべき説明欄とちょうど同じで、ほかの欄が動いていないか"""
+def diff_after(before: dict, after: dict, desc: str) -> list[str]:
+    """読み直した1本で、違っていた欄の名前（説明欄が書くべきものとちょうど同じか・題・カテゴリ・タグが動いていないか）"""
     a, b = after["snippet"], before["snippet"]
-    return (after["desc"] == desc and a.get("title") == b.get("title")
-            and a.get("categoryId") == b.get("categoryId") and (a.get("tags") or []) == (b.get("tags") or []))
+    out = [] if after["desc"] == desc else ["description"]
+    out += [k for k in ("title", "categoryId") if a.get(k) != b.get(k)]
+    if (a.get("tags") or []) != (b.get("tags") or []):
+        out.append("tags")
+    return out
+
+
+def same_after(before: dict, after: dict, desc: str) -> bool:
+    return not diff_after(before, after, desc)
+
+
+def read_back(yt: "YouTube", written: list, log, waits=(5, 15, 30, 60)) -> list[str]:
+    """書いた動画を読み直し、**ちょうど同じにならなかった動画ID**を返す。
+
+    書いた直後の `videos.list` は、しばらく前の説明欄を返すことがある（2026-12-08、3本のうち2本。1分後の読み直しでは
+    3本とも同じだった）。だから間を空けて、違っていた動画だけ数回読み直す。最後まで違えば、違った欄の名前を出す"""
+    import time
+    left = {v["id"]: (v, w) for v, w in written}
+    why: dict[str, list[str]] = {}
+    for wait in waits:
+        if not left:
+            break
+        time.sleep(wait)
+        back = {x["id"]: x for x in yt.videos(list(left))}
+        for vid in list(left):
+            v, w = left[vid]
+            got = back.get(vid)
+            d = ["missing"] if got is None else diff_after(v, got, w)
+            if d:
+                why[vid] = d
+            else:
+                left.pop(vid)
+    for vid in left:
+        log(f"MISMATCH {vid} {','.join(why.get(vid, []))}")
+    return list(left)
 
 
 # ---------------------------------------------------------------- 控え（BigQuery）
@@ -567,7 +600,12 @@ def plan(arch: list[dict], isl: Island, held: set[str]) -> tuple[list, dict]:
         if v["privacy"] == "private":
             c["private"] += 1
             continue
-        strip_old(v["desc"], cut)
+        rest = strip_old(v["desc"], cut)
+        # 消さずに残った、島を指す行（あやとが手で書いた行）。塊と重なっていないかを数で見る（行の頭の字だけ出す）
+        for ln in rest.split("\n"):
+            if HOST in ln:
+                k = "rest_island_" + (ln.strip()[:1] or "_")
+                cut[k] = cut.get(k, 0) + 1
         w = want(v["desc"], block_for(v["id"], jst_day(v["start"]), isl))
         if w == v["desc"]:
             c["same"] += 1
@@ -679,7 +717,7 @@ def run(mode: str, limit: int, video: str, log) -> Result:
         ledger.put([{"video_id": video, "at": now, "kind": "restore", "run_id": run_id,
                      "before_description": v["desc"], "after_sha256": sha(before)}])
         yt.update(v, before)
-        ok = same_after(v, yt.videos([video])[0], before)
+        ok = not read_back(yt, [(v, before)], log)
         log(f"RESTORED {video} readback={'ok' if ok else 'MISMATCH'}")
         return Result(down=not ok, why="" if ok else "write", written=[video], failed=[] if ok else [video])
 
@@ -730,12 +768,7 @@ def run(mode: str, limit: int, video: str, log) -> Result:
             if stop:
                 break
     # **書いたあとに読み直す。** ちょうど同じでなければ落ちたに数える
-    back = {x["id"]: x for x in yt.videos([v["id"] for v, _ in written])}
-    for v, w in written:
-        got = back.get(v["id"])
-        if got is None or not same_after(v, got, w):
-            log(f"MISMATCH {v['id']}")
-            failed.append(v["id"])
+    failed += read_back(yt, written, log)
     ok_ids = [v["id"] for v, _ in written if v["id"] not in failed]
     log("WRITTEN " + (",".join(ok_ids) or "-"))
     log(f"DONE written={len(ok_ids)} failed={len(failed)} units~{yt.units}")
