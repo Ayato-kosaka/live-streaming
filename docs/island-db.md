@@ -388,7 +388,7 @@ YouTube を100人ぶん引き直す**ので、すぐ前の `channel_alias` に�
 | 島のくらし（コイン・袋・レシピ・用事・着せ替え・山札・操作の控え） | Firestore `gamePlayers/{島}_{uid}`（#1633・4.2 の h） | 口の取引だけ（`POST /game/act`・`/game/market`。`functions/src/game/store.ts`）。はじめては `GET /game/me` が `STARTER` で作る | `GET /game/me`（画面・着せ替え・アラート） | **戻らない。** 遊んだ進みは誰も控えていない |
 | ジュエル（1件ずつ） | Firestore `gamePlayers/{id}/jewels/{grantId}` | 付ける: 島の投げ銭を書く取引（`tip.ts` の `recordPaid`。`GAME_JEWEL_TIPS` が "1" のときだけ）・あやとの `POST /game/jewels`。減らす: `POST /game/act` の時短。取り消す: 返金・払い戻し請求の知らせ | `GET /game/me` の `jewels` | 投げ銭のぶんは `islandSiteTips` と Stripe から数え直せる。**テスト・運営のぶんと、使った数は戻らない** |
 | 市場の出品（残り・売り上げ） | Firestore `gameListings/{id}` | 市場の取引だけ（`POST /game/market`） | `GET /game/market`（名前を出さずに段ごとにまとめる）・出した本人の `GET /game/me` | **戻らない。** 出品に預けた品と、受け取っていない売り上げが消える |
-| 受け取った料理の数え | Firestore `gameIsland/{島}/shards/{0..}` | 調理の受け取りの取引（`increment`） | `GET /game/island` のまとめ | 島の開きは下の写しに残る（開いたものは閉じない） |
+| 受け取った料理の数え | Firestore `gameIsland/{島}/shards/{0..}` | 調理の受け取りの取引（`increment`） | `GET /game/island` のまとめ | **島の料理の数が、次の1分のまとめで0に戻る**（まとめは数え札だけから作る）。開いたかまど・建物は下の写しに残る（開いたものは閉じない） |
 | **スタンプに乗せることば** | Firestore `islandStampLine.lines` | 本人（`POST /stampline/mine`）だった。**2026-10-14 に口を閉じた**（#860）。いまは管理の道具（`python/admin/stamp_line_*.py`）だけ | LINE スタンプを作るとき（2026-10-13 に申請済み。公開の面には出さない） | **戻らない。** 人の字。**閉じたあとも記録として残す** |
 | ~~いまいる場所・書き置き~~ | ~~Firestore `island/state.current`~~ | — | — | **読む面も書く口も無い**（#1278・#1281）。居場所は滞在の表（`site/content/stays.ts`）。書類には古い字が残っている。書く道も #1389 で無くなる |
 
@@ -1828,7 +1828,8 @@ Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回す�
 1人の `live` な出品は `MARKET.maxUnclaimed` まで（出品の口が断る）。
 索引は `island, key, status, price, createdAt`（買いの候補を安い順・出した順に引く）を `firestore.indexes.json` に置く。
 
-**退避（`python/backup/plan.py`）には、まだ入れていない。**
+**退避は `python/backup/plan.py` が取る**（3本は `KEEP`、下の `jewels`・`shards` は `SUBS`）。
+**戻すときは、親と下を組で戻す**（`docs/island-backup.md`「5. 下の入れ物（サブコレクション）を戻す」）。
 
 ### 4.3 Git（`site/content/`）— 人が書くものと、機械が焼くもの
 
