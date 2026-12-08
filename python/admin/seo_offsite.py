@@ -88,6 +88,16 @@ def main() -> None:
         rows = [[i, day, island_paths((d2 or {}).get(i, ""))] for i, day in ids if d2 and i in d2]
         for r in rows:
             print("RECENT", r[0], r[1], ",".join(r[2]) or "-")
+        # 説明欄のひな形がどこの家を指しているか（家の名前だけ。道は島の家と web.app の1段目だけ。本文は出さない）
+        for i, day in ids:
+            d = (d2 or {}).get(i)
+            if d is None:
+                continue
+            hosts = []
+            for m in re.finditer(r"https?://([\w.-]+)(/[\w-]*)?", d):
+                h = m.group(1).lower()
+                hosts.append(h + ((m.group(2) or "") if h.endswith("web.app") or h.endswith("firebaseapp.com") or h.endswith(HOST) else ""))
+            print("RECENT_HOSTS", i, len(d), ",".join(dict.fromkeys(hosts)) or "-")
 
 
 if __name__ == "__main__":
