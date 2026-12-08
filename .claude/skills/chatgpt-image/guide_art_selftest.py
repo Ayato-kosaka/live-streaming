@@ -332,6 +332,19 @@ def main() -> int:
         alt_m.write_text(json.dumps(cur, ensure_ascii=False), encoding="utf-8")
         rc, _, out_ = quiet(ga.check, sp, root, alt_m)
         ok(rc == 1 and "buy:extra" in out_, "manifest にだけ在る品を check が数えない")
+        # 地区の色: 頼み書きと compose.json が揃っていれば出ず、1色違えば、どの地区かを出す（check がそれを数えて落ちる）
+        csp = with_city(sp, sp["_city"])
+        csp["areamap"]["districts"] = [{"id": "a", "color": "#ffd98a"}]
+        csp["areamap"]["areas"] = [{"id": "a", "name": "Aの区", "color": "#ffd98a"}]
+        cp = root / "python/data/guide" / sp["_city"] / "compose.json"
+        cp.parent.mkdir(parents=True, exist_ok=True)
+        cp.write_text(json.dumps({"areas": {"a": {"color": "#ffd98a"}}}), encoding="utf-8")
+        ok(ga.area_colors(csp, root) == [], f"地区の色が揃っているのに食い違いが出た: {ga.area_colors(csp, root)}")
+        cp.write_text(json.dumps({"areas": {"a": {"color": "#d9ccf5"}}}), encoding="utf-8")
+        got = ga.area_colors(csp, root)
+        ok(len(got) == 2 and "a は絵" in got[0] and "#d9ccf5" in got[0], f"地区の色が絵と凡例で違うのに出ない: {got}")
+        cp.unlink()
+        ok(ga.area_colors(csp, root) == [], "compose.json が無い街に食い違いが出た")
         rc, _, _ = quiet(ga.check, sp, root, tmp / "none.json")
         ok(rc == 2, "比べる manifest が無いのに 2 で落ちない")
 
