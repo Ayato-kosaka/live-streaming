@@ -103,7 +103,12 @@ jobs:
 
       - name: 道具を入れる
         if: steps.plan.outputs.mode != 'none'
-        run: python -m pip install --quiet google-cloud-bigquery google-auth
+        run: python -m pip install --quiet -r python/requirements.txt
+
+      # 道具は issue の口（`run_watch` → `donor_calls`）ごしに `logsafe` を取り込む。伏せる側が効いているかを先に見る
+      - name: 公開のログに素性が出ない側が効いているか
+        if: steps.plan.outputs.mode != 'none'
+        run: python3 python/logsafe_selftest.py
 
       - name: 見張りを先に回す（壊れた道具で書かない）
         if: steps.plan.outputs.mode != 'none'

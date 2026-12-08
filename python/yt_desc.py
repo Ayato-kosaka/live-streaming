@@ -483,7 +483,10 @@ def same_after(before: dict, after: dict, desc: str) -> bool:
 # ---------------------------------------------------------------- 控え（BigQuery）
 
 class Ledger:
-    """`youtube_chat.yt_desc_log`。書くたびに、**書く前の説明欄**を1行。公開でない置き場（`docs/island-db.md` 4.1）"""
+    """`youtube_chat.yt_desc_log`。書くたびに、**書く前の説明欄**を1行。公開でない置き場（`docs/island-db.md` 4.1）。
+
+    **列 `at` は BigQuery の予約語**なので、SQL の中では必ず `` `at` `` と囲む（囲まないと構文の誤りで落ちる。2026-12-08）。
+    """
 
     SCHEMA = (("video_id", "STRING", "REQUIRED"), ("at", "TIMESTAMP", "REQUIRED"), ("kind", "STRING", "REQUIRED"),
               ("run_id", "STRING", "NULLABLE"), ("before_description", "STRING", "NULLABLE"),
@@ -517,7 +520,7 @@ class Ledger:
         if not self.exists():
             return 0
         r = self.q(f"SELECT COUNT(*) n FROM `{self.table}` WHERE kind IN ('write','restore') "
-                   "AND at >= TIMESTAMP(DATETIME(CURRENT_DATE('America/Los_Angeles')), 'America/Los_Angeles')")
+                   "AND `at` >= TIMESTAMP(DATETIME(CURRENT_DATE('America/Los_Angeles')), 'America/Los_Angeles')")
         return int(r[0]["n"])
 
     def held(self) -> set[str]:
@@ -525,12 +528,12 @@ class Ledger:
         if not self.exists():
             return set()
         r = self.q(f"SELECT video_id FROM `{self.table}` WHERE kind IN ('write','restore','release') "
-                   "QUALIFY ROW_NUMBER() OVER (PARTITION BY video_id ORDER BY at DESC) = 1 AND kind = 'restore'")
+                   "QUALIFY ROW_NUMBER() OVER (PARTITION BY video_id ORDER BY `at` DESC) = 1 AND kind = 'restore'")
         return {x["video_id"] for x in r}
 
     def first_before(self, video: str) -> str | None:
         r = self.q(f"SELECT before_description d FROM `{self.table}` WHERE video_id = @v AND kind = 'write' "
-                   "ORDER BY at LIMIT 1", [self.bq.ScalarQueryParameter("v", "STRING", video)])
+                   "ORDER BY `at` LIMIT 1", [self.bq.ScalarQueryParameter("v", "STRING", video)])
         return r[0]["d"] if r else None
 
     def put(self, rows: list[dict]) -> None:
@@ -752,6 +755,7 @@ WHY = {
     "write": "書けなかった・書いたあと読み直したら違っていた動画がある",
     "island": "島の表か本番の面が読めず、塊を組めなかった",
     "youtube": "YouTube を読めなかった",
+    "other": "控えの表（BigQuery）か道具そのものが落ちた（ログの `OTHER` の行に型の名前）",
 }
 
 
@@ -817,6 +821,9 @@ def main() -> int:
     except RuntimeError as e:
         log(f"ISLAND {e}")
         res = Result(down=True, why="island")
+    except Exception as e:  # noqa: BLE001 — 控えの表（BigQuery）ほか。型の名前だけ出す（本文が混じりうる）
+        log(f"OTHER {type(e).__module__}.{type(e).__name__}")
+        res = Result(down=True, why="other")
     rc = 1 if res.down else 0
     if a.watch:
         rc = max(rc, watch(res, log))
