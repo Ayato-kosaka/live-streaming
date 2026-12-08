@@ -90,7 +90,7 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
    {
     "id": "palace",
     "name": "宮殿周辺",
-    "color": "#d9ccf5",
+    "color": "#ffd98a",
     "lead": "ペリスチルと大聖堂、鐘楼、地下の広間",
     "see": [
      "palace",
@@ -105,8 +105,8 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
      "bacvice"
     ],
     "plan": [
-     3,
-     1,
+     2,
+     2,
      2
     ],
     "src": [
@@ -141,7 +141,7 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
    {
     "id": "varos",
     "name": "ヴァロシュ周辺",
-    "color": "#ffc4d2",
+    "color": "#d9ccf5",
     "lead": "宮殿の西の古い地区",
     "see": [
      "varos",
@@ -151,8 +151,8 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
     ],
     "plan": [
      1,
-     1,
-     2
+     2,
+     1
     ],
     "src": [
      {
@@ -181,14 +181,14 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
    {
     "id": "marjan",
     "name": "マリヤン丘周辺",
-    "color": "#ffd98a",
+    "color": "#ffc4d2",
     "lead": "街の西の松の丘と、南の浜",
     "see": [
      "marjan",
      "mestrovic"
     ],
     "plan": [
-     2,
+     1,
      1,
      2
     ],
@@ -323,12 +323,12 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
   {
    "id": "advent",
    "title": "アドベントのリヴァで冬の街を楽しみたい！",
-   "lead": "11月27日から1月6日まで、海ぞいと広場が会場",
-   "what": "クリスマスの前の「アドベント」の催しを、リヴァとプロクラティヴェで楽しむ。2026年は2026年11月27日から2027年1月6日まで。主な会場はリヴァとプロクラティヴェで、ジャルディンにスケートリンクが戻ってくる。プロクラティヴェの前に、球形のドームの中のキリスト降誕の飾りがある。新しく大観覧車とメリーゴーラウンドもできる。",
+   "lead": "会期は11月27日〜1月6日。海ぞいと広場が会場",
+   "what": "クリスマスの前の「アドベント」の催しを、リヴァとプロクラティヴェで楽しむ。2026年の会期は、2026年11月27日〜2027年1月6日。主な会場はリヴァとプロクラティヴェで、ジャルディンにスケートリンクが戻ってくる。プロクラティヴェの前に、球形のドームの中のキリスト降誕の飾りがある。新しく大観覧車とメリーゴーラウンドもできる。",
    "how": "土曜日に、子ども向けの「アドベントのろうそく」の点灯がある（11月28日から）。ピャツァでは12月24日にネノ・ベランのコンサート、ペシュカリヤ（魚市場）では同じ日に塩だらの仕込みの催し。",
    "time": "12月30日にリヴァでディノ・メルリンのコンサート、大みそかは昼の催しと夜の海ぞいのコンサート。",
    "money": "",
-   "tip": "各日の時刻と、12月12〜19日に何があるかの細かい予定は、出どころの記事に載っていない。着いたら観光案内所（TIC リヴァ）で確かめる。",
+   "tip": "各日の時刻と、12月12〜19日の催しの中身は、出どころの記事に載っていない。着いたら観光案内所（TIC リヴァ）で確かめる。",
    "route": "",
    "see": [
     "riva",
@@ -1668,7 +1668,14 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
     "maps": "https://www.google.com/maps/search/?api=1&query=Zlatni+rat+Bol",
     "km": 32
    }
-  ]
+  ],
+  "map": {
+   "mid": "1vnQczenfHG6hYxRq3nBsgjCjJnBHdL4",
+   "title": "スプリト｜見たいもの",
+   "ll": "43.5107,16.4276",
+   "z": 13,
+   "pins": 22
+  }
  },
  "eat": {
   "kinds": [
@@ -2621,7 +2628,14 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
     ],
     "roman": "Restaurant Adriatic"
    }
-  ]
+  ],
+  "map": {
+   "mid": "1L-lE9CBHpYDSdTN8rPeEYXrBNcyb2Jo",
+   "title": "スプリト｜食べたいもの",
+   "ll": "43.5052,16.4346",
+   "z": 14,
+   "pins": 7
+  }
  },
  "buy": {
   "items": [
@@ -2878,7 +2892,14 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
     ],
     "roman": "Stari pazar"
    }
-  ]
+  ],
+  "map": {
+   "mid": "17hOpfKcXqR0YsELaLaMd7icBPYD567o",
+   "title": "スプリト｜買いたいもの",
+   "ll": "43.5085,16.4408",
+   "z": 17,
+   "pins": 2
+  }
  },
  "videos": {
   "streams": {
@@ -3184,7 +3205,7 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
     },
     {
      "h": "祝日",
-     "text": "2026年のアドベントは11月27日から2027年1月6日まで。リヴァとプロクラティヴェが主な会場。"
+     "text": "2026年のアドベントの会期は、11月27日〜2027年1月6日。リヴァとプロクラティヴェが主な会場。"
     },
     {
      "h": "時差",
@@ -3480,6 +3501,6 @@ export const SPLIT: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-07",
  "updated": "2026-12-08",
- "hash": "43c493641e9b1e0d"
+ "hash": "dceef9414bfe124a"
 }
 /* END GUIDE */;

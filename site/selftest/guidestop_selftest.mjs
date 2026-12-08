@@ -138,7 +138,7 @@ const noonJst = (day) => new Date(`${day}T12:00:00+09:00`);
 function audit(stays, stops, pick, from, to) {
   const bad = [];
   let picked = 0;
-  const stayOf = (s) => stays.find((x) => x.guide?.href === s.href);
+  const stayOf = (s) => stays.find((x) => x.guides?.some((g) => g.href === s.href));
   const gone = (s, d) => {
     const x = stayOf(s);
     return !!x?.to && d > x.to;
@@ -163,8 +163,8 @@ function audit(stays, stops, pick, from, to) {
   const { guideStops } = loadGuide(join(LIB, "guideStop.ts"));
   /* 作り物の滞在。A → B（B に移る日に A が終わる）。どちらもガイドあり */
   const fake = [
-    { country: "a", cities: [], from: "2030-01-01", to: "2030-01-09", guide: { href: "/t/a" } },
-    { country: "b", cities: [], from: "2030-01-10", to: "", guide: { href: "/t/b" } },
+    { country: "a", cities: [], from: "2030-01-01", to: "2030-01-09", guides: [{ href: "/t/a" }] },
+    { country: "b", cities: [], from: "2030-01-10", to: "", guides: [{ href: "/t/b" }] },
   ];
   const fakeStops = guideStops(fake, [{ href: "/t/a", name: "A" }, { href: "/t/b", name: "B" }]);
   const oldest = (stops) => stops[0];
@@ -213,9 +213,9 @@ const { guideOn, guideStops } = loadGuide(GUIDE_SRC);
   check("ガイドが1つも無ければ、何も出さない", guideOn([], "2030-01-05") === undefined);
   const built = guideStops(
     [
-      { from: "2030-01-10", to: "", guide: { href: "/t/b" } },
-      { from: "2030-01-01", to: "2030-01-09", guide: { href: "/t/a" } },
-      { from: "2030-01-05", to: "2030-01-06", guide: { href: "/t/none" } },
+      { from: "2030-01-10", to: "", guides: [{ href: "/t/b" }] },
+      { from: "2030-01-01", to: "2030-01-09", guides: [{ href: "/t/a" }] },
+      { from: "2030-01-05", to: "2030-01-06", guides: [{ href: "/t/none" }] },
       { from: "2030-01-07", to: "2030-01-08" },
     ],
     [{ href: "/t/a", name: "A" }, { href: "/t/b", name: "B" }],
@@ -237,7 +237,7 @@ console.log("\n# 3. 本物の滞在の表で、1日ずつ選ぶ");
   if (!stays.length) give(2, "滞在の表（content/stays.ts の STAYS）が読めない");
   if (!stops.length) give(2, "街のガイドのある滞在が1つも無い（数えるものが無い）");
   /* 街のガイドのある最初の滞在の前の週から数える（2024 年からの全部の日を回しても、ガイドが無いので何も言わない） */
-  const from = shift(stays.find((x) => stops.some((s) => s.href === x.guide?.href)).from, -7);
+  const from = shift(stays.find((x) => stops.some((s) => x.guides?.some((g) => g.href === s.href))).from, -7);
   const to = shift(stays[stays.length - 1].from, 120);
   const { bad, picked } = audit(stays, stops, guideOn, from, to);
   console.log(`  （${from} 〜 ${to}。選んだ日 ${picked}）`);

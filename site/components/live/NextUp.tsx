@@ -5,15 +5,23 @@ import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { BUILT_AT, daysUntil } from "@/lib/nightly";
 import { phaseOf, upNext, type Ahead, type StayCard, type UpNext } from "@/lib/leadPlan";
-import { guideOn, type GuideSpan } from "@/lib/guideDay";
+import { guidesForStay, type GuideSpan } from "@/lib/guideDay";
 import Icon from "@/components/ui/IconCore";
 import Wrote from "@/components/ui/Wrote";
 import Phrase from "@/components/ui/Phrase";
 
-/** その国の案内の面。**面（サーバ側）で `guidesOf` から引いて渡す**（島の札と同じ表・同じ式） */
+/**
+ * その国の案内の面。**面（サーバ側）で `guidesOf` から引いて渡す**（島の札と同じ表・同じ式）。
+ * `from`〜`to` は、滞在の期間を案内の `from` で切ったあと（`spec.ts` の `guidesOf`）
+ */
 export type GuideItem = GuideSpan & {
   href: string;
   name: string;
+  /** 街の名前（「ドゥブロヴニク」）。国の案内なら札の字 */
+  town: string;
+  /** 国（滞在の行の `country`）と、その滞在の着いた日。**どの滞在の案内か**を取り違えない */
+  country: string;
+  stay: string;
   lead: string;
   /** 国の絵。**面で描いて渡す**——`Icon.tsx` の 257 種を部品から名前で引くと、174KB がまるごと束に入る */
   art: ReactNode;
@@ -42,12 +50,19 @@ export type GuideItem = GuideSpan & {
  * 呼ぶと、焼いた HTML とブラウザの最初の描画が別の国を指して水あわせが落ちる。
  * 画面が出たら今日で引き直し、1分ごとに数え直す（開いたまま0時をまたぐ人がいる）。
  *
- * ## 案内の面は、島の札と同じ式で選ぶ
+ * ## 案内の面は、島の札と同じ表から引く
  *
- * 行き先は `components/isle/spec.ts` の `guidesOf`（面で引いて渡す）から、
- * `lib/guideDay.ts` の `guideOn` で選ぶ。島の札（`guideOf`）と同じ1本で、写しを持たない。
+ * 行き先は `components/isle/spec.ts` の `guidesOf`（面で引いて渡す）。島の札（`guideOf`）と同じ表で、写しを持たない。
+ *
+ * ## 1つの滞在が、案内をいくつも持てる（街を移る国）
+ *
+ * - 札1枚に案内が1本で、その案内が**滞在の初日から**当たるなら、**札ごと押せる**（いままでの形）
+ * - それ以外は、札（題・「◯月◯日から」・ひとこと）は押せない板にして、**下に街ごとの行**を並べる。
+ *   行は街の名前・「◯月◯日から」・行き先が分かる字・→。`<a>` は入れ子にしない
+ * - ［いまここ］は**終わった案内を出さない**。［つぎ］は、その滞在の案内を**日付に関係なく全部**出す
+ *   （着く日の正午で1本選ぶと、あとから始まる街が札に付かなかった）
  */
-export default function NextUp({ guides, guideLabel }: { guides: GuideItem[]; guideLabel: string }) {
+export default function NextUp({ guides, guideLabel, townLabel }: { guides: GuideItem[]; guideLabel: string; townLabel: string }) {
   const [view, setView] = useState<UpNext>(() => upNext(BUILT_AT));
   /** 今日。**画面が出るまでは `null`**——日数（「あと3日」）は、今日を知ってから出す */
   const [today, setToday] = useState<Date | null>(null);
@@ -71,8 +86,9 @@ export default function NextUp({ guides, guideLabel }: { guides: GuideItem[]; gu
         <StayBlock
           stay={here}
           role="here"
-          guide={guideOf(guides, here, today ?? BUILT_AT)}
+          guides={guidesForStay(guides, here, "here", today ?? BUILT_AT)}
           label={guideLabel}
+          townLabel={townLabel}
           today={today}
         />
       )}
@@ -82,8 +98,9 @@ export default function NextUp({ guides, guideLabel }: { guides: GuideItem[]; gu
           <StayBlock
             stay={next}
             role="next"
-            guide={guideOf(guides, next, noonOf(next.from))}
+            guides={guidesForStay(guides, next, "next", today ?? BUILT_AT)}
             label={guideLabel}
+          townLabel={townLabel}
             today={today}
             small
           />
@@ -110,20 +127,6 @@ export default function NextUp({ guides, guideLabel }: { guides: GuideItem[]; gu
   );
 }
 
-/**
- * その滞在の案内。**選ぶのは `guideOn`**（島の札と同じ式）。選んだ案内が**その滞在の行のもの**
- * （同じ日に着いた行）でなければ出さない——前の国の案内を、つぎの国の札に付けない。
- *
- * @param on ［いまここ］は今日（画面が出るまでは焼いた日）、［つぎ］は着く日
- */
-function guideOf(guides: GuideItem[], stay: StayCard, on: Date): GuideItem | null {
-  const g = guideOn(guides, on);
-  return g && g.from === stay.from ? g : null;
-}
-
-/** 着く日の日本時間の正午。0時ちょうどだと、日の境目で前の日の行に当たることがある */
-const noonOf = (day: string) => new Date(`${day}T12:00:00+09:00`);
-
 /** 札の題を、折ってよい所で切ったもの。［つぎ］は「◯◯へ」 */
 function titleParts(stay: StayCard, role: "here" | "next"): string[] {
   const parts = stay.place === stay.countryName ? [stay.place] : [`${stay.countryName}・`, stay.place.slice(stay.countryName.length + 1)];
@@ -142,19 +145,24 @@ const md = (d: string) => `${Number(d.slice(5, 7))}月${Number(d.slice(8, 10))}�
 function StayBlock({
   stay,
   role,
-  guide,
+  guides,
   label,
+  townLabel,
   today,
   small,
 }: {
   stay: StayCard;
   role: "here" | "next";
-  guide: GuideItem | null;
+  guides: GuideItem[];
   label: string;
+  townLabel: string;
   today: Date | null;
   small?: boolean;
 }) {
   const days = role === "next" && today ? daysUntil(stay.from, today) : null;
+  /* 案内が1本で、滞在の初日から当たるなら、札ごと押せる。それ以外は札を押せない板にして、下に街ごとの行 */
+  const guide = guides.length === 1 && guides[0].from === stay.from ? guides[0] : null;
+  const towns = guide ? [] : guides;
   const inner = (
     <>
       <span className="nextup-count">
@@ -195,13 +203,39 @@ function StayBlock({
   const cls = `nextup-card nextup-stay is-${role}${small ? " is-small" : ""}${guide ? "" : " is-still"}`;
   /* 国の案内の面は地図と写真を抱えているので、先読みしない（前の `Card` と同じ理由。
      この札は島の1画面目に出るので、島に降りただけの人が払う） */
-  return guide ? (
-    <Link className={cls} href={guide.href} prefetch={false} data-stay={stay.country} data-role={role}>
-      {inner}
-    </Link>
-  ) : (
+  if (guide)
+    return (
+      <Link className={cls} href={guide.href} prefetch={false} data-stay={stay.country} data-role={role}>
+        {inner}
+      </Link>
+    );
+  /* 街ごとの行は、札の中（題・日付の下）に置く。札の外に出すと、街が別の予定に見える。行き先が街ごとに違うので、
+     札ではなく行が押せる（`<a>` を入れ子にしない） */
+  return (
     <div className={cls} data-stay={stay.country} data-role={role}>
       {inner}
+      {towns.length > 0 && (
+        <ul className="nextup-towns">
+          {towns.map((g) => (
+            <li key={g.href}>
+              <Link className="nextup-town" href={g.href} prefetch={false} data-town={g.href}>
+                <span className="nextup-town-head">
+                  {/* 街の名前の中で折れない（390px で「ドゥブロヴ／ニク」と割れた形を作らない） */}
+                  <b className="nextup-town-name">
+                    <Phrase parts={[g.town]} />
+                  </b>
+                  <i className="nextup-when">{md(g.from)}から</i>
+                </span>
+                <span className="nextup-go" aria-hidden>
+                  {g.art}
+                  {townLabel}
+                  <Icon name="right" size={14} />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
