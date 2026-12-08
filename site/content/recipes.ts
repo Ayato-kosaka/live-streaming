@@ -672,7 +672,7 @@ export const RECIPES: Recipe[] = [
     slug: "chicken-sukiyaki",
     name: "鶏肉のすき焼き",
     emoji: "🍲",
-    icon: "food-leek",
+    icon: "food-pan",
     country: "romania",
     kind: "meat",
     date: "2026-12-02",
