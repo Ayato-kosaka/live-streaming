@@ -2720,6 +2720,26 @@ export const islandApi = onRequest(
       typeof raw === "object" && raw ? (raw as Json) : ({} as Json);
 
     try {
+      /* ---------------- 島のくらし（ゲーム。#1633） ----------------
+         中身は `game/`（`http.ts`・`store.ts`）。ここは取り付けだけ。扱ったら true。
+         **`/game/` の道に来たときだけ読み込む。** ほかの口の起動を重くしない。
+         もう1つ、この口を読み込む見張り（`functions/selftest/*_selftest.mjs`）の
+         偽の `require` は `./x` を `lib/x.js` と読むので、`game/` の下どうしの
+         読み込みを辿れない。ここで読まなければ、いまの見張りは1本も変わらない。 */
+      if (path.startsWith("/game/")) {
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        const game: typeof import("./game/http") = require("./game/http");
+        if (
+          await game.handleGame(
+            {method, path, auth: req.headers.authorization, body},
+            res,
+            {whoIs, ownerUid, takeQuota},
+          )
+        ) {
+          return;
+        }
+      }
+
       /* ---------------- あやと島カード(#173) ----------------
          中身は `cards.ts`。ここは取り付けだけ。扱ったら true が返る。
          「誰か」を見るところを増やさないよう、判定は関数で渡す。 */
