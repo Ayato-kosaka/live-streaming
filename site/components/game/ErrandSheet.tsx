@@ -7,6 +7,7 @@
 
 import { useState } from "react";
 import { ERRAND_TIERS, materialKey, type MaterialId } from "@/content/game";
+import { UI_ART } from "./art";
 import Skip from "./Skip";
 import { Coin, Go, Pic, Sheet, useClock, type Play } from "./ui";
 import { itemOf, leftWord, minutesWord, tierName } from "./words";
@@ -23,7 +24,7 @@ export default function ErrandSheet({ p }: { p: Play }) {
     for (const c of haul.cards) counts.set(c, (counts.get(c) ?? 0) + 1);
     body = (
       <div className="g-haul">
-        <img className="g-bird" src="/tip/bird-receive.webp" alt="" width={96} height={96} />
+        <img className="g-bird" src={UI_ART.birdPerch} alt="" width={96} height={96} />
         <p className="g-lead">おみやげを持って帰ってきたよ</p>
         <ul className="g-grid">
           {[...counts].map(([id, n]) => {
@@ -50,7 +51,7 @@ export default function ErrandSheet({ p }: { p: Play }) {
       <ul className="g-list">
         {ERRAND_TIERS.map((tier) => (
           <li key={tier.id} className="g-row">
-            <img className="g-bird-s" src="/tip/bird-s.webp" alt="" width={44} height={44} />
+            <img className="g-bird-s" src={UI_ART.birdPerch} alt="" width={44} height={44} />
             <div className="g-row-main">
               <b className="g-name">{tier.name}</b>
               <span className="g-sub">
@@ -75,14 +76,14 @@ export default function ErrandSheet({ p }: { p: Play }) {
     body =
       left > 0 ? (
         <div className="g-away">
-          <img className="g-bird" src="/tip/bird-fly.webp" alt="" width={96} height={96} />
+          <img className="g-bird" src={UI_ART.birdFly} alt="" width={96} height={96} />
           <p className="g-lead">{tierName(job.tier)}へ おつかい中</p>
           <p className="g-time">{leftWord(left)}</p>
           <Skip p={p} job="errand" left={left} first="すぐ帰ってきてもらう" />
         </div>
       ) : (
         <div className="g-away">
-          <img className="g-bird" src="/tip/bird-pack.webp" alt="" width={96} height={96} />
+          <img className="g-bird" src={UI_ART.birdPerch} alt="" width={96} height={96} />
           <p className="g-lead">{tierName(job.tier)}から帰ってきたよ</p>
           <Go
             tone="gold"

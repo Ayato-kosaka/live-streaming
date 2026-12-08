@@ -16,7 +16,7 @@
  * トークンは `useAuth().token()` から、押すたびに取り直す（古いものを抱えない）。
  */
 
-import { API_BASE } from "@/lib/api";
+import { API_BASE, getMyWardrobe } from "@/lib/api";
 import type { Act, ActResult, IslandState, MarketAct, MarketBoard, Me, Why } from "@/content/game";
 
 /** 送る中身（`op` は口の呼び手が付ける） */
@@ -32,6 +32,11 @@ export type GameApi = {
   market(): Promise<MarketBoard | null>;
   act(body: ActBody): Promise<ActResult>;
   trade(body: MarketBody): Promise<ActResult>;
+  /**
+   * 本人のキャラクターの絵の id（`charImg` の鍵）。持っていない・読めないときは null。
+   * 引くのは `/me` と同じ口（`getMyWardrobe`。引き当てはサーバー）
+   */
+  character(): Promise<string | null>;
 };
 
 /** 1回の操作の番号。押すたびに新しく作る */
@@ -126,5 +131,15 @@ export function realApi(token: Token): GameApi {
     },
     act: (body) => send("/act", body, token),
     trade: (body) => send("/market", body, token),
+    async character() {
+      try {
+        const t = await token();
+        if (!t) return null;
+        const r = await getMyWardrobe(t);
+        return r.character?.id ?? null;
+      } catch {
+        return null;
+      }
+    },
   };
 }

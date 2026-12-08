@@ -177,6 +177,30 @@ export function paintGround(): HTMLCanvasElement {
     stroke(ctx, p.pts, p.w, mid);
   }
   ctx.restore();
+  /* 石の道に、丸い石だたみを敷く（バルカンの町の道）。輪郭は引かず、明るさの差だけで石を見せる */
+  ctx.save();
+  /* ぼかしは掛けない（1つずつ掛けると、石の数だけ重い）。小さいので角は立たない */
+  for (const p of PATHS) {
+    if (p.kind !== "stone") continue;
+    for (let i = 0; i < p.pts.length - 1; i++) {
+      const [ax, ay] = p.pts[i];
+      const [bx, by] = p.pts[i + 1];
+      const len = Math.hypot(bx - ax, by - ay);
+      const nx = -(by - ay) / len;
+      const ny = (bx - ax) / len;
+      for (let d = 0; d < len; d += 11) {
+        const row = Math.round(d / 11) % 2 ? 5.5 : 0;
+        for (let o = -p.w / 2 + 7 + row; o < p.w / 2 - 6; o += 12) {
+          const x = ax + ((bx - ax) * d) / len + nx * o + (r() - 0.5) * 2;
+          const y = ay + ((by - ay) * d) / len + ny * o + (r() - 0.5) * 2;
+          ctx.globalAlpha = 0.5 + r() * 0.3;
+          ellipse(ctx, x, y + 1.2, 5.4, 3.6, "#cdbb94");
+          ellipse(ctx, x, y, 4.6, 3, r() < 0.5 ? "#f4ead2" : "#ebdcb9");
+        }
+      }
+    }
+  }
+  ctx.restore();
 
   /* 広場。石だたみの輪を重ねる */
   ctx.save();
@@ -213,12 +237,11 @@ export function paintGround(): HTMLCanvasElement {
   }
   ctx.restore();
 
-  /* かまどの広場（踏み固めた土） */
+  /* かまどの広場は石だたみの絵（`layout.ts` の `GROUND`）を敷くので、ここでは描かない。
+     絵のふちがぼけた土の上に乗るよう、薄い影だけ */
   ctx.save();
-  ctx.filter = "blur(4px)";
-  ellipse(ctx, KITCHEN_AT.x, KITCHEN_AT.y, KITCHEN_AT.rx + 14, KITCHEN_AT.ry + 12, "#cbb083");
-  ctx.filter = "blur(1.5px)";
-  ellipse(ctx, KITCHEN_AT.x, KITCHEN_AT.y, KITCHEN_AT.rx, KITCHEN_AT.ry, "#e2cc9d");
+  ctx.filter = "blur(10px)";
+  ellipse(ctx, KITCHEN_AT.x, KITCHEN_AT.y + 10, KITCHEN_AT.rx + 30, KITCHEN_AT.ry + 26, "rgba(120, 140, 70, 0.22)");
   ctx.restore();
 
   /* レシピ屋の前庭・小鳥の足もと・遊歩道 */

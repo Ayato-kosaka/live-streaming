@@ -7,7 +7,7 @@
 
 import { ERRAND_TIERS, MARKET, MATERIALS, type ItemKey, type MaterialId, type Me, type Why } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
-import { MATERIAL_ART, artUrl } from "./art";
+import { dishArt, materialArt } from "./art";
 
 /** 断られたときの1行 */
 export const WHY: Record<Why, string> = {
@@ -51,14 +51,14 @@ export function itemOf(key: ItemKey): { name: string; img: string; dish: boolean
   if (key.startsWith("d:")) {
     const slug = key.slice(2);
     const r = recipeBySlug(slug);
-    return { name: r?.name ?? slug, img: artUrl(r?.icon ?? "food-plate-deep"), dish: true, id: slug };
+    return { name: r?.name ?? slug, img: dishArt(slug), dish: true, id: slug };
   }
   const id = key.slice(2) as MaterialId;
-  return { name: materialName(id), img: artUrl(MATERIAL_ART[id] ?? "sack"), dish: false, id };
+  return { name: materialName(id), img: materialArt(id), dish: false, id };
 }
 
-/** 料理の絵 */
-export const dishImg = (slug: string) => artUrl(recipeBySlug(slug)?.icon ?? "food-plate-deep");
+/** 料理の絵（島の上・板・持たせる見本で同じ1枚。#1635） */
+export const dishImg = dishArt;
 
 /** おつかいの行き先の言いかた */
 export const tierName = (id: string) => ERRAND_TIERS.find((t) => t.id === id)?.name ?? "";

@@ -392,18 +392,13 @@
 .g-jewel { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
 .g-coin b,
 .g-jewel b { font-weight: 900; }
-.g-coin-dot {
-  display: inline-block;
-  flex: none;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 32%, #fff6bf 0 18%, #ffd34d 45%, #e9a30d);
-  box-shadow: inset 0 -2px 0 rgba(150, 90, 0, 0.35);
-}
+/* コイン・ジュエルは絵（#1635 の ui/）。字の行に並ぶので、縦は字の中ほどにそろえる */
+.g-coin-dot,
 .g-jewel-dot {
   display: inline-block;
   flex: none;
-  background: linear-gradient(135deg, #e3fbff, #4ddaea 50%, #1f8fcf);
-  clip-path: polygon(50% 0, 100% 40%, 50% 100%, 0 40%);
+  object-fit: contain;
+  vertical-align: middle;
 }
 .g-purse { display: flex; justify-content: flex-end; gap: 16px; margin: 0 0 8px; font-size: 16px; }
 .g-price { display: inline-flex; align-items: baseline; gap: 2px; font-size: 15px; }
@@ -546,6 +541,23 @@
 .g-sliders { display: grid; gap: 2px; width: 100%; max-width: 360px; }
 .g-sliders label { display: grid; grid-template-columns: 56px 1fr; align-items: center; min-height: 48px; font-size: 13px; font-weight: 900; }
 .g-sliders input[type="range"] { width: 100%; height: 48px; margin: 0; accent-color: var(--frame-dark); touch-action: pan-x; }
+.g-look-again { align-self: center; }
+
+/* 島を歩くすがた（旅人4人）。横1列で、指で押せる大きさ */
+.g-looks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 4px 0 2px; }
+.g-look {
+  display: grid;
+  place-items: end center;
+  min-height: 150px;
+  padding: 8px 4px 6px;
+  border: 2px solid var(--frame);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 94%, #cfe9a4 0 30%, transparent 32%), linear-gradient(#e8f7ff, #fffdf3);
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-dark);
+}
+.g-look img { width: 100%; max-width: 64px; height: auto; }
+.g-look.is-on { border-color: var(--frame-dark); background: radial-gradient(ellipse at 50% 94%, #cfe9a4 0 30%, transparent 32%), linear-gradient(#ffe08a, #fffdf3); }
+.g-look:active { transform: translateY(3px); box-shadow: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .is-guide,
