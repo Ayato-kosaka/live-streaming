@@ -322,5 +322,23 @@
     "osm": "https://www.openstreetmap.org/way/37384489",
     "type": "footway",
     "addr": "Prijeko, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20108, Croația"
+  },
+  "dundo": {
+    "q": "Dundo Maroje Kovačka",
+    "lat": 42.64124,
+    "lon": 18.110248,
+    "name": "Dundo Maroje",
+    "osm": "https://www.openstreetmap.org/node/4217128512",
+    "type": "restaurant",
+    "addr": "Dundo Maroje, Kovačka, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20108, Croa"
+  },
+  "dalmatino": {
+    "q": "Dalmatino Prijeko",
+    "lat": 42.641593,
+    "lon": 18.109539,
+    "name": "Dalmatino",
+    "osm": "https://www.openstreetmap.org/node/11061556039",
+    "type": "restaurant",
+    "addr": "Dalmatino, Prijeko, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20108, Croația"
   }
 }
