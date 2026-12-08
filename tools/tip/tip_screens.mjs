@@ -78,7 +78,7 @@
  * 外れるのは Safari の振る舞いで、この Chromium では起きない。表には「当てられない」と出す（実機の Safari で見る）。
  */
 import { spawnSync } from "node:child_process";
-import { appendFileSync, mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, mkdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { dirname, extname, join, normalize } from "node:path";
@@ -117,9 +117,32 @@ const DRAFT = "ayato-island-tip-draft";
 /** 撮るときの人の名前。**架空の名前**（画面写しは公開の枝に置く） */
 const TEST_NAME = "ためしのひと";
 const FAKE_PAY = "https://checkout.stripe.com/c/pay/cs_test_screens0000000000000000";
-/** 撮るときの「いまの目標」（架空の名前）と使いみち（決定の記録 0050） */
+/** 撮るときの「いまの目標」（架空の名前）と使いみち（決定の記録 0050。使いみちは本番に入れてある字） */
 const GOAL_LABEL = "つぎの旅";
-const GOAL_USE = "飛行機代、カフェ、クリスマスマーケット、SIM。配信をもっと楽しくするために使います。";
+const GOAL_USE = "旅の交通費、カフェ、クリスマスマーケット、SIMなどなど、配信をもっと楽しくするために使います！";
+/**
+ * 応援所の札と吹き出しの字（あやとが書いた文面。#1469 の受け入れ 2回目）。面の字は `site/content/tip.ts` が正で、
+ * ここは**あやとの文面そのもの**を持つ（塊に切った字をつないだものが、言い換えずにこれと同じかを見る）
+ */
+const USE_HEAD = "あやとへの投げ銭のお約束ごと";
+const USE_LEAD = "頂いた応援はすべて配信で使います";
+const goalLine = (label) => `いまの目標は「${label}」です！`;
+const GAINS = [
+  "あやと島から投げ銭すると",
+  "手数料が0円！",
+  "送り側の手数料が掛からず、貯金箱に全額入ります。（YouTube のスーパーチャットは50%）",
+  "配信の画面に、スペシャル演出つきで出せる",
+  "100円から、あなたのキャラクターをあやとが作る",
+  "キャラクターの着せ替えをして、投げ銭演出に出せる",
+  "今後、あやと島ゲームなどにも、少しずつ特典を広げていく予定です！",
+];
+/** キャラクターの希望の欄の薄い字（あやとの文面） */
+const WISH_HINT = "好きな動物、映画、食べ物、趣味など";
+/**
+ * あやとの受け入れで見せる絵の名前の頭（#1469 の受け入れの回ごとに替える）。390 と 1280 の
+ * 「入力の紙（埋めた）」と「頭の札」を、この名前でも置く（枝 `review-media/tip-screens`）
+ */
+const ACCEPT = "accept2";
 /** 撮るときのキャラクターの希望（架空。実在の視聴者さんの字を使わない） */
 const FAKE_WISH = "しろいうさぎ、口ぐせはぴょん";
 
@@ -224,6 +247,8 @@ async function room(
     googleDown = false,
     /* 自分の棚（`GET /me/wardrobe` の答え。`shelfOf`）。null は「選ぶものが無い」で、札は出ない（前と同じ見た目） */
     wardrobe = null,
+    /* `/state` の貯金箱の目標（`fundGoal`）。null は目標が無い */
+    goal = { label: GOAL_LABEL, use: GOAL_USE },
   } = {},
 ) {
   const ctx = await browser.newContext({
@@ -252,7 +277,7 @@ async function room(
         current: { place: "ジョージア・トビリシ", theme: "georgia", word: "トビリシにいます。", week: [], updatedAt: "2026-09-04" },
         stats: {}, ideas: [], notes: [], residents: [], nordic: {},
         /* いまの目標と使いみち（決定の記録 0050。名前は架空、使いみちは本番に入れる字） */
-        fundGoal: { label: GOAL_LABEL, use: GOAL_USE },
+        fundGoal: goal,
         ...(limits ? { limits } : {}),
       });
     }
@@ -892,7 +917,7 @@ async function states(browser, base, v) {
     await page.locator(".tip-route").waitFor();
     await seeState(page, t, "first", {
       now: "",
-      has: ["あやと配信の応援所", "届いた応援は、ぜんぶ配信で使います。", "困ったときはこちら", "カード番号やパスワードは、あやと島に届きません"],
+      has: ["あやと配信の応援所", USE_HEAD, USE_LEAD, "困ったときはこちら", "カード番号やパスワードは、あやと島に届きません"],
     });
     await ctx.close();
   }
@@ -909,8 +934,9 @@ async function states(browser, base, v) {
         "どうやって届くの？",
         "100ちゅ～る（100円）から",
         "クレジットカード・Apple Pay・Google Pay",
-        "届いた応援は、ぜんぶ配信で使います。",
-        `いまの目標「${GOAL_LABEL}」`,
+        USE_HEAD,
+        USE_LEAD,
+        goalLine(GOAL_LABEL),
         GOAL_USE,
         "カード番号やパスワードは、あやと島に届きません",
         "お支払いは Stripe（世界中のお店が使う決済の会社）の画面で。カード番号は Stripe に入れます。",
@@ -938,6 +964,32 @@ async function states(browser, base, v) {
     else check(`${t} 段「signin-failed」: ログインの失敗の字`, false, "出なかった");
     const pp = await popup;
     await pp?.close().catch(() => {});
+    await ctx.close();
+  }
+  /* 使いみちの札の出しかたの段（#1469 の受け入れ 2回目）。使いみちが無い → 題・1行目・2行目／
+     目標が無い・読めない → 題・1行目（名前と使いみちがあるときの4行は、上の「入っていない」で見ている） */
+  for (const [k, opts, want] of [
+    ["使いみちが無い", { goal: { label: GOAL_LABEL } }, [USE_HEAD, USE_LEAD, goalLine(GOAL_LABEL)]],
+    ["目標が無い", { goal: null }, [USE_HEAD, USE_LEAD]],
+    ["読めない", { state: 503 }, [USE_HEAD, USE_LEAD]],
+  ]) {
+    const { ctx, page } = await room(browser, base, v, { signedIn: false, googleDown: true, ...opts });
+    const read = page
+      .waitForResponse((x) => new URL(x.url()).pathname === "/island-api/state", { timeout: 20000 })
+      .then(() => true)
+      .catch(() => false);
+    await page.goto("/tip");
+    const got = await read;
+    await page.waitForTimeout(600);
+    const lines = await page.evaluate(() =>
+      [...document.querySelectorAll(".tip-use > *")].map((el) => (el.textContent ?? "").replace(/\s+/g, "")),
+    );
+    const wantFlat = want.map((w) => w.replace(/\s+/g, ""));
+    check(
+      `${t} 使いみちの札（${k}）は ${want.length} 行（${wantFlat.join(" / ")}）`,
+      got && JSON.stringify(lines) === JSON.stringify(wantFlat),
+      `${got ? "" : "/state を読みに行かなかった・"}${JSON.stringify(lines)}`,
+    );
     await ctx.close();
   }
   /* 結べなかった（理由が分からない。戻ってきたが結果が無い → チャンネルの無い自分） */
@@ -979,17 +1031,32 @@ async function states(browser, base, v) {
         "100ちゅ～る（100円）を届ける",
         "まだお支払いはされません",
         "キャラクターの希望（なくてもOK）",
-        "ここから届けると",
-        "届ける人の手数料は0円",
-        "1,000円なら約960円（YouTube のスーパーチャットは約636円）",
-        "配信の画面に、演出つきで出せる",
-        "なしも選べる",
-        "100円から、あなたのキャラクターを島で作る",
-        "キャラクターの服を選んで、アラートに出せる",
-        "島のゲームなどにも、少しずつ広げていく",
+        ...GAINS,
       ],
-      hasNot: ["一切かからない"],
+      hasNot: ["一切かからない", "ここから届けると", "なしも選べる", "約960円"],
     });
+    /* 「あやと島から投げ銭すると」は、紙の頭のひとことと同じ部品（案内鳥と名札）でしゃべる（#1469 の受け入れ 2回目）。
+       並びはあやとの文面の順。希望の欄の薄い字もあやとの文面 */
+    const say = await page.evaluate(() => {
+      const g = document.querySelector(".tip-gains");
+      const flat = (el) => (el?.textContent ?? "").replace(/\s+/g, "");
+      return {
+        bird: !!g?.querySelector(".tip-guide > img.tip-guide-bird"),
+        name: flat(g?.querySelector(".tip-guide-say > .tip-guide-name")),
+        head: flat(g?.querySelector(".tip-guide-say > h2")),
+        rows: [...(g?.querySelectorAll(".tip-guide-say li") ?? [])].map((li) => flat(li)),
+        guides: document.querySelectorAll(".tip-guide").length,
+        hint: document.querySelector("textarea#tip-wish")?.getAttribute("placeholder") ?? null,
+      };
+    });
+    const flat = (w) => w.replace(/\s+/g, "");
+    const wantRows = [GAINS[1] + GAINS[2], ...GAINS.slice(3)].map(flat);
+    check(
+      `${t} 「${GAINS[0]}」は案内鳥の吹き出し（名札・鳥・頭・並び ${wantRows.length}つがあやとの文面の順）`,
+      say.bird && say.name === "あやと島案内鳥" && say.head === flat(GAINS[0]) && say.guides === 2 && JSON.stringify(say.rows) === JSON.stringify(wantRows),
+      JSON.stringify(say),
+    );
+    check(`${t} キャラクターの希望の欄の薄い字は「${WISH_HINT}」`, say.hint === WISH_HINT, String(say.hint));
     /* 100〜199 円には演出が無い: 「なし」の札が押されている（決定の記録 0050） */
     const none100 = await page.evaluate(() => document.querySelector('.tip-fx-tile[data-fx="none"]')?.getAttribute("aria-pressed"));
     check(`${t} 100円では「なし」の札が押されている`, none100 === "true", String(none100));
@@ -1014,6 +1081,11 @@ async function states(browser, base, v) {
     }));
     check(`${t} 「なし」を押すと、なしだけが押されて、手本の画面も「なし」`, fxNow.none === "true" && fxNow.others === 0 && fxNow.now === "なし", JSON.stringify(fxNow));
     await seeState(page, t, "form-filled", { now: "メッセージ", done: 2, has: ["1,000ちゅ～る（1,000円）を届ける", "キャラクターの希望（なくてもOK）"] });
+    /* あやとの受け入れで見せる2枚（390 と 1280）: 入力の紙（埋めた）と、頭の札（絵・題・使いみちの札） */
+    if (!DRILL_MODE && (t === "390" || t === "1280")) {
+      copyFileSync(join(OUT, `state-form-filled-${t}.png`), join(OUT, `${ACCEPT}-form-filled-${t}.png`));
+      await page.locator(".tip-hero").screenshot({ path: join(OUT, `${ACCEPT}-head-${t}.png`) });
+    }
     await page.locator("button.tip-go").click();
     await page.locator(".tip-slip").waitFor();
     await page.waitForTimeout(700);

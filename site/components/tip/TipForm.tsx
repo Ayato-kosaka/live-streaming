@@ -249,7 +249,7 @@ export default function TipForm({
             aria-label="キャラクターの希望（なくてもOK）"
             rows={2}
             maxLength={wishMax}
-            placeholder="例: 好きな動物・色・口ぐせ"
+            placeholder="好きな動物、映画、食べ物、趣味など"
             value={wish}
             onChange={(e) => onWish(e.target.value)}
             onFocus={() => onWhere?.("message")}
