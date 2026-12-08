@@ -137,15 +137,18 @@ export function Go({
   disabled,
   tone = "main",
   small,
+  guide,
 }: {
   children: ReactNode;
   onClick: () => void;
   disabled?: boolean;
   tone?: "main" | "sub" | "gold";
   small?: boolean;
+  /** 案内が指しているボタン（輪が広がる） */
+  guide?: boolean;
 }) {
   return (
-    <button className={`g-go is-${tone}${small ? " is-small" : ""}`} onClick={onClick} disabled={disabled}>
+    <button className={`g-go is-${tone}${small ? " is-small" : ""}${guide ? " is-guide" : ""}`} onClick={onClick} disabled={disabled}>
       {children}
     </button>
   );

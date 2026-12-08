@@ -120,6 +120,12 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
   const toastTimer = useRef(0);
   /** いちばん新しい持ち物。断られた答えには持ち物が付かないので、理由の言い分けはこれで見る */
   const meNow = useRef<Me | null>(null);
+  /**
+   * 描いたキャラクターを持つ人か（`me.character`）。**`GET /game/me` の答えにだけ付く**ので、
+   * ここに持っておき、付いていない答え（act・trade）で消さない。持たせるの出し分けはこれ1つで決める
+   * （口が `wear` を断るのと同じ引き当て。結んだチャンネルや住人の名簿では決めない）
+   */
+  const character = useRef<boolean | undefined>(undefined);
   /** 本人のキャラクター（引いた相手ごとに1つ） */
   const [own, setOwn] = useState<{ who: string; id: string | null } | null>(null);
   const held = useHeld();
@@ -151,9 +157,11 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
   }, [poster, mockFlag, auth.user, auth.token]);
 
   const take = useCallback((m: Me) => {
-    skew.current = m.now - Date.now();
-    meNow.current = m;
-    setMe(m);
+    if (m.character !== undefined) character.current = m.character;
+    const full = m.character === undefined ? { ...m, character: character.current } : m;
+    skew.current = full.now - Date.now();
+    meNow.current = full;
+    setMe(full);
   }, []);
 
   const say = useCallback((text: string) => {
@@ -215,10 +223,15 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
   }, [who, own, api, mockFlag, auth.user]);
   /** 本人のキャラクターの絵の id。null は持っていない、undefined はまだ分からない */
   const charId = poster ? null : who === null ? undefined : who === "out" ? null : own?.who === who ? own.id : undefined;
-  const look: Look | null = charId === undefined ? null : charId ? { kind: "char", id: charId } : { kind: "ayato" };
+  /* 口が「描いたキャラクターは無い」と言った人は、名簿で絵が引けてもあやとの姿で歩く */
+  const look: Look | null =
+    charId === undefined ? null : charId && me?.character !== false ? { kind: "char", id: charId } : { kind: "ayato" };
   const lookId = look ? lookKey(look) : null;
-  /** 持たせる（料理を手に持つ）は、描いたキャラクターを持っている人だけ（決定の記録 0051 決定2） */
-  const canWear = !!me && look?.kind === "char";
+  /**
+   * 持たせる（料理を手に持つ）は、描いたキャラクターを持っている人だけ（決定の記録 0051 決定2）。
+   * 決めるのは `me.character`。姿の絵が引けていることも要る（持たせる板は、その絵の上で場所を決める）
+   */
+  const canWear = me?.character === true && look?.kind === "char";
 
   /** 送って、返ってきた `me` を映す。断られたら帯に1行 */
   const handle = useCallback(
@@ -277,9 +290,9 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
   }, [me, now, tick]);
 
   const step = useMemo(
-    () => (me && look ? stepOf(me, seenFlags, now(), look.kind === "char") : null),
+    () => (me && look ? stepOf(me, seenFlags, now(), canWear) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 時刻が進んだら tick で出し直す
-    [me, look?.kind, seenFlags, now, tick],
+    [me, look?.kind, canWear, seenFlags, now, tick],
   );
 
   const seen = useCallback((k: "book" | "shop" | "wore") => {

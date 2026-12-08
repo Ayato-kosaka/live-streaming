@@ -5,13 +5,19 @@
  * 段を数で持たない。**「まだやっていない、いちばん前のこと」**を毎回探すので、
  * 途中で閉じても、別の端末で続きをしても、やったことは飛ばされる。
  *
- *   パンを焼く → すぐ焼ける（はじめの1回）→ 受け取る → 持たせる（キャラクターを持っている人だけ）
- *   → 小鳥におつかい → すぐ戻る（はじめの1回）→ 受け取る → 図鑑 → レシピ屋
+ *   パンを焼く → ジュエルですぐ焼ける（はじめに配ったジュエル）→ 受け取る
+ *   → 持たせる（描いたキャラクターを持っている人だけ）
+ *   → 小鳥にいちばん近いおつかい → ジュエルですぐ戻る → 受け取る → 図鑑 → レシピ屋
+ *
+ * 案内の時短は、はじめに配ったジュエル（`SKIP.starterJewels`）で払う（別の出どころは無い。0051 決定5）。
+ * おつかいは**いちばん短いもの**を指す。長いもの（とおくの国）は、はじめのジュエルでは払いきれない。
+ * `me.tutorial.cook` / `.errand` は「その用事をまだ一度も受け取っていない」（時短の残りではない）。
+ * 払いきれないとき（ほかで使った・足りない）は、時短の段を出さずに待つ。
  *
  * 字は案内鳥のことば。**仕組みは説明しない。次にすることだけ**（§6）。
  */
 
-import { GAME_RECIPES, type Me } from "@/content/game";
+import { ERRAND_TIERS, GAME_RECIPES, jewelsToFinish, type Me } from "@/content/game";
 
 export type Step = {
   id: "cook" | "cook-skip" | "cook-take" | "wear" | "errand" | "errand-skip" | "errand-take" | "book" | "shop";
@@ -21,6 +27,10 @@ export type Step = {
 };
 
 const STARTER = GAME_RECIPES.find((r) => r.starter)!.slug;
+/** 案内が指すおつかい（いちばん短いもの） */
+export const FIRST_ERRAND = [...ERRAND_TIERS].sort((a, b) => a.minutes - b.minutes)[0];
+/** 残り `left` を、いま持っているジュエルで終わらせられるか（`Skip.tsx` と同じ見方） */
+const canPay = (me: Me, left: number) => me.jewels.debt === 0 && me.jewels.n >= jewelsToFinish(left);
 const SEEN_KEY = "island-game:seen";
 
 type Seen = { book?: true; shop?: true; wore?: true };
@@ -54,15 +64,17 @@ export function stepOf(me: Me, seen: Seen, now: number, canWear = true): Step | 
   const cooked = Object.values(me.cooked).some((n) => n > 0);
   if (!cooked) {
     if (!bread) return { id: "cook", say: "かまどの広場で、パンを焼いてみよう", at: "kitchen" };
-    if (bread.endsAt > now && me.tutorial.cook) return { id: "cook-skip", say: "はじめの1回は、すぐ焼きあがるよ", at: "kitchen" };
+    if (bread.endsAt > now && me.tutorial.cook && canPay(me, bread.endsAt - now))
+      return { id: "cook-skip", say: "ジュエルを使うと、すぐ焼きあがるよ", at: "kitchen" };
     if (bread.endsAt <= now) return { id: "cook-take", say: "焼けたよ。かまどから受け取ろう", at: "kitchen" };
-    /* 時短を使ったあとで、まだ焼けていない（別の端末で使った、など）。待つだけ */
+    /* ジュエルで払いきれない（ほかで使った、など）。焼けるのを待つだけ */
     return null;
   }
   if (canWear && !me.wear.dish && !seen.wore) return { id: "wear", say: "焼きたてを、手に持ってみよう", at: "menu:wear" };
   if (me.tutorial.errand) {
-    if (!me.errand) return { id: "errand", say: "小鳥に、おつかいを頼んでみよう", at: "errand" };
-    if (me.errand.endsAt > now) return { id: "errand-skip", say: "はじめの1回は、すぐ戻ってくるよ", at: "errand" };
+    if (!me.errand) return { id: "errand", say: `小鳥に、${FIRST_ERRAND.name}へのおつかいを頼んでみよう`, at: "errand" };
+    if (me.errand.endsAt > now && canPay(me, me.errand.endsAt - now))
+      return { id: "errand-skip", say: "ジュエルを使うと、すぐ戻ってくるよ", at: "errand" };
   }
   /* 案内が終わる前に帰ってきた小鳥だけ、受け取りを促す（そのあとは島の吹き出しに任せる） */
   if (me.errand && me.errand.endsAt <= now && !(seen.book && seen.shop)) {
