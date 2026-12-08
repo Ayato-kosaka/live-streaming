@@ -10,13 +10,36 @@
  * どこから来た時短かで言いかたは変えるが、**ジュエルの手に入れかたはここで言わない。**
  */
 
+import { useEffect, useRef, useState } from "react";
 import { SKIP, jewelsToFinish } from "@/content/game";
 import { Go, Jewel, type Play } from "./ui";
+
+/** 券を出してから使えるまでの待ちに足す余白。端末と口の時計の小さなずれで `not-done` にしない */
+const AD_PAD_MS = 800;
 
 export default function Skip({ p, job, left, first }: { p: Play; job: string; left: number; first: string }) {
   const me = p.me;
   const tut = job === "errand" ? me.tutorial.errand : me.tutorial.cook;
   const need = jewelsToFinish(left);
+  /* 広告を見ているあいだ。券を出してから `SKIP.adMinMs` たつまでは、口が時短に使わせない */
+  const [ad, setAd] = useState<{ ticket: string; until: number } | null>(null);
+  const [, setBeat] = useState(0);
+  /* 押す口は描くたびに作り直されるので、待ちの時計は最新を引く（時計を描くたびに止め直さない） */
+  const act = useRef(p.act);
+  act.current = p.act;
+  useEffect(() => {
+    if (!ad) return;
+    const id = window.setInterval(() => {
+      if (Date.now() < ad.until) {
+        setBeat((n) => n + 1);
+        return;
+      }
+      window.clearInterval(id);
+      setAd(null);
+      void act.current({ type: "skip", job, source: "ad", ticket: ad.ticket });
+    }, 250);
+    return () => window.clearInterval(id);
+  }, [ad, job]);
   if (left <= 0) return null;
   return (
     <div className="g-skip">
@@ -36,14 +59,19 @@ export default function Skip({ p, job, left, first }: { p: Play; job: string; le
           <span>で仕上げる</span>
         </Go>
       )}
-      {!tut && me.ads.enabled && me.ads.left > 0 && (
+      {!tut && ad && (
+        <p className="g-note" role="status">
+          広告を見ています（あと{Math.max(1, Math.ceil((ad.until - Date.now()) / 1000))}秒）
+        </p>
+      )}
+      {!tut && !ad && me.ads.enabled && me.ads.left > 0 && (
         <Go
           tone="sub"
           small
           disabled={p.busy}
           onClick={async () => {
             const r = await p.act({ type: "ad.ticket" });
-            if (r.ok && r.got?.ticket) await p.act({ type: "skip", job, source: "ad", ticket: r.got.ticket });
+            if (r.ok && r.got?.ticket) setAd({ ticket: r.got.ticket, until: Date.now() + SKIP.adMinMs + AD_PAD_MS });
           }}
         >
           広告で{SKIP.adMinutes}分すすめる（のこり{me.ads.left}回）

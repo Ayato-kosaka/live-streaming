@@ -66,7 +66,8 @@ type World = {
   others: Other[];
   ops: Map<string, ActResult>;
   nextId: number;
-  adTickets: Set<string>;
+  /** 広告の券 → 出した時刻（本物の時計。見本の早回しでは縮めない） */
+  adTickets: Map<string, number>;
 };
 
 let W: World | null = null;
@@ -112,7 +113,7 @@ function world(): World {
     others,
     ops: new Map(),
     nextId: 1,
-    adTickets: new Set(),
+    adTickets: new Map(),
   };
   noteOpen(W);
   return W;
@@ -251,8 +252,11 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
         job.endsAt = t;
       } else if (a.source === "ad") {
         if (!me.ads.enabled) return no("ad-off", me);
-        if (!a.ticket || !w.adTickets.has(a.ticket)) return no("bad-request", me);
-        w.adTickets.delete(a.ticket);
+        const at = a.ticket ? w.adTickets.get(a.ticket) : undefined;
+        if (at === undefined) return no("bad-request", me);
+        /* 口と同じく、出してすぐの券では進まない（`SKIP.adMinMs`） */
+        if (Date.now() - at < SKIP.adMinMs) return no("not-done", me);
+        w.adTickets.delete(a.ticket!);
         job.endsAt = Math.max(t, job.endsAt - SKIP.adMinutes * MIN);
       } else return no("bad-request", me);
       return { ok: true, me: clone(me) };
@@ -262,7 +266,7 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       if (me.ads.left <= 0) return no("ad-limit", me);
       me.ads.left -= 1;
       const ticket = `ad${w.nextId++}`;
-      w.adTickets.add(ticket);
+      w.adTickets.set(ticket, Date.now());
       return { ok: true, me: clone(me), got: { ticket } };
     }
     case "wear": {

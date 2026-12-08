@@ -5,7 +5,7 @@
  * 時計がどこにあるか、誰が決めるか、のような仕組みの話はしない。絵文字は使わない。
  */
 
-import { ERRAND_TIERS, MARKET, MATERIALS, type ItemKey, type MaterialId, type Why } from "@/content/game";
+import { ERRAND_TIERS, MARKET, MATERIALS, type ItemKey, type MaterialId, type Me, type Why } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
 import { MATERIAL_ART, artUrl } from "./art";
 
@@ -28,6 +28,17 @@ export const WHY: Record<Why, string> = {
   "sold-out": "売り切れました",
   gone: "もう片づいていました",
 };
+
+/** 受け取っていないものの上限。いっぺんに出せる数より先に当たったら、受け取りを促す */
+export const UNCLAIMED_FULL = "受け取っていないものが、たまっています。先に受け取ってから出しましょう";
+
+/**
+ * 出せない理由の1行。口は2つの上限（いっぺんに出せる数・受け取らずに持てる数）を同じ `listing-limit` で
+ * 断るので、どちらに当たったかはこちらの持ち物から見分ける。
+ */
+export function listingWord(me: Pick<Me, "listings">): string {
+  return me.listings.length >= MARKET.maxUnclaimed ? UNCLAIMED_FULL : WHY["listing-limit"];
+}
 
 /** 素材の名前 */
 export const materialName = (id: MaterialId) => MATERIALS.find((m) => m.id === id)?.name ?? id;

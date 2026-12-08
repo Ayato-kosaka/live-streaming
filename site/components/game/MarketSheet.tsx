@@ -11,7 +11,7 @@
 import { useEffect, useState } from "react";
 import { GAME_RECIPES, MARKET, MATERIALS, dishKey, marketFee, materialKey, priceSteps, type ItemKey, type Listing } from "@/content/game";
 import { Coin, Go, Pic, Sheet, type Play } from "./ui";
-import { WHY, itemOf } from "./words";
+import { listingWord, itemOf } from "./words";
 
 type Tab = "buy" | "sell" | "mine";
 
@@ -152,20 +152,22 @@ function BuyOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
 }
 
 function SellList({ p, pick, open }: { p: Play; pick: (k: ItemKey) => void; open: number }) {
+  /* 口と同じ2つの上限。どちらかに当たっていたら、選ぶ前に止める */
+  const full = open >= MARKET.maxListings || p.me.listings.length >= MARKET.maxUnclaimed;
   const keys = Object.entries(p.me.bag)
     .filter(([, n]) => n > 0)
     .map(([k]) => k)
     .sort((a, b) => rank(a) - rank(b));
   return (
     <>
-      {open >= MARKET.maxListings && <p className="g-note">{WHY["listing-limit"]}</p>}
+      {full && <p className="g-note">{listingWord(p.me)}</p>}
       {!keys.length && <p className="g-note">出せるものを、まだ持っていません</p>}
       <ul className="g-list">
         {keys.map((k) => {
           const it = itemOf(k);
           return (
             <li key={k}>
-              <button className="g-row is-press" onClick={() => pick(k)} disabled={open >= MARKET.maxListings}>
+              <button className="g-row is-press" onClick={() => pick(k)} disabled={full}>
                 <Pic src={it.img} size={40} />
                 <span className="g-row-main">
                   <b className="g-name">{it.name}</b>

@@ -32,7 +32,7 @@ import { ART, artUrl } from "./art";
 import { spotById } from "./layout";
 import { createScene, type Scene, type SceneView } from "./scene";
 import { markSeen, readSeen, stepOf } from "./tutorial";
-import { WHY } from "./words";
+import { WHY, listingWord } from "./words";
 import { Go, Sheet, Coin, Jewel, type Play, type SheetId } from "./ui";
 import KitchenSheet from "./KitchenSheet";
 import ErrandSheet from "./ErrandSheet";
@@ -86,6 +86,8 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
   const mock = useRef<MockApi | null>(null);
   const skew = useRef(0);
   const toastTimer = useRef(0);
+  /** いちばん新しい持ち物。断られた答えには持ち物が付かないので、理由の言い分けはこれで見る */
+  const meNow = useRef<Me | null>(null);
 
   const mockFlag = useMemo(() => new URLSearchParams(window.location.search).get("gamemock"), []);
   const now = useCallback(() => Date.now() + skew.current, []);
@@ -117,6 +119,7 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
 
   const take = useCallback((m: Me) => {
     skew.current = m.now - Date.now();
+    meNow.current = m;
     setMe(m);
   }, []);
 
@@ -166,7 +169,10 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
         if (r.why === "signin") {
           setOut(true);
           setSheet({ id: "signin" });
-        } else say(WHY[r.why]);
+        } else {
+          const m = r.me ?? meNow.current;
+          say(r.why === "listing-limit" && m ? listingWord(m) : WHY[r.why]);
+        }
       }
       return r;
     },
