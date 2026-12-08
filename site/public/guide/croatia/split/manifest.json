@@ -77,8 +77,8 @@
     ],
     "local": "Varoš",
     "color": "#d9ccf5",
-    "x": 0.58,
-    "y": 0.52,
+    "x": 0.62,
+    "y": 0.5,
     "source": [
      "https://en.wikivoyage.org/wiki/Split"
     ],
@@ -93,7 +93,7 @@
     ],
     "local": "Marjan",
     "color": "#ffc4d2",
-    "x": 0.25,
+    "x": 0.22,
     "y": 0.6,
     "source": [
      "https://en.wikivoyage.org/wiki/Split"
@@ -124,7 +124,7 @@
    {
     "name": "宮殿",
     "x": 0.84,
-    "y": 0.57,
+    "y": 0.595,
     "w": 0.0833,
     "h": 0.0407
    },
@@ -159,7 +159,7 @@
    {
     "name": "ポリュド競技場",
     "x": 0.615,
-    "y": 0.43,
+    "y": 0.415,
     "w": 0.2167,
     "h": 0.0407
    },
