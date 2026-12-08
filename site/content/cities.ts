@@ -58,8 +58,8 @@ export const CITIES: CityRow[] = [
   { country: "egypt", slug: "siwa", name: "シワ・オアシス" },
   /* 行く前の街（移る日は未定）。国の面はまだ無い（`travel.ts` の `CITY_ONLY`）。2026-12-05 に公開前の印を外した（運営が本番の390幅・型の数・見張りを見て） */
   { country: "croatia", slug: "dubrovnik", name: "ドゥブロヴニク" },
-  /* 行く前の街（2026-12-12〜12-19 に滞在。#1618）。国の面はまだ無い（`travel.ts` の `CITY_ONLY`）。運営が確かめて公開するまで印を付けておく */
-  { country: "croatia", slug: "split", name: "スプリト", draft: true },
+  /* 行く前の街（2026-12-12〜12-19 に滞在。#1618）。国の面はまだ無い（`travel.ts` の `CITY_ONLY`）。公開前の印は公開の枝で外した（運営が確かめてから出す） */
+  { country: "croatia", slug: "split", name: "スプリト" },
   /* 行った街（2025-04-24〜05-21 のうちカイロ・ルクソール）。ガイドは書かず記事だけ（入口の面。#1534・ADR 0045）。
      2026-12-05 に公開前の印を外した（運営が本番の390幅・記事を見て） */
   { country: "egypt", slug: "cairo", name: "カイロ", entry: true },
