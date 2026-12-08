@@ -473,6 +473,35 @@ async function applyHeld(id: string, uid: string): Promise<HeldPlan> {
 }
 
 /**
+ * 本人のキャラクターの書類ID。**結んだチャンネルだけで引く。** 結んでいない・
+ * 当たらない・2人当たったら null（決めない。C-4）。
+ * @param {string | undefined} channelId 結んだチャンネル（`whoIs` のもの）
+ * @return {Promise<string | null>} 書類ID
+ */
+async function characterIdOf(
+  channelId: string | undefined,
+): Promise<string | null> {
+  const hit = channelId ?
+    await CHARACTERS.where("channelId", "==", channelId).limit(2).get() :
+    null;
+  if (!hit || hit.docs.length !== 1) return null;
+  return hit.docs[0].id;
+}
+
+/**
+ * **描いたキャラクターを持つ人か**（くらしの口が `wear` の前に聞く。G-28・0051 決定2）。
+ * 引き当ては、持つ料理を写す道（`syncHeldDish`）と同じ1か所（`characterIdOf`）。
+ * 持っていない人は、あやとの決まった姿で歩き、料理を持たせない。
+ * @param {string | undefined} channelId 結んだチャンネル（`whoIs` のもの）
+ * @return {Promise<boolean>} 持っていれば true
+ */
+export async function hasCharacter(
+  channelId: string | undefined,
+): Promise<boolean> {
+  return (await characterIdOf(channelId)) !== null;
+}
+
+/**
  * **くらしの `wear` を、本人のキャラクターの `wearing.dish` へ写す**（0049・C-12）。
  *
  * くらしの口（#1633）が `wear` を書いたあと、同じ回に呼ぶ。1日の枠は数えない
@@ -486,11 +515,8 @@ export async function syncHeldDish(
   channelId: string | undefined,
 ): Promise<HeldSync> {
   /* **結んだチャンネルだけで引く。** 2人当たったら決めない（C-4） */
-  const hit = channelId ?
-    await CHARACTERS.where("channelId", "==", channelId).limit(2).get() :
-    null;
-  if (!hit || hit.docs.length !== 1) return {ok: false, why: "no-character"};
-  const id = hit.docs[0].id;
+  const id = await characterIdOf(channelId);
+  if (!id) return {ok: false, why: "no-character"};
   const plan = await applyHeld(id, uid);
   if (!plan.ok) return plan;
   return {ok: true, id, held: plan.next, changed: plan.changed};

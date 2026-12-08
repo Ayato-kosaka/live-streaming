@@ -388,7 +388,7 @@ YouTube を100人ぶん引き直す**ので、すぐ前の `channel_alias` に�
 | 島のくらし（コイン・袋・レシピ・用事・着せ替え・山札・操作の控え） | Firestore `gamePlayers/{島}_{uid}`（#1633・4.2 の h） | 口の取引だけ（`POST /game/act`・`/game/market`。`functions/src/game/store.ts`）。はじめては `GET /game/me` が `STARTER` で作る | `GET /game/me`（画面・着せ替え・アラート） | **戻らない。** 遊んだ進みは誰も控えていない |
 | ジュエル（1件ずつ） | Firestore `gamePlayers/{id}/jewels/{grantId}` | 付ける: 島の投げ銭を書く取引（`tip.ts` の `recordPaid`。`GAME_JEWEL_TIPS` が "1" のときだけ）・あやとの `POST /game/jewels`。減らす: `POST /game/act` の時短。取り消す: 返金・払い戻し請求の知らせ | `GET /game/me` の `jewels` | 投げ銭のぶんは `islandSiteTips` と Stripe から数え直せる。**テスト・運営のぶんと、使った数は戻らない** |
 | 市場の出品（残り・売り上げ） | Firestore `gameListings/{id}` | 市場の取引だけ（`POST /game/market`） | `GET /game/market`（名前を出さずに段ごとにまとめる）・出した本人の `GET /game/me` | **戻らない。** 出品に預けた品と、受け取っていない売り上げが消える |
-| 受け取った料理の数え | Firestore `gameIsland/{島}/shards/{0..}` | 調理の受け取りの取引（`increment`） | `GET /game/island` のまとめ | 島の開きは下の写しに残る（開いたものは閉じない） |
+| 受け取った料理の数え | Firestore `gameIsland/{島}/shards/{0..}` | 調理の受け取りの取引（`increment`） | `GET /game/island` のまとめ | **島の料理の数が、次の1分のまとめで0に戻る**（まとめは数え札だけから作る）。開いたかまど・建物は下の写しに残る（開いたものは閉じない） |
 | **スタンプに乗せることば** | Firestore `islandStampLine.lines` | 本人（`POST /stampline/mine`）だった。**2026-10-14 に口を閉じた**（#860）。いまは管理の道具（`python/admin/stamp_line_*.py`）だけ | LINE スタンプを作るとき（2026-10-13 に申請済み。公開の面には出さない） | **戻らない。** 人の字。**閉じたあとも記録として残す** |
 | ~~いまいる場所・書き置き~~ | ~~Firestore `island/state.current`~~ | — | — | **読む面も書く口も無い**（#1278・#1281）。居場所は滞在の表（`site/content/stays.ts`）。書類には古い字が残っている。書く道も #1389 で無くなる |
 
@@ -1759,20 +1759,20 @@ Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回す�
 | 項目 | 型 |
 | --- | --- |
 | `island` / `uid` | string |
-| `made` | number（はじめて `GET /game/me` を開いた時刻。**無ければ、まだ始めていない**。ジュエルの欄だけ先に在ることがある） |
+| `made` | number（はじめて `GET /game/me` を開いた時刻。**無ければ、まだ始めていない**。ジュエルの欄だけ先に在ることがある。作る取引が、はじめのジュエル（下の `jewels/starter`）を一緒に書く） |
 | `coins` | number |
 | `bag` | map（品の鍵 `m:<素材>` / `d:<料理>` → 個数。0 の鍵は消す） |
 | `recipes` / `seen` | string[]（持っているレシピ・図鑑で見た料理） |
 | `cooked` | map（料理 → 自分で作った回数。着せ替えで持たせられるのは1以上だけ） |
 | `errand` | `{tier, startedAt, endsAt}` か null |
 | `stoves` | map（かまど → `{slug, startedAt, endsAt}`。空のかまどは持たない） |
-| `wear` | 着せ替え（`site/content/game.ts` の `Wear`） |
-| `tutorial` | `{cook, errand}`（はじめの1回の時短が残っているか） |
+| `wear` | 着せ替え（`site/content/game.ts` の `Wear`）。**書けるのは、描いたキャラクターを持つ人だけ**（G-28。持たない人の `wear` は口が `no-character` で断り、何も書かない） |
+| `tutorial` | `{cook, errand}`（案内の印。**その用事をまだ一度も受け取っていなければ true**。`cook.collect` / `errand.collect` で false。時短の出どころではない。0051 決定5） |
 | `deck` | `{seed, drawn, count}`（おつかいの山札。**`seed` はどの答えにも出さない**） |
 | `ads` | `{day, used}`（広告で進めた回数。`day` は日本時間の朝4時で切る `adDay`） |
 | `adTicket` | `{id, at, exp}` か null（広告の券。1回きり・15分。`at` は出した時刻で、`SKIP.adMinMs` たつまで時短に使えない） |
 | `jewelDebt` | number（返金で負になったジュエル。0 より大きいあいだは使えない） |
-| `jewelMonth` | `{m, n}`（投げ銭で付いたジュエルの、日本時間の暦の月 `YYYY-MM` と数。月の上限を数える） |
+| `jewelMonth` | **もう書かない・読まない**（前の版の、投げ銭で付いたジュエルの月の上限の数え。0051 決定4 で上限を外した。古い書類に残っていてもそのまま） |
 | `ops` | `{op, got?}[]`（**直近32件**の操作の番号と結果。同じ番号の2度目に返す） |
 | `rev` | number（書くたびに1増える） |
 | `updatedAt` | number |
@@ -1780,15 +1780,16 @@ Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回す�
 **`gamePlayers/{id}/jewels/{grantId}`** — ジュエル1件
 
 書類IDは出どころで決まる: 投げ銭は `tip_<Checkout Session の ID>`（同じ1件が何度来ても1件）、
+はじめは `starter`（1人に1件。くらしを作る取引が一緒に書き、もう在れば書かない）、
 テスト・運営は `test_<操作の番号>` / `operator_<操作の番号>`。
 
 | 項目 | 型 |
 | --- | --- |
-| `n` | number（付いた数。一部の返金で `jewelsForTip(残った額)` まで減る） |
+| `n` | number（付いた数。投げ銭は ¥100 ごとに1つで上限なし、はじめは `SKIP.starterJewels`。一部の返金で `jewelsForTip(残った額)` まで減る） |
 | `left` | number（残り。付けるときは負い目を先に埋める） |
 | `usable` | boolean（`left > 0`。窓の問いの等しさの欄。`left` を書くたびに一緒に書く） |
-| `source` | `tip` / `test` / `operator` |
-| `ref` | string（投げ銭は Checkout Session の ID、ほかは操作の番号） |
+| `source` | `tip` / `starter` / `test` / `operator` |
+| `ref` | string（投げ銭は Checkout Session の ID、はじめは `starter`、ほかは操作の番号） |
 | `grantedAt` / `expiresAt` | number（消えるのは付いた日から `SKIP.jewelDays` 日。延びない） |
 | `revoked` / `revokedAt` | true / number（全額の返金・払い戻し請求で取り消したときだけ） |
 | `cutAt` | number（一部の返金で `n` を減らしたときだけ。減らしきれないぶんは `jewelDebt` に） |
@@ -1828,7 +1829,8 @@ Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回す�
 1人の `live` な出品は `MARKET.maxUnclaimed` まで（出品の口が断る）。
 索引は `island, key, status, price, createdAt`（買いの候補を安い順・出した順に引く）を `firestore.indexes.json` に置く。
 
-**退避（`python/backup/plan.py`）には、まだ入れていない。**
+**退避は `python/backup/plan.py` が取る**（3本は `KEEP`、下の `jewels`・`shards` は `SUBS`）。
+**戻すときは、親と下を組で戻す**（`docs/island-backup.md`「5. 下の入れ物（サブコレクション）を戻す」）。
 
 ### 4.3 Git（`site/content/`）— 人が書くものと、機械が焼くもの
 

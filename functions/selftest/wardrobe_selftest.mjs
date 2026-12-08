@@ -13,7 +13,8 @@
  * 8. あやとの口は、あやとでなければ 403
  * 9. 持つ料理（`wearing.dish`。決定の記録 0049・C-12）は、**本人のくらしの `wear` を写すだけ**。
  *    作っていない料理・幅の外は書かない。送られた料理は使わない。全身の絵を着替えても残る。
- *    外したら欄ごと消える。変わらなければ枠を使わない。遊ぶ島と幅は `site/content/game.ts` と同じ
+ *    外したら欄ごと消える。変わらなければ枠を使わない。遊ぶ島と幅は `site/content/game.ts` と同じ。
+ *    くらしの口が `wear` の前に聞く `hasCharacter` は、写す道と同じ引き当て（C-4。G-28）
  *
  * ## 偽物
  *
@@ -499,6 +500,10 @@ async function run(mod, loud) {
   const twin = await mod.syncHeldDish("uid-twin", "UCtwin");
   check("9m syncHeldDish も2人当たる人には写さない", !twin.ok && twin.why === "no-character",
     JSON.stringify(twin));
+  const has = await Promise.all(
+    ["UCfakeA", "UCfakeB", "UCtwin", undefined, "UCnobody"].map((c) => mod.hasCharacter(c)));
+  check("9o hasCharacter は、結んだチャンネルで1人だけ当たる人だけ true（くらしの口の wear の前。G-28）",
+    JSON.stringify(has) === JSON.stringify([true, true, false, false, false]), JSON.stringify(has));
 
   return failed;
 }
@@ -507,17 +512,24 @@ console.log("\n# 本物で回す");
 const failed = await run(loadWardrobe(), true);
 let bad = failed.length;
 
-/* 遊ぶ島と幅は、決まりの表（`site/content/game.ts`）が正。写しがずれたら落とす */
+/* 遊ぶ島と幅は、決まりの表（`site/content/game.ts`）が正。口は機械の写し（`rules.gen.ts`）から引く。
+   写しが表と同じかは `functions/tools/gamerules.mjs --check` が見るので、ここで TS を字で読まない
+   （字で読む手は1か所に集める。`tools/sprites/tsread_selftest.mjs` の4） */
 {
-  const game = readFileSync(join(FUNCTIONS, "..", "site/content/game.ts"), "utf8");
-  const island = /export const GAME_ISLAND = "([^"]+)"/.exec(game)?.[1];
-  const range = /export const WEAR_RANGE = \{ x: \[([\d.]+), ([\d.]+)\], y: \[([\d.]+), ([\d.]+)\], s: \[([\d.]+), ([\d.]+)\] \}/
-    .exec(game)?.slice(1).map(Number);
+  let same = false;
+  try {
+    execFileSync(process.execPath, [join(FUNCTIONS, "tools", "gamerules.mjs"), "--check"], {stdio: "pipe"});
+    same = true;
+  } catch {
+    same = false;
+  }
+  const gen = nodeRequire(join(LIB, "game", "rules.gen.js"));
   const mod = loadWardrobe();
+  const want = [...gen.WEAR_RANGE.x, ...gen.WEAR_RANGE.y, ...gen.WEAR_RANGE.s];
   const mine = [...mod.HELD_RANGE.x, ...mod.HELD_RANGE.y, ...mod.HELD_RANGE.s];
-  const good = island === mod.GAME_ISLAND && !!range && range.join() === mine.join();
+  const good = same && mod.GAME_ISLAND === gen.GAME_ISLAND && want.join() === mine.join();
   if (!good) bad += 1;
-  console.log(`  ${good ? "ok" : "NG"}   9n 遊ぶ島と幅が game.ts と同じ（${island}/${mod.GAME_ISLAND} ${range}/${mine}）`);
+  console.log(`  ${good ? "ok" : "NG"}   9n 遊ぶ島と幅が game.ts の写しと同じ（写しの突き合わせ ${same ? "ok" : "NG"}・${mod.GAME_ISLAND}/${gen.GAME_ISLAND} ${mine}/${want}）`);
 }
 
 /* ---------------- 対照 ---------------- */
@@ -538,6 +550,9 @@ const CONTROLS = [
     "4b 着ている1枚に足すと島にも写り、character を返す"],
   ["くらしから写すときも2人当たったら決めない", ["hit.docs.length !== 1", "hit.docs.length < 1"],
     "9m syncHeldDish も2人当たる人には写さない"],
+  ["キャラクターを引かずに、誰でも持っているとみなす",
+    ["return (await characterIdOf(channelId)) !== null;", "return true;"],
+    "9o hasCharacter は、結んだチャンネルで1人だけ当たる人だけ true（くらしの口の wear の前。G-28）"],
   ["作った料理だけを持たせる", ["if (!(typeof n === \"number\" && n >= 1)) {", "if (false) {"],
     "9c 作っていない料理は持たせない（403・書かない）"],
   ["本人のくらしだけを読む", ["${rules_gen_1.GAME_ISLAND}_${uid}", "${rules_gen_1.GAME_ISLAND}_uid-other"],

@@ -10,7 +10,11 @@
  * `?gamemock=` に添えられる字（`,` で区切る）:
  *   `out`    … ログインしていない人から始める（ログインの板を見る）
  *   `ads`    … 広告の見本を出す（本物の広告は入れない。G-57）
- *   `jewels` … ジュエルを少し持って始める
+ *   `jewels` … はじめのジュエル（`SKIP.starterJewels`）に加えて、少し多く持って始める
+ *   `char`   … キャラクターの絵を持っている人として振る舞う（持たせる・`wear` が通る。G-28）
+ *
+ * 本物の口と同じく、はじめてのくらしには、はじめのジュエルを1度だけ配る（0051 決定5）。
+ * キャラクターの無い人（`char` なし）の `wear` は `no-character` で断る。
  *
  * 時計を進める道（`window.__gameMock.advance(分)`）は、長いおつかいや調理を
  * 待たずに確かめるため。**見本の時計だけが進む**（本物の口には無い）。
@@ -135,7 +139,11 @@ function newMe(w: World): Me {
     errand: null,
     stoves: Object.fromEntries(STOVES.filter((s) => isOpen(s, w.cooks)).map((s) => [s.id, null])),
     wear: { ...WEAR_DEFAULT },
-    jewels: flags.has("jewels") ? { n: 6, nextExpiry: now() + SKIP.jewelDays * 86400_000, debt: 0 } : { n: 0, nextExpiry: null, debt: 0 },
+    /* はじめのジュエル。期限はほかのジュエルと同じ（付いた日から `SKIP.jewelDays`） */
+    jewels: (() => {
+      const n = SKIP.starterJewels + (flags.has("jewels") ? 6 : 0);
+      return n > 0 ? { n, nextExpiry: now() + SKIP.jewelDays * 86400_000, debt: 0 } : { n: 0, nextExpiry: null, debt: 0 };
+    })(),
     ads: { left: SKIP.adPerDay, perDay: SKIP.adPerDay, enabled: flags.has("ads") },
     tutorial: { cook: true, errand: true },
     listings: [],
@@ -197,6 +205,7 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       for (const c of haul.cards) give(me, materialKey(c), 1);
       me.coins += haul.coins;
       me.errand = null;
+      me.tutorial.errand = false;
       return { ok: true, me: clone(me), got: { cards: haul.cards, coins: haul.coins } };
     }
     case "cook.start": {
@@ -222,6 +231,7 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       w.cooks[job.slug] = (w.cooks[job.slug] ?? 0) + 1;
       noteOpen(w);
       me.stoves[a.stove] = null;
+      me.tutorial.cook = false;
       return { ok: true, me: clone(me), got: { dishes: [job.slug] } };
     }
     case "recipe.buy": {
@@ -240,12 +250,7 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       if (!job) return no("gone", me);
       const left = job.endsAt - t;
       if (left <= 0) return no("bad-request", me);
-      if (a.source === "tutorial") {
-        const which = a.job === "errand" ? "errand" : "cook";
-        if (!me.tutorial[which]) return no("limit", me);
-        me.tutorial[which] = false;
-        job.endsAt = t;
-      } else if (a.source === "jewel") {
+      if (a.source === "jewel") {
         const need = jewelsToFinish(left);
         if (me.jewels.debt > 0 || me.jewels.n < need) return no("jewels", me);
         me.jewels.n -= need;
@@ -270,6 +275,8 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       return { ok: true, me: clone(me), got: { ticket } };
     }
     case "wear": {
+      /* 口と同じく、描いたキャラクターの無い人には持たせない（G-28） */
+      if (!flags.has("char")) return no("no-character", me);
       const v = a.wear;
       const inRange = (n: number, [lo, hi]: readonly [number, number]) => Number.isFinite(n) && n >= lo && n <= hi;
       if (!inRange(v.x, WEAR_RANGE.x) || !inRange(v.y, WEAR_RANGE.y) || !inRange(v.s, WEAR_RANGE.s)) return no("bad-request", me);

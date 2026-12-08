@@ -339,6 +339,10 @@ EXCUSES: dict[str, str] = {
     # `tools/sprites/guidebook.mjs` は 2026-11-19 に断りを外した。`heavy_watch.yml` の `fontbake` が、手で押して
     # `guide`（<国>/<街>）を入れた回に、その面の書き出しへ当てる（#1292。作業箱で書き出すと置き場が尽きる日がある）。
     # 毎 PR には載せない——借りた写真を Wikimedia から落として敷くので、あちらが 429 を返す日に関係のない PR が赤くなる
+    "tools/game/playthumbs.py":
+        "遊び方の面（`/play`）に出す絵の小さい写しを焼く道具で、`--check` は写しが元の絵と表に合うかを見る。"
+        "**島のくらしの絵（`site/public/game/`）か `site/content/playArt.json` を描き直したときに手で回す**"
+        "（焼き直しと一緒に回すもので、絵を触らない PR では答えが変わらない。2026-12-08）",
     "tools/sprites/dexspot.mjs":
         "図鑑の札の「今日いるところ」を1枚ずつ開いて見る。`dexdays.mjs` と同じく"
         "本番の口が要る（2026-09-19）",
