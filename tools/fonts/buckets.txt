@@ -89,7 +89,7 @@
 700	travel/north-macedonia/skopje/debar-maalo	383字	37KB	travel/north-macedonia/skopje/debar-maalo
 900	travel/north-macedonia/skopje/debar-maalo	381字	35KB	travel/north-macedonia/skopje/debar-maalo
 400	travel/north-macedonia/skopje/stray-cats	485字	55KB	travel/north-macedonia/skopje/stray-cats
-700	travel/north-macedonia/skopje/stray-cats	392字	38KB	travel/north-macedonia/skopje/stray-cats
+700	travel/north-macedonia/skopje/stray-cats	397字	39KB	travel/north-macedonia/skopje/stray-cats
 900	travel/north-macedonia/skopje/stray-cats	394字	37KB	travel/north-macedonia/skopje/stray-cats
 400	travel/north-macedonia/skopje/cookie	431字	45KB	travel/north-macedonia/skopje/cookie
 700	travel/north-macedonia/skopje/cookie	385字	37KB	travel/north-macedonia/skopje/cookie
