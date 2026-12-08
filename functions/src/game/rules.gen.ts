@@ -272,9 +272,11 @@ export function errandHaul(seed: number, drawn: number, count: number, tierId: s
 /**
  * 何回作ったら星がいくつか。1回作れば星1（＝自分で作れた）。
  * 星3（10回）は、配信で増えた料理を「こなした」めやすで、こまめに遊ぶ人なら足された週のうちに届く。
- * 星5（80回）はいちばん難しいもの: 全部の料理を星5にするのは、1つの章（約120日）のうちに 30分おきに遊ぶ人だけ（G-67）
+ * 星5（31回）はいちばん難しいもの: 料理が毎週増える島で、全部の料理（測る日の28日より前に出たもの）を星5にするのは、
+ * 1つの章（約120日）のうちに 30分おきに遊ぶ人の一部だけ（こまめな人は届かない。G-67）。
+ * 星5の回数は、はちみつ・お米（山札に2枚ずつ）の引きで決まる境目にあり、1つ動かすと届く人の割合が大きく変わる
  */
-export const MASTERY_STEPS: readonly number[] = [1, 4, 10, 30, 80];
+export const MASTERY_STEPS: readonly number[] = [1, 4, 10, 20, 31];
 /** 星ごとの調理時間の縮み（割合）。**上限は 0.2。** 材料の数は減らない・できる皿は増えない */
 export const MASTERY_SPEEDUP: readonly number[] = [0, 0, 0.05, 0.1, 0.15, 0.2];
 
@@ -309,6 +311,7 @@ export type Unlock = {
 /**
  * **いちばん難しいかまど・予定地の皿数**（島ぜんぶの受け取った料理）。ほんの数人しか届かない（G-67）:
  * 40人の島では章1つぶん（約120日）のうちに届かず、300人の島なら届く（`tools/game/econ_sim.mjs` の帯）。
+ * 最後のかまどは島の累計で、最後の予定地は**島に置かれてからの数**で数える（G-35）。
  */
 export const LAST_COOKS = 50_000;
 
@@ -341,19 +344,25 @@ export type Plot = Unlock & {
   article: string;
 };
 
-/** 国の料理で建つ予定地の、料理1品あたりの皿数（その国の1つ目の予定地） */
-export const PLOT_PER_DISH = 20;
-/** 同じ国の2つ目・3つ目…の予定地は、1つ前のこの倍 */
-export const PLOT_STEP = 5;
+/** 国の料理で建つ予定地の、その国の料理1品あたりの皿数 */
+export const PLOT_PER_DISH = 100;
+/** 予定地の皿数の下限（料理の少ない国。1品だけの国でも、置いた日のうちに建たない） */
+export const PLOT_MIN = 700;
+/** 予定地の皿数の上限（料理の多い国。1国だけの章で料理が増え続けても、毎週足す予定地に届く） */
+export const PLOT_MAX = 2200;
 
 /**
- * 予定地の条件の決まり（G-35・G-67）。**皿数を1つずつ手で決めない。** その国の料理（`slugs`）を島のみんなで
- * 「1品あたり `PLOT_PER_DISH` 皿」作ると建ち、同じ国の `nth` 番目（0から）は `PLOT_STEP` 倍ずつ遠い。
- * 配信で毎週足す予定地も、この式で決める（試算の「毎週の増え」も同じ式を通す）。
- * 国を問わない最後の1つだけは、島ぜんぶの料理で `LAST_COOKS`。
+ * 予定地の条件の決まり（G-35・G-67）。**皿数を1つずつ手で決めない。** その国の料理（`slugs`。その国で作った
+ * 料理の全部）を、**島に置かれてから**みんなで「1品あたり `PLOT_PER_DISH` 皿」作ると建つ。皿数は
+ * `PLOT_MIN`〜`PLOT_MAX` に挟む。同じ国の何番目でも同じ式（倍にしない）。配信で毎週足す予定地も、この式で決める
+ * （試算の「毎週の増え」も同じ式を通す）。その国の料理が増えると、まだ建っていない予定地の皿数も上限まで上がる。
+ * 国を問わない最後の1つだけは、島ぜんぶの料理で `LAST_COOKS`（これも置かれてからの数）。
  */
-export function plotGoal(slugs: readonly string[], nth: number): { metric: IslandMetric; count: number } {
-  return { metric: { kind: "cooks-of", slugs }, count: PLOT_PER_DISH * slugs.length * PLOT_STEP ** nth };
+export function plotGoal(slugs: readonly string[]): { metric: IslandMetric; count: number } {
+  return {
+    metric: { kind: "cooks-of", slugs },
+    count: Math.min(PLOT_MAX, Math.max(PLOT_MIN, PLOT_PER_DISH * slugs.length)),
+  };
 }
 
 const NORTH_MACEDONIA = [
@@ -371,8 +380,10 @@ const ROMANIA = ["chicken-couscous", "chicken-sukiyaki", "chicken-curry"];
 
 /**
  * 建物の予定地。**旅で実際に見た建物だけ**を、運営がここに1行足して出す。
- * その国で作った料理を島のみんなで作ると建つ。名前は「〜をまねた」島の建物で、実物の写しではない。
- * 並びは画面の並び（国の1つ目 → 2つ目 → 最後の1つ）。島の上の置き場は `seen.date` の順（`layout.ts`）。
+ * その国で作った料理を、島に置かれてから島のみんなで作ると建つ。名前は「〜をまねた」島の建物で、実物の写しではない。
+ * 条件の国の料理（下の表）は、その国で作った料理の全部（`recipes.ts` の国。料理を足したら、ここにも足す）。
+ * **最後の1つ（島ぜんぶの料理で `LAST_COOKS`）は島に1つだけ。** いちばん難しい共同の目標はこれ1つ（G-67）。
+ * 並びは画面の並び（国の予定地 → 最後の1つ）。島の上の置き場は `seen.date` の順（`layout.ts`）。
  */
 export const PLOTS: readonly Plot[] = [
   {
@@ -380,7 +391,7 @@ export const PLOTS: readonly Plot[] = [
     name: "石の橋",
     country: "north-macedonia",
     seen: { videoId: "NY9pzYrA-5o", date: "2026-10-12" },
-    goal: plotGoal(NORTH_MACEDONIA, 0),
+    goal: plotGoal(NORTH_MACEDONIA),
     /* 橋そのものの記事は無い。スコピエの案内に「石橋（カメン・モスト）」の項がある */
     article: "/travel/north-macedonia/skopje",
   },
@@ -389,7 +400,7 @@ export const PLOTS: readonly Plot[] = [
     name: "白い大階段",
     country: "albania",
     seen: { videoId: "hK0SwIeAxg0", date: "2026-10-03" },
-    goal: plotGoal(ALBANIA, 0),
+    goal: plotGoal(ALBANIA),
     /* 同じ日（10-03）の記事。最後の節が大階段の上 */
     article: "/travel/albania/tirana/walk",
   },
@@ -398,7 +409,7 @@ export const PLOTS: readonly Plot[] = [
     name: "黄色い湯の館",
     country: "bulgaria",
     seen: { videoId: "2EKBYEnv850", date: "2026-11-16" },
-    goal: plotGoal(BULGARIA, 0),
+    goal: plotGoal(BULGARIA),
     /* 同じ日（11-16）の記事。中央鉱泉浴場のそばの温泉の蛇口 */
     article: "/travel/bulgaria/sofia/hotspring",
   },
@@ -407,7 +418,7 @@ export const PLOTS: readonly Plot[] = [
     name: "観覧車",
     country: "romania",
     seen: { videoId: "AaHIlPiYMdI", date: "2026-11-29" },
-    goal: plotGoal(ROMANIA, 0),
+    goal: plotGoal(ROMANIA),
     /* 同じ日（11-29）の記事。乗った観覧車 */
     article: "/travel/romania/bucharest/nightlife",
   },
@@ -416,7 +427,7 @@ export const PLOTS: readonly Plot[] = [
     name: "丘の城壁",
     country: "north-macedonia",
     seen: { videoId: "TDArug_te90", date: "2026-10-18" },
-    goal: plotGoal(NORTH_MACEDONIA, 1),
+    goal: plotGoal(NORTH_MACEDONIA),
     /* 同じ日（10-18）の記事 */
     article: "/travel/north-macedonia/skopje/kale",
   },
@@ -427,12 +438,14 @@ export const PLOTS: readonly Plot[] = [
     name: "光の本屋",
     country: "romania",
     seen: { videoId: "YLda-SgcF6k", date: "2026-11-25" },
-    goal: plotGoal(ROMANIA, 1),
+    goal: plotGoal(ROMANIA),
     /* 本屋の記事は無い。ブカレストの案内に「光あふれる本屋さんに行きたい！」の項がある */
     article: "/travel/romania/bucharest",
   },
   {
-    /* 最後の1つ。国を問わず、島ぜんぶの料理で建つ（いちばん難しいもの。G-67） */
+    /* 最後の1つ。国を問わず、島ぜんぶの料理で、置かれてから `LAST_COOKS` 皿で建つ（いちばん難しいもの。G-67）。
+       見たのは 11-17 の昼、0:14 ごろに外から撮った（議事録の節「劇場とクリスマスマーケット（昼）」・研究の記録 5-4）。
+       記事（ソフィアの案内の項）と建った絵が在り、教会でも「スコピエ2014」でも期間だけの催しでもない */
     id: "column-theatre",
     name: "柱の劇場",
     country: "bulgaria",
@@ -443,14 +456,42 @@ export const PLOTS: readonly Plot[] = [
   },
 ];
 
-/** 島の数え（受け取った料理の数）から、その条件をいくつ満たしたか */
+/** 島の数え（受け取った料理の数）から、その条件をいくつ満たしたか（島の累計） */
 export function metricCount(metric: IslandMetric, cooks: Readonly<Record<string, number>>): number {
   if (metric.kind === "cooks") return Object.values(cooks).reduce((a, b) => a + b, 0);
   return metric.slugs.reduce((a, s) => a + (cooks[s] ?? 0), 0);
 }
 
-export function isOpen(u: Unlock, cooks: Readonly<Record<string, number>>): boolean {
-  return u.goal === null || metricCount(u.goal.metric, cooks) >= u.goal.count;
+/** 予定地か（条件を「島に置かれてからの数」で数えるもの。G-35）。かまどは島の累計 */
+export function isPlot(u: Unlock): u is Plot {
+  return "country" in u;
+}
+
+/**
+ * 条件に向けて数えた数。**かまどは島の累計。予定地は島に置かれてからの数**（いまの数 − 置かれたときの数
+ * `base[id]`。G-35）: もう作られている国の建物を足しても、置いた日に建たない。
+ * `base` は口が、はじめてその予定地を見たまとめで書き、二度と変えない（`IslandState.base`）。
+ * `base` を渡したのに、その予定地が載っていなければ、まだ置かれていない（0）。
+ * `base` を省くのは、置かれた時を持たない見本の画面だけ（島の累計で数える）。口と試算は必ず渡す。
+ */
+export function progressOf(
+  u: Unlock,
+  cooks: Readonly<Record<string, number>>,
+  base?: Readonly<Record<string, number>>,
+): number {
+  if (!u.goal) return 0;
+  const now = metricCount(u.goal.metric, cooks);
+  if (!base || !isPlot(u)) return now;
+  const from = base[u.id];
+  return from === undefined ? 0 : Math.max(0, now - from);
+}
+
+export function isOpen(
+  u: Unlock,
+  cooks: Readonly<Record<string, number>>,
+  base?: Readonly<Record<string, number>>,
+): boolean {
+  return u.goal === null || progressOf(u, cooks, base) >= u.goal.count;
 }
 
 /* ---------------------------------------------------------------- 市場 */
@@ -627,6 +668,12 @@ export type IslandState = {
   cooks: Record<string, number>;
   /** 開いたかまど・建った予定地 → 開いた時刻 */
   open: Record<string, number>;
+  /**
+   * 予定地 → 島に置かれたときの、その条件の数（`metricCount`）。予定地の進みは「いま − これ」（`progressOf`。G-35）。
+   * はじめてその予定地を見たまとめで書き、二度と変えない。かまどは載らない（島の累計で数える）。
+   * 口（`/game/island`）は必ず返す。省けるのは、置かれた時を持たない見本の画面（`components/game/mock.ts`）だけ
+   */
+  base?: Record<string, number>;
   at: number;
 };
 

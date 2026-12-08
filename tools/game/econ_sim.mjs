@@ -30,12 +30,16 @@
  *
  * ## 難しさの物差し（G-67・ADR 0051 決定9）
  *
- * - **案内**（`tutorial()`）: はじめの配りものと、はじめに配るジュエル（`SKIP.starterJewels`）だけで、
- *   最初の料理が3分以内にできるか。遊ぶ人はみな、最初に島を開いた回にこの一周をする（`firstVisit`）
- * - **毎週の増え**（筋書き `weekly`）: 配信で毎週増える料理と予定地（実測。`WEEKLY`）を12週足していく。
+ * - **案内**（`tutorial()` と筋書き `tutorial`）: はじめの配りものと、はじめに配るジュエル（`SKIP.starterJewels`）
+ *   だけで、最初の料理が3分以内にでき、最初の料理と最初のおつかい（いちばん短い段）の時短を払いきれるか。
+ *   遊ぶ人はみな、最初に島を開いた回にこの一周をする（`firstVisit`）
+ * - **毎週の増え**（筋書き `weekly*`）: 配信で毎週増える料理と予定地（実測。`WEEKLY`）を足していく。章の形は
+ *   2つ（`CHAPTER_KINDS`）: 2国の章（国の料理が少ない側）と、1国だけの章（国の料理が増え続ける側）。
  *   足す料理は、いまの料理を作った日の順に型にして同じ値段の決まり（`recipePrice`）を通し、
- *   足す予定地は `plotGoal` を通す。遊ぶ人は「足された料理を古い順に、星 `CLEAR_STARS` まで」作る
- * - **いちばん難しいもの**（筋書き `hardest` と `large`）: 最後のかまど・最後の予定地・全部の料理の星5
+ *   足す予定地はその週の国に属させて `plotGoal` を通し、**島に置かれてからの数**で数える（G-35。口の `base` と同じ）。
+ *   遊ぶ人は「足された料理を古い順に、星 `CLEAR_STARS` まで」作る
+ * - **いちばん難しいもの**（筋書き `hardest` と `large`）: 最後のかまど・最後の予定地・全部の料理の星5。
+ *   `hardest` も毎週の増えつきで1年回し、章の長さの幅（`HORIZONS`）の日ごとに測る
  *
  * 帯は `DIFFICULTY_BANDS`、判定は `judgeDifficulty()`。`site/selftest/game_rules_selftest.mjs` が対照つきで回す。
  * CLI の終了コードは決まり（上）だけで決まり、帯の外れは表に「外れ」と出す。
@@ -70,19 +74,22 @@ const every = (from, to, step) => {
 /**
  * 型。`checkins` は1日の中で島を開く時刻（分）。`miss` はその回を開かない確率。
  * `ads` は1日に見る広告の回数、`jewelsPerMonth` は月に付くジュエル（投げ銭 ¥100 ごとに1つ）。
+ * `builds` はやり込む人: 追う料理の無い口で、いちばん建ちそうな予定地の国の料理を作る（画面の「あと◯皿」を見て）。
+ * ほかの人は、追う料理の無い口で星の低い料理から作る（`IDLE_STAR`）。
  */
 export const TYPES = {
   beginner: { label: "はじめて（3日でやめる）", checkins: [9 * 60, 13 * 60, 22 * 60], miss: 0.2, quitDay: 3 },
   casual: { label: "毎日2回だけ", checkins: [8 * 60, 21 * 60 + 30], miss: 0.15 },
-  daily: { label: "毎日こまめ（5回）", checkins: [7 * 60, 12 * 60 + 15, 17 * 60, 20 * 60, 23 * 60], miss: 0.1 },
-  hardcore: { label: "30分おき（9〜23時）", checkins: every(9 * 60, 23 * 60, 30), miss: 0.05 },
+  daily: { label: "毎日こまめ（5回）", checkins: [7 * 60, 12 * 60 + 15, 17 * 60, 20 * 60, 23 * 60], miss: 0.1, builds: true },
+  hardcore: { label: "30分おき（9〜23時）", checkins: every(9 * 60, 23 * 60, 30), miss: 0.05, builds: true },
   master: { label: "1品をきわめる", checkins: [7 * 60, 12 * 60 + 15, 17 * 60, 20 * 60, 23 * 60], miss: 0.1, grind: true },
-  ads: { label: "こまめ＋広告4回", checkins: [7 * 60, 12 * 60 + 15, 17 * 60, 20 * 60, 23 * 60], miss: 0.1, ads: 4 },
+  ads: { label: "こまめ＋広告4回", checkins: [7 * 60, 12 * 60 + 15, 17 * 60, 20 * 60, 23 * 60], miss: 0.1, ads: 4, builds: true },
   jewel: {
     label: "こまめ＋月¥10,000の投げ銭",
     checkins: [7 * 60, 12 * 60 + 15, 17 * 60, 20 * 60, 23 * 60],
     miss: 0.1,
     jewelsPerMonth: 100,
+    builds: true,
   },
   whale: {
     label: "30分おき＋月¥50,000の投げ銭",
@@ -90,6 +97,7 @@ export const TYPES = {
     miss: 0.05,
     jewelsPerMonth: 500,
     ads: 4,
+    builds: true,
   },
 };
 
@@ -105,17 +113,40 @@ export const CLEAR_STARS = 3;
 /**
  * 配信で毎週増える料理と予定地（実測。`docs/island-game.md` G-67 の表）。
  * バルカン章の W40〜W49（2026-09-28〜12-06）の10週で、料理13品（`recipes.ts` の調理の回）・
- * 見た建物13件（研究の記録 5-4 を G-35 の決まりで数えたもの）。10分の1単位で持ち、
- * 週ごとに「ここまでの合計の切り捨て」で配る（1.3 → 1・1・1・2・1・1・2…）
+ * 見た建物12件（研究の記録 5-4 を G-35 の決まりで数えたもの。クリスマスマーケットの仮設の観覧車は数えない）。
+ * 10分の1単位で持ち、週ごとに「ここまでの合計の切り捨て」で配る（1.3 → 1・1・1・2・1・1・2…）
  */
-export const WEEKLY = { dishesTenths: 13, plotsTenths: 13, weeks: 12 };
+export const WEEKLY = { dishesTenths: 13, plotsTenths: 12 };
+
+/**
+ * 章の形（毎週足す料理と予定地を、どの国に属させるか）。予定地の条件は国の料理の数で決まる（`plotGoal`）ので、
+ * 両はしを回す:
+ * - `two` 2国の章: 前半の週は国 A、後半は国 B。はじめから在る料理はバルカンの国のまま。国の料理が少ない側（下限）
+ * - `one` 1国だけの章: はじめから在る料理も、足す料理・予定地も全部その国（インドの章の形）。料理が増え続ける側（上限）
+ */
+export const CHAPTER_KINDS = {
+  two: { label: "2国の章", countryOf: (week, weeks) => (week <= Math.ceil(weeks / 2) ? "sim-a" : "sim-b"), baseIn: false },
+  one: { label: "1国だけの章", countryOf: () => "sim-one", baseIn: true },
+};
 
 /**
  * いちばん難しいものを確かめる長さ（日）。**旅の章1つぶん**: ヨーロッパ153日・中東91日・
  * バルカン約108日（2026-09-28〜2027-01-13。インドは 01-14 から）の平均117日を切り上げた。
- * 表紙の島は章の「いま」の島なので（0051 決定1）、1つの島で遊べる長さのめやすがこれ
+ * 表紙の島は章の「いま」の島なので（0051 決定1）、1つの島で遊べる長さのめやすがこれ。帯はこの日で判定する
  */
 export const HARD_HORIZON = 120;
+
+/**
+ * 章の長さの幅（`site/content/chapters.ts` の全章: 北欧16日〜コーカサス約440日）。いちばん難しいものは
+ * この日ごとにも測り、帯が崩れる長さを「前提」として仕様に書く（G-67。崩れること自体は落とさない）
+ */
+export const HORIZONS = [90, 120, 180, 365];
+
+/**
+ * 「全部の料理の星5」は動く的（料理は毎週増える）なので、**測る日のこの日数より前に出た料理の全部**が星5、と定める
+ * （はじめから在る料理は、いつも入る）
+ */
+export const STAR5_SETTLE = 28;
 
 /** 案内の1画面にかかる秒（1行読んで1回押す）。最初の料理までの画面の数にかける */
 export const TUTORIAL_STEP_SEC = 20;
@@ -132,24 +163,31 @@ export const DIFFICULTY_BANDS = {
   tutorialSec: 180,
   /** 案内: はじめのジュエルの余り（配る数 − 案内に要る数）で進める素材が、毎日2回の人の1日の素材に比べて（倍。これ未満） */
   starterLeft: 0.5,
-  /** 毎週の増え: こまめの人が、足された料理を星 `CLEAR_STARS` にするまでの遅れの中央値（日。以内） */
+  /** 毎週の増え: こまめの人が、足された料理を星 `CLEAR_STARS` にするまでの遅れの中央値（日。以内。2国・1国の両方） */
   dailyLag: 7,
   /** 毎週の増え: こまめの人の、週の終わりにこなしていない足された料理（品。いつも以内） */
   dailyBacklog: 2,
-  /** 毎週の増え: 毎日2回の人の遅れの中央値（日）。こまめより長く、これ以内（ゆるく遅れる） */
+  /** 毎週の増え: 毎日2回の人の遅れの中央値（日。以内）。こまめと分けない（どちらも週に1つこなせてよい） */
   casualLag: 21,
   /** 毎週の増え: 毎日2回の人の、最後にこなしていない足された料理（品。以内） */
   casualBacklog: 6,
-  /** 毎週の増え: 40人の島で、足した予定地が建つまでの中央値（日。以内） */
-  plotLag: 7,
+  /** 毎週の増え: 40人の島で、足した予定地が置かれてから建つまでの中央値（日。この幅。2国・1国の両方） */
+  plotLag: [5, 10],
+  /** 毎週の増え: 40人の島で、足した予定地のいちばん遅いものが建つまで（日。以内） */
+  plotLagMax: 21,
+  /** 毎週の増え: 5人の島で、足した予定地が置かれてから建つまでの中央値（日。以内。届かないものを作らない） */
+  smallPlotLag: 60,
   /** いちばん難しいもの: 300人の島で、最後のかまど・最後の予定地が開くまで（日。以内） */
   largeLast: 45,
-  /** いちばん難しいもの: 40人の島で、全部の料理を星5にする 30分おきの人の割合（以上） */
-  hardStar5Share: 0.5,
+  /**
+   * いちばん難しいもの: 40人の島・`HARD_HORIZON` 日で、全部の料理（`STAR5_SETTLE` 日より前に出たもの）を星5にした
+   * 30分おきの人の割合。0 より多く、これ以下（ほんの数人）
+   */
+  hardStar5Max: 0.5,
 };
 
-/** いちばん難しい予定地（`PLOTS` の中で、条件の皿数がいちばん多いもの） */
-export const hardestPlot = () => [...G.PLOTS].sort((a, b) => (b.goal?.count ?? 0) - (a.goal?.count ?? 0))[0];
+/** 最後の予定地（島ぜんぶの料理で建つもの。島に1つだけ。G-67） */
+export const lastPlot = () => G.PLOTS.find((p) => p.goal?.metric.kind === "cooks");
 /** 最後のかまど */
 export const lastStove = () => G.STOVES[G.STOVES.length - 1];
 
@@ -185,11 +223,49 @@ export function tutorial() {
 
 /** 40人の島の顔ぶれ（`medium`・`weekly`・`hardest` で同じ） */
 const MEDIUM_MIX = { beginner: 10, casual: 14, daily: 8, hardcore: 2, master: 2, ads: 2, jewel: 2 };
+/**
+ * いちばん難しいものを測る40人の島。30分おきの人を2人から6人に増やす（毎日2回の人を4人減らす）:
+ * 「30分おきの人の中で届く人の割合」を数えられるように。島の料理は増える側なので、
+ * 「最後のかまど・最後の予定地が開かない」には厳しい側に倒れる
+ */
+const HARD_MIX = { beginner: 10, casual: 10, daily: 8, hardcore: 6, master: 2, ads: 2, jewel: 2 };
+/**
+ * いちばん難しいものの帯（`HARD_HORIZON` 日）を、種を変えた島でも回して合わせて数える（30分おきの人を18人ぶん）。
+ * 全部の星5は境目の上にあり、島1つ（6人）では割合が 0・1/6・…と粗く、種1つの運で振れる
+ */
+const HARD_SEEDS = [7, 42];
+/** 5人の島の顔ぶれ（毎週の増えで、人の少ない島でも予定地が届くか） */
+const FIVE_MIX = { casual: 2, daily: 2, master: 1 };
+/** 毎週の増えの筋書きで、最後に足した週のあとも回す日数（足した予定地が建つまでを見届ける） */
+const TAIL = { 40: 28, 5: 70 };
+
+/** いちばん難しいものの筋書き（毎週の増えつきで `days` 日。`measureAt` の日に測る） */
+function hardScenario(days, measureAt) {
+  return {
+    label: `いちばん難しいもの（40人・${days}日・毎週の増えつき・全部の星5をめざす）`,
+    days,
+    mix: HARD_MIX,
+    mastery: "balanced",
+    weekly: { kind: "two", weeks: Math.floor(days / 7) },
+    measureAt,
+  };
+}
+
+/** 毎週の増えの筋書き（章の形・週の数・顔ぶれ） */
+function weeklyScenario(kind, weeks, mix, people) {
+  return {
+    label: `毎週の増え・${CHAPTER_KINDS[kind].label}（${people}人・料理と予定地を${weeks}週足す）`,
+    days: 7 * (weeks + 1) + TAIL[people],
+    mix,
+    weekly: { kind, weeks },
+  };
+}
 
 /**
  * 島の顔ぶれと日数。`mix` は型 → 人数。
- * `weekly` は配信の増えかたで料理と予定地を毎週足し、遊ぶ人は足された料理を星 `CLEAR_STARS` まで追う。
- * `mastery: "balanced"` は、全部の料理を作ったあと、いちばん作っていない料理から作る（全部の星5をめざす）。
+ * `weekly` は配信の増えかたで料理と予定地を毎週足し（章の形 `kind`・週の数 `weeks`）、遊ぶ人は足された料理を
+ * 星 `CLEAR_STARS` まで追う。`mastery: "balanced"` は、全部の料理を作ったあと、いちばん作っていない料理から作る
+ * （全部の星5をめざす。毎週の増えがあっても、足された料理を追うより先にこれ）。`measureAt` の日に、その日の島と人を測る。
  */
 export const SCENARIOS = {
   "solo-casual": { label: "島に1人（毎日2回）", days: 60, mix: { casual: 1 } },
@@ -218,19 +294,17 @@ export const SCENARIOS = {
     mix: { casual: 1 },
     noStarter: true,
   },
-  "weekly": {
-    label: `毎週の増え（40人・料理と予定地を${WEEKLY.weeks}週足す）`,
-    days: 7 * (WEEKLY.weeks + 1),
-    mix: MEDIUM_MIX,
-    weekly: true,
-  },
-  "hardest": {
-    label: `いちばん難しいもの（40人・${HARD_HORIZON}日・全部の星5をめざす）`,
-    days: HARD_HORIZON,
-    mix: MEDIUM_MIX,
-    mastery: "balanced",
-  },
+  "tutorial": { label: "案内（はじめての10人・1日）", days: 1, mix: { beginner: 10 } },
+  "weekly": weeklyScenario("two", 12, MEDIUM_MIX, 40),
+  "weekly-one": weeklyScenario("one", 26, MEDIUM_MIX, 40),
+  "weekly-5": weeklyScenario("two", 12, FIVE_MIX, 5),
+  "weekly-one-5": weeklyScenario("one", 26, FIVE_MIX, 5),
+  "hardest": hardScenario(HORIZONS[HORIZONS.length - 1], HORIZONS),
+  ...Object.fromEntries(HARD_SEEDS.map((seed, i) => [`hardest-${i + 2}`, { ...hardScenario(HARD_HORIZON, [HARD_HORIZON]), seed }])),
 };
+
+/** 足された料理を星 `CLEAR_STARS` まで追う筋書きか（全部の星5をめざす筋書きは、追わずに全部をならす） */
+const chasing = (w) => !!w.sc.weekly && w.sc.mastery !== "balanced";
 
 /* ------------------------------------------------------------ 島（共有） */
 
@@ -247,12 +321,15 @@ function newWorld(sc, seed) {
     made: {}, // 料理 → 受け取った皿数
     stoveDay: {}, // 開いた日
     plotDay: {},
+    plotBase: {}, // 予定地 → 島に置かれたときの条件の数（口の `IslandState.base`。一度書いたら変えない）
     trades: 0,
     violations: [],
-    base: G.GAME_RECIPES.map((r) => r.slug), // はじめから在る料理（全部の星5はこれで数える）
+    baseDishes: G.GAME_RECIPES.map((r) => r.slug), // はじめから在る料理（全部の星5にいつも入る）
     added: {}, // 毎週足した料理 → 足した日
     addOrder: {}, // 毎週足した料理 → 足した順（0から）
     addedPlots: {}, // 毎週足した予定地 → 足した日
+    /* 毎週の増えの国 → その国の料理（予定地の条件の slugs と同じ配列。1国だけの章は、はじめの料理も入る） */
+    countryDishes: sc.weekly && CHAPTER_KINDS[sc.weekly.kind].baseIn ? { "sim-one": G.GAME_RECIPES.map((r) => r.slug) } : {},
   };
 }
 
@@ -264,12 +341,16 @@ export const perWeek = (tenths, week) => Math.floor((tenths * week) / 10) - Math
 /**
  * 配信で増えた料理と予定地を島に足す（`week` 週目の頭）。**決まりはいまの表と同じものを通す。**
  * 料理は、いまの料理（最初の1品を除く）を作った日の順に型にして、材料と時間を写す——値段は `recipePrice` が
- * 型と同じに決める。予定地は、その週と前の週に足した料理で建ち、皿数は `plotGoal`（その週の何番目か）。
+ * 型と同じに決める。料理も予定地も、その週の国（`CHAPTER_KINDS`）に属させる。予定地の条件は、その国の料理の
+ * 全部で `plotGoal`。国に料理が増えたら、その国の予定地の皿数も式で決め直す（`game.ts` で国の表に1行足すのと同じ）。
+ * 置いた予定地は、口のまとめと同じく、はじめて見たところで「置かれたときの数」を控える（`noteUnlocks`）。
  * 足したものは `G.GAME_RECIPES`・`G.PLOTS` に入る（回し終わったら `simulate` が元の長さに戻す）。
  */
 function release(w, week, day) {
-  const templates = w.base.map((slug) => G.findRecipe(slug)).filter((r) => !r.starter);
-  const fresh = [];
+  const { kind, weeks } = w.sc.weekly;
+  const country = CHAPTER_KINDS[kind].countryOf(week, weeks);
+  const dishes = (w.countryDishes[country] ??= []);
+  const templates = w.baseDishes.map((slug) => G.findRecipe(slug)).filter((r) => !r.starter);
   for (let k = 0; k < perWeek(WEEKLY.dishesTenths, week); k++) {
     const n = Object.keys(w.added).length;
     const t = templates[n % templates.length];
@@ -277,32 +358,36 @@ function release(w, week, day) {
     G.GAME_RECIPES.push(r);
     w.added[r.slug] = day;
     w.addOrder[r.slug] = n;
-    fresh.push(r.slug);
+    dishes.push(r.slug);
   }
-  const recent = Object.entries(w.added)
-    .filter(([, d]) => d >= day - 7)
-    .map(([slug]) => slug);
+  for (const p of G.PLOTS) if (p.country === country) p.goal = G.plotGoal(dishes);
   for (let k = 0; k < perWeek(WEEKLY.plotsTenths, week); k++) {
     const id = `w${week}-plot${k + 1}`;
     G.PLOTS.push({
       id,
       name: id,
-      country: "sim",
+      country,
       seen: { videoId: "sim", date: "sim" },
       article: "/",
-      goal: G.plotGoal(recent.length ? recent : fresh, k),
+      goal: G.plotGoal(dishes),
     });
     w.addedPlots[id] = day;
   }
+  noteUnlocks(w, day);
 }
 
 function openStoves(w) {
   return G.STOVES.filter((s) => G.isOpen(s, w.cooks)).length;
 }
 
+/**
+ * 島の開きのまとめ（口の `rollup` と同じ順）: はじめて見た予定地の「置かれたときの数」を控えてから、
+ * 開いたかを見る。予定地は置かれてからの数、かまどは島の累計（`G.isOpen` に `base` を渡す）
+ */
 function noteUnlocks(w, day) {
-  for (const s of G.STOVES) if (!(s.id in w.stoveDay) && G.isOpen(s, w.cooks)) w.stoveDay[s.id] = day;
-  for (const p of G.PLOTS) if (!(p.id in w.plotDay) && G.isOpen(p, w.cooks)) w.plotDay[p.id] = day;
+  for (const p of G.PLOTS) if (w.plotBase[p.id] === undefined && p.goal) w.plotBase[p.id] = G.metricCount(p.goal.metric, w.cooks);
+  for (const s of G.STOVES) if (!(s.id in w.stoveDay) && G.isOpen(s, w.cooks, w.plotBase)) w.stoveDay[s.id] = day;
+  for (const p of G.PLOTS) if (!(p.id in w.plotDay) && G.isOpen(p, w.cooks, w.plotBase)) w.plotDay[p.id] = day;
 }
 
 /* ------------------------------------------------------------ 遊ぶ人 */
@@ -341,8 +426,11 @@ function newPlayer(w, id, type, seed) {
       recipeDay: {},
       catalogDay: null,
       clear: {}, // 料理 → 星 CLEAR_STARS に届いた日
-      star5Day: null, // はじめから在る料理が全部、星5に届いた日
+      star5Day: null, // 全部の料理（`STAR5_SETTLE` 日より前に出たもの）が、はじめて星5にそろった日
+      star5At: {}, // 測る日（`measureAt`）→ その日に全部の料理（同じ決まり）が星5か
       tutorialJewels: 0,
+      tutorialCook: false,
+      tutorialErrand: false,
     },
     rand: rng(seed ^ 0xa5a5a5a5),
   };
@@ -446,8 +534,19 @@ function collect(w, p, t, day) {
     p.stats.catalogDay = day;
   }
   const top = G.MASTERY_STEPS[G.MASTERY_STEPS.length - 1];
-  if (p.stats.star5Day === null && w.base.every((slug) => (p.cooked[slug] ?? 0) >= top)) p.stats.star5Day = day;
+  if (p.stats.star5Day === null && star5Done(w, p, day)) p.stats.star5Day = day;
   noteUnlocks(w, day);
+}
+
+/** 測る日 `day` に、星5を数える料理（はじめから在るものと、`STAR5_SETTLE` 日より前に足したもの） */
+function star5Set(w, day) {
+  return [...w.baseDishes, ...Object.entries(w.added).filter(([, d0]) => d0 < day - STAR5_SETTLE).map(([slug]) => slug)];
+}
+
+/** その人が、測る日 `day` に全部の料理（`star5Set`）を星5にしているか */
+function star5Done(w, p, day) {
+  const top = G.MASTERY_STEPS[G.MASTERY_STEPS.length - 1];
+  return star5Set(w, day).every((slug) => (p.cooked[slug] ?? 0) >= top);
 }
 
 /* ------------------------------------------------------------ 市場 */
@@ -560,13 +659,13 @@ function chaseList(w, p) {
  * ほかの料理は、この1品の1回ぶんの素材を食いつぶさない範囲でだけ作る（追う人は、要る素材を取っておく）
  */
 function targetOf(w, p) {
-  if (w.sc.weekly) {
+  if (chasing(w)) {
     const slug = chaseList(w, p)[0];
     return slug ? G.findRecipe(slug) : null;
   }
   if (w.sc.mastery === "balanced") {
     const top = G.MASTERY_STEPS[G.MASTERY_STEPS.length - 1];
-    const low = w.base
+    const low = G.GAME_RECIPES.map((r) => r.slug)
       .filter((slug) => p.recipes.has(slug) && (p.cooked[slug] ?? 0) > 0 && (p.cooked[slug] ?? 0) < top)
       .sort((a, b) => (p.cooked[a] ?? 0) - (p.cooked[b] ?? 0))[0];
     return low ? G.findRecipe(low) : null;
@@ -583,7 +682,41 @@ function starves(p, r, target) {
   return false;
 }
 
-function pickRecipe(w, p, gap) {
+/**
+ * 追う料理の無い口で、星1つの差を値打ちの差（料理のめやすは 34〜210）より重く見る重み。
+ * 値打ちだけで選ぶと、全員が値打ちの高い数品ばかり作り、追い終わった国の料理がだれにも作られなくなる
+ * （その国の予定地が建たない）。遊ぶ人は図鑑の星をそろえる、と置く
+ */
+const IDLE_STAR = 300;
+/**
+ * やり込む人（`builds`）が、追う料理の無い口で、めざす予定地の国の料理に足す重み。星の差（`IDLE_STAR` × 5）より重く、
+ * 足された料理を追う重み（`CHASE`）より軽い（追う料理が先）
+ */
+const PLOT_FOCUS = 1600;
+/** 足された料理を追う重み（毎週の増え。古く足したものから） */
+const CHASE = 2500;
+/** まだ作っていない料理（図鑑）の重み。いちばん先（追う料理よりも） */
+const FIRST = 3000;
+
+/**
+ * やり込む人がめざす予定地の国の料理: 置かれていて、まだ建っていない、国の料理で建つ予定地のうち、
+ * 残りの皿数がいちばん少ないもの（いちばん建ちそうなもの）。最後の予定地（島ぜんぶの料理）は、どの料理でも進むので選ばない
+ */
+function plotFocus(w) {
+  let best = null;
+  let left = Infinity;
+  for (const x of G.PLOTS) {
+    if (x.id in w.plotDay || !x.goal || x.goal.metric.kind !== "cooks-of" || w.plotBase[x.id] === undefined) continue;
+    const l = x.goal.count - G.progressOf(x, w.cooks, w.plotBase);
+    if (l < left) {
+      left = l;
+      best = x;
+    }
+  }
+  return best ? new Set(best.goal.metric.slugs) : null;
+}
+
+function pickRecipe(w, p, gap, focus) {
   const owned = G.GAME_RECIPES.filter((r) => p.recipes.has(r.slug));
   const clearN = G.MASTERY_STEPS[CLEAR_STARS - 1];
   const top = G.MASTERY_STEPS[G.MASTERY_STEPS.length - 1];
@@ -596,12 +729,15 @@ function pickRecipe(w, p, gap) {
     if (n > 0 && starves(p, r, target)) continue;
     const mins = G.cookMinutes(r.slug, n);
     let s = G.dishValue(r.slug);
-    if (!(n > 0)) s += 1000; // まだ作っていない（図鑑）を先に
+    if (!(n > 0)) s += FIRST; // まだ作っていない（図鑑）を先に
     if (p.grind === r.slug) s += 500;
     // 毎週の増え: 足された料理を、古く足したものから星 CLEAR_STARS まで
-    if (w.sc.weekly && r.slug in w.added && n < clearN) s += 800 - w.addOrder[r.slug];
+    else if (chasing(w) && r.slug in w.added && n < clearN) s += CHASE - w.addOrder[r.slug];
     // 全部の星5をめざす: いちばん作っていないものから（値打ちの差より、回数の差を重く見る）
-    if (w.sc.mastery === "balanced" && w.base.includes(r.slug) && n < top) s += 2000 - n * 20;
+    else if (w.sc.mastery === "balanced" && n < top) s += 2000 - n * 20;
+    // 追うものが無い口: 星の低い料理から（図鑑の星をそろえる。同じ星なら値打ちの高いもの）。
+    // やり込む人は、めざす予定地の国の料理を先に
+    else s += (focus?.has(r.slug) ? PLOT_FOCUS : 0) - IDLE_STAR * G.masteryStars(n);
     if (mins > gap) s -= 300; // 次に開くまでに終わらないものは後回し
     // パンはアヒージョに要る分だけ優先
     if (r.slug === "hottarakashi-bread" && p.recipes.has("ajillo") && (p.bag[G.dishKey("hottarakashi-bread")] ?? 0) < 1) s += 400;
@@ -628,9 +764,10 @@ function startCook(w, p, i, r, t) {
 function startCooks(w, p, t, gap) {
   const open = openStoves(w);
   while (p.stoves.length < open) p.stoves.push(null);
+  const focus = p.T.builds && p.stoves.some((x, i) => i < open && !x) ? plotFocus(w) : null;
   for (let i = 0; i < open; i++) {
     if (p.stoves[i]) continue;
-    const r = pickRecipe(w, p, gap);
+    const r = pickRecipe(w, p, gap, focus);
     if (!r) return;
     startCook(w, p, i, r, t);
   }
@@ -656,6 +793,8 @@ function firstVisit(w, p, t, day) {
       p.stoves[0].endsAt = t;
     }
     collect(w, p, t, day);
+    /* 最初の料理が、案内のうちに（ジュエルで、待たずに）できたか */
+    p.stats.tutorialCook = (p.cooked[starter.slug] ?? 0) > 0;
   }
   if (!p.errand) {
     const s = G.ERRAND_TIERS[0];
@@ -666,6 +805,8 @@ function firstVisit(w, p, t, day) {
       p.errand.endsAt = t;
     }
     collect(w, p, t, day);
+    /* 案内のおつかい（いちばん短い段）が、ジュエルで待たずに戻ったか */
+    p.stats.tutorialErrand = p.errands > 0;
   }
   p.stats.tutorialJewels = p.stats.jewelsUsed - before;
 }
@@ -674,13 +815,13 @@ function firstVisit(w, p, t, day) {
 function shop(w, p) {
   const targets = G.GAME_RECIPES.filter((r) => p.recipes.has(r.slug) && (!(p.cooked[r.slug] > 0) || p.grind === r.slug));
   // 毎週の増え: いま追っている1品。全部の星5: いちばん作っていない1品
-  if (w.sc.weekly) {
+  if (chasing(w)) {
     const next = chaseList(w, p)[0];
     if (next && !targets.some((r) => r.slug === next)) targets.push(G.findRecipe(next));
   }
   if (w.sc.mastery === "balanced") {
     const top = G.MASTERY_STEPS[G.MASTERY_STEPS.length - 1];
-    const low = w.base
+    const low = G.GAME_RECIPES.map((r) => r.slug)
       .filter((slug) => p.recipes.has(slug) && (p.cooked[slug] ?? 0) < top)
       .sort((a, b) => (p.cooked[a] ?? 0) - (p.cooked[b] ?? 0))[0];
     if (low && !targets.some((r) => r.slug === low)) targets.push(G.findRecipe(low));
@@ -784,9 +925,10 @@ function checkin(w, p, t, day, gap) {
 
 /* ------------------------------------------------------------ 回す */
 
-export function simulate(name, seed = 20261208) {
+export function simulate(name, seed) {
   const sc = SCENARIOS[name];
   if (!sc) throw new Error(`筋書きが無い: ${name}`);
+  seed ??= sc.seed ?? 20261208;
   /* 毎週の増えは `G.GAME_RECIPES`・`G.PLOTS` に足すので、回し終わったら元の長さに戻す（ほかの筋書きに残さない） */
   const keep = { recipes: G.GAME_RECIPES.length, plots: G.PLOTS.length };
   try {
@@ -806,9 +948,11 @@ function run(name, sc, seed) {
   }
   // はじめる日をばらす（全員が同じ日に来ない）。最初の1人は0日目
   for (const [i, p] of players.entries()) p.startDay = i === 0 ? 0 : Math.floor(w.rand() * Math.min(10, sc.days / 3));
+  /* 島を出した日のまとめ（はじめから在る予定地は、ここで「置かれたときの数」0 を控える） */
+  noteUnlocks(w, 0);
   const daily = [];
   for (let day = 0; day < sc.days; day++) {
-    if (sc.weekly && day > 0 && day % 7 === 0 && day / 7 <= WEEKLY.weeks) release(w, day / 7, day);
+    if (sc.weekly && day > 0 && day % 7 === 0 && day / 7 <= sc.weekly.weeks) release(w, day / 7, day);
     const events = [];
     for (const p of players) {
       if (day < p.startDay) continue;
@@ -840,6 +984,8 @@ function run(name, sc, seed) {
       void before;
       void soldBefore;
     }
+    /* 測る日（その日の頭 = 前の日の終わり）に、全部の料理の星5を見る */
+    if (sc.measureAt?.includes(day + 1)) for (const p of players) p.stats.star5At[day + 1] = p.started && star5Done(w, p, day + 1);
     daily.push({
       day,
       stoves: openStoves(w),
@@ -848,7 +994,7 @@ function run(name, sc, seed) {
     });
   }
   audit(w, players, sc);
-  return { name, sc, w, players, daily, recipes: G.GAME_RECIPES.map((r) => r.slug), plots: G.PLOTS.map((x) => ({ id: x.id, name: x.name })) };
+  return { name, sc, w, players, daily, recipes: G.GAME_RECIPES.map((r) => r.slug), plots: G.PLOTS.map((x) => ({ id: x.id, name: x.name, goal: x.goal?.count ?? null })) };
 }
 
 /* ------------------------------------------------------------ 帳尻 */
@@ -904,24 +1050,25 @@ const median = (xs) => {
 };
 
 /**
- * 1人が、毎週足された料理にどれだけ追いついたか（筋書き `weekly`）。
+ * 1人が、毎週足された料理にどれだけ追いついたか（筋書き `weekly*`）。
  * 遅れ = 星 `CLEAR_STARS` に届いた日 − 足された日（その人が始める前に足されたものは、始めた日から）。
  * 終わりまで届かなかったものは「終わりの日まで」で数える（それ以上かかる、の下の値）。
  * 溜まり = 各週の終わり（7w+6 日目）に、足されているのにまだ星 `CLEAR_STARS` でない料理の数。
+ * 最後の溜まり = 最後に足した週の終わりの溜まり（そのあとの見届けの日数は入れない）。
  */
 function pace(res, p) {
   const { w, sc } = res;
   const added = Object.entries(w.added);
-  if (!added.length) return null;
+  if (!added.length || !sc.weekly) return null;
   const lags = added.map(([slug, d0]) => (p.stats.clear[slug] ?? sc.days) - Math.max(d0, p.startDay));
   const backlog = [];
-  for (let wk = 1; wk <= WEEKLY.weeks; wk++) {
+  for (let wk = 1; wk <= sc.weekly.weeks; wk++) {
     const end = 7 * wk + 6;
     if (end < p.startDay) continue;
     backlog.push(added.filter(([slug, d0]) => d0 <= end && !(p.stats.clear[slug] <= end)).length);
   }
   const left = added.filter(([slug]) => p.stats.clear[slug] === undefined).length;
-  return { lag: median(lags), maxBacklog: Math.max(0, ...backlog), endBacklog: left, cleared: added.length - left };
+  return { lag: median(lags), maxBacklog: Math.max(0, ...backlog), endBacklog: backlog.length ? backlog[backlog.length - 1] : 0, cleared: added.length - left };
 }
 
 export function summarize(res) {
@@ -937,6 +1084,7 @@ export function summarize(res) {
     });
     const catalog = ps.map((p) => (p.stats.catalogDay === null ? null : p.stats.catalogDay - p.startDay));
     const star5 = ps.map((p) => (p.stats.star5Day === null ? null : p.stats.star5Day - p.startDay));
+    const star5At = Object.fromEntries((sc.measureAt ?? []).map((d) => [d, ps.filter((p) => p.stats.star5At[d]).length / ps.length]));
     const paces = ps.map((p) => pace(res, p)).filter(Boolean);
     rows.push({
       type,
@@ -953,7 +1101,14 @@ export function summarize(res) {
       maxStars: median(ps.map((p) => Math.max(0, ...Object.values(p.cooked).map((c) => G.masteryStars(c))))),
       star5Day: median(star5),
       star5Share: star5.filter((x) => x !== null).length / ps.length,
+      star5At,
       tutorialJewels: median(ps.map((p) => p.stats.tutorialJewels)),
+      /* 案内の一周をした人のうち、最初の料理とおつかいの時短を、はじめのジュエルで払いきった人の割合 */
+      tutorialPaid: (() => {
+        const st = ps.filter((p) => p.started && !sc.noStarter);
+        return st.length ? st.filter((p) => p.stats.tutorialCook && p.stats.tutorialErrand).length / st.length : null;
+      })(),
+      tutorialStarted: ps.filter((p) => p.started).length,
       coinsLeft: median(ps.map((p) => p.coins)),
       ...(paces.length
         ? {
@@ -965,14 +1120,28 @@ export function summarize(res) {
         : {}),
     });
   }
-  /* 毎週足した予定地が建つまで（足した日から。建たなければ終わりの日まで） */
+  /* 毎週足した予定地が、置かれてから建つまで（足した日から。建たなければ終わりの日まで＝それ以上、の下の値） */
   const addedPlots = Object.entries(w.addedPlots);
   const plotLags = addedPlots.map(([id, d0]) => (w.plotDay[id] ?? sc.days) - d0);
   const plotBacklog = [];
-  for (let wk = 1; wk <= WEEKLY.weeks && addedPlots.length; wk++) {
+  for (let wk = 1; wk <= (sc.weekly?.weeks ?? 0) && addedPlots.length; wk++) {
     const end = 7 * wk + 6;
     plotBacklog.push(addedPlots.filter(([id, d0]) => d0 <= end && !(w.plotDay[id] <= end)).length);
   }
+  /* 足した予定地の、回し終わったときの皿数（国の料理が増えると上がる） */
+  const addedGoals = addedPlots.map(([id]) => res.plots.find((x) => x.id === id).goal);
+  /* 置いた日に建った予定地（置かれてからの数で数えていれば 0） */
+  const plotsSameDay = addedPlots.filter(([id, d0]) => w.plotDay[id] === d0).length;
+  /* 測る日ごとの、最後のかまど・最後の予定地（その日より前に開いた日。開いていなければ null） */
+  const lastS = lastStove().id;
+  const lastP = lastPlot()?.id;
+  const horizons = (sc.measureAt ?? []).map((d) => ({
+    days: d,
+    stoveLast: w.stoveDay[lastS] !== undefined && w.stoveDay[lastS] < d ? w.stoveDay[lastS] : null,
+    plotLast: lastP && w.plotDay[lastP] !== undefined && w.plotDay[lastP] < d ? w.plotDay[lastP] : null,
+    added: Object.values(w.added).filter((d0) => d0 < d).length,
+    counted: star5Set(w, d).length,
+  }));
   return {
     name: res.name,
     label: sc.label,
@@ -987,42 +1156,92 @@ export function summarize(res) {
     violations: w.violations,
     added: { dishes: Object.keys(w.added).length, plots: addedPlots.length },
     plotLag: addedPlots.length ? median(plotLags) : null,
+    plotLagMax: addedPlots.length ? Math.max(...plotLags) : null,
     plotMaxBacklog: addedPlots.length ? Math.max(0, ...plotBacklog) : null,
     plotsBuilt: addedPlots.filter(([id]) => id in w.plotDay).length,
+    plotsSameDay,
+    plotGoals: addedPlots.length ? { min: Math.min(...addedGoals), max: Math.max(...addedGoals) } : null,
+    horizons,
     rows,
   };
 }
 
 /* ------------------------------------------------------------ 難しさの物差し（G-67）の判定 */
 
+/** 難しさの物差しに要る筋書き（`measureDifficulty` が読む） */
+export const DIFFICULTY_SCENARIOS = [
+  "tutorial",
+  "weekly",
+  "weekly-one",
+  "weekly-5",
+  "weekly-one-5",
+  "hardest",
+  ...HARD_SEEDS.map((_, i) => `hardest-${i + 2}`),
+  "large",
+];
+
 /**
- * 回した筋書き（`summarize` の答え。`weekly`・`hardest`・`large` が要る）から、G-67 の帯で見る数を拾う。
+ * 回した筋書き（`summarize` の答え。`DIFFICULTY_SCENARIOS` が要る）から、G-67 の帯で見る数を拾う。
  * 足りない筋書きがあれば null（判定しない。0 を「通った」と読まない）。
  */
 export function measureDifficulty(byName) {
-  const { weekly, hardest, large } = byName;
-  if (!weekly || !hardest || !large) return null;
+  if (DIFFICULTY_SCENARIOS.some((n) => !byName[n])) return null;
   const row = (s, type) => s.rows.find((r) => r.type === type) ?? {};
-  const stove = lastStove().id;
-  const plot = hardestPlot().id;
+  const weeklyOf = (s) => ({
+    added: s.added,
+    daily: pick(row(s, "daily"), ["lag", "maxBacklog", "endBacklog", "cleared"]),
+    casual: pick(row(s, "casual"), ["lag", "maxBacklog", "endBacklog", "cleared"]),
+    plotLag: s.plotLag,
+    plotLagMax: s.plotLagMax,
+    plotsSameDay: s.plotsSameDay,
+    plotGoals: s.plotGoals,
+  });
+  const H = byName.hardest;
+  const share = (type, d) => row(H, type).star5At?.[d] ?? null;
+  const horizons = H.horizons.map((h) => ({ ...h, dailyStar5Share: share("daily", h.days), hardStar5Share: share("hardcore", h.days) }));
+  /* `HARD_HORIZON` の帯は、種を変えた島も合わせて数える（星5は人数で、開いた日はいちばん早いもの） */
+  const runs = DIFFICULTY_SCENARIOS.filter((n) => /^hardest/.test(n)).map((n) => byName[n]);
+  const at1 = runs.map((s) => s.horizons.find((h) => h.days === HARD_HORIZON) ?? {});
+  const earliest = (k) => {
+    const ds = at1.map((h) => h[k]).filter((x) => typeof x === "number");
+    return ds.length ? Math.min(...ds) : null;
+  };
+  const pooled = (type) => {
+    let n = 0;
+    let hit = 0;
+    for (const s of runs) {
+      const r = row(s, type);
+      if (!r.n || r.star5At?.[HARD_HORIZON] === undefined) return null;
+      n += r.n;
+      hit += Math.round(r.star5At[HARD_HORIZON] * r.n);
+    }
+    return n ? { hit, n, share: hit / n } : null;
+  };
+  const hard5 = pooled("hardcore");
+  const daily5 = pooled("daily");
+  const L = byName.large;
+  const tut = byName.tutorial.rows[0] ?? {};
   return {
-    tutorial: { ...tutorial(), casualCardsPerDay: row(weekly, "casual").cardsPerDay ?? null },
-    weekly: {
-      added: weekly.added,
-      daily: pick(row(weekly, "daily"), ["lag", "maxBacklog", "endBacklog", "cleared"]),
-      casual: pick(row(weekly, "casual"), ["lag", "maxBacklog", "endBacklog", "cleared"]),
-      plotLag: weekly.plotLag,
-      plotMaxBacklog: weekly.plotMaxBacklog,
+    tutorial: {
+      ...tutorial(),
+      casualCardsPerDay: row(byName.weekly, "casual").cardsPerDay ?? null,
+      paid: tut.tutorialPaid ?? null,
+      started: tut.tutorialStarted ?? 0,
     },
+    weekly: { two: weeklyOf(byName.weekly), one: weeklyOf(byName["weekly-one"]) },
+    small: { two: weeklyOf(byName["weekly-5"]), one: weeklyOf(byName["weekly-one-5"]) },
     hardest: {
-      days: hardest.days,
-      stoveLast: hardest.stoves[stove] ?? null,
-      plotLast: hardest.plots[plot] ?? null,
-      dailyStar5Share: row(hardest, "daily").star5Share ?? null,
-      hardStar5Share: row(hardest, "hardcore").star5Share ?? null,
-      hardStar5Day: row(hardest, "hardcore").star5Day ?? null,
+      days: HARD_HORIZON,
+      islands: runs.length,
+      stoveLast: earliest("stoveLast"),
+      plotLast: earliest("plotLast"),
+      dailyStar5Share: daily5?.share ?? null,
+      hardStar5Share: hard5?.share ?? null,
+      hardStar5: hard5,
+      counted: at1[0]?.counted ?? null,
+      horizons,
     },
-    large: { days: large.days, stoveLast: large.stoves[stove] ?? null, plotLast: large.plots[plot] ?? null },
+    large: { days: L.days, stoveLast: L.stoves[lastStove().id] ?? null, plotLast: L.plots[lastPlot()?.id] ?? null },
   };
 }
 
@@ -1032,22 +1251,23 @@ function pick(o, keys) {
 
 /**
  * G-67 の帯で判定する。1行 = 仕様の表の1行。`ok` が false の行があれば数を直す。
- * 数が無い（null）ものは外れとして出す（測っていないものを通さない）。
+ * 数が無い（null）ものは外れとして出す（測っていないものを通さない）。毎週の増えの行は、2国の章と1国だけの章の両方で見る。
  */
 export function judgeDifficulty(m, B = DIFFICULTY_BANDS) {
   const t = m.tutorial;
-  const wd = m.weekly.daily;
-  const wc = m.weekly.casual;
   const h = m.hardest;
   const L = m.large;
   const num = (x) => typeof x === "number" && Number.isFinite(x);
+  const both = (o, f) => f(o.two) && f(o.one);
+  const pct = (x) => (num(x) ? `${Math.round(x * 100)}%` : "—");
+  const [lo, hi] = B.plotLag;
   return [
     {
       id: "tutorial",
-      what: "案内: はじめの配りものとはじめのジュエルだけで、最初の料理ができるまで",
-      band: `${B.tutorialSec}秒以内（ジュエルが案内の時短に足りる）`,
-      got: `${t.firstDishSec}秒・ジュエル 要る${t.need}／配る${t.given}`,
-      ok: t.enough && num(t.firstDishSec) && t.firstDishSec <= B.tutorialSec && t.given >= t.need,
+      what: "案内: はじめの配りものとはじめのジュエルだけで、最初の料理ができるまで。最初の料理といちばん短いおつかいの時短",
+      band: `${B.tutorialSec}秒以内・ジュエルで2つとも払いきる（はじめての人の全員）`,
+      got: `${t.firstDishSec}秒・ジュエル 要る${t.need}／配る${t.given}・払いきった人 ${pct(t.paid)}（${t.started}人）`,
+      ok: t.enough && num(t.firstDishSec) && t.firstDishSec <= B.tutorialSec && t.given >= t.need && t.started > 0 && t.paid === 1,
     },
     {
       id: "tutorial-left",
@@ -1058,29 +1278,35 @@ export function judgeDifficulty(m, B = DIFFICULTY_BANDS) {
     },
     {
       id: "weekly-daily",
-      what: `毎週の増え: こまめの人が、足された料理を星${CLEAR_STARS}にするまで`,
+      what: `毎週の増え: こまめの人が、足された料理を星${CLEAR_STARS}にするまで（2国・1国）`,
       band: `遅れの中央値 ${B.dailyLag}日以内・溜まりはいつも${B.dailyBacklog}品以下`,
-      got: `${wd.lag}日・溜まり最大${wd.maxBacklog}品`,
-      ok: num(wd.lag) && num(wd.maxBacklog) && wd.lag <= B.dailyLag && wd.maxBacklog <= B.dailyBacklog,
+      got: `2国 ${m.weekly.two.daily.lag}日・溜まり最大${m.weekly.two.daily.maxBacklog}品／1国 ${m.weekly.one.daily.lag}日・${m.weekly.one.daily.maxBacklog}品`,
+      ok: both(m.weekly, (x) => num(x.daily.lag) && num(x.daily.maxBacklog) && x.daily.lag <= B.dailyLag && x.daily.maxBacklog <= B.dailyBacklog),
     },
     {
       id: "weekly-casual",
-      what: "毎週の増え: 毎日2回の人（ゆるく遅れる）",
-      band: `遅れの中央値が こまめより長く ${B.casualLag}日以内・最後の溜まり${B.casualBacklog}品以下`,
-      got: `${wc.lag}日・最後の溜まり${wc.endBacklog}品`,
-      ok:
-        num(wc.lag) && num(wd.lag) && num(wc.endBacklog) && wc.lag > wd.lag && wc.lag <= B.casualLag && wc.endBacklog <= B.casualBacklog,
+      what: `毎週の増え: 毎日2回の人が、足された料理を星${CLEAR_STARS}にするまで（2国・1国）`,
+      band: `遅れの中央値 ${B.casualLag}日以内・最後の週の溜まり${B.casualBacklog}品以下`,
+      got: `2国 ${m.weekly.two.casual.lag}日・${m.weekly.two.casual.endBacklog}品／1国 ${m.weekly.one.casual.lag}日・${m.weekly.one.casual.endBacklog}品`,
+      ok: both(m.weekly, (x) => num(x.casual.lag) && num(x.casual.endBacklog) && x.casual.lag <= B.casualLag && x.casual.endBacklog <= B.casualBacklog),
     },
     {
       id: "weekly-plot",
-      what: "毎週の増え: 40人の島で、足した予定地が建つまで",
-      band: `中央値 ${B.plotLag}日以内`,
-      got: `${m.weekly.plotLag}日`,
-      ok: num(m.weekly.plotLag) && m.weekly.plotLag <= B.plotLag,
+      what: "毎週の増え: 40人の島で、足した予定地が置かれてから建つまで（2国・1国）",
+      band: `中央値 ${lo}〜${hi}日・いちばん遅いものも${B.plotLagMax}日以内`,
+      got: `2国 ${m.weekly.two.plotLag}日・最も遅い${m.weekly.two.plotLagMax}日／1国 ${m.weekly.one.plotLag}日・${m.weekly.one.plotLagMax}日`,
+      ok: both(m.weekly, (x) => num(x.plotLag) && num(x.plotLagMax) && x.plotLag >= lo && x.plotLag <= hi && x.plotLagMax <= B.plotLagMax),
+    },
+    {
+      id: "weekly-plot-small",
+      what: "毎週の増え: 5人の島で、足した予定地が置かれてから建つまで（2国・1国）",
+      band: `中央値 ${B.smallPlotLag}日以内`,
+      got: `2国 ${m.small.two.plotLag}日／1国 ${m.small.one.plotLag}日`,
+      ok: both(m.small, (x) => num(x.plotLag) && x.plotLag <= B.smallPlotLag),
     },
     {
       id: "hard-40",
-      what: `いちばん難しいもの: 40人の島・${h.days}日で、最後のかまど・最後の予定地`,
+      what: `いちばん難しいもの: 40人の島・${h.days}日で、最後のかまど・最後の予定地（種を変えた島 ${h.islands}つ）`,
       band: "開かない",
       got: `かまど ${h.stoveLast ?? "—"}・予定地 ${h.plotLast ?? "—"}`,
       ok: h.stoveLast === null && h.plotLast === null,
@@ -1094,12 +1320,27 @@ export function judgeDifficulty(m, B = DIFFICULTY_BANDS) {
     },
     {
       id: "star5",
-      what: `いちばん難しいもの: 40人の島・${h.days}日で、全部の料理の星5`,
-      band: `こまめは0人・30分おきは${Math.round(B.hardStar5Share * 100)}%以上`,
-      got: `こまめ ${Math.round((h.dailyStar5Share ?? NaN) * 100)}%・30分おき ${Math.round((h.hardStar5Share ?? NaN) * 100)}%（${h.hardStar5Day ?? "—"}日）`,
-      ok: h.dailyStar5Share === 0 && num(h.hardStar5Share) && h.hardStar5Share >= B.hardStar5Share,
+      what: `いちばん難しいもの: 40人の島・${h.days}日で、全部の料理（${STAR5_SETTLE}日より前に出た${h.counted ?? "—"}品）の星5（種を変えた島 ${h.islands}つ）`,
+      band: `こまめは0人・30分おきは0より多く${pct(B.hardStar5Max)}以下`,
+      got: `こまめ ${pct(h.dailyStar5Share)}・30分おき ${pct(h.hardStar5Share)}（${h.hardStar5?.hit ?? "—"}/${h.hardStar5?.n ?? "—"}人）`,
+      ok: h.dailyStar5Share === 0 && num(h.hardStar5Share) && h.hardStar5Share > 0 && h.hardStar5Share <= B.hardStar5Max,
     },
   ];
+}
+
+/**
+ * 章の長さごとの「いちばん難しいもの」（`HORIZONS`）。帯は `HARD_HORIZON` でだけ判定し、ほかの長さは
+ * 帯が崩れるかを書き出す（G-67 の前提）。`breaks` は、その長さで崩れる帯の id
+ */
+export function horizonRows(m, B = DIFFICULTY_BANDS) {
+  const L = m.large;
+  return m.hardest.horizons.map((x) => {
+    const breaks = [];
+    if (x.stoveLast !== null || x.plotLast !== null) breaks.push("hard-40");
+    if (!(L.stoveLast !== null && L.stoveLast < x.days && L.plotLast !== null && L.plotLast < x.days)) breaks.push("hard-300");
+    if (!(x.dailyStar5Share === 0 && x.hardStar5Share > 0 && x.hardStar5Share <= B.hardStar5Max)) breaks.push("star5");
+    return { ...x, breaks };
+  });
 }
 
 const f1 = (x) => (x === null || x === undefined ? "—" : Number.isInteger(x) ? String(x) : x.toFixed(1));
@@ -1129,7 +1370,9 @@ export function toMarkdown(s) {
   out.push(`- 建物: ${pl}`);
   if (s.added.dishes || s.added.plots) {
     out.push(
-      `- 毎週の増え: 料理 ${s.added.dishes}品・予定地 ${s.added.plots}件を足した。足した予定地は ${s.plotsBuilt}件建ち、建つまで中央値 ${f1(s.plotLag)}日（週の終わりの建っていない予定地は最大 ${f1(s.plotMaxBacklog)}件）`,
+      `- 毎週の増え: 料理 ${s.added.dishes}品・予定地 ${s.added.plots}件を足した（予定地の皿数 ${s.plotGoals?.min ?? "—"}〜${s.plotGoals?.max ?? "—"}）。` +
+        `足した予定地は ${s.plotsBuilt}件建ち、置かれてから建つまで中央値 ${f1(s.plotLag)}日・いちばん遅い ${f1(s.plotLagMax)}日` +
+        `（置いた日に建った ${s.plotsSameDay}件・週の終わりの建っていない予定地は最大 ${f1(s.plotMaxBacklog)}件）`,
     );
   }
   out.push(
@@ -1143,6 +1386,23 @@ export function toMarkdown(s) {
 export function difficultyMarkdown(rows) {
   const out = ["### 難しさの物差し（G-67）", "", "| 確かめること | 帯 | 結果 | |", "| --- | --- | --- | --- |"];
   for (const r of rows) out.push(`| ${r.what} | ${r.band} | ${r.got} | ${r.ok ? "入った" : "**外れ**"} |`);
+  return out.join("\n");
+}
+
+/** 章の長さごとの「いちばん難しいもの」（`horizonRows` の答えを Markdown に。G-67 の前提） */
+export function horizonMarkdown(rows) {
+  const pct = (x) => (typeof x === "number" ? `${Math.round(x * 100)}%` : "—");
+  const out = [
+    "### 章の長さごとの、いちばん難しいもの（G-67 の前提）",
+    "",
+    "| 章の長さ | 足した料理 | 星5を数える料理 | 40人の島の最後のかまど・最後の予定地 | 全部の星5（こまめ・30分おき） | 崩れる帯 |",
+    "| --- | --- | --- | --- | --- | --- |",
+  ];
+  for (const r of rows) {
+    out.push(
+      `| ${r.days}日 | ${r.added}品 | ${r.counted}品 | かまど ${r.stoveLast ?? "—"}・予定地 ${r.plotLast ?? "—"} | ${pct(r.dailyStar5Share)}・${pct(r.hardStar5Share)} | ${r.breaks.join("・") || "なし"} |`,
+    );
+  }
   return out.join("\n");
 }
 
@@ -1175,7 +1435,7 @@ if (isMain) {
     console.log(
       `- 案内: 最初の料理（${t.starter}）まで ${t.firstDishSec}秒。はじめのジュエル ${t.given}（料理に ${t.cookJewels}・おつかいに ${t.errandJewels}・余り ${t.left}）\n`,
     );
-    if (m) console.log(difficultyMarkdown(judgeDifficulty(m)));
+    if (m) console.log(difficultyMarkdown(judgeDifficulty(m)) + "\n\n" + horizonMarkdown(horizonRows(m)));
   }
   process.exit(bad ? 1 : 0);
 }

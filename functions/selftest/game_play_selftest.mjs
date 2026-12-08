@@ -29,6 +29,8 @@
  *     持っている人は通る。引き当ては本物の `wardrobe.ts`（G-28。0051 決定2）
  * 16. はじめのジュエルは、同時に2通の「はじめて」が来ても1件だけ（くらしも1回だけ作る）
  * 17. くらしの書類だけを作り直しても、はじめのジュエルは配り直さない
+ * 18. 予定地は島に置かれてからの数で建つ。はじめて見たまとめで「置かれたときの数」（`base`）を控え、
+ *     置いた日には建たない。`base` は一度書いたら変えない。かまどは島の累計のまま（G-33・G-35）
  *
  * ## 対照
  *
@@ -505,6 +507,54 @@ const checks = [
     },
   },
   {
+    name: "18 予定地は置かれてからの数で建つ。置かれたときの数は一度書いたら変えない",
+    run: async (E) => {
+      /* アルバニアの料理だけで建つ予定地。島にはもう、その条件より多く作られている */
+      const plot = R.PLOTS.find((p) => p.id === "white-stairs");
+      if (!plot || plot.goal?.metric.kind !== "cooks-of") return blind("white-stairs が国の料理で建つ予定地でない（確かめの前提が崩れた）");
+      const dish = plot.goal.metric.slugs[0];
+      const need = plot.goal.count;
+      const shard = `gameIsland/${R.GAME_ISLAND}/shards/4`;
+      const had = need + 50;
+      E.poke(shard, (v) => {
+        v.cooks = {[dish]: had};
+      });
+      const t1 = E.clock.t;
+      const a = await E.call("GET", "/game/island");
+      if (a.body.base?.[plot.id] !== had) return `置かれたときの数を控えない ${why(a)}`;
+      if (a.body.open[plot.id] !== undefined) return `置いた日に、島の累計で建った ${why(a)}`;
+      /* かまどは島の累計（同じ数で2口目が開く） */
+      if (a.body.open["stove-2"] !== t1) return `かまどが置かれてからの数で数えた ${why(a)}`;
+      /* 置かれてから、条件に1つ足りない */
+      E.poke(shard, (v) => {
+        v.cooks = {[dish]: had + need - 1};
+      });
+      E.clock.t += 61_000;
+      const b = await E.call("GET", "/game/island");
+      if (b.body.at !== E.clock.t) return `まとめ直さない ${why(b)}`;
+      if (b.body.open[plot.id] !== undefined) return `1つ足りないのに建った ${why(b)}`;
+      if (b.body.base[plot.id] !== had) return `置かれたときの数が動いた ${why(b)}`;
+      /* 置かれてから、ちょうど条件ぶん */
+      E.poke(shard, (v) => {
+        v.cooks = {[dish]: had + need};
+      });
+      E.clock.t += 61_000;
+      const t3 = E.clock.t;
+      const c = await E.call("GET", "/game/island");
+      if (c.body.open[plot.id] !== t3) return `置かれてから条件ぶん作っても建たない ${why(c)}`;
+      /* 数え直しで減っても、置かれたときの数は動かない（建ったものが閉じないのは 10 が見る） */
+      E.poke(shard, (v) => {
+        v.cooks = {[dish]: 1};
+      });
+      E.clock.t += 61_000;
+      const d = await E.call("GET", "/game/island");
+      if (d.body.base[plot.id] !== had) return `数え直しで控えが動いた ${why(d)}`;
+      /* 書類にも同じ控え（口が答えだけで作っていない） */
+      return E.doc(`gameIsland/${R.GAME_ISLAND}`)?.base?.[plot.id] === had ||
+        `書類に控えが無い ${JSON.stringify(E.doc(`gameIsland/${R.GAME_ISLAND}`))}`;
+    },
+  },
+  {
     name: "13 レシピ屋の値段は recipePrice。足りなければ coins",
     run: async (E) => {
       await E.me("Bearer a");
@@ -646,6 +696,18 @@ const breaks = {
     why: "はじめのジュエルの1件がもう在っても、配り直す",
     patches: {"game/store": [["if (lot.exists || ", "if ("]]},
     red: [C(17)],
+  },
+  plotcum: {
+    why: "予定地を島の累計で数える（置かれたときの数を引かない）",
+    patches: {"game/rules.gen": [
+      ["return from === undefined ? 0 : Math.max(0, now - from);", "return now;"],
+    ]},
+    red: [C(18)],
+  },
+  baseonce: {
+    why: "まとめるたびに、置かれたときの数を書き直す",
+    patches: {"game/reducer": [["const base = Object.assign({}, prevBase);", "const base = {};"]]},
+    red: [C(18)],
   },
 };
 

@@ -5,7 +5,7 @@
  * | --- | --- | --- |
  * | `gamePlayers/{島}_{uid}` | くらし（持ち物・用事・山札・操作の控え） | 操作の取引 |
  * | `gamePlayers/{島}_{uid}/jewels/{id}` | ジュエル1件ずつ | `ledger.ts`・`tip.ts`・ここ |
- * | `gameIsland/{島}` | 島の開き（まとめた数と、開いた時刻） | `GET /game/island` が1分に1回まで |
+ * | `gameIsland/{島}` | 島の開き（まとめた数・開いた時刻・予定地が置かれたときの数） | `GET /game/island` が1分に1回まで |
  * | `gameIsland/{島}/shards/{0..}` | 受け取った料理の数え札 | 受け取りの取引（`increment`） |
  * | `gameListings/{id}` | 市場の出品 | 市場の取引 |
  *
@@ -222,7 +222,7 @@ function viewOf(v: Record<string, unknown>): IslandView {
     }
     return out;
   };
-  return {cooks: nums(v.cooks), open: nums(v.open)};
+  return {cooks: nums(v.cooks), open: nums(v.open), base: nums(v.base)};
 }
 
 /**
@@ -242,7 +242,7 @@ export async function islandView(now: number): Promise<IslandView> {
 
 /**
  * 島の開きを返す。**前のまとめから1分たっていれば、数え札をまとめ直す**
- * （G-93）。開いた時刻は一度書いたら動かさない（G-33）。
+ * （G-93）。開いた時刻と、予定地が置かれたときの数（`base`。G-35）は、一度書いたら動かさない（G-33）。
  * @param {number} now いま
  * @return {Promise<IslandState>} 答え
  */
@@ -268,9 +268,10 @@ export async function islandNow(now: number): Promise<IslandState> {
       const x = d.data()?.cooks;
       if (x && typeof x === "object") parts.push(x as Record<string, number>);
     });
-    const r = rollup(parts, viewOf(c).open, now);
+    const was0 = viewOf(c);
+    const r = rollup(parts, was0.open, was0.base, now);
     tx.set(ref, {island: GAME_ISLAND, cooks: r.cooks, open: r.open,
-      rolledAt: now});
+      base: r.base, rolledAt: now});
     return {v: r, at: now};
   });
   islandCache = {at: now, v: out.v};
