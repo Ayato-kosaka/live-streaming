@@ -1,0 +1,43 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "AaHIlPiYMdI__zoom-8520-9000-0.05fps",
+ "mode": "zoom",
+ "dest": "AaHIlPiYMdI/zoom-8520-9000-0.05fps",
+ "video": "AaHIlPiYMdI",
+ "channel": null,
+ "request": "workflow_dispatch",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "visual": "ok"
+ },
+ "counts": {
+  "sheets": 3,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 11
+ },
+ "bytes": {
+  "plain": 745013,
+  "tar_gz": 660145,
+  "encrypted": 660160
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 660160,
+   "sha256": "d079c3f0ecadfaf3f52376e53477759356345bc31a695f5863db17fb4c997547"
+  }
+ ],
+ "hmac_sha256": "5c09153c4ba7d963c73eac14b9945458f42fc24c0c0ecc247c06b9f3bb86087b",
+ "pubkey_sha256": "dd866170973fc8d63f4c0b6b7c235bccdc9e736c705ef192fcdff68f5daf3969",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48182384374",
+ "created_at": "2026-12-08T23:13:20+00:00"
+}
