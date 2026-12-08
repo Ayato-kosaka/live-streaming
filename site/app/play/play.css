@@ -1,0 +1,391 @@
+/* 遊び方の面（`app/play/page.tsx`）。
+   絵は島のくらしの絵の小さい写し（`app/play/art.ts`）。字は「これからすること」だけ。
+
+   押せるものの合図は厚み1種類（`docs/island-design.md` 3-3）。
+   - 「あやと島へ」は1枚の板なので厚みを付ける
+   - 料理と建物の並びは全部押せる並びなので、1枚ずつに厚みを付けない（同 3-3 の例外）
+   - 絵の窓・手順・配信の画面は押せないので、完全に平ら */
+
+.pl { --pl-grass-hi: var(--grass2-hi); --pl-grass: var(--grass2); --pl-grass-lo: var(--grass); }
+
+/* ---- 頭 ---------------------------------------------------------- */
+
+.pl-hero { margin: 0 0 var(--sp-5); }
+
+/* 絵の窓。島の芝の上の一角。押せないので平ら（落ち影だけ） */
+.pl-hero-art,
+.pl-scene-art,
+.pl-market-art,
+.pl-wear-box {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 60% at 50% 72%, color-mix(in srgb, var(--pl-grass-hi) 70%, #fff) 0%, transparent 70%),
+    linear-gradient(180deg, var(--pl-grass-hi) 0%, var(--pl-grass) 62%, var(--pl-grass-lo) 100%);
+}
+.pl-hero-art {
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r-2);
+  box-shadow: var(--shadow-1);
+}
+
+/* 立てた絵1枚。位置と幅は面が割合で渡す（`Stand`） */
+.pl-st {
+  position: absolute;
+  display: block;
+  height: auto;
+  max-width: none;
+}
+.pl-hold > img { display: block; width: 100%; height: auto; }
+.pl-hold > .pl-hold-dish { position: absolute; height: auto; }
+
+.pl-head { margin: var(--sp-4) 0 var(--sp-3); }
+
+/* 「あやと島へ」。この面でいちばん押してほしい1枚。金のふちに厚み（表紙の `.hjoin` と同じ作り） */
+.pl-go {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 64px;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-2);
+  background: linear-gradient(180deg, #fffdf5 0%, #fff4dd 100%);
+  box-shadow: inset 0 0 0 3px var(--frame), 0 var(--pop-d4) 0 var(--frame-dark);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+.pl-go:active {
+  transform: translateY(5px);
+  box-shadow: inset 0 0 0 3px var(--frame), 0 1px 0 var(--frame-dark);
+}
+.pl-go-body { flex: 1 1 auto; min-width: 0; }
+.pl-go-body b {
+  display: block;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: var(--ls-head);
+  line-height: 1.3;
+}
+.pl-go-body i {
+  display: block;
+  margin-top: 2px;
+  font-style: normal;
+  font-size: var(--fs-note);
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.pl-go-arrow { flex: none; color: var(--frame-dark); }
+
+@media (min-width: 720px) {
+  /* 広い画面では、絵と字を横に並べる。絵が 940px いっぱいに伸びると、1画面が絵だけになる */
+  .pl-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    column-gap: var(--sp-5);
+    align-items: center;
+  }
+  .pl-hero-art { grid-row: 1 / span 2; }
+  .pl-head { margin-top: 0; }
+  .pl-hero > .pl-go { align-self: start; }
+}
+
+/* ---- 紙の中 ------------------------------------------------------- */
+
+.pl-p {
+  margin: 0 0 var(--sp-3);
+  max-width: var(--read-col);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.8;
+  color: var(--zk-ink-2);
+}
+
+/* なにをする。4枚の絵と2行。押せないので平ら */
+.pl-scenes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4) var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 720px) { .pl-scenes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.pl-scene { display: grid; gap: 2px; align-content: start; }
+.pl-scene-art {
+  aspect-ratio: 5 / 4;
+  margin-bottom: var(--sp-2);
+  border-radius: var(--r-1);
+}
+.pl-scene b {
+  font-size: 14.5px;
+  font-weight: 900;
+  letter-spacing: var(--ls-body);
+  line-height: 1.5;
+}
+.pl-scene span {
+  font-size: var(--fs-note);
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--zk-ink-2);
+}
+
+/* 料理。全部押せる並び（料理の面へ）。1枚ずつは平らで、ふちの細い罫だけ */
+.pl-dishes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 560px) { .pl-dishes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 720px) { .pl-dishes { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.pl-dish {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  height: 100%;
+  min-height: 48px;
+  padding: var(--sp-2) var(--sp-1) var(--sp-2);
+  border: 1px solid var(--zk-rule-soft);
+  border-radius: var(--r-1);
+  background: color-mix(in srgb, var(--paper) 72%, transparent);
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+}
+.pl-dish img {
+  width: min(100%, 104px);
+  height: auto;
+  margin-bottom: 2px;
+}
+.pl-dish b {
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  /* 折る切れ目は語のあいだ（page.tsx の DISH_BREAKS）。塊が枠より長いときだけ中で折る。小さい「ッ」「ャ」を行頭に置かない */
+  max-width: 100%;
+  line-break: strict;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.pl-dish-from,
+.pl-plot-from {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-min);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--zk-ink-2);
+}
+/* はじめから持っている1品の札。押せないので平ら */
+.pl-chip {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: var(--zk-chip-soft);
+  color: var(--chip-ink);
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1.6;
+}
+
+/* 建物。全部押せる並び（見た配信へ）。平らで、ふちの罫だけ */
+.pl-plots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 720px) { .pl-plots { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pl-plot {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  height: 100%;
+  padding: var(--sp-2) var(--sp-2) var(--sp-3);
+  border: 1px solid var(--zk-rule-soft);
+  border-radius: var(--r-1);
+  background: color-mix(in srgb, var(--paper) 72%, transparent);
+  color: var(--ink);
+  text-align: center;
+  text-decoration: none;
+}
+.pl-plot-art {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  margin-bottom: var(--sp-1);
+}
+.pl-plot-art img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+}
+.pl-plot b {
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.5;
+  letter-spacing: var(--ls-body);
+}
+.pl-plot-seen {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 2px;
+  font-size: var(--fs-note);
+  font-weight: 800;
+  line-height: 1.5;
+  color: var(--accent-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* かまどの前と後。押せないので平ら */
+.pl-stoves {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  justify-content: center;
+  align-items: end;
+  gap: var(--sp-2) var(--sp-3);
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-4);
+  border-top: 1px dashed var(--zk-rule-soft);
+}
+.pl-stove img { display: block; width: clamp(76px, 22vw, 104px); height: auto; }
+.pl-stoves-arrow { align-self: center; color: var(--ink-3); }
+.pl-stoves p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.8;
+  text-align: center;
+  color: var(--zk-ink-2);
+}
+
+/* 市場 */
+.pl-market { display: grid; gap: var(--sp-2); }
+.pl-market-art {
+  width: min(100%, 520px);
+  aspect-ratio: 16 / 10;
+  margin: 0 auto var(--sp-1);
+  border-radius: var(--r-1);
+}
+.pl-market p,
+.pl-wear p {
+  margin: 0;
+  max-width: var(--read-col);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.8;
+  color: var(--zk-ink-2);
+}
+
+/* 島で持たせた姿と、配信に出る姿。押せないので平ら */
+.pl-wear { display: grid; gap: var(--sp-3); }
+.pl-wear-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-2);
+  width: min(100%, 460px);
+  margin: 0 auto;
+}
+.pl-wear-box {
+  aspect-ratio: 4 / 5;
+  border-radius: var(--r-1);
+}
+/* 配信の画面。夜の配信の地（暗い紺）に、キャラクターの足もとだけ明るく */
+.pl-wear-box.is-live {
+  background:
+    radial-gradient(48% 22% at 50% 94%, rgba(255, 236, 170, 0.45) 0%, transparent 72%),
+    radial-gradient(70% 60% at 80% 12%, rgba(140, 170, 255, 0.32) 0%, transparent 70%),
+    linear-gradient(170deg, #3c3f8f 0%, #23266a 58%, #171a4c 100%);
+}
+.pl-wear-arrow { color: var(--ink-3); }
+/* 窓の左上の札（どこの姿か）。押せないので平ら */
+.pl-tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 1px 9px;
+  border-radius: var(--r-pill);
+  background: rgba(255, 250, 228, 0.92);
+  color: var(--ink);
+  font-size: var(--fs-min);
+  font-weight: 900;
+  line-height: 1.7;
+}
+.pl-tag.is-live::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-deep);
+}
+
+/* はじめかた。番号は平らな丸（押せない） */
+.pl-steps {
+  display: grid;
+  min-width: 0;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-3);
+  padding: 0;
+  list-style: none;
+  counter-reset: plstep;
+}
+.pl-steps li {
+  counter-increment: plstep;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 40px;
+  font-size: var(--fs-body);
+  font-weight: 800;
+  line-height: 1.7;
+}
+.pl-steps li::before {
+  content: counter(plstep);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--zk-chip-soft);
+  color: var(--chip-ink);
+  font-size: 14px;
+  font-weight: 900;
+}
+.pl-steps li > span { flex: 0 1 auto; min-width: 0; }
+/* 3つ目の下の小さい1行。塊が短いので、枠が狭くても絵を外へ押し出さない */
+.pl-steps-sub {
+  display: block;
+  font-size: var(--fs-min);
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--zk-ink-2);
+}
+.pl-steps-art { flex: none; width: 56px; height: auto; }
+.pl-wait { margin-bottom: var(--sp-4); }
+
+.pl-tiles { margin-top: var(--sp-2); }

@@ -24,6 +24,8 @@ import { ISLE_CHAPTERS, ISLE_STREAM_CHAPTERS, chapterHref } from "@/components/c
 import { countryMapArt } from "@/components/atlas/mapArt";
 import { ALL_APPS } from "@/content/apps";
 import { ISLAND_LABEL } from "@/content/chapters";
+import { GAME_PUBLIC } from "@/content/game";
+import { PLAY_NAME } from "@/content/play";
 import { guidebookOf } from "@/content/guidebook";
 import { readDrawn } from "@/content/guidebook/manifest";
 import { KINDS, kindOf, routeOf, type Route } from "@/content/kinds";
@@ -158,6 +160,9 @@ const MEMBERS: Record<Route, Member> = {
   "/board": { listed: true, pages: () => one("/board", "やってほしいこと") },
   /* 島をなおしたところ（#851）。表紙に帯を立てないことと、検索から探せないことは別 */
   "/updates": { listed: true, pages: () => one("/updates", "島をなおしたところ", { lastmod: LASTMOD.updates() }) },
+  /* 遊び方の面（ADR 0047 決定4）。道具ではないので索引に出すが、**出す日まで（`GAME_PUBLIC`）は出さない**
+     （面も同じスイッチで `robots: index: false`。R-25 の下の注） */
+  "/play": { listed: GAME_PUBLIC, pages: () => one("/play", PLAY_NAME) },
   "/all": { listed: true, pages: () => one("/all", "島のなか ぜんぶ") },
   /* 読み物ではないが、Google の OAuth 審査に URL を出す都合で索引に持つ */
   "/privacy": { listed: true, pages: () => one("/privacy", "プライバシーポリシー") },

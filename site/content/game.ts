@@ -24,6 +24,13 @@
 /** ゲームを遊べる島は1つ。章（`chapters.ts`）の「いま」とは切り離す（旅が次の国へ移っても遊べる）。 */
 export const GAME_ISLAND = "balkans";
 
+/**
+ * **島の側の、出す日のスイッチ。** false のあいだ、遊び方の面（`/play`）は `robots: index: false` で、
+ * 索引（sitemap・`/all`・`llms.txt`）に出さない。サーバーの側の関所は Functions の環境の変数 `GAME_OPEN`
+ * （`docs/island-api.md`）。**出す日は2つを同時に倒す**（#1632 Q5）。
+ */
+export const GAME_PUBLIC = false;
+
 /* ---------------------------------------------------------------- 素材 */
 
 export type MaterialId =
