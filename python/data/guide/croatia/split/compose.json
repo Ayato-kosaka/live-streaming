@@ -47,7 +47,7 @@
  },
  "areas": {
   "palace": {
-   "color": "#d9ccf5",
+   "color": "#ffd98a",
    "plan": [
     2,
     2,
@@ -55,7 +55,7 @@
    ]
   },
   "varos": {
-   "color": "#ffc4d2",
+   "color": "#d9ccf5",
    "plan": [
     1,
     2,
@@ -63,7 +63,7 @@
    ]
   },
   "marjan": {
-   "color": "#ffd98a",
+   "color": "#ffc4d2",
    "plan": [
     1,
     1,
