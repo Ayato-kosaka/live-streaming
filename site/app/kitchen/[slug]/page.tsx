@@ -30,12 +30,21 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const r = recipeBySlug(slug);
   if (!r) return {};
-  /* 題と一文は「いつ・どの国の借りたキッチンで」を足す（面の頭の札と同じ事実）。#1199 の第2便 */
+  /* 題と一文は「いつ・どの国の借りたキッチンで」を足す（面の頭の札と同じ事実）。#1199 の第2便。
+     一文が80字に届かない品は、面の札（かかった日数と流れ・作った日のチャット・何品目で何の料理か）から足す（2026-12-08） */
   const c = countryNameBySlug(r.country)?.name ?? "";
+  const flow = flowOf(r);
+  const day = kitchenTalk(r.slug);
   return share({
     key: "kitchen",
     title: fitTitle(`${r.name} — ${c}で作った配信クッキング`, `${r.name} — ${c}で作った料理`, r.name),
-    description: lead(`${ymd(r.date)}、${c}の借りたキッチンで作った${r.name}。`, r.note, "その日の配信のアーカイブと、チャットの声つき。"),
+    description: lead(
+      `${ymd(r.date)}、${c}の借りたキッチンで作った${r.name}。`,
+      r.note,
+      flow.length > 1 ? `${flow.join("→")}の${flow.length}日がかり。` : "",
+      day && day.people > 0 ? `作った日の配信には${day.people}人がいて、コメントは${day.msgs}件。` : "",
+      `スタンプ帳の${recipeNo(r.slug)}品目（${kindLabel(r.kind)}）。`,
+    ),
     path: `/kitchen/${slug}`,
   });
 }
@@ -52,6 +61,16 @@ const STEP: Record<RecipeStream["label"], { art: React.ComponentType<{ size?: nu
 /** 1日に何本も回した日（発酵を見る回・焼く回…）は、その日いちばん先へ進んだ札で呼ぶ。 */
 const RANK: RecipeStream["label"][] = ["配信", "企画会議", "買い出し", "調理", "リベンジ"];
 
+/** 「かかった日数」の下の流れ。日数と同じく1日1つ（本数で並べると「2日」の下に札が4つ出る）。面の札と一文が同じものを読む */
+function flowOf(r: { streams: RecipeStream[] }): RecipeStream["label"][] {
+  const perDay = new Map<string, RecipeStream["label"]>();
+  for (const s of [...r.streams].sort((a, b) => (a.date < b.date ? -1 : 1))) {
+    const was = perDay.get(s.date);
+    if (!was || RANK.indexOf(s.label) > RANK.indexOf(was)) perDay.set(s.date, s.label);
+  }
+  return [...perDay.values()];
+}
+
 export default async function RecipePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const r = recipeBySlug(slug);
@@ -64,12 +83,7 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
   const prev = sorted[i - 1];
   const next = sorted[i + 1];
   const steps = [...r.streams].sort((a, b) => (a.date < b.date ? -1 : 1));
-  /** 「かかった日数」の下の流れ。日数と同じく1日1つ（本数で並べると「2日」の下に札が4つ出る）。 */
-  const perDay = new Map<string, RecipeStream["label"]>();
-  for (const s of steps) {
-    const was = perDay.get(s.date);
-    if (!was || RANK.indexOf(s.label) > RANK.indexOf(was)) perDay.set(s.date, s.label);
-  }
+  const flow = flowOf(r);
   const no = recipeNo(r.slug);
 
   /** 同じ国のキッチンで作ったもの。旅の記憶はだいたい国でつながっている。 */
@@ -125,7 +139,7 @@ export default async function RecipePage({ params }: { params: Promise<{ slug: s
                 note: `${r.date.slice(0, 4)}年`,
               },
               { n: <Flag slug={r.country} size={30} />, label: "借りたキッチン", note: c?.name },
-              { n: recipeDays(r), unit: "日", label: "かかった日数", note: [...perDay.values()].join(" → ") },
+              { n: recipeDays(r), unit: "日", label: "かかった日数", note: flow.join(" → ") },
               { n: kindLabel(r.kind), label: "どんな料理" },
             ]}
           />

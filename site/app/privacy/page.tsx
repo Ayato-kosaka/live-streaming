@@ -10,7 +10,8 @@ import "./privacy.css";
 
 export const metadata: Metadata = share({
   key: "home",
-  title: "プライバシーポリシー",
+  /* 2026-12-08: 題 25字・一文 80字の線（`lib/seoText.ts`）に届くよう、面に在る事実を足した */
+  title: "プライバシーポリシー — 受け取るもの・使いかた・消しかた",
   description: `あやと島が YouTube のログインと${TIP_PLACE}の${TIP_NAME}（投げ銭）で何を受け取り、何に使い、何を保存するか。Stripe と Google に渡るもの、いつまで置いておくか、やめたいとき・消したいときと、お問い合わせ。`,
   path: "/privacy",
 });

@@ -124,7 +124,12 @@ export async function generateMetadata({
     title: `${dayName(day)} ${way} — 北欧ヒッチハイク`,
     /* 一文の無い日がある（`lead?`）。**器の一文に落とさない**——落ちると
        その日の面が、島ぜんぶと同じことを名乗る。日付と道のりから作る */
-    description: lead(`${day.date ? `${ymd(day.date)}、` : ""}北欧ヒッチハイクの${dayName(day)}（${way}）。`, day.lead ?? ""),
+    /* 80字に届かない日は、面の「この日、何が起きたか」（日誌）の頭の文から足す。一文にもう在る文は足さない（2026-12-08） */
+    description: lead(
+      `${day.date ? `${ymd(day.date)}、` : ""}北欧ヒッチハイクの${dayName(day)}（${way}）。`,
+      day.lead ?? "",
+      ...(NORDIC_LOG[day.id]?.body ?? "").split(/(?<=。)/).filter((x) => x && !(day.lead ?? "").includes(x)),
+    ),
     path: dayHref(day),
   });
 }

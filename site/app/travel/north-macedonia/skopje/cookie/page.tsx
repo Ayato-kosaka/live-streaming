@@ -7,6 +7,7 @@ import { travelArticle, travelArticleCrumbs, travelArticleShare, travelCity, tra
 import { ARTICLE as A } from "@/content/travel/north-macedonia/skopje-cookie";
 import PageShell from "@/components/ui/PageShell";
 import { JsonLd, articleLd } from "@/lib/jsonld";
+import { articleLead } from "@/lib/seoText";
 
 import "@/components/travel/article/article.css";
 
@@ -29,7 +30,7 @@ const PATH = travelArticle(COUNTRY, CITY, SLUG).href;
 
 export const metadata: Metadata = travelArticleShare(COUNTRY, CITY, SLUG, {
   title: A.title,
-  description: A.description,
+  description: articleLead(A),
 });
 
 /** 行った日の幅（着いた日から最終日まで。クッキーは滞在中ずっと） */

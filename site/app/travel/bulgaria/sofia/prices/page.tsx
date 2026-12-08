@@ -22,6 +22,7 @@ import { travelArticle, travelArticleCrumbs, travelArticleShare, travelCity, tra
 import { ARTICLE as A } from "@/content/travel/bulgaria/sofia-prices";
 import PageShell from "@/components/ui/PageShell";
 import { JsonLd, articleLd } from "@/lib/jsonld";
+import { articleLead } from "@/lib/seoText";
 
 import "@/components/travel/article/article.css";
 
@@ -46,7 +47,7 @@ const PATH = travelArticle(COUNTRY, CITY, SLUG).href;
 
 export const metadata: Metadata = travelArticleShare(COUNTRY, CITY, SLUG, {
   title: A.title,
-  description: A.description,
+  description: articleLead(A),
 });
 
 /** 行った日。**場面を引いた回のいちばん前の日から、いちばん後の日まで**（ブルガリアはまだ滞在の最中で、

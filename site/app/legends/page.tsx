@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { share } from "@/lib/share";
+import { ym } from "@/lib/seoText";
 import HeroArt from "@/components/ui/HeroArt";
 import Link from "next/link";
 import PageShell, { PageHead } from "@/components/ui/PageShell";
@@ -15,9 +16,10 @@ import { isoDay } from "@/lib/isoDay";
 
 export const metadata: Metadata = share({
   key: "legends",
-  title: "伝説の企画 — 語り継がれている配信",
+  /* 題と一文に、面の頭と同じ数（いくつ・いつからいつまで）を足す（2026-12-08。題 25字・一文 80字の線） */
+  title: `伝説の企画 — 語り継がれている配信の企画${LEGENDS.length}つ`,
   /* 日数は企画の表から（`content/projects.ts`。数の持ち主は企画。M-20） */
-  description: `イランまで${courseOf("iran-walk").days}日間歩いた話、GWエジプト祭り、年越し24時間配信。視聴者さんと一緒に作って、いまも語り継がれている配信の企画たち。`,
+  description: `イランまで${courseOf("iran-walk").days}日間歩いた話、GWエジプト祭り、年越し24時間配信。視聴者さんと一緒に作って、いまも語り継がれている配信の企画たち。${ym(LEGENDS.map((l) => l.date).sort()[0])}から${ym(LEGENDS.map((l) => l.date).sort().at(-1)!)}までの${LEGENDS.length}つ、どれも週のはじめの企画会議から始まった。`,
   path: "/legends",
 });
 

@@ -1,5 +1,4 @@
 import { APPS, PAST_APPS } from "@/content/apps";
-import { COUNTRIES } from "@/content/countries";
 import { guidebookOf } from "@/content/guidebook";
 import { LEGENDS } from "@/content/legends";
 import { bookOf } from "@/content/legends/index";
@@ -7,7 +6,8 @@ import { PROJECTS } from "@/content/projects";
 import { RECIPES } from "@/content/recipes";
 import { LINKS, SITE } from "@/content/site";
 import { STREAM_TYPES } from "@/content/streamTypes";
-import { TRAVEL, publicArticles, publicCities } from "@/content/travel";
+import { TRAVEL, TRAVEL_PLACES, publicArticles, publicCities } from "@/content/travel";
+import { entryOf } from "@/content/travel/entry";
 import { abs } from "@/lib/jsonld";
 
 /**
@@ -23,6 +23,9 @@ import { abs } from "@/lib/jsonld";
  *   （手で書いた一覧は、書いた日から古くなる。`docs/island-standards.md` 8章）
  * - 一行の説明は、面に見えている一文（`summary` `note` `lead` `description`）。ここで言い換えない
  * - 公開前の面（`draft`）は載せない（sitemap と同じ `publicCities` `publicArticles`。下書きの企画は `PROJECTS` に入らない）
+ * - 国の面は sitemap と同じ名簿（`TRAVEL_PLACES`）から。前は `COUNTRIES`（歩き終わった国）だけを読んでいて、いま歩いている国
+ *   （`GUIDE_ONLY`）の面が sitemap に在るのに載っていなかった。入口の面（記事だけの街。ADR 0045）も、記事の行とは別に1行ずつ載せる
+ *   （2026-12-08。前は「記事の行から辿れる」として載せず、sitemap に在る8面が抜けていた）
  * - 数（何本・何カ国）は書かない。読んだ日によって変わる数は、面のほうが持つ
  */
 export const dynamic = "force-static";
@@ -32,10 +35,14 @@ const line = (name: string, path: string, note?: string) =>
 
 export function GET() {
   const youtube = LINKS.find((l) => l.id === "youtube")?.href;
-  /* 街の案内（ガイドブック）は、ガイドを書いた街だけ。入口の面（`entry`）の街は、記事の行から辿れる（ADR 0045） */
+  /* 街の案内（ガイドブック）は、ガイドを書いた街だけ。入口の面（`entry`）の街は、面に並んでいる記事の題を一行の説明に（ADR 0045） */
   const guides = publicCities().filter((c) => !c.entry).map((c) => {
     const g = guidebookOf(c.country, c.slug);
     return line(g?.title ?? c.name, c.href, g?.description);
+  });
+  const entries = publicCities().filter((c) => c.entry).map((c) => {
+    const e = entryOf(c.country, c.slug);
+    return line(`${e.city.name}（${e.countryName}）の旅の記事`, c.href, e.articles.map((a) => a.title).join("・"));
   });
   const articles = publicArticles().map((a) => {
     const city = publicCities(a.country).find((c) => c.slug === a.city);
@@ -59,12 +66,14 @@ export function GET() {
     "その街で見たいもの・食べたいもの・買いたいもの、基本情報（行き方・お金・治安）、地区ごとの地図。",
     "",
     ...guides,
+    ...entries,
     ...articles,
     "",
     "## 歩いた国（旅の記録）",
     "",
     line("歩いた国の地図", TRAVEL, "2024年9月に日本を出てから歩いた国と、その線"),
-    ...[...COUNTRIES].sort((a, b) => a.order - b.order).map((c) => line(c.name, `${TRAVEL}/${c.slug}`, c.summary)),
+    /* 歩き終わった国（`country` を持つ）は面の一言。いま歩いている国の一言は国の表に無い（面が滞在の表から組む）ので付けない */
+    ...TRAVEL_PLACES.map((p) => line(p.name, p.href, p.country?.summary)),
     "",
     "## 配信で作った料理",
     "",
