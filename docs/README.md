@@ -57,7 +57,6 @@
 | `docs/card-import.md` | 仕様 | 写真のまとめ取り込み（Takeout・毎週の共有リンク）と、共有リンクで来たショートの素材の置き場 | 有効 |
 | `docs/island-here.md` | 仕様 | いま島にいる人を島に出す | 有効 |
 | `docs/island-character.md` | 仕様 | キャラクターの絵と呼び名の置き場 | 有効 |
-| `docs/island-game.md` | 仕様 | 島のくらし（ゲーム）の決まり。数は `site/content/game.ts` が正 | 有効 |
 | `docs/guide-design.md` | 仕様 | 街のガイドの面のかたち | 有効 |
 | `docs/guide-copy.md` | 仕様 | 街のガイドの言葉の型 | 有効 |
 | `docs/guide-blog.md` | 仕様 | 「行った」の箱の書きかた | 有効 |
