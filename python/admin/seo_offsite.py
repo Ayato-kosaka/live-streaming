@@ -7,7 +7,7 @@ YouTube Data API（読むだけ）で説明欄を読む。**動画は1本も変�
     ARGS={"max_pages": 0}      # 0 = /travel/ の面ぜんぶ
 
 公開のログに出すのは、動画ID・面の道・当たりか・島のドメインを含む URL の字だけ。説明欄の本文は出さない。
-出力は `OFFSITE_JSON {…}` の1行（面 → 動画、動画 → 説明欄が指している島の道）と、
+出力は `PAGE 面 動画,…` と `VID 動画 島の道,…` の行（面 → 動画、動画 → 説明欄が指している島の道）と、
 チャンネルの説明・直近の動画の説明が島のどこを指しているか。
 """
 
@@ -70,8 +70,12 @@ def main() -> None:
         print("説明欄が読めない:", why)
         sys.exit(2)
     vids = {v: island_paths(d) for v, d in descs.items()}
-    print("OFFSITE_JSON " + json.dumps({"sitemap": len(sm), "travel": len(paths), "pages": pages, "vids": vids,
-                                       "unread": [v for v in allv if v not in descs]}, ensure_ascii=False, separators=(",", ":")))
+    # **波括弧を出さない。** ARGS が `{}` のとき、Actions のログは `{` と `}` を伏せ字にする（JSON が壊れる）
+    print("OFFSITE_META", len(sm), len(paths), len(pages), len(vids), "unread=" + ",".join(v for v in allv if v not in descs))
+    for p, vs in pages.items():
+        print("PAGE", p, ",".join(vs))
+    for v, ps in vids.items():
+        print("VID", v, ",".join(ps) or "-")
     # チャンネルの説明と、直近の動画（新しい動画の説明欄のひな形が、いま島のどこを指しているか）
     ch = api(f"channels?part=snippet,contentDetails&id={CHANNEL}&fields=items(snippet/description,contentDetails/relatedPlaylists/uploads)")
     it = (ch.get("items") or [{}])[0]
@@ -82,7 +86,8 @@ def main() -> None:
         ids = [(x["contentDetails"]["videoId"], x["contentDetails"].get("videoPublishedAt", "")[:10]) for x in pl.get("items", [])]
         d2, _ = S.yt_api([i for i, _ in ids])
         rows = [[i, day, island_paths((d2 or {}).get(i, ""))] for i, day in ids if d2 and i in d2]
-        print("RECENT_JSON " + json.dumps(rows, ensure_ascii=False, separators=(",", ":")))
+        for r in rows:
+            print("RECENT", r[0], r[1], ",".join(r[2]) or "-")
 
 
 if __name__ == "__main__":
