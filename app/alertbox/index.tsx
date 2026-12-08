@@ -259,6 +259,13 @@ export default function AlertBox() {
     /** 試し表示で、その名前の人が動画（URL）・絵文字を持っていることにする */
     video?: string;
     emoji?: string;
+    /** 試し表示で、その名前の人がこの絵（URL）を持っていることにする（キャラの絵の上の重なりを撮るため） */
+    char?: string;
+    /**
+     * 試し表示で、その人が料理を持っていることにする（`料理,x,y,s`。例 `biryani,0.72,0.58,0.32`。決定の記録 0049）。
+     * 幅の外・絵の無い料理は、本番と同じく `heldOf` が落とす
+     */
+    held?: string;
     /** 試し表示の投げ銭の出どころ（`island`・`youtube`。無ければ Doneru）。額の後ろの字の分かれを撮るため（`previewTip`） */
     from?: string;
     /** 試し表示の島の応援で、応援した人が選んだことにする配信エフェクトの id（`site/content/tip.ts`）。島の応援のときだけ運ぶ */
@@ -504,19 +511,22 @@ export default function AlertBox() {
       if (preview !== "alert") return;
       const amount = Math.max(0, Math.round(numParam(params.amount, 500)));
       const nickname = typeof params.name === "string" && params.name ? params.name : "おためし";
-      /* `video`（動画の URL）・`emoji` を渡すと、その名前の人が名簿に1人だけいることにする。
-         動画の人・絵文字の花火と雨の人の並び方を、外へ繋がずに撮るため */
+      /* `video`（動画の URL）・`emoji`・`char`（絵の URL）を渡すと、その名前の人が名簿に1人だけいることにする。
+         動画の人・絵文字の花火と雨の人・料理を持った人（`held`）の並び方を、外へ繋がずに撮るため */
       const pv = (v: unknown) => (typeof v === "string" && v ? v : null);
-      if (pv(params.video) || pv(params.emoji)) {
+      if (pv(params.video) || pv(params.emoji) || pv(params.char)) {
+        const char = pv(params.char);
+        const [dish, x, y, s] = (pv(params.held) ?? "").split(",");
         const v = toViewers([
           {
             id: "preview",
             emoji: pv(params.emoji) ?? "",
             channelName: nickname,
             aliases: [],
-            plain: null,
+            plain: char ? { full: char, sizes: {}, w: null, h: null } : null,
             scene: null,
             videoUrl: pv(params.video),
+            held: dish ? { dish, x: Number(x), y: Number(y), s: Number(s) } : null,
           },
         ]);
         normViewersRef.current = v;
