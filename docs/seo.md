@@ -99,9 +99,8 @@
 | 2026-12-08 | **技術の穴・第1便**（本番228面を JS なしで読んだ表から6つ）: 街のガイドの「〈街〉の記事」を**記事の名簿から**組む（`content/travel/articles.ts` の `cityArticles`。ソフィア・ブカレスト・シワの記事6本に親の街の面からのリンクが無かった）・国の面と北欧の面の写真に被写体の alt・`Article.image` を省けなくした（写真の無い面は貼られたときの顔と同じ1枚）・歩いている国（`/travel/romania` `/travel/serbia`）と北欧の日の `<lastmod>`・`dateModified`（`lib/lastmod.ts` の `walking` `nordicDay`）・`/nordic/review` に `X-Robots-Tag: noindex` | `--expect prod` の `article-unlinked=0` `img-photo-blank=0` `article-no-image=0` `html-max<=1992294`（Google が読む 2MiB の手前）・`img-main-blank<=29`・`tools-noindex=all` |
 
 | 2026-12-08 | **配信アーカイブの説明欄に島へのリンクを、毎晩ひとりでに**（ADR 0048・0049・M-35。#1641）。頭に 📍 その日にいた街のガイドか国の面（北欧旅のあいだは北欧旅の面）、末尾に 📝 その動画を貼っている記事（最大2本）と 🏝 島のトップ。PRISM のひな形の「北欧旅ナウ」・古い家・`#PRISMLiveStudio` は消す。測った日の説明欄が島を指していたのは 737本中26本 | 週の表の「外からのリンク」・`yt-desc-down` の issue・`python/yt_desc_selftest.py` |
+| 2026-12-08 | **Bing Webmaster Tools に入った**（あやとが「無料ならやって」#1641。EC2 の Chrome で Google でログイン → あやとがスマホで承認 → Search Console から `ayato-arigato.com` を取り込んで確認済み。sitemap を出し、同じ日に Success・228 URL。Search Console のほかの設定は変えていない）。URL は前から IndexNow で届いている。増えたのは、Bing の側の検索の数と AI の回答に出た数（AI Performance）が読めること | Bing Webmaster Tools の画面（2週ほどで数が出る）。週の表にはまだ入れていない |
 
-**入れていないもの**: Bing Webmaster Tools（入るには、あやとの Google アカウントの情報を bing.com に渡す同意と、
-新しい Bing の利用者の作成が要る。#1262 で止めた）。IndexNow で URL は Bing に届く。順位や語の数を Bing の側で見たくなったら、そのとき入る。
 
 ---
 
