@@ -266,7 +266,7 @@ if miss: raise SystemExit("材料の名前が合いません: %s" % miss[:5])
 
 ## 5. トップページに出す期間を切り替える
 
-滞在の表（`site/content/stays.ts`）の行の `guide` が1本の出どころ（#1275）。
+滞在の表（`site/content/stays.ts`）の行の `guides`（街ごとに1本）が出どころ（#1275）。
 **島の札（`guidePlace`）も、トップページの「いま」の板も、ここから引く**（`components/isle/spec.ts` の `guidesOf`）。
 国の名前を紙のほうへ書き写すと、国を越えた日に**紙だけが前の国を指す。**
 
@@ -276,18 +276,22 @@ if miss: raise SystemExit("材料の名前が合いません: %s" % miss[:5])
   cities: ["ソフィア"],
   from: "2026-11-12",
   to: "2026-11-20",
-  guide: { name: "ブルガリア・ソフィア", href: "/travel/bulgaria/sofia", lead: "…", icon: "church" },
+  guides: [{ name: "ブルガリア・ソフィア", city: "sofia", lead: "…", icon: "church" }], // 道は書かない（city と国から組まれる）
 },
 ```
 
-**いつ出すかは `guide` に書かない。** 出るのは**その滞在のあいだだけ**で、
+**1つの国で街を移るときは、行を割らず `guides` に案内を足す**（滞在は国ごと。M-13）。各案内の `from` が、その滞在の中でその案内に
+替わる日（無ければ滞在の `from`）。下書きの街（`cities.ts` の `draft`）の案内は読み込んだときに落ちる。
+**期間は案内の `from` 以外は書かない**——終わりは、つぎの案内の `from` の前日と滞在の終わりから導く。
+
+**いつ出すかは `guides` に書かない。** 出るのは**その滞在のあいだだけ**で、
 その行の `from`（着いた日）から、つぎの行の `from` の前の日まで（`to` が入っていれば、その早いほう）。
 つぎの行がまだ無ければ、開いたまま。章は行の期間で決まる（`site/content/stayChapters.ts`）。
 
 - **国を移った日に直すのは、この表だけ。** いまの行の `to` に出た日を入れ、つぎの国の行を足す
-  （面が在れば `guide` も）。記録（`countries.ts`）をまだ書かない国は、行に `name` を持たせる。
+  （面が在れば `guides` も）。記録（`countries.ts`）をまだ書かない国は、行に `name` を持たせる。
   1行足すだけで歩いた国の数・章の国・案内が動くことは `site/selftest/stays_table_selftest.mjs` が見る
-- 面（`site/app/travel/<国>/`）が在るのに `guide` が無ければ
+- 面（`site/app/travel/<国>/`）が在るのに `guides` が無ければ
   `site/selftest/islechapter_selftest.mjs` が落ちる
 - **居る国に案内の面が無ければ、何も出ない。** 前の国へは戻さない
   （もう居ない国の歩きかたを「いま」に出さない）

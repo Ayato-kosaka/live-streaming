@@ -106,9 +106,9 @@
 400	travel/serbia/belgrade	908字	131KB	travel/serbia/belgrade
 700	travel/serbia/belgrade	616字	76KB	travel/serbia/belgrade
 900	travel/serbia/belgrade	531字	65KB	travel/serbia/belgrade
-400	travel/croatia/dubrovnik	891字	132KB	travel/croatia/dubrovnik
-700	travel/croatia/dubrovnik	553字	69KB	travel/croatia/dubrovnik
-900	travel/croatia/dubrovnik	541字	65KB	travel/croatia/dubrovnik
+400	travel/croatia/dubrovnik	914字	137KB	travel/croatia/dubrovnik
+700	travel/croatia/dubrovnik	569字	72KB	travel/croatia/dubrovnik
+900	travel/croatia/dubrovnik	548字	67KB	travel/croatia/dubrovnik
 400	travel/albania/tirana	862字	126KB	travel/albania/tirana
 700	travel/albania/tirana	584字	75KB	travel/albania/tirana
 900	travel/albania/tirana	539字	66KB	travel/albania/tirana

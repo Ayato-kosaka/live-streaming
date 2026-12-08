@@ -37,3 +37,48 @@ export function guideOn<T extends GuideSpan>(items: readonly T[], on: Date): T |
   const day = guideDay(on);
   return items.find((g) => g.from <= day && (!g.to || day <= g.to)) ?? null;
 }
+
+/**
+ * 1つの滞在が持つ案内を、**滞在の期間を案内の `from` で切って**、当たる期間を付ける。
+ *
+ * 滞在は国ごと（`docs/spec/model.md` M-13）なので、1つの国で街を移っても行は割らない。
+ * 案内の `from` が、その案内に替わる日（無ければ滞在の `from`）。前の案内は、つぎの案内の `from` の前日まで。
+ * 滞在が閉じていれば（`to`）、最後の案内もそこまで。**案内の `from` より前に滞在が終わっていれば、その案内は無い**
+ * （当たらない日の無い案内を作らない）。
+ *
+ * @param span 滞在の期間（`spec.ts` の `staysOf` が表から導く）
+ * @param guides 滞在の `guides`。`from` の順
+ */
+export function cutGuides<G extends { from?: string }>(
+  span: GuideSpan,
+  guides: readonly G[],
+): (Omit<G, "from"> & GuideSpan)[] {
+  const before = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) - 86400_000).toISOString().slice(0, 10);
+  return guides.flatMap((g, i) => {
+    const from = g.from && g.from > span.from ? g.from : span.from;
+    const nextFrom = guides[i + 1] ? (guides[i + 1].from ?? span.from) : "";
+    const to = [span.to ?? "", nextFrom ? before(nextFrom) : ""].filter(Boolean).sort()[0];
+    return to && to < from ? [] : [{ ...g, from, ...(to ? { to } : {}) }];
+  });
+}
+
+/**
+ * 表紙の札（滞在1行）に付ける案内。**その滞在のものだけ**（同じ国・同じ着いた日）。前の国の案内を、つぎの国の札に付けない。
+ *
+ * - ［いまここ］（`here`）: 今日までに終わった案内は出さない
+ * - ［つぎ］（`next`）: **日付に関係なく全部**。着く日の正午で1本選ぶと、あとから始まる街が札に付かなかった
+ *
+ * 並びは始まる日の順。
+ */
+export function guidesForStay<T extends GuideSpan & { country: string; stay: string }>(
+  guides: readonly T[],
+  stay: { country: string; from: string },
+  role: "here" | "next",
+  on: Date,
+): T[] {
+  const day = guideDay(on);
+  return guides
+    .filter((g) => g.country === stay.country && g.stay === stay.from)
+    .filter((g) => role === "next" || !g.to || g.to >= day)
+    .sort((a, b) => a.from.localeCompare(b.from));
+}

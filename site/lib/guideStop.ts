@@ -23,16 +23,16 @@
 import type { Stay } from "@/content/stays";
 import type { TravelCity } from "@/content/travel";
 
-/** 街のガイドのある滞在1つ。**滞在の始まる日の順**に並ぶ */
+/** 街のガイド1本。**案内の始まる日の順**に並ぶ（1つの滞在が街を移れば、同じ滞在から2本以上出る） */
 export type GuideStop = {
   /** 街のガイドの道（`content/travel.ts` の `TRAVEL_CITIES`） */
   href: string;
   /** 街の名前（ガイドの h1 と同じ字） */
   name: string;
   /**
-   * 滞在の終わる日（`YYYY-MM-DD`。この日までは居る）。**まだ決まっていなければ無い。**
+   * 案内が受け持つ最後の日（`YYYY-MM-DD`。この日までは居る）。**まだ決まっていなければ無い。**
    *
-   * 滞在の行の出た日（`to`）。空のあいだ（いまここ）は無い。
+   * 滞在の行の出た日（`to`）か、同じ滞在のつぎの案内の `from` の前日の早いほう。空のあいだ（いまここ）は無い。
    */
   until?: string;
 };
@@ -40,20 +40,28 @@ export type GuideStop = {
 /**
  * 滞在の表から、足もとに出せる街のガイドを組む。
  *
- * 街を手で書かない——滞在の案内の面（`guide.href`）が街のガイドの道と同じ滞在だけを、着いた日の順に並べる
+ * 街を手で書かない——滞在の案内の面（`guides[].href`）が街のガイドの道と同じ案内だけを、始まる日の順に並べる
  * （国の案内しか持たない滞在は入らない。北マケドニアは国の面 `/travel/north-macedonia`）。
- * 終わる日は滞在の出た日（`to`）。**公開前の印（`draft`）の付いた街も入れる**（`components/ui/PageShell.tsx` の注）。
+ * 終わる日は滞在の出た日（`to`）と、つぎの案内の前日の早いほう。**公開前の印（`draft`）の付いた街も入れる**（`components/ui/PageShell.tsx` の注）。
  */
 export function guideStops(
-  stays: readonly Pick<Stay, "from" | "to" | "guide">[],
+  stays: readonly Pick<Stay, "from" | "to" | "guides">[],
   cities: Pick<TravelCity, "href" | "name">[],
 ): GuideStop[] {
-  return [...stays]
-    .sort((a, b) => a.from.localeCompare(b.from))
-    .flatMap((s) => {
-      const city = cities.find((c) => c.href === s.guide?.href);
-      return city ? [{ href: city.href, name: city.name, ...(s.to ? { until: s.to } : {}) }] : [];
-    });
+  const dayBefore = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) - 86400_000).toISOString().slice(0, 10);
+  return stays
+    .flatMap((s) =>
+      (s.guides ?? []).flatMap((g, i, all) => {
+        const city = cities.find((c) => c.href === g.href);
+        if (!city) return [];
+        const start = g.from ?? s.from;
+        const next = all[i + 1];
+        const until = [s.to, next ? dayBefore(next.from ?? s.from) : ""].filter(Boolean).sort()[0];
+        return [{ start, stop: { href: city.href, name: city.name, ...(until ? { until } : {}) } }];
+      }),
+    )
+    .sort((a, b) => a.start.localeCompare(b.start))
+    .map((x) => x.stop);
 }
 
 /**

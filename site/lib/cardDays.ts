@@ -45,12 +45,19 @@ const byDay = (() => {
 
 /**
  * 滞在の札の行き先。案内の面が街のガイドならそこ（ソフィア・ブカレスト）、それ以外は国の面。
- * **字で街を当てない**（M-6）——滞在の案内の街の鍵（`guide.city`）と国の slug で、街の名簿から引く。
+ * **字で街を当てない**（M-6）——滞在の案内の街の鍵（`guides[].city`）と国の slug で、街の名簿から引く。
  * 前は案内の面の道（`guide.href`）と街の面の道を字で突き合わせていた（#1279）。
+ *
+ * 案内が2本以上ある滞在（街を移る国）は、**滞在の初日から当たる案内**（`from` を持たない1本目）の街。
+ * 無ければ国の面（日ごとに替わる行き先は、表紙の「これから」が持つ）
  */
-const stayHref = (s: (typeof STAYS)[number]): string | undefined =>
-  (s.guide?.city ? TRAVEL_CITIES.find((c) => c.country === s.country && c.slug === s.guide!.city)?.href : undefined) ??
-  travelPlace(s.country)?.href;
+const stayHref = (s: (typeof STAYS)[number]): string | undefined => {
+  const g = s.guides?.find((x) => !x.from || x.from === s.from);
+  return (
+    (g?.city ? TRAVEL_CITIES.find((c) => c.country === s.country && c.slug === g.city)?.href : undefined) ??
+    travelPlace(s.country)?.href
+  );
+};
 
 const stays: StaySpan[] = STAYS.flatMap((s) => {
   const href = stayHref(s);

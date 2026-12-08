@@ -3,12 +3,13 @@
   "何か": "ドゥブロヴニクを「ガイドブック型の街の面」（/travel/croatia/dubrovnik）にするための材料。行く前の街（facts は無い）。焼くのは python/guidebook_bake.py",
   "見張り": "python3 python/guide_book_check.py croatia/dubrovnik（出どころの無い事実・座標の無い店・枠の外の座標）。マイマップの CSV も同じ道具が書く（--mymaps）",
   "出どころ": "事実を持つ欄には src（https と見た日）。座標は OpenStreetMap（Nominatim）。値段と「いまも」は2024年以降の出どころ。確かめきれないものは unknown へ",
-  "行った": "まだ行っていない（クロアチアへ移る日は未定）。went は全部 false。行ったあとは配信の facts に結ぶ（スコピエの形）",
+  "行った": "まだ行っていない。旅程は2026年12月19日にスプリトからバス（FlixBus）で着き、26日の朝まで滞在（予約済み。#1618）。went は全部 false。行ったあとは配信の facts に結ぶ（スコピエの形）",
   "円": "クロアチアは2023年からユーロ。円は 1ユーロ＝173.61円（2026年12月3日の欧州中央銀行の参照レート）で直し、10円で丸めた",
   "地図": "多角形（range.polygon）は、その地区に入っている目印の座標を囲んで外へ広げた、おおよその範囲。区の境ではない",
   "rank": "見たいものの rank は、初めての人に向けた見どころの大きさ（1 が定番）",
   "選んだ問い": "どんな街の問いは、日本語の頁がドゥブロヴニクを語る「アドリア海の真珠」と1991年の砲撃（日本語版 Wikipedia）、近年の観光の目玉の『ゲーム・オブ・スローンズ』（Wikivoyage）の3つ。前の街の問いを写していない（about.why_src）",
   "キャッチ": "あやとの好み（型3『◯◯』と称えられた街。「東欧のパリ」は良い・「小パリ」はダサい）に従って、日本語版 Wikipedia の「アドリア海の真珠とも謳われる」から型3を当てた。手本は「『ドナウの真珠』と称えられる歴史都市ブダペスト」",
+  "冬": "2026年12月7日に、12月19〜26日の滞在に向けて足した。城壁・ロープウェイ・ロクルム・博物館・修道院・店の冬の営業と、25・26日の祝日の店は、公式サイト（2026年）で確かめたものだけを事実にし、確かめきれないものは unknown に理由つきで残した。店は、いまの献立が公式に在るドゥンド・マロイェ（2026年9月10日の値段）とダルマチノ（2026年5月）を足し、冬に閉まっている店は店の字に書いた",
   "店": "店に結んだのは、2024年以降の献立・店の一覧に載っている品だけ。食べる店はジャルディーノ（2024年8月）・エデン（2025年）・タヴェルナ・アルカ（2026年）・ロカンダ・ペスカリヤ（2026年4月）・グラツカ・カヴァナ・アルセナルとドゥブラフカ1836（2026年秋の第103・56版）。買う店は観光局のお土産屋の一覧（2026年）のクラシュ・グリゴラ・バチャン。ほかの店の献立（2024〜2026年）は、街のどの店かを確かめきれなかったので結ばなかった（unknown）"
  },
  "city": {
@@ -24,7 +25,7 @@
     {
      "name": "Wikipedia（日本語）「ドゥブロヴニク」",
      "url": "https://ja.wikipedia.org/wiki/%E3%83%89%E3%82%A5%E3%83%96%E3%83%AD%E3%83%B4%E3%83%8B%E3%82%AF",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ]
   }
@@ -35,7 +36,7 @@
    {
     "name": "欧州中央銀行（ユーロの参照レート。2026年12月3日）",
     "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
-    "seen": "2026-12-04"
+    "seen": "2026-12-07"
    }
   ],
   "unit": "ユーロ",
@@ -52,12 +53,12 @@
      {
       "name": "Wikipedia（日本語）「ドゥブロヴニク」",
       "url": "https://ja.wikipedia.org/wiki/%E3%83%89%E3%82%A5%E3%83%96%E3%83%AD%E3%83%B4%E3%83%8B%E3%82%AF",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      },
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -68,12 +69,12 @@
      {
       "name": "Wikipedia「Walls of Dubrovnik」",
       "url": "https://en.wikipedia.org/wiki/Walls_of_Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      },
      {
       "name": "Wikipedia（日本語）「ドゥブロヴニク」",
       "url": "https://ja.wikipedia.org/wiki/%E3%83%89%E3%82%A5%E3%83%96%E3%83%AD%E3%83%B4%E3%83%8B%E3%82%AF",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -84,7 +85,7 @@
      {
       "name": "Wikipedia「Walls of Dubrovnik」",
       "url": "https://en.wikipedia.org/wiki/Walls_of_Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    }
@@ -120,12 +121,12 @@
      {
       "name": "Wikipedia（日本語）「ドゥブロヴニク」",
       "url": "https://ja.wikipedia.org/wiki/%E3%83%89%E3%82%A5%E3%83%96%E3%83%AD%E3%83%B4%E3%83%8B%E3%82%AF",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      },
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -137,12 +138,12 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      },
      {
       "name": "Wikipedia「Trsteno Arboretum」",
       "url": "https://en.wikipedia.org/wiki/Trsteno_Arboretum",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -154,12 +155,12 @@
      {
       "name": "Wikipedia（日本語）「ドゥブロヴニク」",
       "url": "https://ja.wikipedia.org/wiki/%E3%83%89%E3%82%A5%E3%83%96%E3%83%AD%E3%83%B4%E3%83%8B%E3%82%AF",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      },
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    }
@@ -168,13 +169,13 @@
    {
     "name": "Wikipedia（日本語）「ドゥブロヴニク」",
     "url": "https://ja.wikipedia.org/wiki/%E3%83%89%E3%82%A5%E3%83%96%E3%83%AD%E3%83%B4%E3%83%8B%E3%82%AF",
-    "seen": "2026-12-04",
+    "seen": "2026-12-07",
     "words": "「アドリア海の真珠」・海洋共和国・1991年の砲撃と7か月の包囲"
    },
    {
     "name": "Wikivoyage「Dubrovnik」",
     "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-    "seen": "2026-12-04",
+    "seen": "2026-12-07",
     "words": "Pearl of the Adriatic・Game of Thrones・砲弾の跡"
    }
   ],
@@ -189,7 +190,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -199,12 +200,12 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       },
       {
        "name": "Wikipedia「Lovrijenac」",
        "url": "https://en.wikipedia.org/wiki/Lovrijenac",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -215,7 +216,7 @@
       {
        "name": "OpenStreetMap「Vrata od Pila」",
        "url": "https://www.openstreetmap.org/way/668283215",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -243,12 +244,12 @@
       {
        "name": "OpenStreetMap「Vrata od Pila」",
        "url": "https://www.openstreetmap.org/way/668283215",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       },
       {
        "name": "OpenStreetMap「Lovrijenac」",
        "url": "https://www.openstreetmap.org/way/165354386",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -262,7 +263,7 @@
        {
         "name": "OpenStreetMap「Vrata od Pila」",
         "url": "https://www.openstreetmap.org/way/668283215",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -275,7 +276,7 @@
        {
         "name": "OpenStreetMap「Lovrijenac」",
         "url": "https://www.openstreetmap.org/way/165354386",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -285,7 +286,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04",
+      "seen": "2026-12-07",
       "words": "Pile Gate・the western (Pile) entrance（目印＋周辺。docs/guide-copy.md 5章の2）"
      }
     ]
@@ -300,7 +301,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -310,12 +311,12 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       },
       {
        "name": "Wikipedia「Sponza Palace」",
        "url": "https://en.wikipedia.org/wiki/Sponza_Palace",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -326,7 +327,7 @@
       {
        "name": "OpenStreetMap「Stradun」",
        "url": "https://www.openstreetmap.org/way/935856636",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -354,12 +355,12 @@
       {
        "name": "OpenStreetMap「Stradun」",
        "url": "https://www.openstreetmap.org/way/935856636",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       },
       {
        "name": "OpenStreetMap「Knežev dvor」",
        "url": "https://www.openstreetmap.org/relation/5861269",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -373,7 +374,7 @@
        {
         "name": "OpenStreetMap「Palača Sponza」",
         "url": "https://www.openstreetmap.org/relation/2301265",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -386,7 +387,7 @@
        {
         "name": "OpenStreetMap「Knežev dvor」",
         "url": "https://www.openstreetmap.org/relation/5861269",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -396,7 +397,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04",
+      "seen": "2026-12-07",
       "words": "Placa Stradun（旧市街を東西に貫く大通り。目印＋周辺）"
      }
     ]
@@ -411,7 +412,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -421,7 +422,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -432,7 +433,7 @@
       {
        "name": "OpenStreetMap「Porporela」",
        "url": "https://www.openstreetmap.org/node/8618003627",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -460,12 +461,12 @@
       {
        "name": "OpenStreetMap「Porporela」",
        "url": "https://www.openstreetmap.org/node/8618003627",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       },
       {
        "name": "OpenStreetMap「Banje」",
        "url": "https://www.openstreetmap.org/way/171254027",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -479,7 +480,7 @@
        {
         "name": "OpenStreetMap「Porporela」",
         "url": "https://www.openstreetmap.org/node/8618003627",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -492,7 +493,7 @@
        {
         "name": "OpenStreetMap「Banje」",
         "url": "https://www.openstreetmap.org/way/171254027",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -502,7 +503,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04",
+      "seen": "2026-12-07",
       "words": "Old Port（旧市街の東の港。目印＋周辺）"
      }
     ]
@@ -523,12 +524,12 @@
        {
         "name": "Wikipedia「Walls of Dubrovnik」",
         "url": "https://en.wikipedia.org/wiki/Walls_of_Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        },
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -540,7 +541,7 @@
        {
         "name": "Wikipedia「Walls of Dubrovnik」",
         "url": "https://en.wikipedia.org/wiki/Walls_of_Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -550,12 +551,12 @@
        {
         "name": "Wikipedia「Walls of Dubrovnik」",
         "url": "https://en.wikipedia.org/wiki/Walls_of_Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        },
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -565,7 +566,7 @@
        {
         "name": "Wikipedia「Walls of Dubrovnik」",
         "url": "https://en.wikipedia.org/wiki/Walls_of_Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -577,7 +578,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -587,7 +588,7 @@
        {
         "name": "City walls Dubrovnik（ドゥブロヴニクの城壁の公式サイト。2026年の頁）",
         "url": "https://www.citywallsdubrovnik.hr",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -599,7 +600,22 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
+       }
+      ]
+     },
+     {
+      "text": "冬は11月1日から3月31日。10時から15時とされる（Wikivoyage）。12月25日のクリスマスは休み（公式）。終わりの時刻が最後の入場の時刻。",
+      "src": [
+       {
+        "name": "Wikivoyage「Dubrovnik」",
+        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
+        "seen": "2026-12-07"
+       },
+       {
+        "name": "City walls Dubrovnik 公式サイトのよくある質問",
+        "url": "https://citywallsdubrovnik.hr/faq/?lang=en",
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -611,19 +627,29 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
     ],
     "tips": [
      {
+      "text": "城壁の切符で、ロヴリイェナツ要塞とラグーザ共和国の貨幣の展示にも入れる。西の外壁は12月・1月・2月は閉まっている。",
+      "src": [
+       {
+        "name": "城壁の公式チケット店（Društvo prijatelja dubrovačke starine）の城壁の頁",
+        "url": "https://shop.citywallsdubrovnik.hr/en/webshop?location=7f0be387-d451-4417-9525-ac70d54fd2f9",
+        "seen": "2026-12-07"
+       }
+      ]
+     },
+     {
       "text": "急な階段が多い。城壁の低い所では、手すりの壁が膝ほどの高さしかない。高い所が苦手な人は気をつける。",
       "src": [
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -634,17 +660,27 @@
     {
      "name": "Wikipedia「Walls of Dubrovnik」",
      "url": "https://en.wikipedia.org/wiki/Walls_of_Dubrovnik",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     },
     {
      "name": "Wikivoyage「Dubrovnik」",
      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     },
     {
      "name": "City walls Dubrovnik（ドゥブロヴニクの城壁の公式サイト。2026年の頁）",
      "url": "https://www.citywallsdubrovnik.hr",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "City walls Dubrovnik 公式サイトのよくある質問",
+     "url": "https://citywallsdubrovnik.hr/faq/?lang=en",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "城壁の公式チケット店（Društvo prijatelja dubrovačke starine）の城壁の頁",
+     "url": "https://shop.citywallsdubrovnik.hr/en/webshop?location=7f0be387-d451-4417-9525-ac70d54fd2f9",
+     "seen": "2026-12-07"
     }
    ],
    "went": false,
@@ -673,7 +709,7 @@
        {
         "name": "Wikipedia「Srđ」",
         "url": "https://en.wikipedia.org/wiki/Sr%C4%91",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -685,7 +721,7 @@
        {
         "name": "Wikipedia「Srđ」",
         "url": "https://en.wikipedia.org/wiki/Sr%C4%91",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -695,7 +731,7 @@
        {
         "name": "Wikipedia「Srđ」",
         "url": "https://en.wikipedia.org/wiki/Sr%C4%91",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -707,7 +743,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -717,43 +753,48 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
     ],
     "time": [
      {
-      "text": "ロープウェイは毎日9時から24時。",
+      "text": "公式の時刻表で、ロープウェイは1月から3月と12月が運休。11月は9時から17時、4月は9時から21時、夏は9時から24時。",
       "src": [
        {
-        "name": "Wikivoyage「Dubrovnik」",
-        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "name": "Dubrovnik Cable Car の時刻表と値段（公式サイトの頁。値段は2026年9月10日の基準）",
+        "url": "https://www.dubrovnikcablecar.com/timetable-and-prices",
+        "seen": "2026-12-07"
        }
       ]
      }
     ],
     "money": [
      {
-      "text": "往復30ユーロ（約5,200円。2025年9月の更新）。",
+      "text": "往復30ユーロ（約5,200円）・片道17ユーロ（約2,950円）。4〜12歳は往復8ユーロ（公式。2026年）。",
       "src": [
        {
-        "name": "Wikivoyage「Dubrovnik」",
-        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "name": "Dubrovnik Cable Car の時刻表と値段（公式サイトの頁。値段は2026年9月10日の基準）",
+        "url": "https://www.dubrovnikcablecar.com/timetable-and-prices",
+        "seen": "2026-12-07"
        }
       ]
      }
     ],
     "tips": [
      {
-      "text": "公式サイトは、年に一度の整備で休み、4月1日に再開すると知らせている。行く日が冬なら、開いているか先に確かめる。",
+      "text": "12月19〜26日はロープウェイが動かない。公式サイトは、年に一度の整備で休み、3月22日に再開すると知らせている。",
       "src": [
+       {
+        "name": "Dubrovnik Cable Car の時刻表と値段（公式サイトの頁。値段は2026年9月10日の基準）",
+        "url": "https://www.dubrovnikcablecar.com/timetable-and-prices",
+        "seen": "2026-12-07"
+       },
        {
         "name": "Dubrovnik Cable Car（ロープウェイの公式サイト。2026年の頁）",
         "url": "https://www.dubrovnikcablecar.com",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -764,17 +805,22 @@
     {
      "name": "Wikipedia「Srđ」",
      "url": "https://en.wikipedia.org/wiki/Sr%C4%91",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     },
     {
      "name": "Wikivoyage「Dubrovnik」",
      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "Dubrovnik Cable Car の時刻表と値段（公式サイトの頁。値段は2026年9月10日の基準）",
+     "url": "https://www.dubrovnikcablecar.com/timetable-and-prices",
+     "seen": "2026-12-07"
     },
     {
      "name": "Dubrovnik Cable Car（ロープウェイの公式サイト。2026年の頁）",
      "url": "https://www.dubrovnikcablecar.com",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "went": false,
@@ -800,12 +846,12 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        },
        {
         "name": "Wikipedia「Lokrum」",
         "url": "https://en.wikipedia.org/wiki/Lokrum",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -817,7 +863,7 @@
        {
         "name": "Wikipedia「Lokrum」",
         "url": "https://en.wikipedia.org/wiki/Lokrum",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -827,7 +873,7 @@
        {
         "name": "Wikipedia「Lokrum」",
         "url": "https://en.wikipedia.org/wiki/Lokrum",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -839,18 +885,40 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        },
        {
         "name": "Wikipedia「Lokrum」",
         "url": "https://en.wikipedia.org/wiki/Lokrum",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
     ],
-    "time": [],
-    "money": [],
+    "time": [
+     {
+      "text": "2026年11月9日からの時刻表は、旧港発が10時から15時の毎正時、島発の最後が16時。悪天候では船が出ない。12月の時刻表は、公式サイトに出ていない。",
+      "src": [
+       {
+        "name": "Lokrum の船の時刻表（2026年11月9日から。公式サイトの PDF）",
+        "url": "https://www.lokrum.hr/storage/useful-links/11-2026%20Lokrum%20-%20Plovidbeni%20red_1.pdf",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
+    "money": [
+     {
+      "text": "船と入島料こみで1人30ユーロ（約5,200円）。",
+      "src": [
+       {
+        "name": "Lokrum 保護区の公式サイト",
+        "url": "https://www.lokrum.hr",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
     "tips": [
      {
       "text": "島には、水着を着ないで過ごす浜もある。",
@@ -858,7 +926,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -869,12 +937,22 @@
     {
      "name": "Wikivoyage「Dubrovnik」",
      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     },
     {
      "name": "Wikipedia「Lokrum」",
      "url": "https://en.wikipedia.org/wiki/Lokrum",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "Lokrum の船の時刻表（2026年11月9日から。公式サイトの PDF）",
+     "url": "https://www.lokrum.hr/storage/useful-links/11-2026%20Lokrum%20-%20Plovidbeni%20red_1.pdf",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "Lokrum 保護区の公式サイト",
+     "url": "https://www.lokrum.hr",
+     "seen": "2026-12-07"
     }
    ],
    "went": false,
@@ -901,7 +979,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -913,7 +991,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -923,12 +1001,12 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        },
        {
         "name": "Wikipedia「Sponza Palace」",
         "url": "https://en.wikipedia.org/wiki/Sponza_Palace",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -938,7 +1016,7 @@
        {
         "name": "Wikipedia「Rector's Palace, Dubrovnik」",
         "url": "https://en.wikipedia.org/wiki/Rector%27s_Palace,_Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -950,7 +1028,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -962,7 +1040,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -974,7 +1052,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -986,7 +1064,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -997,17 +1075,17 @@
     {
      "name": "Wikivoyage「Dubrovnik」",
      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     },
     {
      "name": "Wikipedia「Sponza Palace」",
      "url": "https://en.wikipedia.org/wiki/Sponza_Palace",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     },
     {
      "name": "Wikipedia「Rector's Palace, Dubrovnik」",
      "url": "https://en.wikipedia.org/wiki/Rector%27s_Palace,_Dubrovnik",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "went": false,
@@ -1039,7 +1117,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -1051,7 +1129,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -1061,7 +1139,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -1073,7 +1151,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -1087,7 +1165,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -1097,7 +1175,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -1108,7 +1186,7 @@
     {
      "name": "Wikivoyage「Dubrovnik」",
      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "went": false,
@@ -1135,12 +1213,12 @@
        {
         "name": "Wikivoyage「Ston」",
         "url": "https://en.wikivoyage.org/wiki/Ston",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        },
        {
         "name": "Wikipedia「Ston」",
         "url": "https://en.wikipedia.org/wiki/Ston",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -1152,12 +1230,12 @@
        {
         "name": "Wikipedia「Ston」",
         "url": "https://en.wikipedia.org/wiki/Ston",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        },
        {
         "name": "Wikivoyage「Ston」",
         "url": "https://en.wikivoyage.org/wiki/Ston",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -1167,7 +1245,7 @@
        {
         "name": "Wikipedia「Ston」",
         "url": "https://en.wikipedia.org/wiki/Ston",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -1179,7 +1257,7 @@
        {
         "name": "Wikivoyage「Ston」",
         "url": "https://en.wikivoyage.org/wiki/Ston",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -1189,12 +1267,23 @@
        {
         "name": "Wikivoyage「Ston」",
         "url": "https://en.wikivoyage.org/wiki/Ston",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
     ],
-    "time": [],
+    "time": [
+     {
+      "text": "ストンの城壁は、12月25日以外は毎日開いている。冬は11月1日から3月31日。",
+      "src": [
+       {
+        "name": "City walls Dubrovnik 公式サイトのよくある質問",
+        "url": "https://citywallsdubrovnik.hr/faq/?lang=en",
+        "seen": "2026-12-07"
+       }
+      ]
+     }
+    ],
     "money": [],
     "tips": [
      {
@@ -1203,7 +1292,7 @@
        {
         "name": "Wikivoyage「Ston」",
         "url": "https://en.wikivoyage.org/wiki/Ston",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -1214,12 +1303,17 @@
     {
      "name": "Wikivoyage「Ston」",
      "url": "https://en.wikivoyage.org/wiki/Ston",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     },
     {
      "name": "Wikipedia「Ston」",
      "url": "https://en.wikipedia.org/wiki/Ston",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "City walls Dubrovnik 公式サイトのよくある質問",
+     "url": "https://citywallsdubrovnik.hr/faq/?lang=en",
+     "seen": "2026-12-07"
     }
    ],
    "went": false,
@@ -1245,7 +1339,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -1257,7 +1351,7 @@
        {
         "name": "Wikipedia「Stari Most」",
         "url": "https://en.wikipedia.org/wiki/Stari_Most",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -1267,7 +1361,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -1279,7 +1373,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -1289,7 +1383,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -1303,7 +1397,7 @@
        {
         "name": "Wikivoyage「Mostar」",
         "url": "https://en.wikivoyage.org/wiki/Mostar",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -1314,17 +1408,17 @@
     {
      "name": "Wikivoyage「Dubrovnik」",
      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     },
     {
      "name": "Wikipedia「Stari Most」",
      "url": "https://en.wikipedia.org/wiki/Stari_Most",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     },
     {
      "name": "Wikivoyage「Mostar」",
      "url": "https://en.wikivoyage.org/wiki/Mostar",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "went": false,
@@ -1350,7 +1444,7 @@
        {
         "name": "Wikipedia「Croatian cuisine」",
         "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -1362,7 +1456,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -1372,19 +1466,44 @@
        {
         "name": "Wikipedia「Croatian cuisine」",
         "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
     ],
     "how": [
      {
-      "text": "ヴィラ・ドゥブロヴニクの店ジャルディーノの昼の献立は、黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ（2024年8月）。",
+      "text": "ドゥンド・マロイェの献立は、黒いリゾット24.90ユーロ・ストンのムール貝のブザラ19.10ユーロ・イカのグリル28.90ユーロ（2026年9月10日の値段）。",
+      "src": [
+       {
+        "name": "Dundo Maroje の献立（公式の献立の頁。値段は2026年9月10日の基準）",
+        "url": "https://in-dubrovnik.com/dundomaroje/menu/",
+        "seen": "2026-12-07"
+       }
+      ]
+     },
+     {
+      "text": "プリイェコ通りのダルマチノは、タコのサラダ18.90ユーロ・黒いリゾット24.80ユーロ・イカのグリル23.80ユーロ（2026年5月の献立）。",
+      "src": [
+       {
+        "name": "Dalmatino の献立（2026年5月1日に作られた PDF）",
+        "url": "https://dalmatino-dubrovnik.com/wp-content/uploads/2026/05/dalmatino_tabla_2026-04.pdf",
+        "seen": "2026-12-07"
+       }
+      ]
+     },
+     {
+      "text": "ヴィラ・ドゥブロヴニクの店ジャルディーノの昼の献立は、黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ（2024年8月）。ホテルの再開は2027年3月26日と公式サイトにあり、冬は食べられない。",
       "src": [
        {
         "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
         "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
+       },
+       {
+        "name": "Villa Dubrovnik の公式サイト",
+        "url": "https://www.villa-dubrovnik.hr/",
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -1397,7 +1516,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -1409,7 +1528,32 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
+       }
+      ]
+     },
+     {
+      "text": "12月に開いていると公式サイトで確かめられたのは、アルセナルとダルマチノ（毎日8時から23時）・タヴェルナ・アルカ（毎日17時から23時）。ロカンダ・ペスカリヤは2027年春まで閉まっている。",
+      "src": [
+       {
+        "name": "Nautika Restaurants の公式サイト（Gradska Kavana Arsenal の頁。営業時間）",
+        "url": "https://www.nautikarestaurants.com/gradska-kavana-arsenal/",
+        "seen": "2026-12-07"
+       },
+       {
+        "name": "Dalmatino の公式サイト（営業時間）",
+        "url": "https://dalmatino-dubrovnik.com/",
+        "seen": "2026-12-07"
+       },
+       {
+        "name": "Tavern Arka の公式サイト（営業時間）",
+        "url": "https://www.tavern-arka.restaurant/",
+        "seen": "2026-12-07"
+       },
+       {
+        "name": "Lokanda Peskarija の公式サイト",
+        "url": "https://www.lokandapeskarija.com/",
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -1420,17 +1564,52 @@
     {
      "name": "Wikipedia「Croatian cuisine」",
      "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     },
     {
      "name": "Wikivoyage「Dubrovnik」",
      "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "Dundo Maroje の献立（公式の献立の頁。値段は2026年9月10日の基準）",
+     "url": "https://in-dubrovnik.com/dundomaroje/menu/",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "Dalmatino の献立（2026年5月1日に作られた PDF）",
+     "url": "https://dalmatino-dubrovnik.com/wp-content/uploads/2026/05/dalmatino_tabla_2026-04.pdf",
+     "seen": "2026-12-07"
     },
     {
      "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
      "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "Villa Dubrovnik の公式サイト",
+     "url": "https://www.villa-dubrovnik.hr/",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "Nautika Restaurants の公式サイト（Gradska Kavana Arsenal の頁。営業時間）",
+     "url": "https://www.nautikarestaurants.com/gradska-kavana-arsenal/",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "Dalmatino の公式サイト（営業時間）",
+     "url": "https://dalmatino-dubrovnik.com/",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "Tavern Arka の公式サイト（営業時間）",
+     "url": "https://www.tavern-arka.restaurant/",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "Lokanda Peskarija の公式サイト",
+     "url": "https://www.lokandapeskarija.com/",
+     "seen": "2026-12-07"
     }
    ],
    "went": false,
@@ -1459,7 +1638,7 @@
      {
       "name": "City walls Dubrovnik（ドゥブロヴニクの城壁の公式サイト。2026年の頁）",
       "url": "https://www.citywallsdubrovnik.hr",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -1470,7 +1649,7 @@
      {
       "name": "Wikipedia「Walls of Dubrovnik」",
       "url": "https://en.wikipedia.org/wiki/Walls_of_Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -1481,7 +1660,7 @@
     {
      "name": "OpenStreetMap「Gradske zidine」",
      "url": "https://www.openstreetmap.org/node/11226453874",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "info": [
@@ -1492,18 +1671,40 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
     {
      "label": "営業",
-     "text": "毎日。夏は8時から19時半、冬は10時から15時",
+     "text": "毎日。夏は8時から19時半、冬は10時から15時（Wikivoyage。公式の予約店は、日を選ぶ画面の中に時間と値段があり、頁の字では読めなかった）",
      "src": [
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    {
+     "label": "冬の休み",
+     "text": "冬は11月1日から3月31日。12月25日（クリスマス）は休み。終わりの時刻が、そのまま最後の入場の時刻",
+     "src": [
+      {
+       "name": "City walls Dubrovnik 公式サイトのよくある質問",
+       "url": "https://citywallsdubrovnik.hr/faq/?lang=en",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    {
+     "label": "切符",
+     "text": "城壁の切符で、ロヴリイェナツ要塞・ラグーザ共和国の貨幣の展示にも入れる。西の外壁は12月・1月・2月は閉まっている",
+     "src": [
+      {
+       "name": "城壁の公式チケット店（Društvo prijatelja dubrovačke starine）の城壁の頁",
+       "url": "https://shop.citywallsdubrovnik.hr/en/webshop?location=7f0be387-d451-4417-9525-ac70d54fd2f9",
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -1514,7 +1715,7 @@
       {
        "name": "City walls Dubrovnik（ドゥブロヴニクの城壁の公式サイト。2026年の頁）",
        "url": "https://www.citywallsdubrovnik.hr",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     }
@@ -1557,7 +1758,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -1568,7 +1769,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -1579,7 +1780,7 @@
     {
      "name": "OpenStreetMap「Vrata od Pila」",
      "url": "https://www.openstreetmap.org/way/668283215",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "info": [
@@ -1590,7 +1791,18 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    {
+     "label": "冬の催し",
+     "text": "観光局の暦に、回転木馬「Vrtuljak Pile」が2026年11月28日から2027年1月3日と載っている。ピレの観光案内所では、12月19日と26日の9時30分に「冬の土曜の朝」の催しがある",
+     "src": [
+      {
+       "name": "ドゥブロヴニク市観光局の催しの暦（2026年12月）",
+       "url": "https://kalendar.dubrovnik.hr/dubrovnik-winter-festival-2/?lang=en",
+       "seen": "2026-12-07"
       }
      ]
     }
@@ -1634,7 +1846,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -1645,7 +1857,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -1656,10 +1868,22 @@
     {
      "name": "OpenStreetMap「Stradun」",
      "url": "https://www.openstreetmap.org/way/935856636",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
-   "info": [],
+   "info": [
+    {
+     "label": "冬の催し",
+     "text": "観光局の暦に、待降節の催し「Advent u Gradu」が2026年11月28日から2027年1月3日、「Advent na Vojnoviću」が2026年11月27日から12月28日と載っている。ストラドゥンでは、12月19日21時と26日21時に夜の演奏が載っている",
+     "src": [
+      {
+       "name": "ドゥブロヴニク市観光局の催しの暦（2026年12月）",
+       "url": "https://kalendar.dubrovnik.hr/dubrovnik-winter-festival-2/?lang=en",
+       "seen": "2026-12-07"
+      }
+     ]
+    }
+   ],
    "maps": "https://www.google.com/maps/search/?api=1&query=Stradun+Dubrovnik",
    "links": {
     "todo": [
@@ -1697,7 +1921,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -1708,7 +1932,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -1719,7 +1943,7 @@
     {
      "name": "OpenStreetMap「Velika Onofrijeva česma」",
      "url": "https://www.openstreetmap.org/way/171862545",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "info": [],
@@ -1761,7 +1985,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -1772,12 +1996,12 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      },
      {
       "name": "Wikipedia「Sponza Palace」",
       "url": "https://en.wikipedia.org/wiki/Sponza_Palace",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -1788,7 +2012,7 @@
     {
      "name": "OpenStreetMap「Gradski zvonik」",
      "url": "https://www.openstreetmap.org/way/290668137",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "info": [],
@@ -1830,7 +2054,7 @@
      {
       "name": "Wikipedia「Sponza Palace」",
       "url": "https://en.wikipedia.org/wiki/Sponza_Palace",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -1841,7 +2065,7 @@
      {
       "name": "Wikipedia「Sponza Palace」",
       "url": "https://en.wikipedia.org/wiki/Sponza_Palace",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -1852,18 +2076,18 @@
     {
      "name": "OpenStreetMap「Palača Sponza」",
      "url": "https://www.openstreetmap.org/relation/2301265",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "info": [
     {
      "label": "営業",
-     "text": "毎日10時から22時。入るのは5ユーロ",
+     "text": "毎日10時から22時。入るのは5ユーロ（Wikivoyage。冬の時間は、出どころによって10〜15時・9〜16時・8〜17時と割れていて、確かめられていない）",
      "src": [
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     }
@@ -1906,7 +2130,7 @@
      {
       "name": "Wikipedia「Rector's Palace, Dubrovnik」",
       "url": "https://en.wikipedia.org/wiki/Rector%27s_Palace,_Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -1917,7 +2141,7 @@
      {
       "name": "Wikipedia「Rector's Palace, Dubrovnik」",
       "url": "https://en.wikipedia.org/wiki/Rector%27s_Palace,_Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -1928,10 +2152,33 @@
     {
      "name": "OpenStreetMap「Knežev dvor」",
      "url": "https://www.openstreetmap.org/relation/5861269",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
-   "info": [],
+   "info": [
+    {
+     "label": "営業",
+     "text": "冬（11月1日から3月31日）は9時から16時で、月曜は休み（12月は21日）。12月24日は9時から12時、25日は休み",
+     "src": [
+      {
+       "name": "Dubrovnik Museums（ドゥブロヴニク博物館）の開館時間（公式サイト）",
+       "url": "https://www.dumus.hr/en/opening-hours/",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    {
+     "label": "値段",
+     "text": "大人15ユーロ・学生8ユーロ。10館の共通券は大人20ユーロ・学生10ユーロで、最初の見学から7日有効（2026年9月10日の値段）",
+     "src": [
+      {
+       "name": "Dubrovnik Museums の入場券（公式サイト。値段は2026年9月10日の基準）",
+       "url": "https://www.dumus.hr/hr/ulaznice/",
+       "seen": "2026-12-07"
+      }
+     ]
+    }
+   ],
    "maps": "https://www.google.com/maps/search/?api=1&query=Kne%C5%BEev+dvor+Dubrovnik",
    "links": {
     "todo": [
@@ -1970,7 +2217,7 @@
      {
       "name": "Wikipedia「Dubrovnik Cathedral」",
       "url": "https://en.wikipedia.org/wiki/Dubrovnik_Cathedral",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -1981,7 +2228,7 @@
      {
       "name": "Wikipedia「Dubrovnik Cathedral」",
       "url": "https://en.wikipedia.org/wiki/Dubrovnik_Cathedral",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -1992,7 +2239,7 @@
     {
      "name": "OpenStreetMap「katedrala Uznesenja Blažene Djevice Marije」",
      "url": "https://www.openstreetmap.org/way/737699509",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "info": [
@@ -2003,7 +2250,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     }
@@ -2041,7 +2288,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2052,7 +2299,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2063,7 +2310,7 @@
     {
      "name": "OpenStreetMap「Sinagoga」",
      "url": "https://www.openstreetmap.org/node/3081845597",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "info": [
@@ -2074,7 +2321,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     }
@@ -2112,7 +2359,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2123,12 +2370,12 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      },
      {
       "name": "Wikipedia「Lokrum」",
       "url": "https://en.wikipedia.org/wiki/Lokrum",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2139,7 +2386,7 @@
     {
      "name": "OpenStreetMap「Porporela」",
      "url": "https://www.openstreetmap.org/node/8618003627",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "info": [
@@ -2150,7 +2397,18 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    {
+     "label": "ロクルムの船",
+     "text": "2026年11月9日からの時刻表で、旧港（ルジャ）発は10時から15時の毎正時。悪天候では出ない",
+     "src": [
+      {
+       "name": "Lokrum の船の時刻表（2026年11月9日から。公式サイトの PDF）",
+       "url": "https://www.lokrum.hr/storage/useful-links/11-2026%20Lokrum%20-%20Plovidbeni%20red_1.pdf",
+       "seen": "2026-12-07"
       }
      ]
     }
@@ -2193,7 +2451,7 @@
      {
       "name": "Wikipedia「Lovrijenac」",
       "url": "https://en.wikipedia.org/wiki/Lovrijenac",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2204,12 +2462,12 @@
      {
       "name": "Wikipedia「Lovrijenac」",
       "url": "https://en.wikipedia.org/wiki/Lovrijenac",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      },
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2220,7 +2478,7 @@
     {
      "name": "OpenStreetMap「Lovrijenac」",
      "url": "https://www.openstreetmap.org/way/165354386",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "info": [
@@ -2231,7 +2489,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     }
@@ -2274,7 +2532,7 @@
      {
       "name": "Wikipedia「Walls of Dubrovnik」",
       "url": "https://en.wikipedia.org/wiki/Walls_of_Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2285,12 +2543,12 @@
      {
       "name": "Wikipedia「Walls of Dubrovnik」",
       "url": "https://en.wikipedia.org/wiki/Walls_of_Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      },
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2301,7 +2559,7 @@
     {
      "name": "OpenStreetMap「Minčeta」",
      "url": "https://www.openstreetmap.org/way/172454061",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "info": [],
@@ -2343,7 +2601,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2354,7 +2612,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2365,7 +2623,7 @@
     {
      "name": "OpenStreetMap「Buža Bar」",
      "url": "https://www.openstreetmap.org/node/897464872",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "info": [],
@@ -2407,7 +2665,7 @@
      {
       "name": "Wikipedia「Srđ」",
       "url": "https://en.wikipedia.org/wiki/Sr%C4%91",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2418,7 +2676,7 @@
      {
       "name": "Wikipedia「Srđ」",
       "url": "https://en.wikipedia.org/wiki/Sr%C4%91",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2429,34 +2687,39 @@
     {
      "name": "OpenStreetMap「Srđ」",
      "url": "https://www.openstreetmap.org/node/1609295113",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "info": [
     {
      "label": "上りかた",
-     "text": "ロープウェイで4分ほど。往復30ユーロ（2025年9月の更新）。歩くなら旧市街から90分ほど",
+     "text": "ロープウェイで4分ほど。往復30ユーロ・片道17ユーロ。4〜12歳は往復8ユーロ（公式。2026年）。歩くなら旧市街から90分ほど",
      "src": [
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
+      },
+      {
+       "name": "Dubrovnik Cable Car の時刻表と値段（公式サイトの頁。値段は2026年9月10日の基準）",
+       "url": "https://www.dubrovnikcablecar.com/timetable-and-prices",
+       "seen": "2026-12-07"
       }
      ]
     },
     {
      "label": "営業",
-     "text": "ロープウェイは毎日9時から24時。公式サイトは、年に一度の整備で休み、4月1日に再開すると知らせている",
+     "text": "公式の時刻表で、1月から3月と12月は運休。11月は9時から17時、4月は9時から21時。公式サイトは、年に一度の整備で休み、3月22日に再開すると知らせている",
      "src": [
       {
-       "name": "Wikivoyage「Dubrovnik」",
-       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "name": "Dubrovnik Cable Car の時刻表と値段（公式サイトの頁。値段は2026年9月10日の基準）",
+       "url": "https://www.dubrovnikcablecar.com/timetable-and-prices",
+       "seen": "2026-12-07"
       },
       {
        "name": "Dubrovnik Cable Car（ロープウェイの公式サイト。2026年の頁）",
        "url": "https://www.dubrovnikcablecar.com",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     }
@@ -2499,7 +2762,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2510,7 +2773,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2521,7 +2784,7 @@
     {
      "name": "OpenStreetMap「Banje」",
      "url": "https://www.openstreetmap.org/way/171254027",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "info": [],
@@ -2563,7 +2826,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2574,7 +2837,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2585,7 +2848,7 @@
     {
      "name": "OpenStreetMap「Lapad」",
      "url": "https://www.openstreetmap.org/relation/9291593",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "info": [
@@ -2596,7 +2859,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     }
@@ -2634,7 +2897,7 @@
      {
       "name": "Wikipedia「Lokrum」",
       "url": "https://en.wikipedia.org/wiki/Lokrum",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2645,7 +2908,7 @@
      {
       "name": "Wikipedia「Lokrum」",
       "url": "https://en.wikipedia.org/wiki/Lokrum",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2656,7 +2919,7 @@
     {
      "name": "OpenStreetMap「Lokrum」",
      "url": "https://www.openstreetmap.org/way/6193666",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "info": [
@@ -2667,7 +2930,29 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    {
+     "label": "値段",
+     "text": "船と入島料こみで1人30ユーロ",
+     "src": [
+      {
+       "name": "Lokrum 保護区の公式サイト",
+       "url": "https://www.lokrum.hr",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    {
+     "label": "冬の船",
+     "text": "2026年11月9日からの時刻表は、旧港発が10時から15時の毎正時、島発が10時15分から15時15分で、最後の船は島の16時発。悪天候では出ない。12月の時刻表は、公式サイトに出ていない",
+     "src": [
+      {
+       "name": "Lokrum の船の時刻表（2026年11月9日から。公式サイトの PDF）",
+       "url": "https://www.lokrum.hr/storage/useful-links/11-2026%20Lokrum%20-%20Plovidbeni%20red_1.pdf",
+       "seen": "2026-12-07"
       }
      ]
     }
@@ -2710,7 +2995,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2721,12 +3006,12 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      },
      {
       "name": "Wikipedia「Elaphiti Islands」",
       "url": "https://en.wikipedia.org/wiki/Elaphiti_Islands",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2737,7 +3022,7 @@
     {
      "name": "OpenStreetMap「Gradski kotar Gruž」",
      "url": "https://www.openstreetmap.org/relation/16822485",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "info": [
@@ -2748,7 +3033,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     }
@@ -2786,7 +3071,7 @@
      {
       "name": "Wikipedia「Cavtat」",
       "url": "https://en.wikipedia.org/wiki/Cavtat",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2797,12 +3082,12 @@
      {
       "name": "Wikipedia「Cavtat」",
       "url": "https://en.wikipedia.org/wiki/Cavtat",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      },
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2813,7 +3098,7 @@
     {
      "name": "OpenStreetMap「Cavtat」",
      "url": "https://www.openstreetmap.org/relation/15909658",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "info": [
@@ -2824,7 +3109,7 @@
       {
        "name": "Wikipedia「Cavtat」",
        "url": "https://en.wikipedia.org/wiki/Cavtat",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     }
@@ -2863,7 +3148,7 @@
      {
       "name": "Wikipedia「Ston」",
       "url": "https://en.wikipedia.org/wiki/Ston",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2874,12 +3159,12 @@
      {
       "name": "Wikipedia「Ston」",
       "url": "https://en.wikipedia.org/wiki/Ston",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      },
      {
       "name": "Wikivoyage「Ston」",
       "url": "https://en.wikivoyage.org/wiki/Ston",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2890,7 +3175,7 @@
     {
      "name": "OpenStreetMap「Općina Ston」",
      "url": "https://www.openstreetmap.org/relation/8796468",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "info": [
@@ -2901,7 +3186,18 @@
       {
        "name": "Wikivoyage「Ston」",
        "url": "https://en.wikivoyage.org/wiki/Ston",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    {
+     "label": "冬の休み",
+     "text": "ストンの城壁も、12月25日以外は毎日開いている。冬は11月1日から3月31日",
+     "src": [
+      {
+       "name": "City walls Dubrovnik 公式サイトのよくある質問",
+       "url": "https://citywallsdubrovnik.hr/faq/?lang=en",
+       "seen": "2026-12-07"
       }
      ]
     }
@@ -2939,7 +3235,7 @@
      {
       "name": "Wikipedia「Stari Most」",
       "url": "https://en.wikipedia.org/wiki/Stari_Most",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2950,7 +3246,7 @@
      {
       "name": "Wikipedia「Stari Most」",
       "url": "https://en.wikipedia.org/wiki/Stari_Most",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -2961,7 +3257,7 @@
     {
      "name": "OpenStreetMap「Stari most」",
      "url": "https://www.openstreetmap.org/way/444333266",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "info": [
@@ -2972,7 +3268,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     }
@@ -3011,7 +3307,7 @@
      {
       "name": "Wikipedia「Kotor」",
       "url": "https://en.wikipedia.org/wiki/Kotor",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -3022,7 +3318,7 @@
      {
       "name": "Wikipedia「Kotor」",
       "url": "https://en.wikipedia.org/wiki/Kotor",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -3033,7 +3329,7 @@
     {
      "name": "OpenStreetMap「Kotor」",
      "url": "https://www.openstreetmap.org/relation/18452118",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "info": [
@@ -3044,7 +3340,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     }
@@ -3099,7 +3395,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -3114,12 +3410,12 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       },
       {
        "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
        "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -3135,21 +3431,26 @@
        {
         "name": "OpenStreetMap「Villa Dubrovnik」",
         "url": "https://www.openstreetmap.org/node/3904052210",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。",
+       "text": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。ヴィラ・ドゥブロヴニクの公式サイトは、ホテルの再開を2027年3月26日と知らせている。12月19〜26日に店が開いているかは確かめられていない。",
        "src": [
         {
          "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
          "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Villa Dubrovnik の公式サイト",
+         "url": "https://www.villa-dubrovnik.hr/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Villa Dubrovnik」",
          "url": "https://www.openstreetmap.org/node/3904052210",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -3167,21 +3468,21 @@
        {
         "name": "OpenStreetMap「EDEN Kitchen & Bar」",
         "url": "https://www.openstreetmap.org/node/4833153077",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。",
+       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。冬の営業時間は、確かめられる頁が見つからなかった。",
        "src": [
         {
          "name": "Restaurant Eden の献立（2025年の英語版 PDF）",
          "url": "https://cdn.website.dish.co/media/fb/5f/9192810/Menu-EN.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「EDEN Kitchen & Bar」",
          "url": "https://www.openstreetmap.org/node/4833153077",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -3199,21 +3500,26 @@
        {
         "name": "OpenStreetMap「Na ratu」",
         "url": "https://www.openstreetmap.org/way/288954806",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。公式サイトの営業時間は、月曜から日曜まで17時から23時（2026年12月7日に見た）。",
        "src": [
         {
          "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
          "url": "https://www.tavern-arka.restaurant/menus",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Tavern Arka の公式サイト（営業時間）",
+         "url": "https://www.tavern-arka.restaurant/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Na ratu」",
          "url": "https://www.openstreetmap.org/way/288954806",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -3231,21 +3537,26 @@
        {
         "name": "OpenStreetMap「Lokanda Peskarija」",
         "url": "https://www.openstreetmap.org/way/171261361",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。",
+       "text": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。公式サイトは「今季の営業は終わった。2027年春に再開する」と知らせている（2026年12月7日に見た）。12月19〜26日は閉まっている。",
        "src": [
         {
          "name": "Lokanda Peskarija の献立（2026年4月版の PDF）",
          "url": "https://www.lokandapeskarija.com/_files/ugd/47b4f8_4b63144739f44157a5cfcd6e35bc00f8.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Lokanda Peskarija の公式サイト",
+         "url": "https://www.lokandapeskarija.com/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Lokanda Peskarija」",
          "url": "https://www.openstreetmap.org/way/171261361",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -3263,26 +3574,100 @@
        {
         "name": "OpenStreetMap「Grad Dubrovnik」",
         "url": "https://www.openstreetmap.org/way/620727220",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "総督邸の前、プレド・ドヴォロム1のカフェレストラン。2026年秋冬の献立（第103版）に、黒いリゾット21.30ユーロ・ダルマチアの生ハム17.80ユーロ・イカ20.30ユーロ（いまの値段）。",
+       "text": "総督邸の前、プレド・ドヴォロム1のカフェレストラン。2026年秋冬の献立（第103版）に、黒いリゾット21.30ユーロ・ダルマチアの生ハム17.80ユーロ・イカ20.30ユーロ（いまの値段）。公式サイトの営業時間は、毎日8時から23時（2026年12月7日に見た）。",
        "src": [
         {
          "name": "Gradska Kavana Arsenal の献立（2026年秋冬・第103版の PDF）",
          "url": "https://www.nautikarestaurants.com/menu/arsenal/english.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Nautika Restaurants の公式サイト（Gradska Kavana Arsenal の頁。営業時間）",
+         "url": "https://www.nautikarestaurants.com/gradska-kavana-arsenal/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Grad Dubrovnik」",
          "url": "https://www.openstreetmap.org/way/620727220",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
       "went": false,
       "maps": "https://www.google.com/maps/search/?api=1&query=Gradska+Kavana+Arsenal+Dubrovnik"
+     },
+     {
+      "key": "dundo",
+      "name": "ドゥンド・マロイェ（コヴァチカ通りのレストラン）",
+      "local": "Dundo Maroje",
+      "area": "old-town",
+      "lat": 42.64124,
+      "lon": 18.110248,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Dundo Maroje」",
+        "url": "https://www.openstreetmap.org/node/4217128512",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "旧市街のコヴァチカ通りのレストラン。公式の献立（値段は2026年9月10日の基準）に、黒いリゾット24.90ユーロ・ストンのムール貝のブザラ19.10ユーロ・ドゥブロヴニク風パシュティツァダ31.90ユーロ・ドゥブロヴニクのシュポルキ・マカルリ24.90ユーロ・アドリア海のイカのグリル28.90ユーロ・ダルマチアの生ハムとチーズの盛り合わせ15.90ユーロ。ビールはオジュイスコの生（0.3リットル）7.50ユーロ・地元のラキヤ（0.03リットル）4.50ユーロ。ワインは、ミリャスのマルヴァジヤ・ミリノヴィチのプラヴァツ・マリを料理にすすめている。冬の営業時間は、頁に出ていない。",
+       "src": [
+        {
+         "name": "Dundo Maroje の献立（公式の献立の頁。値段は2026年9月10日の基準）",
+         "url": "https://in-dubrovnik.com/dundomaroje/menu/",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Dundo Maroje」",
+         "url": "https://www.openstreetmap.org/node/4217128512",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dundo+Maroje+Dubrovnik"
+     },
+     {
+      "key": "dalmatino",
+      "name": "ダルマチノ（プリイェコ通りのレストラン）",
+      "local": "Dalmatino",
+      "area": "old-town",
+      "lat": 42.641593,
+      "lon": 18.109539,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Dalmatino」",
+        "url": "https://www.openstreetmap.org/node/11061556039",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "旧市街のプリイェコ通り15のレストラン。公式サイトの営業時間は、毎日8時から23時（2026年12月7日に見た）。2026年5月の献立に、タコのサラダ18.90ユーロ・黒いリゾット24.80ユーロ・ダルマチアのイカのグリル23.80ユーロ。魚は、焼く・ポパラ風・ブロデット風から選べて、100gごとに8.80ユーロ（450gから）。",
+       "src": [
+        {
+         "name": "Dalmatino の献立（2026年5月1日に作られた PDF）",
+         "url": "https://dalmatino-dubrovnik.com/wp-content/uploads/2026/05/dalmatino_tabla_2026-04.pdf",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Dalmatino の公式サイト（営業時間）",
+         "url": "https://dalmatino-dubrovnik.com/",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Dalmatino」",
+         "url": "https://www.openstreetmap.org/node/11061556039",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dalmatino+Dubrovnik"
      }
     ],
     "went": false
@@ -3297,7 +3682,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -3312,12 +3697,12 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       },
       {
        "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
        "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -3333,21 +3718,26 @@
        {
         "name": "OpenStreetMap「Villa Dubrovnik」",
         "url": "https://www.openstreetmap.org/node/3904052210",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。",
+       "text": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。ヴィラ・ドゥブロヴニクの公式サイトは、ホテルの再開を2027年3月26日と知らせている。12月19〜26日に店が開いているかは確かめられていない。",
        "src": [
         {
          "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
          "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Villa Dubrovnik の公式サイト",
+         "url": "https://www.villa-dubrovnik.hr/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Villa Dubrovnik」",
          "url": "https://www.openstreetmap.org/node/3904052210",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -3365,21 +3755,21 @@
        {
         "name": "OpenStreetMap「EDEN Kitchen & Bar」",
         "url": "https://www.openstreetmap.org/node/4833153077",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。",
+       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。冬の営業時間は、確かめられる頁が見つからなかった。",
        "src": [
         {
          "name": "Restaurant Eden の献立（2025年の英語版 PDF）",
          "url": "https://cdn.website.dish.co/media/fb/5f/9192810/Menu-EN.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「EDEN Kitchen & Bar」",
          "url": "https://www.openstreetmap.org/node/4833153077",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -3397,21 +3787,26 @@
        {
         "name": "OpenStreetMap「Na ratu」",
         "url": "https://www.openstreetmap.org/way/288954806",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。公式サイトの営業時間は、月曜から日曜まで17時から23時（2026年12月7日に見た）。",
        "src": [
         {
          "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
          "url": "https://www.tavern-arka.restaurant/menus",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Tavern Arka の公式サイト（営業時間）",
+         "url": "https://www.tavern-arka.restaurant/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Na ratu」",
          "url": "https://www.openstreetmap.org/way/288954806",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -3429,21 +3824,26 @@
        {
         "name": "OpenStreetMap「Lokanda Peskarija」",
         "url": "https://www.openstreetmap.org/way/171261361",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。",
+       "text": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。公式サイトは「今季の営業は終わった。2027年春に再開する」と知らせている（2026年12月7日に見た）。12月19〜26日は閉まっている。",
        "src": [
         {
          "name": "Lokanda Peskarija の献立（2026年4月版の PDF）",
          "url": "https://www.lokandapeskarija.com/_files/ugd/47b4f8_4b63144739f44157a5cfcd6e35bc00f8.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Lokanda Peskarija の公式サイト",
+         "url": "https://www.lokandapeskarija.com/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Lokanda Peskarija」",
          "url": "https://www.openstreetmap.org/way/171261361",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -3461,26 +3861,68 @@
        {
         "name": "OpenStreetMap「Dubravka 1836 Restaurant & Cafe」",
         "url": "https://www.openstreetmap.org/node/1871515447",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "ピレ門の外、ブルサリェのカフェレストラン。2026年秋の献立（第56版）に、タコのサラダ16.20ユーロ・イカのグリル19.80ユーロ（いまの値段）。",
+       "text": "ピレ門の外、ブルサリェのカフェレストラン。2026年秋の献立（第56版）に、タコのサラダ16.20ユーロ・イカのグリル19.80ユーロ（いまの値段）。公式サイトの頁は「2025年のシーズンは閉店。2026年にまたお迎えする」と書かれたままで（2026年12月7日に見た）、12月19〜26日に開いているかは確かめられていない。",
        "src": [
         {
          "name": "Dubravka 1836 の献立（2026年秋・第56版の PDF）",
          "url": "https://www.nautikarestaurants.com/menu/dubravka/english.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Nautika Restaurants の公式サイト（Dubravka 1836 の頁。営業時間）",
+         "url": "https://www.nautikarestaurants.com/dubravka-restaurant-cafe/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Dubravka 1836 Restaurant & Cafe」",
          "url": "https://www.openstreetmap.org/node/1871515447",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
       "went": false,
       "maps": "https://www.google.com/maps/search/?api=1&query=Dubravka+1836+Dubrovnik"
+     },
+     {
+      "key": "dalmatino",
+      "name": "ダルマチノ（プリイェコ通りのレストラン）",
+      "local": "Dalmatino",
+      "area": "old-town",
+      "lat": 42.641593,
+      "lon": 18.109539,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Dalmatino」",
+        "url": "https://www.openstreetmap.org/node/11061556039",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "旧市街のプリイェコ通り15のレストラン。公式サイトの営業時間は、毎日8時から23時（2026年12月7日に見た）。2026年5月の献立に、タコのサラダ18.90ユーロ・黒いリゾット24.80ユーロ・ダルマチアのイカのグリル23.80ユーロ。魚は、焼く・ポパラ風・ブロデット風から選べて、100gごとに8.80ユーロ（450gから）。",
+       "src": [
+        {
+         "name": "Dalmatino の献立（2026年5月1日に作られた PDF）",
+         "url": "https://dalmatino-dubrovnik.com/wp-content/uploads/2026/05/dalmatino_tabla_2026-04.pdf",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Dalmatino の公式サイト（営業時間）",
+         "url": "https://dalmatino-dubrovnik.com/",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Dalmatino」",
+         "url": "https://www.openstreetmap.org/node/11061556039",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dalmatino+Dubrovnik"
      }
     ],
     "went": false
@@ -3495,7 +3937,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -3510,12 +3952,12 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       },
       {
        "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
        "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -3531,21 +3973,26 @@
        {
         "name": "OpenStreetMap「Villa Dubrovnik」",
         "url": "https://www.openstreetmap.org/node/3904052210",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。",
+       "text": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。ヴィラ・ドゥブロヴニクの公式サイトは、ホテルの再開を2027年3月26日と知らせている。12月19〜26日に店が開いているかは確かめられていない。",
        "src": [
         {
          "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
          "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Villa Dubrovnik の公式サイト",
+         "url": "https://www.villa-dubrovnik.hr/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Villa Dubrovnik」",
          "url": "https://www.openstreetmap.org/node/3904052210",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -3563,21 +4010,21 @@
        {
         "name": "OpenStreetMap「EDEN Kitchen & Bar」",
         "url": "https://www.openstreetmap.org/node/4833153077",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。",
+       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。冬の営業時間は、確かめられる頁が見つからなかった。",
        "src": [
         {
          "name": "Restaurant Eden の献立（2025年の英語版 PDF）",
          "url": "https://cdn.website.dish.co/media/fb/5f/9192810/Menu-EN.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「EDEN Kitchen & Bar」",
          "url": "https://www.openstreetmap.org/node/4833153077",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -3595,21 +4042,26 @@
        {
         "name": "OpenStreetMap「Na ratu」",
         "url": "https://www.openstreetmap.org/way/288954806",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。公式サイトの営業時間は、月曜から日曜まで17時から23時（2026年12月7日に見た）。",
        "src": [
         {
          "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
          "url": "https://www.tavern-arka.restaurant/menus",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Tavern Arka の公式サイト（営業時間）",
+         "url": "https://www.tavern-arka.restaurant/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Na ratu」",
          "url": "https://www.openstreetmap.org/way/288954806",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -3627,26 +4079,68 @@
        {
         "name": "OpenStreetMap「Lokanda Peskarija」",
         "url": "https://www.openstreetmap.org/way/171261361",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。",
+       "text": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。公式サイトは「今季の営業は終わった。2027年春に再開する」と知らせている（2026年12月7日に見た）。12月19〜26日は閉まっている。",
        "src": [
         {
          "name": "Lokanda Peskarija の献立（2026年4月版の PDF）",
          "url": "https://www.lokandapeskarija.com/_files/ugd/47b4f8_4b63144739f44157a5cfcd6e35bc00f8.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Lokanda Peskarija の公式サイト",
+         "url": "https://www.lokandapeskarija.com/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Lokanda Peskarija」",
          "url": "https://www.openstreetmap.org/way/171261361",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
       "went": false,
       "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik"
+     },
+     {
+      "key": "dalmatino",
+      "name": "ダルマチノ（プリイェコ通りのレストラン）",
+      "local": "Dalmatino",
+      "area": "old-town",
+      "lat": 42.641593,
+      "lon": 18.109539,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Dalmatino」",
+        "url": "https://www.openstreetmap.org/node/11061556039",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "旧市街のプリイェコ通り15のレストラン。公式サイトの営業時間は、毎日8時から23時（2026年12月7日に見た）。2026年5月の献立に、タコのサラダ18.90ユーロ・黒いリゾット24.80ユーロ・ダルマチアのイカのグリル23.80ユーロ。魚は、焼く・ポパラ風・ブロデット風から選べて、100gごとに8.80ユーロ（450gから）。",
+       "src": [
+        {
+         "name": "Dalmatino の献立（2026年5月1日に作られた PDF）",
+         "url": "https://dalmatino-dubrovnik.com/wp-content/uploads/2026/05/dalmatino_tabla_2026-04.pdf",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Dalmatino の公式サイト（営業時間）",
+         "url": "https://dalmatino-dubrovnik.com/",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Dalmatino」",
+         "url": "https://www.openstreetmap.org/node/11061556039",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dalmatino+Dubrovnik"
      }
     ],
     "went": false
@@ -3661,7 +4155,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -3676,12 +4170,12 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       },
       {
        "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
        "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -3697,21 +4191,26 @@
        {
         "name": "OpenStreetMap「Villa Dubrovnik」",
         "url": "https://www.openstreetmap.org/node/3904052210",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。",
+       "text": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。ヴィラ・ドゥブロヴニクの公式サイトは、ホテルの再開を2027年3月26日と知らせている。12月19〜26日に店が開いているかは確かめられていない。",
        "src": [
         {
          "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
          "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Villa Dubrovnik の公式サイト",
+         "url": "https://www.villa-dubrovnik.hr/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Villa Dubrovnik」",
          "url": "https://www.openstreetmap.org/node/3904052210",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -3729,21 +4228,21 @@
        {
         "name": "OpenStreetMap「EDEN Kitchen & Bar」",
         "url": "https://www.openstreetmap.org/node/4833153077",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。",
+       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。冬の営業時間は、確かめられる頁が見つからなかった。",
        "src": [
         {
          "name": "Restaurant Eden の献立（2025年の英語版 PDF）",
          "url": "https://cdn.website.dish.co/media/fb/5f/9192810/Menu-EN.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「EDEN Kitchen & Bar」",
          "url": "https://www.openstreetmap.org/node/4833153077",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -3761,21 +4260,26 @@
        {
         "name": "OpenStreetMap「Na ratu」",
         "url": "https://www.openstreetmap.org/way/288954806",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。公式サイトの営業時間は、月曜から日曜まで17時から23時（2026年12月7日に見た）。",
        "src": [
         {
          "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
          "url": "https://www.tavern-arka.restaurant/menus",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Tavern Arka の公式サイト（営業時間）",
+         "url": "https://www.tavern-arka.restaurant/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Na ratu」",
          "url": "https://www.openstreetmap.org/way/288954806",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -3793,21 +4297,26 @@
        {
         "name": "OpenStreetMap「Dubravka 1836 Restaurant & Cafe」",
         "url": "https://www.openstreetmap.org/node/1871515447",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "ピレ門の外、ブルサリェのカフェレストラン。2026年秋の献立（第56版）に、タコのサラダ16.20ユーロ・イカのグリル19.80ユーロ（いまの値段）。",
+       "text": "ピレ門の外、ブルサリェのカフェレストラン。2026年秋の献立（第56版）に、タコのサラダ16.20ユーロ・イカのグリル19.80ユーロ（いまの値段）。公式サイトの頁は「2025年のシーズンは閉店。2026年にまたお迎えする」と書かれたままで（2026年12月7日に見た）、12月19〜26日に開いているかは確かめられていない。",
        "src": [
         {
          "name": "Dubravka 1836 の献立（2026年秋・第56版の PDF）",
          "url": "https://www.nautikarestaurants.com/menu/dubravka/english.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Nautika Restaurants の公式サイト（Dubravka 1836 の頁。営業時間）",
+         "url": "https://www.nautikarestaurants.com/dubravka-restaurant-cafe/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Dubravka 1836 Restaurant & Cafe」",
          "url": "https://www.openstreetmap.org/node/1871515447",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -3825,26 +4334,100 @@
        {
         "name": "OpenStreetMap「Grad Dubrovnik」",
         "url": "https://www.openstreetmap.org/way/620727220",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "総督邸の前、プレド・ドヴォロム1のカフェレストラン。2026年秋冬の献立（第103版）に、黒いリゾット21.30ユーロ・ダルマチアの生ハム17.80ユーロ・イカ20.30ユーロ（いまの値段）。",
+       "text": "総督邸の前、プレド・ドヴォロム1のカフェレストラン。2026年秋冬の献立（第103版）に、黒いリゾット21.30ユーロ・ダルマチアの生ハム17.80ユーロ・イカ20.30ユーロ（いまの値段）。公式サイトの営業時間は、毎日8時から23時（2026年12月7日に見た）。",
        "src": [
         {
          "name": "Gradska Kavana Arsenal の献立（2026年秋冬・第103版の PDF）",
          "url": "https://www.nautikarestaurants.com/menu/arsenal/english.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Nautika Restaurants の公式サイト（Gradska Kavana Arsenal の頁。営業時間）",
+         "url": "https://www.nautikarestaurants.com/gradska-kavana-arsenal/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Grad Dubrovnik」",
          "url": "https://www.openstreetmap.org/way/620727220",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
       "went": false,
       "maps": "https://www.google.com/maps/search/?api=1&query=Gradska+Kavana+Arsenal+Dubrovnik"
+     },
+     {
+      "key": "dundo",
+      "name": "ドゥンド・マロイェ（コヴァチカ通りのレストラン）",
+      "local": "Dundo Maroje",
+      "area": "old-town",
+      "lat": 42.64124,
+      "lon": 18.110248,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Dundo Maroje」",
+        "url": "https://www.openstreetmap.org/node/4217128512",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "旧市街のコヴァチカ通りのレストラン。公式の献立（値段は2026年9月10日の基準）に、黒いリゾット24.90ユーロ・ストンのムール貝のブザラ19.10ユーロ・ドゥブロヴニク風パシュティツァダ31.90ユーロ・ドゥブロヴニクのシュポルキ・マカルリ24.90ユーロ・アドリア海のイカのグリル28.90ユーロ・ダルマチアの生ハムとチーズの盛り合わせ15.90ユーロ。ビールはオジュイスコの生（0.3リットル）7.50ユーロ・地元のラキヤ（0.03リットル）4.50ユーロ。ワインは、ミリャスのマルヴァジヤ・ミリノヴィチのプラヴァツ・マリを料理にすすめている。冬の営業時間は、頁に出ていない。",
+       "src": [
+        {
+         "name": "Dundo Maroje の献立（公式の献立の頁。値段は2026年9月10日の基準）",
+         "url": "https://in-dubrovnik.com/dundomaroje/menu/",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Dundo Maroje」",
+         "url": "https://www.openstreetmap.org/node/4217128512",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dundo+Maroje+Dubrovnik"
+     },
+     {
+      "key": "dalmatino",
+      "name": "ダルマチノ（プリイェコ通りのレストラン）",
+      "local": "Dalmatino",
+      "area": "old-town",
+      "lat": 42.641593,
+      "lon": 18.109539,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Dalmatino」",
+        "url": "https://www.openstreetmap.org/node/11061556039",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "旧市街のプリイェコ通り15のレストラン。公式サイトの営業時間は、毎日8時から23時（2026年12月7日に見た）。2026年5月の献立に、タコのサラダ18.90ユーロ・黒いリゾット24.80ユーロ・ダルマチアのイカのグリル23.80ユーロ。魚は、焼く・ポパラ風・ブロデット風から選べて、100gごとに8.80ユーロ（450gから）。",
+       "src": [
+        {
+         "name": "Dalmatino の献立（2026年5月1日に作られた PDF）",
+         "url": "https://dalmatino-dubrovnik.com/wp-content/uploads/2026/05/dalmatino_tabla_2026-04.pdf",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Dalmatino の公式サイト（営業時間）",
+         "url": "https://dalmatino-dubrovnik.com/",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Dalmatino」",
+         "url": "https://www.openstreetmap.org/node/11061556039",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dalmatino+Dubrovnik"
      }
     ],
     "went": false
@@ -3859,7 +4442,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -3874,7 +4457,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -3890,21 +4473,21 @@
        {
         "name": "OpenStreetMap「EDEN Kitchen & Bar」",
         "url": "https://www.openstreetmap.org/node/4833153077",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。",
+       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。冬の営業時間は、確かめられる頁が見つからなかった。",
        "src": [
         {
          "name": "Restaurant Eden の献立（2025年の英語版 PDF）",
          "url": "https://cdn.website.dish.co/media/fb/5f/9192810/Menu-EN.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「EDEN Kitchen & Bar」",
          "url": "https://www.openstreetmap.org/node/4833153077",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -3922,21 +4505,26 @@
        {
         "name": "OpenStreetMap「Na ratu」",
         "url": "https://www.openstreetmap.org/way/288954806",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。公式サイトの営業時間は、月曜から日曜まで17時から23時（2026年12月7日に見た）。",
        "src": [
         {
          "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
          "url": "https://www.tavern-arka.restaurant/menus",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Tavern Arka の公式サイト（営業時間）",
+         "url": "https://www.tavern-arka.restaurant/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Na ratu」",
          "url": "https://www.openstreetmap.org/way/288954806",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -3954,26 +4542,63 @@
        {
         "name": "OpenStreetMap「Lokanda Peskarija」",
         "url": "https://www.openstreetmap.org/way/171261361",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。",
+       "text": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。公式サイトは「今季の営業は終わった。2027年春に再開する」と知らせている（2026年12月7日に見た）。12月19〜26日は閉まっている。",
        "src": [
         {
          "name": "Lokanda Peskarija の献立（2026年4月版の PDF）",
          "url": "https://www.lokandapeskarija.com/_files/ugd/47b4f8_4b63144739f44157a5cfcd6e35bc00f8.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Lokanda Peskarija の公式サイト",
+         "url": "https://www.lokandapeskarija.com/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Lokanda Peskarija」",
          "url": "https://www.openstreetmap.org/way/171261361",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
       "went": false,
       "maps": "https://www.google.com/maps/search/?api=1&query=Lokanda+Peskarija+Dubrovnik"
+     },
+     {
+      "key": "dundo",
+      "name": "ドゥンド・マロイェ（コヴァチカ通りのレストラン）",
+      "local": "Dundo Maroje",
+      "area": "old-town",
+      "lat": 42.64124,
+      "lon": 18.110248,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Dundo Maroje」",
+        "url": "https://www.openstreetmap.org/node/4217128512",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "旧市街のコヴァチカ通りのレストラン。公式の献立（値段は2026年9月10日の基準）に、黒いリゾット24.90ユーロ・ストンのムール貝のブザラ19.10ユーロ・ドゥブロヴニク風パシュティツァダ31.90ユーロ・ドゥブロヴニクのシュポルキ・マカルリ24.90ユーロ・アドリア海のイカのグリル28.90ユーロ・ダルマチアの生ハムとチーズの盛り合わせ15.90ユーロ。ビールはオジュイスコの生（0.3リットル）7.50ユーロ・地元のラキヤ（0.03リットル）4.50ユーロ。ワインは、ミリャスのマルヴァジヤ・ミリノヴィチのプラヴァツ・マリを料理にすすめている。冬の営業時間は、頁に出ていない。",
+       "src": [
+        {
+         "name": "Dundo Maroje の献立（公式の献立の頁。値段は2026年9月10日の基準）",
+         "url": "https://in-dubrovnik.com/dundomaroje/menu/",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Dundo Maroje」",
+         "url": "https://www.openstreetmap.org/node/4217128512",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dundo+Maroje+Dubrovnik"
      }
     ],
     "went": false
@@ -3988,7 +4613,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4003,7 +4628,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4020,7 +4645,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4035,12 +4660,12 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       },
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4052,7 +4677,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     }
@@ -4067,7 +4692,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4082,7 +4707,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4098,26 +4723,58 @@
        {
         "name": "OpenStreetMap「EDEN Kitchen & Bar」",
         "url": "https://www.openstreetmap.org/node/4833153077",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。",
+       "text": "ドゥブロヴニクのカルディナラ・ステピンツァ通り54の店。毎日12時から22時。2025年の献立に、黒いコウイカのリゾット24ユーロ・ダルマチアのブロデット34.50ユーロ・海の幸のブザラ風43.50ユーロ・タコのサラダ21.50ユーロ・イカのグリル31.50ユーロ・パシュティツァダ35ユーロ。冬の営業時間は、確かめられる頁が見つからなかった。",
        "src": [
         {
          "name": "Restaurant Eden の献立（2025年の英語版 PDF）",
          "url": "https://cdn.website.dish.co/media/fb/5f/9192810/Menu-EN.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「EDEN Kitchen & Bar」",
          "url": "https://www.openstreetmap.org/node/4833153077",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
       "went": false,
       "maps": "https://www.google.com/maps/search/?api=1&query=Eden+Dubrovnik"
+     },
+     {
+      "key": "dundo",
+      "name": "ドゥンド・マロイェ（コヴァチカ通りのレストラン）",
+      "local": "Dundo Maroje",
+      "area": "old-town",
+      "lat": 42.64124,
+      "lon": 18.110248,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Dundo Maroje」",
+        "url": "https://www.openstreetmap.org/node/4217128512",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "旧市街のコヴァチカ通りのレストラン。公式の献立（値段は2026年9月10日の基準）に、黒いリゾット24.90ユーロ・ストンのムール貝のブザラ19.10ユーロ・ドゥブロヴニク風パシュティツァダ31.90ユーロ・ドゥブロヴニクのシュポルキ・マカルリ24.90ユーロ・アドリア海のイカのグリル28.90ユーロ・ダルマチアの生ハムとチーズの盛り合わせ15.90ユーロ。ビールはオジュイスコの生（0.3リットル）7.50ユーロ・地元のラキヤ（0.03リットル）4.50ユーロ。ワインは、ミリャスのマルヴァジヤ・ミリノヴィチのプラヴァツ・マリを料理にすすめている。冬の営業時間は、頁に出ていない。",
+       "src": [
+        {
+         "name": "Dundo Maroje の献立（公式の献立の頁。値段は2026年9月10日の基準）",
+         "url": "https://in-dubrovnik.com/dundomaroje/menu/",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Dundo Maroje」",
+         "url": "https://www.openstreetmap.org/node/4217128512",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dundo+Maroje+Dubrovnik"
      }
     ],
     "went": false
@@ -4132,7 +4789,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4147,12 +4804,12 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       },
       {
        "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
        "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4168,26 +4825,63 @@
        {
         "name": "OpenStreetMap「Villa Dubrovnik」",
         "url": "https://www.openstreetmap.org/node/3904052210",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。",
+       "text": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。ヴィラ・ドゥブロヴニクの公式サイトは、ホテルの再開を2027年3月26日と知らせている。12月19〜26日に店が開いているかは確かめられていない。",
        "src": [
         {
          "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
          "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Villa Dubrovnik の公式サイト",
+         "url": "https://www.villa-dubrovnik.hr/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Villa Dubrovnik」",
          "url": "https://www.openstreetmap.org/node/3904052210",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
       "went": false,
       "maps": "https://www.google.com/maps/search/?api=1&query=Giardino+Dubrovnik"
+     },
+     {
+      "key": "dundo",
+      "name": "ドゥンド・マロイェ（コヴァチカ通りのレストラン）",
+      "local": "Dundo Maroje",
+      "area": "old-town",
+      "lat": 42.64124,
+      "lon": 18.110248,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Dundo Maroje」",
+        "url": "https://www.openstreetmap.org/node/4217128512",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "旧市街のコヴァチカ通りのレストラン。公式の献立（値段は2026年9月10日の基準）に、黒いリゾット24.90ユーロ・ストンのムール貝のブザラ19.10ユーロ・ドゥブロヴニク風パシュティツァダ31.90ユーロ・ドゥブロヴニクのシュポルキ・マカルリ24.90ユーロ・アドリア海のイカのグリル28.90ユーロ・ダルマチアの生ハムとチーズの盛り合わせ15.90ユーロ。ビールはオジュイスコの生（0.3リットル）7.50ユーロ・地元のラキヤ（0.03リットル）4.50ユーロ。ワインは、ミリャスのマルヴァジヤ・ミリノヴィチのプラヴァツ・マリを料理にすすめている。冬の営業時間は、頁に出ていない。",
+       "src": [
+        {
+         "name": "Dundo Maroje の献立（公式の献立の頁。値段は2026年9月10日の基準）",
+         "url": "https://in-dubrovnik.com/dundomaroje/menu/",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Dundo Maroje」",
+         "url": "https://www.openstreetmap.org/node/4217128512",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dundo+Maroje+Dubrovnik"
      }
     ],
     "went": false,
@@ -4197,7 +4891,7 @@
       {
        "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
        "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     }
@@ -4212,7 +4906,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4227,7 +4921,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4244,7 +4938,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4259,7 +4953,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4271,7 +4965,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     }
@@ -4286,7 +4980,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4301,12 +4995,12 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       },
       {
        "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
        "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4322,21 +5016,26 @@
        {
         "name": "OpenStreetMap「Villa Dubrovnik」",
         "url": "https://www.openstreetmap.org/node/3904052210",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。",
+       "text": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。ヴィラ・ドゥブロヴニクの公式サイトは、ホテルの再開を2027年3月26日と知らせている。12月19〜26日に店が開いているかは確かめられていない。",
        "src": [
         {
          "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
          "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Villa Dubrovnik の公式サイト",
+         "url": "https://www.villa-dubrovnik.hr/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Villa Dubrovnik」",
          "url": "https://www.openstreetmap.org/node/3904052210",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -4354,21 +5053,26 @@
        {
         "name": "OpenStreetMap「Grad Dubrovnik」",
         "url": "https://www.openstreetmap.org/way/620727220",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "総督邸の前、プレド・ドヴォロム1のカフェレストラン。2026年秋冬の献立（第103版）に、黒いリゾット21.30ユーロ・ダルマチアの生ハム17.80ユーロ・イカ20.30ユーロ（いまの値段）。",
+       "text": "総督邸の前、プレド・ドヴォロム1のカフェレストラン。2026年秋冬の献立（第103版）に、黒いリゾット21.30ユーロ・ダルマチアの生ハム17.80ユーロ・イカ20.30ユーロ（いまの値段）。公式サイトの営業時間は、毎日8時から23時（2026年12月7日に見た）。",
        "src": [
         {
          "name": "Gradska Kavana Arsenal の献立（2026年秋冬・第103版の PDF）",
          "url": "https://www.nautikarestaurants.com/menu/arsenal/english.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Nautika Restaurants の公式サイト（Gradska Kavana Arsenal の頁。営業時間）",
+         "url": "https://www.nautikarestaurants.com/gradska-kavana-arsenal/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Grad Dubrovnik」",
          "url": "https://www.openstreetmap.org/way/620727220",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -4386,26 +5090,63 @@
        {
         "name": "OpenStreetMap「Na ratu」",
         "url": "https://www.openstreetmap.org/way/288954806",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。公式サイトの営業時間は、月曜から日曜まで17時から23時（2026年12月7日に見た）。",
        "src": [
         {
          "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
          "url": "https://www.tavern-arka.restaurant/menus",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Tavern Arka の公式サイト（営業時間）",
+         "url": "https://www.tavern-arka.restaurant/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Na ratu」",
          "url": "https://www.openstreetmap.org/way/288954806",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
       "went": false,
       "maps": "https://www.google.com/maps/search/?api=1&query=Tavern+Arka+Dubrovnik"
+     },
+     {
+      "key": "dundo",
+      "name": "ドゥンド・マロイェ（コヴァチカ通りのレストラン）",
+      "local": "Dundo Maroje",
+      "area": "old-town",
+      "lat": 42.64124,
+      "lon": 18.110248,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Dundo Maroje」",
+        "url": "https://www.openstreetmap.org/node/4217128512",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "旧市街のコヴァチカ通りのレストラン。公式の献立（値段は2026年9月10日の基準）に、黒いリゾット24.90ユーロ・ストンのムール貝のブザラ19.10ユーロ・ドゥブロヴニク風パシュティツァダ31.90ユーロ・ドゥブロヴニクのシュポルキ・マカルリ24.90ユーロ・アドリア海のイカのグリル28.90ユーロ・ダルマチアの生ハムとチーズの盛り合わせ15.90ユーロ。ビールはオジュイスコの生（0.3リットル）7.50ユーロ・地元のラキヤ（0.03リットル）4.50ユーロ。ワインは、ミリャスのマルヴァジヤ・ミリノヴィチのプラヴァツ・マリを料理にすすめている。冬の営業時間は、頁に出ていない。",
+       "src": [
+        {
+         "name": "Dundo Maroje の献立（公式の献立の頁。値段は2026年9月10日の基準）",
+         "url": "https://in-dubrovnik.com/dundomaroje/menu/",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Dundo Maroje」",
+         "url": "https://www.openstreetmap.org/node/4217128512",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dundo+Maroje+Dubrovnik"
      }
     ],
     "went": false
@@ -4420,7 +5161,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4435,12 +5176,12 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       },
       {
        "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
        "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4456,21 +5197,26 @@
        {
         "name": "OpenStreetMap「Villa Dubrovnik」",
         "url": "https://www.openstreetmap.org/node/3904052210",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。",
+       "text": "旧市街の東のホテル、ヴィラ・ドゥブロヴニクの昼の店。献立に黒いリゾット35ユーロ・タコのサラダ30ユーロ・ブロデット46ユーロ・揚げ魚とイカとエビ39ユーロ・肉詰めピーマン37ユーロ・シュポルキ・マカルリ31ユーロ・ダルマチアの生ハムとチーズの盛り合わせ30ユーロ（2024年8月の献立）。高めの値段。ヴィラ・ドゥブロヴニクの公式サイトは、ホテルの再開を2027年3月26日と知らせている。12月19〜26日に店が開いているかは確かめられていない。",
        "src": [
         {
          "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
          "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Villa Dubrovnik の公式サイト",
+         "url": "https://www.villa-dubrovnik.hr/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Villa Dubrovnik」",
          "url": "https://www.openstreetmap.org/node/3904052210",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -4485,7 +5231,7 @@
       {
        "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
        "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     }
@@ -4500,7 +5246,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4515,7 +5261,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4532,7 +5278,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4547,7 +5293,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4564,7 +5310,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4579,12 +5325,12 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       },
       {
        "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
        "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4601,7 +5347,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4616,12 +5362,12 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       },
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4637,21 +5383,26 @@
        {
         "name": "OpenStreetMap「Na ratu」",
         "url": "https://www.openstreetmap.org/way/288954806",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。",
+       "text": "旧市街の北、ザトン湾の店（住所はナ・ラトゥ3A）。毎日17時から23時。2026年の献立に、黒いコウイカのリゾット28ユーロ・ムール貝のブザラ18ユーロ・タコのサラダ18ユーロ・魚のブロデット38ユーロ・イカのグリル30ユーロ・ダルマチアの生ハムとチーズの盛り合わせ20ユーロ・ロザタ6ユーロ。公式サイトの営業時間は、月曜から日曜まで17時から23時（2026年12月7日に見た）。",
        "src": [
         {
          "name": "Tavern Arka の献立（公式サイトの頁。2026年の表示）",
          "url": "https://www.tavern-arka.restaurant/menus",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Tavern Arka の公式サイト（営業時間）",
+         "url": "https://www.tavern-arka.restaurant/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Na ratu」",
          "url": "https://www.openstreetmap.org/way/288954806",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -4669,21 +5420,26 @@
        {
         "name": "OpenStreetMap「Lokanda Peskarija」",
         "url": "https://www.openstreetmap.org/way/171261361",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
-       "text": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。",
+       "text": "旧港のそば（ナ・ポンティ）の魚料理の店。金属の鉢で料理を出す。2026年4月の献立に、ドゥブロヴニクの黒いコウイカのリゾット・ムール貝のブザラ・ダルマチア風のブロデット・タコのサラダ・ロザタが載る。公式サイトは「今季の営業は終わった。2027年春に再開する」と知らせている（2026年12月7日に見た）。12月19〜26日は閉まっている。",
        "src": [
         {
          "name": "Lokanda Peskarija の献立（2026年4月版の PDF）",
          "url": "https://www.lokandapeskarija.com/_files/ugd/47b4f8_4b63144739f44157a5cfcd6e35bc00f8.pdf",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "Lokanda Peskarija の公式サイト",
+         "url": "https://www.lokandapeskarija.com/",
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Lokanda Peskarija」",
          "url": "https://www.openstreetmap.org/way/171261361",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -4703,7 +5459,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4718,7 +5474,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4735,7 +5491,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4750,7 +5506,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4767,7 +5523,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4782,7 +5538,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4799,7 +5555,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4814,16 +5570,49 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       },
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
-    "stores": [],
+    "stores": [
+     {
+      "key": "dundo",
+      "name": "ドゥンド・マロイェ（コヴァチカ通りのレストラン）",
+      "local": "Dundo Maroje",
+      "area": "old-town",
+      "lat": 42.64124,
+      "lon": 18.110248,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Dundo Maroje」",
+        "url": "https://www.openstreetmap.org/node/4217128512",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "旧市街のコヴァチカ通りのレストラン。公式の献立（値段は2026年9月10日の基準）に、黒いリゾット24.90ユーロ・ストンのムール貝のブザラ19.10ユーロ・ドゥブロヴニク風パシュティツァダ31.90ユーロ・ドゥブロヴニクのシュポルキ・マカルリ24.90ユーロ・アドリア海のイカのグリル28.90ユーロ・ダルマチアの生ハムとチーズの盛り合わせ15.90ユーロ。ビールはオジュイスコの生（0.3リットル）7.50ユーロ・地元のラキヤ（0.03リットル）4.50ユーロ。ワインは、ミリャスのマルヴァジヤ・ミリノヴィチのプラヴァツ・マリを料理にすすめている。冬の営業時間は、頁に出ていない。",
+       "src": [
+        {
+         "name": "Dundo Maroje の献立（公式の献立の頁。値段は2026年9月10日の基準）",
+         "url": "https://in-dubrovnik.com/dundomaroje/menu/",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Dundo Maroje」",
+         "url": "https://www.openstreetmap.org/node/4217128512",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dundo+Maroje+Dubrovnik"
+     }
+    ],
     "went": false
    },
    {
@@ -4836,7 +5625,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4851,11 +5640,44 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
-    "stores": [],
+    "stores": [
+     {
+      "key": "dundo",
+      "name": "ドゥンド・マロイェ（コヴァチカ通りのレストラン）",
+      "local": "Dundo Maroje",
+      "area": "old-town",
+      "lat": 42.64124,
+      "lon": 18.110248,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Dundo Maroje」",
+        "url": "https://www.openstreetmap.org/node/4217128512",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "旧市街のコヴァチカ通りのレストラン。公式の献立（値段は2026年9月10日の基準）に、黒いリゾット24.90ユーロ・ストンのムール貝のブザラ19.10ユーロ・ドゥブロヴニク風パシュティツァダ31.90ユーロ・ドゥブロヴニクのシュポルキ・マカルリ24.90ユーロ・アドリア海のイカのグリル28.90ユーロ・ダルマチアの生ハムとチーズの盛り合わせ15.90ユーロ。ビールはオジュイスコの生（0.3リットル）7.50ユーロ・地元のラキヤ（0.03リットル）4.50ユーロ。ワインは、ミリャスのマルヴァジヤ・ミリノヴィチのプラヴァツ・マリを料理にすすめている。冬の営業時間は、頁に出ていない。",
+       "src": [
+        {
+         "name": "Dundo Maroje の献立（公式の献立の頁。値段は2026年9月10日の基準）",
+         "url": "https://in-dubrovnik.com/dundomaroje/menu/",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Dundo Maroje」",
+         "url": "https://www.openstreetmap.org/node/4217128512",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dundo+Maroje+Dubrovnik"
+     }
+    ],
     "went": false
    },
    {
@@ -4868,7 +5690,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4883,7 +5705,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4900,7 +5722,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4915,16 +5737,49 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       },
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
-    "stores": [],
+    "stores": [
+     {
+      "key": "dundo",
+      "name": "ドゥンド・マロイェ（コヴァチカ通りのレストラン）",
+      "local": "Dundo Maroje",
+      "area": "old-town",
+      "lat": 42.64124,
+      "lon": 18.110248,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Dundo Maroje」",
+        "url": "https://www.openstreetmap.org/node/4217128512",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "旧市街のコヴァチカ通りのレストラン。公式の献立（値段は2026年9月10日の基準）に、黒いリゾット24.90ユーロ・ストンのムール貝のブザラ19.10ユーロ・ドゥブロヴニク風パシュティツァダ31.90ユーロ・ドゥブロヴニクのシュポルキ・マカルリ24.90ユーロ・アドリア海のイカのグリル28.90ユーロ・ダルマチアの生ハムとチーズの盛り合わせ15.90ユーロ。ビールはオジュイスコの生（0.3リットル）7.50ユーロ・地元のラキヤ（0.03リットル）4.50ユーロ。ワインは、ミリャスのマルヴァジヤ・ミリノヴィチのプラヴァツ・マリを料理にすすめている。冬の営業時間は、頁に出ていない。",
+       "src": [
+        {
+         "name": "Dundo Maroje の献立（公式の献立の頁。値段は2026年9月10日の基準）",
+         "url": "https://in-dubrovnik.com/dundomaroje/menu/",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Dundo Maroje」",
+         "url": "https://www.openstreetmap.org/node/4217128512",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dundo+Maroje+Dubrovnik"
+     }
+    ],
     "went": false
    },
    {
@@ -4937,7 +5792,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4952,16 +5807,49 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       },
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
-    "stores": [],
+    "stores": [
+     {
+      "key": "dundo",
+      "name": "ドゥンド・マロイェ（コヴァチカ通りのレストラン）",
+      "local": "Dundo Maroje",
+      "area": "old-town",
+      "lat": 42.64124,
+      "lon": 18.110248,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Dundo Maroje」",
+        "url": "https://www.openstreetmap.org/node/4217128512",
+        "seen": "2026-12-07"
+       }
+      ],
+      "why": {
+       "text": "旧市街のコヴァチカ通りのレストラン。公式の献立（値段は2026年9月10日の基準）に、黒いリゾット24.90ユーロ・ストンのムール貝のブザラ19.10ユーロ・ドゥブロヴニク風パシュティツァダ31.90ユーロ・ドゥブロヴニクのシュポルキ・マカルリ24.90ユーロ・アドリア海のイカのグリル28.90ユーロ・ダルマチアの生ハムとチーズの盛り合わせ15.90ユーロ。ビールはオジュイスコの生（0.3リットル）7.50ユーロ・地元のラキヤ（0.03リットル）4.50ユーロ。ワインは、ミリャスのマルヴァジヤ・ミリノヴィチのプラヴァツ・マリを料理にすすめている。冬の営業時間は、頁に出ていない。",
+       "src": [
+        {
+         "name": "Dundo Maroje の献立（公式の献立の頁。値段は2026年9月10日の基準）",
+         "url": "https://in-dubrovnik.com/dundomaroje/menu/",
+         "seen": "2026-12-07"
+        },
+        {
+         "name": "OpenStreetMap「Dundo Maroje」",
+         "url": "https://www.openstreetmap.org/node/4217128512",
+         "seen": "2026-12-07"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dundo+Maroje+Dubrovnik"
+     }
+    ],
     "went": false
    },
    {
@@ -4974,7 +5862,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -4989,7 +5877,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5010,7 +5898,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5020,12 +5908,12 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       },
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5043,7 +5931,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5053,7 +5941,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5070,7 +5958,7 @@
        {
         "name": "OpenStreetMap「Ulica Nikole Tesle」",
         "url": "https://www.openstreetmap.org/way/36931048",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
@@ -5079,12 +5967,12 @@
         {
          "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
          "url": "https://experiencedubrovnik.com/lang/en/get/suveniri/1384/odjeli.html",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Ulica Nikole Tesle」",
          "url": "https://www.openstreetmap.org/way/36931048",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -5104,7 +5992,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5114,7 +6002,7 @@
       {
        "name": "Wikipedia「Croatian cuisine」",
        "url": "https://en.wikipedia.org/wiki/Croatian_cuisine",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5132,7 +6020,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5142,7 +6030,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5159,7 +6047,7 @@
        {
         "name": "OpenStreetMap「Obala Stjepana Radića」",
         "url": "https://www.openstreetmap.org/way/37135702",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
@@ -5168,12 +6056,12 @@
         {
          "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
          "url": "https://experiencedubrovnik.com/lang/en/get/suveniri/1384/odjeli.html",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Obala Stjepana Radića」",
          "url": "https://www.openstreetmap.org/way/37135702",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -5193,7 +6081,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5203,7 +6091,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5221,7 +6109,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5231,7 +6119,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5249,7 +6137,7 @@
       {
        "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
        "url": "https://experiencedubrovnik.com/lang/en/get/suveniri/1384/odjeli.html",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5259,7 +6147,7 @@
       {
        "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
        "url": "https://experiencedubrovnik.com/lang/en/get/suveniri/1384/odjeli.html",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5276,7 +6164,7 @@
        {
         "name": "OpenStreetMap「Prijeko」",
         "url": "https://www.openstreetmap.org/way/37384489",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ],
       "why": {
@@ -5285,12 +6173,12 @@
         {
          "name": "ドゥブロヴニク観光局のお土産屋の一覧（2026年の頁）",
          "url": "https://experiencedubrovnik.com/lang/en/get/suveniri/1384/odjeli.html",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         },
         {
          "name": "OpenStreetMap「Prijeko」",
          "url": "https://www.openstreetmap.org/way/37384489",
-         "seen": "2026-12-04"
+         "seen": "2026-12-07"
         }
        ]
       },
@@ -5310,17 +6198,22 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
     "what": {
-     "text": "フランシスコ会修道院の薬局が、昔の処方でハンドクリームなどを作っている。この薬局は、世界でも古い薬局の1つ。",
+     "text": "フランシスコ会修道院の薬局が、昔の処方でハンドクリームなどを作っている。この薬局は、世界でも古い薬局の1つ。修道院はプラツァ通り30番にあり、博物館と回廊と古い薬局は、冬は9時から14時。11月1日から4月1日は日曜（12月は20日）が休みで、12月25日も休み。大人8ユーロ・学生4ユーロ（公式）。",
      "src": [
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
+      },
+      {
+       "name": "フランシスコ会修道院（Male braće）の博物館の開館時間と値段（公式サイト）",
+       "url": "https://malabraca.com/radno-vrijeme-muzeja/",
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5338,7 +6231,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5348,7 +6241,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5366,7 +6259,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5376,7 +6269,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5396,7 +6289,7 @@
      {
       "name": "Wikipedia「Dubrovnik」（気候の表は1971〜2000年の平年値）",
       "url": "https://en.wikipedia.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -5408,7 +6301,7 @@
      {
       "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -5420,7 +6313,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -5432,7 +6325,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    }
@@ -5448,7 +6341,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -5458,7 +6351,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -5468,7 +6361,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -5484,7 +6377,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -5494,7 +6387,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -5504,7 +6397,37 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
+       }
+      ]
+     },
+     {
+      "text": "冬（12月19〜26日）の足: スルジ山のロープウェイは、公式の時刻表で12月は運休（1〜3月も運休。11月は9時から17時）。公式サイトは、年に一度の整備で休み、3月22日に再開すると知らせている。",
+      "src": [
+       {
+        "name": "Dubrovnik Cable Car の時刻表と値段（公式サイトの頁。値段は2026年9月10日の基準）",
+        "url": "https://www.dubrovnikcablecar.com/timetable-and-prices",
+        "seen": "2026-12-07"
+       },
+       {
+        "name": "Dubrovnik Cable Car（ロープウェイの公式サイト。2026年の頁）",
+        "url": "https://www.dubrovnikcablecar.com",
+        "seen": "2026-12-07"
+       }
+      ]
+     },
+     {
+      "text": "冬（12月19〜26日）の足: ロクルム島の船は、2026年11月9日からの時刻表で、旧港発が10時から15時の毎正時、島発の最後が16時。悪天候では出ない。12月の時刻表は公式サイトに出ていない。船と入島料こみで30ユーロ。",
+      "src": [
+       {
+        "name": "Lokrum の船の時刻表（2026年11月9日から。公式サイトの PDF）",
+        "url": "https://www.lokrum.hr/storage/useful-links/11-2026%20Lokrum%20-%20Plovidbeni%20red_1.pdf",
+        "seen": "2026-12-07"
+       },
+       {
+        "name": "Lokrum 保護区の公式サイト",
+        "url": "https://www.lokrum.hr",
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -5520,7 +6443,7 @@
        {
         "name": "欧州中央銀行（ユーロの参照レート。2026年12月3日）",
         "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -5530,7 +6453,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -5546,7 +6469,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -5556,7 +6479,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -5572,7 +6495,7 @@
        {
         "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
         "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -5582,7 +6505,7 @@
        {
         "name": "Wikivoyage「Dubrovnik」",
         "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      },
@@ -5592,7 +6515,7 @@
        {
         "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
         "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
-        "seen": "2026-12-04"
+        "seen": "2026-12-07"
        }
       ]
      }
@@ -5667,7 +6590,7 @@
      {
       "name": "Wikivoyage「Croatian phrasebook」",
       "url": "https://en.wikivoyage.org/wiki/Croatian_phrasebook",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    }
@@ -5683,7 +6606,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5695,7 +6618,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5707,7 +6630,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5719,7 +6642,7 @@
       {
        "name": "Wikivoyage「Dubrovnik」",
        "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5729,9 +6652,57 @@
      "yen": "5,210",
      "src": [
       {
-       "name": "Wikivoyage「Dubrovnik」",
-       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-       "seen": "2026-12-04"
+       "name": "Dubrovnik Cable Car の時刻表と値段（公式サイトの頁。値段は2026年9月10日の基準）",
+       "url": "https://www.dubrovnikcablecar.com/timetable-and-prices",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    {
+     "label": "ロクルム島（船と入島料）",
+     "local": "30",
+     "yen": "5,210",
+     "src": [
+      {
+       "name": "Lokrum 保護区の公式サイト",
+       "url": "https://www.lokrum.hr",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    {
+     "label": "総督邸（大人）",
+     "local": "15",
+     "yen": "2,600",
+     "src": [
+      {
+       "name": "Dubrovnik Museums の入場券（公式サイト。値段は2026年9月10日の基準）",
+       "url": "https://www.dumus.hr/hr/ulaznice/",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    {
+     "label": "ドゥンド・マロイェの黒いリゾット",
+     "local": "24.90",
+     "yen": "4,320",
+     "src": [
+      {
+       "name": "Dundo Maroje の献立（公式の献立の頁。値段は2026年9月10日の基準）",
+       "url": "https://in-dubrovnik.com/dundomaroje/menu/",
+       "seen": "2026-12-07"
+      }
+     ]
+    },
+    {
+     "label": "ダルマチノの黒いリゾット",
+     "local": "24.80",
+     "yen": "4,310",
+     "src": [
+      {
+       "name": "Dalmatino の献立（2026年5月1日に作られた PDF）",
+       "url": "https://dalmatino-dubrovnik.com/wp-content/uploads/2026/05/dalmatino_tabla_2026-04.pdf",
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5743,7 +6714,7 @@
       {
        "name": "Villa Dubrovnik「Giardino」の昼の献立（2024年8月に置かれた PDF）",
        "url": "https://www.villa-dubrovnik.hr/wp-content/uploads/2024/08/Giardino_KB_EN_02.pdf",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     }
@@ -5757,7 +6728,7 @@
      {
       "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -5768,7 +6739,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -5779,7 +6750,7 @@
      {
       "name": "Wikivoyage「Dubrovnik」",
       "url": "https://en.wikivoyage.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -5790,12 +6761,12 @@
      {
       "name": "Wikipedia「Dubrovnik」（気候の表は1971〜2000年の平年値）",
       "url": "https://en.wikipedia.org/wiki/Dubrovnik",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      },
      {
       "name": "Wikipedia（日本語）「ドゥブロヴニク」",
       "url": "https://ja.wikipedia.org/wiki/%E3%83%89%E3%82%A5%E3%83%96%E3%83%AD%E3%83%B4%E3%83%8B%E3%82%AF",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -5806,7 +6777,7 @@
      {
       "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    },
@@ -5817,7 +6788,7 @@
      {
       "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    }
@@ -5828,7 +6799,7 @@
     {
      "name": "Wikipedia「Dubrovnik」（気候の表は1971〜2000年の平年値）",
      "url": "https://en.wikipedia.org/wiki/Dubrovnik",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ],
    "months": [
@@ -5915,7 +6886,7 @@
       {
        "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5926,7 +6897,7 @@
       {
        "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5937,7 +6908,7 @@
       {
        "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     },
@@ -5948,7 +6919,7 @@
       {
        "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
-       "seen": "2026-12-04"
+       "seen": "2026-12-07"
       }
      ]
     }
@@ -5964,7 +6935,7 @@
      {
       "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ],
     "maps": "https://www.google.com/maps/search/?api=1&query=Veleposlanstvo+Japana+Zagreb+Dubrovnik"
@@ -5975,18 +6946,43 @@
      {
       "name": "外務省 海外安全ホームページ（クロアチア 安全対策基礎データ。2025年11月27日更新）",
       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_188.html",
-      "seen": "2026-12-04"
+      "seen": "2026-12-07"
      }
     ]
    }
   },
   "holidays": {
-   "text": "夏（7月10日から8月25日）はドゥブロヴニク夏祭りの季節。ロヴリイェナツ要塞の『ハムレット』の上演が象徴になっている。",
+   "text": "12月25日（金）のクリスマスと26日（土）の聖ステファノの日は国の祝日。日曜と祝日は、空港やバスターミナルの店とガソリンスタンドのほかは、店・パン屋・市場を開けない決まりで、ごく観光の強い地域に例外があることもある。食べ物や買い物は24日までにすませておくと安心。城壁は12月25日だけ休み。ドゥブロヴニク博物館は、12月24日は9時から12時、25日は休み。待降節の催し「Advent u Gradu」は、2026年11月28日から2027年1月3日と観光局の暦に載っている。同じ暦に、バレエ『くるみ割り人形』が12月19日から23日の19時（マリン・ドゥルジッチ劇場）、塩だらの料理の催し「Dani bakalara」が12月18日から24日と載っている。夏（7月10日から8月25日）はドゥブロヴニク夏祭りの季節で、ロヴリイェナツ要塞の『ハムレット』の上演が象徴になっている。",
    "src": [
+    {
+     "name": "クロアチア外務省「Croatian and U.S. holidays」（2026年12月の祝日）",
+     "url": "https://mvep.gov.hr/embassy-114969/croatian-and-u-s-holidays/180285",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "ADAC「Kroatien: Geschäfte an Sonntagen und Feiertagen geschlossen」（2026年8月5日）",
+     "url": "https://www.adac.de/news/kroatien-geschaefte-feiertage/",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "City walls Dubrovnik 公式サイトのよくある質問",
+     "url": "https://citywallsdubrovnik.hr/faq/?lang=en",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "Dubrovnik Museums（ドゥブロヴニク博物館）の開館時間（公式サイト）",
+     "url": "https://www.dumus.hr/en/opening-hours/",
+     "seen": "2026-12-07"
+    },
+    {
+     "name": "ドゥブロヴニク市観光局の催しの暦（2026年12月）",
+     "url": "https://kalendar.dubrovnik.hr/dubrovnik-winter-festival-2/?lang=en",
+     "seen": "2026-12-07"
+    },
     {
      "name": "Wikipedia「Dubrovnik Summer Festival」",
      "url": "https://en.wikipedia.org/wiki/Dubrovnik_Summer_Festival",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ]
   },
@@ -5996,51 +6992,51 @@
     {
      "name": "Wikipedia「Time in Croatia」",
      "url": "https://en.wikipedia.org/wiki/Time_in_Croatia",
-     "seen": "2026-12-04"
+     "seen": "2026-12-07"
     }
    ]
   }
  },
  "unknown": [
   {
-   "what": "城壁の入場料（大人40ユーロ）がいまの値段か",
-   "why": "Wikivoyage の値段で、更新の日付が書いていない。公式サイト（citywallsdubrovnik.hr）の頁には値段が出ていない"
+   "what": "城壁の入場料（大人40ユーロ）がいまの値段か・冬の時間（10時から15時）が公式の時間か",
+   "why": "公式の予約店は、日と券を選ぶ画面の中に値段と時間があり、頁の字では読めない。公式サイトの城壁の頁にも時間と値段が無い。Wikivoyage は夏8時から19時半・冬10時から15時・40ユーロ。再販の頁は冬を9時から15時と書き、2026年の値段も35ユーロと40ユーロに割れる。公式で確かめられたのは、冬が11月1日から3月31日・12月25日は休み・終わりの時刻が最後の入場の時刻・切符の中身まで（公式のよくある質問と予約店）"
   },
   {
-   "what": "スルジ山のロープウェイが冬に動いているか・次の再開の日",
-   "why": "公式サイトは「年に一度の整備で休み、4月1日に再開」と知らせるだけで、どの年の4月かが書いていない"
+   "what": "ロクルム島の12月の船が出るか・時刻",
+   "why": "公式サイトの時刻表は、2026年11月9日からの分（10時から15時の毎正時）までで、終わりの日が書かれていない。12月の名前の時刻表は置かれていない（頁が無い）。船と入島料こみ30ユーロは公式で確かめた"
   },
   {
-   "what": "ロクルム島の船の値段・時刻・入島料",
-   "why": "船が旧港から10分ほどで出ることしか見つからない。2024年以降の値段と時刻の出どころが無い"
+   "what": "スポンザ宮殿のいまの入場料と冬の時間・大聖堂の宝物館の値段と時間",
+   "why": "スポンザ宮殿は国の古文書館で、公式の時間表の頁を見つけられない。冬の時間は10〜15時・9〜16時（月曜休み）・8〜17時と案内が割れる。宝物館の2ユーロ・9時から18時は、Wikivoyage の日付の無い値段。総督邸は公式（ドゥブロヴニク博物館）で確かめて事実にした"
   },
   {
-   "what": "スポンザ宮殿・総督邸・大聖堂の宝物館の入場料と時間",
-   "why": "Wikivoyage の値段は更新の日付が無く、総督邸は15ユーロと5.30ユーロで食い違う"
+   "what": "モスタル・コトル・ストンの冬の日帰りの便の値段と時刻",
+   "why": "バス会社の公式の時刻表を読めず、予約サイトは便の数・初便・終便がサイトごとに違う（モスタルは1日2本から複数まで）。コトルは高い季節の11時の便しか見つからない。ストンの城壁は12月25日以外は毎日開いているが（公式）、冬の時間と値段は公式の頁で読めなかった"
   },
   {
-   "what": "モスタル・コトル・ストンの日帰りの便の値段と時刻",
-   "why": "Wikivoyage の「約3時間・14ユーロ・1日2本」（モスタル）しか確かめていない。コトルとストンのバスと見学の便は見つからない"
+   "what": "店に結べなかった料理（バカラル・ゼレナ・メネストラ・グレガダ・ペカ・サルマ・ソパルニク・パグ島のチーズ・フリトゥレ・クロシュトゥレ・パラチンケ・プロシェク・ベヴァンダ）を出す店",
+   "why": "2024年以降の献立で、街の店だと分かるものが見つからない。12月18日から24日の塩だらの催し「Dani bakalara」は、観光局の暦に載っているが、出す店の名前が暦の字に無い。今回、ドゥンド・マロイェとダルマチノの献立から、黒いリゾット・ブザラ・パシュティツァダ・シュポルキ・マカルリ・イカ・タコのサラダ・ブロデット・プルシュット・プラヴァツ・マリ・マルヴァジヤ・オジュイスコ・ラキヤを結んだ"
   },
   {
-   "what": "店に結べなかった料理（ゼレナ・メネストラ・バカラル・グレガダ・ペカ・フリトゥレほか）を出す店",
-   "why": "2024年以降の献立で、街の店だと分かるものが見つからない（グレガダ38ユーロを載せた2025年の献立はあったが、店の場所が書かれていなかった）"
+   "what": "お土産の店（クラシュ・グリゴラ・バチャン）のいまの品ぞろえと値段・12月24〜26日の営業",
+   "why": "観光局の一覧（2026年）は売る物の種類（チョコレート・食べ物とワイン・コナヴレの刺繍）だけで、品書きと値段と営業時間は載っていない。25日と26日は祝日で、店は開けない決まり（ADAC。2026年8月）。店で確かめる"
   },
   {
-   "what": "お土産の店（クラシュ・グリゴラ・バチャン）のいまの品ぞろえと値段",
-   "why": "観光局の一覧（2026年）は売る物の種類（チョコレート・食べ物とワイン・コナヴレの刺繍）だけで、品書きと値段は載っていない。店で確かめる"
+   "what": "フランシスコ会の薬局のハンドクリームの売り場・珊瑚の店の場所と時間・スーパー（コンズム）の祝日の時間",
+   "why": "フランシスコ会修道院の博物館・回廊・古い薬局の時間と値段は公式で確かめて事実にした（プラツァ通り30番。冬は9時から14時）。ハンドクリームを売る薬局の窓口の時間は、公式の頁に無い。珊瑚の店は OpenStreetMap で点を引けず、Wikivoyage の案内しかない。コンズムは旧市街（グンドゥリッチ広場）に OpenStreetMap の点があるが、24日から26日の営業時間は確かめられない"
   },
   {
-   "what": "フランシスコ会の薬局・珊瑚の店・スーパー（コンズム）の場所と、いまの品ぞろえ",
-   "why": "Wikivoyage の案内しか無く、座標（OpenStreetMap の点）を取れなかった"
+   "what": "ストンの牡蠣のレストラン（ボタ・サレ・カペタノヴァ・クーチャ）がいま開いているか・値段",
+   "why": "店の公式の頁で営業時間と献立を読めなかった。Time Out の頁は「1月から12月・11時から24時」だが、値段がクーナ（ユーロの前の通貨）のまま残っていて古い"
   },
   {
-   "what": "ストンの牡蠣のレストランがいま開いているか・値段",
-   "why": "Wikivoyage の「ボタ・サレ」の案内に日付が無い"
+   "what": "ドゥブロヴニク・パスの2026年の値段（夏・冬）",
+   "why": "公式を名乗る頁（dubrovnikpass.com・空港の dbv.hr）を作業箱から開けなかった（読み込み中の表示・接続できず）。検索の要約は1日20ユーロと40ユーロに割れ、Wikivoyage は夏40・50・60ユーロ・冬15・25・35ユーロ。夏と冬の切り替えの日も出どころが無い"
   },
   {
-   "what": "旧市街の食堂の昼と夜の値段（ジャルディーノ以外）",
-   "why": "標準の値段が書かれた2024年以降の献立が見つからない。Wikivoyage の値段は古い（ユーロになる前のものを含む）"
+   "what": "エデンとドゥブラフカ1836とドゥンド・マロイェが12月19〜26日に開いているか",
+   "why": "エデンは冬の営業を示す頁が見つからない。ドゥブラフカ1836の公式の頁は「2025年のシーズンは閉店」のままで、ドゥンド・マロイェの献立の頁には営業時間が出ていない。店に確かめる"
   }
  ],
  "shorts": {
@@ -6048,7 +7044,7 @@
    {
     "name": "site/content/shorts.ts の balkans の章（チャンネルのショートのタブから焼いたもの）",
     "url": "https://www.youtube.com/channel/UCCwutAH6ieHNvdyJAfSld7w/shorts",
-    "seen": "2026-12-04"
+    "seen": "2026-12-07"
    }
   ],
   "items": []
