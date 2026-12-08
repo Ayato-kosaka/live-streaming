@@ -75,9 +75,11 @@ CITIES_TS = ROOT / "site" / "content" / "cities.ts"
 
 #: YouTube の説明欄の上限（バイト）。超えるなら書かずに数える
 MAX_BYTES = 5000
-#: 割り当ての日1つで書く本数の上限（1本 50 単位）。10,000 − 読む分（2回で 100 ほど）− Functions に残す余白 3,400
-#: （2026-12-08 に `--mode quota` で測った、直近の日ごとの最大の倍ほど）。**割り当てを上げてもらう（審査）までは、ここが天井**
-DAILY_CAP = 130
+#: 割り当ての日1つで書く本数の上限（1本 50 単位で 7,500）。読む分（1回 40 ほど・繋ぎと保険で2回）を足しても 7,600 で、
+#: **島の Functions に 2,400 残る。** 2026-12-08 に `--mode quota` で測った直近31日の日ごとの最大は 408（ふだん 100〜250。
+#: 配信を探す `liveBroadcasts.list` とチャットに書く `liveChatMessages.insert`）なので、その6倍ほど。
+#: 割り当ての 10,000 を上げるには YouTube の審査が要るので、上げずにこの内で回す（815本は6日ほどで追いつく）
+DAILY_CAP = 150
 #: 1回にまとめて読む本数（API の上限）
 PAGE = 50
 
@@ -99,12 +101,16 @@ BREAK = set(filter(None, os.environ.get("YT_DESC_BREAK", "").split(",")))
 
 # ---------------------------------------------------------------- 説明欄（素の関数）
 
-def strip_old(desc: str) -> str:
+def strip_old(desc: str, stats: dict | None = None) -> str:
     """いまの説明欄から、前の塊・北欧旅ナウ・古い家・PRISM の字を消した**残り**。
 
     消したせいで空行が2つ続いたところだけ1つにする（もとから続いていた空行は触らない）。
-    頭と末尾の空行は詰める。
+    頭と末尾の空行は詰める。`stats` を渡すと、消した行の数を種類ごとに足す（ログには数だけ出す）
     """
+    def note(k: str) -> None:
+        if stats is not None:
+            stats[k] = stats.get(k, 0) + 1
+
     out: list[str] = []
     cut_since = False  # 前に残した行のあと、何か消したか
     for ln in desc.split("\n"):
@@ -112,14 +118,18 @@ def strip_old(desc: str) -> str:
         drop = False
         if body.startswith(BLOCK_HEADS) and HOST in ln and "block" not in BREAK:
             drop = True
+            note("block")
         elif any(w in ln for w in NOW_WORDS) and "now" not in BREAK:
             drop = True
+            note("now")
         elif any(h in ln for h in OLD_HOSTS) and "old" not in BREAK:
             drop = True
+            note("old")
         elif PRISM.search(ln) and "prism" not in BREAK:
             new = PRISM.sub("", ln)
             if not ln[:1].isspace():
                 new = new.lstrip()
+            note("prism")
             if new.strip():
                 ln = new
             else:
@@ -128,6 +138,7 @@ def strip_old(desc: str) -> str:
             cut_since = True
             continue
         if not body and cut_since and out and not out[-1].strip() and "squash" not in BREAK:
+            note("squash")
             continue
         out.append(ln)
         cut_since = False
@@ -548,10 +559,12 @@ class Result:
 def plan(arch: list[dict], isl: Island, held: set[str]) -> tuple[list, dict]:
     """（書く動画の並び [(動画, 書くべき説明欄)]、数）。並びは新しい順"""
     todo, c = [], {"archives": len(arch), "private": 0, "same": 0, "change": 0, "over": 0, "held": 0}
+    cut: dict = {}
     for v in arch:
         if v["privacy"] == "private":
             c["private"] += 1
             continue
+        strip_old(v["desc"], cut)
         w = want(v["desc"], block_for(v["id"], jst_day(v["start"]), isl))
         if w == v["desc"]:
             c["same"] += 1
@@ -563,6 +576,7 @@ def plan(arch: list[dict], isl: Island, held: set[str]) -> tuple[list, dict]:
         else:
             c["change"] += 1
             todo.append((v, w))
+    c.update({f"cut_{k}": n for k, n in sorted(cut.items())})
     return todo, c
 
 
