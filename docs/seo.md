@@ -96,6 +96,8 @@
 | 2026-12-05 | **イスタンブールを検索に出した**（ガイド `/travel/turkey/istanbul` と記事5本 `blue` `galata` `ferry` `touts` `arrival` の公開前の印を外した。行った街で、運営が本番の390幅・確かめ表を見て公開した。`/city-guide` 段5）。`/travel`・索引・IndexNow・`/all` はひとりでに。付箋・島の板は足さない（もう過ぎた国） | `--expect prod` の `jsonld:/travel/turkey/istanbul`（Article+ItemList+FAQPage）と記事5本の `Article`・採点の「検索に出している」 |
 | 2026-12-05 | **キプロスを検索に出した**（入口の面 `/travel/cyprus/{nicosia,larnaca}`・記事 `nicosia/{old-town,first-week}` `larnaca/{after-egypt,airport}` の公開前の印を外した。記事だけの街で、本文は配信の facts から。パフォスは話が薄く書いていない。運営が本番の390幅と重い見張りを見て決めた。#1537） |
 
+| 2026-12-08 | **配信アーカイブの説明欄に島へのリンクを、毎晩ひとりでに**（ADR 0048・0049・M-35。#1641）。頭に 📍 その日にいた街のガイドか国の面（北欧旅のあいだは北欧旅の面）、末尾に 📝 その動画を貼っている記事（最大2本）と 🏝 島のトップ。PRISM のひな形の「北欧旅ナウ」・古い家・`#PRISMLiveStudio` は消す。測った日の説明欄が島を指していたのは 737本中26本 | 週の表の「外からのリンク」・`yt-desc-down` の issue・`python/yt_desc_selftest.py` |
+
 **入れていないもの**: Bing Webmaster Tools（入るには、あやとの Google アカウントの情報を bing.com に渡す同意と、
 新しい Bing の利用者の作成が要る。#1262 で止めた）。IndexNow で URL は Bing に届く。順位や語の数を Bing の側で見たくなったら、そのとき入る。
 
@@ -171,6 +173,7 @@
 | 採点（100点） | `python/seo_score.py`（項目と重みは `CARD`。面の型と狙う語は `seo_targets.json` の `pages` の `kind` `head`）。手元で測れない2つ（外からのリンク・週の表示）は週の表の印から引く | `python/seo_score_selftest.py`（対照6つ） |
 | 国の地図の絵 | `site/components/atlas/countryArt.ts`（絵の組みかた。面と焼く道具が同じ1本を読む）→ `tools/sprites/countrymap_bake.mjs` で焼く → `site/content/atlas/mapArt.json`（焼いた絵の指紋）。地図のデータか組みかたを変えたら焼き直す（古いと面は SVG を直に描くほうへ戻り、検索の点だけが落ちる） | `tools/sprites/countrymap_selftest.mjs` |
 | 競合の表 | `python/seo_compete.py run --out <置き場>`（Yahoo! JAPAN の上位を読んで同じ物差しで） | 採点と同じ物差し（`python/seo_page.py`） |
+| 配信アーカイブの説明欄 | `.github/workflows/yt_desc.yml`（取り込みの後ろに繋ぐ。保険の cron）→ `python/yt_desc.py`。塊は滞在の表（📍。切りかたは `site/lib/guideDay.ts` を node でそのまま）と本番の記事の面（📝）から。書くのは割り当ての日1つで `DAILY_CAP` 本まで・配信中は書かない。鍵は `YOUTUBE_REFRESH_TOKEN`（島の Functions と同じ割り当ての枠）。書く前の説明欄は BigQuery `youtube_chat.yt_desc_log`。手で押すのは `mode`: count / write / scope / quota / restore / release | `python/yt_desc_selftest.py`（毎 PR・対照10本）・落ちたら `yt-desc-down` の issue |
 
 - 週の表は**狙う語以外の語を1つも出さない**（数と表示の合計だけ）。打たれた語には人の名前が混ざりうる。issue も Actions のログも公開
 - 数の線（`title-short<=0` など）は**入れた日の本番の値**で縛ってある。直して下がったら `PRESETS["prod"]` も下げる

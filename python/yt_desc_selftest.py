@@ -202,9 +202,9 @@ def update_checks() -> None:
             return [{**after, "desc": "前" if Stale.n == 1 else "後"}]
 
     check("6. 書いた直後に古い説明欄が返っても、間を空けた読み直しで通る",
-          Y.read_back(Stale("t"), [(v, "後")], print, waits=(0, 0)) == [])
+          Y.read_back(Stale("t"), [(v, "後")], lambda _: None, waits=(0, 0)) == [])
     check("6. 最後まで違えば落ちたに数える",
-          Y.read_back(Stale("t"), [(v, "別")], print, waits=(0, 0)) == ["abcdefghijk"])
+          Y.read_back(Stale("t"), [(v, "別")], lambda _: None, waits=(0, 0)) == ["abcdefghijk"])
 
 
 DRILLS = ("block", "now", "old", "prism", "squash", "split", "nordic", "border", "draft", "keep")
