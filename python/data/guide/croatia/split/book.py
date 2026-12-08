@@ -541,8 +541,8 @@ compose = {
     "items": {},
     "about": {"palace": {"q": "なぜ宮殿の中に街がある？", "icon": "castle"}, "flower": {"q": "なぜ「地中海の花」？", "icon": "plaza"},
               "sport": {"q": "スポーツの街って本当？", "icon": "museum"}},
-    "areas": {"palace": {"color": "#d9ccf5", "plan": [3, 1, 2]}, "varos": {"color": "#ffc4d2", "plan": [1, 1, 2]},
-              "marjan": {"color": "#ffd98a", "plan": [2, 1, 2]}},
+    "areas": {"palace": {"color": "#d9ccf5", "plan": [2, 2, 2]}, "varos": {"color": "#ffc4d2", "plan": [1, 2, 1]},
+              "marjan": {"color": "#ffd98a", "plan": [1, 1, 2]}},
     "summary": {
         "season": {"icon": "sun", "value": "5〜9月", "lead": "最高気温が23〜31℃", "to": "#guide-season"},
         "safety": {"icon": "key", "value": "比較的安全", "lead": "観光地のスリに注意", "to": "#guide-safety"},
