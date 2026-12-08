@@ -41,6 +41,7 @@
  */
 
 import {logger} from "firebase-functions";
+import {GAME_ISLAND, WEAR_RANGE} from "./game/rules.gen";
 import * as admin from "firebase-admin";
 import {randomUUID} from "crypto";
 import {
@@ -79,13 +80,12 @@ const KEEP_NAME_DEFAULT = "はじめの絵";
 const CACHE = "public, max-age=31536000, immutable";
 
 /**
- * 遊ぶ島（`site/content/game.ts` の `GAME_ISLAND`）と、持たせる位置・大きさの幅
- * （同じく `WEAR_RANGE`）。**正はあちら。** くらしの口の写し
- * （`functions/src/game/rules.gen.ts`、#1633）が入ったら、そこから読む。
- * それまでは、ずれたら `functions/selftest/wardrobe_selftest.mjs` が落ちる。
+ * 遊ぶ島と、持たせる位置・大きさの幅。**正は `site/content/game.ts`**
+ * （`GAME_ISLAND`・`WEAR_RANGE`）で、ここは機械の写し（`functions/src/game/rules.gen.ts`。
+ * `functions/tools/gamerules.mjs` が写し、ずれたら `--check` が落ちる）から読む。
  */
-export const GAME_ISLAND = "balkans";
-export const HELD_RANGE = {x: [0, 1], y: [0, 1], s: [0.15, 0.6]} as const;
+export {GAME_ISLAND};
+export const HELD_RANGE = WEAR_RANGE;
 
 /** くらしの書類（#1633 が書く。ここは読むだけ）。 */
 const PLAYERS = admin.firestore().collection("gamePlayers");

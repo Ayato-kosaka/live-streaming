@@ -26,6 +26,7 @@
  * （無い用事を受け取るなど）も `bad-request`（枠は使う。何も書かない）。
  */
 
+import {logger} from "firebase-functions";
 import {SKIP} from "./rules.gen";
 import {OP_ID, parseAct} from "./reducer";
 import {parseMarketAct} from "./market";
@@ -44,14 +45,22 @@ type Json = Record<string, unknown>;
 
 /** 呼ぶ側から借りるもの。「誰か」を見るところを増やさない */
 export type GameDeps = {
-  /** ログインしている人 */
-  whoIs: (header?: string) => Promise<{uid: string} | null>;
+  /** ログインしている人。チャンネルを結んでいれば channelId が入る */
+  whoIs: (header?: string) => Promise<{uid: string; channelId?: string} | null>;
   /** あやとなら uid、違えば null */
   ownerUid: (header?: string) => Promise<string | null>;
   /** 1日の枠を1つ使う。枠の中なら true */
   takeQuota: (who: string, kind: string, limit: number) => Promise<boolean>;
   /** いまの時刻（見張りが時計を進めるため。ふだんは `Date.now`） */
   now?: () => number;
+  /**
+   * 持たせた料理を、本人のキャラクターへ写す（`wardrobe.ts` の `syncHeldDish`。
+   * 決定の記録 0049）。`wear` が通ったあとに呼ぶ。**写せなくても遊びの答えは変えない**
+   * （キャラクターの無い人・作っていない料理は、くらしの中だけで持つ）。
+   * 借りる形にするのは、`game/` から `wardrobe.ts` を読み込まないため（見張りの
+   * 偽の `require` が `game/` の外を辿れない。`islandApi.ts` の取り付けのコメント）
+   */
+  syncHeld?: (uid: string, channelId: string | undefined) => Promise<unknown>;
 };
 
 export type GameReq = {
@@ -238,6 +247,12 @@ export async function handleGame(
   const out: Out = act ?
     await runAct(who.uid, act, now, ads) :
     await runMarket(who.uid, mact as NonNullable<typeof mact>, now);
+  if (out.ok && act?.type === "wear" && deps.syncHeld) {
+    await deps.syncHeld(who.uid, who.channelId).catch((e: unknown) => {
+      const why = e instanceof Error ? e.message : "?";
+      logger.warn(`game: held sync failed (${why})`);
+    });
+  }
   const me = await loadMe(who.uid, now, ads);
   if (!out.ok) {
     refuse(res, out.why === "bad-request" ? 400 : 200, out.why, me);

@@ -31,6 +31,7 @@
  */
 
 import {
+  TOKENS,
   UID,
   blind,
   build,
@@ -65,7 +66,13 @@ function envOf(patches) {
   holder.db = fdb.db;
   const http = load("game/http", {holder, patches});
   const clock = {t: T0};
-  const {call, quota} = caller(http, clock);
+  const {call, quota, deps} = caller(http, clock);
+  /* 持たせた料理をキャラクターへ写す道（借りもの）。呼ばれた回を覚え、細工で投げさせる */
+  const held = {calls: [], fail: false};
+  deps.syncHeld = async (uid, channelId) => {
+    held.calls.push([uid, channelId]);
+    if (held.fail) throw new Error("写せない");
+  };
   let n = 0;
   const op = () => `op-${String(++n).padStart(6, "0")}`;
   const act = (tok, body) => call("POST", "/game/act", tok, {op: op(), ...body});
@@ -82,7 +89,7 @@ function envOf(patches) {
   const mark = () => fdb.stats.writes.length;
   const wrote = (from) => fdb.stats.writes.slice(from)
     .filter((p) => /^game(Players|Island|Listings)\//.test(p)).length;
-  return {http, fdb, clock, call, quota, op, act, me, pid, doc, poke, mark, wrote};
+  return {http, fdb, clock, call, quota, op, act, me, pid, doc, poke, mark, wrote, held};
 }
 
 const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -371,6 +378,24 @@ const checks = [
     },
   },
   {
+    name: "14 持たせたら本人のキャラクターへ写す道を1回だけ呼ぶ。写せなくても答えは変えない（決定の記録 0049）",
+    run: async (E) => {
+      await E.me("Bearer a");
+      const wear = {dish: BREAD, x: 0.7, y: 0.6, s: 0.3};
+      await E.act("Bearer a", {type: "cook.start", stove: "stove-1", slug: BREAD});
+      E.clock.t += 20 * MIN;
+      await E.act("Bearer a", {type: "cook.collect", stove: "stove-1"});
+      if (E.held.calls.length) return `持たせていないのに写した（${E.held.calls.length} 回）`;
+      const r1 = await E.act("Bearer a", {type: "wear", wear});
+      if (!r1.body.ok || E.held.calls.length !== 1) return `持たせたのに写す道を ${E.held.calls.length} 回 ${why(r1)}`;
+      if (E.held.calls[0][0] !== TOKENS["Bearer a"]) return `他人の uid で写した ${E.held.calls[0][0]}`;
+      E.held.fail = true;
+      const r2 = await E.act("Bearer a", {type: "wear", wear: {...wear, dish: null}});
+      return (r2.status === 200 && r2.body.ok && r2.body.me.wear.dish === null) ||
+        `写せなかったら遊びの答えまで変わった ${why(r2)}`;
+    },
+  },
+  {
     name: "13 レシピ屋の値段は recipePrice。足りなければ coins",
     run: async (E) => {
       await E.me("Bearer a");
@@ -462,10 +487,15 @@ const breaks = {
     ]]},
     red: [checks[11].name],
   },
+  held: {
+    why: "持たせてもキャラクターへ写さない",
+    patches: {"game/http": [['=== "wear" && deps.syncHeld', '=== "nope" && deps.syncHeld']]},
+    red: [checks[12].name],
+  },
   coins: {
     why: "レシピ屋でコインの残りを見ない",
     patches: {"game/reducer": [["if (next.coins < price)", "if (false)"]]},
-    red: [checks[12].name],
+    red: [checks[13].name],
   },
 };
 

@@ -519,7 +519,7 @@ const CONTROLS = [
     "9m syncHeldDish も2人当たる人には写さない"],
   ["作った料理だけを持たせる", ["if (!(typeof n === \"number\" && n >= 1)) {", "if (false) {"],
     "9c 作っていない料理は持たせない（403・書かない）"],
-  ["本人のくらしだけを読む", ["${exports.GAME_ISLAND}_${uid}", "${exports.GAME_ISLAND}_uid-other"],
+  ["本人のくらしだけを読む", ["${rules_gen_1.GAME_ISLAND}_${uid}", "${rules_gen_1.GAME_ISLAND}_uid-other"],
     "9d 他人のくらしは読まない"],
   ["幅の外は写さない", ["!within(wear.s, exports.HELD_RANGE.s)", "false"],
     "9g 幅の外（s 0.9）は写さない（400・前のまま）"],
