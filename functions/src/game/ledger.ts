@@ -1,0 +1,416 @@
+/**
+ * ジュエルの台帳（`docs/island-game.md` G-51〜G-55・決定の記録 0048）。
+ *
+ * - 1件ごとに出どころ（投げ銭の Checkout の番号・テスト・運営）と、
+ *   付いた日・消える日を持つ。**消える日は付いた日から決まった日数で、延びない**
+ * - 使うときは**消える日の近いものから**
+ * - 返金・チャージバックで1件を取り消す。使ってしまったぶんは**負い目**
+ *   （`jewelDebt`）になり、負い目のあるあいだは使えない。残っているほかの
+ *   ジュエルと、あとから付いたジュエルは、まず負い目を埋める
+ *
+ * 置き場は `gamePlayers/{島}_{uid}/jewels/{付けた id}`。負い目と、その月に
+ * 投げ銭で付いた数は、くらし（`gamePlayers/{島}_{uid}`）が持つ。
+ *
+ * ## ここは実行時に何も読み込まない（`firebase-functions` の記録だけ）
+ *
+ * 投げ銭の受け口（`tip.ts` の `recordPaid`）がここを読む。**お金の道に
+ * 遊びの中身を引き込まない**ために、決まりの数（`jewelsForTip`・期限の日数）は
+ * 呼ぶ側が `rules.gen` から渡す。読み込むのは型だけ（書き出すと消える）。
+ * 見張りの偽の `require` が `game/` の下の入れ子を辿れないことにも合う
+ * （`functions/selftest/tip_selftest.mjs` ほか、`islandApi` を読む見張りぜんぶ）。
+ */
+
+import {logger} from "firebase-functions";
+
+/** くらしの入れ物。書類 id は `{島}_{uid}`（`playerId`） */
+export const PLAYERS = "gamePlayers";
+/** くらしの下の、ジュエル1件ずつ */
+export const JEWELS = "jewels";
+
+/** 1人の、残りのあるジュエルを読む窓（`capped` で鳴らす） */
+export const LOTS_MAX = 200;
+
+/** 出どころ。投げ銭・テスト・運営（試験・お詫び） */
+export type JewelSource = "tip" | "test" | "operator";
+
+/** ジュエル1件 */
+export type Grant = {
+  id: string;
+  n: number;
+  left: number;
+  source: JewelSource;
+  /** 投げ銭なら Checkout の番号。テスト・運営なら、その操作の番号 */
+  ref: string;
+  grantedAt: number;
+  expiresAt: number;
+  revoked?: boolean;
+  revokedAt?: number;
+};
+
+/** 1件の残りを直す */
+export type LotUpdate = {id: string; left: number};
+
+/** 決まりの数。**呼ぶ側が `rules.gen` から渡す**（冒頭の注） */
+export type JewelRules = {
+  jewelsForTip: (yen: number, monthSoFar: number) => number;
+  jewelDays: number;
+};
+
+/**
+ * くらしの書類 id。
+ * @param {string} island 遊ぶ島
+ * @param {string} uid ログインした人
+ * @return {string} 書類 id
+ */
+export function playerId(island: string, uid: string): string {
+  return `${island}_${uid}`;
+}
+
+/**
+ * 投げ銭から付けた1件の id。**Checkout の番号から決める**ので、
+ * 同じ投げ銭が何度来ても1件。
+ * @param {string} sessionId Checkout Session の ID
+ * @return {string} 書類 id
+ */
+export function tipGrantId(sessionId: string): string {
+  return `tip_${sessionId}`;
+}
+
+/**
+ * 日本時間の暦の月（`YYYY-MM`）。投げ銭の月の上限を数える単位。
+ * @param {number} ms 時刻
+ * @return {string} 月
+ */
+export function jstMonth(ms: number): string {
+  return new Date(ms + 9 * 3600_000).toISOString().slice(0, 7);
+}
+
+/**
+ * 書類の中身を、ジュエル1件として読む。読めなければ null。
+ * @param {string} id 書類 id
+ * @param {Record<string, unknown>} v 中身
+ * @return {Grant | null} 1件
+ */
+export function grantOf(id: string, v: Record<string, unknown>): Grant | null {
+  const num = (x: unknown): number => (typeof x === "number" ? x : NaN);
+  const g: Grant = {
+    id,
+    n: num(v.n),
+    left: num(v.left),
+    source: v.source as JewelSource,
+    ref: String(v.ref ?? ""),
+    grantedAt: num(v.grantedAt),
+    expiresAt: num(v.expiresAt),
+    ...(v.revoked === true ? {revoked: true} : {}),
+  };
+  if (![g.n, g.left, g.grantedAt, g.expiresAt].every(Number.isFinite)) {
+    return null;
+  }
+  return g;
+}
+
+/**
+ * いま使えるもの。**消える日の近い順**（同じなら付いた順・id の順）。
+ * @param {Grant[]} grants 台帳
+ * @param {number} now いま
+ * @return {Grant[]} 使える順
+ */
+export function usable(grants: readonly Grant[], now: number): Grant[] {
+  return grants
+    .filter((g) => !g.revoked && g.left > 0 && g.expiresAt > now)
+    .sort((a, b) =>
+      a.expiresAt - b.expiresAt ||
+      a.grantedAt - b.grantedAt ||
+      (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+/**
+ * 画面に出す3つ（`Me.jewels`）。
+ * @param {Grant[]} grants 台帳
+ * @param {number} debt 負い目
+ * @param {number} now いま
+ * @return {object} `{n, nextExpiry, debt}`
+ */
+export function jewelSummary(
+  grants: readonly Grant[],
+  debt: number,
+  now: number,
+): {n: number; nextExpiry: number | null; debt: number} {
+  const lots = usable(grants, now);
+  return {
+    n: lots.reduce((a, g) => a + g.left, 0),
+    nextExpiry: lots.length ? lots[0].expiresAt : null,
+    debt: Math.max(0, debt),
+  };
+}
+
+/**
+ * `cost` 個を、消える日の近いものから使う。足りなければ null（何も使わない）。
+ * @param {Grant[]} grants 台帳
+ * @param {number} cost 使う数
+ * @param {number} now いま
+ * @return {LotUpdate[] | null} 直す残り
+ */
+export function spend(
+  grants: readonly Grant[],
+  cost: number,
+  now: number,
+): LotUpdate[] | null {
+  let need = cost;
+  const out: LotUpdate[] = [];
+  for (const g of usable(grants, now)) {
+    if (need <= 0) break;
+    const take = Math.min(g.left, need);
+    out.push({id: g.id, left: g.left - take});
+    need -= take;
+  }
+  return need > 0 ? null : out;
+}
+
+/**
+ * 負い目を、残っているジュエルで埋める（消える日の近いものから）。
+ * @param {Grant[]} grants 台帳
+ * @param {number} debt 負い目
+ * @param {number} now いま
+ * @return {object} 直す残りと、埋めたあとの負い目
+ */
+export function settleDebt(
+  grants: readonly Grant[],
+  debt: number,
+  now: number,
+): {updates: LotUpdate[]; debt: number} {
+  let owe = Math.max(0, debt);
+  const updates: LotUpdate[] = [];
+  for (const g of usable(grants, now)) {
+    if (owe <= 0) break;
+    const take = Math.min(g.left, owe);
+    updates.push({id: g.id, left: g.left - take});
+    owe -= take;
+  }
+  return {updates, debt: owe};
+}
+
+/**
+ * 1件を取り消したあと。**使ってしまったぶん（`n - left`）は負い目**になり、
+ * ほかに残っているもので埋められるだけ埋める。
+ * @param {Grant} grant 取り消す1件
+ * @param {Grant[]} others ほかの台帳（取り消す1件を含んでいてもよい）
+ * @param {number} debt いまの負い目
+ * @param {number} now いま
+ * @return {object} 直す残りと、取り消したあとの負い目
+ */
+export function revokeOne(
+  grant: Grant,
+  others: readonly Grant[],
+  debt: number,
+  now: number,
+): {updates: LotUpdate[]; debt: number} {
+  const used = Math.max(0, grant.n - Math.max(0, grant.left));
+  const rest = others.filter((g) => g.id !== grant.id);
+  return settleDebt(rest, Math.max(0, debt) + used, now);
+}
+
+/**
+ * 新しい1件の残り。**負い目があれば、まずそれを埋める。**
+ * @param {number} n 付ける数
+ * @param {number} debt いまの負い目
+ * @return {object} 1件の残りと、埋めたあとの負い目
+ */
+export function payIn(n: number, debt: number): {left: number; debt: number} {
+  const pay = Math.min(n, Math.max(0, debt));
+  return {left: n - pay, debt: Math.max(0, debt) - pay};
+}
+
+/* ------------------------------------------------------------ 置き場 */
+
+type Db = FirebaseFirestore.Firestore;
+type Tx = FirebaseFirestore.Transaction;
+type Ref = FirebaseFirestore.DocumentReference;
+
+/**
+ * 残りのあるジュエルを引く問い（使い切った・取り消したものは読まない）。
+ * @param {Ref} player くらし
+ * @return {FirebaseFirestore.Query} 問い
+ */
+export function lotsQuery(player: Ref): FirebaseFirestore.Query {
+  return player.collection(JEWELS).where("left", ">", 0).limit(LOTS_MAX);
+}
+
+/**
+ * 引いたものを台帳にする。窓が埋まっていたら鳴らす。
+ * @param {FirebaseFirestore.QuerySnapshot} snap 引いたもの
+ * @return {Grant[]} 台帳
+ */
+export function grantsOf(snap: FirebaseFirestore.QuerySnapshot): Grant[] {
+  if (snap.size >= LOTS_MAX) {
+    /* 素性は出さない。どの窓か・いくつで切ったかだけ（`capWatch.ts` と同じ形。
+       あちらを読み込まないのは冒頭の注のとおり） */
+    logger.error(
+      `窓が埋まりました: jewels LOTS_MAX（${LOTS_MAX}件で切っています）`,
+    );
+  }
+  const grants: Grant[] = [];
+  snap.forEach((d) => {
+    const g = grantOf(d.id, d.data() ?? {});
+    if (g) grants.push(g);
+  });
+  return grants;
+}
+
+/** 取引の中で読んだ、1人ぶんの台帳 */
+export type Book = {
+  player: Ref;
+  /** くらしの中身。まだ無ければ空 */
+  had: Record<string, unknown>;
+  grants: Grant[];
+};
+
+/**
+ * 1人ぶんの台帳を、**取引の中で**読む（取引は読みが先、書きが後）。
+ * @param {Tx} tx 取引
+ * @param {Db} db Firestore
+ * @param {string} island 遊ぶ島
+ * @param {string} uid その人
+ * @return {Promise<Book>} 台帳
+ */
+export async function readBook(
+  tx: Tx,
+  db: Db,
+  island: string,
+  uid: string,
+): Promise<Book> {
+  const player = db.collection(PLAYERS).doc(playerId(island, uid));
+  const [p, lots] = await Promise.all([
+    tx.get(player),
+    tx.get(lotsQuery(player)),
+  ]);
+  return {player, had: p.exists ? p.data() ?? {} : {}, grants: grantsOf(lots)};
+}
+
+/**
+ * 残りを直す（取引の中で。`readBook` のあと）。
+ * @param {Tx} tx 取引
+ * @param {Ref} player くらし
+ * @param {LotUpdate[]} updates 直す残り
+ */
+export function writeLots(
+  tx: Tx,
+  player: Ref,
+  updates: readonly LotUpdate[],
+): void {
+  for (const u of updates) {
+    tx.set(player.collection(JEWELS).doc(u.id), {left: u.left}, {merge: true});
+  }
+}
+
+/** 1件を付けるときに渡すもの */
+export type GrantIn = {
+  id: string;
+  n: number;
+  source: JewelSource;
+  ref: string;
+  now: number;
+  days: number;
+};
+
+/**
+ * 1件を付ける（取引の中で。`readBook` のあと）。**もう在れば付けない**のは、
+ * 呼ぶ側が先に確かめる（投げ銭は台帳の元の書類、運営は操作の番号で）。
+ * @param {Tx} tx 取引
+ * @param {Book} book 読んだ台帳
+ * @param {GrantIn} g 付けるもの
+ * @param {Record<string, unknown>} extra くらしに一緒に書く欄
+ * @return {number} 付けた数
+ */
+export function addGrant(
+  tx: Tx,
+  book: Book,
+  g: GrantIn,
+  extra: Record<string, unknown> = {},
+): number {
+  const debt = Number(book.had.jewelDebt) || 0;
+  const paid = payIn(g.n, debt);
+  tx.set(book.player.collection(JEWELS).doc(g.id), {
+    n: g.n,
+    left: paid.left,
+    source: g.source,
+    ref: g.ref,
+    grantedAt: g.now,
+    expiresAt: g.now + g.days * 86400_000,
+  });
+  tx.set(book.player, {jewelDebt: paid.debt, ...extra}, {merge: true});
+  return g.n;
+}
+
+/**
+ * 本物の投げ銭1件ぶんを付ける（`recordPaid` の取引の中。`readBook` のあと）。
+ * 数は `jewelsForTip`（1回と月の上限）。0 なら何も書かない。
+ * @param {Tx} tx 取引
+ * @param {Book} book 読んだ台帳
+ * @param {string} sessionId Checkout Session の ID
+ * @param {number} yen 払われた額（Stripe の値）
+ * @param {number} now いま
+ * @param {JewelRules} rules 決まりの数
+ * @return {number} 付けた数
+ */
+export function addTipGrant(
+  tx: Tx,
+  book: Book,
+  sessionId: string,
+  yen: number,
+  now: number,
+  rules: JewelRules,
+): number {
+  const m = jstMonth(now);
+  const had = (book.had.jewelMonth ?? {}) as {m?: unknown; n?: unknown};
+  const soFar = had.m === m ? Number(had.n) || 0 : 0;
+  const n = rules.jewelsForTip(yen, soFar);
+  if (n <= 0) return 0;
+  return addGrant(
+    tx,
+    book,
+    {
+      id: tipGrantId(sessionId),
+      n,
+      source: "tip",
+      ref: sessionId,
+      now,
+      days: rules.jewelDays,
+    },
+    {jewelMonth: {m, n: soFar + n}},
+  );
+}
+
+/**
+ * 返金・払い戻し請求で、投げ銭1件ぶんを取り消す。**取引は自分で張る。**
+ * 付けていなければ（止めていた・0 だった）何もしない。2度目も何もしない。
+ * @param {Db} db Firestore
+ * @param {string} island 遊ぶ島
+ * @param {string} uid 払った人
+ * @param {string} sessionId Checkout Session の ID
+ * @param {number} now いま
+ * @return {Promise<boolean>} 取り消したか
+ */
+export async function revokeTipGrant(
+  db: Db,
+  island: string,
+  uid: string,
+  sessionId: string,
+  now: number,
+): Promise<boolean> {
+  const player = db.collection(PLAYERS).doc(playerId(island, uid));
+  const ref = player.collection(JEWELS).doc(tipGrantId(sessionId));
+  return db.runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) return false;
+    const grant = grantOf(ref.id, snap.data() ?? {});
+    if (!grant || grant.revoked) return false;
+    const book = await readBook(tx, db, island, uid);
+    const debt = Number(book.had.jewelDebt) || 0;
+    const after = revokeOne(grant, book.grants, debt, now);
+    tx.set(ref, {left: 0, revoked: true, revokedAt: now}, {merge: true});
+    writeLots(tx, player, after.updates);
+    tx.set(player, {jewelDebt: after.debt}, {merge: true});
+    return true;
+  });
+}

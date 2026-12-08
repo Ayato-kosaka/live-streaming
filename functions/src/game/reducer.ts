@@ -1,0 +1,652 @@
+/**
+ * 島のくらし（ゲーム）の**決めるところ**（`docs/island-game.md` 4・5・7・10章）。
+ *
+ * `reduce(くらし, 操作, いま, 島, まわり)` → 新しいくらし・受け取ったもの・
+ * 島へのはね返り（`effects`）。**置き場も時計も読まない**（時刻は口が
+ * サーバーの時計で渡す。G-90）。結果（持ち帰り・できた皿・値段）はここで決まり、
+ * 画面から来た値は「何をしたいか」しか使わない。
+ *
+ * - 数と計算は `rules.gen.ts`（`site/content/game.ts` の写し）だけを使う。
+ *   ここに数を書き写さない（書いてあるのは、口の都合の数だけ: 控える操作の数・券の寿命）
+ * - 同じ操作の番号（`op`）が2度来たら、**前の結果を返して何も変えない**（G-92）
+ * - 断るときは `Why` の言葉を1つ返し、くらしは1文字も変えない（G-95）
+ *
+ * 置き場とのやりとり（取引・数え札）は `store.ts`、口は `http.ts`。
+ */
+
+import {
+  ERRAND_TIERS,
+  GAME_RECIPES,
+  PLOTS,
+  SKIP,
+  STARTER,
+  STOVES,
+  WEAR_DEFAULT,
+  WEAR_RANGE,
+  adDay,
+  cookMinutes,
+  dishKey,
+  errandHaul,
+  findErrand,
+  findRecipe,
+  isOpen,
+  jewelsToFinish,
+  materialKey,
+  recipePrice,
+  type Act,
+  type ActResult,
+  type CookJob,
+  type ErrandJob,
+  type IslandState,
+  type ItemKey,
+  type Listing,
+  type MaterialId,
+  type Me,
+  type Wear,
+  type Why,
+} from "./rules.gen";
+import {jewelSummary, spend, type Grant, type LotUpdate} from "./ledger";
+
+/* ------------------------------------------------------------------ 形 */
+
+/** 受け取ったもの（`ActResult` の `got`） */
+export type Got = NonNullable<Extract<ActResult, {ok: true}>["got"]>;
+
+/** おつかいの山札。**種は画面に渡さない**（G-21） */
+export type Deck = {seed: number; drawn: number; count: number};
+
+/** 控えておく1操作。同じ番号が来たら `got` をそのまま返す */
+export type OpRecord = {op: string; got?: Got};
+
+/** 広告の券。1枚だけ持つ（新しく出すと前のは消える）。1回きり・短い寿命 */
+export type AdTicket = {id: string; exp: number};
+
+/** くらし（`gamePlayers/{島}_{uid}` の中身）。`Me` は、ここから作る */
+export type Life = {
+  island: string;
+  uid: string;
+  /** 作った時刻。**これが無い書類は、まだ始めていない**（ジュエルの欄だけ先にあることがある） */
+  made: number;
+  coins: number;
+  bag: Record<ItemKey, number>;
+  recipes: string[];
+  seen: string[];
+  cooked: Record<string, number>;
+  errand: ErrandJob | null;
+  /** かまど → 用事。空のかまどは持たない */
+  stoves: Record<string, CookJob>;
+  wear: Wear;
+  tutorial: {cook: boolean; errand: boolean};
+  deck: Deck;
+  /** 広告で進めた回数（その日の分）。日付は `adDay` */
+  ads: {day: string; used: number};
+  adTicket: AdTicket | null;
+  jewelDebt: number;
+  ops: OpRecord[];
+  rev: number;
+};
+
+/** 島の開き（`gameIsland/{島}` の中身のうち、ここで使うもの） */
+export type IslandView = {
+  cooks: Record<string, number>;
+  open: Record<string, number>;
+};
+
+/** くらしの外から渡すもの */
+export type Env = {
+  /** 広告（見本）を出してよいか（`GAME_ADS_MOCK`） */
+  adsOn: boolean;
+  /** 新しい券の番号（乱数は口が作る。ここは純粋に保つ） */
+  newId: string;
+  /** その人のジュエル（ジュエルで進めるときだけ要る） */
+  lots: readonly Grant[];
+};
+
+/** 島やほかの書類へのはね返り。`store.ts` が同じ取引の中で書く */
+export type Effect =
+  | {kind: "cook"; slug: string}
+  | {kind: "jewels"; updates: LotUpdate[]};
+
+/** 1操作の結果 */
+export type Step =
+  | {ok: true; life: Life; got?: Got; effects: Effect[]; dup?: boolean}
+  | {ok: false; why: Why};
+
+/** 控えておく操作の数。二度押し・再送・2つの端末なら十分に足りる */
+export const OPS_KEEP = 32;
+/** 広告の券の寿命（見本の広告を見終わるまで） */
+export const TICKET_MS = 15 * 60_000;
+/** 操作の番号の形。画面が付ける */
+export const OP_ID = /^[A-Za-z0-9_-]{6,64}$/;
+/** 券の番号の形 */
+export const TICKET_ID = /^[a-f0-9]{32}$/;
+
+/* ------------------------------------------------------------ 読む */
+
+const isObj = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+const STOVE_IDS = new Set(STOVES.map((s) => s.id));
+const SLUGS = new Set(GAME_RECIPES.map((r) => r.slug));
+const TIERS = new Set(ERRAND_TIERS.map((t) => t.id as string));
+
+/**
+ * 値が `[lo, hi]` の中の数か。
+ * @param {unknown} v 値
+ * @param {number[]} r 幅
+ * @return {boolean} 中なら true
+ */
+function within(v: unknown, r: readonly number[]): v is number {
+  return typeof v === "number" && Number.isFinite(v) && v >= r[0] && v <= r[1];
+}
+
+/**
+ * 画面から来た本文を、操作として読む。**知っている欄だけを、形を確かめて**
+ * 組み直す（知らない欄は捨てる）。読めなければ null（`bad-request`）。
+ * @param {unknown} body 本文
+ * @return {Act | null} 操作
+ */
+export function parseAct(body: unknown): Act | null {
+  if (!isObj(body)) return null;
+  const op = body.op;
+  if (typeof op !== "string" || !OP_ID.test(op)) return null;
+  const str = (k: string): string =>
+    typeof body[k] === "string" ? (body[k] as string) : "";
+  switch (body.type) {
+  case "errand.start": {
+    const tier = str("tier");
+    return TIERS.has(tier) ?
+      {op, type: "errand.start", tier: tier as "s" | "m" | "l"} : null;
+  }
+  case "errand.collect":
+    return {op, type: "errand.collect"};
+  case "cook.start": {
+    const stove = str("stove");
+    const slug = str("slug");
+    return STOVE_IDS.has(stove) && SLUGS.has(slug) ?
+      {op, type: "cook.start", stove, slug} : null;
+  }
+  case "cook.collect": {
+    const stove = str("stove");
+    return STOVE_IDS.has(stove) ? {op, type: "cook.collect", stove} : null;
+  }
+  case "recipe.buy": {
+    const slug = str("slug");
+    return SLUGS.has(slug) ? {op, type: "recipe.buy", slug} : null;
+  }
+  case "skip": {
+    const job = str("job");
+    const source = str("source");
+    if (job !== "errand" && !STOVE_IDS.has(job)) return null;
+    if (source === "ad") {
+      const ticket = str("ticket");
+      return TICKET_ID.test(ticket) ?
+        {op, type: "skip", job, source, ticket} : null;
+    }
+    if (source !== "jewel" && source !== "tutorial") return null;
+    return {op, type: "skip", job, source};
+  }
+  case "ad.ticket":
+    return {op, type: "ad.ticket"};
+  case "wear": {
+    const w = body.wear;
+    if (!isObj(w)) return null;
+    const dish = w.dish;
+    if (dish !== null && !(typeof dish === "string" && SLUGS.has(dish))) {
+      return null;
+    }
+    if (!within(w.x, WEAR_RANGE.x) || !within(w.y, WEAR_RANGE.y) ||
+      !within(w.s, WEAR_RANGE.s)) {
+      return null;
+    }
+    return {op, type: "wear", wear: {dish, x: w.x, y: w.y, s: w.s}};
+  }
+  default:
+    return null;
+  }
+}
+
+/**
+ * 数の入れ物を読む（負・小数・数でないものは落とす）。
+ * @param {unknown} v 値
+ * @return {Record<string, number>} 鍵 → 0 より大きい整数
+ */
+function counts(v: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!isObj(v)) return out;
+  for (const [k, n] of Object.entries(v)) {
+    if (typeof n === "number" && Number.isInteger(n) && n > 0) out[k] = n;
+  }
+  return out;
+}
+
+/**
+ * 用事を読む。形が違えば null。
+ * @param {unknown} v 値
+ * @param {string} key 用事の名前の欄（`tier` か `slug`）
+ * @return {object | null} 用事
+ */
+function jobOf<T extends "tier" | "slug">(
+  v: unknown,
+  key: T,
+): ({startedAt: number; endsAt: number} & Record<T, string>) | null {
+  if (!isObj(v)) return null;
+  const s = v.startedAt;
+  const e = v.endsAt;
+  const name = v[key];
+  if (typeof s !== "number" || typeof e !== "number") return null;
+  if (typeof name !== "string") return null;
+  return {startedAt: s, endsAt: e, [key]: name} as
+    {startedAt: number; endsAt: number} & Record<T, string>;
+}
+
+/**
+ * 書類の中身を、くらしとして読む。**まだ始めていなければ null**
+ * （`made` が無い。投げ銭のジュエルの欄だけが先にあることがある）。
+ * @param {Record<string, unknown>} v 中身
+ * @return {Life | null} くらし
+ */
+export function lifeOf(v: Record<string, unknown>): Life | null {
+  if (typeof v.made !== "number") return null;
+  const deck = isObj(v.deck) ? v.deck : {};
+  const stoves: Record<string, CookJob> = {};
+  if (isObj(v.stoves)) {
+    for (const [id, j] of Object.entries(v.stoves)) {
+      const job = jobOf(j, "slug");
+      if (job && STOVE_IDS.has(id)) stoves[id] = job;
+    }
+  }
+  const errand = jobOf(v.errand, "tier");
+  const w = isObj(v.wear) ? v.wear : {};
+  const wear: Wear = {
+    dish: typeof w.dish === "string" ? w.dish : null,
+    x: typeof w.x === "number" ? w.x : WEAR_DEFAULT.x,
+    y: typeof w.y === "number" ? w.y : WEAR_DEFAULT.y,
+    s: typeof w.s === "number" ? w.s : WEAR_DEFAULT.s,
+  };
+  const t = isObj(v.tutorial) ? v.tutorial : {};
+  const ads = isObj(v.ads) ? v.ads : {};
+  const tk = isObj(v.adTicket) ? v.adTicket : null;
+  const strs = (x: unknown): string[] =>
+    Array.isArray(x) ? x.filter((s): s is string => typeof s === "string") : [];
+  return {
+    island: String(v.island ?? ""),
+    uid: String(v.uid ?? ""),
+    made: v.made,
+    coins: typeof v.coins === "number" ? v.coins : 0,
+    bag: counts(v.bag),
+    recipes: strs(v.recipes),
+    seen: strs(v.seen),
+    cooked: counts(v.cooked),
+    errand: errand && TIERS.has(errand.tier) ?
+      {...errand, tier: errand.tier as ErrandJob["tier"]} : null,
+    stoves,
+    wear,
+    tutorial: {cook: t.cook === true, errand: t.errand === true},
+    deck: {
+      seed: Number(deck.seed) >>> 0,
+      drawn: Number(deck.drawn) || 0,
+      count: Number(deck.count) || 0,
+    },
+    ads: {day: String(ads.day ?? ""), used: Number(ads.used) || 0},
+    adTicket: tk && typeof tk.id === "string" && typeof tk.exp === "number" ?
+      {id: tk.id, exp: tk.exp} : null,
+    jewelDebt: Number(v.jewelDebt) || 0,
+    ops: Array.isArray(v.ops) ?
+      (v.ops as unknown[]).filter((o): o is OpRecord =>
+        isObj(o) && typeof o.op === "string") :
+      [],
+    rev: Number(v.rev) || 0,
+  };
+}
+
+/**
+ * はじめて遊ぶ人のくらし（`STARTER` と、最初の1品のレシピ）。
+ * **ジュエルの負い目は、先にある書類から引き継ぐ**（投げ銭が先に来た人）。
+ * @param {string} island 遊ぶ島
+ * @param {string} uid その人
+ * @param {number} seed 山札の種（口が乱数で作る）
+ * @param {number} now いま
+ * @param {Record<string, unknown>} had 先にある書類の中身
+ * @return {Life} くらし
+ */
+export function starterLife(
+  island: string,
+  uid: string,
+  seed: number,
+  now: number,
+  had: Record<string, unknown> = {},
+): Life {
+  const starters = GAME_RECIPES.filter((r) => r.starter).map((r) => r.slug);
+  return {
+    island,
+    uid,
+    made: now,
+    coins: STARTER.coins,
+    bag: {...STARTER.bag},
+    recipes: [...starters],
+    seen: [...starters],
+    cooked: {},
+    errand: null,
+    stoves: {},
+    wear: {...WEAR_DEFAULT},
+    tutorial: {cook: true, errand: true},
+    deck: {seed: seed >>> 0, drawn: 0, count: 0},
+    ads: {day: "", used: 0},
+    adTicket: null,
+    jewelDebt: Number(had.jewelDebt) || 0,
+    ops: [],
+    rev: 1,
+  };
+}
+
+/* ------------------------------------------------------------ 島 */
+
+/**
+ * 開いているかまど・建った予定地の id。開いた時刻が書いてあるもの・
+ * 最初から開いているもの・数えが条件に届いたもの（G-31・G-33）。
+ * @param {IslandView} island 島の開き
+ * @return {Set<string>} 開いている id
+ */
+export function opened(island: IslandView): Set<string> {
+  const out = new Set<string>();
+  for (const u of [...STOVES, ...PLOTS]) {
+    if (u.goal === null || island.open[u.id] !== undefined ||
+      isOpen(u, island.cooks)) {
+      out.add(u.id);
+    }
+  }
+  return out;
+}
+
+/**
+ * 数え札を足し合わせて、島の開きを作り直す。**一度開いたものは閉じない**
+ * （数え直しで数が減っても。G-33）。開いた時刻は、はじめて開いたと分かったとき。
+ * @param {Array<Record<string, number>>} shards 数え札ごとの料理の数
+ * @param {Record<string, number>} prevOpen いままでの開いた時刻
+ * @param {number} now いま
+ * @return {object} `{cooks, open}`
+ */
+export function rollup(
+  shards: ReadonlyArray<Record<string, number>>,
+  prevOpen: Record<string, number>,
+  now: number,
+): {cooks: Record<string, number>; open: Record<string, number>} {
+  const cooks: Record<string, number> = {};
+  for (const s of shards) {
+    for (const [slug, n] of Object.entries(counts(s))) {
+      if (SLUGS.has(slug)) cooks[slug] = (cooks[slug] ?? 0) + n;
+    }
+  }
+  const open: Record<string, number> = {...prevOpen};
+  for (const u of [...STOVES, ...PLOTS]) {
+    if (open[u.id] === undefined && isOpen(u, cooks)) open[u.id] = now;
+  }
+  return {cooks, open};
+}
+
+/**
+ * 島の開きを、口の答えの形にする。
+ * @param {string} island 遊ぶ島
+ * @param {IslandView} v 島の開き
+ * @param {number} at まとめた時刻
+ * @return {IslandState} 答え
+ */
+export function islandStateOf(
+  island: string,
+  v: IslandView,
+  at: number,
+): IslandState {
+  return {island, cooks: {...v.cooks}, open: {...v.open}, at};
+}
+
+/* ------------------------------------------------------------ 決める */
+
+const plain = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+
+/**
+ * 袋に足す（0 になった鍵は消す）。
+ * @param {Record<string, number>} bag 袋
+ * @param {string} key 鍵
+ * @param {number} n 足す数（負なら減らす）
+ */
+export function addToBag(
+  bag: Record<string, number>,
+  key: string,
+  n: number,
+): void {
+  const v = (bag[key] ?? 0) + n;
+  if (v > 0) bag[key] = v;
+  else delete bag[key];
+}
+
+/**
+ * 図鑑の「持っている」に足す（料理だけ）。
+ * @param {string[]} seen 図鑑
+ * @param {string} slug 料理
+ */
+export function addSeen(seen: string[], slug: string): void {
+  if (!seen.includes(slug)) seen.push(slug);
+}
+
+/**
+ * 1つの操作を決める。**同じ番号の2度目は前の結果を返し、何も変えない。**
+ * 断ったら、くらしは1文字も変えない。
+ * @param {Life} life いまのくらし
+ * @param {Act} act 操作（`parseAct` を通ったもの）
+ * @param {number} now いま（サーバーの時計）
+ * @param {IslandView} island 島の開き
+ * @param {Env} env まわり
+ * @return {Step} 結果
+ */
+export function reduce(
+  life: Life,
+  act: Act,
+  now: number,
+  island: IslandView,
+  env: Env,
+): Step {
+  const hit = life.ops.find((o) => o.op === act.op);
+  if (hit) return {ok: true, life, got: hit.got, effects: [], dup: true};
+  const no = (why: Why): Step => ({ok: false, why});
+  const next = plain(life);
+  const effects: Effect[] = [];
+  let got: Got | undefined;
+
+  switch (act.type) {
+  case "errand.start": {
+    /* 同時に1つ。**終わっていても、受け取るまでは次を出せない**（G-20） */
+    if (next.errand) return no("busy");
+    const t = findErrand(act.tier);
+    if (!t) return no("bad-request");
+    next.errand = {
+      tier: t.id,
+      startedAt: now,
+      endsAt: now + t.minutes * 60_000,
+    };
+    break;
+  }
+  case "errand.collect": {
+    const e = next.errand;
+    if (!e) return no("bad-request");
+    if (e.endsAt > now) return no("not-done");
+    const d = next.deck;
+    const haul = errandHaul(d.seed, d.drawn, d.count, e.tier);
+    for (const c of haul.cards) addToBag(next.bag, materialKey(c), 1);
+    next.coins += haul.coins;
+    d.drawn += haul.cards.length;
+    d.count += 1;
+    next.errand = null;
+    got = {cards: haul.cards as MaterialId[], coins: haul.coins};
+    break;
+  }
+  case "cook.start": {
+    const r = findRecipe(act.slug);
+    if (!r) return no("bad-request");
+    if (!next.recipes.includes(r.slug)) return no("no-recipe");
+    if (!opened(island).has(act.stove)) return no("stove-closed");
+    if (next.stoves[act.stove]) return no("busy");
+    const need: Record<string, number> = {};
+    for (const [m, n] of Object.entries(r.uses)) {
+      need[materialKey(m as MaterialId)] = n ?? 0;
+    }
+    for (const [d, n] of Object.entries(r.dishes ?? {})) need[dishKey(d)] = n;
+    for (const [k, n] of Object.entries(need)) {
+      if ((next.bag[k] ?? 0) < n) return no("no-material");
+    }
+    /* **入れた瞬間に減る。取り消しは無い**（G-25） */
+    for (const [k, n] of Object.entries(need)) addToBag(next.bag, k, -n);
+    const minutes = cookMinutes(r.slug, next.cooked[r.slug] ?? 0);
+    next.stoves[act.stove] = {
+      slug: r.slug,
+      startedAt: now,
+      endsAt: now + minutes * 60_000,
+    };
+    break;
+  }
+  case "cook.collect": {
+    const job = next.stoves[act.stove];
+    if (!job) return no("bad-request");
+    if (job.endsAt > now) return no("not-done");
+    addToBag(next.bag, dishKey(job.slug), 1);
+    next.cooked[job.slug] = (next.cooked[job.slug] ?? 0) + 1;
+    addSeen(next.seen, job.slug);
+    delete next.stoves[act.stove];
+    /* **受け取った皿だけを、島で1回だけ数える**（G-32） */
+    effects.push({kind: "cook", slug: job.slug});
+    got = {dishes: [job.slug]};
+    break;
+  }
+  case "recipe.buy": {
+    if (next.recipes.includes(act.slug)) return no("bad-request");
+    const price = recipePrice(act.slug);
+    if (next.coins < price) return no("coins");
+    next.coins -= price;
+    next.recipes.push(act.slug);
+    addSeen(next.seen, act.slug);
+    got = {spent: price};
+    break;
+  }
+  case "skip": {
+    const job = act.job === "errand" ? next.errand : next.stoves[act.job];
+    if (!job) return no("bad-request");
+    const remaining = job.endsAt - now;
+    if (remaining <= 0) return no("bad-request");
+    if (act.source === "tutorial") {
+      /* はじめの1回は、おつかいと調理に1度ずつ。用事を終わらせる */
+      const k = act.job === "errand" ? "errand" : "cook";
+      if (!next.tutorial[k]) return no("bad-request");
+      next.tutorial[k] = false;
+      job.endsAt = now;
+    } else if (act.source === "jewel") {
+      /* **負い目のあるあいだは使えない**（G-54）。消える日の近いものから */
+      if (next.jewelDebt > 0) return no("jewels");
+      const used = spend(env.lots, jewelsToFinish(remaining), now);
+      if (!used) return no("jewels");
+      effects.push({kind: "jewels", updates: used});
+      job.endsAt = now;
+    } else {
+      /* 広告（見本）。**口が出した券を1回だけ**、日の上限まで（G-56） */
+      if (!env.adsOn) return no("ad-off");
+      const day = adDay(now);
+      const usedToday = next.ads.day === day ? next.ads.used : 0;
+      if (usedToday >= SKIP.adPerDay) return no("ad-limit");
+      const t = next.adTicket;
+      if (!t || t.id !== act.ticket || t.exp <= now) return no("bad-request");
+      next.adTicket = null;
+      next.ads = {day, used: usedToday + 1};
+      job.endsAt = Math.max(now, job.endsAt - SKIP.adMinutes * 60_000);
+    }
+    break;
+  }
+  case "ad.ticket": {
+    if (!env.adsOn) return no("ad-off");
+    const day = adDay(now);
+    const usedToday = next.ads.day === day ? next.ads.used : 0;
+    if (usedToday >= SKIP.adPerDay) return no("ad-limit");
+    next.adTicket = {id: env.newId, exp: now + TICKET_MS};
+    got = {ticket: env.newId};
+    break;
+  }
+  case "wear": {
+    /* **一度自分で作った料理だけ**（G-27）。外す（null）はいつでも */
+    const d = act.wear.dish;
+    if (d !== null && !((next.cooked[d] ?? 0) >= 1)) return no("bad-request");
+    next.wear = {...act.wear};
+    break;
+  }
+  default:
+    return no("bad-request");
+  }
+
+  next.ops = [...life.ops, {op: act.op, ...(got ? {got} : {})}]
+    .slice(-OPS_KEEP);
+  next.rev = life.rev + 1;
+  return {ok: true, life: next, ...(got ? {got} : {}), effects};
+}
+
+/**
+ * 同じ番号を控える（市場の操作。くらしの外の書類も書くので、`reduce` を通らない）。
+ * @param {Life} life くらし（書き換える）
+ * @param {string} op 操作の番号
+ * @param {Got} got 受け取ったもの
+ */
+export function remember(life: Life, op: string, got?: Got): void {
+  life.ops = [...life.ops, {op, ...(got ? {got} : {})}].slice(-OPS_KEEP);
+  life.rev += 1;
+}
+
+/* ------------------------------------------------------------ 返す */
+
+/**
+ * 画面に返す形（`Me`）。**山札（種・何枚目）と券の番号と操作の控えは返さない。**
+ * 欄はここで1つずつ選ぶ（くらしを丸ごと広げない）。
+ * @param {Life} life くらし
+ * @param {number} now いま
+ * @param {IslandView} island 島の開き
+ * @param {Grant[]} lots その人のジュエル
+ * @param {Listing[]} listings その人の出品
+ * @param {boolean} adsOn 広告を出せるか
+ * @return {Me} 答え
+ */
+export function meOf(
+  life: Life,
+  now: number,
+  island: IslandView,
+  lots: readonly Grant[],
+  listings: Listing[],
+  adsOn: boolean,
+): Me {
+  const open = opened(island);
+  const stoves: Record<string, CookJob | null> = {};
+  for (const s of STOVES) {
+    if (!open.has(s.id)) continue;
+    const j = life.stoves[s.id];
+    stoves[s.id] = j ?
+      {slug: j.slug, startedAt: j.startedAt, endsAt: j.endsAt} :
+      null;
+  }
+  const day = adDay(now);
+  const used = life.ads.day === day ? life.ads.used : 0;
+  const e = life.errand;
+  return {
+    island: life.island,
+    coins: life.coins,
+    bag: {...life.bag},
+    recipes: [...life.recipes],
+    seen: [...life.seen],
+    cooked: {...life.cooked},
+    errand: e ? {tier: e.tier, startedAt: e.startedAt, endsAt: e.endsAt} : null,
+    stoves,
+    wear: {...life.wear},
+    jewels: jewelSummary(lots, life.jewelDebt, now),
+    ads: {
+      left: adsOn ? Math.max(0, SKIP.adPerDay - used) : 0,
+      perDay: SKIP.adPerDay,
+      enabled: adsOn,
+    },
+    tutorial: {...life.tutorial},
+    listings,
+    now,
+    rev: life.rev,
+  };
+}
