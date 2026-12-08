@@ -10,7 +10,7 @@
  */
 import { fitContent, fitHeld } from "../components/CharFit";
 import { toViewers } from "../matching.utils";
-import { heldRect } from "@/site/lib/held";
+import { heldOf, heldRect } from "@/site/lib/held";
 import type { AlertboxCharacter } from "../types";
 
 type R = { left: number; top: number; width: number; height: number };
@@ -29,15 +29,15 @@ const one = (held: unknown): AlertboxCharacter => ({
 
 describe("名簿の料理", () => {
   it("ふつうの値は、名前ごとの並びのどれにも乗る", () => {
-    const v = toViewers([one({ dish: "biryani", x: 0.72, y: 0.58, s: 0.32 })]);
+    const v = toViewers([one({ dish: "biryani", x: 0.72, y: 0.58, s: 0.32 })], heldOf);
     expect(v).toHaveLength(2);
     for (const x of v) expect(x.held).toEqual({ dish: "biryani", x: 0.72, y: 0.58, s: 0.32 });
   });
   it("幅の外・絵の無い料理・欄が無いときは重ねない", () => {
-    expect(toViewers([one({ dish: "biryani", x: 0.72, y: 0.58, s: 0.9 })])[0].held).toBeNull();
-    expect(toViewers([one({ dish: "nope", x: 0.72, y: 0.58, s: 0.32 })])[0].held).toBeNull();
-    expect(toViewers([one(undefined)])[0].held).toBeNull();
-    expect(toViewers([one(null)])[0].held).toBeNull();
+    expect(toViewers([one({ dish: "biryani", x: 0.72, y: 0.58, s: 0.9 })], heldOf)[0].held).toBeNull();
+    expect(toViewers([one({ dish: "nope", x: 0.72, y: 0.58, s: 0.32 })], heldOf)[0].held).toBeNull();
+    expect(toViewers([one(undefined)], heldOf)[0].held).toBeNull();
+    expect(toViewers([one(null)], heldOf)[0].held).toBeNull();
   });
 });
 

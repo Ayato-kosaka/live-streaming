@@ -6,7 +6,7 @@
  * | --- | --- | --- |
  * | `GET /game/island` | 誰でも（CDN に60秒） | 島の開き。1分に1回まで数え札をまとめる |
  * | `GET /game/market` | 誰でも（CDN に30秒） | 売り台。名前は出さない |
- * | `GET /game/me` | ログイン済み | くらし。はじめての人には `STARTER` で作る |
+ * | `GET /game/me` | ログイン済み | くらし。はじめての人には `STARTER` とはじめのジュエルで作る |
  * | `POST /game/act` | ログイン済み | 1操作（`Act`）→ `ActResult` |
  * | `POST /game/market` | ログイン済み | 市場の1操作（`MarketAct`）→ `ActResult` |
  * | `POST /game/jewels` | あやとだけ | テスト・運営のジュエルを付ける |
@@ -27,7 +27,6 @@
  */
 
 import {logger} from "firebase-functions";
-import {SKIP} from "./rules.gen";
 import {OP_ID, parseAct} from "./reducer";
 import {parseMarketAct} from "./market";
 import {
@@ -61,6 +60,13 @@ export type GameDeps = {
    * 偽の `require` が `game/` の外を辿れない。`islandApi.ts` の取り付けのコメント）
    */
   syncHeld?: (uid: string, channelId: string | undefined) => Promise<unknown>;
+  /**
+   * 描いたキャラクターを持つ人か（`wardrobe.ts` の `hasCharacter`。G-28・0051 決定2）。
+   * 引き当ては着せ替えの口と同じ（結んだチャンネルで1人だけ当たる。C-4）。
+   * `wear` のときだけ呼ぶ。**借りていなければ、持っていないとみなす**（持たせる道を開けない）。
+   * 借りる形にする理由は `syncHeld` と同じ
+   */
+  hasCharacter?: (channelId: string | undefined) => Promise<boolean>;
 };
 
 export type GameReq = {
@@ -89,6 +95,12 @@ export const GAME_QUOTA = {
 
 /** uid の形（Firebase の uid。テスト・運営のジュエルの相手） */
 const UID = /^[A-Za-z0-9]{6,128}$/;
+
+/**
+ * テスト・運営のジュエルを1回に付けられる数の上限。打ち間違い（桁の多い数）の歯止めで、
+ * 遊びの決まりではない（投げ銭のジュエルに上限は無い。0051 決定4）。¥100,000 の投げ銭ぶん
+ */
+export const OPERATOR_JEWELS_MAX = 1000;
 
 /**
  * 誰でも遊べるか（`GAME_OPEN`）。呼ばれたときに読む。
@@ -183,7 +195,7 @@ export async function handleGame(
     const ok = typeof b.op === "string" && OP_ID.test(b.op) &&
       typeof b.uid === "string" && UID.test(b.uid) &&
       typeof n === "number" && Number.isInteger(n) && n >= 1 &&
-      n <= SKIP.jewelPerMonth &&
+      n <= OPERATOR_JEWELS_MAX &&
       (b.source === "test" || b.source === "operator");
     if (!ok) {
       refuse(res, 400, "bad-request");
@@ -227,7 +239,11 @@ export async function handleGame(
     }
     await ensureLife(who.uid, now);
     const me = await loadMe(who.uid, now, ads);
-    res.json(me);
+    /* 持たせる板を出すかは、口が `wear` を断るのと同じ引き当てで決める（G-28）。
+       画面の側で別に決めると、出した板で押して断られる人が出る */
+    const character = deps.hasCharacter ?
+      await deps.hasCharacter(who.channelId) : false;
+    res.json(me ? {...me, character} : me);
     return true;
   }
 
@@ -244,8 +260,14 @@ export async function handleGame(
     refuse(res, 429, "limit");
     return true;
   }
+  /* **持たせるのは、描いたキャラクターを持つ人だけ**（G-28）。決めるのは `reduce`
+     （同じ番号の2度目は前の結果を返す、を先にするため）で、ここは引いて渡すだけ。
+     ほかの操作では引かない（読みを増やさない） */
+  const character = act?.type === "wear" ?
+    (deps.hasCharacter ? await deps.hasCharacter(who.channelId) : false) :
+    undefined;
   const out: Out = act ?
-    await runAct(who.uid, act, now, ads) :
+    await runAct(who.uid, act, now, ads, character) :
     await runMarket(who.uid, mact as NonNullable<typeof mact>, now);
   if (out.ok && act?.type === "wear" && deps.syncHeld) {
     await deps.syncHeld(who.uid, who.channelId).catch((e: unknown) => {

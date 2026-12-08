@@ -815,9 +815,9 @@ function run(name, sc, seed) {
       if (p.T.quitDay !== undefined && day - p.startDay >= p.T.quitDay) continue;
       expireJewels(p, day);
       if (p.T.jewelsPerMonth && (day - p.startDay) % 30 === 0) {
-        // 月の投げ銭を ¥1,000 ずつに分けて付ける（G.jewelsForTip）
+        // 月の投げ銭を ¥1,000 ずつに分けて付ける（上限なし。G.jewelsForTip。0051 決定4）
         let month = 0;
-        for (let yen = p.T.jewelsPerMonth * 100; yen > 0; yen -= 1000) month += G.jewelsForTip(Math.min(1000, yen), month);
+        for (let yen = p.T.jewelsPerMonth * 100; yen > 0; yen -= 1000) month += G.jewelsForTip(Math.min(1000, yen));
         addJewels(p, month, day);
         p.stats.jewelsGranted = (p.stats.jewelsGranted ?? 0) + month;
       }

@@ -3,11 +3,12 @@
 /**
  * **時短のボタン。** かまどにも小鳥にも同じものを出す（時短は1つの仕組み。`SKIP`）。
  *
- * - はじめの1回（案内のあいだ）… 何も使わずにすぐ終わる
- * - ジュエル … 持っている人にだけ出す。足りなければ押せない
+ * - ジュエル … 持っている人にだけ出す。足りなければ押せない。**案内のあいだ**
+ *   （その用事をまだ一度も受け取っていない。`me.tutorial`）は、はじめに配ったジュエルで
+ *   すぐ終わらせるボタンを1つだけ大きく出す（案内の時短はジュエルで行う。0051 決定5）
  * - 広告 … 口が「出してよい」と言っているときだけ（`me.ads.enabled`）
  *
- * どこから来た時短かで言いかたは変えるが、**ジュエルの手に入れかたはここで言わない。**
+ * **ジュエルの手に入れかたはここで言わない。**
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -21,6 +22,9 @@ export default function Skip({ p, job, left, first }: { p: Play; job: string; le
   const me = p.me;
   const tut = job === "errand" ? me.tutorial.errand : me.tutorial.cook;
   const need = jewelsToFinish(left);
+  const can = me.jewels.debt === 0 && me.jewels.n >= need;
+  /* 案内のあいだで、ジュエルで終わらせられるときは、それだけを出す（覚えることを1つにする） */
+  const lead = tut && can;
   /* 広告を見ているあいだ。券を出してから `SKIP.adMinMs` たつまでは、口が時短に使わせない */
   const [ad, setAd] = useState<{ ticket: string; until: number } | null>(null);
   const [, setBeat] = useState(0);
@@ -43,28 +47,29 @@ export default function Skip({ p, job, left, first }: { p: Play; job: string; le
   if (left <= 0) return null;
   return (
     <div className="g-skip">
-      {tut && (
-        <Go tone="gold" disabled={p.busy} onClick={() => void p.act({ type: "skip", job, source: "tutorial" })}>
-          {first}
+      {lead && (
+        <Go tone="gold" disabled={p.busy} onClick={() => void p.act({ type: "skip", job, source: "jewel" })}>
+          <Jewel n={need} size={16} />
+          <span>で{first}</span>
         </Go>
       )}
-      {!tut && me.jewels.n > 0 && (
+      {!lead && me.jewels.n > 0 && (
         <Go
           tone="sub"
           small
-          disabled={p.busy || me.jewels.debt > 0 || me.jewels.n < need}
+          disabled={p.busy || !can}
           onClick={() => void p.act({ type: "skip", job, source: "jewel" })}
         >
           <Jewel n={need} size={14} />
           <span>で仕上げる</span>
         </Go>
       )}
-      {!tut && ad && (
+      {!lead && ad && (
         <p className="g-note" role="status">
           広告を見ています（あと{Math.max(1, Math.ceil((ad.until - Date.now()) / 1000))}秒）
         </p>
       )}
-      {!tut && !ad && me.ads.enabled && me.ads.left > 0 && (
+      {!lead && !ad && me.ads.enabled && me.ads.left > 0 && (
         <Go
           tone="sub"
           small

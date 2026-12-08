@@ -360,6 +360,17 @@ export const UID = {
 };
 
 /**
+ * 結んだチャンネル（`whoIs` の `channelId`）。**ぜんぶ偽の字。** `b` と `t` は結んでいない。
+ * 既定の `hasCharacter` では、`a` だけがキャラクターを持つ（`c` は持たない）。
+ * 本物の引き当て（`wardrobe.ts`）で確かめる見張りは、`deps.hasCharacter` を差し替える
+ */
+export const CHANNELS = {
+  "Bearer a": "UCselftestAAAAAAAAAAAAAA",
+  "Bearer c": "UCselftestCCCCCCCCCCCCCC",
+  "Bearer owner": "UCselftestOWNEROWNEROWNE",
+};
+
+/**
  * 口を叩く道具一式を作る（時計・1日の枠・`res` の偽物）。
  * @param {object} http `lib/game/http.js` の exports
  * @param {object} clock `{t}`（ms）。進めると口の時計が進む
@@ -368,7 +379,9 @@ export const UID = {
 export function caller(http, clock) {
   const quota = new Map();
   const deps = {
-    whoIs: async (h) => (TOKENS[h] ? {uid: TOKENS[h], name: "x"} : null),
+    whoIs: async (h) => (TOKENS[h] ?
+      {uid: TOKENS[h], name: "x", ...(CHANNELS[h] ? {channelId: CHANNELS[h]} : {})} :
+      null),
     ownerUid: async (h) => (h === "Bearer owner" ? UID.owner : null),
     takeQuota: async (who, kind, limit) => {
       const k = `${kind}_${who}`;
@@ -378,6 +391,7 @@ export function caller(http, clock) {
       return true;
     },
     now: () => clock.t,
+    hasCharacter: async (channelId) => channelId === CHANNELS["Bearer a"],
   };
   const call = async (method, path, auth, body = {}) => {
     const out = {status: 200, headers: {}, body: undefined};
