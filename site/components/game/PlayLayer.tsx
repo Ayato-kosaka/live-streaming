@@ -21,14 +21,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { readySignIn, useAuth } from "@/lib/auth";
-import { AYATO_SRC } from "@/lib/ayatoArt";
 import { SignInWarn } from "@/components/live/SignIn";
 import Icon from "@/components/ui/IconCore";
 import { PLACES } from "@/components/island/layout";
+import { RESIDENTS } from "@/content/residents";
 import { PLOTS, STOVES, WEAR_DEFAULT, type ActResult, type IslandState, type MarketBoard, type Me } from "@/content/game";
 import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";
 import type { MockApi } from "./mock";
-import { ART, artUrl } from "./art";
+import { ART, dishArt } from "./art";
+import { figureOf, lookKey, readTraveler, saveTraveler, type Look } from "./look";
 import { spotById } from "./layout";
 import { createScene, type Scene, type SceneView } from "./scene";
 import { markSeen, readSeen, stepOf } from "./tutorial";
@@ -41,13 +42,14 @@ import MarketSheet from "./MarketSheet";
 import { BagSheet, BookSheet } from "./BagSheet";
 import WearSheet from "./WearSheet";
 import IslandSheet from "./IslandSheet";
+import LookSheet from "./LookSheet";
 
-/** メニュー（右の縦1列）。絵は鍵で引く */
-const MENU: { id: SheetId; label: string; img: string }[] = [
+/** メニュー（右の縦1列）。「持たせる」の絵は、いま歩いている姿 */
+const MENU: { id: SheetId; label: string; img: string | null }[] = [
   { id: "bag", label: "持ち物", img: "/tip/satchel.webp" },
-  { id: "book", label: "図鑑", img: artUrl("food-pot-stew") },
-  { id: "wear", label: "持たせる", img: AYATO_SRC },
-  { id: "island", label: "島のみんな", img: artUrl(ART["villager-a"].src) },
+  { id: "book", label: "図鑑", img: dishArt("hottarakashi-bread") },
+  { id: "wear", label: "持たせる", img: null },
+  { id: "island", label: "島のみんな", img: ART["villager-a"].src },
 ];
 
 /** 島の上の帯に、受け取ったもの・断られた理由を出しておく長さ */
@@ -86,6 +88,9 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
   const mock = useRef<MockApi | null>(null);
   const skew = useRef(0);
   const toastTimer = useRef(0);
+  /** 本人のキャラクター（引いた相手ごとに1つ）と、選んだ旅人 */
+  const [own, setOwn] = useState<{ who: string; id: string | null } | null>(null);
+  const [traveler, setTraveler] = useState<number | null>(readTraveler);
 
   const mockFlag = useMemo(() => new URLSearchParams(window.location.search).get("gamemock"), []);
   const now = useCallback(() => Date.now() + skew.current, []);
@@ -157,6 +162,46 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
     const id = window.setInterval(() => void loadIsland(), 60_000);
     return () => window.clearInterval(id);
   }, [loadMe, loadIsland]);
+
+  /* ------------------------------------------------------------ 姿 */
+
+  /**
+   * 誰として姿を引くか。ログインしていない人は旅人。ログインの途中（`me` を読む前）は決めない——
+   * 決めると、キャラクターを持っている人に一瞬だけ旅人の選び直しが出る
+   */
+  const who = me
+    ? `me:${auth.user?.uid ?? "mock"}`
+    : down
+      ? "down"
+      : out && !(mockFlag === null && auth.user)
+        ? "out"
+        : null;
+  useEffect(() => {
+    if (!who || who === "out" || own?.who === who) return;
+    let alive = true;
+    void (async () => {
+      const id = api ? await api.character() : null;
+      /* 口で引けなかったら、`/me` と同じく住人の名簿をチャンネルで引く */
+      const ch = mockFlag === null ? auth.user?.channelId : undefined;
+      const known = ch ? RESIDENTS.find((r) => r.channel === ch)?.icon : undefined;
+      if (alive) setOwn({ who, id: id ?? known ?? null });
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [who, own, api, mockFlag, auth.user]);
+  /** 本人のキャラクターの絵の id。null は持っていない、undefined はまだ分からない */
+  const charId = who === null ? undefined : who === "out" ? null : own?.who === who ? own.id : undefined;
+  const look: Look | null =
+    charId === undefined ? null : charId ? { kind: "char", id: charId } : { kind: "traveler", n: traveler ?? 1 };
+  const lookId = look ? lookKey(look) : null;
+  const lookSrc = look ? figureOf(look).src : null;
+
+  const pickTraveler = useCallback((n: number) => {
+    saveTraveler(n);
+    setTraveler(n);
+    setSheet(null);
+  }, []);
 
   /** 送って、返ってきた `me` を映す。断られたら上の帯に1行 */
   const handle = useCallback(
@@ -244,6 +289,8 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
     };
   }, []);
 
+  const lookRef = useRef(lookId);
+  lookRef.current = lookId;
   /* 見本の口のときだけ、確かめる道具に主人公の居場所と読み直しを渡す（本物の口では出さない） */
   useEffect(() => {
     if (mockFlag === null) return;
@@ -251,6 +298,8 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
     w.__gameScene = {
       where: () => scene.current?.where() ?? null,
       walkTo: (id: string) => scene.current?.walkTo(id),
+      peek: (x: number, y: number, zoom: number) => scene.current?.peek(x, y, zoom),
+      look: () => lookRef.current,
       reload: () => loadMe(),
     };
     return () => {
@@ -281,6 +330,10 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     scene.current?.setPaused(!!sheet);
   }, [sheet, tick]);
+  useEffect(() => {
+    if (look) scene.current?.setLook(figureOf(look));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 姿が替わったときだけ置き直す
+  }, [lookId, tick]);
 
   /* ------------------------------------------------------------ 決めるボタン */
 
@@ -361,12 +414,18 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
   const signIn = async () => {
     if (mock.current) {
       mock.current.signIn();
-      closeSheet();
+      /* 読み直してから閉じる（閉じた瞬間に、まだ旅人として姿の選び直しが出ないように） */
       await loadMe();
+      closeSheet();
       return;
     }
     await auth.signIn();
   };
+  /* キャラクターの絵を持っていない人には、はじめの1回だけ姿を選んでもらう（島が見えてから） */
+  useEffect(() => {
+    if (ready && charId === null && traveler === null && !sheet) setSheet({ id: "look" });
+  }, [ready, charId, traveler, sheet]);
+
   /* 本物のログインから戻ってきたら、板を閉じて読み直す */
   useEffect(() => {
     if (auth.user && sheetRef.current?.id === "signin") setSheet(null);
@@ -388,6 +447,7 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
         loadBoard,
         step,
         seen,
+        look: look ?? { kind: "traveler", n: traveler ?? 1 },
       }
     : null;
 
@@ -452,9 +512,23 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
           <button
             key={m.id}
             className={guideMenu === m.id ? "play-menu-btn is-guide" : "play-menu-btn"}
-            onClick={() => (m.id === "island" ? openSheet("island") : needMe(m.id))}
+            onClick={() =>
+              m.id === "island"
+                ? openSheet("island")
+                : /* ログインしていない旅人は、持たせる代わりに姿を選び直せる */
+                  m.id === "wear" && !me && look?.kind === "traveler"
+                  ? openSheet("look")
+                  : needMe(m.id)
+            }
           >
-            <img src={m.img} alt="" width={34} height={34} draggable={false} />
+            <img
+              className={m.id === "wear" ? "play-menu-look" : undefined}
+              src={(m.id === "wear" ? lookSrc : m.img) ?? "/tip/bird-s.webp"}
+              alt=""
+              width={34}
+              height={34}
+              draggable={false}
+            />
             <span>{m.label}</span>
           </button>
         ))}
@@ -487,6 +561,7 @@ export default function PlayLayer({ onClose }: { onClose: () => void }) {
       {play && sheet?.id === "bag" && <BagSheet p={play} />}
       {play && sheet?.id === "book" && <BookSheet p={play} />}
       {play && sheet?.id === "wear" && <WearSheet p={play} />}
+      {sheet?.id === "look" && <LookSheet now={traveler} pick={pickTraveler} />}
       {broken && (
         <div className="play-wait-go">
           <Go onClick={onClose}>表紙にもどる</Go>

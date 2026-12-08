@@ -409,6 +409,13 @@ export function mockApi(flag: string): MockApi {
     },
     act: (body) => receive(opOf(), (w, me) => doAct(w, me, body)),
     trade: (body) => receive(opOf(), (w, me) => doTrade(w, me, body)),
+    /* `char` を付けると、キャラクターの絵を持っている人として振る舞う（住人名簿のはじめの1人の絵） */
+    async character() {
+      await wait();
+      if (!flags.has("char") || !world().signedIn) return null;
+      const { RESIDENTS } = await import("@/content/residents");
+      return RESIDENTS.find((r) => r.icon)?.icon ?? null;
+    },
     signIn() {
       world().signedIn = true;
     },

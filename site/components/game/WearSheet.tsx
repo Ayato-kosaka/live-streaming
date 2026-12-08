@@ -3,30 +3,46 @@
 /**
  * **持たせる。** 作った料理を1つ選び、主人公のどこに・どの大きさで持たせるかを決める（G-27）。
  *
- * 位置と大きさは**主人公の絵の枠に対する割合**（`WEAR_RANGE`。読み方は `art.ts` の `wearRect`）。
+ * 位置と大きさは**いま歩いている姿の絵の枠に対する割合**（`WEAR_RANGE`。読み方は `lib/held.ts`。
+ * x・y は料理の中心、s は枠の短いほうの辺に対する正方形の一辺）。
  * 見本の上で料理を指で動かせて、つまみでも動かせる。決めたら口に `wear` を送る。
- * 島の上の主人公も、アラート（#1636）も、同じ割合を読む。
+ * 島の上の姿も、アラート（#1636）も、同じ割合を読む。
  */
 
 import { useRef, useState } from "react";
 import { GAME_RECIPES, WEAR_DEFAULT, WEAR_RANGE, type Wear } from "@/content/game";
-import { AYATO_SRC } from "@/lib/ayatoArt";
-import { AVATAR_BOX, wearRect } from "./art";
+import { containIn, heldRect } from "@/lib/held";
+import { figureOf } from "./look";
 import { Go, Pic, Sheet, type Play } from "./ui";
 import { dishImg, dishName } from "./words";
 
-/** 見本の主人公の背（px） */
+/** 見本の姿の、絵の枠の背（px） */
 const PREVIEW_H = 200;
+/** 料理の絵の縦横比（#1635 の料理はどれも 512×406 前後） */
+const DISH_AR = 512 / 406;
 
 const clamp = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi, Math.max(lo, v));
 
 export default function WearSheet({ p }: { p: Play }) {
   const made = GAME_RECIPES.filter((r) => (p.me.cooked[r.slug] ?? 0) > 0).map((r) => r.slug);
   const [w, setW] = useState<Wear>(() => ({ ...WEAR_DEFAULT, ...p.me.wear, dish: p.me.wear.dish ?? made[0] ?? null }));
-  const box = { w: (PREVIEW_H * AVATAR_BOX.w) / AVATAR_BOX.h, h: PREVIEW_H };
-  const r = wearRect(box.w, box.h, w);
+  const fig = figureOf(p.look ?? { kind: "traveler", n: 1 });
+  /* 寝そべった絵（横に広い）でも紙の幅に収まるよう、横は 250px まで */
+  const bw = Math.min(250, PREVIEW_H * fig.ar);
+  const box = { w: Math.round(bw), h: Math.round(bw / fig.ar) };
+  const sq = w.dish ? heldRect({ dish: w.dish, x: w.x, y: w.y, s: w.s }, box.w, box.h) : null;
+  const r = sq ? { cx: sq.x + sq.w / 2, cy: sq.y + sq.h / 2, size: sq.w } : { cx: 0, cy: 0, size: 0 };
+  const dish = sq ? containIn(sq, DISH_AR) : null;
   const drag = useRef<{ id: number; dx: number; dy: number } | null>(null);
   const stage = useRef<HTMLDivElement>(null);
+
+  /* 旅人で歩いている人だけ、姿を選びなおせる（キャラクターの絵は着せ替えの棚で替える） */
+  const again =
+    p.look.kind === "traveler" ? (
+      <button className="g-link g-look-again" onClick={() => p.open("look")}>
+        すがたを選びなおす
+      </button>
+    ) : null;
 
   const moveTo = (cx: number, cy: number) =>
     setW((v) => ({ ...v, x: +clamp(cx / box.w, WEAR_RANGE.x).toFixed(3), y: +clamp(cy / box.h, WEAR_RANGE.y).toFixed(3) }));
@@ -36,6 +52,7 @@ export default function WearSheet({ p }: { p: Play }) {
       <Sheet title="持たせる" onClose={p.close}>
         <p className="g-note">かまどで料理を作ると、手に持てます</p>
         <Go onClick={() => p.open("kitchen")}>かまどの広場へ</Go>
+        {again}
       </Sheet>
     );
   }
@@ -69,14 +86,14 @@ export default function WearSheet({ p }: { p: Play }) {
           onPointerCancel={() => (drag.current = null)}
         >
           <div className="g-wear-box" style={{ width: box.w, height: box.h }}>
-            <img src={AYATO_SRC} alt="" width={box.w} height={box.h} draggable={false} />
-            {w.dish && (
+            <img src={fig.src} alt="" width={box.w} height={box.h} draggable={false} />
+            {w.dish && dish && (
               <img
                 className="g-wear-dish"
                 src={dishImg(w.dish)}
                 alt=""
                 draggable={false}
-                style={{ width: r.size, height: r.size, left: r.cx - r.size / 2, top: r.cy - r.size / 2 }}
+                style={{ width: dish.w, height: dish.h, left: dish.x, top: dish.y }}
               />
             )}
           </div>
@@ -113,6 +130,7 @@ export default function WearSheet({ p }: { p: Play }) {
             </label>
           </div>
         )}
+        {again}
         <div className="g-confirm">
           <Go
             disabled={p.busy}

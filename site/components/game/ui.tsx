@@ -12,8 +12,10 @@ import Icon from "@/components/ui/IconCore";
 import type { ActBody, MarketBody } from "./api";
 import type { ActResult, IslandState, MarketBoard, Me } from "@/content/game";
 import type { Step } from "./tutorial";
+import type { Look } from "./look";
+import { UI_ART } from "./art";
 
-export type SheetId = "bag" | "book" | "wear" | "island" | "kitchen" | "recipe" | "market" | "errand" | "signin";
+export type SheetId = "bag" | "book" | "wear" | "island" | "kitchen" | "recipe" | "market" | "errand" | "signin" | "look";
 
 /** 板が受け取るもの。遊ぶ層（`PlayLayer.tsx`）が1つ作って配る */
 export type Play = {
@@ -34,6 +36,8 @@ export type Play = {
   loadBoard: () => void;
   step: Step | null;
   seen: (k: "book" | "shop" | "wore") => void;
+  /** いま歩いている姿（自分のキャラクターか、選んだ旅人） */
+  look: Look;
 };
 
 export function Sheet({
@@ -75,7 +79,7 @@ export function Pic({ src, size = 40, dim }: { src: string; size?: number; dim?:
 export function Coin({ n, size = 16 }: { n: number | string; size?: number }) {
   return (
     <span className="g-coin">
-      <i className="g-coin-dot" style={{ width: size, height: size }} aria-hidden />
+      <img className="g-coin-dot" src={UI_ART.coin} alt="" width={size} height={size} draggable={false} />
       <b>{typeof n === "number" ? n.toLocaleString("ja-JP") : n}</b>
       <span className="g-sr">コイン</span>
     </span>
@@ -85,7 +89,7 @@ export function Coin({ n, size = 16 }: { n: number | string; size?: number }) {
 export function Jewel({ n, size = 16 }: { n: number; size?: number }) {
   return (
     <span className="g-jewel">
-      <i className="g-jewel-dot" style={{ width: size, height: size }} aria-hidden />
+      <img className="g-jewel-dot" src={UI_ART.jewel} alt="" width={size} height={size} draggable={false} />
       <b>{n.toLocaleString("ja-JP")}</b>
       <span className="g-sr">ジュエル</span>
     </span>

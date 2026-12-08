@@ -10,7 +10,7 @@
 
 import { useState } from "react";
 import { GAME_RECIPES, STOVES, cookMinutes, dishKey, findRecipe, materialKey, metricCount, type MaterialId } from "@/content/game";
-import { ART, MATERIAL_ART, artUrl } from "./art";
+import { materialArt, stoveArt } from "./art";
 import Skip from "./Skip";
 import { Bar, Go, Pic, Sheet, useClock, type Play } from "./ui";
 import { dishImg, dishName, leftWord, materialName, minutesWord } from "./words";
@@ -22,7 +22,7 @@ export function Needs({ p, slug }: { p: Play; slug: string }) {
   const rows: { key: string; img: string; name: string; need: number }[] = [
     ...Object.entries(r.uses).map(([m, n]) => ({
       key: materialKey(m as MaterialId),
-      img: artUrl(MATERIAL_ART[m as MaterialId]),
+      img: materialArt(m as MaterialId),
       name: materialName(m as MaterialId),
       need: n ?? 0,
     })),
@@ -107,13 +107,14 @@ export default function KitchenSheet({ p }: { p: Play }) {
         {STOVES.map((s) => {
           const open = s.id in me.stoves;
           const job = me.stoves[s.id] ?? null;
-          const vessel = artUrl(ART[s.id]?.src ?? "campfire");
+          const vessel = stoveArt(s.id, open).src;
           if (!open) {
             const have = s.goal ? metricCount(s.goal.metric, p.island?.cooks ?? {}) : 0;
             const need = s.goal?.count ?? 0;
             return (
               <li key={s.id} className="g-row is-closed">
-                <Pic src={vessel} size={40} dim />
+                {/* 閉じた口の絵は布をかけてある。影にしない（何のかまどかが見える） */}
+                <Pic src={vessel} size={40} />
                 <div className="g-row-main">
                   <b className="g-name">{s.name}</b>
                   <span className="g-sub">島のみんなで あと {Math.max(0, need - have).toLocaleString("ja-JP")}皿</span>
