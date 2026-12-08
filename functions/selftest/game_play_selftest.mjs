@@ -1,0 +1,774 @@
+/**
+ * **島のくらし（ゲーム）の口が、遊びの決まりどおりに動くか（#1633）。**
+ *
+ *     node functions/selftest/game_play_selftest.mjs
+ *     BREAK=dedupe node functions/selftest/game_play_selftest.mjs   # 対照を1本だけ
+ *
+ * 終了コード 0=通った / 1=落ちた / 2=見張れない（偽物が壊れている）。
+ *
+ * 決まりは `docs/island-game.md`（G-20〜G-27・G-30〜G-33・G-90〜G-96）。
+ * 本物の `lib/game/http.js` → `store.js` → `reducer.js` を、偽の Firestore
+ * （`game_harness.mjs`。取引はぶつかるとやり直す）で叩く。時計は口に渡す。
+ *
+ * 1. はじめての人に `STARTER` と最初のレシピと、はじめのジュエル（`SKIP.starterJewels`）。2度目は配らない
+ * 2. 同じ操作の番号の2度目は、前の結果を返して何も書かない（G-92）
+ * 3. できる前に受け取ると `not-done`、何も書かない
+ * 4. レシピが無ければ `no-recipe`
+ * 5. 開いていないかまどは `stove-closed`。島が数えて開いたら使える（G-31）
+ * 6. 山札の種は、どの答えにも出ない（G-21）
+ * 7. 持ち帰りはサーバーが決める。山札を順にめくり、送った値は使わない（G-90）
+ * 8. 形の違う要求は 400 `bad-request`、1日の枠も使わず何も書かない（G-95）
+ * 9. 出す前の関所（`GAME_OPEN`）。あやとと試しの人だけ。誰でも読む2本は開いたまま
+ * 10. 島の開きは1分に1回まとめ、一度開いたものは閉じない（G-33・G-93）
+ * 11. 案内の時短は、はじめのジュエルで行う。前の出どころ `tutorial` は形の違う要求（400）。
+ *     案内の印（`Me.tutorial`）は、その用事を一度受け取ると消える（G-50・G-86。0051 決定5）
+ * 12. 持たせられるのは、一度自分で作った料理だけ（G-27）
+ * 13. レシピ屋は、並びで1つ前の料理を星 `RECIPE_STARS_TO_UNLOCK` まで作るまで `locked`。
+ *     値段は `recipePrice`。足りなければ `coins`（G-24。決定の記録 0054）
+ * 14. 持たせたら、本人のキャラクターへ写す道を1回だけ呼ぶ（決定の記録 0049）
+ * 15. 描いたキャラクターの無い人の `wear` は `no-character`（何も書かない・写さない）。
+ *     持っている人は通る。引き当ては本物の `wardrobe.ts`（G-28。0051 決定2）
+ * 16. はじめのジュエルは、同時に2通の「はじめて」が来ても1件だけ（くらしも1回だけ作る）
+ * 17. くらしの書類だけを作り直しても、はじめのジュエルは配り直さない
+ * 18. 建物は島に置かれてからの数で建つ（料理ごとの皿数・おつかいの長さごとの回数）。はじめて見たまとめで
+ *     条件ごとの「置かれたときの数」（`base`）を控え、置いた日には建たない。`base` は一度書いたら変えない。
+ *     かまどは、どの料理でも島の累計のまま（G-33・G-35。決定の記録 0054）
+ * 19. おつかいを受け取ると、島でその長さを1回だけ数える（出しただけでは数えない。建設クエストの条件）
+ *
+ * ## 対照
+ *
+ * 守りを1本ずつ外した写し（書き出した JS の字を置き換える）で回し直して、
+ * **狙った確かめだけが**赤くなるかを見る。
+ */
+
+import {
+  CHANNELS,
+  TOKENS,
+  UID,
+  blind,
+  build,
+  caller,
+  load,
+  makeDb,
+  runAll,
+} from "./game_harness.mjs";
+
+build();
+
+/** 時計の起点（日本時間 2026-12-08 12:00） */
+const T0 = Date.UTC(2026, 11, 8, 3, 0, 0);
+const MIN = 60_000;
+const DAY = 86_400_000;
+const BREAD = "hottarakashi-bread";
+/** キャラクターの書類（偽の id）。`a` のチャンネルに1枚、`c` のチャンネルに2枚（決めない。C-4） */
+const CHAR_A = "islandCharacter/selftestcharaaaaaaaaaaaa";
+const CHAR_C1 = "islandCharacter/selftestcharcccccccccc01";
+const CHAR_C2 = "islandCharacter/selftestcharcccccccccc02";
+/* キャラクターの引き当て（本物の `wardrobe.js`）に当てる細工だけを、そちらの読み込みに渡す */
+const WARD_SIDE = new Set(["wardrobe", "islandCharacter"]);
+const pick = (patches, keep) =>
+  Object.fromEntries(Object.entries(patches).filter(([k]) => WARD_SIDE.has(k) === keep));
+
+process.env.GAME_OPEN = "1";
+delete process.env.GAME_ADS_MOCK;
+delete process.env.GAME_TESTERS;
+
+const R = load("game/rules.gen", {holder: {}});
+if (!R.STARTER || !R.GAME_RECIPES?.length) blind("rules.gen が読めない");
+
+/**
+ * 読み込み直して、まっさらの島を1つ作る。
+ * @param {object} patches 細工
+ * @return {object} 叩く道具一式
+ */
+function envOf(patches) {
+  const holder = {};
+  const fdb = makeDb();
+  holder.db = fdb.db;
+  const http = load("game/http", {holder, patches: pick(patches, false)});
+  const W = load("wardrobe", {holder, patches: pick(patches, true)});
+  const clock = {t: T0};
+  const {call, quota, deps} = caller(http, clock);
+  /* 描いたキャラクターを持つ人か: 本物の引き当て（`hasCharacter`）を、同じ偽の Firestore で */
+  deps.hasCharacter = W.hasCharacter;
+  /* 持たせた料理をキャラクターへ写す道（借りもの）。呼ばれた回を覚え、細工で投げさせる */
+  const held = {calls: [], fail: false};
+  deps.syncHeld = async (uid, channelId) => {
+    held.calls.push([uid, channelId]);
+    if (held.fail) throw new Error("写せない");
+  };
+  let n = 0;
+  const op = () => `op-${String(++n).padStart(6, "0")}`;
+  const act = (tok, body) => call("POST", "/game/act", tok, {op: op(), ...body});
+  const me = (tok) => call("GET", "/game/me", tok);
+  const pid = (uid) => `gamePlayers/${R.GAME_ISLAND}_${uid}`;
+  const doc = (p) => fdb.docs.get(p)?.v;
+  /* 書類を直に書き換える（試しの材料を置く）。版も進める */
+  const poke = (p, f) => {
+    const d = fdb.docs.get(p) ?? {v: {}, ver: 0};
+    f(d.v);
+    fdb.docs.set(p, {v: d.v, ver: d.ver + 1000});
+  };
+  poke(CHAR_A, (v) => Object.assign(v, {channelId: CHANNELS["Bearer a"]}));
+  poke(CHAR_C1, (v) => Object.assign(v, {channelId: CHANNELS["Bearer c"]}));
+  poke(CHAR_C2, (v) => Object.assign(v, {channelId: CHANNELS["Bearer c"]}));
+  /* 遊びの入れ物への書き込みの数（1日の枠は偽物の外なので入らない） */
+  const mark = () => fdb.stats.writes.length;
+  const wrote = (from) => fdb.stats.writes.slice(from)
+    .filter((p) => /^game(Players|Island|Listings)\//.test(p)).length;
+  /* ちょうどその道への書き込みの数 */
+  const wroteTo = (from, path) => fdb.stats.writes.slice(from).filter((p) => p === path).length;
+  return {http, fdb, clock, call, quota, op, act, me, pid, doc, poke, mark, wrote, wroteTo, held};
+}
+
+const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const why = (r) => `${r.status} ${JSON.stringify(r.body).slice(0, 200)}`;
+
+const checks = [
+  {
+    name: "1 はじめての人に STARTER と最初のレシピ。2度目は配らない",
+    run: async (E) => {
+      const r = await E.me("Bearer a");
+      const b = r.body;
+      if (r.status !== 200) return why(r);
+      const starters = R.GAME_RECIPES.filter((x) => x.starter).map((x) => x.slug);
+      if (b.coins !== R.STARTER.coins || !eq(b.bag, R.STARTER.bag)) return `配りもの ${why(r)}`;
+      if (!eq(b.recipes, starters) || !eq(b.seen, starters)) return `レシピ ${why(r)}`;
+      if (!eq(b.tutorial, {cook: true, errand: true})) return `はじめの1回 ${why(r)}`;
+      if (!eq(b.stoves, {"stove-1": null})) return `かまど ${why(r)}`;
+      /* はじめのジュエル。期限はほかのジュエルと同じく付いた日から `SKIP.jewelDays` 日 */
+      if (!eq(b.jewels, {n: R.SKIP.starterJewels, nextExpiry: T0 + R.SKIP.jewelDays * DAY, debt: 0})) {
+        return `はじめのジュエル ${why(r)}`;
+      }
+      const lot = E.doc(`${E.pid(UID.a)}/jewels/starter`);
+      if (lot?.source !== "starter" || lot.n !== R.SKIP.starterJewels || lot.usable !== true) {
+        return `台帳の1件 ${JSON.stringify(lot)}`;
+      }
+      const c = await E.act("Bearer a", {type: "cook.start", stove: "stove-1", slug: BREAD});
+      if (!c.body.ok) return `焼けない ${why(c)}`;
+      const r2 = await E.me("Bearer a");
+      if (r2.body.bag["m:flour"] !== 2 || r2.body.coins !== R.STARTER.coins) {
+        return `2度目に配り直した ${why(r2)}`;
+      }
+      return r2.body.jewels.n === R.SKIP.starterJewels || `ジュエルが変わった ${why(r2)}`;
+    },
+  },
+  {
+    name: "2 同じ操作の番号の2度目は、前の結果を返して何も書かない（G-92）",
+    run: async (E) => {
+      await E.me("Bearer a");
+      await E.act("Bearer a", {type: "cook.start", stove: "stove-1", slug: BREAD});
+      E.clock.t += 21 * MIN;
+      const op = E.op();
+      const body = {op, type: "cook.collect", stove: "stove-1"};
+      const r1 = await E.call("POST", "/game/act", "Bearer a", body);
+      const w0 = E.mark();
+      const r2 = await E.call("POST", "/game/act", "Bearer a", body);
+      if (!r1.body.ok || !r2.body.ok) return `2度目が通らない ${why(r2)}`;
+      if (!eq(r1.body.got, r2.body.got)) return `答えが違う ${why(r2)}`;
+      if (E.wrote(w0)) return `2度目で ${E.wrote(w0)} 回書いた`;
+      if (r2.body.me.bag[`d:${BREAD}`] !== 1 || r2.body.me.cooked[BREAD] !== 1) {
+        return `皿が2枚 ${why(r2)}`;
+      }
+      const shards = [...E.fdb.docs].filter(([p]) => p.includes("/shards/"))
+        .reduce((a, [, d]) => a + (d.v.cooks?.[BREAD] ?? 0), 0);
+      if (shards !== 1) return `島で ${shards} 回数えた`;
+      /* 2つの端末から同じ番号が同時に来ても、1回 */
+      const rev = r2.body.me.rev;
+      const twin = {op: E.op(), type: "errand.start", tier: "s"};
+      const retries = E.fdb.stats.retries;
+      const [a, b] = await Promise.all([
+        E.call("POST", "/game/act", "Bearer a", twin),
+        E.call("POST", "/game/act", "Bearer a", twin),
+      ]);
+      if (!a.body.ok || !b.body.ok) return `同時の2通 ${why(a)} / ${why(b)}`;
+      if (E.fdb.stats.retries === retries) return "同時の2通がぶつからなかった（確かめになっていない）";
+      /* 答えの `me` は取引のあとに読むので、遅いほうは2通とも済んだあとの姿 */
+      const after = Math.max(a.body.me.rev, b.body.me.rev);
+      if (after !== rev + 1) return `同時の2通で rev が ${after - rev} 進んだ`;
+      return true;
+    },
+  },
+  {
+    name: "3 できる前に受け取ると not-done、何も書かない",
+    run: async (E) => {
+      await E.me("Bearer a");
+      await E.act("Bearer a", {type: "errand.start", tier: "s"});
+      E.clock.t += 14 * MIN;
+      const w0 = E.mark();
+      const r = await E.act("Bearer a", {type: "errand.collect"});
+      if (r.status !== 200 || r.body.ok || r.body.why !== "not-done") return why(r);
+      if (E.wrote(w0)) return `${E.wrote(w0)} 回書いた`;
+      if (!r.body.me?.errand) return `おつかいが消えた ${why(r)}`;
+      await E.act("Bearer a", {type: "cook.start", stove: "stove-1", slug: BREAD});
+      E.clock.t += 5 * MIN;
+      const c = await E.act("Bearer a", {type: "cook.collect", stove: "stove-1"});
+      if (c.body.why !== "not-done") return `調理 ${why(c)}`;
+      E.clock.t += 1 * MIN;
+      const ok = await E.act("Bearer a", {type: "errand.collect"});
+      return ok.body.ok === true || `終わったのに受け取れない ${why(ok)}`;
+    },
+  },
+  {
+    name: "4 レシピが無ければ no-recipe",
+    run: async (E) => {
+      await E.me("Bearer a");
+      const w0 = E.mark();
+      const r = await E.act("Bearer a", {type: "cook.start", stove: "stove-1", slug: "ajillo"});
+      if (r.body.ok || r.body.why !== "no-recipe") return why(r);
+      if (E.wrote(w0)) return `${E.wrote(w0)} 回書いた`;
+      return eq(r.body.me.bag, R.STARTER.bag) || `袋が変わった ${why(r)}`;
+    },
+  },
+  {
+    name: "5 開いていないかまどは stove-closed。島が数えて開いたら使える",
+    run: async (E) => {
+      await E.me("Bearer a");
+      const w0 = E.mark();
+      const r = await E.act("Bearer a", {type: "cook.start", stove: "stove-2", slug: BREAD});
+      if (r.body.ok || r.body.why !== "stove-closed") return why(r);
+      if (E.wrote(w0)) return `${E.wrote(w0)} 回書いた`;
+      const goal = R.STOVES.find((s) => s.id === "stove-2").goal.count;
+      E.poke(`gameIsland/${R.GAME_ISLAND}/shards/0`, (v) => {
+        v.cooks = {[BREAD]: goal};
+      });
+      const isl = await E.call("GET", "/game/island");
+      if (isl.body.open["stove-2"] !== E.clock.t) return `開かない ${why(isl)}`;
+      const ok = await E.act("Bearer a", {type: "cook.start", stove: "stove-2", slug: BREAD});
+      if (!ok.body.ok) return `開いたのに使えない ${why(ok)}`;
+      return ("stove-2" in ok.body.me.stoves) || `答えにかまどが無い ${why(ok)}`;
+    },
+  },
+  {
+    name: "6 山札の種は、どの答えにも出ない（G-21）",
+    run: async (E) => {
+      const bodies = [];
+      bodies.push((await E.me("Bearer a")).body);
+      bodies.push((await E.act("Bearer a", {type: "errand.start", tier: "s"})).body);
+      E.clock.t += 15 * MIN;
+      bodies.push((await E.act("Bearer a", {type: "errand.collect"})).body);
+      bodies.push((await E.act("Bearer a", {type: "errand.collect"})).body);
+      bodies.push((await E.call("GET", "/game/island")).body);
+      bodies.push((await E.call("GET", "/game/market")).body);
+      bodies.push((await E.me("Bearer a")).body);
+      const seed = E.doc(E.pid(UID.a))?.deck?.seed;
+      if (typeof seed !== "number") return "種が置き場に無い（見る先が違う）";
+      const bad = [];
+      const walk = (v, at) => {
+        if (v === seed) bad.push(`${at}=種`);
+        if (v && typeof v === "object") {
+          for (const [k, x] of Object.entries(v)) {
+            if (["seed", "deck", "drawn", "adTicket", "ops", "uid", "seller"].includes(k)) {
+              bad.push(`${at}.${k}`);
+            }
+            walk(x, `${at}.${k}`);
+          }
+        }
+      };
+      bodies.forEach((b, i) => walk(b, `#${i}`));
+      return !bad.length || bad.slice(0, 5).join(" ");
+    },
+  },
+  {
+    name: "7 持ち帰りはサーバーが決める（山札を順にめくり、送った値は使わない）",
+    run: async (E) => {
+      await E.me("Bearer a");
+      await E.act("Bearer a", {type: "errand.start", tier: "s", cards: ["honey", "honey"], coins: 9999});
+      E.clock.t += 15 * MIN;
+      const r1 = await E.act("Bearer a", {type: "errand.collect", got: {coins: 9999}});
+      const seed = E.doc(E.pid(UID.a)).deck.seed;
+      const h1 = R.errandHaul(seed, 0, 0, "s");
+      if (!eq(r1.body.got, {cards: h1.cards, coins: h1.coins})) return `1回目 ${why(r1)}`;
+      await E.act("Bearer a", {type: "errand.start", tier: "s"});
+      E.clock.t += 15 * MIN;
+      const r2 = await E.act("Bearer a", {type: "errand.collect"});
+      const h2 = R.errandHaul(seed, h1.cards.length, 1, "s");
+      if (!eq(r2.body.got, {cards: h2.cards, coins: h2.coins})) return `2回目（山札の次） ${why(r2)}`;
+      if (r2.body.me.coins !== R.STARTER.coins + h1.coins + h2.coins) return `コイン ${why(r2)}`;
+      return true;
+    },
+  },
+  {
+    name: "8 形の違う要求は 400 bad-request、1日の枠も使わず何も書かない（G-95）",
+    run: async (E) => {
+      await E.me("Bearer a");
+      const q0 = E.quota.get(`game-act_${UID.a}`) ?? 0;
+      const w0 = E.mark();
+      const op = "op-bad-0001";
+      const bodies = [
+        {},
+        {op: "x", type: "errand.start", tier: "s"},
+        {op, type: "nope"},
+        {op, type: "errand.start", tier: "xl"},
+        {op, type: "wear", wear: {dish: null, x: 0.5, y: 0.5, s: 5}},
+        {op, type: "wear", wear: {dish: "no-such-dish", x: 0.5, y: 0.5, s: 0.3}},
+        {op, type: "cook.start", stove: "stove-9", slug: BREAD},
+        {op, type: "skip", job: "errand", source: "ad"},
+        {op, type: "skip", job: "errand", source: "coins"},
+      ];
+      for (const b of bodies) {
+        const r = await E.call("POST", "/game/act", "Bearer a", b);
+        if (r.status !== 400 || r.body.why !== "bad-request") return `${JSON.stringify(b)} → ${why(r)}`;
+      }
+      const m = await E.call("POST", "/game/market", "Bearer a",
+        {op, type: "list", key: "m:flour", lot: 2, step: 0});
+      if (m.status !== 400) return `市場 ${why(m)}`;
+      if (E.wrote(w0)) return `${E.wrote(w0)} 回書いた`;
+      const q1 = E.quota.get(`game-act_${UID.a}`) ?? 0;
+      return q1 === q0 || `枠を ${q1 - q0} 使った`;
+    },
+  },
+  {
+    name: "9 出す前の関所（GAME_OPEN が 1 でなければ、あやとと試しの人だけ）",
+    run: async (E) => {
+      delete process.env.GAME_OPEN;
+      process.env.GAME_TESTERS = ` ${UID.t} , not a uid`;
+      try {
+        const w0 = E.mark();
+        for (const [m, p] of [["GET", "/game/me"], ["POST", "/game/act"], ["POST", "/game/market"]]) {
+          const r = await E.call(m, p, "Bearer a", {op: "op-gate-001", type: "errand.start", tier: "s"});
+          if (r.status !== 403 || r.body.why !== "closed") return `${m} ${p} ${why(r)}`;
+        }
+        if (E.wrote(w0)) return `閉じているのに ${E.wrote(w0)} 回書いた`;
+        const owner = await E.me("Bearer owner");
+        if (owner.status !== 200 || owner.body.coins !== R.STARTER.coins) return `あやと ${why(owner)}`;
+        const t = await E.me("Bearer t");
+        if (t.status !== 200) return `試しの人 ${why(t)}`;
+        const none = await E.me(undefined);
+        if (none.status !== 401 || none.body.why !== "signin") return `丸腰 ${why(none)}`;
+        const isl = await E.call("GET", "/game/island");
+        const mk = await E.call("GET", "/game/market");
+        if (isl.status !== 200 || mk.status !== 200) return `誰でも読む2本 ${why(isl)} ${why(mk)}`;
+        return true;
+      } finally {
+        process.env.GAME_OPEN = "1";
+        delete process.env.GAME_TESTERS;
+      }
+    },
+  },
+  {
+    name: "10 島の開きは1分に1回まとめ、一度開いたものは閉じない（G-33・G-93）",
+    run: async (E) => {
+      const shard = `gameIsland/${R.GAME_ISLAND}/shards/3`;
+      E.poke(shard, (v) => {
+        v.cooks = {[BREAD]: 5};
+      });
+      const t1 = E.clock.t;
+      const a = await E.call("GET", "/game/island");
+      if (!String(a.headers["Cache-Control"]).includes("s-maxage=60")) return `CDN ${JSON.stringify(a.headers)}`;
+      if (a.body.cooks[BREAD] !== 5 || a.body.open["stove-2"] !== t1 || a.body.at !== t1) return why(a);
+      E.poke(shard, (v) => {
+        v.cooks = {[BREAD]: 7};
+      });
+      E.clock.t += 30_000;
+      const b = await E.call("GET", "/game/island");
+      if (b.body.cooks[BREAD] !== 5 || b.body.at !== t1) return `1分たたずにまとめ直した ${why(b)}`;
+      /* 数え直しで減っても（札が消えた日など）、開いたものは閉じない */
+      E.poke(shard, (v) => {
+        v.cooks = {[BREAD]: 1};
+      });
+      E.clock.t += 31_000;
+      const c = await E.call("GET", "/game/island");
+      if (c.body.at !== E.clock.t || c.body.cooks[BREAD] !== 1) return `まとめ直さない ${why(c)}`;
+      if (c.body.open["stove-2"] !== t1 || c.body.open["stove-1"] !== t1) return `閉じた・時刻が動いた ${why(c)}`;
+      return true;
+    },
+  },
+  {
+    name: "11 案内の時短ははじめのジュエル。tutorial の出どころは形の違う要求。案内の印は受け取ると消える",
+    run: async (E) => {
+      await E.me("Bearer a");
+      const S = R.SKIP.starterJewels;
+      await E.act("Bearer a", {type: "errand.start", tier: "s"});
+      /* 前の「はじめの1回」は、もう無い。形の違う要求として、枠も使わず何も書かない */
+      const q0 = E.quota.get(`game-act_${UID.a}`) ?? 0;
+      const w0 = E.mark();
+      const t = await E.act("Bearer a", {type: "skip", job: "errand", source: "tutorial"});
+      if (t.status !== 400 || t.body.why !== "bad-request") return `tutorial が通った ${why(t)}`;
+      if (E.wrote(w0) || (E.quota.get(`game-act_${UID.a}`) ?? 0) !== q0) return "tutorial で書いた・枠を使った";
+      const s1 = await E.act("Bearer a", {type: "skip", job: "errand", source: "jewel"});
+      if (!s1.body.ok || s1.body.me.errand.endsAt !== E.clock.t) return `ジュエルで戻らない ${why(s1)}`;
+      if (s1.body.me.jewels.n !== S - 1 || !s1.body.me.tutorial.errand) return `数・印 ${why(s1)}`;
+      const c1 = await E.act("Bearer a", {type: "errand.collect"});
+      if (!c1.body.ok || c1.body.me.tutorial.errand !== false) return `受け取っても印が残る ${why(c1)}`;
+      if (c1.body.me.tutorial.cook !== true) return `調理の印まで消えた ${why(c1)}`;
+      await E.act("Bearer a", {type: "cook.start", stove: "stove-1", slug: BREAD});
+      const k1 = await E.act("Bearer a", {type: "skip", job: "stove-1", source: "jewel"});
+      if (!k1.body.ok || k1.body.me.jewels.n !== S - 2) return `調理 ${why(k1)}`;
+      const k2 = await E.act("Bearer a", {type: "cook.collect", stove: "stove-1"});
+      return (k2.body.ok && k2.body.me.tutorial.cook === false) || `焼けても印が残る ${why(k2)}`;
+    },
+  },
+  {
+    name: "12 持たせられるのは、一度自分で作った料理だけ（G-27）",
+    run: async (E) => {
+      await E.me("Bearer a");
+      const wear = {dish: BREAD, x: 0.7, y: 0.6, s: 0.3};
+      const w0 = E.mark();
+      const r1 = await E.act("Bearer a", {type: "wear", wear});
+      if (r1.body.ok || r1.body.why !== "bad-request") return `作っていないのに持てた ${why(r1)}`;
+      if (E.wrote(w0)) return `${E.wrote(w0)} 回書いた`;
+      await E.act("Bearer a", {type: "cook.start", stove: "stove-1", slug: BREAD});
+      E.clock.t += 20 * MIN;
+      await E.act("Bearer a", {type: "cook.collect", stove: "stove-1"});
+      const r2 = await E.act("Bearer a", {type: "wear", wear});
+      if (!r2.body.ok || !eq(r2.body.me.wear, wear)) return `作ったのに持てない ${why(r2)}`;
+      const r3 = await E.act("Bearer a", {type: "wear", wear: {...wear, dish: null}});
+      return (r3.body.ok && r3.body.me.wear.dish === null) || `外せない ${why(r3)}`;
+    },
+  },
+  {
+    name: "14 持たせたら本人のキャラクターへ写す道を1回だけ呼ぶ。写せなくても答えは変えない（決定の記録 0049）",
+    run: async (E) => {
+      await E.me("Bearer a");
+      const wear = {dish: BREAD, x: 0.7, y: 0.6, s: 0.3};
+      await E.act("Bearer a", {type: "cook.start", stove: "stove-1", slug: BREAD});
+      E.clock.t += 20 * MIN;
+      await E.act("Bearer a", {type: "cook.collect", stove: "stove-1"});
+      if (E.held.calls.length) return `持たせていないのに写した（${E.held.calls.length} 回）`;
+      const r1 = await E.act("Bearer a", {type: "wear", wear});
+      if (!r1.body.ok || E.held.calls.length !== 1) return `持たせたのに写す道を ${E.held.calls.length} 回 ${why(r1)}`;
+      if (E.held.calls[0][0] !== TOKENS["Bearer a"]) return `他人の uid で写した ${E.held.calls[0][0]}`;
+      E.held.fail = true;
+      const r2 = await E.act("Bearer a", {type: "wear", wear: {...wear, dish: null}});
+      return (r2.status === 200 && r2.body.ok && r2.body.me.wear.dish === null) ||
+        `写せなかったら遊びの答えまで変わった ${why(r2)}`;
+    },
+  },
+  {
+    name: "15 キャラクターの無い人の wear は no-character（書かない・写さない）。持っている人は通る（G-28）",
+    run: async (E) => {
+      const wear = {dish: BREAD, x: 0.7, y: 0.6, s: 0.3};
+      const bake = async (tok) => {
+        await E.me(tok);
+        await E.act(tok, {type: "cook.start", stove: "stove-1", slug: BREAD});
+        E.clock.t += 20 * MIN;
+        const c = await E.act(tok, {type: "cook.collect", stove: "stove-1"});
+        return c.body.ok;
+      };
+      /* b はチャンネルを結んでいない。c は結んだチャンネルに2人当たる（決めない。C-4） */
+      for (const tok of ["Bearer b", "Bearer c"]) {
+        /* 板を出すかの答えも、断るのと同じ引き当て */
+        const m = await E.me(tok);
+        if (m.body.character !== false) return `${tok} の /me が character=${m.body.character}`;
+        if (!(await bake(tok))) return `${tok} が焼けない`;
+        for (const w of [wear, {...wear, dish: null}]) {
+          const w0 = E.mark();
+          const r = await E.act(tok, {type: "wear", wear: w});
+          if (r.status !== 200 || r.body.ok || r.body.why !== "no-character") return `${tok} が持てた ${why(r)}`;
+          if (E.wrote(w0)) return `${tok} で ${E.wrote(w0)} 回書いた`;
+          if (r.body.me?.wear?.dish !== null) return `${tok} の持ち物が変わった ${why(r)}`;
+        }
+      }
+      if (E.held.calls.length) return `キャラクターの無い人で写す道を ${E.held.calls.length} 回呼んだ`;
+      /* 料理・おつかいは、キャラクターの有無で変えない */
+      const e = await E.act("Bearer b", {type: "errand.start", tier: "s"});
+      if (!e.body.ok) return `キャラクターの無い人がおつかいに出せない ${why(e)}`;
+      const ma = await E.me("Bearer a");
+      if (ma.body.character !== true) return `a の /me が character=${ma.body.character}`;
+      if (!(await bake("Bearer a"))) return "a が焼けない";
+      const ok = await E.act("Bearer a", {type: "wear", wear});
+      return (ok.body.ok && eq(ok.body.me.wear, wear)) ||
+        `キャラクターを持つ人が持てない ${why(ok)}`;
+    },
+  },
+  {
+    name: "16 はじめのジュエルは、同時に2通の「はじめて」が来ても1件（くらしも1回だけ作る）",
+    run: async (E) => {
+      const lot = `${E.pid(UID.a)}/jewels/starter`;
+      const w0 = E.mark();
+      const retries = E.fdb.stats.retries;
+      const [a, b] = await Promise.all([E.me("Bearer a"), E.me("Bearer a")]);
+      if (a.status !== 200 || b.status !== 200) return `${why(a)} / ${why(b)}`;
+      if (E.fdb.stats.retries === retries) return "同時の2通がぶつからなかった（確かめになっていない）";
+      const S = R.SKIP.starterJewels;
+      if (a.body.jewels.n !== S || b.body.jewels.n !== S) return `見せる数 ${a.body.jewels.n} / ${b.body.jewels.n}`;
+      const lots = [...E.fdb.docs.keys()].filter((p) => p.startsWith(`${E.pid(UID.a)}/jewels/`));
+      if (lots.length !== 1 || E.doc(lot)?.n !== S) return `台帳 ${lots.length} 件 ${JSON.stringify(E.doc(lot))}`;
+      const lotW = E.wroteTo(w0, lot);
+      const lifeW = E.wroteTo(w0, E.pid(UID.a));
+      return (lotW === 1 && lifeW === 1) || `はじめのジュエルを ${lotW} 回・くらしを ${lifeW} 回書いた`;
+    },
+  },
+  {
+    name: "17 くらしの書類だけを作り直しても、はじめのジュエルは配り直さない",
+    run: async (E) => {
+      const S = R.SKIP.starterJewels;
+      await E.me("Bearer a");
+      await E.act("Bearer a", {type: "cook.start", stove: "stove-1", slug: BREAD});
+      const k = await E.act("Bearer a", {type: "skip", job: "stove-1", source: "jewel"});
+      if (!k.body.ok || k.body.me.jewels.n !== S - 1) return `使えない ${why(k)}`;
+      /* 始めた印（made）だけが消えた書類。ジュエルの台帳は下に残る */
+      E.poke(E.pid(UID.a), (v) => {
+        delete v.made;
+      });
+      const r = await E.me("Bearer a");
+      if (r.status !== 200 || r.body.coins !== R.STARTER.coins) return `作り直せない ${why(r)}`;
+      const lot = E.doc(`${E.pid(UID.a)}/jewels/starter`);
+      return (r.body.jewels.n === S - 1 && lot?.left === S - 1) ||
+        `配り直した ${JSON.stringify(r.body.jewels)} ${JSON.stringify(lot)}`;
+    },
+  },
+  {
+    name: "18 建物は置かれてからの数で建つ（料理ごと・おつかいの長さごと）。置かれたときの数は一度書いたら変えない",
+    run: async (E) => {
+      /* 料理とおつかいの両方を条件に持つ建物。島にはもう、どの条件も 50 ずつある */
+      const plot = R.PLOTS.find((p) => p.id === "white-stairs");
+      const needs = plot?.needs ?? [];
+      if (!needs.some((n) => n.kind === "dish") || !needs.some((n) => n.kind === "errand")) {
+        return blind("white-stairs に料理とおつかいの両方の条件が無い（確かめの前提が崩れた）");
+      }
+      const shard = `gameIsland/${R.GAME_ISLAND}/shards/4`;
+      const HAD = 50;
+      /* 条件ごとに、島の累計を f(条件, 何番目) にする */
+      const fill = (f) => (v) => {
+        v.cooks = {};
+        v.errands = {};
+        needs.forEach((n, i) => {
+          if (n.kind === "dish") v.cooks[n.slug] = f(n, i);
+          else v.errands[n.tier] = f(n, i);
+        });
+      };
+      const had = needs.map(() => HAD);
+      E.poke(shard, fill(() => HAD));
+      const t1 = E.clock.t;
+      const a = await E.call("GET", "/game/island");
+      if (!eq(a.body.base?.[plot.id], had)) return `置かれたときの数を条件ごとに控えない ${why(a)}`;
+      if (a.body.open[plot.id] !== undefined) return `置いた日に、島の累計で建った ${why(a)}`;
+      if (a.body.errands?.[needs.find((n) => n.kind === "errand").tier] !== HAD) return `島の開きにおつかいの回数が出ない ${why(a)}`;
+      /* かまどは、どの料理でも島の累計（同じ数で2口目が開く） */
+      if (a.body.open["stove-2"] !== t1) return `かまどが置かれてからの数で数えた ${why(a)}`;
+      /* 置かれてから、最後の条件（おつかい）だけ1つ足りない */
+      const last = needs.length - 1;
+      E.poke(shard, fill((n, i) => HAD + n.count - (i === last ? 1 : 0)));
+      E.clock.t += 61_000;
+      const b = await E.call("GET", "/game/island");
+      if (b.body.at !== E.clock.t) return `まとめ直さない ${why(b)}`;
+      if (b.body.open[plot.id] !== undefined) return `おつかいが1回足りないのに建った ${why(b)}`;
+      if (!eq(b.body.base[plot.id], had)) return `置かれたときの数が動いた ${why(b)}`;
+      /* 置かれてから、ちょうど条件ぶん */
+      E.poke(shard, fill((n) => HAD + n.count));
+      E.clock.t += 61_000;
+      const t3 = E.clock.t;
+      const c = await E.call("GET", "/game/island");
+      if (c.body.open[plot.id] !== t3) return `置かれてから条件ぶん作っても建たない ${why(c)}`;
+      /* 数え直しで減っても、置かれたときの数は動かない（建ったものが閉じないのは 10 が見る） */
+      E.poke(shard, fill(() => 1));
+      E.clock.t += 61_000;
+      const d = await E.call("GET", "/game/island");
+      if (!eq(d.body.base[plot.id], had)) return `数え直しで控えが動いた ${why(d)}`;
+      /* 書類にも同じ控え（口が答えだけで作っていない） */
+      return eq(E.doc(`gameIsland/${R.GAME_ISLAND}`)?.base?.[plot.id], had) ||
+        `書類に控えが無い ${JSON.stringify(E.doc(`gameIsland/${R.GAME_ISLAND}`))}`;
+    },
+  },
+  {
+    name: "19 おつかいを受け取ると、島でその長さを1回だけ数える（建設クエストの条件）",
+    run: async (E) => {
+      await E.me("Bearer a");
+      await E.act("Bearer a", {type: "errand.start", tier: "s"});
+      const count = () => [...E.fdb.docs].filter(([p]) => p.includes("/shards/"))
+        .reduce((a, [, d]) => a + (d.v.errands?.s ?? 0), 0);
+      /* 出しただけでは数えない（受け取ったものだけ。同じ番号の2度目と、できる前は 2・3 が見る） */
+      if (count() !== 0) return `出しただけで、島で ${count()} 回数えた`;
+      E.clock.t += 15 * MIN;
+      const r1 = await E.act("Bearer a", {type: "errand.collect"});
+      if (!r1.body.ok) return `受け取れない ${why(r1)}`;
+      if (count() !== 1) return `島で ${count()} 回数えた`;
+      const isl = await E.call("GET", "/game/island");
+      return isl.body.errands?.s === 1 || `島の開きに、おつかいの回数が出ない ${why(isl)}`;
+    },
+  },
+  {
+    name: "13 レシピ屋は1つ前の料理を星まで作るまで locked。値段は recipePrice、足りなければ coins",
+    run: async (E) => {
+      await E.me("Bearer a");
+      const slug = "ajillo";
+      const gate = R.recipeGate(slug);
+      const price = R.recipePrice(slug);
+      if (!gate || !(price > R.STARTER.coins)) return blind("ajillo に前の料理が無いか、値段が配りものより安い（確かめの前提が崩れた）");
+      const at = R.MASTERY_STEPS[R.RECIPE_STARS_TO_UNLOCK - 1];
+      /* 1つ前の料理を、星にあと1回足りないところまで作った。コインは足りている */
+      E.poke(E.pid(UID.a), (v) => {
+        v.coins = 10_000;
+        v.cooked = {...(v.cooked ?? {}), [gate]: at - 1};
+      });
+      const w0 = E.mark();
+      const r0 = await E.act("Bearer a", {type: "recipe.buy", slug});
+      if (r0.body.ok || r0.body.why !== "locked") return `星が足りないのに買えた ${why(r0)}`;
+      if (E.wrote(w0)) return `断ったのに ${E.wrote(w0)} 回書いた`;
+      /* 星に届いた。コインは足りない */
+      E.poke(E.pid(UID.a), (v) => {
+        v.coins = R.STARTER.coins;
+        v.cooked = {...(v.cooked ?? {}), [gate]: at};
+      });
+      const w1 = E.mark();
+      const r1 = await E.act("Bearer a", {type: "recipe.buy", slug});
+      if (r1.body.ok || r1.body.why !== "coins") return why(r1);
+      if (E.wrote(w1)) return `${E.wrote(w1)} 回書いた`;
+      E.poke(E.pid(UID.a), (v) => {
+        v.coins = 10_000;
+      });
+      const r2 = await E.act("Bearer a", {type: "recipe.buy", slug, price: 1});
+      if (!r2.body.ok || r2.body.got?.spent !== price) return `買えない・値段が違う ${why(r2)}`;
+      if (r2.body.me.coins !== 10_000 - price || !r2.body.me.recipes.includes(slug) ||
+        !r2.body.me.seen.includes(slug)) return why(r2);
+      const r3 = await E.act("Bearer a", {type: "recipe.buy", slug});
+      return r3.body.why === "bad-request" || `2度買えた ${why(r3)}`;
+    },
+  },
+];
+
+/** 確かめの名前を、頭の番号から引く（並びが変わっても対照の狙いがずれない） */
+const C = (no) => {
+  const c = checks.find((x) => x.name.startsWith(`${no} `));
+  if (!c) blind(`確かめ ${no} が無い`);
+  return c.name;
+};
+
+const breaks = {
+  starter: {
+    why: "はじめての人かを見ずに配る",
+    patches: {"game/store": [
+      ["    if (life)\n        return life;", ""],
+      ["        if (made)\n            return made;", ""],
+    ]},
+    /* 16 も赤くなる: 同時の2通のあとのほうが、くらしを作り直す */
+    red: [C(1), C(16)],
+  },
+  dedupe: {
+    why: "同じ操作の番号を見ない",
+    patches: {"game/reducer": [
+      ["const hit = life.ops.find((o) => o.op === act.op);", "const hit = undefined;"],
+    ]},
+    red: [C(2)],
+  },
+  notdone: {
+    why: "おつかいの終わる時刻を見ない",
+    patches: {"game/reducer": [["if (e.endsAt > now)", "if (false)"]]},
+    red: [C(3)],
+  },
+  recipe: {
+    why: "レシピを持っているかを見ない",
+    patches: {"game/reducer": [["if (!next.recipes.includes(r.slug))", "if (false)"]]},
+    red: [C(4)],
+  },
+  stove: {
+    why: "かまどが開いているかを見ない",
+    patches: {"game/reducer": [["if (!opened(island).has(act.stove))", "if (false)"]]},
+    red: [C(5)],
+  },
+  seed: {
+    why: "答えに山札を混ぜる",
+    patches: {"game/reducer": [["rev: life.rev,", "rev: life.rev, deck: life.deck,"]]},
+    red: [C(6)],
+  },
+  deck: {
+    why: "めくった枚数を進めない",
+    patches: {"game/reducer": [["d.drawn += haul.cards.length;", "d.drawn += 0;"]]},
+    red: [C(7)],
+  },
+  wear: {
+    why: "持たせる大きさの幅を見ない",
+    patches: {"game/reducer": [["!within(w.s, rules_gen_1.WEAR_RANGE.s)", "false"]]},
+    red: [C(8)],
+  },
+  gate: {
+    why: "出す前の関所を開けっぱなしにする",
+    patches: {"game/http": [["return process.env.GAME_OPEN === \"1\";", "return true;"]]},
+    red: [C(9)],
+  },
+  open: {
+    why: "まとめるたびに開いた時刻を作り直す",
+    patches: {"game/reducer": [["const open = Object.assign({}, prevOpen);", "const open = {};"]]},
+    red: [C(10)],
+  },
+  tutorial: {
+    why: "前の出どころ「はじめの1回」（tutorial）を、時短の要求として受け付ける",
+    patches: {"game/reducer": [[
+      "if (source !== \"jewel\")\n                return null;",
+      "if (source !== \"jewel\" && source !== \"tutorial\")\n                return null;",
+    ]]},
+    red: [C(11)],
+  },
+  tutorialdone: {
+    why: "おつかいを受け取っても、案内の印を下ろさない",
+    patches: {"game/reducer": [["next.tutorial.errand = false;", ""]]},
+    red: [C(11)],
+  },
+  cooked: {
+    why: "作ったことがあるかを見ずに持たせる",
+    patches: {"game/reducer": [[
+      "if (d !== null && !(((_e = next.cooked[d]) !== null && _e !== void 0 ? _e : 0) >= 1))",
+      "if (false)",
+    ]]},
+    red: [C(12)],
+  },
+  held: {
+    why: "持たせてもキャラクターへ写さない",
+    patches: {"game/http": [['=== "wear" && deps.syncHeld', '=== "nope" && deps.syncHeld']]},
+    red: [C(14)],
+  },
+  coins: {
+    why: "レシピ屋でコインの残りを見ない",
+    patches: {"game/reducer": [["if (next.coins < price)", "if (false)"]]},
+    red: [C(13)],
+  },
+  nochar: {
+    why: "キャラクターの無い人にも持たせる（決める側の守りを外す）",
+    patches: {"game/reducer": [["if (env.character !== true)", "if (false)"]]},
+    red: [C(15)],
+  },
+  charlookup: {
+    why: "キャラクターを引かずに、誰でも持っているとみなす（口の側の守りを外す）",
+    patches: {"game/http": [["await deps.hasCharacter(who.channelId)", "true"]]},
+    red: [C(15)],
+  },
+  twin: {
+    why: "結んだチャンネルに2人当たっても決める（C-4 を外す）",
+    patches: {"wardrobe": [["hit.docs.length !== 1", "hit.docs.length < 1"]]},
+    red: [C(15)],
+  },
+  bornonce: {
+    why: "くらしを作る取引の中で、もう作られたかを見ない",
+    patches: {"game/store": [["        if (made)\n            return made;", ""]]},
+    red: [C(16)],
+  },
+  starteronce: {
+    why: "はじめのジュエルの1件がもう在っても、配り直す",
+    patches: {"game/store": [["if (lot.exists || ", "if ("]]},
+    red: [C(17)],
+  },
+  plotcum: {
+    why: "建物を島の累計で数える（置かれたときの数を引かない）",
+    patches: {"game/rules.gen": [[
+      "const now = !s.base ? total : from === undefined ? 0 : Math.max(0, total - ((_a = from[i]) !== null && _a !== void 0 ? _a : total));",
+      "const now = total;",
+    ]]},
+    red: [C(18)],
+  },
+  baseonce: {
+    why: "まとめるたびに、置かれたときの数を書き直す",
+    patches: {"game/reducer": [["for (const [id, b] of Object.entries(prevBase))\n        base[id] = [...b];", ""]]},
+    red: [C(18)],
+  },
+  locked: {
+    why: "レシピ屋で、1つ前の料理の星を見ない",
+    patches: {"game/reducer": [["if (!(0, rules_gen_1.recipeUnlocked)(act.slug, next.cooked))\n                return no(\"locked\");", ""]]},
+    red: [C(13)],
+  },
+  errandcount: {
+    why: "受け取ったおつかいを、島で数えない",
+    patches: {"game/reducer": [["effects.push({ kind: \"errand\", tier: e.tier });", ""]]},
+    /* 18 は数え札を直に書くので赤くならない */
+    red: [C(19)],
+  },
+};
+
+await runAll({
+  title: "島のくらしの口（遊び）",
+  checks,
+  breaks,
+  envOf,
+  mustPass: 10,
+});

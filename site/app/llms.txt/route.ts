@@ -1,10 +1,12 @@
 import { APPS, PAST_APPS } from "@/content/apps";
 import { COUNTRIES } from "@/content/countries";
+import { GAME_PUBLIC } from "@/content/game";
 import { guidebookOf } from "@/content/guidebook";
 import { LEGENDS } from "@/content/legends";
 import { bookOf } from "@/content/legends/index";
 import { PROJECTS } from "@/content/projects";
 import { RECIPES } from "@/content/recipes";
+import { PLAY_DESCRIPTION, PLAY_NAME } from "@/content/play";
 import { LINKS, SITE } from "@/content/site";
 import { STREAM_TYPES } from "@/content/streamTypes";
 import { TRAVEL, publicArticles, publicCities } from "@/content/travel";
@@ -70,6 +72,8 @@ export function GET() {
     "",
     line("クッキング・スタンプ帳", "/kitchen", "旅先の借りたキッチンで、企画会議→買い出し→調理の3日がかりで作ってきた料理"),
     ...RECIPES.map((r) => line(r.name, `/kitchen/${r.slug}`, r.note)),
+    /* 配信の料理を島で作る遊び（ADR 0047）。**出す日（`GAME_PUBLIC`）までは載せない**——sitemap・`/all` と同じスイッチ */
+    ...(GAME_PUBLIC ? [line(PLAY_NAME, "/play", PLAY_DESCRIPTION)] : []),
     "",
     "## 伝説の企画",
     "",

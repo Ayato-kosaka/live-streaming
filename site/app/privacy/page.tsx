@@ -63,7 +63,7 @@ export const metadata: Metadata = share({
  */
 
 /** 最終更新の日。中身を変えたら、ここを変える（日本語と英語の両方に出る）。 */
-const UPDATED = "2026-11-29";
+const UPDATED = "2026-12-08";
 
 const [UY, UM, UD] = UPDATED.split("-").map(Number);
 const UPDATED_JA = `${UY}年${UM}月${UD}日`;
@@ -261,6 +261,24 @@ function Japanese() {
       </Panel>
 
       <Panel>
+        <h2>島のくらし（遊び）で保存するもの</h2>
+        <p>
+          ログインして表紙の島で遊ぶと、アカウントごとに1つ、次のものを Google の Firebase（Google Cloud）のデータベースに保存します。
+        </p>
+        <ul>
+          <li>持っているコイン・素材・レシピ、作った料理と作った回数、図鑑に載った料理</li>
+          <li>かまどとおつかいの用事（始めた時刻と、終わる時刻）</li>
+          <li>手に持たせた料理（描いたキャラクターを持つ人だけ。島と配信のアラートで、あなたのキャラクターが持って出ます）</li>
+          <li>
+            ジュエルの台帳（付いた数・出どころ・付いた日・消える日・使った数）。{TIP_NAME}で付く分には、その支払いの Stripe の ID を付けます（返金のときに取り消すため）
+          </li>
+          <li>市場に出した品（品・数・値段・出した時刻）。売った人と買った人の名前は、互いに見えません</li>
+          <li>操作ごとの番号（同じ操作を2回数えないため）と、1日の操作の回数（使いすぎの歯止め）</li>
+        </ul>
+        <p>島のみんなで数える料理の数（かまどや建物を開くため）は、誰が作ったかを残さず、数だけを残します。</p>
+      </Panel>
+
+      <Panel>
         <h2>あやとにだけ送ったもの</h2>
         <p>
           応援所の「あやとにだけ送る」から送ると、ログインしていなくても、次のものを Google の Firebase（Google Cloud）のデータベースに保存します。支払い・返金・アカウントの困りごとに、あやとが返事をするためにだけ使います。
@@ -365,6 +383,9 @@ function Japanese() {
             {TIP_NAME}の記録を消す … 同じメールに書いてください。確かめたうえで、島の記録から名前・メッセージ・アカウントの ID・チャンネルID を消します。額・時刻・Stripe の支払いの ID は、返金と払い戻しの請求に答えるために残します。Stripe に残る記録は、Stripe のプライバシーポリシーのとおりに扱われます
           </li>
           <li>「あやとにだけ送る」で送ったものを消す … 同じメールに書いてください。確かめたうえで消します</li>
+          <li>
+            島のくらしの記録を消す … 同じメールに書いてください。確かめたうえで、上の「島のくらし（遊び）で保存するもの」とジュエルの台帳を消します。島のみんなで数えた料理の数は、誰のものかが分からないので残ります
+          </li>
         </ul>
       </Panel>
 
@@ -377,6 +398,7 @@ function Japanese() {
             ログインしなくても置くもの … 端末ごとのランダムな ID（1人1票と、書き込みの回数の歯止めと、応援所の道のりを1日1回だけ数えるため）と、押したハート・選んだ票・来た日などの覚え書き
           </li>
           <li>{TIP_NAME}の打ちかけの数とメッセージ（支払いの画面から戻ったときに、打ち直さないため）。そのタブを閉じると消えます</li>
+          <li>島のくらしの案内をどこまで見たかと、島で見たものの覚え書き</li>
         </ul>
         <p>アクセス解析や広告の仕組みは使っていません。どれも、ブラウザの設定から消せます。</p>
       </Panel>
@@ -547,6 +569,32 @@ function English() {
       </Panel>
 
       <Panel>
+        <h2>What we store when you play on the island</h2>
+        <p>
+          When you sign in and play on the island on the front page, we store one record per account in Google&rsquo;s
+          Firebase (Google Cloud) database, with:
+        </p>
+        <ul>
+          <li>Your coins, ingredients and recipes, the dishes you have cooked and how many times, and the dishes in your book</li>
+          <li>Your cooking and errand jobs (when they started and when they finish)</li>
+          <li>
+            The dish you chose to hold (only if you have a drawn character; your character holds it on the island and
+            in the stream&rsquo;s alert)
+          </li>
+          <li>
+            Your jewel ledger (how many, where they came from, when they were given, when they expire, and how many you
+            used). Jewels given with a {TIP_NAME} carry that payment&rsquo;s Stripe ID, so that we can take them back on a refund
+          </li>
+          <li>What you put up at the market (item, quantity, price and time). Sellers and buyers cannot see each other&rsquo;s names</li>
+          <li>An ID for each action (so the same action is not counted twice) and how many actions you made that day (to limit overuse)</li>
+        </ul>
+        <p>
+          The island&rsquo;s shared count of cooked dishes (which opens stoves and buildings) keeps only the numbers, not who
+          cooked them.
+        </p>
+      </Panel>
+
+      <Panel>
         <h2>Messages to Ayato only</h2>
         <p>
           When you send a message with &ldquo;<span lang="ja">あやとにだけ送る</span>&rdquo; (send to Ayato only) on the
@@ -685,6 +733,11 @@ function English() {
             policy
           </li>
           <li>Delete a message you sent to Ayato only: email us at the same address. After checking, we delete it</li>
+          <li>
+            Delete your island play records: email us at the same address. After checking, we delete what is listed under
+            &ldquo;What we store when you play on the island&rdquo; and your jewel ledger. The island&rsquo;s shared count of
+            cooked dishes stays, because it does not say whose dishes they were
+          </li>
         </ul>
       </Panel>
 
@@ -702,6 +755,7 @@ function English() {
             The amount and message of a tip you started (so you do not have to type them again when you come back from
             the checkout page). They are removed when you close that tab
           </li>
+          <li>How far you have gone in the island&rsquo;s guide, and notes on what you have seen on the island</li>
         </ul>
         <p>We do not use analytics or advertising tools. You can clear all of this in your browser settings.</p>
       </Panel>

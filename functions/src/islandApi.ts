@@ -37,6 +37,7 @@ import {
   noIcons,
   peopleForEveryone,
   charactersByChannel,
+  heldByIcon,
 } from "./cards";
 /* Doneru の どねID を YouTube のアカウントにつなぐ(#190)。同じ理由で外。
    **北欧からスマホで直せないと、毎朝の取り込みが赤いまま残る**
@@ -56,7 +57,7 @@ import {SHUT_THEMES} from "./shutThemes";
    引き方が2つ（スパチャ＝チャンネル名 / Doneru＝他の呼び名）あって、
    どちらも単一フィールドで引く（`islandCharacter.ts` 冒頭）。 */
 import {handleCharacters} from "./islandCharacter";
-import {handleWardrobe} from "./wardrobe";
+import {handleWardrobe, hasCharacter, syncHeldDish} from "./wardrobe";
 /* 公開バケットの片づけ(#289)。**1回きりの道具。用が済んだら1本ごと外す。**
    投げ銭してくれた113人の名前と金額が、ログイン無しで誰でも読める置き場に
    残っている。Actions のサービスアカウントは `list` と `get` しか持って
@@ -2720,6 +2721,32 @@ export const islandApi = onRequest(
       typeof raw === "object" && raw ? (raw as Json) : ({} as Json);
 
     try {
+      /* ---------------- 島のくらし（ゲーム。#1633） ----------------
+         中身は `game/`（`http.ts`・`store.ts`）。ここは取り付けだけ。扱ったら true。
+         **`/game/` の道に来たときだけ読み込む。** ほかの口の起動を重くしない。
+         もう1つ、この口を読み込む見張り（`functions/selftest/*_selftest.mjs`）の
+         偽の `require` は `./x` を `lib/x.js` と読むので、`game/` の下どうしの
+         読み込みを辿れない。ここで読まなければ、いまの見張りは1本も変わらない。 */
+      if (path.startsWith("/game/")) {
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        const game: typeof import("./game/http") = require("./game/http");
+        if (
+          await game.handleGame(
+            {method, path, auth: req.headers.authorization, body},
+            res,
+            {
+              whoIs,
+              ownerUid,
+              takeQuota,
+              syncHeld: syncHeldDish,
+              hasCharacter,
+            },
+          )
+        ) {
+          return;
+        }
+      }
+
       /* ---------------- あやと島カード(#173) ----------------
          中身は `cards.ts`。ここは取り付けだけ。扱ったら true が返る。
          「誰か」を見るところを増やさないよう、判定は関数で渡す。 */
@@ -3336,10 +3363,12 @@ export const islandApi = onRequest(
 
       /* ---------------- 読み取り ---------------- */
       if (method === "GET" && path === "/state") {
-        const [stateSnap, residents, days] = await Promise.all([
+        const [stateSnap, residents, days, held] = await Promise.all([
           STATE_DOC.get(),
           listResidents(),
           residentDays(),
+          /* 名簿の控え（5分）を使い回す。温まっていれば1件も読まない */
+          heldByIcon(),
         ]);
         const state = stateSnap.exists ? stateSnap.data() ?? {} : {};
         res.set(
@@ -3361,6 +3390,11 @@ export const islandApi = onRequest(
              **読めなかったときは `null`。** 空の表と同じ顔にすると、
              画面が「この人とは一緒にいなかった」と言い切る（#115）。 */
           residentDays: days,
+          /* 持たせている料理（決定の記録 0049）。**キャラクターの書類ID ->
+             料理と位置。** 絵には焼いていないので、島・図鑑・/me・カードは
+             これを見て、絵の上に料理を重ねる（`site/lib/held.ts`）。
+             名前もチャンネルも乗らない。読めなかったときは `null`。 */
+          held,
           /* 北欧旅の、日付で言える事実。いまは「着いた日」だけ。
              ここが入ると、企画が「いま行っている」から「行ってきた」に変わる
              (`site/content/plans.ts` の planPhase)。 */

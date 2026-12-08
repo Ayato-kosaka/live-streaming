@@ -8,7 +8,11 @@ import { Crumbs, IslandFooter } from "@/components/ui/PageShell";
 import Icon from "@/components/ui/Icon";
 import IsleReview from "@/components/isle/IsleReview";
 import IsleSpan from "@/components/isle/IsleSpan";
-import IsleStage from "@/components/isle/IsleStage";
+import GameGate from "@/components/game/GameGate";
+import GameIsland from "@/components/game/GameIsland";
+import WalkHero from "@/components/isle/WalkHero";
+import { gameIslandOf } from "@/components/game/islands";
+import { GAME_PUBLIC } from "@/content/game";
 import { isleLead } from "@/components/isle/span";
 import { chapterIsle, type Neighbour } from "@/components/isle/spec";
 import { chapterHref, ISLE_CHAPTERS } from "@/components/chain/route";
@@ -151,7 +155,15 @@ export default async function ChapterIsland({
 
   return (
     <>
-      <IsleStage spec={spec} />
+      {/* 歩く島と遊ぶ島は、**その章で出すほうの束だけを配る**（`app/page.tsx` と同じ）。
+          遊ぶ島の定義がある章（`components/game/islands/`）は遊ぶ島、ほかの章は歩く島のまま */}
+      {GAME_PUBLIC && gameIslandOf(c.slug) ? (
+        <GameIsland island={c.slug} folk={spec.folk} sign={{ name: spec.name, note: spec.note }} />
+      ) : (
+        <GameGate island={gameIslandOf(c.slug)?.key ?? null} folk={spec.folk} sign={{ name: spec.name, note: spec.note }}>
+          <WalkHero spec={spec} />
+        </GameGate>
+      )}
 
       <main className="page isle-page">
         <div className="wayrow">
