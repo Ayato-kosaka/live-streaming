@@ -468,3 +468,119 @@ export const STARTER = {
   coins: 50,
   bag: { "m:flour": 4 } as Readonly<Record<ItemKey, number>>,
 };
+
+/* ------------------------------------------------------------ 口の形（画面と口で共有） */
+
+/**
+ * 口は `/island-api/game/*`（`docs/island-game.md` 10章、`docs/island-api.md`）。
+ * 画面と口はここの型を両方読む。**結果（持ち帰り・皿・値段）は口が決め、画面は送らない**（G-90）。
+ */
+
+/** 進んでいる用事。時刻は epoch ms（サーバーの時計） */
+export type Job = { startedAt: number; endsAt: number };
+export type ErrandJob = Job & { tier: ErrandTier["id"] };
+export type CookJob = Job & { slug: string };
+
+/** 持たせている料理と、その位置（キャラクターの絵の枠に対する割合）と大きさ */
+export type Wear = { dish: string | null; x: number; y: number; s: number };
+/** 持たせる位置と大きさの幅（G-27。本人が決める） */
+export const WEAR_RANGE = { x: [0, 1], y: [0, 1], s: [0.15, 0.6] } as const;
+export const WEAR_DEFAULT: Wear = { dish: null, x: 0.72, y: 0.58, s: 0.32 };
+
+export type Listing = {
+  id: string;
+  key: ItemKey;
+  price: number;
+  step: number;
+  /** 出した数・残り・売れた数 */
+  qty: number;
+  left: number;
+  sold: number;
+  /** まだ受け取っていない売り上げ（手数料を引いたあと） */
+  proceeds: number;
+  createdAt: number;
+  expiresAt: number;
+  status: "open" | "done" | "cancelled";
+};
+
+/** `GET /island-api/game/me` の答え。はじめての人は、この口が `STARTER` で作る */
+export type Me = {
+  island: string;
+  coins: number;
+  bag: Record<ItemKey, number>;
+  recipes: string[];
+  /** 図鑑の「持っている」以上（レシピを買った・料理を手に入れた） */
+  seen: string[];
+  /** 図鑑の「作った」と熟練。slug → 受け取った皿数 */
+  cooked: Record<string, number>;
+  errand: ErrandJob | null;
+  /** 開いているかまどだけ。id → 用事（空なら null） */
+  stoves: Record<string, CookJob | null>;
+  wear: Wear;
+  jewels: { n: number; nextExpiry: number | null; debt: number };
+  ads: { left: number; perDay: number; enabled: boolean };
+  /** はじめの1回の時短を、まだ使っていない用事 */
+  tutorial: { cook: boolean; errand: boolean };
+  listings: Listing[];
+  now: number;
+  rev: number;
+};
+
+/** `GET /island-api/game/island` の答え（ログイン不要・CDN に置く） */
+export type IslandState = {
+  island: string;
+  /** 受け取った料理の数（島ぜんぶ） */
+  cooks: Record<string, number>;
+  /** 開いたかまど・建った予定地 → 開いた時刻 */
+  open: Record<string, number>;
+  at: number;
+};
+
+/** `GET /island-api/game/market` の答え。品 → 段ごとの残りの数（名前は出さない） */
+export type MarketBoard = { board: Record<ItemKey, { step: number; price: number; qty: number }[]>; at: number };
+
+/** `POST /island-api/game/act` に送るもの。`op` は画面が付ける操作の番号（同じ操作の2度目を見分ける） */
+export type Act =
+  | { op: string; type: "errand.start"; tier: ErrandTier["id"] }
+  | { op: string; type: "errand.collect" }
+  | { op: string; type: "cook.start"; stove: string; slug: string }
+  | { op: string; type: "cook.collect"; stove: string }
+  | { op: string; type: "recipe.buy"; slug: string }
+  | { op: string; type: "skip"; job: "errand" | string; source: "jewel" | "ad" | "tutorial"; ticket?: string }
+  | { op: string; type: "ad.ticket" }
+  | { op: string; type: "wear"; wear: Wear };
+
+/** `POST /island-api/game/market` に送るもの */
+export type MarketAct =
+  | { op: string; type: "list"; key: ItemKey; lot: number; step: number }
+  | { op: string; type: "cancel"; id: string }
+  | { op: string; type: "buy"; key: ItemKey; qty: number; maxStep: number }
+  | { op: string; type: "claim" };
+
+/** 断った理由。画面はこの言葉で文を選ぶ（仕組みの説明はしない） */
+export type Why =
+  | "signin"
+  | "closed"
+  | "bad-request"
+  | "no-recipe"
+  | "no-material"
+  | "busy"
+  | "not-done"
+  | "stove-closed"
+  | "coins"
+  | "jewels"
+  | "ad-limit"
+  | "ad-off"
+  | "limit"
+  | "listing-limit"
+  | "sold-out"
+  | "gone";
+
+/** 口の答え。`got` は受け取ったもの（おつかいの持ち帰り・できた皿・買えた数） */
+export type ActResult =
+  | {
+      ok: true;
+      me: Me;
+      got?: { cards?: MaterialId[]; coins?: number; dishes?: string[]; bought?: number; spent?: number; ticket?: string };
+    }
+  | { ok: false; why: Why; me?: Me };
