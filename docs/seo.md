@@ -161,6 +161,7 @@
 | 週の表 | `.github/workflows/seo_weekly.yml` → `python/seo_weekly.py` | `python/seo_weekly_selftest.py`（偽の Search Console） |
 | 狙う語・見る面 | `python/data/seo_targets.json` | 週の表がそのまま読む |
 | 鍵 | `FIREBASE_SERVICE_ACCOUNT` のサービスアカウントを Search Console に「制限付き」で（2026-11-18）。プロジェクト `live-streaming-d3cac` で Search Console API を有効に（同じ日） | 表の「読めなかったもの」 |
+| 語ぜんぶ・面×語・URL 検査の全面（**非公開**） | `.github/workflows/seo_gsc_deep.yml` → `python/seo_gsc_deep.py`。`claude/` の枝に `seo/requests/gsc-deep.json`（公開鍵）を push すると、結果を**暗号化して**その枝の `shorts/.work/seo-gsc-deep/<日>/` に置く（`docs/shorts.md` と同じ封）。ログに出るのは数だけ。週の表は狙う語しか出せないので、語の束・あと少しで上がる組を読むときはこちら | 封の中の `meta.json` の `unread` |
 | 枝の上で表を試す | Actions の「管理スクリプトを実行」で `seo_weekly_dry`（issue に書かずにログへ） | — |
 | サイトの作りの線 | `python/seo_audit.py --expect prod`（`PRESETS["prod"]`） | `python/seo_audit_selftest.py` |
 | IndexNow | `python/indexnow.py`（配る job の最後のほうの step `変わった面を知らせる`）・鍵 `site/public/<32桁>.txt` | `python/indexnow_selftest.py` |
