@@ -1,0 +1,43 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "tr_YBmyLGUc__zoom-5070-5430-0.05fps",
+ "mode": "zoom",
+ "dest": "tr_YBmyLGUc/zoom-5070-5430-0.05fps",
+ "video": "tr_YBmyLGUc",
+ "channel": null,
+ "request": "workflow_dispatch",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "visual": "ok"
+ },
+ "counts": {
+  "sheets": 2,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 10
+ },
+ "bytes": {
+  "plain": 598763,
+  "tar_gz": 534595,
+  "encrypted": 534608
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 534608,
+   "sha256": "0a98a9d2a25cb8a014b7e82b57115a2ca0a74b258d30aa479aa002bd6959c577"
+  }
+ ],
+ "hmac_sha256": "c6d7eab0cff29ab73be43c3e15f193d4545088bc56f27b977355157844dfb9ce",
+ "pubkey_sha256": "dd866170973fc8d63f4c0b6b7c235bccdc9e736c705ef192fcdff68f5daf3969",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48184718688",
+ "created_at": "2026-12-08T23:29:34+00:00"
+}
