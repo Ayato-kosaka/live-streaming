@@ -1,0 +1,137 @@
+name: 配信アーカイブの説明欄を書き直す
+
+# 配信アーカイブの説明欄の頭に、島の面へのリンクの塊を置く（ADR 0048・M-35。#1641）。道具は `python/yt_desc.py`。
+#
+# - **毎晩の取り込みが終わったら、その後ろに繋いで書く**（`workflow_run`）。cron は保険（取り込みが発火しなかった晩の受け皿）。
+#   2回走っても、書くのは24時間で `DAILY_CAP` 本まで（控えの表で数える）
+# - 書くのは「書くべき説明欄」と違う動画だけ。**書いたあとに読み直し、ちょうど同じかを確かめる**
+# - **ログに出すのは動画ID・数・島の道だけ。** 説明欄の本文・題は出さない（視聴者さんの名前が入りうる。ログは公開）
+# - 書く前の説明欄は BigQuery の `youtube_chat.yt_desc_log` に控える。1本を戻すのは手で `mode: restore`
+# - 落ちたら（鍵が切れた・書けなかった）、無人の回だけ issue（札 `yt-desc-down`・`待ち-システム`）に映す。通れば閉じる
+#
+# 手で押す: `mode` は count（書かずに数える）/ write / scope（鍵の scope とチャンネルID だけ）/
+# quota（島の OAuth クライアントのプロジェクトが日ごとに何単位使ったか）/ restore / release。
+# `claude/` の枝からは、`seo/requests/yt-desc.json`（{"mode":"scope,quota,count","limit":3,"video":""}。mode は `,` で並べてよい）を
+# 足して push すると同じものが走る（新しいワークフローは master に無いと手で押せないので。ファイルを消した push では何もしない）。
+#
+# 鍵: `YOUTUBE_REFRESH_TOKEN`（島の OAuth クライアント `YOUTUBE_CLIENT_ID`/`YOUTUBE_CLIENT_SECRET`。scope に `youtube.force-ssl`）。
+# BigQuery は `FIREBASE_SERVICE_ACCOUNT`。
+
+on:
+  workflow_run:
+    workflows: ["Fetch YouTube Chat Data"]
+    types: [completed]
+  schedule:
+    - cron: "23 2 * * *" # 保険（日本時間 11:23。取り込みの繋ぎが来なかった晩）
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "count=書かずに数える / write=書く / scope=鍵を見る / quota=割り当ての使用量 / restore=1本戻す / release=戻した1本を書く側へ"
+        required: true
+        default: count
+        type: choice
+        options: [count, write, scope, quota, restore, release]
+      limit:
+        description: "write で書く本数（0＝24時間の上限まで）"
+        required: false
+        default: "3"
+        type: string
+      video:
+        description: "restore / release の動画ID（11字）"
+        required: false
+        default: ""
+        type: string
+  push:
+    branches: ["claude/**"]
+    paths: ["seo/requests/yt-desc.json"]
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+concurrency:
+  group: yt-desc
+  cancel-in-progress: false
+
+jobs:
+  desc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BQ_PROJECT_ID: ${{ vars.BQ_PROJECT_ID || secrets.BQ_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: 何をするか決める
+        id: plan
+        env:
+          EV: ${{ github.event_name }}
+          IN_MODE: ${{ inputs.mode }}
+          IN_LIMIT: ${{ inputs.limit }}
+          IN_VIDEO: ${{ inputs.video }}
+        run: |
+          set -euo pipefail
+          mode=none; limit=0; video=""; watch=""
+          case "$EV" in
+            schedule|workflow_run) mode=write; watch=--watch ;;
+            workflow_dispatch) mode="$IN_MODE"; limit="${IN_LIMIT:-0}"; video="$IN_VIDEO" ;;
+            push)
+              f=seo/requests/yt-desc.json
+              if [ -f "$f" ]; then
+                mode="$(jq -r '.mode // "count"' "$f")"; limit="$(jq -r '.limit // 0' "$f")"; video="$(jq -r '.video // ""' "$f")"
+              fi ;;
+          esac
+          for m in ${mode//,/ }; do
+            case "$m" in none|count|write|scope|quota|restore|release) ;; *) echo "::error::mode が違う"; exit 1 ;; esac
+          done
+          printf '%s' "$limit" | grep -qE '^[0-9]{1,3}$' || { echo "::error::limit は数で"; exit 1; }
+          [ -z "$video" ] || printf '%s' "$video" | grep -qE '^[A-Za-z0-9_-]{11}$' || { echo "::error::video は11字の動画ID"; exit 1; }
+          echo "mode=$mode limit=$limit video=${video:--} watch=${watch:--}"
+          { echo "mode=$mode"; echo "limit=$limit"; echo "video=$video"; echo "watch=$watch"; } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-python@v6
+        if: steps.plan.outputs.mode != 'none'
+        with:
+          python-version: "3.12"
+
+      # 📍 の切りかたは島の `site/lib/guideDay.ts` をそのまま node で呼ぶ（書き写さない）
+      - uses: actions/setup-node@v6
+        if: steps.plan.outputs.mode != 'none'
+        with:
+          node-version: "24"
+
+      - name: 道具を入れる
+        if: steps.plan.outputs.mode != 'none'
+        run: python -m pip install --quiet google-cloud-bigquery google-auth
+
+      - name: 見張りを先に回す（壊れた道具で書かない）
+        if: steps.plan.outputs.mode != 'none'
+        run: python3 python/yt_desc_selftest.py
+
+      - name: Google Cloud 認証（控えの BigQuery）
+        if: steps.plan.outputs.mode != 'none' && steps.plan.outputs.mode != 'scope'
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: 書き直す（ログに出るのは動画ID と数だけ）
+        if: steps.plan.outputs.mode != 'none'
+        env:
+          YT_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          MODE: ${{ steps.plan.outputs.mode }}
+          LIMIT: ${{ steps.plan.outputs.limit }}
+          VIDEO: ${{ steps.plan.outputs.video }}
+          WATCH: ${{ steps.plan.outputs.watch }}
+        run: |
+          rc=0
+          for m in ${MODE//,/ }; do
+            echo "::group::$m"
+            python3 python/yt_desc.py --mode "$m" --limit "$LIMIT" --video "$VIDEO" $WATCH || rc=1
+            echo "::endgroup::"
+          done
+          exit $rc
