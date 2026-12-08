@@ -10,8 +10,9 @@
   "refs": [
    "concept-plan.png"
   ],
-  "file": "/tmp/claude-0/s/479812246819/scratchpad/art_work/concept-balkans-far.png",
-  "small": "/tmp/claude-0/s/479812246819/scratchpad/art_work/concept-balkans-far-1200.jpg",
+  "file": "concept-balkans-far.png",
+  "small": "concept-balkans-far-1200.jpg",
+  "where": "作業箱（--work）",
   "size": [
    1536,
    1024
@@ -95,7 +96,12 @@
   "obj_h_raw": 1223,
   "need_h": 916.7,
   "scale": 0.7495,
-  "bytes": 88960,
+  "bytes": 89564,
+  "shadow": {
+   "px": 7973,
+   "q95_before": 194,
+   "scale": 0.593
+  },
   "checks": {
    "A1": {
     "ok": true,
@@ -107,11 +113,11 @@
    },
    "A7": {
     "ok": true,
-    "value": "影でない半端な alpha 9px（物の 0.00%。湯気・煙なら目で見る）・白い縁 35/6370（0.55%）・穴 2（1629px。目で見る）・離れた粒 0"
+    "value": "影でない半端な alpha 9px（物の 0.00%。湯気・煙なら目で見る）・白い縁 35/6308（0.55%）・穴 2（1629px。目で見る）・離れた粒 0"
    },
    "A8": {
     "ok": true,
-    "value": "縁差 0.016・暗5% 0.49・彩度 0.58・影 10.0・影の重心 +183px（右が +）・色 #A298A5"
+    "value": "縁差 0.016・暗5% 0.49・彩度 0.58・影 12.3・影の重心 +249px（右が +）・色 #7C7A8D・黄土の上で 中央値 24.8 段・90%点 48.8 段暗く（線 10・25。7180px）"
    },
    "A9": {
     "ok": true,
@@ -119,11 +125,11 @@
    },
    "A11": {
     "ok": true,
-    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+    "value": "足もとの雪の縁 29px（背の 2.4%）・下12%の芝色 0.0%"
    },
    "A12": {
     "ok": true,
-    "value": "webp 86.9KB / 見込み 84.3KB ×1.5 = 126.5KB"
+    "value": "webp 87.5KB / 見込み 84.3KB ×1.5 = 126.5KB"
    }
   }
  }

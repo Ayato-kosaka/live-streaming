@@ -2,7 +2,7 @@
  "island": "balkans",
  "ja": "冬のバルカンの島",
  "note": "島の絵（#1650・決定の記録 0053）の頼み書き。品・寸法・縮尺・頼み文は絵の目録（assets.json）から読み、ここには描き直しの版（v）・直しの一言（fix）・参照画像（refs）・会話の分け方だけを書く。目録の文は言い換えない。描けたものの控えは balkans.drawn.json（道具が書く）",
- "assets": "/tmp/claude-0/s/479812246819/scratchpad/redesign/assets.json",
+ "assets": "balkans.assets.json",
  "ec2_dir": "/home/ubuntu/chatgpt/game-balkans",
  "public": "site/public/game",
  "art": "site/public/game/art.json",
@@ -36,6 +36,15 @@
  "items": {
   "concept-balkans-far": {"v": 1},
   "walked-countries-han": {"v": 1, "box": [552, 248, 712, 432]},
-  "cooked-dishes-mehana": {"v": 1}
+  "cooked-dishes-mehana": {"v": 2,
+   "fix": "Give this tavern an outline that is clearly different from the attached reference inn, which has a square two-storey body under a hipped roof. Here the roof is a steep gable roof whose triangular gable end faces the viewer squarely (not a hipped roof), and the round brick bread-oven dome built onto the right end is big and low: about 40% of the building's width and about half of its height, so the whole outline is clearly lopsided, a tall gabled house on the left and a low round dome on the right. The copper pot sign stays at the upper left. Keep the same style, lighting, camera, door scale and snow amount as the reference.",
+   "why": "A2: 歩いた国と影絵の重なりが IoU 0.83（線 0.80）。どちらも寄棟のほぼ正方形の2階建てだった。正面に切妻を向けた屋根と、大きく低い窯の膨らみで左右非対称にして離す（独立確認 高-1）"},
+  "wardrobe-house": {"v": 1,
+   "refs": [{"key": "walked-countries-han"}, {"key": "cooked-dishes-mehana"}, {"key": "goods-xmas-chalet"}],
+   "why": "着せ替えの家はクリスマスの小屋の仲間（decisions2 1-7）。あやとグッズの小屋を参照に足して同じ作りにそろえる（形と屋根の色は subject で分ける）"},
+  "bridge-town-wood": {"box_bridges": [430, 630, 558, 714],
+   "why": "表 8 段7 の REF2: 設定画の南の木の板の橋（1536×1024 の上の箱）"},
+  "bridge-mountain-log": {"box_bridges": [496, 234, 586, 290],
+   "why": "表 8 段7 の REF2: 設定画の滝つぼの下の丸木橋（1536×1024 の上の箱）"}
  }
 }

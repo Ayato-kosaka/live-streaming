@@ -6,7 +6,7 @@
 
 足:
 1. 頼み文は目録の文のまま「STYLE ＋空行＋ NEGATIVE ＋空行＋（REFERENCE ＋空行）＋ subject」。並びの図だけなら REFERENCE を入れない。
-   描き直しの一言（fix）は subject の前に1段足すだけ。Claude と名乗らない
+   描き直しの一言（fix）は subject の前に1段足すだけ。Claude と名乗らない。目録と並びの図は頼み書きの隣から読む
 2. 会話の分け方: 段ぜんぶを1つの会話（all）は8枚で切る・名所ごと（landmark）は建った → 建つ前の順・groups
 3. 参照画像: 建つ前に同じ名所の建った絵を足す・まだ描けていない参照は後回し・設定画の切り抜きは箱が無ければ後回し、あれば切る
 4. 描けている品（控えの job が同じ）は選ばない。v を上げると id が `<鍵><v>` になって選ばれる
@@ -15,9 +15,11 @@
 6. EC2 の上の一括（legend_art の試し直し・繋ぎ直し・STOP）に乗っても、会話の続きが効く
 7. 持ち帰り（PACK_PY）は透過を落とさない（alpha は1画素も変わらない）
 8. 焼く: 影を除いた物の背を h ÷ k に縮める（拡大しない）・足元は物の下端のまん中・art.json は鍵の順で src/w/h/anchor
-   （名所は `<id>:built`。前からある state は残す）・設定画は art.json に入れず元の png と横 1200 の jpg
-9. 測る: 雪が屋根を覆う（A6）・斜め45°の足元（A9）・厚い雪の縁（A11）・白い縁と離れた粒（A7）・影の無い絵（A8）・浮いた靄（A7）を落とし、
-   よい絵は通す
+   （名所は `<id>:built`。前からある state は残す）・設定画は art.json に入れず元の png と横 1200 の jpg（控えは作業箱の中の名前）・
+   足もとの接地影は #4A5578 に塗り直して濃い側を 45% に（物の画素は触らない）
+9. 測る: 雪が屋根を覆う（A6）・斜め45°の足元（A9）・厚い雪の縁（A11。青みの雪も）・白い縁と離れた粒（A7）・影の無い絵（A8）・
+   浮いた靄（A7）・黄土の上で沈まない薄い影（A8）を落とし、よい絵（と石灰の白い壁）は通す
+10. 並べて測る: ΔE2000 は Sharma の試しの値と合う・同じ形と同じ色の2軒は A2・A3 で落ちる・背 40px の白黒の1列と、全部の番号つきの1枚
 """
 from __future__ import annotations
 
@@ -85,8 +87,9 @@ def setup(tmp: Path, items=None, drawn=None) -> tuple[dict, dict, Path]:
 
 
 def house(h=600, w=500, roof_white=False, tilt=False, rim=0, halo=False, speck=False, shadow=True, canvas=(1024, 1024),
-          haze=False, pale_shadow=False):
-    """ざっくりした家: 壁（黄土）・屋根（テラコッタ、雪の帽子は棟だけ）・右下の青灰の影"""
+          haze=False, pale_shadow=False, rim_col=(0xF6, 0xF8, 0xFC), wall=(0xE6, 0xB5, 0x4A), roof=(0xD9, 0x82, 0x4E),
+          gable=False):
+    """ざっくりした家: 壁（黄土）・屋根（テラコッタ、雪の帽子は棟だけ）・右下の青灰の影。gable は屋根を三角に"""
     import numpy as np
     W, H = canvas
     a = np.zeros((H, W, 4), np.uint8)
@@ -94,13 +97,18 @@ def house(h=600, w=500, roof_white=False, tilt=False, rim=0, halo=False, speck=F
     y0 = y1 - h
     if shadow:
         a[y1 - 30:y1 + 20, x0 + 60:x0 + w + 90] = (0x4A, 0x55, 0x78, 110)
-    a[y0 + h // 2:y1, x0:x0 + w] = (0xE6, 0xB5, 0x4A, 255)
-    a[y0:y0 + h // 2, x0 - 20:x0 + w + 20] = (0xD9, 0x82, 0x4E, 255)
+    a[y0 + h // 2:y1, x0:x0 + w] = wall + (255,)
+    a[y0:y0 + h // 2, x0 - 20:x0 + w + 20] = roof + (255,)
     a[y0:y0 + 18, x0 - 20:x0 + w + 20] = (0xF6, 0xF8, 0xFC, 255)
+    if gable:   # 三角の破風: 屋根の帯の上の角を切る
+        for y in range(y0, y0 + h // 2):
+            half = int((y - y0) / (h / 2) * (w / 2 + 20))
+            a[y, :max(0, x0 + w // 2 - half)] = 0
+            a[y, x0 + w // 2 + half:] = 0
     if roof_white:
         a[y0:y0 + h // 2, x0 - 20:x0 + w + 20] = (0xF6, 0xF8, 0xFC, 255)
     if rim:
-        a[y1 - rim:y1, x0:x0 + w] = (0xF6, 0xF8, 0xFC, 255)
+        a[y1 - rim:y1, x0:x0 + w] = rim_col + (255,)
     if tilt:   # 斜め45°: 足元が V の字（まん中が低い）
         for x in range(x0, x0 + w):
             cut = int(abs(x - (x0 + w / 2)) * 0.5)
@@ -140,6 +148,17 @@ def main() -> int:
     ss = {s["key"]: s for s in g.slots(spec, cat, root, work)}
     want(ss["concept"]["prompt"].count(REF) == 0 and ss["concept"]["files"][0][1] == "/D/in/concept-plan.png",
          "1b 設定画は並びの図を添え、REFERENCE は入れない")
+    # 1c 目録と並びの図は頼み書きの隣から読む（作業箱の絶対パスを書かない）
+    rel = catalog(tmp)
+    Image.new("RGB", (32, 24), (10, 200, 10)).save(g.SPECS / "rel.plan.png")
+    rel["meta"]["conceptPlan"] = "rel.plan.png"
+    (g.SPECS / "rel.assets.json").write_text(json.dumps(rel), encoding="utf-8")
+    (g.SPECS / "rel.json").write_text(json.dumps({"assets": "rel.assets.json", "ec2_dir": "/D",
+                                                  "steps": {"0": {"refs": [{"plan": True}]}}}), encoding="utf-8")
+    rs, rc_ = g.load("rel", tmp / "elsewhere")
+    rf = {s["key"]: s for s in g.slots(rs, rc_, tmp / "elsewhere", work)}["concept"]["files"]
+    want(rs["_assets"] == str(g.SPECS / "rel.assets.json") and rf and rf[0][0] == str(g.SPECS / "rel.plan.png"),
+         f"1c 目録・並びの図は頼み書きの隣から読む（{Path(rs['_assets']).name}・{Path(rf[0][0]).name if rf else '無し'}）")
 
     # 2 会話の分け方
     th = g.threads_of(cat, spec)
@@ -273,6 +292,19 @@ def main() -> int:
          "8d 透過で来た絵（地に alpha 0〜3 のざらつき）は白抜きにかけず、黒い地を不透明にしない")
     want((w8 / "concept.png").is_file() and Image.open(w8 / "concept-1200.jpg").size == (1200, 800),
          "8c 設定画は元の png と横 1200 の jpg")
+    d8 = json.loads(Path(spec["_drawn"]).read_text())
+    want(d8["concept"]["file"] == "concept.png" and d8["concept"]["small"] == "concept-1200.jpg",
+         f"8f 設定画の控えは作業箱の中の名前だけ（{d8['concept']['file']}）")
+    # 8e 接地影を #4A5578 に塗り直し、濃い側を 45% にそろえる（ぼかしの比は残す。物の画素は触らない）
+    pale = house(shadow=False, pale_shadow=True)
+    pale[..., 3][pale[..., 3] == 97] = np.tile(np.linspace(40, 97, 90).astype(np.uint8), 50)
+    t8, _ = g.tidy_rgba(pale)
+    r8, st8 = g.recolor_shadow(t8)
+    m8 = g.shadow_mask(t8)
+    sa = r8[..., 3][m8]
+    want(m8.sum() > 1000 and (r8[..., :3][m8] == g.SHADOW_RGB).all() and abs(np.percentile(sa, 95) - g.SHADOW_A) <= 2
+         and sa.min() < sa.max() * 0.6 and np.array_equal(r8[t8[..., 3] >= 250], t8[t8[..., 3] >= 250]),
+         f"8e 接地影を #4A5578 に塗り直して濃い側を 45% に（{st8}・alpha {sa.min()}〜{sa.max()}）、物の画素は触らない")
 
     # 9 測る
     def m(**kw):
@@ -287,6 +319,49 @@ def main() -> int:
     want(not m(haze=True)["A7"][0] and m(pale_shadow=True)["A7"][0],
          f"9g 浮いた靄は A7 で落ち、足もとの薄い藤色の影は通る（{m(haze=True)['A7'][1]}）")
     want(not m(shadow=False)["A8"][0] and not m(h=400)["A1"][0], "9f 影の無い絵は A8・背の足りない絵は A1 で落ちる")
+    # 9h 薄い藤色の影だけの絵: audit の影の数は通るが、黄土の上で沈まないので A8 で落ちる。塗り直せば通る
+    t9 = g.tidy_rgba(house(shadow=False, pale_shadow=True))[0]
+    a8_pale = g.measure(t9, 500, 40000, 30000)["A8"]
+    a8_fixed = g.measure(g.recolor_shadow(t9)[0], 500, 40000, 30000)["A8"]
+    want(not a8_pale[0] and "沈まない" in a8_pale[1] and a8_fixed[0],
+         f"9h 薄い藤色の影は A8（黄土の上で何段暗くなるか）で落ち、塗り直すと通る（{a8_pale[1].split('・黄土')[1][:40]}）")
+    # 9i 足もとの青みの雪（#B9C5DF・彩度 0.17）の厚い縁も A11 で落ちる。温かい白（石灰の壁）は雪に数えない
+    blue_rim = m(rim=60, rim_col=(0xB9, 0xC5, 0xDF))["A11"]
+    thin_rim = m(rim=12, rim_col=(0xB9, 0xC5, 0xDF))["A11"]
+    plaster = m(wall=(0xF4, 0xEE, 0xE2))["A11"]
+    want(not blue_rim[0] and thin_rim[0] and "12px" in thin_rim[1] and plaster[0],
+         f"9i 青みの雪の厚い縁は A11 で落ち、薄い縁は数えて通る（{thin_rim[1].split('・')[0]}）・石灰の壁は雪に数えない")
+
+    # 10 並べて測る（A2・A3）
+    want(abs(g.de2000((50, 2.6772, -79.7751), (50, 0, -82.7485)) - 2.0425) < 1e-3
+         and abs(g.de2000((50, 2.5, 0), (73, 25, -18)) - 27.1492) < 1e-3
+         and abs(g.de2000((60.2574, -34.0099, 36.2677), (60.4626, -34.1751, 39.4387)) - 1.2644) < 1e-3,
+         "10 ΔE2000 は Sharma（2005）の試しの値と合う")
+    box_ = g.silhouette(g.tidy_rgba(house())[0], 200)
+    tower = g.silhouette(g.tidy_rgba(house(w=160, h=600))[0], 200)
+    gab = g.silhouette(g.tidy_rgba(house(gable=True))[0], 200)
+    want(g.iou(box_, box_) == 1.0 and g.iou(box_, tower) < 0.5 and g.iou(box_, gab) < g.iou(box_, box_),
+         f"10b 影絵の重なり: 同じ形 1.0・塔と箱 {g.iou(box_, tower):.2f}・切妻と寄棟 {g.iou(box_, gab):.2f}")
+    spec, cat, root = setup(tmp)
+    spec["_drawn"] = str(tmp / "drawn10.json")
+    w10 = tmp / "work10"
+    (w10 / "tidy").mkdir(parents=True)
+    looks = {"han": {}, "mehana": {"gable": True, "wall": (0x3F, 0x8F, 0xB5)}, "h0": {}, "h1": {"w": 160, "h": 600}}
+    for k, kw in looks.items():
+        Image.fromarray(g.tidy_rgba(house(**kw))[0], "RGBA").save(w10 / "tidy" / f"{k}.png")
+    for a in cat["assets"]:
+        if a["key"] in looks:
+            a["group"] = "house"
+    g.write_drawn(spec, {k: {"job": k} for k in looks})
+    rc10 = g.lineup(spec, cat, root, w10)
+    d10 = json.loads(Path(spec["_drawn"]).read_text())
+    want(rc10 == 1 and not d10["han"]["checks"]["A2"]["ok"] and d10["h1"]["checks"]["A2"]["ok"]
+         and not d10["han"]["checks"]["A3"]["ok"] and d10["mehana"]["checks"]["A3"]["ok"]
+         and Image.open(w10 / "bw40-lineup.png").height == 60,
+         "10c 同じ形・同じ色の2軒は A2・A3 で落ち、塔と青い切妻は通る。背 40px の白黒の1列を焼く")
+    rcc = g.contact(spec, cat, root, w10)
+    want(rcc == 0 and (w10 / "contact-all.png").is_file() and len((w10 / "contact-all.txt").read_text().splitlines()) == 4,
+         "10d 全部の見比べは番号つきの1枚と番号の表")
     print("通った" if not bad else f"落ちた {len(bad)}")
     return 1 if bad else 0
 

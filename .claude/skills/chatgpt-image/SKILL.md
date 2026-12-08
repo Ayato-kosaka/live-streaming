@@ -224,7 +224,8 @@ python3 $L $P take --work $W --wait   # run_in_background で。終われば持�
 ## 8. 遊ぶ島の絵を一括で描く（設定画・街の家・遊びの場所・名所・木・小物。#1650）
 
 道具は `game_art.py`、島ごとに変わるのは**頼み書き** `game/<島>.json` だけ。品・寸法・縮尺の仲間（k）・足元の型・頼み文は
-絵の目録（`assets.json`。頼み書きの `assets`）から読み、**目録の文は言い換えない**（STYLE ＋ NEGATIVE ＋（REFERENCE）＋ subject）。
+絵の目録（`game/<島>.assets.json`。頼み書きの `assets` は頼み書きの隣からの道。並びの図 `meta.conceptPlan` も目録の隣）から読み、
+**目録の文は言い換えない**（STYLE ＋ NEGATIVE ＋（REFERENCE）＋ subject）。品を足すときは目録に1品足す（着せ替えの家 `wardrobe-house` がその例）。
 頼み書きに書くのは、描き直しの版 `v`・足す一言 `fix`・設定画の切り抜きの箱 `box`・段ごとの参照画像と会話の分け方（目録の表 8）だけ。
 EC2 の一括は `legend_art.py` の `ec2_batch` に乗り（繋ぎ直し・混雑の休み・STOP・札 `chatgpt`）、同じ会話で続けて描く品は
 前の会話の URL の続きへ送る（1つの会話は8枚まで）。
@@ -235,11 +236,21 @@ python3 $A balkans plan --step 0 1 2                 # 品・頼み文の長さ�
 python3 $A balkans kick --work $W --step 0           # 段ごとに蹴る（段ぜんぶを一度に蹴らない。見てから次へ）
 python3 $A balkans take --work $W --wait             # run_in_background で。持ち帰り → 焼く → 測る（A1・A6〜A9・A11・A12）
 python3 $A balkans check --work $W --only <鍵> …     # 測り直し。紺と緑の見比べ（$W/compare-navy-green.png）
+python3 $A balkans lineup --work $W                  # A2（影絵の重なり）・A3（24px の色）。背 40px の白黒の1列（$W/bw40-lineup.png）
+python3 $A balkans contact --work $W                 # 描けた品を全部、縮めて番号つきの1枚（$W/contact-all.png と番号の表）
 ```
 
 - 焼き: 透過で来なければ `cutout.py` で地を抜く（ChatGPT は透過で返すことが多く、地に alpha 1〜4 のざらつきが乗る。
-  8 以下を地と数える。0 だけで数えると透過の絵を白抜きにかけ、黒い地ごと不透明にする）→ `tidy.py` の整え → 影を除いた物の背を h ÷ k px に縮める（拡大しない）→
+  8 以下を地と数える。0 だけで数えると透過の絵を白抜きにかけ、黒い地ごと不透明にする）→ `tidy.py` の整え →
+  **足もとの接地影を #4A5578 に塗り直し、濃い側（95% 点）を 45% にそろえる**（ChatGPT の透過の影は薄い藤色で来ることがあり、
+  黄土の石畳の上で中央値 0.3 段しか暗くならなかった。島は家の下に影を描かないので、そのままだと浮く。2026-12-08 独立確認 中-1）→
+  影を除いた物の背を h ÷ k px に縮める（拡大しない）→
   webp q85 → 足元を測る → `site/public/game/art.json` に `src` `w` `h` `anchor`。設定画は島に置かないので、作業箱に元の png と
   横 1200 の jpg だけ。描けたものの控え（job・v・会話の URL・測った数）は `game/<島>.drawn.json`
+- 測る数の読みかた: A8 は audit の数（縁差・暗さ・彩度・影の画素）に、**影が黄土の石畳（#EDC76A）の上で何段暗くするか**
+  （中央値 10 段・90% 点 25 段以上。#4A5578・45% で 51.8 段）を足してある。audit の「影」は輪郭のぼかしも数えるので、
+  それだけでは光の輪のような薄い影も通る。A11 の雪は青みの影の雪（#B9C5DF）まで数え、温かい白（石灰の壁）は数えない
+- A2 は家が2軒になった時点から `lineup` で見る（基準の2軒が IoU 0.83 で重なっていたのを、段3の前に描き直した）。
+  影絵が重なる家は `fix` で屋根の形（正面に切妻を向ける）や付け物の大きさで離す
 - 落ちたら頼み書きのその品の `v` を上げ（`fix` を足して）`kick --only <鍵>`。A4（字）・A5（旗・印）・戸口の向きは 100% で目で見る
 - 見張りは `game_art_selftest.py`（偽の EC2・偽の ChatGPT。数秒）

@@ -1,0 +1,5520 @@
+{
+ "meta": {
+  "title": "島の絵の目録（冬のバルカンの旧市街・作り直し）",
+  "date": "2026-12-08",
+  "sources": [
+   "redesign/decisions.md（拘束）",
+   "redesign/layout.json（座標・背・足場）",
+   "redesign/balkan-art.md（色・建物の表・9-2 の描き方）",
+   "redesign/interaction.md（時計・会話・ground.ts）",
+   "redesign/camera.md（寄りの px/単位）",
+   "redesign/critic.md",
+   "HEAD site/public/game/art.json・site/components/game/art.ts",
+   ".claude/skills/chatgpt-image/SKILL.md（tidy.py・紺と緑で見る）"
+  ],
+  "worldUnit": "あやとの背 = 60 単位。x は東、y は南（カメラ側）。足場の (x, y) は手前のまん中。絵の四角 = [x − w/2, y − h, x + w/2, y]",
+  "density": "1単位あたり 5px 以上（decisions 6章）。寄りはスマホ 1.68 px/単位（dpr2 で 3.4〜3.7）、PC 2.46〜3.0（4.9〜6.0）。読むときに need() で縮める",
+  "assemble": "1枚の頼み文 = STYLE ＋ 空行 ＋ NEGATIVE ＋ 空行 ＋（参照画像を添えるとき REFERENCE）＋ 空行 ＋ その絵の subject。VIEW / SCENE で始まる行は STYLE の Camera / Output・Size の段を置き換える",
+  "bake": "ChatGPT の PNG → tidy.py（alpha 250 以上を 255、切り抜き、余白 24）→ 影を除いた不透明の範囲（alpha 200 以上）の背を h ÷ k px に縮める（拡大しない）→ webp q85 → anchor を測る → art.json に {src, w, h, anchor} → art.ts で game(key, K_仲間)",
+  "families": {
+   "K_TOWN": {
+    "k": 0.18,
+    "ja": "街の家・レシピ屋・冒険の入口・かまどの広場の部品・橋"
+   },
+   "K_LANDMARK": {
+    "k": 0.2,
+    "ja": "名所（建った・建つ前）・空き地・市場の傘（1536px の枠に入る上限）"
+   },
+   "K_TREE": {
+    "k": 0.15,
+    "ja": "木・大きなツリー"
+   },
+   "K_PROP": {
+    "k": 0.125,
+    "ja": "小物・屋台・茂み・岩"
+   }
+  },
+  "keptFamily": {
+   "K_STOVE": 0.1
+  },
+  "conceptPlan": "balkans.concept-plan.png",
+  "conceptPlanNote": "目録の置き場（このファイルの隣）からの道。もとは redesign/concept-plan.png（assets_tmp/plan_render.py が layout.json から焼いた字の無い図）"
+ },
+ "style": "STYLE:\nA single game asset for a cozy life-sim game, painted as a hand-made stylized 3D miniature (Heartopia / Animal Crossing: New Horizons feel). Soft, rounded, toy-like forms with readable materials: chunky rounded roof tiles, thick timber beams, rounded stone blocks, smooth lime plaster. No outlines and no dark contour lines anywhere; shapes are separated only by colour and light. Very strong soft ambient light like bright winter daylight with a warm sky bounce; key light from the upper left front, a faint cool fill from the back right; every surface has a gentle vertical gradient, about 8% lighter at the top. Bright, clean, cheerful colours with high saturation and high brightness together, never neon, never muddy, never dark. All corners and edges softly rounded; no sharp transitions. Windows are few and large and glow warm amber (#FFD27A) even in daylight.\nSetting: a Balkan old town (Bulgarian National Revival houses, white Ohrid houses with dark timber, an Ottoman bazaar, Belle Epoque Sofia and Bucharest) in the winter Christmas-market season, in bright daytime. Snow appears only as soft rounded caps on roof ridges, eaves, window sills, railings and wall tops; at least half of every roof surface keeps its own colour. Festive touches only: warm-white bulbs, red ribbons, fir garlands.\nCamera: a front-facing three-quarter view from above, like the buildings in Animal Crossing: New Horizons. The camera faces the front of the object squarely (no rotation, not an isometric corner view) and looks down about 30 degrees, so the whole front face and the top of the roof are visible and the side walls are hidden. The main door is in the middle of the front face, facing the viewer. The whole object is visible and centred, nothing cropped.\nSize: draw the object as large as the image allows, filling about 90% of the image in its tallest or widest direction. Sizes are given in \"characters\": one character is a two-heads-tall chibi person; every door is at least 0.9 character tall.\nProportions: low walls and big roofs (the roof is 40-55% of a building's height); at most 5 main colour regions; one oversized signature element that stays recognisable when the whole image is shrunk to 40 pixels tall.\nOutput: PNG with a fully transparent background. No ground plane, no base tile, no lawn; only a thin rim of snow right at the foot, plus a soft blurred contact shadow in cool blue-grey (#4A5578, about 45% opacity) falling toward the lower right.\nPalette to stay within: snow #F6F8FC / #DFE7F3 / #B9C5DF, ochre paving #EDC76A / #D9A845, grey cobbles #CFCAC0 / #A9A39A, lime plaster #F4EEE2, Turkish blue #3F8FB5, ochre yellow #E6B54A, Balkan dark red #B5473A, dark timber #6B4A32 / #8C6444, roof terracotta #D9824E / #C2603A, lead grey #8E99A6, copper #C47A3D, brass #D9A441, gold #E8C15A, verdigris #6FA89A, fir green #5FA272 / #3E7D5C, festive red #D2433C, window glow #FFD27A.\nA line starting with VIEW replaces the Camera paragraph. A line starting with SCENE replaces the Output and Size paragraphs.",
+ "negative": "NEGATIVE:\nNo text, no letters, no numbers, no logos, no signs with writing (signs carry pictures only). No flags, no coats of arms, no national or city emblems. No religious symbols or buildings: no crosses, no crescents, no icons, no minarets, no onion domes, nothing that looks like a church, mosque or shrine. No people, no faces, no animals and no statues of people, unless the subject line asks for one. No mansard roofs and no rows of Paris-style dormer windows. No heavy snow: never more than half of a roof white, no falling snow, no snowdrifts hiding walls or doors. No night scene, no dark sky, no fog, no dramatic shadows. No isometric 45-degree corner view unless the VIEW line asks for it. No ground tile, platform, lawn, grass or base plate under the object. No alcohol bottles. No photorealism, no grain or noise texture, no harsh specular highlights, no black or brown outlines, no pixel art, no flat vector-icon look.",
+ "reference": "REFERENCE: Match the style, lighting, camera angle, door scale, snow amount and material treatment of the attached reference images exactly.",
+ "anchors": {
+  "F1": "正面の壁の根もとのまん中（接地影は含めない）。tidy のあと、影を除いた不透明の範囲の下端とその左右のまん中を測って anchor に入れる。layout の (x, y) ＝ 足場の手前のまん中に置く",
+  "F2": "幹の根もとのまん中（雪の縁・影を除く）。layout の点に置く",
+  "F3": "橋の手前の縁のまん中。橋面は地面と同じ高さに描き、手前の面（アーチ・脚）は縁より下へ垂れ、欄干は上へ立つ。軸 (x, y) の橋は、足元を (x, y + artW/2) に置く（artW は layout.bridges の描く幅）",
+  "F4": "柱・杭の根もとを結ぶ線のまん中。門・回廊・傘の綱・電球の綱・崖のように左右に長いもの。layout の柱の線（y）に置く",
+  "F5": "平らな地面の絵の中心。flat の層に置き、zIndex を持たない",
+  "none": "島に置かない（設定画・UI）"
+ },
+ "checks": [
+  {
+   "id": "A1",
+   "name": "密度",
+   "rule": "影を除いた物の背が h ÷ k px 以上（縮めるだけ。拡大しない）。1単位あたり 5px 以上（decisions 6章）。足りなければ描き直す"
+  },
+  {
+   "id": "A2",
+   "name": "40px 白黒の見分け",
+   "rule": "街の9軒・レシピ屋・名所の建った7つを、背 40px・白黒にして1列に並べ、1枚ずつ名前が言える。影絵（不透明の形）を同じ背にそろえて重ねたとき、どの2枚も重なり（IoU）0.80 以下"
+  },
+  {
+   "id": "A3",
+   "name": "24px 色の見分け",
+   "rule": "街の9軒を背 24px に縮め、屋根と壁の平均色（Lab）がどの2軒のあいだでも ΔE2000 で 10 以上離れている"
+  },
+  {
+   "id": "A4",
+   "name": "文字なし",
+   "rule": "100% で隅まで見て、字・数字・字に見える線（看板・紙・本の背・文字盤）が1つも無い"
+  },
+  {
+   "id": "A5",
+   "name": "旗・紋・宗教の印なし",
+   "rule": "旗・紋章・十字・三日月・尖塔・玉ねぎの丸屋根・像が無い。丸屋根は低く平たく頂の飾りが無い"
+  },
+  {
+   "id": "A6",
+   "name": "雪は屋根の半分まで",
+   "rule": "物の上 45% の帯で、白い画素（明度 92 以上・彩度 8 以下）が不透明の画素の 50% 以下。屋根の色が引きで読める"
+  },
+  {
+   "id": "A7",
+   "name": "透過のきれいさ",
+   "rule": "紺 #282840 と緑 #66CC66 の上で、縮めた全体と境目の4倍を見る。白いふち・穴・ゴミの粒が無い。影以外の alpha は 0 か 250 以上（tidy.py）"
+  },
+  {
+   "id": "A8",
+   "name": "線と影",
+   "rule": "tools/sprites/audit.py で、黒い縁取りが無い・影が右下・彩度が絵の紙の幅に入る"
+  },
+  {
+   "id": "A9",
+   "name": "カメラ",
+   "rule": "正面の3/4（回していない・斜め45°でない）。戸口が正面のまん中でこちらを向く。足元の線・長い辺の傾きが 3° 以内"
+  },
+  {
+   "id": "A10",
+   "name": "足元",
+   "rule": "anchor を測って art.json に入れ、島に置いたとき足元が layout の点から 2 単位以内。浮いて見えない・めり込まない"
+  },
+  {
+   "id": "A11",
+   "name": "台なし",
+   "rule": "地面の板・芝・台座が無い。足もとの雪の縁は物の背の 6% 以下"
+  },
+  {
+   "id": "A12",
+   "name": "容量",
+   "rule": "webp q85 で、表の見込みの 1.5 倍以下。初回の全部で 3.5 MB 以下（寄りに入って読む分だけ先に読む）"
+  },
+  {
+   "id": "A13",
+   "name": "島の上で見る",
+   "rule": "Actions で書き出しを焼き、引き（0.40 px/単位）と寄り（スマホ 1.68・PC 2.46）を撮って表だけ読む（CLAUDE.md「重いものは GitHub Actions に」・docs/island-verify.md 1章）。隣どうしで重ならない・色が沈まない・道と取り違えない"
+  },
+  {
+   "id": "A14",
+   "name": "設定画の目線",
+   "rule": "設定画で、雪が屋根の半分を越えない・9軒が1軒ずつ違う・川が山から海へ・引きで冬のバルカンの旧市街、を運営の目で見る。#1422 に貼って知らせる（答えを待たない。decisions 7章3）"
+  }
+ ],
+ "order": [
+  {
+   "step": 0,
+   "title": "設定画（島ぜんたいの引き）",
+   "keys": [
+    "concept-balkans-far"
+   ],
+   "refs": "concept-plan.png（字の無い並びの図）を添える",
+   "how": "1枚。描き方とカメラの目線合わせ。島には置かない"
+  },
+  {
+   "step": 1,
+   "title": "歩いた国（基準の家 1）",
+   "keys": [
+    "walked-countries-han"
+   ],
+   "refs": "設定画の該当部分の切り抜き",
+   "how": "以後の家の REF1 になる"
+  },
+  {
+   "step": 2,
+   "title": "作った料理（基準の家 2）",
+   "keys": [
+    "cooked-dishes-mehana"
+   ],
+   "refs": "REF1 = 歩いた国",
+   "how": "以後の家の REF2 になる"
+  },
+  {
+   "step": 3,
+   "title": "残りの街の7軒",
+   "keys": [
+    "streams-clock-tower",
+    "apps-workshop",
+    "residents-ohrid-house",
+    "legends-rotunda",
+    "about-ayato-house",
+    "goods-xmas-chalet",
+    "requests-board"
+   ],
+   "refs": "REF1 歩いた国・REF2 作った料理",
+   "how": "1つの会話で続けて描く。7軒そろったら A2・A3 を9軒で見る"
+  },
+  {
+   "step": 4,
+   "title": "遊びの場所（レシピ屋・かまどの広場・冒険の入口・着せ替えの家）",
+   "keys": [
+    "recipe-shop",
+    "kitchen-arcade-w",
+    "kitchen-arcade-e",
+    "pergola-winter",
+    "courtyard-well",
+    "adventure-gate",
+    "adventure-signpost",
+    "errand-birdhouse",
+    "wardrobe-house"
+   ],
+   "refs": "REF1 歩いた国・REF2 作った料理",
+   "how": "回廊の西と東は同じ会話で続けて描く。着せ替えの家はあやとグッズの小屋を参照に足す（クリスマスの小屋の仲間。decisions2 1-7）"
+  },
+  {
+   "step": 5,
+   "title": "市場",
+   "keys": [
+    "market-canopy",
+    "market-stall-veg",
+    "market-stall-dairy-honey",
+    "market-stall-bakery"
+   ],
+   "refs": "REF1 作った料理・REF2 レシピ屋",
+   "how": "屋台3つは同じ会話で続けて描く"
+  },
+  {
+   "step": 6,
+   "title": "広場のツリーと木",
+   "keys": [
+    "xmas-tree-plaza",
+    "tree-fir-snow",
+    "tree-fir-lights",
+    "tree-birch-snow",
+    "tree-poplar-winter",
+    "tree-linden-lights",
+    "tree-walnut-bare"
+   ],
+   "refs": "REF1 歩いた国",
+   "how": "樅 → 電球の樅は同じ会話で"
+  },
+  {
+   "step": 7,
+   "title": "橋",
+   "keys": [
+    "bridge-town-wood",
+    "bridge-mountain-log",
+    "stone-bridge-plan",
+    "stone-bridge-built"
+   ],
+   "refs": "REF1 歩いた国・REF2 設定画の橋の切り抜き",
+   "how": "長い辺が水平（A9）を最初の1枚で確かめてから続ける"
+  },
+  {
+   "step": 8,
+   "title": "名所の建った・建つ前（石の橋のほか6つ）",
+   "keys": [
+    "hill-fortress-built",
+    "hill-fortress-plan",
+    "white-stairs-built",
+    "white-stairs-plan",
+    "mineral-baths-built",
+    "mineral-baths-plan",
+    "light-bookstore-built",
+    "light-bookstore-plan",
+    "ferris-wheel-built",
+    "ferris-wheel-plan",
+    "column-theatre-built",
+    "column-theatre-plan"
+   ],
+   "refs": "REF1 歩いた国・REF2 作った料理。建つ前は REF に同じ名所の建った絵を足す",
+   "how": "名所ごとに1つの会話（建った → 建つ前の順）"
+  },
+  {
+   "step": 9,
+   "title": "空き地・茂み・岩・小物（初回）",
+   "keys": [
+    "lot-a",
+    "lot-b",
+    "lot-c",
+    "bush-rosehip",
+    "bush-box-snow",
+    "flower-hellebore",
+    "rock-snow-a",
+    "rock-snow-b",
+    "lamp-gas-snow",
+    "bench-snow",
+    "planter-fir",
+    "string-lights-warm",
+    "pot-fir",
+    "cheshma",
+    "hotwine-barrel",
+    "firewood-stack",
+    "kilim-rail",
+    "pepper-rack",
+    "snowman",
+    "boat-snow",
+    "xmas-chalet-small",
+    "garden-fountain",
+    "spring-tap"
+   ],
+   "refs": "REF1 歩いた国",
+   "how": "小物は5〜6枚ごとに会話を分ける（会話が長いと描き方がずれる）"
+  },
+  {
+   "step": 10,
+   "title": "メニューの時計・島をながめるの丸",
+   "keys": [
+    "ui-watch",
+    "ui-minimap-balkans"
+   ],
+   "refs": "時計は REF なし（UI の正面）。丸の中の地図は道具で焼く",
+   "how": "時計が届くまでは SVG（interaction.md 3.1）"
+  },
+  {
+   "step": 11,
+   "title": "あと（初回の外）",
+   "keys": [
+    "lot-r01",
+    "lot-r02",
+    "lot-r03",
+    "lot-r04",
+    "lot-r05",
+    "lot-r06",
+    "lot-r07",
+    "lot-r08",
+    "lot-r09",
+    "lot-r10",
+    "lot-r11",
+    "lot-r12",
+    "lot-r13",
+    "lot-r14",
+    "lot-r15",
+    "chestnut-cart",
+    "sled",
+    "beehive-snow",
+    "pottery-stack",
+    "badnjak-bundle",
+    "pond-ice",
+    "paving-yellow-1",
+    "paving-yellow-2",
+    "paving-grey-1",
+    "waterfall",
+    "cliff-rock-a",
+    "cliff-rock-b",
+    "mountain-ridge-1",
+    "string-lights-depth",
+    "ui-minimap-ring",
+    "ui-talk-sprig"
+   ],
+   "refs": "それぞれの仲間の REF",
+   "how": "予定地 R01〜R15 は、名所を割り当てたときにその1枚だけ描く"
+  }
+ ],
+ "assets": [
+  {
+   "key": "concept-balkans-far",
+   "manifestKeys": [
+    "concept-balkans-far"
+   ],
+   "ja": "島ぜんたいの設定画（引き）。絵の目線合わせ用。島には出さない（#1422 に貼る）",
+   "group": "concept",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 2700,
+    "h": 1800,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": null,
+   "k": null,
+   "kEffective": null,
+   "pxPerUnit": null,
+   "objectPx": null,
+   "bakePx": "1536×1024（島に出さない）",
+   "chatgptCanvas": "1536x1024（不透明）",
+   "fitsCanvas": true,
+   "anchorRule": "none",
+   "view": "scene",
+   "file": "（島に出さない。scratchpad/redesign/concept/ に置き、#1422 に貼る）",
+   "usedBy": "（島に置かない。#1422・decisions 7章3）",
+   "layoutCount": 1,
+   "subject": "SCENE (a full scene with an opaque background, 1536x1024, the single-object rules do not apply; follow the attached plan image for where everything is, north is up): A whole small winter island seen from high above at the same front-facing 30-degree angle, the pale pebbly shore and bright turquoise sea all around it, in bright daytime. A snowy rocky mountain ridge along the north with a small waterfall on its west shoulder; from the waterfall a river flows south past the west side of the town and bends south-west into the sea, crossed by three bridges (a log footbridge near the waterfall, a low five-arch pale stone bridge in the middle, a wooden plank bridge in the south). In the centre an oval square of ochre-yellow paving with one huge decorated Christmas tree, ringed by nine different small buildings: a han with a brass globe on its roof, a tavern with a copper pot sign and a bread-oven dome, a slender hexagonal clock tower with an antenna, a workshop with a lead-grey dome and a brass gramophone horn, a tall white Ohrid house with colourful shutters, a cream round hall with a green dome and a golden cup, a blue National Revival house with a bay window, a wooden Christmas chalet with a green-and-white striped awning, and a notice board with a small tiled roof. West of the river a bazaar quarter: a lane hung with colourful umbrellas above three market stalls, a narrow dark red shop, a caravanserai courtyard with a honey-stone arcade on its north side and eight small cooking stoves, and an open wooden gate with a jetty on the west beach. Landmarks: a honey-stone fortress on a rocky knoll in the north-west, a white stepped pyramid on the mountain's south-west foot, a yellow striped bathhouse with steam at the mountain's foot in the north-east, a white Belle Epoque bank glowing with books on the east street of lit linden trees, a ferris wheel in a south-east waterfront park with a frozen skating pond, and a deep red columned theatre with a small Christmas-market garden south of the square. Birch groves and fir woods in the east, poplars along the river; snowy ground with ochre and grey cobbled lanes. No labels, no text, no people.",
+   "specificChecks": "40px 白黒の目は家ごとの絵で見る。ここでは (1) 雪が屋根の半分を越えていない (2) 9軒が1軒ずつ違う形と色に見える (3) 川が山から海へ流れて見える (4) 引きで「冬のバルカンの旧市街」に見える、をあやとの目と運営の目で見る",
+   "checks": [
+    "A4",
+    "A5",
+    "A6",
+    "A8",
+    "A14"
+   ],
+   "replaces": [],
+   "estWebpBytes": null,
+   "note": "",
+   "drawStep": 0
+  },
+  {
+   "key": "walked-countries-han",
+   "manifestKeys": [
+    "walked-countries-han"
+   ],
+   "ja": "歩いた国（/travel）。ハン（隊商宿）と屋根の真鍮の地球儀",
+   "group": "house",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 156,
+    "h": 165,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    867,
+    917
+   ],
+   "bakePx": "984×1011",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/house/walked-countries-han.webp",
+   "usedBy": "town.houses[id=map]",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A two-storey Balkan caravanserai inn (a \"han\"), about 2.75 characters tall and about as wide as tall. Ground floor of rounded ochre-yellow stone blocks with three round arches across the front; the middle arch is the entrance. The upper floor of white lime plaster with dark timber beams projects forward over the arches as a covered wooden gallery with a railing; a hipped terracotta tile roof with two short chimneys side by side. SIGNATURE: on the middle of the roof ridge stands a big polished brass globe on a short stand with a brass meridian ring, glossy blue sea and a few soft green land blobs (not an exact world map), about 30% of the building's height. In front of the entrance a small stack of leather travel trunks and cloth bags; a red, black and yellow geometric kilim hangs over the gallery railing; beside the door a wooden board covered with blank picture postcards. Snow caps on the ridge, the gallery railing and the top of the globe; a fir garland with warm bulbs along the arches.",
+   "specificChecks": "地球儀が背の 25〜35% で、40px 白黒で「丸い玉を載せた家」と言える／陸の形を細かく描いていない／絵はがきの板に字が無い／国旗が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "houseArt の借り物（hut-* / tower-studio / hall-museum / signboard）"
+   ],
+   "estWebpBytes": 86350,
+   "note": "",
+   "drawStep": 1
+  },
+  {
+   "key": "cooked-dishes-mehana",
+   "manifestKeys": [
+    "cooked-dishes-mehana"
+   ],
+   "ja": "作った料理（/kitchen）。メハナ（食堂）と銅の大鍋の看板・パン窯のドーム",
+   "group": "house",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 146,
+    "h": 150,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    811,
+    833
+   ],
+   "bakePx": "924×923",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/house/cooked-dishes-mehana.webp",
+   "usedBy": "town.houses[id=kitchen]",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A cosy Balkan tavern house (a \"mehana\"), about 2.5 characters tall and as wide as tall. Rounded stone ground floor with two big glowing windows and a wooden door, a dark timber upper floor projecting over it, a terracotta tile roof, white smoke curling from a chimney. SIGNATURE: a big shiny copper cooking pot hanging as a shop sign from a carved wooden bracket at the upper left of the front, with one stylised puff of steam above it, about 25% of the building's height; built onto the right end of the front, a round brick dome bread oven whose arched mouth glows orange. Strings of bright red dried peppers and white garlic bulbs hang along the eaves; three glazed earthenware plates with flowing drip glaze hang on the wall beside a window; a bundle of oak branches with dry brown leaves leans by the door; a small wooden table by the door holds a steaming clay pot. Snow caps on the roof and on the oven dome. No bottles, no barrels.",
+   "specificChecks": "鍋の看板（背の 25% 前後）と右端のパン窯のドームが 40px 白黒で見える／瓶・樽が無い／料理が特定の1品に見えない／かまどの広場（屋根の無い中庭）と取り違えない",
+   "checks": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "houseArt の借り物（hut-* / tower-studio / hall-museum / signboard）"
+   ],
+   "estWebpBytes": 74027,
+   "note": "",
+   "drawStep": 2
+  },
+  {
+   "key": "streams-clock-tower",
+   "manifestKeys": [
+    "streams-clock-tower"
+   ],
+   "ja": "配信（/streams）。22時を指す六角の時計塔とアンテナ",
+   "group": "house",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 80,
+    "h": 175,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    444,
+    972
+   ],
+   "bakePx": "528×1069",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/house/streams-clock-tower.webp",
+   "usedBy": "town.houses[id=streams]",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A slender hexagonal stone clock tower, about 2.9 characters tall and less than half as wide as tall, built of rounded honey-coloured stone with a small wooden door at its foot, topped by a projecting wooden lookout gallery with a small terracotta roof. SIGNATURE: on the very top a tall thin radio antenna with a round glowing red lamp, and a large round clock face on the upper shaft whose two hands point exactly to ten o'clock (no numerals, only simple dots). A vertical string of warm bulbs runs down one edge of the tower; at its foot a wooden cable reel and a small light on a tripod. Snow on the gallery railing and the roof. A generic town tower, not a copy of any real tower.",
+   "specificChecks": "針が10時（短い針が10、長い針が12）／文字盤に数字が無い／幅は背の 0.45 以下／アンテナと赤い灯が 40px で見える／スコピエの時計塔の写しに見えない（0051 決定8: 名所に似せない）",
+   "checks": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "houseArt の借り物（hut-* / tower-studio / hall-museum / signboard）"
+   ],
+   "estWebpBytes": 35559,
+   "note": "",
+   "drawStep": 3
+  },
+  {
+   "key": "apps-workshop",
+   "manifestKeys": [
+    "apps-workshop"
+   ],
+   "ja": "アプリ（/apps）。鉛灰の低い丸屋根の工房と真鍮のラッパ",
+   "group": "house",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 132,
+    "h": 120,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    733,
+    667
+   ],
+   "bakePx": "840×748",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/house/apps-workshop.webp",
+   "usedBy": "town.houses[id=apps]",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A single-storey Balkan bazaar craftsman's workshop, about 2 characters tall and wider than tall, with deep wooden eaves and a low, broad, flattened dome roof in lead grey (#8E99A6). SIGNATURE: on the roof a big brass gramophone horn pointing up and to the left, and a small brass weathervane shaped like a gear. The wooden front shutter is folded down to form a counter displaying small tools, brass gears and a carved wooden spoon and fork. Warm bulbs under the eaves; a soft snow cap on the dome. The dome must not look like a mosque or church: low, wide, no spire, no finial.",
+   "specificChecks": "丸屋根が低く平たい（尖塔・頂の飾りが無い）／ラッパが 40px で見える／伝説の企画のドーム（緑青）と色で分かれる（鉛灰）",
+   "checks": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "houseArt の借り物（hut-* / tower-studio / hall-museum / signboard）"
+   ],
+   "estWebpBytes": 54538,
+   "note": "",
+   "drawStep": 3
+  },
+  {
+   "key": "residents-ohrid-house",
+   "manifestKeys": [
+    "residents-ohrid-house"
+   ],
+   "ja": "住んでる人（/friends）。3層のオフリドの白壁の家と色違いの雨戸",
+   "group": "house",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 100,
+    "h": 158,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    556,
+    878
+   ],
+   "bakePx": "648×970",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/house/residents-ohrid-house.webp",
+   "usedBy": "town.houses[id=friends]",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A tall, narrow three-storey Ohrid-style town house, about 2.6 characters tall and clearly taller than wide, with white lime-plastered walls and dark timber frames; each upper storey projects a little further forward than the one below; terracotta tile roof. SIGNATURE: every window has wooden shutters in a different cheerful colour (blue, green, yellow, red) and different coloured curtains, so it clearly reads as a home for many different neighbours. Beside the front door, a neat row of six small mailboxes in different colours (no names). One window has a red-and-black kilim hanging over its sill. Two small icicles under the lowest overhang; snow caps on the roof and sills.",
+   "specificChecks": "上の階ほど張り出す形が 40px 白黒で分かる／窓に人・顔が無い／郵便受けに字が無い／白い壁と雪の境で抜けが崩れていない（紺の上で）",
+   "checks": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "houseArt の借り物（hut-* / tower-studio / hall-museum / signboard）"
+   ],
+   "estWebpBytes": 48399,
+   "note": "",
+   "drawStep": 3
+  },
+  {
+   "key": "legends-rotunda",
+   "manifestKeys": [
+    "legends-rotunda"
+   ],
+   "ja": "伝説の企画（/legends）。クリーム色の円い殿堂と緑青のドーム・金の杯",
+   "group": "house",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 124,
+    "h": 148,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    689,
+    822
+   ],
+   "bakePx": "792×911",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/house/legends-rotunda.webp",
+   "usedBy": "town.houses[id=legends]",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small round Belle Epoque hall, about 2.5 characters tall: a cylindrical cream-coloured building with tall arched windows all around and a shallow verdigris-green dome; a generic small hall, not a copy of any real building. SIGNATURE: on top of the dome a large shiny golden trophy cup with two handles (no cross, no statue). A short flight of steps with a red carpet leads to the arched front door, flanked by two plain red hanging banners without any writing. Warm bulbs spiral around the trophy; snow on the dome rim and the window sills. No columned portico.",
+   "specificChecks": "杯が 40px で見える／ドームの上に十字・像が無い／柱の玄関が無い（柱の劇場と取り違えない）／垂れ幕に字・紋が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "houseArt の借り物（hut-* / tower-studio / hall-museum / signboard）"
+   ],
+   "estWebpBytes": 62627,
+   "note": "",
+   "drawStep": 3
+  },
+  {
+   "key": "about-ayato-house",
+   "manifestKeys": [
+    "about-ayato-house"
+   ],
+   "ja": "あやとのこと（/about）。トルコブルーの民族復興期の家とまん中の出窓",
+   "group": "house",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 140,
+    "h": 135,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    778,
+    750
+   ],
+   "bakePx": "888×836",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/house/about-ayato-house.webp",
+   "usedBy": "town.houses[id=about]",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A symmetric Bulgarian National Revival family house, about 2.25 characters tall and wider than tall. Ground floor of rounded grey-beige stone; the upper floor painted Turkish blue (#3F8FB5) with white plaster trims projects forward over the ground floor on carved wooden brackets; in the centre of the upper floor a projecting bay window (an \"erker\"); wide eaves whose underside shows a carved wooden sun motif; a terracotta tile roof and a chimney with a thin wisp of smoke. SIGNATURE: the bright blue overhanging upper floor with the central bay window. A wooden mailbox on a post by the door; a fir wreath with a red ribbon on the door; beside the door a decorated cornel branch with red and white threads, dried fruit and popcorn; small fir planters on the window sills; one single band of painted flower ornament under the eaves. Snow caps on the roof and sills.",
+   "specificChecks": "青い張り出しの2階とまん中の出窓が 40px で見える／目印は3つまで（出窓・リース・太陽の彫り）／歩いた国（黄土のアーチ）と白黒で取り違えない",
+   "checks": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "houseArt の借り物（hut-* / tower-studio / hall-museum / signboard）"
+   ],
+   "estWebpBytes": 64437,
+   "note": "",
+   "drawStep": 3
+  },
+  {
+   "key": "goods-xmas-chalet",
+   "manifestKeys": [
+    "goods-xmas-chalet"
+   ],
+   "ja": "あやとグッズ（/goods）。緑白の縞の日よけのクリスマスの小屋",
+   "group": "house",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 118,
+    "h": 105,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    656,
+    583
+   ],
+   "bakePx": "756×661",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/house/goods-xmas-chalet.webp",
+   "usedBy": "town.houses[id=goods]",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A wooden Christmas-market chalet, about 1.75 characters tall, with a steep gable roof of wooden shingles: a rounded snow cap along the ridge and the eaves but most of the shingles still showing, warm bulbs along the roof edge, and the whole front opened up as a counter. SIGNATURE: a green-and-white striped fabric awning over the counter. On the counter and shelves: earthenware mugs with flowing drip glaze, small plush toys, bundles of stickers, a small desk calendar and a tote bag, all simple shapes with no writing and no faces. A fir garland with a red bow across the front.",
+   "specificChecks": "緑白の縞の日よけが 40px で見える／グッズに字・顔が無い（ぬいぐるみも顔なし）／市場の屋台・劇場の庭の小屋（xmas-chalet-small）と形で分かれる（こちらは日よけと大きい開口）／屋根の板が半分以上見える",
+   "checks": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "houseArt の借り物（hut-* / tower-studio / hall-museum / signboard）"
+   ],
+   "estWebpBytes": 43375,
+   "note": "",
+   "drawStep": 3
+  },
+  {
+   "key": "requests-board",
+   "manifestKeys": [
+    "requests-board"
+   ],
+   "ja": "やってほしいこと（/board）。瓦の小屋根の大きな掲示板と色とりどりの紙",
+   "group": "house",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 104,
+    "h": 95,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    578,
+    528
+   ],
+   "bakePx": "672×602",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/house/requests-board.webp",
+   "usedBy": "town.houses[id=board]",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A large wooden community notice board, about 1.6 characters tall and a little wider than tall, standing on two thick timber posts and sheltered by its own small terracotta tile roof; seen straight from the front, very shallow. SIGNATURE: the board is covered with many small paper notes in bright pastel colours (pink, yellow, mint, sky blue), some pinned at angles, one corner curling in the wind; no writing or marks on any note. A small wooden letter box with a slot is fixed to one post. Fir garlands with red ribbons wrapped around the posts; snow on the little roof. It must not look like a shrine.",
+   "specificChecks": "紙に字・線・記号が1つも無い（ChatGPT は頼まなくても書く。100% で1枚ずつ）／祠に見えない（屋根の下に像・十字が無い）／色紙の面が 40px で見える",
+   "checks": [
+    "A1",
+    "A2",
+    "A3",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "houseArt の借り物（hut-* / tower-studio / hall-museum / signboard）"
+   ],
+   "estWebpBytes": 28318,
+   "note": "",
+   "drawStep": 3
+  },
+  {
+   "key": "recipe-shop",
+   "manifestKeys": [
+    "recipe-shop"
+   ],
+   "ja": "レシピ屋。暗い赤の2階が張り出す細い店と、開いた本とお玉の吊り看板（/play の面でも同じ鍵）",
+   "group": "play",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 116,
+    "h": 132,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    644,
+    733
+   ],
+   "bakePx": "744×818",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/facility/recipe-shop.webp",
+   "usedBy": "play.recipe",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A narrow two-storey Bulgarian Revival shop house, about 2.2 characters tall and taller than wide; the upper floor painted Balkan dark red (#B5473A) with cream trims projects over a rounded cream-and-stone ground floor; terracotta roof. SIGNATURE: a wooden hanging sign shaped like an open book with a ladle across it, hanging from an iron bracket at the upper left. The ground-floor bay window shows glass jars of colourful spices and rolled-up recipe scrolls; a small chalkboard easel by the door with only doodled chalk swirls (no writing); a little bunch of dried red paprika on the sill. Snow caps on the roof and on the sign.",
+   "specificChecks": "本とお玉の看板が 40px で見える／黒板とレシピの紙に字が無い／マンサード屋根でない（いまの絵はパリの本屋の型）／柱の劇場の赤と並べても形で分かれる",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "recipe-shop（いまの絵。マンサード）",
+    "houseArt の hut-ayato"
+   ],
+   "estWebpBytes": 51121,
+   "note": "",
+   "drawStep": 4
+  },
+  {
+   "key": "market-canopy",
+   "manifestKeys": [
+    "market-canopy"
+   ],
+   "ja": "市場の傘の綱（スコピエの傘の通り）。柱3本と綱2本に吊った色とりどりの傘。通りの地面は描かない（ground.ts の灰の石畳）",
+   "group": "play",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 250,
+    "h": 110,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    1250,
+    550
+   ],
+   "bakePx": "1398×626",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F4",
+   "view": "front-long",
+   "file": "/game/facility/market-canopy.webp",
+   "usedBy": "play.market（通りの中心線 y 866 に柱の根もと）",
+   "layoutCount": 1,
+   "subject": "VIEW: front, the lane runs left to right across the image. SUBJECT: Only the overhead decoration of a narrow bazaar lane, about 4.2 characters wide and 1.8 characters tall: three slender wooden poles (one at each end and one in the middle) standing in a single row, joined by two gently sagging rope lines from which many open umbrellas in bright colours (red, yellow, sky blue, mint, lilac, orange) hang in a floating row like a canopy, lightly dusted with snow, with warm bulbs strung just under them. No ground, no lane, no shops, no stalls.",
+   "specificChecks": "長い辺が水平（下の柱の根もとを結ぶ線の傾き 3° 以内）／地面・石畳が描かれていない／傘の色が6色そろう／傘の間の透き間に白いふちが無い（紺と緑の上で）",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "market-street（45° の斜めの通りを焼いた1枚。2.8px/単位・雪なし）"
+   ],
+   "estWebpBytes": 42882,
+   "note": "",
+   "drawStep": 5
+  },
+  {
+   "key": "market-stall-veg",
+   "manifestKeys": [
+    "market-stall-veg"
+   ],
+   "ja": "市場の屋台（野菜とピーマン）",
+   "group": "play",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 50,
+    "h": 70,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    400,
+    560
+   ],
+   "bakePx": "480×636",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/facility/market-stall-veg.webp",
+   "usedBy": "play.market.stalls / decorZones[bazaar].items.market-stall-veg",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small open wooden market stall, about 1.15 characters tall and seen from the front, with a red-and-white striped cloth canopy and a wooden table of goods: red peppers, cabbages, onions, strings of garlic and a basket of tomatoes; snow on the canopy. No green-and-white stripes, no price tags, no writing.",
+   "specificChecks": "素材9種（小麦粉・米・鶏肉・ミルク・野菜・トマト・スパイス・オリーブ・はちみつ）が3つの屋台を合わせて見える／値札・字が無い／緑白の縞が無い（グッズの小屋の印）",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "market-stall-1/2/3（夏の品・雪なし）"
+   ],
+   "estWebpBytes": 23506,
+   "note": "",
+   "drawStep": 5
+  },
+  {
+   "key": "market-stall-dairy-honey",
+   "manifestKeys": [
+    "market-stall-dairy-honey"
+   ],
+   "ja": "市場の屋台（乳と蜂蜜と鶏肉）",
+   "group": "play",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 50,
+    "h": 70,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    400,
+    560
+   ],
+   "bakePx": "480×636",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/facility/market-stall-dairy-honey.webp",
+   "usedBy": "play.market.stalls / decorZones[bazaar].items.market-stall-dairy-honey",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small open wooden market stall, about 1.15 characters tall and seen from the front, with a yellow-and-white striped cloth canopy and a wooden table of goods: rounds of white cheese, a jug of milk, glass jars of honey with a wooden honey dipper, and a whole chicken wrapped in brown paper and string; snow on the canopy. No green-and-white stripes, no price tags, no writing.",
+   "specificChecks": "素材9種（小麦粉・米・鶏肉・ミルク・野菜・トマト・スパイス・オリーブ・はちみつ）が3つの屋台を合わせて見える／値札・字が無い／緑白の縞が無い（グッズの小屋の印）",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "market-stall-1/2/3（夏の品・雪なし）"
+   ],
+   "estWebpBytes": 23506,
+   "note": "",
+   "drawStep": 5
+  },
+  {
+   "key": "market-stall-bakery",
+   "manifestKeys": [
+    "market-stall-bakery"
+   ],
+   "ja": "市場の屋台（粉とパン・米・オリーブ・香辛料）",
+   "group": "play",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 50,
+    "h": 70,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    400,
+    560
+   ],
+   "bakePx": "480×636",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/facility/market-stall-bakery.webp",
+   "usedBy": "play.market.stalls / decorZones[bazaar].items.market-stall-bakery",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small open wooden market stall, about 1.15 characters tall and seen from the front, with a sky-blue-and-white striped cloth canopy and a wooden table of goods: round loaves, a sack of flour, a basket of walnuts, a small sack of rice, a bowl of olives and a pouch of red spices; snow on the canopy. No green-and-white stripes, no price tags, no writing.",
+   "specificChecks": "素材9種（小麦粉・米・鶏肉・ミルク・野菜・トマト・スパイス・オリーブ・はちみつ）が3つの屋台を合わせて見える／値札・字が無い／緑白の縞が無い（グッズの小屋の印）",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "market-stall-1/2/3（夏の品・雪なし）"
+   ],
+   "estWebpBytes": 23506,
+   "note": "",
+   "drawStep": 5
+  },
+  {
+   "key": "kitchen-arcade-w",
+   "manifestKeys": [
+    "kitchen-arcade-w"
+   ],
+   "ja": "かまどの広場（ハンの中庭）の北の回廊・西の4連アーチ",
+   "group": "play",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 130,
+    "h": 70,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    722,
+    389
+   ],
+   "bakePx": "828×456",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F4",
+   "view": "front-long",
+   "file": "/game/facility/kitchen-arcade-w.webp",
+   "usedBy": "play.kitchen.colonnade[kitchen-colonnade-n-w]（足元 [480,948,610,980]）",
+   "layoutCount": 1,
+   "subject": "VIEW: front, a straight wall running left to right across the image. SUBJECT: A straight section of a low caravanserai arcade, about 1.2 characters tall and 2.2 characters wide: four round arches of rounded honey-coloured stone on short piers under a terracotta tile lean-to roof; inside the arches the warm plaster back wall with one glowing window, copper pots and strings of red peppers hanging under the arches. Both ends are clean straight cut ends (it continues beside a gate). Snow on the roof edge.",
+   "specificChecks": "長い辺が水平／両端がまっすぐ切れていて門（pergola-winter）と並べて継ぎ目が見えない／アーチの数が4",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "kitchen-plaza（45° の砂色の四角に鉢2つ。1.56px/単位）"
+   ],
+   "estWebpBytes": 37001,
+   "note": "",
+   "drawStep": 4
+  },
+  {
+   "key": "kitchen-arcade-e",
+   "manifestKeys": [
+    "kitchen-arcade-e"
+   ],
+   "ja": "かまどの広場の北の回廊・東の3連アーチ（西と同じ会話で続けて描く）",
+   "group": "play",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 70,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    500,
+    389
+   ],
+   "bakePx": "588×456",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F4",
+   "view": "front-long",
+   "file": "/game/facility/kitchen-arcade-e.webp",
+   "usedBy": "play.kitchen.colonnade[kitchen-colonnade-n-e]（足元 [670,948,760,980]）",
+   "layoutCount": 1,
+   "subject": "VIEW: front, a straight wall running left to right across the image. SUBJECT: The same caravanserai arcade as the previous image, a shorter section of three round arches, about 1.2 characters tall and 1.5 characters wide, matching it exactly in stone, roof, height, hanging copper pots and peppers. Both ends are clean straight cut ends. Snow on the roof edge.",
+   "specificChecks": "西の4連と高さ・屋根の勾配・色が同じ（並べて差が見えない）／アーチの数が3",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 26276,
+   "note": "",
+   "drawStep": 4
+  },
+  {
+   "key": "pergola-winter",
+   "manifestKeys": [
+    "pergola-winter"
+   ],
+   "ja": "かまどの広場の北の門（回廊のまん中の口）。葉の落ちたぶどう棚に電球・バドニャクの束",
+   "group": "play",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 64,
+    "h": 88,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    356,
+    489
+   ],
+   "bakePx": "432×561",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F4",
+   "view": "front",
+   "file": "/game/prop/pergola-winter.webp",
+   "usedBy": "play.kitchen.gate [640, 952] / decorZones[kitchen-courtyard].items.pergola-winter",
+   "layoutCount": 1,
+   "subject": "VIEW: front. SUBJECT: An open wooden grape-vine pergola gateway with no doors, about 1.5 characters tall and 1.1 characters wide: two posts and a top frame with bare twisting vines wrapped in warm bulbs, snow on the top beams, and a bundle of oak branches with dry brown leaves tied with a red ribbon on one post.",
+   "specificChecks": "門の口が開いていて（扉なし）くぐれる形／葉の茂ったぶどう・実が無い（冬）",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "pergola（夏のぶどう）"
+   ],
+   "estWebpBytes": 13571,
+   "note": "",
+   "drawStep": 4
+  },
+  {
+   "key": "courtyard-well",
+   "manifestKeys": [
+    "courtyard-well"
+   ],
+   "ja": "かまどの広場のまん中の井戸（もとの tripod-cauldron の置き換え。大鍋は stove-7 と同じ形になるため。layout.json の鍵は置き換え済み）",
+   "group": "play",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 46,
+    "h": 64,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    256,
+    356
+   ],
+   "bakePx": "324×421",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/courtyard-well.webp",
+   "usedBy": "decorZones[kitchen-courtyard].items.courtyard-well（1）。かまどの輪の中心 (640, 1114)",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A round Balkan courtyard well, about 1.1 characters tall: a low rounded stone ring, two timber posts carrying a small terracotta tile roof, a wooden crank with a rope and a wooden bucket; a snow cap on the little roof.",
+   "specificChecks": "かまど8口（とくに stove-7 の三脚の大鍋）と 40px で取り違えない",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 9548,
+   "note": "layout.json の decorZones[kitchen-courtyard] の鍵は courtyard-well に置き換え済み（play.kitchen の art と look も同じ）",
+   "drawStep": 4
+  },
+  {
+   "key": "adventure-gate",
+   "manifestKeys": [
+    "adventure-gate"
+   ],
+   "ja": "冒険の入口。開いた鋲打ちの木の門と瓦の小屋根（くぐって桟橋へ出る）",
+   "group": "play",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 120,
+    "h": 110,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    667,
+    611
+   ],
+   "bakePx": "768×690",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F4",
+   "view": "front",
+   "file": "/game/facility/adventure-gate.webp",
+   "usedBy": "play.errand（門 (330, 1100)・柱 [282, 1100] / [378, 1100]・passThrough）",
+   "layoutCount": 1,
+   "subject": "VIEW: front. SUBJECT: A big double gate of dark timber with round iron studs, about 1.85 characters tall and 2 characters wide, under its own small terracotta tile roof, standing alone like the gate of an old Balkan courtyard; both gate leaves stand wide open, swung back against the posts, so the way through is clear. A lantern on each gate post; snow on the roof. Nothing behind the gate.",
+   "specificChecks": "扉が開いていて口の幅が柱のあいだ（96 単位）を空ける／柱の根もとが絵の下端で水平",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "signpost-flags（旗の道しるべ。国旗を描かない決まり）"
+   ],
+   "estWebpBytes": 37094,
+   "note": "",
+   "drawStep": 4
+  },
+  {
+   "key": "adventure-signpost",
+   "manifestKeys": [
+    "adventure-signpost"
+   ],
+   "ja": "冒険の入口のわきの道しるべ。長さの違う3枚の矢（おつかいの3つの長さ）",
+   "group": "play",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 72,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    576
+   ],
+   "bakePx": "394×653",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/adventure-signpost.webp",
+   "usedBy": "play.errand（門の東の柱 [378, 1100] の北東、およそ (410, 1066)。浜の道 beach-lane の歩ける幅から 24 単位外。interaction.md 6.5 で decor に入れる）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A wooden signpost about 1.2 characters tall with three arrow boards of clearly different lengths (short, medium, long), all pointing to the left, with no writing or symbols; snow on the tops of the arrows and a small red ribbon on the post.",
+   "specificChecks": "矢の長さが3段にはっきり違う／字・記号が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 14407,
+   "note": "layout.json に座標の欄は無い。足元はおよそ (410, 1066)（門の東の柱 (378, 1100) の北東。浜の道の歩ける幅から 24 単位外・かまどの広場の外）。並びの担当が decor に入れる（interaction.md 6.5）",
+   "drawStep": 4
+  },
+  {
+   "key": "errand-birdhouse",
+   "manifestKeys": [
+    "errand-birdhouse"
+   ],
+   "ja": "おつかいの小鳥の家（柱の上の復興期の小さな家と3つの籠）",
+   "group": "play",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 44,
+    "h": 122,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    244,
+    678
+   ],
+   "bakePx": "312×760",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/facility/errand-birdhouse.webp",
+   "usedBy": "play.errand（errand-birdhouse）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A tiny Bulgarian Revival style birdhouse on top of a tall wooden post, about 2 characters tall in total, with a red terracotta tile roof, white walls, a round entrance hole, a snow cap and a few warm bulbs. Three small woven baskets hang from the post at three heights (small, medium, large). No bird.",
+   "specificChecks": "鳥が描かれていない（小鳥は errand-bird の絵）／籠が3つ・大きさが3段",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "errand-post"
+   ],
+   "estWebpBytes": 11618,
+   "note": "",
+   "drawStep": 4
+  },
+  {
+   "key": "wardrobe-house",
+   "manifestKeys": [
+    "wardrobe-house"
+   ],
+   "ja": "着せ替えの家。クリスマスの小屋の仲間（赤い板葺きの切妻）で、正面の大きな姿見と服の掛かった窓・破風のリボン（decisions2 1-7）",
+   "group": "play",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 110,
+    "h": 115,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    611,
+    639
+   ],
+   "bakePx": "711×717",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/facility/wardrobe-house.webp",
+   "usedBy": "着せ替えの家（置き場は WP-A が layout.json の空き地から選ぶ。街の外れで広場から歩いて 5 秒以内。decisions2 1-7）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small wooden Christmas-market chalet that is a dressing-up house, about 1.9 characters tall and about as wide as tall, with walls of warm honey-coloured wooden planks and a steep gable roof of wooden shingles painted festive red (#D2433C): a rounded snow cap along the ridge and the eaves but most of the red shingles still showing, warm bulbs along the roof edge. A wooden door in the middle of the front with a fir wreath. SIGNATURE: to the left of the door stands a big full-length oval standing mirror in a carved brass frame on little feet, almost as tall as the door, its glass a soft sky-blue sheen with one white glint and nothing reflected in it; to the right of the door a large shop window glowing warm amber shows a clothes rail hung with colourful winter clothes (a red coat, a green knitted scarf, a blue knitted hat with a pompom, a striped jumper). A big red ribbon bow on the peak of the gable. No mannequins, no faces, no writing on anything.",
+   "specificChecks": "姿見と服の掛かった窓が 40px で見える／姿見に人・顔が映っていない／服に字・顔が無い（マネキンも無い）／あやとグッズの小屋（緑白の縞の日よけ）・劇場の庭の小屋（こげ茶の屋根）と形と屋根の色で分かれる／屋根の板が半分以上見える",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "メニューの「持たせる」のタイル（WearSheet の入口。decisions2 1-7 で島の家へ移す）"
+   ],
+   "estWebpBytes": 43000,
+   "note": "2026-12-08 に足した（decisions2 1-7）。クリスマスの小屋の仲間なので、頼み書きで あやとグッズの小屋 を参照に足す",
+   "drawStep": 4
+  },
+  {
+   "key": "bridge-town-wood",
+   "manifestKeys": [
+    "bridge-town-wood"
+   ],
+   "ja": "町の木の橋（初日から渡れる。下の通り ↔ 西岸）",
+   "group": "bridge",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 160,
+    "h": 92,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    889,
+    511
+   ],
+   "bakePx": "1008×585",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F3",
+   "view": "front-long",
+   "file": "/game/bridge/bridge-town-wood.webp",
+   "usedBy": "bridges[town-bridge]（軸 (971, 1200)・渡す [896→1046]・artW 62）",
+   "layoutCount": 1,
+   "subject": "VIEW: front; the bridge runs left to right across the image and we look at its long side from above. SUBJECT: A sturdy wooden plank footbridge about 2.7 characters long: a flat deck of thick planks seen from above (about 1 character deep from front to back), simple wooden railings along the front and back edges with fir garlands, red ribbons and warm bulbs on the posts; below the front edge a short timber trestle face drops a little, as if into water. No water, no banks, no ground. Snow on the railing tops.",
+   "specificChecks": "橋面の奥行き（前後）が絵の中で 62 単位にあたる（描く幅 = artW）／長い辺が水平／水・岸が描かれていない",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "scene.ts の Graphics の板",
+    "bridge（bridge-stone の借り物）"
+   ],
+   "estWebpBytes": 45405,
+   "note": "",
+   "drawStep": 7
+  },
+  {
+   "key": "bridge-mountain-log",
+   "manifestKeys": [
+    "bridge-mountain-log"
+   ],
+   "ja": "山の丸木橋（初日から渡れる。滝つぼのすぐ下）",
+   "group": "bridge",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 62,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    500,
+    344
+   ],
+   "bakePx": "588×410",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F3",
+   "view": "front-long",
+   "file": "/game/bridge/bridge-mountain-log.webp",
+   "usedBy": "bridges[north-footbridge]（軸 (1055, 538)・渡す [1013→1097]・artW 40）",
+   "layoutCount": 1,
+   "subject": "VIEW: front; the bridge runs left to right across the image and we look at its long side from above. SUBJECT: Two big peeled logs lashed side by side with rope as a narrow footbridge about 1.5 characters long, one rope handrail on short wooden stakes along the back edge; snow on the tops of the logs. No water, no banks.",
+   "specificChecks": "丸太の幅（前後）が 40 単位にあたる／長い辺が水平",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 16875,
+   "note": "",
+   "drawStep": 7
+  },
+  {
+   "key": "stone-bridge-built",
+   "manifestKeys": [
+    "stone-bridge:built"
+   ],
+   "ja": "石の橋（川の上。建つと3本目の渡り）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 150,
+    "h": 96,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    750,
+    480
+   ],
+   "bakePx": "858×552",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F3",
+   "view": "front-long",
+   "file": "/game/plot/stone-bridge-built.webp",
+   "usedBy": "plots[id=stone-bridge] / bridges[stone-bridge]（軸 (1010, 880)・渡す [940→1080]・artW 62）",
+   "layoutCount": 1,
+   "subject": "VIEW: front; the bridge runs left to right across the image and we look at its long side from above. SUBJECT: A long, low Ottoman-era stone bridge about 2.5 characters long, of rounded pale grey-beige limestone: an almost flat paved walkway seen from above (about 1 character deep) between low solid stone parapets along the front and back edges; below the front edge the front face shows five identical low semicircular arches in a row, dropping toward the (not shown) water; a small square stone lookout bay juts out from the middle of the front parapet; stone abutments at both ends. Not a humpback bridge. Snow along the parapet tops. No water, no banks.",
+   "specificChecks": "アーチが5つで同じ大きさ（太鼓橋でない）／橋面の奥行きが 62 単位にあたる／見張りの張り出しに宗教の形が無い／いまの砂色の太鼓橋と別物に見える",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "stone-bridge:built（いまの絵）"
+   ],
+   "estWebpBytes": 33153,
+   "note": "layout.json の plots[stone-bridge] は h 55 だが、これは橋面より上（欄干）だけの背。絵の箱は、手前のアーチが橋面の下へ垂れる分を足して 96。足元は F3（手前の縁のまん中 = (1010, 911)）。並びの担当は plots[stone-bridge].h を 96 に、y を橋の軸 880 + artW/2 = 911 にそろえる",
+   "drawStep": 7
+  },
+  {
+   "key": "stone-bridge-plan",
+   "manifestKeys": [
+    "stone-bridge:plan"
+   ],
+   "ja": "石の橋（川の上。建つと3本目の渡り）（建つ前）",
+   "group": "plot-plan",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 160,
+    "h": 110,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    800,
+    550
+   ],
+   "bakePx": "912×626",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F3",
+   "view": "front-long",
+   "file": "/game/plot/stone-bridge-plan.webp",
+   "usedBy": "plots[id=stone-bridge] / bridges[stone-bridge]（軸 (1010, 880)・渡す [940→1080]・artW 62）",
+   "layoutCount": 1,
+   "subject": "VIEW: front; long side, left to right. SUBJECT: A stone bridge just being started, about 2.7 characters wide: at the left and right ends neat piles of cut pale limestone blocks and the first courses of the stone abutments; between them two wooden scaffold piers standing in the (not shown) river with a clear gap between them, two rope lines strung across the gap, and a small wooden crane with a pulley at the left end. It must look unfinished and impossible to walk across. Snow on the stones. No water.",
+   "specificChecks": "まん中に隙間があり、渡れそうに見えない／起重機が 40px で見える",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "stone-bridge:plan（7つ共通の足場 scaffold.webp）"
+   ],
+   "estWebpBytes": 31971,
+   "note": "建った絵と同じ足元（F3）。まん中の隙間は川の幅（66 単位）にそろえる。渡れない間は bridges[stone-bridge] を歩けなくしておく（並びの担当）",
+   "drawStep": 7
+  },
+  {
+   "key": "hill-fortress-built",
+   "manifestKeys": [
+    "hill-fortress:built"
+   ],
+   "ja": "丘の城壁（西岸の岩の丘の上）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 220,
+    "h": 160,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    1100,
+    800
+   ],
+   "bakePx": "1236×888",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/hill-fortress-built.webp",
+   "usedBy": "plots[id=hill-fortress]",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A medieval hilltop fortress, about 2.7 characters tall and wider than tall, of honey-yellow limestone: low crenellated walls enclosing the top of a hill, one square tower and one round tower with terracotta caps, an arched gate with heavy iron-studded wooden doors in the front wall; it stands on a low, flat, irregular rocky ledge only (the hill below is painted separately), with two small fir trees beside the wall. No flags, no banners. Snow on the crenellations and rocks.",
+   "specificChecks": "旗・垂れ幕が無い（いまの絵のピンクの旗）／灰色の西洋の城に見えない（蜂蜜色）／足もとの岩が薄い棚だけで、丘そのものを描いていない",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "hill-fortress:built（いまの絵）"
+   ],
+   "estWebpBytes": 84512,
+   "note": "",
+   "drawStep": 8
+  },
+  {
+   "key": "hill-fortress-plan",
+   "manifestKeys": [
+    "hill-fortress:plan"
+   ],
+   "ja": "丘の城壁（西岸の岩の丘の上）（建つ前）",
+   "group": "plot-plan",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 220,
+    "h": 80,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    1100,
+    400
+   ],
+   "bakePx": "1236×468",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/hill-fortress-plan.webp",
+   "usedBy": "plots[id=hill-fortress]",
+   "layoutCount": 1,
+   "subject": "SUBJECT: The low crumbled remains of honey-yellow limestone walls and the stump of a round tower on a low, flat, irregular rocky ledge (the hill below is painted separately), about 1.3 characters tall and much wider than tall, with neat piles of cut stones and a wooden wheelbarrow; two small fir trees. Snow on the stones.",
+   "specificChecks": "崩れた跡に見える（新しい足場に見えない）",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "hill-fortress:plan（7つ共通の足場 scaffold.webp）"
+   ],
+   "estWebpBytes": 40491,
+   "note": "",
+   "drawStep": 8
+  },
+  {
+   "key": "white-stairs-built",
+   "manifestKeys": [
+    "white-stairs:built"
+   ],
+   "ja": "白い大階段（山の南西の裾の坂）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 160,
+    "h": 110,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    800,
+    550
+   ],
+   "bakePx": "912×626",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/white-stairs-built.webp",
+   "usedBy": "plots[id=white-stairs]",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A low, wide white stepped pyramid mound, about 1.8 characters tall and much wider than tall, a modern landmark simplified into a toy: a broad white staircase climbs straight up the middle of the front slope to a small flat top with a wooden bench; three small box pavilions in coral, yellow and sky blue sit on the slopes. A few warm bulbs along the stair rails; snow on the edges of the steps.",
+   "specificChecks": "白い地（雪）の上で輪郭が消えない（紺と緑の上で、と島に置いて）／色の箱が3つ／40px 白黒で「白い段の山」と言える（名所に似せてよいのは予定地だけ。decisions 6章）",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "white-stairs:built（いまの絵）"
+   ],
+   "estWebpBytes": 43960,
+   "note": "",
+   "drawStep": 8
+  },
+  {
+   "key": "white-stairs-plan",
+   "manifestKeys": [
+    "white-stairs:plan"
+   ],
+   "ja": "白い大階段（山の南西の裾の坂）（建つ前）",
+   "group": "plot-plan",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 160,
+    "h": 60,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    800,
+    300
+   ],
+   "bakePx": "912×363",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/white-stairs-plan.webp",
+   "usedBy": "plots[id=white-stairs]",
+   "layoutCount": 1,
+   "subject": "SUBJECT: The start of a white stone stair on a snowy slope, about 1 character tall and wider than tall: only five white stone steps laid at the foot of a low snowy slope edge, a neat pile of white stone blocks and a small wooden ladder beside it.",
+   "specificChecks": "白い石と雪が混ざって消えない（影の側の青灰が出ている）",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "white-stairs:plan（7つ共通の足場 scaffold.webp）"
+   ],
+   "estWebpBytes": 23173,
+   "note": "",
+   "drawStep": 8
+  },
+  {
+   "key": "mineral-baths-built",
+   "manifestKeys": [
+    "mineral-baths:built"
+   ],
+   "ja": "黄色い湯の館（山のふもとの湯の口のそば）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 190,
+    "h": 150,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    950,
+    750
+   ],
+   "bakePx": "1074×836",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/mineral-baths-built.webp",
+   "usedBy": "plots[id=mineral-baths]",
+   "layoutCount": 1,
+   "subject": "SUBJECT: An early-1900s Balkan bathhouse in a Vienna Secession style with Byzantine touches, about 2.5 characters tall and wider than tall: ochre-yellow walls banded with horizontal stripes of red brick and white stone, a higher central block with a big arched window and a decorative rounded gable, two lower side wings, a frieze of colourful glazed majolica tiles (turquoise, yellow, green) under the eaves, a shallow roof with two small rounded cupolas, and soft steam rising from one side. No mansard roof, no statues, no emblem, no tap in front.",
+   "specificChecks": "黄色い（名前どおり）／マンサードと青い屋根が無い（いまの絵）／丸屋根に十字・頂の飾りが無い／正面に像・紋が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "mineral-baths:built（いまの絵）"
+   ],
+   "estWebpBytes": 69135,
+   "note": "",
+   "drawStep": 8
+  },
+  {
+   "key": "mineral-baths-plan",
+   "manifestKeys": [
+    "mineral-baths:plan"
+   ],
+   "ja": "黄色い湯の館（山のふもとの湯の口のそば）（建つ前）",
+   "group": "plot-plan",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 170,
+    "h": 70,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    850,
+    350
+   ],
+   "bakePx": "966×416",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/mineral-baths-plan.webp",
+   "usedBy": "plots[id=mineral-baths]",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A building site for a bathhouse, about 1.2 characters tall and wider than tall: a low wooden fence around a patch of ground, neat stacks of yellow bricks and of red-and-white striped facing tiles, a wooden wheelbarrow, and a thin wisp of warm steam rising from a crack in the ground inside the fence. Snow on the brick stacks.",
+   "specificChecks": "湯気が1筋だけ（煙・火事に見えない）",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "mineral-baths:plan（7つ共通の足場 scaffold.webp）"
+   ],
+   "estWebpBytes": 28129,
+   "note": "",
+   "drawStep": 8
+  },
+  {
+   "key": "light-bookstore-built",
+   "manifestKeys": [
+    "light-bookstore:built"
+   ],
+   "ja": "光の本屋（旧市街の通り）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 140,
+    "h": 165,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    700,
+    825
+   ],
+   "bakePx": "804×914",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/light-bookstore-built.webp",
+   "usedBy": "plots[id=light-bookstore]",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A Belle Epoque former bank building, about 2.75 characters tall, faced in white stone, three storeys with very tall arched windows, a cornice with a stone balustrade and a glass skylight on the roof that glows. SIGNATURE: through the huge front windows we see a bright white interior with smooth curving white balconies stacked on several levels and rows of colourful book spines; the whole building glows with warm light. Snow on the cornice and the skylight frame. No mansard roof, no awning.",
+   "specificChecks": "窓の中の白い曲がった回廊と本の色が 40px で「光る箱」に見える／マンサード・緑の日よけが無い（いまの絵）／背表紙に字が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "light-bookstore:built（いまの絵）"
+   ],
+   "estWebpBytes": 56583,
+   "note": "",
+   "drawStep": 8
+  },
+  {
+   "key": "light-bookstore-plan",
+   "manifestKeys": [
+    "light-bookstore:plan"
+   ],
+   "ja": "光の本屋（旧市街の通り）（建つ前）",
+   "group": "plot-plan",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 140,
+    "h": 150,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    700,
+    750
+   ],
+   "bakePx": "804×836",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/light-bookstore-plan.webp",
+   "usedBy": "plots[id=light-bookstore]",
+   "layoutCount": 1,
+   "subject": "SUBJECT: An old white stone Belle Epoque bank building, about 2.5 characters tall, closed and asleep: its tall arched windows boarded up with planks and closed wooden shutters, the skylight dark, wooden crates of books stacked by the door. No glow from inside (this subject overrides the glowing-windows rule). Snow on the cornice.",
+   "specificChecks": "窓が光っていない（建った絵と並べて差が分かる）／板に字が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "light-bookstore:plan（7つ共通の足場 scaffold.webp）"
+   ],
+   "estWebpBytes": 47050,
+   "note": "",
+   "drawStep": 8
+  },
+  {
+   "key": "ferris-wheel-built",
+   "manifestKeys": [
+    "ferris-wheel:built"
+   ],
+   "ja": "観覧車（水辺の公園）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 150,
+    "h": 205,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    750,
+    1025
+   ],
+   "bakePx": "858×1124",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/ferris-wheel-built.webp",
+   "usedBy": "plots[id=ferris-wheel]",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A cheerful Christmas-market ferris wheel, about 3.4 characters tall, with a white-and-gold frame lined with warm bulbs and eight small gondolas in red, green and gold, on a sturdy white base with a small round ticket kiosk (no text) at its foot. Snow on the gondola roofs. No market chalets and no Christmas tree.",
+   "specificChecks": "スポークの透き間に白いふち・ゴミが無い（紺の上で4倍）／足もとに小屋が無い（グッズの小屋と取り違えない）／国民の館が描かれていない",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "ferris-wheel:built（いまの絵）"
+   ],
+   "estWebpBytes": 47255,
+   "note": "",
+   "drawStep": 8
+  },
+  {
+   "key": "ferris-wheel-plan",
+   "manifestKeys": [
+    "ferris-wheel:plan"
+   ],
+   "ja": "観覧車（水辺の公園）（建つ前）",
+   "group": "plot-plan",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 150,
+    "h": 140,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    750,
+    700
+   ],
+   "bakePx": "858×783",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/ferris-wheel-plan.webp",
+   "usedBy": "plots[id=ferris-wheel]",
+   "layoutCount": 1,
+   "subject": "SUBJECT: Half of a ferris-wheel frame being assembled, about 2.3 characters tall: the white base and the lower half of the white-and-gold ring standing up, three gondolas resting on the ground beside it, wooden crates and coils of bulb strings around it; snow on the crates.",
+   "specificChecks": "輪が半分で止まって見える（組み立て中）",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "ferris-wheel:plan（7つ共通の足場 scaffold.webp）"
+   ],
+   "estWebpBytes": 32918,
+   "note": "",
+   "drawStep": 8
+  },
+  {
+   "key": "column-theatre-built",
+   "manifestKeys": [
+    "column-theatre:built"
+   ],
+   "ja": "柱の劇場（劇場の庭に面する。いちばん大きい）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 220,
+    "h": 200,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2123,
+   "pxPerUnit": 4.71,
+   "objectPx": [
+    1036,
+    942
+   ],
+   "bakePx": "1167×1037",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": false,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/column-theatre-built.webp",
+   "usedBy": "plots[id=column-theatre]",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A grand neoclassical theatre, the grandest building of the island, about 3.3 characters tall and wider than tall: deep red walls with white trims, a portico of six white columns carrying a triangular white pediment decorated only with soft abstract relief swirls (no figures), a broad flight of steps, and two short towers at the back corners topped with golden lantern finials instead of statues. Snow on the pediment, the cornices and the steps. No garden, no fountain and no chalets in front.",
+   "specificChecks": "柱が6本／破風と塔に像が無い／庭・噴水・小屋が絵に無い（庭は decor で建つ前から立てる）／レシピ屋の赤と並べて形で分かれる",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "column-theatre:built（いまの絵）"
+   ],
+   "estWebpBytes": 101655,
+   "note": "220×200 単位を 5 px/単位で焼くと 1100×1000 px になり、ChatGPT の 1536×1024 の 92% に入らない。描けた大きさで焼くと 4.7 px/単位。島で撮ってぼやけて見えたら、左右2枚に分けて描いて継ぐ",
+   "drawStep": 8
+  },
+  {
+   "key": "column-theatre-plan",
+   "manifestKeys": [
+    "column-theatre:plan"
+   ],
+   "ja": "柱の劇場（劇場の庭に面する。いちばん大きい）（建つ前）",
+   "group": "plot-plan",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 220,
+    "h": 95,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    1100,
+    475
+   ],
+   "bakePx": "1236×547",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/column-theatre-plan.webp",
+   "usedBy": "plots[id=column-theatre]",
+   "layoutCount": 1,
+   "subject": "SUBJECT: The beginning of a grand theatre, about 1.6 characters tall and much wider than tall: a long rectangular white stone foundation inside a low wooden fence, a single white column standing on it, a stack of column drums and a pile of deep red bricks. Snow on the edges of the foundation. No fountain, no garden.",
+   "specificChecks": "柱が1本だけ立つ（建った絵の柱と同じ白）",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "column-theatre:plan（7つ共通の足場 scaffold.webp）"
+   ],
+   "estWebpBytes": 47326,
+   "note": "",
+   "drawStep": 8
+  },
+  {
+   "key": "lot-a",
+   "manifestKeys": [
+    "lot-a"
+   ],
+   "ja": "空き地の型 A（積んだ石と柵）。割り当てた区画に、その場所の絵が届くまで出す",
+   "group": "lot",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 110,
+    "h": 48,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    550,
+    240
+   ],
+   "bakePx": "642×300",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/lot-a.webp",
+   "usedBy": "reservedSites[]（型 A/B/C。割り当てたときだけ出す。reservedRule.drawing）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small snowy building-lot marker, about 0.8 character tall and 2 characters wide: a short wooden fence along the back and one side, a neat pile of rounded stones and a wooden post holding a blank picture board (no writing). Only a thin rim of snow at the foot.",
+   "specificChecks": "板に字・記号が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 12133,
+   "note": "",
+   "drawStep": 9
+  },
+  {
+   "key": "lot-b",
+   "manifestKeys": [
+    "lot-b"
+   ],
+   "ja": "空き地の型 B（杭と縄）",
+   "group": "lot",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 120,
+    "h": 42,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    600,
+    210
+   ],
+   "bakePx": "696×268",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/lot-b.webp",
+   "usedBy": "reservedSites[]（型 A/B/C。割り当てたときだけ出す。reservedRule.drawing）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A staked-out building plot, about 0.7 character tall and 2 characters wide: four wooden stakes with red-and-white tips joined by rope lines that mark out a rectangle, a coil of rope and a wooden mallet beside one stake.",
+   "specificChecks": "縄の四角が 40px で見える／いまの「縄の格子」と同じ絵に見えない（杭の頭の赤白で分ける）",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 11751,
+   "note": "",
+   "drawStep": 9
+  },
+  {
+   "key": "lot-c",
+   "manifestKeys": [
+    "lot-c"
+   ],
+   "ja": "空き地の型 C（板塀と資材）",
+   "group": "lot",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 120,
+    "h": 62,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    600,
+    310
+   ],
+   "bakePx": "696×374",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/lot-c.webp",
+   "usedBy": "reservedSites[]（型 A/B/C。割り当てたときだけ出す。reservedRule.drawing）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A board hoarding of vertical wooden planks with a small closed gate, about 1 character tall and 2 characters wide, with stacks of timber planks and wooden crates peeking above it and a ladder leaning on it; snow on the top edge.",
+   "specificChecks": "板塀に字・貼り紙が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 16399,
+   "note": "",
+   "drawStep": 9
+  },
+  {
+   "key": "lot-r01",
+   "manifestKeys": [
+    "lot-r01"
+   ],
+   "ja": "予定地 R01 の建つ前（型 A。layout.json の before のとおり）",
+   "group": "reserved",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 96,
+    "h": 54,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    480,
+    270
+   ],
+   "bakePx": "566×332",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/lot-r01.webp",
+   "usedBy": "reservedSites[id=R01]（割り当てたときに描く。届くまでは lot-a）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small snowy building-lot scene, about 0.9 character tall: a small wooden rowing boat pulled up beside two mooring stakes and a stack of cut stones, on a thin rim of snowy bank.",
+   "specificChecks": "その場所の地形の言葉（岸・岬・岩棚・林…）が 40px で読める／ほかの空き地と同じ形に見えない",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 11838,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "lot-r02",
+   "manifestKeys": [
+    "lot-r02"
+   ],
+   "ja": "予定地 R02 の建つ前（型 B。layout.json の before のとおり）",
+   "group": "reserved",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 110,
+    "h": 54,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    550,
+    270
+   ],
+   "bakePx": "642×332",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F3",
+   "view": "front-long",
+   "file": "/game/plot/lot-r02.webp",
+   "usedBy": "reservedSites[id=R02]（割り当てたときに描く。届くまでは lot-b）",
+   "layoutCount": 1,
+   "subject": "VIEW: front, long side left to right. SUBJECT: two pairs of wooden stakes at the left and right ends with a rope stretched between them across an empty gap (the river is not shown); about 0.8 character tall.",
+   "specificChecks": "その場所の地形の言葉（岸・岬・岩棚・林…）が 40px で読める／ほかの空き地と同じ形に見えない",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 13428,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "lot-r03",
+   "manifestKeys": [
+    "lot-r03"
+   ],
+   "ja": "予定地 R03 の建つ前（型 A。layout.json の before のとおり）",
+   "group": "reserved",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 110,
+    "h": 54,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    550,
+    270
+   ],
+   "bakePx": "642×332",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/lot-r03.webp",
+   "usedBy": "reservedSites[id=R03]（割り当てたときに描く。届くまでは lot-a）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small snowy building-lot scene, about 0.9 character tall: a low round ring of foundation stones for a future tower, set on a few rounded snow-capped sea rocks.",
+   "specificChecks": "その場所の地形の言葉（岸・岬・岩棚・林…）が 40px で読める／ほかの空き地と同じ形に見えない",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 13428,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "lot-r04",
+   "manifestKeys": [
+    "lot-r04"
+   ],
+   "ja": "予定地 R04 の建つ前（型 C。layout.json の before のとおり）",
+   "group": "reserved",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 100,
+    "h": 54,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    500,
+    270
+   ],
+   "bakePx": "588×332",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/lot-r04.webp",
+   "usedBy": "reservedSites[id=R04]（割り当てたときに描く。届くまでは lot-c）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small snowy building-lot scene, about 0.9 character tall: stacked wooden fish crates, a fishing net drying on two poles and a coil of rope.",
+   "specificChecks": "その場所の地形の言葉（岸・岬・岩棚・林…）が 40px で読める／ほかの空き地と同じ形に見えない",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 12298,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "lot-r05",
+   "manifestKeys": [
+    "lot-r05"
+   ],
+   "ja": "予定地 R05 の建つ前（型 C。layout.json の before のとおり）",
+   "group": "reserved",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 110,
+    "h": 54,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    550,
+    270
+   ],
+   "bakePx": "642×332",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/lot-r05.webp",
+   "usedBy": "reservedSites[id=R05]（割り当てたときに描く。届くまでは lot-c）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small snowy building-lot scene, about 0.9 character tall: a closed wooden shop front with its shutters down and a stack of wooden crates beside it.",
+   "specificChecks": "その場所の地形の言葉（岸・岬・岩棚・林…）が 40px で読める／ほかの空き地と同じ形に見えない",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 13428,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "lot-r06",
+   "manifestKeys": [
+    "lot-r06"
+   ],
+   "ja": "予定地 R06 の建つ前（型 A。layout.json の before のとおり）",
+   "group": "reserved",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 110,
+    "h": 54,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    550,
+    270
+   ],
+   "bakePx": "642×332",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/lot-r06.webp",
+   "usedBy": "reservedSites[id=R06]（割り当てたときに描く。届くまでは lot-a）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small snowy building-lot scene, about 0.9 character tall: a low stone enclosure wall and a pile of stones on a flat rocky ledge.",
+   "specificChecks": "その場所の地形の言葉（岸・岬・岩棚・林…）が 40px で読める／ほかの空き地と同じ形に見えない",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 13428,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "lot-r07",
+   "manifestKeys": [
+    "lot-r07"
+   ],
+   "ja": "予定地 R07 の建つ前（型 B。layout.json の before のとおり）",
+   "group": "reserved",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 120,
+    "h": 54,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    600,
+    270
+   ],
+   "bakePx": "696×332",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/lot-r07.webp",
+   "usedBy": "reservedSites[id=R07]（割り当てたときに描く。届くまでは lot-b）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small snowy building-lot scene, about 0.9 character tall: surveyor's stakes with red-and-white tips and one tall bare pole without any flag, on a flat rocky ledge.",
+   "specificChecks": "その場所の地形の言葉（岸・岬・岩棚・林…）が 40px で読める／ほかの空き地と同じ形に見えない",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 14557,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "lot-r08",
+   "manifestKeys": [
+    "lot-r08"
+   ],
+   "ja": "予定地 R08 の建つ前（型 A。layout.json の before のとおり）",
+   "group": "reserved",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 140,
+    "h": 54,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    700,
+    270
+   ],
+   "bakePx": "804×332",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/lot-r08.webp",
+   "usedBy": "reservedSites[id=R08]（割り当てたときに描く。届くまでは lot-a）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small snowy building-lot scene, about 0.9 character tall: a short wooden fence and a pile of stones on a gentle snowy hilltop edge.",
+   "specificChecks": "その場所の地形の言葉（岸・岬・岩棚・林…）が 40px で読める／ほかの空き地と同じ形に見えない",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 16816,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "lot-r09",
+   "manifestKeys": [
+    "lot-r09"
+   ],
+   "ja": "予定地 R09 の建つ前（型 C。layout.json の before のとおり）",
+   "group": "reserved",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 140,
+    "h": 54,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    700,
+    270
+   ],
+   "bakePx": "804×332",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/lot-r09.webp",
+   "usedBy": "reservedSites[id=R09]（割り当てたときに描く。届くまでは lot-c）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small snowy building-lot scene, about 0.9 character tall: a plank fence and stacked building materials (planks and a few bricks) beside two small birch saplings.",
+   "specificChecks": "その場所の地形の言葉（岸・岬・岩棚・林…）が 40px で読める／ほかの空き地と同じ形に見えない",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 16816,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "lot-r10",
+   "manifestKeys": [
+    "lot-r10"
+   ],
+   "ja": "予定地 R10 の建つ前（型 C。layout.json の before のとおり）",
+   "group": "reserved",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 130,
+    "h": 54,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    650,
+    270
+   ],
+   "bakePx": "750×332",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/lot-r10.webp",
+   "usedBy": "reservedSites[id=R10]（割り当てたときに描く。届くまでは lot-c）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small snowy building-lot scene, about 0.9 character tall: a narrow board hoarding with a slim wooden scaffold behind it, narrow enough to fit between two houses.",
+   "specificChecks": "その場所の地形の言葉（岸・岬・岩棚・林…）が 40px で読める／ほかの空き地と同じ形に見えない",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 15687,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "lot-r11",
+   "manifestKeys": [
+    "lot-r11"
+   ],
+   "ja": "予定地 R11 の建つ前（型 A。layout.json の before のとおり）",
+   "group": "reserved",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 120,
+    "h": 54,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    600,
+    270
+   ],
+   "bakePx": "696×332",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/lot-r11.webp",
+   "usedBy": "reservedSites[id=R11]（割り当てたときに描く。届くまでは lot-a）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small snowy building-lot scene, about 0.9 character tall: a low fence facing a garden and a neat pile of cut stones.",
+   "specificChecks": "その場所の地形の言葉（岸・岬・岩棚・林…）が 40px で読める／ほかの空き地と同じ形に見えない",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 14557,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "lot-r12",
+   "manifestKeys": [
+    "lot-r12"
+   ],
+   "ja": "予定地 R12 の建つ前（型 A。layout.json の before のとおり）",
+   "group": "reserved",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 130,
+    "h": 54,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    650,
+    270
+   ],
+   "bakePx": "750×332",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/lot-r12.webp",
+   "usedBy": "reservedSites[id=R12]（割り当てたときに描く。届くまでは lot-a）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small snowy building-lot scene, about 0.9 character tall: a short fence of driftwood stakes and a pile of driftwood on a thin rim of snowy beach.",
+   "specificChecks": "その場所の地形の言葉（岸・岬・岩棚・林…）が 40px で読める／ほかの空き地と同じ形に見えない",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 15687,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "lot-r13",
+   "manifestKeys": [
+    "lot-r13"
+   ],
+   "ja": "予定地 R13 の建つ前（型 A。layout.json の before のとおり）",
+   "group": "reserved",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 100,
+    "h": 54,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    500,
+    270
+   ],
+   "bakePx": "588×332",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/lot-r13.webp",
+   "usedBy": "reservedSites[id=R13]（割り当てたときに描く。届くまでは lot-a）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small snowy building-lot scene, about 0.9 character tall: a low square foundation of stones for a future lookout, set on two large snow-capped sea rocks (different from the round one).",
+   "specificChecks": "その場所の地形の言葉（岸・岬・岩棚・林…）が 40px で読める／ほかの空き地と同じ形に見えない",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 12298,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "lot-r14",
+   "manifestKeys": [
+    "lot-r14"
+   ],
+   "ja": "予定地 R14 の建つ前（型 C。layout.json の before のとおり）",
+   "group": "reserved",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 110,
+    "h": 54,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    550,
+    270
+   ],
+   "bakePx": "642×332",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/lot-r14.webp",
+   "usedBy": "reservedSites[id=R14]（割り当てたときに描く。届くまでは lot-c）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small snowy building-lot scene, about 0.9 character tall: a low painted board fence at the edge of a garden with a small stack of roof tiles.",
+   "specificChecks": "その場所の地形の言葉（岸・岬・岩棚・林…）が 40px で読める／ほかの空き地と同じ形に見えない",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 13428,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "lot-r15",
+   "manifestKeys": [
+    "lot-r15"
+   ],
+   "ja": "予定地 R15 の建つ前（型 C。layout.json の before のとおり）",
+   "group": "reserved",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 110,
+    "h": 54,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    550,
+    270
+   ],
+   "bakePx": "642×332",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/lot-r15.webp",
+   "usedBy": "reservedSites[id=R15]（割り当てたときに描く。届くまでは lot-c）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small snowy building-lot scene, about 0.9 character tall: a pile of fir logs and a few stumps in a small clearing.",
+   "specificChecks": "その場所の地形の言葉（岸・岬・岩棚・林…）が 40px で読める／ほかの空き地と同じ形に見えない",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 13428,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "xmas-tree-plaza",
+   "manifestKeys": [
+    "xmas-tree-plaza"
+   ],
+   "ja": "広場のまん中の大きなクリスマスツリー（金の大きな玉・星・包み）",
+   "group": "tree",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 92,
+    "h": 200,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TREE",
+   "k": 0.15,
+   "kEffective": 0.15,
+   "pxPerUnit": 6.67,
+   "objectPx": [
+    613,
+    1333
+   ],
+   "bakePx": "710×1448",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F2",
+   "view": "front",
+   "file": "/game/prop/xmas-tree-plaza.webp",
+   "usedBy": "tree (1430, 928)・decorZones[town-square].items.xmas-tree-plaza",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A very large decorated fir tree for a town square, about 3.3 characters tall and less than half as wide as tall: soft snow caps on its tiers with plenty of dark green showing, strings of warm bulbs, a few big shiny golden baubles, red bows and a golden star on top; a few wrapped presents in red, gold and white and a little snow at its foot.",
+   "specificChecks": "星が頂にある（寄りで星が画面に入るかを見る絵）／雪で緑が半分以下にならない／包みに字・模様の文字が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "fountain（表紙の島の噴水の借り物）"
+   ],
+   "estWebpBytes": 64769,
+   "note": "",
+   "drawStep": 6
+  },
+  {
+   "key": "tree-fir-snow",
+   "manifestKeys": [
+    "tree-fir-snow"
+   ],
+   "ja": "雪をかぶった樅",
+   "group": "tree",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 70,
+    "h": 110,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TREE",
+   "k": 0.15,
+   "kEffective": 0.15,
+   "pxPerUnit": 6.67,
+   "objectPx": [
+    467,
+    733
+   ],
+   "bakePx": "552×818",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F2",
+   "view": "front",
+   "file": "/game/prop/tree-fir-snow.webp",
+   "usedBy": "decorZones[*].items.tree-fir-snow",
+   "layoutCount": 59,
+   "subject": "SUBJECT: A rounded stylised fir tree about 1.8 characters tall, soft snow caps on its tiers with plenty of dark green showing, a short brown trunk.",
+   "specificChecks": "枝の透き間に白いふち・ゴミが無い（紺の上で4倍）／幹の根もとが絵の下端のまん中",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "tree-olive",
+    "tree-plum"
+   ],
+   "estWebpBytes": 25286,
+   "note": "",
+   "drawStep": 6
+  },
+  {
+   "key": "tree-fir-lights",
+   "manifestKeys": [
+    "tree-fir-lights"
+   ],
+   "ja": "電球を巻いた樅（樅と同じ会話で続けて描く）",
+   "group": "tree",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 70,
+    "h": 110,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TREE",
+   "k": 0.15,
+   "kEffective": 0.15,
+   "pxPerUnit": 6.67,
+   "objectPx": [
+    467,
+    733
+   ],
+   "bakePx": "552×818",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F2",
+   "view": "front",
+   "file": "/game/prop/tree-fir-lights.webp",
+   "usedBy": "decorZones[*].items.tree-fir-lights",
+   "layoutCount": 6,
+   "subject": "SUBJECT: The same fir tree as the previous image, about 1.8 characters tall, now wrapped with a spiral string of warm bulbs; match its shape and snow exactly.",
+   "specificChecks": "枝の透き間に白いふち・ゴミが無い（紺の上で4倍）／幹の根もとが絵の下端のまん中",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 25286,
+   "note": "",
+   "drawStep": 6
+  },
+  {
+   "key": "tree-birch-snow",
+   "manifestKeys": [
+    "tree-birch-snow"
+   ],
+   "ja": "白樺（東の丘・公園・林）",
+   "group": "tree",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 56,
+    "h": 120,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TREE",
+   "k": 0.15,
+   "kEffective": 0.15,
+   "pxPerUnit": 6.67,
+   "objectPx": [
+    373,
+    800
+   ],
+   "bakePx": "451×888",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F2",
+   "view": "front",
+   "file": "/game/prop/tree-birch-snow.webp",
+   "usedBy": "decorZones[*].items.tree-birch-snow",
+   "layoutCount": 23,
+   "subject": "SUBJECT: A slender white birch tree about 2 characters tall, white bark with soft dark markings, bare fine twigs with a few last golden leaves and a little snow on the branches.",
+   "specificChecks": "枝の透き間に白いふち・ゴミが無い（紺の上で4倍）／幹の根もとが絵の下端のまん中",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 22427,
+   "note": "",
+   "drawStep": 6
+  },
+  {
+   "key": "tree-poplar-winter",
+   "manifestKeys": [
+    "tree-poplar-winter"
+   ],
+   "ja": "葉の落ちたポプラ（川べりの列）",
+   "group": "tree",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 150,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TREE",
+   "k": 0.15,
+   "kEffective": 0.15,
+   "pxPerUnit": 6.67,
+   "objectPx": [
+    267,
+    1000
+   ],
+   "bakePx": "336×1098",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F2",
+   "view": "front",
+   "file": "/game/prop/tree-poplar-winter.webp",
+   "usedBy": "decorZones[*].items.tree-poplar-winter",
+   "layoutCount": 12,
+   "subject": "SUBJECT: A tall slender columnar poplar tree about 2.5 characters tall, bare twigs in warm grey-brown with a few last golden leaves near the top, a little snow at its base.",
+   "specificChecks": "枝の透き間に白いふち・ゴミが無い（紺の上で4倍）／幹の根もとが絵の下端のまん中",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "tree-poplar"
+   ],
+   "estWebpBytes": 20659,
+   "note": "",
+   "drawStep": 6
+  },
+  {
+   "key": "tree-linden-lights",
+   "manifestKeys": [
+    "tree-linden-lights"
+   ],
+   "ja": "電球を巻いた菩提樹（旧市街の通りの並木）",
+   "group": "tree",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 120,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TREE",
+   "k": 0.15,
+   "kEffective": 0.15,
+   "pxPerUnit": 6.67,
+   "objectPx": [
+    600,
+    800
+   ],
+   "bakePx": "696×888",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F2",
+   "view": "front",
+   "file": "/game/prop/tree-linden-lights.webp",
+   "usedBy": "decorZones[*].items.tree-linden-lights",
+   "layoutCount": 6,
+   "subject": "SUBJECT: A bare round-crowned linden tree about 2 characters tall whose branches are wrapped in warm-white fairy lights, a little snow on the boughs.",
+   "specificChecks": "枝の透き間に白いふち・ゴミが無い（紺の上で4倍）／幹の根もとが絵の下端のまん中",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 34610,
+   "note": "",
+   "drawStep": 6
+  },
+  {
+   "key": "tree-walnut-bare",
+   "manifestKeys": [
+    "tree-walnut-bare"
+   ],
+   "ja": "葉の落ちた胡桃の大木",
+   "group": "tree",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 120,
+    "h": 130,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TREE",
+   "k": 0.15,
+   "kEffective": 0.15,
+   "pxPerUnit": 6.67,
+   "objectPx": [
+    800,
+    867
+   ],
+   "bakePx": "912×958",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F2",
+   "view": "front",
+   "file": "/game/prop/tree-walnut-bare.webp",
+   "usedBy": "decorZones[*].items.tree-walnut-bare",
+   "layoutCount": 7,
+   "subject": "SUBJECT: A broad bare walnut tree about 2.2 characters tall with a thick trunk and wide spreading branches, a little snow on the boughs.",
+   "specificChecks": "枝の透き間に白いふち・ゴミが無い（紺の上で4倍）／幹の根もとが絵の下端のまん中",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 48926,
+   "note": "",
+   "drawStep": 6
+  },
+  {
+   "key": "bush-rosehip",
+   "manifestKeys": [
+    "bush-rosehip"
+   ],
+   "ja": "雪の上の野ばら（赤い実）",
+   "group": "nature",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 44,
+    "h": 26,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    352,
+    208
+   ],
+   "bakePx": "428×266",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/bush-rosehip.webp",
+   "usedBy": "decorZones[*].items.bush-rosehip",
+   "layoutCount": 19,
+   "subject": "SUBJECT: A low rounded wild-rose bush about 0.45 character tall with bright red rose hips and a dusting of snow.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12"
+   ],
+   "replaces": [
+    "bush-a",
+    "bush-b"
+   ],
+   "estWebpBytes": 9563,
+   "note": "",
+   "drawStep": 9
+  },
+  {
+   "key": "bush-box-snow",
+   "manifestKeys": [
+    "bush-box-snow"
+   ],
+   "ja": "雪をかぶった丸いツゲ",
+   "group": "nature",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 36,
+    "h": 30,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    288,
+    240
+   ],
+   "bakePx": "359×300",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/bush-box-snow.webp",
+   "usedBy": "decorZones[*].items.bush-box-snow",
+   "layoutCount": 10,
+   "subject": "SUBJECT: A round clipped boxwood shrub about 0.5 character tall under a soft snow cap, deep green still showing on the lower half.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 9046,
+   "note": "",
+   "drawStep": 9
+  },
+  {
+   "key": "flower-hellebore",
+   "manifestKeys": [
+    "flower-hellebore"
+   ],
+   "ja": "冬に咲く花（クリスマスローズ）",
+   "group": "nature",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 24,
+    "h": 14,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    192,
+    112
+   ],
+   "bakePx": "255×166",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/flower-hellebore.webp",
+   "usedBy": "decorZones[*].items.flower-hellebore",
+   "layoutCount": 8,
+   "subject": "SUBJECT: A small clump of winter-flowering hellebores about 0.25 character tall, white and pale pink flowers with dark green leaves, poking through a little snow.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12"
+   ],
+   "replaces": [
+    "flower-a〜d"
+   ],
+   "estWebpBytes": 3555,
+   "note": "",
+   "drawStep": 9
+  },
+  {
+   "key": "rock-snow-a",
+   "manifestKeys": [
+    "rock-snow-a"
+   ],
+   "ja": "雪の帽子の大きい丸い岩",
+   "group": "nature",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 44,
+    "h": 30,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    352,
+    240
+   ],
+   "bakePx": "428×300",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/rock-snow-a.webp",
+   "usedBy": "decorZones[*].items.rock-snow-a/b",
+   "layoutCount": "48（a と b で）",
+   "subject": "SUBJECT: A large rounded grey rock about 0.5 character tall with a soft snow cap.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12"
+   ],
+   "replaces": [
+    "rock-a"
+   ],
+   "estWebpBytes": 10785,
+   "note": "",
+   "drawStep": 9
+  },
+  {
+   "key": "rock-snow-b",
+   "manifestKeys": [
+    "rock-snow-b"
+   ],
+   "ja": "雪の帽子の小さい岩（大きい岩と同じ会話で）",
+   "group": "nature",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 22,
+    "h": 14,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    176,
+    112
+   ],
+   "bakePx": "238×166",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/rock-snow-b.webp",
+   "usedBy": "decorZones[*].items.rock-snow-a/b",
+   "layoutCount": "48（a と b で）",
+   "subject": "SUBJECT: A small rounded grey rock about 0.25 character tall with a soft snow cap, matching the previous rock.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12"
+   ],
+   "replaces": [
+    "rock-b"
+   ],
+   "estWebpBytes": 3318,
+   "note": "",
+   "drawStep": 9
+  },
+  {
+   "key": "lamp-gas-snow",
+   "manifestKeys": [
+    "lamp-gas-snow"
+   ],
+   "ja": "鋳鉄のガス灯（雪の帽子・リース）",
+   "group": "prop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 26,
+    "h": 76,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    208,
+    608
+   ],
+   "bakePx": "273×686",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/lamp-gas-snow.webp",
+   "usedBy": "decorZones[*].items.lamp-gas-snow",
+   "layoutCount": 23,
+   "subject": "SUBJECT: A black cast-iron gas street lamp about 1.3 characters tall with a warm glowing lantern, a fir wreath with a red ribbon on the post and a snow cap on the lantern.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "lamp"
+   ],
+   "estWebpBytes": 13109,
+   "note": "",
+   "drawStep": 9
+  },
+  {
+   "key": "bench-snow",
+   "manifestKeys": [
+    "bench-snow"
+   ],
+   "ja": "雪の積もったベンチ（キリムの座布団）",
+   "group": "prop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 56,
+    "h": 34,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    448,
+    272
+   ],
+   "bakePx": "532×334",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/bench-snow.webp",
+   "usedBy": "decorZones[*].items.bench-snow",
+   "layoutCount": 10,
+   "subject": "SUBJECT: A wooden park bench with cast-iron legs, about 0.6 character tall, seen from the front, a thin layer of snow on the seat and one small folded kilim cushion at one end.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "bench"
+   ],
+   "estWebpBytes": 12438,
+   "note": "",
+   "drawStep": 9
+  },
+  {
+   "key": "planter-fir",
+   "manifestKeys": [
+    "planter-fir"
+   ],
+   "ja": "窓台の樅の箱",
+   "group": "prop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 18,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    144
+   ],
+   "bakePx": "394×199",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/planter-fir.webp",
+   "usedBy": "decorZones[*].items.planter-fir",
+   "layoutCount": 12,
+   "subject": "SUBJECT: A wooden window planter box about 0.3 character tall filled with fir sprigs, red berries and pine cones.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "flower-box"
+   ],
+   "estWebpBytes": 5488,
+   "note": "",
+   "drawStep": 9
+  },
+  {
+   "key": "string-lights-warm",
+   "manifestKeys": [
+    "string-lights-warm"
+   ],
+   "ja": "電球の綱（2本の柱のあいだ。東西にだけ張る）",
+   "group": "prop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 60,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    720,
+    480
+   ],
+   "bakePx": "826×552",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F4",
+   "view": "front-long",
+   "file": "/game/prop/string-lights-warm.webp",
+   "usedBy": "decorZones[*].items.string-lights-warm",
+   "layoutCount": 8,
+   "subject": "VIEW: front, the string runs left to right. SUBJECT: A string of warm-white bulbs hanging in a gentle curve between two wooden posts with snow caps, about 1 character tall and 1.5 characters wide.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "string-lights"
+   ],
+   "estWebpBytes": 31916,
+   "note": "",
+   "drawStep": 9
+  },
+  {
+   "key": "pot-fir",
+   "manifestKeys": [
+    "pot-fir"
+   ],
+   "ja": "戸口の樅の鉢（赤いリボン）",
+   "group": "prop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 18,
+    "h": 26,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    144,
+    208
+   ],
+   "bakePx": "204×266",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/pot-fir.webp",
+   "usedBy": "decorZones[*].items.pot-fir",
+   "layoutCount": 4,
+   "subject": "SUBJECT: A small terracotta pot about 0.45 character tall with a little fir tree and a red ribbon.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "pot-plant"
+   ],
+   "estWebpBytes": 3798,
+   "note": "",
+   "drawStep": 9
+  },
+  {
+   "key": "cheshma",
+   "manifestKeys": [
+    "cheshma"
+   ],
+   "ja": "チェシュマ（石の水飲み場。広場の角）",
+   "group": "prop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 44,
+    "h": 52,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    352,
+    416
+   ],
+   "bakePx": "428×485",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/cheshma.webp",
+   "usedBy": "decorZones[*].items.cheshma",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A Balkan stone drinking fountain about 0.9 character tall: a rounded stone wall slab with a small arched top, one brass spout with a thin stream of water into a stone basin below, two small icicles and snow on top.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 14530,
+   "note": "",
+   "drawStep": 9
+  },
+  {
+   "key": "hotwine-barrel",
+   "manifestKeys": [
+    "hotwine-barrel"
+   ],
+   "ja": "樽の温かい飲みものの屋台（湯気。酒の瓶なし）",
+   "group": "prop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 52,
+    "h": 44,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    416,
+    352
+   ],
+   "bakePx": "497×418",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/hotwine-barrel.webp",
+   "usedBy": "decorZones[*].items.hotwine-barrel",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A large wooden barrel lying on its side turned into a warm-drink stall, about 0.75 character tall, with a copper tap, steam rising, wooden cups on top and a fir garland. No bottles, no writing.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 14542,
+   "note": "",
+   "drawStep": 9
+  },
+  {
+   "key": "firewood-stack",
+   "manifestKeys": [
+    "firewood-stack"
+   ],
+   "ja": "薪の山（雪の帽子）",
+   "group": "prop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 26,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    208
+   ],
+   "bakePx": "394×266",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/firewood-stack.webp",
+   "usedBy": "decorZones[*].items.firewood-stack",
+   "layoutCount": 8,
+   "subject": "SUBJECT: A neat stack of split firewood about 0.45 character tall under a soft snow cap.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 7336,
+   "note": "",
+   "drawStep": 9
+  },
+  {
+   "key": "kilim-rail",
+   "manifestKeys": [
+    "kilim-rail"
+   ],
+   "ja": "柵に掛けたキリム（市場・中庭）",
+   "group": "prop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 60,
+    "h": 34,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    480,
+    272
+   ],
+   "bakePx": "566×334",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/kilim-rail.webp",
+   "usedBy": "decorZones[*].items.kilim-rail",
+   "layoutCount": 3,
+   "subject": "SUBJECT: A short wooden fence about 0.6 character tall with a woven kilim rug hanging over it in red, black, yellow, blue and green geometric patterns with a tree-of-life motif.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 13233,
+   "note": "",
+   "drawStep": 9
+  },
+  {
+   "key": "pepper-rack",
+   "manifestKeys": [
+    "pepper-rack"
+   ],
+   "ja": "赤ピーマンとニンニクの綱の棚（市場）",
+   "group": "prop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 48,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    384
+   ],
+   "bakePx": "394×451",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/pepper-rack.webp",
+   "usedBy": "decorZones[*].items.pepper-rack",
+   "layoutCount": 2,
+   "subject": "SUBJECT: A small wooden rack about 0.8 character tall hung with strings of red peppers and white garlic bulbs.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 12438,
+   "note": "",
+   "drawStep": 9
+  },
+  {
+   "key": "snowman",
+   "manifestKeys": [
+    "snowman"
+   ],
+   "ja": "雪だるま（毛糸の帽子と赤白の縞のマフラー）",
+   "group": "prop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 32,
+    "h": 44,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    256,
+    352
+   ],
+   "bakePx": "324×418",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/snowman.webp",
+   "usedBy": "decorZones[*].items.snowman",
+   "layoutCount": 2,
+   "subject": "SUBJECT: A round snowman about 0.75 character tall with a knitted red hat, a red-and-white striped scarf, two pebble eyes and a small carrot nose (this subject allows the snowman's simple face).",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 9480,
+   "note": "",
+   "drawStep": 9
+  },
+  {
+   "key": "boat-snow",
+   "manifestKeys": [
+    "boat-snow"
+   ],
+   "ja": "雪の岸の小舟（桟橋・川べり・浜）",
+   "group": "prop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 70,
+    "h": 20,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    560,
+    160
+   ],
+   "bakePx": "653×216",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front-long",
+   "file": "/game/prop/boat-snow.webp",
+   "usedBy": "decorZones[*].items.boat-snow",
+   "layoutCount": 5,
+   "subject": "SUBJECT: A small wooden rowing boat about 0.35 character tall pulled up on a thin rim of snowy bank, seen from the side so its long side runs left to right.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "river-edge（意味の無い水路）"
+   ],
+   "estWebpBytes": 9873,
+   "note": "",
+   "drawStep": 9
+  },
+  {
+   "key": "xmas-chalet-small",
+   "manifestKeys": [
+    "xmas-chalet-small"
+   ],
+   "ja": "劇場の庭のクリスマスの小屋（あやとグッズの小屋と分ける: 日よけなし・こげ茶の屋根）",
+   "group": "prop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 64,
+    "h": 70,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    512,
+    560
+   ],
+   "bakePx": "601×636",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/xmas-chalet-small.webp",
+   "usedBy": "decorZones[*].items.xmas-chalet-small",
+   "layoutCount": 2,
+   "subject": "SUBJECT: A small wooden Christmas-market chalet about 1.2 characters tall with a dark brown shingle roof under a rounded snow cap along the ridge, its front counter closed by red wooden shutters folded up, warm bulbs along the roof edge and a red bow; no striped awning, no goods on display.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 26756,
+   "note": "",
+   "drawStep": 9
+  },
+  {
+   "key": "garden-fountain",
+   "manifestKeys": [
+    "garden-fountain"
+   ],
+   "ja": "劇場の庭の噴水（建つ前も建ったあとも同じ場所。layout の theatreGarden.fountain）",
+   "group": "prop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 70,
+    "h": 40,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    560,
+    320
+   ],
+   "bakePx": "653×384",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/garden-fountain.webp",
+   "usedBy": "terrain.plazas.theatreGarden.fountain (1140, 1530)",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A round stone garden fountain basin about 0.7 character tall with a small central column, the water frozen at the rim with a thin trickle still flowing, snow on the rim and a fir garland around the edge.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 17552,
+   "note": "layout.json の terrain.plazas.theatreGarden.fountain (1140, 1530) に置く。庭の中心 (1140, 1486) の南で、劇場の庭の小道の歩ける幅から 30 単位外（柱の劇場の絵から庭と噴水を抜いたため）",
+   "drawStep": 9
+  },
+  {
+   "key": "spring-tap",
+   "manifestKeys": [
+    "spring-tap"
+   ],
+   "ja": "湯の口の公共の蛇口（ソフィアの温泉の蛇口。layout の hotSpring に置く）",
+   "group": "prop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 70,
+    "h": 40,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    560,
+    320
+   ],
+   "bakePx": "653×384",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/spring-tap.webp",
+   "usedBy": "terrain.hotSpring.tap (1838, 552)",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A low wall of rounded grey stone about 0.7 character tall with three brass taps pouring warm mineral water into a long stone trough, soft steam rising, a little snow on top.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 17552,
+   "note": "layout.json の terrain.hotSpring.tap (1838, 552) に置く。湯だまり (1838, 588) の北の縁で、湯の小道から 60 単位以上離れる（黄色い湯の館の絵から蛇口を抜いたため）",
+   "drawStep": 9
+  },
+  {
+   "key": "chestnut-cart",
+   "manifestKeys": [
+    "chestnut-cart"
+   ],
+   "ja": "焼き栗の手押し車",
+   "group": "prop",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 50,
+    "h": 40,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    400,
+    320
+   ],
+   "bakePx": "480×384",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/chestnut-cart.webp",
+   "usedBy": "decorZones[*].items.chestnut-cart",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small wooden hand cart about 0.7 character tall with a charcoal brazier roasting chestnuts, paper cones and a soft glow from the coals.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 12902,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "sled",
+   "manifestKeys": [
+    "sled"
+   ],
+   "ja": "木のそり（赤い縁）",
+   "group": "prop",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 36,
+    "h": 14,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    288,
+    112
+   ],
+   "bakePx": "359×166",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/sled.webp",
+   "usedBy": "decorZones[*].items.sled",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small wooden sled about 0.25 character tall with red runners.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 4171,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "beehive-snow",
+   "manifestKeys": [
+    "beehive-snow"
+   ],
+   "ja": "雪の帽子の巣箱（蜂蜜の屋台の後ろ）",
+   "group": "prop",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 24,
+    "h": 30,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    192,
+    240
+   ],
+   "bakePx": "255×300",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/beehive-snow.webp",
+   "usedBy": "decorZones[*].items.beehive-snow",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A wooden beehive box about 0.5 character tall with a snow cap.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 5355,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "pottery-stack",
+   "manifestKeys": [
+    "pottery-stack"
+   ],
+   "ja": "流れる釉の器の山",
+   "group": "prop",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 30,
+    "h": 26,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    240,
+    208
+   ],
+   "bakePx": "307×266",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/pottery-stack.webp",
+   "usedBy": "decorZones[*].items.pottery-stack",
+   "layoutCount": 2,
+   "subject": "SUBJECT: A stack of earthenware plates, pots and mugs about 0.45 character tall with flowing drip glaze in brown, green and cream.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 5716,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "badnjak-bundle",
+   "manifestKeys": [
+    "badnjak-bundle"
+   ],
+   "ja": "バドニャク（茶色い葉の樫の枝の束）",
+   "group": "prop",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 20,
+    "h": 40,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    160,
+    320
+   ],
+   "bakePx": "221×384",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/badnjak-bundle.webp",
+   "usedBy": "decorZones[*].items.badnjak-bundle",
+   "layoutCount": 3,
+   "subject": "SUBJECT: A bundle of young oak branches about 0.7 character tall with dry brown leaves, tied with a red ribbon and leaning upright.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 5940,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "pond-ice",
+   "manifestKeys": [
+    "pond-ice"
+   ],
+   "ja": "スケートの池の氷（滑った跡・低い木の柵）。いまは ground.ts の氷の楕円で足りる",
+   "group": "flat",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 156,
+    "h": 76,
+    "note": "flat は (幅, 奥行き)"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    867,
+    422
+   ],
+   "bakePx": "984×491",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F5",
+   "view": "flat",
+   "file": "/game/prop/pond-ice.webp",
+   "usedBy": "terrain.pond（skating-pond）",
+   "layoutCount": 1,
+   "subject": "VIEW: straight top-down, flat on the ground, no height except a low rail. SUBJECT: A flat oval frozen pond used as a skating rink, pale blue ice with white skate marks, a low wooden rail along the back edge and snow banked around it.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 33820,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "paving-yellow-1",
+   "manifestKeys": [
+    "paving-yellow-1"
+   ],
+   "ja": "黄土の石畳のかけら（道の口の飾り）",
+   "group": "flat",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 100,
+    "h": 50,
+    "note": "flat は (幅, 奥行き)"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    556,
+    278
+   ],
+   "bakePx": "648×340",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F5",
+   "view": "flat",
+   "file": "/game/prop/paving-yellow-1.webp",
+   "usedBy": "（ground に足すなら）",
+   "layoutCount": 1,
+   "subject": "VIEW: straight top-down, flat on the ground. SUBJECT: A flat irregular patch of ochre-yellow rounded paving bricks (#EDC76A / #D9A845, grout #B98B3C) with no height.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 15422,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "paving-yellow-2",
+   "manifestKeys": [
+    "paving-yellow-2"
+   ],
+   "ja": "黄土の石畳のかけら（形違い）",
+   "group": "flat",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 100,
+    "h": 50,
+    "note": "flat は (幅, 奥行き)"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    556,
+    278
+   ],
+   "bakePx": "648×340",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F5",
+   "view": "flat",
+   "file": "/game/prop/paving-yellow-2.webp",
+   "usedBy": "（同上）",
+   "layoutCount": 1,
+   "subject": "VIEW: straight top-down, flat on the ground. SUBJECT: Another flat irregular patch of ochre-yellow rounded paving bricks, a different outline from the previous one.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 15422,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "paving-grey-1",
+   "manifestKeys": [
+    "paving-grey-1"
+   ],
+   "ja": "灰の石畳のかけら",
+   "group": "flat",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 100,
+    "h": 50,
+    "note": "flat は (幅, 奥行き)"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    556,
+    278
+   ],
+   "bakePx": "648×340",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F5",
+   "view": "flat",
+   "file": "/game/prop/paving-grey-1.webp",
+   "usedBy": "（同上）",
+   "layoutCount": 1,
+   "subject": "VIEW: straight top-down, flat on the ground. SUBJECT: A flat irregular patch of rounded grey cobblestones with no height.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 15422,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "waterfall",
+   "manifestKeys": [
+    "waterfall"
+   ],
+   "ja": "北の山の西の肩の滝（落差 約70）",
+   "group": "terrain",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 44,
+    "h": 90,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    244,
+    500
+   ],
+   "bakePx": "312×573",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/terrain/waterfall.webp",
+   "usedBy": "terrain.waterfall",
+   "layoutCount": 1,
+   "subject": "VIEW: front. SUBJECT: A small waterfall about 1.5 characters tall pouring over a ledge of snow-capped grey rocks, white foaming water, icicles at the sides, a little mist at the bottom.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 12514,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "cliff-rock-a",
+   "manifestKeys": [
+    "cliff-rock-a"
+   ],
+   "ja": "崖の岩（城の丘の北・西の崖と山の尾根に並べる）",
+   "group": "terrain",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 120,
+    "h": 70,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    600,
+    350
+   ],
+   "bakePx": "696×416",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F4",
+   "view": "front-long",
+   "file": "/game/terrain/cliff-rock-a.webp",
+   "usedBy": "terrain.hills[fortress-knoll / north-mountain]",
+   "layoutCount": 1,
+   "subject": "VIEW: front, long side left to right. SUBJECT: A short section of a rocky cliff edge about 1.2 characters tall: rounded honey-grey rock faces stepping down, snow on the top edges.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20267,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "cliff-rock-b",
+   "manifestKeys": [
+    "cliff-rock-b"
+   ],
+   "ja": "崖の岩（形違い）",
+   "group": "terrain",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 120,
+    "h": 70,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    600,
+    350
+   ],
+   "bakePx": "696×416",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F4",
+   "view": "front-long",
+   "file": "/game/terrain/cliff-rock-b.webp",
+   "usedBy": "（同上）",
+   "layoutCount": 1,
+   "subject": "VIEW: front, long side left to right. SUBJECT: Another short section of a rocky cliff edge with a different outline, matching the previous one.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20267,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "mountain-ridge-1",
+   "manifestKeys": [
+    "mountain-ridge-1"
+   ],
+   "ja": "北の山の尾根（同じ1枚を左右反転を交えて4つ並べ、東西 1060 単位を覆う。1枚 270×180）",
+   "group": "terrain",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 270,
+    "h": 180,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    1350,
+    900
+   ],
+   "bakePx": "1506×993",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F4",
+   "view": "front-long",
+   "file": "/game/terrain/mountain-ridge-1.webp",
+   "usedBy": "terrain.hills[north-mountain]",
+   "layoutCount": 1,
+   "subject": "VIEW: front, long side left to right. SUBJECT: A section of a snowy rocky mountain ridge about 3 characters tall and 4.5 wide: rounded grey-blue rock with snow on the ridges and upper slopes, a few fir trees at the foot; the left and right ends fade into gentle slopes so sections can be placed side by side.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 104682,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "string-lights-depth",
+   "manifestKeys": [
+    "string-lights-depth"
+   ],
+   "ja": "前後に張る電球の綱（東西の道をまたぐ所）",
+   "group": "prop",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 30,
+    "h": 80,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    240,
+    640
+   ],
+   "bakePx": "307×720",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/string-lights-depth.webp",
+   "usedBy": "decorZones[street-lights]（市場の通りの上は傘があるので不要）",
+   "layoutCount": 1,
+   "subject": "VIEW: front, but the string runs away from the viewer (front post low in the image, back post higher). SUBJECT: A string of warm-white bulbs between a front and a back wooden post.",
+   "specificChecks": "",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 15472,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "ui-watch",
+   "manifestKeys": [
+    "ui-watch"
+   ],
+   "ja": "メニューの時計（アプリの格子のスマートウォッチ）。右上の丸 56px（スマホ）/ 64px（広い枠）の中",
+   "group": "ui",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 64,
+    "h": 64,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": null,
+   "k": null,
+   "kEffective": null,
+   "pxPerUnit": null,
+   "objectPx": [
+    256,
+    256
+   ],
+   "bakePx": "256×256",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "none",
+   "view": "icon",
+   "file": "/game/ui/watch.webp",
+   "usedBy": "interaction.md 3.1 `.gm-face`（届くまでは SVG）",
+   "layoutCount": 1,
+   "subject": "VIEW: straight front view, flat-on, as a game menu icon (this replaces the Camera paragraph; no snow at all). SUBJECT: A chunky, toy-like smartwatch: a rounded-square watch body in cream with a soft brass rim, its screen soft sky blue showing a 3 by 3 grid of small rounded app tiles in pastel colours (coral, mint, butter yellow, lilac, sky blue) with no symbols on them, a warm orange strap visible above and below, and one small round crown button on the right side. Only a very soft shadow directly under the body. Fills 90% of the square image.",
+   "specificChecks": "56px と 40px で「格子の画面の時計」と言える／文字盤と針が無い／格子のタイルに記号・字が無い／赤い点（新しいもの）を右上に重ねても読める余白がある",
+   "checks": [
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 8349,
+   "note": "",
+   "drawStep": 10
+  },
+  {
+   "key": "ui-minimap-balkans",
+   "manifestKeys": [
+    "ui-minimap-balkans"
+   ],
+   "ja": "「島をながめる」の丸の中の小さい島の地図（島の形は世界の数と一致させるので ChatGPT で描かず、道具で焼く）",
+   "group": "ui",
+   "priority": "must",
+   "status": "tool",
+   "world": {
+    "w": 64,
+    "h": 64,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": null,
+   "k": null,
+   "kEffective": null,
+   "pxPerUnit": null,
+   "objectPx": [
+    192,
+    192
+   ],
+   "bakePx": "192×192",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "none",
+   "view": "icon",
+   "file": "/game/ui/minimap-balkans.webp",
+   "usedBy": "interaction.md 1.7・decisions 1章（寄りの左上の丸。自分の点は CSS）",
+   "layoutCount": 1,
+   "subject": "（頼み文なし。tools/sprites/gameposter.mjs に minimap の形を足し、地面・川・道・広場・ツリーの点だけを島の外形＋60 単位の範囲で描き手に描かせ、192×192 の円に切る。Actions で焼いて枝にコミットする）",
+   "specificChecks": "島の外形が layout.json の浜と一致（道具で焼くので一致する）／56px で「島の形」と分かる（陸と海の明度差）／自分の点が乗る場所（街）が見える",
+   "checks": [
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 6709,
+   "note": "",
+   "drawStep": 10
+  },
+  {
+   "key": "ui-minimap-ring",
+   "manifestKeys": [
+    "ui-minimap-ring"
+   ],
+   "ja": "島をながめるの丸の縁（真鍮の輪と樅の小枝）。はじめは CSS の縁",
+   "group": "ui",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 64,
+    "h": 64,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": null,
+   "k": null,
+   "kEffective": null,
+   "pxPerUnit": null,
+   "objectPx": [
+    192,
+    192
+   ],
+   "bakePx": "192×192",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "none",
+   "view": "icon",
+   "file": "/game/ui/minimap-ring.webp",
+   "usedBy": "interaction.md 1.7",
+   "layoutCount": 1,
+   "subject": "VIEW: straight front view, flat-on, as a game UI frame (no snow). SUBJECT: A round polished brass ring frame with a small fir sprig, two red berries and a tiny red bow at its bottom; the inside of the ring is completely empty and transparent.",
+   "specificChecks": "輪の内側が完全に透明／56px で縁が太すぎない",
+   "checks": [
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 6038,
+   "note": "",
+   "drawStep": 11
+  },
+  {
+   "key": "ui-talk-sprig",
+   "manifestKeys": [
+    "ui-talk-sprig"
+   ],
+   "ja": "会話の板の右上の飾り（樅の小枝と赤い実）。はじめは SVG の雪の結晶（interaction.md 4.4 gt-deco）",
+   "group": "ui",
+   "priority": "later",
+   "status": "new",
+   "world": {
+    "w": 72,
+    "h": 48,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": null,
+   "k": null,
+   "kEffective": null,
+   "pxPerUnit": null,
+   "objectPx": [
+    144,
+    96
+   ],
+   "bakePx": "144×96",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "none",
+   "view": "icon",
+   "file": "/game/ui/talk-sprig.webp",
+   "usedBy": "interaction.md 4.4 `.gt-deco`",
+   "layoutCount": 1,
+   "subject": "VIEW: straight front view, flat-on, as a small UI ornament (no snow). SUBJECT: A small sprig of fir with two red berries and a tiny red bow, lying slightly diagonally.",
+   "specificChecks": "48px の高さで形が分かる／板の白（#fffdf8）の上で縁が汚れない",
+   "checks": [
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 1509,
+   "note": "",
+   "drawStep": 11
+  }
+ ],
+ "keep": [
+  {
+   "keys": "stove-1〜8:open / :closed（16枚）",
+   "why": "かまど8口。形が1口ずつ違い、45°の丸い台。正面3/4の建物と並んでも、丸い物なので崩れない",
+   "then": "残す。A13 で「夏に見える」なら、元の絵を添えて雪の帽子だけ足す描き直し（鍵とファイル名はそのまま）"
+  },
+  {
+   "keys": "料理13枚（ajillo ほか）・素材9枚（flour ほか）",
+   "why": "かまど・レシピ屋の中の絵。島の地面には置かない",
+   "then": "残す"
+  },
+  {
+   "keys": "coin・jewel・errand-bird・errand-bird-perch",
+   "why": "UI と小鳥（飛ぶ・止まる）",
+   "then": "残す"
+  }
+ ],
+ "retire": [
+  {
+   "keys": "kitchen-plaza",
+   "why": "45°の砂色の四角に鉢2つ（1.56 px/単位）。中庭は ground.ts の石畳＋回廊2枚＋門＋井戸に置き換える"
+  },
+  {
+   "keys": "market-street",
+   "why": "45°の斜めの通りを焼いた1枚（2.8 px/単位・雪なし）。東西の通りと合わない → market-canopy"
+  },
+  {
+   "keys": "market-stall-1/2/3",
+   "why": "夏の品・雪なし → market-stall-veg / -dairy-honey / -bakery"
+  },
+  {
+   "keys": "errand-post",
+   "why": "→ errand-birdhouse"
+  },
+  {
+   "keys": "pergola",
+   "why": "夏のぶどう → pergola-winter"
+  },
+  {
+   "keys": "river-edge",
+   "why": "意味の無い水路 → 川は ground.ts、岸には boat-snow"
+  },
+  {
+   "keys": "paving-1/2/3",
+   "why": "道は ground.ts で描く。かけらが要るなら paving-yellow-1/2・paving-grey-1（あと）"
+  },
+  {
+   "keys": "plot-scaffold と7つの :plan",
+   "why": "7つ共通の足場 → 名所ごとの建つ前（<id>-plan.webp）"
+  },
+  {
+   "keys": "7つの :built",
+   "why": "マンサード・旗・青い屋根・雪なしがある → 同じ鍵で描き直し（ファイルは <id>-built.webp の上書き）"
+  },
+  {
+   "keys": "recipe-shop",
+   "why": "マンサードのパリの本屋の型 → 同じ鍵で描き直し"
+  },
+  {
+   "keys": "tree-olive・tree-plum・tree-poplar・bench・flower-box・lamp・string-lights",
+   "why": "夏の木と小物 → 冬の版（表 3・4 の replaces）"
+  },
+  {
+   "keys": "houseArt の hut-* / tower-studio / hall-museum / signboard（/sprites）",
+   "why": "表紙の島の別の描き方の絵。島の面では使わない（ファイルはほかの面が使っていないか grep で確かめてから片づける）"
+  }
+ ],
+ "notDrawn": [
+  {
+   "what": "stove-pad（layout の decor 8）",
+   "why": "かまどの丸い台座は ground.ts で石の輪として描く。絵にすると、かまどの絵の台と二重になる"
+  },
+  {
+   "what": "中庭・広場・道・丘・川・池・湯だまりの地面",
+   "why": "ground.ts の手続きの地面（interaction.md）。絵の地面は pond-ice ほか「あと」の4枚だけ"
+  },
+  {
+   "what": "tripod-cauldron（layout の decor 1）",
+   "why": "かまど stove-7（三脚の大鍋）と同じ形になるので、courtyard-well に置き換えた（layout.json の鍵も置き換え済み）"
+  },
+  {
+   "what": "会話の板の本体・名札・次へ",
+   "why": "CSS と SVG（interaction.md 4.4）。絵は右上の飾りだけ（あと）"
+  },
+  {
+   "what": "自分の点・赤い点・数",
+   "why": "CSS"
+  },
+  {
+   "what": "聖堂・国民の館・押せない景色の建物",
+   "why": "decisions 6章で取り下げ。代わりに広場の大きなツリー"
+  },
+  {
+   "what": "雪の粒・朝夕の色・サンタ服のあやと",
+   "why": "decisions 6章で今回は入れない"
+  }
+ ],
+ "risks": [
+  {
+   "risk": "カメラを正面の3/4に変える",
+   "what": "balkan-art.md 9-2 は斜め45°だった。並びの紙は戸口が南・橋が東西・回廊が北の1辺・市場の通りが東西なので、45°の絵では戸口と通りの向きが合わない。かまど（丸い）だけ45°のまま残すため、設定画と最初の2軒で並べて A9・A13 を見る。合わなければ、かまどに雪を足す描き直しと同じ時に正面へ描き直す"
+  },
+  {
+   "risk": "柱の劇場がキャンバスに入らない",
+   "what": "220×200 単位を 5 px/単位で焼くと 1100×1000 px で、1536×1024 の 92% に入らない。描けた大きさのままにすると k は 0.2123（4.71 px/単位）。PC の寄り（4.9〜6.0 px/単位）でわずかに甘い。島で撮って（A13）ぼやけて見えたら、左右2枚に分けて描いて継ぐ"
+  },
+  {
+   "risk": "ChatGPT が字を書く",
+   "what": "看板・紙・本の背・文字盤に頼まなくても字を書く。A4 は 100% で1枚ずつ見る。掲示板・グッズの小屋・レシピ屋・光の本屋は特に"
+  },
+  {
+   "risk": "白い物が雪に溶ける",
+   "what": "オフリドの家・白い大階段・光の本屋は白い壁。影の側の青灰（#B9C5DF）が出ているかを紺と緑の上で見る（A7）"
+  },
+  {
+   "risk": "会話が長いと描き方がずれる",
+   "what": "1つの会話は8枚まで。ずれたら新しい会話で REF を添え直す"
+  },
+  {
+   "risk": "/play の面が古い鍵を読んでいる",
+   "what": "site/content/playArt.json（手で持つ表）が kitchen-plaza・recipe-shop・tree-olive・tree-poplar・flower-box・lamp・errand-post・market-street・market-stall-1〜3 を読む。古い絵を消す PR で、同じ時に新しい鍵へ向け直し、python3 tools/game/playthumbs.py で写しを焼き直す"
+  }
+ ],
+ "totals": {
+  "all": 101,
+  "must": 70,
+  "later": 31,
+  "mustWebpBytes": 2104869,
+  "laterWebpBytes": 506041,
+  "mustImagesToDraw": 69,
+  "notFittingCanvas": [
+   "column-theatre-built"
+  ]
+ }
+}
