@@ -117,6 +117,11 @@ const DRAFT = "ayato-island-tip-draft";
 /** 撮るときの人の名前。**架空の名前**（画面写しは公開の枝に置く） */
 const TEST_NAME = "ためしのひと";
 const FAKE_PAY = "https://checkout.stripe.com/c/pay/cs_test_screens0000000000000000";
+/** 撮るときの「いまの目標」（架空の名前）と使いみち（決定の記録 0050） */
+const GOAL_LABEL = "つぎの旅";
+const GOAL_USE = "飛行機代、カフェ、クリスマスマーケット、SIM。配信をもっと楽しくするために使います。";
+/** 撮るときのキャラクターの希望（架空。実在の視聴者さんの字を使わない） */
+const FAKE_WISH = "しろいうさぎ、口ぐせはぴょん";
 
 /** 対照（`--drill`）。書き出しはこの道具が自分で焼く */
 const DRILL_MODE = process.argv.slice(3).includes("--drill");
@@ -210,7 +215,7 @@ async function room(
     /* 以下は面の段ごとの筋書き（下の `states`）。既定は前からの筋書きと同じ */
     signedIn = true,
     me = null,
-    limits = { tipYenMin: 100, tipYenMax: 99999999, tipMessageMax: 70 },
+    limits = { tipYenMin: 100, tipYenMax: 99999999, tipMessageMax: 70, tipWishMax: 100 },
     state = 200,
     checkout = null,
     motion = undefined,
@@ -246,6 +251,8 @@ async function room(
       return json(200, {
         current: { place: "ジョージア・トビリシ", theme: "georgia", word: "トビリシにいます。", week: [], updatedAt: "2026-09-04" },
         stats: {}, ideas: [], notes: [], residents: [], nordic: {},
+        /* いまの目標と使いみち（決定の記録 0050。名前は架空、使いみちは本番に入れる字） */
+        fundGoal: { label: GOAL_LABEL, use: GOAL_USE },
         ...(limits ? { limits } : {}),
       });
     }
@@ -883,7 +890,10 @@ async function states(browser, base, v) {
   {
     const { ctx, page } = await go({ js: false, signedIn: false });
     await page.locator(".tip-route").waitFor();
-    await seeState(page, t, "first", { now: "", has: ["あやと配信の応援所", "困ったときはこちら", "パスワードやカードの番号は"] });
+    await seeState(page, t, "first", {
+      now: "",
+      has: ["あやと配信の応援所", "届いた応援は、ぜんぶ配信で使います。", "困ったときはこちら", "カード番号やパスワードは、あやと島に届きません"],
+    });
     await ctx.close();
   }
   /* 入っていない（あらまし・使える金額・払いかた・安心の案内） */
@@ -898,11 +908,19 @@ async function states(browser, base, v) {
         "アラートに、あなたのチャンネルの名前を出すためです",
         "どうやって届くの？",
         "100ちゅ～る（100円）から",
-        "クレジットカード・Apple Pay・Google Pay・Link",
-        "Google のパスワードやクレジットカード番号を、あやと島に入力する必要はありません。ログインは Google、お支払いは Stripe の画面で行います。",
-        "YouTube のチャンネル情報は、配信にお名前を表示したり、応援の記録を残したりするために使用します。",
+        "クレジットカード・Apple Pay・Google Pay",
+        "届いた応援は、ぜんぶ配信で使います。",
+        `いまの目標「${GOAL_LABEL}」`,
+        GOAL_USE,
+        "カード番号やパスワードは、あやと島に届きません",
+        "お支払いは Stripe（世界中のお店が使う決済の会社）の画面で。カード番号は Stripe に入れます。",
+        "ログインは Google の画面で。パスワードは Google に入れます。",
+        "あやと島に残るのは、YouTube のチャンネル（ID・名前・アイコン）と、届けた額・メッセージ・選んだ演出・キャラクターの希望・お支払いの番号です。",
+        "メールアドレスは残しません。",
+        "プライバシーポリシー",
+        "特定商取引法に基づく表記",
       ],
-      hasNot: ["一切"],
+      hasNot: ["一切", "Link", "パスワードやカードの番号は、どこで入れるの？"],
     });
     /* 押した直後（Google の画面を開いているあいだ） */
     const btn = page.locator("button.tip-signin");
@@ -946,14 +964,35 @@ async function states(browser, base, v) {
   }
   /* 金額とメッセージ → 入力の外れ → 書いた → 確認 → 支払いへ → 支払いの画面から戻る */
   {
-    const { ctx, page } = await go({ checkout: () => [200, { url: FAKE_PAY }, 2500] });
+    const { ctx, page, seen } = await go({ checkout: () => [200, { url: FAKE_PAY }, 2500] });
     await toForm(page);
     await page.waitForTimeout(700);
     await seeState(page, t, "form", {
       now: "金額",
       done: 1,
-      has: ["お越しいただきありがとうございます！", "① 応援する金額を選んでください。", "② あやとへのメッセージを書いてください。", "（書かなくても送れます）", "③「内容を確認する」を押してください。", "100ちゅ～る（100円）を届ける", "まだお支払いはされません"],
+      has: [
+        "お越しいただきありがとうございます！",
+        "① 応援する金額を選んでください。",
+        "② あやとへのメッセージを書いてください。",
+        "（書かなくても送れます）",
+        "③「内容を確認する」を押してください。",
+        "100ちゅ～る（100円）を届ける",
+        "まだお支払いはされません",
+        "キャラクターの希望（なくてもOK）",
+        "ここから届けると",
+        "届ける人の手数料は0円",
+        "1,000円なら約960円（YouTube のスーパーチャットは約636円）",
+        "配信の画面に、演出つきで出せる",
+        "なしも選べる",
+        "100円から、あなたのキャラクターを島で作る",
+        "キャラクターの服を選んで、アラートに出せる",
+        "島のゲームなどにも、少しずつ広げていく",
+      ],
+      hasNot: ["一切かからない"],
     });
+    /* 100〜199 円には演出が無い: 「なし」の札が押されている（決定の記録 0050） */
+    const none100 = await page.evaluate(() => document.querySelector('.tip-fx-tile[data-fx="none"]')?.getAttribute("aria-pressed"));
+    check(`${t} 100円では「なし」の札が押されている`, none100 === "true", String(none100));
     await page.locator("input#tip-yen").fill("50");
     await seeState(page, t, "form-error", { now: "金額", has: ["100ちゅ～る（100円）からだよ"] });
     const barBad = await page.evaluate(() => {
@@ -963,11 +1002,42 @@ async function states(browser, base, v) {
     check(`${t} 金額が外れたら、帯も字と印で言い、押せない`, barBad.tone === "bad" && barBad.mark && barBad.off === true, JSON.stringify(barBad));
     await page.locator(".tip-preset", { hasText: "1,000" }).first().click();
     await page.locator("textarea.tip-msg").fill("島の朝ごはん、おいしそう");
+    /* キャラクターの希望（キャラクターがまだ無い人。棚の答えが「無い」） */
+    await page.locator("textarea#tip-wish").fill(FAKE_WISH);
+    /* 演出は「なし」を選ぶ（決定の記録 0050。1,000円の既定は粉雪） */
+    await page.locator('.tip-fx-tile[data-fx="none"]').click();
     await page.waitForTimeout(700);
-    await seeState(page, t, "form-filled", { now: "メッセージ", done: 2, has: ["1,000ちゅ～る（1,000円）を届ける"] });
+    const fxNow = await page.evaluate(() => ({
+      none: document.querySelector('.tip-fx-tile[data-fx="none"]')?.getAttribute("aria-pressed"),
+      others: [...document.querySelectorAll('.tip-fx-tile:not([data-fx="none"])[aria-pressed="true"]')].length,
+      now: document.querySelector(".tip-fx-now")?.textContent ?? "",
+    }));
+    check(`${t} 「なし」を押すと、なしだけが押されて、手本の画面も「なし」`, fxNow.none === "true" && fxNow.others === 0 && fxNow.now === "なし", JSON.stringify(fxNow));
+    await seeState(page, t, "form-filled", { now: "メッセージ", done: 2, has: ["1,000ちゅ～る（1,000円）を届ける", "キャラクターの希望（なくてもOK）"] });
     await page.locator("button.tip-go").click();
     await page.locator(".tip-slip").waitFor();
     await page.waitForTimeout(700);
+    /* 最終確認の紙の頭（ピポが「確認」に立つ道のり）が画面のいちばん上に来て、題に入っている（決定の記録 0050）。
+       seeState は上へ戻してから撮るので、その前に画面の大きさで1枚撮る */
+    const top = await page.evaluate(() => {
+      const el = document.querySelector(".tip-top");
+      const r = el?.getBoundingClientRect();
+      const want = el ? parseFloat(getComputedStyle(el).scrollMarginTop) || 0 : 0;
+      const bottom = window.scrollY + window.innerHeight >= document.scrollingElement.scrollHeight - 2;
+      return {
+        top: r ? Math.round(r.top) : null,
+        want: Math.round(want),
+        bottom,
+        y: Math.round(window.scrollY),
+        focus: !!document.activeElement?.matches(".tip-check > h2"),
+      };
+    });
+    if (!DRILL_MODE) await page.screenshot({ path: join(OUT, `check-top-${t}.png`) });
+    check(
+      `${t} 「内容を確認する」のあと、紙の頭が画面のいちばん上・題に入っている`,
+      top.top !== null && top.y > 0 && (Math.abs(top.top - top.want) <= 4 || (top.bottom && top.top <= top.want)) && top.focus,
+      JSON.stringify(top),
+    );
     await seeState(page, t, "check", {
       now: "確認",
       done: 3,
@@ -979,8 +1049,11 @@ async function states(browser, base, v) {
         "アラートと、配信のチャットに出ます。",
         "配信していないときは出ません。",
         "島の朝ごはん、おいしそう",
+        "演出なし",
+        "キャラクターの希望（配信には出ません）",
+        FAKE_WISH,
         "払いかた",
-        "クレジットカード・Apple Pay・Google Pay・Link",
+        "クレジットカード・Apple Pay・Google Pay（Stripe の画面で）",
         "取り消し",
         "払ったあとは、取り消せない",
         "確かめて返金します。",
@@ -992,6 +1065,9 @@ async function states(browser, base, v) {
     await page.waitForFunction(() => document.querySelector("button.tip-go")?.textContent?.includes("つないでいます"), null, { timeout: 4000 }).catch(() => {});
     await page.waitForTimeout(700);
     await seeState(page, t, "sending", { now: "支払い", done: 4, has: ["つないでいます…"] });
+    /* 口に送ったもの: 演出は「なし」（none）・キャラクターの希望（決定の記録 0050） */
+    const sent = seen.checkout[0] ?? {};
+    check(`${t} 送ったもの: 演出は none・キャラクターの希望つき`, sent.effect === "none" && sent.wish === FAKE_WISH && sent.yen === 1000, JSON.stringify({ effect: sent.effect, wish: sent.wish === FAKE_WISH, yen: sent.yen }));
     await page.waitForURL(/checkout\.stripe\.com/, { timeout: 15000 });
     await page.locator("#back").click();
     await until(page, (x) => x.form);
@@ -1226,7 +1302,8 @@ async function wear(browser, base, v) {
     await page.waitForTimeout(700);
 
     /* ① 閉じている */
-    await seeState(page, t, "wear-closed", { now: "金額", done: 1, has: ["として届ける", "着せ替える"] });
+    /* キャラクターがもう居る人には、希望の欄を出さない（決定の記録 0050。安心の案内にも「キャラクターの希望」の字はあるので、欄の題で見る） */
+    await seeState(page, t, "wear-closed", { now: "金額", done: 1, has: ["として届ける", "着せ替える"], hasNot: ["キャラクターの希望（なくてもOK）"] });
     const row = await page.evaluate(() => {
       const who = document.querySelector(".tip-who > span");
       const go = document.querySelector("button.tip-wear-go");

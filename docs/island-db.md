@@ -1277,7 +1277,8 @@ Stripe の知らせ（`checkout.session.completed` の払い済み・`checkout.s
 | `amount` | number | 払った額（円）。**Stripe が知らせてきた額**を入れる。画面から送られてきた額は使わない |
 | `currency` | string | `JPY` だけ |
 | `message` | string | メッセージ。**70字まで**（Doneru であやとが設定している字数。2026-11-23 に読んだ値） |
-| `effect` | string \| 無し | 応援した人が選んだ配信エフェクト（決定の記録 0038）。**口がその額で選べるものかを確かめてから** Stripe の `metadata` に写し、知らせから戻す。選ばなかった・選べる前の行には無い（アラートは額の段の演出を出す） |
+| `effect` | string \| 無し | 応援した人が選んだ配信エフェクト（決定の記録 0038）。**口がその額で選べるものかを確かめてから** Stripe の `metadata` に写し、知らせから戻す。選ばなかった・選べる前の行には無い（アラートは額の段の演出を出す）。**`none` は「演出なし」を選んだ行**（決定の記録 0050。どの額でも入る。アラートは演出を重ねない） |
+| `wish` | string \| 無し | キャラクターの希望（決定の記録 0050）。**100字まで**（`TIP_WISH_MAX`）。**キャラクターがまだ島に居ない人が書いたときだけ**入る（口が `islandCharacter` を `channelId` で引いて、居れば捨てる）。Stripe の `metadata.wish` から戻す。**配信・アラートの1枚・チャット・ログには出さない。** 読むのは机の履歴（`GET /fund/feed`）とキャラクターを作る運営（`.claude/skills/viewer-keywords`） |
 | `paidAt` | number | 払い終わった時刻（ミリ秒。Stripe の `created`） |
 | `paymentIntentId` | string | Stripe の支払いの ID（返金・払い戻し請求を引くため） |
 | `settlementAmount` | number \| null | 手数料を引いた額（Stripe の `balance_transaction.net`）。引けなければ null |
@@ -1420,6 +1421,7 @@ Functions から BigQuery は引けないので、`python/doneru_ledger.py` が�
 | `to` | string \| null | おわった日。**入っていれば終わったもの** |
 | `label` | string | 名前。配信の豚のバーの上に出る |
 | `yen` | number | 目標額。バーの高さ |
+| `use` | string \| 無し | 使いみち（決定の記録 0050。120字まで）。机（`/me/desk` の貯金箱「いまの目標の使いみち」）が `POST /fund/goals` で書く。空の字は「無い」。焼き直しで `island/state.fund.box.goal` にそのまま写り、`GET /state` の `fundGoal` で応援所の上に出る。配信の豚には出ない |
 
 **いまの目標は「`from` がいちばん新しい1件で、`to` が空いているもの」**
 （`python/fund_box.py` の `read_goal`）。閉じていたら「いまは目標が無い」で、

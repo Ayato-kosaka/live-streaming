@@ -92,3 +92,4 @@
 | [0047](./0047-footer-guide-current-place.md) | 全面の足もとに出す街のガイドは、その日にいる街の1本とする | 採用 |
 | [0048](./0048-stream-archive-description-block.md) | 配信アーカイブの説明欄の頭は、島の表から導いた塊にして、毎日ひとりでに書き直す | 採用 |
 | [0049](./0049-stream-archive-description-pin-head.md) | 配信アーカイブの説明欄の塊は、頭の 📍 1行と、末尾の 📝・🏝 に分ける | 採用 |
+| [0050](./0050-tip-accept-none-use-wish.md) | 応援所に「演出なし」「使いみち」「キャラクターの希望」を足し、Link を出さない | 採用 |

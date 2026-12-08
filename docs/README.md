@@ -95,7 +95,7 @@
 | --- | --- | --- | --- |
 | `docs/README.md` | 台帳 | この表 | 有効 |
 | `docs/island-db.md` | 台帳 | データの置き場。ERD・用語・責務・列 | 有効 |
-| `docs/island-api.md` | 台帳 | 口（`/island-api/*`）の一覧 | 有効 |
+| `docs/island-api.md` | 台帳 | 口（`/island-api/*`）の一覧。応援所（`/tip/*`）の受け取るもの・演出・キャラクターの希望は13章 | 有効 |
 | `docs/island-audit.md` | 台帳 | いま何が、どこに、いくつ在るか | 有効 |
 | `docs/island-card-data.md` | 台帳 | カードのデータの棚卸し | 有効 |
 | `docs/island-misses-map.md` | 台帳 | 記録（`island-misses.md`）の決めごとの行き先。節番号 → 仕様の条 | 有効 |
