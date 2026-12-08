@@ -257,6 +257,26 @@
    0.972
   ]
  },
+ "light-bookstore:built": {
+  "src": "/game/plot/light-bookstore-built.webp",
+  "w": 993,
+  "h": 1024,
+  "anchor": [
+   0.454,
+   0.958
+  ],
+  "state": "built"
+ },
+ "light-bookstore:plan": {
+  "src": "/game/plot/scaffold.webp",
+  "w": 919,
+  "h": 1024,
+  "anchor": [
+   0.479,
+   0.982
+  ],
+  "state": "plan"
+ },
  "market-stall-1": {
   "src": "/game/facility/market-stall-1.webp",
   "w": 493,

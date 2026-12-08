@@ -8,7 +8,7 @@
  */
 
 import { useEffect, useRef } from "react";
-import { PLOTS, STOVES, metricCount, type Plot, type Unlock } from "@/content/game";
+import { PLOTS, STOVES, progressOf, type Plot, type Unlock } from "@/content/game";
 import { countryNameBySlug } from "@/content/countries";
 import { recipeBySlug } from "@/content/recipes";
 import { travelHref } from "@/content/travelPath";
@@ -33,7 +33,8 @@ function Progress({ p, u }: { p: Isle; u: Unlock }) {
   const cooks = p.island?.cooks ?? {};
   const open = !!p.island?.open[u.id] || !u.goal;
   if (open || !u.goal) return null;
-  const have = metricCount(u.goal.metric, cooks);
+  /* 予定地は、島に置かれてからの数で建つ（`base`。G-35・決定の記録 0052）。口が建てるのと同じ数えで出す */
+  const have = progressOf(u, cooks, p.island?.base);
   const need = u.goal.count;
   return (
     <>

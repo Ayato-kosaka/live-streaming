@@ -32,6 +32,7 @@ import {
   isOpen,
   jewelsToFinish,
   materialKey,
+  metricCount,
   recipePrice,
   type Act,
   type ActResult,
@@ -97,6 +98,8 @@ export type Life = {
 export type IslandView = {
   cooks: Record<string, number>;
   open: Record<string, number>;
+  /** 予定地 → 島に置かれたときの、その条件の数（G-35。一度書いたら変えない） */
+  base: Record<string, number>;
 };
 
 /** くらしの外から渡すもの */
@@ -357,6 +360,7 @@ export function starterLife(
 /**
  * 開いているかまど・建った予定地の id。開いた時刻が書いてあるもの・
  * 最初から開いているもの・数えが条件に届いたもの（G-31・G-33）。
+ * 予定地は島に置かれてからの数で見る（`base` に無い予定地は、まだ置かれていない。G-35）。
  * @param {IslandView} island 島の開き
  * @return {Set<string>} 開いている id
  */
@@ -364,7 +368,7 @@ export function opened(island: IslandView): Set<string> {
   const out = new Set<string>();
   for (const u of [...STOVES, ...PLOTS]) {
     if (u.goal === null || island.open[u.id] !== undefined ||
-      isOpen(u, island.cooks)) {
+      isOpen(u, island.cooks, island.base)) {
       out.add(u.id);
     }
   }
@@ -374,27 +378,40 @@ export function opened(island: IslandView): Set<string> {
 /**
  * 数え札を足し合わせて、島の開きを作り直す。**一度開いたものは閉じない**
  * （数え直しで数が減っても。G-33）。開いた時刻は、はじめて開いたと分かったとき。
+ *
+ * **予定地は、島に置かれてからの数で建つ**（G-35）。はじめてその予定地を見たまとめで、
+ * そのときの条件の数を `base` に控え（**一度書いたら変えない**）、進みは「いま − base」。
+ * 控えるのは開いたかを見る前なので、もう作られている国の建物を足しても、置いた日に建たない。
+ * かまどは島の累計のまま（`base` に載せない）。
  * @param {Array<Record<string, number>>} shards 数え札ごとの料理の数
  * @param {Record<string, number>} prevOpen いままでの開いた時刻
+ * @param {Record<string, number>} prevBase いままでの置かれたときの数
  * @param {number} now いま
- * @return {object} `{cooks, open}`
+ * @return {object} `{cooks, open, base}`
  */
 export function rollup(
   shards: ReadonlyArray<Record<string, number>>,
   prevOpen: Record<string, number>,
+  prevBase: Record<string, number>,
   now: number,
-): {cooks: Record<string, number>; open: Record<string, number>} {
+): IslandView {
   const cooks: Record<string, number> = {};
   for (const s of shards) {
     for (const [slug, n] of Object.entries(counts(s))) {
       if (SLUGS.has(slug)) cooks[slug] = (cooks[slug] ?? 0) + n;
     }
   }
+  const base: Record<string, number> = {...prevBase};
+  for (const p of PLOTS) {
+    if (base[p.id] === undefined && p.goal) {
+      base[p.id] = metricCount(p.goal.metric, cooks);
+    }
+  }
   const open: Record<string, number> = {...prevOpen};
   for (const u of [...STOVES, ...PLOTS]) {
-    if (open[u.id] === undefined && isOpen(u, cooks)) open[u.id] = now;
+    if (open[u.id] === undefined && isOpen(u, cooks, base)) open[u.id] = now;
   }
-  return {cooks, open};
+  return {cooks, open, base};
 }
 
 /**
@@ -409,7 +426,7 @@ export function islandStateOf(
   v: IslandView,
   at: number,
 ): IslandState {
-  return {island, cooks: {...v.cooks}, open: {...v.open}, at};
+  return {island, cooks: {...v.cooks}, open: {...v.open}, base: {...v.base}, at};
 }
 
 /* ------------------------------------------------------------ 決める */
