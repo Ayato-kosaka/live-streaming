@@ -1,0 +1,325 @@
+{
+ "ajillo": {
+  "src": "/game/dish/ajillo.webp",
+  "w": 512,
+  "h": 406,
+  "anchor": [
+   0.5,
+   0.994
+  ]
+ },
+ "assassins-pasta": {
+  "src": "/game/dish/assassins-pasta.webp",
+  "w": 512,
+  "h": 407,
+  "anchor": [
+   0.501,
+   0.994
+  ]
+ },
+ "biryani": {
+  "src": "/game/dish/biryani.webp",
+  "w": 512,
+  "h": 406,
+  "anchor": [
+   0.5,
+   0.994
+  ]
+ },
+ "cheese-olive-focaccia": {
+  "src": "/game/dish/cheese-olive-focaccia.webp",
+  "w": 512,
+  "h": 407,
+  "anchor": [
+   0.5,
+   0.994
+  ]
+ },
+ "chicken": {
+  "src": "/game/material/chicken.webp",
+  "w": 360,
+  "h": 292,
+  "anchor": [
+   0.5,
+   0.979
+  ]
+ },
+ "chicken-couscous": {
+  "src": "/game/dish/chicken-couscous.webp",
+  "w": 512,
+  "h": 407,
+  "anchor": [
+   0.5,
+   0.994
+  ]
+ },
+ "chicken-cream-stew": {
+  "src": "/game/dish/chicken-cream-stew.webp",
+  "w": 512,
+  "h": 407,
+  "anchor": [
+   0.5,
+   0.995
+  ]
+ },
+ "chicken-curry": {
+  "src": "/game/dish/chicken-curry.webp",
+  "w": 512,
+  "h": 407,
+  "anchor": [
+   0.5,
+   0.993
+  ]
+ },
+ "chicken-sukiyaki": {
+  "src": "/game/dish/chicken-sukiyaki.webp",
+  "w": 512,
+  "h": 407,
+  "anchor": [
+   0.5,
+   0.994
+  ]
+ },
+ "choco-cheesecake": {
+  "src": "/game/dish/choco-cheesecake.webp",
+  "w": 512,
+  "h": 409,
+  "anchor": [
+   0.5,
+   0.994
+  ]
+ },
+ "coin": {
+  "src": "/game/ui/coin.webp",
+  "w": 487,
+  "h": 512,
+  "anchor": [
+   0.502,
+   0.992
+  ]
+ },
+ "errand-bird": {
+  "src": "/game/ui/errand-bird-fly.webp",
+  "w": 388,
+  "h": 512,
+  "anchor": [
+   0.5,
+   0.992
+  ]
+ },
+ "errand-bird-perch": {
+  "src": "/game/ui/errand-bird-perch.webp",
+  "w": 512,
+  "h": 466,
+  "anchor": [
+   0.502,
+   0.99
+  ]
+ },
+ "flour": {
+  "src": "/game/material/flour.webp",
+  "w": 343,
+  "h": 345,
+  "anchor": [
+   0.5,
+   0.98
+  ]
+ },
+ "honey": {
+  "src": "/game/material/honey.webp",
+  "w": 296,
+  "h": 332,
+  "anchor": [
+   0.498,
+   0.985
+  ]
+ },
+ "hottarakashi-bread": {
+  "src": "/game/dish/hottarakashi-bread.webp",
+  "w": 512,
+  "h": 404,
+  "anchor": [
+   0.5,
+   0.995
+  ]
+ },
+ "jewel": {
+  "src": "/game/ui/jewel.webp",
+  "w": 512,
+  "h": 512,
+  "anchor": [
+   0.501,
+   0.99
+  ]
+ },
+ "milk": {
+  "src": "/game/material/milk.webp",
+  "w": 309,
+  "h": 327,
+  "anchor": [
+   0.502,
+   0.982
+  ]
+ },
+ "olive": {
+  "src": "/game/material/olive.webp",
+  "w": 380,
+  "h": 334,
+  "anchor": [
+   0.499,
+   0.982
+  ]
+ },
+ "olive-margherita": {
+  "src": "/game/dish/olive-margherita.webp",
+  "w": 512,
+  "h": 406,
+  "anchor": [
+   0.5,
+   0.994
+  ]
+ },
+ "raisin-walnut-bread": {
+  "src": "/game/dish/raisin-walnut-bread.webp",
+  "w": 512,
+  "h": 405,
+  "anchor": [
+   0.5,
+   0.994
+  ]
+ },
+ "recipe-shop": {
+  "src": "/game/facility/recipe-shop.webp",
+  "w": 993,
+  "h": 1024,
+  "anchor": [
+   0.454,
+   0.958
+  ]
+ },
+ "rice": {
+  "src": "/game/material/rice.webp",
+  "w": 339,
+  "h": 317,
+  "anchor": [
+   0.5,
+   0.984
+  ]
+ },
+ "spice": {
+  "src": "/game/material/spice.webp",
+  "w": 338,
+  "h": 278,
+  "anchor": [
+   0.5,
+   0.982
+  ]
+ },
+ "stove-1:closed": {
+  "src": "/game/stove/stove-1-closed.webp",
+  "w": 697,
+  "h": 801,
+  "anchor": [
+   0.471,
+   0.954
+  ],
+  "state": "closed"
+ },
+ "stove-1:open": {
+  "src": "/game/stove/stove-1-open.webp",
+  "w": 712,
+  "h": 789,
+  "anchor": [
+   0.468,
+   0.953
+  ],
+  "state": "open"
+ },
+ "stove-2:closed": {
+  "src": "/game/stove/stove-2-closed.webp",
+  "w": 719,
+  "h": 594,
+  "anchor": [
+   0.478,
+   0.958
+  ],
+  "state": "closed"
+ },
+ "stove-2:open": {
+  "src": "/game/stove/stove-2-open.webp",
+  "w": 708,
+  "h": 596,
+  "anchor": [
+   0.486,
+   0.96
+  ],
+  "state": "open"
+ },
+ "stove-3:closed": {
+  "src": "/game/stove/stove-3-closed.webp",
+  "w": 703,
+  "h": 807,
+  "anchor": [
+   0.472,
+   0.964
+  ],
+  "state": "closed"
+ },
+ "stove-3:open": {
+  "src": "/game/stove/stove-3-open.webp",
+  "w": 702,
+  "h": 814,
+  "anchor": [
+   0.471,
+   0.966
+  ],
+  "state": "open"
+ },
+ "stove-4:closed": {
+  "src": "/game/stove/stove-4-closed.webp",
+  "w": 728,
+  "h": 767,
+  "anchor": [
+   0.478,
+   0.958
+  ],
+  "state": "closed"
+ },
+ "stove-4:open": {
+  "src": "/game/stove/stove-4-open.webp",
+  "w": 733,
+  "h": 767,
+  "anchor": [
+   0.474,
+   0.958
+  ],
+  "state": "open"
+ },
+ "tavce-gravce": {
+  "src": "/game/dish/tavce-gravce.webp",
+  "w": 512,
+  "h": 408,
+  "anchor": [
+   0.5,
+   0.994
+  ]
+ },
+ "tomato": {
+  "src": "/game/material/tomato.webp",
+  "w": 366,
+  "h": 290,
+  "anchor": [
+   0.5,
+   0.983
+  ]
+ },
+ "veg": {
+  "src": "/game/material/veg.webp",
+  "w": 363,
+  "h": 325,
+  "anchor": [
+   0.5,
+   0.982
+  ]
+ }
+}
