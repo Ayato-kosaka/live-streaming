@@ -2888,7 +2888,7 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
    "title": "ドゥブロヴニク｜食べたいもの",
    "ll": "42.6643,18.0879",
    "z": 12,
-   "pins": 6
+   "pins": 8
   }
  },
  "buy": {
@@ -3928,6 +3928,6 @@ export const DUBROVNIK: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-04",
  "updated": "2026-12-08",
- "hash": "5f03ea3125769447"
+ "hash": "ffdfb02e4fb09045"
 }
 /* END GUIDE */;
