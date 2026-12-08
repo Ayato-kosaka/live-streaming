@@ -13,7 +13,8 @@
  * 8. あやとの口は、あやとでなければ 403
  * 9. 持つ料理（`wearing.dish`。決定の記録 0049・C-12）は、**本人のくらしの `wear` を写すだけ**。
  *    作っていない料理・幅の外は書かない。送られた料理は使わない。全身の絵を着替えても残る。
- *    外したら欄ごと消える。変わらなければ枠を使わない。遊ぶ島と幅は `site/content/game.ts` と同じ
+ *    外したら欄ごと消える。変わらなければ枠を使わない。遊ぶ島と幅は `site/content/game.ts` と同じ。
+ *    くらしの口が `wear` の前に聞く `hasCharacter` は、写す道と同じ引き当て（C-4。G-28）
  *
  * ## 偽物
  *
@@ -499,6 +500,10 @@ async function run(mod, loud) {
   const twin = await mod.syncHeldDish("uid-twin", "UCtwin");
   check("9m syncHeldDish も2人当たる人には写さない", !twin.ok && twin.why === "no-character",
     JSON.stringify(twin));
+  const has = await Promise.all(
+    ["UCfakeA", "UCfakeB", "UCtwin", undefined, "UCnobody"].map((c) => mod.hasCharacter(c)));
+  check("9o hasCharacter は、結んだチャンネルで1人だけ当たる人だけ true（くらしの口の wear の前。G-28）",
+    JSON.stringify(has) === JSON.stringify([true, true, false, false, false]), JSON.stringify(has));
 
   return failed;
 }
@@ -545,6 +550,9 @@ const CONTROLS = [
     "4b 着ている1枚に足すと島にも写り、character を返す"],
   ["くらしから写すときも2人当たったら決めない", ["hit.docs.length !== 1", "hit.docs.length < 1"],
     "9m syncHeldDish も2人当たる人には写さない"],
+  ["キャラクターを引かずに、誰でも持っているとみなす",
+    ["return (await characterIdOf(channelId)) !== null;", "return true;"],
+    "9o hasCharacter は、結んだチャンネルで1人だけ当たる人だけ true（くらしの口の wear の前。G-28）"],
   ["作った料理だけを持たせる", ["if (!(typeof n === \"number\" && n >= 1)) {", "if (false) {"],
     "9c 作っていない料理は持たせない（403・書かない）"],
   ["本人のくらしだけを読む", ["${rules_gen_1.GAME_ISLAND}_${uid}", "${rules_gen_1.GAME_ISLAND}_uid-other"],

@@ -1759,20 +1759,20 @@ Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回す�
 | 項目 | 型 |
 | --- | --- |
 | `island` / `uid` | string |
-| `made` | number（はじめて `GET /game/me` を開いた時刻。**無ければ、まだ始めていない**。ジュエルの欄だけ先に在ることがある） |
+| `made` | number（はじめて `GET /game/me` を開いた時刻。**無ければ、まだ始めていない**。ジュエルの欄だけ先に在ることがある。作る取引が、はじめのジュエル（下の `jewels/starter`）を一緒に書く） |
 | `coins` | number |
 | `bag` | map（品の鍵 `m:<素材>` / `d:<料理>` → 個数。0 の鍵は消す） |
 | `recipes` / `seen` | string[]（持っているレシピ・図鑑で見た料理） |
 | `cooked` | map（料理 → 自分で作った回数。着せ替えで持たせられるのは1以上だけ） |
 | `errand` | `{tier, startedAt, endsAt}` か null |
 | `stoves` | map（かまど → `{slug, startedAt, endsAt}`。空のかまどは持たない） |
-| `wear` | 着せ替え（`site/content/game.ts` の `Wear`） |
-| `tutorial` | `{cook, errand}`（はじめの1回の時短が残っているか） |
+| `wear` | 着せ替え（`site/content/game.ts` の `Wear`）。**書けるのは、描いたキャラクターを持つ人だけ**（G-28。持たない人の `wear` は口が `no-character` で断り、何も書かない） |
+| `tutorial` | `{cook, errand}`（案内の印。**その用事をまだ一度も受け取っていなければ true**。`cook.collect` / `errand.collect` で false。時短の出どころではない。0051 決定5） |
 | `deck` | `{seed, drawn, count}`（おつかいの山札。**`seed` はどの答えにも出さない**） |
 | `ads` | `{day, used}`（広告で進めた回数。`day` は日本時間の朝4時で切る `adDay`） |
 | `adTicket` | `{id, at, exp}` か null（広告の券。1回きり・15分。`at` は出した時刻で、`SKIP.adMinMs` たつまで時短に使えない） |
 | `jewelDebt` | number（返金で負になったジュエル。0 より大きいあいだは使えない） |
-| `jewelMonth` | `{m, n}`（投げ銭で付いたジュエルの、日本時間の暦の月 `YYYY-MM` と数。月の上限を数える） |
+| `jewelMonth` | **もう書かない・読まない**（前の版の、投げ銭で付いたジュエルの月の上限の数え。0051 決定4 で上限を外した。古い書類に残っていてもそのまま） |
 | `ops` | `{op, got?}[]`（**直近32件**の操作の番号と結果。同じ番号の2度目に返す） |
 | `rev` | number（書くたびに1増える） |
 | `updatedAt` | number |
@@ -1780,15 +1780,16 @@ Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回す�
 **`gamePlayers/{id}/jewels/{grantId}`** — ジュエル1件
 
 書類IDは出どころで決まる: 投げ銭は `tip_<Checkout Session の ID>`（同じ1件が何度来ても1件）、
+はじめは `starter`（1人に1件。くらしを作る取引が一緒に書き、もう在れば書かない）、
 テスト・運営は `test_<操作の番号>` / `operator_<操作の番号>`。
 
 | 項目 | 型 |
 | --- | --- |
-| `n` | number（付いた数。一部の返金で `jewelsForTip(残った額)` まで減る） |
+| `n` | number（付いた数。投げ銭は ¥100 ごとに1つで上限なし、はじめは `SKIP.starterJewels`。一部の返金で `jewelsForTip(残った額)` まで減る） |
 | `left` | number（残り。付けるときは負い目を先に埋める） |
 | `usable` | boolean（`left > 0`。窓の問いの等しさの欄。`left` を書くたびに一緒に書く） |
-| `source` | `tip` / `test` / `operator` |
-| `ref` | string（投げ銭は Checkout Session の ID、ほかは操作の番号） |
+| `source` | `tip` / `starter` / `test` / `operator` |
+| `ref` | string（投げ銭は Checkout Session の ID、はじめは `starter`、ほかは操作の番号） |
 | `grantedAt` / `expiresAt` | number（消えるのは付いた日から `SKIP.jewelDays` 日。延びない） |
 | `revoked` / `revokedAt` | true / number（全額の返金・払い戻し請求で取り消したときだけ） |
 | `cutAt` | number（一部の返金で `n` を減らしたときだけ。減らしきれないぶんは `jewelDebt` に） |
