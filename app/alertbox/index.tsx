@@ -50,6 +50,7 @@ import {
   matchViewerByNickname,
   toViewers,
 } from "./matching.utils";
+import { heldOf } from "@/site/lib/held";
 import { changedIconUrl, createCharRefetch, shownCharUrl } from "./charRefetch";
 import { speak } from "./tts.utils";
 import { getMainTextStyle, getSubMessageStyle } from "./styles.utils";
@@ -528,7 +529,7 @@ export default function AlertBox() {
             videoUrl: pv(params.video),
             held: dish ? { dish, x: Number(x), y: Number(y), s: Number(s) } : null,
           },
-        ]);
+        ], heldOf);
         normViewersRef.current = v;
         setNormViewers(v);
       }
@@ -585,7 +586,7 @@ export default function AlertBox() {
     const fetchCharacters = async (): Promise<boolean> => {
       try {
         const characters = await getAlertboxCharacters(alertboxId);
-        const normViewers = toViewers(characters);
+        const normViewers = toViewers(characters, heldOf);
         /* **差し替えるのは取れたときだけ。** 下の catch で空にしない。
            取り直しがこけた回に名簿を捨てると、それまで出ていた人まで
            既定の絵に落ちる。いちばん悪い壊れ方なので、こけた回は

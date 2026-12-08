@@ -507,17 +507,24 @@ console.log("\n# 本物で回す");
 const failed = await run(loadWardrobe(), true);
 let bad = failed.length;
 
-/* 遊ぶ島と幅は、決まりの表（`site/content/game.ts`）が正。写しがずれたら落とす */
+/* 遊ぶ島と幅は、決まりの表（`site/content/game.ts`）が正。口は機械の写し（`rules.gen.ts`）から引く。
+   写しが表と同じかは `functions/tools/gamerules.mjs --check` が見るので、ここで TS を字で読まない
+   （字で読む手は1か所に集める。`tools/sprites/tsread_selftest.mjs` の4） */
 {
-  const game = readFileSync(join(FUNCTIONS, "..", "site/content/game.ts"), "utf8");
-  const island = /export const GAME_ISLAND = "([^"]+)"/.exec(game)?.[1];
-  const range = /export const WEAR_RANGE = \{ x: \[([\d.]+), ([\d.]+)\], y: \[([\d.]+), ([\d.]+)\], s: \[([\d.]+), ([\d.]+)\] \}/
-    .exec(game)?.slice(1).map(Number);
+  let same = false;
+  try {
+    execFileSync(process.execPath, [join(FUNCTIONS, "tools", "gamerules.mjs"), "--check"], {stdio: "pipe"});
+    same = true;
+  } catch {
+    same = false;
+  }
+  const gen = nodeRequire(join(LIB, "game", "rules.gen.js"));
   const mod = loadWardrobe();
+  const want = [...gen.WEAR_RANGE.x, ...gen.WEAR_RANGE.y, ...gen.WEAR_RANGE.s];
   const mine = [...mod.HELD_RANGE.x, ...mod.HELD_RANGE.y, ...mod.HELD_RANGE.s];
-  const good = island === mod.GAME_ISLAND && !!range && range.join() === mine.join();
+  const good = same && mod.GAME_ISLAND === gen.GAME_ISLAND && want.join() === mine.join();
   if (!good) bad += 1;
-  console.log(`  ${good ? "ok" : "NG"}   9n 遊ぶ島と幅が game.ts と同じ（${island}/${mod.GAME_ISLAND} ${range}/${mine}）`);
+  console.log(`  ${good ? "ok" : "NG"}   9n 遊ぶ島と幅が game.ts の写しと同じ（写しの突き合わせ ${same ? "ok" : "NG"}・${mod.GAME_ISLAND}/${gen.GAME_ISLAND} ${mine}/${want}）`);
 }
 
 /* ---------------- 対照 ---------------- */
