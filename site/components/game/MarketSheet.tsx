@@ -1,0 +1,302 @@
+"use client";
+
+/**
+ * **市場。** 素材と料理を、島のみんなと売り買いする。
+ *
+ * 選べるのは**決まった個数（`MARKET.lots`）と、値段の段（`MARKET.steps`）だけ。**
+ * 名前も字も出さない・打たせない（自由な数や字は、言葉の代わりに使えてしまう）。
+ * 買うときは「この値段まで」を選び、安いほうから口が集めてくる。
+ */
+
+import { useEffect, useState } from "react";
+import { GAME_RECIPES, MARKET, MATERIALS, dishKey, marketFee, materialKey, priceSteps, type ItemKey, type Listing } from "@/content/game";
+import { Coin, Go, Pic, Sheet, type Play } from "./ui";
+import { WHY, itemOf } from "./words";
+
+type Tab = "buy" | "sell" | "mine";
+
+const ORDER: ItemKey[] = [...MATERIALS.map((m) => materialKey(m.id)), ...GAME_RECIPES.map((r) => dishKey(r.slug))];
+const rank = (k: ItemKey) => {
+  const i = ORDER.indexOf(k);
+  return i < 0 ? ORDER.length : i;
+};
+/** 値段の段の呼びかた（`MARKET.steps` と同じ並び） */
+const STEP_WORD = ["やすめ", "すこし安め", "ふつう", "すこし高め", "高め"];
+
+export default function MarketSheet({ p }: { p: Play }) {
+  const [tab, setTab] = useState<Tab>("buy");
+  const [key, setKey] = useState<ItemKey | null>(null);
+  const { loadBoard } = p;
+  useEffect(() => loadBoard(), [loadBoard]);
+
+  if (key && tab === "buy") return <BuyOne p={p} k={key} back={() => setKey(null)} />;
+  if (key && tab === "sell") return <SellOne p={p} k={key} back={() => setKey(null)} />;
+
+  const open = p.me.listings.filter((l) => l.status === "open").length;
+  const proceeds = p.me.listings.reduce((n, l) => n + l.proceeds, 0);
+  return (
+    <Sheet title="市場" onClose={p.close}>
+      <div className="g-tabs" role="tablist">
+        {(
+          [
+            ["buy", "かう"],
+            ["sell", "うる"],
+            ["mine", "出したもの"],
+          ] as const
+        ).map(([id, label]) => (
+          <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "g-tab is-on" : "g-tab"} onClick={() => setTab(id)}>
+            {label}
+            {id === "mine" && proceeds > 0 && <i className="g-dot" aria-hidden />}
+          </button>
+        ))}
+      </div>
+      {tab === "buy" && <BuyList p={p} pick={setKey} />}
+      {tab === "sell" && <SellList p={p} pick={setKey} open={open} />}
+      {tab === "mine" && <Mine p={p} proceeds={proceeds} />}
+    </Sheet>
+  );
+}
+
+function BuyList({ p, pick }: { p: Play; pick: (k: ItemKey) => void }) {
+  if (!p.board) return <p className="g-note">市場をのぞいています…</p>;
+  const keys = Object.entries(p.board.board)
+    .filter(([, rows]) => rows.some((r) => r.qty > 0))
+    .map(([k]) => k)
+    .sort((a, b) => rank(a) - rank(b));
+  if (!keys.length) return <p className="g-note">いまは、何も並んでいません</p>;
+  return (
+    <ul className="g-list">
+      {keys.map((k) => {
+        const rows = p.board!.board[k].filter((r) => r.qty > 0);
+        const it = itemOf(k);
+        const low = Math.min(...rows.map((r) => r.price));
+        const qty = rows.reduce((n, r) => n + r.qty, 0);
+        return (
+          <li key={k}>
+            <button className="g-row is-press" onClick={() => pick(k)}>
+              <Pic src={it.img} size={40} />
+              <span className="g-row-main">
+                <b className="g-name">{it.name}</b>
+                <span className="g-sub">のこり {qty}</span>
+              </span>
+              <span className="g-price">
+                <Coin n={low} size={14} />
+                <span className="g-from">から</span>
+              </span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function BuyOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
+  const it = itemOf(k);
+  const rows = (p.board?.board[k] ?? []).filter((r) => r.qty > 0).sort((a, b) => a.step - b.step);
+  const [cap, setCap] = useState(rows[0]?.step ?? 0);
+  const [qty, setQty] = useState(1);
+  let n = 0;
+  let cost = 0;
+  for (const r of rows) {
+    if (r.step > cap || n >= qty) continue;
+    const take = Math.min(qty - n, r.qty);
+    n += take;
+    cost += take * r.price;
+  }
+  return (
+    <Sheet title={it.name} onClose={back}>
+      <div className="g-pick-head">
+        <Pic src={it.img} size={56} />
+        <Coin n={p.me.coins} size={18} />
+      </div>
+      <h3 className="g-h3">この値段まで</h3>
+      <div className="g-chips">
+        {rows.map((r) => (
+          <button key={r.step} className={cap === r.step ? "g-chip is-on" : "g-chip"} onClick={() => setCap(r.step)} aria-pressed={cap === r.step}>
+            <Coin n={r.price} size={13} />
+            <span className="g-chip-sub">のこり{r.qty}</span>
+          </button>
+        ))}
+      </div>
+      <h3 className="g-h3">いくつ</h3>
+      <div className="g-chips">
+        {MARKET.lots
+          .filter((l) => l <= MARKET.maxBuy)
+          .map((l) => (
+            <button key={l} className={qty === l ? "g-chip is-on" : "g-chip"} onClick={() => setQty(l)} aria-pressed={qty === l}>
+              {l}つ
+            </button>
+          ))}
+      </div>
+      <div className="g-confirm">
+        <Go
+          disabled={p.busy || !n || p.me.coins < (rows[0]?.price ?? Infinity)}
+          onClick={async () => {
+            const r = await p.trade({ type: "buy", key: k, qty, maxStep: cap });
+            if (r.ok) {
+              p.say(`${it.name}を${r.got?.bought ?? n}つ買った`);
+              p.loadBoard();
+              back();
+            }
+          }}
+        >
+          <span className="g-go-stack">
+            <span>{n}つ買う</span>
+            <Coin n={cost} size={13} />
+          </span>
+        </Go>
+      </div>
+    </Sheet>
+  );
+}
+
+function SellList({ p, pick, open }: { p: Play; pick: (k: ItemKey) => void; open: number }) {
+  const keys = Object.entries(p.me.bag)
+    .filter(([, n]) => n > 0)
+    .map(([k]) => k)
+    .sort((a, b) => rank(a) - rank(b));
+  return (
+    <>
+      {open >= MARKET.maxListings && <p className="g-note">{WHY["listing-limit"]}</p>}
+      {!keys.length && <p className="g-note">出せるものを、まだ持っていません</p>}
+      <ul className="g-list">
+        {keys.map((k) => {
+          const it = itemOf(k);
+          return (
+            <li key={k}>
+              <button className="g-row is-press" onClick={() => pick(k)} disabled={open >= MARKET.maxListings}>
+                <Pic src={it.img} size={40} />
+                <span className="g-row-main">
+                  <b className="g-name">{it.name}</b>
+                  <span className="g-sub">持っている {p.me.bag[k]}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+function SellOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
+  const it = itemOf(k);
+  const have = p.me.bag[k] ?? 0;
+  const lots = MARKET.lots.filter((l) => l <= have);
+  const steps = priceSteps(k);
+  const [lot, setLot] = useState(lots[0] ?? 0);
+  const [step, setStep] = useState(2);
+  const total = lot * steps[step];
+  const low = (p.board?.board[k] ?? []).filter((r) => r.qty > 0).map((r) => r.price);
+  return (
+    <Sheet title={it.name} onClose={back}>
+      <div className="g-pick-head">
+        <Pic src={it.img} size={56} />
+        <span className="g-sub">持っている {have}</span>
+        {low.length > 0 && (
+          <span className="g-sub">
+            いま市場に <Coin n={Math.min(...low)} size={12} /> から
+          </span>
+        )}
+      </div>
+      <h3 className="g-h3">いくつ</h3>
+      <div className="g-chips">
+        {MARKET.lots.map((l) => (
+          <button key={l} className={lot === l ? "g-chip is-on" : "g-chip"} onClick={() => setLot(l)} disabled={l > have} aria-pressed={lot === l}>
+            {l}つ
+          </button>
+        ))}
+      </div>
+      <h3 className="g-h3">1つの値段</h3>
+      <div className="g-chips">
+        {steps.map((price, i) => (
+          <button key={i} className={step === i ? "g-chip is-on" : "g-chip"} onClick={() => setStep(i)} aria-pressed={step === i}>
+            <Coin n={price} size={13} />
+            <span className="g-chip-sub">{STEP_WORD[i]}</span>
+          </button>
+        ))}
+      </div>
+      <div className="g-confirm">
+        <p className="g-sub">
+          ぜんぶ売れたら <Coin n={total ? total - marketFee(total) : 0} size={14} />
+        </p>
+        <Go
+          disabled={p.busy || !lot}
+          onClick={async () => {
+            const r = await p.trade({ type: "list", key: k, lot, step });
+            if (r.ok) {
+              p.say(`${it.name}を${lot}つ並べたよ`);
+              back();
+            }
+          }}
+        >
+          並べる
+        </Go>
+      </div>
+    </Sheet>
+  );
+}
+
+function statusWord(l: Listing): string {
+  if (l.status === "open") return l.sold ? `${l.sold}つ売れた` : "並べています";
+  if (l.status === "cancelled") return "さげました";
+  return l.sold === l.qty ? "売り切れ" : "もどってきました";
+}
+
+function Mine({ p, proceeds }: { p: Play; proceeds: number }) {
+  const list = [...p.me.listings].sort((a, b) => (a.status === "open" ? 0 : 1) - (b.status === "open" ? 0 : 1) || b.createdAt - a.createdAt);
+  return (
+    <>
+      {proceeds > 0 && (
+        <div className="g-confirm">
+          <Go
+            tone="gold"
+            disabled={p.busy}
+            onClick={async () => {
+              const r = await p.trade({ type: "claim" });
+              if (r.ok) p.say(`売り上げのコイン ${r.got?.coins ?? proceeds} を受け取った`);
+            }}
+          >
+            <span className="g-go-stack">
+              <span>売り上げを受け取る</span>
+              <Coin n={proceeds} size={13} />
+            </span>
+          </Go>
+        </div>
+      )}
+      {!list.length && <p className="g-note">まだ何も並べていません</p>}
+      <ul className="g-list">
+        {list.map((l) => {
+          const it = itemOf(l.key);
+          return (
+            <li key={l.id} className={l.status === "open" ? "g-row" : "g-row is-closed"}>
+              <Pic src={it.img} size={40} />
+              <div className="g-row-main">
+                <b className="g-name">
+                  {it.name} ×{l.qty}
+                </b>
+                <span className="g-sub">
+                  1つ <Coin n={l.price} size={12} />・{statusWord(l)}
+                </span>
+              </div>
+              {l.status === "open" && (
+                <Go
+                  tone="sub"
+                  small
+                  disabled={p.busy}
+                  onClick={async () => {
+                    const r = await p.trade({ type: "cancel", id: l.id });
+                    if (r.ok) p.say(`${it.name}をさげたよ`);
+                  }}
+                >
+                  さげる
+                </Go>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
