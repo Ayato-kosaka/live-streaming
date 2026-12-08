@@ -161,7 +161,28 @@ function collRef(path, where = null, lim = undefined) {
   };
 }
 
-const DB = {collection: (name) => collRef(name)};
+/* 取引は、読んで・書くものを溜めて・最後にまとめて書く（持たせた料理を写す
+   `applyHeld` が使う）。ぶつかりのやり直しは `game_held_selftest.mjs` が見る */
+const DB = {
+  collection: (name) => collRef(name),
+  runTransaction: async (fn) => {
+    const writes = [];
+    const tx = {
+      get: (ref) => ref.get(),
+      set: (ref, v, opt) => {
+        writes.push(() => ref.set(v, opt));
+        return tx;
+      },
+      update: (ref, v) => {
+        writes.push(() => ref.update(v));
+        return tx;
+      },
+    };
+    const out = await fn(tx);
+    for (const w of writes) await w();
+    return out;
+  },
+};
 const admin = {
   apps: [{}],
   initializeApp: () => {},

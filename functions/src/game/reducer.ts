@@ -58,8 +58,11 @@ export type Deck = {seed: number; drawn: number; count: number};
 /** 控えておく1操作。同じ番号が来たら `got` をそのまま返す */
 export type OpRecord = {op: string; got?: Got};
 
-/** 広告の券。1枚だけ持つ（新しく出すと前のは消える）。1回きり・短い寿命 */
-export type AdTicket = {id: string; exp: number};
+/**
+ * 広告の券。1枚だけ持つ（新しく出すと前のは消える）。1回きり・短い寿命。
+ * `at` は出した時刻で、`SKIP.adMinMs` たつまでは時短に使えない
+ */
+export type AdTicket = {id: string; at: number; exp: number};
 
 /** くらし（`gamePlayers/{島}_{uid}` の中身）。`Me` は、ここから作る */
 export type Life = {
@@ -289,7 +292,7 @@ export function lifeOf(v: Record<string, unknown>): Life | null {
     },
     ads: {day: String(ads.day ?? ""), used: Number(ads.used) || 0},
     adTicket: tk && typeof tk.id === "string" && typeof tk.exp === "number" ?
-      {id: tk.id, exp: tk.exp} : null,
+      {id: tk.id, at: Number(tk.at) || 0, exp: tk.exp} : null,
     jewelDebt: Number(v.jewelDebt) || 0,
     ops: Array.isArray(v.ops) ?
       (v.ops as unknown[]).filter((o): o is OpRecord =>
@@ -552,6 +555,10 @@ export function reduce(
       if (usedToday >= SKIP.adPerDay) return no("ad-limit");
       const t = next.adTicket;
       if (!t || t.id !== act.ticket || t.exp <= now) return no("bad-request");
+      /* **出してすぐの券では進まない**（`SKIP.adMinMs`）。見本の広告を見ずに
+         券と時短を続けて送るだけの道を塞ぐ。まだなら「できていない」と答え、
+         券は残す（見終わってから同じ券で送り直せる） */
+      if (now - t.at < SKIP.adMinMs) return no("not-done");
       next.adTicket = null;
       next.ads = {day, used: usedToday + 1};
       job.endsAt = Math.max(now, job.endsAt - SKIP.adMinutes * 60_000);
@@ -563,7 +570,7 @@ export function reduce(
     const day = adDay(now);
     const usedToday = next.ads.day === day ? next.ads.used : 0;
     if (usedToday >= SKIP.adPerDay) return no("ad-limit");
-    next.adTicket = {id: env.newId, exp: now + TICKET_MS};
+    next.adTicket = {id: env.newId, at: now, exp: now + TICKET_MS};
     got = {ticket: env.newId};
     break;
   }

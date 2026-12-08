@@ -1770,7 +1770,7 @@ Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回す�
 | `tutorial` | `{cook, errand}`（はじめの1回の時短が残っているか） |
 | `deck` | `{seed, drawn, count}`（おつかいの山札。**`seed` はどの答えにも出さない**） |
 | `ads` | `{day, used}`（広告で進めた回数。`day` は日本時間の朝4時で切る `adDay`） |
-| `adTicket` | `{id, exp}` か null（広告の券。1回きり・15分） |
+| `adTicket` | `{id, at, exp}` か null（広告の券。1回きり・15分。`at` は出した時刻で、`SKIP.adMinMs` たつまで時短に使えない） |
 | `jewelDebt` | number（返金で負になったジュエル。0 より大きいあいだは使えない） |
 | `jewelMonth` | `{m, n}`（投げ銭で付いたジュエルの、日本時間の暦の月 `YYYY-MM` と数。月の上限を数える） |
 | `ops` | `{op, got?}[]`（**直近32件**の操作の番号と結果。同じ番号の2度目に返す） |
@@ -1784,14 +1784,17 @@ Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回す�
 
 | 項目 | 型 |
 | --- | --- |
-| `n` | number（付いた数） |
+| `n` | number（付いた数。一部の返金で `jewelsForTip(残った額)` まで減る） |
 | `left` | number（残り。付けるときは負い目を先に埋める） |
+| `usable` | boolean（`left > 0`。窓の問いの等しさの欄。`left` を書くたびに一緒に書く） |
 | `source` | `tip` / `test` / `operator` |
 | `ref` | string（投げ銭は Checkout Session の ID、ほかは操作の番号） |
 | `grantedAt` / `expiresAt` | number（消えるのは付いた日から `SKIP.jewelDays` 日。延びない） |
-| `revoked` / `revokedAt` | true / number（返金・払い戻し請求で取り消したときだけ） |
+| `revoked` / `revokedAt` | true / number（全額の返金・払い戻し請求で取り消したときだけ） |
+| `cutAt` | number（一部の返金で `n` を減らしたときだけ。減らしきれないぶんは `jewelDebt` に） |
 
-使うのは消える日の近いものから。引くのは `left > 0` の窓（`LOTS_MAX` 件。埋まったら `logger.error` で鳴る）。
+使うのは消える日の近いものから。引くのは `usable == true` かつ期限の来ていないものを、消える日の近い順に `LOTS_MAX` 件
+（埋まったら `logger.error` で鳴る）。索引は `usable, expiresAt` を `firestore.indexes.json` に置く。
 
 **`gameIsland/{島}`** — 島の開き（写し。元は下の数え札）
 
@@ -1821,6 +1824,8 @@ Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回す�
 
 買う人の取引は出品だけを書き、出した人のくらしは書かない（G-94）。
 出した人は `POST /game/market` の `claim`（受け取り）か `cancel`（取り下げ）で、自分の取引で受け取る。
+期限の過ぎた `open` は、買う人の取引が見かけたときに `status: done` にする（`live` はそのまま。出した人の `claim` で戻る）。
+1人の `live` な出品は `MARKET.maxUnclaimed` まで（出品の口が断る）。
 索引は `island, key, status, price, createdAt`（買いの候補を安い順・出した順に引く）を `firestore.indexes.json` に置く。
 
 **退避（`python/backup/plan.py`）には、まだ入れていない。**

@@ -21,6 +21,12 @@
  * 7. 広告は1日 `SKIP.adPerDay` 回まで。日が変われば戻る
  * 8. 広告を止めている（`GAME_ADS_MOCK` が "1" でない）あいだは `ad-off`
  * 9. テスト・運営のジュエルを付けられるのはあやとだけ。同じ操作の番号は1回
+ * 10. 広告の券は、出してから `SKIP.adMinMs` たつまで進まない（`not-done`。券は残る）
+ * 11. 一部の返金は、残った額で付く数まで減らす。使ったぶんは負い目。何度来ても1回
+ * 12. 期限の過ぎた使い残しで窓が埋まっても、使えるジュエルが見えて使える
+ * 13. 窓より多く持っていても、消える日の近いものから使う（G-53）
+ * 14. ジュエルの読みで「取引が閉じている」と答えられても、時短は1回だけやり直して通る。
+ *     減るのは1回ぶん。同じ番号の2度目は何も減らさない（#1633 の見直し 9）
  *
  * ## 対照
  *
@@ -152,20 +158,25 @@ function envOf(patches) {
     }, res, {whoIs: async () => null, takeQuota: async () => true, clean});
     return out;
   };
-  const refund = (pi, evt = "evt_refund_1") => deliver({
+  const refund = (pi, evt = "evt_refund_1", amount = 300, refunded = amount) => deliver({
     id: evt,
     object: "event",
     type: "charge.refunded",
     livemode: true,
     created: Math.floor(clock.t / 1000),
-    data: {object: {object: "charge", amount: 300, amount_refunded: 300,
+    data: {object: {object: "charge", amount, amount_refunded: refunded,
       payment_intent: pi}},
   });
+  /** ジュエル1件を直に置く（窓の確かめの材料）。版も進める */
+  const lot = (uid, id, v) => poke(`${pid(uid)}/jewels/${id}`, (d) => Object.assign(d, {
+    n: 1, left: 1, usable: true, source: "operator", ref: id,
+    grantedAt: T0 - 200 * DAY, ...v,
+  }));
   const mark = () => fdb.stats.writes.length;
   const wrote = (from) => fdb.stats.writes.slice(from)
     .filter((p) => /^game(Players|Island|Listings)\//.test(p)).length;
   return {fdb, clock, call, quota, op, act, me, grant, pid, doc, poke, paid, refund,
-    mark, wrote};
+    lot, mark, wrote};
 }
 
 const why = (r) => `${r.status} ${JSON.stringify(r.body).slice(0, 220)}`;
@@ -306,6 +317,7 @@ const checks = [
       const t = await E.act("Bearer a", {type: "ad.ticket"});
       const id = t.body.got?.ticket;
       if (!t.body.ok || !/^[a-f0-9]{32}$/.test(id ?? "")) return `券 ${why(t)}`;
+      E.clock.t += R.SKIP.adMinMs;
       const s1 = await E.act("Bearer a", {type: "skip", job: "errand", source: "ad", ticket: id});
       if (!s1.body.ok || s1.body.me.errand.endsAt !== end0 - R.SKIP.adMinutes * MIN) {
         return `1回目 ${why(s1)}`;
@@ -318,6 +330,7 @@ const checks = [
       await E.me("Bearer b");
       await E.act("Bearer b", {type: "errand.start", tier: "l"});
       const tb = (await E.act("Bearer b", {type: "ad.ticket"})).body.got?.ticket;
+      E.clock.t += R.SKIP.adMinMs;
       const sx = await E.act("Bearer a", {type: "skip", job: "errand", source: "ad", ticket: tb});
       if (sx.status !== 400) return `よその人の券 ${why(sx)}`;
       /* 期限の過ぎた券 */
@@ -334,6 +347,7 @@ const checks = [
       await E.act("Bearer a", {type: "errand.start", tier: "l"});
       for (let i = 0; i < R.SKIP.adPerDay; i++) {
         const id = (await E.act("Bearer a", {type: "ad.ticket"})).body.got?.ticket;
+        E.clock.t += R.SKIP.adMinMs;
         const s = await E.act("Bearer a", {type: "skip", job: "errand", source: "ad", ticket: id});
         if (!s.body.ok) return `${i + 1}回目 ${why(s)}`;
       }
@@ -343,6 +357,7 @@ const checks = [
       await E.act("Bearer a", {type: "errand.collect"});
       await E.act("Bearer a", {type: "errand.start", tier: "l"});
       const id = (await E.act("Bearer a", {type: "ad.ticket"})).body.got?.ticket;
+      E.clock.t += R.SKIP.adMinMs;
       const s = await E.act("Bearer a", {type: "skip", job: "errand", source: "ad", ticket: id});
       return (s.body.ok && s.body.me.ads.left === R.SKIP.adPerDay - 1) || `次の日 ${why(s)}`;
     },
@@ -387,22 +402,137 @@ const checks = [
       return (j.n === 5 && j.debt === 0) || `見せる数 ${JSON.stringify(j)}`;
     },
   },
+  {
+    name: "10 広告の券は、出してから SKIP.adMinMs たつまで進まない（券は残る）",
+    run: async (E) => {
+      await E.me("Bearer a");
+      await E.act("Bearer a", {type: "errand.start", tier: "l"});
+      const end0 = T0 + 480 * MIN;
+      const id = (await E.act("Bearer a", {type: "ad.ticket"})).body.got?.ticket;
+      const s0 = await E.act("Bearer a", {type: "skip", job: "errand", source: "ad", ticket: id});
+      if (s0.status !== 200 || s0.body.why !== "not-done" || s0.body.me.errand.endsAt !== end0 ||
+        s0.body.me.ads.left !== R.SKIP.adPerDay) {
+        return `出してすぐ進んだ ${why(s0)}`;
+      }
+      E.clock.t += R.SKIP.adMinMs - 1;
+      const s1 = await E.act("Bearer a", {type: "skip", job: "errand", source: "ad", ticket: id});
+      if (s1.body.why !== "not-done") return `1ミリ秒前に進んだ ${why(s1)}`;
+      E.clock.t += 1;
+      const s2 = await E.act("Bearer a", {type: "skip", job: "errand", source: "ad", ticket: id});
+      return (s2.body.ok && s2.body.me.errand.endsAt === end0 - R.SKIP.adMinutes * MIN) ||
+        `見終わったのに進まない（同じ券） ${why(s2)}`;
+    },
+  },
+  {
+    name: "11 一部の返金は、残った額で付く数まで減らす。使ったぶんは負い目。何度来ても1回",
+    run: async (E) => {
+      await E.me("Bearer a");
+      /* 使っていない1件: ¥5,000 のうち ¥2,000 を返す → 30 個残る */
+      await E.paid({session: "cs_live_part0", yen: 5000});
+      await E.refund("pi_cs_live_part0", "evt_part0", 5000, 2000);
+      const g0 = E.doc(`${E.pid(UID.a)}/jewels/tip_cs_live_part0`);
+      if (g0?.n !== R.jewelsForTip(3000, 0) || g0.left !== g0.n || (await jw(E)).debt !== 0) {
+        return `使っていない1件 ${JSON.stringify(g0)}`;
+      }
+      /* 3つ使った1件: ¥5,000 のうち ¥4,900 を返す → 1 個だけ残し、使いすぎた2つは負い目 */
+      await E.paid({session: "cs_live_part1", yen: 5000});
+      E.poke(`${E.pid(UID.a)}/jewels/tip_cs_live_part0`, (v) => {
+        v.left = 0;
+        v.usable = false;
+      });
+      for (let i = 0; i < 3; i++) {
+        const k = await jewelErrand(E);
+        if (!k.body.ok) return `使えない ${why(k)}`;
+      }
+      await E.refund("pi_cs_live_part1", "evt_part1", 5000, 4900);
+      const j1 = await jw(E);
+      const g1 = E.doc(`${E.pid(UID.a)}/jewels/tip_cs_live_part1`);
+      if (j1.n !== 0 || j1.debt !== 2 || g1?.n !== 1 || g1.left !== 0) {
+        return `¥4,900 を返したあと ${JSON.stringify(j1)} ${JSON.stringify(g1)}`;
+      }
+      /* 同じ知らせがもう一度・返した額の小さい知らせが後から来ても、動かない */
+      await E.refund("pi_cs_live_part1", "evt_part1b", 5000, 4900);
+      await E.refund("pi_cs_live_part1", "evt_part1c", 5000, 4000);
+      const j2 = await jw(E);
+      if (j2.debt !== 2 || E.doc(`${E.pid(UID.a)}/jewels/tip_cs_live_part1`)?.n !== 1) {
+        return `2通目で動いた ${JSON.stringify(j2)}`;
+      }
+      /* あとで全額を返すと、残した1つも負い目になる（使った3つぶん） */
+      await E.refund("pi_cs_live_part1", "evt_part1d", 5000, 5000);
+      const j3 = await jw(E);
+      return j3.debt === 3 || `全額を返したあと ${JSON.stringify(j3)}`;
+    },
+  },
+  {
+    name: "12 期限の過ぎた使い残しで窓が埋まっても、使えるジュエルが見えて使える",
+    run: async (E) => {
+      await E.me("Bearer a");
+      for (let i = 0; i < 200; i++) {
+        E.lot(UID.a, `old_${String(i).padStart(3, "0")}`, {expiresAt: T0 - DAY + i});
+      }
+      await E.grant(UID.a, 3);
+      const j = await jw(E);
+      if (j.n !== 3) return `見える数 ${JSON.stringify(j)}`;
+      const k = await jewelErrand(E);
+      return (k.body.ok && (await jw(E)).n === 2) || `使えない ${why(k)}`;
+    },
+  },
+  {
+    name: "13 窓より多く持っていても、消える日の近いものから使う（G-53）",
+    run: async (E) => {
+      await E.me("Bearer a");
+      for (let i = 0; i < 200; i++) {
+        E.lot(UID.a, `a_${String(i).padStart(3, "0")}`, {expiresAt: T0 + 50 * DAY + i});
+      }
+      E.lot(UID.a, "z_soonest", {expiresAt: T0 + DAY});
+      const k = await jewelErrand(E);
+      if (!k.body.ok) return `使えない ${why(k)}`;
+      const z = E.doc(`${E.pid(UID.a)}/jewels/z_soonest`);
+      return (z.left === 0 && z.usable === false) || `いちばん早く消えるものが残った ${JSON.stringify(z)}`;
+    },
+  },
+  {
+    name: "14 取引が閉じたと答えられても、時短は1回だけやり直して通る。減るのは1回ぶん",
+    run: async (E) => {
+      await E.me("Bearer a");
+      await E.grant(UID.a, 3);
+      const s = await E.act("Bearer a", {type: "errand.start", tier: "s"});
+      if (!s.body.ok) return `出せない ${why(s)}`;
+      /* 本物の Firestore の見本（emulator）が返した答えそのもの。SDK はこれをやり直さない */
+      E.fdb.faults.push({
+        when: (x) => x.kind === "query" && x.path.endsWith("/jewels"),
+        err: Object.assign(
+          new Error("3 INVALID_ARGUMENT: Transaction is invalid or closed"), {code: 3}),
+      });
+      const body = {op: "op-closed-0001", type: "skip", job: "errand", source: "jewel"};
+      const k = await E.call("POST", "/game/act", "Bearer a", body);
+      if (E.fdb.faults.length) return "閉じた答えを1回も返していない（確かめになっていない）";
+      if (!k.body?.ok) return `やり直さずに落ちた ${why(k)}`;
+      const j1 = await jw(E);
+      if (j1.n !== 2) return `減った数が違う ${JSON.stringify(j1)}`;
+      const again = await E.call("POST", "/game/act", "Bearer a", body);
+      const j2 = await jw(E);
+      return (again.body?.ok && j2.n === 2) || `同じ番号の2度目で動いた ${why(again)} ${JSON.stringify(j2)}`;
+    },
+  },
 ];
 
 const breaks = {
   expiry: {
-    why: "期限の過ぎたジュエルも使える",
-    patches: {"game/ledger": [[
-      ".filter((g) => !g.revoked && g.left > 0 && g.expiresAt > now)",
-      ".filter((g) => !g.revoked && g.left > 0)",
-    ]]},
-    red: [checks[0].name],
+    why: "期限の過ぎたジュエルも使える（窓の問いと、読んだあとの選り分けの両方を外す）",
+    patches: {"game/ledger": [
+      [".filter((g) => !g.revoked && g.left > 0 && g.expiresAt > now)",
+        ".filter((g) => !g.revoked && g.left > 0)"],
+      [".where(\"expiresAt\", \">\", now)", ".where(\"expiresAt\", \">\", 0)"],
+    ]},
+    red: [checks[0].name, checks[11].name],
   },
   nearest: {
     why: "消える日の遠いものから使う",
     patches: {"game/ledger": [[".sort((a, b) => a.expiresAt - b.expiresAt ||",
       ".sort((a, b) => b.expiresAt - a.expiresAt ||"]]},
-    red: [checks[1].name],
+    /* 13 も赤くなる: 窓の中でも、使う順は読んだあとの並べ替えが決める */
+    red: [checks[1].name, checks[12].name],
   },
   revoke: {
     why: "取り消しで、使ったぶんを負い目にしない",
@@ -410,7 +540,8 @@ const breaks = {
       "const used = Math.max(0, grant.n - Math.max(0, grant.left));",
       "const used = 0;",
     ]]},
-    red: [checks[2].name],
+    /* 11 も赤くなる: 一部の返金のあとに全額を返すと、残した1つぶんが負い目になる */
+    red: [checks[2].name, checks[10].name],
   },
   debt: {
     why: "負い目があっても使える",
@@ -449,6 +580,41 @@ const breaks = {
     why: "誰でもジュエルを付けられる",
     patches: {"game/http": [["if (!owner) {", "if (false) {"]]},
     red: [checks[8].name],
+  },
+  adage: {
+    why: "出してすぐの広告の券でも進める",
+    patches: {"game/reducer": [["if (now - t.at < rules_gen_1.SKIP.adMinMs)", "if (false)"]]},
+    red: [checks[9].name],
+  },
+  partial: {
+    why: "一部の返金ではジュエルを減らさない",
+    patches: {"tip": [[
+      "await cutTipJewels(idOf(c.payment_intent), c.amount - c.amount_refunded);",
+      "void 0;",
+    ]]},
+    red: [checks[10].name],
+  },
+  partialdebt: {
+    why: "一部の返金で、使いすぎたぶんを負い目にしない",
+    patches: {"game/ledger": [[
+      "Math.max(0, debt) + cut - fromLeft", "Math.max(0, debt)",
+    ]]},
+    red: [checks[10].name],
+  },
+  window: {
+    why: "窓の問いで期限の過ぎたものを外さない（前の形）",
+    patches: {"game/ledger": [[".where(\"expiresAt\", \">\", now)", ".where(\"expiresAt\", \">\", 0)"]]},
+    red: [checks[11].name],
+  },
+  order: {
+    why: "窓を消える日の順に切らない（前の形）",
+    patches: {"game/ledger": [[".orderBy(\"expiresAt\", \"asc\")", ""]]},
+    red: [checks[12].name],
+  },
+  closed: {
+    why: "取引が閉じたと答えられたら、やり直さずに投げる（SDK のまま）",
+    patches: {"game/store": [["if (!closedTx(e))", "if (true)"]]},
+    red: [checks[13].name],
   },
 };
 

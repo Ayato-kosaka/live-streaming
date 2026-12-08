@@ -77,13 +77,35 @@ function apply(cur, v, merge) {
 const tick = () => new Promise((r) => setImmediate(r));
 
 /**
+ * `update` の `{"a.b": x}` を `{a: {b: x}}` にする（`merge` で重ねる）。
+ * @param {object} v 書くもの
+ * @return {object} 入れ子にしたもの
+ */
+function dotted(v) {
+  const out = {};
+  for (const [k, x] of Object.entries(v)) {
+    const keys = k.split(".");
+    let at = out;
+    for (const key of keys.slice(0, -1)) {
+      if (!isPlain(at[key])) at[key] = {};
+      at = at[key];
+    }
+    at[keys[keys.length - 1]] = x;
+  }
+  return out;
+}
+
+/**
  * 偽の Firestore を1つ作る。
- * @return {object} `{db, docs, stats}`
+ * @return {object} `{db, docs, stats, faults}`
  */
 export function makeDb() {
   /** 道 → {v, ver} */
   const docs = new Map();
-  const stats = {retries: 0, commits: 0, writes: []};
+  /* reads は読んだ書類の数（問いなら返った件数）。温かいインスタンスの控えを見る */
+  const stats = {retries: 0, commits: 0, writes: [], reads: 0};
+  /* 取引の中の読みで1回だけ投げるもの（`{when(ref), err}`）。本物の答えを真似る */
+  const faults = [];
   let seq = 0;
 
   const verOf = (p) => docs.get(p)?.ver ?? 0;
@@ -95,17 +117,21 @@ export function makeDb() {
       return;
     }
     const had = docs.get(path)?.v;
-    docs.set(path, {v: apply(had, v, op === "update" || !!opt?.merge), ver: seq});
+    /* `update` の `a.b` は入れ物の中の1欄だけ（本物と同じ） */
+    const val = op === "update" ? dotted(v) : v;
+    docs.set(path, {v: apply(had, val, op === "update" || !!opt?.merge), ver: seq});
   };
 
+  /* 読んだ時点の中身を写して持つ（あとで書類を直に書き換えても、読んだものは変わらない） */
   const snapOf = (path) => {
     const d = docs.get(path);
+    const v = d ? structuredClone(d.v) : undefined;
     return {
       id: path.split("/").pop(),
       exists: !!d,
       ref: docRef(path),
-      data: () => (d ? structuredClone(d.v) : undefined),
-      get: (k) => (d ? structuredClone(d.v[k]) : undefined),
+      data: () => (v ? structuredClone(v) : undefined),
+      get: (k) => (v ? structuredClone(v[k]) : undefined),
     };
   };
 
@@ -116,6 +142,7 @@ export function makeDb() {
       kind: "doc",
       get: async () => {
         await tick();
+        stats.reads += 1;
         return snapOf(path);
       },
       set: async (v, opt) => write("set", path, v, opt),
@@ -170,7 +197,9 @@ export function makeDb() {
       limit: (n) => next({lim: n}),
       get: async () => {
         await tick();
-        return run();
+        const out = run();
+        stats.reads += out.size;
+        return out;
       },
       run,
     };
@@ -185,13 +214,17 @@ export function makeDb() {
         get: async (x) => {
           if (writes.length) throw new Error("取引の中で、書いたあとに読んだ");
           await tick();
+          const f = faults.findIndex((y) => y.when(x));
+          if (f >= 0) throw faults.splice(f, 1)[0].err;
           if (x.kind === "query") {
             const ids = x.rows();
             queries.push({x, key: ids.join("|")});
             for (const p of ids) reads.set(p, verOf(p));
+            stats.reads += ids.length;
             return x.run();
           }
           reads.set(x.path, verOf(x.path));
+          stats.reads += 1;
           return snapOf(x.path);
         },
         set: (ref, v, opt) => {
@@ -228,7 +261,7 @@ export function makeDb() {
     runTransaction,
     getAll: async (...refs) => Promise.all(refs.map((r) => r.get())),
   };
-  return {db, docs, stats};
+  return {db, docs, stats, faults};
 }
 
 /** 偽の firebase-admin。`firestore()` は、いま差している Firestore を返す */

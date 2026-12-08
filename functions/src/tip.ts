@@ -65,7 +65,12 @@ import {verifiedClaims} from "./idToken";
 /* 島のくらしのジュエル（決定の記録 0048）。**決まりの写しと台帳だけ**を読む
    （どちらも実行時に何も読み込まない1枚。遊びの中身はお金の道に引き込まない）。 */
 import {GAME_ISLAND, SKIP, jewelsForTip} from "./game/rules.gen";
-import {addTipGrant, readBook, revokeTipGrant} from "./game/ledger";
+import {
+  addTipGrant,
+  cutTipGrant,
+  readBook,
+  revokeTipGrant,
+} from "./game/ledger";
 
 if (admin.apps.length === 0) admin.initializeApp();
 const db = admin.firestore();
@@ -900,7 +905,7 @@ export async function recordPaid(
     const feed = feedRef ? await tx.get(feedRef) : null;
     /* 取引は読みが先。付けるなら、その人の台帳もここで読む */
     const book = jewels ?
-      await readBook(tx, db, GAME_ISLAND, String(md.uid)) : null;
+      await readBook(tx, db, GAME_ISLAND, String(md.uid), Date.now()) : null;
     if (cur.exists) return "already" as Outcome;
     tx.set(tipRef, {
       livemode,
@@ -1017,8 +1022,13 @@ async function onChargeTrouble(event: Stripe.Event): Promise<Outcome> {
   let status = "";
   if (event.type === "charge.refunded") {
     const c = event.data.object as Stripe.Charge;
-    /* **全額を返したときだけ。** 一部の返金は、払った額が残っている。 */
-    if (!(c.amount_refunded >= c.amount)) return "ignored";
+    /* **全額を返したときだけ `status` を直す。** 一部の返金は、払った額が残っている。
+       ただし島のくらしのジュエルは、残った額で付く数まで減らす（#1633 の見直し 4。
+       ¥5,000 のうち ¥4,900 を返して 50 個が残る、をなくす） */
+    if (!(c.amount_refunded >= c.amount)) {
+      await cutTipJewels(idOf(c.payment_intent), c.amount - c.amount_refunded);
+      return "ignored";
+    }
     pi = idOf(c.payment_intent);
     status = "refunded";
   } else {
@@ -1042,6 +1052,28 @@ async function onChargeTrouble(event: Stripe.Event): Promise<Outcome> {
     if (uid) await revokeTipGrant(db, GAME_ISLAND, uid, d.id, Date.now());
   }
   return "status";
+}
+
+/**
+ * 一部の返金で、その投げ銭のジュエルを**返したあとの額で付く数まで**減らす（G-54）。
+ *
+ * 数は `jewelsForTip(残った額)` と、いま付いている数の小さいほう（付けたときに
+ * 月の上限で減っていれば、それより増やさない）。使ってしまったぶんは負い目になる。
+ * 知らせは何度来ても同じ額を言うので、2度目は減らすものが無く何もしない。
+ * 付けていなければ（止めていた・0 だった）何もしない。落ちたら投げて 5xx。
+ * @param {string} pi 支払いの ID
+ * @param {number} kept 返したあとに残った額（円）
+ * @return {Promise<void>} 終わり
+ */
+async function cutTipJewels(pi: string, kept: number): Promise<void> {
+  if (!pi) return;
+  const q = await SITE_TIPS.where("paymentIntentId", "==", pi).limit(2).get();
+  for (const d of q.docs) {
+    const uid = String(d.data()?.uid ?? "");
+    if (!uid) continue;
+    await cutTipGrant(db, GAME_ISLAND, uid, d.id, jewelsForTip(kept, 0),
+      Date.now());
+  }
 }
 
 /**

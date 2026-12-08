@@ -20,6 +20,7 @@
 
 import * as admin from "firebase-admin";
 import {randomBytes, randomInt} from "crypto";
+import {logger} from "firebase-functions";
 import {capHit} from "../capWatch";
 import {
   GAME_ISLAND,
@@ -70,6 +71,47 @@ import {
 if (admin.apps.length === 0) admin.initializeApp();
 const db = admin.firestore();
 
+/**
+ * Firestore が「取引が閉じている」と答えたか
+ * （`3 INVALID_ARGUMENT: Transaction is invalid or closed`）。
+ *
+ * 1人が操作を2つ並べて送ると（ジュエルの時短2つ。本物の Firestore の見本
+ * （emulator）で31回に2回）、ぶつかって閉じられた取引に、あとの読みが
+ * この答えを受ける。SDK は ABORTED ならやり直すが、これは引数の誤りに数えて
+ * やり直さない（`@google-cloud/firestore` の `isRetryableTransactionError`）。
+ * そのままでは口が 500 を返す（#1633 の見直し 9）。
+ * @param {unknown} e 投げられたもの
+ * @return {boolean} 閉じた取引の答えか
+ */
+function closedTx(e: unknown): boolean {
+  const x = (e ?? {}) as {code?: unknown; message?: unknown};
+  return x.code === 3 &&
+    /Transaction is invalid or closed/i.test(String(x.message ?? ""));
+}
+
+/**
+ * 取引を回す。**閉じた取引の答えだけ、同じ中身でもう1回だけ回す。**
+ *
+ * やり直しても2重にならない。1回目は読みで落ちて何も書いていない（書きは
+ * 取引の終わりの1回だけ）。万一書き終わっていても、操作の番号（`op`）は同じ
+ * 取引でくらしに控える（運営の付与は番号を書類の ID にする）ので、2回目は
+ * 控えを見て前の結果を返すだけ（G-92）。2回目も落ちたら投げる（500。画面は
+ * 同じ番号で数秒のうちに送り直す）。
+ * @param {Function} fn 取引の中身
+ * @return {Promise<T>} 中身の答え
+ */
+async function runTx<T>(
+  fn: (tx: FirebaseFirestore.Transaction) => Promise<T>,
+): Promise<T> {
+  try {
+    return await db.runTransaction(fn);
+  } catch (e) {
+    if (!closedTx(e)) throw e;
+    logger.warn("game: transaction closed; retry once");
+    return db.runTransaction(fn);
+  }
+}
+
 /** 島の開き */
 export const ISLANDS = "gameIsland";
 /** 島の開きの下の数え札 */
@@ -88,10 +130,20 @@ export const ROLLUP_MS = 60_000;
 const ISLAND_CACHE_MS = 30_000;
 /** 売り台を数える窓 */
 const BOARD_MAX = 2000;
+/**
+ * 温かいインスタンスに持つ売り台。CDN（`s-maxage=30`）と同じ長さ。
+ * `?x=…` を付けた URL や関数の素の URL は CDN を通らないので、ここで持たないと
+ * 1回ごとに `BOARD_MAX` 件まで読む（#1633 の見直し 3）
+ */
+export const BOARD_CACHE_MS = 30_000;
 /** 1回の買いで見る候補の数。自分の出品と期限切れを飛ばしても足りるように */
 const BUY_SCAN = 40;
-/** 1人の片づいていない出品を引く窓 */
-const OWN_MAX = 60;
+/**
+ * 1人の片づいていない出品を引く窓。**受け取らずに持てる数（`MARKET.maxUnclaimed`）の
+ * 3倍**にして、上限が守られているかぎり、1人の出品は必ず全部この窓に入る
+ * （`Me.listings` が黙って欠けない・出せる数の数えが窓で切れない）
+ */
+const OWN_MAX = MARKET.maxUnclaimed * 3;
 
 /** 断ったか、通ったか（`me` は口が後で組む） */
 export type Out = {ok: true; got?: Got} | {ok: false; why: Why};
@@ -151,6 +203,7 @@ const newId = (): string => randomBytes(16).toString("hex");
 /* ------------------------------------------------------------ 島 */
 
 let islandCache: {at: number; v: IslandView} | null = null;
+let boardCache: {at: number; v: MarketBoard} | null = null;
 
 /**
  * 島の開きの書類を読む。
@@ -199,7 +252,7 @@ export async function islandNow(now: number): Promise<IslandState> {
   if (at && now - at < ROLLUP_MS) {
     return islandStateOf(GAME_ISLAND, viewOf(had), at);
   }
-  const out = await db.runTransaction(async (tx) => {
+  const out = await runTx(async (tx) => {
     const [cur, shards] = await Promise.all([
       tx.get(ref),
       tx.get(ref.collection(SHARDS)),
@@ -236,7 +289,7 @@ export async function ensureLife(uid: string, now: number): Promise<Life> {
   const life = lifeOf(snap.exists ? snap.data() ?? {} : {});
   if (life) return life;
   const seed = newSeed();
-  return db.runTransaction(async (tx) => {
+  return runTx(async (tx) => {
     const cur = await tx.get(ref);
     const had = cur.exists ? cur.data() ?? {} : {};
     const made = lifeOf(had);
@@ -262,7 +315,7 @@ export async function loadMe(
   const ref = playerRef(uid);
   const [snap, lots, own, island] = await Promise.all([
     ref.get(),
-    lotsQuery(ref).get(),
+    lotsQuery(ref, now).get(),
     ownQuery(uid).get(),
     islandView(now),
   ]);
@@ -295,11 +348,11 @@ export async function runAct(
   const ticket = newId();
   const shard = randomInt(0, SHARD_COUNT);
   const wantsLots = act.type === "skip" && act.source === "jewel";
-  return db.runTransaction(async (tx): Promise<Out> => {
-    const [snap, lotsSnap] = await Promise.all([
-      tx.get(ref),
-      wantsLots ? tx.get(lotsQuery(ref)) : Promise.resolve(null),
-    ]);
+  return runTx(async (tx): Promise<Out> => {
+    /* 読みは1本ずつ（くらし → ジュエル）。並べても SDK は取引の番号を待って
+       順に送るので遅くならず、閉じた取引の答えを受けるところも1つに絞れる */
+    const snap = await tx.get(ref);
+    const lotsSnap = wantsLots ? await tx.get(lotsQuery(ref, now)) : null;
     const had = snap.exists ? snap.data() ?? {} : {};
     const life = lifeOf(had) ??
       starterLife(GAME_ISLAND, uid, seed, now, had);
@@ -332,17 +385,34 @@ export async function runAct(
  * @return {Promise<MarketBoard>} 答え
  */
 export async function boardNow(now: number): Promise<MarketBoard> {
+  /* 温かいインスタンスでは30秒持つ（CDN を通らない叩きかたでも読みを増やさない） */
+  if (boardCache && Math.abs(now - boardCache.at) < BOARD_CACHE_MS) {
+    return boardCache.v;
+  }
   const snap = await listings()
     .where("island", "==", GAME_ISLAND)
     .where("status", "==", "open")
     .limit(BOARD_MAX)
     .get();
   capHit("game boardNow BOARD_MAX", snap.size, BOARD_MAX);
-  return {board: boardOf(listingsOf(snap), now), at: now};
+  const v = {board: boardOf(listingsOf(snap), now), at: now};
+  boardCache = {at: now, v};
+  return v;
 }
+
+/** 市場の1回の取引の結果。`swept` は、見かけて下げた期限切れの出品の数 */
+type MarketTry = {out: Out; swept: number};
 
 /**
  * 市場の1操作を、1つの取引で行う。
+ *
+ * **買えなかったのに期限切れを下げた回は、1度だけ自分でやり直す**（同じ操作の
+ * 番号で、新しい取引で）。期限が過ぎても受け取られていない出品は `open` のまま
+ * 候補の窓（`BUY_SCAN`）の頭に並び、窓を埋めると、その先の売り中の出品に
+ * 届かずに `sold-out` と答えてしまう（#1633 の見直し 1）。1回目の取引で
+ * 見かけた期限切れを下げて書き終え、2回目は空いた窓で探し直すので、
+ * 買う人は嘘の `sold-out` を見ない。2回目も期限切れで埋まっていれば
+ * （窓の幅を超えて溜まっているとき）、その回は `sold-out` で、下げたぶんだけ次が通る。
  * @param {string} uid その人
  * @param {MarketAct} m 操作
  * @param {number} now いま
@@ -353,10 +423,29 @@ export async function runMarket(
   m: MarketAct,
   now: number,
 ): Promise<Out> {
+  const first = await marketTry(uid, m, now);
+  if (!first.out.ok && first.out.why === "sold-out" && first.swept > 0) {
+    return (await marketTry(uid, m, now)).out;
+  }
+  return first.out;
+}
+
+/**
+ * 市場の1操作の、1回の取引。
+ * @param {string} uid その人
+ * @param {MarketAct} m 操作
+ * @param {number} now いま
+ * @return {Promise<MarketTry>} 結果と、下げた期限切れの数
+ */
+async function marketTry(
+  uid: string,
+  m: MarketAct,
+  now: number,
+): Promise<MarketTry> {
   const ref = playerRef(uid);
   const seed = newSeed();
   const id = newId();
-  return db.runTransaction(async (tx): Promise<Out> => {
+  return runTx(async (tx): Promise<MarketTry> => {
     /* 読みが先。どの操作も、くらしと、触る出品を同じ取引で読む */
     const lRef = m.type === "cancel" ? listings().doc(m.id) : null;
     const [snap, own, one, cands] = await Promise.all([
@@ -379,8 +468,11 @@ export async function runMarket(
     const life = lifeOf(had) ??
       starterLife(GAME_ISLAND, uid, seed, now, had);
     const hit = life.ops.find((o) => o.op === m.op);
-    if (hit) return {ok: true, ...(hit.got ? {got: hit.got} : {})};
-    const no = (why: Why): Out => ({ok: false, why});
+    if (hit) {
+      return {out: {ok: true, ...(hit.got ? {got: hit.got} : {})}, swept: 0};
+    }
+    let swept = 0;
+    const no = (why: Why): MarketTry => ({out: {ok: false, why}, swept});
     const next: Life = JSON.parse(JSON.stringify(life));
     let got: Got | undefined;
 
@@ -389,6 +481,10 @@ export async function runMarket(
       const openNow = mine
         .filter((l) => l.status === "open" && l.expiresAt > now).length;
       if (openNow >= MARKET.maxListings) return no("listing-limit");
+      /* **受け取っていない出品が上限なら、先に受け取ってもらう**（#1633 の見直し 2）。
+         1人の出品が `OWN_MAX` の窓を超えないので、`Me.listings` から黙って欠けない。
+         売れ残りを受け取らずに出し続けて、買いの窓を期限切れで埋めることもできない */
+      if (mine.length >= MARKET.maxUnclaimed) return no("listing-limit");
       if ((next.bag[m.key] ?? 0) < m.lot) return no("no-material");
       /* 出したものは袋から出す（売れるか、戻るまで出品が持つ） */
       addToBag(next.bag, m.key, -m.lot);
@@ -426,6 +522,17 @@ export async function runMarket(
         const l = listingOf(d.id, d.data() ?? {});
         if (l) docs.push(l);
       });
+      /* **期限の過ぎた出品は、買えなかった回でも下げる**（#1633 の見直し 1）。
+         売り台と窓の頭に残り続けると、その先の売り中の出品に届かない。
+         残りは出した人が受け取るまで出品が持つ（`live` はそのまま）。
+         ここで書いたものは、下で断って返っても取引と一緒に書き終わる */
+      for (const l of docs) {
+        if (l.status === "open" && l.expiresAt <= now) {
+          tx.set(listings().doc(l.id), {status: "done", updatedAt: now},
+            {merge: true});
+          swept += 1;
+        }
+      }
       const f = fill(docs, m.qty, priceAt(m.key, m.maxStep), uid, now);
       if (f.bought === 0) return no("sold-out");
       if (next.coins < f.spent) return no("coins");
@@ -442,14 +549,6 @@ export async function runMarket(
           status: left > 0 ? "open" : "done",
           updatedAt: now,
         }, {merge: true});
-      }
-      /* 期限の過ぎた出品が売り台の頭に残らないよう、見かけたら下げる
-         （残りは出した人が受け取るまで出品が持つ。`live` はそのまま） */
-      for (const l of docs) {
-        if (l.status === "open" && l.expiresAt <= now) {
-          tx.set(listings().doc(l.id), {status: "done", updatedAt: now},
-            {merge: true});
-        }
       }
       next.coins -= f.spent;
       addToBag(next.bag, m.key, f.bought);
@@ -482,7 +581,7 @@ export async function runMarket(
 
     remember(next, m.op, got);
     tx.set(ref, docOf(next, had, now));
-    return {ok: true, ...(got ? {got} : {})};
+    return {out: {ok: true, ...(got ? {got} : {})}, swept};
   });
 }
 
@@ -506,8 +605,8 @@ export async function grantByOperator(
   now: number,
 ): Promise<boolean> {
   const id = `${source}_${op}`;
-  return db.runTransaction(async (tx) => {
-    const book = await readBook(tx, db, GAME_ISLAND, uid);
+  return runTx(async (tx) => {
+    const book = await readBook(tx, db, GAME_ISLAND, uid, now);
     const g = await tx.get(book.player.collection(JEWELS).doc(id));
     if (g.exists) return false;
     addGrant(tx, book, {id, n, source, ref: op, now, days: SKIP.jewelDays});
