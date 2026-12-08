@@ -274,8 +274,7 @@ export const STAYS: Stay[] = [
      **滞在は国ごと**（M-13）なので、スプリトとドゥブロヴニクを2行に割らない。街ごとの案内は `guides` の `from` で切る。
      国の記録（`content/countries.ts`）がまだ無いので `name` を持つ。街はまだ書かない（歩き終わってから）。
 
-     案内は**ドゥブロヴニクだけ**。スプリトの案内は、街の名簿（`content/cities.ts`）にスプリトがまだ無い（M-15）ので
-     足さない——スプリトの面を公開する PR で、名簿の行と一緒に `guides` の先頭へ足す（`from` は無し＝滞在の初日から） */
+     案内はスプリト（`from` は無し＝滞在の初日から）とドゥブロヴニク（12/19〜）。 */
   {
     country: "croatia",
     name: "クロアチア",
@@ -283,6 +282,13 @@ export const STAYS: Stay[] = [
     from: "2026-12-12",
     to: "",
     guides: [
+      {
+        name: "クロアチア・スプリト",
+        city: "split",
+        /* 頭はスプリトの面の表紙と同じキャッチ（`content/guidebook/croatia-split.ts` の `lead`）。後ろは面の題と同じ */
+        lead: "「地中海の花」と称えられた街。観光ガイドと見どころマップ",
+        icon: "castle",
+      },
       {
         name: "クロアチア・ドゥブロヴニク",
         city: "dubrovnik",

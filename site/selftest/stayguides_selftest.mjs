@@ -121,11 +121,15 @@ console.log("\n# b. 下書きの街の案内は、滞在の表を読み込んだ
       if (draft) {
         const p = join(dir, "cities.ts");
         const src = readFileSync(p, "utf8");
-        const out = src.replace(
-          '{ country: "croatia", slug: "dubrovnik", name: "ドゥブロヴニク" }',
-          '{ country: "croatia", slug: "dubrovnik", name: "ドゥブロヴニク", draft: true }',
-        );
-        if (out === src) give(2, "cities.ts のドゥブロヴニクの行に当たらない（仕込みを直す）");
+        let out = src;
+        for (const [slug, name] of [["split", "スプリト"], ["dubrovnik", "ドゥブロヴニク"]]) {
+          const next = out.replace(
+            `{ country: "croatia", slug: "${slug}", name: "${name}" }`,
+            `{ country: "croatia", slug: "${slug}", name: "${name}", draft: true }`,
+          );
+          if (next === out) give(2, `cities.ts の${name}の行に当たらない（仕込みを直す）`);
+          out = next;
+        }
         writeFileSync(p, out);
       }
       return load(join(dir, "stays.ts")).STAYS;
@@ -134,8 +138,8 @@ console.log("\n# b. 下書きの街の案内は、滞在の表を読み込んだ
     const real = stays(false);
     const drafted = stays(true);
     check(
-      "対照: 印の無い街の案内は、読み込んだ表に出る（ドゥブロヴニク）",
-      croatia(real)?.guides?.length === 1 && croatia(real).guides[0].href === "/travel/croatia/dubrovnik",
+      "対照: 印の無い街の案内は、読み込んだ表に出る（スプリト・ドゥブロヴニク）",
+      croatia(real)?.guides?.length === 2 && croatia(real).guides.map((g) => g.href).join() === "/travel/croatia/split,/travel/croatia/dubrovnik",
     );
     check("下書きの街の案内は、読み込んだ表から落ちる", (croatia(drafted)?.guides ?? []).length === 0, JSON.stringify(croatia(drafted)?.guides));
     check("落ちるのは下書きの街だけ（ほかの国の案内は残る）", (drafted.find((s) => s.country === "serbia")?.guides ?? []).length === 1);
@@ -172,12 +176,13 @@ console.log("\n# c. ［つぎ］の札に、滞在の初日より後に始まる
   if (!cro) give(2, "content/stays.ts にクロアチアの行が無い");
   const got = guidesForStay(real, cro, "next", at("2026-12-07"));
   check(
-    "本物: 12/07 の［つぎ］（クロアチア）に、12/19 からのドゥブロヴニクが付く",
-    got.length === 1 && got[0].href === "/travel/croatia/dubrovnik" && got[0].from === "2026-12-19" && got[0].from > cro.from,
+    "本物: 12/07 の［つぎ］（クロアチア）に、初日からのスプリトと、12/19 からのドゥブロヴニクが付く",
+    got.length === 2 && got[0].href === "/travel/croatia/split" && got[0].from === cro.from
+      && got[1].href === "/travel/croatia/dubrovnik" && got[1].from === "2026-12-19" && got[1].from > cro.from,
     JSON.stringify(got.map((g) => [g.href, g.from])),
   );
   /* 対照: 着く日の正午で1本選ぶ前の形（`guideOn`）だと、12/12 の札に付かない */
-  check("対照: 着く日の正午で1本選ぶ形では、同じ案内が付かない（直す前の形）", guideOn(real.filter((g) => g.country === "croatia"), at(cro.from)) === null);
+  check("対照: 着く日の正午で1本選ぶ形では、同じ案内が付かない（直す前の形）", guideOn(real.filter((g) => g.country === "croatia" && g.city === "dubrovnik"), at(cro.from)) === null);
 }
 
 console.log(`\n通った ${OK} / 落ちた ${BAD}`);
