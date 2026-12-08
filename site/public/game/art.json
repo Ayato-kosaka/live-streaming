@@ -17,6 +17,15 @@
    0.994
   ]
  },
+ "bench": {
+  "src": "/game/prop/bench.webp",
+  "w": 439,
+  "h": 370,
+  "anchor": [
+   0.506,
+   0.962
+  ]
+ },
  "biryani": {
   "src": "/game/dish/biryani.webp",
   "w": 512,
@@ -98,6 +107,16 @@
    0.992
   ]
  },
+ "column-theatre:built": {
+  "src": "/game/plot/column-theatre-built.webp",
+  "w": 993,
+  "h": 1024,
+  "anchor": [
+   0.464,
+   0.96
+  ],
+  "state": "built"
+ },
  "column-theatre:plan": {
   "src": "/game/plot/scaffold.webp",
   "w": 919,
@@ -135,6 +154,16 @@
    0.979
   ]
  },
+ "ferris-wheel:built": {
+  "src": "/game/plot/ferris-wheel-built.webp",
+  "w": 859,
+  "h": 1024,
+  "anchor": [
+   0.432,
+   0.967
+  ],
+  "state": "built"
+ },
  "ferris-wheel:plan": {
   "src": "/game/plot/scaffold.webp",
   "w": 919,
@@ -153,6 +182,25 @@
    0.5,
    0.98
   ]
+ },
+ "flower-box": {
+  "src": "/game/prop/flower-box.webp",
+  "w": 419,
+  "h": 327,
+  "anchor": [
+   0.51,
+   0.951
+  ]
+ },
+ "hill-fortress:built": {
+  "src": "/game/plot/hill-fortress-built.webp",
+  "w": 1024,
+  "h": 962,
+  "anchor": [
+   0.476,
+   0.961
+  ],
+  "state": "built"
  },
  "hill-fortress:plan": {
   "src": "/game/plot/scaffold.webp",
@@ -200,40 +248,49 @@
    0.983
   ]
  },
+ "lamp": {
+  "src": "/game/prop/lamp.webp",
+  "w": 201,
+  "h": 618,
+  "anchor": [
+   0.498,
+   0.972
+  ]
+ },
  "market-stall-1": {
   "src": "/game/facility/market-stall-1.webp",
-  "w": 501,
-  "h": 657,
+  "w": 493,
+  "h": 655,
   "anchor": [
-   0.499,
-   0.967
+   0.501,
+   0.966
   ]
  },
  "market-stall-2": {
   "src": "/game/facility/market-stall-2.webp",
-  "w": 521,
+  "w": 506,
   "h": 653,
   "anchor": [
-   0.496,
+   0.497,
    0.965
   ]
  },
  "market-stall-3": {
   "src": "/game/facility/market-stall-3.webp",
-  "w": 528,
+  "w": 507,
   "h": 655,
   "anchor": [
-   0.512,
+   0.502,
    0.968
   ]
  },
  "market-street": {
   "src": "/game/facility/market-street.webp",
   "w": 1024,
-  "h": 740,
+  "h": 745,
   "anchor": [
-   0.492,
-   0.977
+   0.485,
+   0.98
   ]
  },
  "milk": {
@@ -244,6 +301,16 @@
    0.502,
    0.982
   ]
+ },
+ "mineral-baths:built": {
+  "src": "/game/plot/mineral-baths-built.webp",
+  "w": 999,
+  "h": 1024,
+  "anchor": [
+   0.461,
+   0.969
+  ],
+  "state": "built"
  },
  "mineral-baths:plan": {
   "src": "/game/plot/scaffold.webp",
@@ -271,6 +338,42 @@
   "anchor": [
    0.5,
    0.994
+  ]
+ },
+ "paving-1": {
+  "src": "/game/prop/paving-1.webp",
+  "w": 665,
+  "h": 337,
+  "anchor": [
+   0.502,
+   0.985
+  ]
+ },
+ "paving-2": {
+  "src": "/game/prop/paving-2.webp",
+  "w": 659,
+  "h": 342,
+  "anchor": [
+   0.499,
+   0.985
+  ]
+ },
+ "paving-3": {
+  "src": "/game/prop/paving-3.webp",
+  "w": 691,
+  "h": 354,
+  "anchor": [
+   0.5,
+   0.986
+  ]
+ },
+ "pergola": {
+  "src": "/game/prop/pergola.webp",
+  "w": 1024,
+  "h": 756,
+  "anchor": [
+   0.493,
+   0.973
   ]
  },
  "plot-scaffold": {
@@ -309,6 +412,15 @@
    0.984
   ]
  },
+ "river-edge": {
+  "src": "/game/prop/river-edge.webp",
+  "w": 1024,
+  "h": 598,
+  "anchor": [
+   0.5,
+   0.993
+  ]
+ },
  "spice": {
   "src": "/game/material/spice.webp",
   "w": 338,
@@ -317,6 +429,16 @@
    0.5,
    0.982
   ]
+ },
+ "stone-bridge:built": {
+  "src": "/game/plot/stone-bridge-built.webp",
+  "w": 1024,
+  "h": 563,
+  "anchor": [
+   0.485,
+   0.963
+  ],
+  "state": "built"
  },
  "stone-bridge:plan": {
   "src": "/game/plot/scaffold.webp",
@@ -488,6 +610,15 @@
   ],
   "state": "open"
  },
+ "string-lights": {
+  "src": "/game/prop/string-lights.webp",
+  "w": 480,
+  "h": 433,
+  "anchor": [
+   0.492,
+   0.968
+  ]
+ },
  "tavce-gravce": {
   "src": "/game/dish/tavce-gravce.webp",
   "w": 512,
@@ -506,6 +637,73 @@
    0.983
   ]
  },
+ "traveler-1": {
+  "src": "/game/traveler/traveler-1.webp",
+  "w": 364,
+  "h": 732,
+  "anchor": [
+   0.501,
+   0.992
+  ],
+  "provisional": true
+ },
+ "traveler-2": {
+  "src": "/game/traveler/traveler-2.webp",
+  "w": 372,
+  "h": 775,
+  "anchor": [
+   0.5,
+   0.992
+  ],
+  "provisional": true
+ },
+ "traveler-3": {
+  "src": "/game/traveler/traveler-3.webp",
+  "w": 398,
+  "h": 745,
+  "anchor": [
+   0.5,
+   0.993
+  ],
+  "provisional": true
+ },
+ "traveler-4": {
+  "src": "/game/traveler/traveler-4.webp",
+  "w": 363,
+  "h": 781,
+  "anchor": [
+   0.5,
+   0.994
+  ],
+  "provisional": true
+ },
+ "tree-olive": {
+  "src": "/game/prop/tree-olive.webp",
+  "w": 522,
+  "h": 634,
+  "anchor": [
+   0.501,
+   0.957
+  ]
+ },
+ "tree-plum": {
+  "src": "/game/prop/tree-plum.webp",
+  "w": 562,
+  "h": 654,
+  "anchor": [
+   0.5,
+   0.963
+  ]
+ },
+ "tree-poplar": {
+  "src": "/game/prop/tree-poplar.webp",
+  "w": 378,
+  "h": 855,
+  "anchor": [
+   0.413,
+   0.971
+  ]
+ },
  "veg": {
   "src": "/game/material/veg.webp",
   "w": 363,
@@ -514,6 +712,16 @@
    0.5,
    0.982
   ]
+ },
+ "white-stairs:built": {
+  "src": "/game/plot/white-stairs-built.webp",
+  "w": 1024,
+  "h": 985,
+  "anchor": [
+   0.462,
+   0.97
+  ],
+  "state": "built"
  },
  "white-stairs:plan": {
   "src": "/game/plot/scaffold.webp",
