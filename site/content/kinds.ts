@@ -56,6 +56,7 @@ export const KINDS = [
   { route: "/cards", kind: "カード", entrance: "あやとグッズ", state: "現行" },
   { route: "/board", kind: "お題と付箋", entrance: "やってほしいこと", state: "現行" },
   { route: "/updates", kind: "島をなおしたところ", entrance: "やってほしいこと", state: "現行" },
+  { route: "/play", kind: "島のくらし", entrance: "建物の外", state: "現行" },
   { route: "/all", kind: "索引", entrance: "建物の外", state: "現行" },
   { route: "/privacy", kind: "決まりごと", entrance: "建物の外", state: "現行" },
   { route: "/tokushoho", kind: "決まりごと（特商法の表記）", entrance: "建物の外", state: "現行" },
