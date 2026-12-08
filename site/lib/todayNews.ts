@@ -93,6 +93,14 @@ function daysApart(from: string, to: string): number {
 }
 
 /**
+ * その日に当たる案内（滞在が持つ案内のうち、始まる日が今日までで、いちばん後に始まるもの）。
+ * まだどの案内も始まっていなければ `undefined`（国の面へ。押した先の無い札を建てない）
+ */
+function guideOnDay(s: (typeof STAYS)[number], day: string) {
+  return (s.guides ?? []).filter((g) => (g.from ?? s.from) <= day).pop();
+}
+
+/**
  * 今日が何かの節目か。
  *
  * **作り出した節目を置かない。** ここに並ぶのは countries.ts に書いてある
@@ -117,10 +125,10 @@ function milestone(today: string, now: Date): TodayNews | null {
       icon: "signpost",
       line: `今日、${name}に入りました`,
       title: `今日から ${name}`,
-      body: `${again ? `${name}は2度目。` : ""}${c?.summary ?? s.note ?? s.guide?.lead ?? ""}`,
+      body: `${again ? `${name}は2度目。` : ""}${c?.summary ?? s.note ?? guideOnDay(s, today)?.lead ?? ""}`,
       /* 行き先は案内の面があればそこ。無ければ国の面（記録のある国だけが持つ） */
-      href: s.guide?.href ?? (c ? travelHref(c.slug) : "/travel"),
-      go: s.guide ? "歩きかたを見る" : "地図で見る",
+      href: guideOnDay(s, today)?.href ?? (c ? travelHref(c.slug) : "/travel"),
+      go: guideOnDay(s, today) ? "歩きかたを見る" : "地図で見る",
     };
   }
 
@@ -162,8 +170,8 @@ function milestone(today: string, now: Date): TodayNews | null {
       line: `${here.countryName}にいて、今日で${days}日`,
       title: `${here.countryName} ${days}日目`,
       body: `${here.from.replace(/-/g, "/")} に入って、まだいる。${here.cities.length ? `${here.cities.join("・")}。` : ""}`,
-      href: here.guide?.href ?? (c ? travelHref(c.slug) : "/travel"),
-      go: here.guide ? "歩きかたを見る" : "地図で見る",
+      href: guideOnDay(here, today)?.href ?? (c ? travelHref(c.slug) : "/travel"),
+      go: guideOnDay(here, today) ? "歩きかたを見る" : "地図で見る",
     };
   }
   return null;
