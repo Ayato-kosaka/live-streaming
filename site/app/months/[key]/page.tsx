@@ -32,13 +32,14 @@ export async function generateMetadata({ params }: { params: Promise<{ key: stri
   const where = (rows.find((r) => r.kind === "country")?.tags ?? []).map((t) => t.label);
   const trips = (rows.find((r) => r.kind === "trip")?.tags ?? []).map((t) => t.label.replace(/^旅「(.*)」$/, "$1"));
   const n = m.streams.length;
+  /* 「何の月か」（どこから・どの旅の）を言える題を先に。どちらも「｜あやと島」込みで45字に収まらない月だけ、面の中身（出席と投げ銭）で名乗る */
+  const said = [
+    ...(where.length ? [`${monthLabel(m)}のふりかえり — ${where.join("・")}から配信${n}本`] : []),
+    ...(trips.length ? [`${monthLabel(m)}のふりかえり — ${trips.join("・")}の配信${n}本`] : []),
+  ].filter((t) => [...t].length + 5 <= 45);
   return share({
     key: "months",
-    title: fitTitle(
-      ...(where.length ? [`${monthLabel(m)}のふりかえり — ${where.join("・")}から配信${n}本`] : []),
-      ...(trips.length ? [`${monthLabel(m)}のふりかえり — ${trips.join("・")}の配信${n}本`] : []),
-      `${monthLabel(m)}のふりかえり — 配信${n}本の出席と投げ銭`,
-    ),
+    title: fitTitle(...(said.length ? said : [`${monthLabel(m)}のふりかえり — 配信${n}本の出席と投げ銭`])),
     description: lead(
       `${monthLabel(m)}（${md(m.from)}〜${md(m.to)}）に${where.length ? `${where.join("・")}から` : ""}配信した${n}本のふりかえり。`,
       "出席ランキング、投げ銭ありがとう、タップタップ。",

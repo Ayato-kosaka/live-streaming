@@ -80,7 +80,8 @@ export async function generateMetadata({
     description: c.from
       ? lead(
           `${span(c.from, c.to || undefined)}、${chapterCountrySlugs(c).map((s) => countryNameBySlug(s)?.name ?? s).join("・")}をまわった${c.name}の記録。`,
-          c.note,
+          /* 島の一言は句点で終わらないことがある（表紙の札の字）。後ろに文を足すので、ここで閉じる */
+          /[。！？]$/.test(c.note) ? c.note : `${c.note}。`,
           CHAPTER_STATS[c.slug] ? `この島で配信した${CHAPTER_STATS[c.slug].streams}本に、来てくれた人は${CHAPTER_STATS[c.slug].people.toLocaleString()}人。` : "",
         )
       : c.note,

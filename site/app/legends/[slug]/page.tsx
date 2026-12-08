@@ -29,11 +29,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return share({
     key: "legends",
     title: fitTitle(`${l.title} — ${ym(l.date)}の伝説の企画`, `${l.title}（${ym(l.date)}）`, l.title),
-    /* 80字に届かない企画は、面の数の札（この期間の配信・配信のあった日・来ていた人）を足す（2026-12-08） */
+    /* 80字に届かない企画は、面の数の札（この期間の配信・配信のあった日・来ていた人・コメント）を足す（2026-12-08） */
     description: lead(
       `${ym(l.date)}の伝説の企画「${l.title}」。`,
       l.lead,
       legendFigures(l.slug, l.streams.length),
+      legendDays(l.slug)?.msgs ? `流れたコメントは${legendDays(l.slug)!.msgs.toLocaleString("ja-JP")}件。` : "",
     ),
     path: `/legends/${slug}`,
   });
