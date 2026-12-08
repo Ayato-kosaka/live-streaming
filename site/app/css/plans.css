@@ -339,11 +339,11 @@
   grid-column: 1 / -1;
 }
 .nextup-town {
+  /* どの行も同じ組み（街の名前の長さで折れ方を変えない）: 名前・日付・行き先を縦に。行ぜんたいが1つの Link */
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-2) var(--sp-3);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
   min-height: 48px;
   padding: var(--sp-2) var(--sp-3);
   border: var(--bw-2) solid var(--frame-dark);
@@ -359,6 +359,7 @@
 .nextup-town-name { font-size: clamp(16px, 4.4vw, 21px); font-weight: 900; line-height: 1.3; }
 .nextup-town .nextup-go {
   grid-area: auto;
+  align-self: flex-end;
   padding: var(--sp-2) var(--sp-4);
   font-size: var(--fs-note);
   border-width: var(--bw-1);
