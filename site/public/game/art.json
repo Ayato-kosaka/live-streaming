@@ -98,6 +98,16 @@
    0.992
   ]
  },
+ "column-theatre:plan": {
+  "src": "/game/plot/scaffold.webp",
+  "w": 919,
+  "h": 1024,
+  "anchor": [
+   0.479,
+   0.982
+  ],
+  "state": "plan"
+ },
  "errand-bird": {
   "src": "/game/ui/errand-bird-fly.webp",
   "w": 388,
@@ -116,6 +126,25 @@
    0.99
   ]
  },
+ "errand-post": {
+  "src": "/game/facility/errand-post.webp",
+  "w": 529,
+  "h": 1024,
+  "anchor": [
+   0.494,
+   0.979
+  ]
+ },
+ "ferris-wheel:plan": {
+  "src": "/game/plot/scaffold.webp",
+  "w": 919,
+  "h": 1024,
+  "anchor": [
+   0.479,
+   0.982
+  ],
+  "state": "plan"
+ },
  "flour": {
   "src": "/game/material/flour.webp",
   "w": 343,
@@ -124,6 +153,16 @@
    0.5,
    0.98
   ]
+ },
+ "hill-fortress:plan": {
+  "src": "/game/plot/scaffold.webp",
+  "w": 919,
+  "h": 1024,
+  "anchor": [
+   0.479,
+   0.982
+  ],
+  "state": "plan"
  },
  "honey": {
   "src": "/game/material/honey.webp",
@@ -152,6 +191,51 @@
    0.99
   ]
  },
+ "kitchen-plaza": {
+  "src": "/game/facility/kitchen-plaza.webp",
+  "w": 1024,
+  "h": 595,
+  "anchor": [
+   0.486,
+   0.983
+  ]
+ },
+ "market-stall-1": {
+  "src": "/game/facility/market-stall-1.webp",
+  "w": 501,
+  "h": 657,
+  "anchor": [
+   0.499,
+   0.967
+  ]
+ },
+ "market-stall-2": {
+  "src": "/game/facility/market-stall-2.webp",
+  "w": 521,
+  "h": 653,
+  "anchor": [
+   0.496,
+   0.965
+  ]
+ },
+ "market-stall-3": {
+  "src": "/game/facility/market-stall-3.webp",
+  "w": 528,
+  "h": 655,
+  "anchor": [
+   0.512,
+   0.968
+  ]
+ },
+ "market-street": {
+  "src": "/game/facility/market-street.webp",
+  "w": 1024,
+  "h": 740,
+  "anchor": [
+   0.492,
+   0.977
+  ]
+ },
  "milk": {
   "src": "/game/material/milk.webp",
   "w": 309,
@@ -160,6 +244,16 @@
    0.502,
    0.982
   ]
+ },
+ "mineral-baths:plan": {
+  "src": "/game/plot/scaffold.webp",
+  "w": 919,
+  "h": 1024,
+  "anchor": [
+   0.479,
+   0.982
+  ],
+  "state": "plan"
  },
  "olive": {
   "src": "/game/material/olive.webp",
@@ -177,6 +271,15 @@
   "anchor": [
    0.5,
    0.994
+  ]
+ },
+ "plot-scaffold": {
+  "src": "/game/plot/scaffold.webp",
+  "w": 919,
+  "h": 1024,
+  "anchor": [
+   0.479,
+   0.982
   ]
  },
  "raisin-walnut-bread": {
@@ -214,6 +317,16 @@
    0.5,
    0.982
   ]
+ },
+ "stone-bridge:plan": {
+  "src": "/game/plot/scaffold.webp",
+  "w": 919,
+  "h": 1024,
+  "anchor": [
+   0.479,
+   0.982
+  ],
+  "state": "plan"
  },
  "stove-1:closed": {
   "src": "/game/stove/stove-1-closed.webp",
@@ -295,6 +408,86 @@
   ],
   "state": "open"
  },
+ "stove-5:closed": {
+  "src": "/game/stove/stove-5-closed.webp",
+  "w": 710,
+  "h": 665,
+  "anchor": [
+   0.474,
+   0.956
+  ],
+  "state": "closed"
+ },
+ "stove-5:open": {
+  "src": "/game/stove/stove-5-open.webp",
+  "w": 698,
+  "h": 651,
+  "anchor": [
+   0.48,
+   0.954
+  ],
+  "state": "open"
+ },
+ "stove-6:closed": {
+  "src": "/game/stove/stove-6-closed.webp",
+  "w": 679,
+  "h": 951,
+  "anchor": [
+   0.464,
+   0.968
+  ],
+  "state": "closed"
+ },
+ "stove-6:open": {
+  "src": "/game/stove/stove-6-open.webp",
+  "w": 678,
+  "h": 957,
+  "anchor": [
+   0.469,
+   0.968
+  ],
+  "state": "open"
+ },
+ "stove-7:closed": {
+  "src": "/game/stove/stove-7-closed.webp",
+  "w": 719,
+  "h": 869,
+  "anchor": [
+   0.471,
+   0.959
+  ],
+  "state": "closed"
+ },
+ "stove-7:open": {
+  "src": "/game/stove/stove-7-open.webp",
+  "w": 712,
+  "h": 878,
+  "anchor": [
+   0.468,
+   0.958
+  ],
+  "state": "open"
+ },
+ "stove-8:closed": {
+  "src": "/game/stove/stove-8-closed.webp",
+  "w": 717,
+  "h": 728,
+  "anchor": [
+   0.476,
+   0.956
+  ],
+  "state": "closed"
+ },
+ "stove-8:open": {
+  "src": "/game/stove/stove-8-open.webp",
+  "w": 716,
+  "h": 811,
+  "anchor": [
+   0.473,
+   0.959
+  ],
+  "state": "open"
+ },
  "tavce-gravce": {
   "src": "/game/dish/tavce-gravce.webp",
   "w": 512,
@@ -321,5 +514,15 @@
    0.5,
    0.982
   ]
+ },
+ "white-stairs:plan": {
+  "src": "/game/plot/scaffold.webp",
+  "w": 919,
+  "h": 1024,
+  "anchor": [
+   0.479,
+   0.982
+  ],
+  "state": "plan"
  }
 }
