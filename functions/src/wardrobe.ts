@@ -90,6 +90,13 @@ export const HELD_RANGE = WEAR_RANGE;
 /** くらしの書類（#1633 が書く。ここは読むだけ）。 */
 const PLAYERS = admin.firestore().collection("gamePlayers");
 
+/**
+ * 本人のくらしの書類。**本人の uid でしか引かない**（他人の料理を写す道を作らない）。
+ * @param {string} uid ログインしている人
+ * @return {FirebaseFirestore.DocumentReference} くらしの書類
+ */
+const playerDoc = (uid: string) => PLAYERS.doc(`${GAME_ISLAND}_${uid}`);
+
 /** 呼ぶ側から借りるもの。「誰か」を見るところを増やさない。 */
 export type WardrobeDeps = {
   /** ログインしている人。チャンネルを結んでいれば channelId が入る */
@@ -363,7 +370,7 @@ export type HeldSync =
   | {ok: true; id: string; held: Held | null; changed: boolean}
   | {ok: false; why: HeldWhy};
 
-/** 写す前に決めたこと。書くのは `writeHeld`。 */
+/** 写す前に決めたこと。書くのは `applyHeld`。 */
 type HeldPlan =
   | {ok: true; next: Held | null; changed: boolean}
   | {ok: false; why: Exclude<HeldWhy, "no-character">};
@@ -380,22 +387,19 @@ function within(v: unknown, r: readonly number[]): v is number {
 }
 
 /**
- * くらしの `wear` を読んで、何を写すかを決める。**まだ書かない。**
+ * くらしの `wear` を読んで、何を写すかを決める。**読みも書きもしない。**
  *
  * 送られた値は使わない。本人のキャラクター（C-4 で引いたもの）と、本人の
- * くらしの書類を自分で読むので、画面から他人の料理や作っていない料理を
+ * くらしの書類を呼ぶ側が自分で読むので、画面から他人の料理や作っていない料理を
  * 持たせる道が無い。
- * @param {string} uid ログインしている人
  * @param {Json} had 本人のキャラクターの書類
- * @return {Promise<HeldPlan>} 写すもの。写せなければ理由
+ * @param {Json} g 本人のくらしの書類（無ければ空）
+ * @return {HeldPlan} 写すもの。写せなければ理由
  */
-async function planHeld(uid: string, had: Json): Promise<HeldPlan> {
+function planFrom(had: Json, g: Json): HeldPlan {
   const w = (typeof had.wearing === "object" && had.wearing ?
     had.wearing : {}) as Json;
   const now = heldOf(w.dish);
-
-  const game = await PLAYERS.doc(`${GAME_ISLAND}_${uid}`).get();
-  const g = (game.exists ? game.data() ?? {} : {}) as Json;
   const wear = (typeof g.wear === "object" && g.wear ? g.wear : {}) as Json;
   /* くらしが無い・何も持たせていない → 外す */
   if (wear.dish === null || wear.dish === undefined) {
@@ -424,23 +428,47 @@ async function planHeld(uid: string, had: Json): Promise<HeldPlan> {
 }
 
 /**
- * 決めた料理を、キャラクターの書類に写す。**入れ物の中の `dish` だけ。**
- * @param {string} id キャラクターの書類ID
- * @param {Held | null} next 写す料理。null なら欄ごと消す
- * @param {string} by 写した人の uid
- * @return {Promise<void>} 書き終わり
+ * くらしの `wear` を読んで、何を写すかだけを決める（枠を使うかを見るため）。
+ * **書かない。** 書くのは `applyHeld` で、そこでもう一度読み直して決める。
+ * @param {string} uid ログインしている人
+ * @param {Json} had 本人のキャラクターの書類
+ * @return {Promise<HeldPlan>} 写すもの。写せなければ理由
  */
-async function writeHeld(
-  id: string,
-  next: Held | null,
-  by: string,
-): Promise<void> {
-  const at = new Date().toISOString();
-  await CHARACTERS.doc(id).update({
-    "wearing.dish": next ?
-      {slug: next.dish, x: next.x, y: next.y, s: next.s, at, by} :
-      admin.firestore.FieldValue.delete(),
-    updatedAt: at,
+async function planHeld(uid: string, had: Json): Promise<HeldPlan> {
+  const game = await playerDoc(uid).get();
+  return planFrom(had, (game.exists ? game.data() ?? {} : {}) as Json);
+}
+
+/**
+ * **くらしとキャラクターを1つの取引で読み、決めて、写す。** 入れ物の中の `dish` だけ。
+ *
+ * 前は読むのと書くのが取引の外で分かれていて、続けて2回持ち替えると、
+ * 先に読んだ古いほうの写しが後から書き終わり、キャラクターが前の料理のまま
+ * 残ることがあった（#1633 の見直し 8）。取引にすれば、途中でくらしか
+ * キャラクターが変わったら読み直すので、残るのはいつも、くらしのいまの `wear`。
+ * @param {string} id キャラクターの書類ID
+ * @param {string} uid ログインしている人（写した人）
+ * @return {Promise<HeldPlan>} 写したもの。写せなければ理由
+ */
+async function applyHeld(id: string, uid: string): Promise<HeldPlan> {
+  const ref = CHARACTERS.doc(id);
+  return admin.firestore().runTransaction(async (tx) => {
+    const [c, game] = await Promise.all([tx.get(ref), tx.get(playerDoc(uid))]);
+    const plan = planFrom(
+      (c.exists ? c.data() ?? {} : {}) as Json,
+      (game.exists ? game.data() ?? {} : {}) as Json,
+    );
+    if (plan.ok && plan.changed) {
+      const at = new Date().toISOString();
+      const next = plan.next;
+      tx.update(ref, {
+        "wearing.dish": next ?
+          {slug: next.dish, x: next.x, y: next.y, s: next.s, at, by: uid} :
+          admin.firestore.FieldValue.delete(),
+        updatedAt: at,
+      });
+    }
+    return plan;
   });
 }
 
@@ -463,9 +491,8 @@ export async function syncHeldDish(
     null;
   if (!hit || hit.docs.length !== 1) return {ok: false, why: "no-character"};
   const id = hit.docs[0].id;
-  const plan = await planHeld(uid, hit.docs[0].data() ?? {});
+  const plan = await applyHeld(id, uid);
   if (!plan.ok) return plan;
-  if (plan.changed) await writeHeld(id, plan.next, uid);
   return {ok: true, id, held: plan.next, changed: plan.changed};
 }
 
@@ -578,7 +605,13 @@ export async function handleWardrobe(
               res.status(429).json({error: "too many"});
               return true;
             }
-            await writeHeld(id, plan.next, who.uid);
+            /* 書くときは取引の中で読み直して決め直す（上の決めは枠を使うかを見るだけ） */
+            const done = await applyHeld(id, who.uid);
+            if (!done.ok) {
+              res.status(done.why === "not-cooked" ? 403 : 400)
+                .json({error: done.why});
+              return true;
+            }
             had = (await CHARACTERS.doc(id).get()).data() ?? {};
           }
         } else {
