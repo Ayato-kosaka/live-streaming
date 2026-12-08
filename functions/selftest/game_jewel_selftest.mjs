@@ -30,6 +30,8 @@
  *     減るのは1回ぶん。同じ番号の2度目は何も減らさない（#1633 の見直し 9）
  * 15. はじめのジュエル（`SKIP.starterJewels`。0051 決定5）は、ほかのジュエルと同じく
  *     付いた日から `SKIP.jewelDays` で消え、時短に使える
+ * 16. 配信していないときの投げ銭と、照合で見つけた投げ銭には付けない（メッセージが
+ *     配信に出ないので、付けるとジュエルだけを売ることになる。G-52）
  *
  * 1〜14 は、はじめのジュエルを使い切った人で確かめる（`start`。数を混ぜない）。
  *
@@ -77,6 +79,8 @@ if (!R.SKIP?.jewelDays) blind("rules.gen が読めない");
 
 /* 細工を、読み込む側ごとに分ける（`load` は、読み込まなかった細工を投げる）。
    決まりの写し（`game/rules.gen`）は両方が読む */
+/** いま配信しているか（偽の YouTube の答え）。1本ごとに「している」に戻す */
+const ON_AIR = {v: true};
 const TIP_SIDE = new Set(["tip", "game/ledger", "game/rules.gen"]);
 const GAME_SIDE = new Set(["game/http", "game/store", "game/reducer", "game/ledger", "game/rules.gen"]);
 const pick = (patches, side) =>
@@ -91,6 +95,7 @@ const clean = (v, max) =>
  * @return {object} 叩く道具一式
  */
 function envOf(patches) {
+  ON_AIR.v = true;
   process.env.GAME_ADS_MOCK = "1";
   process.env.GAME_JEWEL_TIPS = "1";
   const holder = {};
@@ -101,7 +106,10 @@ function envOf(patches) {
     holder,
     patches: pick(patches, TIP_SIDE),
     stubs: {
-      liveChat: {sayOnLiveAsGuide: async () => "not-live"},
+      liveChat: {
+        sayOnLiveAsGuide: async () => "not-live",
+        liveChatId: async () => (ON_AIR.v ? "chat-selftest" : null),
+      },
       idToken: {verifiedClaims: async () => null},
     },
   });
@@ -139,7 +147,7 @@ function envOf(patches) {
     },
     metadata: {src: "island-tip", uid: o.uid ?? UID.a,
       channelId: "UCselftestselftestselftest", name: "にせの名前", message: ""},
-  }, {livemode: o.live ?? true, paidAt: null, via: "reconcile", notify: false, clean});
+  }, {livemode: o.live ?? true, paidAt: null, via: o.via ?? "webhook", notify: (o.via ?? "webhook") !== "reconcile", clean});
   /** 署名つきの知らせを1通送る */
   const deliver = async (event) => {
     const payload = JSON.stringify(event);
@@ -560,9 +568,37 @@ const checks = [
       return k2.body.why === "jewels" || `期限の過ぎたはじめのジュエルで進めた ${why(k2)}`;
     },
   },
+  {
+    name: "16 配信していないときの投げ銭と、照合で見つけた投げ銭には付けない（お金は書く）",
+    run: async (E) => {
+      await start(E);
+      ON_AIR.v = false;
+      const off = await E.paid({session: "cs_live_offair", yen: 500});
+      ON_AIR.v = true;
+      if (off.outcome !== "written") return `配信外の1件が書けない ${off.outcome}`;
+      if ((await jw(E)).n !== 0 || E.doc(`${E.pid(UID.a)}/jewels/tip_cs_live_offair`)) {
+        return `配信していないのに付いた ${JSON.stringify(await jw(E))}`;
+      }
+      const rec = await E.paid({session: "cs_live_found", yen: 500, via: "reconcile"});
+      if (rec.outcome !== "written" || (await jw(E)).n !== 0) {
+        return `照合の1件で付いた ${rec.outcome} ${JSON.stringify(await jw(E))}`;
+      }
+      const on = await E.paid({session: "cs_live_onair", yen: 500});
+      return (on.outcome === "written" && (await jw(E)).n === 5) ||
+        `配信中の1件で付かない ${on.outcome} ${JSON.stringify(await jw(E))}`;
+    },
+  },
 ];
 
 const breaks = {
+  onair: {
+    why: "配信しているか・鳴らす道かを見ずに付ける",
+    patches: {"tip": [[
+      "const jewels = allowed && o.notify && await onAirNow();",
+      "const jewels = allowed;",
+    ]]},
+    red: [checks[15].name],
+  },
   expiry: {
     why: "期限の過ぎたジュエルも使える（窓の問いと、読んだあとの選り分けの両方を外す）",
     patches: {"game/ledger": [
@@ -605,8 +641,8 @@ const breaks = {
   jewelflag: {
     why: "止め（GAME_JEWEL_TIPS）を見ずに、本番の支払いにはいつも付ける",
     patches: {"tip": [[
-      "const jewels = livemode && process.env.GAME_JEWEL_TIPS === \"1\";",
-      "const jewels = livemode;",
+      "const allowed = livemode && process.env.GAME_JEWEL_TIPS === \"1\";",
+      "const allowed = livemode;",
     ]]},
     red: [checks[4].name],
   },
@@ -621,8 +657,8 @@ const breaks = {
   livetips: {
     why: "テストの支払いにもジュエルを付ける",
     patches: {"tip": [[
-      "const jewels = livemode && process.env.GAME_JEWEL_TIPS === \"1\";",
-      "const jewels = process.env.GAME_JEWEL_TIPS === \"1\";",
+      "const allowed = livemode && process.env.GAME_JEWEL_TIPS === \"1\";",
+      "const allowed = process.env.GAME_JEWEL_TIPS === \"1\";",
     ]]},
     red: [checks[4].name],
   },

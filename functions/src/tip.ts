@@ -60,7 +60,7 @@
 import {logger} from "firebase-functions";
 import * as admin from "firebase-admin";
 import Stripe from "stripe";
-import {GuideSaid, sayOnLiveAsGuide} from "./liveChat";
+import {GuideSaid, liveChatId, sayOnLiveAsGuide} from "./liveChat";
 import {verifiedClaims} from "./idToken";
 /* 島のくらしのジュエル（決定の記録 0048）。**決まりの写しと台帳だけ**を読む
    （どちらも実行時に何も読み込まない1枚。遊びの中身はお金の道に引き込まない）。 */
@@ -788,6 +788,22 @@ export type Paid = {
 };
 
 /** どの道で書いたか。`islandSiteTips.via` に残す（照合が「届かなかった」を数える） */
+/**
+ * いま配信しているか（投げ銭にジュエルを付けるかを決める。G-52）。チャットに書くのと
+ * 同じ探しかた（探し直す・1単位）。**探せなかったら「していない」**にする
+ * （YouTube が止まっていても、払われたお金を書くのは止めない。付け損ねた分は
+ * 運営が `/game/jewels` で付けられる）。
+ * @return {Promise<boolean>} 配信しているか
+ */
+async function onAirNow(): Promise<boolean> {
+  try {
+    return (await liveChatId(true)) !== null;
+  } catch (e) {
+    logger.warn(`tip: live check failed (${e instanceof Error ? e.name : "?"})`);
+    return false;
+  }
+}
+
 export type PaidVia = "webhook" | "status" | "reconcile";
 
 /** `recordPaid` に渡すもの。 */
@@ -899,8 +915,13 @@ export async function recordPaid(
      決定4）。外すのは環境の変数 `GAME_JEWEL_TIPS` を "1" にしたときだけで、
      既定は止める。本番の支払いだけ（テストの支払いには付かない。G-52）。
      **付けるのはこの取引の中だけ**なので、島の投げ銭の導線をつないで止めを外せば、
-     付与は投げ銭と一緒に動く（別の道・別の起動を持たない） */
-  const jewels = livemode && process.env.GAME_JEWEL_TIPS === "1";
+     付与は投げ銭と一緒に動く（別の道・別の起動を持たない）。
+     **付けるのは、メッセージが配信に出る1件だけ**（G-52）: 鳴らす道（知らせ・払った
+     直後の画面）で、いま配信している。配信していないときと、照合で見つけた1件は、
+     メッセージがどこにも出ないので、付けるとジュエルだけを売ることになる */
+  const allowed = livemode && process.env.GAME_JEWEL_TIPS === "1";
+  const jewels = allowed && o.notify && await onAirNow();
+  if (allowed && !jewels) logger.info("tip jewels: not on air");
 
   const outcome = await db.runTransaction(async (tx) => {
     const cur = await tx.get(tipRef);
