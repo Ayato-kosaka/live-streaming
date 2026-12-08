@@ -127,6 +127,15 @@
   ],
   "state": "plan"
  },
+ "cooked-dishes-mehana": {
+  "src": "/game/house/cooked-dishes-mehana.webp",
+  "w": 874,
+  "h": 877,
+  "anchor": [
+   0.522,
+   0.971
+  ]
+ },
  "errand-bird": {
   "src": "/game/ui/errand-bird-fly.webp",
   "w": 388,
@@ -691,6 +700,15 @@
   "anchor": [
    0.5,
    0.982
+  ]
+ },
+ "walked-countries-han": {
+  "src": "/game/house/walked-countries-han.webp",
+  "w": 867,
+  "h": 956,
+  "anchor": [
+   0.486,
+   0.979
   ]
  },
  "white-stairs:built": {

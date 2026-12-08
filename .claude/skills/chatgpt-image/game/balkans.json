@@ -1,0 +1,41 @@
+{
+ "island": "balkans",
+ "ja": "冬のバルカンの島",
+ "note": "島の絵（#1650・決定の記録 0053）の頼み書き。品・寸法・縮尺・頼み文は絵の目録（assets.json）から読み、ここには描き直しの版（v）・直しの一言（fix）・参照画像（refs）・会話の分け方だけを書く。目録の文は言い換えない。描けたものの控えは balkans.drawn.json（道具が書く）",
+ "assets": "/tmp/claude-0/s/479812246819/scratchpad/redesign/assets.json",
+ "ec2_dir": "/home/ubuntu/chatgpt/game-balkans",
+ "public": "site/public/game",
+ "art": "site/public/game/art.json",
+ "steps": {
+  "0": {"refs": [{"plan": true}], "why": "表 8 段0: 字の無い並びの図を添える"},
+  "1": {"refs": [{"crop": "concept-balkans-far"}], "why": "表 8 段1: 設定画の該当部分の切り抜き（箱は品の box）"},
+  "2": {"refs": [{"key": "walked-countries-han"}], "why": "表 8 段2: REF1 = 歩いた国"},
+  "3": {"refs": [{"key": "walked-countries-han"}, {"key": "cooked-dishes-mehana"}], "thread": "all",
+        "why": "表 8 段3: 1つの会話で続けて描く"},
+  "4": {"refs": [{"key": "walked-countries-han"}, {"key": "cooked-dishes-mehana"}],
+        "groups": [["kitchen-arcade-w", "kitchen-arcade-e"]], "why": "表 8 段4: 回廊の西と東は同じ会話で続けて描く"},
+  "5": {"refs": [{"key": "cooked-dishes-mehana"}, {"key": "recipe-shop"}],
+        "groups": [["market-stall-veg", "market-stall-dairy-honey", "market-stall-bakery"]],
+        "why": "表 8 段5: 屋台3つは同じ会話で続けて描く"},
+  "6": {"refs": [{"key": "walked-countries-han"}], "groups": [["tree-fir-snow", "tree-fir-lights"]],
+        "why": "表 8 段6: 樅 → 電球の樅は同じ会話で"},
+  "7": {"refs": [{"key": "walked-countries-han"}, {"crop": "concept-balkans-far", "name": "bridges"}],
+        "why": "表 8 段7: REF2 は設定画の橋の切り抜き（箱は品の box）。長い辺が水平（A9）を最初の1枚で確かめてから続ける"},
+  "8": {"refs": [{"key": "walked-countries-han"}, {"key": "cooked-dishes-mehana"}], "thread": "landmark",
+        "why": "表 8 段8: 名所ごとに1つの会話（建った → 建つ前の順）。建つ前は同じ名所の建った絵を足す"},
+  "9": {"refs": [{"key": "walked-countries-han"}], "thread": "chunk:6",
+        "why": "表 8 段9: 小物は5〜6枚ごとに会話を分ける"},
+  "10": {"refs": [], "why": "表 8 段10: 時計は REF なし。丸の中の地図は道具で焼く（描かない）"},
+  "11": {"refs_by_family": {"K_TOWN": [{"key": "walked-countries-han"}, {"key": "cooked-dishes-mehana"}],
+                            "K_LANDMARK": [{"key": "walked-countries-han"}, {"key": "cooked-dishes-mehana"}],
+                            "K_TREE": [{"key": "walked-countries-han"}],
+                            "K_PROP": [{"key": "walked-countries-han"}],
+                            "": []},
+         "why": "表 8 段11: それぞれの仲間の REF"}
+ },
+ "items": {
+  "concept-balkans-far": {"v": 1},
+  "walked-countries-han": {"v": 1, "box": [552, 248, 712, 432]},
+  "cooked-dishes-mehana": {"v": 1}
+ }
+}
