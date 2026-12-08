@@ -9,7 +9,8 @@
   ルーティングは `functions/src/islandApi.ts` の1本の関数の中で、
   `method` と `path` を上から順に照合している。Express のルータは使っていない
 - 口の枝は3つのファイルに分かれている。`cards.ts`（`/cards`）、
-  `donors.ts`（`/donors`）、`remote.ts`（`/remote`）
+  `donors.ts`（`/donors`）、`remote.ts`（`/remote`）。島のくらし（`/game/*`）は
+  `game/http.ts` に分けてある（15章）
 - 入れ物（コレクション）の設計は [`island-db.md`](./island-db.md)。
   **この文書は口の一覧で、データの設計ではない**
 
@@ -1268,6 +1269,103 @@ ID トークンに印が載らなかったとき・支払い画面が `cs_live_`
 - 本番の面を開く道具（`tools/tip/`）は、ブラウザの箱を `tools/tip/test_device.mjs` の `tipContext` でだけ作り、面より先に端末IDをこの頭に置く。
   回したあと、その回の端末の印が0枚かを表に出す（`tip_e2e.yml` の job summary）
 - 見張りは `sticky_ask_selftest.mjs` の 12・13（試しはどの段も数えない／対照のふつうの端末は同じ送りかたでどの段も数える／分けない写しと落としすぎる写しで狙った足だけが赤い）
+
+## 15. 島のくらし（`/game/*`。#1633・`docs/island-game.md`）
+
+ブラウザで遊ぶ「島のくらし」の口。決まりは `docs/island-game.md`（G-20〜G-96）、
+送る形・返す形（`Act`・`MarketAct`・`ActResult`・`Me`・`IslandState`・`MarketBoard`）と数は
+`site/content/game.ts` が正で、口は機械で写した `functions/src/game/rules.gen.ts` を読む。
+入れ物は `docs/island-db.md` 4.2 の h。中身は `functions/src/game/`（`islandApi.ts` は振り分けだけ）。
+
+| メソッド | パス | 誰が | 何を |
+| --- | --- | --- | --- |
+| `GET` | `/game/island` | 誰でも（CDN に60秒） | 島の開き（`IslandState`）。前のまとめから1分たっていれば、数え札をまとめ直してから返す。**開いたものは閉じない** |
+| `GET` | `/game/market` | 誰でも（CDN に30秒） | 売り台（`MarketBoard`）。品と段ごとの残りだけで、**出した人は返さない**。期限の過ぎたものは数えない |
+| `GET` | `/game/me` | ログイン済み・関所つき | 自分のくらし（`Me`）。はじめての人には `STARTER` と最初のレシピで作る。**山札の種は返さない** |
+| `POST` | `/game/act` | ログイン済み・関所つき | 1操作（`Act`: `errand.start` / `errand.collect` / `cook.start` / `cook.collect` / `recipe.buy` / `skip` / `ad.ticket` / `wear`）→ `ActResult` |
+| `POST` | `/game/market` | ログイン済み・関所つき | 市場の1操作（`MarketAct`: `list` / `cancel` / `buy` / `claim`）→ `ActResult` |
+| `POST` | `/game/jewels` | あやとだけ | テスト・運営のジュエルを付ける（下） |
+
+### 出す前の関所（`GAME_OPEN`・`GAME_TESTERS`。#1632 Q5）
+
+- Functions の環境の変数 `GAME_OPEN` が `"1"` でないあいだ、**ログインの要る口に入れるのは、あやとと
+  `GAME_TESTERS`（uid をカンマで並べる）だけ。** ほかの人は 403 `{ok: false, why: "closed"}`
+- 誰でも読む2本（`/game/island`・`/game/market`）は関所の外（読むだけで、名前も持ち物も返さない）
+- 変数は呼ばれたときに読む（配り直さずに切り替えられる）
+
+### ほかの止め
+
+| 変数 | `"1"` のとき | 既定（`"1"` でない） |
+| --- | --- | --- |
+| `GAME_ADS_MOCK` | 広告の見本を出せる（`ad.ticket` → `skip` の `source: "ad"`） | `ad-off`。`Me.ads.enabled` は false。**本物の広告は入れない**（G-57） |
+| `GAME_JEWEL_TIPS` | 島の投げ銭（Stripe）を書く取引の中で、本番の支払いにジュエルを付ける（`tip.ts` の `recordPaid`） | 付けない（G-55）。返金・払い戻し請求での取り消しは、止めていても見る（付けていなければ何もしない） |
+
+投げ銭のジュエルは**払った人のログイン（`metadata.uid`）と結べた本番の支払いだけ**。数は `jewelsForTip`
+（¥100 ごとに1つ・1回と日本時間の暦の月に上限）。番号は Checkout Session の ID で、同じ1件が何度来ても1回。
+返金・払い戻し請求の知らせで取り消し、使ってしまったぶんは負い目（`Me.jewels.debt`）になる。
+負い目のあるあいだはジュエルで進められず、次に付いたジュエルがまず負い目を埋める。
+
+### 1つの操作は1つの取引（G-92）
+
+- 画面は操作ごとに番号（`op`。英数字と `-` `_` の6〜64字）を付ける。**同じ番号の2度目は、控えた結果を返して何も書かない**
+  （二度押し・送り直し・2つの端末）。控えは直近32件
+- 結果（持ち帰り・できた皿・値段・約定）はサーバーが決める。送られてきた結果の欄は読まない（G-90）
+- 市場の買いは、候補の出品と買う人の残高を同じ取引で読む。最後の1個を2人が同時に買っても売れるのは1回
+  （ぶつかった片方はやり直して `sold-out`）。売れたコインは出品に貯め、出した人が `claim` か `cancel` で受け取る（G-94）
+
+### 断りかた
+
+本文はいつも `ActResult` の形（`{ok: false, why, me?}`）。画面は `why` で文を選ぶ。
+
+| HTTP | `why` | いつ |
+| --- | --- | --- |
+| 401 | `signin` | ログインしていない |
+| 403 | `closed` | 関所の外の人（`/game/jewels` はあやとでない人） |
+| 400 | `bad-request` | 形の違う要求（**1日の枠も使わず、何も書かない**。G-95）。形は合っていても、いまのくらしでは意味の無い要求（無い用事を受け取る・使った広告の券など）も 400（枠は使う。何も書かない） |
+| 429 | `limit` | 1日の上限 |
+| 200 | `no-recipe` `no-material` `busy` `not-done` `stove-closed` `coins` `jewels` `ad-limit` `ad-off` `listing-limit` `sold-out` `gone` | 遊びの決まりで断った。`me` に、いまのくらしを付けて返す。何も書かない |
+
+### 1日の上限（`islandRate`。日は UTC で切る）
+
+| `kind` | 上限／日 | 数える口 |
+| --- | --- | --- |
+| `game-me` | 1500 | `GET /game/me` |
+| `game-act` | 800 | `POST /game/act` |
+| `game-market` | 300 | `POST /game/market` |
+| `game-jewels` | 100 | `POST /game/jewels`（あやと） |
+
+15分のおつかいと開いたかまどを、起きているあいだ回し続けても届かない数にしてある。
+数は `functions/src/game/http.ts` の `GAME_QUOTA`。
+
+### テスト・運営のジュエルを付ける（`POST /game/jewels`。あやとだけ）
+
+試しの人に時短を試してもらう・運営のおわびに付ける、のための口。**投げ銭のジュエルとは出どころが分かれて残る**
+（`source: "test"` / `"operator"`。書類IDは `<source>_<op>`）。
+
+```bash
+# あやとの ID トークンで叩く。uid は付ける相手（Firebase の uid）。n は 1〜SKIP.jewelPerMonth
+curl -sS -X POST "https://<島のホスト>/island-api/game/jewels" \
+  -H "Authorization: Bearer <あやとの ID トークン>" -H "Content-Type: application/json" \
+  -d '{"op":"grant-YYYYMMDD-01","uid":"<相手の uid>","n":10,"source":"test"}'
+# → {"ok":true,"granted":10,"already":false}。同じ op をもう一度送ると {"ok":true,"granted":0,"already":true}
+```
+
+- 期限は投げ銭と同じ（付いた日から `SKIP.jewelDays` 日）。負い目があれば先に埋める
+- まだ遊び始めていない人にも付けられる（はじめて `/game/me` を開いたときに見える）
+- 形が違えば 400、あやとでなければ 403。どちらも何も書かない
+
+### 見張り
+
+- `node functions/selftest/game_play_selftest.mjs` — はじめての配り・二重送信・できる前の受け取り・レシピ・かまど・種を返さない・持ち帰り・形の違う要求・関所・島の開き・はじめの1回・着せ替え・レシピの値段
+- `node functions/selftest/game_market_selftest.mjs` — 最後の1個の取り合い・取り下げと買いのぶつかり・残高・自分の出品・出品の上限・売り上げと手数料と期限・売り台・形の違う要求・売る順
+- `node functions/selftest/game_jewel_selftest.mjs` — ジュエルの期限・使う順・返金の負い目・投げ銭の止めと上限・広告の券と1日の上限・広告の止め・運営のジュエル
+- `node functions/selftest/gamerules_selftest.mjs` — 決まりの写しが正本とずれていない（`node functions/tools/gamerules.mjs --check`）
+
+どれも本物の `functions/lib/game/*` を偽の Firestore（取引がぶつかればやり直す）に差して叩き、守りを1本ずつ
+外した写しで狙った確かめだけが赤くなるかまで見る。
+
+**12章の口の一覧（`api_trust_selftest.mjs --routes`）には入らない。** あちらは `functions/src/*.ts` の照合式を数えるので、
+`functions/src/game/` の下の口は数の外。口を足したら、上の表と見張りを同じ回に直す。
 
 ## 確かめかた
 
