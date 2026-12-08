@@ -25,6 +25,12 @@
 **取る。そして知らせる。** 分類していないものを黙って落とすと、
 新しく作った入れ物が誰にも気づかれないまま退避から漏れる。
 「分類し忘れ」で失うより、余分に取るほうが安い（Firestore は全部で 1MB）。
+
+## 下の入れ物（サブコレクション）
+
+**表を分けて、名指しで取る**（下の `SUBS`）。親を取っても下は付いてこない。
+知らないかたちは見張りが `::warning::` で知らせるだけで、取らない
+（`classify_sub` の注釈）。
 """
 
 # ---------------------------------------------------------------- Firestore
@@ -87,6 +93,13 @@ KEEP = {
     "islandSteps": "応援所の道のりの、1日1書類の人数（#1480・決定の記録 0028）。ほかのどこからも数え直せない",
     "islandHearts": "誰が押したかの重複よけ。失うと押し直せて、付箋のハートの数が壊れる。31件しかない",
     "islandPollVotes": "同上（票の重複よけ）",
+    # 島のくらし（ゲーム。#1466・docs/island-game.md G-90〜）。**どれも遊んだ人の手の跡で、
+    # どこからも作り直せない。** 下の入れ物（ジュエルの台帳 `gamePlayers/*/jewels`・数え札
+    # `gameIsland/*/shards`）は、下の `SUBS` で取っている。**親と組で戻す**——親だけ
+    # 戻すと、ジュエルは0枚に、島の料理の数は次の1分のまとめで0に戻る（理由は `SUBS`）
+    "gamePlayers": "島のくらし（一人ずつの持ち物・レシピ・作った数・進んでいる用事）。遊んだ人の手の跡で、作り直せない",
+    "gameIsland": "島の開き（みんなで数えた料理の数と、開いたかまど・建物）。数え直す元が無い",
+    "gameListings": "市場の出品。**品と売れたコインを預かっている。**失うと、出した人の品と代金が消える",
 }
 
 # **取らない。** 名前 → なぜ取らないか
@@ -125,6 +138,40 @@ SKIP = {
     "streamChatMessages": "配信中だけ溜める。翌日 BigQuery の chat_messages に入る",
     "streamChatRuns": "配信1本ぶんの栞。配信が終われば用済み",
 }
+
+# ---------------------------------------------------------------- 下の入れ物（サブコレクション）
+
+# **取る。** かたち `"<親>/*/<下>"` → なぜ取るか。
+#
+# 読みかたは run.py の `dump_subs`: **かたちごとに `collection_group(<下>)` を1本だけ**
+# 流し、親の入れ物が `<親>` のものだけ残す。親の書類ごとに問い合わせると、
+# 遊んだ人の数だけ問い合わせが増える。置き場の行は上と同じ表で、
+# `collection` にかたち、`doc_id` に書類のフルパスが入る
+# （戻すときは `restore.py --collection '<親>/*/<下>'`。`*` を引用符でくるむ）
+SUBS = {
+    "gamePlayers/*/jewels": (
+        "ジュエルの台帳（1件ずつ出どころつき。決定の記録 0048 決定5）。投げ銭で付いた数は"
+        "`islandSiteTips` から数え直せるが、**使った残り（`left`）・取り消し・テストと運営の"
+        "ぶんはここにしか無い。** 親の `gamePlayers` だけ戻すと、持っていたジュエルが0枚になる"
+    ),
+    "gameIsland/*/shards": (
+        "料理の数え札。**島の料理の数（親の `cooks`）は、数え札だけから作り直している**"
+        "（`functions/src/game/reducer.ts` の `rollup`・`store.ts` の `islandNow`）。"
+        "親の書類は1分ごとのまとめの写しで、**親だけ戻すと、次のまとめで全部の数が0に戻る。**"
+        "開いたかまど・建物（`open`）は親に残る（閉じない）が、次を開くまでの数は消える。"
+        "前にここへ「失っても1分ぶん」と書いていたのは逆で、失うのは全部"
+    ),
+    "islandCharacter/*/wardrobe": (
+        "着せ替えの棚（#1564・決定の記録 0040）。**どの絵を棚に持つかと名前は、あやとが手で"
+        "足したもの。** 描き直す前の1組もここに入る。絵の実体（`island/wardrobe/`）へ辿る"
+        "合言葉つき URL もここにしか無い（**実体のほうは、まだ `photos.py` が取っていない**）"
+    ),
+}
+
+# **取らない**下の入れ物。かたち → なぜ取らないか。**いまは無い。**
+# 見張り（run.py の `SUBCOL_PROBE`）が知らないかたちを見つけたら、
+# `SUBS` かここに理由と一緒に足す。どちらにも無いあいだは `::warning::` が出続ける
+SUB_SKIP: dict[str, str] = {}
 
 # ---------------------------------------------------------------- BigQuery
 
@@ -228,3 +275,42 @@ def classify(name: str) -> tuple[bool, str, bool]:
         return False, SKIP[name], True
     # 分類していないものは取る。取りこぼすより余分に取るほうが安い
     return True, "**まだ分類していない入れ物。** 取りこぼさないよう取ってある", False
+
+
+def is_sub(name: str) -> bool:
+    """`--collection` に渡された名前が、下の入れ物のかたちか。"""
+    return "/" in name
+
+
+def split_sub(pattern: str) -> tuple[str, str]:
+    """`"<親>/*/<下>"` → (親, 下)。**かたちが違えば落ちる**（1段だけ・真ん中が `*`）。"""
+    parts = pattern.split("/")
+    ok = len(parts) == 3 and parts[1] == "*"
+    if not ok or not parts[0] or not parts[2] or "*" in parts[0] + parts[2]:
+        raise ValueError(f"下の入れ物のかたちは '<親>/*/<下>' です: {pattern!r}")
+    return parts[0], parts[2]
+
+
+def shape_of(path: str) -> str:
+    """書類のフルパス → その書類が入っている入れ物のかたち。
+
+    `gamePlayers/<id>/jewels/<id>` → `gamePlayers/*/jewels`。書類IDは `*` にして、
+    最後の書類IDは落とす。深いもの（`a/<id>/b/<id>/c/<id>`）は `a/*/b/*/c` になり、
+    `SUBS` のどれにも当たらない
+    """
+    parts = path.split("/")
+    return "/".join(p if i % 2 == 0 else "*" for i, p in enumerate(parts[:-1]))
+
+
+def classify_sub(pattern: str) -> tuple[bool, str, bool]:
+    """下の入れ物のかたち → (取るか, 理由, 分類済みか)。
+
+    **分類していないものは取らない**（上の `classify` と逆）。見張りが見るのは
+    入れ物ごとに頭の数件だけなので、「知らないものは全部取る」を約束できない。
+    代わりに `::warning::` で知らせて、ここに足してもらう
+    """
+    if pattern in SUBS:
+        return True, SUBS[pattern], True
+    if pattern in SUB_SKIP:
+        return False, SUB_SKIP[pattern], True
+    return False, "**まだ分類していない下の入れ物。** いまの退避は取っていない", False

@@ -385,6 +385,10 @@ YouTube を100人ぶん引き直す**ので、すぐ前の `channel_alias` に�
 | どねID とチャンネルの対応 | Firestore `islandDonors` | 毎朝の種＋あやとが手で結ぶ | 投げ銭台帳の `channelId` | **手で結んだぶんは戻らない** |
 | 島で受けた投げ銭 | Firestore `islandSiteTips`（決定の記録 0017・#1405） | `functions/src/tip.ts` の `recordPaid` 1本（呼ぶのは Stripe の知らせ・`GET /tip/status`・1時間ごとの照合。決定の記録 0023）と、返金・払い戻し請求の知らせ（`status` だけ） | 投げ銭台帳・アラートの1枚・貯金箱・机の履歴と内訳（`GET /fund/feed`・`/fund/desk`）・キャラクターの洗い出しの今日のぶん（`python/admin/characters_gap.py`） | 額と時刻は Stripe に残る。**メッセージは Stripe の `metadata` にも写すので戻る** |
 | 手で書くコンテンツ | Git `site/content/*.ts` | 人（レビューあり） | 島の全ページ | Git に履歴がある |
+| 島のくらし（コイン・袋・レシピ・用事・着せ替え・山札・操作の控え） | Firestore `gamePlayers/{島}_{uid}`（#1633・4.2 の h） | 口の取引だけ（`POST /game/act`・`/game/market`。`functions/src/game/store.ts`）。はじめては `GET /game/me` が `STARTER` で作る | `GET /game/me`（画面・着せ替え・アラート） | **戻らない。** 遊んだ進みは誰も控えていない |
+| ジュエル（1件ずつ） | Firestore `gamePlayers/{id}/jewels/{grantId}` | 付ける: 島の投げ銭を書く取引（`tip.ts` の `recordPaid`。`GAME_JEWEL_TIPS` が "1" のときだけ）・あやとの `POST /game/jewels`。減らす: `POST /game/act` の時短。取り消す: 返金・払い戻し請求の知らせ | `GET /game/me` の `jewels` | 投げ銭のぶんは `islandSiteTips` と Stripe から数え直せる。**テスト・運営のぶんと、使った数は戻らない** |
+| 市場の出品（残り・売り上げ） | Firestore `gameListings/{id}` | 市場の取引だけ（`POST /game/market`） | `GET /game/market`（名前を出さずに段ごとにまとめる）・出した本人の `GET /game/me` | **戻らない。** 出品に預けた品と、受け取っていない売り上げが消える |
+| 受け取った料理の数え | Firestore `gameIsland/{島}/shards/{0..}` | 調理の受け取りの取引（`increment`） | `GET /game/island` のまとめ | **島の料理の数が、次の1分のまとめで0に戻る**（まとめは数え札だけから作る）。開いたかまど・建物は下の写しに残る（開いたものは閉じない）。予定地の置かれたときの数（`base`）も残るので、まだ建っていない予定地は、数がそれを超えるまで進まない |
 | **スタンプに乗せることば** | Firestore `islandStampLine.lines` | 本人（`POST /stampline/mine`）だった。**2026-10-14 に口を閉じた**（#860）。いまは管理の道具（`python/admin/stamp_line_*.py`）だけ | LINE スタンプを作るとき（2026-10-13 に申請済み。公開の面には出さない） | **戻らない。** 人の字。**閉じたあとも記録として残す** |
 | ~~いまいる場所・書き置き~~ | ~~Firestore `island/state.current`~~ | — | — | **読む面も書く口も無い**（#1278・#1281）。居場所は滞在の表（`site/content/stays.ts`）。書類には古い字が残っている。書く道も #1389 で無くなる |
 
@@ -399,6 +403,7 @@ YouTube を100人ぶん引き直す**ので、すぐ前の `channel_alias` に�
 | チャンネル名・日数 | Firestore `islandChannels`（`name` `lastAt` `days`） | BigQuery | `python/island_channels.py` |
 | チャンネル写真 | Firestore `islandChannels.photo` | YouTube API | `python/island_channel_photos.py` |
 | 焼き込み | Git `site/content/*`（自動生成ぶん） | BigQuery ほか | `.github/workflows/rebake.yml`（5.2） |
+| 島の開き（料理の数のまとめ・開いた時刻・予定地の置かれたときの数） | Firestore `gameIsland/{島}` | `gameIsland/{島}/shards/*` | `GET /game/island`（前のまとめから1分たっていれば、その場でまとめ直す）。**開いた時刻と置かれたときの数は一度書いたら動かさない** |
 | ~~旧・北欧の写真~~ | ~~Firestore `nordicPhotos`~~ | — | **写しをやめた**（2026-10-13）。読みも書きも新へ寄せたので、写しが1つも無い。残っている117件は消すときだけ道連れにする |
 
 ### 3.3 同じ事実が2か所にあるもの — **どちらが正か**
@@ -813,6 +818,9 @@ SQL で書く名前（`INT64` / `BOOL`）で書いてある。
 **`islandStampLine`** は #716 で作り、**2026-10-14 に島の口を閉じた**（#860・下の a）。
 LINE スタンプに乗せることばを1人1書類。**書類が在ること自体が「選ばれた」という意味**
 なので、閉じたままにする。書類は記録として残す。
+**島のくらし（ゲーム）の入れ物もこれから作る**（#1633・下の h）。`gamePlayers`
+（下に `jewels`）・`gameIsland`（下に `shards`）・`gameListings` の3本で、どれも
+口の取引だけが書き、ブラウザからは読めない。
 **`islandDoneruHealth` もこれから作る**（#294）。Doneru のぶんが最後に
 BigQuery へ入った日を1枚だけ持つ札で、`python/doneru_health.py` が
 取り込みのあとに写す。3日以上古いと `/nordic` の応援の区画に
@@ -1555,6 +1563,10 @@ Doneru の鍵も `islandFundConfig/doneru` へ移った。**
 | `ask` | 5 | 非公開の付箋（応援所の問い合わせ。#1480） |
 | `askall` | 100 | 非公開の付箋の、**島ぜんぶ**の枠（書類IDの最後は `island`） |
 | `step-<段>` | 1 | 応援所の道のりの「この端末はきょうこの段を数えた」の印。**`day` は日本時間**（ほかの行は UTC）。印と数は同じ取引で書く |
+| `game-me` | 1500 | 島のくらしを読む（`GET /game/me`。1人ずつ、uid で数える） |
+| `game-act` | 800 | 島のくらしの1操作（`POST /game/act`）。**形の違う要求は数えない** |
+| `game-market` | 300 | 市場の1操作（`POST /game/market`）。形の違う要求は数えない |
+| `game-jewels` | 100 | テスト・運営のジュエルを付ける（`POST /game/jewels`。あやと） |
 
 ハートの解除が1回ぶん使うのは、使わないと同じ付箋で押す・外すを繰り返して
 書き込みを無限に起こせるから。
@@ -1728,6 +1740,98 @@ Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回す�
 名指しのルールが無い**~~ → **4本とも名指しで deny になった**（2026-09-13）。
 振る舞いは変えていない（catch-all の deny に落ちていたものを、名指しの deny に
 しただけ）。**なぜ deny でよいかを、読む口のコードを見て1本ずつ書いてある。**
+
+島のくらし（下の h）の3本も**名指しで deny**（#1633・`docs/island-game.md` G-96）。
+`gamePlayers` と `gameIsland` は下の入れ物（`jewels`・`shards`）ごと `{rest=**}` で閉じる。
+開けると、コイン・品・ジュエルを手で書ける・出品から「誰が何を売っているか」が読める。
+
+**ルールと索引は `ship.yml` では出ない。** 手で配る（`/island-ship` の5章）。
+
+#### h. 島のくらし（ゲーム。#1633）
+
+決まりは `docs/island-game.md`、数と計算の正本は `site/content/game.ts`
+（口は機械で写した `functions/src/game/rules.gen.ts` を読む。`node functions/tools/gamerules.mjs --check`）。
+**書くのは全部、口（`functions/src/game/`）の取引。** 1つの操作は1つの取引で、
+同じ操作の番号の2度目は控えた結果を返して何も書かない（G-92）。島は `GAME_ISLAND`。
+
+**`gamePlayers/{島}_{uid}`** — 1人ぶんのくらし
+
+| 項目 | 型 |
+| --- | --- |
+| `island` / `uid` | string |
+| `made` | number（はじめて `GET /game/me` を開いた時刻。**無ければ、まだ始めていない**。ジュエルの欄だけ先に在ることがある。作る取引が、はじめのジュエル（下の `jewels/starter`）を一緒に書く） |
+| `coins` | number |
+| `bag` | map（品の鍵 `m:<素材>` / `d:<料理>` → 個数。0 の鍵は消す） |
+| `recipes` / `seen` | string[]（持っているレシピ・図鑑で見た料理） |
+| `cooked` | map（料理 → 自分で作った回数。着せ替えで持たせられるのは1以上だけ） |
+| `errand` | `{tier, startedAt, endsAt}` か null |
+| `stoves` | map（かまど → `{slug, startedAt, endsAt}`。空のかまどは持たない） |
+| `wear` | 着せ替え（`site/content/game.ts` の `Wear`）。**書けるのは、描いたキャラクターを持つ人だけ**（G-28。持たない人の `wear` は口が `no-character` で断り、何も書かない） |
+| `tutorial` | `{cook, errand}`（案内の印。**その用事をまだ一度も受け取っていなければ true**。`cook.collect` / `errand.collect` で false。時短の出どころではない。0051 決定5） |
+| `deck` | `{seed, drawn, count}`（おつかいの山札。**`seed` はどの答えにも出さない**） |
+| `ads` | `{day, used}`（広告で進めた回数。`day` は日本時間の朝4時で切る `adDay`） |
+| `adTicket` | `{id, at, exp}` か null（広告の券。1回きり・15分。`at` は出した時刻で、`SKIP.adMinMs` たつまで時短に使えない） |
+| `jewelDebt` | number（返金で負になったジュエル。0 より大きいあいだは使えない） |
+| `jewelMonth` | **もう書かない・読まない**（前の版の、投げ銭で付いたジュエルの月の上限の数え。0051 決定4 で上限を外した。古い書類に残っていてもそのまま） |
+| `ops` | `{op, got?}[]`（**直近32件**の操作の番号と結果。同じ番号の2度目に返す） |
+| `rev` | number（書くたびに1増える） |
+| `updatedAt` | number |
+
+**`gamePlayers/{id}/jewels/{grantId}`** — ジュエル1件
+
+書類IDは出どころで決まる: 投げ銭は `tip_<Checkout Session の ID>`（同じ1件が何度来ても1件）、
+はじめは `starter`（1人に1件。くらしを作る取引が一緒に書き、もう在れば書かない）、
+テスト・運営は `test_<操作の番号>` / `operator_<操作の番号>`。
+
+| 項目 | 型 |
+| --- | --- |
+| `n` | number（付いた数。投げ銭は ¥100 ごとに1つで上限なし、はじめは `SKIP.starterJewels`。一部の返金で `jewelsForTip(残った額)` まで減る） |
+| `left` | number（残り。付けるときは負い目を先に埋める） |
+| `usable` | boolean（`left > 0`。窓の問いの等しさの欄。`left` を書くたびに一緒に書く） |
+| `source` | `tip` / `starter` / `test` / `operator` |
+| `ref` | string（投げ銭は Checkout Session の ID、はじめは `starter`、ほかは操作の番号） |
+| `grantedAt` / `expiresAt` | number（消えるのは付いた日から `SKIP.jewelDays` 日。延びない） |
+| `revoked` / `revokedAt` | true / number（全額の返金・払い戻し請求で取り消したときだけ） |
+| `cutAt` | number（一部の返金で `n` を減らしたときだけ。減らしきれないぶんは `jewelDebt` に） |
+
+使うのは消える日の近いものから。引くのは `usable == true` かつ期限の来ていないものを、消える日の近い順に `LOTS_MAX` 件
+（埋まったら `logger.error` で鳴る）。索引は `usable, expiresAt` を `firestore.indexes.json` に置く。
+
+**`gameIsland/{島}`** — 島の開き（写し。元は下の数え札）
+
+| 項目 | 型 |
+| --- | --- |
+| `island` | string |
+| `cooks` | map（料理 → 島で受け取られた数） |
+| `open` | map（かまど・畑 → 開いた時刻。**一度書いたら動かさない**） |
+| `base` | map（予定地 → 島に置かれたときの、その条件の数。はじめてその予定地を見たまとめで書き、**一度書いたら動かさない**。予定地の進みは「いまの数 − これ」、かまどは載らない。`docs/island-game.md` G-35） |
+| `rolledAt` | number（まとめた時刻。1分に1回まで） |
+
+**`gameIsland/{島}/shards/{0..}`** — 数え札。`{cooks: {料理: 数}}` を受け取りの取引が `increment` で足す
+（書類1枚に集まらないよう `SHARD_COUNT` 枚に散らす）。
+
+**`gameListings/{id}`** — 市場の出品
+
+| 項目 | 型 |
+| --- | --- |
+| `island` / `seller` | string（`seller` は出した人の uid。**売り台の口は返さない**） |
+| `key` | string（品の鍵） |
+| `price` / `step` | number（1個の値段と、めやすに掛けた段） |
+| `qty` / `left` / `sold` | number（出した数・残り・売れた数） |
+| `proceeds` | number（受け取っていない売り上げ。手数料を引いたあと） |
+| `createdAt` / `expiresAt` | number（`MARKET.hours` で売れ残りとして戻る） |
+| `status` | `open` / `done` / `cancelled` |
+| `live` | boolean（残りか売り上げが、まだ出した人に戻っていない） |
+| `updatedAt` | number |
+
+買う人の取引は出品だけを書き、出した人のくらしは書かない（G-94）。
+出した人は `POST /game/market` の `claim`（受け取り）か `cancel`（取り下げ）で、自分の取引で受け取る。
+期限の過ぎた `open` は、買う人の取引が見かけたときに `status: done` にする（`live` はそのまま。出した人の `claim` で戻る）。
+1人の `live` な出品は `MARKET.maxUnclaimed` まで（出品の口が断る）。
+索引は `island, key, status, price, createdAt`（買いの候補を安い順・出した順に引く）を `firestore.indexes.json` に置く。
+
+**退避は `python/backup/plan.py` が取る**（3本は `KEEP`、下の `jewels`・`shards` は `SUBS`）。
+**戻すときは、親と下を組で戻す**（`docs/island-backup.md`「5. 下の入れ物（サブコレクション）を戻す」）。
 
 ### 4.3 Git（`site/content/`）— 人が書くものと、機械が焼くもの
 

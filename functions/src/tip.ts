@@ -60,8 +60,17 @@
 import {logger} from "firebase-functions";
 import * as admin from "firebase-admin";
 import Stripe from "stripe";
-import {GuideSaid, sayOnLiveAsGuide} from "./liveChat";
+import {GuideSaid, liveChatId, sayOnLiveAsGuide} from "./liveChat";
 import {verifiedClaims} from "./idToken";
+/* 島のくらしのジュエル（決定の記録 0048）。**決まりの写しと台帳だけ**を読む
+   （どちらも実行時に何も読み込まない1枚。遊びの中身はお金の道に引き込まない）。 */
+import {GAME_ISLAND, SKIP, jewelsForTip} from "./game/rules.gen";
+import {
+  addTipGrant,
+  cutTipGrant,
+  readBook,
+  revokeTipGrant,
+} from "./game/ledger";
 
 if (admin.apps.length === 0) admin.initializeApp();
 const db = admin.firestore();
@@ -779,6 +788,40 @@ export type Paid = {
 };
 
 /** どの道で書いたか。`islandSiteTips.via` に残す（照合が「届かなかった」を数える） */
+/** 配信しているかを探すのを待つ上限（ms）。越えたら「していない」（ジュエルを付けない）。 */
+export const TIP_LIVE_WAIT_MS = 2000;
+
+/**
+ * いま配信しているか（投げ銭にジュエルを付けるかを決める。G-52）。チャットに書くのと
+ * 同じ探しかた（探し直す・1単位）。**探せなかった・遅かったら「していない」**にする
+ * （YouTube が止まっていても遅くても、払われたお金を書くのは止めない・遅らせない。
+ * 待つのは `TIP_LIVE_WAIT_MS` まで）。付け損ねは付け直さない（G-52）。
+ * @return {Promise<boolean>} 配信しているか
+ */
+async function onAirNow(): Promise<boolean> {
+  /* 投げたものは、ここで飲む（上限で先に返ったあとの reject を拾い手なしにしない） */
+  const found: Promise<boolean> = liveChatId(true).then(
+    (id) => id !== null,
+    (e: unknown) => {
+      const why = e instanceof Error ? e.name : "?";
+      logger.warn(`tip: live check failed (${why})`);
+      return false;
+    },
+  );
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<boolean>((done) => {
+    timer = setTimeout(() => {
+      logger.warn("tip: live check timeout");
+      done(false);
+    }, TIP_LIVE_WAIT_MS);
+  });
+  try {
+    return await Promise.race([found, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export type PaidVia = "webhook" | "status" | "reconcile";
 
 /** `recordPaid` に渡すもの。 */
@@ -886,10 +929,24 @@ export async function recordPaid(
   }
   const iso = new Date().toISOString();
   const feedRef = key ? ALERT_FEED.doc(key) : null;
+  /* **島のくらしのジュエルは、止めを外すまで付けない**（G-55・決定の記録 0051
+     決定4）。外すのは環境の変数 `GAME_JEWEL_TIPS` を "1" にしたときだけで、
+     既定は止める。本番の支払いだけ（テストの支払いには付かない。G-52）。
+     **付けるのはこの取引の中だけ**なので、島の投げ銭の導線をつないで止めを外せば、
+     付与は投げ銭と一緒に動く（別の道・別の起動を持たない）。
+     **付けるのは、メッセージが配信に出る1件だけ**（G-52）: 鳴らす道（知らせ・払った
+     直後の画面）で、いま配信している。配信していないときと、照合で見つけた1件は、
+     メッセージがどこにも出ないので、付けるとジュエルだけを売ることになる */
+  const allowed = livemode && process.env.GAME_JEWEL_TIPS === "1";
+  const jewels = allowed && o.notify && await onAirNow();
+  if (allowed && !jewels) logger.info("tip jewels: not on air");
 
   const outcome = await db.runTransaction(async (tx) => {
     const cur = await tx.get(tipRef);
     const feed = feedRef ? await tx.get(feedRef) : null;
+    /* 取引は読みが先。付けるなら、その人の台帳もここで読む */
+    const book = jewels ?
+      await readBook(tx, db, GAME_ISLAND, String(md.uid), Date.now()) : null;
     if (cur.exists) return "already" as Outcome;
     tx.set(tipRef, {
       livemode,
@@ -930,6 +987,12 @@ export async function recordPaid(
         {fund: {box: {island: admin.firestore.FieldValue.increment(yen)}}},
         {merge: true},
       );
+    }
+    /* **同じ取引で付ける**（1件が何度来ても、上の「もう在るか」で1回だけ）。
+       数は ¥100 ごとに1つ・上限なし（`jewelsForTip`。0051 決定4） */
+    if (book) {
+      addTipGrant(tx, book, String(s.id), yen, Date.now(),
+        {jewelsForTip, jewelDays: SKIP.jewelDays});
     }
     return "written" as Outcome;
   });
@@ -1000,8 +1063,13 @@ async function onChargeTrouble(event: Stripe.Event): Promise<Outcome> {
   let status = "";
   if (event.type === "charge.refunded") {
     const c = event.data.object as Stripe.Charge;
-    /* **全額を返したときだけ。** 一部の返金は、払った額が残っている。 */
-    if (!(c.amount_refunded >= c.amount)) return "ignored";
+    /* **全額を返したときだけ `status` を直す。** 一部の返金は、払った額が残っている。
+       ただし島のくらしのジュエルは、残った額で付く数まで減らす（#1633 の見直し 4。
+       ¥5,000 のうち ¥4,900 を返して 50 個が残る、をなくす） */
+    if (!(c.amount_refunded >= c.amount)) {
+      await cutTipJewels(idOf(c.payment_intent), c.amount - c.amount_refunded);
+      return "ignored";
+    }
     pi = idOf(c.payment_intent);
     status = "refunded";
   } else {
@@ -1017,7 +1085,36 @@ async function onChargeTrouble(event: Stripe.Event): Promise<Outcome> {
   await Promise.all(
     q.docs.map((d) => d.ref.set({status, updatedAt: iso}, {merge: true})),
   );
+  /* 島のくらしのジュエルを取り消す（G-54）。**付けていなければ何もしない**
+     （止めていた・0 だった）ので、止めていても見る。使ったぶんは負い目になる。
+     落ちたら投げて 5xx（Stripe が送り直し、2度目は取り消し済みで何もしない） */
+  for (const d of q.docs) {
+    const uid = String(d.data()?.uid ?? "");
+    if (uid) await revokeTipGrant(db, GAME_ISLAND, uid, d.id, Date.now());
+  }
   return "status";
+}
+
+/**
+ * 一部の返金で、その投げ銭のジュエルを**返したあとの額で付く数まで**減らす（G-54）。
+ *
+ * 数は `jewelsForTip(残った額)` と、いま付いている数の小さいほう（増やさない）。
+ * 使ってしまったぶんは負い目になる。
+ * 知らせは何度来ても同じ額を言うので、2度目は減らすものが無く何もしない。
+ * 付けていなければ（止めていた・0 だった）何もしない。落ちたら投げて 5xx。
+ * @param {string} pi 支払いの ID
+ * @param {number} kept 返したあとに残った額（円）
+ * @return {Promise<void>} 終わり
+ */
+async function cutTipJewels(pi: string, kept: number): Promise<void> {
+  if (!pi) return;
+  const q = await SITE_TIPS.where("paymentIntentId", "==", pi).limit(2).get();
+  for (const d of q.docs) {
+    const uid = String(d.data()?.uid ?? "");
+    if (!uid) continue;
+    await cutTipGrant(db, GAME_ISLAND, uid, d.id, jewelsForTip(kept),
+      Date.now());
+  }
 }
 
 /**
