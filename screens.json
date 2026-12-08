@@ -1,0 +1,2757 @@
+[
+ {
+  "w": "320",
+  "state": "first",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "signedout",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "signing",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "signin-failed",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "channel-none",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "channel-linking",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "channel-scope",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "channel-no-channel",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "channel-quota",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "channel-bad-token",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "form",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 15,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "form-error",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 13,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "form-filled",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 20,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "check",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 6,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "sending",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "cancel",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 20,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "fail-down",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 6,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "fail-today",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 5,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "fail-ngword",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 15,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "back-checking",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "back-processing",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "back-recorded",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 5,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "back-unknown",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 5,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "back-notpaid",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 5,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "closed",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "state-down",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "help",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 230,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "first",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "signedout",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "signing",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "signin-failed",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "channel-none",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "channel-linking",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "channel-scope",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "channel-no-channel",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "channel-quota",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "channel-bad-token",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "form",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 15,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "form-error",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 13,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "form-filled",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 20,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "check",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 6,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "sending",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "cancel",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 20,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "fail-down",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 6,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "fail-today",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 5,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "fail-ngword",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 15,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "back-checking",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "back-processing",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "back-recorded",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 5,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "back-unknown",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 5,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "back-notpaid",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 5,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "closed",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "state-down",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "help",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 230,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "first",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "signedout",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "signing",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "signin-failed",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "channel-none",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "channel-linking",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "channel-scope",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "channel-no-channel",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "channel-quota",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "channel-bad-token",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "form",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 15,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "form-error",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 13,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "form-filled",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 20,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "check",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 6,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "sending",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "cancel",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 20,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "fail-down",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 6,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "fail-today",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 5,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "fail-ngword",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 15,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "back-checking",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "back-processing",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "back-recorded",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 5,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "back-unknown",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 5,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "back-notpaid",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 5,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "closed",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "state-down",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "help",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 230,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "first",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "signedout",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "signing",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "signin-failed",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "channel-none",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "channel-linking",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "channel-scope",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "channel-no-channel",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "channel-quota",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "channel-bad-token",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "form",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 15,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "form-error",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 13,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "form-filled",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 20,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "check",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 6,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "sending",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "cancel",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 20,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "fail-down",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 6,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "fail-today",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 5,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "fail-ngword",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 15,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "back-checking",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "back-processing",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "back-recorded",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 5,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "back-unknown",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 5,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "back-notpaid",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 5,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "closed",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "state-down",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "help",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 230,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "first",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "signedout",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "signing",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "signin-failed",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "channel-none",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "channel-linking",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "channel-scope",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "channel-no-channel",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "channel-quota",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "channel-bad-token",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "form",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 15,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "form-error",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 13,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "form-filled",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 20,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "check",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 6,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "sending",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "cancel",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 20,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "fail-down",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 6,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "fail-today",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 5,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "fail-ngword",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 15,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "back-checking",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "back-processing",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "back-recorded",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 5,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "back-unknown",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 5,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "back-notpaid",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 5,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "closed",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 3,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "state-down",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 4,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "help",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 230,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "wear-closed",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 15,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "320",
+  "state": "wear-open",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 18,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "wear-closed",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 15,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "390",
+  "state": "wear-open",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 18,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "wear-closed",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 15,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "430",
+  "state": "wear-open",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 18,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "wear-closed",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 15,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "768",
+  "state": "wear-open",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 18,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "wear-closed",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 15,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ },
+ {
+  "w": "1280",
+  "state": "wear-open",
+  "wide": 0,
+  "clip": 0,
+  "small": 0,
+  "overlap": 0,
+  "errors": 0,
+  "taps": 18,
+  "blind": 0,
+  "detail": {
+   "wideBy": [],
+   "clipped": [],
+   "small": [],
+   "overlap": [],
+   "errors": [],
+   "blind": []
+  }
+ }
+]
