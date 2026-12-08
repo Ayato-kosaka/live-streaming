@@ -29,7 +29,6 @@ import ReadAgain from "@/components/me/ReadAgain";
 import Fold from "@/components/ui/Fold";
 import Icon from "@/components/ui/IconCore";
 import Longer from "@/components/ui/Longer";
-import Wrote from "@/components/ui/Wrote";
 import WroteFold from "@/components/ui/WroteFold";
 import { Pin } from "./art";
 import NotePic from "./NotePic";
@@ -1076,12 +1075,17 @@ export default function Notes({
               )}
               {n.by && <em className="nb-by">{n.by} さん</em>}
 
-              {/* あやとからの返信。紙の上の紙なので、厚みは付けない */}
+              {/* あやとからの返信。紙の上の紙なので、厚みは付けない。
+                  **長いときは本文と同じ10行で畳む**（2026-12-08 に返信の字数の上限を外した。
+                  あやと「返信の文字制限解除してほしい」）。字は全部 DOM に在り、
+                  「つづきを読む」で最後まで読める。畳まないと、長い返信の1枚が板を埋めて、
+                  その下の付箋が1枚も見えなくなる（本文を畳んだのと同じ理由）。
+                  畳みの箱は `div` なので、包みも `div` にする */}
               {n.reply && (
-                <span className="nt-reply">
+                <div className="nt-reply">
                   <i>あやと</i>
-                  <Wrote t={n.reply} />
-                </span>
+                  <WroteFold t={n.reply} lines={10} />
+                </div>
               )}
 
               <span className="nt-foot">
