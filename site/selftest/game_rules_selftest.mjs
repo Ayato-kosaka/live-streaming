@@ -17,10 +17,16 @@
  * 3. 山札1周に、どの素材も決まった枚数ずつ出る（G-21）
  * 4. おつかいは長いほど1時間あたりが少ない（G-20）。熟練の縮みは2割まで（G-26）
  * 5. 値段の段は上り続ける。ジュエルの付きかたは上限を守る（G-42・G-52）
- * 6. 試算（`tools/game/econ_sim.mjs`）が決まりを1つも破らず、結果が仕様の帯に入る（G-63・G-64）
+ * 6. 試算（`tools/game/econ_sim.mjs`）が決まりを1つも破らず、結果が仕様の帯に入る（G-63・G-64）。
+ *    試算の CLI そのもの（人が数を変えたときに回す入口）も1筋だけ子として起こし、0 で終わるかを見る
+ *
+ * `chapters.ts` は `@/lib/builtAt` を引くので、そのままでは Node から読めない。
+ * 作業用の場所に写し、その1行だけを決まった日付の差し替えに向けて読む（字を正規表現で拾わない）。
  */
 
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -42,11 +48,18 @@ if (!G.GAME_RECIPES.length || !G.MATERIALS.length) {
 }
 
 /* 1. 料理は recipes.ts に在り、遊ぶ島の旅の期間に作ったもの */
-const chapters = readFileSync(join(REPO, "site", "content", "chapters.ts"), "utf8");
-const m = chapters.match(new RegExp(`slug: "${G.GAME_ISLAND}",[\\s\\S]*?from: "(\\d{4}-\\d{2}-\\d{2})",\\s*to: "(\\d{4}-\\d{2}-\\d{2})?"`));
-ok(m, `chapters.ts に ${G.GAME_ISLAND} の from/to が読めない`);
-const from = m?.[1] ?? "9999";
-const to = m?.[2] || "9999-12-31";
+const CH_TMP = mkdtempSync(join(tmpdir(), "game-rules-"));
+writeFileSync(
+  join(CH_TMP, "chapters.ts"),
+  readFileSync(join(REPO, "site", "content", "chapters.ts"), "utf8").replace('"@/lib/builtAt"', '"./builtAt.ts"'),
+);
+writeFileSync(join(CH_TMP, "builtAt.ts"), 'export const BUILT_AT = new Date("2026-12-08T00:00:00Z");\n');
+const { CHAPTERS } = await import(join(CH_TMP, "chapters.ts"));
+rmSync(CH_TMP, { recursive: true, force: true });
+const chapter = CHAPTERS.find((c) => c.slug === G.GAME_ISLAND);
+ok(chapter && chapter.from, `chapters.ts に ${G.GAME_ISLAND} の章（from）が無い`);
+const from = chapter?.from ?? "9999";
+const to = chapter?.to || "9999-12-31";
 const seenSlugs = new Set();
 let starters = 0;
 for (const r of G.GAME_RECIPES) {
@@ -185,6 +198,19 @@ ok(solo2 !== undefined && solo2 <= 7, `島に1人で2口目まで ${solo2} 日�
 const allOpen = byName.medium.stoves[G.STOVES[G.STOVES.length - 1].id];
 ok(allOpen === undefined || allOpen > 14, `40人の島で全部のかまどが ${allOpen} 日で開いた（14日より後）`);
 ok(byName["empty-start"].rows[0].cooksPerDay > 0, "何も持たずに始めた人が1皿も作れない");
+
+/* 試算の CLI（数を変えた人が回す入口）。1筋だけ起こして、0 で終わり JSON が読めるか */
+const cli = spawnSync(process.execPath, ["--no-warnings", join(REPO, "tools", "game", "econ_sim.mjs"), "empty-start", "--json"], { encoding: "utf8" });
+ok(cli.status === 0, `試算の CLI が ${cli.status} で終わった: ${(cli.stderr || "").slice(0, 200)}`);
+let cliRows = null;
+try {
+  cliRows = JSON.parse(cli.stdout);
+} catch {
+  /* 下で落とす */
+}
+ok(Array.isArray(cliRows) && cliRows[0]?.violations?.length === 0, "試算の CLI の JSON が読めない、または決まりを破った");
+const cliBad = spawnSync(process.execPath, ["--no-warnings", join(REPO, "tools", "game", "econ_sim.mjs"), "no-such-scenario"], { encoding: "utf8" });
+ok(cliBad.status === 2, `無い筋書きを渡した CLI が 2 で終わらない（${cliBad.status}）`);
 
 if (bad.length) {
   console.log(`食い違い ${bad.length} 件`);
