@@ -21,6 +21,14 @@
  * 帽子やペットを足す日は、ここの「写す」が「棚の絵に小物を重ねて焼く」に
  * 変わるだけで、読む側はそのまま（0043）。
  *
+ * ## 持つ料理（`wearing.dish`）は焼かない（0049）
+ *
+ * 島のくらしで作った料理を1皿持たせる枠。**正はくらしの `wear`**
+ * （`gamePlayers/{遊ぶ島}_{uid}`。くらしの口が書く）で、ここはそれを位置ごと
+ * 写すだけ（`syncHeldDish`）。絵は1枚も作らない。見せる側が、いまの1組の上に
+ * 料理を重ねる（`site/lib/held.ts`）。写すのは本人・作った料理・幅の中、の
+ * 3つがそろったときだけ（`docs/island-character.md` C-12）。
+ *
  * ## 誰が何をできるか
  *
  * | 誰 | できること |
@@ -39,12 +47,15 @@ import {
   BUCKET,
   CHARACTERS,
   CHARACTER_ID,
+  DISH_SLUG,
   IMAGE_TYPES,
   ROLES,
+  heldOf,
   picture,
   saveRole,
   shapeFull,
   storageUrl,
+  type Held,
   type Json,
   type Role,
 } from "./islandCharacter";
@@ -66,6 +77,18 @@ const KEEP_NAME_DEFAULT = "はじめの絵";
 
 /** 置き場の1ファイルの頭のほうに付ける、手前の覚え方。 */
 const CACHE = "public, max-age=31536000, immutable";
+
+/**
+ * 遊ぶ島（`site/content/game.ts` の `GAME_ISLAND`）と、持たせる位置・大きさの幅
+ * （同じく `WEAR_RANGE`）。**正はあちら。** くらしの口の写し
+ * （`functions/src/game/rules.gen.ts`、#1633）が入ったら、そこから読む。
+ * それまでは、ずれたら `functions/selftest/wardrobe_selftest.mjs` が落ちる。
+ */
+export const GAME_ISLAND = "balkans";
+export const HELD_RANGE = {x: [0, 1], y: [0, 1], s: [0.15, 0.6]} as const;
+
+/** くらしの書類（#1633 が書く。ここは読むだけ）。 */
+const PLAYERS = admin.firestore().collection("gamePlayers");
 
 /** 呼ぶ側から借りるもの。「誰か」を見るところを増やさない。 */
 export type WardrobeDeps = {
@@ -212,7 +235,11 @@ async function readShelf(id: string, had: Json): Promise<Json> {
   return {
     /* **入れ物で返す。** あとで帽子（`head`）などが増える（0043）。
        画面は知らない鍵を無視する */
-    wearing: {outfit: typeof w.outfit === "string" ? w.outfit : null},
+    wearing: {
+      outfit: typeof w.outfit === "string" ? w.outfit : null,
+      /* 持つ料理（0049）。絵には焼いていないので、画面は上に重ねて出す */
+      dish: heldOf(w.dish),
+    },
     outfits,
   };
 }
@@ -312,7 +339,11 @@ async function wear(id: string, oid: string, by: string): Promise<Json | null> {
   const now = new Date().toISOString();
   const patch: Json = {
     images,
-    wearing: {outfit: oid, at: now, by},
+    /* **入れ物の中は、全身の絵の鍵だけ書く。** `wearing` ごと書くと、
+       持たせている料理（`wearing.dish`。0049）が着替えるたびに消える */
+    "wearing.outfit": oid,
+    "wearing.at": now,
+    "wearing.by": by,
     /* 画面から直したのと同じ扱い。移行の道具はこれが入った行を触らない */
     editedAt: now,
     editedBy: by,
@@ -321,8 +352,121 @@ async function wear(id: string, oid: string, by: string): Promise<Json | null> {
   /* **`update` で欄ごと入れ替える。** `set` の merge は入れ物の中まで混ぜるので、
      棚の1枚が持っていない役どころ（前の絵の背景あり）が `images` に残る */
   await ref.update(patch);
-  const had = (await ref.get()).data() ?? {};
-  return {...had, ...patch};
+  return (await ref.get()).data() ?? {};
+}
+
+/** 持つ料理を写せなかった理由。 */
+type HeldWhy = "no-character" | "not-cooked" | "bad-wear";
+
+/** 持つ料理を写した結果。断ったときは理由。 */
+export type HeldSync =
+  | {ok: true; id: string; held: Held | null; changed: boolean}
+  | {ok: false; why: HeldWhy};
+
+/** 写す前に決めたこと。書くのは `writeHeld`。 */
+type HeldPlan =
+  | {ok: true; next: Held | null; changed: boolean}
+  | {ok: false; why: Exclude<HeldWhy, "no-character">};
+
+/**
+ * 幅の中か。**丸めない。** 外れた値は、くらしの口かこちらのどちらかが
+ * 壊れているので、写さずに断る（黙って端へ寄せると、本人が決めた位置と違う絵が出る）。
+ * @param {unknown} v 値
+ * @param {number[]} r 幅
+ * @return {boolean} 中なら true
+ */
+function within(v: unknown, r: readonly number[]): v is number {
+  return typeof v === "number" && Number.isFinite(v) && v >= r[0] && v <= r[1];
+}
+
+/**
+ * くらしの `wear` を読んで、何を写すかを決める。**まだ書かない。**
+ *
+ * 送られた値は使わない。本人のキャラクター（C-4 で引いたもの）と、本人の
+ * くらしの書類を自分で読むので、画面から他人の料理や作っていない料理を
+ * 持たせる道が無い。
+ * @param {string} uid ログインしている人
+ * @param {Json} had 本人のキャラクターの書類
+ * @return {Promise<HeldPlan>} 写すもの。写せなければ理由
+ */
+async function planHeld(uid: string, had: Json): Promise<HeldPlan> {
+  const w = (typeof had.wearing === "object" && had.wearing ?
+    had.wearing : {}) as Json;
+  const now = heldOf(w.dish);
+
+  const game = await PLAYERS.doc(`${GAME_ISLAND}_${uid}`).get();
+  const g = (game.exists ? game.data() ?? {} : {}) as Json;
+  const wear = (typeof g.wear === "object" && g.wear ? g.wear : {}) as Json;
+  /* くらしが無い・何も持たせていない → 外す */
+  if (wear.dish === null || wear.dish === undefined) {
+    return {ok: true, next: null, changed: now !== null};
+  }
+  const slug = typeof wear.dish === "string" ? wear.dish : "";
+  if (!DISH_SLUG.test(slug)) return {ok: false, why: "bad-wear"};
+  /* **自分で作った料理だけ**（G-27）。市場で買った皿・レシピだけでは持てない */
+  const cooked = (typeof g.cooked === "object" && g.cooked ?
+    g.cooked : {}) as Json;
+  const n = cooked[slug];
+  if (!(typeof n === "number" && n >= 1)) {
+    return {ok: false, why: "not-cooked"};
+  }
+  if (
+    !within(wear.x, HELD_RANGE.x) ||
+    !within(wear.y, HELD_RANGE.y) ||
+    !within(wear.s, HELD_RANGE.s)
+  ) {
+    return {ok: false, why: "bad-wear"};
+  }
+  const next: Held = {dish: slug, x: wear.x, y: wear.y, s: wear.s};
+  const same = !!now && now.dish === next.dish && now.x === next.x &&
+    now.y === next.y && now.s === next.s;
+  return {ok: true, next, changed: !same};
+}
+
+/**
+ * 決めた料理を、キャラクターの書類に写す。**入れ物の中の `dish` だけ。**
+ * @param {string} id キャラクターの書類ID
+ * @param {Held | null} next 写す料理。null なら欄ごと消す
+ * @param {string} by 写した人の uid
+ * @return {Promise<void>} 書き終わり
+ */
+async function writeHeld(
+  id: string,
+  next: Held | null,
+  by: string,
+): Promise<void> {
+  const at = new Date().toISOString();
+  await CHARACTERS.doc(id).update({
+    "wearing.dish": next ?
+      {slug: next.dish, x: next.x, y: next.y, s: next.s, at, by} :
+      admin.firestore.FieldValue.delete(),
+    updatedAt: at,
+  });
+}
+
+/**
+ * **くらしの `wear` を、本人のキャラクターの `wearing.dish` へ写す**（0049・C-12）。
+ *
+ * くらしの口（#1633）が `wear` を書いたあと、同じ回に呼ぶ。1日の枠は数えない
+ * （くらしの口が自分の枠を持つ）。同じものなら書かない。
+ * @param {string} uid ログインしている人
+ * @param {string | undefined} channelId 結んだチャンネル（`whoIs` のもの）
+ * @return {Promise<HeldSync>} 写した結果
+ */
+export async function syncHeldDish(
+  uid: string,
+  channelId: string | undefined,
+): Promise<HeldSync> {
+  /* **結んだチャンネルだけで引く。** 2人当たったら決めない（C-4） */
+  const hit = channelId ?
+    await CHARACTERS.where("channelId", "==", channelId).limit(2).get() :
+    null;
+  if (!hit || hit.docs.length !== 1) return {ok: false, why: "no-character"};
+  const id = hit.docs[0].id;
+  const plan = await planHeld(uid, hit.docs[0].data() ?? {});
+  if (!plan.ok) return plan;
+  if (plan.changed) await writeHeld(id, plan.next, uid);
+  return {ok: true, id, held: plan.next, changed: plan.changed};
 }
 
 /** 役どころを置いた結果。断ったときは理由と役どころ。 */
@@ -414,25 +558,50 @@ export async function handleWardrobe(
       let had = doc.data() ?? {};
 
       if (q.method === "POST") {
-        const oid = typeof q.body.outfit === "string" ? q.body.outfit : "";
-        if (!OUTFIT_ID.test(oid)) {
-          res.status(400).json({error: "bad outfit"});
-          return true;
-        }
-        const now = (typeof had.wearing === "object" && had.wearing ?
-          had.wearing : {}) as Json;
-        /* いま着ている絵をもう一度押しただけなら、何もしない（枠も使わない） */
-        if (now.outfit !== oid) {
-          if (!(await deps.takeQuota(who.uid, "wear", WEARS_PER_DAY))) {
-            res.status(429).json({error: "too many"});
+        /* 持つ料理を、くらしから写す（0049）。**送られた料理と位置は使わない。**
+           写す中身はくらしの書類が決める（`planHeld`）。口は同じ1本
+           （本文の `dish` で分ける） */
+        if (q.body.dish !== undefined) {
+          if (q.body.dish !== "sync") {
+            res.status(400).json({error: "bad dish"});
             return true;
           }
-          const after = await wear(id, oid, who.uid);
-          if (!after) {
-            res.status(404).json({error: "no outfit"});
+          const plan = await planHeld(who.uid, had);
+          if (!plan.ok) {
+            res.status(plan.why === "not-cooked" ? 403 : 400)
+              .json({error: plan.why});
             return true;
           }
-          had = after;
+          /* 変わらないなら何もしない（枠も使わない） */
+          if (plan.changed) {
+            if (!(await deps.takeQuota(who.uid, "wear", WEARS_PER_DAY))) {
+              res.status(429).json({error: "too many"});
+              return true;
+            }
+            await writeHeld(id, plan.next, who.uid);
+            had = (await CHARACTERS.doc(id).get()).data() ?? {};
+          }
+        } else {
+          const oid = typeof q.body.outfit === "string" ? q.body.outfit : "";
+          if (!OUTFIT_ID.test(oid)) {
+            res.status(400).json({error: "bad outfit"});
+            return true;
+          }
+          const now = (typeof had.wearing === "object" && had.wearing ?
+            had.wearing : {}) as Json;
+          /* いま着ている絵をもう一度押しただけなら、何もしない（枠も使わない） */
+          if (now.outfit !== oid) {
+            if (!(await deps.takeQuota(who.uid, "wear", WEARS_PER_DAY))) {
+              res.status(429).json({error: "too many"});
+              return true;
+            }
+            const after = await wear(id, oid, who.uid);
+            if (!after) {
+              res.status(404).json({error: "no outfit"});
+              return true;
+            }
+            had = after;
+          }
         }
       }
       const shelf = await readShelf(id, had);

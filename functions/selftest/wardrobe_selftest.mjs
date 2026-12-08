@@ -11,6 +11,9 @@
  * 6. 着ている絵は消せない。ほかの1枚は、置き場ごと消える
  * 7. 本人の着替えは1日の枠を使う。同じ絵をもう一度押しても枠を使わない
  * 8. あやとの口は、あやとでなければ 403
+ * 9. 持つ料理（`wearing.dish`。決定の記録 0049・C-12）は、**本人のくらしの `wear` を写すだけ**。
+ *    作っていない料理・幅の外は書かない。送られた料理は使わない。全身の絵を着替えても残る。
+ *    外したら欄ごと消える。変わらなければ枠を使わない。遊ぶ島と幅は `site/content/game.ts` と同じ
  *
  * ## 偽物
  *
@@ -111,10 +114,24 @@ function docRef(path) {
       const had = DOCS.get(path);
       DOCS.set(path, opt?.merge && had ? merge(had, v) : structuredClone(v));
     },
+    /* 本物と同じく、`a.b` は入れ物の中の1欄だけを書く（`wearing.outfit`）。
+       `FieldValue.delete()` はその欄を消す */
     update: async (v) => {
       const had = DOCS.get(path);
       if (!had) throw new Error(`no doc ${path}`);
-      DOCS.set(path, {...had, ...structuredClone(v)});
+      const out = structuredClone(had);
+      for (const [k, val] of Object.entries(v)) {
+        const keys = k.split(".");
+        let at = out;
+        for (const key of keys.slice(0, -1)) {
+          if (!at[key] || typeof at[key] !== "object") at[key] = {};
+          at = at[key];
+        }
+        const last = keys[keys.length - 1];
+        if (val === DELETE) delete at[last];
+        else at[last] = structuredClone(val);
+      }
+      DOCS.set(path, out);
     },
     delete: async () => {
       DOCS.delete(path);
@@ -230,6 +247,10 @@ function reset() {
   DOCS.set(`islandCharacter/${CH_C}`, {channelName: "@fake-c", channelId: "UCtwin"});
   DOCS.set(`islandCharacter/${CH_C}x`, {channelName: "@fake-cx", channelId: "UCtwin"});
 }
+
+/** くらしの書類（#1633 が書く形。`site/content/game.ts` の `Me` の `cooked`・`wear`） */
+const play = (uid, wear, cooked = {}) =>
+  DOCS.set(`gamePlayers/balkans_${uid}`, {cooked, wear});
 
 /* ---------------- 呼び出し ---------------- */
 
@@ -402,12 +423,81 @@ async function run(mod, loud) {
   r = await call(mod, "POST", "/me/wardrobe", "Bearer a", {outfit: y1});
   check("7b 枠を使い切ったら 429", r.status === 429, `${r.status}`);
 
+  /* 9 持つ料理 */
+  quotaLeft = 99;
+  const dishOf = () => DOCS.get(`islandCharacter/${CH_A}`)?.wearing?.dish;
+  r = await call(mod, "GET", "/me/wardrobe", "Bearer a");
+  check("9a 持たせていない人の wearing.dish は null", r.body?.wearing?.dish === null &&
+    "outfit" in (r.body?.wearing ?? {}), JSON.stringify(r.body?.wearing));
+  r = await call(mod, "POST", "/me/wardrobe", "Bearer a", {dish: "sync"});
+  check("9b くらしが無い人が写しても、何も書かず枠も使わない",
+    r.status === 200 && r.body?.wearing?.dish === null && quotaLeft === 99 && dishOf() === undefined,
+    `${r.status} ${quotaLeft} ${JSON.stringify(dishOf())}`);
+  play("uid-a", {dish: "biryani", x: 0.7, y: 0.6, s: 0.3}, {"hottarakashi-bread": 2});
+  r = await call(mod, "POST", "/me/wardrobe", "Bearer a", {dish: "sync"});
+  check("9c 作っていない料理は持たせない（403・書かない）", r.status === 403 &&
+    r.body?.error === "not-cooked" && dishOf() === undefined, `${r.status} ${JSON.stringify(r.body)}`);
+  /* 別の人のくらしでビリヤニを作っていても、本人のくらししか見ない */
+  play("uid-other", {dish: "biryani", x: 0.7, y: 0.6, s: 0.3}, {biryani: 1});
+  r = await call(mod, "POST", "/me/wardrobe", "Bearer a", {dish: "sync"});
+  check("9d 他人のくらしは読まない", r.status === 403 && dishOf() === undefined, `${r.status}`);
+  play("uid-a", {dish: "hottarakashi-bread", x: 0.72, y: 0.58, s: 0.32}, {"hottarakashi-bread": 2});
+  r = await call(mod, "POST", "/me/wardrobe", "Bearer a", {dish: "sync"});
+  check("9e 作った料理は、位置と大きさごと写る（枠を1つ使う）",
+    r.status === 200 && r.body?.wearing?.dish?.dish === "hottarakashi-bread" &&
+    r.body?.wearing?.dish?.x === 0.72 && dishOf()?.slug === "hottarakashi-bread" &&
+    dishOf()?.s === 0.32 && dishOf()?.by === "uid-a" && quotaLeft === 98,
+    `${r.status} ${JSON.stringify(r.body?.wearing)} ${quotaLeft}`);
+  r = await call(mod, "POST", "/me/wardrobe", "Bearer a", {dish: "sync"});
+  check("9f 同じものをもう一度写しても枠を使わない", r.status === 200 && quotaLeft === 98, `${quotaLeft}`);
+  play("uid-a", {dish: "hottarakashi-bread", x: 0.72, y: 0.58, s: 0.9}, {"hottarakashi-bread": 2});
+  r = await call(mod, "POST", "/me/wardrobe", "Bearer a", {dish: "sync"});
+  check("9g 幅の外（s 0.9）は写さない（400・前のまま）", r.status === 400 && dishOf()?.s === 0.32,
+    `${r.status} ${JSON.stringify(dishOf())}`);
+  r = await call(mod, "POST", "/me/wardrobe", "Bearer a",
+    {dish: {dish: "biryani", x: 0.5, y: 0.5, s: 0.3}});
+  check("9h 送られた料理は使わない（\"sync\" 以外は 400）", r.status === 400 &&
+    dishOf()?.slug === "hottarakashi-bread", `${r.status}`);
+  r = await call(mod, "POST", "/me/wardrobe", "Bearer twin", {dish: "sync"});
+  check("9i 2人当たる人には写さない", r.status === 404, `${r.status}`);
+  /* 7 のあとは y2 を着ている。**本当に着替える**（同じ絵だと写し直さないので確かめにならない） */
+  r = await call(mod, "POST", "/me/wardrobe", "Bearer a", {outfit: y1});
+  check("9j 全身の絵を着替えても、持つ料理は残る", r.status === 200 && r.body?.wearing?.outfit === y1 &&
+    dishOf()?.slug === "hottarakashi-bread" && r.body?.wearing?.dish?.dish === "hottarakashi-bread",
+    `${r.status} ${JSON.stringify(DOCS.get(`islandCharacter/${CH_A}`)?.wearing)}`);
+  r = await call(mod, "POST", `/characters/${CH_A}/wardrobe/${y2}/wear`, "Bearer owner");
+  check("9k OBS とあやとの名簿（shapeFull）に held が乗る", r.status === 200 &&
+    r.body?.character?.held?.dish === "hottarakashi-bread" && r.body?.character?.held?.s === 0.32,
+    `${r.status} ${JSON.stringify(r.body?.character?.held)}`);
+  play("uid-a", {dish: null, x: 0.72, y: 0.58, s: 0.32}, {"hottarakashi-bread": 2});
+  const synced = await mod.syncHeldDish("uid-a", "UCfakeA");
+  check("9l 外すと欄ごと消える（くらしの口が呼ぶ syncHeldDish。枠は使わない）",
+    synced.ok && synced.changed && synced.held === null && dishOf() === undefined &&
+    "outfit" in (DOCS.get(`islandCharacter/${CH_A}`)?.wearing ?? {}) && quotaLeft === 97,
+    `${JSON.stringify(synced)} ${JSON.stringify(DOCS.get(`islandCharacter/${CH_A}`)?.wearing)} ${quotaLeft}`);
+  const twin = await mod.syncHeldDish("uid-twin", "UCtwin");
+  check("9m syncHeldDish も2人当たる人には写さない", !twin.ok && twin.why === "no-character",
+    JSON.stringify(twin));
+
   return failed;
 }
 
 console.log("\n# 本物で回す");
 const failed = await run(loadWardrobe(), true);
 let bad = failed.length;
+
+/* 遊ぶ島と幅は、決まりの表（`site/content/game.ts`）が正。写しがずれたら落とす */
+{
+  const game = readFileSync(join(FUNCTIONS, "..", "site/content/game.ts"), "utf8");
+  const island = /export const GAME_ISLAND = "([^"]+)"/.exec(game)?.[1];
+  const range = /export const WEAR_RANGE = \{ x: \[([\d.]+), ([\d.]+)\], y: \[([\d.]+), ([\d.]+)\], s: \[([\d.]+), ([\d.]+)\] \}/
+    .exec(game)?.slice(1).map(Number);
+  const mod = loadWardrobe();
+  const mine = [...mod.HELD_RANGE.x, ...mod.HELD_RANGE.y, ...mod.HELD_RANGE.s];
+  const good = island === mod.GAME_ISLAND && !!range && range.join() === mine.join();
+  if (!good) bad += 1;
+  console.log(`  ${good ? "ok" : "NG"}   9n 遊ぶ島と幅が game.ts と同じ（${island}/${mod.GAME_ISLAND} ${range}/${mine}）`);
+}
 
 /* ---------------- 対照 ---------------- */
 
@@ -425,6 +515,18 @@ const CONTROLS = [
     "7a 着ている絵をもう一度押しても枠を使わない"],
   ["写し直したら1人ぶんを返す", ["(rewore ? {", "(false ? {"],
     "4b 着ている1枚に足すと島にも写り、character を返す"],
+  ["くらしから写すときも2人当たったら決めない", ["hit.docs.length !== 1", "hit.docs.length < 1"],
+    "9m syncHeldDish も2人当たる人には写さない"],
+  ["作った料理だけを持たせる", ["if (!(typeof n === \"number\" && n >= 1)) {", "if (false) {"],
+    "9c 作っていない料理は持たせない（403・書かない）"],
+  ["本人のくらしだけを読む", ["${exports.GAME_ISLAND}_${uid}", "${exports.GAME_ISLAND}_uid-other"],
+    "9d 他人のくらしは読まない"],
+  ["幅の外は写さない", ["!within(wear.s, exports.HELD_RANGE.s)", "false"],
+    "9g 幅の外（s 0.9）は写さない（400・前のまま）"],
+  ["着替えで入れ物ごと書かない", ["\"wearing.outfit\": oid,", "wearing: {outfit: oid},"],
+    "9j 全身の絵を着替えても、持つ料理は残る"],
+  ["変わらなければ枠を使わない", ["if (plan.changed) {", "if (true) {"],
+    "9f 同じものをもう一度写しても枠を使わない"],
 ];
 
 console.log("\n# 対照（守りを1つ外すと、その確かめだけが落ちるか）");
