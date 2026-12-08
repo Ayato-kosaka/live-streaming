@@ -53,6 +53,6 @@
 ## 影響
 
 - `site/content/game.ts` の `SKIP`・`jewelsToFinish`・`jewelsForTip`
-- 口: 時短（`/island-api/game/skip`）、広告の券（`/island-api/game/ad/*`、見本だけ）、ジュエルの台帳（`gameJewels`）。島の投げ銭の受け口（`functions/src/tip.ts` の `recordPaid`）には、止めたままの付与の1行を同じ取引の中に足す
+- 口: 時短と広告の券（見本だけ）は1操作の口（`POST /island-api/game/act` の `skip`・`ad.ticket`）に入れ、運営が出どころを書いて付ける口（`POST /island-api/game/jewels`、持ち主だけ）を足す。ジュエルの台帳はくらしの下の入れ物（`gamePlayers/{id}/jewels`、1件ごとに出どころ）。島の投げ銭の受け口（`functions/src/tip.ts` の `recordPaid`）には、止めたままの付与を同じ取引の中に足す（`docs/island-api.md` 15章・`docs/island-db.md`）
 - `/tokushoho` と利用規約の文、`/privacy` の書き換えは、止めを外すときの作業として #1466 に残す
 - `docs/adr/0017` 決定5 の「コイン」は投げ銭を買い置く仕組みのことで、この記録の遊びのコイン（買えない）・ジュエル（おまけ）とは別物。0017 は置き換えない
