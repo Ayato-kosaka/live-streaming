@@ -16,7 +16,8 @@ import { rememberVisit, VISITED } from "@/components/today/visit";
 import { BUILT_AT, jstNow, readNight } from "@/lib/nightly";
 import { AYATO_ASPECT } from "@/lib/ayatoArt";
 import AyatoSprite, { ayatoFlip, ayatoTurn, newAyatoTurn, setAyatoDir, setAyatoWalking } from "@/components/isle/AyatoSprite";
-import { useResidentShow } from "@/lib/liveStats";
+import { useHeld, useResidentShow } from "@/lib/liveStats";
+import { HeldSvg } from "@/components/ui/HeldDish";
 import Icon from "@/components/ui/IconCore";
 import HereFolks from "./HereFolks";
 import { here } from "@/lib/here";
@@ -431,6 +432,8 @@ export default function IslandStage({ residents = [] }: { residents?: Resident[]
   hoverRef.current = hover;
 
   const show = useResidentShow();
+  /* 持たせている料理（決定の記録 0049）。持っていない人には何も足さない */
+  const held = useHeld();
   const villagers = useMemo(() => createVillagers(residents), [residents]);
   for (const v of villagers) {
     const s = v.icon ? show.get(v.icon) : undefined;
@@ -1640,6 +1643,8 @@ export default function IslandStage({ residents = [] }: { residents?: Resident[]
                           細い人の足元に、身体の倍の影が伸びる */}
                       <ellipse cx={0} cy={0} rx={b.fw * 0.25} ry={b.fw * 0.1} fill="#134a2c" opacity={0.18} />
                       <image href={residentIconUrl(v.icon!)} x={b.x} y={b.y} width={b.w} height={b.h} />
+                      {/* 持たせた料理は、同じ枠の上に重ねる（`lib/held.ts`） */}
+                      <HeldSvg held={held.get(v.icon!)} x={b.x} y={b.y} w={b.w} h={b.h} />
                     </>
                   );
                 })()}
