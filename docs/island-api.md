@@ -201,7 +201,8 @@
 `{label, use?}` か `null`。貯金箱の焼き直し（`island/state.fund.box.goal`）に入っている、いまの目標の**名前と使いみちだけ**
 （額・日付・人を指す値は入れない）。作るのは `functions/src/tip.ts` の `tipGoalOf`。使いみち（`use`）は目標の行
 （`islandFundGoals/{from}.use`）で、机（`/me/desk` の貯金箱）が `POST /fund/goals` の `use` で書く。書いていなければ欄ごと無い。
-応援所は名前と使いみちがそろったときだけ出す（`site/components/tip/TipUse.tsx`）。
+応援所は名前があれば「いまの目標は「名前」です！」の行を出し、使いみちはあるときだけその下に出す（`site/components/tip/TipUse.tsx`。
+#1469 の受け入れ 2回目のあやとの文面。2026-12-09）。`null`・読めないときは、札の題と決まった1行だけ。
 
 #### `limits` — 字の長さは、ここが正（2026-10-13）
 
