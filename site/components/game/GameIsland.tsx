@@ -1,43 +1,59 @@
 /**
- * **遊ぶ島を、表紙の島として置く。**（`docs/island-game.md` G-10・G-80・G-83）
+ * **島のゲーム機能を、表紙の島として置く。**（`docs/island-game.md` G-10・G-80・G-82・G-83）
  *
- * いまの章に遊ぶ島の定義（`islands/index.ts`）があれば、表紙（`/`）と章の島（`/island/<章>`）は
- * この1枚になる。扉も重ねも出るボタンも無く、**島そのものが遊ぶ島。**
+ * いまの章に島の定義（`islands/index.ts`）があれば、表紙（`/`）と章の島（`/island/<章>`）は
+ * この1枚になる。扉も重ねも出るボタンも無く、**島そのものが遊べる島。**
  *
- * ## 焼いた HTML に入るもの（最初の読み込み）
+ * ## 最初の画は全景（interaction.md 1.11）
  *
- * - 降り立ったときのカメラで描いた**止まった1枚**（`site/public/game/poster/`。`tools/sprites/gameposter.mjs` が焼く）
- * - 街の9つの入口の**リンク**（`<a>`）。絵の家の上に、同じ物差しで重ねる。
- *   検索と読み上げにはここが入口の一覧になり、描き手が届く前に家を押した人はそのまま面へ行く
+ * 焼いた HTML に入るもの:
+ * - 全景のカメラで描いた**止まった1枚**（`site/public/game/poster/`。`tools/sprites/gameposter.mjs` が焼く）
+ * - 街の9つの入口の**リンク**（`<a>`）と、見える**札**（G-84・1.12）。検索と読み上げにはここが入口の一覧になり、
+ *   描き手が届く前でも、届いたあとでも、家と札を押した人はそのまま面へ行く
+ * - 全景の解の CSS（札と1枚の置き場）。JS の無い読み手には 390×726 と 1280×688 の解を既定で出し、
+ *   JS のある読み手には、枠の直後の小さな `<script>`（`farBoot`）が描画の前に枠を測って解き直す
+ *   （前例: `site/app/layout.tsx` の `HANDOFF_SCRIPT`）。札と1枚がずれて出て、あとで跳ねることが無い
  *
  * 描き手（pixi）と絵は、島に触れてから取りにいく（`GameLive.tsx`）。
  *
- * ## 絵とリンクを、描き手と同じ場所に置く
- *
- * 描き手のカメラは「横幅に主人公が 5.6人ぶん」を段 `zoomStart` で寄せ、主人公の足元を
- * 横のまん中・縦の `FOOT` に置く（`layout.ts`）。CSS で同じ式を組む——1単位が何 px かを
- * 枠の大きさ（コンテナの単位）から出し（`--u`）、降り立つ点からの差を掛ける。
- * 物差しを変えたら絵を焼き直す。
- *
  * サーバーでもブラウザでも描ける（フックを持たない）。公開の前（`GAME_PUBLIC` が false）は
- * `GameGate.tsx` がブラウザで読み込む。
+ * `GameGate.tsx` がブラウザで読み込む（そのときは `<script>` が走らないので、`GameLive` が解く）。
  */
 
-import type { CSSProperties } from "react";
 import { PLACES } from "@/components/island/layout";
-import { FIGURE_W, houseArt } from "./art";
-import { ACROSS, FOOT, PHONE_MAX, SPAN_H } from "./layout";
+import { UI } from "@/content/voice";
+import { farBoot, farCss, farIn, farLayout, posterBoxes, type FarBootX, type FarIn, type Hud, type HudKey } from "./farLayout";
 import { gameIslandOf } from "./islands";
-import type { PosterDef } from "./islands/types";
+import type { IslandDef, Rect } from "./islands/types";
 import GameLive from "./GameLive";
 
 type Folk = { icon: string; days: number; score?: number };
 
-/** 家の上の札の背（ワールド単位。`scene.ts` の `hangSign`：字 15 の板＋吊りひも） */
-const SIGN_H = 34;
-/** 札の字1つの幅（ワールド単位）と、板の左右の余白 */
-const SIGN_CH = 15;
-const SIGN_PAD = 20;
+/** JS の無い読み手に出す既定の枠（interaction.md 1.11。iPhone 390×844 と PC 1280×800 の島の枠） */
+const BASE_PHONE: [number, number] = [390, 726];
+const BASE_WIDE: [number, number] = [1280, 688];
+
+/** 1.6 の表の箱で解いて、CSS の字にする（この面に無い箱は除く） */
+function solved(inp: FarIn, W: number, H: number, x: FarBootX): string {
+  let hud: Hud | null = null;
+  if (x.drop.length) {
+    hud = { ...farLayout(inp, W, H).hud };
+    for (const k of x.drop) delete hud[k];
+  }
+  return farCss(farLayout(inp, W, H, hud), W, H, inp, x.posters);
+}
+
+/** 島の外形（砂浜のいちばん外）を、島をながめるボタンの小さい地図の線にする（ワールド単位） */
+function outline(def: IslandDef): string {
+  const { cx, cy, squash, radii } = def.shore;
+  const n = radii.length;
+  let d = "";
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    d += `${i ? "L" : "M"}${Math.round(cx + Math.sin(a) * radii[i])} ${Math.round(cy - Math.cos(a) * radii[i] * squash)}`;
+  }
+  return `${d}Z`;
+}
 
 export default function GameIsland({
   island,
@@ -53,64 +69,54 @@ export default function GameIsland({
 }) {
   const def = gameIslandOf(island);
   if (!def) return null;
-  const { spawn } = def;
-  const at = (p: PosterDef) => ({ x: p.x0 - spawn.x, y: p.y0 - spawn.y, w: p.w, h: p.h });
-  const ph = at(def.poster.phone);
-  const wd = at(def.poster.wide);
-  const style = {
-    "--span": +(FIGURE_W * ACROSS).toFixed(3),
-    "--span-h": SPAN_H,
-    "--z": def.zoomStart,
-    "--foot": `${FOOT * 100}%`,
-    "--p-x": ph.x,
-    "--p-y": ph.y,
-    "--p-w": ph.w,
-    "--p-h": ph.h,
-    "--w-x": wd.x,
-    "--w-y": wd.y,
-    "--w-w": wd.w,
-    "--w-h": wd.h,
-  } as CSSProperties;
+  const inp = farIn(def);
+  /* 章の島の面には看板の一言の板と今日の島が無い（ロゴの箱に章の名前の札が座る） */
+  const drop: HudKey[] = cover ? [] : ["say", "today"];
+  const x: FarBootX = { posters: posterBoxes(def.poster), drop };
+  const base = `${solved(inp, BASE_PHONE[0], BASE_PHONE[1], x)}@media (min-width:640px){${solved(inp, BASE_WIDE[0], BASE_WIDE[1], x)}}`;
+  const box: Rect = def.far.box;
 
   return (
-    <GameLive island={def.key} folk={folk} cover={cover} style={style}>
-      <picture className="gi-poster">
-        <source media={`(min-width: ${PHONE_MAX}px)`} srcSet={def.poster.wide.src} />
-        <img
-          src={def.poster.phone.src}
-          alt=""
-          width={Math.round(def.poster.phone.w * def.poster.phone.res)}
-          height={Math.round(def.poster.phone.h * def.poster.phone.res)}
-          fetchPriority="high"
-          decoding="async"
-          draggable={false}
-        />
-      </picture>
-      {/* 街の9つの入口。絵の家の上に重ねる（描き手が届いたら、押すのは描き手に譲る） */}
-      <nav className="gi-doors" aria-label="島の入口">
-        {PLACES.map((p) => {
-          const h = def.town[p.id];
-          if (!h) return null;
-          const w = Math.max(houseArt(h.sprite, h.h).w, p.label.length * SIGN_CH + SIGN_PAD);
-          const door = {
-            "--dx": Math.round(h.x - w / 2 - spawn.x),
-            "--dy": Math.round(h.y - h.h - SIGN_H - spawn.y),
-            "--dw": Math.round(w),
-            "--dh": Math.round(h.h + SIGN_H + 10),
-          } as CSSProperties;
-          return (
-            <a key={p.id} className="gi-door" href={p.href} style={door}>
-              <span className="sr-only">{p.label}</span>
-            </a>
-          );
-        })}
-      </nav>
-      {sign && (
-        <h1 className="isle-sign gi-sign">
-          <b>{sign.name}</b>
-          <i>{sign.note}</i>
-        </h1>
-      )}
-    </GameLive>
+    <>
+      {/* JS の無い読み手の既定（390×726・1280×688 の解）。下の `#gi-far` があとに書かれて勝つ */}
+      <style dangerouslySetInnerHTML={{ __html: base }} />
+      <GameLive island={def.key} folk={folk} cover={cover} box={box} minimap={outline(def)}>
+        <picture className="gi-poster">
+          {/* 431px からは島ぜんぶの1枚（431〜639 の縦長の窓も、スマホの1枚では覆えない） */}
+          <source media="(min-width: 431px)" srcSet={def.poster.wide.src} />
+          <img
+            src={def.poster.phone.src}
+            alt=""
+            width={Math.round(def.poster.phone.w * def.poster.phone.res)}
+            height={Math.round(def.poster.phone.h * def.poster.phone.res)}
+            fetchPriority="high"
+            decoding="async"
+            draggable={false}
+          />
+        </picture>
+        {/*
+          街の9つの入口（R-20 の順）。家の絵の箱が透明の押せる面、子の札が見える名前。
+          どちらを押しても同じリンク。近景では束ごと隠す（HTML には残る）
+        */}
+        <nav className="gi-doors" aria-label={UI.doors}>
+          {PLACES.map((p) =>
+            def.town[p.id] ? (
+              <a key={p.id} className="gi-door" data-door={p.id} href={p.href}>
+                <span className="gi-plate">{p.label}</span>
+              </a>
+            ) : null,
+          )}
+        </nav>
+        {sign && (
+          <h1 className="isle-sign gi-sign">
+            <b>{sign.name}</b>
+            <i>{sign.note}</i>
+          </h1>
+        )}
+      </GameLive>
+      {/* 描画の前に枠を測って解いた CSS の置き場（`farBoot` と `GameLive` が書く） */}
+      <style id="gi-far" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "" }} />
+      <script dangerouslySetInnerHTML={{ __html: farBoot(inp, x) }} />
+    </>
   );
 }
