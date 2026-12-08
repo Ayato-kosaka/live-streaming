@@ -586,6 +586,8 @@
   overflow-wrap: anywhere;
 }
 .tip-use p { margin: 0; }
+/* 札の題（あやとの文面「あやとへの投げ銭のお約束ごと」）。札の中でいちばん大きく */
+.tip-use-head { margin: 0 0 2px; font-size: var(--fs-body); font-weight: 900; line-height: 1.6; color: var(--ink); }
 .tip-use-lead { font-weight: 900; }
 .tip-use-goal { display: grid; font-weight: 700; color: var(--ink-2); }
 .tip-use-goal b { color: var(--ink); font-weight: 800; }
@@ -946,9 +948,10 @@
 /* =========================================================
    安心の案内（押せない。点線の枠）
    ========================================================= */
-/* --- ここから届けると（決定の記録 0050）。押せないので平ら。印は色だけで言わない（チェックの形） --- */
-.tip-gains { margin: var(--sp-5) 0; }
-.tip-gains h2 { margin: 0 0 var(--sp-2); font-size: var(--fs-h3); font-weight: 900; line-height: 1.5; color: var(--ink); }
+/* --- あやと島から投げ銭すると（決定の記録 0050・#1469 の受け入れ 2回目）。吹き出しは紙の頭の案内鳥と同じ部品（`.tip-guide`）。
+   ここで足すのは、吹き出しの中の題と並びだけ。押せないので平ら。印は色だけで言わない（チェックの形） --- */
+.tip-gains { margin: var(--sp-5) 0 0; }
+.tip-gains-h { margin: 0 0 var(--sp-1); font-size: var(--fs-h3); font-weight: 900; line-height: 1.5; color: var(--ink); }
 .tip-gains ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-2); }
 .tip-gains li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: var(--sp-1); align-items: start; }
 .tip-gains-mark { margin-top: 0.3em; color: var(--ink); }
