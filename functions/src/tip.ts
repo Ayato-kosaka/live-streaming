@@ -62,6 +62,10 @@ import * as admin from "firebase-admin";
 import Stripe from "stripe";
 import {GuideSaid, sayOnLiveAsGuide} from "./liveChat";
 import {verifiedClaims} from "./idToken";
+/* 島のくらしのジュエル（決定の記録 0048）。**決まりの写しと台帳だけ**を読む
+   （どちらも実行時に何も読み込まない1枚。遊びの中身はお金の道に引き込まない）。 */
+import {GAME_ISLAND, SKIP, jewelsForTip} from "./game/rules.gen";
+import {addTipGrant, readBook, revokeTipGrant} from "./game/ledger";
 
 if (admin.apps.length === 0) admin.initializeApp();
 const db = admin.firestore();
@@ -886,10 +890,17 @@ export async function recordPaid(
   }
   const iso = new Date().toISOString();
   const feedRef = key ? ALERT_FEED.doc(key) : null;
+  /* **島のくらしのジュエルは、止めを外すまで付けない**（G-55・決定の記録 0048
+     決定6）。外すのは環境の変数 `GAME_JEWEL_TIPS` を "1" にしたときだけで、
+     既定は止める。本番の支払いだけ（テストの支払いには付かない。G-52） */
+  const jewels = livemode && process.env.GAME_JEWEL_TIPS === "1";
 
   const outcome = await db.runTransaction(async (tx) => {
     const cur = await tx.get(tipRef);
     const feed = feedRef ? await tx.get(feedRef) : null;
+    /* 取引は読みが先。付けるなら、その人の台帳もここで読む */
+    const book = jewels ?
+      await readBook(tx, db, GAME_ISLAND, String(md.uid)) : null;
     if (cur.exists) return "already" as Outcome;
     tx.set(tipRef, {
       livemode,
@@ -930,6 +941,12 @@ export async function recordPaid(
         {fund: {box: {island: admin.firestore.FieldValue.increment(yen)}}},
         {merge: true},
       );
+    }
+    /* **同じ取引で付ける**（1件が何度来ても、上の「もう在るか」で1回だけ）。
+       数は ¥100 ごとに1つ・1回と月の上限つき（`jewelsForTip`） */
+    if (book) {
+      addTipGrant(tx, book, String(s.id), yen, Date.now(),
+        {jewelsForTip, jewelDays: SKIP.jewelDays});
     }
     return "written" as Outcome;
   });
@@ -1017,6 +1034,13 @@ async function onChargeTrouble(event: Stripe.Event): Promise<Outcome> {
   await Promise.all(
     q.docs.map((d) => d.ref.set({status, updatedAt: iso}, {merge: true})),
   );
+  /* 島のくらしのジュエルを取り消す（G-54）。**付けていなければ何もしない**
+     （止めていた・0 だった）ので、止めていても見る。使ったぶんは負い目になる。
+     落ちたら投げて 5xx（Stripe が送り直し、2度目は取り消し済みで何もしない） */
+  for (const d of q.docs) {
+    const uid = String(d.data()?.uid ?? "");
+    if (uid) await revokeTipGrant(db, GAME_ISLAND, uid, d.id, Date.now());
+  }
   return "status";
 }
 
