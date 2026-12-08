@@ -1,0 +1,59 @@
+{
+  "file": "flow.mp4",
+  "line": "46.0秒・3.4MB・870×896・h264",
+  "seconds": 46.03,
+  "bytes": 3567831,
+  "crf": 20,
+  "codec": "h264",
+  "profile": "Main",
+  "width": 870,
+  "height": 896,
+  "from": "2026-12-08T21:55:27.795Z",
+  "to": "2026-12-08T21:56:13.781Z",
+  "fromJst": "06:55:27.79",
+  "currency": "円を選んだ",
+  "frames": {
+    "tip": {
+      "used": 694,
+      "size": "390x844",
+      "early": 0
+    },
+    "alert": {
+      "used": 1314,
+      "size": "432x768",
+      "early": 0
+    }
+  },
+  "stills": [
+    {
+      "file": "flow-1-start.png",
+      "scene": "開いた面",
+      "sec": 1.75,
+      "jst": "06:55:29.54"
+    },
+    {
+      "file": "flow-2-check.png",
+      "scene": "最終確認",
+      "sec": 12.2,
+      "jst": "06:55:39.99"
+    },
+    {
+      "file": "flow-3-stripe.png",
+      "scene": "支払いの画面（押す直前）",
+      "sec": 32.25,
+      "jst": "06:56:00.04"
+    },
+    {
+      "file": "flow-4-alert.png",
+      "scene": "アラートに名前・額・メッセージ",
+      "sec": 40.53,
+      "jst": "06:56:08.32"
+    },
+    {
+      "file": "flow-5-recorded.png",
+      "scene": "届きました（配送の絵）",
+      "sec": 40.41,
+      "jst": "06:56:08.20"
+    }
+  ]
+}

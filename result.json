@@ -1,0 +1,456 @@
+{
+  "site": "https://ayato-arigato.com",
+  "startedAt": "2026-12-08T21:54:46.719Z",
+  "rounds": [
+    {
+      "yen": 100,
+      "fxWant": null,
+      "fxPick": null,
+      "fxSent": null,
+      "outcome": "done",
+      "sameSession": true,
+      "stripeToApi": 2469,
+      "apiToAlert": 2235,
+      "total": 4704,
+      "start": 3023,
+      "arrive": 3703,
+      "msgAt": 4753,
+      "backAt": 4700,
+      "plate": true,
+      "msgShown": true,
+      "screen": "checking→recorded",
+      "screenAt": 5379,
+      "doc": {
+        "livemode": false,
+        "amount": 100,
+        "status": "paid",
+        "via": "webhook",
+        "message": true,
+        "own": true,
+        "effect": null
+      },
+      "fxAlert": null
+    },
+    {
+      "yen": 1000,
+      "fxWant": "snow",
+      "fxPick": null,
+      "fxSent": "snow",
+      "outcome": "done",
+      "sameSession": true,
+      "stripeToApi": 2630,
+      "apiToAlert": 4806,
+      "total": 7436,
+      "start": 3191,
+      "arrive": 6352,
+      "msgAt": 7485,
+      "backAt": 4789,
+      "plate": true,
+      "msgShown": true,
+      "screen": "checking→recorded",
+      "screenAt": 5859,
+      "doc": {
+        "livemode": false,
+        "amount": 1000,
+        "status": "paid",
+        "via": "webhook",
+        "message": true,
+        "own": true,
+        "effect": "snow"
+      },
+      "fxAlert": "snow"
+    },
+    {
+      "yen": 10000,
+      "fxWant": "heart",
+      "fxPick": "heart",
+      "fxPicked": true,
+      "fxSent": "heart",
+      "outcome": "done",
+      "sameSession": true,
+      "stripeToApi": 2516,
+      "apiToAlert": 7368,
+      "total": 9884,
+      "start": 3138,
+      "arrive": 8583,
+      "msgAt": 8733,
+      "backAt": 4468,
+      "plate": true,
+      "msgShown": true,
+      "screen": "checking→recorded",
+      "screenAt": 5409,
+      "doc": {
+        "livemode": false,
+        "amount": 10000,
+        "status": "paid",
+        "via": "webhook",
+        "message": true,
+        "own": true,
+        "effect": "heart"
+      },
+      "fxAlert": "heart"
+    }
+  ],
+  "legs": {
+    "close": {
+      "outcome": "left",
+      "status": 200,
+      "state": "recorded",
+      "recordedAt": 4752,
+      "via": "webhook",
+      "livemode": false,
+      "amount": 100
+    },
+    "rapid": {
+      "posts": 1,
+      "pages": 1
+    },
+    "back": {
+      "done": false,
+      "form": true,
+      "kept": true
+    },
+    "cancel": {
+      "link": true,
+      "done": false,
+      "form": true,
+      "kept": true
+    },
+    "fake": {
+      "done": false,
+      "views": [
+        "checking",
+        "unknown"
+      ],
+      "api": 404
+    },
+    "other": {
+      "done": false,
+      "views": [
+        "checking",
+        "unknown"
+      ],
+      "apiB": 404,
+      "apiA": 200,
+      "stateA": "recorded"
+    }
+  },
+  "controls": {
+    "ng": {
+      "status": 400,
+      "error": "ng word",
+      "url": false,
+      "toStripe": 0,
+      "shown": true
+    },
+    "yen99": {
+      "status": 400,
+      "error": "bad yen",
+      "url": false,
+      "toStripe": 0,
+      "disabled": true
+    }
+  },
+  "flow": {
+    "yen": 1000,
+    "marks": {
+      "cam": 1796766927423,
+      "alert": 1796766927576,
+      "open": 1796766927592,
+      "opened": 1796766927795,
+      "form": 1796766928842,
+      "amount": 1796766933202,
+      "message": 1796766937068,
+      "check": 1796766938393,
+      "pay": 1796766945802,
+      "stripe": 1796766947348,
+      "submit": 1796766960344,
+      "back": 1796766965133,
+      "start": 1796766963535,
+      "plate": 1796766967780,
+      "msg": 1796766967829,
+      "recorded": 1796766966203,
+      "end": 1796766973781
+    },
+    "currency": "円を選んだ",
+    "cams": {
+      "tip": {
+        "frames": 699,
+        "first": 1796766927.424321,
+        "last": 1796766968.545844
+      },
+      "alert": {
+        "frames": 1332,
+        "first": 1796766927.450216,
+        "last": 1796766973.754535
+      }
+    },
+    "veil": [
+      {
+        "host": "checkout.stripe.com",
+        "script": 1,
+        "fields": 6,
+        "filled": 5,
+        "filledBlurred": 0,
+        "covers": 5,
+        "hit": {
+          "input": "input#email.CheckoutInput.Input",
+          "at": "input#email.CheckoutInput.Input",
+          "same": true,
+          "inShadow": false,
+          "opacity": "1",
+          "color": "rgba(26, 26, 26, 0.9)",
+          "textFill": "rgba(26, 26, 26, 0.9)",
+          "filter": "blur(0.000690822px)",
+          "chain": [
+            "span.InputContainer filter=none opacity=1",
+            "div.CheckoutInputContainer filter=none opacity=1",
+            "div.FormFieldInput filter=none opacity=1",
+            "div.FormFieldGroup-child.FormFieldGroup-child--width-12.FormFieldGroup-childLeft filter=none opacity=1"
+          ]
+        }
+      },
+      {
+        "host": "js.stripe.com",
+        "script": 1,
+        "fields": 0,
+        "filled": 0,
+        "filledBlurred": 0,
+        "covers": 0
+      },
+      {
+        "host": "js.stripe.com",
+        "script": 1,
+        "fields": 0,
+        "filled": 0,
+        "filledBlurred": 0,
+        "covers": 0
+      },
+      {
+        "host": "js.stripe.com",
+        "script": 1,
+        "fields": 0,
+        "filled": 0,
+        "filledBlurred": 0,
+        "covers": 0
+      },
+      {
+        "host": "js.stripe.com",
+        "script": 1,
+        "fields": 0,
+        "filled": 0,
+        "filledBlurred": 0,
+        "covers": 0
+      },
+      {
+        "host": "js.stripe.com",
+        "script": 1,
+        "fields": 0,
+        "filled": 0,
+        "filledBlurred": 0,
+        "covers": 0
+      },
+      {
+        "host": "js.stripe.com",
+        "script": 1,
+        "fields": 0,
+        "filled": 0,
+        "filledBlurred": 0,
+        "covers": 0
+      },
+      {
+        "host": "js.stripe.com",
+        "script": 1,
+        "fields": 0,
+        "filled": 0,
+        "filledBlurred": 0,
+        "covers": 0
+      },
+      {
+        "host": "m.stripe.network",
+        "script": 1,
+        "fields": 0,
+        "filled": 0,
+        "filledBlurred": 0,
+        "covers": 0
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "試しの人が島の住人に出ない",
+      "ok": true,
+      "detail": "住人 3→3人・ためしの名前 0件"
+    },
+    {
+      "name": "対照: 禁止ワード → 払う前に 400 ng word",
+      "ok": true,
+      "detail": "400 ng word・Stripe へ 0回・面の1行 出た"
+    },
+    {
+      "name": "対照: 額 99 → 400（面は押せない）",
+      "ok": true,
+      "detail": "400 bad yen・Stripe へ 0回・面のボタン 押せない"
+    },
+    {
+      "name": "タブを閉じても、あとで /tip/status が recorded",
+      "ok": true,
+      "detail": "押してから 4.75s・書いた道 webhook"
+    },
+    {
+      "name": "連打（同じ瞬間に5回）: 支払いの画面は1つ",
+      "ok": true,
+      "detail": "頼んだ 1回・返ってきた支払いの画面 1つ"
+    },
+    {
+      "name": "支払いの画面からブラウザの戻る: 届いたと出ない・額とメッセージが残る",
+      "ok": true,
+      "detail": "届いた 出ない・入力か押せる最終確認 出た・残った はい"
+    },
+    {
+      "name": "支払いの画面の「戻る」: 届いたと出ない・額とメッセージが残る",
+      "ok": true,
+      "detail": "届いた 出ない・入力か押せる最終確認 出た・残った はい"
+    },
+    {
+      "name": "でたらめの session の戻り先: 届いたと出ない（口は 404）",
+      "ok": true,
+      "detail": "紙 checking→unknown・口 404"
+    },
+    {
+      "name": "別の試しの人の session: 届いたと出ない（口は 404）",
+      "ok": true,
+      "detail": "紙 checking→unknown・口 404"
+    },
+    {
+      "name": "払った本人が聞けば recorded",
+      "ok": true,
+      "detail": "200 recorded"
+    },
+    {
+      "name": "¥100: アラートに名前・額・メッセージが出た",
+      "ok": true,
+      "detail": "合計 4.70s"
+    },
+    {
+      "name": "¥100: 払ってからアラートが出始めるまで 5 秒以内",
+      "ok": true,
+      "detail": "出始め 3.02s・札まで 4.70s"
+    },
+    {
+      "name": "¥100: islandSiteTips が livemode: false・額が合う",
+      "ok": true,
+      "detail": "livemode false・額 合う・paid・webhook"
+    },
+    {
+      "name": "¥100: 配信の演出が、送った本文・台帳・アラートまで期待どおり",
+      "ok": true,
+      "detail": "○ 期待 無し（送った 無し・台帳 無し・アラート 無し）"
+    },
+    {
+      "name": "¥100: 戻った /tip が、口に聞いてから「届きました」",
+      "ok": true,
+      "detail": "紙 checking→recorded・5.38s"
+    },
+    {
+      "name": "¥1,000: アラートに名前・額・メッセージが出た",
+      "ok": true,
+      "detail": "合計 7.44s"
+    },
+    {
+      "name": "¥1,000: 払ってからアラートが出始めるまで 5 秒以内",
+      "ok": true,
+      "detail": "出始め 3.19s・札まで 7.44s"
+    },
+    {
+      "name": "¥1,000: islandSiteTips が livemode: false・額が合う",
+      "ok": true,
+      "detail": "livemode false・額 合う・paid・webhook"
+    },
+    {
+      "name": "¥1,000: 配信の演出が、送った本文・台帳・アラートまで期待どおり",
+      "ok": true,
+      "detail": "○ 期待 snow（送った snow・台帳 snow・アラート snow）"
+    },
+    {
+      "name": "¥1,000: 戻った /tip が、口に聞いてから「届きました」",
+      "ok": true,
+      "detail": "紙 checking→recorded・5.86s"
+    },
+    {
+      "name": "¥10,000: アラートに名前・額・メッセージが出た",
+      "ok": true,
+      "detail": "合計 9.88s"
+    },
+    {
+      "name": "¥10,000: 払ってからアラートが出始めるまで 5 秒以内",
+      "ok": true,
+      "detail": "出始め 3.14s・札まで 9.88s"
+    },
+    {
+      "name": "¥10,000: islandSiteTips が livemode: false・額が合う",
+      "ok": true,
+      "detail": "livemode false・額 合う・paid・webhook"
+    },
+    {
+      "name": "¥10,000: 配信の演出が、送った本文・台帳・アラートまで期待どおり",
+      "ok": true,
+      "detail": "○ 期待 heart（heart を押した・送った heart・台帳 heart・アラート heart）"
+    },
+    {
+      "name": "¥10,000: 戻った /tip が、口に聞いてから「届きました」",
+      "ok": true,
+      "detail": "紙 checking→recorded・5.41s"
+    },
+    {
+      "name": "テストのアラートの seq が払えた回数ぶん増えた",
+      "ok": true,
+      "detail": "+4（払えた 4回）"
+    },
+    {
+      "name": "本番の豚（fund.box.island）が動かない",
+      "ok": true,
+      "detail": "同じ"
+    },
+    {
+      "name": "GET /island-api/fund の総額が動かない",
+      "ok": true,
+      "detail": "同じ"
+    },
+    {
+      "name": "台帳 islandTips に入らない",
+      "ok": true,
+      "detail": "1778→1778件（島 0→0）"
+    },
+    {
+      "name": "本番の支払い（livemode: true）が増えない",
+      "ok": true,
+      "detail": "1→1件"
+    },
+    {
+      "name": "本番のアラートの1枚が動かない",
+      "ok": true,
+      "detail": "同じ"
+    },
+    {
+      "name": "試しの人が残っていない（islandUsers・Auth。2人とも）",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "試しの回が応援所の道のりの数（islandSteps）に入らない",
+      "ok": true,
+      "detail": "面が送った段 67回・口が書いた印 0枚"
+    }
+  ],
+  "stopped": null,
+  "notes": [
+    "本番の合言葉: 1本（値は出さない）",
+    "テスト用の合言葉はもう在った",
+    "本番の口の確かめは回していない（入力 live_smoke が切ってある）",
+    "応援所の道のりの数（2026-12-09・日本時間）: 前と後で同じ"
+  ],
+  "urlShape": "checkout.stripe.com/c/pay/<cs_…66字> #…",
+  "finishedAt": "2026-12-08T21:57:30.502Z",
+  "code": 0
+}
