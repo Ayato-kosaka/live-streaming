@@ -322,6 +322,11 @@ export type Plot = Unlock & {
   country: string;
   /** 見た配信（videoId）と日付。**実際に見た根拠が無いものは置かない** */
   seen: { videoId: string; date: string };
+  /**
+   * 建ったあとに読める記事・街の案内の道（`/travel/...` など、島の中の道）。
+   * **みんなで建てるほど、旅の記事への入口が増える**（G-58）。記事が無い建物は置かない
+   */
+  article?: string;
 };
 
 const NORTH_MACEDONIA = [
