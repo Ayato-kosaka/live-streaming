@@ -32,8 +32,8 @@
 | `crumbs=jsonld` | 見えるパンくずを持つ面と、`BreadcrumbList` を持つ面が同じ集まりか | 見えるパンくずを持つ面 |
 | `time-plain<=N` | `<time>` は在るのに `datetime` が1つも無い面 | `<time>` を持つ面 |
 | `tools-noindex=all` | `firebase.json` が noindex を付けると決めた道具の面に、`X-Robots-Tag: noindex` が返るか | 200 で返った道具の面 |
-| `title-short<=N` | 題が 15字（`TITLE_SHORT`）に届かない面（#1199 の第2便） | 題の在る面 |
-| `desc-short<=N` | 一文（`description`）が 50字（`DESC_SHORT`）に届かない面 | 一文の在る面 |
+| `title-short<=N` | 題が 25字（`TITLE_SHORT`）に届かない面（#1199 の第2便。2026-12-08 に `docs/seo.md` 6章の採点の 25字へ） | 題の在る面 |
+| `desc-short<=N` | 一文（`description`）が 80字（`DESC_SHORT`）に届かない面（2026-12-08 に同じ採点の 80字へ） | 一文の在る面 |
 | `img-main-blank<=N` | `<main>` に絵が在るのに、**どの絵にも** alt が無い面（飾りしか無い面、とは言い切れないので数で縛る） | `<main>` に絵の在る面 |
 | `youtube-none<=N` | YouTube への `<a>` も埋め込みも1本も無い面（ゴールは「島 → 配信」。#1200） | 読めた面 |
 | `article-unlinked=0` | 記事の面（`/travel/<国>/<街>/<話>`）のうち、**親の街の面**（`/travel/<国>/<街>`）から `<a href>` で指されていない面（2026-12-08） | 読めた記事の面 |
@@ -178,12 +178,14 @@ PAUSE = 0.15
 MAX_HOPS = 5
 
 # 目安の線。**合否ではない**（数を出すだけ）。動かすと前の回と比べられなくなる
-# - title: Google の検索結果は全角30字前後で切れる。32 は「切れ始める」あたり。
-#   15 は「唐揚げ｜あやと島」（8字）のように、名前と島の名前だけで終わっている長さ
-# - description: 全角で 50〜120字が、スマホと PC の両方で切れずに出る幅
+# - title: `docs/seo.md` 6章の採点の線（25〜45字。上位の題の中央は 33〜54字）。前は 15〜32字で、
+#   15 は「唐揚げ｜あやと島」（8字）のように名前と島の名前だけで終わっている長さだった。25 に上げたのは 2026-12-08
+#   （そのとき 25字未満が 48/228面。線は 15字のままで見張られていなかった）
+# - description: 同じ採点の線（80〜160字）。前は 50〜120字。80 に上げたのは同じ日（80字未満が 108/228面だった）。
+#   `site/lib/seoText.ts` の題と一文の組み立ても同じ字数を使う
 # - 本文: 300字は、AI が1面から引用できる段落がやっと1つある量
-TITLE_SHORT, TITLE_LONG = 15, 32
-DESC_SHORT, DESC_LONG = 50, 120
+TITLE_SHORT, TITLE_LONG = 25, 45
+DESC_SHORT, DESC_LONG = 80, 160
 THIN_TEXT = 300
 
 # 孤児と呼ぶ線。**0〜1本**（1本は、たいてい索引の面からの1本だけ）
@@ -1173,6 +1175,7 @@ PRESETS = {
         "jsonld-bad=0", "crumbs=jsonld", "time-plain<=1", "tools-noindex=all",
         # img-main-blank: 58 → 40（2026-11-18。国の面の配信の小さな絵に alt。#1296）→ 29（2026-12-08。国の面・北欧の面の写真に alt。
         # 手元の書き出しで測った値。配ったあとの本番も同じになる）
+        # title-short・desc-short: 字数の線を 15・50字 → 25・80字へ（2026-12-08。`docs/seo.md` 6章の採点に合わせ、面の題と一文を直した）
         "title-short<=0", "desc-short<=0", "img-main-blank<=29", "youtube-none<=0",
         # 2026-12-08（SEO の技術の穴・第1便）。親の街の面から記事へ（6本が指されていなかった）・中身の写真の alt
         # （国の面・北欧の面の 254枚が空だった）・Article の絵（45面に無かった）・HTML の大きさ

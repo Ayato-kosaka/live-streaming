@@ -23,6 +23,7 @@ import { travelArticle, travelArticleCrumbs, travelArticleImage, travelArticleSh
 import { ARTICLE as A } from "@/content/travel/north-macedonia/skopje-prices";
 import PageShell from "@/components/ui/PageShell";
 import { JsonLd, articleLd } from "@/lib/jsonld";
+import { articleLead } from "@/lib/seoText";
 
 import "@/components/travel/article/article.css";
 
@@ -57,7 +58,7 @@ const PATH = travelArticle(COUNTRY, CITY, SLUG).href;
 
 export const metadata: Metadata = travelArticleShare(COUNTRY, CITY, SLUG, {
   title: A.title,
-  description: A.description,
+  description: articleLead(A),
 });
 
 /** 行った日。**国に入った日から、次の国に入った日まで**（`content/countries.ts`。街の面と同じ数えかた） */

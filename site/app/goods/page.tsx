@@ -71,7 +71,7 @@ export const metadata: Metadata = share({
   key: "goods",
   title: "あやとグッズ — ステッカーとLINEスタンプ",
   /* 数は手で書かない。載っているものから作る（`/north-macedonia` と同じ） */
-  description: `島から持って帰れるもの（ステッカー${STICKERS.length}枚）と、お店で買えるもの（LINEスタンプ${LINE_AYATO + LINE_RESIDENTS}種類ほか）を、1枚に並べました。`,
+  description: `島から持って帰れるもの（ステッカー${STICKERS.length}枚）と、お店で買えるもの（LINEスタンプ${LINE_AYATO + LINE_RESIDENTS}種類ほか）を、1枚に並べました。ステッカーもカードも、押した先で落とせる。ほしいグッズは SUZURI の欄に書ける。`,
   path: "/goods",
 });
 

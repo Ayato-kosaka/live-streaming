@@ -216,7 +216,8 @@ def ld_crumbs(*names: str) -> dict:
         for i, n in enumerate(names)]}
 
 
-DESC = "偽の島の面の一文。検索結果に出る長さ（50字）に届くように、この面に何が在って、読んだ人がこれから何をするかを書いてある一文です。"
+DESC = ("偽の島の面の一文。検索結果に出る長さ（80字）に届くように、この面に何が在って、読んだ人がこれから何をするかを書いてある一文です。"
+        "いつ・どこで・何をしたかの事実も足してある。")
 YT = '<a href="https://www.youtube.com/@fake">配信</a>'
 IMG = '<img src="/x.webp" alt="イラスト：卵サンドのスタンプ">'
 # 中身の写真（借りた写真の置き場 `/photos/`）と、街の面から記事へのリンク（`img-photo-blank`・`article-unlinked`）
@@ -238,7 +239,7 @@ def page(path: str, *, canon: str | None = "self", ld: tuple = (), crumbs: tuple
     nav = ('<nav class="crumbs" aria-label="現在地"><a href="/">島</a>'
            + "".join(f"<span><i>›</i><b>{c}</b></span>" for c in crumbs) + "</nav>") if crumbs else ""
     return ("<!doctype html><html lang=\"ja\"><head><meta charset=\"utf-8\">"
-            f"<title>{title or f'{path} の面 — 偽の島の、中身が分かる題'}｜偽の島</title>"
+            f"<title>{title or f'{path} の面 — 偽の島の、中身が分かる長さの題'}｜偽の島</title>"
             + (f'<meta name="description" content="{desc}">' if desc else "")
             + (f'<link rel="canonical" href="{href}">' if href else "")
             + "</head><body><main>" + nav + f"<h1>{path}</h1><p>本文。</p>{img}{times}"

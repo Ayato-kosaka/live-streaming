@@ -29,9 +29,23 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return share({
     key: "legends",
     title: fitTitle(`${l.title} — ${ym(l.date)}の伝説の企画`, `${l.title}（${ym(l.date)}）`, l.title),
-    description: lead(`${ym(l.date)}の伝説の企画「${l.title}」。`, l.lead),
+    /* 80字に届かない企画は、面の数の札（この期間の配信・配信のあった日・来ていた人・コメント）を足す（2026-12-08） */
+    description: lead(
+      `${ym(l.date)}の伝説の企画「${l.title}」。`,
+      l.lead,
+      legendFigures(l.slug, l.streams.length),
+      legendDays(l.slug)?.msgs ? `流れたコメントは${legendDays(l.slug)!.msgs.toLocaleString("ja-JP")}件。` : "",
+    ),
     path: `/legends/${slug}`,
   });
+}
+
+/** 面の数の札と同じ数（この期間の配信・配信のあった日・来ていた人）を一文に */
+function legendFigures(slug: string, picked: number): string {
+  const all = legendDays(slug);
+  const n = all?.streams.length ?? picked;
+  const days = all?.days ?? 0;
+  return `この期間の配信は${n}本${days > 1 ? `、配信のあった日は${days}日` : ""}${all?.people ? `、来ていた人は${all.people}人` : ""}。`;
 }
 
 export default async function LegendPage({ params }: { params: Promise<{ slug: string }> }) {
