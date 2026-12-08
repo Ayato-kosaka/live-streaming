@@ -14,7 +14,7 @@
  * **同じ人が複数の島に出てよい**（`docs/island-atlas.md` 3章）。
  * 島ごとに重複を消さない。ずっと来てくれている人は、ずっと島にいる。
  *
- * 数えた日: 2026-12-07
+ * 数えた日: 2026-12-08
  */
 export type ChapterResident = {
   /** キャラクターの絵（Google Drive の id）。`content/residents.ts` の icon と同じ */
@@ -266,30 +266,31 @@ export const CHAPTER_STATS: Record<string, ChapterStat> = {
   },
   // バルカン諸国周遊
   "balkans": {
-    people: 298,
-    streams: 79,
+    people: 300,
+    streams: 80,
     residents: [
-      { icon: "18okO58dwMaci-9R1go0Rj1dTqliSWlz3", days: 70 },
+      { icon: "18okO58dwMaci-9R1go0Rj1dTqliSWlz3", days: 72 },
       { icon: "cf129e7ea06f499693a002543dcd7c290", days: 70 },
-      { icon: "f203e9529b7941c89940a568e03b83b00", days: 68 },
-      { icon: "1ekFUI08fLxau-_-f3YOlizDLLYpYi21x", days: 67 },
-      { icon: "1qWjhGcv3Y--7hTEnrzOZk_rzud3qdzqb", days: 61 },
-      { icon: "1XUYZEts8lz9SFqQmKuBd4G8KMRfBmPL-", days: 59 },
-      { icon: "1b0Xiz4G4ITGoNeTsNFkzUTXO_xNQd-LU", days: 56 },
+      { icon: "f203e9529b7941c89940a568e03b83b00", days: 70 },
+      { icon: "1ekFUI08fLxau-_-f3YOlizDLLYpYi21x", days: 69 },
+      { icon: "1qWjhGcv3Y--7hTEnrzOZk_rzud3qdzqb", days: 63 },
+      { icon: "1XUYZEts8lz9SFqQmKuBd4G8KMRfBmPL-", days: 61 },
+      { icon: "1b0Xiz4G4ITGoNeTsNFkzUTXO_xNQd-LU", days: 58 },
       { icon: "0c8468a6411842cdb144f70eefee5b7b0", days: 51 },
-      { icon: "11ygwplCCuzh5OItBynAVyglM1eZyVUO-", days: 45 },
+      { icon: "11ygwplCCuzh5OItBynAVyglM1eZyVUO-", days: 46 },
       { icon: "1wQzpWPNZKnty7DIiEkrSyib145QIWy4K", days: 38 },
       { icon: "1L3c-p3QtcO5HLqCPUtGisxI-_SpwEaZt", days: 35 },
       { icon: "1oRv9hYOkvlbBvDepLcDWEd6CWm19BJkS", days: 26 },
       { icon: "1t-p13QOO6AKU1hfzLERn9UtQi7KaCkj_", days: 17 },
       { icon: "508cd9231743446bb25a93ae17dd3abf0", days: 17 },
-      { icon: "1pnLoE5eN_KBshkVkc-im25pkffjC3mwc", days: 14 },
+      { icon: "1pnLoE5eN_KBshkVkc-im25pkffjC3mwc", days: 15 },
       { icon: "5cc99a90acad4e7997d92b27c5207c6c0", days: 12 },
       { icon: "a43e965774df4900b7c8724c66f5deba0", days: 12 },
-      { icon: "1FQFqrRn7Rx8mTT4KOs36_-H2LHeA4uWz", days: 8 },
+      { icon: "1FQFqrRn7Rx8mTT4KOs36_-H2LHeA4uWz", days: 10 },
       { icon: "1yzAcYk81VKiWiONNJnyLvTTjIv5VgpDO", days: 8 },
       { icon: "02e7cc3109ef45e2bc56aaf7f520ef7c0", days: 6 },
       { icon: "1m_QE_hV46Ppy50vh5ic2H89AdkRVWMLG", days: 6 },
+      { icon: "bc2a14f01d8f428ab4790230a5bc61600", days: 5 },
       { icon: "f003927aa7df4f5599a6bd58e2d324450", days: 5 },
       { icon: "1h6oOLYFl6J1jb5_dGWcokkKw_bE78Pt_", days: 4 },
       { icon: "1bGJUOx4NJU112oix9BwSVrZQJgsakGIq", days: 3 },

@@ -3813,6 +3813,11 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "j1xXGb6KfDc",
         "title": "🇷🇴ルーマニアから🇷🇸セルビアまでのバースデー旅🎂ティミショアラなう",
         "date": "2026-12-06"
+      },
+      {
+        "videoId": "L0B8yAUmF04",
+        "title": "🇷🇸セルビアつきました！",
+        "date": "2026-12-07"
       }
     ]
   }

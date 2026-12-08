@@ -180,6 +180,7 @@ export const SHORTS: Record<string, Short[]> = {
     { id: "CqRvfJB4VSI", date: "2026-12-05", title: "🇷🇴ルーマニア最大のクリスマスマーケット行ったら奇跡が起きました" },
     { id: "n4p6cfPqUIQ", date: "2026-12-05", title: "二年無帰国で旅しながら配信して、登録者が2,000人になるまで" },
     { id: "ASfJSjvLuUE", date: "2026-12-06", title: "🇷🇴ルーマニアで知り合った友達とナイトライフ行ってみた" },
+    { id: "Xw88ceuDHUc", date: "2026-12-07", title: "🇲🇰動物嫌いの僕が、海外の野良猫に餌付けしてみた！" },
   ],
 };
 
