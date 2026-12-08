@@ -14,7 +14,7 @@ import { tipCount, tipYen } from "@/content/tip";
  * 欄の名前は `IslandLimits`（`site/lib/api.ts`）が決める。ここで同じ名前を書き直すと2か所に戻る
  */
 export type TipLimits = Pick<IslandLimits, "tipYenMin" | "tipYenMax" | "tipMessageMax"> & {
-  /** キャラクターの希望の字数（決定の記録 0049）。口がまだ配っていなければ無い（そのときは欄を出さない） */
+  /** キャラクターの希望の字数（決定の記録 0050）。口がまだ配っていなければ無い（そのときは欄を出さない） */
   tipWishMax?: number;
 };
 

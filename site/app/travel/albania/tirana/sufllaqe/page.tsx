@@ -3,10 +3,11 @@ import type { Metadata } from "next";
 import { Body, Head, NextRead, Points, SceneButton, Sec, Sources, Streams, Toc, Writer } from "@/components/travel/article/Article";
 import { jpRange } from "@/components/travel/article/scene";
 import { CITY_STREAMS } from "@/content/cityStreams";
-import { travelArticle, travelArticleCrumbs, travelArticleShare, travelCity, travelPage, TRAVEL, TRAVEL_LABEL } from "@/content/travel";
+import { travelArticle, travelArticleCrumbs, travelArticleImage, travelArticleShare, travelCity, travelPage, TRAVEL, TRAVEL_LABEL } from "@/content/travel";
 import { ARTICLE as A } from "@/content/travel/albania/tirana-sufllaqe";
 import PageShell from "@/components/ui/PageShell";
 import { JsonLd, articleLd } from "@/lib/jsonld";
+import { articleLead } from "@/lib/seoText";
 
 import "@/components/travel/article/article.css";
 
@@ -27,7 +28,7 @@ const PATH = travelArticle(COUNTRY, CITY, SLUG).href;
 
 export const metadata: Metadata = travelArticleShare(COUNTRY, CITY, SLUG, {
   title: A.title,
-  description: A.description,
+  description: articleLead(A),
 });
 
 /** 食べた日（配信の日）。4本の配信にまたがるので、最初と最後の日 */
@@ -63,7 +64,7 @@ export default function TiranaSufllaqePage() {
           description: A.description,
           datePublished: A.published,
           dateModified: A.updated,
-          image: A.cover?.src,
+          image: travelArticleImage(COUNTRY, A.cover),
         })}
       />
       <article className="tg ta">

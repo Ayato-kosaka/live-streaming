@@ -10,7 +10,8 @@ import "./privacy.css";
 
 export const metadata: Metadata = share({
   key: "home",
-  title: "プライバシーポリシー",
+  /* 2026-12-08: 題 25字・一文 80字の線（`lib/seoText.ts`）に届くよう、面に在る事実を足した */
+  title: "プライバシーポリシー — 受け取るもの・使いかた・消しかた",
   description: `あやと島が YouTube のログインと${TIP_PLACE}の${TIP_NAME}（投げ銭）で何を受け取り、何に使い、何を保存するか。Stripe と Google に渡るもの、いつまで置いておくか、やめたいとき・消したいときと、お問い合わせ。`,
   path: "/privacy",
 });
@@ -42,7 +43,7 @@ export const metadata: Metadata = share({
  * - 毎晩の退避 … `python/backup/sink.py` の `KEEP_DAYS`（90日）
  * - 島の投げ銭 … `functions/src/tip.ts`。`onPaid` が `islandSiteTips/{checkoutSessionId}` に書く欄（下の `TIP_STORED`）と、
  *   アラートの1枚（`islandAlertFeed`。名前・額・メッセージ・時刻だけ）。支払いの画面を作るときに Stripe へ渡す
- *   `metadata`（uid・チャンネルID・名前・メッセージ・選んだ演出・キャラクターの希望。決定の記録 0049）。配信のチャットの1行は案内鳥のチャンネルが書く（`functions/src/liveChat.ts`）
+ *   `metadata`（uid・チャンネルID・名前・メッセージ・選んだ演出・キャラクターの希望。決定の記録 0050）。配信のチャットの1行は案内鳥のチャンネルが書く（`functions/src/liveChat.ts`）
  * - 投げ銭の台帳 … `python/island_tips.py` が毎晩 `islandSiteTips` から `islandTips` へ写す欄
  * - 投げ銭の打ちかけ … `site/components/tip/api.ts` の `DRAFT`（sessionStorage）
  *

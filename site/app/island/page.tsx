@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { share } from "@/lib/share";
+import { lead, span } from "@/lib/seoText";
+import { CHAPTER_STATS } from "@/content/chapterStats";
 import Link from "next/link";
 import PageShell, { PageHead } from "@/components/ui/PageShell";
 import { crumbsOf } from "@/lib/pages";
@@ -7,15 +9,23 @@ import Isles from "@/components/chain/Isles";
 import { atlasIsles } from "@/components/chain/isles";
 import { CHAPTERS, ISLAND_PATH, ISLAND_LABEL } from "@/content/chapters";
 
+/** いまいる島の一言（表紙の札と同じ数）。日どりの入った、終わっていない章 */
+function nowIsle(): string {
+  const c = CHAPTERS.find((x) => x.from && !x.to);
+  const st = c && CHAPTER_STATS[c.slug];
+  return c && st ? `いまいる島は${c.name}（${span(c.from)}）で、配信${st.streams}本、来てくれた人は${st.people.toLocaleString()}人。` : "";
+}
+
 export const metadata: Metadata = share({
   key: "atlas",
-  title: `${ISLAND_LABEL} — これまで渡ってきた旅の章`,
+  /* 題に章の数、一文にいまいる島の札（いつから・配信・来てくれた人）を足す（2026-12-08。題 25字・一文 80字の線） */
+  title: `${ISLAND_LABEL} — これまで渡ってきた旅の章${CHAPTERS.length}つ`,
   /* **章の名前を手で並べない。** ここは「ヨーロッパ、中東、コーカサス、そして北欧。」と
      書いてあった。そのあいだに章が2つ増えていて（イランまで歩く・バルカン諸国周遊）、
      **いま立っている島がこの1文に入っていなかった。**
      `CHAPTERS` が章の唯一の出どころなので、そこから作る
      （`docs/island-misses.md` の決めごと3 / `docs/island-standards.md` §8）。 */
-  description: `${CHAPTERS.map((c) => c.name).join("、")}。これまで渡ってきた島、ぜんぶ。`,
+  description: lead(`${CHAPTERS.map((c) => c.name).join("、")}。`, "これまで渡ってきた島、ぜんぶ。", nowIsle()),
   /* 前は `/atlas`。旅の記録（章の島）の区画の入口へ移した（#1201。前の道は 301） */
   path: ISLAND_PATH,
 });

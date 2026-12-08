@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { share } from "@/lib/share";
+import { ymd } from "@/lib/seoText";
 import PageShell, { PageHead } from "@/components/ui/PageShell";
 import { crumbsOf } from "@/lib/pages";
 import Notes from "@/components/live/Notes";
@@ -10,7 +11,7 @@ export const metadata: Metadata = share({
   key: "updates",
   title: "島をなおしたところ — あやと島の更新の記録",
   description:
-    "あやと島のどこが、いつ変わったか。新しい面や直したところを、日付つきで並べています。こうしてほしいところも、ここから。",
+    `あやと島のどこが、いつ変わったか。新しい面や直したところを、日付つきで並べています。こうしてほしいところも、ここから。いちばん新しい記録は${ymd(UPDATES[0].on)}、ぜんぶで${UPDATES.length}件。`,
   path: "/updates",
 });
 

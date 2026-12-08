@@ -95,9 +95,12 @@
 | 2026-12-05 | **ヨルダンを検索に出した**（入口の面 `/travel/jordan/{amman,petra,dead-sea}`・記事 `amman/{arrival,citadel,walk,food}` `petra/{ruins,dinner,town}` `dead-sea/beach` の公開前の印を外した。記事だけの街で、本文は配信の facts から。運営が本番の390幅と見張りを見て決めた。#1537） |
 | 2026-12-05 | **イスタンブールを検索に出した**（ガイド `/travel/turkey/istanbul` と記事5本 `blue` `galata` `ferry` `touts` `arrival` の公開前の印を外した。行った街で、運営が本番の390幅・確かめ表を見て公開した。`/city-guide` 段5）。`/travel`・索引・IndexNow・`/all` はひとりでに。付箋・島の板は足さない（もう過ぎた国） | `--expect prod` の `jsonld:/travel/turkey/istanbul`（Article+ItemList+FAQPage）と記事5本の `Article`・採点の「検索に出している」 |
 | 2026-12-05 | **キプロスを検索に出した**（入口の面 `/travel/cyprus/{nicosia,larnaca}`・記事 `nicosia/{old-town,first-week}` `larnaca/{after-egypt,airport}` の公開前の印を外した。記事だけの街で、本文は配信の facts から。パフォスは話が薄く書いていない。運営が本番の390幅と重い見張りを見て決めた。#1537） |
+| 2026-12-08 | **題と一文の線を、6章の採点の字数へ**（題 25字・一文 80字。前の線は 15字・50字で、25字未満 48面・80字未満 108面が見張られていなかった）。型ごとの組み立て（`site/lib/seoText.ts` の `fitTitle` `lead` `articleLead`）に、面に在る事実だけを足した（料理は何日がかりと作った日のチャット、月はどの国から何本、島と配信の一覧は札の数、北欧の日は日誌の頭、入口の面は居た期間と記事の題、記事は要点の見出し）。`/llms.txt` に国の面2枚（いま歩いている国）と入口の面8枚を名簿から。狙う語「ソフィア クリスマスマーケット」に言い換え「ブルガリア クリスマスマーケット」 | `--expect prod` の `title-short<=0` `desc-short<=0`（字数は `seo_audit.py` の `TITLE_SHORT` `DESC_SHORT`） |
+| 2026-12-08 | **技術の穴・第1便**（本番228面を JS なしで読んだ表から6つ）: 街のガイドの「〈街〉の記事」を**記事の名簿から**組む（`content/travel/articles.ts` の `cityArticles`。ソフィア・ブカレスト・シワの記事6本に親の街の面からのリンクが無かった）・国の面と北欧の面の写真に被写体の alt・`Article.image` を省けなくした（写真の無い面は貼られたときの顔と同じ1枚）・歩いている国（`/travel/romania` `/travel/serbia`）と北欧の日の `<lastmod>`・`dateModified`（`lib/lastmod.ts` の `walking` `nordicDay`）・`/nordic/review` に `X-Robots-Tag: noindex` | `--expect prod` の `article-unlinked=0` `img-photo-blank=0` `article-no-image=0` `html-max<=1992294`（Google が読む 2MiB の手前）・`img-main-blank<=29`・`tools-noindex=all` |
 
-**入れていないもの**: Bing Webmaster Tools（入るには、あやとの Google アカウントの情報を bing.com に渡す同意と、
-新しい Bing の利用者の作成が要る。#1262 で止めた）。IndexNow で URL は Bing に届く。順位や語の数を Bing の側で見たくなったら、そのとき入る。
+| 2026-12-08 | **配信アーカイブの説明欄に島へのリンクを、毎晩ひとりでに**（ADR 0048・0049・M-35。#1641）。頭に 📍 その日にいた街のガイドか国の面（北欧旅のあいだは北欧旅の面）、末尾に 📝 その動画を貼っている記事（最大2本）と 🏝 島のトップ。PRISM のひな形の「北欧旅ナウ」・古い家・`#PRISMLiveStudio` は消す。測った日の説明欄が島を指していたのは 737本中26本 | 週の表の「外からのリンク」・`yt-desc-down` の issue・`python/yt_desc_selftest.py` |
+| 2026-12-08 | **Bing Webmaster Tools に入った**（あやとが「無料ならやって」#1641。EC2 の Chrome で Google でログイン → あやとがスマホで承認 → Search Console から `ayato-arigato.com` を取り込んで確認済み。sitemap を出し、同じ日に Success・228 URL。Search Console のほかの設定は変えていない）。URL は前から IndexNow で届いている。増えたのは、Bing の側の検索の数と AI の回答に出た数（AI Performance）が読めること | Bing Webmaster Tools の画面（2週ほどで数が出る）。週の表にはまだ入れていない |
+
 
 ---
 
@@ -162,6 +165,7 @@
 | 週の表 | `.github/workflows/seo_weekly.yml` → `python/seo_weekly.py` | `python/seo_weekly_selftest.py`（偽の Search Console） |
 | 狙う語・見る面 | `python/data/seo_targets.json` | 週の表がそのまま読む |
 | 鍵 | `FIREBASE_SERVICE_ACCOUNT` のサービスアカウントを Search Console に「制限付き」で（2026-11-18）。プロジェクト `live-streaming-d3cac` で Search Console API を有効に（同じ日） | 表の「読めなかったもの」 |
+| 語ぜんぶ・面×語・URL 検査の全面（**非公開**） | `.github/workflows/seo_gsc_deep.yml` → `python/seo_gsc_deep.py`。`claude/` の枝に `seo/requests/gsc-deep.json`（公開鍵）を push すると、結果を**暗号化して**その枝の `shorts/.work/seo-gsc-deep/<日>/` に置く（`docs/shorts.md` と同じ封）。ログに出るのは数だけ。週の表は狙う語しか出せないので、語の束・あと少しで上がる組を読むときはこちら | 封の中の `meta.json` の `unread` |
 | 枝の上で表を試す | Actions の「管理スクリプトを実行」で `seo_weekly_dry`（issue に書かずにログへ） | — |
 | サイトの作りの線 | `python/seo_audit.py --expect prod`（`PRESETS["prod"]`） | `python/seo_audit_selftest.py` |
 | IndexNow | `python/indexnow.py`（配る job の最後のほうの step `変わった面を知らせる`）・鍵 `site/public/<32桁>.txt` | `python/indexnow_selftest.py` |
@@ -171,6 +175,7 @@
 | 採点（100点） | `python/seo_score.py`（項目と重みは `CARD`。面の型と狙う語は `seo_targets.json` の `pages` の `kind` `head`）。手元で測れない2つ（外からのリンク・週の表示）は週の表の印から引く | `python/seo_score_selftest.py`（対照6つ） |
 | 国の地図の絵 | `site/components/atlas/countryArt.ts`（絵の組みかた。面と焼く道具が同じ1本を読む）→ `tools/sprites/countrymap_bake.mjs` で焼く → `site/content/atlas/mapArt.json`（焼いた絵の指紋）。地図のデータか組みかたを変えたら焼き直す（古いと面は SVG を直に描くほうへ戻り、検索の点だけが落ちる） | `tools/sprites/countrymap_selftest.mjs` |
 | 競合の表 | `python/seo_compete.py run --out <置き場>`（Yahoo! JAPAN の上位を読んで同じ物差しで） | 採点と同じ物差し（`python/seo_page.py`） |
+| 配信アーカイブの説明欄 | `.github/workflows/yt_desc.yml`（取り込みの後ろに繋ぐ。保険の cron）→ `python/yt_desc.py`。塊は滞在の表（📍。切りかたは `site/lib/guideDay.ts` を node でそのまま）と本番の記事の面（📝）から。書くのは割り当ての日1つで `DAILY_CAP` 本まで・配信中は書かない。鍵は `YOUTUBE_REFRESH_TOKEN`（島の Functions と同じ割り当ての枠）。書く前の説明欄は BigQuery `youtube_chat.yt_desc_log`。手で押すのは `mode`: count / write / scope / quota / restore / release | `python/yt_desc_selftest.py`（毎 PR・対照10本）・落ちたら `yt-desc-down` の issue |
 
 - 週の表は**狙う語以外の語を1つも出さない**（数と表示の合計だけ）。打たれた語には人の名前が混ざりうる。issue も Actions のログも公開
 - 数の線（`title-short<=0` など）は**入れた日の本番の値**で縛ってある。直して下がったら `PRESETS["prod"]` も下げる

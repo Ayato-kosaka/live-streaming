@@ -3367,7 +3367,7 @@ export const islandApi = onRequest(
              ここが入ると、企画が「いま行っている」から「行ってきた」に変わる
              (`site/content/plans.ts` の planPhase)。 */
           nordic: state.nordic ?? null,
-          /* 応援所の上に出す「いまの目標」と使いみち（決定の記録 0049）。
+          /* 応援所の上に出す「いまの目標」と使いみち（決定の記録 0050）。
              貯金箱の焼き直しに入っている目標の**名前と使いみちだけ**
              （額・日付・人を指す値は入れない）。無ければ null。 */
           fundGoal: tipGoalOf(state as Record<string, unknown>),
@@ -3401,7 +3401,7 @@ export const islandApi = onRequest(
             tipYenMax: TIP_YEN_MAX,
             /** メッセージの字数（`TIP_MESSAGE_MAX`） */
             tipMessageMax: TIP_MESSAGE_MAX,
-            /** キャラクターの希望の字数（`TIP_WISH_MAX`。決定の記録 0049） */
+            /** キャラクターの希望の字数（`TIP_WISH_MAX`。決定の記録 0050） */
             tipWishMax: TIP_WISH_MAX,
           },
         });

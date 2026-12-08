@@ -310,6 +310,15 @@
         ]
       },
       {
+        "source": "/nordic/review*",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex"
+          }
+        ]
+      },
+      {
         "source": "/202601_donation_ceremony*",
         "headers": [
           {

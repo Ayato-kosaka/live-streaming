@@ -2,7 +2,7 @@ import Icon from "@/components/ui/IconCore";
 import { TIP_GAINS } from "@/content/tip";
 
 /**
- * 「ここから届けると」（決定の記録 0049）。入力の紙の下（「内容を確認する」の帯のあと）に、短い並びで出す。
+ * 「ここから届けると」（決定の記録 0050）。入力の紙の下（「内容を確認する」の帯のあと）に、短い並びで出す。
  *
  * 並びと字は `content/tip.ts` の `TIP_GAINS`（額の数字の正は `docs/island-money.md` 1章）。
  * ほかの投げ銭の場所の名前は出さない。押せるものは置かない（押せないので平ら）。

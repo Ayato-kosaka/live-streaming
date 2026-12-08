@@ -628,7 +628,7 @@ function GotRow({ got, thisYear }: { got: FundGot; thisYear: number }) {
       </p>
       <p className="fd-gotwho">{got.who || "（名前なし）"}</p>
       {got.text && <p className="fd-gottext">{got.text}</p>}
-      {/* 応援所で書いてもらったキャラクターの希望（決定の記録 0049）。机でだけ読む。配信には出ない */}
+      {/* 応援所で書いてもらったキャラクターの希望（決定の記録 0050）。机でだけ読む。配信には出ない */}
       {got.wish && (
         <p className="fd-gotwish">
           <b>キャラクターの希望</b> {got.wish}
@@ -1057,7 +1057,7 @@ function SpendPart({
 }
 
 /**
- * いまの目標の使いみち（決定の記録 0049）。**応援所（`/tip`）の上に、目標の名前と一緒に出る**（`GET /state` の `fundGoal`）。
+ * いまの目標の使いみち（決定の記録 0050）。**応援所（`/tip`）の上に、目標の名前と一緒に出る**（`GET /state` の `fundGoal`）。
  * 書き換えるのは使いみちだけで、目標の日付・名前・額はそのまま送り直す（同じ書類に `use` を足すだけ。前の目標は閉じない）。
  * 空にして出すと、応援所は決まった1行だけになる。
  */

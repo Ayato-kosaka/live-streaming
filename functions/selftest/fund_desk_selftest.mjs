@@ -704,7 +704,7 @@ console.log("\n# 5. 焼き直しが、毎晩の掃除と同じ数を書く");
     zr.status === 200 && zr.body.closed === 0,
     `${zr.status} closed=${zr.body?.closed}`);
 
-  /* 使いみち（決定の記録 0049）。応援所の上に出る。目標の行の `use` に書き、
+  /* 使いみち（決定の記録 0050）。応援所の上に出る。目標の行の `use` に書き、
      焼き直しの目標にも入る（応援所は `/state` の焼き直しから読む） */
   const u = scenario(seed());
   const now = {from: "2026-07-27", label: "きたへいきたい", yen: 50000};
@@ -1208,7 +1208,7 @@ console.log("\n# 15. 島の投げ銭も、もう一度出せる（配信では�
       `${rb.status} ${JSON.stringify(rb.body?.shown)} / ${JSON.stringify(gb.show)}`);
   }
   {
-    /* 「なし」を選んだ1件（決定の記録 0049）。もう一度出すも「なし」で出る。
+    /* 「なし」を選んだ1件（決定の記録 0050）。もう一度出すも「なし」で出る。
        キャラクターの希望は机の履歴にだけ出て、配信には運ばない */
     const st = seedIsland();
     st.islandSiteTips["cs_live_aaaa"] = {...st.islandSiteTips["cs_live_aaaa"],

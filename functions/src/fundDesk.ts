@@ -179,7 +179,7 @@ const TITLE_MAX = 60;
 /** 目標の名前。配信の豚のバーの上に出るので、短く。 */
 const LABEL_MAX = 40;
 /**
- * 目標の使いみち（決定の記録 0049）。応援所の上に小さく1〜2行で出る
+ * 目標の使いみち（決定の記録 0050）。応援所の上に小さく1〜2行で出る
  * （`site/components/tip/TipUse.tsx`）。配信の豚には出ない。
  */
 const USE_MAX = 120;
@@ -253,7 +253,7 @@ type Goal = {
   to: string | null;
   label: string;
   yen: number;
-  /** 使いみち（決定の記録 0049）。書いていなければ欄ごと無い */
+  /** 使いみち（決定の記録 0050）。書いていなければ欄ごと無い */
   use?: string;
 };
 
@@ -368,11 +368,11 @@ type IslandGot = {
   yen: number; who: string; text: string; at: string;
   /**
    * 応援した人が選んだ配信エフェクト（決定の記録 0038）。選ばなかった行には無い。
-   * 「なし」を選んだ行は `none`（決定の記録 0049）
+   * 「なし」を選んだ行は `none`（決定の記録 0050）
    */
   effect?: string;
   /**
-   * キャラクターの希望（決定の記録 0049）。**机（あやとだけ）の履歴にだけ出す。**
+   * キャラクターの希望（決定の記録 0050）。**机（あやとだけ）の履歴にだけ出す。**
    * もう一度出す（配信）には運ばない
    */
   wish?: string;
@@ -1331,7 +1331,7 @@ export async function handleFundDesk(
       const from = q.body.from;
       const label = clean(q.body.label, LABEL_MAX);
       const yen = yenOf(q.body.yen);
-      /* 使いみち（決定の記録 0049）。**送られてきたときだけ書く**（空の字で
+      /* 使いみち（決定の記録 0050）。**送られてきたときだけ書く**（空の字で
          消える）。送られてこなければ前の字のまま（`merge`）。字でなければ断る。 */
       const rawUse = q.body.use;
       if (rawUse !== undefined && typeof rawUse !== "string") {

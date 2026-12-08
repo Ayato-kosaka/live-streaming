@@ -672,7 +672,7 @@ const BREAKS = {
     "at: paidAt }, (effect ? { effect } : {}))", "at: paidAt })"]],
   fxsync: [["tip", "{ id: \"radiance\", name: \"後光と金の花びら\", from: 10000 }",
     "{ id: \"radiance\", name: \"後光と金の花びら\", from: 5000 }"]],
-  /* ---- 演出なし・キャラクターの希望（決定の記録 0049） ---- */
+  /* ---- 演出なし・キャラクターの希望（決定の記録 0050） ---- */
   fxnone: [["tip", "v === exports.TIP_FX_NONE || (0, exports.canChooseEffect)(v, yen)",
     "(0, exports.canChooseEffect)(v, yen)"]],
   wishlen: [["tip", "if (wished.length > exports.TIP_WISH_MAX) {", "if (false) {"]],
@@ -1305,7 +1305,7 @@ console.log("\n# 3c. 配信エフェクト（選べるものだけ運ぶ。決�
     if (typeof site.defaultEffect !== "function" ||
         site.defaultEffect(y) !== fn.defaultEffect?.(y)) bad.push(`選ばない ${y}`);
   }
-  /* 「なし」の印（決定の記録 0049）も同じ字か */
+  /* 「なし」の印（決定の記録 0050）も同じ字か */
   if (!site.TIP_FX_NONE || site.TIP_FX_NONE !== fn.TIP_FX_NONE) {
     bad.push("TIP_FX_NONE");
   }
@@ -1410,7 +1410,7 @@ console.log("\n# 3c. 配信エフェクト（選べるものだけ運ぶ。決�
     `${r.code}/${r2.code} 台帳 ${t.effect}/${t2.effect} 1件 ${JSON.stringify(items.map((x) => x.effect))}`);
 }
 
-/* ================= 3d. キャラクターの希望（決定の記録 0049） ================= */
+/* ================= 3d. キャラクターの希望（決定の記録 0050） ================= */
 
 console.log("\n# 3d. キャラクターの希望（配信に出さない・まだ居ない人だけ）");
 const WISH = "しろいうさぎ、口ぐせはぴょん";
@@ -2673,7 +2673,7 @@ const WANT = {
   fxfeed: [F_PAID, F_NONE_PAID],
   /* Functions の写しだけがずれる */
   fxsync: [F_SYNC],
-  /* ---- 決定の記録 0049 ---- */
+  /* ---- 決定の記録 0050 ---- */
   /* 「なし」を通さない → 口が 400・台帳にも残らない */
   fxnone: [F_NONE_OK, F_NONE_PAID],
   /* 希望の字数を見ない → 101字が支払い画面に乗る */

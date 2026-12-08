@@ -7,13 +7,13 @@ import { ArtMedal, ArtMeeting } from "@/components/streams/Art";
 import Icon from "@/components/ui/Icon";
 import { MONTHS, TAP_GOAL } from "@/content/months";
 import { crumbsOf } from "@/lib/pages";
-import { Face, man, md, yen } from "@/components/months/parts";
+import { Face, man, md, monthLabel, yen } from "@/components/months/parts";
 
 export const metadata: Metadata = share({
   key: "months",
   title: "月ごとのふりかえり — 配信の出席と投げ銭",
-  description:
-    "ひと月ずつの記録。その月の流れ、出席ランキング、投げ銭ありがとう、タップタップ。月末配信の日で区切ってある。",
+  /* 一文に、面の頭と同じ数（何ヶ月・何本）を足す（2026-12-08。一文 80字の線） */
+  description: `ひと月ずつの記録。その月の流れ、出席ランキング、投げ銭ありがとう、タップタップ。月末配信の日で区切ってある。${monthLabel(MONTHS[MONTHS.length - 1])}から${monthLabel(MONTHS[0])}までの${MONTHS.length}ヶ月、配信${MONTHS.reduce((a, m) => a + m.streams.length, 0)}本ぶん。`,
   path: "/months",
 });
 

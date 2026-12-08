@@ -117,7 +117,7 @@ const DRAFT = "ayato-island-tip-draft";
 /** 撮るときの人の名前。**架空の名前**（画面写しは公開の枝に置く） */
 const TEST_NAME = "ためしのひと";
 const FAKE_PAY = "https://checkout.stripe.com/c/pay/cs_test_screens0000000000000000";
-/** 撮るときの「いまの目標」（架空の名前）と使いみち（決定の記録 0049） */
+/** 撮るときの「いまの目標」（架空の名前）と使いみち（決定の記録 0050） */
 const GOAL_LABEL = "つぎの旅";
 const GOAL_USE = "飛行機代、カフェ、クリスマスマーケット、SIM。配信をもっと楽しくするために使います。";
 /** 撮るときのキャラクターの希望（架空。実在の視聴者さんの字を使わない） */
@@ -251,7 +251,7 @@ async function room(
       return json(200, {
         current: { place: "ジョージア・トビリシ", theme: "georgia", word: "トビリシにいます。", week: [], updatedAt: "2026-09-04" },
         stats: {}, ideas: [], notes: [], residents: [], nordic: {},
-        /* いまの目標と使いみち（決定の記録 0049。名前は架空、使いみちは本番に入れる字） */
+        /* いまの目標と使いみち（決定の記録 0050。名前は架空、使いみちは本番に入れる字） */
         fundGoal: { label: GOAL_LABEL, use: GOAL_USE },
         ...(limits ? { limits } : {}),
       });
@@ -990,7 +990,7 @@ async function states(browser, base, v) {
       ],
       hasNot: ["一切かからない"],
     });
-    /* 100〜199 円には演出が無い: 「なし」の札が押されている（決定の記録 0049） */
+    /* 100〜199 円には演出が無い: 「なし」の札が押されている（決定の記録 0050） */
     const none100 = await page.evaluate(() => document.querySelector('.tip-fx-tile[data-fx="none"]')?.getAttribute("aria-pressed"));
     check(`${t} 100円では「なし」の札が押されている`, none100 === "true", String(none100));
     await page.locator("input#tip-yen").fill("50");
@@ -1004,7 +1004,7 @@ async function states(browser, base, v) {
     await page.locator("textarea.tip-msg").fill("島の朝ごはん、おいしそう");
     /* キャラクターの希望（キャラクターがまだ無い人。棚の答えが「無い」） */
     await page.locator("textarea#tip-wish").fill(FAKE_WISH);
-    /* 演出は「なし」を選ぶ（決定の記録 0049。1,000円の既定は粉雪） */
+    /* 演出は「なし」を選ぶ（決定の記録 0050。1,000円の既定は粉雪） */
     await page.locator('.tip-fx-tile[data-fx="none"]').click();
     await page.waitForTimeout(700);
     const fxNow = await page.evaluate(() => ({
@@ -1017,7 +1017,7 @@ async function states(browser, base, v) {
     await page.locator("button.tip-go").click();
     await page.locator(".tip-slip").waitFor();
     await page.waitForTimeout(700);
-    /* 最終確認の紙の頭（ピポが「確認」に立つ道のり）が画面のいちばん上に来て、題に入っている（決定の記録 0049）。
+    /* 最終確認の紙の頭（ピポが「確認」に立つ道のり）が画面のいちばん上に来て、題に入っている（決定の記録 0050）。
        seeState は上へ戻してから撮るので、その前に画面の大きさで1枚撮る */
     const top = await page.evaluate(() => {
       const el = document.querySelector(".tip-top");
@@ -1065,7 +1065,7 @@ async function states(browser, base, v) {
     await page.waitForFunction(() => document.querySelector("button.tip-go")?.textContent?.includes("つないでいます"), null, { timeout: 4000 }).catch(() => {});
     await page.waitForTimeout(700);
     await seeState(page, t, "sending", { now: "支払い", done: 4, has: ["つないでいます…"] });
-    /* 口に送ったもの: 演出は「なし」（none）・キャラクターの希望（決定の記録 0049） */
+    /* 口に送ったもの: 演出は「なし」（none）・キャラクターの希望（決定の記録 0050） */
     const sent = seen.checkout[0] ?? {};
     check(`${t} 送ったもの: 演出は none・キャラクターの希望つき`, sent.effect === "none" && sent.wish === FAKE_WISH && sent.yen === 1000, JSON.stringify({ effect: sent.effect, wish: sent.wish === FAKE_WISH, yen: sent.yen }));
     await page.waitForURL(/checkout\.stripe\.com/, { timeout: 15000 });
@@ -1302,7 +1302,7 @@ async function wear(browser, base, v) {
     await page.waitForTimeout(700);
 
     /* ① 閉じている */
-    /* キャラクターがもう居る人には、希望の欄を出さない（決定の記録 0049。安心の案内にも「キャラクターの希望」の字はあるので、欄の題で見る） */
+    /* キャラクターがもう居る人には、希望の欄を出さない（決定の記録 0050。安心の案内にも「キャラクターの希望」の字はあるので、欄の題で見る） */
     await seeState(page, t, "wear-closed", { now: "金額", done: 1, has: ["として届ける", "着せ替える"], hasNot: ["キャラクターの希望（なくてもOK）"] });
     const row = await page.evaluate(() => {
       const who = document.querySelector(".tip-who > span");

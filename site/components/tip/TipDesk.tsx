@@ -121,7 +121,7 @@ function TipPay() {
   const [typedMessage, setMessage] = useState(saved?.message ?? "");
   /** 自分で選んだ演出（選んでいなければ `null`）。**出す演出は `fxFor` で額と合わせて決める**（下の `effect`） */
   const [picked, setPicked] = useState<TipFx | null>(saved?.effect ?? null);
-  /** キャラクターの希望（打ったまま。決定の記録 0049） */
+  /** キャラクターの希望（打ったまま。決定の記録 0050） */
   const [typedWish, setWish] = useState(saved?.wish ?? "");
   /* 着せ替えの棚。**チャンネルを結んだ人だけ引く**（`TipWear` と、希望の欄を出すかの両方がこれを読む） */
   const shelf = useMyShelf(!!me?.channelId);

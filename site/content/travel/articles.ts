@@ -1,4 +1,6 @@
+import type { IconName } from "@/components/ui/Icon";
 import type { GuideArticle } from "@/components/travel/article/types";
+import { TRAVEL_ARTICLES, travelCity, type TravelArticle } from "@/content/travel";
 import { ARTICLE as SOFIA_PRICES } from "./bulgaria/sofia-prices";
 import { ARTICLE as SKOPJE_MATKA } from "./north-macedonia/skopje-matka";
 import { ARTICLE as SOFIA_BANITSA } from "./bulgaria/sofia-banitsa";
@@ -165,4 +167,34 @@ export function articleOf(country: string, city: string, slug: string): GuideArt
   const a = ARTICLES[`${country}/${city}/${slug}`];
   if (!a) throw new Error(`content/travel/articles.ts: ${country}/${city}/${slug} の中身が無い（python/guide_article.py で焼く）`);
   return a;
+}
+
+/**
+ * **街の面が指す記事の行**（`/travel/<国>/<街>` → `/travel/<国>/<街>/<話>`）。記事の名簿（`content/travel.ts` の
+ * `TRAVEL_ARTICLES`）から引く。**面ごとに手で並べない。**
+ *
+ * 2026-12-08 に本番を読んだら、公開の記事のうち6本（ソフィアの `xmas-hotwine` `biryani` `flixbus`・ブカレストの
+ * `couscous` `nightlife`・シワの `sunset`）に、親の街の面から `<a href>` が1本も無かった。記事の札を出していたのは
+ * スコピエの面だけで、ほかの街は行った箱の「続きを読む」（焼いた中身が持つリンク）に頼っていた——行った箱に
+ * 結んでいない記事へは、親の街の面から入れない。いまは街のガイドの「〈街〉の記事」（`components/guidebook/Videos.tsx`）と
+ * 入口の面（`content/travel/entry.ts`）の両方がここを読むので、記事を名簿に1行足せば親の面に札が出る。
+ * 見張りは `python/seo_audit.py` の `article-unlinked=0`（公開の記事のうち、親の街の面から指されていない面）。
+ *
+ * **公開前の印どうしで繋ぐ**——公開した街の面から、公開前の記事へは繋がない（街も記事も公開前なら繋ぐ。
+ * あやとが読むときに辿れるように）。記事の印を外した日に、札がひとりでに出る
+ */
+export function cityArticleRows(country: string, city: string): TravelArticle[] {
+  const cityDraft = !!travelCity(country, city).draft;
+  return TRAVEL_ARTICLES.filter((a) => a.country === country && a.city === city && (!a.draft || cityDraft));
+}
+
+/** 街の面の「〈街〉の記事」の札1枚 */
+export type CityArticleCard = { href: string; title: string; note: string; icon: IconName };
+
+/** 街のガイドの面に並べる記事の札（並びは名簿の順）。行は `cityArticleRows` */
+export function cityArticles(country: string, city: string): CityArticleCard[] {
+  return cityArticleRows(country, city).map((a) => {
+    const x = articleOf(a.country, a.city, a.slug);
+    return { href: a.href, title: x.h1[0], note: x.h1.slice(1).join(""), icon: x.answer.icon };
+  });
 }

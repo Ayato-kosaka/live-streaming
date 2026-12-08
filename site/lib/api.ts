@@ -114,7 +114,7 @@ export type IslandState = {
    */
   limits?: Partial<IslandLimits>;
   /**
-   * 応援所の上に出す、いまの目標の名前と使いみち（決定の記録 0049）。
+   * 応援所の上に出す、いまの目標の名前と使いみち（決定の記録 0050）。
    * 正は貯金箱の目標の行（机で書く）。目標が無い・古い口では無い
    */
   fundGoal?: { label: string; use?: string } | null;
@@ -136,7 +136,7 @@ export type IslandLimits = {
   tipYenMax: number;
   /** 島の投げ銭のメッセージの字数 */
   tipMessageMax: number;
-  /** 島の投げ銭に添えるキャラクターの希望の字数（決定の記録 0049） */
+  /** 島の投げ銭に添えるキャラクターの希望の字数（決定の記録 0050） */
   tipWishMax: number;
 };
 
@@ -1618,7 +1618,7 @@ export type FundGoal = {
   to: string | null;
   label: string;
   yen: number;
-  /** 使いみち（決定の記録 0049）。応援所の上に出る。書いていなければ無い */
+  /** 使いみち（決定の記録 0050）。応援所の上に出る。書いていなければ無い */
   use?: string;
 };
 
@@ -1687,7 +1687,7 @@ export type FundGot = {
   who: string;
   /** 添えられた本文。**あやとだけが読む** */
   text: string;
-  /** キャラクターの希望（島の応援だけ。決定の記録 0049）。**あやとだけが読む。配信には出ない** */
+  /** キャラクターの希望（島の応援だけ。決定の記録 0050）。**あやとだけが読む。配信には出ない** */
   wish?: string;
 };
 

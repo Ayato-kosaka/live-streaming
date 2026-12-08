@@ -153,7 +153,7 @@ export const canChooseEffect = (v: unknown, yen: number): v is string =>
   typeof v === "string" && choosableEffects(yen).some((e) => e.id === v);
 
 /**
- * 「演出なし」の印（決定の記録 0049）。**演出の表（`TIP_EFFECTS`）には入れない**
+ * 「演出なし」の印（決定の記録 0050）。**演出の表（`TIP_EFFECTS`）には入れない**
  * （表は段ごとの演出の並びで、「なし」は段を持たない。表は 3c が突き合わせる）。
  * これを選んだ支払いでは、名前・額・メッセージのアラートだけが出る。
  * サイトの `TIP_FX_NONE` の写し（3c が同じ字かを見る）。
@@ -211,7 +211,7 @@ export const TIP_YEN_MAX = 99_999_999;
  */
 export const TIP_MESSAGE_MAX = 70;
 /**
- * キャラクターの希望の字数（決定の記録 0049）。**配信には出さない**（台帳と
+ * キャラクターの希望の字数（決定の記録 0050）。**配信には出さない**（台帳と
  * Stripe の metadata にだけ残す。metadata の値は 500 字まで）。数え方は
  * メッセージと同じ `String.length`（画面の `maxLength` と同じ）。
  */
@@ -325,7 +325,7 @@ const CHARACTERS = db.collection("islandCharacter");
 type Json = Record<string, unknown>;
 
 /**
- * そのチャンネルのキャラクターが、もう島に居るか（決定の記録 0049）。
+ * そのチャンネルのキャラクターが、もう島に居るか（決定の記録 0050）。
  * 着せ替えの棚（`GET /me/wardrobe`）と同じ引き方（`channelId` で引く）。
  * **読めなかったら「居ない」として扱う**（希望を残すほうに倒す。作る人が
  * 名簿と見比べれば済む。黙って捨てると、書いた人の言葉が消える）。
@@ -348,7 +348,7 @@ async function hasCharacter(channelId: string): Promise<boolean> {
 export type TipGoal = {label: string; use?: string};
 
 /**
- * 応援所の上に出す「いまの目標」と、その使いみち（決定の記録 0049）。
+ * 応援所の上に出す「いまの目標」と、その使いみち（決定の記録 0050）。
  * **目標の名前は貯金箱の焼き直し（`island/state.fund.box.goal`）から読む**
  * （応援所の側に写さない。目標が替わればここも替わる）。使いみちは目標の
  * 行の `use`（机で書く。無ければ欄ごと無い）。読めなければ null。
@@ -963,7 +963,7 @@ export async function recordPaid(
   if (fx !== undefined && !effect) {
     logger.warn(`tip: effect dropped (${effectShape(fx)})`);
   }
-  /* **キャラクターの希望は台帳にだけ残す**（決定の記録 0049）。配信・チャット・
+  /* **キャラクターの希望は台帳にだけ残す**（決定の記録 0050）。配信・チャット・
      アラートの1件には運ばない。口が字数と「キャラクターがまだ無い人か」を
      見てから metadata に入れたもの。ここでは長さだけもう一度切る。 */
   const wish = o.clean(md.wish, TIP_WISH_MAX);
@@ -1240,7 +1240,7 @@ export async function handleTip(
        （古い画面。アラートは額の段の演出を出す）。送られてきたら、**その額で
        選べるものだけ**を通す。知らない id・その額で選べないものは、払う前に
        断る（払ったあとで黙って替えると、選んだ人に分からない）。
-       「なし」（`none`）はどの額でも通す（決定の記録 0049）。 */
+       「なし」（`none`）はどの額でも通す（決定の記録 0050）。 */
     const effect = q.body.effect;
     if (
       effect !== undefined && effect !== null &&
@@ -1249,7 +1249,7 @@ export async function handleTip(
       res.status(400).json({error: "bad effect"});
       return true;
     }
-    /* **キャラクターの希望**（決定の記録 0049）。無くてよい。長すぎたら切らずに
+    /* **キャラクターの希望**（決定の記録 0050）。無くてよい。長すぎたら切らずに
        断る（メッセージと同じ）。**キャラクターがもう居る人の希望は黙って捨てる**
        （画面はその人に欄を出さない。古い画面・書き換えた要求でも残さない）。 */
     const rawWish = q.body.wish ?? "";

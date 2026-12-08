@@ -308,7 +308,7 @@
   background: var(--fx-night);
   object-fit: cover;
 }
-/* 「なし」の札の絵の場所（決定の記録 0049）。手本の静止画と同じ大きさの、点線の枠に×だけ */
+/* 「なし」の札の絵の場所（決定の記録 0050）。手本の静止画と同じ大きさの、点線の枠に×だけ */
 .tip-fx-blank {
   display: grid;
   place-items: center;
@@ -354,7 +354,7 @@
 
 /* --- メッセージ --- */
 .tip-msg { display: block; min-height: 7.5em; }
-/* --- キャラクターの希望（決定の記録 0049）。メッセージの下に、ひとまわり小さく --- */
+/* --- キャラクターの希望（決定の記録 0050）。メッセージの下に、ひとまわり小さく --- */
 .tip-wish { display: grid; gap: var(--sp-1); margin: var(--sp-2) 0 0; }
 .tip-wish-head { margin: 0; font-size: var(--fs-note); font-weight: 900; color: var(--ink); }
 .tip-wish-head small { margin-left: 0.3em; font-weight: 700; color: var(--ink-2); }
@@ -452,7 +452,7 @@
 .tip-slip-msg dd { font-weight: 700; white-space: pre-wrap; }
 /* 最終確認の題は、開いたときに入るだけの場所（押せない）。枠は出さない */
 .tip-check > h2[tabindex="-1"]:focus { outline: none; }
-/* キャラクターの希望は題が長いので、題を上・中身を下に重ねる（決定の記録 0049） */
+/* キャラクターの希望は題が長いので、題を上・中身を下に重ねる（決定の記録 0050） */
 .tip-slip > .tip-slip-wish { grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
 .tip-slip-wish dd { font-weight: 700; white-space: pre-wrap; }
 .tip-none { color: var(--ink-2); font-weight: 700; }
@@ -570,7 +570,7 @@
 .tip-hero-art { width: min(84%, 380px); height: auto; aspect-ratio: 803 / 464; }
 .tip-hero .phead { margin: 0; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
 .tip-hero .phead > * { grid-column: 1; }
-/* 題と使いみちの札（決定の記録 0049）。札は題の下に小さく */
+/* 題と使いみちの札（決定の記録 0050）。札は題の下に小さく */
 .tip-hero-say { display: grid; justify-items: center; gap: var(--sp-3); min-width: 0; width: 100%; }
 .tip-use {
   display: grid;
@@ -946,7 +946,7 @@
 /* =========================================================
    安心の案内（押せない。点線の枠）
    ========================================================= */
-/* --- ここから届けると（決定の記録 0049）。押せないので平ら。印は色だけで言わない（チェックの形） --- */
+/* --- ここから届けると（決定の記録 0050）。押せないので平ら。印は色だけで言わない（チェックの形） --- */
 .tip-gains { margin: var(--sp-5) 0; }
 .tip-gains h2 { margin: 0 0 var(--sp-2); font-size: var(--fs-h3); font-weight: 900; line-height: 1.5; color: var(--ink); }
 .tip-gains ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-2); }

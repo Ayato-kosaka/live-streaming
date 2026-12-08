@@ -75,7 +75,7 @@ export async function postTipCheckout(
   token: string,
   /** 配信に出る演出（`TipFxPick` の `fxFor`）。その額で選べるものが無ければ `null`。「なし」は `TIP_FX_NONE` */
   effect: TipFx | null = null,
-  /** キャラクターの希望（キャラクターがまだ無い人だけ。空なら送らない。決定の記録 0049） */
+  /** キャラクターの希望（キャラクターがまだ無い人だけ。空なら送らない。決定の記録 0050） */
   wish = "",
 ): Promise<CheckoutResult> {
   let res: Response;
@@ -165,7 +165,7 @@ const DRAFT = "ayato-island-tip-draft";
 
 /**
  * `effect` は**自分で選んだ**演出だけ（選んでいなければ無い。額の既定は控えない。額が変われば既定も変わるので）。
- * `wish` はキャラクターの希望（決定の記録 0049。メッセージと同じで、払うときのほかは端末の外に出さない）
+ * `wish` はキャラクターの希望（決定の記録 0050。メッセージと同じで、払うときのほかは端末の外に出さない）
  */
 export type Draft = { yen: string; message: string; effect?: TipFx | null; wish?: string };
 

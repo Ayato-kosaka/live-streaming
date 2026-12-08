@@ -1561,7 +1561,7 @@
   color: var(--ink);
   overflow-wrap: anywhere;
 }
-/* 応援所で書いてもらったキャラクターの希望（決定の記録 0049）。本文と同じ大きさで、題だけ太く */
+/* 応援所で書いてもらったキャラクターの希望（決定の記録 0050）。本文と同じ大きさで、題だけ太く */
 .fd-gotwish {
   margin: var(--sp-1) 0 0;
   font-size: var(--fs-note);

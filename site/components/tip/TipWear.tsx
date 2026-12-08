@@ -17,7 +17,7 @@ import Wardrobe, { canPick, outfitPic, wornOutfit, type ShelfHook } from "@/comp
  *
  * 行（`.tip-who`）は折り返す flex なので、開いた棚は `flex-basis: 100%` で行の下に出る。
  *
- * 棚は `TipDesk` が1回だけ引いて渡す（同じ棚で「キャラクターがまだ無い人か」も決める。決定の記録 0049）。
+ * 棚は `TipDesk` が1回だけ引いて渡す（同じ棚で「キャラクターがまだ無い人か」も決める。決定の記録 0050）。
  */
 export default function TipWear({ shelf }: { shelf: ShelfHook }) {
   const [open, setOpen] = useState(false);

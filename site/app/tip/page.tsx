@@ -55,7 +55,7 @@ export default function TipPage() {
               <Phrase parts={[`${TIP_NAME}とメッセージを、`, "あやとの配信に届ける。", `1${TIP_NAME}は1円。`]} />
             </p>
           </div>
-          {/* 使いみちの札（決定の記録 0049）。目標の名前と使いみちは `/state` から */}
+          {/* 使いみちの札（決定の記録 0050）。目標の名前と使いみちは `/state` から */}
           <TipUse />
         </div>
       </div>

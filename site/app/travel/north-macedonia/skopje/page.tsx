@@ -13,14 +13,14 @@ import Todo from "@/components/guidebook/Todo";
 import Videos, { VideoLds } from "@/components/guidebook/Videos";
 import Writer from "@/components/travel/article/Writer";
 import CityTags from "@/components/travel/CityTags";
-import Icon, { type IconName } from "@/components/ui/Icon";
+import Icon from "@/components/ui/Icon";
 import PageShell from "@/components/ui/PageShell";
 import { countryBySlug } from "@/content/countries";
 import { GUIDE_BY, firstWent } from "@/content/guidebook/heading";
 import { coverShare, dress, readDrawn } from "@/content/guidebook/manifest";
 import { SKOPJE } from "@/content/guidebook/north-macedonia-skopje";
-import { TRAVEL_ARTICLES, travelCity, travelCityCrumbs, travelCityShare } from "@/content/travel";
-import { articleOf } from "@/content/travel/articles";
+import { travelCity, travelCityCrumbs, travelCityShare } from "@/content/travel";
+import { cityArticles } from "@/content/travel/articles";
 import { JsonLd, articleLd } from "@/lib/jsonld";
 
 import "@/components/guidebook/guidebook.css";
@@ -85,22 +85,10 @@ function stayOf(slug: string): { from: string; to: string } {
   return { from, to: new Date(Date.parse(`${last}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10) };
 }
 
-/**
- * この街の記事（物価など）への札。**公開前の印どうしで繋ぐ**——公開した街の面から、公開前の記事へは繋がない。
- * 街も記事も公開前なら繋ぐ（あやとが読むときに辿れるように）。記事の印を外した日に、札がひとりでに出る
- */
-function articlesOf(country: string, city: string): { href: string; title: string; note: string; icon: IconName }[] {
-  const cityDraft = !!travelCity(country, city).draft;
-  return TRAVEL_ARTICLES.filter((a) => a.country === country && a.city === city && (!a.draft || cityDraft)).map((a) => {
-    const x = articleOf(a.country, a.city, a.slug);
-    return { href: a.href, title: x.h1[0], note: x.h1.slice(1).join(""), icon: x.answer.icon };
-  });
-}
-
 export default function SkopjePage() {
   const drawn = DRAWN;
-  const articles = articlesOf(G.country, G.city);
-  const prices = articles.find((a) => a.href === G.basics.budget.article);
+  /* 物価の記事を、基本情報の1日の予算の下からも指す。札の並び（「スコピエの記事」）は `Videos` が同じ名簿から引く */
+  const prices = cityArticles(G.country, G.city).find((a) => a.href === G.basics.budget.article);
   /* 描いた絵があれば、やりたいこと・料理・土産の札の絵にする。行った項目のその日のカードは札に使わず、
      窓の中の「あやとの旅の記録」に出す（あやと 2026-11-19「やりたいことの札の絵は、あやと島カードの写真に替えなくていい」。
      決めかたは `dress`。ソフィアと同じ） */
@@ -134,7 +122,7 @@ export default function SkopjePage() {
         <Buy g={g} n={5} />
         <Basics g={g} n={6} article={prices && { href: prices.href, title: prices.title }} />
         {/* 面のいちばん下。導線は「検索 → ブログ → ショート → アーカイブ → ライブ」（あやと #1228） */}
-        <Videos g={g} n={7} articles={articles} />
+        <Videos g={g} n={7} />
         {/* 書き手の枠（記事の面と同じ。検索の上位の 7割が書き手を見せている。#1262）。行った日は配信の facts から */}
         <Writer by={GUIDE_BY.after} went={went ? { city: G.name, from: went } : undefined} />
         <Sources g={g} drawn={usedDrawn} />
