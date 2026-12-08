@@ -14,7 +14,7 @@ import { hrefOf } from "@/content/kinds";
 import { countryNameBySlug } from "@/content/countries";
 import { recipeBySlug } from "@/content/recipes";
 import { THEMES } from "@/content/themes";
-import { GAME_PUBLIC, GAME_RECIPES, PLOTS, STARTER, WEAR_DEFAULT, materialKey, recipePrice, type MaterialId } from "@/content/game";
+import { GAME_RECIPES, PLOTS, STARTER, WEAR_DEFAULT, materialKey, recipePrice, type MaterialId } from "@/content/game";
 import { PLAY_DESCRIPTION, PLAY_LEAD_PARTS, PLAY_NAME } from "@/content/play";
 import { pic } from "./art";
 import "./play.css";
@@ -35,10 +35,10 @@ import "./play.css";
  * 料理・建物・はじめの1品は表から引く。字に数を書き写さない。
  * 「はじめの1品は、レシピも材料も持っている」は、表がそうなっていないと書き出しで止まる（下の `STARTER_DISH`）。
  *
- * ## 出す日まで
+ * ## 索引
  *
- * `GAME_PUBLIC` が false のあいだは `robots: index: false` で、索引にも出さない（`lib/pages.ts`）。
- * 表紙・下のボタンからは繋がない。
+ * 2026-12-09 から索引に出す（0051 決定7）。表紙を前の島に戻すとき（`GAME_PUBLIC` を false）は、
+ * ここに `robots: { index: false, follow: false }` を戻し、`lib/pages.ts` の `listed` も false にする。
  */
 export const metadata: Metadata = share({
   /* 遊ぶのは表紙の島そのもの（G-11）なので、貼られたときの絵も表紙の島の1枚 */
@@ -46,7 +46,6 @@ export const metadata: Metadata = share({
   title: `${PLAY_NAME} — 配信の料理を、島でみんなと作る遊び`,
   description: PLAY_DESCRIPTION,
   path: "/play",
-  ...(GAME_PUBLIC ? {} : { robots: { index: false, follow: false } }),
 });
 
 /**

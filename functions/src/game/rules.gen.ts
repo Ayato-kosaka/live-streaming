@@ -42,7 +42,7 @@ export const GAME_ISLAND = "balkans";
  * 索引（sitemap・`/all`・`llms.txt`）に出さない。サーバーの側の関所は Functions の環境の変数 `GAME_OPEN`
  * （`docs/island-api.md`）。**出す日は2つを同時に倒す**（#1632 Q5）。
  */
-export const GAME_PUBLIC = false;
+export const GAME_PUBLIC = true;
 
 /* ---------------------------------------------------------------- 素材 */
 
