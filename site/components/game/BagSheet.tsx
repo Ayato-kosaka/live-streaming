@@ -6,11 +6,16 @@
  * 持ち物は数を見るだけの紙（押せるものを置かない）。素材は9種とも並べ、持っていないものは薄く。
  * 図鑑は13品。「まだ／持っている／作った」と、作った数の星（`masteryStars`）。
  * 料理ごとに、配信で作った回のレシピの面（`/kitchen/<slug>`）へ出られる。
+ * 図鑑はログインしていない人にも開く（中は全部「まだ」。決定の記録 0051 決定3）。
  */
 
 import { useEffect } from "react";
 import { GAME_RECIPES, MATERIALS, dishKey, masteryStars, materialKey } from "@/content/game";
+import type { Me } from "@/content/game";
 import { Coin, Jewel, Pic, Sheet, Stars, type Play } from "./ui";
+
+/** 図鑑が受け取るもの。ログインしていない人は `me` が null（全部「まだ」で並ぶ） */
+type Book = { me: Me | null; close: () => void; leave: (href: string) => void; seen?: Play["seen"] };
 import { dishImg, dishName, itemOf } from "./words";
 
 export function BagSheet({ p }: { p: Play }) {
@@ -54,10 +59,11 @@ export function BagSheet({ p }: { p: Play }) {
   );
 }
 
-export function BookSheet({ p }: { p: Play }) {
+export function BookSheet({ p }: { p: Book }) {
   const { seen } = p;
-  useEffect(() => seen("book"), [seen]);
-  const made = GAME_RECIPES.filter((r) => (p.me.cooked[r.slug] ?? 0) > 0).length;
+  useEffect(() => seen?.("book"), [seen]);
+  const me = p.me;
+  const made = me ? GAME_RECIPES.filter((r) => (me.cooked[r.slug] ?? 0) > 0).length : 0;
   return (
     <Sheet title="図鑑" onClose={p.close} wide>
       <p className="g-sub g-book-count">
@@ -65,8 +71,8 @@ export function BookSheet({ p }: { p: Play }) {
       </p>
       <ul className="g-book">
         {GAME_RECIPES.map((r) => {
-          const cooked = p.me.cooked[r.slug] ?? 0;
-          const have = p.me.seen.includes(r.slug) || p.me.recipes.includes(r.slug) || (p.me.bag[dishKey(r.slug)] ?? 0) > 0;
+          const cooked = me?.cooked[r.slug] ?? 0;
+          const have = !!me && (me.seen.includes(r.slug) || me.recipes.includes(r.slug) || (me.bag[dishKey(r.slug)] ?? 0) > 0);
           const state = cooked > 0 ? "作った" : have ? "持っている" : "まだ";
           const href = `/kitchen/${r.slug}`;
           return (

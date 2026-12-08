@@ -56,8 +56,6 @@ const K_STOVE = 0.1;
 const K_PLOT = 0.17;
 /** 予定地の足場 */
 const K_SCAFFOLD = 0.125;
-/** 旅人（遊ぶ人の仮の姿）。背があやとと同じ 60 になる */
-export const K_TRAVELER = 60 / 726;
 
 /** 絵の鍵 → 絵。鍵は `scene.ts` と `layout.ts` が呼ぶ名前 */
 export const ART: Record<string, Art> = {
@@ -89,6 +87,8 @@ export const ART: Record<string, Art> = {
   /* 広場と飾り（表紙の島から借りる） */
   fountain: spriteArt("fountain", 50),
   bridge: spriteArt("bridge-stone", 36),
+  /* 冒険の入口の道しるべ（旗つき。表紙の島から借りる） */
+  "signpost-flags": spriteArt("signpost-flags", 56),
   "bush-a": spriteArt("bush", 26),
   "bush-b": spriteArt("bush-large", 34),
   "flower-a": spriteArt("flower-red", 16),
@@ -126,11 +126,19 @@ export const UI_ART = {
   birdFly: "/game/ui/errand-bird-fly.webp",
 } as const;
 
-/** 旅人（遊ぶ人の仮の姿。キャラクターの絵を持っていない人が選ぶ）。#1632 Q2 で替わるかもしれない */
-export const TRAVELERS = [1, 2, 3, 4].map((n) => {
-  const e = GAME[`traveler-${n}`];
-  return { n, src: e?.src ?? "", w: e?.w ?? 364, h: e?.h ?? 732, foot: (e?.anchor ?? [0.5, 0.99]) as readonly [number, number] };
-});
+/**
+ * **島の上に置く料理の小さい写し**（長辺 128px。`tools/game/scenedish.py` が焼く）。
+ * 島の上の料理は、寄せても 40〜60px にしかならない。512px の元の絵を住人の数だけ読むと、
+ * 料理だけでスマホの GPU と回線を食う。板・図鑑・持たせる見本は元の絵（`dishArt`）のまま
+ */
+export const sceneDish = (slug: string) => (dishSrc(slug) ? `/game/dish-128/${slug}.webp` : "");
+
+/** 家（表紙の島のスプライト）の絵と、絵の横幅（ワールド単位）。`h` は屋根のてっぺんまでの背 */
+export function houseArt(sprite: string, h: number): Art & { w: number } {
+  const a = spriteArt(sprite, h);
+  const m = META[sprite];
+  return { ...a, w: m ? m.ow * a.k : h };
+}
 
 /**
  * カメラの物差し。「画面の横幅に主人公が何人ぶん入るか」の**主人公の横幅**（ワールド単位）。

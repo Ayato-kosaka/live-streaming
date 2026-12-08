@@ -11,10 +11,12 @@
  *   `out`    … ログインしていない人から始める（ログインの板を見る）
  *   `ads`    … 広告の見本を出す（本物の広告は入れない。G-57）
  *   `jewels` … はじめのジュエル（`SKIP.starterJewels`）に加えて、少し多く持って始める
- *   `char`   … キャラクターの絵を持っている人として振る舞う（持たせる・`wear` が通る。G-28）
+ *   `nochar` … 描いたキャラクターの無い人として振る舞う（`me.character` が false。`wear` は
+ *              `no-character` で断る。G-28）。`?gamemock=1&nochar=1` でも同じ
+ *   `char`   … 前の書きかた。**いまは既定がキャラクターを持っている人**なので、付けても変わらない
  *
  * 本物の口と同じく、はじめてのくらしには、はじめのジュエルを1度だけ配る（0051 決定5）。
- * キャラクターの無い人（`char` なし）の `wear` は `no-character` で断る。
+ * `me.character` は本物と同じく `me()`（`GET /game/me`）の答えにだけ付ける。
  *
  * 時計を進める道（`window.__gameMock.advance(分)`）は、長いおつかいや調理を
  * 待たずに確かめるため。**見本の時計だけが進む**（本物の口には無い）。
@@ -76,6 +78,8 @@ type World = {
 
 let W: World | null = null;
 let flags = new Set<string>();
+/** 描いたキャラクターを持っている人か（既定は持っている。`nochar` で持っていない） */
+const hasChar = () => !flags.has("nochar");
 
 const now = () => Date.now() + (W?.offset ?? 0);
 const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
@@ -276,7 +280,7 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
     }
     case "wear": {
       /* 口と同じく、描いたキャラクターの無い人には持たせない（G-28） */
-      if (!flags.has("char")) return no("no-character", me);
+      if (!hasChar()) return no("no-character", me);
       const v = a.wear;
       const inRange = (n: number, [lo, hi]: readonly [number, number]) => Number.isFinite(n) && n >= lo && n <= hi;
       if (!inRange(v.x, WEAR_RANGE.x) || !inRange(v.y, WEAR_RANGE.y) || !inRange(v.s, WEAR_RANGE.s)) return no("bad-request", me);
@@ -389,6 +393,7 @@ export type MockApi = GameApi & { signIn(): void; signedIn(): boolean };
 /** 見本の口。`flag` は `?gamemock=` の値 */
 export function mockApi(flag: string): MockApi {
   flags = new Set(flag.split(",").map((s) => s.trim()));
+  if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("nochar") === "1") flags.add("nochar");
   const api: MockApi = {
     async me(): Promise<MeResult> {
       await wait();
@@ -396,7 +401,7 @@ export function mockApi(flag: string): MockApi {
       if (!w.signedIn) return { ok: false, why: "signin" };
       if (!w.me) w.me = newMe(w);
       settle(w);
-      return { ok: true, me: clone(w.me) };
+      return { ok: true, me: { ...clone(w.me), character: hasChar() } };
     },
     async island(): Promise<IslandState> {
       await wait();
@@ -420,10 +425,10 @@ export function mockApi(flag: string): MockApi {
     },
     act: (body) => receive(opOf(), (w, me) => doAct(w, me, body)),
     trade: (body) => receive(opOf(), (w, me) => doTrade(w, me, body)),
-    /* `char` を付けると、キャラクターの絵を持っている人として振る舞う（住人名簿のはじめの1人の絵） */
+    /* キャラクターを持っている人（既定）は、住人名簿のはじめの1人の絵で歩く */
     async character() {
       await wait();
-      if (!flags.has("char") || !world().signedIn) return null;
+      if (!hasChar() || !world().signedIn) return null;
       const { RESIDENTS } = await import("@/content/residents");
       return RESIDENTS.find((r) => r.icon)?.icon ?? null;
     },

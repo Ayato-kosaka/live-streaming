@@ -1,0 +1,191 @@
+/* =========================================================
+   遊ぶ島の枠（表紙・章の島）。`components/game/GameIsland.tsx` / `GameLive.tsx`
+   ---------------------------------------------------------
+   **最初の読み込みに乗るのはここまで。** 止まった1枚・入口のリンク・ジョイスティック・
+   寄せ引き。描き手が届いてからの道具と板は `components/game/game.css`（束と一緒に届く）。
+
+   ## 絵とリンクを、描き手のカメラと同じ所に置く
+
+   描き手（`components/game/scene.ts`）の倍率は、
+     スマホ … 枠の横幅 / (主人公の幅 × 5.6) × 段
+     広い枠 … min(横幅 / (主人公の幅 × 5.6), 縦 / 520) × 段
+   で、降り立つ点を横のまん中・縦の `--foot` に置く。ここでは同じ式で 1単位の px（`--u`）を出し、
+   降り立つ点からの差（`--p-x` など。`GameIsland.tsx` が定義から入れる）を掛けて置く。
+   **数は定義と `layout.ts` から来る。** ここに座標を書かない。
+
+   枠の大きさは画面の単位から出す（コンテナの単位を使うと枠が重なりの箱になり、
+   看板（`.hero-ui`）より上に道具を出せなくなる）。高さは `IsleStage` の島（`.isle`）と同じ。
+   ========================================================= */
+
+.gi-frame {
+  --gi-h: clamp(520px, 86svh, 780px);
+  /* 左下の道具（ジョイスティック）と右下の決めるボタンの下ふち。スマホの表紙は「今日の島」の札の上 */
+  --gi-low: calc(16px + env(safe-area-inset-bottom));
+  --u: calc(100vw * var(--z) / var(--span));
+  position: relative;
+  width: 100%;
+  height: var(--gi-h);
+  overflow: hidden;
+  /* 描き手と同じ海の色。絵が届く前・絵の外 */
+  background: #3aa8c8;
+  -webkit-tap-highlight-color: transparent;
+}
+.gi-frame[data-today="bar"] { --gi-low: calc(80px + env(safe-area-inset-bottom)); }
+@media (min-width: 640px) {
+  .gi-frame {
+    --gi-h: clamp(520px, 82svh, 820px);
+    --gi-low: 18px;
+    --u: calc(min(100vw / var(--span), var(--gi-h) / var(--span-h)) * var(--z));
+  }
+}
+@media (min-width: 1024px) {
+  .gi-frame { --gi-h: clamp(520px, 86svh, 840px); }
+}
+
+/* ---- 止まった1枚 ---------------------------------------------------- */
+.gi-poster {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease, visibility 0s linear 0.4s;
+}
+.gi-poster img {
+  position: absolute;
+  max-width: none;
+  left: calc(50% + var(--p-x) * var(--u));
+  top: calc(var(--foot) + var(--p-y) * var(--u));
+  width: calc(var(--p-w) * var(--u));
+  height: calc(var(--p-h) * var(--u));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+@media (min-width: 640px) {
+  .gi-poster img {
+    left: calc(50% + var(--w-x) * var(--u));
+    top: calc(var(--foot) + var(--w-y) * var(--u));
+    width: calc(var(--w-w) * var(--u));
+    height: calc(var(--w-h) * var(--u));
+  }
+}
+/* 描き手が描き終わったら、下げる（同じ所に同じ島が描かれている） */
+.gi-frame[data-live] .gi-poster { opacity: 0; visibility: hidden; }
+
+/* 描き手の絵。描き終わるまでは見せない（途中の島が、止まった1枚の上に出ないように） */
+.gi-world { position: absolute; inset: 0; z-index: 1; opacity: 0; transition: opacity 0.4s ease; }
+.gi-frame[data-live] .gi-world { opacity: 1; }
+.gi-world > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+/* ---- 押す面。縦に払えばページが動く（`pan-y`）。押した（動かずに離した）だけを島が受ける ---- */
+.gi-surface {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  touch-action: pan-y;
+  outline: none;
+}
+.gi-surface:focus-visible { box-shadow: inset 0 0 0 3px rgba(255, 253, 246, 0.85); }
+
+/* ---- 入口のリンク（家の上）。描き手が届いたら、押すのは描き手に譲る ---- */
+.gi-doors { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.gi-door {
+  position: absolute;
+  left: calc(50% + var(--dx) * var(--u));
+  top: calc(var(--foot) + var(--dy) * var(--u));
+  width: calc(var(--dw) * var(--u));
+  height: calc(var(--dh) * var(--u));
+  border-radius: 18px;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.gi-door:focus-visible { outline: 3px solid #fffdf6; outline-offset: 2px; }
+.gi-frame[data-live] .gi-door { pointer-events: none; }
+
+/* 章の島の面の見出し（島の名前の札）。左上の道具の下 */
+.gi-sign { z-index: 4; }
+
+/* スマホで島が動き出したら、**看板（ロゴと一言）が引く。** 上の段はコインと帯の場所になる。
+   決まりは `hero.css`「札が下へ来たら、看板が引く」と同じ（看板は一度読めば済む飾り。
+   止まった1枚のあいだ＝最初の画面では読める）。引くのは絵と一言の両方。
+   章の島の面の名前の札（`.gi-sign`）も同じ（帯とメニューの場所に重なる） */
+@media (max-width: 639px) {
+  .gi-frame[data-live] ~ .hero-ui .hero-logo,
+  .gi-frame[data-live] ~ .hero-ui .hero-say,
+  .gi-frame[data-live] .gi-sign {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.34s ease, visibility 0s linear 0.34s;
+  }
+}
+
+/* ---- ジョイスティック。**いつも同じ場所に見えていて、ここだけが指を取る** ---- */
+.gi-stick {
+  position: absolute;
+  z-index: 7;
+  left: calc(14px + env(safe-area-inset-left));
+  bottom: var(--gi-low);
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  border: 3px solid rgba(255, 253, 246, 0.78);
+  border-radius: 50%;
+  background: rgba(255, 253, 246, 0.24);
+  box-shadow: 0 3px 10px rgba(8, 52, 70, 0.22);
+  touch-action: none;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.gi-stick.is-on { background: rgba(255, 253, 246, 0.36); cursor: grabbing; }
+.gi-knob {
+  width: 50px;
+  height: 50px;
+  border: 2.5px solid var(--frame-dark);
+  border-radius: 50%;
+  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-deep);
+  pointer-events: none;
+}
+
+/* ---- 寄せ引きと、島の連なりへ ----
+   スマホは**右の縦1列**（寄せる・引く・連なり）。左下はジョイスティック、左の列はメニュー、
+   上の段はコインと帯、右下は決めるボタンなので、残るのは右のまん中だけ。
+   前はジョイスティックの上に横1列で、降り立った画面の「歩いた国」の札にちょうど重なっていた
+   （390 幅の実測。いまの位置は、降り立った画面でどの札にも掛からない）。
+   広い画面は場所が余っているので、ジョイスティックの上に横1列 */
+.gi-zoom,
+.gi-atlas {
+  position: absolute;
+  z-index: 7;
+  right: calc(8px + env(safe-area-inset-right));
+}
+.gi-zoom { bottom: calc(var(--gi-low) + 168px + 56px); display: flex; flex-direction: column; gap: 8px; }
+.gi-atlas { bottom: calc(var(--gi-low) + 168px); }
+@media (min-width: 640px) {
+  .gi-zoom,
+  .gi-atlas { right: auto; bottom: calc(var(--gi-low) + 104px + 12px); }
+  .gi-zoom { left: calc(14px + env(safe-area-inset-left)); flex-direction: row; }
+  .gi-atlas { left: calc(14px + 48px + 8px + 48px + 16px + env(safe-area-inset-left)); }
+}
+.gi-zoom button,
+.gi-atlas {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 2.5px solid var(--frame-dark);
+  border-radius: 50%;
+  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-deep);
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.gi-zoom button:active,
+.gi-atlas:active { transform: translateY(4px); box-shadow: none; }
+/* もうそれ以上寄れない・引けない段。押せないので厚みを落とす */
+.gi-zoom button:disabled { opacity: 0.5; transform: translateY(var(--pop-d2)); box-shadow: none; cursor: default; }
+.gi-zoom button:focus-visible,
+.gi-atlas:focus-visible { outline: 3px solid #fffdf6; outline-offset: 2px; }

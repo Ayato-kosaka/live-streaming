@@ -9,6 +9,7 @@ import { useState } from "react";
 import { ERRAND_TIERS, materialKey, type MaterialId } from "@/content/game";
 import { UI_ART } from "./art";
 import Skip from "./Skip";
+import { FIRST_ERRAND } from "./tutorial";
 import { Coin, Go, Pic, Sheet, useClock, type Play } from "./ui";
 import { itemOf, leftWord, minutesWord, tierName } from "./words";
 
@@ -60,6 +61,8 @@ export default function ErrandSheet({ p }: { p: Play }) {
             </div>
             <Go
               disabled={p.busy}
+              /* 案内は、はじめのジュエルで払いきれる、いちばん短いおつかいを指す */
+              guide={p.step?.id === "errand" && tier.id === FIRST_ERRAND.id}
               onClick={async () => {
                 const r = await p.act({ type: "errand.start", tier: tier.id });
                 if (r.ok) p.say(`小鳥が${tier.name}へ飛んでいったよ`);

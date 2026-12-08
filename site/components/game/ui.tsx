@@ -15,7 +15,11 @@ import type { Step } from "./tutorial";
 import type { Look } from "./look";
 import { UI_ART } from "./art";
 
-export type SheetId = "bag" | "book" | "wear" | "island" | "kitchen" | "recipe" | "market" | "errand" | "signin" | "look";
+/**
+ * 板の名前。`needlogin` はログインしていない人が遊び場を押したときの1行だけの板（G-86。ログインのボタンは置かない）、
+ * `landmark` は建った建物の板（名前と「記事を読む」。G-37）
+ */
+export type SheetId = "bag" | "book" | "wear" | "island" | "kitchen" | "recipe" | "market" | "errand" | "needlogin" | "landmark";
 
 /** 板が受け取るもの。遊ぶ層（`PlayLayer.tsx`）が1つ作って配る */
 export type Play = {
@@ -36,7 +40,7 @@ export type Play = {
   loadBoard: () => void;
   step: Step | null;
   seen: (k: "book" | "shop" | "wore") => void;
-  /** いま歩いている姿（自分のキャラクターか、選んだ旅人） */
+  /** いま歩いている姿（自分のキャラクターか、あやとの決まった姿） */
   look: Look;
 };
 
@@ -133,15 +137,18 @@ export function Go({
   disabled,
   tone = "main",
   small,
+  guide,
 }: {
   children: ReactNode;
   onClick: () => void;
   disabled?: boolean;
   tone?: "main" | "sub" | "gold";
   small?: boolean;
+  /** 案内が指しているボタン（輪が広がる） */
+  guide?: boolean;
 }) {
   return (
-    <button className={`g-go is-${tone}${small ? " is-small" : ""}`} onClick={onClick} disabled={disabled}>
+    <button className={`g-go is-${tone}${small ? " is-small" : ""}${guide ? " is-guide" : ""}`} onClick={onClick} disabled={disabled}>
       {children}
     </button>
   );

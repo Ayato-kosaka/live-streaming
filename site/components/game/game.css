@@ -1,112 +1,38 @@
 /* =========================================================
    島のくらし（遊ぶ層）。`components/game/PlayLayer.tsx` と一緒に読み込まれる。
-   表紙の最初の読み込みには乗らない（入口のボタンの形だけ `app/css/chain.css` の `.isle-play`）。
+   表紙の最初の読み込みには乗らない。島の枠・止まった1枚・ジョイスティック・寄せ引きの形は
+   最初から要るので `app/css/gameisle.css`（表紙と一緒に読まれる）が持つ。
 
-   - 画面いっぱい・ページは動かない（`touch-action: none` / `overscroll-behavior: none`）
-   - 字は上の帯1本。押せるものは 48px 以上。押せるものだけが厚み（下の影）を持つ
-   - 板（下から出る紙）は親指の届く下半分。中だけは縦に送れる（`pan-y`）
+   - 道具（コイン・帯・メニュー・決めるボタン）は**島の枠の中**に置く。ページの頭と足には掛けない
+   - 島を送って画面の外へ出たら、道具も島と一緒に外へ出る（描き手も止まる）
+   - 字は帯1本。押せるものは 48px 以上。押せるものだけが厚み（下の影）を持つ
+   - 板（下から出る紙）だけは**ページの上**に出す（`body` の直下）。中だけは縦に送れる（`pan-y`）
    ========================================================= */
 
-.play {
-  position: fixed;
+/* 道具の層。島の枠いっぱいに重ね、指は道具にだけ取らせる（ほかは島とページへ通す） */
+.gi-play {
+  position: absolute;
   inset: 0;
-  z-index: 2147483000;
-  overflow: hidden;
-  background: #3aa8c8;
+  z-index: 7;
+  pointer-events: none;
   color: var(--ink);
   font-family: var(--font-body);
-  touch-action: none;
-  overscroll-behavior: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
-  outline: none;
 }
-:where(.play) button { font: inherit; color: inherit; cursor: pointer; }
-:where(.play) img { -webkit-user-drag: none; }
-
-.play-world { position: absolute; inset: 0; }
-.play-canvas { position: absolute; inset: 0; display: block; }
-/* 指とマウスはここで受ける（描き手が直に聞く）。絵の canvas は受けない */
-.play-surface { position: absolute; inset: 0; z-index: 1; touch-action: none; }
-
-/* ジョイスティック。指を置いたところに出る（描き手が `transform` で置く） */
-.play-stick,
-.play-knob {
-  position: absolute;
-  left: 0;
-  top: 0;
-  z-index: 2;
-  border-radius: 50%;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.12s;
-}
-.play-stick {
-  width: 112px;
-  height: 112px;
-  margin: -56px 0 0 -56px;
-  background: rgba(255, 253, 246, 0.28);
-  border: 3px solid rgba(255, 253, 246, 0.75);
-}
-.play-knob {
-  width: 54px;
-  height: 54px;
-  margin: -27px 0 0 -27px;
-  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
-  border: 2.5px solid var(--frame-dark);
-  box-shadow: 0 var(--pop-d1) 0 var(--frame-deep);
-}
-.play-stick.is-on,
-.play-knob.is-on { opacity: 1; transition: none; }
-
-/* ---------------------------------------------------------------- 読み込み中 */
-
-.play-wait {
-  position: absolute;
-  inset: 0;
-  z-index: 20;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 8px;
-  background: radial-gradient(circle at 50% 45%, #6fd0dc, #3aa8c8 70%);
-  color: #fffdf6;
-  font-size: 16px;
-  font-weight: 900;
-  text-shadow: 0 2px 0 rgba(20, 90, 120, 0.45);
-}
-.play-wait img { width: 120px; height: auto; animation: play-bob 1.2s ease-in-out infinite; }
-.play-wait p { margin: 0; }
-.play-wait-go { position: absolute; left: 0; right: 0; bottom: calc(40px + env(safe-area-inset-bottom)); z-index: 21; display: grid; place-items: center; }
-@keyframes play-bob { 50% { transform: translateY(-10px); } }
+.gi-play > * { pointer-events: auto; }
+:where(.gi-play, .play-sheets) button { font: inherit; color: inherit; cursor: pointer; }
+:where(.gi-play, .play-sheets) img { -webkit-user-drag: none; }
 
 /* ---------------------------------------------------------------- 上の段 */
 
-/* 出るボタン。**いつも左上**（G-80）。板が開いていても、案内が出ていても動かない */
-.play-exit {
-  position: absolute;
-  z-index: 30;
-  top: calc(12px + env(safe-area-inset-top));
-  left: calc(12px + env(safe-area-inset-left));
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 2.5px solid var(--frame-dark);
-  border-radius: 50%;
-  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
-  box-shadow: 0 var(--pop-d2) 0 var(--frame-deep);
-}
-.play-exit:active { transform: translateY(4px); box-shadow: none; }
-
+/* コイン。スマホは左上（右上は看板の印）。広い画面は右の列のいちばん上 */
 .play-purse {
   position: absolute;
-  z-index: 5;
   top: calc(12px + env(safe-area-inset-top));
-  right: calc(12px + env(safe-area-inset-right));
+  left: calc(12px + env(safe-area-inset-left));
   display: inline-flex;
   align-items: center;
   gap: 12px;
@@ -120,24 +46,23 @@
 }
 .play-purse:active { transform: translateY(4px); box-shadow: none; }
 
-/* 字の帯。**島の上の字はここ1本だけ**（案内鳥のことば・受け取ったもの・断られた理由） */
+/* 字の帯。**島の上の字はここ1本だけ**（案内鳥のことば・受け取ったもの・断られた理由）。
+   スマホはコインの下（島が動いているあいだ看板は引いている。`app/css/gameisle.css`）、
+   広い画面は下のまん中（看板と「今日の島」の板を避ける） */
 .play-band {
   position: absolute;
-  z-index: 5;
-  top: calc(12px + 48px + 12px + env(safe-area-inset-top));
-  left: 50%;
-  transform: translateX(-50%);
+  top: calc(68px + env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
   display: flex;
   align-items: center;
   gap: 8px;
-  width: min(calc(100vw - 24px), 480px);
   min-height: 52px;
   padding: 6px 8px 6px 10px;
   border: 2.5px solid var(--frame);
   border-radius: 22px;
   background: var(--paper);
   box-shadow: var(--shadow-1);
-  pointer-events: auto;
   animation: play-in 0.22s ease-out;
 }
 .play-band img { flex: none; width: 34px; height: 34px; object-fit: contain; }
@@ -157,56 +82,55 @@
   white-space: nowrap;
 }
 .play-band-go:active { transform: translateY(3px); box-shadow: none; }
-@keyframes play-in { from { opacity: 0; transform: translate(-50%, -6px); } }
+@keyframes play-in { from { opacity: 0; transform: translateY(-6px); } }
 
 /* ---------------------------------------------------------------- 右の縦1列と、決めるボタン */
 
-/* メニュー。**右の縦1列**。左半分はジョイスティックの場所なので置かない */
+/* メニュー。スマホは**左の縦1列**（帯の下）。右の列にあったときは、降り立った画面で
+   「やってほしいこと」の札の半分を隠していた（390 幅の実測）。左下はジョイスティック、右は寄せ引き */
 .play-menu {
   position: absolute;
-  z-index: 5;
-  right: calc(12px + env(safe-area-inset-right));
-  bottom: calc(16px + 64px + 16px + env(safe-area-inset-bottom));
+  left: calc(10px + env(safe-area-inset-left));
+  top: calc(134px + env(safe-area-inset-top));
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 .play-menu-btn {
   display: grid;
   justify-items: center;
   align-content: center;
   gap: 1px;
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   padding: 0;
   border: 2.5px solid var(--frame-dark);
   border-radius: 20px;
   background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
   box-shadow: 0 var(--pop-d2) 0 var(--frame-deep);
 }
-.play-menu-btn img { width: 32px; height: 32px; object-fit: contain; }
-.play-menu-btn span { font-size: 10.5px; font-weight: 900; line-height: 1.1; white-space: nowrap; }
+.play-menu-btn img { width: 28px; height: 28px; object-fit: contain; }
+.play-menu-btn span { font-size: 10px; font-weight: 900; line-height: 1.1; white-space: nowrap; letter-spacing: -0.04em; }
 .play-menu-btn:active { transform: translateY(4px); box-shadow: none; }
 
-/* 決めるボタン。**近づいた遊び場の1つだけ**が、右下に大きく出る */
+/* 決めるボタン。**近づいた遊び場の1つだけ**が、右下に大きく出る（左下はジョイスティック） */
 .play-act {
   position: absolute;
-  z-index: 6;
   right: calc(12px + env(safe-area-inset-right));
-  bottom: calc(16px + env(safe-area-inset-bottom));
+  bottom: var(--gi-low);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-width: 176px;
-  max-width: calc(50vw + 40px);
-  min-height: 64px;
-  padding: 0 22px;
+  min-width: 150px;
+  max-width: calc(100% - 152px);
+  min-height: 60px;
+  padding: 0 20px;
   border: 3px solid var(--frame-dark);
   border-radius: 999px;
   background: linear-gradient(#ffe08a 0 46%, var(--gold));
   box-shadow: 0 var(--pop-d4) 0 var(--frame-deep), var(--shadow-2);
-  font-size: 17px;
+  font-size: 16.5px;
   font-weight: 900;
   animation: play-pop 0.18s ease-out;
 }
@@ -215,6 +139,40 @@
 .play-act:active { transform: translateY(6px); box-shadow: 0 0 0 var(--frame-deep); }
 @keyframes play-pop { from { transform: scale(0.85); opacity: 0; } }
 
+/* 背の低い枠（横にした電話）。メニューを詰めて、決めるボタンに掛からないようにする */
+@media (max-height: 640px) and (max-width: 639px) {
+  .play-menu { gap: 6px; }
+  .play-menu-btn { width: 50px; height: 50px; border-radius: 16px; }
+  .play-menu-btn img { width: 24px; height: 24px; }
+}
+
+/* 広い画面。看板が上（タブレットはまん中、PC は左上）にいるので、コインは右の列の頭に置き、帯は下のまん中へ */
+@media (min-width: 640px) {
+  .play-purse { left: auto; right: 16px; top: 16px; }
+  .play-menu { left: auto; right: 16px; top: 80px; gap: 10px; }
+  .play-menu-btn { width: 64px; height: 64px; }
+  .play-menu-btn img { width: 32px; height: 32px; }
+  .play-menu-btn span { font-size: 10.5px; letter-spacing: 0; }
+  .play-band {
+    top: auto;
+    bottom: 92px;
+    left: 50%;
+    right: auto;
+    width: min(440px, calc(100% - 400px));
+    transform: translateX(-50%);
+    animation-name: play-in-low;
+  }
+  /* タブレットは「今日の島」の板が右下にいる。決めるボタンはその上 */
+  .play-act { bottom: 86px; right: 16px; max-width: 320px; }
+}
+@media (min-width: 1024px) {
+  /* PC は「今日の島」の板が右上。列はその下から */
+  .play-purse { top: 88px; right: 20px; }
+  .play-menu { top: 152px; right: 20px; }
+  .play-act { bottom: 18px; right: 20px; }
+}
+@keyframes play-in-low { from { opacity: 0; transform: translate(-50%, 6px); } }
+
 /* 案内が指しているボタン（メニュー・決めるボタン） */
 .is-guide { animation: play-ring 1.3s ease-out infinite; }
 @keyframes play-ring {
@@ -222,13 +180,22 @@
   100% { outline: 10px solid rgba(255, 138, 61, 0); outline-offset: 2px; }
 }
 
-/* ---------------------------------------------------------------- 板 */
+/* ---------------------------------------------------------------- 板（ページの上に出す） */
 
+.play-sheets {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-tap-highlight-color: transparent;
+}
 .g-scrim {
   position: absolute;
   inset: 0;
   z-index: 10;
   background: rgba(44, 34, 14, 0.28);
+  touch-action: none;
 }
 .g-sheet {
   position: absolute;
@@ -253,6 +220,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 10px 6px 20px;
+  touch-action: none;
 }
 .g-sheet-head h2 { flex: 1; margin: 0; font-size: 19px; font-weight: 900; }
 .g-close {
@@ -541,27 +509,8 @@
 .g-sliders { display: grid; gap: 2px; width: 100%; max-width: 360px; }
 .g-sliders label { display: grid; grid-template-columns: 56px 1fr; align-items: center; min-height: 48px; font-size: 13px; font-weight: 900; }
 .g-sliders input[type="range"] { width: 100%; height: 48px; margin: 0; accent-color: var(--frame-dark); touch-action: pan-x; }
-.g-look-again { align-self: center; }
-
-/* 島を歩くすがた（旅人4人）。横1列で、指で押せる大きさ */
-.g-looks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 4px 0 2px; }
-.g-look {
-  display: grid;
-  place-items: end center;
-  min-height: 150px;
-  padding: 8px 4px 6px;
-  border: 2px solid var(--frame);
-  border-radius: 18px;
-  background: radial-gradient(ellipse at 50% 94%, #cfe9a4 0 30%, transparent 32%), linear-gradient(#e8f7ff, #fffdf3);
-  box-shadow: 0 var(--pop-d1) 0 var(--frame-dark);
-}
-.g-look img { width: 100%; max-width: 64px; height: auto; }
-.g-look.is-on { border-color: var(--frame-dark); background: radial-gradient(ellipse at 50% 94%, #cfe9a4 0 30%, transparent 32%), linear-gradient(#ffe08a, #fffdf3); }
-.g-look:active { transform: translateY(3px); box-shadow: none; }
-
 @media (prefers-reduced-motion: reduce) {
-  .is-guide,
-  .play-wait img { animation: none; }
+  .is-guide { animation: none; }
   .g-sheet,
   .play-band,
   .play-act { animation: none; }

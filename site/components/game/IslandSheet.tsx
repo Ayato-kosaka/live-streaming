@@ -14,8 +14,9 @@ import { recipeBySlug } from "@/content/recipes";
 import { travelHref } from "@/content/travelPath";
 import { Bar, Sheet, type Play } from "./ui";
 
-type Isle = Pick<Play, "island" | "close" | "leave">;
 import { dishName } from "./words";
+
+type Isle = Pick<Play, "island" | "close" | "leave">;
 
 /** 何を作ると進むか（「北マケドニアで作った料理」「ビリヤニ」「料理」） */
 function whatCounts(u: Unlock): string {
@@ -104,6 +105,40 @@ export default function IslandSheet({ p, focus }: { p: Isle; focus?: string }) {
           </li>
         ))}
       </ul>
+    </Sheet>
+  );
+}
+
+/**
+ * **建った建物の板。** 島の上の建物を押すと、そこまで歩いて開く（G-37）。
+ * 名前と、記事があれば「記事を読む」だけ。記事がまだ無い建物にはリンクを置かない
+ * （`Plot.article`。値は運営が記事を書いた日に入れる）
+ */
+export function LandmarkSheet({ id, close, leave }: { id: string; close: () => void; leave: (href: string) => void }) {
+  const pl = PLOTS.find((x) => x.id === id);
+  if (!pl) return null;
+  const country = countryNameBySlug(pl.country)?.name ?? "";
+  const article = pl.article;
+  return (
+    <Sheet title={pl.name} onClose={close}>
+      {country && <p className="g-lead">{country}で見た建物</p>}
+      <span className="g-links g-landmark">
+        {article && (
+          <a
+            className="g-link"
+            href={article}
+            onClick={(e) => {
+              e.preventDefault();
+              leave(article);
+            }}
+          >
+            記事を読む
+          </a>
+        )}
+        <a className="g-link" href={`https://www.youtube.com/watch?v=${pl.seen.videoId}`} target="_blank" rel="noopener noreferrer">
+          見た日の配信
+        </a>
+      </span>
     </Sheet>
   );
 }
