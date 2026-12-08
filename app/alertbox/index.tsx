@@ -1528,8 +1528,11 @@ export default function AlertBox() {
                   (() => {
                     // 読めなかった絵は、読み直しで決まった URL か既定の絵に置き換える（決まるまでは出さない）
                     const url = shownCharUrl(displaySource.url, imageUrl(notification.type), charFix);
+                    /* 持たせた料理（決定の記録 0049）は**その人の絵のときだけ**重ねる。既定の絵には重ねない。
+                       スパチャ・Doneru・島の投げ銭・もう一度出す、のどれもここを通る */
+                    const held = url && url !== imageUrl(notification.type) ? matchedViewer(notification)?.held ?? null : null;
                     return url ? (
-                      <CharFit url={url} width={winW} height={charAreaH} onError={(u) => onCharError(u, "main")} />
+                      <CharFit url={url} width={winW} height={charAreaH} onError={(u) => onCharError(u, "main")} held={held} />
                     ) : null;
                   })()
                 )}
