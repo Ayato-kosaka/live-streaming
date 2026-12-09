@@ -2,7 +2,7 @@
  "format": "shorts-ingest/1",
  "key": "render__moz-p1-v8",
  "mode": "render",
- "dest": "render/moz-p1-v8/inbox",
+ "dest": "render/moz-p1-v8",
  "video": null,
  "channel": null,
  "request": "shorts/render/moz-p1-v8.json",
@@ -11,24 +11,24 @@
   "render": "ok"
  },
  "counts": {
-  "files": 1
+  "files": 2
  },
  "bytes": {
-  "plain": 1006,
-  "tar_gz": 820,
-  "encrypted": 832
+  "plain": 45288,
+  "tar_gz": 10683,
+  "encrypted": 10688
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 832,
-   "sha256": "d239a93cfcf9cbaf07fa200548c045fcefd4a6e9f4aceb516ad665e7752ff672"
+   "bytes": 10688,
+   "sha256": "c01a91a49e987caf530d4de274070b154b1c2bc71fd8fd800d1ad26583cadebb"
   }
  ],
- "hmac_sha256": "f8cf6b7259ce1758cc852ea94f141df81ffaefd702a26724e1993bcd89cbcf97",
+ "hmac_sha256": "73b4701eba60d9b137017e8dc7dd8d0debd1f19e206cb966e1d099aced8f2167",
  "pubkey_sha256": "d4a52957218f7fed70d8801989e3e16a2b1c87e9c1d8716085f18f7667fb4cf9",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
  "run": null,
- "created_at": "2026-12-09T15:55:30+00:00",
+ "created_at": "2026-12-09T16:05:06+00:00",
  "nonce": "3e761d79d0437087f42c1476"
 }
