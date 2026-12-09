@@ -4121,10 +4121,10 @@
   }
  },
  "statue-bridge-built": {
-  "job": "statue-bridge-built3",
-  "v": 3,
-  "prompt_sha": "12370c5977",
-  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18ef3b-dd04-83ec-b55c-937f094db9f7",
+  "job": "statue-bridge-built4",
+  "v": 4,
+  "prompt_sha": "48635bcf71",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18f0ef-c81c-83ec-a383-c81207cfa8d8",
   "drawn": "2026-12-09",
   "step": 12,
   "thread": null,
@@ -4135,53 +4135,53 @@
    "photo-89d6ae199045.png",
    "photo-a32c17bb2f54.png"
   ],
-  "why": "オーナーの名指し（decisions2 0-14）: 銅像の並ぶ橋。像を主人公より背の高い立像に（第5周 v3。背の比べに出会った人の絵を添える）",
+  "why": "オーナーの名指し（decisions2 0-14）: 銅像の並ぶ橋。像を主人公より背の高い立像に（第5周 v4。四隅の4体を誇張。背の比べに出会った人の絵を添える）",
   "file": "/game/plot/statue-bridge-built.webp",
-  "w": 1248,
-  "h": 639,
+  "w": 930,
+  "h": 635,
   "anchor": [
-   0.495,
-   0.969
+   0.489,
+   0.97
   ],
   "cutout": false,
-  "specks_dropped": 45,
-  "obj_h_raw": 855,
+  "specks_dropped": 54,
+  "obj_h_raw": 931,
   "need_h": 600.0,
-  "scale": 0.7018,
-  "bytes": 95748,
+  "scale": 0.6445,
+  "bytes": 70326,
   "shadow": {
-   "px": 47267,
-   "q95_before": 179,
-   "scale": 0.642
+   "px": 62919,
+   "q95_before": 191,
+   "scale": 0.602
   },
   "checks": {
    "A1": {
     "ok": true,
-    "value": "物の背 855px / 要 600px"
+    "value": "物の背 931px / 要 600px"
    },
    "A6": {
     "ok": true,
-    "value": "上45%の白 14.7%"
+    "value": "上45%の白 11.6%"
    },
    "A7": {
-    "ok": false,
-    "value": "影でない半端な alpha 3855px（物の 0.43%。湯気・煙なら目で見る）・白い縁 14/15541（0.09%）・穴 27（11757px。目で見る）・離れた粒 0"
+    "ok": true,
+    "value": "影でない半端な alpha 629px（物の 0.08%。湯気・煙なら目で見る）・白い縁 5/12290（0.04%）・穴 19（8598px。目で見る）・離れた粒 0"
    },
    "A8": {
     "ok": true,
-    "value": "縁差 0.027・暗5% 0.36・彩度 0.18・影 32.9・影の重心 +12px（右が +）・色 #585F7D・黄土の上で 中央値 35.7 段・90%点 48.3 段暗く（線 10・25。45093px）"
+    "value": "縁差 0.024・暗5% 0.33・彩度 0.20・影 51.0・影の重心 +47px（右が +）・色 #515A7A・黄土の上で 中央値 41.6 段・90%点 48.8 段暗く（線 10・25。60824px）"
    },
    "A9": {
-    "ok": true,
-    "value": "足元の線 左 -1.4°・右 +1.9°（戸口の向きは目で見る）"
+    "ok": false,
+    "value": "足元の線 左 -2.6°・右 +3.1°（戸口の向きは目で見る）"
    },
    "A11": {
     "ok": true,
-    "value": "足もとの雪の縁 1px（背の 0.1%）・下12%の芝色 0.0%"
+    "value": "足もとの雪の縁 23px（背の 2.5%）・下12%の芝色 0.0%"
    },
    "A12": {
     "ok": false,
-    "value": "webp 93.5KB / 見込み 43.9KB ×1.5 = 65.9KB"
+    "value": "webp 68.7KB / 見込み 43.9KB ×1.5 = 65.9KB"
    }
   }
  },
