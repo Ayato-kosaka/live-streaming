@@ -287,6 +287,12 @@ export type IslandDef = {
    * 主（ネクストレベルニキ）が前に立つ。無い島は欄ごと無い
    */
   store?: HouseDef | null;
+  /**
+   * 島の畑（決定の記録 0066・G-105）。柵の外形 `box`・区画の置き場 `beds`（足元のまん中の x と前のふちの y。
+   * どの区画がどこかは地形の組み立てが門の前に近い順に決める `fieldAt`）・区画の大きさ `bed`（幅と奥行き）・
+   * 門 `gate`・門の前の立つ所 `stand`・かかし `scarecrow`。無い島は欄を持たないか null
+   */
+  farm?: { box: Rect; beds: XY[]; bed: { w: number; d: number }; gate: XY; stand: XY; scarecrow: XY } | null;
   /** 住人の歩く楕円（上から順に `FOLK_MAX` 人まで割り当てる） */
   residentsWander: WanderDef[];
   /** 引きのための島の外形（box）と、スマホで西へ寄せる上限（単位）。数の定数は `layout.ts` */

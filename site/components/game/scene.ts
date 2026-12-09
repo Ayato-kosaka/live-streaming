@@ -56,7 +56,8 @@ import {
   AYATO_WALK_ROW,
   AYATO_WALK_SRC,
 } from "@/lib/ayatoArt";
-import { ART, bridgeArt, gameSize, hasGameArt, plotArt, rideArt, sceneDish, spriteArt, stoveArt, townArt, unplaced, type Art } from "./art";
+import { ART, FARM_BED_W, bridgeArt, farmArt, gameSize, hasGameArt, plotArt, rideArt, sceneDish, spriteArt, stoveArt, townArt, unplaced, type Art } from "./art";
+import { bedLooks, farmStage, type BedLook, type FarmStage } from "./farm";
 import { KEEPERS, STORE_AT, STORE_LABEL, isKeeper } from "./keepers";
 import { rideOf } from "./rides";
 import { NAMES } from "./words";
@@ -72,6 +73,7 @@ import {
   NEAR_LIFT_MAX,
   PHONE_MAX,
   REACH,
+  REACH_FARM,
   REACH_KITCHEN,
   SIGN_PX_NEAR,
   SPAN_H,
@@ -153,7 +155,15 @@ export type SceneView = {
   skew: number;
   /** 案内で指している遊び場 */
   guide: string | null;
+  /**
+   * 島の畑（決定の記録 0066 段3・5・7）。`open` は開いた区画の id（島で共有）、`jobs` は**自分の**区画の育ち
+   * （ほかの人の作物は描かない・読まない。ログインしていない人は空）。省くと畑を描かない
+   */
+  farm?: { open: string[]; jobs: Record<string, FarmBedJob | null> } | null;
 };
+
+/** 地図の上の区画1つの育ち（`content/game.ts` の `FarmJob` と、作物の絵の鍵 `art`） */
+export type FarmBedJob = { art: string; fert: boolean; startedAt: number; endsAt: number };
 
 /**
  * カメラの段（0053。全景と近景の2つだけ。G-82）。持ち主は島の枠（`GameLive.tsx`）で、いつも全景で始める。
@@ -180,6 +190,8 @@ export type SceneEvents = {
   onFolk: (near: { icon: string } | null) => void;
   /** 主人公の足元（ワールド単位）。動いたときだけ、4Hz まで（島をながめるボタンの点） */
   onMove: (x: number, y: number) => void;
+  /** 近景で畑を押した: 押した区画の id（柵・門・かかしなら null）。決めるボタンはその区画に効く（決定の記録 0066 段4） */
+  onFarmBed?: (field: string | null) => void;
 };
 
 /** 島を歩く住人1人。`held` は持たせている料理（決定の記録 0057） */
@@ -233,6 +245,11 @@ export type Scene = {
   setFar: (out: FarOut) => void;
   /** その住人と話す（止めてこちらを向かせ、カメラを2人のまん中へ）。null で話し終わる */
   talk: (icon: string | null) => void;
+  /**
+   * 収穫した区画から、作物の絵が跳ねてメニューへ飛ぶ（決定の記録 0066 段4）。豊作なら跳ねが大きい。
+   * 口の答えが返ってから呼ぶ（G-90）。動きを減らす設定では跳ねない
+   */
+  harvestFx: (field: string, art: string, bumper: boolean) => void;
   /** ほかの人を描き直す（近い順に上限まで。`walkers.ts`）。全景では描かない */
   setWalkers: (list: WalkerIn[]) => void;
   /** 自分の姿の今（印を書くため。`walkers.ts`） */
@@ -1117,6 +1134,241 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     over.addChild(bubble);
     obstacles.push({ x: at.x, y: at.y - 4, r: 30 });
     stoves.set(st.id, { s, smoke, bubble, bubbleDish, dish: null, open: null, endsAt: null });
+  }
+
+  /* ------------------------------------------------------------ 島の畑（決定の記録 0066 段2〜7・G-105〜G-107） */
+
+  /**
+   * 区画1つ。開いた区画は木枠の畝（育ちの重ね）、次に開く1つは雪の木枠と赤いリボンの杭、残りは雪の低い畝。
+   * **絵が目録に無い見せ方は描かない**（似た別の絵で埋めない。`farmArt`）。押せる面は絵が無くても区画の広さで持つ
+   */
+  type BedV = {
+    id: string;
+    x: number;
+    y: number;
+    base: Sprite;
+    /** 育ちかけ・実りの重ね（作物ごとの絵。届くまでは作物の小さな絵） */
+    crop: Sprite;
+    /** 植えた粒・肥料の光の粒（絵にしない。線と点） */
+    dots: Graphics;
+    hit: Graphics;
+    bubble: Container;
+    bubbleCrop: Sprite;
+    look: BedLook | null;
+    job: FarmBedJob | null;
+    /** いま描いている鍵（替わったときだけ読み直す） */
+    baseKey: string | null;
+    cropKey: string | null;
+    stage: FarmStage | null;
+  };
+  const farmDef = def.farm ?? null;
+  const beds = new Map<string, BedV>();
+  /** 押せる面 → 区画の id（柵・門・かかしは null） */
+  const bedOfHit = new Map<Container, string | null>();
+  if (farmDef) {
+    const B = farmDef.box;
+    const bd = farmDef.bed;
+    for (const [id, at] of Object.entries(geo.fieldAt)) {
+      const base = slot(at.x, at.y, `farm:${id}`, "farm");
+      base.visible = false;
+      const crop = new Sprite(Texture.EMPTY);
+      crop.position.set(at.x, at.y);
+      crop.zIndex = at.y + 0.01;
+      crop.visible = false;
+      things.addChild(crop);
+      const dots = new Graphics();
+      dots.position.set(at.x, at.y);
+      dots.zIndex = at.y + 0.02;
+      things.addChild(dots);
+      /* 押せる面（区画の足元の広さ。絵が無い見せ方の区画も押せる） */
+      const hit = new Graphics();
+      hit.rect(-bd.w / 2, -bd.d - 6, bd.w, bd.d + 6).fill({ color: 0xffffff, alpha: 0.001 });
+      hit.position.set(at.x, at.y);
+      hit.zIndex = at.y - 0.01;
+      things.addChild(hit);
+      hitSprites.push({ spot: "farm", s: hit });
+      hitSprites.push({ spot: "farm", s: base });
+      bedOfHit.set(hit, id);
+      bedOfHit.set(base, id);
+      /* 実ったときの吹き出し（かまどの吹き出しと同じ形） */
+      const bubble = new Container();
+      const bg = new Graphics();
+      bg.circle(0, 0, 16).fill(0xfffdf6);
+      bg.poly([-5, 13, 5, 13, 0, 22]).fill(0xfffdf6);
+      bubble.addChild(bg);
+      const bubbleCrop = new Sprite(Texture.EMPTY);
+      bubbleCrop.anchor.set(0.5);
+      bubble.addChild(bubbleCrop);
+      bubble.position.set(at.x, at.y - bd.d - 34);
+      bubble.visible = false;
+      over.addChild(bubble);
+      beds.set(id, { id, x: at.x, y: at.y, base, crop, dots, hit, bubble, bubbleCrop, look: null, job: null, baseKey: null, cropKey: null, stage: null });
+    }
+    /* 柵・門・かかし（絵が届いた日から描く。押すと門の前へ歩く） */
+    const farmPut = (key: string, x: number, y: number, flip = false) => {
+      const a = farmArt(key);
+      if (!a) return null;
+      const sp = place(a, x, y, { label: key, kind: "farm", flip });
+      if (sp) {
+        hitSprites.push({ spot: "farm", s: sp });
+        bedOfHit.set(sp, null);
+      }
+      return sp;
+    };
+    const fence = farmArt("farm-fence-wattle");
+    const fw = fence ? (gameSize("farm-fence-wattle")?.w ?? 0) * fence.k : 0;
+    if (fence && fw > 4) {
+      /* 奥と手前の辺は横に並べ、東西の辺は縦に詰めて並べる。門（東の辺の gate の上 24 単位）は空ける */
+      const [gx, gy] = farmDef.gate;
+      for (let x = B[0] + fw / 2; x <= B[2] - fw / 2 + 0.5; x += fw) {
+        farmPut("farm-fence-wattle", x, B[1]);
+        farmPut("farm-fence-wattle", x, B[3]);
+      }
+      for (let y = B[1] + 12; y < B[3]; y += 12) {
+        farmPut("farm-fence-wattle", B[0], y, true);
+        if (!(Math.abs(gx - B[2]) < 2 && y > gy - 26 && y < gy + 2)) farmPut("farm-fence-wattle", B[2], y);
+      }
+    }
+    farmPut("farm-gate-wattle", farmDef.gate[0], farmDef.gate[1]);
+    farmPut("farm-scarecrow-snow", farmDef.scarecrow[0], farmDef.scarecrow[1]);
+    markY.set("farm", B[1] - 24);
+  }
+
+  /** 雪が滑り落ちる（区画が開いたとき。前に見たときは閉じていて、いま開いた）。動きを減らす設定では出さない */
+  const snowSlides: { g: Graphics; t: number }[] = [];
+  function snowSlide(x: number, y: number, w: number) {
+    if (reduced?.matches) return;
+    const g = new Graphics();
+    g.roundRect(-w / 2, -14, w, 12, 6).fill(0xf7fbff).stroke({ color: 0xc9d8e6, width: 1 });
+    g.position.set(x, y - 6);
+    over.addChild(g);
+    snowSlides.push({ g, t: 0 });
+  }
+  function stepSnowSlide(dt: number) {
+    for (let i = snowSlides.length - 1; i >= 0; i--) {
+      const c = snowSlides[i];
+      c.t += dt;
+      const k = Math.min(1, c.t / 0.9);
+      c.g.y += dt * 40;
+      c.g.scale.set(1 + k * 0.2, 1 - k * 0.6);
+      c.g.alpha = 1 - k;
+      if (k >= 1) {
+        c.g.destroy();
+        snowSlides.splice(i, 1);
+      }
+    }
+  }
+
+  /** 区画の見せ方と育ちから、描く鍵（届いていない絵は null か代わり。代わりは farm-plot-* と作物の絵だけ） */
+  function bedKeys(look: BedLook, job: FarmBedJob | null, stage: FarmStage | null): { base: string | null; crop: string | null; seeds: boolean } {
+    const has = (k: string) => hasGameArt(k);
+    if (look === "ridge") return { base: has("farm-ridge-snow") ? "farm-ridge-snow" : null, crop: null, seeds: false };
+    if (look === "next") return { base: has("farm-plot-snow") ? "farm-plot-snow" : null, crop: null, seeds: false };
+    if (!job || !stage) return { base: "farm-plot-empty", crop: null, seeds: false };
+    if (stage === "sown") return has("farm-plot-sown") ? { base: "farm-plot-sown", crop: null, seeds: false } : { base: "farm-plot-empty", crop: null, seeds: true };
+    if (stage === "grow") return { base: "farm-plot-sprout", crop: null, seeds: false };
+    const k = `crop-${job.art}-${stage === "ripe" ? "ripe" : "grow"}`;
+    if (has(k)) return { base: "farm-plot-empty", crop: k, seeds: false };
+    /* 育ちかけ・実りの絵が届くまでは、芽・実りの区画に作物の小さな絵を重ねる（0066 の残り） */
+    return { base: stage === "ripe" ? "farm-plot-ripe" : "farm-plot-sprout", crop: `crop-${job.art}`, seeds: false };
+  }
+  /** 区画1つを描き直す（見せ方・育ちが替わったときだけ絵を読み直す） */
+  function drawBed(b: BedV, now: number) {
+    const look = b.look ?? "ridge";
+    const stage = look === "open" && b.job ? farmStage(b.job, now) : null;
+    const keys = bedKeys(look, b.job, stage);
+    b.stage = stage;
+    if (keys.base !== b.baseKey) {
+      b.baseKey = keys.base;
+      const a = keys.base ? farmArt(keys.base) : null;
+      if (!a) b.base.visible = false;
+      else {
+        const key = keys.base;
+        void needArt(a).then((t) => {
+          if (!t || b.baseKey !== key) return;
+          b.base.texture = t;
+          fit(b.base, a);
+          b.base.visible = true;
+        });
+      }
+    }
+    if (keys.crop !== b.cropKey) {
+      b.cropKey = keys.crop;
+      const a = keys.crop ? farmArt(keys.crop) : null;
+      if (!a) b.crop.visible = false;
+      else {
+        const key: string = keys.crop!;
+        void needArt(a).then((t) => {
+          if (!t || b.cropKey !== key) return;
+          b.crop.texture = t;
+          fit(b.crop, a);
+          /* 作物の小さな絵は区画の土のまん中に（育ちかけ・実りの絵は区画と同じ大きさの地なので足元のまま） */
+          const icon = !/-(grow|ripe)$/.test(key);
+          b.crop.position.set(b.x, icon ? b.y - (farmDef?.bed.d ?? 30) * 0.35 : b.y);
+          b.crop.visible = true;
+        });
+      }
+    }
+    /* 植えた粒（絵が届くまで）と、肥料の光の粒（肥料つきかどうかだけ。豊作かどうかは実るまで見せない） */
+    b.dots.clear();
+    const d = farmDef?.bed.d ?? 30;
+    if (keys.seeds) for (let r = 0; r < 3; r++) for (let i = 0; i < 4; i++) b.dots.circle(-15 + i * 10 + (r % 2) * 4, -d * 0.25 - r * 7, 1.6).fill(0x8a6a3e);
+    if (look === "open" && b.job?.fert && stage !== "ripe")
+      for (let i = 0; i < 5; i++) b.dots.star(-18 + i * 9, -d * 0.2 - (i % 2) * 9, 4, 2.4, 1).fill({ color: 0xfff2a8, alpha: 0.9 });
+    /* 実ったら吹き出しに作物の絵 */
+    b.bubble.visible = false;
+    if (stage === "ripe" && b.job) {
+      const a = farmArt(`crop-${b.job.art}`);
+      if (a) {
+        const art = b.job.art;
+        void needArt(a).then((t) => {
+          if (!t || b.job?.art !== art || b.stage !== "ripe") return;
+          b.bubbleCrop.texture = t;
+          b.bubbleCrop.scale.set(24 / Math.max(t.width, t.height));
+          b.bubble.visible = !poster;
+        });
+      }
+    }
+  }
+  /** 収穫した作物が跳ねてメニューへ飛ぶ（段4）。豊作なら跳ねが大きい */
+  const flies: { s: Sprite; t: number; x0: number; y0: number; hop: number }[] = [];
+  function harvestFx(field: string, art: string, bumper: boolean) {
+    const b = beds.get(field);
+    const a = farmArt(`crop-${art}`);
+    if (!b || !a || reduced?.matches) return;
+    void needArt(a).then((t) => {
+      if (!t) return;
+      const sp = new Sprite(t);
+      fit(sp, a);
+      sp.position.set(b.x, b.y - 10);
+      over.addChild(sp);
+      flies.push({ s: sp, t: 0, x0: b.x, y0: b.y - 10, hop: bumper ? 70 : 36 });
+    });
+  }
+  function stepFlies(dt: number) {
+    if (!flies.length) return;
+    /* 行き先はメニューの時計（画面の右上）。無ければ画面の右上の角 */
+    const watch = hudEls().find((e) => e.classList.contains("gm-watch"));
+    const r = watch?.getBoundingClientRect();
+    const hr = host.getBoundingClientRect();
+    const to = r ? toWorld(r.left - hr.left + r.width / 2, r.top - hr.top + r.height / 2) : toWorld(vw() - 30, 30);
+    for (let i = flies.length - 1; i >= 0; i--) {
+      const f = flies[i];
+      f.t += dt;
+      if (f.t < 0.45) {
+        const p = f.t / 0.45;
+        f.s.position.set(f.x0, f.y0 - Math.sin(p * Math.PI) * f.hop);
+      } else {
+        const p = Math.min(1, (f.t - 0.45) / 0.55);
+        const e = p * p;
+        f.s.position.set(f.x0 + (to.x - f.x0) * e, f.y0 + (to.y - f.y0) * e);
+        f.s.alpha = 1 - p * 0.6;
+        if (p >= 1) {
+          f.s.destroy();
+          flies.splice(i, 1);
+        }
+      }
+    }
   }
 
   /* 冒険の入口（おつかいの小鳥）。行き先の札の立った道しるべと、門の札で「ここから出かける」を見せる */
@@ -2138,6 +2390,18 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         });
       }
     }
+    /* 島の畑: 区画の見せ方（島で共有）と、自分の区画の育ち。前に見たとき閉じていた区画が開いたら、雪が滑り落ちる */
+    if (v.farm && beds.size) {
+      const looks = bedLooks(v.farm.open);
+      const sn = serverNow();
+      for (const b of beds.values()) {
+        const look = looks[b.id] ?? "ridge";
+        if (b.look !== null && b.look !== "open" && look === "open" && !poster) snowSlide(b.x, b.y, farmDef?.bed.w ?? FARM_BED_W);
+        b.look = look;
+        b.job = look === "open" ? (v.farm.jobs[b.id] ?? null) : null;
+        drawBed(b, sn);
+      }
+    }
     let gridDirty = false;
     for (const [id, pl] of plots) {
       const b = !!v.built[id];
@@ -2319,6 +2583,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (id === "kitchen") return { x: def.kitchen.x, y: def.kitchen.y, h: 0 };
     if (id === "market") return { x: M.x, y: M.y, h: 0 };
     if (id === "errand") return { x: E.x, y: E.y, h: 0 };
+    if (id === "farm") return farmDef ? { x: (farmDef.box[0] + farmDef.box[2]) / 2, y: farmDef.box[3], h: 0 } : null;
     if (id === "square") return cp ? { x: cp.x, y: cp.y, h: cp.h } : { x: SQUARE.x, y: SQUARE.y, h: 0 };
     return null;
   }
@@ -2462,9 +2727,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
 
   /** 押した点のいちばん手前の物（足元の線が下のもの）。住人も入れるかは近景だけ */
+  /** 最後に当たった物（畑のどの区画を押したかを見る） */
+  let hitObj: Container | null = null;
   function topHit(sx: number, sy: number, withFolk: boolean): string | null {
     let hit: string | null = null;
     let best = -Infinity;
+    hitObj = null;
     const test = (spot: string, s: Container) => {
       if (!s.visible || !s.parent) return;
       const b = s.getBounds();
@@ -2472,6 +2740,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       if (sx >= b.x + padX && sx <= b.x + b.width - padX && sy >= b.y && sy <= b.y + b.height && s.zIndex > best) {
         best = s.zIndex;
         hit = spot;
+        hitObj = s;
       }
     };
     for (const h of hitSprites) test(h.spot, h.s);
@@ -2495,6 +2764,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (((x - k.x) / k.rx) ** 2 + ((y - k.y) / k.ry) ** 2 < 1) return ev.onFarPick("kitchen");
     if (Math.abs(x - M.x) < M.len / 2 && Math.abs(y - M.y) < Math.max(M.w, 60)) return ev.onFarPick("market");
     for (const p of geo.sites) if (Math.abs(x - p.x) < p.w / 2 && y > p.y - p.d && y < p.y + 10) return ev.onFarPick(`plot:${p.id}`);
+    /* 島の畑は柵の外形で受ける（全景の区画1つは約 20px。決定の記録 0066 段6） */
+    if (farmDef && geo.farmDist(x, y) < 8) return ev.onFarPick("farm");
     if (Math.hypot(x - E.x, y - E.y) < 70) return ev.onFarPick("errand");
     if (((x - SQUARE.x) / SQUARE.rx) ** 2 + ((y - SQUARE.y) / SQUARE.ry) ** 2 < 1) ev.onFarPick("square");
   }
@@ -2516,8 +2787,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         goTo(f.x + ((me.x - f.x) / d) * TALK_GAP, f.y + ((me.y - f.y) / d) * TALK_GAP);
         me.arrive = hit;
       }
-    } else if (hit) walkTo(hit, true);
-    else {
+    } else if (hit) {
+      /* 畑は押した区画を覚えておく（決めるボタンはその区画に効く。柵・門・かかしは区画なし） */
+      if (hit === "farm") ev.onFarmBed?.(hitObj ? (bedOfHit.get(hitObj) ?? null) : null);
+      walkTo(hit, true);
+    } else {
       const p = toWorld(sx, sy);
       goTo(p.x, p.y);
       me.arrive = null;
@@ -3046,8 +3320,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     for (const s of spots) {
       /* まだ島に置かれていない予定地は数えない（雪原の前で決めるボタンが出ていた。第3周・デザインの高） */
       if (s.id.startsWith("plot:") && plots.get(s.id.slice(5))?.built == null) continue;
+      /* 畑は柵の外形から測る（柵の西の端の区画は門の前から 217 離れている。決定の記録 0066 段3） */
       const reach = s.kind === "kitchen" ? REACH_KITCHEN : REACH;
-      const q = Math.hypot(me.x - s.x, (me.y - s.y) * 1.4) / reach;
+      const q = s.kind === "farm" ? geo.farmDist(me.x, me.y) / REACH_FARM : Math.hypot(me.x - s.x, (me.y - s.y) * 1.4) / reach;
       if (q < ratio) {
         ratio = q;
         spot = s.id;
@@ -3106,7 +3381,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       } else {
         const s = spotOf(id);
         const reach = s?.kind === "kitchen" ? REACH_KITCHEN : REACH;
-        if (s && Math.hypot(me.x - s.x, (me.y - s.y) * 1.4) < reach + 30) ev.onArrive(id);
+        if (s?.kind === "farm" ? geo.farmDist(me.x, me.y) < REACH_FARM + 30 : s && Math.hypot(me.x - s.x, (me.y - s.y) * 1.4) < reach + 30) ev.onArrive(id);
       }
     }
 
@@ -3344,6 +3619,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       stepBuild(dt, t);
       stepRide(dt);
       stepCloth(dt);
+      stepSnowSlide(dt);
+      stepFlies(dt);
       stepSeeThrough(dt);
       tellMove(now);
       /* 押しっぱなしの向きは、島が画面の外へ出たら捨てる（ホイールで送った・キーの押し上げを画面の外で離した） */
@@ -3391,6 +3668,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         st.bubble.visible = done && st.bubbleDish.texture !== Texture.EMPTY;
         st.smoke.visible = busy && !done;
       }
+      /* 畑の育ちは時刻で進む（口は書かない。G-91）。段が替わった区画だけ描き直す */
+      for (const b of beds.values()) if (b.look === "open" && b.job && farmStage(b.job, sn) !== b.stage) drawBed(b, sn);
       const cur = view.errand;
       const back = !!cur && cur.endsAt <= sn;
       /* 出かけた・帰ってきたの変わり目で、乗り物を動かす（はじめに見たときは動かさない） */
@@ -3407,6 +3686,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       if (birdBack) birdBack.visible = back && !riding;
       birdBubble.visible = back && !riding;
     }
+    for (const b of beds.values()) if (b.bubble.visible) b.bubble.pivot.y = Math.sin(t * 3 + b.x * 0.05) * 3;
     for (const st of stoves.values()) {
       if (st.bubble.visible) st.bubble.pivot.y = Math.sin(t * 3) * 3;
       if (st.smoke.visible) {
@@ -3605,6 +3885,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       far = out;
     },
     talk,
+    harvestFx,
     where: () => ({ x: me.x, y: me.y, mode, s: lastS, look: lookSrc }),
     setWalkers,
     pose: () => ({ x: me.x, y: me.y, dir: me.dir, left: me.left, walking: me.walking, mode: tr ? (tr.target as Mode) : mode }),

@@ -24,7 +24,7 @@
  * 置き場が `layout.json` と合っているか・歩いて着くかは `tools/sprites/gamedef.mjs` が表で確かめる。
  */
 
-import { PLOTS, STOVES } from "@/content/game";
+import { FIELDS, PLOTS, STOVES } from "@/content/game";
 import { hasPlotArt } from "./art";
 import { AYATO_H_PX, AYATO_W } from "@/lib/ayatoArt";
 import type { SpotId } from "@/components/island/layout";
@@ -122,9 +122,14 @@ export function sNear(W: number, H: number): number {
 export const REACH = 112;
 /** かまどの広場は広いので、広場の中ならどこでも */
 export const REACH_KITCHEN = 230;
+/**
+ * 畑は点ではなく柵の外形から測る（決定の記録 0066 段3）。外形から 60 単位の内で決めるボタンを出す。
+ * 柵の西の端の区画は門の前から 217 離れていて、点からの `REACH` では柵の南を歩く人に札が出ない
+ */
+export const REACH_FARM = 60;
 
 /** 遊び場（押せば札が開くもの）の種類。着せ替えの家は decisions2 1-7（板をつなぐのは包み D） */
-export type SpotKind = "town" | "market" | "recipe" | "kitchen" | "errand" | "plot" | "wardrobe" | "petshop" | "store";
+export type SpotKind = "town" | "market" | "recipe" | "kitchen" | "errand" | "plot" | "wardrobe" | "petshop" | "store" | "farm";
 
 export type Spot = {
   /** 遊び場の鍵。街は `town:<SpotId>`、予定地は `plot:<id>` */
@@ -188,6 +193,12 @@ function segDist(x: number, y: number, ax: number, ay: number, bx: number, by: n
   const dy = by - ay;
   const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
   return Math.hypot(x - (ax + dx * t), y - (ay + dy * t));
+}
+/** 点から矩形 [左, 上, 右, 下] への距離（中なら 0）。縦は `sy` 倍して測る（近景の近さは縦を 1.4 倍に見る） */
+export function rectDist(x: number, y: number, r: Rect, sy = 1): number {
+  const dx = Math.max(r[0] - x, 0, x - r[2]);
+  const dy = Math.max(r[1] - y, 0, y - r[3]);
+  return Math.hypot(dx, dy * sy);
 }
 /** 点から折れ線への距離 */
 export function polyDist(x: number, y: number, pts: readonly XY[]): number {
@@ -369,6 +380,8 @@ export function makeGeo(def: IslandDef) {
       ...(s.bridge ? { plot: s.id } : {}),
     })),
     ...(kitchen.colonnade ?? []).map((c) => ({ id: c.id, r: c.foot })),
+    /* 畑の柵の中は歩けない（家の足元と同じ。区画を押すと門の前まで歩く。決定の記録 0066 段2） */
+    ...(def.farm ? [{ id: "farm", r: def.farm.box }] : []),
   ];
   const inFoot = (x: number, y: number) =>
     feet.some((f) => x > f.r[0] && x < f.r[2] && y > f.r[1] && y < f.r[3] && !(f.plot && open[f.plot]));
@@ -406,6 +419,20 @@ export function makeGeo(def: IslandDef) {
     ring.sort((a, b) => Math.hypot(a.x - kitchenGate.x, a.y - kitchenGate.y) - Math.hypot(b.x - kitchenGate.x, b.y - kitchenGate.y));
     return Object.fromEntries(STOVES.map((s, i) => [s.id, ring[i]]));
   })();
+  /**
+   * 畑の区画の置き場（`FIELDS` の id → 足元のまん中の x と前のふちの y）。**門の前に近い区画から開く**
+   * （かまどの輪の `stoveAt` と同じ決まり。決定の記録 0066 表2）。同じ近さなら定義の順（並べ替えは安定）
+   */
+  const fieldAt: Record<string, Pt> = (() => {
+    const f = def.farm;
+    if (!f) return {};
+    const [sx, sy] = f.stand;
+    const beds = f.beds.map(([x, y]) => ({ x, y }));
+    beds.sort((a, b) => Math.hypot(a.x - sx, a.y - sy) - Math.hypot(b.x - sx, b.y - sy));
+    return Object.fromEntries(FIELDS.slice(0, beds.length).map((u, i) => [u.id, beds[i]]));
+  })();
+  /** 畑の柵の外形からの近さ（近景の近さと同じく縦を 1.4 倍。柵の中は 0）。無い島は無限 */
+  const farmDist = (x: number, y: number) => (def.farm ? rectDist(x, y, def.farm.box, 1.4) : Infinity);
   /** 予定地の足元（前のまん中）。描き手がこの点に「建つ前」「建った」の絵を置く */
   const plotAt: Record<string, Pt> = Object.fromEntries(sites.map((s) => [s.id, { x: s.x, y: s.y }]));
   /** @deprecated 予定地の格子の余り。0053 では空き地を割り当てるまで描かないので、いつも空。統合の最後に消す */
@@ -429,6 +456,8 @@ export function makeGeo(def: IslandDef) {
     ...(def.petShop ? [{ id: "petshop", kind: "petshop" as const, x: def.petShop.stand[0], y: def.petShop.stand[1] }] : []),
     /* 売店（市場の買い取り台。`keepers.ts`） */
     ...(def.store ? [{ id: "store", kind: "store" as const, x: def.store.stand[0], y: def.store.stand[1] }] : []),
+    /* 島の畑（立つ所は門の前。近さは柵の外形から測る `farmDist`。決定の記録 0066 段4） */
+    ...(def.farm ? [{ id: "farm", kind: "farm" as const, x: def.farm.stand[0], y: def.farm.stand[1] }] : []),
   ];
   const spotById = (id: string) => spots.find((s) => s.id === id);
 
@@ -505,6 +534,8 @@ export function makeGeo(def: IslandDef) {
     walkable,
     kitchenGate,
     stoveAt,
+    fieldAt,
+    farmDist,
     sites,
     plotAt,
     spareLots,

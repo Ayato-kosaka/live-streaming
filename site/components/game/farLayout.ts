@@ -650,6 +650,14 @@ export function farIn(def: IslandDef): FarIn {
    * 第3周・要望の高）。札の id は遊び場の id（`store`）のまま
    */
   if (def.store) others.push({ id: "store", kind: "play", label: PLACE_LABEL.store, art: houseArt(def.store) });
+  /*
+   * 島の畑（決定の記録 0066 段6）。畑は絵で見せ、名前の札は案内の行き先になったときだけ（遊びの場所の札の決まりのまま）。
+   * 看板の6つ（G-82）には入れない。絵の矩形は柵の外形（かかしの背 40 のぶん上へ）
+   */
+  if (def.farm) {
+    const b = def.farm.box;
+    others.push({ id: "farm", kind: "play", label: PLACE_LABEL.farm, art: [b[0], b[1] - 40, b[2], b[3]] });
+  }
   for (const p of def.plotSites) others.push({ id: `plot:${p.id}`, kind: "plot", art: [p.x - p.w / 2, p.y - p.h, p.x + p.w / 2, p.y] });
   for (const r of def.reservedSites) others.push({ id: `reserved:${r.id}`, kind: "plot", art: [r.x - r.w / 2, r.y - r.hMax, r.x + r.w / 2, r.y] });
   for (const b of def.bridges) {

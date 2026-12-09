@@ -239,6 +239,9 @@ for (const [key, k, h, w, b] of WINTER) {
   ART[key] = hasGameArt(key) ? game(key, k) : borrow(b, h, w);
 }
 
+/** 表の背と幅（ワールド単位。表に無い鍵は null）。飾りの背を見る道具（`tools/sprites/gamedef.mjs` の畑の南の帯）が読む */
+export const artSize = (key: string): { h: number; w: number } | null => WINTER_SIZE.get(key) ?? null;
+
 /**
  * **意味の違う絵で代えている小物は、絵が届くまで島に置かない**（レビュー第2周・デザインの高「近景の借り物の低ポリの小物」）。
  * 雪だるま→花箱・ホットワインの樽→花箱・焼き栗の車→ベンチ・パプリカの干し台→茶色の箱・キリムの竿→柵・巣箱→樽、
@@ -334,6 +337,33 @@ export const materialArt = (id: MaterialId) => `/game/material/${id}.webp`;
 export const farmPlotArt = (state: "empty" | "sprout" | "ripe") => `/game/farm/plot-${state}.webp`;
 /** 作物の絵（絵の鍵 `crop-<art>`。届くまでは素材の絵と同じもの） */
 export const cropArt = (id: MaterialId) => materialArt(id);
+
+/** 島の畑の区画の幅（ワールド単位。決定の記録 0066 段2）。区画の絵と、区画に重ねる育ちかけ・実りの絵はこの幅に合わせる */
+export const FARM_BED_W = 48;
+/** 島の畑の小物の背（ワールド単位）。柵の1区切り・門・かかし（決定の記録 0066 表3） */
+const FARM_H: Record<string, number> = { "farm-fence-wattle": 22, "farm-gate-wattle": 30, "farm-scarecrow-snow": 40 };
+/** 区画に重ねて使う作物の小さな絵の幅（育ちかけ・実りの絵が届くまでの代わり。0066 の残り） */
+export const FARM_ICON_W = 18;
+/**
+ * 島の畑の絵（決定の記録 0066 表3）。**鍵が目録に無ければ null**（似た別の絵で埋めない。G-79）。絵が届いた日から、
+ * 定義を直さずにそのまま描かれる。縮尺: 小物は背、区画の仲間（`farm-plot-*`・`farm-ridge-snow`）は幅を区画にそろえ、
+ * 育ちかけ・実り（`crop-<art>-grow`・`crop-<art>-ripe`）は `farm-plot-empty` と同じ大きさの透明な地なので、その縮尺で重ねる。
+ * 作物の絵（`crop-<art>`）は小さな絵の幅
+ */
+export function farmArt(key: string): Art | null {
+  const e = GAME[key];
+  if (!e?.src) return null;
+  const h = FARM_H[key];
+  const plotW = GAME["farm-plot-empty"]?.w ?? e.w;
+  const k = h
+    ? h / (e.h * e.anchor[1])
+    : /-(grow|ripe)$/.test(key)
+      ? FARM_BED_W / plotW
+      : key.startsWith("crop-")
+        ? FARM_ICON_W / e.w
+        : FARM_BED_W / e.w;
+  return game(key, k);
+}
 /** コイン・ジュエル・小鳥の絵（板の中） */
 export const UI_ART = {
   coin: "/game/ui/coin.webp",

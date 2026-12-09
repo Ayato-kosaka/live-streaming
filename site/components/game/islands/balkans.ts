@@ -312,23 +312,23 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
   ["north-mountain", "rock-snow-b", 1803, 329, 0],
   ["north-mountain", "rock-snow-a", 1682, 253, 1],
   ["north-mountain", "rock-snow-b", 1261, 248, 1],
-  ["fortress-knoll", "tree-fir-snow", 659, 508, 0],
   ["fortress-knoll", "tree-fir-snow", 564, 699, 1],
   ["fortress-knoll", "tree-fir-snow", 546, 575, 1],
   ["fortress-knoll", "tree-fir-snow", 528, 660, 1],
   ["fortress-knoll", "tree-fir-snow", 617, 687, 0],
   ["fortress-knoll", "tree-fir-snow", 639, 717, 1],
-  ["fortress-knoll", "tree-fir-snow", 748, 506, 0],
-  ["fortress-knoll", "rock-snow-a", 543, 632, 0],
-  ["fortress-knoll", "rock-snow-b", 535, 600, 1],
-  ["fortress-knoll", "rock-snow-a", 824, 570, 0],
-  ["fortress-knoll", "rock-snow-b", 558, 541, 1],
+  ["fortress-knoll", "tree-fir-snow", 543, 632, 0],
+  ["fortress-knoll", "tree-fir-snow", 824, 570, 0],
   ["fortress-knoll", "rock-snow-a", 823, 632, 1],
   ["fortress-knoll", "rock-snow-b", 609, 507, 1],
   ["fortress-knoll", "rock-snow-a", 835, 603, 1],
-  ["fortress-knoll", "rock-snow-b", 706, 499, 0],
+  ["fortress-knoll", "rock-snow-b", 760, 516, 0],
+  ["fortress-knoll", "rock-snow-a", 516, 602, 0],
+  ["fortress-knoll", "rock-snow-b", 862, 624, 1],
   ["fortress-knoll", "rock-snow-a", 874, 596, 1],
-  ["fortress-knoll", "rock-snow-b", 511, 623, 0],
+  ["fortress-knoll", "rock-snow-b", 556, 608, 1],
+  ["fortress-knoll", "rock-snow-a", 555, 543, 1],
+  ["fortress-knoll", "rock-snow-b", 704, 512, 0],
   ["east-hill-meadow", "tree-birch-snow", 2080, 740, 1],
   ["east-hill-meadow", "tree-birch-snow", 2070, 772, 0],
   ["east-hill-meadow", "tree-birch-snow", 2036, 756, 1],
@@ -709,6 +709,19 @@ export const BALKANS: IslandDef = {
   wardrobe: WARDROBE,
   petShop: PET_SHOP,
   store: STORE,
+  /*
+   * 島の畑（決定の記録 0066 表1・表2）。砦の丘の北の岬、滝つぼの西の空き地 R06 の西どなり。7区画の菜園が入る空きは
+   * 島でここ1か所だけ。区画は幅 48・奥行き 30 の木枠の畝を2列（奥に4つ・手前に3つ）、手前の右の1升はかかし。
+   * 門は柵の東の辺で、門の前から市場まで歩いて 1.7 秒。どの区画が `field-N` かは `layout.ts` の `fieldAt` が門の前に近い順に決める
+   */
+  farm: {
+    box: [620, 398, 846, 492],
+    beds: [[812, 438], [758, 484], [758, 438], [704, 484], [704, 438], [650, 484], [650, 438]],
+    bed: { w: 48, d: 30 },
+    gate: [846, 476],
+    stand: [862, 486],
+    scarecrow: [812, 484],
+  },
   residentsWander: [
     { area: "town-square", x: 1430, y: 960, rx: 175, ry: 90, max: 4 },
     { area: "market-lane", x: 790, y: 880, rx: 120, ry: 30, max: 2 },
@@ -753,6 +766,8 @@ export const BALKANS: IslandDef = {
     path("fortress-south", "packed-snow", 40, [[700, 866], [700, 790], [690, 700]]),
     path("fortress-east", "packed-snow", 38, [[1013, 538], [940, 590], [880, 650], [800, 708], [690, 700]]),
     path("falls-path", "packed-snow", 34, [[968, 620], [930, 540], [915, 505]]),
+    /* 滝つぼの西の小道から畑の門の前へ（決定の記録 0066。layout.json の後に足した道） */
+    path("farm-lane", "packed-snow", 34, [[930, 540], [880, 512], [862, 492]]),
   ],
   /* 売店の戸口から傘の通りへ出る石畳の口（塗るだけ。歩く網には入れない） */
   aprons: [path("store-mouth", "cobble-grey", 46, [[812, 764], [812, 830]])],
