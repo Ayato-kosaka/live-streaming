@@ -122,8 +122,9 @@
     line-clamp: 2;
     overflow: hidden;
   }
-  /* 「…」で切らない（「かまどの広場で、ほったらかしパンを…」で何をすればよいか読めなかった。r4）。
-     案内の字は3行で収まる。断られた理由（いちばん長いもので35字）は4行まで */
+  /* 「…」で切らない（「かまどの広場で、ほったらかしパンを…」で何をすればよいか読めなかった。r4・r5）。
+     案内の字は2行、知らせは3行に収まるように書き、selftest/tutorial_words_selftest.mjs が 390 幅に描いて行数で見る。
+     切る行（3行・4行）は、書体が届く前の端末の書体で1行ふえても切れないための余り */
   .play-band p { -webkit-line-clamp: 3; line-clamp: 3; word-break: auto-phrase; }
   .play-band.is-say p { -webkit-line-clamp: 4; line-clamp: 4; }
   .play-band-go { flex-basis: 100%; }
@@ -945,6 +946,8 @@ button.g-cell.is-on { border-color: var(--frame); background: #fff1c9; opacity: 
 .g-wear-none { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; margin: 0; text-align: center; }
 .g-link { border: 0; background: none; padding: 0; font: inherit; font-weight: 800; color: #b5651d; text-decoration: underline; cursor: pointer; }
 .g-chip.is-pic { position: relative; }
+/* チップの下の名前（絵だけでは何の料理か分からない。レビュー r5 words）。長い名前は文節で2行まで */
+.g-chip-name { max-width: 76px; margin-top: 2px; font-size: 11px; font-weight: 800; line-height: 1.2; text-align: center; word-break: auto-phrase; line-break: strict; }
 .g-chip-rare { position: absolute; right: 2px; top: -2px; font-size: 12px; color: #e0a21b; text-shadow: 0 1px 0 #fff; }
 /* ペット屋（決定の記録 0061） */
 .g-pets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -985,7 +988,11 @@ button.g-cell.is-on { border-color: var(--frame); background: #fff1c9; opacity: 
 .g-name,
 .g-cell-name,
 .g-page .g-name,
-.g-book-open-name { word-break: auto-phrase; }
+.g-book-open-name { word-break: auto-phrase; line-break: strict; }
+/* 行頭に「ー」「ッ」を置かない（「チキンクリームシチュ｜ー」。レビュー r5 words）。料理の名前は `dishBreaks.ts` の切れ目でも折る */
+.gp-need-name,
+.gp-need-sub,
+.g-note { line-break: strict; }
 .g-grid { column-gap: 10px; }
 /* 格子のマスは中身の長さで広がらない（「チーズオリーブフォカッチャ」がカードの点線の枠を越えた。§33.3） */
 .g-grid > li,

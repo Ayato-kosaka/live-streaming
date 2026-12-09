@@ -2,7 +2,7 @@
 
 /**
  * **きせかえ小屋**（もとの「持たせる」。decisions2 1-7）。島に建つ小屋で開くパネル。
- * **枠は2つ: いっしょに歩くペット1匹と、身に付ける品1つ**（決定の記録 0061）。品は作った料理か、
+ * **枠は2つ: 手に持つ品1つと、いっしょに歩くペット1匹**（決定の記録 0061）。品は作った料理か、
  * おつかいで持ち帰っためずらしい品。品の置き場は絵の種類で決まる（`RareItem.place`。頭にのせる品は頭の位置から始める）。
  * 自分の姿のどこに・どの大きさで持つかを決める（G-27）。見出しの右に「？」（`HELP.wear`）。
  * 「持たせる」とは言わない（使役で、誰が誰に持たせるのか分からない。日本語の手引き N1）。
@@ -20,6 +20,7 @@ import { figureOf } from "./look";
 import { Panel } from "./Help";
 import { gameSize } from "./art";
 import { Go, Pic, type Play } from "./ui";
+import { STARTER_DISH } from "./tutorial";
 import { HELP, NAMES, WHY, dishImg, dishName } from "./words";
 
 /** 見本の姿の、絵の枠の背（px） */
@@ -102,7 +103,7 @@ export default function WearSheet({ p }: { p: Play }) {
 
   return (
     <Panel title={NAMES.wear} help={HELP.wear} onClose={p.close}>
-      <p className="gp-lead">いっしょに歩く子と、身に付けるものを1つずつ選べます。</p>
+      <p className="gp-lead">手に持つものと、いっしょに歩く子を選べます。</p>
       <div className="g-wear">
         <div
           className="g-wear-stage"
@@ -147,6 +148,42 @@ export default function WearSheet({ p }: { p: Play }) {
             )}
           </div>
         </div>
+        <h3 className="g-wear-slot">手に持つもの</h3>
+        <div className="g-chips g-wear-pick">
+          {items.map((id) => (
+            <button
+              key={id}
+              className={`g-chip is-pic${w.dish === id ? " is-on" : ""}${p.step?.id === "wear" && w.dish !== id && id === STARTER_DISH ? " is-guide" : ""}`}
+              onClick={() => pickItem(id)}
+              aria-pressed={w.dish === id}
+              aria-label={itemName(id)}
+            >
+              <Pic src={itemImg(id)} size={34} />
+              {/* 絵だけでは何の料理か分からない（レビュー r5 words）。名前をチップの下に */}
+              <span className="g-chip-name" aria-hidden>{itemName(id)}</span>
+              {findRare(id) && <span className="g-chip-rare" aria-hidden>★</span>}
+            </button>
+          ))}
+          <button className={w.dish === null ? "g-chip is-on" : "g-chip"} onClick={() => pickItem(null)} aria-pressed={w.dish === null}>
+            なにも持たない
+          </button>
+        </div>
+        {w.dish && (
+          <div className="g-sliders">
+            <label>
+              <span>左右</span>
+              <input type="range" min={WEAR_RANGE.x[0]} max={WEAR_RANGE.x[1]} step={0.01} value={w.x} onChange={(e) => setW((v) => ({ ...v, x: +e.target.value }))} />
+            </label>
+            <label>
+              <span>上下</span>
+              <input type="range" min={WEAR_RANGE.y[0]} max={WEAR_RANGE.y[1]} step={0.01} value={w.y} onChange={(e) => setW((v) => ({ ...v, y: +e.target.value }))} />
+            </label>
+            <label>
+              <span>大きさ</span>
+              <input type="range" min={WEAR_RANGE.s[0]} max={WEAR_RANGE.s[1]} step={0.01} value={w.s} onChange={(e) => setW((v) => ({ ...v, s: +e.target.value }))} />
+            </label>
+          </div>
+        )}
         <h3 className="g-wear-slot">いっしょに歩く子</h3>
         {pets.length ? (
           <div className="g-chips g-wear-pick">
@@ -173,50 +210,17 @@ export default function WearSheet({ p }: { p: Play }) {
             </button>
           </p>
         )}
-        <h3 className="g-wear-slot">身に付けるもの</h3>
-        <div className="g-chips g-wear-pick">
-          {items.map((id) => (
-            <button
-              key={id}
-              className={w.dish === id ? "g-chip is-on is-pic" : "g-chip is-pic"}
-              onClick={() => pickItem(id)}
-              aria-pressed={w.dish === id}
-              aria-label={itemName(id)}
-            >
-              <Pic src={itemImg(id)} size={34} />
-              {findRare(id) && <span className="g-chip-rare" aria-hidden>★</span>}
-            </button>
-          ))}
-          <button className={w.dish === null ? "g-chip is-on" : "g-chip"} onClick={() => pickItem(null)} aria-pressed={w.dish === null}>
-            なにも持たない
-          </button>
-        </div>
-        {w.dish && (
-          <div className="g-sliders">
-            <label>
-              <span>左右</span>
-              <input type="range" min={WEAR_RANGE.x[0]} max={WEAR_RANGE.x[1]} step={0.01} value={w.x} onChange={(e) => setW((v) => ({ ...v, x: +e.target.value }))} />
-            </label>
-            <label>
-              <span>上下</span>
-              <input type="range" min={WEAR_RANGE.y[0]} max={WEAR_RANGE.y[1]} step={0.01} value={w.y} onChange={(e) => setW((v) => ({ ...v, y: +e.target.value }))} />
-            </label>
-            <label>
-              <span>大きさ</span>
-              <input type="range" min={WEAR_RANGE.s[0]} max={WEAR_RANGE.s[1]} step={0.01} value={w.s} onChange={(e) => setW((v) => ({ ...v, s: +e.target.value }))} />
-            </label>
-          </div>
-        )}
         <div className="g-confirm">
           <Go
             disabled={p.busy}
+            guide={p.step?.id === "wear"}
             onClick={async () => {
               const res = await p.act({ type: "wear", wear: w });
               if (res.ok) {
                 p.seen("wore");
+                /* 帯はスマホで2行。2つをつなげると切れるので、1つだけ言う（レビュー r5 words） */
                 const pet = w.pet ? findPet(w.pet)?.name : null;
-                const item = w.dish ? `${itemName(w.dish)}を身に付けたよ` : "手をあけたよ";
-                p.say(pet ? `${pet}といっしょ。${item}` : item);
+                p.say(w.dish ? `${itemName(w.dish)}を手に持ったよ` : pet ? `${pet}といっしょに歩くよ` : "手をあけたよ");
                 p.close();
               }
             }}

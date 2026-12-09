@@ -55,7 +55,7 @@ export default function ErrandSheet({ p }: { p: Play }) {
             <span className="g-haul-rare-tag">めずらしい品</span>
             <img src={gameSize(rare.art)?.src ?? ""} alt="" width={88} height={88} />
             <b className="g-haul-rare-name">{rare.name}</b>
-            <span className="g-haul-rare-sub">{NAMES.wear}で身に付けられるよ</span>
+            <span className="g-haul-rare-sub">{NAMES.wear}で手に持てるよ</span>
           </div>
         )}
         <ul className="g-grid">

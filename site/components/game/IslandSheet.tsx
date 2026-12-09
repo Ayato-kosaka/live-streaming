@@ -27,14 +27,15 @@ import { PLOTS, QUEST, STOVES, deliverRoom, dishKey, plotOrder, progressOf, ques
 import { hasGameArt, hasPlotArt, plotArt, plotBeforeSrc, stoveArt } from "./art";
 import RideArt from "./Ride";
 import { Panel } from "./Help";
+import { STARTER_DISH } from "./tutorial";
 import { Bar, Go, Pic, type Play } from "./ui";
-import { HELP, NAMES, TIER_MARK, dateWord, dishImg, dishName, tierName } from "./words";
+import { HELP, NAMES, TIER_MARK, dateWord, dishImg, dishName, haveWord, tierName } from "./words";
 
 /**
  * 建設クエストが受け取るもの。ログインしている人には `Play` をまるごと（とどけるボタンが出る）。
  * ログインしていない人は `me: null`（「ログインすると、料理をとどけられます」の1行が出る）
  */
-type Quest = Pick<Play, "island" | "close" | "leave"> & { me?: Play["me"] | null } & Partial<Pick<Play, "act" | "busy" | "say">>;
+type Quest = Pick<Play, "island" | "close" | "leave"> & { me?: Play["me"] | null } & Partial<Pick<Play, "act" | "busy" | "say" | "step">>;
 
 /** とどける数の刻み（市場の個数と同じ考え。自由な数を打たせない） */
 const DELIVER_LOTS = [1, 3, 5, 10];
@@ -74,7 +75,10 @@ function StoveStrip({ island }: { island: IslandState | null }) {
     return (
       <div className="gp-strip is-all">
         <Pic src={stoveArt(STOVES[STOVES.length - 1].id, true).src} size={40} />
-        <p>かまどは、ぜんぶ使えるようになりました</p>
+        <div className="gp-strip-main">
+          <span className="gp-strip-tag">{NAMES.kitchen}</span>
+          <p>かまどは、ぜんぶ使えるようになりました</p>
+        </div>
       </div>
     );
   }
@@ -84,6 +88,8 @@ function StoveStrip({ island }: { island: IslandState | null }) {
     <div className="gp-strip">
       <Pic src={stoveArt(next.id, false).src} size={40} />
       <div className="gp-strip-main">
+        {/* 建物図鑑の頭で読むと「建物を建てるには○皿作る」に読める。どの施設の話かを札で言う（§33.5。レビュー r5 words） */}
+        <span className="gp-strip-tag">{NAMES.kitchen}</span>
         <p>
           みんなで あと<b>{left.toLocaleString("ja-JP")}</b>皿作ると、かまど「{next.name}」が使えるようになります
         </p>
@@ -136,7 +142,8 @@ function NeedRow({
             {unit}
           </span>
           <Bar have={now} need={goal} />
-          {!done && also.length > 0 && <span className="gp-need-sub">{also.join("・")}でも進みます</span>}
+          {/* どこへ行けば進むかの手がかり（冒険の行に無かった。レビュー r5 words） */}
+          {!done && <span className="gp-need-sub">{also.length > 0 ? `${NAMES.errand}の${[tierName(n.tier), ...also].join("・")}で進みます` : `${NAMES.errand}で進みます`}</span>}
         </div>
         {done && <Done />}
       </li>
@@ -163,7 +170,8 @@ function NeedRow({
         {canGive && (
           <span className="gp-need-sub">
             {/* 390 で語の途中で2行に割れた（r4）ので、1行に収まる短さに */}
-            {have > 0 ? `持っている数 ${have}` : learned ? "手持ち 0・かまどで作れます" : "手持ち 0・市場で買えます"}
+            {/* 本筋の道（レシピ屋でおぼえて、かまどで作る）を先に。市場は2番目（レビュー r5 words・決定 4-3・5-3） */}
+            {have > 0 ? haveWord(have, true) : learned ? "かまどで作れます" : "レシピ屋でおぼえると作れます"}
           </span>
         )}
       </div>
@@ -171,7 +179,8 @@ function NeedRow({
         <Done />
       ) : (
         canGive && (
-          <Go tone="sub" small disabled={p.busy || most <= 0} onClick={() => setPick((v) => (v === null ? most : null))}>
+          /* 案内の「工事中の建物に、パンをとどけよう」は料理の名前を帯に入れない。ここで光らせる（レビュー r5 words） */
+          <Go tone="sub" small disabled={p.busy || most <= 0} guide={p.step?.id === "deliver" && n.slug === STARTER_DISH && pick === null} onClick={() => setPick((v) => (v === null ? most : null))}>
             {pick === null ? "とどける" : "やめる"}
           </Go>
         )
@@ -312,6 +321,8 @@ function PlanQuest({ p, pl }: { p: Quest; pl: Plot }) {
         </div>
       </div>
       <h3 className="gp-h3">建設クエスト</h3>
+      {/* 数が自分の数か島ぜんぶの数かを言う（レビュー r5 words） */}
+      <p className="g-note">島のみんなで集めています</p>
       {p.me === null && <p className="g-note">ログインすると、料理をとどけられます。</p>}
       <ul className="gp-needs">
         {pl.needs.map((n, i) => (
@@ -341,7 +352,8 @@ function YetNote({ pl }: { pl: Plot }) {
           <b className="gp-quest-name">{pl.name}</b>
         </div>
       </div>
-      <p className="g-note gp-bp-yet">まだ工事は始まっていません。街歩きの配信のあと、ひとつずつ工事が始まります。</p>
+      {/* いつ始まるかは約束しない（置く速さは島の人数と待ちで変わる。決定 5-4・§33.2。レビュー r5 words） */}
+      <p className="g-note gp-bp-yet">工事が始まるのを待っています。</p>
     </div>
   );
 }

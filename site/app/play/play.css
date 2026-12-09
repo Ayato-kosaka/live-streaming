@@ -172,8 +172,7 @@
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
-.pl-dish-from,
-.pl-plot-from {
+.pl-dish-from {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -242,6 +241,9 @@
   font-weight: 900;
   line-height: 1.5;
   letter-spacing: var(--ls-body);
+  /* 文節で折り、行頭に「ー」を置かない（「クリスマスマ｜ーケット」。レビュー r5 words） */
+  word-break: auto-phrase;
+  line-break: strict;
 }
 .pl-plot-seen {
   display: inline-flex;

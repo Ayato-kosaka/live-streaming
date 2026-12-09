@@ -429,7 +429,7 @@ export default function GameRules() {
       <Table
         no="3"
         title="料理とレシピ"
-        claim={`料理のめやすは材料のめやすから決まる。市場で材料をいちばん安く買って作り、住人の注文に納めると ${pct(MARKET_MARGIN[0], 0)}〜${pct(MARKET_MARGIN[1], 0)} の儲け。`}
+        claim={`料理のめやすは材料のめやすから決まる。市場で材料をいちばん安く買って作り、住人の注文にとどけると ${pct(MARKET_MARGIN[0], 0)}〜${pct(MARKET_MARGIN[1], 0)} の儲け。`}
         from="GAME_RECIPES・recipeOrder()・inputValue()・dishValue()・orderPrice()・cheapestInputs()・marketMargin()・recipePrice()・recipeGate()・questDishes()"
       >
         <table className="gr-t gr-t3">
@@ -439,7 +439,7 @@ export default function GameRules() {
               <th scope="col" className="gr-l">料理</th>
               <th scope="col" className="gr-l">材料</th>
               <th scope="col">調理時間</th>
-              <th scope="col">材料のめやす</th>
+              {/* 材料のめやすは料理のめやすの下に小さく（欄を1つ減らし、1280 で横に送らずに収める。レビュー carry admin） */}
               <th scope="col">料理のめやす</th>
               <th scope="col">注文のお礼</th>
               <th scope="col">市場で買って作る儲け</th>
@@ -466,8 +466,10 @@ export default function GameRules() {
                     <Inputs slug={slug} />
                   </td>
                   <td>{minutes(r.minutes)}</td>
-                  <td>{num(inputValue(slug))}</td>
-                  <td>{num(dishValue(slug))}</td>
+                  <td>
+                    {num(dishValue(slug))}
+                    <small>（材料 {num(inputValue(slug))}）</small>
+                  </td>
                   <td>{num(orderPrice(slug))}</td>
                   <td className={ok ? undefined : "gr-bad"}>
                     {pct(m)}
@@ -478,7 +480,7 @@ export default function GameRules() {
                     {r.starter
                       ? "はじめから持っている"
                       : quest.has(slug)
-                        ? "建設クエストの料理なので、条件なしで並ぶ"
+                        ? "なし（建設クエストの料理）"
                         : gate
                           ? `${dishName(gate)}を★${RECIPE_STARS_TO_UNLOCK}（${MASTERY_STEPS[RECIPE_STARS_TO_UNLOCK - 1]}回）まで作る`
                           : "条件なし"}
@@ -673,7 +675,7 @@ export default function GameRules() {
       <Table
         no="8"
         title="市場"
-        claim={`ほかの人が売りに出したものを買い、自分のものを売りに出せる。料理は住人の注文の板（1日${ORDERS.board}枚）に納めると、お礼のコインが入る（1人1日${ORDERS.perDay}枚まで）。`}
+        claim={`ほかの人が売りに出したものを買い、自分のものを売りに出せる。料理は住人の注文の板（1日${ORDERS.board}枚）にとどけると、お礼のコインが入る（1人1日${ORDERS.perDay}枚まで）。`}
         from="MARKET・ORDERS・MARKET_MARGIN・marketFee()・priceSteps()"
       >
         <KV
@@ -686,7 +688,7 @@ export default function GameRules() {
             ["1回に出せる個数の上限", `${MARKET.maxQty}個`, "MARKET.maxQty"],
             ["売れずに戻るまで", `${MARKET.hours}時間`, "MARKET.hours"],
             ["1回に買える個数", `${MARKET.maxBuy}個`, "MARKET.maxBuy"],
-            ["注文の板", `1日${ORDERS.board}枚・1人1日${ORDERS.perDay}枚まで納められる（日本時間の朝4時で変わる）`, "ORDERS.board・ORDERS.perDay"],
+            ["注文の板", `1日${ORDERS.board}枚・1人1日${ORDERS.perDay}枚までとどけられる（日本時間の朝4時で変わる）`, "ORDERS.board・ORDERS.perDay"],
             ["買って作って売る儲けの幅", `${pct(MARKET_MARGIN[0], 0)}〜${pct(MARKET_MARGIN[1], 0)}`, "MARKET_MARGIN"],
           ]}
         />

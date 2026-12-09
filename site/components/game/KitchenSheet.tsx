@@ -15,10 +15,12 @@ import { materialArt, stoveArt } from "./art";
 import { Panel } from "./Help";
 import Skip from "./Skip";
 import { Bar, Go, Pic, Stars, useClock, type Play } from "./ui";
-import { HELP, NAMES, dishImg, dishLocal, dishName, leftWord, materialName, minutesWord } from "./words";
+import { STARTER_DISH } from "./tutorial";
+import { HELP, NAMES, dishImg, dishLocal, dishName, haveWord, leftWord, materialName, minutesWord } from "./words";
 
 /** 料理1品に要るものと、いま持っている数 */
-export function Needs({ p, slug }: { p: Play; slug: string }) {
+/** `plain` … 足りない材料を赤にしない（レシピ屋。材料が無くてもレシピは買えるので、赤は買う条件に読める。レビュー r5 words） */
+export function Needs({ p, slug, plain }: { p: Play; slug: string; plain?: boolean }) {
   const r = findRecipe(slug);
   if (!r) return null;
   const rows: { key: string; img: string; name: string; need: number }[] = [
@@ -35,11 +37,11 @@ export function Needs({ p, slug }: { p: Play; slug: string }) {
       {rows.map((x) => {
         const have = p.me.bag[x.key] ?? 0;
         return (
-          <span key={x.key} className={have >= x.need ? "g-need" : "g-need is-short"}>
+          <span key={x.key} className={plain || have >= x.need ? "g-need" : "g-need is-short"}>
             <Pic src={x.img} size={28} />
             {/* 「小麦 2こ使う（持っている 4）」の1行（「小麦 4／2」を 11px で積むと、どちらが持っている数か分からなかった。r4） */}
             <span className="g-need-txt">
-              <span className="g-need-nm">{x.name}</span> <b>{x.need}こ</b>使う<small>（持っている {have}）</small>
+              <span className="g-need-nm">{x.name}</span> <b>{x.need}こ</b>使う<small>（{haveWord(have)}）</small>
             </span>
           </span>
         );
@@ -60,6 +62,11 @@ export default function KitchenSheet({ p }: { p: Play }) {
   const t = useClock(p.now);
   const [pick, setPick] = useState<string | null>(null);
   const me = p.me;
+
+  /* 案内の「かまどで、パンを焼いてみよう」は料理の名前を帯に入れない（スマホで切れた。レビュー r5 words）。
+     行き先のパネルで、はじめの1品と、最初の空いたかまどを光らせる */
+  const guideCook = p.step?.id === "cook";
+  const firstIdle = STOVES.find((s) => s.id in me.stoves && !me.stoves[s.id])?.id;
 
   if (pick) {
     /* 並びはレシピ屋と同じ（`recipeOrder`）。かまどを替えても、料理の位置が変わらない */
@@ -90,6 +97,7 @@ export default function KitchenSheet({ p }: { p: Play }) {
                 </div>
                 <Go
                   disabled={!ok || p.busy}
+                  guide={guideCook && r.slug === STARTER_DISH}
                   onClick={async () => {
                     const res = await p.act({ type: "cook.start", stove: pick, slug: r.slug });
                     if (res.ok) {
@@ -151,7 +159,7 @@ export default function KitchenSheet({ p }: { p: Play }) {
                   <b className="g-name">{s.name}</b>
                   <span className="g-sub">空いています</span>
                 </div>
-                <Go disabled={p.busy} onClick={() => setPick(s.id)}>
+                <Go disabled={p.busy} guide={guideCook && s.id === firstIdle} onClick={() => setPick(s.id)}>
                   作る
                 </Go>
               </li>

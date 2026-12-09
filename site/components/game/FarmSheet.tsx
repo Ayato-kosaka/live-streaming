@@ -14,7 +14,7 @@ import { CROPS, FARM, FIELDS, cropMinutes, fertilizerPrice, materialKey, metricC
 import { cropArt, farmPlotArt } from "./art";
 import { Panel } from "./Help";
 import { Bar, Coin, Go, Pic, useClock, type Play } from "./ui";
-import { HELP, NAMES, leftWord, materialName, minutesWord } from "./words";
+import { GET_FROM, HELP, NAMES, haveWord, leftWord, materialName, minutesWord } from "./words";
 
 /** 肥料の袋の絵（絵の鍵 `farm-fertilizer`。届くまでは仮の絵） */
 const FERT_ART = "/game/farm/fertilizer.webp";
@@ -35,7 +35,7 @@ export default function FarmSheet({ p }: { p: Play }) {
       <div className="g-row-main">
         <b className="g-name">肥料</b>
         <span className="g-sub">
-          持っている {fertN}こ・<Coin n={price} size={14} />
+          {haveWord(fertN)}・<Coin n={price} size={14} />
         </span>
       </div>
       <Go
@@ -70,7 +70,7 @@ export default function FarmSheet({ p }: { p: Play }) {
                 <div className="g-row-main">
                   <b className="g-name">{materialName(c.id)}</b>
                   <span className="g-sub">
-                    {minutesWord(cropMinutes(c.id))}・持っている {have}こ
+                    {minutesWord(cropMinutes(c.id))}・{haveWord(have)}
                   </span>
                 </div>
                 <Go
@@ -89,7 +89,7 @@ export default function FarmSheet({ p }: { p: Play }) {
             );
           })}
         </ul>
-        <p className="g-note">植えたものが、しばらくすると増えて返ってきます。作物は、小鳥のおつかいや市場でも手に入ります。</p>
+        <p className="g-note">植える野菜や小麦は、{GET_FROM}で手に入ります。</p>
       </Panel>
     );
   }

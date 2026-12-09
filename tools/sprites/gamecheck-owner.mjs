@@ -147,7 +147,7 @@ const LINES = [
   ["center", "近景で降り立つと自分が画面の中央 ±10%"],
   ["errandart", "おつかいの小・中・大が違う絵で、出かけている演出がある"],
   ["petshop", "ペット屋がある"],
-  ["wearslots", "着せ替えが2枠（いっしょに歩く子・身に付けるもの）"],
+  ["wearslots", "着せ替えが2枠（手に持つもの・いっしょに歩く子）"],
   ["petfollow", "ペットがついて歩く"],
   ["farm", "畑のパネルがある"],
   ["veg", "野菜が1つにまとまらず、分かれている"],
@@ -686,9 +686,9 @@ async function checkJewel(browser, f) {
       const job = Object.entries(s2.stoves).find(([, j]) => j && j.endsAt > s2.now)?.[0] ?? stove;
       await act(page, { type: "skip", job, source: "jewel" });
     } else if (/かまどから受け取ろう/.test(b)) await act(page, { type: "cook.collect", stove });
-    else if (/おねがいし/.test(b)) await act(page, { type: "errand.start", tier: "s" });
-    else if (/すぐ帰ってきてもらおう/.test(b)) await act(page, { type: "skip", job: "errand", source: "jewel" });
-    else if (/おみやげを受け取ろう/.test(b)) await act(page, { type: "errand.collect" });
+    else if (/をたのもう/.test(b)) await act(page, { type: "errand.start", tier: "s" });
+    else if (/すぐ帰ってもらおう/.test(b)) await act(page, { type: "skip", job: "errand", source: "jewel" });
+    else if (/帰ってきたよ。受け取ろう/.test(b)) await act(page, { type: "errand.collect" });
     else {
       await page.evaluate(() => window.__gameMock.advance(30));
       await page.evaluate(() => window.__gameScene.reload());
