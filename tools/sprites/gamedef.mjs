@@ -50,10 +50,12 @@ register(
   "data:text/javascript," +
     encodeURIComponent(`
 const SITE = ${JSON.stringify(pathToFileURL(SITE + "/").href)};
+/* site の .ts は JSON（art.json・sprites.json）を属性なしで読む。Next は通すが Node は type: json を求めるので、ここで足す */
+const json = (r, ctx) => (r.url.endsWith(".json") ? { ...r, importAttributes: { ...(ctx.importAttributes || {}), type: "json" } } : r);
 export async function resolve(spec, ctx, next) {
   if (spec.startsWith("@/")) spec = SITE + spec.slice(2);
-  try { return await next(spec, ctx); } catch (e) {
-    for (const ext of [".ts", ".tsx", "/index.ts"]) { try { return await next(spec + ext, ctx); } catch {} }
+  try { return json(await next(spec, ctx), ctx); } catch (e) {
+    for (const ext of [".ts", ".tsx", "/index.ts"]) { try { return json(await next(spec + ext, ctx), ctx); } catch {} }
     throw e;
   }
 }`),
@@ -878,6 +880,17 @@ geo.setOpen({});
 {
   const want = {};
   for (const z of L.decorZones) for (const [k, n] of Object.entries(z.items)) want[`${z.zone}|${k}`] = n;
+  /*
+   * 決めて外した飾り。北の山の斜面の岩は、足元の影も地面も無く宙に浮いて見えたので置かない（第4周・デザインの高。
+   * balkans.ts の `onMountainFace`。山の面は ground.ts の `paintMountain` が岩の段と雪で描く）。並びの数からも引く
+   */
+  const dropped = {};
+  for (const k of ["north-mountain|rock-snow-a/b"]) {
+    if (!(k in want)) continue;
+    const art = k.split("|")[1];
+    dropped[art] = (dropped[art] ?? 0) + want[k];
+    delete want[k];
+  }
   const got = {};
   for (const d of DEF.decor) {
     if (d.zone === "props") continue;
@@ -897,7 +910,7 @@ geo.setOpen({});
     const art = k.split("|")[1];
     tot[art] = (tot[art] ?? 0) + n;
   }
-  const ngT = Object.keys(L.decorTotals).filter((k) => (tot[k] ?? 0) !== L.decorTotals[k]);
+  const ngT = Object.keys(L.decorTotals).filter((k) => (tot[k] ?? 0) + (dropped[k] ?? 0) !== L.decorTotals[k]);
   row("飾り", "絵ごとの合計が decorTotals と同じ", ngT.length === 0, `${Object.keys(L.decorTotals).length - ngT.length}/${Object.keys(L.decorTotals).length}${ngT.length ? `。違い: ${ngT.join("・")}` : ""}`);
   const singles = ["garden-fountain", "spring-tap", "adventure-signpost"].filter((a) => !DEF.decor.some((d) => d.art === a));
   row("飾り", "単独の置き物（噴水・湯の蛇口・道しるべ）", singles.length === 0, singles.length ? `無い: ${singles.join("・")}` : "3/3");
