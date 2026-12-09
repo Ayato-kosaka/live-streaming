@@ -739,6 +739,46 @@ export default function GameLive({
       {/* 止まった1枚と、入口の札（`GameIsland.tsx` が焼く） */}
       {children}
 
+      {/* 島を歩く（全景の下のまん中）。眠りで押されたら起こして、描けたら近景へ */}
+      <button
+        type="button"
+        className={busy ? "gi-walk is-busy" : "gi-walk"}
+        ref={walkBtn}
+        aria-busy={busy || undefined}
+        aria-disabled={busy || undefined}
+        onClick={() => {
+          /* じゅんび中は押しても何もしない（二度押しで段の頼みが重ならないように） */
+          if (busy) return;
+          wake();
+          focusNext.current = "surface";
+          setWant("near");
+        }}
+      >
+        {busy ? <span className="gi-walk-ring" aria-hidden="true" /> : <WalkArt />}
+        <span className="gi-walk-cap">{busy ? UI.walkBusy : UI.walk}</span>
+      </button>
+
+      {/* 0.5 秒を超えて待つときだけ、島の絵の上に暗転の幕。HUD（じゅんび中のボタン・時計）は幕の上に残る。字は読み上げの1行が持つ */}
+      <div className="gi-veil" data-on={dim ? "1" : undefined} aria-hidden="true">
+        <span className="gi-veil-ring" />
+      </div>
+
+      {/* 島をながめる（近景の左上。メニューと左右対称）。丸の中は島の小さい地図と自分の点 */}
+      <button
+        type="button"
+        className="gi-look"
+        onClick={() => {
+          focusNext.current = "walk";
+          setWant("far");
+        }}
+      >
+        <span className="gi-look-face" aria-hidden="true">
+          <LookArt map={look} />
+          <span className="gi-look-dot" ref={dot} hidden />
+        </span>
+        <span className="gi-look-cap">{UI.lookAround}</span>
+      </button>
+
       <div
         className="gi-surface"
         ref={surface}
