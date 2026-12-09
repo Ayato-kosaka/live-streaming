@@ -50,8 +50,9 @@ export const KEEPERS: readonly Keeper[] = [
     id: "npc-nextlevel",
     name: "ネクストレベルニキ",
     at: STORE_AT,
+    /* 戸口の右の脇（立つ所は戸口の前の石畳）。前は通りの東の端から右上で、屋台の右の川べりに立っていた（第4周・配信の中） */
     dx: 40,
-    dy: -30,
+    dy: -24,
     lines: [
       "ティラナのホステルぶりだね！",
       "皿洗い、きょうもネクストレベルでたのむよ",

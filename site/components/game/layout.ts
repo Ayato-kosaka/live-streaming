@@ -302,6 +302,7 @@ export function makeGeo(def: IslandDef) {
           before: `${s.plot}:plan`,
           built: `${s.plot}:built`,
           ...(s.bridge ? { bridge: s.bridge.id } : {}),
+          ...(s.sign ? { sign: s.sign } : {}),
         }),
       ),
   ];
