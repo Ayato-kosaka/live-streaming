@@ -114,6 +114,13 @@ export type IslandState = {
    */
   limits?: Partial<IslandLimits>;
   /**
+   * 持たせている料理（決定の記録 0057）。**キャラクターの書類ID -> 料理と位置。**
+   * 絵には焼いていないので、島・図鑑・`/me`・カードはこれを見て絵の上に重ねる。
+   * 読むのは `lib/liveStats.tsx` の `useHeld` だけ（`lib/held.ts` の `heldOf` を通す）。
+   * 読めなかったときは `null`、持っている人が居なければ `{}`。
+   */
+  held?: Record<string, unknown> | null;
+  /**
    * 応援所の上に出す、いまの目標の名前と使いみち（決定の記録 0050）。
    * 正は貯金箱の目標の行（机で書く）。目標が無い・古い口では無い
    */
@@ -1511,7 +1518,15 @@ export type Wardrobe = {
    * いま着ているもの。**入れ物**で、いまは `outfit`（棚の絵の id。棚が空なら null）だけ。
    * あとで帽子などが足されると鍵が増える。**知らない鍵は読まない。**
    */
-  wearing: { outfit: string | null };
+  wearing: {
+    outfit: string | null;
+    /**
+     * 持たせている料理（着せ替えの枠 `dish`。決定の記録 0057）。持っていなければ null。
+     * **絵には焼いていない。** 出すときは `lib/held.ts` の `heldOf` を通して、絵の上に重ねる。
+     * 前の口は欄ごと返さないので、無いこともある。
+     */
+    dish?: unknown;
+  };
   /** 古い順 */
   outfits: Outfit[];
 };
@@ -1531,6 +1546,20 @@ export const wearMyOutfit = (outfit: string, token: string) =>
     method: "POST",
     headers: auth(token),
     body: JSON.stringify({ outfit }),
+  });
+
+/**
+ * 持たせる料理を、島のくらしから写し直す（決定の記録 0057・`docs/island-character.md` C-12）。
+ *
+ * **料理も位置も送らない。** サーバーが本人のくらしの書類を読んで、自分で作った料理・
+ * 幅の中のときだけ写す。くらしの画面で持たせ直したあと、本人の画面をすぐ合わせたいときに呼ぶ。
+ * 返るのは写したあとの棚（`wearing.dish`）。作っていない料理なら 403。
+ */
+export const syncMyDish = (token: string) =>
+  req<{ character: { id: string; emoji: string } } & Wardrobe>("/me/wardrobe", {
+    method: "POST",
+    headers: auth(token),
+    body: JSON.stringify({ dish: "sync" }),
   });
 
 const shelf = (id: string, outfit?: string) =>

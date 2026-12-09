@@ -13,9 +13,19 @@
  * - 絵そのものは今までどおり `<Image>` で出す（名簿の当たり・動画の待ちの試験がこれを数える）
  * - **読めなかった絵（403/404・電波切れ）は出さない**（壊れた絵や空の枠を配信に出さない）。`onError` で知らせて、
  *   何を出し直すかは親が決める（名簿を読み直す。`charRefetch.ts`）。読めなかったことは覚えない（次に開いたらまた読む）
+ *
+ * ## 持たせた料理（`held`。決定の記録 0057・`docs/island-character.md` C-13）
+ *
+ * 料理は絵に焼いていないので、ここで絵の上に1枚重ねる。**重ね方は `site/lib/held.ts`**（島・図鑑と同じ式）。
+ * - 四角に収めるのは**体と料理を合わせた範囲**（`heldUnion`）。料理だけ札にぶつかる、を起こさない
+ * - `data-char="content"` は**体だけ**のまま（顔の穴・演出の狙いは顔を見る）。料理は `data-char="held"`
+ * - 料理の絵が読めなかったら料理だけ出さない（名簿は読み直さない。体は出る）
+ * - 測れなかった絵・面の大きさがまだ無いときは、料理を出さない（どこに枠があるか分からないので）
+ * - **`held` が無ければ、前と1画素も変わらない**（同じ式・同じ要素）
  */
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Image } from "react-native";
+import { dishSrc, heldRect, heldUnion, type Held } from "@/site/lib/held";
 
 type Box = { x: number; y: number; w: number; h: number };
 type Fit = { natW: number; natH: number; box: Box };
@@ -124,14 +134,38 @@ type Props = {
   onContent?: (h: number | null) => void;
   /** 絵が読めなかった。その URL は出さない（何を出し直すかは親が決める） */
   onError?: (url: string) => void;
+  /** 持たせている料理（`heldOf` を通したもの）。**その人の絵のときだけ**渡す（既定の絵には渡さない） */
+  held?: Held | null;
 };
+
+type Rect = { left: number; top: number; width: number; height: number };
+
+/**
+ * 体と料理を合わせた範囲で四角に収めたときの、絵・体・料理の矩形（px）。
+ * `fitContent` と同じ収め方（真ん中・はみ出さない）を、合わせた範囲に当てる。
+ */
+export function fitHeld(fit: Fit, held: Held, aw: number, ah: number): { img: Rect; content: Rect; dish: Rect } {
+  const [x, y, w, h] = heldUnion([fit.box.x, fit.box.y, fit.box.w, fit.box.h], held, fit.natW / fit.natH);
+  const at = fitContent({ ...fit, box: { x, y, w, h } }, aw, ah);
+  const body = {
+    left: at.img.left + fit.box.x * at.img.width,
+    top: at.img.top + fit.box.y * at.img.height,
+    width: fit.box.w * at.img.width,
+    height: fit.box.h * at.img.height,
+  };
+  const r = heldRect(held, at.img.width, at.img.height);
+  return { img: at.img, content: body, dish: { left: at.img.left + r.x, top: at.img.top + r.y, width: r.w, height: r.h } };
+}
 
 /** 測っている途中は undefined、測れなかった（読めない・画面が無い）ときは null */
 const initial = (url: string): Measured | undefined =>
   cache.has(url) ? cache.get(url) : typeof document === "undefined" ? null : undefined;
 
-export const CharFit: React.FC<Props> = ({ url, width, height, onContent, onError }) => {
+export const CharFit: React.FC<Props> = ({ url, width, height, onContent, onError, held }) => {
   const [fit, setFit] = useState<Measured | undefined>(() => initial(url));
+  /* 読めなかった料理の絵。料理だけ出さない（体は出す） */
+  const [dishBad, setDishBad] = useState<string | null>(null);
+  const dish = held ? dishSrc(held.dish) : null;
   /* 読めなかったことを知らせるのは URL ごとに1回（測るほうと `<Image>` の両方が気づいても1回） */
   const told = useRef<string | null>(null);
   const onErrorRef = useRef(onError);
@@ -153,7 +187,14 @@ export const CharFit: React.FC<Props> = ({ url, width, height, onContent, onErro
       alive = false;
     };
   }, [url, fail]);
-  const contentH = fit && fit !== BROKEN && width > 0 && height > 0 ? fitContent(fit, width, height).content.height : null;
+  /* 料理を重ねるか。測れた絵で、面の大きさがあって、料理の絵が読めているときだけ */
+  const withDish =
+    !!held && !!dish && dishBad !== dish && !!fit && fit !== BROKEN && width > 0 && height > 0
+      ? fitHeld(fit, held, width, height)
+      : null;
+  const contentH = withDish
+    ? withDish.content.height
+    : fit && fit !== BROKEN && width > 0 && height > 0 ? fitContent(fit, width, height).content.height : null;
   useEffect(() => {
     onContent?.(contentH);
     // 高さが変わったときだけ知らせる
@@ -175,9 +216,11 @@ export const CharFit: React.FC<Props> = ({ url, width, height, onContent, onErro
   // 測り終わるまで出さない（先に外枠で出すと、測れた瞬間に絵が跳ぶ）。温めてあるので一瞬
   if (fit === undefined) return null;
   /* 測れなかった絵は外枠で収める（上の辺を四角の上に）。中身は外枠いっぱいとみなす */
-  const at = fit
-    ? fitContent(fit, width, height)
-    : { img: { left: 0, top: 0, width, height }, content: { left: 0, top: 0, width, height } };
+  const at = withDish
+    ? withDish
+    : fit
+      ? fitContent(fit, width, height)
+      : { img: { left: 0, top: 0, width, height }, content: { left: 0, top: 0, width, height } };
   return (
     <>
       <Image
@@ -186,7 +229,19 @@ export const CharFit: React.FC<Props> = ({ url, width, height, onContent, onErro
         onError={fail}
         style={{ position: "absolute", ...at.img }}
       />
+      {withDish && dish ? (
+        <Image
+          testID="held-dish"
+          source={{ uri: dish }}
+          resizeMode="contain"
+          onError={() => setDishBad(dish)}
+          style={{ position: "absolute", ...withDish.dish }}
+        />
+      ) : null}
       <div data-char="content" aria-hidden style={{ position: "absolute", ...at.content, pointerEvents: "none" }} />
+      {withDish ? (
+        <div data-char="held" aria-hidden style={{ position: "absolute", ...withDish.dish, pointerEvents: "none" }} />
+      ) : null}
     </>
   );
 };

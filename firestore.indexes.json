@@ -15,6 +15,25 @@
         { "fieldPath": "theme", "order": "ASCENDING" },
         { "fieldPath": "hearts", "order": "DESCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "gameListings",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "island", "order": "ASCENDING" },
+        { "fieldPath": "key", "order": "ASCENDING" },
+        { "fieldPath": "status", "order": "ASCENDING" },
+        { "fieldPath": "price", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "jewels",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "usable", "order": "ASCENDING" },
+        { "fieldPath": "expiresAt", "order": "ASCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []

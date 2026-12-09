@@ -141,6 +141,30 @@ RESTORE_TO_PRODUCTION=yes-i-mean-it \
 退避に無い書類（事故のあとに新しく書かれたもの）は消さない。
 「消えたものを足す」と「全部を戻す」が同じ操作になる。
 
+### 5. 下の入れ物（サブコレクション）を戻す
+
+取っているのは `python/backup/plan.py` の `SUBS` に名前のあるかたち
+（ジュエルの台帳 `gamePlayers/*/jewels`・料理の数え札 `gameIsland/*/shards`・
+着せ替えの棚 `islandCharacter/*/wardrobe`）。上の1〜4と同じ道に、名前の代わりに
+**かたちを渡す。** `*` は**引用符でくるむ**（くるまないとシェルがファイル名に広げる）。
+書く先は行に入っている書類のフルパスで、下見の4つの数・`--apply`・読み直しの
+突き合わせ・`--list` は上の入れ物と同じ。ログに出るのは数だけ（パスには uid が入る）。
+
+```bash
+python python/backup/restore.py --list --collection 'gameIsland/*/shards'
+python python/backup/restore.py --collection 'gameIsland/*/shards'          # 下見
+RESTORE_TO_PRODUCTION=yes-i-mean-it \
+  python python/backup/restore.py --collection 'gameIsland/*/shards' --apply
+RESTORE_TO_PRODUCTION=yes-i-mean-it \
+  python python/backup/restore.py --collection gameIsland --apply
+```
+
+**親と下は組で戻す。下を先に。** 島の料理の数（`gameIsland` の `cooks`）は
+数え札だけから作り直しているので、**親だけ戻すと次の1分のまとめで数が0に戻る。**
+ジュエルも同じで、親（`gamePlayers`）だけでは持っていた数が0枚になる。
+エミュレータで試すときは `run_admin_script.yml → backup_restore_test
+{"collection": "gamePlayers/*/jewels"}`。
+
 ---
 
 ## 戻しかた（BigQuery）
@@ -257,6 +281,7 @@ run_admin_script.yml → backup_photos
 | 投げ銭の台帳（`islandTips`） | 作り直せることになっているが、**お金の記録を「たぶん戻る」に賭けない** |
 | 訪問者数（`islandVisits`）とハート・票の重複よけ（`islandHearts` `islandPollVotes`） | BigQuery から出せない。失うと数が壊れる |
 | 写真への参照（`islandStreamEventImage` `nordicPhotos`） | これが無いと、実体があっても辿れない |
+| 下の入れ物（`gamePlayers/*/jewels` `gameIsland/*/shards` `islandCharacter/*/wardrobe`） | ジュエルの残り・島の料理の数の元・着せ替えの棚。**親を取っても下は付いてこない**ので名指しで取る |
 | **旅の写真の実体**（`nordic/photos/…`・3枚 2.4MB） | **人が撮ったもので、どこからも作り直せない。** 参照だけ取って実体を取らないのは、鍵だけ持って家を持たないのと同じ |
 | **キャラクターの絵の実体**（`island/characters/…`・533件 338MB） | **視聴者さんが描いたもの。** 元は各自の Google ドライブだが、こちらから取りに行く道は無い（`docs/island-character.md`）。置き場の 94% がこれ |
 | `chat_messages`（**増えたぶんだけ**） | **外から二度と取れない。** アーカイブが消えたら終わり |
@@ -323,9 +348,13 @@ Actions のサービスアカウント    … **権限が1つも無い**
 `live-streaming-d3cac` の中にある。** プロジェクトごと消えたら両方消える。
 外へ出すには GCS のバケットが要る（＝上と同じ権限の話）。
 
-### 3. サブコレクション
+### 3. 分類していないサブコレクション
 
-いまの本番には無い。増えたら、毎晩の退避が `::warning::` で知らせる。
+取るのは `plan.py` の `SUBS` に名前のあるかたちだけ。知らないかたちは取らずに、
+毎晩の退避が `::warning::` で知らせる（入れ物ごとに頭の数件しか見ないので、
+見のがしはありうる）。**着せ替えの棚の絵の実体（`island/wardrobe/`）も、まだ取って
+いない。** 棚の書類（合言葉つき URL）は取っているが、`photos.py` が辿るのは
+`islandCharacter` の `images` だけ。
 
 ---
 
@@ -406,8 +435,11 @@ Firestore の世代は1晩あたり 1MB 弱なので、90日でも 90MB。
    **壊れた退避で緑を出さないため**
 5. **その演習が落ちられることも、毎晩その場で見せている。**
    `python/backup_drill_selftest.py` が、偽の置き場に**壊した写し**
-   （1バイト違う・欠けた・空っぽ・絵ではない・0枚・戻したのに中身が違う）を
+   （1バイト違う・欠けた・空っぽ・絵ではない・0枚・戻したのに中身が違う・
+   下の入れ物を戻したのに中身が違う）を
    仕込んで、そこで落ちることと、**壊していない写しが先に通ること**を
-   両側から当てる。落ちたら**本番の数字を1つも出さずに**赤くなる。
+   両側から当てる。下の入れ物は、取る → 空の戻し先へ戻す → 指紋が合う、までを
+   偽物で1周し、**分類していないかたちでは `::warning::` がまだ鳴る**ことも見る。
+   落ちたら**本番の数字を1つも出さずに**赤くなる。
    19 run 捕まえていないのが「健全」なのか「見ていない」なのかは、
    走った回数からは決められない（`docs/island-misses.md` #127）
