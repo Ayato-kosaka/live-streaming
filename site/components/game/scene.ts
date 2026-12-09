@@ -3225,6 +3225,14 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 近景だけ。足元の線が主人公より手前で、背の高い絵（木・家・名所）の矩形が主人公の矩形に掛かるものを 0.45 へ。
    * ほかで濃さを動かしている物（乗り物・建つ前の姿など）は触らない（濃さが 1 の物だけを透かし、透かした物だけを戻す）
    */
+  /** 近景の上の丸（`GameLive.tsx`）。3つそろうまでは探し直す（あとから出る丸がある） */
+  let hudCache: HTMLElement[] = [];
+  function hudEls(): HTMLElement[] {
+    if (hudCache.length >= 3 && hudCache.every((e) => e.isConnected)) return hudCache;
+    const fr = host.parentElement;
+    hudCache = fr ? [...fr.querySelectorAll<HTMLElement>(".gi-look, .gm-watch, .gi-atlas")] : [];
+    return hudCache;
+  }
   const SEE_A = 0.45;
   const seeThrough = new Set<Sprite>();
   function stepSeeThrough(dt: number) {
@@ -3369,11 +3377,19 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       const y0 = br.top - cr.top - 6;
       const x1 = br.right - cr.left + 6;
       const y1 = br.bottom - cr.top + 6;
+      /* 上の丸（島をながめる・時計・島の地図）の下にもぐる札は出さない。字が半分だけ見えて壊れて見えた
+         （「歩いた国」が「国」、「作った料理」が「だ料」。第3周・不具合の低） */
+      const huds: [number, number, number, number][] = [];
+      for (const e of hudEls()) {
+        const r = e.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) huds.push([r.left - cr.left - 4, r.top - cr.top - 4, r.right - cr.left + 4, r.bottom - cr.top + 4]);
+      }
       for (const sg of signs) {
         if (!sg.box.visible) continue;
         const b = sg.box.getBounds();
         const hit = on && b.x < x1 && b.x + b.width > x0 && b.y < y1 && b.y + b.height > y0;
-        sg.box.alpha = hit ? sa * 0.2 : sa;
+        const under = huds.some((h) => b.x < h[2] && b.x + b.width > h[0] && b.y < h[3] && b.y + b.height > h[1]);
+        sg.box.alpha = under ? 0 : hit ? sa * 0.2 : sa;
       }
     }
     const g = view?.guide ? spotOf(view.guide) : null;
