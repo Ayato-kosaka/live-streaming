@@ -1096,10 +1096,8 @@ export default function PlayLayer(props: PlayProps) {
             {down ? (
               <p className="g-lead">{WHY[down]}</p>
             ) : (
-              <>
-                <p className="g-lead">ログインすると、料理を作ったり、配信で見た建物を建てたりできます。</p>
-                <p className="g-note">島を歩くことと、図鑑を見ることは、ログインしなくてもできます。</p>
-              </>
+              /* G-86 の「1行だけ」。ログインなしでできること（歩く・図鑑）は、画面で仕様として言わない（§6。決定 6-22） */
+              <p className="g-lead">ログインすると、料理を作ったり、配信で見た建物を建てたりできます。</p>
             )}
           </div>
         </Sheet>
