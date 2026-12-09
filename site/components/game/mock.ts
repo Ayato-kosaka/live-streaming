@@ -22,6 +22,7 @@
  *
  * 時計を進める道（`window.__gameMock.advance(分)`）は、長いおつかいや調理を
  * 待たずに確かめるため。**見本の時計だけが進む**（本物の口には無い）。
+ * `give`・`coins`・`jewels`・`names` は、メニューの赤い点・+N・会話の名前の札を確かめるための道。
  */
 
 import type { GameApi, MarketBody, ActBody, MeResult } from "./api";
@@ -506,6 +507,31 @@ export function mockApi(flag: string): MockApi {
       },
       state: () => clone(world().me),
       tiers: ERRAND_TIERS.map((t) => t.id),
+      /*
+       * 確かめる道具が、持ち物とお金を口の外から動かす（メニューの赤い点と +N を見るため）。
+       * 動かしたあとは `__gameScene.reload()` で読み直す（本物の口と同じく、読んだときに画面へ届く）
+       */
+      give(key: string, n: number) {
+        const me = world().me;
+        if (me && isItemKey(key)) give(me, key, n);
+      },
+      coins(n: number) {
+        const me = world().me;
+        if (me) me.coins = Math.max(0, me.coins + n);
+      },
+      jewels(n: number) {
+        const me = world().me;
+        if (me) me.jewels.n = Math.max(0, me.jewels.n + n);
+      },
+      /** 口へ1つ送る（案内の一周を、板を押さずに進めるため）。送ったあとは `__gameScene.reload()` で読み直す */
+      act: (body: ActBody) => receive(opOf(), (w, me) => doAct(w, me, body)),
+      /*
+       * 会話の札に出してよい名前の見本（icon → 名前）。本物は `useResidentShow`（本人が決めた人だけ）。
+       * モックサーバーのときだけ遊ぶ層が読む（`PlayLayer.tsx` の nameOf）
+       */
+      names(map: Record<string, string>) {
+        (window as unknown as { __gameNames?: Record<string, string> }).__gameNames = { ...map };
+      },
     };
   }
   return api;
