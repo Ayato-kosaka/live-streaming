@@ -656,6 +656,11 @@ export const PLOTS_DRAWN: readonly string[] = [
   "terrace-cafe",
   "honey-fair",
   "spice-market",
+  "oldtown-terrace",
+  "drip-coffee",
+  "space-capsule",
+  "sarmale-diner",
+  "cobble-street",
 ];
 
 /** `IslandState.base` の予定地ごとの控えに書く、置いた時刻（epoch ms）の鍵。条件の鍵（`d:`・`e:`）とは重ならない */
