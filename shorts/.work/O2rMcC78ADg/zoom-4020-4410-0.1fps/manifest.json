@@ -1,0 +1,43 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "O2rMcC78ADg__zoom-4020-4410-0.1fps",
+ "mode": "zoom",
+ "dest": "O2rMcC78ADg/zoom-4020-4410-0.1fps",
+ "video": "O2rMcC78ADg",
+ "channel": null,
+ "request": "workflow_dispatch",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "visual": "ok"
+ },
+ "counts": {
+  "sheets": 4,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 12
+ },
+ "bytes": {
+  "plain": 1259795,
+  "tar_gz": 1182347,
+  "encrypted": 1182352
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1182352,
+   "sha256": "d115e42ecdeafafd6e03f2b00982e34e8145575e0cf06cb4fde296aee43dcaa5"
+  }
+ ],
+ "hmac_sha256": "2c734d6a8392703463cb2c098c2c2f72f3e010b263eea959a14797ab9d6ee908",
+ "pubkey_sha256": "dd866170973fc8d63f4c0b6b7c235bccdc9e736c705ef192fcdff68f5daf3969",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48193662356",
+ "created_at": "2026-12-09T00:33:46+00:00"
+}
