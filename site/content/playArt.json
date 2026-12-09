@@ -41,6 +41,13 @@
     "light-bookstore:built": 360,
     "column-theatre:built": 360,
     "xmas-market-big:built": 400,
-    "xmas-market-theatre:built": 360
+    "xmas-market-theatre:built": 360,
+    "river-galleon:built": 360,
+    "queue-diner:built": 360,
+    "city-arch:built": 360,
+    "canyon-boathouse:built": 360,
+    "terrace-cafe:built": 360,
+    "honey-fair:built": 360,
+    "spice-market:built": 360
   }
 }
