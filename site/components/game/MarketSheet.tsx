@@ -71,7 +71,7 @@ export default function MarketSheet({ p, tab: first }: { p: Play; tab?: Tab }) {
             ["buy", "買う"],
             ["sell", "売る"],
             ["back", "注文"],
-            ["mine", "売りに出したもの"],
+            ["mine", "売り上げ"],
           ] as const
         ).map(([id, label]) => (
           <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "g-tab is-on" : "g-tab"} onClick={() => setTab(id)}>
