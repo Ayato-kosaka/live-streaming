@@ -922,13 +922,16 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   /*
    * ---- おつかいの乗り物（島の上。`rides.ts`。オーナー 2026-12-09）----
-   * 出発: 左から来て停まる → 小鳥が乗る → 車体が弾んで小さな煙 → 右へ走り去る。
-   * 帰着: 左から来て停まる → 小鳥が降りる → 右へ走り去る。
+   * 出発: 東から来て停まる → 小鳥が乗る → 車体が弾んで小さな煙 → 向きを変えて東へ走り去る。
+   * 帰着: 東から来て停まる → 小鳥が降りる → 向きを変えて東へ走り去る。
+   * 西は桟橋と海なので、乗り物は桟橋の東の石畳だけを行き来する（桟橋を横切らない）。
    * 板が開いているあいだは進めない（板を閉じたときに島の上で見られる）。動きを減らす設定とポスターでは出さない。
    * 絵（`errand-tram` など）が届くまでは、形の分かる簡単な描き
    */
+  /* 停まる所は、桟橋（東のふち）と、かまどの広場の西の口のかまどのあいだ（約 80 単位）。乗り物はそこに収まる大きさに縮める */
   const RIDE_Y = E.y + 62;
-  const RIDE_STOP = E.x + 70;
+  const RIDE_STOP = E.x + 63;
+  const RIDE_K = 0.78;
   /** 来る・停まる・乗る（降りる）・去るの時刻（秒） */
   const RIDE_IN = 1.3;
   const RIDE_BOARD = RIDE_IN + 0.35;
@@ -1018,13 +1021,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const t = a.t;
     let x: number;
     let moving = true;
-    if (t < RIDE_IN) x = RIDE_STOP - 360 * (1 - easeOut(t / RIDE_IN));
+    if (t < RIDE_IN) x = RIDE_STOP + 120 * (1 - easeOut(t / RIDE_IN));
     else if (t < RIDE_GO) {
       x = RIDE_STOP;
       moving = false;
-    } else x = RIDE_STOP + 460 * easeIn(Math.min(1, (t - RIDE_GO) / (RIDE_END - RIDE_GO)));
+    } else x = RIDE_STOP + 220 * easeIn(Math.min(1, (t - RIDE_GO) / (RIDE_END - RIDE_GO)));
     rideBox.position.set(x, RIDE_Y);
-    rideBox.alpha = Math.min(1, t / 0.35, Math.max(0, (RIDE_END - t) / 0.4));
+    /* 来るときは西向き（絵を返す）、去るときは東向き。向きを変える一瞬だけ、少し縮めて回ったように見せる */
+    const turn = t >= RIDE_GO ? Math.min(1, (t - RIDE_GO) / 0.18) : 0;
+    rideBox.scale.set((t < RIDE_GO ? -1 : 0.6 + 0.4 * turn) * RIDE_K, RIDE_K);
+    /* 来るときと去るときは、うすく出て・うすく消える（かまどの前を通る間は透けている） */
+    rideBox.alpha = Math.min(1, t / 0.6, Math.max(0, (RIDE_END - t) / 0.7));
     /* 弾み: 走るあいだは小さく、停まった直後に1回大きく、出る前にエンジンで細かく */
     const idle = !moving && t > RIDE_BOARD;
     rideBody.y = moving ? -Math.abs(Math.sin(t * 16)) * 1.6 : idle ? -Math.abs(Math.sin(t * 34)) * 1.2 : -Math.max(0, Math.sin((t - RIDE_IN) * 9)) * 2.4 * Math.max(0, 1 - (t - RIDE_IN) * 3);

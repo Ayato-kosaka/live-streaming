@@ -113,7 +113,8 @@ export default function ErrandSheet({ p }: { p: Play }) {
     /* 行って帰ってくる: 半分までは行き（右向き）、そのあとは帰り（左向き） */
     const done = Math.min(1, Math.max(0, 1 - left / span));
     const back = done > 0.5;
-    const at = (back ? (1 - done) * 2 : done * 2) * 100;
+    /* 両端の丸（島・冒険の先）に重ならないよう、帯の 12%〜88% を行き来する */
+    const at = 12 + (back ? (1 - done) * 2 : done * 2) * 76;
     body =
       left > 0 ? (
         <div className="g-away">
@@ -128,8 +129,20 @@ export default function ErrandSheet({ p }: { p: Play }) {
           ) : (
             <div className="rd-trip" aria-hidden="true">
               <div className="rd-track">
-                <i className="rd-end is-home" />
-                <i className="rd-end is-far" />
+                <i className="rd-end is-home">
+                  {/* 島（小鳥の家） */}
+                  <svg viewBox="0 0 14 14">
+                    <path d="M2 7 L7 2.5 L12 7 V12 H2 Z" fill="#d9614c" stroke="#6d4a2a" strokeWidth="1.2" strokeLinejoin="round" />
+                    <circle cx="7" cy="8.5" r="1.6" fill="#6d4a2a" />
+                  </svg>
+                </i>
+                <i className="rd-end is-far">
+                  {/* 冒険の先（山） */}
+                  <svg viewBox="0 0 14 14">
+                    <path d="M1.5 12 L5.5 5 L8 8.5 L9.8 6 L12.5 12 Z" fill="#5f9a6a" stroke="#3f5f43" strokeWidth="1.1" strokeLinejoin="round" />
+                    <path d="M5.5 5 L4.4 7 L6.6 7 Z" fill="#fffdf6" />
+                  </svg>
+                </i>
                 <div className={back ? "rd-mini is-back" : "rd-mini"} style={{ left: `${at}%` }}>
                   <RideArt tier={job.tier} rider w={64} />
                 </div>

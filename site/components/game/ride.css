@@ -89,7 +89,7 @@
 .rd-stage[data-phase="arrive"] .rd-rider { animation: rd-hide 0.01s 1.55s forwards; }
 
 /* ---- 留守のあいだの帯 ---- */
-.rd-trip { width: 100%; max-width: 360px; padding: 34px 14px 4px; }
+.rd-trip { width: 100%; max-width: 360px; padding: 40px 16px 6px; }
 .rd-track {
   position: relative;
   height: 10px;
@@ -107,8 +107,10 @@
   background: #fffdf6;
   box-shadow: 0 0 0 3px #6d6457;
 }
+.rd-end { display: grid; place-items: center; }
+.rd-end svg { width: 14px; height: 14px; }
 .rd-end.is-home { left: 0; background: #ffe9a8; }
-.rd-end.is-far { left: 100%; background: #cfe8f2; }
+.rd-end.is-far { left: 100%; background: #d8efdc; }
 .rd-mini { position: absolute; bottom: 4px; transform: translateX(-50%); transition: left 1s linear; }
 .rd-mini.is-back .rd-svg,
 .rd-mini.is-back .rd-img { transform: scaleX(-1); }
@@ -119,8 +121,8 @@
 .rd-mini .rd-smoke circle:nth-child(3) { animation-delay: 0.8s; }
 
 /* 行の小さな乗り物 */
-.rd-row-pic { flex: none; display: grid; place-items: center; width: 72px; height: 48px; position: relative; }
-.rd-row-pic .gp-tier { position: absolute; left: -2px; top: -4px; }
+.rd-row-pic { flex: none; display: flex; align-items: flex-end; justify-content: center; width: 74px; height: 58px; position: relative; }
+.rd-row-pic .gp-tier { position: absolute; left: -4px; top: -2px; }
 
 @keyframes rd-board {
   0% { transform: translate(0, 0); opacity: 1; }
