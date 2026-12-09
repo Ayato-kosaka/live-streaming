@@ -49,6 +49,7 @@ const MUST = [
   ["押した先・案内の行き先へ寄らない（follow）", "scene", "function stepMe(", "const follow = !paused && !tr && !talkF && !looking;"],
   ["カメラがあやとを追わない", "scene", null, 'if (!poster && mode === "near" && !tr && !looking) {'],
   ["Enter・Space の決めるボタンが効かない", "scene", null, "if (!paused && !tr && !talkF && !looking && (focus || folkNear)) ev.onAction();"],
+  ["住人から話しかけてこない（声かけ）", "scene", null, "!paused && !looking && !me.target && now - landedAt >= CALL_AFTER"],
   ["決めるボタン・話すは、ちかくのときだけ出る", "play", null, '{action && !sheet && !talk && zoom === "big" && ('],
   ["近景を離れたら、ちかくへ戻す", "play", null, 'if (mode === "near") return;\n    setZoom("big");'],
 ];
@@ -84,6 +85,7 @@ const BREAK = [
   ["scene", "const follow = !paused && !tr && !talkF && !looking;", "const follow = !paused && !tr && !talkF;"],
   ["scene", 'if (!poster && mode === "near" && !tr && !looking) {', 'if (!poster && mode === "near" && !tr) {'],
   ["scene", "!talkF && !looking && (focus || folkNear)", "!talkF && (focus || folkNear)"],
+  ["scene", "!paused && !looking && !me.target && now - landedAt >= CALL_AFTER", "!paused && !me.target && now - landedAt >= CALL_AFTER"],
   ["play", '{action && !sheet && !talk && zoom === "big" && (', "{action && !sheet && !talk && ("],
   ["play", 'if (mode === "near") return;\n    setZoom("big");', 'if (mode === "near") return;'],
   ["layout", "export type NearZoom", 'export const NEAR_ZOOM_KEY = "ayato-island-zoom";\nexport type NearZoom'],
