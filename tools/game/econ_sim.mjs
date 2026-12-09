@@ -32,8 +32,9 @@
  *
  * - **いまの島**（`REAL_MIX`）: 島の数は本番の実測から置く（`REAL`。ADR 0054）。建設クエスト・かまどの量は、
  *   この人数で「街歩きの配信1回ぶん（1軒足される）とだいたい同じ速さで建つ」「最後のかまども章のうちに届く」ように決める。
- *   常連（`REGULAR_MIX`。配信のチャットに章の4本に1本以上来る人の数）でも回し、前提として書き出す（`premiseMarkdown`）:
- *   条件の数は人数で割らない（画面に「この料理を何個」と出す数なので）。島の人が増えたら `REAL` を測り直して `QUEST` を直す
+ *   常連（`REGULAR_MIX`。配信のチャットに章の4本に1本以上来る人の数）でも回し、前提として書き出す（`premiseMarkdown`）。
+ *   条件の数は、置かれたときの直近7日に遊んだ人数の係数を掛けたもの（`G.questGoal`。口と同じく、置いたまとめで1度だけ数える）。
+ *   3人の島・1日2回の人だけの島（種を変えて）・40人の島でも回し、帯で判定する（decisions 3-3）
  * - **案内**（`tutorial()` と筋書き `tutorial`）: はじめの配りものと、はじめに配るジュエル（`SKIP.starterJewels`）
  *   だけで、最初の料理が3分以内にでき、最初の料理と最初のおつかい（いちばん短い段）の時短を払いきり、**余りが0**
  * - **毎週の増え**（筋書き `weekly*`）: 配信で毎週増える料理と建物（実測。`WEEKLY`）を足していく。章の形は
@@ -44,7 +45,10 @@
  *   条件（料理・おつかいの長さ）に合わせて動く（画面の建設クエストの進みを見て）
  * - **いちばん難しいもの**（筋書き `hardest*`）: 全部の料理の星5。毎週の増えつきで1年回し、章の長さの幅（`HORIZONS`）の日ごとに測る
  * - **市場の物差し**（`marketChecks()`）: 全部の料理で、市場で材料を買って作って売る儲けが `MARKET_MARGIN` の幅。
- *   冒険が素材を手に入れるいちばん安い道（お礼のコインで市場から買える素材 ＜ 持ち帰る素材。1時間あたりの値打ちも冒険が上）
+ *   冒険が素材を手に入れるいちばん安い道（お礼のコインで市場から買える素材 ＜ 持ち帰る素材。1時間あたりは参考に出す）
+ * - **料理の行き先**（`marketOf`）: 建設クエストに届けた皿・市場で売れた皿・1人1日あたりの売上（decisions 3-1）。
+ *   遊ぶ人は、開いた回に建設クエストの一覧を見たら、持っている条件の料理を届け（`deliver`）、足りなければ市場で買って届ける
+ * - **はじめのジュエル**（筋書き `tutorial-mix`）: ジュエルですすめる人・パンを待つ人・案内で中の冒険を選ぶ人が、使い切るか（decisions 3-5）
  *
  * 帯は `DIFFICULTY_BANDS`、判定は `judgeDifficulty()`。`site/selftest/game_rules_selftest.mjs` が対照つきで回す。
  * CLI の終了コードは決まり（上）だけで決まり、帯の外れは表に「外れ」と出す。
@@ -221,6 +225,21 @@ export const DIFFICULTY_BANDS = {
    * 30分おきの人の割合。0 より多く、これ以下（ほんの数人）
    */
   hardStar5Max: 0.5,
+  /**
+   * 人の少ない島（3人の島・1日2回の人だけの島。種 `SMALL_SEEDS` ×2国・1国）: 足した建物が置かれてから建つまでの中央値（日。以内）。
+   * 1〜3人の島でも、置かれてから1〜2週で建つ見込み（decisions 3-3）
+   */
+  smallPlotLag: 14,
+  /** 3人の島（こまめ1人と毎日2回の2人）: いちばん遅いものが建つまで（日。以内）。1日2回の人だけの島は前提として書き出す */
+  smallPlotLagMax: 21,
+  /** 料理の行き先（いまの島・2国と1国）: 建設クエストに届けた皿と市場で売れた皿の合計 ÷ できた皿（これ以上） */
+  dishUse: 0.05,
+  /** 市場で料理が売れた割合（いまの島・2国と1国。これ以上）。前の版（数えるだけ）は 0.6% */
+  dishSold: 0.005,
+  /** 1人1日あたりの市場の売上（手数料のあと。いまの島・2国と1国。コイン。これ以上） */
+  perPerson: 5,
+  /** はじめのジュエル: 案内の動きの違う人（パンを待つ人・中の冒険を選ぶ人を含む）の全員が、始めてからこの日数のうちに使い切る */
+  starterGoneDays: 1,
 };
 
 /** 最後のかまど */
@@ -877,6 +896,11 @@ const PLOT_FOCUS = 2700;
  * 見て全部の口で焼くと、だれもが足された料理を追えなくなる。2口まで、と置く
  */
 const QUEST_STOVES = 2;
+/**
+ * 全部の星5をめざす筋書き（`mastery: "balanced"`）の人は、建設クエストのためにかまどを割かない（持っている条件の料理は届ける）。
+ * いちばん難しいもの（G-67）は「それだけを追う人のうち、ほんの数人が届く」かを見る物差しなので
+ */
+const questStoves = (w) => (w.sc.mastery === "balanced" ? 0 : QUEST_STOVES);
 /** 足された料理を追う重み（毎週の増え。古く足したものから） */
 const CHASE = 2500;
 /** まだ作っていない料理（図鑑）の重み。いちばん先（追う料理よりも） */
@@ -989,7 +1013,7 @@ function startCooks(w, p, t, gap) {
   }
   for (let i = 0; i < open; i++) {
     if (p.stoves[i]) continue;
-    const r = pickRecipe(w, p, gap, forPlots < QUEST_STOVES ? want : null);
+    const r = pickRecipe(w, p, gap, forPlots < questStoves(w) ? want : null);
     if (!r) return;
     startCook(w, p, i, r, t);
     if ((want?.get(r.slug) ?? 0) > 0) {
@@ -1531,8 +1555,12 @@ function starterStats(res) {
 /* ------------------------------------------------------------ 難しさの物差し（G-67）の判定 */
 
 /** 難しさの物差しに要る筋書き（`measureDifficulty` が読む） */
+export const SMALL_PLOT_SCENARIOS = Object.keys(SCENARIOS).filter((n) => /^weekly-3c?-(two|one)-\d$/.test(n));
 export const DIFFICULTY_SCENARIOS = [
   "tutorial",
+  "tutorial-mix",
+  "weekly-40",
+  ...SMALL_PLOT_SCENARIOS,
   "weekly",
   "weekly-one",
   "weekly-25",
@@ -1610,6 +1638,20 @@ export function measureDifficulty(byName) {
       horizons,
     },
     market: marketChecks(),
+    /* 人の少ない島（decisions 3-3）: 種と章の形を合わせた、足した建物の置かれてから建つまで */
+    small: Object.fromEntries(
+      ["3", "3c"].map((k) => {
+        const runs = SMALL_PLOT_SCENARIOS.filter((n) => n.startsWith(`weekly-${k}-`)).map((n) => byName[n]);
+        const lags = runs.flatMap((s) => s.plotLags);
+        return [k, { lag: lags.length ? median(lags) : null, lagMax: lags.length ? Math.max(...lags) : null, sameDay: runs.reduce((a, s) => a + s.plotsSameDay, 0), runs: runs.length }];
+      }),
+    ),
+    /* 40人の島: 置いた日に建たない（人数の係数の上の側） */
+    big: { lag: byName["weekly-40"].plotLag, sameDay: byName["weekly-40"].plotsSameDay, people: byName["weekly-40"].plotPeople },
+    /* 料理の行き先と市場の売上（decisions 3-1）。いまの島の2国・1国 */
+    dishes: { two: byName.weekly.market, one: byName["weekly-one"].market },
+    /* はじめのジュエル（decisions 3-5）。案内の動きの違う人 */
+    starter: byName["tutorial-mix"].starter,
   };
 }
 
@@ -1702,10 +1744,53 @@ export function judgeDifficulty(m, B = DIFFICULTY_BANDS) {
     },
     {
       id: "market-errand",
-      what: "市場: 冒険が素材を手に入れるいちばん安い道（お礼のコインで買える素材 ＜ 持ち帰る素材。1時間あたりの値打ちも冒険が上）",
-      band: "どの長さでも、買える数 ＜ 持ち帰る数・冒険の1時間 ＞ 買って作って売る1時間（かまど1口）",
-      got: `${M.errands.map((e) => `${e.tier} 買える${e.buys}／持ち帰る${e.cards}`).join("・")}・1時間 冒険${Math.round(M.errandHour)}／売り買い${Math.round(M.tradeHour)}`,
-      ok: M.errands.every((e) => e.buys < e.cards) && M.errandHour > M.tradeHour,
+      what: "市場: 冒険が素材を手に入れるいちばん安い道（お礼のコインで市場から買える素材 ＜ 持ち帰る素材）",
+      band: "どの長さでも、買える数 ＜ 持ち帰る数（1時間あたりは、開いたかまどの数で売り買いが伸びるので帯にしない。参考に出す）",
+      got: `${M.errands.map((e) => `${e.tier} 買える${e.buys}／持ち帰る${e.cards}`).join("・")}（参考: 1時間 冒険${Math.round(M.errandHour)}／売り買い かまど1口${Math.round(M.tradeHour)}）`,
+      ok: M.errands.length > 0 && M.errands.every((e) => e.buys < e.cards),
+    },
+    {
+      id: "small-plot",
+      what: `建設クエスト: 人の少ない島（3人の島・1日2回の人だけの島。種${SMALL_SEEDS.length}つ×2国・1国）で、足した建物が置かれてから建つまで`,
+      band: `中央値 ${B.smallPlotLag}日以内（どちらの島も）・3人の島のいちばん遅いものも${B.smallPlotLagMax}日以内・置いた日に建つものは無い`,
+      got: `3人の島 ${m.small["3"].lag}日・最も遅い${m.small["3"].lagMax}日／1日2回の人だけ ${m.small["3c"].lag}日・最も遅い${m.small["3c"].lagMax}日（前提）・同じ日 ${m.small["3"].sameDay + m.small["3c"].sameDay}軒`,
+      ok:
+        ["3", "3c"].every((k) => m.small[k].runs > 0 && num(m.small[k].lag) && m.small[k].lag <= B.smallPlotLag && m.small[k].sameDay === 0) &&
+        num(m.small["3"].lagMax) &&
+        m.small["3"].lagMax <= B.smallPlotLagMax,
+    },
+    {
+      id: "big-plot",
+      what: "建設クエスト: 40人の島（2国の章）で、足した建物が置いた日に建たない（人数の係数の上の側）",
+      band: "置いた日に建つものは無い・中央値1日以上",
+      got: `中央値 ${m.big.lag}日・同じ日 ${m.big.sameDay}軒（置かれたときの人数 ${m.big.people?.min ?? "—"}〜${m.big.people?.max ?? "—"}人）`,
+      ok: m.big.sameDay === 0 && num(m.big.lag) && m.big.lag >= 1,
+    },
+    {
+      id: "dish-market",
+      what: "料理の行き先と市場の売上: いまの島（2国・1国）で、届けた・売れた皿 ÷ できた皿、市場で売れた皿 ÷ できた皿、1人1日あたりの売上（手数料のあと）",
+      band: `届けた＋売れた ${pct(B.dishUse)}以上・売れた ${(B.dishSold * 100).toFixed(1)}%以上・1人1日 ${B.perPerson}コイン以上`,
+      got: ["two", "one"]
+        .map((k) => {
+          const d = m.dishes[k];
+          return `${k === "two" ? "2国" : "1国"} 届けた${pct(d.deliveredShare)}・売れた${num(d.dishShare) ? (d.dishShare * 100).toFixed(1) : "—"}%・1人1日${num(d.perPerson) ? d.perPerson.toFixed(1) : "—"}`;
+        })
+        .join("／"),
+      ok: ["two", "one"].every((k) => {
+        const d = m.dishes[k];
+        return num(d.dishShare) && num(d.deliveredShare) && num(d.perPerson) && d.dishShare + d.deliveredShare >= B.dishUse && d.dishShare >= B.dishSold && d.perPerson >= B.perPerson;
+      }),
+    },
+    {
+      id: "starter-gone",
+      what: "はじめのジュエル: 案内の動きが違う人（ジュエルですすめる人・パンを待つ人・中の冒険を選ぶ人）が、残さず使い切るか",
+      band: `全員が始めてから${B.starterGoneDays}日のうちに使い切る（消えるまで残る人は0）`,
+      got: Object.entries(m.starter)
+        .map(([k, o]) => `${TYPES[k]?.label ?? k} ${o.n}人・残った${o.notGone}人・消えた${o.expired}・最も遅い${o.goneDay}日`)
+        .join("／"),
+      ok:
+        Object.keys(m.starter).length >= 3 &&
+        Object.values(m.starter).every((o) => o.n > 0 && o.notGone === 0 && o.expired === 0 && o.goneDay <= B.starterGoneDays),
     },
   ];
 }
@@ -1758,6 +1843,18 @@ export function toMarkdown(s) {
   out.push(
     `- 市場の取引 ${s.trades} 回。コイン: はじめ ${s.ledger.starter} + お礼 ${s.ledger.errand} − レシピ ${s.ledger.recipes} − 手数料 ${s.ledger.fees}`,
   );
+  const mk = s.market;
+  const pc = (x) => (typeof x === "number" ? `${(x * 100).toFixed(1)}%` : "—");
+  out.push(
+    `- 料理の行き先: できた ${mk.made}皿・届けた ${mk.delivered}皿（${pc(mk.deliveredShare)}）・市場で売れた ${mk.dishesSold}皿（${pc(mk.dishShare)}。うち建設クエストのために買った ${mk.boughtForQuest}皿）・` +
+      `素材の売り買い ${mk.materialsSold}個・1人1日あたりの売上 ${f1(mk.perPerson)}コイン`,
+  );
+  const sj = Object.entries(s.starter);
+  if (sj.length) {
+    out.push(
+      `- はじめのジュエル: ${sj.map(([k, o]) => `${TYPES[k]?.label ?? k} ${o.n}人（案内のあとの残り 最大${o.afterTutorial}・使い切るまで最も遅い${o.goneDay}日・残ったまま${o.notGone}人・消えた${o.expired}）`).join("／")}`,
+    );
+  }
   out.push(`- 決まりを破ったところ: ${s.violations.length ? s.violations.slice(0, 5).join(" / ") : "なし"}`);
   return out.join("\n");
 }
@@ -1783,6 +1880,9 @@ export function premiseMarkdown(m) {
     "| --- | --- | --- |",
     `| いまの島（${REAL.loggedIn - 1}人） | ${w.two.plotLag}日・${w.two.plotLagMax}日／${w.one.plotLag}日・${w.one.plotLagMax}日 | ${m.stoves.realLast ?? "—"}日 |`,
     `| 常連の島（${REAL.regulars}人） | ${r.two.plotLag}日・${r.two.plotLagMax}日／${r.one.plotLag}日・${r.one.plotLagMax}日 | ${m.stoves.regularLast ?? "—"}日 |`,
+    `| 3人の島（種${SMALL_SEEDS.length}つ×2国・1国を合わせて） | ${m.small["3"].lag}日・${m.small["3"].lagMax}日 | — |`,
+    `| 1日2回の人だけの島（3人。同じく） | ${m.small["3c"].lag}日・${m.small["3c"].lagMax}日 | — |`,
+    `| 40人の島（2国） | ${m.big.lag}日・同じ日${m.big.sameDay}軒 | — |`,
   ].join("\n");
 }
 

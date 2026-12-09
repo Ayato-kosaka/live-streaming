@@ -5,8 +5,8 @@
  * | --- | --- | --- |
  * | `gamePlayers/{島}_{uid}` | くらし（持ち物・用事・山札・操作の控え） | 操作の取引 |
  * | `gamePlayers/{島}_{uid}/jewels/{id}` | ジュエル1件ずつ | `ledger.ts`・`tip.ts`・ここ |
- * | `gameIsland/{島}` | 島の開き（まとめた数・開いた時刻・予定地が置かれたときの数と人数） | `GET /game/island` が1分に1回まで |
- * | `gameIsland/{島}/shards/{0..}` | 受け取った料理・おつかい・建設クエストに届けた料理の数え札と、遊んだ人の時刻 | 受け取り・届けるの取引（`increment`） |
+ * | `gameIsland/{島}` | 島の開き（まとめ・開いた時刻・置かれたときの数と人数） | `GET /game/island` |
+ * | `gameIsland/{島}/shards/{0..}` | 受け取り・届けたの数え札と遊んだ人の時刻 | 取引（`increment`） |
  * | `gameListings/{id}` | 市場の出品 | 市場の取引 |
  *
  * - **1つの操作は1つの取引**（G-92）。同じ番号の2度目は何も書かない
@@ -446,7 +446,27 @@ export async function runAct(
     const born = was ? null : await newLife(tx, ref, had, uid, seed, now);
     const life = was ?? (born as Born).life;
     const lots = lotsSnap ? grantsOf(lotsSnap) : [];
-    const step = reduce(life, act, now, island,
+    /* 届けるときは、その予定地に届いた皿数を数え札から取引の中で読み直す（島の開きは1分ごとの
+       まとめなので、続けて届けると古い数で「あと何皿」を見て、要る数より多く消してしまう。
+       同時に届けた2人は、取引がぶつかってやり直す。0054） */
+    let isl = island;
+    if (act.type === "deliver") {
+      const fresh: Record<string, number> = {};
+      for (let i = 0; i < SHARD_COUNT; i++) {
+        const d = await tx.get(islandRef().collection(SHARDS).doc(String(i)));
+        const m = (d.data()?.delivered ?? {})[act.plot];
+        if (m && typeof m === "object") {
+          const got = m as Record<string, unknown>;
+          for (const [slug, n] of Object.entries(got)) {
+            if (typeof n === "number" && Number.isFinite(n) && n > 0) {
+              fresh[slug] = (fresh[slug] ?? 0) + n;
+            }
+          }
+        }
+      }
+      isl = {...island, delivered: {...island.delivered, [act.plot]: fresh}};
+    }
+    const step = reduce(life, act, now, isl,
       {adsOn, newId: ticket, lots, character});
     if (!step.ok) return {ok: false, why: step.why};
     /* **2度目は何も書かない**（前の結果を返すだけ） */
