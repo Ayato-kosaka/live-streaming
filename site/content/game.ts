@@ -640,6 +640,13 @@ export const PLOTS_DRAWN: readonly string[] = [
   "statue-bridge",
   "xmas-market-big",
   "xmas-market-theatre",
+  "river-galleon",
+  "queue-diner",
+  "city-arch",
+  "canyon-boathouse",
+  "terrace-cafe",
+  "honey-fair",
+  "spice-market",
 ];
 
 /** `IslandState.base` の予定地ごとの控えに書く、置いた時刻（epoch ms）の鍵。条件の鍵（`d:`・`e:`）とは重ならない */
@@ -761,7 +768,9 @@ export const PLOTS: readonly Plot[] = [
     seen: { videoId: "NY9pzYrA-5o", date: "2026-10-12", t: 2910 },
     article: "/travel/north-macedonia/skopje",
     memory: "スコピエの川に泊まった木の帆船を見て、「あやと島カードにしとこう」と言った日",
-    needs: questNeeds(["raisin-walnut-bread", "chicken-cream-stew"], ["s", "m"]),
+    /* 絵が届いて置く順に入り、見た日の順で2軒目になったので、はじめの数軒（`QUEST.earlyPlots`）の条件（早い料理だけ）を
+       銅像の橋から受け取った（銅像の橋は3軒目になり、2品目がその国の料理の条件を持つ） */
+    needs: questNeeds(["raisin-walnut-bread", "cheese-olive-focaccia"], ["m", "l"]),
   },
   {
     id: "queue-diner",
@@ -779,9 +788,8 @@ export const PLOTS: readonly Plot[] = [
     seen: { videoId: "CKJvprUMOgA", date: "2026-10-15", t: 1680 },
     article: "/travel/north-macedonia/skopje/square",
     memory: "スコピエの川で、欄干に銅像がずらりと並ぶ橋を渡った日",
-    /* 見た日の順で2軒目に置かれるので、はじめの数軒（`QUEST.earlyPlots`）の条件（早い料理だけ）を持つ。
-       絵が届いて置く順に入ったため、同じスコピエの丘の砦と条件を入れ替えた */
-    needs: questNeeds(["raisin-walnut-bread", "cheese-olive-focaccia"], ["m", "l"]),
+    /* 木の帆船の絵が届いて見た日の順で3軒目になったので、はじめの数軒の条件を帆船へ渡し、帆船の条件を受け取った */
+    needs: questNeeds(["raisin-walnut-bread", "chicken-cream-stew"], ["s", "m"]),
   },
   {
     id: "city-arch",

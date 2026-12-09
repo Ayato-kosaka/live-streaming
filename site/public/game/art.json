@@ -71,6 +71,16 @@
    0.976
   ]
  },
+ "canyon-boathouse:before": {
+  "src": "/game/plot/canyon-boathouse-before.webp",
+  "w": 1124,
+  "h": 739,
+  "anchor": [
+   0.487,
+   0.972
+  ],
+  "state": "before"
+ },
  "canyon-boathouse:built": {
   "src": "/game/plot/canyon-boathouse-built.webp",
   "w": 1124,
@@ -79,6 +89,17 @@
    0.487,
    0.972
   ]
+ },
+ "canyon-boathouse:plan": {
+  "src": "/game/plot/canyon-boathouse-before.webp",
+  "w": 1124,
+  "h": 739,
+  "anchor": [
+   0.487,
+   0.972
+  ],
+  "k": 0.17,
+  "state": "plan"
  },
  "cheese-olive-focaccia": {
   "src": "/game/dish/cheese-olive-focaccia.webp",
@@ -143,6 +164,16 @@
    0.975
   ]
  },
+ "city-arch:before": {
+  "src": "/game/plot/city-arch-before.webp",
+  "w": 863,
+  "h": 890,
+  "anchor": [
+   0.498,
+   0.975
+  ],
+  "state": "before"
+ },
  "city-arch:built": {
   "src": "/game/plot/city-arch-built.webp",
   "w": 863,
@@ -151,6 +182,17 @@
    0.498,
    0.975
   ]
+ },
+ "city-arch:plan": {
+  "src": "/game/plot/city-arch-before.webp",
+  "w": 863,
+  "h": 890,
+  "anchor": [
+   0.498,
+   0.975
+  ],
+  "k": 0.17,
+  "state": "plan"
  },
  "coin": {
   "src": "/game/ui/coin.webp",
@@ -506,6 +548,16 @@
    0.985
   ]
  },
+ "honey-fair:before": {
+  "src": "/game/plot/honey-fair-before.webp",
+  "w": 1256,
+  "h": 641,
+  "anchor": [
+   0.482,
+   0.964
+  ],
+  "state": "before"
+ },
  "honey-fair:built": {
   "src": "/game/plot/honey-fair-built.webp",
   "w": 1256,
@@ -514,6 +566,17 @@
    0.482,
    0.964
   ]
+ },
+ "honey-fair:plan": {
+  "src": "/game/plot/honey-fair-before.webp",
+  "w": 1256,
+  "h": 641,
+  "anchor": [
+   0.482,
+   0.964
+  ],
+  "k": 0.17,
+  "state": "plan"
  },
  "hottarakashi-bread": {
   "src": "/game/dish/hottarakashi-bread.webp",
@@ -910,6 +973,16 @@
    0.982
   ]
  },
+ "queue-diner:before": {
+  "src": "/game/plot/queue-diner-before.webp",
+  "w": 912,
+  "h": 632,
+  "anchor": [
+   0.464,
+   0.973
+  ],
+  "state": "before"
+ },
  "queue-diner:built": {
   "src": "/game/plot/queue-diner-built.webp",
   "w": 912,
@@ -918,6 +991,17 @@
    0.464,
    0.973
   ]
+ },
+ "queue-diner:plan": {
+  "src": "/game/plot/queue-diner-before.webp",
+  "w": 912,
+  "h": 632,
+  "anchor": [
+   0.464,
+   0.973
+  ],
+  "k": 0.17,
+  "state": "plan"
  },
  "raisin-walnut-bread": {
   "src": "/game/dish/raisin-walnut-bread.webp",
@@ -1000,6 +1084,16 @@
    0.993
   ]
  },
+ "river-galleon:before": {
+  "src": "/game/plot/river-galleon-before.webp",
+  "w": 1344,
+  "h": 796,
+  "anchor": [
+   0.496,
+   0.97
+  ],
+  "state": "before"
+ },
  "river-galleon:built": {
   "src": "/game/plot/river-galleon-built.webp",
   "w": 1344,
@@ -1008,6 +1102,17 @@
    0.496,
    0.97
   ]
+ },
+ "river-galleon:plan": {
+  "src": "/game/plot/river-galleon-before.webp",
+  "w": 1344,
+  "h": 796,
+  "anchor": [
+   0.496,
+   0.97
+  ],
+  "k": 0.17,
+  "state": "plan"
  },
  "spice": {
   "src": "/game/material/spice.webp",
@@ -1018,6 +1123,16 @@
    0.982
   ]
  },
+ "spice-market:before": {
+  "src": "/game/plot/spice-market-before.webp",
+  "w": 1618,
+  "h": 749,
+  "anchor": [
+   0.498,
+   0.967
+  ],
+  "state": "before"
+ },
  "spice-market:built": {
   "src": "/game/plot/spice-market-built.webp",
   "w": 1618,
@@ -1026,6 +1141,17 @@
    0.498,
    0.967
   ]
+ },
+ "spice-market:plan": {
+  "src": "/game/plot/spice-market-before.webp",
+  "w": 1618,
+  "h": 749,
+  "anchor": [
+   0.498,
+   0.967
+  ],
+  "k": 0.17,
+  "state": "plan"
  },
  "statue-bridge:before": {
   "src": "/game/plot/statue-bridge-before.webp",
@@ -1277,6 +1403,16 @@
    0.977
   ]
  },
+ "terrace-cafe:before": {
+  "src": "/game/plot/terrace-cafe-before.webp",
+  "w": 1000,
+  "h": 686,
+  "anchor": [
+   0.425,
+   0.971
+  ],
+  "state": "before"
+ },
  "terrace-cafe:built": {
   "src": "/game/plot/terrace-cafe-built.webp",
   "w": 1000,
@@ -1285,6 +1421,17 @@
    0.425,
    0.971
   ]
+ },
+ "terrace-cafe:plan": {
+  "src": "/game/plot/terrace-cafe-before.webp",
+  "w": 1000,
+  "h": 686,
+  "anchor": [
+   0.425,
+   0.971
+  ],
+  "k": 0.17,
+  "state": "plan"
  },
  "tomato": {
   "src": "/game/material/tomato.webp",
