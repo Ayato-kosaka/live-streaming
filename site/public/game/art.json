@@ -665,11 +665,11 @@
  },
  "farm-plot-snow": {
   "src": "/game/prop/farm-plot-snow.webp",
-  "w": 692,
-  "h": 488,
+  "w": 686,
+  "h": 492,
   "anchor": [
-   0.477,
-   0.961
+   0.48,
+   0.955
   ]
  },
  "farm-plot-sown": {

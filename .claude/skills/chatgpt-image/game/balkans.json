@@ -1098,9 +1098,11 @@
      "key": "crop-carrot"
     }
    ],
-   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "why": "v1 は細かく切れた葉で webp 32.3KB（見込み 21.5KB ×1.5 = 32.2KB を 0.1KB 超え）。葉を大きく素直な形にする（2026-12-09）",
    "alpha_step": 12,
-   "trim_haze": true
+   "trim_haze": true,
+   "v": 2,
+   "fix": "Keep the carrot tops simple and chunky: each carrot has one compact tuft of five or six big, smooth, rounded leaf sprigs (soft toy-like shapes, not finely cut lacy fronds), so the plants read clearly when tiny. The thick bright orange carrot shoulders stay clearly visible above the soil."
   },
   "crop-paprika-grow": {
    "refs": [
@@ -1145,6 +1147,12 @@
   },
   "farm-scarecrow-snow": {
    "alpha_step": 4
+  },
+  "farm-plot-snow": {
+   "v": 2,
+   "fix": "In the previous version the ribbon stake stood at the BACK-left corner, behind the snow. This time the thin wooden stake with the big red ribbon bow must stand at the FRONT-left inside corner of the bed, nearest to the viewer, just behind the front plank and to the right of the front-left corner post, so it is fully visible in front of the snow. Everything else exactly as described.",
+   "why": "0066 表3 は「手前の角に赤いリボンの杭」。v1 は奥の左の角に立った（2026-12-09 運営が目で見た）",
+   "trim_haze": true
   }
  },
  "refs_note": "参照 {\"file\": …} は、配信の写真の置き場（game_art.py の --refs）からの相対の道。写真そのものは置かない（オーナーの写真・配信の静止画）"
