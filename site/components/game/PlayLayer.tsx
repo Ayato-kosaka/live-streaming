@@ -117,12 +117,10 @@ export type PlayProps = {
   /* ---- 0053 の契約（interaction.md 7.0）。持ち主は島の枠（GameLive）、ここは描き手と板へ渡す ---- */
   /** 島の枠が持つ段（いつも引きで始める）。描き手の `setMode` へ渡す */
   mode: Mode;
-  /** 寄りへ降ろす遊び場の鍵（眠りで押された・引きの札・描き手の `onFarPick`）。描き手が起きたら、ここへ降ろす */
+  /** 寄りへ降ろす遊び場の鍵（戻るで帰ってきた扉の前）。描き手が起きたら、ここへ降ろす */
   pendingAt: string | null;
   /** 描き手の段の切り替えの始めと終わり（島の枠が段と HUD を合わせる） */
   onMode: (m: Mode, phase: "start" | "end") => void;
-  /** 引きで遊びの場所・予定地・ツリーを押した（島の枠が寄りにして `pendingAt` を持つ） */
-  onFarPick: (spot: string) => void;
   /** 引きの解（島の枠が解く）。描き手の `setFar` と確かめる道具へ。解く前は null */
   far: FarOut | null;
   /** メニューのパネルが開いているか（時計は島の枠。開け閉めの持ち主も島の枠） */
@@ -552,7 +550,6 @@ export default function PlayLayer(props: PlayProps) {
         onArrive: (id) => arrive.current(id),
         onZoom: (i, n) => zoomRef.current?.(i, n),
         onMode: (m, phase) => up.current.onMode(m, phase),
-        onFarPick: (spot) => up.current.onFarPick(spot),
         onFolk: (near) => folkSeen.current(near),
         onMove: (x, y) => up.current.onMove(x, y),
         onFarmBed: (field) => {
@@ -1149,11 +1146,10 @@ export default function PlayLayer(props: PlayProps) {
         seen,
         look: look ?? { kind: "ayato" },
         folk: roster.map((f) => f.icon),
-        walkTo: (spot: string) => {
+        /* 行き方（G-128）。板を閉じて、足元から行き先の戸口まで足あとを出す。歩くのは本人（自動では歩かない・ワープしない） */
+        guideTo: (spot: string) => {
           closeSheet();
-          /* 全景（メニューから板を開いた）なら、その場所の前に降りる。近景なら歩いて行って、着いたら開く */
-          if (up.current.mode === "near") scene.current?.walkTo(spot, true);
-          else up.current.onFarPick(spot);
+          scene.current?.setRoute(spot);
         },
       }
     : null;
@@ -1223,8 +1219,8 @@ export default function PlayLayer(props: PlayProps) {
           <img src="/tip/bird-s.webp" alt="" width={34} height={34} />
           <p>{line}</p>
           {guideSpot && focus !== guideSpot && !sheet && (
-            <button className="play-band-go" onClick={() => scene.current?.walkTo(guideSpot, true)}>
-              つれていって
+            <button className="play-band-go" onClick={() => scene.current?.setRoute(guideSpot)}>
+              行き方
             </button>
           )}
         </div>

@@ -35,7 +35,7 @@ import { HELP, NAMES, TIER_MARK, dateWord, dishImg, dishName, haveWord, tierName
  * 建設クエストが受け取るもの。ログインしている人には `Play` をまるごと（とどけるボタンが出る）。
  * ログインしていない人は `me: null`（「ログインすると、料理をとどけられます」の1行が出る）
  */
-type Quest = Pick<Play, "island" | "close" | "leave"> & { me?: Play["me"] | null } & Partial<Pick<Play, "act" | "busy" | "say" | "step" | "board" | "walkTo">>;
+type Quest = Pick<Play, "island" | "close" | "leave"> & { me?: Play["me"] | null } & Partial<Pick<Play, "act" | "busy" | "say" | "step" | "board" | "guideTo">>;
 
 /**
  * 持っていない料理の手に入れ方を、いまの状態から1つ決める（第5周レビュー bugs 6）。
@@ -171,7 +171,7 @@ function NeedRow({
   const learned = !!p.me?.recipes.includes(n.slug);
   const src = sourceOf(p, n.slug, learned);
   /* 持っていなければ、とどけるの代わりに、手に入れる場所へ連れていく */
-  const lead = canGive && have <= 0 && !!p.walkTo;
+  const lead = canGive && have <= 0 && !!p.guideTo;
 
   return (
     <li className={done ? "gp-need is-done" : pick !== null ? "gp-need is-open" : "gp-need"} ref={giveRow}>
@@ -194,8 +194,8 @@ function NeedRow({
       {done ? (
         <Done />
       ) : lead ? (
-        <Go tone="sub" small onClick={() => p.walkTo!(src.spot)}>
-          つれていって
+        <Go tone="sub" small onClick={() => p.guideTo!(src.spot)}>
+          行き方
         </Go>
       ) : (
         canGive && (

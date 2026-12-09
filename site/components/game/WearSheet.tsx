@@ -95,7 +95,8 @@ export default function WearSheet({ p }: { p: Play }) {
         </div>
         <div className="gp-empty">
           <p className="g-note">かまどで料理を作ると、手に持てます。ペット屋で迎えた子は、ここでいっしょに歩けます</p>
-          <Go onClick={() => p.open("kitchen")}>{NAMES.kitchen}へ</Go>
+          {/* 行き方だけ（板を開くワープは置かない。G-128） */}
+          {p.guideTo && <Go onClick={() => p.guideTo!("kitchen")}>{NAMES.kitchen}への行き方</Go>}
         </div>
       </Panel>
     );
@@ -205,9 +206,11 @@ export default function WearSheet({ p }: { p: Play }) {
         ) : (
           <p className="g-note g-wear-none">
             ペット屋で迎えた子と、いっしょに歩けます
-            <button className="g-link" onClick={() => p.open("petshop")}>
-              ペット屋へ
-            </button>
+            {p.guideTo && (
+              <button className="g-link" onClick={() => p.guideTo!("petshop")}>
+                行き方
+              </button>
+            )}
           </p>
         )}
         <div className="g-confirm">

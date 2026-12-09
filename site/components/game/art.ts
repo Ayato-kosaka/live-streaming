@@ -61,10 +61,15 @@ export function spriteArt(name: string, h: number): Art {
 /* 縮尺（1px あたりのワールド単位）。仲間ごとに1つ */
 /** かまど。いちばん小さい口（パンがま）で、あやとの腰の上くらい */
 const K_STOVE = 0.1;
-/** 建物の予定地（建ったあと）。表紙の島の建物より一回り大きい（遊び場の目印になる） */
-const K_PLOT = 0.17;
+/**
+ * **建物は2倍**（G-130・決定の記録 0068）。家・施設・名所は、島の定義の背（`HouseDef.h`・`PlotSite.h`）に合わせて描く
+ * （縮尺は絵の背から決まる。`townArt`・`plotArt`）。背を持たずに呼ばれたときの名所の縮尺は、前の 0.17 の2倍
+ */
+export const BUILD_SCALE = 2;
+/** 建物の予定地（建ったあと）の、背を持たないときの縮尺（板の中の一覧は縮尺を使わない） */
+const K_PLOT = 0.17 * BUILD_SCALE;
 /** 予定地の足場 */
-const K_SCAFFOLD = 0.125;
+const K_SCAFFOLD = 0.125 * BUILD_SCALE;
 
 /** 絵の鍵 → 絵。鍵は `scene.ts` と `layout.ts` が呼ぶ名前 */
 export const ART: Record<string, Art> = {
@@ -131,8 +136,8 @@ export const ART: Record<string, Art> = {
 export const K_TOWN = 0.18;
 /** 名所（建った・建つ前）・空き地・市場の傘 */
 export const K_LANDMARK = 0.2;
-/** 木・広場の大きなツリー */
-export const K_TREE = 0.15;
+/** 木（G-130: 主人公の背の 2.5〜4 倍。樅で約 170・ポプラで約 235） */
+export const K_TREE = 0.23;
 /** 小物・屋台・茂み・岩 */
 export const K_PROP = 0.125;
 
@@ -174,20 +179,21 @@ const WINTER: readonly [string, number, number, number, Borrow][] = [
   /* 木と広場の大きなツリー */
   /* 広場のツリーは、主人公（背 60）の3倍ほどに抑える。200 だと寄りの出だしの画角がツリーで埋まり、広場が見えない（D1）。
      木6種と広場のツリー（金の玉・星・電球）は描いた絵が `art.json` に在り、`hasGameArt` で借りより先に使う。借りは絵が消えたときの控え */
-  ["xmas-tree-plaza", K_TREE, 170, 92, { sprite: "tree-snow-tall" }],
-  ["tree-fir-snow", K_TREE, 110, 70, { sprite: "tree-snow" }],
-  ["tree-fir-lights", K_TREE, 110, 70, { sprite: "tree-pine" }],
-  ["tree-birch-snow", K_TREE, 120, 56, { sprite: "tree-thin" }],
-  ["tree-poplar-winter", K_TREE, 150, 40, { game: "tree-poplar" }],
-  ["tree-linden-lights", K_TREE, 120, 90, { sprite: "tree-round" }],
-  ["tree-walnut-bare", K_TREE, 130, 120, { sprite: "tree-default" }],
+  ["xmas-tree-plaza", 0.17, 230, 124, { sprite: "tree-snow-tall" }],
+  ["tree-fir-snow", K_TREE, 172, 110, { sprite: "tree-snow" }],
+  ["tree-fir-lights", K_TREE, 172, 110, { sprite: "tree-pine" }],
+  ["tree-birch-snow", K_TREE, 188, 88, { sprite: "tree-thin" }],
+  ["tree-poplar-winter", K_TREE, 235, 64, { game: "tree-poplar" }],
+  ["tree-linden-lights", K_TREE, 190, 140, { sprite: "tree-round" }],
+  ["tree-walnut-bare", K_TREE, 204, 190, { sprite: "tree-default" }],
   /* 小物・茂み・岩 */
   ["bush-rosehip", K_PROP, 26, 44, { sprite: "bush" }],
   ["bush-box-snow", K_PROP, 30, 36, { sprite: "bush-large" }],
   ["flower-hellebore", K_PROP, 14, 24, { sprite: "flower-purple" }],
   ["rock-snow-a", K_PROP, 30, 44, { sprite: "rocks-snow" }],
   ["rock-snow-b", K_PROP, 14, 22, { sprite: "rock-small" }],
-  ["lamp-gas-snow", K_PROP, 76, 26, { game: "lamp" }],
+  /* 街灯は主人公の背の 1.5 倍前後（G-130） */
+  ["lamp-gas-snow", K_PROP, 90, 30, { game: "lamp" }],
   ["bench-snow", K_PROP, 34, 56, { game: "bench" }],
   ["planter-fir", K_PROP, 18, 40, { game: "flower-box" }],
   /* 戸口の左右の花の箱（近景の作り込み）。絵は花の箱を借り、少し小さく置く */
@@ -284,7 +290,11 @@ export function unplaced(key: string): boolean {
  * 鍵が目録に無い家は、いまの家のスプライト（`sprite`。統合の最後に消える欄）で描く
  */
 export function townArt(h: HouseDef): Art {
-  if (hasGameArt(h.art)) return game(h.art, K_TOWN);
+  /* 絵の背（足元まで）を、定義の背 `h` に合わせる（G-130。建物は2倍で、背は定義が持つ） */
+  if (hasGameArt(h.art)) {
+    const e = GAME[h.art];
+    return game(h.art, h.h / (e.h * e.anchor[1]));
+  }
   const b = WINTER.find((r) => r[0] === h.art)?.[4];
   if (b) return borrow(b, h.h, h.footprint.w);
   return { ...spriteArt(h.sprite, h.h), provisional: true };
@@ -299,9 +309,10 @@ export const BRIDGE_ART: Record<string, string> = {
   "north-footbridge": "bridge-mountain-log",
 };
 /** 橋の絵（届いていなければ null） */
-export const bridgeArt = (id: string): Art | null => {
+export const bridgeArt = (id: string, artW = 62): Art | null => {
   const key = BRIDGE_ART[id];
-  return key && hasGameArt(key) ? game(key, K_TOWN) : null;
+  /* 板の帯の幅（`artW`）に比べた絵の大きさを前の島（幅 62 で街の縮尺）と同じにする。大通りの橋は板が広いぶん大きい */
+  return key && hasGameArt(key) ? game(key, K_TOWN * (artW / 62)) : null;
 };
 
 /**
@@ -324,9 +335,21 @@ export const storeShelfArt = (): { src: string; w: number; h: number } | null =>
 
 /** かまどの絵（開いた・閉じた）。1口に1枚ずつ（#1635） */
 export const stoveArt = (id: string, open: boolean): Art => game(`${id}:${open ? "open" : "closed"}`, K_STOVE);
-/** 予定地の絵（建った・まだ） */
-export const plotArt = (id: string, built: boolean): Art =>
-  built ? game(`${id}:built`, K_PLOT) : game(`${id}:plan`, K_SCAFFOLD);
+/**
+ * 予定地の絵（建った・まだ）。`h` を渡せば、建った絵の背（足元まで）がその背になる縮尺で描く（G-130。島の定義の
+ * `PlotSite.h`）。建つ前の絵（`:plan`）は建った絵と同じ寸法なので同じ縮尺、寸法の違う足場は幅をそろえる
+ */
+export function plotArt(id: string, built: boolean, h?: number): Art {
+  const b = GAME[`${id}:built`];
+  if (h && b) {
+    const k = h / (b.h * b.anchor[1]);
+    if (built) return game(`${id}:built`, k);
+    const p = GAME[`${id}:plan`];
+    if (!p?.src) return game(`${id}:plan`, K_SCAFFOLD);
+    return { src: p.src, foot: p.anchor, k: p.w === b.w ? k : (b.w * k) / p.w };
+  }
+  return built ? game(`${id}:built`, K_PLOT) : game(`${id}:plan`, K_SCAFFOLD);
+}
 /** 予定地の建った絵が在るか。**無い予定地は島に出さない**（一覧では足場の絵。建てられる順で後ろ） */
 export const hasPlotArt = (id: string) => hasGameArt(`${id}:built`);
 /**
@@ -349,11 +372,11 @@ export const farmPlotArt = (state: "empty" | "sprout" | "ripe") => `/game/farm/p
 export const cropArt = (id: MaterialId) => materialArt(id);
 
 /** 島の畑の区画の幅（ワールド単位。決定の記録 0066 段2）。区画の絵と、区画に重ねる育ちかけ・実りの絵はこの幅に合わせる */
-export const FARM_BED_W = 48;
-/** 島の畑の小物の背（ワールド単位）。柵の1区切り・門・かかし（決定の記録 0066 表3） */
-const FARM_H: Record<string, number> = { "farm-fence-wattle": 22, "farm-gate-wattle": 30, "farm-scarecrow-snow": 40 };
+export const FARM_BED_W = 72;
+/** 島の畑の小物の背（ワールド単位）。柵の1区切り・門・かかし（決定の記録 0066 表3。建物2倍で区画を 1.5 倍に、かかしを主人公の背に） */
+const FARM_H: Record<string, number> = { "farm-fence-wattle": 26, "farm-gate-wattle": 40, "farm-scarecrow-snow": 60 };
 /** 区画に重ねて使う作物の小さな絵の幅（育ちかけ・実りの絵が届くまでの代わり。0066 の残り） */
-export const FARM_ICON_W = 18;
+export const FARM_ICON_W = 27;
 /**
  * 島の畑の絵（決定の記録 0066 表3）。**鍵が目録に無ければ null**（似た別の絵で埋めない。G-79）。絵が届いた日から、
  * 定義を直さずにそのまま描かれる。縮尺: 小物は背、区画の仲間（`farm-plot-*`・`farm-ridge-snow`）は幅を区画にそろえ、

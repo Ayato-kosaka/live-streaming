@@ -13,8 +13,12 @@
 import type { Geo, RiverPt } from "./layout";
 import type { XY } from "./islands/types";
 
-/** 1ワールド単位あたりの画素。地面は細かい絵を持たないので、1 で足りる */
-export const GROUND_RES = 1;
+/**
+ * 島ぜんぶの地面の、1ワールド単位あたりの画素。第2版（0068）で島が約 6,400×3,500 単位に広がったので 0.5
+ * （1 のままだと1枚が 2,200 万画素になり、端末の canvas の上限〈約 1,670 万画素〉を越える）。島ぜんぶの地面は
+ * 引き（下限 0.20 px/単位）でしか見えず、近景は細かい板（`scene.ts` の `FINE`）が画面の画素で描き直す
+ */
+export const GROUND_RES = 0.5;
 
 /** 冬のバルカンの地面の色（balkan-art 4-1・4-2。海は `gameisle.css` の `--gi-sea` と同じ） */
 const C = {

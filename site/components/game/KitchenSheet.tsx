@@ -115,9 +115,12 @@ export default function KitchenSheet({ p }: { p: Play }) {
         {mine.length < GAME_RECIPES.length && (
           <p className="g-note">
             レシピ屋でレシピを買うと、作れる料理がふえます。
-            <button className="g-link" onClick={() => p.open("recipe")}>
-              レシピ屋へ
-            </button>
+            {/* 行き方だけ（板を開くワープは置かない。G-128） */}
+            {p.guideTo && (
+              <button className="g-link" onClick={() => p.guideTo!("recipe")}>
+                行き方
+              </button>
+            )}
           </p>
         )}
       </Panel>

@@ -10,13 +10,13 @@
  * 毎フレームの位置は React の state を通さない（`docs/island-design.md`「動きは React の外で」）。
  * React に知らせるのは**変わったときだけ**——近づいた遊び場（`onFocus`）・話せる住人（`onFolk`）が替わった、
  * 描き終わった（`onReady`）、決めるボタンが押された（`onAction`）、押した建物・住人に着いた（`onArrive`）、
- * 段の切り替えの始めと終わり（`onMode`）、全景で遊びの場所を押した（`onFarPick`）。
+ * 段の切り替えの始めと終わり（`onMode`）。
  *
  * ## 段は全景（far）と近景（near）の2つだけ（0053・G-82・interaction.md 1章）
  *
  * - **全景**は島の上に据えたカメラ。中心と倍率は引きの解（`farLayout` の `FarOut`。島の枠が `setFar` で渡す）に
  *   そのまま従う（`sx = (x − cx)·s + W/2`）。あやとは追わない。家の絵を押しても何もしない（入口は HTML の札が持つ）。
- *   遊びの場所・予定地・ツリーを押すと `onFarPick` で知らせ、島の枠が近景へ降ろす
+ *   遊びの場所・予定地・ツリーを押しても何も起きない（ワープを置かない。G-128・G-129。降りるのは「島を歩く」だけ）
  * - **近景**は主人公を追うカメラ。倍率は `sNear`（画面の横幅にあやと 5.6人ぶん）、足元は画面の縦の `foot`。
  *   家・予定地の前では屋根が入るまで足元を下げる（持ち上げ）。住人と話すあいだは2人のまん中を追う
  * - 切り替えは見えている世界の矩形を 400ms で補間する。動きを減らす設定では1フレームで替える
@@ -81,6 +81,7 @@ import {
   TRANSITION_MS,
   WALK_SPEED,
   makeGeo,
+  newFacilities,
   sNear,
 } from "./layout";
 import { farIn, farLayout, type FarOut } from "./farLayout";
@@ -120,6 +121,8 @@ const SIGN_TEX = 2.5;
 const BRIDGE_RAIL = 16;
 /** ペット屋の札（決定の記録 0061） */
 const PET_SHOP_LABEL = "ペット屋";
+/** 第2版の新しい施設の札（G-136）。絵が届いて描くときだけ使う */
+const NEW_FACILITY_LABEL: Record<string, string> = { seedShed: "種の小屋", vet: "動物病院", coop: "鶏小屋" };
 /**
  * ほかの人の受けた位置へ寄せる長さ（秒）。新しい位置は**読む間**（`walkers.ts` の `WALK.pollMs` 2秒）ごとに届くので、
  * 「前の位置が届いてから今度が届くまで」の実際の間で寄せる（書く間 1.5 秒で寄せると、着いてから次が届くまで
@@ -181,11 +184,6 @@ export type SceneEvents = {
   onZoom?: (i: number, n: number) => void;
   /** 段の切り替えの始めと終わり（`setMode` で頼まれた段。同じ段なら出ない） */
   onMode: (mode: Mode, phase: "start" | "end") => void;
-  /**
-   * 全景で遊びの場所・予定地・ツリーを押した。
-   * "kitchen" | "market" | "recipe" | "errand" | "wardrobe" | "plot:<id>" | "square"
-   */
-  onFarPick: (spot: string) => void;
   /** 近景で話せる近さの住人が替わった（居なくなったら null）。全景では出さない */
   onFolk: (near: { icon: string } | null) => void;
   /** 主人公の足元（ワールド単位）。動いたときだけ、4Hz まで（島をながめるボタンの点） */
@@ -230,8 +228,13 @@ export type Scene = {
   setHeld: (m: Map<string, Held>) => void;
   /** 板が開いているあいだは歩かない */
   setPaused: (p: boolean) => void;
-  /** その遊び場の前まで歩く。`arrive` なら着いたときに `onArrive` */
+  /** その遊び場の前まで歩く。`arrive` なら着いたときに `onArrive`（確かめる道具だけが使う。遊ぶ人には行き方だけを出す） */
   walkTo: (spot: string, arrive?: boolean) => void;
+  /**
+   * 行き方（G-128）。足元からその遊び場の戸口まで、道の上に足あとを点々と出し、行き先が画面の外なら画面のふちに
+   * 向きの矢印を出す。歩くのは本人（自動では歩かない）。着いたら消える。null で消す
+   */
+  setRoute: (spot: string | null) => void;
   /** 島の枠の中の点を押したのと同じ（描き手が届く前に押された1回を、届いてから渡す） */
   tapAt: (sx: number, sy: number) => void;
   /** @deprecated 寄せ引き。+/− は無くした（interaction.md 5章）。描き手はもう持たない。統合の最後に消す */
@@ -468,6 +471,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     ...(wardrobe ? [{ id: "wardrobe", spot: "wardrobe", h: wardrobe, label: NAMES.wear }] : []),
     ...(def.petShop ? [{ id: "petshop", spot: "petshop", h: def.petShop, label: PET_SHOP_LABEL }] : []),
     ...(def.store ? [{ id: STORE_AT, spot: STORE_AT, h: def.store, label: STORE_LABEL }] : []),
+    /* 第2版の新しい施設（種の小屋・動物病院・鶏小屋。G-136）は、絵が目録に届いた日から描く */
+    ...newFacilities(def)
+      .filter(([, h]) => hasGameArt(h.art))
+      .map(([id, h]) => ({ id, spot: id, h, label: NEW_FACILITY_LABEL[id] ?? "" })),
   ];
   const propArt = (p: NonNullable<HouseDef["prop"]>) => spriteArt(p.sprite, p.h);
 
@@ -500,7 +507,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       add(townArt(h));
       if (h.prop && !h.prop.sprite.startsWith("@")) add(propArt(h.prop));
     }
-    for (const b of def.bridges) add(bridgeArt(b.id));
+    for (const b of def.bridges) add(bridgeArt(b.id, b.artW));
     /* 畑の柵・門・かかしは島に据えた物なので、町の飾りと同じく先に読む（`place` は読んだ絵しか置かない。
        区画と作物は育ちで替わるので、使うときに読む） */
     if (def.farm) for (const k of ["farm-fence-wattle", "farm-gate-wattle", "farm-scarecrow-snow"]) add(farmArt(k));
@@ -715,6 +722,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       f.s.position.set(f.x, f.y);
     }
   }
+  /** 行き方の足あと（地面の上・物の下。G-128） */
+  const routeDots = new Graphics();
+  routeDots.visible = false;
+  world.addChild(routeDots);
+
   /** 物。足元の線の y で奥から手前へ並べる */
   const things = new Container();
   things.sortableChildren = true;
@@ -1034,7 +1046,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   function drawBridge(b: BridgeDef) {
     const [[ax, ay], [bx, by]] = b.ends;
     const across = Math.abs(bx - ax) >= Math.abs(by - ay);
-    const art = bridgeArt(b.id);
+    const art = bridgeArt(b.id, b.artW);
     if (art && across) {
       const s = place(art, b.x, b.y + b.artW / 2, { label: `bridge:${b.id}`, kind: "bridge" });
       if (s) splitBridge(s, art, b.artW, `bridge:${b.id}`);
@@ -1233,10 +1245,14 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       const squeeze = (sp: Sprite | null, by: number) => {
         if (sp) sp.scale.x *= by;
       };
+      /* 門が手前（南）の辺に在るときは、門の幅に掛かる区切りを空ける（第2版の畑は、門が通りに面した南の辺） */
+      const gateArt = farmArt("farm-gate-wattle");
+      const gateW = gateArt ? (gameSize("farm-gate-wattle")?.w ?? 0) * gateArt.k : 0;
+      const southGate = Math.abs(gy - B[3]) < 2;
       for (let i = 0; i < n; i++) {
         const x = B[0] + step * (i + 0.5);
         squeeze(farmPut("farm-fence-wattle", x, B[1]), step / fw);
-        squeeze(farmPut("farm-fence-wattle", x, B[3]), step / fw);
+        if (!(southGate && Math.abs(x - gx) < (step + gateW) / 2 - 4)) squeeze(farmPut("farm-fence-wattle", x, B[3]), step / fw);
       }
       const side = Math.min(1, 9 / fw);
       for (let y = B[1] + 12; y < B[3]; y += 12) {
@@ -2328,6 +2344,77 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   guideMark.roundRect(-6, -30, 12, 22, 5).fill(0xff8a3d);
   guideMark.visible = false;
   over.addChild(guideMark);
+  /** 行き方の行き先が画面の外のとき、画面のふちに出す向きの矢印（画面の px で 1 倍。毎フレーム 1/倍率 に縮める） */
+  const routeArrow = new Graphics();
+  routeArrow.circle(0, 0, 19).fill({ color: 0xffffff, alpha: 0.92 });
+  routeArrow.poly([-7, -10, 11, 0, -7, 10]).fill(0xff8a3d);
+  routeArrow.visible = false;
+  over.addChild(routeArrow);
+  /** 行き方（G-128）。足あとは足元から 48 動くたびに引き直す（道さがしは押して歩くのと同じ `plan`） */
+  let route: { id: string; x: number; y: number; fx: number; fy: number } | null = null;
+  const ROUTE_STEP = 34;
+  const ROUTE_REDRAW = 48;
+  function setRoute(id: string | null) {
+    const s = id ? spotOf(id) : null;
+    route = s && id ? { id, x: s.x, y: s.y, fx: NaN, fy: NaN } : null;
+    if (!route) {
+      routeDots.clear();
+      routeDots.visible = false;
+      routeArrow.visible = false;
+    }
+  }
+  function drawRoute(t: number, v: View) {
+    if (!route || mode !== "near" || tr) {
+      routeDots.visible = false;
+      routeArrow.visible = false;
+      return;
+    }
+    /* 着いたら消える（話せる近さの半分まで寄ったら） */
+    if (Math.hypot(me.x - route.x, (me.y - route.y) * 1.4) < REACH * 0.6) return setRoute(null);
+    if (!(Math.hypot(me.x - route.fx, me.y - route.fy) < ROUTE_REDRAW)) {
+      route.fx = me.x;
+      route.fy = me.y;
+      const pts = [{ x: me.x, y: me.y }, ...plan(route.x, route.y)];
+      routeDots.clear();
+      /* 足元のすぐ前は空ける。左右の足を交互に（進む向きの横へ 5 単位ずらす） */
+      let at = 40;
+      let foot = 0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i];
+        const b = pts[i + 1];
+        const L = Math.hypot(b.x - a.x, b.y - a.y);
+        if (L < 0.01) continue;
+        const ux = (b.x - a.x) / L;
+        const uy = (b.y - a.y) / L;
+        for (; at < L; at += ROUTE_STEP) {
+          const side = foot++ % 2 ? 5 : -5;
+          const px = a.x + ux * at - uy * side;
+          const py = a.y + uy * at + ux * side;
+          routeDots.ellipse(px, py, 5, 3.2).fill({ color: 0xff8a3d, alpha: 0.9 });
+        }
+        at -= L;
+      }
+    }
+    routeDots.visible = true;
+    routeDots.alpha = 0.7 + 0.3 * Math.sin(t * 3);
+    /* 行き先（戸口の上の高さまで）が画面の中なら矢印は出さない */
+    const inView = route.x > v.x0 && route.x < v.x0 + v.w && route.y - 120 > v.y0 && route.y < v.y0 + v.h;
+    if (inView) {
+      routeArrow.visible = false;
+      return;
+    }
+    const m = 34 / lastS;
+    const cx = v.x0 + v.w / 2;
+    const cy = v.y0 + v.h / 2;
+    const dx = route.x - cx;
+    const dy = route.y - cy;
+    const k = Math.min(Math.abs((v.w / 2 - m) / (dx || 1e-6)), Math.abs((v.h / 2 - m) / (dy || 1e-6)));
+    routeArrow.position.set(cx + dx * k, cy + dy * k);
+    routeArrow.rotation = Math.atan2(dy, dx);
+    routeArrow.scale.set(1 / lastS);
+    routeArrow.alpha = 0.85 + 0.15 * Math.sin(t * 4);
+    routeArrow.visible = true;
+  }
   const ripple = new Graphics();
   ripple.visible = false;
   under.addChild(ripple);
@@ -2441,7 +2528,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       if (pl.sign) pl.sign.want = !b;
       if (!b) {
         /* 建つ前の姿（名所ごと。切り石・足場・縄の渡し板）。いまの杭と縄の格子はやめた（interaction.md 6.4） */
-        const art = plotArt(id, false);
+        const art = plotArt(id, false, pl.site.h);
         pl.anim = -1;
         waits.push(
           needArt(art).then((t) => {
@@ -2453,12 +2540,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         );
         continue;
       }
-      const art = plotArt(id, true);
+      const art = plotArt(id, true, pl.site.h);
       /* 初めて見る人には、工事のあとに出す（見えたときに始める。`stepBuild`）。それまでは建つ前の姿のまま */
       const fresh = !poster && !seenBuilt.has(id);
       if (fresh) {
         pl.anim = 0;
-        const before = plotArt(id, false);
+        const before = plotArt(id, false, pl.site.h);
         void needArt(before).then((t) => {
           if (t && pl.anim === 0 && pl.s.texture === Texture.EMPTY) {
             pl.s.texture = t;
@@ -2763,31 +2850,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     return hit;
   }
 
-  /**
-   * 全景で押した（interaction.md 1.2）。遊びの場所・予定地・ツリー・着せ替えの家は `onFarPick`、
-   * 入口の家の絵は何もしない（入口は HTML の札が持つ）。地面・住人も何もしない
-   */
-  function farPick(sx: number, sy: number) {
-    const hit = topHit(sx, sy, false);
-    if (hit) {
-      if (!hit.startsWith("town:")) ev.onFarPick(hit);
-      return;
-    }
-    /* 絵の小さい遊びの場所は、場所の広さで受ける（全景のかまどは1口 10px ほど） */
-    const { x, y } = toWorld(sx, sy);
-    const k = def.kitchen;
-    if (((x - k.x) / k.rx) ** 2 + ((y - k.y) / k.ry) ** 2 < 1) return ev.onFarPick("kitchen");
-    if (Math.abs(x - M.x) < M.len / 2 && Math.abs(y - M.y) < Math.max(M.w, 60)) return ev.onFarPick("market");
-    for (const p of geo.sites) if (Math.abs(x - p.x) < p.w / 2 && y > p.y - p.d && y < p.y + 10) return ev.onFarPick(`plot:${p.id}`);
-    /* 島の畑は柵の外形で受ける（全景の区画1つは約 20px。決定の記録 0066 段6） */
-    if (farmDef && geo.farmDist(x, y) < 8) return ev.onFarPick("farm");
-    if (Math.hypot(x - E.x, y - E.y) < 70) return ev.onFarPick("errand");
-    if (((x - SQUARE.x) / SQUARE.rx) ** 2 + ((y - SQUARE.y) / SQUARE.ry) ** 2 < 1) ev.onFarPick("square");
-  }
-
   function tapAt(sx: number, sy: number) {
     if (poster || paused || tr) return;
-    if (peekS === null && mode === "far") return farPick(sx, sy);
+    /* 引きで押しても何も起きない（遊びの場所へ降りるワープを置かない。G-128・G-129） */
+    if (peekS === null && mode === "far") return;
     /* 会話中に島を押したら、閉じるのは会話の板の持ち主（描き手は歩かない） */
     if (talkF) return;
     /* 建物を押したら、その入口の前まで歩き、着いたら知らせる（街の入口なら、その面へ）。住人なら話しに行く */
@@ -3458,15 +3524,15 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       if (pl.anim < 0 || !pl.built) continue;
       const at = pl.site;
       if (pl.anim === 0 && !inView(at.x, at.y)) continue;
-      const scaffold = tex.get(plotArt(id, false).src);
+      const scaffold = tex.get(plotArt(id, false, pl.site.h).src);
       if (pl.anim === 0) {
         if (!scaffold) continue;
         pl.anim = 1e-6;
       }
       pl.anim += dt;
       const a = pl.anim;
-      const sArt = plotArt(id, false);
-      const bArt = plotArt(id, true);
+      const sArt = plotArt(id, false, pl.site.h);
+      const bArt = plotArt(id, true, pl.site.h);
       if (a < BUILD_SEC) {
         /* 足場が揺れ、金づちの火花と土ぼこり（ガチャンガチャン） */
         if (scaffold && pl.s.texture !== scaffold) {
@@ -3752,6 +3818,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     guideMark.visible = !!g && focus !== g.id && sa > 0;
     guideMark.alpha = sa;
     if (g) guideMark.position.set(g.x, (markY.get(g.id) ?? g.y - 150) + Math.sin(t * 4) * 6);
+    drawRoute(t, lastView);
 
     /* 押した印 */
     if (rippleT < 1) {
@@ -3894,6 +3961,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       if (p) stopInput();
     },
     walkTo,
+    setRoute,
     tapAt,
     setMode,
     setFar(out) {
