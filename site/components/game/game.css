@@ -3,7 +3,7 @@
    表紙の最初の読み込みには乗らない。島の枠・止まった1枚・ジョイスティック・寄せ引きの形は
    最初から要るので `app/css/gameisle.css`（表紙と一緒に読まれる）が持つ。
 
-   - 道具（コイン・帯・メニュー・決めるボタン）は**島の枠の中**に置く。ページの頭と足には掛けない
+   - 道具（帯・決めるボタン・+N・メニューのパネル・会話の板）は**島の枠の中**に置く。ページの頭と足には掛けない
    - 島を送って画面の外へ出たら、道具も島と一緒に外へ出る（描き手も止まる）
    - 字は帯1本。押せるものは 48px 以上。押せるものだけが厚み（下の影）を持つ
    - 板（下から出る紙）だけは**ページの上**に出す（`body` の直下）。中だけは縦に送れる（`pan-y`）
@@ -28,32 +28,14 @@
 
 /* ---------------------------------------------------------------- 上の段 */
 
-/* コイン。スマホは左上（右上は看板の印）。広い画面は右の列のいちばん上 */
-.play-purse {
-  position: absolute;
-  top: calc(12px + env(safe-area-inset-top));
-  left: calc(12px + env(safe-area-inset-left));
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  padding: 0 16px;
-  border: 2.5px solid var(--frame-dark);
-  border-radius: 999px;
-  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
-  box-shadow: 0 var(--pop-d2) 0 var(--frame-deep);
-  font-size: 16px;
-}
-.play-purse:active { transform: translateY(4px); box-shadow: none; }
-
 /* 字の帯。**島の上の字はここ1本だけ**（案内鳥のことば・受け取ったもの・断られた理由）。
-   スマホはコインの下（島が動いているあいだ看板は引いている。`app/css/gameisle.css`）、
+   スマホは上のまん中（左上の「島をながめる」と右上のメニューの時計のあいだ。interaction.md 1.6・3.7）、
    広い画面は下のまん中（看板と「今日の島」の板を避ける） */
 .play-band {
   position: absolute;
-  top: calc(68px + env(safe-area-inset-top));
-  left: 12px;
-  right: 12px;
+  top: calc(8px + env(safe-area-inset-top));
+  left: 80px;
+  right: 80px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -84,34 +66,7 @@
 .play-band-go:active { transform: translateY(3px); box-shadow: none; }
 @keyframes play-in { from { opacity: 0; transform: translateY(-6px); } }
 
-/* ---------------------------------------------------------------- 右の縦1列と、決めるボタン */
-
-/* メニュー。スマホは**左の縦1列**（帯の下）。右の列にあったときは、降り立った画面で
-   「やってほしいこと」の札の半分を隠していた（390 幅の実測）。左下はジョイスティック、右は寄せ引き */
-.play-menu {
-  position: absolute;
-  left: calc(10px + env(safe-area-inset-left));
-  top: calc(134px + env(safe-area-inset-top));
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.play-menu-btn {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 1px;
-  width: 56px;
-  height: 56px;
-  padding: 0;
-  border: 2.5px solid var(--frame-dark);
-  border-radius: 20px;
-  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
-  box-shadow: 0 var(--pop-d2) 0 var(--frame-deep);
-}
-.play-menu-btn img { width: 28px; height: 28px; object-fit: contain; }
-.play-menu-btn span { font-size: 10px; font-weight: 900; line-height: 1.1; white-space: nowrap; letter-spacing: -0.04em; }
-.play-menu-btn:active { transform: translateY(4px); box-shadow: none; }
+/* ---------------------------------------------------------------- 決めるボタン */
 
 /* 決めるボタン。**近づいた遊び場の1つだけ**が、右下に大きく出る（左下はジョイスティック） */
 .play-act {
@@ -139,20 +94,38 @@
 .play-act:active { transform: translateY(6px); box-shadow: 0 0 0 var(--frame-deep); }
 @keyframes play-pop { from { transform: scale(0.85); opacity: 0; } }
 
-/* 背の低い枠（横にした電話）。メニューを詰めて、決めるボタンに掛からないようにする */
-@media (max-height: 640px) and (max-width: 639px) {
-  .play-menu { gap: 6px; }
-  .play-menu-btn { width: 50px; height: 50px; border-radius: 16px; }
-  .play-menu-btn img { width: 24px; height: 24px; }
+/*
+ * スマホの帯は時計と「島をながめる」のあいだ（幅 W−160px。390 幅で 230px）。鳥を小さくし、字は2行まで、
+ * 「つれていって」は字の下の段へ回す（横に並べると字が1行5字ほどになる）。断られた理由だけは長い
+ * （いちばん長いもので35字）ので3行まで出す（切ると、なぜ断られたかが読めない）
+ */
+@media (max-width: 639px) {
+  .play-band {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 6px;
+    min-height: 0;
+    padding: 6px 10px;
+    border-radius: 18px;
+  }
+  .play-band img { width: 26px; height: 26px; }
+  .play-band p {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  .play-band.is-say p { -webkit-line-clamp: 3; line-clamp: 3; }
+  .play-band-go { flex-basis: 100%; }
 }
 
-/* 広い画面。看板が上（タブレットはまん中、PC は左上）にいるので、コインは右の列の頭に置き、帯は下のまん中へ */
+/* 広い画面。看板が上（タブレットはまん中、PC は左上）にいるので、帯は下のまん中へ */
 @media (min-width: 640px) {
-  .play-purse { left: auto; right: 16px; top: 16px; }
-  .play-menu { left: auto; right: 16px; top: 80px; gap: 10px; }
-  .play-menu-btn { width: 64px; height: 64px; }
-  .play-menu-btn img { width: 32px; height: 32px; }
-  .play-menu-btn span { font-size: 10.5px; letter-spacing: 0; }
   .play-band {
     top: auto;
     bottom: 92px;
@@ -166,19 +139,313 @@
   .play-act { bottom: 86px; right: 16px; max-width: 320px; }
 }
 @media (min-width: 1024px) {
-  /* PC は「今日の島」の板が右上。列はその下から */
-  .play-purse { top: 88px; right: 20px; }
-  .play-menu { top: 152px; right: 20px; }
   .play-act { bottom: 18px; right: 20px; }
 }
 @keyframes play-in-low { from { opacity: 0; transform: translate(-50%, 6px); } }
 
-/* 案内が指しているボタン（メニュー・決めるボタン） */
+/* 案内が指しているボタン（メニューのタイル・決めるボタン。時計の輪は `app/css/gameisle.css`） */
 .is-guide { animation: play-ring 1.3s ease-out infinite; }
 @keyframes play-ring {
   0% { outline: 0 solid rgba(255, 138, 61, 0.8); outline-offset: 0; }
   100% { outline: 10px solid rgba(255, 138, 61, 0); outline-offset: 2px; }
 }
+
+/* ---------------------------------------------------------------- メニューのパネル（時計の下。interaction.md 3.2） */
+
+/*
+ * 時計（`.gm-watch`）と箱（`.gm`）の見た目は `app/css/gameisle.css`。ここはパネルの中身だけ。
+ * パネルと幕は島の枠（`.gi-frame`）を基準に置く。重なりは 道具の層（7）＜ 幕（8）＜ パネル（9）。
+ * 全画面にしない（幕はうすく、島が見えている）
+ */
+.gm-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: rgba(20, 30, 50, 0.12);
+  -webkit-tap-highlight-color: transparent;
+}
+.gm-panel {
+  position: absolute;
+  z-index: 9;
+  top: calc(96px + env(safe-area-inset-top));
+  right: calc(8px + env(safe-area-inset-right));
+  width: min(calc(100% - 16px), 320px);
+  max-height: calc(100% - 108px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding: 12px 12px 10px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(40, 60, 90, 0.22), 0 2px 6px rgba(40, 60, 90, 0.12);
+  color: var(--ink);
+  font-family: var(--font-body);
+  transform-origin: top right;
+  animation: gm-in 0.12s ease-out;
+}
+@keyframes gm-in { from { opacity: 0; transform: scale(0.96); } }
+.gm-panel button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gm-panel img { -webkit-user-drag: none; }
+
+/* 見出しの行: 自分の姿・名前・コインとジュエル・右に「？」 */
+.gm-head { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 2px 10px; }
+.gm-me {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #eef6fb;
+  overflow: hidden;
+}
+.gm-me img { width: 48px; height: 48px; object-fit: contain; }
+.gm-who { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.gm-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 900; }
+.gm-purse { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 900; }
+
+/* 「？」。押すとその場に小さな吹き出し（決定 1-1） */
+.gm-help { position: relative; flex: none; margin-left: auto; }
+.gm-help-btn {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.gm-help-btn span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--frame-dark);
+  border-radius: 50%;
+  background: var(--paper);
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1;
+}
+.gm-help-btn[aria-expanded="true"] span { background: #ffe08a; }
+.gm-help-pop {
+  position: absolute;
+  z-index: 2;
+  top: 46px;
+  right: 0;
+  width: min(270px, calc(100vw - 48px));
+  padding: 10px 12px;
+  border: 2px solid var(--frame);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 6px 16px rgba(40, 60, 90, 0.18);
+}
+.gm-help-pop ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.gm-help-pop li { display: grid; gap: 1px; font-size: 12.5px; line-height: 1.45; }
+.gm-help-pop b { font-size: 13px; font-weight: 900; }
+
+/* タイル。2列、1つ 120×96 以上（絵 56px・字 13px） */
+.gm-tiles { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gm-tile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 120px;
+  min-height: 96px;
+  padding: 8px 4px;
+  border: 2px solid #e3ecf3;
+  border-radius: 16px;
+  background: #f7fbfe;
+}
+.gm-tile img { width: 56px; height: 56px; object-fit: contain; }
+.gm-tile span { font-size: 13px; font-weight: 900; line-height: 1.2; }
+.gm-tile:active { transform: translateY(2px); }
+.gm-tile:focus-visible,
+.gm-close:focus-visible,
+.gm-help-btn:focus-visible { outline: 3px solid var(--sea-deep); outline-offset: 2px; }
+/* 新しいものがある印。色だけに頼らない（読み上げは「新しいものがあります」） */
+.gm-tile-dot {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #e5484d;
+}
+.gm-today { margin-top: 10px; }
+.gm-tagline { margin: 8px 2px 0; font-size: 12.5px; font-weight: 800; color: var(--ink-2); line-height: 1.5; }
+.gm-close {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 10px;
+  border: 2px solid var(--frame-dark);
+  border-radius: 999px;
+  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-deep);
+  font-size: 15px;
+  font-weight: 900;
+}
+.gm-close:active { transform: translateY(3px); box-shadow: none; }
+@media (min-width: 640px) {
+  .gm-panel { top: calc(112px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); width: 360px; }
+  .gm-tile { min-width: 136px; min-height: 104px; }
+}
+
+/* +N（コインとジュエルの増減）。時計の左下に出して 1.6 秒で消える（interaction.md 3.6） */
+.gm-toast {
+  position: absolute;
+  top: calc(64px + env(safe-area-inset-top));
+  right: calc(76px + env(safe-area-inset-right));
+  pointer-events: none;
+}
+.gi-play > .gm-toast { pointer-events: none; }
+.gm-toast:empty { display: none; }
+.gm-toast-in {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 12px rgba(40, 60, 90, 0.2);
+  animation: gm-rise 1.6s ease-out both;
+}
+.gm-toast-n { display: inline-flex; align-items: center; gap: 4px; }
+.gm-toast-n img { width: 20px; height: 20px; object-fit: contain; }
+.gm-toast-n b { font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; }
+@keyframes gm-rise {
+  0% { opacity: 0; transform: translateY(8px); }
+  12% { opacity: 1; transform: translateY(0); }
+  80% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(0); }
+}
+@media (min-width: 640px) {
+  .gm-toast { top: calc(78px + env(safe-area-inset-top)); right: calc(92px + env(safe-area-inset-right)); }
+}
+
+/* ---------------------------------------------------------------- 住人と話す板（近景だけ。interaction.md 4.4） */
+
+/* 名前の札の色。住人ごとに6色のどれか（`talk.ts` の `tagColor`）。白い字との明るさの比は、どれも 4.5 以上 */
+.gi-play {
+  --gt-c1: #1d7a80;
+  --gt-c2: #c2416a;
+  --gt-c3: #2f6db5;
+  --gt-c4: #3b7f3a;
+  --gt-c5: #7a52b3;
+  --gt-c6: #a8541b;
+}
+.gt {
+  position: absolute;
+  z-index: 2;
+  left: calc(12px + env(safe-area-inset-left));
+  right: calc(12px + env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  min-height: 120px;
+  padding: 26px 22px 22px;
+  border-radius: 22px;
+  background: #fffdf8;
+  box-shadow: 0 8px 24px rgba(40, 60, 90, 0.18);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+  cursor: pointer;
+  outline: none;
+  animation: gt-in 0.14s ease-out;
+}
+.gt:focus-visible { box-shadow: 0 8px 24px rgba(40, 60, 90, 0.18), 0 0 0 3px var(--sea-deep); }
+@keyframes gt-in { from { opacity: 0; transform: translateY(8px); } }
+.gt-tag {
+  position: absolute;
+  top: -14px;
+  left: 20px;
+  max-width: calc(100% - 120px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--tag, var(--gt-c1));
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.4;
+  box-shadow: 0 2px 6px rgba(40, 60, 90, 0.2);
+}
+.gt-line { margin: 0; padding-right: 8px; font-weight: 700; overflow-wrap: anywhere; }
+/* 「つぎ」の三角。最後の言葉では出さない（次の押しで閉じる） */
+.gt-next {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: 16px;
+  height: 12px;
+  margin-left: -8px;
+  fill: var(--tag, var(--gt-c1));
+  animation: gt-bob 1.2s ease-in-out infinite;
+}
+.gt[data-last] .gt-next { display: none; }
+@keyframes gt-bob { 50% { transform: translateY(3px); } }
+/* 雪の結晶（バルカンの冬の飾り。絵文字は使わない） */
+.gt-deco {
+  position: absolute;
+  top: 10px;
+  right: 96px;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #9cc7e4;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.gt-close {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  min-width: 72px;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.gt-close:focus-visible { outline: 3px solid var(--sea-deep); outline-offset: -3px; }
+@media (min-width: 640px) {
+  .gt {
+    left: 50%;
+    right: auto;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    width: clamp(420px, 55%, 720px);
+    min-height: max(140px, 27%);
+    padding: 30px 28px 26px;
+    font-size: 18px;
+    transform: translateX(-50%);
+    animation-name: gt-in-wide;
+  }
+  .gt-tag { font-size: 15px; }
+}
+@keyframes gt-in-wide { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+/*
+ * 話しているあいだは画面の道具を隠す（interaction.md 4.5）。時計・ながめる・ジョイスティックの隠しは
+ * 島の枠の CSS（`app/css/gameisle.css`）も持つが、この束が来ていないと会話は起きないので、ここにも書いて
+ * 確かに隠す（同じ `visibility:hidden` なので、両方あっても変わらない）
+ */
+.gi-frame[data-talk] :is(.gi-stick, .gm, .gi-look, .play-band, .play-act, .gm-toast) { visibility: hidden; }
 
 /* ---------------------------------------------------------------- 板（ページの上に出す） */
 
@@ -513,5 +780,10 @@
   .is-guide { animation: none; }
   .g-sheet,
   .play-band,
-  .play-act { animation: none; }
+  .play-act,
+  .gm-panel,
+  .gt,
+  .gt-next { animation: none; }
+  /* +N は浮かない。出して、1.6 秒で消すだけ */
+  .gm-toast-in { animation: none; }
 }
