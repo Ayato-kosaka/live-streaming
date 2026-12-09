@@ -83,8 +83,10 @@ export default function ErrandSheet({ p }: { p: Play }) {
               <b className="g-name">{tier.name}</b>
               <span className="g-sub gp-time">
                 {rideOf(tier.id).name}で
-                <Icon name="clock" size={15} />
-                {minutesWord(tier.minutes)}
+                <span className="rd-when">
+                  <Icon name="clock" size={15} />
+                  {minutesWord(tier.minutes)}
+                </span>
               </span>
             </div>
             <Go
