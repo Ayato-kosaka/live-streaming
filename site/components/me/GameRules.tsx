@@ -268,8 +268,8 @@ export default function GameRules() {
           <thead>
             <tr>
               <th scope="col">材料</th>
-              <th scope="col">まとめた材料</th>
-              <th scope="col">出どころ</th>
+              <th scope="col" className="gr-l">まとめた材料</th>
+              <th scope="col" className="gr-l">出どころ</th>
               <th scope="col">レア度</th>
               <th scope="col">1枚の確率</th>
               <th scope="col">めやす</th>
@@ -380,15 +380,15 @@ export default function GameRules() {
           <thead>
             <tr>
               <th scope="col">並び</th>
-              <th scope="col">料理</th>
-              <th scope="col">材料</th>
+              <th scope="col" className="gr-l">料理</th>
+              <th scope="col" className="gr-l">材料</th>
               <th scope="col">調理時間</th>
               <th scope="col">材料のめやす</th>
               <th scope="col">料理のめやす</th>
               <th scope="col">買い取り</th>
               <th scope="col">市場で買って作る儲け</th>
               <th scope="col">レシピの値段</th>
-              <th scope="col">レシピ屋に並ぶ条件</th>
+              <th scope="col" className="gr-l">レシピ屋に並ぶ条件</th>
             </tr>
           </thead>
           <tbody>
@@ -470,7 +470,7 @@ export default function GameRules() {
           <thead>
             <tr>
               <th scope="col">#</th>
-              <th scope="col">かまど</th>
+              <th scope="col" className="gr-l">かまど</th>
               <th scope="col">絵（目録）</th>
               <th scope="col">開く条件（島ぜんぶの料理）</th>
               <th scope="col">鍵</th>
@@ -513,9 +513,9 @@ export default function GameRules() {
           <thead>
             <tr>
               <th scope="col">置く順</th>
-              <th scope="col">建物・見た配信・絵</th>
+              <th scope="col" className="gr-l">建物・見た配信・絵</th>
               <th scope="col">置く日</th>
-              <th scope="col">条件（基準の数）</th>
+              <th scope="col" className="gr-l">条件（基準の数）</th>
               {PEOPLE.map((n) => (
                 <th key={n} scope="col">{n}人の島</th>
               ))}

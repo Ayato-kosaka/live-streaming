@@ -107,6 +107,8 @@
 .gr-t thead th:first-child,
 .gr-t tbody th { text-align: left; }
 .gr-t tbody th { font-weight: 400; }
+/* 左に寄せた欄（名前・まとめた材料・条件）は、見出しも左に寄せる */
+.gr-t thead th.gr-l { text-align: left; }
 .gr-t tbody tr:last-child th,
 .gr-t tbody tr:last-child td { border-bottom: 0; }
 .gr-t td.gr-wrap { white-space: normal; text-align: left; width: 210px; font-size: 12.5px; line-height: 1.5; }
