@@ -430,15 +430,20 @@ export function startWalk(o: WalkOpts): () => void {
 /* ------------------------------------------------------------ 見本（手元の配りで、同じ箱の別のタブ） */
 
 const MOCK_KEY = "island-game:walk:mock";
+/**
+ * 見本の歩く人の絵。手元の配りにはキャラクターの絵の口が無いので、島の住人の絵（`art.ts` の `villager-*`）で描く。
+ * 名前は出さない（`scene.ts` の `makeWalker` が `art:` を見て絵を替える）
+ */
+const MOCK_BOT_ART = ["art:villager-b", "art:villager-c", "art:villager-e"];
 
 /**
  * 見本の行き来。同じ箱（同じ origin）のタブどうしで、localStorage を印の入れ物にする。
  * サーバーの時刻の代わりに手元の時計。`who` が鍵（`?walkas=` の絵）
  *
- * `bots` を渡すと、タブが1つでも、住人名簿の絵で `bots` 人が自分の降り立った点のまわりを歩く
+ * `bots` を渡すと、タブが1つでも、島の住人の絵で `bots` 人が自分のそばを輪になって歩く
  * （オーナー 2026-12-09「ほかの人がモックで動いて見える」）。見本の画面だけ。自己テストは渡さない（2つのタブの行き来だけを測る）
  */
-export function mockWalk(who: string, opt: { bots?: number } = {}): WalkLink {
+export function mockWalk(who: string, opt: { bots?: number; at?: () => { x: number; y: number } | null } = {}): WalkLink {
   const all = (): Record<string, WalkRow> => {
     try {
       return JSON.parse(localStorage.getItem(MOCK_KEY) ?? "{}") as Record<string, WalkRow>;
@@ -452,20 +457,16 @@ export function mockWalk(who: string, opt: { bots?: number } = {}): WalkLink {
     localStorage.setItem(MOCK_KEY, JSON.stringify(a));
   };
   let lastMark: WalkMark | null = null;
-  /* 歩く見本の人。絵は住人名簿から自分と違う絵を選ぶ。輪の中心は書いた点で止め、自分が遠く（別の遊び場）へ
+  /* 歩く見本の人。絵は島の住人の絵（`MOCK_BOT_ART`）。輪の中心は書いた点で止め、自分が遠く（別の遊び場）へ
      移ったときだけ置き直す（そばを歩くあいだは追いかけない。近景の画面の外で回って「0人」に見えない） */
   let botIcons: string[] | null = null;
   let botAt: { x: number; y: number } | null = null;
   const botRows = async (): Promise<WalkRow[]> => {
     const n = opt.bots ?? 0;
-    const m = lastMark;
+    /* 自分の印（キャラクターの姿で歩くとき）か、いまの足元（あやとの姿のときは印を書かない） */
+    const m = lastMark ?? opt.at?.() ?? null;
     if (!n || !m) return [];
-    if (!botIcons) {
-      const { RESIDENTS } = await import("@/content/residents");
-      botIcons = RESIDENTS.map((r) => r.icon ?? "")
-        .filter((i) => i && i !== m.icon)
-        .slice(1, 1 + n);
-    }
+    botIcons ??= MOCK_BOT_ART.slice(0, n);
     if (!botAt || Math.hypot(m.x - botAt.x, m.y - botAt.y) > 320) botAt = { x: m.x, y: m.y };
     const at0 = botAt;
     const t = Date.now();

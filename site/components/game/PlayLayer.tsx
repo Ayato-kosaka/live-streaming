@@ -671,7 +671,7 @@ export default function PlayLayer(props: PlayProps) {
   const uid = auth.user?.uid ?? null;
   const walkLink = useMemo<WalkLink | null>(() => {
     if (poster || !me) return null;
-    if (mockFlag !== null) return mockWalk(`mock:${charId ?? "ayato"}`, { bots: 2 });
+    if (mockFlag !== null) return mockWalk(`mock:${charId ?? "ayato"}`, { bots: 2, at: () => scene.current?.pose() ?? null });
     return uid ? restWalk(GAME_ISLAND, uid, auth.token) : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 鍵は人が替わったときだけ作り直す
   }, [poster, !!me, mockFlag, uid, charId]);
