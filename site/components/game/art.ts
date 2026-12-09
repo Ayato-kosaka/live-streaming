@@ -162,6 +162,11 @@ const WINTER: readonly [string, number, number, number, Borrow][] = [
   ["adventure-gate", K_TOWN, 110, 120, { sprite: "fence-gate" }],
   ["adventure-signpost", K_PROP, 72, 40, { sprite: "signpost-flags" }],
   ["errand-birdhouse", K_TOWN, 122, 44, { game: "errand-post" }],
+  /* 売店（市場の買い取り台を置く建物。東欧の安売りスーパー風、字・ロゴなし）。届くまでは街の家の絵を借りる */
+  ["discount-store", K_TOWN, 120, 140, { sprite: "hall-museum" }],
+  /* 施設の主（実際に出会った2人。`keepers.ts`）。届くまでは住人の仮の姿を借りる（住人の背 46 より少し高い） */
+  ["npc-fred", K_PROP, 52, 26, { sprite: "villager-male-d" }],
+  ["npc-nextlevel", K_PROP, 52, 26, { sprite: "villager-male-f" }],
   /* 空き地（割り当てたときに描く。いまは描かない） */
   ...(["lot-a", "lot-b", "lot-c", ...Array.from({ length: 15 }, (_, i) => `lot-r${String(i + 1).padStart(2, "0")}`)].map(
     (k): [string, number, number, number, Borrow] => [k, K_LANDMARK, 54, 110, { game: "plot-scaffold" }],
@@ -253,6 +258,14 @@ export const bridgeArt = (id: string): Art | null => {
   const key = BRIDGE_ART[id];
   return key && hasGameArt(key) ? game(key, K_TOWN) : null;
 };
+
+/**
+ * おつかいの乗り物の絵の鍵（小・中・大の冒険。`rides.ts`）。届いた絵があれば島の上と板でその絵、
+ * 届くまでは描き手と `Ride.tsx` が形の分かる簡単な描きで出す（借りる絵が無いので、ここでは表に入れない）
+ */
+export const RIDE_KEYS = ["errand-tram", "errand-minibus", "errand-coach"] as const;
+/** 乗り物の絵（届いていなければ null）。縮尺は街の仲間 */
+export const rideArt = (key: string): Art | null => (hasGameArt(key) ? game(key, K_TOWN) : null);
 
 /** かまどの絵（開いた・閉じた）。1口に1枚ずつ（#1635） */
 export const stoveArt = (id: string, open: boolean): Art => game(`${id}:${open ? "open" : "closed"}`, K_STOVE);

@@ -44,8 +44,9 @@ const onSale = (l: Listing, now: number) => l.status === "open" && l.expiresAt >
  */
 const backOf = (l: Listing, now: number) => (onSale(l, now) ? 0 : l.left);
 
-export default function MarketSheet({ p }: { p: Play }) {
-  const [tab, setTab] = useState<Tab>("buy");
+/** `tab` … はじめに開くタブ（売店から入ったときは「買い取り台」。`keepers.ts`） */
+export default function MarketSheet({ p, tab: first }: { p: Play; tab?: Tab }) {
+  const [tab, setTab] = useState<Tab>(first ?? "buy");
   const [key, setKey] = useState<ItemKey | null>(null);
   const { loadBoard } = p;
   useEffect(() => loadBoard(), [loadBoard]);

@@ -51,6 +51,7 @@ import { makeGeo } from "./layout";
 import { FOLK_MAX, createScene, type Mode, type Scene, type SceneView } from "./scene";
 import type { FarOut } from "./farLayout";
 import { WARDROBE_AT, markSeen, readSeen, stepOf } from "./tutorial";
+import { STORE_AT, STORE_LABEL, keeperOf } from "./keepers";
 import { WHY, listingWord } from "./words";
 import { Sheet, type Play, type SheetId } from "./ui";
 import Menu, { useMenuFresh, type TileId } from "./Menu";
@@ -599,7 +600,7 @@ export default function PlayLayer(props: PlayProps) {
           return [s.id, { open, slug: job?.slug ?? null, endsAt: job?.endsAt ?? null }];
         }),
       ),
-      errand: me?.errand ? { endsAt: me.errand.endsAt } : null,
+      errand: me?.errand ? { endsAt: me.errand.endsAt, tier: me.errand.tier } : null,
       built: Object.fromEntries(PLOTS.map((p) => [p.id, builtOf(p.id)])),
       wear: canWear ? (me?.wear ?? WEAR_DEFAULT) : null,
       skew: skew.current,
@@ -687,6 +688,9 @@ export default function PlayLayer(props: PlayProps) {
    */
   const nameOf = useCallback(
     (icon: string): string | null => {
+      /* 施設の主は、オーナーが付けた呼び名をそのまま（`keepers.ts`） */
+      const keeper = keeperOf(icon);
+      if (keeper) return keeper.name;
       const n = show.get(icon)?.name;
       if (n) return n;
       if (mockFlag === null) return null;
@@ -775,6 +779,9 @@ export default function PlayLayer(props: PlayProps) {
         }
         case "market":
           return needMe("market");
+        case "store":
+          /* 売店は、市場の板の「買い取り台」を開く */
+          return needMe("market", "back");
         case "recipe":
           return needMe("recipe");
         case "kitchen":
@@ -806,6 +813,8 @@ export default function PlayLayer(props: PlayProps) {
       }
       case "market":
         return { label: "市場をのぞく", run, tone: "main" };
+      case "store":
+        return { label: `${STORE_LABEL}に入る`, run, tone: "main" };
       case "recipe":
         return { label: "レシピ屋に入る", run, tone: "main" };
       case "kitchen":
@@ -1002,7 +1011,7 @@ export default function PlayLayer(props: PlayProps) {
       {play && sheet.id === "kitchen" && <KitchenSheet p={play} />}
       {play && sheet.id === "errand" && <ErrandSheet p={play} />}
       {play && sheet.id === "recipe" && <ShopSheet p={play} />}
-      {play && sheet.id === "market" && <MarketSheet p={play} />}
+      {play && sheet.id === "market" && <MarketSheet p={play} tab={sheet.arg === "back" ? "back" : undefined} />}
       {play && sheet.id === "bag" && <BagSheet p={play} />}
       {play && canWear && sheet.id === "wear" && <WearSheet p={play} />}
     </div>

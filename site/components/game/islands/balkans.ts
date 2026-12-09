@@ -209,10 +209,8 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
   ["bazaar", "kilim-rail", 863, 775, 0],
   ["bazaar", "kilim-rail", 775, 780, 0],
   ["bazaar", "pepper-rack", 637, 813, 1],
-  ["bazaar", "pepper-rack", 811, 763, 1],
   ["bazaar", "pottery-stack", 801, 935, 0],
   ["bazaar", "pottery-stack", 765, 932, 1],
-  ["bazaar", "beehive-snow", 818, 785, 1],
   ["bazaar", "string-lights-warm", 697, 775, 0],
   ["bazaar", "string-lights-warm", 833, 778, 1],
   ["kitchen-courtyard", "courtyard-well", 640, 1066, 0],
@@ -462,6 +460,13 @@ const WARDROBE: HouseDef & { site: string } = {
   site: "R14",
 };
 
+/*
+ * 売店（市場の買い取り台を置く建物。オーナー 2026-12-09「売店は安売りスーパー風の建物」）。
+ * 市場の屋台の奥（北）に、屋台を前に並べる形で建てる（市場の通りの南はかまどの広場、東は川で空きが無い）。
+ * 入口の前は屋台がふさぐので、立つ所は通りの東の端（橋のたもとの広場の手前）に置く
+ */
+const STORE: HouseDef = { ...house(812, 758, 120, 40, 112, "discount-store", "roof", 668, "hall-museum"), stand: [880, 884] };
+
 export const BALKANS: IslandDef = {
   key: "balkans",
   world: { w: 2700, h: 1800 },
@@ -621,6 +626,7 @@ export const BALKANS: IslandDef = {
       lot: site("O5", "square-facing", 1360, 1550, 110, 60, 140, [1360, 1584], "lot-a", { plot: "xmas-market-big" }) },
   ],
   wardrobe: WARDROBE,
+  store: STORE,
   residentsWander: [
     { area: "town-square", x: 1430, y: 960, rx: 175, ry: 90, max: 4 },
     { area: "market-lane", x: 790, y: 880, rx: 120, ry: 30, max: 2 },

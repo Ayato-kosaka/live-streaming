@@ -124,7 +124,7 @@ export const REACH = 112;
 export const REACH_KITCHEN = 230;
 
 /** 遊び場（押せば札が開くもの）の種類。着せ替えの家は decisions2 1-7（板をつなぐのは包み D） */
-export type SpotKind = "town" | "market" | "recipe" | "kitchen" | "errand" | "plot" | "wardrobe";
+export type SpotKind = "town" | "market" | "recipe" | "kitchen" | "errand" | "plot" | "wardrobe" | "store";
 
 export type Spot = {
   /** 遊び場の鍵。街は `town:<SpotId>`、予定地は `plot:<id>` */
@@ -360,6 +360,7 @@ export function makeGeo(def: IslandDef) {
     ...Object.entries(def.town).map(([id, h]) => ({ id: `town:${id}`, r: footOf(h) })),
     { id: "recipe", r: footOf(def.recipe) },
     ...(def.wardrobe ? [{ id: "wardrobe", r: footOf(def.wardrobe) }] : []),
+    ...(def.store ? [{ id: "store", r: footOf(def.store) }] : []),
     ...sites.map((s) => ({
       id: `plot:${s.id}`,
       r: [s.x - s.w / 2, s.y - s.d, s.x + s.w / 2, s.y] as Rect,
@@ -423,6 +424,8 @@ export function makeGeo(def: IslandDef) {
     { id: "errand", kind: "errand", x: def.errand.stand[0], y: def.errand.stand[1] },
     ...sites.map((s) => ({ id: `plot:${s.id}`, kind: "plot" as const, plot: s.id, x: s.stand[0], y: s.stand[1] })),
     ...(def.wardrobe ? [{ id: "wardrobe", kind: "wardrobe" as const, x: def.wardrobe.stand[0], y: def.wardrobe.stand[1] }] : []),
+    /* 売店（市場の買い取り台。`keepers.ts`） */
+    ...(def.store ? [{ id: "store", kind: "store" as const, x: def.store.stand[0], y: def.store.stand[1] }] : []),
   ];
   const spotById = (id: string) => spots.find((s) => s.id === id);
 
