@@ -1,0 +1,526 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "p1",
+ "style": "presets/surprise.json",
+ "sources": {
+  "c2_03": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/art/03_71qdpTQ80m8iOzTFlsL1.mp4",
+   "watermark": "prism_live",
+   "t0": 120.0
+  },
+  "c2_05": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/art/05_CWf1VYjmpyWkvzUPDMxB.mp4",
+   "watermark": "prism_live",
+   "t0": 240.0
+  },
+  "c2_04": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/art/04_TsUBusoxOsFr17vBZuQ2.mp4",
+   "watermark": "prism_live",
+   "t0": 180.0
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/ingest/MozFyJWAoBs/clips/02_0-02-08_0-02-40.mp4",
+   "watermark": "prism_live",
+   "t0": 128.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/ingest/MozFyJWAoBs/clips/04_0-05-00_0-06-30.mp4",
+   "watermark": "prism_live",
+   "t0": 300.0
+  },
+  "c2_02": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/art/02_gwfK5ZC8GAvQ4xNJxqmZ.mp4",
+   "watermark": "prism_live",
+   "t0": 60.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/ingest/MozFyJWAoBs/clips/06_0-08-10_0-08-50.mp4",
+   "watermark": "prism_live",
+   "t0": 490.0
+  },
+  "c07": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/ingest/MozFyJWAoBs/clips/07_0-09-30_0-11-35.mp4",
+   "watermark": "prism_live",
+   "t0": 570.0
+  },
+  "c08": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/ingest/MozFyJWAoBs/clips/08_0-29-00_0-31-58.mp4",
+   "watermark": "prism_live",
+   "t0": 1740.0
+  },
+  "c2_01": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/art/01_H3A78WdlSINWfgDwWWxz.mp4",
+   "watermark": "prism_live",
+   "t0": 0.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c2_03",
+   "in": 15,
+   "out": 46,
+   "row": 0,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: 館内に展示された水色のプロペラ機（あやとが撮った写真）",
+   "shows": "館内に展示された水色のプロペラ機（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "c2_05",
+   "in": 15,
+   "out": 44,
+   "row": 0,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: 建物の前に並んだ緑の軍用トラック（あやとが撮った写真）",
+   "shows": "建物の前に並んだ緑の軍用トラック（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "c2_04",
+   "in": 15,
+   "out": 45,
+   "row": 0,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: 中庭に置かれた古い飛行機の残骸（あやとが撮った写真）",
+   "shows": "中庭に置かれた古い飛行機の残骸（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "c02",
+   "in": 195,
+   "out": 229,
+   "row": 1,
+   "note": "写っている物: 博物館に着いた本人と友達の自撮り",
+   "event": "一緒に来たルーマニア人の友達を見せる（顔が話の中身）",
+   "shows": "博物館に着いた本人と友達の自撮り"
+  },
+  {
+   "src": "c04",
+   "in": 2184,
+   "out": 2235,
+   "row": 1,
+   "note": "写っている物: 中庭の奥に見えてくる緑の戦車",
+   "shows": "中庭の奥に見えてくる緑の戦車"
+  },
+  {
+   "src": "c04",
+   "in": 2415,
+   "out": 2466,
+   "row": 2,
+   "note": "写っている物: 中庭の緑の戦車（本人の声の秒）",
+   "shows": "中庭の緑の戦車（本人の声の秒）"
+  },
+  {
+   "src": "c04",
+   "in": 2265,
+   "out": 2327,
+   "row": 2,
+   "note": "写っている物: 中庭の緑の戦車に近づく",
+   "shows": "中庭の緑の戦車に近づく"
+  },
+  {
+   "src": "c2_02",
+   "in": 15,
+   "out": 60,
+   "row": 3,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: 中庭のヘリコプター（あやとが撮った写真）",
+   "shows": "中庭のヘリコプター（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "c06",
+   "in": 930,
+   "out": 966,
+   "row": 3,
+   "note": "写っている物: ヘリコプターの機首に付いた銃",
+   "shows": "ヘリコプターの機首に付いた銃"
+  },
+  {
+   "src": "c07",
+   "in": 1065,
+   "out": 1151,
+   "row": 4,
+   "note": "写っている物: 丸い帰還カプセルと開いたハッチ",
+   "shows": "丸い帰還カプセルと開いたハッチ"
+  },
+  {
+   "src": "c07",
+   "in": 2550,
+   "out": 2599,
+   "row": 5,
+   "note": "写っている物: ルーマニア人の宇宙飛行士の写真が並ぶ壁",
+   "shows": "ルーマニア人の宇宙飛行士の写真が並ぶ壁"
+  },
+  {
+   "src": "c07",
+   "in": 390,
+   "out": 439,
+   "row": 5,
+   "note": "写っている物: 展示ケースの宇宙服",
+   "shows": "展示ケースの宇宙服"
+  },
+  {
+   "src": "c07",
+   "in": 1125,
+   "out": 1147,
+   "row": 6,
+   "note": "写っている物: 丸い帰還カプセルの全体",
+   "shows": "丸い帰還カプセルの全体"
+  },
+  {
+   "src": "c07",
+   "in": 1410,
+   "out": 1463,
+   "row": 6,
+   "note": "写っている物: 天井に広がるパラシュート",
+   "shows": "天井に広がるパラシュート"
+  },
+  {
+   "src": "c07",
+   "in": 1485,
+   "out": 1568,
+   "row": 7,
+   "note": "写っている物: 天井に広がる大きなパラシュート",
+   "event": "本人の声の行。言っているパラシュートを写す",
+   "shows": "天井に広がる大きなパラシュート"
+  },
+  {
+   "src": "c08",
+   "in": 1890,
+   "out": 1931,
+   "row": 8,
+   "note": "写っている物: 戦闘機の下に集まる人たち",
+   "shows": "戦闘機の下に集まる人たち"
+  },
+  {
+   "src": "c08",
+   "in": 360,
+   "out": 401,
+   "row": 8,
+   "note": "写っている物: 格納庫に並ぶ戦闘機の展示",
+   "shows": "格納庫に並ぶ戦闘機の展示"
+  },
+  {
+   "src": "c08",
+   "in": 1440,
+   "out": 1490,
+   "row": 9,
+   "note": "写っている物: 戦闘機に乗る体験の行列",
+   "shows": "戦闘機に乗る体験の行列"
+  },
+  {
+   "src": "c08",
+   "in": 3960,
+   "out": 4022,
+   "row": 10,
+   "note": "写っている物: 人の列が続く館内",
+   "shows": "人の列が続く館内"
+  },
+  {
+   "src": "c08",
+   "in": 2520,
+   "out": 2583,
+   "row": 10,
+   "note": "写っている物: 戦闘機のそばの人だかり",
+   "shows": "戦闘機のそばの人だかり"
+  },
+  {
+   "src": "c08",
+   "in": 1560,
+   "out": 1608,
+   "row": 11,
+   "note": "写っている物: 格納庫に長く続く人の列",
+   "shows": "格納庫に長く続く人の列"
+  },
+  {
+   "src": "c2_01",
+   "in": 15,
+   "out": 62,
+   "row": 11,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: 国立軍事博物館の建物（あやとが撮った写真）",
+   "shows": "国立軍事博物館の建物（あやとが撮った写真）",
+   "kind": "card"
+  }
+ ],
+ "title": {
+  "text": "🇷🇴ルーマニアの建国記念日に、\n軍事博物館に行ってみた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "lines": [
+   {
+    "text": "ルーマニアの建国記念日に、軍事博物館に行ってみた！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/moz/voice/moz-p1-v2/p1/01.wav",
+    "tts_text": "[excited]ルーマニアの建国記念日に、軍事博物館に行ってみた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "ルーマニア人の友達と着いたら、外に本物の戦車！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/moz/voice/moz-p1-v2/p1/02.wav",
+    "tts_text": "[excited]ルーマニア人の友達と着いたら、外に本物の戦車！",
+    "at": 90
+   },
+   {
+    "text": "これまさに想像してる感じの戦車やな！",
+    "orig_voice": true,
+    "file": "edit_p1.narr/orig_p1_02.wav",
+    "at": 175
+   },
+   {
+    "text": "中庭に回ったら、ヘリコプターに銃まで付いてる！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/moz/voice/moz-p1-v2/p1/04.wav",
+    "tts_text": "[surprised]中庭に回ったら、ヘリコプターに銃まで付いてる！",
+    "at": 288
+   },
+   {
+    "text": "その先には、ドラゴンボールの宇宙船みたいなカプセル！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/moz/voice/moz-p1-v2/p1/05.wav",
+    "tts_text": "[surprised]その先には、ドラゴンボールの宇宙船みたいなカプセル！",
+    "at": 369
+   },
+   {
+    "text": "このカプセルで、ルーマニア人が本当に宇宙へ行ったんやって！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/moz/voice/moz-p1-v2/p1/06.wav",
+    "tts_text": "[surprised]このカプセルで、ルーマニア人が本当に宇宙へ行ったんやって！",
+    "at": 455
+   },
+   {
+    "text": "帰りは、このパラシュートで地上に降りてきた！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/moz/voice/moz-p1-v2/p1/07.wav",
+    "tts_text": "[surprised]帰りは、このパラシュートで地上に降りてきた！",
+    "at": 553
+   },
+   {
+    "text": "パラシュートでっか！",
+    "orig_voice": true,
+    "file": "edit_p1.narr/orig_p1_07.wav",
+    "at": 628
+   },
+   {
+    "text": "さらに進むと、戦闘機に乗れるコーナーがあった。",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/moz/voice/moz-p1-v2/p1/09.wav",
+    "tts_text": "[surprised]さらに進むと、戦闘機に乗れるコーナーがあった。",
+    "at": 711
+   },
+   {
+    "text": "でも、行列がえぐい！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/moz/voice/moz-p1-v2/p1/10.wav",
+    "tts_text": "[surprised]でも、行列がえぐい！",
+    "at": 793
+   },
+   {
+    "text": "普段は有料で、建国記念日の今日だけタダらしい。だからこの行列か！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/moz/voice/moz-p1-v2/p1/11.wav",
+    "tts_text": "[excited]普段は有料で、建国記念日の今日だけタダらしい。だからこの行列か！",
+    "at": 843
+   },
+   {
+    "text": "みんなは、タダならこの戦闘機の行列に並ぶ？",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/moz/voice/moz-p1-v2/p1/12.wav",
+    "tts_text": "[curious]みんなは、タダならこの戦闘機の行列に並ぶ？",
+    "at": 968
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/dev/shm/w-moz/shorts/videos/MozFyJWAoBs/p1/spec.json",
+  "fps": 30,
+  "frames": 1063,
+  "seconds": 35.433,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 90,
+    "voice_frames": 82,
+    "cuts": [
+     "mozArtP1v01 0:02:00.5+1.03s",
+     "mozArtP1v01 0:04:00.5+0.97s",
+     "mozArtP1v01 0:03:00.5+1.00s"
+    ],
+    "line": "ルーマニアの建国記念日に、軍事博物館に行ってみた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 90,
+    "frames": 85,
+    "voice_frames": 77,
+    "cuts": [
+     "0:02:14.5+1.13s",
+     "0:06:12.8+1.70s"
+    ],
+    "line": "ルーマニア人の友達と着いたら、外に本物の戦車！",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 175,
+    "frames": 113,
+    "voice_frames": 105,
+    "cuts": [
+     "0:06:20.5+1.70s",
+     "0:06:15.5+2.07s"
+    ],
+    "line": "これまさに想像してる感じの戦車やな！",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 3,
+    "from": 288,
+    "frames": 81,
+    "voice_frames": 73,
+    "cuts": [
+     "mozArtP1v01 0:01:00.5+1.50s",
+     "0:08:41.0+1.20s"
+    ],
+    "line": "中庭に回ったら、ヘリコプターに銃まで付いてる！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 369,
+    "frames": 86,
+    "voice_frames": 78,
+    "cuts": [
+     "0:10:05.5+2.87s"
+    ],
+    "line": "その先には、ドラゴンボールの宇宙船みたいなカプセル！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 455,
+    "frames": 98,
+    "voice_frames": 90,
+    "cuts": [
+     "0:10:55.0+1.63s",
+     "0:09:43.0+1.63s"
+    ],
+    "line": "このカプセルで、ルーマニア人が本当に宇宙へ行ったんやって！",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 553,
+    "frames": 75,
+    "voice_frames": 67,
+    "cuts": [
+     "0:10:07.5+0.73s",
+     "0:10:17.0+1.77s"
+    ],
+    "line": "帰りは、このパラシュートで地上に降りてきた！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 628,
+    "frames": 83,
+    "voice_frames": 75,
+    "cuts": [
+     "0:10:19.5+2.77s"
+    ],
+    "line": "パラシュートでっか！",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 8,
+    "from": 711,
+    "frames": 82,
+    "voice_frames": 74,
+    "cuts": [
+     "0:30:03.0+1.37s",
+     "0:29:12.0+1.37s"
+    ],
+    "line": "さらに進むと、戦闘機に乗れるコーナーがあった。",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 793,
+    "frames": 50,
+    "voice_frames": 42,
+    "cuts": [
+     "0:29:48.0+1.67s"
+    ],
+    "line": "でも、行列がえぐい！",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 843,
+    "frames": 125,
+    "voice_frames": 117,
+    "cuts": [
+     "0:31:12.0+2.07s",
+     "0:30:24.0+2.10s"
+    ],
+    "line": "普段は有料で、建国記念日の今日だけタダらしい。だからこの行列か！",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 968,
+    "frames": 95,
+    "voice_frames": 72,
+    "cuts": [
+     "0:29:52.0+1.60s",
+     "mozArtP1v01 0:00:00.5+1.57s"
+    ],
+    "line": "みんなは、タダならこの戦闘機の行列に並ぶ？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 213,
+   "raw_voice_s": 35.93,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 25.73,
+   "cps_voiced": 8.28,
+   "video_s": 35.43,
+   "cps_video": 6.01
+  }
+ },
+ "bgm": {
+  "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/bgm/pocket_csikos.mp3",
+  "db": -4.5
+ }
+}

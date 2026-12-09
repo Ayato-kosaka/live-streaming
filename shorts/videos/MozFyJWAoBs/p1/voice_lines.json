@@ -1,0 +1,92 @@
+[
+ {
+  "key": "p1/01",
+  "plan": "p1",
+  "n": 1,
+  "caption": "ルーマニアの建国記念日に、軍事博物館に行ってみた！",
+  "emotion": "excited",
+  "tts_text": "[excited]ルーマニアの建国記念日に、軍事博物館に行ってみた！",
+  "bytes": 84
+ },
+ {
+  "key": "p1/02",
+  "plan": "p1",
+  "n": 2,
+  "caption": "ルーマニア人の友達と着いたら、外に本物の戦車！",
+  "emotion": "excited",
+  "tts_text": "[excited]ルーマニア人の友達と着いたら、外に本物の戦車！",
+  "bytes": 78
+ },
+ {
+  "key": "p1/04",
+  "plan": "p1",
+  "n": 4,
+  "caption": "中庭に回ったら、ヘリコプターに銃まで付いてる！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]中庭に回ったら、ヘリコプターに銃まで付いてる！",
+  "bytes": 80
+ },
+ {
+  "key": "p1/05",
+  "plan": "p1",
+  "n": 5,
+  "caption": "その先には、ドラゴンボールの宇宙船みたいなカプセル！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]その先には、ドラゴンボールの宇宙船みたいなカプセル！",
+  "bytes": 89
+ },
+ {
+  "key": "p1/06",
+  "plan": "p1",
+  "n": 6,
+  "caption": "このカプセルで、ルーマニア人が本当に宇宙へ行ったんやって！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]このカプセルで、ルーマニア人が本当に宇宙へ行ったんやって！",
+  "bytes": 98
+ },
+ {
+  "key": "p1/07",
+  "plan": "p1",
+  "n": 7,
+  "caption": "帰りは、このパラシュートで地上に降りてきた！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]帰りは、このパラシュートで地上に降りてきた！",
+  "bytes": 77
+ },
+ {
+  "key": "p1/09",
+  "plan": "p1",
+  "n": 9,
+  "caption": "さらに進むと、戦闘機に乗れるコーナーがあった。",
+  "emotion": "surprised",
+  "tts_text": "[surprised]さらに進むと、戦闘機に乗れるコーナーがあった。",
+  "bytes": 80
+ },
+ {
+  "key": "p1/10",
+  "plan": "p1",
+  "n": 10,
+  "caption": "でも、行列がえぐい！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]でも、行列がえぐい！",
+  "bytes": 41
+ },
+ {
+  "key": "p1/11",
+  "plan": "p1",
+  "n": 11,
+  "caption": "普段は有料で、建国記念日の今日だけタダらしい。だからこの行列か！",
+  "emotion": "excited",
+  "tts_text": "[excited]普段は有料で、建国記念日の今日だけタダらしい。だからこの行列か！",
+  "bytes": 105
+ },
+ {
+  "key": "p1/12",
+  "plan": "p1",
+  "n": 12,
+  "caption": "みんなは、タダならこの戦闘機の行列に並ぶ？",
+  "emotion": "curious",
+  "tts_text": "[curious]みんなは、タダならこの戦闘機の行列に並ぶ？",
+  "bytes": 72
+ }
+]
