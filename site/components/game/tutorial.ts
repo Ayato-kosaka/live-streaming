@@ -67,7 +67,8 @@ type Seen = { book?: true; shop?: true; wore?: true; quest?: true; gave?: true; 
 export type SeenKey = keyof Seen;
 
 /** 案内でパンをとどける先（島に置かれた、まだ建っていない建物のうち、はじめの1品を条件に持つもの） */
-export type GiveTo = { name: string; dish: string } | null;
+/** `plot` は行き先の予定地の id（メニューから開いたとき、建物図鑑をその建物の建設クエストで開く） */
+export type GiveTo = { name: string; dish: string; plot?: string } | null;
 
 export function readSeen(): Seen {
   try {

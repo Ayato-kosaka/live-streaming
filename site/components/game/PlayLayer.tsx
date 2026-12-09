@@ -466,7 +466,7 @@ export default function PlayLayer(props: PlayProps) {
       const i = pl.needs.findIndex((n) => n.kind === "dish" && n.slug === STARTER_DISH);
       if (i < 0) continue;
       const q = questProgress(pl, { errands: island.errands ?? {}, delivered: island.delivered, base: island.base, people: island.people })[i];
-      if (q && q.now < q.goal) return { name: pl.name, dish: STARTER_DISH };
+      if (q && q.now < q.goal) return { name: pl.name, dish: STARTER_DISH, plot: pl.id };
     }
     return null;
   }, [island]);
@@ -956,9 +956,12 @@ export default function PlayLayer(props: PlayProps) {
       up.current.setMenuOpen(false);
       /* 持ち物はログインが要る。料理図鑑と建設クエストは、ログインしていなくても見られる */
       if (id === "bag" || id === "farm") needMe(id);
+      /* 案内が「とどける」を指しているときは、行き先の建物の建設クエストから開く（一覧の下に埋もれた
+         建物を探させない。レビュー r2 の案内の行き止まり） */
+      else if (id === "island" && step?.id === "deliver" && giveTo?.plot) openSheet("island", giveTo.plot);
       else openSheet(id);
     },
-    [needMe, openSheet],
+    [needMe, openSheet, step?.id, giveTo?.plot],
   );
 
   /* 枠の大きさ（パネルの中の「今日の島」と一言を、近景と低い広い枠でだけ出す） */
