@@ -478,6 +478,66 @@
    }
   }
  },
+ "crop-tomato": {
+  "job": "crop-tomato",
+  "v": 1,
+  "prompt_sha": "a6ab2ad63d",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18bac9-b668-83ec-9515-98361e292389",
+  "drawn": "2026-12-09",
+  "step": 18,
+  "thread": "s18-crop-tomato",
+  "refs": [
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/material/crop-tomato.webp",
+  "w": 320,
+  "h": 267,
+  "anchor": [
+   0.441,
+   0.974
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 928,
+  "need_h": 320.0,
+  "scale": 0.2726,
+  "bytes": 10000,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  }
+ },
+ "discount-store": {
+  "job": "discount-store",
+  "v": 1,
+  "prompt_sha": "69d5d80873",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18b8f0-b9b8-83ee-b3d7-88643f7fa7f4",
+  "drawn": "2026-12-09",
+  "step": 17,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
+  ],
+  "file": "/game/facility/discount-store.webp",
+  "w": 1212,
+  "h": 639,
+  "anchor": [
+   0.497,
+   0.959
+  ],
+  "cutout": false,
+  "specks_dropped": 24,
+  "obj_h_raw": 833,
+  "need_h": 583.3,
+  "scale": 0.7003,
+  "bytes": 75992,
+  "shadow": {
+   "px": 25492,
+   "q95_before": 205,
+   "scale": 0.561
+  }
+ },
  "dish-ajillo": {
   "job": "dish-ajillo",
   "v": 1,
@@ -1311,6 +1371,99 @@
    }
   }
  },
+ "farm-plot-empty": {
+  "job": "farm-plot-empty",
+  "v": 1,
+  "prompt_sha": "22f99fe643",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18b9b3-216c-83ec-a5c5-64acbf9ce66c",
+  "drawn": "2026-12-09",
+  "step": 17,
+  "thread": "s17-farm-plot-empty",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
+  ],
+  "file": "/game/prop/farm-plot-empty.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 750,
+  "need_h": 456.0,
+  "scale": 0.608,
+  "bytes": 34714,
+  "shadow": {
+   "px": 13611,
+   "q95_before": 143,
+   "scale": 0.804
+  }
+ },
+ "farm-plot-ripe": {
+  "job": "farm-plot-ripe",
+  "v": 1,
+  "prompt_sha": "5f92d37cfb",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18b9b3-216c-83ec-a5c5-64acbf9ce66c",
+  "drawn": "2026-12-09",
+  "step": 17,
+  "thread": "s17-farm-plot-empty",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
+  ],
+  "file": "/game/prop/farm-plot-ripe.webp",
+  "w": 725,
+  "h": 530,
+  "anchor": [
+   0.486,
+   0.964
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 829,
+  "need_h": 496.0,
+  "scale": 0.5983,
+  "bytes": 48318,
+  "shadow": {
+   "px": 9711,
+   "q95_before": 136,
+   "scale": 0.846
+  }
+ },
+ "farm-plot-sprout": {
+  "job": "farm-plot-sprout",
+  "v": 1,
+  "prompt_sha": "6cbca66fa4",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18b9b3-216c-83ec-a5c5-64acbf9ce66c",
+  "drawn": "2026-12-09",
+  "step": 17,
+  "thread": "s17-farm-plot-empty",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
+  ],
+  "file": "/game/prop/farm-plot-sprout.webp",
+  "w": 716,
+  "h": 518,
+  "anchor": [
+   0.475,
+   0.954
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 813,
+  "need_h": 480.0,
+  "scale": 0.5904,
+  "bytes": 41242,
+  "shadow": {
+   "px": 20717,
+   "q95_before": 162,
+   "scale": 0.71
+  }
+ },
  "ferris-wheel-built": {
   "job": "ferris-wheel-built2",
   "v": 2,
@@ -1890,6 +2043,37 @@
     "ok": false,
     "value": "webp 35.2KB / 見込み 13.3KB ×1.5 = 19.9KB"
    }
+  }
+ },
+ "pet-shop": {
+  "job": "pet-shop",
+  "v": 1,
+  "prompt_sha": "ba1c7acf69",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18b947-c1c8-83ec-b0ee-07df4feeb0e7",
+  "drawn": "2026-12-09",
+  "step": 17,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
+  ],
+  "file": "/game/facility/pet-shop.webp",
+  "w": 623,
+  "h": 630,
+  "anchor": [
+   0.524,
+   0.973
+  ],
+  "cutout": false,
+  "specks_dropped": 3,
+  "obj_h_raw": 1162,
+  "need_h": 600.0,
+  "scale": 0.5164,
+  "bytes": 47662,
+  "shadow": {
+   "px": 11217,
+   "q95_before": 142,
+   "scale": 0.81
   }
  },
  "queue-diner-built": {

@@ -199,6 +199,24 @@
    0.976
   ]
  },
+ "crop-tomato": {
+  "src": "/game/material/crop-tomato.webp",
+  "w": 320,
+  "h": 267,
+  "anchor": [
+   0.441,
+   0.974
+  ]
+ },
+ "discount-store": {
+  "src": "/game/facility/discount-store.webp",
+  "w": 1212,
+  "h": 639,
+  "anchor": [
+   0.497,
+   0.959
+  ]
+ },
  "errand-bird": {
   "src": "/game/ui/errand-bird-fly.webp",
   "w": 388,
@@ -260,6 +278,33 @@
   "anchor": [
    0.478,
    0.971
+  ]
+ },
+ "farm-plot-empty": {
+  "src": "/game/prop/farm-plot-empty.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
+ "farm-plot-ripe": {
+  "src": "/game/prop/farm-plot-ripe.webp",
+  "w": 725,
+  "h": 530,
+  "anchor": [
+   0.486,
+   0.964
+  ]
+ },
+ "farm-plot-sprout": {
+  "src": "/game/prop/farm-plot-sprout.webp",
+  "w": 716,
+  "h": 518,
+  "anchor": [
+   0.475,
+   0.954
   ]
  },
  "ferris-wheel:built": {
@@ -592,6 +637,15 @@
   "anchor": [
    0.489,
    0.975
+  ]
+ },
+ "pet-shop": {
+  "src": "/game/facility/pet-shop.webp",
+  "w": 623,
+  "h": 630,
+  "anchor": [
+   0.524,
+   0.973
   ]
  },
  "plot-scaffold": {
