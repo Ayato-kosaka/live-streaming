@@ -80,6 +80,18 @@ export default function WearSheet({ p }: { p: Play }) {
   if (!items.length && !pets.length) {
     return (
       <Panel title={NAMES.wear} help={HELP.wear} onClose={p.close}>
+        {/* はじめての人にも、鏡の前のいまの自分の姿を出す（説明の2行とボタンだけの空の板にしない。レビュー r3 design） */}
+        <div className="g-wear">
+          <div className="g-wear-stage" style={{ width: box.w + 80, height: box.h + 24 }}>
+            <div className="g-wear-box" style={{ width: box.w, height: box.h }}>
+              {badSrc === fig.src ? (
+                <span className="g-wear-shade" aria-hidden="true" />
+              ) : (
+                <img src={fig.src} alt="" width={box.w} height={box.h} draggable={false} onError={() => setBadSrc(fig.src)} />
+              )}
+            </div>
+          </div>
+        </div>
         <div className="gp-empty">
           <p className="g-note">かまどで料理を作ると、手に持てます。ペット屋で迎えた子は、ここでいっしょに歩けます</p>
           <Go onClick={() => p.open("kitchen")}>{NAMES.kitchen}へ</Go>
