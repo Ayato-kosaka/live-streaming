@@ -817,7 +817,7 @@
 .g-pet-pic img { max-height: 92px; max-width: 100%; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(60, 40, 10, 0.25)); }
 .g-pet-from { font-size: 12px; font-weight: 700; color: var(--ink-2); }
 .g-pet-short { font-size: 12px; font-weight: 700; color: var(--ink-2); }
-@media (min-width: 720px) { .g-pets { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* 広い画面でも板の幅は狭い（横に開く板）。4列にすると名前が折れ、札がはみ出すので、2列のまま */
 .g-sliders { display: grid; gap: 2px; width: 100%; max-width: 360px; }
 .g-sliders label { display: grid; grid-template-columns: 56px 1fr; align-items: center; min-height: 48px; font-size: 13px; font-weight: 900; }
 .g-sliders input[type="range"] { width: 100%; height: 48px; margin: 0; accent-color: var(--frame-dark); touch-action: pan-x; }
