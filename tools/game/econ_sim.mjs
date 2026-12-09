@@ -466,7 +466,8 @@ function newWorld(sc, seed) {
     backBy: {}, // 料理 → 買い取り台に売った皿
     first: null, // 島で最初に受け取った時刻（分。予定地を3日ごとに置く起点。口の `IslandView.first`）
     placedDay: {}, // 予定地 → 島に置いた日
-    drawn: {}, // 素材 → 引いた枚数（島の合計）
+    drawn: {}, // 素材 → 引いた枚数（島の合計。畑で増えた分も入れる）
+    harvests: {}, // 作物 → 島で収穫した回数（畑の区画の条件。決定の記録 NNNN）
     used: {}, // 持ち物 → 料理に使った数
     made: {}, // 料理 → 受け取った皿数
     stoveDay: {}, // 開いた日
@@ -593,6 +594,8 @@ function newPlayer(w, id, type, seed) {
     seen: new Set(),
     errand: null, // {tier, endsAt}
     stoves: [], // index → {slug, endsAt} | null
+    farm: {}, // 畑の区画 → {crop, endsAt}（肥料は使わない。コインの帳簿を動かさない）
+    farmN: 0,
     drawn: 0,
     errands: 0,
     jewels: 0,
@@ -731,6 +734,17 @@ function collect(w, p, t, day) {
       p.stoves[i] = null;
       p.lastActive = t;
     }
+  }
+  /* 畑の収穫（決定の記録 NNNN）。植えた1つは植えたときに「使った」に入れてあるので、返った数を全部「引いた」に足す */
+  for (const [id, job] of Object.entries(p.farm)) {
+    if (job.endsAt > t) continue;
+    const y = G.harvestYield(p.seed, p.farmN, false);
+    p.farmN += 1;
+    give(p, G.materialKey(job.crop), y);
+    w.drawn[job.crop] = (w.drawn[job.crop] ?? 0) + y;
+    w.harvests[job.crop] = (w.harvests[job.crop] ?? 0) + 1;
+    delete p.farm[id];
+    p.lastActive = t;
   }
   if (p.stats.catalogDay === null && G.GAME_RECIPES.every((r) => (p.cooked[r.slug] ?? 0) > 0)) {
     p.stats.catalogDay = day;
@@ -1317,8 +1331,29 @@ function checkin(w, p, t, day, gap) {
     useSkips(w, p, t, day);
     startCooks(w, p, t, gap);
   }
+  plant(w, p, t);
   sell(w, p, t);
   startErrand(w, p, t, gap);
+}
+
+/**
+ * 畑に植える（決定の記録 NNNN）。料理を始めたあとの手持ちから、持っているレシピに要る作物のうち、
+ * 手持ちがいちばん少ないものを1つずつ（作物が尽きないように、1つは手元に残す）
+ */
+function plant(w, p, t) {
+  const open = G.FIELDS.filter((f) => G.isOpen(f, w.harvests)).map((f) => f.id);
+  const need = {};
+  for (const slug of p.recipes) for (const [m, n] of Object.entries(G.findRecipe(slug)?.uses ?? {})) if (G.findCrop(m)) need[m] = (need[m] ?? 0) + n;
+  for (const id of open) {
+    if (p.farm[id]) continue;
+    const pick = Object.keys(need)
+      .filter((m) => (p.bag[G.materialKey(m)] ?? 0) >= 2)
+      .sort((a, b) => (p.bag[G.materialKey(a)] ?? 0) / need[a] - (p.bag[G.materialKey(b)] ?? 0) / need[b])[0];
+    if (!pick) return;
+    if (!take(w, p, G.materialKey(pick), 1)) return;
+    w.used[pick] = (w.used[pick] ?? 0) + 1;
+    p.farm[id] = { crop: pick, endsAt: t + G.cropMinutes(pick) };
+  }
 }
 
 /* ------------------------------------------------------------ 回す */
@@ -2005,6 +2040,14 @@ if (isMain) {
   const args = process.argv.slice(2);
   const json = args.includes("--json");
   const names = args.filter((a) => !a.startsWith("--"));
+  /* 畑と肥料の試算（決定の記録 NNNN。`farm_sim.mjs`）。ほかの筋書きと別に回す */
+  if (names.length === 1 && names[0] === "farm") {
+    const F = await import("./farm_sim.mjs");
+    const runs = Object.keys(F.FARM_MIXES).map((m) => F.farmRun(m));
+    const hard = runs.flatMap((r) => F.judgeFarm(r).hard);
+    console.log(json ? JSON.stringify(runs, null, 2) : F.farmMarkdown(runs));
+    process.exit(hard.length ? 1 : 0);
+  }
   const list2 = names.length ? names : Object.keys(SCENARIOS);
   let bad = 0;
   const all = [];

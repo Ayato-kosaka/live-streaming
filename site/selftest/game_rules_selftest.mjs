@@ -529,6 +529,31 @@ ok(Array.isArray(cliRows) && cliRows[0]?.violations?.length === 0, "試算の CL
 const cliBad = spawnSync(process.execPath, ["--no-warnings", join(REPO, "tools", "game", "econ_sim.mjs"), "no-such-scenario"], { encoding: "utf8" });
 ok(cliBad.status === 2, `無い筋書きを渡した CLI が 2 で終わらない（${cliBad.status}）`);
 
+/* 畑（決定の記録 NNNN）: 野菜を分けても1枚あたりの値打ちは前の「野菜」と同じ・作物は料理に使う素材だけ・
+   待ち時間は1本の式・区画の上限は作物の種類の数・肥料は得も損もしない値段・試算にインフレの印が無い */
+{
+  const vegValue = Math.round((G.CARD_VALUE * G.DECK_SIZE) / (9 * 5));
+  for (const id of ["onion", "carrot", "potato", "paprika", "garlic"]) ok(G.materialValue(id) === vegValue, `分けた野菜の値打ちが前と違う: ${id}`);
+  ok(!G.MATERIALS.some((m) => m.id === "veg"), "ひとまとめの「野菜」が残っている");
+  const used = new Set(G.GAME_RECIPES.flatMap((r) => Object.keys(r.uses)));
+  for (const c of G.CROPS) ok(used.has(c.id), `料理に使わない作物: ${c.id}`);
+  ok(!G.CROPS.some((c) => c.id === "milk" || c.id === "chicken"), "酪農の作物がある（まだやらない）");
+  ok(G.FIELDS.length === G.CROPS.length, `区画の数（${G.FIELDS.length}）が作物の種類（${G.CROPS.length}）と違う`);
+  for (const c of G.CROPS) {
+    const perHour = ((G.FARM.yield - 1) * G.materialValue(c.id)) / (G.cropMinutes(c.id) / 60);
+    ok(perHour <= G.FARM.coinsPerPlotHour && perHour > G.FARM.coinsPerPlotHour * 0.9, `待ち時間の値打ちがそろわない: ${c.id}（${perHour.toFixed(2)}）`);
+  }
+  const avg = G.CROPS.reduce((a, c) => a + G.materialValue(c.id), 0) / G.CROPS.length;
+  const ev = G.FARM.fertilizer.chance * (G.FARM.bumper - G.FARM.yield) * avg;
+  ok(G.fertilizerPrice() >= ev && G.fertilizerPrice() < ev + 5, `肥料の値段（${G.fertilizerPrice()}）が豊作の見込み（${ev.toFixed(1)}）と合わない`);
+  let bumpers = 0;
+  for (let i = 0; i < 1000; i++) bumpers += G.harvestYield(20261209, i, true) === G.FARM.bumper ? 1 : 0;
+  ok(Math.abs(bumpers / 1000 - G.FARM.fertilizer.chance) < 0.05, `豊作の割合が決まりと違う（${bumpers / 1000}）`);
+  ok([0, 1, 2, 3].every((i) => G.harvestYield(7, i, false) === G.FARM.yield), "肥料なしで豊作になった");
+  const farm = spawnSync(process.execPath, ["--no-warnings", join(REPO, "tools", "game", "econ_sim.mjs"), "farm"], { encoding: "utf8" });
+  ok(farm.status === 0, `畑の試算にインフレの印が出た: ${farm.stdout.split("\n").filter((l) => l.startsWith("インフレの印:")).join(" / ")}`);
+}
+
 if (bad.length) {
   console.log(`食い違い ${bad.length} 件`);
   for (const b of bad) console.log(`- ${b}`);
