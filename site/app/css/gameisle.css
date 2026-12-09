@@ -26,8 +26,9 @@
    世界と1枚 0 ＜ 押す面 1 ＜ 札 2 ＜ 看板（`.hero-ui`）3 ＜ HUD 4 ＜ メニューのパネル 6 ＜ 会話 7 ＜ 板 8
    ========================================================= */
 
+.gi-frame,
+.gi-hold { --gi-h: clamp(520px, 86svh, 780px); }
 .gi-frame {
-  --gi-h: clamp(520px, 86svh, 780px);
   /* 左下の道具（ジョイスティック）と右下の決めるボタンの下ふち（近景。今日の島の帯は近景で隠れる） */
   --gi-low: calc(16px + env(safe-area-inset-bottom));
   position: relative;
@@ -39,11 +40,44 @@
   -webkit-tap-highlight-color: transparent;
 }
 @media (min-width: 640px) {
-  .gi-frame { --gi-h: clamp(520px, 82svh, 820px); --gi-low: 18px; }
+  .gi-frame,
+  .gi-hold { --gi-h: clamp(520px, 82svh, 820px); }
+  .gi-frame { --gi-low: 18px; }
 }
 @media (min-width: 1024px) {
-  .gi-frame { --gi-h: clamp(520px, 86svh, 840px); }
+  .gi-frame,
+  .gi-hold { --gi-h: clamp(520px, 86svh, 840px); }
 }
+
+/* ---- 近景は全画面（G-80）。島を歩くあいだ、枠を画面いっぱいにしてページを止める ----
+   - 枠は `position: fixed` で画面いっぱい（100dvh。セーフエリアの下まで塗り、道具は env() で内へ寄せる）
+   - 元の場所には同じ高さの空き（`.gi-hold`）を残す。下の面は詰まらない
+   - ページ: 縦の送り・引っ張って読み直す（overscroll）を止める（`<html>` の `gi-lock` は `GameLive` が付け外す）
+   - 枠の上: 払い・ピンチ（touch-action: none）・字の選択・長押しの吹き出しを止める。板（下から出る紙）は
+     ページの上（`body` の直下）に出るので、中の送りはそのまま使える
+   - 重なり: 枠はページの上（看板・ほかの面の道具より上）、板（2147483000）より下 */
+.gi-hold { display: block; height: var(--gi-h); }
+html.gi-lock,
+html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
+.gi-frame[data-full] {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2147482000;
+  width: auto;
+  height: 100vh;
+  height: 100dvh;
+  touch-action: none;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.gi-frame[data-full] .gi-surface { touch-action: none; }
+.gi-frame[data-full] .gi-look { left: env(safe-area-inset-left); }
+.gi-frame[data-full] .gm-watch { right: env(safe-area-inset-right); }
+.gi-frame[data-full] .gi-stick { left: calc(14px + env(safe-area-inset-left)); }
 
 /* ---- 止まった1枚（全景のカメラの窓。431px からは島ぜんぶの1枚） -------------------- */
 .gi-poster {
@@ -76,7 +110,7 @@
 .gi-world > canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 
 /* ---- 押す面（1.10） ----
-   全景は払い・ピンチ・ホイールをブラウザに残す（`manipulation`）。近景は縦に払えばページが動く（`pan-y`） */
+   全景は払い・ピンチ・ホイールをブラウザに残す（`manipulation`）。近景は全画面でページを止める（`none`） */
 .gi-surface {
   position: absolute;
   inset: 0;
@@ -84,7 +118,7 @@
   touch-action: manipulation;
   outline: none;
 }
-.gi-frame[data-view="near"] .gi-surface { touch-action: pan-y; }
+/* 近景は全画面で、払いもピンチも島が持つ（上の `[data-full]`） */
 .gi-surface:focus-visible { box-shadow: inset 0 0 0 3px rgba(255, 253, 246, 0.85); }
 
 /* ---- 入口の札（2.1・2.5） ----
@@ -200,7 +234,8 @@
 .gi-atlas,
 .gi-today { position: absolute; z-index: 4; box-sizing: border-box; }
 
-/* 島を歩く（全景の下のまん中） */
+/* 島を歩く（全景の下のまん中）。左に雪の札の絵（ブーツと足あと。`GameLive` の `WalkArt`）、右に字。
+   紙の色と縁は時計・島をながめると同じ。上半分に光、下の縁に厚み、押すと厚みのぶん沈む */
 .gi-walk {
   left: calc(50% - 100px);
   bottom: 74px;
@@ -209,21 +244,30 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 0 18px;
+  gap: 6px;
+  padding: 0 18px 0 6px;
   border: 3px solid var(--frame-dark);
   border-radius: 999px;
-  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
-  box-shadow: 0 var(--pop-d2) 0 var(--frame-deep), 3px 8px 10px var(--cast);
+  background:
+    radial-gradient(ellipse 70% 42% at 50% 8%, rgba(255, 255, 255, 0.85), transparent 70%),
+    linear-gradient(var(--paper) 0 46%, var(--paper-2));
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-deep), inset 0 -3px 0 rgba(206, 131, 39, 0.18), 3px 8px 10px var(--cast);
   color: var(--ink);
   font: inherit;
   font-size: 16px;
   font-weight: 900;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.gi-walk:active { transform: translateY(4px); box-shadow: 0 0 0 var(--frame-deep); }
+.gi-walk-art { flex: none; display: block; width: 44px; height: 44px; filter: drop-shadow(0 1.5px 0 rgba(168, 97, 21, 0.35)); }
+.gi-walk-cap { flex: 1; text-align: center; white-space: nowrap; text-shadow: 0 1px 0 #fffdf6; }
+.gi-walk:active { transform: translateY(4px); box-shadow: 0 0 0 var(--frame-deep), inset 0 -3px 0 rgba(206, 131, 39, 0.18); }
+.gi-walk:active .gi-walk-art { transform: rotate(-6deg); }
+@media (hover: hover) {
+  .gi-walk:hover .gi-walk-art { transform: rotate(-6deg) translateY(-1px); }
+}
+.gi-walk-art { transition: transform 0.12s ease-out; }
 .gi-walk:focus-visible,
 .gm-watch:focus-visible,
 .gi-look:focus-visible,
@@ -263,11 +307,22 @@
   box-shadow: 0 var(--pop-d2) 0 var(--frame-deep), 3px 8px 10px var(--cast);
   overflow: visible;
 }
-.gm-watch:active .gm-face,
 .gi-look:active .gi-look-face { transform: translateY(3px); box-shadow: 0 0 0 var(--frame-deep); }
-.gm-face svg { width: 40px; height: 40px; }
-.gm-ring { fill: #fffdf6; stroke: var(--frame-dark); stroke-width: 2.5; }
-.gm-grid rect { fill: #3f8fb0; }
+/* 時計は絵そのものが丸（金の側・木の縁・文字盤・竜頭に雪。`GameLive` の `WatchArt`）。厚みは絵の中の
+   `.gm-art-side`。押すと前の面だけが厚みのぶん沈む。落ち影は絵の形に沿わせる */
+.gm-face { border: 0; background: none; box-shadow: none; }
+.gm-art {
+  position: absolute;
+  left: 0;
+  top: -23.2%;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 56 / 73;
+  overflow: visible;
+  filter: drop-shadow(3px 7px 6px var(--cast, rgba(78, 96, 72, 0.28)));
+}
+.gm-art-front { transition: transform 0.06s ease-out; }
+.gm-watch:active .gm-art-front { transform: translateY(3px); }
 .gm-cap,
 .gi-look-cap {
   padding: 1px 6px;
@@ -354,7 +409,6 @@
   .gm-watch { padding-left: 0; }
   .gm-face,
   .gi-look-face { width: 64px; height: 64px; }
-  .gm-face svg { width: 46px; height: 46px; }
   .gi-look-face svg { width: 50px; height: 50px; }
   .gm-cap,
   .gi-look-cap { font-size: 13px; }
