@@ -11,18 +11,18 @@
  * 390×844 と 1280×800 で、B の画面（A が見えている近景）を撮る。
  */
 
-import { createRequire } from "node:module";
+import { join } from "node:path";
+import { loadPlaywright, mainRoot } from "./repo.mjs";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 
-const require = createRequire("/home/user/live-streaming/tools/sprites/");
-const { chromium } = require("playwright-core");
+const { chromium } = loadPlaywright();
 
 const BASE = `http://127.0.0.1:${process.env.SPORT ?? "4441"}`;
 const OUT = process.argv[2] ?? null;
 if (OUT) mkdirSync(OUT, { recursive: true });
 
 /* キャラクターの絵は口（/island-api/characters/…）が配る。手元の配りには無いので、置き場の控え（128px）で答える */
-const CHAR_DIR = "/home/user/live-streaming/public/review/c";
+const CHAR_DIR = join(mainRoot(), "public", "review", "c");
 
 const A_ICON = "18okO58dwMaci-9R1go0Rj1dTqliSWlz3";
 const B_ICON = "f203e9529b7941c89940a568e03b83b00";

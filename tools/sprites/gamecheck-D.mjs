@@ -17,23 +17,16 @@
  * 通れば終了コード 0。落ちた行があれば 1。
  */
 
-import { createRequire } from "node:module";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { repoRoot } from "./route.mjs";
+import { loadPlaywright } from "./repo.mjs";
 
 const ROOT = repoRoot();
 /* playwright-core は箱にあるものを使う（版を上げない・install しない）。worktree には node_modules が無いので、元の置き場も見る */
 function loadPw() {
-  for (const base of [join(ROOT, "tools", "sprites") + "/", "/home/user/live-streaming/tools/sprites/"]) {
-    try {
-      return createRequire(base)("playwright-core");
-    } catch {
-      /* 次の置き場 */
-    }
-  }
-  throw new Error("playwright-core が見つからない");
+  return loadPlaywright();
 }
 const { chromium } = loadPw();
 const SPORT = process.env.SPORT || "4221";
