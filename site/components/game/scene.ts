@@ -1306,8 +1306,41 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     sign: SignV | null;
     built: boolean | null;
     anim: number;
+    /** 工事中の足元（土の区画と縄の柵）。建つ前のあいだだけ出す。橋の予定地は川の上なので持たない */
+    yard: Graphics | null;
   };
   const plots = new Map<string, PlotV>();
+  /**
+   * 工事中の足元。土をならした区画と、杭に渡した縄の柵（第3周・デザインの高「工事中の建物が雪原に浮いた箱に見える」）。
+   * 建つ前の姿の絵の下（足元の影の層）に敷く。杭の手前の半分は絵の足元より手前に出る
+   */
+  function plotYard(p: PlotSite): Graphics {
+    const g = new Graphics();
+    const rx = p.w / 2 + 12;
+    const ry = Math.max(16, Math.min(p.d, 70) / 2 + 8);
+    const cy = p.y - ry * 0.55;
+    g.ellipse(p.x, cy, rx + 4, ry + 3).fill({ color: 0xc9b9a0, alpha: 0.35 });
+    g.ellipse(p.x, cy, rx, ry).fill({ color: 0x9c7a52, alpha: 0.42 });
+    g.ellipse(p.x - rx * 0.25, cy + ry * 0.2, rx * 0.45, ry * 0.35).fill({ color: 0x86663f, alpha: 0.3 });
+    const posts: [number, number][] = [];
+    const n = 10;
+    for (let i = 0; i < n; i++) {
+      const a = (Math.PI * 2 * i) / n + Math.PI / n;
+      posts.push([p.x + Math.cos(a) * (rx + 2), cy + Math.sin(a) * (ry + 2)]);
+    }
+    for (let i = 0; i < n; i++) {
+      const [ax, ay] = posts[i];
+      const [bx, by] = posts[(i + 1) % n];
+      g.moveTo(ax, ay - 7).quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 - 4, bx, by - 7).stroke({ color: 0xd9c08a, width: 1.4, alpha: 0.9 });
+    }
+    for (const [x, y] of posts) {
+      g.ellipse(x, y + 0.5, 3, 1.2).fill({ color: 0x2f3d26, alpha: 0.25 });
+      g.roundRect(x - 1.6, y - 9, 3.2, 9.5, 1.2).fill(0x7a5634);
+    }
+    g.visible = false;
+    under.addChild(g);
+    return g;
+  }
   /* 置き場は定義の予定地と、空き地に割り当てた候補のうち絵の在るもの（`geo.sites`。layout.ts） */
   for (const p of geo.sites) {
     const name = PLOTS.find((q) => q.id === p.id)?.name ?? "";
@@ -1332,7 +1365,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     markY.set(`plot:${p.id}`, p.y - p.h - 40);
     /* 押せる面は、置かれるまで隠す（雪原しか無い所で「〜の工事を見る」が出ないように。applyView が出す） */
     hit.visible = false;
-    plots.set(p.id, { site: p, s, hit, ob, obR, front: null, sign, built: null, anim: -1 });
+    plots.set(p.id, { site: p, s, hit, ob, obR, front: null, sign, built: null, anim: -1, yard: p.bridge ? null : plotYard(p) });
   }
   const seenBuilt = poster ? new Set<string>() : readSeenBuilt(def.key);
   /** 工事の土ぼこりと、金づちの火花 */
@@ -2084,10 +2117,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         pl.built = null;
         pl.s.visible = false;
         pl.hit.visible = false;
+        if (pl.yard) pl.yard.visible = false;
         if (pl.sign) pl.sign.want = false;
         continue;
       }
       pl.hit.visible = true;
+      if (pl.yard) pl.yard.visible = !b;
       if (pl.built === b) continue;
       pl.built = b;
       if (pl.sign) pl.sign.want = !b;
