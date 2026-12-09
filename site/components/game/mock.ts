@@ -29,12 +29,15 @@ import type { GameApi, MarketBody, ActBody, MeResult } from "./api";
 import {
   ORDERS,
   dailyOrders,
+  DISH_CAP,
   ERRAND_TIERS,
   GAME_ISLAND,
   GAME_RECIPES,
   MARKET,
   PLOTS,
   SKIP,
+  STALL,
+  stallPrice,
   STARTER,
   STOVES,
   FARM,
@@ -116,7 +119,7 @@ const wait = () => new Promise((ok) => setTimeout(ok, 140));
 function world(): World {
   if (W) return W;
   const t = Date.now();
-  /* 島には自分のほかにも遊んでいる人がいる、という見本。白い大階段は料理が届け終わって建ち、
+  /* 島には自分のほかにも遊んでいる人がいる、という見本。白い大階段・銅像の橋・大きなクリスマスマーケットは料理が届け終わって建ち、
      かまどが3口開いている。ほかの予定地は足場のまま（いくつかは少し届いている） */
   const cooks: Record<string, number> = {
     "hottarakashi-bread": 3,
@@ -124,12 +127,15 @@ function world(): World {
     "choco-cheesecake": 16,
     "tavce-gravce": 4,
   };
-  const islandErrands: Record<string, number> = { s: 8, m: 5, l: 1 };
-  /* 見本は置かれた時と人数を持たない（係数は下の端）。白い大階段だけ、条件の料理を届け終わっている */
+  /* おつかいは、見本の係数（下の端）でどの予定地の条件も満たす数。建つかどうかは料理の届け具合で分ける */
+  const islandErrands: Record<string, number> = { s: 8, m: 5, l: 3 };
+  /* 見本は置かれた時と人数を持たない（係数は下の端）。オーナーが名指しした白い大階段・銅像の橋・大きなクリスマスマーケットは、
+     条件の料理を届け終わって建っている（見本の中で、建った姿と思い出の札を確かめられるように）。ほかは半分まで届いた工事中 */
+  const builtInMock = ["white-stairs", "statue-bridge", "xmas-market-big"];
   const delivered: Record<string, Record<string, number>> = {};
   for (const p of PLOTS) {
     delivered[p.id] = {};
-    for (const n of p.needs) if (n.kind === "dish") delivered[p.id][n.slug] = p.id === "white-stairs" ? n.count : Math.floor(n.count / 2);
+    for (const n of p.needs) if (n.kind === "dish") delivered[p.id][n.slug] = builtInMock.includes(p.id) ? n.count : Math.floor(n.count / 2);
   }
   const others: Other[] = [];
   let n = 1;
@@ -203,6 +209,8 @@ function newMe(w: World): Me {
         : { n: 0, nextExpiry: null, debt: 0, starter: 0 };
     })(),
     ads: { left: SKIP.adPerDay, perDay: SKIP.adPerDay, enabled: flags.has("ads") },
+    /* 売店（6-2）。見本は日をまたがない */
+    stall: { left: STALL.perDay, perDay: STALL.perDay },
     /* 見本は日をまたがない。板は最初の1品のレシピから（口と同じ `dailyOrders`） */
     orders: {
       day: "mock",
@@ -282,6 +290,9 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       const r = findRecipe(a.slug);
       if (!r) return no("bad-request", me);
       if (!me.recipes.includes(r.slug)) return no("no-recipe", me);
+      /* 料理ごとに持てる数（6-1。口と同じ）: かまどの中の同じ料理も数える */
+      const cooking = Object.values(me.stoves).filter((j) => j && j.slug === r.slug).length;
+      if ((me.bag[dishKey(r.slug)] ?? 0) + cooking >= DISH_CAP) return no("full", me);
       for (const [m, n] of Object.entries(r.uses)) if ((me.bag[`m:${m}`] ?? 0) < (n ?? 0)) return no("no-material", me);
       for (const [d, n] of Object.entries(r.dishes ?? {})) if ((me.bag[dishKey(d)] ?? 0) < n) return no("no-material", me);
       for (const [m, n] of Object.entries(r.uses)) give(me, `m:${m}`, -(n ?? 0));
@@ -334,6 +345,17 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       if (me.coins < cost) return no("coins", me);
       me.coins -= cost;
       me.fert += a.n;
+      return { ok: true, me: clone(me), got: { spent: cost } };
+    }
+    case "stall.buy": {
+      /* 売店（6-2）: 素材だけ・めやすの値段・1日 `STALL.perDay` 個まで（口と同じ） */
+      if (!a.key.startsWith("m:") || !Number.isInteger(a.n) || a.n < 1 || a.n > STALL.perDay) return no("bad-request", me);
+      if (a.n > me.stall.left) return no("limit", me);
+      const cost = stallPrice(a.key) * a.n;
+      if (me.coins < cost) return no("coins", me);
+      me.coins -= cost;
+      give(me, a.key, a.n);
+      me.stall.left -= a.n;
       return { ok: true, me: clone(me), got: { spent: cost } };
     }
     case "recipe.buy": {

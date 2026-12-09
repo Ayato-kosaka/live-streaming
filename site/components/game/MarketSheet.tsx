@@ -17,7 +17,6 @@ import { GAME_RECIPES, MARKET, MATERIALS, dishKey, marketFee, materialKey, price
 import { Panel } from "./Help";
 import { Coin, Go, Pic, type Play } from "./ui";
 import { HELP, NAMES, listingWord, itemOf, countWord } from "./words";
-import { STORE_LABEL } from "./keepers";
 
 type Tab = "buy" | "sell" | "back" | "mine";
 
@@ -45,7 +44,7 @@ const onSale = (l: Listing, now: number) => l.status === "open" && l.expiresAt >
  */
 const backOf = (l: Listing, now: number) => (onSale(l, now) ? 0 : l.left);
 
-/** `tab` … はじめに開くタブ（売店から入ったときは「買い取り台」。`keepers.ts`） */
+/** `tab` … はじめに開くタブ（案内の最後から来たときは「注文」。売店は別の板 `StoreSheet`） */
 export default function MarketSheet({ p, tab: first }: { p: Play; tab?: Tab }) {
   const [tab, setTab] = useState<Tab>(first ?? "buy");
   const [key, setKey] = useState<ItemKey | null>(null);
@@ -64,7 +63,7 @@ export default function MarketSheet({ p, tab: first }: { p: Play; tab?: Tab }) {
   /* 受け取れるもの（売り上げか、戻ってくる売れ残り）が1つでもあれば、受け取りを出す */
   const claim = p.me.listings.some((l) => l.proceeds > 0 || backOf(l, t) > 0);
   return (
-    <Panel title={first === "back" ? STORE_LABEL : NAMES.market} help={HELP.market} helpName={first === "back" ? NAMES.market : undefined} onClose={p.close} holdHeight>
+    <Panel title={NAMES.market} help={HELP.market} onClose={p.close} holdHeight>
       <div className="g-tabs gp-tabs" role="tablist">
         {(
           [

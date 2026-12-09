@@ -26,6 +26,7 @@ import {
   SKIP,
   ORDERS,
   PLACED_KEY,
+  STALL,
   STARTER,
   STOVES,
   WEAR_DEFAULT,
@@ -39,6 +40,7 @@ import {
   cookMinutes,
   cropMinutes,
   dailyOrders,
+  DISH_CAP,
   deliverRoom,
   dishKey,
   errandHaul,
@@ -56,6 +58,7 @@ import {
   recipePrice,
   recipeUnlocked,
   shelfAdds,
+  stallPrice,
   type Act,
   type ActResult,
   type CookJob,
@@ -127,6 +130,8 @@ export type Life = {
   deck: Deck;
   /** 広告で進めた回数（その日の分）。日付は `adDay` */
   ads: {day: string; used: number};
+  /** 売店で買った素材の数（その日の分。運営の決定 6-2）。日付は `adDay` */
+  stall: {day: string; n: number};
   /**
    * その日の住人の注文の板（`dailyOrders`）と、納めた注文の番号。日付は `adDay`（5-2）。
    * **その日はじめての操作で控え**、日中にレシピを買っても板を変えない（`refreshOrders`）
@@ -321,6 +326,17 @@ export function parseAct(body: unknown): Act | null {
     }
     return {op, type: "fert.buy", n};
   }
+  case "stall.buy": {
+    /* 売店は素材だけ（料理は売らない。6-2） */
+    const key = str("key");
+    const n = body.n;
+    if (!key.startsWith("m:") || !MATERIAL_IDS.has(key.slice(2))) return null;
+    if (typeof n !== "number" || !Number.isInteger(n) || n < 1 ||
+      n > STALL.perDay) {
+      return null;
+    }
+    return {op, type: "stall.buy", key: key as ItemKey, n};
+  }
   case "ad.ticket":
     return {op, type: "ad.ticket"};
   case "wear": {
@@ -435,6 +451,7 @@ export function lifeOf(v: Record<string, unknown>): Life | null {
   const t = isObj(v.tutorial) ? v.tutorial : {};
   const ads = isObj(v.ads) ? v.ads : {};
   const od = isObj(v.orders) ? v.orders : {};
+  const st = isObj(v.stall) ? v.stall : {};
   const tk = isObj(v.adTicket) ? v.adTicket : null;
   const strs = (x: unknown): string[] =>
     Array.isArray(x) ? x.filter((s): s is string => typeof s === "string") : [];
@@ -465,6 +482,7 @@ export function lifeOf(v: Record<string, unknown>): Life | null {
       count: Number(deck.count) || 0,
     },
     ads: {day: String(ads.day ?? ""), used: Number(ads.used) || 0},
+    stall: {day: String(st.day ?? ""), n: Number(st.n) || 0},
     orders: {
       day: String(od.day ?? ""),
       list: Array.isArray(od.list) ?
@@ -527,6 +545,7 @@ export function starterLife(
     tutorial: {cook: true, errand: true},
     deck: {seed: seed >>> 0, drawn: 0, count: 0},
     ads: {day: "", used: 0},
+    stall: {day: "", n: 0},
     orders: {day: "", list: [], done: []},
     adTicket: null,
     jewelDebt: Number(had.jewelDebt) || 0,
@@ -745,9 +764,18 @@ export function refreshOrders(life: Life, now: number): void {
   if (life.orders.day === day) return;
   life.orders = {
     day,
-    list: dailyOrders(life.deck.seed, day, life.recipes),
+    list: dailyOrders(life.deck.seed, day, life.recipes, heldOf(life)),
     done: [],
   };
+}
+
+/**
+ * 手持ちの皿の数（注文の板を手持ちの少ない料理から選ぶため。運営の決定 6-1）。
+ * @param {Life} life くらし
+ * @return {function(string): number} 料理ごとの手持ち
+ */
+function heldOf(life: Life): (slug: string) => number {
+  return (slug) => life.bag[dishKey(slug)] ?? 0;
 }
 
 /**
@@ -762,7 +790,7 @@ function ordersOf(life: Life, now: number): Board {
   const o = life.orders.day === day ? life.orders :
     {
       day,
-      list: dailyOrders(life.deck.seed, day, life.recipes),
+      list: dailyOrders(life.deck.seed, day, life.recipes, heldOf(life)),
       done: [],
     };
   return {
@@ -882,6 +910,14 @@ export function reduce(
     if (!next.recipes.includes(r.slug)) return no("no-recipe");
     if (!opened(island).has(act.stove)) return no("stove-closed");
     if (next.stoves[act.stove]) return no("busy");
+    /* 料理ごとに持てる数の上限（運営の決定 6-1）。かまどの中の同じ料理も数える */
+    const cooking = Object.values(next.stoves)
+      .filter((j) => j && j.slug === r.slug).length;
+    /* `??` を使わない（tsc の一時の名がずれ、自己テストの細工が当たらなくなる） */
+    const held = next.bag[dishKey(r.slug)] || 0;
+    if (held + cooking >= DISH_CAP) {
+      return no("full");
+    }
     const need: Record<string, number> = {};
     for (const [m, n] of Object.entries(r.uses)) {
       need[materialKey(m as MaterialId)] = n ?? 0;
@@ -958,6 +994,20 @@ export function reduce(
     /* 肥料のコインは島から消える（出口） */
     next.coins -= cost;
     next.fert += act.n;
+    got = {spent: cost};
+    break;
+  }
+  case "stall.buy": {
+    /* 売店（6-2）: 素材をめやすの値段で。1人1日 `STALL.perDay` 個まで（日付は `adDay`） */
+    const day = adDay(now);
+    const used = next.stall.day === day ? next.stall.n : 0;
+    if (used + act.n > STALL.perDay) return no("limit");
+    const cost = stallPrice(act.key) * act.n;
+    if (next.coins < cost) return no("coins");
+    /* 売店のコインは島から消える（出口） */
+    next.coins -= cost;
+    addToBag(next.bag, act.key, act.n);
+    next.stall = {day, n: used + act.n};
     got = {spent: cost};
     break;
   }
@@ -1171,6 +1221,11 @@ export function meOf(
       left: adsOn ? Math.max(0, SKIP.adPerDay - used) : 0,
       perDay: SKIP.adPerDay,
       enabled: adsOn,
+    },
+    stall: {
+      left: Math.max(0, STALL.perDay -
+        (life.stall.day === adDay(now) ? life.stall.n : 0)),
+      perDay: STALL.perDay,
     },
     orders: ordersOf(life, now),
     tutorial: {...life.tutorial},
