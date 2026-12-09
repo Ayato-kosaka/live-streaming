@@ -6,42 +6,50 @@
  * おしまい。建設クエストも見て…」のように末尾が切れ、どこを押すのかが読めない（レビュー r3 bugs）。
  * 帯の中の差し込み（料理の名前・施設の名前・おつかいの名前）は、**いちばん長いもの**で数える。
  *
- * 型を通さず字だけを読む（tutorial.ts は島の表をまるごと引くので、ここでは組まない）。
+ * 型を通さず字だけを読む（tutorial.ts は島の表をまるごと引くので、ここでは組まない）。焼き込みは `tools/sprites/tsread.mjs` で読む。
  * `node site/selftest/tutorial_words_selftest.mjs` で走る。赤なら終了コード 1。
  */
 
 import {readFileSync} from "node:fs";
 import {dirname, join} from "node:path";
 import {fileURLToPath} from "node:url";
+import {arrayBody, codeOnly, fields, must, objects, readArray, readConst, skipString} from "../../tools/sprites/tsread.mjs";
 
 const SITE = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(SITE, p), "utf8");
 const LIMIT = 24;
 
+/* 焼き込みの TS は、寄せた読み口（`tools/sprites/tsread.mjs`）で読む。自前の正規表現は生やさない（`tsread_selftest.mjs`） */
 const tutorial = read("components/game/tutorial.ts");
 const words = read("components/game/words.ts");
 const game = read("content/game.ts");
 const recipes = read("content/recipes.ts");
 
 /* 施設の名前（words.ts の NAMES） */
-const namesBlock = words.slice(words.indexOf("export const NAMES"), words.indexOf("} as const", words.indexOf("export const NAMES")));
-const NAMES = Object.fromEntries([...namesBlock.matchAll(/^\s*(\w+):\s*"([^"]+)"/gm)].map((m) => [m[1], m[2]]));
+const NAMES = readConst(words, "NAMES");
 
 /* 島で作れる料理の名前（content/game.ts の GAME_RECIPES の slug → content/recipes.ts の name） */
-const gr = game.slice(game.indexOf("export const GAME_RECIPES"));
-const slugs = [...gr.slice(0, gr.indexOf("\n];")).matchAll(/slug:\s*"([^"]+)"/g)].map((m) => m[1]);
+const slugs = must(readArray(game, "GAME_RECIPES", {keys: ["slug"]}), "content/game.ts の GAME_RECIPES").map((r) => r.slug);
 const nameOf = new Map();
-for (const m of recipes.matchAll(/slug:\s*"([^"]+)"[^}]*?name:\s*"([^"]+)"/gs)) if (!nameOf.has(m[1])) nameOf.set(m[1], m[2]);
+for (const r of must(readArray(recipes, "RECIPES", {keys: ["slug", "name"]}), "content/recipes.ts の RECIPES")) if (!nameOf.has(r.slug)) nameOf.set(r.slug, r.name);
 const dishes = slugs.map((s) => nameOf.get(s) ?? s);
 const longestDish = dishes.reduce((a, b) => (b.length > a.length ? b : a), "");
 /* はじめから持っている1品（`starter: true`。案内の最初の「焼いてみよう」はこの料理だけ） */
-const starterSlug = [...gr.slice(0, gr.indexOf("\n];")).matchAll(/slug:\s*"([^"]+)".*starter:\s*true/g)].map((m) => m[1])[0];
+const starterSlug = objects(arrayBody(codeOnly(game), "GAME_RECIPES")).filter((o) => o.includes("starter: true")).map((o) => fields(o).slug)[0];
 const starterDish = nameOf.get(starterSlug) ?? "";
 
 /* おつかいの名前（いちばん長いもの） */
-const et = game.slice(game.indexOf("export const ERRAND_TIERS"));
-const tiers = [...et.slice(0, et.indexOf("\n];")).matchAll(/name:\s*"([^"]+)"/g)].map((m) => m[1]);
+const tiers = must(readArray(game, "ERRAND_TIERS", {keys: ["name"], idKey: "id"}), "content/game.ts の ERRAND_TIERS").map((r) => r.name);
 const longestTier = tiers.reduce((a, b) => (b.length > a.length ? b : a), "");
+
+/* say: "…" と say: `…` を全部（字の切り出しは skipString。正規表現で TS の欄を読まない） */
+const says = [];
+for (let i = tutorial.indexOf("say:"); i >= 0; i = tutorial.indexOf("say:", i + 4)) {
+  let j = i + 4;
+  while (tutorial[j] === " ") j += 1;
+  if (tutorial[j] !== '"' && tutorial[j] !== "`") continue;
+  says.push(tutorial.slice(j + 1, skipString(tutorial, j)));
+}
 
 let bad = 0;
 const ok = (cond, label, detail) => {
@@ -54,8 +62,6 @@ ok(dishes.length >= 10 && longestDish.length > 0, "料理の名前が読めた",
 ok(!!starterDish, "はじめの1品の名前が読めた", starterDish);
 ok(tiers.length >= 3, "おつかいの名前が読めた", tiers.join("・"));
 
-/* say: "…" と say: `…` を全部 */
-const says = [...tutorial.matchAll(/say:\s*(?:"([^"]*)"|`([^`]*)`)/g)].map((m) => m[1] ?? m[2]);
 ok(says.length >= 10, "案内の字が読めた", `${says.length}行`);
 
 for (const raw of says) {
