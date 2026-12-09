@@ -39,7 +39,6 @@ const STARTER = GAME_RECIPES.find((r) => r.starter)!.slug;
 /** 案内が指すおつかい（いちばん短いもの。小冒険） */
 export const FIRST_ERRAND = [...ERRAND_TIERS].sort((a, b) => a.minutes - b.minutes)[0];
 /**
-/**
  * きせかえ小屋の遊び場の鍵（決定 1-7）。描き手（`scene.ts`）が近づいた・着いた・全景で押したを
  * この鍵で返し、島の定義（`islands/*.ts` の `wardrobe`）が置き場を持つ
  */
