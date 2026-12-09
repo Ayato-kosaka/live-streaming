@@ -1664,6 +1664,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     seen: number;
   };
   const walkers = new Map<string, WalkerV>();
+  /** ほかの人の大きさ（主人公に対して） */
+  const WALKER_SCALE = 0.9;
   /** 見本の歩く人の絵の印（`art:villager-a` など。`walkers.ts` の `MOCK_BOT_ART`） */
   const WALKER_ART = "art:";
   function makeWalker(w: WalkerIn): WalkerV {
@@ -1677,8 +1679,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const held = new Sprite(Texture.EMPTY);
     held.visible = false;
     body.addChild(held);
+    /* ほかの人は主人公より一回り小さく（0.9 倍）、足元の影は主人公と同じ形をその大きさで（第4周・デザインの中
+       「どの画面でも主人公より目立つ」） */
+    body.scale.set(WALKER_SCALE);
     const sh = new Graphics();
-    sh.ellipse(1, 1, 14, 5).fill({ color: 0x2f3d26, alpha: 0.28 });
+    sh.ellipse(2 * WALKER_SCALE, 2 * WALKER_SCALE, 17 * WALKER_SCALE, 6 * WALKER_SCALE).fill({ color: 0x2f3d26, alpha: 0.32 });
     box.addChildAt(sh, 0);
     box.position.set(w.x, w.y);
     box.zIndex = w.y;
