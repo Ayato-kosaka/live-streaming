@@ -2083,6 +2083,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       st.endsAt = s?.endsAt ?? null;
       st.dish = s?.slug ?? null;
       if (st.open !== open) {
+        /* 閉じていた口が開いた（はじめの1回ではない）: かぶせた布が舞い上がって消える（第3周・デザインの高） */
+        if (st.open === false && open && !poster) clothFly(stoveAt[id].x, stoveAt[id].y);
         st.open = open;
         const art = stoveArt(id, open);
         waits.push(
@@ -3225,6 +3227,32 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 近景だけ。足元の線が主人公より手前で、背の高い絵（木・家・名所）の矩形が主人公の矩形に掛かるものを 0.45 へ。
    * ほかで濃さを動かしている物（乗り物・建つ前の姿など）は触らない（濃さが 1 の物だけを透かし、透かした物だけを戻す）
    */
+  /** かまどの口が開いたときに舞う布（白い布が回りながら上がって薄れる）。動きを減らす設定では出さない */
+  const cloths: { g: Graphics; t: number }[] = [];
+  function clothFly(x: number, y: number) {
+    if (reduced?.matches) return;
+    const g = new Graphics();
+    g.moveTo(-16, -4).quadraticCurveTo(0, -14, 16, -4).lineTo(12, 8).quadraticCurveTo(0, 2, -12, 8).closePath().fill(0xf6f1e4).stroke({ color: 0xc8bfae, width: 1.2 });
+    g.moveTo(-10, 0).lineTo(10, 0).stroke({ color: 0xb08a5a, width: 1.4, alpha: 0.8 });
+    g.position.set(x, y - 40);
+    over.addChild(g);
+    cloths.push({ g, t: 0 });
+  }
+  function stepCloth(dt: number) {
+    for (let i = cloths.length - 1; i >= 0; i--) {
+      const c = cloths[i];
+      c.t += dt;
+      const k = Math.min(1, c.t / 1.1);
+      c.g.y -= dt * 70 * (1 - k * 0.5);
+      c.g.x += Math.sin(c.t * 7) * dt * 30;
+      c.g.rotation = Math.sin(c.t * 5) * 0.5 + k * 0.8;
+      c.g.alpha = 1 - k;
+      if (k >= 1) {
+        c.g.destroy();
+        cloths.splice(i, 1);
+      }
+    }
+  }
   /** 近景の上の丸（`GameLive.tsx`）。3つそろうまでは探し直す（あとから出る丸がある） */
   let hudCache: HTMLElement[] = [];
   function hudEls(): HTMLElement[] {
@@ -3283,6 +3311,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       stepFocus(now);
       stepBuild(dt, t);
       stepRide(dt);
+      stepCloth(dt);
       stepSeeThrough(dt);
       tellMove(now);
       /* 押しっぱなしの向きは、島が画面の外へ出たら捨てる（ホイールで送った・キーの押し上げを画面の外で離した） */
