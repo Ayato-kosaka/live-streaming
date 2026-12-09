@@ -261,7 +261,7 @@ export default function GameRules() {
       <Table
         no="1"
         title="材料"
-        claim={`${MATERIALS.length}種。出にくい材料ほど、めやすの値段が高い（山札の1周ぶんの値打ちは、どの材料も同じ）。`}
+        claim={`${MATERIALS.length}種。出にくい材料ほど、めやすの値段が高い（山札の1周ぶんの値打ちは、どの材料も同じ）。レア度は、山札の枚数の少ない順に付けた目印。`}
         from="MATERIALS・DECK_SIZE・materialValue()・priceSteps()・STARTER.bag"
       >
         <table className="gr-t">
