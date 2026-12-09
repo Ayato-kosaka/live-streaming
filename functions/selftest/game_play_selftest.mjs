@@ -871,7 +871,7 @@ const breaks = {
     why: "作ったことがあるかを見ずに持たせる",
     patches: {"game/reducer": [[
       /* めずらしい品の条件（決定の記録 0061）が && で続くので、頭だけを外す */
-      "if (d !== null && !(((_h = next.cooked[d]) !== null && _h !== void 0 ? _h : 0) >= 1) &&",
+      "if (d !== null && !(((_j = next.cooked[d]) !== null && _j !== void 0 ? _j : 0) >= 1) &&",
       "if (false &&",
     ]]},
     red: [C(12)],

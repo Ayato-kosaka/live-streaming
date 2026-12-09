@@ -206,7 +206,7 @@ const breaks = {
   },
   rareWear: {
     why: "持つ品に、持っていないめずらしい品を通す",
-    patches: {"game/reducer": [["!(((_j = next.rares[d]) !== null && _j !== void 0 ? _j : 0) >= 1)", "false"]]},
+    patches: {"game/reducer": [["!(((_k = next.rares[d]) !== null && _k !== void 0 ? _k : 0) >= 1)", "false"]]},
     red: [checks[3].name],
   },
   rareDrop: {
