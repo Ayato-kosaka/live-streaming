@@ -183,6 +183,8 @@ const WINTER: readonly [string, number, number, number, Borrow][] = [
   ["lamp-gas-snow", K_PROP, 76, 26, { game: "lamp" }],
   ["bench-snow", K_PROP, 34, 56, { game: "bench" }],
   ["planter-fir", K_PROP, 18, 40, { game: "flower-box" }],
+  /* 戸口の左右の花の箱（近景の作り込み）。絵は花の箱を借り、少し小さく置く */
+  ["planter-door", K_PROP, 15, 32, { game: "flower-box" }],
   ["string-lights-warm", K_PROP, 60, 90, { game: "string-lights" }],
   ["pot-fir", K_PROP, 26, 18, { sprite: "pot-plant" }],
   ["cheshma", K_PROP, 52, 44, { sprite: "statue-block" }],

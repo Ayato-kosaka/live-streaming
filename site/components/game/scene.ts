@@ -458,6 +458,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const stage = new Container();
   const world = new Container();
   stage.addChild(world);
+  /** 島ぜんぶの地面の板（近景の細かい板が見える所を全部覆ったら隠す。同じ画面を2回塗らない） */
+  const baseGround: Sprite[] = [];
   /* 地面は1枚に描いて、4枚に切って貼る。1枚のままだと 2400px になり、
      古い端末の上限（2048px）を越える */
   {
@@ -476,9 +478,92 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         g.position.set((i * tw) / GROUND_RES, (j * th) / GROUND_RES);
         g.scale.set(1 / GROUND_RES);
         world.addChild(g);
+        baseGround.push(g);
       }
     }
     full.width = full.height = 0;
+  }
+  /**
+   * 近景の細かい地面（近景の作り込み）。島ぜんぶの地面は 1px/単位なので、寄ると石畳の目地や雪の縁がにじむ。
+   * 近景のあいだだけ、見えている所のまわりを `FINE` 単位の板に切って、画面の画素に近い解像度で描き直して重ねる。
+   * 描くのは手の空いたとき1枚ずつ（歩きのフレームを止めない）。遠くへ行った板は捨てる（`FINE_KEEP` 枚まで）
+   */
+  const fine = new Container();
+  world.addChild(fine);
+  const fineTiles = new Map<string, { s: Sprite; t: Texture; used: number }>();
+  let fineRes = 0;
+  let finePending = false;
+  const FINE = 256;
+  /** 持っておく板の数。板の画素の合計が約 48MB に収まる数（解像度 2 で 45枚・3.5 で 14枚）。行き来で描き直さない */
+  const fineKeep = (R: number) => Math.max(12, Math.floor(48e6 / ((FINE * R) ** 2 * 4)));
+  /** 近景の倍率と端末の画素の比から、板の解像度（px/単位）。2〜3.5 の 0.5 きざみ（にじまない最小で、重さを抑える） */
+  const fineResNow = () => Math.max(2, Math.min(3.5, Math.ceil(sN() * res * 2) / 2));
+  function fineDrop(key: string) {
+    const f = fineTiles.get(key);
+    if (!f) return;
+    fine.removeChild(f.s);
+    f.s.destroy();
+    f.t.destroy(true);
+    fineTiles.delete(key);
+  }
+  function stepFine(v: View, now: number) {
+    const want = !poster && (mode === "near" ? !tr || tr.target === "near" : !!tr && tr.target === "near");
+    fine.visible = want;
+    if (!want) {
+      for (const g of baseGround) g.visible = true;
+      return;
+    }
+    const R = fineResNow();
+    if (R !== fineRes) {
+      for (const k of [...fineTiles.keys()]) fineDrop(k);
+      fineRes = R;
+    }
+    const m = 48;
+    const i0 = Math.max(0, Math.floor((v.x0 - m) / FINE));
+    const j0 = Math.max(0, Math.floor((v.y0 - m) / FINE));
+    const i1 = Math.min(Math.ceil(WORLD.w / FINE) - 1, Math.floor((v.x0 + v.w + m) / FINE));
+    const j1 = Math.min(Math.ceil(WORLD.h / FINE) - 1, Math.floor((v.y0 + v.h + m) / FINE));
+    let miss: { i: number; j: number; d: number } | null = null;
+    const cx = v.x0 + v.w / 2;
+    const cy = v.y0 + v.h / 2;
+    for (let j = j0; j <= j1; j++) {
+      for (let i = i0; i <= i1; i++) {
+        const f = fineTiles.get(`${i}:${j}`);
+        if (f) {
+          f.used = now;
+          continue;
+        }
+        const d = Math.hypot((i + 0.5) * FINE - cx, (j + 0.5) * FINE - cy);
+        if (!miss || d < miss.d) miss = { i, j, d };
+      }
+    }
+    /* 見える所を細かい板が全部覆っていれば、下の地面は塗らない（ソフトの GL で塗る画素が半分になる） */
+    const covered = !miss && !tr;
+    for (const g of baseGround) g.visible = !covered;
+    const keep = fineKeep(R);
+    if (fineTiles.size > keep) {
+      const old = [...fineTiles.entries()].sort((a, b) => a[1].used - b[1].used);
+      for (const [k, f] of old.slice(0, fineTiles.size - keep)) if (f.used < now) fineDrop(k);
+    }
+    if (!miss || finePending) return;
+    finePending = true;
+    const { i, j } = miss;
+    const idle = (window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    const paint = () => {
+      finePending = false;
+      if (!alive || fineRes !== R || fineTiles.has(`${i}:${j}`)) return;
+      const x = i * FINE;
+      const y = j * FINE;
+      const cv = paintGround(geo, { x, y, w: Math.min(FINE, WORLD.w - x), h: Math.min(FINE, WORLD.h - y), res: R });
+      const t = new Texture({ source: new CanvasSource({ resource: cv }) });
+      const sp = new Sprite(t);
+      sp.position.set(x, y);
+      sp.scale.set(1 / R);
+      fine.addChild(sp);
+      fineTiles.set(`${i}:${j}`, { s: sp, t, used: performance.now() });
+    };
+    if (idle) idle(paint, { timeout: 120 });
+    else setTimeout(paint, 0);
   }
   /** 平らな地面の絵（石だたみ・敷石・水路）。人や物より必ず下 */
   const flat = new Container();
@@ -486,6 +571,90 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /** 足元の影・押した印。物より下 */
   const under = new Container();
   world.addChild(under);
+
+  /*
+   * 空気（近景の作り込み）: 舞う雪と、家の窓・街灯の明かりが雪に落ちる暖かい光。どちらも静かに動くだけで、
+   * 遊びの知らせには使わない。動きを減らす設定では雪を出さず、光は揺らさない（interaction.md 1.9）
+   */
+  const glowTex = (() => {
+    const cv = document.createElement("canvas");
+    cv.width = 128;
+    cv.height = 64;
+    const c = cv.getContext("2d")!;
+    const g = c.createRadialGradient(64, 32, 2, 64, 32, 62);
+    g.addColorStop(0, "rgba(255, 214, 140, 1)");
+    g.addColorStop(0.45, "rgba(255, 196, 110, 0.45)");
+    g.addColorStop(1, "rgba(255, 190, 100, 0)");
+    c.setTransform(1, 0, 0, 0.5, 0, 16);
+    c.fillStyle = g;
+    c.fillRect(0, -32, 128, 128);
+    const t = new Texture({ source: new CanvasSource({ resource: cv }) });
+    owned.push(t);
+    return t;
+  })();
+  const glows: { s: Sprite; a: number; ph: number }[] = [];
+  const addGlow = (x: number, y: number, w: number, h: number, a: number) => {
+    const g = new Sprite(glowTex);
+    g.anchor.set(0.5, 0.5);
+    g.position.set(x, y);
+    g.scale.set(w / 128, h / 64);
+    g.alpha = a;
+    under.addChild(g);
+    glows.push({ s: g, a, ph: (x * 0.013 + y * 0.007) % (Math.PI * 2) });
+  };
+  for (const d of def.decor) if (d.art === "lamp-gas-snow" || d.art === "lamp") addGlow(d.x, d.y + 4, 84, 34, 0.32);
+  for (const h of [...Object.values(def.town), def.recipe, ...(wardrobe ? [wardrobe] : [])]) {
+    if (h) addGlow(h.x, h.y + 18, h.footprint.w * 1.05, 34, 0.24);
+  }
+  /** 舞う雪（画面に貼る。世界と一緒には動かない） */
+  const snowLayer = new Container();
+  stage.addChild(snowLayer);
+  const flakeTex = (() => {
+    const cv = document.createElement("canvas");
+    cv.width = cv.height = 16;
+    const c = cv.getContext("2d")!;
+    const g = c.createRadialGradient(8, 8, 0, 8, 8, 8);
+    g.addColorStop(0, "rgba(255, 255, 255, 1)");
+    g.addColorStop(0.5, "rgba(255, 255, 255, 0.8)");
+    g.addColorStop(1, "rgba(255, 255, 255, 0)");
+    c.fillStyle = g;
+    c.fillRect(0, 0, 16, 16);
+    const t = new Texture({ source: new CanvasSource({ resource: cv }) });
+    owned.push(t);
+    return t;
+  })();
+  const flakes: { s: Sprite; x: number; y: number; v: number; ph: number; z: number }[] = [];
+  let snowT = 0;
+  function stepSnow(dt: number, W: number, H: number) {
+    const still = !!reduced?.matches;
+    snowT += dt;
+    for (const g of glows) g.s.alpha = still ? g.a : g.a * (0.86 + 0.14 * Math.sin(snowT * 1.2 + g.ph));
+    snowLayer.visible = !poster && !still;
+    if (!snowLayer.visible) return;
+    /* 画面の広さに合わせた数（スマホ 約55・広い枠 約100）。手前の大きい粒ほど速い */
+    const want = Math.min(110, Math.round((W * H) / 6000));
+    while (flakes.length < want) {
+      const z = 0.4 + Math.random() * 0.6;
+      const sp = new Sprite(flakeTex);
+      sp.anchor.set(0.5);
+      sp.scale.set((2 + z * 4) / 16);
+      sp.alpha = 0.45 + z * 0.45;
+      snowLayer.addChild(sp);
+      flakes.push({ s: sp, x: Math.random() * W, y: Math.random() * H, v: 14 + z * 26, ph: Math.random() * 6.28, z });
+    }
+    while (flakes.length > want) flakes.pop()!.s.destroy();
+    for (const f of flakes) {
+      f.y += f.v * dt;
+      f.x += Math.sin(snowT * 0.8 + f.ph) * 10 * f.z * dt;
+      if (f.y > H + 6) {
+        f.y = -6;
+        f.x = Math.random() * W;
+      }
+      if (f.x < -6) f.x += W + 12;
+      else if (f.x > W + 6) f.x -= W + 12;
+      f.s.position.set(f.x, f.y);
+    }
+  }
   /** 物。足元の線の y で奥から手前へ並べる */
   const things = new Container();
   things.sortableChildren = true;
@@ -1236,6 +1405,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     lookSrc = f.src;
     void need(f.src, (px) => f.h / px).then((t) => {
+      /* 姿の絵が届かなかったら、あやとの姿で歩く（影だけが歩いて、自分がどこに居るか分からなくならないように） */
+      if (!t && lookSrc === f.src) setLook({ kind: "ayato" });
       if (!t || lookSrc !== f.src) return;
       isAyato = false;
       const ratio = t.width / t.height || f.ar;
@@ -2417,6 +2588,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const s = W / v.w;
     lastView = v;
     lastS = s;
+    stepFine(v, now);
+    stepSnow(dt, W, vh());
     world.scale.set(s);
     /* 近景で止まっているときだけ画素にそろえる（絵がにじまない）。全景と切り替えの途中はそろえない
        （引きの解の中心と ±0.5 単位で合わせるため。0.4px/単位では 1px が 2.5 単位になる） */
@@ -2461,6 +2634,22 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         sg.box.visible = sg.want && sa > 0;
       }
     } else if ((tick & 15) === 1) for (const sg of signs) sg.box.visible = sg.want && sa > 0;
+    /* ジョイスティックに掛かる札は薄くする（指の下で字が読めず、札と取り違えるため。近景の作り込み） */
+    if (sa > 0 && (tick & 3) === 2) {
+      const cr = canvas.getBoundingClientRect();
+      const br = stickEls.base.getBoundingClientRect();
+      const on = br.width > 0 && br.height > 0;
+      const x0 = br.left - cr.left - 6;
+      const y0 = br.top - cr.top - 6;
+      const x1 = br.right - cr.left + 6;
+      const y1 = br.bottom - cr.top + 6;
+      for (const sg of signs) {
+        if (!sg.box.visible) continue;
+        const b = sg.box.getBounds();
+        const hit = on && b.x < x1 && b.x + b.width > x0 && b.y < y1 && b.y + b.height > y0;
+        sg.box.alpha = hit ? sa * 0.2 : sa;
+      }
+    }
     const g = view?.guide ? spotOf(view.guide) : null;
     guideMark.visible = !!g && focus !== g.id && sa > 0;
     guideMark.alpha = sa;

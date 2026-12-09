@@ -99,6 +99,7 @@ export const DECOR_R: Record<string, number> = {
   "lamp-gas-snow": 7,
   "bench-snow": 18,
   "planter-fir": 12,
+  "planter-door": 6,
   "pot-fir": 6,
   cheshma: 16,
   "hotwine-barrel": 16,
@@ -221,7 +222,6 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
   ["kitchen-courtyard", "firewood-stack", 717, 1102, 1],
   ["kitchen-courtyard", "badnjak-bundle", 549, 1099, 1],
   ["kitchen-courtyard", "lamp-gas-snow", 690, 1137, 0],
-  ["kitchen-courtyard", "lamp-gas-snow", 674, 1156, 1],
   ["kitchen-courtyard", "pergola-winter", 640, 978, 0],
   ["theatre-garden", "xmas-chalet-small", 1052, 1550, 1],
   ["theatre-garden", "xmas-chalet-small", 1249, 1524, 0],
@@ -401,7 +401,6 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
   ["street-lights", "lamp-gas-snow", 892, 760, 1],
   ["street-lights", "lamp-gas-snow", 876, 985, 0],
   ["street-lights", "lamp-gas-snow", 876, 942, 1],
-  ["street-lights", "lamp-gas-snow", 881, 964, 0],
   ["street-lights", "lamp-gas-snow", 902, 697, 1],
   ["street-lights", "lamp-gas-snow", 1115, 1171, 1],
   ["street-lights", "lamp-gas-snow", 864, 1072, 1],
@@ -430,7 +429,46 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
 ];
 /* ---- gamedef:decor end ---- */
 
-const decor: PropDef[] = DECOR.map(([zone, art, x, y, flip]) => ({
+/*
+ * 近景の作り込みの小物（寄ったときの暮らしの筋）。戸口の左右の鉢、家の脇の街灯・薪・花の箱、市場の通りの壺と樽、
+ * かまどの広場の角の薪、住宅の通りのベンチと雪だるま、木の群。道具の置き場（上の間）の外に、手で置く。
+ * 置き場は道・家・予定地・空き地・川・立つ所・ほかの飾りと重ならないことを確かめてある（当たりの半径は `DECOR_R`）
+ */
+const DRESS: [string, string, number, number, 0 | 1][] = [
+  ["doorsteps", "planter-door", 1277, 824, 0],
+  ["doorsteps", "planter-door", 1357, 824, 1],
+  ["doorsteps", "planter-door", 1510, 824, 0],
+  ["doorsteps", "planter-door", 1590, 824, 1],
+  ["doorsteps", "planter-door", 1684, 875, 0],
+  ["doorsteps", "planter-door", 1762, 875, 1],
+  ["doorsteps", "planter-door", 1096, 1074, 0],
+  ["doorsteps", "planter-door", 1768, 1117, 1],
+  ["doorsteps", "planter-door", 1280, 1190, 0],
+  ["doorsteps", "planter-door", 1360, 1190, 1],
+  ["doorsteps", "planter-door", 1493, 1242, 0],
+  ["doorsteps", "planter-door", 1567, 1242, 1],
+  ["doorsteps", "lamp-gas-snow", 1405, 836, 0],
+  ["doorsteps", "lamp-gas-snow", 1801, 884, 0],
+  ["doorsteps", "lamp-gas-snow", 1803, 1125, 0],
+  ["doorsteps", "planter-fir", 1478, 1414, 0],
+  ["doorsteps", "lamp-gas-snow", 1612, 1418, 0],
+  ["market", "pottery-stack", 740, 924, 0],
+  ["kitchen", "firewood-stack", 432, 1030, 0],
+  ["kitchen", "badnjak-bundle", 852, 1030, 0],
+  ["kitchen", "firewood-stack", 836, 1196, 0],
+  ["street", "planter-fir", 1290, 1270, 0],
+  ["street", "bench-snow", 1336, 1274, 0],
+  ["street", "snowman", 1262, 1290, 0],
+  ["street", "sled", 1100, 1265, 0],
+  ["trees", "tree-fir-snow", 1800, 1180, 0],
+  ["trees", "tree-birch-snow", 1826, 1200, 0],
+  ["trees", "tree-fir-snow", 1790, 1216, 0],
+  ["trees", "tree-fir-snow", 1100, 726, 0],
+  ["trees", "bush-box-snow", 1846, 1180, 0],
+  ["trees", "snowman", 1858, 1150, 0],
+];
+
+const decor: PropDef[] = [...DECOR, ...DRESS].map(([zone, art, x, y, flip]) => ({
   art,
   x,
   y,
