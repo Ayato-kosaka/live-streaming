@@ -327,6 +327,24 @@
    0.976
   ]
  },
+ "crop-carrot-grow": {
+  "src": "/game/prop/crop-carrot-grow.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
+ "crop-carrot-ripe": {
+  "src": "/game/prop/crop-carrot-ripe.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
  "crop-garlic": {
   "src": "/game/material/crop-garlic.webp",
   "w": 320,
@@ -408,6 +426,24 @@
    0.976
   ]
  },
+ "crop-paprika-grow": {
+  "src": "/game/prop/crop-paprika-grow.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
+ "crop-paprika-ripe": {
+  "src": "/game/prop/crop-paprika-ripe.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
  "crop-potato": {
   "src": "/game/material/crop-potato.webp",
   "w": 320,
@@ -419,6 +455,15 @@
  },
  "crop-potato-grow": {
   "src": "/game/prop/crop-potato-grow.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
+ "crop-potato-ripe": {
+  "src": "/game/prop/crop-potato-ripe.webp",
   "w": 718,
   "h": 491,
   "anchor": [
