@@ -261,6 +261,122 @@
    }
   }
  },
+ "bridge-mountain-log": {
+  "job": "bridge-mountain-log",
+  "v": 1,
+  "prompt_sha": "959bf0118b",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18c888-b8a4-83e8-9399-86b0bbb24302",
+  "drawn": "2026-12-09",
+  "step": 7,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "crop-concept-balkans-far-496-234-586-290.png"
+  ],
+  "why": "表 8 段7 の REF2: 設定画の滝つぼの下の丸木橋（1536×1024 の上の箱）",
+  "file": "/game/bridge/bridge-mountain-log.webp",
+  "w": 868,
+  "h": 378,
+  "anchor": [
+   0.481,
+   0.947
+  ],
+  "cutout": false,
+  "specks_dropped": 19,
+  "obj_h_raw": 653,
+  "need_h": 344.4,
+  "scale": 0.5275,
+  "bytes": 40236,
+  "shadow": {
+   "px": 58860,
+   "q95_before": 100,
+   "scale": 1.15
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 653px / 要 344px"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 3055px（物の 0.51%。湯気・煙なら目で見る）・白い縁 0/8306（0.00%）・穴 2（72326px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.016・暗5% 0.60・彩度 0.53・影 85.3・影の重心 +94px（右が +）・色 #3D4570・黄土の上で 中央値 33.9 段・90%点 44.7 段暗く（線 10・25。58860px）"
+   },
+   "A9": {
+    "ok": false,
+    "value": "足元の線 左 -12.8°・右 +13.0°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": false,
+    "value": "webp 39.3KB / 見込み 16.5KB ×1.5 = 24.7KB"
+   }
+  }
+ },
+ "bridge-town-wood": {
+  "job": "bridge-town-wood",
+  "v": 1,
+  "prompt_sha": "cbb036e6e0",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18c834-e3e4-83ee-a9f7-484883993c14",
+  "drawn": "2026-12-09",
+  "step": 7,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "crop-concept-balkans-far-430-630-558-714.png"
+  ],
+  "why": "表 8 段7 の REF2: 設定画の南の木の板の橋（1536×1024 の上の箱）",
+  "file": "/game/bridge/bridge-town-wood.webp",
+  "w": 1006,
+  "h": 553,
+  "anchor": [
+   0.476,
+   0.958
+  ],
+  "cutout": false,
+  "specks_dropped": 593,
+  "obj_h_raw": 812,
+  "need_h": 511.1,
+  "scale": 0.6294,
+  "bytes": 70414,
+  "shadow": {
+   "px": 85245,
+   "q95_before": 111,
+   "scale": 1.036
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 812px / 要 511px"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 28843px（物の 3.53%。湯気・煙なら目で見る）・白い縁 3/8470（0.04%）・穴 4（16246px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.016・暗5% 0.49・彩度 0.64・影 103.9・影の重心 +75px（右が +）・色 #616784・黄土の上で 中央値 26.2 段・90%点 43.8 段暗く（線 10・25。85245px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -0.5°・右 +1.2°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 46px（背の 5.7%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": false,
+    "value": "webp 68.8KB / 見込み 44.3KB ×1.5 = 66.5KB"
+   }
+  }
+ },
  "canyon-boathouse-built": {
   "job": "canyon-boathouse-built",
   "v": 1,
@@ -327,6 +443,70 @@
    "px": 11170,
    "q95_before": 210,
    "scale": 0.548
+  }
+ },
+ "column-theatre-built": {
+  "job": "column-theatre-built",
+  "v": 1,
+  "prompt_sha": "5f94f5b266",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18c9b2-5dac-83e8-bd93-78eac8fdf522",
+  "drawn": "2026-12-09",
+  "step": 14,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "photo-a9907a14a1bd.png",
+   "photo-544512510200.png"
+  ],
+  "why": "decisions2 1-11: いまの絵は写真と並べて「あれ」と分からない（形が別物・マンサード屋根）。配信の写真を添えて描き直す",
+  "file": "/game/plot/column-theatre-built.webp",
+  "w": 1318,
+  "h": 992,
+  "anchor": [
+   0.494,
+   0.974
+  ],
+  "cutout": false,
+  "specks_dropped": 5,
+  "obj_h_raw": 1012,
+  "need_h": 942.1,
+  "scale": 0.9309,
+  "bytes": 106866,
+  "shadow": {
+   "px": 3696,
+   "q95_before": 192,
+   "scale": 0.599
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1012px / 要 942px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 14.2%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 687px（物の 0.07%。湯気・煙なら目で見る）・白い縁 8/5917（0.14%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.027・暗5% 0.53・彩度 0.18・影 5.8・影の重心 +158px（右が +）・色 #928D9F・黄土の上で 中央値 18.5 段・90%点 48.8 段暗く（線 10・25。3181px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -0.6°・右 +0.6°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 4px（背の 0.4%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 104.4KB / 見込み 99.3KB ×1.5 = 148.9KB"
+   }
   }
  },
  "concept-balkans-far": {
@@ -2512,6 +2692,70 @@
    "scale": 0.661
   }
  },
+ "mineral-baths-built": {
+  "job": "mineral-baths-built",
+  "v": 1,
+  "prompt_sha": "38e2693163",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18c952-1cc0-83ee-8456-f8181d0b60de",
+  "drawn": "2026-12-09",
+  "step": 14,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "photo-64951eab7230.png",
+   "photo-98975cf716d0.png"
+  ],
+  "why": "decisions2 1-11: いまの絵は写真と並べて「あれ」と分からない（形が別物・マンサード屋根）。配信の写真を添えて描き直す",
+  "file": "/game/plot/mineral-baths-built.webp",
+  "w": 1561,
+  "h": 800,
+  "anchor": [
+   0.486,
+   0.966
+  ],
+  "cutout": false,
+  "specks_dropped": 5,
+  "obj_h_raw": 839,
+  "need_h": 750.0,
+  "scale": 0.8939,
+  "bytes": 99328,
+  "shadow": {
+   "px": 9680,
+   "q95_before": 222,
+   "scale": 0.518
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 839px / 要 750px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 11.2%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 1498px（物の 0.16%。湯気・煙なら目で見る）・白い縁 0/6827（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.012・暗5% 0.56・彩度 0.32・影 7.0・影の重心 +199px（右が +）・色 #817F95・黄土の上で 中央値 15.4 段・90%点 44.3 段暗く（線 10・25。8079px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +1.6°・右 -1.6°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 97.0KB / 見込み 67.5KB ×1.5 = 101.3KB"
+   }
+  }
+ },
  "mountain-cookie-stand-built": {
   "job": "mountain-cookie-stand-built",
   "v": 1,
@@ -3752,6 +3996,58 @@
    }
   }
  },
+ "tree-walnut-bare": {
+  "job": "tree-walnut-bare",
+  "v": 1,
+  "prompt_sha": "0abaa5b289",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18c728-65f4-83ec-9ea1-0421f566c9a0",
+  "drawn": "2026-12-09",
+  "step": 6,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png"
+  ],
+  "file": "/game/prop/tree-walnut-bare.webp",
+  "w": 972,
+  "h": 912,
+  "anchor": [
+   0.478,
+   0.971
+  ],
+  "cutout": false,
+  "specks_dropped": 81,
+  "obj_h_raw": 1130,
+  "need_h": 866.7,
+  "scale": 0.767,
+  "bytes": 111576,
+  "shadow": {
+   "px": 22254,
+   "q95_before": 138,
+   "scale": 0.833
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1130px / 要 867px"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 16623px（物の 3.23%。湯気・煙なら目で見る）・白い縁 7/22637（0.03%）・穴 3（18702px。目で見る）・離れた粒 1"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.000・暗5% 0.47・彩度 0.50・影 80.2・影の重心 +117px（右が +）・色 #736976・黄土の上で 中央値 26.2 段・90%点 47.9 段暗く（線 10・25。21406px）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 46px（背の 4.1%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": false,
+    "value": "webp 109.0KB / 見込み 47.8KB ×1.5 = 71.7KB"
+   }
+  }
+ },
  "walked-countries-han": {
   "job": "walked-countries-han",
   "v": 1,
@@ -4045,6 +4341,69 @@
    "A12": {
     "ok": true,
     "value": "webp 74.8KB / 見込み 63.3KB ×1.5 = 94.9KB"
+   }
+  }
+ },
+ "yogurt-shop-built": {
+  "job": "yogurt-shop-built",
+  "v": 1,
+  "prompt_sha": "ef7ffd3bf4",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18c8df-8a3c-83ec-9b5c-015e1a178e4a",
+  "drawn": "2026-12-09",
+  "step": 14,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "photo-ef26dcb20850.png"
+  ],
+  "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）",
+  "file": "/game/plot/yogurt-shop-built.webp",
+  "w": 739,
+  "h": 630,
+  "anchor": [
+   0.514,
+   0.975
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 1090,
+  "need_h": 600.0,
+  "scale": 0.5505,
+  "bytes": 54392,
+  "shadow": {
+   "px": 7060,
+   "q95_before": 231,
+   "scale": 0.498
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1090px / 要 600px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 8.9%"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 5930px（物の 0.57%。湯気・煙なら目で見る）・白い縁 12/6625（0.18%）・穴 2（3296px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.024・暗5% 0.33・彩度 0.46・影 14.4・影の重心 +304px（右が +）・色 #898EA4・黄土の上で 中央値 10.4 段・90%点 50.4 段暗く（線 10・25。5216px）"
+   },
+   "A9": {
+    "ok": false,
+    "value": "足元の線 左 -4.2°・右 +3.7°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": false,
+    "value": "足もとの雪の縁 27px（背の 2.5%）・下12%の芝色 5.8%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 53.1KB / 見込み 43.9KB ×1.5 = 65.9KB"
    }
   }
  }

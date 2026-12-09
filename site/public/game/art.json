@@ -71,6 +71,24 @@
    0.976
   ]
  },
+ "bridge-mountain-log": {
+  "src": "/game/bridge/bridge-mountain-log.webp",
+  "w": 868,
+  "h": 378,
+  "anchor": [
+   0.481,
+   0.947
+  ]
+ },
+ "bridge-town-wood": {
+  "src": "/game/bridge/bridge-town-wood.webp",
+  "w": 1006,
+  "h": 553,
+  "anchor": [
+   0.476,
+   0.958
+  ]
+ },
  "canyon-boathouse:built": {
   "src": "/game/plot/canyon-boathouse-built.webp",
   "w": 1124,
@@ -163,11 +181,11 @@
  },
  "column-theatre:built": {
   "src": "/game/plot/column-theatre-built.webp",
-  "w": 993,
-  "h": 1024,
+  "w": 1318,
+  "h": 992,
   "anchor": [
-   0.464,
-   0.96
+   0.494,
+   0.974
   ],
   "state": "built"
  },
@@ -648,11 +666,11 @@
  },
  "mineral-baths:built": {
   "src": "/game/plot/mineral-baths-built.webp",
-  "w": 999,
-  "h": 1024,
+  "w": 1561,
+  "h": 800,
   "anchor": [
-   0.461,
-   0.969
+   0.486,
+   0.966
   ],
   "state": "built"
  },
@@ -1215,6 +1233,15 @@
    0.977
   ]
  },
+ "tree-walnut-bare": {
+  "src": "/game/prop/tree-walnut-bare.webp",
+  "w": 972,
+  "h": 912,
+  "anchor": [
+   0.478,
+   0.971
+  ]
+ },
  "veg": {
   "src": "/game/material/veg.webp",
   "w": 363,
@@ -1287,6 +1314,15 @@
   "anchor": [
    0.461,
    0.982
+  ]
+ },
+ "yogurt-shop:built": {
+  "src": "/game/plot/yogurt-shop-built.webp",
+  "w": 739,
+  "h": 630,
+  "anchor": [
+   0.514,
+   0.975
   ]
  }
 }
