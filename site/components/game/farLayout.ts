@@ -151,7 +151,8 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
       }
       t.menu = [W - 88, 0, W, 108];
       t.islandMap = [W - 88, 108, W, 176];
-      t.walk = [W / 2 - 140, H - 84, W / 2 + 140, H - 28];
+      /* 島を歩くは左下の海の上（島の南の岸に乗せない。r4）。`gameisle.css` の広い枠の `.gi-walk` と同じ箱 */
+      t.walk = [16, H - 80, 248, H - 28];
     }
     return t;
   }
@@ -430,13 +431,14 @@ export function farLayout(inp: FarIn, W: number, H: number, hud?: Hud | null, gu
     break;
   }
 
-  /* ---- 遊びの場所の小さい札（2.3）: 広い枠はぜんぶ、スマホは案内の行き先だけ。置けなければ落とす ---- */
+  /* ---- 遊びの場所の小さい札（2.3）: 案内の行き先だけ（広い枠も）。置けなければ落とす ----
+     引きで名前を出すのは看板の軒＋案内の行き先1つまで（island-design 3章4・6章。r4 で 1280 に札が15枚並んだ） */
   var doorsPlaced = placed.slice();
   for (var o = 0; o < others.length; o++) {
     var ot = others[o];
     if (ot.kind !== "play" || !ot.label) continue;
     var guided = guide === ot.id;
-    if (phone && !guided) continue;
+    if (!guided) continue;
     var art = scr(ot.art, cx, cy);
     var mx2 = (art[0] + art[2]) / 2;
     var my2 = (art[1] + art[3]) / 2;
@@ -528,6 +530,15 @@ export function farCss(o: FarOut, W: number, H: number, inp: FarIn, post: { phon
     css += '.gi-frame [data-door="' + d.id + '"]{--hx:' + n(hb[0]) + ";--hy:" + n(hb[1]) + ";--hw:" + n(hb[2] - hb[0]) + ";--hh:" + n(hb[3] - hb[1]);
     css += ";--px:" + n(r[0] - hb[0]) + ";--py:" + n(r[1] - hb[1]) + ";--pw:" + n(r[2] - r[0]);
     css += ";--ht:" + n(r[1] - want[1]) + ";--hb:" + n(want[3] - r[3]) + ";--hl:" + n(r[0] - want[0]) + ";--hr:" + n(want[2] - r[2]);
+    /* しっぽ（立て札の下の三角）: 札の真下に家の札の点があるとき、その点へ向けて下に出す（`.gi-tail`）。
+       横や上に逃げた札は引き出し線が指す */
+    for (var t = 0; t < inp.houses.length; t++) {
+      var th = inp.houses[t];
+      if (th.id !== d.id) continue;
+      var tx = (th.x - o.cx) * s + W / 2;
+      var ty = (th.anchor === "roof" ? th.y - th.h - o.cy : th.y - o.cy) * s + H / 2;
+      if (d.lead <= P.leadLine && ty >= r[3] - 1 && tx > r[0] + 6 && tx < r[2] - 6) css += ";--tx:" + n(tx - r[0]) + ";--to:1";
+    }
     if (d.lead > P.leadLine) {
       /* 引き出し線: 札のふちから家の札の点（屋根のてっぺん・足元）へ */
       var hs = inp.houses;

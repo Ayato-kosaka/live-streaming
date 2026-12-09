@@ -38,6 +38,25 @@ export function BagSheet({ p }: { p: Play }) {
   const picked = pick ? MATERIALS.find((m) => m.id === pick) : null;
   const rares = RARE_ITEMS.filter((x) => (p.me.rares?.[x.id] ?? 0) > 0);
   const pets = PETS.filter((x) => (p.me.pets ?? []).includes(x.id));
+  /* 持っている材料だけを並べ、0 の材料は1行に畳む（はじめての人が「×0 の壁」を見ないように。r4） */
+  const owned = MATERIALS.filter((m) => (p.me.bag[materialKey(m.id)] ?? 0) > 0);
+  const lacking = MATERIALS.filter((m) => !((p.me.bag[materialKey(m.id)] ?? 0) > 0));
+  const [more, setMore] = useState(false);
+  const cell = (m: (typeof MATERIALS)[number]) => {
+    const k = materialKey(m.id);
+    const n = p.me.bag[k] ?? 0;
+    const it = itemOf(k);
+    const cls = ["g-cell", "is-press", n ? "" : "is-none", pick === m.id ? "is-on" : ""].filter(Boolean).join(" ");
+    return (
+      <li key={m.id}>
+        <button className={cls} aria-pressed={pick === m.id} onClick={() => setPick((v) => (v === m.id ? null : m.id))}>
+          <Pic src={it.img} size={40} dim={!n} />
+          <span className="g-cell-name">{it.name}</span>
+          {n > 0 && <b className="g-count">×{n}</b>}
+        </button>
+      </li>
+    );
+  };
   return (
     <Panel title={NAMES.bag} help={HELP.bag} onClose={p.close}>
       <p className="g-purse">
@@ -46,23 +65,19 @@ export function BagSheet({ p }: { p: Play }) {
         {p.me.jewels.n > 0 && <Jewel n={p.me.jewels.n} size={20} />}
       </p>
       <h3 className="g-h3">材料</h3>
-      <ul className="g-grid">
-        {MATERIALS.map((m) => {
-          const k = materialKey(m.id);
-          const n = p.me.bag[k] ?? 0;
-          const it = itemOf(k);
-          const cls = ["g-cell", "is-press", n ? "" : "is-none", pick === m.id ? "is-on" : ""].filter(Boolean).join(" ");
-          return (
-            <li key={m.id}>
-              <button className={cls} aria-pressed={pick === m.id} onClick={() => setPick((v) => (v === m.id ? null : m.id))}>
-                <Pic src={it.img} size={40} dim={!n} />
-                <span className="g-cell-name">{it.name}</span>
-                <b className="g-count">×{n}</b>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      {!owned.length && <p className="g-note">冒険や市場で手に入れた材料が、ここに入ります</p>}
+      {owned.length > 0 && <ul className="g-grid">{owned.map(cell)}</ul>}
+      {lacking.length > 0 && (
+        <>
+          <button type="button" className="gp-more" aria-expanded={more} onClick={() => setMore((v) => !v)}>
+            まだ持っていない材料 {lacking.length}
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden>
+              <path d="M4 6l4 4 4-4" stroke="currentColor" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          {more && <ul className="g-grid gp-lacking">{lacking.map(cell)}</ul>}
+        </>
+      )}
       {picked && (
         <p className="g-holds" role="status">
           <b>{picked.name}</b>は、{picked.holds}のこと
@@ -140,11 +155,14 @@ export function BookSheet({ p }: { p: Book }) {
   const [open, setOpen] = useState<string | null>(null);
   const openR = open ? recipeBySlug(open) : null;
   const href = open ? `/kitchen/${open}` : "";
+  /* まだ見つけていない料理は、絵の代わりに「？」の空の枠。案内は板の上に1行だけ（12枚に同じ字を並べない。r4） */
+  const yet = GAME_RECIPES.filter((r) => !(me && ((me.cooked[r.slug] ?? 0) > 0 || me.seen.includes(r.slug) || me.recipes.includes(r.slug) || (me.bag[dishKey(r.slug)] ?? 0) > 0))).length;
   return (
     <Panel title={NAMES.book} help={HELP.book} onClose={p.close} wide>
       <p className="g-sub g-book-count">
         作った料理 {made} / {GAME_RECIPES.length}
       </p>
+      {yet > 0 && <p className="g-note gp-book-hint">「？」の料理は、レシピ屋でおぼえると絵が出ます</p>}
       {open && openR && me && (
         <div className="g-book-open" role="region" aria-label={dishName(open)}>
           <Pic src={dishImg(open)} size={150} />
@@ -178,9 +196,15 @@ export function BookSheet({ p }: { p: Book }) {
           const cls = cooked > 0 ? "g-page is-made" : have ? "g-page is-have" : "g-page is-yet";
           const body = (
             <>
-              <Pic src={dishImg(r.slug)} size={80} dim={!have && !cooked} />
+              {have || cooked > 0 ? (
+                <Pic src={dishImg(r.slug)} size={80} />
+              ) : (
+                <span className="gp-q-pic" aria-hidden="true">
+                  ？
+                </span>
+              )}
               <b className="g-name">{dishName(r.slug)}</b>
-              {cooked > 0 ? <Stars n={masteryStars(cooked)} /> : <span className="g-state">{have ? "まだ作っていない" : "レシピ屋でおぼえる"}</span>}
+              {cooked > 0 ? <Stars n={masteryStars(cooked)} /> : have ? <span className="g-state">まだ作っていない</span> : <span className="g-sr">まだ見つけていない</span>}
             </>
           );
           return (

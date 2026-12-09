@@ -921,7 +921,7 @@ export const PLOTS: readonly Plot[] = [
     country: "bulgaria",
     seen: { videoId: "aGOz5otlEs8", date: "2026-11-17", t: 840 },
     article: "/travel/bulgaria/sofia",
-    memory: "国立劇場の前のクリスマスマーケットを、晴れた昼に歩いた日",
+    memory: "ソフィアの国立劇場の、赤い壁と白い柱を見上げた日",
     needs: questNeeds(["cheese-olive-focaccia", "biryani"], ["m", "l"]),
   },
   {
@@ -984,7 +984,7 @@ export const PLOTS: readonly Plot[] = [
     country: "romania",
     seen: { videoId: "NecEObN9ZA0", date: "2026-12-04", t: 3390 },
     article: "/travel/romania/bucharest",
-    memory: "ブカレストの新しい食堂で、サルマーレとママリガを食べた日",
+    memory: "チャンネル登録2000人のお祝いに、ブカレストの食堂でサルマーレとママリガを食べた日",
     needs: questNeeds(["hottarakashi-bread", "chicken-curry"], ["s", "l"]),
   },
   {

@@ -162,7 +162,8 @@ function NeedRow({
         <Bar have={now} need={goal} />
         {canGive && (
           <span className="gp-need-sub">
-            {have > 0 ? `持っている数 ${have}` : learned ? "持っていません。かまどで作れます" : "持っていません。市場で買えます"}
+            {/* 390 で語の途中で2行に割れた（r4）ので、1行に収まる短さに */}
+            {have > 0 ? `持っている数 ${have}` : learned ? "手持ち 0・かまどで作れます" : "手持ち 0・市場で買えます"}
           </span>
         )}
       </div>
@@ -369,7 +370,7 @@ function Memory({ pl, leave, big }: { pl: Plot; leave: (href: string) => void; b
         )}
         <p className="gp-memory-line">{pl.memory}</p>
         <span className="gp-links">
-          <a className="g-link" href={`https://www.youtube.com/watch?v=${pl.seen.videoId}`} target="_blank" rel="noopener noreferrer">
+          <a className="g-link" href={`https://www.youtube.com/watch?v=${pl.seen.videoId}${pl.seen.t ? `&t=${pl.seen.t}s` : ""}`} target="_blank" rel="noopener noreferrer">
             この日の配信を見る
           </a>
           {pl.article && (

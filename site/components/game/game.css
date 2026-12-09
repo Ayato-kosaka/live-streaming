@@ -29,8 +29,8 @@
 /* ---------------------------------------------------------------- 上の段 */
 
 /* 字の帯。**島の上の字はここ1本だけ**（案内鳥のことば・受け取ったもの・断られた理由）。
-   スマホは上のまん中（左上の「島をながめる」と右上のメニューの時計のあいだ。interaction.md 1.6・3.7）、
-   広い画面は下のまん中（看板と「今日の島」の板を避ける） */
+   幅によらず上のまん中（左上の「島をながめる」と右上のメニューの時計のあいだ。interaction.md 1.6・3.7・
+   island-design 3章「字の出る場所は画面の上の1か所」）。前は広い画面だけ下のまん中で、ツリーの根元と札に重なった（r4） */
 .play-band {
   position: absolute;
   top: calc(8px + env(safe-area-inset-top));
@@ -122,18 +122,21 @@
     line-clamp: 2;
     overflow: hidden;
   }
-  .play-band.is-say p { -webkit-line-clamp: 3; line-clamp: 3; }
+  /* 「…」で切らない（「かまどの広場で、ほったらかしパンを…」で何をすればよいか読めなかった。r4）。
+     案内の字は3行で収まる。断られた理由（いちばん長いもので35字）は4行まで */
+  .play-band p { -webkit-line-clamp: 3; line-clamp: 3; word-break: auto-phrase; }
+  .play-band.is-say p { -webkit-line-clamp: 4; line-clamp: 4; }
   .play-band-go { flex-basis: 100%; }
 }
 
-/* 広い画面。看板が上（タブレットはまん中、PC は左上）にいるので、帯は下のまん中へ */
+/* 広い画面も上のまん中（近景では看板が透けて消えているので、上は空いている）。左右の丸（88px）を避ける */
 @media (min-width: 640px) {
   .play-band {
-    top: auto;
-    bottom: 92px;
+    top: calc(14px + env(safe-area-inset-top));
+    bottom: auto;
     left: 50%;
     right: auto;
-    width: min(440px, calc(100% - 400px));
+    width: min(480px, calc(100% - 208px));
     transform: translateX(-50%);
     animation-name: play-in-low;
   }
@@ -143,7 +146,7 @@
 @media (min-width: 1024px) {
   .play-act { bottom: 18px; right: 20px; }
 }
-@keyframes play-in-low { from { opacity: 0; transform: translate(-50%, 6px); } }
+@keyframes play-in-low { from { opacity: 0; transform: translate(-50%, -6px); } }
 /* 施設の板が右に浮いているあいだは、帯を板の左の空きのまん中へ寄せる（板の下に潜って「で、ほったらかしパンを焼」と
    切れて読めた。レビュー r3）。板は右 96px＋幅 440px＝右から 536px を使う */
 @media (min-width: 720px) {
@@ -173,7 +176,8 @@
   position: absolute;
   inset: 0;
   z-index: 8;
-  background: rgba(20, 30, 50, 0.12);
+  /* 島を後ろへ下げる（0.12 では表紙の看板と主役を取り合った。r4）。板の幕（`.g-scrim`）と同じ濃さ */
+  background: rgba(44, 34, 14, 0.26);
   -webkit-tap-highlight-color: transparent;
 }
 .gm-panel {
@@ -260,8 +264,8 @@
 .gm-help-pop li { display: grid; gap: 1px; font-size: 12.5px; line-height: 1.45; }
 .gm-help-pop b { font-size: 13px; font-weight: 900; }
 
-/* タイル。3枚を1行に（空きのマスを見せない）。1つ 88×96 以上（絵 56px・字 13px） */
-.gm-tiles { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+/* タイル。4枚を 2×2 に（3＋1 だと右下に穴が空いた。r4）。1つ 88×96 以上（絵 64px・字 13.5px） */
+.gm-tiles { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .gm-tile {
   position: relative;
   display: grid;
@@ -276,8 +280,8 @@
   background: #fffdf3;
   box-shadow: 0 3px 0 rgba(166, 140, 47, 0.28);
 }
-.gm-tile img { width: 56px; height: 56px; object-fit: contain; }
-.gm-tile span { font-size: 13px; font-weight: 900; line-height: 1.2; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
+.gm-tile img { width: 64px; height: 64px; object-fit: contain; }
+.gm-tile span { font-size: 13.5px; font-weight: 900; line-height: 1.2; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
 .gm-tile:active { transform: translateY(2px); }
 .gm-tile:focus-visible,
 .gm-close:focus-visible,
@@ -294,6 +298,9 @@
   background: #e5484d;
 }
 .gm-today { margin-top: 10px; }
+/* メニューの中の「今日の島」: 見出しは 9.5px では読めない（r4）。本文も「…」で切らず2行まで */
+.gm-today .today-line em { font-size: 12px; letter-spacing: 0.04em; }
+.gm-today .today-line b { font-size: 13px; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; word-break: auto-phrase; }
 .gm-tagline { margin: 8px 2px 0; font-size: 12.5px; font-weight: 800; color: var(--ink-2); line-height: 1.5; }
 /* とじる: 見出しの右の小さな × （外を押しても閉じるので、重いボタンにしない） */
 .gm-close {
@@ -306,6 +313,7 @@
   border: 0;
   background: transparent;
 }
+/* 「×」も「？」（`.gp-q`）と同じ厚みのある丸にそろえる（押せる合図を1つに。island-design 3章3・r4） */
 .gm-close span {
   display: grid;
   place-items: center;
@@ -313,9 +321,11 @@
   height: 30px;
   border: 2px solid var(--frame-dark);
   border-radius: 50%;
-  background: var(--paper);
+  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-deep);
+  color: var(--frame-deep);
 }
-.gm-close:active span { transform: translateY(1px); }
+.gm-close:active span { transform: translateY(2px); box-shadow: 0 var(--pop-d0) 0 var(--frame-deep); background: #ffe08a; }
 @media (min-width: 640px) {
   .gm-panel { top: calc(112px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); width: 360px; }
   .gm-tile { min-height: 104px; }
@@ -621,10 +631,11 @@
 .g-pic.is-dim { filter: brightness(0) saturate(0); opacity: 0.2; }
 
 /* 材料の行。絵 28px の右に、名前と「持っている/要る」（スマホは指を置けないので、名前を title に隠さない） */
-.g-needs { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.g-needs { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .g-need { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.g-need-txt { display: grid; line-height: 1.15; }
-.g-need-nm { font-size: 11px; font-weight: 800; white-space: nowrap; }
+.g-need-txt { display: inline; line-height: 1.3; white-space: nowrap; }
+.g-need-nm { font-size: 13px; font-weight: 800; white-space: nowrap; }
+.g-need-txt small { font-size: 12.5px; font-weight: 700; }
 .g-need b { color: var(--ink); }
 .g-need.is-short,
 .g-need.is-short b { color: var(--accent-ink); }
@@ -696,7 +707,7 @@
 }
 .g-purse { display: flex; justify-content: flex-end; gap: 16px; margin: 0 0 8px; font-size: 16px; }
 .g-price { display: inline-flex; align-items: baseline; gap: 2px; font-size: 15px; }
-.g-from { font-size: 11px; color: var(--ink-2); }
+.g-from { font-size: 12.5px; color: var(--ink-2); }
 
 .g-bar {
   display: block;
@@ -752,7 +763,7 @@
 .g-chip.is-pic { min-width: 56px; padding: 4px 8px; }
 .g-chip:active { transform: translateY(3px); box-shadow: none; }
 .g-chip:disabled { opacity: 0.35; box-shadow: none; }
-.g-chip-sub { font-size: 11px; font-weight: 700; color: var(--ink-2); }
+.g-chip-sub { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
 .g-pick-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; margin: 2px 0 4px; }
 .g-confirm { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 18px; }
 
