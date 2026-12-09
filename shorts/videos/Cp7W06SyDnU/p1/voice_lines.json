@@ -1,0 +1,74 @@
+[
+ {
+  "key": "p1/01",
+  "plan": "p1",
+  "n": 1,
+  "caption": "ルーマニアのスタバで初めて名前を聞かれたら、間違えられた！",
+  "emotion": "excited",
+  "tts_text": "[excited]ルーマニアのスタバで初めて名前を聞かれたら、間違えられた！",
+  "bytes": 96
+ },
+ {
+  "key": "p1/02",
+  "plan": "p1",
+  "n": 2,
+  "caption": "ルーマニアを旅してて、マイナス1度の寒さでスタバに逃げ込んだ！",
+  "emotion": "happy",
+  "tts_text": "[happy]ルーマニアを旅してて、マイナス1度の寒さでスタバに逃げ込んだ！",
+  "bytes": 98
+ },
+ {
+  "key": "p1/04",
+  "plan": "p1",
+  "n": 4,
+  "caption": "迷ったすえ、600円ぐらいのカフェラテを頼んだ！",
+  "emotion": "determined",
+  "tts_text": "[determined]迷ったすえ、600円ぐらいのカフェラテを頼んだ！",
+  "bytes": 78
+ },
+ {
+  "key": "p1/05",
+  "plan": "p1",
+  "n": 5,
+  "caption": "そしたら店員さんに、生まれて初めて名前を聞かれた！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]そしたら店員さんに、生まれて初めて名前を聞かれた！",
+  "bytes": 86
+ },
+ {
+  "key": "p1/06",
+  "plan": "p1",
+  "n": 6,
+  "caption": "カップに名前を書いてくれてるはず。どれどれ…",
+  "emotion": "curious",
+  "tts_text": "[curious]カップに名前を書いてくれてるはず。どれどれ…",
+  "bytes": 75
+ },
+ {
+  "key": "p1/07",
+  "plan": "p1",
+  "n": 7,
+  "caption": "「あやと」って答えたのに、「と」に点々が付いて「あやど」！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]「あやと」って答えたのに、「と」に点々が付いて「あやど」！",
+  "bytes": 98
+ },
+ {
+  "key": "p1/08",
+  "plan": "p1",
+  "n": 8,
+  "caption": "しかも店で飲むのに、持ち帰りの「TO GO」！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]しかも店で飲むのに、持ち帰りの「トゥーゴー」！",
+  "bytes": 80
+ },
+ {
+  "key": "p1/10",
+  "plan": "p1",
+  "n": 10,
+  "caption": "みんなは、スタバで名前を間違えられたことある？",
+  "emotion": "curious",
+  "tts_text": "[curious]みんなは、スタバで名前を間違えられたことある？",
+  "bytes": 78
+ }
+]
