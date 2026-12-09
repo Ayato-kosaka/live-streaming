@@ -1,0 +1,43 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "CKJvprUMOgA__zoom-1620-1740-0.1fps",
+ "mode": "zoom",
+ "dest": "CKJvprUMOgA/zoom-1620-1740-0.1fps",
+ "video": "CKJvprUMOgA",
+ "channel": null,
+ "request": "workflow_dispatch",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "visual": "ok"
+ },
+ "counts": {
+  "sheets": 2,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 10
+ },
+ "bytes": {
+  "plain": 360689,
+  "tar_gz": 331675,
+  "encrypted": 331680
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 331680,
+   "sha256": "c6b36f03ba7b8d7c60ed2d743eabaa51ae255110492f67b63344801c47bd3b09"
+  }
+ ],
+ "hmac_sha256": "11b65e97ee68f3f07b930520b5dd5ba99917ccca303e4c4b01dff3493c735001",
+ "pubkey_sha256": "09299e42b1155023d274a3b0db8198d040d0d27d59e3b4c4397fd0fe49ff8916",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48195796507",
+ "created_at": "2026-12-09T00:38:08+00:00"
+}
