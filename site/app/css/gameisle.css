@@ -314,10 +314,10 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 .gm-art {
   position: absolute;
   left: 0;
-  top: -23.2%;
+  top: -15.18%;
   width: 100%;
   height: auto;
-  aspect-ratio: 56 / 73;
+  aspect-ratio: 56 / 68.5;
   overflow: visible;
   filter: drop-shadow(3px 7px 6px var(--cast, rgba(78, 96, 72, 0.28)));
 }

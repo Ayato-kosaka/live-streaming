@@ -328,6 +328,26 @@
 .gp-bp-built,
 .gp-bp-rise { inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); }
 .gp-bp-art.is-yet .gp-before { opacity: 0.55; }
+.gp-bp-art .is-ghost { filter: brightness(0) saturate(0); opacity: 0.1; }
+.gp-bp-q {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 2.5px solid rgba(166, 140, 47, 0.45);
+  border-radius: 50%;
+  background: #fffdf3;
+  color: rgba(122, 94, 40, 0.75);
+  font-size: 22px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1;
+}
+.gp-bp-art.is-big .gp-bp-q { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
 /* 工事中: 影絵の上に、進んだぶんだけ下から色が付く（建っていく）。上のふちに細い光 */
 .gp-bp-rise { filter: drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.9)); }
 

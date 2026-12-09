@@ -191,7 +191,7 @@ function WalkArt() {
 /** メニュー: 金の側と木の縁の懐中時計（竜頭に雪）。ハートピアの時計のメニュー（0053 決定4）を、冬の島の色で */
 function WatchArt() {
   return (
-    <svg className="gm-art" viewBox="0 -13 56 73" aria-hidden="true">
+    <svg className="gm-art" viewBox="0 -8.5 56 68.5" aria-hidden="true">
       <defs>
         <linearGradient id="gi-watch-gold" x1="0" y1="0" x2="0.4" y2="1">
           <stop offset="0" stopColor="#fff0a8" />
@@ -211,16 +211,16 @@ function WatchArt() {
       {/* 厚み（押すと前の面がここまで沈む） */}
       <circle className="gm-art-side" cx="28" cy="31.5" r="26" fill="#a86115" />
       <g className="gm-art-front">
-        {/* 吊り輪と竜頭。輪の上に雪 */}
-        <circle cx="28" cy="-4.6" r="5.4" fill="none" stroke="#5b3a15" strokeWidth="5.6" />
-        <circle cx="28" cy="-4.6" r="5.4" fill="none" stroke="url(#gi-watch-gold)" strokeWidth="2.8" />
-        <rect x="22.6" y="-1.4" width="10.8" height="6.6" rx="2.2" fill="url(#gi-watch-gold)" stroke="#5b3a15" strokeWidth="2" />
-        <path d="M25.6 0.2v3.4M28 0.2v3.4M30.4 0.2v3.4" stroke="#b57c1d" strokeWidth="1.1" strokeLinecap="round" />
+        {/* 吊り輪と竜頭。輪の上に雪（HUD の箱の上の余白 8px に収める） */}
+        <circle cx="28" cy="-2.2" r="3.3" fill="none" stroke="#5b3a15" strokeWidth="4.8" />
+        <circle cx="28" cy="-2.2" r="3.3" fill="none" stroke="url(#gi-watch-gold)" strokeWidth="2.2" />
+        <rect x="23.2" y="-0.4" width="9.6" height="5" rx="1.8" fill="url(#gi-watch-gold)" stroke="#5b3a15" strokeWidth="1.8" />
+        <path d="M25.8 1.1v2M28 1.1v2M30.2 1.1v2" stroke="#b57c1d" strokeWidth="1" strokeLinecap="round" />
         <path
-          d="M21.4 -8.6C21.6 -11.6 24.4 -12.6 26.2 -11.4 27.6 -12.8 30.6 -12.6 31.4 -10.8 33.6 -11.2 35.4 -9.4 34.4 -7.6 33.2 -6.4 31.4 -7.2 30.2 -6.6 28.6 -5.8 26.8 -6.4 25.6 -7 24 -6.2 21.6 -6.6 21.4 -8.6Z"
+          d="M23.8 -5.2C23.8 -6.9 25.5 -7.7 26.6 -6.9 27.4 -8.1 29.5 -8.1 30.1 -6.8 31.6 -7.2 32.7 -6 32.1 -4.9 31.2 -4.2 29.9 -4.8 28.9 -4.4 27.7 -3.9 26.3 -4.4 25.5 -4.8 24.6 -4.2 23.8 -4.5 23.8 -5.2Z"
           fill="#ffffff"
           stroke="#9bb8d2"
-          strokeWidth="1.2"
+          strokeWidth="1"
           strokeLinejoin="round"
         />
         {/* 金の側 → 木の縁 → 文字盤 */}

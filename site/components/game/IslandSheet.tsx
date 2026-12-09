@@ -224,13 +224,21 @@ const STAGE_CLASS: Record<Stage, string> = { built: "is-made", plan: "is-have", 
  */
 function PlotArt({ id, stage, pct, big }: { id: string; stage: Stage; pct: number; big?: boolean }) {
   const art = hasPlotArt(id);
+  const before = plotBeforeSrc(id);
+  /* 影絵がまだ焼けていない建物の「工事まえ」は、足場の絵を出さない（工事が始まったように見える）。影だけと「？」 */
+  const ghost = stage === "yet" && !before.includes(id);
   return (
     <span className={`gp-bp-art is-${stage}${big ? " is-big" : ""}`} aria-hidden>
       {stage === "built" && art ? (
         <img className="gp-bp-built" src={plotArt(id, true).src} alt="" draggable={false} loading="lazy" />
+      ) : ghost ? (
+        <>
+          <img className="gp-scaffold is-ghost" src={before} alt="" draggable={false} loading="lazy" />
+          <i className="gp-bp-q">？</i>
+        </>
       ) : (
         <>
-          <img className={art ? "gp-before" : "gp-scaffold"} src={plotBeforeSrc(id)} alt="" draggable={false} loading="lazy" />
+          <img className={art ? "gp-before" : "gp-scaffold"} src={before} alt="" draggable={false} loading="lazy" />
           {stage === "plan" && art && pct > 0 && (
             <img
               className="gp-bp-rise"
@@ -374,12 +382,18 @@ export default function QuestSheet({ p, focus }: { p: Quest; focus?: string }) {
   const from = useRef<string | null>(null);
   useEffect(() => {
     if (sel) {
+      /* 格子を下まで送ってから押しても、建物の頭から読めるように */
+      back.current?.closest(".g-sheet-body")?.scrollTo({ top: 0 });
       back.current?.focus({ preventScroll: true });
       return;
     }
     const id = from.current;
     from.current = null;
-    if (id) grid.current?.querySelector<HTMLButtonElement>(`[data-plot="${id}"]`)?.focus({ preventScroll: true });
+    const el = id ? grid.current?.querySelector<HTMLButtonElement>(`[data-plot="${id}"]`) : null;
+    if (el) {
+      el.scrollIntoView({ block: "nearest" });
+      el.focus({ preventScroll: true });
+    }
   }, [sel]);
 
   const island = p.island;
