@@ -35,8 +35,16 @@ export function Help({ name, children }: { name: string; children: ReactNode }) 
     /* 巻く板（メニュー）の中では、吹き出しを画面に貼って出す（板の枠で切られないように）。
        位置は押した「？」の真下・右をそろえ、画面の端から 8px は空ける */
     if (getComputedStyle(t).position === "fixed") {
-      t.style.top = `${Math.round(bb.bottom + 8)}px`;
-      t.style.right = `${Math.round(Math.max(8, window.innerWidth - bb.right - 4))}px`;
+      const top = Math.round(bb.bottom + 8);
+      const right = Math.round(Math.max(8, window.innerWidth - bb.right - 4));
+      t.style.top = `${top}px`;
+      t.style.right = `${right}px`;
+      /* 祖先に transform などがあると、fixed はその箱が基準になる。置けた位置との差を足し戻す */
+      const got = t.getBoundingClientRect();
+      const dy = got.top - top;
+      const dx = window.innerWidth - got.right - right;
+      if (Math.abs(dy) > 0.5) t.style.top = `${Math.round(top - dy)}px`;
+      if (Math.abs(dx) > 0.5) t.style.right = `${Math.round(right - dx)}px`;
     }
     const tb = t.getBoundingClientRect();
     const x = Math.min(tb.width - 22, Math.max(22, bb.left + bb.width / 2 - tb.left));
