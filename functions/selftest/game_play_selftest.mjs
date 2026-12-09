@@ -713,7 +713,9 @@ const checks = [
       if (i1 < 0) return `レシピを5つ持っているのに、板の料理が全部重なった ${why(m0)}`;
       const o1 = board.list[i1];
       const coins0 = m0.body.coins;
+      /* 読んだ板を控えたことにしてから袋を変える（板の日付の確かめと同じ板で見る） */
       E.poke(E.pid(UID.a), (v) => {
+        v.orders = {day: board.day, list: board.list.map(({slug, n, coins}) => ({slug, n, coins})), done: []};
         v.bag = {[`d:${o0.slug}`]: o0.n, [`d:${o1.slug}`]: 0};
       });
       /* 皿が足りなければ断り、何も書かない（L5: 画面は「お皿が足りない」と出す） */
@@ -723,7 +725,12 @@ const checks = [
       /* 料理の違う番号（朝の境目のあとの古い板）は gone */
       const r0b = await E.act("Bearer a", {type: "order", i: 0, slug: o1.slug});
       if (r0b.body.ok || r0b.body.why !== "gone") return `料理の違う注文に納められた ${why(r0b)}`;
-      const body = {op: "op-ord-000001", type: "order", i: 0, slug: o0.slug};
+      /* 前の板の日付を載せた注文（朝4時をまたいで押した）は、同じ番に同じ料理でも gone（6-3）。何も書かない */
+      if (typeof board.day !== "string") return `板に日付が無い ${why(m0)}`;
+      const w0c = E.mark();
+      const r0c = await E.act("Bearer a", {type: "order", i: 0, slug: o0.slug, day: "2000-01-01"});
+      if (r0c.body.ok || r0c.body.why !== "gone" || E.wrote(w0c)) return `前の板の日付で納められた ${why(r0c)}`;
+      const body = {op: "op-ord-000001", type: "order", i: 0, slug: o0.slug, day: board.day};
       const r1 = await E.call("POST", "/game/act", "Bearer a", body);
       if (!r1.body.ok || r1.body.got?.filled !== o0.n || r1.body.got?.coins !== o0.coins) return `納められない ${why(r1)}`;
       if (r1.body.me.coins !== coins0 + o0.coins || (r1.body.me.bag[`d:${o0.slug}`] ?? 0) !== 0) return `お礼か皿の数が合わない ${why(r1)}`;

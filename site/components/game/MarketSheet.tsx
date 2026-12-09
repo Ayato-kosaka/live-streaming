@@ -122,7 +122,7 @@ function OrderBoard({ p }: { p: Play }) {
                 <Go
                   disabled={p.busy || o.done || left <= 0 || !ready}
                   onClick={async () => {
-                    const r = await p.act({ type: "order", i, slug: o.slug });
+                    const r = await p.act({ type: "order", i, slug: o.slug, day: board.day });
                     if (r.ok) p.say(`${it.name}を納めた。お礼をもらった`);
                     else if (r.why === "no-material") p.say(`${it.name}が足りません。かまどで作ってから納めよう`);
                   }}

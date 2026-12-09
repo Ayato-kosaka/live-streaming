@@ -1379,9 +1379,9 @@ export type Me = {
   ads: { left: number; perDay: number; enabled: boolean };
   /**
    * きょうの住人の注文の板（`ORDERS`・`dailyOrders`）。`done` は納めた注文。`left` はきょうあと何枚納められるか。
-   * 板は朝4時（`adDay`）で入れ替わる
+   * 板は朝4時（`adDay`）で入れ替わる。`day` は板の日付で、注文の操作はこれを載せる（入れ替わっていれば `gone`。運営の決定 6-3）
    */
-  orders: { list: (Order & { done: boolean })[]; left: number; perDay: number };
+  orders: { day: string; list: (Order & { done: boolean })[]; left: number; perDay: number };
   /**
    * 案内（G-86）が、まだその段を出すか。**その用事をまだ一度も受け取っていなければ true**
    * （調理は `cook.collect`、おつかいは `errand.collect` を一度通すと false）。
@@ -1450,9 +1450,10 @@ export type Act =
   | { op: string; type: "deliver"; plot: string; slug: string; n: number }
   /**
    * きょうの注文の板の `i` 枚目（料理 `slug`）に納める（5-2）。皿数ぶんの料理が手元から消え、お礼のコインが入る。
-   * 皿が足りなければ `no-material`、納めた注文・板が入れ替わって料理が違う注文は `gone`、きょう `ORDERS.perDay` 枚納めていれば `limit`
+   * 皿が足りなければ `no-material`、納めた注文・板が入れ替わって料理が違う注文は `gone`、きょう `ORDERS.perDay` 枚納めていれば `limit`。
+   * `day` は押した板の日付（`Me.orders.day`）。控えた板の日付と違えば `gone`（6-3）
    */
-  | { op: string; type: "order"; i: number; slug: string }
+  | { op: string; type: "order"; i: number; slug: string; day?: string }
   | { op: string; type: "skip"; job: "errand" | string; source: "jewel" | "ad"; ticket?: string }
   /** 畑に手持ちの作物を1つ植える（`fert` なら肥料も1つ使う）。区画が開いていない・ふさがっている・作物が無いは断る */
   | { op: string; type: "farm.plant"; field: string; crop: MaterialId; fert: boolean }
