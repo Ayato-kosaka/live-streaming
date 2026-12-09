@@ -1,0 +1,570 @@
+{
+ "about-ayato-house": {
+  "job": "about-ayato-house",
+  "v": 1,
+  "prompt_sha": "46dcede0fd",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1899b4-e24c-83ec-bac9-68e17695eee4",
+  "drawn": "2026-12-09",
+  "step": 3,
+  "thread": "s3-streams-clock-tower",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana3-fe34867f.png"
+  ],
+  "why": "A3: 色の割り当て表（art_work/color_table.md・運営の決定 2026-12-08 の1）で、主な色（建物の半分ほど）を先に決めて入れる（トルコ青の2階を建物の半分ほどに）",
+  "file": "/game/house/about-ayato-house.webp",
+  "w": 930,
+  "h": 797,
+  "anchor": [
+   0.509,
+   0.962
+  ],
+  "cutout": false,
+  "specks_dropped": 76,
+  "obj_h_raw": 1067,
+  "need_h": 750.0,
+  "scale": 0.7029,
+  "bytes": 83546,
+  "shadow": {
+   "px": 18204,
+   "q95_before": 197,
+   "scale": 0.584
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1067px / 要 750px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 9.2%"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 36615px（物の 3.70%。湯気・煙なら目で見る）・白い縁 14/5549（0.25%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": false,
+    "value": "縁差 0.024・暗5% 0.41・彩度 0.51・影 40.5・影の重心 +110px（右が +）・色 #B0ADBC・黄土の上で 中央値 7.2 段・90%点 51.0 段暗く（線 10・25。9382px）・外れ: 影が黄土の上で沈まない"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +0.7°・右 -0.3°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.1%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 81.6KB / 見込み 62.9KB ×1.5 = 94.4KB"
+   }
+  }
+ },
+ "apps-workshop": {
+  "job": "apps-workshop",
+  "v": 1,
+  "prompt_sha": "e53aaeb137",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1899b4-e24c-83ec-bac9-68e17695eee4",
+  "drawn": "2026-12-09",
+  "step": 3,
+  "thread": "s3-streams-clock-tower",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana3-fe34867f.png"
+  ],
+  "why": "A3: 色の割り当て表（art_work/color_table.md・運営の決定 2026-12-08 の1）で、主な色（建物の半分ほど）を先に決めて入れる（鉛灰の丸屋根と灰の石で、物ぜんたいを冷たい灰にする）",
+  "file": "/game/house/apps-workshop.webp",
+  "w": 837,
+  "h": 703,
+  "anchor": [
+   0.476,
+   0.973
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 980,
+  "need_h": 666.7,
+  "scale": 0.6803,
+  "bytes": 58734,
+  "shadow": {
+   "px": 5626,
+   "q95_before": 190,
+   "scale": 0.605
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 980px / 要 667px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 3.8%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 538px（物の 0.07%。湯気・煙なら目で見る）・白い縁 55/6794（0.81%）・穴 2（3161px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.031・暗5% 0.42・彩度 0.41・影 8.8・影の重心 +218px（右が +）・色 #7E7B88・黄土の上で 中央値 21.7 段・90%点 49.7 段暗く（線 10・25。4834px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -0.5°・右 -0.0°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 4px（背の 0.4%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 57.4KB / 見込み 53.3KB ×1.5 = 79.9KB"
+   },
+   "A2": {
+    "ok": true,
+    "value": "いちばん重なる相手 goods-xmas-chalet・IoU 0.782（8品で）"
+   },
+   "A3": {
+    "ok": false,
+    "value": "いちばん近い相手 residents-ohrid-house・ΔE2000 3.8（8軒で）"
+   }
+  }
+ },
+ "concept-balkans-far": {
+  "job": "concept-balkans-far",
+  "v": 1,
+  "prompt_sha": "8312e9f39e",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18886d-7288-83e8-bf5e-58f5fd0f3f67",
+  "drawn": "2026-12-08",
+  "step": 0,
+  "thread": null,
+  "refs": [
+   "concept-plan.png"
+  ],
+  "file": "concept-balkans-far.png",
+  "small": "concept-balkans-far-1200.jpg",
+  "where": "作業箱（--work）",
+  "size": [
+   1536,
+   1024
+  ]
+ },
+ "cooked-dishes-mehana": {
+  "job": "cooked-dishes-mehana4",
+  "v": 4,
+  "prompt_sha": "62835ccbec",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b189951-4228-83e8-b0a8-96643f192fd7",
+  "drawn": "2026-12-09",
+  "step": 2,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png"
+  ],
+  "why": "A3: v3 は歩いた国と ΔE2000 9.3（線 10。屋根だけ 8.2・壁だけ 10.2）。瓦が明るい橙（#C56938）で、石が暖かい灰に出た。v3 の画素を塗り替えて見積もると、瓦を濃い茶赤・石を冷たい灰・板を焦げ茶にして 13.7（tools/sim_mehana4.py）。輪郭は v3 のまま（A2 0.786）",
+  "file": "/game/house/cooked-dishes-mehana.webp",
+  "w": 957,
+  "h": 870,
+  "anchor": [
+   0.517,
+   0.979
+  ],
+  "cutout": false,
+  "specks_dropped": 21,
+  "obj_h_raw": 1168,
+  "need_h": 833.3,
+  "scale": 0.7135,
+  "bytes": 83758,
+  "shadow": {
+   "px": 2595,
+   "q95_before": 241,
+   "scale": 0.477
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1168px / 要 833px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 8.9%"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 2027px（物の 0.21%。湯気・煙なら目で見る）・白い縁 41/8029（0.51%）・穴 7（5674px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": false,
+    "value": "縁差 0.000・暗5% 0.31・彩度 0.54・影 7.3・影の重心 -59px（右が +）・色 #8F7F88・黄土の上で 中央値 33.9 段・90%点 51.5 段暗く（線 10・25。2345px）・外れ: 影が右下に無い"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -0.5°・右 +0.2°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 12px（背の 1.0%）・下12%の芝色 2.7%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 81.8KB / 見込み 72.3KB ×1.5 = 108.4KB"
+   },
+   "A2": {
+    "ok": true,
+    "value": "いちばん重なる相手 legends-rotunda・IoU 0.774（8品で）"
+   },
+   "A3": {
+    "ok": false,
+    "value": "いちばん近い相手 apps-workshop・ΔE2000 7.1（8軒で）"
+   }
+  }
+ },
+ "goods-xmas-chalet": {
+  "job": "goods-xmas-chalet",
+  "v": 1,
+  "prompt_sha": "04d45e6001",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1899b4-e24c-83ec-bac9-68e17695eee4",
+  "drawn": "2026-12-09",
+  "step": 3,
+  "thread": "s3-streams-clock-tower",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana3-fe34867f.png"
+  ],
+  "why": "A3: 色の割り当て表（art_work/color_table.md・運営の決定 2026-12-08 の1）で、主な色（建物の半分ほど）を先に決めて入れる（壁と台を樅の緑に塗り、緑白の縞の日よけを前いっぱいに）",
+  "file": "/game/house/goods-xmas-chalet.webp",
+  "w": 803,
+  "h": 614,
+  "anchor": [
+   0.489,
+   0.974
+  ],
+  "cutout": false,
+  "specks_dropped": 2,
+  "obj_h_raw": 984,
+  "need_h": 583.3,
+  "scale": 0.5928,
+  "bytes": 52304,
+  "shadow": {
+   "px": 7423,
+   "q95_before": 182,
+   "scale": 0.632
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 984px / 要 583px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 10.4%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 83px（物の 0.01%。湯気・煙なら目で見る）・白い縁 10/4958（0.20%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.031・暗5% 0.36・彩度 0.35・影 8.5・影の重心 +355px（右が +）・色 #646C87・黄土の上で 中央値 26.6 段・90%点 49.2 段暗く（線 10・25。6817px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +0.1°・右 -0.0°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": false,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 23.7%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 51.1KB / 見込み 42.4KB ×1.5 = 63.5KB"
+   },
+   "A2": {
+    "ok": true,
+    "value": "いちばん重なる相手 apps-workshop・IoU 0.782（8品で）"
+   },
+   "A3": {
+    "ok": false,
+    "value": "いちばん近い相手 legends-rotunda・ΔE2000 6.0（8軒で）"
+   }
+  }
+ },
+ "legends-rotunda": {
+  "job": "legends-rotunda",
+  "v": 1,
+  "prompt_sha": "b6040ea404",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1899b4-e24c-83ec-bac9-68e17695eee4",
+  "drawn": "2026-12-09",
+  "step": 3,
+  "thread": "s3-streams-clock-tower",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana3-fe34867f.png"
+  ],
+  "why": "A3: 色の割り当て表（art_work/color_table.md・運営の決定 2026-12-08 の1）で、主な色（建物の半分ほど）を先に決めて入れる（緑青のドームを大きく、窓枠と扉も緑青に）",
+  "file": "/game/house/legends-rotunda.webp",
+  "w": 833,
+  "h": 861,
+  "anchor": [
+   0.483,
+   0.977
+  ],
+  "cutout": false,
+  "specks_dropped": 20,
+  "obj_h_raw": 1141,
+  "need_h": 822.2,
+  "scale": 0.7206,
+  "bytes": 67638,
+  "shadow": {
+   "px": 4334,
+   "q95_before": 182,
+   "scale": 0.632
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1141px / 要 822px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 10.8%"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 6963px（物の 0.81%。湯気・煙なら目で見る）・白い縁 5/6156（0.08%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.008・暗5% 0.50・彩度 0.28・影 15.1・影の重心 +122px（右が +）・色 #9A908D・黄土の上で 中央値 24.4 段・90%点 49.2 段暗く（線 10・25。4009px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -0.4°・右 +0.4°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 66.1KB / 見込み 61.2KB ×1.5 = 91.7KB"
+   },
+   "A2": {
+    "ok": false,
+    "value": "いちばん重なる相手 walked-countries-han・IoU 0.846（8品で）"
+   },
+   "A3": {
+    "ok": false,
+    "value": "いちばん近い相手 goods-xmas-chalet・ΔE2000 6.0（8軒で）"
+   }
+  }
+ },
+ "residents-ohrid-house": {
+  "job": "residents-ohrid-house",
+  "v": 1,
+  "prompt_sha": "e5b6913b46",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1899b4-e24c-83ec-bac9-68e17695eee4",
+  "drawn": "2026-12-09",
+  "step": 3,
+  "thread": "s3-streams-clock-tower",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana3-fe34867f.png"
+  ],
+  "why": "A3: 色の割り当て表（art_work/color_table.md・運営の決定 2026-12-08 の1）で、主な色（建物の半分ほど）を先に決めて入れる（白い漆喰を前の面の半分より多く。暗い木は細い線）",
+  "file": "/game/house/residents-ohrid-house.webp",
+  "w": 523,
+  "h": 925,
+  "anchor": [
+   0.475,
+   0.978
+  ],
+  "cutout": false,
+  "specks_dropped": 6,
+  "obj_h_raw": 1481,
+  "need_h": 877.8,
+  "scale": 0.5927,
+  "bytes": 54766,
+  "shadow": {
+   "px": 13441,
+   "q95_before": 113,
+   "scale": 1.018
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1481px / 要 878px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 7.4%"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 3525px（物の 0.38%。湯気・煙なら目で見る）・白い縁 1/5511（0.02%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.027・暗5% 0.43・彩度 0.52・影 30.5・影の重心 +230px（右が +）・色 #626681・黄土の上で 中央値 22.6 段・90%点 49.7 段暗く（線 10・25。13441px）"
+   },
+   "A9": {
+    "ok": false,
+    "value": "足元の線 左 +0.3°・右 -3.1°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 3.8%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 53.5KB / 見込み 47.3KB ×1.5 = 70.9KB"
+   },
+   "A2": {
+    "ok": true,
+    "value": "いちばん重なる相手 streams-clock-tower・IoU 0.621（8品で）"
+   },
+   "A3": {
+    "ok": false,
+    "value": "いちばん近い相手 apps-workshop・ΔE2000 3.8（8軒で）"
+   }
+  }
+ },
+ "streams-clock-tower": {
+  "job": "streams-clock-tower",
+  "v": 1,
+  "prompt_sha": "707079e4cb",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1899b4-e24c-83ec-bac9-68e17695eee4",
+  "drawn": "2026-12-09",
+  "step": 3,
+  "thread": "s3-streams-clock-tower",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana3-fe34867f.png"
+  ],
+  "why": "A3: 色の割り当て表（art_work/color_table.md・運営の決定 2026-12-08 の1）で、主な色（建物の半分ほど）を先に決めて入れる。運営の決定の4: 笠は低い四角錐で尖らせない・頂の飾りなし・アンテナあり（設定画の尖った六角の屋根と頂の玉を引き継がない）",
+  "file": "/game/house/streams-clock-tower.webp",
+  "w": 474,
+  "h": 1015,
+  "anchor": [
+   0.444,
+   0.981
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 1478,
+  "need_h": 972.2,
+  "scale": 0.6578,
+  "bytes": 49196,
+  "shadow": {
+   "px": 9194,
+   "q95_before": 163,
+   "scale": 0.706
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1478px / 要 972px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 11.7%"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 4668px（物の 0.81%。湯気・煙なら目で見る）・白い縁 8/5530（0.14%）・穴 2（3044px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.020・暗5% 0.45・彩度 0.62・影 29.5・影の重心 +168px（右が +）・色 #796C7E・黄土の上で 中央値 39.3 段・90%点 50.1 段暗く（線 10・25。8883px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +1.1°・右 -0.2°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 48.0KB / 見込み 34.7KB ×1.5 = 52.1KB"
+   },
+   "A2": {
+    "ok": true,
+    "value": "いちばん重なる相手 residents-ohrid-house・IoU 0.621（8品で）"
+   },
+   "A3": {
+    "ok": false,
+    "value": "いちばん近い相手 walked-countries-han・ΔE2000 4.1（8軒で）"
+   }
+  }
+ },
+ "walked-countries-han": {
+  "job": "walked-countries-han",
+  "v": 1,
+  "prompt_sha": "622e84637d",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b188a3b-7e5c-83ee-b6bf-27c282ba6caa",
+  "drawn": "2026-12-08",
+  "step": 1,
+  "thread": null,
+  "refs": [
+   "crop-concept-balkans-far-552-248-712-432.png"
+  ],
+  "file": "/game/house/walked-countries-han.webp",
+  "w": 867,
+  "h": 956,
+  "anchor": [
+   0.486,
+   0.979
+  ],
+  "cutout": false,
+  "specks_dropped": 9,
+  "obj_h_raw": 1223,
+  "need_h": 916.7,
+  "scale": 0.7495,
+  "bytes": 89564,
+  "shadow": {
+   "px": 7973,
+   "q95_before": 194,
+   "scale": 0.593
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1223px / 要 917px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 13.7%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 9px（物の 0.00%。湯気・煙なら目で見る）・白い縁 35/6308（0.55%）・穴 2（1629px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.016・暗5% 0.49・彩度 0.58・影 12.3・影の重心 +249px（右が +）・色 #7C7A8D・黄土の上で 中央値 24.8 段・90%点 48.8 段暗く（線 10・25。7180px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -0.1°・右 -0.2°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 29px（背の 2.4%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 87.5KB / 見込み 84.3KB ×1.5 = 126.5KB"
+   },
+   "A2": {
+    "ok": false,
+    "value": "いちばん重なる相手 legends-rotunda・IoU 0.846（8品で）"
+   },
+   "A3": {
+    "ok": false,
+    "value": "いちばん近い相手 streams-clock-tower・ΔE2000 4.1（8軒で）"
+   }
+  }
+ }
+}

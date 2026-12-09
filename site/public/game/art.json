@@ -1,4 +1,13 @@
 {
+ "about-ayato-house": {
+  "src": "/game/house/about-ayato-house.webp",
+  "w": 930,
+  "h": 797,
+  "anchor": [
+   0.509,
+   0.962
+  ]
+ },
  "ajillo": {
   "src": "/game/dish/ajillo.webp",
   "w": 512,
@@ -6,6 +15,15 @@
   "anchor": [
    0.5,
    0.994
+  ]
+ },
+ "apps-workshop": {
+  "src": "/game/house/apps-workshop.webp",
+  "w": 837,
+  "h": 703,
+  "anchor": [
+   0.476,
+   0.973
   ]
  },
  "assassins-pasta": {
@@ -127,6 +145,15 @@
   ],
   "state": "plan"
  },
+ "cooked-dishes-mehana": {
+  "src": "/game/house/cooked-dishes-mehana.webp",
+  "w": 957,
+  "h": 870,
+  "anchor": [
+   0.517,
+   0.979
+  ]
+ },
  "errand-bird": {
   "src": "/game/ui/errand-bird-fly.webp",
   "w": 388,
@@ -192,6 +219,15 @@
    0.951
   ]
  },
+ "goods-xmas-chalet": {
+  "src": "/game/house/goods-xmas-chalet.webp",
+  "w": 803,
+  "h": 614,
+  "anchor": [
+   0.489,
+   0.974
+  ]
+ },
  "hill-fortress:built": {
   "src": "/game/plot/hill-fortress-built.webp",
   "w": 1024,
@@ -255,6 +291,15 @@
   "anchor": [
    0.498,
    0.972
+  ]
+ },
+ "legends-rotunda": {
+  "src": "/game/house/legends-rotunda.webp",
+  "w": 833,
+  "h": 861,
+  "anchor": [
+   0.483,
+   0.977
   ]
  },
  "light-bookstore:built": {
@@ -421,6 +466,15 @@
   "anchor": [
    0.454,
    0.958
+  ]
+ },
+ "residents-ohrid-house": {
+  "src": "/game/house/residents-ohrid-house.webp",
+  "w": 523,
+  "h": 925,
+  "anchor": [
+   0.475,
+   0.978
   ]
  },
  "rice": {
@@ -630,6 +684,15 @@
   ],
   "state": "open"
  },
+ "streams-clock-tower": {
+  "src": "/game/house/streams-clock-tower.webp",
+  "w": 474,
+  "h": 1015,
+  "anchor": [
+   0.444,
+   0.981
+  ]
+ },
  "string-lights": {
   "src": "/game/prop/string-lights.webp",
   "w": 480,
@@ -691,6 +754,15 @@
   "anchor": [
    0.5,
    0.982
+  ]
+ },
+ "walked-countries-han": {
+  "src": "/game/house/walked-countries-han.webp",
+  "w": 867,
+  "h": 956,
+  "anchor": [
+   0.486,
+   0.979
   ]
  },
  "white-stairs:built": {
