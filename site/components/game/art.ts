@@ -315,6 +315,10 @@ export const rideArt = (key: string): Art | null => (hasGameArt(key) ? game(key,
  */
 export const menuTileArt = (id: string): string | null => (hasGameArt(`menu-${id}`) ? GAME[`menu-${id}`].src : null);
 
+/** 売店の板の頭に敷く棚の帯（市場の板と見分ける。届いていなければ null）。縮尺は使わない */
+export const storeShelfArt = (): { src: string; w: number; h: number } | null =>
+  hasGameArt("store-shelf") ? { src: GAME["store-shelf"].src, w: GAME["store-shelf"].w, h: GAME["store-shelf"].h } : null;
+
 /** かまどの絵（開いた・閉じた）。1口に1枚ずつ（#1635） */
 export const stoveArt = (id: string, open: boolean): Art => game(`${id}:${open ? "open" : "closed"}`, K_STOVE);
 /** 予定地の絵（建った・まだ） */

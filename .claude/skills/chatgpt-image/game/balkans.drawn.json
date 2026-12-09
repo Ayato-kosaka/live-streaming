@@ -4185,6 +4185,50 @@
    }
   }
  },
+ "store-shelf": {
+  "job": "store-shelf",
+  "v": 1,
+  "prompt_sha": "e8c77f75f6",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18f3b6-c7c4-83ec-958a-f9c2ced52c40",
+  "drawn": "2026-12-09",
+  "step": 21,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-discount-store-discount-store-29836c39.png"
+  ],
+  "file": "/game/ui/store-shelf.webp",
+  "w": 720,
+  "h": 245,
+  "anchor": [
+   0.5,
+   0.963
+  ],
+  "cutout": false,
+  "specks_dropped": 1,
+  "obj_h_raw": 649,
+  "need_h": 320.0,
+  "scale": 0.3432,
+  "bytes": 30764,
+  "shadow": {
+   "px": 28373,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 649px / 要 320px"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 47172px（物の 3.94%。湯気・煙なら目で見る）・白い縁 13/5934（0.22%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 30.0KB / 見込み 39.1KB ×1.5 = 58.6KB"
+   }
+  }
+ },
  "streams-clock-tower": {
   "job": "streams-clock-tower",
   "v": 1,

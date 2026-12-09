@@ -459,6 +459,15 @@
     "menu-farm",
     "menu-island"
    ]
+  },
+  {
+   "step": 21,
+   "title": "売店の棚の帯（2026-12-09 第5周）",
+   "refs": "REF1 歩いた国・REF2 売店",
+   "how": "1枚",
+   "keys": [
+    "store-shelf"
+   ]
   }
  ],
  "assets": [
@@ -8407,6 +8416,52 @@
    "drawStep": 20,
    "bakeAs": "item",
    "bakeWidth": 256
+  },
+  {
+   "key": "store-shelf",
+   "manifestKeys": [
+    "store-shelf"
+   ],
+   "ja": "売店の棚の帯（売店の板の上に敷く、明るい棚。会社の名前・ロゴ・字は描かない）",
+   "group": "ui",
+   "priority": "should",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "板の飾りの帯（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    320
+   ],
+   "bakePx": "320×320",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/ui/store-shelf.webp",
+   "usedBy": "StoreSheet.tsx（売店の板の頭）",
+   "layoutCount": 0,
+   "subject": "VIEW: a straight front view of a shop shelf, used as a wide decorative strip at the top of the shop's panel (this replaces the Camera paragraph; no snow at all). SCENE: PNG with a fully transparent background; only the shelf unit, filling the full width of the image and about 45% of its height; no floor, no wall, no shadow under it, no people, no hands.\n\nSUBJECT: A bright, clean discount-supermarket shelf, two shelves high and very wide: white metal shelf boards with light-grey uprights; on them, neat rows of fresh produce and pantry goods in simple wooden crates and cardboard trays: red tomatoes, yellow onions, white garlic bulbs, brown potatoes, orange carrots, red and yellow peppers, a few round loaves of bread, glass jars of golden honey and white milk bottles. Along the front edge of each shelf, small blank bright-yellow price tags (no numbers, no letters) and two small blank red tags. Cheerful and tidy. No text, no numbers, no logos, no brand names, no signs.",
+   "specificChecks": "字・数字・ロゴが無い／売店（LIDL 風の明るい棚）に見える／市場の屋台と違う",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 40000,
+   "note": "2026-12-09 第5周（art_requests.md・r3 requests 高「売店が市場と同じ画面」）",
+   "drawStep": 21,
+   "bakeAs": "item",
+   "bakeWidth": 720
   }
  ],
  "keep": [

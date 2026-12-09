@@ -479,6 +479,8 @@
 /* ---------------------------------------------------------------- レシピ屋 */
 
 .gp-shop-head { display: flex; align-items: flex-start; gap: 10px; }
+/* 売店の板の頭の棚の帯（StoreSheet）。市場の板と見分ける飾り。背を抑えて、素材の行を押し下げすぎない */
+.gp-shop-shelf { display: block; width: 100%; height: auto; max-height: 132px; object-fit: contain; margin: 0 0 6px; }
 .gp-shop-head .gp-lead { flex: 1; }
 .g-purse.gp-purse { flex: none; margin: 0; }
 .g-row.gp-locked { border: 2px dashed rgba(166, 140, 47, 0.4); background: #fffdf3; }

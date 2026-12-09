@@ -1420,6 +1420,15 @@
   ],
   "state": "plan"
  },
+ "store-shelf": {
+  "src": "/game/ui/store-shelf.webp",
+  "w": 720,
+  "h": 245,
+  "anchor": [
+   0.5,
+   0.963
+  ]
+ },
  "stove-1:closed": {
   "src": "/game/stove/stove-1-closed.webp",
   "w": 697,
