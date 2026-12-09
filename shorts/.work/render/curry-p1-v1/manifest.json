@@ -2,33 +2,33 @@
  "format": "shorts-ingest/1",
  "key": "render__curry-p1-v1",
  "mode": "render",
- "dest": "render/curry-p1-v1/inbox",
+ "dest": "render/curry-p1-v1",
  "video": null,
  "channel": null,
  "request": "shorts/render/curry-p1-v1.json",
- "status": "ok",
+ "status": "failed",
  "stages": {
-  "render": "ok"
+  "render": "failed"
  },
  "counts": {
-  "files": 1
+  "files": 2
  },
  "bytes": {
-  "plain": 23138,
-  "tar_gz": 8705,
-  "encrypted": 8720
+  "plain": 4630,
+  "tar_gz": 1396,
+  "encrypted": 1408
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 8720,
-   "sha256": "65d4c1cdd7b1e7b0dfe785ba381756922036eefd97fbb07af51b3c6dcb9d4c82"
+   "bytes": 1408,
+   "sha256": "9e36617e62f41e3c19399c378215a18afd19f807f4a8b98ecd99ebe423d57457"
   }
  ],
- "hmac_sha256": "71c04a5b53b11e6aed4f981c0e3a00e879049ea19a0766b3a53c248ed9df4d7c",
+ "hmac_sha256": "208b8f223b7527c25afee7340dc00947876e731200c52f5b28a0b86b784fd85f",
  "pubkey_sha256": "4574cc68aa3a3e925a00f600c325dca52878d68d751dda00e9593664c8deca4d",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
  "run": null,
- "created_at": "2026-12-09T14:23:51+00:00",
+ "created_at": "2026-12-09T14:25:25+00:00",
  "nonce": "81ac9b5f64b8a7cfae28c832"
 }
