@@ -435,8 +435,13 @@ function jstDate(now = new Date()): string {
     .slice(0, 10);
 }
 
-/** 1言目を「はじめまして」にするか「久しぶり」にするか。ふだんは null。 */
-function greetingNow(): "first" | "back" | null {
+/**
+ * 1言目を「はじめまして」にするか「久しぶり」にするか。ふだんは null。
+ * 島のゲームの会話（`components/game/talk.ts`）も同じ鍵 `ayato-island-met` を読み書きするので export する
+ * （前の島と島のゲームで、同じ人に2回「はじめまして」と言わないため。0053・interaction.md 4.1）。
+ * **呼ぶと今日を書き留める**ので、1ページで1回だけ呼ぶ（呼ぶ側が覚える）。
+ */
+export function greetingNow(): "first" | "back" | null {
   let last: string | null;
   try {
     last = localStorage.getItem(MET);

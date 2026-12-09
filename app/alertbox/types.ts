@@ -1,3 +1,4 @@
+import type { Held } from "@/site/lib/held";
 
 /**
  * スプレッドシートの Viewers 表の1行。
@@ -42,6 +43,11 @@ export interface AlertboxCharacter {
   scene: CharacterPicture | null;
   /** 投げ銭のときに流す動画。無ければ絵を出す */
   videoUrl?: string | null;
+  /**
+   * 持たせている料理と位置（決定の記録 0057）。持っていなければ null。前の口は欄ごと返さない。
+   * **絵には焼いていない。** `site/lib/held.ts` の `heldOf` を通して、絵の上に重ねる（`CharFit`）。
+   */
+  held?: unknown;
 }
 
 /** 名前1つぶん。**当てるのはこの並びに対して。**（`matching.utils.ts`） */
@@ -53,6 +59,8 @@ export interface AlertViewer {
   /** 出す絵。無ければ通知タイプごとの既定の絵になる */
   iconUrl: string | null;
   videoUrl: string | null;
+  /** 持たせている料理（`heldOf` を通したもの）。持っていなければ null */
+  held: Held | null;
 }
 
 // {"amount":500,"assetID":null,"message":"こんにちは。これは通知テストです。","messageType":1,"nickname":"Doneru","test":true,"type":"donation"} 

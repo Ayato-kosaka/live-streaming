@@ -33,6 +33,10 @@ pkill -f "next dev -p 3011"
 | --- | --- |
 | `page.mjs <パス> <出力> [幅] [高さ] [スクロール]` | 好きなページを1枚 |
 | `island.mjs` | 島の寄り・引きと fps |
+| `gameposter.mjs` | 遊ぶ島の**止まった1枚**（`site/public/game/poster/<島>-phone.webp` / `-wide.webp`）を、書き出した島から撮り直す。最初の画面はこの絵と入口のリンクだけで、描き手は触れてから届く（`components/game/GameIsland.tsx`）。島の定義・地面・絵を変えたら回す。`SPORT=<ポート> node tools/sprites/gameposter.mjs` |
+| `gamecheck-contract.mjs` | 島のゲーム機能の作り直し（0053）の**包みのあいだの口**が切れていないか。`FAR_BOOT` が外の名前を読まない閉じた関数か（圧縮のあとも同じ答え）と、いまの島が起きて `__gameScene` の段・倍率・`data-view` の合わせ・時計の受け口・入口9つが答えるか。表1枚。`SPORT=<ポート> node tools/sprites/gamecheck-contract.mjs`（`--boot` で FAR_BOOT だけ）。各包みの検査は `gamecheck-<A〜D>.mjs` |
+| `gamecheck-owner.mjs` | 島のゲーム機能の**オーナーの言葉を1行ずつ**（「？」・建設の図鑑・物の前後・着せ替えの家・市場とおつかいの字・熟練・ジュエル・歩く段の全画面と送り・HUD の絵・降り立つ位置・おつかいの絵・ペット・畑・野菜・管理の面・NPC・ほかの人・例外とはみ出しと空の枠）。390×844 と 1280×800 で測り、通る／落ちる／未実装／一部の表（JSON と Markdown）を `OUT` に出す。並行の包みの印の名前は頭の `MARK` 1か所（`MARK_JSON` で差し替え）。`SPORT=<ポート> OUT=<置き場> node tools/sprites/gamecheck-owner.mjs` |
+| `gamecheck-walkers.mjs` | 近景で、いまログインしているほかの人が歩いて見えるか（`components/game/walkers.ts`・G-102〜G-104）。見本の口の2つのタブ（`?gamemock=1&walkas=<絵>`）で、互いに見える・歩くと相手の画面で動く・止まった印が届く・全景へ戻ると消える、を 390×844 と 1280×800 で表1枚。キャラクターの絵は置き場の控え（`public/review/c`）で答える。`SPORT=<ポート> node tools/sprites/gamecheck-walkers.mjs [撮った画の置き場]` |
 | `og.mjs` | 分かち合うときに出る絵（`site/public/og.png`、1200×630）を撮り直す。**顔を先に落としてから**（`avatars.py` / `chars.py`）。終わりに `ogcheck.py` を呼ぶ |
 | `ogcheck.py` | その絵が**ちゃんと島に見えるか**を画素で（海・陸・ひろがり・のっぺり・色の種類）。島をかこむ水は青とはかぎらない（内陸の島は湖の翡翠）。縦のつなぎ目も見る。対照14枚。0/1/2 |
 | `ogframe.mjs` | その絵の枠に、**島をどれだけの大きさで置くか**の計算だけ。`og.mjs` から切り出してある——あちらは開くだけでブラウザを起こすので、毎 PR で当てられない |
