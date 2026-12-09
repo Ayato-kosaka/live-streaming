@@ -52,6 +52,10 @@ const TAP_MIN = 48;
 const HUD_SLACK = 2;
 
 type PlaceId = keyof typeof PLACE_LABEL;
+/** 全景の札の id（`PLACE_LABEL` の鍵）を、描き手・案内の遊び場の id に（きせかえ小屋だけ名前が違う） */
+/* 遊び場の id は `tutorial.ts` の `WARDROBE_AT` と同じ。表紙の束を軽くするため、ここでは字で持つ */
+const spotOfPlace = (id: string) => (id === "wear" ? "wardrobe" : id);
+const placeOfSpot = (id: string | null) => (id === "wardrobe" ? "wear" : id);
 const isPlace = (id: string | null): id is PlaceId => !!id && Object.prototype.hasOwnProperty.call(PLACE_LABEL, id);
 
 /**
@@ -206,7 +210,7 @@ export default function GameLive({
     const same =
       keys.length === Object.keys(m).length && keys.every((k) => !!m[k] && m[k]!.every((v, i) => Math.abs(v - t[k]![i]) <= HUD_SLACK));
     const g = guideRef.current;
-    const out = f.F(f.I, W, H, same ? t : m, isPlace(g) ? g : null);
+    const out = f.F(f.I, W, H, same ? t : m, isPlace(placeOfSpot(g)) ? (placeOfSpot(g) as PlaceId) : null);
     writeFar(f.C(out, W, H, f.I, f.X.posters));
     setFar(out);
     setSize((o) => (o && o.W === W && o.H === H ? o : { W, H }));
@@ -280,7 +284,8 @@ export default function GameLive({
     (spot: string) => {
       wake();
       focusNext.current = "surface";
-      setPendingAt(spot);
+      /* 全景の札の id は PLACE_LABEL の鍵（きせかえ小屋は "wear"）。描き手と案内の遊び場の id は "wardrobe" */
+      setPendingAt(spotOfPlace(spot));
       setWant("near");
     },
     [wake],
@@ -421,7 +426,7 @@ export default function GameLive({
             <button
               key={p.id}
               type="button"
-              className={`gi-place${p.kind === "edge" ? " is-edge" : ""}${guide === p.id ? " is-guide" : ""}`}
+              className={`gi-place${p.kind === "edge" ? " is-edge" : ""}${guide === spotOfPlace(p.id) ? " is-guide" : ""}`}
               data-place={p.id}
               data-side={p.kind === "edge" ? (size && p.rect[0] > size.W / 2 ? "r" : "l") : undefined}
               style={{ transform: `translate(${p.rect[0]}px, ${p.rect[1]}px)`, width: p.rect[2] - p.rect[0] }}
