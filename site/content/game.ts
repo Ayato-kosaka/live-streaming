@@ -762,14 +762,26 @@ export function nextPlot(
 }
 
 /**
+ * 置かれた時を持たない画面（`base` が無い: 島の答えが届く前の最初の1枚・置いた時刻を持たない見本）で、島に出す予定地。
+ * **一斉に置かない**（G-35）ので、見た日の順（`plotOrder`）の頭から、建っていないものを建設中の上限（`QUEST.maxBuilding`）軒まで。
+ * 絵のある予定地を全部出すと、建つ前の姿が島じゅうに並んで影絵の町に見えた（第4周のレビュー「工事中の影16か所」）
+ */
+function unbasedPlots(open: Readonly<Record<string, number>> | undefined): string[] {
+  return plotOrder()
+    .filter((p) => open?.[p.id] === undefined)
+    .slice(0, QUEST.maxBuilding)
+    .map((p) => p.id);
+}
+
+/**
  * 島に置かれた予定地か（`IslandState.base` に載った・建った）。島の上の工事中の姿と、建設クエストの一覧は、
- * 置かれたものだけを出す（一斉に並べない。4-4）。島の答えがまだ無い間（表紙の最初の1枚も）は置かない。
- * 置かれた時を持たない見本の画面（`base` が無い）は、絵のある予定地（`PLOTS_DRAWN`）を全部置く（口も絵の無いものは置かない）
+ * 置かれたものだけを出す（一斉に並べない。4-4・G-35）。島の答えが無い（`null`）ときは置かない。
+ * 置かれた時を持たない画面（`base` が無い）は、建設中の上限の軒数だけ置く（`unbasedPlots`。口も絵の無いものは置かない）
  */
 export function isPlaced(s: Pick<IslandState, "base" | "open"> | null | undefined, id: string): boolean {
   if (!s) return false;
   if (s.open[id]) return true;
-  return s.base ? !!s.base[id] : PLOTS_DRAWN.includes(id);
+  return s.base ? !!s.base[id] : unbasedPlots(s.open).includes(id);
 }
 
 /**
@@ -791,7 +803,9 @@ export function questDishes(building: readonly string[] = []): Set<string> {
  * （`base` が無い島は、絵のある予定地を全部置いたものとみる）。建物図鑑とレシピ屋の関所外しが同じ数を読む
  */
 export function buildingPlots(s: { base?: Readonly<Record<string, unknown>>; open?: Readonly<Record<string, number>> }): string[] {
-  return PLOTS.filter((p) => s.open?.[p.id] === undefined && (s.base ? s.base[p.id] !== undefined : PLOTS_DRAWN.includes(p.id))).map((p) => p.id);
+  /* 置かれた時を持たない画面は、島に出すのと同じ軒数（`isPlaced` と同じ見方。建設中の上限を超えて関所を外さない） */
+  const unbased = s.base ? null : unbasedPlots(s.open);
+  return PLOTS.filter((p) => s.open?.[p.id] === undefined && (s.base ? s.base[p.id] !== undefined : unbased!.includes(p.id))).map((p) => p.id);
 }
 
 /** 人数の係数（`QUEST.scale`）。置かれたときの人数から決まり、あとで人が増減しても変わらない */
@@ -837,7 +851,7 @@ export function questNeeds(dishes: readonly string[], tiers: readonly ErrandTier
 export const PLOTS: readonly Plot[] = [
   {
     id: "white-stairs",
-    name: "白い大階段",
+    name: "ピラミッドの白い大階段",
     country: "albania",
     seen: { videoId: "hK0SwIeAxg0", date: "2026-10-03", t: 10920 },
     article: "/travel/albania/tirana/walk",
@@ -975,11 +989,11 @@ export const PLOTS: readonly Plot[] = [
   },
   {
     id: "xmas-market-big",
-    name: "大きなクリスマスマーケット",
+    name: "スケート場のクリスマスマーケット",
     country: "bulgaria",
     seen: { videoId: "tr_YBmyLGUc", date: "2026-11-20", t: 5070 },
     article: "/travel/bulgaria/sofia/xmas-hotwine",
-    memory: "ソフィアの大きなクリスマスマーケットに、入口から迷いこんだ日",
+    memory: "ソフィアでいちばん大きなクリスマスマーケットで、スケート場越しのツリーと金の玉の乗り物を見た日",
     needs: questNeeds(["hottarakashi-bread", "biryani"], ["s", "l"]),
   },
   {
@@ -1020,7 +1034,7 @@ export const PLOTS: readonly Plot[] = [
   },
   {
     id: "space-capsule",
-    name: "宇宙船のカプセルの博物館",
+    name: "宇宙カプセルの博物館",
     country: "romania",
     seen: { videoId: "MozFyJWAoBs", date: "2026-12-01", t: 570 },
     article: "/travel/romania/bucharest",
@@ -1029,7 +1043,7 @@ export const PLOTS: readonly Plot[] = [
   },
   {
     id: "sarmale-diner",
-    name: "2000人のお祝いの食堂",
+    name: "サルマーレの食堂",
     country: "romania",
     seen: { videoId: "NecEObN9ZA0", date: "2026-12-04", t: 3390 },
     article: "/travel/romania/bucharest",
@@ -1540,6 +1554,12 @@ export type Act =
    */
   | { op: string; type: "order"; i: number; slug: string; day?: string }
   | { op: string; type: "skip"; job: "errand" | string; source: "jewel" | "ad"; ticket?: string }
+  /**
+   * **案内の最後の段**（運営の決定 6-5）。はじめに配ったジュエルが残っていれば、`tutorialSkip` が返す用事を
+   * その残りで終わらせ、なお残る分は0にそろえる（案内が終わった画面と、口の `Me.jewels.starter` を合わせる）。
+   * 投げ銭のジュエルには触らない。残りが無ければ何も変えずに通る
+   */
+  | { op: string; type: "tutorial.end" }
   /** 畑に手持ちの作物を1つ植える（`fert` なら肥料も1つ使う）。区画が開いていない・ふさがっている・作物が無いは断る */
   | { op: string; type: "farm.plant"; field: string; crop: MaterialId; fert: boolean }
   /** 畑の区画を収穫する（待ち時間の前は `not-done`） */

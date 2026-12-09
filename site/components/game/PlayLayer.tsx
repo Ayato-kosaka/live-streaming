@@ -478,6 +478,19 @@ export default function PlayLayer(props: PlayProps) {
   );
   const stepId = step?.id;
 
+  /*
+   * **案内の最後の段**（運営の決定 6-5）。建設クエストを開いたあと（市場の注文の段から先）に、はじめのジュエルが
+   * 残っていれば、口が `tutorialSkip` の用事を終わらせて残りを0にそろえる。案内が終わった画面と、口の数を合わせる
+   * （メニューに「何に使うか分からない石」を残さない）。1回だけ送る
+   */
+  const tutorialEnded = useRef(false);
+  useEffect(() => {
+    if (!me || !api || tutorialEnded.current) return;
+    if (!seenFlags.quest || !(me.jewels.starter > 0)) return;
+    tutorialEnded.current = true;
+    void act({ type: "tutorial.end" });
+  }, [me, api, seenFlags.quest, act]);
+
   const seen = useCallback((k: SeenKey) => {
     markSeen(k);
     setSeenFlags(readSeen());
@@ -629,8 +642,9 @@ export default function PlayLayer(props: PlayProps) {
       ),
       errand: me?.errand ? { endsAt: me.errand.endsAt, tier: me.errand.tier } : null,
       built: Object.fromEntries(PLOTS.map((p) => [p.id, builtOf(p.id)])),
-      /* 島のいまが読めるまでは隠さない（読めない間に名所が全部消えて見えないように） */
-      placed: island ? Object.fromEntries(PLOTS.map((p) => [p.id, isPlaced(island, p.id)])) : undefined,
+      /* 島のいまが読めるまでは、置かれた時を持たない画面と同じ数だけ出す（全部は出さない: 一斉に置かない G-35。
+         読めない間に名所が全部消えても見えない。表紙の最初の1枚も同じ見方で焼く） */
+      placed: Object.fromEntries(PLOTS.map((p) => [p.id, isPlaced(island ?? { open: {} }, p.id)])),
       wear: canWear ? (me?.wear ?? WEAR_DEFAULT) : null,
       skew: skew.current,
       guide: step && !step.at.startsWith("menu:") ? step.at : null,
@@ -896,7 +910,7 @@ export default function PlayLayer(props: PlayProps) {
       case "plot": {
         const pl = PLOTS.find((p) => p.id === s.plot);
         if (!pl) return null;
-        /* 決めるボタンは2行まで。長い名前（「大きなクリスマスマーケット…」）は『…』で切れるので、
+        /* 決めるボタンは2行まで。長い名前（「スケート場のクリスマスマーケット…」）は『…』で切れるので、
            名前を外して動詞だけにする（名前は建物の看板と、開いた板の見出しに出る。§33.3） */
         const built = builtOf(pl.id);
         if (pl.name.length > 8) return { label: built ? "建物を見る" : "工事を見る", run, tone: "main" };

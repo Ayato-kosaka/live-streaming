@@ -683,6 +683,7 @@ function newPlayer(w, id, type, seed) {
       starterAfterTutorial: null, // 案内（最初に開いた回）が終わったときに残っていた、はじめのジュエル
       starterGoneDay: null, // はじめのジュエルを使い切った日（はじめた日から）
       starterExpired: 0, // 使わずに消えた、はじめのジュエル
+      starterDropped: 0, // 案内の最後の段で0にそろえた、はじめのジュエル（6-5）
       delivered: 0, // 建設クエストに届けた皿
       boughtForQuest: 0, // 建設クエストに届けるために市場で買った皿
     },
@@ -1231,8 +1232,26 @@ function firstVisit(w, p, t, day) {
   }
   tutorialTail(w, p, t, day);
   p.stats.starterAfterTutorial = starterOf(p);
+  tutorialEnd(p, t, day);
   p.stats.tutorialJewels = p.stats.jewelsUsed - before;
   return t;
+}
+
+/**
+ * **案内の最後の段**（運営の決定 6-5。口の `tutorial.end`）: はじめのジュエルが残っていれば、`G.tutorialSkip` の用事を
+ * 1つ終わらせ、なお残る分は0にそろえる（使わずに消した数は `starterDropped`。帯は画面の段で数えるので、
+ * 「案内のあとの残り」は、そろえる前の数で見る）
+ */
+function tutorialEnd(p, t, day) {
+  if (!(starterOf(p) > 0)) return;
+  tutorialPress(p, t);
+  const drop = starterOf(p);
+  if (drop > 0) {
+    p.lots = p.lots.filter((l) => !l.starter);
+    p.jewels -= drop;
+    p.stats.starterDropped += drop;
+  }
+  if (p.stats.starterGoneDay === null) p.stats.starterGoneDay = day - p.startDay;
 }
 
 /** 足りない素材を市場で買う（まだ作っていない料理と、きわめる1品のため） */
@@ -1650,10 +1669,10 @@ function audit(w, players, sc) {
     if ((p.stats.ordersFilled ?? 0) > (days + 1) * G.ORDERS.perDay) w.violations.push(`注文の上限を超えた: ${p.id}`);
   }
 
-  // ジュエル: 付いた − 使った − 消えた = 手元（束の合計とも合う）
+  // ジュエル: 付いた − 使った − 消えた − 案内の最後でそろえた = 手元（束の合計とも合う）
   for (const p of players) {
     const granted = (sc.noStarter || !p.started ? 0 : G.SKIP.starterJewels) + (p.stats.jewelsGranted ?? 0);
-    const left = granted - p.stats.jewelsUsed - p.stats.jewelsExpired;
+    const left = granted - p.stats.jewelsUsed - p.stats.jewelsExpired - (p.stats.starterDropped ?? 0);
     const inLots = p.lots.reduce((a, l) => a + l.n, 0);
     if (p.jewels !== left || inLots !== left) w.violations.push(`ジュエルがずれた: ${p.id} 手元 ${p.jewels} / 帳簿 ${left} / 束 ${inLots}`);
   }
@@ -1871,8 +1890,9 @@ function starterStats(res) {
   const out = {};
   for (const p of res.players) {
     if (!p.started || res.sc.noStarter) continue;
-    const o = (out[p.type] ??= { n: 0, afterTutorial: 0, goneDay: 0, notGone: 0, expired: 0 });
+    const o = (out[p.type] ??= { n: 0, afterTutorial: 0, goneDay: 0, notGone: 0, expired: 0, dropped: 0 });
     o.n += 1;
+    o.dropped += p.stats.starterDropped ?? 0;
     o.afterTutorial = Math.max(o.afterTutorial, p.stats.starterAfterTutorial ?? 0);
     if (p.stats.starterGoneDay === null) o.notGone += 1;
     else o.goneDay = Math.max(o.goneDay, p.stats.starterGoneDay);
@@ -2194,13 +2214,13 @@ export function judgeDifficulty(m, B = DIFFICULTY_BANDS) {
     {
       id: "starter-gone",
       what: "はじめのジュエル: 案内の動きが違う人（ジュエルですすめる人・パンを待つ人・中の冒険を選ぶ人）が、残さず使い切るか",
-      band: `全員が始めてから${B.starterGoneDays}日のうちに使い切る（消えるまで残る人は0）`,
+      band: `全員が始めてから${B.starterGoneDays}日のうちに、案内の「すすめる」の段で使い切る（最後の段で0にそろえる数も、消えるまで残る人も0。数えるのは画面の段。6-5）`,
       got: Object.entries(m.starter)
-        .map(([k, o]) => `${TYPES[k]?.label ?? k} ${o.n}人・残った${o.notGone}人・消えた${o.expired}・最も遅い${o.goneDay}日`)
+        .map(([k, o]) => `${TYPES[k]?.label ?? k} ${o.n}人・残った${o.notGone}人・消えた${o.expired}・案内の最後でそろえた${o.dropped ?? 0}・最も遅い${o.goneDay}日`)
         .join("／"),
       ok:
         Object.keys(m.starter).length >= 3 &&
-        Object.values(m.starter).every((o) => o.n > 0 && o.notGone === 0 && o.expired === 0 && o.goneDay <= B.starterGoneDays),
+        Object.values(m.starter).every((o) => o.n > 0 && o.notGone === 0 && o.expired === 0 && !o.dropped && o.goneDay <= B.starterGoneDays),
     },
     {
       id: "pets",

@@ -237,6 +237,9 @@ function BuyOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
     n += take;
     cost += take * r.price;
   }
+  /* 選んだ数の合計（安い段から足し上げた額）が手元のコインに届かなければ押させない。1こ目の値段とだけ比べると、
+     「8こ買う」が押せて3こだけ買えてしまう（第5周のレビュー）。足りない額を出す */
+  const short = cost - p.me.coins;
   return (
     <Panel title={it.name} help={HELP.market} helpName={NAMES.market} onClose={back}>
       <div className="g-pick-head">
@@ -265,7 +268,7 @@ function BuyOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
       </div>
       <div className="g-confirm">
         <Go
-          disabled={p.busy || !n || p.me.coins < (rows[0]?.price ?? Infinity)}
+          disabled={p.busy || !n || short > 0}
           onClick={async () => {
             const r = await p.trade({ type: "buy", key: k, qty, maxStep: cap });
             if (r.ok) {
@@ -280,6 +283,7 @@ function BuyOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
             <Coin n={cost} size={13} />
           </span>
         </Go>
+        {short > 0 && <span className="g-pet-short">コインが足りないよ（あと {short.toLocaleString("ja-JP")} コイン）</span>}
       </div>
     </Panel>
   );

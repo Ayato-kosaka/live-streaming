@@ -60,6 +60,7 @@ import {
   recipeUnlocked,
   shelfAdds,
   stallPrice,
+  tutorialSkip,
   type Act,
   type ActResult,
   type CookJob,
@@ -74,7 +75,14 @@ import {
   type Wear,
   type Why,
 } from "./rules.gen";
-import {jewelSummary, spend, type Grant, type LotUpdate} from "./ledger";
+import {
+  STARTER_GRANT,
+  jewelSummary,
+  spend,
+  usable,
+  type Grant,
+  type LotUpdate,
+} from "./ledger";
 
 /* ------------------------------------------------------------------ 形 */
 
@@ -341,6 +349,8 @@ export function parseAct(body: unknown): Act | null {
   }
   case "ad.ticket":
     return {op, type: "ad.ticket"};
+  case "tutorial.end":
+    return {op, type: "tutorial.end"};
   case "wear": {
     const w = body.wear;
     if (!isObj(w)) return null;
@@ -1113,6 +1123,20 @@ export function reduce(
       next.ads = {day, used: usedToday + 1};
       job.endsAt = Math.max(now, job.endsAt - SKIP.adMinutes * 60_000);
     }
+    break;
+  }
+  case "tutorial.end": {
+    /* **案内の最後の段**（運営の決定 6-5）。はじめのジュエルが残っていれば、案内の「すすめる」と同じ見方
+       （`tutorialSkip`）で用事を1つ終わらせ、なお残る分は0にそろえる。投げ銭のジュエルには触らない。
+       残りが無ければ何も変えずに通る（2つの端末から来ても、2度目は何もしない） */
+    const lots = usable(env.lots, now).filter((g) => g.source === STARTER_GRANT);
+    if (!lots.length) break;
+    const sum = jewelSummary(env.lots, next.jewelDebt, now);
+    const s = tutorialSkip({jewels: sum, errand: next.errand, stoves: next.stoves}, now);
+    const job = !s ? null : s.job === "errand" ? next.errand : next.stoves[s.job];
+    /* `tutorialSkip` は、はじめのジュエルの残りだけで払える用事しか返さない。使うのは、はじめの分だけ */
+    if (job) job.endsAt = now;
+    effects.push({kind: "jewels", updates: lots.map((g) => ({id: g.id, left: 0}))});
     break;
   }
   case "ad.ticket": {

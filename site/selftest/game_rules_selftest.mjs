@@ -347,6 +347,13 @@ ok(G.adDay(Date.UTC(2026, 11, 8, 18, 59)) === "2026-12-08" && G.adDay(Date.UTC(2
   ok(quest.has("biryani") && G.questDishes().size === 0, "関所を外す料理が、建設中の予定地の条件の料理になっていない");
   ok(G.recipeUnlocked("biryani", {}, [], building) && !G.recipeUnlocked("biryani", {}), "建設中でない予定地の料理の関所が外れた（または建設中の料理の関所が残った）");
   ok(JSON.stringify(G.buildingPlots({ base: { a: {}, "white-stairs": {}, "column-theatre": {} }, open: { "white-stairs": 1 } })) === JSON.stringify(["column-theatre"]), "建設中の予定地の数えかたが、置かれていて建っていないものでない");
+  /* 置いた時刻を持たない画面（島の答えが届く前の最初の1枚・見本）も一斉に置かない（G-35。第4周のレビュー「工事中の影16か所」） */
+  const unbased = G.PLOTS.filter((p) => G.isPlaced({ open: {} }, p.id)).map((p) => p.id);
+  ok(
+    unbased.length === Math.min(G.QUEST.maxBuilding, G.plotOrder().length) && unbased.every((id) => G.plotOrder().slice(0, G.QUEST.maxBuilding).some((p) => p.id === id)),
+    `置いた時刻を持たない画面で、見た日の順の頭から建設中の上限（${G.QUEST.maxBuilding}軒）だけを出していない（${unbased.length}軒）`,
+  );
+  ok(G.buildingPlots({ open: {} }).length <= G.QUEST.maxBuilding, "置いた時刻を持たない画面の建設中が、上限より多い（関所を外しすぎる）");
   const gated = order.find((slug, i) => i > 1 && !quest.has(slug));
   ok(!!gated && !G.recipeUnlocked(gated, {}) && G.recipeUnlocked(gated, {}, [gated]), "控えに在るレシピが閉じた");
   ok([...quest].every((slug) => G.recipeUnlocked(slug, {}, [], building)), "建設中の予定地の条件の料理が、関所なしで並ばない");

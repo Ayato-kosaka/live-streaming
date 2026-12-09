@@ -28,7 +28,9 @@
 import type { GameApi, MarketBody, ActBody, MeResult } from "./api";
 import {
   ORDERS,
+  buildingPlots,
   dailyOrders,
+  tutorialSkip,
   orderKey,
   DISH_CAP,
   ERRAND_TIERS,
@@ -85,7 +87,7 @@ import {
 const SEED = 20261208;
 const MIN = 60_000;
 const DAY = 86_400_000;
-/** 見本で建っている名所（オーナーが名指しした銅像の橋と大きなクリスマスマーケット、注記どおりの白い大階段） */
+/** 見本で建っている名所（オーナーが名指しした銅像の橋とスケート場のクリスマスマーケット、注記どおりのピラミッドの白い大階段） */
 const MOCK_BUILT = ["white-stairs", "statue-bridge", "xmas-market-big"];
 
 type Other = { id: string; key: ItemKey; price: number; step: number; left: number; createdAt: number };
@@ -130,7 +132,7 @@ function world(): World {
   const t = Date.now();
   /* 島には自分のほかにも遊んでいる人がいる、という見本。かまどが3口開いている。
      名所は、オーナーが最初に見る画面で3つの姿が並ぶようにする（第3周・配信の高「見本で1軒も建たない」）:
-     建った（白い大階段・銅像の橋・大きなクリスマスマーケット）・工事中（置く順の次の3軒。半分ほど届いている）・
+     建った（ピラミッドの白い大階段・銅像の橋・スケート場のクリスマスマーケット）・工事中（置く順の次の3軒。半分ほど届いている）・
      建つ前（残り。島には出ず、建物図鑑で「まだ」の影絵） */
   const cooks: Record<string, number> = {
     "hottarakashi-bread": 3,
@@ -138,7 +140,7 @@ function world(): World {
     "choco-cheesecake": 16,
     "tavce-gravce": 4,
   };
-  /* 大の4回まで終えている（大きなクリスマスマーケットの条件が大を持つ）。長いおつかいは短い条件へ回る */
+  /* 大の4回まで終えている（スケート場のクリスマスマーケットの条件が大を持つ）。長いおつかいは短い条件へ回る */
   const islandErrands: Record<string, number> = { s: 12, m: 7, l: 4 };
   const delivered: Record<string, Record<string, number>> = {};
   const building = plotOrder()
@@ -275,6 +277,9 @@ function settle(w: World) {
   me.now = t;
 }
 
+/** 建設中の予定地（口の `building` と同じ: 置かれていて、まだ建っていないもの） */
+const building = (w: World) => buildingPlots({ base: w.base, open: w.opened });
+
 function give(me: Me, key: ItemKey, n: number) {
   me.bag[key] = (me.bag[key] ?? 0) + n;
   if (me.bag[key] <= 0) delete me.bag[key];
@@ -334,7 +339,7 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       me.cooked[job.slug] = (me.cooked[job.slug] ?? 0) + 1;
       if (!me.seen.includes(job.slug)) me.seen.push(job.slug);
       /* 口と同じく、いま並んだレシピを控える（あとで料理が足されても閉じない） */
-      me.shelf.push(...shelfAdds(me.cooked, me.recipes, me.shelf));
+      me.shelf.push(...shelfAdds(me.cooked, me.recipes, me.shelf, building(w)));
       w.cooks[job.slug] = (w.cooks[job.slug] ?? 0) + 1;
       noteOpen(w);
       me.stoves[a.stove] = null;
@@ -388,7 +393,8 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       const r = findRecipe(a.slug);
       if (!r || r.starter) return no("bad-request", me);
       if (me.recipes.includes(r.slug)) return no("bad-request", me);
-      if (!recipeUnlocked(r.slug, me.cooked, me.shelf)) return no("locked", me);
+      /* 口と同じく、建設中の予定地の条件の料理は関所なしで並ぶ（5-3。画面の ShopSheet とも同じ見方） */
+      if (!recipeUnlocked(r.slug, me.cooked, me.shelf, building(w))) return no("locked", me);
       const price = recipePrice(r.slug);
       if (me.coins < price) return no("coins", me);
       me.coins -= price;
@@ -447,6 +453,17 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
         w.adTickets.delete(a.ticket!);
         job.endsAt = Math.max(t, job.endsAt - SKIP.adMinutes * MIN);
       } else return no("bad-request", me);
+      return { ok: true, me: clone(me) };
+    }
+    case "tutorial.end": {
+      /* 口と同じ（運営の決定 6-5）: はじめのジュエルが残っていれば `tutorialSkip` の用事を終わらせ、残りは0にそろえる */
+      if (!(me.jewels.starter > 0)) return { ok: true, me: clone(me) };
+      const s = tutorialSkip(me, t);
+      const job = !s ? null : s.job === "errand" ? me.errand : me.stoves[s.job];
+      if (job) job.endsAt = t;
+      me.jewels.n = Math.max(0, me.jewels.n - me.jewels.starter);
+      me.jewels.starter = 0;
+      if (me.jewels.n === 0) me.jewels.nextExpiry = null;
       return { ok: true, me: clone(me) };
     }
     case "ad.ticket": {
