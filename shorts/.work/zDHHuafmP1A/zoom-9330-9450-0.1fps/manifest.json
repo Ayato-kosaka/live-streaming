@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "zDHHuafmP1A__zoom-9330-9450-0.1fps",
+ "mode": "zoom",
+ "dest": "zDHHuafmP1A/zoom-9330-9450-0.1fps",
+ "video": "zDHHuafmP1A",
+ "channel": null,
+ "request": "workflow_dispatch",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1259,
+  "tar_gz": 1042,
+  "encrypted": 1056
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1056,
+   "sha256": "62843bfc53a6b8bbf9a487df2e8172e0b4e293acccc1d4f592c5046bed8fe0eb"
+  }
+ ],
+ "hmac_sha256": "13a9e0c1000935c93d9e1e494ec1fbb1c3565e54a637e814b7e97582f3adb6d1",
+ "pubkey_sha256": "dd866170973fc8d63f4c0b6b7c235bccdc9e736c705ef192fcdff68f5daf3969",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48192260469",
+ "created_at": "2026-12-09T00:04:19+00:00"
+}
