@@ -1,0 +1,186 @@
+/* おつかいの乗り物の動き（板の中。`Ride.tsx`・`ErrandSheet.tsx`）。
+   出発: 小鳥が乗り込む → 車体が弾んで小さな煙 → 右へ走り去る。
+   留守: 進みの帯の上を、乗り物が行って帰ってくる（半分で折り返す）。
+   帰着: 左から来て停まる → 小鳥が降りる → 「ただいま」。
+   動きを減らす設定では、全部止める（JS も出発の場面を飛ばす）。 */
+
+.rd-svg,
+.rd-img { display: block; overflow: visible; }
+.rd-smoke circle { fill: #e9e5dc; opacity: 0; }
+
+/* ---- 場面（出発・帰着） ---- */
+.rd-stage {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  height: 112px;
+  overflow: hidden;
+  border-radius: 18px;
+  background:
+    linear-gradient(transparent 76%, #b7a58a 76%, #b7a58a 80%, #d9ccb4 80%),
+    linear-gradient(#e7f4fb, #fbf8ef 70%);
+}
+/* 道の白線 */
+.rd-stage::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, #fffdf6 0 14px, transparent 14px 28px);
+  opacity: 0.9;
+}
+/* 停留所の札（字なし。柱と丸い板） */
+.rd-stop {
+  position: absolute;
+  left: 22%;
+  bottom: 22px;
+  width: 4px;
+  height: 46px;
+  border-radius: 2px;
+  background: #6d6457;
+}
+.rd-stop::before {
+  content: "";
+  position: absolute;
+  left: -8px;
+  top: -10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #2f7fc1;
+  box-shadow: inset 0 0 0 3px #fffdf6;
+}
+.rd-car { position: absolute; left: 58%; bottom: 8px; transform: translateX(-50%); z-index: 2; }
+.rd-bird { position: absolute; left: 30%; bottom: 14px; width: 44px; height: 44px; object-fit: contain; z-index: 3; }
+.rd-say {
+  position: absolute;
+  left: 14%;
+  top: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fffdf6;
+  box-shadow: 0 1px 0 rgba(60, 40, 10, 0.18);
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--ink, #3a2e20);
+  opacity: 0;
+  z-index: 4;
+}
+
+/* 出発 */
+.rd-stage[data-phase="depart"] .rd-bird { animation: rd-board 0.8s ease-in forwards; }
+.rd-stage[data-phase="depart"] .rd-rider { opacity: 0; animation: rd-show 0.01s 0.8s forwards; }
+.rd-stage[data-phase="depart"] .rd-car { animation: rd-leave 1.5s 1.15s cubic-bezier(0.55, 0, 0.9, 0.6) forwards; }
+.rd-stage[data-phase="depart"] .rd-body { animation: rd-bounce 0.18s 0.85s 3 alternate, rd-bounce 0.28s 1.4s infinite alternate; }
+.rd-stage[data-phase="depart"] .rd-wheel { animation: rd-spin 0.45s 1.15s linear infinite; }
+.rd-stage[data-phase="depart"] .rd-smoke circle { animation: rd-puff 0.8s 0.85s ease-out infinite; }
+.rd-stage[data-phase="depart"] .rd-smoke circle:nth-child(2) { animation-delay: 1.05s; }
+.rd-stage[data-phase="depart"] .rd-smoke circle:nth-child(3) { animation-delay: 1.25s; }
+
+/* 帰着 */
+.rd-stage[data-phase="arrive"] .rd-car { animation: rd-come 1.4s cubic-bezier(0.2, 0.7, 0.3, 1) both; }
+.rd-stage[data-phase="arrive"] .rd-wheel { animation: rd-spin 0.45s linear 3; }
+.rd-stage[data-phase="arrive"] .rd-body { animation: rd-bounce 0.24s linear 6 alternate, rd-stopjolt 0.3s 1.4s ease-out; }
+.rd-stage[data-phase="arrive"] .rd-smoke circle { animation: rd-puff 0.8s ease-out 2; }
+.rd-stage[data-phase="arrive"] .rd-bird { opacity: 0; animation: rd-alight 0.7s 1.55s ease-out forwards; }
+.rd-stage[data-phase="arrive"] .rd-say { animation: rd-pop 0.3s 2.2s ease-out forwards; }
+.rd-stage[data-phase="arrive"] .rd-rider { animation: rd-hide 0.01s 1.55s forwards; }
+
+/* ---- 留守のあいだの帯 ---- */
+.rd-trip { width: 100%; max-width: 360px; padding: 40px 16px 6px; }
+.rd-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: repeating-linear-gradient(90deg, #d9ccb4 0 10px, #e9e0cd 10px 20px);
+  box-shadow: inset 0 1px 0 rgba(60, 40, 10, 0.15);
+}
+.rd-end {
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #fffdf6;
+  box-shadow: 0 0 0 3px #6d6457;
+}
+.rd-end { display: grid; place-items: center; }
+.rd-end svg { width: 14px; height: 14px; }
+.rd-end.is-home { left: 0; background: #ffe9a8; }
+.rd-end.is-far { left: 100%; background: #d8efdc; }
+.rd-mini { position: absolute; bottom: 4px; transform: translateX(-50%); transition: left 1s linear; }
+.rd-mini.is-back .rd-svg,
+.rd-mini.is-back .rd-img { transform: scaleX(-1); }
+.rd-mini .rd-body { animation: rd-bounce 0.3s infinite alternate; }
+.rd-mini .rd-wheel { animation: rd-spin 0.6s linear infinite; }
+.rd-mini .rd-smoke circle { animation: rd-puff 1.2s ease-out infinite; }
+.rd-mini .rd-smoke circle:nth-child(2) { animation-delay: 0.4s; }
+.rd-mini .rd-smoke circle:nth-child(3) { animation-delay: 0.8s; }
+
+/* 行の小さな乗り物 */
+.rd-row-pic { flex: none; display: flex; align-items: flex-end; justify-content: center; width: 74px; height: 58px; position: relative; }
+.rd-row-pic .gp-tier { position: absolute; left: -4px; top: -2px; }
+
+@keyframes rd-board {
+  0% { transform: translate(0, 0); opacity: 1; }
+  40% { transform: translate(18px, -26px); opacity: 1; }
+  100% { transform: translate(48px, -10px) scale(0.5); opacity: 0; }
+}
+@keyframes rd-alight {
+  0% { transform: translate(48px, -10px) scale(0.5); opacity: 0; }
+  50% { transform: translate(18px, -26px) scale(1); opacity: 1; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+@keyframes rd-leave {
+  0% { left: 58%; }
+  100% { left: 150%; }
+}
+@keyframes rd-come {
+  0% { left: -45%; }
+  100% { left: 58%; }
+}
+@keyframes rd-bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-1.6px); }
+}
+@keyframes rd-stopjolt {
+  0% { transform: rotate(0deg); }
+  40% { transform: rotate(1.6deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes rd-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes rd-puff {
+  0% { opacity: 0.75; transform: translate(0, 0) scale(0.6); }
+  100% { opacity: 0; transform: translate(-10px, -8px) scale(1.7); }
+}
+@keyframes rd-show { to { opacity: 1; } }
+@keyframes rd-hide { to { opacity: 0; } }
+@keyframes rd-pop {
+  0% { opacity: 0; transform: translateY(6px) scale(0.8); }
+  100% { opacity: 1; transform: none; }
+}
+.rd-body { transform-box: fill-box; transform-origin: 50% 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-stage *,
+  .rd-trip * { animation: none !important; transition: none !important; }
+  .rd-stage[data-phase="arrive"] .rd-bird,
+  .rd-stage[data-phase="arrive"] .rd-say { opacity: 1; }
+  .rd-stage[data-phase="arrive"] .rd-rider { opacity: 0; }
+}
+
+/* 狭い幅では「長距離バスで 8時間」が決めるボタンにかからないよう、時間を次の行へ送る */
+.gp-tier-row .g-row-main { min-width: 0; }
+.gp-tier-row .gp-time { flex-wrap: wrap; row-gap: 0; }
+/* 時計と時間は離さない */
+.rd-when { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+@media (max-width: 440px) {
+  .rd-row-pic { width: 62px; }
+  .rd-row-pic .rd-svg { width: 60px; height: auto; }
+  .gp-tier-row .gp-time { display: flex; }
+}

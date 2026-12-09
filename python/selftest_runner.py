@@ -357,13 +357,15 @@ SKIP: dict[str, str] = {
         "ffmpeg と OpenCV 4 と numpy が要る（Selftests は入れていない。2026-10-21 確認）。守る実物は tools/shorts/qa/ の下だけで、"
         "そこを触る PR で .github/workflows/shorts_selftest.yml が名指しで回す",
     # BGM の大きさの物差しの見張り（2026-10-16）は**遅くない**（数秒）が、numpy が要る。
-    # Selftests は numpy を入れていない（`python/requirements.txt` のどれも numpy を引かない。
-    # 2026-10-16 に pip show で確かめた）。守っている実物（`tools/shorts/style/bgm_gap.py`）は
+    # Selftests は numpy を入れていなかった（2026-10-16 に pip show で確かめた）。2026-12-09 に
+    # `game_art_selftest.py` のために `python/requirements.txt` へ numpy を足したので、いまは入っている。
+    # それでもここに置いたままなのは、下の理由（ショートを触る PR で必ず名指しで回る）が今も立つから。
+    # 守っている実物（`tools/shorts/style/bgm_gap.py`）は
     # `tools/shorts/` の下にしか無く、そこを触る PR では必ず `shorts_selftest.yml` が走って
     # numpy も入れているので、**そちらで名指しで回せば見のがす PR は無い**。
     # 島の PR ぜんぶに依存を1つ足すより、こちらを取った
     "tools/shorts/style/bgm_gap_selftest.py":
-        "numpy が要る（Selftests は入れていない。2026-10-16 確認）。守る実物は tools/shorts/ の下だけで、"
+        "numpy が要る（2026-10-16 は Selftests に無かった。2026-12-09 から requirements に在る）。守る実物は tools/shorts/ の下だけで、"
         "そこを触る PR で .github/workflows/shorts_selftest.yml が名指しで回す",
     # 題の札の国旗の見張り（2026-10-21）も同じ形。書き出しは通さず遅くないが、守っている
     # `textlook.py` が字の縁を numpy と OpenCV で描くので、絵を描いて画素を数えるには両方が要る
