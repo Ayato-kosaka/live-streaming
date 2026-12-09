@@ -200,7 +200,7 @@
   {
    "src": "c02",
    "in": 5448,
-   "out": 5545,
+   "out": 5501,
    "row": 6,
    "zoom": {
     "from": 1.0,
@@ -211,17 +211,26 @@
    "note": "写っている物: カップの札の名前「Ayado」（配信）",
    "shows": "カップの札の名前「Ayado」（配信）",
    "scene": {
-    "key": "c:f71458f61830cfb2",
+    "key": "c:a309fc116af0a1b3",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "札にAyadoがはっきり写る",
+    "why": "カップの札に「Ayado」が大きく写り、行の通り",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-09"
    }
+  },
+  {
+   "src": "f_f5329a8d3a",
+   "in": 30,
+   "out": 74,
+   "row": 6,
+   "note": "写っている物: スタバのロゴのカップ（あやとの動画）",
+   "shows": "スタバのロゴのカップ（あやとの動画）",
+   "kind": "footage"
   },
   {
    "src": "c02",
@@ -251,21 +260,41 @@
   },
   {
    "src": "f_f5329a8d3a",
-   "in": 0,
-   "out": 49,
+   "in": 84,
+   "out": 133,
    "row": 8,
-   "note": "写っている物: テーブルの上のスタバのカップ（あやとの動画）",
-   "shows": "テーブルの上のスタバのカップ（あやとの動画）",
+   "note": "写っている物: 傾けて見るスタバのカップ（あやとの動画）",
+   "shows": "傾けて見るスタバのカップ（あやとの動画）",
    "kind": "footage"
   },
   {
    "src": "f_f5329a8d3a",
-   "in": 126,
-   "out": 216,
+   "in": 144,
+   "out": 189,
    "row": 9,
    "note": "写っている物: スタバのカップと店の手すり（あやとの動画）",
    "shows": "スタバのカップと店の手すり（あやとの動画）",
    "kind": "footage"
+  },
+  {
+   "src": "c02",
+   "in": 6315,
+   "out": 6360,
+   "row": 9,
+   "note": "写っている物: スタバの店内の席（配信）",
+   "shows": "スタバの店内の席（配信）",
+   "scene": {
+    "key": "c:566d6bdaffe3f082",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "行が言うスタバの店内の席が写る（ロゴは見えない）",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
   }
  ],
  "title": {
@@ -427,7 +456,8 @@
     "frames": 97,
     "voice_frames": 89,
     "cuts": [
-     "0:31:31.6+3.23s"
+     "0:31:31.6+1.77s",
+     "f5329a8d3a 1.00+1.47s"
     ],
     "line": "「あやと」って答えたのに、「と」に点々が付いて「あやど」！",
     "telop": null
@@ -449,7 +479,7 @@
     "frames": 49,
     "voice_frames": 41,
     "cuts": [
-     "f5329a8d3a 0.00+1.63s"
+     "f5329a8d3a 2.80+1.63s"
     ],
     "line": "なんか思ってたのと違う！",
     "telop": null
@@ -460,7 +490,8 @@
     "frames": 90,
     "voice_frames": 67,
     "cuts": [
-     "f5329a8d3a 4.20+3.00s"
+     "f5329a8d3a 4.80+1.50s",
+     "0:32:00.5+1.50s"
     ],
     "line": "みんなは、スタバで名前を間違えられたことある？",
     "telop": null
