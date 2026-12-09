@@ -790,9 +790,9 @@ function measure(built, roadsOnly = false) {
   return { out, free };
 }
 const day = measure({});
-const built = measure({ "stone-bridge": true });
+const built = measure({ "statue-bridge": true });
 const dayRoad = measure({}, true);
-const builtRoad = measure({ "stone-bridge": true }, true);
+const builtRoad = measure({ "statue-bridge": true }, true);
 geo.setOpen({});
 {
   const must = TARGETS.filter((t) => t[2]);
@@ -834,7 +834,7 @@ geo.setOpen({});
   };
   geo.setOpen({});
   const before = scan();
-  geo.setOpen({ "stone-bridge": true });
+  geo.setOpen({ "statue-bridge": true });
   const after = scan();
   geo.setOpen({});
   const m0 = day.out["play:market"];
@@ -870,7 +870,7 @@ geo.setOpen({});
     return [n, all];
   };
   const [n0, all] = count({});
-  const [n1] = count({ "stone-bridge": true });
+  const [n1] = count({ "statue-bridge": true });
   row("川", "橋の板の外の川の上で歩ける点", n0 === 0 && n1 === 0, `中心線 ${all} 点（10 単位ごと）: 初日 ${n0}・石の橋が建ったあと ${n1}`);
 }
 

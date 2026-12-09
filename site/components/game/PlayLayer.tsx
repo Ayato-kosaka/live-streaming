@@ -42,7 +42,7 @@ import { PLACES } from "@/components/island/layout";
 import { rosterOf } from "@/components/island/roster";
 import { RESIDENTS } from "@/content/residents";
 import { greetOf, linesOf } from "@/content/chatter";
-import { PLOTS, SKIP, STOVES, WEAR_DEFAULT, type ActResult, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
+import { PLOTS, SKIP, STOVES, WEAR_DEFAULT, isPlaced, plotOrder, questProgress, type ActResult, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
 import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";
 import { mockFlagOf } from "./local";
 import { UI_ART } from "./art";
@@ -50,7 +50,7 @@ import { figureOf, lookKey, type Look } from "./look";
 import { makeGeo } from "./layout";
 import { FOLK_MAX, createScene, type Mode, type Scene, type SceneView } from "./scene";
 import type { FarOut } from "./farLayout";
-import { WARDROBE_AT, markSeen, readSeen, stepOf } from "./tutorial";
+import { STARTER_DISH, WARDROBE_AT, markSeen, readSeen, stepOf, type GiveTo, type SeenKey } from "./tutorial";
 import { WHY, listingWord } from "./words";
 import { Sheet, type Play, type SheetId } from "./ui";
 import Menu, { useMenuFresh, type TileId } from "./Menu";
@@ -451,13 +451,25 @@ export default function PlayLayer(props: PlayProps) {
     return () => window.clearTimeout(id);
   }, [me, now, tick]);
 
+  /* 案内でパンをとどける先: 島に置かれた・まだ建っていない建物のうち、はじめの1品が条件にあって、まだ足りないもの（見た日の順） */
+  const giveTo = useMemo<GiveTo>(() => {
+    if (!island) return null;
+    for (const pl of plotOrder()) {
+      if (island.open[pl.id] || !isPlaced(island, pl.id)) continue;
+      const i = pl.needs.findIndex((n) => n.kind === "dish" && n.slug === STARTER_DISH);
+      if (i < 0) continue;
+      const q = questProgress(pl, { errands: island.errands ?? {}, delivered: island.delivered, base: island.base, people: island.people })[i];
+      if (q && q.now < q.goal) return { name: pl.name, dish: STARTER_DISH };
+    }
+    return null;
+  }, [island]);
   const step = useMemo(
-    () => (me && look ? stepOf(me, seenFlags, now(), canWear && hasWardrobe) : null),
+    () => (me && look ? stepOf(me, seenFlags, now(), canWear && hasWardrobe, giveTo) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 時刻が進んだら tick で出し直す
-    [me, look?.kind, canWear, hasWardrobe, seenFlags, now, tick],
+    [me, look?.kind, canWear, hasWardrobe, seenFlags, now, tick, giveTo],
   );
 
-  const seen = useCallback((k: "book" | "shop" | "wore" | "quest") => {
+  const seen = useCallback((k: SeenKey) => {
     markSeen(k);
     setSeenFlags(readSeen());
   }, []);
@@ -476,6 +488,12 @@ export default function PlayLayer(props: PlayProps) {
   /* 描き手は1回だけ作るので、島の枠へ返す口はいちばん新しいものを持つ */
   const up = useRef(props);
   up.current = props;
+  /* 住人のうわさに使う島のいま（建った名所と、工事中の建物があるか） */
+  const isleRef = useRef<{ built: string[]; building: boolean }>({ built: [], building: false });
+  isleRef.current = {
+    built: island ? PLOTS.filter((pl) => !!island.open[pl.id]).map((pl) => pl.id) : [],
+    building: !!island && PLOTS.some((pl) => !island.open[pl.id] && isPlaced(island, pl.id)),
+  };
 
   /* 今日の顔ぶれ（日替わり。人数は描き手の上限まで） */
   const roster = useMemo(() => rosterOf(folk.filter((f) => f.icon), FOLK_MAX, jstDay(new Date())), [folk]);
@@ -601,6 +619,8 @@ export default function PlayLayer(props: PlayProps) {
       ),
       errand: me?.errand ? { endsAt: me.errand.endsAt } : null,
       built: Object.fromEntries(PLOTS.map((p) => [p.id, builtOf(p.id)])),
+      /* 島のいまが読めるまでは隠さない（読めない間に名所が全部消えて見えないように） */
+      placed: island ? Object.fromEntries(PLOTS.map((p) => [p.id, isPlaced(island, p.id)])) : undefined,
       wear: canWear ? (me?.wear ?? WEAR_DEFAULT) : null,
       skew: skew.current,
       guide: step && !step.at.startsWith("menu:") ? step.at : null,
@@ -712,7 +732,7 @@ export default function PlayLayer(props: PlayProps) {
     (icon: string) => {
       /* 全景では話さない。板が開いているあいだ・もう話しているあいだも開かない */
       if (up.current.mode !== "near" || sheetRef.current || talkRef.current) return;
-      const lines = talkLines(icon);
+      const lines = talkLines(icon, new Date(), Math.random, isleRef.current);
       if (!lines.length) return;
       up.current.setMenuOpen(false);
       const t: TalkNow = { icon, name: nameOf(icon), lines, i: 0 };

@@ -57,6 +57,7 @@ import {
   AYATO_WALK_SRC,
 } from "@/lib/ayatoArt";
 import { ART, bridgeArt, plotArt, sceneDish, spriteArt, stoveArt, townArt, type Art } from "./art";
+import { NAMES } from "./words";
 import { GROUND_RES, paintGround } from "./ground";
 import type { Figure } from "./look";
 import { mockFlagOf, storeKey } from "./local";
@@ -113,8 +114,6 @@ const FOLK_RESUME = 0.4;
 const SIGN_TEX = 2.5;
 /** 橋の絵を手前の欄干で2枚に分ける高さ（単位）。渡る人を、橋板の上・手前の欄干のうしろに描くため */
 const BRIDGE_RAIL = 16;
-/** 着せ替えの家の札（字の正本は copy.md。決まるまでの字。decisions2 1-7） */
-const WARDROBE_LABEL = "着せ替えの家";
 
 export type SceneView = {
   /** 開いているかまどと、その用事（終わる時刻はサーバーの時計） */
@@ -122,6 +121,11 @@ export type SceneView = {
   errand: { endsAt: number } | null;
   /** 建った予定地 */
   built: Record<string, boolean>;
+  /**
+   * 島に置かれた予定地（`IslandState.base` に載ったもの。見た日の順に3日ごとに1つ。決定の記録 0054・4-4）。
+   * 置かれていない予定地は描かない（工事中の姿を一斉に並べない）。省くと、絵の在る予定地を全部置く（見本の画面）
+   */
+  placed?: Record<string, boolean>;
   /** 持たせた料理。描いたキャラクターを持つ人だけ（G-28）。ほかは null */
   wear: Wear | null;
   /** サーバーの時計 − 手元の時計（ミリ秒） */
@@ -409,8 +413,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   type HouseIn = { id: string; spot: string; h: HouseDef; label: string };
   const houses: HouseIn[] = [
     ...PLACES.filter((p) => def.town[p.id]).map((p) => ({ id: p.id, spot: `town:${p.id}`, h: def.town[p.id], label: p.label })),
-    { id: "recipe", spot: "recipe", h: def.recipe, label: "レシピ屋" },
-    ...(wardrobe ? [{ id: "wardrobe", spot: "wardrobe", h: wardrobe, label: WARDROBE_LABEL }] : []),
+    { id: "recipe", spot: "recipe", h: def.recipe, label: NAMES.recipe },
+    ...(wardrobe ? [{ id: "wardrobe", spot: "wardrobe", h: wardrobe, label: NAMES.wear }] : []),
   ];
   const propArt = (p: NonNullable<HouseDef["prop"]>) => spriteArt(p.sprite, p.h);
 
@@ -448,7 +452,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     /* 札の字は、ページの字が届いてから焼く（届く前に焼くと、端末の字で固まる） */
     if (!poster)
       first.push(
-        Promise.race([document.fonts?.load(signFont(40), "小鳥のおつかいレシピ屋市場かまどの広場工事中きせかえ小屋") ?? Promise.resolve(), new Promise((ok) => setTimeout(ok, 1500))]),
+        Promise.race([document.fonts?.load(signFont(40), `${NAMES.errand}${NAMES.recipe}${NAMES.market}${NAMES.kitchen}工事中${NAMES.wear}${PLOTS.map((q) => q.name).join("")}`) ?? Promise.resolve(), new Promise((ok) => setTimeout(ok, 1500))]),
       );
     await Promise.all(first);
   }
@@ -849,10 +853,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   /* 遊び場の札（市場・かまどの広場・冒険の入口）。家ではないので、立て札と門の梁に */
   const M = def.market;
-  addSign({ label: "市場", at: "stand", x: M.x + M.len / 2 + 40, y: M.y + 58, spot: "market" });
+  addSign({ label: NAMES.market, at: "stand", x: M.x + M.len / 2 + 40, y: M.y + 58, spot: "market" });
   obstacles.push({ x: M.x + M.len / 2 + 40, y: M.y + 58, r: 8 });
   markY.set("market", M.y - 140);
-  addSign({ label: "かまどの広場", at: "hang", x: gate.x, y: gate.y - 106, z: gate.y + 14, spot: "kitchen" });
+  addSign({ label: NAMES.kitchen, at: "hang", x: gate.x, y: gate.y - 106, z: gate.y + 14, spot: "kitchen" });
   markY.set("kitchen", def.kitchen.y - 190);
 
   /* かまど。開いた・閉じたで絵が替わる（1口に1枚ずつ） */
@@ -902,7 +906,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const E = def.errand;
   put("errand-post", E.x, E.y, 16, "errand");
   put("signpost-flags", E.x - 58, E.y + 22, 10, "errand");
-  addSign({ label: "小鳥のおつかい", at: "hang", x: E.x - 6, y: E.y - 128, z: E.y + 0.3, spot: "errand" });
+  addSign({ label: NAMES.errand, at: "hang", x: E.x - 6, y: E.y - 128, z: E.y + 0.3, spot: "errand" });
   markY.set("errand", E.y - 150);
   const birdHome = place(ART["errand-bird"], E.x + 44, E.y + 10, { label: "errand-bird" });
   const birdBack = place(ART["errand-bird-fly"], E.x + 44, E.y + 6, { label: "errand-bird-fly" });
@@ -919,7 +923,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /* ---- 予定地。建つまでは名所ごとの「建つ前」の姿、建ったら名所（工事の動きのあとに出る）。空き地は描かない ---- */
   type PlotV = { site: PlotSite; s: Sprite; front: Sprite | null; sign: SignV | null; built: boolean | null; anim: number };
   const plots = new Map<string, PlotV>();
-  for (const p of def.plotSites) {
+  /* 置き場は定義の予定地と、空き地に割り当てた候補のうち絵の在るもの（`geo.sites`。layout.ts） */
+  for (const p of geo.sites) {
     const name = PLOTS.find((q) => q.id === p.id)?.name ?? "";
     const s = slot(p.x, p.y, `plot:${p.id}`, "plot");
     /* 札は名所の名前（「予定地」は遊ぶ人の言葉ではない。decisions2 1-9）。橋の予定地は川の上なので立てない */
@@ -1236,7 +1241,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     lookSrc = f.src;
     void need(f.src, (px) => f.h / px).then((t) => {
-      if (!t || lookSrc !== f.src) return;
+      if (lookSrc !== f.src) return;
+      /* 描いた姿が届かなかった。影だけで歩かせず、あやとの姿で歩かせる（メニューの顔と同じ。レビュー第1周） */
+      if (!t) return setLook({ kind: "ayato" });
       isAyato = false;
       const ratio = t.width / t.height || f.ar;
       figure = { ...f, w: f.h * ratio };
@@ -1328,6 +1335,14 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     for (const [id, pl] of plots) {
       const b = !!v.built[id];
+      const here = b || (v.placed?.[id] ?? true);
+      if (!here) {
+        /* まだ島に置かれていない。札も絵も出さない（置かれたら次の setView で描く） */
+        pl.built = null;
+        pl.s.visible = false;
+        if (pl.sign) pl.sign.want = false;
+        continue;
+      }
       if (pl.built === b) continue;
       pl.built = b;
       if (pl.sign) pl.sign.want = !b;
@@ -1479,7 +1494,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (id === "recipe") return { x: def.recipe.x, y: def.recipe.y, h: def.recipe.h };
     if (id === "wardrobe") return wardrobe ? { x: wardrobe.x, y: wardrobe.y, h: wardrobe.h } : null;
     if (id.startsWith("plot:")) {
-      const p = def.plotSites.find((q) => q.id === id.slice(5));
+      const p = geo.sites.find((q) => q.id === id.slice(5));
       return p ? { x: p.x, y: p.y, h: p.h } : null;
     }
     if (id === "kitchen") return { x: def.kitchen.x, y: def.kitchen.y, h: 0 };
@@ -1644,7 +1659,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const k = def.kitchen;
     if (((x - k.x) / k.rx) ** 2 + ((y - k.y) / k.ry) ** 2 < 1) return ev.onFarPick("kitchen");
     if (Math.abs(x - M.x) < M.len / 2 && Math.abs(y - M.y) < Math.max(M.w, 60)) return ev.onFarPick("market");
-    for (const p of def.plotSites) if (Math.abs(x - p.x) < p.w / 2 && y > p.y - p.d && y < p.y + 10) return ev.onFarPick(`plot:${p.id}`);
+    for (const p of geo.sites) if (Math.abs(x - p.x) < p.w / 2 && y > p.y - p.d && y < p.y + 10) return ev.onFarPick(`plot:${p.id}`);
     if (Math.hypot(x - E.x, y - E.y) < 70) return ev.onFarPick("errand");
     if (((x - SQUARE.x) / SQUARE.rx) ** 2 + ((y - SQUARE.y) / SQUARE.ry) ** 2 < 1) ev.onFarPick("square");
   }

@@ -10,11 +10,11 @@
  */
 
 import { useEffect } from "react";
-import { GAME_RECIPES, RECIPE_STARS_TO_UNLOCK, masteryStars, recipeGate, recipeOrder, recipePrice, recipeUnlocked } from "@/content/game";
+import { GAME_RECIPES, RECIPE_STARS_TO_UNLOCK, buildingPlots, masteryStars, recipeGate, recipeOrder, recipePrice, recipeUnlocked } from "@/content/game";
 import { Panel } from "./Help";
 import { Needs } from "./KitchenSheet";
 import { Coin, Go, Pic, type Play } from "./ui";
-import { HELP, NAMES, dishImg, dishName } from "./words";
+import { HELP, NAMES, dishImg, dishLocal, dishName } from "./words";
 
 /** 前の料理の★が、並ぶのに要る★（`RECIPE_STARS_TO_UNLOCK`）のうちいくつまで来たか */
 function StarGoal({ n }: { n: number }) {
@@ -46,9 +46,11 @@ export default function ShopSheet({ p }: { p: Play }) {
   useEffect(() => seen("shop"), [seen]);
   const starters = new Set(GAME_RECIPES.filter((r) => r.starter).map((r) => r.slug));
   const shelf = p.me.shelf ?? [];
+  /* 口と同じ見方: 置かれていて建っていない予定地の条件の料理は、関所なしで並ぶ（渡さないと、口では買えるのに鍵がかかって見える） */
+  const building = p.island ? buildingPlots(p.island) : [];
   const list = recipeOrder()
     .filter((slug) => !starters.has(slug))
-    .map((slug) => ({ slug, price: recipePrice(slug), open: recipeUnlocked(slug, p.me.cooked, shelf), gate: recipeGate(slug) }));
+    .map((slug) => ({ slug, price: recipePrice(slug), open: recipeUnlocked(slug, p.me.cooked, shelf, building), gate: recipeGate(slug) }));
   return (
     <Panel title={NAMES.recipe} help={HELP.recipe} onClose={p.close}>
       <div className="gp-shop-head">
@@ -70,6 +72,7 @@ export default function ShopSheet({ p }: { p: Play }) {
                 </span>
                 <div className="g-row-main">
                   <b className="g-name">{dishName(slug)}</b>
+                  {dishLocal(slug) && <span className="g-local">{dishLocal(slug)}</span>}
                   {gate && (
                     <span className="gp-gate">
                       <Pic src={dishImg(gate)} size={22} />
@@ -88,6 +91,7 @@ export default function ShopSheet({ p }: { p: Play }) {
               <Pic src={dishImg(slug)} size={44} />
               <div className="g-row-main">
                 <b className="g-name">{dishName(slug)}</b>
+                {dishLocal(slug) && <span className="g-local">{dishLocal(slug)}</span>}
                 <Needs p={p} slug={slug} />
               </div>
               {have ? (

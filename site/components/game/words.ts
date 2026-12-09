@@ -45,7 +45,7 @@ export const HELP: Record<HelpId, string> = {
   errand:
     "小鳥が冒険に出て、料理の材料とコインを持って帰ってきます。冒険は小・中・大の3つで、大きいほど時間がかかり、たくさん持って帰ります。",
   bag: "持っている材料と料理を見られます。材料は小鳥のおつかいと市場で、料理はかまどで手に入ります。",
-  book: "あやとが配信で作った料理の一覧です。同じ料理を作るほど★（熟練度）がふえて、早く作れるようになります。料理ごとに、配信で作った回も見られます。",
+  book: "あやとが配信で作った料理の一覧です。同じ料理を作るほど★（熟練度）がふえて、早く作れるようになります。作った料理を押すと、配信で作った回も見られます。",
   quest:
     "あやとが配信の街歩きで見た建物を、島に建てるクエストです。料理をとどけたり、小鳥を冒険に出したりすると、工事が進みます。建った建物からは、見た日の配信をふり返れます。",
   wear: "料理を手に持った姿で、島を歩けます。持つ料理と、持つ位置・大きさを選べます。",
@@ -101,6 +101,9 @@ export const materialName = (id: MaterialId) => MATERIALS.find((m) => m.id === i
 
 /** 料理の名前 */
 export const dishName = (slug: string) => recipeBySlug(slug)?.name ?? slug;
+
+/** 料理の現地の名前（料理名が日本語の言い換えのときだけ。例「タヴチェ・グラフチェ」）。無ければ空 */
+export const dishLocal = (slug: string) => recipeBySlug(slug)?.local ?? "";
 
 /** 持ち物の鍵（`m:flour` `d:ajillo`）から、名前と絵 */
 export function itemOf(key: ItemKey): { name: string; img: string; dish: boolean; id: string } {

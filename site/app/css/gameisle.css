@@ -182,8 +182,8 @@
 }
 .gi-place::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; bottom: -12px; }
 .gi-place:focus-visible { outline: 3px solid #fffdf6; outline-offset: 2px; }
-.gi-place-arrow { flex: none; }
-.gi-place[data-side="r"] .gi-place-arrow { order: 1; transform: scaleX(-1); }
+.gi-place-arrow { flex: none; margin: 0 4px 0 -2px; color: #e0662a; filter: drop-shadow(0 1px 1px rgba(40, 62, 92, 0.3)); }
+.gi-place[data-side="r"] .gi-place-arrow { order: 1; margin: 0 -2px 0 4px; transform: scaleX(-1); }
 
 /* 案内の輪（2.3・3.8）。行き先の札と、メニューの行き先のときの時計 */
 .gi-place.is-guide,
@@ -268,6 +268,8 @@
 .gm-face svg { width: 40px; height: 40px; }
 .gm-ring { fill: #fffdf6; stroke: var(--frame-dark); stroke-width: 2.5; }
 .gm-grid rect { fill: #3f8fb0; }
+/* 「島をながめる」は丸より幅が広い。まん中に置くと左端が画面の外で切れるので、左に寄せて内側に収める */
+.gi-look-cap { align-self: flex-start; margin-left: calc(4px + env(safe-area-inset-left)); }
 .gm-cap,
 .gi-look-cap {
   padding: 1px 6px;

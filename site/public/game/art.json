@@ -164,13 +164,14 @@
   "state": "built"
  },
  "column-theatre:plan": {
-  "src": "/game/plot/scaffold.webp",
-  "w": 919,
+  "src": "/game/plot/column-theatre-before.webp",
+  "w": 993,
   "h": 1024,
   "anchor": [
-   0.479,
-   0.982
+   0.464,
+   0.96
   ],
+  "k": 0.17,
   "state": "plan"
  },
  "cooked-dishes-mehana": {
@@ -229,11 +230,11 @@
  },
  "ferris-wheel:before": {
   "src": "/game/plot/ferris-wheel-before.webp",
-  "w": 859,
-  "h": 1024,
+  "w": 1188,
+  "h": 1078,
   "anchor": [
-   0.432,
-   0.967
+   0.48,
+   0.973
   ],
   "state": "before"
  },
@@ -248,13 +249,14 @@
   "state": "built"
  },
  "ferris-wheel:plan": {
-  "src": "/game/plot/scaffold.webp",
-  "w": 919,
-  "h": 1024,
+  "src": "/game/plot/ferris-wheel-before.webp",
+  "w": 1188,
+  "h": 1078,
   "anchor": [
-   0.479,
-   0.982
+   0.48,
+   0.973
   ],
+  "k": 0.17,
   "state": "plan"
  },
  "flour": {
@@ -305,13 +307,14 @@
   "state": "built"
  },
  "hill-fortress:plan": {
-  "src": "/game/plot/scaffold.webp",
-  "w": 919,
-  "h": 1024,
+  "src": "/game/plot/hill-fortress-before.webp",
+  "w": 1024,
+  "h": 962,
   "anchor": [
-   0.479,
-   0.982
+   0.476,
+   0.961
   ],
+  "k": 0.17,
   "state": "plan"
  },
  "honey": {
@@ -407,13 +410,14 @@
   "state": "built"
  },
  "light-bookstore:plan": {
-  "src": "/game/plot/scaffold.webp",
-  "w": 919,
+  "src": "/game/plot/light-bookstore-before.webp",
+  "w": 993,
   "h": 1024,
   "anchor": [
-   0.479,
-   0.982
+   0.454,
+   0.958
   ],
+  "k": 0.17,
   "state": "plan"
  },
  "market-stall-1": {
@@ -482,13 +486,14 @@
   "state": "built"
  },
  "mineral-baths:plan": {
-  "src": "/game/plot/scaffold.webp",
-  "w": 919,
+  "src": "/game/plot/mineral-baths-before.webp",
+  "w": 999,
   "h": 1024,
   "anchor": [
-   0.479,
-   0.982
+   0.461,
+   0.969
   ],
+  "k": 0.17,
   "state": "plan"
  },
  "olive": {
@@ -626,6 +631,17 @@
    0.982
   ]
  },
+ "statue-bridge:before": {
+  "src": "/game/plot/statue-bridge-before.webp",
+  "w": 1919,
+  "h": 650,
+  "anchor": [
+   0.499,
+   0.957
+  ],
+  "k": 0.0782,
+  "state": "before"
+ },
  "statue-bridge:built": {
   "src": "/game/plot/statue-bridge-built.webp",
   "w": 1919,
@@ -634,36 +650,18 @@
    0.499,
    0.957
   ],
-  "state": "built"
+  "state": "built",
+  "k": 0.0782
  },
- "stone-bridge:before": {
-  "src": "/game/plot/stone-bridge-before.webp",
-  "w": 1024,
-  "h": 563,
+ "statue-bridge:plan": {
+  "src": "/game/plot/statue-bridge-before.webp",
+  "w": 1919,
+  "h": 650,
   "anchor": [
-   0.485,
-   0.963
+   0.499,
+   0.957
   ],
-  "state": "before"
- },
- "stone-bridge:built": {
-  "src": "/game/plot/stone-bridge-built.webp",
-  "w": 1024,
-  "h": 563,
-  "anchor": [
-   0.485,
-   0.963
-  ],
-  "state": "built"
- },
- "stone-bridge:plan": {
-  "src": "/game/plot/scaffold.webp",
-  "w": 919,
-  "h": 1024,
-  "anchor": [
-   0.479,
-   0.982
-  ],
+  "k": 0.0782,
   "state": "plan"
  },
  "stove-1:closed": {
@@ -937,14 +935,26 @@
   "state": "built"
  },
  "white-stairs:plan": {
-  "src": "/game/plot/scaffold.webp",
-  "w": 919,
-  "h": 1024,
+  "src": "/game/plot/white-stairs-before.webp",
+  "w": 1024,
+  "h": 985,
   "anchor": [
-   0.479,
-   0.982
+   0.462,
+   0.97
   ],
+  "k": 0.17,
   "state": "plan"
+ },
+ "xmas-market-big:before": {
+  "src": "/game/plot/xmas-market-big-before.webp",
+  "w": 1272,
+  "h": 907,
+  "anchor": [
+   0.363,
+   0.961
+  ],
+  "k": 0.11,
+  "state": "before"
  },
  "xmas-market-big:built": {
   "src": "/game/plot/xmas-market-big-built.webp",
@@ -954,7 +964,30 @@
    0.363,
    0.961
   ],
-  "state": "built"
+  "state": "built",
+  "k": 0.11
+ },
+ "xmas-market-big:plan": {
+  "src": "/game/plot/xmas-market-big-before.webp",
+  "w": 1272,
+  "h": 907,
+  "anchor": [
+   0.363,
+   0.961
+  ],
+  "k": 0.11,
+  "state": "plan"
+ },
+ "xmas-market-theatre:before": {
+  "src": "/game/plot/xmas-market-theatre-before.webp",
+  "w": 968,
+  "h": 687,
+  "anchor": [
+   0.498,
+   0.971
+  ],
+  "k": 0.13,
+  "state": "before"
  },
  "xmas-market-theatre:built": {
   "src": "/game/plot/xmas-market-theatre-built.webp",
@@ -964,6 +997,18 @@
    0.498,
    0.971
   ],
-  "state": "built"
+  "state": "built",
+  "k": 0.13
+ },
+ "xmas-market-theatre:plan": {
+  "src": "/game/plot/xmas-market-theatre-before.webp",
+  "w": 968,
+  "h": 687,
+  "anchor": [
+   0.498,
+   0.971
+  ],
+  "k": 0.13,
+  "state": "plan"
  }
 }

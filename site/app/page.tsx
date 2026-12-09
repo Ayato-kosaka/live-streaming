@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import Link from "next/link";
 import Cover from "@/components/isle/Cover";
 import WalkHero from "@/components/isle/WalkHero";
@@ -182,7 +183,19 @@ export default function Home() {
                 焼かれたまま出る（`docs/island-misses.md` #53）。 */}
             <p className="hero-say">
               <b><Say t={HERO.eyebrow} /></b>
-              <i>{HERO.tagline}</i>
+              {/* 句の切れ目（「、」のあと）でだけ折る。「グルメア／プリ」と語の途中で折らない（レビュー第1周） */}
+              <i className="hero-phrase">
+                {HERO.tagline.split("、").map((s, n, a) => (
+                  <Fragment key={n}>
+                    {s}
+                    {n < a.length - 1 && (
+                      <>
+                        、<wbr />
+                      </>
+                    )}
+                  </Fragment>
+                ))}
+              </i>
             </p>
           </div>
         </div>

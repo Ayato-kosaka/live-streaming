@@ -433,8 +433,10 @@ export default function GameLive({
               onClick={() => pick(p.id)}
             >
               {p.kind === "edge" && (
-                <svg className="gi-place-arrow" viewBox="0 0 12 12" width={12} height={12} aria-hidden="true">
-                  <path d="M8 2 4 6l4 4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                /* 画面の外を指す印は、札の外の丸い玉に塗りの三角（字の並びに「く」と読める線を混ぜない） */
+                <svg className="gi-place-arrow" viewBox="0 0 16 16" width={16} height={16} aria-hidden="true">
+                  <circle cx="8" cy="8" r="8" fill="currentColor" />
+                  <path d="M10.2 4.2v7.6L4.4 8z" fill="#fff" />
                 </svg>
               )}
               {PLACE_LABEL[p.id]}

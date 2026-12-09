@@ -47,8 +47,10 @@ const backOf = (l: Listing, now: number) => (onSale(l, now) ? 0 : l.left);
 export default function MarketSheet({ p }: { p: Play }) {
   const [tab, setTab] = useState<Tab>("buy");
   const [key, setKey] = useState<ItemKey | null>(null);
-  const { loadBoard } = p;
+  const { loadBoard, seen } = p;
   useEffect(() => loadBoard(), [loadBoard]);
+  /* 案内の「次の目当て」（市場の注文）は、市場を開いたら終わり */
+  useEffect(() => seen("market"), [seen]);
 
   if (key && tab === "buy") return <BuyOne p={p} k={key} back={() => setKey(null)} />;
   if (key && tab === "sell") return <SellOne p={p} k={key} back={() => setKey(null)} />;
@@ -137,6 +139,17 @@ function OrderBoard({ p }: { p: Play }) {
   );
 }
 
+/** 材料なら、何をまかなうかの1行（「あまいものは、はちみつ・砂糖・チョコ・レーズン・くるみのこと」） */
+function Holds({ k }: { k: ItemKey }) {
+  const m = k.startsWith("m:") ? MATERIALS.find((x) => materialKey(x.id) === k) : null;
+  if (!m) return null;
+  return (
+    <p className="g-holds">
+      <b>{m.name}</b>は、{m.holds}のこと
+    </p>
+  );
+}
+
 function BuyList({ p, pick }: { p: Play; pick: (k: ItemKey) => void }) {
   if (!p.board) return <p className="g-note">品ぞろえを見ています…</p>;
   const keys = Object.entries(p.board.board)
@@ -190,6 +203,7 @@ function BuyOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
         <Pic src={it.img} size={56} />
         <Coin n={p.me.coins} size={18} />
       </div>
+      <Holds k={k} />
       <h3 className="g-h3">いくらまでなら買う？</h3>
       <div className="g-chips">
         {rows.map((r) => (
@@ -282,6 +296,7 @@ function SellOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
           </span>
         )}
       </div>
+      <Holds k={k} />
       <h3 className="g-h3">いくつ売る？</h3>
       <div className="g-chips">
         {MARKET.lots.map((l) => (
