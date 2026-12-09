@@ -1,0 +1,43 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "_XzkJJIvpOE__zoom-2460-2520-0.1fps",
+ "mode": "zoom",
+ "dest": "_XzkJJIvpOE/zoom-2460-2520-0.1fps",
+ "video": "_XzkJJIvpOE",
+ "channel": null,
+ "request": "workflow_dispatch",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "visual": "ok"
+ },
+ "counts": {
+  "sheets": 1,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 9
+ },
+ "bytes": {
+  "plain": 224843,
+  "tar_gz": 212976,
+  "encrypted": 212992
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 212992,
+   "sha256": "819e61f3819a5fd9ad43906b500840768480c6b42e0dd3a64f9a73ff263bddb3"
+  }
+ ],
+ "hmac_sha256": "7ab32a272a46192e5d7d1082e3c7c773b03e8399eb85545ba490d05cea240d99",
+ "pubkey_sha256": "09299e42b1155023d274a3b0db8198d040d0d27d59e3b4c4397fd0fe49ff8916",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48206269057",
+ "created_at": "2026-12-09T01:48:31+00:00"
+}
