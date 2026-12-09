@@ -139,6 +139,7 @@ for (const p of G.PLOTS) {
 /* 予定地の記事の道（G-35・0051 決定8）。その建物の記事、無ければその街・国の案内。`site/app` に面が在ること */
 const ART = JSON.parse(readFileSync(join(REPO, "site", "public", "game", "art.json"), "utf8"));
 const PLAY_LONG = JSON.parse(readFileSync(join(REPO, "site", "content", "playArt.json"), "utf8")).long ?? {};
+const undrawn = [];
 for (const p of G.PLOTS) {
   const a = p.article;
   ok(typeof a === "string" && a.startsWith(`/travel/${p.country}`), `予定地の記事の道が、その国の旅の面でない: ${p.id} ${a}`);
@@ -152,8 +153,14 @@ for (const p of G.PLOTS) {
   ok(new Set(dishes).size === dishes.length && new Set(tiersOf).size === tiersOf.length, `建物の条件に同じものが2回: ${p.id}`);
   /* 1品目は早い料理（だれでも持っている。0054）、2品目はその建物の国で作った料理 */
   ok(G.earlyDishes().includes(dishes[0]), `建物の1品目が早い料理でない: ${p.id} ${dishes[0]}`);
-  ok(dishes.length === 2 && RECIPES.find((x) => x.slug === dishes[1])?.country === p.country, `建物の2品目が、その建物の国の料理でない: ${p.id} ${dishes[1]}`);
-  /* 絵（建った・まだ）と、遊び方の面（/play）の写し */
+  /* その国で作った料理がまだ無い建物（セルビアの候補）だけ、1品で置ける */
+  ok(dishes.length === 2 ? RECIPES.find((x) => x.slug === dishes[1])?.country === p.country : !RECIPES.some((x) => x.country === p.country), `建物の2品目が、その建物の国の料理でない: ${p.id} ${dishes[1]}`);
+  /* 絵（建った・まだ）と、遊び方の面（/play）の写し。**建物の候補は全部 PLOTS に在り、絵は描けたものから入る**
+     （0054 決定16）。絵の無い候補は島の上と紹介の面に出ない（一覧で書き出す）。絵の行が在れば、ファイルと写しまで揃う */
+  if (!ART[`${p.id}:built`] && !ART[`${p.id}:plan`]) {
+    undrawn.push(p.id);
+    continue;
+  }
   for (const st of ["built", "plan"]) {
     const row = ART[`${p.id}:${st}`];
     ok(row && existsSync(join(REPO, "site", "public", ...row.src.split("/").filter(Boolean))), `予定地の絵が無い: ${p.id}:${st}`);
@@ -161,6 +168,9 @@ for (const p of G.PLOTS) {
   ok(PLAY_LONG[`${p.id}:built`] > 0, `遊び方の面の写しの表に無い: ${p.id}:built`);
   ok(existsSync(join(REPO, "site", "public", "play", `${p.id}-built.webp`)), `遊び方の面の写しが焼けていない: ${p.id}（python3 tools/game/playthumbs.py）`);
 }
+if (undrawn.length) console.log(`（参考）絵がまだ無い建物の候補 ${undrawn.length}件: ${undrawn.join(" ")}`);
+/* この枝では、絵の在る建物は前の7軒から石の橋を除いた6軒（銅像の橋の絵は、絵の取り込みの枝に在る） */
+ok(G.PLOTS.length - undrawn.length >= 6, "絵の在る建物が減った");
 /* 建設クエストの量の物差し（`QUEST`）。料理は正のめやす、おつかいはどの長さにも正の回数 */
 ok(G.QUEST.dishCoins > 0 && G.ERRAND_TIERS.every((t) => Number.isInteger(G.QUEST.errands[t.id]) && G.QUEST.errands[t.id] > 0), "建設クエストの量の数が変");
 ok(G.questNeeds(["hottarakashi-bread"], ["s"])[0].count === Math.ceil(G.QUEST.dishCoins / G.dishValue("hottarakashi-bread")), "questNeeds の皿数が、めやすの合計 ÷ 料理のめやすでない");
@@ -252,11 +262,14 @@ ok(G.itemValue(G.dishKey("biryani")) === G.dishValue("biryani"), "持ち物の�
     ok(G.recipeGate(order[i]) === order[i - 1], `熟練の条件の料理が並びの1つ前でない: ${order[i]}`);
   }
   ok(G.recipeGate(order[0]) === null && G.recipeUnlocked(order[0], {}), "最初の1品に条件が付いた");
-  const second = order[1];
+  /* 関所を見るのは、建設クエストの条件に無い料理（条件の料理は関所なしで並ぶ。4-3） */
+  const qd = G.questDishes();
+  const i2 = order.findIndex((slug, i) => i >= 2 && !qd.has(slug));
+  const second = order[i2];
   const at = G.MASTERY_STEPS[N - 1];
-  ok(G.recipeUnlocked(second, { [order[0]]: at }), `1つ前を星${N}（${at}回）まで作ったのに並ばない`);
-  ok(!G.recipeUnlocked(second, { [order[0]]: at - 1 }), `1つ前を星${N}まで作っていないのに並んだ`);
-  ok(!G.recipeUnlocked(order[2], { [order[0]]: 1e6 }), "2つ前だけ作って、並びを飛ばして買えた");
+  ok(i2 >= 2 && G.recipeUnlocked(second, { [order[i2 - 1]]: at }), `1つ前を星${N}（${at}回）まで作ったのに並ばない`);
+  ok(!G.recipeUnlocked(second, { [order[i2 - 1]]: at - 1 }), `1つ前を星${N}まで作っていないのに並んだ`);
+  ok(!G.recipeUnlocked(second, { [order[i2 - 2]]: 1e6 }), "2つ前だけ作って、並びを飛ばして買えた");
 }
 ok(G.jewelsToFinish(0) === 0 && G.jewelsToFinish(1) === 1 && G.jewelsToFinish(30 * 60_000) === 1 && G.jewelsToFinish(30 * 60_000 + 1) === 2, "ジュエルの切り上げ");
 ok(G.adDay(Date.UTC(2026, 11, 8, 18, 59)) === "2026-12-08" && G.adDay(Date.UTC(2026, 11, 8, 19, 0)) === "2026-12-09", "広告の日付は日本時間の朝4時で変わる");
@@ -323,14 +336,45 @@ ok(G.adDay(Date.UTC(2026, 11, 8, 18, 59)) === "2026-12-08" && G.adDay(Date.UTC(2
   const order = G.recipeOrder();
   const at = G.MASTERY_STEPS[G.RECIPE_STARS_TO_UNLOCK - 1];
   ok(G.RECIPE_STARS_TO_UNLOCK === 3 && at === 10, `熟練の条件が星3（10回）でない（${G.RECIPE_STARS_TO_UNLOCK}・${at}回）`);
-  ok(!G.recipeUnlocked(order[3], {}) && G.recipeUnlocked(order[3], {}, [order[3]]), "控えに在るレシピが閉じた");
+  /* 建設クエストの条件の料理は、関所なしで並ぶ（4-3）。関所を見るのは、条件に無い料理 */
+  const quest = G.questDishes();
+  const gated = order.find((slug, i) => i > 1 && !quest.has(slug));
+  ok(!!gated && !G.recipeUnlocked(gated, {}) && G.recipeUnlocked(gated, {}, [gated]), "控えに在るレシピが閉じた");
+  ok([...quest].every((slug) => G.recipeUnlocked(slug, {})), "建設クエストの条件の料理が、関所なしで並ばない");
   const adds = G.shelfAdds({ [order[0]]: at }, [order[0]], []);
-  ok(adds.length === 1 && adds[0] === order[1], `星に届いた次のレシピだけを控えに足さない ${JSON.stringify(adds)}`);
-  ok(G.shelfAdds({ [order[0]]: at }, [order[0], order[1]], []).length === 0 && G.shelfAdds({ [order[0]]: at }, [order[0]], [order[1]]).length === 0, "持っている・控えたレシピを、また控えに足した");
+  ok(adds.includes(order[1]) && adds.every((slug) => slug === order[1] || quest.has(slug)), `星に届いた次のレシピと条件の料理だけを控えに足さない ${JSON.stringify(adds)}`);
+  const rest = (owned, shelf) => G.shelfAdds({ [order[0]]: at }, owned, shelf).filter((slug) => !quest.has(slug));
+  ok(rest([order[0], order[1]], []).length === 0 && rest([order[0]], [order[1]]).length === 0, "持っている・控えたレシピを、また控えに足した");
   /* 条件の1品目は早い料理（レシピ屋の並びの頭から）。2品目はその建物の国の料理 */
   ok(G.earlyDishes().length === G.QUEST.early && G.earlyDishes()[0] === order[0], "早い料理が、レシピ屋の並びの頭でない");
   /* 料理のめやすの調理時間に上限（長い料理が足されても、儲けが幅の上を超えない） */
   ok(G.DISH_MARKUP.maxMinutes > 0 && G.GAME_RECIPES.every((r) => r.minutes <= G.DISH_MARKUP.maxMinutes || G.marketMargin(r.slug) <= G.MARKET_MARGIN[1]), "料理のめやすの調理時間に上限が無い");
+}
+
+/* 10. 買い取り台・予定地の置きかた・案内の時短（決定の記録 0054・4-1〜4-6） */
+{
+  /* 買い取りの値段は料理のめやすから手数料を引いたもの。いちばん安い段で材料を買って作って売ると、手数料のあと5〜15% */
+  for (const r of G.GAME_RECIPES) {
+    const v = G.dishValue(r.slug);
+    ok(G.buybackPrice(r.slug) === v - G.marketFee(v), `買い取りの値段が料理のめやすから決まらない: ${r.slug}`);
+    const m = G.marketMargin(r.slug);
+    ok(m >= G.MARKET_MARGIN[0] && m <= G.MARKET_MARGIN[1], `いちばん安い段で買って作って売った儲けが幅の外: ${r.slug} ${(m * 100).toFixed(1)}%`);
+  }
+  ok(G.MARKET.steps[0] === 0.95 && G.MARKET.steps[G.MARKET.steps.length - 1] === 1.2, `値段の段が 0.95〜1.2 倍でない（${G.MARKET.steps.join(",")}）`);
+  ok(Number.isInteger(G.BUYBACK.perDay) && G.BUYBACK.perDay >= 1, "買い取りの1日の上限が正の整数でない");
+  /* 予定地は見た日の順に、最初の受け取りから3日ごと。最初の受け取りが無ければ置かない */
+  const po = G.plotOrder();
+  ok(po.every((p, i) => i === 0 || po[i - 1].seen.date <= p.seen.date), "予定地を置く順が、見た日の順でない");
+  ok(G.plotDueAt(po[0].id, null) === null && G.plotDueAt(po[0].id, 1000) === 1000 && G.plotDueAt(po[2].id, 1000) === 1000 + 2 * G.QUEST.placeEveryDays * 86_400_000, "予定地を置く時刻が、最初の受け取りから3日ごとでない");
+  ok(G.PLOTS.some((p) => p.id === "statue-bridge") && !G.PLOTS.some((p) => p.id === "stone-bridge"), "石の橋が銅像の橋に差し替わっていない");
+  ok(new Set(G.PLOTS.map((p) => p.id)).size === G.PLOTS.length, "予定地の id が重なった");
+  ok(G.QUEST.errands.s === 10 && G.QUEST.errands.m === 6 && G.QUEST.errands.l === 4 && G.QUEST.scale.exp === 0.8, "おつかいの基準が 小10・中6・大4、指数 0.8 でない");
+  /* 案内の時短は、はじめのジュエルの残りだけで払える用事（投げ銭のジュエルを使いこまない。4-6） */
+  const t0 = 1_000_000;
+  const big = { jewels: { n: 51, nextExpiry: null, debt: 0, starter: 1 }, errand: { tier: "l", startedAt: t0, endsAt: t0 + 480 * 60_000 }, stoves: {} };
+  ok(G.tutorialSkip(big, t0) === null, "投げ銭のジュエルが先に付いている人に、はじめのジュエルで払えない用事を返した");
+  const small = { jewels: { n: 51, nextExpiry: null, debt: 0, starter: 1 }, errand: { tier: "s", startedAt: t0, endsAt: t0 + 15 * 60_000 }, stoves: {} };
+  ok(JSON.stringify(G.tutorialSkip(small, t0)) === JSON.stringify({ job: "errand", jewels: 1 }), "はじめのジュエルで払える用事を返さない");
 }
 
 /* 6. 試算 */
@@ -347,6 +391,11 @@ const hard = row("medium", "hardcore");
 const ads = row("medium", "ads");
 const jewel = row("medium", "jewel");
 ok(casual.allRecipesDay !== null && casual.allRecipesDay >= 18 && casual.allRecipesDay <= 35, `毎日2回の人が全レシピまで ${casual.allRecipesDay} 日（帯 18〜35）`);
+/* 全部のレシピまでの帯は、種を6つ変えても入る（二巡目の検証 低-1。4-7） */
+for (const seed of [7, 42, 1, 2, 3]) {
+  const c = SIM.summarize(SIM.simulate("medium", seed)).rows.find((r) => r.type === "casual");
+  ok(c.allRecipesDay !== null && c.allRecipesDay >= 18 && c.allRecipesDay <= 35, `種 ${seed}: 毎日2回の人が全レシピまで ${c.allRecipesDay} 日（帯 18〜35）`);
+}
 const r1 = daily.cardsPerDay / casual.cardsPerDay;
 ok(r1 >= 1.1 && r1 <= 1.6, `こまめ/毎日2回 = ${r1.toFixed(2)}（帯 1.1〜1.6）`);
 ok(hard.cardsPerDay / casual.cardsPerDay <= 2.0, `30分おき/毎日2回 = ${(hard.cardsPerDay / casual.cardsPerDay).toFixed(2)}（2.0以下）`);
@@ -396,6 +445,10 @@ const BREAKS = {
   "dish-market": (m) => (m.dishes.one.dishShare = 0),
   /* パンを待つ人に、はじめのジュエルが残る */
   "starter-gone": (m) => (m.starter.waitBread.notGone = 1),
+  /* 島に入るコインが、前の帯より多い */
+  "coin-inflow": (m) => (m.dishes.one.inflow.total = B.inflow[1] + 1),
+  /* はじめに表に在る建物が、置かれてから2週より遅い */
+  "first-plots": (m) => (m.firstPlots.lag = B.firstPlotLag + 1),
 };
 /* 帯のはしの対照をもう何本か（同じ行の別のはし）。狙った行だけが落ちること */
 const EDGE_BREAKS = {
@@ -408,8 +461,10 @@ const EDGE_BREAKS = {
   tutorial: [(m) => (m.tutorial.firstDishSec = B.tutorialSec + 1)],
   "stove-real": [(m) => (m.stoves.realLast = null), (m) => (m.stoves.realLast = B.realLastStove[1] + 1)],
   "market-margin": [(m) => (m.market.margins[m.market.margins.length - 1].margin = G.MARKET_MARGIN[0] - 0.01)],
-  "small-plot": [(m) => (m.small["3"].lagMax = B.smallPlotLagMax + 1), (m) => (m.small["3"].sameDay = 1)],
-  "dish-market": [(m) => (m.dishes.two.perPerson = B.perPerson - 0.1), (m) => (m.dishes.two.deliveredShare = 0)],
+  "small-plot": [(m) => (m.small["3"].lagMax = B.smallPlotLagMax + 1), (m) => (m.small["3"].sameDay = 1), (m) => (m.small["1c"].lag = B.smallPlotLag + 1), (m) => (m.small["2c"].lag = B.smallPlotLag + 1)],
+  "coin-inflow": [(m) => (m.dishes.two.inflow.total = B.inflow[0] - 1)],
+  "first-plots": [(m) => (m.firstPlots.lagMax = B.firstPlotLagMax + 1)],
+  "dish-market": [(m) => (m.dishes.two.perPerson = B.perPerson - 0.1), (m) => ((m.dishes.two.deliveredShare = 0), (m.dishes.two.dishShare = B.dishUse - 0.01))],
   "starter-gone": [(m) => (m.starter.pickMedium.goneDay = B.starterGoneDays + 1), (m) => (m.starter.beginner.expired = 1)],
 };
 const bandIds = realRows.map((r) => r.id);
