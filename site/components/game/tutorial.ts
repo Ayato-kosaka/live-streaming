@@ -140,8 +140,9 @@ export function stepOf(me: Me, seen: Seen, now: number, canWear = true, giveTo: 
   /* 「とどける」を1回やってみる（とどけられる建物があり、その料理を持っているとき） */
   if (!seen.gave && giveTo && (me.bag[dishKey(giveTo.dish)] ?? 0) > 0)
     /* 帯はスマホで2行（約24字）。建物の名前は帯に入れず、板の中で光らせる（レビュー r2 bugs・words）。
-       押すタイルの名前（建物図鑑）で言う。「建設クエスト」は図鑑の中の見出しで、押すボタンには無い（レビュー r3 bugs） */
-    return { id: "deliver", say: `${NAMES.quest}で、${dishName(giveTo.dish)}をとどけよう`, at: "menu:island" };
+       押すタイルの名前（建物図鑑）で言う。「建設クエスト」は図鑑の中の見出しで、押すボタンには無い（レビュー r3 bugs）。
+       いちばん長い料理の名前（13字）でも24字に収まるよう、読点を置かない（selftest/tutorial_words_selftest.mjs） */
+    return { id: "deliver", say: `${NAMES.quest}で${dishName(giveTo.dish)}をとどけよう`, at: "menu:island" };
   if (!seen.quest) return { id: "quest", say: `メニューの${NAMES.quest}を開いてみよう`, at: "menu:island" };
   /* 次の目当てを1つ（コインのため方）。市場を開いたら終わり */
   if (!seen.market)
