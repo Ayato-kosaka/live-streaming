@@ -24,7 +24,7 @@
  * 字は案内鳥のことば（日本語の手引き 6-5）。**仕組みは説明しない。次にすることだけ**（§6）。
  */
 
-import { ERRAND_TIERS, GAME_RECIPES, SKIP, jewelsToFinish, type Me } from "@/content/game";
+import { ERRAND_TIERS, GAME_RECIPES, jewelsToFinish, type Me } from "@/content/game";
 import { storeKey } from "./local";
 import { dishName } from "./words";
 
@@ -39,6 +39,7 @@ const STARTER = GAME_RECIPES.find((r) => r.starter)!.slug;
 /** 案内が指すおつかい（いちばん短いもの。小冒険） */
 export const FIRST_ERRAND = [...ERRAND_TIERS].sort((a, b) => a.minutes - b.minutes)[0];
 /**
+/**
  * きせかえ小屋の遊び場の鍵（決定 1-7）。描き手（`scene.ts`）が近づいた・着いた・全景で押したを
  * この鍵で返し、島の定義（`islands/*.ts` の `wardrobe`）が置き場を持つ
  */
@@ -51,8 +52,8 @@ const canPay = (me: Me, left: number) => {
   const cost = jewelsToFinish(left);
   return me.jewels.debt === 0 && me.jewels.starter >= cost && me.jewels.n >= cost;
 };
-/** はじめに配ったジュエルが、まだ残っているとみなせるか（多く持っている人は、案内で使い切らせない） */
-const starterLeft = (me: Me) => me.jewels.debt === 0 && me.jewels.n > 0 && me.jewels.n <= SKIP.starterJewels;
+/** はじめに配ったジュエルが、まだ残っているか（`Me.jewels.starter`。投げ銭のジュエルは案内で使い切らせない） */
+const starterLeft = (me: Me) => me.jewels.debt === 0 && me.jewels.starter > 0;
 const SEEN_KEY = "island-game:seen";
 
 type Seen = { book?: true; shop?: true; wore?: true; quest?: true };
