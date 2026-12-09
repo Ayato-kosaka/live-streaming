@@ -11,6 +11,8 @@
  *  4. 止まっているあいだは書かない（「まだ居る」の間まで）。動けば書く
  *  5. 全景へ戻ると「居なくなった」印を書き、相手の画面から消え、自分は誰も描かない
  *  6. 書くのはキャラクターを持つ人だけ（`mark` が null の人は書かない）
+ *  7. 「居なくなった」は、前の書き込みから1秒の内ならルールの外まで待って送る。すぐ戻ってきたら送らない
+ *  8. 歩いている印が途切れた人は消す（ひとりの間も `WALK.pollIdleMs` のうちに見える）
  *
  * `walkers.ts` は**その場で tsc に通して**動かす（`held_selftest.mjs` と同じ手）。`@/` の道は小さな身代わりに差し替える。
  */
@@ -132,6 +134,36 @@ A.pose = {...A.pose, mode: "far"};
 ok("5 全景へ戻ると相手の画面から消える", await wait(() => !B.shown.some((w) => w.icon === "iconA"), 4000));
 ok("5 全景では誰も描かない", await wait(() => A.shown.length === 0, 2000));
 for (const s of [A, B, C]) s.stop();
+
+/* 7: 「居なくなった」は、ルールの1秒しばりの外まで待って送る（本物の行き来。送り先は身代わり） */
+const calls = [];
+globalThis.fetch = async (url, init) => {
+  calls.push({t: Date.now(), body: JSON.parse(init.body)});
+  return {ok: true, json: async () => []};
+};
+const R = W.restWalk("main", "u1", async () => "tok");
+const goneOf = (c) => c?.body?.writes?.[0]?.update?.fields?.gone?.booleanValue;
+const mark = {icon: "a", x: 1, y: 2, dir: "front", left: false, walking: true, wear: null};
+await R.put(mark);
+R.gone();
+await sleep(150);
+ok("7 前の書き込みから1秒の内の「居なくなった」は、すぐには送らない", calls.length === 1);
+await sleep(1300);
+ok("7 1秒の外まで待って送る", calls.length === 2 && goneOf(calls[1]) === true && calls[1].t - calls[0].t >= 1150, `${calls[1] ? calls[1].t - calls[0].t : "-"}ms`);
+await R.put(mark);
+R.gone();
+await R.put(mark);
+await sleep(1500);
+ok("7 すぐ戻ってきたら、待たせていた「居なくなった」は送らない", calls.length === 4 && calls.slice(2).every((c) => goneOf(c) === false));
+
+/* 8: 歩いている印が途切れた人（ページを閉じて「居なくなった」が断られた人）は、その場で足踏みさせずに消す */
+const D = mk("d", "iconD", 100, 100);
+const box = JSON.parse(localStorage.getItem("island-game:walk:mock") ?? "{}");
+box.z = {key: "z", icon: "iconZ", x: 110, y: 100, dir: "front", left: false, walking: true, gone: false, wear: null, at: Date.now()};
+localStorage.setItem("island-game:walk:mock", JSON.stringify(box));
+ok("8 歩いている人が見える（ひとりの間でも5秒のうち）", await wait(() => D.shown.some((w) => w.icon === "iconZ"), 7000));
+ok("8 歩いている印が途切れたら消す", await wait(() => !D.shown.some((w) => w.icon === "iconZ"), W.WALK.walkStaleMs + 4000));
+D.stop();
 
 console.log(fails ? `\n${fails} 件 NG` : "\nぜんぶ OK");
 process.exit(fails ? 1 : 0);

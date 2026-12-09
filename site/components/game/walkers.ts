@@ -42,6 +42,13 @@ export const WALK = {
   beatMs: 30_000,
   /** これより古い印の人は出さない（「居なくなった」が届かなかった人の受け皿） */
   staleMs: 75_000,
+  /**
+   * 歩いている印がこれより古い人も出さない。歩いていれば `writeMs` ごとに書くので、途切れたら居なくなったとみなす
+   * （ページを閉じたときの「居なくなった」はルールの1秒しばりに断られうる。その人がその場で足踏みし続けない）
+   */
+  walkStaleMs: 10_000,
+  /** 歩いているのに進めない（壁に向かって歩いている）あいだの「まだ居る」の間。上の `walkStaleMs` より短く */
+  walkBeatMs: 4000,
   /** 誰か居るときに読む間 */
   pollMs: 2000,
   /** 近景に10人より多く居るときに読む間（読む数は「人数 × 人数」で増えるので、混んだら間をあける） */
@@ -133,10 +140,14 @@ export function restWalk(island: string, uid: string, token: () => Promise<strin
   let lastMark: WalkMark | null = null;
   /** ページを閉じるときは鍵を取りに行けないので、最後に使った鍵を持っておく */
   let lastToken: string | null = null;
+  /** 最後に送った時刻。ルールは1秒より速い書き込みを断るので、「居なくなった」はその外まで待って送る */
+  let lastAt = 0;
+  let later: ReturnType<typeof setTimeout> | null = null;
   const commit = async (fields: Record<string, Val>, keepalive = false, t?: string | null) => {
     const tok = t ?? (await token());
     if (!tok) return false;
     lastToken = tok;
+    lastAt = Date.now();
     try {
       const res = await fetch(`${DOCS}:commit?${KEY}`, {
         method: "POST",
@@ -154,6 +165,9 @@ export function restWalk(island: string, uid: string, token: () => Promise<strin
   return {
     self: () => hereKey(uid),
     async put(m) {
+      /* 戻ってきたら、待たせていた「居なくなった」は送らない（送ると、居るのに消える） */
+      if (later) clearTimeout(later);
+      later = null;
       lastMark = m;
       return commit(fieldsOf(m, false));
     },
@@ -161,7 +175,15 @@ export function restWalk(island: string, uid: string, token: () => Promise<strin
       if (!lastMark) return;
       const m = lastMark;
       lastMark = null;
-      void commit(fieldsOf({ ...m, walking: false }, true), true, lastToken);
+      const send = () => {
+        later = null;
+        void commit(fieldsOf({ ...m, walking: false }, true), true, lastToken);
+      };
+      /* 歩いている人は 1.5 秒ごとに書くので、近景を離れた時はたいてい前の書き込みから1秒の内。待たないとルールに断られる。
+         ページを閉じる時は待てない（断られたら、読む側が `walkStaleMs` で消す） */
+      const wait = lastAt + 1200 - Date.now();
+      if (wait > 0) later = setTimeout(send, wait);
+      else send();
     },
     async read(since) {
       const tok = await token();
@@ -334,7 +356,8 @@ export function startWalk(o: WalkOpts): () => void {
       const moved =
         !last || Math.hypot(p.x - last.x, p.y - last.y) >= WALK.minMove || p.walking !== last.walking || dish !== last.dish;
       const since = last ? t - last.at : Infinity;
-      if (!writing && ((moved && since >= WALK.writeMs) || since >= WALK.beatMs)) {
+      const beat = p.walking ? WALK.walkBeatMs : WALK.beatMs;
+      if (!writing && ((moved && since >= WALK.writeMs) || since >= beat)) {
         writing = true;
         const mark: WalkMark = { icon: m.icon, x: p.x, y: p.y, dir: p.dir, left: p.left, walking: p.walking, wear: m.wear };
         last = { x: p.x, y: p.y, walking: p.walking, dish, at: t };
@@ -378,7 +401,8 @@ export function startWalk(o: WalkOpts): () => void {
         if (cursor === null) cursor = since;
         /* 上限で切れていなければ、次は今から（同じ印を読み直さない）。切れていたら続きから */
         if (got.length < WALK.readMax) cursor = Math.max(cursor, now - WALK.margin);
-        for (const [k, r] of rows) if (r.at < o.now() - WALK.staleMs) rows.delete(k);
+        const tn = o.now();
+        for (const [k, r] of rows) if (r.at < tn - WALK.staleMs || (r.walking && r.at < tn - WALK.walkStaleMs)) rows.delete(k);
         const at = o.pose();
         const list = at && live() ? pickNear(rows.values(), at) : [];
         shown = list.length;
