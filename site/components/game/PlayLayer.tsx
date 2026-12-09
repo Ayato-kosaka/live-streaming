@@ -895,7 +895,11 @@ export default function PlayLayer(props: PlayProps) {
       case "plot": {
         const pl = PLOTS.find((p) => p.id === s.plot);
         if (!pl) return null;
-        return { label: builtOf(pl.id) ? `${pl.name}を見る` : `${pl.name}の工事を見る`, run, tone: "main" };
+        /* 決めるボタンは2行まで。長い名前（「大きなクリスマスマーケット…」）は『…』で切れるので、
+           名前を外して動詞だけにする（名前は建物の看板と、開いた板の見出しに出る。§33.3） */
+        const built = builtOf(pl.id);
+        if (pl.name.length > 8) return { label: built ? "建物を見る" : "工事を見る", run, tone: "main" };
+        return { label: built ? `${pl.name}を見る` : `${pl.name}の工事を見る`, run, tone: "main" };
       }
     }
     return null;

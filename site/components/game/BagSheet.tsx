@@ -14,7 +14,7 @@
 
 import { useEffect, useState } from "react";
 import { countryNameBySlug } from "@/content/countries";
-import { GAME_RECIPES, MATERIALS, dishKey, masteryStars, materialKey } from "@/content/game";
+import { GAME_RECIPES, MASTERY_STEPS, MATERIALS, dishKey, masteryStars, materialKey } from "@/content/game";
 import type { MaterialId, Me } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
 import { Panel } from "./Help";
@@ -22,6 +22,13 @@ import { Coin, Jewel, Pic, Stars, type Play } from "./ui";
 import { HELP, NAMES, dateWord, dishImg, dishName, itemOf } from "./words";
 
 /** 料理図鑑が受け取るもの。ログインしていない人は `me` が null（全部「まだ見つけていない」で並ぶ） */
+/** ★は1回で1つ増えるのではない。次の★まであと何回作るかを出す（決定 6-7。★5 のあとは出さない） */
+function NextStar({ cooked }: { cooked: number }) {
+  const next = MASTERY_STEPS.find((step) => step > cooked);
+  if (next === undefined) return null;
+  return <span className="g-sub g-next-star">次の★まで あと{next - cooked}回</span>;
+}
+
 type Book = { me: Me | null; close: () => void; leave: (href: string) => void; seen?: Play["seen"] };
 
 export function BagSheet({ p }: { p: Play }) {
@@ -32,7 +39,8 @@ export function BagSheet({ p }: { p: Play }) {
     <Panel title={NAMES.bag} help={HELP.bag} onClose={p.close}>
       <p className="g-purse">
         <Coin n={p.me.coins} size={20} />
-        <Jewel n={p.me.jewels.n} size={20} />
+        {/* ジュエルは持っているときだけ（決定 6-10。0 を出し続けない） */}
+        {p.me.jewels.n > 0 && <Jewel n={p.me.jewels.n} size={20} />}
       </p>
       <h3 className="g-h3">材料</h3>
       <ul className="g-grid">
@@ -113,6 +121,7 @@ export function BookSheet({ p }: { p: Book }) {
             <b className="g-book-open-name">{dishName(open)}</b>
             {openR.local && <span className="g-local">{openR.local}</span>}
             <Stars n={masteryStars(me.cooked[open] ?? 0)} />
+            <NextStar cooked={me.cooked[open] ?? 0} />
             <time className="g-book-when" dateTime={openR.date}>
               {madeWhere(open)}
             </time>

@@ -924,3 +924,12 @@ button.g-cell.is-on { border-color: var(--frame); background: #fff1c9; opacity: 
 .gp-fert-use input { width: 20px; height: 20px; accent-color: #6aa84f; }
 .gp-field-pic { position: relative; display: inline-flex; flex: none; }
 .gp-field-pic > img:last-child { position: absolute; right: -6px; bottom: -4px; }
+
+/* 名前と帯の字は文節で折る（「ほったら／かしパン」と語の途中で折れない。§33.3）。
+   持ち物のマスは名前どうしがくっついて1語に読めないよう、マスの間をあける */
+.play-band p,
+.g-name,
+.g-cell-name,
+.g-page .g-name,
+.g-book-open-name { word-break: auto-phrase; }
+.g-grid { column-gap: 10px; }
