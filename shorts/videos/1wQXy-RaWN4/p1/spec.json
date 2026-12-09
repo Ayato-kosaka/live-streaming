@@ -105,7 +105,7 @@
    "line": "ベリーを頼んで調べたら、フォレストフルーツもベリーのことやった！",
    "telop": "",
    "mood": "plain",
-   "emotion": "curious",
+   "emotion": "surprised",
    "kind": "出来事",
    "turn": "oc",
    "orig_voice": "",
@@ -146,7 +146,18 @@
     "0:54:11",
     "0:54:39"
    ],
-   "tts_text": "揚げパンケーキのパパナシが、なんと2個も来た！"
+   "tts_text": "揚げパンケーキのパパナシが、なんと2個も来た！",
+   "caption_parts": [
+    {
+     "text": "揚げパンケーキのパパナシが、"
+    },
+    {
+     "text": "なんと2個も来た！",
+     "big": "static_white"
+    }
+   ],
+   "big": true,
+   "big_style": "static_white"
   },
   {
    "line": "すごいでかいよ！",
@@ -186,13 +197,15 @@
    "emotion": "excited",
    "kind": "味",
    "turn": "c",
-   "orig_voice": "0:57:35.5-0:57:38.5",
+   "orig_voice": "0:57:35.8-0:57:38.3",
    "why": "0:57:36（めちゃくちゃうまい）・0:57:43（やばいわ、これ。めちゃくちゃうまい）。本人の声",
    "visual": "配信 0:57:35〜0:57:45",
    "src": [
     "0:57:36"
    ],
-   "tts_text": "めちゃくちゃうまい！"
+   "tts_text": "めちゃくちゃうまい！",
+   "big": true,
+   "big_style": "taste_good"
   },
   {
    "line": "みんなは、パパナシ食べてみたい？",

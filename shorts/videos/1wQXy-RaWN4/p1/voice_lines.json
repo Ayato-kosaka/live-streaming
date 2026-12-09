@@ -1,0 +1,83 @@
+[
+ {
+  "key": "p1/01",
+  "plan": "p1",
+  "n": 1,
+  "caption": "ルーマニア最終日に、名物の揚げパンケーキを食べてみたら美味しすぎた！",
+  "emotion": "excited",
+  "tts_text": "[excited]ルーマニア最終日に、名物の揚げパンケーキを食べてみたら美味しすぎた！",
+  "bytes": 111
+ },
+ {
+  "key": "p1/02",
+  "plan": "p1",
+  "n": 2,
+  "caption": "気温0度の雪の中、揚げパンケーキのお店に着いたら……",
+  "emotion": "curious",
+  "tts_text": "[curious]気温れいどの雪の中、揚げパンケーキのお店に着いたら……",
+  "bytes": 90
+ },
+ {
+  "key": "p1/03",
+  "plan": "p1",
+  "n": 3,
+  "caption": "思ってたより本格的で、大人な雰囲気！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]思ってたより本格的で、大人な雰囲気！",
+  "bytes": 65
+ },
+ {
+  "key": "p1/04",
+  "plan": "p1",
+  "n": 4,
+  "caption": "注文したら、ジャムは「ベリーか、フォレストフルーツか」って聞かれた。",
+  "emotion": "surprised",
+  "tts_text": "[surprised]注文したら、ジャムは「ベリーか、フォレストフルーツか」って聞かれた。",
+  "bytes": 113
+ },
+ {
+  "key": "p1/05",
+  "plan": "p1",
+  "n": 5,
+  "caption": "フォレストフルーツって、何なん？",
+  "emotion": "confused",
+  "tts_text": "[confused]フォレストフルーツって、何なん？",
+  "bytes": 58
+ },
+ {
+  "key": "p1/06",
+  "plan": "p1",
+  "n": 6,
+  "caption": "ベリーを頼んで調べたら、フォレストフルーツもベリーのことやった！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]ベリーを頼んで調べたら、フォレストフルーツもベリーのことやった！",
+  "bytes": 107
+ },
+ {
+  "key": "p1/08",
+  "plan": "p1",
+  "n": 8,
+  "caption": "揚げパンケーキのパパナシが、なんと2個も来た！",
+  "emotion": "excited",
+  "tts_text": "[excited]揚げパンケーキのパパナシが、なんと二個も来た！",
+  "bytes": 78
+ },
+ {
+  "key": "p1/10",
+  "plan": "p1",
+  "n": 10,
+  "caption": "ヨーグルトみたいなのとジャムをつけて、ひと口食べたら……",
+  "emotion": "curious",
+  "tts_text": "[curious]ヨーグルトみたいなのとジャムをつけて、ひと口食べたら……",
+  "bytes": 93
+ },
+ {
+  "key": "p1/12",
+  "plan": "p1",
+  "n": 12,
+  "caption": "みんなは、パパナシ食べてみたい？",
+  "emotion": "happy",
+  "tts_text": "[happy]みんなは、パパナシ食べてみたい？",
+  "bytes": 55
+ }
+]

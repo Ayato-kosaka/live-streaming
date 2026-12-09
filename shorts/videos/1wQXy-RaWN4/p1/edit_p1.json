@@ -1,0 +1,580 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "p1",
+ "style": "presets/food.json",
+ "sources": {
+  "f_f0adb3f17c": {
+   "footage": "f0adb3f17c"
+  },
+  "f_f8b463ea1d": {
+   "footage": "f8b463ea1d"
+  },
+  "f_fac7e71de1": {
+   "footage": "fac7e71de1"
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1667/ingest/1wQXy-RaWN4/clips/06_0-23-25_0-24-35.mp4",
+   "watermark": "prism_live",
+   "t0": 1405.0
+  },
+  "f_feb0a7cbef": {
+   "footage": "feb0a7cbef"
+  },
+  "c08": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1667/ingest/1wQXy-RaWN4/clips/08_0-28-20_0-29-10.mp4",
+   "watermark": "prism_live",
+   "t0": 1700.0
+  },
+  "c09": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1667/ingest/1wQXy-RaWN4/clips/09_0-32-00_0-33-20.mp4",
+   "watermark": "prism_live",
+   "t0": 1920.0
+  },
+  "c2_01": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1667/ingest2/1wQXy-RaWN4/clips/01_0-33-15_0-35-10.mp4",
+   "watermark": "prism_live",
+   "t0": 1995.0
+  },
+  "c10": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1667/ingest/1wQXy-RaWN4/clips/10_0-53-50_0-56-10.mp4",
+   "watermark": "prism_live",
+   "t0": 3230.0
+  },
+  "c2_02": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1667/ingest2/1wQXy-RaWN4/clips/02_0-56-05_0-57-55.mp4",
+   "watermark": "prism_live",
+   "t0": 3365.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "f_f0adb3f17c",
+   "in": 0,
+   "out": 64,
+   "row": 0,
+   "note": "0秒目: あやとが撮った皿のパパナシ（12-05 22:52 JST・配信 0:53:43）。答えの画を先に（F-020・F-112）",
+   "shows": "パパナシ（揚げパンケーキ）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f8b463ea1d",
+   "in": 9,
+   "out": 52,
+   "row": 0,
+   "note": "「ルーマニア最終日に」: あやとが撮った雪の教会（12-05 22:18 JST）。フックは撮影の動画だけで（配信の画は粗くて落ちる）",
+   "shows": "雪の積もったルーマニアの教会",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fac7e71de1",
+   "in": 6,
+   "out": 43,
+   "row": 1,
+   "note": "「気温0度の雪の中」: あやとが撮った雪の積もった川（22:06 JST・配信 0:07）",
+   "shows": "雪・凍った川",
+   "kind": "footage"
+  },
+  {
+   "src": "c06",
+   "in": 240,
+   "out": 267,
+   "row": 1,
+   "zoom": {
+    "from": 1.2,
+    "to": 1.2,
+    "x": 0.5,
+    "y": 1.0,
+    "sx": 0.5,
+    "sy": 1.0
+   },
+   "note": "「お店に着いたら」: 雪の残る路地で、店の看板（BUSINESS）の下に着く（配信 0:23:33）",
+   "shows": "店の看板"
+  },
+  {
+   "src": "c06",
+   "in": 1740,
+   "out": 1768,
+   "row": 1,
+   "zoom": {
+    "from": 1.2,
+    "to": 1.2,
+    "x": 0.5,
+    "y": 1.0,
+    "sx": 0.5,
+    "sy": 1.0
+   },
+   "note": "「お店に着いたら」: 店の重い木の扉を開けて入る（配信 0:24:23）",
+   "shows": "店の木の扉を開けて入る"
+  },
+  {
+   "src": "f_feb0a7cbef",
+   "in": 6,
+   "out": 47,
+   "row": 2,
+   "note": "「本格的で、大人な雰囲気」: あやとが撮った店内（22:24 JST・配信 0:25:35）",
+   "shows": "店の中",
+   "kind": "footage"
+  },
+  {
+   "src": "c08",
+   "in": 1155,
+   "out": 1188,
+   "row": 2,
+   "zoom": {
+    "from": 1.2,
+    "to": 1.2,
+    "x": 0.5,
+    "y": 1.0,
+    "sx": 0.5,
+    "sy": 1.0
+   },
+   "note": "「本格的で」: 料理の写真が並ぶ厚いメニューをめくる（配信 0:28:58）",
+   "shows": "料理の写真が並ぶ厚いメニュー"
+  },
+  {
+   "src": "c09",
+   "in": 585,
+   "out": 638,
+   "row": 3,
+   "zoom": {
+    "from": 1.2,
+    "to": 1.2,
+    "x": 0.5,
+    "y": 1.0,
+    "sx": 0.5,
+    "sy": 1.0
+   },
+   "note": "「注文したら」: メニューのパパナシの頁を見せる（投げ銭の札が消えたあと）",
+   "shows": "メニューのパパナシ"
+  },
+  {
+   "src": "c09",
+   "in": 1260,
+   "out": 1313,
+   "row": 3,
+   "zoom": {
+    "from": 1.2,
+    "to": 1.2,
+    "x": 0.5,
+    "y": 1.0,
+    "sx": 0.5,
+    "sy": 1.0
+   },
+   "note": "メニューを開いて注文する（0:33:01 からが注文の声）",
+   "event": "メニューを手に注文する場面そのもの（ジャムを聞かれる直前）",
+   "shows": "メニューを前に注文する本人"
+  },
+  {
+   "src": "c2_01",
+   "in": 720,
+   "out": 776,
+   "row": 4,
+   "zoom": {
+    "from": 1.2,
+    "to": 1.2,
+    "x": 0.5,
+    "y": 1.0,
+    "sx": 0.5,
+    "sy": 1.0
+   },
+   "note": "「何なん？」: 分からなくて頭を抱える（配信 0:33:39）",
+   "event": "フォレストフルーツが分からず頭を抱える顔が、この行の出来事",
+   "shows": "頭を抱える本人"
+  },
+  {
+   "src": "c2_01",
+   "in": 2070,
+   "out": 2115,
+   "row": 5,
+   "zoom": {
+    "from": 1.2,
+    "to": 1.2,
+    "x": 0.5,
+    "y": 1.0,
+    "sx": 0.5,
+    "sy": 1.0
+   },
+   "note": "「調べたら」: 上着からスマホを出す",
+   "event": "スマホを出して調べにかかる所が、この行の出来事",
+   "shows": "下を向いてスマホを取り出す本人"
+  },
+  {
+   "src": "c2_01",
+   "in": 2295,
+   "out": 2350,
+   "row": 5,
+   "zoom": {
+    "from": 1.2,
+    "to": 1.2,
+    "x": 0.5,
+    "y": 1.0,
+    "sx": 0.5,
+    "sy": 1.0
+   },
+   "note": "スマホで調べる。答えの画面は次の本人の声の行で写る（0:34:55）",
+   "event": "スマホで調べている最中の顔が、この行の出来事",
+   "shows": "スマホで調べる本人"
+  },
+  {
+   "src": "c2_01",
+   "in": 2970,
+   "out": 3038,
+   "row": 6,
+   "zoom": {
+    "from": 1.2,
+    "to": 1.2,
+    "x": 0.5,
+    "y": 1.0,
+    "sx": 0.5,
+    "sy": 1.0
+   },
+   "note": "本人の声「一緒やん」: スマホの画面に Forest fruits のベリーの写真（0:34:55）",
+   "shows": "スマホの画面のベリー"
+  },
+  {
+   "src": "c10",
+   "in": 870,
+   "out": 910,
+   "row": 7,
+   "zoom": {
+    "from": 1.2,
+    "to": 1.2,
+    "x": 0.5,
+    "y": 1.0,
+    "sx": 0.5,
+    "sy": 1.0
+   },
+   "note": "「パパナシが」: 皿が届いて寄る（配信 0:54:19）",
+   "shows": "パパナシの皿"
+  },
+  {
+   "src": "c10",
+   "in": 1230,
+   "out": 1269,
+   "row": 7,
+   "zoom": {
+    "from": 1.2,
+    "to": 1.2,
+    "x": 0.5,
+    "y": 1.0,
+    "sx": 0.5,
+    "sy": 1.0
+   },
+   "note": "「なんと2個も来た」: 2個並んだパパナシ（0:54:39）",
+   "shows": "パパナシ2個"
+  },
+  {
+   "src": "c2_02",
+   "in": 165,
+   "out": 248,
+   "row": 8,
+   "note": "本人の声「すごいでかいよ」",
+   "shows": "パパナシと本人"
+  },
+  {
+   "src": "c2_02",
+   "in": 570,
+   "out": 612,
+   "row": 9,
+   "note": "「ヨーグルトみたいなのとジャムをつけて」: ナイフとフォークで切る",
+   "shows": "ナイフとフォークで切る"
+  },
+  {
+   "src": "c2_02",
+   "in": 1635,
+   "out": 1676,
+   "row": 9,
+   "note": "「ひと口食べたら……」: フォークの上のひと口をカメラに寄せる",
+   "shows": "ひと口のパパナシ"
+  },
+  {
+   "src": "c2_02",
+   "in": 2724,
+   "out": 2807,
+   "row": 10,
+   "note": "本人の声「めちゃくちゃうまい」",
+   "shows": "食べた本人"
+  },
+  {
+   "src": "c10",
+   "in": 2160,
+   "out": 2231,
+   "row": 11,
+   "note": "「みんなは、パパナシ食べてみたい？」: ジャムのかかったパパナシ2個の寄り（配信 0:55:02）。終わりの札が顔に被らないよう、顔の写らない皿の画",
+   "shows": "パパナシ2個の皿"
+  }
+ ],
+ "title": {
+  "text": "🇷🇴ルーマニア最終日に、名物の揚げパンケーキを\n食べてみたら美味しすぎた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.382,
+  "lines": [
+   {
+    "text": "ルーマニア最終日に、名物の揚げパンケーキを食べてみたら美味しすぎた！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1667/voice/1wq-p1-v1/p1/01.wav",
+    "tts_text": "[excited]ルーマニア最終日に、名物の揚げパンケーキを食べてみたら美味しすぎた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "気温0度の雪の中、揚げパンケーキのお店に着いたら……",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1667/voice/1wq-p1-v1/p1/02.wav",
+    "tts_text": "[curious]気温れいどの雪の中、揚げパンケーキのお店に着いたら……",
+    "at": 107
+   },
+   {
+    "text": "思ってたより本格的で、大人な雰囲気！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1667/voice/1wq-p1-v1/p1/03.wav",
+    "tts_text": "[surprised]思ってたより本格的で、大人な雰囲気！",
+    "at": 199
+   },
+   {
+    "text": "注文したら、ジャムは「ベリーか、フォレストフルーツか」って聞かれた。",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1667/voice/1wq-p1-v1/p1/04.wav",
+    "tts_text": "[surprised]注文したら、ジャムは「ベリーか、フォレストフルーツか」って聞かれた。",
+    "at": 273
+   },
+   {
+    "text": "フォレストフルーツって、何なん？",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1667/voice/1wq-p1-v1/p1/05.wav",
+    "tts_text": "[confused]フォレストフルーツって、何なん？",
+    "at": 379
+   },
+   {
+    "text": "ベリーを頼んで調べたら、フォレストフルーツもベリーのことやった！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1667/voice/1wq-p1-v1/p1/06.wav",
+    "tts_text": "[surprised]ベリーを頼んで調べたら、フォレストフルーツもベリーのことやった！",
+    "at": 435
+   },
+   {
+    "text": "あ、一緒やん！",
+    "orig_voice": true,
+    "file": "/dev/shm/w-1wq/shorts/videos/1wQXy-RaWN4/p1/edit_p1.narr/orig_p1_06.wav",
+    "at": 535
+   },
+   {
+    "text": "揚げパンケーキのパパナシが、なんと2個も来た！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1667/voice/1wq-p1-v1/p1/08.wav",
+    "tts_text": "[excited]揚げパンケーキのパパナシが、なんと二個も来た！",
+    "at": 603,
+    "parts": [
+     {
+      "text": "揚げパンケーキのパパナシが、"
+     },
+     {
+      "text": "なんと2個も来た！",
+      "big": "static_white"
+     }
+    ]
+   },
+   {
+    "text": "すごいでかいよ！",
+    "orig_voice": true,
+    "file": "/dev/shm/w-1wq/shorts/videos/1wQXy-RaWN4/p1/edit_p1.narr/orig_p1_08.wav",
+    "at": 682
+   },
+   {
+    "text": "ヨーグルトみたいなのとジャムをつけて、ひと口食べたら……",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1667/voice/1wq-p1-v1/p1/10.wav",
+    "tts_text": "[curious]ヨーグルトみたいなのとジャムをつけて、ひと口食べたら……",
+    "at": 765
+   },
+   {
+    "text": "めちゃくちゃうまい！",
+    "orig_voice": true,
+    "file": "/dev/shm/w-1wq/shorts/videos/1wQXy-RaWN4/p1/edit_p1.narr/orig_p1_10.wav",
+    "at": 848,
+    "big": "taste_good"
+   },
+   {
+    "text": "みんなは、パパナシ食べてみたい？",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1667/voice/1wq-p1-v1/p1/12.wav",
+    "tts_text": "[happy]みんなは、パパナシ食べてみたい？",
+    "at": 931
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/dev/shm/w-1wq/shorts/videos/1wQXy-RaWN4/p1/spec.json",
+  "fps": 30,
+  "frames": 1002,
+  "seconds": 33.4,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 107,
+    "voice_frames": 99,
+    "cuts": [
+     "f0adb3f17c 0.00+2.13s",
+     "f8b463ea1d 0.30+1.43s"
+    ],
+    "line": "ルーマニア最終日に、名物の揚げパンケーキを食べてみたら美味しすぎた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 107,
+    "frames": 92,
+    "voice_frames": 84,
+    "cuts": [
+     "fac7e71de1 0.20+1.23s",
+     "0:23:33.0+0.90s",
+     "0:24:23.0+0.93s"
+    ],
+    "line": "気温0度の雪の中、揚げパンケーキのお店に着いたら……",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 199,
+    "frames": 74,
+    "voice_frames": 66,
+    "cuts": [
+     "feb0a7cbef 0.20+1.37s",
+     "0:28:58.5+1.10s"
+    ],
+    "line": "思ってたより本格的で、大人な雰囲気！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 273,
+    "frames": 106,
+    "voice_frames": 98,
+    "cuts": [
+     "0:32:19.5+1.77s",
+     "0:32:42.0+1.77s"
+    ],
+    "line": "注文したら、ジャムは「ベリーか、フォレストフルーツか」って聞かれた。",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 379,
+    "frames": 56,
+    "voice_frames": 48,
+    "cuts": [
+     "0:33:39.0+1.87s"
+    ],
+    "line": "フォレストフルーツって、何なん？",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 435,
+    "frames": 100,
+    "voice_frames": 92,
+    "cuts": [
+     "0:34:24.0+1.50s",
+     "0:34:31.5+1.83s"
+    ],
+    "line": "ベリーを頼んで調べたら、フォレストフルーツもベリーのことやった！",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 535,
+    "frames": 68,
+    "voice_frames": 60,
+    "cuts": [
+     "0:34:54.0+2.27s"
+    ],
+    "line": "あ、一緒やん！",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 7,
+    "from": 603,
+    "frames": 79,
+    "voice_frames": 71,
+    "cuts": [
+     "0:54:19.0+1.33s",
+     "0:54:31.0+1.30s"
+    ],
+    "line": "揚げパンケーキのパパナシが、なんと2個も来た！",
+    "telop": null,
+    "parts": [
+     {
+      "text": "揚げパンケーキのパパナシが、"
+     },
+     {
+      "text": "なんと2個も来た！",
+      "big": "static_white"
+     }
+    ]
+   },
+   {
+    "row": 8,
+    "from": 682,
+    "frames": 83,
+    "voice_frames": 75,
+    "cuts": [
+     "0:56:10.5+2.77s"
+    ],
+    "line": "すごいでかいよ！",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 9,
+    "from": 765,
+    "frames": 83,
+    "voice_frames": 75,
+    "cuts": [
+     "0:56:24.0+1.40s",
+     "0:56:59.5+1.37s"
+    ],
+    "line": "ヨーグルトみたいなのとジャムをつけて、ひと口食べたら……",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 848,
+    "frames": 83,
+    "voice_frames": 75,
+    "cuts": [
+     "0:57:35.8+2.77s"
+    ],
+    "line": "めちゃくちゃうまい！",
+    "telop": null,
+    "big": "taste_good",
+    "orig_voice": true
+   },
+   {
+    "row": 11,
+    "from": 931,
+    "frames": 71,
+    "voice_frames": 48,
+    "cuts": [
+     "0:55:02.0+2.37s"
+    ],
+    "line": "みんなは、パパナシ食べてみたい？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 204,
+   "raw_voice_s": 31.33,
+   "tempo": 1.382,
+   "target_cps": 9.0,
+   "voiced_s": 22.7,
+   "cps_voiced": 8.99,
+   "video_s": 33.4,
+   "cps_video": 6.11
+  }
+ },
+ "bgm": {
+  "path": "/tmp/claude-0/s/130715366494/scratchpad/w1667/bgm/pocket_csikos.mp3",
+  "db": -1.5
+ }
+}
