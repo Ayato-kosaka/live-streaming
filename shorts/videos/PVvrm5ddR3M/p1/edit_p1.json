@@ -572,7 +572,7 @@
    {
     "text": "「すげー！」",
     "orig_voice": true,
-    "file": "shorts/videos/PVvrm5ddR3M/p1/edit_p1.narr/orig_p1_04.wav",
+    "file": "/dev/shm/w-PVv-t/shorts/videos/PVvrm5ddR3M/p1/edit_p1.narr/orig_p1_04.wav",
     "at": 375
    },
    {
@@ -602,13 +602,13 @@
    {
     "text": "「うますぎる！」",
     "orig_voice": true,
-    "file": "shorts/videos/PVvrm5ddR3M/p1/edit_p1.narr/orig_p1_09.wav",
+    "file": "/dev/shm/w-PVv-t/shorts/videos/PVvrm5ddR3M/p1/edit_p1.narr/orig_p1_09.wav",
     "at": 738
    },
    {
     "text": "「やったー！」",
     "orig_voice": true,
-    "file": "shorts/videos/PVvrm5ddR3M/p1/edit_p1.narr/orig_p1_10.wav",
+    "file": "/dev/shm/w-PVv-t/shorts/videos/PVvrm5ddR3M/p1/edit_p1.narr/orig_p1_10.wav",
     "at": 821,
     "mood": "up_pop"
    },
