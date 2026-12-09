@@ -170,6 +170,15 @@
    0.975
   ]
  },
+ "cobble-street:built": {
+  "src": "/game/plot/cobble-street-built.webp",
+  "w": 1147,
+  "h": 750,
+  "anchor": [
+   0.48,
+   0.959
+  ]
+ },
  "coin": {
   "src": "/game/ui/coin.webp",
   "w": 487,
@@ -323,6 +332,15 @@
   "anchor": [
    0.497,
    0.959
+  ]
+ },
+ "drip-coffee:built": {
+  "src": "/game/plot/drip-coffee-built.webp",
+  "w": 526,
+  "h": 575,
+  "anchor": [
+   0.503,
+   0.977
   ]
  },
  "errand-bird": {
