@@ -7,10 +7,10 @@
  *
  *   パンを焼く → ジュエルですぐ焼ける（はじめに配ったジュエル）→ 受け取る
  *   → きせかえ小屋で手に持つ（描いたキャラクターを持っている人だけ）
- *   → 小鳥に小冒険 → のこりのジュエルですぐ帰る → 受け取る
- *   → （ジュエルが残っていれば、使い切るまで「すすめる」）→ 料理図鑑 → レシピ屋をのぞく
- *   → 建設クエストで、島に置かれた建物に焼いたパンをとどける（とどけられる建物とパンがあれば。無ければ一覧を見るだけ）
- *   → 次の目当てを1つ: 市場の注文に料理をとどけて、お礼のコインをためる（市場を開いたら、締めの1行を出して終わり）
+ *   → おつかい鶏に小冒険 → のこりのジュエルですぐ帰る → 受け取る
+ *   → （ジュエルが残っていれば、使い切るまで「すすめる」）→ メニューのクッキング（料理図鑑） → レシピ屋をのぞく
+ *   → メニューの建築観察を開く（工事中の建物は、島のみんなで作って受け取るだけで進む。G-117）
+ *   → 次の目当てを1つ: 市場をのぞく（市場を開いたら、締めの1行を出して終わり）
  *
  * **帯に料理や建物の名前を入れない**（レビュー r5 words）。スマホの帯は本文 174px・2行で、
  * 「ほったらかしパン」を入れると切れた。はじめの1品は「パン」と呼び、行き先のパネルで光らせる（`guide`）
@@ -24,7 +24,7 @@
  * ## はじめに配ったジュエルは、案内のうちに使い切る（オーナーの指摘 2026-12-08 22:35・運営の決定 1-6・3-5）
  *
  * 余らせると「何に使うものか分からない石」が手元に残る。だから案内は、ジュエルが残っているあいだ
- * 「すすめる」の段を出し続ける。パンが先に焼けてしまった人は、小鳥のおつかいで使う。
+ * 「すすめる」の段を出し続ける。パンが先に焼けてしまった人は、おつかい鶏のおつかいで使う。
  * おつかいの段は小冒険（いちばん短いもの）を指すが、ほかの長さを選んだ人にも、のこりのジュエルで
  * 払いきれるようになった時点で「すすめる」を出す（口は残りを全部終わらせる形でしか時短しないので、
  * 払いきれないあいだは、ほかの案内へ進む。ただし「おしまい」の段は、使い切るまで出さない）。使い切ったら、ひとりでに次へ進む。
@@ -35,9 +35,22 @@
  * 字は案内鳥のことば（日本語の手引き 6-5）。**仕組みは説明しない。次にすることだけ**（§6）。
  */
 
-import { ERRAND_TIERS, GAME_RECIPES, jewelsToFinish, type Me } from "@/content/game";
+import { ERRAND_TIERS, GAME_RECIPES, HENS, jewelsToFinish, type ErrandJob, type Me } from "@/content/game";
 import { storeKey } from "./local";
-import { NAMES } from "./words";
+import { HOBBY_TILE, NAMES } from "./words";
+
+/**
+ * 出かけているおつかい鶏のうち、いちばん早く帰る1羽（無ければ null）。案内とおつかいの板が読む。
+ * 口の互換の欄（`Me.errand`）は読まない（鶏ごとの `Me.hens` が正。G-120）
+ */
+export function henJob(me: Pick<Me, "hens">): (ErrandJob & { hen: string }) | null {
+  let best: (ErrandJob & { hen: string }) | null = null;
+  for (const h of HENS) {
+    const j = me.hens?.[h.id];
+    if (j && (!best || j.endsAt < best.endsAt)) best = { ...j, hen: h.id };
+  }
+  return best;
+}
 
 export type Step = {
   id: "cook" | "cook-skip" | "cook-take" | "wear" | "errand" | "errand-skip" | "errand-take" | "book" | "shop" | "quest" | "goal";
@@ -111,10 +124,10 @@ export function stepOf(me: Me, seen: Seen, now: number, canWear = true): Step | 
   }
   if (canWear && !me.wear.dish && !seen.wore)
     return { id: "wear", say: `${NAMES.wear}で、パンを手に持とう`, at: WARDROBE_AT };
-  const errand = me.errand;
-  const errandTake: Step = { id: "errand-take", say: "小鳥が帰ってきたよ。受け取ろう", at: "errand" };
+  const errand = henJob(me);
+  const errandTake: Step = { id: "errand-take", say: "鶏が帰ってきたよ。受け取ろう", at: "errand" };
   if (me.tutorial.errand) {
-    if (!errand) return { id: "errand", say: `小鳥に、${FIRST_ERRAND.name}をたのもう`, at: "errand" };
+    if (!errand) return { id: "errand", say: `おつかい鶏に、${FIRST_ERRAND.name}をたのもう`, at: "errand" };
     if (errand.endsAt > now && canPay(me, errand.endsAt - now))
       return { id: "errand-skip", say: "ジュエルで、すぐ帰ってもらおう", at: "errand" };
     if (errand.endsAt <= now) return errandTake;
@@ -126,17 +139,17 @@ export function stepOf(me: Me, seen: Seen, now: number, canWear = true): Step | 
     if (jobs.some((j) => j.endsAt > now && canPay(me, j.endsAt - now)))
       return { id: "cook-skip", say: "ジュエルで、すぐ焼きあげよう", at: "kitchen" };
     if (errand && errand.endsAt <= now) return errandTake;
-    if (!errand) return { id: "errand", say: `もういちど、小鳥に${FIRST_ERRAND.name}をたのもう`, at: "errand" };
-    /* 小鳥が長い冒険に出ていて、まだ払いきれない。払いきれるようになるまで、ほかの案内へ進む */
+    if (!errand) return { id: "errand", say: `もういちど、鶏に${FIRST_ERRAND.name}をたのもう`, at: "errand" };
+    /* 鶏が長い冒険に出ていて、まだ払いきれない。払いきれるようになるまで、ほかの案内へ進む */
   }
-  /* 案内が終わる前に帰ってきた小鳥だけ、受け取りを促す（そのあとは島の吹き出しに任せる） */
+  /* 案内が終わる前に帰ってきた鶏だけ、受け取りを促す（そのあとは島の吹き出しに任せる） */
   if (errand && errand.endsAt <= now && !(seen.book && seen.shop)) return errandTake;
-  if (!seen.book) return { id: "book", say: "メニューの料理図鑑を開いてみよう", at: "menu:book" };
+  if (!seen.book) return { id: "book", say: `メニューの${HOBBY_TILE.cook}を開いてみよう`, at: "menu:cook" };
   if (!seen.shop) return { id: "shop", say: "レシピ屋をのぞいてみよう", at: "recipe" };
   /* はじめのジュエルが残っているうちは「おしまい」を言わない。長い用事がまだ払いきれないだけなら、
      払いきれるようになるまで帯を出さずに待つ（そのときが来たら、上の「すすめる」が出る） */
   if (!seen.quest && starterLeft(me) && (errand || jobs.some((j) => j.endsAt > now))) return null;
-  if (!seen.quest) return { id: "quest", say: `メニューの${NAMES.quest}を開いてみよう`, at: "menu:island" };
+  if (!seen.quest) return { id: "quest", say: `メニューの${NAMES.quest}を開いてみよう`, at: "menu:build" };
   /* 次の目当てを1つ（コインのため方）。市場を開いたら終わり */
   if (!seen.market)
     return { id: "goal", say: "市場をのぞいてみよう", at: "market" };

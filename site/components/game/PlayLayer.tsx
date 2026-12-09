@@ -42,22 +42,22 @@ import { PLACES } from "@/components/island/layout";
 import { rosterOf } from "@/components/island/roster";
 import { RESIDENTS } from "@/content/residents";
 import { greetOf, linesOf } from "@/content/chatter";
-import { GAME_ISLAND, PLOTS, SKIP, STOVES, WEAR_DEFAULT, findCrop, isPlaced, type ActResult, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
+import { GAME_ISLAND, PET, PETS, PLOTS, SKIP, STOVES, WALK_SPEED, WEAR_DEFAULT, findCrop, isPlaced, plotOrder, type ActResult, type HobbyId, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
 import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";
 import { mockFlagOf } from "./local";
 import { holdBack, markDoor } from "./backStack";
-import { UI_ART } from "./art";
+import { UI_ART, hasGameArt } from "./art";
 import { figureOf, lookKey, type Look } from "./look";
-import { makeGeo } from "./layout";
+import { makeGeo, newFacilities } from "./layout";
 import { FARM_ACTION_LABEL, farmAction, openFields } from "./farm";
 import { FOLK_MAX, createScene, type Mode, type Scene, type SceneView, type WalkerIn } from "./scene";
 import { mockWalk, restWalk, startWalk, type WalkLink } from "./walkers";
 import type { FarOut } from "./farLayout";
-import { GUIDE_END, WARDROBE_AT, markSeen, readSeen, stepOf, type SeenKey } from "./tutorial";
+import { GUIDE_END, WARDROBE_AT, henJob, markSeen, readSeen, stepOf, type SeenKey } from "./tutorial";
 import { STORE_AT, STORE_LABEL, keeperOf } from "./keepers";
 import { NAMES, WHY, listingWord, materialName } from "./words";
 import { Sheet, type Play, type SheetId } from "./ui";
-import Menu, { useMenuFresh, type TileId } from "./Menu";
+import Menu, { useMenuFresh, type MenuLink, type TileId } from "./Menu";
 import Talk, { type TalkNow } from "./Talk";
 import { allSayings, sayable, talkLines } from "./talk";
 import { gameIslandOf } from "./islands";
@@ -68,9 +68,13 @@ import ShopSheet from "./ShopSheet";
 import PetShopSheet from "./PetShopSheet";
 import MarketSheet from "./MarketSheet";
 import StoreSheet from "./StoreSheet";
-import { BagSheet, BookSheet } from "./BagSheet";
+import { BagSheet } from "./BagSheet";
 import WearSheet from "./WearSheet";
 import IslandSheet, { LandmarkSheet } from "./IslandSheet";
+import HobbySheet, { LevelUp } from "./Hobby";
+import SeedSheet from "./SeedSheet";
+import VetSheet from "./VetSheet";
+import RouteSheet, { type RouteGroup } from "./RouteSheet";
 
 /** 島の上の帯に、受け取ったもの・断られた理由を出しておく長さ */
 const SAY_MS = 3600;
@@ -396,10 +400,16 @@ export default function PlayLayer(props: PlayProps) {
    */
   const hasWardrobe = !!geo.spotById(WARDROBE_AT) || !!def.wardrobe;
 
+  /** 上がった趣味のレベル（見せる順。G-108） */
+  const [ups, setUps] = useState<{ hobby: HobbyId; level: number }[]>([]);
+
   /** 送って、返ってきた `me` を映す。断られたら帯に1行 */
   const handle = useCallback(
     (r: ActResult) => {
       if (r.me) take(r.me);
+      /* 趣味のレベルが上がったら、その場で1枚ずつ見せる（G-108） */
+      const ups = r.ok ? r.got?.up : undefined;
+      if (ups?.length) setUps((q) => [...q, ...ups]);
       if (!r.ok) {
         if (r.why === "signin") {
           setOut(true);
@@ -450,7 +460,7 @@ export default function PlayLayer(props: PlayProps) {
   useEffect(() => {
     if (!me) return;
     const t = now();
-    const jobEnds = [me.errand?.endsAt, ...Object.values(me.stoves).map((j) => j?.endsAt)].filter((e): e is number => !!e && e > t);
+    const jobEnds = [...Object.values(me.hens ?? {}), ...Object.values(me.stoves)].map((j) => j?.endsAt).filter((e): e is number => !!e && e > t);
     const payAt = me.jewels.n > 0 && me.jewels.debt === 0 ? jobEnds.map((e) => e - me.jewels.n * SKIP.jewelMinutes * 60_000) : [];
     const ends = [...jobEnds, ...payAt].filter((e) => e > t);
     if (!ends.length) return;
@@ -508,6 +518,75 @@ export default function PlayLayer(props: PlayProps) {
   /* 描き手は1回だけ作るので、島の枠へ返す口はいちばん新しいものを持つ */
   const up = useRef(props);
   up.current = props;
+
+  /* ------------------------------------------------------------ ペットの散歩（G-125） */
+
+  /**
+   * 連れているペットと近景で歩いた距離を数え、30 秒ごとと近景を離れるときにまとめて口へ送る（口が満腹度を減らす）。
+   * 足元の知らせ（毎秒4回まで）の間の距離を足す。1回の間に足すのは歩く速さの分まで（扉の前へ降ろしたときの跳びを数えない）
+   */
+  const walked = useRef<{ x: number; y: number; t: number; d: number } | null>(null);
+  const walkStep = useRef<(x: number, y: number) => void>(() => {});
+  walkStep.current = (x, y) => {
+    const t = performance.now();
+    const m = meNow.current;
+    const pet = m?.wear.pet ?? null;
+    const prev = walked.current;
+    const d = prev ? prev.d : 0;
+    if (up.current.mode !== "near" || !pet || m?.petState[pet]?.sick) {
+      walked.current = { x, y, t, d };
+      return;
+    }
+    const step = prev ? Math.hypot(x - prev.x, y - prev.y) : 0;
+    const most = prev ? WALK_SPEED * Math.min((t - prev.t) / 1000, 0.5) * 1.2 : 0;
+    walked.current = { x, y, t, d: d + Math.min(step, most) };
+  };
+  const walkSending = useRef(false);
+  const sendWalk = useCallback(async () => {
+    const w = walked.current;
+    const m = meNow.current;
+    const petId = m?.wear.pet ?? null;
+    const d = w ? Math.floor(w.d) : 0;
+    if (!api || !w || !m || !petId || d < 1 || walkSending.current) return;
+    w.d -= d;
+    const before = m.petState[petId]?.full ?? PET.full;
+    walkSending.current = true;
+    try {
+      const r = await api.act({ type: "pet.walk", d });
+      if (!r.ok) return;
+      if (r.me) take(r.me);
+      /* 帯の字の長さの確かめ（tutorial_words_selftest）が名前を読めるよう、変数は `pet` の名で */
+      const pet = PETS.find((x) => x.id === petId)?.name ?? "ペット";
+      const after = r.got?.full ?? before;
+      /* 満腹度が 30% と 10% を切ったとき、1回だけ知らせる。0 になったら病院へ（G-125・G-127） */
+      if (r.got?.sick) say(`${pet}が元気をなくしたみたい。動物病院でみてもらおう`);
+      else if (before > PET.warn[1] && after <= PET.warn[1]) say(`${pet}が、おなかぺこぺこみたい`);
+      else if (before > PET.warn[0] && after <= PET.warn[0]) say(`${pet}が、おなかがすいてきたみたい`);
+    } catch {
+      /* 届かなかった分は捨てる（減らないほうへ倒す。G-1） */
+    } finally {
+      walkSending.current = false;
+    }
+  }, [api, take, say]);
+  const sendWalkRef = useRef(sendWalk);
+  sendWalkRef.current = sendWalk;
+  useEffect(() => {
+    if (mode !== "near") {
+      void sendWalkRef.current();
+      return;
+    }
+    const id = window.setInterval(() => void sendWalkRef.current(), 30_000);
+    const hide = () => {
+      if (document.visibilityState === "hidden") void sendWalkRef.current();
+    };
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", hide);
+      void sendWalkRef.current();
+    };
+  }, [mode]);
+
   /* 住人のうわさに使う島のいま（建った名所と、工事中の建物があるか） */
   const isleRef = useRef<{ built: string[]; building: boolean }>({ built: [], building: false });
   isleRef.current = {
@@ -540,7 +619,10 @@ export default function PlayLayer(props: PlayProps) {
         onZoom: (i, n) => zoomRef.current?.(i, n),
         onMode: (m, phase) => up.current.onMode(m, phase),
         onFolk: (near) => folkSeen.current(near),
-        onMove: (x, y) => up.current.onMove(x, y),
+        onMove: (x, y) => {
+          walkStep.current(x, y);
+          up.current.onMove(x, y);
+        },
         onFarmBed: (field) => {
           farmBed.current = field;
         },
@@ -631,6 +713,7 @@ export default function PlayLayer(props: PlayProps) {
 
   const builtOf = useCallback((id: string) => !!island?.open[id] || forceBuilt.includes(id), [island, forceBuilt]);
 
+  const hen = useMemo(() => (me ? henJob(me) : null), [me]);
   const view = useMemo<SceneView>(
     () => ({
       stoves: Object.fromEntries(
@@ -640,7 +723,8 @@ export default function PlayLayer(props: PlayProps) {
           return [s.id, { open, slug: job?.slug ?? null, endsAt: job?.endsAt ?? null }];
         }),
       ),
-      errand: me?.errand ? { endsAt: me.errand.endsAt, tier: me.errand.tier } : null,
+      /* 島の鶏小屋の吹き出しは、いちばん早く帰る鶏（鶏ごとの札は板の中。互換の `Me.errand` は読まない） */
+      errand: hen ? { endsAt: hen.endsAt, tier: hen.tier } : null,
       built: Object.fromEntries(PLOTS.map((p) => [p.id, builtOf(p.id)])),
       /* 島のいまが読めるまでは、置かれた時を持たない画面と同じ数だけ出す（全部は出さない: 一斉に置かない G-35。
          読めない間に名所が全部消えても見えない。表紙の最初の1枚も同じ見方で焼く） */
@@ -662,7 +746,7 @@ export default function PlayLayer(props: PlayProps) {
         ),
       },
     }),
-    [me, island, step, canWear, builtOf],
+    [me, hen, island, step, canWear, builtOf],
   );
   useEffect(() => {
     scene.current?.setView(view);
@@ -894,6 +978,10 @@ export default function PlayLayer(props: PlayProps) {
   const doSpot = useCallback(
     (id: string) => {
       if (id === WARDROBE_AT) return openWardrobe();
+      /* 第2版の新しい施設（種の小屋・動物病院・鶏小屋。G-136）。絵が届いて島に描いたものだけ、ここへ来る */
+      if (id === "seedShed") return needMe("seed");
+      if (id === "vet") return needMe("vet");
+      if (id === "coop") return needMe("errand");
       const s = geo.spotById(id);
       if (!s) return;
       switch (s.kind) {
@@ -954,6 +1042,11 @@ export default function PlayLayer(props: PlayProps) {
     /* 住人が選ばれていれば「話す」（描き手が遊び場の近さと比べて、住人を選んだときだけ `onFolk` が来る） */
     if (folkNear && mode === "near") return { label: "話す", run: () => openTalk(folkNear.icon), tone: "main" };
     if (focus === WARDROBE_AT) return { label: `${NAMES.wear}に入る`, run: openWardrobe, tone: "main" };
+    if (focus === "seedShed" || focus === "vet" || focus === "coop") {
+      const id = focus;
+      const label = id === "coop" ? "おつかいをたのむ" : `${id === "seedShed" ? NAMES.seed : NAMES.vet}に入る`;
+      return { label, run: () => doSpot(id), tone: "main" };
+    }
     const s = focus ? geo.spotById(focus) : undefined;
     if (!s) return null;
     const run = () => doSpot(s.id);
@@ -1029,7 +1122,7 @@ export default function PlayLayer(props: PlayProps) {
 
   /* ------------------------------------------------------------ メニュー（時計のパネル。interaction.md 3章） */
 
-  const { fresh, any: anyFresh, mark } = useMenuFresh(me);
+  const { fresh, any: anyFresh, mark } = useMenuFresh(me, island);
   useEffect(() => {
     up.current.onFresh(anyFresh);
   }, [anyFresh]);
@@ -1039,20 +1132,58 @@ export default function PlayLayer(props: PlayProps) {
   useEffect(() => {
     if (!sheetId) return;
     up.current.setMenuOpen(false);
-    if (sheetId === "bag" || sheetId === "book" || sheetId === "island") mark(sheetId);
+    if (sheetId === "bag") mark("bag");
+    if (sheetId === "island") mark("build");
+    if (sheetId === "hobby" && sheet?.arg) mark(sheet.arg as TileId);
     if (sheetId === "island" && me) seen("quest");
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 板が開いたときだけ
   }, [sheetId]);
 
   const onTile = useCallback(
-    (id: TileId) => {
+    (id: TileId | MenuLink) => {
       up.current.setMenuOpen(false);
-      /* 持ち物はログインが要る。料理図鑑と建設クエストは、ログインしていなくても見られる */
-      if (id === "bag") needMe(id);
-      else openSheet(id);
+      /* 持ち物はログインが要る。趣味の板・建築観察・行き方は、ログインしていなくても見られる */
+      if (id === "bag") needMe("bag");
+      else if (id === "howto") leave("/play");
+      else if (id === "route") openSheet("route");
+      else if (id === "build") openSheet("island");
+      else openSheet("hobby", id);
     },
-    [needMe, openSheet],
+    [needMe, openSheet, leave],
   );
+
+  /* 行き方（G-128）。板を閉じて、足元から行き先の戸口まで足あとを出す。歩くのは本人（自動では歩かない・ワープしない） */
+  const guideTo = useCallback(
+    (spot: string) => {
+      closeSheet();
+      scene.current?.setRoute(spot);
+    },
+    [closeSheet],
+  );
+  /** 島に描いた第2版の新しい施設（絵の届いたものだけ。描き手と同じ見方） */
+  const drawn = useMemo(() => newFacilities(def).filter(([, h]) => hasGameArt(h.art)).map(([k]) => k), [def]);
+  const has = useCallback((spot: string) => !!geo.spotById(spot) || drawn.includes(spot), [geo, drawn]);
+  /** 行き方の行き先。地区ごとに、島に在る遊び場だけ（G-136） */
+  const routes = useMemo<RouteGroup[]>(() => {
+    const pick = (xs: [string, string][]) => xs.filter(([id]) => has(id)).map(([id, name]) => ({ id, name }));
+    const placed = plotOrder().filter((x) => isPlaced(island ?? { open: {} }, x.id));
+    return [
+      { name: "趣味の場所", items: pick([["kitchen", NAMES.kitchen], ["farm", NAMES.farm], ["coop", NAMES.coop], ["errand", NAMES.errand]]) },
+      {
+        name: "お店",
+        items: pick([
+          ["market", NAMES.market],
+          ["store", STORE_LABEL],
+          ["recipe", NAMES.recipe],
+          ["seedShed", NAMES.seed],
+          ["petshop", NAMES.petshop],
+          ["vet", NAMES.vet],
+          [WARDROBE_AT, NAMES.wear],
+        ]),
+      },
+      { name: "名所", items: pick(placed.map((x) => [`plot:${x.id}`, x.name])) },
+    ];
+  }, [has, island]);
 
   /* 枠の大きさ（パネルの中の「今日の島」と一言を、近景と低い広い枠でだけ出す） */
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
@@ -1132,11 +1263,8 @@ export default function PlayLayer(props: PlayProps) {
         seen,
         look: look ?? { kind: "ayato" },
         folk: roster.map((f) => f.icon),
-        /* 行き方（G-128）。板を閉じて、足元から行き先の戸口まで足あとを出す。歩くのは本人（自動では歩かない・ワープしない） */
-        guideTo: (spot: string) => {
-          closeSheet();
-          scene.current?.setRoute(spot);
-        },
+        guideTo,
+        has,
       }
     : null;
 
@@ -1185,7 +1313,15 @@ export default function PlayLayer(props: PlayProps) {
       )}
       {sheet.id === "island" && <IslandSheet p={play ?? { island, close: closeSheet, leave }} focus={sheet.arg} />}
       {sheet.id === "landmark" && sheet.arg && <LandmarkSheet id={sheet.arg} close={closeSheet} leave={leave} />}
-      {sheet.id === "book" && <BookSheet p={{ me, close: closeSheet, leave, seen: me ? seen : undefined }} />}
+      {sheet.id === "hobby" && sheet.arg && (
+        <HobbySheet
+          id={sheet.arg as HobbyId}
+          p={{ me, island, close: closeSheet, leave, guideTo, play, seen: me ? seen : undefined }}
+        />
+      )}
+      {sheet.id === "route" && <RouteSheet groups={routes} go={guideTo} close={closeSheet} />}
+      {play && sheet.id === "seed" && <SeedSheet p={play} />}
+      {play && sheet.id === "vet" && <VetSheet p={play} />}
       {play && sheet.id === "kitchen" && <KitchenSheet p={play} />}
       {play && sheet.id === "farm" && <FarmSheet p={play} field={sheet.arg} />}
       {play && sheet.id === "errand" && <ErrandSheet p={play} />}
@@ -1246,6 +1382,13 @@ export default function PlayLayer(props: PlayProps) {
       />
 
       {sheets && createPortal(sheets, document.body)}
+      {ups[0] &&
+        createPortal(
+          <div className="play-sheets gh-up-layer">
+            <LevelUp key={`${ups[0].hobby}-${ups[0].level}`} hobby={ups[0].hobby} level={ups[0].level} onClose={() => setUps((q) => q.slice(1))} />
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }

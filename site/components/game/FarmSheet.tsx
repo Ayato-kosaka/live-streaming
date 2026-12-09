@@ -8,16 +8,41 @@
  * **入口は島の畑**（決定の記録 0066 段4・8。メニューのタイルは無い）。島の畑で「植える」を押すと、その区画の「植える」の段で
  * 開き（`field`）、作物を1つ選ぶと植わって板が閉じる（地図の上の区画が「植えた」の絵になる）。「畑を見る」はこの一覧で開く
  *
- * **種は無い**: 手持ちの作物を1つ植える。口に送るのは「どの区画に・どの作物を・肥料を使うか」だけ。
+ * **植えるのは手持ちの作物**（種の袋を買った作物だけ。G-112）。口に送るのは「どの区画に・どの作物を・肥料を使うか」だけ。
  * 待ち時間・返る数・豊作は口が決める（G-90）。ここは答えの `me` を映すだけ。確率や式は画面に出さない
  */
 
 import { useState } from "react";
-import { CROPS, FARM, FIELDS, fertilizerPrice, growMinutes, hobbyLevel, materialKey, questTotal } from "@/content/game";
+import { CROPS, FARM, FIELDS, cropOrder, fertilizerPrice, growMinutes, hobbyLevel, materialKey, questTotal } from "@/content/game";
 import { cropArt, farmPlotArt } from "./art";
 import { Panel } from "./Help";
 import { Bar, Coin, Go, Pic, useClock, type Play } from "./ui";
 import { GET_FROM, HELP, NAMES, haveWord, leftWord, materialName, minutesWord } from "./words";
+
+/**
+ * 種の小屋への導線（G-112）。まだ種の袋を買っていない作物があれば1行。種の小屋が島に在れば「行き方」（案内だけ。G-128）、
+ * 絵が届いておらず島に建っていないあいだは、ここから種の小屋の板を開く（買えないまま園芸が止まらないように）
+ */
+function SeedNote({ p }: { p: Play }) {
+  if (cropOrder().every((c) => (p.me.seeds ?? []).includes(c))) return null;
+  const here = p.has?.("seedShed") ?? false;
+  return (
+    <p className="g-note">
+      {NAMES.seed}で種の袋を買うと、植えられる作物がふえます。
+      {here && p.guideTo ? (
+        <button className="g-link" onClick={() => p.guideTo!("seedShed")}>
+          {NAMES.route}
+        </button>
+      ) : (
+        !here && (
+          <button className="g-link" onClick={() => p.open("seed")}>
+            {NAMES.seed}を見る
+          </button>
+        )
+      )}
+    </p>
+  );
+}
 
 /** 肥料の袋の絵（絵の鍵 `farm-fertilizer`。届くまでは仮の絵） */
 const FERT_ART = "/game/farm/fertilizer.webp";
@@ -98,6 +123,7 @@ export default function FarmSheet({ p, field: start }: { p: Play; field?: string
           })}
         </ul>
         <p className="g-note">植える野菜や小麦は、{GET_FROM}で手に入ります。</p>
+        <SeedNote p={p} />
       </Panel>
     );
   }
@@ -182,6 +208,7 @@ export default function FarmSheet({ p, field: start }: { p: Play; field?: string
           </li>
         )}
       </ul>
+      <SeedNote p={p} />
     </Panel>
   );
 }

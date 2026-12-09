@@ -1,177 +1,39 @@
 "use client";
 
 /**
- * **建物図鑑**（もとの「建設クエスト」の一覧。オーナーの指摘 2026-12-09「建設は図鑑（料理図鑑と同じ並び）にして、
- * クエスト状況見れると良い」）。あやとが配信の街歩きで見た建物を、**料理図鑑と同じ枠・同じ格子・同じ札**で並べる。
+ * **建築観察**（名所の図鑑。G-139・G-141）。あやとが配信の街歩きで見た建物を、料理図鑑と同じ枠・同じ格子・同じ札で並べる。
  *
  * - 1枚ごとに建物の絵・名前・状態。状態は3つ:
- *   - **工事まえ**（まだ島に置かれていない）: 建った絵の影絵（`<id>-before`）。押すと「工事はまだ」の1行だけ
- *   - **工事中**（島に置かれ、建設クエストが進んでいる）: 影絵の上に、進んだぶんだけ下から色が付く。工事の札と進みの帯
+ *   - **工事まえ**（まだ島に置かれていない）: 建った絵の影絵（`<id>-before`）。押すと名前と難度だけ
+ *   - **工事中**（島に置かれ、共同クエストが進んでいる）: 影絵の上に、進んだぶんだけ下から色が付く。工事の札と進みの帯
  *   - **完成**: 色つきの絵
- * - 押すと、その建物の**島クエスト**（中身ごとの進み）か、建ったあとは**思い出**（見た日・1行・この日の配信・記事）
- * - 中身は、料理の皿数・おつかいの長さごとの回数・作物の個数（`Plot.needs`。G-117〜G-119）。進みは口が建てるのと同じ数え
- *   （`questProgress`。置かれてからの数）。**とどける操作は無い**: 島のみんなが作って受け取るだけで進む（第2版。決定の記録 0068）
- * - **建つ前は、配信のリンク・国・日付を出さない**（decisions2 1-2）。思い出は完成した建物だけ
- * - 図鑑の上に、かまどの次の口までの帯を1行（島クエストの進み。G-120）
- * - 人の数・名前・順位は出さない
+ * - 並びは、建った時刻の新しい順に先頭、まだのものはそのあとに見た日の順（G-141）。分母はいつも出す
+ * - 押すと、その建物の**共同クエスト**（難度の★と、中身ごとの進み。G-117〜G-119）か、建ったあとは**思い出**
+ *   （見た日・1行・この日の配信・記事）。とどける操作は無い: 島のみんなが作って受け取るだけで進む（決定の記録 0068）
+ * - かまど・畑・鶏の島クエストは、それぞれの趣味のメニューが持つ（ここには出さない。オーナーの指摘 #1660）
+ * - **建つ前は、配信のリンク・国・日付を出さない**（decisions2 1-2）。人の数・名前・順位は出さない
  *
- * 遊ぶ層からは `island`・`close`・`leave` だけでも開ける。ログインしている人には `Play` をまるごと渡すと、
- * 持っていない料理の手に入れ方へ「つれていって」が出る。ログインしていない人には `me: null`。
- * 島の上の「工事中」の札から開いたときは `focus` にその建物が入り、その建物の建設クエストから開く。
+ * ログインしていない人にも開く（`island`・`close`・`leave` だけ）。島の上の「工事中」の札から開いたときは
+ * `focus` にその建物が入り、その建物の共同クエストから開く。
  */
 
 import { useEffect, useRef, useState } from "react";
-import { PLOTS, STOVES, dishKey, nextFacility, plotOrder, questProgress, questTotal, type IslandState, type Plot, type QuestNeed } from "@/content/game";
-import { cropArt, hasGameArt, hasPlotArt, plotArt, plotBeforeSrc, stoveArt } from "./art";
-import RideArt from "./Ride";
+import { PLOTS, plotOrder, questProgress, type IslandState, type Plot } from "@/content/game";
+import { hasGameArt, hasPlotArt, plotArt, plotBeforeSrc } from "./art";
+import { EMPTY_ISLAND, NeedList } from "./quest";
 import { Panel } from "./Help";
-import { Bar, Go, Pic, type Play } from "./ui";
-import { HELP, NAMES, TIER_MARK, dateWord, dishImg, dishName, haveWord, materialName, tierName } from "./words";
+import { Stars, type Play } from "./ui";
+import { HELP, NAMES, dateWord } from "./words";
 
-/**
- * 島クエストが受け取るもの。ログインしている人には `Play` をまるごと（手に入れ方へ「つれていって」が出る）。
- * ログインしていない人は `me: null`
- */
-type Quest = Pick<Play, "island" | "close" | "leave"> & { me?: Play["me"] | null } & Partial<Pick<Play, "act" | "busy" | "say" | "step" | "board" | "guideTo">>;
-
-/**
- * 持っていない料理の手に入れ方を、いまの状態から1つ決める（第5周レビュー bugs 6）。
- * レシピを覚えている → かまどで作る。覚えていない → レシピ屋でおぼえる（字は本筋の道）。
- * 前は覚えていなければ必ず「市場で買えます」と出たが、市場に料理が並ぶのはほかの人が出品したときだけだった
- */
-function sourceOf(p: Quest, slug: string, learned: boolean): { word: string; spot: string } {
-  /* 本筋の道（レシピ屋でおぼえて、かまどで作る）を先に言う（レビュー r5 words・決定 4-3・5-3）。市場は、覚えていない料理が
-     いま市場に出ているときだけ連れていく先にする（字は本筋のまま。1行に収める） */
-  if (learned) return { word: "かまどで作れます", spot: "kitchen" };
-  const listed = (p.board?.board[dishKey(slug)] ?? []).some((r) => r.qty > 0);
-  return { word: "レシピ屋でおぼえると作れます", spot: listed ? "market" : "recipe" };
-}
-
-/** 島の答えが無いときの数え（島クエストの進みは 0） */
-const EMPTY: IslandState = { island: "", cooks: {}, errands: {}, harvests: {}, open: {}, base: {}, people: {}, first: null, at: 0 };
+/** 建築観察が受け取るもの。ログインしていない人は `me` が無い */
+type Quest = Pick<Play, "island" | "close" | "leave"> & { me?: Play["me"] | null };
 
 /** 中身ごとの進み（`goal` で止める）と、全体の割合 */
 function progressOf2(pl: Plot, island: IslandState | null) {
-  const rows = questProgress(pl, island ?? EMPTY).map((r) => ({ now: Math.min(r.now, r.goal), goal: r.goal }));
+  const rows = questProgress(pl, island ?? EMPTY_ISLAND).map((r) => ({ now: Math.min(r.now, r.goal), goal: r.goal }));
   const have = rows.reduce((n, r) => n + r.now, 0);
   const need = rows.reduce((n, r) => n + r.goal, 0);
   return { rows, have, need, pct: need ? Math.floor((have / need) * 100) : 100 };
-}
-
-/** かまどの次の口までの帯（一覧の上の1行） */
-function StoveStrip({ island }: { island: IslandState | null }) {
-  if (!island) return null;
-  const next = nextFacility("stove", island.open);
-  if (!next) {
-    return (
-      <div className="gp-strip is-all">
-        <Pic src={stoveArt(STOVES[STOVES.length - 1].id, true).src} size={40} />
-        <div className="gp-strip-main">
-          <span className="gp-strip-tag">{NAMES.kitchen}</span>
-          <p>かまどは、ぜんぶ使えるようになりました</p>
-        </div>
-      </div>
-    );
-  }
-  /* 島クエスト（G-120）の進みを1本の帯に。中身の見せかたは画面の組み直しで決める */
-  const { have, need } = questTotal(next, island);
-  const left = Math.max(0, need - have);
-  return (
-    <div className="gp-strip">
-      <Pic src={stoveArt(next.id, false).src} size={40} />
-      <div className="gp-strip-main">
-        {/* 建物図鑑の頭で読むと「建物を建てるには○皿作る」に読める。どの施設の話かを札で言う（§33.5。レビュー r5 words） */}
-        <span className="gp-strip-tag">{NAMES.kitchen}</span>
-        <p>
-          みんなで あと<b>{left.toLocaleString("ja-JP")}</b> 集めると、かまど「{next.name}」が使えるようになります
-        </p>
-        <Bar have={have} need={need} />
-      </div>
-    </div>
-  );
-}
-
-/** 中身1つの行（料理・おつかい・作物。進みだけ。持っていない料理は手に入れる場所へ連れていく） */
-function NeedRow({ p, n, now, goal }: { p: Quest; n: QuestNeed; now: number; goal: number }) {
-  const done = now >= goal;
-  const count = (unit: string) => (
-    <span className="gp-need-count">
-      <b>{now.toLocaleString("ja-JP")}</b>/{goal.toLocaleString("ja-JP")}
-      {unit}
-    </span>
-  );
-
-  if (n.kind === "errand") {
-    const name = n.tier ? tierName(n.tier) : NAMES.errand;
-    return (
-      <li className={done ? "gp-need is-done" : "gp-need"}>
-        <span className="gp-need-pic">
-          {/* おつかいの板と同じ乗り物の絵（同じ冒険を板ごとに違う絵で出さない）。小・中・大の丸は残す */}
-          <RideArt tier={n.tier ?? "s"} w={44} />
-          {n.tier && <i className="gp-tier">{TIER_MARK[n.tier]}</i>}
-        </span>
-        <div className="gp-need-main">
-          <b className="gp-need-name">{name}</b>
-          {count("回")}
-          <Bar have={now} need={goal} />
-        </div>
-        {done && <Done />}
-      </li>
-    );
-  }
-
-  if (n.kind === "crop") {
-    return (
-      <li className={done ? "gp-need is-done" : "gp-need"}>
-        {n.crop ? <Pic src={cropArt(n.crop)} size={40} /> : <span className="gp-need-pic" />}
-        <div className="gp-need-main">
-          <b className="gp-need-name">{n.crop ? materialName(n.crop) : "畑の作物"}</b>
-          {count("こ")}
-          <Bar have={now} need={goal} />
-        </div>
-        {done && <Done />}
-      </li>
-    );
-  }
-
-  /* 料理（どの料理でもよい中身は、名前を「料理」に） */
-  const slug = n.slug;
-  const have = slug ? (p.me?.bag[dishKey(slug)] ?? 0) : 0;
-  const learned = !!slug && !!p.me?.recipes.includes(slug);
-  const src = slug ? sourceOf(p, slug, learned) : { word: "かまどで作れます", spot: "kitchen" };
-  /* 持っていなければ、手に入れる場所へ連れていく */
-  const lead = !!p.me && !done && have <= 0 && !!p.guideTo;
-  return (
-    <li className={done ? "gp-need is-done" : "gp-need"}>
-      {slug ? <Pic src={dishImg(slug)} size={40} /> : <span className="gp-need-pic" />}
-      <div className="gp-need-main">
-        <b className="gp-need-name">{slug ? dishName(slug) : "料理"}</b>
-        {count("皿")}
-        <Bar have={now} need={goal} />
-        {!!p.me && !done && <span className="gp-need-sub">{have > 0 ? haveWord(have, true) : src.word}</span>}
-      </div>
-      {done ? (
-        <Done />
-      ) : (
-        lead && (
-          <Go tone="sub" small onClick={() => p.guideTo!(src.spot)}>
-            つれていって
-          </Go>
-        )
-      )}
-    </li>
-  );
-}
-
-/** そろった印（押せないので厚みを付けない） */
-function Done() {
-  return (
-    <span className="gp-done" aria-label="そろった">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden>
-        <path d="M5 12.5 10 17.5 19.5 7" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    </span>
-  );
 }
 
 /** 建物の状態（図鑑の札） */
@@ -245,12 +107,9 @@ function Meter({ pct, ready }: { pct: number; ready: boolean }) {
   );
 }
 
-/** 建設クエスト（工事中の建物を押したところ）。条件ごとの進みと、料理の「とどける」 */
+/** 共同クエスト（工事中の建物を押したところ）。難度の★と、中身ごとの進み（島のみんなの数） */
 function PlanQuest({ p, pl }: { p: Quest; pl: Plot }) {
-  const base = progressOf2(pl, p.island);
-  const rows = base.rows;
-  const have = rows.reduce((a, r) => a + r.now, 0);
-  const pct = base.need ? Math.floor((have / base.need) * 100) : 100;
+  const { pct } = progressOf2(pl, p.island);
   return (
     <div className="gp-bp-detail" data-plot={pl.id}>
       <div className="gp-quest-top">
@@ -258,23 +117,14 @@ function PlanQuest({ p, pl }: { p: Quest; pl: Plot }) {
         <div className="gp-quest-head">
           <span className="gp-badge is-plan">工事中</span>
           <b className="gp-quest-name">{pl.name}</b>
+          <Stars n={pl.stars} />
           <Meter pct={pct} ready={!!p.island} />
         </div>
       </div>
-      <h3 className="gp-h3">建設クエスト</h3>
+      <h3 className="gp-h3">共同クエスト</h3>
       {/* 数が自分の数か島ぜんぶの数かを言う（レビュー r5 words） */}
       <p className="g-note">島のみんなで集めています</p>
-      <ul className="gp-needs">
-        {pl.needs.map((n, i) => (
-          <NeedRow
-            key={`${n.kind}-${i}`}
-            p={p}
-            n={n}
-            now={rows[i]?.now ?? 0}
-            goal={rows[i]?.goal ?? n.count}
-          />
-        ))}
-      </ul>
+      <NeedList x={pl} island={p.island} />
     </div>
   );
 }
@@ -288,6 +138,7 @@ function YetNote({ pl }: { pl: Plot }) {
         <div className="gp-quest-head">
           <span className="gp-badge is-yet">工事まえ</span>
           <b className="gp-quest-name">{pl.name}</b>
+          <Stars n={pl.stars} />
         </div>
       </div>
       {/* いつ始まるかは約束しない（置く速さは島の人数と待ちで変わる。決定 5-4・§33.2。レビュー r5 words） */}
@@ -403,8 +254,12 @@ export default function QuestSheet({ p, focus }: { p: Quest; focus?: string }) {
     if (!island || !island.base) return "plan";
     return island.base[pl.id] ? "plan" : "yet";
   };
-  /* 並びは島に置かれる順（見た日の順。`plotOrder`）。図鑑の番号の順と同じ */
-  const order = plotOrder();
+  /* 並びは、建った時刻の新しい順に先頭、まだのものはそのあとに島に置かれる順（見た日の順。`plotOrder`。G-141） */
+  const seen = plotOrder();
+  const order = [
+    ...seen.filter((pl) => stageOf(pl) === "built").sort((a, b) => (island?.open[b.id] ?? 0) - (island?.open[a.id] ?? 0)),
+    ...seen.filter((pl) => stageOf(pl) !== "built"),
+  ];
   const built = order.filter((pl) => stageOf(pl) === "built").length;
   const cur = sel ? PLOTS.find((x) => x.id === sel) : undefined;
 
@@ -443,7 +298,6 @@ export default function QuestSheet({ p, focus }: { p: Quest; focus?: string }) {
 
   return (
     <Panel title={NAMES.quest} help={HELP.quest} onClose={p.close} wide className="gp-quests">
-      <StoveStrip island={island} />
       <p className="g-sub g-book-count gp-bp-count">
         完成した建物 {built} / {order.length}
       </p>
@@ -469,7 +323,7 @@ export default function QuestSheet({ p, focus }: { p: Quest; focus?: string }) {
 
 /**
  * **建った建物のパネル。** 島の上の建物を押すと、そこまで歩いて開く（G-37）。
- * 建設クエストの「思い出」と同じもの（見た日と1行・この日の配信を見る・記事を読む）
+ * 建築観察の「思い出」と同じもの（見た日と1行・この日の配信を見る・記事を読む）
  */
 export function LandmarkSheet({ id, close, leave }: { id: string; close: () => void; leave: (href: string) => void }) {
   const pl = PLOTS.find((x) => x.id === id);

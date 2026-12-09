@@ -4,8 +4,8 @@
  * **レシピ屋。** 配信で作った料理のレシピを、コインで買う。値段は `recipePrice`（口も同じ式で決める。素材の価値で決まる）。
  *
  * 並びは**レシピ屋の並び**（`recipeOrder`。安い順）。買えるのは、クッキングのレベルの上限より安いか同じレシピだけ
- * （`recipeLevel`。G-113・決定の記録 0068。レシピごとの★の関所は無くなった）。まだ並ばないレシピも隠さない
- * （次に何を目指すかが見える）: 鍵の絵と「クッキング Lv.N で並びます」の1行。
+ * （`recipeLevel`。G-113・決定の記録 0068）。**上限の届かないレシピも棚に並べ、「クッキング Lv.N で買えます」と出す
+ * （値段は出す）**。次に何を目指すかが見える（高い料理ほど、レベルが上がってから並ぶ）。
  */
 
 import { useEffect } from "react";
@@ -17,8 +17,8 @@ import { HELP, NAMES, dishImg, dishLocal, dishName } from "./words";
 import Phrase from "@/components/ui/Phrase";
 import { dishParts } from "./dishBreaks";
 
-/** 鍵の絵（まだ並ばないレシピ）。押せないので厚みを付けない */
-function Lock() {
+/** 鍵の絵（レベルが届かない品。レシピ屋・種の小屋・ペット屋で同じ）。押せないので厚みを付けない */
+export function Lock() {
   return (
     <span className="gp-lock" aria-hidden>
       <svg viewBox="0 0 24 24" width="20" height="20">
@@ -35,18 +35,13 @@ export default function ShopSheet({ p }: { p: Play }) {
   const { seen } = p;
   useEffect(() => seen("shop"), [seen]);
   const starters = new Set(GAME_RECIPES.filter((r) => r.starter).map((r) => r.slug));
-  /* 口と同じ見方: クッキングのレベルが届いたレシピだけが並ぶ（G-113） */
-  const cook = hobbyLevel("cook", p.me.xp.cook ?? 0);
+  /* 口と同じ見方: クッキングのレベルが届いたレシピだけが買える（G-113）。届かないレシピも値段つきで並べる */
+  const cook = hobbyLevel("cook", p.me.xp?.cook ?? 0);
   const list = recipeOrder()
     .filter((slug) => !starters.has(slug))
     .map((slug) => ({ slug, price: recipePrice(slug), open: cook >= recipeLevel(slug), level: recipeLevel(slug) }));
-  /* 開いた最初の画面を鍵の壁にしない（r3）。いま買える・おぼえたレシピと、次に並ぶ1つだけを出し、
-     残りの鍵の行は「あと◯品」の1行に畳む（あつ森のタヌキ商店は、いま買えるものだけを並べる） */
-  const nextLocked = list.findIndex((x) => !x.open && !p.me.recipes.includes(x.slug));
-  const shown = list.filter((x, i) => x.open || p.me.recipes.includes(x.slug) || i === nextLocked);
-  const later = list.length - shown.length;
   /* 並んでいるのに、手元のコインで買えるものが1つも無い（はじめの約50コインでは最安にも届かない）。ため方を1行で言う */
-  const forSale = shown.filter((x) => x.open && !p.me.recipes.includes(x.slug));
+  const forSale = list.filter((x) => x.open && !p.me.recipes.includes(x.slug));
   const broke = forSale.length > 0 && forSale.every((x) => x.price > p.me.coins);
   return (
     <Panel title={NAMES.recipe} help={HELP.recipe} onClose={p.close}>
@@ -59,7 +54,7 @@ export default function ShopSheet({ p }: { p: Play }) {
       </div>
       {broke && <p className="g-note">おつかいや売店で、コインがたまります。</p>}
       <ul className="g-list">
-        {shown.map(({ slug, price, open, level }) => {
+        {list.map(({ slug, price, open, level }) => {
           const have = p.me.recipes.includes(slug);
           if (!have && !open) {
             return (
@@ -72,9 +67,12 @@ export default function ShopSheet({ p }: { p: Play }) {
                   <b className="g-name"><Phrase parts={dishParts(slug, dishName(slug))} /></b>
                   {dishLocal(slug) && <span className="g-local">{dishLocal(slug)}</span>}
                   <span className="gp-gate">
-                    <span>クッキング Lv.{level} で並びます</span>
+                    <span>クッキング Lv.{level} で買えます</span>
                   </span>
                 </div>
+                <span className="gp-price">
+                  <Coin n={price} size={14} />
+                </span>
               </li>
             );
           }
@@ -110,7 +108,6 @@ export default function ShopSheet({ p }: { p: Play }) {
           );
         })}
       </ul>
-      {later > 0 && <p className="g-note gp-later">ほかに{later}品、あとで並びます</p>}
     </Panel>
   );
 }

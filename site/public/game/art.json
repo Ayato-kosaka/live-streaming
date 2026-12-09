@@ -1209,7 +1209,7 @@
  },
  "pet-kuro": {
   "src": "/game/pet/kuro.webp",
-  "w": 149,
+  "w": 121,
   "h": 160,
   "anchor": [
    0.5,

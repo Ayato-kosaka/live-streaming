@@ -3,8 +3,8 @@
 
    押せるものの合図は厚み1種類（`docs/island-design.md` 3-3）。
    - 「あやと島へ」は1枚の板なので厚みを付ける
-   - 料理と建物の並びは全部押せる並びなので、1枚ずつに厚みを付けない（同 3-3 の例外）
-   - 絵の窓・手順は押せないので、完全に平ら */
+   - 目次は文中のリンクなので厚みを付けない
+   - 絵の窓・画面の写しは押せないので、完全に平ら（落ち影だけ） */
 
 /* 絵の窓の地は島の季節（冬のバルカン）の雪の地面にそろえる。夏の芝の黄緑だと、島と案内の面で季節が食い違う（r3） */
 .pl { --pl-grass-hi: #ffffff; --pl-grass: #eef4f6; --pl-grass-lo: #dde8ec; }
@@ -15,8 +15,7 @@
 
 /* 絵の窓。島の芝の上の一角。押せないので平ら（落ち影だけ） */
 .pl-hero-art,
-.pl-scene-art,
-.pl-market-art {
+.pl-art {
   position: relative;
   overflow: hidden;
   background:
@@ -100,267 +99,68 @@
   color: var(--zk-ink-2);
 }
 
-/* なにをする。4枚の絵と2行。押せないので平ら */
-.pl-scenes {
+/* 目次。11章を2列（広い画面は3列）に。文中のリンクなので厚みは付けない */
+.pl-toc {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-4) var(--sp-3);
+  gap: 6px var(--sp-3);
   margin: 0;
-  padding: 0;
-  list-style: none;
-}
-@media (min-width: 720px) { .pl-scenes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.pl-scene { display: grid; gap: 2px; align-content: start; }
-.pl-scene-art {
-  aspect-ratio: 5 / 4;
-  margin-bottom: var(--sp-2);
-  border-radius: var(--r-1);
-}
-.pl-scene b {
-  font-size: 14.5px;
-  font-weight: 900;
-  letter-spacing: var(--ls-body);
-  line-height: 1.5;
-}
-.pl-scene span {
-  font-size: var(--fs-note);
-  font-weight: 700;
-  line-height: 1.6;
-  color: var(--zk-ink-2);
-}
-
-/* 料理。全部押せる並び（料理の面へ）。1枚ずつは平らで、ふちの細い罫だけ */
-.pl-dishes {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--sp-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-@media (min-width: 560px) { .pl-dishes { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (min-width: 720px) { .pl-dishes { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-.pl-dish {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 2px;
-  height: 100%;
-  min-height: 48px;
-  padding: var(--sp-2) var(--sp-1) var(--sp-2);
-  border: 1px solid var(--zk-rule-soft);
-  border-radius: var(--r-1);
-  background: color-mix(in srgb, var(--paper) 72%, transparent);
-  color: var(--ink);
-  text-align: center;
-  text-decoration: none;
-}
-.pl-dish img {
-  width: min(100%, 104px);
-  height: auto;
-  margin-bottom: 2px;
-}
-.pl-dish b {
-  font-size: 12px;
-  font-weight: 900;
-  line-height: 1.45;
-  letter-spacing: 0.02em;
-  /* 折る切れ目は語のあいだ（page.tsx の DISH_BREAKS）。塊が枠より長いときだけ中で折る。小さい「ッ」「ャ」を行頭に置かない */
-  max-width: 100%;
-  line-break: strict;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-}
-.pl-dish-from {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--fs-min);
-  font-weight: 700;
-  line-height: 1.5;
-  color: var(--zk-ink-2);
-}
-/* はじめから持っている1品の札。押せないので平ら */
-.pl-chip {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  padding: 1px 7px;
-  border-radius: var(--r-pill);
-  background: var(--zk-chip-soft);
-  color: var(--chip-ink);
-  font-size: 10.5px;
-  font-style: normal;
-  font-weight: 900;
-  line-height: 1.6;
-}
-
-/* 建物。建つ前の影絵と名前だけ（押せない）。平らで、ふちの罫だけ */
-.pl-plots {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-@media (min-width: 720px) { .pl-plots { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.pl-plot {
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 2px;
-  height: 100%;
-  padding: var(--sp-2) var(--sp-2) var(--sp-3);
-  border: 1px solid var(--zk-rule-soft);
-  border-radius: var(--r-1);
-  background: color-mix(in srgb, var(--paper) 72%, transparent);
-  color: var(--ink);
-  text-align: center;
-  text-decoration: none;
-}
-.pl-plot-art {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  margin-bottom: var(--sp-1);
-}
-.pl-plot-art img {
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-}
-/*
- * 建つ前の建物は、色を落とした下絵（形と飾りは読める）。黒い影絵の 21 枚は、読み込みに失敗した画像の跡に
- * 見えた（レビュー r6 design。料理図鑑の「灰の楕円の壁」と同じ理由）。紙の色に寄せて、まだ建っていないと分かる薄さに
- */
-.pl-plot.is-before .pl-plot-art img { filter: grayscale(0.85) sepia(0.35) brightness(1.06) contrast(0.88); opacity: 0.72; }
-.pl-plots-more {
-  margin: var(--sp-3) 0 0;
-  font-size: var(--fs-note);
-  font-weight: 800;
-  line-height: 1.6;
-  text-align: center;
-  color: var(--ink-2);
-}
-.pl-plot b {
-  font-size: 14px;
-  font-weight: 900;
-  line-height: 1.5;
-  letter-spacing: var(--ls-body);
-  /* 文節で折り、行頭に「ー」を置かない（「クリスマスマ｜ーケット」。レビュー r5 words） */
-  word-break: auto-phrase;
-  line-break: strict;
-}
-.pl-plot-seen {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  margin-top: 2px;
-  font-size: var(--fs-note);
-  font-weight: 800;
-  line-height: 1.5;
-  color: var(--accent-2);
-  font-variant-numeric: tabular-nums;
-}
-
-/* かまどの前と後。押せないので平ら */
-.pl-stoves {
-  display: grid;
-  grid-template-columns: auto auto auto;
-  justify-content: center;
-  align-items: end;
-  gap: var(--sp-2) var(--sp-3);
-  margin-top: var(--sp-4);
-  padding-top: var(--sp-4);
-  border-top: 1px dashed var(--zk-rule-soft);
-}
-.pl-stove img { display: block; width: clamp(76px, 22vw, 104px); height: auto; }
-.pl-stoves-arrow { align-self: center; color: var(--ink-3); }
-.pl-stoves p {
-  grid-column: 1 / -1;
-  margin: 0;
+  padding: 0 0 0 1.6em;
   font-size: var(--fs-body);
-  font-weight: 700;
-  line-height: 1.8;
-  text-align: center;
-  color: var(--zk-ink-2);
+  font-weight: 800;
+  line-height: 1.6;
+}
+.pl-toc a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--frame); text-underline-offset: 3px; }
+@media (min-width: 720px) { .pl-toc { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* 章。番号の丸（押せないので平ら）・字・絵。広い画面では字と絵を横に */
+.pl-ch { scroll-margin-top: 72px; }
+.pl-ch-n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--frame);
+  color: #fff;
+  font-size: 0.9em;
+  font-weight: 900;
+  vertical-align: 1px;
+}
+.pl-ch-body { display: grid; gap: var(--sp-3); }
+.pl-ch-text .pl-p:last-child { margin-bottom: 0; }
+@media (min-width: 720px) {
+  .pl-ch-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; column-gap: var(--sp-5); }
 }
 
-/* 市場 */
-.pl-market { display: grid; gap: var(--sp-2); }
-.pl-market-art {
+/* 描いた絵の窓（雪の地面）。押せないので平ら */
+.pl-art {
   width: min(100%, 520px);
   aspect-ratio: 16 / 10;
-  margin: 0 auto var(--sp-1);
+  margin: 0 auto;
   border-radius: var(--r-1);
 }
-.pl-market p {
-  margin: 0;
-  max-width: var(--read-col);
-  font-size: var(--fs-body);
-  font-weight: 700;
-  line-height: 1.8;
-  color: var(--zk-ink-2);
-}
 
-/* はじめかた。番号は平らな丸（押せない） */
-.pl-steps {
-  display: grid;
-  min-width: 0;
-  gap: var(--sp-2);
-  margin: 0 0 var(--sp-3);
-  padding: 0;
-  list-style: none;
-  counter-reset: plstep;
+/* 画面の写し。スマホの枠に入れて、落ち影だけ（押せない） */
+.pl-shots { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
+.pl-shots.is-art { flex-direction: column; align-items: center; }
+.pl-shot {
+  margin: 0 auto;
+  width: min(62vw, 240px);
+  padding: 6px;
+  border-radius: 26px;
+  background: #3b2a12;
+  box-shadow: var(--shadow-1);
 }
-.pl-steps li {
-  counter-increment: plstep;
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  min-height: 40px;
-  font-size: var(--fs-body);
-  font-weight: 800;
-  line-height: 1.7;
-}
-.pl-steps li::before {
-  content: counter(plstep);
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--zk-chip-soft);
-  color: var(--chip-ink);
-  font-size: 14px;
-  font-weight: 900;
-}
-.pl-steps li > span { flex: 0 1 auto; min-width: 0; }
-/* 手順の下の小さい1行。塊が短いので、枠が狭くても絵を外へ押し出さない */
-.pl-steps-sub {
-  display: block;
-  font-size: var(--fs-min);
-  font-weight: 700;
-  line-height: 1.6;
-  color: var(--zk-ink-2);
-}
-.pl-steps-art { flex: none; width: 56px; height: auto; }
-.pl-wait { margin-bottom: var(--sp-4); }
+.pl-shots .pl-shot { margin: 0; width: min(42vw, 220px); }
+.pl-shots.is-art .pl-shot { width: min(62vw, 240px); }
+.pl-shot img { display: block; width: 100%; height: auto; border-radius: 20px; }
+
+/* 最後の一言と、もう1つの入口 */
+.pl-end { display: grid; gap: var(--sp-2); }
 
 .pl-tiles { margin-top: var(--sp-2); }
-
-/* 「ほかにも、こんなことが」。名前と1文の並び（押せないので平ら） */
-.pl-more { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
-.pl-more li { display: grid; gap: 2px; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--zk-rule-soft); border-radius: var(--r-1); background: color-mix(in srgb, var(--paper) 72%, transparent); }
-.pl-more b { font-size: 14px; font-weight: 900; line-height: 1.5; }
-.pl-more span { font-size: var(--fs-note); line-height: 1.6; color: var(--zk-ink-2); word-break: auto-phrase; }
-@media (min-width: 720px) { .pl-more { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* 見出しは蛍光ペンの黄緑の帯をやめ、島の板と同じクリームの札にする（黄緑は島に無い色。r4）。
    押せないので厚みは付けない（3-3）。島のくらしの面だけ（ほかの面の `.zk-h` はそのまま） */

@@ -390,8 +390,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const wardrobe = def.wardrobe ?? null;
   const cp = def.centerpiece;
   /** 遊び場の立つ所。着せ替えの家は、島の定義の欄（包み A）が遊び場の表に入るまで、家の立つ所から作る */
-  const spotOf = (id: string): { id: string; x: number; y: number; kind: string } | null =>
-    spotById(id) ?? (id === "wardrobe" && wardrobe ? { id, x: wardrobe.stand[0], y: wardrobe.stand[1], kind: "town" } : null);
+  /**
+   * 第2版の新しい施設（種の小屋・動物病院・鶏小屋。G-136）のうち、絵が届いて島に描いたものの立つ所。
+   * 島の定義の遊び場の表（`layout.ts` の `spots`）に入るまで、ここで家の立つ所から作る（着せ替えの家と同じ）
+   */
+  const drawnFacilities = newFacilities(def).filter(([, h]) => hasGameArt(h.art));
+  const spotOf = (id: string): { id: string; x: number; y: number; kind: string } | null => {
+    const s = spotById(id) ?? (id === "wardrobe" && wardrobe ? { id, x: wardrobe.stand[0], y: wardrobe.stand[1], kind: "town" } : null);
+    if (s) return s;
+    const f = drawnFacilities.find(([k]) => k === id);
+    return f ? { id, x: f[1].stand[0], y: f[1].stand[1], kind: "town" } : null;
+  };
 
   const vw = () => (poster ? Math.round(poster.w * poster.res) : host.clientWidth || window.innerWidth);
   const vh = () => (poster ? Math.round(poster.h * poster.res) : host.clientHeight || window.innerHeight);
@@ -3414,6 +3423,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       if (q < ratio) {
         ratio = q;
         spot = "wardrobe";
+      }
+    }
+    for (const [id, h] of drawnFacilities) {
+      const q = Math.hypot(me.x - h.stand[0], (me.y - h.stand[1]) * 1.4) / REACH;
+      if (q < ratio) {
+        ratio = q;
+        spot = id;
       }
     }
     return { spot, ratio };
