@@ -71,6 +71,15 @@
    0.976
   ]
  },
+ "canyon-boathouse:built": {
+  "src": "/game/plot/canyon-boathouse-built.webp",
+  "w": 1124,
+  "h": 739,
+  "anchor": [
+   0.487,
+   0.972
+  ]
+ },
  "cheese-olive-focaccia": {
   "src": "/game/dish/cheese-olive-focaccia.webp",
   "w": 512,
@@ -134,6 +143,15 @@
    0.975
   ]
  },
+ "city-arch:built": {
+  "src": "/game/plot/city-arch-built.webp",
+  "w": 863,
+  "h": 890,
+  "anchor": [
+   0.498,
+   0.975
+  ]
+ },
  "coin": {
   "src": "/game/ui/coin.webp",
   "w": 487,
@@ -191,6 +209,114 @@
    0.976
   ]
  },
+ "crop-beans": {
+  "src": "/game/material/crop-beans.webp",
+  "w": 320,
+  "h": 257,
+  "anchor": [
+   0.694,
+   0.973
+  ]
+ },
+ "crop-cabbage": {
+  "src": "/game/material/crop-cabbage.webp",
+  "w": 320,
+  "h": 284,
+  "anchor": [
+   0.481,
+   0.975
+  ]
+ },
+ "crop-carrot": {
+  "src": "/game/material/crop-carrot.webp",
+  "w": 320,
+  "h": 372,
+  "anchor": [
+   0.267,
+   0.976
+  ]
+ },
+ "crop-garlic": {
+  "src": "/game/material/crop-garlic.webp",
+  "w": 320,
+  "h": 281,
+  "anchor": [
+   0.533,
+   0.975
+  ]
+ },
+ "crop-leek": {
+  "src": "/game/material/crop-leek.webp",
+  "w": 320,
+  "h": 371,
+  "anchor": [
+   0.355,
+   0.978
+  ]
+ },
+ "crop-mushroom": {
+  "src": "/game/material/crop-mushroom.webp",
+  "w": 320,
+  "h": 287,
+  "anchor": [
+   0.591,
+   0.976
+  ]
+ },
+ "crop-onion": {
+  "src": "/game/material/crop-onion.webp",
+  "w": 320,
+  "h": 288,
+  "anchor": [
+   0.697,
+   0.976
+  ]
+ },
+ "crop-paprika": {
+  "src": "/game/material/crop-paprika.webp",
+  "w": 320,
+  "h": 289,
+  "anchor": [
+   0.306,
+   0.976
+  ]
+ },
+ "crop-potato": {
+  "src": "/game/material/crop-potato.webp",
+  "w": 320,
+  "h": 268,
+  "anchor": [
+   0.509,
+   0.974
+  ]
+ },
+ "crop-tomato": {
+  "src": "/game/material/crop-tomato.webp",
+  "w": 320,
+  "h": 267,
+  "anchor": [
+   0.441,
+   0.974
+  ]
+ },
+ "crop-wheat": {
+  "src": "/game/material/crop-wheat.webp",
+  "w": 320,
+  "h": 398,
+  "anchor": [
+   0.484,
+   0.977
+  ]
+ },
+ "discount-store": {
+  "src": "/game/facility/discount-store.webp",
+  "w": 1212,
+  "h": 639,
+  "anchor": [
+   0.497,
+   0.959
+  ]
+ },
  "errand-bird": {
   "src": "/game/ui/errand-bird-fly.webp",
   "w": 388,
@@ -218,6 +344,24 @@
    0.98
   ]
  },
+ "errand-coach": {
+  "src": "/game/facility/errand-coach.webp",
+  "w": 1559,
+  "h": 626,
+  "anchor": [
+   0.459,
+   0.965
+  ]
+ },
+ "errand-minibus": {
+  "src": "/game/facility/errand-minibus.webp",
+  "w": 707,
+  "h": 498,
+  "anchor": [
+   0.484,
+   0.974
+  ]
+ },
  "errand-post": {
   "src": "/game/facility/errand-post.webp",
   "w": 529,
@@ -225,6 +369,42 @@
   "anchor": [
    0.494,
    0.979
+  ]
+ },
+ "errand-tram": {
+  "src": "/game/facility/errand-tram.webp",
+  "w": 866,
+  "h": 588,
+  "anchor": [
+   0.478,
+   0.971
+  ]
+ },
+ "farm-plot-empty": {
+  "src": "/game/prop/farm-plot-empty.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
+ "farm-plot-ripe": {
+  "src": "/game/prop/farm-plot-ripe.webp",
+  "w": 725,
+  "h": 530,
+  "anchor": [
+   0.486,
+   0.964
+  ]
+ },
+ "farm-plot-sprout": {
+  "src": "/game/prop/farm-plot-sprout.webp",
+  "w": 716,
+  "h": 518,
+  "anchor": [
+   0.475,
+   0.954
   ]
  },
  "ferris-wheel:before": {
@@ -296,11 +476,11 @@
  },
  "hill-fortress:built": {
   "src": "/game/plot/hill-fortress-built.webp",
-  "w": 1024,
-  "h": 962,
+  "w": 1351,
+  "h": 848,
   "anchor": [
-   0.476,
-   0.961
+   0.485,
+   0.969
   ],
   "state": "built"
  },
@@ -321,6 +501,15 @@
   "anchor": [
    0.498,
    0.985
+  ]
+ },
+ "honey-fair:built": {
+  "src": "/game/plot/honey-fair-built.webp",
+  "w": 1256,
+  "h": 641,
+  "anchor": [
+   0.482,
+   0.964
   ]
  },
  "hottarakashi-bread": {
@@ -527,6 +716,42 @@
   ],
   "state": "plan"
  },
+ "npc-fred": {
+  "src": "/game/npc/npc-fred.webp",
+  "w": 177,
+  "h": 362,
+  "anchor": [
+   0.404,
+   0.967
+  ]
+ },
+ "npc-fred-side": {
+  "src": "/game/npc/npc-fred-side.webp",
+  "w": 187,
+  "h": 365,
+  "anchor": [
+   0.532,
+   0.959
+  ]
+ },
+ "npc-nextlevel": {
+  "src": "/game/npc/npc-nextlevel.webp",
+  "w": 180,
+  "h": 370,
+  "anchor": [
+   0.494,
+   0.949
+  ]
+ },
+ "npc-nextlevel-side": {
+  "src": "/game/npc/npc-nextlevel-side.webp",
+  "w": 201,
+  "h": 367,
+  "anchor": [
+   0.483,
+   0.954
+  ]
+ },
  "olive": {
   "src": "/game/material/olive.webp",
   "w": 380,
@@ -664,13 +889,12 @@
  },
  "pet-shop": {
   "src": "/game/facility/pet-shop.webp",
-  "w": 674,
-  "h": 666,
+  "w": 623,
+  "h": 630,
   "anchor": [
-   0.507,
-   0.979
-  ],
-  "provisional": true
+   0.524,
+   0.973
+  ]
  },
  "plot-scaffold": {
   "src": "/game/plot/scaffold.webp",
@@ -679,6 +903,15 @@
   "anchor": [
    0.479,
    0.982
+  ]
+ },
+ "queue-diner:built": {
+  "src": "/game/plot/queue-diner-built.webp",
+  "w": 912,
+  "h": 632,
+  "anchor": [
+   0.464,
+   0.973
   ]
  },
  "raisin-walnut-bread": {
@@ -691,34 +924,31 @@
   ]
  },
  "rare-dragon-shaver": {
-  "src": "/game/rare/dragon-shaver.webp",
-  "w": 79,
-  "h": 128,
+  "src": "/game/item/rare-dragon-shaver.webp",
+  "w": 360,
+  "h": 957,
   "anchor": [
-   0.5,
-   0.5
-  ],
-  "provisional": true
+   0.464,
+   0.98
+  ]
  },
  "rare-gear": {
-  "src": "/game/rare/gear.webp",
-  "w": 129,
-  "h": 128,
+  "src": "/game/item/rare-gear.webp",
+  "w": 360,
+  "h": 581,
   "anchor": [
-   0.5,
-   0.5
-  ],
-  "provisional": true
+   0.501,
+   0.978
+  ]
  },
  "rare-strawberry-yogurt": {
-  "src": "/game/rare/strawberry-yogurt.webp",
-  "w": 104,
-  "h": 128,
+  "src": "/game/item/rare-strawberry-yogurt.webp",
+  "w": 360,
+  "h": 544,
   "anchor": [
-   0.5,
-   0.5
-  ],
-  "provisional": true
+   0.518,
+   0.978
+  ]
  },
  "recipe-shop": {
   "src": "/game/facility/recipe-shop.webp",
@@ -765,6 +995,15 @@
    0.993
   ]
  },
+ "river-galleon:built": {
+  "src": "/game/plot/river-galleon-built.webp",
+  "w": 1344,
+  "h": 796,
+  "anchor": [
+   0.496,
+   0.97
+  ]
+ },
  "spice": {
   "src": "/game/material/spice.webp",
   "w": 338,
@@ -772,6 +1011,15 @@
   "anchor": [
    0.5,
    0.982
+  ]
+ },
+ "spice-market:built": {
+  "src": "/game/plot/spice-market-built.webp",
+  "w": 1618,
+  "h": 749,
+  "anchor": [
+   0.498,
+   0.967
   ]
  },
  "statue-bridge:before": {
@@ -1009,6 +1257,15 @@
   "anchor": [
    0.496,
    0.977
+  ]
+ },
+ "terrace-cafe:built": {
+  "src": "/game/plot/terrace-cafe-built.webp",
+  "w": 1000,
+  "h": 686,
+  "anchor": [
+   0.425,
+   0.971
   ]
  },
  "tomato": {

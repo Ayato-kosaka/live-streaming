@@ -69,6 +69,7 @@ CAP = 8                      # 1つの会話に描かせる枚数の上限（目
 NAVY, GREEN = (0x28, 0x28, 0x40), (0x66, 0xCC, 0x66)
 PAD = 24                     # tidy.py の余白
 SOLID = 200                  # 影を除いた物とみなす alpha（目録 1-4）
+FLAT_BAKES = ("dish", "item")  # 影を消して横 bakeWidth px にそろえる焼き（料理・持ち物の札）。島の縮尺 h ÷ k に乗せない
 NOISE_A = 8                  # ChatGPT が透過で返すとき、地に alpha 1〜4 のざらつきが乗る。これ以下は地とみなす
 SHADOW_RGB = (0x4A, 0x55, 0x78)   # 接地影の色（目録 1-1 の Output: 青灰 #4A5578・45%）
 SHADOW_A = 115                     # 45% の alpha。焼く段で影の濃い側（95% 点）をここにそろえる
@@ -740,8 +741,9 @@ def bake(spec, cat, root, work, only=None, concept_out: Path | None = None) -> i
         else:
             arr[..., 3][arr[..., 3] <= NOISE_A] = 0   # 透過で来た絵の地のざらつき（見えない）を消す
         arr, dropped = tidy_rgba(arr)
-        if a.get("bakeAs") == "dish":
-            # 料理は手に持たせ・板に並べるので床の影を付けない（391a284 の決め）。来た影は消して切り抜き直す
+        if a.get("bakeAs") in FLAT_BAKES:
+            # 料理は手に持たせ・板に並べるので床の影を付けない（391a284 の決め）。来た影は消して切り抜き直す。
+            # 持ち物の札（bakeAs item: レアアイテム・作物。2026-12-09）も同じ
             m = shadow_mask(arr)
             arr[..., 3][m] = 0
             arr, _ = tidy_rgba(arr)
@@ -755,8 +757,9 @@ def bake(spec, cat, root, work, only=None, concept_out: Path | None = None) -> i
         obj_h = b[3] - b[1] + 1
         need = need_px(a)
         scale = min(1.0, need / obj_h)
-        if a.get("bakeAs") == "dish":
-            # 料理は横 512px にそろえる（いまの13品・dish-128 の元の決め。板・図鑑で並べたときに大きさが揃う）
+        if a.get("bakeAs") in FLAT_BAKES:
+            # 料理は横 512px にそろえる（いまの13品・dish-128 の元の決め。板・図鑑で並べたときに大きさが揃う）。
+            # 持ち物の札は目録の bakeWidth（360・320）
             scale = min(1.0, a.get("bakeWidth", 512) / arr.shape[1])
         timg = Image.fromarray(arr, "RGBA")
         if scale < 1.0:
