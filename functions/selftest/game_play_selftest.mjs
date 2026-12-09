@@ -39,6 +39,8 @@
  *     足りなければ `no-material`、残りより多ければ残りの分だけ（続けて届けても、数え札を取引の中で読み直す）。
  *     置かれる前・届け終わった・建った予定地は `gone`（決定の記録 0054）
  * 21. 一度レシピ屋に並んだレシピは、あとで1つ前の料理が変わっても閉じない（くらしの控え `shelf`。0054）
+ * 22. 住人の注文に納める（`order`）: 皿が減り、お礼が入る。同じ番号の2度目は何もしない。納めた注文・料理の違う番号は `gone`、
+ *     皿が足りなければ `no-material`、1日 `ORDERS.perDay` 枚を超えると `limit`。板は朝4時で入れ替わる（決定の記録 0054・5-2）
  *
  * ## 対照
  *
@@ -536,12 +538,14 @@ const checks = [
         v.delivered = {[plot.id]: delivered};
         v.active = {...active, ...more};
       };
-      const same = (x, y) => eq(Object.entries(x ?? {}).sort(), Object.entries(y).sort());
+      /* 置いた時刻（`PLACED_KEY`。5-4）は条件の鍵ではないので、数の突き合わせから外す */
+      const same = (x, y) => eq(Object.entries(x ?? {}).filter(([k]) => k !== R.PLACED_KEY).sort(), Object.entries(y).sort());
       const had = {[`d:${dishes[0].slug}`]: 2, [`d:${dishes[1].slug}`]: 0, "e:s": HAD, "e:m": HAD, "e:l": HAD};
       E.poke(shard, fill({s: HAD, m: HAD, l: HAD}, {[dishes[0].slug]: 2}));
       const t1 = E.clock.t;
       const a = await E.call("GET", "/game/island");
       if (!same(a.body.base?.[plot.id], had)) return `置かれたときの数を鍵ごとに控えない ${why(a)}`;
+      if (typeof a.body.base?.[plot.id]?.[R.PLACED_KEY] !== "number") return `置いた時刻を控えない ${why(a)}`;
       if (a.body.people?.[plot.id] !== 3) return `置かれたときの人数（直近7日の3人）を控えない ${why(a)}`;
       if (a.body.open[plot.id] !== undefined) return `置いた日に建った ${why(a)}`;
       if (JSON.stringify(a.body).includes("u1")) return `遊んだ人の uid が答えに出た ${why(a)}`;
@@ -691,6 +695,67 @@ const checks = [
     },
   },
   {
+    name: "22 住人の注文に納める: 皿が減りお礼が入る。同じ番号の2度目・納めた注文・皿が足りない・1日の枚数・料理の違う番号・朝の境目",
+    run: async (E) => {
+      await E.me("Bearer a");
+      /* レシピを5つ持たせてから板を読む（板は持っているレシピから選び、料理は重ねない）。読むのは断られた操作の答えから */
+      E.poke(E.pid(UID.a), (v) => {
+        v.recipes = R.recipeOrder().slice(0, 5);
+        v.bag = {};
+      });
+      const m0r = await E.act("Bearer a", {type: "order", i: 0, slug: R.recipeOrder()[0]});
+      const m0 = {body: m0r.body.me ?? {}};
+      const board = m0.body.orders;
+      if (!board || board.list.length !== R.ORDERS.board || board.left !== R.ORDERS.perDay) return `注文の板が無い ${why(m0)}`;
+      const o0 = board.list[0];
+      const i1 = board.list.findIndex((o) => o.slug !== o0.slug);
+      if (i1 < 0) return `レシピを5つ持っているのに、板の料理が全部重なった ${why(m0)}`;
+      const o1 = board.list[i1];
+      const coins0 = m0.body.coins;
+      E.poke(E.pid(UID.a), (v) => {
+        v.bag = {[`d:${o0.slug}`]: o0.n, [`d:${o1.slug}`]: 0};
+      });
+      /* 皿が足りなければ断り、何も書かない（L5: 画面は「お皿が足りない」と出す） */
+      const w0 = E.mark();
+      const r0 = await E.act("Bearer a", {type: "order", i: i1, slug: o1.slug});
+      if (r0.body.ok || r0.body.why !== "no-material" || E.wrote(w0)) return `皿が足りないのに納められた ${why(r0)}`;
+      /* 料理の違う番号（朝の境目のあとの古い板）は gone */
+      const r0b = await E.act("Bearer a", {type: "order", i: 0, slug: o1.slug});
+      if (r0b.body.ok || r0b.body.why !== "gone") return `料理の違う注文に納められた ${why(r0b)}`;
+      const body = {op: "op-ord-000001", type: "order", i: 0, slug: o0.slug};
+      const r1 = await E.call("POST", "/game/act", "Bearer a", body);
+      if (!r1.body.ok || r1.body.got?.filled !== o0.n || r1.body.got?.coins !== o0.coins) return `納められない ${why(r1)}`;
+      if (r1.body.me.coins !== coins0 + o0.coins || (r1.body.me.bag[`d:${o0.slug}`] ?? 0) !== 0) return `お礼か皿の数が合わない ${why(r1)}`;
+      if (!r1.body.me.orders.list[0].done || r1.body.me.orders.left !== R.ORDERS.perDay - 1) return `納めた印が付かない ${why(r1)}`;
+      /* 同じ番号の2度目は、前の結果を返して何も書かない */
+      const w1 = E.mark();
+      const r2 = await E.call("POST", "/game/act", "Bearer a", body);
+      if (!r2.body.ok || E.wrote(w1)) return `2度目に書いた ${why(r2)}`;
+      /* 同じ注文にもう一度は gone（皿を足しても） */
+      E.poke(E.pid(UID.a), (v) => {
+        v.bag = {...v.bag, [`d:${o0.slug}`]: 5, [`d:${o1.slug}`]: 5};
+      });
+      const r3 = await E.act("Bearer a", {type: "order", i: 0, slug: o0.slug});
+      if (r3.body.ok || r3.body.why !== "gone") return `同じ注文に2度納められた ${why(r3)}`;
+      /* 1日の枚数（ORDERS.perDay）を超えない */
+      if (R.ORDERS.perDay === 1) {
+        const r4 = await E.act("Bearer a", {type: "order", i: i1, slug: o1.slug});
+        if (r4.body.ok || r4.body.why !== "limit") return `1日の枚数を超えて納められた ${why(r4)}`;
+      }
+      /* 形の違う番号は 400 */
+      const r5 = await E.act("Bearer a", {type: "order", i: R.ORDERS.board, slug: o0.slug});
+      if (r5.status !== 400) return `板に無い番号を受け付けた ${why(r5)}`;
+      /* 朝4時（日本時間）の境目で、板が入れ替わり、また納められる */
+      E.clock.t += DAY;
+      /* 読むのは操作の答えから（`me` を読み直すと、はじめての人の配りものの対照が混ざる） */
+      const m2 = await E.act("Bearer a", {type: "order", i: 0, slug: o0.slug});
+      const b2 = m2.body.me?.orders;
+      const fresh = b2 && b2.list.filter((x) => x.done).length === (m2.body.ok ? 1 : 0) &&
+        b2.left === R.ORDERS.perDay - (m2.body.ok ? 1 : 0);
+      return fresh || `朝の境目で板が入れ替わらない ${why(m2)}`;
+    },
+  },
+  {
     name: "21 一度レシピ屋に並んだレシピは、あとで1つ前の料理が変わっても閉じない（くらしの控え shelf）",
     run: async (E) => {
       await E.me("Bearer a");
@@ -745,8 +810,8 @@ const breaks = {
     patches: {"game/reducer": [
       ["const hit = life.ops.find((o) => o.op === act.op);", "const hit = undefined;"],
     ]},
-    /* 20 も赤くなる: 届けるの2度目が、もう一度届ける */
-    red: [C(2), C(20)],
+    /* 20・22 も赤くなる: 届ける・納めるの2度目が、もう一度届ける・納める */
+    red: [C(2), C(20), C(22)],
   },
   notdone: {
     why: "おつかいの終わる時刻を見ない",
@@ -859,8 +924,18 @@ const breaks = {
   },
   locked: {
     why: "レシピ屋で、1つ前の料理の星を見ない",
-    patches: {"game/reducer": [["if (!(0, rules_gen_1.recipeUnlocked)(act.slug, next.cooked, next.shelf))\n                return no(\"locked\");", ""]]},
+    patches: {"game/reducer": [["if (!(0, rules_gen_1.recipeUnlocked)(act.slug, next.cooked, next.shelf, building(island))) {\n                return no(\"locked\");\n            }", ""]]},
     red: [C(13)],
+  },
+  orderlimit: {
+    why: "注文に納めるとき、1日の枚数を見ない",
+    patches: {"game/reducer": [["if (next.orders.done.length >= rules_gen_1.ORDERS.perDay)\n                return no(\"limit\");", ""]]},
+    red: [C(22)],
+  },
+  orderonce: {
+    why: "納めた注文に、もう一度納められる",
+    patches: {"game/reducer": [["if (next.orders.done.includes(act.i))\n                return no(\"gone\");", ""]]},
+    red: [C(22)],
   },
   errandcount: {
     why: "受け取ったおつかいを、島で数えない",
