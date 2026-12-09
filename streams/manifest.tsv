@@ -1,7 +1,7 @@
 video_id	start_jst	stem	caption	chars	chat_count	fetched_at	tries	note
 6x-2NvUNKrI	2026-12-08 22:01	2026/12/2026-12-08_2201_6x-2NvUNKrI	error	0	0	2026-12-09	1	どの口も通らなかった
 L0B8yAUmF04	2026-12-07 21:59	2026/12/2026-12-07_2159_L0B8yAUmF04	ok	25042	387	2026-12-08	1	ja-orig（自動・json3）・曲の区間 120行を伏せた
-j1xXGb6KfDc	2026-12-06 14:20	2026/12/2026-12-06_1420_j1xXGb6KfDc	ok	2028	148	2026-12-07	1	ja（自動・json3）
+j1xXGb6KfDc	2026-12-06 14:20	2026/12/2026-12-06_1420_j1xXGb6KfDc	ok	8145	148	2026-12-07	1	ja（whisper・ショートの取り込み。自動字幕が別の言葉からの訳だったので取り直した）
 1wQXy-RaWN4	2026-12-05 21:59	2026/12/2026-12-05_2159_1wQXy-RaWN4	ok	22213	269	2026-12-06	1	ja-orig（自動・json3）・曲の区間 165行を伏せた
 NecEObN9ZA0	2026-12-04 22:00	2026/12/2026-12-04_2200_NecEObN9ZA0	ok	26770	288	2026-12-05	1	ja-orig（自動・json3）
 PVvrm5ddR3M	2026-12-03 22:02	2026/12/2026-12-03_2202_PVvrm5ddR3M	ok	3218	346	2026-12-05	1	ja（自動・json3）・曲の区間 16行を伏せた
