@@ -802,15 +802,6 @@
   "k": 0.17,
   "state": "plan"
  },
- "mountain-cookie-stand:built": {
-  "src": "/game/plot/mountain-cookie-stand-built.webp",
-  "w": 858,
-  "h": 579,
-  "anchor": [
-   0.7,
-   0.974
-  ]
- },
  "npc-fred": {
   "src": "/game/npc/npc-fred.webp",
   "w": 177,
@@ -1681,15 +1672,6 @@
   "anchor": [
    0.461,
    0.982
-  ]
- },
- "yogurt-shop:built": {
-  "src": "/game/plot/yogurt-shop-built.webp",
-  "w": 739,
-  "h": 630,
-  "anchor": [
-   0.514,
-   0.975
   ]
  }
 }

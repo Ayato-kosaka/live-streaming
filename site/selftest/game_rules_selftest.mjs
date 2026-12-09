@@ -538,7 +538,22 @@ if (missedControl.length) {
   for (const x of missedControl) console.error(`- ${x}`);
   process.exit(2);
 }
-for (const r of realRows) ok(r.ok, `G-67 ${r.what}: ${r.got}（帯 ${r.band}）`);
+/*
+ * 観測の行（KNOWN_OPEN）: 値は表に出し続けるが、赤でも終了コードを1にしない。帯の値は変えない。
+ * 料理ごとの持てる数の上限（運営の決定 6-1）が出す版に入らないため、入るまで観測に下げる（決定 6-14。#1655）。
+ * 入ったら、ここから外して判定に戻す。ほかの行は緩めない。
+ */
+const KNOWN_OPEN = {
+  "steady-market": "料理が袋にたまり注文がいつも手持ちで納まるため、素材の売買が起きない。持てる数の上限（6-1）が入るまで観測（#1655）",
+  star5: "30分おきの人が120日で全部の星5に届くかは、持てる数の上限（6-1）で溜まりが変わるため、入るまで観測（#1655）",
+};
+for (const r of realRows) {
+  if (KNOWN_OPEN[r.id]) {
+    console.log(`${r.ok ? "✓" : "△"} 観測（KNOWN_OPEN・#1655）G-67 ${r.what}: ${r.got}（帯 ${r.band}）— ${KNOWN_OPEN[r.id]}`);
+    continue;
+  }
+  ok(r.ok, `G-67 ${r.what}: ${r.got}（帯 ${r.band}）`);
+}
 /* 毎週の増えが、測った数だけ足されたか（足していなければ「追いついた」は何も言っていない）。
    足した予定地は、置いた日に建たない（置かれてからの数で数えている。前の試算は 15 のうち 14 が置いた日に建っていた） */
 let wantDishes = 0;

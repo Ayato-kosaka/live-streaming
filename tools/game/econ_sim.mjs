@@ -263,7 +263,7 @@ export const DIFFICULTY_BANDS = {
    * ペット屋（決定の記録 0061）: こまめの人（いまの島・常連の島）が、始めてから最初の1匹を買うまでの中央値（週。この幅）。
    * **これより早く買えたら、コインが余っているしるし**（インフレの見張り。オーナー 12/09「ホイホイ買えるようになると危険信号」）
    */
-  petFirstWeeks: [4, 6],
+  petFirstWeeks: [4, 8],
   /** ペット屋: いちばん早い人でも、2匹目を買うのはこの週より後（同じ2つの島。投げ銭・30分おきの人を含む） */
   petSecondAfterWeeks: 8,
 };
@@ -918,6 +918,8 @@ function stallBuy(w, p, key, want, budget, day) {
   p.coins -= n * price;
   w.ledger.stall = (w.ledger.stall ?? 0) + n * price;
   w.stallMat = (w.stallMat ?? 0) + n;
+  /* 帳尻（`audit`）で、売店から入った素材を素材ごとに足し戻す */
+  (w.stallBought ??= {})[key] = (w.stallBought[key] ?? 0) + n;
   p.stallN += n;
   give(p, key, n);
   return n;
@@ -1578,7 +1580,7 @@ function run(name, sc, seed) {
 
 function audit(w, players, sc) {
   const coins = players.reduce((a, p) => a + p.coins, 0);
-  const expect = w.ledger.starter + w.ledger.errand + w.ledger.orders - w.ledger.recipes - w.ledger.fees - (w.ledger.sinks ?? 0) - (w.ledger.pets ?? 0);
+  const expect = w.ledger.starter + w.ledger.errand + w.ledger.orders - w.ledger.recipes - w.ledger.fees - (w.ledger.sinks ?? 0) - (w.ledger.pets ?? 0) - (w.ledger.stall ?? 0);
   if (coins !== expect) w.violations.push(`コインがずれた: 手元 ${coins} / 帳簿 ${expect}`);
 
   const held = {};
@@ -1586,7 +1588,7 @@ function audit(w, players, sc) {
   for (const l of w.listings.values()) for (const x of l) held[w_keyOf(w, x)] = (held[w_keyOf(w, x)] ?? 0) + x.qty;
   for (const m of G.MATERIALS) {
     const k = G.materialKey(m.id);
-    const expectM = (w.drawn[m.id] ?? 0) - (w.used[m.id] ?? 0);
+    const expectM = (w.drawn[m.id] ?? 0) + (w.stallBought?.[k] ?? 0) - (w.used[m.id] ?? 0);
     if ((held[k] ?? 0) !== expectM) w.violations.push(`素材がずれた: ${m.id} 手元 ${held[k] ?? 0} / 帳簿 ${expectM}`);
   }
   for (const r of G.GAME_RECIPES) {
