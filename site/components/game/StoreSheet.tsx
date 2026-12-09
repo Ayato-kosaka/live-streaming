@@ -3,6 +3,7 @@
 /**
  * **売店。** 島の運営（主はネクストレベルニキ）が、素材だけを**めやすの値段**で売る棚（運営の決定 6-2）。
  * 市場（ほかの人の出品・売りに出す・注文の板）とは別の板で、ここにあるのは素材の棚だけ。料理は売らない・買い取りもしない。
+ * 主（ネクストレベルニキ）の言葉は会話の板（`keepers.ts`。「材料、きょうも棚にそろえておいたよ」）にだけ出し、板の字は短い言い切り（copy.md P7）。
  * 1人1日 `STALL.perDay` 個まで（あと何個は口が `me.stall.left` で返す）。値段は口と同じ `stallPrice`。
  * 式や倍率は出さない（G-46）。足りない材料をそろえて、かまどで作って注文に納める、の手前の店
  */
@@ -12,13 +13,10 @@ import { MATERIALS, materialKey, stallPrice, type ItemKey } from "@/content/game
 import { Panel } from "./Help";
 import { Coin, Go, Pic, type Play } from "./ui";
 import { itemOf } from "./words";
-import { STORE_LABEL, keeperOf } from "./keepers";
+import { STORE_LABEL } from "./keepers";
 
 /** 1回に選べる個数（残りより多いものは出さない） */
 const LOTS = [1, 3, 5, 10] as const;
-
-/** 主の挨拶（`keepers.ts` の台詞から、棚に合うもの。会話の板と同じ字を使う） */
-const GREET = keeperOf("npc-nextlevel")?.lines.find((s) => s.includes("棚")) ?? "";
 
 export default function StoreSheet({ p }: { p: Play }) {
   const [key, setKey] = useState<ItemKey | null>(null);
@@ -28,17 +26,17 @@ export default function StoreSheet({ p }: { p: Play }) {
   return (
     <Panel
       title={STORE_LABEL}
-      help="島で使う材料を、いつもの値段で買えるお店です。料理の材料が足りないときに、ここでそろえられます。買えるのは、1日に決まった数までです。"
+      help="材料を、いつもの値段で買えるお店です。料理の材料が足りないときは、ここでそろえましょう。"
       onClose={p.close}
       holdHeight
     >
       <div className="gp-shop-head">
-        <p className="gp-lead">{GREET ? `ネクストレベルニキ「${GREET}」` : "材料を、いつもの値段で買えます。"}</p>
+        <p className="gp-lead">材料を、いつもの値段で買えます。</p>
         <span className="g-purse gp-purse">
           <Coin n={p.me.coins} size={18} />
         </span>
       </div>
-      <p className="g-note">{left > 0 ? `きょう買えるのは、あと ${left} 個（1日 ${perDay} 個まで）` : "きょうの分は売り切れ。あしたの朝、また棚にそろうよ"}</p>
+      <p className="g-note">{left > 0 ? `きょうは、あと ${left} 個買えます（1日 ${perDay} 個まで）。` : "きょうの分は買い終わりました。あしたの朝、また買えます。"}</p>
       <ul className="g-list">
         {MATERIALS.map((m) => {
           const k = materialKey(m.id);
@@ -75,7 +73,7 @@ function StoreOne({ p, k, left, back }: { p: Play; k: ItemKey; left: number; bac
           <Coin n={p.me.coins} size={18} />
         </span>
       </div>
-      <p className="g-note">{left > 0 ? `持っている ${p.me.bag[k] ?? 0}。きょう買えるのは、あと ${left} 個` : "きょうの分は売り切れ。あしたの朝、また棚にそろうよ"}</p>
+      <p className="g-note">{left > 0 ? `持っている ${p.me.bag[k] ?? 0}。きょうは、あと ${left} 個買えます。` : "きょうの分は買い終わりました。あしたの朝、また買えます。"}</p>
       <ul className="g-list">
         {lots.map((n) => {
           const cost = price * n;
@@ -91,7 +89,7 @@ function StoreOne({ p, k, left, back }: { p: Play; k: ItemKey; left: number; bac
                   disabled={p.busy || cost > p.me.coins}
                   onClick={async () => {
                     const r = await p.act({ type: "stall.buy", key: k, n });
-                    if (r.ok) p.say(`${it.name}を ${n} 個買った。ネクストレベル！`);
+                    if (r.ok) p.say(`${it.name}を ${n} 個買ったよ`);
                   }}
                 >
                   <span className="g-go-stack">

@@ -478,6 +478,8 @@ const BREAKS = {
   star5: (m) => (m.hardest.hardStar5Share = 0),
   /* 注文がほとんど手持ちで納まる（料理ごとの持てる数の上限が効いていない。6-1） */
   "steady-stock": (m) => (m.dishes.one.steady.stockShare = B.stockOrderMax + 0.01),
+  /* 料理と冒険をやめても、注文でコインが入り続ける（6-1） */
+  "idle-coins": (m) => (m.idle.share = B.idleCoinMax + 0.01),
   /* 買って作って売ると、儲けが幅の上を超える料理がある */
   "market-margin": (m) => (m.market.margins[0].margin = G.MARKET_MARGIN[1] + 0.01),
   /* お礼のコインで、持ち帰るのと同じ数の素材が買える長さがある */
