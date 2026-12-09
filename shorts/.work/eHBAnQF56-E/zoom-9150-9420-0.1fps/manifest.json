@@ -1,0 +1,43 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "eHBAnQF56-E__zoom-9150-9420-0.1fps",
+ "mode": "zoom",
+ "dest": "eHBAnQF56-E/zoom-9150-9420-0.1fps",
+ "video": "eHBAnQF56-E",
+ "channel": null,
+ "request": "workflow_dispatch",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "visual": "ok"
+ },
+ "counts": {
+  "sheets": 3,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 2,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 11
+ },
+ "bytes": {
+  "plain": 1046320,
+  "tar_gz": 991585,
+  "encrypted": 991600
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 991600,
+   "sha256": "28bde70c1daab257972f05cd9781c8566b6e73d8928b708a6a2e15eaccd47333"
+  }
+ ],
+ "hmac_sha256": "22c08a7d8f947beddf6269c0d2f15f30c8a88d4c8a09fcb36206eb28ea5a3ce0",
+ "pubkey_sha256": "09299e42b1155023d274a3b0db8198d040d0d27d59e3b4c4397fd0fe49ff8916",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48200266760",
+ "created_at": "2026-12-09T01:20:00+00:00"
+}
