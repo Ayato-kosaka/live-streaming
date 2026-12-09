@@ -1,0 +1,97 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "sM7InNg3vA0__clips",
+ "mode": "clips",
+ "dest": "sM7InNg3vA0/clips",
+ "video": "sM7InNg3vA0",
+ "channel": null,
+ "request": "shorts/requests/w1209-sM7-clips-sM7InNg3vA0-20261209b-p1.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "clips": "ok",
+  "sheets": "ok"
+ },
+ "counts": {
+  "sheets": 27,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 8,
+  "clips_ok": 8,
+  "clip_seconds": 1425.0,
+  "channel_entries": 0,
+  "files": 43
+ },
+ "bytes": {
+  "plain": 375545090,
+  "tar_gz": 373910000,
+  "encrypted": 373910016
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc.000",
+   "bytes": 47185920,
+   "sha256": "d4f78eec692fb525418d65d9da5243958b4b75d514e5b9a44aa4885e9f3d737e"
+  },
+  {
+   "name": "payload.enc.001",
+   "bytes": 47185920,
+   "sha256": "e30d00a017e604f736972f6a40e4cb9923d2520d422842382d2b52d5a070325c"
+  },
+  {
+   "name": "payload.enc.002",
+   "bytes": 47185920,
+   "sha256": "cffa9cc56e3c653c9aff2a1ac7ba3a1839f6cb7babe9570b59f297c8b2783e7b"
+  },
+  {
+   "name": "payload.enc.003",
+   "bytes": 47185920,
+   "sha256": "d319554467bec5edd447d7e530c0bc154f22c91cf68977ed25abd73f5d424e2a"
+  },
+  {
+   "name": "payload.enc.004",
+   "bytes": 47185920,
+   "sha256": "13684d158ba3a02a8c0bedb9b86adabbf7a894ff2409207c34c0e6b6b39be991"
+  },
+  {
+   "name": "payload.enc.005",
+   "bytes": 47185920,
+   "sha256": "3620ac63ac5e8942feae0403e13cb3f972e6ca17593852b72f5056573ceb7b62"
+  },
+  {
+   "name": "payload.enc.006",
+   "bytes": 47185920,
+   "sha256": "54370ffd87c5237bbdab66eb540d01195ffb103260feef3f6079eb35b94688b1"
+  },
+  {
+   "name": "payload.enc.007",
+   "bytes": 43608576,
+   "sha256": "00cd0a1a7d15624666dc218b2c5a8f077cd1e941925a67a6dea300157de88805"
+  }
+ ],
+ "hmac_sha256": "839d85c5dfd72290f72729a8332cc5cbaed0f2a7c3f589635547e16995567e92",
+ "pubkey_sha256": "74d6a07d9716810ccde16a825f207ee7665e9b53b5dae87cb4ba94019740ebcd",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48310943246",
+ "created_at": "2026-12-09T13:45:03+00:00",
+ "sheets": {
+  "key_file": "sheets.key.enc",
+  "encrypted_files": [
+   {
+    "name": "sheets.enc",
+    "bytes": 11104208,
+    "sha256": "5c8b5004471d3b8e891e3a60fe4f9383c5d5ad4dbc1d5dfa7fd0099196ea9650"
+   }
+  ],
+  "hmac_sha256": "22925fbec22d99cb8c9700cf2db8f98e9bda445b0a26856cd729bae5ca173f79",
+  "files": 31,
+  "sheets": 27,
+  "bytes": {
+   "plain": 11514650,
+   "tar_gz": 11104200,
+   "encrypted": 11104208
+  }
+ }
+}
