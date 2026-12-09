@@ -445,6 +445,68 @@
    "scale": 0.548
   }
  },
+ "cobble-street-built": {
+  "job": "cobble-street-built",
+  "v": 1,
+  "prompt_sha": "6294cf77bb",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18cba8-ee80-83ee-9099-f2f27979e78f",
+  "drawn": "2026-12-09",
+  "step": 14,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
+  ],
+  "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）",
+  "file": "/game/plot/cobble-street-built.webp",
+  "w": 1147,
+  "h": 750,
+  "anchor": [
+   0.48,
+   0.959
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 937,
+  "need_h": 700.0,
+  "scale": 0.7471,
+  "bytes": 106136,
+  "shadow": {
+   "px": 22627,
+   "q95_before": 189,
+   "scale": 0.608
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 937px / 要 700px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 5.5%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 1909px（物の 0.18%。湯気・煙なら目で見る）・白い縁 23/6355（0.36%）・穴 1（290px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.024・暗5% 0.49・彩度 0.57・影 15.9・影の重心 +95px（右が +）・色 #5B617E・黄土の上で 中央値 23.5 段・90%点 47.0 段暗く（線 10・25。20783px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +0.4°・右 -1.3°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": false,
+    "value": "webp 103.6KB / 見込み 43.9KB ×1.5 = 65.9KB"
+   }
+  }
+ },
  "column-theatre-built": {
   "job": "column-theatre-built",
   "v": 1,
@@ -1781,6 +1843,70 @@
    }
   }
  },
+ "drip-coffee-built": {
+  "job": "drip-coffee-built",
+  "v": 1,
+  "prompt_sha": "211745a983",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18cc09-1ba0-83ee-9444-7fe81be658cd",
+  "drawn": "2026-12-09",
+  "step": 14,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "photo-f768b5a60d8d.png",
+   "photo-8a8e8b73ea11.png"
+  ],
+  "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）",
+  "file": "/game/plot/drip-coffee-built.webp",
+  "w": 526,
+  "h": 575,
+  "anchor": [
+   0.503,
+   0.977
+  ],
+  "cutout": false,
+  "specks_dropped": 5,
+  "obj_h_raw": 1131,
+  "need_h": 550.0,
+  "scale": 0.4863,
+  "bytes": 31640,
+  "shadow": {
+   "px": 5165,
+   "q95_before": 176,
+   "scale": 0.653
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1131px / 要 550px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 10.3%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 7px（物の 0.00%。湯気・煙なら目で見る）・白い縁 16/4980（0.32%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": false,
+    "value": "縁差 0.012・暗5% 0.26・彩度 0.41・影 9.6・影の重心 +265px（右が +）・色 #686D8A・黄土の上で 中央値 33.0 段・90%点 49.7 段暗く（線 10・25。4915px）・外れ: 暗く沈んでいる"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +0.2°・右 +0.4°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 41px（背の 3.6%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 30.9KB / 見込み 43.9KB ×1.5 = 65.9KB"
+   }
+  }
+ },
  "errand-birdhouse": {
   "job": "errand-birdhouse",
   "v": 1,
@@ -2568,6 +2694,70 @@
    }
   }
  },
+ "light-bookstore-built": {
+  "job": "light-bookstore-built",
+  "v": 1,
+  "prompt_sha": "a1c7820f4b",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18ca78-dce4-83e8-a3f5-df25808e5320",
+  "drawn": "2026-12-09",
+  "step": 14,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "photo-69f64bc3fe26.png",
+   "photo-a9d3f383574c.png"
+  ],
+  "why": "decisions2 1-11: いまの絵は写真と並べて「あれ」と分からない（形が別物・マンサード屋根）。配信の写真を添えて描き直す",
+  "file": "/game/plot/light-bookstore-built.webp",
+  "w": 806,
+  "h": 860,
+  "anchor": [
+   0.483,
+   0.979
+  ],
+  "cutout": false,
+  "specks_dropped": 3,
+  "obj_h_raw": 1210,
+  "need_h": 825.0,
+  "scale": 0.6818,
+  "bytes": 78348,
+  "shadow": {
+   "px": 7531,
+   "q95_before": 146,
+   "scale": 0.788
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1210px / 要 825px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 11.5%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 31px（物の 0.00%。湯気・煙なら目で見る）・白い縁 2/5397（0.04%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.051・暗5% 0.53・彩度 0.23・影 11.0・影の重心 +350px（右が +）・色 #6C718C・黄土の上で 中央値 35.7 段・90%点 49.7 段暗く（線 10・25。7368px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +0.1°・右 -0.1°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 21px（背の 1.7%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 76.5KB / 見込み 55.3KB ×1.5 = 82.9KB"
+   }
+  }
+ },
  "market-canopy": {
   "job": "market-canopy",
   "v": 1,
@@ -2997,6 +3187,70 @@
    "A12": {
     "ok": true,
     "value": "webp 11.8KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
+ "oldtown-terrace-built": {
+  "job": "oldtown-terrace-built",
+  "v": 1,
+  "prompt_sha": "83152830ef",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18ca10-61e0-83ee-8424-9c521f2739b7",
+  "drawn": "2026-12-09",
+  "step": 14,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "photo-4db83463187f.png",
+   "photo-35d020dc3067.png"
+  ],
+  "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）",
+  "file": "/game/plot/oldtown-terrace-built.webp",
+  "w": 1006,
+  "h": 684,
+  "anchor": [
+   0.526,
+   0.975
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 965,
+  "need_h": 650.0,
+  "scale": 0.6736,
+  "bytes": 81768,
+  "shadow": {
+   "px": 4127,
+   "q95_before": 125,
+   "scale": 0.92
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 965px / 要 650px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 12.5%"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 5937px（物の 0.54%。湯気・煙なら目で見る）・白い縁 0/6564（0.00%）・穴 5（2995px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.027・暗5% 0.44・彩度 0.35・影 12.1・影の重心 +467px（右が +）・色 #67697D・黄土の上で 中央値 33.9 段・90%点 47.0 段暗く（線 10・25。4082px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -0.1°・右 +0.0°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 4.3%"
+   },
+   "A12": {
+    "ok": false,
+    "value": "webp 79.9KB / 見込み 43.9KB ×1.5 = 65.9KB"
    }
   }
  },
@@ -3530,6 +3784,131 @@
    "px": 10195,
    "q95_before": 227,
    "scale": 0.507
+  }
+ },
+ "sarmale-diner-built": {
+  "job": "sarmale-diner-built",
+  "v": 1,
+  "prompt_sha": "472b29be0d",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18cb49-5b04-83ec-a6a3-4070664e1866",
+  "drawn": "2026-12-09",
+  "step": 14,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "photo-5f34b4ebe103.png"
+  ],
+  "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）",
+  "file": "/game/plot/sarmale-diner-built.webp",
+  "w": 814,
+  "h": 630,
+  "anchor": [
+   0.479,
+   0.975
+  ],
+  "cutout": false,
+  "specks_dropped": 9,
+  "obj_h_raw": 1055,
+  "need_h": 600.0,
+  "scale": 0.5687,
+  "bytes": 62236,
+  "shadow": {
+   "px": 12112,
+   "q95_before": 161,
+   "scale": 0.712
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1055px / 要 600px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 13.0%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 351px（物の 0.03%。湯気・煙なら目で見る）・白い縁 10/5578（0.18%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.008・暗5% 0.44・彩度 0.67・影 14.7・影の重心 +375px（右が +）・色 #676A89・黄土の上で 中央値 26.2 段・90%点 48.8 段暗く（線 10・25。11333px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -0.5°・右 -0.1°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 1.1%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 60.8KB / 見込み 43.9KB ×1.5 = 65.9KB"
+   }
+  }
+ },
+ "space-capsule-built": {
+  "job": "space-capsule-built",
+  "v": 1,
+  "prompt_sha": "43f89f6cdb",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18cae4-3168-83ec-8df7-b0a5605ec400",
+  "drawn": "2026-12-09",
+  "step": 14,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
+  ],
+  "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）",
+  "file": "/game/plot/space-capsule-built.webp",
+  "w": 763,
+  "h": 684,
+  "anchor": [
+   0.484,
+   0.972
+  ],
+  "cutout": false,
+  "specks_dropped": 8,
+  "obj_h_raw": 1070,
+  "need_h": 650.0,
+  "scale": 0.6075,
+  "bytes": 59502,
+  "shadow": {
+   "px": 17891,
+   "q95_before": 198,
+   "scale": 0.581
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1070px / 要 650px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 11.1%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 103px（物の 0.01%。湯気・煙なら目で見る）・白い縁 14/6481（0.22%）・穴 6（2821px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.008・暗5% 0.51・彩度 0.20・影 20.3・影の重心 +221px（右が +）・色 #626884・黄土の上で 中央値 25.7 段・90%点 48.8 段暗く（線 10・25。16360px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -0.0°・右 +0.5°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 19px（背の 1.8%）・下12%の芝色 1.8%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 58.1KB / 見込み 43.9KB ×1.5 = 65.9KB"
+   }
   }
  },
  "spice-market-built": {

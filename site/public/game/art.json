@@ -212,6 +212,36 @@
   "k": 0.17,
   "state": "plan"
  },
+ "cobble-street:before": {
+  "src": "/game/plot/cobble-street-before.webp",
+  "w": 1147,
+  "h": 750,
+  "anchor": [
+   0.48,
+   0.959
+  ],
+  "state": "before"
+ },
+ "cobble-street:built": {
+  "src": "/game/plot/cobble-street-built.webp",
+  "w": 1147,
+  "h": 750,
+  "anchor": [
+   0.48,
+   0.959
+  ]
+ },
+ "cobble-street:plan": {
+  "src": "/game/plot/cobble-street-before.webp",
+  "w": 1147,
+  "h": 750,
+  "anchor": [
+   0.48,
+   0.959
+  ],
+  "k": 0.17,
+  "state": "plan"
+ },
  "coin": {
   "src": "/game/ui/coin.webp",
   "w": 487,
@@ -377,6 +407,36 @@
    0.497,
    0.959
   ]
+ },
+ "drip-coffee:before": {
+  "src": "/game/plot/drip-coffee-before.webp",
+  "w": 526,
+  "h": 575,
+  "anchor": [
+   0.503,
+   0.977
+  ],
+  "state": "before"
+ },
+ "drip-coffee:built": {
+  "src": "/game/plot/drip-coffee-built.webp",
+  "w": 526,
+  "h": 575,
+  "anchor": [
+   0.503,
+   0.977
+  ]
+ },
+ "drip-coffee:plan": {
+  "src": "/game/plot/drip-coffee-before.webp",
+  "w": 526,
+  "h": 575,
+  "anchor": [
+   0.503,
+   0.977
+  ],
+  "k": 0.17,
+  "state": "plan"
  },
  "errand-bird": {
   "src": "/game/ui/errand-bird-fly.webp",
@@ -661,31 +721,31 @@
  },
  "light-bookstore:before": {
   "src": "/game/plot/light-bookstore-before.webp",
-  "w": 993,
-  "h": 1024,
+  "w": 806,
+  "h": 860,
   "anchor": [
-   0.454,
-   0.958
+   0.483,
+   0.979
   ],
   "state": "before"
  },
  "light-bookstore:built": {
   "src": "/game/plot/light-bookstore-built.webp",
-  "w": 993,
-  "h": 1024,
+  "w": 806,
+  "h": 860,
   "anchor": [
-   0.454,
-   0.958
+   0.483,
+   0.979
   ],
   "state": "built"
  },
  "light-bookstore:plan": {
   "src": "/game/plot/light-bookstore-before.webp",
-  "w": 993,
-  "h": 1024,
+  "w": 806,
+  "h": 860,
   "anchor": [
-   0.454,
-   0.958
+   0.483,
+   0.979
   ],
   "k": 0.17,
   "state": "plan"
@@ -837,6 +897,36 @@
    0.483,
    0.954
   ]
+ },
+ "oldtown-terrace:before": {
+  "src": "/game/plot/oldtown-terrace-before.webp",
+  "w": 1006,
+  "h": 684,
+  "anchor": [
+   0.526,
+   0.975
+  ],
+  "state": "before"
+ },
+ "oldtown-terrace:built": {
+  "src": "/game/plot/oldtown-terrace-built.webp",
+  "w": 1006,
+  "h": 684,
+  "anchor": [
+   0.526,
+   0.975
+  ]
+ },
+ "oldtown-terrace:plan": {
+  "src": "/game/plot/oldtown-terrace-before.webp",
+  "w": 1006,
+  "h": 684,
+  "anchor": [
+   0.526,
+   0.975
+  ],
+  "k": 0.17,
+  "state": "plan"
  },
  "olive": {
   "src": "/game/material/olive.webp",
@@ -1128,6 +1218,66 @@
   "anchor": [
    0.496,
    0.97
+  ],
+  "k": 0.17,
+  "state": "plan"
+ },
+ "sarmale-diner:before": {
+  "src": "/game/plot/sarmale-diner-before.webp",
+  "w": 814,
+  "h": 630,
+  "anchor": [
+   0.479,
+   0.975
+  ],
+  "state": "before"
+ },
+ "sarmale-diner:built": {
+  "src": "/game/plot/sarmale-diner-built.webp",
+  "w": 814,
+  "h": 630,
+  "anchor": [
+   0.479,
+   0.975
+  ]
+ },
+ "sarmale-diner:plan": {
+  "src": "/game/plot/sarmale-diner-before.webp",
+  "w": 814,
+  "h": 630,
+  "anchor": [
+   0.479,
+   0.975
+  ],
+  "k": 0.17,
+  "state": "plan"
+ },
+ "space-capsule:before": {
+  "src": "/game/plot/space-capsule-before.webp",
+  "w": 763,
+  "h": 684,
+  "anchor": [
+   0.484,
+   0.972
+  ],
+  "state": "before"
+ },
+ "space-capsule:built": {
+  "src": "/game/plot/space-capsule-built.webp",
+  "w": 763,
+  "h": 684,
+  "anchor": [
+   0.484,
+   0.972
+  ]
+ },
+ "space-capsule:plan": {
+  "src": "/game/plot/space-capsule-before.webp",
+  "w": 763,
+  "h": 684,
+  "anchor": [
+   0.484,
+   0.972
   ],
   "k": 0.17,
   "state": "plan"

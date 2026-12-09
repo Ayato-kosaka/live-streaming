@@ -172,7 +172,8 @@ const WINTER: readonly [string, number, number, number, Borrow][] = [
     (k): [string, number, number, number, Borrow] => [k, K_LANDMARK, 54, 110, { game: "plot-scaffold" }],
   ) as [string, number, number, number, Borrow][]),
   /* 木と広場の大きなツリー */
-  /* 広場のツリーは、主人公（背 60）の3倍ほどに抑える。200 だと寄りの出だしの画角がツリーで埋まり、広場が見えない（D1） */
+  /* 広場のツリーは、主人公（背 60）の3倍ほどに抑える。200 だと寄りの出だしの画角がツリーで埋まり、広場が見えない（D1）。
+     木6種と広場のツリー（金の玉・星・電球）は描いた絵が `art.json` に在り、`hasGameArt` で借りより先に使う。借りは絵が消えたときの控え */
   ["xmas-tree-plaza", K_TREE, 170, 92, { sprite: "tree-snow-tall" }],
   ["tree-fir-snow", K_TREE, 110, 70, { sprite: "tree-snow" }],
   ["tree-fir-lights", K_TREE, 110, 70, { sprite: "tree-pine" }],
@@ -260,6 +261,14 @@ const UNPLACED_UNTIL_DRAWN = new Set([
   "bush-box-snow",
   "xmas-chalet-small",
   "waterfall",
+  /* 第3周: 木・橋・広場のツリーが描いた絵に替わったあと、まだ前の島の低ポリのまま並ぶ小物（小石・薪の山・
+     バドニャクの束・小舟・そり）。かまどの広場の床の薪の山もここで消える（デザインの高「かまどの広場が物置」）。
+     大きい岩（rock-snow-a）は島の縁の形を作るので残し、描き直しは art_requests.md */
+  "rock-snow-b",
+  "firewood-stack",
+  "badnjak-bundle",
+  "boat-snow",
+  "sled",
 ]);
 /** この鍵の物を、いまは島に置かないか（意味の違う借り物で、絵がまだ届いていない） */
 export function unplaced(key: string): boolean {
