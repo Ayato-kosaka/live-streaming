@@ -60,8 +60,8 @@
     "value": "webp 81.6KB / 見込み 62.9KB ×1.5 = 94.4KB"
    },
    "A2": {
-    "ok": false,
-    "value": "いちばん重なる相手 wardrobe-house・IoU 0.834（11品で）"
+    "ok": true,
+    "value": "いちばん重なる相手 goods-xmas-chalet・IoU 0.799（15品で）"
    },
    "A3": {
     "ok": false,
@@ -253,7 +253,7 @@
    },
    "A2": {
     "ok": true,
-    "value": "いちばん重なる相手 goods-xmas-chalet・IoU 0.782（11品で）"
+    "value": "いちばん重なる相手 goods-xmas-chalet・IoU 0.782（15品で）"
    },
    "A3": {
     "ok": false,
@@ -341,7 +341,7 @@
    },
    "A2": {
     "ok": true,
-    "value": "いちばん重なる相手 wardrobe-house・IoU 0.782（11品で）"
+    "value": "いちばん重なる相手 legends-rotunda・IoU 0.774（15品で）"
    },
    "A3": {
     "ok": false,
@@ -1121,6 +1121,10 @@
    "A12": {
     "ok": false,
     "value": "webp 139.2KB / 見込み 46.1KB ×1.5 = 69.2KB"
+   },
+   "A2": {
+    "ok": true,
+    "value": "いちばん重なる相手 legends-rotunda・IoU 0.584（15品で）"
    }
   }
  },
@@ -1185,8 +1189,8 @@
     "value": "webp 51.1KB / 見込み 42.4KB ×1.5 = 63.5KB"
    },
    "A2": {
-    "ok": true,
-    "value": "いちばん重なる相手 about-ayato-house・IoU 0.799（11品で）"
+    "ok": false,
+    "value": "いちばん重なる相手 wardrobe-house・IoU 0.852（15品で）"
    },
    "A3": {
     "ok": false,
@@ -1378,12 +1382,136 @@
    },
    "A2": {
     "ok": false,
-    "value": "いちばん重なる相手 wardrobe-house・IoU 0.855（11品で）"
+    "value": "いちばん重なる相手 walked-countries-han・IoU 0.846（15品で）"
    },
    "A3": {
     "ok": false,
     "value": "いちばん近い相手 goods-xmas-chalet・ΔE2000 6.0（10軒で）"
    }
+  }
+ },
+ "market-canopy": {
+  "job": "market-canopy",
+  "v": 1,
+  "prompt_sha": "ae96a6ae4a",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18ade3-0f5c-83ee-9824-066e9babf9a3",
+  "drawn": "2026-12-09",
+  "step": 5,
+  "thread": null,
+  "refs": [
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "ref-recipe-shop-recipe-shop-cebe50b8.png"
+  ],
+  "file": "/game/facility/market-canopy.webp",
+  "w": 1322,
+  "h": 590,
+  "anchor": [
+   0.495,
+   0.963
+  ],
+  "cutout": false,
+  "specks_dropped": 67,
+  "obj_h_raw": 750,
+  "need_h": 550.0,
+  "scale": 0.7333,
+  "bytes": 142986,
+  "shadow": {
+   "px": 61074,
+   "q95_before": 93,
+   "scale": 1.237
+  }
+ },
+ "market-stall-bakery": {
+  "job": "market-stall-bakery",
+  "v": 1,
+  "prompt_sha": "da949fe286",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18ae33-8698-83e8-8d51-ab86a37f6057",
+  "drawn": "2026-12-09",
+  "step": 5,
+  "thread": "s5-market-stall-veg",
+  "refs": [
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "ref-recipe-shop-recipe-shop-cebe50b8.png"
+  ],
+  "file": "/game/facility/market-stall-bakery.webp",
+  "w": 709,
+  "h": 590,
+  "anchor": [
+   0.471,
+   0.975
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 952,
+  "need_h": 560.0,
+  "scale": 0.5882,
+  "bytes": 55746,
+  "shadow": {
+   "px": 32005,
+   "q95_before": 148,
+   "scale": 0.777
+  }
+ },
+ "market-stall-dairy-honey": {
+  "job": "market-stall-dairy-honey",
+  "v": 1,
+  "prompt_sha": "db0c689f17",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18ae33-8698-83e8-8d51-ab86a37f6057",
+  "drawn": "2026-12-09",
+  "step": 5,
+  "thread": "s5-market-stall-veg",
+  "refs": [
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "ref-recipe-shop-recipe-shop-cebe50b8.png"
+  ],
+  "file": "/game/facility/market-stall-dairy-honey.webp",
+  "w": 667,
+  "h": 589,
+  "anchor": [
+   0.477,
+   0.975
+  ],
+  "cutout": false,
+  "specks_dropped": 57,
+  "obj_h_raw": 992,
+  "need_h": 560.0,
+  "scale": 0.5645,
+  "bytes": 47070,
+  "shadow": {
+   "px": 26404,
+   "q95_before": 145,
+   "scale": 0.793
+  }
+ },
+ "market-stall-veg": {
+  "job": "market-stall-veg",
+  "v": 1,
+  "prompt_sha": "b139749974",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18ae33-8698-83e8-8d51-ab86a37f6057",
+  "drawn": "2026-12-09",
+  "step": 5,
+  "thread": "s5-market-stall-veg",
+  "refs": [
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "ref-recipe-shop-recipe-shop-cebe50b8.png"
+  ],
+  "file": "/game/facility/market-stall-veg.webp",
+  "w": 581,
+  "h": 589,
+  "anchor": [
+   0.489,
+   0.976
+  ],
+  "cutout": false,
+  "specks_dropped": 34,
+  "obj_h_raw": 999,
+  "need_h": 560.0,
+  "scale": 0.5606,
+  "bytes": 49042,
+  "shadow": {
+   "px": 18998,
+   "q95_before": 174,
+   "scale": 0.661
   }
  },
  "pergola-winter": {
@@ -1509,7 +1637,7 @@
    },
    "A2": {
     "ok": true,
-    "value": "いちばん重なる相手 residents-ohrid-house・IoU 0.728（11品で）"
+    "value": "いちばん重なる相手 residents-ohrid-house・IoU 0.728（15品で）"
    },
    "A3": {
     "ok": false,
@@ -1579,7 +1707,7 @@
    },
    "A2": {
     "ok": true,
-    "value": "いちばん重なる相手 goods-xmas-chalet・IoU 0.745（11品で）"
+    "value": "いちばん重なる相手 goods-xmas-chalet・IoU 0.745（15品で）"
    },
    "A3": {
     "ok": false,
@@ -1649,7 +1777,7 @@
    },
    "A2": {
     "ok": true,
-    "value": "いちばん重なる相手 recipe-shop・IoU 0.728（11品で）"
+    "value": "いちばん重なる相手 recipe-shop・IoU 0.728（15品で）"
    },
    "A3": {
     "ok": false,
@@ -1717,6 +1845,10 @@
    "A12": {
     "ok": false,
     "value": "webp 142.8KB / 見込み 43.9KB ×1.5 = 65.9KB"
+   },
+   "A2": {
+    "ok": true,
+    "value": "いちばん重なる相手 wardrobe-house・IoU 0.354（15品で）"
    }
   }
  },
@@ -1782,7 +1914,7 @@
    },
    "A2": {
     "ok": true,
-    "value": "いちばん重なる相手 residents-ohrid-house・IoU 0.621（11品で）"
+    "value": "いちばん重なる相手 residents-ohrid-house・IoU 0.621（15品で）"
    },
    "A3": {
     "ok": false,
@@ -1850,7 +1982,7 @@
    },
    "A2": {
     "ok": false,
-    "value": "いちばん重なる相手 wardrobe-house・IoU 0.855（11品で）"
+    "value": "いちばん重なる相手 legends-rotunda・IoU 0.846（15品で）"
    },
    "A3": {
     "ok": false,
@@ -1859,10 +1991,10 @@
   }
  },
  "wardrobe-house": {
-  "job": "wardrobe-house",
-  "v": 1,
-  "prompt_sha": "ebc844a477",
-  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18a101-f310-83e8-8275-1ca4da791dbe",
+  "job": "wardrobe-house2",
+  "v": 2,
+  "prompt_sha": "0d840f4083",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18ad8f-9b58-83ee-b598-1d237af5483f",
   "drawn": "2026-12-09",
   "step": 4,
   "thread": null,
@@ -1871,57 +2003,29 @@
    "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
    "ref-goods-xmas-chalet-goods-xmas-chalet-9a074b3d.png"
   ],
-  "why": "着せ替えの家はクリスマスの小屋の仲間（decisions2 1-7）。あやとグッズの小屋を参照に足して同じ作りにそろえる（形と屋根の色は subject で分ける）",
+  "why": "着せ替えの家はクリスマスの小屋の仲間（decisions2 1-7）。あやとグッズの小屋を参照に足して同じ作りにそろえる（形と屋根の色は subject で分ける）。v2: A2 で v1 の影絵が歩いた国・伝説の企画と 0.855 重なった（線 0.80）。横長にし、姿見と服の掛けを壁の外へ出して輪郭を崩す",
   "file": "/game/facility/wardrobe-house.webp",
-  "w": 674,
-  "h": 666,
+  "w": 993,
+  "h": 674,
   "anchor": [
-   0.493,
-   0.979
+   0.49,
+   0.973
   ],
   "cutout": false,
-  "specks_dropped": 2,
-  "obj_h_raw": 1157,
+  "specks_dropped": 1,
+  "obj_h_raw": 939,
   "need_h": 638.9,
-  "scale": 0.5522,
-  "bytes": 49264,
+  "scale": 0.6804,
+  "bytes": 65288,
   "shadow": {
-   "px": 5235,
-   "q95_before": 209,
-   "scale": 0.55
+   "px": 4959,
+   "q95_before": 246,
+   "scale": 0.467
   },
   "checks": {
-   "A1": {
-    "ok": true,
-    "value": "物の背 1157px / 要 639px"
-   },
-   "A6": {
-    "ok": true,
-    "value": "上45%の白 11.3%"
-   },
-   "A7": {
-    "ok": true,
-    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 3/4837（0.06%）・穴 0（0px。目で見る）・離れた粒 0"
-   },
-   "A8": {
-    "ok": true,
-    "value": "縁差 0.027・暗5% 0.49・彩度 0.68・影 7.7・影の重心 +319px（右が +）・色 #6C6A84・黄土の上で 中央値 34.3 段・90%点 50.6 段暗く（線 10・25。4877px）"
-   },
-   "A9": {
-    "ok": true,
-    "value": "足元の線 左 -0.5°・右 -0.1°（戸口の向きは目で見る）"
-   },
-   "A11": {
-    "ok": true,
-    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 4.8%"
-   },
-   "A12": {
-    "ok": true,
-    "value": "webp 48.1KB / 見込み 42.0KB ×1.5 = 63.0KB"
-   },
    "A2": {
     "ok": false,
-    "value": "いちばん重なる相手 legends-rotunda・IoU 0.855（11品で）"
+    "value": "いちばん重なる相手 goods-xmas-chalet・IoU 0.852（15品で）"
    }
   }
  },
@@ -1987,6 +2091,10 @@
    "A12": {
     "ok": false,
     "value": "webp 161.7KB / 見込み 43.9KB ×1.5 = 65.9KB"
+   },
+   "A2": {
+    "ok": true,
+    "value": "いちばん重なる相手 wardrobe-house・IoU 0.678（15品で）"
    }
   }
  },
@@ -2051,6 +2159,10 @@
    "A12": {
     "ok": false,
     "value": "webp 85.5KB / 見込み 43.9KB ×1.5 = 65.9KB"
+   },
+   "A2": {
+    "ok": true,
+    "value": "いちばん重なる相手 goods-xmas-chalet・IoU 0.699（15品で）"
    }
   }
  }
