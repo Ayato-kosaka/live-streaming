@@ -24,6 +24,9 @@ export default function FarmSheet({ p }: { p: Play }) {
   const [pick, setPick] = useState<string | null>(null);
   const [useFert, setUseFert] = useState(false);
   const me = p.me;
+  /* 口が畑を返す前の版（画面だけ先に出たとき）でも落ちない */
+  const farm = me.farm ?? {};
+  const fertN = me.fert ?? 0;
   const price = fertilizerPrice();
 
   const fertRow = (
@@ -32,11 +35,11 @@ export default function FarmSheet({ p }: { p: Play }) {
       <div className="g-row-main">
         <b className="g-name">肥料</b>
         <span className="g-sub">
-          持っている {me.fert}こ・<Coin n={price} size={14} />
+          持っている {fertN}こ・<Coin n={price} size={14} />
         </span>
       </div>
       <Go
-        disabled={p.busy || me.coins < price || me.fert >= FARM.fertilizer.maxHold}
+        disabled={p.busy || me.coins < price || fertN >= FARM.fertilizer.maxHold}
         onClick={async () => {
           const res = await p.act({ type: "fert.buy", n: 1 });
           if (res.ok) p.say("肥料を1つ買ったよ");
@@ -49,10 +52,10 @@ export default function FarmSheet({ p }: { p: Play }) {
 
   if (pick) {
     const field = FIELDS.find((f) => f.id === pick)!;
-    const fert = useFert && me.fert > 0;
+    const fert = useFert && fertN > 0;
     return (
       <Panel title={`${field.name}に植える`} help={HELP.farm} helpName={NAMES.farm} onClose={() => setPick(null)}>
-        {me.fert > 0 && (
+        {fertN > 0 && (
           <label className="g-check gp-fert-use">
             <input type="checkbox" checked={fert} onChange={(e) => setUseFert(e.target.checked)} />
             肥料を使う（ときどき豊作になります）
@@ -96,8 +99,8 @@ export default function FarmSheet({ p }: { p: Play }) {
       <ul className="g-list">
         {fertRow}
         {FIELDS.map((f) => {
-          const open = f.id in me.farm;
-          const job = me.farm[f.id] ?? null;
+          const open = f.id in farm;
+          const job = farm[f.id] ?? null;
           if (!open) {
             const have = f.goal ? metricCount(f.goal.metric, p.island?.harvests ?? {}) : 0;
             const need = f.goal?.count ?? 0;
