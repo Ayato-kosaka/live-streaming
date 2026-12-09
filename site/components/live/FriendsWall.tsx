@@ -7,7 +7,8 @@ import { charBox, charFit, type CharBox } from "@/content/characterBox";
 import { useResidentDaysState } from "@/lib/residentDays";
 import { VOICES } from "@/content/chatter";
 import Walk from "@/components/ui/Walk";
-import { useResidentShow } from "@/lib/liveStats";
+import { useHeld, useResidentShow } from "@/lib/liveStats";
+import { HeldOver } from "@/components/ui/HeldDish";
 import { useCharacters } from "@/lib/characters";
 import { saveFile, saveName } from "@/lib/saveFile";
 import { charImg } from "@/lib/charImg";
@@ -219,6 +220,8 @@ function usePaperArt(ids: string[]): Map<string, CharBox> {
 
 export default function FriendsWall({ plans }: { plans: PlanDays }) {
   const show = useResidentShow();
+  /* 持たせている料理（決定の記録 0049） */
+  const held = useHeld();
   /* あやと島カード（#173）。あやとの言葉:「/friends で、持ってるカード
      リスト見れたら面白い」。**図鑑の1枚の中に入れる。**
      図鑑は「その人が誰か」を1枚にまとめる紙なので、その人のもらった
@@ -376,6 +379,8 @@ export default function FriendsWall({ plans }: { plans: PlanDays }) {
               alt=""
               style={{ ...charFit(r.id, 0.94, true, paper.get(r.id)), ...paperInk(paper.has(r.id)) }}
             />
+            {/* 持たせた料理（決定の記録 0049）。開いている1枚にだけ。一覧のマスには出さない（C-14） */}
+            <HeldOver key={`held-${r.id}`} held={held.get(r.id)} />
           </div>
 
           <dl className="rzk-fields">

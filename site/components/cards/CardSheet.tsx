@@ -30,6 +30,8 @@ import {
 import { STICKERS, stickerThumb } from "@/content/goods";
 import { moveCard } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { useHeld } from "@/lib/liveStats";
+import { dishSrc } from "@/lib/held";
 import DropPhoto from "./DropPhoto";
 import {
   cardIcon,
@@ -334,6 +336,8 @@ export default function CardSheet({
     photo: HTMLImageElement | null;
     chr: HTMLImageElement | null;
     mate: HTMLImageElement | null;
+    /** 持たせている料理の絵（決定の記録 0049）。`dish` はその料理の道 */
+    dish?: { src: string; img: HTMLImageElement } | null;
   }>({ photo: null, chr: null, mate: null });
 
   const { user, token } = useAuth();
@@ -585,6 +589,34 @@ export default function CardSheet({
     };
   }, [shot, icon]);
 
+  /* ---- 持たせている料理を読む（決定の記録 0049）。**人の絵とは別に読む** ----
+     読めなかったら料理なしで焼く（人の絵と違って、止めない。料理は飾りで、
+     無くても「入れたつもりの人が入っていない」にはならない） */
+  const heldAll = useHeld();
+  const held = icon ? (heldAll.get(icon) ?? null) : null;
+  const heldSrc = held ? dishSrc(held.dish) : null;
+  const [dishReady, setDishReady] = useState(0);
+  useEffect(() => {
+    let gone = false;
+    if (!heldSrc) {
+      if (art.current.dish) {
+        art.current.dish = null;
+        setDishReady((n) => n + 1);
+      }
+      return;
+    }
+    if (art.current.dish?.src === heldSrc) return;
+    (async () => {
+      const img = await loadImage(heldSrc);
+      if (gone) return;
+      art.current.dish = img ? { src: heldSrc, img } : null;
+      setDishReady((n) => n + 1);
+    })();
+    return () => {
+      gone = true;
+    };
+  }, [heldSrc]);
+
   /* ---- 選んだあやとを読む。**人の絵とは別に読む** ----
      いっしょに読むと、ステッカーを選び直すたびに写真とキャラクターまで
      読み直して、そのたび絵がいちど消える。 */
@@ -628,9 +660,16 @@ export default function CardSheet({
    * 別々に組むと、見えている人と掴める人がずれる。
    */
   const figures = useCallback((): Figure[] => {
-    const { chr, mate: m } = art.current;
+    const { chr, mate: m, dish } = art.current;
     const out: Figure[] = [];
-    if (chr) out.push({ img: chr, place, flip: youAt.flip });
+    /* 持たせた料理は住人にだけ。**持っていなければ前と同じ1体**（キーも足さない） */
+    if (chr) {
+      out.push(
+        held && dish
+          ? { img: chr, place, flip: youAt.flip, held: { img: dish.img, held } }
+          : { img: chr, place, flip: youAt.flip },
+      );
+    }
     /* あやとは**入れると言ったときだけ、2体目として。**
        自分で置いていなければ、並べ方（押しのけない・足元をそろえる・
        重ならない）は `place.ts` の `layout` が決める。
@@ -647,7 +686,7 @@ export default function CardSheet({
     return out;
     /* `art.current` は再描画を起こさないので、読み終わりの合図（`ready` /
        `mateReady`）も鍵に入れる。入れないと、絵が届いても組み直されない */
-  }, [place, youAt.flip, mateAt.place, mateAt.flip, mateFlip, ready, mateReady]);
+  }, [place, youAt.flip, mateAt.place, mateAt.flip, mateFlip, ready, mateReady, held, dishReady]);
 
   /* ---- canvas に描く。**動かしているあいだはここだけ** ---- */
   useEffect(() => {

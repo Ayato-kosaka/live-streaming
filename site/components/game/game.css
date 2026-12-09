@@ -1,0 +1,517 @@
+/* =========================================================
+   島のくらし（遊ぶ層）。`components/game/PlayLayer.tsx` と一緒に読み込まれる。
+   表紙の最初の読み込みには乗らない。島の枠・止まった1枚・ジョイスティック・寄せ引きの形は
+   最初から要るので `app/css/gameisle.css`（表紙と一緒に読まれる）が持つ。
+
+   - 道具（コイン・帯・メニュー・決めるボタン）は**島の枠の中**に置く。ページの頭と足には掛けない
+   - 島を送って画面の外へ出たら、道具も島と一緒に外へ出る（描き手も止まる）
+   - 字は帯1本。押せるものは 48px 以上。押せるものだけが厚み（下の影）を持つ
+   - 板（下から出る紙）だけは**ページの上**に出す（`body` の直下）。中だけは縦に送れる（`pan-y`）
+   ========================================================= */
+
+/* 道具の層。島の枠いっぱいに重ね、指は道具にだけ取らせる（ほかは島とページへ通す） */
+.gi-play {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  color: var(--ink);
+  font-family: var(--font-body);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.gi-play > * { pointer-events: auto; }
+:where(.gi-play, .play-sheets) button { font: inherit; color: inherit; cursor: pointer; }
+:where(.gi-play, .play-sheets) img { -webkit-user-drag: none; }
+
+/* ---------------------------------------------------------------- 上の段 */
+
+/* コイン。スマホは左上（右上は看板の印）。広い画面は右の列のいちばん上 */
+.play-purse {
+  position: absolute;
+  top: calc(12px + env(safe-area-inset-top));
+  left: calc(12px + env(safe-area-inset-left));
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 2.5px solid var(--frame-dark);
+  border-radius: 999px;
+  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-deep);
+  font-size: 16px;
+}
+.play-purse:active { transform: translateY(4px); box-shadow: none; }
+
+/* 字の帯。**島の上の字はここ1本だけ**（案内鳥のことば・受け取ったもの・断られた理由）。
+   スマホはコインの下（島が動いているあいだ看板は引いている。`app/css/gameisle.css`）、
+   広い画面は下のまん中（看板と「今日の島」の板を避ける） */
+.play-band {
+  position: absolute;
+  top: calc(68px + env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 6px 8px 6px 10px;
+  border: 2.5px solid var(--frame);
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: var(--shadow-1);
+  animation: play-in 0.22s ease-out;
+}
+.play-band img { flex: none; width: 34px; height: 34px; object-fit: contain; }
+.play-band p { flex: 1; margin: 0; font-size: 14.5px; font-weight: 800; line-height: 1.4; }
+.play-band.is-say { border-color: var(--gold); background: #fff6cf; }
+.play-band-go {
+  flex: none;
+  min-height: 44px;
+  min-width: 48px;
+  padding: 0 12px;
+  border: 2px solid var(--frame-dark);
+  border-radius: 999px;
+  background: linear-gradient(#ffe08a 0 46%, var(--gold));
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-deep);
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.play-band-go:active { transform: translateY(3px); box-shadow: none; }
+@keyframes play-in { from { opacity: 0; transform: translateY(-6px); } }
+
+/* ---------------------------------------------------------------- 右の縦1列と、決めるボタン */
+
+/* メニュー。スマホは**左の縦1列**（帯の下）。右の列にあったときは、降り立った画面で
+   「やってほしいこと」の札の半分を隠していた（390 幅の実測）。左下はジョイスティック、右は寄せ引き */
+.play-menu {
+  position: absolute;
+  left: calc(10px + env(safe-area-inset-left));
+  top: calc(134px + env(safe-area-inset-top));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.play-menu-btn {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 2.5px solid var(--frame-dark);
+  border-radius: 20px;
+  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-deep);
+}
+.play-menu-btn img { width: 28px; height: 28px; object-fit: contain; }
+.play-menu-btn span { font-size: 10px; font-weight: 900; line-height: 1.1; white-space: nowrap; letter-spacing: -0.04em; }
+.play-menu-btn:active { transform: translateY(4px); box-shadow: none; }
+
+/* 決めるボタン。**近づいた遊び場の1つだけ**が、右下に大きく出る（左下はジョイスティック） */
+.play-act {
+  position: absolute;
+  right: calc(12px + env(safe-area-inset-right));
+  bottom: var(--gi-low);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 150px;
+  max-width: calc(100% - 152px);
+  min-height: 60px;
+  padding: 0 20px;
+  border: 3px solid var(--frame-dark);
+  border-radius: 999px;
+  background: linear-gradient(#ffe08a 0 46%, var(--gold));
+  box-shadow: 0 var(--pop-d4) 0 var(--frame-deep), var(--shadow-2);
+  font-size: 16.5px;
+  font-weight: 900;
+  animation: play-pop 0.18s ease-out;
+}
+.play-act.is-go { background: linear-gradient(var(--paper) 0 46%, var(--paper-2)); }
+.play-act span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.play-act:active { transform: translateY(6px); box-shadow: 0 0 0 var(--frame-deep); }
+@keyframes play-pop { from { transform: scale(0.85); opacity: 0; } }
+
+/* 背の低い枠（横にした電話）。メニューを詰めて、決めるボタンに掛からないようにする */
+@media (max-height: 640px) and (max-width: 639px) {
+  .play-menu { gap: 6px; }
+  .play-menu-btn { width: 50px; height: 50px; border-radius: 16px; }
+  .play-menu-btn img { width: 24px; height: 24px; }
+}
+
+/* 広い画面。看板が上（タブレットはまん中、PC は左上）にいるので、コインは右の列の頭に置き、帯は下のまん中へ */
+@media (min-width: 640px) {
+  .play-purse { left: auto; right: 16px; top: 16px; }
+  .play-menu { left: auto; right: 16px; top: 80px; gap: 10px; }
+  .play-menu-btn { width: 64px; height: 64px; }
+  .play-menu-btn img { width: 32px; height: 32px; }
+  .play-menu-btn span { font-size: 10.5px; letter-spacing: 0; }
+  .play-band {
+    top: auto;
+    bottom: 92px;
+    left: 50%;
+    right: auto;
+    width: min(440px, calc(100% - 400px));
+    transform: translateX(-50%);
+    animation-name: play-in-low;
+  }
+  /* タブレットは「今日の島」の板が右下にいる。決めるボタンはその上 */
+  .play-act { bottom: 86px; right: 16px; max-width: 320px; }
+}
+@media (min-width: 1024px) {
+  /* PC は「今日の島」の板が右上。列はその下から */
+  .play-purse { top: 88px; right: 20px; }
+  .play-menu { top: 152px; right: 20px; }
+  .play-act { bottom: 18px; right: 20px; }
+}
+@keyframes play-in-low { from { opacity: 0; transform: translate(-50%, 6px); } }
+
+/* 案内が指しているボタン（メニュー・決めるボタン） */
+.is-guide { animation: play-ring 1.3s ease-out infinite; }
+@keyframes play-ring {
+  0% { outline: 0 solid rgba(255, 138, 61, 0.8); outline-offset: 0; }
+  100% { outline: 10px solid rgba(255, 138, 61, 0); outline-offset: 2px; }
+}
+
+/* ---------------------------------------------------------------- 板（ページの上に出す） */
+
+.play-sheets {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-tap-highlight-color: transparent;
+}
+.g-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: rgba(44, 34, 14, 0.28);
+  touch-action: none;
+}
+.g-sheet {
+  position: absolute;
+  z-index: 11;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: min(80dvh, 680px);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 3px solid var(--frame);
+  border-radius: 26px 26px 0 0;
+  background: var(--paper);
+  box-shadow: 0 -6px 18px rgba(60, 40, 10, 0.22);
+  outline: none;
+  animation: g-up 0.22s ease-out;
+}
+@keyframes g-up { from { transform: translateY(40px); opacity: 0; } }
+.g-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 6px 20px;
+  touch-action: none;
+}
+.g-sheet-head h2 { flex: 1; margin: 0; font-size: 19px; font-weight: 900; }
+.g-close {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 2px solid var(--frame-dark);
+  border-radius: 50%;
+  background: var(--paper-2);
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-deep);
+}
+.g-close:active { transform: translateY(3px); box-shadow: none; }
+.g-sheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 4px 16px 22px;
+}
+/* 大きい画面では、右下に浮いた紙にする（島を隠しすぎない） */
+@media (min-width: 720px) {
+  .g-sheet {
+    left: auto;
+    right: 96px;
+    bottom: 16px;
+    width: 440px;
+    max-height: calc(100dvh - 120px);
+    border: 3px solid var(--frame);
+    border-radius: 26px;
+  }
+  .g-sheet.is-wide { width: 600px; }
+}
+
+.g-h3 { margin: 16px 2px 8px; font-size: 13px; font-weight: 900; color: var(--ink-2); }
+.g-note { margin: 14px 0; font-size: 13.5px; color: var(--ink-2); text-align: center; line-height: 1.6; }
+.g-lead { margin: 4px 0; font-size: 15.5px; font-weight: 800; text-align: center; line-height: 1.5; }
+.g-sub { font-size: 12.5px; font-weight: 700; color: var(--ink-2); line-height: 1.45; }
+.g-time { margin: 0; font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.g-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.g-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.g-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: var(--paper-2);
+  text-align: left;
+}
+.g-row.is-press {
+  border: 2px solid var(--frame);
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-dark);
+}
+.g-row.is-press:active { transform: translateY(3px); box-shadow: none; }
+.g-row.is-press:disabled { opacity: 0.5; }
+.g-row.is-closed { opacity: 0.72; }
+.g-row.is-done { background: #fff0b8; }
+.g-row.is-have { opacity: 0.8; }
+.g-row.is-focus { outline: 3px solid var(--accent); outline-offset: -3px; }
+.g-row-main { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
+.g-name { font-size: 15px; font-weight: 900; line-height: 1.35; }
+
+.g-pic { flex: none; object-fit: contain; }
+.g-pic.is-dim { filter: brightness(0) saturate(0); opacity: 0.2; }
+
+.g-needs { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.g-need { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.g-need b { color: var(--ink); }
+.g-need.is-short,
+.g-need.is-short b { color: var(--accent-ink); }
+
+.g-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--marker);
+  color: var(--marker-ink);
+  font-size: 11px;
+  font-weight: 900;
+  vertical-align: 2px;
+  white-space: nowrap;
+}
+
+/* 押せるボタン。厚み＝押せる */
+.g-go {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 80px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 2.5px solid var(--frame-dark);
+  border-radius: 999px;
+  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-deep);
+  font-size: 15px;
+  font-weight: 900;
+}
+.g-go.is-gold { background: linear-gradient(#ffe08a 0 46%, var(--gold)); }
+.g-go.is-sub { background: #fffdf3; border-color: var(--frame); box-shadow: 0 var(--pop-d1) 0 var(--frame-dark); }
+.g-go.is-small { min-height: 48px; padding: 0 12px; font-size: 13px; }
+.g-go:active { transform: translateY(4px); box-shadow: none; }
+.g-go:disabled { opacity: 0.45; box-shadow: none; transform: translateY(3px); cursor: default; }
+.g-go-stack { display: flex; flex-direction: column; align-items: center; line-height: 1.15; font-size: 14px; }
+
+.g-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--accent-2);
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.g-links { display: flex; flex-wrap: wrap; gap: 0 14px; }
+
+/* コインとジュエル。絵文字を使わず、丸と菱で描く */
+.g-coin,
+.g-jewel { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.g-coin b,
+.g-jewel b { font-weight: 900; }
+/* コイン・ジュエルは絵（#1635 の ui/）。字の行に並ぶので、縦は字の中ほどにそろえる */
+.g-coin-dot,
+.g-jewel-dot {
+  display: inline-block;
+  flex: none;
+  object-fit: contain;
+  vertical-align: middle;
+}
+.g-purse { display: flex; justify-content: flex-end; gap: 16px; margin: 0 0 8px; font-size: 16px; }
+.g-price { display: inline-flex; align-items: baseline; gap: 2px; font-size: 15px; }
+.g-from { font-size: 11px; color: var(--ink-2); }
+
+.g-bar {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgba(166, 140, 47, 0.22);
+}
+.g-bar i { display: block; height: 100%; border-radius: inherit; background: var(--grass); }
+
+.g-stars { display: inline-flex; gap: 1px; }
+.g-stars i {
+  width: 14px;
+  height: 14px;
+  background: rgba(166, 140, 47, 0.3);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.g-stars i.is-on { background: #f5b416; }
+
+.g-tabs { display: flex; gap: 8px; margin: 0 0 12px; }
+.g-tab {
+  position: relative;
+  flex: 1;
+  min-height: 48px;
+  border: 2px solid var(--frame);
+  border-radius: 999px;
+  background: #fffdf3;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--ink-2);
+}
+.g-tab.is-on { background: #ffe08a; border-color: var(--frame-dark); color: var(--ink); }
+.g-dot { position: absolute; top: 6px; right: 12px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent-deep); }
+
+.g-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.g-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  min-height: 52px;
+  padding: 4px 12px;
+  border: 2px solid var(--frame);
+  border-radius: 16px;
+  background: #fffdf3;
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-dark);
+  font-size: 14.5px;
+  font-weight: 800;
+}
+.g-chip.is-on { background: #ffe08a; border-color: var(--frame-dark); }
+.g-chip.is-pic { min-width: 56px; padding: 4px 8px; }
+.g-chip:active { transform: translateY(3px); box-shadow: none; }
+.g-chip:disabled { opacity: 0.35; box-shadow: none; }
+.g-chip-sub { font-size: 11px; font-weight: 700; color: var(--ink-2); }
+.g-pick-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; margin: 2px 0 4px; }
+.g-confirm { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 18px; }
+
+.g-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.g-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 92px;
+  padding: 8px 4px;
+  border-radius: 16px;
+  background: var(--paper-2);
+  text-align: center;
+}
+.g-cell.is-none { opacity: 0.6; }
+.g-cell-name { font-size: 12px; font-weight: 800; line-height: 1.3; }
+.g-count { font-size: 13px; font-weight: 900; }
+
+.g-book-count { margin: 0 0 10px; text-align: right; }
+.g-book {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.g-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px 0;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: var(--paper-2);
+  text-align: center;
+}
+.g-page .g-name { font-size: 13px; }
+.g-page.is-made { background: #fff0b8; border-color: var(--frame); }
+.g-page.is-yet { border: 2px dashed rgba(166, 140, 47, 0.45); background: #fffdf3; }
+.g-state {
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--marker);
+  color: var(--marker-ink);
+  font-size: 11px;
+  font-weight: 900;
+}
+.g-page.is-yet .g-state { background: rgba(166, 140, 47, 0.18); color: var(--ink-2); }
+
+.g-away,
+.g-haul,
+.g-signin { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 0 4px; }
+.g-bird { width: 96px; height: 96px; object-fit: contain; }
+.g-bird-s { flex: none; width: 44px; height: 44px; object-fit: contain; }
+.g-haul .g-grid { width: 100%; }
+.g-skip { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+.g-signin .signin-warn { margin: 0; }
+
+.g-wear { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.g-wear-stage {
+  position: relative;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 50% 92%, #cfe9a4 0 34%, transparent 36%), linear-gradient(#e8f7ff, #fffdf3);
+  touch-action: none;
+}
+.g-wear-box { position: absolute; left: 40px; top: 12px; }
+.g-wear-box > img:first-child { display: block; width: 100%; height: 100%; object-fit: contain; }
+.g-wear-dish { position: absolute; object-fit: contain; pointer-events: none; filter: drop-shadow(0 2px 1px rgba(60, 40, 10, 0.3)); }
+.g-wear-pick { justify-content: center; }
+.g-sliders { display: grid; gap: 2px; width: 100%; max-width: 360px; }
+.g-sliders label { display: grid; grid-template-columns: 56px 1fr; align-items: center; min-height: 48px; font-size: 13px; font-weight: 900; }
+.g-sliders input[type="range"] { width: 100%; height: 48px; margin: 0; accent-color: var(--frame-dark); touch-action: pan-x; }
+@media (prefers-reduced-motion: reduce) {
+  .is-guide { animation: none; }
+  .g-sheet,
+  .play-band,
+  .play-act { animation: none; }
+}

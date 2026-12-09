@@ -1,0 +1,490 @@
+/**
+ * **島のくらし（ゲーム）の見張りが共有する道具。** これ自体は見張りではない
+ * （名前が `_selftest.mjs` で終わらないので、`python/selftest_runner.py` は拾わない）。
+ *
+ * - `tsc -b` を回して、いまの `src/` から書き出した `lib/` を読む
+ * - Firestore は手元の Map。**取引は楽観的に回す**: 取引の中で読んだ書類と問いの
+ *   答えを覚えておき、書く前にほかの取引が触っていたら、やり直す（本物の
+ *   Firestore も、ぶつかった取引の片方をやり直させる。結果は1本ずつ通したのと同じ）。
+ *   読むたびに1回ほかへ順番を譲るので、同時に走らせた2本は**本当に途中で交わる**
+ * - 取引の中で、書いたあとに読むと落とす（本物と同じ決まり）
+ * - 読み込みは道を辿る偽の `require`。`firebase-admin` と `firebase-functions` は偽物、
+ *   名前を渡したものは差し替える。**守りを外す細工**は、書き出した JS の字を
+ *   置き換えて当てる。当たらなければ落とす（外したつもりで外れていない、を残さない）
+ *
+ * 本番にも資格情報にも1バイトも触らない。
+ */
+
+import {execFileSync} from "node:child_process";
+import {readFileSync} from "node:fs";
+import {createRequire} from "node:module";
+import {dirname, join, resolve} from "node:path";
+import {fileURLToPath} from "node:url";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+export const FUNCTIONS = join(HERE, "..");
+export const LIB = join(FUNCTIONS, "lib");
+export const REPO = join(FUNCTIONS, "..");
+
+/** 数えるものが無い・道具が壊れている。**数字を出さずに 2 で落ちる**（§15） */
+export function blind(why) {
+  console.error(`見張れません: ${why}`);
+  process.exit(2);
+}
+
+/** `src/` を書き出す（見張りごとに1回） */
+export function build() {
+  console.log("# tsc を回して、いまの src から読み込む");
+  try {
+    execFileSync(join(FUNCTIONS, "node_modules/.bin/tsc"), ["-b"],
+      {cwd: FUNCTIONS, stdio: "inherit"});
+  } catch (e) {
+    blind(`tsc が通らない: ${String(e).slice(0, 200)}`);
+  }
+}
+
+/* ================================================================ Firestore */
+
+const INC = Symbol("increment");
+const DEL = Symbol("delete");
+const isPlain = (v) =>
+  v !== null && typeof v === "object" && !Array.isArray(v) &&
+  v[INC] === undefined && v[DEL] === undefined;
+
+/**
+ * 書く中身を、いまの中身に当てる（深い merge・`increment`・`delete`）。
+ * @param {unknown} cur いまの値
+ * @param {unknown} v 書く値
+ * @param {boolean} merge merge するか
+ * @return {unknown} 当てたあとの値
+ */
+function apply(cur, v, merge) {
+  if (v && typeof v === "object" && v[INC] !== undefined) {
+    return (typeof cur === "number" ? cur : 0) + v[INC];
+  }
+  if (!isPlain(v)) return structuredClone(v);
+  const base = merge && isPlain(cur) ? {...cur} : {};
+  for (const [k, x] of Object.entries(v)) {
+    if (x && typeof x === "object" && x[DEL] !== undefined) {
+      delete base[k];
+      continue;
+    }
+    base[k] = apply(base[k], x, merge);
+  }
+  return base;
+}
+
+const tick = () => new Promise((r) => setImmediate(r));
+
+/**
+ * `update` の `{"a.b": x}` を `{a: {b: x}}` にする（`merge` で重ねる）。
+ * @param {object} v 書くもの
+ * @return {object} 入れ子にしたもの
+ */
+function dotted(v) {
+  const out = {};
+  for (const [k, x] of Object.entries(v)) {
+    const keys = k.split(".");
+    let at = out;
+    for (const key of keys.slice(0, -1)) {
+      if (!isPlain(at[key])) at[key] = {};
+      at = at[key];
+    }
+    at[keys[keys.length - 1]] = x;
+  }
+  return out;
+}
+
+/**
+ * 偽の Firestore を1つ作る。
+ * @return {object} `{db, docs, stats, faults}`
+ */
+export function makeDb() {
+  /** 道 → {v, ver} */
+  const docs = new Map();
+  /* reads は読んだ書類の数（問いなら返った件数）。温かいインスタンスの控えを見る */
+  const stats = {retries: 0, commits: 0, writes: [], reads: 0};
+  /* 取引の中の読みで1回だけ投げるもの（`{when(ref), err}`）。本物の答えを真似る */
+  const faults = [];
+  let seq = 0;
+
+  const verOf = (p) => docs.get(p)?.ver ?? 0;
+  const write = (op, path, v, opt) => {
+    seq += 1;
+    stats.writes.push(path);
+    if (op === "delete") {
+      docs.delete(path);
+      return;
+    }
+    const had = docs.get(path)?.v;
+    /* `update` の `a.b` は入れ物の中の1欄だけ（本物と同じ） */
+    const val = op === "update" ? dotted(v) : v;
+    docs.set(path, {v: apply(had, val, op === "update" || !!opt?.merge), ver: seq});
+  };
+
+  /* 読んだ時点の中身を写して持つ（あとで書類を直に書き換えても、読んだものは変わらない） */
+  const snapOf = (path) => {
+    const d = docs.get(path);
+    const v = d ? structuredClone(d.v) : undefined;
+    return {
+      id: path.split("/").pop(),
+      exists: !!d,
+      ref: docRef(path),
+      data: () => (v ? structuredClone(v) : undefined),
+      get: (k) => (v ? structuredClone(v[k]) : undefined),
+    };
+  };
+
+  function docRef(path) {
+    return {
+      id: path.split("/").pop(),
+      path,
+      kind: "doc",
+      get: async () => {
+        await tick();
+        stats.reads += 1;
+        return snapOf(path);
+      },
+      set: async (v, opt) => write("set", path, v, opt),
+      update: async (v) => write("update", path, v),
+      delete: async () => write("delete", path),
+      collection: (name) => collRef(`${path}/${name}`),
+    };
+  }
+
+  const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+  function collRef(path, q = {where: [], order: [], lim: 0}) {
+    const next = (patch) => collRef(path, {...q, ...patch});
+    const rows = () => {
+      const depth = path.split("/").length + 1;
+      let out = [...docs.keys()]
+        .filter((k) => k.startsWith(path + "/") && k.split("/").length === depth)
+        .filter((k) => q.where.every(([f, op, want]) => {
+          const x = docs.get(k).v[f];
+          if (op === "==") return x === want;
+          if (op === "!=") return x !== want && x !== undefined;
+          if (op === "<") return x < want;
+          if (op === "<=") return x <= want;
+          if (op === ">") return x > want;
+          if (op === ">=") return x >= want;
+          if (op === "in") return want.includes(x);
+          blind(`偽の Firestore が知らない演算子: ${op}`);
+          return false;
+        }));
+      out.sort((a, b) => {
+        for (const [f, dir] of q.order) {
+          const c = cmp(docs.get(a).v[f], docs.get(b).v[f]);
+          if (c) return dir === "desc" ? -c : c;
+        }
+        return cmp(a, b);
+      });
+      if (q.lim) out = out.slice(0, q.lim);
+      return out;
+    };
+    const run = () => {
+      const ds = rows().map(snapOf);
+      return {docs: ds, size: ds.length, empty: !ds.length,
+        forEach: (f) => ds.forEach(f)};
+    };
+    return {
+      path,
+      kind: "query",
+      rows,
+      doc: (id) => docRef(`${path}/${id}`),
+      where: (f, op, v) => next({where: [...q.where, [f, op, v]]}),
+      orderBy: (f, dir = "asc") => next({order: [...q.order, [f, dir]]}),
+      limit: (n) => next({lim: n}),
+      get: async () => {
+        await tick();
+        const out = run();
+        stats.reads += out.size;
+        return out;
+      },
+      run,
+    };
+  }
+
+  async function runTransaction(fn) {
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const reads = new Map();
+      const queries = [];
+      const writes = [];
+      const tx = {
+        get: async (x) => {
+          if (writes.length) throw new Error("取引の中で、書いたあとに読んだ");
+          await tick();
+          const f = faults.findIndex((y) => y.when(x));
+          if (f >= 0) throw faults.splice(f, 1)[0].err;
+          if (x.kind === "query") {
+            const ids = x.rows();
+            queries.push({x, key: ids.join("|")});
+            for (const p of ids) reads.set(p, verOf(p));
+            stats.reads += ids.length;
+            return x.run();
+          }
+          reads.set(x.path, verOf(x.path));
+          stats.reads += 1;
+          return snapOf(x.path);
+        },
+        /* 書類をまとめて読む（Admin SDK の `tx.getAll`。読みは1本ずつと同じに数える） */
+        getAll: async (...xs) => {
+          const out = [];
+          for (const x of xs) out.push(await tx.get(x));
+          return out;
+        },
+        set: (ref, v, opt) => {
+          writes.push(["set", ref.path, v, opt]);
+          return tx;
+        },
+        update: (ref, v) => {
+          writes.push(["update", ref.path, v]);
+          return tx;
+        },
+        delete: (ref) => {
+          writes.push(["delete", ref.path]);
+          return tx;
+        },
+      };
+      const out = await fn(tx);
+      await tick();
+      const stale = [...reads].some(([p, v]) => verOf(p) !== v) ||
+        queries.some((q) => q.x.rows().join("|") !== q.key);
+      if (stale) {
+        stats.retries += 1;
+        continue;
+      }
+      for (const [op, p, v, opt] of writes) write(op, p, v, opt);
+      stats.commits += 1;
+      return out;
+    }
+    throw Object.assign(new Error("ABORTED"), {code: 10});
+  }
+
+  const db = {
+    collection: (name) => collRef(name),
+    doc: (p) => docRef(p),
+    runTransaction,
+    getAll: async (...refs) => Promise.all(refs.map((r) => r.get())),
+  };
+  return {db, docs, stats, faults};
+}
+
+/** 偽の firebase-admin。`firestore()` は、いま差している Firestore を返す */
+export function fakeAdmin(holder) {
+  return {
+    apps: [{}],
+    initializeApp: () => {},
+    firestore: Object.assign(() => holder.db, {
+      FieldValue: {
+        increment: (n) => ({[INC]: n}),
+        delete: () => ({[DEL]: true}),
+        serverTimestamp: () => Date.now(),
+      },
+    }),
+  };
+}
+
+/** 記録（`error` は数える。窓の鳴りを見るため） */
+export const logs = {error: [], warn: []};
+const fakeFunctions = {
+  logger: {
+    info: () => {},
+    warn: (...a) => logs.warn.push(a.map(String).join(" ")),
+    error: (...a) => logs.error.push(a.map(String).join(" ")),
+  },
+};
+
+/* ================================================================ 読み込み */
+
+const nodeRequire = createRequire(import.meta.url);
+
+/**
+ * `lib/` の1枚を、偽物を差して読み込む。
+ * @param {string} name `lib/` からの名前（`game/http` など。`.js` なし）
+ * @param {object} o `{holder, patches, stubs}`。patches は `{名前: [[外す字, 入れる字]]}`、
+ *   stubs は `{名前: exports}`（`liveChat` など、`lib/` からの名前で）
+ * @return {object} exports
+ */
+export function load(name, {holder, patches = {}, stubs = {}} = {}) {
+  const admin = fakeAdmin(holder);
+  const loaded = new Map();
+  const hits = new Map();
+  const one = (abs) => {
+    const rel = abs.slice(LIB.length + 1).replace(/\.js$/, "");
+    if (stubs[rel]) return stubs[rel];
+    if (loaded.has(rel)) return loaded.get(rel);
+    const file = join(LIB, `${rel}.js`);
+    let src = readFileSync(file, "utf8");
+    for (const [from, to] of patches[rel] ?? []) {
+      if (!src.includes(from)) {
+        throw new Error(`細工が当たらない（${rel}）: ${from}`);
+      }
+      src = src.split(from).join(to);
+      hits.set(rel, (hits.get(rel) ?? 0) + 1);
+    }
+    const mod = {exports: {}};
+    loaded.set(rel, mod.exports);
+    const req = (id) => {
+      if (id === "firebase-admin") return admin;
+      if (id === "firebase-functions") return fakeFunctions;
+      if (id.startsWith(".")) return one(resolve(dirname(file), id));
+      if (stubs[id]) return stubs[id];
+      return nodeRequire(id);
+    };
+    new Function("require", "exports", "module", "__filename", "__dirname", src)(
+      req, mod.exports, mod, file, dirname(file),
+    );
+    loaded.set(rel, mod.exports);
+    return mod.exports;
+  };
+  const out = one(join(LIB, name));
+  for (const [rel, list] of Object.entries(patches)) {
+    if ((hits.get(rel) ?? 0) !== list.length) {
+      throw new Error(`細工が ${rel} に読み込まれていない（読み込みの道の外）`);
+    }
+  }
+  return out;
+}
+
+/* ================================================================ 叩く */
+
+/** 合言葉。**ぜんぶ偽の字** */
+export const TOKENS = {
+  "Bearer a": "uidAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "Bearer b": "uidBBBBBBBBBBBBBBBBBBBBBBBBB",
+  "Bearer c": "uidCCCCCCCCCCCCCCCCCCCCCCCCC",
+  "Bearer t": "uidTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "Bearer owner": "uidOWNEROWNEROWNEROWNEROWNER",
+};
+export const UID = {
+  a: TOKENS["Bearer a"],
+  b: TOKENS["Bearer b"],
+  c: TOKENS["Bearer c"],
+  t: TOKENS["Bearer t"],
+  owner: TOKENS["Bearer owner"],
+};
+
+/**
+ * 結んだチャンネル（`whoIs` の `channelId`）。**ぜんぶ偽の字。** `b` と `t` は結んでいない。
+ * 既定の `hasCharacter` では、`a` だけがキャラクターを持つ（`c` は持たない）。
+ * 本物の引き当て（`wardrobe.ts`）で確かめる見張りは、`deps.hasCharacter` を差し替える
+ */
+export const CHANNELS = {
+  "Bearer a": "UCselftestAAAAAAAAAAAAAA",
+  "Bearer c": "UCselftestCCCCCCCCCCCCCC",
+  "Bearer owner": "UCselftestOWNEROWNEROWNE",
+};
+
+/**
+ * 口を叩く道具一式を作る（時計・1日の枠・`res` の偽物）。
+ * @param {object} http `lib/game/http.js` の exports
+ * @param {object} clock `{t}`（ms）。進めると口の時計が進む
+ * @return {object} `{call, quota}`
+ */
+export function caller(http, clock) {
+  const quota = new Map();
+  const deps = {
+    whoIs: async (h) => (TOKENS[h] ?
+      {uid: TOKENS[h], name: "x", ...(CHANNELS[h] ? {channelId: CHANNELS[h]} : {})} :
+      null),
+    ownerUid: async (h) => (h === "Bearer owner" ? UID.owner : null),
+    takeQuota: async (who, kind, limit) => {
+      const k = `${kind}_${who}`;
+      const n = quota.get(k) ?? 0;
+      if (n >= limit) return false;
+      quota.set(k, n + 1);
+      return true;
+    },
+    now: () => clock.t,
+    hasCharacter: async (channelId) => channelId === CHANNELS["Bearer a"],
+  };
+  const call = async (method, path, auth, body = {}) => {
+    const out = {status: 200, headers: {}, body: undefined};
+    const res = {
+      set: (k, v) => {
+        out.headers[k] = v;
+        return res;
+      },
+      status: (n) => {
+        out.status = n;
+        return res;
+      },
+      json: (b) => {
+        out.body = structuredClone(b);
+      },
+    };
+    out.handled = await http.handleGame({method, path, auth, body}, res, deps);
+    return out;
+  };
+  return {call, quota, deps};
+}
+
+/* ================================================================ 回し方 */
+
+/**
+ * 確かめを全部回し、対照（守りを1本ずつ外した写し）で狙った確かめだけが
+ * 赤くなるかを見る。終了コードまで決める。
+ *
+ * @param {object} o
+ * @param {string} o.title 見出し
+ * @param {Array<{name: string, run: Function}>} o.checks 確かめ。
+ *   `run(env)` は true か、落ちた理由の字を返す
+ * @param {Object<string, {patches: object, red: string[]}>} o.breaks 対照
+ * @param {Function} o.envOf `(patches) => env`（読み込み直したもの）
+ * @param {number} o.mustPass 先に通らなければならない確かめの数（§15）
+ */
+export async function runAll({title, checks, breaks, envOf, mustPass}) {
+  const runChecks = async (patches, loud) => {
+    const failed = [];
+    for (const c of checks) {
+      let r;
+      try {
+        r = await c.run(await envOf(patches));
+      } catch (e) {
+        r = `投げた: ${String(e?.stack ?? e).slice(0, 300)}`;
+      }
+      const good = r === true;
+      if (!good) failed.push(c.name);
+      if (loud) console.log(`  ${good ? "ok" : "NG"}   ${c.name}${good ? "" : ` — ${r}`}`);
+    }
+    return failed;
+  };
+
+  const only = process.env.BREAK;
+  if (only) {
+    if (!breaks[only]) blind(`知らない BREAK: ${only}`);
+    console.log(`# ${title}（BREAK=${only}: ${breaks[only].why}）`);
+    const failed = await runChecks(breaks[only].patches, true);
+    console.log(`\n落ちた ${failed.length} 本: ${failed.join(" / ") || "なし"}`);
+    process.exit(failed.length ? 1 : 0);
+  }
+
+  console.log(`# ${title}`);
+  const failed = await runChecks({}, true);
+  const passed = checks.length - failed.length;
+  if (passed < mustPass) {
+    blind(`通った確かめが ${passed} 本（${mustPass} 本は通るはず）。偽物が壊れている`);
+  }
+  let bad = failed.length;
+
+  console.log("\n# 対照: 守りを1本ずつ外すと、狙った確かめだけが赤くなる");
+  for (const [tag, b] of Object.entries(breaks)) {
+    let red;
+    try {
+      red = await runChecks(b.patches, false);
+    } catch (e) {
+      console.log(`  NG   BREAK=${tag} — 読み込めない: ${String(e).slice(0, 200)}`);
+      bad += 1;
+      continue;
+    }
+    const want = [...b.red].sort().join(" / ");
+    const got = [...red].sort().join(" / ");
+    const good = want === got;
+    if (!good) bad += 1;
+    console.log(`  ${good ? "ok" : "NG"}   BREAK=${tag}（${b.why}）→ ` +
+      (good ? `赤いのは狙った ${red.length} 本だけ` : `赤: [${got}] 狙い: [${want}]`));
+  }
+  console.log(`\n確かめ ${checks.length} 本・対照 ${Object.keys(breaks).length} 本 / 落ちた ${bad}`);
+  process.exit(bad ? 1 : 0);
+}
