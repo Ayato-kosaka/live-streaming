@@ -1063,7 +1063,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /* 札は屋台の並びの手前（左端の屋台の脇）。並びの右端の先に立てると、隣の工事中の橋が市場に見えた（レビュー第2周） */
   const stalls = M.stalls?.length ? M.stalls : null;
   const signX = stalls ? Math.min(...stalls.map((p) => p[0])) - 44 : M.x + M.len / 2 + 40;
-  const signY = stalls ? Math.max(...stalls.map((p) => p[1])) + 34 : M.y + 58;
+  /* 札は屋台の列の西の端の足元（通りの北のふち。屋台を通りへ出したので、根もとは屋台の足元にそろえる） */
+  const signY = stalls ? Math.max(...stalls.map((p) => p[1])) + 4 : M.y + 58;
   addSign({ label: NAMES.market, at: "stand", x: signX, y: signY, spot: "market" });
   obstacles.push({ x: signX, y: signY, r: 8 });
   markY.set("market", M.y - 140);
@@ -1139,15 +1140,40 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 板が開いているあいだは進めない（板を閉じたときに島の上で見られる）。動きを減らす設定とポスターでは出さない。
    * 絵（`errand-tram` など）が届くまでは、形の分かる簡単な描き
    */
-  /* 停まる所は、桟橋（東のふち）と、かまどの広場の西の口のかまどのあいだ（約 80 単位）。乗り物はそこに収まる大きさに縮める */
-  const RIDE_Y = E.y + 62;
+  /* 停まる所は、桟橋（東のふち）と、かまどの広場の西の口のかまどのあいだ（約 80 単位）。乗り物はそこに収まる大きさに縮める。
+     足元は巣箱と主人公の立つ所より奥（前は手前に停まって、主人公と巣箱を隠していた。第3周・配信の中） */
+  const RIDE_Y = E.y + 4;
   const RIDE_STOP = E.x + 63;
+  /* 停留所の柱（おつかいの板の「出かけている」画と同じ青い丸）。乗り物の前（西の端）の足元に立てる */
+  {
+    const px = RIDE_STOP - 46;
+    const py = RIDE_Y + 10;
+    const stop = new Graphics();
+    stop.ellipse(0, 0, 7, 2.6).fill({ color: 0x2f3d26, alpha: 0.25 });
+    stop.roundRect(-1.8, -46, 3.6, 46, 1.6).fill(0x5d6470);
+    stop.circle(0, -50, 9.5).fill(0x2f6fd0).stroke({ color: 0xffffff, width: 2.2 });
+    stop.roundRect(-4.5, -52, 9, 4, 1.5).fill(0xffffff);
+    stop.position.set(px, py);
+    stop.zIndex = py;
+    things.addChild(stop);
+    tag(stop, "errand-stop", "prop", () => py);
+  }
   const RIDE_K = 0.78;
-  /** 来る・停まる・乗る（降りる）・去るの時刻（秒） */
-  const RIDE_IN = 1.3;
-  const RIDE_BOARD = RIDE_IN + 0.35;
-  const RIDE_GO = RIDE_IN + 1.0;
-  const RIDE_END = RIDE_GO + 1.5;
+  /**
+   * 来る・停まる・乗る（降りる）・去るの時刻（秒）。前は 120 来て 220 去る 3.8 秒で、停留所のそばで
+   * ふっと現れてすぐ薄れて消えた（第3周・要望の高）。いまは遠くから走って来て停留所で停まり、
+   * 小鳥が乗り降りしてから走り出し、遠くへ走り去ってから薄れる
+   */
+  const RIDE_IN = 2.6;
+  const RIDE_BOARD = RIDE_IN + 0.5;
+  const RIDE_GO = RIDE_IN + 1.7;
+  const RIDE_END = RIDE_GO + 3.0;
+  /**
+   * 来る道のり・去る道のり（ワールド単位。停留所から東）。浜の道（beach-lane）からかまどの広場のまん中を抜け、
+   * 東の口（han-east）まで。広場の西の2口（y 1071 と 1157）のあいだを通るので、かまどに重ならない
+   */
+  const RIDE_FROM = 440;
+  const RIDE_AWAY = 500;
   const rideBox = new Container();
   rideBox.visible = false;
   rideBox.position.set(RIDE_STOP, RIDE_Y);
@@ -1232,23 +1258,24 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const t = a.t;
     let x: number;
     let moving = true;
-    if (t < RIDE_IN) x = RIDE_STOP + 120 * (1 - easeOut(t / RIDE_IN));
+    if (t < RIDE_IN) x = RIDE_STOP + RIDE_FROM * (1 - easeOut(t / RIDE_IN));
     else if (t < RIDE_GO) {
       x = RIDE_STOP;
       moving = false;
-    } else x = RIDE_STOP + 220 * easeIn(Math.min(1, (t - RIDE_GO) / (RIDE_END - RIDE_GO)));
+    } else x = RIDE_STOP + RIDE_AWAY * easeIn(Math.min(1, (t - RIDE_GO) / (RIDE_END - RIDE_GO)));
     rideBox.position.set(x, RIDE_Y);
     /* 来るときは西向き（絵を返す）、去るときは東向き。向きを変える一瞬だけ、少し縮めて回ったように見せる */
     const turn = t >= RIDE_GO ? Math.min(1, (t - RIDE_GO) / 0.18) : 0;
     rideBox.scale.set((t < RIDE_GO ? -1 : 0.6 + 0.4 * turn) * RIDE_K, RIDE_K);
-    /* 来るときと去るときは、うすく出て・うすく消える（かまどの前を通る間は透けている） */
-    rideBox.alpha = Math.min(1, t / 0.6, Math.max(0, (RIDE_END - t) / 0.7));
+    /* 遠くの端でだけ、うすく出て・うすく消える（停留所のそばでは消えない。走り去ってから薄れる） */
+    rideBox.alpha = Math.min(1, t / 0.4, Math.max(0, (RIDE_END - t) / 0.5));
     /* 弾み: 走るあいだは小さく、停まった直後に1回大きく、出る前にエンジンで細かく */
     const idle = !moving && t > RIDE_BOARD;
     rideBody.y = moving ? -Math.abs(Math.sin(t * 16)) * 1.6 : idle ? -Math.abs(Math.sin(t * 34)) * 1.2 : -Math.max(0, Math.sin((t - RIDE_IN) * 9)) * 2.4 * Math.max(0, 1 - (t - RIDE_IN) * 3);
     rideWheels.clear();
     const spin = moving ? t * 14 : 0;
-    for (const wx of a.wheels) {
+    /* 車輪は、描いた絵が届くまでの簡単な描きのときだけ（絵の下に黒い車輪が3つ残っていた。第3周・配信の中） */
+    if (!rideImg.visible) for (const wx of a.wheels) {
       rideWheels.circle(wx, -4, a.r).fill(0x33302b);
       rideWheels.circle(wx, -4, a.r * 0.45).fill(0x9a958c);
       rideWheels.moveTo(wx + Math.cos(spin) * a.r * 0.8, -4 + Math.sin(spin) * a.r * 0.8).lineTo(wx - Math.cos(spin) * a.r * 0.8, -4 - Math.sin(spin) * a.r * 0.8).stroke({ color: 0xe8e3d8, width: 1.2 });
@@ -1268,14 +1295,60 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
 
   /* ---- 予定地。建つまでは名所ごとの「建つ前」の姿、建ったら名所（工事の動きのあとに出る）。空き地は描かない ---- */
-  type PlotV = { site: PlotSite; s: Sprite; front: Sprite | null; sign: SignV | null; built: boolean | null; anim: number };
+  type PlotV = {
+    site: PlotSite;
+    s: Sprite;
+    hit: Graphics;
+    /** 足元の当たり（置かれるまでは半径 0。見えない壁にしない） */
+    ob: Ob | null;
+    obR: number;
+    front: Sprite | null;
+    sign: SignV | null;
+    built: boolean | null;
+    anim: number;
+    /** 工事中の足元（土の区画と縄の柵）。建つ前のあいだだけ出す。橋の予定地は川の上なので持たない */
+    yard: Graphics | null;
+  };
   const plots = new Map<string, PlotV>();
+  /**
+   * 工事中の足元。土をならした区画と、杭に渡した縄の柵（第3周・デザインの高「工事中の建物が雪原に浮いた箱に見える」）。
+   * 建つ前の姿の絵の下（足元の影の層）に敷く。杭の手前の半分は絵の足元より手前に出る
+   */
+  function plotYard(p: PlotSite): Graphics {
+    const g = new Graphics();
+    const rx = p.w / 2 + 12;
+    const ry = Math.max(16, Math.min(p.d, 70) / 2 + 8);
+    const cy = p.y - ry * 0.55;
+    g.ellipse(p.x, cy, rx + 4, ry + 3).fill({ color: 0xc9b9a0, alpha: 0.35 });
+    g.ellipse(p.x, cy, rx, ry).fill({ color: 0x9c7a52, alpha: 0.42 });
+    g.ellipse(p.x - rx * 0.25, cy + ry * 0.2, rx * 0.45, ry * 0.35).fill({ color: 0x86663f, alpha: 0.3 });
+    const posts: [number, number][] = [];
+    const n = 10;
+    for (let i = 0; i < n; i++) {
+      const a = (Math.PI * 2 * i) / n + Math.PI / n;
+      posts.push([p.x + Math.cos(a) * (rx + 2), cy + Math.sin(a) * (ry + 2)]);
+    }
+    for (let i = 0; i < n; i++) {
+      const [ax, ay] = posts[i];
+      const [bx, by] = posts[(i + 1) % n];
+      g.moveTo(ax, ay - 7).quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 - 4, bx, by - 7).stroke({ color: 0xd9c08a, width: 1.4, alpha: 0.9 });
+    }
+    for (const [x, y] of posts) {
+      g.ellipse(x, y + 0.5, 3, 1.2).fill({ color: 0x2f3d26, alpha: 0.25 });
+      g.roundRect(x - 1.6, y - 9, 3.2, 9.5, 1.2).fill(0x7a5634);
+    }
+    g.visible = false;
+    under.addChild(g);
+    return g;
+  }
   /* 置き場は定義の予定地と、空き地に割り当てた候補のうち絵の在るもの（`geo.sites`。layout.ts） */
   for (const p of geo.sites) {
     const name = PLOTS.find((q) => q.id === p.id)?.name ?? "";
     const s = slot(p.x, p.y, `plot:${p.id}`, "plot");
     /* 札は名所の名前（「予定地」は遊ぶ人の言葉ではない。decisions2 1-9）。橋の予定地は川の上なので立てない */
-    const sign = p.bridge ? null : addSign({ label: name, at: "stand", x: p.x + Math.min(82, p.w / 2 + 16), y: p.y + 10, small: true, spot: `plot:${p.id}` });
+    const sign = p.bridge
+      ? null
+      : addSign({ label: name, at: "stand", x: p.sign?.[0] ?? p.x + Math.min(82, p.w / 2 + 16), y: p.sign?.[1] ?? p.y + 10, small: true, spot: `plot:${p.id}` });
     if (sign) obstacles.push({ x: sign.x, y: sign.y, r: 8 });
     /* 押せる面（絵が届く前・建つ前の低い姿でも押せる大きさ） */
     const hh = Math.max(p.h, 60);
@@ -1285,10 +1358,14 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     things.addChild(hit);
     hitSprites.push({ spot: `plot:${p.id}`, s: hit });
     hitSprites.push({ spot: `plot:${p.id}`, s });
-    /* 橋の予定地は、建てば渡る所なので当たりを置かない（川が歩かせない） */
-    if (!p.bridge) obstacles.push({ x: p.x, y: p.y - Math.min(p.d, 60) / 2, r: Math.min(64, p.w * 0.42) });
+    /* 橋の予定地は、建てば渡る所なので当たりを置かない（川が歩かせない）。置かれるまでは半径 0（applyView が入れる） */
+    const obR = Math.min(64, p.w * 0.42);
+    const ob: Ob | null = p.bridge ? null : { x: p.x, y: p.y - Math.min(p.d, 60) / 2, r: 0 };
+    if (ob) obstacles.push(ob);
     markY.set(`plot:${p.id}`, p.y - p.h - 40);
-    plots.set(p.id, { site: p, s, front: null, sign, built: null, anim: -1 });
+    /* 押せる面は、置かれるまで隠す（雪原しか無い所で「〜の工事を見る」が出ないように。applyView が出す） */
+    hit.visible = false;
+    plots.set(p.id, { site: p, s, hit, ob, obR, front: null, sign, built: null, anim: -1, yard: p.bridge ? null : plotYard(p) });
   }
   const seenBuilt = poster ? new Set<string>() : readSeenBuilt(def.key);
   /** 工事の土ぼこりと、金づちの火花 */
@@ -2008,12 +2085,19 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   function applyView(v: SceneView) {
     view = v;
     const waits: Promise<unknown>[] = [];
+    /* 布をかぶせて見せるのは、次に開く1口だけ。残りの閉じた口は、地面に塗った石の台座だけにする
+       （布の袋が5つ並んで、ゲームの中心の場所が物置に見えていた。第3周・デザインの高。台座は ground.ts） */
+    const nextShut = STOVES.find((u) => !v.stoves[u.id]?.open)?.id ?? null;
     for (const [id, st] of stoves) {
       const s = v.stoves[id];
       const open = !!s?.open;
+      const shown = open || id === nextShut;
+      st.s.visible = shown;
       st.endsAt = s?.endsAt ?? null;
       st.dish = s?.slug ?? null;
       if (st.open !== open) {
+        /* 閉じていた口が開いた（はじめの1回ではない）: かぶせた布が舞い上がって消える（第3周・デザインの高） */
+        if (st.open === false && open && !poster) clothFly(stoveAt[id].x, stoveAt[id].y);
         st.open = open;
         const art = stoveArt(id, open);
         waits.push(
@@ -2035,16 +2119,25 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         });
       }
     }
+    let gridDirty = false;
     for (const [id, pl] of plots) {
       const b = !!v.built[id];
       const here = b || (v.placed?.[id] ?? true);
+      if (pl.ob && pl.ob.r !== (here ? pl.obR : 0)) {
+        pl.ob.r = here ? pl.obR : 0;
+        gridDirty = true;
+      }
       if (!here) {
         /* まだ島に置かれていない。札も絵も出さない（置かれたら次の setView で描く） */
         pl.built = null;
         pl.s.visible = false;
+        pl.hit.visible = false;
+        if (pl.yard) pl.yard.visible = false;
         if (pl.sign) pl.sign.want = false;
         continue;
       }
+      pl.hit.visible = true;
+      if (pl.yard) pl.yard.visible = !b;
       if (pl.built === b) continue;
       pl.built = b;
       if (pl.sign) pl.sign.want = !b;
@@ -2086,6 +2179,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         }),
       );
     }
+    /* 置かれた予定地の当たりが替わったら、歩ける升を作り直す（橋が開いたときは openBridges が作り直す） */
+    if (gridDirty) buildGrid();
     openBridges();
     const w = v.wear;
     const dish = w?.dish ?? null;
@@ -2234,11 +2329,26 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       me.left = dx < 0;
     } else me.dir = dy > 0 ? "front" : "back";
   }
+  /**
+   * 降り立つ点。ページごとに小さくずらす（同時に入った人が同じ点に重なっていた。第3周・リアルタイムの中）。
+   * ずらした先が歩けない・物に当たるときは、降り立つ点そのもの
+   */
+  let spawnAt: { x: number; y: number } | null = null;
+  function spawnPoint(): { x: number; y: number } {
+    if (spawnAt) return spawnAt;
+    const a = Math.random() * Math.PI * 2;
+    const r = 14 + Math.random() * 26;
+    const x = def.spawn.x + Math.cos(a) * r;
+    const y = def.spawn.y + Math.sin(a) * r * 0.5;
+    spawnAt = !poster && clearOf(x, y, 4) ? { x, y } : { x: def.spawn.x, y: def.spawn.y };
+    return spawnAt;
+  }
   /** その遊び場の立つ所へ移して（歩かせない）、場所の方を向く（interaction.md 1.2） */
   function landAt(at: string) {
     if (at === "square") {
-      me.x = def.spawn.x;
-      me.y = def.spawn.y;
+      const p0 = spawnPoint();
+      me.x = p0.x;
+      me.y = p0.y;
       me.dir = "back";
       return;
     }
@@ -2267,8 +2377,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (m === "near") {
       if (opt?.at) landAt(opt.at);
       else if (!landed) {
-        me.x = def.spawn.x;
-        me.y = def.spawn.y;
+        const p0 = spawnPoint();
+        me.x = p0.x;
+        me.y = p0.y;
         me.dir = "back";
       }
       landed = true;
@@ -2914,6 +3025,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     let spot: string | null = null;
     let ratio = 1;
     for (const s of spots) {
+      /* まだ島に置かれていない予定地は数えない（雪原の前で決めるボタンが出ていた。第3周・デザインの高） */
+      if (s.id.startsWith("plot:") && plots.get(s.id.slice(5))?.built == null) continue;
       const reach = s.kind === "kitchen" ? REACH_KITCHEN : REACH;
       const q = Math.hypot(me.x - s.x, (me.y - s.y) * 1.4) / reach;
       if (q < ratio) {
@@ -3122,6 +3235,81 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     return mode === "near" ? 1 : 0;
   }
 
+  /*
+   * 主人公にかかる手前の木・家を透かす（銅像の橋の前でイトスギの陰に主人公がほぼ隠れていた。第3周・デザインの中）。
+   * 近景だけ。足元の線が主人公より手前で、背の高い絵（木・家・名所）の矩形が主人公の矩形に掛かるものを 0.45 へ。
+   * ほかで濃さを動かしている物（乗り物・建つ前の姿など）は触らない（濃さが 1 の物だけを透かし、透かした物だけを戻す）
+   */
+  /** かまどの口が開いたときに舞う布（白い布が回りながら上がって薄れる）。動きを減らす設定では出さない */
+  const cloths: { g: Graphics; t: number }[] = [];
+  function clothFly(x: number, y: number) {
+    if (reduced?.matches) return;
+    const g = new Graphics();
+    g.moveTo(-16, -4).quadraticCurveTo(0, -14, 16, -4).lineTo(12, 8).quadraticCurveTo(0, 2, -12, 8).closePath().fill(0xf6f1e4).stroke({ color: 0xc8bfae, width: 1.2 });
+    g.moveTo(-10, 0).lineTo(10, 0).stroke({ color: 0xb08a5a, width: 1.4, alpha: 0.8 });
+    g.position.set(x, y - 40);
+    over.addChild(g);
+    cloths.push({ g, t: 0 });
+  }
+  function stepCloth(dt: number) {
+    for (let i = cloths.length - 1; i >= 0; i--) {
+      const c = cloths[i];
+      c.t += dt;
+      const k = Math.min(1, c.t / 1.1);
+      c.g.y -= dt * 70 * (1 - k * 0.5);
+      c.g.x += Math.sin(c.t * 7) * dt * 30;
+      c.g.rotation = Math.sin(c.t * 5) * 0.5 + k * 0.8;
+      c.g.alpha = 1 - k;
+      if (k >= 1) {
+        c.g.destroy();
+        cloths.splice(i, 1);
+      }
+    }
+  }
+  /** 近景の上の丸（`GameLive.tsx`）。3つそろうまでは探し直す（あとから出る丸がある） */
+  let hudCache: HTMLElement[] = [];
+  function hudEls(): HTMLElement[] {
+    if (hudCache.length >= 3 && hudCache.every((e) => e.isConnected)) return hudCache;
+    const fr = host.parentElement;
+    hudCache = fr ? [...fr.querySelectorAll<HTMLElement>(".gi-look, .gm-watch, .gi-atlas")] : [];
+    return hudCache;
+  }
+  const SEE_A = 0.45;
+  const seeThrough = new Set<Sprite>();
+  function stepSeeThrough(dt: number) {
+    const k = Math.min(1, dt * 10);
+    const on = mode === "near" && !tr && avatar.visible;
+    const ax0 = me.x - 16;
+    const ax1 = me.x + 16;
+    const ay0 = me.y - 62;
+    const ay1 = me.y - 6;
+    const want = new Set<Sprite>();
+    if (on) {
+      for (const c of things.children) {
+        if (!(c instanceof Sprite) || !c.visible || c.zIndex <= me.y + 2) continue;
+        if (!seeThrough.has(c) && c.alpha !== 1) continue;
+        const tw = c.texture.width * Math.abs(c.scale.x);
+        const th = c.texture.height * Math.abs(c.scale.y);
+        if (th < 48) continue;
+        const x0 = c.x - tw * (c.scale.x < 0 ? 1 - c.anchor.x : c.anchor.x);
+        const y0 = c.y - th * c.anchor.y;
+        if (x0 < ax1 && x0 + tw > ax0 && y0 < ay1 && y0 + th > ay0) want.add(c);
+      }
+    }
+    for (const c of want) {
+      seeThrough.add(c);
+      c.alpha += (SEE_A - c.alpha) * k;
+    }
+    for (const c of seeThrough) {
+      if (want.has(c)) continue;
+      c.alpha += (1 - c.alpha) * k;
+      if (c.alpha > 0.99 || c.destroyed) {
+        if (!c.destroyed) c.alpha = 1;
+        seeThrough.delete(c);
+      }
+    }
+  }
+
   function frame(now: number) {
     if (!alive || !running) return;
     frameNo++;
@@ -3136,6 +3324,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       stepFocus(now);
       stepBuild(dt, t);
       stepRide(dt);
+      stepCloth(dt);
+      stepSeeThrough(dt);
       tellMove(now);
       /* 押しっぱなしの向きは、島が画面の外へ出たら捨てる（ホイールで送った・キーの押し上げを画面の外で離した） */
       if (keys.size && (tick & 7) === 0 && !hostOnScreen()) keys.clear();
@@ -3229,11 +3419,19 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       const y0 = br.top - cr.top - 6;
       const x1 = br.right - cr.left + 6;
       const y1 = br.bottom - cr.top + 6;
+      /* 上の丸（島をながめる・時計・島の地図）の下にもぐる札は出さない。字が半分だけ見えて壊れて見えた
+         （「歩いた国」が「国」、「作った料理」が「だ料」。第3周・不具合の低） */
+      const huds: [number, number, number, number][] = [];
+      for (const e of hudEls()) {
+        const r = e.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) huds.push([r.left - cr.left - 4, r.top - cr.top - 4, r.right - cr.left + 4, r.bottom - cr.top + 4]);
+      }
       for (const sg of signs) {
         if (!sg.box.visible) continue;
         const b = sg.box.getBounds();
         const hit = on && b.x < x1 && b.x + b.width > x0 && b.y < y1 && b.y + b.height > y0;
-        sg.box.alpha = hit ? sa * 0.2 : sa;
+        const under = huds.some((h) => b.x < h[2] && b.x + b.width > h[0] && b.y < h[3] && b.y + b.height > h[1]);
+        sg.box.alpha = under ? 0 : hit ? sa * 0.2 : sa;
       }
     }
     const g = view?.guide ? spotOf(view.guide) : null;

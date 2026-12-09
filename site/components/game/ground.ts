@@ -334,7 +334,8 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
     0.5,
   );
 
-  /* 雪のむら（青い影の斑と、雪の解けた所の草）。ぼかして散らす（のっぺりさせない） */
+  /* 雪のむら（青い影の斑）。ぼかして散らす（のっぺりさせない）。雪の解けた所の薄緑の斑は、近景でしみ・カビに見えたのでやめた
+     （第3周・デザインの高）。乱数の並びは変えない（ほかの散らしの位置がずれないように、引く数はそのまま） */
   ctx.save();
   shorePath(ctx, geo, SAND + 10);
   ctx.clip();
@@ -348,7 +349,9 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
         const y = 100 + r() * (WORLD.h - 200);
         const grass = r() < 0.22;
         c.globalAlpha = grass ? 0.14 + r() * 0.1 : 0.16 + r() * 0.12;
-        ellipse(c, x, y, 30 + r() * 70, 14 + r() * 30, grass ? C.grass : C.snowShadow);
+        const rx = 30 + r() * 70;
+        const ry = 14 + r() * 30;
+        if (!grass) ellipse(c, x, y, rx, ry, C.snowShadow);
       }
     },
     0.25,
@@ -731,7 +734,13 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
       c.stroke();
     });
   }
-  for (const p of def.paths) {
+  /*
+   * 道と面は、下になる種類から塗る（雪 → 板 → 灰の石畳 → 黄土の煉瓦）。交わる所では上の道が下の道を切り、
+   * 灰の石と半透明の灰の帯が黄色い煉瓦の上に散らない（第3周・デザインの高「道の交わりが汚れに見える」）
+   */
+  const paths = [...def.paths].sort((a, b) => surfaceRank(a.surface) - surfaceRank(b.surface));
+  const areas = [...def.areas].sort((a, b) => surfaceRank(a.surface) - surfaceRank(b.surface));
+  for (const p of paths) {
     const s = p.surface ?? (p.kind === "stone" ? "cobble-grey" : "packed-snow");
     const [edge, mid] =
       s === "cobble-ochre"
@@ -746,7 +755,7 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
     soft(ctx, 1.5, pb, (c) => stroke(c, p.pts, p.w, mid));
   }
   /* 石畳の石・雪の轍・板の目 */
-  for (const p of def.paths) {
+  for (const p of paths) {
     if (p.surface === "cobble-ochre") cobbles(ctx, r, p.pts, p.w, C.ochre.stones, C.ochre.joint);
     else if (p.surface === "cobble-grey") cobbles(ctx, r, p.pts, p.w, C.grey.stones, C.grey.joint);
     else if (p.surface === "packed-snow") {
@@ -778,7 +787,7 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
   }
 
   /* 面（広場・橋のたもと・劇場の庭・ハンの中庭・水辺の公園） */
-  for (const a of def.areas) {
+  for (const a of areas) {
     const box = ebox(a.x, a.y, a.rx + 14, a.ry + 12);
     if (a.surface === "snow-lawn") {
       soft(ctx, 6, box, (c) => ellipse(c, a.x, a.y, a.rx + 6, a.ry + 4, C.lawn), 0.5);
@@ -981,6 +990,11 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
 }
 
 /** 板の目（道の向きに直角の線） */
+/** 塗る順（小さいほど下）。黄土の煉瓦の広場と道がいちばん上 */
+function surfaceRank(s: string | undefined): number {
+  return s === "cobble-ochre" ? 4 : s === "cobble-grey" ? 3 : s === "boardwalk" ? 2 : s === "snow-lawn" ? 0 : 1;
+}
+
 function boards(ctx: CanvasRenderingContext2D, pts: readonly XY[], w: number) {
   ctx.save();
   ctx.globalAlpha = 0.55;

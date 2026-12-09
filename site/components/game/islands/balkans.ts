@@ -204,9 +204,9 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
   ["boulevard", "lamp-gas-snow", 1756, 975, 0],
   ["boulevard", "lamp-gas-snow", 1725, 976, 1],
   ["boulevard", "lamp-gas-snow", 1886, 977, 0],
-  ["bazaar", "market-stall-veg", 750, 818, 0],
-  ["bazaar", "market-stall-dairy-honey", 810, 818, 0],
-  ["bazaar", "market-stall-bakery", 870, 818, 0],
+  ["bazaar", "market-stall-veg", 750, 848, 0],
+  ["bazaar", "market-stall-dairy-honey", 810, 848, 0],
+  ["bazaar", "market-stall-bakery", 870, 848, 0],
   ["bazaar", "kilim-rail", 863, 775, 0],
   ["bazaar", "kilim-rail", 775, 780, 0],
   ["bazaar", "pepper-rack", 637, 813, 1],
@@ -344,12 +344,12 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
   ["east-hill-meadow", "tree-birch-snow", 2283, 681, 0],
   ["east-hill-meadow", "tree-walnut-bare", 2240, 711, 1],
   ["east-hill-meadow", "tree-walnut-bare", 2023, 627, 1],
-  ["east-hill-meadow", "tree-walnut-bare", 2270, 751, 0],
+  ["east-hill-meadow", "tree-walnut-bare", 2228, 818, 0],
   ["east-hill-meadow", "tree-fir-snow", 2072, 600, 0],
   ["east-hill-meadow", "tree-fir-snow", 2312, 622, 0],
   ["east-hill-meadow", "tree-fir-snow", 2321, 650, 0],
   ["east-hill-meadow", "tree-fir-snow", 2115, 749, 0],
-  ["east-hill-meadow", "tree-fir-snow", 2315, 738, 0],
+  ["east-hill-meadow", "tree-fir-snow", 2214, 772, 0],
   ["east-hill-meadow", "tree-fir-snow", 1990, 712, 0],
   ["east-hill-meadow", "bush-rosehip", 2216, 783, 0],
   ["east-hill-meadow", "bush-rosehip", 2095, 789, 1],
@@ -511,11 +511,13 @@ const WARDROBE: HouseDef & { site: string } = {
 };
 
 /*
- * 売店（市場の買い取り台を置く建物。オーナー 2026-12-09「売店は安売りスーパー風の建物」）。
- * 市場の屋台の奥（北）に、屋台を前に並べる形で建てる（市場の通りの南はかまどの広場、東は川で空きが無い）。
- * 入口の前は屋台がふさぐので、立つ所は通りの東の端（橋のたもとの広場の手前）に置く
+ * 売店（材料をめやすの値段で売る店。決定 6-2。オーナー 2026-12-09「売店は安売りスーパー風の建物」）。
+ * 市場の屋台の奥（北）に建てる（市場の通りの南はかまどの広場、東は川で空きが無い）。屋台は通りの北のふちまで
+ * 出して、屋台の屋根が売店の足元より下に収まるようにする（正面の入口と窓が見える）。
+ * 立つ所は通りの東の端（橋のたもとの広場の手前）
  */
-const STORE: HouseDef = { ...house(812, 758, 120, 40, 112, "discount-store", "roof", 668, "hall-museum"), stand: [880, 884] };
+/* 札「売店」は看板の下・入口の上（飾りの綱のあたり）に下げる。前は看板の高さで、看板の丸を隠していた（第3周・配信の中） */
+const STORE: HouseDef = { ...house(812, 758, 120, 40, 112, "discount-store", "roof", 694, "hall-museum"), stand: [880, 884] };
 
 export const BALKANS: IslandDef = {
   key: "balkans",
@@ -583,7 +585,8 @@ export const BALKANS: IslandDef = {
   spawn: SPAWN,
   town: TOWN,
   recipe: RECIPE,
-  market: { x: 790, y: 866, len: 250, w: 90, stand: [790, 890], stalls: [[750, 818], [810, 818], [870, 818]] },
+  /* 屋台は通りの北のふちに出す（売店の正面の前。前は 30 奥にあり、屋台の屋根が売店の入口と窓を隠していた。第3周・デザインの中） */
+  market: { x: 790, y: 866, len: 250, w: 90, stand: [790, 890], stalls: [[750, 848], [810, 848], [870, 848]] },
   kitchen: {
     x: 640,
     y: 1110,
@@ -602,7 +605,8 @@ export const BALKANS: IslandDef = {
   plotSites: [
     /* 銅像の橋（スコピエ 10-15 の回）。絵は横:縦が約3:1なので、川の幅に合わせて縮める（目録の `k`） */
     plot("statue-bridge", "river", 1010, 910, 150, 60, 55, [1095, 900], { bridge: "statue-bridge" }),
-    plot("hill-fortress", "rock-hilltop", 690, 660, 220, 130, 160, [690, 700]),
+    /* 札は丘のふもと（坂の登り口の西）。右下だと手前の売店の屋根の上に浮く */
+    plot("hill-fortress", "rock-hilltop", 690, 660, 220, 130, 160, [690, 700], { sign: [650, 770] }),
     plot("white-stairs", "slope", 1240, 560, 160, 116, 110, [1240, 596]),
     plot("mineral-baths", "spring", 1690, 555, 190, 105, 150, [1700, 590]),
     plot("light-bookstore", "old-town-street", 1945, 885, 140, 100, 165, [1945, 919]),
@@ -612,7 +616,7 @@ export const BALKANS: IslandDef = {
   /*
    * 空き地と、建物の候補の置き場（WP-A の決定。候補は stream_catalog の一覧、街歩きの配信1回につき1つ）。
    * 地形の種類（`terrainKind`）が合う空き地へ。合う種類が尽きた候補は `reservedFallback` の順に近い種類へ、
-   * それも尽きたら `overflowZones` から区画を切り出した。ドリップコーヒーの店は予備（見分けが弱い）なので置かない
+   * それも尽きたら `overflowZones` から区画を切り出した（ドリップコーヒーの店も、絵が届いて置く順に入ったので区画を切り出した）
    */
   reservedSites: [
     /* 川岸に舫った船の食堂。河口の手前の西岸 */
@@ -664,7 +668,12 @@ export const BALKANS: IslandDef = {
     "woodland-edge": ["meadow", "hilltop"],
   },
   overflowZones: [
-    { id: "O1", poly: [[2240, 700], [2380, 700], [2380, 800], [2240, 800]], kinds: ["hilltop", "meadow"] },
+    { id: "O1", poly: [[2240, 700], [2380, 700], [2380, 800], [2240, 800]], kinds: ["hilltop", "meadow"],
+      /*
+       * ドリップコーヒーの店。東の丘の肩（宇宙船のカプセルの東）。前は予備として置き場を持たなかったが、建った絵が届いて
+       * 置く順（`PLOTS_DRAWN`）に入ったので、置かれると建設の一覧にだけ出て島のどこにも描かれなかった（第3周・配信の高）
+       */
+      lot: site("O1", "hilltop", 2310, 790, 110, 60, 150, [2310, 824], "lot-c", { plot: "drip-coffee" }) },
     { id: "O2", poly: [[2100, 450], [2220, 450], [2220, 530], [2100, 530]], kinds: ["meadow", "mountain-shoulder"] },
     { id: "O3", poly: [[1860, 990], [1980, 990], [1980, 1070], [1860, 1070]], kinds: ["old-town-street", "square-facing"],
       /* 凱旋門。旧市街の通りの南側（伝説の企画の東）。空き地が足りないので切り出した */
