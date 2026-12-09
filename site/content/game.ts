@@ -950,6 +950,8 @@ export const PLOTS_DRAWN: readonly string[] = [
   "space-capsule",
   "sarmale-diner",
   "cobble-street",
+  "mountain-cookie-stand",
+  "yogurt-shop",
 ];
 
 /** `IslandState.base` の予定地ごとの控えに書く、置いた時刻（epoch ms）の鍵。中身の鍵（`d:`・`e:`・`c:`）とは重ならない */
