@@ -1,0 +1,806 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "p1",
+ "style": "presets/food.json",
+ "sources": {
+  "c11": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/ingest/PVvrm5ddR3M/clips/11_1-19-05_1-22-10.mp4",
+   "watermark": "prism_live",
+   "t0": 4745.0
+  },
+  "c10": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/ingest/PVvrm5ddR3M/clips/10_1-16-35_1-18-20.mp4",
+   "watermark": "prism_live",
+   "t0": 4595.0
+  },
+  "c01": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/ingest/PVvrm5ddR3M/clips/01_0-01-55_0-02-15.mp4",
+   "watermark": "prism_live",
+   "t0": 115.0
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/ingest/PVvrm5ddR3M/clips/02_0-02-35_0-03-20.mp4",
+   "watermark": "prism_live",
+   "t0": 155.0
+  },
+  "c03": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/ingest/PVvrm5ddR3M/clips/03_0-13-25_0-14-15.mp4",
+   "watermark": "prism_live",
+   "t0": 805.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/ingest/PVvrm5ddR3M/clips/04_0-26-20_0-28-20.mp4",
+   "watermark": "prism_live",
+   "t0": 1580.0
+  },
+  "c05": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/ingest/PVvrm5ddR3M/clips/05_0-41-25_0-42-40.mp4",
+   "watermark": "prism_live",
+   "t0": 2485.0
+  },
+  "c06": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/ingest/PVvrm5ddR3M/clips/06_0-43-20_0-48-20.mp4",
+   "watermark": "prism_live",
+   "t0": 2600.0
+  },
+  "c07": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/ingest/PVvrm5ddR3M/clips/07_0-54-20_0-56-20.mp4",
+   "watermark": "prism_live",
+   "t0": 3260.0
+  },
+  "c08": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/ingest/PVvrm5ddR3M/clips/08_0-58-40_1-04-40.mp4",
+   "watermark": "prism_live",
+   "t0": 3520.0
+  },
+  "c12": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/ingest/PVvrm5ddR3M/clips/12_1-24-05_1-24-35.mp4",
+   "watermark": "prism_live",
+   "t0": 5045.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c11",
+   "in": 3660,
+   "out": 3700,
+   "row": 0,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.35,
+    "x": 0.3,
+    "y": 0.42
+   },
+   "note": "0秒目: 答えの画。友達がうまいと言って食べ続ける",
+   "shows": "カレーを食べて笑う友達と本人（食卓）",
+   "scene": {
+    "key": "c:600146f9059c7032",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "食卓で二人がカレーを食べている",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c10",
+   "in": 720,
+   "out": 755,
+   "row": 0,
+   "note": "題の「日本のカレー」。盛り付けた皿の寄り",
+   "shows": "皿に盛ったカレーライスの寄り",
+   "scene": {
+    "key": "c:c1082ed531d1d397",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "作ったカレーライスの寄り",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c11",
+   "in": 1560,
+   "out": 1596,
+   "row": 0,
+   "note": "題の「友達に」。できたカレーを二人で撮る",
+   "shows": "カレーの皿を持って写真を撮る友達と本人",
+   "scene": {
+    "key": "c:e3d9e25b424f951d",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "カレーの皿と友達で記念撮影",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c01",
+   "in": 120,
+   "out": 167,
+   "row": 1,
+   "note": "ゴールデンカレーの箱",
+   "shows": "ゴールデンカレーの箱を見せる本人",
+   "scene": {
+    "key": "c:4fea61b8113bdca5",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "顔の前でゴールデンカレーの箱を見せる",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c02",
+   "in": 195,
+   "out": 246,
+   "row": 1,
+   "note": "箱の寄り（英語の字）",
+   "shows": "ゴールデンカレーの箱の寄り",
+   "scene": {
+    "key": "c:b5df216d7c975f27",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "箱の寄り、店内は写っていない",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c02",
+   "in": 930,
+   "out": 972,
+   "row": 2,
+   "note": "カレーが大好きな友達が来る",
+   "shows": "画に入ってくる友達と本人",
+   "scene": {
+    "key": "c:03a172c852263c8d",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": false,
+    "painted": false,
+    "why": "友達が画に入る、本人の顔は笑うだけ",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c03",
+   "in": 540,
+   "out": 583,
+   "row": 2,
+   "note": "台所で一緒に作る",
+   "shows": "台所で野菜を切る本人と後ろの友達",
+   "scene": {
+    "key": "c:466f9bc5e7a872ab",
+    "related": true,
+    "shows_true": false,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "台所で切る本人、後ろの友達は見えない",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c04",
+   "in": 480,
+   "out": 514,
+   "row": 3,
+   "note": "切ってと頼む場面（台所の野菜）",
+   "shows": "台所でにんじんの皮をむく本人",
+   "scene": {
+    "key": "c:661d7d912228c193",
+    "related": false,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "流しの作業のみ、芋やジャグリング無し",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c04",
+   "in": 2025,
+   "out": 2072,
+   "row": 3,
+   "note": "芋でジャグリング",
+   "shows": "芋を持ってジャグリングを始める友達",
+   "scene": {
+    "key": "c:3eaa5b3b1ddf3300",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "友達が芋を手に持っている",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c04",
+   "in": 2151,
+   "out": 2222,
+   "row": 4,
+   "note": "元の声「すげー」。画と声は同じ秒",
+   "shows": "芋でジャグリングする友達と笑う本人",
+   "scene": {
+    "key": "c:3361758fd0fd7702",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "芋が宙に舞いジャグリング中",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c05",
+   "in": 120,
+   "out": 162,
+   "row": 5,
+   "note": "お米を研ぐ（炊飯器が無いので鍋）",
+   "shows": "鍋の中で米を研ぐ手",
+   "scene": {
+    "key": "c:eeaeed248b391e8e",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "鍋で米を研ぐ手",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c06",
+   "in": 6240,
+   "out": 6282,
+   "row": 5,
+   "note": "鍋で炊く",
+   "shows": "コンロの上の米の鍋",
+   "scene": {
+    "key": "c:d0f936204ffef2eb",
+    "related": true,
+    "shows_true": false,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "米の鍋は流しの上でコンロではない",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c06",
+   "in": 6720,
+   "out": 6759,
+   "row": 6,
+   "note": "指で水を量る",
+   "shows": "米の鍋に指を入れて水を量る手",
+   "scene": {
+    "key": "c:b6f4659c36ef83b2",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "指を入れて水を量る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c07",
+   "in": 2130,
+   "out": 2169,
+   "row": 6,
+   "note": "途中で水を足す",
+   "shows": "青い計量カップで米の鍋に水を足す手",
+   "scene": {
+    "key": "c:ffdcb6f00b7e7fb2",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "青いカップで鍋に水を足す",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c08",
+   "in": 2220,
+   "out": 2260,
+   "row": 7,
+   "note": "ルーを入れる",
+   "shows": "カレールーの固まりのトレーの寄り",
+   "scene": {
+    "key": "c:0a1b5bb7cda1f2bb",
+    "related": true,
+    "shows_true": false,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "ルーの包みを鍋へ、トレーの寄りではない",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c08",
+   "in": 9810,
+   "out": 9851,
+   "row": 7,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.3,
+    "x": 0.75,
+    "y": 0.3
+   },
+   "note": "隠し味のハチミツ（瓶が右上に写る）",
+   "shows": "カレーの鍋とハチミツの瓶を持つ手",
+   "scene": {
+    "key": "c:1265cde8bd340104",
+    "related": true,
+    "shows_true": false,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "鍋はあるがハチミツの瓶が見えない",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c11",
+   "in": 2985,
+   "out": 3034,
+   "row": 8,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.35,
+    "x": 0.3,
+    "y": 0.42
+   },
+   "note": "友達のひと口",
+   "shows": "スプーンでカレーを口へ運ぶ友達",
+   "scene": {
+    "key": "c:899d5371ce7d8054",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "友達がカレーを食べる食卓",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c11",
+   "in": 3372,
+   "out": 3455,
+   "row": 9,
+   "note": "元の声「うますぎる」。画と声は同じ秒",
+   "shows": "カレーを食べた友達の顔",
+   "scene": {
+    "key": "c:f4368e331c9dd73d",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "食べた後の友達の表情、引きの画",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c11",
+   "in": 3465,
+   "out": 3509,
+   "row": 10,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.35,
+    "x": 0.72,
+    "y": 0.42
+   },
+   "note": "元の声「やったー」。画と声は同じ秒",
+   "shows": "喜んで友達を見る本人",
+   "scene": {
+    "key": "c:634329648d1b2ade",
+    "related": false,
+    "shows_true": false,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "本人は俯いて食べ、喜ぶ顔は無い",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c11",
+   "in": 4785,
+   "out": 4831,
+   "row": 11,
+   "note": "友達がユウキ（日本食屋）よりうまいと言う",
+   "shows": "カレーを食べながら話す友達と本人（食卓）",
+   "scene": {
+    "key": "c:a031add7028867b1",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "食卓でカレーを食べる二人",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c11",
+   "in": 4860,
+   "out": 4907,
+   "row": 11,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.35,
+    "x": 0.3,
+    "y": 0.42
+   },
+   "note": "友達の顔",
+   "shows": "うまいと言ってカレーを食べる友達の寄り",
+   "scene": {
+    "key": "c:42ec633b6d72696e",
+    "related": true,
+    "shows_true": false,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "友達の寄りではなく引きの食卓",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c12",
+   "in": 240,
+   "out": 334,
+   "row": 12,
+   "note": "二人でカレーを食べる（締め）",
+   "shows": "カレーを食べ続ける友達と本人",
+   "scene": {
+    "key": "c:bdad5c487d4a0db4",
+    "related": false,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "視聴者への問いと無関係な食事の続き",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  }
+ ],
+ "title": {
+  "text": "🇷🇴ルーマニアの友達に\n日本のカレーを作ったら、\nお店よりうまいって言われた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "lines": [
+   {
+    "text": "ルーマニアの友達に日本のカレーを作ったら、お店よりうまいって言われた！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/voice/curry-p1-v1/p1/01.wav",
+    "tts_text": "[excited]ルーマニアの友達に日本のカレーを作ったら、お店よりうまいって言われた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "ルーマニアの日本食材のスーパーで、ゴールデンカレーを見つけた！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/voice/curry-p1-v1/p1/02.wav",
+    "tts_text": "[excited]ルーマニアの日本食材のスーパーで、ゴールデンカレーを見つけた！",
+    "at": 111
+   },
+   {
+    "text": "台所で一緒に作るのは、カレーが大好きな友達！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/voice/curry-p1-v1/p1/03.wav",
+    "tts_text": "[happy]台所で一緒に作るのは、カレーが大好きな友達！",
+    "at": 209
+   },
+   {
+    "text": "芋を切ってと頼んだら、ジャグリングならできるって！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/voice/curry-p1-v1/p1/04.wav",
+    "tts_text": "[delighted]芋を切ってと頼んだら、ジャグリングならできるって！",
+    "at": 294
+   },
+   {
+    "text": "「すげー！」",
+    "orig_voice": true,
+    "file": "shorts/videos/PVvrm5ddR3M/p1/edit_p1.narr/orig_p1_04.wav",
+    "at": 375
+   },
+   {
+    "text": "次はお米。炊飯器が無いから、鍋で炊く！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/voice/curry-p1-v1/p1/06.wav",
+    "tts_text": "[relaxed]次はお米。炊飯器が無いから、鍋で炊く！",
+    "at": 446
+   },
+   {
+    "text": "指で量った水が少なくて、途中で足した！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/voice/curry-p1-v1/p1/07.wav",
+    "tts_text": "[embarrassed]指で量った水が少なくて、途中で足した！",
+    "at": 530
+   },
+   {
+    "text": "カレーの鍋には、ルーと隠し味のハチミツを入れた。",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/voice/curry-p1-v1/p1/08.wav",
+    "tts_text": "[happy]カレーの鍋には、ルーと隠し味のハチミツを入れた。",
+    "at": 608
+   },
+   {
+    "text": "いよいよ、友達がひと口。",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/voice/curry-p1-v1/p1/09.wav",
+    "tts_text": "[nervous]いよいよ、友達がひと口。",
+    "at": 689
+   },
+   {
+    "text": "「うますぎる！」",
+    "orig_voice": true,
+    "file": "shorts/videos/PVvrm5ddR3M/p1/edit_p1.narr/orig_p1_09.wav",
+    "at": 738
+   },
+   {
+    "text": "「やったー！」",
+    "orig_voice": true,
+    "file": "shorts/videos/PVvrm5ddR3M/p1/edit_p1.narr/orig_p1_10.wav",
+    "at": 821,
+    "mood": "up_pop"
+   },
+   {
+    "text": "しかも、お気に入りの日本食屋のカレーより、うまいって！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/voice/curry-p1-v1/p1/12.wav",
+    "tts_text": "[surprised]しかも、お気に入りの日本食屋のカレーより、うまいって！",
+    "at": 865
+   },
+   {
+    "text": "みんなは、海外の友達に何を作ってあげたい？",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/voice/curry-p1-v1/p1/13.wav",
+    "tts_text": "[happy]みんなは、海外の友達に何を作ってあげたい？",
+    "at": 958
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/dev/shm/w-PVv-t/shorts/videos/PVvrm5ddR3M/p1/spec.json",
+  "fps": 30,
+  "frames": 1052,
+  "seconds": 35.067,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 111,
+    "voice_frames": 103,
+    "cuts": [
+     "PVvrm5ddR3M 1:21:07.0+1.33s",
+     "PVvrm5ddR3M 1:16:59.0+1.17s",
+     "PVvrm5ddR3M 1:19:57.0+1.20s"
+    ],
+    "line": "ルーマニアの友達に日本のカレーを作ったら、お店よりうまいって言われた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 111,
+    "frames": 98,
+    "voice_frames": 90,
+    "cuts": [
+     "PVvrm5ddR3M 0:01:59.0+1.57s",
+     "PVvrm5ddR3M 0:02:41.5+1.70s"
+    ],
+    "line": "ルーマニアの日本食材のスーパーで、ゴールデンカレーを見つけた！",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 209,
+    "frames": 85,
+    "voice_frames": 77,
+    "cuts": [
+     "PVvrm5ddR3M 0:03:06.0+1.40s",
+     "PVvrm5ddR3M 0:13:43.0+1.43s"
+    ],
+    "line": "台所で一緒に作るのは、カレーが大好きな友達！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 294,
+    "frames": 81,
+    "voice_frames": 73,
+    "cuts": [
+     "PVvrm5ddR3M 0:26:36.0+1.13s",
+     "PVvrm5ddR3M 0:27:27.5+1.57s"
+    ],
+    "line": "芋を切ってと頼んだら、ジャグリングならできるって！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 375,
+    "frames": 71,
+    "voice_frames": 63,
+    "cuts": [
+     "PVvrm5ddR3M 0:27:31.7+2.37s"
+    ],
+    "line": "「すげー！」",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 5,
+    "from": 446,
+    "frames": 84,
+    "voice_frames": 76,
+    "cuts": [
+     "PVvrm5ddR3M 0:41:29.0+1.40s",
+     "PVvrm5ddR3M 0:46:48.0+1.40s"
+    ],
+    "line": "次はお米。炊飯器が無いから、鍋で炊く！",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 530,
+    "frames": 78,
+    "voice_frames": 70,
+    "cuts": [
+     "PVvrm5ddR3M 0:47:04.0+1.30s",
+     "PVvrm5ddR3M 0:55:31.0+1.30s"
+    ],
+    "line": "指で量った水が少なくて、途中で足した！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 608,
+    "frames": 81,
+    "voice_frames": 73,
+    "cuts": [
+     "PVvrm5ddR3M 0:59:54.0+1.33s",
+     "PVvrm5ddR3M 1:04:07.0+1.37s"
+    ],
+    "line": "カレーの鍋には、ルーと隠し味のハチミツを入れた。",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 689,
+    "frames": 49,
+    "voice_frames": 41,
+    "cuts": [
+     "PVvrm5ddR3M 1:20:44.5+1.63s"
+    ],
+    "line": "いよいよ、友達がひと口。",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 738,
+    "frames": 83,
+    "voice_frames": 75,
+    "cuts": [
+     "PVvrm5ddR3M 1:20:57.4+2.77s"
+    ],
+    "line": "「うますぎる！」",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 10,
+    "from": 821,
+    "frames": 44,
+    "voice_frames": 36,
+    "cuts": [
+     "PVvrm5ddR3M 1:21:00.5+1.47s"
+    ],
+    "line": "「やったー！」",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 11,
+    "from": 865,
+    "frames": 93,
+    "voice_frames": 85,
+    "cuts": [
+     "PVvrm5ddR3M 1:21:44.5+1.53s",
+     "PVvrm5ddR3M 1:21:47.0+1.57s"
+    ],
+    "line": "しかも、お気に入りの日本食屋のカレーより、うまいって！",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 958,
+    "frames": 94,
+    "voice_frames": 71,
+    "cuts": [
+     "PVvrm5ddR3M 1:24:13.0+3.13s"
+    ],
+    "line": "みんなは、海外の友達に何を作ってあげたい？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 213,
+   "raw_voice_s": 35.37,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 25.3,
+   "cps_voiced": 8.42,
+   "video_s": 35.07,
+   "cps_video": 6.07
+  }
+ },
+ "bgm": {
+  "path": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

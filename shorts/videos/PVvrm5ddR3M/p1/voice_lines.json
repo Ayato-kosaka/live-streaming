@@ -1,0 +1,92 @@
+[
+ {
+  "key": "p1/01",
+  "plan": "p1",
+  "n": 1,
+  "caption": "ルーマニアの友達に日本のカレーを作ったら、お店よりうまいって言われた！",
+  "emotion": "excited",
+  "tts_text": "[excited]ルーマニアの友達に日本のカレーを作ったら、お店よりうまいって言われた！",
+  "bytes": 114
+ },
+ {
+  "key": "p1/02",
+  "plan": "p1",
+  "n": 2,
+  "caption": "ルーマニアの日本食材のスーパーで、ゴールデンカレーを見つけた！",
+  "emotion": "excited",
+  "tts_text": "[excited]ルーマニアの日本食材のスーパーで、ゴールデンカレーを見つけた！",
+  "bytes": 102
+ },
+ {
+  "key": "p1/03",
+  "plan": "p1",
+  "n": 3,
+  "caption": "台所で一緒に作るのは、カレーが大好きな友達！",
+  "emotion": "happy",
+  "tts_text": "[happy]台所で一緒に作るのは、カレーが大好きな友達！",
+  "bytes": 73
+ },
+ {
+  "key": "p1/04",
+  "plan": "p1",
+  "n": 4,
+  "caption": "芋を切ってと頼んだら、ジャグリングならできるって！",
+  "emotion": "delighted",
+  "tts_text": "[delighted]芋を切ってと頼んだら、ジャグリングならできるって！",
+  "bytes": 86
+ },
+ {
+  "key": "p1/06",
+  "plan": "p1",
+  "n": 6,
+  "caption": "次はお米。炊飯器が無いから、鍋で炊く！",
+  "emotion": "relaxed",
+  "tts_text": "[relaxed]次はお米。炊飯器が無いから、鍋で炊く！",
+  "bytes": 66
+ },
+ {
+  "key": "p1/07",
+  "plan": "p1",
+  "n": 7,
+  "caption": "指で量った水が少なくて、途中で足した！",
+  "emotion": "embarrassed",
+  "tts_text": "[embarrassed]指で量った水が少なくて、途中で足した！",
+  "bytes": 70
+ },
+ {
+  "key": "p1/08",
+  "plan": "p1",
+  "n": 8,
+  "caption": "カレーの鍋には、ルーと隠し味のハチミツを入れた。",
+  "emotion": "happy",
+  "tts_text": "[happy]カレーの鍋には、ルーと隠し味のハチミツを入れた。",
+  "bytes": 79
+ },
+ {
+  "key": "p1/09",
+  "plan": "p1",
+  "n": 9,
+  "caption": "いよいよ、友達がひと口。",
+  "emotion": "nervous",
+  "tts_text": "[nervous]いよいよ、友達がひと口。",
+  "bytes": 45
+ },
+ {
+  "key": "p1/12",
+  "plan": "p1",
+  "n": 12,
+  "caption": "しかも、お気に入りの日本食屋のカレーより、うまいって！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]しかも、お気に入りの日本食屋のカレーより、うまいって！",
+  "bytes": 92
+ },
+ {
+  "key": "p1/13",
+  "plan": "p1",
+  "n": 13,
+  "caption": "みんなは、海外の友達に何を作ってあげたい？",
+  "emotion": "happy",
+  "tts_text": "[happy]みんなは、海外の友達に何を作ってあげたい？",
+  "bytes": 70
+ }
+]
