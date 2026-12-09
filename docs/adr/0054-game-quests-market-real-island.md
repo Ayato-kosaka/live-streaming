@@ -114,6 +114,7 @@
 - 画面: 建設クエストの一覧（条件ごとの進み・届ける操作・建つ前は配信を出さない・建ったあとの思い出）、レシピ屋の1行、おつかいの板の言葉は、画面の作り直し（#1650）で直す。案内（`components/game/tutorial.ts`）は `tutorialSkip` で「すすめる」を出し続ける形に直す（#1650）。この PR では型を合わせるだけ（`IslandSheet.tsx` の進みを条件ごとに・見本 `mock.ts` に届ける操作）
 - 建物の候補（街歩きの回ごと）は全部 `PLOTS` に置く（決定16。石の橋は銅像の橋に差し替え）。島の定義が id で置き場を引き、絵と置き場の無いものは、置かれても絵が入るまで島の上に出ない。セルビアの候補は、セルビアで作った料理が無いので条件が1品だけ
 - 三巡目（決定13〜17）: `BUYBACK`・`buybackPrice`・`cheapestInputs`・`Act` の `sell`・`Me.buyback`・くらしの `sold`・`MARKET.steps`・`questDishes`・`plotOrder`・`plotDueAt`・`QUEST.placeEveryDays`・`IslandState.first`・`spend` の並び（はじめのジュエルから）・市場のパネルの買い取り台の欄。試算に買い取り台に売る動き・3日ごとに置く・1人と2人の島（1日2回）・島に入るコイン・はじめに表に在る建物の行
+- 四巡目（決定18〜22）: `ORDERS`・`Order`・`orderPrice`・`dailyOrders`・`Act` の `order`・`Me.orders`・くらしの `orders`（`sell`・`BUYBACK`・`Me.buyback`・くらしの `sold` は消した）、`buildingPlots`・`questDishes(building)`・`recipeUnlocked`/`shelfAdds` の4つ目の引数、`PLOTS_DRAWN`・`nextPlot`・`PLACED_KEY`（`plotDueAt` は消した）、口の `payCoins`・試算の `spendCoins`、案内の `canPay`
 - `docs/island-db.md`・`docs/island-api.md`: 島の文書と島の状態に `errands`・`delivered`・`people`、`base` の形、数え札の `active`、`deliver` の操作、`recipe.buy` の `locked` と控え
 
 ## この日の数（2026-12-09 の試算。全文は試算の出力）
