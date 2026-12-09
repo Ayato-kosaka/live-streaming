@@ -1,0 +1,486 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "p1",
+ "style": "style_p1.json",
+ "sources": {
+  "f_f9b29bf788": {
+   "footage": "f9b29bf788"
+  },
+  "c08": {
+   "path": "/dev/shm/w1664/ingest/sM7InNg3vA0/clips/08_1-49-00_1-56-30.mp4",
+   "watermark": "prism_live",
+   "t0": 6540.0
+  },
+  "c01": {
+   "path": "/dev/shm/w1664/ingest/sM7InNg3vA0/clips/01_0-02-00_0-05-30.mp4",
+   "watermark": "prism_live",
+   "t0": 120.0
+  },
+  "c05": {
+   "path": "/dev/shm/w1664/ingest/sM7InNg3vA0/clips/05_0-57-15_1-00-45.mp4",
+   "watermark": "prism_live",
+   "t0": 3435.0
+  },
+  "c07": {
+   "path": "/dev/shm/w1664/ingest/sM7InNg3vA0/clips/07_1-18-15_1-21-00.mp4",
+   "watermark": "prism_live",
+   "t0": 4695.0
+  },
+  "f_f649252d48": {
+   "footage": "f649252d48"
+  }
+ },
+ "cuts": [
+  {
+   "src": "f_f9b29bf788",
+   "in": 0,
+   "out": 96,
+   "row": 0,
+   "note": "0秒目は画質の高いあやとの動画（いただきますの直前 1:50:15）。答えの行 1:51:08 と別の画（F-112）",
+   "shows": "食卓のすき焼き（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c08",
+   "in": 2400,
+   "out": 2432,
+   "row": 0,
+   "note": "いただきます",
+   "shows": "2人が手を合わせていただきます・すき焼き"
+  },
+  {
+   "src": "c01",
+   "in": 930,
+   "out": 999,
+   "row": 1,
+   "note": "フレッドと2人で並ぶ",
+   "shows": "本人とフレッド・キッチン"
+  },
+  {
+   "src": "c05",
+   "in": 5535,
+   "out": 5619,
+   "row": 2,
+   "note": "鶏肉が写る",
+   "shows": "鍋の鶏肉と白菜"
+  },
+  {
+   "src": "c05",
+   "in": 420,
+   "out": 535,
+   "row": 3,
+   "note": "蓋の無い鍋",
+   "shows": "具の入った鍋・指さす手"
+  },
+  {
+   "src": "c05",
+   "in": 900,
+   "out": 937,
+   "row": 4,
+   "note": "圧力鍋に替える",
+   "shows": "圧力鍋の蓋をかぶせる手"
+  },
+  {
+   "src": "c05",
+   "in": 1740,
+   "out": 1777,
+   "row": 4,
+   "note": "閉まらない",
+   "shows": "圧力鍋の蓋と格闘する手"
+  },
+  {
+   "src": "c05",
+   "in": 2475,
+   "out": 2588,
+   "row": 5,
+   "note": "生の声「なんか燃えてる」",
+   "shows": "圧力鍋と蓋"
+  },
+  {
+   "src": "c05",
+   "in": 4920,
+   "out": 4977,
+   "row": 6,
+   "note": "燃えたタオル",
+   "shows": "タオルで鍋をつかむ手"
+  },
+  {
+   "src": "c05",
+   "in": 5160,
+   "out": 5247,
+   "row": 7,
+   "note": "全部移す",
+   "shows": "圧力鍋から大きい鍋に注ぐ"
+  },
+  {
+   "src": "c07",
+   "in": 0,
+   "out": 58,
+   "row": 8,
+   "note": "煮えていく鍋",
+   "shows": "コンロで煮える鍋"
+  },
+  {
+   "src": "c07",
+   "in": 720,
+   "out": 765,
+   "row": 9,
+   "note": "醤油を入れて混ぜる",
+   "shows": "鍋をおたまで混ぜる本人"
+  },
+  {
+   "src": "c07",
+   "in": 900,
+   "out": 945,
+   "row": 9,
+   "note": "味見",
+   "shows": "味見する本人"
+  },
+  {
+   "src": "c07",
+   "in": 1185,
+   "out": 1298,
+   "row": 10,
+   "note": "生の声「めっちゃ醤油の味する」",
+   "shows": "額に手を当てる本人と鍋"
+  },
+  {
+   "src": "c07",
+   "in": 2430,
+   "out": 2464,
+   "row": 11,
+   "note": "蜂蜜を足す",
+   "shows": "鍋におたま"
+  },
+  {
+   "src": "c07",
+   "in": 2760,
+   "out": 2795,
+   "row": 11,
+   "note": "味を整える",
+   "shows": "鍋を混ぜる手"
+  },
+  {
+   "src": "c08",
+   "in": 3840,
+   "out": 3922,
+   "row": 12,
+   "note": "フレッドの一言",
+   "shows": "食べながら話すフレッドと本人"
+  },
+  {
+   "src": "c08",
+   "in": 4020,
+   "out": 4103,
+   "row": 13,
+   "note": "照れて返す",
+   "shows": "すき焼きを食べながら話す本人とフレッド"
+  },
+  {
+   "src": "f_f649252d48",
+   "in": 30,
+   "out": 120,
+   "row": 14,
+   "note": "締めは画質の高い動画（1:43:52）",
+   "shows": "できあがったすき焼き（あやとが撮った動画）",
+   "kind": "footage"
+  }
+ ],
+ "title": {
+  "text": "人生初のすき焼きを、🇷🇴ルーマニアの友達に作ったら\n「料理の達人」って言われた！"
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "lines": [
+   {
+    "text": "人生初のすき焼きを、ルーマニアの友達に作ったら「料理の達人」って言われた！",
+    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/01.wav",
+    "tts_text": "[excited]人生初のすき焼きを、ルーマニアの友達に作ったら「料理の達人」って言われた！",
+    "at": 0
+   },
+   {
+    "text": "友達フレッドに、料理うまいとこ見せたい！",
+    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/02.wav",
+    "tts_text": "[happy]友達フレッドに、料理うまいとこ見せたい！",
+    "at": 128
+   },
+   {
+    "text": "牛肉は鶏の5倍ぐらいするから、鶏肉で作る。",
+    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/03.wav",
+    "tts_text": "[confident]牛肉は鶏の5倍ぐらいするから、鶏肉で作る。",
+    "at": 197
+   },
+   {
+    "text": "初めてやから、教わった通りに蓋して煮たい。でも、合う蓋が無い。",
+    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/04.wav",
+    "tts_text": "[worried]初めてやから、教わった通りに蓋して煮たい。でも、合う蓋が無い。",
+    "at": 281
+   },
+   {
+    "text": "圧力鍋に替えたら、その蓋が閉まらへん…",
+    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/05.wav",
+    "tts_text": "[nervous]圧力鍋に替えたら、その蓋が閉まらへん…",
+    "at": 396
+   },
+   {
+    "text": "蓋と格闘してたら、なんか燃えてる！？",
+    "orig_voice": true,
+    "file": "shorts/videos/sM7InNg3vA0/p1/edit_p1.narr/orig_p1_05.wav",
+    "at": 470,
+    "mood": "tense_shake"
+   },
+   {
+    "text": "燃えてたのは、タオルやった…",
+    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/07.wav",
+    "tts_text": "[embarrassed]燃えてたのは、タオルやった…",
+    "at": 583
+   },
+   {
+    "text": "もう圧力鍋はやめて、大きい鍋に全部移した！",
+    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/08.wav",
+    "tts_text": "[relaxed]もう圧力鍋はやめて、大きい鍋に全部移した！",
+    "at": 640
+   },
+   {
+    "text": "ここまで、味はいい感じやった。",
+    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/09.wav",
+    "tts_text": "[satisfied]ここまで、味はいい感じやった。",
+    "at": 727
+   },
+   {
+    "text": "なのに、醤油が余ってたから全部入れて、味見したら…",
+    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/10.wav",
+    "tts_text": "[curious]なのに、醤油が余ってたから全部入れて、味見したら…",
+    "at": 785
+   },
+   {
+    "text": "めっちゃ醤油の味する！",
+    "orig_voice": true,
+    "file": "shorts/videos/sM7InNg3vA0/p1/edit_p1.narr/orig_p1_10.wav",
+    "at": 875,
+    "mood": "tense_tilt"
+   },
+   {
+    "text": "蜂蜜を足して、なんとか味をごまかす。",
+    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/12.wav",
+    "tts_text": "[determined]蜂蜜を足して、なんとか味をごまかす。",
+    "at": 988
+   },
+   {
+    "text": "食べたフレッドが、「もう料理の達人だよ」って！",
+    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/13.wav",
+    "tts_text": "[delighted]食べたフレッドが、「もう料理の達人だよ」って！",
+    "at": 1057,
+    "mood": "up_pop"
+   },
+   {
+    "text": "いや、すごいのは僕じゃなくて、すき焼きなんよ！",
+    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/14.wav",
+    "tts_text": "[embarrassed]いや、すごいのは僕じゃなくて、すき焼きなんよ！",
+    "at": 1139
+   },
+   {
+    "text": "みんなは、海外で日本料理作ったことある？",
+    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/15.wav",
+    "tts_text": "[curious]みんなは、海外で日本料理作ったことある？",
+    "at": 1222
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/dev/shm/w1664/repo/shorts/videos/sM7InNg3vA0/p1/spec.json",
+  "fps": 30,
+  "frames": 1312,
+  "seconds": 43.733,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 128,
+    "voice_frames": 120,
+    "cuts": [
+     "f9b29bf788 0.00+3.20s",
+     "1:50:20.0+1.07s"
+    ],
+    "line": "人生初のすき焼きを、ルーマニアの友達に作ったら「料理の達人」って言われた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 128,
+    "frames": 69,
+    "voice_frames": 61,
+    "cuts": [
+     "0:02:31.0+2.30s"
+    ],
+    "line": "友達フレッドに、料理うまいとこ見せたい！",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 197,
+    "frames": 84,
+    "voice_frames": 76,
+    "cuts": [
+     "1:00:19.5+2.80s"
+    ],
+    "line": "牛肉は鶏の5倍ぐらいするから、鶏肉で作る。",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 281,
+    "frames": 115,
+    "voice_frames": 107,
+    "cuts": [
+     "0:57:29.0+3.83s"
+    ],
+    "line": "初めてやから、教わった通りに蓋して煮たい。でも、合う蓋が無い。",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 396,
+    "frames": 74,
+    "voice_frames": 66,
+    "cuts": [
+     "0:57:45.0+1.23s",
+     "0:58:13.0+1.23s"
+    ],
+    "line": "圧力鍋に替えたら、その蓋が閉まらへん…",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 470,
+    "frames": 113,
+    "voice_frames": 105,
+    "cuts": [
+     "0:58:37.5+3.77s"
+    ],
+    "line": "蓋と格闘してたら、なんか燃えてる！？",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 6,
+    "from": 583,
+    "frames": 57,
+    "voice_frames": 49,
+    "cuts": [
+     "0:59:59.0+1.90s"
+    ],
+    "line": "燃えてたのは、タオルやった…",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 640,
+    "frames": 87,
+    "voice_frames": 79,
+    "cuts": [
+     "1:00:07.0+2.90s"
+    ],
+    "line": "もう圧力鍋はやめて、大きい鍋に全部移した！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 727,
+    "frames": 58,
+    "voice_frames": 50,
+    "cuts": [
+     "1:18:15.0+1.93s"
+    ],
+    "line": "ここまで、味はいい感じやった。",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 785,
+    "frames": 90,
+    "voice_frames": 82,
+    "cuts": [
+     "1:18:39.0+1.50s",
+     "1:18:45.0+1.50s"
+    ],
+    "line": "なのに、醤油が余ってたから全部入れて、味見したら…",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 875,
+    "frames": 113,
+    "voice_frames": 105,
+    "cuts": [
+     "1:18:54.5+3.77s"
+    ],
+    "line": "めっちゃ醤油の味する！",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 11,
+    "from": 988,
+    "frames": 69,
+    "voice_frames": 61,
+    "cuts": [
+     "1:19:36.0+1.13s",
+     "1:19:47.0+1.17s"
+    ],
+    "line": "蜂蜜を足して、なんとか味をごまかす。",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 1057,
+    "frames": 82,
+    "voice_frames": 74,
+    "cuts": [
+     "1:51:08.0+2.73s"
+    ],
+    "line": "食べたフレッドが、「もう料理の達人だよ」って！",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 1139,
+    "frames": 83,
+    "voice_frames": 75,
+    "cuts": [
+     "1:51:14.0+2.77s"
+    ],
+    "line": "いや、すごいのは僕じゃなくて、すき焼きなんよ！",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 1222,
+    "frames": 90,
+    "voice_frames": 67,
+    "cuts": [
+     "f649252d48 1.00+3.00s"
+    ],
+    "line": "みんなは、海外で日本料理作ったことある？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 253,
+   "raw_voice_s": 45.07,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 32.23,
+   "cps_voiced": 7.85,
+   "video_s": 43.73,
+   "cps_video": 5.79
+  }
+ },
+ "bgm": {
+  "path": "/dev/shm/w1664/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

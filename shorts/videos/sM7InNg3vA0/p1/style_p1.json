@@ -1,0 +1,5 @@
+{
+ "_note": "すき焼きの回 p1（sM7InNg3vA0・#1664）の様式。型はトラブル・やらかし（presets/trouble.json）。配信の上 y100〜240 に固定のコメントの帯（告知）、下 y1100〜 にお城の絵と PRISM が焼き込まれているので帯で切る（720x1280 の画素。2026-12-09 に 1:49:30 のコマで測った）",
+ "extends": "presets/trouble.json",
+ "watermarks": {"prism_live": {"bands": [[100, 240], [1100, 1280]], "margin": 5}}
+}

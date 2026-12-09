@@ -1,0 +1,119 @@
+[
+ {
+  "key": "p1/01",
+  "plan": "p1",
+  "n": 1,
+  "caption": "人生初のすき焼きを、ルーマニアの友達に作ったら「料理の達人」って言われた！",
+  "emotion": "excited",
+  "tts_text": "[excited]人生初のすき焼きを、ルーマニアの友達に作ったら「料理の達人」って言われた！",
+  "bytes": 120
+ },
+ {
+  "key": "p1/02",
+  "plan": "p1",
+  "n": 2,
+  "caption": "友達フレッドに、料理うまいとこ見せたい！",
+  "emotion": "happy",
+  "tts_text": "[happy]友達フレッドに、料理うまいとこ見せたい！",
+  "bytes": 67
+ },
+ {
+  "key": "p1/03",
+  "plan": "p1",
+  "n": 3,
+  "caption": "牛肉は鶏の5倍ぐらいするから、鶏肉で作る。",
+  "emotion": "confident",
+  "tts_text": "[confident]牛肉は鶏の5倍ぐらいするから、鶏肉で作る。",
+  "bytes": 72
+ },
+ {
+  "key": "p1/04",
+  "plan": "p1",
+  "n": 4,
+  "caption": "初めてやから、教わった通りに蓋して煮たい。でも、合う蓋が無い。",
+  "emotion": "worried",
+  "tts_text": "[worried]初めてやから、教わった通りに蓋して煮たい。でも、合う蓋が無い。",
+  "bytes": 102
+ },
+ {
+  "key": "p1/05",
+  "plan": "p1",
+  "n": 5,
+  "caption": "圧力鍋に替えたら、その蓋が閉まらへん…",
+  "emotion": "nervous",
+  "tts_text": "[nervous]圧力鍋に替えたら、その蓋が閉まらへん…",
+  "bytes": 66
+ },
+ {
+  "key": "p1/07",
+  "plan": "p1",
+  "n": 7,
+  "caption": "燃えてたのは、タオルやった…",
+  "emotion": "embarrassed",
+  "tts_text": "[embarrassed]燃えてたのは、タオルやった…",
+  "bytes": 55
+ },
+ {
+  "key": "p1/08",
+  "plan": "p1",
+  "n": 8,
+  "caption": "もう圧力鍋はやめて、大きい鍋に全部移した！",
+  "emotion": "relaxed",
+  "tts_text": "[relaxed]もう圧力鍋はやめて、大きい鍋に全部移した！",
+  "bytes": 72
+ },
+ {
+  "key": "p1/09",
+  "plan": "p1",
+  "n": 9,
+  "caption": "ここまで、味はいい感じやった。",
+  "emotion": "satisfied",
+  "tts_text": "[satisfied]ここまで、味はいい感じやった。",
+  "bytes": 56
+ },
+ {
+  "key": "p1/10",
+  "plan": "p1",
+  "n": 10,
+  "caption": "なのに、醤油が余ってたから全部入れて、味見したら…",
+  "emotion": "curious",
+  "tts_text": "[curious]なのに、醤油が余ってたから全部入れて、味見したら…",
+  "bytes": 84
+ },
+ {
+  "key": "p1/12",
+  "plan": "p1",
+  "n": 12,
+  "caption": "蜂蜜を足して、なんとか味をごまかす。",
+  "emotion": "determined",
+  "tts_text": "[determined]蜂蜜を足して、なんとか味をごまかす。",
+  "bytes": 66
+ },
+ {
+  "key": "p1/13",
+  "plan": "p1",
+  "n": 13,
+  "caption": "食べたフレッドが、「もう料理の達人だよ」って！",
+  "emotion": "delighted",
+  "tts_text": "[delighted]食べたフレッドが、「もう料理の達人だよ」って！",
+  "bytes": 80
+ },
+ {
+  "key": "p1/14",
+  "plan": "p1",
+  "n": 14,
+  "caption": "いや、すごいのは僕じゃなくて、すき焼きなんよ！",
+  "emotion": "embarrassed",
+  "tts_text": "[embarrassed]いや、すごいのは僕じゃなくて、すき焼きなんよ！",
+  "bytes": 82
+ },
+ {
+  "key": "p1/15",
+  "plan": "p1",
+  "n": 15,
+  "caption": "みんなは、海外で日本料理作ったことある？",
+  "emotion": "curious",
+  "tts_text": "[curious]みんなは、海外で日本料理作ったことある？",
+  "bytes": 69
+ }
+]
