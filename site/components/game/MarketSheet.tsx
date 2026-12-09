@@ -64,7 +64,7 @@ export default function MarketSheet({ p, tab: first }: { p: Play; tab?: Tab }) {
   /* 受け取れるもの（売り上げか、戻ってくる売れ残り）が1つでもあれば、受け取りを出す */
   const claim = p.me.listings.some((l) => l.proceeds > 0 || backOf(l, t) > 0);
   return (
-    <Panel title={first === "back" ? STORE_LABEL : NAMES.market} help={HELP.market} helpName={first === "back" ? NAMES.market : undefined} onClose={p.close}>
+    <Panel title={first === "back" ? STORE_LABEL : NAMES.market} help={HELP.market} helpName={first === "back" ? NAMES.market : undefined} onClose={p.close} holdHeight>
       <div className="g-tabs gp-tabs" role="tablist">
         {(
           [

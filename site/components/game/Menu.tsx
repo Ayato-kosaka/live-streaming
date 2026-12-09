@@ -12,8 +12,8 @@
  * - 見出しの行に自分の姿・名前・コイン・ジュエル。ログインしていない人は姿だけ
  * - 新しいものがあるタイルに赤い点（色だけに頼らず、読み上げにも「新しいものがあります」）
  * - **Tab を閉じこめない**（`aria-modal` を付けない。開閉ボタン＋中身の形）
- * - 戻るで閉じる。開いたときに履歴を1つ積み（Next の `history.state` を消さないよう広げる）、
- *   戻る以外で閉じたときは、自分の積んだ1つが上にあるときだけ1つ戻す
+ * - 戻るで閉じる。履歴の1段は板と分け合う（`backStack.ts`。タイルから板へ移っても積み直さず、
+ *   戻る以外で全部が閉じたときだけ1つ戻す）
  * - パネルの右上に「？」（決定 1-1）。タイルの機能を1行ずつ。数の仕組みは書かない
  */
 
@@ -27,6 +27,7 @@ import { figureOf, type Look } from "./look";
 import { storeKey } from "./local";
 import { Coin, Jewel } from "./ui";
 import { Help } from "./Help";
+import { holdBack } from "./backStack";
 import { MENU_HELP, NAMES } from "./words";
 
 export type TileId = "bag" | "book" | "farm" | "island";
@@ -155,8 +156,6 @@ function MenuHelp({ jewel }: { jewel: boolean }) {
 /* ------------------------------------------------------------ パネル */
 
 /** 戻るで閉じるために積む履歴の印 */
-const MENU_STATE = "gameMenu";
-const ourEntry = () => !!(window.history.state as Record<string, unknown> | null)?.[MENU_STATE];
 
 export default function Menu({
   slot,
@@ -190,10 +189,6 @@ export default function Menu({
   extra: ReactNode;
 }) {
   const first = useRef<HTMLButtonElement>(null);
-  /** 戻るで閉じた（自分の積んだ履歴は、もう戻されている） */
-  const byPop = useRef(false);
-  /** 履歴を積んだ */
-  const pushed = useRef(false);
   /* 開け閉めの口は描くたびに新しいものを持つ（下の効き目は open だけで回す。口が替わっただけで
      「閉じた」とみなして履歴を戻さないため） */
   const live = useRef({ open, setOpen, watch, slot });
@@ -208,11 +203,8 @@ export default function Menu({
   useEffect(() => {
     if (!open) return;
     const { watch: w, slot: sl } = live.current;
-    byPop.current = false;
-    if (!ourEntry()) {
-      window.history.pushState({ ...(window.history.state ?? {}), [MENU_STATE]: 1 }, "");
-      pushed.current = true;
-    }
+    /* 戻るの1段は板と分け合う（タイルから板へ移っても積み直さない。backStack.ts） */
+    const release = holdBack(() => live.current.setOpen(false));
     /* 時計に :focus-visible が付いている＝キーボードで押した（指・マウスで押したときは焦点を動かさない） */
     let keyboard = false;
     try {
@@ -221,11 +213,6 @@ export default function Menu({
       keyboard = false;
     }
     if (keyboard) requestAnimationFrame(() => first.current?.focus({ preventScroll: true }));
-    const pop = () => {
-      byPop.current = true;
-      pushed.current = false;
-      live.current.setOpen(false);
-    };
     const key = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.isComposing) return;
       e.preventDefault();
@@ -237,18 +224,13 @@ export default function Menu({
       const to = (e as FocusEvent).relatedTarget as Node | null;
       if (to && !root.contains(to)) live.current.setOpen(false);
     };
-    window.addEventListener("popstate", pop);
     window.addEventListener("keydown", key);
     root.addEventListener("focusout", out);
     return () => {
-      window.removeEventListener("popstate", pop);
       window.removeEventListener("keydown", key);
       root.removeEventListener("focusout", out);
-      /* 戻る以外で閉じた: 自分の積んだ1つが上にあるときだけ戻す（2回目の戻るで前のページへ出られるように）。
-         まだ開いている（開発の二度起こし）なら戻さない */
-      if (live.current.open) return;
-      if (pushed.current && !byPop.current && ourEntry()) window.history.back();
-      pushed.current = false;
+      /* 手放す。ほかに持ち手（板）が無いときだけ、1拍おいて積んだ1段を戻す */
+      release();
     };
   }, [open, close]);
 

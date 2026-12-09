@@ -14,7 +14,7 @@
  * 統合で `Sheet` が `help` を受け取れるようになったら、`Panel` はそちらへ寄せて消してよい。
  */
 
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Icon from "@/components/ui/IconCore";
 import { helpLabel } from "./words";
 import "@/app/css/gamepanel.css";
@@ -32,6 +32,12 @@ export function Help({ name, children }: { name: string; children: ReactNode }) 
     const t = tip.current;
     if (!b || !t) return;
     const bb = b.getBoundingClientRect();
+    /* 巻く板（メニュー）の中では、吹き出しを画面に貼って出す（板の枠で切られないように）。
+       位置は押した「？」の真下・右をそろえ、画面の端から 8px は空ける */
+    if (getComputedStyle(t).position === "fixed") {
+      t.style.top = `${Math.round(bb.bottom + 8)}px`;
+      t.style.right = `${Math.round(Math.max(8, window.innerWidth - bb.right - 4))}px`;
+    }
     const tb = t.getBoundingClientRect();
     const x = Math.min(tb.width - 22, Math.max(22, bb.left + bb.width / 2 - tb.left));
     t.style.setProperty("--tail", `${Math.round(x)}px`);
@@ -54,10 +60,13 @@ export function Help({ name, children }: { name: string; children: ReactNode }) 
     document.addEventListener("pointerdown", down, true);
     document.addEventListener("keydown", key, true);
     window.addEventListener("resize", aim);
+    /* 板を巻いたら、画面に貼った吹き出しも「？」について行く */
+    window.addEventListener("scroll", aim, true);
     return () => {
       document.removeEventListener("pointerdown", down, true);
       document.removeEventListener("keydown", key, true);
       window.removeEventListener("resize", aim);
+      window.removeEventListener("scroll", aim, true);
     };
   }, [open, aim]);
 
@@ -92,6 +101,7 @@ export function Panel({
   children,
   wide,
   className,
+  holdHeight,
 }: {
   title: string;
   /** 「？」の吹き出しの字。渡さなければ「？」を置かない */
@@ -102,10 +112,18 @@ export function Panel({
   children: ReactNode;
   wide?: boolean;
   className?: string;
+  /** 開いたときの高さで止める（タブを替えるたびに紙が伸び縮みして、タブの並びが上下しないように。中身は中で巻く） */
+  holdHeight?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
+  }, []);
+  const hold = useRef(holdHeight);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!hold.current || !el) return;
+    el.style.height = `${Math.ceil(el.getBoundingClientRect().height)}px`;
   }, []);
   const cls = ["g-sheet", "gp-panel", wide ? "is-wide" : "", className ?? ""].filter(Boolean).join(" ");
   return (

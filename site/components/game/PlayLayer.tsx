@@ -45,6 +45,7 @@ import { greetOf, linesOf } from "@/content/chatter";
 import { GAME_ISLAND, PLOTS, SKIP, STOVES, WEAR_DEFAULT, isPlaced, plotOrder, questProgress, type ActResult, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
 import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";
 import { mockFlagOf } from "./local";
+import { holdBack } from "./backStack";
 import { UI_ART } from "./art";
 import { figureOf, lookKey, type Look } from "./look";
 import { makeGeo } from "./layout";
@@ -702,6 +703,15 @@ export default function PlayLayer(props: PlayProps) {
     setSheet(null);
     els.keys.focus({ preventScroll: true });
   }, [els.keys]);
+  /* 板が開いているあいだ、端末の「戻る」の1段を持つ（戻るで板だけ閉じる。板どうしの切り替えでは
+     積まない。メニューと同じ1段を分け合う。backStack.ts） */
+  const sheetOpen = sheet !== null;
+  const closeRef = useRef(closeSheet);
+  closeRef.current = closeSheet;
+  useEffect(() => {
+    if (!sheetOpen) return;
+    return holdBack(() => closeRef.current());
+  }, [sheetOpen]);
 
   /**
    * 遊ぶにはログインが要る板。ログインしていなければ、1行だけの板を出す（ログインのボタンは置かない）。
