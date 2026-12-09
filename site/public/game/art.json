@@ -71,6 +71,15 @@
    0.976
   ]
  },
+ "canyon-boathouse:built": {
+  "src": "/game/plot/canyon-boathouse-built.webp",
+  "w": 1124,
+  "h": 739,
+  "anchor": [
+   0.487,
+   0.972
+  ]
+ },
  "cheese-olive-focaccia": {
   "src": "/game/dish/cheese-olive-focaccia.webp",
   "w": 512,
@@ -131,6 +140,15 @@
   "h": 443,
   "anchor": [
    0.496,
+   0.975
+  ]
+ },
+ "city-arch:built": {
+  "src": "/game/plot/city-arch-built.webp",
+  "w": 863,
+  "h": 890,
+  "anchor": [
+   0.498,
    0.975
   ]
  },
@@ -266,11 +284,11 @@
  },
  "hill-fortress:built": {
   "src": "/game/plot/hill-fortress-built.webp",
-  "w": 1024,
-  "h": 962,
+  "w": 1351,
+  "h": 848,
   "anchor": [
-   0.476,
-   0.961
+   0.485,
+   0.969
   ],
   "state": "built"
  },
@@ -291,6 +309,15 @@
   "anchor": [
    0.498,
    0.985
+  ]
+ },
+ "honey-fair:built": {
+  "src": "/game/plot/honey-fair-built.webp",
+  "w": 1256,
+  "h": 641,
+  "anchor": [
+   0.482,
+   0.964
   ]
  },
  "hottarakashi-bread": {
@@ -549,6 +576,15 @@
    0.982
   ]
  },
+ "queue-diner:built": {
+  "src": "/game/plot/queue-diner-built.webp",
+  "w": 912,
+  "h": 632,
+  "anchor": [
+   0.464,
+   0.973
+  ]
+ },
  "raisin-walnut-bread": {
   "src": "/game/dish/raisin-walnut-bread.webp",
   "w": 512,
@@ -603,6 +639,15 @@
    0.993
   ]
  },
+ "river-galleon:built": {
+  "src": "/game/plot/river-galleon-built.webp",
+  "w": 1344,
+  "h": 796,
+  "anchor": [
+   0.496,
+   0.97
+  ]
+ },
  "spice": {
   "src": "/game/material/spice.webp",
   "w": 338,
@@ -610,6 +655,15 @@
   "anchor": [
    0.5,
    0.982
+  ]
+ },
+ "spice-market:built": {
+  "src": "/game/plot/spice-market-built.webp",
+  "w": 1618,
+  "h": 749,
+  "anchor": [
+   0.498,
+   0.967
   ]
  },
  "statue-bridge:built": {
@@ -826,6 +880,15 @@
   "anchor": [
    0.496,
    0.977
+  ]
+ },
+ "terrace-cafe:built": {
+  "src": "/game/plot/terrace-cafe-built.webp",
+  "w": 1000,
+  "h": 686,
+  "anchor": [
+   0.425,
+   0.971
   ]
  },
  "tomato": {

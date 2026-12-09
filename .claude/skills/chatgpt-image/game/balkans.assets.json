@@ -381,6 +381,72 @@
    ],
    "refs": "REF1 歩いた国・REF2 作った料理＋配信の写真（品ごと）",
    "how": "1品1つの会話。白い大階段はいまの絵を残す（写真と並べて分かる）。ドリップコーヒーの店は予備なので最後"
+  },
+  {
+   "step": 15,
+   "title": "おつかいの乗り物（小・中・大。2026-12-09 オーナー）",
+   "keys": [
+    "errand-tram",
+    "errand-minibus",
+    "errand-coach"
+   ],
+   "refs": "REF1 歩いた国・REF2 作った料理",
+   "how": "1つの会話で続けて描く（同じ縮尺の仲間）"
+  },
+  {
+   "step": 16,
+   "title": "おつかいのレアアイテム（2026-12-09 オーナー）",
+   "keys": [
+    "rare-gear",
+    "rare-strawberry-yogurt",
+    "rare-dragon-shaver"
+   ],
+   "refs": "REF 作った料理の家・アヒージョの絵",
+   "how": "1つの会話で続けて描く"
+  },
+  {
+   "step": 17,
+   "title": "売店・ペット屋・畑（2026-12-09 オーナー）",
+   "keys": [
+    "discount-store",
+    "pet-shop",
+    "farm-plot-empty",
+    "farm-plot-sprout",
+    "farm-plot-ripe"
+   ],
+   "refs": "REF1 歩いた国・REF2 作った料理",
+   "how": "畑3つは同じ会話で続けて描く"
+  },
+  {
+   "step": 18,
+   "title": "畑の作物（野菜をひとまとめにしない。2026-12-09 オーナー）",
+   "keys": [
+    "crop-tomato",
+    "crop-onion",
+    "crop-garlic",
+    "crop-potato",
+    "crop-carrot",
+    "crop-paprika",
+    "crop-wheat",
+    "crop-beans",
+    "crop-leek",
+    "crop-cabbage",
+    "crop-mushroom"
+   ],
+   "refs": "REF アヒージョの絵",
+   "how": "6枚ごとに会話を分ける"
+  },
+  {
+   "step": 19,
+   "title": "実際に出会った人（2026-12-09 オーナー）",
+   "keys": [
+    "npc-fred",
+    "npc-fred-side",
+    "npc-nextlevel",
+    "npc-nextlevel-side"
+   ],
+   "refs": "REF1 歩いた国・REF2 作った料理",
+   "how": "1人ずつ正面 → 横向きを同じ会話で"
   }
  ],
  "assets": [
@@ -6951,6 +7017,1200 @@
    "estWebpBytes": 45000,
    "note": "2026-12-09 に足した（stream_catalog 表3。1回の街歩きに1つ）",
    "drawStep": 14
+  },
+  {
+   "key": "errand-tram",
+   "manifestKeys": [
+    "errand-tram"
+   ],
+   "ja": "おつかいの乗り物（小）: 東欧の街の路面電車（クリーム色と赤の2色の古い1両）",
+   "group": "errand",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 190,
+    "h": 100,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    1056,
+    556
+   ],
+   "bakePx": "1056×556",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/facility/errand-tram.webp",
+   "usedBy": "おつかい（小）の演出",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the side and from above at about 30 degrees, like the buildings of this island: the long side faces the viewer squarely (not a three-quarter corner view, not isometric), the vehicle points to the RIGHT so its front end is at the right, the roof top is visible, all wheels are visible, the whole vehicle is centred and nothing is cropped. SCENE: PNG with a fully transparent background; no road, no rails, no wires, no ground; only a thin rim of snow under the wheels and the soft contact shadow. Draw the wheels as part of the same single image.\n\nSUBJECT: A small old single-car Eastern European city tram, about 1.7 characters tall including the pantograph and about 3.2 characters long, painted in two colours: a cream upper body and a red (#D2433C) lower body; softly rounded front and back ends; a row of large windows glowing warm amber; a folding diamond-shaped pantograph on the roof; a round headlamp on the front end (right); chunky dark grey wheels on two simple bogies under the body. A soft snow cap along the roof edges, a small fir garland with a red bow under the front window. No logo, no brand badge, no company name, no letters or numbers anywhere on the body, no route sign text, no number plate text, no people inside.",
+   "specificChecks": "進む向きが右／字・番号・ロゴが無い／パンタグラフ／クリームと赤の2色",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A11",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 15
+  },
+  {
+   "key": "errand-minibus",
+   "manifestKeys": [
+    "errand-minibus"
+   ],
+   "ja": "おつかいの乗り物（中）: 白い小型のバス（マルシュルートカ風）",
+   "group": "errand",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 150,
+    "h": 85,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    833,
+    472
+   ],
+   "bakePx": "833×472",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/facility/errand-minibus.webp",
+   "usedBy": "おつかい（中）の演出",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the side and from above at about 30 degrees, like the buildings of this island: the long side faces the viewer squarely (not a three-quarter corner view, not isometric), the vehicle points to the RIGHT so its front end is at the right, the roof top is visible, all wheels are visible, the whole vehicle is centred and nothing is cropped. SCENE: PNG with a fully transparent background; no road, no rails, no wires, no ground; only a thin rim of snow under the wheels and the soft contact shadow. Draw the wheels as part of the same single image.\n\nSUBJECT: A small white minibus like an Eastern European marshrutka shared taxi: a high-roof passenger van, about 1.4 characters tall and about 2.5 characters long, a white body with a thin red stripe along the side, a short rounded bonnet at the front (right), a big windscreen, a row of side windows glowing warm amber, a sliding passenger door in the middle, black rubber wheels with light grey hubcaps, a small roof rack with one wrapped parcel tied on. A soft snow cap on the roof. No logo, no brand badge, no company name, no letters or numbers anywhere on the body, no route sign text, no number plate text, no people inside.",
+   "specificChecks": "進む向きが右／字・番号・ロゴが無い／白い車体",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A11",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 15
+  },
+  {
+   "key": "errand-coach",
+   "manifestKeys": [
+    "errand-coach"
+   ],
+   "ja": "おつかいの乗り物（大）: 長距離バス（明るい緑の車体にオレンジの差し色）",
+   "group": "errand",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 240,
+    "h": 105,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    1333,
+    583
+   ],
+   "bakePx": "1333×583",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/facility/errand-coach.webp",
+   "usedBy": "おつかい（大）の演出",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the side and from above at about 30 degrees, like the buildings of this island: the long side faces the viewer squarely (not a three-quarter corner view, not isometric), the vehicle points to the RIGHT so its front end is at the right, the roof top is visible, all wheels are visible, the whole vehicle is centred and nothing is cropped. SCENE: PNG with a fully transparent background; no road, no rails, no wires, no ground; only a thin rim of snow under the wheels and the soft contact shadow. Draw the wheels as part of the same single image.\n\nSUBJECT: A big long-distance coach bus, about 1.75 characters tall and about 4 characters long: a bright apple-green body with orange accents (an orange stripe along the lower side, orange mirror arms and orange wheel-arch trims), a tall rounded front at the right with a big windscreen and two headlights, a long row of large tinted windows with warm reflections, luggage hatch doors along the lower side, three black wheels with silver hubs. A soft snow cap on the roof. No logo, no brand badge, no company name, no letters or numbers anywhere on the body, no route sign text, no number plate text, no people inside.",
+   "specificChecks": "進む向きが右／字・社名・ロゴが一切無い／緑にオレンジの差し色",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A11",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 15
+  },
+  {
+   "key": "rare-gear",
+   "manifestKeys": [
+    "rare-gear"
+   ],
+   "ja": "レアアイテム: ギア（配信 10-13 の車の変速レバー。金色のつまみ）",
+   "group": "rare",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    320
+   ],
+   "bakePx": "320×320",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/item/rare-gear.webp",
+   "usedBy": "おつかいのレアアイテム",
+   "layoutCount": 0,
+   "subject": "VIEW: an item for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the object itself, filling about 85% of the image in its longest direction; no shadow under it, no table, no hand, no box, no snow, no sparkles or glow rings.\n\nSUBJECT: A rare treasure item: a shiny car gear-shift lever, a short chrome stick standing in a black leather boot with a square chrome collar at its base, topped by a big round knob in polished gold (#E8C15A) with a small gold cog-wheel emblem pressed into its top. No numbers and no shift pattern on the knob.",
+   "specificChecks": "字・数字（シフトの番号）が無い／金色のつまみと歯車の印",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 16,
+   "bakeAs": "item",
+   "bakeWidth": 360
+  },
+  {
+   "key": "rare-strawberry-yogurt",
+   "manifestKeys": [
+    "rare-strawberry-yogurt"
+   ],
+   "ja": "レアアイテム: いちごの飲むヨーグルト（赤と白の瓶）",
+   "group": "rare",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    320
+   ],
+   "bakePx": "320×320",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/item/rare-strawberry-yogurt.webp",
+   "usedBy": "おつかいのレアアイテム",
+   "layoutCount": 0,
+   "subject": "VIEW: an item for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the object itself, filling about 85% of the image in its longest direction; no shadow under it, no table, no hand, no box, no snow, no sparkles or glow rings.\n\nSUBJECT: A rare treasure item: a chubby plastic bottle of strawberry drinking yogurt, a white bottle with a rounded shoulder and a bright red screw cap, a wide pink-red wrap-around band printed only with a big ripe strawberry picture and a few white milk splashes (no writing), a fresh strawberry with green leaves leaning against the bottle.",
+   "specificChecks": "字・ロゴが無い／赤と白",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 16,
+   "bakeAs": "item",
+   "bakeWidth": 360
+  },
+  {
+   "key": "rare-dragon-shaver",
+   "manifestKeys": [
+    "rare-dragon-shaver"
+   ],
+   "ja": "レアアイテム: ドラゴンの柄の電気の髭剃り（配信 10-13 のマーケット「僕のドラゴン」）",
+   "group": "rare",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    320
+   ],
+   "bakePx": "320×320",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/item/rare-dragon-shaver.webp",
+   "usedBy": "おつかいのレアアイテム",
+   "layoutCount": 0,
+   "subject": "VIEW: an item for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the object itself, filling about 85% of the image in its longest direction; no shadow under it, no table, no hand, no box, no snow, no sparkles or glow rings.\n\nSUBJECT: A rare treasure item: a slim cordless electric beard trimmer standing upright, the slender handle glossy black with a bright red-and-gold cartoon dragon coiling all around it (scales, little horns and whiskers, a friendly face), a silver comb-shaped trimming head on top, one small round power button. No writing.",
+   "specificChecks": "字が無い／細い持ち手に巻きつく竜",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 16,
+   "bakeAs": "item",
+   "bakeWidth": 360
+  },
+  {
+   "key": "discount-store",
+   "manifestKeys": [
+    "discount-store"
+   ],
+   "ja": "売店: 東欧の安売りスーパー風の平屋（青い四角い看板に黄色い丸。店名の字・ロゴは描かない）",
+   "group": "play",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 150,
+    "h": 105,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    833,
+    583
+   ],
+   "bakePx": "833×583",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/facility/discount-store.webp",
+   "usedBy": "売店（おつかいの品を売る）",
+   "layoutCount": 0,
+   "subject": "SUBJECT: A small single-storey Eastern European discount supermarket, about 1.75 characters tall and wider than tall: smooth light grey and white rendered walls with a flat roof edged in a dark grey trim; a wide glass sliding entrance in the middle of the front glowing warm inside, with shelves of colourful goods showing through; SIGNATURE: a big square sign panel above the entrance in bright blue (#1E5AA8) carrying only a plain yellow (#FFD400) circle with a thin red ring (no letters, no logo, no words); a neat stack of red plastic shopping baskets and two small shopping trolleys by the door; a snow cap along the roof edge and on top of the sign; warm bulbs along the eaves.",
+   "specificChecks": "店名の字・ロゴが無い（青い四角に黄色い丸だけ）／ガラスの入口・買い物かご",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A11",
+    "A12",
+    "A2"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 17
+  },
+  {
+   "key": "pet-shop",
+   "manifestKeys": [
+    "pet-shop"
+   ],
+   "ja": "ペット屋: クリスマスの小屋の仲間（猫の形の吊り看板・窓に猫のベッド）",
+   "group": "play",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 112,
+    "h": 108,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    622,
+    600
+   ],
+   "bakePx": "622×600",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/facility/pet-shop.webp",
+   "usedBy": "ペット屋",
+   "layoutCount": 0,
+   "subject": "SUBJECT: A small wooden Christmas-market chalet that is a pet shop, about 1.8 characters tall and about as wide as tall, with walls of pale mint-green (#8CCBB0) painted wooden planks and a steep gable roof of chocolate-brown wooden shingles: a rounded snow cap along the ridge and the eaves but most of the shingles still showing, warm bulbs along the roof edge. A wooden door in the middle of the front with a small paw-print wreath. SIGNATURE: a big wooden hanging sign cut in the silhouette of a sitting cat, hanging from an iron bracket at the upper left. A big bay window shows a round plush cat bed with a fluffy cushion, a ball of yarn and a little fish-shaped toy; a stack of tins of pet food (no labels) by the door.",
+   "specificChecks": "猫の形の吊り看板／窓に猫のベッド／生きた動物は描かない",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A11",
+    "A12",
+    "A2"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 17
+  },
+  {
+   "key": "farm-plot-empty",
+   "manifestKeys": [
+    "farm-plot-empty"
+   ],
+   "ja": "畑（耕しただけ）: 木の枠の小さな区画",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 22,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    720,
+    176
+   ],
+   "bakePx": "720×176",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/farm-plot-empty.webp",
+   "usedBy": "畑（空き）",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the front and above at about 30 degrees like the rest of the island, the long side running left to right, the whole plot centred and nothing cropped.\n\nSUBJECT: A small square vegetable garden bed for a cozy winter island: a low raised frame of four chunky rounded wooden planks (warm honey wood, corner posts with little round caps), filled with dark rich brown soil raked into three soft furrows, freshly tilled and empty; a thin soft snow rim on the top edges of the planks only.",
+   "specificChecks": "木の枠・土の畝3本・芽が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A8",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 17
+  },
+  {
+   "key": "farm-plot-sprout",
+   "manifestKeys": [
+    "farm-plot-sprout"
+   ],
+   "ja": "畑（芽が出た）: 木の枠の小さな区画",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 26,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    720,
+    208
+   ],
+   "bakePx": "720×208",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/farm-plot-sprout.webp",
+   "usedBy": "畑（育っている）",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the front and above at about 30 degrees like the rest of the island, the long side running left to right, the whole plot centred and nothing cropped.\n\nSUBJECT: The same small square vegetable garden bed as the previous image (same chunky honey-wood frame, same three furrows of dark brown soil, same thin snow rim on the planks), now with neat rows of small bright green sprouts, two round leaves each, nine sprouts in three rows.",
+   "specificChecks": "前の空きの畑と同じ枠／芽が3列",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A8",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 17
+  },
+  {
+   "key": "farm-plot-ripe",
+   "manifestKeys": [
+    "farm-plot-ripe"
+   ],
+   "ja": "畑（実った）: 木の枠の小さな区画",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 40,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    720,
+    320
+   ],
+   "bakePx": "720×320",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/farm-plot-ripe.webp",
+   "usedBy": "畑（実った）",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the front and above at about 30 degrees like the rest of the island, the long side running left to right, the whole plot centred and nothing cropped.\n\nSUBJECT: The same small square vegetable garden bed as the previous images (same chunky honey-wood frame, same soil, same thin snow rim on the planks), now full and ready to harvest: three rows of lush leafy green plants with ripe produce peeking out (round red tomatoes, orange carrot tops, a few leafy heads).",
+   "specificChecks": "前の畑と同じ枠／実った作物が3列",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A8",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 17
+  },
+  {
+   "key": "crop-tomato",
+   "manifestKeys": [
+    "crop-tomato"
+   ],
+   "ja": "作物の札: トマト（畑で取れる。野菜をひとまとめにしない）",
+   "group": "crop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    320
+   ],
+   "bakePx": "320×320",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/material/crop-tomato.webp",
+   "usedBy": "畑の作物・材料の札",
+   "layoutCount": 0,
+   "subject": "VIEW: a harvested crop for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the crop, filling about 85% of the image; no shadow, no basket, no table, no soil, no hand, no text tag.\n\nSUBJECT: three ripe round red tomatoes on a short green vine with little star-shaped green tops. Fresh, bright and appetising, simple rounded toy-like forms.",
+   "specificChecks": "字が無い／ひと目で何の野菜か分かる",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 18,
+   "bakeAs": "item",
+   "bakeWidth": 320
+  },
+  {
+   "key": "crop-onion",
+   "manifestKeys": [
+    "crop-onion"
+   ],
+   "ja": "作物の札: 玉ねぎ（畑で取れる。野菜をひとまとめにしない）",
+   "group": "crop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    320
+   ],
+   "bakePx": "320×320",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/material/crop-onion.webp",
+   "usedBy": "畑の作物・材料の札",
+   "layoutCount": 0,
+   "subject": "VIEW: a harvested crop for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the crop, filling about 85% of the image; no shadow, no basket, no table, no soil, no hand, no text tag.\n\nSUBJECT: two golden-brown onions with papery skins and dry tufted tops, one cut in half showing pale rings. Fresh, bright and appetising, simple rounded toy-like forms.",
+   "specificChecks": "字が無い／ひと目で何の野菜か分かる",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 18,
+   "bakeAs": "item",
+   "bakeWidth": 320
+  },
+  {
+   "key": "crop-garlic",
+   "manifestKeys": [
+    "crop-garlic"
+   ],
+   "ja": "作物の札: にんにく（畑で取れる。野菜をひとまとめにしない）",
+   "group": "crop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    320
+   ],
+   "bakePx": "320×320",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/material/crop-garlic.webp",
+   "usedBy": "畑の作物・材料の札",
+   "layoutCount": 0,
+   "subject": "VIEW: a harvested crop for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the crop, filling about 85% of the image; no shadow, no basket, no table, no soil, no hand, no text tag.\n\nSUBJECT: a plump white garlic bulb with faint purple stripes and a short dry stem, two loose cloves beside it. Fresh, bright and appetising, simple rounded toy-like forms.",
+   "specificChecks": "字が無い／ひと目で何の野菜か分かる",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 18,
+   "bakeAs": "item",
+   "bakeWidth": 320
+  },
+  {
+   "key": "crop-potato",
+   "manifestKeys": [
+    "crop-potato"
+   ],
+   "ja": "作物の札: じゃがいも（畑で取れる。野菜をひとまとめにしない）",
+   "group": "crop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    320
+   ],
+   "bakePx": "320×320",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/material/crop-potato.webp",
+   "usedBy": "畑の作物・材料の札",
+   "layoutCount": 0,
+   "subject": "VIEW: a harvested crop for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the crop, filling about 85% of the image; no shadow, no basket, no table, no soil, no hand, no text tag.\n\nSUBJECT: three plump light-brown potatoes with a few small eyes. Fresh, bright and appetising, simple rounded toy-like forms.",
+   "specificChecks": "字が無い／ひと目で何の野菜か分かる",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 18,
+   "bakeAs": "item",
+   "bakeWidth": 320
+  },
+  {
+   "key": "crop-carrot",
+   "manifestKeys": [
+    "crop-carrot"
+   ],
+   "ja": "作物の札: にんじん（畑で取れる。野菜をひとまとめにしない）",
+   "group": "crop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    320
+   ],
+   "bakePx": "320×320",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/material/crop-carrot.webp",
+   "usedBy": "畑の作物・材料の札",
+   "layoutCount": 0,
+   "subject": "VIEW: a harvested crop for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the crop, filling about 85% of the image; no shadow, no basket, no table, no soil, no hand, no text tag.\n\nSUBJECT: a bunch of three bright orange carrots with fresh feathery green tops, tied together. Fresh, bright and appetising, simple rounded toy-like forms.",
+   "specificChecks": "字が無い／ひと目で何の野菜か分かる",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 18,
+   "bakeAs": "item",
+   "bakeWidth": 320
+  },
+  {
+   "key": "crop-paprika",
+   "manifestKeys": [
+    "crop-paprika"
+   ],
+   "ja": "作物の札: パプリカ（畑で取れる。野菜をひとまとめにしない）",
+   "group": "crop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    320
+   ],
+   "bakePx": "320×320",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/material/crop-paprika.webp",
+   "usedBy": "畑の作物・材料の札",
+   "layoutCount": 0,
+   "subject": "VIEW: a harvested crop for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the crop, filling about 85% of the image; no shadow, no basket, no table, no soil, no hand, no text tag.\n\nSUBJECT: two glossy bell peppers, one red and one yellow, with short green stems. Fresh, bright and appetising, simple rounded toy-like forms.",
+   "specificChecks": "字が無い／ひと目で何の野菜か分かる",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 18,
+   "bakeAs": "item",
+   "bakeWidth": 320
+  },
+  {
+   "key": "crop-wheat",
+   "manifestKeys": [
+    "crop-wheat"
+   ],
+   "ja": "作物の札: 小麦（畑で取れる。野菜をひとまとめにしない）",
+   "group": "crop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    320
+   ],
+   "bakePx": "320×320",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/material/crop-wheat.webp",
+   "usedBy": "畑の作物・材料の札",
+   "layoutCount": 0,
+   "subject": "VIEW: a harvested crop for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the crop, filling about 85% of the image; no shadow, no basket, no table, no soil, no hand, no text tag.\n\nSUBJECT: a small bundle of golden wheat ears tied with a red ribbon. Fresh, bright and appetising, simple rounded toy-like forms.",
+   "specificChecks": "字が無い／ひと目で何の野菜か分かる",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 18,
+   "bakeAs": "item",
+   "bakeWidth": 320
+  },
+  {
+   "key": "crop-beans",
+   "manifestKeys": [
+    "crop-beans"
+   ],
+   "ja": "作物の札: 白いんげん豆（畑で取れる。野菜をひとまとめにしない）",
+   "group": "crop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    320
+   ],
+   "bakePx": "320×320",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/material/crop-beans.webp",
+   "usedBy": "畑の作物・材料の札",
+   "layoutCount": 0,
+   "subject": "VIEW: a harvested crop for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the crop, filling about 85% of the image; no shadow, no basket, no table, no soil, no hand, no text tag.\n\nSUBJECT: an open green bean pod spilling plump white beans, with a small heap of the white beans beside it. Fresh, bright and appetising, simple rounded toy-like forms.",
+   "specificChecks": "字が無い／ひと目で何の野菜か分かる",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 18,
+   "bakeAs": "item",
+   "bakeWidth": 320
+  },
+  {
+   "key": "crop-leek",
+   "manifestKeys": [
+    "crop-leek"
+   ],
+   "ja": "作物の札: ねぎ（畑で取れる。野菜をひとまとめにしない）",
+   "group": "crop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    320
+   ],
+   "bakePx": "320×320",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/material/crop-leek.webp",
+   "usedBy": "畑の作物・材料の札",
+   "layoutCount": 0,
+   "subject": "VIEW: a harvested crop for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the crop, filling about 85% of the image; no shadow, no basket, no table, no soil, no hand, no text tag.\n\nSUBJECT: two long leeks with white stalks turning into fresh dark green leaves, tied with twine. Fresh, bright and appetising, simple rounded toy-like forms.",
+   "specificChecks": "字が無い／ひと目で何の野菜か分かる",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 18,
+   "bakeAs": "item",
+   "bakeWidth": 320
+  },
+  {
+   "key": "crop-cabbage",
+   "manifestKeys": [
+    "crop-cabbage"
+   ],
+   "ja": "作物の札: キャベツ（畑で取れる。野菜をひとまとめにしない）",
+   "group": "crop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    320
+   ],
+   "bakePx": "320×320",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/material/crop-cabbage.webp",
+   "usedBy": "畑の作物・材料の札",
+   "layoutCount": 0,
+   "subject": "VIEW: a harvested crop for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the crop, filling about 85% of the image; no shadow, no basket, no table, no soil, no hand, no text tag.\n\nSUBJECT: a round fresh green cabbage with crinkled outer leaves. Fresh, bright and appetising, simple rounded toy-like forms.",
+   "specificChecks": "字が無い／ひと目で何の野菜か分かる",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 18,
+   "bakeAs": "item",
+   "bakeWidth": 320
+  },
+  {
+   "key": "crop-mushroom",
+   "manifestKeys": [
+    "crop-mushroom"
+   ],
+   "ja": "作物の札: きのこ（畑で取れる。野菜をひとまとめにしない）",
+   "group": "crop",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 40,
+    "h": 40,
+    "note": "持ち物の札（島の縮尺に乗らない。横 bakeWidth px にそろえて焼く。bakeAs item）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    320,
+    320
+   ],
+   "bakePx": "320×320",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/material/crop-mushroom.webp",
+   "usedBy": "畑の作物・材料の札",
+   "layoutCount": 0,
+   "subject": "VIEW: a harvested crop for the game's inventory, seen from the front and slightly above at about 30 degrees, centred, nothing cropped. SCENE: PNG with a fully transparent background; only the crop, filling about 85% of the image; no shadow, no basket, no table, no soil, no hand, no text tag.\n\nSUBJECT: three button mushrooms with smooth pale beige caps and short stems, one lying on its side. Fresh, bright and appetising, simple rounded toy-like forms.",
+   "specificChecks": "字が無い／ひと目で何の野菜か分かる",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 18,
+   "bakeAs": "item",
+   "bakeWidth": 320
+  },
+  {
+   "key": "npc-fred",
+   "manifestKeys": [
+    "npc-fred"
+   ],
+   "ja": "出会った人: フレッド（レシピ屋の主。正面）",
+   "group": "npc",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 34,
+    "h": 62,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    189,
+    344
+   ],
+   "bakePx": "189×344",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/npc/npc-fred.webp",
+   "usedBy": "レシピ屋の住人",
+   "layoutCount": 0,
+   "subject": "VIEW: facing the viewer, front view. SCENE: PNG with a fully transparent background; only the person, standing on nothing; no ground, no base, only a soft round contact shadow under the feet. The person is a two-heads-tall chibi villager of this cozy island (big round head, small rounded body, short legs, simple dot eyes and a small smile, rosy cheeks), painted as the same hand-made stylized 3D miniature as the attached island assets.\n\nSUBJECT: Fred, a friendly young man the streamer met in Romania, who runs the island's recipe shop: a slim young man with short black hair and a big bright smile, a plain black short-sleeved T-shirt and black trousers, a cream cooking apron tied over them (no writing), holding a blue plastic water jug in one hand; his signature pose: pointing at his own cheek with one finger while smiling.",
+   "specificChecks": "ロゴ・字が無い／頬を指す決めポーズ／青い水差し",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 19
+  },
+  {
+   "key": "npc-fred-side",
+   "manifestKeys": [
+    "npc-fred-side"
+   ],
+   "ja": "出会った人: フレッド（横向き。右を向く）",
+   "group": "npc",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 30,
+    "h": 62,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    167,
+    344
+   ],
+   "bakePx": "167×344",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/npc/npc-fred-side.webp",
+   "usedBy": "レシピ屋の住人",
+   "layoutCount": 0,
+   "subject": "VIEW: the same person as the previous image, now in side view facing RIGHT, walking a small step. SCENE: PNG with a fully transparent background; only the person, standing on nothing; no ground, no base, only a soft round contact shadow under the feet. The person is a two-heads-tall chibi villager of this cozy island (big round head, small rounded body, short legs, simple dot eyes and a small smile, rosy cheeks), painted as the same hand-made stylized 3D miniature as the attached island assets.\n\nSUBJECT: Fred, a friendly young man the streamer met in Romania, who runs the island's recipe shop: a slim young man with short black hair and a big bright smile, a plain black short-sleeved T-shirt and black trousers, a cream cooking apron tied over them (no writing), holding a blue plastic water jug in one hand; the jug held at his side.",
+   "specificChecks": "前の正面と同じ人／右向き",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 19
+  },
+  {
+   "key": "npc-nextlevel",
+   "manifestKeys": [
+    "npc-nextlevel"
+   ],
+   "ja": "出会った人: ネクストレベルニキ（売店の主。正面）",
+   "group": "npc",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 34,
+    "h": 62,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    189,
+    344
+   ],
+   "bakePx": "189×344",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/npc/npc-nextlevel.webp",
+   "usedBy": "売店の住人",
+   "layoutCount": 0,
+   "subject": "VIEW: facing the viewer, front view. SCENE: PNG with a fully transparent background; only the person, standing on nothing; no ground, no base, only a soft round contact shadow under the feet. The person is a two-heads-tall chibi villager of this cozy island (big round head, small rounded body, short legs, simple dot eyes and a small smile, rosy cheeks), painted as the same hand-made stylized 3D miniature as the attached island assets.\n\nSUBJECT: The island's shopkeeper of the discount store, a cheerful man the streamer met on the trip: a round face with a thin moustache and a short trimmed beard, a plain black baseball cap (no logo), a dark green polo shirt with a thin white line along the collar, dark trousers, a slightly proud, pleased grin; arms crossed, chin slightly up.",
+   "specificChecks": "ロゴ・字が無い／黒いキャップ・緑のポロシャツ",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 19
+  },
+  {
+   "key": "npc-nextlevel-side",
+   "manifestKeys": [
+    "npc-nextlevel-side"
+   ],
+   "ja": "出会った人: ネクストレベルニキ（横向き。右を向く）",
+   "group": "npc",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 30,
+    "h": 62,
+    "note": "背は物そのもの（影を含まない）。幅は物の幅"
+   },
+   "family": "K_TOWN",
+   "k": 0.18,
+   "kEffective": 0.18,
+   "pxPerUnit": 5.56,
+   "objectPx": [
+    167,
+    344
+   ],
+   "bakePx": "167×344",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/npc/npc-nextlevel-side.webp",
+   "usedBy": "売店の住人",
+   "layoutCount": 0,
+   "subject": "VIEW: the same person as the previous image, now in side view facing RIGHT, walking a small step. SCENE: PNG with a fully transparent background; only the person, standing on nothing; no ground, no base, only a soft round contact shadow under the feet. The person is a two-heads-tall chibi villager of this cozy island (big round head, small rounded body, short legs, simple dot eyes and a small smile, rosy cheeks), painted as the same hand-made stylized 3D miniature as the attached island assets.\n\nSUBJECT: The island's shopkeeper of the discount store, a cheerful man the streamer met on the trip: a round face with a thin moustache and a short trimmed beard, a plain black baseball cap (no logo), a dark green polo shirt with a thin white line along the collar, dark trousers, a slightly proud, pleased grin; one thumb up.",
+   "specificChecks": "前の正面と同じ人／右向き",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 20000,
+   "note": "2026-12-09 01:20 のオーナーの言葉で足した",
+   "drawStep": 19
   }
  ],
  "keep": [

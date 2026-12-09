@@ -261,6 +261,74 @@
    }
   }
  },
+ "canyon-boathouse-built": {
+  "job": "canyon-boathouse-built",
+  "v": 1,
+  "prompt_sha": "bb213ef7b6",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18b232-8900-83e8-9413-40dda34c9129",
+  "drawn": "2026-12-09",
+  "step": 14,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "photo-5b61279d55af.png",
+   "photo-3c23949865c4.png"
+  ],
+  "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）",
+  "file": "/game/plot/canyon-boathouse-built.webp",
+  "w": 1124,
+  "h": 739,
+  "anchor": [
+   0.487,
+   0.972
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 979,
+  "need_h": 700.0,
+  "scale": 0.715,
+  "bytes": 95286,
+  "shadow": {
+   "px": 5827,
+   "q95_before": 212,
+   "scale": 0.542
+  }
+ },
+ "city-arch-built": {
+  "job": "city-arch-built",
+  "v": 1,
+  "prompt_sha": "b443c7a9a5",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18b176-c82c-83ec-af3e-7594701c4b57",
+  "drawn": "2026-12-09",
+  "step": 14,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "photo-8e9e644439d0.png",
+   "photo-d5463f7c0b5c.png"
+  ],
+  "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）",
+  "file": "/game/plot/city-arch-built.webp",
+  "w": 863,
+  "h": 890,
+  "anchor": [
+   0.498,
+   0.975
+  ],
+  "cutout": false,
+  "specks_dropped": 21,
+  "obj_h_raw": 1160,
+  "need_h": 850.0,
+  "scale": 0.7328,
+  "bytes": 52726,
+  "shadow": {
+   "px": 11170,
+   "q95_before": 210,
+   "scale": 0.548
+  }
+ },
  "concept-balkans-far": {
   "job": "concept-balkans-far",
   "v": 1,
@@ -1198,6 +1266,72 @@
    }
   }
  },
+ "hill-fortress-built": {
+  "job": "hill-fortress-built",
+  "v": 1,
+  "prompt_sha": "76ae03ce75",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18b1db-80a4-83ec-ada6-948007b9dc31",
+  "drawn": "2026-12-09",
+  "step": 14,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "photo-d53333c77a23.png",
+   "photo-148a57190da9.png"
+  ],
+  "why": "decisions2 1-11: いまの絵は写真と並べて「あれ」と分からない（形が別物・マンサード屋根）。配信の写真を添えて描き直す",
+  "file": "/game/plot/hill-fortress-built.webp",
+  "w": 1351,
+  "h": 848,
+  "anchor": [
+   0.485,
+   0.969
+  ],
+  "cutout": false,
+  "specks_dropped": 1,
+  "obj_h_raw": 923,
+  "need_h": 800.0,
+  "scale": 0.8667,
+  "bytes": 104638,
+  "shadow": {
+   "px": 7940,
+   "q95_before": 219,
+   "scale": 0.525
+  }
+ },
+ "honey-fair-built": {
+  "job": "honey-fair-built",
+  "v": 1,
+  "prompt_sha": "5556c3c8c8",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18b2f7-d054-83ee-afcd-efe561827a00",
+  "drawn": "2026-12-09",
+  "step": 14,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
+  ],
+  "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）",
+  "file": "/game/plot/honey-fair-built.webp",
+  "w": 1256,
+  "h": 641,
+  "anchor": [
+   0.482,
+   0.964
+  ],
+  "cutout": false,
+  "specks_dropped": 30,
+  "obj_h_raw": 829,
+  "need_h": 600.0,
+  "scale": 0.7238,
+  "bytes": 83018,
+  "shadow": {
+   "px": 27973,
+   "q95_before": 223,
+   "scale": 0.516
+  }
+ },
  "kitchen-arcade-e": {
   "job": "kitchen-arcade-e",
   "v": 1,
@@ -1575,6 +1709,40 @@
    }
   }
  },
+ "queue-diner-built": {
+  "job": "queue-diner-built",
+  "v": 1,
+  "prompt_sha": "014c01c61e",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18b118-d940-83ee-a51f-3b6e5a6ba20d",
+  "drawn": "2026-12-09",
+  "step": 14,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "photo-60cf38d6e716.png",
+   "photo-7db34009fdaf.png"
+  ],
+  "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）",
+  "file": "/game/plot/queue-diner-built.webp",
+  "w": 912,
+  "h": 632,
+  "anchor": [
+   0.464,
+   0.973
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 962,
+  "need_h": 600.0,
+  "scale": 0.6237,
+  "bytes": 65426,
+  "shadow": {
+   "px": 13266,
+   "q95_before": 235,
+   "scale": 0.489
+  }
+ },
  "recipe-shop": {
   "job": "recipe-shop",
   "v": 1,
@@ -1785,6 +1953,73 @@
    }
   }
  },
+ "river-galleon-built": {
+  "job": "river-galleon-built",
+  "v": 1,
+  "prompt_sha": "9f8d36f95f",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18b0bd-2f90-83e8-8335-b042324a5bef",
+  "drawn": "2026-12-09",
+  "step": 14,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "photo-8c7843acce34.png",
+   "photo-0304ca1a026f.png"
+  ],
+  "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）",
+  "file": "/game/plot/river-galleon-built.webp",
+  "w": 1344,
+  "h": 796,
+  "anchor": [
+   0.496,
+   0.97
+  ],
+  "cutout": false,
+  "specks_dropped": 97,
+  "obj_h_raw": 866,
+  "need_h": 750.0,
+  "scale": 0.8661,
+  "bytes": 149896,
+  "shadow": {
+   "px": 10195,
+   "q95_before": 227,
+   "scale": 0.507
+  }
+ },
+ "spice-market-built": {
+  "job": "spice-market-built",
+  "v": 1,
+  "prompt_sha": "91c4de5456",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18b34f-2214-83ee-8306-521909201d98",
+  "drawn": "2026-12-09",
+  "step": 14,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "photo-8b0ab4cd418e.png"
+  ],
+  "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）",
+  "file": "/game/plot/spice-market-built.webp",
+  "w": 1618,
+  "h": 749,
+  "anchor": [
+   0.498,
+   0.967
+  ],
+  "cutout": false,
+  "specks_dropped": 6,
+  "obj_h_raw": 760,
+  "need_h": 700.0,
+  "scale": 0.9211,
+  "bytes": 135862,
+  "shadow": {
+   "px": 2740,
+   "q95_before": 229,
+   "scale": 0.502
+  }
+ },
  "statue-bridge-built": {
   "job": "statue-bridge-built",
   "v": 1,
@@ -1920,6 +2155,40 @@
     "ok": false,
     "value": "いちばん近い相手 walked-countries-han・ΔE2000 4.1（10軒で）"
    }
+  }
+ },
+ "terrace-cafe-built": {
+  "job": "terrace-cafe-built",
+  "v": 1,
+  "prompt_sha": "f3b74d4f75",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18b293-1938-83ee-9443-ae6f3fda4742",
+  "drawn": "2026-12-09",
+  "step": 14,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "photo-2dca6a0e2493.png",
+   "photo-6d9859cd0dd4.png"
+  ],
+  "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）",
+  "file": "/game/plot/terrace-cafe-built.webp",
+  "w": 1000,
+  "h": 686,
+  "anchor": [
+   0.425,
+   0.971
+  ],
+  "cutout": false,
+  "specks_dropped": 2,
+  "obj_h_raw": 980,
+  "need_h": 650.0,
+  "scale": 0.6633,
+  "bytes": 92136,
+  "shadow": {
+   "px": 16226,
+   "q95_before": 166,
+   "scale": 0.693
   }
  },
  "walked-countries-han": {

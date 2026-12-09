@@ -190,6 +190,78 @@
     }
    ],
    "why": "残りの名所: 島の絵2枚＋品ごとの写真（items の refs）"
+  },
+  "15": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    }
+   ],
+   "thread": "all",
+   "why": "おつかいの乗り物3つ: 同じ縮尺の仲間なので1つの会話で続けて描く"
+  },
+  "16": {
+   "refs": [
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "key": "dish-ajillo"
+    }
+   ],
+   "thread": "all",
+   "why": "レアアイテム3つ: 持ち物の札。1つの会話で"
+  },
+  "17": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    }
+   ],
+   "groups": [
+    [
+     "farm-plot-empty",
+     "farm-plot-sprout",
+     "farm-plot-ripe"
+    ]
+   ],
+   "why": "売店・ペット屋は1品1つの会話、畑3つは同じ会話で続けて"
+  },
+  "18": {
+   "refs": [
+    {
+     "key": "dish-ajillo"
+    }
+   ],
+   "thread": "chunk:6",
+   "why": "作物の札: 6枚ごとに会話を分ける"
+  },
+  "19": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    }
+   ],
+   "groups": [
+    [
+     "npc-fred",
+     "npc-fred-side"
+    ],
+    [
+     "npc-nextlevel",
+     "npc-nextlevel-side"
+    ]
+   ],
+   "why": "出会った人: 正面 → 横向きを同じ会話で（同じ人に見えるように）"
   }
  },
  "items": {
