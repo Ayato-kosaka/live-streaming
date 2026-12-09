@@ -869,7 +869,7 @@ const breaks = {
   cooked: {
     why: "作ったことがあるかを見ずに持たせる",
     patches: {"game/reducer": [[
-      "if (d !== null && !(((_g = next.cooked[d]) !== null && _g !== void 0 ? _g : 0) >= 1))",
+      "if (d !== null && !(((_h = next.cooked[d]) !== null && _h !== void 0 ? _h : 0) >= 1))",
       "if (false)",
     ]]},
     red: [C(12)],

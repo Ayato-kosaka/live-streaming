@@ -236,6 +236,7 @@ function viewOf(v: Record<string, unknown>): IslandView {
   };
   return {
     cooks: nums(v.cooks),
+    harvests: nums(v.harvests),
     errands: nums(v.errands),
     delivered: nested(v.delivered),
     open: nums(v.open),
@@ -288,13 +289,14 @@ export async function islandNow(now: number): Promise<IslandState> {
     const parts: Shard[] = [];
     shards.forEach((d) => {
       const x = d.data() ?? {};
-      parts.push({cooks: x.cooks, errands: x.errands, delivered: x.delivered,
-        active: x.active});
+      parts.push({cooks: x.cooks, harvests: x.harvests, errands: x.errands,
+        delivered: x.delivered, active: x.active});
     });
     const was0 = viewOf(c);
     const r = rollup(parts, was0.open, was0.base, was0.people, now,
       was0.first ?? null);
-    tx.set(ref, {island: GAME_ISLAND, cooks: r.cooks, errands: r.errands,
+    tx.set(ref, {island: GAME_ISLAND, cooks: r.cooks, harvests: r.harvests,
+      errands: r.errands,
       delivered: r.delivered, open: r.open, base: r.base, people: r.people,
       first: r.first ?? null, rolledAt: now});
     return {v: r, at: now};
@@ -485,6 +487,8 @@ export async function runAct(
     for (const e of step.effects) {
       if (e.kind === "cook") {
         tallies.cooks = {[e.slug]: inc(1)};
+      } else if (e.kind === "harvest") {
+        tallies.harvests = {[e.crop]: inc(1)};
       } else if (e.kind === "errand") {
         tallies.errands = {[e.tier]: inc(1)};
       } else if (e.kind === "deliver") {

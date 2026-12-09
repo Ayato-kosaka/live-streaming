@@ -15,8 +15,12 @@
  */
 
 import {
+  CROPS,
   ERRAND_TIERS,
+  FARM,
+  FIELDS,
   GAME_RECIPES,
+  MATERIALS,
   PLOTS,
   QUEST,
   SKIP,
@@ -29,12 +33,16 @@ import {
   adDay,
   buildingPlots,
   cookMinutes,
+  cropMinutes,
   dailyOrders,
   deliverRoom,
   dishKey,
   errandHaul,
   findErrand,
   findRecipe,
+  fertilizerPrice,
+  findCrop,
+  harvestYield,
   isBuilt,
   isOpen,
   jewelsToFinish,
@@ -48,6 +56,7 @@ import {
   type ActResult,
   type CookJob,
   type ErrandJob,
+  type FarmJob,
   type IslandState,
   type ItemKey,
   type Listing,
@@ -95,6 +104,12 @@ export type Life = {
   errand: ErrandJob | null;
   /** かまど → 用事。空のかまどは持たない */
   stoves: Record<string, CookJob>;
+  /** 畑の区画 → 用事。空の区画は持たない（決定の記録 0060） */
+  farm: Record<string, FarmJob>;
+  /** 持っている肥料の数 */
+  fert: number;
+  /** これまでの収穫の回数（豊作のくじの何回目。`harvestYield`） */
+  farmN: number;
   wear: Wear;
   /**
    * 案内（G-86）がまだその段を出すか。**その用事をまだ一度も受け取っていなければ true**。
@@ -118,6 +133,8 @@ export type Life = {
 /** 島の開き（`gameIsland/{島}` の中身のうち、ここで使うもの） */
 export type IslandView = {
   cooks: Record<string, number>;
+  /** 作物 → 島で収穫した回数（畑の区画の条件。決定の記録 0060） */
+  harvests: Record<string, number>;
   /** おつかいの長さ → 島で受け取った回数（建設クエストの条件。G-35） */
   errands: Record<string, number>;
   /** 予定地 → 料理 → 届けた皿数（建設クエストの料理の条件。0054） */
@@ -155,6 +172,7 @@ export type Env = {
 /** 島やほかの書類へのはね返り。`store.ts` が同じ取引の中で書く */
 export type Effect =
   | {kind: "cook"; slug: string}
+  | {kind: "harvest"; crop: string}
   | {kind: "errand"; tier: string}
   | {kind: "deliver"; plot: string; slug: string; n: number}
   | {kind: "jewels"; updates: LotUpdate[]};
@@ -178,6 +196,14 @@ export const TICKET_ID = /^[a-f0-9]{32}$/;
 const isObj = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 const STOVE_IDS = new Set(STOVES.map((s) => s.id));
+const FIELD_IDS = new Set(FIELDS.map((f) => f.id));
+const CROP_IDS = new Set(CROPS.map((c) => c.id as string));
+const MATERIAL_IDS = new Set(MATERIALS.map((m) => m.id as string));
+/**
+ * 野菜を分ける前の袋の鍵（`m:veg`）を、分けたあとの野菜に順に配る（決定の記録 0060）。
+ * 1枚あたりの値打ちは前と同じなので、数をそのまま配り直す
+ */
+const VEG_SPLIT = ["onion", "carrot", "potato", "paprika", "garlic"];
 const SLUGS = new Set(GAME_RECIPES.map((r) => r.slug));
 const TIERS = new Set(ERRAND_TIERS.map((t) => t.id as string));
 const PLOT_IDS = new Set(PLOTS.map((p) => p.id));
@@ -261,6 +287,26 @@ export function parseAct(body: unknown): Act | null {
     if (source !== "jewel") return null;
     return {op, type: "skip", job, source};
   }
+  case "farm.plant": {
+    const field = str("field");
+    const crop = str("crop");
+    if (!FIELD_IDS.has(field) || !CROP_IDS.has(crop)) return null;
+    if (body.fert !== undefined && typeof body.fert !== "boolean") return null;
+    return {op, type: "farm.plant", field, crop: crop as MaterialId,
+      fert: body.fert === true};
+  }
+  case "farm.harvest": {
+    const field = str("field");
+    return FIELD_IDS.has(field) ? {op, type: "farm.harvest", field} : null;
+  }
+  case "fert.buy": {
+    const n = body.n;
+    if (typeof n !== "number" || !Number.isInteger(n) || n < 1 ||
+      n > FARM.fertilizer.maxBuy) {
+      return null;
+    }
+    return {op, type: "fert.buy", n};
+  }
   case "ad.ticket":
     return {op, type: "ad.ticket"};
   case "wear": {
@@ -301,7 +347,7 @@ function counts(v: unknown): Record<string, number> {
  * @param {string} key 用事の名前の欄（`tier` か `slug`）
  * @return {object | null} 用事
  */
-function jobOf<T extends "tier" | "slug">(
+function jobOf<T extends "tier" | "slug" | "crop">(
   v: unknown,
   key: T,
 ): ({startedAt: number; endsAt: number} & Record<T, string>) | null {
@@ -331,6 +377,27 @@ export function lifeOf(v: Record<string, unknown>): Life | null {
       if (job && STOVE_IDS.has(id)) stoves[id] = job;
     }
   }
+  const farm: Record<string, FarmJob> = {};
+  if (isObj(v.farm)) {
+    for (const [id, j] of Object.entries(v.farm)) {
+      const job = jobOf(j, "crop");
+      if (job && FIELD_IDS.has(id) && CROP_IDS.has(job.crop)) {
+        farm[id] = {...job, crop: job.crop as MaterialId,
+          fert: isObj(j) && j.fert === true};
+      }
+    }
+  }
+  /* 野菜を分ける前の `m:veg` は、分けたあとの野菜に順に配り直す（0060） */
+  const bag = counts(v.bag);
+  const veg = bag["m:veg"] ?? 0;
+  delete bag["m:veg"];
+  for (let i = 0; i < veg; i++) {
+    const k = materialKey(VEG_SPLIT[i % VEG_SPLIT.length] as MaterialId);
+    bag[k] = (bag[k] ?? 0) + 1;
+  }
+  for (const k of Object.keys(bag)) {
+    if (k.startsWith("m:") && !MATERIAL_IDS.has(k.slice(2))) delete bag[k];
+  }
   const errand = jobOf(v.errand, "tier");
   const w = isObj(v.wear) ? v.wear : {};
   const wear: Wear = {
@@ -350,7 +417,7 @@ export function lifeOf(v: Record<string, unknown>): Life | null {
     uid: String(v.uid ?? ""),
     made: v.made,
     coins: typeof v.coins === "number" ? v.coins : 0,
-    bag: counts(v.bag),
+    bag,
     recipes: strs(v.recipes),
     shelf: strs(v.shelf),
     seen: strs(v.seen),
@@ -358,6 +425,10 @@ export function lifeOf(v: Record<string, unknown>): Life | null {
     errand: errand && TIERS.has(errand.tier) ?
       {...errand, tier: errand.tier as ErrandJob["tier"]} : null,
     stoves,
+    farm,
+    fert: Number.isInteger(v.fert) && (v.fert as number) > 0 ?
+      v.fert as number : 0,
+    farmN: Number(v.farmN) || 0,
     wear,
     tutorial: {cook: t.cook === true, errand: t.errand === true},
     deck: {
@@ -419,6 +490,9 @@ export function starterLife(
     cooked: {},
     errand: null,
     stoves: {},
+    farm: {},
+    fert: 0,
+    farmN: 0,
     wear: {...WEAR_DEFAULT},
     tutorial: {cook: true, errand: true},
     deck: {seed: seed >>> 0, drawn: 0, count: 0},
@@ -451,6 +525,11 @@ export function opened(island: IslandView): Set<string> {
   for (const p of PLOTS) {
     if (island.open[p.id] !== undefined || isBuilt(p, island)) out.add(p.id);
   }
+  for (const f of FIELDS) {
+    if (island.open[f.id] !== undefined || isOpen(f, island.harvests)) {
+      out.add(f.id);
+    }
+  }
   return out;
 }
 
@@ -460,6 +539,7 @@ export function opened(island: IslandView): Set<string> {
  */
 export type Shard = {
   cooks?: unknown;
+  harvests?: unknown;
   errands?: unknown;
   delivered?: unknown;
   active?: unknown;
@@ -509,10 +589,14 @@ export function rollup(
   prevFirst: number | null = null,
 ): IslandView {
   const cooks: Record<string, number> = {};
+  const harvests: Record<string, number> = {};
   const errands: Record<string, number> = {};
   const delivered: Record<string, Record<string, number>> = {};
   const seen = new Map<string, number>();
   for (const s of shards) {
+    for (const [crop, n] of Object.entries(counts(s.harvests))) {
+      if (CROP_IDS.has(crop)) harvests[crop] = (harvests[crop] ?? 0) + n;
+    }
     for (const [slug, n] of Object.entries(counts(s.cooks))) {
       if (SLUGS.has(slug)) cooks[slug] = (cooks[slug] ?? 0) + n;
     }
@@ -561,13 +645,16 @@ export function rollup(
   for (const u of STOVES) {
     if (open[u.id] === undefined && isOpen(u, cooks)) open[u.id] = now;
   }
+  for (const f of FIELDS) {
+    if (open[f.id] === undefined && isOpen(f, harvests)) open[f.id] = now;
+  }
   for (const p of PLOTS) {
     if (open[p.id] === undefined &&
       isBuilt(p, {errands, delivered, base, people})) {
       open[p.id] = now;
     }
   }
-  return {cooks, errands, delivered, open, base, people, first};
+  return {cooks, harvests, errands, delivered, open, base, people, first};
 }
 
 /**
@@ -590,6 +677,7 @@ export function islandStateOf(
     island,
     cooks: {...v.cooks},
     errands: {...v.errands},
+    harvests: {...v.harvests},
     delivered,
     open: {...v.open},
     base,
@@ -786,6 +874,49 @@ export function reduce(
     got = {dishes: [job.slug]};
     break;
   }
+  case "farm.plant": {
+    /* **種は無い**: 手持ちの作物を1つ植える（0060）。区画は島で開いたものだけ */
+    if (!findCrop(act.crop)) return no("bad-request");
+    if (!opened(island).has(act.field)) return no("field-closed");
+    if (next.farm[act.field]) return no("busy");
+    const k = materialKey(act.crop);
+    if ((next.bag[k] ?? 0) < 1) return no("no-material");
+    if (act.fert && next.fert < 1) return no("no-material");
+    /* **植えた瞬間に減る。取り消しは無い**（かまどと同じ） */
+    addToBag(next.bag, k, -1);
+    if (act.fert) next.fert -= 1;
+    next.farm[act.field] = {
+      crop: act.crop,
+      fert: act.fert,
+      startedAt: now,
+      endsAt: now + cropMinutes(act.crop) * 60_000,
+    };
+    break;
+  }
+  case "farm.harvest": {
+    const job = next.farm[act.field];
+    if (!job) return no("bad-request");
+    if (job.endsAt > now) return no("not-done");
+    const n = harvestYield(next.deck.seed, next.farmN, job.fert);
+    next.farmN += 1;
+    addToBag(next.bag, materialKey(job.crop), n);
+    delete next.farm[act.field];
+    /* **収穫した回だけを、島で1回だけ数える**（畑の区画の条件） */
+    effects.push({kind: "harvest", crop: job.crop});
+    got = {cards: Array<MaterialId>(n).fill(job.crop), crop: job.crop,
+      bumper: n > FARM.yield};
+    break;
+  }
+  case "fert.buy": {
+    if (next.fert + act.n > FARM.fertilizer.maxHold) return no("limit");
+    const cost = fertilizerPrice() * act.n;
+    if (next.coins < cost) return no("coins");
+    /* 肥料のコインは島から消える（出口） */
+    next.coins -= cost;
+    next.fert += act.n;
+    got = {spent: cost};
+    break;
+  }
   case "recipe.buy": {
     if (next.recipes.includes(act.slug)) return no("bad-request");
     /* **1つ前の料理を星まで作るまで、レシピ屋に並ばない**（熟練。G-24）。一度並んだものは閉じない */
@@ -943,6 +1074,13 @@ export function meOf(
       {slug: j.slug, startedAt: j.startedAt, endsAt: j.endsAt} :
       null;
   }
+  const farm: Record<string, FarmJob | null> = {};
+  for (const f of FIELDS) {
+    if (!open.has(f.id)) continue;
+    const j = life.farm[f.id];
+    farm[f.id] = j ? {crop: j.crop, fert: j.fert, startedAt: j.startedAt,
+      endsAt: j.endsAt} : null;
+  }
   const day = adDay(now);
   const used = life.ads.day === day ? life.ads.used : 0;
   const e = life.errand;
@@ -956,6 +1094,8 @@ export function meOf(
     cooked: {...life.cooked},
     errand: e ? {tier: e.tier, startedAt: e.startedAt, endsAt: e.endsAt} : null,
     stoves,
+    farm,
+    fert: life.fert,
     wear: {...life.wear},
     jewels: jewelSummary(lots, life.jewelDebt, now),
     ads: {

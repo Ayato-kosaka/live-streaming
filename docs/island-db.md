@@ -1787,6 +1787,9 @@ Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回す�
 | `cooked` | map（料理 → 自分で作った回数。着せ替えで持たせられるのは1以上だけ） |
 | `errand` | `{tier, startedAt, endsAt}` か null |
 | `stoves` | map（かまど → `{slug, startedAt, endsAt}`。空のかまどは持たない） |
+| `farm` | map（畑の区画 → `{crop, fert, startedAt, endsAt}`。空の区画は持たない。決定の記録 0060） |
+| `fert` | number（持っている肥料の数。`FARM.fertilizer.maxHold` まで） |
+| `farmN` | number（これまでの収穫の回数。豊作のくじの何回目） |
 | `wear` | 着せ替え（`site/content/game.ts` の `Wear`）。**書けるのは、描いたキャラクターを持つ人だけ**（G-28。持たない人の `wear` は口が `no-character` で断り、何も書かない） |
 | `tutorial` | `{cook, errand}`（案内の印。**その用事をまだ一度も受け取っていなければ true**。`cook.collect` / `errand.collect` で false。時短の出どころではない。0051 決定5） |
 | `deck` | `{seed, drawn, count}`（おつかいの山札。**`seed` はどの答えにも出さない**） |
@@ -1826,6 +1829,7 @@ Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回す�
 | `island` | string |
 | `cooks` | map（料理 → 島で受け取られた数） |
 | `errands` | map（おつかいの長さ → 島で受け取られた回数。建設クエストの条件で数える） |
+| `harvests` | map（作物 → 島で収穫された回数。畑の区画の条件で数える。数え札にも同じ欄。決定の記録 0060） |
 | `open` | map（かまど・畑 → 開いた時刻。**一度書いたら動かさない**） |
 | `delivered` | map（予定地 → 料理 → 建設クエストに届けられた皿数） |
 | `base` | map（予定地 → 条件の鍵（料理は `d:<料理>`、おつかいは `e:<長さ>`。おつかいは3つの長さ全部）→ 島に置かれたときの数。はじめてその予定地を見たまとめで書き、**一度書いた数は動かさない**（条件が足されて鍵が足りないときだけ、足りない鍵をそのときの数で足す）。予定地の進みは「いまの数 − これ」、かまどは載らない。形の違う値（前の並びの形）は読まずに捨て、次のまとめで控え直す。置いた時刻（epoch ms）を鍵 `t:placed`（`PLACED_KEY`）に一緒に控える（待ちのあいだ1日1軒の起点。条件の鍵ではない）。`docs/island-game.md` G-35） |
