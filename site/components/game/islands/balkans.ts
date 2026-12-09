@@ -493,13 +493,7 @@ export const BALKANS: IslandDef = {
     ],
     bank: 18,
     waterfall: { top: [1082, 372], pool: { x: 1066, y: 448, r: 34 } },
-    /* 旧欄（`RiverLegacy`）。いまの描き手の古い枝が型の上で読むだけで、`bridge` が null なので走らない */
-    y: 0,
-    amp: 0,
-    len: 1,
-    half: 0,
   },
-  bridge: null,
   bridges: [
     { id: "north-footbridge", x: 1055, y: 538, ends: [[1013, 538], [1097, 538]], artW: 40, walkW: 32, dayOne: true },
     { id: "stone-bridge", x: 1010, y: 880, ends: [[940, 880], [1080, 880]], artW: 62, walkW: 54, dayOne: false, plot: "stone-bridge" },
@@ -550,8 +544,6 @@ export const BALKANS: IslandDef = {
     ],
   },
   errand: { x: 330, y: 1100, stand: [330, 1136], posts: [[282, 1100], [378, 1100]], pier: { from: [330, 1136], to: [330, 1290], w: 40 } },
-  lots: [],
-  plots: [],
   plotSites: [
     plot("stone-bridge", "river", 1010, 910, 140, 60, 55, [1095, 900], { bridge: "stone-bridge" }),
     plot("hill-fortress", "rock-hilltop", 690, 660, 220, 130, 160, [690, 700]),
@@ -569,8 +561,9 @@ export const BALKANS: IslandDef = {
   reservedSites: [
     /* 川岸に舫った船の食堂。河口の手前の西岸 */
     site("R01", "riverbank", 745, 1322, 96, 70, 150, [745, 1356], "lot-r01", { plot: "river-galleon" }),
-    /* スコピエの銅像の橋は川の上（石の橋を差し替えない間の置き場。差し替えたら石の橋の所へ移す） */
-    site("R02", "river", 1000, 720, 110, 50, 60, [940, 700], "lot-r02", { plot: "statue-bridge", bridge: { id: "statue-bridge", ends: [[945, 720], [1055, 720]], artW: 62, walkW: 54 } }),
+    /* 空き。スコピエの銅像の橋は、建設クエストの「石の橋」（`PLOTS` の stone-bridge）と同じ名所なので、
+       石の橋の所（`plotSites` の stone-bridge・川の上）1つに寄せた（統合 2026-12-09） */
+    site("R02", "river", 1000, 720, 110, 50, 60, [940, 700], "lot-r02"),
     /* 空き（灯台の形の名所の置き場） */
     site("R03", "sea-cape", 600, 1372, 110, 80, 190, [600, 1406], "lot-r03"),
     /* 行列の食堂。浜の港の食堂（市場の通りの空きが無いので港へ） */
@@ -682,8 +675,6 @@ export const BALKANS: IslandDef = {
   })),
   /* 木も `decor` に座標で置く（区ごとの数をそろえるため）。いまの描き手の散らす数は 0 */
   trees: { seed: 1634, count: 0, small: 0, rocks: 0, kinds: [], smallKinds: [], clear: [] },
-  zooms: [0.32, 0.6, 1],
-  zoomStart: 0.6,
   /* 最初の1枚は引き（interaction.md 1.11）。スマホは W 360〜430 の引きの視野を覆う窓、広い枠は島の外形＋60 */
   poster: {
     phone: { src: "/game/poster/balkans-phone.webp", x0: 830, y0: 0, w: 1075, h: 1800, res: 0.8 },

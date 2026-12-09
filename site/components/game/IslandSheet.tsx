@@ -21,7 +21,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PLOTS, QUEST, STOVES, deliverRoom, dishKey, progressOf, questProgress, type IslandState, type Plot, type QuestNeed } from "@/content/game";
-import { plotArt, stoveArt, UI_ART } from "./art";
+import { hasPlotArt, plotArt, plotBeforeSrc, stoveArt, UI_ART } from "./art";
 import { Panel } from "./Help";
 import { Bar, Go, Pic, type Play } from "./ui";
 import { HELP, NAMES, TIER_MARK, dateWord, dishImg, dishName, tierName } from "./words";
@@ -89,12 +89,11 @@ function StoveStrip({ island }: { island: IslandState | null }) {
   );
 }
 
-/** 建つ前の絵: 足場の後ろに、建つ建物の影 */
+/** 建つ前の絵: 建った絵の輪郭の影絵（点線の縁）。建った絵がまだ無い予定地は足場の絵 */
 function PlanArt({ id }: { id: string }) {
   return (
     <span className="gp-quest-art is-plan" aria-hidden>
-      <img className="gp-ghost" src={plotArt(id, true).src} alt="" draggable={false} loading="lazy" />
-      <img className="gp-scaffold" src={plotArt(id, false).src} alt="" draggable={false} loading="lazy" />
+      <img className={hasPlotArt(id) ? "gp-before" : "gp-scaffold"} src={plotBeforeSrc(id)} alt="" draggable={false} loading="lazy" />
     </span>
   );
 }
@@ -319,7 +318,8 @@ export default function QuestSheet({ p, focus }: { p: Quest; focus?: string }) {
     list.current?.querySelector(`[data-plot="${focus}"]`)?.scrollIntoView({ block: "center" });
   }, [focus]);
   const built = (pl: Plot) => !!p.island?.open[pl.id];
-  const plans = PLOTS.filter((pl) => !built(pl));
+  /* 建った絵がまだ無い予定地は、建てられる順で後ろに回す（島にも出していない） */
+  const plans = PLOTS.filter((pl) => !built(pl)).sort((a, b) => Number(hasPlotArt(b.id)) - Number(hasPlotArt(a.id)));
   const done = PLOTS.filter(built).sort((a, b) => (p.island?.open[b.id] ?? 0) - (p.island?.open[a.id] ?? 0));
   return (
     <Panel title={NAMES.quest} help={HELP.quest} onClose={p.close} wide className="gp-quests">

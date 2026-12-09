@@ -25,6 +25,7 @@
  */
 
 import { PLOTS, STOVES } from "@/content/game";
+import { hasPlotArt } from "./art";
 import { AYATO_H_PX, AYATO_W } from "@/lib/ayatoArt";
 import type { SpotId } from "@/components/island/layout";
 import type { HouseDef, IslandDef, PlotSite, Pt, Rect, XY } from "./islands/types";
@@ -278,13 +279,14 @@ export function makeGeo(def: IslandDef) {
   const riverY = (_x: number) => -1e9;
 
   /* ---- 予定地（いま在る `PLOTS` のぶん）と、橋 ---- */
-  const known = new Set(PLOTS.map((p) => p.id));
+  /* 建った絵がまだ無い予定地は島に出さない（一覧では足場の絵。統合 2026-12-09） */
+  const known = new Set(PLOTS.filter((p) => hasPlotArt(p.id)).map((p) => p.id));
   /**
    * 描いて遊び場にする予定地。`plotSites` に、空き地（とはみ出しの区画）のうち割り当てた候補が `PLOTS` に入ったものを足す。
    * 空き地は `PLOTS` に行が入るまで描かない（`reservedRule.drawing`）——毎週の1行の足し算で、置き場がひとりでに決まる
    */
   const sites: PlotSite[] = [
-    ...def.plotSites,
+    ...def.plotSites.filter((p) => hasPlotArt(p.id)),
     ...[...def.reservedSites, ...def.overflowZones.flatMap((z) => (z.lot ? [z.lot] : []))]
       .filter((s) => s.plot && known.has(s.plot) && !def.plotSites.some((p) => p.id === s.plot))
       .map(

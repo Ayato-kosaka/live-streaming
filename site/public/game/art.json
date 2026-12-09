@@ -125,6 +125,16 @@
    0.992
   ]
  },
+ "column-theatre:before": {
+  "src": "/game/plot/column-theatre-before.webp",
+  "w": 993,
+  "h": 1024,
+  "anchor": [
+   0.464,
+   0.96
+  ],
+  "state": "before"
+ },
  "column-theatre:built": {
   "src": "/game/plot/column-theatre-built.webp",
   "w": 993,
@@ -181,6 +191,16 @@
    0.979
   ]
  },
+ "ferris-wheel:before": {
+  "src": "/game/plot/ferris-wheel-before.webp",
+  "w": 859,
+  "h": 1024,
+  "anchor": [
+   0.432,
+   0.967
+  ],
+  "state": "before"
+ },
  "ferris-wheel:built": {
   "src": "/game/plot/ferris-wheel-built.webp",
   "w": 859,
@@ -227,6 +247,16 @@
    0.489,
    0.974
   ]
+ },
+ "hill-fortress:before": {
+  "src": "/game/plot/hill-fortress-before.webp",
+  "w": 1024,
+  "h": 962,
+  "anchor": [
+   0.476,
+   0.961
+  ],
+  "state": "before"
  },
  "hill-fortress:built": {
   "src": "/game/plot/hill-fortress-built.webp",
@@ -302,6 +332,16 @@
    0.977
   ]
  },
+ "light-bookstore:before": {
+  "src": "/game/plot/light-bookstore-before.webp",
+  "w": 993,
+  "h": 1024,
+  "anchor": [
+   0.454,
+   0.958
+  ],
+  "state": "before"
+ },
  "light-bookstore:built": {
   "src": "/game/plot/light-bookstore-built.webp",
   "w": 993,
@@ -366,6 +406,16 @@
    0.502,
    0.982
   ]
+ },
+ "mineral-baths:before": {
+  "src": "/game/plot/mineral-baths-before.webp",
+  "w": 999,
+  "h": 1024,
+  "anchor": [
+   0.461,
+   0.969
+  ],
+  "state": "before"
  },
  "mineral-baths:built": {
   "src": "/game/plot/mineral-baths-built.webp",
@@ -503,6 +553,16 @@
    0.5,
    0.982
   ]
+ },
+ "stone-bridge:before": {
+  "src": "/game/plot/stone-bridge-before.webp",
+  "w": 1024,
+  "h": 563,
+  "anchor": [
+   0.485,
+   0.963
+  ],
+  "state": "before"
  },
  "stone-bridge:built": {
   "src": "/game/plot/stone-bridge-built.webp",
@@ -764,6 +824,16 @@
    0.486,
    0.979
   ]
+ },
+ "white-stairs:before": {
+  "src": "/game/plot/white-stairs-before.webp",
+  "w": 1024,
+  "h": 985,
+  "anchor": [
+   0.462,
+   0.97
+  ],
+  "state": "before"
  },
  "white-stairs:built": {
   "src": "/game/plot/white-stairs-built.webp",

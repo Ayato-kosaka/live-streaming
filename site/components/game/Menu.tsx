@@ -26,6 +26,8 @@ import { plotArt, sceneDish } from "./art";
 import { figureOf, type Look } from "./look";
 import { storeKey } from "./local";
 import { Coin, Jewel } from "./ui";
+import { Help } from "./Help";
+import { MENU_HELP } from "./words";
 
 export type TileId = "bag" | "book" | "island";
 
@@ -35,15 +37,6 @@ export const TILES: readonly { id: TileId; label: string; img: string }[] = [
   { id: "book", label: "料理図鑑", img: sceneDish("hottarakashi-bread") },
   /* 建設クエストは「工事中」の足場の絵（建つ前の姿と同じ1枚） */
   { id: "island", label: "建設クエスト", img: (PLOTS[0] && plotArt(PLOTS[0].id, false).src) || "/game/plot/scaffold.webp" },
-];
-
-/** 「？」の吹き出し（日本語の手引き 5章 H9。タイルとお金の言葉を1行ずつ） */
-const HELP: readonly [string, string][] = [
-  ["持ち物", "持っている材料と料理"],
-  ["料理図鑑", "作った料理と★"],
-  ["建設クエスト", "みんなで建てる、配信で見た建物"],
-  ["コイン", "おつかいや市場で手に入り、レシピや買い物に使うお金"],
-  ["ジュエル", "かまどや小鳥の待ち時間を、すぐ終わらせる石"],
 ];
 
 /* ------------------------------------------------------------ 赤い点（interaction.md 3.5） */
@@ -134,57 +127,18 @@ export function useMenuFresh(me: Me | null) {
 /* ------------------------------------------------------------ 「？」 */
 
 /**
- * 見出しの右の丸い「？」（決定 1-1）。押すとその場に小さな吹き出し。
- * 閉じる: もう一度押す・外を押す・Esc（Esc はメニューを閉じずに吹き出しだけ閉じる）。
- * 包みの分け方では「？」の部品は別の包み（パネルと字）が作る。届いたら、統合でそちらの1つにまとめる
+ * メニューの「？」。施設のパネルと同じ部品（`Help.tsx`）を使い、タイルの働きを1行ずつ並べる（決定 1-1）。
+ * 字は `words.ts` の `MENU_HELP`（copy.md の help の節が正）
  */
 function MenuHelp() {
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const down = (e: PointerEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.isComposing) return;
-      /* メニューの Esc より先に受けて、吹き出しだけを閉じる */
-      e.stopImmediatePropagation();
-      e.preventDefault();
-      setOpen(false);
-    };
-    window.addEventListener("pointerdown", down, true);
-    window.addEventListener("keydown", key, true);
-    return () => {
-      window.removeEventListener("pointerdown", down, true);
-      window.removeEventListener("keydown", key, true);
-    };
-  }, [open]);
   return (
-    <div className="gm-help" ref={ref}>
-      <button
-        type="button"
-        className="gm-help-btn"
-        aria-label="メニューって？"
-        aria-expanded={open}
-        aria-controls="gm-help-pop"
-        onClick={() => setOpen((o) => !o)}
-      >
-        <span aria-hidden="true">？</span>
-      </button>
-      {open && (
-        <div className="gm-help-pop" id="gm-help-pop" role="note">
-          <ul>
-            {HELP.map(([k, v]) => (
-              <li key={k}>
-                <b>{k}</b>
-                <span>{v}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </div>
+    <Help name="メニュー">
+      {MENU_HELP.map(([k, v]) => (
+        <span key={k} className="gm-help-row">
+          <b>{k}</b> {v}
+        </span>
+      ))}
+    </Help>
   );
 }
 

@@ -259,6 +259,14 @@ export const stoveArt = (id: string, open: boolean): Art => game(`${id}:${open ?
 /** 予定地の絵（建った・まだ） */
 export const plotArt = (id: string, built: boolean): Art =>
   built ? game(`${id}:built`, K_PLOT) : game(`${id}:plan`, K_SCAFFOLD);
+/** 予定地の建った絵が在るか。**無い予定地は島に出さない**（一覧では足場の絵。建てられる順で後ろ） */
+export const hasPlotArt = (id: string) => hasGameArt(`${id}:built`);
+/**
+ * 建設クエストの一覧の「まだ」の札の絵: 建った絵から焼いた影絵（`tools/sprites/plotbefore.mjs`）。
+ * 建った絵がまだ無い予定地は足場の絵
+ */
+export const plotBeforeSrc = (id: string): string =>
+  hasGameArt(`${id}:before`) ? game(`${id}:before`, K_PLOT).src : hasGameArt("plot-scaffold") ? game("plot-scaffold", K_SCAFFOLD).src : "/game/plot/scaffold.webp";
 
 /** 料理の絵（島の上・板・持たせる見本・図鑑・アラートで同じもの）。引くのは `lib/held.ts` の `dishSrc` */
 export const dishArt = (slug: string) => dishSrc(slug) ?? "";

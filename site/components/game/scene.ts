@@ -329,7 +329,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /** かまどの広場の北の門（座標で持つ。いまの y − 158 の式の代わり。interaction.md 6.1） */
   const gate = { x: def.kitchen.gate[0], y: def.kitchen.gate[1] };
   /** 着せ替えの家（decisions2 1-7）。島の定義の欄は包み A が足す（契約の型にはまだ無いので、在れば読む） */
-  const wardrobe = (def as IslandDef & { wardrobe?: HouseDef | null }).wardrobe ?? null;
+  const wardrobe = def.wardrobe ?? null;
   const cp = def.centerpiece;
   /** 遊び場の立つ所。着せ替えの家は、島の定義の欄（包み A）が遊び場の表に入るまで、家の立つ所から作る */
   const spotOf = (id: string): { id: string; x: number; y: number; kind: string } | null =>
@@ -448,7 +448,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     /* 札の字は、ページの字が届いてから焼く（届く前に焼くと、端末の字で固まる） */
     if (!poster)
       first.push(
-        Promise.race([document.fonts?.load(signFont(40), "冒険の入口レシピ屋市場かまどの広場") ?? Promise.resolve(), new Promise((ok) => setTimeout(ok, 1500))]),
+        Promise.race([document.fonts?.load(signFont(40), "小鳥のおつかいレシピ屋市場かまどの広場工事中きせかえ小屋") ?? Promise.resolve(), new Promise((ok) => setTimeout(ok, 1500))]),
       );
     await Promise.all(first);
   }
@@ -902,7 +902,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const E = def.errand;
   put("errand-post", E.x, E.y, 16, "errand");
   put("signpost-flags", E.x - 58, E.y + 22, 10, "errand");
-  addSign({ label: "冒険の入口", at: "hang", x: E.x - 6, y: E.y - 128, z: E.y + 0.3, spot: "errand" });
+  addSign({ label: "小鳥のおつかい", at: "hang", x: E.x - 6, y: E.y - 128, z: E.y + 0.3, spot: "errand" });
   markY.set("errand", E.y - 150);
   const birdHome = place(ART["errand-bird"], E.x + 44, E.y + 10, { label: "errand-bird" });
   const birdBack = place(ART["errand-bird-fly"], E.x + 44, E.y + 6, { label: "errand-bird-fly" });

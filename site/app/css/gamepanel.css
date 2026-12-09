@@ -148,6 +148,8 @@
 .gp-quest-art img { position: absolute; object-fit: contain; pointer-events: none; }
 /* 建つ建物の影（何が建つかは分かる。色は建ってからのお楽しみ） */
 .gp-ghost { inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); filter: brightness(0) saturate(0); opacity: 0.14; }
+/* 建つ前の影絵（建った絵の輪郭。`tools/sprites/plotbefore.mjs` が焼く） */
+.gp-before { inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); }
 .gp-scaffold { left: 50%; bottom: 6px; width: 64%; height: 64%; transform: translateX(-50%); }
 
 .gp-quest-head { display: grid; flex: 1; gap: 4px; justify-items: start; min-width: 0; }
@@ -322,3 +324,7 @@
 @media (prefers-reduced-motion: reduce) {
   .gp-tip { animation: none; }
 }
+
+/* メニューの「？」はタイルの働きを1行ずつ（Menu.tsx の MenuHelp） */
+.gp-tip .gm-help-row { display: block; }
+.gp-tip .gm-help-row + .gm-help-row { margin-top: 4px; }

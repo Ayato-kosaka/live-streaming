@@ -61,7 +61,7 @@ export default function Skip({ p, job, left, first }: { p: Play; job: string; le
           onClick={() => void p.act({ type: "skip", job, source: "jewel" })}
         >
           <Jewel n={need} size={14} />
-          <span>で仕上げる</span>
+          <span>で{first}</span>
         </Go>
       )}
       {!lead && ad && (

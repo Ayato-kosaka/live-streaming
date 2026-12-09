@@ -62,12 +62,6 @@ export type RiverDef = {
   bank: number;
   waterfall?: { top: XY; pool: { x: number; y: number; r: number } };
 };
-/**
- * @deprecated 東西に流れる正弦の川の数（0053 の前の形）。いまの描き手の古い枝（`def.bridge && def.river` の中）が
- * 型の上で `def.river.half` を読むので、型を通すためだけに残す。**中の数は使われない**（`bridge` が null なので
- * その枝は走らない）。描き手が新しい幾何に乗り替えたあと、統合の最後に消す
- */
-export type RiverLegacy = { y: number; amp: number; len: number; half: number };
 /** 橋1本。歩けるのは `dayOne` の橋と、`plot` が建った橋 */
 export type BridgeDef = {
   id: string;
@@ -219,11 +213,8 @@ export type IslandDef = {
   /**
    * 山から海へ曲がって流れる川（折れ線。無い島は null）。
    * 地形の外（描き手・板）からは読まない——川は `makeGeo` の `riverDist`・`inRiver`・`onBridge` で聞く。
-   * `RiverLegacy` の欄は、いまの描き手の古い枝が型の上で読むためだけに残した仮（統合の最後に消す）
    */
-  river: (RiverDef & RiverLegacy) | null;
-  /** @deprecated 橋1本（いまの形）。`bridges` に移ったあと、統合の最後に消す */
-  bridge: { x: number; half: number } | null;
+  river: RiverDef | null;
   /** 橋（初日から在る橋と、予定地が建つと開く橋） */
   bridges: BridgeDef[];
   hills: HillDef[];
@@ -263,12 +254,6 @@ export type IslandDef = {
   };
   /** 冒険の入口（おつかいの小鳥。`layout.json` play.errand） */
   errand: { x: number; y: number; stand: XY; posts: [XY, XY]; pier: { from: XY; to: XY; w: number } };
-  /**
-   * @deprecated 予定地の格子の置き場（いまの形）。`plotSites`・`reservedSites` に移ったあと、統合の最後に消す
-   */
-  lots: Pt[];
-  /** @deprecated この島の予定地（`PLOTS` の id）。`plotSites` に移ったあと、統合の最後に消す */
-  plots: readonly string[];
   /** 予定地（いま在る `PLOTS` のぶん）。名所が本当に在りそうな地形に置く（G-84） */
   plotSites: PlotSite[];
   /** 空き地（章の残りと余りのぶん。割り当てるまで描かない） */
@@ -318,10 +303,6 @@ export type IslandDef = {
     /** 木を植えない楕円（町・遊び場のまわり） */
     clear: { x: number; y: number; rx: number; ry: number }[];
   };
-  /** @deprecated 寄せ引きの段（+/− は無くす。interaction.md 5章）。使う所が無くなってから、統合の最後に消す */
-  zooms: readonly number[];
-  /** @deprecated 降り立ったときの段。代わりは「いつも引きで始める」と `far`。統合の最後に消す */
-  zoomStart: number;
   /** 最初の1枚（引き）。スマホ（幅 430 まで）と、それより広い画面（interaction.md 1.11） */
   poster: { phone: PosterDef; wide: PosterDef };
 };

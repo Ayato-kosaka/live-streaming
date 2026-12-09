@@ -387,7 +387,7 @@ export default function PlayLayer(props: PlayProps) {
    * 島にきせかえ小屋があるか（決定 1-7。置き場は島の定義の `wardrobe`、描き手は遊び場の鍵 `wardrobe`）。
    * 無い島で「きせかえ小屋で手に持ってみよう」を出すと、行き先が無いまま案内が止まる
    */
-  const hasWardrobe = !!geo.spotById(WARDROBE_AT) || !!(def as { wardrobe?: unknown }).wardrobe;
+  const hasWardrobe = !!geo.spotById(WARDROBE_AT) || !!def.wardrobe;
 
   /** 送って、返ってきた `me` を映す。断られたら帯に1行 */
   const handle = useCallback(
@@ -413,7 +413,8 @@ export default function PlayLayer(props: PlayProps) {
       setBusy(true);
       try {
         const r = handle(await api.act(body));
-        if (r.ok && body.type === "cook.collect") void loadIsland();
+        /* 受け取った料理・届けた料理は島の数えを動かす（建設クエストの進みを読み直す） */
+        if (r.ok && (body.type === "cook.collect" || body.type === "deliver")) void loadIsland();
         return r;
       } finally {
         setBusy(false);
@@ -995,7 +996,7 @@ export default function PlayLayer(props: PlayProps) {
           </div>
         </Sheet>
       )}
-      {sheet.id === "island" && <IslandSheet p={{ island, close: closeSheet, leave }} focus={sheet.arg} />}
+      {sheet.id === "island" && <IslandSheet p={play ?? { island, close: closeSheet, leave }} focus={sheet.arg} />}
       {sheet.id === "landmark" && sheet.arg && <LandmarkSheet id={sheet.arg} close={closeSheet} leave={leave} />}
       {sheet.id === "book" && <BookSheet p={{ me, close: closeSheet, leave, seen: me ? seen : undefined }} />}
       {play && sheet.id === "kitchen" && <KitchenSheet p={play} />}
