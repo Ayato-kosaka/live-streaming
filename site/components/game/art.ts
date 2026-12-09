@@ -239,6 +239,34 @@ for (const [key, k, h, w, b] of WINTER) {
 }
 
 /**
+ * **意味の違う絵で代えている小物は、絵が届くまで島に置かない**（レビュー第2周・デザインの高「近景の借り物の低ポリの小物」）。
+ * 雪だるま→花箱・ホットワインの樽→花箱・焼き栗の車→ベンチ・パプリカの干し台→茶色の箱・キリムの竿→柵・巣箱→樽、
+ * 中身の無い鉢・灰色の箱に見える水場・緑の結晶に見える茂みは、寄ると「作りかけ」に見える。雑に見える物は置かないほうが良い。
+ * 鍵の絵が `art.json` に届いた日から、定義を直さずにそのまま置かれる（`hasGameArt`）。遊び場の物（`spot` つき）は外さない
+ */
+const UNPLACED_UNTIL_DRAWN = new Set([
+  "snowman",
+  "hotwine-barrel",
+  "chestnut-cart",
+  "pepper-rack",
+  "kilim-rail",
+  "beehive-snow",
+  "pot-fir",
+  "planter-fir",
+  "pottery-stack",
+  "spring-tap",
+  "garden-fountain",
+  "bush-rosehip",
+  "bush-box-snow",
+  "xmas-chalet-small",
+  "waterfall",
+]);
+/** この鍵の物を、いまは島に置かないか（意味の違う借り物で、絵がまだ届いていない） */
+export function unplaced(key: string): boolean {
+  return UNPLACED_UNTIL_DRAWN.has(key) && !hasGameArt(key);
+}
+
+/**
  * 街の家・レシピ屋（・着せ替えの家）の絵。目録の鍵（`HouseDef.art`）の絵が届いていればその絵、
  * 届くまでは借りた絵を**その家の背（`h`）に合わせて**描く（引きの家の矩形 `[x − w/2, y − h, x + w/2, y]` と食い違わない）。
  * 鍵が目録に無い家は、いまの家のスプライト（`sprite`。統合の最後に消える欄）で描く

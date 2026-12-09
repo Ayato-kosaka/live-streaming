@@ -510,11 +510,11 @@
  },
  "hill-fortress:before": {
   "src": "/game/plot/hill-fortress-before.webp",
-  "w": 1024,
-  "h": 962,
+  "w": 1351,
+  "h": 848,
   "anchor": [
-   0.476,
-   0.961
+   0.485,
+   0.969
   ],
   "state": "before"
  },
@@ -530,11 +530,11 @@
  },
  "hill-fortress:plan": {
   "src": "/game/plot/hill-fortress-before.webp",
-  "w": 1024,
-  "h": 962,
+  "w": 1351,
+  "h": 848,
   "anchor": [
-   0.476,
-   0.961
+   0.485,
+   0.969
   ],
   "k": 0.17,
   "state": "plan"
