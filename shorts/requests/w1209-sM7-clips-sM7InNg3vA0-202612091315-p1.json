@@ -1,0 +1,18 @@
+{
+ "mode": "clips",
+ "videos": [
+  "sM7InNg3vA0"
+ ],
+ "ranges": [
+  "0:02:00-0:05:30",
+  "0:15:00-0:16:30",
+  "0:44:00-0:46:00",
+  "0:50:30-0:52:00",
+  "0:57:15-1:00:45",
+  "1:05:30-1:07:00",
+  "1:18:15-1:21:00",
+  "1:49:00-1:56:30"
+ ],
+ "note": "bundle.py で束ねた（paper_clips1.json）",
+ "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAsxObaC39KUTbJ88d8qFl\naTK9mXr6OMdCIUvhDQsyIXNH7nnijsQ0CpzmfB4E0b3UROizzjA5ogMpO+T0eE4Z\nj+2rShSmpWenwiHsO+KVdKqL7FtJ9Ywru/7yV030PxyRJ2ExNXoQWgX/yxMuqFtn\niN3kkn5zg0LlJsb35yVvZEPNOmL2zScHBZxNOrgkpxdBdaPKNyqUGL2N3FNH8eWT\nWsbTheic9oWKGmHJjqcbAcaB2HwJoE2BcqZHkssGFot5LYHRw5/CqEGGBgaNB2vR\nWjifBqFUpK0ayotGQUcTFX7czyD50I+W+nCOU3kcUSY5sbU9NJKWCoLbKN2BkSDJ\nlQTiIF9MQ4FExrk8giCdhgs8yR7G+QiXJGZGTs34IgxW4qUZ7tJtBQzNjfTcAcp9\ng97QLwQ6lH9is1CKJQOWlOpAX20BZiwUOCww22nkmO17saoi5Efu3tRaa7TI+A+6\nTYaLztDYcJHmDckRiVoVuXyApLioB7ogNSbvOXwn68qJAgMBAAE=\n-----END PUBLIC KEY-----\n"
+}
