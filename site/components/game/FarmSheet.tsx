@@ -94,6 +94,10 @@ export default function FarmSheet({ p }: { p: Play }) {
     );
   }
 
+  /* まだ使えない畑は、次に開く1枚だけ数と帯を出し、その先は1行にまとめる（かまどと同じ形。レビュー r3 bugs。
+     「あと 78回／258回／658回／1,458回」が並ぶと、いま使える畑が埋もれる） */
+  const closed = FIELDS.filter((f) => !(f.id in farm));
+  const later = closed.length - 1;
   return (
     <Panel title={NAMES.farm} help={HELP.farm} onClose={p.close}>
       <ul className="g-list">
@@ -101,6 +105,7 @@ export default function FarmSheet({ p }: { p: Play }) {
         {FIELDS.map((f) => {
           const open = f.id in farm;
           const job = farm[f.id] ?? null;
+          if (!open && f.id !== closed[0]?.id) return null;
           if (!open) {
             const have = f.goal ? metricCount(f.goal.metric, p.island?.harvests ?? {}) : 0;
             const need = f.goal?.count ?? 0;
@@ -161,6 +166,13 @@ export default function FarmSheet({ p }: { p: Play }) {
             </li>
           );
         })}
+        {later > 0 && (
+          <li className="g-row is-closed">
+            <div className="g-row-main">
+              <span className="g-sub">ほかに{later}枚。もっと先で使えるようになります</span>
+            </div>
+          </li>
+        )}
       </ul>
     </Panel>
   );

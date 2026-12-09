@@ -7,7 +7,6 @@ import Icon from "@/components/ui/Icon";
 import Flag from "@/components/ui/Flag";
 import Phrase from "@/components/ui/Phrase";
 import { H, Sheet, Zone } from "@/components/streams/Sheet";
-import { videoUrl } from "@/components/travel/article/scene";
 import { crumbsOf } from "@/lib/pages";
 import { AYATO_H_PX, AYATO_SRC, AYATO_W } from "@/lib/ayatoArt";
 import { hrefOf } from "@/content/kinds";
@@ -18,6 +17,8 @@ import { GAME_RECIPES, PLOTS, STARTER, materialKey, recipePrice, type MaterialId
 import { PLAY_DESCRIPTION, PLAY_LEAD_PARTS, PLAY_NAME } from "@/content/play";
 import GameRulesLink from "@/components/me/GameRulesLink";
 import { hasPic, pic } from "./art";
+import { NAMES } from "@/components/game/words";
+import { PLACE_LABEL } from "@/content/voice";
 import "./play.css";
 
 /**
@@ -64,6 +65,14 @@ const ISLAND = hrefOf("/");
 /** 絵の入った建物だけを並べる（建物の候補は全部 `PLOTS` に在り、絵は描けたものから入る） */
 const DRAWN = PLOTS.filter((pl) => hasPic(`${pl.id}:built`));
 
+/** 「ほかにも、こんなことが」の4行（名前と、何ができるかの1文） */
+const MORE: readonly (readonly [string, string])[] = [
+  [NAMES.farm, "野菜や小麦を植えると、しばらくして増えて返ってくる。"],
+  [PLACE_LABEL.petshop, "島の猫を、コインで家族に迎えられる。"],
+  [NAMES.wear, "焼いた料理を手に持ったり、迎えた子といっしょに歩いたり。"],
+  ["めずらしい品", "小鳥が遠くへ出かけると、たまに持ち帰ってくる。"],
+];
+
 /** 付箋の宛先。島への「こうしてほしい」は「あやと島へ」の1つ（`content/themes.ts` の注） */
 const NOTE_THEME = THEMES.find((t) => t.id === "island");
 if (!NOTE_THEME) throw new Error("app/play/page.tsx: 付箋の宛先 island が content/themes.ts に無い");
@@ -107,12 +116,6 @@ const dishParts = (slug: string, name: string) => {
 };
 
 const pct = (n: number) => `${(n * 100).toFixed(2)}%`;
-
-/** 日付を「2026/10/12」に。年は落とさない（予定地は旅のたびに増える） */
-const ymd = (d: string) => {
-  const [y, m, day] = d.split("-");
-  return `${y}/${Number(m)}/${Number(day)}`;
-};
 
 /**
  * 枠の中に絵を1枚立てる。`x`・`y` は足元の位置、`w` は絵の幅（どれも枠の割合）。
@@ -254,6 +257,20 @@ export default function PlayPage() {
             </ul>
           </Zone>
 
+          {/* あとから足した遊び（畑・ペット屋・きせかえ小屋・めずらしい品）も、ここで1行ずつ知らせる（レビュー r3 requests）。
+              名前は島の札・板の見出しと同じ字（words.ts の NAMES・voice.ts の PLACE_LABEL） */}
+          <Zone>
+            <H>ほかにも、こんなことが</H>
+            <ul className="pl-more">
+              {MORE.map(([name, line]) => (
+                <li key={name}>
+                  <b>{name}</b>
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+          </Zone>
+
           <Zone>
             <H note={`${GAME_RECIPES.length}品`}>どんな料理が作れるんだろう</H>
             <p className="pl-p">どれも、あやとが旅先の配信で作った料理。</p>
@@ -287,26 +304,20 @@ export default function PlayPage() {
             <p className="pl-p">
               <Phrase parts={["配信の街歩きで見た建物を、", "島に建てる。", "みんなで料理を作ったり、", "小鳥を冒険に出したりすると、", "少しずつ建っていく。"]} />
             </p>
-            {/* 押すと、その建物を見た配信へ（YouTube）。全部押せる並びなので厚みは付けない */}
+            {/* 建つ前の建物は、影絵と名前だけ（配信へのリンクは建ってから。オーナーの指摘2・決定 1-2）。
+                この面は島の状態を読めない静的な面なので、全部を建つ前の姿で出す。押せないので平ら */}
             <ul className="pl-plots">
               {DRAWN.map((pl) => {
                 const p = pic(`${pl.id}:built`);
                 return (
                   <li key={pl.id}>
-                    <a className="pl-plot" href={videoUrl(pl.seen.videoId)} target="_blank" rel="noopener noreferrer">
+                    <div className="pl-plot is-before">
                       <span className="pl-plot-art">
                         <img src={p.src} width={p.w} height={p.h} alt="" loading="lazy" decoding="async" />
                       </span>
                       <b>{pl.name}</b>
-                      <span className="pl-plot-from">
-                        <Flag slug={pl.country} size={16} />
-                        {countryNameBySlug(pl.country)?.name}で見た
-                      </span>
-                      <span className="pl-plot-seen">
-                        <time dateTime={pl.seen.date}>{ymd(pl.seen.date)}</time>の配信
-                        <Icon name="external" size={12} />
-                      </span>
-                    </a>
+                      <span className="pl-plot-from">工事まえ</span>
+                    </div>
                   </li>
                 );
               })}

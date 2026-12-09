@@ -57,6 +57,8 @@ export const HELP: Record<HelpId, string> = {
 export const MENU_HELP: readonly (readonly [string, string])[] = [
   [NAMES.bag, "持っている材料と料理"],
   [NAMES.book, "作った料理と★"],
+  /* タイルと同じ並び。畑のタイルを足したときに抜けていた（レビュー r3 bugs） */
+  [NAMES.farm, "野菜や小麦を植えて、育ったら収穫する"],
   [NAMES.quest, "配信で見た建物と、建てるためのクエスト"],
   ["コイン", "市場の注文やおつかいで手に入り、レシピや買い物に使うお金"],
   ["ジュエル", "かまどや小鳥の待ち時間を、すぐ終わらせる石"],

@@ -62,6 +62,9 @@ export default function WearSheet({ p }: { p: Play }) {
   const dish = sq ? containIn(sq, w.dish && findRare(w.dish) ? 1 : DISH_AR) : null;
   const drag = useRef<{ id: number; dx: number; dy: number } | null>(null);
   const stage = useRef<HTMLDivElement>(null);
+  /* 姿の絵が読めなかった（届かない・壊れた）ときは、壊れた画像の印を出さず、人の形の影を置く。
+     手に持つ品とペットの位置は、影の上でそのまま確かめられる（レビュー r3 bugs） */
+  const [badSrc, setBadSrc] = useState<string | null>(null);
 
   const moveTo = (cx: number, cy: number) =>
     setW((v) => ({ ...v, x: +clamp(cx / box.w, WEAR_RANGE.x).toFixed(3), y: +clamp(cy / box.h, WEAR_RANGE.y).toFixed(3) }));
@@ -77,6 +80,18 @@ export default function WearSheet({ p }: { p: Play }) {
   if (!items.length && !pets.length) {
     return (
       <Panel title={NAMES.wear} help={HELP.wear} onClose={p.close}>
+        {/* はじめての人にも、鏡の前のいまの自分の姿を出す（説明の2行とボタンだけの空の板にしない。レビュー r3 design） */}
+        <div className="g-wear">
+          <div className="g-wear-stage" style={{ width: box.w + 80, height: box.h + 24 }}>
+            <div className="g-wear-box" style={{ width: box.w, height: box.h }}>
+              {badSrc === fig.src ? (
+                <span className="g-wear-shade" aria-hidden="true" />
+              ) : (
+                <img src={fig.src} alt="" width={box.w} height={box.h} draggable={false} onError={() => setBadSrc(fig.src)} />
+              )}
+            </div>
+          </div>
+        </div>
         <div className="gp-empty">
           <p className="g-note">かまどで料理を作ると、手に持てます。ペット屋で迎えた子は、ここでいっしょに歩けます</p>
           <Go onClick={() => p.open("kitchen")}>{NAMES.kitchen}へ</Go>
@@ -115,7 +130,11 @@ export default function WearSheet({ p }: { p: Play }) {
           onPointerCancel={() => (drag.current = null)}
         >
           <div className="g-wear-box" style={{ width: box.w, height: box.h }}>
-            <img src={fig.src} alt="" width={box.w} height={box.h} draggable={false} />
+            {badSrc === fig.src ? (
+              <span className="g-wear-shade" aria-hidden="true" />
+            ) : (
+              <img src={fig.src} alt="" width={box.w} height={box.h} draggable={false} onError={() => setBadSrc(fig.src)} />
+            )}
             {w.pet && <img className="g-wear-pet" src={petImg(w.pet)} alt="" draggable={false} />}
             {w.dish && dish && (
               <img

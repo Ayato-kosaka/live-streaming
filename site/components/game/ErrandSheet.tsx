@@ -55,7 +55,7 @@ export default function ErrandSheet({ p }: { p: Play }) {
             <span className="g-haul-rare-tag">めずらしい品</span>
             <img src={gameSize(rare.art)?.src ?? ""} alt="" width={88} height={88} />
             <b className="g-haul-rare-name">{rare.name}</b>
-            <span className="g-haul-rare-sub">きせかえ小屋で身に付けられるよ</span>
+            <span className="g-haul-rare-sub">{NAMES.wear}で身に付けられるよ</span>
           </div>
         )}
         <ul className="g-grid">
@@ -81,7 +81,8 @@ export default function ErrandSheet({ p }: { p: Play }) {
   } else if (!job) {
     body = (
       <>
-      <p className="gp-lead">なにを持って帰るかは、帰ってきてのお楽しみ。</p>
+      {/* めずらしい品（G-99）の手がかりを1つ。遠いほど出やすい（RARE_CHANCE は 大＞中＞小）。確率の数は出さない */}
+      <p className="gp-lead">なにを持って帰るかは、帰ってきてのお楽しみ。遠くへ行くほど、めずらしい品に出会えるかも。</p>
       <ul className="g-list">
         {ERRAND_TIERS.map((tier) => (
           <li key={tier.id} className={`g-row gp-tier-row is-${tier.id}`}>

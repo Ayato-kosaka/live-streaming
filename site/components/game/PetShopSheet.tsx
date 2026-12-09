@@ -11,6 +11,7 @@ import { Panel } from "./Help";
 import { gameSize } from "./art";
 import { figureOf } from "./look";
 import { Coin, Go, type Play } from "./ui";
+import { NAMES } from "./words";
 
 /** ペットの絵（目録の鍵 → 道） */
 export const petSrc = (key: string) => gameSize(key)?.src ?? "";
@@ -23,11 +24,11 @@ export default function PetShopSheet({ p }: { p: Play }) {
   return (
     <Panel
       title="ペット屋"
-      help="島の猫たちを、コインで家族に迎えられます。迎えた子は、きせかえ小屋で選ぶと、いっしょに島を歩きます。一度迎えた子は、ずっといっしょです。"
+      help={`島の猫たちを、コインで家族に迎えられます。迎えた子は、${NAMES.wear}で選ぶと、いっしょに島を歩きます。一度迎えた子は、ずっといっしょです。`}
       onClose={p.close}
     >
       <div className="gp-shop-head">
-        <p className="gp-lead">迎えた子は、きせかえ小屋でいっしょに歩けます。</p>
+        <p className="gp-lead">迎えた子は、{NAMES.wear}でいっしょに歩けます。</p>
         <span className="g-purse gp-purse">
           <Coin n={p.me.coins} size={18} />
         </span>
@@ -52,7 +53,7 @@ export default function PetShopSheet({ p }: { p: Play }) {
                     disabled={p.busy || short > 0 || !canWalk}
                     onClick={async () => {
                       const r = await p.act({ type: "pet.buy", pet: pet.id });
-                      if (r.ok) p.say(`${pet.name}が家族になったよ。きせかえ小屋で、いっしょに歩けるよ`);
+                      if (r.ok) p.say(`${pet.name}が家族になったよ。${NAMES.wear}で、いっしょに歩けるよ`);
                     }}
                   >
                     <span className="g-go-stack">

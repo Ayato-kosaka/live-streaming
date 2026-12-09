@@ -14,10 +14,11 @@
 
 import { useEffect, useState } from "react";
 import { countryNameBySlug } from "@/content/countries";
-import { GAME_RECIPES, MASTERY_STEPS, MATERIALS, dishKey, masteryStars, materialKey } from "@/content/game";
+import { GAME_RECIPES, MASTERY_STEPS, MATERIALS, PETS, RARE_ITEMS, dishKey, masteryStars, materialKey } from "@/content/game";
 import type { MaterialId, Me } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
 import { Panel } from "./Help";
+import { gameSize } from "./art";
 import { Coin, Jewel, Pic, Stars, type Play } from "./ui";
 import { HELP, NAMES, dateWord, dishImg, dishName, itemOf } from "./words";
 
@@ -35,6 +36,8 @@ export function BagSheet({ p }: { p: Play }) {
   const dishes = Object.entries(p.me.bag).filter(([k, n]) => k.startsWith("d:") && n > 0);
   const [pick, setPick] = useState<MaterialId | null>(null);
   const picked = pick ? MATERIALS.find((m) => m.id === pick) : null;
+  const rares = RARE_ITEMS.filter((x) => (p.me.rares?.[x.id] ?? 0) > 0);
+  const pets = PETS.filter((x) => (p.me.pets ?? []).includes(x.id));
   return (
     <Panel title={NAMES.bag} help={HELP.bag} onClose={p.close}>
       <p className="g-purse">
@@ -79,6 +82,34 @@ export function BagSheet({ p }: { p: Play }) {
           );
         })}
       </ul>
+      {/* 手に入れたものは全部ここで見える（レビュー r3 requests）。めずらしい品と家族の子は、持っているときだけ段を出す */}
+      {rares.length > 0 && (
+        <>
+          <h3 className="g-h3">めずらしい品</h3>
+          <ul className="g-grid">
+            {rares.map((x) => (
+              <li key={x.id} className="g-cell">
+                <Pic src={gameSize(x.art)?.src ?? ""} size={40} />
+                <span className="g-cell-name">{x.name}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {pets.length > 0 && (
+        <>
+          <h3 className="g-h3">家族の子</h3>
+          <ul className="g-grid">
+            {pets.map((x) => (
+              <li key={x.id} className="g-cell">
+                <Pic src={gameSize(`${x.art}-sit`)?.src ?? gameSize(x.art)?.src ?? ""} size={40} />
+                <span className="g-cell-name">{x.name}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {(rares.length > 0 || pets.length > 0) && <p className="g-note">{NAMES.wear}で、身に付けたり、いっしょに歩いたりできます</p>}
     </Panel>
   );
 }

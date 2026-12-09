@@ -13,7 +13,8 @@
  * - ページは止めない（G-80）。`aria-modal` は付けず、焦点だけ板へ移す
  */
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { charImg } from "@/lib/charImg";
 import { UI } from "@/content/voice";
 import { tagColor } from "./talk";
 
@@ -38,9 +39,13 @@ export default function Talk({ t, onNext, onClose }: { t: TalkNow; onNext: () =>
   const tag = t.name || NO_NAME;
   const style = { "--tag": `var(--gt-c${tagColor(t.icon)})` } as CSSProperties;
   const last = t.i >= t.lines.length - 1;
+  /* 話し手の顔（島を歩いている姿と同じ絵）。名前を出さない人でも、絵は島の上に出ているので出す。
+     読めなければ畳む（壊れた画像の印を出さない）。レビュー r3 design「誰が話しているかの顔が無い」 */
+  const [noFace, setNoFace] = useState<string | null>(null);
+  const face = noFace !== t.icon;
   return (
     <div
-      className="gt"
+      className={face ? "gt has-face" : "gt"}
       role="dialog"
       aria-modal="false"
       aria-labelledby="gt-name"
@@ -60,6 +65,7 @@ export default function Talk({ t, onNext, onClose }: { t: TalkNow; onNext: () =>
         onNext();
       }}
     >
+      {face && <img className="gt-face" src={charImg(t.icon, 128)} alt="" draggable={false} onError={() => setNoFace(t.icon)} />}
       <div className="gt-tag" id="gt-name" style={style}>
         {tag}
       </div>

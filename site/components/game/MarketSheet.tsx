@@ -14,6 +14,7 @@
 
 import { useEffect, useState } from "react";
 import { GAME_RECIPES, MARKET, MATERIALS, dishKey, marketFee, materialKey, priceSteps, type ItemKey, type Listing } from "@/content/game";
+import { charImg } from "@/lib/charImg";
 import { Panel } from "./Help";
 import { Coin, Go, Pic, type Play } from "./ui";
 import { HELP, NAMES, listingWord, itemOf, countWord } from "./words";
@@ -100,6 +101,19 @@ function OrderBoard({ p }: { p: Play }) {
   /* 納められるのは1日 perDay 枚。「どれか1つを選ぶ」が字と絵で分かるように、納めたら残りの札を薄くし、
      納めた札に「きょうはこれ」の印を付ける（決定 6-6） */
   const one = (board?.perDay ?? 1) === 1;
+  /* 同じ料理・同じ皿数・同じお礼の札は1枚にまとめ、絵の角に「×3」（決定 6-6 の見せ方。同じ札が3枚並ぶと、
+     選べる注文が1つしか無いのに3つあるように見える）。納めた札は別の1枚にして「きょうはこれ」を付ける。
+     「納める」は、まとめた札のうち、まだの1枚目（口の `i`）に送る */
+  const stacks: { o: (typeof list)[number]; i: number; count: number }[] = [];
+  list.forEach((o, i) => {
+    const same = stacks.find((x) => x.o.slug === o.slug && x.o.n === o.n && x.o.coins === o.coins && x.o.done === o.done);
+    if (same) same.count += 1;
+    else stacks.push({ o, i, count: 1 });
+  });
+  /* 札ごとの顔。板の日付で並びをずらし、同じ日のうちは同じ顔（開き直しても替わらない） */
+  const folk = p.folk ?? [];
+  const shift = [...(board?.day ?? "")].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const faces = stacks.map((_, n) => (folk.length ? folk[(shift + n) % folk.length] : null));
   return (
     <>
       <p className="g-note">
@@ -111,7 +125,7 @@ function OrderBoard({ p }: { p: Play }) {
       </p>
       {!list.length && <p className="g-note">注文は、あしたの朝に届きます</p>}
       <ul className="g-list">
-        {list.map((o, i) => {
+        {stacks.map(({ o, i, count }, n) => {
           const k = dishKey(o.slug);
           const it = itemOf(k);
           const have = p.me.bag[k] ?? 0;
@@ -121,12 +135,19 @@ function OrderBoard({ p }: { p: Play }) {
             <li key={`${i}-${o.slug}`}>
               <div className={["g-row", "g-order", o.done ? "is-done" : "", off ? "is-off" : ""].filter(Boolean).join(" ")}>
                 {o.done && <span className="g-order-pick">きょうはこれ</span>}
-                <Pic src={it.img} size={40} />
+                {/* 注文した住人の顔（きょう島を歩いている人から、札ごとに別の人。名前は出さない。レビュー r3 stream・design） */}
+                {faces[n] && <Face icon={faces[n]} />}
+                <span className="g-order-pic">
+                  <Pic src={it.img} size={40} />
+                  {count > 1 && (
+                    <span className="g-order-count" aria-label={`同じ注文が${count}枚`}>
+                      ×{count}
+                    </span>
+                  )}
+                </span>
                 <span className="g-row-main">
-                  <b className="g-name">
-                    {it.name} × {o.n}
-                  </b>
-                  <span className="g-sub">{o.done ? "納めました。ありがとう！" : `持っている ${have}`}</span>
+                  <b className="g-name">{it.name}</b>
+                  <span className="g-sub">{o.done ? "納めました。ありがとう！" : `${o.n}皿・持っている ${have}`}</span>
                 </span>
                 <Go
                   disabled={p.busy || o.done || left <= 0 || !ready}
@@ -148,6 +169,13 @@ function OrderBoard({ p }: { p: Play }) {
       </ul>
     </>
   );
+}
+
+/** 注文した住人の顔。読めなければ畳む（壊れた画像の印を出さない） */
+function Face({ icon }: { icon: string }) {
+  const [bad, setBad] = useState(false);
+  if (bad) return null;
+  return <img className="g-order-face" src={charImg(icon, 128)} alt="" width={44} height={44} draggable={false} onError={() => setBad(true)} />;
 }
 
 /** 材料なら、何をまかなうかの1行（「あまいものは、はちみつ・砂糖・チョコ・レーズン・くるみのこと」） */

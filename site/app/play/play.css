@@ -197,7 +197,7 @@
   line-height: 1.6;
 }
 
-/* 建物。全部押せる並び（見た配信へ）。平らで、ふちの罫だけ */
+/* 建物。建つ前の影絵と名前だけ（押せない）。平らで、ふちの罫だけ */
 .pl-plots {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -235,6 +235,8 @@
   width: auto;
   height: auto;
 }
+/* 建つ前の建物は影絵（島の建物図鑑の「まだ」と同じ見え方。建った絵の形だけを、薄い影で） */
+.pl-plot.is-before .pl-plot-art img { filter: brightness(0) opacity(0.22); }
 .pl-plot b {
   font-size: 14px;
   font-weight: 900;
@@ -339,3 +341,10 @@
 .pl-wait { margin-bottom: var(--sp-4); }
 
 .pl-tiles { margin-top: var(--sp-2); }
+
+/* 「ほかにも、こんなことが」。名前と1文の並び（押せないので平ら） */
+.pl-more { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; }
+.pl-more li { display: grid; gap: 2px; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--zk-rule-soft); border-radius: var(--r-1); background: color-mix(in srgb, var(--paper) 72%, transparent); }
+.pl-more b { font-size: 14px; font-weight: 900; line-height: 1.5; }
+.pl-more span { font-size: var(--fs-note); line-height: 1.6; color: var(--zk-ink-2); word-break: auto-phrase; }
+@media (min-width: 720px) { .pl-more { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

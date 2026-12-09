@@ -36,6 +36,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent, type React
 import Today from "@/components/today/Today";
 import { rememberVisit } from "@/components/today/visit";
 import { PLACE_LABEL, UI } from "@/content/voice";
+import { holdBack } from "./backStack";
 import { posterOf } from "./local";
 import type { FarBoot, FarOut, Hud, HudKey } from "./farLayout";
 import type { Rect } from "./islands/types";
@@ -434,6 +435,20 @@ export default function GameLive({
     },
     [solve],
   );
+  /*
+   * 近景に降りているあいだ、端末の「戻る」の段を1つ持つ（戻るで全景へ。ページの外へは出ない）。
+   * 板とメニューの段はこの上に重なるので、板を開いているときの戻るは板だけを閉じる（`backStack.ts`）。
+   * 全景には段を持たない（全景で戻るは、ふつうにページを離れる）。「島をながめる」で全景へ戻ったときは、
+   * 段を手放して履歴を自分で戻す
+   */
+  const nearView = view === "near";
+  useEffect(() => {
+    if (!nearView) return;
+    return holdBack(() => {
+      focusNext.current = "walk";
+      setWant("far");
+    }, "near");
+  }, [nearView]);
   /*
    * 近景は全画面で、ページを止める（G-80）。`<html>` に印（`gi-lock`）を付けて送りと引っ張りを止め、
    * iOS の拡大の身ぶり（gesturestart）と2本指の動きを止める。字の選択と払いは枠の CSS（`[data-full]`）が止める。
