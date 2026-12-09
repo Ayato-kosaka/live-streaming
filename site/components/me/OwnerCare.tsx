@@ -17,6 +17,7 @@ import {
 import { envLine } from "@/lib/ask";
 import { useAuth, withRead, type Read } from "@/lib/auth";
 import { destById, useDests } from "@/lib/dests";
+import { useLimits } from "@/lib/liveStats";
 import ReadAgain from "./ReadAgain";
 import Icon from "@/components/ui/IconCore";
 import Longer from "@/components/ui/Longer";
@@ -396,6 +397,10 @@ function StickyRow({
      ここだけ古い名前が残ると、同じ棚が2つ在るように読める。 */
   const { dests } = useDests();
   const th = destById(dests, note.theme);
+  /* 返信の長さの上限は**サーバーが持っている**（`GET /state` の `limits.reply`）。
+     ここに 300 を書いていたので、サーバーの上限を外しても机の欄だけが 300 で止まっていた
+     （2026-12-08。あやと「返信の文字制限解除してほしい」） */
+  const limits = useLimits();
 
   const reply = async () => {
     const t = await token();
@@ -501,7 +506,7 @@ function StickyRow({
         className="bin"
         value={text}
         rows={2}
-        maxLength={300}
+        maxLength={limits.reply}
         placeholder="ここに返す。空にすると取り消し"
         onChange={(e) => setText(e.target.value)}
       />

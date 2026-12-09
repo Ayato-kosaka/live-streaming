@@ -423,8 +423,20 @@ function shutTheme(theme: string, now: number): boolean {
   const at = SHUT_THEMES[theme];
   return at !== undefined && now >= at;
 }
-/** 返信。あやとが旅の途中に親指で打つものなので、付箋より少しだけ長い。 */
-const MAX_REPLY_LEN = 300;
+/**
+ * 付箋への返信（`POST /stickies/:id/reply`）の上限。**字数では切らない。**
+ *
+ * **2026-12-08 に 300 から外した。** あやと:「返信の文字制限解除してほしい」。
+ * 300 のころ、あやとが書いた600字ほどの返信が、保存の口で黙って300字に切られて
+ * 文の途中（「ゲット」）で終わっていた。**書いた人は、切られたことを知る道が無かった。**
+ *
+ * 残した 10,000 は**字数の決めではなく、置き場の安全柵。** Firestore の書類1枚は
+ * 1MiB までで、本文（`MAX_NOTE_LEN`）と絵とリンクと同じ1枚に入る。返信を書くのは
+ * あやとだけなので、一覧（`GET /stickies`）の重さもあやとの書く量より増えない。
+ * **超えたら切らずに断る**（`400 too long`。リンクと同じ。書いたものを黙って削らない）。
+ * 画面の欄は `GET /state` の `limits.reply` から受けるので、ここを変えれば画面も変わる。
+ */
+const MAX_REPLY_LEN = 10000;
 /* **付箋の1日の枚数は、数えない**（あやと 2026-11-04。性善説で外した。
    不正が出たら戻す）。前は1日20枚（`STICKIES_PER_DAY`）。
    戻すときは `POST /stickies` の `takeQuota(who?.uid ?? cid, "sticky", 20)` を
@@ -4416,7 +4428,14 @@ export const islandApi = onRequest(
           res.status(403).json({error: "not allowed"});
           return;
         }
-        const text = cleanText(body.text, MAX_REPLY_LEN);
+        /* **切らずに測る。** 上限を超えた返信を `cleanText` の切りで黙って縮めると、
+           書いた人には全部入ったように見える（2026-12-08、300字で文の途中が消えた）。
+           超えたら書かずに断る（`MAX_REPLY_LEN` の注） */
+        const text = cleanText(body.text, Number.MAX_SAFE_INTEGER);
+        if (text.length > MAX_REPLY_LEN) {
+          res.status(400).json({error: "too long"});
+          return;
+        }
         const ref = NOTES.doc(replyMatch[1]);
         const cur = await ref.get();
         if (!cur.exists) {

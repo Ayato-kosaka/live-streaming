@@ -787,13 +787,24 @@ console.log("\n# 2. 長さ・型・値域を、画面ではなくサーバが守
     `${(sticky?.text ?? "").length} 字`);
 
 
+  /* 返信は**字数で切らない**（2026-12-08。あやと「返信の文字制限解除してほしい」）。
+     300字のころ、600字の返信が文の途中で黙って切られていた。上限の内側なら
+     1字も削らずに入り、安全柵（`limits.reply`）を超えたら切らずに断る */
   setup();
   await call({method: "POST", path: "/stickies/sticky-aaaaaa/reply",
     token: "tok-ayato", body: {text: long}});
-  check(`返信が、置き場で ${limits.reply} 字`,
-    (store.get("islandNotes")?.get("sticky-aaaaaa")?.reply ?? "").length ===
-      limits.reply,
+  check(`返信は切られない（${long.length} 字がそのまま置き場に入る）`,
+    (store.get("islandNotes")?.get("sticky-aaaaaa")?.reply ?? "") === long,
     `${(store.get("islandNotes")?.get("sticky-aaaaaa")?.reply ?? "").length} 字`);
+
+  setup();
+  const tooLong = await call({method: "POST",
+    path: "/stickies/sticky-aaaaaa/reply", token: "tok-ayato",
+    body: {text: "あ".repeat(Number(limits.reply) + 1)}});
+  check(`${limits.reply} 字を超える返信は切らずに断る・書き込み0`,
+    tooLong.code === 400 && tooLong.wrote === 0 &&
+      !store.get("islandNotes")?.get("sticky-aaaaaa")?.reply,
+    `${tooLong.code} / 書き込み ${tooLong.wrote}`);
 
 
   setup();

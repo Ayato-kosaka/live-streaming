@@ -438,7 +438,7 @@ YouTube を100人ぶん引き直す**ので、すぐ前の `channel_alias` に�
 | --- | --- | --- |
 | ○ | `live/Notes.tsx` 付箋の本文 | `MAX_NOTE_LEN`（2,000。2026-11-04 に 120 から上げた） |
 | ○ | `live/Notes.tsx` 付箋のリンク | `MAX_LINK_LEN`（2048） |
-| ○ | `live/Notes.tsx` 付箋への返信 | `MAX_REPLY_LEN`（300） |
+| ○ | `live/Notes.tsx`・`me/OwnerCare.tsx` 付箋への返信 | `MAX_REPLY_LEN`（10,000。2026-12-08 に 300 から外した。字数では切らず、超えたら断る安全柵。机の欄（`OwnerCare.tsx`）が 300 を自分で持っていて、サーバーを上げても机だけ 300 で止まる形だったので、同じ日に口から受ける側へ移した） |
 
 **残っているのは 30か所**（`grep -rn 'maxLength=' site/components site/app`）。
 口は `name` と `planTitle` も返しているので、次の波はそこから:
@@ -448,7 +448,7 @@ YouTube を100人ぶん引き直す**ので、すぐ前の `channel_alias` に�
 | | `live/Notes.tsx:776` / `live/IslandMe.tsx:113` （20） | `MAX_NAME_LEN` |
 | | `live/NextPlanEditor.tsx:481`（60） | `MAX_PLAN_TITLE` |
 | | `me/FundDesk.tsx` 3か所（31 / 60 / 40） | `WHO_MAX` / `TITLE_MAX` / `LABEL_MAX`（`fundDesk.ts`） |
-| | `me/TripTools.tsx` 3か所・`me/OwnerCare.tsx` 2・`me/DonorLinks.tsx` 3・`me/AlertBoxBox.tsx` 2・`me/RouletteBox.tsx` 2・`me/Characters.tsx` 1・`me/PlanVideos.tsx` 1・`nordic/PhotoPost.tsx` 1・`live/NextPlanEditor.tsx` 6 | **サーバー側が裸の数字**（`clean(…, 60)` のような行が66か所。名前の付いた定数は39か所） |
+| | `me/TripTools.tsx` 3か所・`me/DonorLinks.tsx` 3・`me/AlertBoxBox.tsx` 2・`me/RouletteBox.tsx` 2・`me/Characters.tsx` 1・`me/PlanVideos.tsx` 1・`nordic/PhotoPost.tsx` 1・`live/NextPlanEditor.tsx` 6 | **サーバー側が裸の数字**（`clean(…, 60)` のような行が66か所。名前の付いた定数は39か所） |
 
 **下の段は、口に乗せる前にサーバー側で名前を付けるのが先。**
 名前の無い数字を口から配っても、`limits.nanika` のような名無しの欄が増えるだけで、
