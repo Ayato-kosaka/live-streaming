@@ -530,31 +530,31 @@
  },
  "ferris-wheel:before": {
   "src": "/game/plot/ferris-wheel-before.webp",
-  "w": 1188,
-  "h": 1078,
+  "w": 992,
+  "h": 1069,
   "anchor": [
-   0.48,
-   0.973
+   0.475,
+   0.979
   ],
   "state": "before"
  },
  "ferris-wheel:built": {
   "src": "/game/plot/ferris-wheel-built.webp",
-  "w": 1188,
-  "h": 1078,
+  "w": 992,
+  "h": 1069,
   "anchor": [
-   0.48,
-   0.973
+   0.475,
+   0.979
   ],
   "state": "built"
  },
  "ferris-wheel:plan": {
   "src": "/game/plot/ferris-wheel-before.webp",
-  "w": 1188,
-  "h": 1078,
+  "w": 992,
+  "h": 1069,
   "anchor": [
-   0.48,
-   0.973
+   0.475,
+   0.979
   ],
   "k": 0.17,
   "state": "plan"
@@ -822,6 +822,42 @@
    0.98
   ]
  },
+ "menu-bag": {
+  "src": "/game/ui/menu-bag.webp",
+  "w": 256,
+  "h": 251,
+  "anchor": [
+   0.498,
+   0.976
+  ]
+ },
+ "menu-book": {
+  "src": "/game/ui/menu-book.webp",
+  "w": 256,
+  "h": 229,
+  "anchor": [
+   0.551,
+   0.974
+  ]
+ },
+ "menu-farm": {
+  "src": "/game/ui/menu-farm.webp",
+  "w": 256,
+  "h": 203,
+  "anchor": [
+   0.738,
+   0.97
+  ]
+ },
+ "menu-island": {
+  "src": "/game/ui/menu-island.webp",
+  "w": 256,
+  "h": 225,
+  "anchor": [
+   0.5,
+   0.978
+  ]
+ },
  "milk": {
   "src": "/game/material/milk.webp",
   "w": 309,
@@ -864,38 +900,38 @@
  },
  "npc-fred": {
   "src": "/game/npc/npc-fred.webp",
-  "w": 177,
-  "h": 362,
+  "w": 182,
+  "h": 367,
   "anchor": [
-   0.404,
-   0.967
+   0.459,
+   0.959
   ]
  },
  "npc-fred-side": {
   "src": "/game/npc/npc-fred-side.webp",
-  "w": 187,
-  "h": 365,
+  "w": 181,
+  "h": 373,
   "anchor": [
-   0.532,
-   0.959
+   0.497,
+   0.944
   ]
  },
  "npc-nextlevel": {
   "src": "/game/npc/npc-nextlevel.webp",
-  "w": 180,
-  "h": 370,
+  "w": 200,
+  "h": 366,
   "anchor": [
-   0.494,
-   0.949
+   0.492,
+   0.959
   ]
  },
  "npc-nextlevel-side": {
   "src": "/game/npc/npc-nextlevel-side.webp",
-  "w": 201,
-  "h": 367,
+  "w": 197,
+  "h": 364,
   "anchor": [
-   0.483,
-   0.954
+   0.513,
+   0.962
   ]
  },
  "oldtown-terrace:before": {
@@ -1323,35 +1359,35 @@
  },
  "statue-bridge:before": {
   "src": "/game/plot/statue-bridge-before.webp",
-  "w": 1919,
-  "h": 650,
+  "w": 930,
+  "h": 635,
   "anchor": [
-   0.499,
-   0.957
+   0.489,
+   0.97
   ],
-  "k": 0.0782,
+  "k": 0.16135,
   "state": "before"
  },
  "statue-bridge:built": {
   "src": "/game/plot/statue-bridge-built.webp",
-  "w": 1919,
-  "h": 650,
+  "w": 930,
+  "h": 635,
   "anchor": [
-   0.499,
-   0.957
+   0.489,
+   0.97
   ],
   "state": "built",
-  "k": 0.0782
+  "k": 0.16135
  },
  "statue-bridge:plan": {
   "src": "/game/plot/statue-bridge-before.webp",
-  "w": 1919,
-  "h": 650,
+  "w": 930,
+  "h": 635,
   "anchor": [
-   0.499,
-   0.957
+   0.489,
+   0.97
   ],
-  "k": 0.0782,
+  "k": 0.16135,
   "state": "plan"
  },
  "stone-bridge:before": {
@@ -1383,6 +1419,15 @@
    0.982
   ],
   "state": "plan"
+ },
+ "store-shelf": {
+  "src": "/game/ui/store-shelf.webp",
+  "w": 720,
+  "h": 245,
+  "anchor": [
+   0.5,
+   0.963
+  ]
  },
  "stove-1:closed": {
   "src": "/game/stove/stove-1-closed.webp",

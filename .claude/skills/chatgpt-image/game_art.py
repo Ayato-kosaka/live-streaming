@@ -304,8 +304,13 @@ def slots(spec: dict, cat: dict, root: Path, work: Path | None) -> list[dict]:
         style_ref = n_style > 0
         prompt = prompt_of(cat, a["subject"], style_ref, it.get("fix", ""), (n_style, n_photo))
         what = a["ja"].split("。")[0]
+        # 描き直し（v ≥ 2）は会話の名前に版を足し、新しい会話で描く。前の版の会話の続きへ送ると、前の絵（エプロン・
+        # 小さな像）に引きずられて同じ絵が返る（2026-12-09 第4周のレビュー: 頼み書きを直しても同じ絵）
+        thread = th.get(key)
+        if thread and v > 1:
+            thread = f"{thread}-v{v}"
         s = {"key": key, "v": v, "id": key + (str(v) if v > 1 else ""), "step": a.get("drawStep"),
-             "thread": th.get(key), "prompt": prompt, "files": files, "label": what, "asset": a,
+             "thread": thread, "prompt": prompt, "files": files, "label": what, "asset": a,
              "title": f"{today} {'新しく描く' if v == 1 else '描き直し'}：{what}（遊ぶ島の絵・段{a.get('drawStep')}）",
              "sha": hashlib.sha1(prompt.encode()).hexdigest()[:10], "why": it.get("why")}
         if later:
@@ -688,6 +693,11 @@ def write_art(path: Path, entries: dict):
     art = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     for k, v in entries.items():
         keep = {x: art[k][x] for x in ("state", "provisional") if k in art and x in art[k]}
+        # 統合が絵ごとに決めた縮尺（`k`。例: 銅像の橋は川の幅 150 に合わせて 0.0782）は、描き直しても**島の上の横幅**を保つ
+        # ように焼いた横幅で割り直して残す。消すと仲間の既定（K_PLOT 0.17）に戻り、橋が川からはみ出す（2026-12-09 第5周）
+        old = art.get(k) or {}
+        if "k" in old and old.get("w") and v.get("w"):
+            keep["k"] = round(old["k"] * old["w"] / v["w"], 5)
         art[k] = {**v, **keep}
     path.write_text(json.dumps(dict(sorted(art.items())), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
