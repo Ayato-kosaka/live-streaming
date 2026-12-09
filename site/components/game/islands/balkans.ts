@@ -297,7 +297,6 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
   ["woods", "tree-walnut-bare", 654, 1908, 0],
   ["woods", "tree-fir-snow", 794, 1876, 0],
   ["woods", "tree-birch-snow", 967, 1905, 1],
-  ["woods", "tree-birch-snow", 1286, 1871, 0],
   ["woods", "tree-fir-snow", 1430, 1880, 0],
   ["woods", "tree-linden-lights", 1574, 1881, 0],
   ["woods", "tree-birch-snow", 2195, 1876, 1],
@@ -317,7 +316,7 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
   ["woods", "tree-poplar-winter", 528, 2115, 1],
   ["woods", "tree-birch-snow", 688, 2158, 0],
   ["woods", "tree-birch-snow", 843, 2148, 0],
-  ["woods", "tree-fir-snow", 1687, 2112, 1],
+  ["woods", "tree-walnut-bare", 1892, 2139, 0],
   ["woods", "tree-birch-snow", 2161, 2119, 0],
   ["woods", "tree-birch-snow", 5140, 2115, 0],
   ["woods", "tree-fir-snow", 5310, 2116, 0],
@@ -331,6 +330,8 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
   ["woods", "tree-fir-snow", 561, 2294, 0],
   ["woods", "tree-fir-snow", 709, 2258, 0],
   ["woods", "tree-poplar-winter", 898, 2268, 1],
+  ["woods", "tree-linden-lights", 1915, 2263, 1],
+  ["woods", "tree-fir-snow", 2075, 2283, 0],
   ["woods", "tree-linden-lights", 5853, 2293, 1],
   ["woods", "tree-poplar-winter", 5998, 2268, 1],
   ["woods", "tree-birch-snow", 388, 2386, 1],
@@ -343,6 +344,7 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
   ["woods", "tree-birch-snow", 571, 2509, 0],
   ["woods", "tree-fir-snow", 711, 2511, 1],
   ["woods", "tree-poplar-winter", 5863, 2544, 1],
+  ["woods", "tree-poplar-winter", 335, 2652, 0],
   ["woods", "tree-fir-snow", 514, 2656, 0],
   ["woods", "tree-fir-snow", 648, 2646, 1],
   ["woods", "tree-poplar-winter", 1116, 2683, 0],
@@ -365,25 +367,38 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
   ["woods", "tree-fir-snow", 1199, 3067, 0],
   ["woods", "tree-fir-snow", 1617, 3075, 1],
   ["woods", "tree-linden-lights", 1752, 3075, 1],
-  ["woods", "tree-poplar-winter", 2385, 3072, 0],
+  ["woods", "tree-fir-snow", 2385, 3072, 0],
   ["woods", "tree-fir-snow", 2682, 3076, 0],
   ["woods", "tree-fir-snow", 2975, 3068, 0],
-  ["woods", "tree-fir-snow", 4056, 3065, 0],
-  ["woods", "tree-poplar-winter", 4935, 3076, 1],
-  ["woods", "tree-fir-snow", 5397, 3041, 0],
+  ["woods", "tree-linden-lights", 4056, 3065, 0],
+  ["woods", "tree-fir-snow", 4935, 3076, 1],
+  ["woods", "tree-poplar-winter", 5397, 3041, 0],
+  ["woods", "tree-birch-snow", 5562, 3077, 0],
+  ["woods", "tree-poplar-winter", 5701, 3068, 1],
   ["woods", "tree-poplar-winter", 928, 3165, 0],
   ["woods", "tree-fir-snow", 1084, 3178, 1],
-  ["woods", "tree-birch-snow", 1273, 3166, 1],
+  ["woods", "tree-fir-snow", 1273, 3166, 1],
   ["woods", "tree-birch-snow", 1394, 3192, 1],
-  ["woods", "tree-birch-snow", 1563, 3200, 0],
+  ["woods", "tree-fir-snow", 1563, 3200, 0],
   ["woods", "tree-poplar-winter", 1716, 3171, 0],
   ["woods", "tree-fir-snow", 1885, 3156, 0],
-  ["woods", "tree-birch-snow", 2127, 3190, 1],
-  ["woods", "tree-birch-snow", 2327, 3195, 1],
   ["woods", "tree-birch-snow", 2484, 3201, 1],
   ["woods", "tree-birch-snow", 2640, 3171, 0],
+  ["woods", "tree-walnut-bare", 2746, 3201, 0],
   ["woods", "tree-birch-snow", 2895, 3149, 0],
-  ["woods", "tree-fir-snow", 3536, 3152, 0],
+  ["woods", "tree-linden-lights", 3536, 3152, 0],
+  ["woods", "tree-walnut-bare", 3689, 3173, 1],
+  ["woods", "tree-fir-snow", 3801, 3186, 1],
+  ["woods", "tree-poplar-winter", 3973, 3168, 0],
+  ["woods", "tree-poplar-winter", 4118, 3188, 1],
+  ["woods", "tree-fir-snow", 4845, 3165, 1],
+  ["woods", "tree-birch-snow", 4979, 3169, 1],
+  ["woods", "tree-birch-snow", 5172, 3170, 1],
+  ["woods", "tree-poplar-winter", 1458, 3297, 0],
+  ["woods", "tree-poplar-winter", 1661, 3290, 1],
+  ["woods", "tree-poplar-winter", 2833, 3284, 1],
+  ["woods", "tree-poplar-winter", 3717, 3301, 0],
+  ["woods", "tree-fir-snow", 3902, 3283, 1],
   ["lamps", "lamp-gas-snow", 2670, 1506, 0],
   ["lamps", "lamp-gas-snow", 2920, 1506, 0],
   ["lamps", "lamp-gas-snow", 3700, 1506, 0],
@@ -392,9 +407,8 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
   ["lamps", "lamp-gas-snow", 1345, 1506, 0],
   ["lamps", "lamp-gas-snow", 1920, 1506, 0],
   ["lamps", "lamp-gas-snow", 2225, 1506, 0],
-  ["lamps", "lamp-gas-snow", 1145, 2356, 0],
-  ["lamps", "lamp-gas-snow", 1613, 2356, 0],
-  ["lamps", "lamp-gas-snow", 1948, 2356, 0],
+  ["lamps", "lamp-gas-snow", 1165, 2356, 0],
+  ["lamps", "lamp-gas-snow", 1825, 2356, 0],
   ["lamps", "lamp-gas-snow", 2583, 2856, 0],
   ["lamps", "lamp-gas-snow", 3070, 2856, 0],
   ["lamps", "lamp-gas-snow", 3971, 2856, 0],
@@ -437,11 +451,11 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
  * 遊び場の物（市場の屋台・かまどの広場の井戸とぶどう棚・冒険の入口の道しるべ）。道具の置き場（上の間）の外に、手で置く
  */
 const PLAY: [string, string, number, number, 0 | 1][] = [
-  ["market", "market-stall-veg", 1712, 1736, 0],
-  ["market", "market-stall-dairy-honey", 1786, 1738, 0],
-  ["market", "market-stall-bakery", 1996, 1736, 0],
-  ["kitchen-courtyard", "courtyard-well", 1852, 2010, 0],
-  ["kitchen-courtyard", "pergola-winter", 1852, 1846, 0],
+  ["market", "market-stall-veg", 1795, 1736, 0],
+  ["market", "market-stall-dairy-honey", 1869, 1738, 0],
+  ["market", "market-stall-bakery", 2079, 1736, 0],
+  ["kitchen-courtyard", "courtyard-well", 1935, 2010, 0],
+  ["kitchen-courtyard", "pergola-winter", 1935, 1846, 0],
   ["harbor", "adventure-signpost", 3168, 3050, 0],
 ];
 
@@ -482,17 +496,27 @@ const TOWN: IslandDef["town"] = {
 const [STORE_X, RECIPE_X] = row(1390, [480, 210]);
 const STORE: HouseDef = house("kitchen-street", STORE_X, N_DOOR, 480, 180, 270, "discount-store", "roof", "hall-museum");
 const RECIPE: HouseDef = house("kitchen-street", RECIPE_X, N_DOOR, 210, 160, 300, "recipe-shop", "roof", "hut-ayato");
-/** 市場とかまどの広場のまん中の x（売店とレシピ屋の戸口のあいだ） */
-const COOK_X = Math.round((STORE_X + RECIPE_X) / 2);
+/**
+ * 市場とかまどの広場のまん中の x。売店とレシピ屋の戸口のあいだより 83 東（西の 380 をペットの地区の奥の着せ替えの家に
+ * 空ける）。どちらの戸口からも 5 秒以内（G-133）。上の `PLAY` の屋台・井戸・ぶどう棚はこの数に合わせて書いてある
+ */
+const COOK_X = 1935;
 
 /* ---------------------------------------------------------------- 園芸の地区（北の大通りの東） */
 const SEED_X = 4460;
 const SEED_SHED: HouseDef = house("garden-street", SEED_X, N_DOOR, 260, 170, 280, "seed-shed", "roof", "hut-workshop");
 
 /* ---------------------------------------------------------------- ペットの地区（南の大通りの西） */
-/* 着せ替えの家・ペット屋・動物病院。隙間は 85（3軒の端どうしを近づける。帯 80〜125 の内） */
-const [WARD_X, PET_X, VET_X] = row(1190, [380, 250, 240], 85);
-const WARDROBE: HouseDef & { site: string } = { ...house("pet-street", WARD_X, S_DOOR, 380, 180, 280, "wardrobe-house", "roof", "hut-workshop"), site: "pet" };
+/*
+ * 中庭の路地を囲む3軒。ペット屋と動物病院は南の大通りに隣り合って並び（隙間 80）、そのあいだの路地を北へ入った
+ * 突き当たりに着せ替えの家が南を向く。3軒を1本の通りに並べると、端の2軒の戸口が 720 単位（6.5 秒）より離れるため
+ * （G-133 の地区の中 5 秒）。着せ替えの家の足元は、2軒の足元の奥のふちの 10 北
+ */
+const PET_LANE_X = 1500;
+const PET_X = PET_LANE_X - 40 - 125;
+const VET_X = PET_LANE_X + 40 + 120;
+const WARD_DOOR = S_DOOR - 170 - 10;
+const WARDROBE: HouseDef & { site: string } = { ...house("pet-court", PET_LANE_X, WARD_DOOR, 380, 180, 280, "wardrobe-house", "roof", "hut-workshop"), site: "pet" };
 const PET_SHOP: HouseDef & { site: string } = { ...house("pet-street", PET_X, S_DOOR, 250, 170, 280, "pet-shop", "roof", "hut-workshop"), site: "pet" };
 const VET: HouseDef = house("pet-street", VET_X, S_DOOR, 240, 170, 280, "vet-clinic", "roof", "hut-workshop");
 
@@ -514,11 +538,22 @@ const [YS_X, CT_X] = row(1364, [260, 466]);
 export const BALKANS: IslandDef = {
   key: "balkans",
   world: { w: 6440, h: 3480 },
+  /*
+   * 浜の線は 5 度ごとの 72 の半径。南の辺は入り江と岬を交互に置く（岬は y 3380〜3430、入り江は浜の遊歩道の板のふちから
+   * 浜の幅ぶん離れた y 3150 前後。おつかいの桟橋は入り江の奥から海へ出る）。まっすぐな帯に見えないようにするため
+   */
   shore: {
     cx: 3020,
     cy: 1660,
     squash: 0.54,
-    radii: [2810, 2980, 2770, 2800, 3070, 3260, 3220, 3420, 3460, 3740, 3230, 2940, 2890, 3080, 3510, 3760, 3240, 2960, 2920, 2950, 3220, 3100, 3210, 2890],
+    radii: [
+      2810, 2855, 2935, 2980, 2925, 2825, 2770, 2780, 2790, 2800, 2870, 3000,
+      3070, 3120, 3210, 3260, 3250, 3230, 3220, 3270, 3370, 3420, 3430, 3450,
+      3460, 3535, 3665, 3925, 3645, 3745, 3305, 3120, 3245, 3385, 3125, 2750,
+      2945, 3215, 3070, 2900, 3015, 3615, 3595, 3650, 3680, 3760, 3625, 3375,
+      3240, 3165, 3035, 2960, 2950, 2930, 2920, 2930, 2940, 2950, 3020, 3150,
+      3220, 3190, 3130, 3100, 3130, 3180, 3210, 3125, 2975, 2890, 2870, 2830,
+    ],
   },
   sand: 80,
   river: {
@@ -588,7 +623,7 @@ export const BALKANS: IslandDef = {
   town: TOWN,
   recipe: RECIPE,
   /* 市場は料理の地区の通りの南側（売店とレシピ屋の向かい）。屋台は門の口（x COOK_X ± 50）を空けて並べる */
-  market: { x: COOK_X, y: 1745, len: 460, w: 124, stand: [COOK_X, 1762], stalls: [[1712, 1736], [1786, 1738], [1996, 1736]], sign: [1650, 1742] },
+  market: { x: COOK_X, y: 1745, len: 460, w: 124, stand: [COOK_X, 1762], stalls: [[COOK_X - 140, 1736], [COOK_X - 66, 1738], [COOK_X + 144, 1736]], sign: [COOK_X - 202, 1742] },
   /* かまどの広場は市場の奥。立つ所は北の門の内（広場の中ならどこでも札が出る。`REACH_KITCHEN`） */
   kitchen: {
     x: COOK_X,
@@ -612,8 +647,8 @@ export const BALKANS: IslandDef = {
     /* 川の西: 岩の丘の上の城壁・旧市街のバザール */
     plot("fortress-trail", "hill-fortress", "rock-hilltop", 682, doorY(1202, AL), 488, 200, 330),
     plot("bazaar-street", "spice-market", "bazaar-lane", 682, N_DOOR, 604, 160, 300),
-    /* 銅像の橋（川の上。建つと料理の地区から川の西へ渡れる）。通りは橋の板そのもの。札と立つ所は東の岸 */
-    plot("bridge:statue-bridge", "statue-bridge", "river", 1085, 2062, 408, 100, 300, { bridge: "statue-bridge", stand: [1310, 2000] }),
+    /* 銅像の橋（川の上。建つと料理の地区から川の西へ渡れる）。通りは橋の板そのもの。札と立つ所は東の岸の小道の上 */
+    plot("bridge:statue-bridge", "statue-bridge", "river", 1085, 2062, 408, 100, 300, { bridge: "statue-bridge", stand: [1262, 1925] }),
     /* 川に舫った木の帆船（川が西へ折れた所）。通りは南の岸の船着き場 */
     plot("galleon-quay", "river-galleon", "river", 760, 2940, 502, 110, 320, { stand: [760, 2986], sign: [1030, 2994] }),
     /* 旧市街の裏通り（北の大通りと南の大通りのあいだの路地。島のまん中の高さなので、いちばん東へ長くのばす） */
@@ -663,7 +698,7 @@ export const BALKANS: IslandDef = {
     { id: "town", box: [2440, 1170, 4060, 2340], entrance: [SQUARE.x, SQUARE.y], spots: Object.keys(TOWN).map((k) => `town:${k}`) },
     { id: "cooking", box: [1380, 1290, 2190, 2100], entrance: [2230, Y_NORTH], spots: ["store", "recipe", "market", "kitchen"] },
     { id: "garden", box: [4320, 1280, 5140, 1530], entrance: [4270, Y_NORTH], spots: ["seedShed", "farm"] },
-    { id: "pet", box: [1180, 2150, 2240, 2370], entrance: [2230, Y_SOUTH], spots: ["wardrobe", "petshop", "vet"] },
+    { id: "pet", box: [1210, 1970, 1780, 2370], entrance: [2230, Y_SOUTH], spots: ["wardrobe", "petshop", "vet"] },
     { id: "errand", box: [3110, 2650, 3390, 3330], entrance: [3430, 2870], spots: ["coop", "errand"] },
   ],
   woods: [],
@@ -675,7 +710,7 @@ export const BALKANS: IslandDef = {
     { area: "oldtown-street", x: 4900, y: Y_SOUTH, rx: 400, ry: 40, max: 1 },
     { area: "promenade-e", x: 4900, y: Y_SHORE, rx: 400, ry: 40, max: 1 },
   ],
-  far: { box: [280, 240, 6260, 3340], westLean: 0 },
+  far: { box: [280, 240, 6260, 3440], westLean: 0 },
   ground: [],
   blocks: [],
   decor,
@@ -713,10 +748,12 @@ export const BALKANS: IslandDef = {
     path("square-se", "alley", "cobble-ochre", [[SX3 + 160 + GAP / 2, Y_NORTH], [SX3 + 160 + GAP / 2, Y_SOUTH]]),
     /* 南の大通りから浜の遊歩道へ（鶏小屋とスケート場の市のあいだ） */
     path("harbor-lane", "alley", "cobble-grey", [[COOP_X + 130 + GAP / 2, Y_SOUTH], [COOP_X + 130 + GAP / 2, Y_SHORE]]),
-    /* 川の東の岸の小道（料理の地区の西から銅像の橋へ）と、川の西の小道 */
+    /* 川の東の岸の小道（銅像の橋から北の料理の地区の通りへ）と、川の西の小道 */
     /* 市場から、かまどの広場の北の門へ（ぶどう棚の柱のあいだを抜ける。柱に掛からない幅 70） */
     { id: "kitchen-gate-walk", grade: "alley", surface: "cobble-grey", w: 70, pts: [[COOK_X, 1790], [COOK_X, 1836]], kind: "stone" },
-    path("statue-walk-e", "alley", "cobble-grey", [[1210, 1998], [1480, 1998], [COOK_X - 230, 1965]]),
+    path("statue-walk-e", "alley", "cobble-grey", [[1210, 1998], [1262, 1940], [1262, Y_NORTH]]),
+    /* ペットの地区の中庭の路地（南の大通りから、ペット屋と動物病院のあいだを北へ。突き当たりが着せ替えの家の前庭） */
+    { id: "pet-court", grade: "alley", surface: "cobble-grey", w: 70, pts: [[PET_LANE_X, WARD_DOOR + 40 + 35], [PET_LANE_X, Y_SOUTH]], kind: "stone" },
     path("statue-walk-w", "alley", "packed-snow", [[560, 1998], [960, 1998]]),
     path("west-bank-lane", "alley", "packed-snow", [[560, Y_NORTH + AV / 2], [560, 1998]]),
     /* 川の南の岸の船着き場（浜の遊歩道の西の続き） */
