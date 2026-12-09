@@ -222,12 +222,21 @@ export function marketMargin(slug: string): number {
  * 島に入るコインの入口なので、`perDay` が島に入るコインの帯（G-64）を決める。おつかいのお礼のコインはその分だけ少ない（G-60）
  */
 export const ORDERS = {
-  /** 1日に出る注文の枚数 */
+  /** 1日に出る料理の注文の枚数（作物の注文 `crops.cards` は、この後ろに足す） */
   board: 3,
   /** 1人1日に納められる注文の枚数。**島に入るコイン（お礼＋注文）を帯に収める数**（試算が確かめる） */
   perDay: 1,
   /** 1枚の皿数の幅 */
   dishes: [1, 3] as readonly [number, number],
+  /**
+   * **作物の注文**（運営の決定 6-20。ヘイデイの注文の板は、作物そのものも頼む）。料理の札（`board` 枚）の後ろに `cards` 枚、
+   * 畑で採れる作物そのもの（`CROPS`。持っているレシピに使う作物のうち、手持ちが `n` の上の端に届かないもの）を頼む。
+   * 個数は `n` の幅で、手持ちより必ず多い（手持ちだけでは納まらない。6-1 と同じ）。1日に納められるのは料理と合わせて `perDay` 枚。
+   * お礼は作物のめやす × 個数 × `markup` から市場の手数料を引いたもの（`cropOrderCoins`。市場のいちばん安い段で買って
+   * 納めても `MARKET_MARGIN` の幅に収まる）。**畑だけの人の稼ぎを、冒険だけの人の5割以上にする数**（試算 `farm` と
+   * 自己テストが確かめる。作物の注文を外すと、この帯が赤になる）。G-14（章の料理だけ）は変えない
+   */
+  crops: { cards: 1, n: [10, 20] as readonly [number, number], markup: 1.15 },
 };
 
 /**
@@ -237,8 +246,29 @@ export const ORDERS = {
  */
 export const DISH_CAP = 20;
 
-/** 注文1枚。`coins` は納めたときのお礼（`orderPrice` × 皿数） */
-export type Order = { slug: string; n: number; coins: number };
+/**
+ * 注文1枚。`coins` は納めたときのお礼（料理は `orderPrice` × 皿数、作物は `cropOrderCoins`）。
+ * `crop` が付いた札は作物の注文（6-20）で、`slug` は作物の id（`MaterialId`）。付いていない札は料理の注文で、`slug` は料理
+ */
+export type Order = { slug: string; n: number; coins: number; crop?: true };
+
+/** 注文に納める持ち物の鍵（料理は `d:<slug>`、作物は `m:<id>`） */
+export function orderKey(o: Pick<Order, "slug" | "crop">): ItemKey {
+  return o.crop ? materialKey(o.slug as MaterialId) : dishKey(o.slug);
+}
+
+/** 作物の注文のお礼（コイン）: 作物のめやす × 個数 × `ORDERS.crops.markup` から、市場の手数料を引いたもの（6-20） */
+export function cropOrderCoins(id: MaterialId, n: number): number {
+  const v = Math.round(materialValue(id) * n * ORDERS.crops.markup);
+  return v - marketFee(v);
+}
+
+/** 作物を1つも持っていない人の作物の注文に出る作物: 持っているレシピに使う作物（6-20） */
+export function orderCrops(recipes: readonly string[]): MaterialId[] {
+  const used = new Set<string>();
+  for (const s of recipes) for (const id of Object.keys(findRecipe(s)?.uses ?? {})) used.add(id);
+  return CROPS.filter((c) => used.has(c.id)).map((c) => c.id);
+}
 
 /** 注文のお礼の1皿の値段（料理のめやすから市場の手数料を引いたもの。コイン）。熟練しても変わらない */
 export function orderPrice(slug: string): number {
@@ -250,13 +280,16 @@ export function orderPrice(slug: string): number {
  * その人のその日の注文の板（種と日付と、持っているレシピと、**その日はじめての操作の時点の手持ちの皿**から決まる）。
  * 料理は**手持ちの少ない料理から**選ぶ（運営の決定 6-1。同じ数なら種で決める）。料理はなるべく重ねない。
  * 口は、その日はじめての操作で板を控え、日中にレシピを買ったり皿が増えたりしても板を変えない（`Life.orders`）。
- * `held` を渡さないときは、手持ちを全部 0 とみなす（種だけで決まる）
+ * 板の最後の `ORDERS.crops.cards` 枚は**作物そのものの注文**（6-20。`orderCrops` のうち育てられるもの〈手持ちが1つ以上〉で、
+ * 手持ち `heldCrop` が個数の上の端に届かないもの。どれも届いていれば料理の札）。
+ * `held`・`heldCrop` を渡さないときは、手持ちを全部 0 とみなす（種だけで決まる）
  */
 export function dailyOrders(
   seed: number,
   day: string,
   recipes: readonly string[],
   held: (slug: string) => number = () => 0,
+  heldCrop: (id: MaterialId) => number = () => 0,
 ): Order[] {
   const owned = recipeOrder().filter((s) => recipes.includes(s));
   if (owned.length === 0) return [];
@@ -266,6 +299,13 @@ export function dailyOrders(
   const pool = [...owned];
   const out: Order[] = [];
   const [lo, hi] = ORDERS.dishes;
+  /* 作物の注文（6-20）は、育てられる作物（手持ちが1つ以上。植えれば増える。どの作物でもよい）のうち、手持ちが個数の上の端に
+     届かないものから。1つも無ければ持っているレシピに使う作物から（`orderCrops`）。どの作物も上の端より多く持っていれば、作物の札は出さず料理の札にする
+     （手持ちだけで納まる注文を作らない。運営の決定 6-1 と同じ） */
+  const [clo, chi] = ORDERS.crops.n;
+  const growable = ORDERS.crops.cards > 0 ? CROPS.map((c) => c.id).filter((x) => heldCrop(x) >= 1) : [];
+  const crops = (growable.length || ORDERS.crops.cards === 0 ? growable : orderCrops(owned)).filter((x) => heldCrop(x) < chi);
+  const cropCards = Math.min(ORDERS.crops.cards, crops.length);
   /* 持っているレシピより多く札を作らない（同じ料理の札を並べない。運営の決定 6-6。レシピが1つなら1枚） */
   for (let k = 0; k < Math.min(ORDERS.board, owned.length); k++) {
     /* 手持ちが皿数の上の端に届かない料理を先に（無ければ手持ちのいちばん少ない料理）。皿数は、手持ちより1皿多いところまで上げる
@@ -278,6 +318,15 @@ export function dailyOrders(
     pool.splice(pool.indexOf(slug), 1);
     const n = Math.max(n0, Math.min(hi, held(slug) + 1));
     out.push({ slug, n, coins: orderPrice(slug) * n });
+  }
+  /* 作物の札は料理の札のあと。個数は手持ちより1つ多いところまで上げる（手持ちだけでは納まらない） */
+  const cpool = [...crops];
+  for (let k = 0; k < cropCards; k++) {
+    const n0 = clo + Math.floor(r() * (chi - clo + 1));
+    const id = cpool[Math.floor(r() * cpool.length)];
+    cpool.splice(cpool.indexOf(id), 1);
+    const n = Math.max(n0, heldCrop(id) + 1);
+    out.push({ slug: id, n, coins: cropOrderCoins(id, n), crop: true });
   }
   return out;
 }

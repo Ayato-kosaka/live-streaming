@@ -14,7 +14,7 @@
  * - 料理の値段の下がり: パンを全力で売る人がいても、パンの市場の段は下がるだけで、ほかの料理の段は崩れない
  *   （どの料理も、いちばん安い段より下に値は無い。パンの段が下がり切っても、パンの稼ぎが冒険を超えない）
  * - 稼ぎの帯: パンを全力で回す人の1日のコインが、冒険だけの人の `breadMax` 倍まで。園芸だけの人は冒険だけの人の `farmMin` 倍以上
- *   （どちらかが速すぎない。園芸 → 料理 → 換金が正攻法として成り立つ）
+ *   （どちらかが速すぎない。園芸 → 注文の板〈作物の注文・6-20〉→ 換金が正攻法として成り立つ）
  * - ペットが買える週: コインの使い道の目安（`PET_REF`）に、混ぜる人が届く週が `pet` の幅（初日には買えない・いつまでも買えない、でもない）
  */
 
@@ -73,29 +73,61 @@ function newPlayer(id, type, seed) {
     errand: null, stoves: {}, farm: {}, fert: 0, farmN: 0,
     deck: { seed: (seed * 2654435761) >>> 0, drawn: 0, count: 0 },
     sold: { day: -1, used: 0 },
-    income: { errand: 0, buyback: 0, market: 0 }, spend: { recipe: 0, fert: 0, market: 0, fee: 0 },
+    income: { errand: 0, buyback: 0, crop: 0, market: 0 }, spend: { recipe: 0, fert: 0, market: 0, fee: 0 },
     made: 0, harvested: 0, petWeek: null,
   };
 }
 
+/** その日の注文の板（口と同じ `G.dailyOrders`。日付は試算の日の番号。手持ちはその日はじめて開いたとき） */
+function boardOf(p, day) {
+  if (!p.board || p.board.day !== day) {
+    const list = G.dailyOrders(p.deck.seed, `d${day}`, p.recipes, (s) => p.bag[G.dishKey(s)] ?? 0, (id) => p.bag[G.materialKey(id)] ?? 0);
+    p.board = { day, list, done: [] };
+  }
+  return p.board;
+}
+
+/** めざす札: まだ納めていない札のうち、お礼のいちばん高いもの（作れない料理・育てられない作物の札は外す） */
+function targetOf(p, b) {
+  if (b.done.length >= G.ORDERS.perDay) return null;
+  const T = FARM_TYPES[p.type];
+  return b.list
+    .map((o, i) => ({ o, i }))
+    .filter(({ o, i }) => !b.done.includes(i) && (o.crop ? (T.farm === "any" && (p.bag[G.orderKey(o)] ?? 0) >= 1) || (p.bag[G.orderKey(o)] ?? 0) >= o.n : p.recipes.includes(o.slug)))
+    .sort((a, c) => c.o.coins - a.o.coins)[0] ?? null;
+}
+
+/** 注文に納めるために取っておく作物（めざす札が作物の注文なら、その個数） */
+function reserved(p, m) {
+  const b = p.board;
+  if (!b) return 0;
+  const tg = targetOf(p, b);
+  return tg && tg.o.crop && tg.o.slug === m ? tg.o.n : 0;
+}
+
 function haveFor(p, slug) {
   const r = G.findRecipe(slug);
-  for (const [m, n] of Object.entries(r.uses)) if ((p.bag[G.materialKey(m)] ?? 0) < n) return false;
+  for (const [m, n] of Object.entries(r.uses)) if ((p.bag[G.materialKey(m)] ?? 0) - reserved(p, m) < n) return false;
   for (const [d, n] of Object.entries(r.dishes ?? {})) if ((p.bag[G.dishKey(d)] ?? 0) < n) return false;
   return true;
 }
 
-/** 料理に要る作物のうち、手持ちがいちばん足りないもの（植える作物を選ぶ） */
+/**
+ * 料理に要る作物のうち、手持ちがいちばん足りないもの（植える作物を選ぶ）。園芸だけの人は、ふだんは作物の注文の個数の下の端
+ * （`ORDERS.crops.n`）までしか貯めず、頼まれた作物を植えて増やす（売り先は注文の板。上の端より多く持つ作物は頼まれない。6-20）
+ */
 function wantedCrop(p) {
   const need = {};
   for (const slug of p.recipes) {
     for (const [m, n] of Object.entries(G.findRecipe(slug).uses)) if (G.findCrop(m)) need[m] = (need[m] ?? 0) + n;
   }
+  const cap = FARM_TYPES[p.type].errands ? Infinity : G.ORDERS.crops.n[0];
   let best = null;
   let gap = -Infinity;
   for (const c of G.CROPS) {
     const have = p.bag[G.materialKey(c.id)] ?? 0;
     if (have < 1) continue;
+    if (have + Object.values(p.farm).filter((j) => j.crop === c.id).length * G.FARM.yield > cap && c.id !== "flour") continue;
     const g = (need[c.id] ?? 0) - have / 4;
     if (g > gap) [best, gap] = [c.id, g];
   }
@@ -148,14 +180,18 @@ export function farmRun(mixName = "island", seed = 20261209) {
         p.harvested += 1;
         delete p.farm[id];
       }
-      /* 住人の注文: いちばんお礼の高い料理から、1日の枚数まで（注文の板の中身は試算では見ない。上限だけを効かせる） */
-      if (p.sold.day !== day) p.sold = { day, used: 0 };
-      const dishes = Object.keys(p.bag).filter((k) => k.startsWith("d:")).sort((a, b) => G.orderPrice(b.slice(2)) - G.orderPrice(a.slice(2)));
-      for (const k of dishes) {
-        while (p.sold.used < G.ORDERS.perDay && (p.bag[k] ?? 0) > 0) {
-          const c = G.orderPrice(k.slice(2));
-          add(p.bag, k, -1); p.coins += c; p.income.buyback += c; coinsIn += c; p.sold.used += 1;
-        }
+      /* 住人の注文: その日の板（`G.dailyOrders`。料理の札と作物の札〈6-20〉）を口と同じに作り、1日 `perDay` 枚まで納める。
+         めざすのはお礼のいちばん高い札（`target`）。そろえば納め、その日の最後に開いたときは、そろっている札のうちお礼の高いもの */
+      const b = boardOf(p, day);
+      const last = t - day * DAY === T.checkins[T.checkins.length - 1];
+      const ready = b.list.map((o, i) => ({ o, i })).filter(({ o, i }) => !b.done.includes(i) && (p.bag[G.orderKey(o)] ?? 0) >= o.n);
+      const tg = targetOf(p, b);
+      const fill = ready.find((x) => tg && x.i === tg.i) ?? (last ? ready.sort((a, c) => c.o.coins - a.o.coins)[0] : null);
+      if (fill && b.done.length < G.ORDERS.perDay) {
+        const { o, i } = fill;
+        add(p.bag, G.orderKey(o), -o.n); p.coins += o.coins; coinsIn += o.coins; b.done.push(i);
+        if (o.crop) p.income.crop += o.coins;
+        else p.income.buyback += o.coins;
       }
       /* 売り切れなかった料理は市場に出す（パンを全力で回す人の山はここに積もる） */
       for (const k of Object.keys(p.bag).filter((x) => x.startsWith("d:"))) {
@@ -184,7 +220,10 @@ export function farmRun(mixName = "island", seed = 20261209) {
       if (T.farm) {
         for (const id of openFields()) {
           if (p.farm[id]) continue;
-          const crop = T.farm === "wheat" ? ((p.bag["m:flour"] ?? 0) > 0 ? "flour" : null) : wantedCrop(p);
+          /* 作物の注文をめざしていて、まだ足りなければ、その作物から植える（6-20） */
+          const tg = targetOf(p, boardOf(p, day));
+          const want = tg?.o.crop && (p.bag[G.orderKey(tg.o)] ?? 0) + Object.values(p.farm).filter((j) => j.crop === tg.o.slug).length < tg.o.n * 2 && (p.bag[G.orderKey(tg.o)] ?? 0) >= 1 ? tg.o.slug : null;
+          const crop = T.farm === "wheat" ? ((p.bag["m:flour"] ?? 0) > 0 ? "flour" : null) : want ?? wantedCrop(p);
           if (!crop) break;
           const fert = T.fert && p.fert > 0;
           add(p.bag, G.materialKey(crop), -1);
@@ -202,6 +241,16 @@ export function farmRun(mixName = "island", seed = 20261209) {
         for (const [m, k] of Object.entries(r.uses)) add(p.bag, G.materialKey(m), -k);
         for (const [d, k] of Object.entries(r.dishes ?? {})) add(p.bag, G.dishKey(d), -k);
         p.stoves[id] = { slug: pick, endsAt: t + G.cookMinutes(pick, p.cooked[pick] ?? 0) };
+      }
+      /* 園芸だけの人は、持っていない作物を売店で1つずつ買って育て始める（作物の注文は、育てられる作物を頼む。6-20） */
+      if (T.farm === "any" && !T.errands) {
+        for (const c of G.CROPS) {
+          const k = G.materialKey(c.id);
+          const price = Math.round(G.materialValue(c.id) * G.STALL.priceRate);
+          if ((p.bag[k] ?? 0) > 0 || Object.values(p.farm).some((j) => j.crop === c.id) || p.coins < price + 50) continue;
+          p.coins -= price; p.spend.market += price; coinsOut += price;
+          add(p.bag, k, 1);
+        }
       }
       /* 園芸だけの人・パンの人は、手持ちの作物が尽きたら市場の作物を1つ買う（種の代わり） */
       if (T.farm && !T.errands && Object.keys(p.farm).length === 0) {
@@ -264,10 +313,10 @@ export function farmRun(mixName = "island", seed = 20261209) {
   const byType = {};
   for (const p of players) {
     const b = (byType[p.type] ??= { n: 0, coinsPerDay: 0, valuePerDay: 0, harvests: 0, petWeek: [] });
-    const gross = p.income.errand + p.income.buyback + p.income.market;
+    const gross = p.income.errand + p.income.buyback + p.income.crop + p.income.market;
     b.n += 1;
     b.coinsPerDay += gross / (WEEKS * 7);
-    b.parts = b.parts ?? { errand: 0, buyback: 0, market: 0 };
+    b.parts = b.parts ?? { errand: 0, buyback: 0, crop: 0, market: 0 };
     for (const k of Object.keys(b.parts)) b.parts[k] += p.income[k] / (WEEKS * 7);
     b.harvests += p.harvested;
     b.petWeek.push(p.petWeek);
@@ -281,8 +330,8 @@ export function farmRun(mixName = "island", seed = 20261209) {
 }
 
 /**
- * 帯で判定する。`hard` はインフレの印（外れたら試算が 1 を返す）、`soft` は稼ぎの釣り合い（表に「外れ」と出す。
- * 決めるのは値段の組み立ての次の周。決定の記録 0060 の「残り」）
+ * 帯で判定する。`hard` はインフレの印と、畑だけの人の稼ぎ（運営の決定 6-20。外れたら試算が 1 を返す）、`soft` は混ぜる人が
+ * ペットの目安に届く週（表に「外れ」と出す。ペットの帯は本体の試算の G-67 が見る）
  */
 export function judgeFarm(run) {
   const hard = [];
@@ -295,8 +344,9 @@ export function judgeFarm(run) {
   if (T.bread && T.adventurer && T.bread.coinsPerDay > T.adventurer.coinsPerDay * FARM_BANDS.breadMax) {
     hard.push(`${run.mix}: パンを全力で回す人が速すぎる（${T.bread.coinsPerDay} / 冒険 ${T.adventurer.coinsPerDay} コイン/日）`);
   }
+  /* 畑だけの人 ÷ 冒険だけの人 ≥ `farmMin`（運営の決定 6-20。「冒険した方が早いってなると園芸を誰もしなくなる」）。外れたら 1 */
   if (T.farmer && T.adventurer && T.farmer.coinsPerDay < T.adventurer.coinsPerDay * FARM_BANDS.farmMin) {
-    out.push(`${run.mix}: 園芸だけの人が遅すぎる（${T.farmer.coinsPerDay} / 冒険 ${T.adventurer.coinsPerDay} コイン/日）`);
+    hard.push(`${run.mix}: 園芸だけの人が遅すぎる（${T.farmer.coinsPerDay} / 冒険 ${T.adventurer.coinsPerDay} コイン/日。帯 ${FARM_BANDS.farmMin} 倍以上）`);
   }
   if (T.mixed) {
     const w = T.mixed.petWeek[0];
@@ -323,12 +373,12 @@ export function farmMarkdown(runs) {
     L.push("| --- | --- | --- | --- | --- | --- | --- | --- |");
     for (const w of r.weeks) L.push(`| ${w.week} | ${w.coins} | ${w.coinsIn} | ${w.coinsOut} | ${w.fields} | ${w.stoves} | ${w.breadStep ?? "—"} | ${w.breadStock} |`);
     L.push("");
-    L.push("| 型 | 人 | 1日のコイン | うち おつかいのお礼・注文・市場 | 1日の収穫 | ペットの目安に届く週 |");
+    L.push("| 型 | 人 | 1日のコイン | うち おつかいのお礼・料理の注文・作物の注文・市場 | 1日の収穫 | ペットの目安に届く週 |");
     L.push("| --- | --- | --- | --- | --- | --- |");
-    for (const [k, b] of Object.entries(r.byType)) L.push(`| ${FARM_TYPES[k].label} | ${b.n} | ${b.coinsPerDay} | ${b.parts.errand}・${b.parts.buyback}・${b.parts.market} | ${b.harvests} | ${b.petWeek.map((x) => x ?? "—").join("・")} |`);
+    for (const [k, b] of Object.entries(r.byType)) L.push(`| ${FARM_TYPES[k].label} | ${b.n} | ${b.coinsPerDay} | ${b.parts.errand}・${b.parts.buyback}・${b.parts.crop}・${b.parts.market} | ${b.harvests} | ${b.petWeek.map((x) => x ?? "—").join("・")} |`);
     const { hard, soft } = judgeFarm(r);
     L.push("");
-    L.push(hard.length ? `インフレの印: ${hard.join(" / ")}` : "インフレの印なし（コインの総量は加速せず、パンを全力で回しても冒険より速くない）");
+    L.push(hard.length ? `インフレの印: ${hard.join(" / ")}` : "インフレの印なし（コインの総量は加速せず、パンを全力で回しても冒険より速くない・畑だけの人は冒険だけの人の5割以上）");
     if (soft.length) L.push(`稼ぎの釣り合いの外れ（次の周で直す）: ${soft.join(" / ")}`);
   }
   return L.join("\n");

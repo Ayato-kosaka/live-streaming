@@ -747,7 +747,9 @@ const checks = [
       const m0r = await E.act("Bearer a", {type: "order", i: 0, slug: R.recipeOrder()[0]});
       const m0 = {body: m0r.body.me ?? {}};
       const board = m0.body.orders;
-      if (!board || board.list.length !== R.ORDERS.board || board.left !== R.ORDERS.perDay) return `注文の板が無い ${why(m0)}`;
+      /* 料理の札 `board` 枚の後ろに、作物の札 `crops.cards` 枚（6-20） */
+      if (!board || board.list.length !== R.ORDERS.board + R.ORDERS.crops.cards ||
+        board.left !== R.ORDERS.perDay) return `注文の板が無い ${why(m0)}`;
       const o0 = board.list[0];
       const i1 = board.list.findIndex((o) => o.slug !== o0.slug);
       if (i1 < 0) return `レシピを5つ持っているのに、板の料理が全部重なった ${why(m0)}`;
@@ -755,7 +757,7 @@ const checks = [
       const coins0 = m0.body.coins;
       /* 板は、その日はじめての操作の時点の手持ちから決まる（6-1）。読んだ板を控えたことにしてから袋を変える */
       E.poke(E.pid(UID.a), (v) => {
-        v.orders = {day: board.day, list: board.list.map(({slug, n, coins}) => ({slug, n, coins})), done: []};
+        v.orders = {day: board.day, list: board.list.map(({slug, n, coins, crop}) => (crop ? {slug, n, coins, crop} : {slug, n, coins})), done: []};
         v.bag = {[`d:${o0.slug}`]: o0.n, [`d:${o1.slug}`]: 0};
       });
       /* 皿が足りなければ断り、何も書かない（L5: 画面は「お皿が足りない」と出す） */
@@ -791,7 +793,7 @@ const checks = [
         if (r4.body.ok || r4.body.why !== "limit") return `1日の枚数を超えて納められた ${why(r4)}`;
       }
       /* 形の違う番号は 400 */
-      const r5 = await E.act("Bearer a", {type: "order", i: R.ORDERS.board, slug: o0.slug});
+      const r5 = await E.act("Bearer a", {type: "order", i: R.ORDERS.board + R.ORDERS.crops.cards, slug: o0.slug});
       if (r5.status !== 400) return `板に無い番号を受け付けた ${why(r5)}`;
       /* 朝4時（日本時間）の境目で、板が入れ替わり、また納められる */
       E.clock.t += DAY;
@@ -801,6 +803,39 @@ const checks = [
       const fresh = b2 && b2.list.filter((x) => x.done).length === (m2.body.ok ? 1 : 0) &&
         b2.left === R.ORDERS.perDay - (m2.body.ok ? 1 : 0);
       return fresh || `朝の境目で板が入れ替わらない ${why(m2)}`;
+    },
+  },
+  {
+    name: "22b 作物の注文（6-20）: 板の最後の札は作物そのもの。手持ちより多く頼み、納めると作物が減りお礼が入る。足りなければ no-material",
+    run: async (E) => {
+      await E.me("Bearer a");
+      /* トマトだけを3つ持つ人: 育てられる作物はトマトだけなので、作物の札はトマトで、3つより多く頼む */
+      E.poke(E.pid(UID.a), (v) => {
+        v.recipes = R.recipeOrder().slice(0, 5);
+        v.bag = {"m:tomato": 3};
+      });
+      const m0r = await E.act("Bearer a", {type: "order", i: 0, slug: R.recipeOrder()[0]});
+      const board = m0r.body.me?.orders;
+      const ci = board ? board.list.findIndex((o) => o.crop) : -1;
+      if (ci !== R.ORDERS.board) return `作物の札が料理の札の後ろに無い ${why(m0r)}`;
+      const c = board.list[ci];
+      if (c.slug !== "tomato" || c.n <= 3 || c.coins !== R.cropOrderCoins("tomato", c.n)) return `作物の札の作物・個数・お礼が違う ${JSON.stringify(c)}`;
+      /* 足りなければ断り、何も書かない */
+      const w0 = E.mark();
+      const r0 = await E.act("Bearer a", {type: "order", i: ci, slug: "tomato", day: board.day});
+      if (r0.body.ok || r0.body.why !== "no-material" || E.wrote(w0)) return `作物が足りないのに納められた ${why(r0)}`;
+      /* 頼まれた数をそろえて納める（読んだ板を控えたことにしてから袋を変える。板はその日はじめての操作の手持ちで決まる） */
+      E.poke(E.pid(UID.a), (v) => {
+        v.orders = {day: board.day, list: board.list.map(({slug, n, coins, crop}) => (crop ? {slug, n, coins, crop} : {slug, n, coins})), done: []};
+        v.bag = {"m:tomato": c.n + 1};
+        v.coins = 100;
+      });
+      /* 読むのは操作の答えから（`me` を読み直すと、はじめての人の配りものの対照が混ざる） */
+      const before = 100;
+      const r1 = await E.act("Bearer a", {type: "order", i: ci, slug: "tomato", day: board.day});
+      if (!r1.body.ok || r1.body.got?.coins !== c.coins) return `作物の注文に納められない ${why(r1)}`;
+      if (r1.body.me.coins !== before + c.coins || r1.body.me.bag["m:tomato"] !== 1) return `お礼か作物の数が合わない ${why(r1)}`;
+      return r1.body.me.orders.list[ci].done || `納めた印が付かない ${why(r1)}`;
     },
   },
   {
@@ -1016,6 +1051,11 @@ const breaks = {
     why: "料理ごとに持てる数（DISH_CAP）を見ない（6-1）",
     patches: {"game/reducer": [["if (held + cooking >= rules_gen_1.DISH_CAP)", "if (false)"]]},
     red: [C("4b")],
+  },
+  cropkey: {
+    why: "作物の注文に、作物ではなく同じ名前の料理の皿を納めさせる（6-20）",
+    patches: {"game/reducer": [["const key = (0, rules_gen_1.orderKey)(o);", "const key = (0, rules_gen_1.dishKey)(o.slug);"]]},
+    red: [C("22b")],
   },
   shelf: {
     why: "一度並んだレシピも、1つ前の料理の星で閉じる",

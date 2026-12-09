@@ -29,6 +29,7 @@ import type { GameApi, MarketBody, ActBody, MeResult } from "./api";
 import {
   ORDERS,
   dailyOrders,
+  orderKey,
   DISH_CAP,
   ERRAND_TIERS,
   GAME_ISLAND,
@@ -417,8 +418,9 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       const o = me.orders.list[a.i];
       if (!o || o.slug !== a.slug || o.done) return no("gone", me);
       if (me.orders.left <= 0) return no("limit", me);
-      if ((me.bag[dishKey(o.slug)] ?? 0) < o.n) return no("no-material", me);
-      give(me, dishKey(o.slug), -o.n);
+      /* 料理の注文は皿、作物の注文（6-20）は作物を納める */
+      if ((me.bag[orderKey(o)] ?? 0) < o.n) return no("no-material", me);
+      give(me, orderKey(o), -o.n);
       me.coins += o.coins;
       o.done = true;
       me.orders = { ...me.orders, left: me.orders.left - 1 };
