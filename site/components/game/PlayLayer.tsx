@@ -47,7 +47,7 @@ import { mockFlagOf } from "./local";
 import { holdBack, markDoor } from "./backStack";
 import { UI_ART, hasGameArt } from "./art";
 import { figureOf, lookKey, type Look } from "./look";
-import { NEAR_ZOOM_KEY, makeGeo, newFacilities, type NearZoom } from "./layout";
+import { makeGeo, newFacilities, type NearZoom } from "./layout";
 import { FARM_ACTION_LABEL, farmAction, openFields } from "./farm";
 import { FOLK_MAX, createScene, type Mode, type Scene, type SceneView, type WalkerIn } from "./scene";
 import { mockWalk, restWalk, startWalk, type WalkLink } from "./walkers";
@@ -194,18 +194,26 @@ export default function PlayLayer(props: PlayProps) {
   const router = useRouter();
   const leave = useCallback((href: string) => router.push(href), [router]);
   const scene = useRef<Scene | null>(null);
-  /** 近景の段（G-131 の大・小。記録 #362） */
+  /**
+   * 近景の段（G-131・G-144。記録 #362）。big = ちかく（歩く）、small = 見わたす（歩かずカメラだけ動く）。
+   * 覚えない: 歩く画面に入るときは毎回ちかくで始める（オーナー 2026-12-09「寄りで歩きたい」）
+   */
   const [zoom, setZoom] = useState<NearZoom>("big");
   const flipZoom = useCallback(() => {
     const next: NearZoom = zoom === "big" ? "small" : "big";
     setZoom(next);
     scene.current?.setZoom(next);
-    try {
-      localStorage.setItem(NEAR_ZOOM_KEY, next);
-    } catch {
-      /* 覚えられない端末（容量・私的ブラウズ）は、この読み込みのあいだだけ */
-    }
   }, [zoom]);
+  /* 近景を離れたら（島をながめる・ページの外）、ちかくへ戻しておく。次に歩く画面へ入るときは、いつもちかくから */
+  useEffect(() => {
+    if (mode === "near") return;
+    setZoom("big");
+    scene.current?.setZoom("big", { instant: true });
+  }, [mode]);
+  /* 見わたしのあいだは、ジョイスティックの台の見た目を替える（いま歩けないことが分かるように。`gameisle.css` の `[data-look]`） */
+  useEffect(() => {
+    els.stickBase.toggleAttribute("data-look", zoom === "small");
+  }, [zoom, els]);
   const [ready, setReady] = useState(false);
   const [focus, setFocus] = useState<string | null>(null);
   const [sheet, setSheet] = useState<{ id: SheetId; arg?: string } | null>(null);
@@ -645,10 +653,6 @@ export default function PlayLayer(props: PlayProps) {
           made = s;
           scene.current = s;
           bindZoom?.((d) => s.zoomBy?.(d));
-          /* 近景の大・小は、前に選んだ段へ動きなしで戻す（記録 #362） */
-          const z0 = readNearZoom();
-          s.setZoom(z0, { instant: true });
-          setZoom(z0);
           setTick((n) => n + 1);
         }
       })
@@ -1372,7 +1376,7 @@ export default function PlayLayer(props: PlayProps) {
         )}
       </div>
 
-      {action && !sheet && !talk && (
+      {action && !sheet && !talk && zoom === "big" && (
         <button className={`play-act is-${action.tone}${guideSpot === focus ? " is-guide" : ""}`} onClick={action.run}>
           <span>{action.label}</span>
           {action.tone === "go" && <Icon name="right" size={18} />}
@@ -1381,18 +1385,19 @@ export default function PlayLayer(props: PlayProps) {
 
       {talk && <Talk t={talk} onNext={nextTalk} onClose={() => closeTalk(true)} />}
 
-      {/* 近景の大・小（G-131 の2段。オーナー 2026-12-09「寄りの場合に二段階ズーム切り替えボタン欲しい」。記録 #362）。
+      {/* 見わたす ↔ もどる（G-131 の2段・G-144。オーナー 2026-12-09「寄りの場合に二段階ズーム切り替えボタン欲しい」
+          「ひろくの時はジョイスティックで動けはせず、カメラだけ動くようにしたい」。記録 #362）。
           右上の時計の下。いつも置いておき、近景のときだけ見せる（`gameisle.css`。札をもぐらせる箱にも数える） */}
       <button
         type="button"
         className="gi-zoom"
         data-zoom={zoom}
         onClick={flipZoom}
-        aria-label={zoom === "big" ? UI.zoomOut : UI.zoomIn}
+        aria-label={zoom === "big" ? UI.peek : UI.peekBack}
       >
-        <ZoomArt out={zoom === "big"} />
+        <LookAroundArt back={zoom === "small"} />
         <span className="gi-zoom-cap" aria-hidden="true">
-          {zoom === "big" ? UI.zoomOutCap : UI.zoomInCap}
+          {zoom === "big" ? UI.peekCap : UI.peekBackCap}
         </span>
       </button>
 
@@ -1434,26 +1439,22 @@ function PurseDiff({ kind, n }: { kind: "coin" | "jewel"; n: number }) {
   );
 }
 
-/** 前に選んだ近景の段（G-131）。読めなければ「大」 */
-function readNearZoom(): NearZoom {
-  try {
-    return localStorage.getItem(NEAR_ZOOM_KEY) === "small" ? "small" : "big";
-  } catch {
-    return "big";
-  }
-}
-
-/** 近景の大・小のボタンの絵: 紙の丸に、茶の縁の虫めがね。引く（−）か寄る（+）か（島を歩く・ほかの島と同じ縁・陰・光） */
-function ZoomArt({ out }: { out: boolean }) {
+/**
+ * 見わたすのボタンの絵: 紙の丸に、茶の縁の双眼鏡（Apple マップの Look Around と同じ「その場から見わたす」の記号）。
+ * 見わたしているあいだ（`back`）は、丸の地を空の青にして、もどるボタンだと分かるようにする
+ */
+function LookAroundArt({ back }: { back: boolean }) {
   return (
     <svg className="gi-zoom-art" viewBox="0 0 48 48" width={52} height={52} aria-hidden="true">
-      <circle cx="24" cy="24" r="21.5" fill="#fff8ea" stroke="#a86115" strokeWidth="2.5" />
-      <circle cx="21" cy="21" r="9.5" fill="#dff0fb" stroke="#5b3a15" strokeWidth="2.6" />
-      <path d="M28 28l7.6 7.6" stroke="#5b3a15" strokeWidth="4.6" strokeLinecap="round" />
-      <path d="M28 28l7.6 7.6" stroke="#b8763a" strokeWidth="2" strokeLinecap="round" />
-      <path d="M16.6 21h8.8" stroke="#5b3a15" strokeWidth="2.6" strokeLinecap="round" />
-      {!out && <path d="M21 16.6v8.8" stroke="#5b3a15" strokeWidth="2.6" strokeLinecap="round" />}
-      <path d="M15.5 17.2a6.6 6.6 0 0 1 4-3.3" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.95" />
+      <circle cx="24" cy="24" r="21.5" fill={back ? "#d9efff" : "#fff8ea"} stroke="#a86115" strokeWidth="2.5" />
+      <path d="M17 15.5h4.4v6.2H17zM26.6 15.5H31v6.2h-4.4z" fill="#8f5524" stroke="#5b3a15" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M21.4 19.5h5.2v4.2h-5.2z" fill="#6b4220" stroke="#5b3a15" strokeWidth="1.8" strokeLinejoin="round" />
+      <circle cx="17.6" cy="28.4" r="6.6" fill="#b8763a" stroke="#5b3a15" strokeWidth="2.2" />
+      <circle cx="30.4" cy="28.4" r="6.6" fill="#b8763a" stroke="#5b3a15" strokeWidth="2.2" />
+      <circle cx="17.6" cy="28.4" r="3.6" fill="#bfe3fb" stroke="#5b3a15" strokeWidth="1.4" />
+      <circle cx="30.4" cy="28.4" r="3.6" fill="#bfe3fb" stroke="#5b3a15" strokeWidth="1.4" />
+      <path d="M15.8 26.9a2 2 0 0 1 1.6-1.2M28.6 26.9a2 2 0 0 1 1.6-1.2" stroke="#ffffff" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+      <path d="M10.5 12.5A17 17 0 0 1 20 6.6" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" fill="none" opacity="0.9" />
     </svg>
   );
 }
