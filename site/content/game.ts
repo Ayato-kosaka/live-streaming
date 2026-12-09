@@ -145,8 +145,8 @@ export const GAME_RECIPES: readonly GameRecipe[] = [
 export const CARD_VALUE = 20;
 /**
  * 料理のめやす = 材料のめやすの合計 ×（`base` + `perMinute` × ふつうの調理時間）。
- * **市場で材料をいちばん安い段で買って作り、買い取り台（`BUYBACK`）に売ると、手数料を引いて少しだけ儲かる**（`MARKET_MARGIN` の幅。
- * 手間のかかる料理ほど少し多い）。自分で冒険した材料なら、買い取りの値段がまるごと儲け（決定の記録 0054・4-2）。
+ * **市場で材料をいちばん安い段で買って作り、住人の注文（`ORDERS`）に納めると、手数料を引いて少しだけ儲かる**（`MARKET_MARGIN` の幅。
+ * 手間のかかる料理ほど少し多い）。自分で冒険した材料なら、お礼がまるごと儲け（決定の記録 0054・4-2・5-2）。
  * 調理時間は `maxMinutes` で頭を打つ（もっと長い料理が足されても、儲けが幅の上を超えない）
  */
 export const DISH_MARKUP = { base: 1.1, perMinute: 0.0004, maxMinutes: 180 };
@@ -198,30 +198,58 @@ export function cheapestInputs(slug: string): number {
 }
 
 /**
- * 市場で材料をいちばん安い段で買って作り、買い取り台に売ったときの儲け（手数料を引いたあと。材料の買い値に対する割合）。
+ * 市場で材料をいちばん安い段で買って作り、注文に納めたときの儲け（手数料を引いたあと。材料の買い値に対する割合）。
  * 全部の料理で `MARKET_MARGIN` の幅に入る（試算と自己テストが確かめる。決定の記録 0054・4-2）
  */
 export function marketMargin(slug: string): number {
-  return buybackPrice(slug) / cheapestInputs(slug) - 1;
+  return orderPrice(slug) / cheapestInputs(slug) - 1;
 }
 
 /**
- * **市場の買い取り台**（島の住人の注文。決定の記録 0054・4-1）。料理に必ず買い手がいる——どの料理も、いつでも
- * 料理のめやすの値段（素材の価値で決まる。手数料を引いたもの）で売れる。1人1日 `perDay` 皿まで（日付は日本時間の朝4時で変わる。
- * `adDay`）。島に入るコインの入口になるので、おつかいのお礼のコインはその分だけ少ない（G-60）
+ * **住人の注文の板**（市場。ヘイデイの注文の板の形。決定の記録 0054・5-2）。毎日（日本時間の朝4時。`adDay`）、島の住人から
+ * 注文が `board` 枚出る（料理・皿数・お礼のコイン）。1人1日に納められるのは `perDay` 枚まで。料理は**自分が持っているレシピ**から
+ * 選ぶので、手持ちに無い料理も出る——市場で材料を買って作るか、冒険で集めて作って納める。お礼は料理のめやすから
+ * （`orderPrice`。最安の段で材料を買って作って納めると `MARKET_MARGIN` の幅、自分で集めた素材ならまるごと儲け）。
+ * 島に入るコインの入口なので、`perDay` が島に入るコインの帯（G-64）を決める。おつかいのお礼のコインはその分だけ少ない（G-60）
  */
-export const BUYBACK = {
-  /**
-   * 1人1日に売れる皿の上限。**島に入るコイン（お礼＋買い取り）を前の帯に保つ数**（G-64 の行。試算が確かめる）。
-   * 5皿では、お礼をほぼ0にしても島に入るコインが前の約2.8倍になり、全部のレシピまでの日数が帯の下に出た
-   */
-  perDay: 2,
+export const ORDERS = {
+  /** 1日に出る注文の枚数 */
+  board: 3,
+  /** 1人1日に納められる注文の枚数。**島に入るコイン（お礼＋注文）を帯に収める数**（試算が確かめる） */
+  perDay: 1,
+  /** 1枚の皿数の幅 */
+  dishes: [1, 2] as readonly [number, number],
 };
 
-/** 買い取り台の1皿の値段（料理のめやすから市場の手数料を引いたもの。コイン）。熟練しても変わらない */
-export function buybackPrice(slug: string): number {
+/** 注文1枚。`coins` は納めたときのお礼（`orderPrice` × 皿数） */
+export type Order = { slug: string; n: number; coins: number };
+
+/** 注文のお礼の1皿の値段（料理のめやすから市場の手数料を引いたもの。コイン）。熟練しても変わらない */
+export function orderPrice(slug: string): number {
   const v = dishValue(slug);
   return v - marketFee(v);
+}
+
+/**
+ * その人のその日の注文の板（種と日付と、持っているレシピから決まる。袋の中身では決めない——市場で材料を買っても板は変わらない）。
+ * 料理はなるべく重ねない。口は、その日はじめての操作で板を控え、日中にレシピを買っても板を変えない（`Life.orders`）
+ */
+export function dailyOrders(seed: number, day: string, recipes: readonly string[]): Order[] {
+  const owned = recipeOrder().filter((s) => recipes.includes(s));
+  if (owned.length === 0) return [];
+  let h = seed >>> 0;
+  for (let i = 0; i < day.length; i++) h = Math.imul(h ^ day.charCodeAt(i), 0x01000193) >>> 0;
+  const r = rng(h);
+  const pool = [...owned];
+  const out: Order[] = [];
+  const [lo, hi] = ORDERS.dishes;
+  for (let k = 0; k < ORDERS.board; k++) {
+    if (pool.length === 0) pool.push(...owned);
+    const slug = pool.splice(Math.floor(r() * pool.length), 1)[0];
+    const n = lo + Math.floor(r() * (hi - lo + 1));
+    out.push({ slug, n, coins: orderPrice(slug) * n });
+  }
+  return out;
 }
 
 /** レシピ屋の値段。最初の1品は 0。**素材の価値で決まる**（料理のめやすの決まった倍） */
@@ -266,24 +294,28 @@ export function recipeUnlocked(
   slug: string,
   cooked: Readonly<Record<string, number>>,
   shelf: readonly string[] = [],
+  building: readonly string[] = [],
 ): boolean {
   if (shelf.includes(slug)) return true;
-  /* 建設クエストの条件の料理は、関所なしで並ぶ（4-3。G-24 を改めた） */
-  if (questDishes().has(slug)) return true;
+  /* **置かれていて、まだ建っていない予定地**の条件の料理は、関所なしで並ぶ（4-3・5-3。G-24 を改めた） */
+  if (questDishes(building).has(slug)) return true;
   const gate = recipeGate(slug);
   return gate === null || masteryStars(cooked[gate] ?? 0) >= RECIPE_STARS_TO_UNLOCK;
 }
 
 /**
  * くらしの控え（`Me.shelf`）に足すレシピ: いまの並びで並んでいて、まだ持っていない・まだ控えていないもの。
- * 口が料理を受け取るたびに足す（星が増えるのはそこだけ）。並び順のまま返す
+ * 口が料理を受け取るたびに足す（星が増えるのはそこだけ）。`building` は建設中の予定地（`buildingPlots`）。並び順のまま返す
  */
 export function shelfAdds(
   cooked: Readonly<Record<string, number>>,
   owned: readonly string[],
   shelf: readonly string[],
+  building: readonly string[] = [],
 ): string[] {
-  return recipeOrder().filter((slug) => !owned.includes(slug) && !shelf.includes(slug) && recipeUnlocked(slug, cooked));
+  return recipeOrder().filter(
+    (slug) => !owned.includes(slug) && !shelf.includes(slug) && recipeUnlocked(slug, cooked, [], building),
+  );
 }
 
 /* ------------------------------------------------------------- 持ち物の名前 */
@@ -350,7 +382,7 @@ export type ErrandTier = {
   minutes: number;
   /** 持ち帰る素材の枚数 */
   cards: number;
-  /** お礼のコイン（この幅で、種から決まる）。買い取り台（`BUYBACK`）がコインの入口になったので小さい（4-1） */
+  /** お礼のコイン（この幅で、種から決まる）。住人の注文（`ORDERS`）がコインの入口なので小さい（4-1・5-2） */
   coins: readonly [number, number];
 };
 
@@ -360,9 +392,9 @@ export type ErrandTier = {
  * 1日2回しか開かない人も置いていかれない——`docs/island-game.md` の試算）。
  */
 export const ERRAND_TIERS: readonly ErrandTier[] = [
-  { id: "s", name: "小冒険", minutes: 15, cards: 2, coins: [1, 1] },
-  { id: "m", name: "中冒険", minutes: 120, cards: 9, coins: [2, 3] },
-  { id: "l", name: "大冒険", minutes: 480, cards: 22, coins: [5, 6] },
+  { id: "s", name: "小冒険", minutes: 15, cards: 2, coins: [2, 2] },
+  { id: "m", name: "中冒険", minutes: 120, cards: 9, coins: [8, 10] },
+  { id: "l", name: "大冒険", minutes: 480, cards: 22, coins: [20, 24] },
 ];
 
 export function findErrand(id: string): ErrandTier | undefined {
@@ -513,38 +545,79 @@ export const QUEST = {
   /** 1回に届けられる皿の上限 */
   maxDeliver: 10,
   /**
-   * **予定地を島に置く間隔（日）。** 一斉に置かない。見た日の順（`plotOrder`）に、島で最初に料理かおつかいを受け取った日から
-   * この日数ごとに1つ（街歩き1回に1つの速さ）。置いたまとめの人数（最低1人）で量が決まる（決定の記録 0054・4-4）
+   * **予定地を島に置く速さ**（決定の記録 0054・5-4）。見た日の順（`plotOrder`）に、待ちがあるあいだは `placeEveryDays` 日に1軒
+   * （島で最初に料理かおつかいを受け取ったまとめから）。**建設中が `maxBuilding` 軒以上あるあいだは次を置かない**
+   * （1〜2人の島で、建設中が10軒積み上がった）。置いたまとめの人数（最低1人）で量が決まる（3-3）
    */
-  placeEveryDays: 3,
+  placeEveryDays: 1,
+  maxBuilding: 3,
+  /** はじめに置く数軒（`plotOrder` の頭からこの数）は、2品目も早い料理（`earlyDishes`）。最初の1軒が1週間建たなかった */
+  earlyPlots: 2,
 };
 
-/** 予定地を島に置く順（見た日の順。同じ日は表の順） */
+/**
+ * **建った姿の絵がある予定地**（`public/game/art.json` の `<id>:built` の行。自己テストが突き合わせる）。
+ * 絵の無い予定地は置く順から外す（建っても島に出ないため）。絵が届いたら、ここに足すと次のまとめから順に入る
+ */
+export const PLOTS_DRAWN: readonly string[] = [
+  "white-stairs",
+  "hill-fortress",
+  "mineral-baths",
+  "column-theatre",
+  "light-bookstore",
+  "ferris-wheel",
+];
+
+/** `IslandState.base` の予定地ごとの控えに書く、置いた時刻（epoch ms）の鍵。条件の鍵（`d:`・`e:`）とは重ならない */
+export const PLACED_KEY = "t:placed";
+
+/** 予定地を島に置く順（見た日の順。同じ日は表の順）。**絵の無い予定地は入れない**（`PLOTS_DRAWN`） */
 export function plotOrder(): Plot[] {
   return PLOTS.map((p, i) => ({ p, i }))
+    .filter((x) => PLOTS_DRAWN.includes(x.p.id))
     .sort((a, b) => (a.p.seen.date < b.p.seen.date ? -1 : a.p.seen.date > b.p.seen.date ? 1 : a.i - b.i))
     .map((x) => x.p);
 }
 
 /**
- * その予定地を島に置いてよい時刻（epoch ms）。`first` は島で最初に料理かおつかいを受け取ったまとめの時刻（無ければ null で、まだ置かない）。
- * 並び（`plotOrder`）で k 番目は `first + k × placeEveryDays 日`。表に足した行は並びの後ろに入り、時刻が過ぎていれば次のまとめで置く
+ * **いま島に置く予定地**（無ければ null）。`first` は島で最初に料理かおつかいを受け取ったまとめの時刻（null ならまだ置かない）。
+ * 建設中（`buildingPlots`）が `QUEST.maxBuilding` 軒以上なら置かない。前に置いた時刻（`base` の `PLACED_KEY`。無ければ `first` の
+ * 1間隔前）から `QUEST.placeEveryDays` 日たっていれば、並び（`plotOrder`）でまだ置いていない先頭を返す。口は1回のまとめで1軒だけ置く
  */
-export function plotDueAt(id: string, first: number | null | undefined): number | null {
+export function nextPlot(
+  s: { base?: Readonly<Record<string, Readonly<Record<string, number>>>>; open?: Readonly<Record<string, number>>; first?: number | null },
+  now: number,
+): Plot | null {
+  const first = s.first;
   if (first === null || first === undefined || !Number.isFinite(first)) return null;
-  const k = plotOrder().findIndex((p) => p.id === id);
-  if (k < 0) return null;
-  return first + k * QUEST.placeEveryDays * 86_400_000;
+  if (buildingPlots(s).length >= QUEST.maxBuilding) return null;
+  const gap = QUEST.placeEveryDays * 86_400_000;
+  let last = first - gap;
+  for (const b of Object.values(s.base ?? {})) {
+    const t = b[PLACED_KEY];
+    if (typeof t === "number" && t > last) last = t;
+  }
+  if (now < last + gap) return null;
+  return plotOrder().find((p) => s.base?.[p.id] === undefined) ?? null;
 }
 
 /**
- * **建設クエストの条件に在る料理**（4-3）。レシピ屋で、熟練の関所なしに並ぶ（`recipeUnlocked`）。
- * 予定地の表（`PLOTS`）に在る建物の条件の料理全部（置かれる前・建ったあとも並んだまま。並んだものを閉じない）
+ * **建設中の予定地の条件に在る料理**（4-3・5-3）。レシピ屋で、熟練の関所なしに並ぶ（`recipeUnlocked`）。
+ * `building` は「置かれていて、まだ建っていない予定地」（`buildingPlots`）。置かれる前・建ったあとの予定地の料理は
+ * 関所を外さない（表の全部で外すと、関所が残る料理がほとんど無くなった）。一度並んだものは控え（`Me.shelf`）で閉じない
  */
-export function questDishes(): Set<string> {
+export function questDishes(building: readonly string[] = []): Set<string> {
   const out = new Set<string>();
-  for (const p of PLOTS) for (const n of p.needs) if (n.kind === "dish") out.add(n.slug);
+  for (const p of PLOTS) {
+    if (!building.includes(p.id)) continue;
+    for (const n of p.needs) if (n.kind === "dish") out.add(n.slug);
+  }
   return out;
+}
+
+/** 置かれていて（`base` に在る）、まだ建っていない（`open` に無い）予定地の id。表の順 */
+export function buildingPlots(s: { base?: Readonly<Record<string, unknown>>; open?: Readonly<Record<string, number>> }): string[] {
+  return PLOTS.filter((p) => s.base?.[p.id] !== undefined && s.open?.[p.id] === undefined).map((p) => p.id);
 }
 
 /** 人数の係数（`QUEST.scale`）。置かれたときの人数から決まり、あとで人が増減しても変わらない */
@@ -581,8 +654,9 @@ export function questNeeds(dishes: readonly string[], tiers: readonly ErrandTier
  * 名前は「〜をまねた」島の建物で、実物の写しではない。条件は、1品目に早い料理・2品目にその建物の国の料理、
  * おつかいの長さごとの回数（`questNeeds`）。料理は届けて使い切り、おつかいは島に置かれてからの数（G-35）。
  * **建物の候補は、バルカンの章の街歩きの配信1回につき1つ**（見た日の順。石の橋は銅像の橋に差し替えた）。島の上の置き場は、
- * 島の定義（`layout.ts`）が id で引く。**島に置くのは、見た日の順に、最初の受け取りの日から `QUEST.placeEveryDays` 日ごとに1つ**
- * （`plotOrder`・`plotDueAt`。決定の記録 0054）。条件の1品目は早い料理（`earlyDishes` を順に回す）、2品目はその国で作った料理。
+ * 島の定義（`layout.ts`）が id で引く。**島に置くのは、絵のある予定地を見た日の順に、待ちのあいだ1日1軒・建設中が3軒未満のとき**
+ * （`plotOrder`・`nextPlot`。決定の記録 0054・5-4）。条件の1品目は早い料理（`earlyDishes` を順に回す）、2品目はその国で作った料理。
+ * はじめに置く `QUEST.earlyPlots` 軒は、2品目も早い料理。
  * セルビアの料理はまだ無いので、石畳の飲み屋通りは1品だけ
  */
 export const PLOTS: readonly Plot[] = [
@@ -593,7 +667,7 @@ export const PLOTS: readonly Plot[] = [
     seen: { videoId: "hK0SwIeAxg0", date: "2026-10-03" },
     article: "/travel/albania/tirana/walk",
     memory: "ティラナのピラミッドをてっぺんまで登って、夕日を見た日",
-    needs: questNeeds(["hottarakashi-bread", "assassins-pasta"], ["s", "m"]),
+    needs: questNeeds(["hottarakashi-bread", "raisin-walnut-bread"], ["s", "m"]),
   },
   {
     id: "river-galleon",
@@ -638,7 +712,7 @@ export const PLOTS: readonly Plot[] = [
     seen: { videoId: "TDArug_te90", date: "2026-10-18" },
     article: "/travel/north-macedonia/skopje/kale",
     memory: "スコピエの城塞の城壁を、ぐるっと一周歩いた日",
-    needs: questNeeds(["cheese-olive-focaccia", "chicken-cream-stew"], ["m", "l"]),
+    needs: questNeeds(["raisin-walnut-bread", "cheese-olive-focaccia"], ["m", "l"]),
   },
   {
     id: "canyon-boathouse",
@@ -893,7 +967,7 @@ export function deliverRoom(plot: Plot, slug: string, s: QuestTally): number {
  */
 export const MARKET = {
   /**
-   * 値段の段（めやすに掛ける）。**狭い**（4-2）: いちばん安い段で材料を買って作り、買い取り台に売っても、手数料のあと
+   * 値段の段（めやすに掛ける）。**狭い**（4-2）: いちばん安い段で材料を買って作り、住人の注文に納めても、手数料のあと
    * `MARKET_MARGIN` の幅（少しだけ）。安く買えすぎると冒険に行かなくなる
    */
   steps: [0.95, 1, 1.05, 1.1, 1.2] as readonly number[],
@@ -1181,8 +1255,11 @@ export type Me = {
   /** `starter` は、はじめに配ったジュエルの残り（案内が「すすめる」を出し続けるか。`tutorialSkip`） */
   jewels: { n: number; nextExpiry: number | null; debt: number; starter: number };
   ads: { left: number; perDay: number; enabled: boolean };
-  /** 買い取り台（`BUYBACK`）に、きょうあと何皿売れるか */
-  buyback: { left: number; perDay: number };
+  /**
+   * きょうの住人の注文の板（`ORDERS`・`dailyOrders`）。`done` は納めた注文。`left` はきょうあと何枚納められるか。
+   * 板は朝4時（`adDay`）で入れ替わる
+   */
+  orders: { list: (Order & { done: boolean })[]; left: number; perDay: number };
   /**
    * 案内（G-86）が、まだその段を出すか。**その用事をまだ一度も受け取っていなければ true**
    * （調理は `cook.collect`、おつかいは `errand.collect` を一度通すと false）。
@@ -1227,7 +1304,7 @@ export type IslandState = {
   people?: Record<string, number>;
   /**
    * 島で最初に料理かおつかいを受け取ったまとめの時刻（無ければ null）。予定地は、見た日の順にここから
-   * `QUEST.placeEveryDays` 日ごとに1つ置く（`plotDueAt`。4-4）
+   * 待ちのあいだ1日1軒ずつ置く（`nextPlot`。5-4）
    */
   first?: number | null;
   at: number;
@@ -1250,10 +1327,10 @@ export type Act =
    */
   | { op: string; type: "deliver"; plot: string; slug: string; n: number }
   /**
-   * 買い取り台に料理を売る（4-1）。`n` は 1〜`BUYBACK.perDay`。持っていない数は断る（`no-material`）。
-   * きょうの残りが無ければ `limit`。残りより多く送ったら、残りの分だけ売って、あとは手元に残す
+   * きょうの注文の板の `i` 枚目（料理 `slug`）に納める（5-2）。皿数ぶんの料理が手元から消え、お礼のコインが入る。
+   * 皿が足りなければ `no-material`、納めた注文・板が入れ替わって料理が違う注文は `gone`、きょう `ORDERS.perDay` 枚納めていれば `limit`
    */
-  | { op: string; type: "sell"; slug: string; n: number }
+  | { op: string; type: "order"; i: number; slug: string }
   | { op: string; type: "skip"; job: "errand" | string; source: "jewel" | "ad"; ticket?: string }
   /** 畑に手持ちの作物を1つ植える（`fert` なら肥料も1つ使う）。区画が開いていない・ふさがっている・作物が無いは断る */
   | { op: string; type: "farm.plant"; field: string; crop: MaterialId; fert: boolean }
@@ -1310,8 +1387,8 @@ export type ActResult =
         ticket?: string;
         /** 届けた皿数（`deliver`） */
         delivered?: number;
-        /** 買い取り台に売れた皿数（`sell`。もらったコインは `coins`） */
-        sold?: number;
+        /** 注文に納めた皿数（`order`。もらったお礼は `coins`） */
+        filled?: number;
         /** 収穫した作物（`farm.harvest`。数は `cards` に並べる） */
         crop?: MaterialId;
         /** 豊作だったか（`farm.harvest`） */

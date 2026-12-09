@@ -148,12 +148,12 @@ export function farmRun(mixName = "island", seed = 20261209) {
         p.harvested += 1;
         delete p.farm[id];
       }
-      /* 買い取り台: いちばん高く売れる料理から、1日の上限まで */
+      /* 住人の注文: いちばんお礼の高い料理から、1日の枚数まで（注文の板の中身は試算では見ない。上限だけを効かせる） */
       if (p.sold.day !== day) p.sold = { day, used: 0 };
-      const dishes = Object.keys(p.bag).filter((k) => k.startsWith("d:")).sort((a, b) => G.buybackPrice(b.slice(2)) - G.buybackPrice(a.slice(2)));
+      const dishes = Object.keys(p.bag).filter((k) => k.startsWith("d:")).sort((a, b) => G.orderPrice(b.slice(2)) - G.orderPrice(a.slice(2)));
       for (const k of dishes) {
-        while (p.sold.used < G.BUYBACK.perDay && (p.bag[k] ?? 0) > 0) {
-          const c = G.buybackPrice(k.slice(2));
+        while (p.sold.used < G.ORDERS.perDay && (p.bag[k] ?? 0) > 0) {
+          const c = G.orderPrice(k.slice(2));
           add(p.bag, k, -1); p.coins += c; p.income.buyback += c; coinsIn += c; p.sold.used += 1;
         }
       }
@@ -196,7 +196,7 @@ export function farmRun(mixName = "island", seed = 20261209) {
       for (const id of openStoves()) {
         if (p.stoves[id]) continue;
         const pick = T.farm === "wheat" ? (haveFor(p, BREAD) ? BREAD : null)
-          : [...p.recipes].sort((a, b) => G.buybackPrice(b) - G.buybackPrice(a)).find((s) => haveFor(p, s));
+          : [...p.recipes].sort((a, b) => G.orderPrice(b) - G.orderPrice(a)).find((s) => haveFor(p, s));
         if (!pick) break;
         const r = G.findRecipe(pick);
         for (const [m, k] of Object.entries(r.uses)) add(p.bag, G.materialKey(m), -k);
@@ -323,7 +323,7 @@ export function farmMarkdown(runs) {
     L.push("| --- | --- | --- | --- | --- | --- | --- | --- |");
     for (const w of r.weeks) L.push(`| ${w.week} | ${w.coins} | ${w.coinsIn} | ${w.coinsOut} | ${w.fields} | ${w.stoves} | ${w.breadStep ?? "—"} | ${w.breadStock} |`);
     L.push("");
-    L.push("| 型 | 人 | 1日のコイン | うち お礼・買い取り・市場 | 1日の収穫 | ペットの目安に届く週 |");
+    L.push("| 型 | 人 | 1日のコイン | うち おつかいのお礼・注文・市場 | 1日の収穫 | ペットの目安に届く週 |");
     L.push("| --- | --- | --- | --- | --- | --- |");
     for (const [k, b] of Object.entries(r.byType)) L.push(`| ${FARM_TYPES[k].label} | ${b.n} | ${b.coinsPerDay} | ${b.parts.errand}・${b.parts.buyback}・${b.parts.market} | ${b.harvests} | ${b.petWeek.map((x) => x ?? "—").join("・")} |`);
     const { hard, soft } = judgeFarm(r);

@@ -1,11 +1,8 @@
 "use client";
 
 /**
- * **市場。** ほかの人が売りに出した材料や料理を、コインで買えるお店。自分のものを売りに出すこともできる
- * （decisions2 0-5。「つながる」とは書かない）。見出しの右に「？」（`HELP.market`）。
- * タブ（買う・売る・買い取り台・売りに出したもの）ごとに、そこで何ができるかを1文で出す。
- * 料理は「買い取り台」（島の住人の注文）で、いつでも売れる
- * （1日に売れる皿数だけ。値段は料理のめやすから決まる。`BUYBACK`・`buybackPrice`。決定の記録 0054・4-1）。
+ * **市場。** 素材と料理を、島のみんなと売り買いする。料理は「注文の板」（島の住人の注文）に納めると、お礼のコインが入る
+ * （毎日入れ替わる。お礼は料理のめやすから決まる。`ORDERS`・`orderPrice`。決定の記録 0054・5-2）。
  *
  * 選べるのは**決まった個数（`MARKET.lots`）と、値段の段（`MARKET.steps`）だけ。**
  * 名前も字も出さない・打たせない（自由な数や字は、言葉の代わりに使えてしまう）。
@@ -13,7 +10,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { GAME_RECIPES, MARKET, MATERIALS, buybackPrice, dishKey, marketFee, materialKey, priceSteps, type ItemKey, type Listing } from "@/content/game";
+import { GAME_RECIPES, MARKET, MATERIALS, dishKey, marketFee, materialKey, priceSteps, type ItemKey, type Listing } from "@/content/game";
 import { Panel } from "./Help";
 import { Coin, Go, Pic, type Play } from "./ui";
 import { HELP, NAMES, listingWord, itemOf } from "./words";
@@ -32,7 +29,7 @@ const STEP_WORD = ["安め", "少し安め", "ふつう", "少し高め", "高�
 const TAB_LEAD: Record<Tab, string> = {
   buy: "ほかの人が売りに出した材料や料理を、コインで買えます。",
   sell: "自分の材料や料理を、売りに出せます。",
-  back: "作った料理を、島の住人がいつでも買い取ります。",
+  back: "島の住人の、きょうの注文に料理を納めると、お礼のコインが入ります。",
   mine: "売れたコインと売れ残りは、ここで受け取ります。",
 };
 
@@ -66,7 +63,7 @@ export default function MarketSheet({ p }: { p: Play }) {
           [
             ["buy", "買う"],
             ["sell", "売る"],
-            ["back", "買い取り台"],
+            ["back", "注文"],
             ["mine", "売りに出したもの"],
           ] as const
         ).map(([id, label]) => (
@@ -79,45 +76,53 @@ export default function MarketSheet({ p }: { p: Play }) {
       <p className="gp-lead gp-tab-lead">{TAB_LEAD[tab]}</p>
       {tab === "buy" && <BuyList p={p} pick={setKey} />}
       {tab === "sell" && <SellList p={p} pick={setKey} open={open} />}
-      {tab === "back" && <BuyBack p={p} />}
+      {tab === "back" && <OrderBoard p={p} />}
       {tab === "mine" && <Mine p={p} proceeds={proceeds} claim={claim} now={t} />}
     </Panel>
   );
 }
 
 /**
- * **買い取り台。** 持っている料理を、島の住人に1皿ずつ売る（買い手を待たない）。きょうの残りを1行で出し、
- * 倍率や式は出さない。売れた分のコインは、その場で手もとに入る
+ * **注文の板。** 島の住人の、きょうの注文（料理の絵・皿数・お礼）。持っている数を並べ、そろっていれば「納める」。
+ * 板は毎朝入れ替わる。倍率や式・上限の仕組みは出さない（G-46）。足りない料理は、かまどで作るか市場で材料を買う
  */
-function BuyBack({ p }: { p: Play }) {
-  const left = p.me.buyback?.left ?? 0;
-  const dishes = GAME_RECIPES.map((r) => r.slug).filter((slug) => (p.me.bag[dishKey(slug)] ?? 0) > 0);
+function OrderBoard({ p }: { p: Play }) {
+  const board = p.me.orders;
+  const left = board?.left ?? 0;
+  const list = board?.list ?? [];
   return (
     <>
-      <p className="g-note">{left > 0 ? `きょうは、あと${left}皿 買い取ってもらえます` : "きょうの買い取りは、おしまい。あしたまた来てね"}</p>
-      {!dishes.length && <p className="g-note">料理を持っていません。かまどで作ると、ここで売れます</p>}
+      <p className="g-note">
+        {left > 0 ? "島のみんなから、きょうの注文が届いています" : "きょうの注文は、おしまい。あしたの朝、新しい注文が届きます"}
+      </p>
+      {!list.length && <p className="g-note">注文は、あしたの朝に届きます</p>}
       <ul className="g-list">
-        {dishes.map((slug) => {
-          const k = dishKey(slug);
+        {list.map((o, i) => {
+          const k = dishKey(o.slug);
           const it = itemOf(k);
+          const have = p.me.bag[k] ?? 0;
+          const ready = have >= o.n;
           return (
-            <li key={k}>
+            <li key={`${i}-${o.slug}`}>
               <div className="g-row">
                 <Pic src={it.img} size={40} />
                 <span className="g-row-main">
-                  <b className="g-name">{it.name}</b>
-                  <span className="g-sub">持っている {p.me.bag[k]}</span>
+                  <b className="g-name">
+                    {it.name} × {o.n}
+                  </b>
+                  <span className="g-sub">{o.done ? "納めました。ありがとう！" : `持っている ${have}`}</span>
                 </span>
                 <Go
-                  disabled={p.busy || left <= 0}
+                  disabled={p.busy || o.done || left <= 0 || !ready}
                   onClick={async () => {
-                    const r = await p.act({ type: "sell", slug, n: 1 });
-                    if (r.ok) p.say(`${it.name}を売った`);
+                    const r = await p.act({ type: "order", i, slug: o.slug });
+                    if (r.ok) p.say(`${it.name}を納めた。お礼をもらった`);
+                    else if (r.why === "no-material") p.say(`${it.name}が足りません。かまどで作ってから納めよう`);
                   }}
                 >
                   <span className="g-go-stack">
-                    <span>売る</span>
-                    <Coin n={buybackPrice(slug)} size={13} />
+                    <span>{o.done ? "納めた" : "納める"}</span>
+                    <Coin n={o.coins} size={13} />
                   </span>
                 </Go>
               </div>
