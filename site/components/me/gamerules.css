@@ -68,9 +68,9 @@
   -webkit-overflow-scrolling: touch;
   margin: 0 calc(-1 * var(--sp-4));
   padding: 0 var(--sp-4);
-  display: grid;
-  gap: var(--sp-3);
 }
+/* 表どうしは積むだけ（格子にすると、いちばん広い表の幅にほかの表まで引き伸ばされる） */
+.gr-scroll > * + * { margin-top: var(--sp-3); }
 /* 欄は中身の幅で並べる（名前を折らない・隣の欄に重ねない）。足りない分は横に送る */
 .gr-t {
   border-collapse: separate;
@@ -126,6 +126,8 @@
 .gr-t tr.gr-mark th,
 .gr-t tr.gr-mark td { background: #fff6cf; font-weight: 700; }
 
+/* 名前と値の表は、箱の幅で折る（長い値で横に伸ばさない） */
+.gr-t.gr-kv { width: 100%; }
 .gr-kv th { white-space: normal; min-width: 150px; }
 .gr-kv td { text-align: left; white-space: normal; }
 .gr-src { font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--ink-3); }
