@@ -376,6 +376,15 @@
   ],
   "state": "plan"
  },
+ "market-canopy": {
+  "src": "/game/facility/market-canopy.webp",
+  "w": 1322,
+  "h": 590,
+  "anchor": [
+   0.495,
+   0.963
+  ]
+ },
  "market-stall-1": {
   "src": "/game/facility/market-stall-1.webp",
   "w": 493,
@@ -401,6 +410,33 @@
   "anchor": [
    0.502,
    0.968
+  ]
+ },
+ "market-stall-bakery": {
+  "src": "/game/facility/market-stall-bakery.webp",
+  "w": 709,
+  "h": 590,
+  "anchor": [
+   0.471,
+   0.975
+  ]
+ },
+ "market-stall-dairy-honey": {
+  "src": "/game/facility/market-stall-dairy-honey.webp",
+  "w": 667,
+  "h": 589,
+  "anchor": [
+   0.477,
+   0.975
+  ]
+ },
+ "market-stall-veg": {
+  "src": "/game/facility/market-stall-veg.webp",
+  "w": 581,
+  "h": 589,
+  "anchor": [
+   0.489,
+   0.976
   ]
  },
  "market-street": {
@@ -848,11 +884,11 @@
  },
  "wardrobe-house": {
   "src": "/game/facility/wardrobe-house.webp",
-  "w": 674,
-  "h": 666,
+  "w": 993,
+  "h": 674,
   "anchor": [
-   0.493,
-   0.979
+   0.49,
+   0.973
   ]
  },
  "white-stairs:built": {
