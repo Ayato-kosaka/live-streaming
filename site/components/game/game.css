@@ -144,6 +144,16 @@
   .play-act { bottom: 18px; right: 20px; }
 }
 @keyframes play-in-low { from { opacity: 0; transform: translate(-50%, 6px); } }
+/* 施設の板が右に浮いているあいだは、帯を板の左の空きのまん中へ寄せる（板の下に潜って「で、ほったらかしパンを焼」と
+   切れて読めた。レビュー r3）。板は右 96px＋幅 440px＝右から 536px を使う */
+@media (min-width: 720px) {
+  .gi-play[data-sheet] .play-band {
+    left: max(16px, calc((100% - 536px - 440px) / 2));
+    width: min(440px, calc(100% - 568px));
+    transform: none;
+    animation-name: play-in;
+  }
+}
 
 /* 案内が指しているボタン（メニューのタイル・決めるボタン。時計の輪は `app/css/gameisle.css`） */
 .is-guide { animation: play-ring 1.3s ease-out infinite; }
@@ -361,7 +371,8 @@
   right: calc(12px + env(safe-area-inset-right));
   bottom: calc(16px + env(safe-area-inset-bottom));
   box-sizing: border-box;
-  min-height: 120px;
+  /* 高さは行数に合わせる（1言は1〜3行。空いた白い地を残さない） */
+  min-height: 84px;
   padding: 26px 22px 22px;
   border-radius: 22px;
   background: #fffdf8;
@@ -391,6 +402,18 @@
   font-weight: 900;
   line-height: 1.4;
   box-shadow: 0 2px 6px rgba(40, 60, 90, 0.2);
+}
+/* 話し手の顔（左）。顔があるときは字を右へ寄せる */
+.gt.has-face { padding-left: 82px; min-height: 92px; }
+.gt-face {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 /* 右上の雪の結晶と字が重ならないよう、右に余白（1行目が結晶の下にもぐらない） */
 .gt-line { margin: 0; padding-right: 16px; font-weight: 700; overflow-wrap: anywhere; }
@@ -452,11 +475,13 @@
     left: 50%;
     right: auto;
     bottom: calc(24px + env(safe-area-inset-bottom));
-    /* 広い画面で横 700px・縦 215px の板に1行だけ載り、下の3分の2が空いていた（r3）。幅は 560px まで、
-       高さは行数に合わせる */
-    width: clamp(420px, 55%, 560px);
-    min-height: 120px;
-    padding: 30px 28px 26px;
+    /* 広い画面で横 700px・縦 215px の板に1行だけ載り、下の3分の2が空いていた（r3）。板は字の長さに合わせ
+       （短い1言なら短い板）、幅は 360〜560px。高さも行数に合わせる */
+    width: max-content;
+    min-width: 360px;
+    max-width: min(560px, calc(100% - 48px));
+    min-height: 0;
+    padding: 28px 30px 24px;
     font-size: 18px;
     transform: translateX(-50%);
     animation-name: gt-in-wide;
@@ -507,6 +532,10 @@
   animation: g-up 0.22s ease-out;
 }
 @keyframes g-up { from { transform: translateY(40px); opacity: 0; } }
+/* タブを持つ紙（市場など）は高さを1つに止める。タブを替えても紙が伸び縮みせず、タブの並びが上下しない（レビュー r3 bugs）。
+   中身は .g-sheet-body の中で巻く */
+.g-sheet.is-hold { height: min(80dvh, 680px); }
+.g-sheet.is-hold > .g-sheet-body { flex: 1 1 auto; min-height: 0; }
 .g-sheet-head {
   display: flex;
   align-items: center;
@@ -545,6 +574,7 @@
     border-radius: 26px;
   }
   .g-sheet.is-wide { width: 600px; }
+  .g-sheet.is-hold { height: min(calc(100dvh - 120px), 680px); }
 }
 
 .g-h3 { margin: 16px 2px 8px; font-size: 13px; font-weight: 900; color: var(--ink-2); }
@@ -886,6 +916,15 @@ button.g-cell.is-on { border-color: var(--frame); background: #fff1c9; opacity: 
 }
 .g-wear-box { position: absolute; left: 40px; top: 12px; }
 .g-wear-box > img:first-child { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* 姿の絵が読めないときの影（頭の丸と、肩から裾の丸い台形）。壊れた画像の印の代わり */
+.g-wear-shade {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 50% 22%, rgba(70, 82, 96, 0.34) 0 16%, transparent 16.5%),
+    radial-gradient(ellipse 34% 40% at 50% 74%, rgba(70, 82, 96, 0.34) 0 98%, transparent 100%);
+}
 .g-wear-dish { position: absolute; object-fit: contain; pointer-events: none; filter: drop-shadow(0 2px 1px rgba(60, 40, 10, 0.3)); }
 .g-wear-pick { justify-content: center; }
 /* 着せ替えの2枠（ペット1＋品1。決定の記録 0061） */
@@ -936,3 +975,6 @@ button.g-cell.is-on { border-color: var(--frame); background: #fff1c9; opacity: 
 .g-page .g-name,
 .g-book-open-name { word-break: auto-phrase; }
 .g-grid { column-gap: 10px; }
+/* 格子のマスは中身の長さで広がらない（「チーズオリーブフォカッチャ」がカードの点線の枠を越えた。§33.3） */
+.g-grid > li,
+.g-book > li { min-width: 0; }

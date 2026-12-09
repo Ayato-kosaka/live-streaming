@@ -34,7 +34,7 @@
 
 import { ERRAND_TIERS, GAME_RECIPES, dishKey, jewelsToFinish, type Me } from "@/content/game";
 import { storeKey } from "./local";
-import { dishName } from "./words";
+import { dishName, NAMES } from "./words";
 
 export type Step = {
   id: "cook" | "cook-skip" | "cook-take" | "wear" | "errand" | "errand-skip" | "errand-take" | "book" | "shop" | "deliver" | "quest" | "goal";
@@ -111,7 +111,7 @@ export function stepOf(me: Me, seen: Seen, now: number, canWear = true, giveTo: 
     return null;
   }
   if (canWear && !me.wear.dish && !seen.wore)
-    return { id: "wear", say: "きせかえ小屋で、焼きたてを手に持ってみよう", at: WARDROBE_AT };
+    return { id: "wear", say: `${NAMES.wear}で、焼きたてを手に持ってみよう`, at: WARDROBE_AT };
   const errand = me.errand;
   const errandTake: Step = { id: "errand-take", say: "小鳥が帰ってきたよ。おみやげを受け取ろう", at: "errand" };
   if (me.tutorial.errand) {
@@ -139,9 +139,10 @@ export function stepOf(me: Me, seen: Seen, now: number, canWear = true, giveTo: 
   if (!seen.quest && starterLeft(me) && (errand || jobs.some((j) => j.endsAt > now))) return null;
   /* 「とどける」を1回やってみる（とどけられる建物があり、その料理を持っているとき） */
   if (!seen.gave && giveTo && (me.bag[dishKey(giveTo.dish)] ?? 0) > 0)
-    /* 帯はスマホで2行（約24字）。建物の名前は帯に入れず、板の中で光らせる（レビュー r2 bugs・words） */
-    return { id: "deliver", say: `建設クエストで、${dishName(giveTo.dish)}をとどけよう`, at: "menu:island" };
-  if (!seen.quest) return { id: "quest", say: "建設クエストで、みんなの建物を見よう", at: "menu:island" };
+    /* 帯はスマホで2行（約24字）。建物の名前は帯に入れず、板の中で光らせる（レビュー r2 bugs・words）。
+       押すタイルの名前（建物図鑑）で言う。「建設クエスト」は図鑑の中の見出しで、押すボタンには無い（レビュー r3 bugs） */
+    return { id: "deliver", say: `${NAMES.quest}で、${dishName(giveTo.dish)}をとどけよう`, at: "menu:island" };
+  if (!seen.quest) return { id: "quest", say: `メニューの${NAMES.quest}を開いてみよう`, at: "menu:island" };
   /* 次の目当てを1つ（コインのため方）。市場を開いたら終わり */
   if (!seen.market)
     return { id: "goal", say: "市場で、住人の注文に料理をとどけよう", at: "market" };

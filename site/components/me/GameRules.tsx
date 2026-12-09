@@ -188,18 +188,74 @@ const plotArts = (p: Plot) => ({ before: artOf(`${p.id}:before`), built: artOf(`
 type Json = string | number | boolean | null | undefined | Json[] | { [k: string]: Json };
 const isObj = (v: unknown): v is Record<string, Json> => !!v && typeof v === "object" && !Array.isArray(v);
 
-function cell(v: Json): string {
+/**
+ * 表10 の定数の、日本語の名前・単位・意味（レビュー r3 requests「内部の名前のまま生の表で並ぶ」）。
+ * 載っていない定数は、これまでどおり形のまま出る（足したら、ここに1行足す）
+ */
+const REST_LABEL: Record<string, { name: string; note: string; pct?: boolean }> = {
+  RARE_ITEMS: { name: "めずらしい品", note: "おつかいで、まれに持ち帰る品。売れない。きせかえ小屋で手に持つか頭にのせる。" },
+  RARE_CHANCE: { name: "めずらしい品の出る確率（おつかい1回）", note: "長く出かけるほど出やすい。まだ持っていない品から選ぶ。", pct: true },
+  PETS: { name: "ペット屋の子", note: "コインで迎える。値段は一度きり。きせかえ小屋で選ぶと、いっしょに歩く。" },
+  PLOTS_DRAWN: { name: "絵のある建物（置く順に入るもの）", note: "建った絵がある建物だけが、島に置かれる。" },
+  PLACED_KEY: { name: "置いた建物を数える鍵", note: "島の数えの中の欄の名前。" },
+  STALL: { name: "売店（素材を売る）", note: "めやすに掛ける値段と、1人が1日に買える素材の数。" },
+  CROPS: { name: "畑で育つ作物", note: "植えた材料が、しばらくして増えて返る。" },
+  FARM: { name: "畑の決まり", note: "待ち時間の値打ち・返る数・豊作・肥料。" },
+  FIELDS: { name: "畑の区画と、開く条件", note: "島のみんなの収穫の回数で、次の区画が開く。" },
+  WEAR_RANGE: { name: "手に持つ品の、置ける範囲", note: "姿の枠に対する割合（横・縦・大きさ）。" },
+  WEAR_DEFAULT: { name: "手に持つ品の、はじめの位置", note: "姿の枠に対する割合。" },
+  WEAR_HEAD: { name: "頭にのせる品の、はじめの位置", note: "姿の枠に対する割合。" },
+};
+
+/** 表10 の欄の名前（知らない欄は、そのまま出す） */
+const COL: Record<string, string> = {
+  id: "鍵",
+  name: "名前",
+  art: "絵の鍵",
+  place: "身に付ける所",
+  price: "値段（コイン）",
+  from: "出どころ",
+  walk: "歩く絵",
+  goal: "開く条件",
+  metric: "数えるもの",
+  kind: "種類",
+  count: "回数",
+  priceRate: "めやすに掛ける値段",
+  perDay: "1人1日の上限",
+  coinsPerPlotHour: "区画1時間の値打ち（コイン）",
+  yield: "ふつうに返る数",
+  bumper: "豊作で返る数",
+  roundMinutes: "待ち時間の丸め（分）",
+  fertilizer: "肥料",
+  chance: "豊作の確率",
+  maxBuy: "1日に買える数",
+  maxHold: "持てる数",
+  harvests: "収穫",
+  hand: "手",
+  head: "頭",
+  s: "小冒険",
+  m: "中冒険",
+  l: "大冒険",
+  x: "横",
+  y: "縦",
+  dish: "品",
+  pet: "ペット",
+};
+const col = (k: string) => COL[k] ?? k;
+
+function cell(v: Json, asPct = false): string {
   if (v === null || v === undefined) return "—";
-  if (typeof v === "number") return num(v);
+  if (typeof v === "number") return asPct ? pct(v) : num(v);
   if (typeof v === "boolean") return v ? "はい" : "いいえ";
-  if (typeof v === "string") return v;
-  if (Array.isArray(v)) return v.map(cell).join("・");
+  if (typeof v === "string") return COL[v] && v.length <= 8 && /^[a-z]+$/.test(v) ? COL[v] : v;
+  if (Array.isArray(v)) return v.map((x) => cell(x, asPct)).join("・");
   return Object.entries(v)
-    .map(([k, x]) => `${k}: ${cell(x)}`)
+    .map(([k, x]) => `${col(k)}: ${cell(x, asPct || k === "chance")}`)
     .join(" / ");
 }
 
 function Auto({ name, value }: { name: string; value: Json }) {
+  const asPct = !!REST_LABEL[name]?.pct;
   if (Array.isArray(value) && value.length && value.every(isObj)) {
     const cols = [...new Set(value.flatMap((r) => Object.keys(r as object)))];
     return (
@@ -208,7 +264,7 @@ function Auto({ name, value }: { name: string; value: Json }) {
           <tr>
             <th scope="col">#</th>
             {cols.map((c) => (
-              <th key={c} scope="col">{c}</th>
+              <th key={c} scope="col">{col(c)}</th>
             ))}
           </tr>
         </thead>
@@ -217,7 +273,7 @@ function Auto({ name, value }: { name: string; value: Json }) {
             <tr key={i}>
               <td>{i + 1}</td>
               {cols.map((c) => (
-                <td key={c}>{cell((r as Record<string, Json>)[c])}</td>
+                <td key={c}>{cell((r as Record<string, Json>)[c], asPct)}</td>
               ))}
             </tr>
           ))}
@@ -225,8 +281,8 @@ function Auto({ name, value }: { name: string; value: Json }) {
       </table>
     );
   }
-  if (isObj(value)) return <KV rows={Object.entries(value).map(([k, v]) => [k, cell(v)])} />;
-  return <KV rows={[[name, cell(value)]]} />;
+  if (isObj(value)) return <KV rows={Object.entries(value).map(([k, v]) => [col(k), cell(v, asPct)])} />;
+  return <KV rows={[[REST_LABEL[name]?.name ?? name, cell(value, asPct)]]} />;
 }
 
 /* ------------------------------------------------------------ 面 */
@@ -689,7 +745,11 @@ export default function GameRules() {
         </p>
         {rest.map(([k, v]) => (
           <div key={k} className="gr-auto">
-            <h3 className="gr-h3">{k}</h3>
+            <h3 className="gr-h3">
+              {REST_LABEL[k]?.name ?? k}
+              {REST_LABEL[k] && <small className="gr-code">{k}</small>}
+            </h3>
+            {REST_LABEL[k] && <p className="gr-claim">{REST_LABEL[k].note}</p>}
             <div className="gr-scroll">
               <Auto name={k} value={v} />
             </div>

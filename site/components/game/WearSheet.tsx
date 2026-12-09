@@ -62,6 +62,9 @@ export default function WearSheet({ p }: { p: Play }) {
   const dish = sq ? containIn(sq, w.dish && findRare(w.dish) ? 1 : DISH_AR) : null;
   const drag = useRef<{ id: number; dx: number; dy: number } | null>(null);
   const stage = useRef<HTMLDivElement>(null);
+  /* 姿の絵が読めなかった（届かない・壊れた）ときは、壊れた画像の印を出さず、人の形の影を置く。
+     手に持つ品とペットの位置は、影の上でそのまま確かめられる（レビュー r3 bugs） */
+  const [badSrc, setBadSrc] = useState<string | null>(null);
 
   const moveTo = (cx: number, cy: number) =>
     setW((v) => ({ ...v, x: +clamp(cx / box.w, WEAR_RANGE.x).toFixed(3), y: +clamp(cy / box.h, WEAR_RANGE.y).toFixed(3) }));
@@ -115,7 +118,11 @@ export default function WearSheet({ p }: { p: Play }) {
           onPointerCancel={() => (drag.current = null)}
         >
           <div className="g-wear-box" style={{ width: box.w, height: box.h }}>
-            <img src={fig.src} alt="" width={box.w} height={box.h} draggable={false} />
+            {badSrc === fig.src ? (
+              <span className="g-wear-shade" aria-hidden="true" />
+            ) : (
+              <img src={fig.src} alt="" width={box.w} height={box.h} draggable={false} onError={() => setBadSrc(fig.src)} />
+            )}
             {w.pet && <img className="g-wear-pet" src={petImg(w.pet)} alt="" draggable={false} />}
             {w.dish && dish && (
               <img

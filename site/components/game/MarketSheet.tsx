@@ -100,6 +100,15 @@ function OrderBoard({ p }: { p: Play }) {
   /* 納められるのは1日 perDay 枚。「どれか1つを選ぶ」が字と絵で分かるように、納めたら残りの札を薄くし、
      納めた札に「きょうはこれ」の印を付ける（決定 6-6） */
   const one = (board?.perDay ?? 1) === 1;
+  /* 同じ料理・同じ皿数・同じお礼の札は1枚にまとめ、絵の角に「×3」（決定 6-6 の見せ方。同じ札が3枚並ぶと、
+     選べる注文が1つしか無いのに3つあるように見える）。納めた札は別の1枚にして「きょうはこれ」を付ける。
+     「納める」は、まとめた札のうち、まだの1枚目（口の `i`）に送る */
+  const stacks: { o: (typeof list)[number]; i: number; count: number }[] = [];
+  list.forEach((o, i) => {
+    const same = stacks.find((x) => x.o.slug === o.slug && x.o.n === o.n && x.o.coins === o.coins && x.o.done === o.done);
+    if (same) same.count += 1;
+    else stacks.push({ o, i, count: 1 });
+  });
   return (
     <>
       <p className="g-note">
@@ -111,7 +120,7 @@ function OrderBoard({ p }: { p: Play }) {
       </p>
       {!list.length && <p className="g-note">注文は、あしたの朝に届きます</p>}
       <ul className="g-list">
-        {list.map((o, i) => {
+        {stacks.map(({ o, i, count }) => {
           const k = dishKey(o.slug);
           const it = itemOf(k);
           const have = p.me.bag[k] ?? 0;
@@ -121,12 +130,17 @@ function OrderBoard({ p }: { p: Play }) {
             <li key={`${i}-${o.slug}`}>
               <div className={["g-row", "g-order", o.done ? "is-done" : "", off ? "is-off" : ""].filter(Boolean).join(" ")}>
                 {o.done && <span className="g-order-pick">きょうはこれ</span>}
-                <Pic src={it.img} size={40} />
+                <span className="g-order-pic">
+                  <Pic src={it.img} size={40} />
+                  {count > 1 && (
+                    <span className="g-order-count" aria-label={`同じ注文が${count}枚`}>
+                      ×{count}
+                    </span>
+                  )}
+                </span>
                 <span className="g-row-main">
-                  <b className="g-name">
-                    {it.name} × {o.n}
-                  </b>
-                  <span className="g-sub">{o.done ? "納めました。ありがとう！" : `持っている ${have}`}</span>
+                  <b className="g-name">{it.name}</b>
+                  <span className="g-sub">{o.done ? "納めました。ありがとう！" : `${o.n}皿・持っている ${have}`}</span>
                 </span>
                 <Go
                   disabled={p.busy || o.done || left <= 0 || !ready}

@@ -54,7 +54,7 @@ import { mockWalk, restWalk, startWalk, type WalkLink } from "./walkers";
 import type { FarOut } from "./farLayout";
 import { STARTER_DISH, WARDROBE_AT, markSeen, readSeen, stepOf, type GiveTo, type SeenKey } from "./tutorial";
 import { STORE_AT, STORE_LABEL, keeperOf } from "./keepers";
-import { WHY, listingWord } from "./words";
+import { NAMES, WHY, listingWord } from "./words";
 import { Sheet, type Play, type SheetId } from "./ui";
 import Menu, { useMenuFresh, type TileId } from "./Menu";
 import Talk, { type TalkNow } from "./Talk";
@@ -871,7 +871,7 @@ export default function PlayLayer(props: PlayProps) {
   const action: Action | null = useMemo(() => {
     /* 住人が選ばれていれば「話す」（描き手が遊び場の近さと比べて、住人を選んだときだけ `onFolk` が来る） */
     if (folkNear && mode === "near") return { label: "話す", run: () => openTalk(folkNear.icon), tone: "main" };
-    if (focus === WARDROBE_AT) return { label: "きせかえ小屋に入る", run: openWardrobe, tone: "main" };
+    if (focus === WARDROBE_AT) return { label: `${NAMES.wear}に入る`, run: openWardrobe, tone: "main" };
     const s = focus ? geo.spotById(focus) : undefined;
     if (!s) return null;
     const run = () => doSpot(s.id);
@@ -1098,7 +1098,7 @@ export default function PlayLayer(props: PlayProps) {
   );
 
   return (
-    <div className="gi-play" data-ready={ready ? "1" : undefined}>
+    <div className="gi-play" data-ready={ready ? "1" : undefined} data-sheet={sheet ? "1" : undefined}>
       {line && ready && (
         <div className={toast ? "play-band is-say" : "play-band"} role="status" aria-live="polite">
           <img src="/tip/bird-s.webp" alt="" width={34} height={34} />

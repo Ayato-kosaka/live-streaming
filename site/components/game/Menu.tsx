@@ -40,7 +40,7 @@ export const TILES: readonly { id: TileId; label: string; img: string }[] = [
   { id: "bag", label: NAMES.bag, img: "/tip/satchel.webp" },
   { id: "book", label: NAMES.book, img: sceneDish("hottarakashi-bread") },
   /* 畑（決定の記録 0060）。島の用地に置くまでは、ここから開く */
-  { id: "farm", label: "畑", img: farmPlotArt("ripe") },
+  { id: "farm", label: NAMES.farm, img: farmPlotArt("ripe") },
   { id: "island", label: NAMES.quest, img: firstPlot ? plotArt(firstPlot.id, true).src : "/game/plot/scaffold.webp" },
 ];
 

@@ -14,7 +14,7 @@
  * 統合で `Sheet` が `help` を受け取れるようになったら、`Panel` はそちらへ寄せて消してよい。
  */
 
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Icon from "@/components/ui/IconCore";
 import { helpLabel } from "./words";
 import "@/app/css/gamepanel.css";
@@ -127,13 +127,9 @@ export function Panel({
   useEffect(() => {
     ref.current?.focus({ preventScroll: true });
   }, []);
-  const hold = useRef(holdHeight);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!hold.current || !el) return;
-    el.style.height = `${Math.ceil(el.getBoundingClientRect().height)}px`;
-  }, []);
-  const cls = ["g-sheet", "gp-panel", wide ? "is-wide" : "", className ?? ""].filter(Boolean).join(" ");
+  /* 高さは CSS で決めた1つ（`.g-sheet.is-hold`）。開いたときの高さを測って止めると、はじめに開いたタブ
+     （売り台をまだ読んでいない空の「買う」など）の低さで止まり、ほかのタブが狭い紙の中で巻くことになる */
+  const cls = ["g-sheet", "gp-panel", wide ? "is-wide" : "", holdHeight ? "is-hold" : "", className ?? ""].filter(Boolean).join(" ");
   return (
     <>
       <div className="g-scrim" onClick={onClose} aria-hidden />

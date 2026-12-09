@@ -52,7 +52,9 @@
   padding: 1px 8px;
   flex: none;
 }
-.gr-h3 { margin: var(--sp-3) 0 var(--sp-1); font-size: 14px; font-weight: 900; font-family: ui-monospace, monospace; }
+.gr-h3 { margin: var(--sp-3) 0 var(--sp-1); font-size: 14px; font-weight: 900; }
+/* 日本語の名前の横に、書き出しの名前を小さく（出所をたどれるように） */
+.gr-code { margin-left: 8px; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 400; color: var(--ink-3); }
 .gr-claim { margin: 0 0 var(--sp-3); font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
 .gr-from {
   margin: var(--sp-2) 0 0;
@@ -190,4 +192,11 @@
   #t3 .gr-t th,
   #t3 .gr-t td { padding: 5px 6px; white-space: normal; }
   #t3 .gr-t thead th { white-space: normal; }
+  /* 欄の幅の下限を作っていたもの（名前の1行・折らない材料・210px の条件）をほどく。名前は絵の下に2行まで、
+     材料と条件は中身で折る（1280 の枠 約890px に10欄を収める。収まらない幅では、枠の中で横に送る） */
+  #t3 .gr-name { white-space: normal; display: grid; justify-items: start; gap: 2px; min-width: 7em; max-width: 9em; }
+  #t3 .gr-name img { height: 30px; }
+  #t3 .gr-t td.gr-wrap { width: auto; min-width: 9em; }
+  #t3 .gr-use { white-space: normal; }
+  #t3 .gr-t td small { display: block; margin-left: 0; }
 }
