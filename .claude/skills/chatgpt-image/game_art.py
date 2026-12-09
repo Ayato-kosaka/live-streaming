@@ -38,7 +38,7 @@
   A11（台・雪の縁。青みの影の雪も雪に数える）・A12（容量）を数で測り、紺 #282840 と緑 #66CC66 の上の見比べ
   （縮めた全体と境目の4倍）を作業箱に焼く。A4（字）・A5（旗・印）と A9 の戸口の向きは目で見る（100% で1枚ずつ）
 - `lineup`: A2（街の9軒・レシピ屋・名所の建った7つ・着せ替えの家の影絵を背 200px でそろえて重ね、どの2枚も IoU 0.80 以下）と
-  A3（街の9軒を背 24px に縮めた平均色が、どの2軒でも ΔE2000 10 以上）。背 40px の白黒の1列を作業箱に焼く。
+  A3（街の9軒とレシピ屋を背 24px に縮めた平均色が、どの2軒でも ΔE2000 10 以上）。背 40px の白黒の1列を作業箱に焼く。
   この道具で描いた品だけを並べる（前の描き方の webp を混ぜない）
 - `contact`: 描けた品を全部、縮めて番号つきで1枚（紺と緑の升）と番号の表
 
@@ -572,6 +572,14 @@ def transparent_enough(arr) -> float:
     return float((ring <= NOISE_A).mean())
 
 
+def needs_cutout(arr) -> bool:
+    """白い地で来た絵か（`cutout.py` で地を抜くか）。縁の 95% 以上が地なら透過で来た絵。煙・湯気が縁に掛かって縁の地が
+    減っても、絵の中に地（alpha 8 以下）が 5% 以上あれば透過で来た絵とみなす（あやとのこと: 煙が上の縁に掛かり、縁の地が
+    86% になって白い地の絵とみなされ、透けたところが黒い地のまま不透明になった。2026-12-09）"""
+    import numpy as np
+    return transparent_enough(arr) < 0.95 and float((np.asarray(arr)[..., 3] <= NOISE_A).mean()) < 0.05
+
+
 def obj_box(al):
     import numpy as np
     ys, xs = np.nonzero(al >= SOLID)
@@ -694,7 +702,7 @@ def bake(spec, cat, root, work, only=None, concept_out: Path | None = None) -> i
             continue
         im = Image.open(p)
         arr = np.asarray(im.convert("RGBA")).copy()
-        cut = transparent_enough(arr) < 0.95
+        cut = needs_cutout(arr)
         if cut:
             sys.path.insert(0, str(HERE))
             from cutout import cut as cutout_cut
@@ -963,10 +971,11 @@ def check(spec, cat, root, work, only=None) -> int:
 # ---------------------------------------------------------------- 並べて測る（A2・A3）と、全部の見比べ
 
 def lineup_keys(cat: dict) -> tuple[list[str], list[str]]:
-    """A2 は街の9軒・レシピ屋・名所の建った7つ（と、同じ街に建つ着せ替えの家）。A3 は街の9軒"""
+    """A2 は街の9軒・レシピ屋・名所の建った7つ（と、同じ街に建つ着せ替えの家）。A3 は街の9軒とレシピ屋
+    （2026-12-08 運営の決定。レシピ屋も広場の並びで家と取り違えるので色で分ける）"""
     a2 = [a["key"] for a in cat["assets"]
           if a.get("group") in ("house", "plot-built") or a["key"] in ("recipe-shop", "wardrobe-house")]
-    a3 = [a["key"] for a in cat["assets"] if a.get("group") == "house"]
+    a3 = [a["key"] for a in cat["assets"] if a.get("group") == "house" or a["key"] == "recipe-shop"]
     return a2, a3
 
 

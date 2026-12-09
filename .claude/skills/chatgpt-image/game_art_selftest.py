@@ -319,6 +319,12 @@ def main() -> int:
     want(not m(haze=True)["A7"][0] and m(pale_shadow=True)["A7"][0],
          f"9g 浮いた靄は A7 で落ち、足もとの薄い藤色の影は通る（{m(haze=True)['A7'][1]}）")
     want(not m(shadow=False)["A8"][0] and not m(h=400)["A1"][0], "9f 影の無い絵は A8・背の足りない絵は A1 で落ちる")
+    smoke = house()
+    smoke[0:300, 300:700] = (230, 230, 235, 90)      # 煙が上の縁に掛かる（縁の地が 95% を割る）
+    flat = house()
+    flat[flat[..., 3] == 0] = (255, 255, 255, 255)  # 白い地で来た絵
+    want(g.transparent_enough(smoke) < 0.95 and not g.needs_cutout(smoke) and g.needs_cutout(flat) and not g.needs_cutout(house()),
+         "9g' 煙が縁に掛かった透過の絵は地を抜かない（白い地で来た絵だけ抜く）")
     # 9h 薄い藤色の影だけの絵: audit の影の数は通るが、黄土の上で沈まないので A8 で落ちる。塗り直せば通る
     t9 = g.tidy_rgba(house(shadow=False, pale_shadow=True))[0]
     a8_pale = g.measure(t9, 500, 40000, 30000)["A8"]
