@@ -168,7 +168,7 @@
 | 5 | `site/components/game/scene.ts` | 区画の絵（開いた区画は木枠＋育ちの重ね・次の1つ・残り）、柵と門とかかし、押した区画を覚える当たり（`hitSprites` の `spot: "farm"`）、実ったときの吹き出し、雪が落ちる演出（`clothFly` と同じ形。動きを減らす設定では出さない）、案内の印の高さ（`markY.set("farm", …)`）、`SceneView.farm` |
 | 6 | `site/components/game/farLayout.ts`・`site/content/voice.ts` | 全景の遊びの場所に `{ id: "farm", kind: "play", label: PLACE_LABEL.farm }`。`PLACE_LABEL.farm = "畑"` |
 | 7 | `site/components/game/PlayLayer.tsx`・`FarmSheet.tsx` | `doSpot` と決めるボタンの `case "farm"`（4. の順）。収穫は実った区画ごとに `farm.harvest` を順に送る。`FarmSheet` に「植える」の段で開く区画を渡す引数 |
-| 8 | `site/components/game/Menu.tsx` | 「畑」のタイルを外す（`TileId` から `farm`）。畑の「？」の字（`words.ts` の `HELP.farm`）は板に残す |
+| 8 | `site/components/game/Menu.tsx` | 「畑」のタイルを外す（`TileId` から `farm`）。**タイルは3枚を1列に並べ直す**（2×2 のまま1枚抜くと、レビュー第4周の高「右下の穴」に戻る）。絵の第5周の `menu-farm` は使わなくなる。畑の「？」の字（`words.ts` の `HELP.farm`）は板に残す |
 | 9 | `site/components/game/mock.ts` | 見本に、植えた・育つ・実るの区画を1つずつ（撮るため） |
 
 自己テスト（足すもの。どれも対照を1つ持つ）:
