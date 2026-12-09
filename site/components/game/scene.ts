@@ -458,6 +458,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const stage = new Container();
   const world = new Container();
   stage.addChild(world);
+  /** 島ぜんぶの地面の板（近景の細かい板が見える所を全部覆ったら隠す。同じ画面を2回塗らない） */
+  const baseGround: Sprite[] = [];
   /* 地面は1枚に描いて、4枚に切って貼る。1枚のままだと 2400px になり、
      古い端末の上限（2048px）を越える */
   {
@@ -476,6 +478,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         g.position.set((i * tw) / GROUND_RES, (j * th) / GROUND_RES);
         g.scale.set(1 / GROUND_RES);
         world.addChild(g);
+        baseGround.push(g);
       }
     }
     full.width = full.height = 0;
@@ -491,7 +494,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   let fineRes = 0;
   let finePending = false;
   const FINE = 256;
-  const FINE_KEEP = 16;
+  /** 持っておく板の数。板の画素の合計が約 48MB に収まる数（解像度 2 で 45枚・3.5 で 14枚）。行き来で描き直さない */
+  const fineKeep = (R: number) => Math.max(12, Math.floor(48e6 / ((FINE * R) ** 2 * 4)));
   /** 近景の倍率と端末の画素の比から、板の解像度（px/単位）。2〜3.5 の 0.5 きざみ（にじまない最小で、重さを抑える） */
   const fineResNow = () => Math.max(2, Math.min(3.5, Math.ceil(sN() * res * 2) / 2));
   function fineDrop(key: string) {
@@ -505,7 +509,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   function stepFine(v: View, now: number) {
     const want = !poster && (mode === "near" ? !tr || tr.target === "near" : !!tr && tr.target === "near");
     fine.visible = want;
-    if (!want) return;
+    if (!want) {
+      for (const g of baseGround) g.visible = true;
+      return;
+    }
     const R = fineResNow();
     if (R !== fineRes) {
       for (const k of [...fineTiles.keys()]) fineDrop(k);
@@ -530,9 +537,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         if (!miss || d < miss.d) miss = { i, j, d };
       }
     }
-    if (fineTiles.size > FINE_KEEP) {
+    /* 見える所を細かい板が全部覆っていれば、下の地面は塗らない（ソフトの GL で塗る画素が半分になる） */
+    const covered = !miss && !tr;
+    for (const g of baseGround) g.visible = !covered;
+    const keep = fineKeep(R);
+    if (fineTiles.size > keep) {
       const old = [...fineTiles.entries()].sort((a, b) => a[1].used - b[1].used);
-      for (const [k, f] of old.slice(0, fineTiles.size - FINE_KEEP)) if (f.used < now) fineDrop(k);
+      for (const [k, f] of old.slice(0, fineTiles.size - keep)) if (f.used < now) fineDrop(k);
     }
     if (!miss || finePending) return;
     finePending = true;
@@ -588,7 +599,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     g.position.set(x, y);
     g.scale.set(w / 128, h / 64);
     g.alpha = a;
-    g.blendMode = "add";
     under.addChild(g);
     glows.push({ s: g, a, ph: (x * 0.013 + y * 0.007) % (Math.PI * 2) });
   };

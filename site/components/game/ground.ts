@@ -868,7 +868,8 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
     const sw = Math.min(46, h.footprint.w * 0.34);
     const box = ebox(h.x, h.y + 8, h.footprint.w / 2 + 30, 26);
     if (outside(box.x + box.w / 2, box.y + box.h / 2, box.w / 2, box.h / 2)) continue;
-    soft(ctx, 1, box, (c) => {
+    {
+      const c = ctx;
       c.globalAlpha = 0.35;
       rrect(c, h.x - sw / 2 + 1, h.y - 1 + 3, sw, 9, 3, "#6d6a78");
       c.globalAlpha = 1;
@@ -879,7 +880,7 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
       c.globalAlpha = 0.6;
       for (const o of [-6, 0, 6]) rrect(c, h.x + o - 1, h.y + 10.6, 2, 5.8, 1, "#e8b58f");
       c.globalAlpha = 1;
-    });
+    }
     soft(ctx, 3, box, (c) => {
       for (const side of [-1, 1]) {
         const x = h.x + side * (h.footprint.w / 2 - 4);
