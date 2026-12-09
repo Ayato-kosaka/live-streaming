@@ -1359,35 +1359,35 @@
  },
  "statue-bridge:before": {
   "src": "/game/plot/statue-bridge-before.webp",
-  "w": 1284,
-  "h": 636,
+  "w": 1248,
+  "h": 639,
   "anchor": [
-   0.496,
-   0.97
+   0.495,
+   0.969
   ],
-  "k": 0.11687,
+  "k": 0.12024,
   "state": "before"
  },
  "statue-bridge:built": {
   "src": "/game/plot/statue-bridge-built.webp",
-  "w": 1284,
-  "h": 636,
+  "w": 1248,
+  "h": 639,
   "anchor": [
-   0.496,
-   0.97
+   0.495,
+   0.969
   ],
   "state": "built",
-  "k": 0.11687
+  "k": 0.12024
  },
  "statue-bridge:plan": {
   "src": "/game/plot/statue-bridge-before.webp",
-  "w": 1284,
-  "h": 636,
+  "w": 1248,
+  "h": 639,
   "anchor": [
-   0.496,
-   0.97
+   0.495,
+   0.969
   ],
-  "k": 0.11687,
+  "k": 0.12024,
   "state": "plan"
  },
  "stone-bridge:before": {

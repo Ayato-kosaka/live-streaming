@@ -4121,66 +4121,67 @@
   }
  },
  "statue-bridge-built": {
-  "job": "statue-bridge-built2",
-  "v": 2,
-  "prompt_sha": "13bd0044aa",
-  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18e90e-f0e8-83ee-a164-5ae7740689fa",
+  "job": "statue-bridge-built3",
+  "v": 3,
+  "prompt_sha": "12370c5977",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18ef3b-dd04-83ec-b55c-937f094db9f7",
   "drawn": "2026-12-09",
   "step": 12,
   "thread": null,
   "refs": [
    "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
    "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "ref-npc-fred-npc-fred2-40e05b2a.png",
    "photo-89d6ae199045.png",
    "photo-a32c17bb2f54.png"
   ],
-  "why": "オーナーの名指し（decisions2 0-14）: 銅像の並ぶ橋。像を人より大きく、白い高い台座つきに（第5周）",
+  "why": "オーナーの名指し（decisions2 0-14）: 銅像の並ぶ橋。像を主人公より背の高い立像に（第5周 v3。背の比べに出会った人の絵を添える）",
   "file": "/game/plot/statue-bridge-built.webp",
-  "w": 1284,
-  "h": 636,
+  "w": 1248,
+  "h": 639,
   "anchor": [
-   0.496,
-   0.97
+   0.495,
+   0.969
   ],
   "cutout": false,
-  "specks_dropped": 111,
-  "obj_h_raw": 844,
+  "specks_dropped": 45,
+  "obj_h_raw": 855,
   "need_h": 600.0,
-  "scale": 0.7109,
-  "bytes": 110070,
+  "scale": 0.7018,
+  "bytes": 95748,
   "shadow": {
-   "px": 7130,
-   "q95_before": 231,
-   "scale": 0.498
+   "px": 47267,
+   "q95_before": 179,
+   "scale": 0.642
   },
   "checks": {
    "A1": {
     "ok": true,
-    "value": "物の背 844px / 要 600px"
+    "value": "物の背 855px / 要 600px"
    },
    "A6": {
     "ok": true,
-    "value": "上45%の白 16.1%"
+    "value": "上45%の白 14.7%"
    },
    "A7": {
     "ok": false,
-    "value": "影でない半端な alpha 5930px（物の 0.65%。湯気・煙なら目で見る）・白い縁 4/17989（0.02%）・穴 20（13693px。目で見る）・離れた粒 0"
+    "value": "影でない半端な alpha 3855px（物の 0.43%。湯気・煙なら目で見る）・白い縁 14/15541（0.09%）・穴 27（11757px。目で見る）・離れた粒 0"
    },
    "A8": {
     "ok": true,
-    "value": "縁差 0.024・暗5% 0.36・彩度 0.21・影 10.5・影の重心 +30px（右が +）・色 #898086・黄土の上で 中央値 21.2 段・90%点 49.2 段暗く（線 10・25。6308px）"
+    "value": "縁差 0.027・暗5% 0.36・彩度 0.18・影 32.9・影の重心 +12px（右が +）・色 #585F7D・黄土の上で 中央値 35.7 段・90%点 48.3 段暗く（線 10・25。45093px）"
    },
    "A9": {
     "ok": true,
-    "value": "足元の線 左 -0.1°・右 +0.3°（戸口の向きは目で見る）"
+    "value": "足元の線 左 -1.4°・右 +1.9°（戸口の向きは目で見る）"
    },
    "A11": {
     "ok": true,
-    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+    "value": "足もとの雪の縁 1px（背の 0.1%）・下12%の芝色 0.0%"
    },
    "A12": {
     "ok": false,
-    "value": "webp 107.5KB / 見込み 43.9KB ×1.5 = 65.9KB"
+    "value": "webp 93.5KB / 見込み 43.9KB ×1.5 = 65.9KB"
    }
   }
  },
