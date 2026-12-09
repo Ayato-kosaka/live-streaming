@@ -74,6 +74,7 @@ export const WHY: Record<Why, string> = {
   "bad-request": "うまくいかなかったみたい。もう一度やってみてね",
   "no-recipe": "このレシピは、まだおぼえていないよ",
   "no-material": "材料が足りないよ。小鳥のおつかいか、市場で集めよう",
+  full: "もう持ちきれないよ。注文に納めるか、市場で売ってね",
   busy: "いま使っているところだよ",
   "not-done": "まだできあがっていないよ",
   "stove-closed": "このかまどは、まだ使えないよ",

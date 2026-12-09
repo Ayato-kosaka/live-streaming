@@ -301,7 +301,7 @@ ok(G.adDay(Date.UTC(2026, 11, 8, 18, 59)) === "2026-12-08" && G.adDay(Date.UTC(2
   ok(G.questProgress(plot, tally(errands0, {})).every((q) => q.now === 0), "置いた日の建物が、島の累計で進んだ");
   /* 係数: 3人で置かれた島の数 = 基準の数 × 3^exp（切り上げ）。1人は基準のまま、人数の上の端で頭打ち、0人は1人と同じ */
   ok(G.questProgress(plot, tally(errands0)).every((q, i) => q.goal === Math.max(1, Math.ceil(plot.needs[i].count * Math.pow(3, G.QUEST.scale.exp)))), "条件の数が、基準の数 × 人数の係数でない");
-  ok(G.questScale(1) === 1 && G.questScale(0) === 1 && G.questScale(G.QUEST.scale.maxPeople * 3) === G.questScale(G.QUEST.scale.maxPeople) && G.questScale(40) > G.questScale(3), "人数の係数の端が変");
+  ok(G.questScale(1) === G.QUEST.scale.small.rate && G.questScale(0) === G.QUEST.scale.small.rate && G.questScale(3) === Math.pow(3, G.QUEST.scale.exp) && G.questScale(G.QUEST.scale.maxPeople * 3) === G.questScale(G.QUEST.scale.maxPeople) && G.questScale(40) > G.questScale(3), "人数の係数の端が変");
   /* 割り当て: 大の回数は大の条件（無い）→ 中 → 小の順に余りが回る。大だけで小と中が埋まる */
   const gs = goalOf("s", 3);
   const gm = goalOf("m", 3);
@@ -382,6 +382,14 @@ ok(G.adDay(Date.UTC(2026, 11, 8, 18, 59)) === "2026-12-08" && G.adDay(Date.UTC(2
     ok(new Set(b1.map((o) => o.slug)).size === b1.length, "レシピが板の枚数より多いのに、同じ料理の注文が重なった");
     ok(JSON.stringify(b1) !== JSON.stringify(b3), "注文の板が、日が変わっても入れ替わらない");
     ok(G.dailyOrders(7, "2026-12-09", []).length === 0, "レシピの無い人に注文が出た");
+    /* はじめての人（レシピ1つ・2つ）は、持っているレシピの数だけ・別の料理で出す（6-6） */
+    const one = G.dailyOrders(7, "2026-12-09", rs.slice(0, 1));
+    const two = G.dailyOrders(7, "2026-12-09", rs.slice(0, 2));
+    ok(one.length === 1 && two.length === 2 && new Set(two.map((o) => o.slug)).size === 2, `レシピが板の枚数より少ない人に、同じ料理の札が並んだ（${one.length}枚・${two.length}枚）`);
+    /* 手持ちの少ない料理から選ぶ（6-1）: 1品だけ手持ちが無ければ、その料理が板に載る */
+    const lack = rs[4];
+    const held = G.dailyOrders(7, "2026-12-09", rs, (slug) => (slug === lack ? 0 : G.DISH_CAP));
+    ok(held.some((o) => o.slug === lack), "手持ちの無い料理が、板に載らない（手持ちの少ない料理から選んでいない）");
   }
   /* 予定地は、絵のあるものを見た日の順に、待ちのあいだ1日1軒・建設中が3軒未満のとき（5-4） */
   const po = G.plotOrder();
@@ -471,6 +479,10 @@ const BREAKS = {
   "stove-regular": (m) => (m.stoves.regularLast = B.regularLastStoveAfter),
   /* 30分おきの人が、だれも届かない（いちばん難しいものに、だれも届かない） */
   star5: (m) => (m.hardest.hardStar5Share = 0),
+  /* 注文がほとんど手持ちで納まる（料理ごとの持てる数の上限が効いていない。6-1） */
+  "steady-stock": (m) => (m.dishes.one.steady.stockShare = B.stockOrderMax + 0.01),
+  /* 料理と冒険をやめても、注文でコインが入り続ける（6-1） */
+  "idle-coins": (m) => (m.idle.share = B.idleCoinMax + 0.01),
   /* 買って作って売ると、儲けが幅の上を超える料理がある */
   "market-margin": (m) => (m.market.margins[0].margin = G.MARKET_MARGIN[1] + 0.01),
   /* お礼のコインで、持ち帰るのと同じ数の素材が買える長さがある */
@@ -547,7 +559,7 @@ if (missedControl.length) {
  * 入ったら、ここから外して判定に戻す。ほかの行は緩めない。
  */
 const KNOWN_OPEN = {
-  "steady-market": "料理が袋にたまり注文がいつも手持ちで納まるため、素材の売買が起きない。持てる数の上限（6-1）が入るまで観測（#1655）",
+  "steady-market": "6-1 が入り、素材の売買は帯に入った。残るのは2国の『上限に届いた日』（1日1枚の注文がほぼ毎日納まる）。注文の枚数の決めかたを直すまで観測（#1655）",
   star5: "30分おきの人が120日で全部の星5に届くかは、持てる数の上限（6-1）で溜まりが変わるため、入るまで観測（#1655）",
 };
 for (const r of realRows) {

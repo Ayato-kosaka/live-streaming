@@ -66,6 +66,7 @@ import ErrandSheet from "./ErrandSheet";
 import ShopSheet from "./ShopSheet";
 import PetShopSheet from "./PetShopSheet";
 import MarketSheet from "./MarketSheet";
+import StoreSheet from "./StoreSheet";
 import { BagSheet, BookSheet } from "./BagSheet";
 import WearSheet from "./WearSheet";
 import IslandSheet, { LandmarkSheet } from "./IslandSheet";
@@ -847,8 +848,8 @@ export default function PlayLayer(props: PlayProps) {
           /* 案内の最後（市場の注文）から来たときは、「注文」のタブで開く（レビュー r2 bugs・words） */
           return needMe("market", stepId === "goal" ? "back" : undefined);
         case "store":
-          /* 売店は、市場の板の「買い取り台」を開く */
-          return needMe("market", "back");
+          /* 売店は、素材の棚だけの別の板（運営の決定 6-2。市場の板とは別。主はネクストレベルニキ） */
+          return needMe("market", "store");
         case "recipe":
           return needMe("recipe");
         case "kitchen":
@@ -1092,7 +1093,8 @@ export default function PlayLayer(props: PlayProps) {
       {play && sheet.id === "errand" && <ErrandSheet p={play} />}
       {play && sheet.id === "recipe" && <ShopSheet p={play} />}
       {play && sheet.id === "petshop" && <PetShopSheet p={play} />}
-      {play && sheet.id === "market" && <MarketSheet p={play} tab={sheet.arg === "back" ? "back" : undefined} />}
+      {play && sheet.id === "market" && sheet.arg !== "store" && <MarketSheet p={play} tab={sheet.arg === "back" ? "back" : undefined} />}
+      {play && sheet.id === "market" && sheet.arg === "store" && <StoreSheet p={play} />}
       {play && sheet.id === "bag" && <BagSheet p={play} />}
       {play && canWear && sheet.id === "wear" && <WearSheet p={play} />}
     </div>
