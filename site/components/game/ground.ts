@@ -404,6 +404,14 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
     const base = C.rock[h.kind] ?? C.snowTop;
     const cliff = C.cliff[h.kind] ?? C.snowShadow;
     /*
+     * 北の山は、多角形を塗った板に見えないよう別の描き方（`paintMountain`）。当たりの形は多角形のまま。
+     * 落ちる影は敷かない（裾は雪の斜面で地面に溶かす。影を敷くと裾に一直線の帯が出た）
+     */
+    if (h.kind === "rock-snow-ridge") {
+      paintMountain(ctx, h.poly);
+      continue;
+    }
+    /*
      * 落ちる影。丘の背（height）に比例して南東へずらした形を、丘の下に青みの灰で敷く。見下ろしの絵で「高さ」を
      * 読ませるいちばん効く手で、雪の原の丘（地の色とほぼ同じ白）も、これで地面から浮いて見える（decisions 8章 4-2）
      */
@@ -418,11 +426,6 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
         c.fill();
         c.restore();
       });
-    }
-    /* 北の山は、多角形を塗った板に見えないよう別の描き方（`paintMountain`）。当たりの形は多角形のまま */
-    if (h.kind === "rock-snow-ridge") {
-      paintMountain(ctx, h.poly);
-      continue;
     }
     soft(ctx, 3, box, (c) => {
       polyPath(c, h.poly);
@@ -1148,13 +1151,17 @@ function paintMountain(ctx: CanvasRenderingContext2D, poly: readonly XY[]) {
   const outline: XY[] = [];
   const ridge: XY[] = [];
   const foot: XY[] = [];
-  for (let i = 0; i < n; i++) {
+  /* 多角形は時計回り。東へ向かう辺が北のふち（尾根）、西へ向かう辺が南のふち（裾）。裾の点が1本に続くよう、尾根の終わりから回る */
+  const isNorth = (i: number) => poly[(i + 1) % n][0] - poly[i][0] > 0;
+  let s0 = 0;
+  for (let i = 0; i < n; i++) if (!isNorth(i) && isNorth((i + n - 1) % n)) s0 = i;
+  for (let m = 0; m < n; m++) {
+    const i = (s0 + m) % n;
     const [ax, ay] = poly[i];
     const [bx, by] = poly[(i + 1) % n];
     const len = Math.hypot(bx - ax, by - ay) || 1;
     const k = Math.max(1, Math.round(len / 22));
-    /* 多角形は時計回り。東へ向かう辺が北のふち（尾根）、西へ向かう辺が南のふち（裾） */
-    const north = bx - ax > 0;
+    const north = isNorth(i);
     const amp = north ? 7 : 9;
     const nx = -(by - ay) / len;
     const ny = (bx - ax) / len;
