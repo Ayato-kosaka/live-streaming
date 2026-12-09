@@ -23,10 +23,10 @@ import * as G from "../../site/content/game.ts";
 const DAY = 1440;
 const WEEKS = 8;
 /**
- * ペットの値段の目安（コイン）。ペットは別の包みが値段を決める。決まるまでは、終盤のレシピ1枚と同じくらいの
- * 「コインの使い道」の物差しとして置く（いちばん高いレシピの値段）
+ * ペットの値段の目安（コイン）: ペット屋のいちばん安い子（`PETS`。決定の記録 0061・運営の決定 6-18）。
+ * ペット屋が入る前は、いちばん高いレシピの値段を仮に置いていた
  */
-export const PET_REF = Math.max(...G.GAME_RECIPES.map((r) => G.recipePrice(r.slug)));
+export const PET_REF = Math.min(...G.PETS.map((p) => p.price));
 
 export const FARM_BANDS = {
   /** 後半4週の1人1週の島に入るコイン ÷ 前半4週（加速しない） */

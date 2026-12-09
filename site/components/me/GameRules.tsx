@@ -661,6 +661,7 @@ export default function GameRules() {
               "dishValue()",
             ],
             ["注文のお礼（1皿）", `料理のめやす − 手数料（${pct(MARKET.fee, 0)}、切り捨て、最低1）`, "orderPrice()"],
+            ["作物の注文のお礼", `作物のめやす × 個数 × ${ORDERS.crops.markup} を丸め − 手数料（${pct(MARKET.fee, 0)}、切り捨て、最低1）`, "cropOrderCoins()"],
             ["レシピの値段", `料理のめやす × ${RECIPE_PRICE_FACTOR} を10コイン単位に丸める。はじめの1品は0`, "recipePrice()"],
             ["建設クエストの料理の皿数（基準）", `${QUEST.dishCoins} ÷ 条件の料理の数 ÷ 料理のめやす を切り上げ（1皿以上）`, "questNeeds()"],
             ["人数の係数", `min(max(人数, 1), ${QUEST.scale.maxPeople}) の ${QUEST.scale.exp} 乗`, "questScale()"],
@@ -673,8 +674,8 @@ export default function GameRules() {
       <Table
         no="8"
         title="市場"
-        claim={`ほかの人が売りに出したものを買い、自分のものを売りに出せる。料理は住人の注文の板（1日${ORDERS.board}枚）に納めると、お礼のコインが入る（1人1日${ORDERS.perDay}枚まで）。`}
-        from="MARKET・ORDERS・MARKET_MARGIN・marketFee()・priceSteps()"
+        claim={`ほかの人が売りに出したものを買い、自分のものを売りに出せる。料理と作物は住人の注文の板（1日 料理${ORDERS.board}枚・作物${ORDERS.crops.cards}枚）に納めると、お礼のコインが入る（1人1日${ORDERS.perDay}枚まで）。`}
+        from="MARKET・ORDERS・MARKET_MARGIN・marketFee()・priceSteps()・cropOrderCoins()"
       >
         <KV
           rows={[
@@ -687,6 +688,11 @@ export default function GameRules() {
             ["売れずに戻るまで", `${MARKET.hours}時間`, "MARKET.hours"],
             ["1回に買える個数", `${MARKET.maxBuy}個`, "MARKET.maxBuy"],
             ["注文の板", `1日${ORDERS.board}枚・1人1日${ORDERS.perDay}枚まで納められる（日本時間の朝4時で変わる）`, "ORDERS.board・ORDERS.perDay"],
+            [
+              "作物の注文",
+              `料理の札の後ろに${ORDERS.crops.cards}枚。育てられる作物（手持ち1つ以上）のうち、手持ちが${ORDERS.crops.n[1]}個に届かないものを、手持ちより多く${ORDERS.crops.n[0]}〜${ORDERS.crops.n[1]}個`,
+              "ORDERS.crops",
+            ],
             ["買って作って売る儲けの幅", `${pct(MARKET_MARGIN[0], 0)}〜${pct(MARKET_MARGIN[1], 0)}`, "MARKET_MARGIN"],
           ]}
         />
