@@ -209,7 +209,13 @@ export function recipeGate(slug: string): string | null {
 }
 
 /** 作った数（`Me.cooked`）で、そのレシピがレシピ屋に並んでいるか（熟練の条件だけ。コインは別に見る） */
-export function recipeUnlocked(slug: string, cooked: Readonly<Record<string, number>>): boolean {
+export function recipeUnlocked(
+  slug: string,
+  cooked: Readonly<Record<string, number>>,
+  /* 【WP-F の仮。WP-E の版で置き換える】一度並んだレシピ（`Me.shelf`）は閉じない（決定 3-6） */
+  shelf: readonly string[] = [],
+): boolean {
+  if (shelf.includes(slug)) return true;
   const gate = recipeGate(slug);
   return gate === null || masteryStars(cooked[gate] ?? 0) >= RECIPE_STARS_TO_UNLOCK;
 }
@@ -414,6 +420,8 @@ export const QUEST = {
   dishCoins: 1500,
   /** おつかいの条件の量: 長さごとの回数（その長さを条件に入れる建物だけ） */
   errands: { s: 6, m: 4, l: 2 } as Readonly<Record<ErrandTier["id"], number>>,
+  /** 【WP-F の仮。WP-E の版で置き換える】1回に届けられる皿の上限（決定 3-1） */
+  maxDeliver: 10,
 };
 
 /**
@@ -566,6 +574,17 @@ export function questProgress(plot: Plot, s: QuestTally): { now: number; goal: n
 /** 建ったか（条件の全部が届いた）。一度建ったものは壊れない（口は開いた時刻で覚える。G-33） */
 export function isBuilt(plot: Plot, s: QuestTally): boolean {
   return questProgress(plot, s).every((x) => x.now >= x.goal);
+}
+
+/**
+ * 【WP-F の仮。WP-E の版で置き換える】その予定地に、その料理をあと何皿届けられるか（決定 3-1）。
+ * 条件に無い料理は 0
+ */
+export function deliverRoom(plot: Plot, slug: string, s: QuestTally): number {
+  const i = plot.needs.findIndex((n) => n.kind === "dish" && n.slug === slug);
+  if (i < 0) return 0;
+  const q = questProgress(plot, s)[i];
+  return Math.max(0, q.goal - q.now);
 }
 
 /* ---------------------------------------------------------------- 市場 */
@@ -736,6 +755,8 @@ export type Me = {
    * 時短の出どころではない（時短は、はじめに配るジュエルで行う。0051 決定5）
    */
   tutorial: { cook: boolean; errand: boolean };
+  /** 【WP-F の仮。WP-E の版で置き換える】一度レシピ屋に並んだレシピ（閉じない。決定 3-6） */
+  shelf?: string[];
   listings: Listing[];
   /**
    * 描いたキャラクターを持つ人か（G-28。0051 決定2）。**`GET /game/me` だけが付ける**
@@ -763,6 +784,10 @@ export type IslandState = {
    * 口（`/game/island`）は必ず返す。省けるのは、置かれた時を持たない見本の画面（`components/game/mock.ts`）だけ
    */
   base?: Record<string, number[]>;
+  /** 【WP-F の仮。WP-E の版で置き換える】予定地 → 料理 → 届けた皿数（決定 3-1） */
+  delivered?: Record<string, Record<string, number>>;
+  /** 【WP-F の仮。WP-E の版で置き換える】予定地 → 置かれたときの遊んだ人数（決定 3-3） */
+  people?: Record<string, number>;
   at: number;
 };
 
@@ -776,6 +801,8 @@ export type Act =
   | { op: string; type: "cook.start"; stove: string; slug: string }
   | { op: string; type: "cook.collect"; stove: string }
   | { op: string; type: "recipe.buy"; slug: string }
+  /** 【WP-F の仮。WP-E の版で置き換える】建設クエストに料理を届ける（手元から消える。決定 3-1） */
+  | { op: string; type: "deliver"; plot: string; slug: string; n: number }
   | { op: string; type: "skip"; job: "errand" | string; source: "jewel" | "ad"; ticket?: string }
   | { op: string; type: "ad.ticket" }
   | { op: string; type: "wear"; wear: Wear };
@@ -815,6 +842,6 @@ export type ActResult =
   | {
       ok: true;
       me: Me;
-      got?: { cards?: MaterialId[]; coins?: number; dishes?: string[]; bought?: number; spent?: number; ticket?: string };
+      got?: { cards?: MaterialId[]; coins?: number; dishes?: string[]; bought?: number; spent?: number; ticket?: string; delivered?: number };
     }
   | { ok: false; why: Why; me?: Me };
