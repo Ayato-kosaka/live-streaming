@@ -108,6 +108,11 @@ export type PlotSite = {
   built: string;
   /** 建つと開く橋（`BridgeDef.id`） */
   bridge?: string;
+  /**
+   * 名前の札の足元（ワールド単位）。無ければ予定地の右下。右下が手前の家の屋根に掛かる予定地だけ持つ
+   * （後ろの札が手前の屋根の上に浮いて見えていた。第3周・デザインの中）
+   */
+  sign?: XY;
 };
 /** 空き地（これからの予定地の場所）。割り当てるまで描かず、遊び場にもしない。`before` は "lot-r01"〜"lot-r15"（届くまでは "lot-a"〜"lot-c"） */
 export type ReservedSite = {

@@ -4,9 +4,11 @@
  * 同じ1枚を使う（decisions2 1-2・レビュー第1周）。
  *
  * 名所の絵は「建った姿」だけを描いている（配信の画を参考にした1枚）。建つ前を別に描くと、同じ建物の絵が2枚になり、
- * 見分けの決め手（銅像・観覧車の形）がずれる。そこで、建った絵を**セピアの淡い影（濃さ 40%）**にし、
- * 足元のまん中に**小さな木の足場**（`plot/scaffold.webp`）を重ねる。形で「観覧車だ」「砦だ」と読め、
+ * 見分けの決め手（銅像・観覧車の形）がずれる。そこで、建った絵を**建物の色を3割だけ残した淡い姿（濃さ 62%）**にし、
+ * 足元のまん中に**木の足場**（`plot/scaffold.webp`。背の 55%・建物の幅の 55% まで。大きすぎると建物の見分けの決め手を隠す）を重ねる。形で「観覧車だ」「砦だ」と読め、
  * 7か所が同じ箱に見えない。前は青灰の塗りと点線の縁で、縮めると「絵の読み込みに失敗した」ように見えた。
+ * その次のセピアの影（濃さ 40%）はクリーム白で雪原と同じ色になり、足場も建物の幅の 1/5〜1/10 しかなく、
+ * 何が建つのか読めなかった（第3周・デザインの高）。
  * 名所ごとの工事の絵（依頼書の `*-plan`）が描けたら、その絵が `<id>:plan` を上書きする（この道具は `:plan` が
  * 足場の共有の絵のときだけ書き換える）。
  *
@@ -26,12 +28,17 @@ const sharp = createRequire(join(ROOT, "site") + "/")("sharp");
 const PUB = join(ROOT, "site", "public");
 const MANIFEST = join(PUB, "game", "art.json");
 
-/** 影の色（セピア）と濃さ */
-const SEPIA = (l) => [Math.min(255, l * 0.95 + 52), Math.min(255, l * 0.82 + 34), Math.min(255, l * 0.62 + 18)];
-const GHOST_A = 0.4;
+/** 建つ前の色: 建物の色を `GHOST_SAT` だけ残し、少し沈めて雪原（白）から浮かせる。濃さは `GHOST_A` */
+const GHOST_SAT = 0.3;
+const GHOST_DIM = 0.84;
+const GHOST = (r, g, b) => {
+  const l = 0.3 * r + 0.59 * g + 0.11 * b;
+  return [r, g, b].map((c) => Math.max(0, Math.min(255, Math.round((l + GHOST_SAT * (c - l)) * GHOST_DIM + 8))));
+};
+const GHOST_A = 0.62;
 /** 足場の背（建った絵の背に対する割合）と、横幅の上限（建った絵の横幅に対する割合） */
-const SCAFFOLD_H = 0.5;
-const SCAFFOLD_W = 0.42;
+const SCAFFOLD_H = 0.55;
+const SCAFFOLD_W = 0.55;
 const SCAFFOLD = join(PUB, "game", "plot", "scaffold.webp");
 /** 島の上の名所の倍率（`art.ts` の K_PLOT）。目録に `k` の無い絵はこの倍率で描かれる */
 const K_PLOT = 0.17;
@@ -57,7 +64,7 @@ for (const id of ids) {
     const o = i * 4;
     const a = data[o + 3];
     if (!a) continue;
-    const [r, g, b] = SEPIA(0.3 * data[o] + 0.59 * data[o + 1] + 0.11 * data[o + 2]);
+    const [r, g, b] = GHOST(data[o], data[o + 1], data[o + 2]);
     out[o] = r;
     out[o + 1] = g;
     out[o + 2] = b;

@@ -53,6 +53,9 @@ import {
   harvestYield,
   isBuilt,
   isItemKey,
+  plotOrder,
+  questBase,
+  PLACED_KEY,
   isOpen,
   jewelsToFinish,
   marketFee,
@@ -77,6 +80,9 @@ import {
 
 const SEED = 20261208;
 const MIN = 60_000;
+const DAY = 86_400_000;
+/** 見本で建っている名所（オーナーが名指しした銅像の橋と大きなクリスマスマーケット、注記どおりの白い大階段） */
+const MOCK_BUILT = ["white-stairs", "statue-bridge", "xmas-market-big"];
 
 type Other = { id: string; key: ItemKey; price: number; step: number; left: number; createdAt: number };
 
@@ -92,6 +98,8 @@ type World = {
   islandErrands: Record<string, number>;
   /** 予定地 → 料理 → 届けた皿数（建設クエストの料理の条件。自分以外の人のぶんを少し入れてある） */
   delivered: Record<string, Record<string, number>>;
+  /** 予定地 → 置かれたときの数（見本は建った3軒と工事中の3軒だけ。ほかは建つ前） */
+  base: Record<string, Record<string, number>>;
   opened: Record<string, number>;
   /** 島ぜんぶの収穫した回数（作物ごと。畑の区画の条件。自分以外の人のぶんを少し入れてある） */
   harvests: Record<string, number>;
@@ -116,21 +124,34 @@ const wait = () => new Promise((ok) => setTimeout(ok, 140));
 function world(): World {
   if (W) return W;
   const t = Date.now();
-  /* 島には自分のほかにも遊んでいる人がいる、という見本。白い大階段は料理が届け終わって建ち、
-     かまどが3口開いている。ほかの予定地は足場のまま（いくつかは少し届いている） */
+  /* 島には自分のほかにも遊んでいる人がいる、という見本。かまどが3口開いている。
+     名所は、オーナーが最初に見る画面で3つの姿が並ぶようにする（第3周・配信の高「見本で1軒も建たない」）:
+     建った（白い大階段・銅像の橋・大きなクリスマスマーケット）・工事中（置く順の次の3軒。半分ほど届いている）・
+     建つ前（残り。島には出ず、建物図鑑で「まだ」の影絵） */
   const cooks: Record<string, number> = {
     "hottarakashi-bread": 3,
     "assassins-pasta": 25,
     "choco-cheesecake": 16,
     "tavce-gravce": 4,
   };
-  const islandErrands: Record<string, number> = { s: 8, m: 5, l: 1 };
-  /* 見本は置かれた時と人数を持たない（係数は下の端）。白い大階段だけ、条件の料理を届け終わっている */
+  /* 大の4回まで終えている（大きなクリスマスマーケットの条件が大を持つ）。長いおつかいは短い条件へ回る */
+  const islandErrands: Record<string, number> = { s: 12, m: 7, l: 4 };
   const delivered: Record<string, Record<string, number>> = {};
+  const building = plotOrder()
+    .filter((p) => !MOCK_BUILT.includes(p.id))
+    .slice(0, 3)
+    .map((p) => p.id);
   for (const p of PLOTS) {
     delivered[p.id] = {};
-    for (const n of p.needs) if (n.kind === "dish") delivered[p.id][n.slug] = p.id === "white-stairs" ? n.count : Math.floor(n.count / 2);
+    const share = MOCK_BUILT.includes(p.id) ? 1 : building.includes(p.id) ? 0.5 : 0;
+    for (const n of p.needs) if (n.kind === "dish") delivered[p.id][n.slug] = Math.floor(n.count * share);
   }
+  /* 置かれたときの数は全部 0（島の累計で数える。人数の係数は下の端）。置いた時刻は、建ったものほど前 */
+  const base: Record<string, Record<string, number>> = {};
+  [...MOCK_BUILT, ...building].forEach((id, i, all) => {
+    const p = PLOTS.find((q) => q.id === id);
+    if (p) base[id] = { ...questBase(p, { errands: {} }), [PLACED_KEY]: t - (all.length - i) * DAY };
+  });
   const others: Other[] = [];
   let n = 1;
   const seed = (key: ItemKey, step: number, left: number, ago: number) =>
@@ -154,6 +175,7 @@ function world(): World {
     cooks,
     islandErrands,
     delivered,
+    base,
     opened: {},
     /* 畑は3枚開いている（ほかの人も育てている、という見本） */
     harvests: { flour: 24, tomato: 10, onion: 8 },
@@ -167,12 +189,18 @@ function world(): World {
   return W;
 }
 
-/* 見本は置かれた時を持たない（`base` を渡さず、島の累計で数える）。口は置かれてからの数で数える（G-35） */
+/* 見本の控え（`base`）は数を 0 で持つので、島の累計で数える。口は置かれてからの数で数える（G-35） */
 function noteOpen(w: World) {
   for (const u of STOVES) if (!(u.id in w.opened) && isOpen(u, w.cooks)) w.opened[u.id] = now();
   for (const u of FIELDS) if (!(u.id in w.opened) && isOpen(u, w.harvests)) w.opened[u.id] = now();
   for (const p of PLOTS) {
-    if (!(p.id in w.opened) && isBuilt(p, { errands: w.islandErrands, delivered: w.delivered })) w.opened[p.id] = now();
+    if (!(p.id in w.opened) && isBuilt(p, { errands: w.islandErrands, delivered: w.delivered, base: w.base })) w.opened[p.id] = now();
+  }
+  /* 建ったら、置く順の次を工事中にする（口の nextPlot と同じく、建設中は3軒まで。見本は日を待たない） */
+  const building = PLOTS.filter((p) => w.base[p.id] && !(p.id in w.opened)).length;
+  if (building < 3) {
+    const nx = plotOrder().find((p) => !w.base[p.id]);
+    if (nx) w.base[nx.id] = { ...questBase(nx, { errands: w.islandErrands, delivered: w.delivered }), [PLACED_KEY]: now() };
   }
 }
 
@@ -356,7 +384,7 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       if (!(Number.isInteger(a.n) && a.n >= 1)) return no("bad-request", me);
       if (plot.id in w.opened) return no("gone", me);
       if ((me.bag[dishKey(a.slug)] ?? 0) < a.n) return no("no-material", me);
-      const room = deliverRoom(plot, a.slug, { errands: w.islandErrands, delivered: w.delivered });
+      const room = deliverRoom(plot, a.slug, { errands: w.islandErrands, delivered: w.delivered, base: w.base });
       if (room <= 0) return no("gone", me);
       const n = Math.min(a.n, room);
       give(me, dishKey(a.slug), -n);
@@ -563,6 +591,7 @@ export function mockApi(flag: string): MockApi {
         errands: clone(w.islandErrands),
         harvests: clone(w.harvests),
         delivered: clone(w.delivered),
+        base: clone(w.base),
         open: clone(w.opened),
         at: now(),
       };
