@@ -1,0 +1,439 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "p1",
+ "style": "style_nec.json",
+ "sources": {
+  "f_fbf08c9341": {
+   "footage": "fbf08c9341"
+  },
+  "c02": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/nec/ingest/NecEObN9ZA0/clips/02_1-06-00_1-13-40.mp4",
+   "watermark": "prism_live",
+   "t0": 3960.0
+  },
+  "c2_01": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/nec/art/01_shop_front.mp4",
+   "watermark": "prism_live",
+   "t0": 0.0
+  },
+  "f_fe9bce8f5b": {
+   "footage": "fe9bce8f5b"
+  },
+  "c01": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/nec/ingest/NecEObN9ZA0/clips/01_0-56-20_1-00-00.mp4",
+   "watermark": "prism_live",
+   "t0": 3380.0
+  },
+  "c03": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/nec/ingest/NecEObN9ZA0/clips/03_1-15-40_1-16-40.mp4",
+   "watermark": "prism_live",
+   "t0": 4540.0
+  },
+  "c2_02": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/nec/art/02_plate_photo.mp4",
+   "watermark": "prism_live",
+   "t0": 60.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "f_fbf08c9341",
+   "in": 0,
+   "out": 72,
+   "row": 0,
+   "note": "題の前半「ルーマニア料理を頼んだら」。あやとの高画質の動画（F-079・F-094）",
+   "shows": "白い皿のサルマーレとママリガ、サワークリーム（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c02",
+   "in": 10005,
+   "out": 10063,
+   "row": 0,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.15,
+    "x": 0.6,
+    "y": 0.3
+   },
+   "note": "題の後半「1,999人に減ってた」の数の画（F-073）。本編では使わない（F-112）",
+   "shows": "登録者 1,999 と出たスマホの YouTube Studio の画面"
+  },
+  {
+   "src": "c2_01",
+   "in": 15,
+   "out": 47,
+   "row": 1,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.4
+   },
+   "note": "写っている物: ルーマニア料理店の入口と看板の前に立つ本人（あやとが撮った写真）",
+   "shows": "ルーマニア料理店の入口と看板の前に立つ本人（あやとが撮った写真）",
+   "kind": "card"
+  },
+  {
+   "src": "f_fe9bce8f5b",
+   "in": 0,
+   "out": 47,
+   "row": 1,
+   "note": "写っている物: 小さなルーマニア料理店の入口と看板（あやとが撮った動画）",
+   "shows": "小さなルーマニア料理店の入口と看板（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c01",
+   "in": 4320,
+   "out": 4348,
+   "row": 2,
+   "note": "写っている物: メニューの料理を指でさして選ぶ手",
+   "shows": "メニューの料理を指でさして選ぶ手"
+  },
+  {
+   "src": "c02",
+   "in": 4335,
+   "out": 4369,
+   "row": 2,
+   "note": "写っている物: 運ばれてきたサルマーレとママリガの皿",
+   "shows": "運ばれてきたサルマーレとママリガの皿"
+  },
+  {
+   "src": "c02",
+   "in": 4620,
+   "out": 4686,
+   "row": 3,
+   "note": "写っている物: 皿の黄色いママリガの寄り",
+   "shows": "皿の黄色いママリガの寄り"
+  },
+  {
+   "src": "c02",
+   "in": 5520,
+   "out": 5569,
+   "row": 4,
+   "note": "写っている物: サルマーレとママリガとサワークリームの皿",
+   "shows": "サルマーレとママリガとサワークリームの皿"
+  },
+  {
+   "src": "c02",
+   "in": 9720,
+   "out": 9793,
+   "row": 5,
+   "note": "写っている物: スープとパンとサルマーレの皿が並ぶ机",
+   "shows": "スープとパンとサルマーレの皿が並ぶ机"
+  },
+  {
+   "src": "c02",
+   "in": 10875,
+   "out": 11018,
+   "row": 6,
+   "note": "本人の声（1:12:03 チャンネル登録外しやがった）の場面。本人はこの秒は画の外で、すぐ後に席へ戻る",
+   "shows": "店内の席と机（本人が席に戻る直前）"
+  },
+  {
+   "src": "c02",
+   "in": 11520,
+   "out": 11572,
+   "row": 7,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.25,
+    "x": 0.55,
+    "y": 0.5
+   },
+   "note": "写っている物: 席に座ってサルマーレを食べ始める本人",
+   "shows": "席に座ってサルマーレを食べ始める本人"
+  },
+  {
+   "src": "c02",
+   "in": 13170,
+   "out": 13240,
+   "row": 8,
+   "note": "写っている物: 割ったサルマーレの中の挽き肉とお米",
+   "shows": "割ったサルマーレの中の挽き肉とお米"
+  },
+  {
+   "src": "c03",
+   "in": 1080,
+   "out": 1150,
+   "row": 9,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.3,
+    "x": 0.5,
+    "y": 0.45
+   },
+   "note": "写っている物: 店の席でサルマーレを食べる本人",
+   "shows": "店の席でサルマーレを食べる本人"
+  },
+  {
+   "src": "c2_02",
+   "in": 15,
+   "out": 123,
+   "row": 10,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.12,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: 白い皿のサルマーレとママリガとサワークリーム（あやとが撮った写真）",
+   "shows": "白い皿のサルマーレとママリガとサワークリーム（あやとが撮った写真）",
+   "kind": "card"
+  }
+ ],
+ "title": {
+  "text": "登録者2,000人記念に\n🇷🇴ルーマニア料理を頼んだら、\n1,999人に減ってた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "lines": [
+   {
+    "text": "登録者2,000人記念にルーマニア料理を頼んだら、1,999人に減ってた！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/nec/voice/nec-p1-v1/p1/01.wav",
+    "tts_text": "[excited]登録者二千人記念にルーマニア料理を頼んだら、千九百九十九人に減ってた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "ルーマニアに住む友達と、安い店に入った！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/nec/voice/nec-p1-v1/p1/02.wav",
+    "tts_text": "[excited]ルーマニアに住む友達と、安い店に入った！",
+    "at": 130
+   },
+   {
+    "text": "頼んだのは、ロールキャベツのサルマーレ！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/nec/voice/nec-p1-v1/p1/03.wav",
+    "tts_text": "[happy]頼んだのは、ロールキャベツのサルマーレ！",
+    "at": 209
+   },
+   {
+    "text": "トウモロコシのご飯、ママリガも付いてきた！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/nec/voice/nec-p1-v1/p1/04.wav",
+    "tts_text": "[happy]トウモロコシのご飯、ママリガも付いてきた！",
+    "at": 271
+   },
+   {
+    "text": "これで、だいたい1,000円！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/nec/voice/nec-p1-v1/p1/05.wav",
+    "tts_text": "[surprised]これで、だいたい千円！",
+    "at": 337
+   },
+   {
+    "text": "2,000人に届いた記念に、いただこうとしたら……",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/nec/voice/nec-p1-v1/p1/06.wav",
+    "tts_text": "[curious]二千人に届いた記念に、いただこうとしたら……",
+    "at": 386
+   },
+   {
+    "text": "誰かが1人、チャンネル登録外しやがった！",
+    "orig_voice": true,
+    "file": "/dev/shm/w-nec/shorts/videos/NecEObN9ZA0/p1/edit_p1.narr/orig_p1_06.wav",
+    "at": 459
+   },
+   {
+    "text": "気を取り直して、いただきます！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/nec/voice/nec-p1-v1/p1/08.wav",
+    "tts_text": "[happy]気を取り直して、いただきます！",
+    "at": 602
+   },
+   {
+    "text": "割ってみたら、中は挽き肉とお米！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/nec/voice/nec-p1-v1/p1/09.wav",
+    "tts_text": "[surprised]割ってみたら、中はひき肉とお米！",
+    "at": 654
+   },
+   {
+    "text": "日本のロールキャベツより、ワイルドな味！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/nec/voice/nec-p1-v1/p1/10.wav",
+    "tts_text": "[delighted]日本のロールキャベツより、ワイルドな味！",
+    "at": 724
+   },
+   {
+    "text": "みんなは、1人減っても2,000人記念ってあり？なし？",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/nec/voice/nec-p1-v1/p1/11.wav",
+    "tts_text": "[curious]みんなは、ひとり減っても二千人記念ってあり？なし？",
+    "at": 794
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/dev/shm/w-nec/shorts/videos/NecEObN9ZA0/p1/spec.json",
+  "fps": 30,
+  "frames": 902,
+  "seconds": 30.067,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 130,
+    "voice_frames": 122,
+    "cuts": [
+     "fbf08c9341 0.00+2.40s",
+     "1:11:33.5+1.93s"
+    ],
+    "line": "登録者2,000人記念にルーマニア料理を頼んだら、1,999人に減ってた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 130,
+    "frames": 79,
+    "voice_frames": 71,
+    "cuts": [
+     "necArtP1v01 0:00:00.5+1.07s",
+     "fe9bce8f5b 0.00+1.57s"
+    ],
+    "line": "ルーマニアに住む友達と、安い店に入った！",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 209,
+    "frames": 62,
+    "voice_frames": 54,
+    "cuts": [
+     "0:58:44.0+0.93s",
+     "1:08:24.5+1.13s"
+    ],
+    "line": "頼んだのは、ロールキャベツのサルマーレ！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 271,
+    "frames": 66,
+    "voice_frames": 58,
+    "cuts": [
+     "1:08:34.0+2.20s"
+    ],
+    "line": "トウモロコシのご飯、ママリガも付いてきた！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 337,
+    "frames": 49,
+    "voice_frames": 41,
+    "cuts": [
+     "1:09:04.0+1.63s"
+    ],
+    "line": "これで、だいたい1,000円！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 386,
+    "frames": 73,
+    "voice_frames": 65,
+    "cuts": [
+     "1:11:24.0+2.43s"
+    ],
+    "line": "2,000人に届いた記念に、いただこうとしたら……",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 459,
+    "frames": 143,
+    "voice_frames": 135,
+    "cuts": [
+     "1:12:02.5+4.77s"
+    ],
+    "line": "誰かが1人、チャンネル登録外しやがった！",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 7,
+    "from": 602,
+    "frames": 52,
+    "voice_frames": 44,
+    "cuts": [
+     "1:12:24.0+1.73s"
+    ],
+    "line": "気を取り直して、いただきます！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 654,
+    "frames": 70,
+    "voice_frames": 62,
+    "cuts": [
+     "1:13:19.0+2.33s"
+    ],
+    "line": "割ってみたら、中は挽き肉とお米！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 724,
+    "frames": 70,
+    "voice_frames": 62,
+    "cuts": [
+     "1:16:16.0+2.33s"
+    ],
+    "line": "日本のロールキャベツより、ワイルドな味！",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 794,
+    "frames": 108,
+    "voice_frames": 85,
+    "cuts": [
+     "necArtP1v01 0:01:00.5+3.60s"
+    ],
+    "line": "みんなは、1人減っても2,000人記念ってあり？なし？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 189,
+   "raw_voice_s": 30.97,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 22.13,
+   "cps_voiced": 8.54,
+   "video_s": 30.07,
+   "cps_video": 6.29
+  }
+ },
+ "bgm": {
+  "path": "/tmp/claude-0/s/130715366494/scratchpad/nec/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ },
+ "stickers": [
+  {
+   "image": "/tmp/claude-0/s/130715366494/scratchpad/nec/stk/num_2000_1999.png",
+   "x": 540,
+   "y": 1250,
+   "w": 900,
+   "rotate": 0,
+   "border": 0,
+   "drift": false,
+   "from": 72,
+   "to": 130,
+   "note": "題の後半「1,999人に減ってた」の数の札（F-073）。こちらが作った字だけの札"
+  },
+  {
+   "image": "/tmp/claude-0/s/130715366494/scratchpad/nec/stk/phone_1999.png",
+   "x": 540,
+   "y": 900,
+   "w": 860,
+   "rotate": -3,
+   "from": 462,
+   "to": 602,
+   "note": "本人の声の行は画を同じ秒から取るので、席の画の上に 1:11:34 のスマホの登録者数（1,999）の切り抜きを重ねる（F-014・F-104）"
+  }
+ ]
+}

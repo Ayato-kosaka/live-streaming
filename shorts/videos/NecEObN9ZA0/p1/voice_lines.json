@@ -1,0 +1,92 @@
+[
+ {
+  "key": "p1/01",
+  "plan": "p1",
+  "n": 1,
+  "caption": "登録者2,000人記念にルーマニア料理を頼んだら、1,999人に減ってた！",
+  "emotion": "excited",
+  "tts_text": "[excited]登録者二千人記念にルーマニア料理を頼んだら、千九百九十九人に減ってた！",
+  "bytes": 114
+ },
+ {
+  "key": "p1/02",
+  "plan": "p1",
+  "n": 2,
+  "caption": "ルーマニアに住む友達と、安い店に入った！",
+  "emotion": "excited",
+  "tts_text": "[excited]ルーマニアに住む友達と、安い店に入った！",
+  "bytes": 69
+ },
+ {
+  "key": "p1/03",
+  "plan": "p1",
+  "n": 3,
+  "caption": "頼んだのは、ロールキャベツのサルマーレ！",
+  "emotion": "happy",
+  "tts_text": "[happy]頼んだのは、ロールキャベツのサルマーレ！",
+  "bytes": 67
+ },
+ {
+  "key": "p1/04",
+  "plan": "p1",
+  "n": 4,
+  "caption": "トウモロコシのご飯、ママリガも付いてきた！",
+  "emotion": "happy",
+  "tts_text": "[happy]トウモロコシのご飯、ママリガも付いてきた！",
+  "bytes": 70
+ },
+ {
+  "key": "p1/05",
+  "plan": "p1",
+  "n": 5,
+  "caption": "これで、だいたい1,000円！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]これで、だいたい千円！",
+  "bytes": 44
+ },
+ {
+  "key": "p1/06",
+  "plan": "p1",
+  "n": 6,
+  "caption": "2,000人に届いた記念に、いただこうとしたら……",
+  "emotion": "curious",
+  "tts_text": "[curious]二千人に届いた記念に、いただこうとしたら……",
+  "bytes": 75
+ },
+ {
+  "key": "p1/08",
+  "plan": "p1",
+  "n": 8,
+  "caption": "気を取り直して、いただきます！",
+  "emotion": "happy",
+  "tts_text": "[happy]気を取り直して、いただきます！",
+  "bytes": 52
+ },
+ {
+  "key": "p1/09",
+  "plan": "p1",
+  "n": 9,
+  "caption": "割ってみたら、中は挽き肉とお米！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]割ってみたら、中はひき肉とお米！",
+  "bytes": 59
+ },
+ {
+  "key": "p1/10",
+  "plan": "p1",
+  "n": 10,
+  "caption": "日本のロールキャベツより、ワイルドな味！",
+  "emotion": "delighted",
+  "tts_text": "[delighted]日本のロールキャベツより、ワイルドな味！",
+  "bytes": 71
+ },
+ {
+  "key": "p1/11",
+  "plan": "p1",
+  "n": 11,
+  "caption": "みんなは、1人減っても2,000人記念ってあり？なし？",
+  "emotion": "curious",
+  "tts_text": "[curious]みんなは、ひとり減っても二千人記念ってあり？なし？",
+  "bytes": 84
+ }
+]
