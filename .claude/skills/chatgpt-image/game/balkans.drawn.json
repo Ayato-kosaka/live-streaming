@@ -3492,6 +3492,266 @@
    "scale": 0.693
   }
  },
+ "tree-birch-snow": {
+  "job": "tree-birch-snow",
+  "v": 1,
+  "prompt_sha": "821f808b01",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18c59b-9eac-83ec-ad29-3f5de9da17cd",
+  "drawn": "2026-12-09",
+  "step": 6,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png"
+  ],
+  "file": "/game/prop/tree-birch-snow.webp",
+  "w": 536,
+  "h": 837,
+  "anchor": [
+   0.457,
+   0.975
+  ],
+  "cutout": false,
+  "specks_dropped": 115,
+  "obj_h_raw": 1265,
+  "need_h": 800.0,
+  "scale": 0.6324,
+  "bytes": 56440,
+  "shadow": {
+   "px": 15659,
+   "q95_before": 105,
+   "scale": 1.095
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1265px / 要 800px"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 5302px（物の 2.26%。湯気・煙なら目で見る）・白い縁 4/18260（0.02%）・穴 2（577px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 -0.004・暗5% 0.70・彩度 0.19・影 142.4・影の重心 +64px（右が +）・色 #8B7E85・黄土の上で 中央値 19.9 段・90%点 44.7 段暗く（線 10・25。15659px）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 36px（背の 2.8%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": false,
+    "value": "webp 55.1KB / 見込み 21.9KB ×1.5 = 32.9KB"
+   }
+  }
+ },
+ "tree-fir-lights": {
+  "job": "tree-fir-lights",
+  "v": 1,
+  "prompt_sha": "501fd345d0",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18c4dc-a3bc-83ee-aad2-d911c7b6519e",
+  "drawn": "2026-12-09",
+  "step": 6,
+  "thread": "s6-tree-fir-snow",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png"
+  ],
+  "file": "/game/prop/tree-fir-lights.webp",
+  "w": 561,
+  "h": 782,
+  "anchor": [
+   0.492,
+   0.958
+  ],
+  "cutout": false,
+  "specks_dropped": 4,
+  "obj_h_raw": 1159,
+  "need_h": 733.3,
+  "scale": 0.6327,
+  "bytes": 41236,
+  "shadow": {
+   "px": 39309,
+   "q95_before": 154,
+   "scale": 0.747
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1159px / 要 733px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 679px（物の 0.12%。湯気・煙なら目で見る）・白い縁 28/5194（0.54%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.004・暗5% 0.37・彩度 0.42・影 118.0・影の重心 +171px（右が +）・色 #4F5979・黄土の上で 中央値 39.7 段・90%点 48.8 段暗く（線 10・25。38399px）"
+   },
+   "A11": {
+    "ok": false,
+    "value": "足もとの雪の縁 85px（背の 7.3%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": false,
+    "value": "webp 40.3KB / 見込み 24.7KB ×1.5 = 37.0KB"
+   }
+  }
+ },
+ "tree-fir-snow": {
+  "job": "tree-fir-snow",
+  "v": 1,
+  "prompt_sha": "9a6bc01a73",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18c4dc-a3bc-83ee-aad2-d911c7b6519e",
+  "drawn": "2026-12-09",
+  "step": 6,
+  "thread": "s6-tree-fir-snow",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png"
+  ],
+  "file": "/game/prop/tree-fir-snow.webp",
+  "w": 566,
+  "h": 784,
+  "anchor": [
+   0.504,
+   0.957
+  ],
+  "cutout": false,
+  "specks_dropped": 7,
+  "obj_h_raw": 1154,
+  "need_h": 733.3,
+  "scale": 0.6355,
+  "bytes": 36494,
+  "shadow": {
+   "px": 38748,
+   "q95_before": 139,
+   "scale": 0.827
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1154px / 要 733px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 17px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/5196（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.016・暗5% 0.33・彩度 0.42・影 110.4・影の重心 +159px（右が +）・色 #4E5979・黄土の上で 中央値 28.0 段・90%点 46.5 段暗く（線 10・25。37486px）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 1px（背の 0.1%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 35.6KB / 見込み 24.7KB ×1.5 = 37.0KB"
+   }
+  }
+ },
+ "tree-linden-lights": {
+  "job": "tree-linden-lights",
+  "v": 1,
+  "prompt_sha": "c58e8d1cff",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18c6c9-2810-83ee-b0f8-01a3eb28ef20",
+  "drawn": "2026-12-09",
+  "step": 6,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png"
+  ],
+  "file": "/game/prop/tree-linden-lights.webp",
+  "w": 669,
+  "h": 848,
+  "anchor": [
+   0.493,
+   0.974
+  ],
+  "cutout": false,
+  "specks_dropped": 95,
+  "obj_h_raw": 1243,
+  "need_h": 800.0,
+  "scale": 0.6436,
+  "bytes": 106920,
+  "shadow": {
+   "px": 14365,
+   "q95_before": 168,
+   "scale": 0.685
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1243px / 要 800px"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 108273px（物の 19.92%。湯気・煙なら目で見る）・白い縁 21/22891（0.09%）・穴 5（434px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 -0.004・暗5% 0.55・彩度 0.59・影 313.5・影の重心 +19px（右が +）・色 #CCB6A4・黄土の上で 中央値 26.2 段・90%点 47.4 段暗く（線 10・25。13586px）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": false,
+    "value": "webp 104.4KB / 見込み 33.8KB ×1.5 = 50.7KB"
+   }
+  }
+ },
+ "tree-poplar-winter": {
+  "job": "tree-poplar-winter",
+  "v": 1,
+  "prompt_sha": "ec57516e07",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18c61a-bca0-83ee-8267-3e34d4b33958",
+  "drawn": "2026-12-09",
+  "step": 6,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png"
+  ],
+  "file": "/game/prop/tree-poplar-winter.webp",
+  "w": 292,
+  "h": 1045,
+  "anchor": [
+   0.476,
+   0.977
+  ],
+  "cutout": false,
+  "specks_dropped": 98,
+  "obj_h_raw": 1201,
+  "need_h": 1000.0,
+  "scale": 0.8326,
+  "bytes": 57438,
+  "shadow": {
+   "px": 6159,
+   "q95_before": 245,
+   "scale": 0.469
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1201px / 要 1000px"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 1727px（物の 1.66%。湯気・煙なら目で見る）・白い縁 0/13475（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": false,
+    "value": "縁差 0.063・暗5% 0.52・彩度 0.53・影 75.6・影の重心 +45px（右が +）・色 #796261・黄土の上で 中央値 40.7 段・90%点 51.5 段暗く（線 10・25。5637px）・外れ: 縁が暗い（輪郭線に見える）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": false,
+    "value": "webp 56.1KB / 見込み 20.2KB ×1.5 = 30.3KB"
+   }
+  }
+ },
  "walked-countries-han": {
   "job": "walked-countries-han",
   "v": 1,
@@ -3733,6 +3993,58 @@
    "A2": {
     "ok": true,
     "value": "いちばん重なる相手 goods-xmas-chalet・IoU 0.699（15品で）"
+   }
+  }
+ },
+ "xmas-tree-plaza": {
+  "job": "xmas-tree-plaza",
+  "v": 1,
+  "prompt_sha": "1a56231e55",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18af91-b3d0-83ee-8159-de74c9d38108",
+  "drawn": "2026-12-09",
+  "step": 6,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png"
+  ],
+  "file": "/game/prop/xmas-tree-plaza.webp",
+  "w": 799,
+  "h": 1381,
+  "anchor": [
+   0.461,
+   0.982
+  ],
+  "cutout": false,
+  "specks_dropped": 2,
+  "obj_h_raw": 1496,
+  "need_h": 1333.3,
+  "scale": 0.8913,
+  "bytes": 76626,
+  "shadow": {
+   "px": 13052,
+   "q95_before": 145,
+   "scale": 0.793
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1496px / 要 1333px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 8px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/7563（0.00%）・穴 3（1470px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.016・暗5% 0.31・彩度 0.48・影 25.1・影の重心 +214px（右が +）・色 #656D7F・黄土の上で 中央値 19.4 段・90%点 47.9 段暗く（線 10・25。12356px）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 52px（背の 3.5%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 74.8KB / 見込み 63.3KB ×1.5 = 94.9KB"
    }
   }
  }

@@ -1143,6 +1143,42 @@
    0.983
   ]
  },
+ "tree-birch-snow": {
+  "src": "/game/prop/tree-birch-snow.webp",
+  "w": 536,
+  "h": 837,
+  "anchor": [
+   0.457,
+   0.975
+  ]
+ },
+ "tree-fir-lights": {
+  "src": "/game/prop/tree-fir-lights.webp",
+  "w": 561,
+  "h": 782,
+  "anchor": [
+   0.492,
+   0.958
+  ]
+ },
+ "tree-fir-snow": {
+  "src": "/game/prop/tree-fir-snow.webp",
+  "w": 566,
+  "h": 784,
+  "anchor": [
+   0.504,
+   0.957
+  ]
+ },
+ "tree-linden-lights": {
+  "src": "/game/prop/tree-linden-lights.webp",
+  "w": 669,
+  "h": 848,
+  "anchor": [
+   0.493,
+   0.974
+  ]
+ },
  "tree-olive": {
   "src": "/game/prop/tree-olive.webp",
   "w": 522,
@@ -1168,6 +1204,15 @@
   "anchor": [
    0.413,
    0.971
+  ]
+ },
+ "tree-poplar-winter": {
+  "src": "/game/prop/tree-poplar-winter.webp",
+  "w": 292,
+  "h": 1045,
+  "anchor": [
+   0.476,
+   0.977
   ]
  },
  "veg": {
@@ -1233,6 +1278,15 @@
   "anchor": [
    0.498,
    0.971
+  ]
+ },
+ "xmas-tree-plaza": {
+  "src": "/game/prop/xmas-tree-plaza.webp",
+  "w": 799,
+  "h": 1381,
+  "anchor": [
+   0.461,
+   0.982
   ]
  }
 }
