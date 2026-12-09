@@ -368,6 +368,34 @@ def main() -> int:
     rcc = g.contact(spec, cat, root, w10)
     want(rcc == 0 and (w10 / "contact-all.png").is_file() and len((w10 / "contact-all.txt").read_text().splitlines()) == 4,
          "10d 全部の見比べは番号つきの1枚と番号の表")
+    # 11. 配信の写真を参照に渡す（{"file": …}。--refs からの相対）と、料理の焼き方（影を消して横 512px）。2026-12-09
+    photos = tmp / "photos" / "dish"
+    photos.mkdir(parents=True)
+    Image.new("RGB", (2000, 1500), (200, 120, 60)).save(photos / "card-1.jpg")
+    spec, cat, root = setup(tmp, items={"h0": {"refs": [{"key": "han"}, {"file": "dish/card-1.jpg"}]}})
+    cat["photoReference"] = "PHOTO: last {n_photo}, first {n_style}."
+    spec["_refs_dir"] = str(tmp / "photos")
+    spec["_drawn"] = str(tmp / "drawn11.json")
+    g.write_drawn(spec, {"han": {"job": "han"}})
+    (root / "site/public/game/house").mkdir(parents=True, exist_ok=True)
+    Image.new("RGBA", (40, 40), (1, 2, 3, 255)).save(root / "site/public/game/house/han.webp")
+    w11 = tmp / "work11"
+    s11 = next(s for s in g.slots(spec, cat, root, w11) if s["key"] == "h0")
+    ph = [f for f in s11["files"] if "/photo-" in f[1]]
+    want(len(ph) == 1 and ph[0][1].endswith(".png") and Image.open(ph[0][0]).size == (768, 576)
+         and "PHOTO: last 1, first 1." in s11["prompt"] and s11["prompt"].index("PHOTO:") > s11["prompt"].index(REF.strip()[:20]),
+         "11a 写真の参照は --refs からの相対で読み、768px に縮めて送り、頼み文の REFERENCE の後ろに写真の段（枚数つき）を足す")
+    for a in cat["assets"]:
+        if a["key"] == "h1":
+            a.update({"bakeAs": "dish", "file": "/game/dish/h1.webp"})
+    (w11 / "raw").mkdir(parents=True)
+    Image.fromarray(house(w=900, h=700), "RGBA").save(w11 / "raw" / "h1-0.png")
+    g.bake(spec, cat, root, w11, only=["h1"])
+    d11 = Image.open(root / "site/public/game/dish/h1.webp")
+    import numpy as np
+    al = np.asarray(d11)[..., 3]
+    want(d11.width == 512 and int(((al > 8) & (al < 250)).sum()) < 0.02 * int((al >= 250).sum()),
+         f"11b 料理は影を消して横 512px に焼く（{d11.size}）")
     print("通った" if not bad else f"落ちた {len(bad)}")
     return 1 if bad else 0
 

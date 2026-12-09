@@ -232,17 +232,13 @@
    "step": 8,
    "title": "名所の建った・建つ前（石の橋のほか6つ）",
    "keys": [
-    "hill-fortress-built",
     "hill-fortress-plan",
     "white-stairs-built",
     "white-stairs-plan",
-    "mineral-baths-built",
     "mineral-baths-plan",
-    "light-bookstore-built",
     "light-bookstore-plan",
     "ferris-wheel-built",
     "ferris-wheel-plan",
-    "column-theatre-built",
     "column-theatre-plan"
    ],
    "refs": "REF1 歩いた国・REF2 作った料理。建つ前は REF に同じ名所の建った絵を足す",
@@ -359,6 +355,32 @@
    ],
    "refs": "REF 作った料理の家＋配信の写真（card-*.jpg が第一）",
    "how": "1品1つの会話"
+  },
+  {
+   "step": 14,
+   "title": "残りの名所（stream_catalog 表3 の日付の順。配信の写真つき。2026-12-09）",
+   "keys": [
+    "river-galleon-built",
+    "queue-diner-built",
+    "city-arch-built",
+    "hill-fortress-built",
+    "canyon-boathouse-built",
+    "terrace-cafe-built",
+    "honey-fair-built",
+    "spice-market-built",
+    "mountain-cookie-stand-built",
+    "yogurt-shop-built",
+    "mineral-baths-built",
+    "column-theatre-built",
+    "oldtown-terrace-built",
+    "light-bookstore-built",
+    "space-capsule-built",
+    "sarmale-diner-built",
+    "cobble-street-built",
+    "drip-coffee-built"
+   ],
+   "refs": "REF1 歩いた国・REF2 作った料理＋配信の写真（品ごと）",
+   "how": "1品1つの会話。白い大階段はいまの絵を残す（写真と並べて分かる）。ドリップコーヒーの店は予備なので最後"
   }
  ],
  "assets": [
@@ -1829,8 +1851,8 @@
     "hill-fortress:built（いまの絵）"
    ],
    "estWebpBytes": 84512,
-   "note": "",
-   "drawStep": 8
+   "note": " 2026-12-09: 段14 へ（表3 の日付の順で、配信の写真を添えて描き直す。いまの絵は写真と並べて「あれ」と分からない）",
+   "drawStep": 14
   },
   {
    "key": "hill-fortress-plan",
@@ -2039,8 +2061,8 @@
     "mineral-baths:built（いまの絵）"
    ],
    "estWebpBytes": 69135,
-   "note": "",
-   "drawStep": 8
+   "note": " 2026-12-09: 段14 へ（表3 の日付の順で、配信の写真を添えて描き直す。いまの絵は写真と並べて「あれ」と分からない）",
+   "drawStep": 14
   },
   {
    "key": "mineral-baths-plan",
@@ -2144,8 +2166,8 @@
     "light-bookstore:built（いまの絵）"
    ],
    "estWebpBytes": 56583,
-   "note": "",
-   "drawStep": 8
+   "note": " 2026-12-09: 段14 へ（表3 の日付の順で、配信の写真を添えて描き直す。いまの絵は写真と並べて「あれ」と分からない）",
+   "drawStep": 14
   },
   {
    "key": "light-bookstore-plan",
@@ -2354,8 +2376,8 @@
     "column-theatre:built（いまの絵）"
    ],
    "estWebpBytes": 101655,
-   "note": "220×200 単位を 5 px/単位で焼くと 1100×1000 px になり、ChatGPT の 1536×1024 の 92% に入らない。描けた大きさで焼くと 4.7 px/単位。島で撮ってぼやけて見えたら、左右2枚に分けて描いて継ぐ",
-   "drawStep": 8
+   "note": "220×200 単位を 5 px/単位で焼くと 1100×1000 px になり、ChatGPT の 1536×1024 の 92% に入らない。描けた大きさで焼くと 4.7 px/単位。島で撮ってぼやけて見えたら、左右2枚に分けて描いて継ぐ 2026-12-09: 段14 へ（表3 の日付の順で、配信の写真を添えて描き直す。いまの絵は写真と並べて「あれ」と分からない）",
+   "drawStep": 14
   },
   {
    "key": "column-theatre-plan",
@@ -6201,6 +6223,734 @@
    "estWebpBytes": 40000,
    "note": "2026-12-09 に足した（decisions2 1-11）。参照は stream_catalog 表4 と refs/dish/CARDS.md",
    "drawStep": 13
+  },
+  {
+   "key": "river-galleon-built",
+   "manifestKeys": [
+    "river-galleon:built"
+   ],
+   "ja": "川に浮かぶ木の帆船（スコピエ）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 170,
+    "h": 150,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    850,
+    750
+   ],
+   "bakePx": "958×822",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/river-galleon-built.webp",
+   "usedBy": "plots[id=river-galleon]（統合で足す。stream_catalog 表3）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: An old wooden sailing ship moored on the river as a restaurant, about 2.6 characters tall and wider than tall, as in the attached photos, seen from the side so the whole hull shows: a chunky dark brown wooden hull with rows of small square windows, a tall stepped stern castle with little balconies and warm-lit windows, three masts with rope ladders and the sails furled (no open sails), a deck with a wooden railing lined with pots of red flowers, and a short wooden gangway at the front. Only a thin strip of calm water ripples right at the waterline, no banks. No flags, no text on the hull, no cannons.",
+   "seen": "2026-10-12 NY9pzYrA-5o 0:48:30",
+   "specificChecks": "配信の写真と並べて「あれ」と分かる／人・顔・字・看板・旗・宗教の形・武器が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 45000,
+   "note": "2026-12-09 に足した（stream_catalog 表3。1回の街歩きに1つ）",
+   "drawStep": 14
+  },
+  {
+   "key": "queue-diner-built",
+   "manifestKeys": [
+    "queue-diner:built"
+   ],
+   "ja": "行列の食堂（スコピエ。店の名前は描かない）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 150,
+    "h": 120,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    750,
+    600
+   ],
+   "bakePx": "858×672",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/queue-diner-built.webp",
+   "usedBy": "plots[id=queue-diner]（統合で足す。stream_catalog 表3）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small, low old-town grill diner, about 2.2 characters tall and wider than tall, as in the attached photos: a one-storey white-plastered building with a wide shop window and a striped canvas awning, and a big front counter window that shows the signature: a charcoal grill covered with small grilled sausages (cevapi) under a soft puff of smoke, and a row of round orange-red clay pots of baked beans. Beside the door a short queue line marked by little brass posts with a red rope, and two round bistro tables on the paving. No people, no text, no shop name; the sign board shows only a picture of a grilled sausage.",
+   "seen": "2026-10-14 UQdkUSro9Ck 0:56:00",
+   "specificChecks": "配信の写真と並べて「あれ」と分かる／人・顔・字・看板・旗・宗教の形・武器が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 45000,
+   "note": "2026-12-09 に足した（stream_catalog 表3。1回の街歩きに1つ）",
+   "drawStep": 14
+  },
+  {
+   "key": "city-arch-built",
+   "manifestKeys": [
+    "city-arch:built"
+   ],
+   "ja": "凱旋門（スコピエ。形を大きく崩す）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 140,
+    "h": 170,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    700,
+    850
+   ],
+   "bakePx": "808×922",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F4",
+   "view": "front",
+   "file": "/game/plot/city-arch-built.webp",
+   "usedBy": "plots[id=city-arch]（統合で足す。stream_catalog 表3）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A grand modern triumphal arch simplified into a toy, about 2.8 characters tall and a little narrower than tall, as in the attached photos: a white limestone block with one big round-topped arch through the middle that characters can walk through, plain square piers with small carved square panels, and a thick flat top band decorated only with soft abstract relief patterns (no figures, no faces, no letters); a short straight path of grey paving stones runs through the arch. No statues on top, no flags, no text. Snow along the top edge and the cornices.",
+   "seen": "2026-10-17 hk39U7ZEKCQ 1:21:00",
+   "specificChecks": "配信の写真と並べて「あれ」と分かる／人・顔・字・看板・旗・宗教の形・武器が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 45000,
+   "note": "2026-12-09 に足した（stream_catalog 表3。1回の街歩きに1つ）",
+   "drawStep": 14
+  },
+  {
+   "key": "canyon-boathouse-built",
+   "manifestKeys": [
+    "canyon-boathouse:built"
+   ],
+   "ja": "渓谷の船着き場（マトカ渓谷）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 180,
+    "h": 140,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    900,
+    700
+   ],
+   "bakePx": "1008×772",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/canyon-boathouse-built.webp",
+   "usedBy": "plots[id=canyon-boathouse]（統合で足す。stream_catalog 表3）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small boat landing in a green mountain gorge, about 2.3 characters tall and wider than tall, as in the attached photos, shown as a compact toy diorama: two tall pale grey limestone cliffs dotted with autumn orange and yellow trees rise at the back left and right; in front, a small pool of calm, mirror-like emerald green water with a wooden jetty along it, five small rowing boats and kayaks in red and yellow tied in a row along the jetty, and one tiny wooden ticket hut with a peaked roof (no text) at the end of the jetty. Snow only on the cliff tops and the hut roof.",
+   "seen": "2026-10-24 eHBAnQF56-E 2:33:30・2:36:00",
+   "specificChecks": "配信の写真と並べて「あれ」と分かる／人・顔・字・看板・旗・宗教の形・武器が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 45000,
+   "note": "2026-12-09 に足した（stream_catalog 表3。1回の街歩きに1つ）",
+   "drawStep": 14
+  },
+  {
+   "key": "terrace-cafe-built",
+   "manifestKeys": [
+    "terrace-cafe:built"
+   ],
+   "ja": "並木のテラスカフェ（スコピエ）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 160,
+    "h": 130,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    800,
+    650
+   ],
+   "bakePx": "908×722",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/terrace-cafe-built.webp",
+   "usedBy": "plots[id=terrace-cafe]（統合で足す。stream_catalog 表3）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A cosy corner cafe with a street terrace, about 2.2 characters tall and wider than tall, as in the attached photos: a two-storey cream stone cafe with big glass windows glowing amber, a long black retractable awning over the pavement with a string of warm round bulbs hanging along its edge, under it a row of small round white bistro tables with mint-green folding chairs, folded blankets on the chairs and steaming cups; pots of yellow chrysanthemums and a little potted fir; a small street tree with orange autumn leaves at one side; inside the window a shelf of cookie jars. No text, no people.",
+   "seen": "2026-10-27 _XzkJJIvpOE 0:41:30・0:44:00",
+   "specificChecks": "配信の写真と並べて「あれ」と分かる／人・顔・字・看板・旗・宗教の形・武器が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 45000,
+   "note": "2026-12-09 に足した（stream_catalog 表3。1回の街歩きに1つ）",
+   "drawStep": 14
+  },
+  {
+   "key": "honey-fair-built",
+   "manifestKeys": [
+    "honey-fair:built"
+   ],
+   "ja": "はちみつ祭りの屋台（スコピエ）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 160,
+    "h": 120,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    800,
+    600
+   ],
+   "bakePx": "908×672",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/honey-fair-built.webp",
+   "usedBy": "plots[id=honey-fair]（統合で足す。stream_catalog 表3）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small honey fair, about 2.0 characters tall and wider than tall: a row of three little wooden market stalls under honey-yellow canvas awnings, every counter stacked with round glass jars of golden honey with gingham cloth lids, honeycomb frames and small wooden beehive boxes painted in soft colours; from the middle stall hangs a round sign showing only a picture of a honey pot with a dipper (no letters). Snow caps on the awning edges. No text, no people.",
+   "seen": "2026-11-06 O2rMcC78ADg 1:10:00・1:12:30",
+   "specificChecks": "配信の写真と並べて「あれ」と分かる／人・顔・字・看板・旗・宗教の形・武器が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 45000,
+   "note": "2026-12-09 に足した（stream_catalog 表3。1回の街歩きに1つ）",
+   "drawStep": 14
+  },
+  {
+   "key": "spice-market-built",
+   "manifestKeys": [
+    "spice-market:built"
+   ],
+   "ja": "スパイスとオリーブの大市場（スコピエ。島の市場とは別）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 200,
+    "h": 140,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    1000,
+    700
+   ],
+   "bakePx": "1108×772",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/spice-market-built.webp",
+   "usedBy": "plots[id=spice-market]（統合で足す。stream_catalog 表3）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A big covered food market hall, about 2.3 characters tall and much wider than tall, as in the attached photo, shown as a compact toy diorama with its front open so the stalls show: a long, low, open-sided hall under a broad pale grey corrugated metal roof on slim posts; long tables heaped with pyramids of red paprika powder and orange spices in open sacks, bowls of colourful olives (green, black and purple), nuts and dried fruit, strings of dried red peppers, and one giant orange pumpkin at the front corner. No people, no text, no price tags with writing.",
+   "seen": "2026-11-07 XcZ21zrUY3g 0:43:30・0:46:30",
+   "specificChecks": "配信の写真と並べて「あれ」と分かる／人・顔・字・看板・旗・宗教の形・武器が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 45000,
+   "note": "2026-12-09 に足した（stream_catalog 表3。1回の街歩きに1つ）",
+   "drawStep": 14
+  },
+  {
+   "key": "mountain-cookie-stand-built",
+   "manifestKeys": [
+    "mountain-cookie-stand:built"
+   ],
+   "ja": "山の中腹のクッキー屋台（ヴォドノ山）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 120,
+    "h": 110,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    600,
+    550
+   ],
+   "bakePx": "708×622",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/mountain-cookie-stand-built.webp",
+   "usedBy": "plots[id=mountain-cookie-stand]（統合で足す。stream_catalog 表3）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A tiny snack stand on a mountain path, about 1.8 characters tall, as in the attached photos: a small wooden kiosk with a slanted roof and a front counter window, and beside it a rustic picnic table of thick dark planks with log railings; on the table a paper cup of coffee, a red pack of cookies and a bottle of yellow pear juice; two small autumn trees with orange leaves behind the kiosk. No text or logos on the packs and bottle, no people, no cross.",
+   "seen": "2026-11-08 qAXRe3qQyvo 1:10:00・1:21:30",
+   "specificChecks": "配信の写真と並べて「あれ」と分かる／人・顔・字・看板・旗・宗教の形・武器が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 45000,
+   "note": "2026-12-09 に足した（stream_catalog 表3。1回の街歩きに1つ）",
+   "drawStep": 14
+  },
+  {
+   "key": "yogurt-shop-built",
+   "manifestKeys": [
+    "yogurt-shop:built"
+   ],
+   "ja": "ヨーグルトの店（ソフィア）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 120,
+    "h": 120,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    600,
+    600
+   ],
+   "bakePx": "708×672",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/yogurt-shop-built.webp",
+   "usedBy": "plots[id=yogurt-shop]（統合で足す。stream_catalog 表3）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small dairy shop, about 2.0 characters tall, as in the attached photo: a narrow shop with a dark slate-grey front and a big glass shop window glowing warm inside, showing white shelves of milk bottles, a glass display counter and white jars; at the front a little stand of drinking-yogurt bottles in white and strawberry pink, and a small green park bench beside the shop. The sign board above the window is blank or shows only a picture of a milk bottle; no text on the shop front or the bottles, no people, no hands.",
+   "seen": "2026-11-13 jnKVIXn4qQs 1:28:00",
+   "specificChecks": "配信の写真と並べて「あれ」と分かる／人・顔・字・看板・旗・宗教の形・武器が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 45000,
+   "note": "2026-12-09 に足した（stream_catalog 表3。1回の街歩きに1つ）",
+   "drawStep": 14
+  },
+  {
+   "key": "oldtown-terrace-built",
+   "manifestKeys": [
+    "oldtown-terrace:built"
+   ],
+   "ja": "旧市街の冬のテラス食堂（ブカレスト）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 160,
+    "h": 130,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    800,
+    650
+   ],
+   "bakePx": "908×722",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/oldtown-terrace-built.webp",
+   "usedBy": "plots[id=oldtown-terrace]（統合で足す。stream_catalog 表3）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A restaurant terrace on a narrow cobbled old-town street, about 2.2 characters tall and wider than tall, as in the attached photos: an ornate old cream stone facade with a dark wooden ground floor and warm-lit windows, and in front a winter terrace enclosed by clear transparent panels like a little glass room, with rattan bistro chairs and wooden tables inside and strings of warm bulbs and fir garlands along its roof edge; rounded grey cobblestones under the terrace. A small sign shows only a picture of a round doughnut with cream and jam (papanasi), no letters. No people.",
+   "seen": "2026-11-23 43BT1vLo_ZA 0:25:00・0:31:00",
+   "specificChecks": "配信の写真と並べて「あれ」と分かる／人・顔・字・看板・旗・宗教の形・武器が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 45000,
+   "note": "2026-12-09 に足した（stream_catalog 表3。1回の街歩きに1つ）",
+   "drawStep": 14
+  },
+  {
+   "key": "space-capsule-built",
+   "manifestKeys": [
+    "space-capsule:built"
+   ],
+   "ja": "宇宙船のカプセルの博物館（ブカレスト。武器は描かない）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 130,
+    "h": 130,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    650,
+    650
+   ],
+   "bakePx": "758×722",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/space-capsule-built.webp",
+   "usedBy": "plots[id=space-capsule]（統合で足す。stream_catalog 表3）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A museum courtyard exhibit of a space capsule, about 2.1 characters tall: a round, bell-shaped silver-grey return capsule with a scorched bronze heat shield underneath, a small round window and a hatch, resting on a low white display plinth, with a big white-and-orange striped parachute spread softly behind it like a canopy, and a little railing of brass posts with red rope around it. Snow caps on the capsule top. No tanks, no guns, no cannons, no rockets with weapons, no flags, no text.",
+   "seen": "2026-12-01 MozFyJWAoBs 0:09:30",
+   "specificChecks": "配信の写真と並べて「あれ」と分かる／人・顔・字・看板・旗・宗教の形・武器が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 45000,
+   "note": "2026-12-09 に足した（stream_catalog 表3。1回の街歩きに1つ）",
+   "drawStep": 14
+  },
+  {
+   "key": "sarmale-diner-built",
+   "manifestKeys": [
+    "sarmale-diner:built"
+   ],
+   "ja": "2000人のお祝いの食堂（ブカレスト）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 130,
+    "h": 120,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    650,
+    600
+   ],
+   "bakePx": "758×672",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/sarmale-diner-built.webp",
+   "usedBy": "plots[id=sarmale-diner]（統合で足す。stream_catalog 表3）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small new Romanian home-cooking restaurant, about 2.0 characters tall, as in the attached photo: a low building with a white stone lower wall and a big front window glowing warm, inside visible tables with red-and-black checked tablecloths, red tinsel garlands, and a wall hung with a green-and-red folk-pattern woven rug; on a little table outside the door a clay pot of stuffed cabbage rolls (sarmale) next to a round yellow polenta. No flags, no text, no people.",
+   "seen": "2026-12-04 NecEObN9ZA0 0:56:30",
+   "specificChecks": "配信の写真と並べて「あれ」と分かる／人・顔・字・看板・旗・宗教の形・武器が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 45000,
+   "note": "2026-12-09 に足した（stream_catalog 表3。1回の街歩きに1つ）",
+   "drawStep": 14
+  },
+  {
+   "key": "cobble-street-built",
+   "manifestKeys": [
+    "cobble-street:built"
+   ],
+   "ja": "石畳の飲み屋通り（ベオグラード）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 180,
+    "h": 140,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    900,
+    700
+   ],
+   "bakePx": "1008×772",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/cobble-street-built.webp",
+   "usedBy": "plots[id=cobble-street]（統合で足す。stream_catalog 表3）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A short cobbled street of cafes, about 2.3 characters tall and wider than tall, shown as a compact toy diorama: a gently sloping lane of rounded grey cobblestones running toward the viewer between two short rows of small two-storey houses in soft pastel colours with cafe terraces, strings of warm bulbs and fir garlands across the lane, and a little crepe stand whose sign shows only a picture of a rolled pancake (no letters); at the side a funny bronze statue of a seated figure that looks as if it is melting, with drooping soft rounded shapes and no face. Snow caps on the roofs. No people, no text.",
+   "seen": "2026-12-07 L0B8yAUmF04 0:33:00・0:37:00",
+   "specificChecks": "配信の写真と並べて「あれ」と分かる／人・顔・字・看板・旗・宗教の形・武器が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 45000,
+   "note": "2026-12-09 に足した（stream_catalog 表3。1回の街歩きに1つ）",
+   "drawStep": 14
+  },
+  {
+   "key": "drip-coffee-built",
+   "manifestKeys": [
+    "drip-coffee:built"
+   ],
+   "ja": "ドリップコーヒーの店（ブカレスト。予備）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 100,
+    "h": 110,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    500,
+    550
+   ],
+   "bakePx": "608×622",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/drip-coffee-built.webp",
+   "usedBy": "plots[id=drip-coffee]（統合で足す。stream_catalog 表3）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A tiny specialty coffee shop, about 1.8 characters tall, as in the attached photos: a narrow matte black shop front with a tall glass door and window glowing warm; inside a light wooden counter with glass domes over slices of cake and a pour-over drip coffee stand with a glass server and a curl of steam; a small black bench by the door. No text, no logo, no people.",
+   "seen": "2026-11-24 vXYYLJy1Uyc 1:03:00",
+   "specificChecks": "配信の写真と並べて「あれ」と分かる／人・顔・字・看板・旗・宗教の形・武器が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 45000,
+   "note": "2026-12-09 に足した（stream_catalog 表3。1回の街歩きに1つ）",
+   "drawStep": 14
   }
  ],
  "keep": [

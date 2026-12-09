@@ -29,10 +29,10 @@
  "ajillo": {
   "src": "/game/dish/ajillo.webp",
   "w": 512,
-  "h": 406,
+  "h": 370,
   "anchor": [
-   0.5,
-   0.994
+   0.393,
+   0.976
   ]
  },
  "apps-workshop": {
@@ -47,10 +47,10 @@
  "assassins-pasta": {
   "src": "/game/dish/assassins-pasta.webp",
   "w": 512,
-  "h": 407,
+  "h": 339,
   "anchor": [
    0.501,
-   0.994
+   0.973
   ]
  },
  "bench": {
@@ -65,19 +65,19 @@
  "biryani": {
   "src": "/game/dish/biryani.webp",
   "w": 512,
-  "h": 406,
+  "h": 424,
   "anchor": [
-   0.5,
-   0.994
+   0.486,
+   0.976
   ]
  },
  "cheese-olive-focaccia": {
   "src": "/game/dish/cheese-olive-focaccia.webp",
   "w": 512,
-  "h": 407,
+  "h": 494,
   "anchor": [
-   0.5,
-   0.994
+   0.456,
+   0.978
   ]
  },
  "chicken": {
@@ -92,46 +92,46 @@
  "chicken-couscous": {
   "src": "/game/dish/chicken-couscous.webp",
   "w": 512,
-  "h": 407,
+  "h": 476,
   "anchor": [
-   0.5,
-   0.994
+   0.497,
+   0.977
   ]
  },
  "chicken-cream-stew": {
   "src": "/game/dish/chicken-cream-stew.webp",
   "w": 512,
-  "h": 407,
+  "h": 418,
   "anchor": [
-   0.5,
-   0.995
+   0.492,
+   0.976
   ]
  },
  "chicken-curry": {
   "src": "/game/dish/chicken-curry.webp",
   "w": 512,
-  "h": 407,
+  "h": 356,
   "anchor": [
-   0.5,
-   0.993
+   0.594,
+   0.975
   ]
  },
  "chicken-sukiyaki": {
   "src": "/game/dish/chicken-sukiyaki.webp",
   "w": 512,
-  "h": 407,
+  "h": 370,
   "anchor": [
-   0.5,
-   0.994
+   0.485,
+   0.976
   ]
  },
  "choco-cheesecake": {
   "src": "/game/dish/choco-cheesecake.webp",
   "w": 512,
-  "h": 409,
+  "h": 443,
   "anchor": [
-   0.5,
-   0.994
+   0.496,
+   0.975
   ]
  },
  "coin": {
@@ -239,11 +239,11 @@
  },
  "ferris-wheel:built": {
   "src": "/game/plot/ferris-wheel-built.webp",
-  "w": 859,
-  "h": 1024,
+  "w": 1188,
+  "h": 1078,
   "anchor": [
-   0.432,
-   0.967
+   0.48,
+   0.973
   ],
   "state": "built"
  },
@@ -326,10 +326,10 @@
  "hottarakashi-bread": {
   "src": "/game/dish/hottarakashi-bread.webp",
   "w": 512,
-  "h": 404,
+  "h": 495,
   "anchor": [
-   0.5,
-   0.995
+   0.485,
+   0.976
   ]
  },
  "jewel": {
@@ -503,10 +503,10 @@
  "olive-margherita": {
   "src": "/game/dish/olive-margherita.webp",
   "w": 512,
-  "h": 406,
+  "h": 440,
   "anchor": [
-   0.5,
-   0.994
+   0.494,
+   0.975
   ]
  },
  "paving-1": {
@@ -566,10 +566,10 @@
  "raisin-walnut-bread": {
   "src": "/game/dish/raisin-walnut-bread.webp",
   "w": 512,
-  "h": 405,
+  "h": 522,
   "anchor": [
-   0.5,
-   0.994
+   0.481,
+   0.975
   ]
  },
  "recipe-shop": {
@@ -625,6 +625,16 @@
    0.5,
    0.982
   ]
+ },
+ "statue-bridge:built": {
+  "src": "/game/plot/statue-bridge-built.webp",
+  "w": 1919,
+  "h": 650,
+  "anchor": [
+   0.499,
+   0.957
+  ],
+  "state": "built"
  },
  "stone-bridge:before": {
   "src": "/game/plot/stone-bridge-before.webp",
@@ -837,10 +847,10 @@
  "tavce-gravce": {
   "src": "/game/dish/tavce-gravce.webp",
   "w": 512,
-  "h": 408,
+  "h": 470,
   "anchor": [
-   0.5,
-   0.994
+   0.496,
+   0.977
   ]
  },
  "tomato": {
@@ -935,5 +945,25 @@
    0.982
   ],
   "state": "plan"
+ },
+ "xmas-market-big:built": {
+  "src": "/game/plot/xmas-market-big-built.webp",
+  "w": 1272,
+  "h": 907,
+  "anchor": [
+   0.363,
+   0.961
+  ],
+  "state": "built"
+ },
+ "xmas-market-theatre:built": {
+  "src": "/game/plot/xmas-market-theatre-built.webp",
+  "w": 968,
+  "h": 687,
+  "anchor": [
+   0.498,
+   0.971
+  ],
+  "state": "built"
  }
 }

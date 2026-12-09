@@ -179,6 +179,17 @@
     }
    ],
    "why": "料理: 作った料理の家＋品ごとの写真（items の refs）"
+  },
+  "14": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    }
+   ],
+   "why": "残りの名所: 島の絵2枚＋品ごとの写真（items の refs）"
   }
  },
  "items": {
@@ -200,7 +211,7 @@
    "why": "A3: v3 は歩いた国と ΔE2000 9.3（線 10。屋根だけ 8.2・壁だけ 10.2）。瓦が明るい橙（#C56938）で、石が暖かい灰に出た。v3 の画素を塗り替えて見積もると、瓦を濃い茶赤・石を冷たい灰・板を焦げ茶にして 13.7（tools/sim_mehana4.py）。輪郭は v3 のまま（A2 0.786）"
   },
   "wardrobe-house": {
-   "v": 1,
+   "v": 2,
    "refs": [
     {
      "key": "walked-countries-han"
@@ -212,7 +223,8 @@
      "key": "goods-xmas-chalet"
     }
    ],
-   "why": "着せ替えの家はクリスマスの小屋の仲間（decisions2 1-7）。あやとグッズの小屋を参照に足して同じ作りにそろえる（形と屋根の色は subject で分ける）"
+   "why": "着せ替えの家はクリスマスの小屋の仲間（decisions2 1-7）。あやとグッズの小屋を参照に足して同じ作りにそろえる（形と屋根の色は subject で分ける）。v2: A2 で v1 の影絵が歩いた国・伝説の企画と 0.855 重なった（線 0.80）。横長にし、姿見と服の掛けを壁の外へ出して輪郭を崩す",
+   "fix": "SHAPE, so that the outline differs from the square houses of the island when shrunk to a silhouette: the chalet is clearly wider than tall (width about 1.35 times its height including the roof) with a low wall and a big steep red roof; the tall oval standing mirror stands OUTSIDE the house, on the ground just left of the left wall, so it sticks out beyond the wall and makes the outline lopsided; a small clothes rail with two coats stands outside on the right of the right wall. Keep everything else of the subject."
   },
   "bridge-town-wood": {
    "box_bridges": [
@@ -495,6 +507,285 @@
     }
    ],
    "why": "オーナーの指摘 0-14: 観覧車を実物に寄せる（白い骨組み・白いゴンドラ・虹色の電球・足元の白い柵と小屋）"
+  },
+  "river-galleon-built": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "plot/river-galleon/card-1-OtHW6o.jpg"
+    },
+    {
+     "file": "plot/river-galleon/card-2-PWs1SO.jpg"
+    }
+   ],
+   "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）"
+  },
+  "queue-diner-built": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "plot/queue-diner/card-2-JCFVkT.jpg"
+    },
+    {
+     "file": "plot/queue-diner/card-1-o6dRZL.jpg"
+    }
+   ],
+   "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）"
+  },
+  "city-arch-built": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "plot/city-arch/card-1-2zTwv7.jpg"
+    },
+    {
+     "file": "plot/city-arch/card-2-h3teDm.jpg"
+    }
+   ],
+   "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）"
+  },
+  "canyon-boathouse-built": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "plot/canyon-boathouse/card-1-pzgMEm.jpg"
+    },
+    {
+     "file": "plot/canyon-boathouse/card-2-AYYZWl.jpg"
+    }
+   ],
+   "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）"
+  },
+  "terrace-cafe-built": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "plot/terrace-cafe/card-1-EPctIJ.jpg"
+    },
+    {
+     "file": "plot/terrace-cafe/card-2-DknDcv.jpg"
+    }
+   ],
+   "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）"
+  },
+  "honey-fair-built": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    }
+   ],
+   "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）"
+  },
+  "spice-market-built": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "plot/spice-market/card-1-JWj8V2.jpg"
+    }
+   ],
+   "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）"
+  },
+  "mountain-cookie-stand-built": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "plot/mountain-cookie-stand/card-2-qJQZaJ.jpg"
+    },
+    {
+     "file": "plot/mountain-cookie-stand/card-1-t0jzog.jpg"
+    }
+   ],
+   "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）"
+  },
+  "yogurt-shop-built": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "plot/yogurt-shop/card-1-qiBZyT.jpg"
+    }
+   ],
+   "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）"
+  },
+  "oldtown-terrace-built": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "plot/oldtown-terrace/card-1-1KCNYK.jpg"
+    },
+    {
+     "file": "plot/oldtown-terrace/card-2-3guXXK.jpg"
+    }
+   ],
+   "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）"
+  },
+  "space-capsule-built": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    }
+   ],
+   "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）"
+  },
+  "sarmale-diner-built": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "plot/sarmale-diner/1-NecEObN9ZA0-thumb.jpg"
+    }
+   ],
+   "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）"
+  },
+  "cobble-street-built": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    }
+   ],
+   "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）"
+  },
+  "drip-coffee-built": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "plot/drip-coffee/card-1-BM8tw8.jpg"
+    },
+    {
+     "file": "plot/drip-coffee/card-2-3nWjf3.jpg"
+    }
+   ],
+   "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）"
+  },
+  "hill-fortress-built": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "plot/hill-fortress/card-1-ZD5XZH.jpg"
+    },
+    {
+     "file": "plot/hill-fortress/card-2-5tmV6z.jpg"
+    }
+   ],
+   "why": "decisions2 1-11: いまの絵は写真と並べて「あれ」と分からない（形が別物・マンサード屋根）。配信の写真を添えて描き直す"
+  },
+  "mineral-baths-built": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "plot/mineral-baths/1-2EKBYEnv850-0_17_40.jpg"
+    },
+    {
+     "file": "plot/mineral-baths/2-2EKBYEnv850-0_21_00.jpg"
+    }
+   ],
+   "why": "decisions2 1-11: いまの絵は写真と並べて「あれ」と分からない（形が別物・マンサード屋根）。配信の写真を添えて描き直す"
+  },
+  "column-theatre-built": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "plot/column-theatre/1-aGOz5otlEs8-0_15_10.jpg"
+    },
+    {
+     "file": "plot/column-theatre/card-1-uxc5gR.jpg"
+    }
+   ],
+   "why": "decisions2 1-11: いまの絵は写真と並べて「あれ」と分からない（形が別物・マンサード屋根）。配信の写真を添えて描き直す"
+  },
+  "light-bookstore-built": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "plot/light-bookstore/card-1-LUWURZ.jpg"
+    },
+    {
+     "file": "plot/light-bookstore/card-2-N2oDwX.jpg"
+    }
+   ],
+   "why": "decisions2 1-11: いまの絵は写真と並べて「あれ」と分からない（形が別物・マンサード屋根）。配信の写真を添えて描き直す"
   }
  },
  "refs_note": "参照 {\"file\": …} は、配信の写真の置き場（game_art.py の --refs）からの相対の道。写真そのものは置かない（オーナーの写真・配信の静止画）"
