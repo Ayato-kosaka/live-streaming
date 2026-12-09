@@ -305,6 +305,7 @@ SOLO = [
     "travel/romania/bucharest/sukiyaki",
     "travel/romania/bucharest/starbucks",
     "travel/romania/bucharest/curry",
+    "travel/romania/bucharest/papanasi",
     "travel/serbia/belgrade",
     "travel/croatia/dubrovnik",
     "travel/croatia/split",

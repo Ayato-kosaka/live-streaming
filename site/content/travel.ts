@@ -343,6 +343,8 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "romania", city: "bucharest", slug: "starbucks", crumb: "スタバ" },
   /* ブカレストで友達に日本のカレーを作ってきた【2026年12月】（F-097。カレーのショートの行き先。制作 #1665。クスクスと同じ型）。街の面はもう公開 */
   { country: "romania", city: "bucharest", slug: "curry", crumb: "カレー" },
+  /* ブカレストで名物の揚げパンケーキ、パパナシを食べてきた【2026年12月】（F-097。パパナシのショートの行き先。制作 #1667。クスクスと同じ型）。街の面はもう公開 */
+  { country: "romania", city: "bucharest", slug: "papanasi", crumb: "パパナシ" },
   /* スコピエで野良猫に餌付けしてきた【2026年11月】（F-097。野良猫のショートの行き先。マトカ渓谷と同じ型）。街の面はもう公開 */
   { country: "north-macedonia", city: "skopje", slug: "stray-cats", crumb: "野良猫" },
   /* 北マケドニアのクッキーにハマった【2026年10月】（F-097。クッキーのショートの行き先。マトカ渓谷と同じ型）。街の面はもう公開 */
