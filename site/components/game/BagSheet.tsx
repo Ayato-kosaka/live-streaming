@@ -140,7 +140,7 @@ export function BookSheet({ p }: { p: Book }) {
             <>
               <Pic src={dishImg(r.slug)} size={80} dim={!have && !cooked} />
               <b className="g-name">{dishName(r.slug)}</b>
-              {cooked > 0 ? <Stars n={masteryStars(cooked)} /> : <span className="g-state">{have ? "まだ作っていない" : "まだ見つけていない"}</span>}
+              {cooked > 0 ? <Stars n={masteryStars(cooked)} /> : <span className="g-state">{have ? "まだ作っていない" : "レシピ屋でおぼえる"}</span>}
             </>
           );
           return (

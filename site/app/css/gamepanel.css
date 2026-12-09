@@ -276,7 +276,7 @@
 .gp-need-count { font-size: 13px; font-weight: 800; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .gp-need-count b { color: var(--ink); font-size: 15px; }
 .gp-need-main .g-bar { grid-column: 1; align-self: center; height: 7px; }
-.gp-need-sub { grid-column: 1 / -1; font-size: 13px; font-weight: 700; line-height: 1.45; color: var(--accent-ink); }
+.gp-need-sub { grid-column: 1 / -1; font-size: 13px; font-weight: 700; line-height: 1.45; color: var(--ink-2); }
 .gp-need-sub.is-have { color: var(--ink-2); }
 .gp-need .g-go { min-width: 0; }
 

@@ -58,7 +58,7 @@ export const MENU_HELP: readonly (readonly [string, string])[] = [
   [NAMES.bag, "持っている材料と料理"],
   [NAMES.book, "作った料理と★"],
   [NAMES.quest, "配信で見た建物と、建てるためのクエスト"],
-  ["コイン", "おつかいや市場で手に入り、レシピや買い物に使うお金"],
+  ["コイン", "市場の注文やおつかいで手に入り、レシピや買い物に使うお金"],
   ["ジュエル", "かまどや小鳥の待ち時間を、すぐ終わらせる石"],
 ];
 
@@ -152,6 +152,9 @@ export function leftWord(ms: number): string {
 
 /** コインの数 */
 export const coinWord = (n: number) => `${n.toLocaleString("ja-JP")}`;
+
+/** 品の数。助数詞は「こ」にそろえる（「10つ」は誤り。レビュー r2 words・bugs）。 */
+export const countWord = (n: number) => `${n.toLocaleString("ja-JP")}こ`;
 
 /** 「2026-10-12」を「2026年10月12日」に（建設クエストの思い出の日付） */
 export function dateWord(ymd: string): string {

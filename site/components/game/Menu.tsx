@@ -136,11 +136,13 @@ export function useMenuFresh(me: Me | null) {
  * メニューの「？」。施設のパネルと同じ部品（`Help.tsx`）を使い、タイルの働きを1行ずつ並べる（決定 1-1）。
  * 字は `words.ts` の `MENU_HELP`（copy.md の help の節が正）
  */
-function MenuHelp() {
+function MenuHelp({ jewel }: { jewel: boolean }) {
+  /* ジュエルが0のあいだは「？」の行からも外す（決定 6-10。持っていない物の説明を出さない） */
+  const rows = jewel ? MENU_HELP : MENU_HELP.filter(([k]) => k !== "ジュエル");
   return (
     <span className="gm-help">
       <Help name="メニュー">
-        {MENU_HELP.map(([k, v]) => (
+        {rows.map(([k, v]) => (
           <span key={k} className="gm-help-row">
             <b>{k}</b> {v}
           </span>
@@ -280,11 +282,11 @@ export default function Menu({
               {name && <b className="gm-name">{name}</b>}
               <span className="gm-purse">
                 <Coin n={me.coins} size={18} />
-                <Jewel n={me.jewels.n} size={16} />
+                {me.jewels.n > 0 && <Jewel n={me.jewels.n} size={16} />}
               </span>
             </div>
           )}
-          <MenuHelp />
+          <MenuHelp jewel={!!me && me.jewels.n > 0} />
           <button type="button" className="gm-close" aria-label={UI.close} onClick={() => close(true)}>
             <span>
               <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden>

@@ -16,7 +16,7 @@ import { useEffect, useState } from "react";
 import { GAME_RECIPES, MARKET, MATERIALS, dishKey, marketFee, materialKey, priceSteps, type ItemKey, type Listing } from "@/content/game";
 import { Panel } from "./Help";
 import { Coin, Go, Pic, type Play } from "./ui";
-import { HELP, NAMES, listingWord, itemOf } from "./words";
+import { HELP, NAMES, listingWord, itemOf, countWord } from "./words";
 import { STORE_LABEL } from "./keepers";
 
 type Tab = "buy" | "sell" | "back" | "mine";
@@ -221,7 +221,7 @@ function BuyOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
           .filter((l) => l <= MARKET.maxBuy)
           .map((l) => (
             <button key={l} className={qty === l ? "g-chip is-on" : "g-chip"} onClick={() => setQty(l)} aria-pressed={qty === l}>
-              {l}つ
+              {countWord(l)}
             </button>
           ))}
       </div>
@@ -231,14 +231,14 @@ function BuyOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
           onClick={async () => {
             const r = await p.trade({ type: "buy", key: k, qty, maxStep: cap });
             if (r.ok) {
-              p.say(`${it.name}を${r.got?.bought ?? n}つ買ったよ`);
+              p.say(`${it.name}を${countWord(r.got?.bought ?? n)}買ったよ`);
               p.loadBoard();
               back();
             }
           }}
         >
           <span className="g-go-stack">
-            <span>{n}つ買う</span>
+            <span>{countWord(n)}買う</span>
             <Coin n={cost} size={13} />
           </span>
         </Go>
@@ -303,7 +303,7 @@ function SellOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
       <div className="g-chips">
         {MARKET.lots.map((l) => (
           <button key={l} className={lot === l ? "g-chip is-on" : "g-chip"} onClick={() => setLot(l)} disabled={l > have} aria-pressed={lot === l}>
-            {l}つ
+            {countWord(l)}
           </button>
         ))}
       </div>
@@ -325,7 +325,7 @@ function SellOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
           onClick={async () => {
             const r = await p.trade({ type: "list", key: k, lot, step });
             if (r.ok) {
-              p.say(`${it.name}を${lot}つ売りに出したよ`);
+              p.say(`${it.name}を${countWord(lot)}売りに出したよ`);
               back();
             }
           }}
@@ -339,7 +339,7 @@ function SellOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
 
 /** 売りに出したもの1つのいま。「持ち物にもどりました」は戻ったあとだけ（戻るのを待っているあいだは、受け取れると言う） */
 function statusWord(l: Listing, now: number): string {
-  if (onSale(l, now)) return l.sold ? `${l.sold}つ売れた` : "売りに出しています";
+  if (onSale(l, now)) return l.sold ? `${countWord(l.sold)}売れた` : "売りに出しています";
   if (l.status === "cancelled") return "取り下げました";
   if (l.left > 0) return "売れ残りました。受け取れます";
   return l.sold === l.qty ? "売り切れ" : "持ち物にもどりました";
@@ -381,7 +381,7 @@ function Mine({ p, proceeds, claim, now }: { p: Play; proceeds: number; claim: b
                   {it.name} ×{l.qty}
                 </b>
                 <span className="g-sub">
-                  1つ <Coin n={l.price} size={12} />・{statusWord(l, now)}
+                  1こ <Coin n={l.price} size={12} />・{statusWord(l, now)}
                 </span>
               </div>
               {onSale(l, now) && (

@@ -474,6 +474,7 @@ export default function PlayLayer(props: PlayProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 時刻が進んだら tick で出し直す
     [me, look?.kind, canWear, hasWardrobe, seenFlags, now, tick, giveTo],
   );
+  const stepId = step?.id;
 
   const seen = useCallback((k: SeenKey) => {
     markSeen(k);
@@ -833,7 +834,8 @@ export default function PlayLayer(props: PlayProps) {
           return;
         }
         case "market":
-          return needMe("market");
+          /* 案内の最後（市場の注文）から来たときは、「注文」のタブで開く（レビュー r2 bugs・words） */
+          return needMe("market", stepId === "goal" ? "back" : undefined);
         case "store":
           /* 売店は、市場の板の「買い取り台」を開く */
           return needMe("market", "back");
@@ -851,7 +853,7 @@ export default function PlayLayer(props: PlayProps) {
           return;
       }
     },
-    [geo, leave, needMe, openSheet, builtOf, openWardrobe],
+    [geo, leave, needMe, openSheet, builtOf, openWardrobe, stepId],
   );
   /* 着いた先が住人（`folk:<icon>`）なら話す。描き手は住人の 40 単位手前で止まって、これを返す */
   arrive.current = (id) => (id.startsWith("folk:") ? openTalk(id.slice(5)) : doSpot(id));
