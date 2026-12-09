@@ -115,8 +115,15 @@ const SIGN_TEX = 2.5;
 const BRIDGE_RAIL = 16;
 /** 着せ替えの家の札（字の正本は copy.md。決まるまでの字。decisions2 1-7） */
 const WARDROBE_LABEL = "着せ替えの家";
-/** ほかの人の印の間（秒。`walkers.ts` の `WALK.writeMs`）。受けた位置へ、この長さで寄せる */
-const WALKER_GAP_SEC = 1.5;
+/**
+ * ほかの人の受けた位置へ寄せる長さ（秒）。新しい位置は**読む間**（`walkers.ts` の `WALK.pollMs` 2秒）ごとに届くので、
+ * 「前の位置が届いてから今度が届くまで」の実際の間で寄せる（書く間 1.5 秒で寄せると、着いてから次が届くまで
+ * 0.5 秒ずつ立ち止まり、歩きがぶつ切れに見える）。これは、ずっと止まっていた人の最初の一歩に使う間
+ */
+const WALKER_GAP_SEC = 2;
+/** 実際の間を使う幅（秒）。これより長く届かなかったら、止まっていた人とみなして上の間を使う */
+const WALKER_GAP_MIN = 1;
+const WALKER_GAP_MAX = 4;
 /** これより離れた印へは寄せずに移す（別の遊び場へ降りた・しばらく印が来なかった） */
 const WALKER_JUMP = 420;
 /** 寄せるいちばん遅い速さ（単位/秒）。わずかなずれで、いつまでも足を動かさない */
@@ -1181,8 +1188,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     walking: boolean;
     left: boolean;
     t: number;
-    /** 寄せる速さ（単位/秒）。印が来た時の距離 ÷ 印の間 */
+    /** 寄せる速さ（単位/秒）。位置が届いた時の距離 ÷ 届く間 */
     v: number;
+    /** 前に新しい位置が届いた時刻（秒。`performance.now`）。0 はまだ */
+    seen: number;
   };
   const walkers = new Map<string, WalkerV>();
   function makeWalker(w: WalkerIn): WalkerV {
@@ -1222,6 +1231,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       left: w.left,
       t: 0,
       v: 0,
+      seen: 0,
     };
     tag(box, `walker:${w.icon}`, "person", () => v.y);
     void need(charImg(w.icon, 128), (px) => p.h / px).then((t) => {
@@ -1255,9 +1265,19 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         v.box.position.set(v.x, v.y);
         v.box.zIndex = v.y;
       }
+      /* 読むたびに同じ位置も届く。位置が替わったときだけ、届いた間から速さを決め直す（同じ位置で決め直すと、着く前に遅くなる） */
+      if (w.x !== v.tx || w.y !== v.ty) {
+        const at = performance.now() / 1000;
+        const g = at - v.seen;
+        const gap = v.seen > 0 && g <= WALKER_GAP_MAX ? Math.max(WALKER_GAP_MIN, g) : WALKER_GAP_SEC;
+        const nv = Math.max(WALKER_MIN_SPEED, Math.min(WALK_SPEED * 1.25, d / gap));
+        /* 歩き続けているあいだは、前の速さと均す（届く位置の進みは 1.5 秒ぶん・3 秒ぶんと揺れるので、速い・遅いが交互に見える） */
+        const going = Math.hypot(v.tx - v.x, v.ty - v.y) > 1.5 && g <= WALKER_GAP_MAX;
+        v.v = going ? (v.v + nv) / 2 : nv;
+        v.seen = at;
+      }
       v.tx = w.x;
       v.ty = w.y;
-      v.v = Math.max(WALKER_MIN_SPEED, Math.min(WALK_SPEED * 1.25, d / WALKER_GAP_SEC));
       v.walking = w.walking;
       v.left = w.left;
       const h = w.held;
