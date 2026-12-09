@@ -15,6 +15,7 @@
  */
 
 import {
+  BUYBACK,
   ERRAND_TIERS,
   GAME_RECIPES,
   PLOTS,
@@ -25,6 +26,7 @@ import {
   WEAR_DEFAULT,
   WEAR_RANGE,
   adDay,
+  buybackPrice,
   cookMinutes,
   deliverRoom,
   dishKey,
@@ -34,6 +36,7 @@ import {
   isBuilt,
   isOpen,
   jewelsToFinish,
+  plotDueAt,
   materialKey,
   questBase,
   recipePrice,
@@ -98,6 +101,8 @@ export type Life = {
   deck: Deck;
   /** 広告で進めた回数（その日の分）。日付は `adDay` */
   ads: {day: string; used: number};
+  /** 買い取り台に売った皿数（その日の分）。日付は `adDay`（4-1） */
+  sold: {day: string; used: number};
   adTicket: AdTicket | null;
   jewelDebt: number;
   ops: OpRecord[];
@@ -119,6 +124,11 @@ export type IslandView = {
   base: Record<string, Record<string, number>>;
   /** 予定地 → 置かれたまとめの、直近 `QUEST.activeDays` 日に遊んだ人数（`base` と一緒に1度だけ） */
   people: Record<string, number>;
+  /**
+   * 島で最初に料理かおつかいを受け取ったと分かったまとめの時刻（無ければ null）。予定地は、見た日の順に
+   * ここから `QUEST.placeEveryDays` 日ごとに1つ置く（`plotDueAt`。4-4）。一度書いたら変えない
+   */
+  first?: number | null;
 };
 
 /** くらしの外から渡すもの */
@@ -223,6 +233,16 @@ export function parseAct(body: unknown): Act | null {
     }
     return {op, type: "deliver", plot, slug, n};
   }
+  case "sell": {
+    const slug = str("slug");
+    const n = body.n;
+    if (!SLUGS.has(slug)) return null;
+    if (typeof n !== "number" || !Number.isInteger(n) || n < 1 ||
+      n > BUYBACK.perDay) {
+      return null;
+    }
+    return {op, type: "sell", slug, n};
+  }
   case "skip": {
     const job = str("job");
     const source = str("source");
@@ -316,6 +336,7 @@ export function lifeOf(v: Record<string, unknown>): Life | null {
   };
   const t = isObj(v.tutorial) ? v.tutorial : {};
   const ads = isObj(v.ads) ? v.ads : {};
+  const sold = isObj(v.sold) ? v.sold : {};
   const tk = isObj(v.adTicket) ? v.adTicket : null;
   const strs = (x: unknown): string[] =>
     Array.isArray(x) ? x.filter((s): s is string => typeof s === "string") : [];
@@ -340,6 +361,10 @@ export function lifeOf(v: Record<string, unknown>): Life | null {
       count: Number(deck.count) || 0,
     },
     ads: {day: String(ads.day ?? ""), used: Number(ads.used) || 0},
+    sold: {
+      day: String(sold.day ?? ""),
+      used: Number(sold.used) || 0,
+    },
     adTicket: tk && typeof tk.id === "string" && typeof tk.exp === "number" ?
       {id: tk.id, at: Number(tk.at) || 0, exp: tk.exp} : null,
     jewelDebt: Number(v.jewelDebt) || 0,
@@ -385,6 +410,7 @@ export function starterLife(
     tutorial: {cook: true, errand: true},
     deck: {seed: seed >>> 0, drawn: 0, count: 0},
     ads: {day: "", used: 0},
+    sold: {day: "", used: 0},
     adTicket: null,
     jewelDebt: Number(had.jewelDebt) || 0,
     ops: [],
@@ -458,6 +484,7 @@ function perPlot(v: unknown): Record<string, Record<string, number>> {
  * @param {Record<string, Record<string, number>>} prevBase いままでの置かれたときの数
  * @param {Record<string, number>} prevPeople いままでの置かれたときの人数
  * @param {number} now いま
+ * @param {number | null} prevFirst いままでの最初の受け取りのまとめの時刻
  * @return {IslandView} 島の開き
  */
 export function rollup(
@@ -466,6 +493,7 @@ export function rollup(
   prevBase: Record<string, Record<string, number>>,
   prevPeople: Record<string, number>,
   now: number,
+  prevFirst: number | null = null,
 ): IslandView {
   const cooks: Record<string, number> = {};
   const errands: Record<string, number> = {};
@@ -496,15 +524,23 @@ export function rollup(
   for (const [id, b] of Object.entries(prevBase)) base[id] = {...b};
   const people: Record<string, number> = {...prevPeople};
   const tally = {errands, delivered};
+  /* 最初の受け取りが分かったまとめの時刻。予定地はここから3日ごとに1つ（4-4） */
+  const any = Object.values(cooks).some((n) => n > 0) ||
+    Object.values(errands).some((n) => n > 0);
+  const first = typeof prevFirst === "number" && Number.isFinite(prevFirst) ?
+    prevFirst : any ? now : null;
   for (const p of PLOTS) {
     const was = base[p.id];
     const now0 = questBase(p, tally);
     if (was === undefined) {
+      /* **一斉に置かない。** 見た日の順に、置いてよい時刻が来たものだけ。人数は最低1人 */
+      const due = plotDueAt(p.id, first);
+      if (due === null || now < due) continue;
       base[p.id] = now0;
-      people[p.id] = active;
+      people[p.id] = Math.max(1, active);
     } else {
       for (const [k, n] of Object.entries(now0)) if (!(k in was)) was[k] = n;
-      if (people[p.id] === undefined) people[p.id] = active;
+      if (people[p.id] === undefined) people[p.id] = Math.max(1, active);
     }
   }
   const open: Record<string, number> = {...prevOpen};
@@ -517,7 +553,7 @@ export function rollup(
       open[p.id] = now;
     }
   }
-  return {cooks, errands, delivered, open, base, people};
+  return {cooks, errands, delivered, open, base, people, first};
 }
 
 /**
@@ -544,6 +580,7 @@ export function islandStateOf(
     open: {...v.open},
     base,
     people: {...v.people},
+    first: v.first ?? null,
     at,
   };
 }
@@ -708,6 +745,23 @@ export function reduce(
     got = {delivered: n};
     break;
   }
+  case "sell": {
+    /* **買い取り台に料理を売る**（4-1）。1人1日 `BUYBACK.perDay` 皿まで。数えるのは
+       くらしの中（同じ取引）なので、続けて押しても上限を超えない。2度目の同じ番号は上で返している */
+    const day = adDay(now);
+    const usedToday = next.sold.day === day ? next.sold.used : 0;
+    const left = BUYBACK.perDay - usedToday;
+    if (left <= 0) return no("limit");
+    const key = dishKey(act.slug);
+    if ((next.bag[key] ?? 0) < act.n) return no("no-material");
+    const n = Math.min(act.n, left);
+    const coins = buybackPrice(act.slug) * n;
+    addToBag(next.bag, key, -n);
+    next.coins += coins;
+    next.sold = {day, used: usedToday + n};
+    got = {sold: n, coins};
+    break;
+  }
   case "skip": {
     const job = act.job === "errand" ? next.errand : next.stoves[act.job];
     if (!job) return no("bad-request");
@@ -829,6 +883,11 @@ export function meOf(
       left: adsOn ? Math.max(0, SKIP.adPerDay - used) : 0,
       perDay: SKIP.adPerDay,
       enabled: adsOn,
+    },
+    buyback: {
+      left: Math.max(0, BUYBACK.perDay -
+        (life.sold.day === day ? life.sold.used : 0)),
+      perDay: BUYBACK.perDay,
     },
     tutorial: {...life.tutorial},
     listings,

@@ -597,10 +597,12 @@ const checks = [
     name: "13 レシピ屋は1つ前の料理を星まで作るまで locked。値段は recipePrice、足りなければ coins",
     run: async (E) => {
       await E.me("Bearer a");
-      const slug = "ajillo";
+      /* 建設クエストの条件の料理は関所なしで並ぶ（4-3）ので、条件に無い料理で見る */
+      const slug = "olive-margherita";
+      if (R.questDishes().has(slug)) return blind("olive-margherita が建設クエストの条件に入った（確かめの前提が崩れた）");
       const gate = R.recipeGate(slug);
       const price = R.recipePrice(slug);
-      if (!gate || !(price > R.STARTER.coins)) return blind("ajillo に前の料理が無いか、値段が配りものより安い（確かめの前提が崩れた）");
+      if (!gate || !(price > R.STARTER.coins)) return blind("olive-margherita に前の料理が無いか、値段が配りものより安い（確かめの前提が崩れた）");
       const at = R.MASTERY_STEPS[R.RECIPE_STARS_TO_UNLOCK - 1];
       /* 1つ前の料理を、星にあと1回足りないところまで作った。コインは足りている */
       E.poke(E.pid(UID.a), (v) => {
@@ -648,6 +650,10 @@ const checks = [
       const w0 = E.mark();
       const r0 = await E.act("Bearer a", {type: "deliver", plot: plot.id, slug: d0.slug, n: 1});
       if (r0.body.ok || r0.body.why !== "gone" || E.wrote(w0)) return `置かれる前に届けられた ${why(r0)}`;
+      /* 予定地は、島で最初に受け取ったまとめから置く（4-4）。だれかが1皿受け取った数え札を置く */
+      E.poke(`gameIsland/${R.GAME_ISLAND}/shards/0`, (v) => {
+        v.cooks = {...(v.cooks ?? {}), [d0.slug]: 1};
+      });
       await E.call("GET", "/game/island");
       /* 置かれたときの人数は 0（だれも受け取っていない）→ 係数は下の端で、要る数は基準のまま */
       const goal = R.questGoal(d0, 0);
@@ -688,7 +694,7 @@ const checks = [
     name: "21 一度レシピ屋に並んだレシピは、あとで1つ前の料理が変わっても閉じない（くらしの控え shelf）",
     run: async (E) => {
       await E.me("Bearer a");
-      const slug = "ajillo";
+      const slug = "olive-margherita";
       const gate = R.recipeGate(slug);
       const g = R.findRecipe(gate);
       const at = R.MASTERY_STEPS[R.RECIPE_STARS_TO_UNLOCK - 1];
@@ -798,7 +804,7 @@ const breaks = {
   cooked: {
     why: "作ったことがあるかを見ずに持たせる",
     patches: {"game/reducer": [[
-      "if (d !== null && !(((_f = next.cooked[d]) !== null && _f !== void 0 ? _f : 0) >= 1))",
+      "if (d !== null && !(((_g = next.cooked[d]) !== null && _g !== void 0 ? _g : 0) >= 1))",
       "if (false)",
     ]]},
     red: [C(12)],
