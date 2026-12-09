@@ -591,7 +591,8 @@
   white-space: nowrap;
 }
 
-.g-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+/* 列は板の幅に縛る（auto の列は行の最小幅まで伸び、句で折る長い料理名で 390 の板の右へ 17px はみ出した。第5周） */
+.g-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .g-row {
   display: flex;
   align-items: center;
@@ -614,7 +615,7 @@
 .g-row.is-have { opacity: 0.8; }
 .g-row.is-focus { outline: 3px solid var(--accent); outline-offset: -3px; }
 .g-row-main { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
-.g-name { font-size: 15px; font-weight: 900; line-height: 1.35; }
+.g-name { font-size: 15px; font-weight: 900; line-height: 1.35; overflow-wrap: anywhere; }
 
 .g-pic { flex: none; object-fit: contain; }
 .g-pic.is-dim { filter: brightness(0) saturate(0); opacity: 0.2; }
