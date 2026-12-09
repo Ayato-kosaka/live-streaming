@@ -501,6 +501,24 @@
    0.971
   ]
  },
+ "farm-fence-wattle": {
+  "src": "/game/prop/farm-fence-wattle.webp",
+  "w": 885,
+  "h": 272,
+  "anchor": [
+   0.489,
+   0.926
+  ]
+ },
+ "farm-gate-wattle": {
+  "src": "/game/prop/farm-gate-wattle.webp",
+  "w": 882,
+  "h": 350,
+  "anchor": [
+   0.494,
+   0.949
+  ]
+ },
  "farm-plot-empty": {
   "src": "/game/prop/farm-plot-empty.webp",
   "w": 718,
@@ -519,6 +537,24 @@
    0.964
   ]
  },
+ "farm-plot-snow": {
+  "src": "/game/prop/farm-plot-snow.webp",
+  "w": 692,
+  "h": 488,
+  "anchor": [
+   0.477,
+   0.961
+  ]
+ },
+ "farm-plot-sown": {
+  "src": "/game/prop/farm-plot-sown.webp",
+  "w": 711,
+  "h": 485,
+  "anchor": [
+   0.469,
+   0.965
+  ]
+ },
  "farm-plot-sprout": {
   "src": "/game/prop/farm-plot-sprout.webp",
   "w": 716,
@@ -526,6 +562,15 @@
   "anchor": [
    0.475,
    0.954
+  ]
+ },
+ "farm-ridge-snow": {
+  "src": "/game/prop/farm-ridge-snow.webp",
+  "w": 712,
+  "h": 319,
+  "anchor": [
+   0.485,
+   0.944
   ]
  },
  "ferris-wheel:before": {
@@ -1423,7 +1468,7 @@
  "store-shelf": {
   "src": "/game/ui/store-shelf.webp",
   "w": 720,
-  "h": 245,
+  "h": 242,
   "anchor": [
    0.5,
    0.963

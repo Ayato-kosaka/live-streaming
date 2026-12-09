@@ -285,6 +285,46 @@
     }
    ],
    "why": "売店の板の頭に敷く棚の帯。参照は島の絵と売店の建物"
+  },
+  "22": {
+   "refs": [
+    {
+     "key": "farm-plot-empty"
+    },
+    {
+     "key": "walked-countries-han"
+    }
+   ],
+   "thread": "all",
+   "why": "0066 表3 の区画・柵・門・かかし: 1つの会話で同じ視点・同じ光（参照は空きの畑と歩いた国）"
+  },
+  "23": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    }
+   ],
+   "groups": [
+    [
+     "crop-wheat-grow",
+     "crop-wheat-ripe",
+     "crop-tomato-grow",
+     "crop-tomato-ripe",
+     "crop-onion-grow",
+     "crop-onion-ripe",
+     "crop-garlic-grow",
+     "crop-garlic-ripe"
+    ],
+    [
+     "crop-potato-grow",
+     "crop-potato-ripe",
+     "crop-carrot-grow",
+     "crop-carrot-ripe",
+     "crop-paprika-grow",
+     "crop-paprika-ripe"
+    ]
+   ],
+   "why": "0066 表3 の作物: 育ちかけ → 実りを作物ごとに続けて、8枚で会話を分ける（参照は芽の出た畑とその作物の札）"
   }
  },
  "items": {
@@ -553,7 +593,8 @@
      "file": "plot/statue-bridge/3-CKJvprUMOgA-0_32_30.jpg"
     }
    ],
-   "why": "オーナーの名指し（decisions2 0-14）: 銅像の並ぶ橋。像を主人公より背の高い立像に（第5周 v4。四隅の4体を誇張。背の比べに出会った人の絵を添える）"
+   "why": "オーナーの名指し（decisions2 0-14）: 銅像の並ぶ橋。像を主人公より背の高い立像に（第5周 v4。四隅の4体を誇張。背の比べに出会った人の絵を添える）。焼くとき接地影の alpha を 4 段ごとに丸める（第5周 A12 68.7KB ＞ 65.9KB。色の q85 はそのまま）",
+   "alpha_step": 4
   },
   "xmas-market-theatre-built": {
    "refs": [
@@ -904,6 +945,175 @@
   "npc-nextlevel-side": {
    "v": 2,
    "why": "オーナーの描写（12/09）に合わせて頼み書きを直した（エプロン・整えたひげ・腕組みを外す）。描き直しは新しい会話で"
+  },
+  "crop-wheat-grow": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-wheat"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+  },
+  "crop-wheat-ripe": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-wheat"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+  },
+  "crop-tomato-grow": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-tomato"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+  },
+  "crop-tomato-ripe": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-tomato"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+  },
+  "crop-onion-grow": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-onion"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+  },
+  "crop-onion-ripe": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-onion"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+  },
+  "crop-garlic-grow": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-garlic"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+  },
+  "crop-garlic-ripe": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-garlic"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+  },
+  "crop-potato-grow": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-potato"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+  },
+  "crop-potato-ripe": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-potato"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+  },
+  "crop-carrot-grow": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-carrot"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+  },
+  "crop-carrot-ripe": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-carrot"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+  },
+  "crop-paprika-grow": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-paprika"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+  },
+  "crop-paprika-ripe": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-paprika"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+  },
+  "store-shelf": {
+   "trim_haze": true,
+   "why": "焼くとき縁の外の靄（alpha 9〜20 の光の輪）を落とす（第5周 A7 半端な alpha 3.9%）"
+  },
+  "farm-fence-wattle": {
+   "trim_haze": true,
+   "alpha_step": 4
+  },
+  "farm-gate-wattle": {
+   "trim_haze": true,
+   "alpha_step": 4
+  },
+  "farm-ridge-snow": {
+   "trim_haze": true
   }
  },
  "refs_note": "参照 {\"file\": …} は、配信の写真の置き場（game_art.py の --refs）からの相対の道。写真そのものは置かない（オーナーの写真・配信の静止画）"

@@ -468,6 +468,42 @@
    "keys": [
     "store-shelf"
    ]
+  },
+  {
+   "step": 22,
+   "title": "畑の区画と柵まわり（2026-12-09 決定の記録 0066 表3）",
+   "keys": [
+    "farm-plot-sown",
+    "farm-plot-snow",
+    "farm-ridge-snow",
+    "farm-fence-wattle",
+    "farm-gate-wattle",
+    "farm-scarecrow-snow"
+   ],
+   "refs": "REF1 空きの畑・REF2 歩いた国（かかしは雪だるまも）",
+   "how": "1つの会話で続けて描く（同じ視点・同じ光）"
+  },
+  {
+   "step": 23,
+   "title": "畑の作物の育ちかけと実り（2026-12-09 決定の記録 0066 表3）",
+   "keys": [
+    "crop-wheat-grow",
+    "crop-wheat-ripe",
+    "crop-tomato-grow",
+    "crop-tomato-ripe",
+    "crop-onion-grow",
+    "crop-onion-ripe",
+    "crop-garlic-grow",
+    "crop-garlic-ripe",
+    "crop-potato-grow",
+    "crop-potato-ripe",
+    "crop-carrot-grow",
+    "crop-carrot-ripe",
+    "crop-paprika-grow",
+    "crop-paprika-ripe"
+   ],
+   "refs": "REF1 芽の出た畑・REF2 その作物の札",
+   "how": "作物ごとに育ちかけ → 実りを続けて、8枚までで会話を分ける"
   }
  ],
  "assets": [
@@ -8462,6 +8498,990 @@
    "drawStep": 21,
    "bakeAs": "item",
    "bakeWidth": 720
+  },
+  {
+   "key": "farm-plot-sown",
+   "manifestKeys": [
+    "farm-plot-sown"
+   ],
+   "ja": "畑（植えた）: 木枠の畝に耕した土の盛り3列と小さな粒（どの作物も同じ）",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 57,
+    "note": "背は物そのもの（影を含まない）。farm-plot-empty と同じ枠・同じ大きさ（重ねて替える）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    720,
+    456
+   ],
+   "bakePx": "720×456",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/farm-plot-sown.webp",
+   "usedBy": "畑（植えた。0066 5.）",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the front and above at about 30 degrees like the rest of the island, exactly like the garden bed in the attached reference image, the long side running left to right, the whole object centred and nothing cropped.\n\nSUBJECT: The same small square vegetable garden bed as the attached reference image of the empty bed (exactly the same chunky rounded honey-wood planks, the same round-capped corner posts, the same fir garland with warm-white bulbs and the red bow on the front plank, the same thin soft snow rim on the top edges of the planks, the same size, proportions and camera), just planted: the dark rich brown soil is heaped into three neat, soft, rounded raised rows running from the back to the front of the bed, each row with a shallow groove along its top and a few tiny pale seed grains pressed into it. No sprouts, no leaves, no plants yet.",
+   "specificChecks": "空きの畑と同じ木枠／盛り土3列と粒／芽が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A8",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 24000,
+   "note": "2026-12-09 決定の記録 0066 表3（畑を島の地図の上に置く。オーナー 12/09「畑（Hay Day のように）」）",
+   "drawStep": 22
+  },
+  {
+   "key": "farm-plot-snow",
+   "manifestKeys": [
+    "farm-plot-snow"
+   ],
+   "ja": "畑（次に開く区画）: 同じ木枠に土を覆う雪、手前の角に赤いリボンを結んだ細い杭1本。字なし",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 57,
+    "note": "背は物そのもの（影を含まない）。farm-plot-empty と同じ枠・同じ大きさ（重ねて替える）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    720,
+    456
+   ],
+   "bakePx": "720×456",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/farm-plot-snow.webp",
+   "usedBy": "畑（次に開く1つ。0066 3.）",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the front and above at about 30 degrees like the rest of the island, exactly like the garden bed in the attached reference image, the long side running left to right, the whole object centred and nothing cropped.\n\nSUBJECT: The same small square vegetable garden bed as the attached reference image of the empty bed (exactly the same chunky rounded honey-wood planks, the same round-capped corner posts, the same fir garland with warm-white bulbs and the red bow on the front plank, the same thin soft snow rim on the top edges of the planks, the same size, proportions and camera), but not opened yet: the soil inside is hidden under one smooth, soft, slightly domed layer of fresh white snow with faint pale-blue shading. At the front-left inside corner of the bed stands one thin, straight wooden stake, about as tall as the corner posts, with a big bright red ribbon tied in a bow near its top and two short ribbon tails. The stake carries no sign, no tag, no board and no writing.",
+   "specificChecks": "空きの畑と同じ木枠／土が雪で隠れる／赤いリボンの杭1本／字が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A8",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 24000,
+   "note": "2026-12-09 決定の記録 0066 表3（畑を島の地図の上に置く。オーナー 12/09「畑（Hay Day のように）」）",
+   "drawStep": 22
+  },
+  {
+   "key": "farm-ridge-snow",
+   "manifestKeys": [
+    "farm-ridge-snow"
+   ],
+   "ja": "畑（まだ開かない区画）: 木枠の無い、雪をかぶった低い畝（盛り土3列）。背は木枠より低く",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 82,
+    "h": 36,
+    "note": "背は物そのもの（影を含まない）。木枠の畑（背 57）より低い。描けた絵の縦横比（2.28）から、背 36 単位の横幅に直した"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    656,
+    288
+   ],
+   "bakePx": "704×336",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/farm-ridge-snow.webp",
+   "usedBy": "畑（残りの区画。0066 3.）",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the front and above at about 30 degrees like the rest of the island, exactly like the garden bed in the attached reference image, the long side running left to right, the whole object centred and nothing cropped.\n\nSUBJECT: A patch of garden ground that is not opened yet, with the same footprint and the same camera as the wooden garden bed in the attached reference image, but with NO wooden frame, no posts, no garland and no bow: just three low, soft, rounded earth ridges running from the back to the front, each fully covered by a smooth rounded blanket of white snow with faint pale-blue shading, a little dark brown soil peeking out only at the front end of each ridge. The ridges are low, about one third of the height of the wooden frame. Simple and quiet, clearly waiting to be dug.",
+   "specificChecks": "木枠が無い／雪の低い畝3列／木枠の畑より低い",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A8",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 19837,
+   "note": "2026-12-09 決定の記録 0066 表3（畑を島の地図の上に置く。オーナー 12/09「畑（Hay Day のように）」）",
+   "drawStep": 22
+  },
+  {
+   "key": "farm-fence-wattle",
+   "manifestKeys": [
+    "farm-fence-wattle"
+   ],
+   "ja": "畑の柵: 編んだ枝の低い柵（バルカンの菜園の柵）の1区切り。上に雪。横に並べてつなぐ",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 106,
+    "h": 30,
+    "note": "背は物そのもの（影を含まない）。横に並べてつなぐ1区切り。描けた絵の縦横比（3.53）から、背 30 単位の横幅に直した"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    848,
+    240
+   ],
+   "bakePx": "896×288",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/farm-fence-wattle.webp",
+   "usedBy": "畑の柵（0066 2.）",
+   "layoutCount": 0,
+   "subject": "VIEW: a straight front view from slightly above (about 20 degrees), the fence running exactly left to right, parallel to the bottom edge of the image, both ends visible, centred, nothing cropped.\n\nSUBJECT: One straight section of a low Balkan cottage-garden fence of woven wattle: thin warm-brown hazel branches woven horizontally in and out between five upright round wooden stakes, the stakes poking a little above the weave with rounded tops. About twice as wide as it is tall. A soft rounded cap of snow along the top of the weave and a small snow cap on each stake top. Both ends finish cleanly with a straight upright stake, so several sections can stand side by side as one long fence. Warm honey and chestnut browns that match the wood of the garden bed in the reference image.",
+   "specificChecks": "編んだ枝／横がまっすぐ（並べてつながる）／雪は上だけ",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A8",
+    "A9",
+    "A11",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 21370,
+   "note": "2026-12-09 決定の記録 0066 表3（畑を島の地図の上に置く。オーナー 12/09「畑（Hay Day のように）」）",
+   "drawStep": 22
+  },
+  {
+   "key": "farm-gate-wattle",
+   "manifestKeys": [
+    "farm-gate-wattle"
+   ],
+   "ja": "畑の門: 同じ柵の門（開いた扉1枚・字の無い小さな板・掛けた籠）",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 105,
+    "h": 40,
+    "note": "背は物そのもの（影を含まない）。描けた絵の縦横比（2.62）から、背 40 単位の横幅に直した"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    840,
+    320
+   ],
+   "bakePx": "888×368",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/farm-gate-wattle.webp",
+   "usedBy": "畑の門（0066 2.）",
+   "layoutCount": 0,
+   "subject": "VIEW: the same straight front view from slightly above as the fence in the previous image, the gate facing the viewer squarely, centred, nothing cropped.\n\nSUBJECT: The garden gate for the same woven wattle fence (same hazel branches, same round stakes, same snow caps): two sturdy round wooden gate posts a little taller than the fence, each with a snow cap; between them a single gate leaf of woven wattle in a light wooden frame, swung half open inward so the way through is clearly open. On the right post hang a small blank wooden board (completely plain, no letters, no numbers, no pictures) and a small round woven basket. A red ribbon bow on the left post.",
+   "specificChecks": "柵と同じ枝／扉が開いている／板に字が無い／籠",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A8",
+    "A9",
+    "A11",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 28224,
+   "note": "2026-12-09 決定の記録 0066 表3（畑を島の地図の上に置く。オーナー 12/09「畑（Hay Day のように）」）",
+   "drawStep": 22
+  },
+  {
+   "key": "farm-scarecrow-snow",
+   "manifestKeys": [
+    "farm-scarecrow-snow"
+   ],
+   "ja": "冬のかかし（毛糸の帽子とマフラー・腕に雪）。背は区画より少し高い 40 単位",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 34,
+    "h": 40,
+    "note": "背は物そのもの（影を含まない）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    272,
+    320
+   ],
+   "bakePx": "272×320",
+   "chatgptCanvas": "1024x1536",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/farm-scarecrow-snow.webp",
+   "usedBy": "畑のかかし（0066 2.）",
+   "layoutCount": 0,
+   "subject": "VIEW: front view from slightly above like the rest of the island, the figure facing the viewer, centred, the whole figure visible and nothing cropped.\n\nSUBJECT: A friendly, cute winter scarecrow for a cottage vegetable garden, standing on a single wooden pole pushed into the ground: a round, soft burlap-sack head with two simple stitched button eyes and a small stitched smile (this subject allows the scarecrow's simple face), a knitted red hat and a red-and-white striped scarf, a patched cornflower-blue coat with golden straw poking out at the cuffs and the hem, both arms stretched out sideways with straw hands, soft little caps of snow on the hat, the shoulders and both arms. The coat fully covers the wooden frame. Rounded, toy-like and cheerful, not spooky.",
+   "specificChecks": "帽子とマフラーが雪だるまと同じ／腕に雪／怖くない",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A8",
+    "A11",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 14000,
+   "note": "2026-12-09 決定の記録 0066 表3（畑を島の地図の上に置く。オーナー 12/09「畑（Hay Day のように）」）",
+   "drawStep": 22
+  },
+  {
+   "key": "crop-wheat-grow",
+   "manifestKeys": [
+    "crop-wheat-grow"
+   ],
+   "ja": "畑の作物の育ちかけ: 小麦（farm-plot-empty と同じ大きさの透明な地に、土の部分だけ。木枠の上に重ねる）",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 24,
+    "note": "重ねる絵（bakeAs overlay）。焼いた絵は farm-plot-empty と同じ縦横・同じ足元。背は物そのものの下限（A1）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    720,
+    192
+   ],
+   "bakePx": "720×192",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/crop-wheat-grow.webp",
+   "usedBy": "畑の区画の育ちかけ（0066 5.）",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the front and above at about 30 degrees, exactly the same camera as the garden bed with sprouts in the reference images, centred, nothing cropped.\nSCENE: PNG with a fully transparent background; only the plants, filling the width of the image; no wooden frame, no garland, no snow, no soil bed, no ground, no shadow, no basket, no text.\n\nSUBJECT: The growing crop for one garden bed, young wheat: upright clumps of slender bright green blades with small, slim, still-green ears just appearing at the top (unripe, nothing golden yet); arranged exactly like the sprouts in the garden bed in the reference images: nine plants in a neat grid of three rows of three, as if planted in the bed's three soil rows (the back row a little higher and a little smaller, the front row lower and larger, even spacing, the whole group about twice as wide as it is deep). Each plant stands on its own tiny round mound of dark brown soil. The wheat themselves look like the harvested wheat in the reference images. Bright, saturated colours so that the crop is recognisable at a glance even when tiny and stands out clearly against white snow and dark soil.",
+   "specificChecks": "作物が見分けられる／まだ実っていない",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 22000,
+   "note": "2026-12-09 決定の記録 0066 表3（畑を島の地図の上に置く。オーナー 12/09「畑（Hay Day のように）」）",
+   "drawStep": 23,
+   "bakeAs": "overlay",
+   "overlayOn": "farm-plot-empty",
+   "overlayBox": [
+    0.18,
+    0.0,
+    0.77,
+    0.625
+   ]
+  },
+  {
+   "key": "crop-wheat-ripe",
+   "manifestKeys": [
+    "crop-wheat-ripe"
+   ],
+   "ja": "畑の作物の実り: 小麦（farm-plot-empty と同じ大きさの透明な地に、土の部分だけ。木枠の上に重ねる）",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 24,
+    "note": "重ねる絵（bakeAs overlay）。焼いた絵は farm-plot-empty と同じ縦横・同じ足元。背は物そのものの下限（A1）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    720,
+    192
+   ],
+   "bakePx": "720×192",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/crop-wheat-ripe.webp",
+   "usedBy": "畑の区画の実り（0066 5.）",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the front and above at about 30 degrees, exactly the same camera as the garden bed with sprouts in the reference images, centred, nothing cropped.\nSCENE: PNG with a fully transparent background; only the plants, filling the width of the image; no wooden frame, no garland, no snow, no soil bed, no ground, no shadow, no basket, no text.\n\nSUBJECT: The ripe crop for one garden bed, ripe wheat: taller clumps of golden-yellow stalks with plump golden ears bending gently, ready to harvest; arranged exactly like the sprouts in the garden bed in the reference images: nine plants in a neat grid of three rows of three, as if planted in the bed's three soil rows (the back row a little higher and a little smaller, the front row lower and larger, even spacing, the whole group about twice as wide as it is deep). Each plant stands on its own tiny round mound of dark brown soil. The wheat themselves look like the harvested wheat in the reference images. Bright, saturated colours so that the crop is recognisable at a glance even when tiny and stands out clearly against white snow and dark soil.",
+   "specificChecks": "40px で何の作物か読める／採れる直前でおいしそう",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 22000,
+   "note": "2026-12-09 決定の記録 0066 表3（畑を島の地図の上に置く。オーナー 12/09「畑（Hay Day のように）」）",
+   "drawStep": 23,
+   "bakeAs": "overlay",
+   "overlayOn": "farm-plot-empty",
+   "overlayBox": [
+    0.18,
+    0.0,
+    0.77,
+    0.625
+   ]
+  },
+  {
+   "key": "crop-tomato-grow",
+   "manifestKeys": [
+    "crop-tomato-grow"
+   ],
+   "ja": "畑の作物の育ちかけ: トマト（farm-plot-empty と同じ大きさの透明な地に、土の部分だけ。木枠の上に重ねる）",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 24,
+    "note": "重ねる絵（bakeAs overlay）。焼いた絵は farm-plot-empty と同じ縦横・同じ足元。背は物そのものの下限（A1）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    720,
+    192
+   ],
+   "bakePx": "720×192",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/crop-tomato-grow.webp",
+   "usedBy": "畑の区画の育ちかけ（0066 5.）",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the front and above at about 30 degrees, exactly the same camera as the garden bed with sprouts in the reference images, centred, nothing cropped.\nSCENE: PNG with a fully transparent background; only the plants, filling the width of the image; no wooden frame, no garland, no snow, no soil bed, no ground, no shadow, no basket, no text.\n\nSUBJECT: The growing crop for one garden bed, young tomato plants tied to short wooden sticks: bushy bright green leaves, a few tiny yellow flowers and small round green unripe tomatoes; arranged exactly like the sprouts in the garden bed in the reference images: nine plants in a neat grid of three rows of three, as if planted in the bed's three soil rows (the back row a little higher and a little smaller, the front row lower and larger, even spacing, the whole group about twice as wide as it is deep). Each plant stands on its own tiny round mound of dark brown soil. The tomatoes themselves look like the harvested tomatoes in the reference images. Bright, saturated colours so that the crop is recognisable at a glance even when tiny and stands out clearly against white snow and dark soil.",
+   "specificChecks": "作物が見分けられる／まだ実っていない",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 22000,
+   "note": "2026-12-09 決定の記録 0066 表3（畑を島の地図の上に置く。オーナー 12/09「畑（Hay Day のように）」）",
+   "drawStep": 23,
+   "bakeAs": "overlay",
+   "overlayOn": "farm-plot-empty",
+   "overlayBox": [
+    0.18,
+    0.0,
+    0.77,
+    0.625
+   ]
+  },
+  {
+   "key": "crop-tomato-ripe",
+   "manifestKeys": [
+    "crop-tomato-ripe"
+   ],
+   "ja": "畑の作物の実り: トマト（farm-plot-empty と同じ大きさの透明な地に、土の部分だけ。木枠の上に重ねる）",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 24,
+    "note": "重ねる絵（bakeAs overlay）。焼いた絵は farm-plot-empty と同じ縦横・同じ足元。背は物そのものの下限（A1）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    720,
+    192
+   ],
+   "bakePx": "720×192",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/crop-tomato-ripe.webp",
+   "usedBy": "畑の区画の実り（0066 5.）",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the front and above at about 30 degrees, exactly the same camera as the garden bed with sprouts in the reference images, centred, nothing cropped.\nSCENE: PNG with a fully transparent background; only the plants, filling the width of the image; no wooden frame, no garland, no snow, no soil bed, no ground, no shadow, no basket, no text.\n\nSUBJECT: The ripe crop for one garden bed, lush tomato plants tied to short wooden sticks, heavy with clusters of big shiny bright red ripe tomatoes; arranged exactly like the sprouts in the garden bed in the reference images: nine plants in a neat grid of three rows of three, as if planted in the bed's three soil rows (the back row a little higher and a little smaller, the front row lower and larger, even spacing, the whole group about twice as wide as it is deep). Each plant stands on its own tiny round mound of dark brown soil. The tomatoes themselves look like the harvested tomatoes in the reference images. Bright, saturated colours so that the crop is recognisable at a glance even when tiny and stands out clearly against white snow and dark soil.",
+   "specificChecks": "40px で何の作物か読める／採れる直前でおいしそう",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 22000,
+   "note": "2026-12-09 決定の記録 0066 表3（畑を島の地図の上に置く。オーナー 12/09「畑（Hay Day のように）」）",
+   "drawStep": 23,
+   "bakeAs": "overlay",
+   "overlayOn": "farm-plot-empty",
+   "overlayBox": [
+    0.18,
+    0.0,
+    0.77,
+    0.625
+   ]
+  },
+  {
+   "key": "crop-onion-grow",
+   "manifestKeys": [
+    "crop-onion-grow"
+   ],
+   "ja": "畑の作物の育ちかけ: 玉ねぎ（farm-plot-empty と同じ大きさの透明な地に、土の部分だけ。木枠の上に重ねる）",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 24,
+    "note": "重ねる絵（bakeAs overlay）。焼いた絵は farm-plot-empty と同じ縦横・同じ足元。背は物そのものの下限（A1）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    720,
+    192
+   ],
+   "bakePx": "720×192",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/crop-onion-grow.webp",
+   "usedBy": "畑の区画の育ちかけ（0066 5.）",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the front and above at about 30 degrees, exactly the same camera as the garden bed with sprouts in the reference images, centred, nothing cropped.\nSCENE: PNG with a fully transparent background; only the plants, filling the width of the image; no wooden frame, no garland, no snow, no soil bed, no ground, no shadow, no basket, no text.\n\nSUBJECT: The growing crop for one garden bed, onion seedlings: tufts of thin, upright, hollow blue-green leaves, the bulbs still hidden in the soil; arranged exactly like the sprouts in the garden bed in the reference images: nine plants in a neat grid of three rows of three, as if planted in the bed's three soil rows (the back row a little higher and a little smaller, the front row lower and larger, even spacing, the whole group about twice as wide as it is deep). Each plant stands on its own tiny round mound of dark brown soil. The onions themselves look like the harvested onions in the reference images. Bright, saturated colours so that the crop is recognisable at a glance even when tiny and stands out clearly against white snow and dark soil.",
+   "specificChecks": "作物が見分けられる／まだ実っていない",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 22000,
+   "note": "2026-12-09 決定の記録 0066 表3（畑を島の地図の上に置く。オーナー 12/09「畑（Hay Day のように）」）",
+   "drawStep": 23,
+   "bakeAs": "overlay",
+   "overlayOn": "farm-plot-empty",
+   "overlayBox": [
+    0.18,
+    0.0,
+    0.77,
+    0.625
+   ]
+  },
+  {
+   "key": "crop-onion-ripe",
+   "manifestKeys": [
+    "crop-onion-ripe"
+   ],
+   "ja": "畑の作物の実り: 玉ねぎ（farm-plot-empty と同じ大きさの透明な地に、土の部分だけ。木枠の上に重ねる）",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 24,
+    "note": "重ねる絵（bakeAs overlay）。焼いた絵は farm-plot-empty と同じ縦横・同じ足元。背は物そのものの下限（A1）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    720,
+    192
+   ],
+   "bakePx": "720×192",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/crop-onion-ripe.webp",
+   "usedBy": "畑の区画の実り（0066 5.）",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the front and above at about 30 degrees, exactly the same camera as the garden bed with sprouts in the reference images, centred, nothing cropped.\nSCENE: PNG with a fully transparent background; only the plants, filling the width of the image; no wooden frame, no garland, no snow, no soil bed, no ground, no shadow, no basket, no text.\n\nSUBJECT: The ripe crop for one garden bed, ripe onions: plump round golden-brown onion bulbs sitting half out of the soil, their green tops flopped over; arranged exactly like the sprouts in the garden bed in the reference images: nine plants in a neat grid of three rows of three, as if planted in the bed's three soil rows (the back row a little higher and a little smaller, the front row lower and larger, even spacing, the whole group about twice as wide as it is deep). Each plant stands on its own tiny round mound of dark brown soil. The onions themselves look like the harvested onions in the reference images. Bright, saturated colours so that the crop is recognisable at a glance even when tiny and stands out clearly against white snow and dark soil.",
+   "specificChecks": "40px で何の作物か読める／採れる直前でおいしそう",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 22000,
+   "note": "2026-12-09 決定の記録 0066 表3（畑を島の地図の上に置く。オーナー 12/09「畑（Hay Day のように）」）",
+   "drawStep": 23,
+   "bakeAs": "overlay",
+   "overlayOn": "farm-plot-empty",
+   "overlayBox": [
+    0.18,
+    0.0,
+    0.77,
+    0.625
+   ]
+  },
+  {
+   "key": "crop-garlic-grow",
+   "manifestKeys": [
+    "crop-garlic-grow"
+   ],
+   "ja": "畑の作物の育ちかけ: にんにく（farm-plot-empty と同じ大きさの透明な地に、土の部分だけ。木枠の上に重ねる）",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 24,
+    "note": "重ねる絵（bakeAs overlay）。焼いた絵は farm-plot-empty と同じ縦横・同じ足元。背は物そのものの下限（A1）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    720,
+    192
+   ],
+   "bakePx": "720×192",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/crop-garlic-grow.webp",
+   "usedBy": "畑の区画の育ちかけ（0066 5.）",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the front and above at about 30 degrees, exactly the same camera as the garden bed with sprouts in the reference images, centred, nothing cropped.\nSCENE: PNG with a fully transparent background; only the plants, filling the width of the image; no wooden frame, no garland, no snow, no soil bed, no ground, no shadow, no basket, no text.\n\nSUBJECT: The growing crop for one garden bed, young garlic: tufts of flat, upright, sword-like grey-green leaves, broader and flatter than onion leaves, the bulbs hidden in the soil; arranged exactly like the sprouts in the garden bed in the reference images: nine plants in a neat grid of three rows of three, as if planted in the bed's three soil rows (the back row a little higher and a little smaller, the front row lower and larger, even spacing, the whole group about twice as wide as it is deep). Each plant stands on its own tiny round mound of dark brown soil. The garlic themselves look like the harvested garlic in the reference images. Bright, saturated colours so that the crop is recognisable at a glance even when tiny and stands out clearly against white snow and dark soil.",
+   "specificChecks": "作物が見分けられる／まだ実っていない",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 22000,
+   "note": "2026-12-09 決定の記録 0066 表3（畑を島の地図の上に置く。オーナー 12/09「畑（Hay Day のように）」）",
+   "drawStep": 23,
+   "bakeAs": "overlay",
+   "overlayOn": "farm-plot-empty",
+   "overlayBox": [
+    0.18,
+    0.0,
+    0.77,
+    0.625
+   ]
+  },
+  {
+   "key": "crop-garlic-ripe",
+   "manifestKeys": [
+    "crop-garlic-ripe"
+   ],
+   "ja": "畑の作物の実り: にんにく（farm-plot-empty と同じ大きさの透明な地に、土の部分だけ。木枠の上に重ねる）",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 24,
+    "note": "重ねる絵（bakeAs overlay）。焼いた絵は farm-plot-empty と同じ縦横・同じ足元。背は物そのものの下限（A1）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    720,
+    192
+   ],
+   "bakePx": "720×192",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/crop-garlic-ripe.webp",
+   "usedBy": "畑の区画の実り（0066 5.）",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the front and above at about 30 degrees, exactly the same camera as the garden bed with sprouts in the reference images, centred, nothing cropped.\nSCENE: PNG with a fully transparent background; only the plants, filling the width of the image; no wooden frame, no garland, no snow, no soil bed, no ground, no shadow, no basket, no text.\n\nSUBJECT: The ripe crop for one garden bed, ripe garlic: fat white bulbs with pale purple stripes pushing half out of the soil, with tall flat leaves turning yellow at the tips; arranged exactly like the sprouts in the garden bed in the reference images: nine plants in a neat grid of three rows of three, as if planted in the bed's three soil rows (the back row a little higher and a little smaller, the front row lower and larger, even spacing, the whole group about twice as wide as it is deep). Each plant stands on its own tiny round mound of dark brown soil. The garlic themselves look like the harvested garlic in the reference images. Bright, saturated colours so that the crop is recognisable at a glance even when tiny and stands out clearly against white snow and dark soil.",
+   "specificChecks": "40px で何の作物か読める／採れる直前でおいしそう",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 22000,
+   "note": "2026-12-09 決定の記録 0066 表3（畑を島の地図の上に置く。オーナー 12/09「畑（Hay Day のように）」）",
+   "drawStep": 23,
+   "bakeAs": "overlay",
+   "overlayOn": "farm-plot-empty",
+   "overlayBox": [
+    0.18,
+    0.0,
+    0.77,
+    0.625
+   ]
+  },
+  {
+   "key": "crop-potato-grow",
+   "manifestKeys": [
+    "crop-potato-grow"
+   ],
+   "ja": "畑の作物の育ちかけ: じゃがいも（farm-plot-empty と同じ大きさの透明な地に、土の部分だけ。木枠の上に重ねる）",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 24,
+    "note": "重ねる絵（bakeAs overlay）。焼いた絵は farm-plot-empty と同じ縦横・同じ足元。背は物そのものの下限（A1）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    720,
+    192
+   ],
+   "bakePx": "720×192",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/crop-potato-grow.webp",
+   "usedBy": "畑の区画の育ちかけ（0066 5.）",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the front and above at about 30 degrees, exactly the same camera as the garden bed with sprouts in the reference images, centred, nothing cropped.\nSCENE: PNG with a fully transparent background; only the plants, filling the width of the image; no wooden frame, no garland, no snow, no soil bed, no ground, no shadow, no basket, no text.\n\nSUBJECT: The growing crop for one garden bed, potato plants: low, round, bushy mounds of deep green oval leaves with a few small white flowers with yellow centres; arranged exactly like the sprouts in the garden bed in the reference images: nine plants in a neat grid of three rows of three, as if planted in the bed's three soil rows (the back row a little higher and a little smaller, the front row lower and larger, even spacing, the whole group about twice as wide as it is deep). Each plant stands on its own tiny round mound of dark brown soil. The potatoes themselves look like the harvested potatoes in the reference images. Bright, saturated colours so that the crop is recognisable at a glance even when tiny and stands out clearly against white snow and dark soil.",
+   "specificChecks": "作物が見分けられる／まだ実っていない",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 22000,
+   "note": "2026-12-09 決定の記録 0066 表3（畑を島の地図の上に置く。オーナー 12/09「畑（Hay Day のように）」）",
+   "drawStep": 23,
+   "bakeAs": "overlay",
+   "overlayOn": "farm-plot-empty",
+   "overlayBox": [
+    0.18,
+    0.0,
+    0.77,
+    0.625
+   ]
+  },
+  {
+   "key": "crop-potato-ripe",
+   "manifestKeys": [
+    "crop-potato-ripe"
+   ],
+   "ja": "畑の作物の実り: じゃがいも（farm-plot-empty と同じ大きさの透明な地に、土の部分だけ。木枠の上に重ねる）",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 24,
+    "note": "重ねる絵（bakeAs overlay）。焼いた絵は farm-plot-empty と同じ縦横・同じ足元。背は物そのものの下限（A1）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    720,
+    192
+   ],
+   "bakePx": "720×192",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/crop-potato-ripe.webp",
+   "usedBy": "畑の区画の実り（0066 5.）",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the front and above at about 30 degrees, exactly the same camera as the garden bed with sprouts in the reference images, centred, nothing cropped.\nSCENE: PNG with a fully transparent background; only the plants, filling the width of the image; no wooden frame, no garland, no snow, no soil bed, no ground, no shadow, no basket, no text.\n\nSUBJECT: The ripe crop for one garden bed, potato harvest time: smaller yellow-green leafy tops, and on each mound two or three round golden-brown potatoes freshly dug up and resting on top of the soil; arranged exactly like the sprouts in the garden bed in the reference images: nine plants in a neat grid of three rows of three, as if planted in the bed's three soil rows (the back row a little higher and a little smaller, the front row lower and larger, even spacing, the whole group about twice as wide as it is deep). Each plant stands on its own tiny round mound of dark brown soil. The potatoes themselves look like the harvested potatoes in the reference images. Bright, saturated colours so that the crop is recognisable at a glance even when tiny and stands out clearly against white snow and dark soil.",
+   "specificChecks": "40px で何の作物か読める／採れる直前でおいしそう",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 22000,
+   "note": "2026-12-09 決定の記録 0066 表3（畑を島の地図の上に置く。オーナー 12/09「畑（Hay Day のように）」）",
+   "drawStep": 23,
+   "bakeAs": "overlay",
+   "overlayOn": "farm-plot-empty",
+   "overlayBox": [
+    0.18,
+    0.0,
+    0.77,
+    0.625
+   ]
+  },
+  {
+   "key": "crop-carrot-grow",
+   "manifestKeys": [
+    "crop-carrot-grow"
+   ],
+   "ja": "畑の作物の育ちかけ: にんじん（farm-plot-empty と同じ大きさの透明な地に、土の部分だけ。木枠の上に重ねる）",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 24,
+    "note": "重ねる絵（bakeAs overlay）。焼いた絵は farm-plot-empty と同じ縦横・同じ足元。背は物そのものの下限（A1）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    720,
+    192
+   ],
+   "bakePx": "720×192",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/crop-carrot-grow.webp",
+   "usedBy": "畑の区画の育ちかけ（0066 5.）",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the front and above at about 30 degrees, exactly the same camera as the garden bed with sprouts in the reference images, centred, nothing cropped.\nSCENE: PNG with a fully transparent background; only the plants, filling the width of the image; no wooden frame, no garland, no snow, no soil bed, no ground, no shadow, no basket, no text.\n\nSUBJECT: The growing crop for one garden bed, young carrots: bright, feathery, fern-like green leaf tufts, only a tiny hint of orange at the soil; arranged exactly like the sprouts in the garden bed in the reference images: nine plants in a neat grid of three rows of three, as if planted in the bed's three soil rows (the back row a little higher and a little smaller, the front row lower and larger, even spacing, the whole group about twice as wide as it is deep). Each plant stands on its own tiny round mound of dark brown soil. The carrots themselves look like the harvested carrots in the reference images. Bright, saturated colours so that the crop is recognisable at a glance even when tiny and stands out clearly against white snow and dark soil.",
+   "specificChecks": "作物が見分けられる／まだ実っていない",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 22000,
+   "note": "2026-12-09 決定の記録 0066 表3（畑を島の地図の上に置く。オーナー 12/09「畑（Hay Day のように）」）",
+   "drawStep": 23,
+   "bakeAs": "overlay",
+   "overlayOn": "farm-plot-empty",
+   "overlayBox": [
+    0.18,
+    0.0,
+    0.77,
+    0.625
+   ]
+  },
+  {
+   "key": "crop-carrot-ripe",
+   "manifestKeys": [
+    "crop-carrot-ripe"
+   ],
+   "ja": "畑の作物の実り: にんじん（farm-plot-empty と同じ大きさの透明な地に、土の部分だけ。木枠の上に重ねる）",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 24,
+    "note": "重ねる絵（bakeAs overlay）。焼いた絵は farm-plot-empty と同じ縦横・同じ足元。背は物そのものの下限（A1）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    720,
+    192
+   ],
+   "bakePx": "720×192",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/crop-carrot-ripe.webp",
+   "usedBy": "畑の区画の実り（0066 5.）",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the front and above at about 30 degrees, exactly the same camera as the garden bed with sprouts in the reference images, centred, nothing cropped.\nSCENE: PNG with a fully transparent background; only the plants, filling the width of the image; no wooden frame, no garland, no snow, no soil bed, no ground, no shadow, no basket, no text.\n\nSUBJECT: The ripe crop for one garden bed, ripe carrots: big feathery green tops and the thick bright orange shoulders of the carrots clearly showing above the soil; arranged exactly like the sprouts in the garden bed in the reference images: nine plants in a neat grid of three rows of three, as if planted in the bed's three soil rows (the back row a little higher and a little smaller, the front row lower and larger, even spacing, the whole group about twice as wide as it is deep). Each plant stands on its own tiny round mound of dark brown soil. The carrots themselves look like the harvested carrots in the reference images. Bright, saturated colours so that the crop is recognisable at a glance even when tiny and stands out clearly against white snow and dark soil.",
+   "specificChecks": "40px で何の作物か読める／採れる直前でおいしそう",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 22000,
+   "note": "2026-12-09 決定の記録 0066 表3（畑を島の地図の上に置く。オーナー 12/09「畑（Hay Day のように）」）",
+   "drawStep": 23,
+   "bakeAs": "overlay",
+   "overlayOn": "farm-plot-empty",
+   "overlayBox": [
+    0.18,
+    0.0,
+    0.77,
+    0.625
+   ]
+  },
+  {
+   "key": "crop-paprika-grow",
+   "manifestKeys": [
+    "crop-paprika-grow"
+   ],
+   "ja": "畑の作物の育ちかけ: パプリカ（farm-plot-empty と同じ大きさの透明な地に、土の部分だけ。木枠の上に重ねる）",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 24,
+    "note": "重ねる絵（bakeAs overlay）。焼いた絵は farm-plot-empty と同じ縦横・同じ足元。背は物そのものの下限（A1）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    720,
+    192
+   ],
+   "bakePx": "720×192",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/crop-paprika-grow.webp",
+   "usedBy": "畑の区画の育ちかけ（0066 5.）",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the front and above at about 30 degrees, exactly the same camera as the garden bed with sprouts in the reference images, centred, nothing cropped.\nSCENE: PNG with a fully transparent background; only the plants, filling the width of the image; no wooden frame, no garland, no snow, no soil bed, no ground, no shadow, no basket, no text.\n\nSUBJECT: The growing crop for one garden bed, young bell pepper plants tied to short wooden sticks: bushy glossy green leaves with small glossy green unripe bell peppers hanging; arranged exactly like the sprouts in the garden bed in the reference images: nine plants in a neat grid of three rows of three, as if planted in the bed's three soil rows (the back row a little higher and a little smaller, the front row lower and larger, even spacing, the whole group about twice as wide as it is deep). Each plant stands on its own tiny round mound of dark brown soil. The bell peppers themselves look like the harvested bell peppers in the reference images. Bright, saturated colours so that the crop is recognisable at a glance even when tiny and stands out clearly against white snow and dark soil.",
+   "specificChecks": "作物が見分けられる／まだ実っていない",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 22000,
+   "note": "2026-12-09 決定の記録 0066 表3（畑を島の地図の上に置く。オーナー 12/09「畑（Hay Day のように）」）",
+   "drawStep": 23,
+   "bakeAs": "overlay",
+   "overlayOn": "farm-plot-empty",
+   "overlayBox": [
+    0.18,
+    0.0,
+    0.77,
+    0.625
+   ]
+  },
+  {
+   "key": "crop-paprika-ripe",
+   "manifestKeys": [
+    "crop-paprika-ripe"
+   ],
+   "ja": "畑の作物の実り: パプリカ（farm-plot-empty と同じ大きさの透明な地に、土の部分だけ。木枠の上に重ねる）",
+   "group": "farm",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 90,
+    "h": 24,
+    "note": "重ねる絵（bakeAs overlay）。焼いた絵は farm-plot-empty と同じ縦横・同じ足元。背は物そのものの下限（A1）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    720,
+    192
+   ],
+   "bakePx": "720×192",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/prop/crop-paprika-ripe.webp",
+   "usedBy": "畑の区画の実り（0066 5.）",
+   "layoutCount": 0,
+   "subject": "VIEW: seen from the front and above at about 30 degrees, exactly the same camera as the garden bed with sprouts in the reference images, centred, nothing cropped.\nSCENE: PNG with a fully transparent background; only the plants, filling the width of the image; no wooden frame, no garland, no snow, no soil bed, no ground, no shadow, no basket, no text.\n\nSUBJECT: The ripe crop for one garden bed, ripe bell pepper plants tied to short wooden sticks, heavy with big glossy bright red and bright yellow bell peppers; arranged exactly like the sprouts in the garden bed in the reference images: nine plants in a neat grid of three rows of three, as if planted in the bed's three soil rows (the back row a little higher and a little smaller, the front row lower and larger, even spacing, the whole group about twice as wide as it is deep). Each plant stands on its own tiny round mound of dark brown soil. The bell peppers themselves look like the harvested bell peppers in the reference images. Bright, saturated colours so that the crop is recognisable at a glance even when tiny and stands out clearly against white snow and dark soil.",
+   "specificChecks": "40px で何の作物か読める／採れる直前でおいしそう",
+   "checks": [
+    "A1",
+    "A4",
+    "A7",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 22000,
+   "note": "2026-12-09 決定の記録 0066 表3（畑を島の地図の上に置く。オーナー 12/09「畑（Hay Day のように）」）",
+   "drawStep": 23,
+   "bakeAs": "overlay",
+   "overlayOn": "farm-plot-empty",
+   "overlayBox": [
+    0.18,
+    0.0,
+    0.77,
+    0.625
+   ]
   }
  ],
  "keep": [
@@ -8588,12 +9608,12 @@
   }
  ],
  "totals": {
-  "all": 101,
-  "must": 70,
+  "all": 121,
+  "must": 90,
   "later": 31,
-  "mustWebpBytes": 2104869,
+  "mustWebpBytes": 2520869,
   "laterWebpBytes": 506041,
-  "mustImagesToDraw": 69,
+  "mustImagesToDraw": 89,
   "notFittingCanvas": [
    "column-theatre-built"
   ]

@@ -2151,6 +2151,124 @@
    }
   }
  },
+ "farm-fence-wattle": {
+  "job": "farm-fence-wattle",
+  "v": 1,
+  "prompt_sha": "67d9148e9c",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18f79e-140c-83ec-89bb-0a4ecb157420",
+  "drawn": "2026-12-09",
+  "step": 22,
+  "thread": "s22-farm-plot-sown",
+  "refs": [
+   "ref-farm-plot-empty-farm-plot-empty-2752a15e.png",
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png"
+  ],
+  "haze_dropped": 6446,
+  "alpha_step": 4,
+  "file": "/game/prop/farm-fence-wattle.webp",
+  "w": 885,
+  "h": 272,
+  "anchor": [
+   0.489,
+   0.926
+  ],
+  "cutout": false,
+  "specks_dropped": 6,
+  "obj_h_raw": 482,
+  "need_h": 240.0,
+  "scale": 0.4979,
+  "bytes": 25530,
+  "shadow": {
+   "px": 31232,
+   "q95_before": 231,
+   "scale": 0.498
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 482px / 要 240px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 1/6123（0.02%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.027・暗5% 0.40・彩度 0.68・影 16.9・影の重心 +52px（右が +）・色 #525B7C・黄土の上で 中央値 25.3 段・90%点 48.8 段暗く（線 10・25。28281px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -0.0°・右 +0.1°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 24.9KB / 見込み 20.9KB ×1.5 = 31.3KB"
+   }
+  }
+ },
+ "farm-gate-wattle": {
+  "job": "farm-gate-wattle",
+  "v": 1,
+  "prompt_sha": "b8d6e5cb61",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18f79e-140c-83ec-89bb-0a4ecb157420",
+  "drawn": "2026-12-09",
+  "step": 22,
+  "thread": "s22-farm-plot-sown",
+  "refs": [
+   "ref-farm-plot-empty-farm-plot-empty-2752a15e.png",
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png"
+  ],
+  "haze_dropped": 10435,
+  "alpha_step": 4,
+  "file": "/game/prop/farm-gate-wattle.webp",
+  "w": 882,
+  "h": 350,
+  "anchor": [
+   0.494,
+   0.949
+  ],
+  "cutout": false,
+  "specks_dropped": 4,
+  "obj_h_raw": 654,
+  "need_h": 320.0,
+  "scale": 0.4893,
+  "bytes": 30394,
+  "shadow": {
+   "px": 22273,
+   "q95_before": 187,
+   "scale": 0.615
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 654px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 2/7407（0.03%）・穴 2（905px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.035・暗5% 0.43・彩度 0.71・影 13.1・影の重心 +32px（右が +）・色 #5D607B・黄土の上で 中央値 20.8 段・90%点 46.5 段暗く（線 10・25。20552px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +1.9°・右 -1.5°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 29.7KB / 見込み 27.6KB ×1.5 = 41.3KB"
+   }
+  }
+ },
  "farm-plot-empty": {
   "job": "farm-plot-empty",
   "v": 1,
@@ -2249,6 +2367,104 @@
    }
   }
  },
+ "farm-plot-snow": {
+  "job": "farm-plot-snow",
+  "v": 1,
+  "prompt_sha": "c7485cbd1a",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18f79e-140c-83ec-89bb-0a4ecb157420",
+  "drawn": "2026-12-09",
+  "step": 22,
+  "thread": "s22-farm-plot-sown",
+  "refs": [
+   "ref-farm-plot-empty-farm-plot-empty-2752a15e.png",
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png"
+  ],
+  "file": "/game/prop/farm-plot-snow.webp",
+  "w": 692,
+  "h": 488,
+  "anchor": [
+   0.477,
+   0.961
+  ],
+  "cutout": false,
+  "specks_dropped": 13,
+  "obj_h_raw": 928,
+  "need_h": 456.0,
+  "scale": 0.4914,
+  "bytes": 30592,
+  "shadow": {
+   "px": 24577,
+   "q95_before": 160,
+   "scale": 0.719
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 928px / 要 456px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 750px（物の 0.08%。湯気・煙なら目で見る）・白い縁 3/5239（0.06%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.024・暗5% 0.60・彩度 0.12・影 26.8・影の重心 +311px（右が +）・色 #555E80・黄土の上で 中央値 27.6 段・90%点 48.8 段暗く（線 10・25。23384px）"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 29.9KB / 見込み 23.4KB ×1.5 = 35.2KB"
+   }
+  }
+ },
+ "farm-plot-sown": {
+  "job": "farm-plot-sown",
+  "v": 1,
+  "prompt_sha": "5a2ecc417b",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18f79e-140c-83ec-89bb-0a4ecb157420",
+  "drawn": "2026-12-09",
+  "step": 22,
+  "thread": "s22-farm-plot-sown",
+  "refs": [
+   "ref-farm-plot-empty-farm-plot-empty-2752a15e.png",
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png"
+  ],
+  "file": "/game/prop/farm-plot-sown.webp",
+  "w": 711,
+  "h": 485,
+  "anchor": [
+   0.469,
+   0.965
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 947,
+  "need_h": 456.0,
+  "scale": 0.4815,
+  "bytes": 35026,
+  "shadow": {
+   "px": 21151,
+   "q95_before": 151,
+   "scale": 0.762
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 947px / 要 456px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 2039px（物の 0.20%。湯気・煙なら目で見る）・白い縁 0/5333（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.051・暗5% 0.40・彩度 0.62・影 27.6・影の重心 +431px（右が +）・色 #596283・黄土の上で 中央値 29.4 段・90%点 48.3 段暗く（線 10・25。20253px）"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 34.2KB / 見込み 23.4KB ×1.5 = 35.2KB"
+   }
+  }
+ },
  "farm-plot-sprout": {
   "job": "farm-plot-sprout",
   "v": 1,
@@ -2295,6 +2511,56 @@
    "A12": {
     "ok": false,
     "value": "webp 40.3KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
+ "farm-ridge-snow": {
+  "job": "farm-ridge-snow",
+  "v": 1,
+  "prompt_sha": "1fceec6bf8",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18f79e-140c-83ec-89bb-0a4ecb157420",
+  "drawn": "2026-12-09",
+  "step": 22,
+  "thread": "s22-farm-plot-sown",
+  "refs": [
+   "ref-farm-plot-empty-farm-plot-empty-2752a15e.png",
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png"
+  ],
+  "haze_dropped": 23613,
+  "file": "/game/prop/farm-ridge-snow.webp",
+  "w": 712,
+  "h": 319,
+  "anchor": [
+   0.485,
+   0.944
+  ],
+  "cutout": false,
+  "specks_dropped": 5,
+  "obj_h_raw": 576,
+  "need_h": 288.0,
+  "scale": 0.5,
+  "bytes": 13932,
+  "shadow": {
+   "px": 18564,
+   "q95_before": 137,
+   "scale": 0.839
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 576px / 要 288px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 24/4054（0.59%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.020・暗5% 0.53・彩度 0.09・影 13.8・影の重心 +168px（右が +）・色 #545E7F・黄土の上で 中央値 21.7 段・90%点 46.1 段暗く（線 10・25。17799px）"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 13.6KB / 見込み 19.4KB ×1.5 = 29.1KB"
    }
   }
  },
@@ -4135,7 +4401,8 @@
    "photo-89d6ae199045.png",
    "photo-a32c17bb2f54.png"
   ],
-  "why": "オーナーの名指し（decisions2 0-14）: 銅像の並ぶ橋。像を主人公より背の高い立像に（第5周 v4。四隅の4体を誇張。背の比べに出会った人の絵を添える）",
+  "why": "オーナーの名指し（decisions2 0-14）: 銅像の並ぶ橋。像を主人公より背の高い立像に（第5周 v4。四隅の4体を誇張。背の比べに出会った人の絵を添える）。焼くとき接地影の alpha を 4 段ごとに丸める（第5周 A12 68.7KB ＞ 65.9KB。色の q85 はそのまま）",
+  "alpha_step": 4,
   "file": "/game/plot/statue-bridge-built.webp",
   "w": 930,
   "h": 635,
@@ -4148,7 +4415,7 @@
   "obj_h_raw": 931,
   "need_h": 600.0,
   "scale": 0.6445,
-  "bytes": 70326,
+  "bytes": 63064,
   "shadow": {
    "px": 62919,
    "q95_before": 191,
@@ -4172,16 +4439,16 @@
     "value": "縁差 0.024・暗5% 0.33・彩度 0.20・影 51.0・影の重心 +47px（右が +）・色 #515A7A・黄土の上で 中央値 41.6 段・90%点 48.8 段暗く（線 10・25。60824px）"
    },
    "A9": {
-    "ok": false,
-    "value": "足元の線 左 -2.6°・右 +3.1°（戸口の向きは目で見る）"
+    "ok": true,
+    "value": "足元の線 左 -0.4°・右 +0.3°（戸口の向きは目で見る）"
    },
    "A11": {
     "ok": true,
     "value": "足もとの雪の縁 23px（背の 2.5%）・下12%の芝色 0.0%"
    },
    "A12": {
-    "ok": false,
-    "value": "webp 68.7KB / 見込み 43.9KB ×1.5 = 65.9KB"
+    "ok": true,
+    "value": "webp 61.6KB / 見込み 43.9KB ×1.5 = 65.9KB"
    }
   }
  },
@@ -4197,9 +4464,11 @@
    "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
    "ref-discount-store-discount-store-29836c39.png"
   ],
+  "why": "焼くとき縁の外の靄（alpha 9〜20 の光の輪）を落とす（第5周 A7 半端な alpha 3.9%）",
+  "haze_dropped": 47173,
   "file": "/game/ui/store-shelf.webp",
   "w": 720,
-  "h": 245,
+  "h": 242,
   "anchor": [
    0.5,
    0.963
@@ -4208,8 +4477,8 @@
   "specks_dropped": 1,
   "obj_h_raw": 649,
   "need_h": 320.0,
-  "scale": 0.3432,
-  "bytes": 30764,
+  "scale": 0.3453,
+  "bytes": 28664,
   "shadow": {
    "px": 28373,
    "dropped": true
@@ -4220,12 +4489,12 @@
     "value": "物の背 649px / 要 320px"
    },
    "A7": {
-    "ok": false,
-    "value": "影でない半端な alpha 47172px（物の 3.94%。湯気・煙なら目で見る）・白い縁 13/5934（0.22%）・穴 0（0px。目で見る）・離れた粒 0"
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 11/6117（0.18%）・穴 0（0px。目で見る）・離れた粒 0"
    },
    "A12": {
     "ok": true,
-    "value": "webp 30.0KB / 見込み 39.1KB ×1.5 = 58.6KB"
+    "value": "webp 28.0KB / 見込み 39.1KB ×1.5 = 58.6KB"
    }
   }
  },
