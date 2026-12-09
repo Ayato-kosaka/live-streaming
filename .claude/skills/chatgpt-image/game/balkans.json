@@ -262,6 +262,18 @@
     ]
    ],
    "why": "出会った人: 正面 → 横向きを同じ会話で（同じ人に見えるように）"
+  },
+  "20": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "rare-gear"
+    }
+   ],
+   "thread": "all",
+   "why": "メニューのタイル4枚を1つの会話で続けて描く（同じ視点・光・縁）。参照は島の絵と持ち物の札の絵"
   }
  },
  "items": {
@@ -512,6 +524,7 @@
    "why": "decisions2 1-11: 配信で作った回の写真（オーナーのカードの写真が第一）を参照に、器もそのまま描く。画風の REF は作った料理の家"
   },
   "statue-bridge-built": {
+   "v": 2,
    "refs": [
     {
      "key": "walked-countries-han"
@@ -521,9 +534,12 @@
     },
     {
      "file": "plot/statue-bridge/card-1-idJB58.jpg"
+    },
+    {
+     "file": "plot/statue-bridge/3-CKJvprUMOgA-0_32_30.jpg"
     }
    ],
-   "why": "オーナーの名指し（decisions2 0-14）: 銅像の並ぶ橋。配信の写真を参照に"
+   "why": "オーナーの名指し（decisions2 0-14）: 銅像の並ぶ橋。像を人より大きく、白い高い台座つきに（第5周）"
   },
   "xmas-market-theatre-built": {
    "refs": [
@@ -563,7 +579,7 @@
    "why": "オーナーの名指し: ソフィアのクリスマスマーケット（大きい市）"
   },
   "ferris-wheel-built": {
-   "v": 2,
+   "v": 3,
    "refs": [
     {
      "key": "walked-countries-han"
@@ -572,13 +588,13 @@
      "key": "cooked-dishes-mehana"
     },
     {
-     "file": "plot/ferris-wheel/card-3-ndT1N8.jpg"
+     "file": "plot/ferris-wheel/card-1-IQEWyX.jpg"
     },
     {
-     "file": "plot/ferris-wheel/2-AaHIlPiYMdI-1_10_10.jpg"
+     "file": "plot/ferris-wheel/card-3-ndT1N8.jpg"
     }
    ],
-   "why": "オーナーの指摘 0-14: 観覧車を実物に寄せる（白い骨組み・白いゴンドラ・虹色の電球・足元の白い柵と小屋）"
+   "why": "オーナーの指摘 0-14: 観覧車を実物に寄せる。カード（11-29）の緑一色の LED・細いスポーク多数・白い四角い箱のゴンドラ（第5周）"
   },
   "river-galleon-built": {
    "refs": [
@@ -858,6 +874,22 @@
     }
    ],
    "why": "decisions2 1-11: いまの絵は写真と並べて「あれ」と分からない（形が別物・マンサード屋根）。配信の写真を添えて描き直す"
+  },
+  "npc-fred": {
+   "v": 2,
+   "why": "オーナーの描写（12/09）に合わせて頼み書きを直した（エプロン・整えたひげ・腕組みを外す）。描き直しは新しい会話で"
+  },
+  "npc-fred-side": {
+   "v": 2,
+   "why": "オーナーの描写（12/09）に合わせて頼み書きを直した（エプロン・整えたひげ・腕組みを外す）。描き直しは新しい会話で"
+  },
+  "npc-nextlevel": {
+   "v": 2,
+   "why": "オーナーの描写（12/09）に合わせて頼み書きを直した（エプロン・整えたひげ・腕組みを外す）。描き直しは新しい会話で"
+  },
+  "npc-nextlevel-side": {
+   "v": 2,
+   "why": "オーナーの描写（12/09）に合わせて頼み書きを直した（エプロン・整えたひげ・腕組みを外す）。描き直しは新しい会話で"
   }
  },
  "refs_note": "参照 {\"file\": …} は、配信の写真の置き場（game_art.py の --refs）からの相対の道。写真そのものは置かない（オーナーの写真・配信の静止画）"

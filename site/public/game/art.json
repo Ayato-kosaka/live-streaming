@@ -530,31 +530,31 @@
  },
  "ferris-wheel:before": {
   "src": "/game/plot/ferris-wheel-before.webp",
-  "w": 1188,
-  "h": 1078,
+  "w": 992,
+  "h": 1069,
   "anchor": [
-   0.48,
-   0.973
+   0.475,
+   0.979
   ],
   "state": "before"
  },
  "ferris-wheel:built": {
   "src": "/game/plot/ferris-wheel-built.webp",
-  "w": 1188,
-  "h": 1078,
+  "w": 992,
+  "h": 1069,
   "anchor": [
-   0.48,
-   0.973
+   0.475,
+   0.979
   ],
   "state": "built"
  },
  "ferris-wheel:plan": {
   "src": "/game/plot/ferris-wheel-before.webp",
-  "w": 1188,
-  "h": 1078,
+  "w": 992,
+  "h": 1069,
   "anchor": [
-   0.48,
-   0.973
+   0.475,
+   0.979
   ],
   "k": 0.17,
   "state": "plan"
@@ -864,38 +864,38 @@
  },
  "npc-fred": {
   "src": "/game/npc/npc-fred.webp",
-  "w": 177,
-  "h": 362,
+  "w": 182,
+  "h": 367,
   "anchor": [
-   0.404,
-   0.967
+   0.459,
+   0.959
   ]
  },
  "npc-fred-side": {
   "src": "/game/npc/npc-fred-side.webp",
-  "w": 187,
-  "h": 365,
+  "w": 181,
+  "h": 373,
   "anchor": [
-   0.532,
-   0.959
+   0.497,
+   0.944
   ]
  },
  "npc-nextlevel": {
   "src": "/game/npc/npc-nextlevel.webp",
-  "w": 180,
-  "h": 370,
+  "w": 200,
+  "h": 366,
   "anchor": [
-   0.494,
-   0.949
+   0.492,
+   0.959
   ]
  },
  "npc-nextlevel-side": {
   "src": "/game/npc/npc-nextlevel-side.webp",
-  "w": 201,
-  "h": 367,
+  "w": 197,
+  "h": 364,
   "anchor": [
-   0.483,
-   0.954
+   0.513,
+   0.962
   ]
  },
  "oldtown-terrace:before": {
@@ -1323,35 +1323,35 @@
  },
  "statue-bridge:before": {
   "src": "/game/plot/statue-bridge-before.webp",
-  "w": 1919,
-  "h": 650,
+  "w": 1284,
+  "h": 636,
   "anchor": [
-   0.499,
-   0.957
+   0.496,
+   0.97
   ],
-  "k": 0.0782,
+  "k": 0.11687,
   "state": "before"
  },
  "statue-bridge:built": {
   "src": "/game/plot/statue-bridge-built.webp",
-  "w": 1919,
-  "h": 650,
+  "w": 1284,
+  "h": 636,
   "anchor": [
-   0.499,
-   0.957
+   0.496,
+   0.97
   ],
   "state": "built",
-  "k": 0.0782
+  "k": 0.11687
  },
  "statue-bridge:plan": {
   "src": "/game/plot/statue-bridge-before.webp",
-  "w": 1919,
-  "h": 650,
+  "w": 1284,
+  "h": 636,
   "anchor": [
-   0.499,
-   0.957
+   0.496,
+   0.97
   ],
-  "k": 0.0782,
+  "k": 0.11687,
   "state": "plan"
  },
  "stone-bridge:before": {
