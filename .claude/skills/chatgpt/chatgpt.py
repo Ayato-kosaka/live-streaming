@@ -49,9 +49,11 @@ class Limited(RuntimeError):
     """ChatGPT が「Too many requests」などで受け付けていない。休めば戻る（2026-11-28、100枚の一括の途中で出た）"""
 
 
-# 混んでいる・上限の知らせ。出ているあいだは入力欄もファイルの口も出ず、送っても描かれない
+# 混んでいる・上限の知らせ。出ているあいだは入力欄もファイルの口も出ず、送っても描かれない。
+# 絵の枠を使い切ったときの返事は「There’s not enough usage available on your plan to create images right now, but more
+# will be available after 2:10 PM.」（2026-12-09。読めずに1品900秒ずつ待った）
 LIMIT_RE = (r"too many requests|requests too quickly|you['’]ve (hit|reached)|limit resets|image generation limit"
-            r"|try again (later|in)|リクエストが多すぎ|上限に達|しばらく(待って|してから)")
+            r"|try again (later|in)|not enough usage available|リクエストが多すぎ|上限に達|しばらく(待って|してから)")
 
 
 def limited(t) -> str:

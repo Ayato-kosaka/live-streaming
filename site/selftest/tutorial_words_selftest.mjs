@@ -48,6 +48,8 @@ const rides = read("components/game/rides.ts");
 
 const longest = (xs) => xs.reduce((a, b) => ([...b].length > [...a].length ? b : a), "");
 const NAMES = readConst(words, "NAMES");
+/* メニューの趣味のタイルの名前（`words.ts` の HOBBY_TILE。案内が「メニューの〇〇を開いてみよう」で差し込む） */
+const HOBBY_TILE = readConst(words, "HOBBY_TILE");
 const slugs = must(readArray(game, "GAME_RECIPES", {keys: ["slug"]}), "content/game.ts の GAME_RECIPES").map((r) => r.slug);
 const nameOf = new Map();
 for (const r of must(readArray(recipes, "RECIPES", {keys: ["slug", "name"]}), "content/recipes.ts の RECIPES")) if (!nameOf.has(r.slug)) nameOf.set(r.slug, r.name);
@@ -83,6 +85,7 @@ function fill(expr) {
   if (lits.length) return longest(lits.map((x) => x.replace(/\$\{([^}]*)\}/g, (_, x2) => fill(x2) ?? "?")));
   let m;
   if ((m = /^NAMES\.(\w+)$/.exec(e))) return NAMES[m[1]];
+  if ((m = /^HOBBY_TILE\.(\w+)$/.exec(e))) return HOBBY_TILE?.[m[1]] ?? null;
   if (/^(FIRST_ERRAND|tier)\.name$/.test(e)) return L.tier;
   if (/^rideOf\(.*\)\.name$/.test(e)) return L.ride;
   if (/^dishName\(/.test(e)) return L.dish;

@@ -215,43 +215,8 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   opacity: var(--to, 0);
   pointer-events: none;
 }
-.gi-place .gi-tail { --to: 1; --tx: 50%; }
 
-/* ---- 遊びの場所の小さい札（2.3）。案内の行き先1つだけ。押すと近景でその前に降りる ---- */
-.gi-places { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.gi-place {
-  position: absolute;
-  left: 0;
-  top: 0;
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  height: 24px;
-  padding: 0 4px;
-  /* 入口の札と同じ木の立て札（形を1つにそろえる。r4） */
-  border: 2px solid var(--frame-dark);
-  border-radius: 8px;
-  background: linear-gradient(180deg, #fffaf0 0%, #fff8e4 46%, #f6e6c2 100%);
-  box-shadow: 0 var(--pop-d0) 0 var(--frame-deep), 0 3px 6px rgba(40, 62, 92, 0.22);
-  color: var(--ink);
-  font: inherit;
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-  pointer-events: auto;
-  -webkit-tap-highlight-color: transparent;
-}
-.gi-place::before { content: ""; position: absolute; left: min(0px, calc(50% - 22px)); right: min(0px, calc(50% - 22px)); top: -12px; bottom: -12px; }
-.gi-place:focus-visible { outline: 3px solid #fffdf6; outline-offset: 2px; }
-.gi-place-arrow { flex: none; margin: 0 4px 0 -2px; color: #e0662a; filter: drop-shadow(0 1px 1px rgba(40, 62, 92, 0.3)); }
-.gi-place[data-side="r"] .gi-place-arrow { order: 1; margin: 0 -2px 0 4px; transform: scaleX(-1); }
-
-/* 案内の輪（2.3・3.8）。行き先の札と、メニューの行き先のときの時計 */
-.gi-place.is-guide,
+/* 案内の輪（2.3・3.8）。メニューの行き先のときの時計 */
 .gm-watch.is-guide .gm-face { animation: gi-guide 1.4s ease-in-out infinite; }
 @keyframes gi-guide {
   0%, 100% { box-shadow: 0 0 0 2px #ffd34d, 0 0 0 5px rgba(255, 211, 77, 0.35); }
@@ -559,14 +524,13 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
    切り替えの始めに出ていたものを 150ms でうすくして終わり（400ms）で隠し、新しく出るものは
    終わりの 150ms で出す（1.3）。隠したものは visibility:hidden（Tab と読み上げから外れる。HTML には残る） */
 .gi-doors,
-.gi-places,
 .gi-walk,
 .gi-atlas,
 .gi-today,
 .gi-look,
 .gi-stick,
 .gm { transition: opacity 0.15s ease 0.25s, visibility 0s linear 0.25s; }
-.gi-frame[data-view="near"] :is(.gi-doors, .gi-places, .gi-walk, .gi-atlas, .gi-today),
+.gi-frame[data-view="near"] :is(.gi-doors, .gi-walk, .gi-atlas, .gi-today),
 .gi-frame:not([data-view="near"]) :is(.gi-look, .gi-stick) {
   opacity: 0;
   visibility: hidden;
@@ -584,7 +548,6 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   .gi-poster,
   .gi-world,
   .gi-doors,
-  .gi-places,
   .gi-walk,
   .gi-atlas,
   .gi-today,
@@ -592,8 +555,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   .gi-stick,
   .gm,
   .gi-frame .gi-sign,
-  .gi-frame[data-view] :is(.gi-doors, .gi-places, .gi-walk, .gi-atlas, .gi-today, .gi-look, .gi-stick, .gi-sign) { transition: none; }
-  .gi-place.is-guide,
+  .gi-frame[data-view] :is(.gi-doors, .gi-walk, .gi-atlas, .gi-today, .gi-look, .gi-stick, .gi-sign) { transition: none; }
   .gm-watch.is-guide .gm-face { animation: none; box-shadow: 0 0 0 3px #ffd34d; }
   .gi-walk-ring,
   .gi-veil-ring { animation-duration: 2.4s; }
@@ -633,7 +595,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
    開いた紙の上ふちで看板の一言が横に切れて半分だけ見え、紙と表紙が主役を取り合った（r4）。
    紙を閉じれば戻る（h1 は読み上げの見出しに残す） */
 .gi-frame:has(.gm[data-open="true"], .gi-play[data-sheet]) ~ .hero-ui .hero-copy,
-.gi-frame:has(.gm[data-open="true"], .gi-play[data-sheet]) :is(.gi-sign, .gi-today, .gi-places) {
+.gi-frame:has(.gm[data-open="true"], .gi-play[data-sheet]) :is(.gi-sign, .gi-today) {
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.12s ease, visibility 0s linear 0.12s;

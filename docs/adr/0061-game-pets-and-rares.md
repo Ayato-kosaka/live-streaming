@@ -1,7 +1,7 @@
 # 0061 ペット屋・着せ替えの2枠（ペット1＋品1）・おつかいのめずらしい品
 
 - 日付: 2026-12-09
-- 状態: 決定
+- 状態: 採用（0068 で一部を置き換え）
 - 関わる仕様: `docs/island-game.md`（G-27・G-28・G-99・G-30・G-31・4章のおつかい）・`docs/island-api.md`（`POST /game/act`）・`docs/island-db.md`（`gamePlayers` の `pets`・`rares`・`wear.pet`）
 - 決まりの表: `site/content/game.ts`（`PETS`・`RARE_ITEMS`・`RARE_CHANCE`・`Wear`）。試算: `tools/game/econ_sim.mjs`（帯 `petFirstWeeks`・`petSecondAfterWeeks`）
 

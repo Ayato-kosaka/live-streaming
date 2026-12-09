@@ -14,17 +14,19 @@
 
 import { AYATO_WALK_SRC } from "@/lib/ayatoArt";
 import { PLACES } from "@/components/island/layout";
-import { ART, bridgeArt, spriteArt, townArt, type Art } from "./art";
+import { ART, bridgeArt, hasGameArt, loOf, spriteArt, townArt, type Art } from "./art";
 import { gameIslandOf } from "./islands";
 import type { HouseDef } from "./islands/types";
+import { newFacilities } from "./layout";
 
 /** 描き手がはじめに必ず読む絵の道（`scene.ts` の `first` と同じ並び） */
 export function firstArtSrcs(island: string): string[] {
   const def = gameIslandOf(island);
   if (!def) return [];
   const out = new Set<string>();
+  /* 建物の絵は、描き手が最初に読む小さい写し（`loOf`）を温める。元の絵は近景で近づいてから読む */
   const add = (a: Art | null | undefined) => {
-    if (a?.src) out.add(a.src);
+    if (a?.src) out.add(loOf(a.src)?.src ?? a.src);
   };
   const keys = [
     ...def.ground.map((g) => g.art),
@@ -48,6 +50,9 @@ export function firstArtSrcs(island: string): string[] {
     ...(def.wardrobe ? [def.wardrobe] : []),
     ...(def.petShop ? [def.petShop] : []),
     ...(def.store ? [def.store] : []),
+    ...newFacilities(def)
+      .filter(([, h]) => hasGameArt(h.art))
+      .map(([, h]) => h),
   ];
   for (const h of houses) {
     add(townArt(h));

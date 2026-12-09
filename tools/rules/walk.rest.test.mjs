@@ -131,6 +131,9 @@ await t("手に持つ料理つき", "ok", () =>
   put("uidA", fields("iconA", { dish: { stringValue: "banitsa" }, wx: { doubleValue: 0.72 }, wy: { doubleValue: 0.58 }, ws: { doubleValue: 0.32 } }), A),
 );
 await sleep(1100);
+/* 島を広げたので、位置は 20,000 まで受ける（地図の担当の広げた島。決定の記録 0068 の第2版） */
+await t("広げた島の奥（19,500）", "ok", () => put("uidA", fields("iconA", { x: { doubleValue: 19500 }, y: { doubleValue: 19500 } }), A));
+await sleep(1100);
 await t("居なくなった印", "ok", () => put("uidA", fields("iconA", { gone: { booleanValue: true }, walking: { booleanValue: false } }), A));
 await t("通行証を持つ人が読む", "ok", () => read(A));
 await t("通行証の無い人が読む（ログインだけ）", "deny", () => read(C));

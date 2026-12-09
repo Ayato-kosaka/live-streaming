@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * **時短のボタン。** かまどにも小鳥にも同じものを出す（時短は1つの仕組み。`SKIP`）。
+ * **時短のボタン。** かまどにも、おつかい鶏にも同じものを出す（時短は1つの仕組み。`SKIP`）。
  *
  * - ジュエル … 持っている人にだけ出す。足りなければ押せない。**案内のあいだ**
  *   （その用事をまだ一度も受け取っていない。`me.tutorial`）は、はじめに配ったジュエルで
@@ -20,7 +20,8 @@ const AD_PAD_MS = 800;
 
 export default function Skip({ p, job, left, first }: { p: Play; job: string; left: number; first: string }) {
   const me = p.me;
-  const tut = job === "errand" ? me.tutorial.errand : me.tutorial.cook;
+  /* `job` はおつかい鶏の id（`hen-*`）かかまどの id。口の互換の `errand`（いちばん早い鶏）は使わない（G-120） */
+  const tut = job.startsWith("hen") ? me.tutorial.errand : me.tutorial.cook;
   const need = jewelsToFinish(left);
   const can = me.jewels.debt === 0 && me.jewels.n >= need;
   /* 案内のあいだで、ジュエルで終わらせられるときは、それだけを出す（覚えることを1つにする） */
