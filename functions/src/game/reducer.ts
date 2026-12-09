@@ -26,6 +26,10 @@ import {
   WEAR_DEFAULT,
   WEAR_RANGE,
   adDay,
+  findPet,
+  findRare,
+  rareFor,
+  rareRoll,
   buybackPrice,
   cookMinutes,
   deliverRoom,
@@ -93,6 +97,10 @@ export type Life = {
   /** かまど → 用事。空のかまどは持たない */
   stoves: Record<string, CookJob>;
   wear: Wear;
+  /** 買ったペット（`PETS` の id。決定の記録 NNNN）。売れない・手放せない */
+  pets: string[];
+  /** おつかいで持ち帰っためずらしい品（id → 数）。売れない・市場に出せない */
+  rares: Record<string, number>;
   /**
    * 案内（G-86）がまだその段を出すか。**その用事をまだ一度も受け取っていなければ true**。
    * 時短の出どころではない（案内の時短は、はじめに配るジュエル。0051 決定5）
@@ -262,14 +270,25 @@ export function parseAct(body: unknown): Act | null {
     const w = body.wear;
     if (!isObj(w)) return null;
     const dish = w.dish;
-    if (dish !== null && !(typeof dish === "string" && SLUGS.has(dish))) {
+    /* 品は料理か、めずらしい品（決定の記録 NNNN） */
+    if (dish !== null && !(typeof dish === "string" &&
+      (SLUGS.has(dish) || !!findRare(dish)))) {
+      return null;
+    }
+    /* ペットは無し（null・欄なし）か、在るペット */
+    const pet = w.pet ?? null;
+    if (pet !== null && !(typeof pet === "string" && findPet(pet))) {
       return null;
     }
     if (!within(w.x, WEAR_RANGE.x) || !within(w.y, WEAR_RANGE.y) ||
       !within(w.s, WEAR_RANGE.s)) {
       return null;
     }
-    return {op, type: "wear", wear: {dish, x: w.x, y: w.y, s: w.s}};
+    return {op, type: "wear", wear: {dish, x: w.x, y: w.y, s: w.s, pet}};
+  }
+  case "pet.buy": {
+    const pet = str("pet");
+    return findPet(pet) ? {op, type: "pet.buy", pet} : null;
   }
   default:
     return null;
@@ -333,6 +352,7 @@ export function lifeOf(v: Record<string, unknown>): Life | null {
     x: typeof w.x === "number" ? w.x : WEAR_DEFAULT.x,
     y: typeof w.y === "number" ? w.y : WEAR_DEFAULT.y,
     s: typeof w.s === "number" ? w.s : WEAR_DEFAULT.s,
+    pet: typeof w.pet === "string" ? w.pet : null,
   };
   const t = isObj(v.tutorial) ? v.tutorial : {};
   const ads = isObj(v.ads) ? v.ads : {};
@@ -354,6 +374,8 @@ export function lifeOf(v: Record<string, unknown>): Life | null {
       {...errand, tier: errand.tier as ErrandJob["tier"]} : null,
     stoves,
     wear,
+    pets: strs(v.pets).filter((x) => !!findPet(x)),
+    rares: counts(v.rares),
     tutorial: {cook: t.cook === true, errand: t.errand === true},
     deck: {
       seed: Number(deck.seed) >>> 0,
@@ -407,6 +429,8 @@ export function starterLife(
     errand: null,
     stoves: {},
     wear: {...WEAR_DEFAULT},
+    pets: [],
+    rares: {},
     tutorial: {cook: true, errand: true},
     deck: {seed: seed >>> 0, drawn: 0, count: 0},
     ads: {day: "", used: 0},
@@ -659,13 +683,22 @@ export function reduce(
     const haul = errandHaul(d.seed, d.drawn, d.count, e.tier);
     for (const c of haul.cards) addToBag(next.bag, materialKey(c), 1);
     next.coins += haul.coins;
+    /* まれに、めずらしい品（持っていない品から。数は `RARE_CHANCE`。決定の記録 NNNN）。
+       引きは山札と別の種の流れで、素材とコインの数は変えない */
+    const roll = rareRoll(d.seed, d.count, e.tier);
+    const rare = roll === null ? null : rareFor(roll, next.rares);
+    if (rare) next.rares[rare.id] = (next.rares[rare.id] ?? 0) + 1;
     d.drawn += haul.cards.length;
     d.count += 1;
     next.errand = null;
     next.tutorial.errand = false;
     /* **受け取ったおつかいだけを、島で1回だけ数える**（建設クエストの条件。G-35） */
     effects.push({kind: "errand", tier: e.tier});
-    got = {cards: haul.cards as MaterialId[], coins: haul.coins};
+    got = {
+      cards: haul.cards as MaterialId[],
+      coins: haul.coins,
+      ...(rare ? {rare: rare.id} : {}),
+    };
     break;
   }
   case "cook.start": {
@@ -809,8 +842,26 @@ export function reduce(
        キャラクターを持たなくなった人の `wear.dish` は残るが、島でもアラートでも
        あやとの決まった姿で出るので、どこにも見えない */
     const d = act.wear.dish;
-    if (d !== null && !((next.cooked[d] ?? 0) >= 1)) return no("bad-request");
-    next.wear = {...act.wear};
+    /* 品は、一度自分で作った料理か、持っているめずらしい品（決定の記録 NNNN） */
+    if (d !== null && !((next.cooked[d] ?? 0) >= 1) &&
+      !((next.rares[d] ?? 0) >= 1)) {
+      return no("bad-request");
+    }
+    /* ペットは、買ったものだけ */
+    const pet = act.wear.pet ?? null;
+    if (pet !== null && !next.pets.includes(pet)) return no("bad-request");
+    next.wear = {...act.wear, pet};
+    break;
+  }
+  case "pet.buy": {
+    /* **1匹ずつ1度だけ。値段は口が決める。売る口は無い**（決定の記録 NNNN） */
+    const p = findPet(act.pet);
+    if (!p) return no("bad-request");
+    if (next.pets.includes(p.id)) return no("owned");
+    if (next.coins < p.price) return no("coins");
+    next.coins -= p.price;
+    next.pets.push(p.id);
+    got = {pet: p.id};
     break;
   }
   default:
@@ -877,7 +928,9 @@ export function meOf(
     cooked: {...life.cooked},
     errand: e ? {tier: e.tier, startedAt: e.startedAt, endsAt: e.endsAt} : null,
     stoves,
-    wear: {...life.wear},
+    wear: {...life.wear, pet: life.wear.pet ?? null},
+    pets: [...life.pets],
+    rares: {...life.rares},
     jewels: jewelSummary(lots, life.jewelDebt, now),
     ads: {
       left: adsOn ? Math.max(0, SKIP.adPerDay - used) : 0,

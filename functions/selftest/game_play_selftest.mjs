@@ -418,7 +418,8 @@ const checks = [
       E.clock.t += 20 * MIN;
       await E.act("Bearer a", {type: "cook.collect", stove: "stove-1"});
       const r2 = await E.act("Bearer a", {type: "wear", wear});
-      if (!r2.body.ok || !eq(r2.body.me.wear, wear)) return `作ったのに持てない ${why(r2)}`;
+      /* ペットの欄（決定の記録 NNNN）は、送らなければ null で返る */
+      if (!r2.body.ok || !eq(r2.body.me.wear, {...wear, pet: null})) return `作ったのに持てない ${why(r2)}`;
       const r3 = await E.act("Bearer a", {type: "wear", wear: {...wear, dish: null}});
       return (r3.body.ok && r3.body.me.wear.dish === null) || `外せない ${why(r3)}`;
     },
@@ -474,7 +475,7 @@ const checks = [
       if (ma.body.character !== true) return `a の /me が character=${ma.body.character}`;
       if (!(await bake("Bearer a"))) return "a が焼けない";
       const ok = await E.act("Bearer a", {type: "wear", wear});
-      return (ok.body.ok && eq(ok.body.me.wear, wear)) ||
+      return (ok.body.ok && eq(ok.body.me.wear, {...wear, pet: null})) ||
         `キャラクターを持つ人が持てない ${why(ok)}`;
     },
   },
@@ -804,8 +805,9 @@ const breaks = {
   cooked: {
     why: "作ったことがあるかを見ずに持たせる",
     patches: {"game/reducer": [[
-      "if (d !== null && !(((_g = next.cooked[d]) !== null && _g !== void 0 ? _g : 0) >= 1))",
-      "if (false)",
+      /* めずらしい品の条件（決定の記録 NNNN）が && で続くので、頭だけを外す */
+      "if (d !== null && !(((_h = next.cooked[d]) !== null && _h !== void 0 ? _h : 0) >= 1) &&",
+      "if (false &&",
     ]]},
     red: [C(12)],
   },

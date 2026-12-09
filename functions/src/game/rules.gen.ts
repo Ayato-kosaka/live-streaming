@@ -375,6 +375,72 @@ export function errandHaul(seed: number, drawn: number, count: number, tierId: s
   return { cards, coins: lo + Math.floor(r() * (hi - lo + 1)) };
 }
 
+/* ------------------------------------------------------------ めずらしい品（おつかいのレア。決定の記録 NNNN） */
+
+/**
+ * おつかいで、まれに持ち帰る品。**売れない・市場にも買い取り台にも出せない**。着せ替えの家で、手に持つか頭にのせる。
+ * どれも配信のネタ（`streams/` の議事録）:
+ * - ギア … 街歩きで見つけたギアのレバーで盛り上がり「ギアYouTuber」と言った回（2026-11-07）
+ * - いちごヨーグルト … ブルガリアのヨーグルトの話でコメントが沸いた回
+ * - ドラゴンの髭剃り … アルバニアで髭剃りのポーチを盗まれ（2026-10-09）、コメントの「ドラゴンバリカン」が続いたネタ
+ *
+ * `place` は身に付ける場所（絵の種類で決める。手に持つ品は手、帽子のようにのせる品は頭）。
+ * 絵の鍵は `art`（`site/public/game/art.json`。絵が届くまでは仮の絵）
+ */
+export type RareItem = { id: string; name: string; art: string; place: "hand" | "head" };
+export const RARE_ITEMS: readonly RareItem[] = [
+  { id: "gear", name: "ギア", art: "rare-gear", place: "hand" },
+  { id: "strawberry-yogurt", name: "いちごヨーグルト", art: "rare-strawberry-yogurt", place: "hand" },
+  { id: "dragon-shaver", name: "ドラゴンの髭剃り", art: "rare-dragon-shaver", place: "hand" },
+];
+export const findRare = (id: string) => RARE_ITEMS.find((x) => x.id === id);
+
+/**
+ * おつかい1回で、めずらしい品を持ち帰る確率（長さ → 0〜1）。**大＞中＞小**（長く出かけるほど出やすい）。
+ * こまめに遊ぶ人（1日5回・ほとんど中と大）で、最初の1つが2〜3週、3つそろうのが2〜3か月（試算 `econ_sim.mjs` の帯）。
+ * まだ持っていない品から選ぶ（3つそろったら、もう出ない）
+ */
+export const RARE_CHANCE: Readonly<Record<ErrandTier["id"], number>> = { s: 0.005, m: 0.03, l: 0.06 };
+
+/**
+ * そのおつかいで、めずらしい品が出たか（出たら 0〜1 の引き。どの品かは持っていない品の中から、これで選ぶ）。
+ * 種は口だけが持つ（G-21）。持ち帰りの素材・コインとは別の引き（どちらの数も変えない）
+ */
+export function rareRoll(seed: number, count: number, tierId: string): number | null {
+  const p = RARE_CHANCE[tierId as ErrandTier["id"]] ?? 0;
+  const r = rng((seed ^ Math.imul(count + 1, 0x27d4eb2f) ^ 0x5bd1e995) >>> 0);
+  const hit = r();
+  return hit < p ? r() : null;
+}
+
+/** 持っていない品の中から、引き `pick`（0〜1）で1つ選ぶ。全部持っていれば null */
+export function rareFor(pick: number, owned: Readonly<Record<string, number>>): RareItem | null {
+  const left = RARE_ITEMS.filter((x) => !(owned[x.id] > 0));
+  if (!left.length) return null;
+  return left[Math.min(left.length - 1, Math.floor(pick * left.length))];
+}
+
+/* ------------------------------------------------------------ ペット屋（決定の記録 NNNN） */
+
+/**
+ * ペット。投げ銭のアラートの 10〜12月の季節の猫（`public/alert/themes/`）を、島の画風の小さい姿にしたもの。
+ * **コインで買う。売れない・市場にも買い取り台にも出せない**（手放す口が無い）。1匹ずつ1度だけ買える。
+ * 着せ替えの家で1匹を連れて歩く（近景で自分のうしろをついて歩き、止まると座る）。
+ *
+ * 値段は試算（`tools/game/econ_sim.mjs` の手元のコインの中央値）で決める: こまめに遊ぶ人（1日5回）の手元は、
+ * 4週で約1,100〜1,700・5週で約3,500〜3,900・6週で約5,300〜5,900（レシピを買い終えたあとは週に約2,100ずつ増える）。
+ * いちばん安い1匹が **4〜6週** で買えるように 5,000、あとの3匹は 1.5万・3万・5万（2匹目からは数か月かけて貯める品。
+ * 島に入るコインの、いちばん大きい使い道）。**安く・早く買えすぎたら、コインが余っているしるし**（帯で見張る）
+ */
+export type Pet = { id: string; name: string; price: number; art: string; from: string; walk: readonly string[] };
+export const PETS: readonly Pet[] = [
+  { id: "pipo-castle", name: "城主のピポ", price: 5000, art: "pet-pipo-castle", from: "11月のブラン城", walk: ["pet-pipo-castle", "pet-pipo-castle-1"] },
+  { id: "kuro", name: "まじょのクロ", price: 15000, art: "pet-kuro", from: "10月のハロウィン", walk: ["pet-kuro"] },
+  { id: "kuro-bell", name: "すずのクロ", price: 30000, art: "pet-kuro-bell", from: "10月のおかしバケツ", walk: ["pet-kuro-bell"] },
+  { id: "pipo-xmas", name: "サンタのピポ", price: 50000, art: "pet-pipo-xmas", from: "12月のクリスマス", walk: ["pet-pipo-xmas", "pet-pipo-xmas-1"] },
+];
+export const findPet = (id: string) => PETS.find((x) => x.id === id);
+
 /* ------------------------------------------------------------- 熟練 */
 
 /**
@@ -1027,11 +1093,18 @@ export type Job = { startedAt: number; endsAt: number };
 export type ErrandJob = Job & { tier: ErrandTier["id"] };
 export type CookJob = Job & { slug: string };
 
-/** 持たせている料理と、その位置（キャラクターの絵の枠に対する割合）と大きさ */
-export type Wear = { dish: string | null; x: number; y: number; s: number };
+/**
+ * 着せ替え（決定の記録 NNNN）。**枠は2つ: ペット1匹と、品1つ。**
+ * - `dish` … 身に付ける品。料理の slug（一度自分で作ったもの）か、めずらしい品の id（`RARE_ITEMS`。持っているもの）。
+ *   欄の名前は前のまま（投げ銭のアラートも読む）。位置と大きさ（キャラクターの絵の枠に対する割合）は本人が決める
+ * - `pet` … 連れて歩くペットの id（`PETS`。買ったもの）。無ければ null
+ */
+export type Wear = { dish: string | null; x: number; y: number; s: number; pet?: string | null };
 /** 持たせる位置と大きさの幅（G-27。本人が決める） */
 export const WEAR_RANGE = { x: [0, 1], y: [0, 1], s: [0.15, 0.6] } as const;
-export const WEAR_DEFAULT: Wear = { dish: null, x: 0.72, y: 0.58, s: 0.32 };
+export const WEAR_DEFAULT: Wear = { dish: null, x: 0.72, y: 0.58, s: 0.32, pet: null };
+/** 頭にのせる品の、既定の位置（`RareItem.place` が "head" の品を選んだときに画面が入れる） */
+export const WEAR_HEAD = { x: 0.5, y: 0.08, s: 0.34 } as const;
 
 export type Listing = {
   id: string;
@@ -1068,6 +1141,10 @@ export type Me = {
   /** 開いているかまどだけ。id → 用事（空なら null） */
   stoves: Record<string, CookJob | null>;
   wear: Wear;
+  /** 買ったペット（`PETS` の id。買った順）。売れない・手放せない */
+  pets: string[];
+  /** おつかいで持ち帰っためずらしい品（`RARE_ITEMS` の id → 数）。売れない・市場に出せない */
+  rares: Record<string, number>;
   /** `starter` は、はじめに配ったジュエルの残り（案内が「すすめる」を出し続けるか。`tutorialSkip`） */
   jewels: { n: number; nextExpiry: number | null; debt: number; starter: number };
   ads: { left: number; perDay: number; enabled: boolean };
@@ -1144,7 +1221,12 @@ export type Act =
   | { op: string; type: "sell"; slug: string; n: number }
   | { op: string; type: "skip"; job: "errand" | string; source: "jewel" | "ad"; ticket?: string }
   | { op: string; type: "ad.ticket" }
-  | { op: string; type: "wear"; wear: Wear };
+  | { op: string; type: "wear"; wear: Wear }
+  /**
+   * ペット屋でペットを買う（決定の記録 NNNN）。もう持っていれば `owned`、コインが足りなければ `coins`。
+   * 値段は口が `PETS` から決める（画面は送らない）
+   */
+  | { op: string; type: "pet.buy"; pet: string };
 
 /** `POST /island-api/game/market` に送るもの */
 export type MarketAct =
@@ -1169,6 +1251,8 @@ export type Why =
   | "jewels"
   /** 描いたキャラクターの無い人の `wear`（G-28） */
   | "no-character"
+  /** そのペットをもう持っている（`pet.buy`） */
+  | "owned"
   | "ad-limit"
   | "ad-off"
   | "limit"
@@ -1192,6 +1276,10 @@ export type ActResult =
         delivered?: number;
         /** 買い取り台に売れた皿数（`sell`。もらったコインは `coins`） */
         sold?: number;
+        /** おつかいで持ち帰っためずらしい品の id（`errand.collect`。まれ） */
+        rare?: string;
+        /** 買ったペットの id（`pet.buy`） */
+        pet?: string;
       };
     }
   | { ok: false; why: Why; me?: Me };
