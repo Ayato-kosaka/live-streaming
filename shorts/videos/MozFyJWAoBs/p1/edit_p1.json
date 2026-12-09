@@ -4,20 +4,14 @@
  "id": "p1",
  "style": "presets/surprise.json",
  "sources": {
-  "c2_03": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/art/03_71qdpTQ80m8iOzTFlsL1.mp4",
-   "watermark": "prism_live",
-   "t0": 120.0
+  "f_fb0c0e5f87": {
+   "footage": "fb0c0e5f87"
   },
-  "c2_05": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/art/05_CWf1VYjmpyWkvzUPDMxB.mp4",
-   "watermark": "prism_live",
-   "t0": 240.0
+  "f_f5b5df7912": {
+   "footage": "f5b5df7912"
   },
-  "c2_04": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/art/04_TsUBusoxOsFr17vBZuQ2.mp4",
-   "watermark": "prism_live",
-   "t0": 180.0
+  "f_fed0c72cda": {
+   "footage": "fed0c72cda"
   },
   "c02": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/ingest/MozFyJWAoBs/clips/02_0-02-08_0-02-40.mp4",
@@ -29,10 +23,8 @@
    "watermark": "prism_live",
    "t0": 300.0
   },
-  "c2_02": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/art/02_gwfK5ZC8GAvQ4xNJxqmZ.mp4",
-   "watermark": "prism_live",
-   "t0": 60.0
+  "f_fdd23854d5": {
+   "footage": "fdd23854d5"
   },
   "c06": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/ingest/MozFyJWAoBs/clips/06_0-08-10_0-08-50.mp4",
@@ -43,6 +35,9 @@
    "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/ingest/MozFyJWAoBs/clips/07_0-09-30_0-11-35.mp4",
    "watermark": "prism_live",
    "t0": 570.0
+  },
+  "f_f2f0bdeace": {
+   "footage": "f2f0bdeace"
   },
   "c08": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/ingest/MozFyJWAoBs/clips/08_0-29-00_0-31-58.mp4",
@@ -57,49 +52,31 @@
  },
  "cuts": [
   {
-   "src": "c2_03",
-   "in": 15,
-   "out": 46,
+   "src": "f_fb0c0e5f87",
+   "in": 0,
+   "out": 36,
    "row": 0,
-   "zoom": {
-    "from": 1.0,
-    "to": 1.1,
-    "x": 0.5,
-    "y": 0.5
-   },
-   "note": "写っている物: 館内に展示された水色のプロペラ機（あやとが撮った写真）",
-   "shows": "館内に展示された水色のプロペラ機（あやとが撮った写真）",
-   "kind": "card"
+   "note": "あやとの動画（着く前 14:37）。題の行の「軍事博物館」を、建物と大砲で見せる。音は使わない（F-094）",
+   "shows": "国立軍事博物館の建物と前庭の大砲（あやとが撮った動画）",
+   "kind": "footage"
   },
   {
-   "src": "c2_05",
-   "in": 15,
-   "out": 44,
+   "src": "f_f5b5df7912",
+   "in": 0,
+   "out": 27,
    "row": 0,
-   "zoom": {
-    "from": 1.0,
-    "to": 1.1,
-    "x": 0.5,
-    "y": 0.5
-   },
-   "note": "写っている物: 建物の前に並んだ緑の軍用トラック（あやとが撮った写真）",
-   "shows": "建物の前に並んだ緑の軍用トラック（あやとが撮った写真）",
-   "kind": "card"
+   "note": "あやとの動画（0:07:59）。写真のカードを、同じトラックの動画に替えた",
+   "shows": "建物の前に並んだ緑の軍用トラック（あやとが撮った動画）",
+   "kind": "footage"
   },
   {
-   "src": "c2_04",
-   "in": 15,
-   "out": 45,
+   "src": "f_fed0c72cda",
+   "in": 0,
+   "out": 27,
    "row": 0,
-   "zoom": {
-    "from": 1.0,
-    "to": 1.1,
-    "x": 0.5,
-    "y": 0.5
-   },
-   "note": "写っている物: 中庭に置かれた古い飛行機の残骸（あやとが撮った写真）",
-   "shows": "中庭に置かれた古い飛行機の残骸（あやとが撮った写真）",
-   "kind": "card"
+   "note": "あやとの動画（0:06:44）。中庭の機体",
+   "shows": "中庭に並ぶ古い戦闘機（あやとが撮った動画）",
+   "kind": "footage"
   },
   {
    "src": "c02",
@@ -135,19 +112,13 @@
    "shows": "中庭の緑の戦車に近づく"
   },
   {
-   "src": "c2_02",
-   "in": 15,
-   "out": 60,
+   "src": "f_fdd23854d5",
+   "in": 0,
+   "out": 45,
    "row": 3,
-   "zoom": {
-    "from": 1.0,
-    "to": 1.1,
-    "x": 0.5,
-    "y": 0.5
-   },
-   "note": "写っている物: 中庭のヘリコプター（あやとが撮った写真）",
-   "shows": "中庭のヘリコプター（あやとが撮った写真）",
-   "kind": "card"
+   "note": "あやとの動画（0:09:03）。「中庭に回ったら、ヘリコプター」の写真のカードを同じヘリの動画に替えた",
+   "shows": "中庭のヘリコプター（あやとが撮った動画）",
+   "kind": "footage"
   },
   {
    "src": "c06",
@@ -207,20 +178,21 @@
    "shows": "天井に広がる大きなパラシュート"
   },
   {
+   "src": "f_f2f0bdeace",
+   "in": 0,
+   "out": 41,
+   "row": 8,
+   "note": "あやとの動画（0:29:02）。「さらに進むと」の格納庫。配信 0:29:12 の同じ所を高画質に替えた",
+   "shows": "格納庫に並ぶ機体（あやとが撮った動画）",
+   "kind": "footage"
+  },
+  {
    "src": "c08",
    "in": 1890,
    "out": 1931,
    "row": 8,
    "note": "写っている物: 戦闘機の下に集まる人たち",
    "shows": "戦闘機の下に集まる人たち"
-  },
-  {
-   "src": "c08",
-   "in": 360,
-   "out": 401,
-   "row": 8,
-   "note": "写っている物: 格納庫に並ぶ戦闘機の展示",
-   "shows": "格納庫に並ぶ戦闘機の展示"
   },
   {
    "src": "c08",
@@ -369,9 +341,9 @@
     "frames": 90,
     "voice_frames": 82,
     "cuts": [
-     "mozArtP1v01 0:02:00.5+1.03s",
-     "mozArtP1v01 0:04:00.5+0.97s",
-     "mozArtP1v01 0:03:00.5+1.00s"
+     "fb0c0e5f87 0.00+1.20s",
+     "f5b5df7912 0.00+0.90s",
+     "fed0c72cda 0.00+0.90s"
     ],
     "line": "ルーマニアの建国記念日に、軍事博物館に行ってみた！",
     "telop": null
@@ -407,7 +379,7 @@
     "frames": 81,
     "voice_frames": 73,
     "cuts": [
-     "mozArtP1v01 0:01:00.5+1.50s",
+     "fdd23854d5 0.00+1.50s",
      "0:08:41.0+1.20s"
     ],
     "line": "中庭に回ったら、ヘリコプターに銃まで付いてる！",
@@ -466,8 +438,8 @@
     "frames": 82,
     "voice_frames": 74,
     "cuts": [
-     "0:30:03.0+1.37s",
-     "0:29:12.0+1.37s"
+     "f2f0bdeace 0.00+1.37s",
+     "0:30:03.0+1.37s"
     ],
     "line": "さらに進むと、戦闘機に乗れるコーナーがあった。",
     "telop": null
