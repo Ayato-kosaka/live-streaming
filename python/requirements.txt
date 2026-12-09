@@ -28,3 +28,9 @@ google-cloud-storage>=2.14.0
 # 画像の縮小（キャラクターの絵を幅ごとに焼く）。
 # **ドライブは `=s256` を勝手に作ってくれていたが、Storage はやってくれない。**
 Pillow>=10.0.0
+
+# 画素の配列（2026-12-09）。島のくらしの絵の検品（`.claude/skills/chatgpt-image/game_art.py`）が
+# 縁・影・形の比べを配列で数え、その見張り（`game_art_selftest.py`）は CI の `selftest` で回る。
+# ショートの見張りのように「そこを触る PR でだけ走る別のワークフロー」が無いので、ここで入れる。
+# 無いと、中身を1つも見ないまま「No module named 'numpy'」で赤くなる
+numpy>=1.26
