@@ -138,6 +138,16 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   -webkit-tap-highlight-color: transparent;
 }
 .gi-door:focus-visible { outline: none; }
+/* 家の絵の箱が 44px に満たない入口（スマホの配信 32×70・やってほしいこと 42×38 など）は、見た目を変えずに
+   押せる範囲だけを箱の中心から 44×44 まで広げる（第5周レビュー bugs 13。絵が大きい家は箱のまま） */
+.gi-door::before {
+  content: "";
+  position: absolute;
+  left: min(0px, calc(50% - 22px));
+  right: min(0px, calc(50% - 22px));
+  top: min(0px, calc(50% - 22px));
+  bottom: min(0px, calc(50% - 22px));
+}
 .gi-door:focus-visible .gi-plate { outline: 3px solid #fffdf6; outline-offset: 2px; }
 .gi-plate {
   position: absolute;
@@ -235,7 +245,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
 }
-.gi-place::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; bottom: -12px; }
+.gi-place::before { content: ""; position: absolute; left: min(0px, calc(50% - 22px)); right: min(0px, calc(50% - 22px)); top: -12px; bottom: -12px; }
 .gi-place:focus-visible { outline: 3px solid #fffdf6; outline-offset: 2px; }
 .gi-place-arrow { flex: none; margin: 0 4px 0 -2px; color: #e0662a; filter: drop-shadow(0 1px 1px rgba(40, 62, 92, 0.3)); }
 .gi-place[data-side="r"] .gi-place-arrow { order: 1; margin: 0 -2px 0 4px; transform: scaleX(-1); }
@@ -289,6 +299,35 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   .gi-walk:hover .gi-walk-art { transform: rotate(-6deg) translateY(-1px); }
 }
 .gi-walk-art { transition: transform 0.12s ease-out; }
+/* じゅんび中（押してから歩く画面が出るまで）: 靴の絵を進みの輪に替え、押しても沈まない */
+.gi-walk.is-busy { cursor: progress; }
+.gi-walk.is-busy:active { transform: none; box-shadow: 0 var(--pop-d2) 0 var(--frame-deep), inset 0 -3px 0 rgba(206, 131, 39, 0.18), 3px 8px 10px var(--cast); }
+.gi-walk-ring,
+.gi-veil-ring {
+  flex: none;
+  display: block;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border-style: solid;
+  animation: gi-spin 0.9s linear infinite;
+}
+.gi-walk-ring { width: 30px; height: 30px; margin: 0 7px; border-width: 4px; border-color: rgba(168, 97, 21, 0.22); border-top-color: var(--frame-dark); }
+@keyframes gi-spin { to { transform: rotate(360deg); } }
+/* 暗転の幕（0.5 秒を超えて待つときだけ）。島の絵・札の上、HUD の下 */
+.gi-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse 80% 70% at 50% 45%, rgba(18, 24, 44, 0.38), rgba(18, 24, 44, 0.62));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+}
+.gi-veil[data-on] { opacity: 1; visibility: visible; transition: opacity 0.25s ease; }
+.gi-veil-ring { width: 56px; height: 56px; border-width: 6px; border-color: rgba(255, 253, 246, 0.28); border-top-color: #fffdf6; }
 .gi-walk:focus-visible,
 .gm-watch:focus-visible,
 .gi-look:focus-visible,
@@ -556,6 +595,9 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   .gi-frame[data-view] :is(.gi-doors, .gi-places, .gi-walk, .gi-atlas, .gi-today, .gi-look, .gi-stick, .gi-sign) { transition: none; }
   .gi-place.is-guide,
   .gm-watch.is-guide .gm-face { animation: none; box-shadow: 0 0 0 3px #ffd34d; }
+  .gi-walk-ring,
+  .gi-veil-ring { animation-duration: 2.4s; }
+  .gi-veil { transition: none; }
 }
 
 /* ---- 角のボタンを「島を歩く」の靴と同じ作りにそろえる（茶の縁・陰・左上の光。r3 の指摘） ----

@@ -239,9 +239,12 @@ function BuyOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
     n += take;
     cost += take * r.price;
   }
-  /* 選んだ数の合計（安い段から足し上げた額）が手元のコインに届かなければ押させない。1こ目の値段とだけ比べると、
-     「8こ買う」が押せて3こだけ買えてしまう（第5周のレビュー）。足りない額を出す */
-  const short = cost - p.me.coins;
+  /*
+   * ボタンの約束（◯こ買う・◯コイン）と結果をそろえる（第5周レビュー bugs 5）。前は1こ目の値段とだけ比べて押せたので、
+   * コイン 50 で「8こ買う 104」が押せて、3こだけ買えた。選んだ数の合計（安い段から足し上げた額）が手持ちを超えるなら
+   * 押させず、足りない額（あと◯コイン）を出す
+   */
+  const short = Math.max(0, cost - p.me.coins);
   return (
     <Panel title={it.name} help={HELP.market} helpName={NAMES.market} onClose={back}>
       <div className="g-pick-head">
@@ -285,7 +288,8 @@ function BuyOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
             <Coin n={cost} size={13} />
           </span>
         </Go>
-        {short > 0 && <span className="g-pet-short">コインが足りないよ（あと {short.toLocaleString("ja-JP")} コイン）</span>}
+        {/* 足りない額はボタンの横に1つだけ（ペット屋と同じ形。第8周で2か所に出ていたのを1つに） */}
+        {short > 0 && <span className="g-pet-short">あと {short.toLocaleString("ja-JP")} コイン</span>}
       </div>
     </Panel>
   );

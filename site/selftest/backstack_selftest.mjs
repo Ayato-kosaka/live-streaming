@@ -21,6 +21,9 @@
  *  6. 自分で戻している途中に近景の段を持っても、戻りきってから積む（段がずれない）
  *  7. 履歴の状態にあった字（Next.js の木）を消さない
  *  8. 戻るで閉じたあとに手放しても、何も起きない
+ *  9. 歩く画面の扉 → ページ → 端末の戻る で、扉の段に帰り、扉の id が読める（表紙に戻されない）。
+ *     戻った先で近景の段を持ち直しても積み増さず、もう一度の戻るで全景、その次でページを離れる。
+ *     扉を通らずに開いた近景や全景では、扉の id を返さない
  *
  * `backStack.ts` は**その場で tsc に通して**動かす（`walkers_selftest.mjs` と同じ手）。履歴は小さな身代わり。
  */
@@ -61,6 +64,9 @@ globalThis.window = {
       entries.push({state: s});
       idx++;
     },
+    replaceState(s) {
+      entries[idx] = {...entries[idx], state: s};
+    },
     go(n) {
       setTimeout(() => {
         const t = idx + n;
@@ -79,6 +85,11 @@ globalThis.window = {
   addEventListener(type, f) {
     if (type === "popstate") listeners.push(f);
   },
+  location: {pathname: "/"},
+  sessionStorage: (() => {
+    const m = new Map();
+    return {getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k)};
+  })(),
 };
 
 const B = await import(pathToFileURL(join(dir, "backStack.js")).href);
@@ -234,6 +245,54 @@ reset();
   near.release();
   await settle();
   ok("8 戻るで閉じたあとの手放しは何もしない", idx === before && !left && B.backLayers().length === 0, where());
+}
+
+/* 9 */
+reset();
+{
+  ok("9 全景では扉の id を返さない", B.doorBack() === null, where());
+  let near = part("near");
+  near.hold();
+  await settle();
+  ok("9 扉を通らずに開いた近景では扉の id を返さない", B.doorBack() === null, where());
+  /* 扉を押す: 扉の id を書いてから、ページへ移る（Next.js の push。島の部品は外れて、段を手放す） */
+  B.markDoor("town:residents");
+  window.location.pathname = "/residents";
+  window.history.pushState({...BASE, tree: "page"}, "");
+  near.drop();
+  await settle();
+  ok("9 ページへ移っても、自分で戻さない（ページに居続ける）", idx === 2 && !left && B.backLayers().length === 0, where());
+  /* 端末の戻る: 扉の段へ帰る。島の枠が作り直され、扉の id を読む */
+  await back();
+  window.location.pathname = "/";
+  ok("9 戻るで扉の段（近景）に帰る（表紙＝全景の段ではない）", idx === 1 && entries[idx].state.gameOverlay === 1 && !left, where());
+  ok("9 扉の id が読める", B.doorBack() === "town:residents", String(B.doorBack()));
+  ok("9 履歴の状態の字（Next.js の木）を消していない", entries[1].state.__NA === true && entries[1].state.tree === "t", JSON.stringify(entries[1].state));
+  /* 歩く画面を起こし直す: 近景の段を持ち直す。もう履歴は近景の段に居るので、積み増さない */
+  near = part("near");
+  near.hold();
+  await settle();
+  ok("9 起こし直しても積み増さない", idx === 1 && entries.length === 3 && B.backLayers().join() === "near", where());
+  await back();
+  ok("9 もう一度の戻るで全景へ（ページの外へ出ない）", !near.open && near.pops === 1 && idx === 0 && !left, where());
+  ok("9 全景に戻ったら扉の id を返さない", B.doorBack() === null, where());
+  await back();
+  ok("9 全景で戻るとページを離れる", left, where());
+}
+
+/* 10 */
+reset();
+{
+  const near = part("near");
+  near.hold();
+  await settle();
+  B.markDoor("town:dishes");
+  /* 履歴の状態が失われた端末（ページを読み直したなど）でも、同じ道・同じ深さなら sessionStorage の控えで戻す。控えは1回だけ */
+  entries[idx] = {state: {...BASE, gameOverlay: 1}};
+  ok("10 履歴の状態が失われても、控えで扉の id が読める", B.doorBack() === "town:dishes", where());
+  ok("10 控えは1回だけ使う", B.doorBack() === null, where());
+  near.drop();
+  await settle();
 }
 
 console.log(fails ? `\n${fails} 件 見つかった` : "\nぜんぶ通った");

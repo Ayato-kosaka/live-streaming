@@ -69,6 +69,7 @@ import {
   priceSteps,
   recipePrice,
   recipeUnlocked,
+  buildingPlots,
   shelfAdds,
   type ActResult,
   type IslandState,

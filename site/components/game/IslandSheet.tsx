@@ -35,7 +35,20 @@ import { HELP, NAMES, TIER_MARK, dateWord, dishImg, dishName, haveWord, tierName
  * 建設クエストが受け取るもの。ログインしている人には `Play` をまるごと（とどけるボタンが出る）。
  * ログインしていない人は `me: null`（「ログインすると、料理をとどけられます」の1行が出る）
  */
-type Quest = Pick<Play, "island" | "close" | "leave"> & { me?: Play["me"] | null } & Partial<Pick<Play, "act" | "busy" | "say" | "step">>;
+type Quest = Pick<Play, "island" | "close" | "leave"> & { me?: Play["me"] | null } & Partial<Pick<Play, "act" | "busy" | "say" | "step" | "board" | "walkTo">>;
+
+/**
+ * 持っていない料理の手に入れ方を、いまの状態から1つ決める（第5周レビュー bugs 6）。
+ * レシピを覚えている → かまどで作る。覚えていない → レシピ屋でおぼえる（字は本筋の道）。
+ * 前は覚えていなければ必ず「市場で買えます」と出たが、市場に料理が並ぶのはほかの人が出品したときだけだった
+ */
+function sourceOf(p: Quest, slug: string, learned: boolean): { word: string; spot: string } {
+  /* 本筋の道（レシピ屋でおぼえて、かまどで作る）を先に言う（レビュー r5 words・決定 4-3・5-3）。市場は、覚えていない料理が
+     いま市場に出ているときだけ連れていく先にする（字は本筋のまま。1行に収める） */
+  if (learned) return { word: "かまどで作れます", spot: "kitchen" };
+  const listed = (p.board?.board[dishKey(slug)] ?? []).some((r) => r.qty > 0);
+  return { word: "レシピ屋でおぼえると作れます", spot: listed ? "market" : "recipe" };
+}
 
 /** とどける数の刻み（市場の個数と同じ考え。自由な数を打たせない） */
 const DELIVER_LOTS = [1, 3, 5, 10];
@@ -156,6 +169,9 @@ function NeedRow({
   const lots = [...new Set([...DELIVER_LOTS.filter((l) => l <= most), most])].filter((l) => l > 0).sort((a, b) => a - b);
   const canGive = !!p.me && !!p.act && !done;
   const learned = !!p.me?.recipes.includes(n.slug);
+  const src = sourceOf(p, n.slug, learned);
+  /* 持っていなければ、とどけるの代わりに、手に入れる場所へ連れていく */
+  const lead = canGive && have <= 0 && !!p.walkTo;
 
   return (
     <li className={done ? "gp-need is-done" : pick !== null ? "gp-need is-open" : "gp-need"} ref={giveRow}>
@@ -171,12 +187,16 @@ function NeedRow({
           <span className="gp-need-sub">
             {/* 390 で語の途中で2行に割れた（r4）ので、1行に収まる短さに */}
             {/* 本筋の道（レシピ屋でおぼえて、かまどで作る）を先に。市場は2番目（レビュー r5 words・決定 4-3・5-3） */}
-            {have > 0 ? haveWord(have, true) : learned ? "かまどで作れます" : "レシピ屋でおぼえると作れます"}
+            {have > 0 ? haveWord(have, true) : src.word}
           </span>
         )}
       </div>
       {done ? (
         <Done />
+      ) : lead ? (
+        <Go tone="sub" small onClick={() => p.walkTo!(src.spot)}>
+          つれていって
+        </Go>
       ) : (
         canGive && (
           /* 案内の「工事中の建物に、パンをとどけよう」は料理の名前を帯に入れない。ここで光らせる（レビュー r5 words） */

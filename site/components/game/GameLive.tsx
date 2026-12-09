@@ -36,7 +36,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent, type React
 import Today from "@/components/today/Today";
 import { rememberVisit } from "@/components/today/visit";
 import { PLACE_LABEL, UI } from "@/content/voice";
-import { holdBack } from "./backStack";
+import { doorBack, holdBack } from "./backStack";
 import { posterOf } from "./local";
 import type { FarBoot, FarOut, Hud, HudKey } from "./farLayout";
 import type { Rect } from "./islands/types";
@@ -451,6 +451,83 @@ export default function GameLive({
   const wake = useCallback(() => setWoke(true), []);
 
   /*
+   * ---- 押してから歩く画面が出るまで（第5周レビュー bugs 2） ----
+   * 近景を頼んだのに、まだ描き手が動き始めていないあいだが「じゅんび中」。押した瞬間にボタンを進みの輪と字に替えて
+   * 二度押しを止め、0.5 秒を超えたら島の絵の上に暗転の幕を出す（押せたことが分かるように。待ちが長い端末だけに出す）
+   */
+  const busy = want === "near" && view !== "near";
+  const [dim, setDim] = useState(false);
+  useEffect(() => {
+    if (!busy) {
+      setDim(false);
+      return;
+    }
+    setSaid(UI.walkBusy);
+    const t = window.setTimeout(() => setDim(true), 500);
+    return () => window.clearTimeout(t);
+  }, [busy]);
+
+  /*
+   * 戻るで歩く画面の扉の段へ帰ってきた（扉からページへ出て、端末の戻るで戻った）なら、表紙を経ずに扉の前へ降りる
+   * （第5周レビュー bugs 3。`backStack.ts` の `markDoor`）。紹介の面の「あやと島へ」（`/?walk=1`）も、ここで直接歩く画面を起こす
+   */
+  useEffect(() => {
+    const at = doorBack();
+    if (at) {
+      setWoke(true);
+      setPendingAt(at);
+      setWant("near");
+      return;
+    }
+    const u = new URL(window.location.href);
+    if (u.searchParams.get("walk") !== "1") return;
+    u.searchParams.delete("walk");
+    /* Next.js の印（__NA）を外して渡すと、Next.js が自分の道も書き換える（読み直しで、もう一度歩く画面を起こさない） */
+    const st: Record<string, unknown> = { ...((window.history.state as Record<string, unknown> | null) ?? {}) };
+    delete st.__NA;
+    window.history.replaceState(st, "", u.pathname + u.search + u.hash);
+    setWoke(true);
+    focusNext.current = "surface";
+    setWant("near");
+  }, []);
+
+  /*
+   * 表紙を見ているあいだ、手の空いた時間に、歩く画面の束（描き手と板）と最初の一画面ぶんの絵を先読みする（`warm.ts`）。
+   * マウスのある広い画面は、もう描き手を起こしにいくので要らない。回線を節約している端末では取りにいかない
+   */
+  const wokeRef = useRef(woke);
+  wokeRef.current = woke;
+  useEffect(() => {
+    if (wokeRef.current) return;
+    let idle = 0;
+    let stop: (() => void) | null = null;
+    let alive = true;
+    const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    const cic = (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback;
+    const run = () => {
+      if (wokeRef.current) return;
+      import("./warm").then((m) => {
+        if (!alive || wokeRef.current || !m.mayWarm()) return;
+        void import("./PlayLayer");
+        stop = m.warmArt(m.firstArtSrcs(island));
+      });
+    };
+    const go = () => {
+      idle = ric ? ric(run, { timeout: 4000 }) : window.setTimeout(run, 1500);
+    };
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+    return () => {
+      alive = false;
+      window.removeEventListener("load", go);
+      if (cic) cic(idle);
+      else window.clearTimeout(idle);
+      stop?.();
+    };
+    /* 起きたら止めない（取りかけの絵は描き手がそのまま使う）。島が替わったときだけやり直す */
+  }, [island]);
+
+  /*
    * ---- 全景を解く（interaction.md 2.4） ----
    * 枠は描画の前の `<script>` と同じく `getBoundingClientRect` で測る（端数まで同じにする。86svh は 725.84px のように割れる）。
    * HUD の実測が 1.6 の表と 2px 以内なら、表の箱で解く。`<script>` と同じ入力になり、起きたときに札が1つも動かない
@@ -754,17 +831,26 @@ export default function GameLive({
       {/* 島を歩く（全景の下のまん中）。眠りで押されたら起こして、描けたら近景へ */}
       <button
         type="button"
-        className="gi-walk"
+        className={busy ? "gi-walk is-busy" : "gi-walk"}
         ref={walkBtn}
+        aria-busy={busy || undefined}
+        aria-disabled={busy || undefined}
         onClick={() => {
+          /* じゅんび中は押しても何もしない（二度押しで段の頼みが重ならないように） */
+          if (busy) return;
           wake();
           focusNext.current = "surface";
           setWant("near");
         }}
       >
-        <WalkArt />
-        <span className="gi-walk-cap">{UI.walk}</span>
+        {busy ? <span className="gi-walk-ring" aria-hidden="true" /> : <WalkArt />}
+        <span className="gi-walk-cap">{busy ? UI.walkBusy : UI.walk}</span>
       </button>
+
+      {/* 0.5 秒を超えて待つときだけ、島の絵の上に暗転の幕。HUD（じゅんび中のボタン・時計）は幕の上に残る。字は読み上げの1行が持つ */}
+      <div className="gi-veil" data-on={dim ? "1" : undefined} aria-hidden="true">
+        <span className="gi-veil-ring" />
+      </div>
 
       {/* 島をながめる（近景の左上。メニューと左右対称）。丸の中は島の小さい地図と自分の点 */}
       <button

@@ -45,7 +45,7 @@ import { greetOf, linesOf } from "@/content/chatter";
 import { GAME_ISLAND, PLOTS, SKIP, STOVES, WEAR_DEFAULT, isPlaced, plotOrder, questProgress, type ActResult, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
 import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";
 import { mockFlagOf } from "./local";
-import { holdBack } from "./backStack";
+import { holdBack, markDoor } from "./backStack";
 import { UI_ART } from "./art";
 import { figureOf, lookKey, type Look } from "./look";
 import { makeGeo } from "./layout";
@@ -863,7 +863,10 @@ export default function PlayLayer(props: PlayProps) {
       switch (s.kind) {
         case "town": {
           const place = PLACES.find((p) => p.id === s.town);
-          if (place) leave(place.href);
+          if (!place) return;
+          /* 戻るで、この扉の前の歩く画面へ帰れるように（`backStack.ts` の `markDoor`） */
+          markDoor(id);
+          leave(place.href);
           return;
         }
         case "market":
@@ -1070,6 +1073,12 @@ export default function PlayLayer(props: PlayProps) {
         seen,
         look: look ?? { kind: "ayato" },
         folk: roster.map((f) => f.icon),
+        walkTo: (spot: string) => {
+          closeSheet();
+          /* 全景（メニューから板を開いた）なら、その場所の前に降りる。近景なら歩いて行って、着いたら開く */
+          if (up.current.mode === "near") scene.current?.walkTo(spot, true);
+          else up.current.onFarPick(spot);
+        },
       }
     : null;
 
