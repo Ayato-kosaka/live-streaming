@@ -1092,6 +1092,22 @@ export function marketFee(total: number): number {
   return Math.max(1, Math.floor(total * MARKET.fee));
 }
 
+/**
+ * 売店（6-2）。島の運営が素材だけを、めやすの値段で売る（料理は売らない・買い取りはしない）。人の少ない島でも
+ * 「素材を買って作って注文に納めると少し儲かる」が起きるようにし、コインの出口にもする。払ったコインは島から出る
+ */
+export const STALL = {
+  /** めやすに掛ける値段 */
+  priceRate: 1,
+  /** 1人が1日に買える素材の数 */
+  perDay: 10,
+};
+
+/** 売店の1個の値段（コイン）。素材だけ */
+export function stallPrice(key: ItemKey): number {
+  return Math.max(1, Math.round(itemValue(key) * STALL.priceRate));
+}
+
 /* ---------------------------------------------------------------- 時短 */
 
 /**

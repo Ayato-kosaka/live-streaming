@@ -132,7 +132,8 @@ await t("手に持つ料理つき", "ok", () =>
 );
 await sleep(1100);
 await t("居なくなった印", "ok", () => put("uidA", fields("iconA", { gone: { booleanValue: true }, walking: { booleanValue: false } }), A));
-await t("ログインした人が読む", "ok", () => read(C));
+await t("通行証を持つ人が読む", "ok", () => read(A));
+await t("通行証の無い人が読む（ログインだけ）", "deny", () => read(C));
 await t("ログインしていない人が読む", "deny", () => read(null));
 await t("通行証をブラウザから読む", "deny", () => call(`${BASE}/gameWalkPass/uidA`, { headers: { authorization: `Bearer ${A}` } }));
 await t("通行証をブラウザから書く", "deny", () =>

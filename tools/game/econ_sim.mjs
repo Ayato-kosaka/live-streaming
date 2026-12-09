@@ -205,8 +205,11 @@ export const DIFFICULTY_BANDS = {
   tutorialSec: 180,
   /** 毎週の増え: こまめの人が、足された料理を星 `CLEAR_STARS` にするまでの遅れの中央値（日。以内。2国・1国の両方） */
   dailyLag: 7,
-  /** 毎週の増え: こまめの人の、週の終わりにこなしていない足された料理（品。いつも以内） */
-  dailyBacklog: 2,
+  /**
+   * 毎週の増え: こまめの人の、週の終わりにこなしていない足された料理（品。いつも以内）。前は 2。関所を建設中の予定地の
+   * 料理だけに絞った（5-3）ので、こまめに作る人ほど翌週に持ち越す料理が1品増えるのは設計どおり（6-11）
+   */
+  dailyBacklog: 3,
   /** 毎週の増え: 毎日2回の人の遅れの中央値（日。以内）。こまめと分けない（どちらも週に1つこなせてよい） */
   casualLag: 21,
   /** 毎週の増え: 毎日2回の人の、最後にこなしていない足された料理（品。以内） */
@@ -905,6 +908,21 @@ function nextRecipe(p) {
  * ペットを買う（決定の記録 0061）: レシピ屋に並んだレシピを買い終えていて、いちばん安い持っていないペットの値段に
  * 届いたら買う（はじめての人は買わない）。売れないので、コインは島から消える
  */
+/** 売店で素材を買う（6-2）。めやす×`STALL.priceRate`・1人1日 `STALL.perDay` 個まで・料理は売らない。買った数を返す */
+function stallBuy(w, p, key, want, budget, day) {
+  if (!key.startsWith("m:")) return 0;
+  if (p.stallDay !== day) [p.stallDay, p.stallN] = [day, 0];
+  const price = G.stallPrice(key);
+  const n = Math.min(want, G.STALL.perDay - p.stallN, Math.floor(Math.min(p.coins, budget) / price));
+  if (n <= 0) return 0;
+  p.coins -= n * price;
+  w.ledger.stall = (w.ledger.stall ?? 0) + n * price;
+  w.stallMat = (w.stallMat ?? 0) + n;
+  p.stallN += n;
+  give(p, key, n);
+  return n;
+}
+
 function buyPet(w, p, day) {
   if (p.type === "beginner" || nextRecipe(p)) return;
   const pet = G.PETS.filter((x) => !p.pets.includes(x.id)).sort((a, b) => a.price - b.price)[0];
@@ -1197,7 +1215,7 @@ function firstVisit(w, p, t, day) {
 }
 
 /** 足りない素材を市場で買う（まだ作っていない料理と、きわめる1品のため） */
-function shop(w, p) {
+function shop(w, p, day) {
   const targets = G.GAME_RECIPES.filter((r) => p.recipes.has(r.slug) && (!(p.cooked[r.slug] > 0) || p.grind === r.slug));
   // 毎週の増え: いま追っている1品。全部の星5: いちばん作っていない1品
   if (chasing(w)) {
@@ -1241,6 +1259,8 @@ function shop(w, p) {
           const got = buy(w, p, key, short, 1, p.coins - keep);
           w.buyMat = (w.buyMat ?? 0) + got;
           p.stats.matForOrders = (p.stats.matForOrders ?? 0) + got;
+          /* 市場に無ければ売店（6-2）: めやすの値段で、1人1日 `STALL.perDay` 個まで。払ったコインは島から出る */
+          if (short > got) stallBuy(w, p, key, short - got, p.coins - keep, day);
         }
       }
     }
@@ -1438,7 +1458,7 @@ function checkin(w, p, t, day, gap) {
   fillOrders(w, p, t);
   p.wants = orderWants(p, t);
   buyPet(w, p, day);
-  shop(w, p);
+  shop(w, p, day);
   /* 受け取った料理・市場で買った料理は、ほかの料理の材料にする前に届ける（建設クエストの一覧を見た回だけ） */
   deliver(w, p, t, day);
   startCooks(w, p, t, gap);
@@ -1528,7 +1548,7 @@ function run(name, sc, seed) {
       }
     }
     events.sort((a, b) => a.t - b.t);
-    if (day === STEADY_FROM) w.steady = { ...w.ledger, materials: w.sold.materials, dishes: w.sold.dishes, trades: w.trades, buyMat: w.buyMat ?? 0 };
+    if (day === STEADY_FROM) w.steady = { ...w.ledger, materials: w.sold.materials, stallMat: w.stallMat ?? 0, dishes: w.sold.dishes, trades: w.trades, buyMat: w.buyMat ?? 0 };
     if (day >= STEADY_FROM) w.steadyDays += new Set(events.map((e) => e.p.id)).size;
     for (const e of events) {
       const before = e.p.coins;
@@ -1776,7 +1796,8 @@ function marketOf(res) {
       const days = sc.days - STEADY_FROM;
       return {
         inflow: (w.ledger.errand - a.errand + w.ledger.orders - a.orders) / w.steadyDays,
-        materials: (w.sold.materials - a.materials) / days,
+        /* 売店での素材の買いも『材料を買って作る』の行いとして数える（6-11） */
+        materials: (w.sold.materials - a.materials + (w.stallMat ?? 0) - a.stallMat) / days,
         capShare: w.steadyCapDays / w.steadyDays,
       };
     })(),

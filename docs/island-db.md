@@ -1710,7 +1710,7 @@ Doneru の鍵も `islandFundConfig/doneru` へ移った。**
 | --- | --- | --- |
 | `monthlyReview/{docId}` | 月末配信の進行同期（OBS ⇄ スマホ） | **ここだけルールが `allow read, write: if true`。** 合言葉つきの書類IDを知っている人だけが使う想定 |
 | `islandHere/{uid}` | いま島にいる人（`docs/island-here.md`） | `{ at, x, y, seenAt }` の4つだけ。**ここだけブラウザから直接読み書きする** |
-| `gameWalk/{島}/walkers/{uid}` | 島のくらしの近景で、いまログインしているほかの人の印（`docs/island-game.md` G-102〜G-104・決定の記録 0064） | `icon` `x` `y` `dir` `left` `walking` `gone` `seenAt` ＋手に持つときだけ `dish` `wx` `wy` `ws`。**名前は入れない。** ブラウザが本人のぶんだけ直接書き、ログインした人が読む。1人1枚で増えない |
+| `gameWalk/{島}/walkers/{uid}` | 島のくらしの近景で、いまログインしているほかの人の印（`docs/island-game.md` G-102〜G-104・決定の記録 0064） | `icon` `x` `y` `dir` `left` `walking` `gone` `seenAt` ＋手に持つときだけ `dish` `wx` `wy` `ws`。**名前は入れない。** ブラウザが本人のぶんだけ直接書き、通行証（下の行）を持つ人だけが読む（ルールの exists()）。1人1枚で増えない |
 | `gameWalkPass/{uid}` | 上の印の絵の通行証 | `icon`（本人のキャラクターの id）だけ。`GET /game/me` が置く・消す。ブラウザからは読めない・書けない（ルールの get() だけが読む） |
 | `rouletteSessions/{32hex}` | 配信のルーレット | `owner` `status` `items` `wait` `duration` `turns` `theme` `sound` `result` `resultIndex` `spunAt` `postAt` |
 | `islandRemote/{32hex}` | 島の遠隔操作 | `owner` `at` `view` `scrollTo` `say` `showSay` `seq` `updatedAt` |

@@ -346,7 +346,8 @@ service cloud.firestore {
            ルールの get() は書くたびに読み1回ぶん乗る（決定の記録の見込みに入れてある）
          - **seenAt はサーバー時刻だけ。** 手元の時計で「ずっと居る」にさせない
          - **1秒に1回より速くは書かせない**（画面は1.5秒。こちらは外せない縛り）
-       読むのはログインした人だけ（遊ぶ層の人）。書類IDの uid は、読んだ画面が
+       読むのは通行証を持つ人だけ（島で遊んでいる人。ログインしただけの人には、ほかの人の位置を渡さない）。
+       書類IDの uid は、読んだ画面が
        すぐ潰した鍵にする（`components/game/walkers.ts`）。 */
     match /gameWalk/{island}/walkers/{uid} {
       function shape() {
@@ -370,7 +371,8 @@ service cloud.firestore {
       function slow() {
         return request.time > resource.data.seenAt + duration.value(1, 's');
       }
-      allow read: if request.auth != null;
+      allow read: if request.auth != null
+        && exists(/databases/$(database)/documents/gameWalkPass/$(request.auth.uid));
       allow create: if shape();
       allow update: if shape() && slow();
       allow delete: if request.auth != null && request.auth.uid == uid && slow();
