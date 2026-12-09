@@ -626,6 +626,16 @@
    0.982
   ]
  },
+ "statue-bridge:before": {
+  "src": "/game/plot/statue-bridge-before.webp",
+  "w": 1919,
+  "h": 650,
+  "anchor": [
+   0.499,
+   0.957
+  ],
+  "state": "before"
+ },
  "statue-bridge:built": {
   "src": "/game/plot/statue-bridge-built.webp",
   "w": 1919,
@@ -946,6 +956,16 @@
   ],
   "state": "plan"
  },
+ "xmas-market-big:before": {
+  "src": "/game/plot/xmas-market-big-before.webp",
+  "w": 1272,
+  "h": 907,
+  "anchor": [
+   0.363,
+   0.961
+  ],
+  "state": "before"
+ },
  "xmas-market-big:built": {
   "src": "/game/plot/xmas-market-big-built.webp",
   "w": 1272,
@@ -955,6 +975,16 @@
    0.961
   ],
   "state": "built"
+ },
+ "xmas-market-theatre:before": {
+  "src": "/game/plot/xmas-market-theatre-before.webp",
+  "w": 968,
+  "h": 687,
+  "anchor": [
+   0.498,
+   0.971
+  ],
+  "state": "before"
  },
  "xmas-market-theatre:built": {
   "src": "/game/plot/xmas-market-theatre-built.webp",
