@@ -612,6 +612,79 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
     }
     ctx.restore();
 
+    /*
+     * 寄っても川が平らな一色に見えないように（あやと 2026-12-09「寄った時のマップが雑すぎます」）。
+     * 岸ぎわの深い色 → 流れに沿ったさざ波 → 岸に寄った薄氷のかけら → 光の粒。乱数は別の種で、1つにつき
+     * 同じ数だけ引く（範囲の外で塗らないものも引く。板ごとに同じ川になり、前からの絵の乱数の順も変えない）
+     */
+    {
+      const rw = rng(3907);
+      ctx.save();
+      shorePath(ctx, geo, -40);
+      ctx.clip();
+      bandPath(ctx, mouth, 0);
+      ctx.clip();
+      bandPath(ctx, mouth, 0);
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 12;
+      ctx.strokeStyle = "rgba(47, 138, 170, 0.22)";
+      ctx.stroke();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = "rgba(38, 118, 152, 0.26)";
+      ctx.stroke();
+      ctx.lineCap = "round";
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p = pts[i];
+        const q = pts[i + 1];
+        const l = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+        const tx = (q.x - p.x) / l;
+        const ty = (q.y - p.y) / l;
+        const n = Math.max(1, Math.round((l * (p.w + q.w)) / 2 / 260));
+        for (let j = 0; j < n; j++) {
+          const t = rw();
+          const side = rw() * 2 - 1;
+          const kind = rw();
+          const len = 3 + rw() * 5;
+          const jit = [rw(), rw(), rw(), rw(), rw()];
+          const w = p.w + (q.w - p.w) * t;
+          const cx = p.x + (q.x - p.x) * t - ty * side * w * 0.44;
+          const cy = p.y + (q.y - p.y) * t + tx * side * w * 0.44;
+          if (outside(cx, cy, 14, 14)) continue;
+          if (kind < 0.6) {
+            /* さざ波: 流れに沿って少し反った短い弧。白は明るい面、青はくぼみ */
+            const bow = (jit[0] - 0.5) * 3.2;
+            ctx.beginPath();
+            ctx.moveTo(cx - tx * len, cy - ty * len);
+            ctx.quadraticCurveTo(cx - ty * bow, cy + tx * bow, cx + tx * len, cy + ty * len);
+            ctx.lineWidth = 1 + jit[1] * 0.7;
+            ctx.strokeStyle = kind < 0.34 ? "rgba(255, 255, 255, 0.62)" : "rgba(44, 132, 166, 0.28)";
+            ctx.stroke();
+          } else if (kind < 0.82 && Math.abs(side) > 0.55) {
+            /* 薄氷のかけら: 岸に寄った小さな多角形（影を少しずらして敷く） */
+            const rr = 1.8 + jit[0] * 3.2;
+            const face = [0, 1, 2, 3, 4].map((k): XY => {
+              const a = (k / 5) * Math.PI * 2 + jit[1];
+              const d = rr * (0.7 + jit[(k + 2) % 5] * 0.5);
+              return [cx + Math.cos(a) * d * 1.3, cy + Math.sin(a) * d * 0.75];
+            });
+            ctx.save();
+            ctx.translate(0.6, 0.9);
+            polyPath(ctx, face);
+            ctx.fillStyle = "rgba(38, 118, 152, 0.3)";
+            ctx.fill();
+            ctx.restore();
+            polyPath(ctx, face);
+            ctx.fillStyle = "rgba(244, 250, 253, 0.92)";
+            ctx.fill();
+          } else {
+            /* 光の粒 */
+            ellipse(ctx, cx, cy, 0.8 + jit[2] * 1.1, 0.45, "rgba(255, 255, 255, 0.85)");
+          }
+        }
+      }
+      ctx.restore();
+    }
+
     /* 滝（崖の白い筋）と滝つぼ（地形の当たりと同じ横長の楕円） */
     const wf = def.river?.waterfall;
     if (wf) {
