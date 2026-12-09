@@ -1,6 +1,6 @@
 {
  "name": "moz-p1-v4",
- "nonce": "278c6822083e4ab234872d0a",
+ "nonce": "994a8100fe62868d88089ba9",
  "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAzIv4AOo5C7ahyyqJp7MG\nbmC2vnCXBDA2c3I0GUCG8OPY9E8pBvaMJxIno6c3UUXeGQ6K2zyVKrNtdqSc9vMR\nIgrSXyqq1vDszgLoerTqdKG7NP02S33I1K99RiAKHuywF9QaGkryTNYRyRfDdtN3\nLgrRN2cLpDfPkIUQr53xLU81zv8Bb4T0ML8rzekecPZtnTXpLRIE0dAp3QXWZtTt\nHk+SfQwnx1lbnfwnrPlFV3CFoc7Va2yYtbJbLaWVpkxwDtbKrt3CxnCfFPBINDYx\nCsMdDSMPnqJZDGi0WN2IjNW0HNuh0q4Dx+JY2PB4vtriXD3q0AycKEtKlRgIfpL7\nnrFBWib7+V/4yaXJTKks4kT/N0Yqo842HwsgMcS2s6Hg0Uw+5wjqfqk7p2eK6cRu\niBaGrAhn/cpvCpFRIgxIn2KcLesBuIOm89BROwQTMt5ZZ3lz8Q7C7fGAK6c3LDhz\nhW8dUtn9TrwRgROrhslekYMDz4hrQvH0RJSOBnzOnTqXAgMBAAE=\n-----END PUBLIC KEY-----\n",
  "draft": false,
  "twin": true,
@@ -8,13 +8,17 @@
  "items": [
   {
    "id": "p1",
-   "edit": "38e4765b677a549623f705498b8ba608e6aac45ba020aff34a7558ed9ec10d78"
+   "edit": "078db7ca33f1b091f7039aeac9eef8544640e144b77837ed02f2f938b46acfd2"
   }
  ],
  "objects": [
   {
    "sha256": "0174f5bc11c607f261e42cc154939e86f8f9d72326f1ea6f147052e81af4d956",
    "bytes": 260342
+  },
+  {
+   "sha256": "078db7ca33f1b091f7039aeac9eef8544640e144b77837ed02f2f938b46acfd2",
+   "bytes": 15385
   },
   {
    "sha256": "0826dc2dbecbdc4955964197a0577d3745e45f217dbf82e1b6bfd84d1ece91c6",
@@ -33,16 +37,16 @@
    "bytes": 233542
   },
   {
+   "sha256": "2e0e9d4c885ff80666ed6208ec6b8677be44b033018f91a61dd6134b53efc202",
+   "bytes": 1192602
+  },
+  {
    "sha256": "30b10ce40ae9380caeb8656f172e9b99d3b764ec6f7a5b6d701e5c40a5c50593",
    "bytes": 9139
   },
   {
    "sha256": "32e0d6ff13c7d4c4a892630cb2c70208fbcbfcfa365bd7b51d5cdc3e9dd22bad",
    "bytes": 1304616
-  },
-  {
-   "sha256": "38e4765b677a549623f705498b8ba608e6aac45ba020aff34a7558ed9ec10d78",
-   "bytes": 14615
   },
   {
    "sha256": "3a7d863ae14207dedc5ddd1c611dd3c4ea8e9a719c55347f80d96fc9084c62eb",
@@ -69,8 +73,16 @@
    "bytes": 11887086
   },
   {
+   "sha256": "86ac8cac0f33a51f0c27433d22d6e1460552a7403704dc454df9f47fc533f281",
+   "bytes": 336044
+  },
+  {
    "sha256": "87312a148d3a2086d2ac8a24a28b1cc631ca94868deb9a27823694a9ad2afe1b",
    "bytes": 234008
+  },
+  {
+   "sha256": "8feade97342e6a4f56815098318570740f2363751204228486e06cde84c446a6",
+   "bytes": 240044
   },
   {
    "sha256": "99740d8b39feac09e9c9752408fa586c5f84bbff64a2366099d74bd4eace57bb",
