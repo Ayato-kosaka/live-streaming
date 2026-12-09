@@ -630,7 +630,8 @@ const breaks = {
   tutorialend: {
     why: "案内の最後の段で、はじめのジュエルの残りを0にそろえない",
     patches: {"game/reducer": [[
-      "effects.push({ kind: \"jewels\", updates: lots.map((g) => ({ id: g.id, left: 0 })) });",
+      /* 統合の第8周（fb189f2）で行の長さをそろえたとき、そろえる更新を `updates` に分けた。外すのは送る1行 */
+      "effects.push({ kind: \"jewels\", updates });",
       "void 0;",
     ]]},
     red: [checks[16].name],

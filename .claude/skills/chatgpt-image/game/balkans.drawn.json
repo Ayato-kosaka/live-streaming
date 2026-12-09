@@ -5318,7 +5318,7 @@
   "obj_h_raw": 649,
   "need_h": 320.0,
   "scale": 0.3453,
-  "bytes": 28664,
+  "bytes": 27748,
   "shadow": {
    "px": 28373,
    "dropped": true
@@ -5334,9 +5334,10 @@
    },
    "A12": {
     "ok": true,
-    "value": "webp 28.0KB / 見込み 39.1KB ×1.5 = 58.6KB"
+    "value": "webp 27.1KB / 見込み 39.1KB ×1.5 = 58.6KB"
    }
-  }
+  },
+  "recolor": "下の段の白い瓶が牛乳に見える（島に乳製品はまだ無い。オーナー 2026-12-09）。形は変えず、瓶の体の画素だけ明るさを保って橙のジュースの色に置き換えた（手元。alpha は元のまま）"
  },
  "streams-clock-tower": {
   "job": "streams-clock-tower",

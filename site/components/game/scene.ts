@@ -501,6 +501,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       if (h.prop && !h.prop.sprite.startsWith("@")) add(propArt(h.prop));
     }
     for (const b of def.bridges) add(bridgeArt(b.id));
+    /* 畑の柵・門・かかしは島に据えた物なので、町の飾りと同じく先に読む（`place` は読んだ絵しか置かない。
+       区画と作物は育ちで替わるので、使うときに読む） */
+    if (def.farm) for (const k of ["farm-fence-wattle", "farm-gate-wattle", "farm-scarecrow-snow"]) add(farmArt(k));
     first.push(need(AYATO_WALK_SRC, 1));
     /* 札の字は、ページの字が届いてから焼く（届く前に焼くと、端末の字で固まる） */
     if (!poster)
@@ -1218,15 +1221,27 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const fence = farmArt("farm-fence-wattle");
     const fw = fence ? (gameSize("farm-fence-wattle")?.w ?? 0) * fence.k : 0;
     if (fence && fw > 4) {
-      /* 奥と手前の辺は横に並べ、東西の辺は縦に詰めて並べる。門（東の辺の gate の上 24 単位）は空ける */
+      /*
+       * 奥と手前の辺は、辺の幅を同じ長さの区切りに割って隙間なく並べる（1区切りの絵を横だけ少し伸び縮み）。
+       * 東西の辺は奥へ向かう辺なので、正面向きの1区切りを横に細く畳んで（端から見た柵）縦に詰めて並べる。
+       * 正面向きのまま縦に重ねると、辺が厚い壁に見える（第9周に絵を入れて撮って分かった）。門（東の辺の gate の上 24 単位）は空ける
+       */
       const [gx, gy] = farmDef.gate;
-      for (let x = B[0] + fw / 2; x <= B[2] - fw / 2 + 0.5; x += fw) {
-        farmPut("farm-fence-wattle", x, B[1]);
-        farmPut("farm-fence-wattle", x, B[3]);
+      const W = B[2] - B[0];
+      const n = Math.max(1, Math.round(W / fw));
+      const step = W / n;
+      const squeeze = (sp: Sprite | null, by: number) => {
+        if (sp) sp.scale.x *= by;
+      };
+      for (let i = 0; i < n; i++) {
+        const x = B[0] + step * (i + 0.5);
+        squeeze(farmPut("farm-fence-wattle", x, B[1]), step / fw);
+        squeeze(farmPut("farm-fence-wattle", x, B[3]), step / fw);
       }
+      const side = Math.min(1, 9 / fw);
       for (let y = B[1] + 12; y < B[3]; y += 12) {
-        farmPut("farm-fence-wattle", B[0], y, true);
-        if (!(Math.abs(gx - B[2]) < 2 && y > gy - 26 && y < gy + 2)) farmPut("farm-fence-wattle", B[2], y);
+        squeeze(farmPut("farm-fence-wattle", B[0], y, true), side);
+        if (!(Math.abs(gx - B[2]) < 2 && y > gy - 26 && y < gy + 2)) squeeze(farmPut("farm-fence-wattle", B[2], y), side);
       }
     }
     farmPut("farm-gate-wattle", farmDef.gate[0], farmDef.gate[1]);
