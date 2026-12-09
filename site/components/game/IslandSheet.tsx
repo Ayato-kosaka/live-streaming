@@ -38,11 +38,7 @@ function Progress({ p, u }: { p: Isle; u: Unlock }) {
  */
 function QuestProgress({ p, pl }: { p: Isle; pl: Plot }) {
   if (p.island?.open[pl.id]) return null;
-  const rows = questProgress(pl, {
-    cooks: p.island?.cooks ?? {},
-    errands: p.island?.errands ?? {},
-    base: p.island?.base,
-  });
+  const rows = questProgress(pl, p.island ?? { errands: {} });
   return (
     <>
       {pl.needs.map((n, i) => {
