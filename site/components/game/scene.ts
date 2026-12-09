@@ -2733,6 +2733,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (!looking) {
       cam.x = me.x;
       cam.y = me.y;
+      /* 見わたしから戻った直後に住人が話しかけてこないよう、声かけの待ちを数え直す */
+      landedAt = performance.now();
     }
     zt = mode === "near" && !tr && !opt?.instant && !reduced?.matches ? { from, t0: performance.now(), T: TRANSITION_MS } : null;
     foot = footGoal();
@@ -3614,9 +3616,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
     }
 
-    /* 向こうから声をかける（近景に降りて 9 秒・96 単位以内・まだ誰とも話していない・1ページ1回）。
+    /* 向こうから声をかける（近景に降りて 9 秒・96 単位以内・まだ誰とも話していない・1ページ1回・見わたしでない）。
        会話を開くのは住人を押して着いたときと同じ口（onArrive("folk:<icon>")） */
-    if (!calledOut && !talkedOnce && !paused && !me.target && now - landedAt >= CALL_AFTER) {
+    if (!calledOut && !talkedOnce && !paused && !looking && !me.target && now - landedAt >= CALL_AFTER) {
       for (const f of folk) {
         if (!f.box.visible || isKeeper(f.icon) || Math.hypot(f.x - me.x, (f.y - me.y) * 1.3) > CALL_NEAR) continue;
         calledOut = true;
