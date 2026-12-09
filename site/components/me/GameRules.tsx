@@ -513,8 +513,7 @@ export default function GameRules() {
           <thead>
             <tr>
               <th scope="col">置く順</th>
-              <th scope="col">建物と絵</th>
-              <th scope="col">見た配信</th>
+              <th scope="col">建物・見た配信・絵</th>
               <th scope="col">置く日</th>
               <th scope="col">条件（基準の数）</th>
               {PEOPLE.map((n) => (
@@ -529,17 +528,15 @@ export default function GameRules() {
                 <th scope="row">
                   <span className="gr-stack">
                     <b>{p.name}</b>
+                    <small className="gr-seen">
+                      {countryNameBySlug(p.country)?.name ?? p.country}で見た・{p.seen.date}
+                    </small>
                     <span className="gr-arts">
                       <Art src={plotArts(p).before} h={36} label="建つ前" />
                       <Art src={plotArts(p).built} h={36} label="建った" />
                     </span>
                   </span>
                 </th>
-                <td className="gr-left">
-                  {countryNameBySlug(p.country)?.name ?? p.country}
-                  <br />
-                  <small>{p.seen.date}</small>
-                </td>
                 <td>{k === 0 ? "当日" : `${k * QUEST.placeEveryDays}日後`}</td>
                 <td className="gr-left">
                   <span className="gr-lines">
