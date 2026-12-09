@@ -1200,7 +1200,8 @@
    0.496,
    0.97
   ],
-  "state": "before"
+  "state": "before",
+  "k": 0.12
  },
  "river-galleon:built": {
   "src": "/game/plot/river-galleon-built.webp",
@@ -1209,7 +1210,8 @@
   "anchor": [
    0.496,
    0.97
-  ]
+  ],
+  "k": 0.12
  },
  "river-galleon:plan": {
   "src": "/game/plot/river-galleon-before.webp",
@@ -1219,7 +1221,7 @@
    0.496,
    0.97
   ],
-  "k": 0.17,
+  "k": 0.12,
   "state": "plan"
  },
  "sarmale-diner:before": {
@@ -1757,7 +1759,7 @@
    0.363,
    0.961
   ],
-  "k": 0.11,
+  "k": 0.22,
   "state": "before"
  },
  "xmas-market-big:built": {
@@ -1769,7 +1771,7 @@
    0.961
   ],
   "state": "built",
-  "k": 0.11
+  "k": 0.22
  },
  "xmas-market-big:plan": {
   "src": "/game/plot/xmas-market-big-before.webp",
@@ -1779,7 +1781,7 @@
    0.363,
    0.961
   ],
-  "k": 0.11,
+  "k": 0.22,
   "state": "plan"
  },
  "xmas-market-theatre:before": {
