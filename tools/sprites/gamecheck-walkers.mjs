@@ -12,7 +12,7 @@
  */
 
 import { createRequire } from "node:module";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 
 const require = createRequire("/home/user/live-streaming/tools/sprites/");
 const { chromium } = require("playwright-core");
@@ -20,6 +20,9 @@ const { chromium } = require("playwright-core");
 const BASE = `http://127.0.0.1:${process.env.SPORT ?? "4441"}`;
 const OUT = process.argv[2] ?? null;
 if (OUT) mkdirSync(OUT, { recursive: true });
+
+/* キャラクターの絵は口（/island-api/characters/…）が配る。手元の配りには無いので、置き場の控え（128px）で答える */
+const CHAR_DIR = "/home/user/live-streaming/public/review/c";
 
 const A_ICON = "18okO58dwMaci-9R1go0Rj1dTqliSWlz3";
 const B_ICON = "f203e9529b7941c89940a568e03b83b00";
@@ -39,11 +42,26 @@ async function open(ctx, icon) {
   return page;
 }
 
+/* 住人が向こうから声をかけると、話し終わるまで歩かない。閉じる */
+async function hush(page) {
+  for (let i = 0; i < 3; i++) {
+    const b = await page.$(".gt-close");
+    if (!b) return;
+    await b.click().catch(() => {});
+    await page.waitForTimeout(250);
+  }
+}
+
 const seen = (page) => page.evaluate(() => window.__gameScene.walkers?.() ?? []);
 
 async function size(browser, W, H, tag) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
   await ctx.addInitScript(() => localStorage.removeItem("island-game:walk:mock"));
+  await ctx.route("**/island-api/characters/**", (route) => {
+    const icon = decodeURIComponent(new URL(route.request().url()).pathname.split("/")[3] ?? "");
+    const f = `${CHAR_DIR}/${icon}-128.webp`;
+    return existsSync(f) ? route.fulfill({ body: readFileSync(f), contentType: "image/webp" }) : route.fulfill({ status: 404, body: "" });
+  });
   const a = await open(ctx, A_ICON);
   const b = await open(ctx, B_ICON);
   /* 2人とも同じ降り立つ点から始まる。印が行き来するまで待つ */
@@ -58,12 +76,27 @@ async function size(browser, W, H, tag) {
 
   /* A が画面の右下へ歩く（2人の画面は同じところを映しているので、B の画面の中を歩く） */
   const before = onB.find((w) => w.icon === A_ICON);
-  await a.evaluate(({ x, y }) => window.__gameScene.tapAt(x, y), { x: W * 0.78, y: H * 0.62 });
-  await b.waitForTimeout(2200);
+  await hush(a);
+  await hush(b);
+  const a0 = await a.evaluate(() => window.__gameScene.where());
+  await a.evaluate(({ x, y }) => window.__gameScene.tapAt(x, y), { x: W * 0.78, y: H * 0.5 });
+  await a.waitForTimeout(600);
+  const a1 = await a.evaluate(() => window.__gameScene.where());
+  if (Math.hypot(a1.x - a0.x, a1.y - a0.y) < 5) {
+    /* 押した先が歩けない所だったら、近くの遊び場へ */
+    await a.evaluate(({ x, y }) => {
+      const s = window.__gameScene.spots();
+      s.sort((p, q) => Math.hypot(p.x - x, p.y - y) - Math.hypot(q.x - x, q.y - y));
+      window.__gameScene.walkTo((s.find((p) => Math.hypot(p.x - x, p.y - y) > 120) ?? s[0]).id);
+    }, a0);
+  }
+  await b.waitForTimeout(1600);
+  await hush(b);
   const mid = (await seen(b)).find((w) => w.icon === A_ICON);
   if (OUT) await b.screenshot({ path: `${OUT}/walkers-${tag}-B-walking.png` });
   await b.waitForTimeout(3500);
   const after = (await seen(b)).find((w) => w.icon === A_ICON);
+  await hush(b);
   if (OUT) {
     await b.screenshot({ path: `${OUT}/walkers-${tag}-B-stopped.png` });
     await a.screenshot({ path: `${OUT}/walkers-${tag}-A.png` });
