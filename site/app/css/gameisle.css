@@ -77,7 +77,8 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 .gi-frame[data-full] .gi-surface { touch-action: none; }
 .gi-frame[data-full] .gi-look { left: env(safe-area-inset-left); }
 .gi-frame[data-full] .gm-watch { right: env(safe-area-inset-right); }
-.gi-frame[data-full] .gi-stick { left: calc(14px + env(safe-area-inset-left)); }
+/* ジョイスティックの台は左の端から 44px 離す（端からのスワイプで戻る身ぶりの帯 約20〜24px に指が掛からない。記録 #362） */
+.gi-frame[data-full] .gi-stick { left: calc(44px + env(safe-area-inset-left)); }
 
 /* ---- 止まった1枚（全景のカメラの窓。431px からは島ぜんぶの1枚） -------------------- */
 .gi-poster {
@@ -228,15 +229,18 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 .gi-look,
 .gm-watch,
 .gi-atlas,
-.gi-today { position: absolute; z-index: 4; box-sizing: border-box; }
+.gi-zoom { position: absolute; z-index: 4; box-sizing: border-box; }
 
-/* 島を歩く（全景の下のまん中）。左に雪の札の絵（ブーツと足あと。`GameLive` の `WalkArt`）、右に字。
-   紙の色と縁は時計・島をながめると同じ。上半分に光、下の縁に厚み、押すと厚みのぶん沈む */
+/* 島を歩く（全景の下のまん中。どの枠でも横のまん中）。左に雪の札の絵（ブーツと足あと。`GameLive` の `WalkArt`）、右に字。
+   **引きでいちばん押してほしいボタンなので、ほかの丸（紙の色）と色で分ける**: 金の札（時計の金の側と同じ黄）に茶の縁。
+   上半分に光、下の縁に厚み、押すと厚みのぶん沈む。ブーツは足踏みし、まわりに光の輪がゆっくり広がる
+   （オーナー 2026-12-09「引きの島を歩くボタンが目立たなくて気づかない。強調して欲しい。ブーツのアイコンが動いていたり。
+   横中央にして」。記録 #362）。箱は 1.6 の表（`farLayout.ts`）と同じ数 */
 .gi-walk {
-  left: calc(50% - 100px);
-  bottom: 74px;
-  width: 200px;
-  height: 56px;
+  left: calc(50% - 116px);
+  bottom: calc(36px + env(safe-area-inset-bottom));
+  width: 232px;
+  height: 64px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -245,19 +249,47 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   border: 3px solid var(--frame-dark);
   border-radius: 999px;
   background:
-    radial-gradient(ellipse 70% 42% at 50% 8%, rgba(255, 255, 255, 0.85), transparent 70%),
-    linear-gradient(var(--paper) 0 46%, var(--paper-2));
-  box-shadow: 0 var(--pop-d2) 0 var(--frame-deep), inset 0 -3px 0 rgba(206, 131, 39, 0.18), 3px 8px 10px var(--cast);
+    radial-gradient(ellipse 70% 42% at 50% 8%, rgba(255, 255, 255, 0.8), transparent 70%),
+    linear-gradient(#ffe58a 0 46%, #ffc93d);
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-deep), inset 0 -3px 0 rgba(206, 131, 39, 0.3), 3px 8px 10px var(--cast);
   color: var(--ink);
   font: inherit;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 900;
   letter-spacing: 0.06em;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.gi-walk-art { flex: none; display: block; width: 44px; height: 44px; filter: drop-shadow(0 1.5px 0 rgba(168, 97, 21, 0.35)); }
-.gi-walk-cap { flex: 1; text-align: center; white-space: nowrap; text-shadow: 0 1px 0 #fffdf6; }
+.gi-walk-art { flex: none; display: block; width: 50px; height: 50px; filter: drop-shadow(0 1.5px 0 rgba(168, 97, 21, 0.35)); }
+.gi-walk-cap { flex: 1; text-align: center; white-space: nowrap; text-shadow: 0 1px 0 #fff3c4; }
+/* 足踏み: かかとを軸に、つま先を上げて下ろす（1.2 秒に1歩）。足あとは上から順に浮かんで消える */
+.gi-walk-boot { transform-box: fill-box; transform-origin: 18% 100%; animation: gi-walk-step 1.2s ease-in-out infinite; }
+.gi-walk-print { animation: gi-walk-print 2.4s ease-in-out infinite; }
+.gi-walk-print + .gi-walk-print { animation-delay: 0.6s; }
+@keyframes gi-walk-step {
+  0%, 50%, 100% { transform: translateY(0) rotate(0); }
+  18% { transform: translateY(-2.6px) rotate(-11deg); }
+  34% { transform: translateY(0) rotate(2deg); }
+}
+@keyframes gi-walk-print {
+  0%, 100% { opacity: 0.25; }
+  40%, 60% { opacity: 1; }
+}
+/* 光の輪: ボタンの縁から外へ広がって消える（2.4 秒に1回）。押せる所が分かるだけの強さ */
+.gi-walk::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 999px;
+  border: 3px solid rgba(255, 214, 92, 0.95);
+  pointer-events: none;
+  animation: gi-walk-halo 2.4s ease-out infinite;
+}
+@keyframes gi-walk-halo {
+  0% { transform: scale(1); opacity: 0.9; }
+  70%, 100% { transform: scale(1.12, 1.4); opacity: 0; }
+}
+.gi-walk.is-busy::after { animation: none; opacity: 0; }
 .gi-walk:active { transform: translateY(4px); box-shadow: 0 0 0 var(--frame-deep), inset 0 -3px 0 rgba(206, 131, 39, 0.18); }
 .gi-walk:active .gi-walk-art { transform: rotate(-6deg); }
 @media (hover: hover) {
@@ -266,7 +298,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 .gi-walk-art { transition: transform 0.12s ease-out; }
 /* じゅんび中（押してから歩く画面が出るまで）: 靴の絵を進みの輪に替え、押しても沈まない */
 .gi-walk.is-busy { cursor: progress; }
-.gi-walk.is-busy:active { transform: none; box-shadow: 0 var(--pop-d2) 0 var(--frame-deep), inset 0 -3px 0 rgba(206, 131, 39, 0.18), 3px 8px 10px var(--cast); }
+.gi-walk.is-busy:active { transform: none; box-shadow: 0 var(--pop-d2) 0 var(--frame-deep), inset 0 -3px 0 rgba(206, 131, 39, 0.3), 3px 8px 10px var(--cast); }
 .gi-walk-ring,
 .gi-veil-ring {
   flex: none;
@@ -399,15 +431,16 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   background: #e5484d;
 }
 
-/* 島の地図（島の移動。全景だけ） */
+/* 島の地図（島の移動。全景だけ）。**どの枠でも右上の角**（近景の時計と同じ箱。全景には時計が無い。G-129）。
+   オーナー 2026-12-09「他の島を右上に」（記録 #362） */
 .gi-atlas {
-  right: 0;
-  top: 92px;
+  right: env(safe-area-inset-right);
+  top: 0;
   width: 72px;
-  height: 64px;
+  height: 92px;
   display: grid;
   place-items: start center;
-  padding-top: 6px;
+  padding-top: calc(12px + env(safe-area-inset-top));
   color: var(--ink);
   -webkit-tap-highlight-color: transparent;
 }
@@ -423,29 +456,10 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 }
 .gi-atlas:active .gi-atlas-btn { transform: translateY(4px); box-shadow: none; }
 
-/* 今日の島。スマホは下の帯（箱 0,H−66,W,H）。中身は測ってから出す */
-.gi-today {
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 66px;
-  display: flex;
-  align-items: flex-end;
-  padding: 0 10px calc(8px + env(safe-area-inset-bottom));
-  pointer-events: none;
-}
-.gi-today > .today { flex: 1; min-width: 0; pointer-events: auto; }
-
-/* スマホの低い枠（縦 640 未満）: 一言の板をたたみ、島の地図は「島を歩く」の右へ */
-@media (max-width: 639px) and (max-height: 744.18px) {
-  .gi-walk { left: calc(50% - 118px); width: 172px; }
-  .gi-atlas { top: auto; right: auto; left: calc(50% + 62px); bottom: 74px; width: 56px; height: 56px; place-items: center; padding: 0; }
-}
-
-/* 広い枠: 時計と島をながめるは 64px、字 13px。今日の島は左の列（ロゴ・一言の下） */
+/* 広い枠: 時計と島をながめるは 64px、字 13px */
 @media (min-width: 640px) {
-  /* 広い枠は左下の海の上（島の南の岸・降り立つ所・劇場前の市に掛けない。r4）。箱は 1.6 の表（`farLayout`）と同じ */
-  .gi-walk { left: 16px; bottom: 28px; width: 232px; height: 52px; font-size: 16px; }
+  /* 広い枠も下のまん中（記録 #362。前は左下の海の上だった）。カメラは下の HUD の上に島を収める（`farLayout.ts`）。箱は 1.6 の表と同じ */
+  .gi-walk { left: calc(50% - 130px); bottom: 32px; width: 260px; height: 64px; font-size: 18px; }
   .gm-watch,
   .gi-look { width: 88px; height: 108px; padding-top: 13px; }
   .gm-watch { padding-left: 0; }
@@ -454,25 +468,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   .gm-cap,
   .gi-look-cap { font-size: 13px; }
   .gm-dot { top: 13px; right: 14px; }
-  .gi-atlas { top: 108px; width: 88px; height: 68px; padding-top: 8px; }
-  .gi-today {
-    left: 0;
-    right: auto;
-    top: 218px;
-    bottom: auto;
-    width: 334px;
-    height: 78px;
-    align-items: flex-start;
-    padding: 6px 0 0 16px;
-  }
-  .gi-today .today[data-place="corner"] { position: relative; inset: auto; width: auto; }
-}
-/* 低い広い枠（縦 640 未満）: 今日の島はメニューの中（decisions 4-6） */
-@media (min-width: 640px) and (max-width: 1023px) and (max-height: 780.48px) {
-  .gi-today { display: none; }
-}
-@media (min-width: 1024px) and (max-height: 744.18px) {
-  .gi-today { display: none; }
+  .gi-atlas { top: 0; width: 88px; height: 108px; padding-top: 13px; }
 }
 
 /* 章の島の面の見出し（島の名前の札）。ロゴの箱に座る（1.6） */
@@ -494,7 +490,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 .gi-stick {
   position: absolute;
   z-index: 4;
-  left: calc(14px + env(safe-area-inset-left));
+  left: calc(44px + env(safe-area-inset-left));
   bottom: var(--gi-low);
   display: grid;
   place-items: center;
@@ -526,11 +522,10 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 .gi-doors,
 .gi-walk,
 .gi-atlas,
-.gi-today,
 .gi-look,
 .gi-stick,
 .gm { transition: opacity 0.15s ease 0.25s, visibility 0s linear 0.25s; }
-.gi-frame[data-view="near"] :is(.gi-doors, .gi-walk, .gi-atlas, .gi-today),
+.gi-frame[data-view="near"] :is(.gi-doors, .gi-walk, .gi-atlas),
 .gi-frame:not([data-view="near"]) :is(.gi-look, .gi-stick) {
   opacity: 0;
   visibility: hidden;
@@ -543,20 +538,22 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
    財布と下の横帯のメニューは、包み D が時計のメニューへ移すまでの古い道具。全景の HUD は 1.6 の表の箱だけにする */
 .gi-frame[data-view="far"] :is(.play-act, .play-band, .play-purse, .play-menu) { visibility: hidden; }
 /* 住人と話しているあいだは、時計・ながめる・ジョイスティックを隠す（4.5） */
-.gi-frame[data-talk] :is(.gm, .gi-look, .gi-stick) { opacity: 0; visibility: hidden; transition: none; }
+.gi-frame[data-talk] :is(.gm, .gi-look, .gi-stick, .gi-zoom) { opacity: 0; visibility: hidden; transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .gi-poster,
   .gi-world,
   .gi-doors,
   .gi-walk,
   .gi-atlas,
-  .gi-today,
   .gi-look,
   .gi-stick,
   .gm,
   .gi-frame .gi-sign,
-  .gi-frame[data-view] :is(.gi-doors, .gi-walk, .gi-atlas, .gi-today, .gi-look, .gi-stick, .gi-sign) { transition: none; }
+  .gi-frame[data-view] :is(.gi-doors, .gi-walk, .gi-atlas, .gi-look, .gi-stick, .gi-sign) { transition: none; }
   .gm-watch.is-guide .gm-face { animation: none; box-shadow: 0 0 0 3px #ffd34d; }
+  .gi-walk-boot,
+  .gi-walk-print,
+  .gi-walk::after { animation: none; }
   .gi-walk-ring,
   .gi-veil-ring { animation-duration: 2.4s; }
   .gi-veil { transition: none; }
@@ -578,24 +575,56 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   line-height: 1.3;
   white-space: nowrap;
 }
-@media (max-width: 639px) and (max-height: 744.18px) {
-  .gi-atlas { height: auto; padding: 0; }
-  .gi-atlas-btn,
-  .gi-atlas-art { width: 44px; height: 44px; }
-}
 @media (min-width: 640px) {
   .gi-atlas { height: auto; }
   .gi-atlas-cap { font-size: 13px; }
 }
 
+/* 近景の大・小（G-131 の2段。記録 #362）。右上の時計の下（全景のほかの島と同じ列）。絵は `PlayLayer` の `ZoomArt` */
+.gi-zoom {
+  right: env(safe-area-inset-right);
+  top: calc(92px + env(safe-area-inset-top));
+  width: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 0 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.gi-zoom-art { display: block; width: 52px; height: 52px; filter: drop-shadow(0 2px 0 rgba(168, 97, 21, 0.45)) drop-shadow(3px 6px 5px rgba(78, 96, 72, 0.28)); transition: transform 0.12s ease-out; }
+.gi-zoom:active .gi-zoom-art { transform: translateY(2px); }
+.gi-zoom-cap {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 253, 246, 0.92);
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.gi-zoom:focus-visible { outline: 3px solid #fffdf6; outline-offset: 2px; }
+@media (min-width: 640px) {
+  .gi-zoom { top: calc(108px + env(safe-area-inset-top)); width: 88px; }
+  .gi-zoom-cap { font-size: 13px; }
+}
+/* 全景・メニューを開いているあいだは出さない */
+.gi-frame:not([data-view="near"]) .gi-zoom,
+.gi-frame:has(.gm[data-open="true"]) .gi-zoom { opacity: 0; visibility: hidden; }
+
 /* 島をながめるの自分の点（絵は `GameLive` の `LookArt`） */
 .gi-look-dot { background: #e8762c; border-color: #fffdf6; box-shadow: 0 0 0 1.5px #5b3a15; }
 
-/* ---- メニューか板が開いているあいだは、表紙の看板・一言・今日の島・章の名前の札・案内の帯を隠す ----
+/* ---- メニューか板が開いているあいだは、表紙の看板・一言・章の名前の札・案内の帯を隠す ----
    開いた紙の上ふちで看板の一言が横に切れて半分だけ見え、紙と表紙が主役を取り合った（r4）。
    紙を閉じれば戻る（h1 は読み上げの見出しに残す） */
 .gi-frame:has(.gm[data-open="true"], .gi-play[data-sheet]) ~ .hero-ui .hero-copy,
-.gi-frame:has(.gm[data-open="true"], .gi-play[data-sheet]) :is(.gi-sign, .gi-today) {
+.gi-frame:has(.gm[data-open="true"], .gi-play[data-sheet]) .gi-sign {
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.12s ease, visibility 0s linear 0.12s;

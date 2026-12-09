@@ -78,7 +78,8 @@
   justify-content: center;
   gap: 6px;
   min-width: 150px;
-  max-width: calc(100% - 152px);
+  /* 左はジョイスティック（左の端から 44px・幅 104px。記録 #362）。台の右から 12px 空ける */
+  max-width: calc(100% - 172px - env(safe-area-inset-left) - env(safe-area-inset-right));
   min-height: 60px;
   padding: 0 20px;
   border: 3px solid var(--frame-dark);
@@ -518,7 +519,7 @@
  * 島の枠の CSS（`app/css/gameisle.css`）も持つが、この束が来ていないと会話は起きないので、ここにも書いて
  * 確かに隠す（同じ `visibility:hidden` なので、両方あっても変わらない）
  */
-.gi-frame[data-talk] :is(.gi-stick, .gm, .gi-look, .play-band, .play-act, .gm-toast) { visibility: hidden; }
+.gi-frame[data-talk] :is(.gi-stick, .gm, .gi-look, .gi-zoom, .play-band, .play-act, .gm-toast) { visibility: hidden; }
 
 /* ---------------------------------------------------------------- 板（ページの上に出す） */
 

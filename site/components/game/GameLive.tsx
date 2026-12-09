@@ -33,7 +33,6 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import Today from "@/components/today/Today";
 import { rememberVisit } from "@/components/today/visit";
 import { UI } from "@/content/voice";
 import { doorBack, holdBack } from "./backStack";
@@ -76,7 +75,6 @@ function measure(fr: HTMLElement, chapter: boolean): Hud {
   const pick: [HudKey, HTMLElement | null][] = [
     ["logo", chapter ? fr.querySelector<HTMLElement>(".gi-sign") : (ui?.querySelector<HTMLElement>(".hero-logo") ?? null)],
     ["say", chapter ? null : (ui?.querySelector<HTMLElement>(".hero-say") ?? null)],
-    ["today", fr.querySelector<HTMLElement>(".gi-today")],
     ["menu", fr.querySelector<HTMLElement>(".gm-watch")],
     ["islandMap", fr.querySelector<HTMLElement>(".gi-atlas")],
     ["walk", fr.querySelector<HTMLElement>(".gi-walk")],
@@ -142,35 +140,38 @@ function WalkArt() {
         </linearGradient>
       </defs>
       <circle cx="24" cy="24" r="21.5" fill="url(#gi-walk-snow)" stroke="#a86115" strokeWidth="2.5" />
-      {/* 雪の上の足あと（ブーツのうしろへ続く） */}
+      {/* 雪の上の足あと（ブーツのうしろへ続く）。上から順に浮かんで消え、歩いてきた跡に見せる（記録 #362） */}
       <g fill="#8fb6d3">
-        <ellipse cx="8.6" cy="22.5" rx="2.3" ry="3.4" transform="rotate(-28 8.6 22.5)" />
-        <ellipse cx="11.6" cy="31.4" rx="2.3" ry="3.4" transform="rotate(-18 11.6 31.4)" />
+        <ellipse className="gi-walk-print" cx="8.6" cy="22.5" rx="2.3" ry="3.4" transform="rotate(-28 8.6 22.5)" />
+        <ellipse className="gi-walk-print" cx="11.6" cy="31.4" rx="2.3" ry="3.4" transform="rotate(-18 11.6 31.4)" />
       </g>
       <g fill="#b7d2e6">
         <circle cx="10.6" cy="18.6" r="1" />
         <circle cx="13.6" cy="27.4" r="1" />
       </g>
-      {/* ブーツ: 影 → 底 → 革 → 毛皮の縁 */}
+      {/* ブーツ: 影 → 底 → 革 → 毛皮の縁。影より上は1つの組にして、かかとを軸に足踏みさせる（`gameisle.css` の `.gi-walk-boot`。
+          オーナー 2026-12-09「島を歩くボタンが目立たなくて気づかない。ブーツのアイコンが動いていたり」。記録 #362） */}
       <ellipse cx="29" cy="39.2" rx="12.5" ry="2.4" fill="#7fa6c4" opacity="0.55" />
-      <path
-        d="M17.6 15.2H29.2V25.1C33.8 25.4 39.6 28 40 32.8V34.9H17.2Z"
-        fill="url(#gi-walk-boot)"
-        stroke="#5b3a15"
-        strokeWidth="2.2"
-        strokeLinejoin="round"
-      />
-      <rect x="15.8" y="33.6" width="25.8" height="4.8" rx="2.4" fill="#5e3b1a" stroke="#4a2d10" strokeWidth="1.6" />
-      <path d="M20.4 19.5V31" stroke="#f3cf9c" strokeWidth="2.2" strokeLinecap="round" opacity="0.75" />
-      <path d="M24.4 21.6l4.2 1.1M24.4 25l5.2 1.2" stroke="#f6dcae" strokeWidth="1.5" strokeLinecap="round" />
-      <path
-        d="M15.4 15.4C14.9 11.7 17.4 9.7 19.9 10.6 21.4 8.6 24.5 8.6 26 10.4 28.5 9.1 31.6 10.6 31.1 14.1 31.6 16.9 29.1 17.9 27.1 17.1 25.6 18.6 22 18.6 20.5 17.3 18.5 18.5 15.7 17.9 15.4 15.4Z"
-        fill="#fff8ea"
-        stroke="#5b3a15"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <path d="M18.6 13.2c.8-.9 2-1.2 3-.8M24.2 12.2c.9-.6 2-.7 2.9-.2" stroke="#e7d2ad" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+      <g className="gi-walk-boot">
+        <path
+          d="M17.6 15.2H29.2V25.1C33.8 25.4 39.6 28 40 32.8V34.9H17.2Z"
+          fill="url(#gi-walk-boot)"
+          stroke="#5b3a15"
+          strokeWidth="2.2"
+          strokeLinejoin="round"
+        />
+        <rect x="15.8" y="33.6" width="25.8" height="4.8" rx="2.4" fill="#5e3b1a" stroke="#4a2d10" strokeWidth="1.6" />
+        <path d="M20.4 19.5V31" stroke="#f3cf9c" strokeWidth="2.2" strokeLinecap="round" opacity="0.75" />
+        <path d="M24.4 21.6l4.2 1.1M24.4 25l5.2 1.2" stroke="#f6dcae" strokeWidth="1.5" strokeLinecap="round" />
+        <path
+          d="M15.4 15.4C14.9 11.7 17.4 9.7 19.9 10.6 21.4 8.6 24.5 8.6 26 10.4 28.5 9.1 31.6 10.6 31.1 14.1 31.6 16.9 29.1 17.9 27.1 17.1 25.6 18.6 22 18.6 20.5 17.3 18.5 18.5 15.7 17.9 15.4 15.4Z"
+          fill="#fff8ea"
+          stroke="#5b3a15"
+          strokeWidth="2"
+          strokeLinejoin="round"
+        />
+        <path d="M18.6 13.2c.8-.9 2-1.2 3-.8M24.2 12.2c.9-.6 2-.7 2.9-.2" stroke="#e7d2ad" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+      </g>
       {/* 光 */}
       <path d="M10.5 12.5A17 17 0 0 1 20 6.6" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" fill="none" opacity="0.9" />
     </svg>
@@ -408,8 +409,6 @@ export default function GameLive({
   /** 描き手が描き終わったか（止まった1枚を下げる） */
   const [live, setLive] = useState(false);
   const [poster, setPoster] = useState<"phone" | "wide" | null>(null);
-  /** 枠の大きさ（今日の島の置き場を決める。焼いた HTML は幅を知らないので、測るまでは出さない） */
-  const [size, setSize] = useState<{ W: number; H: number } | null>(null);
 
   /** 頼んだ段（描き手へ渡す）。いつも全景で始め、覚えない */
   const [want, setWant] = useState<Mode>("far");
@@ -537,7 +536,6 @@ export default function GameLive({
     const out = f.F(f.I, W, H, same ? t : m, null);
     writeFar(f.C(out, W, H, f.I, f.X.posters));
     setFar(out);
-    setSize((o) => (o && o.W === W && o.H === H ? o : { W, H }));
   }, [chapter]);
 
   useEffect(() => {
@@ -557,7 +555,7 @@ export default function GameLive({
         F: m.farLayout,
         C: m.farCss,
         I: m.farIn(def),
-        X: { posters: m.posterBoxes(def.poster), drop: chapter ? ["say", "today"] : [] },
+        X: { posters: m.posterBoxes(def.poster), drop: chapter ? ["say"] : [] },
       };
       solve();
     });
@@ -716,9 +714,6 @@ export default function GameLive({
     });
   }, [woke, els]);
 
-  const phone = size ? size.W < 640 : null;
-  /* 今日の島: スマホは下の帯、広い枠は左の列。低い広い枠（縦 640 未満）はメニューの中（decisions 4-6） */
-  const todayPlace = cover && size ? (phone ? "bar" : size.H >= 640 ? "corner" : null) : null;
   const guideMenu = !!guide && guide.startsWith("menu:") && !menuOpen;
   const near = view === "near";
 
@@ -831,8 +826,6 @@ export default function GameLive({
         </span>
       </Link>
 
-      {/* 今日の島（表紙だけ）。箱は焼いた HTML から在り、中身は測ってから出す（`app/css/today.css`） */}
-      {cover && <div className="gi-today">{todayPlace && <Today place={todayPlace} />}</div>}
 
       {/* 段が替わったときだけ読み上げる（画面には出さない） */}
       <p className="sr-only" role="status">
