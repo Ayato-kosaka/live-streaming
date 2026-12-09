@@ -179,6 +179,8 @@ const MEMBERS: Record<Route, Member> = {
   "/me": { listed: false, pages: () => one("/me", "じぶんのこと") },
   "/me/desk": { listed: false, pages: () => one("/me/desk", "島の管理") },
   "/me/roulette": { listed: false, pages: () => one("/me/roulette", "ルーレットの操作") },
+  /* 島のくらしの決まり（管理者だけ。決定の記録 0062）。入口は `/play` の、オーナーにだけ出るタイル */
+  "/me/game-rules": { listed: false, pages: () => one("/me/game-rules", "島のくらしの決まり") },
   "/cards/import": { listed: false, pages: () => one("/cards/import", "写真をまとめて登録") },
   "/roulette": { listed: false, pages: () => one("/roulette", "ルーレット") },
   /* 島の投げ銭（#1405）。**公開するまで、島のどこからも繋がない**（面は `robots: index: false`） */
