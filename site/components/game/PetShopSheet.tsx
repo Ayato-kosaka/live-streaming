@@ -2,7 +2,7 @@
 
 /**
  * **ペット屋。** 投げ銭のアラートの季節の猫を、コインで迎える（決定の記録 NNNN）。値段は `PETS`（口も同じ表から引く）。
- * 1匹ずつ1度だけ。**手放せない**（売る口が無い）。迎えた子は、着せ替えの家で連れて歩ける。
+ * 1匹ずつ1度だけ。**手放せない**（売る口が無い）。迎えた子は、きせかえ小屋で連れて歩ける。
  * 値段は高い（いちばん安い子でも、毎日遊んで1か月ほど貯める）。足りない子も隠さず、あといくらかを出す
  */
 
@@ -19,11 +19,11 @@ export default function PetShopSheet({ p }: { p: Play }) {
   return (
     <Panel
       title="ペット屋"
-      help="島の猫たちを、コインで家族に迎えられます。迎えた子は、着せ替えの家で選ぶと、いっしょに島を歩きます。一度迎えた子は、ずっといっしょです。"
+      help="島の猫たちを、コインで家族に迎えられます。迎えた子は、きせかえ小屋で選ぶと、いっしょに島を歩きます。一度迎えた子は、ずっといっしょです。"
       onClose={p.close}
     >
       <div className="gp-shop-head">
-        <p className="gp-lead">迎えた子は、着せ替えの家でいっしょに歩けます。</p>
+        <p className="gp-lead">迎えた子は、きせかえ小屋でいっしょに歩けます。</p>
         <span className="g-purse gp-purse">
           <Coin n={p.me.coins} size={18} />
         </span>
@@ -47,7 +47,7 @@ export default function PetShopSheet({ p }: { p: Play }) {
                     disabled={p.busy || short > 0}
                     onClick={async () => {
                       const r = await p.act({ type: "pet.buy", pet: pet.id });
-                      if (r.ok) p.say(`${pet.name}が家族になったよ。着せ替えの家で、いっしょに歩けるよ`);
+                      if (r.ok) p.say(`${pet.name}が家族になったよ。きせかえ小屋で、いっしょに歩けるよ`);
                     }}
                   >
                     <span className="g-go-stack">
