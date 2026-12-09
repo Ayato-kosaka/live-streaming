@@ -430,7 +430,46 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
 ];
 /* ---- gamedef:decor end ---- */
 
-const decor: PropDef[] = DECOR.map(([zone, art, x, y, flip]) => ({
+/*
+ * 近景の作り込みの小物（寄ったときの暮らしの筋）。戸口の左右の鉢、家の脇の街灯・薪・花の箱、市場の通りの壺と樽、
+ * かまどの広場の角の薪、住宅の通りのベンチと雪だるま、木の群。道具の置き場（上の間）の外に、手で置く。
+ * 置き場は道・家・予定地・空き地・川・立つ所・ほかの飾りと重ならないことを確かめてある（当たりの半径は `DECOR_R`）
+ */
+const DRESS: [string, string, number, number, 0 | 1][] = [
+  ["doorsteps", "pot-fir", 1285, 824, 0],
+  ["doorsteps", "pot-fir", 1349, 824, 1],
+  ["doorsteps", "pot-fir", 1518, 824, 0],
+  ["doorsteps", "pot-fir", 1582, 824, 1],
+  ["doorsteps", "pot-fir", 1692, 875, 0],
+  ["doorsteps", "pot-fir", 1754, 875, 1],
+  ["doorsteps", "pot-fir", 1104, 1074, 0],
+  ["doorsteps", "pot-fir", 1760, 1117, 1],
+  ["doorsteps", "pot-fir", 1288, 1190, 0],
+  ["doorsteps", "pot-fir", 1352, 1190, 1],
+  ["doorsteps", "pot-fir", 1501, 1242, 0],
+  ["doorsteps", "pot-fir", 1559, 1242, 1],
+  ["doorsteps", "lamp-gas-snow", 1405, 836, 0],
+  ["doorsteps", "lamp-gas-snow", 1801, 884, 0],
+  ["doorsteps", "lamp-gas-snow", 1803, 1125, 0],
+  ["doorsteps", "planter-fir", 1478, 1414, 0],
+  ["doorsteps", "lamp-gas-snow", 1612, 1418, 0],
+  ["market", "pottery-stack", 740, 924, 0],
+  ["kitchen", "firewood-stack", 432, 1030, 0],
+  ["kitchen", "badnjak-bundle", 852, 1030, 0],
+  ["kitchen", "firewood-stack", 836, 1196, 0],
+  ["street", "planter-fir", 1290, 1270, 0],
+  ["street", "bench-snow", 1336, 1274, 0],
+  ["street", "snowman", 1262, 1290, 0],
+  ["street", "sled", 1100, 1265, 0],
+  ["trees", "tree-fir-snow", 1800, 1180, 0],
+  ["trees", "tree-birch-snow", 1826, 1200, 0],
+  ["trees", "tree-fir-snow", 1790, 1216, 0],
+  ["trees", "tree-fir-snow", 1100, 726, 0],
+  ["trees", "bush-box-snow", 1846, 1180, 0],
+  ["trees", "snowman", 1858, 1150, 0],
+];
+
+const decor: PropDef[] = [...DECOR, ...DRESS].map(([zone, art, x, y, flip]) => ({
   art,
   x,
   y,
