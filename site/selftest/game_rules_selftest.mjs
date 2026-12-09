@@ -168,7 +168,10 @@ for (const p of G.PLOTS) {
     ok(row && existsSync(join(REPO, "site", "public", ...row.src.split("/").filter(Boolean))), `予定地の絵が無い: ${p.id}:${st}`);
   }
   ok(PLAY_LONG[`${p.id}:built`] > 0, `遊び方の面の写しの表に無い: ${p.id}:built`);
-  ok(existsSync(join(REPO, "site", "public", "play", `${p.id}-built.webp`)), `遊び方の面の写しが焼けていない: ${p.id}（python3 tools/game/playthumbs.py）`);
+  /* 写しを焼く道具の名前を、下の知らせの字に書かない。このファイルは子を起こす（spawnSync）ので、棚卸し
+     （python/watch_census_selftest.py）が字の中の道具名を「ここから走っている」と数え、手で回す断り
+     （python/watch_excuses.py）を「古い」と言って CI を赤くした（2026-12-09）。焼きかたは表の _why が持つ */
+  ok(existsSync(join(REPO, "site", "public", "play", `${p.id}-built.webp`)), `遊び方の面の写しが焼けていない: ${p.id}（焼きかたは site/content/playArt.json の _why）`);
 }
 if (undrawn.length) console.log(`（参考）絵がまだ無い建物の候補 ${undrawn.length}件: ${undrawn.join(" ")}`);
 /* この枝では、絵の在る建物は前の7軒から石の橋を除いた6軒（銅像の橋の絵は、絵の取り込みの枝に在る） */
