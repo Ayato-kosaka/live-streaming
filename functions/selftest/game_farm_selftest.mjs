@@ -23,12 +23,17 @@
  * 守りを1本ずつ外した写しで回し直して、狙った確かめだけが赤くなるかを見る。
  */
 
-import {UID, blind, build, caller, load, makeDb, runAll} from "./game_harness.mjs";
+import {UID, blind, build, caller, fixedCrypto, load, makeDb, runAll} from "./game_harness.mjs";
 
 build();
 
 const T0 = Date.UTC(2026, 11, 9, 3, 0, 0);
 const MIN = 60_000;
+/**
+ * 山札の種（口の乱数は `fixedCrypto` で決まった並びにする）。種を毎回引くと、9 の豊作が
+ * 20回で 0 回か 20 回になる種（0.08%）に当たった回だけ落ちる。この種は 20回で豊作 5 回
+ */
+const SEED = 904042528;
 
 process.env.GAME_OPEN = "1";
 delete process.env.GAME_ADS_MOCK;
@@ -46,7 +51,7 @@ function envOf(patches) {
   const holder = {};
   const fdb = makeDb();
   holder.db = fdb.db;
-  const http = load("game/http", {holder, patches});
+  const http = load("game/http", {holder, patches, stubs: {crypto: fixedCrypto(SEED)}});
   const clock = {t: T0};
   const {call} = caller(http, clock);
   let n = 0;
