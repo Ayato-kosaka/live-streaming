@@ -43,7 +43,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "days": [],
   "points": [
    {
-    "head": "入場",
+    "head": "料金",
     "text": "普段は有料で、建国記念日の今日だけ無料らしい（友達に聞いた話）。"
    },
    {
@@ -202,7 +202,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
      }
     },
     {
-     "text": "友達に聞くと、博物館は普段は有料で、建国記念日の今日だけ無料らしい。"
+     "text": "友達に聞くと、普段は有料で、建国記念日の今日だけ無料らしい。"
     },
     {
      "text": "来ていたのは、たぶん全員ルーマニア人でした。"
@@ -251,6 +251,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-09",
  "updated": "2026-12-09",
- "hash": "033352d64e1f5c43"
+ "hash": "a1b43a3a63c8450e"
 }
 /* END GUIDE */;
