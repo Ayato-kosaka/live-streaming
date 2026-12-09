@@ -917,10 +917,6 @@ function nextRecipe(p) {
     .map((slug) => ({ slug, price: G.recipePrice(slug) }))[0];
 }
 
-/**
- * ペットを買う（決定の記録 0061）: レシピ屋に並んだレシピを買い終えていて、いちばん安い持っていないペットの値段に
- * 届いたら買う（はじめての人は買わない）。売れないので、コインは島から消える
- */
 /** 売店で素材を買う（6-2）。めやす×`STALL.priceRate`・1人1日 `STALL.perDay` 個まで・料理は売らない。買った数を返す */
 function stallBuy(w, p, key, want, budget, day) {
   if (!key.startsWith("m:")) return 0;
@@ -938,10 +934,18 @@ function stallBuy(w, p, key, want, budget, day) {
   return n;
 }
 
+/**
+ * ペットを買う（決定の記録 0061・運営の決定 6-19）: 手持ちが「いちばん安い持っていないペットの値段＋次のレシピの値段」に
+ * 届いたら買う（レシピを買い終えるまで待たない。次の1品ぶんは残す）。レシピより先に見る。はじめての人は買わない。
+ * 売れないので、コインは島から消える。
+ * 「欲しい子が見えたら、レシピと並行して貯める」（手持ちの増えの半分をペットに取っておく）形も回したが、最初の1匹は
+ * 中央値 4.9週で帯に入る一方、こまめの人の毎週の増え（2国）が遅れ 37日・溜まり6品になり帯を外れたので、入れていない（#1655）
+ */
 function buyPet(w, p, day) {
-  if (p.type === "beginner" || nextRecipe(p)) return;
+  if (p.type === "beginner") return;
   const pet = G.PETS.filter((x) => !p.pets.includes(x.id)).sort((a, b) => a.price - b.price)[0];
-  if (!pet || p.coins < pet.price) return;
+  const next = nextRecipe(p);
+  if (!pet || p.coins < pet.price + (next?.price ?? 0)) return;
   p.coins -= pet.price;
   w.ledger.pets = (w.ledger.pets ?? 0) + pet.price;
   p.pets.push(pet.id);
@@ -1483,11 +1487,12 @@ function checkin(w, p, t, day, gap) {
   /* 建設クエストの一覧を見る回か（やり込む人は毎回、ほかの人は `QUEST_LOOK` の割合）。見た回は、条件に合わせて動く */
   p.looked = !!p.T.builds || p.rand() < QUEST_LOOK;
   p.building = buildingOf(w);
+  /* ペットは、レシピより先に見る（次のレシピの1品ぶんを残して買えるなら買う。運営の決定 6-19） */
+  buyPet(w, p, day);
   buyRecipes(w, p, day);
   /* 受け取った皿で、そろった注文を先に納める。足りない注文は、作る料理と市場の買い物に回す（5-2） */
   fillOrders(w, p, t);
   p.wants = orderWants(p, t);
-  buyPet(w, p, day);
   shop(w, p, day);
   /* 受け取った料理・市場で買った料理は、ほかの料理の材料にする前に届ける（建設クエストの一覧を見た回だけ） */
   deliver(w, p, t, day);
