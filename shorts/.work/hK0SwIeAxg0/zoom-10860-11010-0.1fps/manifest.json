@@ -1,0 +1,43 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "hK0SwIeAxg0__zoom-10860-11010-0.1fps",
+ "mode": "zoom",
+ "dest": "hK0SwIeAxg0/zoom-10860-11010-0.1fps",
+ "video": "hK0SwIeAxg0",
+ "channel": null,
+ "request": "workflow_dispatch",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "visual": "ok"
+ },
+ "counts": {
+  "sheets": 2,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 10
+ },
+ "bytes": {
+  "plain": 469590,
+  "tar_gz": 435130,
+  "encrypted": 435136
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 435136,
+   "sha256": "a717c213d3ed9aa10cd0c9ee0260c5114655f68f758205ae40058e60a2596c72"
+  }
+ ],
+ "hmac_sha256": "212693d7dc31a14e102576646c0f28c6dd8e9e6144c960c4cf91c1a32f19e511",
+ "pubkey_sha256": "09299e42b1155023d274a3b0db8198d040d0d27d59e3b4c4397fd0fe49ff8916",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48196998973",
+ "created_at": "2026-12-09T00:42:29+00:00"
+}
