@@ -1372,17 +1372,20 @@ function fillOrders(w, p, t) {
 
 /**
  * 注文の板で、まだ納めていない注文のうち皿が足りないもの → 足りない皿数（料理ごと）。作る料理を選ぶ（`pickRecipe`）と、
- * 市場で材料を買う（`shop`）が読む。きょうもう上限まで納めていれば空
+ * 市場で材料を買う（`shop`）が読む。きょうもう上限まで納めていれば空。
+ * **めざすのは1枚だけ**（1日に納められるのは `perDay` 枚。人は3枚とも作らず、足りない皿のいちばん少ない札を選ぶ。6-6）
  */
 function orderWants(p, t) {
   const o = boardOf(p, t);
   const out = new Map();
   if (o.done.length >= G.ORDERS.perDay) return out;
-  for (const [i, x] of o.list.entries()) {
-    if (o.done.includes(i)) continue;
-    const lack = x.n - (p.bag[G.dishKey(x.slug)] ?? 0);
-    if (lack > 0) out.set(x.slug, Math.max(out.get(x.slug) ?? 0, lack));
-  }
+  /* 納められるのは1日 `perDay` 枚（6-6）。足りない皿のいちばん少ない札（同じならお礼の多い札）だけをめざして作る */
+  const cand = [...o.list.entries()]
+    .filter(([i]) => !o.done.includes(i))
+    .map(([i, x]) => ({ i, x, lack: x.n - (p.bag[G.dishKey(x.slug)] ?? 0) }))
+    .sort((a, b) => a.lack - b.lack || b.x.coins - a.x.coins || a.i - b.i);
+  const best = cand[0];
+  if (best && best.lack > 0) out.set(best.x.slug, best.lack);
   return out;
 }
 

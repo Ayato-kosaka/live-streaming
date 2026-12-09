@@ -29,6 +29,7 @@ import type { GameApi, MarketBody, ActBody, MeResult } from "./api";
 import {
   ORDERS,
   dailyOrders,
+  DISH_CAP,
   ERRAND_TIERS,
   GAME_ISLAND,
   GAME_RECIPES,
@@ -286,6 +287,9 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       const r = findRecipe(a.slug);
       if (!r) return no("bad-request", me);
       if (!me.recipes.includes(r.slug)) return no("no-recipe", me);
+      /* 料理ごとに持てる数（6-1。口と同じ）: かまどの中の同じ料理も数える */
+      const cooking = Object.values(me.stoves).filter((j) => j && j.slug === r.slug).length;
+      if ((me.bag[dishKey(r.slug)] ?? 0) + cooking >= DISH_CAP) return no("full", me);
       for (const [m, n] of Object.entries(r.uses)) if ((me.bag[`m:${m}`] ?? 0) < (n ?? 0)) return no("no-material", me);
       for (const [d, n] of Object.entries(r.dishes ?? {})) if ((me.bag[dishKey(d)] ?? 0) < n) return no("no-material", me);
       for (const [m, n] of Object.entries(r.uses)) give(me, `m:${m}`, -(n ?? 0));

@@ -995,6 +995,11 @@ const breaks = {
     patches: {"game/store": [["if (act.type === \"deliver\") {", "if (false) {"]]},
     red: [C(20)],
   },
+  dishcap: {
+    why: "料理ごとに持てる数（DISH_CAP）を見ない（6-1）",
+    patches: {"game/reducer": [["if (held + cooking >= rules_gen_1.DISH_CAP)", "if (false)"]]},
+    red: [C("4b")],
+  },
   shelf: {
     why: "一度並んだレシピも、1つ前の料理の星で閉じる",
     patches: {"game/rules.gen": [["if (shelf.includes(slug))\n        return true;", ""]]},

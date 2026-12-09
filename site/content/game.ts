@@ -218,7 +218,7 @@ export const ORDERS = {
   /** 1人1日に納められる注文の枚数。**島に入るコイン（お礼＋注文）を帯に収める数**（試算が確かめる） */
   perDay: 1,
   /** 1枚の皿数の幅 */
-  dishes: [1, 2] as readonly [number, number],
+  dishes: [1, 3] as readonly [number, number],
 };
 
 /**
@@ -498,7 +498,7 @@ export function rareFor(pick: number, owned: Readonly<Record<string, number>>): 
  */
 export type Pet = { id: string; name: string; price: number; art: string; from: string; walk: readonly string[] };
 export const PETS: readonly Pet[] = [
-  { id: "pipo-castle", name: "城主のピポ", price: 1200, art: "pet-pipo-castle", from: "11月のブラン城", walk: ["pet-pipo-castle", "pet-pipo-castle-1"] },
+  { id: "pipo-castle", name: "城主のピポ", price: 650, art: "pet-pipo-castle", from: "11月のブラン城", walk: ["pet-pipo-castle", "pet-pipo-castle-1"] },
   { id: "kuro", name: "まじょのクロ", price: 10000, art: "pet-kuro", from: "10月のハロウィン", walk: ["pet-kuro"] },
   { id: "kuro-bell", name: "すずのクロ", price: 25000, art: "pet-kuro-bell", from: "10月のおかしバケツ", walk: ["pet-kuro-bell"] },
   { id: "pipo-xmas", name: "サンタのピポ", price: 50000, art: "pet-pipo-xmas", from: "12月のクリスマス", walk: ["pet-pipo-xmas", "pet-pipo-xmas-1"] },

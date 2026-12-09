@@ -284,6 +284,11 @@ const breaks = {
     patches: {"game/reducer": [["if (!opened(island).has(act.field))\n                return no(\"field-closed\");", ""]]},
     red: [C(5)],
   },
+  stall: {
+    why: "売店の1日の数（STALL.perDay）を見ない（6-2）",
+    patches: {"game/reducer": [["if (used + act.n > rules_gen_1.STALL.perDay)", "if (false)"]]},
+    red: [C("6b")],
+  },
   hold: {
     why: "肥料の持てる数を見ない",
     patches: {"game/reducer": [["if (next.fert + act.n > rules_gen_1.FARM.fertilizer.maxHold)", "if (false)"]]},
