@@ -378,7 +378,7 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
     [fullSpan, wideSpan],
   );
 
-  /* 持たせている料理（決定の記録 0049）。いまの島と同じく、絵の上に重ねる */
+  /* 持たせている料理（決定の記録 0057）。いまの島と同じく、絵の上に重ねる */
   const held = useHeld();
 
   /* --- 住人の絵。外から取ってくるので先に読んでおく ---

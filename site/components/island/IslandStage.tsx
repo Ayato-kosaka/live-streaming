@@ -433,7 +433,7 @@ export default function IslandStage({ residents = [] }: { residents?: Resident[]
   hoverRef.current = hover;
 
   const show = useResidentShow();
-  /* 持たせている料理（決定の記録 0049）。持っていない人には何も足さない */
+  /* 持たせている料理（決定の記録 0057）。持っていない人には何も足さない */
   const held = useHeld();
   const villagers = useMemo(() => createVillagers(residents), [residents]);
   for (const v of villagers) {

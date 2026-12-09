@@ -143,7 +143,7 @@ export function toViewers(
   for (const c of chars) {
     const p = c.plain;
     const iconUrl = p?.full ?? p?.sizes?.["640"] ?? p?.sizes?.["256"] ?? null;
-    /* 持たせている料理（決定の記録 0049）。**絵の無い料理・幅の外は null**（重ねない） */
+    /* 持たせている料理（決定の記録 0057）。**絵の無い料理・幅の外は null**（重ねない） */
     const held = heldOf(c.held);
     /* 名前の重複はここで落とさない。**同じ名前を2人が持っていたら、
        どちらが当たるか決まらない。** それは口のほうで断る話なので、

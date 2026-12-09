@@ -10,18 +10,21 @@
  * ## 画面の決まり
  *
  * - 字は**帯1本**にだけ出す（案内鳥のことば・受け取ったもの・断られた理由）。島の上に字を置かない
- * - **決めるボタンは1つ。** 近づいた遊び場の札だけが下に大きく出る
+ * - **決めるボタンは1つ。** 近づいた遊び場・住人の1つだけが下に大きく出る（住人なら「話す」）
  * - 建物を押すと、入口の前まで歩いて、着いたら入る（街の9軒はその面へ。遊び場は板が開く）
- * - 板が開いているあいだは歩かない
+ * - 板が開いているあいだ・住人と話しているあいだは歩かない
  * - 結果は口が決める（G-90）。ここは送って、返ってきた `me` を映すだけ。時計は口の時計に合わせて数える
+ * - 画面の道具（持ち物・料理図鑑・建設クエスト）は右上の時計（メニュー）のパネルに入れる（0053 決定4。`Menu.tsx`）。
+ *   いつも出ているコインの丸は置かず、増減したときだけ時計の左下に「+12」を出す
+ * - 住人と話すのは近景だけ（0053 決定5。`Talk.tsx`・`talk.ts`）
  *
- * ## 誰が何をできるか（決定の記録 0051）
+ * ## 誰が何をできるか（決定の記録 0051・オーナーの指摘 2026-12-08 22:35 の決定 1-7）
  *
- * | 人 | 歩く姿 | 持たせる | 遊び場 |
+ * | 人 | 歩く姿 | 料理を手に持つ（きせかえ小屋） | 遊び場 |
  * | --- | --- | --- | --- |
- * | ログインしていない | あやとの決まった姿 | 出さない | 「ログインすると遊べます」の1行（ボタンは置かない。G-86） |
- * | ログインしている | あやとの決まった姿 | 出さない | 遊べる |
- * | 描いたキャラクターを持っている | その絵 | 出す | 遊べる |
+ * | ログインしていない | あやとの決まった姿 | 入れない | 「ログインすると遊べます」の1行（ボタンは置かない。G-86） |
+ * | ログインしている | あやとの決まった姿 | 「この姿では持てない」の1行 | 遊べる |
+ * | 描いたキャラクターを持っている | その絵 | 入れる | 遊べる |
  */
 
 import "./game.css";
@@ -30,21 +33,29 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { useHeld } from "@/lib/liveStats";
+import { useHeld, useResidentShow } from "@/lib/liveStats";
 import Icon from "@/components/ui/IconCore";
+import Say from "@/components/ui/Say";
+import Today from "@/components/today/Today";
+import { HERO } from "@/content/voice";
 import { PLACES } from "@/components/island/layout";
 import { rosterOf } from "@/components/island/roster";
 import { RESIDENTS } from "@/content/residents";
-import { PLOTS, STOVES, WEAR_DEFAULT, type ActResult, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
+import { greetOf, linesOf } from "@/content/chatter";
+import { PLOTS, SKIP, STOVES, WEAR_DEFAULT, type ActResult, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
 import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";
 import { mockFlagOf } from "./local";
-import { ART, sceneDish } from "./art";
+import { UI_ART } from "./art";
 import { figureOf, lookKey, type Look } from "./look";
 import { makeGeo } from "./layout";
-import { FOLK_MAX, createScene, type Scene, type SceneView } from "./scene";
-import { markSeen, readSeen, stepOf } from "./tutorial";
+import { FOLK_MAX, createScene, type Mode, type Scene, type SceneView } from "./scene";
+import type { FarOut } from "./farLayout";
+import { WARDROBE_AT, markSeen, readSeen, stepOf } from "./tutorial";
 import { WHY, listingWord } from "./words";
-import { Sheet, Coin, Jewel, type Play, type SheetId } from "./ui";
+import { Sheet, type Play, type SheetId } from "./ui";
+import Menu, { useMenuFresh, type TileId } from "./Menu";
+import Talk, { type TalkNow } from "./Talk";
+import { allSayings, sayable, talkLines } from "./talk";
 import { gameIslandOf } from "./islands";
 import KitchenSheet from "./KitchenSheet";
 import ErrandSheet from "./ErrandSheet";
@@ -54,16 +65,11 @@ import { BagSheet, BookSheet } from "./BagSheet";
 import WearSheet from "./WearSheet";
 import IslandSheet, { LandmarkSheet } from "./IslandSheet";
 
-/** メニュー（右の縦1列）。「持たせる」の絵は、いま歩いている姿 */
-const MENU: { id: SheetId; label: string; img: string | null }[] = [
-  { id: "bag", label: "持ち物", img: "/tip/satchel.webp" },
-  { id: "book", label: "図鑑", img: sceneDish("hottarakashi-bread") },
-  { id: "wear", label: "持たせる", img: null },
-  { id: "island", label: "島のみんな", img: ART["villager-a"].src },
-];
-
 /** 島の上の帯に、受け取ったもの・断られた理由を出しておく長さ */
 const SAY_MS = 3600;
+/** コインとジュエルの増減（+N）を1つにまとめる間と、出しておく長さ（interaction.md 3.6） */
+const PURSE_GATHER_MS = 600;
+const PURSE_SHOW_MS = 1600;
 /** 持ち物（`GET /game/me`）が読めなかったときに読み直すまでの間（ミリ秒）。最後の間をくり返す */
 const ME_RETRY_MS = [2000, 5000, 15000, 30000, 60000];
 
@@ -79,6 +85,10 @@ export type PlayEls = {
   keys: HTMLElement;
   stickBase: HTMLElement;
   stickKnob: HTMLElement;
+  /** メニューのパネルを portal する所（`.gm-slot`。時計は島の枠が出し、パネルはここが出す。interaction.md 3.1） */
+  menuSlot: HTMLElement;
+  /** メニューの時計（`.gm-watch`）。パネルを閉じたら焦点をここへ戻す */
+  watch: HTMLElement;
 };
 
 export type PlayProps = {
@@ -92,12 +102,82 @@ export type PlayProps = {
   /** 最初の1枚を作るとき（`tools/sprites/gameposter.mjs`） */
   poster?: "phone" | "wide" | null;
   onReady: () => void;
-  /** 寄せ引きのボタンを、描き手につなぐ */
-  bindZoom: (fn: ((d: 1 | -1) => void) | null) => void;
-  onZoom: (i: number, n: number) => void;
+  /** @deprecated 寄せ引きのボタンを、描き手につなぐ。+/− を無くすときに消す（interaction.md 5章） */
+  bindZoom?: (fn: ((d: 1 | -1) => void) | null) => void;
+  /** @deprecated 寄せ引きの段が替わった。+/− を無くすときに消す */
+  onZoom?: (i: number, n: number) => void;
+
+  /* ---- 0053 の契約（interaction.md 7.0）。持ち主は島の枠（GameLive）、ここは描き手と板へ渡す ---- */
+  /** 島の枠が持つ段（いつも引きで始める）。描き手の `setMode` へ渡す */
+  mode: Mode;
+  /** 寄りへ降ろす遊び場の鍵（眠りで押された・引きの札・描き手の `onFarPick`）。描き手が起きたら、ここへ降ろす */
+  pendingAt: string | null;
+  /** 描き手の段の切り替えの始めと終わり（島の枠が段と HUD を合わせる） */
+  onMode: (m: Mode, phase: "start" | "end") => void;
+  /** 引きで遊びの場所・予定地・ツリーを押した（島の枠が寄りにして `pendingAt` を持つ） */
+  onFarPick: (spot: string) => void;
+  /** 引きの解（島の枠が解く）。描き手の `setFar` と確かめる道具へ。解く前は null */
+  far: FarOut | null;
+  /** メニューのパネルが開いているか（時計は島の枠。開け閉めの持ち主も島の枠） */
+  menuOpen: boolean;
+  setMenuOpen: (o: boolean) => void;
+  /** どれかのタイルに新しいものがある（時計の赤い点 `data-fresh`） */
+  onFresh: (f: boolean) => void;
+  /** 住人と話している（枠の `data-talk`。HUD を隠す） */
+  onTalk: (open: boolean) => void;
+  /** 主人公の足元（ワールド単位。島をながめるボタンの点） */
+  onMove: (x: number, y: number) => void;
+  /** 表紙か（メニューの中の「今日の島」と一言は表紙だけ）。契約で足した口 */
+  cover: boolean;
+  /**
+   * 案内の行き先（`tutorial.ts` の `at`。"menu:*" も含む。案内が無ければ null）。
+   * 島の枠が時計の輪と引きの札の輪（ふちの札）に使う。契約で足した口
+   */
+  onGuide: (at: string | null) => void;
 };
 
-export default function PlayLayer({ island: islandKey, els, folk, firstTap, poster, onReady, bindZoom, onZoom }: PlayProps) {
+/**
+ * 確かめる道具の口（`window.__gameScene`。モックサーバーのときだけ出す）。包み B・C・D の検査が同じ形で読む
+ * （interaction.md 5章: 寄せ引きの段の代わりに `peek(x, y, s)`・`mode`・`talk`・`far`）
+ */
+export type GameSceneHook = {
+  where: () => ReturnType<Scene["where"]> | null;
+  walkTo: (id: string, arrive?: boolean) => void;
+  tapAt: (x: number, y: number) => void;
+  /** その場へ移り、倍率 s（px/単位）で見る */
+  peek: (x: number, y: number, s: number) => void;
+  /** 段を替える（描き手の `setMode`。島の枠は `onMode` で合わせる） */
+  mode: (m: Mode, at?: string) => void;
+  talk: (icon: string | null) => void;
+  /** いま描き手に渡している引きの解 */
+  far: () => FarOut | null;
+  look: () => string | null;
+  reload: () => Promise<boolean>;
+  build: (ids: string[]) => void;
+  spots: () => { id: string; x: number; y: number }[];
+  /** @deprecated +/− を無くすときに消す */
+  zoomBy?: (d: 1 | -1) => void;
+  /*
+   * ---- 遊ぶ層（包み D）の確かめのための口。描き手の住人の近さ（`onFolk`）・着いた（`onArrive`）を、
+   * 描き手を通さずに同じ受け口へ渡す（描き手の会話の口が入るまでと、板の形を確かめるため） ----
+   */
+  /** 話せる近さの住人が替わったことにする（描き手の `onFolk` と同じ受け口） */
+  folk?: (icon: string | null) => void;
+  /** その遊び場・住人（`folk:<icon>`）に着いたことにする（描き手の `onArrive` と同じ受け口） */
+  arrive?: (id: string) => void;
+  /** いまの会話（話していなければ null） */
+  talking?: () => TalkNow | null;
+  /** 今日島を歩いている住人の icon */
+  folkIcons?: () => string[];
+  /**
+   * 住人の言葉（絵文字0・名前0の確かめ）。raw は元の字ぜんぶ、live は名簿の全員がいま言いうるもの、
+   * shown は live のうち板に出すもの（`sayable` を通ったもの）
+   */
+  sayings?: () => { raw: string[]; live: string[]; shown: string[] };
+};
+
+export default function PlayLayer(props: PlayProps) {
+  const { island: islandKey, els, folk, firstTap, poster, onReady, bindZoom, onZoom, mode, pendingAt, far } = props;
   const def = gameIslandOf(islandKey)!;
   const geo = useMemo(() => makeGeo(def), [def]);
   const auth = useAuth();
@@ -133,6 +213,12 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
   /** 本人のキャラクター（引いた相手ごとに1つ） */
   const [own, setOwn] = useState<{ who: string; id: string | null } | null>(null);
   const held = useHeld();
+  /** 名前を出すと決めた住人（D-9。ここに名前がある人だけ、会話の札に名前を出す） */
+  const show = useResidentShow();
+  /** 話せる近さの住人（描き手の `onFolk`。近景だけ） */
+  const [folkNear, setFolkNear] = useState<{ icon: string } | null>(null);
+  /** 住人との会話（開いていなければ null） */
+  const [talk, setTalk] = useState<TalkNow | null>(null);
 
   /* 見本の口は手元の配りでだけ開く（本番の面で `?gamemock` を付けても本物の口のまま。`local.ts`） */
   const mockFlag = useMemo(() => mockFlagOf(), []);
@@ -293,10 +379,15 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
     charId === undefined ? null : charId && me?.character !== false ? { kind: "char", id: charId } : { kind: "ayato" };
   const lookId = look ? lookKey(look) : null;
   /**
-   * 持たせる（料理を手に持つ）は、描いたキャラクターを持っている人だけ（決定の記録 0051 決定2）。
-   * 決めるのは `me.character`。姿の絵が引けていることも要る（持たせる板は、その絵の上で場所を決める）
+   * 料理を手に持つ（きせかえ小屋）は、描いたキャラクターを持っている人だけ（決定の記録 0051 決定2）。
+   * 決めるのは `me.character`。姿の絵が引けていることも要る（きせかえの板は、その絵の上で場所を決める）
    */
   const canWear = me?.character === true && look?.kind === "char";
+  /**
+   * 島にきせかえ小屋があるか（決定 1-7。置き場は島の定義の `wardrobe`、描き手は遊び場の鍵 `wardrobe`）。
+   * 無い島で「きせかえ小屋で手に持ってみよう」を出すと、行き先が無いまま案内が止まる
+   */
+  const hasWardrobe = !!geo.spotById(WARDROBE_AT) || !!def.wardrobe;
 
   /** 送って、返ってきた `me` を映す。断られたら帯に1行 */
   const handle = useCallback(
@@ -322,7 +413,8 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
       setBusy(true);
       try {
         const r = handle(await api.act(body));
-        if (r.ok && body.type === "cook.collect") void loadIsland();
+        /* 受け取った料理・届けた料理は島の数えを動かす（建設クエストの進みを読み直す） */
+        if (r.ok && (body.type === "cook.collect" || body.type === "deliver")) void loadIsland();
         return r;
       } finally {
         setBusy(false);
@@ -344,23 +436,28 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
     [api, handle],
   );
 
-  /* 用事が終わる時刻に1回だけ描き直す（案内の段・吹き出しが「待つ」から「受け取る」に変わる） */
+  /*
+   * 用事が終わる時刻に1回だけ描き直す（案内の段・吹き出しが「待つ」から「受け取る」に変わる）。
+   * 持っているジュエルで払いきれるようになる時刻にも描き直す（案内の「すすめる」が、その時に出る）
+   */
   useEffect(() => {
     if (!me) return;
     const t = now();
-    const ends = [me.errand?.endsAt, ...Object.values(me.stoves).map((j) => j?.endsAt)].filter((e): e is number => !!e && e > t);
+    const jobEnds = [me.errand?.endsAt, ...Object.values(me.stoves).map((j) => j?.endsAt)].filter((e): e is number => !!e && e > t);
+    const payAt = me.jewels.n > 0 && me.jewels.debt === 0 ? jobEnds.map((e) => e - me.jewels.n * SKIP.jewelMinutes * 60_000) : [];
+    const ends = [...jobEnds, ...payAt].filter((e) => e > t);
     if (!ends.length) return;
     const id = window.setTimeout(() => setTick((n) => n + 1), Math.min(...ends) - t + 60);
     return () => window.clearTimeout(id);
   }, [me, now, tick]);
 
   const step = useMemo(
-    () => (me && look ? stepOf(me, seenFlags, now(), canWear) : null),
+    () => (me && look ? stepOf(me, seenFlags, now(), canWear && hasWardrobe) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 時刻が進んだら tick で出し直す
-    [me, look?.kind, canWear, seenFlags, now, tick],
+    [me, look?.kind, canWear, hasWardrobe, seenFlags, now, tick],
   );
 
-  const seen = useCallback((k: "book" | "shop" | "wore") => {
+  const seen = useCallback((k: "book" | "shop" | "wore" | "quest") => {
     markSeen(k);
     setSeenFlags(readSeen());
   }, []);
@@ -369,10 +466,16 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
 
   const runAction = useRef<() => void>(() => {});
   const arrive = useRef<(spot: string) => void>(() => {});
+  /* 話せる近さの住人（描き手の `onFolk`）。全景では話せないので受けない（interaction.md 4.2） */
+  const folkSeen = useRef<(near: { icon: string } | null) => void>(() => {});
+  folkSeen.current = (near) => setFolkNear(near && up.current.mode === "near" ? near : null);
   const readyRef = useRef(onReady);
   readyRef.current = onReady;
   const zoomRef = useRef(onZoom);
   zoomRef.current = onZoom;
+  /* 描き手は1回だけ作るので、島の枠へ返す口はいちばん新しいものを持つ */
+  const up = useRef(props);
+  up.current = props;
 
   /* 今日の顔ぶれ（日替わり。人数は描き手の上限まで） */
   const roster = useMemo(() => rosterOf(folk.filter((f) => f.icon), FOLK_MAX, jstDay(new Date())), [folk]);
@@ -396,7 +499,11 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
         },
         onAction: () => runAction.current(),
         onArrive: (id) => arrive.current(id),
-        onZoom: (i, n) => zoomRef.current(i, n),
+        onZoom: (i, n) => zoomRef.current?.(i, n),
+        onMode: (m, phase) => up.current.onMode(m, phase),
+        onFarPick: (spot) => up.current.onFarPick(spot),
+        onFolk: (near) => folkSeen.current(near),
+        onMove: (x, y) => up.current.onMove(x, y),
       },
     })
       .then((s) => {
@@ -404,7 +511,7 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
         else {
           made = s;
           scene.current = s;
-          bindZoom((d) => s.zoomBy(d));
+          bindZoom?.((d) => s.zoomBy?.(d));
           setTick((n) => n + 1);
         }
       })
@@ -413,7 +520,7 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
       });
     return () => {
       dead = true;
-      bindZoom(null);
+      bindZoom?.(null);
       made?.destroy();
       scene.current = null;
     };
@@ -440,20 +547,41 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
 
   const lookRef = useRef(lookId);
   lookRef.current = lookId;
+  const farRef = useRef(far);
+  farRef.current = far;
+  const talkRef = useRef(talk);
+  talkRef.current = talk;
+  const rosterRef = useRef(roster);
+  rosterRef.current = roster;
   /* 見本の口のときだけ、確かめる道具に主人公の居場所と読み直しを渡す（本物の口では出さない） */
   useEffect(() => {
     if (mockFlag === null) return;
-    const w = window as unknown as { __gameScene?: unknown };
+    const w = window as unknown as { __gameScene?: GameSceneHook };
     w.__gameScene = {
       where: () => scene.current?.where() ?? null,
-      walkTo: (id: string, arrive?: boolean) => scene.current?.walkTo(id, arrive),
-      tapAt: (x: number, y: number) => scene.current?.tapAt(x, y),
-      zoomBy: (d: 1 | -1) => scene.current?.zoomBy(d),
-      peek: (x: number, y: number, zoom: number) => scene.current?.peek(x, y, zoom),
+      walkTo: (id, arrive) => scene.current?.walkTo(id, arrive),
+      tapAt: (x, y) => scene.current?.tapAt(x, y),
+      zoomBy: (d) => scene.current?.zoomBy?.(d),
+      peek: (x, y, s) => scene.current?.peek(x, y, s),
+      mode: (m, at) => scene.current?.setMode(m, at ? { at } : undefined),
+      talk: (icon) => scene.current?.talk(icon),
+      far: () => farRef.current,
       look: () => lookRef.current,
       reload: () => loadMe(),
-      build: (ids: string[]) => setForceBuilt(ids),
+      build: (ids) => setForceBuilt(ids),
       spots: () => geo.spots.map((s) => ({ id: s.id, x: s.x, y: s.y })),
+      folk: (icon) => folkSeen.current(icon ? { icon } : null),
+      arrive: (id) => arrive.current(id),
+      talking: () => talkRef.current,
+      folkIcons: () => rosterRef.current.map((f) => f.icon),
+      sayings: () => {
+        const live: string[] = [];
+        for (const r of RESIDENTS) {
+          if (!r.icon) continue;
+          live.push(...linesOf(r.icon), greetOf(r.icon, "first"), greetOf(r.icon, "back"));
+        }
+        return { raw: allSayings(), live, shown: live.filter(sayable) };
+      },
     };
     return () => {
       delete w.__gameScene;
@@ -482,9 +610,26 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
   useEffect(() => {
     scene.current?.setView(view);
   }, [view, tick]);
+  const talking = !!talk;
   useEffect(() => {
-    scene.current?.setPaused(!!sheet);
-  }, [sheet, tick]);
+    scene.current?.setPaused(!!sheet || talking);
+  }, [sheet, talking, tick]);
+  /*
+   * 段（0053）。島の枠が持つ段を描き手へ渡す（描き手は同じ段なら何もしない）。
+   * 眠りで押された遊び場（pendingAt）へは、描けてからここで降ろす
+   */
+  useEffect(() => {
+    if (!ready) return;
+    scene.current?.setMode(mode, pendingAt ? { at: pendingAt } : undefined);
+  }, [ready, mode, pendingAt]);
+  useEffect(() => {
+    if (far) scene.current?.setFar(far);
+  }, [far, tick]);
+  /* 案内の行き先を島の枠へ（時計の輪・引きの札の輪） */
+  const guideAt = step?.at ?? null;
+  useEffect(() => {
+    up.current.onGuide(guideAt);
+  }, [guideAt]);
   useEffect(() => {
     if (look) scene.current?.setLook(figureOf(look));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 姿が替わったときだけ置き直す
@@ -492,6 +637,8 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
 
   /* ------------------------------------------------------------ 板と決めるボタン */
 
+  const sheetRef = useRef(sheet);
+  sheetRef.current = sheet;
   const openSheet = useCallback((id: SheetId, arg?: string) => setSheet({ id, arg }), []);
   const closeSheet = useCallback(() => {
     wanted.current = null;
@@ -521,9 +668,103 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
     [me, out, down, openSheet, loadMe],
   );
 
+  /**
+   * きせかえ小屋（決定 1-7）。料理を手に持てるのは描いたキャラクターを持つ人だけ。
+   * 持っていない人には板を開かず、帯に1行（入っても何もできない板を見せない）
+   */
+  const openWardrobe = useCallback(() => {
+    if (canWear) needMe("wear");
+    else if (me) say(WHY["no-character"]);
+    else needMe("wear");
+  }, [canWear, me, needMe, say]);
+
+  /* ------------------------------------------------------------ 住人と話す（近景だけ。interaction.md 4章） */
+
+  /**
+   * 会話の札の名前。**本人が出してよいと決めた人だけ**（D-9。`useResidentShow` に名前が在る人）。
+   * それ以外は null（札は「島の住人」）。モックサーバーのときだけ、確かめる道具が入れた名前も読む
+   * （`__gameMock.names`。本物の口では読まない）
+   */
+  const nameOf = useCallback(
+    (icon: string): string | null => {
+      const n = show.get(icon)?.name;
+      if (n) return n;
+      if (mockFlag === null) return null;
+      return (window as unknown as { __gameNames?: Record<string, string> }).__gameNames?.[icon] || null;
+    },
+    [show, mockFlag],
+  );
+
+  const closeTalk = useCallback(
+    (refocus: boolean) => {
+      if (!talkRef.current) return;
+      talkRef.current = null;
+      setTalk(null);
+      scene.current?.talk(null);
+      up.current.onTalk(false);
+      /* 島（`.gi-surface`）へ焦点を戻す。枠が画面の外へ出て閉じたときは戻さない（ページが跳ねる） */
+      if (refocus) els.keys.focus({ preventScroll: true });
+    },
+    [els.keys],
+  );
+
+  const openTalk = useCallback(
+    (icon: string) => {
+      /* 全景では話さない。板が開いているあいだ・もう話しているあいだも開かない */
+      if (up.current.mode !== "near" || sheetRef.current || talkRef.current) return;
+      const lines = talkLines(icon);
+      if (!lines.length) return;
+      up.current.setMenuOpen(false);
+      const t: TalkNow = { icon, name: nameOf(icon), lines, i: 0 };
+      talkRef.current = t;
+      setTalk(t);
+      scene.current?.talk(icon);
+      up.current.onTalk(true);
+    },
+    [nameOf],
+  );
+
+  /** 板を押す・Enter・Space。3言のあとの押しで閉じる */
+  const nextTalk = useCallback(() => {
+    const t = talkRef.current;
+    if (!t) return;
+    if (t.i + 1 >= t.lines.length) {
+      closeTalk(true);
+      return;
+    }
+    const n = { ...t, i: t.i + 1 };
+    talkRef.current = n;
+    setTalk(n);
+  }, [closeTalk]);
+
+  /* 閉じる道: ジョイスティックに触れた・島（板の外）を押した・枠が画面から出た */
+  useEffect(() => {
+    if (!talking) return;
+    const off = () => closeTalk(false);
+    els.surface.addEventListener("pointerdown", off);
+    els.stickBase.addEventListener("pointerdown", off);
+    const io = new IntersectionObserver((es) => {
+      if (es.some((e) => !e.isIntersecting)) off();
+    });
+    io.observe(els.host);
+    return () => {
+      els.surface.removeEventListener("pointerdown", off);
+      els.stickBase.removeEventListener("pointerdown", off);
+      io.disconnect();
+    };
+  }, [talking, closeTalk, els]);
+
+  /* 全景へ戻ったら、近さも会話も消す（全景では話せない） */
+  useEffect(() => {
+    if (mode === "near") return;
+    setFolkNear(null);
+    closeTalk(false);
+  }, [mode, closeTalk]);
+
   /** 遊び場1つで何をするか（決めるボタンと、押して着いたときで同じ） */
   const doSpot = useCallback(
     (id: string) => {
+      if (id === WARDROBE_AT) return openWardrobe();
       const s = geo.spotById(id);
       if (!s) return;
       switch (s.kind) {
@@ -546,11 +787,15 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
           return;
       }
     },
-    [geo, leave, needMe, openSheet, builtOf],
+    [geo, leave, needMe, openSheet, builtOf, openWardrobe],
   );
-  arrive.current = doSpot;
+  /* 着いた先が住人（`folk:<icon>`）なら話す。描き手は住人の 40 単位手前で止まって、これを返す */
+  arrive.current = (id) => (id.startsWith("folk:") ? openTalk(id.slice(5)) : doSpot(id));
 
   const action: Action | null = useMemo(() => {
+    /* 住人が選ばれていれば「話す」（描き手が遊び場の近さと比べて、住人を選んだときだけ `onFolk` が来る） */
+    if (folkNear && mode === "near") return { label: "話す", run: () => openTalk(folkNear.icon), tone: "main" };
+    if (focus === WARDROBE_AT) return { label: "きせかえ小屋に入る", run: openWardrobe, tone: "main" };
     const s = focus ? geo.spotById(focus) : undefined;
     if (!s) return null;
     const run = () => doSpot(s.id);
@@ -564,30 +809,34 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
       case "recipe":
         return { label: "レシピ屋に入る", run, tone: "main" };
       case "kitchen":
-        return { label: "かまどを見る", run, tone: "main" };
+        return { label: "かまどで料理する", run, tone: "main" };
       case "errand":
         return { label: "小鳥に話しかける", run, tone: "main" };
       case "plot": {
         const pl = PLOTS.find((p) => p.id === s.plot);
-        return { label: `${pl?.name ?? ""}を見る`, run, tone: "main" };
+        if (!pl) return null;
+        return { label: builtOf(pl.id) ? `${pl.name}を見る` : `${pl.name}の工事を見る`, run, tone: "main" };
       }
     }
     return null;
-  }, [focus, geo, doSpot]);
+  }, [focus, folkNear, mode, geo, doSpot, openTalk, openWardrobe, builtOf]);
   runAction.current = () => action?.run();
 
-  /* 板は Esc で閉じる（島そのものは閉じない。出るボタンも無い） */
-  const sheetRef = useRef(sheet);
-  sheetRef.current = sheet;
+  /* Esc: 会話がいちばん先、次に板（島そのものは閉じない。出るボタンも無い）。メニューの Esc は `Menu.tsx` */
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.isComposing || !sheetRef.current) return;
-      e.preventDefault();
-      closeSheet();
+      if (e.key !== "Escape" || e.isComposing) return;
+      if (talkRef.current) {
+        e.preventDefault();
+        closeTalk(true);
+      } else if (sheetRef.current) {
+        e.preventDefault();
+        closeSheet();
+      }
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [closeSheet]);
+  }, [closeSheet, closeTalk]);
 
   /* 板が開いているあいだは、ページを送らない（板の中だけが動く） */
   useEffect(() => {
@@ -604,6 +853,93 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
   useEffect(() => {
     if (auth.user && sheetRef.current?.id === "needlogin") setSheet(null);
   }, [auth.user]);
+
+  /* ------------------------------------------------------------ メニュー（時計のパネル。interaction.md 3章） */
+
+  const { fresh, any: anyFresh, mark } = useMenuFresh(me);
+  useEffect(() => {
+    up.current.onFresh(anyFresh);
+  }, [anyFresh]);
+
+  /* 板を開いたら: パネルを閉じる（板とパネルを重ねない）・そのタイルの点を消す・建設クエストを見た */
+  const sheetId = sheet?.id ?? null;
+  useEffect(() => {
+    if (!sheetId) return;
+    up.current.setMenuOpen(false);
+    if (sheetId === "bag" || sheetId === "book" || sheetId === "island") mark(sheetId);
+    if (sheetId === "island" && me) seen("quest");
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 板が開いたときだけ
+  }, [sheetId]);
+
+  const onTile = useCallback(
+    (id: TileId) => {
+      up.current.setMenuOpen(false);
+      /* 持ち物はログインが要る。料理図鑑と建設クエストは、ログインしていなくても見られる */
+      if (id === "bag") needMe("bag");
+      else openSheet(id);
+    },
+    [needMe, openSheet],
+  );
+
+  /* 枠の大きさ（パネルの中の「今日の島」と一言を、近景と低い広い枠でだけ出す） */
+  const [box, setBox] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    const el = els.host;
+    const read = () => setBox({ w: el.clientWidth, h: el.clientHeight });
+    read();
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [els.host]);
+
+  /* ------------------------------------------------------------ +N（コインとジュエルの増減。interaction.md 3.6） */
+
+  /** 出している +N（無ければ null）。k は出し直すたびに替え、浮く動きを最初からにする */
+  const [purse, setPurse] = useState<{ coins: number; jewels: number; k: number } | null>(null);
+  const purseLast = useRef<{ coins: number; jewels: number } | null>(null);
+  const purseSum = useRef({ coins: 0, jewels: 0 });
+  const purseGather = useRef(0);
+  const purseHide = useRef(0);
+  /** 板が開いている・話しているあいだは貯めて、閉じたあとに出す */
+  const purseHold = !!sheet || talking;
+  const purseHoldRef = useRef(purseHold);
+  purseHoldRef.current = purseHold;
+  const flushPurse = useCallback(() => {
+    purseGather.current = 0;
+    if (purseHoldRef.current) return;
+    const { coins, jewels } = purseSum.current;
+    if (!coins && !jewels) return;
+    purseSum.current = { coins: 0, jewels: 0 };
+    setPurse({ coins, jewels, k: Date.now() });
+    window.clearTimeout(purseHide.current);
+    purseHide.current = window.setTimeout(() => setPurse(null), PURSE_SHOW_MS);
+  }, []);
+  useEffect(() => {
+    if (!me) {
+      purseLast.current = null;
+      return;
+    }
+    const was = purseLast.current;
+    purseLast.current = { coins: me.coins, jewels: me.jewels.n };
+    /* はじめて読めたときは出さない（増えたのではなく、知っただけ） */
+    if (!was) return;
+    const dc = me.coins - was.coins;
+    const dj = me.jewels.n - was.jewels;
+    if (!dc && !dj) return;
+    purseSum.current = { coins: purseSum.current.coins + dc, jewels: purseSum.current.jewels + dj };
+    /* 600ms のあいだの増減は足して1つにする（受け取りと買いが続いたときに、+N を何枚も重ねない） */
+    if (!purseGather.current) purseGather.current = window.setTimeout(flushPurse, PURSE_GATHER_MS);
+  }, [me, flushPurse]);
+  useEffect(() => {
+    if (!purseHold && !purseGather.current) flushPurse();
+  }, [purseHold, flushPurse]);
+  useEffect(
+    () => () => {
+      window.clearTimeout(purseGather.current);
+      window.clearTimeout(purseHide.current);
+    },
+    [],
+  );
 
   const play: Play | null = me
     ? {
@@ -629,24 +965,38 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
 
   /* ------------------------------------------------------------ 画面 */
 
-  const line = toast ?? (down ? WHY[down] : (step?.say ?? null));
+  /* 案内の字は近景の帯にだけ出す（interaction.md 3.8）。全景では札の輪で指し、帯は島の一言の場所と
+     ぶつかるので出さない。お知らせ（toast）と、遊べない理由は全景でも出す（押した結果なので） */
+  const line = toast ?? (down ? WHY[down] : mode === "near" ? (step?.say ?? null) : null);
   const guideSpot = !toast && step && !step.at.startsWith("menu:") ? step.at : null;
-  const guideMenu = !toast && step?.at.startsWith("menu:") ? step.at.slice(5) : null;
-  /* ログインしていない人は、図鑑と島のみんなだけ。持たせるは描いたキャラクターを持っている人だけ */
-  const menu = MENU.filter((m) => (m.id === "wear" ? canWear : m.id === "bag" ? !!me : true));
-  const lookSrc = look ? figureOf(look) : null;
+  /* 案内がメニューのタイルを指しているとき、パネルが開いていればそのタイルに輪（閉じていれば時計に輪。島の枠） */
+  const guideTile = step?.at.startsWith("menu:") ? step.at.slice(5) : null;
+  const wide = !!box && box.w >= 640;
+  const low = !!box && box.h < 640;
+  /* 今日の島は近景と、低い広い枠の全景だけ（全景の広い枠は左の列にある。interaction.md 3.1）。一言は低い広い枠だけ */
+  const extra =
+    props.cover && box && (mode === "near" || (wide && low)) ? (
+      <>
+        <Today place="menu" />
+        {wide && low && (
+          <p className="gm-tagline">
+            <Say t={HERO.tagline} />
+          </p>
+        )}
+      </>
+    ) : null;
 
   const sheets = sheet && (
     <div className="play-sheets">
       {sheet.id === "needlogin" && (
-        <Sheet title="島のくらし" onClose={closeSheet}>
+        <Sheet title="島で遊ぶには" onClose={closeSheet}>
           <div className="g-signin">
             <img className="g-bird" src="/tip/bird-deliver.webp" alt="" width={110} height={110} />
             <p className="g-lead">{down ? WHY[down] : "ログインすると遊べます"}</p>
           </div>
         </Sheet>
       )}
-      {sheet.id === "island" && <IslandSheet p={{ island, close: closeSheet, leave }} focus={sheet.arg} />}
+      {sheet.id === "island" && <IslandSheet p={play ?? { island, close: closeSheet, leave }} focus={sheet.arg} />}
       {sheet.id === "landmark" && sheet.arg && <LandmarkSheet id={sheet.arg} close={closeSheet} leave={leave} />}
       {sheet.id === "book" && <BookSheet p={{ me, close: closeSheet, leave, seen: me ? seen : undefined }} />}
       {play && sheet.id === "kitchen" && <KitchenSheet p={play} />}
@@ -660,13 +1010,6 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
 
   return (
     <div className="gi-play" data-ready={ready ? "1" : undefined}>
-      {me && (
-        <button className="play-purse" onClick={() => openSheet("bag")} aria-label="持ち物">
-          <Coin n={me.coins} size={18} />
-          {me.jewels.n > 0 && <Jewel n={me.jewels.n} size={16} />}
-        </button>
-      )}
-
       {line && ready && (
         <div className={toast ? "play-band is-say" : "play-band"} role="status" aria-live="polite">
           <img src="/tip/bird-s.webp" alt="" width={34} height={34} />
@@ -679,36 +1022,52 @@ export default function PlayLayer({ island: islandKey, els, folk, firstTap, post
         </div>
       )}
 
-      {ready && (
-        <nav className="play-menu" aria-label="メニュー">
-          {menu.map((m) => (
-            <button
-              key={m.id}
-              className={guideMenu === m.id ? "play-menu-btn is-guide" : "play-menu-btn"}
-              onClick={() => (m.id === "island" || m.id === "book" ? openSheet(m.id) : needMe(m.id))}
-            >
-              <img
-                className={m.id === "wear" ? "play-menu-look" : undefined}
-                src={(m.id === "wear" && lookSrc?.kind === "char" ? lookSrc.src : m.img) ?? "/tip/bird-s.webp"}
-                alt=""
-                width={34}
-                height={34}
-                draggable={false}
-              />
-              <span>{m.label}</span>
-            </button>
-          ))}
-        </nav>
-      )}
+      {/* +N。いつも置いておき（読み上げの場所を先に作る）、増減したときだけ中身を入れる */}
+      <div className="gm-toast" role="status" aria-live="polite">
+        {purse && (
+          <span className="gm-toast-in" key={purse.k}>
+            {purse.coins !== 0 && <PurseDiff kind="coin" n={purse.coins} />}
+            {purse.jewels !== 0 && <PurseDiff kind="jewel" n={purse.jewels} />}
+          </span>
+        )}
+      </div>
 
-      {action && !sheet && (
+      {action && !sheet && !talk && (
         <button className={`play-act is-${action.tone}${guideSpot === focus ? " is-guide" : ""}`} onClick={action.run}>
           <span>{action.label}</span>
           {action.tone === "go" && <Icon name="right" size={18} />}
         </button>
       )}
 
+      {talk && <Talk t={talk} onNext={nextTalk} onClose={() => closeTalk(true)} />}
+
+      <Menu
+        slot={els.menuSlot}
+        watch={els.watch}
+        open={props.menuOpen}
+        setOpen={props.setMenuOpen}
+        me={me}
+        name={me ? (auth.user?.name ?? null) : null}
+        look={look}
+        fresh={fresh}
+        guide={guideTile}
+        onTile={onTile}
+        extra={extra}
+      />
+
       {sheets && createPortal(sheets, document.body)}
     </div>
+  );
+}
+
+/** +N の1つ（コインかジュエル）。見た目は「+12」、読み上げは「コイン 12 ふえた」 */
+function PurseDiff({ kind, n }: { kind: "coin" | "jewel"; n: number }) {
+  const label = kind === "coin" ? "コイン" : "ジュエル";
+  return (
+    <span className={`gm-toast-n is-${kind}`}>
+      <img src={UI_ART[kind]} alt="" width={20} height={20} draggable={false} />
+      <b aria-hidden="true">{n > 0 ? `+${n}` : `−${-n}`}</b>
+      <span className="g-sr">{`${label} ${Math.abs(n)} ${n > 0 ? "ふえた" : "へった"}`}</span>
+    </span>
   );
 }

@@ -336,7 +336,7 @@ export default function CardSheet({
     photo: HTMLImageElement | null;
     chr: HTMLImageElement | null;
     mate: HTMLImageElement | null;
-    /** 持たせている料理の絵（決定の記録 0049）。`dish` はその料理の道 */
+    /** 持たせている料理の絵（決定の記録 0057）。`dish` はその料理の道 */
     dish?: { src: string; img: HTMLImageElement } | null;
   }>({ photo: null, chr: null, mate: null });
 
@@ -589,7 +589,7 @@ export default function CardSheet({
     };
   }, [shot, icon]);
 
-  /* ---- 持たせている料理を読む（決定の記録 0049）。**人の絵とは別に読む** ----
+  /* ---- 持たせている料理を読む（決定の記録 0057）。**人の絵とは別に読む** ----
      読めなかったら料理なしで焼く（人の絵と違って、止めない。料理は飾りで、
      無くても「入れたつもりの人が入っていない」にはならない） */
   const heldAll = useHeld();

@@ -1,203 +1,683 @@
 /**
- * **バルカンの島の遊びの定義。** 島ぜんぶの並びを、ここで1回だけ決める（`docs/island-game.md` G-84）。
+ * **バルカンの島の遊びの定義。** 島ぜんぶの並びを、ここで1回だけ決める（`docs/island-game.md` G-84、決定の記録 0053）。
  *
- * ## 並び
+ * ## 並び（冬のバルカンの旧市街）
  *
- * - **まん中は街。** 噴水の広場を、その辺にありそうな家9軒（あやとのこと・配信…）が囲む（G-37）。
- *   広場から4本の道（北・東・南・西）をあけてある。降り立つのは広場の南で、
- *   スマホの最初の1画面に広場と家5軒・札・本人が入る（寄りの段 0.6 で横 386 単位）。
- *   東西の4軒は、その1画面の外にまるごと出す（はみ出した札が「ンズ」「伝」と切れて見えないように）
- * - **少し離れて遊びの場所。** 西の道の先に市場、東の道の先にレシピ屋、
- *   北東に冒険の入口（おつかいの小鳥）、南の道の先にかまどの広場
- * - **川の北は予定地の丘。** 予定地は2列に10区画。いまある予定地（`PLOTS`）を見た日の順に
- *   前の列の西から埋め、残りは次の予定地のために空けてある（あとから継ぎ足さない）
+ * - **まん中は街。** 大きなクリスマスツリーの立つ黄土の石畳の広場を、9つの入口の家が囲む。降り立つのはツリーの南で、
+ *   寄りでツリーの星まで入る。北の列は 配信・歩いた国・作った料理・アプリ、西は住んでる人、東は伝説の企画、
+ *   南の弧は あやとのこと・あやとグッズ・やってほしいこと
+ * - **遊びの場所は、街から歩いた先。** 川の西岸に市場（スコピエの傘の通り）とハンの中庭（かまどの広場）、
+ *   市場の西の続きにレシピ屋、西の浜に冒険の入口。冒険の入口から北へ戻る道がレシピ屋の前に出る（戻り道なしの輪）
+ * - **川は山から海へ曲がって流れる。** 北の山の滝つぼから広場の西を南へ下り、南西の海で開く。
+ *   橋は3本（山の丸木橋・町の木の橋が初日から、石の橋は予定地。建つと広場 → 市場の近道）
+ * - **予定地は名所が本当に在りそうな地形に混ぜる。** 石の橋は川の上、丘の城壁は岩の丘の上、湯の館は山のふもとの湯の口、
+ *   観覧車は水辺の公園、光の本屋は旧市街の通り、劇場は庭に面した所、白い大階段は山の南西の裾
+ * - **これからの名所の置き場（空き地）も先に決めておく。** 街歩きの配信1回につき建物の候補が1つ（decisions2 1-11）。
+ *   候補ごとに地形の種類で置き場を決め、`reservedSites[].plot` に書いた。`PLOTS` に行が入った日から予定地になる
  *
- * ## 数を決めた理由
+ * ## 数の出どころ
  *
- * - 家の背は 96〜104（塔だけ 138）。あやと（60）の1.6倍ほどで、ひとめで「家」に見えて、
- *   広場のまわりに9軒並べても最初の1画面が建物で埋まらない
- * - 木は 75 本。前の島（150本）は、撮ると1画面の半分が木だった（運営の確かめ）
+ * 座標と大きさは、作り直しの並び（`layout.json`。審査で勝った並びに、ほかの案の良い所を継いだ最終の並び）から
+ * 数だけを写した（説明の字は写さない。描き手の読み込みに大きな JSON を載せないため）。写し間違いは
+ * `node tools/sprites/gamedef.mjs` が `layout.json` と突き合わせて落とす。飾り（木・岩・街灯…）は区ごとの数と決まりから
+ * 同じ道具が種つきで置いた（下の `gamedef:decor` の間。手で足さず、道具で置き直す）。
  */
 
-import { PLOTS } from "@/content/game";
-import type { IslandDef, PropDef } from "./types";
+import type { HouseDef, IslandDef, PathDef, PlotSite, PropDef, ReservedSite, Surface, TerrainKind, XY } from "./types";
 
-const SQUARE = { x: 1200, y: 955, rx: 150, ry: 100 } as const;
-const SPAWN = { x: 1200, y: 1018 } as const;
-const RIVER = { y: 618, amp: 22, len: 340, half: 32 } as const;
-const riverY = (x: number) => RIVER.y + RIVER.amp * Math.sin(x / RIVER.len);
-const MARKET = { x: 630, y: 990 } as const;
-const RECIPE = { x: 1792, y: 950 } as const;
-const KITCHEN = { x: 1200, y: 1470, rx: 290, ry: 150 } as const;
-const KITCHEN_GATE = { x: KITCHEN.x, y: KITCHEN.y - 158 } as const;
-const ERRAND = { x: 1640, y: 748 } as const;
-/** 予定地の丘の遊歩道 */
-const PROMENADE_Y = 532;
+const SQUARE = { x: 1430, y: 950, rx: 205, ry: 112 } as const;
+const SPAWN = { x: 1442, y: 985 } as const;
 
-/** 予定地の区画。前の列（川ぞい）の西から東、次に奥の列 */
-const LOTS = [
-  ...[620, 830, 1040, 1360, 1570, 1780].map((x) => ({ x, y: 455 })),
-  ...[725, 935, 1465, 1675].map((x) => ({ x, y: 272 })),
+/**
+ * 家1軒。立つ所は戸口の 34 単位前（あやとの足元が戸口の前の石段に乗る距離）。
+ * `sprite` はいまの描き手が絵の届くまで読む表紙の島のスプライト（`@deprecated`）
+ */
+const house = (
+  x: number,
+  y: number,
+  w: number,
+  d: number,
+  h: number,
+  art: string,
+  signAnchor: HouseDef["signAnchor"],
+  nearSignAnchorY: number,
+  sprite: string,
+): HouseDef => ({ x, y, h, art, footprint: { w, d }, stand: [x, y + 34], signAnchor, nearSignAnchorY, sprite });
+
+/** 予定地1つ。絵の鍵は目録（assets.json の manifestKeys）の決まりどおり `<id>:plan` / `<id>:built` */
+const plot = (
+  id: string,
+  terrainKind: TerrainKind,
+  x: number,
+  y: number,
+  w: number,
+  d: number,
+  h: number,
+  stand: XY,
+  extra: Partial<PlotSite> = {},
+): PlotSite => ({ id, terrainKind, x, y, w, d, h, stand, before: `${id}:plan`, built: `${id}:built`, ...extra });
+
+/** 空き地1つ。建つ前の絵は場所ごとに描き分ける（`lot-r01`〜。届くまでは型の `lot-a`〜`lot-c`） */
+const site = (
+  id: string,
+  terrainKind: TerrainKind,
+  x: number,
+  y: number,
+  w: number,
+  d: number,
+  hMax: number,
+  stand: XY,
+  before: string,
+  extra: Partial<ReservedSite> = {},
+): ReservedSite => ({ id, terrainKind, x, y, w, d, hMax, stand, before, ...extra });
+
+/** 道1本。`kind` はいまの描き手が読む旧欄（石畳は stone、雪と板は dirt） */
+const path = (id: string, surface: Surface, w: number, pts: XY[]): PathDef => ({
+  id,
+  surface,
+  w,
+  pts,
+  kind: surface === "cobble-ochre" || surface === "cobble-grey" ? "stone" : "dirt",
+});
+
+/**
+ * 飾りの当たりの半径（単位）。木は幹、低い物は足元の広さ。0 は通り抜ける（花・電球の綱とぶどう棚は柱だけが当たる）。
+ * 絵の幅（目録 assets.json の world.w）のおよそ 0.3〜0.45
+ */
+export const DECOR_R: Record<string, number> = {
+  "tree-fir-snow": 16,
+  "tree-fir-lights": 16,
+  "tree-birch-snow": 12,
+  "tree-poplar-winter": 10,
+  "tree-linden-lights": 18,
+  "tree-walnut-bare": 20,
+  "bush-rosehip": 14,
+  "bush-box-snow": 12,
+  "flower-hellebore": 0,
+  "rock-snow-a": 16,
+  "rock-snow-b": 8,
+  "lamp-gas-snow": 7,
+  "bench-snow": 18,
+  "planter-fir": 12,
+  "pot-fir": 6,
+  cheshma: 16,
+  "hotwine-barrel": 16,
+  "chestnut-cart": 18,
+  snowman: 12,
+  "firewood-stack": 14,
+  "badnjak-bundle": 7,
+  "kilim-rail": 18,
+  "pepper-rack": 12,
+  "pottery-stack": 10,
+  "beehive-snow": 9,
+  "market-stall-veg": 22,
+  "market-stall-dairy-honey": 22,
+  "market-stall-bakery": 22,
+  "courtyard-well": 18,
+  "xmas-chalet-small": 28,
+  sled: 10,
+  "boat-snow": 22,
+  "string-lights-warm": 0,
+  "pergola-winter": 0,
+  "garden-fountain": 26,
+  "spring-tap": 22,
+  "adventure-signpost": 8,
+};
+/** 押したら遊び場へ歩く飾り（市場の屋台） */
+const DECOR_SPOT: Record<string, string> = {
+  "market-stall-veg": "market",
+  "market-stall-dairy-honey": "market",
+  "market-stall-bakery": "market",
+};
+
+/* ---- gamedef:decor begin（`node tools/sprites/gamedef.mjs --decor` が置き直す。[区, 絵, x, y, 左右反転]） ---- */
+const DECOR: [string, string, number, number, 0 | 1][] = [
+  ["props", "garden-fountain", 1140, 1530, 0],
+  ["props", "spring-tap", 1838, 552, 0],
+  ["props", "adventure-signpost", 410, 1066, 0],
+  ["town-square", "bench-snow", 1336, 1002, 0],
+  ["town-square", "bench-snow", 1264, 946, 1],
+  ["town-square", "bench-snow", 1309, 965, 0],
+  ["town-square", "chestnut-cart", 1536, 1007, 0],
+  ["town-square", "cheshma", 1276, 984, 0],
+  ["town-square", "hotwine-barrel", 1570, 930, 1],
+  ["town-square", "snowman", 1548, 960, 0],
+  ["town-square", "lamp-gas-snow", 1386, 1050, 0],
+  ["town-square", "lamp-gas-snow", 1466, 1058, 0],
+  ["town-square", "lamp-gas-snow", 1262, 838, 0],
+  ["town-square", "lamp-gas-snow", 1270, 921, 0],
+  ["town-square", "pot-fir", 1564, 985, 1],
+  ["town-square", "pot-fir", 1332, 894, 0],
+  ["town-square", "pot-fir", 1528, 900, 1],
+  ["town-square", "pot-fir", 1592, 978, 1],
+  ["town-square", "string-lights-warm", 1565, 1003, 1],
+  ["town-square", "string-lights-warm", 1252, 1002, 0],
+  ["town-edges", "tree-fir-lights", 1210, 1020, 1],
+  ["town-edges", "tree-fir-lights", 1450, 822, 0],
+  ["town-edges", "tree-fir-lights", 1535, 1115, 0],
+  ["town-edges", "tree-fir-lights", 1669, 718, 0],
+  ["town-edges", "tree-fir-lights", 1827, 1054, 1],
+  ["town-edges", "firewood-stack", 1468, 664, 1],
+  ["town-edges", "firewood-stack", 1226, 1130, 0],
+  ["town-edges", "firewood-stack", 1576, 1108, 1],
+  ["town-edges", "bush-box-snow", 1640, 1000, 0],
+  ["town-edges", "bush-box-snow", 1185, 1139, 1],
+  ["town-edges", "bush-box-snow", 1444, 774, 0],
+  ["town-edges", "bush-box-snow", 1811, 975, 0],
+  ["town-edges", "bush-box-snow", 1187, 940, 1],
+  ["town-edges", "bush-box-snow", 1578, 696, 1],
+  ["town-edges", "bush-box-snow", 1543, 697, 0],
+  ["town-edges", "bush-box-snow", 1841, 999, 1],
+  ["town-edges", "bush-box-snow", 1697, 742, 0],
+  ["town-edges", "bush-box-snow", 1414, 720, 1],
+  ["town-edges", "planter-fir", 1505, 1077, 1],
+  ["town-edges", "planter-fir", 1319, 690, 0],
+  ["town-edges", "planter-fir", 1422, 747, 0],
+  ["town-edges", "planter-fir", 1472, 1129, 1],
+  ["town-edges", "planter-fir", 1060, 1068, 1],
+  ["town-edges", "planter-fir", 1196, 1176, 1],
+  ["town-edges", "planter-fir", 1612, 697, 1],
+  ["town-edges", "planter-fir", 1107, 957, 0],
+  ["town-edges", "planter-fir", 1838, 1023, 1],
+  ["town-edges", "badnjak-bundle", 1815, 1091, 0],
+  ["town-edges", "badnjak-bundle", 1459, 691, 0],
+  ["town-edges", "flower-hellebore", 1438, 661, 1],
+  ["town-edges", "flower-hellebore", 1631, 1178, 1],
+  ["town-edges", "flower-hellebore", 1304, 1068, 1],
+  ["town-edges", "flower-hellebore", 1423, 706, 0],
+  ["town-edges", "flower-hellebore", 1535, 678, 0],
+  ["town-edges", "flower-hellebore", 1656, 1024, 1],
+  ["town-edges", "flower-hellebore", 1199, 991, 0],
+  ["town-edges", "flower-hellebore", 1087, 934, 0],
+  ["boulevard", "tree-linden-lights", 2251, 903, 0],
+  ["boulevard", "tree-linden-lights", 2002, 1014, 0],
+  ["boulevard", "tree-linden-lights", 2285, 1030, 0],
+  ["boulevard", "tree-linden-lights", 2071, 1024, 1],
+  ["boulevard", "tree-linden-lights", 2229, 1016, 1],
+  ["boulevard", "tree-linden-lights", 2304, 900, 0],
+  ["boulevard", "bench-snow", 2175, 1013, 0],
+  ["boulevard", "bench-snow", 2051, 880, 0],
+  ["boulevard", "planter-fir", 2054, 999, 0],
+  ["boulevard", "planter-fir", 2092, 1001, 1],
+  ["boulevard", "planter-fir", 1632, 859, 1],
+  ["boulevard", "lamp-gas-snow", 1756, 975, 0],
+  ["boulevard", "lamp-gas-snow", 1725, 976, 1],
+  ["boulevard", "lamp-gas-snow", 1886, 977, 0],
+  ["bazaar", "market-stall-veg", 750, 818, 0],
+  ["bazaar", "market-stall-dairy-honey", 810, 818, 0],
+  ["bazaar", "market-stall-bakery", 870, 818, 0],
+  ["bazaar", "kilim-rail", 863, 775, 0],
+  ["bazaar", "kilim-rail", 775, 780, 0],
+  ["bazaar", "pepper-rack", 637, 813, 1],
+  ["bazaar", "pepper-rack", 811, 763, 1],
+  ["bazaar", "pottery-stack", 801, 935, 0],
+  ["bazaar", "pottery-stack", 765, 932, 1],
+  ["bazaar", "beehive-snow", 818, 785, 1],
+  ["bazaar", "string-lights-warm", 697, 775, 0],
+  ["bazaar", "string-lights-warm", 833, 778, 1],
+  ["kitchen-courtyard", "courtyard-well", 640, 1066, 0],
+  ["kitchen-courtyard", "kilim-rail", 562, 1143, 1],
+  ["kitchen-courtyard", "firewood-stack", 524, 1067, 0],
+  ["kitchen-courtyard", "firewood-stack", 717, 1102, 1],
+  ["kitchen-courtyard", "badnjak-bundle", 549, 1099, 1],
+  ["kitchen-courtyard", "lamp-gas-snow", 690, 1137, 0],
+  ["kitchen-courtyard", "lamp-gas-snow", 674, 1156, 1],
+  ["kitchen-courtyard", "pergola-winter", 640, 978, 0],
+  ["theatre-garden", "xmas-chalet-small", 1052, 1550, 1],
+  ["theatre-garden", "xmas-chalet-small", 1249, 1524, 0],
+  ["theatre-garden", "bench-snow", 1199, 1553, 0],
+  ["theatre-garden", "bench-snow", 992, 1453, 1],
+  ["theatre-garden", "tree-fir-lights", 1105, 1563, 0],
+  ["theatre-garden", "lamp-gas-snow", 1183, 1521, 1],
+  ["theatre-garden", "lamp-gas-snow", 1085, 1522, 1],
+  ["waterfront-park", "tree-birch-snow", 1727, 1370, 0],
+  ["waterfront-park", "tree-birch-snow", 1738, 1423, 0],
+  ["waterfront-park", "tree-birch-snow", 1718, 1404, 1],
+  ["waterfront-park", "tree-birch-snow", 1751, 1392, 0],
+  ["waterfront-park", "tree-birch-snow", 1680, 1390, 1],
+  ["waterfront-park", "tree-birch-snow", 1705, 1383, 0],
+  ["waterfront-park", "bench-snow", 1830, 1354, 1],
+  ["waterfront-park", "bench-snow", 1635, 1382, 1],
+  ["waterfront-park", "bench-snow", 1781, 1457, 0],
+  ["waterfront-park", "snowman", 1773, 1427, 1],
+  ["waterfront-park", "sled", 1834, 1407, 1],
+  ["waterfront-park", "lamp-gas-snow", 1820, 1388, 1],
+  ["waterfront-park", "lamp-gas-snow", 1829, 1456, 0],
+  ["waterfront-park", "lamp-gas-snow", 1663, 1366, 0],
+  ["waterfront-park", "string-lights-warm", 1791, 1437, 1],
+  ["riverbanks", "boat-snow", 1129, 473, 1],
+  ["riverbanks", "boat-snow", 1122, 684, 0],
+  ["riverbanks", "rock-snow-a", 1008, 470, 0],
+  ["riverbanks", "rock-snow-b", 966, 522, 0],
+  ["riverbanks", "rock-snow-a", 1093, 655, 1],
+  ["riverbanks", "rock-snow-b", 986, 1396, 0],
+  ["riverbanks", "rock-snow-a", 946, 1466, 1],
+  ["riverbanks", "rock-snow-b", 1118, 620, 1],
+  ["riverbanks", "rock-snow-a", 1081, 788, 1],
+  ["riverbanks", "rock-snow-b", 898, 743, 1],
+  ["riverbanks", "bush-rosehip", 1005, 1377, 0],
+  ["riverbanks", "bush-rosehip", 942, 1503, 0],
+  ["riverbanks", "bush-rosehip", 697, 1356, 0],
+  ["riverbanks", "bush-rosehip", 1064, 1257, 1],
+  ["riverbanks", "bush-rosehip", 1065, 1104, 1],
+  ["riverbanks", "bush-rosehip", 1067, 814, 1],
+  ["riverbanks", "tree-poplar-winter", 975, 502, 0],
+  ["riverbanks", "tree-poplar-winter", 905, 1503, 0],
+  ["riverbanks", "tree-poplar-winter", 1014, 1353, 0],
+  ["riverbanks", "tree-poplar-winter", 958, 1440, 0],
+  ["riverbanks", "tree-poplar-winter", 976, 1421, 1],
+  ["riverbanks", "tree-poplar-winter", 1140, 503, 0],
+  ["riverbanks", "tree-poplar-winter", 1111, 934, 0],
+  ["riverbanks", "tree-poplar-winter", 1004, 1410, 1],
+  ["riverbanks", "tree-poplar-winter", 813, 1282, 1],
+  ["riverbanks", "tree-poplar-winter", 829, 1251, 0],
+  ["riverbanks", "tree-poplar-winter", 923, 1522, 1],
+  ["riverbanks", "tree-poplar-winter", 1091, 765, 1],
+  ["north-mountain", "tree-fir-snow", 1940, 408, 1],
+  ["north-mountain", "tree-fir-snow", 1448, 386, 1],
+  ["north-mountain", "tree-fir-snow", 1521, 403, 0],
+  ["north-mountain", "tree-fir-snow", 2027, 365, 0],
+  ["north-mountain", "tree-fir-snow", 1168, 410, 1],
+  ["north-mountain", "tree-fir-snow", 2002, 406, 1],
+  ["north-mountain", "tree-fir-snow", 1979, 337, 0],
+  ["north-mountain", "tree-fir-snow", 1488, 340, 0],
+  ["north-mountain", "tree-fir-snow", 1454, 362, 1],
+  ["north-mountain", "tree-fir-snow", 1147, 369, 1],
+  ["north-mountain", "tree-fir-snow", 1898, 394, 1],
+  ["north-mountain", "tree-fir-snow", 1487, 419, 0],
+  ["north-mountain", "tree-fir-snow", 1126, 399, 1],
+  ["north-mountain", "tree-fir-snow", 1536, 363, 0],
+  ["north-mountain", "tree-fir-snow", 1912, 364, 1],
+  ["north-mountain", "tree-fir-snow", 1609, 397, 0],
+  ["north-mountain", "tree-fir-snow", 1077, 409, 1],
+  ["north-mountain", "tree-fir-snow", 1504, 381, 0],
+  ["north-mountain", "tree-fir-snow", 1072, 368, 1],
+  ["north-mountain", "tree-fir-snow", 1558, 389, 1],
+  ["north-mountain", "tree-fir-snow", 1578, 368, 1],
+  ["north-mountain", "tree-fir-snow", 1979, 382, 0],
+  ["north-mountain", "tree-fir-snow", 1105, 354, 0],
+  ["north-mountain", "tree-fir-snow", 1036, 393, 1],
+  ["north-mountain", "tree-fir-snow", 1903, 340, 1],
+  ["north-mountain", "tree-fir-snow", 1189, 388, 0],
+  ["north-mountain", "rock-snow-a", 1630, 314, 1],
+  ["north-mountain", "rock-snow-b", 1876, 257, 0],
+  ["north-mountain", "rock-snow-a", 1410, 241, 0],
+  ["north-mountain", "rock-snow-b", 1385, 283, 0],
+  ["north-mountain", "rock-snow-a", 1288, 273, 0],
+  ["north-mountain", "rock-snow-b", 1785, 237, 1],
+  ["north-mountain", "rock-snow-a", 1605, 345, 0],
+  ["north-mountain", "rock-snow-b", 1600, 270, 0],
+  ["north-mountain", "rock-snow-a", 1553, 310, 1],
+  ["north-mountain", "rock-snow-b", 1316, 200, 1],
+  ["north-mountain", "rock-snow-a", 1327, 254, 0],
+  ["north-mountain", "rock-snow-b", 1803, 329, 0],
+  ["north-mountain", "rock-snow-a", 1682, 253, 1],
+  ["north-mountain", "rock-snow-b", 1261, 248, 1],
+  ["fortress-knoll", "tree-fir-snow", 659, 508, 0],
+  ["fortress-knoll", "tree-fir-snow", 564, 699, 1],
+  ["fortress-knoll", "tree-fir-snow", 546, 575, 1],
+  ["fortress-knoll", "tree-fir-snow", 528, 660, 1],
+  ["fortress-knoll", "tree-fir-snow", 617, 687, 0],
+  ["fortress-knoll", "tree-fir-snow", 639, 717, 1],
+  ["fortress-knoll", "tree-fir-snow", 748, 506, 0],
+  ["fortress-knoll", "rock-snow-a", 543, 632, 0],
+  ["fortress-knoll", "rock-snow-b", 535, 600, 1],
+  ["fortress-knoll", "rock-snow-a", 824, 570, 0],
+  ["fortress-knoll", "rock-snow-b", 558, 541, 1],
+  ["fortress-knoll", "rock-snow-a", 823, 632, 1],
+  ["fortress-knoll", "rock-snow-b", 609, 507, 1],
+  ["fortress-knoll", "rock-snow-a", 835, 603, 1],
+  ["fortress-knoll", "rock-snow-b", 706, 499, 0],
+  ["fortress-knoll", "rock-snow-a", 874, 596, 1],
+  ["fortress-knoll", "rock-snow-b", 511, 623, 0],
+  ["east-hill-meadow", "tree-birch-snow", 2080, 740, 1],
+  ["east-hill-meadow", "tree-birch-snow", 2070, 772, 0],
+  ["east-hill-meadow", "tree-birch-snow", 2036, 756, 1],
+  ["east-hill-meadow", "tree-birch-snow", 2044, 732, 1],
+  ["east-hill-meadow", "tree-birch-snow", 2016, 740, 0],
+  ["east-hill-meadow", "tree-birch-snow", 2161, 744, 1],
+  ["east-hill-meadow", "tree-birch-snow", 2187, 750, 0],
+  ["east-hill-meadow", "tree-birch-snow", 2172, 778, 0],
+  ["east-hill-meadow", "tree-birch-snow", 2225, 748, 0],
+  ["east-hill-meadow", "tree-birch-snow", 2288, 706, 1],
+  ["east-hill-meadow", "tree-birch-snow", 2326, 688, 0],
+  ["east-hill-meadow", "tree-birch-snow", 2283, 681, 0],
+  ["east-hill-meadow", "tree-walnut-bare", 2240, 711, 1],
+  ["east-hill-meadow", "tree-walnut-bare", 2023, 627, 1],
+  ["east-hill-meadow", "tree-walnut-bare", 2270, 751, 0],
+  ["east-hill-meadow", "tree-fir-snow", 2072, 600, 0],
+  ["east-hill-meadow", "tree-fir-snow", 2312, 622, 0],
+  ["east-hill-meadow", "tree-fir-snow", 2321, 650, 0],
+  ["east-hill-meadow", "tree-fir-snow", 2115, 749, 0],
+  ["east-hill-meadow", "tree-fir-snow", 2315, 738, 0],
+  ["east-hill-meadow", "tree-fir-snow", 1990, 712, 0],
+  ["east-hill-meadow", "bush-rosehip", 2216, 783, 0],
+  ["east-hill-meadow", "bush-rosehip", 2095, 789, 1],
+  ["east-hill-meadow", "bush-rosehip", 2063, 636, 1],
+  ["east-hill-meadow", "bush-rosehip", 2283, 643, 1],
+  ["east-hill-meadow", "bush-rosehip", 2134, 780, 0],
+  ["west-bank-fields", "tree-walnut-bare", 424, 631, 1],
+  ["west-bank-fields", "tree-walnut-bare", 317, 897, 0],
+  ["west-bank-fields", "tree-walnut-bare", 416, 980, 1],
+  ["west-bank-fields", "tree-walnut-bare", 494, 571, 1],
+  ["west-bank-fields", "tree-fir-snow", 433, 684, 1],
+  ["west-bank-fields", "tree-fir-snow", 476, 720, 0],
+  ["west-bank-fields", "tree-fir-snow", 455, 1003, 0],
+  ["west-bank-fields", "tree-fir-snow", 481, 640, 0],
+  ["west-bank-fields", "tree-fir-snow", 426, 727, 0],
+  ["west-bank-fields", "tree-fir-snow", 339, 811, 1],
+  ["west-bank-fields", "bush-rosehip", 495, 677, 1],
+  ["west-bank-fields", "bush-rosehip", 297, 861, 1],
+  ["west-bank-fields", "bush-rosehip", 402, 657, 1],
+  ["west-bank-fields", "bush-rosehip", 483, 925, 1],
+  ["west-bank-fields", "firewood-stack", 406, 704, 0],
+  ["west-bank-fields", "firewood-stack", 535, 908, 1],
+  ["east-woods", "tree-fir-snow", 1981, 1126, 1],
+  ["east-woods", "tree-fir-snow", 2041, 1221, 0],
+  ["east-woods", "tree-fir-snow", 2104, 1168, 0],
+  ["east-woods", "tree-fir-snow", 2077, 1235, 0],
+  ["east-woods", "tree-fir-snow", 2016, 1169, 1],
+  ["east-woods", "tree-fir-snow", 2136, 1275, 1],
+  ["east-woods", "tree-fir-snow", 2079, 1281, 0],
+  ["east-woods", "tree-fir-snow", 2007, 1096, 0],
+  ["east-woods", "tree-fir-snow", 1997, 1233, 1],
+  ["east-woods", "tree-fir-snow", 2234, 1084, 0],
+  ["east-woods", "tree-fir-snow", 2035, 1250, 1],
+  ["east-woods", "tree-fir-snow", 2069, 1101, 0],
+  ["east-woods", "tree-fir-snow", 2203, 1279, 0],
+  ["east-woods", "tree-fir-snow", 2343, 1194, 1],
+  ["east-woods", "bush-rosehip", 2310, 1249, 1],
+  ["east-woods", "bush-rosehip", 2071, 1073, 1],
+  ["east-woods", "bush-rosehip", 2178, 1049, 1],
+  ["east-woods", "bush-rosehip", 2261, 1282, 1],
+  ["east-woods", "firewood-stack", 2055, 1158, 1],
+  ["east-woods", "tree-birch-snow", 2045, 1188, 0],
+  ["east-woods", "tree-birch-snow", 2308, 1089, 0],
+  ["east-woods", "tree-birch-snow", 2078, 1194, 0],
+  ["east-woods", "tree-birch-snow", 2199, 1092, 0],
+  ["east-woods", "tree-birch-snow", 2032, 1131, 1],
+  ["street-lights", "lamp-gas-snow", 1383, 1291, 0],
+  ["street-lights", "lamp-gas-snow", 1165, 1181, 0],
+  ["street-lights", "lamp-gas-snow", 892, 760, 1],
+  ["street-lights", "lamp-gas-snow", 876, 985, 0],
+  ["street-lights", "lamp-gas-snow", 876, 942, 1],
+  ["street-lights", "lamp-gas-snow", 881, 964, 0],
+  ["street-lights", "lamp-gas-snow", 902, 697, 1],
+  ["street-lights", "lamp-gas-snow", 1115, 1171, 1],
+  ["street-lights", "lamp-gas-snow", 864, 1072, 1],
+  ["street-lights", "string-lights-warm", 1171, 924, 1],
+  ["street-lights", "string-lights-warm", 779, 803, 0],
+  ["street-lights", "string-lights-warm", 1210, 1268, 1],
+  ["coast", "boat-snow", 1235, 143, 0],
+  ["coast", "boat-snow", 262, 901, 1],
+  ["coast", "boat-snow", 411, 536, 1],
+  ["coast", "rock-snow-a", 1293, 152, 0],
+  ["coast", "rock-snow-b", 2408, 1227, 1],
+  ["coast", "rock-snow-a", 1110, 171, 1],
+  ["coast", "rock-snow-b", 325, 687, 0],
+  ["coast", "rock-snow-a", 341, 643, 0],
+  ["coast", "rock-snow-b", 290, 683, 1],
+  ["coast", "rock-snow-a", 1069, 179, 1],
+  ["coast", "rock-snow-b", 315, 667, 0],
+  ["coast", "rock-snow-a", 2430, 1182, 0],
+  ["coast", "rock-snow-b", 301, 705, 1],
+  ["coast", "rock-snow-a", 2510, 788, 0],
+  ["coast", "rock-snow-b", 2495, 821, 1],
+  ["coast", "rock-snow-a", 2519, 850, 0],
+  ["coast", "rock-snow-b", 1022, 197, 1],
+  ["coast", "rock-snow-a", 1333, 145, 1],
+  ["coast", "rock-snow-b", 1371, 151, 1],
 ];
+/* ---- gamedef:decor end ---- */
 
-const decor: PropDef[] = [
-  /* 広場: 噴水・街灯4本（南北の道をはさむ）・ベンチ2つ・花箱 */
-  { art: "fountain", x: SQUARE.x, y: SQUARE.y - 14, r: 40 },
-  { art: "lamp", x: SQUARE.x - 46, y: SQUARE.y - SQUARE.ry + 8, r: 7 },
-  { art: "lamp", x: SQUARE.x + 46, y: SQUARE.y - SQUARE.ry + 8, r: 7 },
-  { art: "lamp", x: SQUARE.x - 46, y: SQUARE.y + SQUARE.ry - 2, r: 7 },
-  { art: "lamp", x: SQUARE.x + 46, y: SQUARE.y + SQUARE.ry - 2, r: 7 },
-  { art: "bench", x: SQUARE.x - 104, y: SQUARE.y + 26, r: 18 },
-  { art: "bench", x: SQUARE.x + 104, y: SQUARE.y + 30, r: 18, flip: true },
-  { art: "flower-box", x: SQUARE.x - 96, y: SQUARE.y - 48, r: 10 },
-  { art: "flower-box", x: SQUARE.x - 70, y: SQUARE.y + 74, r: 10 },
-  { art: "flower-box", x: SQUARE.x + 72, y: SQUARE.y + 76, r: 10 },
-  /* 南北の道に、電球の綱（道をまたぐ。柱は道の両わき） */
-  { art: "string-lights", x: 1202, y: 700, r: 0 },
-  { art: "string-lights", x: 1198, y: 1268, r: 0, flip: true },
+const decor: PropDef[] = DECOR.map(([zone, art, x, y, flip]) => ({
+  art,
+  x,
+  y,
+  r: DECOR_R[art] ?? 0,
+  zone,
+  ...(flip ? { flip: true } : {}),
+  ...(DECOR_SPOT[art] ? { spot: DECOR_SPOT[art] } : {}),
+}));
 
-  /* 市場: 屋台3つで、通りの手前に小さな市を作る */
-  { art: "market-street", x: MARKET.x + 6, y: MARKET.y + 40, r: 0, spot: "market" },
-  { art: "market-stall-1", x: MARKET.x - 176, y: MARKET.y + 92, r: 30, spot: "market" },
-  { art: "market-stall-3", x: MARKET.x + 184, y: MARKET.y + 96, r: 30, spot: "market", flip: true },
-  { art: "market-stall-2", x: MARKET.x - 96, y: MARKET.y + 176, r: 30, spot: "market" },
-  { art: "string-lights", x: MARKET.x + 108, y: MARKET.y + 196, r: 0, flip: true },
-  { art: "lamp", x: MARKET.x + 214, y: MARKET.y + 6, r: 7 },
-  { art: "bench", x: MARKET.x + 52, y: MARKET.y + 214, r: 18 },
-  { art: "flower-box", x: MARKET.x - 22, y: MARKET.y + 224, r: 10 },
+const TOWN: IslandDef["town"] = {
+    map: house(1317, 814, 156, 105, 165, "walked-countries-han", "roof", 694, "hut-home"),
+    kitchen: house(1550, 816, 146, 100, 150, "cooked-dishes-mehana", "roof", 696, "hut-kitchen"),
+    streams: house(1147, 823, 80, 80, 175, "streams-clock-tower", "roof", 703, "tower-studio"),
+    apps: house(1723, 867, 132, 90, 120, "apps-workshop", "roof", 747, "hut-workshop"),
+    friends: house(1130, 1066, 100, 90, 158, "residents-ohrid-house", "below", 1070, "hut-home"),
+    legends: house(1730, 1109, 124, 118, 148, "legends-rotunda", "roof", 989, "hall-museum"),
+    about: house(1320, 1182, 140, 95, 135, "about-ayato-house", "roof", 1062, "hut-ayato"),
+    goods: house(1530, 1234, 118, 80, 105, "goods-xmas-chalet", "roof", 1129, "hut-workshop"),
+    board: house(1693, 1234, 104, 34, 95, "requests-board", "below", 1238, "signboard"),
+};
 
-  /* レシピ屋の前: 花箱・街灯・ベンチ */
-  { art: "flower-box", x: RECIPE.x - 80, y: RECIPE.y + 22, r: 10 },
-  { art: "lamp", x: RECIPE.x - 104, y: RECIPE.y + 68, r: 7 },
-  { art: "bench", x: RECIPE.x + 92, y: RECIPE.y + 92, r: 18, flip: true },
-
-  /* かまどの広場: 入口のぶどう棚・四隅の街灯・電球の綱・ベンチ */
-  { art: "pergola", x: KITCHEN_GATE.x, y: KITCHEN_GATE.y + 12, r: 0 },
-  { art: "lamp", x: KITCHEN.x - 300, y: KITCHEN.y + 26, r: 7 },
-  { art: "lamp", x: KITCHEN.x + 300, y: KITCHEN.y + 26, r: 7 },
-  { art: "string-lights", x: KITCHEN.x - 214, y: KITCHEN.y - 76, r: 0 },
-  { art: "string-lights", x: KITCHEN.x + 214, y: KITCHEN.y - 76, r: 0, flip: true },
-  { art: "bench", x: KITCHEN.x - 124, y: KITCHEN.y + 196, r: 18 },
-  { art: "bench", x: KITCHEN.x + 124, y: KITCHEN.y + 196, r: 18, flip: true },
-  { art: "flower-box", x: KITCHEN.x, y: KITCHEN.y + 212, r: 10 },
-
-  /* 冒険の入口: 行き先の札の立った道しるべ・電球の綱・街灯 */
-  { art: "string-lights", x: ERRAND.x - 6, y: ERRAND.y + 96, r: 0 },
-  { art: "lamp", x: ERRAND.x + 70, y: ERRAND.y + 40, r: 7 },
-  { art: "flower-box", x: ERRAND.x - 66, y: ERRAND.y + 34, r: 10 },
-
-  /* 町の道ぞいの街灯 */
-  { art: "lamp", x: 900, y: 1010, r: 7 },
-  { art: "lamp", x: 1500, y: 1010, r: 7 },
-  { art: "lamp", x: 1160, y: 1290, r: 7 },
-
-  /* 予定地の丘: 遊歩道の街灯とベンチ（区画のあいだに） */
-  ...[725, 935, 1465, 1675].map((x) => ({ art: "lamp", x, y: PROMENADE_Y + 30, r: 7 })),
-  { art: "bench", x: 1118, y: PROMENADE_Y + 40, r: 18 },
-  { art: "bench", x: 1286, y: PROMENADE_Y + 40, r: 18, flip: true },
-  /* 西の庭のぶどう棚（ベンチを下に） */
-  { art: "pergola", x: 790, y: 1236, r: 0 },
-  { art: "bench", x: 790, y: 1212, r: 18 },
-];
+const RECIPE = house(560, 830, 116, 80, 132, "recipe-shop", "roof", 710, "hut-ayato");
+/*
+ * 着せ替えの家（decisions2 1-7）。街の外れで、広場から歩いて 5 秒以内の空き地から R14 を選んだ:
+ * あやとグッズの小屋（クリスマスの小屋）のすぐ南で、絵の仲間が並ぶ。浜の遊歩道と水辺の公園の入口にも近い
+ */
+const WARDROBE: HouseDef & { site: string } = {
+  ...house(1545, 1400, 110, 70, 115, "wardrobe-house", "roof", 1285, "hut-workshop"),
+  site: "R14",
+};
 
 export const BALKANS: IslandDef = {
   key: "balkans",
-  world: { w: 2400, h: 1900 },
+  world: { w: 2700, h: 1800 },
   shore: {
-    cx: 1200,
-    cy: 960,
-    squash: 0.84,
-    radii: [1010, 1040, 1080, 1100, 1090, 1060, 1040, 1020, 1000, 1030, 1070, 1095, 1100, 1070, 1040, 1015],
+    cx: 1370,
+    cy: 900,
+    squash: 0.652,
+    radii: [1185, 1180, 1165, 1150, 1150, 1160, 1165, 1170, 1175, 1170, 1150, 1130, 1120, 1110, 1090, 1110, 1160, 1150, 1120, 1140, 1150, 1135, 1150, 1175],
   },
-  sand: 70,
-  river: RIVER,
-  bridge: { x: 1200, half: 56 },
+  sand: 60,
+  river: {
+    points: [
+      { x: 1064, y: 465, w: 26 },
+      { x: 1056, y: 530, w: 30 },
+      { x: 1048, y: 595, w: 36 },
+      { x: 1020, y: 660, w: 42 },
+      { x: 998, y: 730, w: 50 },
+      { x: 996, y: 800, w: 58 },
+      { x: 1008, y: 860, w: 64 },
+      { x: 1014, y: 930, w: 70 },
+      { x: 1006, y: 1010, w: 74 },
+      { x: 990, y: 1090, w: 78 },
+      { x: 976, y: 1170, w: 84 },
+      { x: 962, y: 1250, w: 92 },
+      { x: 925, y: 1320, w: 104 },
+      { x: 868, y: 1390, w: 122 },
+      { x: 795, y: 1460, w: 145 },
+      { x: 715, y: 1535, w: 175 },
+    ],
+    bank: 18,
+    waterfall: { top: [1082, 372], pool: { x: 1066, y: 448, r: 34 } },
+  },
+  bridges: [
+    { id: "north-footbridge", x: 1055, y: 538, ends: [[1013, 538], [1097, 538]], artW: 40, walkW: 32, dayOne: true },
+    { id: "stone-bridge", x: 1010, y: 880, ends: [[940, 880], [1080, 880]], artW: 62, walkW: 54, dayOne: false, plot: "stone-bridge" },
+    { id: "town-bridge", x: 971, y: 1200, ends: [[896, 1200], [1046, 1200]], artW: 62, walkW: 54, dayOne: true },
+  ],
+  hills: [
+    { id: "north-mountain", kind: "rock-snow-ridge", height: 170, blocks: true,
+      poly: [[1010, 470], [1000, 380], [1060, 300], [1180, 210], [1330, 175], [1480, 215], [1580, 250], [1700, 205], [1860, 215], [1980, 280], [2060, 360], [2040, 440], [1900, 420], [1790, 400], [1600, 410], [1430, 440], [1340, 430], [1170, 420], [1100, 455]] },
+    { id: "fortress-knoll", kind: "rock-knoll", height: 120, blocks: true,
+      poly: [[500, 640], [530, 560], [610, 505], [720, 495], [820, 530], [880, 600], [860, 680], [780, 720], [650, 725], [545, 700]], open: { top: [[554, 633], [575, 575], [633, 536], [712, 529], [784, 554], [827, 604], [813, 662], [755, 691], [662, 694], [586, 676]], paths: ["fortress-south", "fortress-east"] } },
+    { id: "east-hill", kind: "snow-meadow-knoll", height: 95, blocks: false,
+      poly: [[1960, 700], [2010, 610], [2120, 560], [2260, 575], [2350, 650], [2330, 740], [2220, 790], [2080, 790]] },
+  ],
+  slopes: [
+    { id: "mountain-sw-apron", on: "north-mountain", from: [1240, 600], to: [1250, 440], rise: 70 },
+    { id: "knoll-east-cliff", on: "fortress-knoll", from: [880, 600], to: [820, 560], rise: 120 },
+    { id: "knoll-south-ramp", on: "fortress-knoll", from: [680, 860], to: [690, 700], rise: 120 },
+    { id: "east-hill-west-slope", on: "east-hill", from: [1960, 700], to: [2180, 650], rise: 95 },
+    { id: "riverbank-steps", on: "east bank", from: [1070, 880], to: [1050, 880], rise: 10 },
+  ],
+  areas: [
+    { id: "town-square", x: SQUARE.x, y: SQUARE.y, rx: SQUARE.rx, ry: SQUARE.ry, surface: "cobble-ochre" },
+    { id: "bridge-head", x: 905, y: 880, rx: 52, ry: 40, surface: "cobble-grey" },
+    { id: "theatre-garden", x: 1140, y: 1486, rx: 150, ry: 58, surface: "snow-lawn" },
+    { id: "kitchen-courtyard", x: 640, y: 1110, rx: 222, ry: 120, surface: "cobble-grey" },
+    { id: "waterfront-park", x: 1790, y: 1432, rx: 245, ry: 82, surface: "snow-lawn" },
+  ],
+  pond: { x: 1640, y: 1440, rx: 78, ry: 38 },
+  hotSpring: { x: 1838, y: 588, r: 34, tap: [1838, 552] },
+  centerpiece: { x: 1430, y: 928, w: 92, h: 200, r: 42, art: "xmas-tree-plaza" },
   square: SQUARE,
   spawn: SPAWN,
-  town: {
-    streams: { x: 1100, y: 808, sprite: "tower-studio", h: 138, prop: { sprite: "@antenna", dx: 0, dy: 0, h: 34 } },
-    about: { x: 1300, y: 808, sprite: "hut-ayato", h: 96, prop: { sprite: "mailbox", dx: 68, dy: 16, h: 34 } },
-    goods: { x: 940, y: 915, sprite: "hut-workshop", h: 100, flip: true, prop: { sprite: "stall-green", dx: 70, dy: 20, h: 46 } },
-    legends: { x: 1448, y: 915, sprite: "hall-museum", h: 96, prop: { sprite: "stage-award", dx: -74, dy: 20, h: 38 } },
-    friends: { x: 952, y: 1112, sprite: "hut-home", h: 102, flip: true, prop: { sprite: "bench-short", dx: 70, dy: 16, h: 26 } },
-    apps: { x: 1448, y: 1112, sprite: "hut-workshop", h: 100, prop: { sprite: "cart", dx: -76, dy: 18, h: 32, flip: true } },
-    map: { x: 1100, y: 1215, sprite: "hut-home", h: 102, prop: { sprite: "globe-stand", dx: -68, dy: 16, h: 40 } },
-    kitchen: { x: 1300, y: 1215, sprite: "hut-kitchen", h: 104, prop: { sprite: "sack", dx: 66, dy: 16, h: 30 } },
-    board: { x: 1292, y: 905, sprite: "signboard", h: 64 },
-  },
-  recipe: { x: RECIPE.x, y: RECIPE.y, sprite: "hut-ayato", h: 100, flip: true, prop: { sprite: "barrel", dx: -70, dy: 16, h: 28 } },
-  market: MARKET,
-  kitchen: KITCHEN,
-  errand: ERRAND,
-  lots: LOTS,
-  /* この島の予定地は、いまの `PLOTS` ぜんぶ（バルカンの旅で見たもの）。見た日の順に区画へ */
-  plots: [...PLOTS].sort((a, b) => a.seen.date.localeCompare(b.seen.date)).map((p) => p.id),
-  ground: [
-    { art: "kitchen-plaza", x: KITCHEN.x, y: KITCHEN.y + 204 },
-    /* 広場の四方の入口に敷石 */
-    { art: "paving-2", x: SQUARE.x - SQUARE.rx - 2, y: 992 },
-    { art: "paving-1", x: SQUARE.x + SQUARE.rx + 4, y: 990, flip: true },
-    { art: "paving-3", x: SQUARE.x, y: SQUARE.y + SQUARE.ry + 40 },
-    { art: "paving-2", x: SQUARE.x + 4, y: SQUARE.y - SQUARE.ry + 14, flip: true },
-    /* 市場の前・レシピ屋の前・冒険の入口の前 */
-    { art: "paving-1", x: MARKET.x - 4, y: MARKET.y + 92 },
-    { art: "paving-3", x: RECIPE.x - 20, y: RECIPE.y + 78 },
-    { art: "paving-2", x: ERRAND.x - 10, y: ERRAND.y + 66, flip: true },
-    /* 橋の北のたもと */
-    { art: "paving-1", x: 1200, y: PROMENADE_Y + 52 },
-    /* 水路（西の庭・東の庭）。人は入らない（下の `blocks`） */
-    { art: "river-edge", x: 700, y: 1352 },
-    { art: "river-edge", x: 1706, y: 1352, flip: true },
-  ],
-  blocks: [
-    ...[0, 1, 2, 3, 4].map((i) => ({ x: 620 + i * 44, y: 1332 - i * 25, r: 26 })),
-    ...[0, 1, 2, 3, 4].map((i) => ({ x: 1786 - i * 44, y: 1332 - i * 25, r: 26 })),
-    ...[0, 1, 2, 3, 4, 5].map((i) => ({ x: MARKET.x - 150 + i * 60, y: MARKET.y - 6 - i * 30, r: 34 })),
-  ],
-  decor,
-  posts: { pergola: [-72, 72], "string-lights": [-36, 38] },
-  paths: [
-    /* 広場からの4本 */
-    { kind: "stone", w: 60, pts: [[SQUARE.x - SQUARE.rx + 16, 970], [880, 978], [MARKET.x + 130, 990]] },
-    { kind: "stone", w: 60, pts: [[SQUARE.x + SQUARE.rx - 16, 970], [1560, 974], [RECIPE.x - 64, 990]] },
-    { kind: "stone", w: 60, pts: [[1200, SQUARE.y + SQUARE.ry - 16], [1198, 1230], [1200, KITCHEN.y - KITCHEN.ry + 30]] },
-    { kind: "stone", w: 58, pts: [[1200, SQUARE.y - SQUARE.ry + 16], [1202, 760], [1200, riverY(1200) + 38]] },
-    /* 橋の北から予定地の丘へ */
-    { kind: "stone", w: 54, pts: [[1200, riverY(1200) - 38], [1200, PROMENADE_Y]] },
-    { kind: "stone", w: 54, pts: [[540, PROMENADE_Y - 4], [880, PROMENADE_Y + 8], [1200, PROMENADE_Y], [1520, PROMENADE_Y + 8], [1860, PROMENADE_Y - 4]] },
-    /* 奥の列へ（遊歩道から2本） */
-    { kind: "dirt", w: 40, pts: [[830, PROMENADE_Y], [830, 380], [725, 330]] },
-    { kind: "dirt", w: 40, pts: [[1570, PROMENADE_Y], [1570, 380], [1675, 330]] },
-    { kind: "dirt", w: 40, pts: [[830, 380], [935, 330]] },
-    { kind: "dirt", w: 40, pts: [[1570, 380], [1465, 330]] },
-    /* 冒険の入口へ（東の道から北へ枝分かれ） */
-    { kind: "dirt", w: 46, pts: [[1530, 974], [1590, 880], [ERRAND.x - 8, ERRAND.y + 50]] },
-  ],
-  yards: [
-    { x: RECIPE.x, y: RECIPE.y + 40, rx: 110, ry: 50 },
-    { x: ERRAND.x, y: ERRAND.y + 42, rx: 80, ry: 38 },
-    ...LOTS.map((l) => ({ x: l.x, y: l.y - 18, rx: 92, ry: 52 })),
-  ],
-  trees: {
-    seed: 1634,
-    count: 75,
-    small: 150,
-    rocks: 14,
-    kinds: ["tree-olive", "tree-plum", "tree-olive", "tree-poplar"],
-    smallKinds: ["bush-a", "bush-b", "flower-a", "flower-b", "flower-c", "flower-d", "flower-a", "rock-b", "pot-plant"],
-    clear: [
-      { x: SQUARE.x, y: 1000, rx: 380, ry: 300 },
-      { x: MARKET.x, y: MARKET.y + 60, rx: 290, ry: 210 },
-      { x: KITCHEN.x, y: KITCHEN.y + 20, rx: 360, ry: 230 },
-      { x: RECIPE.x, y: RECIPE.y, rx: 170, ry: 130 },
-      { x: ERRAND.x, y: ERRAND.y + 20, rx: 150, ry: 110 },
-      ...LOTS.map((l) => ({ x: l.x, y: l.y - 30, rx: 120, ry: 100 })),
+  town: TOWN,
+  recipe: RECIPE,
+  market: { x: 790, y: 866, len: 250, w: 90, stand: [790, 890], stalls: [[750, 818], [810, 818], [870, 818]] },
+  kitchen: {
+    x: 640,
+    y: 1110,
+    rx: 222,
+    ry: 120,
+    gate: [640, 952],
+    east: [845, 1110],
+    west: [418, 1110],
+    stand: [640, 1118],
+    colonnade: [
+      { id: "kitchen-colonnade-n-w", foot: [480, 948, 610, 980], h: 70 },
+      { id: "kitchen-colonnade-n-e", foot: [670, 948, 760, 980], h: 70 },
     ],
   },
-  zooms: [0.32, 0.6, 1],
-  zoomStart: 0.6,
+  errand: { x: 330, y: 1100, stand: [330, 1136], posts: [[282, 1100], [378, 1100]], pier: { from: [330, 1136], to: [330, 1290], w: 40 } },
+  plotSites: [
+    plot("stone-bridge", "river", 1010, 910, 140, 60, 55, [1095, 900], { bridge: "stone-bridge" }),
+    plot("hill-fortress", "rock-hilltop", 690, 660, 220, 130, 160, [690, 700]),
+    plot("white-stairs", "slope", 1240, 560, 160, 116, 110, [1240, 596]),
+    plot("mineral-baths", "spring", 1690, 555, 190, 105, 150, [1700, 590]),
+    plot("light-bookstore", "old-town-street", 1945, 885, 140, 100, 165, [1945, 919]),
+    plot("ferris-wheel", "waterfront-park", 1965, 1450, 150, 70, 205, [1965, 1484]),
+    plot("column-theatre", "square-facing", 1140, 1420, 220, 140, 200, [1140, 1456]),
+  ],
+  /*
+   * 空き地と、建物の候補の置き場（WP-A の決定。候補は stream_catalog の一覧、街歩きの配信1回につき1つ）。
+   * 地形の種類（`terrainKind`）が合う空き地へ。合う種類が尽きた候補は `reservedFallback` の順に近い種類へ、
+   * それも尽きたら `overflowZones` から区画を切り出した。ドリップコーヒーの店は予備（見分けが弱い）なので置かない
+   */
+  reservedSites: [
+    /* 川岸に舫った船の食堂。河口の手前の西岸 */
+    site("R01", "riverbank", 745, 1322, 96, 70, 150, [745, 1356], "lot-r01", { plot: "river-galleon" }),
+    /* 空き。スコピエの銅像の橋は、建設クエストの「石の橋」（`PLOTS` の stone-bridge）と同じ名所なので、
+       石の橋の所（`plotSites` の stone-bridge・川の上）1つに寄せた（統合 2026-12-09） */
+    site("R02", "river", 1000, 720, 110, 50, 60, [940, 700], "lot-r02"),
+    /* 空き（灯台の形の名所の置き場） */
+    site("R03", "sea-cape", 600, 1372, 110, 80, 190, [600, 1406], "lot-r03"),
+    /* 行列の食堂。浜の港の食堂（市場の通りの空きが無いので港へ） */
+    site("R04", "harbor", 415, 1250, 100, 66, 140, [400, 1284], "lot-r04", { plot: "queue-diner" }),
+    /* スパイスとオリーブの大市場。市場の通りの西の続き（旧市街のバザール） */
+    site("R05", "bazaar-lane", 420, 830, 110, 70, 150, [420, 864], "lot-r05", { plot: "spice-market" }),
+    /* マトカ渓谷の船着き場。滝つぼの西の岩棚（崖と水） */
+    site("R06", "lakeside", 915, 466, 110, 70, 140, [915, 505], "lot-r06", { plot: "canyon-boathouse" }),
+    /* ヴォドノ山の中腹のクッキー屋台。山すその岩の棚 */
+    site("R07", "mountain-shoulder", 1440, 548, 120, 70, 120, [1440, 590], "lot-r07", { plot: "mountain-cookie-stand" }),
+    /* 宇宙船のカプセルの博物館。東の丘の頂（空に近い見晴らし） */
+    site("R08", "hilltop", 2180, 655, 140, 90, 160, [2180, 690], "lot-r08", { plot: "space-capsule" }),
+    /* はちみつ祭りの屋台。白樺の原（巣箱が似合う） */
+    site("R09", "meadow", 1990, 560, 140, 80, 140, [1985, 600], "lot-r09", { plot: "honey-fair" }),
+    /* 並木のテラスカフェ。旧市街の並木の通りの北側 */
+    site("R10", "old-town-street", 2140, 900, 130, 90, 170, [2140, 934], "lot-r10", { plot: "terrace-cafe" }),
+    /* 劇場前のクリスマスマーケット。劇場の庭に面する */
+    site("R11", "square-facing", 1330, 1410, 120, 80, 150, [1330, 1444], "lot-r11", { plot: "xmas-market-theatre" }),
+    /* 2000人のお祝いの食堂。南東の浜（観覧車のとなり。ブカレストの組） */
+    site("R12", "beach", 2130, 1400, 130, 70, 140, [2130, 1434], "lot-r12", { plot: "sarmale-diner" }),
+    /* 旧市街の冬のテラス食堂。東の岬の見晴らし（旧市街の空きが無いので） */
+    site("R13", "sea-cape", 2420, 985, 100, 80, 190, [2420, 1020], "lot-r13", { plot: "oldtown-terrace" }),
+    /* 着せ替えの家（広場から近い、街の外れ。あやとグッズの小屋の南） */
+    site("R14", "garden-edge", 1545, 1400, 110, 76, 120, [1545, 1434], "lot-r14", { facility: "wardrobe" }),
+    /* 石畳の飲み屋通り。東の林の小道の突き当たり（旧市街の空きが無いので） */
+    site("R15", "woodland-edge", 2260, 1200, 110, 80, 150, [2260, 1236], "lot-r15", { plot: "cobble-street" }),
+  ],
+  reservedFallback: {
+    river: ["riverbank"],
+    riverbank: ["river", "harbor"],
+    "sea-cape": ["harbor", "beach"],
+    harbor: ["beach", "sea-cape"],
+    beach: ["harbor", "waterfront-park"],
+    "old-town-street": ["square-facing", "garden-edge"],
+    "square-facing": ["old-town-street", "garden-edge"],
+    "garden-edge": ["square-facing", "meadow"],
+    hilltop: ["mountain-shoulder", "rock-hilltop"],
+    "mountain-shoulder": ["hilltop", "lakeside"],
+    lakeside: ["riverbank", "mountain-shoulder"],
+    meadow: ["garden-edge", "hilltop", "woodland-edge"],
+    "bazaar-lane": ["old-town-street"],
+    "woodland-edge": ["meadow", "hilltop"],
+  },
+  overflowZones: [
+    { id: "O1", poly: [[2240, 700], [2380, 700], [2380, 800], [2240, 800]], kinds: ["hilltop", "meadow"] },
+    { id: "O2", poly: [[2100, 450], [2220, 450], [2220, 530], [2100, 530]], kinds: ["meadow", "mountain-shoulder"] },
+    { id: "O3", poly: [[1860, 990], [1980, 990], [1980, 1070], [1860, 1070]], kinds: ["old-town-street", "square-facing"],
+      /* 凱旋門。旧市街の通りの南側（伝説の企画の東）。空き地が足りないので切り出した */
+      lot: site("O3", "old-town-street", 1920, 1050, 110, 60, 150, [1920, 1084], "lot-c", { plot: "city-arch" }) },
+    { id: "O4", poly: [[1860, 1170], [1980, 1170], [1980, 1250], [1860, 1250]], kinds: ["garden-edge", "waterfront-park"],
+      /* ヨーグルトの店。掲示板の東の芝（公園の北）。空き地が足りないので切り出した */
+      lot: site("O4", "garden-edge", 1920, 1230, 110, 60, 120, [1920, 1264], "lot-c", { plot: "yogurt-shop" }) },
+    { id: "O5", poly: [[1300, 1490], [1420, 1490], [1420, 1570], [1300, 1570]], kinds: ["beach", "square-facing"],
+      /* 大きなクリスマスマーケット。劇場の庭の東の浜（2つの市を庭に面してそろえる）。空き地が足りないので切り出した */
+      lot: site("O5", "square-facing", 1360, 1550, 110, 60, 140, [1360, 1584], "lot-a", { plot: "xmas-market-big" }) },
+  ],
+  wardrobe: WARDROBE,
+  residentsWander: [
+    { area: "town-square", x: 1430, y: 960, rx: 175, ry: 90, max: 4 },
+    { area: "market-lane", x: 790, y: 880, rx: 120, ry: 30, max: 2 },
+    { area: "kitchen-courtyard", x: 640, y: 1120, rx: 150, ry: 70, max: 1 },
+    { area: "boulevard", x: 1850, y: 930, rx: 200, ry: 25, max: 1 },
+    { area: "waterfront-park", x: 1760, y: 1440, rx: 200, ry: 50, max: 2 },
+    { area: "theatre-garden", x: 1140, y: 1490, rx: 120, ry: 40, max: 1 },
+  ],
+  far: { box: [245, 127, 2535, 1630], westLean: 70 },
+  ground: [],
+  blocks: [],
+  decor,
+  /* ぶどう棚は門の回廊の口（幅 60）に柱を立てる。柱の内側が道（幅 46）にかからない ±34 */
+  posts: { "pergola-winter": [-34, 34], "string-lights-warm": [-42, 42] },
+  paths: [
+    path("west-street", "cobble-ochre", 54, [[1268, 880], [1180, 878], [1082, 880]]),
+    path("boulevard", "cobble-ochre", 60, [[1631, 929], [1790, 925], [1950, 935], [2120, 955], [2300, 966]]),
+    path("south-street", "cobble-ochre", 48, [[1425, 1058], [1424, 1150], [1423, 1260], [1426, 1380], [1430, 1452]]),
+    path("lower-street", "cobble-grey", 50, [[1424, 1222], [1300, 1228], [1160, 1222], [1060, 1203], [1046, 1200]]),
+    path("nw-lane", "cobble-grey", 32, [[1213, 880], [1213, 800], [1216, 700], [1222, 622], [1240, 596]]),
+    path("mountain-foot", "packed-snow", 36, [[1222, 622], [1150, 598], [1097, 538]]),
+    path("spring-lane", "cobble-grey", 40, [[1830, 930], [1842, 820], [1838, 700], [1820, 640], [1760, 600], [1700, 590]]),
+    path("spring-pool", "cobble-grey", 36, [[1820, 640], [1840, 632]]),
+    path("shoulder-path", "packed-snow", 32, [[1240, 596], [1330, 606], [1440, 598]]),
+    path("meadow-path", "packed-snow", 38, [[1838, 700], [1960, 655], [2080, 690], [2180, 700]]),
+    path("meadow-north", "packed-snow", 34, [[1960, 655], [1985, 600]]),
+    path("east-cape-path", "packed-snow", 38, [[2300, 966], [2328, 1022], [2420, 1026]]),
+    path("east-lane", "packed-snow", 36, [[2120, 955], [2140, 1080], [2160, 1240], [2260, 1240]]),
+    path("promenade", "boardwalk", 50, [[1430, 1452], [1560, 1500], [1760, 1512], [1960, 1500], [2140, 1470]]),
+    path("goods-lane", "cobble-ochre", 36, [[1424, 1292], [1530, 1292], [1693, 1292], [1760, 1330], [1790, 1395]]),
+    path("friends-lane", "cobble-ochre", 32, [[1290, 1030], [1200, 1082], [1130, 1100], [1080, 1150], [1046, 1200]]),
+    path("legends-lane", "cobble-ochre", 32, [[1730, 1143], [1640, 1132], [1575, 1030]]),
+    path("theatre-walk", "cobble-grey", 40, [[1425, 1440], [1330, 1455], [1220, 1476], [1140, 1480], [1050, 1478], [985, 1500]]),
+    path("wb-riverside", "cobble-grey", 44, [[1013, 538], [968, 620], [940, 700], [925, 790], [905, 880], [918, 960], [905, 1060], [890, 1150], [896, 1200], [868, 1255], [850, 1300]]),
+    path("riverside-south", "packed-snow", 38, [[850, 1300], [780, 1365], [680, 1402], [600, 1410]]),
+    path("market-lane", "cobble-grey", 90, [[905, 880], [820, 868], [740, 865], [665, 868]]),
+    path("recipe-lane", "cobble-grey", 44, [[665, 868], [560, 866], [420, 870]]),
+    path("han-lane", "cobble-grey", 46, [[665, 868], [655, 912], [640, 952], [640, 1000]]),
+    path("han-east", "cobble-grey", 40, [[845, 1110], [896, 1112]]),
+    path("beach-lane", "packed-snow", 42, [[418, 1110], [380, 1135], [330, 1136]]),
+    path("gate-north", "packed-snow", 40, [[330, 1136], [335, 1050], [365, 960], [420, 870]]),
+    path("fortress-south", "packed-snow", 40, [[700, 866], [700, 790], [690, 700]]),
+    path("fortress-east", "packed-snow", 38, [[1013, 538], [940, 590], [880, 650], [800, 708], [690, 700]]),
+    path("falls-path", "packed-snow", 34, [[968, 620], [930, 540], [915, 505]]),
+  ],
+  /* 戸口の前の雪かきした地（家・レシピ屋・着せ替えの家） */
+  yards: [...Object.values(TOWN), RECIPE, WARDROBE].map((h) => ({
+    x: h.x,
+    y: h.y + 16,
+    rx: Math.round(h.footprint.w * 0.42),
+    ry: 22,
+  })),
+  /* 木も `decor` に座標で置く（区ごとの数をそろえるため）。いまの描き手の散らす数は 0 */
+  trees: { seed: 1634, count: 0, small: 0, rocks: 0, kinds: [], smallKinds: [], clear: [] },
+  /* 最初の1枚は引き（interaction.md 1.11）。スマホは W 360〜430 の引きの視野を覆う窓、広い枠は島の外形＋60 */
   poster: {
-    phone: { src: "/game/poster/balkans-phone.webp", x0: SPAWN.x - 200, y0: SPAWN.y - 490, w: 400, h: 860, res: 1.75 },
-    wide: { src: "/game/poster/balkans-wide.webp", x0: SPAWN.x - 1000, y0: SPAWN.y - 520, w: 2000, h: 900, res: 0.8 },
+    phone: { src: "/game/poster/balkans-phone.webp", x0: 830, y0: 0, w: 1075, h: 1800, res: 0.8 },
+    wide: { src: "/game/poster/balkans-wide.webp", x0: 185, y0: 67, w: 2410, h: 1623, res: 0.62 },
   },
 };

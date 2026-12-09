@@ -1,4 +1,4 @@
-# 0049 持たせた料理は着せ替えの枠「料理」に位置ごと写し、絵には焼かず、見せる側が1つの決まりで重ねる
+# 0057 持たせた料理は着せ替えの枠「料理」に位置ごと写し、絵には焼かず、見せる側が1つの決まりで重ねる
 
 - 日付: 2026-12-08
 - 状態: 採用
@@ -7,7 +7,7 @@
 
 ## 状況
 
-- 島のくらし（0047）で、**一度自分で作った料理は、ずっと持たせられる**と決まった（G-27）。売っても消えない。
+- 島のくらし（0055）で、**一度自分で作った料理は、ずっと持たせられる**と決まった（G-27）。売っても消えない。
   持たせる位置と大きさは本人が決める。背景・光り・動きの演出は付けない。配信のアラートにも同じ姿で出る。
 - 何を持たせたかは、くらしの口（#1633）が、くらしの書類（`gamePlayers/{遊ぶ島}_{uid}`）の `wear`
   （`{dish, x, y, s}`。型と幅は `site/content/game.ts` の `Wear`・`WEAR_RANGE`・`WEAR_DEFAULT`）に書く。
@@ -80,7 +80,7 @@
 ## 影響
 
 - `docs/island-character.md` 5章: C-11 を直し、C-12（枠と正）・C-13（重ね方と大きさ）・C-14（出すところ）を足す。2章の欄の表の `wearing` に `dish` を足す（この記録と同じ PR）。
-- 0043 の状態を「採用（5 は料理の枠だけ置き換え → 0049）」にする。
+- 0043 の状態を「採用（5 は料理の枠だけ置き換え → 0057）」にする。
 - 作る（#1636）: `functions/src/wardrobe.ts`（`syncHeldDish`・`POST /me/wardrobe {dish: "sync"}`・着替えで `dish` を消さない）・`islandCharacter.ts`（OBS の名簿に `held`）・
   `cards.ts` と `islandApi.ts`（`/state` の `held`）・`site/lib/held.ts`・`site/lib/heldMap.ts`・`site/components/ui/HeldDish.tsx`・島・図鑑・`/me`・カード・`app/alertbox`。
 - くらしの口（#1633）に頼むこと: `wear` を書いたあと、同じ回に `syncHeldDish(uid, channelId)` を呼ぶ（呼ばなければ、画面が `POST /me/wardrobe {dish: "sync"}` を呼ぶ）。

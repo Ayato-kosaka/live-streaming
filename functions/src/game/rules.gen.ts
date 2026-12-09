@@ -17,7 +17,7 @@
  * **数を3か所に書き写さない**ために、表と計算を1つのファイルに置く。
  *
  * 決めた理由・比べたもの・試算の結果は `docs/island-game.md`（仕様）と
- * `docs/adr/0047-island-game-v1.md`（決定の記録）。ここには「何が決まっているか」だけを書く。
+ * `docs/adr/0055-island-game-v1.md`（決定の記録）。ここには「何が決まっているか」だけを書く。
  *
  * ## このファイルの約束
  *
@@ -382,9 +382,9 @@ export type ErrandTier = {
  * 1日2回しか開かない人も置いていかれない——`docs/island-game.md` の試算）。
  */
 export const ERRAND_TIERS: readonly ErrandTier[] = [
-  { id: "s", name: "ちかくの市場", minutes: 15, cards: 2, coins: [2, 2] },
-  { id: "m", name: "となりの町", minutes: 120, cards: 9, coins: [8, 10] },
-  { id: "l", name: "とおくの国", minutes: 480, cards: 22, coins: [20, 24] },
+  { id: "s", name: "小冒険", minutes: 15, cards: 2, coins: [2, 2] },
+  { id: "m", name: "中冒険", minutes: 120, cards: 9, coins: [8, 10] },
+  { id: "l", name: "大冒険", minutes: 480, cards: 22, coins: [20, 24] },
 ];
 
 export function findErrand(id: string): ErrandTier | undefined {
@@ -455,7 +455,7 @@ export type Unlock = {
  */
 export const STOVES: readonly Unlock[] = [
   { id: "stove-1", name: "パンがま", goal: null },
-  { id: "stove-2", name: "サチの鉄ぶた", goal: { metric: { kind: "cooks" }, count: 5 } },
+  { id: "stove-2", name: "鉄ぶたのかまど", goal: { metric: { kind: "cooks" }, count: 5 } },
   { id: "stove-3", name: "土鍋のかまど", goal: { metric: { kind: "cooks" }, count: 30 } },
   { id: "stove-4", name: "パプリカ焼き台", goal: { metric: { kind: "cooks" }, count: 120 } },
   { id: "stove-5", name: "炭火のグリル", goal: { metric: { kind: "cooks" }, count: 350 } },
@@ -694,7 +694,7 @@ export const PLOTS: readonly Plot[] = [
   },
   {
     id: "hill-fortress",
-    name: "丘の城壁",
+    name: "丘の砦",
     country: "north-macedonia",
     seen: { videoId: "TDArug_te90", date: "2026-10-18" },
     article: "/travel/north-macedonia/skopje/kale",

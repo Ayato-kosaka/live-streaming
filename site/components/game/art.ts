@@ -21,20 +21,29 @@
 import MANIFEST from "@/public/game/art.json";
 import SPRITE_META from "@/content/sprites.json";
 import type { MaterialId } from "@/content/game";
-import { AYATO_H_PX, AYATO_W } from "@/lib/ayatoArt";
 import { dishSrc } from "@/lib/held";
+import type { HouseDef } from "./islands/types";
 
-export type Art = { src: string; foot: readonly [number, number]; k: number };
+/**
+ * - `sortUp` … 前後を決める線が、足元より上（奥）にある絵だけが持つ。絵の背（px）に対する割合。
+ *   左右に長くて斜めに置いた1枚（いまの市場の通り）は、手前の角を足元にすると、通りの上に立つ人が
+ *   まるごと絵のうしろに隠れる。傘を吊る綱の線で前後を決めるために、その高さを持つ
+ * - `provisional` … 目録の絵がまだ届かず、似た絵を借りて仮に描いている
+ */
+export type Art = { src: string; foot: readonly [number, number]; k: number; sortUp?: number; provisional?: boolean };
 
-type Entry = { src: string; w: number; h: number; anchor: [number, number]; state?: string; provisional?: boolean };
+/** `k` は目録が持てば、それを使う（描き直した絵の縮尺が仲間の既定と違うとき。0053 の絵の仕事） */
+type Entry = { src: string; w: number; h: number; anchor: [number, number]; state?: string; provisional?: boolean; k?: number };
 const GAME = MANIFEST as unknown as Record<string, Entry>;
 const META = SPRITE_META as Record<string, { w: number; h: number; ox: number; oy: number; ow: number; oh: number }>;
 
 /** 目録の1枚。縮尺は `k`（1px あたりのワールド単位）で渡す */
 function game(key: string, k: number): Art {
   const e = GAME[key];
-  return { src: e?.src ?? "", foot: e?.anchor ?? [0.5, 1], k };
+  return { src: e?.src ?? "", foot: e?.anchor ?? [0.5, 1], k: e?.k ?? k };
 }
+/** 目録にその鍵の絵があるか */
+export const hasGameArt = (key: string) => !!GAME[key]?.src;
 /** 目録の1枚の、絵の寸法（px） */
 export const gameSize = (key: string) => GAME[key] ?? null;
 
@@ -65,7 +74,8 @@ export const ART: Record<string, Art> = {
   "errand-bird": game("errand-bird-perch", 0.062),
   "errand-bird-fly": game("errand-bird", 0.085),
   "kitchen-plaza": game("kitchen-plaza", 0.64),
-  "market-street": game("market-street", 0.36),
+  /* 斜めの通りを1枚に焼いた絵。手前の左の角が足元で、傘の綱はそこから絵の背の 27% 奥を通る（前後はそこで決める） */
+  "market-street": { ...game("market-street", 0.36), sortUp: 0.27 },
   "market-stall-1": game("market-stall-1", 0.15),
   "market-stall-2": game("market-stall-2", 0.15),
   "market-stall-3": game("market-stall-3", 0.15),
@@ -108,11 +118,155 @@ export const ART: Record<string, Art> = {
   "sit-b": spriteArt("villager-male-c-sit", 40),
 };
 
+/*
+ * ---------------------------------------------------------------- 0053 の絵の目録の鍵（冬のバルカンの旧市街）
+ *
+ * 鍵の名前と背（ワールド単位）は絵の目録（`redesign/assets.json`）に合わせる。島の定義（`islands/*.ts`）は
+ * この鍵で絵を呼ぶ。**絵が `art.json` に届けばその絵を、届くまでは似た絵を借りて同じ背で仮に描く**
+ * ——並び・カメラ・前後は絵の到着を待たずに確かめられ、絵が届いた日に定義も描き手も直さずに済む。
+ *
+ * 縮尺は仲間ごとに1つ（目録の families）。目録が `k` を持てばそちらを使う。
+ */
+/** 街の家・レシピ屋・冒険の入口・かまどの広場の部品・橋 */
+export const K_TOWN = 0.18;
+/** 名所（建った・建つ前）・空き地・市場の傘 */
+export const K_LANDMARK = 0.2;
+/** 木・広場の大きなツリー */
+export const K_TREE = 0.15;
+/** 小物・屋台・茂み・岩 */
+export const K_PROP = 0.125;
+
+/** 借りる絵: 表紙の島のスプライト（`sprite`）か、遊ぶ島の目録のいまの絵（`game`）。`flat` は幅で合わせる平らな絵 */
+type Borrow = { sprite: string } | { game: string; flat?: boolean };
+/** [鍵, 縮尺, 背（平らな絵は奥行き）, 幅, 借りる絵] */
+const WINTER: readonly [string, number, number, number, Borrow][] = [
+  /* 街の家（9軒）とレシピ屋。借りるのは、いまの家の絵（どれも別の形） */
+  ["walked-countries-han", K_TOWN, 165, 156, { sprite: "hut-home" }],
+  ["cooked-dishes-mehana", K_TOWN, 150, 146, { sprite: "hut-kitchen" }],
+  ["streams-clock-tower", K_TOWN, 175, 80, { sprite: "tower-studio" }],
+  ["apps-workshop", K_TOWN, 120, 132, { sprite: "hut-workshop" }],
+  ["residents-ohrid-house", K_TOWN, 158, 100, { sprite: "hut-home" }],
+  ["legends-rotunda", K_TOWN, 148, 124, { sprite: "hall-museum" }],
+  ["about-ayato-house", K_TOWN, 135, 140, { sprite: "hut-ayato" }],
+  ["goods-xmas-chalet", K_TOWN, 105, 118, { sprite: "hut-workshop" }],
+  ["requests-board", K_TOWN, 95, 104, { sprite: "signboard" }],
+  /* 市場・かまどの広場・冒険の入口 */
+  ["market-canopy", K_LANDMARK, 110, 250, { game: "market-street" }],
+  ["market-stall-veg", K_PROP, 70, 50, { game: "market-stall-1" }],
+  ["market-stall-dairy-honey", K_PROP, 70, 50, { game: "market-stall-2" }],
+  ["market-stall-bakery", K_PROP, 70, 50, { game: "market-stall-3" }],
+  ["kitchen-arcade-w", K_TOWN, 70, 130, { sprite: "hall-museum" }],
+  ["kitchen-arcade-e", K_TOWN, 70, 90, { sprite: "hall-museum" }],
+  ["pergola-winter", K_TOWN, 88, 64, { game: "pergola" }],
+  ["courtyard-well", K_TOWN, 64, 46, { sprite: "fountain" }],
+  ["adventure-gate", K_TOWN, 110, 120, { sprite: "fence-gate" }],
+  ["adventure-signpost", K_PROP, 72, 40, { sprite: "signpost-flags" }],
+  ["errand-birdhouse", K_TOWN, 122, 44, { game: "errand-post" }],
+  /* 空き地（割り当てたときに描く。いまは描かない） */
+  ...(["lot-a", "lot-b", "lot-c", ...Array.from({ length: 15 }, (_, i) => `lot-r${String(i + 1).padStart(2, "0")}`)].map(
+    (k): [string, number, number, number, Borrow] => [k, K_LANDMARK, 54, 110, { game: "plot-scaffold" }],
+  ) as [string, number, number, number, Borrow][]),
+  /* 木と広場の大きなツリー */
+  ["xmas-tree-plaza", K_TREE, 200, 92, { sprite: "tree-snow-tall" }],
+  ["tree-fir-snow", K_TREE, 110, 70, { sprite: "tree-snow" }],
+  ["tree-fir-lights", K_TREE, 110, 70, { sprite: "tree-pine" }],
+  ["tree-birch-snow", K_TREE, 120, 56, { sprite: "tree-thin" }],
+  ["tree-poplar-winter", K_TREE, 150, 40, { game: "tree-poplar" }],
+  ["tree-linden-lights", K_TREE, 120, 90, { sprite: "tree-round" }],
+  ["tree-walnut-bare", K_TREE, 130, 120, { sprite: "tree-default" }],
+  /* 小物・茂み・岩 */
+  ["bush-rosehip", K_PROP, 26, 44, { sprite: "bush" }],
+  ["bush-box-snow", K_PROP, 30, 36, { sprite: "bush-large" }],
+  ["flower-hellebore", K_PROP, 14, 24, { sprite: "flower-purple" }],
+  ["rock-snow-a", K_PROP, 30, 44, { sprite: "rocks-snow" }],
+  ["rock-snow-b", K_PROP, 14, 22, { sprite: "rock-small" }],
+  ["lamp-gas-snow", K_PROP, 76, 26, { game: "lamp" }],
+  ["bench-snow", K_PROP, 34, 56, { game: "bench" }],
+  ["planter-fir", K_PROP, 18, 40, { game: "flower-box" }],
+  ["string-lights-warm", K_PROP, 60, 90, { game: "string-lights" }],
+  ["pot-fir", K_PROP, 26, 18, { sprite: "pot-plant" }],
+  ["cheshma", K_PROP, 52, 44, { sprite: "statue-block" }],
+  ["hotwine-barrel", K_PROP, 44, 52, { sprite: "barrel" }],
+  ["firewood-stack", K_PROP, 26, 40, { sprite: "firewood" }],
+  ["kilim-rail", K_PROP, 34, 60, { sprite: "fence" }],
+  ["pepper-rack", K_PROP, 48, 40, { sprite: "stall-stool" }],
+  ["snowman", K_PROP, 44, 32, { sprite: "snowman" }],
+  ["boat-snow", K_PROP, 20, 70, { sprite: "canoe" }],
+  ["xmas-chalet-small", K_PROP, 70, 64, { sprite: "stall-green" }],
+  ["garden-fountain", K_PROP, 40, 70, { sprite: "fountain" }],
+  ["spring-tap", K_PROP, 40, 70, { sprite: "fountain-square" }],
+  ["chestnut-cart", K_PROP, 40, 50, { sprite: "cart" }],
+  ["sled", K_PROP, 14, 36, { sprite: "sled" }],
+  ["beehive-snow", K_PROP, 30, 24, { sprite: "barrel" }],
+  ["pottery-stack", K_PROP, 26, 30, { sprite: "pot-plant-small" }],
+  ["badnjak-bundle", K_PROP, 40, 20, { sprite: "firewood-large" }],
+  ["waterfall", K_TOWN, 90, 44, { sprite: "rock-tall" }],
+  ["cliff-rock-a", K_LANDMARK, 70, 120, { sprite: "rock-wide" }],
+  ["cliff-rock-b", K_LANDMARK, 70, 120, { sprite: "rock-large-b" }],
+  ["mountain-ridge-1", K_LANDMARK, 180, 270, { sprite: "rock-tall-b" }],
+  ["string-lights-depth", K_PROP, 80, 30, { sprite: "lantern" }],
+  /* 平らな地面の絵（flat の層。奥行きを背の欄に） */
+  ["pond-ice", K_TOWN, 76, 156, { game: "paving-1", flat: true }],
+  ["paving-yellow-1", K_TOWN, 50, 100, { game: "paving-1", flat: true }],
+  ["paving-yellow-2", K_TOWN, 50, 100, { game: "paving-2", flat: true }],
+  ["paving-grey-1", K_TOWN, 50, 100, { game: "paving-3", flat: true }],
+];
+
+/** 借りた絵を、目録の背（平らな絵は幅）に合わせる */
+function borrow(b: Borrow, h: number, w: number): Art {
+  if ("sprite" in b) return { ...spriteArt(b.sprite, h), provisional: true };
+  const e = GAME[b.game];
+  if (!e) return { src: "", foot: [0.5, 1], k: 1, provisional: true };
+  /* 目録の絵は切り抜いてあるので、足元（anchor）までの高さが物の背にほぼ等しい */
+  const k = b.flat ? w / e.w : h / (e.h * e.anchor[1]);
+  return { src: e.src, foot: e.anchor, k, provisional: true, ...(b.game === "market-street" ? { sortUp: 0.27 } : {}) };
+}
+/** 目録の背と幅（ワールド単位）。仮の絵を、届いた絵と同じ大きさで置くため */
+const WINTER_SIZE = new Map<string, { h: number; w: number }>();
+for (const [key, k, h, w, b] of WINTER) {
+  WINTER_SIZE.set(key, { h, w });
+  ART[key] = hasGameArt(key) ? game(key, k) : borrow(b, h, w);
+}
+
+/**
+ * 街の家・レシピ屋（・着せ替えの家）の絵。目録の鍵（`HouseDef.art`）の絵が届いていればその絵、
+ * 届くまでは借りた絵を**その家の背（`h`）に合わせて**描く（引きの家の矩形 `[x − w/2, y − h, x + w/2, y]` と食い違わない）。
+ * 鍵が目録に無い家は、いまの家のスプライト（`sprite`。統合の最後に消える欄）で描く
+ */
+export function townArt(h: HouseDef): Art {
+  if (hasGameArt(h.art)) return game(h.art, K_TOWN);
+  const b = WINTER.find((r) => r[0] === h.art)?.[4];
+  if (b) return borrow(b, h.h, h.footprint.w);
+  return { ...spriteArt(h.sprite, h.h), provisional: true };
+}
+
+/**
+ * 初日から在る橋の絵の鍵（`BridgeDef.id` → 目録）。絵が届くまでは描き手が板を並べて描く。
+ * 石の橋は予定地なので、ここではなく予定地の絵（`stone-bridge:built` / `:plan`）
+ */
+export const BRIDGE_ART: Record<string, string> = {
+  "town-bridge": "bridge-town-wood",
+  "north-footbridge": "bridge-mountain-log",
+};
+/** 橋の絵（届いていなければ null） */
+export const bridgeArt = (id: string): Art | null => {
+  const key = BRIDGE_ART[id];
+  return key && hasGameArt(key) ? game(key, K_TOWN) : null;
+};
+
 /** かまどの絵（開いた・閉じた）。1口に1枚ずつ（#1635） */
 export const stoveArt = (id: string, open: boolean): Art => game(`${id}:${open ? "open" : "closed"}`, K_STOVE);
 /** 予定地の絵（建った・まだ） */
 export const plotArt = (id: string, built: boolean): Art =>
   built ? game(`${id}:built`, K_PLOT) : game(`${id}:plan`, K_SCAFFOLD);
+/** 予定地の建った絵が在るか。**無い予定地は島に出さない**（一覧では足場の絵。建てられる順で後ろ） */
+export const hasPlotArt = (id: string) => hasGameArt(`${id}:built`);
+/**
+ * 建設クエストの一覧の「まだ」の札の絵: 建った絵から焼いた影絵（`tools/sprites/plotbefore.mjs`）。
+ * 建った絵がまだ無い予定地は足場の絵
+ */
+export const plotBeforeSrc = (id: string): string =>
+  hasGameArt(`${id}:before`) ? game(`${id}:before`, K_PLOT).src : hasGameArt("plot-scaffold") ? game("plot-scaffold", K_SCAFFOLD).src : "/game/plot/scaffold.webp";
 
 /** 料理の絵（島の上・板・持たせる見本・図鑑・アラートで同じもの）。引くのは `lib/held.ts` の `dishSrc` */
 export const dishArt = (slug: string) => dishSrc(slug) ?? "";
@@ -141,7 +295,7 @@ export function houseArt(sprite: string, h: number): Art & { w: number } {
 }
 
 /**
- * カメラの物差し。「画面の横幅に主人公が何人ぶん入るか」の**主人公の横幅**（ワールド単位）。
- * 遊ぶ人の姿は人によって違うので、姿では決めない。表紙の島のあやと（背 60）の横幅で固定する
+ * カメラの物差し（主人公の横幅）。数の置き場は `layout.ts`（カメラの数は1か所。interaction.md 0章）。
+ * いままでここから読んでいた所のために、同じものを渡す
  */
-export const FIGURE_W = (60 * AYATO_W) / AYATO_H_PX;
+export { FIGURE_W } from "./layout";

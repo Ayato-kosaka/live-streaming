@@ -21,13 +21,13 @@ import "./play.css";
 
 /**
  * **遊び方の面（`/play`）。** ログインしていない人に、島のくらしが何をする遊びか・始めかた・
- * 料理と建物が配信から来ていることを見せる（`docs/island-game.md` G-87・ADR 0047 決定4）。
+ * 料理と建物が配信から来ていることを見せる（`docs/island-game.md` G-87・ADR 0055 決定4）。
  *
  * ## 説明しないで、見せる
  *
  * 仕組み（山札・段・手数料・時短）は1行も書かない（`docs/island-standards.md` §6・G-85）。
  * 絵（島のくらしの絵の小さい写し。`./art.ts`）と、その人がこれからすることだけを置く。
- * 宿題の言葉（連続・日課・順位・「今日だけ」）は書かない（ADR 0047 決定5）。
+ * 宿題の言葉（連続・日課・順位・「今日だけ」）は書かない（ADR 0055 決定5）。
  * ジュエルは言わない（投げ銭・広告からの付与は止めてある。G-55・G-57）。
  *
  * ## 遊ぶ人の姿と、ログイン（ADR 0051 決定2・3）
@@ -186,7 +186,7 @@ const SCENES: { id: string; title: string; line: string[]; art: (ar: number) => 
   },
   {
     id: "book",
-    title: "図鑑をうめる",
+    title: "料理図鑑をうめる",
     line: ["作るたびに、", "料理に星がふえる"],
     art: (ar) => (
       <>
@@ -284,7 +284,7 @@ export default function PlayPage() {
           <Zone>
             <H note={`${DRAWN.length}か所`}>島に、なにが建つんだろう</H>
             <p className="pl-p">
-              <Phrase parts={["旅で見た建物を、", "島に建てる。", "みんなで料理を作るほど、", "できあがっていく。"]} />
+              <Phrase parts={["配信の街歩きで見た建物を、", "島に建てる。", "みんなで料理を作ったり、", "小鳥を冒険に出したりすると、", "少しずつ建っていく。"]} />
             </p>
             {/* 押すと、その建物を見た配信へ（YouTube）。全部押せる並びなので厚みは付けない */}
             <ul className="pl-plots">
@@ -319,13 +319,13 @@ export default function PlayPage() {
                 <img {...src(pic("stove-2:open"))} alt="" loading="lazy" decoding="async" />
               </span>
               <p>
-                <Phrase parts={["かまども、", "みんなで開ける。", "開いたかまどは、", "だれでも使える。"]} />
+                <Phrase parts={["かまども、", "みんなで料理を", "作るほどふえる。", "ふえたかまどは、", "だれでも使える。"]} />
               </p>
             </div>
           </Zone>
 
           <Zone>
-            <H>ほかの人とは、どうつながるんだろう</H>
+            <H>市場では、なにができるんだろう</H>
             <div className="pl-market">
               <div className="pl-market-art" role="img" aria-label="傘の通りに並んだ、市場の台">
                 <Stand k="market-street" x={0.5} y={0.8} w={0.74} ar={MARKET_AR} z={1} />
@@ -335,12 +335,14 @@ export default function PlayPage() {
                 <Stand k="coin" x={0.64} y={0.66} w={0.05} ar={MARKET_AR} z={5} />
               </div>
               <p>
-                <Phrase parts={["市場の台に、", "あまった材料や料理を出す。"]} />
+                <Phrase parts={["ほかの人が売りに出した", "材料や料理を、", "コインで買える。"]} />
+                <br />
+                <Phrase parts={["自分の材料や料理を、", "売りに出すこともできる。"]} />
                 <br />
                 <Phrase parts={["売る人の名前も、", "言葉も出ない。"]} />
               </p>
               <p>
-                <Phrase parts={["話さなくても、", "みんなが作ったぶんだけ", "島が開いていく。"]} />
+                <Phrase parts={["話さなくても、", "みんなが料理を作ったぶんだけ", "島に建物が建っていく。"]} />
               </p>
             </div>
           </Zone>
@@ -350,7 +352,7 @@ export default function PlayPage() {
             <ol className="pl-steps">
               <li>
                 <span>
-                  <Phrase parts={["あやと島をひらいて、", "島を歩く"]} />
+                  <Phrase parts={["あやと島をひらいて、", "「島を歩く」を押す"]} />
                 </span>
               </li>
               <li>
@@ -364,10 +366,10 @@ export default function PlayPage() {
               </li>
             </ol>
             <p className="pl-p">
-              <Phrase parts={["かまど・市場・レシピ屋・おつかいで", "遊べるのは、", "あやと島に", "ログインしている人。"]} />
+              <Phrase parts={["かまど・市場・レシピ屋・", "小鳥のおつかいで", "遊ぶには、", "ログインが必要。"]} />
             </p>
             <p className="pl-p pl-wait">
-              <Phrase parts={["おつかいも料理も、", "できあがったら、", "受け取りに来るまで", "待っている。"]} />
+              <Phrase parts={["料理も、", "小鳥のおみやげも、", "受け取りに来るまで", "なくならない。"]} />
             </p>
             <Go />
           </Zone>

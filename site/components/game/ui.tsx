@@ -40,7 +40,8 @@ export type Play = {
   leave: (href: string) => void;
   loadBoard: () => void;
   step: Step | null;
-  seen: (k: "book" | "shop" | "wore") => void;
+  /** 案内の「見た」を覚える（図鑑・レシピ屋・手に持った・建設クエスト。`tutorial.ts`） */
+  seen: (k: "book" | "shop" | "wore" | "quest") => void;
   /** いま歩いている姿（自分のキャラクターか、あやとの決まった姿） */
   look: Look;
 };
@@ -113,7 +114,7 @@ export function Bar({ have, need }: { have: number; need: number }) {
 
 export function Stars({ n }: { n: number }) {
   return (
-    <span className="g-stars" aria-label={`星${n}つ`}>
+    <span className="g-stars" aria-label={`熟練度 星${n}つ`}>
       {[0, 1, 2, 3, 4].map((i) => (
         <i key={i} className={i < n ? "is-on" : undefined} />
       ))}

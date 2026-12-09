@@ -263,7 +263,7 @@ export default function AlertBox() {
     /** 試し表示で、その名前の人がこの絵（URL）を持っていることにする（キャラの絵の上の重なりを撮るため） */
     char?: string;
     /**
-     * 試し表示で、その人が料理を持っていることにする（`料理,x,y,s`。例 `biryani,0.72,0.58,0.32`。決定の記録 0049）。
+     * 試し表示で、その人が料理を持っていることにする（`料理,x,y,s`。例 `biryani,0.72,0.58,0.32`。決定の記録 0057）。
      * 幅の外・絵の無い料理は、本番と同じく `heldOf` が落とす
      */
     held?: string;
@@ -1539,7 +1539,7 @@ export default function AlertBox() {
                   (() => {
                     // 読めなかった絵は、読み直しで決まった URL か既定の絵に置き換える（決まるまでは出さない）
                     const url = shownCharUrl(displaySource.url, imageUrl(notification.type), charFix);
-                    /* 持たせた料理（決定の記録 0049）は**その人の絵のときだけ**重ねる。既定の絵には重ねない。
+                    /* 持たせた料理（決定の記録 0057）は**その人の絵のときだけ**重ねる。既定の絵には重ねない。
                        スパチャ・Doneru・島の投げ銭・もう一度出す、のどれもここを通る */
                     const held = url && url !== imageUrl(notification.type) ? matchedViewer(notification)?.held ?? null : null;
                     return url ? (

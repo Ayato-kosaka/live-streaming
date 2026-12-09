@@ -189,7 +189,7 @@ export default function Wardrobe({ shelf, stage = false }: { shelf: ShelfHook; s
             {big ? (
               <img key={worn.id} src={big} alt="" decoding="async" data-pop={changed ? "" : undefined} />
             ) : null}
-            {/* 持たせた料理（決定の記録 0049）。棚のマスには出さない——どの絵を着ても同じ料理なので */}
+            {/* 持たせた料理（決定の記録 0057）。棚のマスには出さない——どの絵を着ても同じ料理なので */}
             {big ? <HeldOver key={`held-${worn.id}`} held={heldOf(s.w.wearing.dish)} /> : null}
           </span>
           <span className="wr-stage-name">

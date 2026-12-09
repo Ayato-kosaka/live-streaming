@@ -596,7 +596,7 @@ export function picture(raw: unknown): Picture | null {
 }
 
 /**
- * 持たせている料理（着せ替えの枠 `dish`。決定の記録 0049）。
+ * 持たせている料理（着せ替えの枠 `dish`。決定の記録 0057）。
  * `x`・`y` は料理の中心、`s` は料理を収める正方形の一辺。どれも絵の枠に対する割合
  * （`docs/island-character.md` C-13）。重ね方は画面の `site/lib/held.ts` が持つ。
  */
@@ -688,7 +688,7 @@ export function shapeFull(id: string, v: Json): Json {
        前はここが返っていなかったので、OBS 側に動画を出す道はあるのに
        **どの人にも一度も届いていなかった**（2026-09-15 に気づいた）。 */
     videoUrl: typeof v.videoUrl === "string" && v.videoUrl ? v.videoUrl : null,
-    /* 持たせている料理（決定の記録 0049）。**絵には焼いていない。** OBS は
+    /* 持たせている料理（決定の記録 0057）。**絵には焼いていない。** OBS は
        この値で、絵の上に料理を1枚重ねる（`app/alertbox/components/CharFit.tsx`）。
        持っていない人は null で、アラートは今と1画素も変わらない。 */
     held: heldOf(

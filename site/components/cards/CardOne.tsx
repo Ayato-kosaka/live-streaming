@@ -85,7 +85,7 @@ export default function CardOne({
   onOpen?: () => void;
 }) {
   const at = cardPlace(card);
-  /* 持たせている料理（決定の記録 0049）。前に作ったカードも、いま持っている料理で描く（C-14） */
+  /* 持たせている料理（決定の記録 0057）。前に作ったカードも、いま持っている料理で描く（C-14） */
   const held = useHeld();
   // 帯に出すものが1つも無ければ、帯ごと出さない。字の無い罫だけが残るため
   const foot = showWhen || (showName && card.name);
