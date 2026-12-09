@@ -5,8 +5,8 @@
  * | --- | --- | --- |
  * | `gamePlayers/{島}_{uid}` | くらし（持ち物・用事・山札・操作の控え） | 操作の取引 |
  * | `gamePlayers/{島}_{uid}/jewels/{id}` | ジュエル1件ずつ | `ledger.ts`・`tip.ts`・ここ |
- * | `gameIsland/{島}` | 島の開き（まとめた数・開いた時刻・予定地が置かれたときの数） | `GET /game/island` が1分に1回まで |
- * | `gameIsland/{島}/shards/{0..}` | 受け取った料理・おつかいの数え札 | 受け取りの取引（`increment`） |
+ * | `gameIsland/{島}` | 島の開き（まとめ・開いた時刻・置かれたときの数と人数） | `GET /game/island` |
+ * | `gameIsland/{島}/shards/{0..}` | 受け取り・届けたの数え札と遊んだ人の時刻 | 取引（`increment`） |
  * | `gameListings/{id}` | 市場の出品 | 市場の取引 |
  *
  * - **1つの操作は1つの取引**（G-92）。同じ番号の2度目は何も書かない
@@ -223,16 +223,13 @@ function viewOf(v: Record<string, unknown>): IslandView {
     }
     return out;
   };
-  /* 予定地 → 置かれたときの、条件ごとの数。形の違うもの（前の1つの数など）は捨てる
+  /* 予定地 → 鍵 → 数。形の違うもの（前の並びの base など）は捨てる
      （まだ置かれていない扱いになり、次のまとめで控え直す） */
-  const bases = (x: unknown): Record<string, number[]> => {
-    const out: Record<string, number[]> = {};
-    if (x && typeof x === "object") {
+  const nested = (x: unknown): Record<string, Record<string, number>> => {
+    const out: Record<string, Record<string, number>> = {};
+    if (x && typeof x === "object" && !Array.isArray(x)) {
       for (const [k, a] of Object.entries(x as Record<string, unknown>)) {
-        if (Array.isArray(a) &&
-          a.every((n) => typeof n === "number" && Number.isFinite(n))) {
-          out[k] = a as number[];
-        }
+        if (a && typeof a === "object" && !Array.isArray(a)) out[k] = nums(a);
       }
     }
     return out;
@@ -240,8 +237,10 @@ function viewOf(v: Record<string, unknown>): IslandView {
   return {
     cooks: nums(v.cooks),
     errands: nums(v.errands),
+    delivered: nested(v.delivered),
     open: nums(v.open),
-    base: bases(v.base),
+    base: nested(v.base),
+    people: nums(v.people),
   };
 }
 
@@ -262,7 +261,8 @@ export async function islandView(now: number): Promise<IslandView> {
 
 /**
  * 島の開きを返す。**前のまとめから1分たっていれば、数え札をまとめ直す**
- * （G-93）。開いた時刻と、予定地が置かれたときの数（`base`。G-35）は、一度書いたら動かさない（G-33）。
+ * （G-93）。開いた時刻と、予定地が置かれたときの数（`base`。G-35）と人数（`people`。0054）は、
+ * 一度書いたら動かさない（G-33）。
  * @param {number} now いま
  * @return {Promise<IslandState>} 答え
  */
@@ -286,12 +286,14 @@ export async function islandNow(now: number): Promise<IslandState> {
     const parts: Shard[] = [];
     shards.forEach((d) => {
       const x = d.data() ?? {};
-      parts.push({cooks: x.cooks, errands: x.errands});
+      parts.push({cooks: x.cooks, errands: x.errands, delivered: x.delivered,
+        active: x.active});
     });
     const was0 = viewOf(c);
-    const r = rollup(parts, was0.open, was0.base, now);
+    const r = rollup(parts, was0.open, was0.base, was0.people, now);
     tx.set(ref, {island: GAME_ISLAND, cooks: r.cooks, errands: r.errands,
-      open: r.open, base: r.base, rolledAt: now});
+      delivered: r.delivered, open: r.open, base: r.base, people: r.people,
+      rolledAt: now});
     return {v: r, at: now};
   });
   islandCache = {at: now, v: out.v};
@@ -444,29 +446,54 @@ export async function runAct(
     const born = was ? null : await newLife(tx, ref, had, uid, seed, now);
     const life = was ?? (born as Born).life;
     const lots = lotsSnap ? grantsOf(lotsSnap) : [];
-    const step = reduce(life, act, now, island,
+    /* 届けるときは、その予定地に届いた皿数を数え札から取引の中で読み直す（島の開きは1分ごとの
+       まとめなので、続けて届けると古い数で「あと何皿」を見て、要る数より多く消してしまう。
+       同時に届けた2人は、取引がぶつかってやり直す。0054） */
+    let isl = island;
+    if (act.type === "deliver") {
+      const fresh: Record<string, number> = {};
+      for (let i = 0; i < SHARD_COUNT; i++) {
+        const d = await tx.get(islandRef().collection(SHARDS).doc(String(i)));
+        const m = (d.data()?.delivered ?? {})[act.plot];
+        if (m && typeof m === "object") {
+          const got = m as Record<string, unknown>;
+          for (const [slug, n] of Object.entries(got)) {
+            if (typeof n === "number" && Number.isFinite(n) && n > 0) {
+              fresh[slug] = (fresh[slug] ?? 0) + n;
+            }
+          }
+        }
+      }
+      isl = {...island, delivered: {...island.delivered, [act.plot]: fresh}};
+    }
+    const step = reduce(life, act, now, isl,
       {adsOn, newId: ticket, lots, character});
     if (!step.ok) return {ok: false, why: step.why};
     /* **2度目は何も書かない**（前の結果を返すだけ） */
     if (step.dup) return {ok: true, ...(step.got ? {got: step.got} : {})};
     tx.set(ref, docOf(step.life, had, now));
     if (born) writeStarter(tx, ref, born);
+    /* 島へのはね返りは、数え札1枚に1回で書く。受け取り・届けるのときは、遊んだ人の時刻も
+       （建設クエストの人数の係数を、置かれたまとめで数える。0054） */
+    const inc = admin.firestore.FieldValue.increment;
+    const tallies: Record<string, unknown> = {};
     for (const e of step.effects) {
       if (e.kind === "cook") {
-        tx.set(
-          islandRef().collection(SHARDS).doc(String(shard)),
-          {cooks: {[e.slug]: admin.firestore.FieldValue.increment(1)}},
-          {merge: true},
-        );
+        tallies.cooks = {[e.slug]: inc(1)};
       } else if (e.kind === "errand") {
-        tx.set(
-          islandRef().collection(SHARDS).doc(String(shard)),
-          {errands: {[e.tier]: admin.firestore.FieldValue.increment(1)}},
-          {merge: true},
-        );
+        tallies.errands = {[e.tier]: inc(1)};
+      } else if (e.kind === "deliver") {
+        tallies.delivered = {[e.plot]: {[e.slug]: inc(e.n)}};
       } else {
         writeLots(tx, ref, e.updates);
       }
+    }
+    if (Object.keys(tallies).length) {
+      tx.set(
+        islandRef().collection(SHARDS).doc(String(shard)),
+        {...tallies, active: {[uid]: now}},
+        {merge: true},
+      );
     }
     return {ok: true, ...(step.got ? {got: step.got} : {})};
   });

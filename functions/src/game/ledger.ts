@@ -138,22 +138,25 @@ export function usable(grants: readonly Grant[], now: number): Grant[] {
 }
 
 /**
- * 画面に出す3つ（`Me.jewels`）。
+ * 画面に出す4つ（`Me.jewels`）。`starter` は、はじめに配ったジュエルの残り
+ * （案内が「すすめる」を出し続けるか。`tutorialSkip`。決定の記録 0054）。
  * @param {Grant[]} grants 台帳
  * @param {number} debt 負い目
  * @param {number} now いま
- * @return {object} `{n, nextExpiry, debt}`
+ * @return {object} `{n, nextExpiry, debt, starter}`
  */
 export function jewelSummary(
   grants: readonly Grant[],
   debt: number,
   now: number,
-): {n: number; nextExpiry: number | null; debt: number} {
+): {n: number; nextExpiry: number | null; debt: number; starter: number} {
   const lots = usable(grants, now);
   return {
     n: lots.reduce((a, g) => a + g.left, 0),
     nextExpiry: lots.length ? lots[0].expiresAt : null,
     debt: Math.max(0, debt),
+    starter: lots.filter((g) => g.source === "starter")
+      .reduce((a, g) => a + g.left, 0),
   };
 }
 

@@ -25,11 +25,12 @@
  * 7. 難しさの物差し（G-67）: 案内・毎週の増え（2国の章・1国だけの章、いまの島）・かまど（いまの島・常連の島）・
  *    いちばん難しいもの・市場が帯に入る。
  *    **帯を1つずつ外した数を判定に通し、その行だけが落ちることを先に見る**（対照。外れたら本物を見ずに 2）
- * 8. 建物は島に置かれてからの数で建つ（`questProgress` に `base`。条件ごと。G-35）。料理は条件の料理だけ、
- *    おつかいは条件の長さだけを数える。かまどは、どの料理でも島の累計
+ * 8. 建物は島に置かれてからの数で建つ（`questProgress` に `base`。条件の鍵ごと。G-35）。料理は届けた皿、おつかいは長い順に余りを回し、条件の数は人数の係数つき。
+ *    かまどは、どの料理でも島の累計
+ * 9. 一度並んだレシピは閉じない（くらしの控え `shelf`）。熟練は星3。条件の1品目は早い料理。料理のめやすの調理時間に上限（0054）
  *
  * 2 では、建物の記事の道（`Plot.article`）が `site/app` に面として在ること・建物の条件が
- * 決まりの式（`questNeeds`。1つ目の料理はその建物の国の料理）とぴったり同じであること・
+ * 決まりの式（`questNeeds`。1品目は早い料理、2品目はその建物の国の料理）とぴったり同じであること・
  * 建ったあとの思い出の1行（`Plot.memory`）が在ること・絵（`art.json`）と `/play` の写しが在ることも見る。
  *
  * `chapters.ts` は `@/lib/builtAt` を引くので、そのままでは Node から読めない。
@@ -149,7 +150,9 @@ for (const p of G.PLOTS) {
   ok(JSON.stringify(p.needs) === JSON.stringify(G.questNeeds(dishes, tiersOf)), `建物の条件が questNeeds の式と違う: ${p.id}`);
   ok(dishes.length >= 1 && dishes.length <= 2 && tiersOf.length >= 1 && tiersOf.length <= 2, `建物の条件の形が、料理1〜2品・おつかい1〜2つでない: ${p.id}`);
   ok(new Set(dishes).size === dishes.length && new Set(tiersOf).size === tiersOf.length, `建物の条件に同じものが2回: ${p.id}`);
-  ok(RECIPES.find((x) => x.slug === dishes[0])?.country === p.country, `建物の1つ目の料理が、その建物の国の料理でない: ${p.id} ${dishes[0]}`);
+  /* 1品目は早い料理（だれでも持っている。0054）、2品目はその建物の国で作った料理 */
+  ok(G.earlyDishes().includes(dishes[0]), `建物の1品目が早い料理でない: ${p.id} ${dishes[0]}`);
+  ok(dishes.length === 2 && RECIPES.find((x) => x.slug === dishes[1])?.country === p.country, `建物の2品目が、その建物の国の料理でない: ${p.id} ${dishes[1]}`);
   /* 絵（建った・まだ）と、遊び方の面（/play）の写し */
   for (const st of ["built", "plan"]) {
     const row = ART[`${p.id}:${st}`];
@@ -258,44 +261,76 @@ ok(G.itemValue(G.dishKey("biryani")) === G.dishValue("biryani"), "持ち物の�
 ok(G.jewelsToFinish(0) === 0 && G.jewelsToFinish(1) === 1 && G.jewelsToFinish(30 * 60_000) === 1 && G.jewelsToFinish(30 * 60_000 + 1) === 2, "ジュエルの切り上げ");
 ok(G.adDay(Date.UTC(2026, 11, 8, 18, 59)) === "2026-12-08" && G.adDay(Date.UTC(2026, 11, 8, 19, 0)) === "2026-12-09", "広告の日付は日本時間の朝4時で変わる");
 
-/* 8. 建物は島に置かれてからの数（G-35。条件ごと）。かまどは、どの料理でも島の累計。base を渡さない見本だけ累計 */
+/* 8. 建物は島に置かれてからの数（G-35）。料理は届けた皿（その予定地に）、おつかいは長い順に余りを短い条件へ回す（0054）。
+      条件の数は、置かれたときの人数の係数を掛けたもの。base は条件の鍵（d:<料理>・e:<長さ>）で持つ。かまどは島の累計 */
 {
-  const plot = G.PLOTS[0];
+  const plot = G.PLOTS.find((p) => p.id === "white-stairs");
   const stove = G.STOVES[1];
-  const cooks = {};
-  const errands = {};
-  for (const n of plot.needs) {
-    if (n.kind === "dish") cooks[n.slug] = n.count + 50;
-    else errands[n.tier] = n.count + 50;
-  }
-  const totals = G.questBase(plot, cooks, errands);
-  ok(totals.length === plot.needs.length && totals.every((x, i) => x === plot.needs[i].count + 50), "questBase が条件ごとの島の累計でない");
-  const placedNow = { cooks, errands, base: { [plot.id]: totals } };
-  ok(G.questProgress(plot, placedNow).every((q) => q.now === 0) && !G.isBuilt(plot, placedNow), "置いた日の建物が、島の累計で建った");
-  const at50 = plot.needs.map(() => 50);
-  const s50 = { cooks, errands, base: { [plot.id]: at50 } };
-  ok(
-    G.questProgress(plot, s50).every((q, i) => q.now === plot.needs[i].count && q.goal === plot.needs[i].count) && G.isBuilt(plot, s50),
-    "置かれてから条件ぶん作っても建たない",
-  );
-  for (let i = 0; i < plot.needs.length; i++) {
-    const b1 = at50.map((x, j) => (j === i ? 51 : x));
-    ok(!G.isBuilt(plot, { cooks, errands, base: { [plot.id]: b1 } }), `条件の${i + 1}つ目が1つ足りないのに建った: ${plot.id}`);
-  }
-  const zero = plot.needs.map(() => 0);
-  const other = G.GAME_RECIPES.find((r) => !plot.needs.some((n) => n.kind === "dish" && n.slug === r.slug)).slug;
-  ok(G.questProgress(plot, { cooks: { [other]: 1e6 }, errands: {}, base: { [plot.id]: zero } }).every((q) => q.now === 0), "条件に無い料理で建物が進んだ");
-  const otherTier = G.ERRAND_TIERS.find((t) => !plot.needs.some((n) => n.kind === "errand" && n.tier === t.id))?.id;
-  ok(otherTier, "試しに使う、条件に無いおつかいの長さが無い");
-  if (otherTier) {
-    ok(G.questProgress(plot, { cooks: {}, errands: { [otherTier]: 1e6 }, base: { [plot.id]: zero } }).every((q) => q.now === 0), "条件に無い長さのおつかいで建物が進んだ");
-  }
-  ok(G.questProgress(plot, { cooks, errands, base: {} }).every((q) => q.now === 0) && !G.isBuilt(plot, { cooks, errands, base: {} }), "まだ置かれていない（base に無い）建物が建った");
-  ok(G.questProgress(plot, { cooks: {}, errands: {}, base: { [plot.id]: plot.needs.map(() => 10) } }).every((q) => q.now === 0), "数え直しで減ったときに、進みが負になった");
-  /* 条件が後から増えたとき（base の並びが短い）、増えた条件は置かれたときの数を「いま」と読む（0 から数える） */
-  ok(G.questProgress(plot, { cooks, errands, base: { [plot.id]: at50.slice(0, 1) } }).slice(1).every((q) => q.now === 0), "base に無い条件が、島の累計で数えられた");
-  ok(G.isBuilt(plot, { cooks, errands }), "base を渡さない見本で、島の累計で数えない");
+  ok(plot && plot.needs.some((n) => n.kind === "errand" && n.tier === "s") && plot.needs.some((n) => n.kind === "errand" && n.tier === "m") && !plot.needs.some((n) => n.kind === "errand" && n.tier === "l"),
+    "white-stairs の条件が、小と中のおつかい（大は無し）でない（確かめの前提が崩れた）");
+  const dishes = plot.needs.filter((n) => n.kind === "dish");
+  const goalOf = (tier, people) => G.questGoal(plot.needs.find((n) => n.kind === "errand" && n.tier === tier), people);
+  /* 鍵: 料理は d:<slug>、おつかいは e:<長さ>。base はおつかいの3つの長さ全部を持つ（長い冒険を短い条件へ回すため） */
+  ok(G.needKey(dishes[0]) === `d:${dishes[0].slug}` && G.errandKey("s") === "e:s", "条件の鍵の形が変");
+  const errands0 = { s: 50, m: 50, l: 50 };
+  const b0 = G.questBase(plot, { errands: errands0, delivered: { [plot.id]: { [dishes[0].slug]: 2 } } });
+  ok(b0["e:s"] === 50 && b0["e:m"] === 50 && b0["e:l"] === 50 && b0[G.needKey(dishes[0])] === 2 && b0[G.needKey(dishes[1])] === 0, `questBase が鍵ごとの数でない ${JSON.stringify(b0)}`);
+  const base = { [plot.id]: { ...b0, [G.needKey(dishes[0])]: 0 } };
+  const people = { [plot.id]: 3 };
+  const full = Object.fromEntries(dishes.map((n) => [n.slug, G.questGoal(n, 3)]));
+  const tally = (errands, delivered = full) => ({ errands, delivered: { [plot.id]: delivered }, base, people });
+  /* 置いた日: 島の累計があっても進まない */
+  ok(G.questProgress(plot, tally(errands0, {})).every((q) => q.now === 0), "置いた日の建物が、島の累計で進んだ");
+  /* 係数: 3人で置かれた島の数 = 基準の数 × 3^exp（切り上げ）。1人は基準のまま、人数の上の端で頭打ち、0人は1人と同じ */
+  ok(G.questProgress(plot, tally(errands0)).every((q, i) => q.goal === Math.max(1, Math.ceil(plot.needs[i].count * Math.pow(3, G.QUEST.scale.exp)))), "条件の数が、基準の数 × 人数の係数でない");
+  ok(G.questScale(1) === 1 && G.questScale(0) === 1 && G.questScale(G.QUEST.scale.maxPeople * 3) === G.questScale(G.QUEST.scale.maxPeople) && G.questScale(40) > G.questScale(3), "人数の係数の端が変");
+  /* 割り当て: 大の回数は大の条件（無い）→ 中 → 小の順に余りが回る。大だけで小と中が埋まる */
+  const gs = goalOf("s", 3);
+  const gm = goalOf("m", 3);
+  ok(G.isBuilt(plot, tally({ s: 50, m: 50, l: 50 + gs + gm })), "大の冒険だけで、中と小の条件が埋まらない（長いものは短い条件も埋める）");
+  ok(!G.isBuilt(plot, tally({ s: 50, m: 50, l: 50 + gs + gm - 1 })), "大の冒険が1回足りないのに建った");
+  /* 小の回数は中の条件に回らない（短いものは長い条件を埋めない） */
+  ok(!G.isBuilt(plot, tally({ s: 50 + gs + gm, m: 50, l: 50 })), "小の冒険で中の条件が埋まった");
+  /* 中の余りは小へ */
+  const q2 = G.questProgress(plot, tally({ s: 50, m: 50 + gm + 3, l: 50 }));
+  ok(q2[plot.needs.findIndex((n) => n.tier === "s")].now === 3, "中の余りが小の条件に回らない");
+  /* 料理は、その予定地に届けた皿だけ（ほかの予定地に届けた皿・島で作った皿は数えない）。足りなければ建たない */
+  ok(!G.isBuilt(plot, { errands: { s: 50 + gs, m: 50 + gm, l: 50 }, delivered: { "stone-bridge": full }, base, people }), "ほかの予定地に届けた料理で建った");
+  ok(G.isBuilt(plot, tally({ s: 50 + gs, m: 50 + gm, l: 50 })), "置かれてから条件ぶん届けて、おつかいを終えても建たない");
+  ok(!G.isBuilt(plot, tally({ s: 50 + gs, m: 50 + gm, l: 50 }, { ...full, [dishes[1].slug]: full[dishes[1].slug] - 1 })), "料理が1皿足りないのに建った");
+  /* 届けられる数（`deliverRoom`）は、残りの皿数。条件に無い料理は 0 */
+  ok(G.deliverRoom(plot, dishes[0].slug, tally(errands0, {})) === full[dishes[0].slug] && G.deliverRoom(plot, dishes[0].slug, tally(errands0)) === 0, "届けられる数が、残りの皿数でない");
+  ok(G.deliverRoom(plot, G.GAME_RECIPES.find((r) => !dishes.some((n) => n.slug === r.slug)).slug, tally(errands0, {})) === 0, "条件に無い料理を届けられる");
+  /* まだ置かれていない（base に無い）・数え直しで減った・控えに無い鍵 */
+  ok(!G.isBuilt(plot, { errands: { s: 1e6, m: 1e6, l: 1e6 }, delivered: { [plot.id]: full }, base: {}, people }), "まだ置かれていない（base に無い）建物が建った");
+  ok(G.questProgress(plot, tally({ s: 0, m: 0, l: 0 }, {})).every((q) => q.now === 0), "数え直しで減ったときに、進みが負になった");
+  /* 控えは鍵で引く: 条件の並びを入れ替えても、同じ控えで同じ進み（並びの添字で持つと、別の条件の控えが当たる） */
+  const swapped = { ...plot, needs: [...plot.needs].reverse() };
+  const a1 = G.questProgress(plot, tally({ s: 50 + 4, m: 50 + 2, l: 50 }));
+  const a2 = G.questProgress(swapped, tally({ s: 50 + 4, m: 50 + 2, l: 50 })).reverse();
+  ok(JSON.stringify(a1) === JSON.stringify(a2), "条件の並びを入れ替えると進みが変わる（base を並びで引いている）");
+  /* 条件に料理を差し替えても、控えに無い鍵は「いま」から数える（前の料理の控えが当たらない） */
+  const other = G.GAME_RECIPES.find((r) => !dishes.some((n) => n.slug === r.slug)).slug;
+  const replaced = { ...plot, needs: plot.needs.map((n, i) => (n.kind === "dish" && i === 0 ? { ...n, slug: other } : n)) };
+  ok(G.questProgress(replaced, { errands: errands0, delivered: { [plot.id]: { [other]: 7 } }, base, people })[0].now === 0, "控えに無い鍵が、島の累計で数えられた");
+  /* 見本（base を渡さない）は累計で数え、係数は下の端 */
+  ok(G.isBuilt(plot, { errands: { s: 1e3, m: 1e3 }, delivered: { [plot.id]: Object.fromEntries(dishes.map((n) => [n.slug, n.count])) } }), "base を渡さない見本で、島の累計で数えない");
   ok(G.isOpen(stove, { [other]: stove.goal.count }) && !G.isOpen(stove, { [other]: stove.goal.count - 1 }), "かまどが、どの料理でも島の累計で数えない");
+}
+
+/* 9. 一度並んだレシピは閉じない（くらしの控え `shelf`。0054）。並びの1つ前が変わっても、控えに在れば並ぶ */
+{
+  const order = G.recipeOrder();
+  const at = G.MASTERY_STEPS[G.RECIPE_STARS_TO_UNLOCK - 1];
+  ok(G.RECIPE_STARS_TO_UNLOCK === 3 && at === 10, `熟練の条件が星3（10回）でない（${G.RECIPE_STARS_TO_UNLOCK}・${at}回）`);
+  ok(!G.recipeUnlocked(order[3], {}) && G.recipeUnlocked(order[3], {}, [order[3]]), "控えに在るレシピが閉じた");
+  const adds = G.shelfAdds({ [order[0]]: at }, [order[0]], []);
+  ok(adds.length === 1 && adds[0] === order[1], `星に届いた次のレシピだけを控えに足さない ${JSON.stringify(adds)}`);
+  ok(G.shelfAdds({ [order[0]]: at }, [order[0], order[1]], []).length === 0 && G.shelfAdds({ [order[0]]: at }, [order[0]], [order[1]]).length === 0, "持っている・控えたレシピを、また控えに足した");
+  /* 条件の1品目は早い料理（レシピ屋の並びの頭から）。2品目はその建物の国の料理 */
+  ok(G.earlyDishes().length === G.QUEST.early && G.earlyDishes()[0] === order[0], "早い料理が、レシピ屋の並びの頭でない");
+  /* 料理のめやすの調理時間に上限（長い料理が足されても、儲けが幅の上を超えない） */
+  ok(G.DISH_MARKUP.maxMinutes > 0 && G.GAME_RECIPES.every((r) => r.minutes <= G.DISH_MARKUP.maxMinutes || G.marketMargin(r.slug) <= G.MARKET_MARGIN[1]), "料理のめやすの調理時間に上限が無い");
 }
 
 /* 6. 試算 */
@@ -353,6 +388,14 @@ const BREAKS = {
   "market-margin": (m) => (m.market.margins[0].margin = G.MARKET_MARGIN[1] + 0.01),
   /* お礼のコインで、持ち帰るのと同じ数の素材が買える長さがある */
   "market-errand": (m) => (m.market.errands[0].buys = m.market.errands[0].cards),
+  /* 1日2回の人だけの島で、足した建物が2週より遅い */
+  "small-plot": (m) => (m.small["3c"].lag = B.smallPlotLag + 1),
+  /* 40人の島で、置いた日に建つ建物がある */
+  "big-plot": (m) => (m.big.sameDay = 1),
+  /* 1国の章で、市場で料理が売れない */
+  "dish-market": (m) => (m.dishes.one.dishShare = 0),
+  /* パンを待つ人に、はじめのジュエルが残る */
+  "starter-gone": (m) => (m.starter.waitBread.notGone = 1),
 };
 /* 帯のはしの対照をもう何本か（同じ行の別のはし）。狙った行だけが落ちること */
 const EDGE_BREAKS = {
@@ -365,7 +408,9 @@ const EDGE_BREAKS = {
   tutorial: [(m) => (m.tutorial.firstDishSec = B.tutorialSec + 1)],
   "stove-real": [(m) => (m.stoves.realLast = null), (m) => (m.stoves.realLast = B.realLastStove[1] + 1)],
   "market-margin": [(m) => (m.market.margins[m.market.margins.length - 1].margin = G.MARKET_MARGIN[0] - 0.01)],
-  "market-errand": [(m) => (m.market.tradeHour = m.market.errandHour)],
+  "small-plot": [(m) => (m.small["3"].lagMax = B.smallPlotLagMax + 1), (m) => (m.small["3"].sameDay = 1)],
+  "dish-market": [(m) => (m.dishes.two.perPerson = B.perPerson - 0.1), (m) => (m.dishes.two.deliveredShare = 0)],
+  "starter-gone": [(m) => (m.starter.pickMedium.goneDay = B.starterGoneDays + 1), (m) => (m.starter.beginner.expired = 1)],
 };
 const bandIds = realRows.map((r) => r.id);
 const missedControl = [];

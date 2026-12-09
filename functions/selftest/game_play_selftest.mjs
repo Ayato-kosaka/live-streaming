@@ -30,10 +30,15 @@
  *     持っている人は通る。引き当ては本物の `wardrobe.ts`（G-28。0051 決定2）
  * 16. はじめのジュエルは、同時に2通の「はじめて」が来ても1件だけ（くらしも1回だけ作る）
  * 17. くらしの書類だけを作り直しても、はじめのジュエルは配り直さない
- * 18. 建物は島に置かれてからの数で建つ（料理ごとの皿数・おつかいの長さごとの回数）。はじめて見たまとめで
- *     条件ごとの「置かれたときの数」（`base`）を控え、置いた日には建たない。`base` は一度書いたら変えない。
+ * 18. 建物は島に置かれてからの数で建つ（届けた料理の皿数・おつかいの長さごとの回数。長い冒険は短い条件も埋める）。
+ *     はじめて見たまとめで、条件の鍵ごとの「置かれたときの数」（`base`）と直近7日に遊んだ人数（`people`）を控え、
+ *     条件の数は人数の係数を掛けたもの。置いた日には建たない。控えは一度書いたら変えない。
  *     かまどは、どの料理でも島の累計のまま（G-33・G-35。決定の記録 0054）
  * 19. おつかいを受け取ると、島でその長さを1回だけ数える（出しただけでは数えない。建設クエストの条件）
+ * 20. 建設クエストに料理を届ける（`deliver`）: 手元から消え、その予定地の数が増える。同じ番号の2度目は何もしない。
+ *     足りなければ `no-material`、残りより多ければ残りの分だけ（続けて届けても、数え札を取引の中で読み直す）。
+ *     置かれる前・届け終わった・建った予定地は `gone`（決定の記録 0054）
+ * 21. 一度レシピ屋に並んだレシピは、あとで1つ前の料理が変わっても閉じない（くらしの控え `shelf`。0054）
  *
  * ## 対照
  *
@@ -137,7 +142,8 @@ const checks = [
       if (!eq(b.tutorial, {cook: true, errand: true})) return `はじめの1回 ${why(r)}`;
       if (!eq(b.stoves, {"stove-1": null})) return `かまど ${why(r)}`;
       /* はじめのジュエル。期限はほかのジュエルと同じく付いた日から `SKIP.jewelDays` 日 */
-      if (!eq(b.jewels, {n: R.SKIP.starterJewels, nextExpiry: T0 + R.SKIP.jewelDays * DAY, debt: 0})) {
+      if (!eq(b.jewels, {n: R.SKIP.starterJewels, nextExpiry: T0 + R.SKIP.jewelDays * DAY, debt: 0,
+        starter: R.SKIP.starterJewels})) {
         return `はじめのジュエル ${why(r)}`;
       }
       const lot = E.doc(`${E.pid(UID.a)}/jewels/starter`);
@@ -510,56 +516,64 @@ const checks = [
     },
   },
   {
-    name: "18 建物は置かれてからの数で建つ（料理ごと・おつかいの長さごと）。置かれたときの数は一度書いたら変えない",
+    name: "18 建物は置かれてからの数で建つ（届けた料理・おつかいの長さごと。長い冒険は短い条件も埋める）。置かれたときの数と人数は一度書いたら変えない",
     run: async (E) => {
-      /* 料理とおつかいの両方を条件に持つ建物。島にはもう、どの条件も 50 ずつある */
+      /* 料理2品と、小・中のおつかい（大は無い）を条件に持つ建物。島にはもう、どのおつかいも 50 ずつある */
       const plot = R.PLOTS.find((p) => p.id === "white-stairs");
       const needs = plot?.needs ?? [];
-      if (!needs.some((n) => n.kind === "dish") || !needs.some((n) => n.kind === "errand")) {
-        return blind("white-stairs に料理とおつかいの両方の条件が無い（確かめの前提が崩れた）");
+      const dishes = needs.filter((n) => n.kind === "dish");
+      const tier = (t) => needs.find((n) => n.kind === "errand" && n.tier === t);
+      if (dishes.length !== 2 || !tier("s") || !tier("m") || tier("l")) {
+        return blind("white-stairs の条件が、料理2品・小と中のおつかいでない（確かめの前提が崩れた）");
       }
       const shard = `gameIsland/${R.GAME_ISLAND}/shards/4`;
       const HAD = 50;
-      /* 条件ごとに、島の累計を f(条件, 何番目) にする */
-      const fill = (f) => (v) => {
-        v.cooks = {};
-        v.errands = {};
-        needs.forEach((n, i) => {
-          if (n.kind === "dish") v.cooks[n.slug] = f(n, i);
-          else v.errands[n.tier] = f(n, i);
-        });
+      /* 遊んだ人: 直近7日に3人、8日前に1人（数えない） */
+      const active = {u1: T0 - DAY, u2: T0 - 2 * DAY, u3: T0 - 6 * DAY, u4: T0 - 8 * DAY};
+      const fill = (errands, delivered, more = {}) => (v) => {
+        v.cooks = {[dishes[0].slug]: HAD, [dishes[1].slug]: HAD};
+        v.errands = errands;
+        v.delivered = {[plot.id]: delivered};
+        v.active = {...active, ...more};
       };
-      const had = needs.map(() => HAD);
-      E.poke(shard, fill(() => HAD));
+      const same = (x, y) => eq(Object.entries(x ?? {}).sort(), Object.entries(y).sort());
+      const had = {[`d:${dishes[0].slug}`]: 2, [`d:${dishes[1].slug}`]: 0, "e:s": HAD, "e:m": HAD, "e:l": HAD};
+      E.poke(shard, fill({s: HAD, m: HAD, l: HAD}, {[dishes[0].slug]: 2}));
       const t1 = E.clock.t;
       const a = await E.call("GET", "/game/island");
-      if (!eq(a.body.base?.[plot.id], had)) return `置かれたときの数を条件ごとに控えない ${why(a)}`;
-      if (a.body.open[plot.id] !== undefined) return `置いた日に、島の累計で建った ${why(a)}`;
-      if (a.body.errands?.[needs.find((n) => n.kind === "errand").tier] !== HAD) return `島の開きにおつかいの回数が出ない ${why(a)}`;
+      if (!same(a.body.base?.[plot.id], had)) return `置かれたときの数を鍵ごとに控えない ${why(a)}`;
+      if (a.body.people?.[plot.id] !== 3) return `置かれたときの人数（直近7日の3人）を控えない ${why(a)}`;
+      if (a.body.open[plot.id] !== undefined) return `置いた日に建った ${why(a)}`;
+      if (JSON.stringify(a.body).includes("u1")) return `遊んだ人の uid が答えに出た ${why(a)}`;
       /* かまどは、どの料理でも島の累計（同じ数で2口目が開く） */
       if (a.body.open["stove-2"] !== t1) return `かまどが置かれてからの数で数えた ${why(a)}`;
-      /* 置かれてから、最後の条件（おつかい）だけ1つ足りない */
-      const last = needs.length - 1;
-      E.poke(shard, fill((n, i) => HAD + n.count - (i === last ? 1 : 0)));
+      const g = (n) => R.questGoal(n, 3);
+      const full = {[dishes[0].slug]: 2 + g(dishes[0]), [dishes[1].slug]: g(dishes[1])};
+      /* 料理は届け終わり、小は足り、中が1回足りない。人が増えても、控えた人数は変わらない */
+      E.poke(shard, fill({s: HAD + g(tier("s")), m: HAD + g(tier("m")) - 1, l: HAD}, full,
+        {u5: T0, u6: T0, u7: T0}));
       E.clock.t += 61_000;
       const b = await E.call("GET", "/game/island");
       if (b.body.at !== E.clock.t) return `まとめ直さない ${why(b)}`;
-      if (b.body.open[plot.id] !== undefined) return `おつかいが1回足りないのに建った ${why(b)}`;
-      if (!eq(b.body.base[plot.id], had)) return `置かれたときの数が動いた ${why(b)}`;
-      /* 置かれてから、ちょうど条件ぶん */
-      E.poke(shard, fill((n) => HAD + n.count));
+      if (b.body.open[plot.id] !== undefined) return `中のおつかいが1回足りないのに建った ${why(b)}`;
+      if (!same(b.body.base[plot.id], had) || b.body.people[plot.id] !== 3) {
+        return `置かれたときの数・人数が動いた ${why(b)}`;
+      }
+      /* 大のおつかいを1回: 大の条件は無いので、余りが中へ回って建つ */
+      E.poke(shard, fill({s: HAD + g(tier("s")), m: HAD + g(tier("m")) - 1, l: HAD + 1}, full));
       E.clock.t += 61_000;
       const t3 = E.clock.t;
       const c = await E.call("GET", "/game/island");
-      if (c.body.open[plot.id] !== t3) return `置かれてから条件ぶん作っても建たない ${why(c)}`;
+      if (c.body.open[plot.id] !== t3) return `大のおつかいで中の条件が埋まらない（建たない） ${why(c)}`;
       /* 数え直しで減っても、置かれたときの数は動かない（建ったものが閉じないのは 10 が見る） */
-      E.poke(shard, fill(() => 1));
+      E.poke(shard, fill({s: 1, m: 1, l: 1}, {}));
       E.clock.t += 61_000;
       const d = await E.call("GET", "/game/island");
-      if (!eq(d.body.base[plot.id], had)) return `数え直しで控えが動いた ${why(d)}`;
+      if (!same(d.body.base[plot.id], had)) return `数え直しで控えが動いた ${why(d)}`;
       /* 書類にも同じ控え（口が答えだけで作っていない） */
-      return eq(E.doc(`gameIsland/${R.GAME_ISLAND}`)?.base?.[plot.id], had) ||
-        `書類に控えが無い ${JSON.stringify(E.doc(`gameIsland/${R.GAME_ISLAND}`))}`;
+      const isl = E.doc(`gameIsland/${R.GAME_ISLAND}`);
+      return (same(isl?.base?.[plot.id], had) && isl?.people?.[plot.id] === 3) ||
+        `書類に控えが無い ${JSON.stringify(isl).slice(0, 300)}`;
     },
   },
   {
@@ -617,6 +631,90 @@ const checks = [
       return r3.body.why === "bad-request" || `2度買えた ${why(r3)}`;
     },
   },
+  {
+    name: "20 建設クエストに料理を届ける: 手元から消え、その予定地の数が増える。同じ番号の2度目・足りない・残りより多い・置かれる前・建った",
+    run: async (E) => {
+      await E.me("Bearer a");
+      const plot = R.PLOTS.find((p) => p.id === "white-stairs");
+      const [d0, d1] = plot.needs.filter((n) => n.kind === "dish");
+      const k0 = `d:${d0.slug}`;
+      const k1 = `d:${d1.slug}`;
+      E.poke(E.pid(UID.a), (v) => {
+        v.bag = {...(v.bag ?? {}), [k0]: 10, [k1]: 1};
+      });
+      const shards = () => [...E.fdb.docs].filter(([p]) => p.includes("/shards/")).map(([, d]) => d.v);
+      const sum = (slug) => shards().reduce((a, v) => a + (v.delivered?.[plot.id]?.[slug] ?? 0), 0);
+      /* 置かれる前（島のまとめがまだ） */
+      const w0 = E.mark();
+      const r0 = await E.act("Bearer a", {type: "deliver", plot: plot.id, slug: d0.slug, n: 1});
+      if (r0.body.ok || r0.body.why !== "gone" || E.wrote(w0)) return `置かれる前に届けられた ${why(r0)}`;
+      await E.call("GET", "/game/island");
+      /* 置かれたときの人数は 0（だれも受け取っていない）→ 係数は下の端で、要る数は基準のまま */
+      const goal = R.questGoal(d0, 0);
+      if (!(goal >= 1 && goal < 10)) return blind(`要る数が確かめの前提に合わない（${goal}）`);
+      const body = {op: "op-dlv-000001", type: "deliver", plot: plot.id, slug: d0.slug, n: goal + 1};
+      const r1 = await E.call("POST", "/game/act", "Bearer a", body);
+      if (!r1.body.ok || r1.body.got?.delivered !== goal) return `残りの分だけ届けない ${why(r1)}`;
+      if (r1.body.me.bag[k0] !== 10 - goal) return `手元から消えない ${why(r1)}`;
+      if (sum(d0.slug) !== goal) return `予定地の数が ${sum(d0.slug)}（${goal} のはず）`;
+      if (!shards().some((v) => v.active?.[UID.a] === E.clock.t)) return "届けた人を、遊んだ人として数えない";
+      /* 同じ番号の2度目は、前の結果を返して何も書かない */
+      const w1 = E.mark();
+      const r2 = await E.call("POST", "/game/act", "Bearer a", body);
+      if (!r2.body.ok || E.wrote(w1) || sum(d0.slug) !== goal) return `2度目に書いた ${why(r2)}`;
+      /* 続けて届けても（島のまとめは古いまま）、届け終わった条件は gone。手元は減らない */
+      const w2 = E.mark();
+      const r3 = await E.act("Bearer a", {type: "deliver", plot: plot.id, slug: d0.slug, n: 1});
+      if (r3.body.ok || r3.body.why !== "gone" || E.wrote(w2)) return `届け終わった条件に届けられた ${why(r3)}`;
+      /* 足りない数は断る */
+      const r4 = await E.act("Bearer a", {type: "deliver", plot: plot.id, slug: d1.slug, n: 2});
+      if (r4.body.ok || r4.body.why !== "no-material") return `持っていない数を届けられた ${why(r4)}`;
+      /* 条件に無い料理・形の違う数 */
+      const other = R.GAME_RECIPES.find((r) => !plot.needs.some((n) => n.slug === r.slug)).slug;
+      const r5 = await E.act("Bearer a", {type: "deliver", plot: plot.id, slug: other, n: 1});
+      if (r5.body.ok || r5.body.why !== "bad-request") return `条件に無い料理を届けられた ${why(r5)}`;
+      const r6 = await E.act("Bearer a", {type: "deliver", plot: plot.id, slug: d1.slug, n: R.QUEST.maxDeliver + 1});
+      if (r6.status !== 400) return `上限より多い数を受け付けた ${why(r6)}`;
+      /* 建った予定地には届けられない */
+      E.poke(`gameIsland/${R.GAME_ISLAND}`, (v) => {
+        v.open = {...(v.open ?? {}), [plot.id]: E.clock.t};
+      });
+      E.clock.t += 31_000;
+      const r7 = await E.act("Bearer a", {type: "deliver", plot: plot.id, slug: d1.slug, n: 1});
+      return (!r7.body.ok && r7.body.why === "gone") || `建った予定地に届けられた ${why(r7)}`;
+    },
+  },
+  {
+    name: "21 一度レシピ屋に並んだレシピは、あとで1つ前の料理が変わっても閉じない（くらしの控え shelf）",
+    run: async (E) => {
+      await E.me("Bearer a");
+      const slug = "ajillo";
+      const gate = R.recipeGate(slug);
+      const g = R.findRecipe(gate);
+      const at = R.MASTERY_STEPS[R.RECIPE_STARS_TO_UNLOCK - 1];
+      /* 1つ前の料理を持っていて、あと1回で星に届く。材料は1回ぶん */
+      E.poke(E.pid(UID.a), (v) => {
+        v.recipes = [...new Set([...(v.recipes ?? []), gate])];
+        v.cooked = {...(v.cooked ?? {}), [gate]: at - 1};
+        v.coins = 10_000;
+        v.bag = {...(v.bag ?? {})};
+        for (const [m, n] of Object.entries(g.uses)) v.bag[`m:${m}`] = n;
+        for (const [d, n] of Object.entries(g.dishes ?? {})) v.bag[`d:${d}`] = n;
+      });
+      const s0 = await E.act("Bearer a", {type: "cook.start", stove: "stove-1", slug: gate});
+      if (!s0.body.ok) return `作れない ${why(s0)}`;
+      E.clock.t += DAY;
+      const c = await E.act("Bearer a", {type: "cook.collect", stove: "stove-1"});
+      if (!c.body.ok || !c.body.me.shelf?.includes(slug)) return `星に届いたのに控えない ${why(c)}`;
+      /* 毎週の料理が間に入って、1つ前の料理が変わったのと同じ（1つ前の料理の数を戻す） */
+      E.poke(E.pid(UID.a), (v) => {
+        v.cooked = {...v.cooked, [gate]: 0};
+      });
+      const b = await E.act("Bearer a", {type: "recipe.buy", slug});
+      if (!b.body.ok) return `控えに在るのに閉じた ${why(b)}`;
+      return !b.body.me.shelf.includes(slug) || `買ったのに控えに残る ${why(b)}`;
+    },
+  },
 ];
 
 /** 確かめの名前を、頭の番号から引く（並びが変わっても対照の狙いがずれない） */
@@ -641,7 +739,8 @@ const breaks = {
     patches: {"game/reducer": [
       ["const hit = life.ops.find((o) => o.op === act.op);", "const hit = undefined;"],
     ]},
-    red: [C(2)],
+    /* 20 も赤くなる: 届けるの2度目が、もう一度届ける */
+    red: [C(2), C(20)],
   },
   notdone: {
     why: "おつかいの終わる時刻を見ない",
@@ -699,7 +798,7 @@ const breaks = {
   cooked: {
     why: "作ったことがあるかを見ずに持たせる",
     patches: {"game/reducer": [[
-      "if (d !== null && !(((_e = next.cooked[d]) !== null && _e !== void 0 ? _e : 0) >= 1))",
+      "if (d !== null && !(((_f = next.cooked[d]) !== null && _f !== void 0 ? _f : 0) >= 1))",
       "if (false)",
     ]]},
     red: [C(12)],
@@ -742,19 +841,19 @@ const breaks = {
   plotcum: {
     why: "建物を島の累計で数える（置かれたときの数を引かない）",
     patches: {"game/rules.gen": [[
-      "const now = !s.base ? total : from === undefined ? 0 : Math.max(0, total - ((_a = from[i]) !== null && _a !== void 0 ? _a : total));",
-      "const now = total;",
+      "const since = (key, total) => { var _a; return !s.base ? total : from === undefined ? 0 : Math.max(0, total - ((_a = from[key]) !== null && _a !== void 0 ? _a : total)); };",
+      "const since = (key, total) => total;",
     ]]},
     red: [C(18)],
   },
   baseonce: {
     why: "まとめるたびに、置かれたときの数を書き直す",
-    patches: {"game/reducer": [["for (const [id, b] of Object.entries(prevBase))\n        base[id] = [...b];", ""]]},
+    patches: {"game/reducer": [["for (const [id, b] of Object.entries(prevBase))\n        base[id] = Object.assign({}, b);", ""]]},
     red: [C(18)],
   },
   locked: {
     why: "レシピ屋で、1つ前の料理の星を見ない",
-    patches: {"game/reducer": [["if (!(0, rules_gen_1.recipeUnlocked)(act.slug, next.cooked))\n                return no(\"locked\");", ""]]},
+    patches: {"game/reducer": [["if (!(0, rules_gen_1.recipeUnlocked)(act.slug, next.cooked, next.shelf))\n                return no(\"locked\");", ""]]},
     red: [C(13)],
   },
   errandcount: {
@@ -762,6 +861,31 @@ const breaks = {
     patches: {"game/reducer": [["effects.push({ kind: \"errand\", tier: e.tier });", ""]]},
     /* 18 は数え札を直に書くので赤くならない */
     red: [C(19)],
+  },
+  alloc: {
+    why: "長い冒険の余りを、短い条件へ回さない",
+    patches: {"game/rules.gen": [["carry = have - use;", "carry = 0;"]]},
+    red: [C(18)],
+  },
+  people: {
+    why: "置かれたときの、直近7日に遊んだ人数を数えない",
+    patches: {"game/reducer": [["if (t > now - ACTIVE_MS)\n            active += 1;", "if (false)\n            active += 1;"]]},
+    red: [C(18)],
+  },
+  deliverbag: {
+    why: "届けた料理を手元から消さない",
+    patches: {"game/reducer": [["addToBag(next.bag, key, -n);", ""]]},
+    red: [C(20)],
+  },
+  deliverfresh: {
+    why: "届けるときに、予定地に届いた皿数を数え札から読み直さない（1分ごとのまとめの古い数で見る）",
+    patches: {"game/store": [["if (act.type === \"deliver\") {", "if (false) {"]]},
+    red: [C(20)],
+  },
+  shelf: {
+    why: "一度並んだレシピも、1つ前の料理の星で閉じる",
+    patches: {"game/rules.gen": [["if (shelf.includes(slug))\n        return true;", ""]]},
+    red: [C(21)],
   },
 };
 
