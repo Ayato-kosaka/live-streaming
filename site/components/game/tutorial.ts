@@ -8,7 +8,15 @@
  *   パンを焼く → ジュエルですぐ焼ける（はじめに配ったジュエル）→ 受け取る
  *   → きせかえ小屋で手に持つ（描いたキャラクターを持っている人だけ）
  *   → 小鳥に小冒険 → のこりのジュエルですぐ帰る → 受け取る
- *   → （ジュエルが残っていれば、使い切るまで「すすめる」）→ 料理図鑑 → レシピ屋 → 建設クエスト（終わりの1回）
+ *   → （ジュエルが残っていれば、使い切るまで「すすめる」）→ 料理図鑑 → レシピ屋をのぞく
+ *   → 建設クエストで、島に置かれた建物に焼いたパンをとどける（とどけられる建物とパンがあれば。無ければ一覧を見るだけ）
+ *   → 次の目当てを1つ: 市場の注文に料理を納めて、お礼のコインをためる（市場を開いたら終わり）
+ *
+ * ## 案内のあとに、目当てを残す（レビュー第1周）
+ *
+ * 前は「レシピ屋で、次に作る料理をさがそう」で開くと、手元のコインでは何も買えずに行き止まりになり、
+ * 最後の「建設クエストも見てみてね」で「とどける」を一度も教えないまま帯が消えた。
+ * あつ森のたぬきちのように、案内の終わりに「次にやること」を必ず1つ渡す。
  *
  * ## はじめに配ったジュエルは、案内のうちに使い切る（オーナーの指摘 2026-12-08 22:35・運営の決定 1-6・3-5）
  *
@@ -24,12 +32,12 @@
  * 字は案内鳥のことば（日本語の手引き 6-5）。**仕組みは説明しない。次にすることだけ**（§6）。
  */
 
-import { ERRAND_TIERS, GAME_RECIPES, jewelsToFinish, type Me } from "@/content/game";
+import { ERRAND_TIERS, GAME_RECIPES, dishKey, jewelsToFinish, type Me } from "@/content/game";
 import { storeKey } from "./local";
 import { dishName } from "./words";
 
 export type Step = {
-  id: "cook" | "cook-skip" | "cook-take" | "wear" | "errand" | "errand-skip" | "errand-take" | "book" | "shop" | "quest";
+  id: "cook" | "cook-skip" | "cook-take" | "wear" | "errand" | "errand-skip" | "errand-take" | "book" | "shop" | "deliver" | "quest" | "goal";
   say: string;
   /** 島のどこを指すか（遊び場の id）。メニューのタイルを指すときは `menu:<タイルの id>` */
   at: string;
@@ -55,7 +63,11 @@ const canPay = (me: Me, left: number) => {
 const starterLeft = (me: Me) => me.jewels.debt === 0 && me.jewels.starter > 0;
 const SEEN_KEY = "island-game:seen";
 
-type Seen = { book?: true; shop?: true; wore?: true; quest?: true };
+type Seen = { book?: true; shop?: true; wore?: true; quest?: true; gave?: true; market?: true };
+export type SeenKey = keyof Seen;
+
+/** 案内でパンをとどける先（島に置かれた、まだ建っていない建物のうち、はじめの1品を条件に持つもの） */
+export type GiveTo = { name: string; dish: string } | null;
 
 export function readSeen(): Seen {
   try {
@@ -81,7 +93,7 @@ export function markSeen(k: keyof Seen) {
  * `canWear` は「手に持つ」ができる人か（描いたキャラクターを持っていて、島にきせかえ小屋がある。G-28・決定 1-7）。
  * できない人に「手に持ってみよう」を出すと、押す先が無いまま案内が止まる
  */
-export function stepOf(me: Me, seen: Seen, now: number, canWear = true): Step | null {
+export function stepOf(me: Me, seen: Seen, now: number, canWear = true, giveTo: GiveTo = null): Step | null {
   /* 最初のパンは、どのかまどで焼いてもよい（2口目はすぐ開き、広場では同じ「作る」が並ぶ）。
      はじめの1品のかまどを先に見て、無ければいちばん早く焼けるもの */
   const jobs = Object.values(me.stoves)
@@ -120,11 +132,17 @@ export function stepOf(me: Me, seen: Seen, now: number, canWear = true): Step | 
   /* 案内が終わる前に帰ってきた小鳥だけ、受け取りを促す（そのあとは島の吹き出しに任せる） */
   if (errand && errand.endsAt <= now && !(seen.book && seen.shop)) return errandTake;
   if (!seen.book) return { id: "book", say: "メニューの料理図鑑を開いてみよう", at: "menu:book" };
-  if (!seen.shop) return { id: "shop", say: "レシピ屋で、次に作る料理をさがそう", at: "recipe" };
+  if (!seen.shop) return { id: "shop", say: "レシピ屋をのぞいてみよう", at: "recipe" };
   /* はじめのジュエルが残っているうちは「おしまい」を言わない。長い用事がまだ払いきれないだけなら、
      払いきれるようになるまで帯を出さずに待つ（そのときが来たら、上の「すすめる」が出る） */
   if (!seen.quest && starterLeft(me) && (errand || jobs.some((j) => j.endsAt > now))) return null;
-  if (!seen.quest) return { id: "quest", say: "これで、ひととおりおしまい。建設クエストも見てみてね", at: "menu:island" };
+  /* 「とどける」を1回やってみる（とどけられる建物があり、その料理を持っているとき） */
+  if (!seen.gave && giveTo && (me.bag[dishKey(giveTo.dish)] ?? 0) > 0)
+    return { id: "deliver", say: `建設クエストで、${giveTo.name}に${dishName(giveTo.dish)}をとどけよう`, at: "menu:island" };
+  if (!seen.quest) return { id: "quest", say: "建設クエストも見てみてね。みんなで配信の建物を建てよう", at: "menu:island" };
+  /* 次の目当てを1つ（コインのため方）。市場を開いたら終わり */
+  if (!seen.market)
+    return { id: "goal", say: "市場に、島のみんなからの注文が届いているよ。料理を納めてコインをためよう", at: "market" };
   return null;
 }
 

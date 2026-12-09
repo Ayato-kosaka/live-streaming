@@ -11,7 +11,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Icon from "@/components/ui/IconCore";
 import type { ActBody, MarketBody } from "./api";
 import type { ActResult, IslandState, MarketBoard, Me } from "@/content/game";
-import type { Step } from "./tutorial";
+import type { SeenKey, Step } from "./tutorial";
 import type { Look } from "./look";
 import { UI_ART } from "./art";
 
@@ -41,7 +41,7 @@ export type Play = {
   loadBoard: () => void;
   step: Step | null;
   /** 案内の「見た」を覚える（図鑑・レシピ屋・手に持った・建設クエスト。`tutorial.ts`） */
-  seen: (k: "book" | "shop" | "wore" | "quest") => void;
+  seen: (k: SeenKey) => void;
   /** いま歩いている姿（自分のキャラクターか、あやとの決まった姿） */
   look: Look;
 };

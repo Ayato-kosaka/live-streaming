@@ -106,6 +106,9 @@ export const materialName = (id: MaterialId) => MATERIALS.find((m) => m.id === i
 /** 料理の名前 */
 export const dishName = (slug: string) => recipeBySlug(slug)?.name ?? slug;
 
+/** 料理の現地の名前（料理名が日本語の言い換えのときだけ。例「タヴチェ・グラフチェ」）。無ければ空 */
+export const dishLocal = (slug: string) => recipeBySlug(slug)?.local ?? "";
+
 /** 持ち物の鍵（`m:flour` `d:ajillo`）から、名前と絵 */
 export function itemOf(key: ItemKey): { name: string; img: string; dish: boolean; id: string } {
   if (key.startsWith("d:")) {

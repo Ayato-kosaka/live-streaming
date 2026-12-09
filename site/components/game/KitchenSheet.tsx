@@ -10,12 +10,12 @@
  */
 
 import { useState } from "react";
-import { GAME_RECIPES, STOVES, cookMinutes, dishKey, findRecipe, masteryStars, materialKey, metricCount, type MaterialId } from "@/content/game";
+import { GAME_RECIPES, STOVES, cookMinutes, dishKey, findRecipe, masteryStars, materialKey, metricCount, recipeOrder, type MaterialId } from "@/content/game";
 import { materialArt, stoveArt } from "./art";
 import { Panel } from "./Help";
 import Skip from "./Skip";
 import { Bar, Go, Pic, Stars, useClock, type Play } from "./ui";
-import { HELP, NAMES, dishImg, dishName, leftWord, materialName, minutesWord } from "./words";
+import { HELP, NAMES, dishImg, dishLocal, dishName, leftWord, materialName, minutesWord } from "./words";
 
 /** 料理1品に要るものと、いま持っている数 */
 export function Needs({ p, slug }: { p: Play; slug: string }) {
@@ -35,10 +35,14 @@ export function Needs({ p, slug }: { p: Play; slug: string }) {
       {rows.map((x) => {
         const have = p.me.bag[x.key] ?? 0;
         return (
-          <span key={x.key} className={have >= x.need ? "g-need" : "g-need is-short"} title={x.name}>
-            <Pic src={x.img} size={22} />
-            <span className="g-sr">{x.name}</span>
-            <b>{have}</b>/{x.need}
+          <span key={x.key} className={have >= x.need ? "g-need" : "g-need is-short"}>
+            <Pic src={x.img} size={28} />
+            <span className="g-need-txt">
+              <span className="g-need-nm">{x.name}</span>
+              <span>
+                <b>{have}</b>/{x.need}
+              </span>
+            </span>
           </span>
         );
       })}
@@ -60,10 +64,17 @@ export default function KitchenSheet({ p }: { p: Play }) {
   const me = p.me;
 
   if (pick) {
-    const stove = STOVES.find((s) => s.id === pick)!;
-    const mine = GAME_RECIPES.filter((r) => me.recipes.includes(r.slug));
+    /* 並びはレシピ屋と同じ（`recipeOrder`）。かまどを替えても、料理の位置が変わらない */
+    const mine = recipeOrder()
+      .filter((slug) => me.recipes.includes(slug))
+      .map((slug) => findRecipe(slug))
+      .filter((r) => !!r);
+    /*
+     * 見出しにかまどの名前を入れない（「パプリカ焼き台で作る → チョコチーズケーキ」と読めてしまう。どのかまどでも
+     * 全部の料理が作れる）。かまどの名前は一覧の行と帯にだけ出す
+     */
     return (
-      <Panel title={`${stove.name}で作る`} help={HELP.kitchen} helpName={NAMES.kitchen} onClose={() => setPick(null)}>
+      <Panel title="なにを作る？" help={HELP.kitchen} helpName={NAMES.kitchen} onClose={() => setPick(null)}>
         <ul className="g-list">
           {mine.map((r) => {
             const ok = canCook(p, r.slug);
@@ -72,6 +83,7 @@ export default function KitchenSheet({ p }: { p: Play }) {
                 <Pic src={dishImg(r.slug)} size={44} />
                 <div className="g-row-main">
                   <b className="g-name">{dishName(r.slug)}</b>
+                  {dishLocal(r.slug) && <span className="g-local">{dishLocal(r.slug)}</span>}
                   <span className="g-sub gp-cook-sub">
                     {minutesWord(cookMinutes(r.slug, me.cooked[r.slug] ?? 0))}
                     {(me.cooked[r.slug] ?? 0) > 0 && <Stars n={masteryStars(me.cooked[r.slug] ?? 0)} />}

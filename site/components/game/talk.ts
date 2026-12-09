@@ -8,12 +8,14 @@
  * - 並びは住人ごとにシャッフルし、**一周するまで同じ話をしない**（前の島と同じ）
  * - 「はじめまして」「久しぶり」の挨拶は**1ページで1回だけ**。要るかどうかは前の島と同じ
  *   `greetingNow()`（鍵 `ayato-island-met` を共有する。前の島で挨拶した人に、ここでもう一度言わない）
+ * - **島の出来事を話す**（レビュー第1周）: 建った名所があるとき、3言のうち1言をそのうわさ（`LANDMARK_RUMORS`）に、
+ *   工事中の建物だけがあるときは工事のうわさ（`BUILDING_RUMORS`。何が建つかは言わない）にする
  * - **絵文字と名前の手がかりを含む言葉は出す前に捨てる**（`content/chatter.ts` の決まり 5・6 を、
  *   書く人の注意だけに頼らないため）。名前そのものは手元に無いので、ハンドル（`@`）と
  *   チャンネルの id の形だけを見る
  */
 
-import { COMMON_GREET, COMMON_HOURS, COMMON_LINES, COMMON_TRIP, VOICES, greetOf, linesOf } from "@/content/chatter";
+import { BUILDING_RUMORS, COMMON_GREET, COMMON_HOURS, COMMON_LINES, COMMON_TRIP, LANDMARK_RUMORS, VOICES, greetOf, linesOf } from "@/content/chatter";
 import { greetingNow } from "@/components/island/villagers";
 import { KEEPERS, keeperOf } from "./keepers";
 
@@ -47,7 +49,26 @@ function shuffled(n: number, rand: () => number): number[] {
  * 1回の会話で話す言葉（1〜3言）。話す相手が言葉を1つも持っていなければ空。
  * 挨拶が要るときは1言目を挨拶にし、残りを並びから出す
  */
-export function talkLines(icon: string, now: Date = new Date(), rand: () => number = Math.random): string[] {
+export function talkLines(
+  icon: string,
+  now: Date = new Date(),
+  rand: () => number = Math.random,
+  /** 島のいま: 建った名所の id と、工事中の建物があるか */
+  isle: { built: readonly string[]; building: boolean } = { built: [], building: false },
+): string[] {
+  const out = baseLines(icon, now, rand);
+  const pool = isle.built.flatMap((id) => LANDMARK_RUMORS[id] ?? []).filter(sayable);
+  const rumor = pool.length ? pool : isle.building ? BUILDING_RUMORS.filter(sayable) : [];
+  if (!rumor.length) return out;
+  const r = rumor[Math.floor(rand() * rumor.length)];
+  if (out.includes(r)) return out;
+  /* 最後の1言をうわさにする（挨拶は残す）。言葉が3つに満たなければ足す */
+  if (out.length >= TALK_LINES) out[out.length - 1] = r;
+  else out.push(r);
+  return out;
+}
+
+function baseLines(icon: string, now: Date, rand: () => number): string[] {
   const out: string[] = [];
   /* 施設の主（`keepers.ts`）は挨拶をはさまず、自分の言葉だけを話す */
   const keeper = keeperOf(icon);
@@ -102,7 +123,8 @@ export function resetTalk() {
  * いまの時点で出るものだけでなく、時点で替わる言い方まで見て、絵文字と名前の手がかりが無いことを確かめる
  */
 export function allSayings(): string[] {
-  const out: string[] = [...COMMON_HOURS, ...COMMON_TRIP, ...COMMON_LINES, COMMON_GREET.first, COMMON_GREET.back];
+  const out: string[] = [...COMMON_HOURS, ...COMMON_TRIP, ...COMMON_LINES, COMMON_GREET.first, COMMON_GREET.back, ...BUILDING_RUMORS];
+  for (const v of Object.values(LANDMARK_RUMORS)) out.push(...v);
   for (const v of VOICES) out.push(...(v.hours ?? []), ...(v.trip ?? []), ...v.lines, v.greet.first, v.greet.back);
   for (const k of KEEPERS) out.push(...k.lines);
   return out;

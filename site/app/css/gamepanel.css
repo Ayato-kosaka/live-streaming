@@ -153,7 +153,86 @@
 .gp-scaffold { left: 50%; bottom: 6px; width: 64%; height: 64%; transform: translateX(-50%); }
 
 .gp-quest-head { display: grid; flex: 1; gap: 4px; justify-items: start; min-width: 0; }
-.gp-quest-name { font-size: 17px; font-weight: 900; line-height: 1.3; overflow-wrap: anywhere; }
+.gp-quest-name { font-size: 17px; font-weight: 900; line-height: 1.3; overflow-wrap: anywhere; text-wrap: balance; }
+
+/*
+ * たたんだカード（レビュー第1周）。左に絵 72px、右に名前・全体の帯・条件の札1行。押すと開く。
+ * スマホで1画面に3〜4棟が見えるのが合格の目安
+ */
+.gp-quest.is-fold { padding: 0; overflow: hidden; }
+.gp-quest-fold {
+  display: grid;
+  gap: 0;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.gp-quest-fold:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: 20px; }
+.gp-quest.is-fold .gp-quest-art { width: 72px; height: 72px; border-radius: 14px; }
+.gp-quest.is-fold .gp-quest-name { font-size: 16px; }
+.gp-quest.is-fold .gp-needs { margin: 0; padding: 0 10px 10px; }
+.gp-fold-mark {
+  flex: none;
+  align-self: center;
+  width: 10px;
+  height: 10px;
+  margin: 0 2px 0 4px;
+  border-right: 3px solid var(--ink-2);
+  border-bottom: 3px solid var(--ink-2);
+  transform: rotate(45deg) translate(-2px, -2px);
+  transition: transform 0.15s;
+}
+.gp-quest.is-open .gp-fold-mark { transform: rotate(-135deg) translate(-2px, -2px); }
+/* 開いたカードの幅いっぱいの見出し絵（建つ前の影と足場） */
+.gp-quest-hero {
+  position: relative;
+  display: block;
+  height: 140px;
+  margin: -10px -12px 10px;
+  background: radial-gradient(ellipse at 50% 96%, #dbe9c4 0 34%, transparent 36%), linear-gradient(#e6f2fb, #fffdf3);
+}
+.gp-quest-hero img { position: absolute; inset: 8px 12px 6px; width: calc(100% - 24px); height: calc(100% - 14px); object-fit: contain; }
+/* 条件の札（絵と「いま/目標」） */
+.gp-nchips { display: flex; flex-wrap: wrap; gap: 4px 6px; margin-top: 2px; }
+.gp-nchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px 2px 3px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.gp-nchip img { width: 26px; height: 26px; object-fit: contain; }
+.gp-nchip b { color: var(--ink); font-size: 14px; }
+.gp-nchip.is-done { background: #e1f4d3; color: #2a641b; }
+.gp-nchip.is-done b { color: #2a641b; }
+.gp-nchip-bird { position: relative; display: inline-grid; }
+.gp-nchip-bird i {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 2px;
+  border-radius: 999px;
+  background: var(--accent-2);
+  color: #fff;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 15px;
+  text-align: center;
+}
 .gp-badge {
   display: inline-block;
   padding: 2px 10px;
@@ -187,16 +266,18 @@
 .gp-need-main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
+  align-items: center;
   column-gap: 8px;
   row-gap: 3px;
   min-width: 0;
 }
-.gp-need-name { font-size: 14px; font-weight: 900; line-height: 1.35; overflow-wrap: anywhere; }
-.gp-need-count { font-size: 12.5px; font-weight: 800; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* 名前に行の幅を全部渡し、「いま/目標」は名前の下の帯の右端（「レーズンくるみパ／ン」と1字だけ折らない） */
+.gp-need-name { grid-column: 1 / -1; font-size: 14px; font-weight: 900; line-height: 1.35; text-wrap: balance; overflow-wrap: anywhere; }
+.gp-need-count { font-size: 13px; font-weight: 800; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .gp-need-count b { color: var(--ink); font-size: 15px; }
-.gp-need-main .g-bar { grid-column: 1 / -1; height: 7px; }
-.gp-need-sub { grid-column: 1 / -1; font-size: 12px; font-weight: 700; line-height: 1.45; color: var(--ink-2); }
+.gp-need-main .g-bar { grid-column: 1; align-self: center; height: 7px; }
+.gp-need-sub { grid-column: 1 / -1; font-size: 13px; font-weight: 700; line-height: 1.45; color: var(--accent-ink); }
+.gp-need-sub.is-have { color: var(--ink-2); }
 .gp-need .g-go { min-width: 0; }
 
 .gp-need-pic { position: relative; display: grid; place-items: center; width: 44px; height: 44px; }

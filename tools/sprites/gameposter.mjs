@@ -16,9 +16,16 @@
  * 島の定義の `poster`）、その画素をそのまま webp にする。住人・遊ぶ人の案内は描かない。
  *
  * 置いた家・木・物差し（`components/game/layout.ts` の FOOT など）を変えたら、回し直す。
+ *
+ * ## 絵を取り込んだら、必ず焼き直す
+ *
+ * 2026-12-09、最初の1枚を焼いた1分後にレシピ屋と着せ替えの家の絵が差し替わり、表紙で「描き終わった瞬間に
+ * 家がすり替わる」が起きた。焼いたときの目録（`site/public/game/art.json`）の指紋を `poster/<島>.json` に控え、
+ * 見張り（`tools/sprites/gameposter_selftest.mjs`）が、いまの目録と食い違えば赤にする。
  */
 
-import { mkdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright-core";
 import { repoRoot } from "./route.mjs";
@@ -33,12 +40,15 @@ const QUALITY = 0.8;
 const OUT = join(repoRoot(), "site", "public", "game", "poster");
 
 mkdirSync(OUT, { recursive: true });
+/** 目録の指紋（見張りと同じ式。`gameposter_selftest.mjs`） */
+const artPrint = () => createHash("sha256").update(readFileSync(join(repoRoot(), "site", "public", "game", "art.json"))).digest("hex").slice(0, 16);
 const browser = await chromium.launch({
   executablePath: "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
   args: ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],
 });
 let bad = 0;
 for (const island of ISLANDS) {
+  let made = 0;
   for (const kind of KINDS) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     const errors = [];
@@ -66,8 +76,11 @@ for (const island of ISLANDS) {
     const file = join(OUT, `${island}-${kind}.webp`);
     writeFileSync(file, buf);
     console.log(`  ok  ${island}-${kind}.webp ${webp.w}x${webp.h} ${(buf.length / 1024).toFixed(1)}KB`);
+    made++;
     await page.close();
   }
+  /* 両方焼けたときだけ控える（片方だけ新しい版を「焼いた」と言わない） */
+  if (made === KINDS.length) writeFileSync(join(OUT, `${island}.json`), JSON.stringify({ art: artPrint() }, null, 1) + "\n");
 }
 await browser.close();
 process.exit(bad ? 1 : 0);

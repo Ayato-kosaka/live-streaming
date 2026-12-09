@@ -551,7 +551,7 @@ export const BALKANS: IslandDef = {
   },
   bridges: [
     { id: "north-footbridge", x: 1055, y: 538, ends: [[1013, 538], [1097, 538]], artW: 40, walkW: 32, dayOne: true },
-    { id: "stone-bridge", x: 1010, y: 880, ends: [[940, 880], [1080, 880]], artW: 62, walkW: 54, dayOne: false, plot: "stone-bridge" },
+    { id: "statue-bridge", x: 1010, y: 880, ends: [[940, 880], [1080, 880]], artW: 62, walkW: 54, dayOne: false, plot: "statue-bridge" },
     { id: "town-bridge", x: 971, y: 1200, ends: [[896, 1200], [1046, 1200]], artW: 62, walkW: 54, dayOne: true },
   ],
   hills: [
@@ -578,7 +578,7 @@ export const BALKANS: IslandDef = {
   ],
   pond: { x: 1640, y: 1440, rx: 78, ry: 38 },
   hotSpring: { x: 1838, y: 588, r: 34, tap: [1838, 552] },
-  centerpiece: { x: 1430, y: 928, w: 92, h: 200, r: 42, art: "xmas-tree-plaza" },
+  centerpiece: { x: 1430, y: 928, w: 92, h: 170, r: 42, art: "xmas-tree-plaza" },
   square: SQUARE,
   spawn: SPAWN,
   town: TOWN,
@@ -600,7 +600,8 @@ export const BALKANS: IslandDef = {
   },
   errand: { x: 330, y: 1100, stand: [330, 1136], posts: [[282, 1100], [378, 1100]], pier: { from: [330, 1136], to: [330, 1290], w: 40 } },
   plotSites: [
-    plot("stone-bridge", "river", 1010, 910, 140, 60, 55, [1095, 900], { bridge: "stone-bridge" }),
+    /* 銅像の橋（スコピエ 10-15 の回）。絵は横:縦が約3:1なので、川の幅に合わせて縮める（目録の `k`） */
+    plot("statue-bridge", "river", 1010, 910, 150, 60, 55, [1095, 900], { bridge: "statue-bridge" }),
     plot("hill-fortress", "rock-hilltop", 690, 660, 220, 130, 160, [690, 700]),
     plot("white-stairs", "slope", 1240, 560, 160, 116, 110, [1240, 596]),
     plot("mineral-baths", "spring", 1690, 555, 190, 105, 150, [1700, 590]),
@@ -616,8 +617,7 @@ export const BALKANS: IslandDef = {
   reservedSites: [
     /* 川岸に舫った船の食堂。河口の手前の西岸 */
     site("R01", "riverbank", 745, 1322, 96, 70, 150, [745, 1356], "lot-r01", { plot: "river-galleon" }),
-    /* 空き。スコピエの銅像の橋は、建設クエストの「石の橋」（`PLOTS` の stone-bridge）と同じ名所なので、
-       石の橋の所（`plotSites` の stone-bridge・川の上）1つに寄せた（統合 2026-12-09） */
+    /* 空き。スコピエの銅像の橋は、川の上の置き場（`plotSites` の statue-bridge）1つに寄せた（統合 2026-12-09） */
     site("R02", "river", 1000, 720, 110, 50, 60, [940, 700], "lot-r02"),
     /* 空き（灯台の形の名所の置き場） */
     /* ペット屋（決定の記録 0061） */

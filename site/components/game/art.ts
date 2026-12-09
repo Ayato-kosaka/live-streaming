@@ -172,7 +172,8 @@ const WINTER: readonly [string, number, number, number, Borrow][] = [
     (k): [string, number, number, number, Borrow] => [k, K_LANDMARK, 54, 110, { game: "plot-scaffold" }],
   ) as [string, number, number, number, Borrow][]),
   /* 木と広場の大きなツリー */
-  ["xmas-tree-plaza", K_TREE, 200, 92, { sprite: "tree-snow-tall" }],
+  /* 広場のツリーは、主人公（背 60）の3倍ほどに抑える。200 だと寄りの出だしの画角がツリーで埋まり、広場が見えない（D1） */
+  ["xmas-tree-plaza", K_TREE, 170, 92, { sprite: "tree-snow-tall" }],
   ["tree-fir-snow", K_TREE, 110, 70, { sprite: "tree-snow" }],
   ["tree-fir-lights", K_TREE, 110, 70, { sprite: "tree-pine" }],
   ["tree-birch-snow", K_TREE, 120, 56, { sprite: "tree-thin" }],
@@ -191,18 +192,20 @@ const WINTER: readonly [string, number, number, number, Borrow][] = [
   /* 戸口の左右の花の箱（近景の作り込み）。絵は花の箱を借り、少し小さく置く */
   ["planter-door", K_PROP, 15, 32, { game: "flower-box" }],
   ["string-lights-warm", K_PROP, 60, 90, { game: "string-lights" }],
-  ["pot-fir", K_PROP, 26, 18, { sprite: "pot-plant" }],
-  ["cheshma", K_PROP, 52, 44, { sprite: "statue-block" }],
-  ["hotwine-barrel", K_PROP, 44, 52, { sprite: "barrel" }],
+  /* 鉢の樅も広場の出だしの画角に入る。借りた鉢は中身の無い石の六角に見えたので、描いた花箱で代える（D1） */
+  ["pot-fir", K_PROP, 24, 30, { game: "flower-box" }],
+  /* 広場（寄りの出だしの画角）の4つは、描くまで同じ絵柄の描いた絵で代える。借りたスプライトは絵柄が違い、最初の1枚で浮く（D1） */
+  ["cheshma", K_PROP, 52, 44, { game: "courtyard-well" }],
+  ["hotwine-barrel", K_PROP, 30, 40, { game: "flower-box" }],
   ["firewood-stack", K_PROP, 26, 40, { sprite: "firewood" }],
   ["kilim-rail", K_PROP, 34, 60, { sprite: "fence" }],
   ["pepper-rack", K_PROP, 48, 40, { sprite: "stall-stool" }],
-  ["snowman", K_PROP, 44, 32, { sprite: "snowman" }],
+  ["snowman", K_PROP, 30, 40, { game: "flower-box" }],
   ["boat-snow", K_PROP, 20, 70, { sprite: "canoe" }],
   ["xmas-chalet-small", K_PROP, 70, 64, { sprite: "stall-green" }],
   ["garden-fountain", K_PROP, 40, 70, { sprite: "fountain" }],
   ["spring-tap", K_PROP, 40, 70, { sprite: "fountain-square" }],
-  ["chestnut-cart", K_PROP, 40, 50, { sprite: "cart" }],
+  ["chestnut-cart", K_PROP, 34, 50, { game: "bench" }],
   ["sled", K_PROP, 14, 36, { sprite: "sled" }],
   ["beehive-snow", K_PROP, 30, 24, { sprite: "barrel" }],
   ["pottery-stack", K_PROP, 26, 30, { sprite: "pot-plant-small" }],
@@ -249,7 +252,7 @@ export function townArt(h: HouseDef): Art {
 
 /**
  * 初日から在る橋の絵の鍵（`BridgeDef.id` → 目録）。絵が届くまでは描き手が板を並べて描く。
- * 石の橋は予定地なので、ここではなく予定地の絵（`stone-bridge:built` / `:plan`）
+ * 銅像の橋は予定地なので、ここではなく予定地の絵（`statue-bridge:built` / `:plan`）
  */
 export const BRIDGE_ART: Record<string, string> = {
   "town-bridge": "bridge-town-wood",

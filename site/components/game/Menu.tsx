@@ -260,7 +260,7 @@ export default function Menu({
       <div id="gm-panel" className="gm-panel" role="group" aria-label={UI.menu}>
         <header className="gm-head">
           <span className="gm-me">
-            {/* 絵は口から届く。届かなかったら壊れた絵の印を出さず、丸だけ残す */}
+            {/* 絵は口から届く。届かなかったら、あやとの姿に替える */}
             <img
               src={face}
               alt=""
@@ -268,7 +268,10 @@ export default function Menu({
               height={48}
               draggable={false}
               onError={(e) => {
-                e.currentTarget.style.visibility = "hidden";
+                /* 描いた姿が届かなければ、あやとの姿に替える（空の丸だけを残さない）。それも届かなければ隠す */
+                const img = e.currentTarget;
+                if (!img.src.endsWith(AYATO_SRC)) img.src = AYATO_SRC;
+                else img.style.visibility = "hidden";
               }}
             />
           </span>
@@ -282,6 +285,13 @@ export default function Menu({
             </div>
           )}
           <MenuHelp />
+          <button type="button" className="gm-close" aria-label={UI.close} onClick={() => close(true)}>
+            <span>
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden>
+                <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
+              </svg>
+            </span>
+          </button>
         </header>
         <ul className="gm-tiles">
           {TILES.map((t, i) => (
@@ -307,9 +317,6 @@ export default function Menu({
           ))}
         </ul>
         {extra && <div className="gm-today">{extra}</div>}
-        <button type="button" className="gm-close" onClick={() => close(true)}>
-          {UI.close}
-        </button>
       </div>
     </>,
     slot,

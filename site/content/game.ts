@@ -83,9 +83,9 @@ export const MATERIALS: readonly Material[] = [
   { id: "garlic", name: "にんにく", holds: "にんにく", cards: 1, share: 1 / 5 },
   { id: "chicken", name: "鶏肉", holds: "鶏もも・手羽先", cards: 4 },
   { id: "olive", name: "オリーブ", holds: "オリーブの実・オリーブオイル", cards: 3 },
-  { id: "milk", name: "ミルク", holds: "牛乳・チーズ・バター・ヨーグルト・たまご", cards: 3 },
+  { id: "milk", name: "ミルクとチーズ", holds: "牛乳・チーズ・バター・ヨーグルト・たまご", cards: 3 },
   { id: "tomato", name: "トマト", holds: "トマト・トマト缶・トマトペースト", cards: 3 },
-  { id: "honey", name: "はちみつ", holds: "はちみつ・砂糖・チョコ・レーズン・くるみ", cards: 2 },
+  { id: "honey", name: "あまいもの", holds: "はちみつ・砂糖・チョコ・レーズン・くるみ", cards: 2 },
   { id: "rice", name: "お米", holds: "お米", cards: 2 },
 ];
 
@@ -567,7 +567,11 @@ export type Plot = {
   /** どの国で見たか（`countries.ts` の slug） */
   country: string;
   /** 見た配信（videoId）と日付。**実際に見た根拠が無いものは置かない** */
-  seen: { videoId: string; date: string };
+  /**
+   * 見た配信と日付。`t` はその建物が映った時刻（秒。stream_catalog 表3）。建ったあとの「この日の配信を見る」は
+   * その時刻から開く（3時間の配信の頭から探させない）
+   */
+  seen: { videoId: string; date: string; t?: number };
   /**
    * 建ったあとに読める道（島の中の道。`site/app` に面が在ること）。**その建物を書いた記事、
    * 無ければその街・国の案内**（G-35）。みんなで建てるほど、旅の記事への入口が増える（0051 決定8）。
@@ -633,6 +637,9 @@ export const PLOTS_DRAWN: readonly string[] = [
   "column-theatre",
   "light-bookstore",
   "ferris-wheel",
+  "statue-bridge",
+  "xmas-market-big",
+  "xmas-market-theatre",
 ];
 
 /** `IslandState.base` の予定地ごとの控えに書く、置いた時刻（epoch ms）の鍵。条件の鍵（`d:`・`e:`）とは重ならない */
@@ -666,6 +673,17 @@ export function nextPlot(
   }
   if (now < last + gap) return null;
   return plotOrder().find((p) => s.base?.[p.id] === undefined) ?? null;
+}
+
+/**
+ * 島に置かれた予定地か（`IslandState.base` に載った・建った）。島の上の工事中の姿と、建設クエストの一覧は、
+ * 置かれたものだけを出す（一斉に並べない。4-4）。島の答えがまだ無い間（表紙の最初の1枚も）は置かない。
+ * 置かれた時を持たない見本の画面（`base` が無い）は、絵のある予定地（`PLOTS_DRAWN`）を全部置く（口も絵の無いものは置かない）
+ */
+export function isPlaced(s: Pick<IslandState, "base" | "open"> | null | undefined, id: string): boolean {
+  if (!s) return false;
+  if (s.open[id]) return true;
+  return s.base ? !!s.base[id] : PLOTS_DRAWN.includes(id);
 }
 
 /**
@@ -731,7 +749,7 @@ export const PLOTS: readonly Plot[] = [
     id: "white-stairs",
     name: "白い大階段",
     country: "albania",
-    seen: { videoId: "hK0SwIeAxg0", date: "2026-10-03" },
+    seen: { videoId: "hK0SwIeAxg0", date: "2026-10-03", t: 10920 },
     article: "/travel/albania/tirana/walk",
     memory: "ティラナのピラミッドをてっぺんまで登って、夕日を見た日",
     needs: questNeeds(["hottarakashi-bread", "raisin-walnut-bread"], ["s", "m"]),
@@ -740,7 +758,7 @@ export const PLOTS: readonly Plot[] = [
     id: "river-galleon",
     name: "川に浮かぶ木の帆船",
     country: "north-macedonia",
-    seen: { videoId: "NY9pzYrA-5o", date: "2026-10-12" },
+    seen: { videoId: "NY9pzYrA-5o", date: "2026-10-12", t: 2910 },
     article: "/travel/north-macedonia/skopje",
     memory: "スコピエの川に泊まった木の帆船を見て、「あやと島カードにしとこう」と言った日",
     needs: questNeeds(["raisin-walnut-bread", "chicken-cream-stew"], ["s", "m"]),
@@ -749,7 +767,7 @@ export const PLOTS: readonly Plot[] = [
     id: "queue-diner",
     name: "行列の食堂",
     country: "north-macedonia",
-    seen: { videoId: "UQdkUSro9Ck", date: "2026-10-14" },
+    seen: { videoId: "UQdkUSro9Ck", date: "2026-10-14", t: 3360 },
     article: "/travel/north-macedonia/skopje/kosmos",
     memory: "スコピエの旧市街で、行列の食堂に並んだ日",
     needs: questNeeds(["cheese-olive-focaccia", "tavce-gravce"], ["m", "l"]),
@@ -758,16 +776,18 @@ export const PLOTS: readonly Plot[] = [
     id: "statue-bridge",
     name: "銅像の橋",
     country: "north-macedonia",
-    seen: { videoId: "CKJvprUMOgA", date: "2026-10-15" },
+    seen: { videoId: "CKJvprUMOgA", date: "2026-10-15", t: 1680 },
     article: "/travel/north-macedonia/skopje/square",
     memory: "スコピエの川で、欄干に銅像がずらりと並ぶ橋を渡った日",
-    needs: questNeeds(["hottarakashi-bread", "chicken-cream-stew"], ["s", "l"]),
+    /* 見た日の順で2軒目に置かれるので、はじめの数軒（`QUEST.earlyPlots`）の条件（早い料理だけ）を持つ。
+       絵が届いて置く順に入ったため、同じスコピエの丘の砦と条件を入れ替えた */
+    needs: questNeeds(["raisin-walnut-bread", "cheese-olive-focaccia"], ["m", "l"]),
   },
   {
     id: "city-arch",
     name: "凱旋門",
     country: "north-macedonia",
-    seen: { videoId: "hk39U7ZEKCQ", date: "2026-10-17" },
+    seen: { videoId: "hk39U7ZEKCQ", date: "2026-10-17", t: 4860 },
     article: "/travel/north-macedonia/skopje/square",
     memory: "スコピエの広場で、白い石の大きな門を見上げた日",
     needs: questNeeds(["raisin-walnut-bread", "chicken-cream-stew"], ["s", "m"]),
@@ -776,16 +796,16 @@ export const PLOTS: readonly Plot[] = [
     id: "hill-fortress",
     name: "丘の砦",
     country: "north-macedonia",
-    seen: { videoId: "TDArug_te90", date: "2026-10-18" },
+    seen: { videoId: "TDArug_te90", date: "2026-10-18", t: 2190 },
     article: "/travel/north-macedonia/skopje/kale",
     memory: "スコピエの城塞の城壁を、ぐるっと一周歩いた日",
-    needs: questNeeds(["raisin-walnut-bread", "cheese-olive-focaccia"], ["m", "l"]),
+    needs: questNeeds(["hottarakashi-bread", "chicken-cream-stew"], ["s", "l"]),
   },
   {
     id: "canyon-boathouse",
     name: "渓谷の船着き場",
     country: "north-macedonia",
-    seen: { videoId: "eHBAnQF56-E", date: "2026-10-24" },
+    seen: { videoId: "eHBAnQF56-E", date: "2026-10-24", t: 9210 },
     article: "/travel/north-macedonia/skopje/matka",
     memory: "マトカ渓谷の、岩山と紅葉にかこまれた緑の水を見た日",
     needs: questNeeds(["hottarakashi-bread", "chicken-cream-stew"], ["s", "l"]),
@@ -794,7 +814,7 @@ export const PLOTS: readonly Plot[] = [
     id: "terrace-cafe",
     name: "並木のテラスカフェ",
     country: "north-macedonia",
-    seen: { videoId: "_XzkJJIvpOE", date: "2026-10-27" },
+    seen: { videoId: "_XzkJJIvpOE", date: "2026-10-27", t: 2490 },
     article: "/travel/north-macedonia/skopje/debar-maalo",
     memory: "スコピエの紅葉の並木道で、テラスのカフェとクッキー屋に寄った日",
     needs: questNeeds(["raisin-walnut-bread", "ajillo"], ["s", "m"]),
@@ -803,7 +823,7 @@ export const PLOTS: readonly Plot[] = [
     id: "honey-fair",
     name: "はちみつ祭りの屋台",
     country: "north-macedonia",
-    seen: { videoId: "O2rMcC78ADg", date: "2026-11-06" },
+    seen: { videoId: "O2rMcC78ADg", date: "2026-11-06", t: 4200 },
     article: "/travel/north-macedonia/skopje",
     memory: "スコピエの広場で、はちみつだけの屋台がずらりと並ぶお祭りを歩いた日",
     needs: questNeeds(["cheese-olive-focaccia", "tavce-gravce"], ["m", "l"]),
@@ -812,7 +832,7 @@ export const PLOTS: readonly Plot[] = [
     id: "spice-market",
     name: "スパイスとオリーブの大市場",
     country: "north-macedonia",
-    seen: { videoId: "XcZ21zrUY3g", date: "2026-11-07" },
+    seen: { videoId: "XcZ21zrUY3g", date: "2026-11-07", t: 2610 },
     article: "/travel/north-macedonia/skopje",
     memory: "スコピエの大きな市場で、オリーブとスパイスの山を見て回った日",
     needs: questNeeds(["hottarakashi-bread", "tavce-gravce"], ["s", "l"]),
@@ -821,7 +841,7 @@ export const PLOTS: readonly Plot[] = [
     id: "mountain-cookie-stand",
     name: "山の中腹のクッキー屋台",
     country: "north-macedonia",
-    seen: { videoId: "qAXRe3qQyvo", date: "2026-11-08" },
+    seen: { videoId: "qAXRe3qQyvo", date: "2026-11-08", t: 4200 },
     article: "/travel/north-macedonia/skopje/vodno",
     memory: "ヴォドノ山の中腹の屋台で、行列に並んでクッキーを買った日",
     needs: questNeeds(["raisin-walnut-bread", "chicken-cream-stew"], ["s", "m"]),
@@ -830,7 +850,7 @@ export const PLOTS: readonly Plot[] = [
     id: "yogurt-shop",
     name: "ヨーグルトの店",
     country: "bulgaria",
-    seen: { videoId: "jnKVIXn4qQs", date: "2026-11-13" },
+    seen: { videoId: "jnKVIXn4qQs", date: "2026-11-13", t: 5280 },
     article: "/travel/bulgaria/sofia/yogurt",
     memory: "ソフィアのヨーグルトの店で、飲むヨーグルトを飲みくらべた日",
     needs: questNeeds(["cheese-olive-focaccia", "biryani"], ["m", "l"]),
@@ -839,7 +859,7 @@ export const PLOTS: readonly Plot[] = [
     id: "xmas-market-theatre",
     name: "劇場前のクリスマスマーケット",
     country: "bulgaria",
-    seen: { videoId: "zDHHuafmP1A", date: "2026-11-14" },
+    seen: { videoId: "zDHHuafmP1A", date: "2026-11-14", t: 9390 },
     article: "/travel/bulgaria/sofia/xmas",
     memory: "ソフィアの劇場の前のクリスマスマーケットを、はじめて歩いた日",
     needs: questNeeds(["hottarakashi-bread", "biryani"], ["s", "l"]),
@@ -848,7 +868,7 @@ export const PLOTS: readonly Plot[] = [
     id: "mineral-baths",
     name: "黄色い湯の館",
     country: "bulgaria",
-    seen: { videoId: "2EKBYEnv850", date: "2026-11-16" },
+    seen: { videoId: "2EKBYEnv850", date: "2026-11-16", t: 870 },
     article: "/travel/bulgaria/sofia/hotspring",
     memory: "ソフィアの街の下にわく温泉を、蛇口から飲んでみた日",
     needs: questNeeds(["raisin-walnut-bread", "biryani"], ["s", "m"]),
@@ -857,7 +877,7 @@ export const PLOTS: readonly Plot[] = [
     id: "column-theatre",
     name: "柱の劇場",
     country: "bulgaria",
-    seen: { videoId: "aGOz5otlEs8", date: "2026-11-17" },
+    seen: { videoId: "aGOz5otlEs8", date: "2026-11-17", t: 840 },
     article: "/travel/bulgaria/sofia",
     memory: "国立劇場の前のクリスマスマーケットを、晴れた昼に歩いた日",
     needs: questNeeds(["cheese-olive-focaccia", "biryani"], ["m", "l"]),
@@ -866,7 +886,7 @@ export const PLOTS: readonly Plot[] = [
     id: "xmas-market-big",
     name: "大きなクリスマスマーケット",
     country: "bulgaria",
-    seen: { videoId: "tr_YBmyLGUc", date: "2026-11-20" },
+    seen: { videoId: "tr_YBmyLGUc", date: "2026-11-20", t: 5070 },
     article: "/travel/bulgaria/sofia/xmas-hotwine",
     memory: "ソフィアの大きなクリスマスマーケットに、入口から迷いこんだ日",
     needs: questNeeds(["hottarakashi-bread", "biryani"], ["s", "l"]),
@@ -875,7 +895,7 @@ export const PLOTS: readonly Plot[] = [
     id: "oldtown-terrace",
     name: "旧市街の冬のテラス食堂",
     country: "romania",
-    seen: { videoId: "43BT1vLo_ZA", date: "2026-11-23" },
+    seen: { videoId: "43BT1vLo_ZA", date: "2026-11-23", t: 1500 },
     article: "/travel/romania/bucharest",
     memory: "ブカレストの旧市街で、冬の囲いのテラス席の食堂に入った日",
     needs: questNeeds(["raisin-walnut-bread", "chicken-couscous"], ["s", "m"]),
@@ -884,7 +904,7 @@ export const PLOTS: readonly Plot[] = [
     id: "drip-coffee",
     name: "ドリップコーヒーの店",
     country: "romania",
-    seen: { videoId: "vXYYLJy1Uyc", date: "2026-11-24" },
+    seen: { videoId: "vXYYLJy1Uyc", date: "2026-11-24", t: 3780 },
     article: "/travel/romania/bucharest",
     memory: "風邪の日に、ブカレストの小さな店のドリップコーヒーであったまった日",
     needs: questNeeds(["cheese-olive-focaccia", "chicken-couscous"], ["m", "l"]),
@@ -893,7 +913,7 @@ export const PLOTS: readonly Plot[] = [
     id: "light-bookstore",
     name: "光の本屋",
     country: "romania",
-    seen: { videoId: "YLda-SgcF6k", date: "2026-11-25" },
+    seen: { videoId: "YLda-SgcF6k", date: "2026-11-25", t: 2100 },
     article: "/travel/romania/bucharest",
     memory: "ブカレストの光あふれる本屋で、1時間ほど過ごした日",
     needs: questNeeds(["hottarakashi-bread", "chicken-couscous"], ["s", "l"]),
@@ -902,7 +922,7 @@ export const PLOTS: readonly Plot[] = [
     id: "ferris-wheel",
     name: "観覧車",
     country: "romania",
-    seen: { videoId: "AaHIlPiYMdI", date: "2026-11-29" },
+    seen: { videoId: "AaHIlPiYMdI", date: "2026-11-29", t: 8610 },
     article: "/travel/romania/bucharest/nightlife",
     memory: "国民の館の前のクリスマスマーケットで、観覧車に乗った夜",
     needs: questNeeds(["raisin-walnut-bread", "chicken-sukiyaki"], ["s", "m"]),
@@ -911,7 +931,7 @@ export const PLOTS: readonly Plot[] = [
     id: "space-capsule",
     name: "宇宙船のカプセルの博物館",
     country: "romania",
-    seen: { videoId: "MozFyJWAoBs", date: "2026-12-01" },
+    seen: { videoId: "MozFyJWAoBs", date: "2026-12-01", t: 570 },
     article: "/travel/romania/bucharest",
     memory: "ブカレストの博物館で、宇宙船のカプセルを見た日",
     needs: questNeeds(["cheese-olive-focaccia", "chicken-sukiyaki"], ["m", "l"]),
@@ -920,7 +940,7 @@ export const PLOTS: readonly Plot[] = [
     id: "sarmale-diner",
     name: "2000人のお祝いの食堂",
     country: "romania",
-    seen: { videoId: "NecEObN9ZA0", date: "2026-12-04" },
+    seen: { videoId: "NecEObN9ZA0", date: "2026-12-04", t: 3390 },
     article: "/travel/romania/bucharest",
     memory: "ブカレストの新しい食堂で、サルマーレとママリガを食べた日",
     needs: questNeeds(["hottarakashi-bread", "chicken-curry"], ["s", "l"]),
@@ -929,7 +949,7 @@ export const PLOTS: readonly Plot[] = [
     id: "cobble-street",
     name: "石畳の飲み屋通り",
     country: "serbia",
-    seen: { videoId: "L0B8yAUmF04", date: "2026-12-07" },
+    seen: { videoId: "L0B8yAUmF04", date: "2026-12-07", t: 1980 },
     article: "/travel/serbia/belgrade",
     memory: "ベオグラードの石畳の坂道で、食堂とカフェの並ぶ通りを歩いた日",
     needs: questNeeds(["raisin-walnut-bread"], ["s", "m"]),

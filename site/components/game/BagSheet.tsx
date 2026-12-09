@@ -3,24 +3,31 @@
 /**
  * **持ち物と料理図鑑。** どちらも見出しの右に「？」（`HELP.bag`・`HELP.book`）。
  *
- * 持ち物は数を見るだけの紙（押せるものを置かない）。材料は9種とも並べ、持っていないものは薄く。
- * 料理図鑑は「まだ見つけていない／まだ作っていない／作った」と、作った数の★（熟練度。`masteryStars`）。
- * 料理ごとに、配信で作った回のレシピの面（`/kitchen/<slug>`）へ出られる。
+ * 持ち物は数を見る紙。材料は9種とも並べ、持っていないものは薄く。材料のマスを押すと、その材料が何をまかなうか
+ * （`Material.holds`）を1行で出す（「あまいもの」でチョコ・くるみも、と分かるように）。
+ * 料理図鑑は「まだ見つけていない／まだ作っていない」の灰の札と、作った料理の金の★（熟練度。`masteryStars`）。
+ * 作った料理のカードを押すと、大きい絵と、作った日・国・配信で本当にあった一言（`Recipe.line`）が開き、
+ * 配信で作った回のレシピの面（`/kitchen/<slug>`）へ出られる。まだの料理には一言もリンクも出さない
+ * （建設クエストの「建つ前は出さない」と同じ考え）。
  * 料理図鑑はログインしていない人にも開く（中は全部「まだ見つけていない」。決定の記録 0051 決定3）。
  */
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { countryNameBySlug } from "@/content/countries";
 import { GAME_RECIPES, MATERIALS, dishKey, masteryStars, materialKey } from "@/content/game";
-import type { Me } from "@/content/game";
+import type { MaterialId, Me } from "@/content/game";
+import { recipeBySlug } from "@/content/recipes";
 import { Panel } from "./Help";
 import { Coin, Jewel, Pic, Stars, type Play } from "./ui";
-import { HELP, NAMES, dishImg, dishName, itemOf } from "./words";
+import { HELP, NAMES, dateWord, dishImg, dishName, itemOf } from "./words";
 
 /** 料理図鑑が受け取るもの。ログインしていない人は `me` が null（全部「まだ見つけていない」で並ぶ） */
 type Book = { me: Me | null; close: () => void; leave: (href: string) => void; seen?: Play["seen"] };
 
 export function BagSheet({ p }: { p: Play }) {
   const dishes = Object.entries(p.me.bag).filter(([k, n]) => k.startsWith("d:") && n > 0);
+  const [pick, setPick] = useState<MaterialId | null>(null);
+  const picked = pick ? MATERIALS.find((m) => m.id === pick) : null;
   return (
     <Panel title={NAMES.bag} help={HELP.bag} onClose={p.close}>
       <p className="g-purse">
@@ -33,15 +40,23 @@ export function BagSheet({ p }: { p: Play }) {
           const k = materialKey(m.id);
           const n = p.me.bag[k] ?? 0;
           const it = itemOf(k);
+          const cls = ["g-cell", "is-press", n ? "" : "is-none", pick === m.id ? "is-on" : ""].filter(Boolean).join(" ");
           return (
-            <li key={m.id} className={n ? "g-cell" : "g-cell is-none"}>
-              <Pic src={it.img} size={40} dim={!n} />
-              <span className="g-cell-name">{it.name}</span>
-              <b className="g-count">×{n}</b>
+            <li key={m.id}>
+              <button className={cls} aria-pressed={pick === m.id} onClick={() => setPick((v) => (v === m.id ? null : m.id))}>
+                <Pic src={it.img} size={40} dim={!n} />
+                <span className="g-cell-name">{it.name}</span>
+                <b className="g-count">×{n}</b>
+              </button>
             </li>
           );
         })}
       </ul>
+      {picked && (
+        <p className="g-holds" role="status">
+          <b>{picked.name}</b>は、{picked.holds}のこと
+        </p>
+      )}
       <h3 className="g-h3">料理</h3>
       {!dishes.length && <p className="g-note">かまどで作った料理が、ここに入ります</p>}
       <ul className="g-grid">
@@ -60,38 +75,83 @@ export function BagSheet({ p }: { p: Play }) {
   );
 }
 
+/** 作った日と国（「2026年10月30日・北マケドニア」） */
+function madeWhere(slug: string): string {
+  const r = recipeBySlug(slug);
+  if (!r) return "";
+  const c = countryNameBySlug(r.country)?.name;
+  return [dateWord(r.date), c].filter(Boolean).join("・");
+}
+
+/** 再生の印（配信で作った回へ） */
+function PlayMark() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden>
+      <circle cx="12" cy="12" r="11" fill="currentColor" />
+      <path d="M10 8.2v7.6L16.2 12z" fill="#fff" />
+    </svg>
+  );
+}
+
 export function BookSheet({ p }: { p: Book }) {
   const { seen } = p;
   useEffect(() => seen?.("book"), [seen]);
   const me = p.me;
   const made = me ? GAME_RECIPES.filter((r) => (me.cooked[r.slug] ?? 0) > 0).length : 0;
+  const [open, setOpen] = useState<string | null>(null);
+  const openR = open ? recipeBySlug(open) : null;
+  const href = open ? `/kitchen/${open}` : "";
   return (
     <Panel title={NAMES.book} help={HELP.book} onClose={p.close} wide>
       <p className="g-sub g-book-count">
         作った料理 {made} / {GAME_RECIPES.length}
       </p>
+      {open && openR && me && (
+        <div className="g-book-open" role="region" aria-label={dishName(open)}>
+          <Pic src={dishImg(open)} size={150} />
+          <div className="g-book-open-main">
+            <b className="g-book-open-name">{dishName(open)}</b>
+            {openR.local && <span className="g-local">{openR.local}</span>}
+            <Stars n={masteryStars(me.cooked[open] ?? 0)} />
+            <time className="g-book-when" dateTime={openR.date}>
+              {madeWhere(open)}
+            </time>
+            {openR.line && <p className="g-book-line">{openR.line}</p>}
+            <a
+              className="g-play"
+              href={href}
+              onClick={(e) => {
+                e.preventDefault();
+                p.leave(href);
+              }}
+            >
+              <PlayMark />
+              配信で作った回
+            </a>
+          </div>
+        </div>
+      )}
       <ul className="g-book gp-book">
         {GAME_RECIPES.map((r) => {
           const cooked = me?.cooked[r.slug] ?? 0;
           const have = !!me && (me.seen.includes(r.slug) || me.recipes.includes(r.slug) || (me.bag[dishKey(r.slug)] ?? 0) > 0);
-          const state = cooked > 0 ? "作った" : have ? "まだ作っていない" : "まだ見つけていない";
-          const href = `/kitchen/${r.slug}`;
-          return (
-            <li key={r.slug} className={cooked > 0 ? "g-page is-made" : have ? "g-page is-have" : "g-page is-yet"}>
-              <Pic src={dishImg(r.slug)} size={56} dim={!have && !cooked} />
+          const cls = cooked > 0 ? "g-page is-made" : have ? "g-page is-have" : "g-page is-yet";
+          const body = (
+            <>
+              <Pic src={dishImg(r.slug)} size={80} dim={!have && !cooked} />
               <b className="g-name">{dishName(r.slug)}</b>
-              <span className="g-state">{state}</span>
-              {cooked > 0 && <Stars n={masteryStars(cooked)} />}
-              <a
-                className="g-link"
-                href={href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  p.leave(href);
-                }}
-              >
-                配信で作った回
-              </a>
+              {cooked > 0 ? <Stars n={masteryStars(cooked)} /> : <span className="g-state">{have ? "まだ作っていない" : "まだ見つけていない"}</span>}
+            </>
+          );
+          return (
+            <li key={r.slug} className={open === r.slug ? `${cls} is-on` : cls}>
+              {cooked > 0 ? (
+                <button className="g-page-press" aria-expanded={open === r.slug} onClick={() => setOpen((v) => (v === r.slug ? null : r.slug))}>
+                  {body}
+                </button>
+              ) : (
+                body
+              )}
             </li>
           );
         })}
