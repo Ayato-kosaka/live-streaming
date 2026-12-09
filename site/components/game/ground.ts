@@ -632,6 +632,32 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
   ctx.save();
   shorePath(ctx, geo, SAND * 0.3);
   ctx.clip();
+  /*
+   * 道と石の広場の外の雪の縁（近景の作り込み）。道より先に塗るので、ほかの道が交わる所では道の面が上に乗り、
+   * 雪の帯が道を横切らない
+   */
+  for (const p of def.paths) {
+    if (p.surface === "boardwalk") continue;
+    soft(ctx, 2.5, lineBox(p.pts, p.w / 2 + 14), (c) => {
+      for (const side of [-1, 1]) {
+        c.globalAlpha = 0.5;
+        stroke(c, offsetLine(p.pts, side * (p.w / 2 + 3)), 3, C.snowShadow);
+        c.globalAlpha = 0.92;
+        stroke(c, offsetLine(p.pts, side * (p.w / 2 + 7)), 8, "#fbfcff");
+      }
+      c.globalAlpha = 1;
+    });
+  }
+  for (const a of def.areas) {
+    if (a.surface === "snow-lawn") continue;
+    soft(ctx, 3, ebox(a.x, a.y, a.rx + 24, a.ry + 22), (c) => {
+      c.beginPath();
+      c.ellipse(a.x, a.y, a.rx + 13, a.ry + 12, 0, 0, Math.PI * 2);
+      c.lineWidth = 9;
+      c.strokeStyle = "rgba(251, 252, 255, 0.92)";
+      c.stroke();
+    });
+  }
   for (const p of def.paths) {
     const s = p.surface ?? (p.kind === "stone" ? "cobble-grey" : "packed-snow");
     const [edge, mid] =
@@ -665,38 +691,8 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
       ctx.globalAlpha = 1;
     } else if (p.surface === "boardwalk") boards(ctx, p.pts, p.w);
   }
-  /* 道の縁（近景の作り込み）: 石畳は縁石と解けて濡れた帯、雪の道は踏み跡。外側には雪の縁を盛る */
-  for (const p of def.paths) {
-    const pb = lineBox(p.pts, p.w / 2 + 14);
-    if (CLIP && (pb.x > CLIP.x + CLIP.w || pb.x + pb.w < CLIP.x || pb.y > CLIP.y + CLIP.h || pb.y + pb.h < CLIP.y)) {
-      /* 範囲の外でも乱数の順はそろえる */
-      footprints(null, r2, p.pts, p.w);
-      continue;
-    }
-    const stone = p.surface === "cobble-ochre" || p.surface === "cobble-grey";
-    for (const side of [-1, 1]) {
-      if (stone) {
-        const wet = offsetLine(p.pts, side * (p.w / 2 - 5));
-        soft(ctx, 2, pb, (c) => {
-          c.globalAlpha = 0.22;
-          stroke(c, wet, 7, p.surface === "cobble-ochre" ? C.ochre.joint : C.grey.joint);
-          c.globalAlpha = 1;
-        });
-        curb(ctx, offsetLine(p.pts, side * (p.w / 2 - 1)), p.surface === "cobble-ochre" ? "#efe4c8" : "#e4e0d8", "#9a9284");
-      }
-      if (p.surface !== "boardwalk") {
-        const lip = offsetLine(p.pts, side * (p.w / 2 + 6));
-        soft(ctx, 2.5, pb, (c) => {
-          c.globalAlpha = 0.5;
-          stroke(c, offsetLine(p.pts, side * (p.w / 2 + 2)), 3, C.snowShadow);
-          c.globalAlpha = 0.92;
-          stroke(c, lip, 8, "#fbfcff");
-          c.globalAlpha = 1;
-        });
-      }
-    }
-    footprints(p.surface === "packed-snow" ? ctx : null, r2, p.pts, p.w);
-  }
+  /* 雪の道の踏み跡（近景の作り込み） */
+  for (const p of def.paths) footprints(p.surface === "packed-snow" ? ctx : null, r2, p.pts, p.w);
   ctx.restore();
 
   /* 桟橋（冒険の入口の先。海の上の板の道）。影 → 板 */
@@ -760,14 +756,6 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
       }
       c.restore();
     });
-    curbRing(ctx, a.x, a.y, a.rx, a.ry, ochre ? "#efe4c8" : "#e4e0d8", "#9a9284");
-    soft(ctx, 3, box, (c) => {
-      c.beginPath();
-      c.ellipse(a.x, a.y, a.rx + 9, a.ry + 8, 0, 0, Math.PI * 2);
-      c.lineWidth = 9;
-      c.strokeStyle = "rgba(251, 252, 255, 0.9)";
-      c.stroke();
-    });
     if (ochre && def.centerpiece) {
       /* ツリーのまわりの人の集まる輪（半径 90）。石の輪を2重に敷いて、空けておく所と分かるように */
       const cp = def.centerpiece;
@@ -783,6 +771,36 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
       ctx.restore();
     }
   }
+
+  /*
+   * 縁石と、解けて濡れた縁（近景の作り込み）。別の層に描き、どの道のまん中（芯）にも掛かる所を消してから重ねる。
+   * 道が交わる所・広場に道が入る所で、縁石が道を横切らない
+   */
+  layer(ctx, all, (c) => {
+    for (const p of def.paths) {
+      if (p.surface !== "cobble-ochre" && p.surface !== "cobble-grey") continue;
+      if (CLIP && !hits(lineBox(p.pts, p.w))) continue;
+      const ochre = p.surface === "cobble-ochre";
+      for (const side of [-1, 1]) {
+        c.globalAlpha = 0.2;
+        stroke(c, offsetLine(p.pts, side * (p.w / 2 - 5)), 7, ochre ? C.ochre.joint : C.grey.joint);
+        c.globalAlpha = 1;
+        curb(c, offsetLine(p.pts, side * (p.w / 2 - 1)), ochre ? "#efe4c8" : "#e4e0d8", "#9a9284");
+      }
+    }
+    for (const a of def.areas) {
+      if (a.surface === "snow-lawn") continue;
+      if (CLIP && !hits(ebox(a.x, a.y, a.rx + 8, a.ry + 8))) continue;
+      const ochre = a.surface === "cobble-ochre";
+      curbRing(c, a.x, a.y, a.rx, a.ry, ochre ? "#efe4c8" : "#e4e0d8", "#9a9284");
+    }
+    c.globalCompositeOperation = "destination-out";
+    for (const p of def.paths) {
+      if (p.surface === "boardwalk") continue;
+      stroke(c, p.pts, Math.max(8, p.w - 18), "#000000");
+    }
+    c.globalCompositeOperation = "source-over";
+  });
 
   /* 池（氷）と湯だまり */
   if (def.pond) {
@@ -1044,4 +1062,21 @@ function footprints(ctx: CanvasRenderingContext2D | null, r: () => number, pts: 
     }
     ctx.globalAlpha = 1;
   }
+}
+
+/** 範囲（`CLIP`）に掛かるか。範囲なしならいつも掛かる */
+const hits = (b: Box) => !CLIP || !(b.x > CLIP.x + CLIP.w || b.x + b.w < CLIP.x || b.y > CLIP.y + CLIP.h || b.y + b.h < CLIP.y);
+
+/** 描いている範囲と同じ大きさの別の層に描いてから重ねる（層の中で一部を消してから重ねたいとき） */
+function layer(ctx: CanvasRenderingContext2D, all: Box, draw: (c: CanvasRenderingContext2D) => void) {
+  const b = CLIP ?? all;
+  const cv = document.createElement("canvas");
+  cv.width = Math.ceil(b.w * RES);
+  cv.height = Math.ceil(b.h * RES);
+  const c = cv.getContext("2d")!;
+  c.scale(RES, RES);
+  c.translate(-b.x, -b.y);
+  draw(c);
+  ctx.drawImage(cv, b.x, b.y, b.w, b.h);
+  cv.width = cv.height = 0;
 }
