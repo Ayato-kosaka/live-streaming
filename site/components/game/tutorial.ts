@@ -24,7 +24,7 @@
  * 字は案内鳥のことば（日本語の手引き 6-5）。**仕組みは説明しない。次にすることだけ**（§6）。
  */
 
-import { ERRAND_TIERS, GAME_RECIPES, SKIP, jewelsToFinish, type Me } from "@/content/game";
+import { ERRAND_TIERS, GAME_RECIPES, jewelsToFinish, type Me } from "@/content/game";
 import { storeKey } from "./local";
 import { dishName } from "./words";
 
@@ -39,14 +39,21 @@ const STARTER = GAME_RECIPES.find((r) => r.starter)!.slug;
 /** 案内が指すおつかい（いちばん短いもの。小冒険） */
 export const FIRST_ERRAND = [...ERRAND_TIERS].sort((a, b) => a.minutes - b.minutes)[0];
 /**
+/**
  * きせかえ小屋の遊び場の鍵（決定 1-7）。描き手（`scene.ts`）が近づいた・着いた・全景で押したを
  * この鍵で返し、島の定義（`islands/*.ts` の `wardrobe`）が置き場を持つ
  */
 export const WARDROBE_AT = "wardrobe";
-/** 残り `left` を、いま持っているジュエルで終わらせられるか（`Skip.tsx` と同じ見方） */
-const canPay = (me: Me, left: number) => me.jewels.debt === 0 && me.jewels.n >= jewelsToFinish(left);
-/** はじめに配ったジュエルが、まだ残っているとみなせるか（多く持っている人は、案内で使い切らせない） */
-const starterLeft = (me: Me) => me.jewels.debt === 0 && me.jewels.n > 0 && me.jewels.n <= SKIP.starterJewels;
+/**
+ * 残り `left` を、**はじめのジュエルの残りだけで**終わらせられるか（口の `tutorialSkip` と同じ見方。投げ銭のジュエルを
+ * 案内で使いこませない。決定の記録 0054・4-6・5-5）
+ */
+const canPay = (me: Me, left: number) => {
+  const cost = jewelsToFinish(left);
+  return me.jewels.debt === 0 && me.jewels.starter >= cost && me.jewels.n >= cost;
+};
+/** はじめに配ったジュエルが、まだ残っているか（`Me.jewels.starter`。投げ銭のジュエルは案内で使い切らせない） */
+const starterLeft = (me: Me) => me.jewels.debt === 0 && me.jewels.starter > 0;
 const SEEN_KEY = "island-game:seen";
 
 type Seen = { book?: true; shop?: true; wore?: true; quest?: true };
