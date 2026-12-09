@@ -86,17 +86,12 @@ async function size(browser, W, H, tag) {
   await hush(a);
   await hush(b);
   const a0 = await a.evaluate(() => window.__gameScene.where());
-  await a.evaluate(({ x, y }) => window.__gameScene.tapAt(x, y), { x: W * 0.78, y: H * 0.5 });
-  await a.waitForTimeout(600);
-  const a1 = await a.evaluate(() => window.__gameScene.where());
-  if (Math.hypot(a1.x - a0.x, a1.y - a0.y) < 5) {
-    /* 押した先が歩けない所だったら、近くの遊び場へ */
-    await a.evaluate(({ x, y }) => {
-      const s = window.__gameScene.spots();
-      s.sort((p, q) => Math.hypot(p.x - x, p.y - y) - Math.hypot(q.x - x, q.y - y));
-      window.__gameScene.walkTo((s.find((p) => Math.hypot(p.x - x, p.y - y) > 120) ?? s[0]).id);
-    }, a0);
-  }
+  /* 押した先が歩けない所だと少ししか歩かない。150〜400 離れた遊び場へ歩かせる（2人の画面に入る長さ） */
+  await a.evaluate((at) => {
+    const s = window.__gameScene.spots().map((p) => ({ ...p, d: Math.hypot(p.x - at.x, p.y - at.y) })).filter((p) => p.d > 150 && p.d < 400);
+    s.sort((p, q) => p.d - q.d);
+    if (s[0]) window.__gameScene.walkTo(s[0].id);
+  }, a0);
   await b.waitForTimeout(1600);
   await hush(b);
   const mid = (await seen(b)).find((w) => w.icon === A_ICON);
