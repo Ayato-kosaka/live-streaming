@@ -267,9 +267,11 @@ export const DIFFICULTY_BANDS = {
   smallPlotP90: 21,
   /**
    * ペット屋（決定の記録 0061）: こまめの人（いまの島・常連の島）が、始めてから最初の1匹を買うまでの中央値（週。この幅）。
-   * **これより早く買えたら、コインが余っているしるし**（インフレの見張り。オーナー 12/09「ホイホイ買えるようになると危険信号」）
+   * **これより早く買えたら、コインが余っているしるし**（インフレの見張り。オーナー 12/09「ホイホイ買えるようになると危険信号」）。
+   * 上の端は 12週（運営の決定 6-20・決定の記録 0065。毎週の増えの帯〈遅れ7日・溜まり3品〉を守る買い方で中央値 約10週。
+   * 見張りの本体は下の端で、上の端を延ばしても失われない。オーナー 12/09「結構高めに値段つけちゃって良い。数万円とか」）
    */
-  petFirstWeeks: [4, 8],
+  petFirstWeeks: [4, 12],
   /** ペット屋: いちばん早い人でも、2匹目を買うのはこの週より後（同じ2つの島。投げ銭・30分おきの人を含む） */
   petSecondAfterWeeks: 8,
 };
@@ -681,6 +683,7 @@ function newPlayer(w, id, type, seed) {
       starterAfterTutorial: null, // 案内（最初に開いた回）が終わったときに残っていた、はじめのジュエル
       starterGoneDay: null, // はじめのジュエルを使い切った日（はじめた日から）
       starterExpired: 0, // 使わずに消えた、はじめのジュエル
+      starterDropped: 0, // 案内の最後の段で0にそろえた、はじめのジュエル（6-5）
       delivered: 0, // 建設クエストに届けた皿
       boughtForQuest: 0, // 建設クエストに届けるために市場で買った皿
     },
@@ -917,10 +920,6 @@ function nextRecipe(p) {
     .map((slug) => ({ slug, price: G.recipePrice(slug) }))[0];
 }
 
-/**
- * ペットを買う（決定の記録 0061）: レシピ屋に並んだレシピを買い終えていて、いちばん安い持っていないペットの値段に
- * 届いたら買う（はじめての人は買わない）。売れないので、コインは島から消える
- */
 /** 売店で素材を買う（6-2）。めやす×`STALL.priceRate`・1人1日 `STALL.perDay` 個まで・料理は売らない。買った数を返す */
 function stallBuy(w, p, key, want, budget, day) {
   if (!key.startsWith("m:")) return 0;
@@ -938,10 +937,18 @@ function stallBuy(w, p, key, want, budget, day) {
   return n;
 }
 
+/**
+ * ペットを買う（決定の記録 0061・運営の決定 6-19）: 手持ちが「いちばん安い持っていないペットの値段＋次のレシピの値段」に
+ * 届いたら買う（レシピを買い終えるまで待たない。次の1品ぶんは残す）。レシピより先に見る。はじめての人は買わない。
+ * 売れないので、コインは島から消える。
+ * 「欲しい子が見えたら、レシピと並行して貯める」（手持ちの増えの半分をペットに取っておく）形も回したが、最初の1匹は
+ * 中央値 4.9週で帯に入る一方、こまめの人の毎週の増え（2国）が遅れ 37日・溜まり6品になり帯を外れたので、入れていない（#1655）
+ */
 function buyPet(w, p, day) {
-  if (p.type === "beginner" || nextRecipe(p)) return;
+  if (p.type === "beginner") return;
   const pet = G.PETS.filter((x) => !p.pets.includes(x.id)).sort((a, b) => a.price - b.price)[0];
-  if (!pet || p.coins < pet.price) return;
+  const next = nextRecipe(p);
+  if (!pet || p.coins < pet.price + (next?.price ?? 0)) return;
   p.coins -= pet.price;
   w.ledger.pets = (w.ledger.pets ?? 0) + pet.price;
   p.pets.push(pet.id);
@@ -1225,8 +1232,26 @@ function firstVisit(w, p, t, day) {
   }
   tutorialTail(w, p, t, day);
   p.stats.starterAfterTutorial = starterOf(p);
+  tutorialEnd(p, t, day);
   p.stats.tutorialJewels = p.stats.jewelsUsed - before;
   return t;
+}
+
+/**
+ * **案内の最後の段**（運営の決定 6-5。口の `tutorial.end`）: はじめのジュエルが残っていれば、`G.tutorialSkip` の用事を
+ * 1つ終わらせ、なお残る分は0にそろえる（使わずに消した数は `starterDropped`。帯は画面の段で数えるので、
+ * 「案内のあとの残り」は、そろえる前の数で見る）
+ */
+function tutorialEnd(p, t, day) {
+  if (!(starterOf(p) > 0)) return;
+  tutorialPress(p, t);
+  const drop = starterOf(p);
+  if (drop > 0) {
+    p.lots = p.lots.filter((l) => !l.starter);
+    p.jewels -= drop;
+    p.stats.starterDropped += drop;
+  }
+  if (p.stats.starterGoneDay === null) p.stats.starterGoneDay = day - p.startDay;
 }
 
 /** 足りない素材を市場で買う（まだ作っていない料理と、きわめる1品のため） */
@@ -1339,9 +1364,9 @@ function deliver(w, p, t, day) {
 function boardOf(p, t) {
   const day = G.adDay(t * MS);
   if (!p.orders || p.orders.day !== day) {
-    const list = G.dailyOrders(p.seed, day, [...p.recipes], (slug) => p.bag[G.dishKey(slug)] ?? 0);
-    // 板が出た時点で手持ちだけで足りていた注文（運営の決定 6-1 の帯「手持ちで足りた注文の割合」）
-    const fromStock = list.map((x) => (p.bag[G.dishKey(x.slug)] ?? 0) >= x.n);
+    const list = G.dailyOrders(p.seed, day, [...p.recipes], (slug) => p.bag[G.dishKey(slug)] ?? 0, (id) => p.bag[G.materialKey(id)] ?? 0);
+    // 板が出た時点で手持ちだけで足りていた注文（運営の決定 6-1 の帯「手持ちで足りた注文の割合」。作物の札〈6-20〉も同じに数える）
+    const fromStock = list.map((x) => (p.bag[G.orderKey(x)] ?? 0) >= x.n);
     p.orders = { day, list, done: [], fromStock };
     if (t >= STEADY_FROM * DAY) p.steadyDay = day;
   }
@@ -1353,20 +1378,27 @@ function fillOrders(w, p, t) {
   const need = reserveOf(p);
   const cand = o.list
     .map((x, i) => ({ ...x, i }))
-    .filter((x) => !o.done.includes(x.i) && (p.bag[G.dishKey(x.slug)] ?? 0) - (need[G.dishKey(x.slug)] ?? 0) >= x.n)
+    .filter((x) => !o.done.includes(x.i) && (p.bag[G.orderKey(x)] ?? 0) - (need[G.orderKey(x)] ?? 0) >= x.n)
     .sort((a, b) => b.coins - a.coins || a.i - b.i);
   for (const x of cand) {
     if (o.done.length >= G.ORDERS.perDay) break;
-    const k = G.dishKey(x.slug);
+    const k = G.orderKey(x);
     p.bag[k] -= x.n;
     if (p.bag[k] === 0) delete p.bag[k];
     p.coins += x.coins;
     o.done.push(x.i);
     w.ledger.orders += x.coins;
-    w.boughtBack += x.n;
-    w.backBy[x.slug] = (w.backBy[x.slug] ?? 0) + x.n;
+    if (x.crop) {
+      /* 作物の注文（6-20）。納めた作物は島から消える（素材の帳簿の「使った」）。皿の数には入れない */
+      w.used[x.slug] = (w.used[x.slug] ?? 0) + x.n;
+      w.cropOrders = (w.cropOrders ?? 0) + 1;
+      w.cropOrderCoins = (w.cropOrderCoins ?? 0) + x.coins;
+    } else {
+      w.boughtBack += x.n;
+      w.backBy[x.slug] = (w.backBy[x.slug] ?? 0) + x.n;
+    }
     p.stats.orders = (p.stats.orders ?? 0) + x.coins;
-    p.stats.orderDishes = (p.stats.orderDishes ?? 0) + x.n;
+    if (!x.crop) p.stats.orderDishes = (p.stats.orderDishes ?? 0) + x.n;
     p.stats.ordersFilled = (p.stats.ordersFilled ?? 0) + 1;
     if (t >= STEADY_FROM * DAY) {
       w.steadyFilled += 1;
@@ -1386,8 +1418,9 @@ function orderWants(p, t) {
   const out = new Map();
   if (o.done.length >= G.ORDERS.perDay) return out;
   /* 納められるのは1日 `perDay` 枚（6-6）。足りない皿のいちばん少ない札（同じならお礼の多い札）だけをめざして作る */
+  /* 作物の札（6-20）は作って埋めない（畑に植える `plant` が見る）。ここは料理の札だけ */
   const cand = [...o.list.entries()]
-    .filter(([i]) => !o.done.includes(i))
+    .filter(([i, x]) => !o.done.includes(i) && !x.crop)
     .map(([i, x]) => ({ i, x, lack: x.n - (p.bag[G.dishKey(x.slug)] ?? 0) }))
     .sort((a, b) => a.lack - b.lack || b.x.coins - a.x.coins || a.i - b.i);
   const best = cand[0];
@@ -1483,11 +1516,12 @@ function checkin(w, p, t, day, gap) {
   /* 建設クエストの一覧を見る回か（やり込む人は毎回、ほかの人は `QUEST_LOOK` の割合）。見た回は、条件に合わせて動く */
   p.looked = !!p.T.builds || p.rand() < QUEST_LOOK;
   p.building = buildingOf(w);
+  /* ペットは、レシピより先に見る（次のレシピの1品ぶんを残して買えるなら買う。運営の決定 6-19） */
+  buyPet(w, p, day);
   buyRecipes(w, p, day);
   /* 受け取った皿で、そろった注文を先に納める。足りない注文は、作る料理と市場の買い物に回す（5-2） */
   fillOrders(w, p, t);
   p.wants = orderWants(p, t);
-  buyPet(w, p, day);
   shop(w, p, day);
   /* 受け取った料理・市場で買った料理は、ほかの料理の材料にする前に届ける（建設クエストの一覧を見た回だけ） */
   deliver(w, p, t, day);
@@ -1512,6 +1546,8 @@ function plant(w, p, t) {
   const open = G.FIELDS.filter((f) => G.isOpen(f, w.harvests)).map((f) => f.id);
   const need = {};
   for (const slug of p.recipes) for (const [m, n] of Object.entries(G.findRecipe(slug)?.uses ?? {})) if (G.findCrop(m)) need[m] = (need[m] ?? 0) + n;
+  /* 作物の注文（6-20）のために植える作物は変えない（料理を作る人の型。頼まれた作物を植えて納めるのは、畑の試算 `farm_sim.mjs` の
+     園芸だけの人の型。料理の人が作物の注文に合わせて植えると、毎週の増えの料理の材料が育たず、星3までの遅れが帯を外れる） */
   for (const id of open) {
     if (p.farm[id]) continue;
     const pick = Object.keys(need)
@@ -1633,10 +1669,10 @@ function audit(w, players, sc) {
     if ((p.stats.ordersFilled ?? 0) > (days + 1) * G.ORDERS.perDay) w.violations.push(`注文の上限を超えた: ${p.id}`);
   }
 
-  // ジュエル: 付いた − 使った − 消えた = 手元（束の合計とも合う）
+  // ジュエル: 付いた − 使った − 消えた − 案内の最後でそろえた = 手元（束の合計とも合う）
   for (const p of players) {
     const granted = (sc.noStarter || !p.started ? 0 : G.SKIP.starterJewels) + (p.stats.jewelsGranted ?? 0);
-    const left = granted - p.stats.jewelsUsed - p.stats.jewelsExpired;
+    const left = granted - p.stats.jewelsUsed - p.stats.jewelsExpired - (p.stats.starterDropped ?? 0);
     const inLots = p.lots.reduce((a, l) => a + l.n, 0);
     if (p.jewels !== left || inLots !== left) w.violations.push(`ジュエルがずれた: ${p.id} 手元 ${p.jewels} / 帳簿 ${left} / 束 ${inLots}`);
   }
@@ -1854,8 +1890,9 @@ function starterStats(res) {
   const out = {};
   for (const p of res.players) {
     if (!p.started || res.sc.noStarter) continue;
-    const o = (out[p.type] ??= { n: 0, afterTutorial: 0, goneDay: 0, notGone: 0, expired: 0 });
+    const o = (out[p.type] ??= { n: 0, afterTutorial: 0, goneDay: 0, notGone: 0, expired: 0, dropped: 0 });
     o.n += 1;
+    o.dropped += p.stats.starterDropped ?? 0;
     o.afterTutorial = Math.max(o.afterTutorial, p.stats.starterAfterTutorial ?? 0);
     if (p.stats.starterGoneDay === null) o.notGone += 1;
     else o.goneDay = Math.max(o.goneDay, p.stats.starterGoneDay);
@@ -2177,13 +2214,13 @@ export function judgeDifficulty(m, B = DIFFICULTY_BANDS) {
     {
       id: "starter-gone",
       what: "はじめのジュエル: 案内の動きが違う人（ジュエルですすめる人・パンを待つ人・中の冒険を選ぶ人）が、残さず使い切るか",
-      band: `全員が始めてから${B.starterGoneDays}日のうちに使い切る（消えるまで残る人は0）`,
+      band: `全員が始めてから${B.starterGoneDays}日のうちに、案内の「すすめる」の段で使い切る（最後の段で0にそろえる数も、消えるまで残る人も0。数えるのは画面の段。6-5）`,
       got: Object.entries(m.starter)
-        .map(([k, o]) => `${TYPES[k]?.label ?? k} ${o.n}人・残った${o.notGone}人・消えた${o.expired}・最も遅い${o.goneDay}日`)
+        .map(([k, o]) => `${TYPES[k]?.label ?? k} ${o.n}人・残った${o.notGone}人・消えた${o.expired}・案内の最後でそろえた${o.dropped ?? 0}・最も遅い${o.goneDay}日`)
         .join("／"),
       ok:
         Object.keys(m.starter).length >= 3 &&
-        Object.values(m.starter).every((o) => o.n > 0 && o.notGone === 0 && o.expired === 0 && o.goneDay <= B.starterGoneDays),
+        Object.values(m.starter).every((o) => o.n > 0 && o.notGone === 0 && o.expired === 0 && !o.dropped && o.goneDay <= B.starterGoneDays),
     },
     {
       id: "pets",

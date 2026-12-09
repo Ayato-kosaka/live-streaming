@@ -40,6 +40,7 @@ import {
   cookMinutes,
   cropMinutes,
   dailyOrders,
+  orderKey,
   DISH_CAP,
   deliverRoom,
   dishKey,
@@ -59,6 +60,7 @@ import {
   recipeUnlocked,
   shelfAdds,
   stallPrice,
+  tutorialSkip,
   type Act,
   type ActResult,
   type CookJob,
@@ -73,7 +75,14 @@ import {
   type Wear,
   type Why,
 } from "./rules.gen";
-import {jewelSummary, spend, type Grant, type LotUpdate} from "./ledger";
+import {
+  STARTER_GRANT,
+  jewelSummary,
+  spend,
+  usable,
+  type Grant,
+  type LotUpdate,
+} from "./ledger";
 
 /* ------------------------------------------------------------------ 形 */
 
@@ -282,7 +291,8 @@ export function parseAct(body: unknown): Act | null {
     const i = body.i;
     const slug = str("slug");
     if (typeof i !== "number" || !Number.isInteger(i) || i < 0 ||
-      i >= ORDERS.board || !SLUGS.has(slug)) {
+      i >= ORDERS.board + ORDERS.crops.cards ||
+      (!SLUGS.has(slug) && !CROP_IDS.has(slug))) {
       return null;
     }
     /* 押した板の日付（6-3）。載っていれば形を見る */
@@ -339,6 +349,8 @@ export function parseAct(body: unknown): Act | null {
   }
   case "ad.ticket":
     return {op, type: "ad.ticket"};
+  case "tutorial.end":
+    return {op, type: "tutorial.end"};
   case "wear": {
     const w = body.wear;
     if (!isObj(w)) return null;
@@ -487,7 +499,10 @@ export function lifeOf(v: Record<string, unknown>): Life | null {
       day: String(od.day ?? ""),
       list: Array.isArray(od.list) ?
         (od.list as unknown[]).filter((o): o is Order => isObj(o) &&
-          typeof o.slug === "string" && SLUGS.has(o.slug) &&
+          typeof o.slug === "string" &&
+          /* 作物の注文（6-20）は作物の id、料理の注文は料理の slug */
+          (o.crop === true ? CROP_IDS.has(o.slug) :
+            o.crop === undefined && SLUGS.has(o.slug)) &&
           typeof o.n === "number" && typeof o.coins === "number") :
         [],
       done: Array.isArray(od.done) ?
@@ -764,7 +779,8 @@ export function refreshOrders(life: Life, now: number): void {
   if (life.orders.day === day) return;
   life.orders = {
     day,
-    list: dailyOrders(life.deck.seed, day, life.recipes, heldOf(life)),
+    list: dailyOrders(life.deck.seed, day, life.recipes, heldOf(life),
+      heldCropOf(life)),
     done: [],
   };
 }
@@ -779,6 +795,15 @@ function heldOf(life: Life): (slug: string) => number {
 }
 
 /**
+ * 手持ちの作物の数（作物の注文を手持ちの少ない作物から選ぶため。運営の決定 6-20）。
+ * @param {Life} life くらし
+ * @return {function(MaterialId): number} 作物ごとの手持ち
+ */
+function heldCropOf(life: Life): (id: MaterialId) => number {
+  return (id) => life.bag[materialKey(id)] ?? 0;
+}
+
+/**
  * 画面に返す注文の板。控えがその日のものでなければ、いまのくらしから作る
  * （次の操作で控えるものと同じ）。
  * @param {Life} life くらし
@@ -790,7 +815,8 @@ function ordersOf(life: Life, now: number): Board {
   const o = life.orders.day === day ? life.orders :
     {
       day,
-      list: dailyOrders(life.deck.seed, day, life.recipes, heldOf(life)),
+      list: dailyOrders(life.deck.seed, day, life.recipes, heldOf(life),
+        heldCropOf(life)),
       done: [],
     };
   return {
@@ -1060,7 +1086,8 @@ export function reduce(
     if (act.day !== undefined && act.day !== next.orders.day) return no("gone");
     if (next.orders.done.includes(act.i)) return no("gone");
     if (next.orders.done.length >= ORDERS.perDay) return no("limit");
-    const key = dishKey(o.slug);
+    /* 料理の注文は皿、作物の注文（6-20）は作物を手持ちから納める */
+    const key = orderKey(o);
     if ((next.bag[key] ?? 0) < o.n) return no("no-material");
     addToBag(next.bag, key, -o.n);
     next.coins += o.coins;
@@ -1096,6 +1123,20 @@ export function reduce(
       next.ads = {day, used: usedToday + 1};
       job.endsAt = Math.max(now, job.endsAt - SKIP.adMinutes * 60_000);
     }
+    break;
+  }
+  case "tutorial.end": {
+    /* **案内の最後の段**（運営の決定 6-5）。はじめのジュエルが残っていれば、案内の「すすめる」と同じ見方
+       （`tutorialSkip`）で用事を1つ終わらせ、なお残る分は0にそろえる。投げ銭のジュエルには触らない。
+       残りが無ければ何も変えずに通る（2つの端末から来ても、2度目は何もしない） */
+    const lots = usable(env.lots, now).filter((g) => g.source === STARTER_GRANT);
+    if (!lots.length) break;
+    const sum = jewelSummary(env.lots, next.jewelDebt, now);
+    const s = tutorialSkip({jewels: sum, errand: next.errand, stoves: next.stoves}, now);
+    const job = !s ? null : s.job === "errand" ? next.errand : next.stoves[s.job];
+    /* `tutorialSkip` は、はじめのジュエルの残りだけで払える用事しか返さない。使うのは、はじめの分だけ */
+    if (job) job.endsAt = now;
+    effects.push({kind: "jewels", updates: lots.map((g) => ({id: g.id, left: 0}))});
     break;
   }
   case "ad.ticket": {

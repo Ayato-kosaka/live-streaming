@@ -13,9 +13,10 @@
  */
 
 import { useEffect, useState } from "react";
-import { GAME_RECIPES, MARKET, MATERIALS, dishKey, marketFee, materialKey, priceSteps, type ItemKey, type Listing } from "@/content/game";
+import { GAME_RECIPES, MARKET, MATERIALS, dishKey, marketFee, materialKey, orderKey, priceSteps, type ItemKey, type Listing, type MaterialId } from "@/content/game";
 import { charImg } from "@/lib/charImg";
 import { Panel } from "./Help";
+import { cropArt } from "./art";
 import { Coin, Go, Pic, type Play } from "./ui";
 import { HELP, NAMES, listingWord, itemOf, countWord } from "./words";
 
@@ -122,8 +123,11 @@ function OrderBoard({ p }: { p: Play }) {
       {!list.length && <p className="g-note">注文は、あしたの朝に届きます</p>}
       <ul className="g-list">
         {stacks.map(({ o, i, count }, n) => {
-          const k = dishKey(o.slug);
+          /* 料理の注文は料理の絵と皿数、作物の注文（6-20）は作物の絵と個数（畑で育てて納める） */
+          const k = orderKey(o);
           const it = itemOf(k);
+          const img = o.crop ? cropArt(o.slug as MaterialId) : it.img;
+          const unit = o.crop ? "個" : "皿";
           const have = p.me.bag[k] ?? 0;
           const ready = have >= o.n;
           const off = !o.done && left <= 0;
@@ -134,7 +138,7 @@ function OrderBoard({ p }: { p: Play }) {
                 {/* 注文した住人の顔（きょう島を歩いている人から、札ごとに別の人。名前は出さない。レビュー r3 stream・design） */}
                 {faces[n] && <Face icon={faces[n]} />}
                 <span className="g-order-pic">
-                  <Pic src={it.img} size={40} />
+                  <Pic src={img} size={40} />
                   {count > 1 && (
                     <span className="g-order-count" aria-label={`同じ注文が${count}枚`}>
                       ×{count}
@@ -143,14 +147,15 @@ function OrderBoard({ p }: { p: Play }) {
                 </span>
                 <span className="g-row-main">
                   <b className="g-name">{it.name}</b>
-                  <span className="g-sub">{o.done ? "納めました。ありがとう！" : `${o.n}皿・持っている ${have}`}</span>
+                  <span className="g-sub">{o.done ? "納めました。ありがとう！" : `${o.n}${unit}・持っている ${have}`}</span>
                 </span>
                 <Go
                   disabled={p.busy || o.done || left <= 0 || !ready}
                   onClick={async () => {
                     const r = await p.act({ type: "order", i, slug: o.slug, day: board.day });
                     if (r.ok) p.say(`${it.name}を納めた。お礼をもらった`);
-                    else if (r.why === "no-material") p.say(`${it.name}が足りません。かまどで作ってから納めよう`);
+                    else if (r.why === "no-material")
+                      p.say(o.crop ? `${it.name}が足りません。畑で育ててから納めよう` : `${it.name}が足りません。かまどで作ってから納めよう`);
                   }}
                 >
                   <span className="g-go-stack">
@@ -232,6 +237,9 @@ function BuyOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
     n += take;
     cost += take * r.price;
   }
+  /* 選んだ数の合計（安い段から足し上げた額）が手元のコインに届かなければ押させない。1こ目の値段とだけ比べると、
+     「8こ買う」が押せて3こだけ買えてしまう（第5周のレビュー）。足りない額を出す */
+  const short = cost - p.me.coins;
   return (
     <Panel title={it.name} help={HELP.market} helpName={NAMES.market} onClose={back}>
       <div className="g-pick-head">
@@ -260,7 +268,7 @@ function BuyOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
       </div>
       <div className="g-confirm">
         <Go
-          disabled={p.busy || !n || p.me.coins < (rows[0]?.price ?? Infinity)}
+          disabled={p.busy || !n || short > 0}
           onClick={async () => {
             const r = await p.trade({ type: "buy", key: k, qty, maxStep: cap });
             if (r.ok) {
@@ -275,6 +283,7 @@ function BuyOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
             <Coin n={cost} size={13} />
           </span>
         </Go>
+        {short > 0 && <span className="g-pet-short">コインが足りないよ（あと {short.toLocaleString("ja-JP")} コイン）</span>}
       </div>
     </Panel>
   );
