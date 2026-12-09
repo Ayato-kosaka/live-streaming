@@ -266,7 +266,8 @@
 .gm-help-pop b { font-size: 13px; font-weight: 900; }
 
 /* タイル。4枚を 2×2 に（3＋1 だと右下に穴が空いた。r4）。1つ 88×96 以上（絵 64px・字 13.5px） */
-.gm-tiles { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+/* タイルは3枚を1列（畑のタイルを外した。2×2 のまま1枚抜くと右下に穴が空く。決定の記録 0066 段8） */
+.gm-tiles { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .gm-tile {
   position: relative;
   display: grid;

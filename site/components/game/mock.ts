@@ -223,7 +223,27 @@ function newMe(w: World): Me {
     cooked: {},
     errand: null,
     stoves: Object.fromEntries(STOVES.filter((s) => isOpen(s, w.cooks)).map((s) => [s.id, null])),
-    farm: Object.fromEntries(FIELDS.filter((f) => isOpen(f, w.harvests)).map((f) => [f.id, null])),
+    farm: (() => {
+      const f: Me["farm"] = Object.fromEntries(FIELDS.filter((u) => isOpen(u, w.harvests)).map((u) => [u.id, null]));
+      /*
+       * `farm` は島の畑の育ちを撮るための見本（決定の記録 0066 段9）: 門に近い区画から、実る・育つ・植えた を1つずつ。
+       * 2つ目は肥料つき（光の粒）。見本の時計で進むので、待てば「育つ（作物が分かる）」の段も見られる
+       */
+      if (flags.has("farm")) {
+        const t = now();
+        const ids = Object.keys(f);
+        const plant = (i: number, crop: "tomato" | "flour" | "onion", done: number, fert: boolean) => {
+          if (!ids[i]) return;
+          const span = cropMinutes(crop) * MIN;
+          const startedAt = Math.round(t - span * done);
+          f[ids[i]] = { crop, fert, startedAt, endsAt: startedAt + span };
+        };
+        plant(0, "tomato", 1.2, false);
+        plant(1, "flour", 0.5, true);
+        plant(2, "onion", 0.1, false);
+      }
+      return f;
+    })(),
     fert: 0,
     wear: { ...WEAR_DEFAULT, pet: flags.has("pet") ? PETS[0].id : null },
     /* `pet` は1匹目を連れている人、`rares` はめずらしい品を3つとも持っている人（着せ替えを見るため） */

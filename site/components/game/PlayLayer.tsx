@@ -42,19 +42,20 @@ import { PLACES } from "@/components/island/layout";
 import { rosterOf } from "@/components/island/roster";
 import { RESIDENTS } from "@/content/residents";
 import { greetOf, linesOf } from "@/content/chatter";
-import { GAME_ISLAND, PLOTS, SKIP, STOVES, WEAR_DEFAULT, isPlaced, plotOrder, questProgress, type ActResult, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
+import { GAME_ISLAND, PLOTS, SKIP, STOVES, WEAR_DEFAULT, findCrop, isPlaced, plotOrder, questProgress, type ActResult, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
 import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";
 import { mockFlagOf } from "./local";
 import { holdBack, markDoor } from "./backStack";
 import { UI_ART } from "./art";
 import { figureOf, lookKey, type Look } from "./look";
 import { makeGeo } from "./layout";
+import { FARM_ACTION_LABEL, farmAction, openFields } from "./farm";
 import { FOLK_MAX, createScene, type Mode, type Scene, type SceneView, type WalkerIn } from "./scene";
 import { mockWalk, restWalk, startWalk, type WalkLink } from "./walkers";
 import type { FarOut } from "./farLayout";
 import { GUIDE_END, STARTER_DISH, WARDROBE_AT, markSeen, readSeen, stepOf, type GiveTo, type SeenKey } from "./tutorial";
 import { STORE_AT, STORE_LABEL, keeperOf } from "./keepers";
-import { NAMES, WHY, listingWord } from "./words";
+import { NAMES, WHY, listingWord, materialName } from "./words";
 import { Sheet, type Play, type SheetId } from "./ui";
 import Menu, { useMenuFresh, type TileId } from "./Menu";
 import Talk, { type TalkNow } from "./Talk";
@@ -508,6 +509,8 @@ export default function PlayLayer(props: PlayProps) {
 
   const runAction = useRef<() => void>(() => {});
   const arrive = useRef<(spot: string) => void>(() => {});
+  /** 畑で押した区画（決めるボタンはその区画に効く。柵・門・かかし・決めるボタンだけで来たときは null。決定の記録 0066 段4） */
+  const farmBed = useRef<string | null>(null);
   /* 話せる近さの住人（描き手の `onFolk`）。全景では話せないので受けない（interaction.md 4.2） */
   const folkSeen = useRef<(near: { icon: string } | null) => void>(() => {});
   folkSeen.current = (near) => setFolkNear(near && up.current.mode === "near" ? near : null);
@@ -552,6 +555,9 @@ export default function PlayLayer(props: PlayProps) {
         onFarPick: (spot) => up.current.onFarPick(spot),
         onFolk: (near) => folkSeen.current(near),
         onMove: (x, y) => up.current.onMove(x, y),
+        onFarmBed: (field) => {
+          farmBed.current = field;
+        },
       },
     })
       .then((s) => {
@@ -656,6 +662,19 @@ export default function PlayLayer(props: PlayProps) {
       wear: canWear ? (me?.wear ?? WEAR_DEFAULT) : null,
       skew: skew.current,
       guide: step && !step.at.startsWith("menu:") ? step.at : null,
+      /*
+       * 島の畑（決定の記録 0066 段3・5・7）。開いた区画は島で共有、育ちは自分の区画だけ（ほかの人の作物は描かない・読まない）。
+       * ログインしていない人は、島の収穫の回数で開いた区画を耕した土だけで見せる（G-36）
+       */
+      farm: {
+        open: openFields(me ? (me.farm ?? {}) : null, island?.harvests ?? {}),
+        jobs: Object.fromEntries(
+          Object.entries(me?.farm ?? {}).map(([id, job]) => [
+            id,
+            job ? { art: findCrop(job.crop)?.art ?? job.crop, fert: job.fert, startedAt: job.startedAt, endsAt: job.endsAt } : null,
+          ]),
+        ),
+      },
     }),
     [me, island, step, canWear, builtOf],
   );
@@ -854,6 +873,37 @@ export default function PlayLayer(props: PlayProps) {
     closeTalk(false);
   }, [mode, closeTalk]);
 
+  /**
+   * 畑の「収穫する」（決定の記録 0066 段4）。板を開かずに、実った区画を全部その場で収穫する。区画ごとに `farm.harvest` を
+   * 1つずつ送り（1つの操作は1つの取引。G-92）、口の答えが返ってから作物を跳ねさせる（G-90）。豊作の区画だけ跳ねが大きく、
+   * 豊作が1つでもあれば「豊作！」と1言（確率は出さない。G-38）
+   */
+  const harvesting = useRef(false);
+  const harvestAll = useCallback(
+    async (fields: string[]) => {
+      if (harvesting.current) return;
+      harvesting.current = true;
+      const got: string[] = [];
+      let bumper = false;
+      try {
+        for (const field of fields) {
+          const had = meNow.current?.farm?.[field]?.crop;
+          const r = await act({ type: "farm.harvest", field });
+          if (!r.ok) break;
+          const crop = r.got?.crop ?? had;
+          if (!crop) continue;
+          if (!got.includes(materialName(crop))) got.push(materialName(crop));
+          if (r.got?.bumper) bumper = true;
+          scene.current?.harvestFx(field, findCrop(crop)?.art ?? crop, !!r.got?.bumper);
+        }
+      } finally {
+        harvesting.current = false;
+      }
+      if (got.length) say(`${bumper ? "豊作！ " : ""}${got.join("・")}がとれたよ`);
+    },
+    [act, say],
+  );
+
   /** 遊び場1つで何をするか（決めるボタンと、押して着いたときで同じ） */
   const doSpot = useCallback(
     (id: string) => {
@@ -883,16 +933,36 @@ export default function PlayLayer(props: PlayProps) {
           return needMe("errand");
         case "petshop":
           return needMe("petshop");
+        case "farm": {
+          /* 島の畑（決定の記録 0066 段4）。ログインしていなければ「ログインすると遊べます」（G-86） */
+          const pressed = farmBed.current;
+          farmBed.current = null;
+          if (!me) return needMe("farm");
+          const a = farmAction(me.farm ?? {}, pressed, now());
+          if (a.kind === "harvest") return void harvestAll(a.fields);
+          return needMe("farm", a.kind === "plant" ? a.field : undefined);
+        }
         case "plot":
           if (s.plot && builtOf(s.plot)) openSheet("landmark", s.plot);
           else openSheet("island", s.plot);
           return;
       }
     },
-    [geo, leave, needMe, openSheet, builtOf, openWardrobe, stepId],
+    [geo, leave, needMe, openSheet, builtOf, openWardrobe, stepId, me, now, harvestAll],
   );
   /* 着いた先が住人（`folk:<icon>`）なら話す。描き手は住人の 40 単位手前で止まって、これを返す */
   arrive.current = (id) => (id.startsWith("folk:") ? openTalk(id.slice(5)) : doSpot(id));
+
+  /* 畑の前に立っているあいだ、次に実る時刻に決めるボタンの字を「収穫する」へ替える（時刻で進む。口は書かない。G-91） */
+  const [farmWake, setFarmWake] = useState(0);
+  useEffect(() => {
+    if (focus !== "farm" || !me?.farm) return;
+    const t = now();
+    const next = Math.min(...Object.values(me.farm).map((j) => (j && j.endsAt > t ? j.endsAt : Infinity)));
+    if (!Number.isFinite(next)) return;
+    const id = window.setTimeout(() => setFarmWake((n) => n + 1), Math.min(next - t + 50, 2 ** 31 - 1));
+    return () => window.clearTimeout(id);
+  }, [focus, me, now, farmWake]);
 
   const action: Action | null = useMemo(() => {
     /* 住人が選ばれていれば「話す」（描き手が遊び場の近さと比べて、住人を選んだときだけ `onFolk` が来る） */
@@ -919,6 +989,11 @@ export default function PlayLayer(props: PlayProps) {
         return { label: "おつかいをたのむ", run, tone: "main" };
       case "petshop":
         return { label: "ペット屋に入る", run, tone: "main" };
+      case "farm": {
+        /* 実った区画があれば「収穫する」、空いた区画があれば「植える」、それ以外は「畑を見る」（決定の記録 0066 段4） */
+        const a = me ? farmAction(me.farm ?? {}, null, now()) : null;
+        return { label: FARM_ACTION_LABEL[a?.kind ?? "look"], run, tone: "main" };
+      }
       case "plot": {
         const pl = PLOTS.find((p) => p.id === s.plot);
         if (!pl) return null;
@@ -930,7 +1005,8 @@ export default function PlayLayer(props: PlayProps) {
       }
     }
     return null;
-  }, [focus, folkNear, mode, geo, doSpot, openTalk, openWardrobe, builtOf]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- farmWake は畑の作物が実った時刻に字を替えるためだけ
+  }, [focus, folkNear, mode, geo, doSpot, openTalk, openWardrobe, builtOf, me, now, farmWake]);
   runAction.current = () => action?.run();
 
   /* Esc: 会話がいちばん先、次に板（島そのものは閉じない。出るボタンも無い）。メニューの Esc は `Menu.tsx` */
@@ -986,7 +1062,7 @@ export default function PlayLayer(props: PlayProps) {
     (id: TileId) => {
       up.current.setMenuOpen(false);
       /* 持ち物はログインが要る。料理図鑑と建設クエストは、ログインしていなくても見られる */
-      if (id === "bag" || id === "farm") needMe(id);
+      if (id === "bag") needMe(id);
       /* 案内が「とどける」を指しているときは、行き先の建物の建設クエストから開く（一覧の下に埋もれた
          建物を探させない。レビュー r2 の案内の行き止まり） */
       else if (id === "island" && step?.id === "deliver" && giveTo?.plot) openSheet("island", giveTo.plot);
@@ -1129,7 +1205,7 @@ export default function PlayLayer(props: PlayProps) {
       {sheet.id === "landmark" && sheet.arg && <LandmarkSheet id={sheet.arg} close={closeSheet} leave={leave} />}
       {sheet.id === "book" && <BookSheet p={{ me, close: closeSheet, leave, seen: me ? seen : undefined }} />}
       {play && sheet.id === "kitchen" && <KitchenSheet p={play} />}
-      {play && sheet.id === "farm" && <FarmSheet p={play} />}
+      {play && sheet.id === "farm" && <FarmSheet p={play} field={sheet.arg} />}
       {play && sheet.id === "errand" && <ErrandSheet p={play} />}
       {play && sheet.id === "recipe" && <ShopSheet p={play} />}
       {play && sheet.id === "petshop" && <PetShopSheet p={play} />}

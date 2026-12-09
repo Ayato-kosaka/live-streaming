@@ -22,7 +22,7 @@ import { createPortal } from "react-dom";
 import { AYATO_SRC } from "@/lib/ayatoArt";
 import { GAME_RECIPES, PLOTS, dishKey, type Me } from "@/content/game";
 import { UI } from "@/content/voice";
-import { farmPlotArt, hasPlotArt, menuTileArt, plotArt, sceneDish } from "./art";
+import { hasPlotArt, menuTileArt, plotArt, sceneDish } from "./art";
 import { figureOf, type Look } from "./look";
 import { storeKey } from "./local";
 import { Coin, Jewel } from "./ui";
@@ -30,21 +30,21 @@ import { Help } from "./Help";
 import { holdBack } from "./backStack";
 import { MENU_HELP, NAMES } from "./words";
 
-export type TileId = "bag" | "book" | "farm" | "island";
+export type TileId = "bag" | "book" | "island";
 
 /** 建物図鑑のタイルの絵: 絵の在るいちばん最初の建物（建った姿）。無ければ足場 */
 const firstPlot = PLOTS.find((x) => hasPlotArt(x.id));
 
 /**
  * タイル。名前は中身をそのまま言う（日本語の手引き 4章 T9・T1・T10。建物図鑑はオーナーの指摘 2026-12-09）。
- * 絵は目録の `menu-<id>`（4枚を同じ描き方で描いたアイコン）。届いていなければ前の借りた絵
+ * 絵は目録の `menu-<id>`（同じ描き方で描いたアイコン）。届いていなければ前の借りた絵。
+ * **3枚を1列に並べる**（`game.css` の `.gm-tiles`）。畑のタイルは外した: 畑の板は、かまどと同じく島の畑から開く
+ * （決定の記録 0066 段8・G-88）。2×2 のまま1枚抜くと右下に穴が空く（レビュー第4周の高）
  */
 const tileImg = (id: TileId, fallback: string) => menuTileArt(id) ?? fallback;
 export const TILES: readonly { id: TileId; label: string; img: string }[] = [
   { id: "bag", label: NAMES.bag, img: tileImg("bag", "/tip/satchel.webp") },
   { id: "book", label: NAMES.book, img: tileImg("book", sceneDish("hottarakashi-bread")) },
-  /* 畑（決定の記録 0060）。島の用地に置くまでは、ここから開く */
-  { id: "farm", label: NAMES.farm, img: tileImg("farm", farmPlotArt("ripe")) },
   {
     id: "island",
     label: NAMES.quest,
@@ -70,9 +70,8 @@ export function menuCounts(me: Me): Record<TileId, number> {
     const have = made || me.seen.includes(r.slug) || me.recipes.includes(r.slug) || (me.bag[dishKey(r.slug)] ?? 0) > 0;
     book += (have ? 1 : 0) + (made ? 1 : 0);
   }
-  /* 畑は、収穫できる区画の数（実ったら点） */
-  const farm = Object.values(me.farm ?? {}).filter((j) => j && j.endsAt <= me.now).length;
-  return { bag, book, farm, island: 0 };
+  /* 畑はタイルを持たない（実ったことは、島の畑の吹き出しが言う。決定の記録 0066 段8） */
+  return { bag, book, island: 0 };
 }
 
 function readMenuSeen(): MenuSeen {
@@ -119,7 +118,7 @@ export function useMenuFresh(me: Me | null) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 数が変わったときだけ見直す
   }, [now]);
   const fresh = useMemo(() => {
-    const f: Record<TileId, boolean> = { bag: false, book: false, farm: false, island: false };
+    const f: Record<TileId, boolean> = { bag: false, book: false, island: false };
     if (!now) return f;
     for (const id of Object.keys(f) as TileId[]) f[id] = seen[id] !== undefined && now[id] > (seen[id] ?? 0);
     return f;

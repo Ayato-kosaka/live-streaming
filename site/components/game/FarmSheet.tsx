@@ -5,6 +5,9 @@
  * まだ使えない区画は、みんなであと何回収穫すると使えるかだけを出す（かまどと同じく、使えるようになるのは島で共有）。
  * 見出しの右に「？」（`words.ts` の `HELP.farm`）。
  *
+ * **入口は島の畑**（決定の記録 0066 段4・8。メニューのタイルは無い）。島の畑で「植える」を押すと、その区画の「植える」の段で
+ * 開き（`field`）、作物を1つ選ぶと植わって板が閉じる（地図の上の区画が「植えた」の絵になる）。「畑を見る」はこの一覧で開く
+ *
  * **種は無い**: 手持ちの作物を1つ植える。口に送るのは「どの区画に・どの作物を・肥料を使うか」だけ。
  * 待ち時間・返る数・豊作は口が決める（G-90）。ここは答えの `me` を映すだけ。確率や式は画面に出さない
  */
@@ -19,9 +22,11 @@ import { GET_FROM, HELP, NAMES, haveWord, leftWord, materialName, minutesWord } 
 /** 肥料の袋の絵（絵の鍵 `farm-fertilizer`。届くまでは仮の絵） */
 const FERT_ART = "/game/farm/fertilizer.webp";
 
-export default function FarmSheet({ p }: { p: Play }) {
+export default function FarmSheet({ p, field: start }: { p: Play; field?: string }) {
   const t = useClock(p.now);
-  const [pick, setPick] = useState<string | null>(null);
+  /* 島の畑から「植える」で来たときは、その区画が空いていれば「植える」の段から開く */
+  const from = start && p.me.farm && start in p.me.farm && !p.me.farm[start] ? start : null;
+  const [pick, setPick] = useState<string | null>(from);
   const [useFert, setUseFert] = useState(false);
   const me = p.me;
   /* 口が畑を返す前の版（画面だけ先に出たとき）でも落ちない */
@@ -54,7 +59,7 @@ export default function FarmSheet({ p }: { p: Play }) {
     const field = FIELDS.find((f) => f.id === pick)!;
     const fert = useFert && fertN > 0;
     return (
-      <Panel title={`${field.name}に植える`} help={HELP.farm} helpName={NAMES.farm} onClose={() => setPick(null)}>
+      <Panel title={`${field.name}に植える`} help={HELP.farm} helpName={NAMES.farm} onClose={from ? p.close : () => setPick(null)}>
         {fertN > 0 && (
           <label className="g-check gp-fert-use">
             <input type="checkbox" checked={fert} onChange={(e) => setUseFert(e.target.checked)} />
@@ -79,7 +84,9 @@ export default function FarmSheet({ p }: { p: Play }) {
                     const res = await p.act({ type: "farm.plant", field: pick, crop: c.id, fert });
                     if (res.ok) {
                       p.say(`${materialName(c.id)}を植えたよ`);
-                      setPick(null);
+                      /* 島の畑から来たときは板を閉じて、地図の上の区画を見せる */
+                      if (from) p.close();
+                      else setPick(null);
                     }
                   }}
                 >
