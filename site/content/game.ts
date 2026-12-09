@@ -1133,7 +1133,8 @@ export const PLOTS: readonly Plot[] = [
     article: "/travel/north-macedonia/skopje/vodno",
     memory: "ヴォドノ山の中腹の屋台で、行列に並んでクッキーを買った日",
     stars: 2,
-    needs: [dishNeed("raisin-walnut-bread", 30), errandNeed("m", 7)],
+    /* お菓子の屋台なのでお菓子。パンにすると早い名所と小麦を取り合い、毎日2回の人の Lv6 が 42日を超える（G-118・0068 の9） */
+    needs: [dishNeed("choco-cheesecake", 15), errandNeed("m", 7)],
   },
   {
     id: "yogurt-shop",
@@ -1143,7 +1144,8 @@ export const PLOTS: readonly Plot[] = [
     article: "/travel/bulgaria/sofia/yogurt",
     memory: "ソフィアのヨーグルトの店で、飲むヨーグルトを飲みくらべた日",
     stars: 2,
-    needs: [dishNeed("biryani", 10), errandNeed("m", 7)],
+    /* 10皿では、育ちきった島に足される写しが置いた日のうちに建つ（G-64。0068 の9） */
+    needs: [dishNeed("biryani", 20), errandNeed("m", 7)],
   },
   {
     id: "xmas-market-theatre",
