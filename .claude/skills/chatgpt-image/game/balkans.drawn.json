@@ -478,6 +478,267 @@
    }
   }
  },
+ "crop-beans": {
+  "job": "crop-beans",
+  "v": 1,
+  "prompt_sha": "4d3fa0ef84",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18bce5-c734-83ee-86dd-f1baf0ca7bbb",
+  "drawn": "2026-12-09",
+  "step": 18,
+  "thread": "s18-crop-wheat",
+  "refs": [
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/material/crop-beans.webp",
+  "w": 320,
+  "h": 257,
+  "anchor": [
+   0.694,
+   0.973
+  ],
+  "cutout": false,
+  "specks_dropped": 1,
+  "obj_h_raw": 855,
+  "need_h": 320.0,
+  "scale": 0.2842,
+  "bytes": 8860,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  }
+ },
+ "crop-cabbage": {
+  "job": "crop-cabbage",
+  "v": 1,
+  "prompt_sha": "8fa3a35ae8",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18bce5-c734-83ee-86dd-f1baf0ca7bbb",
+  "drawn": "2026-12-09",
+  "step": 18,
+  "thread": "s18-crop-wheat",
+  "refs": [
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/material/crop-cabbage.webp",
+  "w": 320,
+  "h": 284,
+  "anchor": [
+   0.481,
+   0.975
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 1078,
+  "need_h": 320.0,
+  "scale": 0.251,
+  "bytes": 11884,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  }
+ },
+ "crop-carrot": {
+  "job": "crop-carrot",
+  "v": 1,
+  "prompt_sha": "4b416a3245",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18bac9-b668-83ec-9515-98361e292389",
+  "drawn": "2026-12-09",
+  "step": 18,
+  "thread": "s18-crop-tomato",
+  "refs": [
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/material/crop-carrot.webp",
+  "w": 320,
+  "h": 372,
+  "anchor": [
+   0.267,
+   0.976
+  ],
+  "cutout": false,
+  "specks_dropped": 20,
+  "obj_h_raw": 995,
+  "need_h": 320.0,
+  "scale": 0.3516,
+  "bytes": 22850,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  }
+ },
+ "crop-garlic": {
+  "job": "crop-garlic",
+  "v": 1,
+  "prompt_sha": "43c15f3146",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18bac9-b668-83ec-9515-98361e292389",
+  "drawn": "2026-12-09",
+  "step": 18,
+  "thread": "s18-crop-tomato",
+  "refs": [
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/material/crop-garlic.webp",
+  "w": 320,
+  "h": 281,
+  "anchor": [
+   0.533,
+   0.975
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 985,
+  "need_h": 320.0,
+  "scale": 0.2716,
+  "bytes": 7454,
+  "shadow": {
+   "px": 8,
+   "dropped": true
+  }
+ },
+ "crop-leek": {
+  "job": "crop-leek",
+  "v": 1,
+  "prompt_sha": "7f75e3a130",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18bce5-c734-83ee-86dd-f1baf0ca7bbb",
+  "drawn": "2026-12-09",
+  "step": 18,
+  "thread": "s18-crop-wheat",
+  "refs": [
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/material/crop-leek.webp",
+  "w": 320,
+  "h": 371,
+  "anchor": [
+   0.355,
+   0.978
+  ],
+  "cutout": false,
+  "specks_dropped": 1,
+  "obj_h_raw": 1145,
+  "need_h": 320.0,
+  "scale": 0.3104,
+  "bytes": 10504,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  }
+ },
+ "crop-mushroom": {
+  "job": "crop-mushroom",
+  "v": 1,
+  "prompt_sha": "c199115e04",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18bce5-c734-83ee-86dd-f1baf0ca7bbb",
+  "drawn": "2026-12-09",
+  "step": 18,
+  "thread": "s18-crop-wheat",
+  "refs": [
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/material/crop-mushroom.webp",
+  "w": 320,
+  "h": 287,
+  "anchor": [
+   0.591,
+   0.976
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 1068,
+  "need_h": 320.0,
+  "scale": 0.2566,
+  "bytes": 8954,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  }
+ },
+ "crop-onion": {
+  "job": "crop-onion",
+  "v": 1,
+  "prompt_sha": "6203d44ceb",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18bac9-b668-83ec-9515-98361e292389",
+  "drawn": "2026-12-09",
+  "step": 18,
+  "thread": "s18-crop-tomato",
+  "refs": [
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/material/crop-onion.webp",
+  "w": 320,
+  "h": 288,
+  "anchor": [
+   0.697,
+   0.976
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 991,
+  "need_h": 320.0,
+  "scale": 0.2763,
+  "bytes": 10374,
+  "shadow": {
+   "px": 19,
+   "dropped": true
+  }
+ },
+ "crop-paprika": {
+  "job": "crop-paprika",
+  "v": 1,
+  "prompt_sha": "4a18a14fd1",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18bac9-b668-83ec-9515-98361e292389",
+  "drawn": "2026-12-09",
+  "step": 18,
+  "thread": "s18-crop-tomato",
+  "refs": [
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/material/crop-paprika.webp",
+  "w": 320,
+  "h": 289,
+  "anchor": [
+   0.306,
+   0.976
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 977,
+  "need_h": 320.0,
+  "scale": 0.2812,
+  "bytes": 9770,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  }
+ },
+ "crop-potato": {
+  "job": "crop-potato",
+  "v": 1,
+  "prompt_sha": "0ed1efd41e",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18bac9-b668-83ec-9515-98361e292389",
+  "drawn": "2026-12-09",
+  "step": 18,
+  "thread": "s18-crop-tomato",
+  "refs": [
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/material/crop-potato.webp",
+  "w": 320,
+  "h": 268,
+  "anchor": [
+   0.509,
+   0.974
+  ],
+  "cutout": false,
+  "specks_dropped": 4,
+  "obj_h_raw": 967,
+  "need_h": 320.0,
+  "scale": 0.257,
+  "bytes": 8956,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  }
+ },
  "crop-tomato": {
   "job": "crop-tomato",
   "v": 1,
@@ -504,6 +765,35 @@
   "bytes": 10000,
   "shadow": {
    "px": 0,
+   "dropped": true
+  }
+ },
+ "crop-wheat": {
+  "job": "crop-wheat",
+  "v": 1,
+  "prompt_sha": "ac25db1627",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18bce5-c734-83ee-86dd-f1baf0ca7bbb",
+  "drawn": "2026-12-09",
+  "step": 18,
+  "thread": "s18-crop-wheat",
+  "refs": [
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/material/crop-wheat.webp",
+  "w": 320,
+  "h": 398,
+  "anchor": [
+   0.484,
+   0.977
+  ],
+  "cutout": false,
+  "specks_dropped": 1,
+  "obj_h_raw": 1133,
+  "need_h": 320.0,
+  "scale": 0.3361,
+  "bytes": 15206,
+  "shadow": {
+   "px": 3,
    "dropped": true
   }
  },

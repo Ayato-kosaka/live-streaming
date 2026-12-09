@@ -199,6 +199,87 @@
    0.976
   ]
  },
+ "crop-beans": {
+  "src": "/game/material/crop-beans.webp",
+  "w": 320,
+  "h": 257,
+  "anchor": [
+   0.694,
+   0.973
+  ]
+ },
+ "crop-cabbage": {
+  "src": "/game/material/crop-cabbage.webp",
+  "w": 320,
+  "h": 284,
+  "anchor": [
+   0.481,
+   0.975
+  ]
+ },
+ "crop-carrot": {
+  "src": "/game/material/crop-carrot.webp",
+  "w": 320,
+  "h": 372,
+  "anchor": [
+   0.267,
+   0.976
+  ]
+ },
+ "crop-garlic": {
+  "src": "/game/material/crop-garlic.webp",
+  "w": 320,
+  "h": 281,
+  "anchor": [
+   0.533,
+   0.975
+  ]
+ },
+ "crop-leek": {
+  "src": "/game/material/crop-leek.webp",
+  "w": 320,
+  "h": 371,
+  "anchor": [
+   0.355,
+   0.978
+  ]
+ },
+ "crop-mushroom": {
+  "src": "/game/material/crop-mushroom.webp",
+  "w": 320,
+  "h": 287,
+  "anchor": [
+   0.591,
+   0.976
+  ]
+ },
+ "crop-onion": {
+  "src": "/game/material/crop-onion.webp",
+  "w": 320,
+  "h": 288,
+  "anchor": [
+   0.697,
+   0.976
+  ]
+ },
+ "crop-paprika": {
+  "src": "/game/material/crop-paprika.webp",
+  "w": 320,
+  "h": 289,
+  "anchor": [
+   0.306,
+   0.976
+  ]
+ },
+ "crop-potato": {
+  "src": "/game/material/crop-potato.webp",
+  "w": 320,
+  "h": 268,
+  "anchor": [
+   0.509,
+   0.974
+  ]
+ },
  "crop-tomato": {
   "src": "/game/material/crop-tomato.webp",
   "w": 320,
@@ -206,6 +287,15 @@
   "anchor": [
    0.441,
    0.974
+  ]
+ },
+ "crop-wheat": {
+  "src": "/game/material/crop-wheat.webp",
+  "w": 320,
+  "h": 398,
+  "anchor": [
+   0.484,
+   0.977
   ]
  },
  "discount-store": {
