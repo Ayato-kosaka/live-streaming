@@ -54,7 +54,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "id": "walk",
    "h": "冬のブカレストを歩いて店へ",
    "toc": "店まで",
-   "icon": "walk",
+   "icon": "snow",
    "answer": "ルーマニア最終日。雪が積もり、気温は0度くらいの街を歩いて店に向かいました。",
    "body": [
     {
@@ -77,7 +77,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "id": "shop",
    "h": "どんな店で食べた？",
    "toc": "店",
-   "icon": "shop",
+   "icon": "menu",
    "answer": "中は神聖な雰囲気で、子どもの姿のない落ち着いた店でした。",
    "body": [
     {
@@ -97,7 +97,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "id": "eat",
    "h": "パパナシの味は？",
    "toc": "味",
-   "icon": "bowl",
+   "icon": "cake",
    "answer": "ヨーグルトとジャムを付けると、ジャムは甘いのに甘すぎない、ちょうどいい味でした。",
    "body": [
     {
@@ -132,6 +132,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-10",
  "updated": "2026-12-10",
- "hash": "f54f989be6f9edfb"
+ "hash": "44163fed0c30145b"
 }
 /* END GUIDE */;
