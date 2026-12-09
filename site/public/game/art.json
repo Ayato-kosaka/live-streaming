@@ -336,6 +336,24 @@
    0.975
   ]
  },
+ "crop-garlic-grow": {
+  "src": "/game/prop/crop-garlic-grow.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
+ "crop-garlic-ripe": {
+  "src": "/game/prop/crop-garlic-ripe.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
  "crop-leek": {
   "src": "/game/material/crop-leek.webp",
   "w": 320,
@@ -363,6 +381,24 @@
    0.976
   ]
  },
+ "crop-onion-grow": {
+  "src": "/game/prop/crop-onion-grow.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
+ "crop-onion-ripe": {
+  "src": "/game/prop/crop-onion-ripe.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
  "crop-paprika": {
   "src": "/game/material/crop-paprika.webp",
   "w": 320,
@@ -381,6 +417,15 @@
    0.974
   ]
  },
+ "crop-potato-grow": {
+  "src": "/game/prop/crop-potato-grow.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
  "crop-tomato": {
   "src": "/game/material/crop-tomato.webp",
   "w": 320,
@@ -392,6 +437,15 @@
  },
  "crop-tomato-grow": {
   "src": "/game/prop/crop-tomato-grow.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
+ "crop-tomato-ripe": {
+  "src": "/game/prop/crop-tomato-ripe.webp",
   "w": 718,
   "h": 491,
   "anchor": [
