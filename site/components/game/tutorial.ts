@@ -124,7 +124,7 @@ export function stepOf(me: Me, seen: Seen, now: number, canWear = true): Step | 
   /* はじめのジュエルが残っているうちは「おしまい」を言わない。長い用事がまだ払いきれないだけなら、
      払いきれるようになるまで帯を出さずに待つ（そのときが来たら、上の「すすめる」が出る） */
   if (!seen.quest && starterLeft(me) && (errand || jobs.some((j) => j.endsAt > now))) return null;
-  if (!seen.quest) return { id: "quest", say: "これで、ひととおりおしまい。建設クエストも見てみてね", at: "menu:island" };
+  if (!seen.quest) return { id: "quest", say: "これで、ひととおりおしまい。建物図鑑も見てみてね", at: "menu:island" };
   return null;
 }
 

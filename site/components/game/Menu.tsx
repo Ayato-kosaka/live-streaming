@@ -7,7 +7,7 @@
  * ここは時計の下の `.gm-slot` へパネルを出し、閉じる道（幕・とじる・Esc・戻る・焦点が外へ出た・
  * タイルを押した）を受け持つ。全画面にしない（島は幕の向こうに見えている）。
  *
- * - タイルは 持ち物・料理図鑑・建設クエスト（オーナーの指摘 2026-12-08 22:35 と運営の決定 1-7。
+ * - タイルは 持ち物・料理図鑑・建物図鑑（オーナーの指摘 2026-12-08 22:35 と運営の決定 1-7。
  *   料理を手に持つ姿は、島のきせかえ小屋で選ぶ。メニューには置かない）
  * - 見出しの行に自分の姿・名前・コイン・ジュエル。ログインしていない人は姿だけ
  * - 新しいものがあるタイルに赤い点（色だけに頼らず、読み上げにも「新しいものがあります」）
@@ -22,21 +22,23 @@ import { createPortal } from "react-dom";
 import { AYATO_SRC } from "@/lib/ayatoArt";
 import { GAME_RECIPES, PLOTS, dishKey, type Me } from "@/content/game";
 import { UI } from "@/content/voice";
-import { plotArt, sceneDish } from "./art";
+import { hasPlotArt, plotArt, sceneDish } from "./art";
 import { figureOf, type Look } from "./look";
 import { storeKey } from "./local";
 import { Coin, Jewel } from "./ui";
 import { Help } from "./Help";
-import { MENU_HELP } from "./words";
+import { MENU_HELP, NAMES } from "./words";
 
 export type TileId = "bag" | "book" | "island";
 
-/** タイル。名前は中身をそのまま言う（日本語の手引き 4章 T9・T1・T10） */
+/** 建物図鑑のタイルの絵: 絵の在るいちばん最初の建物（建った姿）。無ければ足場 */
+const firstPlot = PLOTS.find((x) => hasPlotArt(x.id));
+
+/** タイル。名前は中身をそのまま言う（日本語の手引き 4章 T9・T1・T10。建物図鑑はオーナーの指摘 2026-12-09） */
 export const TILES: readonly { id: TileId; label: string; img: string }[] = [
-  { id: "bag", label: "持ち物", img: "/tip/satchel.webp" },
-  { id: "book", label: "料理図鑑", img: sceneDish("hottarakashi-bread") },
-  /* 建設クエストは「工事中」の足場の絵（建つ前の姿と同じ1枚） */
-  { id: "island", label: "建設クエスト", img: (PLOTS[0] && plotArt(PLOTS[0].id, false).src) || "/game/plot/scaffold.webp" },
+  { id: "bag", label: NAMES.bag, img: "/tip/satchel.webp" },
+  { id: "book", label: NAMES.book, img: sceneDish("hottarakashi-bread") },
+  { id: "island", label: NAMES.quest, img: firstPlot ? plotArt(firstPlot.id, true).src : "/game/plot/scaffold.webp" },
 ];
 
 /* ------------------------------------------------------------ 赤い点（interaction.md 3.5） */

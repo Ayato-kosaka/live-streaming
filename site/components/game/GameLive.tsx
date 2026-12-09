@@ -20,10 +20,14 @@
  * （`window.__giFar`）を使い、`farLayout.ts` を import しない（あちらは島の定義と料理の表を連れてくる）。
  * マウスのある広い画面（PC）は、画面が落ち着いたら待たずに描き手を取りにいく（触れる前から住人が歩いている）。
  *
- * ## ページの送りを奪わない（G-80・1.10）
+ * ## 全景はページの一部、近景は全画面（G-80）
  *
- * 全景の押す面は `touch-action: manipulation`（払い・ピンチはページのまま）、近景は `pan-y`。
- * 指を取るのはジョイスティックの台だけ。全景はキーを取らない（押す面は焦点を持たない）。
+ * 全景の押す面は `touch-action: manipulation`（払い・ピンチはページのまま）。全景はキーを取らない（押す面は焦点を持たない）。
+ * **近景（島を歩く）は島の枠を画面いっぱいにし、ページを止める**（オーナーの指摘 2026-12-09。ジョイスティックを
+ * 動かしたらページが動いてしまう・全画面のほうが楽しめる）。止めるのは、縦の送り・引っ張って読み直す・ピンチの拡大・
+ * 字の選択。枠は `data-full` で `position: fixed` になり、元の場所には同じ高さの空き（`.gi-hold`）を残す
+ * （下の面が詰まって、戻ったときに読んでいた所がずれないように）。島をながめるで全景に戻ると、止めたものを全部外し、
+ * 送りの位置を入る前に戻す。
  */
 
 import dynamic from "next/dynamic";
@@ -124,6 +128,119 @@ function focusSoon(el: HTMLElement | null) {
     if (document.activeElement === before || document.activeElement === document.body) el!.focus({ preventScroll: true });
   }
   el.addEventListener("transitionend", done);
+}
+
+/*
+ * ---- HUD の2つの絵（島を歩く・メニュー）。インラインの SVG で描く（絵文字・既製のアイコンを使わない） ----
+ * どちらも HUD の紙の色（クリーム）と縁の茶にそろえ、陰（下半分を少し濃く）・光（左上の白いすじ）・縁取りを持つ。
+ * 押したときの沈みは CSS（`gameisle.css`）。1枚のページに同じ id の束を2つ置かないよう、塗りの id は頭に `gi-` を付ける
+ */
+
+/** 島を歩く: 雪の上の足あとと、毛皮の縁のついた冬のブーツ（丸い雪の札の上） */
+function WalkArt() {
+  return (
+    <svg className="gi-walk-art" viewBox="0 0 48 48" width={44} height={44} aria-hidden="true">
+      <defs>
+        <radialGradient id="gi-walk-snow" cx="38%" cy="30%" r="75%">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.6" stopColor="#e3f1fb" />
+          <stop offset="1" stopColor="#bcd9ee" />
+        </radialGradient>
+        <linearGradient id="gi-walk-boot" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#d79a55" />
+          <stop offset="0.55" stopColor="#b8763a" />
+          <stop offset="1" stopColor="#8f5524" />
+        </linearGradient>
+      </defs>
+      <circle cx="24" cy="24" r="21.5" fill="url(#gi-walk-snow)" stroke="#a86115" strokeWidth="2.5" />
+      {/* 雪の上の足あと（ブーツのうしろへ続く） */}
+      <g fill="#8fb6d3">
+        <ellipse cx="8.6" cy="22.5" rx="2.3" ry="3.4" transform="rotate(-28 8.6 22.5)" />
+        <ellipse cx="11.6" cy="31.4" rx="2.3" ry="3.4" transform="rotate(-18 11.6 31.4)" />
+      </g>
+      <g fill="#b7d2e6">
+        <circle cx="10.6" cy="18.6" r="1" />
+        <circle cx="13.6" cy="27.4" r="1" />
+      </g>
+      {/* ブーツ: 影 → 底 → 革 → 毛皮の縁 */}
+      <ellipse cx="29" cy="39.2" rx="12.5" ry="2.4" fill="#7fa6c4" opacity="0.55" />
+      <path
+        d="M17.6 15.2H29.2V25.1C33.8 25.4 39.6 28 40 32.8V34.9H17.2Z"
+        fill="url(#gi-walk-boot)"
+        stroke="#5b3a15"
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+      />
+      <rect x="15.8" y="33.6" width="25.8" height="4.8" rx="2.4" fill="#5e3b1a" stroke="#4a2d10" strokeWidth="1.6" />
+      <path d="M20.4 19.5V31" stroke="#f3cf9c" strokeWidth="2.2" strokeLinecap="round" opacity="0.75" />
+      <path d="M24.4 21.6l4.2 1.1M24.4 25l5.2 1.2" stroke="#f6dcae" strokeWidth="1.5" strokeLinecap="round" />
+      <path
+        d="M15.4 15.4C14.9 11.7 17.4 9.7 19.9 10.6 21.4 8.6 24.5 8.6 26 10.4 28.5 9.1 31.6 10.6 31.1 14.1 31.6 16.9 29.1 17.9 27.1 17.1 25.6 18.6 22 18.6 20.5 17.3 18.5 18.5 15.7 17.9 15.4 15.4Z"
+        fill="#fff8ea"
+        stroke="#5b3a15"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path d="M18.6 13.2c.8-.9 2-1.2 3-.8M24.2 12.2c.9-.6 2-.7 2.9-.2" stroke="#e7d2ad" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+      {/* 光 */}
+      <path d="M10.5 12.5A17 17 0 0 1 20 6.6" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" fill="none" opacity="0.9" />
+    </svg>
+  );
+}
+
+/** メニュー: 金の側と木の縁の懐中時計（竜頭に雪）。ハートピアの時計のメニュー（0053 決定4）を、冬の島の色で */
+function WatchArt() {
+  return (
+    <svg className="gm-art" viewBox="0 -8.5 56 68.5" aria-hidden="true">
+      <defs>
+        <linearGradient id="gi-watch-gold" x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0" stopColor="#fff0a8" />
+          <stop offset="0.35" stopColor="#f6cc4e" />
+          <stop offset="0.75" stopColor="#e0a52c" />
+          <stop offset="1" stopColor="#c0841c" />
+        </linearGradient>
+        <linearGradient id="gi-watch-wood" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#c58a52" />
+          <stop offset="1" stopColor="#8e5730" />
+        </linearGradient>
+        <radialGradient id="gi-watch-dial" cx="40%" cy="35%" r="70%">
+          <stop offset="0" stopColor="#fffdf4" />
+          <stop offset="1" stopColor="#f6e6c2" />
+        </radialGradient>
+      </defs>
+      {/* 厚み（押すと前の面がここまで沈む） */}
+      <circle className="gm-art-side" cx="28" cy="31.5" r="26" fill="#a86115" />
+      <g className="gm-art-front">
+        {/* 吊り輪と竜頭。輪の上に雪（HUD の箱の上の余白 8px に収める） */}
+        <circle cx="28" cy="-2.2" r="3.3" fill="none" stroke="#5b3a15" strokeWidth="4.8" />
+        <circle cx="28" cy="-2.2" r="3.3" fill="none" stroke="url(#gi-watch-gold)" strokeWidth="2.2" />
+        <rect x="23.2" y="-0.4" width="9.6" height="5" rx="1.8" fill="url(#gi-watch-gold)" stroke="#5b3a15" strokeWidth="1.8" />
+        <path d="M25.8 1.1v2M28 1.1v2M30.2 1.1v2" stroke="#b57c1d" strokeWidth="1" strokeLinecap="round" />
+        <path
+          d="M23.8 -5.2C23.8 -6.9 25.5 -7.7 26.6 -6.9 27.4 -8.1 29.5 -8.1 30.1 -6.8 31.6 -7.2 32.7 -6 32.1 -4.9 31.2 -4.2 29.9 -4.8 28.9 -4.4 27.7 -3.9 26.3 -4.4 25.5 -4.8 24.6 -4.2 23.8 -4.5 23.8 -5.2Z"
+          fill="#ffffff"
+          stroke="#9bb8d2"
+          strokeWidth="1"
+          strokeLinejoin="round"
+        />
+        {/* 金の側 → 木の縁 → 文字盤 */}
+        <circle cx="28" cy="28" r="26.2" fill="url(#gi-watch-gold)" stroke="#5b3a15" strokeWidth="2.6" />
+        <circle cx="28" cy="28" r="20.6" fill="url(#gi-watch-wood)" stroke="#6b3f17" strokeWidth="1.4" />
+        <circle cx="28" cy="28" r="16.6" fill="url(#gi-watch-dial)" stroke="#6b3f17" strokeWidth="1.4" />
+        <g stroke="#7a4a1c" strokeLinecap="round">
+          <path d="M28 13.6v3.4M28 39v3.4M13.6 28h3.4M39 28h3.4" strokeWidth="2.2" />
+          <path d="M35.2 15.5l-.9 1.5M40.5 20.8l-1.5.9M40.5 35.2l-1.5-.9M35.2 40.5l-.9-1.5M20.8 40.5l.9-1.5M15.5 35.2l1.5-.9M15.5 20.8l1.5.9M20.8 15.5l.9 1.5" strokeWidth="1.3" />
+        </g>
+        {/* 針（10時10分） */}
+        <path d="M28 28L20.6 23.4" stroke="#3d2a12" strokeWidth="2.8" strokeLinecap="round" />
+        <path d="M28 28L36.6 20.2" stroke="#3d2a12" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="28" cy="28" r="2.6" fill="#f2b33a" stroke="#5b3a15" strokeWidth="1.3" />
+        {/* 光 */}
+        <path d="M8.4 19.6A21 21 0 0 1 19.4 7.6" stroke="#fffbe0" strokeWidth="2.6" strokeLinecap="round" fill="none" opacity="0.95" />
+        <path d="M18.4 22.4A11 11 0 0 1 23.6 16.4" stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" fill="none" opacity="0.8" />
+      </g>
+    </svg>
+  );
 }
 
 export default function GameLive({
@@ -279,6 +396,31 @@ export default function GameLive({
     },
     [solve],
   );
+  /*
+   * 近景は全画面で、ページを止める（G-80）。`<html>` に印（`gi-lock`）を付けて送りと引っ張りを止め、
+   * iOS の拡大の身ぶり（gesturestart）と2本指の動きを止める。字の選択と払いは枠の CSS（`[data-full]`）が止める。
+   * 戻ったら全部外し、送りの位置を入る前に戻す
+   */
+  const full = view === "near";
+  useEffect(() => {
+    if (!full) return;
+    const de = document.documentElement;
+    const y = window.scrollY;
+    de.classList.add("gi-lock");
+    const no = (e: Event) => e.preventDefault();
+    const two = (e: TouchEvent) => {
+      if (e.touches.length > 1) e.preventDefault();
+    };
+    document.addEventListener("gesturestart", no, { passive: false });
+    document.addEventListener("touchmove", two, { passive: false });
+    return () => {
+      de.classList.remove("gi-lock");
+      document.removeEventListener("gesturestart", no);
+      document.removeEventListener("touchmove", two);
+      if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
+    };
+  }, [full]);
+
   /** 近景へ、その場所の前に降りる（全景の遊びの場所の札・描き手の onFarPick・眠りで押した所） */
   const pick = useCallback(
     (spot: string) => {
@@ -407,12 +549,16 @@ export default function GameLive({
   const near = view === "near";
 
   return (
+    <>
+    {/* 近景で枠が画面いっぱいに出ているあいだ、元の場所に同じ高さを残す（下の面を詰めない） */}
+    {full && <div className="gi-hold" aria-hidden="true" />}
     <div
       className="gi-frame"
       ref={frame}
       data-live={live ? "1" : undefined}
       data-poster={poster ?? undefined}
       data-view={view}
+      data-full={full ? "1" : undefined}
       data-talk={talk ? "1" : undefined}
     >
       <div className="gi-world" ref={host} />
@@ -454,8 +600,8 @@ export default function GameLive({
           setWant("near");
         }}
       >
-        <Icon name="walk" size={22} tone="ink" />
-        <span>{UI.walk}</span>
+        <WalkArt />
+        <span className="gi-walk-cap">{UI.walk}</span>
       </button>
 
       {/* 島をながめる（近景の左上。メニューと左右対称）。丸の中は島の小さい地図と自分の点 */}
@@ -511,20 +657,7 @@ export default function GameLive({
           }}
         >
           <span className="gm-face" aria-hidden="true">
-            <svg viewBox="0 0 40 40">
-              <circle cx="20" cy="20" r="17" className="gm-ring" />
-              <g className="gm-grid">
-                <rect x="11" y="11" width="5" height="5" rx="1.5" />
-                <rect x="17.5" y="11" width="5" height="5" rx="1.5" />
-                <rect x="24" y="11" width="5" height="5" rx="1.5" />
-                <rect x="11" y="17.5" width="5" height="5" rx="1.5" />
-                <rect x="17.5" y="17.5" width="5" height="5" rx="1.5" />
-                <rect x="24" y="17.5" width="5" height="5" rx="1.5" />
-                <rect x="11" y="24" width="5" height="5" rx="1.5" />
-                <rect x="17.5" y="24" width="5" height="5" rx="1.5" />
-                <rect x="24" y="24" width="5" height="5" rx="1.5" />
-              </g>
-            </svg>
+            <WatchArt />
           </span>
           <span className="gm-cap">{UI.menu}</span>
           <span className="gm-dot" aria-hidden="true" />
@@ -570,5 +703,6 @@ export default function GameLive({
         />
       )}
     </div>
+    </>
   );
 }

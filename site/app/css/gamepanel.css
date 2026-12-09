@@ -263,7 +263,8 @@
   width: 100%;
   height: 100%;
   border-radius: 9px;
-  background: radial-gradient(ellipse at 50% 92%, #cfe9a4 0 30%, transparent 32%), linear-gradient(#e8f7ff, #f8fbec);
+  /* 足元の芝は建物の下から左右に少しはみ出す横長の楕円（前は小さい円で、建物の下に四角い緑だけが覗いていた） */
+  background: radial-gradient(ellipse 47% 9% at 50% 93%, #cfe9a4 0 70%, rgba(207, 233, 164, 0) 100%), linear-gradient(#e8f7ff, #f8fbec);
   object-fit: contain;
 }
 .gp-memory-main { display: grid; gap: 2px; justify-items: start; min-width: 0; }
@@ -275,6 +276,124 @@
 .gp-memory.is-big .gp-postcard { width: min(220px, 70vw); }
 .gp-memory.is-big .gp-memory-main { justify-items: center; }
 .gp-memory.is-big .gp-links { justify-content: center; }
+
+/* ---------------------------------------------------------------- 建物図鑑（料理図鑑と同じ枠・格子・札） */
+
+/* 札1枚がまるごと押せる（押せるものだけが厚み）。中の並びは料理図鑑の札と同じ（絵・名前・状態） */
+.gp-bp .g-page { padding: 0; }
+.gp-bp-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  min-height: 48px;
+  padding: 10px 8px 12px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  box-shadow: 0 var(--pop-d1) 0 rgba(168, 97, 21, 0.28);
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.gp-bp-btn:active { transform: translateY(3px); box-shadow: none; }
+.gp-bp-btn:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+.gp-bp-btn .g-name { font-size: 13.5px; line-height: 1.35; overflow-wrap: anywhere; }
+.gp-bp-btn .gp-meter { margin-top: 2px; padding: 0 4px; }
+.gp-bp-btn .gp-meter-bar { height: 9px; }
+.gp-bp-btn .gp-meter-pct { min-width: 2.6em; font-size: 12.5px; }
+.gp-bp .g-page.is-have .g-state { background: #ffe3b3; color: #844406; }
+.gp-bp .g-page.is-made .g-state { background: #d6f2c4; color: #2a641b; }
+.gp-bp-count { margin-top: 12px; }
+
+/* 建物の絵の箱。雪の地面と空（島の冬に合わせる） */
+.gp-bp-art {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 100%;
+  max-width: 132px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 14px;
+  background: radial-gradient(ellipse 70% 22% at 50% 88%, #ffffff 0 60%, transparent 62%), linear-gradient(#dff1fb, #fbfdff 70%);
+}
+.gp-bp-art.is-yet { background: radial-gradient(ellipse 70% 22% at 50% 88%, #f4efe0 0 60%, transparent 62%), linear-gradient(#efeadb, #fbf8ef 70%); }
+.gp-bp-art.is-big { width: 112px; max-width: none; border-radius: 18px; }
+.gp-bp-art img { position: absolute; object-fit: contain; pointer-events: none; }
+.gp-bp-art .gp-before,
+.gp-bp-built,
+.gp-bp-rise { inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); }
+.gp-bp-art.is-yet .gp-before { opacity: 0.55; }
+.gp-bp-art .is-ghost { filter: brightness(0) saturate(0); opacity: 0.1; }
+/* 影絵がまだ焼けていない建物: 建った絵の形で切り抜いた、焼いた影絵と同じ淡い青灰（tools/sprites/plotbefore.mjs の塗り）。
+   縁は外の箱の落ち影で濃い青灰に（切り抜きの中では影が消えるため、箱を分ける） */
+.gp-bp-art .gp-sil {
+  position: absolute;
+  display: block;
+  filter: drop-shadow(0 0 1px rgb(120 138 160)) drop-shadow(0 0 0.5px rgb(120 138 160));
+}
+.gp-bp-art .gp-sil > i {
+  position: absolute;
+  inset: 0;
+  background: rgb(205 216 229);
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.gp-bp-q {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  border: 2.5px solid rgba(166, 140, 47, 0.45);
+  border-radius: 50%;
+  background: #fffdf3;
+  color: rgba(122, 94, 40, 0.75);
+  font-size: 22px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1;
+}
+.gp-bp-art.is-big .gp-bp-q { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+/* 工事中: 影絵の上に、進んだぶんだけ下から色が付く（建っていく）。上のふちに細い光 */
+.gp-bp-rise { filter: drop-shadow(0 -1px 0 rgba(255, 255, 255, 0.9)); }
+
+/* 建物を押したところ */
+.gp-bp-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  margin: -6px 0 4px -4px;
+  padding: 0 12px 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--accent-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.gp-bp-back:active { transform: translateY(1px); }
+.gp-bp-back:focus-visible { outline: 3px solid var(--accent-2); outline-offset: -3px; }
+.gp-bp-detail .gp-quest-top { padding: 12px; border: 2.5px solid rgba(242, 176, 84, 0.5); border-radius: 22px; background: #fffdf3; }
+.gp-bp-detail .gp-h3 { margin-top: 16px; }
+.gp-badge.is-yet { background: rgba(166, 140, 47, 0.18); color: var(--ink-2); }
+.gp-bp-yet { margin: 14px 4px 4px; }
+.gp-bp-built-head { justify-content: center; margin: 0 0 10px; }
 
 /* ---------------------------------------------------------------- レシピ屋 */
 

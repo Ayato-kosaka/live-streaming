@@ -1,27 +1,30 @@
 "use client";
 
 /**
- * **建設クエスト**（もとの「島のみんな」。decisions2 1-2・3章）。あやとが配信の街歩きで見た建物を、
- * 島で遊ぶみんなで建てる。一覧は**カードの並び**: 建物の絵・名前・条件ごとの進み・全体の進みの帯。
- * 絵と色で読ませ、字を減らす（日本語の手引き P5）。
+ * **建物図鑑**（もとの「建設クエスト」の一覧。オーナーの指摘 2026-12-09「建設は図鑑（料理図鑑と同じ並び）にして、
+ * クエスト状況見れると良い」）。あやとが配信の街歩きで見た建物を、**料理図鑑と同じ枠・同じ格子・同じ札**で並べる。
  *
- * - 条件は、料理ごとの皿数と、冒険（小鳥のおつかい）の長さごとの回数（`Plot.needs`）。
- *   進みは口が建てるのと同じ数え（`questProgress`）のまま出す。冒険は、長い冒険で短い条件も埋まる（3-2。割り当ては
- *   `questProgress` の中）
+ * - 1枚ごとに建物の絵・名前・状態。状態は3つ:
+ *   - **工事まえ**（まだ島に置かれていない）: 建った絵の影絵（`<id>-before`）。押すと「工事はまだ」の1行だけ
+ *   - **工事中**（島に置かれ、建設クエストが進んでいる）: 影絵の上に、進んだぶんだけ下から色が付く。工事の札と進みの帯
+ *   - **完成**: 色つきの絵
+ * - 押すと、その建物の**建設クエスト**（条件ごとの進み・とどける）か、建ったあとは**思い出**（見た日・1行・この日の配信・記事）
+ * - 条件は、料理ごとの皿数と、冒険（小鳥のおつかい）の長さごとの回数（`Plot.needs`）。進みは口が建てるのと同じ数え
+ *   （`questProgress`）。冒険は、長い冒険で短い条件も埋まる（3-2。割り当ては `questProgress` の中）
  * - **料理は「とどける」**（3-1）。自分の持ち物から、条件ごとの「とどける」で送る。届けた料理は持ち物からなくなる
  *   （それを、とどける前の字で言う）。送る数は決まった刻み（`QUEST.maxDeliver` まで）から選ぶ
- * - **建つ前は、配信のリンク・国・日付を出さない**（1-2）。建ったカードだけが「思い出」になる:
- *   見た日と1行（`Plot.memory`）・この日の配信を見る・記事を読む
- * - 一覧の上に、かまどの次の口までの帯を1行（どの料理でも、島ぜんぶの皿数。G-36）
+ * - **建つ前は、配信のリンク・国・日付を出さない**（decisions2 1-2）。思い出は完成した建物だけ
+ * - 図鑑の上に、かまどの次の口までの帯を1行（どの料理でも、島ぜんぶの皿数。G-36）
  * - 人の数・名前・順位は出さない
  *
  * 遊ぶ層からは `island`・`close`・`leave` だけでも開ける（とどけるボタンは出さない）。
  * ログインしている人には `Play` をまるごと渡すと、とどけるボタンが出る。ログインしていない人には `me: null`。
+ * 島の上の「工事中」の札から開いたときは `focus` にその建物が入り、その建物の建設クエストから開く。
  */
 
 import { useEffect, useRef, useState } from "react";
-import { PLOTS, QUEST, STOVES, deliverRoom, dishKey, progressOf, questProgress, type IslandState, type Plot, type QuestNeed } from "@/content/game";
-import { hasPlotArt, plotArt, plotBeforeSrc, stoveArt, UI_ART } from "./art";
+import { PLOTS, QUEST, STOVES, deliverRoom, dishKey, plotOrder, progressOf, questProgress, type IslandState, type Plot, type QuestNeed } from "@/content/game";
+import { hasGameArt, hasPlotArt, plotArt, plotBeforeSrc, stoveArt, UI_ART } from "./art";
 import { Panel } from "./Help";
 import { Bar, Go, Pic, type Play } from "./ui";
 import { HELP, NAMES, TIER_MARK, dateWord, dishImg, dishName, tierName } from "./words";
@@ -86,15 +89,6 @@ function StoveStrip({ island }: { island: IslandState | null }) {
         <Bar have={have} need={next.goal.count} />
       </div>
     </div>
-  );
-}
-
-/** 建つ前の絵: 建った絵の輪郭の影絵（点線の縁）。建った絵がまだ無い予定地は足場の絵 */
-function PlanArt({ id }: { id: string }) {
-  return (
-    <span className="gp-quest-art is-plan" aria-hidden>
-      <img className={hasPlotArt(id) ? "gp-before" : "gp-scaffold"} src={plotBeforeSrc(id)} alt="" draggable={false} loading="lazy" />
-    </span>
   );
 }
 
@@ -218,37 +212,98 @@ function Done() {
   );
 }
 
-/** 工事中のカード */
-function PlanCard({ p, pl, focus }: { p: Quest; pl: Plot; focus: boolean }) {
+/** 建物の状態（図鑑の札） */
+type Stage = "yet" | "plan" | "built";
+const STAGE_WORD: Record<Stage, string> = { yet: "工事まえ", plan: "工事中", built: "完成" };
+/** 図鑑の札の class（料理図鑑と同じ: 作った＝is-made・まだ作っていない＝is-have・まだ見つけていない＝is-yet） */
+const STAGE_CLASS: Record<Stage, string> = { built: "is-made", plan: "is-have", yet: "is-yet" };
+
+/**
+ * 図鑑と、建設クエストの頭で同じ絵。工事まえは影絵だけ、工事中は影絵の上に、進んだぶんだけ下から建った絵の色が出る。
+ * 影絵（`<id>:before`）がまだ焼けていない建物は、建った絵の形をその場で切り抜いた影（`.gp-sil`）で代える。
+ * 建った絵が届いたのに影絵が焼かれていないとき、足場の絵が混ざって絵が欠けて見えないように
+ */
+function PlotArt({ id, stage, pct, big }: { id: string; stage: Stage; pct: number; big?: boolean }) {
+  const art = hasPlotArt(id);
+  const before = plotBeforeSrc(id);
+  const baked = hasGameArt(`${id}:before`);
+  const built = art ? plotArt(id, true).src : "";
+  /* 建った絵も影絵も無い建物の「工事まえ」は、足場の絵を出さない（工事が始まったように見える）。影だけと「？」 */
+  const ghost = !art && !baked;
+  return (
+    <span className={`gp-bp-art is-${stage}${big ? " is-big" : ""}`} aria-hidden>
+      {stage === "built" && art ? (
+        <img className="gp-bp-built" src={built} alt="" draggable={false} loading="lazy" />
+      ) : ghost && stage === "yet" ? (
+        <>
+          <img className="gp-scaffold is-ghost" src={before} alt="" draggable={false} loading="lazy" />
+          <i className="gp-bp-q">？</i>
+        </>
+      ) : (
+        <>
+          {art && !baked ? (
+            <span className="gp-before gp-sil">
+              <i style={{ WebkitMaskImage: `url("${built}")`, maskImage: `url("${built}")` }} />
+            </span>
+          ) : (
+            <img className={art ? "gp-before" : "gp-scaffold"} src={before} alt="" draggable={false} loading="lazy" />
+          )}
+          {stage === "plan" && art && pct > 0 && (
+            <img
+              className="gp-bp-rise"
+              src={plotArt(id, true).src}
+              alt=""
+              draggable={false}
+              loading="lazy"
+              style={{ clipPath: `inset(${100 - Math.min(100, pct)}% 0 0 0)` }}
+            />
+          )}
+        </>
+      )}
+    </span>
+  );
+}
+
+/** 進みの帯（工事中の札と、建設クエストの頭） */
+function Meter({ pct, ready }: { pct: number; ready: boolean }) {
+  return (
+    <span className="gp-meter">
+      <span
+        className="gp-meter-bar"
+        role="progressbar"
+        aria-label={`工事の進み ${pct}%`}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={pct}
+      >
+        <i style={{ width: `${pct}%` }} />
+      </span>
+      <b className="gp-meter-pct">{ready ? `${pct}%` : "…"}</b>
+    </span>
+  );
+}
+
+/** 建設クエスト（工事中の建物を押したところ）。条件ごとの進みと、料理の「とどける」 */
+function PlanQuest({ p, pl }: { p: Quest; pl: Plot }) {
   /* とどけた皿数（条件の並び → 皿）。島の答えが新しくなったら、そちらに入っているので捨てる */
   const [sent, setSent] = useState<Record<number, number>>({});
   useEffect(() => setSent({}), [p.island]);
   const base = progressOf2(pl, p.island);
   const rows = base.rows.map((r, i) => ({ now: Math.min(r.goal, r.now + (sent[i] ?? 0)), goal: r.goal }));
   const have = rows.reduce((a, r) => a + r.now, 0);
-  const pr = { rows, pct: base.need ? Math.floor((have / base.need) * 100) : 100 };
+  const pct = base.need ? Math.floor((have / base.need) * 100) : 100;
   return (
-    <li data-plot={pl.id} className={focus ? "gp-quest is-focus" : "gp-quest"}>
+    <div className="gp-bp-detail" data-plot={pl.id}>
       <div className="gp-quest-top">
-        <PlanArt id={pl.id} />
+        <PlotArt id={pl.id} stage="plan" pct={pct} big />
         <div className="gp-quest-head">
           <span className="gp-badge is-plan">工事中</span>
           <b className="gp-quest-name">{pl.name}</b>
-          <span className="gp-meter">
-            <span
-              className="gp-meter-bar"
-              role="progressbar"
-              aria-label={`工事の進み ${pr.pct}%`}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={pr.pct}
-            >
-              <i style={{ width: `${pr.pct}%` }} />
-            </span>
-            <b className="gp-meter-pct">{p.island ? `${pr.pct}%` : "…"}</b>
-          </span>
+          <Meter pct={pct} ready={!!p.island} />
         </div>
       </div>
+      <h3 className="gp-h3">建設クエスト</h3>
+      {p.me === null && <p className="g-note">ログインすると、料理をとどけられます。</p>}
       <ul className="gp-needs">
         {pl.needs.map((n, i) => (
           <NeedRow
@@ -256,13 +311,29 @@ function PlanCard({ p, pl, focus }: { p: Quest; pl: Plot; focus: boolean }) {
             p={p}
             pl={pl}
             n={n}
-            now={pr.rows[i]?.now ?? 0}
-            goal={pr.rows[i]?.goal ?? n.count}
+            now={rows[i]?.now ?? 0}
+            goal={rows[i]?.goal ?? n.count}
             sent={(k) => setSent((v) => ({ ...v, [i]: (v[i] ?? 0) + k }))}
           />
         ))}
       </ul>
-    </li>
+    </div>
+  );
+}
+
+/** 工事まえの建物を押したところ。**名前と影絵だけ**（配信・国・日付は建ってから） */
+function YetNote({ pl }: { pl: Plot }) {
+  return (
+    <div className="gp-bp-detail" data-plot={pl.id}>
+      <div className="gp-quest-top">
+        <PlotArt id={pl.id} stage="yet" pct={0} big />
+        <div className="gp-quest-head">
+          <span className="gp-badge is-yet">工事まえ</span>
+          <b className="gp-quest-name">{pl.name}</b>
+        </div>
+      </div>
+      <p className="g-note gp-bp-yet">まだ工事は始まっていません。街歩きの配信のあと、ひとつずつ工事が始まります。</p>
+    </div>
   );
 }
 
@@ -312,47 +383,96 @@ function Memory({ pl, leave, big }: { pl: Plot; leave: (href: string) => void; b
 }
 
 export default function QuestSheet({ p, focus }: { p: Quest; focus?: string }) {
-  const list = useRef<HTMLDivElement>(null);
+  /** いま開いている建物（無ければ図鑑の格子）。島の「工事中」の札から来たときは、その建物から */
+  const [sel, setSel] = useState<string | null>(focus && PLOTS.some((x) => x.id === focus) ? focus : null);
+  const grid = useRef<HTMLUListElement>(null);
+  const back = useRef<HTMLButtonElement>(null);
+  /** 格子へ戻ったら、開いていた札に焦点を戻す */
+  const from = useRef<string | null>(null);
   useEffect(() => {
-    if (!focus) return;
-    list.current?.querySelector(`[data-plot="${focus}"]`)?.scrollIntoView({ block: "center" });
-  }, [focus]);
-  const built = (pl: Plot) => !!p.island?.open[pl.id];
-  /* 建った絵がまだ無い予定地は、建てられる順で後ろに回す（島にも出していない） */
-  const plans = PLOTS.filter((pl) => !built(pl)).sort((a, b) => Number(hasPlotArt(b.id)) - Number(hasPlotArt(a.id)));
-  const done = PLOTS.filter(built).sort((a, b) => (p.island?.open[b.id] ?? 0) - (p.island?.open[a.id] ?? 0));
+    if (sel) {
+      /* 格子を下まで送ってから押しても、建物の頭から読めるように */
+      back.current?.closest(".g-sheet-body")?.scrollTo({ top: 0 });
+      back.current?.focus({ preventScroll: true });
+      return;
+    }
+    const id = from.current;
+    from.current = null;
+    const el = id ? grid.current?.querySelector<HTMLButtonElement>(`[data-plot="${id}"]`) : null;
+    if (el) {
+      el.scrollIntoView({ block: "nearest" });
+      el.focus({ preventScroll: true });
+    }
+  }, [sel]);
+
+  const island = p.island;
+  const stageOf = (pl: Plot): Stage => {
+    if (island?.open[pl.id]) return "built";
+    if (!hasPlotArt(pl.id)) return "yet";
+    /* 置かれた時を持たない見本と、まだ島の答えが無いときは、絵の在る建物を工事中として見せる */
+    if (!island || !island.base) return "plan";
+    return island.base[pl.id] ? "plan" : "yet";
+  };
+  /* 並びは島に置かれる順（見た日の順。`plotOrder`）。図鑑の番号の順と同じ */
+  const order = plotOrder();
+  const built = order.filter((pl) => stageOf(pl) === "built").length;
+  const cur = sel ? PLOTS.find((x) => x.id === sel) : undefined;
+
+  if (cur) {
+    const st = stageOf(cur);
+    return (
+      <Panel title={NAMES.quest} help={HELP.quest} onClose={p.close} wide className="gp-quests">
+        <button
+          type="button"
+          ref={back}
+          className="gp-bp-back"
+          onClick={() => {
+            from.current = cur.id;
+            setSel(null);
+          }}
+        >
+          <svg viewBox="0 0 16 16" width={16} height={16} aria-hidden>
+            <path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          図鑑にもどる
+        </button>
+        {st === "plan" && <PlanQuest p={p} pl={cur} />}
+        {st === "yet" && <YetNote pl={cur} />}
+        {st === "built" && (
+          <div className="gp-bp-detail" data-plot={cur.id}>
+            <span className="gp-memory-head gp-bp-built-head">
+              <span className="gp-badge is-built">完成</span>
+              <b className="gp-quest-name">{cur.name}</b>
+            </span>
+            <Memory pl={cur} leave={p.leave} big />
+          </div>
+        )}
+      </Panel>
+    );
+  }
+
   return (
     <Panel title={NAMES.quest} help={HELP.quest} onClose={p.close} wide className="gp-quests">
-      <div ref={list}>
-        <StoveStrip island={p.island} />
-        <h3 className="gp-h3">
-          工事中の建物<span className="gp-h3-n">{plans.length}</span>
-        </h3>
-        {p.me === null && plans.length > 0 && <p className="g-note">ログインすると、料理をとどけられます。</p>}
-        {plans.length ? (
-          <ul className="gp-cards">
-            {plans.map((pl) => (
-              <PlanCard key={pl.id} p={p} pl={pl} focus={focus === pl.id} />
-            ))}
-          </ul>
-        ) : (
-          <p className="g-note">新しい建設クエストは、街歩きの配信のあとにふえます。</p>
-        )}
-        {done.length > 0 && (
-          <>
-            <h3 className="gp-h3">
-              完成した建物<span className="gp-h3-n">{done.length}</span>
-            </h3>
-            <ul className="gp-cards">
-              {done.map((pl) => (
-                <li key={pl.id} data-plot={pl.id} className={focus === pl.id ? "gp-quest is-built is-focus" : "gp-quest is-built"}>
-                  <Memory pl={pl} leave={p.leave} />
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </div>
+      <StoveStrip island={island} />
+      <p className="g-sub g-book-count gp-bp-count">
+        完成した建物 {built} / {order.length}
+      </p>
+      <ul className="g-book gp-book gp-bp" ref={grid}>
+        {order.map((pl) => {
+          const st = stageOf(pl);
+          const pct = st === "plan" ? progressOf2(pl, island).pct : 0;
+          return (
+            <li key={pl.id} className={`g-page gp-bp-page ${STAGE_CLASS[st]}`}>
+              <button type="button" className="gp-bp-btn" data-plot={pl.id} onClick={() => setSel(pl.id)}>
+                <PlotArt id={pl.id} stage={st} pct={pct} />
+                <b className="g-name">{pl.name}</b>
+                <span className="g-state">{STAGE_WORD[st]}</span>
+                {st === "plan" && <Meter pct={pct} ready={!!island} />}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </Panel>
   );
 }
