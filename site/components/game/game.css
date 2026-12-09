@@ -97,6 +97,30 @@
 .play-act:active { transform: translateY(6px); box-shadow: 0 0 0 var(--frame-deep); }
 @keyframes play-pop { from { transform: scale(0.85); opacity: 0; } }
 
+/* 自動で歩く（G-128）。決めるボタンと同じ右下の列。決めるボタンが出ているときは、その上に積む */
+.play-auto {
+  position: absolute;
+  right: calc(12px + env(safe-area-inset-right));
+  bottom: var(--gi-low);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 3px solid var(--frame-dark);
+  border-radius: 999px;
+  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-deep), var(--shadow-1);
+  color: #c4621a;
+  font-size: 15px;
+  font-weight: 900;
+  animation: play-pop 0.18s ease-out;
+}
+.play-auto span { color: var(--ink); }
+.play-auto.is-up { bottom: calc(var(--gi-low) + 76px); }
+.play-auto:active { transform: translateY(4px); box-shadow: 0 0 0 var(--frame-deep); }
+
 /*
  * スマホの帯は時計と「島をながめる」のあいだ（幅 W−160px。390 幅で 230px）。鳥を小さくし、字は2行まで、
  * 「つれていって」は字の下の段へ回す（横に並べると字が1行5字ほどになる）。断られた理由だけは長い
@@ -144,9 +168,13 @@
   }
   /* タブレットは「今日の島」の板が右下にいる。決めるボタンはその上 */
   .play-act { bottom: 86px; right: 16px; max-width: 320px; }
+  .play-auto { bottom: 86px; right: 16px; }
+  .play-auto.is-up { bottom: 162px; }
 }
 @media (min-width: 1024px) {
   .play-act { bottom: 18px; right: 20px; }
+  .play-auto { bottom: 18px; right: 20px; }
+  .play-auto.is-up { bottom: 94px; }
 }
 @keyframes play-in-low { from { opacity: 0; transform: translate(-50%, -6px); } }
 /* 施設の板が右に浮いているあいだは、帯を板の左の空きのまん中へ寄せる（板の下に潜って「で、ほったらかしパンを焼」と
@@ -519,7 +547,7 @@
  * 島の枠の CSS（`app/css/gameisle.css`）も持つが、この束が来ていないと会話は起きないので、ここにも書いて
  * 確かに隠す（同じ `visibility:hidden` なので、両方あっても変わらない）
  */
-.gi-frame[data-talk] :is(.gi-stick, .gm, .gi-look, .gi-zoom, .play-band, .play-act, .gm-toast) { visibility: hidden; }
+.gi-frame[data-talk] :is(.gi-stick, .gm, .gi-look, .gi-zoom, .play-band, .play-act, .play-auto, .gm-toast) { visibility: hidden; }
 
 /* ---------------------------------------------------------------- 板（ページの上に出す） */
 
@@ -991,6 +1019,8 @@ button.g-cell.is-on { border-color: var(--frame); background: #fff1c9; opacity: 
 .g-pet-pic img { max-height: 92px; max-width: 100%; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(60, 40, 10, 0.25)); }
 .g-pet-from { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
 .g-pet-short { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+/* 動物病院: 元気な子の行に、病気になったときの病院代（G-127） */
+.gp-vet-fee { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 12.5px; font-weight: 800; color: var(--ink-2); }
 /* 広い画面でも板の幅は狭い（横に開く板）。4列にすると名前が折れ、札がはみ出すので、2列のまま */
 .g-sliders { display: grid; gap: 2px; width: 100%; max-width: 360px; }
 .g-sliders label { display: grid; grid-template-columns: 56px 1fr; align-items: center; min-height: 48px; font-size: 13px; font-weight: 900; }
@@ -1000,6 +1030,7 @@ button.g-cell.is-on { border-color: var(--frame); background: #fff1c9; opacity: 
   .g-sheet,
   .play-band,
   .play-act,
+  .play-auto,
   .gm-panel,
   .gt,
   .gt-next { animation: none; }

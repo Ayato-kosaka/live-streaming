@@ -17,11 +17,12 @@ import { useRef, useState } from "react";
 import { GAME_RECIPES, PETS, RARE_ITEMS, WEAR_DEFAULT, WEAR_HEAD, WEAR_RANGE, findPet, findRare, type Wear } from "@/content/game";
 import { containIn, heldRect } from "@/lib/held";
 import { figureOf } from "./look";
+import { AYATO_ASPECT, AYATO_SRC } from "@/lib/ayatoArt";
 import { Panel } from "./Help";
 import { gameSize } from "./art";
 import { Go, Pic, type Play } from "./ui";
 import { STARTER_DISH } from "./tutorial";
-import { HELP, NAMES, WHY, dishImg, dishName } from "./words";
+import { HELP, NAMES, dishImg, dishName } from "./words";
 
 /** 見本の姿の、絵の枠の背（px） */
 const PREVIEW_H = 200;
@@ -52,9 +53,10 @@ export default function WearSheet({ p }: { p: Play }) {
       if (!head && wasHead) return { ...v, dish: id, x: WEAR_DEFAULT.x, y: WEAR_DEFAULT.y, s: WEAR_DEFAULT.s };
       return { ...v, dish: id };
     });
-  /* 料理を手に持てるのは、描いたキャラクターを持っている人だけ（決定の記録 0051 決定2）。開く側もそう絞っている */
-  const fig = figureOf(p.look);
-  const ar = fig.kind === "char" ? fig.ar : 1;
+  /* キャラクターの無い人は、あやとの決まった姿に持つ（G-28 を改めた。あやと 2026-12-09）。島の上の置き方と同じ枠（`scene.ts` の `ayatoBox`） */
+  const look = figureOf(p.look);
+  const fig = look.kind === "char" ? { src: look.src, ar: look.ar } : { src: AYATO_SRC, ar: AYATO_ASPECT };
+  const ar = fig.ar;
   /* 寝そべった絵（横に広い）でも紙の幅に収まるよう、横は 250px まで */
   const bw = Math.min(250, PREVIEW_H * ar);
   const box = { w: Math.round(bw), h: Math.round(bw / ar) };
@@ -69,14 +71,6 @@ export default function WearSheet({ p }: { p: Play }) {
 
   const moveTo = (cx: number, cy: number) =>
     setW((v) => ({ ...v, x: +clamp(cx / box.w, WEAR_RANGE.x).toFixed(3), y: +clamp(cy / box.h, WEAR_RANGE.y).toFixed(3) }));
-
-  if (fig.kind !== "char") {
-    return (
-      <Panel title={NAMES.wear} help={HELP.wear} onClose={p.close}>
-        <p className="g-note">{WHY["no-character"]}</p>
-      </Panel>
-    );
-  }
 
   if (!items.length && !pets.length) {
     return (

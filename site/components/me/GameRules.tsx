@@ -893,7 +893,7 @@ export default function GameRules() {
           from="PLOTS・plotOrder()・nextPlot()・QuestNeed・questScale()・questGoal()・QUEST・public/game/art.json（絵）"
         >
           <p className="gr-tally">
-            置く日は、島で最初に料理か冒険のおみやげを受け取った日から。「◯人の島」は、置いたときの人数で要る数（条件と同じ並び）。
+            置く日は、島で最初に料理か冒険を受け取った日から。「◯人の島」は、置いたときの人数で要る数（条件と同じ並び）。
             <br />
             絵: 建つ前 {plots.filter((p) => plotArts(p).before).length}/{plots.length}・建った {plots.filter((p) => plotArts(p).built).length}/{plots.length}
           </p>

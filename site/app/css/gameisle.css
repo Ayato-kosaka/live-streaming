@@ -550,7 +550,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 .gi-frame[data-view="near"] .gi-sign { opacity: 0; transition: opacity 0.15s ease; }
 /* 決めるボタンと案内の帯は近景だけ（案内は全景では札の輪で出す。2.3）。
    財布と下の横帯のメニューは、包み D が時計のメニューへ移すまでの古い道具。全景の HUD は 1.6 の表の箱だけにする */
-.gi-frame[data-view="far"] :is(.play-act, .play-band, .play-purse, .play-menu) { visibility: hidden; }
+.gi-frame[data-view="far"] :is(.play-act, .play-auto, .play-band, .play-purse, .play-menu) { visibility: hidden; }
 /* 住人と話しているあいだは、時計・ながめる・ジョイスティックを隠す（4.5） */
 .gi-frame[data-talk] :is(.gm, .gi-look, .gi-stick, .gi-zoom) { opacity: 0; visibility: hidden; transition: none; }
 @media (prefers-reduced-motion: reduce) {

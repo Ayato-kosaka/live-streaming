@@ -14,7 +14,7 @@ import { THEMES } from "@/content/themes";
 import { GAME_RECIPES, STARTER, materialKey, recipePrice, type MaterialId } from "@/content/game";
 import { PLAY_DESCRIPTION, PLAY_LEAD_PARTS, PLAY_NAME } from "@/content/play";
 import GameRulesLink from "@/components/me/GameRulesLink";
-import { HOBBY_TILE, NAMES } from "@/components/game/words";
+import { HEN_NAME, HOBBY_TILE, NAMES } from "@/components/game/words";
 import { STORE_LABEL } from "@/components/game/keepers";
 import { pic } from "./art";
 import "./play.css";
@@ -152,7 +152,7 @@ const CHAPTERS: Chapter[] = [
     lines: [
       ["あやと島をひらいて、", "「島を歩く」を押そう。", "遊ぶには、", "ログインが必要。"],
       ["まずは、", "画面の上の案内のとおりに。", `かまどで${STARTER_DISH.name}を焼いて、`, "焼けたら受け取ろう。", "はじめの料理は、", "レシピも材料も", "もう持っている。"],
-      ["つぎは、", `${NAMES.errand}に冒険をたのもう。`, "料理の材料を", "持ち帰ってくれる。"],
+      ["つぎは、", `${NAMES.coop}の${HEN_NAME}に、`, "冒険をたのもう。", "料理の材料を", "持ち帰ってくれる。"],
       ["慣れてきたら、", "好きな遊びから。", "どの遊びも、", "名所を建てる力になる。"],
     ],
     art: <Shot id="start" alt="島に降りたところ。画面の上に案内の一言" />,
@@ -178,11 +178,11 @@ const CHAPTERS: Chapter[] = [
     id: "errand",
     title: HOBBY_TILE.errand,
     lines: [
-      [`${NAMES.errand}に冒険をたのむと、`, "しばらくして", "素材やコインを", "持ち帰ってくる。"],
+      [`${NAMES.coop}の${HEN_NAME}に`, "冒険をたのむと、", "しばらくして", "素材やコインを", "持ち帰ってくる。"],
       ["遠い冒険ほど", "帰りは遅いけれど、", "おみやげも多い。", "ときどき、", "めずらしい品も。"],
       ["帰ってきたら、", "受け取りに行こう。"],
     ],
-    art: <Shot id="errand" alt={`${NAMES.errand}に冒険をたのむところ`} />,
+    art: <Shot id="errand" alt={`${HEN_NAME}に冒険をたのむところ`} />,
   },
   {
     id: "farm",
@@ -230,7 +230,7 @@ const CHAPTERS: Chapter[] = [
     lines: [
       ["配信の街歩きで見た建物が、", "工事中の名所として", "島に建っている。"],
       ["島のみんなが", "料理・冒険・収穫をするほど", "工事が進む。", "完成すると、", "その街の思い出と", "配信が見られる。"],
-      ["かまど・畑・", `${NAMES.errand}も、`, "みんなの力で", "ふえていく。"],
+      ["かまど・畑・", `${HEN_NAME}も、`, "みんなの力で", "ふえていく。"],
       [`メニューの「${NAMES.quest}」で、`, "工事の進みを見られる。"],
     ],
     art: <Shot id="build" alt={`${NAMES.quest}。名所の工事の進み`} />,
