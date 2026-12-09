@@ -71,13 +71,15 @@
   display: grid;
   gap: var(--sp-3);
 }
+/* 欄は中身の幅で並べる（名前を折らない・隣の欄に重ねない）。足りない分は横に送る */
 .gr-t {
-  border-collapse: collapse;
-  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  width: max-content;
+  min-width: 100%;
   font-size: 13px;
   background: #fff;
   border-radius: var(--r-0);
-  overflow: hidden;
 }
 .gr-t caption {
   caption-side: top;
@@ -107,7 +109,18 @@
 .gr-t tbody th { font-weight: 400; }
 .gr-t tbody tr:last-child th,
 .gr-t tbody tr:last-child td { border-bottom: 0; }
-.gr-t td.gr-wrap { white-space: normal; text-align: left; min-width: 160px; font-size: 12.5px; line-height: 1.5; }
+.gr-t td.gr-wrap { white-space: normal; text-align: left; width: 210px; font-size: 12.5px; line-height: 1.5; }
+.gr-t td.gr-left { text-align: left; font-size: 12.5px; line-height: 1.5; }
+.gr-t td.gr-left small { display: inline; margin-left: 4px; }
+/* 行の名前は、横に送っても左に残す */
+.gr-t tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #fff;
+  box-shadow: 1px 0 0 #efe4c4;
+}
+.gr-t tr.gr-mark th { background: #fff6cf; }
 .gr-t small { color: var(--ink-3); font-size: 11px; margin-left: 2px; }
 .gr-t .gr-bad { color: #b3261e; font-weight: 700; }
 .gr-t tr.gr-mark th,
@@ -125,6 +138,42 @@
 .gr-use img { width: 22px; height: 22px; object-fit: contain; }
 
 .gr-auto + .gr-auto { margin-top: var(--sp-2); }
+
+/* 条件と、人数ごとの要る数を、同じ高さの行でそろえる */
+.gr-lines { display: grid; grid-auto-rows: 26px; align-items: center; }
+.gr-t td .gr-lines { justify-items: end; }
+.gr-t td.gr-left .gr-lines { justify-items: start; }
+
+/* 絵の目録の1枚と、まだ無い絵の札 */
+.gr-arts { display: inline-flex; gap: 10px; align-items: flex-end; }
+.gr-art { display: inline-grid; justify-items: center; gap: 2px; }
+.gr-art img { width: auto; object-fit: contain; }
+.gr-art small { font-size: 10.5px; color: var(--ink-3); margin: 0; }
+.gr-none {
+  display: inline-grid;
+  place-items: center;
+  min-width: 64px;
+  min-height: 36px;
+  padding: 2px 6px;
+  border: 1.5px dashed #d9a441;
+  border-radius: var(--r-0);
+  font-size: 10.5px;
+  color: #9a5b00;
+  background: #fff8e6;
+  white-space: nowrap;
+}
+.gr-tally { margin: 0 0 var(--sp-2); font-size: 12.5px; color: var(--ink-2); }
+
+.gr-stack { display: grid; gap: 4px; justify-items: start; }
+
+/* スマホ: 行の名前の欄を細くして（折って）、ほかの欄が見える幅を残す */
+@media (max-width: 599px) {
+  .gr-t tbody th { width: 118px; }
+  .gr-name { white-space: normal; display: grid; justify-items: start; gap: 2px; }
+  .gr-name img { height: 30px; }
+  .gr-t tbody th b { font-size: 12.5px; line-height: 1.35; }
+  .gr-kv th { min-width: 120px; }
+}
 
 @media (min-width: 900px) {
   .gr-sec { padding: var(--sp-5); }

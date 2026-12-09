@@ -45,7 +45,7 @@ import {
 } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
 import { countryNameBySlug } from "@/content/countries";
-import { dishArt, hasPlotArt, materialArt, plotArt, plotBeforeSrc, stoveArt } from "@/components/game/art";
+import { dishArt, gameSize, hasGameArt, materialArt } from "@/components/game/art";
 import "./gamerules.css";
 
 /**
@@ -165,7 +165,23 @@ function needWord(n: QuestNeed): ReactNode {
   );
 }
 
-const plotPic = (p: Plot) => (hasPlotArt(p.id) ? plotArt(p.id, true).src : plotBeforeSrc(p.id));
+/** 絵の目録の1枚（無ければ null）。**無い絵を、似た絵で埋めて見せない**（どの絵が足りないかを、この面で見る） */
+const artOf = (key: string) => (hasGameArt(key) ? (gameSize(key)?.src ?? null) : null);
+
+/** 絵1枚。無ければ「絵がまだ」の札 */
+function Art({ src, h = 40, label }: { src: string | null | undefined; h?: number; label?: string }) {
+  return src ? (
+    <span className="gr-art">
+      <img src={src} height={h} alt="" decoding="async" />
+      {label && <small>{label}</small>}
+    </span>
+  ) : (
+    <span className="gr-none">{label ? `${label}の絵がまだ` : "絵がまだ"}</span>
+  );
+}
+
+/** 予定地の絵の状態: 建つ前・建った */
+const plotArts = (p: Plot) => ({ before: artOf(`${p.id}:before`), built: artOf(`${p.id}:built`) });
 
 /* ------------------------------------------------------------ そのほかの定数（形から組む） */
 
@@ -270,9 +286,14 @@ export default function GameRules() {
                   </span>
                 </th>
                 <td className="gr-wrap">{m.holds}</td>
-                <td className="gr-wrap">
-                  小鳥のおつかい（山札{m.cards}枚）
-                  {STARTER.bag[materialKey(m.id)] ? `・はじめの配りもの${STARTER.bag[materialKey(m.id)]}` : ""}
+                <td className="gr-left">
+                  小鳥のおつかい<small>山札{m.cards}枚</small>
+                  {STARTER.bag[materialKey(m.id)] ? (
+                    <>
+                      <br />
+                      はじめの配りもの<small>{STARTER.bag[materialKey(m.id)]}つ</small>
+                    </>
+                  ) : null}
                 </td>
                 <td>{"★".repeat(rarity(m.cards))}</td>
                 <td>
@@ -381,7 +402,7 @@ export default function GameRules() {
                   <td>{i + 1}</td>
                   <th scope="row">
                     <span className="gr-name">
-                      {dishArt(slug) && <img src={dishArt(slug)} width={36} height={36} alt="" />}
+                      {dishArt(slug) ? <img src={dishArt(slug)} width={36} height={36} alt="" /> : <span className="gr-none">絵がまだ</span>}
                       <b>{dishName(slug)}</b>
                     </span>
                   </th>
@@ -450,6 +471,7 @@ export default function GameRules() {
             <tr>
               <th scope="col">#</th>
               <th scope="col">かまど</th>
+              <th scope="col">絵（目録）</th>
               <th scope="col">開く条件（島ぜんぶの料理）</th>
               <th scope="col">鍵</th>
             </tr>
@@ -459,11 +481,14 @@ export default function GameRules() {
               <tr key={s.id}>
                 <td>{i + 1}</td>
                 <th scope="row">
-                  <span className="gr-name">
-                    <img src={stoveArt(s.id, true).src} height={40} alt="" />
-                    <b>{s.name}</b>
-                  </span>
+                  <b>{s.name}</b>
                 </th>
+                <td>
+                  <span className="gr-arts">
+                    <Art src={artOf(`${s.id}:closed`)} label="開く前" />
+                    <Art src={artOf(`${s.id}:open`)} label="開いた" />
+                  </span>
+                </td>
                 <td>{s.goal ? `${num(s.goal.count)}皿` : "はじめから"}</td>
                 <td className="gr-src">{s.id}</td>
               </tr>
@@ -476,18 +501,24 @@ export default function GameRules() {
         no="6"
         title="建設クエスト"
         claim={`見た順に、最初の受け取りの日から${QUEST.placeEveryDays}日ごとに1つ島に置く。要る数は「基準の数 × 置いたときの人数の係数」。料理は届けて使い切る。`}
-        from="PLOTS・plotOrder()・plotDueAt()・QuestNeed・questNeeds()・questScale()・questGoal()・QUEST"
+        from="PLOTS・plotOrder()・plotDueAt()・QuestNeed・questNeeds()・questScale()・questGoal()・QUEST・public/game/art.json（絵）"
       >
+        <p className="gr-tally">
+          置く日は、島で最初に料理かおつかいを受け取った日から。「◯人の島」は、置いたときの人数で要る数（条件と同じ並び）。
+          <br />
+          絵: 建つ前 {plots.filter((p) => plotArts(p).before).length}/{plots.length}・建った{" "}
+          {plots.filter((p) => plotArts(p).built).length}/{plots.length}。「絵がまだ」の建物は、島では足場の絵で出る
+        </p>
         <table className="gr-t">
           <thead>
             <tr>
               <th scope="col">置く順</th>
-              <th scope="col">建物</th>
+              <th scope="col">建物と絵</th>
               <th scope="col">見た配信</th>
               <th scope="col">置く日</th>
               <th scope="col">条件（基準の数）</th>
               {PEOPLE.map((n) => (
-                <th key={n} scope="col">{n}人の島で要る数</th>
+                <th key={n} scope="col">{n}人の島</th>
               ))}
             </tr>
           </thead>
@@ -496,25 +527,34 @@ export default function GameRules() {
               <tr key={p.id}>
                 <td>{k + 1}</td>
                 <th scope="row">
-                  <span className="gr-name">
-                    <img src={plotPic(p)} height={44} alt="" />
+                  <span className="gr-stack">
                     <b>{p.name}</b>
+                    <span className="gr-arts">
+                      <Art src={plotArts(p).before} h={36} label="建つ前" />
+                      <Art src={plotArts(p).built} h={36} label="建った" />
+                    </span>
                   </span>
                 </th>
-                <td className="gr-wrap">
-                  {countryNameBySlug(p.country)?.name ?? p.country}・{p.seen.date}
+                <td className="gr-left">
+                  {countryNameBySlug(p.country)?.name ?? p.country}
+                  <br />
+                  <small>{p.seen.date}</small>
                 </td>
-                <td>{k === 0 ? "最初の受け取りの日" : `${k * QUEST.placeEveryDays}日後`}</td>
-                <td className="gr-wrap">
-                  <span className="gr-uses">
+                <td>{k === 0 ? "当日" : `${k * QUEST.placeEveryDays}日後`}</td>
+                <td className="gr-left">
+                  <span className="gr-lines">
                     {p.needs.map((n, i) => (
                       <span key={i}>{needWord(n)}</span>
                     ))}
                   </span>
                 </td>
                 {PEOPLE.map((ppl) => (
-                  <td key={ppl} className="gr-wrap">
-                    {p.needs.map((n) => questGoal(n, ppl)).join("・")}
+                  <td key={ppl}>
+                    <span className="gr-lines">
+                      {p.needs.map((n, i) => (
+                        <span key={i}>{questGoal(n, ppl)}</span>
+                      ))}
+                    </span>
                   </td>
                 ))}
               </tr>
