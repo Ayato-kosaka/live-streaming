@@ -1,0 +1,43 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "UQdkUSro9Ck__zoom-2850-3000-0.1fps",
+ "mode": "zoom",
+ "dest": "UQdkUSro9Ck/zoom-2850-3000-0.1fps",
+ "video": "UQdkUSro9Ck",
+ "channel": null,
+ "request": "workflow_dispatch",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "visual": "ok"
+ },
+ "counts": {
+  "sheets": 2,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 10
+ },
+ "bytes": {
+  "plain": 533144,
+  "tar_gz": 499847,
+  "encrypted": 499856
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 499856,
+   "sha256": "efc15cb6fafbbaa77a53e66503162b4fbea1c1fbd98ab0e7ccc4fbf023393335"
+  }
+ ],
+ "hmac_sha256": "cc154b51857f7c767eac8d38e10c02626a46e76c2b065af1830cfbf6c5b7e878",
+ "pubkey_sha256": "09299e42b1155023d274a3b0db8198d040d0d27d59e3b4c4397fd0fe49ff8916",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48197690767",
+ "created_at": "2026-12-09T00:56:48+00:00"
+}
