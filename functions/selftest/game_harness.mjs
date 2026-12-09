@@ -227,6 +227,12 @@ export function makeDb() {
           stats.reads += 1;
           return snapOf(x.path);
         },
+        /* 書類をまとめて読む（Admin SDK の `tx.getAll`。読みは1本ずつと同じに数える） */
+        getAll: async (...xs) => {
+          const out = [];
+          for (const x of xs) out.push(await tx.get(x));
+          return out;
+        },
         set: (ref, v, opt) => {
           writes.push(["set", ref.path, v, opt]);
           return tx;

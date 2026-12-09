@@ -27,6 +27,8 @@
 
 import type { GameApi, MarketBody, ActBody, MeResult } from "./api";
 import {
+  BUYBACK,
+  buybackPrice,
   ERRAND_TIERS,
   GAME_ISLAND,
   GAME_RECIPES,
@@ -176,6 +178,7 @@ function newMe(w: World): Me {
         : { n: 0, nextExpiry: null, debt: 0, starter: 0 };
     })(),
     ads: { left: SKIP.adPerDay, perDay: SKIP.adPerDay, enabled: flags.has("ads") },
+    buyback: { left: BUYBACK.perDay, perDay: BUYBACK.perDay },
     tutorial: { cook: true, errand: true },
     listings: [],
     now: now(),
@@ -293,6 +296,18 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       d[a.slug] = (d[a.slug] ?? 0) + n;
       noteOpen(w);
       return { ok: true, me: clone(me), got: { delivered: n } };
+    }
+    case "sell": {
+      /* 口と同じ: 1日の残りまで。持っていない数は断る（見本は日をまたがない） */
+      if (!(Number.isInteger(a.n) && a.n >= 1)) return no("bad-request", me);
+      if (me.buyback.left <= 0) return no("limit", me);
+      if ((me.bag[dishKey(a.slug)] ?? 0) < a.n) return no("no-material", me);
+      const n = Math.min(a.n, me.buyback.left);
+      const coins = buybackPrice(a.slug) * n;
+      give(me, dishKey(a.slug), -n);
+      me.coins += coins;
+      me.buyback = { ...me.buyback, left: me.buyback.left - n };
+      return { ok: true, me: clone(me), got: { sold: n, coins } };
     }
     case "skip": {
       const job = a.job === "errand" ? me.errand : me.stoves[a.job];

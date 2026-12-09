@@ -241,6 +241,8 @@ function viewOf(v: Record<string, unknown>): IslandView {
     open: nums(v.open),
     base: nested(v.base),
     people: nums(v.people),
+    first: typeof v.first === "number" && Number.isFinite(v.first) ?
+      v.first : null,
   };
 }
 
@@ -290,10 +292,11 @@ export async function islandNow(now: number): Promise<IslandState> {
         active: x.active});
     });
     const was0 = viewOf(c);
-    const r = rollup(parts, was0.open, was0.base, was0.people, now);
+    const r = rollup(parts, was0.open, was0.base, was0.people, now,
+      was0.first ?? null);
     tx.set(ref, {island: GAME_ISLAND, cooks: r.cooks, errands: r.errands,
       delivered: r.delivered, open: r.open, base: r.base, people: r.people,
-      rolledAt: now});
+      first: r.first ?? null, rolledAt: now});
     return {v: r, at: now};
   });
   islandCache = {at: now, v: out.v};
@@ -452,8 +455,10 @@ export async function runAct(
     let isl = island;
     if (act.type === "deliver") {
       const fresh: Record<string, number> = {};
-      for (let i = 0; i < SHARD_COUNT; i++) {
-        const d = await tx.get(islandRef().collection(SHARDS).doc(String(i)));
+      /* 数え札は1回の読みでまとめて（4-7。10回続けて読むと、そのあいだ島じゅうの書き込みがぶつかる） */
+      const refs = Array.from({length: SHARD_COUNT}, (_, i) =>
+        islandRef().collection(SHARDS).doc(String(i)));
+      for (const d of await tx.getAll(...refs)) {
         const m = (d.data()?.delivered ?? {})[act.plot];
         if (m && typeof m === "object") {
           const got = m as Record<string, unknown>;

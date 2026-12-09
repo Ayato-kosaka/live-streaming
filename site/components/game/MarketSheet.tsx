@@ -3,7 +3,9 @@
 /**
  * **市場。** ほかの人が売りに出した材料や料理を、コインで買えるお店。自分のものを売りに出すこともできる
  * （decisions2 0-5。「つながる」とは書かない）。見出しの右に「？」（`HELP.market`）。
- * タブ（買う・売る・売りに出したもの）ごとに、そこで何ができるかを1文で出す。
+ * タブ（買う・売る・買い取り台・売りに出したもの）ごとに、そこで何ができるかを1文で出す。
+ * 料理は「買い取り台」（島の住人の注文）で、いつでも売れる
+ * （1日に売れる皿数だけ。値段は料理のめやすから決まる。`BUYBACK`・`buybackPrice`。決定の記録 0054・4-1）。
  *
  * 選べるのは**決まった個数（`MARKET.lots`）と、値段の段（`MARKET.steps`）だけ。**
  * 名前も字も出さない・打たせない（自由な数や字は、言葉の代わりに使えてしまう）。
@@ -11,12 +13,12 @@
  */
 
 import { useEffect, useState } from "react";
-import { GAME_RECIPES, MARKET, MATERIALS, dishKey, marketFee, materialKey, priceSteps, type ItemKey, type Listing } from "@/content/game";
+import { GAME_RECIPES, MARKET, MATERIALS, buybackPrice, dishKey, marketFee, materialKey, priceSteps, type ItemKey, type Listing } from "@/content/game";
 import { Panel } from "./Help";
 import { Coin, Go, Pic, type Play } from "./ui";
 import { HELP, NAMES, listingWord, itemOf } from "./words";
 
-type Tab = "buy" | "sell" | "mine";
+type Tab = "buy" | "sell" | "back" | "mine";
 
 const ORDER: ItemKey[] = [...MATERIALS.map((m) => materialKey(m.id)), ...GAME_RECIPES.map((r) => dishKey(r.slug))];
 const rank = (k: ItemKey) => {
@@ -30,6 +32,7 @@ const STEP_WORD = ["安め", "少し安め", "ふつう", "少し高め", "高�
 const TAB_LEAD: Record<Tab, string> = {
   buy: "ほかの人が売りに出した材料や料理を、コインで買えます。",
   sell: "自分の材料や料理を、売りに出せます。",
+  back: "作った料理を、島の住人がいつでも買い取ります。",
   mine: "売れたコインと売れ残りは、ここで受け取ります。",
 };
 
@@ -63,6 +66,7 @@ export default function MarketSheet({ p }: { p: Play }) {
           [
             ["buy", "買う"],
             ["sell", "売る"],
+            ["back", "買い取り台"],
             ["mine", "売りに出したもの"],
           ] as const
         ).map(([id, label]) => (
@@ -75,8 +79,53 @@ export default function MarketSheet({ p }: { p: Play }) {
       <p className="gp-lead gp-tab-lead">{TAB_LEAD[tab]}</p>
       {tab === "buy" && <BuyList p={p} pick={setKey} />}
       {tab === "sell" && <SellList p={p} pick={setKey} open={open} />}
+      {tab === "back" && <BuyBack p={p} />}
       {tab === "mine" && <Mine p={p} proceeds={proceeds} claim={claim} now={t} />}
     </Panel>
+  );
+}
+
+/**
+ * **買い取り台。** 持っている料理を、島の住人に1皿ずつ売る（買い手を待たない）。きょうの残りを1行で出し、
+ * 倍率や式は出さない。売れた分のコインは、その場で手もとに入る
+ */
+function BuyBack({ p }: { p: Play }) {
+  const left = p.me.buyback?.left ?? 0;
+  const dishes = GAME_RECIPES.map((r) => r.slug).filter((slug) => (p.me.bag[dishKey(slug)] ?? 0) > 0);
+  return (
+    <>
+      <p className="g-note">{left > 0 ? `きょうは、あと${left}皿 買い取ってもらえます` : "きょうの買い取りは、おしまい。あしたまた来てね"}</p>
+      {!dishes.length && <p className="g-note">料理を持っていません。かまどで作ると、ここで売れます</p>}
+      <ul className="g-list">
+        {dishes.map((slug) => {
+          const k = dishKey(slug);
+          const it = itemOf(k);
+          return (
+            <li key={k}>
+              <div className="g-row">
+                <Pic src={it.img} size={40} />
+                <span className="g-row-main">
+                  <b className="g-name">{it.name}</b>
+                  <span className="g-sub">持っている {p.me.bag[k]}</span>
+                </span>
+                <Go
+                  disabled={p.busy || left <= 0}
+                  onClick={async () => {
+                    const r = await p.act({ type: "sell", slug, n: 1 });
+                    if (r.ok) p.say(`${it.name}を売った`);
+                  }}
+                >
+                  <span className="g-go-stack">
+                    <span>売る</span>
+                    <Coin n={buybackPrice(slug)} size={13} />
+                  </span>
+                </Go>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }
 

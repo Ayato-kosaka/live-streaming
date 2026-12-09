@@ -136,11 +136,11 @@ export const GAME_RECIPES: readonly GameRecipe[] = [
 export const CARD_VALUE = 20;
 /**
  * 料理のめやす = 材料のめやすの合計 ×（`base` + `perMinute` × ふつうの調理時間）。
- * **市場で材料をめやすで買って作り、めやすで売ると、手数料を引いて少しだけ儲かる**（`MARKET_MARGIN` の幅。
- * 手間のかかる料理ほど少し多い）。自分で集めた材料なら、売れた分がまるごと儲け（決定の記録 0054）。
+ * **市場で材料をいちばん安い段で買って作り、買い取り台（`BUYBACK`）に売ると、手数料を引いて少しだけ儲かる**（`MARKET_MARGIN` の幅。
+ * 手間のかかる料理ほど少し多い）。自分で冒険した材料なら、買い取りの値段がまるごと儲け（決定の記録 0054・4-2）。
  * 調理時間は `maxMinutes` で頭を打つ（もっと長い料理が足されても、儲けが幅の上を超えない）
  */
-export const DISH_MARKUP = { base: 1.17, perMinute: 0.0005, maxMinutes: 180 };
+export const DISH_MARKUP = { base: 1.1, perMinute: 0.0004, maxMinutes: 180 };
 /** 市場で材料を買って作って売ったときの儲け（手数料のあと、材料のめやすに対する割合）の幅。試算と自己テストが全部の料理で確かめる */
 export const MARKET_MARGIN: readonly [number, number] = [0.05, 0.15];
 /** レシピの値段 = 料理のめやす × これ（10 コイン単位に丸める） */
@@ -177,13 +177,38 @@ export function dishValue(slug: string): number {
   return Math.round(inputValue(slug) * (DISH_MARKUP.base + DISH_MARKUP.perMinute * Math.min(r.minutes, DISH_MARKUP.maxMinutes)));
 }
 
+/** 材料を市場のいちばん安い段（`priceSteps` の先頭）で買いそろえたときの値段 */
+export function cheapestInputs(slug: string): number {
+  const r = findRecipe(slug);
+  if (!r) throw new Error(`料理が無い: ${slug}`);
+  let v = 0;
+  for (const [id, n] of Object.entries(r.uses)) v += priceSteps(materialKey(id as MaterialId))[0] * (n ?? 0);
+  for (const [d, n] of Object.entries(r.dishes ?? {})) v += priceSteps(dishKey(d))[0] * n;
+  return v;
+}
+
 /**
- * 市場で材料をめやすで買って作り、めやすで売ったときの儲け（手数料を引いたあと。材料のめやすに対する割合）。
- * 全部の料理で `MARKET_MARGIN` の幅に入る（試算と自己テストが確かめる。決定の記録 0054）
+ * 市場で材料をいちばん安い段で買って作り、買い取り台に売ったときの儲け（手数料を引いたあと。材料の買い値に対する割合）。
+ * 全部の料理で `MARKET_MARGIN` の幅に入る（試算と自己テストが確かめる。決定の記録 0054・4-2）
  */
 export function marketMargin(slug: string): number {
+  return buybackPrice(slug) / cheapestInputs(slug) - 1;
+}
+
+/**
+ * **市場の買い取り台**（島の住人の注文。決定の記録 0054・4-1）。料理に必ず買い手がいる——どの料理も、いつでも
+ * 料理のめやすの値段（素材の価値で決まる。手数料を引いたもの）で売れる。1人1日 `perDay` 皿まで（日付は日本時間の朝4時で変わる。
+ * `adDay`）。島に入るコインの入口になるので、おつかいのお礼のコインはその分だけ少ない（G-60）
+ */
+export const BUYBACK = {
+  /** 1人1日に売れる皿の上限 */
+  perDay: 2,
+};
+
+/** 買い取り台の1皿の値段（料理のめやすから市場の手数料を引いたもの。コイン）。熟練しても変わらない */
+export function buybackPrice(slug: string): number {
   const v = dishValue(slug);
-  return (v - marketFee(v)) / inputValue(slug) - 1;
+  return v - marketFee(v);
 }
 
 /** レシピ屋の値段。最初の1品は 0。**素材の価値で決まる**（料理のめやすの決まった倍） */
@@ -230,6 +255,8 @@ export function recipeUnlocked(
   shelf: readonly string[] = [],
 ): boolean {
   if (shelf.includes(slug)) return true;
+  /* 建設クエストの条件の料理は、関所なしで並ぶ（4-3。G-24 を改めた） */
+  if (questDishes().has(slug)) return true;
   const gate = recipeGate(slug);
   return gate === null || masteryStars(cooked[gate] ?? 0) >= RECIPE_STARS_TO_UNLOCK;
 }
@@ -310,7 +337,7 @@ export type ErrandTier = {
   minutes: number;
   /** 持ち帰る素材の枚数 */
   cards: number;
-  /** お礼のコイン（この幅で、種から決まる） */
+  /** お礼のコイン（この幅で、種から決まる）。買い取り台（`BUYBACK`）がコインの入口になったので小さい（4-1） */
   coins: readonly [number, number];
 };
 
@@ -320,9 +347,9 @@ export type ErrandTier = {
  * 1日2回しか開かない人も置いていかれない——`docs/island-game.md` の試算）。
  */
 export const ERRAND_TIERS: readonly ErrandTier[] = [
-  { id: "s", name: "小冒険", minutes: 15, cards: 2, coins: [8, 12] },
-  { id: "m", name: "中冒険", minutes: 120, cards: 9, coins: [40, 50] },
-  { id: "l", name: "大冒険", minutes: 480, cards: 22, coins: [100, 120] },
+  { id: "s", name: "小冒険", minutes: 15, cards: 2, coins: [1, 1] },
+  { id: "m", name: "中冒険", minutes: 120, cards: 9, coins: [2, 3] },
+  { id: "l", name: "大冒険", minutes: 480, cards: 22, coins: [5, 6] },
 ];
 
 export function findErrand(id: string): ErrandTier | undefined {
@@ -451,9 +478,9 @@ export const QUEST = {
    * 料理の条件の基準の量: 1軒ぶんの料理のめやすの合計（コイン）。料理ごとの皿数 =
    * これ ÷ 条件の料理の数 ÷ その料理のめやす（切り上げ。1皿以上）。値の高い料理ほど皿数が少ない
    */
-  dishCoins: 300,
+  dishCoins: 220,
   /** おつかいの条件の基準の量: 長さごとの回数（その長さを条件に入れる建物だけ） */
-  errands: { s: 19, m: 10, l: 6 } as Readonly<Record<ErrandTier["id"], number>>,
+  errands: { s: 10, m: 6, l: 4 } as Readonly<Record<ErrandTier["id"], number>>,
   /**
    * **1品目に置く「早い料理」**: レシピ屋の並び（`recipeOrder`）の頭からこの数（最初の1品を含む）。
    * 始めたばかりの人も持っているので、置かれた日から誰でも届けられる。並びの後ろの料理は2品目に置く
@@ -464,12 +491,45 @@ export const QUEST = {
    * `min(max(people, 1), maxPeople) ^ exp`。1人なら基準の数のまま、人が増えるほど1人あたりの量が減る
    * （人数に比べてゆるく増える）。上の端より多い島は、上の端と同じ数
    */
-  scale: { exp: 0.7, maxPeople: 60 },
+  scale: { exp: 0.8, maxPeople: 60 },
   /** 遊んだ人を数える窓（日）。料理・おつかいを受け取った・届けた人 */
   activeDays: 7,
   /** 1回に届けられる皿の上限 */
   maxDeliver: 10,
+  /**
+   * **予定地を島に置く間隔（日）。** 一斉に置かない。見た日の順（`plotOrder`）に、島で最初に料理かおつかいを受け取った日から
+   * この日数ごとに1つ（街歩き1回に1つの速さ）。置いたまとめの人数（最低1人）で量が決まる（決定の記録 0054・4-4）
+   */
+  placeEveryDays: 3,
 };
+
+/** 予定地を島に置く順（見た日の順。同じ日は表の順） */
+export function plotOrder(): Plot[] {
+  return PLOTS.map((p, i) => ({ p, i }))
+    .sort((a, b) => (a.p.seen.date < b.p.seen.date ? -1 : a.p.seen.date > b.p.seen.date ? 1 : a.i - b.i))
+    .map((x) => x.p);
+}
+
+/**
+ * その予定地を島に置いてよい時刻（epoch ms）。`first` は島で最初に料理かおつかいを受け取ったまとめの時刻（無ければ null で、まだ置かない）。
+ * 並び（`plotOrder`）で k 番目は `first + k × placeEveryDays 日`。表に足した行は並びの後ろに入り、時刻が過ぎていれば次のまとめで置く
+ */
+export function plotDueAt(id: string, first: number | null | undefined): number | null {
+  if (first === null || first === undefined || !Number.isFinite(first)) return null;
+  const k = plotOrder().findIndex((p) => p.id === id);
+  if (k < 0) return null;
+  return first + k * QUEST.placeEveryDays * 86_400_000;
+}
+
+/**
+ * **建設クエストの条件に在る料理**（4-3）。レシピ屋で、熟練の関所なしに並ぶ（`recipeUnlocked`）。
+ * 予定地の表（`PLOTS`）に在る建物の条件の料理全部（置かれる前・建ったあとも並んだまま。並んだものを閉じない）
+ */
+export function questDishes(): Set<string> {
+  const out = new Set<string>();
+  for (const p of PLOTS) for (const n of p.needs) if (n.kind === "dish") out.add(n.slug);
+  return out;
+}
 
 /** 人数の係数（`QUEST.scale`）。置かれたときの人数から決まり、あとで人が増減しても変わらない */
 export function questScale(people: number): number {
@@ -504,84 +564,218 @@ export function questNeeds(dishes: readonly string[], tiers: readonly ErrandTier
  * 建物の予定地（建設クエスト）。**旅で実際に見た建物だけ**を、運営がここに1行足して出す。
  * 名前は「〜をまねた」島の建物で、実物の写しではない。条件は、1品目に早い料理・2品目にその建物の国の料理、
  * おつかいの長さごとの回数（`questNeeds`）。料理は届けて使い切り、おつかいは島に置かれてからの数（G-35）。
- * 並びは画面の並び。島の上の置き場は `seen.date` の順（`layout.ts`）。
+ * **建物の候補は、バルカンの章の街歩きの配信1回につき1つ**（見た日の順。石の橋は銅像の橋に差し替えた）。島の上の置き場は、
+ * 島の定義（`layout.ts`）が id で引く。**島に置くのは、見た日の順に、最初の受け取りの日から `QUEST.placeEveryDays` 日ごとに1つ**
+ * （`plotOrder`・`plotDueAt`。決定の記録 0054）。条件の1品目は早い料理（`earlyDishes` を順に回す）、2品目はその国で作った料理。
+ * セルビアの料理はまだ無いので、石畳の飲み屋通りは1品だけ
  */
 export const PLOTS: readonly Plot[] = [
-  {
-    id: "stone-bridge",
-    name: "銅像の石橋",
-    country: "north-macedonia",
-    seen: { videoId: "NY9pzYrA-5o", date: "2026-10-12" },
-    /* 橋そのものの記事は無い。スコピエの案内に「石橋（カメン・モスト）」の項がある */
-    article: "/travel/north-macedonia/skopje",
-    memory: "スコピエに着いた夜、旧市街へ歩いて渡った橋",
-    needs: questNeeds(["raisin-walnut-bread", "tavce-gravce"], ["s", "l"]),
-  },
   {
     id: "white-stairs",
     name: "白い大階段",
     country: "albania",
     seen: { videoId: "hK0SwIeAxg0", date: "2026-10-03" },
-    /* 同じ日（10-03）の記事。最後の節が大階段の上 */
     article: "/travel/albania/tirana/walk",
     memory: "ティラナのピラミッドをてっぺんまで登って、夕日を見た日",
-    needs: questNeeds(["cheese-olive-focaccia", "assassins-pasta"], ["s", "m"]),
+    needs: questNeeds(["hottarakashi-bread", "assassins-pasta"], ["s", "m"]),
   },
   {
-    id: "mineral-baths",
-    name: "黄色い湯の館",
-    country: "bulgaria",
-    seen: { videoId: "2EKBYEnv850", date: "2026-11-16" },
-    /* 同じ日（11-16）の記事。中央鉱泉浴場のそばの温泉の蛇口 */
-    article: "/travel/bulgaria/sofia/hotspring",
-    memory: "ソフィアの街の下にわく温泉を、蛇口から飲んでみた日",
-    /* ブルガリアで作った料理はビリヤニだけ（並びの後ろなので2品目）。1品目は焼きたてのパン */
-    needs: questNeeds(["hottarakashi-bread", "biryani"], ["s", "m"]),
+    id: "river-galleon",
+    name: "川に浮かぶ木の帆船",
+    country: "north-macedonia",
+    seen: { videoId: "NY9pzYrA-5o", date: "2026-10-12" },
+    article: "/travel/north-macedonia/skopje",
+    memory: "スコピエの川に泊まった木の帆船を見て、「あやと島カードにしとこう」と言った日",
+    needs: questNeeds(["raisin-walnut-bread", "chicken-cream-stew"], ["s", "m"]),
   },
   {
-    id: "ferris-wheel",
-    name: "観覧車",
-    country: "romania",
-    seen: { videoId: "AaHIlPiYMdI", date: "2026-11-29" },
-    /* 同じ日（11-29）の記事。乗った観覧車 */
-    article: "/travel/romania/bucharest/nightlife",
-    memory: "国民の館の前のクリスマスマーケットで、観覧車に乗った夜",
-    needs: questNeeds(["raisin-walnut-bread", "chicken-sukiyaki"], ["s", "l"]),
+    id: "queue-diner",
+    name: "行列の食堂",
+    country: "north-macedonia",
+    seen: { videoId: "UQdkUSro9Ck", date: "2026-10-14" },
+    article: "/travel/north-macedonia/skopje/kosmos",
+    memory: "スコピエの旧市街で、行列の食堂に並んだ日",
+    needs: questNeeds(["cheese-olive-focaccia", "tavce-gravce"], ["m", "l"]),
+  },
+  {
+    id: "statue-bridge",
+    name: "銅像の橋",
+    country: "north-macedonia",
+    seen: { videoId: "CKJvprUMOgA", date: "2026-10-15" },
+    article: "/travel/north-macedonia/skopje/square",
+    memory: "スコピエの川で、欄干に銅像がずらりと並ぶ橋を渡った日",
+    needs: questNeeds(["hottarakashi-bread", "chicken-cream-stew"], ["s", "l"]),
+  },
+  {
+    id: "city-arch",
+    name: "凱旋門",
+    country: "north-macedonia",
+    seen: { videoId: "hk39U7ZEKCQ", date: "2026-10-17" },
+    article: "/travel/north-macedonia/skopje/square",
+    memory: "スコピエの広場で、白い石の大きな門を見上げた日",
+    needs: questNeeds(["raisin-walnut-bread", "chicken-cream-stew"], ["s", "m"]),
   },
   {
     id: "hill-fortress",
     name: "丘の砦",
     country: "north-macedonia",
     seen: { videoId: "TDArug_te90", date: "2026-10-18" },
-    /* 同じ日（10-18）の記事 */
     article: "/travel/north-macedonia/skopje/kale",
     memory: "スコピエの城塞の城壁を、ぐるっと一周歩いた日",
     needs: questNeeds(["cheese-olive-focaccia", "chicken-cream-stew"], ["m", "l"]),
   },
   {
-    /* ブカレストの光あふれる本屋（カルトゥレシュティ・カルセル。あやとの「やりたいこと」の1つ）。
-       もとはレシピ屋の見た目だったが、名所に似せた建物は予定地でだけ建てる（0051 決定8） */
-    id: "light-bookstore",
-    name: "光の本屋",
-    country: "romania",
-    seen: { videoId: "YLda-SgcF6k", date: "2026-11-25" },
-    /* 本屋の記事は無い。ブカレストの案内に「光あふれる本屋さんに行きたい！」の項がある */
-    article: "/travel/romania/bucharest",
-    memory: "ブカレストの光あふれる本屋で、1時間ほど過ごした日",
-    needs: questNeeds(["hottarakashi-bread", "chicken-couscous"], ["m", "l"]),
+    id: "canyon-boathouse",
+    name: "渓谷の船着き場",
+    country: "north-macedonia",
+    seen: { videoId: "eHBAnQF56-E", date: "2026-10-24" },
+    article: "/travel/north-macedonia/skopje/matka",
+    memory: "マトカ渓谷の、岩山と紅葉にかこまれた緑の水を見た日",
+    needs: questNeeds(["hottarakashi-bread", "chicken-cream-stew"], ["s", "l"]),
   },
   {
-    /* 見たのは 11-17 の昼、0:14 ごろに外から撮った（議事録の節「劇場とクリスマスマーケット（昼）」・研究の記録 5-4）。
-       記事（ソフィアの案内の項）と建った絵が在り、教会でも「スコピエ2014」でも期間だけの催しでもない */
+    id: "terrace-cafe",
+    name: "並木のテラスカフェ",
+    country: "north-macedonia",
+    seen: { videoId: "_XzkJJIvpOE", date: "2026-10-27" },
+    article: "/travel/north-macedonia/skopje/debar-maalo",
+    memory: "スコピエの紅葉の並木道で、テラスのカフェとクッキー屋に寄った日",
+    needs: questNeeds(["raisin-walnut-bread", "ajillo"], ["s", "m"]),
+  },
+  {
+    id: "honey-fair",
+    name: "はちみつ祭りの屋台",
+    country: "north-macedonia",
+    seen: { videoId: "O2rMcC78ADg", date: "2026-11-06" },
+    article: "/travel/north-macedonia/skopje",
+    memory: "スコピエの広場で、はちみつだけの屋台がずらりと並ぶお祭りを歩いた日",
+    needs: questNeeds(["cheese-olive-focaccia", "tavce-gravce"], ["m", "l"]),
+  },
+  {
+    id: "spice-market",
+    name: "スパイスとオリーブの大市場",
+    country: "north-macedonia",
+    seen: { videoId: "XcZ21zrUY3g", date: "2026-11-07" },
+    article: "/travel/north-macedonia/skopje",
+    memory: "スコピエの大きな市場で、オリーブとスパイスの山を見て回った日",
+    needs: questNeeds(["hottarakashi-bread", "tavce-gravce"], ["s", "l"]),
+  },
+  {
+    id: "mountain-cookie-stand",
+    name: "山の中腹のクッキー屋台",
+    country: "north-macedonia",
+    seen: { videoId: "qAXRe3qQyvo", date: "2026-11-08" },
+    article: "/travel/north-macedonia/skopje/vodno",
+    memory: "ヴォドノ山の中腹の屋台で、行列に並んでクッキーを買った日",
+    needs: questNeeds(["raisin-walnut-bread", "chicken-cream-stew"], ["s", "m"]),
+  },
+  {
+    id: "yogurt-shop",
+    name: "ヨーグルトの店",
+    country: "bulgaria",
+    seen: { videoId: "jnKVIXn4qQs", date: "2026-11-13" },
+    article: "/travel/bulgaria/sofia/yogurt",
+    memory: "ソフィアのヨーグルトの店で、飲むヨーグルトを飲みくらべた日",
+    needs: questNeeds(["cheese-olive-focaccia", "biryani"], ["m", "l"]),
+  },
+  {
+    id: "xmas-market-theatre",
+    name: "劇場前のクリスマスマーケット",
+    country: "bulgaria",
+    seen: { videoId: "zDHHuafmP1A", date: "2026-11-14" },
+    article: "/travel/bulgaria/sofia/xmas",
+    memory: "ソフィアの劇場の前のクリスマスマーケットを、はじめて歩いた日",
+    needs: questNeeds(["hottarakashi-bread", "biryani"], ["s", "l"]),
+  },
+  {
+    id: "mineral-baths",
+    name: "黄色い湯の館",
+    country: "bulgaria",
+    seen: { videoId: "2EKBYEnv850", date: "2026-11-16" },
+    article: "/travel/bulgaria/sofia/hotspring",
+    memory: "ソフィアの街の下にわく温泉を、蛇口から飲んでみた日",
+    needs: questNeeds(["raisin-walnut-bread", "biryani"], ["s", "m"]),
+  },
+  {
     id: "column-theatre",
     name: "柱の劇場",
     country: "bulgaria",
     seen: { videoId: "aGOz5otlEs8", date: "2026-11-17" },
-    /* 劇場の記事は無い。ソフィアの案内に「イヴァン・ヴァゾフ国立劇場と市庭園」の項がある */
     article: "/travel/bulgaria/sofia",
     memory: "国立劇場の前のクリスマスマーケットを、晴れた昼に歩いた日",
-    /* ブルガリアで作った料理はビリヤニだけ（2品目）。1品目は、クリスマスマーケットの甘いパンに寄せる */
-    needs: questNeeds(["raisin-walnut-bread", "biryani"], ["m", "l"]),
+    needs: questNeeds(["cheese-olive-focaccia", "biryani"], ["m", "l"]),
+  },
+  {
+    id: "xmas-market-big",
+    name: "大きなクリスマスマーケット",
+    country: "bulgaria",
+    seen: { videoId: "tr_YBmyLGUc", date: "2026-11-20" },
+    article: "/travel/bulgaria/sofia/xmas-hotwine",
+    memory: "ソフィアの大きなクリスマスマーケットに、入口から迷いこんだ日",
+    needs: questNeeds(["hottarakashi-bread", "biryani"], ["s", "l"]),
+  },
+  {
+    id: "oldtown-terrace",
+    name: "旧市街の冬のテラス食堂",
+    country: "romania",
+    seen: { videoId: "43BT1vLo_ZA", date: "2026-11-23" },
+    article: "/travel/romania/bucharest",
+    memory: "ブカレストの旧市街で、冬の囲いのテラス席の食堂に入った日",
+    needs: questNeeds(["raisin-walnut-bread", "chicken-couscous"], ["s", "m"]),
+  },
+  {
+    id: "drip-coffee",
+    name: "ドリップコーヒーの店",
+    country: "romania",
+    seen: { videoId: "vXYYLJy1Uyc", date: "2026-11-24" },
+    article: "/travel/romania/bucharest",
+    memory: "風邪の日に、ブカレストの小さな店のドリップコーヒーであったまった日",
+    needs: questNeeds(["cheese-olive-focaccia", "chicken-couscous"], ["m", "l"]),
+  },
+  {
+    id: "light-bookstore",
+    name: "光の本屋",
+    country: "romania",
+    seen: { videoId: "YLda-SgcF6k", date: "2026-11-25" },
+    article: "/travel/romania/bucharest",
+    memory: "ブカレストの光あふれる本屋で、1時間ほど過ごした日",
+    needs: questNeeds(["hottarakashi-bread", "chicken-couscous"], ["s", "l"]),
+  },
+  {
+    id: "ferris-wheel",
+    name: "観覧車",
+    country: "romania",
+    seen: { videoId: "AaHIlPiYMdI", date: "2026-11-29" },
+    article: "/travel/romania/bucharest/nightlife",
+    memory: "国民の館の前のクリスマスマーケットで、観覧車に乗った夜",
+    needs: questNeeds(["raisin-walnut-bread", "chicken-sukiyaki"], ["s", "m"]),
+  },
+  {
+    id: "space-capsule",
+    name: "宇宙船のカプセルの博物館",
+    country: "romania",
+    seen: { videoId: "MozFyJWAoBs", date: "2026-12-01" },
+    article: "/travel/romania/bucharest",
+    memory: "ブカレストの博物館で、宇宙船のカプセルを見た日",
+    needs: questNeeds(["cheese-olive-focaccia", "chicken-sukiyaki"], ["m", "l"]),
+  },
+  {
+    id: "sarmale-diner",
+    name: "2000人のお祝いの食堂",
+    country: "romania",
+    seen: { videoId: "NecEObN9ZA0", date: "2026-12-04" },
+    article: "/travel/romania/bucharest",
+    memory: "ブカレストの新しい食堂で、サルマーレとママリガを食べた日",
+    needs: questNeeds(["hottarakashi-bread", "chicken-curry"], ["s", "l"]),
+  },
+  {
+    id: "cobble-street",
+    name: "石畳の飲み屋通り",
+    country: "serbia",
+    seen: { videoId: "L0B8yAUmF04", date: "2026-12-07" },
+    article: "/travel/serbia/belgrade",
+    memory: "ベオグラードの石畳の坂道で、食堂とカフェの並ぶ通りを歩いた日",
+    needs: questNeeds(["raisin-walnut-bread"], ["s", "m"]),
   },
 ];
 
@@ -682,8 +876,11 @@ export function deliverRoom(plot: Plot, slug: string, s: QuestTally): number {
  * いちばん安く・いちばん早く出されたものから順に買う。
  */
 export const MARKET = {
-  /** 値段の段（めやすに掛ける） */
-  steps: [0.8, 0.9, 1, 1.1, 1.25] as readonly number[],
+  /**
+   * 値段の段（めやすに掛ける）。**狭い**（4-2）: いちばん安い段で材料を買って作り、買い取り台に売っても、手数料のあと
+   * `MARKET_MARGIN` の幅（少しだけ）。安く買えすぎると冒険に行かなくなる
+   */
+  steps: [0.95, 1, 1.05, 1.1, 1.2] as readonly number[],
   /** 売れたときに引く手数料（割合。切り捨て、最低1コイン）。島から消えるコイン */
   fee: 0.1,
   /** 1人が同時に出せる数 */
@@ -779,7 +976,7 @@ export const TUTORIAL_ERRAND: ErrandTier = [...ERRAND_TIERS].sort((a, b) => a.mi
 
 /**
  * **案内の「すすめる」の段の先**（決定の記録 0054・G-50）。はじめに配ったジュエルが残っている（`Me.jewels.starter`）あいだ、
- * いま持っているジュエルで終わらせられる用事のうち、いちばん多く使うもの（同じなら早く終わるもの）。
+ * **はじめのジュエルの残りだけで**終わらせられる用事のうち、いちばん多く使うもの（同じなら早く終わるもの）。
  * パンが自然に焼けた人・中や大のおつかいを選んだ人も、次に始めた短い用事でここが用事を返し、はじめのジュエルを使い切る。
  * 返すのは時短の口（`skip`）の `job`（`errand` か、かまどの id）と、使う数。無ければ null（その段を出さない）
  */
@@ -794,7 +991,8 @@ export function tutorialSkip(
   let best: { job: string; jewels: number; left: number } | null = null;
   for (const x of jobs) {
     const cost = jewelsToFinish(x.left);
-    if (cost > me.jewels.n) continue;
+    /* **はじめのジュエルの残りだけで払える用事**（投げ銭のジュエルを使いこまない。4-6）。口は、はじめのジュエルから使う */
+    if (cost > me.jewels.starter || cost > me.jewels.n) continue;
     if (!best || cost > best.jewels || (cost === best.jewels && x.left < best.left)) best = { job: x.job, jewels: cost, left: x.left };
   }
   return best ? { job: best.job, jewels: best.jewels } : null;
@@ -870,6 +1068,8 @@ export type Me = {
   /** `starter` は、はじめに配ったジュエルの残り（案内が「すすめる」を出し続けるか。`tutorialSkip`） */
   jewels: { n: number; nextExpiry: number | null; debt: number; starter: number };
   ads: { left: number; perDay: number; enabled: boolean };
+  /** 買い取り台（`BUYBACK`）に、きょうあと何皿売れるか */
+  buyback: { left: number; perDay: number };
   /**
    * 案内（G-86）が、まだその段を出すか。**その用事をまだ一度も受け取っていなければ true**
    * （調理は `cook.collect`、おつかいは `errand.collect` を一度通すと false）。
@@ -910,6 +1110,11 @@ export type IslandState = {
    * 条件の数はこれで決まる係数を掛けたもの（`questGoal`）。見本は持たない（係数は下の端）
    */
   people?: Record<string, number>;
+  /**
+   * 島で最初に料理かおつかいを受け取ったまとめの時刻（無ければ null）。予定地は、見た日の順にここから
+   * `QUEST.placeEveryDays` 日ごとに1つ置く（`plotDueAt`。4-4）
+   */
+  first?: number | null;
   at: number;
 };
 
@@ -929,6 +1134,11 @@ export type Act =
    * 条件の残りより多く送ったら、残りの分だけ届けて、あとは手元に残す
    */
   | { op: string; type: "deliver"; plot: string; slug: string; n: number }
+  /**
+   * 買い取り台に料理を売る（4-1）。`n` は 1〜`BUYBACK.perDay`。持っていない数は断る（`no-material`）。
+   * きょうの残りが無ければ `limit`。残りより多く送ったら、残りの分だけ売って、あとは手元に残す
+   */
+  | { op: string; type: "sell"; slug: string; n: number }
   | { op: string; type: "skip"; job: "errand" | string; source: "jewel" | "ad"; ticket?: string }
   | { op: string; type: "ad.ticket" }
   | { op: string; type: "wear"; wear: Wear };
@@ -977,6 +1187,8 @@ export type ActResult =
         ticket?: string;
         /** 届けた皿数（`deliver`） */
         delivered?: number;
+        /** 買い取り台に売れた皿数（`sell`。もらったコインは `coins`） */
+        sold?: number;
       };
     }
   | { ok: false; why: Why; me?: Me };

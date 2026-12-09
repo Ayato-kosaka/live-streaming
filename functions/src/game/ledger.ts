@@ -161,7 +161,7 @@ export function jewelSummary(
 }
 
 /**
- * `cost` 個を、消える日の近いものから使う。足りなければ null（何も使わない）。
+ * `cost` 個を、はじめのジュエルから、そのあとは消える日の近いものから使う。足りなければ null（何も使わない）。
  * @param {Grant[]} grants 台帳
  * @param {number} cost 使う数
  * @param {number} now いま
@@ -174,7 +174,14 @@ export function spend(
 ): LotUpdate[] | null {
   let need = cost;
   const out: LotUpdate[] = [];
-  for (const g of usable(grants, now)) {
+  /* **はじめのジュエルから使う**（案内の時短で投げ銭のジュエルを使いこまない。4-6）。
+     そのあとは消える日の近いものから */
+  const lots = usable(grants, now);
+  const order = [
+    ...lots.filter((g) => g.source === STARTER_GRANT),
+    ...lots.filter((g) => g.source !== STARTER_GRANT),
+  ];
+  for (const g of order) {
     if (need <= 0) break;
     const take = Math.min(g.left, need);
     out.push({id: g.id, left: g.left - take});

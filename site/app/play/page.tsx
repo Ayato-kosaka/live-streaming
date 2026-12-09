@@ -16,7 +16,7 @@ import { recipeBySlug } from "@/content/recipes";
 import { THEMES } from "@/content/themes";
 import { GAME_RECIPES, PLOTS, STARTER, materialKey, recipePrice, type MaterialId } from "@/content/game";
 import { PLAY_DESCRIPTION, PLAY_LEAD_PARTS, PLAY_NAME } from "@/content/play";
-import { pic } from "./art";
+import { hasPic, pic } from "./art";
 import "./play.css";
 
 /**
@@ -60,6 +60,8 @@ export const metadata: Metadata = share({
  * 「扉」「あそぶを押す」「入る」とは書かない
  */
 const ISLAND = hrefOf("/");
+/** 絵の入った建物だけを並べる（建物の候補は全部 `PLOTS` に在り、絵は描けたものから入る） */
+const DRAWN = PLOTS.filter((pl) => hasPic(`${pl.id}:built`));
 
 /** 付箋の宛先。島への「こうしてほしい」は「あやと島へ」の1つ（`content/themes.ts` の注） */
 const NOTE_THEME = THEMES.find((t) => t.id === "island");
@@ -280,13 +282,13 @@ export default function PlayPage() {
           </Zone>
 
           <Zone>
-            <H note={`${PLOTS.length}か所`}>島に、なにが建つんだろう</H>
+            <H note={`${DRAWN.length}か所`}>島に、なにが建つんだろう</H>
             <p className="pl-p">
               <Phrase parts={["配信の街歩きで見た建物を、", "島に建てる。", "みんなで料理を作ったり、", "小鳥を冒険に出したりすると、", "少しずつ建っていく。"]} />
             </p>
             {/* 押すと、その建物を見た配信へ（YouTube）。全部押せる並びなので厚みは付けない */}
             <ul className="pl-plots">
-              {PLOTS.map((pl) => {
+              {DRAWN.map((pl) => {
                 const p = pic(`${pl.id}:built`);
                 return (
                   <li key={pl.id}>
