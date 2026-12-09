@@ -156,11 +156,12 @@ def shaver() -> Image.Image:
 
 
 def pet_shop(manifest: dict) -> Image.Image:
-    """仮のペット屋: 着せ替えの家の絵に、城主のピポの看板をのせる（絵の作業が pet-shop を描くまで）"""
+    """仮のペット屋: 着せ替えの家の絵に、城主のピポの看板猫をのせる（絵の作業が pet-shop を描くまで）。
+    看板猫は、連れて歩く子と同じくらいの背で戸口に座らせる（人と同じ背にすると、大きな猫が立っているように見える）"""
     base = Image.open(OUT / "facility" / "wardrobe-house.webp").convert("RGBA")
     base = base.transpose(Image.FLIP_LEFT_RIGHT)
-    cat = fit(Image.open(ALERT / "castle" / "pipo-sit.png").convert("RGBA"), 230)
-    base.alpha_composite(cat, (base.width // 2 - cat.width // 2 + 150, base.height - cat.height - 30))
+    cat = fit(Image.open(ALERT / "castle" / "pipo-sit.png").convert("RGBA"), 140)
+    base.alpha_composite(cat, (base.width // 2 - cat.width // 2 + 205, base.height - cat.height - 22))
     return base
 
 
