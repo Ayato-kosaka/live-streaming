@@ -74,7 +74,7 @@ import {
 } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
 import { countryNameBySlug } from "@/content/countries";
-import { dishArt, gameSize, hasGameArt, materialArt } from "@/components/game/art";
+import { dishArt, gameSize, hasGameArt, materialArt, smallSrc } from "@/components/game/art";
 import { WALK } from "@/components/game/walkers";
 import * as L from "@/components/game/layout";
 import "./gamerules.css";
@@ -220,8 +220,11 @@ function needWord(n: QuestNeed): ReactNode {
   return <span className="gr-use">{n.tier ? tierName(n.tier) : "どのおつかいでも"}×{n.count}回</span>;
 }
 
-/** 絵の目録の1枚（無ければ null）。**無い絵を、似た絵で埋めて見せない**（どの絵が足りないかを、この面で見る） */
-const artOf = (key: string) => (hasGameArt(key) ? (gameSize(key)?.src ?? null) : null);
+/**
+ * 絵の目録の1枚（無ければ null）。**無い絵を、似た絵で埋めて見せない**（どの絵が足りないかを、この面で見る）。
+ * 建物の絵は小さい写し（表の絵は背 40px ほど。元の絵は1枚 400〜900KB）
+ */
+const artOf = (key: string) => (hasGameArt(key) ? (gameSize(key)?.src ? smallSrc(gameSize(key)!.src) : null) : null);
 
 /** 絵1枚。無ければ「絵がまだ」の札 */
 function Art({ src, h = 40, label }: { src: string | null | undefined; h?: number; label?: string }) {
@@ -284,7 +287,7 @@ const COL_BY: Record<string, Record<string, string>> = {
 /** 品の id から、名前と絵（作物・めずらしい品・ペット・建物）。わからなければ null */
 function itemOf(id: string, art?: string): { name: string; src: string } | null {
   const plot = G.PLOTS.find((x) => x.id === id);
-  if (plot) return { name: plot.name, src: gameSize(`${id}:built`)?.src ?? "" };
+  if (plot) return { name: plot.name, src: smallSrc(gameSize(`${id}:built`)?.src ?? "") };
   const mat = MATERIALS.find((m) => m.id === id);
   if (mat) return { name: mat.name, src: gameSize(art ?? id)?.src ?? materialArt(id as MaterialId) ?? "" };
   return null;

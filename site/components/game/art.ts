@@ -32,9 +32,32 @@ import type { HouseDef } from "./islands/types";
  */
 export type Art = { src: string; foot: readonly [number, number]; k: number; sortUp?: number; provisional?: boolean };
 
-/** `k` は目録が持てば、それを使う（描き直した絵の縮尺が仲間の既定と違うとき。0053 の絵の仕事） */
-type Entry = { src: string; w: number; h: number; anchor: [number, number]; state?: string; provisional?: boolean; k?: number };
+/**
+ * `k` は目録が持てば、それを使う（描き直した絵の縮尺が仲間の既定と違うとき。0053 の絵の仕事）。
+ * `lo` は建物の絵（1単位 10px。G-130）の小さい写し（1単位 2.5px 前後。`tools/game/art_lo.py` が焼く。`w` `h` は写しの画素）
+ */
+type Entry = {
+  src: string;
+  w: number;
+  h: number;
+  anchor: [number, number];
+  state?: string;
+  provisional?: boolean;
+  k?: number;
+  lo?: { src: string; w: number; h: number };
+};
 const GAME = MANIFEST as unknown as Record<string, Entry>;
+
+/** 絵の道 → 小さい写しの道と、元の絵の 1px に対する写しの画素の割合 */
+const LO = new Map<string, { src: string; f: number }>();
+for (const e of Object.values(GAME)) if (e.src && e.lo?.src && !LO.has(e.src)) LO.set(e.src, { src: e.lo.src, f: e.lo.w / e.w });
+/**
+ * 建物の絵の小さい写し（無ければ null）。島の描き手は、引きと遠くの建物をこれで描き、近景のカメラの周りに入った
+ * 建物だけ元の絵に差し替える（`scene.ts` の `stepSharp`。元の絵 62枚は 25MB あり、島に入るたびに全部は読めない）
+ */
+export const loOf = (src: string) => LO.get(src) ?? null;
+/** 板・一覧に出す建物の絵の道（背 210px までの枠なので、写しで足りる）。写しの無い絵は元の道 */
+export const smallSrc = (src: string) => LO.get(src)?.src ?? src;
 const META = SPRITE_META as Record<string, { w: number; h: number; ox: number; oy: number; ow: number; oh: number }>;
 
 /** 目録の1枚。縮尺は `k`（1px あたりのワールド単位）で渡す */

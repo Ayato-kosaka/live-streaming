@@ -232,7 +232,6 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
   ["woods", "tree-fir-snow", 2098, 960, 0],
   ["woods", "tree-fir-snow", 2213, 992, 1],
   ["woods", "tree-fir-snow", 2352, 952, 1],
-  ["woods", "tree-fir-snow", 4035, 978, 0],
   ["woods", "tree-birch-snow", 4201, 951, 1],
   ["woods", "tree-fir-snow", 5378, 943, 1],
   ["woods", "tree-birch-snow", 5543, 957, 0],
@@ -415,7 +414,6 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
   ["lamps", "lamp-gas-snow", 2510, 1094, 0],
   ["lamps", "lamp-gas-snow", 2933, 1094, 0],
   ["lamps", "lamp-gas-snow", 3615, 1094, 0],
-  ["lamps", "lamp-gas-snow", 3990, 1094, 0],
   ["lamps", "lamp-gas-snow", 4285, 1974, 0],
   ["lamps", "lamp-gas-snow", 4810, 1974, 0],
   ["lamps", "lamp-gas-snow", 5162, 1974, 0],
@@ -429,8 +427,7 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
   ["lamps", "lamp-gas-snow", 4928, 1094, 0],
   ["lamps", "lamp-gas-snow", 5353, 1094, 0],
   ["lamps", "lamp-gas-snow", 1319, 2856, 0],
-  ["lamps", "lamp-gas-snow", 1674, 2856, 0],
-  ["lamps", "lamp-gas-snow", 2235, 2856, 0],
+  ["lamps", "lamp-gas-snow", 1739, 2856, 0],
   ["lamps", "lamp-gas-snow", 4265, 2856, 0],
   ["lamps", "lamp-gas-snow", 4770, 2856, 0],
   ["lamps", "lamp-gas-snow", 5223, 2856, 0],
@@ -527,13 +524,13 @@ const COOP: HouseDef = house("harbor-street", COOP_X, SHORE_DOOR, 260, 170, 280,
 
 /* ---------------------------------------------------------------- 名所の通り */
 const M_DOOR = doorY(Y_MOUNTAIN, AL);
-const [WS_X, MB_X, MC_X] = row(2555, [328, 582, 280]);
+const [WS_X, MB_X, MC_X] = row(2555, [328, 582, 410]);
 const [HF_X, SC_X] = row(4330, [548, 330]);
 const LANE_DOOR = doorY(Y_LANE, AL);
 const [CS_X, DC_X, CA_X, QL_X] = row(4330, [430, 252, 304, 400]);
 const [LB_X, TC_X, OT_X] = row(4330, [292, 406, 408]);
 const [FW_X, SD_X] = row(4310, [410, 358]);
-const [YS_X, CT_X] = row(1364, [260, 466]);
+const [YS_X, CT_X] = row(1364, [325, 466]);
 
 export const BALKANS: IslandDef = {
   key: "balkans",
@@ -641,7 +638,7 @@ export const BALKANS: IslandDef = {
     /* 山すその通り: 白い大階段・湯の館・クッキー屋台（湯の館は山の湯の口） */
     plot("mountain-road", "white-stairs", "slope", WS_X, M_DOOR, 328, 190, 340),
     plot("mountain-road", "mineral-baths", "spring", MB_X, M_DOOR, 582, 190, 320),
-    plot("mountain-road", "mountain-cookie-stand", "mountain-shoulder", MC_X, M_DOOR, 280, 150, 280 + 20),
+    plot("mountain-road", "mountain-cookie-stand", "mountain-shoulder", MC_X, M_DOOR, 410, 150, 300),
     /* 滝つぼの東の岩棚（マトカ渓谷の船着き場） */
     plot("mountain-road-w", "canyon-boathouse", "lakeside", 1560, M_DOOR, 422, 160, 300),
     /* 川の西: 岩の丘の上の城壁・旧市街のバザール */
@@ -664,7 +661,7 @@ export const BALKANS: IslandDef = {
     plot("meadow-road", "honey-fair", "meadow", HF_X, M_DOOR, 548, 180, 300),
     plot("meadow-road", "space-capsule", "hilltop", SC_X, M_DOOR, 330, 190, 320),
     /* 浜の遊歩道（西）: ヨーグルトの店・円柱の劇場 */
-    plot("promenade-w", "yogurt-shop", "waterfront-park", YS_X, SHORE_DOOR, 260, 160, 300),
+    plot("promenade-w", "yogurt-shop", "waterfront-park", YS_X, SHORE_DOOR, 325, 160, 300),
     plot("promenade-w", "column-theatre", "square-facing", CT_X, SHORE_DOOR, 466, 200, 380),
     /* 浜の遊歩道（まん中。鶏小屋の両どなり）: 劇場前の市・スケート場の大きな市 */
     plot("harbor-street", "xmas-market-theatre", "square-facing", XT_X, SHORE_DOOR, 392, 160, 300),

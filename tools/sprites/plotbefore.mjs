@@ -16,6 +16,7 @@
  *   node tools/sprites/plotbefore.mjs statue-bridge
  *
  * 建った絵の無い予定地は焼かない（一覧では足場の絵、島には出さない。`art.ts` の `plotListArt`）。
+ * 焼いたら `python3 tools/game/art_lo.py` で小さい写し（目録の `lo`）も焼き直す（書き直した行は `lo` を持たない）。
  */
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";

@@ -19,7 +19,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PLOTS, plotOrder, questProgress, type IslandState, type Plot } from "@/content/game";
-import { hasGameArt, hasPlotArt, plotArt, plotBeforeSrc } from "./art";
+import { hasGameArt, hasPlotArt, plotArt, plotBeforeSrc, smallSrc } from "./art";
 import { EMPTY_ISLAND, NeedList } from "./quest";
 import { Panel } from "./Help";
 import { Stars, type Play } from "./ui";
@@ -49,9 +49,10 @@ const STAGE_CLASS: Record<Stage, string> = { built: "is-made", plan: "is-have", 
  */
 function PlotArt({ id, stage, pct, big }: { id: string; stage: Stage; pct: number; big?: boolean }) {
   const art = hasPlotArt(id);
-  const before = plotBeforeSrc(id);
+  /* 枠は幅 112px まで。建物の絵は小さい写しで足りる（元の絵は1枚 400〜900KB。一覧の 25 枚で 10MB を超える） */
+  const before = smallSrc(plotBeforeSrc(id));
   const baked = hasGameArt(`${id}:before`);
-  const built = art ? plotArt(id, true).src : "";
+  const built = art ? smallSrc(plotArt(id, true).src) : "";
   /* 建った絵も影絵も無い建物の「工事まえ」は、足場の絵を出さない（工事が始まったように見える）。影だけと「？」 */
   const ghost = !art && !baked;
   return (
@@ -75,7 +76,7 @@ function PlotArt({ id, stage, pct, big }: { id: string; stage: Stage; pct: numbe
           {stage === "plan" && art && pct > 0 && (
             <img
               className="gp-bp-rise"
-              src={plotArt(id, true).src}
+              src={built}
               alt=""
               draggable={false}
               loading="lazy"
@@ -174,7 +175,7 @@ function Memory({ pl, leave, big }: { pl: Plot; leave: (href: string) => void; b
     return (
       <div className="gp-memory is-big">
         <span className="gp-memory-art" aria-hidden>
-          <img src={plotArt(pl.id, true).src} alt="" draggable={false} loading="lazy" />
+          <img src={smallSrc(plotArt(pl.id, true).src)} alt="" draggable={false} loading="lazy" />
         </span>
         <a className="gp-polaroid" href={watch} target="_blank" rel="noopener noreferrer">
           <img src={`https://i.ytimg.com/vi/${pl.seen.videoId}/mqdefault.jpg`} alt="この日の配信" width={320} height={180} loading="lazy" decoding="async" draggable={false} />
@@ -199,7 +200,7 @@ function Memory({ pl, leave, big }: { pl: Plot; leave: (href: string) => void; b
   return (
     <div className="gp-memory">
       <span className="gp-postcard" aria-hidden>
-        <img src={plotArt(pl.id, true).src} alt="" draggable={false} loading="lazy" />
+        <img src={smallSrc(plotArt(pl.id, true).src)} alt="" draggable={false} loading="lazy" />
       </span>
       <div className="gp-memory-main">
         <span className="gp-memory-head">

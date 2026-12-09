@@ -56,7 +56,7 @@ import {
   AYATO_WALK_ROW,
   AYATO_WALK_SRC,
 } from "@/lib/ayatoArt";
-import { ART, FARM_BED_W, bridgeArt, farmArt, gameSize, hasGameArt, plotArt, rideArt, sceneDish, spriteArt, stoveArt, townArt, unplaced, type Art } from "./art";
+import { ART, FARM_BED_W, bridgeArt, farmArt, gameSize, hasGameArt, loOf, plotArt, rideArt, sceneDish, spriteArt, stoveArt, townArt, unplaced, type Art } from "./art";
 import { bedLooks, farmStage, type BedLook, type FarmStage } from "./farm";
 import { KEEPERS, STORE_AT, STORE_LABEL, isKeeper } from "./keepers";
 import { rideOf } from "./rides";
@@ -432,40 +432,58 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /* ------------------------------------------------------------ 絵を読む */
 
   const tex = new Map<string, Texture>();
-  /** 読んだときに縮めた割合（1 なら元のまま）。置くときに戻す */
+  /** 読んだ絵の画素が、元の絵の 1px の何倍か（1 なら元のまま。小さい写しなら 0.25 前後）。置くときに戻す */
   const shrink = new Map<string, number>();
   const loading = new Map<string, Promise<Texture | null>>();
   const owned: Texture[] = [];
+  /** 建物の絵の、いちばん大きく使うときの縮尺（元の絵の 1px あたりの単位）。元の絵に差し替えるときに使う */
+  const kOf = new Map<string, number>();
+  /** 小さい写しで読んだ建物の絵（道 → 写し）。元の絵から写しに戻すときに使う */
+  const loTex = new Map<string, { t: Texture; f: number }>();
+  /** 元の絵に差し替えた建物の絵（道 → 元の絵。読んでいるあいだは null） */
+  const hiTex = new Map<string, { t: Texture; f: number } | null>();
+  /** 建物の絵の画素の置き場 → 絵の道（写しも元の絵も。近景の周りの建物を探すときに引く） */
+  const srcUrl = new Map<unknown, string>();
+
+  /** 読んだ絵を、割合 `f`（読んだ絵の 1px に対する）まで縮めて画素の置き場にする。縮めなかったら `f` は 1 */
+  function texOf(img: HTMLImageElement, f: number): { t: Texture; f: number } {
+    if (f >= 0.8) return { t: new Texture({ source: new ImageSource({ resource: img, autoGenerateMipmaps: true }) }), f: 1 };
+    const cv = document.createElement("canvas");
+    cv.width = Math.max(1, Math.round(img.naturalWidth * f));
+    cv.height = Math.max(1, Math.round(img.naturalHeight * f));
+    const c = cv.getContext("2d")!;
+    c.imageSmoothingQuality = "high";
+    c.drawImage(img, 0, 0, cv.width, cv.height);
+    return { t: new Texture({ source: new CanvasSource({ resource: cv, autoGenerateMipmaps: true }) }), f: cv.width / img.naturalWidth };
+  }
 
   /**
    * 絵を1枚読む。`k` はその絵をいちばん大きく使うときの縮尺（1px あたりのワールド単位）。
-   * 絵の寸法で決まるとき（姿）は、元の絵の高さ（px）から縮尺を出す関数で渡す
+   * 絵の寸法で決まるとき（姿）は、元の絵の高さ（px）から縮尺を出す関数で渡す。
+   * 建物の絵は、まず小さい写し（`art.ts` の `loOf`。1単位 2.5px 前後）を読む。引きと遠くの建物はこれで足り、
+   * 近景のカメラの周りに入った建物だけ `stepSharp` が元の絵に差し替える（写しが読めなければ元の絵を読む）
    */
   function need(url: string, k: number | ((px: number) => number)): Promise<Texture | null> {
     const had = tex.get(url);
     if (had) return Promise.resolve(had);
     const wait = loading.get(url);
     if (wait) return wait;
-    const p = loadImage(url).then((img) => {
+    const lo = loOf(url);
+    const p = (lo ? loadImage(lo.src) : Promise.resolve(null)).then(async (small) => {
+      const img = small ?? (await loadImage(url));
       if (!img) return null;
-      const kk = typeof k === "number" ? k : k(img.naturalHeight);
-      const f = Math.min(1, kk * pxMax * 1.1);
-      let t: Texture;
-      if (f < 0.8) {
-        const cv = document.createElement("canvas");
-        cv.width = Math.max(1, Math.round(img.naturalWidth * f));
-        cv.height = Math.max(1, Math.round(img.naturalHeight * f));
-        const c = cv.getContext("2d")!;
-        c.imageSmoothingQuality = "high";
-        c.drawImage(img, 0, 0, cv.width, cv.height);
-        t = new Texture({ source: new CanvasSource({ resource: cv, autoGenerateMipmaps: true }) });
-        shrink.set(url, cv.width / img.naturalWidth);
-      } else {
-        t = new Texture({ source: new ImageSource({ resource: img, autoGenerateMipmaps: true }) });
+      const base = small ? lo!.f : 1;
+      const kk = typeof k === "number" ? k : k(img.naturalHeight / base);
+      const got = texOf(img, Math.min(1, (kk * pxMax * 1.1) / base));
+      owned.push(got.t);
+      tex.set(url, got.t);
+      shrink.set(url, base * got.f);
+      if (small) {
+        kOf.set(url, kk);
+        loTex.set(url, { t: got.t, f: base * got.f });
+        srcUrl.set(got.t.source, url);
       }
-      owned.push(t);
-      tex.set(url, t);
-      return t;
+      return got.t;
     });
     loading.set(url, p);
     return p;
@@ -3665,6 +3683,94 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     hudCache = fr ? [...fr.querySelectorAll<HTMLElement>(".gi-look, .gm-watch, .gi-atlas")] : [];
     return hudCache;
   }
+  /* ------------------------------------------------------------ 建物の絵の細かさ（近景の周りだけ元の絵） */
+
+  /**
+   * 建物の絵を差し替える。その絵の画素の置き場を使っている置き物を全部、映る大きさを変えずに付け替える
+   * （橋の予定地は手前と奥の2枚に切ってあるので、切り口も同じ割合で付け替える）
+   */
+  function swapTex(url: string, to: { t: Texture; f: number }) {
+    const from = tex.get(url);
+    if (!from || from === to.t) return;
+    const r = to.f / (shrink.get(url) ?? 1);
+    tex.set(url, to.t);
+    shrink.set(url, to.f);
+    const W = to.t.source.width;
+    const H = to.t.source.height;
+    const walk = (c: Container) => {
+      for (const ch of c.children) {
+        if (ch instanceof Sprite && ch.texture.source === from.source) {
+          const fr = ch.texture.frame;
+          if (ch.texture === from) ch.texture = to.t;
+          else {
+            const x = Math.min(fr.x * r, W - 1);
+            const y = Math.min(fr.y * r, H - 1);
+            ch.texture = new Texture({ source: to.t.source, frame: new Rectangle(x, y, Math.min(fr.width * r, W - x), Math.min(fr.height * r, H - y)) });
+          }
+          ch.scale.set(ch.scale.x / r, ch.scale.y / r);
+        }
+        if (ch.children.length) walk(ch);
+      }
+    };
+    walk(stage);
+  }
+  /** 元の絵を読んで差し替える（読み終わる前に要らなくなったら捨てる） */
+  function sharpen(url: string) {
+    if (hiTex.has(url)) return;
+    hiTex.set(url, null);
+    void loadImage(url).then((img) => {
+      if (!alive || !img || hiTex.get(url) !== null) return;
+      const hi = texOf(img, Math.min(1, (kOf.get(url) ?? 1) * pxMax * 1.1));
+      owned.push(hi.t);
+      srcUrl.set(hi.t.source, url);
+      hiTex.set(url, hi);
+      swapTex(url, hi);
+    });
+  }
+  /** 写しに戻して、元の絵の画素を捨てる */
+  function blunt(url: string) {
+    const hi = hiTex.get(url);
+    if (hi === undefined) return;
+    hiTex.delete(url);
+    const lo = loTex.get(url);
+    if (!hi || !lo) return;
+    swapTex(url, lo);
+    srcUrl.delete(hi.t.source);
+    const i = owned.indexOf(hi.t);
+    if (i >= 0) owned.splice(i, 1);
+    hi.t.destroy(true);
+  }
+  let sharpAt = -1e9;
+  /**
+   * 近景のカメラの周り（画面の外の1画面ぶんまで）に入った建物だけ、元の絵（1単位 10px）に差し替える。
+   * 2画面ぶんより離れた建物と、引きの建物は写しに戻す（元の絵は写しの 16倍の画素で、スマホの絵の置き場に全部は入らない）
+   */
+  function stepSharp(now: number) {
+    if (poster || !loTex.size || now - sharpAt < 250) return;
+    sharpAt = now;
+    const near = mode === "near" ? !tr || tr.target === "near" : !!tr && tr.target === "near";
+    const want = new Set<string>();
+    const keep = new Set<string>();
+    if (near) {
+      const v = nearView();
+      for (const c of things.children) {
+        if (!(c instanceof Sprite) || !c.visible) continue;
+        const url = srcUrl.get(c.texture.source);
+        if (!url) continue;
+        const tw = c.texture.width * Math.abs(c.scale.x);
+        const th = c.texture.height * Math.abs(c.scale.y);
+        const x0 = c.x - tw * (c.scale.x < 0 ? 1 - c.anchor.x : c.anchor.x);
+        const y0 = c.y - th * c.anchor.y;
+        const dx = Math.max(v.x0 - (x0 + tw), x0 - (v.x0 + v.w), 0) / v.w;
+        const dy = Math.max(v.y0 - (y0 + th), y0 - (v.y0 + v.h), 0) / v.h;
+        if (dx <= 1 && dy <= 1) want.add(url);
+        if (dx <= 2 && dy <= 2) keep.add(url);
+      }
+    }
+    for (const url of want) sharpen(url);
+    for (const url of [...hiTex.keys()]) if (!keep.has(url)) blunt(url);
+  }
+
   const SEE_A = 0.45;
   const seeThrough = new Set<Sprite>();
   function stepSeeThrough(dt: number) {
@@ -3747,6 +3853,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     lastView = v;
     lastS = s;
     stepFine(v, now);
+    stepSharp(now);
     stepSnow(dt, W, vh());
     world.scale.set(s);
     /* 近景で止まっているときだけ画素にそろえる（絵がにじまない）。全景と切り替えの途中はそろえない
@@ -3945,6 +4052,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       others: () => [...walkers.values()].filter((v) => v.box.visible).map((v) => ({ icon: v.icon, x: v.box.x, y: v.box.y })),
       /** 連れているペットの足元（ワールド単位）。連れていなければ null */
       pet: () => (pet.id && petBox.visible ? { id: pet.id, x: pet.x, y: pet.y } : null),
+      /** 建物の絵の細かさ: 元の絵に差し替えた道・読んでいる数・写しで描いている数（`stepSharp`） */
+      sharp: () => ({
+        hi: [...hiTex.entries()].filter(([, v]) => v).map(([k]) => k),
+        loading: [...hiTex.values()].filter((v) => !v).length,
+        lo: loTex.size,
+      }),
       /** 置き物の前後（物ごとの足元の線・いまの zIndex・作り直す前の zIndex・枠の中の矩形） */
       things: () => {
         const out: { label: string; kind: string; z: number; sort: number; legacy: number | null; b: number[] }[] = [];

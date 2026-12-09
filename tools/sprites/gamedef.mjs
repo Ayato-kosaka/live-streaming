@@ -24,7 +24,8 @@
  * 7. 当たり（前の版から引き継ぐ）: 降り立つ点から着く・立つ所が歩ける・橋の外の川の上を歩けない・飾りの足元・畑
  */
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { register } from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -134,6 +135,49 @@ function heightProblems(def) {
   }
   return out;
 }
+/** 建物の目録の鍵（名所は建った絵と建つ前の絵の2つ）。絵の無い建物は空 */
+function artKeysOf(def, b) {
+  if (b.kind === "landmark") return [`${b.id.replace(/^plot:/, "")}:built`, `${b.id.replace(/^plot:/, "")}:plan`];
+  const houses = {
+    ...Object.fromEntries(Object.entries(def.town).map(([k, h]) => [`town:${k}`, h])),
+    recipe: def.recipe,
+    store: def.store,
+    petshop: def.petShop,
+    wardrobe: def.wardrobe,
+    ...Object.fromEntries(newFacilities(def)),
+  };
+  return houses[b.id]?.art ? [houses[b.id].art] : [];
+}
+/** 写しの細かさの帯（1単位あたりの px。`tools/game/art_lo.py` の LO_PPU 2.5 の前後） */
+const LO_PPU = [2, 3];
+const sha12 = (path) => createHash("sha1").update(readFileSync(path)).digest("hex").slice(0, 12);
+/**
+ * 建物の絵の小さい写し（描き手が最初に読む。近景の周りだけ元の絵に差し替える）: 目録の `lo` が在り、置き場に在り、
+ * 1単位 2〜3px で、元の絵の中身と合う（`of`）。`sizeOf` は鍵 → 目録の行
+ */
+function loProblems(def, sizeOf = gameSize) {
+  const out = [];
+  const seen = new Set();
+  for (const b of makeGeo(def).buildings()) {
+    for (const key of artKeysOf(def, b)) {
+      const e = sizeOf(key);
+      if (!e?.src || seen.has(e.src) || !e.src.match(/^\/game\/(house|facility|plot)\//) || Math.max(e.w, e.h) <= 2048) continue;
+      seen.add(e.src);
+      if (!e.lo?.src) {
+        out.push(`${key} 写しが無い`);
+        continue;
+      }
+      if (!existsSync(join(SITE, "public", e.lo.src))) {
+        out.push(`${key} 写しの絵が無い（${e.lo.src}）`);
+        continue;
+      }
+      const ppu = (e.lo.h * (e.anchor?.[1] ?? 1)) / b.h;
+      if (ppu < LO_PPU[0] || ppu > LO_PPU[1]) out.push(`${key} 1単位 ${r1(ppu)}px`);
+      if (e.lo.of !== sha12(join(SITE, "public", e.src))) out.push(`${key} 元の絵が描き直されている`);
+    }
+  }
+  return out;
+}
 /** 飾りの描いた背（ワールド単位）。目録の絵はその縮尺で、借りた絵は表の背で描く */
 function propH(key) {
   const g = gameSize(key);
@@ -169,6 +213,14 @@ if (!DECOR_ONLY) {
     `${kinds.length - q.length}/${kinds.length} 種（${kinds.map((k) => `${k.replace(/^(tree|lamp)-/, "")} ${r1(propH(k) / AVATAR_H)}`).join("・")}）${q.length ? `。外: ${q.join("・")}` : ""}`,
   );
   control("建物", "樅の木の背を 140 にした定義", propProblems(DEF, (k) => (k === "tree-fir-snow" ? 140 : propH(k))));
+  const lp = loProblems(DEF);
+  const ln = new Set(makeGeo(DEF).buildings().flatMap((b) => artKeysOf(DEF, b).map((k) => gameSize(k)?.lo?.src).filter(Boolean))).size;
+  row("建物", `絵の小さい写し（1単位 ${LO_PPU.join("〜")}px・元の絵と同じ。tools/game/art_lo.py）`, lp.length === 0 && ln > 0, `${ln}枚${lp.length ? `。外: ${lp.slice(0, 4).join("・")}` : ""}`);
+  control(
+    "建物",
+    "観覧車の写しの `of` を1字変えた目録",
+    loProblems(DEF, (k) => (k === "ferris-wheel:built" ? { ...gameSize(k), lo: { ...gameSize(k).lo, of: "x" + gameSize(k).lo.of.slice(1) } } : gameSize(k))),
+  );
 }
 
 /* ------------------------------------------------------------ 2. 正面と並び（G-134） */
