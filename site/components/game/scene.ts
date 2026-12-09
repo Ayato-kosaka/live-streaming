@@ -1276,7 +1276,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     /* 同じ絵の住人を隠す（いま歩いている本人が、日替わりの住人と2人に見えない） */
     const live = new Set([...walkers.values()].map((v) => v.icon));
     for (const f of folk) {
-      const hide = live.has(f.icon);
+      /* 話している・話しに近づいている住人は、話し終わるまで隠さない */
+      const hide = live.has(f.icon) && !f.talk && !f.hold;
       if (hide) f.box.visible = false;
       else if (f.fig.texture !== Texture.EMPTY && !f.box.visible) f.box.visible = true;
     }
