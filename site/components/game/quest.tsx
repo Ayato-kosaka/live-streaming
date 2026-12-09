@@ -15,7 +15,7 @@ import { facilitiesOf, nextFacility, openFacilities, questProgress, type Facilit
 import { cropArt, farmPlotArt, menuTileArt, stoveArt } from "./art";
 import RideArt from "./Ride";
 import { Bar, Go, Pic } from "./ui";
-import { NAMES, TIER_MARK, dishImg, dishName, materialName, tierName } from "./words";
+import { HEN_NAME, NAMES, TIER_MARK, dishImg, dishName, materialName, tierName } from "./words";
 
 /** 島の答えが無いときの数え（進みは 0） */
 export const EMPTY_ISLAND: IslandState = { island: "", cooks: {}, errands: {}, harvests: {}, open: {}, base: {}, people: {}, first: null, at: 0 };
@@ -89,7 +89,7 @@ const KIND: Record<FacilityKind, { name: string; unit: string; busy: string; spo
   stove: { name: "かまど", unit: "基", busy: "いま使っている", spot: "kitchen", all: "かまどは、ぜんぶ使えるようになりました" },
   field: { name: "畑", unit: "区画", busy: "いま育てている", spot: "farm", all: "畑は、ぜんぶ使えるようになりました" },
   /* 行き方は鶏が出かける所（鶏小屋の前の停留所。おつかいの地区。G-136） */
-  hen: { name: NAMES.errand, unit: "羽", busy: "いま出かけている", spot: "errand", all: "野鳥は、ぜんぶそろいました" },
+  hen: { name: HEN_NAME, unit: "羽", busy: "いま出かけている", spot: "errand", all: "野鳥は、ぜんぶそろいました" },
 };
 
 /**

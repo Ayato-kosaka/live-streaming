@@ -26,8 +26,9 @@ export const NAMES = {
   farm: "畑",
   market: "市場",
   recipe: "レシピ屋",
-  /* 「おつかい鶏」から改めた（あやと 2026-12-09「おつかい鶏って変な名前ですね。野鳥冒険に揃えましょう」。G-153） */
-  errand: "野鳥",
+  /* 冒険の入口と板の名前。「おつかい鶏」から改めた（あやと 2026-12-09「おつかい鶏って変な名前ですね。野鳥冒険に揃えましょう」。G-153）。
+     出かける鳥そのものは「野鳥」（`HEN_NAME`） */
+  errand: "野鳥冒険",
   seed: "種の小屋",
   vet: "動物病院",
   petshop: "ペット屋",
@@ -44,6 +45,9 @@ export const NAMES = {
 /** 趣味のメニューの名前（G-139。園芸は「園芸手帳」）。レベルの1枚・札の頭は `HOBBY_NAME`（`HOBBIES` の名前） */
 export const HOBBY_TILE: Readonly<Record<HobbyId, string>> = { errand: "野鳥冒険", farm: "園芸手帳", cook: "クッキング", pet: "ペット" };
 export const hobbyName = (id: HobbyId) => findHobby(id)?.name ?? HOBBY_TILE[id];
+
+/** 冒険に出かける鳥そのものの名前（G-153。前は「おつかい鶏」） */
+export const HEN_NAME = "野鳥";
 
 export type HelpId = Exclude<keyof typeof NAMES, "menu" | "route" | "howto" | "coop">;
 

@@ -874,9 +874,9 @@ export const FIELDS: readonly Facility[] = [
 
 /** おつかい鶏（最大3羽。G-120・G-121）。鶏小屋に住み、1羽が1件のおつかいに出る */
 export const HENS: readonly Facility[] = [
-  { id: "hen-1", name: "はじめの鶏", kind: "hen", needs: null },
-  { id: "hen-2", name: "2羽目の鶏", kind: "hen", needs: [errandNeed(null, 15), dishNeed(null, 10)] },
-  { id: "hen-3", name: "3羽目の鶏", kind: "hen", needs: [errandNeed("l", 150), dishNeed(null, 600), cropNeed(null, 600)] },
+  { id: "hen-1", name: "はじめの野鳥", kind: "hen", needs: null },
+  { id: "hen-2", name: "2羽目の野鳥", kind: "hen", needs: [errandNeed(null, 15), dishNeed(null, 10)] },
+  { id: "hen-3", name: "3羽目の野鳥", kind: "hen", needs: [errandNeed("l", 150), dishNeed(null, 600), cropNeed(null, 600)] },
 ];
 
 export const FACILITY_KINDS: readonly FacilityKind[] = ["stove", "field", "hen"];
