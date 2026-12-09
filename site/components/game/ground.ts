@@ -654,7 +654,7 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
    * 道と石の広場の外の雪の縁（近景の作り込み）。道より先に塗るので、ほかの道が交わる所では道の面が上に乗り、
    * 雪の帯が道を横切らない
    */
-  for (const p of def.paths) {
+  for (const p of [...def.paths, ...(def.aprons ?? [])]) {
     if (p.surface === "boardwalk") continue;
     soft(ctx, 2.5, lineBox(p.pts, p.w / 2 + 14), (c) => {
       for (const side of [-1, 1]) {
@@ -691,7 +691,8 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
    * 道と面は、下になる種類から塗る（雪 → 板 → 灰の石畳 → 黄土の煉瓦）。交わる所では上の道が下の道を切り、
    * 灰の石と半透明の灰の帯が黄色い煉瓦の上に散らない（第3周・デザインの高「道の交わりが汚れに見える」）
    */
-  const paths = [...def.paths].sort((a, b) => surfaceRank(a.surface) - surfaceRank(b.surface));
+  /* 店の戸口の石畳の口（`aprons`）も道と同じ塗りで描く（歩く網には入れない） */
+  const paths = [...def.paths, ...(def.aprons ?? [])].sort((a, b) => surfaceRank(a.surface) - surfaceRank(b.surface));
   const areas = [...def.areas].sort((a, b) => surfaceRank(a.surface) - surfaceRank(b.surface));
   paths.forEach((p, i) => {
     const s = p.surface ?? (p.kind === "stone" ? "cobble-grey" : "packed-snow");
@@ -831,7 +832,7 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
    * 道が交わる所・広場に道が入る所で、縁石が道を横切らない
    */
   layer(ctx, all, (c) => {
-    for (const p of def.paths) {
+    for (const p of [...def.paths, ...(def.aprons ?? [])]) {
       if (p.surface !== "cobble-ochre" && p.surface !== "cobble-grey") continue;
       if (CLIP && !hits(lineBox(p.pts, p.w))) continue;
       const ochre = p.surface === "cobble-ochre";
@@ -849,7 +850,7 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
       curbRing(c, a.x, a.y, a.rx, a.ry, ochre ? "#efe4c8" : "#e4e0d8", "#9a9284");
     }
     c.globalCompositeOperation = "destination-out";
-    for (const p of def.paths) {
+    for (const p of [...def.paths, ...(def.aprons ?? [])]) {
       if (p.surface === "boardwalk") continue;
       stroke(c, p.pts, Math.max(8, p.w - 18), "#000000");
     }
@@ -921,7 +922,8 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
     }
   }
   /* 戸口の段と足ふきマット、家の角の雪の吹きだまり（近景の作り込み）。家の足元の線（y）が戸口 */
-  for (const h of [...Object.values(def.town), def.recipe, ...(def.wardrobe ? [def.wardrobe] : [])]) {
+  /* 売店とペット屋も、街の家と同じ戸口の段とマットにそろえる（売店は石畳の口の上） */
+  for (const h of [...Object.values(def.town), def.recipe, def.wardrobe, def.store, def.petShop]) {
     if (!h) continue;
     const sw = Math.min(46, h.footprint.w * 0.34);
     const box = ebox(h.x, h.y + 8, h.footprint.w / 2 + 30, 26);

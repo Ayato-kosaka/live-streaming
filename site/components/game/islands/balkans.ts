@@ -202,34 +202,33 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
   ["boulevard", "planter-fir", 2092, 1001, 1],
   ["boulevard", "planter-fir", 1632, 859, 1],
   ["boulevard", "lamp-gas-snow", 1756, 975, 0],
-  ["boulevard", "lamp-gas-snow", 1725, 976, 1],
   ["boulevard", "lamp-gas-snow", 1886, 977, 0],
-  ["bazaar", "market-stall-veg", 750, 848, 0],
-  ["bazaar", "market-stall-dairy-honey", 810, 848, 0],
-  ["bazaar", "market-stall-bakery", 870, 848, 0],
-  ["bazaar", "kilim-rail", 863, 775, 0],
-  ["bazaar", "kilim-rail", 775, 780, 0],
-  ["bazaar", "pepper-rack", 637, 813, 1],
-  ["bazaar", "pepper-rack", 811, 763, 1],
-  ["bazaar", "pottery-stack", 801, 935, 0],
-  ["bazaar", "pottery-stack", 765, 932, 1],
-  ["bazaar", "beehive-snow", 818, 785, 1],
-  ["bazaar", "string-lights-warm", 697, 775, 0],
-  ["bazaar", "string-lights-warm", 833, 778, 1],
+  ["boulevard", "lamp-gas-snow", 2020, 898, 0],
+  ["bazaar", "market-stall-veg", 652, 846, 0],
+  ["bazaar", "market-stall-dairy-honey", 748, 848, 0],
+  ["bazaar", "market-stall-bakery", 878, 850, 0],
+  ["bazaar", "kilim-rail", 762, 789, 1],
+  ["bazaar", "kilim-rail", 658, 791, 0],
+  ["bazaar", "pepper-rack", 878, 813, 1],
+  ["bazaar", "pottery-stack", 864, 940, 1],
+  ["bazaar", "pottery-stack", 788, 939, 1],
+  ["bazaar", "beehive-snow", 888, 776, 0],
+  ["bazaar", "string-lights-warm", 706, 810, 0],
   ["kitchen-courtyard", "courtyard-well", 640, 1066, 0],
   ["kitchen-courtyard", "kilim-rail", 562, 1143, 1],
   ["kitchen-courtyard", "firewood-stack", 524, 1067, 0],
   ["kitchen-courtyard", "firewood-stack", 717, 1102, 1],
   ["kitchen-courtyard", "badnjak-bundle", 549, 1099, 1],
   ["kitchen-courtyard", "lamp-gas-snow", 690, 1137, 0],
+  ["kitchen-courtyard", "lamp-gas-snow", 614, 1187, 0],
   ["kitchen-courtyard", "pergola-winter", 640, 978, 0],
   ["theatre-garden", "xmas-chalet-small", 1052, 1550, 1],
-  ["theatre-garden", "xmas-chalet-small", 1249, 1524, 0],
-  ["theatre-garden", "bench-snow", 1199, 1553, 0],
-  ["theatre-garden", "bench-snow", 992, 1453, 1],
-  ["theatre-garden", "tree-fir-lights", 1105, 1563, 0],
-  ["theatre-garden", "lamp-gas-snow", 1183, 1521, 1],
-  ["theatre-garden", "lamp-gas-snow", 1085, 1522, 1],
+  ["theatre-garden", "xmas-chalet-small", 994, 1442, 1],
+  ["theatre-garden", "bench-snow", 1164, 1565, 1],
+  ["theatre-garden", "bench-snow", 1103, 1563, 1],
+  ["theatre-garden", "tree-fir-lights", 1090, 1520, 1],
+  ["theatre-garden", "lamp-gas-snow", 1008, 1532, 0],
+  ["theatre-garden", "lamp-gas-snow", 1041, 1445, 1],
   ["waterfront-park", "tree-birch-snow", 1727, 1370, 0],
   ["waterfront-park", "tree-birch-snow", 1738, 1423, 0],
   ["waterfront-park", "tree-birch-snow", 1718, 1404, 1],
@@ -242,37 +241,37 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
   ["waterfront-park", "snowman", 1773, 1427, 1],
   ["waterfront-park", "sled", 1834, 1407, 1],
   ["waterfront-park", "lamp-gas-snow", 1820, 1388, 1],
-  ["waterfront-park", "lamp-gas-snow", 1829, 1456, 0],
   ["waterfront-park", "lamp-gas-snow", 1663, 1366, 0],
-  ["waterfront-park", "string-lights-warm", 1791, 1437, 1],
-  ["riverbanks", "boat-snow", 1129, 473, 1],
-  ["riverbanks", "boat-snow", 1122, 684, 0],
+  ["waterfront-park", "lamp-gas-snow", 1741, 1455, 0],
+  ["waterfront-park", "string-lights-warm", 1814, 1470, 0],
+  ["riverbanks", "boat-snow", 755, 1307, 0],
+  ["riverbanks", "boat-snow", 1085, 684, 0],
+  ["riverbanks", "rock-snow-a", 1123, 472, 1],
+  ["riverbanks", "rock-snow-b", 1076, 789, 0],
   ["riverbanks", "rock-snow-a", 1008, 470, 0],
-  ["riverbanks", "rock-snow-b", 966, 522, 0],
-  ["riverbanks", "rock-snow-a", 1093, 655, 1],
-  ["riverbanks", "rock-snow-b", 986, 1396, 0],
-  ["riverbanks", "rock-snow-a", 946, 1466, 1],
+  ["riverbanks", "rock-snow-b", 799, 1270, 0],
+  ["riverbanks", "rock-snow-a", 986, 1396, 0],
+  ["riverbanks", "rock-snow-b", 946, 1466, 1],
+  ["riverbanks", "rock-snow-a", 1090, 720, 0],
   ["riverbanks", "rock-snow-b", 1118, 620, 1],
-  ["riverbanks", "rock-snow-a", 1081, 788, 1],
-  ["riverbanks", "rock-snow-b", 898, 743, 1],
-  ["riverbanks", "bush-rosehip", 1005, 1377, 0],
+  ["riverbanks", "bush-rosehip", 1100, 638, 0],
   ["riverbanks", "bush-rosehip", 942, 1503, 0],
-  ["riverbanks", "bush-rosehip", 697, 1356, 0],
+  ["riverbanks", "bush-rosehip", 1081, 810, 0],
+  ["riverbanks", "bush-rosehip", 722, 1344, 0],
   ["riverbanks", "bush-rosehip", 1064, 1257, 1],
   ["riverbanks", "bush-rosehip", 1065, 1104, 1],
-  ["riverbanks", "bush-rosehip", 1067, 814, 1],
-  ["riverbanks", "tree-poplar-winter", 975, 502, 0],
-  ["riverbanks", "tree-poplar-winter", 905, 1503, 0],
-  ["riverbanks", "tree-poplar-winter", 1014, 1353, 0],
-  ["riverbanks", "tree-poplar-winter", 958, 1440, 0],
-  ["riverbanks", "tree-poplar-winter", 976, 1421, 1],
-  ["riverbanks", "tree-poplar-winter", 1140, 503, 0],
-  ["riverbanks", "tree-poplar-winter", 1111, 934, 0],
-  ["riverbanks", "tree-poplar-winter", 1004, 1410, 1],
-  ["riverbanks", "tree-poplar-winter", 813, 1282, 1],
-  ["riverbanks", "tree-poplar-winter", 829, 1251, 0],
-  ["riverbanks", "tree-poplar-winter", 923, 1522, 1],
-  ["riverbanks", "tree-poplar-winter", 1091, 765, 1],
+  ["riverbanks", "tree-poplar-winter", 1130, 687, 0],
+  ["riverbanks", "tree-poplar-winter", 845, 1198, 1],
+  ["riverbanks", "tree-poplar-winter", 797, 1294, 0],
+  ["riverbanks", "tree-poplar-winter", 873, 1003, 1],
+  ["riverbanks", "tree-poplar-winter", 1122, 1154, 1],
+  ["riverbanks", "tree-poplar-winter", 1073, 765, 1],
+  ["riverbanks", "tree-poplar-winter", 1148, 660, 1],
+  ["riverbanks", "tree-poplar-winter", 818, 1244, 0],
+  ["riverbanks", "tree-poplar-winter", 968, 482, 0],
+  ["riverbanks", "tree-poplar-winter", 1142, 935, 0],
+  ["riverbanks", "tree-poplar-winter", 1105, 1172, 1],
+  ["riverbanks", "tree-poplar-winter", 897, 717, 0],
   ["north-mountain", "tree-fir-snow", 1940, 408, 1],
   ["north-mountain", "tree-fir-snow", 1448, 386, 1],
   ["north-mountain", "tree-fir-snow", 1521, 403, 0],
@@ -398,15 +397,16 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
   ["east-woods", "tree-birch-snow", 2032, 1131, 1],
   ["street-lights", "lamp-gas-snow", 1383, 1291, 0],
   ["street-lights", "lamp-gas-snow", 1165, 1181, 0],
-  ["street-lights", "lamp-gas-snow", 892, 760, 1],
   ["street-lights", "lamp-gas-snow", 876, 985, 0],
-  ["street-lights", "lamp-gas-snow", 876, 942, 1],
+  ["street-lights", "lamp-gas-snow", 850, 811, 0],
   ["street-lights", "lamp-gas-snow", 902, 697, 1],
-  ["street-lights", "lamp-gas-snow", 1115, 1171, 1],
+  ["street-lights", "lamp-gas-snow", 737, 807, 1],
   ["street-lights", "lamp-gas-snow", 864, 1072, 1],
-  ["street-lights", "string-lights-warm", 1171, 924, 1],
-  ["street-lights", "string-lights-warm", 779, 803, 0],
-  ["street-lights", "string-lights-warm", 1210, 1268, 1],
+  ["street-lights", "lamp-gas-snow", 821, 1262, 1],
+  ["street-lights", "lamp-gas-snow", 972, 529, 0],
+  ["street-lights", "string-lights-warm", 1175, 924, 0],
+  ["street-lights", "string-lights-warm", 752, 929, 0],
+  ["street-lights", "string-lights-warm", 1338, 1270, 1],
   ["coast", "boat-snow", 1235, 143, 0],
   ["coast", "boat-snow", 262, 901, 1],
   ["coast", "boat-snow", 411, 536, 1],
@@ -519,12 +519,12 @@ const WARDROBE: HouseDef & { site: string } = {
 
 /*
  * 売店（材料をめやすの値段で売る店。決定 6-2。オーナー 2026-12-09「売店は安売りスーパー風の建物」）。
- * 市場の屋台の奥（北）に建てる（市場の通りの南はかまどの広場、東は川で空きが無い）。屋台は通りの北のふちまで
- * 出して、屋台の屋根が売店の足元より下に収まるようにする（正面の入口と窓が見える）。
- * 立つ所は通りの東の端（橋のたもとの広場の手前）
+ * 市場の通り（傘の通り）の北側に、通りへ正面を向けて建てる（市場の通りの南はかまどの広場、東は川で空きが無い）。
+ * 正面の戸口の前は屋台を置かず、石畳の口（`aprons` の store-mouth）で通りとつなぐ。立つ所は戸口の前の石畳
+ * （前は通りの東の端で、主も屋台の右の川べりに立ち、「市場の裏の建物の横の人」に見えた。第4周・配信の中）
  */
 /* 札「売店」は看板の下・入口の上（飾りの綱のあたり）に下げる。前は看板の高さで、看板の丸を隠していた（第3周・配信の中） */
-const STORE: HouseDef = { ...house(812, 758, 120, 40, 112, "discount-store", "roof", 694, "hall-museum"), stand: [880, 884] };
+const STORE: HouseDef = { ...house(812, 758, 120, 40, 112, "discount-store", "roof", 694, "hall-museum"), stand: [812, 802] };
 
 export const BALKANS: IslandDef = {
   key: "balkans",
@@ -592,8 +592,12 @@ export const BALKANS: IslandDef = {
   spawn: SPAWN,
   town: TOWN,
   recipe: RECIPE,
-  /* 屋台は通りの北のふちに出す（売店の正面の前。前は 30 奥にあり、屋台の屋根が売店の入口と窓を隠していた。第3周・デザインの中） */
-  market: { x: 790, y: 866, len: 250, w: 90, stand: [790, 890], stalls: [[750, 848], [810, 848], [870, 848]] },
+  /*
+   * 屋台は傘の通り（市場の通り）の北のふちに沿って並べ、売店の戸口の前（x 790〜835）を空ける。
+   * 西の屋台は城の丘へ上る雪の道の西（レシピ屋の通りの角）、まん中は戸口の西、東は戸口の東（第4周・配信の中:
+   * 前は3つが売店の正面にそろって並び、入口と窓をふさいでいた）。札は西の屋台の脇で、レシピ屋の通りのふちの外
+   */
+  market: { x: 790, y: 866, len: 250, w: 90, stand: [790, 890], stalls: [[652, 846], [748, 848], [878, 850]], sign: [606, 838] },
   kitchen: {
     x: 640,
     y: 1110,
@@ -626,8 +630,11 @@ export const BALKANS: IslandDef = {
    * それも尽きたら `overflowZones` から区画を切り出した（ドリップコーヒーの店も、絵が届いて置く順に入ったので区画を切り出した）
    */
   reservedSites: [
-    /* 川岸に舫った船の食堂。河口の手前の西岸 */
-    site("R01", "riverbank", 745, 1322, 96, 70, 150, [745, 1356], "lot-r01", { plot: "river-galleon" }),
+    /*
+     * 川に浮かぶ木の帆船（船の食堂）。河口の手前で、西岸に舫って川の上に浮かべる。立つ所と札は西岸の雪の道の上
+     * （船の左。船の絵のうしろに隠れない）。前は西岸の雪の上に置かれ、影の船体を岸の木が貫いていた（第4周・デザインの中）
+     */
+    site("R01", "river", 832, 1432, 120, 60, 110, [700, 1398], "lot-r01", { plot: "river-galleon", sign: [652, 1438] }),
     /* 空き。スコピエの銅像の橋は、川の上の置き場（`plotSites` の statue-bridge）1つに寄せた（統合 2026-12-09） */
     site("R02", "river", 1000, 720, 110, 50, 60, [940, 700], "lot-r02"),
     /* 空き（灯台の形の名所の置き場） */
@@ -688,9 +695,16 @@ export const BALKANS: IslandDef = {
     { id: "O4", poly: [[1860, 1170], [1980, 1170], [1980, 1250], [1860, 1250]], kinds: ["garden-edge", "waterfront-park"],
       /* ヨーグルトの店。掲示板の東の芝（公園の北）。空き地が足りないので切り出した */
       lot: site("O4", "garden-edge", 1920, 1230, 110, 60, 120, [1920, 1264], "lot-c", { plot: "yogurt-shop" }) },
-    { id: "O5", poly: [[1300, 1490], [1420, 1490], [1420, 1570], [1300, 1570]], kinds: ["beach", "square-facing"],
-      /* 大きなクリスマスマーケット。劇場の庭の東の浜（2つの市を庭に面してそろえる）。空き地が足りないので切り出した */
-      lot: site("O5", "square-facing", 1360, 1550, 110, 60, 140, [1360, 1584], "lot-a", { plot: "xmas-market-big" }) },
+    { id: "O5", poly: [[1200, 1520], [1420, 1520], [1420, 1600], [1200, 1600]], kinds: ["beach", "square-facing"],
+      /*
+       * 大きなクリスマスマーケット（約90店の市。ソフィアの回「入口から迷いこんだ」）。広場から南の通りを下りきった
+       * 突き当たりの浜に、島でいちばん大きい名所の一つとして置く（区画の幅 200・絵の幅 280。劇場前の市の約2.2倍で、湯の館に並ぶ。
+       * 絵の縮尺は目録の k 0.22 で、金のツリーは主人公の背の約2倍）。南の通りを下りきると、正面に市が開ける。
+       * 足元は浜の歩けるふちまで下げる（絵の上の方はツリーと電球の綱だけなので、うしろの小道を歩く人を隠さない）。
+       * 立つ所と札は市の東の脇（絵のうしろに隠れない所）
+       * 前は 110×60 の小さな区画で、ツリーが主人公とほぼ同じ背の卓上の模型に見えた（第4周・配信の中）
+       */
+      lot: site("O5", "square-facing", 1310, 1590, 200, 60, 200, [1504, 1594], "lot-a", { plot: "xmas-market-big", sign: [1498, 1568] }) },
   ],
   wardrobe: WARDROBE,
   petShop: PET_SHOP,
@@ -740,6 +754,8 @@ export const BALKANS: IslandDef = {
     path("fortress-east", "packed-snow", 38, [[1013, 538], [940, 590], [880, 650], [800, 708], [690, 700]]),
     path("falls-path", "packed-snow", 34, [[968, 620], [930, 540], [915, 505]]),
   ],
+  /* 売店の戸口から傘の通りへ出る石畳の口（塗るだけ。歩く網には入れない） */
+  aprons: [path("store-mouth", "cobble-grey", 46, [[812, 764], [812, 830]])],
   /* 戸口の前の雪かきした地（家・レシピ屋・着せ替えの家） */
   yards: [...Object.values(TOWN), RECIPE, WARDROBE].map((h) => ({
     x: h.x,

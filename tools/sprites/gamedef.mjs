@@ -63,6 +63,7 @@ export async function resolve(spec, ctx, next) {
 const BAL_FILE = join(SITE, "components/game/islands/balkans.ts");
 const { BALKANS: DEF, DECOR_R } = await import(pathToFileURL(BAL_FILE).href);
 const { makeGeo, polyDist, CELL, WALK_SPEED } = await import(pathToFileURL(join(SITE, "components/game/layout.ts")).href);
+const { KEEPERS } = await import(pathToFileURL(join(SITE, "components/game/keepers.ts")).href);
 
 let bad = 0;
 const rows = [];
@@ -145,7 +146,7 @@ function zonePlans(geo) {
       area: { x: 790, y: 860, rx: 175, ry: 105 },
       /* 北側は屋台の裏に吊り棚・敷物・巣箱、南側は低い壺だけ（通りを隠さない） */
       where: (x, y, r, art) =>
-        art === "string-lights-warm" ? true : art === "pottery-stack" ? y > DEF.market.y + 20 : y < DEF.market.y,
+        art === "string-lights-warm" ? y < DEF.market.y - 40 : art === "pottery-stack" ? y > DEF.market.y + 20 : y < DEF.market.y,
     },
     "kitchen-courtyard": {
       fixed: {
@@ -192,13 +193,25 @@ function zonePlans(geo) {
   };
 }
 
+/** 木の絵の背と幅（ワールド単位。`art.ts` の WINTER の表と同じ）。梢が川の上に掛かるかを見る */
+const CROWN = {
+  "tree-fir-snow": { h: 110, w: 70 },
+  "tree-fir-lights": { h: 110, w: 70 },
+  "tree-birch-snow": { h: 120, w: 56 },
+  "tree-poplar-winter": { h: 150, w: 40 },
+  "tree-linden-lights": { h: 120, w: 90 },
+  "tree-walnut-bare": { h: 130, w: 120 },
+};
+
 function placeDecor(geo) {
   const plans = zonePlans(geo);
   const placed = [];
   const blockers = [];
   const town = Object.values(DEF.town);
   const sites = [...DEF.plotSites, ...DEF.reservedSites, ...DEF.overflowZones.flatMap((z) => (z.lot ? [z.lot] : []))];
-  const buildings = [...town, DEF.recipe, ...(DEF.wardrobe ? [DEF.wardrobe] : [])];
+  /* 売店とペット屋も建物（足元と戸口の前に飾りを置かない。前は外れていて、売店の戸口の前に吊り棚と巣箱が立った） */
+  const buildings = [...town, DEF.recipe, ...[DEF.wardrobe, DEF.store, DEF.petShop].filter(Boolean)];
+  const tallLots = sites.filter((s) => s.w >= 180 && !DEF.plotSites.includes(s));
   const feet = [
     ...buildings.map((h) => footRect(h)),
     ...sites.map((s) => footRect(s)),
@@ -212,7 +225,12 @@ function placeDecor(geo) {
     s.x + Math.max(40, w * 0.32),
     s.y + 48,
   ]);
-  const stands = [...geo.spots.map((s) => [s.x, s.y]), DEF.kitchen.gate];
+  /* 施設の主（フレッド・ネクストレベルニキ）の立つ所も空ける（売店の戸口の脇に敷物が重なった） */
+  const keeperAt = KEEPERS.flatMap((k) => {
+    const h = k.at === "recipe" ? DEF.recipe : DEF.store;
+    return h ? [[h.stand[0] + k.dx, h.stand[1] + k.dy]] : [];
+  });
+  const stands = [...geo.spots.map((s) => [s.x, s.y]), DEF.kitchen.gate, ...keeperAt];
   const stoves = Object.values(geo.stoveAt);
   const cp = DEF.centerpiece;
   const blocksHill = DEF.hills.filter((h) => h.blocks);
@@ -248,11 +266,13 @@ function placeDecor(geo) {
       const h = DEF.hills.find((q) => q.id === plan.hill);
       if (!inPoly(x, y, h.poly)) return false;
     }
+    /* 大きな名所の区画（幅 180 以上の空き地）の絵のうしろ。置いても絵に隠れる（浜の大きなクリスマスマーケット） */
+    for (const s of tallLots) if (Math.abs(x - s.x) < s.w * 0.7 && y < s.y && y > s.y - (s.hMax ?? s.h ?? 0) * 0.8) return false;
     /* 家・予定地・空き地の足元と戸口の前 */
     for (const f of feet) for (const [px, py] of feetPts) if (inRect(px, py, f, fr + 6)) return false;
     for (const f of fronts) if (inRect(x, y, f, 2)) return false;
-    /* 道の歩ける幅（柱のある物は柱で見る）と桟橋 */
-    for (const p of DEF.paths) for (const [px, py] of feetPts) if (polyDist(px, py, p.pts) < p.w / 2 + fr + 4) return false;
+    /* 道の歩ける幅（柱のある物は柱で見る）と桟橋。店の戸口の石畳の口（aprons）も空ける */
+    for (const p of [...DEF.paths, ...(DEF.aprons ?? [])]) for (const [px, py] of feetPts) if (polyDist(px, py, p.pts) < p.w / 2 + fr + 4) return false;
     const pier = DEF.errand.pier;
     if (segDist(x, y, pier.from, pier.to) < pier.w / 2 + r + 6) return false;
     /* 橋（川の区は橋のたもと 40 単位を空ける） */
@@ -263,12 +283,28 @@ function placeDecor(geo) {
     }
     /* 立つ所・降り立つ点・ツリーの輪・かまど */
     for (const [sx, sy] of stands) if (Math.hypot(x - sx, y - sy) < r + 26) return false;
+    /*
+     * 背の高い木は、絵の幹から梢までが川の上に掛からない所だけ（足元が岸でも、川が斜めに流れる所では梢が水の上に
+     * 立って見えた。近景・川べりの糸杉。第4周の見残し）
+     */
+    const crown = CROWN[art];
+    if (crown) {
+      for (let t = crown.h * 0.25; t <= crown.h * 0.95; t += 12)
+        for (const dx of [-crown.w * 0.3, 0, crown.w * 0.3]) {
+          const rd = geo.riverDist(x + dx, y - t);
+          if (rd.d < rd.w / 2 + 4) return false;
+        }
+    }
     if (Math.hypot(x - DEF.spawn.x, y - DEF.spawn.y) < 60 + r) return false;
     if (cp && Math.hypot(x - cp.x, y - cp.y) < 90 + r) return false;
     for (const s of stoves) if (Math.hypot(x - s.x, y - s.y) < 30 + r + 6) return false;
     /* ほかの飾りと重ならない（木の塊は詰めてよい） */
     const gap = plan.clusters?.[art] ? 2 : 8;
     for (const o of [...placed, ...blockers]) {
+      /* ガス灯どうしは 80 単位あける（並んで2本に見えた。かまどの広場・川べりの通り） */
+      if (art === "lamp-gas-snow" && o.art === art && Math.hypot(x - o.x, y - o.y) < 80) return false;
+      /* 電球の綱どうしは 100 単位あける（城の丘へ上る道の口に3本が重なった） */
+      if (art === "string-lights-warm" && o.art === art && Math.hypot(x - o.x, y - o.y) < 100) return false;
       const ro = o.r ?? DECOR_R[o.art] ?? 0;
       if (Math.hypot(x - o.x, (y - o.y) * 1.4) < Math.max(10, r + ro + gap)) return false;
     }
@@ -440,7 +476,8 @@ function candidates(z, plan, kind, r) {
       const ny = (q.x - p.x) / l;
       /* ポプラは東岸に列（流れの右手 = side −1 が東）、西岸はまばら */
       const side = kind === "tree-poplar-winter" ? (r() < 0.75 ? -1 : 1) : r() < 0.5 ? -1 : 1;
-      const off = p.w / 2 + bank + R + 4 + r() * a.offset;
+      /* 背の高い木は梢が川に掛からない所まで離れることがあるので、探す幅を倍に */
+      const off = p.w / 2 + bank + R + 4 + r() * (CROWN[kind] ? a.offset * 2 : a.offset);
       return [p.x + nx * off * side, p.y + ny * off * side];
     };
   }

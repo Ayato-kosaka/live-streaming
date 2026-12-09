@@ -1067,9 +1067,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const M = def.market;
   /* 札は屋台の並びの手前（左端の屋台の脇）。並びの右端の先に立てると、隣の工事中の橋が市場に見えた（レビュー第2周） */
   const stalls = M.stalls?.length ? M.stalls : null;
-  const signX = stalls ? Math.min(...stalls.map((p) => p[0])) - 44 : M.x + M.len / 2 + 40;
+  const signX = M.sign?.[0] ?? (stalls ? Math.min(...stalls.map((p) => p[0])) - 44 : M.x + M.len / 2 + 40);
   /* 札は屋台の列の西の端の足元（通りの北のふち。屋台を通りへ出したので、根もとは屋台の足元にそろえる） */
-  const signY = stalls ? Math.max(...stalls.map((p) => p[1])) + 4 : M.y + 58;
+  const signY = M.sign?.[1] ?? (stalls ? Math.max(...stalls.map((p) => p[1])) + 4 : M.y + 58);
   addSign({ label: NAMES.market, at: "stand", x: signX, y: signY, spot: "market" });
   obstacles.push({ x: signX, y: signY, r: 8 });
   markY.set("market", M.y - 140);
@@ -1311,7 +1311,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     sign: SignV | null;
     built: boolean | null;
     anim: number;
-    /** 工事中の足元（土の区画と縄の柵）。建つ前のあいだだけ出す。橋の予定地は川の上なので持たない */
+    /** 工事中の足元（土の区画と縄の柵）。建つ前のあいだだけ出す。橋と川に浮かぶ予定地は水の上なので持たない */
     yard: Graphics | null;
   };
   const plots = new Map<string, PlotV>();
@@ -1370,7 +1370,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     markY.set(`plot:${p.id}`, p.y - p.h - 40);
     /* 押せる面は、置かれるまで隠す（雪原しか無い所で「〜の工事を見る」が出ないように。applyView が出す） */
     hit.visible = false;
-    plots.set(p.id, { site: p, s, hit, ob, obR, front: null, sign, built: null, anim: -1, yard: p.bridge ? null : plotYard(p) });
+    /* 川に浮かぶ予定地（舫った船）は水の上なので、土の区画と縄の柵を持たない（橋と同じ） */
+    const onWater = !!p.bridge || p.terrainKind === "river";
+    plots.set(p.id, { site: p, s, hit, ob, obR, front: null, sign, built: null, anim: -1, yard: onWater ? null : plotYard(p) });
   }
   const seenBuilt = poster ? new Set<string>() : readSeenBuilt(def.key);
   /** 工事の土ぼこりと、金づちの火花 */
