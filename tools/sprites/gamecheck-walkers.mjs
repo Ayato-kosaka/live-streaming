@@ -56,7 +56,7 @@ const seen = (page) => page.evaluate(() => window.__gameScene.walkers?.() ?? [])
 
 async function size(browser, W, H, tag) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
-  await ctx.addInitScript(() => localStorage.removeItem("island-game:walk:mock"));
+  /* 印の入れ物（localStorage）は、新しい箱ごとに空。ページを開くたびに消すと、先に開いた A の印を B が消してしまう */
   await ctx.route("**/island-api/characters/**", (route) => {
     const icon = decodeURIComponent(new URL(route.request().url()).pathname.split("/")[3] ?? "");
     const f = `${CHAR_DIR}/${icon}-128.webp`;
