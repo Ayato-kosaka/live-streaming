@@ -124,8 +124,11 @@ const WALKER_GAP_SEC = 2;
 /** 実際の間を使う幅（秒）。これより長く届かなかったら、止まっていた人とみなして上の間を使う */
 const WALKER_GAP_MIN = 1;
 const WALKER_GAP_MAX = 4;
-/** これより離れた印へは寄せずに移す（別の遊び場へ降りた・しばらく印が来なかった） */
-const WALKER_JUMP = 420;
+/**
+ * これより離れた印へは寄せずに移す（別の遊び場へ降りた・しばらく印が来なかった）。歩く速さ（`WALK_SPEED` 252/秒）で
+ * 届く間（読む間 2〜3 秒＋書く間 1.5 秒）に歩ける長さより大きく取る。小さいと、ふつうに歩いている人が届くたびに飛んで見える
+ */
+const WALKER_JUMP_SEC = 5;
 /** 寄せるいちばん遅い速さ（単位/秒）。わずかなずれで、いつまでも足を動かさない */
 const WALKER_MIN_SPEED = 30;
 
@@ -1259,7 +1262,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         walkers.set(w.key, v);
       }
       const d = Math.hypot(w.x - v.x, w.y - v.y);
-      if (d > WALKER_JUMP) {
+      if (d > WALK_SPEED * WALKER_JUMP_SEC) {
         v.x = w.x;
         v.y = w.y;
         v.box.position.set(v.x, v.y);
@@ -1271,9 +1274,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         const g = at - v.seen;
         const gap = v.seen > 0 && g <= WALKER_GAP_MAX ? Math.max(WALKER_GAP_MIN, g) : WALKER_GAP_SEC;
         const nv = Math.max(WALKER_MIN_SPEED, Math.min(WALK_SPEED * 1.25, d / gap));
-        /* 歩き続けているあいだは、前の速さと均す（届く位置の進みは 1.5 秒ぶん・3 秒ぶんと揺れるので、速い・遅いが交互に見える） */
+        /* 歩き続けているあいだは、急に遅くしない（届く位置の進みは 1.5 秒ぶん・3 秒ぶんと揺れるので、速い・遅いが交互に見える）。
+           速くするほうはすぐ（遅れを取り戻す） */
         const going = Math.hypot(v.tx - v.x, v.ty - v.y) > 1.5 && g <= WALKER_GAP_MAX;
-        v.v = going ? (v.v + nv) / 2 : nv;
+        v.v = going ? Math.max(nv, (v.v + nv) / 2) : nv;
+        /* 止まった印は、もう次が来ない。ふつうの歩く速さで着かせる（届いた間で割ると、最後の数歩を這うように見える） */
+        if (!w.walking) v.v = Math.max(v.v, WALK_SPEED * 0.8);
         v.seen = at;
       }
       v.tx = w.x;
