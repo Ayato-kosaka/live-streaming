@@ -326,7 +326,23 @@ export function paintGround(geo: Geo): HTMLCanvasElement {
     const box = lineBox(h.poly, 4);
     const base = C.rock[h.kind] ?? C.snowTop;
     const cliff = C.cliff[h.kind] ?? C.snowShadow;
-    soft(ctx, 6, box, (c) => {
+    /*
+     * 落ちる影。丘の背（height）に比例して南東へずらした形を、丘の下に青みの灰で敷く。見下ろしの絵で「高さ」を
+     * 読ませるいちばん効く手で、雪の原の丘（地の色とほぼ同じ白）も、これで地面から浮いて見える（decisions 8章 4-2）
+     */
+    {
+      const sx = h.height * 0.08;
+      const sy = h.height * 0.12;
+      soft(ctx, 7, { x: box.x + sx, y: box.y + sy, w: box.w, h: box.h }, (c) => {
+        c.save();
+        c.translate(sx, sy);
+        polyPath(c, h.poly);
+        c.fillStyle = C.shadow;
+        c.fill();
+        c.restore();
+      });
+    }
+    soft(ctx, 3, box, (c) => {
       polyPath(c, h.poly);
       c.fillStyle = base;
       c.fill();
@@ -375,15 +391,79 @@ export function paintGround(geo: Geo): HTMLCanvasElement {
       c.restore();
     });
   }
-  /* 北の山の頂（雪の冠） */
+  /*
+   * 北の山の峰。尾根（北のふち）の頂ごとに、西の明るい面と東の影の面を三角に塗り分け、頂に雪の冠を置く。
+   * 平らな灰色の板に見えないよう、峰の筋で「山」と読ませる（起伏の絵が届くまでの陰影。decisions 8章 4-2）
+   */
   {
     const mountain = def.hills.find((h) => h.kind === "rock-snow-ridge");
     if (mountain) {
-      /* 頂の場所は定義に持たないので、尾根（北のふち）のいちばん高い所から 60 単位までの角に冠を置く */
-      const top = Math.min(...mountain.poly.map((p) => p[1]));
-      for (const [x, y] of mountain.poly.filter(([, py]) => py < top + 60)) {
-        soft(ctx, 8, ebox(x, y + 40, 70, 40), (c) => ellipse(c, x, y + 40, 64, 34, "rgba(255, 255, 255, 0.85)"));
-      }
+      const poly = mountain.poly;
+      const n = poly.length;
+      /* 縦の線 x で、多角形の南のふち（いちばん下の交わり）の y */
+      const southAt = (x: number) => {
+        let yb = -Infinity;
+        for (let i = 0; i < n; i++) {
+          const [ax, ay] = poly[i];
+          const [bx, by] = poly[(i + 1) % n];
+          if (ax === bx || x < Math.min(ax, bx) || x > Math.max(ax, bx)) continue;
+          yb = Math.max(yb, ay + ((by - ay) * (x - ax)) / (bx - ax));
+        }
+        return yb;
+      };
+      /* 頂の場所は定義に持たないので、尾根のいちばん高い所から 60 単位までの角を頂とする */
+      const top = Math.min(...poly.map((p) => p[1]));
+      const peaks = poly.filter(([, py]) => py < top + 60);
+      const pbox = lineBox(poly, 4);
+      soft(ctx, 2, pbox, (c) => {
+        c.save();
+        polyPath(c, poly);
+        c.clip();
+        for (const [x, y] of peaks) {
+          const yb = southAt(x);
+          if (!Number.isFinite(yb)) continue;
+          const w = Math.max(60, (yb - y) * 0.75);
+          /* 東の影の面 */
+          c.beginPath();
+          c.moveTo(x, y);
+          c.lineTo(x + w, yb + 24);
+          c.lineTo(x + 4, yb + 24);
+          c.closePath();
+          c.fillStyle = "rgba(74, 85, 120, 0.22)";
+          c.fill();
+          /* 西の明るい面 */
+          c.beginPath();
+          c.moveTo(x, y);
+          c.lineTo(x - 4, yb + 24);
+          c.lineTo(x - w * 0.8, yb + 24);
+          c.closePath();
+          c.fillStyle = "rgba(255, 255, 255, 0.18)";
+          c.fill();
+        }
+        c.restore();
+      });
+      /* 雪の冠（ぎざぎざの縁。ぼかした丸だと霞んで見える） */
+      soft(ctx, 1.5, pbox, (c) => {
+        c.save();
+        polyPath(c, poly);
+        c.clip();
+        for (const [x, y] of peaks) {
+          c.beginPath();
+          c.moveTo(x - 70, y + 18);
+          c.lineTo(x, y - 4);
+          c.lineTo(x + 70, y + 22);
+          c.lineTo(x + 46, y + 44);
+          c.lineTo(x + 26, y + 34);
+          c.lineTo(x + 8, y + 62);
+          c.lineTo(x - 12, y + 38);
+          c.lineTo(x - 34, y + 50);
+          c.lineTo(x - 50, y + 32);
+          c.closePath();
+          c.fillStyle = "rgba(255, 255, 255, 0.92)";
+          c.fill();
+        }
+        c.restore();
+      });
     }
   }
   /* 斜面の段（坂の向きに垂直な短い線を並べる） */

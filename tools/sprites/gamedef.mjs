@@ -12,8 +12,9 @@
  *
  * 1. **数と座標が `layout.json` と同じか**（家・遊びの場所・予定地・空き地・橋・川の点・道・丘・斜面・面・かまどの輪）
  * 2. **降り立つ点から歩いて着くか**（A*。升は `layout.ts` の `CELL`、当たりは描き手と同じ式で飾り・柱・かまど・ツリー）。
- *    歩く秒を `layout.json walk.fromSpawnSec` と比べる。`layout.json` は道の網の上の最短で数えた秒、
- *    こちらは雪の野も歩ける島の上の最短なので、近道があれば短く出る（長く出るのは道がふさがっている印）
+ *    歩く秒を `layout.json walk.fromSpawnSec` と比べる。`layout.json` は道の網の上の最短で数えた秒なので、
+ *    ±15% は**道の網だけを歩く A*** で比べる（写し間違いの確かめ）。雪の野も歩ける島の上の最短は近道のぶん
+ *    短く出てよく、+15% より長く出たら落とす（道がふさがっている印）
  * 3. **石の橋が建つ前は y 880 で川を渡れない・建つと市場が近くなる**
  * 4. **川の上は橋の板の外では歩けない**（中心線の上を 10 単位ごと）
  * 5. **飾りの数が区ごとに `decorZones` と同じ・足元が道の歩ける幅・川・家と予定地の足元・橋に乗らない**
@@ -734,9 +735,47 @@ const TARGETS = [
   ...DEF.reservedSites.map((s) => [`reserved:${s.id}`, s.stand, false]),
   ["pier-end", [DEF.errand.pier.to[0], DEF.errand.pier.to[1] - 12], false],
 ];
-function measure(built) {
+/*
+ * 道の網だけを歩く升（layout.json の歩く秒と同じ数えかたに寄せる）。layout.json は「道・橋・桟橋を辺、広場などの面は
+ * 中を自由に、立つ所は最寄りの道へ垂線」で数えている。島の上の最短（雪の野を横切る近道を含む）と比べると、
+ * 近道のぶんだけ短く出て、写し間違いと見分けられない。写しを確かめるのは道の網どうしで比べ、近道は参考の列に残す
+ */
+function roadMask(free) {
+  const pts = [[DEF.spawn.x, DEF.spawn.y], ...TARGETS.map((t) => t[1])];
+  /* 立つ所から最寄りの道への垂線 */
+  const links = pts.map((p) => {
+    let best = null;
+    let bd = Infinity;
+    for (const path of DEF.paths)
+      for (let i = 0; i < path.pts.length - 1; i++) {
+        const [ax, ay] = path.pts[i];
+        const [bx, by] = path.pts[i + 1];
+        const L2 = (bx - ax) ** 2 + (by - ay) ** 2 || 1;
+        const t = Math.max(0, Math.min(1, ((p[0] - ax) * (bx - ax) + (p[1] - ay) * (by - ay)) / L2));
+        const q = [ax + (bx - ax) * t, ay + (by - ay) * t];
+        const d = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        if (d < bd) [bd, best] = [d, q];
+      }
+    return [p, best];
+  });
+  const pier = DEF.errand.pier;
+  const out = new Uint8Array(free.length);
+  for (let c = 0; c < free.length; c++) {
+    if (!free[c]) continue;
+    const [x, y] = center(c);
+    const near =
+      DEF.paths.some((p) => polyDist(x, y, p.pts) <= Math.max(p.w / 2, CELL * 0.75)) ||
+      DEF.areas.some((a) => ((x - a.x) / a.rx) ** 2 + ((y - a.y) / a.ry) ** 2 <= 1) ||
+      geo.onBridge(x, y) ||
+      segDist(x, y, pier.from, pier.to) <= Math.max(pier.w / 2, CELL * 0.75) ||
+      links.some(([a, b]) => b && segDist(x, y, a, b) <= CELL * 0.75);
+    if (near) out[c] = 1;
+  }
+  return out;
+}
+function measure(built, roadsOnly = false) {
   geo.setOpen(built);
-  const free = grid();
+  const free = roadsOnly ? roadMask(grid()) : grid();
   const s = nearestFree(free, DEF.spawn.x, DEF.spawn.y);
   const field = distField(free, s);
   const out = {};
@@ -752,17 +791,38 @@ function measure(built) {
 }
 const day = measure({});
 const built = measure({ "stone-bridge": true });
+const dayRoad = measure({}, true);
+const builtRoad = measure({ "stone-bridge": true }, true);
 geo.setOpen({});
 {
   const must = TARGETS.filter((t) => t[2]);
   const unreached = must.filter(([id]) => day.out[id] === null).map(([id]) => id);
   row("歩く", "降り立つ点から着く（初日の橋・CELL 16）", unreached.length === 0, `${must.length - unreached.length}/${must.length}（家 9・遊び 4・予定地 7）${unreached.length ? `。着かない: ${unreached.join("・")}` : ""}`);
   const want = L.walk.fromSpawnSec.dayOne;
+  const wantB = L.walk.fromSpawnSec.stoneBridgeBuilt;
+  /* 道の網どうしで比べる（写しの確かめ）。初日と石の橋のあとの両方 */
+  const linesR = must.map(([id]) => [id, want[id], dayRoad.out[id], wantB[id], builtRoad.out[id]]);
+  const inR = (w, g) => g !== null && Math.abs(g - w) <= w * 0.15;
+  const okR = linesR.filter(([, w, g, wb, gb]) => inR(w, g) && inR(wb, gb));
+  const offR = linesR.filter(([, w, g, wb, gb]) => !(inR(w, g) && inR(wb, gb)));
+  row(
+    "歩く",
+    "歩く秒が layout.json の ±15%（道の網の A*。layout.json と同じ数えかた）",
+    okR.length === linesR.length,
+    `${okR.length}/${linesR.length} が初日・石の橋のあとの両方で ±15% の内${offR.length ? `。外: ${offR.map(([id, w, g, wb, gb]) => `${id} ${g}/${w}・${gb}/${wb}`).join("、")}` : ""}`,
+  );
+  /* 島の上の最短（雪の野の近道を含む）。長く出たらふさがっている印なので落とす。短いのは近道で、数だけ残す */
   const lines = must.map(([id]) => [id, want[id], day.out[id]]);
   const within = lines.filter(([, w, g]) => g !== null && Math.abs(g - w) <= w * 0.15);
   const longer = lines.filter(([, w, g]) => g !== null && g > w * 1.15);
-  row("歩く", "歩く秒が layout.json の ±15%", within.length === lines.length, `${within.length}/${lines.length} が ±15% の内。+15% より長い ${longer.length}（${longer.map((l) => l[0]).join("・") || "なし"}）`);
-  rows.push({ table: lines.map(([id, w, g]) => [id, w, g, built.out[id], L.walk.fromSpawnSec.stoneBridgeBuilt[id]]) });
+  const shorter = lines.filter(([, w, g]) => g !== null && g < w * 0.85);
+  row(
+    "歩く",
+    "島の上の最短が layout.json の +15% より長くない（近道は短く出てよい）",
+    longer.length === 0,
+    `±15% の内 ${within.length}/${lines.length}・近道で −15% より短い ${shorter.length}（${shorter.map((l) => `${l[0]} ${l[2]}/${l[1]}`).join("・") || "なし"}）・+15% より長い ${longer.length}（${longer.map((l) => l[0]).join("・") || "なし"}）`,
+  );
+  rows.push({ table: lines.map(([id, w, g]) => [id, w, dayRoad.out[id], g, built.out[id], builtRoad.out[id], wantB[id]]) });
 }
 
 /* ------------------------------------------------------------ 3. 石の橋 */
@@ -881,9 +941,9 @@ console.log("| --- | --- | --- | --- |");
 for (const r of rows) if (!r.table) console.log(`| ${r.group} | ${r.name} | ${r.ok ? "通る" : "落ちる"} | ${r.detail} |`);
 const t = rows.find((r) => r.table);
 if (t && args.includes("--walk")) {
-  console.log("\n| 行き先 | layout.json 初日 | 初日 | 石の橋のあと | layout.json 石の橋のあと |");
-  console.log("| --- | --- | --- | --- | --- |");
-  for (const [id, w, g, b, wb] of t.table) console.log(`| ${id} | ${w} | ${g} | ${b} | ${wb} |`);
+  console.log("\n| 行き先 | layout.json 初日 | 初日（道の網） | 初日（島の上の最短） | 石の橋のあと（島の上） | 石の橋のあと（道の網） | layout.json 石の橋のあと |");
+  console.log("| --- | --- | --- | --- | --- | --- | --- |");
+  for (const r of t.table) console.log(`| ${r.join(" | ")} |`);
 }
 console.log(`\n落ちた行: ${bad}`);
 process.exit(bad ? 1 : 0);
