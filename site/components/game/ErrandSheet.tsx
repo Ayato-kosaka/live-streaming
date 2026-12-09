@@ -9,8 +9,8 @@
  */
 
 import { useState } from "react";
-import { ERRAND_TIERS, materialKey, type MaterialId } from "@/content/game";
-import { UI_ART } from "./art";
+import { ERRAND_TIERS, findRare, materialKey, type MaterialId } from "@/content/game";
+import { UI_ART, gameSize } from "./art";
 import Skip from "./Skip";
 import { FIRST_ERRAND } from "./tutorial";
 import Icon from "@/components/ui/IconCore";
@@ -21,7 +21,7 @@ import { HELP, NAMES, TIER_MARK, itemOf, leftWord, minutesWord, tierName } from 
 
 export default function ErrandSheet({ p }: { p: Play }) {
   const t = useClock(p.now);
-  const [haul, setHaul] = useState<{ cards: MaterialId[]; coins: number } | null>(null);
+  const [haul, setHaul] = useState<{ cards: MaterialId[]; coins: number; rare?: string } | null>(null);
   const job = p.me.errand;
 
   let body;
@@ -29,10 +29,20 @@ export default function ErrandSheet({ p }: { p: Play }) {
     /* 持ち帰ったもの。同じ素材はまとめて数で出す */
     const counts = new Map<MaterialId, number>();
     for (const c of haul.cards) counts.set(c, (counts.get(c) ?? 0) + 1);
+    const rare = haul.rare ? findRare(haul.rare) : undefined;
     body = (
       <div className="g-haul">
         <img className="g-bird" src={UI_ART.birdPerch} alt="" width={96} height={96} />
-        <p className="g-lead">おみやげを持って帰ってきたよ</p>
+        <p className="g-lead">{rare ? "めずらしいものを見つけて帰ってきたよ！" : "おみやげを持って帰ってきたよ"}</p>
+        {rare && (
+          /* めずらしい品（G-29）。持ち帰った瞬間がいちばんうれしいので、素材より先に大きく出す */
+          <div className="g-haul-rare">
+            <span className="g-haul-rare-tag">めずらしい品</span>
+            <img src={gameSize(rare.art)?.src ?? ""} alt="" width={88} height={88} />
+            <b className="g-haul-rare-name">{rare.name}</b>
+            <span className="g-haul-rare-sub">きせかえ小屋で身に付けられるよ</span>
+          </div>
+        )}
         <ul className="g-grid">
           {[...counts].map(([id, n]) => {
             const it = itemOf(materialKey(id));
@@ -106,7 +116,7 @@ export default function ErrandSheet({ p }: { p: Play }) {
             disabled={p.busy}
             onClick={async () => {
               const r = await p.act({ type: "errand.collect" });
-              if (r.ok && r.got) setHaul({ cards: r.got.cards ?? [], coins: r.got.coins ?? 0 });
+              if (r.ok && r.got) setHaul({ cards: r.got.cards ?? [], coins: r.got.coins ?? 0, rare: r.got.rare });
             }}
           >
             受け取る

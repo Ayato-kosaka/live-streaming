@@ -768,6 +768,23 @@
 .g-bird { width: 96px; height: 96px; object-fit: contain; }
 .g-bird-s { flex: none; width: 44px; height: 44px; object-fit: contain; }
 .g-haul .g-grid { width: 100%; }
+/* おつかいのめずらしい品（G-29）。金の縁と光で、素材の並びと分けて見せる */
+.g-haul-rare {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  width: 100%; padding: 14px 12px 12px; border-radius: 18px;
+  background: radial-gradient(circle at 50% 38%, #fff6c9 0 30%, transparent 62%), #fffaf0;
+  border: 2px solid #e8b93a; box-shadow: 0 3px 0 rgba(168, 120, 20, 0.25);
+  animation: g-rare-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.g-haul-rare img { width: 88px; height: 88px; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(120, 84, 40, 0.25)); }
+.g-haul-rare-tag {
+  padding: 2px 10px; border-radius: 999px; background: #e8b93a; color: #fff;
+  font-size: 12px; font-weight: 900; letter-spacing: 0.08em;
+}
+.g-haul-rare-name { font-size: 17px; font-weight: 900; color: var(--ink, #5a3e1b); }
+.g-haul-rare-sub { font-size: 12px; font-weight: 700; color: var(--ink-2, #8a6a3a); }
+@keyframes g-rare-pop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .g-haul-rare { animation: none; } }
 .g-skip { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
 .g-signin .signin-warn { margin: 0; }
 
