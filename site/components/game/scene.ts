@@ -1824,6 +1824,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const PET_H = 24;
   const PET_GAP = 30;
   const PET_SPEED = WALK_SPEED * 1.15;
+  /** ペットと主人公の間の上限（ワールド単位）。こま落ちや短い移し（詰まって建物の前へ降ろした）で開いても、
+   *  画面の幅によらずここまでで止める（オーナー確認 2026-12-09「390 でペットの間が 93 まで開く」） */
+  const PET_LEASH = 46;
   const pet = {
     id: null as string | null,
     x: 0,
@@ -1878,6 +1881,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       pet.y += (dy / d) * step;
       moving = step > 0.01;
       if (Math.abs(dx) > 2) pet.left = dx < 0;
+      const ex = me.x - pet.x;
+      const ey = me.y - pet.y;
+      const e = Math.hypot(ex, ey);
+      if (e > PET_LEASH) {
+        pet.x = me.x - (ex / e) * PET_LEASH;
+        pet.y = me.y - (ey / e) * PET_LEASH;
+      }
     }
     pet.still = moving || meMoving ? 0 : pet.still + dt;
     pet.t = moving ? pet.t + dt : 0;

@@ -434,8 +434,11 @@ const MOCK_KEY = "island-game:walk:mock";
 /**
  * 見本の行き来。同じ箱（同じ origin）のタブどうしで、localStorage を印の入れ物にする。
  * サーバーの時刻の代わりに手元の時計。`who` が鍵（`?walkas=` の絵）
+ *
+ * `bots` を渡すと、タブが1つでも、住人名簿の絵で `bots` 人が自分の降り立った点のまわりを歩く
+ * （オーナー 2026-12-09「ほかの人がモックで動いて見える」）。見本の画面だけ。自己テストは渡さない（2つのタブの行き来だけを測る）
  */
-export function mockWalk(who: string): WalkLink {
+export function mockWalk(who: string, opt: { bots?: number } = {}): WalkLink {
   const all = (): Record<string, WalkRow> => {
     try {
       return JSON.parse(localStorage.getItem(MOCK_KEY) ?? "{}") as Record<string, WalkRow>;
@@ -449,6 +452,41 @@ export function mockWalk(who: string): WalkLink {
     localStorage.setItem(MOCK_KEY, JSON.stringify(a));
   };
   let lastMark: WalkMark | null = null;
+  /* 歩く見本の人。絵は住人名簿から自分と違う絵を選ぶ。輪の中心は書いた点で止め、自分が遠く（別の遊び場）へ
+     移ったときだけ置き直す（そばを歩くあいだは追いかけない。近景の画面の外で回って「0人」に見えない） */
+  let botIcons: string[] | null = null;
+  let botAt: { x: number; y: number } | null = null;
+  const botRows = async (): Promise<WalkRow[]> => {
+    const n = opt.bots ?? 0;
+    const m = lastMark;
+    if (!n || !m) return [];
+    if (!botIcons) {
+      const { RESIDENTS } = await import("@/content/residents");
+      botIcons = RESIDENTS.map((r) => r.icon ?? "")
+        .filter((i) => i && i !== m.icon)
+        .slice(1, 1 + n);
+    }
+    if (!botAt || Math.hypot(m.x - botAt.x, m.y - botAt.y) > 320) botAt = { x: m.x, y: m.y };
+    const at0 = botAt;
+    const t = Date.now();
+    const k = botIcons.length;
+    return botIcons.map((icon, i) => {
+      const a = t / 6000 + (i * 2 * Math.PI) / k;
+      const r = 70 + i * 24;
+      return {
+        icon,
+        x: Math.round(at0.x + Math.cos(a) * r),
+        y: Math.round(at0.y + Math.sin(a) * r * 0.5),
+        dir: "side",
+        left: Math.sin(a) > 0,
+        walking: true,
+        wear: null,
+        key: `mock:bot:${i}`,
+        at: t,
+        gone: false,
+      } satisfies WalkRow;
+    });
+  };
   return {
     self: async () => who,
     async put(m) {
@@ -461,7 +499,7 @@ export function mockWalk(who: string): WalkLink {
       lastMark = null;
     },
     async read(since) {
-      return Object.values(all()).filter((r) => r.at > since);
+      return [...Object.values(all()).filter((r) => r.at > since), ...(await botRows())];
     },
   };
 }
