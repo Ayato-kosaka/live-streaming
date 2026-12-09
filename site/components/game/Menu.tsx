@@ -255,7 +255,7 @@ export default function Menu({
                 /* 描いた姿が届かなければ、あやとの姿に替える（空の丸だけを残さない）。それも届かなければ隠す */
                 const img = e.currentTarget;
                 if (!img.src.endsWith(AYATO_SRC)) img.src = AYATO_SRC;
-                else img.style.visibility = "hidden";
+                /* 丸の地（`.gm-me`）ごと畳む。絵だけ隠すと空の水色の丸が残る（r3 の指摘） */ else if (img.parentElement) img.parentElement.style.display = "none";
               }}
             />
           </span>

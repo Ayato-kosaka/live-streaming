@@ -408,9 +408,10 @@
 .gt[data-last] .gt-next { display: none; }
 @keyframes gt-bob { 50% { transform: translateY(3px); } }
 /* 雪の結晶（バルカンの冬の飾り。絵文字は使わない） */
+/* 右上は「とじる」の帯がかかるので、飾りは右下に置く（重ならない。r3） */
 .gt-deco {
   position: absolute;
-  top: 12px;
+  bottom: 10px;
   right: 14px;
   width: 18px;
   height: 18px;
@@ -451,8 +452,10 @@
     left: 50%;
     right: auto;
     bottom: calc(24px + env(safe-area-inset-bottom));
-    width: clamp(420px, 55%, 720px);
-    min-height: max(140px, 27%);
+    /* 広い画面で横 700px・縦 215px の板に1行だけ載り、下の3分の2が空いていた（r3）。幅は 560px まで、
+       高さは行数に合わせる */
+    width: clamp(420px, 55%, 560px);
+    min-height: 120px;
     padding: 30px 28px 26px;
     font-size: 18px;
     transform: translateX(-50%);
