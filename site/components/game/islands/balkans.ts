@@ -458,10 +458,14 @@ const RECIPE = house(560, 830, 116, 80, 132, "recipe-shop", "roof", 710, "hut-ay
  * あやとグッズの小屋（クリスマスの小屋）のすぐ南で、絵の仲間が並ぶ。浜の遊歩道と水辺の公園の入口にも近い
  */
 /*
- * ペット屋（決定の記録 NNNN）。着せ替えの家（R14）の東どなり、掲示板の南。広場から着せ替えの家と同じくらいの近さで、
- * 連れて歩く猫を買ってすぐ着せ替えの家へ寄れる並び。絵は鍵 pet-shop（届くまでは仮の絵）
+ * ペット屋（決定の記録 NNNN）。南西の岬の空き地 R03（建物のための空き地で、木も飾りも置かれない）。
+ * 着せ替えの家の東どなりは水辺の公園の白樺の林で、建物が木に隠れるので使わない。広場からまっすぐ歩いて4秒ほど。
+ * 絵は鍵 pet-shop（届くまでは仮の絵）
  */
-const PET_SHOP: HouseDef = house(1712, 1418, 104, 66, 112, "pet-shop", "roof", 1306, "hut-workshop");
+const PET_SHOP: HouseDef & { site: string } = {
+  ...house(600, 1372, 104, 66, 112, "pet-shop", "roof", 1260, "hut-workshop"),
+  site: "R03",
+};
 
 const WARDROBE: HouseDef & { site: string } = {
   ...house(1545, 1400, 110, 70, 115, "wardrobe-house", "roof", 1285, "hut-workshop"),
@@ -571,7 +575,8 @@ export const BALKANS: IslandDef = {
        石の橋の所（`plotSites` の stone-bridge・川の上）1つに寄せた（統合 2026-12-09） */
     site("R02", "river", 1000, 720, 110, 50, 60, [940, 700], "lot-r02"),
     /* 空き（灯台の形の名所の置き場） */
-    site("R03", "sea-cape", 600, 1372, 110, 80, 190, [600, 1406], "lot-r03"),
+    /* ペット屋（決定の記録 NNNN） */
+    site("R03", "sea-cape", 600, 1372, 110, 80, 190, [600, 1406], "lot-r03", { facility: "petshop" }),
     /* 行列の食堂。浜の港の食堂（市場の通りの空きが無いので港へ） */
     site("R04", "harbor", 415, 1250, 100, 66, 140, [400, 1284], "lot-r04", { plot: "queue-diner" }),
     /* スパイスとオリーブの大市場。市場の通りの西の続き（旧市街のバザール） */
