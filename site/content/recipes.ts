@@ -668,6 +668,34 @@ export const RECIPES: Recipe[] = [
       { label: "調理", date: "2026-11-27", videoId: "9znUNPkikBQ", title: "🇷🇴ルーマニアでクスクスつくります" },
     ],
   },
+  {
+    slug: "chicken-sukiyaki",
+    name: "鶏肉のすき焼き",
+    emoji: "🍲",
+    icon: "food-pan",
+    country: "romania",
+    kind: "meat",
+    date: "2026-12-02",
+    note: "牛肉は高いので鶏肉、砂糖のかわりに蜂蜜で作った、はじめてのすき焼き。白菜・長ねぎ・もみじ形のにんじん・白滝のかわりの春雨を入れ、ご飯は鍋で3合炊いた。醤油を入れすぎて慌てたが、蜂蜜で立て直して「めっちゃ美味しい」と完食。現地の友人の家のキッチンで作った。",
+    streams: [
+      { label: "買い出し", date: "2026-12-01", videoId: "MozFyJWAoBs", title: "🇷🇴ルーマニアの建国記念日なので、軍事博物館行きます&アジアスーパー" },
+      { label: "調理", date: "2026-12-02", videoId: "sM7InNg3vA0", title: "🇷🇴ルーマニアですき焼き作って友達にカッコつけたい" },
+    ],
+  },
+  {
+    slug: "chicken-curry",
+    name: "チキンカレー",
+    emoji: "🍛",
+    icon: "food-plate-deep",
+    country: "romania",
+    kind: "rice",
+    date: "2026-12-03",
+    note: "旧市街のアジアの食材店で買った辛口のルーで作った、日本式のチキンカレー。隠し味は蜂蜜。ご飯は鍋で炊き、水加減はチャットに止められながら直した。すき焼きの翌日、同じ友人と作って食べた。",
+    streams: [
+      { label: "買い出し", date: "2026-12-01", videoId: "MozFyJWAoBs", title: "🇷🇴ルーマニアの建国記念日なので、軍事博物館行きます&アジアスーパー" },
+      { label: "調理", date: "2026-12-03", videoId: "PVvrm5ddR3M", title: "🇷🇴ルーマニアで現地民にカレー作って感動させたい" },
+    ],
+  },
 ];
 
 export const recipeBySlug = (slug: string) => RECIPES.find((r) => r.slug === slug);

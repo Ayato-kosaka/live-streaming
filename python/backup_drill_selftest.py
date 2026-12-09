@@ -33,8 +33,9 @@ BigQuery も Firestore も資格情報も要らない。**偽の置き場だけ�
 | 4 | **壊した写真で落ちる**（5通り） | 寝ている演習。緑が何も言っていない |
 | 5 | **戻したのに中身が違うコレクションで落ちる** | 件数だけ見て通している |
 | 6 | **本番へ書く道に、合言葉の関所が立っている** | 演習が本番を上書きしうる |
+| 7 | **下の入れ物（`plan.SUBS`）が取れて、フルパスへ戻せる。知らないかたちは鳴る** | 親だけ取って下が漏れる・壊れた戻しを通す・取ったのに鳴り続ける・知らないものに黙る |
 
-3 と 4・5 は**対**で見る。片方だけだと、何にでも赤を出す演習も通る
+3 と 4・5 は**対**で見る（7 の中では 7a と 7b・7c）。片方だけだと、何にでも赤を出す演習も通る
 （`docs/island-standards.md` §15、`docs/island-misses.md` #125）。
 
 ## 壊しかたを5通りにしてある理由
@@ -353,66 +354,123 @@ def check_photo_broken(n: int) -> None:
 # ---------------------------------------------------------------- 偽の Firestore
 
 
+class FakeRef:
+    """書類1枚の在りか。`path` は本物と同じ「データベースからの相対パス」。"""
+
+    def __init__(self, fs, path):
+        self.fs, self.path = fs, path
+        self.id = path.rsplit("/", 1)[-1]
+
+    def collections(self):
+        head = self.path + "/"
+        names = sorted({p[len(head):].split("/")[0] for p in self.fs.store if p.startswith(head)})
+        return [FakeCollection(self.fs, head + n) for n in names]
+
+
 class FakeDoc:
-    def __init__(self, doc_id, data):
-        self.id, self._d = doc_id, data
+    def __init__(self, fs, path, data):
+        self.reference = FakeRef(fs, path)
+        self.id, self._d = self.reference.id, data
 
     def to_dict(self):
         return self._d
 
 
-class FakeRef:
-    def __init__(self, col, doc_id):
-        self.col, self.id = col, doc_id
-
-
 class FakeCollection:
-    def __init__(self, store):
-        self.store = store
+    def __init__(self, fs, path):
+        self.fs, self.path = fs, path
+        self.id = path.rsplit("/", 1)[-1]
 
     def stream(self):
-        return [FakeDoc(k, v) for k, v in sorted(self.store.items())]
+        # **どの深さの入れ物を読んだか**を控える。下の入れ物を親ごとに
+        # 問い合わせていないか（代金が遊んだ人の数に比例しないか）を見るため
+        self.fs.calls.append(("stream", self.path))
+        head, depth = self.path + "/", self.path.count("/") + 1
+        return [FakeDoc(self.fs, p, d) for p, d in sorted(self.fs.store.items())
+                if p.startswith(head) and p.count("/") == depth]
 
     def document(self, doc_id):
-        return FakeRef(self, doc_id)
+        return FakeRef(self.fs, f"{self.path}/{doc_id}")
+
+
+class FakeGroup:
+    """`collection_group(名前)`。**どの親の下でも、その名前の入れ物の書類を全部返す**（本物と同じ）。"""
+
+    def __init__(self, fs, sub):
+        self.fs, self.sub = fs, sub
+
+    def stream(self):
+        return [FakeDoc(self.fs, p, d) for p, d in sorted(self.fs.store.items())
+                if p.count("/") >= 3 and p.split("/")[-2] == self.sub]
 
 
 class FakeBatch:
     """戻し先の Firestore。`twist` で、**書いたつもりの書き損じ**を作れる。"""
 
-    def __init__(self, store, twist=None):
-        self.store, self.twist, self.pending = store, twist, []
+    def __init__(self, fs):
+        self.fs, self.pending = fs, []
 
     def set(self, ref, data):
-        self.pending.append((ref.id, data))
+        self.pending.append((ref.path, data))
 
     def commit(self):
-        for doc_id, data in self.pending:
-            keep, data = (self.twist or (lambda i, d: (True, d)))(doc_id, data)
+        for path, data in self.pending:
+            keep, data = (self.fs.twist or (lambda i, d: (True, d)))(path, data)
             if keep:
-                self.store[doc_id] = data
+                self.fs.store[path] = data
         self.pending = []
 
 
 class FakeFirestore:
+    """`store` は {書類のフルパス: 中身}。上の入れ物も下の入れ物も同じ1枚の辞書に入る。"""
+
     def __init__(self, store, twist=None):
-        self.store, self.twist = store, twist
+        self.store, self.twist, self.calls = store, twist, []
 
-    def collection(self, _name):
-        return FakeCollection(self.store)
+    def collections(self):
+        return [FakeCollection(self, n) for n in sorted({p.split("/")[0] for p in self.store})]
 
-    def batch(self):
-        return FakeBatch(self.store, self.twist)
+    def collection(self, name):
+        return FakeCollection(self, name)
+
+    def collection_group(self, sub):
+        self.calls.append(("group", sub))
+        return FakeGroup(self, sub)
 
     def document(self, path):
-        return FakeRef(None, path)
+        return FakeRef(self, path)
+
+    def batch(self):
+        return FakeBatch(self)
 
 
-def fake_firestore_module(store, twist=None):
-    """`from google.cloud import firestore` に差し込む偽物。"""
+@contextlib.contextmanager
+def fake_firestore(fs):
+    """`from google.cloud import firestore` を偽物に差し替える。
+
+    **`sys.modules` と `google.cloud` の属性の両方**を差す。片方だけだと、
+    同じ回のどこかで本物が一度でも読み込まれていたときに本物を掴む
+    （掴んだ先は `127.0.0.1:9` で、偽物の判定を何も見ないまま落ちる）
+    """
+    import google.cloud as gc  # noqa: PLC0415
+
     m = types.ModuleType("google.cloud.firestore")
-    m.Client = lambda project=None, **_kw: FakeFirestore(store, twist)
-    return m
+    m.Client = lambda project=None, **_kw: fs
+    keep_mod = sys.modules.get("google.cloud.firestore")
+    keep_attr = gc.__dict__.get("firestore")
+    sys.modules["google.cloud.firestore"] = m
+    gc.firestore = m
+    try:
+        yield fs
+    finally:
+        if keep_mod is None:
+            sys.modules.pop("google.cloud.firestore", None)
+        else:
+            sys.modules["google.cloud.firestore"] = keep_mod
+        if keep_attr is None:
+            gc.__dict__.pop("firestore", None)
+        else:
+            gc.firestore = keep_attr
 
 
 def snapshot_rows(n: int) -> list[dict]:
@@ -422,6 +480,7 @@ def snapshot_rows(n: int) -> list[dict]:
     for i in range(n):
         data = {"text": f"島のひとこと {i}", "n": i, "blob": b"\x01\x02"}
         rows.append({
+            "collection": "islandNotes",
             "doc_id": f"note{i:03d}",
             "doc_json": codec.data_json(data),
             "digest": codec.digest(f"note{i:03d}", data),
@@ -435,25 +494,50 @@ class _FakeTs:
         return "2026-09-17T02:00:00+00:00"
 
 
-def run_collection_drill(rows, twist=None, env=None) -> tuple[int, str]:
-    """`restore.py --collection islandNotes --apply` を、偽の戻し先に当てる。
+class FakeBQ:
+    """`restore.py --list` が読む置き場。**渡された絞りの値を控える**だけ。"""
+
+    def __init__(self, rows):
+        self.rows, self.params = rows, []
+
+    def query(self, _q, job_config=None, location=None):
+        self.params += [(p.name, p.value) for p in (job_config.query_parameters or [])]
+        want = dict(self.params).get("c")
+        hit = [r for r in self.rows if want is None or r["collection"] == want]
+        return types.SimpleNamespace(result=lambda: hit)
+
+
+def tapped(logger, buf):
+    """**logging は `redirect_stdout` では拾えない**（ハンドラが作られた時点の
+    `sys.stdout` を握っている）。袋にも流す枝を1本足す。"""
+    tap = logging.StreamHandler(buf)
+    tap.setFormatter(logging.Formatter("%(levelname)s - %(message)s"))
+    logger.addHandler(tap)
+    return tap
+
+
+def run_collection_drill(rows, twist=None, env=None, collection="islandNotes",
+                         store=None, apply=True, extra=None, bq=None):
+    """`restore.py --collection <名前> --apply` を、偽の戻し先に当てる。
 
     引いてくる側（BigQuery）と戻す側（Firestore）の**両方**が偽物。
     見るのは**突き合わせの判定**そのもの——「件数だけ合っていて中身が違う」を
-    通さないか。
+    通さないか。退避の行は `collection` が同じものだけ引く（本物の絞りと同じ）。
+
+    返すのは (終了コード, 出力とログ, 戻し先の偽物)。
     """
     from backup import restore  # noqa: PLC0415
 
-    store: dict = {}
-    keep_read, keep_argv = restore.read_snapshot, sys.argv
-    keep_mod = sys.modules.get("google.cloud.firestore")
+    fs = FakeFirestore({} if store is None else store, twist)
+    keep_read, keep_argv, keep_client = restore.read_snapshot, sys.argv, restore.sink.client
     keep_env = {k: os.environ.get(k) for k in ("FIRESTORE_EMULATOR_HOST",
                                                "RESTORE_TO_PRODUCTION")}
     buf = io.StringIO()
+    tap = tapped(restore.log, buf)
     try:
-        sys.modules["google.cloud.firestore"] = fake_firestore_module(store, twist)
-        restore.read_snapshot = lambda c, col, at, table=None: rows
-        restore.sink.client = lambda: "偽の置き場"
+        restore.read_snapshot = lambda c, col, at, table=None: [
+            {**r, "taken_at": _FakeTs()} for r in rows if r["collection"] == col]
+        restore.sink.client = (lambda: bq) if bq is not None else (lambda: "偽の置き場")
         os.environ["FIRESTORE_EMULATOR_HOST"] = "127.0.0.1:9"
         os.environ.pop("RESTORE_TO_PRODUCTION", None)
         for k, v in (env or {}).items():
@@ -461,24 +545,22 @@ def run_collection_drill(rows, twist=None, env=None) -> tuple[int, str]:
                 os.environ.pop(k, None)
             else:
                 os.environ[k] = v
-        sys.argv = ["restore.py", "--collection", "islandNotes", "--apply"]
-        with contextlib.redirect_stdout(buf):
+        sys.argv = (["restore.py", "--collection", collection]
+                    + (["--apply"] if apply else []) + (extra or []))
+        with fake_firestore(fs), contextlib.redirect_stdout(buf):
             try:
                 code = restore.main()
             except SystemExit as e:                      # target() の関所
                 code = e.code
     finally:
-        restore.read_snapshot, sys.argv = keep_read, keep_argv
-        if keep_mod is None:
-            sys.modules.pop("google.cloud.firestore", None)
-        else:
-            sys.modules["google.cloud.firestore"] = keep_mod
+        restore.log.removeHandler(tap)
+        restore.read_snapshot, sys.argv, restore.sink.client = keep_read, keep_argv, keep_client
         for k, v in keep_env.items():
             if v is None:
                 os.environ.pop(k, None)
             else:
                 os.environ[k] = v
-    return code, buf.getvalue()
+    return code, buf.getvalue(), fs
 
 
 # ---------------------------------------------------------------- 5・6. コレクション
@@ -488,29 +570,174 @@ def check_collection(n: int) -> None:
     print("\n5. 戻したのに中身が違うコレクションで、落ちるか")
     rows = snapshot_rows(n)
 
-    code, _ = run_collection_drill(rows)
+    code, _, _ = run_collection_drill(rows)
     say(code == 0, f"壊していない写しが**先に**通る（終了コード {code}）")
 
     # 件数は合うが、1件だけ中身が違う。**いちばん通しやすい壊れかた**
     def bend(doc_id, data):
         return True, ({**data, "n": -999} if doc_id.endswith("2") else data)
-    code, _ = run_collection_drill(rows, twist=bend)
+    code, _, _ = run_collection_drill(rows, twist=bend)
     say(code == 1, f"件数は合うが1件だけ中身が違う → 落ちる（終了コード {code}）")
 
     # 1件が書けていない
     def drop(doc_id, data):
         return (not doc_id.endswith("3")), data
-    code, _ = run_collection_drill(rows, twist=drop)
+    code, _, _ = run_collection_drill(rows, twist=drop)
     say(code == 1, f"1件だけ書けていない → 落ちる（終了コード {code}）")
 
     print("\n6. 本番へ書く道に、合言葉の関所が立っているか")
-    code, _ = run_collection_drill(
+    code, _, _ = run_collection_drill(
         rows, env={"FIRESTORE_EMULATOR_HOST": None, "RESTORE_TO_PRODUCTION": None})
     say(code == 2, f"エミュレータでも合言葉でもないと、書く前に止まる（終了コード {code}）")
-    code, _ = run_collection_drill(
+    code, _, _ = run_collection_drill(
         rows, env={"FIRESTORE_EMULATOR_HOST": None,
                    "RESTORE_TO_PRODUCTION": "yes-i-mean-it"})
     say(code == 0, f"合言葉を渡したときだけ通る（終了コード {code}）")
+
+
+# ---------------------------------------------------------------- 7. 下の入れ物
+
+# 偽の uid。**ログに出ていないか**を、この字で探す（下の入れ物のパスには uid が入る）
+FAKE_UID = "fake-uid-7f3a"
+
+
+def game_store() -> dict:
+    """島のくらしの形をなぞった、偽の本番。親と下の入れ物が同じ辞書に入る。"""
+    a, b = f"isle_{FAKE_UID}-a", f"isle_{FAKE_UID}-b"
+    at = dt.datetime(2026, 12, 8, 2, 0, tzinfo=dt.timezone.utc)
+    lot = {"usable": True, "grantedAt": 1, "expiresAt": 2}
+    return {
+        "islandNotes/n1": {"text": "ひとこと"},
+        f"gamePlayers/{a}": {"coins": 10, "jewelDebt": 0},
+        f"gamePlayers/{a}/jewels/tip_cs_fake1": {**lot, "n": 3, "left": 2, "source": "tip"},
+        f"gamePlayers/{a}/jewels/test_op1": {**lot, "n": 1, "left": 0, "source": "test",
+                                             "usable": False},
+        f"gamePlayers/{b}": {"coins": 4, "jewelDebt": 1},
+        f"gamePlayers/{b}/jewels/operator_op2": {**lot, "n": 2, "left": 2, "source": "operator"},
+        "gameIsland/isle": {"island": "isle", "cooks": {"soup": 7}, "open": {"stove2": 1},
+                            "rolledAt": 1},
+        # **時刻の型も通す。** 字に落ちて戻ると、指紋が合わずに落ちる
+        "gameIsland/isle/shards/0": {"cooks": {"soup": 3}, "at": at},
+        "gameIsland/isle/shards/1": {"cooks": {"soup": 4}, "at": at},
+        "islandCharacter/c1": {"name": "x"},
+        "islandCharacter/c1/wardrobe/o1": {"slot": "outfit", "name": "冬"},
+    }
+
+
+def run_dump(store):
+    """`run.py` の `dump_firestore` を偽の本番に当てる。返すのは (まとめ, 行, 出力とログ, 偽物)。"""
+    from backup import run  # noqa: PLC0415
+
+    fs = FakeFirestore(store)
+    rows, out = io.StringIO(), io.StringIO()
+    tap = tapped(run.log, out)
+    try:
+        with fake_firestore(fs), contextlib.redirect_stdout(out):
+            summary = run.dump_firestore(False, "2026-12-08T02:00:00+00:00", rows)
+    finally:
+        run.log.removeHandler(tap)
+    return summary, [json.loads(ln) for ln in rows.getvalue().splitlines()], out.getvalue(), fs
+
+
+def check_subs() -> None:
+    from backup import plan  # noqa: PLC0415
+
+    print("\n7. 下の入れ物（サブコレクション）が、取れて・戻せて・知らないものは知らせるか")
+    src = game_store()
+    summary, rows, out, fs = run_dump(src)
+    logs = [out]
+    want = {pat: sorted(p for p in src if plan.shape_of(p) == pat) for pat in plan.SUBS}
+    jew, shards = "gamePlayers/*/jewels", "gameIsland/*/shards"
+
+    print("\n7a. 取って戻す（**壊していない写しが先に通る**）")
+    for pat, paths in want.items():
+        got = sorted(r["doc_id"] for r in rows if r["collection"] == pat)
+        say(bool(paths) and got == paths,
+            f"{pat}: {len(paths)} 件が、フルパスを書類IDにして退避の行になる（実際 {len(got)} 件）")
+    nsub = sum(len(v) for v in want.values())
+    say(summary.get("subs") == {k: len(v) for k, v in want.items()}
+        and summary.get("sub_docs") == nsub,
+        f"下の入れ物の件数がまとめに入る（`sub_docs` {summary.get('sub_docs')} / 期待 {nsub}）")
+    say(summary["docs"] == len(rows),
+        f"まとめの件数 = 書き出した行（{summary['docs']} / {len(rows)}）——載せたあとの突き合わせに入る")
+    groups = [c for c in fs.calls if c[0] == "group"]
+    deep = [c for c in fs.calls if c[0] == "stream" and "/" in c[1]]
+    say(len(groups) == len(plan.SUBS) and not deep,
+        f"かたちごとに collection_group 1本（{len(groups)} 本）・親の書類ごとの問い合わせ "
+        f"{len(deep)} 本")
+    say("サブコレクションが増えています" not in out, "取っているかたちでは、見張りが鳴らない")
+
+    for pat, paths in want.items():
+        code, log_out, dst = run_collection_drill(rows, collection=pat)
+        logs.append(log_out)
+        same = set(dst.store) == set(paths) and all(dst.store[p] == src[p] for p in paths)
+        say(code == 0 and same and "件数も中身も一致しました" in log_out,
+            f"{pat}: 空の戻し先へ戻して、フルパスの場所に同じ中身（終了コード {code}）")
+
+    # 下見の4つの数。そのまま・違う・足す・戻し先にだけある、を1件ずつ作る
+    pre = {p: src[p] for p in want[jew]}
+    pre[want[jew][1]] = {**src[want[jew][1]], "left": 99}
+    del pre[want[jew][2]]
+    pre[f"gamePlayers/isle_{FAKE_UID}-c/jewels/test_x"] = {"n": 1}
+    # 同じ名前の、別の親の下。**数えない**（数えると「戻し先にだけある」が2になる）
+    pre["islandNotes/n1/jewels/j1"] = {"n": 1}
+    before = dict(pre)
+    code, log_out, dst = run_collection_drill(rows, collection=jew, store=pre, apply=False)
+    logs.append(log_out)
+    say(code == 0 and dst.store == before
+        and "そのまま 1 / 中身が違う 1 / 無いので足す 1 / 退避に無いのに戻し先にある 1" in log_out,
+        f"下見: 4つの数を1件ずつ数えて、1件も書かない（終了コード {code}）")
+
+    bq = FakeBQ([{"taken_at": _FakeTs(), "collection": jew, "n": 3},
+                 {"taken_at": _FakeTs(), "collection": "islandNotes", "n": 1}])
+    code, log_out, _ = run_collection_drill(rows, collection=jew, apply=False,
+                                            extra=["--list"], bq=bq)
+    logs.append(log_out)
+    say(code == 0 and ("c", jew) in bq.params and jew in log_out
+        and "islandNotes" not in log_out,
+        f"`--list --collection '{jew}'`: そのかたちの世代だけ並ぶ（終了コード {code}）")
+
+    print("\n7b. 壊した戻し先で、落ちるか")
+
+    def bend(path, data):
+        return True, ({**data, "cooks": {"soup": 0}} if path.endswith("shards/1") else data)
+    code, log_out, _ = run_collection_drill(rows, collection=shards, twist=bend)
+    logs.append(log_out)
+    say(code == 1, f"数え札1枚だけ中身が違う（件数は合う）→ 落ちる（終了コード {code}）")
+
+    def drop(path, data):
+        return (not path.endswith("operator_op2")), data
+    code, log_out, _ = run_collection_drill(rows, collection=jew, twist=drop)
+    logs.append(log_out)
+    say(code == 1, f"ジュエル1件だけ書けていない → 落ちる（終了コード {code}）")
+
+    stray = [r for r in rows if r["collection"] == jew]
+    stray = [{**stray[0], "doc_id": "islandNotes/n1"}] + stray[1:]
+    code, log_out, dst = run_collection_drill(stray, collection=jew)
+    logs.append(log_out)
+    say(code == 2 and not dst.store,
+        f"退避の行がかたちの外を指す → 1件も書かずに止まる（終了コード {code} / 書いた "
+        f"{len(dst.store)} 件）")
+
+    print("\n7c. 分類していない下の入れ物は、まだ知らせるか")
+    odd = {**src,
+           # 親の下の新しい入れ物（見張りが頭の数件で見つける）
+           f"gamePlayers/isle_{FAKE_UID}-a/pets/p1": {"name": "x"},
+           # 同じ名前の、別の親の下（collection_group が一緒に返してくる）
+           "islandNotes/n1/jewels/j1": {"n": 1}}
+    _, rows2, out2, _ = run_dump(odd)
+    logs.append(out2)
+    warn = [ln for ln in out2.splitlines()
+            if ln.startswith("::warning::サブコレクションが増えています")]
+    say(len(warn) == 1 and "gamePlayers/*/pets" in warn[0] and "islandNotes/*/jewels" in warn[0],
+        f"知らないかたち2つで `::warning::` が鳴る（{len(warn)} 行）")
+    say(bool(warn) and all(k not in warn[0] for k in plan.SUBS),
+        "鳴る字に、取っているかたちは混ざらない")
+    say(sorted(r["doc_id"] for r in rows2 if r["collection"] == jew) == want[jew],
+        "同じ名前の別の親の下のものは、ジュエルの台帳に混ざらない")
+
+    say(all(FAKE_UID not in s for s in logs),
+        f"7 のどの出力にも uid が出ない（{len(logs)} 回ぶんの出力とログ）")
 
 
 # ---------------------------------------------------------------- 回す
@@ -530,6 +757,7 @@ def main() -> int:
     check_photo_clean(n)
     check_photo_broken(n)
     check_collection(6)
+    check_subs()
 
     print()
     if not checks:

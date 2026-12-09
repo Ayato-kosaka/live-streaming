@@ -1,0 +1,257 @@
+{
+ "island": "balkans",
+ "ja": "冬のバルカンの島",
+ "note": "島の絵（#1650・決定の記録 0053）の頼み書き。品・寸法・縮尺・頼み文は絵の目録（assets.json）から読み、ここには描き直しの版（v）・直しの一言（fix）・参照画像（refs）・会話の分け方だけを書く。目録の文は言い換えない。描けたものの控えは balkans.drawn.json（道具が書く）",
+ "assets": "balkans.assets.json",
+ "ec2_dir": "/home/ubuntu/chatgpt/game-balkans",
+ "public": "site/public/game",
+ "art": "site/public/game/art.json",
+ "steps": {
+  "0": {
+   "refs": [
+    {
+     "plan": true
+    }
+   ],
+   "why": "表 8 段0: 字の無い並びの図を添える"
+  },
+  "1": {
+   "refs": [
+    {
+     "crop": "concept-balkans-far"
+    }
+   ],
+   "why": "表 8 段1: 設定画の該当部分の切り抜き（箱は品の box）"
+  },
+  "2": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    }
+   ],
+   "why": "表 8 段2: REF1 = 歩いた国"
+  },
+  "3": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    }
+   ],
+   "thread": "all",
+   "why": "表 8 段3: 1つの会話で続けて描く"
+  },
+  "4": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    }
+   ],
+   "groups": [
+    [
+     "kitchen-arcade-w",
+     "kitchen-arcade-e"
+    ]
+   ],
+   "why": "表 8 段4: 回廊の西と東は同じ会話で続けて描く"
+  },
+  "5": {
+   "refs": [
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "key": "recipe-shop"
+    }
+   ],
+   "groups": [
+    [
+     "market-stall-veg",
+     "market-stall-dairy-honey",
+     "market-stall-bakery"
+    ]
+   ],
+   "why": "表 8 段5: 屋台3つは同じ会話で続けて描く"
+  },
+  "6": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    }
+   ],
+   "groups": [
+    [
+     "tree-fir-snow",
+     "tree-fir-lights"
+    ]
+   ],
+   "why": "表 8 段6: 樅 → 電球の樅は同じ会話で"
+  },
+  "7": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "crop": "concept-balkans-far",
+     "name": "bridges"
+    }
+   ],
+   "why": "表 8 段7: REF2 は設定画の橋の切り抜き（箱は品の box）。長い辺が水平（A9）を最初の1枚で確かめてから続ける"
+  },
+  "8": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    }
+   ],
+   "thread": "landmark",
+   "why": "表 8 段8: 名所ごとに1つの会話（建った → 建つ前の順）。建つ前は同じ名所の建った絵を足す"
+  },
+  "9": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    }
+   ],
+   "thread": "chunk:6",
+   "why": "表 8 段9: 小物は5〜6枚ごとに会話を分ける"
+  },
+  "10": {
+   "refs": [],
+   "why": "表 8 段10: 時計は REF なし。丸の中の地図は道具で焼く（描かない）"
+  },
+  "11": {
+   "refs_by_family": {
+    "K_TOWN": [
+     {
+      "key": "walked-countries-han"
+     },
+     {
+      "key": "cooked-dishes-mehana"
+     }
+    ],
+    "K_LANDMARK": [
+     {
+      "key": "walked-countries-han"
+     },
+     {
+      "key": "cooked-dishes-mehana"
+     }
+    ],
+    "K_TREE": [
+     {
+      "key": "walked-countries-han"
+     }
+    ],
+    "K_PROP": [
+     {
+      "key": "walked-countries-han"
+     }
+    ],
+    "": []
+   },
+   "why": "表 8 段11: それぞれの仲間の REF"
+  }
+ },
+ "items": {
+  "concept-balkans-far": {
+   "v": 1
+  },
+  "walked-countries-han": {
+   "v": 1,
+   "box": [
+    552,
+    248,
+    712,
+    432
+   ]
+  },
+  "cooked-dishes-mehana": {
+   "v": 4,
+   "fix": "Keep the outline of a steep gable roof whose triangular gable end faces the viewer squarely (not a hipped roof), and a big, low, round bread-oven dome built onto the right end, about 40% of the building's width and about half of its height, so the whole outline is lopsided: a tall gabled house on the left and a low round dome on the right. The copper pot sign hangs at the upper left and is big, about 25% of the building's height. COLOURS, so that this house reads clearly darker and cooler than the attached reference inn even when shrunk to a few pixels: the whole upper floor and the whole triangular gable end are clad in vertical dark walnut-brown timber boards (#6B4A32), deep and neutral, not reddish and not orange, and they cover about half of the building; there is no white or cream plaster anywhere on this building; the roof tiles are the darkest terracotta (#C2603A) in deep shade, a dark brownish brick red, clearly darker and less orange than the reference inn's bright roof; the ground floor and the oven dome are rounded cool grey stone (#A9A39A) with a slight blue-grey tint and no warm, pink or ochre tint, with only a brick arch around the oven's glowing mouth. The soft contact shadow falls toward the lower right. Keep the same style, lighting, camera, door scale and snow amount as the reference.",
+   "why": "A3: v3 は歩いた国と ΔE2000 9.3（線 10。屋根だけ 8.2・壁だけ 10.2）。瓦が明るい橙（#C56938）で、石が暖かい灰に出た。v3 の画素を塗り替えて見積もると、瓦を濃い茶赤・石を冷たい灰・板を焦げ茶にして 13.7（tools/sim_mehana4.py）。輪郭は v3 のまま（A2 0.786）"
+  },
+  "wardrobe-house": {
+   "v": 1,
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "key": "goods-xmas-chalet"
+    }
+   ],
+   "why": "着せ替えの家はクリスマスの小屋の仲間（decisions2 1-7）。あやとグッズの小屋を参照に足して同じ作りにそろえる（形と屋根の色は subject で分ける）"
+  },
+  "bridge-town-wood": {
+   "box_bridges": [
+    430,
+    630,
+    558,
+    714
+   ],
+   "why": "表 8 段7 の REF2: 設定画の南の木の板の橋（1536×1024 の上の箱）"
+  },
+  "bridge-mountain-log": {
+   "box_bridges": [
+    496,
+    234,
+    586,
+    290
+   ],
+   "why": "表 8 段7 の REF2: 設定画の滝つぼの下の丸木橋（1536×1024 の上の箱）"
+  },
+  "streams-clock-tower": {
+   "v": 1,
+   "fix": "COLOURS, so that this tower reads differently from the other houses even when shrunk to a few pixels: the whole tower shaft, about three quarters of the image, is warm golden honey-coloured stone (#E8C15A), clearly yellow-gold and lighter than the ochre stone of the reference inn; the wooden lookout gallery is a thin band and the only dark wood is the small door. The roof over the gallery is a low, flat four-sided pyramid cap in terracotta (#D9824E): not pointed, not a spire, not hexagonal-pointed, and with no finial, ball or ornament on its top; the only thing standing on the roof is the thin radio antenna with its round glowing red lamp. Keep the same style, lighting, camera, door scale and snow amount as the attached references, but use these colours instead of the references' colours.",
+   "why": "A3: 色の割り当て表（art_work/color_table.md・運営の決定 2026-12-08 の1）で、主な色（建物の半分ほど）を先に決めて入れる。運営の決定の4: 笠は低い四角錐で尖らせない・頂の飾りなし・アンテナあり（設定画の尖った六角の屋根と頂の玉を引き継がない）"
+  },
+  "apps-workshop": {
+   "v": 1,
+   "fix": "COLOURS, so that this workshop reads differently from the other houses even when shrunk to a few pixels: the low broad lead-grey (#8E99A6) dome is big, about half of the building's height, and the walls under it are pale cool grey stone (#CFCAC0 / #A9A39A), so the whole building reads as one cool grey mass; the wooden eaves are a thin dark band; no terracotta roof, no ochre or yellow walls, no white plaster. The brass horn stays big. Keep the same style, lighting, camera, door scale and snow amount as the attached references, but use these colours instead of the references' colours.",
+   "why": "A3: 色の割り当て表（art_work/color_table.md・運営の決定 2026-12-08 の1）で、主な色（建物の半分ほど）を先に決めて入れる（鉛灰の丸屋根と灰の石で、物ぜんたいを冷たい灰にする）"
+  },
+  "residents-ohrid-house": {
+   "v": 1,
+   "fix": "COLOURS, so that this house reads differently from the other houses even when shrunk to a few pixels: the walls are bright white lime plaster (#F4EEE2) and white fills well over half of the front; the dark timber frames are thin lines; the terracotta roof (#D9824E) keeps its colour; the coloured shutters are small accents. No ochre or yellow stone anywhere. Keep the same style, lighting, camera, door scale and snow amount as the attached references, but use these colours instead of the references' colours.",
+   "why": "A3: 色の割り当て表（art_work/color_table.md・運営の決定 2026-12-08 の1）で、主な色（建物の半分ほど）を先に決めて入れる（白い漆喰を前の面の半分より多く。暗い木は細い線）"
+  },
+  "legends-rotunda": {
+   "v": 1,
+   "fix": "COLOURS, so that this hall reads differently from the other houses even when shrunk to a few pixels: the shallow dome is big, about 40% of the building's height, in verdigris green (#6FA89A), and the arched window frames and the door are verdigris green too, so green-blue covers about half of the building; the walls are pale cream (#EFE0C0); no terracotta roof anywhere. The dome stays low and wide with no spire and no finial other than the golden cup. Keep the same style, lighting, camera, door scale and snow amount as the attached references, but use these colours instead of the references' colours.",
+   "why": "A3: 色の割り当て表（art_work/color_table.md・運営の決定 2026-12-08 の1）で、主な色（建物の半分ほど）を先に決めて入れる（緑青のドームを大きく、窓枠と扉も緑青に）"
+  },
+  "about-ayato-house": {
+   "v": 1,
+   "fix": "COLOURS, so that this house reads differently from the other houses even when shrunk to a few pixels: the Turkish blue (#3F8FB5) upper floor with the central bay window is large and covers about half of the building; the ground floor is cool grey-beige stone (#CFCAC0); the terracotta roof (#D9824E) keeps its colour; white trims are thin. Keep the same style, lighting, camera, door scale and snow amount as the attached references, but use these colours instead of the references' colours.",
+   "why": "A3: 色の割り当て表（art_work/color_table.md・運営の決定 2026-12-08 の1）で、主な色（建物の半分ほど）を先に決めて入れる（トルコ青の2階を建物の半分ほどに）"
+  },
+  "goods-xmas-chalet": {
+   "v": 1,
+   "fix": "COLOURS, so that this chalet reads differently from the other houses even when shrunk to a few pixels: the chalet's wooden walls, posts and counter front are painted fir green (#3E7D5C / #5FA272) with thin white trims, and the large green-and-white striped awning spans the whole front, so green covers about half of the building; the roof shingles are natural wood (#8C6444) with the snow cap; no terracotta roof, no ochre stone. Keep the same style, lighting, camera, door scale and snow amount as the attached references, but use these colours instead of the references' colours.",
+   "why": "A3: 色の割り当て表（art_work/color_table.md・運営の決定 2026-12-08 の1）で、主な色（建物の半分ほど）を先に決めて入れる（壁と台を樅の緑に塗り、緑白の縞の日よけを前いっぱいに）"
+  },
+  "requests-board": {
+   "v": 1,
+   "fix": "COLOURS, so that this board reads differently from the other houses even when shrunk to a few pixels: the paper notes cover almost the whole board face and are mostly soft pink (#F2A7B8) and sky blue (#9FD0F0), with only a few mint and yellow ones; the posts and the little terracotta roof are small. Every paper note is completely blank: no lines, no dots, no scribbles, no stripes, no marks of any kind on any note. Keep the same style, lighting, camera, door scale and snow amount as the attached references, but use these colours instead of the references' colours.",
+   "why": "A3: 色の割り当て表（art_work/color_table.md・運営の決定 2026-12-08 の1）で、主な色（建物の半分ほど）を先に決めて入れる（紙を桃と空色に）。運営の決定の4: 紙に線も点も描かない（ChatGPT は頼まなくても字のような線を書く）"
+  },
+  "recipe-shop": {
+   "v": 1,
+   "fix": "SHAPE: the building is narrow and tall, its width at most 0.75 of its height, and the open-book-and-ladle hanging sign sticks far out to the left on a long iron bracket, well beyond the left wall, so the outline is clearly lopsided and different from the square, symmetric reference inn. COLOURS, so that this shop reads differently from the other houses even when shrunk to a few pixels: the dark red (#B5473A) upper floor fills most of the front and reads as a clear red, not brown and not orange; the ground floor is mostly a big shop window in dark red frames with a little cream stone; the terracotta roof is small; no white plaster, no ochre stone. Keep the same style, lighting, camera, door scale and snow amount as the attached references, but use these colours instead of the references' colours.",
+   "why": "A3: 色の割り当て表（art_work/color_table.md・運営の決定 2026-12-08 の1）で、主な色（建物の半分ほど）を先に決めて入れる（暗い赤を前の面の大半に）。運営の決定の4: 幅は背の 0.75 以下・看板は左へ大きく張り出す（古い絵でも歩いた国と IoU 0.79 で線ぎりぎり）"
+  }
+ }
+}

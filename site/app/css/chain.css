@@ -1811,6 +1811,11 @@
 .isle-view:focus-visible,
 .isle-atlas:focus-visible { outline: 3px solid #fffdf6; outline-offset: 2px; }
 
+/* 島を押すと、矢印キーを島が受けるために焦点が島へ移る（`components/isle/walkKeys.ts`）。
+   押したところに枠を出さない */
+.isle:focus,
+.stage:focus { outline: none; }
+
 /* スマホの寄りでは絵だけにする（いまの島と同じ）。
    島に降りた1画面目で、島より先に道具の名前を読ませない。
    引きでは名前を戻す——島が小さく収まっていて、隅は海が空いている。 */

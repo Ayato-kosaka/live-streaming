@@ -47,6 +47,64 @@ SUBCOL_PROBE = 3
 # ------------------------------------------------------------------ Firestore
 
 
+def _row(out, taken_at: str, collection: str, doc_id: str, data: dict) -> int:
+    """置き場の1行を書く。返すのは中身のバイト数。
+
+    下の入れ物も同じ形で書く。`collection` にかたち（`gamePlayers/*/jewels`）、
+    `doc_id` に書類のフルパス。**指紋もフルパスで取る**（戻す側の
+    `restore.py` が同じ取りかたで突き合わせる）
+    """
+    body = codec.data_json(data)
+    if out is not None:
+        out.write(
+            json.dumps(
+                {
+                    "taken_at": taken_at,
+                    "collection": collection,
+                    "doc_id": doc_id,
+                    "doc_json": body,
+                    "digest": codec.digest(doc_id, data),
+                },
+                ensure_ascii=False,
+            )
+            + "\n"
+        )
+    return len(body.encode())
+
+
+def dump_subs(fs, dry: bool, taken_at: str, out) -> tuple[dict, int, int, list[str]]:
+    """下の入れ物（`plan.SUBS`）を、**かたちごとに `collection_group` 1本で**読む。
+
+    親の書類ごとに `.collection(下)` を問い合わせない。遊んだ人が増えるほど
+    問い合わせが増え、毎晩の代金がそれに比例する。`collection_group` は
+    **同じ名前の入れ物を、どの親の下にあっても全部返す**ので、親の入れ物が
+    `<親>` のもの（`plan.shape_of` が同じかたち）だけ残す。
+
+    返すのは (かたち → 件数, 件数の計, バイトの計, ほかの親の下で見つけたかたち)。
+    ほかの親の下のものは取らない（かたちが分類済みでなければ見張りが知らせる）
+    """
+    counts: dict = {}
+    n_docs = n_bytes = 0
+    seen: list[str] = []
+    for pattern in plan.SUBS:
+        _parent, sub = plan.split_sub(pattern)
+        cn = cb = 0
+        for d in fs.collection_group(sub).stream():
+            path = d.reference.path
+            shape = plan.shape_of(path)
+            if shape != pattern:
+                # 同じ名前の、別の親の下の入れ物。**書類のパスは出さない**（uid が入る）
+                seen.append(shape)
+                continue
+            cn += 1
+            cb += _row(None if dry else out, taken_at, pattern, path, d.to_dict())
+        counts[pattern] = cn
+        n_docs += cn
+        n_bytes += cb
+        log.info("  取る      %-26s %5d 件 %9d バイト", pattern, cn, cb)
+    return counts, n_docs, n_bytes, seen
+
+
 def dump_firestore(dry: bool, taken_at: str, out) -> dict:
     """Firestore を1回ぶん書き出す。**読むだけ。**"""
     from google.cloud import firestore
@@ -66,23 +124,8 @@ def dump_firestore(dry: bool, taken_at: str, out) -> dict:
 
         cn = cb = 0
         for i, d in enumerate(col.stream()):
-            body = codec.data_json(d.to_dict())
             cn += 1
-            cb += len(body.encode())
-            if not dry:
-                out.write(
-                    json.dumps(
-                        {
-                            "taken_at": taken_at,
-                            "collection": col.id,
-                            "doc_id": d.id,
-                            "doc_json": body,
-                            "digest": codec.digest(d.id, d.to_dict()),
-                        },
-                        ensure_ascii=False,
-                    )
-                    + "\n"
-                )
+            cb += _row(None if dry else out, taken_at, col.id, d.id, d.to_dict())
             # 下にぶら下がった入れ物が増えていないか。**頭の数件だけ見る**
             if i < SUBCOL_PROBE:
                 for sub in d.reference.collections():
@@ -92,24 +135,38 @@ def dump_firestore(dry: bool, taken_at: str, out) -> dict:
         n_bytes += cb
         log.info("  取る      %-26s %5d 件 %9d バイト", col.id, cn, cb)
 
+    # 下の入れ物。**上と同じ表・同じ行の形**で、件数も上の計に足す
+    # （載せたあとの「書き出した数 = 載った数」の突き合わせに入れるため）
+    subs, sn, sb, elsewhere = dump_subs(fs, dry, taken_at, out)
+    n_docs += sn
+    n_bytes += sb
+    subcols += elsewhere
+
     if unknown:
         # 取ってはある。**分類だけ足りない。** 黙って進むと、新しく作った
         # 入れ物が誰にも気づかれないまま退避から漏れる日が来る
         log.warning("分類していない入れ物があります: %s", ", ".join(sorted(unknown)))
         print(f"::warning::分類していない Firestore の入れ物: {', '.join(sorted(unknown))}"
               " — python/backup/plan.py の KEEP か SKIP に理由と一緒に足してください")
-    if subcols:
-        log.warning("サブコレクションを見つけました: %s", sorted(set(subcols)))
+    # **取っている（`SUBS`）・取らないと決めた（`SUB_SKIP`）かたちでは鳴らさない。**
+    # 鳴るのは分類していないものだけ。毎晩同じ字で鳴ると、新しいものが混ざっても読まれない
+    loose = sorted(s for s in set(subcols) if not plan.classify_sub(s)[2])
+    if loose:
+        log.warning("分類していないサブコレクションを見つけました: %s", loose)
         print(f"::warning::サブコレクションが増えています（いまの退避は取っていません）: "
-              f"{', '.join(sorted(set(subcols)))}")
+              f"{', '.join(loose)} — python/backup/plan.py の SUBS か SUB_SKIP に"
+              "理由と一緒に足してください")
 
     return {
         "docs": n_docs,
         "bytes": n_bytes,
         "kept": kept,
+        "subs": subs,
+        "sub_docs": sn,
         "skipped": sorted(skipped),
         "unknown": sorted(unknown),
         "subcollections": sorted(set(subcols)),
+        "unknown_subcollections": loose,
     }
 
 
@@ -364,7 +421,8 @@ def main() -> int:
     # **写真は「取れた枚数」だけでは足りない。** 上限で切り上げた回と、
     # 全部取り切った回が同じ字に見えてしまう。残りと落ちた数も併記する
     line = (
-        f"Firestore {fs.get('docs', 0)} 件 / {fs.get('bytes', 0)} バイト、"
+        f"Firestore {fs.get('docs', 0)} 件（うち下の入れ物 {fs.get('sub_docs', 0)} 件）"
+        f" / {fs.get('bytes', 0)} バイト、"
         f"BigQuery {sum((v or {}).get('rows') or 0 for v in bq.values())} 行、"
         f"写真 +{ph.get('n', 0)} 枚 / {ph.get('bytes', 0)} バイト"
         f"（残り {ph.get('left')} ・落ちた {ph.get('failed', 0)}）、{took:.0f} 秒"
