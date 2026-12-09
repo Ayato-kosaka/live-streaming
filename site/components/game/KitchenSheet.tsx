@@ -118,6 +118,10 @@ export default function KitchenSheet({ p }: { p: Play }) {
     );
   }
 
+  /* まだ使えないかまどは、次に開く1台だけ数と帯を出し、その先は1行にまとめる（レビュー r2 words。
+     5行の「あと◯皿」が並ぶと、いま使えるかまどが埋もれる） */
+  const closed = STOVES.filter((s) => !(s.id in me.stoves));
+  const later = closed.length - 1;
   return (
     <Panel title={NAMES.kitchen} help={HELP.kitchen} onClose={p.close}>
       <ul className="g-list">
@@ -125,6 +129,7 @@ export default function KitchenSheet({ p }: { p: Play }) {
           const open = s.id in me.stoves;
           const job = me.stoves[s.id] ?? null;
           const vessel = stoveArt(s.id, open).src;
+          if (!open && s.id !== closed[0]?.id) return null;
           if (!open) {
             const have = s.goal ? metricCount(s.goal.metric, p.island?.cooks ?? {}) : 0;
             const need = s.goal?.count ?? 0;
@@ -183,6 +188,13 @@ export default function KitchenSheet({ p }: { p: Play }) {
             </li>
           );
         })}
+        {later > 0 && (
+          <li className="g-row is-closed">
+            <div className="g-row-main">
+              <span className="g-sub">ほかに{later}台。もっと先で使えるようになります</span>
+            </div>
+          </li>
+        )}
       </ul>
     </Panel>
   );
