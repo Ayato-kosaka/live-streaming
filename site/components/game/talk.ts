@@ -15,7 +15,7 @@
  *   チャンネルの id の形だけを見る
  */
 
-import { BUILDING_RUMORS, COMMON_GREET, COMMON_HOURS, COMMON_LINES, COMMON_TRIP, LANDMARK_RUMORS, VOICES, greetOf, linesOf } from "@/content/chatter";
+import { BUILDING_RUMORS, CHAPTER_RUMORS, COMMON_GREET, COMMON_HOURS, COMMON_LINES, COMMON_TRIP, LANDMARK_RUMORS, VOICES, greetOf, linesOf } from "@/content/chatter";
 import { greetingNow } from "@/components/island/villagers";
 import { KEEPERS, keeperOf } from "./keepers";
 
@@ -57,6 +57,11 @@ export function talkLines(
   isle: { built: readonly string[]; building: boolean } = { built: [], building: false },
 ): string[] {
   const out = baseLines(icon, now, rand);
+  /* 3言のうち1言は章のうわさ（旅で本当にあったこと）にする。施設の主は自分の言葉だけ（r4: 7割が道案内だった） */
+  if (!keeperOf(icon) && out.length >= 2) {
+    const ch = CHAPTER_RUMORS.filter((t) => sayable(t) && !out.includes(t));
+    if (ch.length) out[1] = ch[Math.floor(rand() * ch.length)];
+  }
   const pool = isle.built.flatMap((id) => LANDMARK_RUMORS[id] ?? []).filter(sayable);
   const rumor = pool.length ? pool : isle.building ? BUILDING_RUMORS.filter(sayable) : [];
   if (!rumor.length) return out;
@@ -123,7 +128,7 @@ export function resetTalk() {
  * いまの時点で出るものだけでなく、時点で替わる言い方まで見て、絵文字と名前の手がかりが無いことを確かめる
  */
 export function allSayings(): string[] {
-  const out: string[] = [...COMMON_HOURS, ...COMMON_TRIP, ...COMMON_LINES, COMMON_GREET.first, COMMON_GREET.back, ...BUILDING_RUMORS];
+  const out: string[] = [...COMMON_HOURS, ...COMMON_TRIP, ...COMMON_LINES, COMMON_GREET.first, COMMON_GREET.back, ...BUILDING_RUMORS, ...CHAPTER_RUMORS];
   for (const v of Object.values(LANDMARK_RUMORS)) out.push(...v);
   for (const v of VOICES) out.push(...(v.hours ?? []), ...(v.trip ?? []), ...v.lines, v.greet.first, v.greet.back);
   for (const k of KEEPERS) out.push(...k.lines);

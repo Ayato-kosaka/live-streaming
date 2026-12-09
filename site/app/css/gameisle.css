@@ -473,6 +473,15 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 
 /* 章の島の面の見出し（島の名前の札）。ロゴの箱に座る（1.6） */
 .gi-frame .gi-sign { left: 8px; top: calc(8px + env(safe-area-inset-top)); z-index: 3; max-width: 234px; }
+/* 章の島の名前の札は、表紙の看板・今日の島と同じクリームの板（茶の縁・真下の厚み）。濃い灰の半透明の箱は
+   クリームと木の画面の中でシステムの吹き出しに見えた（r2〜r4） */
+.gi-frame .gi-sign {
+  border: 2.5px solid var(--frame-dark);
+  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-deep), 0 4px 10px rgba(60, 40, 10, 0.18);
+  color: var(--ink);
+}
+.gi-frame .gi-sign i { color: var(--ink-2); opacity: 1; font-size: 12.5px; }
 @media (min-width: 640px) {
   .gi-frame .gi-sign { left: 16px; top: 12px; max-width: 284px; }
 }

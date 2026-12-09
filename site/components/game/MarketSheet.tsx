@@ -115,13 +115,10 @@ function OrderBoard({ p }: { p: Play }) {
   const faces = stacks.map((_, n) => (folk.length ? folk[(shift + n) % folk.length] : null));
   return (
     <>
-      <p className="g-note">
-        {left > 0
-          ? one
-            ? "島のみんなから、きょうの注文が届いています。納められるのは1日1枚。どれか1つを選んでね"
-            : "島のみんなから、きょうの注文が届いています"
-          : "きょうの注文は、おしまい。あしたの朝、新しい注文が届きます"}
-      </p>
+      {/* 「注文が届いています」はタブの頭の1文（`TAB_LEAD.back`）が言う。ここは決まりだけ（同じ意味を2段に並べない。r4） */}
+      {(left <= 0 || one) && (
+        <p className="g-note">{left > 0 ? "納められるのは1日1枚。どれか1つを選んでね" : "きょうの注文は、おしまい。あしたの朝、新しい注文が届きます"}</p>
+      )}
       {!list.length && <p className="g-note">注文は、あしたの朝に届きます</p>}
       <ul className="g-list">
         {stacks.map(({ o, i, count }, n) => {

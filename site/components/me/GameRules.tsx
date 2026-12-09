@@ -432,7 +432,7 @@ export default function GameRules() {
         claim={`料理のめやすは材料のめやすから決まる。市場で材料をいちばん安く買って作り、住人の注文に納めると ${pct(MARKET_MARGIN[0], 0)}〜${pct(MARKET_MARGIN[1], 0)} の儲け。`}
         from="GAME_RECIPES・recipeOrder()・inputValue()・dishValue()・orderPrice()・cheapestInputs()・marketMargin()・recipePrice()・recipeGate()・questDishes()"
       >
-        <table className="gr-t">
+        <table className="gr-t gr-t3">
           <thead>
             <tr>
               <th scope="col">並び</th>

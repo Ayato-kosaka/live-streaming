@@ -37,11 +37,9 @@ export function Needs({ p, slug }: { p: Play; slug: string }) {
         return (
           <span key={x.key} className={have >= x.need ? "g-need" : "g-need is-short"}>
             <Pic src={x.img} size={28} />
+            {/* 「小麦 2こ使う（持っている 4）」の1行（「小麦 4／2」を 11px で積むと、どちらが持っている数か分からなかった。r4） */}
             <span className="g-need-txt">
-              <span className="g-need-nm">{x.name}</span>
-              <span>
-                <b>{have}</b>/{x.need}
-              </span>
+              <span className="g-need-nm">{x.name}</span> <b>{x.need}こ</b>使う<small>（持っている {have}）</small>
             </span>
           </span>
         );

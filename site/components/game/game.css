@@ -631,10 +631,11 @@
 .g-pic.is-dim { filter: brightness(0) saturate(0); opacity: 0.2; }
 
 /* 材料の行。絵 28px の右に、名前と「持っている/要る」（スマホは指を置けないので、名前を title に隠さない） */
-.g-needs { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.g-needs { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .g-need { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.g-need-txt { display: grid; line-height: 1.15; }
-.g-need-nm { font-size: 11px; font-weight: 800; white-space: nowrap; }
+.g-need-txt { display: inline; line-height: 1.3; white-space: nowrap; }
+.g-need-nm { font-size: 13px; font-weight: 800; white-space: nowrap; }
+.g-need-txt small { font-size: 12.5px; font-weight: 700; }
 .g-need b { color: var(--ink); }
 .g-need.is-short,
 .g-need.is-short b { color: var(--accent-ink); }
@@ -706,7 +707,7 @@
 }
 .g-purse { display: flex; justify-content: flex-end; gap: 16px; margin: 0 0 8px; font-size: 16px; }
 .g-price { display: inline-flex; align-items: baseline; gap: 2px; font-size: 15px; }
-.g-from { font-size: 11px; color: var(--ink-2); }
+.g-from { font-size: 12.5px; color: var(--ink-2); }
 
 .g-bar {
   display: block;
@@ -762,7 +763,7 @@
 .g-chip.is-pic { min-width: 56px; padding: 4px 8px; }
 .g-chip:active { transform: translateY(3px); box-shadow: none; }
 .g-chip:disabled { opacity: 0.35; box-shadow: none; }
-.g-chip-sub { font-size: 11px; font-weight: 700; color: var(--ink-2); }
+.g-chip-sub { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
 .g-pick-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; margin: 2px 0 4px; }
 .g-confirm { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 18px; }
 
