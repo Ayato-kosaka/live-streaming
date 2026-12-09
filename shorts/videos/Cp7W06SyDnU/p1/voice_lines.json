@@ -63,6 +63,15 @@
   "bytes": 80
  },
  {
+  "key": "p1/09",
+  "plan": "p1",
+  "n": 9,
+  "caption": "なんか思ってたのと違う！",
+  "emotion": "disappointed",
+  "tts_text": "[disappointed]なんか思ってたのと違う！",
+  "bytes": 50
+ },
+ {
   "key": "p1/10",
   "plan": "p1",
   "n": 10,
