@@ -1128,6 +1128,189 @@
    }
   }
  },
+ "errand-coach": {
+  "job": "errand-coach",
+  "v": 1,
+  "prompt_sha": "2a4bee0f63",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18b46c-ac0c-83ee-ab60-dcbdba902fb3",
+  "drawn": "2026-12-09",
+  "step": 15,
+  "thread": "s15-errand-tram",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
+  ],
+  "file": "/game/facility/errand-coach.webp",
+  "w": 1559,
+  "h": 626,
+  "anchor": [
+   0.459,
+   0.965
+  ],
+  "cutout": false,
+  "specks_dropped": 1,
+  "obj_h_raw": 707,
+  "need_h": 583.3,
+  "scale": 0.8251,
+  "bytes": 73966,
+  "shadow": {
+   "px": 70310,
+   "q95_before": 213,
+   "scale": 0.54
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 707px / 要 583px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 13.2%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 2155px（物の 0.20%。湯気・煙なら目で見る）・白い縁 1/6676（0.01%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.047・暗5% 0.36・彩度 0.59・影 44.5・影の重心 +97px（右が +）・色 #4E5778・黄土の上で 中央値 43.4 段・90%点 50.6 段暗く（線 10・25。69228px）"
+   },
+   "A9": {
+    "ok": false,
+    "value": "足元の線 左 -2.0°・右 +3.4°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 21px（背の 3.0%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": false,
+    "value": "webp 72.2KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
+ "errand-minibus": {
+  "job": "errand-minibus",
+  "v": 1,
+  "prompt_sha": "6476a50f06",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18b46c-ac0c-83ee-ab60-dcbdba902fb3",
+  "drawn": "2026-12-09",
+  "step": 15,
+  "thread": "s15-errand-tram",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
+  ],
+  "file": "/game/facility/errand-minibus.webp",
+  "w": 707,
+  "h": 498,
+  "anchor": [
+   0.484,
+   0.974
+  ],
+  "cutout": false,
+  "specks_dropped": 17,
+  "obj_h_raw": 949,
+  "need_h": 472.2,
+  "scale": 0.4976,
+  "bytes": 36900,
+  "shadow": {
+   "px": 62568,
+   "q95_before": 159,
+   "scale": 0.723
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 949px / 要 472px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 33.8%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 488px（物の 0.05%。湯気・煙なら目で見る）・白い縁 0/5592（0.00%）・穴 4（7286px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.039・暗5% 0.32・彩度 0.09・影 51.0・影の重心 +71px（右が +）・色 #4D5779・黄土の上で 中央値 42.5 段・90%点 49.7 段暗く（線 10・25。61233px）"
+   },
+   "A9": {
+    "ok": false,
+    "value": "足元の線 左 -12.4°・右 +15.4°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 26px（背の 2.7%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": false,
+    "value": "webp 36.0KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
+ "errand-tram": {
+  "job": "errand-tram",
+  "v": 1,
+  "prompt_sha": "993f51eecf",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18b46c-ac0c-83ee-ab60-dcbdba902fb3",
+  "drawn": "2026-12-09",
+  "step": 15,
+  "thread": "s15-errand-tram",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
+  ],
+  "file": "/game/facility/errand-tram.webp",
+  "w": 866,
+  "h": 588,
+  "anchor": [
+   0.478,
+   0.971
+  ],
+  "cutout": false,
+  "specks_dropped": 54,
+  "obj_h_raw": 896,
+  "need_h": 555.6,
+  "scale": 0.62,
+  "bytes": 49350,
+  "shadow": {
+   "px": 28690,
+   "q95_before": 247,
+   "scale": 0.466
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 896px / 要 556px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 9.8%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 766px（物の 0.09%。湯気・煙なら目で見る）・白い縁 47/7043（0.67%）・穴 2（25886px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.016・暗5% 0.33・彩度 0.40・影 25.3・影の重心 +119px（右が +）・色 #545B79・黄土の上で 中央値 43.4 段・90%点 51.9 段暗く（線 10・25。27093px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -0.1°・右 +0.3°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 16px（背の 1.8%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": false,
+    "value": "webp 48.2KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
  "ferris-wheel-built": {
   "job": "ferris-wheel-built2",
   "v": 2,
@@ -1741,6 +1924,138 @@
    "px": 13266,
    "q95_before": 235,
    "scale": 0.489
+  }
+ },
+ "rare-dragon-shaver": {
+  "job": "rare-dragon-shaver",
+  "v": 1,
+  "prompt_sha": "f2e7da660c",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18b572-aaf8-83ec-800b-2bea76a864e9",
+  "drawn": "2026-12-09",
+  "step": 16,
+  "thread": "s16-rare-gear",
+  "refs": [
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/item/rare-dragon-shaver.webp",
+  "w": 360,
+  "h": 957,
+  "anchor": [
+   0.464,
+   0.98
+  ],
+  "cutout": false,
+  "specks_dropped": 16,
+  "obj_h_raw": 1207,
+  "need_h": 320.0,
+  "scale": 0.7611,
+  "bytes": 45152,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1207px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 67px（物の 0.02%。湯気・煙なら目で見る）・白い縁 0/4939（0.00%）・穴 1（1187px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": false,
+    "value": "webp 44.1KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
+ "rare-gear": {
+  "job": "rare-gear",
+  "v": 1,
+  "prompt_sha": "6bd424b6fc",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18b572-aaf8-83ec-800b-2bea76a864e9",
+  "drawn": "2026-12-09",
+  "step": 16,
+  "thread": "s16-rare-gear",
+  "refs": [
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/item/rare-gear.webp",
+  "w": 360,
+  "h": 581,
+  "anchor": [
+   0.501,
+   0.978
+  ],
+  "cutout": false,
+  "specks_dropped": 5,
+  "obj_h_raw": 1110,
+  "need_h": 320.0,
+  "scale": 0.5007,
+  "bytes": 19662,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1110px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 5px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/4196（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 19.2KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
+ "rare-strawberry-yogurt": {
+  "job": "rare-strawberry-yogurt",
+  "v": 1,
+  "prompt_sha": "07760b1132",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18b572-aaf8-83ec-800b-2bea76a864e9",
+  "drawn": "2026-12-09",
+  "step": 16,
+  "thread": "s16-rare-gear",
+  "refs": [
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "ref-dish-ajillo-dish-ajillo-4b7bb5b4.png"
+  ],
+  "file": "/game/item/rare-strawberry-yogurt.webp",
+  "w": 360,
+  "h": 544,
+  "anchor": [
+   0.518,
+   0.978
+  ],
+  "cutout": false,
+  "specks_dropped": 19,
+  "obj_h_raw": 1140,
+  "need_h": 320.0,
+  "scale": 0.4563,
+  "bytes": 16980,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1140px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 13/4013（0.32%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 16.6KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
   }
  },
  "recipe-shop": {

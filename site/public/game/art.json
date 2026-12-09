@@ -226,6 +226,24 @@
    0.98
   ]
  },
+ "errand-coach": {
+  "src": "/game/facility/errand-coach.webp",
+  "w": 1559,
+  "h": 626,
+  "anchor": [
+   0.459,
+   0.965
+  ]
+ },
+ "errand-minibus": {
+  "src": "/game/facility/errand-minibus.webp",
+  "w": 707,
+  "h": 498,
+  "anchor": [
+   0.484,
+   0.974
+  ]
+ },
  "errand-post": {
   "src": "/game/facility/errand-post.webp",
   "w": 529,
@@ -233,6 +251,15 @@
   "anchor": [
    0.494,
    0.979
+  ]
+ },
+ "errand-tram": {
+  "src": "/game/facility/errand-tram.webp",
+  "w": 866,
+  "h": 588,
+  "anchor": [
+   0.478,
+   0.971
   ]
  },
  "ferris-wheel:built": {
@@ -592,6 +619,33 @@
   "anchor": [
    0.481,
    0.975
+  ]
+ },
+ "rare-dragon-shaver": {
+  "src": "/game/item/rare-dragon-shaver.webp",
+  "w": 360,
+  "h": 957,
+  "anchor": [
+   0.464,
+   0.98
+  ]
+ },
+ "rare-gear": {
+  "src": "/game/item/rare-gear.webp",
+  "w": 360,
+  "h": 581,
+  "anchor": [
+   0.501,
+   0.978
+  ]
+ },
+ "rare-strawberry-yogurt": {
+  "src": "/game/item/rare-strawberry-yogurt.webp",
+  "w": 360,
+  "h": 544,
+  "anchor": [
+   0.518,
+   0.978
   ]
  },
  "recipe-shop": {
