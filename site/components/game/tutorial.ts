@@ -10,7 +10,10 @@
  *   → 小鳥に小冒険 → のこりのジュエルですぐ帰る → 受け取る
  *   → （ジュエルが残っていれば、使い切るまで「すすめる」）→ 料理図鑑 → レシピ屋をのぞく
  *   → 建設クエストで、島に置かれた建物に焼いたパンをとどける（とどけられる建物とパンがあれば。無ければ一覧を見るだけ）
- *   → 次の目当てを1つ: 市場の注文に料理を納めて、お礼のコインをためる（市場を開いたら終わり）
+ *   → 次の目当てを1つ: 市場の注文に料理をとどけて、お礼のコインをためる（市場を開いたら、締めの1行を出して終わり）
+ *
+ * **帯に料理や建物の名前を入れない**（レビュー r5 words）。スマホの帯は本文 174px・2行で、
+ * 「ほったらかしパン」を入れると切れた。はじめの1品は「パン」と呼び、行き先のパネルで光らせる（`guide`）
  *
  * ## 案内のあとに、目当てを残す（レビュー第1周）
  *
@@ -34,7 +37,7 @@
 
 import { ERRAND_TIERS, GAME_RECIPES, dishKey, jewelsToFinish, type Me } from "@/content/game";
 import { storeKey } from "./local";
-import { dishName, NAMES } from "./words";
+import { NAMES } from "./words";
 
 export type Step = {
   id: "cook" | "cook-skip" | "cook-take" | "wear" | "errand" | "errand-skip" | "errand-take" | "book" | "shop" | "deliver" | "quest" | "goal";
@@ -103,7 +106,7 @@ export function stepOf(me: Me, seen: Seen, now: number, canWear = true, giveTo: 
   const bread = jobs.find((j) => j.slug === STARTER) ?? jobs[0];
   const cooked = Object.values(me.cooked).some((n) => n > 0);
   if (!cooked) {
-    if (!bread) return { id: "cook", say: `かまどの広場で、${dishName(STARTER)}を焼いてみよう`, at: "kitchen" };
+    if (!bread) return { id: "cook", say: "かまどで、パンを焼いてみよう", at: "kitchen" };
     if (bread.endsAt > now && me.tutorial.cook && canPay(me, bread.endsAt - now))
       return { id: "cook-skip", say: "ジュエルで、すぐ仕上げよう", at: "kitchen" };
     if (bread.endsAt <= now) return { id: "cook-take", say: "焼けたよ。かまどから受け取ろう", at: "kitchen" };
@@ -111,23 +114,23 @@ export function stepOf(me: Me, seen: Seen, now: number, canWear = true, giveTo: 
     return null;
   }
   if (canWear && !me.wear.dish && !seen.wore)
-    return { id: "wear", say: `${NAMES.wear}で、焼きたてを手に持ってみよう`, at: WARDROBE_AT };
+    return { id: "wear", say: `${NAMES.wear}で、パンを手に持とう`, at: WARDROBE_AT };
   const errand = me.errand;
-  const errandTake: Step = { id: "errand-take", say: "小鳥が帰ってきたよ。おみやげを受け取ろう", at: "errand" };
+  const errandTake: Step = { id: "errand-take", say: "小鳥が帰ってきたよ。受け取ろう", at: "errand" };
   if (me.tutorial.errand) {
-    if (!errand) return { id: "errand", say: `小鳥に、${FIRST_ERRAND.name}をおねがいしてみよう`, at: "errand" };
+    if (!errand) return { id: "errand", say: `小鳥に、${FIRST_ERRAND.name}をたのもう`, at: "errand" };
     if (errand.endsAt > now && canPay(me, errand.endsAt - now))
-      return { id: "errand-skip", say: "のこりのジュエルで、すぐ帰ってきてもらおう", at: "errand" };
+      return { id: "errand-skip", say: "ジュエルで、すぐ帰ってもらおう", at: "errand" };
     if (errand.endsAt <= now) return errandTake;
   }
   /* はじめのジュエルが残っていれば、使い切るまで「すすめる」（案内が終わる前だけ） */
   if (!seen.quest && starterLeft(me)) {
     if (errand && errand.endsAt > now && canPay(me, errand.endsAt - now))
-      return { id: "errand-skip", say: "のこりのジュエルで、すぐ帰ってきてもらおう", at: "errand" };
+      return { id: "errand-skip", say: "ジュエルで、すぐ帰ってもらおう", at: "errand" };
     if (jobs.some((j) => j.endsAt > now && canPay(me, j.endsAt - now)))
-      return { id: "cook-skip", say: "のこりのジュエルで、すぐ焼きあげよう", at: "kitchen" };
+      return { id: "cook-skip", say: "ジュエルで、すぐ焼きあげよう", at: "kitchen" };
     if (errand && errand.endsAt <= now) return errandTake;
-    if (!errand) return { id: "errand", say: `小鳥に、もういちど${FIRST_ERRAND.name}をおねがいしよう`, at: "errand" };
+    if (!errand) return { id: "errand", say: `もういちど、小鳥に${FIRST_ERRAND.name}をたのもう`, at: "errand" };
     /* 小鳥が長い冒険に出ていて、まだ払いきれない。払いきれるようになるまで、ほかの案内へ進む */
   }
   /* 案内が終わる前に帰ってきた小鳥だけ、受け取りを促す（そのあとは島の吹き出しに任せる） */
@@ -139,15 +142,21 @@ export function stepOf(me: Me, seen: Seen, now: number, canWear = true, giveTo: 
   if (!seen.quest && starterLeft(me) && (errand || jobs.some((j) => j.endsAt > now))) return null;
   /* 「とどける」を1回やってみる（とどけられる建物があり、その料理を持っているとき） */
   if (!seen.gave && giveTo && (me.bag[dishKey(giveTo.dish)] ?? 0) > 0)
-    /* 帯はスマホで2行（約24字）。建物の名前は帯に入れず、板の中で光らせる（レビュー r2 bugs・words）。
-       押すタイルの名前（建物図鑑）で言う。「建設クエスト」は図鑑の中の見出しで、押すボタンには無い（レビュー r3 bugs）。
-       いちばん長い料理の名前（13字）でも24字に収まるよう、読点を置かない（selftest/tutorial_words_selftest.mjs） */
-    return { id: "deliver", say: `${NAMES.quest}で${dishName(giveTo.dish)}をとどけよう`, at: "menu:island" };
+    /* 帯はスマホで2行。建物と料理の名前は帯に入れず、板の中で「とどける」を光らせる（レビュー r2 bugs・r5 words。
+       「建物図鑑でほったらかしパンを…」で切れ、図鑑にとどけるようにも読めた）。2行に入るかは
+       selftest/tutorial_words_selftest.mjs が 390 幅に描いて測る */
+    return { id: "deliver", say: "工事中の建物に、パンをとどけよう", at: "menu:island" };
   if (!seen.quest) return { id: "quest", say: `メニューの${NAMES.quest}を開いてみよう`, at: "menu:island" };
   /* 次の目当てを1つ（コインのため方）。市場を開いたら終わり */
   if (!seen.market)
-    return { id: "goal", say: "市場で、住人の注文に料理をとどけよう", at: "market" };
+    return { id: "goal", say: "市場の注文に、料理をとどけよう", at: "market" };
   return null;
 }
+
+/**
+ * 案内の締めの1行（市場を開いたとき、1回だけ。日本語の手引き 6-5 の10。前は市場を開いた時点で黙って終わった。
+ * レビュー r5 words）。案内鳥の声で、次の目当て（注文でコインをためる）を残す
+ */
+export const GUIDE_END = "これで、ひととおりおしまい。注文でコインをためよう";
 
 export const STARTER_DISH = STARTER;

@@ -53,7 +53,7 @@ export default function PetShopSheet({ p }: { p: Play }) {
                     disabled={p.busy || short > 0 || !canWalk}
                     onClick={async () => {
                       const r = await p.act({ type: "pet.buy", pet: pet.id });
-                      if (r.ok) p.say(`${pet.name}が家族になったよ。${NAMES.wear}で、いっしょに歩けるよ`);
+                      if (r.ok) p.say(`${pet.name}が家族になったよ`);
                     }}
                   >
                     <span className="g-go-stack">

@@ -15,6 +15,7 @@ import { recipeBySlug } from "@/content/recipes";
 import { THEMES } from "@/content/themes";
 import { GAME_RECIPES, PLOTS, STARTER, materialKey, recipePrice, type MaterialId } from "@/content/game";
 import { PLAY_DESCRIPTION, PLAY_LEAD_PARTS, PLAY_NAME } from "@/content/play";
+import { dishParts } from "@/components/game/dishBreaks";
 import GameRulesLink from "@/components/me/GameRulesLink";
 import { hasPic, pic } from "./art";
 import { NAMES } from "@/components/game/words";
@@ -92,28 +93,7 @@ const STARTER_DISH = (() => {
   return { slug: g.slug, name: r.name };
 })();
 
-/**
- * 料理の名前の、折ってよい切れ目（`components/ui/Phrase.tsx`）。3列の枠は狭く、カタカナの名前が
- * 「チョコチー｜ズケーキ」と語の途中で折れていた。切れ目は語のあいだだけ。名前が変わって字が合わなくなったら、
- * 切れ目なしの1塊に戻る（料理の名前そのものは `content/recipes.ts` が正）
- */
-const DISH_BREAKS: Record<string, string[]> = {
-  "assassins-pasta": ["暗殺者の", "パスタ"],
-  "cheese-olive-focaccia": ["チーズ", "オリーブ", "フォカッチャ"],
-  "chicken-couscous": ["チキン", "クスクス"],
-  "chicken-cream-stew": ["チキン", "クリーム", "シチュー"],
-  "chicken-curry": ["チキン", "カレー"],
-  "chicken-sukiyaki": ["鶏肉の", "すき焼き"],
-  "choco-cheesecake": ["チョコ", "チーズケーキ"],
-  "hottarakashi-bread": ["ほったらかし", "パン"],
-  "olive-margherita": ["オリーブの", "マルゲリータ"],
-  "raisin-walnut-bread": ["レーズン", "くるみパン"],
-  "tavce-gravce": ["白インゲンの", "トマト", "グラタン"],
-};
-const dishParts = (slug: string, name: string) => {
-  const parts = DISH_BREAKS[slug];
-  return parts && parts.join("") === name ? parts : [name];
-};
+/* 料理の名前の折ってよい切れ目は、料理図鑑・レシピ屋と同じ表（`components/game/dishBreaks.ts`） */
 
 const pct = (n: number) => `${(n * 100).toFixed(2)}%`;
 
@@ -191,7 +171,8 @@ const SCENES: { id: string; title: string; line: string[]; art: (ar: number) => 
   {
     id: "book",
     title: "料理図鑑をうめる",
-    line: ["作るたびに、", "料理に星がふえる"],
+    /* ★は作るたびに1つではない（決定 6-7）。同じ料理を作るほど、で言う（レビュー r5 words） */
+    line: ["同じ料理を作るほど、", "★がふえる"],
     art: (ar) => (
       <>
         <Stand k="choco-cheesecake" x={0.27} y={0.56} w={0.34} ar={ar} />
@@ -302,10 +283,12 @@ export default function PlayPage() {
           <Zone>
             <H note={`${DRAWN.length}か所`}>島に、なにが建つんだろう</H>
             <p className="pl-p">
-              <Phrase parts={["配信の街歩きで見た建物を、", "島に建てる。", "みんなで料理を作ったり、", "小鳥を冒険に出したりすると、", "少しずつ建っていく。"]} />
+              {/* 料理は作るだけでは進まない。とどける（決定 3-1。レビュー r5 words） */}
+              <Phrase parts={["配信の街歩きで見た建物を、", "島に建てる。", "工事中の建物に", "料理をとどけたり、", "小鳥を冒険に出したりすると、", "みんなで少しずつ", "建っていく。"]} />
             </p>
             {/* 建つ前の建物は、影絵と名前だけ（配信へのリンクは建ってから。オーナーの指摘2・決定 1-2）。
-                この面は島の状態を読めない静的な面なので、全部を建つ前の姿で出す。押せないので平ら */}
+                この面は島の状態を読めない静的な面なので、全部を建つ前の姿で出す。押せないので平ら。
+                状態の札（「工事まえ」）は出さない: 焼いた面なので、建ったあとも工事まえと言い続ける（§33.2。レビュー r5 words） */}
             <ul className="pl-plots">
               {DRAWN.map((pl) => {
                 const p = pic(`${pl.id}:built`);
@@ -316,7 +299,6 @@ export default function PlayPage() {
                         <img src={p.src} width={p.w} height={p.h} alt="" loading="lazy" decoding="async" />
                       </span>
                       <b>{pl.name}</b>
-                      <span className="pl-plot-from">工事まえ</span>
                     </div>
                   </li>
                 );
@@ -346,15 +328,13 @@ export default function PlayPage() {
                 <Stand k="market-stall-3" x={0.8} y={0.95} w={0.17} ar={MARKET_AR} z={3} />
                 <Stand k="coin" x={0.64} y={0.66} w={0.05} ar={MARKET_AR} z={5} />
               </div>
+              {/* 仕組み（名前が出ない）は書かない（§6）。コインをためるいちばんの道の「注文」を言う（レビュー r2・r5 words） */}
               <p>
                 <Phrase parts={["ほかの人が売りに出した", "材料や料理を、", "コインで買える。"]} />
                 <br />
-                <Phrase parts={["自分の材料や料理を、", "売りに出すこともできる。"]} />
+                <Phrase parts={["自分のものを、", "売りに出せる。"]} />
                 <br />
-                <Phrase parts={["売る人の名前も、", "言葉も出ない。"]} />
-              </p>
-              <p>
-                <Phrase parts={["話さなくても、", "みんなが料理を作ったぶんだけ", "島に建物が建っていく。"]} />
+                <Phrase parts={["住人の注文に", "料理をとどけると、", "お礼のコインがもらえる。"]} />
               </p>
             </div>
           </Zone>

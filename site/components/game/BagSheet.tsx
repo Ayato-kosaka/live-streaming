@@ -21,6 +21,8 @@ import { Panel } from "./Help";
 import { gameSize } from "./art";
 import { Coin, Jewel, Pic, Stars, type Play } from "./ui";
 import { HELP, NAMES, dateWord, dishImg, dishName, itemOf } from "./words";
+import Phrase from "@/components/ui/Phrase";
+import { dishParts } from "./dishBreaks";
 
 /** 料理図鑑が受け取るもの。ログインしていない人は `me` が null（全部「まだ見つけていない」で並ぶ） */
 /** ★は1回で1つ増えるのではない。次の★まであと何回作るかを出す（決定 6-7。★5 のあとは出さない） */
@@ -124,7 +126,7 @@ export function BagSheet({ p }: { p: Play }) {
           </ul>
         </>
       )}
-      {(rares.length > 0 || pets.length > 0) && <p className="g-note">{NAMES.wear}で、身に付けたり、いっしょに歩いたりできます</p>}
+      {(rares.length > 0 || pets.length > 0) && <p className="g-note">{NAMES.wear}で、手に持ったり、いっしょに歩いたりできます</p>}
     </Panel>
   );
 }
@@ -167,7 +169,7 @@ export function BookSheet({ p }: { p: Book }) {
         <div className="g-book-open" role="region" aria-label={dishName(open)}>
           <Pic src={dishImg(open)} size={150} />
           <div className="g-book-open-main">
-            <b className="g-book-open-name">{dishName(open)}</b>
+            <b className="g-book-open-name"><Phrase parts={dishParts(open, dishName(open))} /></b>
             {openR.local && <span className="g-local">{openR.local}</span>}
             <Stars n={masteryStars(me.cooked[open] ?? 0)} />
             <NextStar cooked={me.cooked[open] ?? 0} />
@@ -203,7 +205,7 @@ export function BookSheet({ p }: { p: Book }) {
                   ？
                 </span>
               )}
-              <b className="g-name">{dishName(r.slug)}</b>
+              <b className="g-name"><Phrase parts={dishParts(r.slug, dishName(r.slug))} /></b>
               {cooked > 0 ? <Stars n={masteryStars(cooked)} /> : have ? <span className="g-state">まだ作っていない</span> : <span className="g-sr">まだ見つけていない</span>}
             </>
           );

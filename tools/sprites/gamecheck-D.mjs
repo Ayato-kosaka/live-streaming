@@ -553,12 +553,12 @@ async function runTutorial(page, { tier = "s", breadFirst = false, stopAt, log }
       await act(page, { type: "skip", job, source: "jewel" });
     } else if (/かまどから受け取ろう/.test(b)) {
       await act(page, { type: "cook.collect", stove });
-    } else if (/おねがいし/.test(b)) {
+    } else if (/をたのもう/.test(b)) {
       await act(page, { type: "errand.start", tier });
       tier = "s";
-    } else if (/すぐ帰ってきてもらおう/.test(b)) {
+    } else if (/すぐ帰ってもらおう/.test(b)) {
       await act(page, { type: "skip", job: "errand", source: "jewel" });
-    } else if (/おみやげを受け取ろう/.test(b)) {
+    } else if (/帰ってきたよ。受け取ろう/.test(b)) {
       await act(page, { type: "errand.collect" });
     } else {
       /* 案内が無い（払いきれないあいだ）・ほかの段: 見本の時計を進めて待つ */
@@ -588,9 +588,9 @@ async function checkTutorial(browser) {
       await page.waitForFunction(() => !!document.querySelector(".play-band p"), null, { timeout: 15000 }).catch(() => {});
       const nearBand = await band(page);
       row(
-        "最初の案内「かまどの広場で…焼いてみよう」は近景の帯に出し、全景の帯には出さない",
+        "最初の案内「かまどで、パンを焼いてみよう」は近景の帯に出し、全景の帯には出さない",
         f.name,
-        !farBand && /かまどの広場で/.test(nearBand) ? "pass" : "fail",
+        !farBand && /かまどで、/.test(nearBand) ? "pass" : "fail",
         `全景の帯「${farBand || "なし"}」・近景の帯「${nearBand || "なし"}」`,
       );
     } else {

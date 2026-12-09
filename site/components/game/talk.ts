@@ -55,8 +55,13 @@ export function talkLines(
   rand: () => number = Math.random,
   /** 島のいま: 建った名所の id と、工事中の建物があるか */
   isle: { built: readonly string[]; building: boolean } = { built: [], building: false },
+  /**
+   * 案内鳥の最初の一周の案内が出ているあいだか。そのあいだは「初めてなら『あやとのこと』から」の挨拶を言わない
+   * （案内鳥の「かまどで、パンを焼いてみよう」と、はじめの一歩が2つ聞こえる。copy.md P6・レビュー r5 words）
+   */
+  guiding = false,
 ): string[] {
-  const out = baseLines(icon, now, rand);
+  const out = baseLines(icon, now, rand, guiding);
   /* 3言のうち1言は章のうわさ（旅で本当にあったこと）にする。施設の主は自分の言葉だけ（r4: 7割が道案内だった） */
   if (!keeperOf(icon) && out.length >= 2) {
     const ch = CHAPTER_RUMORS.filter((t) => sayable(t) && !out.includes(t));
@@ -73,14 +78,14 @@ export function talkLines(
   return out;
 }
 
-function baseLines(icon: string, now: Date, rand: () => number): string[] {
+function baseLines(icon: string, now: Date, rand: () => number, guiding = false): string[] {
   const out: string[] = [];
   /* 施設の主（`keepers.ts`）は挨拶をはさまず、自分の言葉だけを話す */
   const keeper = keeperOf(icon);
   if (!keeper && !greeted) {
     greeted = true;
     const kind = greetingNow();
-    if (kind) {
+    if (kind && !(guiding && kind === "first")) {
       const g = greetOf(icon, kind);
       if (sayable(g)) out.push(g);
     }

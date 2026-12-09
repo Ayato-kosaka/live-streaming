@@ -52,7 +52,7 @@ import { makeGeo } from "./layout";
 import { FOLK_MAX, createScene, type Mode, type Scene, type SceneView, type WalkerIn } from "./scene";
 import { mockWalk, restWalk, startWalk, type WalkLink } from "./walkers";
 import type { FarOut } from "./farLayout";
-import { STARTER_DISH, WARDROBE_AT, markSeen, readSeen, stepOf, type GiveTo, type SeenKey } from "./tutorial";
+import { GUIDE_END, STARTER_DISH, WARDROBE_AT, markSeen, readSeen, stepOf, type GiveTo, type SeenKey } from "./tutorial";
 import { STORE_AT, STORE_LABEL, keeperOf } from "./keepers";
 import { NAMES, WHY, listingWord } from "./words";
 import { Sheet, type Play, type SheetId } from "./ui";
@@ -477,6 +477,8 @@ export default function PlayLayer(props: PlayProps) {
     [me, look?.kind, canWear, hasWardrobe, seenFlags, now, tick, giveTo],
   );
   const stepId = step?.id;
+  const stepRef = useRef(stepId);
+  stepRef.current = stepId;
 
   /*
    * **案内の最後の段**（運営の決定 6-5）。建設クエストを開いたあと（市場の注文の段から先）に、はじめのジュエルが
@@ -491,10 +493,16 @@ export default function PlayLayer(props: PlayProps) {
     void act({ type: "tutorial.end" });
   }, [me, api, seenFlags.quest, act]);
 
-  const seen = useCallback((k: SeenKey) => {
-    markSeen(k);
-    setSeenFlags(readSeen());
-  }, []);
+  const seen = useCallback(
+    (k: SeenKey) => {
+      const first = !readSeen()[k];
+      markSeen(k);
+      setSeenFlags(readSeen());
+      /* 案内の最後（市場の注文）まで来た人には、黙って終わらせず締めの1行を1回だけ（レビュー r5 words） */
+      if (first && k === "market" && stepRef.current === "goal") say(GUIDE_END);
+    },
+    [say],
+  );
 
   /* ------------------------------------------------------------ 描き手 */
 
@@ -797,7 +805,7 @@ export default function PlayLayer(props: PlayProps) {
     (icon: string) => {
       /* 全景では話さない。板が開いているあいだ・もう話しているあいだも開かない */
       if (up.current.mode !== "near" || sheetRef.current || talkRef.current) return;
-      const lines = talkLines(icon, new Date(), Math.random, isleRef.current);
+      const lines = talkLines(icon, new Date(), Math.random, isleRef.current, !!stepRef.current);
       if (!lines.length) return;
       up.current.setMenuOpen(false);
       const t: TalkNow = { icon, name: nameOf(icon), lines, i: 0 };
@@ -904,7 +912,8 @@ export default function PlayLayer(props: PlayProps) {
       case "kitchen":
         return { label: "かまどで料理する", run, tone: "main" };
       case "errand":
-        return { label: "小鳥に話しかける", run, tone: "main" };
+        /* 札・見出し・案内と同じ「おつかい」で言う（レビュー r2・r5 words） */
+        return { label: "おつかいをたのむ", run, tone: "main" };
       case "petshop":
         return { label: "ペット屋に入る", run, tone: "main" };
       case "plot": {
@@ -1092,10 +1101,18 @@ export default function PlayLayer(props: PlayProps) {
   const sheets = sheet && (
     <div className="play-sheets">
       {sheet.id === "needlogin" && (
-        <Sheet title="島で遊ぶには" onClose={closeSheet}>
+        /* 見出しで問いを立てず、答え（ログインすると何ができるか）と、ログインなしでできることを言う（レビュー r5 words）。
+           ログインのボタンは置かない: Google の審査（#147）が通るまで遊びの中に置かない（G-86・決定の記録 0051 決定3。
+           いま押すと「未確認アプリ」の警告が出る） */
+        <Sheet title={down ? "少し待ってね" : "ログインすると遊べます"} onClose={closeSheet}>
           <div className="g-signin">
             <img className="g-bird" src="/tip/bird-deliver.webp" alt="" width={110} height={110} />
-            <p className="g-lead">{down ? WHY[down] : "ログインすると遊べます"}</p>
+            {down ? (
+              <p className="g-lead">{WHY[down]}</p>
+            ) : (
+              /* G-86 の「1行だけ」。ログインなしでできること（歩く・図鑑）は、画面で仕様として言わない（§6。決定 6-22） */
+              <p className="g-lead">ログインすると、料理を作ったり、配信で見た建物を建てたりできます。</p>
+            )}
           </div>
         </Sheet>
       )}

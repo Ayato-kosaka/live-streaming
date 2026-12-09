@@ -15,6 +15,8 @@ import { Panel } from "./Help";
 import { Needs } from "./KitchenSheet";
 import { Coin, Go, Pic, type Play } from "./ui";
 import { HELP, NAMES, dishImg, dishLocal, dishName } from "./words";
+import Phrase from "@/components/ui/Phrase";
+import { dishParts } from "./dishBreaks";
 
 /** 前の料理の★が、並ぶのに要る★（`RECIPE_STARS_TO_UNLOCK`）のうちいくつまで来たか */
 function StarGoal({ n }: { n: number }) {
@@ -56,14 +58,19 @@ export default function ShopSheet({ p }: { p: Play }) {
   const nextLocked = list.findIndex((x) => !x.open && !p.me.recipes.includes(x.slug));
   const shown = list.filter((x, i) => x.open || p.me.recipes.includes(x.slug) || i === nextLocked);
   const later = list.length - shown.length;
+  /* 並んでいるのに、手元のコインで買えるものが1つも無い（はじめの約50コインでは最安にも届かない）。ため方を1行で言う */
+  const forSale = shown.filter((x) => x.open && !p.me.recipes.includes(x.slug));
+  const broke = forSale.length > 0 && forSale.every((x) => x.price > p.me.coins);
   return (
     <Panel title={NAMES.recipe} help={HELP.recipe} onClose={p.close}>
       <div className="gp-shop-head">
-        <p className="gp-lead">前の料理を★{RECIPE_STARS_TO_UNLOCK}まで作ると、次のレシピが並びます。</p>
+        {/* 「前の料理」が何を指すか分からず、すぐ下の並びとも食い違った。関所は鍵の行だけが言う（レビュー r5 words） */}
+        <p className="gp-lead">コインでレシピを買うと、その料理を作れるようになります。</p>
         <span className="g-purse gp-purse">
           <Coin n={p.me.coins} size={18} />
         </span>
       </div>
+      {broke && <p className="g-note">住人の注文に料理をとどけると、コインがたまります。</p>}
       <ul className="g-list">
         {shown.map(({ slug, price, open, gate }) => {
           const have = p.me.recipes.includes(slug);
@@ -78,7 +85,7 @@ export default function ShopSheet({ p }: { p: Play }) {
                   <Lock />
                 </span>
                 <div className="g-row-main">
-                  <b className="g-name">{dishName(slug)}</b>
+                  <b className="g-name"><Phrase parts={dishParts(slug, dishName(slug))} /></b>
                   {dishLocal(slug) && <span className="g-local">{dishLocal(slug)}</span>}
                   {gate && (
                     <span className="gp-gate">
@@ -97,9 +104,9 @@ export default function ShopSheet({ p }: { p: Play }) {
             <li key={slug} className={have ? "g-row is-have" : "g-row"}>
               <Pic src={dishImg(slug)} size={44} />
               <div className="g-row-main">
-                <b className="g-name">{dishName(slug)}</b>
+                <b className="g-name"><Phrase parts={dishParts(slug, dishName(slug))} /></b>
                 {dishLocal(slug) && <span className="g-local">{dishLocal(slug)}</span>}
-                <Needs p={p} slug={slug} />
+                <Needs p={p} slug={slug} plain />
               </div>
               {have ? (
                 <span className="g-tag">おぼえた</span>
@@ -121,7 +128,7 @@ export default function ShopSheet({ p }: { p: Play }) {
           );
         })}
       </ul>
-      {later > 0 && <p className="g-note gp-later">このあとに、あと{later}品のレシピが並びます</p>}
+      {later > 0 && <p className="g-note gp-later">ほかに{later}品、あとで並びます</p>}
     </Panel>
   );
 }
