@@ -1347,7 +1347,7 @@ function plant(w, p, t) {
   for (const id of open) {
     if (p.farm[id]) continue;
     const pick = Object.keys(need)
-      .filter((m) => (p.bag[G.materialKey(m)] ?? 0) >= 2)
+      .filter((m) => (p.bag[G.materialKey(m)] ?? 0) >= 3)
       .sort((a, b) => (p.bag[G.materialKey(a)] ?? 0) / need[a] - (p.bag[G.materialKey(b)] ?? 0) / need[b])[0];
     if (!pick) return;
     if (!take(w, p, G.materialKey(pick), 1)) return;
