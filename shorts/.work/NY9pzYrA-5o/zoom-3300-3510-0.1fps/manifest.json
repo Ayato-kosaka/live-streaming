@@ -1,0 +1,43 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "NY9pzYrA-5o__zoom-3300-3510-0.1fps",
+ "mode": "zoom",
+ "dest": "NY9pzYrA-5o/zoom-3300-3510-0.1fps",
+ "video": "NY9pzYrA-5o",
+ "channel": null,
+ "request": "workflow_dispatch",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "visual": "ok"
+ },
+ "counts": {
+  "sheets": 2,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 10
+ },
+ "bytes": {
+  "plain": 722625,
+  "tar_gz": 676011,
+  "encrypted": 676016
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 676016,
+   "sha256": "869a7d29f61c2e4c70874d8528d5efede513d7e95d39b26983cfcfafc981b6fb"
+  }
+ ],
+ "hmac_sha256": "5df6ada16c6c2d57bb888af8107c2ebad311fcffa4266e6d5c345a6c01fc6e89",
+ "pubkey_sha256": "09299e42b1155023d274a3b0db8198d040d0d27d59e3b4c4397fd0fe49ff8916",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48197690767",
+ "created_at": "2026-12-09T00:57:03+00:00"
+}
