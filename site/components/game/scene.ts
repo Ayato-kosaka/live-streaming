@@ -97,6 +97,8 @@ const FACE_SIDE_ENTER = 0.7;
 const FACE_SIDE_KEEP = 0.45;
 /** 左右の向きを替える、横の成分の下限（向きの単位ベクトルの |dx|） */
 const FACE_FLIP_MIN = 0.15;
+/** 見わたし（G-144）でジョイスティックを倒しきったときのカメラの速さ（見えている横幅の何倍/秒） */
+const LOOK_PAN = 1.1;
 const STICK_DZ = 0.14;
 /** 押した指がこれより動かず離れたら「押した」（歩く先を決める） */
 const TAP_SLOP = 10;
@@ -267,7 +269,7 @@ export type Scene = {
   /** 自分の姿の今（印を書くため。`walkers.ts`） */
   pose: () => Pose;
   /** 主人公の足元（ワールド単位）・段・いま描いている倍率（px/単位）。確かめる道具のため */
-  where: () => { x: number; y: number; mode: Mode; s: number; look: string | null };
+  where: () => { x: number; y: number; mode: Mode; s: number; look: string | null; cam: { x: number; y: number }; looking: boolean };
   /** 確かめる道具だけが使う: その場へ移り、倍率 s（px/単位）で見る（島ぜんぶを1枚に撮る）。次の `setMode` で解ける */
   peek: (x: number, y: number, s: number) => void;
   /** 最初の1枚の絵（PNG の data URL）。`poster` のときだけ */
@@ -414,8 +416,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const vw = () => (poster ? Math.round(poster.w * poster.res) : host.clientWidth || window.innerWidth);
   const vh = () => (poster ? Math.round(poster.h * poster.res) : host.clientHeight || window.innerHeight);
   const res = poster ? 1 : Math.min(window.devicePixelRatio || 1, 2);
-  /** 近景の段（G-131 の2段。1 = 大、`NEAR_SMALL_K` = 小）。映す世界の広さを何倍にするか */
+  /** 近景の段（G-131 の2段。1 = ちかく、`NEAR_SMALL_K` = 見わたす）。映す世界の広さを何倍にするか */
   let nearK = 1;
+  /**
+   * 見わたし（G-144）。あやとはその場に立ったまま、ジョイスティック・1本指のドラッグ・矢印は**カメラだけ**を動かす。
+   * 押して歩く・案内の歩き・話しかけも止める（オーナー 2026-12-09「ひろくの時はジョイスティックで動けはせず、カメラだけ動くようにしたい」）
+   */
+  let looking = false;
   /** 近景の倍率（px/単位） */
   const sN = () => (poster ? poster.res : sNear(vw(), vh()) / nearK);
   /* 全景は世界の外（海）も映る。枠の地の色と同じ平らな色にして、縁を見せない（interaction.md 1.4） */
@@ -2711,15 +2718,48 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     return mode === "far" ? farView() : nearView();
   }
-  /** 近景の段を替える（G-131 の2段）。近景にいれば、いまの矩形から `TRANSITION_MS` でなめらかに寄せ・引く */
+  /**
+   * 近景の段を替える（G-131 の2段・G-144）。小は見わたし（歩かずカメラだけ動く）。ちかくへ戻すとカメラはあやとへ戻る。
+   * 近景にいれば、いまの矩形から `TRANSITION_MS` でなめらかに寄せ・引く（動きを減らす設定では一度に）
+   */
   function setZoom(z: NearZoom, opt?: { instant?: boolean }) {
     const k = z === "small" ? NEAR_SMALL_K : 1;
     if (poster || k === nearK) return;
     const from = lastView;
     nearK = k;
+    looking = z === "small";
+    /* 見わたしに入ったら、歩いている途中・押した先・案内の歩きを捨てる（あやとはその場に立つ） */
+    stopInput();
+    if (!looking) {
+      cam.x = me.x;
+      cam.y = me.y;
+    }
     zt = mode === "near" && !tr && !opt?.instant && !reduced?.matches ? { from, t0: performance.now(), T: TRANSITION_MS } : null;
     foot = footGoal();
     paintSigns();
+  }
+  /**
+   * 見わたしのカメラを動かす（単位）。カメラのまん中は島の外形（砂浜のふち）の内に止める:
+   * 外へ出たら、島の中心から見た同じ向きの、ふちの上まで戻す
+   */
+  function panCam(dx: number, dy: number) {
+    let x = cam.x + dx;
+    let y = cam.y + dy;
+    if (!onLand(x, y)) {
+      const cx = def.shore.cx;
+      const cy = def.shore.cy;
+      let lo = 0;
+      let hi = 1;
+      for (let i = 0; i < 14; i++) {
+        const m = (lo + hi) / 2;
+        if (onLand(cx + (x - cx) * m, cy + (y - cy) * m)) lo = m;
+        else hi = m;
+      }
+      x = cx + (x - cx) * lo;
+      y = cy + (y - cy) * lo;
+    }
+    cam.x = x;
+    cam.y = y;
   }
   const toWorld = (sx: number, sy: number) => ({ x: lastView.x0 + sx / lastS, y: lastView.y0 + sy / lastS });
 
@@ -2907,6 +2947,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   function tapAt(sx: number, sy: number) {
     if (poster || paused || tr) return;
+    /* 見わたしのあいだは、押しても歩かない・話しかけない（G-144） */
+    if (looking) return;
     /* 引きで押しても何も起きない（遊びの場所へ降りるワープを置かない。G-128・G-129） */
     if (peekS === null && mode === "far") return;
     /* 会話中に島を押したら、閉じるのは会話の板の持ち主（描き手は歩かない） */
@@ -2947,6 +2989,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   function move(e: PointerEvent) {
     const p = pointers.get(e.pointerId);
     if (!p) return;
+    /* 見わたしのあいだは、1本指のドラッグでカメラを動かす（地図・街づくりの遊びの標準。指の下の地面が指について動く） */
+    if (looking && mode === "near" && !tr && pointers.size === 1) {
+      const s = sN();
+      panCam(-(e.clientX - p.x) / s, -(e.clientY - p.y) / s);
+    }
     p.x = e.clientX;
     p.y = e.clientY;
   }
@@ -3045,7 +3092,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       const t = e.target as HTMLElement | null;
       if (t && t !== keyEl && t.closest("button, a")) return;
       e.preventDefault();
-      if (!paused && !tr && !talkF && (focus || folkNear)) ev.onAction();
+      if (!paused && !tr && !talkF && !looking && (focus || folkNear)) ev.onAction();
     }
   }
   function keyup(e: KeyboardEvent) {
@@ -3086,6 +3133,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /* ------------------------------------------------------------ 歩く */
 
   function walkTo(id: string, arrive = false) {
+    /* 見わたしのあいだは歩かない（G-144） */
+    if (looking) return;
     const s = spotOf(id);
     if (!s) return;
     releaseApproach();
@@ -3266,9 +3315,30 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     let dx = 0;
     let dy = 0;
     let speed = WALK_SPEED;
-    const walkIn = canWalk();
-    /* 押した先・案内の行き先へは、板・切り替え・会話の外なら全景でも歩く（確かめる道具の walkTo） */
-    const follow = !paused && !tr && !talkF;
+    /* 見わたし（G-144）: ジョイスティックと矢印はカメラだけを動かし、あやとはその場に立つ。速さは見えている横幅の 1.1 倍/秒 */
+    if (looking && canWalk()) {
+      let px = 0;
+      let py = 0;
+      if (stick.active && (stick.x || stick.y)) {
+        px = stick.x;
+        py = stick.y;
+      } else if (keys.size) {
+        px = (keys.has("right") ? 1 : 0) - (keys.has("left") ? 1 : 0);
+        py = (keys.has("down") ? 1 : 0) - (keys.has("up") ? 1 : 0);
+        const m = Math.hypot(px, py);
+        if (m) {
+          px /= m;
+          py /= m;
+        }
+      }
+      if (px || py) {
+        const span = (vw() / sN()) * LOOK_PAN * dt;
+        panCam(px * span, py * span);
+      }
+    }
+    const walkIn = canWalk() && !looking;
+    /* 押した先・案内の行き先へは、板・切り替え・会話の外なら全景でも歩く（確かめる道具の walkTo）。見わたしのあいだは立ったまま */
+    const follow = !paused && !tr && !talkF && !looking;
     if (walkIn && stick.active && (stick.x || stick.y)) {
       const m = Math.hypot(stick.x, stick.y);
       dx = stick.x / m;
@@ -3876,8 +3946,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       stepMe(0);
     }
 
-    /* 近景のカメラ: 主人公（会話中は2人のまん中）を追い、足元は持ち上げ・会話の割合へ */
-    if (!poster && mode === "near" && !tr) {
+    /* 近景のカメラ: 主人公（会話中は2人のまん中）を追い、足元は持ち上げ・会話の割合へ。見わたしのあいだは追わない（G-144） */
+    if (!poster && mode === "near" && !tr && !looking) {
       const k = 1 - Math.exp(-dt * 12);
       const gx = talkF ? (me.x + talkF.x) / 2 : me.x;
       const gy = talkF ? (me.y + talkF.y) / 2 : me.y;
@@ -4143,7 +4213,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     setZoom,
     talk,
     harvestFx,
-    where: () => ({ x: me.x, y: me.y, mode, s: lastS, look: lookSrc }),
+    where: () => ({ x: me.x, y: me.y, mode, s: lastS, look: lookSrc, cam: { x: cam.x, y: cam.y }, looking }),
     setWalkers,
     pose: () => ({ x: me.x, y: me.y, dir: me.dir, left: me.left, walking: me.walking, mode: tr ? (tr.target as Mode) : mode }),
     peek(x, y, s) {
