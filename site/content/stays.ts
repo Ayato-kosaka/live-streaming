@@ -227,7 +227,8 @@ export const STAYS: Stay[] = [
   {
     country: "romania",
     name: "ルーマニア",
-    cities: [],
+    /* ティミショアラは入口の面（ADR 0045。記事だけの街）。12-06 の朝の乗り換えの記事があるので鍵を足した（制作 #1668） */
+    cities: ["timisoara"],
     from: "2026-11-21",
     to: "2026-12-05",
     guides: [

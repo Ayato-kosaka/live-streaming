@@ -308,6 +308,7 @@ SOLO = [
     "travel/romania/bucharest/curry",
     "travel/romania/bucharest/military-museum",
     "travel/romania/bucharest/papanasi",
+    "travel/romania/timisoara/mcdonalds",
     "travel/serbia/belgrade",
     "travel/serbia/belgrade/ice",
     "travel/croatia/dubrovnik",

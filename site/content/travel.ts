@@ -345,6 +345,8 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "romania", city: "bucharest", slug: "starbucks", crumb: "スタバ" },
   /* ブカレストで友達に日本のカレーを作ってきた【2026年12月】（F-097。カレーのショートの行き先。制作 #1665。クスクスと同じ型）。街の面はもう公開 */
   { country: "romania", city: "bucharest", slug: "curry", crumb: "カレー" },
+  /* ティミショアラで乗り換えの4時間、誕生日の朝ごはんはマクドだった【2026年12月】（F-097。夜行バス明けの誕生日のショートの行き先。制作 #1668。パパナシと同じ型）。街は入口の面（ADR 0045） */
+  { country: "romania", city: "timisoara", slug: "mcdonalds", crumb: "マクド" },
   /* ブカレストの軍事博物館に建国記念日に行ってきた【2026年12月】（F-097。軍事博物館のショートの行き先。#1663）。街の面はもう公開 */
   { country: "romania", city: "bucharest", slug: "military-museum", crumb: "軍事博物館" },
   /* 冬のベオグラードに着いたら道が凍っていた【2026年12月】（F-097。セルビアに着いた次の日のショートの行き先。制作 #1669。すき焼きと同じ型）。街の面はもう公開 */

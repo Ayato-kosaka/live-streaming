@@ -45,6 +45,8 @@ export const CITIES: CityRow[] = [
   /* あやとは 2026-11-21 に着いた（`content/countries.ts` の `AHEAD_COUNTRIES`）。国の面は着いた日に建てた（`GUIDE_ONLY`）。
      あやと 2026-11-20「割といい感じ」「どんどん公開していいよ。あなたの裁量の範囲内」で公開前の印を外した */
   { country: "romania", slug: "bucharest", name: "ブカレスト" },
+  /* ティミショアラ。ガイドを書かない街（入口の面。ADR 0045）。乗り換えの朝の記事（制作 #1668 のショートの行き先）が公開で出るので、下書きの印は付けない */
+  { country: "romania", slug: "timisoara", name: "ティミショアラ", entry: true },
   /* 行く前の街（移る日は未定）。国の面はまだ無い（`CITY_ONLY`）。
      2026-11-23 に、運営が本番の390幅・型の数・見張りを見て公開前の印を外した */
   { country: "serbia", slug: "belgrade", name: "ベオグラード" },
