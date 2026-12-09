@@ -2,37 +2,37 @@
  "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
  "version": 2,
  "id": "j1xXGb6KfDc-p1",
- "style": "style.json",
+ "style": "presets/trouble.json",
  "sources": {
-  "c3_01": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1668/art/01_fd45e5354d.mp4",
+  "c2_10": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1668/ingest/j1xXGb6KfDc/clips/10_0-36-00_0-38-40.mp4",
    "watermark": "prism_live",
-   "t0": 0.0
+   "t0": 2160.0
   },
-  "c3_02": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1668/art/02_f275d7398b.mp4",
-   "watermark": "prism_live",
-   "t0": 60.0
-  },
-  "c2_01": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1668/hookmap/hook_map.mp4",
-   "watermark": null,
-   "t0": 100000.0
-  },
-  "c3_03": {
+  "c4_03": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/w1668/art/03_f2be08c09a.mp4",
    "watermark": "prism_live",
    "t0": 120.0
   },
-  "f_f0adb3f17c": {
-   "footage": "f0adb3f17c"
-  },
-  "c01": {
+  "c2_01": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/w1668/ingest/j1xXGb6KfDc/clips/01_0-00-00_0-02-20.mp4",
    "watermark": "prism_live",
    "t0": 0.0
   },
-  "c04": {
+  "c3_01": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1668/hookmap/hook_map.mp4",
+   "watermark": null,
+   "t0": 100000.0
+  },
+  "f_f0adb3f17c": {
+   "footage": "f0adb3f17c"
+  },
+  "c4_02": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1668/art/02_f275d7398b.mp4",
+   "watermark": "prism_live",
+   "t0": 60.0
+  },
+  "c2_04": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/w1668/ingest/j1xXGb6KfDc/clips/04_0-19-55_0-20-45.mp4",
    "watermark": "prism_live",
    "t0": 1195.0
@@ -43,7 +43,7 @@
   "f_fc21a0497c": {
    "footage": "fc21a0497c"
   },
-  "c3_04": {
+  "c4_04": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/w1668/art/04_fe28752bb8.mp4",
    "watermark": "prism_live",
    "t0": 180.0
@@ -51,86 +51,141 @@
   "f_f36c206833": {
    "footage": "f36c206833"
   },
-  "c07": {
+  "c2_07": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/w1668/ingest/j1xXGb6KfDc/clips/07_0-27-45_0-28-25.mp4",
    "watermark": "prism_live",
    "t0": 1665.0
   },
-  "c08": {
+  "c2_08": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/w1668/ingest/j1xXGb6KfDc/clips/08_0-29-40_0-30-35.mp4",
    "watermark": "prism_live",
    "t0": 1780.0
   },
-  "c09": {
+  "c2_09": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/w1668/ingest/j1xXGb6KfDc/clips/09_0-31-20_0-31-55.mp4",
    "watermark": "prism_live",
    "t0": 1880.0
   },
-  "c10": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1668/ingest/j1xXGb6KfDc/clips/10_0-36-00_0-38-40.mp4",
-   "watermark": "prism_live",
-   "t0": 2160.0
-  },
-  "c11": {
+  "c2_11": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/w1668/ingest/j1xXGb6KfDc/clips/11_0-41-30_0-42-45.mp4",
    "watermark": "prism_live",
    "t0": 2490.0
+  },
+  "c2_05": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1668/ingest/j1xXGb6KfDc/clips/05_0-21-30_0-25-20.mp4",
+   "watermark": "prism_live",
+   "t0": 1290.0
+  },
+  "n1": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1668/ingest2/j1xXGb6KfDc/clips/01_0-29-42_0-29-50.mp4",
+   "watermark": "prism_live",
+   "t0": 1782.0
   }
  },
  "cuts": [
   {
-   "src": "c3_01",
-   "in": 15,
-   "out": 74,
+   "src": "c2_10",
+   "in": 2352,
+   "out": 2402,
    "row": 0,
    "zoom": {
-    "from": 1.0,
-    "to": 1.15,
+    "from": 1.2,
+    "to": 1.2,
     "x": 0.5,
-    "y": 0.5
+    "y": 1.0,
+    "sx": 0.5,
+    "sy": 1.0
    },
-   "note": "0秒目: あやとが撮ったチーズマックマフィン（12-06 14:56 JST・配信 0:36:16）。答えの画を先に（F-020・F-112）（写真 fd45e5354d を art_clips.py --kind card で窓にした）",
-   "shows": "チーズマックマフィン",
-   "kind": "card"
+   "note": "0秒目: マフィンにかぶりつく最中（配信 0:37:18。答えの画を動く画で先に。F-020・F-093。「うまっ」の声の行 0:37:23 とは別の秒）",
+   "event": "誕生日の朝ごはんのマフィンにかぶりつく瞬間が、題の答え",
+   "shows": "チーズマックマフィンにかぶりつく本人",
+   "scene": {
+    "key": "c:290c72e7fb41cf16",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "マクドの朝食にかぶりつく自撮り",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
   },
   {
-   "src": "c3_02",
+   "src": "c4_03",
    "in": 15,
-   "out": 74,
+   "out": 83,
    "row": 0,
-   "zoom": {
-    "from": 1.05,
-    "to": 1.15,
-    "x": 0.5,
-    "y": 0.5
-   },
-   "note": "「夜行バス10時間で迎えた誕生日」: 着いた朝の、まだ暗い広場（12-06 14:41 JST）。電飾は LA MULȚI ANI（写真 f275d7398b を art_clips.py --kind card で窓にした）",
-   "shows": "夜明け前のティミショアラの広場と観覧車",
-   "kind": "card"
-  },
-  {
-   "src": "c2_01",
-   "in": 0,
-   "out": 62,
-   "row": 1,
-   "note": "地図のアニメーション（hookmap 2.6秒）",
-   "shows": "地図（ブカレスト → ティミショアラ）",
-   "kind": "map"
-  },
-  {
-   "src": "c3_03",
-   "in": 15,
-   "out": 66,
-   "row": 1,
    "zoom": {
     "from": 1.0,
     "to": 1.12,
     "x": 0.5,
     "y": 0.5
    },
-   "note": "前の晩にあやとが撮った、乗る夜行バス（12-05 21:08 現地）（写真 f2be08c09a を art_clips.py --kind card で窓にした）",
+   "note": "「夜行バス10時間」: 前の晩にあやとが撮った、乗る夜行バス（撮影の写真 f2be08c09a。12-05 21:08 現地）",
    "shows": "夜行バス（FlixBus）",
-   "kind": "card"
+   "kind": "card",
+   "scene": {
+    "key": "c:28c2e7e01eeb647b",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "夜のFlixBus車体が写る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c2_01",
+   "in": 360,
+   "out": 398,
+   "row": 1,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.06,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "「トイレをずっと我慢」: 夜行バスを降りた直後の自撮り（配信 0:00:12。固定コメントの帯はまだ無い）",
+   "event": "夜行バスを降りたばかりで、我慢した直後の本人の顔がこの行の出来事",
+   "shows": "夜行バスを降りたばかりの暗い中の本人の顔",
+   "scene": {
+    "key": "c:7a3888c7a5932420",
+    "related": false,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": false,
+    "painted": false,
+    "why": "ぶれた顔だけでバスもトイレも無い",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c3_01",
+   "in": 0,
+   "out": 75,
+   "row": 1,
+   "note": "地図のアニメーション（hookmap 2.6秒）",
+   "shows": "地図（ブカレスト → ティミショアラ）",
+   "kind": "map",
+   "scene": {
+    "key": "c:cf744f3f7ba08f97",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": true,
+    "why": "夜行バスの道すじを描いた地図",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
   },
   {
    "src": "f_f0adb3f17c",
@@ -139,24 +194,77 @@
    "row": 2,
    "note": "「前の日に食べたのは、パンケーキのパパナシだけ」: 前の日（12-05）にあやとが撮ったパパナシ。行が前の日の物を名指すので、その日の画",
    "shows": "パパナシ（揚げパンケーキ）",
-   "kind": "footage"
+   "kind": "footage",
+   "scene": {
+    "key": "c:38681b15ad106954",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "パパナシの皿が写る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
   },
   {
-   "src": "c01",
-   "in": 3000,
-   "out": 3105,
+   "src": "c2_01",
+   "in": 3015,
+   "out": 3067,
    "row": 3,
    "zoom": {
     "from": 1.0,
-    "to": 1.08,
+    "to": 1.06,
     "x": 0.5,
     "y": 0.5
    },
    "note": "「朝7時やのにまだ暗い」: 着いた直後の暗い自撮り（配信 0:01:40。固定コメントの帯はまだ無い）",
-   "shows": "夜明け前の暗い通りで話す本人"
+   "event": "着いた直後、まだ暗い中で話す本人の顔（暗さに驚いている顔がこの行の出来事）",
+   "shows": "夜明け前の暗い通りで話す本人",
+   "scene": {
+    "key": "c:ddc0263347010f08",
+    "related": false,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": false,
+    "painted": false,
+    "why": "顔だけの自撮りで街も暗さもほぼ見えない",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
   },
   {
-   "src": "c04",
+   "src": "c4_02",
+   "in": 15,
+   "out": 68,
+   "row": 3,
+   "zoom": {
+    "from": 1.05,
+    "to": 1.15,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "まだ暗い広場（撮影の写真 f275d7398b・12-06 14:41 JST。電飾は LA MULȚI ANI）",
+   "event": "着いた直後、まだ暗い中で話す本人の顔（暗さに驚いている顔がこの行の出来事）",
+   "shows": "夜明け前のティミショアラの広場と観覧車",
+   "kind": "card",
+   "scene": {
+    "key": "c:35c6c488a550ec41",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "夜明け前の暗い広場と観覧車",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c2_04",
    "in": 990,
    "out": 1028,
    "row": 4,
@@ -169,7 +277,19 @@
     "sy": 1.0
    },
    "note": "「街に出てみた」: 路面電車を降りた夜明け前の通り（配信 0:20:28）",
-   "shows": "夜明け前の通りと路面電車"
+   "shows": "夜明け前の通りと路面電車",
+   "scene": {
+    "key": "c:0407aaa4da32560a",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "街に出た通りと路面電車",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
   },
   {
    "src": "f_f97997ca91",
@@ -178,7 +298,19 @@
    "row": 4,
    "note": "街に出て見た光の玉（12-06 14:45 JST）",
    "shows": "光の玉のイルミネーション",
-   "kind": "footage"
+   "kind": "footage",
+   "scene": {
+    "key": "c:5caf7dff0367de9e",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "出てみた街の電飾の広場",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
   },
   {
    "src": "f_fc21a0497c",
@@ -187,10 +319,22 @@
    "row": 5,
    "note": "「クリスマスマーケットがめっちゃ綺麗」: 観覧車（12-06 14:45 JST）",
    "shows": "クリスマスマーケットの観覧車",
-   "kind": "footage"
+   "kind": "footage",
+   "scene": {
+    "key": "c:5d4e93fa459eac1f",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "マーケットの観覧車とツリー",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
   },
   {
-   "src": "c3_04",
+   "src": "c4_04",
    "in": 15,
    "out": 47,
    "row": 5,
@@ -202,7 +346,19 @@
    },
    "note": "マーケットの飾りのツリー（12-06 14:43 JST）（写真 fe28752bb8 を art_clips.py --kind card で窓にした）",
    "shows": "飾りの大きなクリスマスツリー",
-   "kind": "card"
+   "kind": "card",
+   "scene": {
+    "key": "c:c57d42d19830fcc9",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "マーケットの飾りのツリー",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
   },
   {
    "src": "f_f36c206833",
@@ -211,10 +367,22 @@
    "row": 6,
    "note": "「人が全くおらん」: 誰もいない広場の大きなツリー（12-06 14:47 JST）",
    "shows": "人のいない広場と大きなツリー",
-   "kind": "footage"
+   "kind": "footage",
+   "scene": {
+    "key": "c:39487737127fdbdd",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "人のいない広場とツリー",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
   },
   {
-   "src": "c07",
+   "src": "c2_07",
    "in": 150,
    "out": 223,
    "row": 7,
@@ -227,12 +395,24 @@
     "sy": 1.0
    },
    "note": "「そんな街で迎えた今日は、僕の誕生日」: 歩いて着いた赤い大きなツリー（配信 0:27:50〜0:28:20）",
-   "shows": "人のいない広場の赤いツリー"
+   "shows": "人のいない広場と劇場の建物・電飾",
+   "scene": {
+    "key": "c:704dc410f16298c9",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "その街の劇場前広場と電飾",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
   },
   {
-   "src": "c08",
-   "in": 0,
-   "out": 68,
+   "src": "n1",
+   "in": 90,
+   "out": 163,
    "row": 8,
    "zoom": {
     "from": 1.2,
@@ -242,13 +422,25 @@
     "sx": 0.5,
     "sy": 1.0
    },
-   "note": "「お腹もトイレも限界で、マクドに来た」: マクドへ急ぐ通り（配信 0:29:40）",
-   "shows": "店の並ぶ通りを急ぐ"
+   "note": "「早足で歩いた」: 「ここら辺のはずやねんけどな」とマクドへ早足で歩く通り（配信 0:29:45。別の窓 0:29:42〜0:29:50）。通りからマクドの看板が写る秒は無いので、店の名前は次の行（ガラスの扉）で言う",
+   "shows": "早足で歩く電飾の通り",
+   "scene": {
+    "key": "c:c989f7ed724a7773",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "電飾の通りをぶれながら進む画で早足と合う",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
   },
   {
-   "src": "c08",
-   "in": 480,
-   "out": 533,
+   "src": "c2_08",
+   "in": 900,
+   "out": 954,
    "row": 9,
    "zoom": {
     "from": 1.2,
@@ -258,13 +450,25 @@
     "sx": 0.5,
     "sy": 1.0
    },
-   "note": "「店がやってへんっぽい」: 店の前に着いた所（配信 0:29:56）",
-   "shows": "マクドの前"
+   "note": "「店がやってへんっぽい」: 着いたマクドの、中の見えないガラスの扉（配信 0:30:10）",
+   "shows": "着いたマクドのガラスの扉",
+   "scene": {
+    "key": "c:682c754ebfe4f722",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "暗い店のガラス扉。マクドの看板は見えない",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
   },
   {
-   "src": "c08",
-   "in": 600,
-   "out": 698,
+   "src": "c2_09",
+   "in": 15,
+   "out": 73,
    "row": 10,
    "zoom": {
     "from": 1.2,
@@ -274,13 +478,53 @@
     "sx": 0.5,
     "sy": 1.0
    },
-   "note": "本人の声「あ、終わったかもしれん。」",
-   "shows": "マクドの前"
+   "note": "朝のメニューが出ている注文の機械（配信 0:31:20.5）。扉 0:30:10 と同じ素材の画が隣り合わないよう、店の中より先に置く",
+   "shows": "マクドの注文の機械の朝ごはんのメニュー",
+   "scene": {
+    "key": "c:8c02ef9f200da2ff",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "注文機の朝メニュー画面で営業中だと分かる",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
   },
   {
-   "src": "c08",
-   "in": 960,
-   "out": 1118,
+   "src": "c2_08",
+   "in": 1365,
+   "out": 1423,
+   "row": 10,
+   "zoom": {
+    "from": 1.2,
+    "to": 1.2,
+    "x": 0.5,
+    "y": 1.0,
+    "sx": 0.5,
+    "sy": 1.0
+   },
+   "note": "入った店の中（配信 0:30:25.5）",
+   "shows": "やっていたマクドの店の中（テーブルとカウンター）",
+   "scene": {
+    "key": "c:16114e6f65f6c6f1",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "営業中のマクド店内のテーブル席と奥のカウンター",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c2_09",
+   "in": 600,
+   "out": 629,
    "row": 11,
    "zoom": {
     "from": 1.2,
@@ -290,29 +534,53 @@
     "sx": 0.5,
     "sy": 1.0
    },
-   "note": "本人の声「あ、やってるわやってるわ。焦ったー！」: 扉から人が入っていく",
-   "shows": "人が入っていくマクドの扉"
-  },
-  {
-   "src": "c09",
-   "in": 600,
-   "out": 629,
-   "row": 12,
-   "zoom": {
-    "from": 1.2,
-    "to": 1.2,
-    "x": 0.5,
-    "y": 1.0,
-    "sx": 0.5,
-    "sy": 1.0
-   },
    "note": "「頼んだのは、チーズマックマフィン」: 注文の画面（CHEESE MCMUFFIN WITH EGG）",
-   "shows": "チーズマックマフィンの注文の画面"
+   "shows": "チーズマックマフィンの注文の画面",
+   "scene": {
+    "key": "c:167c7ab2b165d329",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "CHEESE MCMUFFIN注文画面",
+    "frames": 1,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
   },
   {
-   "src": "c10",
-   "in": 1200,
-   "out": 1229,
+   "src": "c2_10",
+   "in": 1500,
+   "out": 1529,
+   "row": 11,
+   "zoom": {
+    "from": 1.2,
+    "to": 1.2,
+    "x": 0.5,
+    "y": 1.0,
+    "sx": 0.5,
+    "sy": 1.0
+   },
+   "note": "包みを開けたマフィンを手に持つ（配信 0:36:50。0:36:40 の寄りはピントが合っていない）",
+   "shows": "チーズマックマフィンを手に持つ本人",
+   "scene": {
+    "key": "c:b8c6d902163e5d93",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "マフィンを手に見せる自撮り",
+    "frames": 1,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
+  },
+  {
+   "src": "c2_10",
+   "in": 2500,
+   "out": 2550,
    "row": 12,
    "zoom": {
     "from": 1.2,
@@ -322,13 +590,25 @@
     "sx": 0.5,
     "sy": 1.0
    },
-   "note": "包みを開けたマフィンの寄り（配信 0:36:40）",
-   "shows": "チーズマックマフィンの寄り"
+   "note": "本人の声「うまっ！」（0:37:23.35〜0:37:24.75。声の帯だけを取る）",
+   "shows": "かぶりついた本人の顔",
+   "scene": {
+    "key": "c:b4f98be4e1fccbec",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "マフィンを持ち食べている顔",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
   },
   {
-   "src": "c10",
-   "in": 2460,
-   "out": 2558,
+   "src": "c2_11",
+   "in": 420,
+   "out": 500,
    "row": 13,
    "zoom": {
     "from": 1.2,
@@ -338,13 +618,26 @@
     "sx": 0.5,
     "sy": 1.0
    },
-   "note": "本人の声「うまっ！」",
-   "shows": "かぶりついた本人の顔"
+   "note": "「1個じゃ全然足りへん、100個食べたい」（配信 0:41:44）",
+   "event": "マフィン1個じゃ足りないと、手で空腹の高さを示す顔と手がこの行の出来事",
+   "shows": "手を広げて話す本人",
+   "scene": {
+    "key": "c:42abfc343921610a",
+    "related": false,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": false,
+    "painted": false,
+    "why": "手振りで話す顔のみで食べ物無し",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
   },
   {
-   "src": "c11",
-   "in": 420,
-   "out": 500,
+   "src": "c2_11",
+   "in": 1500,
+   "out": 1523,
    "row": 14,
    "zoom": {
     "from": 1.2,
@@ -354,14 +647,27 @@
     "sx": 0.5,
     "sy": 1.0
    },
-   "note": "「1個じゃ全然足りへん、100個食べたい」（配信 0:41:44）",
-   "shows": "手を広げて話す本人"
+   "note": "「誰か、誕生日お祝いしてよ」（配信 0:42:20）",
+   "event": "「誰か祝ってよ」とカメラに寄る顔が、この行の出来事（落ち）",
+   "shows": "カメラに寄って笑う本人",
+   "scene": {
+    "key": "c:a955c13a64ff168e",
+    "related": false,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": false,
+    "painted": false,
+    "why": "笑う顔だけで祝いの物は無い",
+    "frames": 1,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
   },
   {
-   "src": "c11",
-   "in": 1500,
-   "out": 1576,
-   "row": 15,
+   "src": "c2_05",
+   "in": 510,
+   "out": 572,
+   "row": 14,
    "zoom": {
     "from": 1.2,
     "to": 1.2,
@@ -370,12 +676,25 @@
     "sx": 0.5,
     "sy": 1.0
    },
-   "note": "「誰か、誕生日お祝いしてよ」（配信 0:42:20〜0:42:30）",
-   "shows": "カメラに寄って笑う本人"
+   "note": "「誕生日お祝いしてよ」: 街の電飾の LA MULȚI ANI（ルーマニア語で『おめでとう』）。終わりの札の下に顔が来ない（配信 0:21:47）",
+   "event": "「誰か祝ってよ」とカメラに寄る顔が、この行の出来事（落ち）",
+   "shows": "「LA MULȚI ANI」（おめでとう）の電飾の文字と観覧車",
+   "scene": {
+    "key": "c:e0edd113e64be9e3",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "祝いの言葉の電飾が誕生日の願いに合う",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-09"
+   }
   }
  ],
  "title": {
-  "text": "🇷🇴ルーマニアの夜行バス10時間で\n迎えた誕生日、朝ごはんはマクドやった！",
+  "text": "🇷🇴ルーマニアの夜行バス10時間で迎えた誕生日、\n朝ごはんはマクドやった！",
   "look": "card",
   "from": 0,
   "line": 0,
@@ -436,60 +755,55 @@
     "at": 630
    },
    {
-    "text": "お腹もトイレも限界で、マクドに来た。",
-    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1668/voice/j1x-p1-v1/p1/09.wav",
-    "tts_text": "[calm]お腹もトイレも限界で、マクドに来た。",
+    "text": "お腹もトイレも限界で、早足で歩いた。",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1668/voice/j1x-p1-v4/p1/09.wav",
+    "tts_text": "[calm]お腹もトイレも限界で、早足で歩いた。",
     "at": 703
    },
    {
-    "text": "けど、店がやってへんっぽい…",
-    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1668/voice/j1x-p1-v1/p1/10.wav",
-    "tts_text": "[worried]けど、店がやってへんっぽい…",
-    "at": 771
-   },
-   {
-    "text": "あ、終わったかもしれん。",
-    "orig_voice": true,
-    "file": "/dev/shm/w1668/shorts/videos/j1xXGb6KfDc/p1/edit_p1.narr/orig_p1_10.wav",
-    "at": 824
+    "text": "けど、マクドがやってへんっぽい…",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1668/voice/j1x-p1-v4/p1/10.wav",
+    "tts_text": "[worried]けど、マクドがやってへんっぽい…",
+    "at": 776
    },
    {
     "text": "あ、やってるわやってるわ。焦ったー！",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1668/voice/vsrc/p1_12_orig.wav",
+    "at": 830,
     "orig_voice": true,
-    "file": "/dev/shm/w1668/shorts/videos/j1xXGb6KfDc/p1/edit_p1.narr/orig_p1_11.wav",
-    "at": 922
+    "voice_src": true
    },
    {
     "text": "頼んだのは、チーズマックマフィン。",
     "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1668/voice/j1x-p1-v1/p1/13.wav",
     "tts_text": "[calm]頼んだのは、チーズマックマフィン。",
-    "at": 1080
+    "at": 946
    },
    {
     "text": "うまっ！",
     "orig_voice": true,
-    "file": "/dev/shm/w1668/shorts/videos/j1xXGb6KfDc/p1/edit_p1.narr/orig_p1_13.wav",
-    "at": 1138
+    "file": "/dev/shm/w1668/shorts/videos/j1xXGb6KfDc/p1/edit_p1.narr/orig_p1_12.wav",
+    "at": 1004
    },
    {
     "text": "けど1個じゃ全然足りへん、100個食べたい！",
     "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1668/voice/j1x-p1-v1/p1/15.wav",
     "tts_text": "[sad]けど、いっこじゃ全然足りへん、ひゃっこ食べたい！",
-    "at": 1236
+    "at": 1054
    },
    {
     "text": "誰か、誕生日お祝いしてよ！",
     "audio": "/tmp/claude-0/s/130715366494/scratchpad/w1668/voice/j1x-p1-v1/p1/16.wav",
     "tts_text": "[sad]誰か、誕生日お祝いしてよ！",
-    "at": 1316
+    "at": 1134
    }
   ]
  },
  "meta": {
   "spec": "/dev/shm/w1668/shorts/videos/j1xXGb6KfDc/p1/spec.json",
   "fps": 30,
-  "frames": 1392,
-  "seconds": 46.4,
+  "frames": 1219,
+  "seconds": 40.633,
   "rows": [
    {
     "row": 0,
@@ -497,8 +811,8 @@
     "frames": 118,
     "voice_frames": 110,
     "cuts": [
-     "j1xPhoP1v01 0:00:00.5+1.97s",
-     "j1xPhoP1v01 0:01:00.5+1.97s"
+     "0:37:18.4+1.67s",
+     "j1xPhoP1v01 0:02:00.5+2.27s"
     ],
     "line": "ルーマニアの夜行バス10時間で迎えた誕生日、朝ごはんはマクドやった！",
     "telop": null
@@ -509,8 +823,8 @@
     "frames": 113,
     "voice_frames": 105,
     "cuts": [
-     "27:46:40.0+2.07s",
-     "j1xPhoP1v01 0:02:00.5+1.70s"
+     "0:00:12.0+1.27s",
+     "27:46:40.0+2.50s"
     ],
     "line": "セルビアへ向かう途中の夜行バスで、汚そうなトイレをずっと我慢！",
     "telop": null
@@ -532,7 +846,8 @@
     "frames": 105,
     "voice_frames": 97,
     "cuts": [
-     "0:01:40.0+3.50s"
+     "0:01:40.5+1.73s",
+     "j1xPhoP1v01 0:01:00.5+1.77s"
     ],
     "line": "乗り換えのティミショアラに着いたら、朝7時やのにまだ暗い！",
     "telop": null
@@ -586,76 +901,64 @@
    {
     "row": 8,
     "from": 703,
-    "frames": 68,
-    "voice_frames": 60,
+    "frames": 73,
+    "voice_frames": 65,
     "cuts": [
-     "0:29:40.0+2.27s"
+     "0:29:45.0+2.43s"
     ],
-    "line": "お腹もトイレも限界で、マクドに来た。",
+    "line": "お腹もトイレも限界で、早足で歩いた。",
     "telop": null
    },
    {
     "row": 9,
-    "from": 771,
-    "frames": 53,
-    "voice_frames": 45,
+    "from": 776,
+    "frames": 54,
+    "voice_frames": 46,
     "cuts": [
-     "0:29:56.0+1.77s"
+     "0:30:10.0+1.80s"
     ],
-    "line": "けど、店がやってへんっぽい…",
+    "line": "けど、マクドがやってへんっぽい…",
     "telop": null
    },
    {
     "row": 10,
-    "from": 824,
-    "frames": 98,
-    "voice_frames": 90,
+    "from": 830,
+    "frames": 116,
+    "voice_frames": 108,
     "cuts": [
-     "0:30:00.0+3.27s"
+     "0:31:20.5+1.93s",
+     "0:30:25.5+1.93s"
     ],
-    "line": "あ、終わったかもしれん。",
-    "telop": null,
-    "orig_voice": true
+    "line": "あ、やってるわやってるわ。焦ったー！",
+    "telop": null
    },
    {
     "row": 11,
-    "from": 922,
-    "frames": 158,
-    "voice_frames": 150,
-    "cuts": [
-     "0:30:12.0+5.27s"
-    ],
-    "line": "あ、やってるわやってるわ。焦ったー！",
-    "telop": null,
-    "orig_voice": true
-   },
-   {
-    "row": 12,
-    "from": 1080,
+    "from": 946,
     "frames": 58,
     "voice_frames": 50,
     "cuts": [
      "0:31:40.0+0.97s",
-     "0:36:40.0+0.97s"
+     "0:36:50.0+0.97s"
     ],
     "line": "頼んだのは、チーズマックマフィン。",
     "telop": null
    },
    {
-    "row": 13,
-    "from": 1138,
-    "frames": 98,
-    "voice_frames": 90,
+    "row": 12,
+    "from": 1004,
+    "frames": 50,
+    "voice_frames": 42,
     "cuts": [
-     "0:37:22.0+3.27s"
+     "0:37:23.3+1.67s"
     ],
     "line": "うまっ！",
     "telop": null,
     "orig_voice": true
    },
    {
-    "row": 14,
-    "from": 1236,
+    "row": 13,
+    "from": 1054,
     "frames": 80,
     "voice_frames": 72,
     "cuts": [
@@ -665,26 +968,27 @@
     "telop": null
    },
    {
-    "row": 15,
-    "from": 1316,
-    "frames": 76,
+    "row": 14,
+    "from": 1134,
+    "frames": 85,
     "voice_frames": 53,
     "cuts": [
-     "0:42:20.0+2.53s"
+     "0:42:20.0+0.77s",
+     "0:21:47.0+2.07s"
     ],
     "line": "誰か、誕生日お祝いしてよ！",
     "telop": null
    }
   ],
   "speech": {
-   "chars": 251,
-   "raw_voice_s": 42.87,
+   "chars": 253,
+   "raw_voice_s": 43.1,
    "tempo": 1.4,
    "target_cps": 9.0,
-   "voiced_s": 30.63,
-   "cps_voiced": 8.19,
-   "video_s": 46.4,
-   "cps_video": 5.41
+   "voiced_s": 30.83,
+   "cps_voiced": 8.21,
+   "video_s": 40.63,
+   "cps_video": 6.23
   }
  },
  "bgm": {
