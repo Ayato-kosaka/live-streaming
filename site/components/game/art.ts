@@ -162,7 +162,7 @@ const WINTER: readonly [string, number, number, number, Borrow][] = [
   ["adventure-gate", K_TOWN, 110, 120, { sprite: "fence-gate" }],
   ["adventure-signpost", K_PROP, 72, 40, { sprite: "signpost-flags" }],
   ["errand-birdhouse", K_TOWN, 122, 44, { game: "errand-post" }],
-  /* 売店（市場の買い取り台を置く建物。東欧の安売りスーパー風、字・ロゴなし）。届くまでは街の家の絵を借りる */
+  /* 売店（市場の買い取り台を置く建物。LIDL 風の平屋の箱型の店で、看板はあやとステッカーのロゴ。会社の名前・ロゴは描かない）。届くまでは街の家の絵を借りる */
   ["discount-store", K_TOWN, 120, 140, { sprite: "hall-museum" }],
   /* 施設の主（実際に出会った2人。`keepers.ts`）。届くまでは住人の仮の姿を借りる（住人の背 46 より少し高い） */
   ["npc-fred", K_PROP, 52, 26, { sprite: "villager-male-d" }],
