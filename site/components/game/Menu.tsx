@@ -1,0 +1,308 @@
+"use client";
+
+/**
+ * **メニューのパネル（時計の下に広がるタイル。0053 決定4・G-88・interaction.md 3章）。**
+ *
+ * 時計（`.gm-watch`）と開け閉めの状態は島の枠（`GameLive.tsx`）が持ち、眠り（描き手が来る前）でも押せる。
+ * ここは時計の下の `.gm-slot` へパネルを出し、閉じる道（幕・とじる・Esc・戻る・焦点が外へ出た・
+ * タイルを押した）を受け持つ。全画面にしない（島は幕の向こうに見えている）。
+ *
+ * - タイルは 持ち物・料理図鑑・建物図鑑（オーナーの指摘 2026-12-08 22:35 と運営の決定 1-7。
+ *   料理を手に持つ姿は、島のきせかえ小屋で選ぶ。メニューには置かない）
+ * - 見出しの行に自分の姿・名前・コイン・ジュエル。ログインしていない人は姿だけ
+ * - 新しいものがあるタイルに赤い点（色だけに頼らず、読み上げにも「新しいものがあります」）
+ * - **Tab を閉じこめない**（`aria-modal` を付けない。開閉ボタン＋中身の形）
+ * - 戻るで閉じる。履歴の1段は板と分け合う（`backStack.ts`。タイルから板へ移っても積み直さず、
+ *   戻る以外で全部が閉じたときだけ1つ戻す）
+ * - パネルの右上に「？」（決定 1-1）。タイルの機能を1行ずつ。数の仕組みは書かない
+ */
+
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { AYATO_SRC } from "@/lib/ayatoArt";
+import { GAME_RECIPES, PLOTS, dishKey, type Me } from "@/content/game";
+import { UI } from "@/content/voice";
+import { farmPlotArt, hasPlotArt, plotArt, sceneDish } from "./art";
+import { figureOf, type Look } from "./look";
+import { storeKey } from "./local";
+import { Coin, Jewel } from "./ui";
+import { Help } from "./Help";
+import { holdBack } from "./backStack";
+import { MENU_HELP, NAMES } from "./words";
+
+export type TileId = "bag" | "book" | "farm" | "island";
+
+/** 建物図鑑のタイルの絵: 絵の在るいちばん最初の建物（建った姿）。無ければ足場 */
+const firstPlot = PLOTS.find((x) => hasPlotArt(x.id));
+
+/** タイル。名前は中身をそのまま言う（日本語の手引き 4章 T9・T1・T10。建物図鑑はオーナーの指摘 2026-12-09） */
+export const TILES: readonly { id: TileId; label: string; img: string }[] = [
+  { id: "bag", label: NAMES.bag, img: "/tip/satchel.webp" },
+  { id: "book", label: NAMES.book, img: sceneDish("hottarakashi-bread") },
+  /* 畑（決定の記録 0060）。島の用地に置くまでは、ここから開く */
+  { id: "farm", label: NAMES.farm, img: farmPlotArt("ripe") },
+  { id: "island", label: NAMES.quest, img: firstPlot ? plotArt(firstPlot.id, true).src : "/game/plot/scaffold.webp" },
+];
+
+/* ------------------------------------------------------------ 赤い点（interaction.md 3.5） */
+
+const SEEN_KEY = "menu-seen";
+type MenuSeen = Partial<Record<TileId, number>>;
+
+/**
+ * タイルごとの「いまの数」。増えたら新しいものがある。
+ * 持ち物は鍵の種類の数（同じものが増えただけでは点を出さない）、図鑑は「持っている」と「作った」の数。
+ * 建設クエストは新しいものの決まりがまだ無いので数えない（いつも 0）
+ */
+export function menuCounts(me: Me): Record<TileId, number> {
+  const bag = Object.values(me.bag).filter((n) => n > 0).length;
+  let book = 0;
+  for (const r of GAME_RECIPES) {
+    const made = (me.cooked[r.slug] ?? 0) > 0;
+    const have = made || me.seen.includes(r.slug) || me.recipes.includes(r.slug) || (me.bag[dishKey(r.slug)] ?? 0) > 0;
+    book += (have ? 1 : 0) + (made ? 1 : 0);
+  }
+  /* 畑は、収穫できる区画の数（実ったら点） */
+  const farm = Object.values(me.farm ?? {}).filter((j) => j && j.endsAt <= me.now).length;
+  return { bag, book, farm, island: 0 };
+}
+
+function readMenuSeen(): MenuSeen {
+  try {
+    return JSON.parse(localStorage.getItem(storeKey(SEEN_KEY)) ?? "{}") as MenuSeen;
+  } catch {
+    return {};
+  }
+}
+function writeMenuSeen(s: MenuSeen) {
+  try {
+    localStorage.setItem(storeKey(SEEN_KEY), JSON.stringify(s));
+  } catch {
+    /* 覚えられない端末では、点が開くたびに消えるだけ */
+  }
+}
+
+/**
+ * タイルの赤い点。**はじめて数を見たときは点を出さない**（覚えていない＝新しい、にすると、
+ * 島に来た全員の時計に最初から点が付いて、点の意味が無くなる）。数が減ったら覚えも下げる
+ * （使って減ってからまた増えたときに、点を出すため）
+ */
+export function useMenuFresh(me: Me | null) {
+  const [seen, setSeen] = useState<MenuSeen>({});
+  const loaded = useRef(false);
+  const now = useMemo(() => (me ? menuCounts(me) : null), [me]);
+  useEffect(() => {
+    if (!now) return;
+    const base = loaded.current ? seen : readMenuSeen();
+    loaded.current = true;
+    const next: MenuSeen = { ...base };
+    let changed = !Object.is(base, seen);
+    for (const id of Object.keys(now) as TileId[]) {
+      const v = next[id];
+      if (v === undefined || now[id] < v) {
+        next[id] = now[id];
+        changed = true;
+      }
+    }
+    if (changed) {
+      setSeen(next);
+      writeMenuSeen(next);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 数が変わったときだけ見直す
+  }, [now]);
+  const fresh = useMemo(() => {
+    const f: Record<TileId, boolean> = { bag: false, book: false, farm: false, island: false };
+    if (!now) return f;
+    for (const id of Object.keys(f) as TileId[]) f[id] = seen[id] !== undefined && now[id] > (seen[id] ?? 0);
+    return f;
+  }, [now, seen]);
+  const mark = useCallback(
+    (id: TileId) => {
+      if (!now) return;
+      setSeen((s) => {
+        if (s[id] === now[id]) return s;
+        const next = { ...s, [id]: now[id] };
+        writeMenuSeen(next);
+        return next;
+      });
+    },
+    [now],
+  );
+  return { fresh, any: fresh.bag || fresh.book || fresh.island, mark };
+}
+
+/* ------------------------------------------------------------ 「？」 */
+
+/**
+ * メニューの「？」。施設のパネルと同じ部品（`Help.tsx`）を使い、タイルの働きを1行ずつ並べる（決定 1-1）。
+ * 字は `words.ts` の `MENU_HELP`（copy.md の help の節が正）
+ */
+function MenuHelp({ jewel }: { jewel: boolean }) {
+  /* ジュエルが0のあいだは「？」の行からも外す（決定 6-10。持っていない物の説明を出さない） */
+  const rows = jewel ? MENU_HELP : MENU_HELP.filter(([k]) => k !== "ジュエル");
+  return (
+    <span className="gm-help">
+      <Help name="メニュー">
+        {rows.map(([k, v]) => (
+          <span key={k} className="gm-help-row">
+            <b>{k}</b> {v}
+          </span>
+        ))}
+      </Help>
+    </span>
+  );
+}
+
+/* ------------------------------------------------------------ パネル */
+
+/** 戻るで閉じるために積む履歴の印 */
+
+export default function Menu({
+  slot,
+  watch,
+  open,
+  setOpen,
+  me,
+  name,
+  look,
+  fresh,
+  guide,
+  onTile,
+  extra,
+}: {
+  /** パネルを出す所（`.gm-slot`） */
+  slot: HTMLElement;
+  /** 時計（`.gm-watch`）。Esc・とじるで閉じたら焦点をここへ */
+  watch: HTMLElement;
+  open: boolean;
+  setOpen: (o: boolean) => void;
+  /** 読めていなければ null（見出しは姿だけ） */
+  me: Me | null;
+  /** 自分の名前（ログインしている人だけ） */
+  name: string | null;
+  look: Look | null;
+  fresh: Record<TileId, boolean>;
+  /** 案内が指しているタイル（`menu:<id>` の id） */
+  guide: string | null;
+  onTile: (id: TileId) => void;
+  /** パネルの下に足すもの（近景と低い広い枠の、今日の島と一言） */
+  extra: ReactNode;
+}) {
+  const first = useRef<HTMLButtonElement>(null);
+  /* 開け閉めの口は描くたびに新しいものを持つ（下の効き目は open だけで回す。口が替わっただけで
+     「閉じた」とみなして履歴を戻さないため） */
+  const live = useRef({ open, setOpen, watch, slot });
+  live.current = { open, setOpen, watch, slot };
+
+  const close = useCallback((refocus: boolean) => {
+    live.current.setOpen(false);
+    if (refocus) live.current.watch.focus({ preventScroll: true });
+  }, []);
+
+  /* 開いたとき: 履歴を1つ積む・キーボードで開いたときだけ焦点を最初のタイルへ */
+  useEffect(() => {
+    if (!open) return;
+    const { watch: w, slot: sl } = live.current;
+    /* 戻るの1段は板と分け合う（タイルから板へ移っても積み直さない。backStack.ts） */
+    const release = holdBack(() => live.current.setOpen(false));
+    /* 時計に :focus-visible が付いている＝キーボードで押した（指・マウスで押したときは焦点を動かさない） */
+    let keyboard = false;
+    try {
+      keyboard = document.activeElement === w && w.matches(":focus-visible");
+    } catch {
+      keyboard = false;
+    }
+    if (keyboard) requestAnimationFrame(() => first.current?.focus({ preventScroll: true }));
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.isComposing) return;
+      e.preventDefault();
+      close(true);
+    };
+    /* 焦点がメニューの外へ出たら閉じる（Tab で抜けた）。押した先が焦点を取らないとき（幕）は幕が閉じる */
+    const root = w.closest(".gm") ?? sl;
+    const out = (e: Event) => {
+      const to = (e as FocusEvent).relatedTarget as Node | null;
+      if (to && !root.contains(to)) live.current.setOpen(false);
+    };
+    window.addEventListener("keydown", key);
+    root.addEventListener("focusout", out);
+    return () => {
+      window.removeEventListener("keydown", key);
+      root.removeEventListener("focusout", out);
+      /* 手放す。ほかに持ち手（板）が無いときだけ、1拍おいて積んだ1段を戻す */
+      release();
+    };
+  }, [open, close]);
+
+  if (!open) return null;
+  const fig = look ? figureOf(look) : null;
+  const face = fig?.kind === "char" ? fig.src : AYATO_SRC;
+
+  return createPortal(
+    <>
+      <div className="gm-scrim" onClick={() => close(false)} aria-hidden="true" />
+      <div id="gm-panel" className="gm-panel" role="group" aria-label={UI.menu}>
+        <header className="gm-head">
+          <span className="gm-me">
+            {/* 絵は口から届く。届かなかったら、あやとの姿に替える */}
+            <img
+              src={face}
+              alt=""
+              width={48}
+              height={48}
+              draggable={false}
+              onError={(e) => {
+                /* 描いた姿が届かなければ、あやとの姿に替える（空の丸だけを残さない）。それも届かなければ隠す */
+                const img = e.currentTarget;
+                if (!img.src.endsWith(AYATO_SRC)) img.src = AYATO_SRC;
+                /* 丸の地（`.gm-me`）ごと畳む。絵だけ隠すと空の水色の丸が残る（r3 の指摘） */ else if (img.parentElement) img.parentElement.style.display = "none";
+              }}
+            />
+          </span>
+          {me && (
+            <div className="gm-who">
+              {name && <b className="gm-name">{name}</b>}
+              <span className="gm-purse">
+                <Coin n={me.coins} size={18} />
+                {me.jewels.n > 0 && <Jewel n={me.jewels.n} size={16} />}
+              </span>
+            </div>
+          )}
+          <MenuHelp jewel={!!me && me.jewels.n > 0} />
+          <button type="button" className="gm-close" aria-label={UI.close} onClick={() => close(true)}>
+            <span>
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden>
+                <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
+              </svg>
+            </span>
+          </button>
+        </header>
+        <ul className="gm-tiles">
+          {TILES.map((t, i) => (
+            <li key={t.id}>
+              <button
+                type="button"
+                ref={i === 0 ? first : undefined}
+                className={guide === t.id ? "gm-tile is-guide" : "gm-tile"}
+                data-tile={t.id}
+                aria-describedby={fresh[t.id] ? `gm-new-${t.id}` : undefined}
+                onClick={() => onTile(t.id)}
+              >
+                <img src={t.img} alt="" width={56} height={56} draggable={false} />
+                <span>{t.label}</span>
+                {fresh[t.id] && <i className="gm-tile-dot" aria-hidden="true" />}
+              </button>
+              {fresh[t.id] && (
+                <span className="g-sr" id={`gm-new-${t.id}`}>
+                  新しいものがあります
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+        {extra && <div className="gm-today">{extra}</div>}
+      </div>
+    </>,
+    slot,
+  );
+}

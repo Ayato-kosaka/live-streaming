@@ -1,0 +1,202 @@
+/* 島のくらしの決まり（`/me/game-rules`。管理者だけ）。表の読みやすさを先に、島の紙の色と書体で */
+
+.gr {
+  display: grid;
+  gap: var(--sp-5);
+  font-family: var(--font-body);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.gr-toc {
+  background: var(--paper);
+  border-radius: var(--r-1);
+  padding: var(--sp-3) var(--sp-4);
+  box-shadow: 0 1px 0 rgba(91, 63, 21, 0.12);
+}
+.gr-toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-4);
+  counter-reset: gr;
+}
+.gr-toc li { counter-increment: gr; font-size: 13.5px; }
+.gr-toc li::before { content: "表" counter(gr) " "; color: var(--ink-3); font-size: 12px; }
+.gr-toc a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(91, 63, 21, 0.3); }
+
+.gr-sec {
+  background: var(--paper);
+  border-radius: var(--r-2);
+  padding: var(--sp-4);
+  scroll-margin-top: 72px;
+  box-shadow: 0 1px 0 rgba(91, 63, 21, 0.12);
+  min-width: 0;
+}
+.gr-h {
+  margin: 0 0 var(--sp-1);
+  font-size: 18px;
+  font-weight: 900;
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+}
+.gr-no {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--paper);
+  background: var(--ink-2);
+  border-radius: var(--r-pill);
+  padding: 1px 8px;
+  flex: none;
+}
+.gr-h3 { margin: var(--sp-3) 0 var(--sp-1); font-size: 14px; font-weight: 900; }
+/* 日本語の名前の横に、書き出しの名前を小さく（出所をたどれるように） */
+.gr-code { margin-left: 8px; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 400; color: var(--ink-3); }
+.gr-claim { margin: 0 0 var(--sp-3); font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+.gr-from {
+  margin: var(--sp-2) 0 0;
+  font-size: 11.5px;
+  color: var(--ink-3);
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+/* 表は横に送れる（スマホで欄を潰さない） */
+.gr-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 calc(-1 * var(--sp-4));
+  padding: 0 var(--sp-4);
+}
+/* 表どうしは積むだけ（格子にすると、いちばん広い表の幅にほかの表まで引き伸ばされる） */
+.gr-scroll > * + * { margin-top: var(--sp-3); }
+/* 欄は中身の幅で並べる（名前を折らない・隣の欄に重ねない）。足りない分は横に送る */
+.gr-t {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: max-content;
+  min-width: 100%;
+  font-size: 13px;
+  background: #fff;
+  border-radius: var(--r-0);
+}
+.gr-t caption {
+  caption-side: top;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-2);
+  padding: 0 0 var(--sp-1);
+}
+.gr-t th,
+.gr-t td {
+  padding: 6px 10px;
+  border-bottom: 1px solid #efe4c4;
+  text-align: right;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.gr-t thead th {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+  background: var(--paper-2);
+  text-align: right;
+}
+.gr-t thead th:first-child,
+.gr-t tbody th { text-align: left; }
+.gr-t tbody th { font-weight: 400; }
+/* 左に寄せた欄（名前・まとめた材料・条件）は、見出しも左に寄せる */
+.gr-t thead th.gr-l { text-align: left; }
+.gr-t tbody tr:last-child th,
+.gr-t tbody tr:last-child td { border-bottom: 0; }
+.gr-t td.gr-wrap { white-space: normal; text-align: left; width: 210px; font-size: 12.5px; line-height: 1.5; }
+.gr-t td.gr-left { text-align: left; font-size: 12.5px; line-height: 1.5; }
+.gr-t td.gr-left small { display: inline; margin-left: 4px; }
+/* 行の名前は、横に送っても左に残す */
+.gr-t tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #fff;
+  box-shadow: 1px 0 0 #efe4c4;
+}
+.gr-t tr.gr-mark th { background: #fff6cf; }
+.gr-t small { color: var(--ink-3); font-size: 11px; margin-left: 2px; }
+.gr-t .gr-bad { color: #b3261e; font-weight: 700; }
+.gr-t tr.gr-mark th,
+.gr-t tr.gr-mark td { background: #fff6cf; font-weight: 700; }
+
+/* 名前と値の表は、箱の幅で折る（長い値で横に伸ばさない） */
+.gr-t.gr-kv { width: 100%; }
+.gr-kv th { white-space: normal; min-width: 150px; }
+.gr-kv td { text-align: left; white-space: normal; }
+.gr-src { font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--ink-3); }
+.gr-kv td.gr-src { white-space: nowrap; }
+
+.gr-name { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.gr-name img { width: auto; height: 36px; object-fit: contain; flex: none; }
+.gr-uses { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.gr-use { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.gr-use img { width: 22px; height: 22px; object-fit: contain; }
+
+.gr-auto + .gr-auto { margin-top: var(--sp-2); }
+
+/* 条件と、人数ごとの要る数を、同じ高さの行でそろえる */
+.gr-lines { display: grid; grid-auto-rows: 26px; align-items: center; }
+.gr-t td .gr-lines { justify-items: end; }
+.gr-t td.gr-left .gr-lines { justify-items: start; }
+
+/* 絵の目録の1枚と、まだ無い絵の札 */
+.gr-arts { display: inline-flex; gap: 10px; align-items: flex-end; }
+.gr-art { display: inline-grid; justify-items: center; gap: 2px; }
+.gr-art img { width: auto; object-fit: contain; }
+.gr-art small { font-size: 10.5px; color: var(--ink-3); margin: 0; }
+.gr-none {
+  display: inline-grid;
+  place-items: center;
+  min-width: 64px;
+  min-height: 36px;
+  padding: 2px 6px;
+  border: 1.5px dashed #d9a441;
+  border-radius: var(--r-0);
+  font-size: 10.5px;
+  color: #9a5b00;
+  background: #fff8e6;
+  white-space: nowrap;
+}
+.gr-tally { margin: 0 0 var(--sp-2); font-size: 12.5px; color: var(--ink-2); }
+
+.gr-stack { display: grid; gap: 4px; justify-items: start; }
+.gr-seen { font-size: 11px; color: var(--ink-3); }
+
+/* スマホ: 行の名前の欄を細くして（折って）、ほかの欄が見える幅を残す */
+@media (max-width: 599px) {
+  .gr-t tbody th { width: 118px; }
+  .gr-name { white-space: normal; display: grid; justify-items: start; gap: 2px; }
+  .gr-name img { height: 30px; }
+  .gr-t tbody th b { font-size: 12.5px; line-height: 1.35; }
+  .gr-kv th { min-width: 120px; }
+}
+
+@media (min-width: 900px) {
+  .gr-sec { padding: var(--sp-5); }
+  .gr-scroll { margin: 0 calc(-1 * var(--sp-5)); padding: 0 var(--sp-5); }
+  .gr-t { font-size: 13.5px; }
+  /* 表3（料理とレシピ）は欄が多く、1280 でも右の欄（市場で買って作る儲けなど）が枠の外に出ていた。
+     広い画面では枠の幅に収め、見出しと数の欄は折ってよいことにする（名前と材料の並びは折らない） */
+  #t3 .gr-t { width: 100%; min-width: 0; font-size: 12.5px; }
+  #t3 .gr-t th,
+  #t3 .gr-t td { padding: 5px 6px; white-space: normal; }
+  #t3 .gr-t thead th { white-space: normal; }
+  /* 欄の幅の下限を作っていたもの（名前の1行・折らない材料・210px の条件）をほどく。名前は絵の下に2行まで、
+     材料と条件は中身で折る（1280 の枠 約890px に10欄を収める。収まらない幅では、枠の中で横に送る） */
+  #t3 .gr-name { white-space: normal; display: grid; justify-items: start; gap: 2px; min-width: 7em; max-width: 9em; }
+  #t3 .gr-name img { height: 30px; }
+  #t3 .gr-t td.gr-wrap { width: auto; min-width: 9em; }
+  #t3 .gr-use { white-space: normal; }
+  #t3 .gr-t td small { display: block; margin-left: 0; }
+}

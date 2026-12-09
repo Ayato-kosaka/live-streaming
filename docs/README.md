@@ -50,6 +50,7 @@
 | `docs/island-atlas.md` | 仕様 | 島の連なり（旅ごとの島）のかたち | 有効 |
 | `docs/island-ux.md` | 仕様 | 操作感。面の分けかたは `spec/model.md` と `spec/routes.md` が正 | 有効 |
 | `docs/island-money.md` | 仕様 | 視聴者さんに見せる額の式 | 有効 |
+| `docs/island-game.md` | 仕様 | 島のくらし（ゲーム）の決まり。数は `site/content/game.ts`、経緯は ADR 0055・0056 | 有効 |
 | `docs/spec/monthly-review.md` | 仕様 | 月末配信の授賞式（期間・数えてよいとき・画面の形・コーナーと並び・中身の選びかた・読みやすさの線） | 有効 |
 | `docs/spec/tip-help.md` | 仕様 | 応援所の困りごと（FAQ）の中身（置き場・1件が持つもの・先に出す段・聞く先・守ること）。件そのものは `site/content/tip-help.ts` | 有効 |
 | `docs/island-cards.md` | 仕様 | あやと島カード | 有効 |
@@ -114,6 +115,7 @@
 | `docs/island-meeting-nordic.md` | 記録 | 北欧旅の企画会議で出たこと | 有効 |
 | `docs/island-card-rfc.md` | 記録 | カードの直しかたの提案（決める前の資料） | 有効 |
 | `docs/island-play.md` | 記録 | 遊びの設計の検討 | 有効 |
+| `docs/island-game-research.md` | 記録 | 島のくらし（ゲーム V1）の調べもの（業界・規約と法令・広告・技術・島の絵・料理と建物の棚卸し。2026-12-08） | 有効 |
 | `docs/ac-reference.md` | 記録 | どうぶつの森と島を並べて見た結果 | 有効 |
 | `docs/shorts-analytics-2026-11.md` | 記録 | ショートの数字のまとめ（2026-11-11） | 有効 |
 | `docs/seo-2026-11/` | 記録 | 検索からの入口の調査（2026-11） | 有効 |

@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
-import dynamic from "next/dynamic";
+import { Fragment } from "react";
 import Link from "next/link";
-import IslandStage from "@/components/island/IslandStage";
 import Cover from "@/components/isle/Cover";
+import WalkHero from "@/components/isle/WalkHero";
+import GameIsland from "@/components/game/GameIsland";
+import GameGate from "@/components/game/GameGate";
+import { gameIslandOf } from "@/components/game/islands";
+import { GAME_PUBLIC } from "@/content/game";
 import { HAND_MADE_CHAPTER } from "@/components/isle/handmade";
 import { coverSpec } from "@/components/isle/cover";
 import { NOW_CHAPTER } from "@/content/chapters";
@@ -60,11 +64,6 @@ export const metadata: Metadata = {
  *
  * 章は海の上ではなく、島の浜（砂の帯）の上に載る。理由は `Chapter.tsx` に書いた。
  */
-/* 島のエンジンは、**使う日が来てから配る。** 手で作った島が表紙のあいだ
-   （＝いまの章がその島の章のあいだ）は、1バイトも取りにいかない。
-   `ssr: false` にはしない。サーバ側で焼いておけば、島が HTML に入って
-   すぐ出る（画面が出てから組むと、スマホで 1.6秒ぶん遅れる。実測）。 */
-const IsleStage = dynamic(() => import("@/components/isle/IsleStage"));
 
 /**
  * 旅のしるべに渡す、旅程の17行。
@@ -99,6 +98,11 @@ export default function Home() {
      今日が食い違うので、画面が出てから入れ替わる（`Cover.tsx`）。 */
   const baked = NOW_CHAPTER;
   const cover = baked.slug === HAND_MADE_CHAPTER ? null : coverSpec(baked);
+  /* **いまの章に遊ぶ島の定義があれば、表紙の島は遊ぶ島**（`components/game/islands/`。G-10・G-80）。
+     公開の前（`GAME_PUBLIC` が false）は、いまの島を焼いたまま、運営と `?play=1` にだけ
+     画面が出てから入れ替える（`GameGate.tsx`）。公開をやめるときも、旗1本でここへ戻る */
+  const game = cover ? gameIslandOf(baked.slug) : null;
+  const folk = cover?.folk ?? [];
 
   return (
     <main>
@@ -111,10 +115,16 @@ export default function Home() {
             （`components/isle/cover.ts`）。となりの島は渡さない——表紙に
             なっているあいだ、ひとつ前の島は連なりの上ではまだ `/` なので、
             押した先が自分自身になる。船着き場からは島の地図へ出る。 */}
-        <Cover
-          baked={baked.slug}
-          now={cover ? <IsleStage spec={cover} cover /> : <IslandStage residents={RESIDENTS} />}
-        />
+        {GAME_PUBLIC && game ? (
+          <Cover baked={baked.slug} now={<GameIsland island={game.key} folk={folk} cover />} />
+        ) : (
+          <GameGate island={game?.key ?? null} folk={folk} cover>
+            <Cover
+              baked={baked.slug}
+              now={<WalkHero spec={cover} cover residents={cover ? undefined : RESIDENTS} />}
+            />
+          </GameGate>
+        )}
         <div className="hero-ui">
           {/* 島の上に文字を重ねると絵が死ぬので、看板ロゴ1枚だけ置く。
               引き（島ぜんぶ）は上部中央にフル、寄り（あやとを追う）は右上に小さく。
@@ -173,7 +183,19 @@ export default function Home() {
                 焼かれたまま出る（`docs/island-misses.md` #53）。 */}
             <p className="hero-say">
               <b><Say t={HERO.eyebrow} /></b>
-              <i>旅して、食べて、グルメアプリを作る、夜の居場所</i>
+              {/* 句の切れ目（「、」のあと）でだけ折る。「グルメア／プリ」と語の途中で折らない（レビュー第1周） */}
+              <i className="hero-phrase">
+                {HERO.tagline.split("、").map((s, n, a) => (
+                  <Fragment key={n}>
+                    {s}
+                    {n < a.length - 1 && (
+                      <>
+                        、<wbr />
+                      </>
+                    )}
+                  </Fragment>
+                ))}
+              </i>
             </p>
           </div>
         </div>

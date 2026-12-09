@@ -8,9 +8,10 @@
    厚みのある板・下にべたっとした影・大きな角丸・太い文字。
    一覧ページの「紙の型」とは混ぜない。
 
-   置き場所は2つ。
-     corner … PCは右上（看板ロゴは左上にいるので空いている）
-               タブレットは右下（看板が上の中央にいるため）
+   置き場所は3つ。
+     corner … PC・タブレットは右下（右上はメニューの時計の置き場。0053）。
+               島のゲーム機能の表紙では、左の列（看板の下）の箱に入る
+     menu   … メニューのパネルの中（近景と、低い広い枠の全景）
      bar    … スマホは下バーの1段目。ここだけ島のバーの並びに割り込む
 
    スマホで左端に小さな札として差し込むと、下の6つの入口が
@@ -239,10 +240,12 @@
 @media (min-width: 640px) {
   .today[data-place="corner"] { right: 16px; bottom: 18px; }
 }
-/* PCは看板が左上に寄るので、右上が空く。いちばん先に目に入る場所に置く */
-@media (min-width: 1024px) {
-  .today[data-place="corner"] { right: 20px; top: 20px; bottom: auto; width: min(340px, 34vw); }
-}
+/* PC も右下のまま（0053）。右上はメニューの時計と島の地図の箱で、島のゲーム機能の表紙は
+   板を左の列（看板と一言の下）に置く（`gameisle.css` の `.gi-today`。interaction.md 3.7） */
+
+/* --- メニューの中（0053。近景と、低い広い枠の全景。interaction.md 3.1）: パネルの流れの中に置く --- */
+.today[data-place="menu"] { position: relative; width: 100%; }
+.today[data-place="menu"] .today-fold { margin-top: 8px; }
 
 /* --- スマホ: 下バーの1段目 --- */
 @media (max-width: 639px) {

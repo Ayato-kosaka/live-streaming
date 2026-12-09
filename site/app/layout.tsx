@@ -73,6 +73,10 @@ export const metadata: Metadata = {
   // Google Search Console でのドメイン所有権確認。YouTubeログインのOAuth審査に、
   // ホームページURLの所有証明として要る（`docs/`には置かない。すぐ終わる1回きりの確認）。
   verification: { google: "6p-lWEfzAS0TNvI5F0bf-huSu1JuO_6eLE7UraOscYI" },
+  /* AdSense のサイトの審査で、このサイトの持ち主を確かめるための札（決定の記録 0051 決定6。
+     審査は先に始める）。**広告のタグではない。** これだけでは何も読み込まず、何も送らない。
+     同じ番号を `public/ads.txt` にも書く（片方だけ変えない） */
+  other: { "google-adsense-account": "ca-pub-8992436220024710" },
 };
 
 export const viewport: Viewport = {
