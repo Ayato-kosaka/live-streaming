@@ -449,6 +449,8 @@ const BREAKS = {
   "coin-inflow": (m) => (m.dishes.one.inflow.total = B.inflow[1] + 1),
   /* はじめに表に在る建物が、置かれてから2週より遅い */
   "first-plots": (m) => (m.firstPlots.lag = B.firstPlotLag + 1),
+  /* ペットがホイホイ買える（コインが余っている。決定の記録 NNNN） */
+  pets: (m) => (m.pets.firstWeeks = B.petFirstWeeks[0] - 0.5),
 };
 /* 帯のはしの対照をもう何本か（同じ行の別のはし）。狙った行だけが落ちること */
 const EDGE_BREAKS = {
@@ -466,6 +468,8 @@ const EDGE_BREAKS = {
   "first-plots": [(m) => (m.firstPlots.lagMax = B.firstPlotLagMax + 1)],
   "dish-market": [(m) => (m.dishes.two.perPerson = B.perPerson - 0.1), (m) => ((m.dishes.two.deliveredShare = 0), (m.dishes.two.dishShare = B.dishUse - 0.01))],
   "starter-gone": [(m) => (m.starter.pickMedium.goneDay = B.starterGoneDays + 1), (m) => (m.starter.beginner.expired = 1)],
+  /* 最初の1匹が遠すぎる・測れていない・2匹目がすぐ買える */
+  pets: [(m) => (m.pets.firstWeeks = B.petFirstWeeks[1] + 0.5), (m) => (m.pets.firstWeeks = null), (m) => (m.pets.secondMinWeeks = B.petSecondAfterWeeks - 1)],
 };
 const bandIds = realRows.map((r) => r.id);
 const missedControl = [];
