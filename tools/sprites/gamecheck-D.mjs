@@ -151,7 +151,7 @@ async function checkMenu(browser, f) {
   const area = (panel.w * panel.h) / (frame.w * frame.h);
   const minTile = Math.min(...tiles.flatMap((t) => [t.w, t.h]));
   const labels = tiles.map((t) => t.label).join("・");
-  const okOpen = below && inside && area < 0.6 && minTile >= 48 && head.imgs >= 2 && labels === "持ち物・料理図鑑・建設クエスト";
+  const okOpen = below && inside && area < 0.6 && minTile >= 48 && head.imgs >= 2 && labels === "持ち物・料理図鑑・建物図鑑";
   row(
     "メニューを開いた画: パネルが時計の下・枠の中・面積60%未満・タイル48px以上・見出しにコインとジュエル",
     f.name,
