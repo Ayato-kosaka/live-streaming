@@ -13,6 +13,7 @@ import Icon from "@/components/ui/IconCore";
 import IslandMe from "@/components/live/IslandMe";
 import MeHero from "./MeHero";
 import Wardrobe, { canPick, outfitPic, useMyShelf, wornOutfit } from "./Wardrobe";
+import { heldOf } from "@/lib/held";
 import MyStuff, { type Bag } from "./MyStuff";
 import ReadAgain, { WaitingPanel } from "./ReadAgain";
 import { TOOL_LINE } from "./tools";
@@ -148,6 +149,8 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
         face={face}
         channelId={me?.channelId}
         wear={wornSrc && shelf.s.st === "ok" ? { id: shelf.s.who, src: wornSrc } : undefined}
+        /* 棚が読めていれば、持つ料理もそこから（島の便りより新しい）。前の口は欄を返さない */
+        held={shelf.s.st === "ok" && shelf.s.w.wearing.dish !== undefined ? heldOf(shelf.s.w.wearing.dish) : undefined}
       />
 
       {/* 島の管理（`/me/desk`）。**あやとだけ。じぶんのものより上。**

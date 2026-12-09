@@ -1,0 +1,219 @@
+/**
+ * ペット屋・着せ替えの2枠（ペット1＋品1）・おつかいのめずらしい品の口を、偽の Firestore で叩いて確かめる
+ * （決定の記録 0061。`docs/island-game.md` の G-ペット）。
+ *
+ * 1. コインが足りなければ `coins`。何も変わらない
+ * 2. 買える。値段は口が `PETS` から引く。2度目は `owned`（二重に買えない）。同じ操作の番号の2度目は、もう1度引かない
+ * 3. 着せ替えのペットは、買ったものだけ。買ったペットは連れられる
+ * 4. 着せ替えの品は、作った料理か、持っているめずらしい品だけ
+ * 5. めずらしい品は、おつかいの引きが当たった回に1つ（持っていない品から）。素材とコインの数は変わらない
+ * 6. ペットとめずらしい品は市場に出せない（売る口が無い）
+ *
+ * ## 対照
+ *
+ * 守りを1本ずつ外した写しで回し直して、狙った確かめだけが赤くなるかを見る。
+ */
+
+import {CHANNELS, UID, blind, build, caller, load, makeDb, runAll} from "./game_harness.mjs";
+
+build();
+
+const T0 = Date.UTC(2026, 11, 9, 3, 0, 0);
+const MIN = 60_000;
+const CHAR_A = "islandCharacter/selftestpetaaaaaaaaaaaaa";
+
+process.env.GAME_OPEN = "1";
+delete process.env.GAME_ADS_MOCK;
+delete process.env.GAME_TESTERS;
+
+const R = load("game/rules.gen", {holder: {}});
+if (!R.PETS?.length || !R.RARE_ITEMS?.length) blind("rules.gen のペット・めずらしい品が読めない");
+const CHEAP = R.PETS[0];
+
+/**
+ * 読み込み直して、まっさらの島を1つ作る。
+ * @param {object} patches 細工
+ * @return {object} 叩く道具一式
+ */
+function envOf(patches) {
+  const holder = {};
+  const fdb = makeDb();
+  holder.db = fdb.db;
+  const http = load("game/http", {holder, patches});
+  const clock = {t: T0};
+  const {call, deps} = caller(http, clock);
+  deps.syncHeld = async () => {};
+  let n = 0;
+  const op = () => `op-${String(++n).padStart(6, "0")}`;
+  const act = (tok, body, o = op()) => call("POST", "/game/act", tok, {op: o, ...body});
+  const me = (tok) => call("GET", "/game/me", tok);
+  const pid = (uid) => `gamePlayers/${R.GAME_ISLAND}_${uid}`;
+  const poke = (p, f) => {
+    const d = fdb.docs.get(p) ?? {v: {}, ver: 0};
+    f(d.v);
+    fdb.docs.set(p, {v: d.v, ver: d.ver + 1000});
+  };
+  poke(CHAR_A, (v) => Object.assign(v, {channelId: CHANNELS["Bearer a"]}));
+  return {clock, call, act, me, pid, poke, fdb};
+}
+
+const why = (r) => `${r.status} ${JSON.stringify(r.body).slice(0, 220)}`;
+const rich = async (E, coins) => {
+  await E.me("Bearer a");
+  E.poke(E.pid(UID.a), (v) => {
+    v.coins = coins;
+  });
+};
+
+const checks = [
+  {
+    name: "1 コインが足りなければ coins。何も変わらない",
+    run: async (E) => {
+      await rich(E, CHEAP.price - 1);
+      const r = await E.act("Bearer a", {type: "pet.buy", pet: CHEAP.id});
+      if (r.body.ok || r.body.why !== "coins") return `買えた ${why(r)}`;
+      if (r.body.me.coins !== CHEAP.price - 1 || r.body.me.pets.length) return `変わった ${why(r)}`;
+      return true;
+    },
+  },
+  {
+    name: "2 買える（値段は口が引く）。2度目は owned。同じ番号の2度目は引かない",
+    run: async (E) => {
+      await rich(E, CHEAP.price * 3);
+      const r = await E.act("Bearer a", {type: "pet.buy", pet: CHEAP.id}, "op-same");
+      if (!r.body.ok || r.body.got?.pet !== CHEAP.id) return `買えない ${why(r)}`;
+      if (r.body.me.coins !== CHEAP.price * 2 || r.body.me.pets.join() !== CHEAP.id) return `数が違う ${why(r)}`;
+      const dup = await E.act("Bearer a", {type: "pet.buy", pet: CHEAP.id}, "op-same");
+      if (!dup.body.ok || dup.body.me.coins !== CHEAP.price * 2) return `同じ番号で2度引いた ${why(dup)}`;
+      const again = await E.act("Bearer a", {type: "pet.buy", pet: CHEAP.id});
+      if (again.body.ok || again.body.why !== "owned") return `2度買えた ${why(again)}`;
+      if (again.body.me.coins !== CHEAP.price * 2 || again.body.me.pets.length !== 1) return `2度目で変わった ${why(again)}`;
+      return true;
+    },
+  },
+  {
+    name: "3 着せ替えのペットは、買ったものだけ",
+    run: async (E) => {
+      await rich(E, CHEAP.price);
+      const wear = {dish: null, x: 0.7, y: 0.6, s: 0.3, pet: CHEAP.id};
+      const no = await E.act("Bearer a", {type: "wear", wear});
+      if (no.body.ok) return `買っていないペットを連れた ${why(no)}`;
+      await E.act("Bearer a", {type: "pet.buy", pet: CHEAP.id});
+      const ok = await E.act("Bearer a", {type: "wear", wear});
+      if (!ok.body.ok || ok.body.me.wear.pet !== CHEAP.id) return `買ったのに連れられない ${why(ok)}`;
+      return true;
+    },
+  },
+  {
+    name: "4 着せ替えの品は、持っているめずらしい品なら持てる（持っていなければ断る）",
+    run: async (E) => {
+      await rich(E, 0);
+      const rare = R.RARE_ITEMS[0].id;
+      const wear = {dish: rare, x: 0.7, y: 0.6, s: 0.3, pet: null};
+      const no = await E.act("Bearer a", {type: "wear", wear});
+      if (no.body.ok) return `持っていない品を持てた ${why(no)}`;
+      E.poke(E.pid(UID.a), (v) => {
+        v.rares = {[rare]: 1};
+      });
+      const ok = await E.act("Bearer a", {type: "wear", wear});
+      if (!ok.body.ok || ok.body.me.wear.dish !== rare) return `持っている品を持てない ${why(ok)}`;
+      return true;
+    },
+  },
+  {
+    name: "5 めずらしい品は、引きが当たった回に1つ。素材とコインの数は変わらない",
+    run: async (E) => {
+      await E.me("Bearer a");
+      /* 大冒険の1回目で当たる種と、当たらない種を探す */
+      let hit = -1;
+      let miss = -1;
+      for (let s = 1; s < 200000 && (hit < 0 || miss < 0); s++) {
+        const r = R.rareRoll(s, 0, "l");
+        if (r !== null && hit < 0) hit = s;
+        if (r === null && miss < 0) miss = s;
+      }
+      if (hit < 0) return "当たる種が無い";
+      const out = [];
+      for (const seed of [hit, miss]) {
+        E.poke(E.pid(UID.a), (v) => {
+          v.deck = {seed, drawn: 0, count: 0};
+          v.errand = null;
+          v.rares = {};
+        });
+        await E.act("Bearer a", {type: "errand.start", tier: "l"});
+        E.clock.t += 481 * MIN;
+        const r = await E.act("Bearer a", {type: "errand.collect"});
+        if (!r.body.ok) return `受け取れない ${why(r)}`;
+        const haul = R.errandHaul(seed, 0, 0, "l");
+        if (r.body.got.cards.length !== haul.cards.length || r.body.got.coins !== haul.coins) return `持ち帰りが変わった ${why(r)}`;
+        out.push([r.body.got.rare ?? null, Object.keys(r.body.me.rares).length]);
+      }
+      if (!out[0][0] || out[0][1] !== 1) return `当たりの回に品が無い ${JSON.stringify(out)}`;
+      if (out[1][0] !== null || out[1][1] !== 0) return `外れの回に品が出た ${JSON.stringify(out)}`;
+      return true;
+    },
+  },
+  {
+    name: "6 ペットとめずらしい品は市場に出せない",
+    run: async (E) => {
+      await rich(E, CHEAP.price);
+      await E.act("Bearer a", {type: "pet.buy", pet: CHEAP.id});
+      E.poke(E.pid(UID.a), (v) => {
+        v.rares = {gear: 1};
+      });
+      for (const key of [`p:${CHEAP.id}`, "r:gear", "gear", CHEAP.id]) {
+        const r = await E.call("POST", "/game/market", "Bearer a", {op: `op-m-${key}`, type: "list", key, lot: R.MARKET.lots[0], step: 0});
+        if (r.body.ok) return `出せた ${key} ${why(r)}`;
+      }
+      return true;
+    },
+  },
+  {
+    name: "7 描いたキャラクターの無い人は、ペットを迎えられない（no-character。コインは減らない）",
+    run: async (E) => {
+      await E.me("Bearer b");
+      E.poke(E.pid(UID.b), (v) => {
+        v.coins = CHEAP.price * 4;
+      });
+      const r = await E.act("Bearer b", {type: "pet.buy", pet: CHEAP.id});
+      if (r.body.ok || r.body.why !== "no-character") return `迎えられた ${why(r)}`;
+      if (r.body.me.coins !== CHEAP.price * 4 || r.body.me.pets.length) return `変わった ${why(r)}`;
+      return true;
+    },
+  },
+];
+
+const breaks = {
+  petChar: {
+    why: "迎えるときにキャラクターを見ない",
+    patches: {"game/reducer": [["if (!env.character)", "if (false)"]]},
+    red: [checks[6].name],
+  },
+  owned: {
+    why: "2度目を断らない",
+    patches: {"game/reducer": [["if (next.pets.includes(p.id))", "if (false)"]]},
+    red: [checks[1].name],
+  },
+  coins: {
+    why: "コインを見ない",
+    patches: {"game/reducer": [["if (next.coins < p.price)", "if (false)"]]},
+    red: [checks[0].name],
+  },
+  petWear: {
+    why: "連れるペットが買ったものかを見ない",
+    patches: {"game/reducer": [['if (pet !== null && !next.pets.includes(pet))', "if (false)"]]},
+    red: [checks[2].name],
+  },
+  rareWear: {
+    why: "持つ品に、持っていないめずらしい品を通す",
+    patches: {"game/reducer": [["!(((_k = next.rares[d]) !== null && _k !== void 0 ? _k : 0) >= 1)", "false"]]},
+    red: [checks[3].name],
+  },
+  rareDrop: {
+    why: "当たっても品を渡さない",
+    patches: {"game/reducer": [["if (rare)\n                next.rares[rare.id]", "if (false)\n                next.rares[rare.id]"]]},
+    red: [checks[4].name],
+  },
+};
+
+await runAll({title: "ペット屋・着せ替えの2枠・めずらしい品（決定の記録 0061）", checks, breaks, envOf, mustPass: checks.length});

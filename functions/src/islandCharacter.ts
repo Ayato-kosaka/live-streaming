@@ -596,6 +596,39 @@ export function picture(raw: unknown): Picture | null {
 }
 
 /**
+ * 持たせている料理（着せ替えの枠 `dish`。決定の記録 0057）。
+ * `x`・`y` は料理の中心、`s` は料理を収める正方形の一辺。どれも絵の枠に対する割合
+ * （`docs/island-character.md` C-13）。重ね方は画面の `site/lib/held.ts` が持つ。
+ */
+export type Held = {dish: string; x: number; y: number; s: number};
+
+/** 料理の slug（`site/content/recipes.ts`）の形。 */
+export const DISH_SLUG = /^[a-z0-9][a-z0-9-]{0,63}$/;
+
+/**
+ * 書類の `wearing.dish` を、返す形にそろえる。**形の崩れたものは持っていないことにする。**
+ *
+ * 書くのは着替えの口だけで、書く前に幅を確かめている（`wardrobe.ts` の `syncHeldDish`）。
+ * ここは読む側の守りで、0〜1 の外へは出さない。
+ * @param {unknown} raw `wearing.dish` に入っている値
+ * @return {Held | null} 料理と位置。持っていなければ null
+ */
+export function heldOf(raw: unknown): Held | null {
+  const v = (typeof raw === "object" && raw ? raw : null) as Json | null;
+  if (!v) return null;
+  const slug = typeof v.slug === "string" ? v.slug : "";
+  if (!DISH_SLUG.test(slug)) return null;
+  const num = (k: string): number | null =>
+    typeof v[k] === "number" && Number.isFinite(v[k]) ? (v[k] as number) : null;
+  const x = num("x");
+  const y = num("y");
+  const s = num("s");
+  if (x === null || y === null || s === null || s <= 0) return null;
+  const in01 = (n: number) => Math.min(1, Math.max(0, n));
+  return {dish: slug, x: in01(x), y: in01(y), s: in01(s)};
+}
+
+/**
  * 図鑑に出す1人。**名前は入らない。**
  * @param {string} id 書類ID
  * @param {Json} v 入っている値
@@ -655,6 +688,13 @@ export function shapeFull(id: string, v: Json): Json {
        前はここが返っていなかったので、OBS 側に動画を出す道はあるのに
        **どの人にも一度も届いていなかった**（2026-09-15 に気づいた）。 */
     videoUrl: typeof v.videoUrl === "string" && v.videoUrl ? v.videoUrl : null,
+    /* 持たせている料理（決定の記録 0057）。**絵には焼いていない。** OBS は
+       この値で、絵の上に料理を1枚重ねる（`app/alertbox/components/CharFit.tsx`）。
+       持っていない人は null で、アラートは今と1画素も変わらない。 */
+    held: heldOf(
+      (typeof v.wearing === "object" && v.wearing ?
+        v.wearing as Json : {}).dish,
+    ),
   };
 }
 

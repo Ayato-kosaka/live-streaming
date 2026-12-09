@@ -16,8 +16,10 @@ import { rememberVisit, VISITED } from "@/components/today/visit";
 import { BUILT_AT, jstNow, readNight } from "@/lib/nightly";
 import { AYATO_ASPECT } from "@/lib/ayatoArt";
 import AyatoSprite, { ayatoFlip, ayatoTurn, newAyatoTurn, setAyatoDir, setAyatoWalking } from "@/components/isle/AyatoSprite";
-import { useResidentShow } from "@/lib/liveStats";
+import { useHeld, useResidentShow } from "@/lib/liveStats";
+import { HeldSvg } from "@/components/ui/HeldDish";
 import Icon from "@/components/ui/IconCore";
+import { walkKey } from "@/components/isle/walkKeys";
 import HereFolks from "./HereFolks";
 import { here } from "@/lib/here";
 import { stayHere } from "@/lib/leadPlan";
@@ -431,6 +433,8 @@ export default function IslandStage({ residents = [] }: { residents?: Resident[]
   hoverRef.current = hover;
 
   const show = useResidentShow();
+  /* 持たせている料理（決定の記録 0057）。持っていない人には何も足さない */
+  const held = useHeld();
   const villagers = useMemo(() => createVillagers(residents), [residents]);
   for (const v of villagers) {
     const s = v.icon ? show.get(v.icon) : undefined;
@@ -1431,10 +1435,11 @@ export default function IslandStage({ residents = [] }: { residents?: Resident[]
     };
   }, [camWant, villagers]);
 
+  /* キーボード。**ページを読む人のキーは取らない**（`components/isle/walkKeys.ts`） */
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "w", "a", "s", "d"].includes(k)) {
+      const k = walkKey(e, hostRef.current);
+      if (k) {
         keys.current[k] = true;
         dismissHint();
         e.preventDefault();
@@ -1513,6 +1518,8 @@ export default function IslandStage({ residents = [] }: { residents?: Resident[]
       return;
     }
     if ((e.target as HTMLElement).closest("[data-ui]")) return;
+    /* 島を押したら、矢印キーは島が受ける（押すまではページが動く） */
+    hostRef.current?.focus({ preventScroll: true });
     // 島を触ったら、行き先の一覧は引っ込める。島を見に来た指の邪魔をしない
     setBarOpen(false);
     const host = hostRef.current!;
@@ -1588,6 +1595,7 @@ export default function IslandStage({ residents = [] }: { residents?: Resident[]
       data-cam={follow ? "close" : "wide"}
       data-mode={mode}
       ref={hostRef}
+      tabIndex={-1}
       onClick={onStageClick}
     >
       <svg
@@ -1640,6 +1648,8 @@ export default function IslandStage({ residents = [] }: { residents?: Resident[]
                           細い人の足元に、身体の倍の影が伸びる */}
                       <ellipse cx={0} cy={0} rx={b.fw * 0.25} ry={b.fw * 0.1} fill="#134a2c" opacity={0.18} />
                       <image href={residentIconUrl(v.icon!)} x={b.x} y={b.y} width={b.w} height={b.h} />
+                      {/* 持たせた料理は、同じ枠の上に重ねる（`lib/held.ts`） */}
+                      <HeldSvg held={held.get(v.icon!)} x={b.x} y={b.y} w={b.w} h={b.h} />
                     </>
                   );
                 })()}

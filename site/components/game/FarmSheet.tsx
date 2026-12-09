@@ -1,0 +1,167 @@
+"use client";
+
+/**
+ * **畑。** 区画を1枚に並べ、使える区画ごとに「植える・待つ・収穫する」（決定の記録 0060）。
+ * まだ使えない区画は、みんなであと何回収穫すると使えるかだけを出す（かまどと同じく、使えるようになるのは島で共有）。
+ * 見出しの右に「？」（`words.ts` の `HELP.farm`）。
+ *
+ * **種は無い**: 手持ちの作物を1つ植える。口に送るのは「どの区画に・どの作物を・肥料を使うか」だけ。
+ * 待ち時間・返る数・豊作は口が決める（G-90）。ここは答えの `me` を映すだけ。確率や式は画面に出さない
+ */
+
+import { useState } from "react";
+import { CROPS, FARM, FIELDS, cropMinutes, fertilizerPrice, materialKey, metricCount } from "@/content/game";
+import { cropArt, farmPlotArt } from "./art";
+import { Panel } from "./Help";
+import { Bar, Coin, Go, Pic, useClock, type Play } from "./ui";
+import { HELP, NAMES, leftWord, materialName, minutesWord } from "./words";
+
+/** 肥料の袋の絵（絵の鍵 `farm-fertilizer`。届くまでは仮の絵） */
+const FERT_ART = "/game/farm/fertilizer.webp";
+
+export default function FarmSheet({ p }: { p: Play }) {
+  const t = useClock(p.now);
+  const [pick, setPick] = useState<string | null>(null);
+  const [useFert, setUseFert] = useState(false);
+  const me = p.me;
+  /* 口が畑を返す前の版（画面だけ先に出たとき）でも落ちない */
+  const farm = me.farm ?? {};
+  const fertN = me.fert ?? 0;
+  const price = fertilizerPrice();
+
+  const fertRow = (
+    <li className="g-row gp-fert">
+      <Pic src={FERT_ART} size={40} />
+      <div className="g-row-main">
+        <b className="g-name">肥料</b>
+        <span className="g-sub">
+          持っている {fertN}こ・<Coin n={price} size={14} />
+        </span>
+      </div>
+      <Go
+        disabled={p.busy || me.coins < price || fertN >= FARM.fertilizer.maxHold}
+        onClick={async () => {
+          const res = await p.act({ type: "fert.buy", n: 1 });
+          if (res.ok) p.say("肥料を1つ買ったよ");
+        }}
+      >
+        買う
+      </Go>
+    </li>
+  );
+
+  if (pick) {
+    const field = FIELDS.find((f) => f.id === pick)!;
+    const fert = useFert && fertN > 0;
+    return (
+      <Panel title={`${field.name}に植える`} help={HELP.farm} helpName={NAMES.farm} onClose={() => setPick(null)}>
+        {fertN > 0 && (
+          <label className="g-check gp-fert-use">
+            <input type="checkbox" checked={fert} onChange={(e) => setUseFert(e.target.checked)} />
+            肥料を使う（ときどき豊作になります）
+          </label>
+        )}
+        <ul className="g-list">
+          {CROPS.map((c) => {
+            const have = me.bag[materialKey(c.id)] ?? 0;
+            return (
+              <li key={c.id} className={have > 0 ? "g-row" : "g-row is-closed"}>
+                <Pic src={cropArt(c.id)} size={44} dim={have <= 0} />
+                <div className="g-row-main">
+                  <b className="g-name">{materialName(c.id)}</b>
+                  <span className="g-sub">
+                    {minutesWord(cropMinutes(c.id))}・持っている {have}こ
+                  </span>
+                </div>
+                <Go
+                  disabled={have <= 0 || p.busy}
+                  onClick={async () => {
+                    const res = await p.act({ type: "farm.plant", field: pick, crop: c.id, fert });
+                    if (res.ok) {
+                      p.say(`${materialName(c.id)}を植えたよ`);
+                      setPick(null);
+                    }
+                  }}
+                >
+                  植える
+                </Go>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="g-note">植えたものが、しばらくすると増えて返ってきます。作物は、小鳥のおつかいや市場でも手に入ります。</p>
+      </Panel>
+    );
+  }
+
+  return (
+    <Panel title={NAMES.farm} help={HELP.farm} onClose={p.close}>
+      <ul className="g-list">
+        {fertRow}
+        {FIELDS.map((f) => {
+          const open = f.id in farm;
+          const job = farm[f.id] ?? null;
+          if (!open) {
+            const have = f.goal ? metricCount(f.goal.metric, p.island?.harvests ?? {}) : 0;
+            const need = f.goal?.count ?? 0;
+            return (
+              <li key={f.id} className="g-row is-closed">
+                <Pic src={farmPlotArt("empty")} size={40} dim />
+                <div className="g-row-main">
+                  <b className="g-name">{f.name}</b>
+                  <span className="g-sub">みんなで あと {Math.max(0, need - have).toLocaleString("ja-JP")}回 収穫すると使えます</span>
+                  <Bar have={have} need={need} />
+                </div>
+              </li>
+            );
+          }
+          if (!job) {
+            return (
+              <li key={f.id} className="g-row">
+                <Pic src={farmPlotArt("empty")} size={40} />
+                <div className="g-row-main">
+                  <b className="g-name">{f.name}</b>
+                  <span className="g-sub">空いています</span>
+                </div>
+                <Go disabled={p.busy} onClick={() => setPick(f.id)}>
+                  植える
+                </Go>
+              </li>
+            );
+          }
+          const left = job.endsAt - t;
+          return (
+            <li key={f.id} className={left <= 0 ? "g-row is-done" : "g-row is-busy"}>
+              <span className="gp-field-pic">
+                <Pic src={farmPlotArt(left <= 0 ? "ripe" : "sprout")} size={40} />
+                <Pic src={cropArt(job.crop)} size={24} />
+              </span>
+              <div className="g-row-main">
+                <b className="g-name">{materialName(job.crop)}</b>
+                <span className="g-sub">
+                  {f.name}・{leftWord(left)}
+                  {job.fert ? "・肥料つき" : ""}
+                </span>
+              </div>
+              {left <= 0 && (
+                <Go
+                  tone="gold"
+                  disabled={p.busy}
+                  onClick={async () => {
+                    const res = await p.act({ type: "farm.harvest", field: f.id });
+                    if (res.ok) {
+                      const n = res.got?.cards?.length ?? 0;
+                      p.say(res.got?.bumper ? `豊作！ ${materialName(job.crop)}が${n}こ とれたよ` : `${materialName(job.crop)}が${n}こ とれたよ`);
+                    }
+                  }}
+                >
+                  収穫する
+                </Go>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </Panel>
+  );
+}
