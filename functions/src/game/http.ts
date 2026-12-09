@@ -67,6 +67,12 @@ export type GameDeps = {
    * 借りる形にする理由は `syncHeld` と同じ
    */
   hasCharacter?: (channelId: string | undefined) => Promise<boolean>;
+  /**
+   * `hasCharacter` と同じ答えを返し、持っていれば近景で歩いて見える絵の
+   * 通行証を置く（`wardrobe.ts` の `walkPass`。G-98）。
+   * `GET /game/me` だけが呼ぶ。借りていなければ `hasCharacter`
+   */
+  walkPass?: (uid: string, channelId: string | undefined) => Promise<boolean>;
 };
 
 export type GameReq = {
@@ -241,8 +247,9 @@ export async function handleGame(
     const me = await loadMe(who.uid, now, ads);
     /* 持たせる板を出すかは、口が `wear` を断るのと同じ引き当てで決める（G-28）。
        画面の側で別に決めると、出した板で押して断られる人が出る */
-    const character = deps.hasCharacter ?
-      await deps.hasCharacter(who.channelId) : false;
+    const character = deps.walkPass ?
+      await deps.walkPass(who.uid, who.channelId) :
+      deps.hasCharacter ? await deps.hasCharacter(who.channelId) : false;
     res.json(me ? {...me, character} : me);
     return true;
   }

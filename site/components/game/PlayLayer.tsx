@@ -48,7 +48,7 @@ import { mockFlagOf } from "./local";
 import { UI_ART } from "./art";
 import { figureOf, lookKey, type Look } from "./look";
 import { makeGeo } from "./layout";
-import { FOLK_MAX, createScene, type Mode, type Scene, type SceneView } from "./scene";
+import { FOLK_MAX, createScene, type Mode, type Scene, type SceneView, type WalkerIn } from "./scene";
 import { mockWalk, restWalk, startWalk, type WalkLink } from "./walkers";
 import type { FarOut } from "./farLayout";
 import { WARDROBE_AT, markSeen, readSeen, stepOf } from "./tutorial";
@@ -143,6 +143,8 @@ export type PlayProps = {
  */
 export type GameSceneHook = {
   where: () => ReturnType<Scene["where"]> | null;
+  /** 描き手へ渡した、ほかの人（近い順。`walkers.ts`） */
+  walkers?: () => { icon: string; x: number; y: number; walking: boolean }[];
   walkTo: (id: string, arrive?: boolean) => void;
   tapAt: (x: number, y: number) => void;
   /** その場へ移り、倍率 s（px/単位）で見る */
@@ -560,6 +562,7 @@ export default function PlayLayer(props: PlayProps) {
     const w = window as unknown as { __gameScene?: GameSceneHook };
     w.__gameScene = {
       where: () => scene.current?.where() ?? null,
+      walkers: () => walkShown.current.map((w) => ({ icon: w.icon, x: w.x, y: w.y, walking: w.walking })),
       walkTo: (id, arrive) => scene.current?.walkTo(id, arrive),
       tapAt: (x, y) => scene.current?.tapAt(x, y),
       zoomBy: (d) => scene.current?.zoomBy?.(d),
@@ -648,6 +651,7 @@ export default function PlayLayer(props: PlayProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 鍵は人が替わったときだけ作り直す
   }, [poster, !!me, mockFlag, uid, charId]);
   const markRef = useRef<{ icon: string; wear: SceneView["wear"] } | null>(null);
+  const walkShown = useRef<WalkerIn[]>([]);
   markRef.current = canWear && look?.kind === "char" ? { icon: look.id, wear: view.wear } : null;
   useEffect(() => {
     if (!walkLink || !ready) return;
@@ -655,7 +659,10 @@ export default function PlayLayer(props: PlayProps) {
       link: walkLink,
       pose: () => scene.current?.pose() ?? null,
       mark: () => markRef.current,
-      show: (list) => scene.current?.setWalkers(list),
+      show: (list) => {
+        walkShown.current = list;
+        scene.current?.setWalkers(list);
+      },
       now: mockFlag !== null ? () => Date.now() : now,
       host: els.host,
     });

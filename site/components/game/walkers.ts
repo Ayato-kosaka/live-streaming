@@ -44,6 +44,8 @@ export const WALK = {
   staleMs: 75_000,
   /** 誰か居るときに読む間 */
   pollMs: 2000,
+  /** 近景に10人より多く居るときに読む間（読む数は「人数 × 人数」で増えるので、混んだら間をあける） */
+  pollBusyMs: 3000,
   /** 誰も居ないときに読む間 */
   pollIdleMs: 15_000,
   /** これより動いたら書く（ワールド単位） */
@@ -53,7 +55,7 @@ export const WALK = {
   /** 1回に読む印の上限 */
   readMax: 60,
   /** 読む下限を、前に読んだいちばん新しい印からこれだけ戻す（書いた時刻と見えるまでのずれ） */
-  margin: 2000,
+  margin: 1000,
 } as const;
 
 /** 書く印（1人1枚） */
@@ -355,7 +357,7 @@ export function startWalk(o: WalkOpts): () => void {
       cursor = null;
       return;
     }
-    const gap = rows.size ? WALK.pollMs : WALK.pollIdleMs;
+    const gap = rows.size > 10 ? WALK.pollBusyMs : rows.size ? WALK.pollMs : WALK.pollIdleMs;
     if (reading || t - readAt < gap) return;
     reading = true;
     readAt = t;

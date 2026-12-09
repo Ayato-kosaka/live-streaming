@@ -57,7 +57,12 @@ import {SHUT_THEMES} from "./shutThemes";
    引き方が2つ（スパチャ＝チャンネル名 / Doneru＝他の呼び名）あって、
    どちらも単一フィールドで引く（`islandCharacter.ts` 冒頭）。 */
 import {handleCharacters} from "./islandCharacter";
-import {handleWardrobe, hasCharacter, syncHeldDish} from "./wardrobe";
+import {
+  handleWardrobe,
+  hasCharacter,
+  syncHeldDish,
+  walkPass,
+} from "./wardrobe";
 /* 公開バケットの片づけ(#289)。**1回きりの道具。用が済んだら1本ごと外す。**
    投げ銭してくれた113人の名前と金額が、ログイン無しで誰でも読める置き場に
    残っている。Actions のサービスアカウントは `list` と `get` しか持って
@@ -2754,6 +2759,7 @@ export const islandApi = onRequest(
               takeQuota,
               syncHeld: syncHeldDish,
               hasCharacter,
+              walkPass,
             },
           )
         ) {
