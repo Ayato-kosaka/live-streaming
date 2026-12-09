@@ -122,11 +122,15 @@ def write_drawn(spec: dict, d: dict):
     p.write_text(json.dumps(dict(sorted(d.items())), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
-def prompt_of(cat: dict, subject: str, style_ref: bool, fix: str = "") -> str:
-    """目録 1-3 の組み方そのまま。`fix` は描き直しで足す1段（目録の文は変えない）"""
+def prompt_of(cat: dict, subject: str, style_ref: bool, fix: str = "", photos: tuple[int, int] = (0, 0)) -> str:
+    """目録 1-3 の組み方そのまま。`fix` は描き直しで足す1段（目録の文は変えない）。
+    `photos` = (島の絵の参照の数, 配信の写真の数)。写真を添えるときは目録の `photoReference` を REFERENCE の後に足す
+    （REFERENCE は島の絵だけに掛かり、写真は形・色・器の数と並びだけを取る。2026-12-09 オーナーの指摘「配信のあれ」）"""
     parts = [cat["style"].strip(), cat["negative"].strip()]
     if style_ref:
         parts.append(cat["reference"].strip())
+    if photos[1]:
+        parts.append(cat["photoReference"].strip().format(n_style=photos[0], n_photo=photos[1]))
     if fix.strip():
         parts.append("CORRECTION FOR THIS IMAGE: " + fix.strip())
     parts.append(subject.strip())
@@ -256,6 +260,23 @@ def ref_file(spec: dict, cat: dict, root: Path, work: Path | None, r: dict, it: 
         if work is not None and not out.is_file():
             la.white(pub, out)          # 透過のまま png に直すと抜けたところが黒になる（chatgpt-image 7）
         return str(out), f"{D}/in/{name}.png", None
+    if "file" in r:
+        # 配信の写真（オーナーが撮ったカードの写真・配信の静止画）。道は `--refs`（頼み書きの `refs_dir`）からの相対で書く。
+        # 作業箱の絶対パスを頼み書きに書くと、ほかの作業箱から回せない。長い辺 1024 に縮め、撮影情報を落として webp で送る
+        base = Path(spec.get("_refs_dir") or spec.get("refs_dir") or "")
+        src = Path(r["file"])
+        src = src if src.is_absolute() else base / src
+        if not src.is_file():
+            return None, None, f"写真が無い（{src}。--refs で写真の置き場を渡す）"
+        name = f"photo-{hashlib.sha256(src.read_bytes()).hexdigest()[:12]}"
+        out = (work or Path("/nonexistent")) / "ref" / f"{name}.webp"
+        if work is not None and not out.is_file():
+            from PIL import Image
+            out.parent.mkdir(parents=True, exist_ok=True)
+            im = Image.open(src).convert("RGB")
+            im.thumbnail((1024, 1024), Image.LANCZOS)
+            im.save(out, "WEBP", quality=90, method=4)
+        return str(out), f"{D}/in/{name}.png", None
     return None, None, f"知らない参照の形: {r}"
 
 
@@ -277,8 +298,10 @@ def slots(spec: dict, cat: dict, root: Path, work: Path | None) -> list[dict]:
                 later = later or why
                 continue
             files.append((loc, rem))
-        style_ref = any(not r.get("plan") for r in refs)
-        prompt = prompt_of(cat, a["subject"], style_ref, it.get("fix", ""))
+        n_photo = sum(1 for r in refs if "file" in r)
+        n_style = sum(1 for r in refs if not r.get("plan") and "file" not in r)
+        style_ref = n_style > 0
+        prompt = prompt_of(cat, a["subject"], style_ref, it.get("fix", ""), (n_style, n_photo))
         what = a["ja"].split("。")[0]
         s = {"key": key, "v": v, "id": key + (str(v) if v > 1 else ""), "step": a.get("drawStep"),
              "thread": th.get(key), "prompt": prompt, "files": files, "label": what, "asset": a,
@@ -710,7 +733,14 @@ def bake(spec, cat, root, work, only=None, concept_out: Path | None = None) -> i
         else:
             arr[..., 3][arr[..., 3] <= NOISE_A] = 0   # 透過で来た絵の地のざらつき（見えない）を消す
         arr, dropped = tidy_rgba(arr)
-        arr, shade = recolor_shadow(arr)
+        if a.get("bakeAs") == "dish":
+            # 料理は手に持たせ・板に並べるので床の影を付けない（391a284 の決め）。来た影は消して切り抜き直す
+            m = shadow_mask(arr)
+            arr[..., 3][m] = 0
+            arr, _ = tidy_rgba(arr)
+            shade = {"px": int(m.sum()), "dropped": True}
+        else:
+            arr, shade = recolor_shadow(arr)
         tidy_dir = work / "tidy"
         tidy_dir.mkdir(parents=True, exist_ok=True)
         Image.fromarray(arr, "RGBA").save(tidy_dir / f"{s['key']}.png", optimize=True)
@@ -718,6 +748,9 @@ def bake(spec, cat, root, work, only=None, concept_out: Path | None = None) -> i
         obj_h = b[3] - b[1] + 1
         need = need_px(a)
         scale = min(1.0, need / obj_h)
+        if a.get("bakeAs") == "dish":
+            # 料理は横 512px にそろえる（いまの13品・dish-128 の元の決め。板・図鑑で並べたときに大きさが揃う）
+            scale = min(1.0, a.get("bakeWidth", 512) / arr.shape[1])
         timg = Image.fromarray(arr, "RGBA")
         if scale < 1.0:
             timg = timg.convert("RGBa").resize((max(1, round(timg.width * scale)), max(1, round(timg.height * scale))),
@@ -740,7 +773,8 @@ def bake(spec, cat, root, work, only=None, concept_out: Path | None = None) -> i
         drawn[s["key"]] = rec
         print(f"{s['key']}: 物の背 {obj_h}px（要 {need:.0f}px）×{scale:.3f} → {entry['w']}x{entry['h']}・"
               f"{dst.stat().st_size / 1024:.1f}KB・足元 {anchor}{'・白い地を抜いた' if cut else ''}"
-              + (f"・影 {shade['px']}px を #4A5578 に（濃さ ×{shade['scale']}）" if "scale" in shade else "・塗り直す影が無い")
+              + (f"・影 {shade['px']}px を消した（料理）" if shade.get("dropped") else
+                 f"・影 {shade['px']}px を #4A5578 に（濃さ ×{shade['scale']}）" if "scale" in shade else "・塗り直す影が無い")
               + (f"・{note}" if note else ""))
         n += 1
     if art_entries:
@@ -1264,9 +1298,12 @@ def main(argv=None) -> int:
     ap.add_argument("--tries", type=int, default=3)
     ap.add_argument("--trust-old", action="store_true")
     ap.add_argument("--wait", action="store_true")
+    ap.add_argument("--refs", help="配信の写真の置き場（参照 {\"file\": …} の相対の道の起点。既定は頼み書きの refs_dir）")
     a = ap.parse_args(argv)
     root = Path(a.root)
     spec, cat = load(a.island, root, a.assets)
+    if a.refs:
+        spec["_refs_dir"] = a.refs
     work = Path(a.work) if a.work else None
     if a.cmd in ("kick", "take", "fetch", "bake", "check", "lineup", "contact") and work is None:
         die(f"{a.cmd} には --work が要る")
