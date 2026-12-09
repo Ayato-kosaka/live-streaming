@@ -34,3 +34,7 @@ Pillow>=10.0.0
 # ショートの見張りのように「そこを触る PR でだけ走る別のワークフロー」が無いので、ここで入れる。
 # 無いと、中身を1つも見ないまま「No module named 'numpy'」で赤くなる
 numpy>=1.26
+
+# 連結した塊の数え（2026-12-09）。同じ絵の検品（`game_art.py`）と切り抜き（`cutout.py`）が
+# `scipy.ndimage` で地続きの画素を数える。numpy だけ入れても、検品の見張りは「No module named 'scipy'」で赤くなる
+scipy>=1.11
