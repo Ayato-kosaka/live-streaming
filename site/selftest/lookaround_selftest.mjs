@@ -79,7 +79,7 @@ if (miss.length) bad++;
 /* 対照: 止めを1つずつ抜いた写し（字を1か所だけ書き換える）。どれも落ちること */
 const BREAK = [
   ["scene", 'looking = z === "small";', "looking = false;"],
-  ["scene", "    if (looking) return;\n    /* 引きで押しても", "    /* 引きで押しても"],
+  ["scene", "    if (looking) return;\n    /* 近景で島を押しても", "    /* 近景で島を押しても"],
   ["scene", "    if (looking) return;\n    const s = spotOf(id);", "    const s = spotOf(id);"],
   ["scene", "const walkIn = canWalk() && !looking;", "const walkIn = canWalk();"],
   ["scene", "const follow = !paused && !tr && !talkF && !looking;", "const follow = !paused && !tr && !talkF;"],

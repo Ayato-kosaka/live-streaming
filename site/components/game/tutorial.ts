@@ -125,9 +125,9 @@ export function stepOf(me: Me, seen: Seen, now: number, canWear = true): Step | 
   if (canWear && !me.wear.dish && !seen.wore)
     return { id: "wear", say: `${NAMES.wear}で、パンを手に持とう`, at: WARDROBE_AT };
   const errand = henJob(me);
-  const errandTake: Step = { id: "errand-take", say: "鶏が帰ってきたよ。受け取ろう", at: "errand" };
+  const errandTake: Step = { id: "errand-take", say: "野鳥が帰ってきたよ。受け取ろう", at: "errand" };
   if (me.tutorial.errand) {
-    if (!errand) return { id: "errand", say: `おつかい鶏に、${FIRST_ERRAND.name}をたのもう`, at: "errand" };
+    if (!errand) return { id: "errand", say: `野鳥に、${FIRST_ERRAND.name}をたのもう`, at: "errand" };
     if (errand.endsAt > now && canPay(me, errand.endsAt - now))
       return { id: "errand-skip", say: "ジュエルで、すぐ帰ってもらおう", at: "errand" };
     if (errand.endsAt <= now) return errandTake;
@@ -139,7 +139,7 @@ export function stepOf(me: Me, seen: Seen, now: number, canWear = true): Step | 
     if (jobs.some((j) => j.endsAt > now && canPay(me, j.endsAt - now)))
       return { id: "cook-skip", say: "ジュエルで、すぐ焼きあげよう", at: "kitchen" };
     if (errand && errand.endsAt <= now) return errandTake;
-    if (!errand) return { id: "errand", say: `もういちど、鶏に${FIRST_ERRAND.name}をたのもう`, at: "errand" };
+    if (!errand) return { id: "errand", say: `もういちど、野鳥に${FIRST_ERRAND.name}をたのもう`, at: "errand" };
     /* 鶏が長い冒険に出ていて、まだ払いきれない。払いきれるようになるまで、ほかの案内へ進む */
   }
   /* 案内が終わる前に帰ってきた鶏だけ、受け取りを促す（そのあとは島の吹き出しに任せる） */

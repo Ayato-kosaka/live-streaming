@@ -166,7 +166,7 @@ export default function ErrandSheet({ p }: { p: Play }) {
                       if (r.ok) {
                         if (!reducedMotion()) setLeaving(tier.id);
                         setPick(null);
-                        p.say(`鶏が${rideOf(tier.id).name}で${tier.name}に出かけたよ`);
+                        p.say(`野鳥が${rideOf(tier.id).name}で${tier.name}に出かけたよ`);
                       }
                     }}
                   >

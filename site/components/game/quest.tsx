@@ -89,7 +89,7 @@ const KIND: Record<FacilityKind, { name: string; unit: string; busy: string; spo
   stove: { name: "かまど", unit: "基", busy: "いま使っている", spot: "kitchen", all: "かまどは、ぜんぶ使えるようになりました" },
   field: { name: "畑", unit: "区画", busy: "いま育てている", spot: "farm", all: "畑は、ぜんぶ使えるようになりました" },
   /* 行き方は鶏が出かける所（鶏小屋の前の停留所。おつかいの地区。G-136） */
-  hen: { name: NAMES.errand, unit: "羽", busy: "いま出かけている", spot: "errand", all: "おつかい鶏は、ぜんぶそろいました" },
+  hen: { name: NAMES.errand, unit: "羽", busy: "いま出かけている", spot: "errand", all: "野鳥は、ぜんぶそろいました" },
 };
 
 /**

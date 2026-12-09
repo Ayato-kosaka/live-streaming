@@ -43,9 +43,9 @@ export function BagSheet({ p }: { p: Play }) {
   return (
     <Panel title={NAMES.bag} help={HELP.bag} onClose={p.close}>
       <p className="g-purse">
-        <Coin n={me.coins} size={20} />
-        {/* ジュエルは持っているときだけ（決定 6-10。0 を出し続けない） */}
+        {/* 並びはジュエル、コイン（G-152。あやと 2026-12-09）。ジュエルは持っているときだけ（決定 6-10。0 を出し続けない） */}
         {me.jewels.n > 0 && <Jewel n={me.jewels.n} size={20} />}
+        <Coin n={me.coins} size={20} />
       </p>
       {none && <p className="g-note">冒険や畑、かまどで手に入れたものが、ここに入ります</p>}
       {mats.length > 0 && (

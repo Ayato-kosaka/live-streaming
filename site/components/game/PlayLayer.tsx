@@ -249,6 +249,8 @@ export default function PlayLayer(props: PlayProps) {
   const [folkNear, setFolkNear] = useState<{ icon: string } | null>(null);
   /** 住人との会話（開いていなければ null） */
   const [talk, setTalk] = useState<TalkNow | null>(null);
+  /** 行き方の行き先と、「自動で歩く」でその道を歩いている途中か（G-128。描き手が知らせる） */
+  const [route, setRouteNow] = useState<{ id: string; auto: boolean } | null>(null);
 
   /* 見本の口は手元の配りでだけ開く（本番の面で `?gamemock` を付けても本物の口のまま。`local.ts`） */
   const mockFlag = useMemo(() => mockFlagOf(), []);
@@ -409,10 +411,11 @@ export default function PlayLayer(props: PlayProps) {
     charId === undefined ? null : charId && me?.character !== false ? { kind: "char", id: charId } : { kind: "ayato" };
   const lookId = look ? lookKey(look) : null;
   /**
-   * 料理を手に持つ（きせかえ小屋）は、描いたキャラクターを持っている人だけ（決定の記録 0051 決定2）。
-   * 決めるのは `me.character`。姿の絵が引けていることも要る（きせかえの板は、その絵の上で場所を決める）
+   * 料理を手に持つ・ペットを連れる（きせかえ小屋）は、**キャラクターの有無で分けない**（G-28 を改めた。あやと 2026-12-09
+   * 「着せ替えとペットは、キャラクターを持ってなくてもできるようにして欲しい」）。無い人はあやとの決まった姿に持つ。
+   * 姿が決まっていることだけが要る（きせかえの板は、その姿の絵の上で場所を決める）
    */
-  const canWear = me?.character === true && look?.kind === "char";
+  const canWear = look !== null;
   /**
    * 島にきせかえ小屋があるか（決定 1-7。置き場は島の定義の `wardrobe`、描き手は遊び場の鍵 `wardrobe`）。
    * 無い島で「きせかえ小屋で手に持ってみよう」を出すと、行き先が無いまま案内が止まる
@@ -645,6 +648,7 @@ export default function PlayLayer(props: PlayProps) {
         onFarmBed: (field) => {
           farmBed.current = field;
         },
+        onRoute: (r) => setRouteNow(r),
       },
     })
       .then((s) => {
@@ -867,14 +871,12 @@ export default function PlayLayer(props: PlayProps) {
   );
 
   /**
-   * きせかえ小屋（決定 1-7）。料理を手に持てるのは描いたキャラクターを持つ人だけ。
-   * 持っていない人には板を開かず、帯に1行（入っても何もできない板を見せない）
+   * きせかえ小屋（決定 1-7）。キャラクターの無い人も、あやとの決まった姿に持たせられる（G-28 を改めた。
+   * あやと 2026-12-09）。板は姿が決まってから出る（`canWear`）
    */
   const openWardrobe = useCallback(() => {
-    if (canWear) needMe("wear");
-    else if (me) say(WHY["no-character"]);
-    else needMe("wear");
-  }, [canWear, me, needMe, say]);
+    needMe("wear");
+  }, [needMe]);
 
   /* ------------------------------------------------------------ 住人と話す（近景だけ。interaction.md 4章） */
 
@@ -1028,8 +1030,8 @@ export default function PlayLayer(props: PlayProps) {
           return needMe("petshop");
         case "farm": {
           /* 島の畑（決定の記録 0066 段4）。ログインしていなければ「ログインすると遊べます」（G-86） */
+          /* 柵の中で足元にいちばん近い区画（G-150）。柵の外からなら null で、門にいちばん近い空いた区画に植える */
           const pressed = farmBed.current;
-          farmBed.current = null;
           if (!me) return needMe("farm");
           const a = farmAction(me.farm ?? {}, pressed, now());
           if (a.kind === "harvest") return void harvestAll(a.fields);
@@ -1063,7 +1065,7 @@ export default function PlayLayer(props: PlayProps) {
     if (focus === WARDROBE_AT) return { label: `${NAMES.wear}に入る`, run: openWardrobe, tone: "main" };
     if (focus === "seedShed" || focus === "vet" || focus === "coop") {
       const id = focus;
-      const label = id === "coop" ? "おつかいをたのむ" : `${id === "seedShed" ? NAMES.seed : NAMES.vet}に入る`;
+      const label = id === "coop" ? "冒険をたのむ" : `${id === "seedShed" ? NAMES.seed : NAMES.vet}に入る`;
       return { label, run: () => doSpot(id), tone: "main" };
     }
     const s = focus ? geo.spotById(focus) : undefined;
@@ -1083,8 +1085,8 @@ export default function PlayLayer(props: PlayProps) {
       case "kitchen":
         return { label: "かまどで料理する", run, tone: "main" };
       case "errand":
-        /* 札・見出し・案内と同じ「おつかい」で言う（レビュー r2・r5 words） */
-        return { label: "おつかいをたのむ", run, tone: "main" };
+        /* 札・見出し・案内と同じ「冒険」で言う（レビュー r2・r5 words。「おつかい」から改めた。G-153） */
+        return { label: "冒険をたのむ", run, tone: "main" };
       case "petshop":
         return { label: "ペット屋に入る", run, tone: "main" };
       case "farm": {
@@ -1370,8 +1372,9 @@ export default function PlayLayer(props: PlayProps) {
       <div className="gm-toast" role="status" aria-live="polite">
         {purse && (
           <span className="gm-toast-in" key={purse.k}>
-            {purse.coins !== 0 && <PurseDiff kind="coin" n={purse.coins} />}
+            {/* 並びはジュエル、コイン（G-152） */}
             {purse.jewels !== 0 && <PurseDiff kind="jewel" n={purse.jewels} />}
+            {purse.coins !== 0 && <PurseDiff kind="coin" n={purse.coins} />}
           </span>
         )}
       </div>
@@ -1380,6 +1383,18 @@ export default function PlayLayer(props: PlayProps) {
         <button className={`play-act is-${action.tone}${guideSpot === focus ? " is-guide" : ""}`} onClick={action.run}>
           <span>{action.label}</span>
           {action.tone === "go" && <Icon name="right" size={18} />}
+        </button>
+      )}
+
+      {/* 自動で歩く（G-128。オーナー 2026-12-09「行き方を押すと矢印で表示されるが、自動歩きボタン欲しい」）。
+          行き方の足あとが出ているあいだ、決めるボタンの上に出る。歩いている途中・見わたしのあいだ・板・会話・メニューのあいだは出さない */}
+      {route && !route.auto && mode === "near" && !sheet && !talk && !props.menuOpen && zoom === "big" && (
+        <button type="button" className={action ? "play-auto is-up" : "play-auto"} onClick={() => scene.current?.walkRoute()}>
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <ellipse cx="8" cy="15" rx="3.2" ry="4.6" fill="currentColor" transform="rotate(-12 8 15)" />
+            <ellipse cx="16" cy="8" rx="3.2" ry="4.6" fill="currentColor" transform="rotate(12 16 8)" />
+          </svg>
+          <span>自動で歩く</span>
         </button>
       )}
 

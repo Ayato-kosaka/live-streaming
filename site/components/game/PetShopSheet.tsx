@@ -13,7 +13,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { PETS, hobbyLevel, petLevel } from "@/content/game";
 import { Panel } from "./Help";
 import { gameSize } from "./art";
-import { figureOf } from "./look";
 import { PET_IDLE, adoptLocked, cancelAdopt, confirmAdopt, pressAdopt, settleAdopt, type PetAsk } from "./petAsk";
 import { Coin, Go, type Play } from "./ui";
 import { HOBBY_TILE, NAMES, PET_ASK } from "./words";
@@ -25,9 +24,7 @@ export default function PetShopSheet({ p }: { p: Play }) {
   const mine = new Set(p.me.pets ?? []);
   const lv = hobbyLevel("pet", p.me.xp?.pet ?? 0);
   const sick = (p.me.pets ?? []).filter((id) => p.me.petState?.[id]?.sick);
-  /* 連れて歩けるのは、描いたキャラクターを持つ人だけ（G-28・G-29。口も no-character で断る）。
-     迎えても歩けない子にコインを払わせないよう、ボタンを閉じて理由を1行出す */
-  const canWalk = figureOf(p.look).kind === "char";
+  /* キャラクターの有無で分けない（G-28 を改めた。あやと 2026-12-09）。無い人は、あやとの決まった姿と歩く */
   /* 確かめの板。React の state は次の描き直しまで古いので、連打の2度目を止めるために手元の控え（ref）を正にする */
   const askRef = useRef<PetAsk>(PET_IDLE);
   const [ask, setAsk] = useState<PetAsk>(PET_IDLE);
@@ -77,7 +74,6 @@ export default function PetShopSheet({ p }: { p: Play }) {
           <Coin n={p.me.coins} size={18} />
         </span>
       </div>
-      {!canWalk && <p className="g-note">この姿では、いっしょに歩けないよ</p>}
       {sick.length > 0 && (
         <div className="gp-sick-note">
           <p className="g-note">元気をなくした子は、{NAMES.vet}でみてもらえます</p>
@@ -119,7 +115,7 @@ export default function PetShopSheet({ p }: { p: Play }) {
                 </>
               ) : (
                 <>
-                  <Go disabled={p.busy || locked || short > 0 || !canWalk} onClick={() => put(pressAdopt(askRef.current, pet.id))}>
+                  <Go disabled={p.busy || locked || short > 0} onClick={() => put(pressAdopt(askRef.current, pet.id))}>
                     <span className="g-go-stack">
                       <span>迎える</span>
                       <Coin n={pet.price.toLocaleString("ja-JP")} size={13} />
