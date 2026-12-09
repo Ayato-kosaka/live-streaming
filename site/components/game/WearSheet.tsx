@@ -1,7 +1,9 @@
 "use client";
 
 /**
- * **持たせる。** 作った料理を1つ選び、主人公のどこに・どの大きさで持たせるかを決める（G-27）。
+ * **きせかえ小屋**（もとの「持たせる」。decisions2 1-7）。島に建つ小屋で開くパネル。作った料理を1つ選び、
+ * 自分の姿のどこに・どの大きさで手に持つかを決める（G-27）。見出しの右に「？」（`HELP.wear`）。
+ * 「持たせる」とは言わない（使役で、誰が誰に持たせるのか分からない。日本語の手引き N1）。
  *
  * 位置と大きさは**いま歩いている姿の絵の枠に対する割合**（`WEAR_RANGE`。読み方は `lib/held.ts`。
  * x・y は料理の中心、s は枠の短いほうの辺に対する正方形の一辺）。
@@ -13,8 +15,9 @@ import { useRef, useState } from "react";
 import { GAME_RECIPES, WEAR_DEFAULT, WEAR_RANGE, type Wear } from "@/content/game";
 import { containIn, heldRect } from "@/lib/held";
 import { figureOf } from "./look";
-import { Go, Pic, Sheet, type Play } from "./ui";
-import { dishImg, dishName } from "./words";
+import { Panel } from "./Help";
+import { Go, Pic, type Play } from "./ui";
+import { HELP, NAMES, WHY, dishImg, dishName } from "./words";
 
 /** 見本の姿の、絵の枠の背（px） */
 const PREVIEW_H = 200;
@@ -26,7 +29,7 @@ const clamp = (v: number, [lo, hi]: readonly [number, number]) => Math.min(hi, M
 export default function WearSheet({ p }: { p: Play }) {
   const made = GAME_RECIPES.filter((r) => (p.me.cooked[r.slug] ?? 0) > 0).map((r) => r.slug);
   const [w, setW] = useState<Wear>(() => ({ ...WEAR_DEFAULT, ...p.me.wear, dish: p.me.wear.dish ?? made[0] ?? null }));
-  /* 持たせるのは、描いたキャラクターを持っている人だけ（決定の記録 0051 決定2）。開く側がそう絞っている */
+  /* 料理を手に持てるのは、描いたキャラクターを持っている人だけ（決定の記録 0051 決定2）。開く側もそう絞っている */
   const fig = figureOf(p.look);
   const ar = fig.kind === "char" ? fig.ar : 1;
   /* 寝そべった絵（横に広い）でも紙の幅に収まるよう、横は 250px まで */
@@ -41,19 +44,28 @@ export default function WearSheet({ p }: { p: Play }) {
   const moveTo = (cx: number, cy: number) =>
     setW((v) => ({ ...v, x: +clamp(cx / box.w, WEAR_RANGE.x).toFixed(3), y: +clamp(cy / box.h, WEAR_RANGE.y).toFixed(3) }));
 
-  if (fig.kind !== "char") return null;
+  if (fig.kind !== "char") {
+    return (
+      <Panel title={NAMES.wear} help={HELP.wear} onClose={p.close}>
+        <p className="g-note">{WHY["no-character"]}</p>
+      </Panel>
+    );
+  }
 
   if (!made.length) {
     return (
-      <Sheet title="持たせる" onClose={p.close}>
-        <p className="g-note">かまどで料理を作ると、手に持てます</p>
-        <Go onClick={() => p.open("kitchen")}>かまどの広場へ</Go>
-      </Sheet>
+      <Panel title={NAMES.wear} help={HELP.wear} onClose={p.close}>
+        <div className="gp-empty">
+          <p className="g-note">かまどで料理を作ると、手に持てます</p>
+          <Go onClick={() => p.open("kitchen")}>{NAMES.kitchen}へ</Go>
+        </div>
+      </Panel>
     );
   }
 
   return (
-    <Sheet title="持たせる" onClose={p.close}>
+    <Panel title={NAMES.wear} help={HELP.wear} onClose={p.close}>
+      <p className="gp-lead">手に持つ料理と、持つ位置を選べます。</p>
       <div className="g-wear">
         <div
           className="g-wear-stage"
@@ -106,17 +118,17 @@ export default function WearSheet({ p }: { p: Play }) {
             </button>
           ))}
           <button className={w.dish === null ? "g-chip is-on" : "g-chip"} onClick={() => setW((v) => ({ ...v, dish: null }))} aria-pressed={w.dish === null}>
-            持たない
+            なにも持たない
           </button>
         </div>
         {w.dish && (
           <div className="g-sliders">
             <label>
-              <span>よこ</span>
+              <span>左右</span>
               <input type="range" min={WEAR_RANGE.x[0]} max={WEAR_RANGE.x[1]} step={0.01} value={w.x} onChange={(e) => setW((v) => ({ ...v, x: +e.target.value }))} />
             </label>
             <label>
-              <span>たて</span>
+              <span>上下</span>
               <input type="range" min={WEAR_RANGE.y[0]} max={WEAR_RANGE.y[1]} step={0.01} value={w.y} onChange={(e) => setW((v) => ({ ...v, y: +e.target.value }))} />
             </label>
             <label>
@@ -132,15 +144,15 @@ export default function WearSheet({ p }: { p: Play }) {
               const res = await p.act({ type: "wear", wear: w });
               if (res.ok) {
                 p.seen("wore");
-                p.say(w.dish ? `${dishName(w.dish)}を持ったよ` : "手をあけたよ");
+                p.say(w.dish ? `${dishName(w.dish)}を手に持ったよ` : "手をあけたよ");
                 p.close();
               }
             }}
           >
-            これにする
+            この姿にする
           </Go>
         </div>
       </div>
-    </Sheet>
+    </Panel>
   );
 }

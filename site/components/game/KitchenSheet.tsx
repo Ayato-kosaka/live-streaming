@@ -1,19 +1,21 @@
 "use client";
 
 /**
- * **かまどの広場。** 8口を1枚に並べ、開いた口ごとに「作る・待つ・受け取る」。
- * 開いていない口は、島のみんなであと何皿で開くかだけを出す（G-36: 開きは島で共有）。
+ * **かまどの広場。** 8口を1枚に並べ、使える口ごとに「作る・待つ・受け取る」。
+ * まだ使えない口は、みんなであと何皿作ると使えるかだけを出す（G-36: 使えるようになるのは島で共有）。
+ * 見出しの右に「？」（`words.ts` の `HELP.kitchen`）。
  *
  * 何を作るかを選ぶと、口に送るのは「どの口で・どの料理を」だけ。
  * 材料が減る・できあがる時刻は口が決める（G-90）。ここは答えの `me` を映すだけ。
  */
 
 import { useState } from "react";
-import { GAME_RECIPES, STOVES, cookMinutes, dishKey, findRecipe, materialKey, metricCount, type MaterialId } from "@/content/game";
+import { GAME_RECIPES, STOVES, cookMinutes, dishKey, findRecipe, masteryStars, materialKey, metricCount, type MaterialId } from "@/content/game";
 import { materialArt, stoveArt } from "./art";
+import { Panel } from "./Help";
 import Skip from "./Skip";
-import { Bar, Go, Pic, Sheet, useClock, type Play } from "./ui";
-import { dishImg, dishName, leftWord, materialName, minutesWord } from "./words";
+import { Bar, Go, Pic, Stars, useClock, type Play } from "./ui";
+import { HELP, NAMES, dishImg, dishName, leftWord, materialName, minutesWord } from "./words";
 
 /** 料理1品に要るものと、いま持っている数 */
 export function Needs({ p, slug }: { p: Play; slug: string }) {
@@ -61,7 +63,7 @@ export default function KitchenSheet({ p }: { p: Play }) {
     const stove = STOVES.find((s) => s.id === pick)!;
     const mine = GAME_RECIPES.filter((r) => me.recipes.includes(r.slug));
     return (
-      <Sheet title={`${stove.name}で作る`} onClose={() => setPick(null)}>
+      <Panel title={`${stove.name}で作る`} help={HELP.kitchen} helpName={NAMES.kitchen} onClose={() => setPick(null)}>
         <ul className="g-list">
           {mine.map((r) => {
             const ok = canCook(p, r.slug);
@@ -70,7 +72,10 @@ export default function KitchenSheet({ p }: { p: Play }) {
                 <Pic src={dishImg(r.slug)} size={44} />
                 <div className="g-row-main">
                   <b className="g-name">{dishName(r.slug)}</b>
-                  <span className="g-sub">{minutesWord(cookMinutes(r.slug, me.cooked[r.slug] ?? 0))}</span>
+                  <span className="g-sub gp-cook-sub">
+                    {minutesWord(cookMinutes(r.slug, me.cooked[r.slug] ?? 0))}
+                    {(me.cooked[r.slug] ?? 0) > 0 && <Stars n={masteryStars(me.cooked[r.slug] ?? 0)} />}
+                  </span>
                   <Needs p={p} slug={r.slug} />
                 </div>
                 <Go
@@ -91,18 +96,18 @@ export default function KitchenSheet({ p }: { p: Play }) {
         </ul>
         {mine.length < GAME_RECIPES.length && (
           <p className="g-note">
-            レシピ屋で、作れる料理がふえます。
+            レシピ屋でレシピを買うと、作れる料理がふえます。
             <button className="g-link" onClick={() => p.open("recipe")}>
               レシピ屋へ
             </button>
           </p>
         )}
-      </Sheet>
+      </Panel>
     );
   }
 
   return (
-    <Sheet title="かまどの広場" onClose={p.close}>
+    <Panel title={NAMES.kitchen} help={HELP.kitchen} onClose={p.close}>
       <ul className="g-list">
         {STOVES.map((s) => {
           const open = s.id in me.stoves;
@@ -117,7 +122,7 @@ export default function KitchenSheet({ p }: { p: Play }) {
                 <Pic src={vessel} size={40} />
                 <div className="g-row-main">
                   <b className="g-name">{s.name}</b>
-                  <span className="g-sub">島のみんなで あと {Math.max(0, need - have).toLocaleString("ja-JP")}皿</span>
+                  <span className="g-sub">みんなで あと {Math.max(0, need - have).toLocaleString("ja-JP")}皿作ると使えます</span>
                   <Bar have={have} need={need} />
                 </div>
               </li>
@@ -129,7 +134,7 @@ export default function KitchenSheet({ p }: { p: Play }) {
                 <Pic src={vessel} size={40} />
                 <div className="g-row-main">
                   <b className="g-name">{s.name}</b>
-                  <span className="g-sub">あいています</span>
+                  <span className="g-sub">空いています</span>
                 </div>
                 <Go disabled={p.busy} onClick={() => setPick(s.id)}>
                   作る
@@ -155,7 +160,7 @@ export default function KitchenSheet({ p }: { p: Play }) {
                   onClick={async () => {
                     const res = await p.act({ type: "cook.collect", stove: s.id });
                     if (res.ok) {
-                      p.say(`${dishName(job.slug)}ができた`);
+                      p.say(`${dishName(job.slug)}ができたよ`);
                       if (p.step?.id === "cook-take") p.close();
                     }
                   }}
@@ -167,6 +172,6 @@ export default function KitchenSheet({ p }: { p: Play }) {
           );
         })}
       </ul>
-    </Sheet>
+    </Panel>
   );
 }

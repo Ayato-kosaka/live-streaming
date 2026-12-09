@@ -1,48 +1,102 @@
 /**
- * **遊ぶ層の字。** 断られた理由・持ち物の名前・残り時間の言いかたを、1か所で持つ。
+ * **遊ぶ層の字。** 断られた理由・施設の名前・「？」の説明・持ち物の名前・残り時間の言いかたを、1か所で持つ。
  *
  * 書くのは**その人がこれから何をするか**だけ（`docs/island-standards.md` §6）。
  * 時計がどこにあるか、誰が決めるか、のような仕組みの話はしない。絵文字は使わない。
+ *
+ * 声は2つに分ける（日本語の手引き P7）:
+ * - **帯（`WHY` など、島の上の1行）は案内鳥の声。** ひらがな多め、語尾は「〜よ」「〜ね」「〜しよう」
+ * - **「？」の説明（`HELP`）は、です・ます で2〜3文。** 数の仕組み（手数料・倍率・★の回数の表）は書かない
+ *
+ * **1つのものは1つの名前で呼ぶ**（P4）。施設の名前は `NAMES` から引き、パネルの見出し・島の札・
+ * メニューのタイル・案内のことばで同じ字にする。
  */
 
-import { ERRAND_TIERS, MARKET, MATERIALS, type ItemKey, type MaterialId, type Me, type Why } from "@/content/game";
+import { ERRAND_TIERS, MARKET, MATERIALS, RECIPE_STARS_TO_UNLOCK, type ItemKey, type MaterialId, type Me, type Why } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
 import { dishArt, materialArt } from "./art";
 
-/** 断られたときの1行 */
-export const WHY: Record<Why, string> = {
-  signin: "ログインすると、ここから遊べます",
-  closed: "いま島につながりません。少しあとで、もう一度",
-  "bad-request": "うまくいきませんでした。もう一度どうぞ",
-  "no-recipe": "このレシピを、まだ持っていません",
-  "no-material": "材料が足りません",
-  busy: "いま使っているところです",
-  "not-done": "まだできあがっていません",
-  "stove-closed": "このかまどは、まだ使えません",
-  coins: "コインが足りません",
-  locked: "前の料理をもう少し作ると、このレシピが並びます",
-  jewels: "ジュエルが足りません",
-  "no-character": "この姿では、料理を手に持てません",
-  "ad-limit": "きょうの分は、もう見ました",
-  "ad-off": "いまは見られません",
-  limit: "きょうは、ここまで。また明日どうぞ",
-  "listing-limit": `いっぺんに出せるのは ${MARKET.maxListings} つまでです`,
-  "sold-out": "売り切れました",
-  gone: "もう片づいていました",
-};
+/** 施設とパネルの名前（日本語の手引き 4章の用語の表） */
+export const NAMES = {
+  kitchen: "かまどの広場",
+  market: "市場",
+  recipe: "レシピ屋",
+  errand: "小鳥のおつかい",
+  bag: "持ち物",
+  book: "料理図鑑",
+  quest: "建設クエスト",
+  wear: "きせかえ小屋",
+  menu: "メニュー",
+} as const;
 
-/** 受け取っていないものの上限。いっぺんに出せる数より先に当たったら、受け取りを促す */
-export const UNCLAIMED_FULL = "受け取っていないものが、たまっています。先に受け取ってから出しましょう";
+export type HelpId = Exclude<keyof typeof NAMES, "menu">;
 
 /**
- * 出せない理由の1行。口は2つの上限（いっぺんに出せる数・受け取らずに持てる数）を同じ `listing-limit` で
+ * 「？」の吹き出し（日本語の手引き 5章 H1〜H8）。何ができるか・どうすると何が起きるかを、です・ます で2〜3文。
+ * 数の仕様は書かない（decisions2 1-1）
+ */
+export const HELP: Record<HelpId, string> = {
+  kitchen:
+    "材料を入れると、しばらくして料理ができあがります。できた料理は、受け取ると持ち物に入ります。島で遊ぶみんなで料理を作るほど、使えるかまどがふえていきます。",
+  market:
+    "ほかの人が売りに出した材料や料理を、コインで買えるお店です。自分の材料や料理を、売りに出すこともできます。売れたコインは「売りに出したもの」から受け取ります。",
+  recipe:
+    "あやとが旅先の配信で作った料理のレシピを、コインで買えるお店です。同じ料理をくり返し作って★をふやすと、次のレシピが並びます。",
+  errand:
+    "小鳥が冒険に出て、料理の材料とコインを持って帰ってきます。冒険は小・中・大の3つで、大きいほど時間がかかり、たくさん持って帰ります。",
+  bag: "持っている材料と料理を見られます。材料は小鳥のおつかいと市場で、料理はかまどで手に入ります。",
+  book: "あやとが配信で作った料理の一覧です。同じ料理を作るほど★（熟練度）がふえて、早く作れるようになります。料理ごとに、配信で作った回も見られます。",
+  quest:
+    "あやとが配信の街歩きで見た建物を、島に建てるクエストです。料理をとどけたり、小鳥を冒険に出したりすると、工事が進みます。建った建物からは、見た日の配信をふり返れます。",
+  wear: "料理を手に持った姿で、島を歩けます。持つ料理と、持つ位置・大きさを選べます。",
+};
+
+/** メニューのパネル右上の「？」（H9。タイルごとに1行）。メニューを組む側（`PlayLayer.tsx`）が読む */
+export const MENU_HELP: readonly (readonly [string, string])[] = [
+  [NAMES.bag, "持っている材料と料理"],
+  [NAMES.book, "作った料理と★"],
+  [NAMES.quest, "みんなで建てる、配信で見た建物"],
+  ["コイン", "おつかいや市場で手に入り、レシピや買い物に使うお金"],
+  ["ジュエル", "かまどや小鳥の待ち時間を、すぐ終わらせる石"],
+];
+
+/** 「？」ボタンの読み上げ名 */
+export const helpLabel = (name: string) => `${name}って？`;
+
+/** 断られたときの1行（帯。案内鳥の声） */
+export const WHY: Record<Why, string> = {
+  signin: "ログインすると、ここで遊べるよ",
+  closed: "いま島の遊びはお休み中みたい。少しあとで、もう一度ためしてね",
+  "bad-request": "うまくいかなかったみたい。もう一度やってみてね",
+  "no-recipe": "このレシピは、まだおぼえていないよ",
+  "no-material": "材料が足りないよ。小鳥のおつかいか、市場で集めよう",
+  busy: "いま使っているところだよ",
+  "not-done": "まだできあがっていないよ",
+  "stove-closed": "このかまどは、まだ使えないよ",
+  coins: "コインが足りないよ",
+  locked: `前の料理を★${RECIPE_STARS_TO_UNLOCK}まで作ると、このレシピが並ぶよ`,
+  jewels: "ジュエルが足りないよ",
+  "no-character": "この姿では、料理を手に持てないよ",
+  "ad-limit": "広告は、きょうはもう見おわったよ。また明日ね",
+  "ad-off": "いまは広告を見られないよ",
+  limit: "きょうはここまで。また明日あそびに来てね",
+  "listing-limit": `いちどに売りに出せるのは ${MARKET.maxListings} つまでだよ`,
+  "sold-out": "ひと足ちがいで、売り切れちゃった",
+  gone: "もう市場にないみたい",
+};
+
+/** 受け取っていないものの上限。いちどに売りに出せる数より先に当たったら、受け取りを促す */
+export const UNCLAIMED_FULL = "受け取っていない売り上げや売れ残りが、たまっているよ。先に「売りに出したもの」で受け取ろう";
+
+/**
+ * 売りに出せない理由の1行。口は2つの上限（いちどに出せる数・受け取らずに持てる数）を同じ `listing-limit` で
  * 断るので、どちらに当たったかはこちらの持ち物から見分ける。
  */
 export function listingWord(me: Pick<Me, "listings">): string {
   return me.listings.length >= MARKET.maxUnclaimed ? UNCLAIMED_FULL : WHY["listing-limit"];
 }
 
-/** 素材の名前 */
+/** 材料の名前 */
 export const materialName = (id: MaterialId) => MATERIALS.find((m) => m.id === id)?.name ?? id;
 
 /** 料理の名前 */
@@ -59,11 +113,14 @@ export function itemOf(key: ItemKey): { name: string; img: string; dish: boolean
   return { name: materialName(id), img: materialArt(id), dish: false, id };
 }
 
-/** 料理の絵（島の上・板・持たせる見本で同じ1枚。#1635） */
+/** 料理の絵（島の上・パネル・きせかえ小屋の見本で同じ1枚。#1635） */
 export const dishImg = dishArt;
 
-/** おつかいの行き先の言いかた */
+/** 小鳥のおつかいの長さの名前（小冒険・中冒険・大冒険。名前の正は `content/game.ts` の `ERRAND_TIERS`） */
 export const tierName = (id: string) => ERRAND_TIERS.find((t) => t.id === id)?.name ?? "";
+
+/** 冒険の長さの印（小鳥の絵に重ねる1字。おつかいのパネルと建設クエストの冒険の行で同じ） */
+export const TIER_MARK: Readonly<Record<string, string>> = { s: "小", m: "中", l: "大" };
 
 /** 分を「15分」「2時間」「8時間」に */
 export function minutesWord(min: number): string {
@@ -88,3 +145,9 @@ export function leftWord(ms: number): string {
 
 /** コインの数 */
 export const coinWord = (n: number) => `${n.toLocaleString("ja-JP")}`;
+
+/** 「2026-10-12」を「2026年10月12日」に（建設クエストの思い出の日付） */
+export function dateWord(ymd: string): string {
+  const [y, m, d] = ymd.split("-");
+  return y && m && d ? `${y}年${Number(m)}月${Number(d)}日` : ymd;
+}

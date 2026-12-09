@@ -1,8 +1,11 @@
 "use client";
 
 /**
- * **小鳥のおつかい。** 同時に1つ。選ぶのは長さだけで、行き先は選ばない（`ERRAND_TIERS`）。
+ * **小鳥のおつかい。** 同時に1つ。選ぶのは冒険の長さ（小冒険・中冒険・大冒険。`ERRAND_TIERS`）だけ。
  * 持ち帰るものは口が決める。ここは帰ってきたあとに、受け取ったものを並べるだけ。
+ *
+ * **持ち帰る材料の数・コインの幅は出さない**（decisions2 1-8。仕様の数）。出すのは長さの名前・かかる時間と、
+ * 「なにを持って帰るかは、帰ってきてのお楽しみ」の1行。見出しの右に「？」（`HELP.errand`）。
  */
 
 import { useState } from "react";
@@ -10,8 +13,11 @@ import { ERRAND_TIERS, materialKey, type MaterialId } from "@/content/game";
 import { UI_ART } from "./art";
 import Skip from "./Skip";
 import { FIRST_ERRAND } from "./tutorial";
-import { Coin, Go, Pic, Sheet, useClock, type Play } from "./ui";
-import { itemOf, leftWord, minutesWord, tierName } from "./words";
+import Icon from "@/components/ui/IconCore";
+import { Panel } from "./Help";
+import { Coin, Go, Pic, useClock, type Play } from "./ui";
+import { HELP, NAMES, TIER_MARK, itemOf, leftWord, minutesWord, tierName } from "./words";
+
 
 export default function ErrandSheet({ p }: { p: Play }) {
   const t = useClock(p.now);
@@ -43,20 +49,26 @@ export default function ErrandSheet({ p }: { p: Play }) {
           </li>
         </ul>
         <Go tone="main" onClick={() => setHaul(null)}>
-          また頼む
+          もう一度おねがいする
         </Go>
       </div>
     );
   } else if (!job) {
     body = (
+      <>
+      <p className="gp-lead">なにを持って帰るかは、帰ってきてのお楽しみ。</p>
       <ul className="g-list">
         {ERRAND_TIERS.map((tier) => (
-          <li key={tier.id} className="g-row">
-            <img className="g-bird-s" src={UI_ART.birdPerch} alt="" width={44} height={44} />
+          <li key={tier.id} className={`g-row gp-tier-row is-${tier.id}`}>
+            <span className="gp-need-pic is-big">
+              <img src={UI_ART.birdPerch} alt="" width={48} height={48} />
+              <i className="gp-tier">{TIER_MARK[tier.id]}</i>
+            </span>
             <div className="g-row-main">
               <b className="g-name">{tier.name}</b>
-              <span className="g-sub">
-                {minutesWord(tier.minutes)}・素材 {tier.cards}つ・コイン {tier.coins[0]}〜{tier.coins[1]}
+              <span className="g-sub gp-time">
+                <Icon name="clock" size={15} />
+                {minutesWord(tier.minutes)}
               </span>
             </div>
             <Go
@@ -65,14 +77,15 @@ export default function ErrandSheet({ p }: { p: Play }) {
               guide={p.step?.id === "errand" && tier.id === FIRST_ERRAND.id}
               onClick={async () => {
                 const r = await p.act({ type: "errand.start", tier: tier.id });
-                if (r.ok) p.say(`小鳥が${tier.name}へ飛んでいったよ`);
+                if (r.ok) p.say(`小鳥が${tier.name}に出かけたよ`);
               }}
             >
-              頼む
+              おねがいする
             </Go>
           </li>
         ))}
       </ul>
+      </>
     );
   } else {
     const left = job.endsAt - t;
@@ -80,7 +93,7 @@ export default function ErrandSheet({ p }: { p: Play }) {
       left > 0 ? (
         <div className="g-away">
           <img className="g-bird" src={UI_ART.birdFly} alt="" width={96} height={96} />
-          <p className="g-lead">{tierName(job.tier)}へ おつかい中</p>
+          <p className="g-lead">{tierName(job.tier)}に出かけているよ</p>
           <p className="g-time">{leftWord(left)}</p>
           <Skip p={p} job="errand" left={left} first="すぐ帰ってきてもらう" />
         </div>
@@ -103,8 +116,8 @@ export default function ErrandSheet({ p }: { p: Play }) {
   }
 
   return (
-    <Sheet title="小鳥のおつかい" onClose={p.close}>
+    <Panel title={NAMES.errand} help={HELP.errand} onClose={p.close}>
       {body}
-    </Sheet>
+    </Panel>
   );
 }
