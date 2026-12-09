@@ -587,6 +587,9 @@ export function mockApi(flag: string): MockApi {
       await wait();
       if (!hasChar() || !world().signedIn) return null;
       const { RESIDENTS } = await import("@/content/residents");
+      /* `?walkas=<絵>` で別の住人の絵になる（2つのタブで、ほかの人が歩いて見えるかを確かめる。`walkers.ts`） */
+      const as = new URLSearchParams(window.location.search).get("walkas");
+      if (as && RESIDENTS.some((r) => r.icon === as)) return as;
       return RESIDENTS.find((r) => r.icon)?.icon ?? null;
     },
     signIn() {

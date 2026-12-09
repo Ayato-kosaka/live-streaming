@@ -42,13 +42,14 @@ import { PLACES } from "@/components/island/layout";
 import { rosterOf } from "@/components/island/roster";
 import { RESIDENTS } from "@/content/residents";
 import { greetOf, linesOf } from "@/content/chatter";
-import { PLOTS, SKIP, STOVES, WEAR_DEFAULT, type ActResult, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
+import { GAME_ISLAND, PLOTS, SKIP, STOVES, WEAR_DEFAULT, type ActResult, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
 import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";
 import { mockFlagOf } from "./local";
 import { UI_ART } from "./art";
 import { figureOf, lookKey, type Look } from "./look";
 import { makeGeo } from "./layout";
-import { FOLK_MAX, createScene, type Mode, type Scene, type SceneView } from "./scene";
+import { FOLK_MAX, createScene, type Mode, type Scene, type SceneView, type WalkerIn } from "./scene";
+import { mockWalk, restWalk, startWalk, type WalkLink } from "./walkers";
 import type { FarOut } from "./farLayout";
 import { WARDROBE_AT, markSeen, readSeen, stepOf } from "./tutorial";
 import { STORE_AT, STORE_LABEL, keeperOf } from "./keepers";
@@ -145,6 +146,8 @@ export type PlayProps = {
  */
 export type GameSceneHook = {
   where: () => ReturnType<Scene["where"]> | null;
+  /** 描き手へ渡した、ほかの人（近い順。`walkers.ts`） */
+  walkers?: () => { icon: string; x: number; y: number; walking: boolean }[];
   walkTo: (id: string, arrive?: boolean) => void;
   tapAt: (x: number, y: number) => void;
   /** その場へ移り、倍率 s（px/単位）で見る */
@@ -562,6 +565,7 @@ export default function PlayLayer(props: PlayProps) {
     const w = window as unknown as { __gameScene?: GameSceneHook };
     w.__gameScene = {
       where: () => scene.current?.where() ?? null,
+      walkers: () => walkShown.current.map((w) => ({ icon: w.icon, x: w.x, y: w.y, walking: w.walking })),
       walkTo: (id, arrive) => scene.current?.walkTo(id, arrive),
       tapAt: (x, y) => scene.current?.tapAt(x, y),
       zoomBy: (d) => scene.current?.zoomBy?.(d),
@@ -637,6 +641,35 @@ export default function PlayLayer(props: PlayProps) {
     if (look) scene.current?.setLook(figureOf(look));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 姿が替わったときだけ置き直す
   }, [lookId, tick]);
+
+  /*
+   * いまログインしているほかの人（近景だけ。`walkers.ts`・G-102〜G-104）。読むのはログインした人、
+   * 書くのは描いたキャラクターを持つ人だけ。見本の口では、同じ箱の別のタブどうしで行き来する（`?walkas=`）
+   */
+  const uid = auth.user?.uid ?? null;
+  const walkLink = useMemo<WalkLink | null>(() => {
+    if (poster || !me) return null;
+    if (mockFlag !== null) return mockWalk(`mock:${charId ?? "ayato"}`);
+    return uid ? restWalk(GAME_ISLAND, uid, auth.token) : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 鍵は人が替わったときだけ作り直す
+  }, [poster, !!me, mockFlag, uid, charId]);
+  const markRef = useRef<{ icon: string; wear: SceneView["wear"] } | null>(null);
+  const walkShown = useRef<WalkerIn[]>([]);
+  markRef.current = canWear && look?.kind === "char" ? { icon: look.id, wear: view.wear } : null;
+  useEffect(() => {
+    if (!walkLink || !ready) return;
+    return startWalk({
+      link: walkLink,
+      pose: () => scene.current?.pose() ?? null,
+      mark: () => markRef.current,
+      show: (list) => {
+        walkShown.current = list;
+        scene.current?.setWalkers(list);
+      },
+      now: mockFlag !== null ? () => Date.now() : now,
+      host: els.host,
+    });
+  }, [walkLink, ready, mockFlag, now, els.host]);
 
   /* ------------------------------------------------------------ 板と決めるボタン */
 

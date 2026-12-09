@@ -1710,6 +1710,8 @@ Doneru の鍵も `islandFundConfig/doneru` へ移った。**
 | --- | --- | --- |
 | `monthlyReview/{docId}` | 月末配信の進行同期（OBS ⇄ スマホ） | **ここだけルールが `allow read, write: if true`。** 合言葉つきの書類IDを知っている人だけが使う想定 |
 | `islandHere/{uid}` | いま島にいる人（`docs/island-here.md`） | `{ at, x, y, seenAt }` の4つだけ。**ここだけブラウザから直接読み書きする** |
+| `gameWalk/{島}/walkers/{uid}` | 島のくらしの近景で、いまログインしているほかの人の印（`docs/island-game.md` G-102〜G-104・決定の記録 0064） | `icon` `x` `y` `dir` `left` `walking` `gone` `seenAt` ＋手に持つときだけ `dish` `wx` `wy` `ws`。**名前は入れない。** ブラウザが本人のぶんだけ直接書き、ログインした人が読む。1人1枚で増えない |
+| `gameWalkPass/{uid}` | 上の印の絵の通行証 | `icon`（本人のキャラクターの id）だけ。`GET /game/me` が置く・消す。ブラウザからは読めない・書けない（ルールの get() だけが読む） |
 | `rouletteSessions/{32hex}` | 配信のルーレット | `owner` `status` `items` `wait` `duration` `turns` `theme` `sound` `result` `resultIndex` `spunAt` `postAt` |
 | `islandRemote/{32hex}` | 島の遠隔操作 | `owner` `at` `view` `scrollTo` `say` `showSay` `seq` `updatedAt` |
 | `streamChatMessages/{videoId_messageId}` | 配信中に溜めたコメント（#153） | `videoId` `messageId` `at` `text` `channelId` `name` `kind` ＋投げ銭だけ `amount` `amountMicros` `currency`、埋め戻しだけ `source` |
@@ -1740,12 +1742,13 @@ YouTube の `displayMessage` は投げ銭だと**金額入りの1文を組み立
 Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回するので、
 ルール側は deny にしておけばよい。**明示していないものは全部 deny。**
 
-⚠ **「全部 deny」ではない。例外が2つある。**
+⚠ **「全部 deny」ではない。例外が3つある。**
 
 | 入れ物 | 開けてあるもの | なぜ |
 | --- | --- | --- |
 | `monthlyReview/{docId}` | **read も write も誰でも** | 月末配信の同期。合言葉つきの書類IDを知っている人だけが使う想定 |
 | `islandHere/{uid}` | read は誰でも、write は**本人のぶんだけ** | 他の人の動きを「動いて見える」速さで出すには `onSnapshot` が要る。数秒ごとに Function へ聞きにいくのでは足りない |
+| `gameWalk/{島}/walkers/{uid}` | read は**ログインした人**、write は**本人のぶんだけ**（絵は通行証と同じ・1秒に1回まで・項目を絞る・`seenAt` はサーバー時刻） | 島のくらしの近景で、ほかの人が歩いて見える（G-96 の例外。G-102〜G-104） |
 
 `islandHere` を開けても危なくない形にしてある: **名前とアイコンを入れさせない**
 （誰なのかは、島の状態が返す `residents` と `uid` で突き合わせて読む側が決める）、

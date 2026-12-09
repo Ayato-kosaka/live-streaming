@@ -119,6 +119,22 @@ const BRIDGE_RAIL = 16;
 const WARDROBE_LABEL = "着せ替えの家";
 /** ペット屋の札（決定の記録 0061） */
 const PET_SHOP_LABEL = "ペット屋";
+/**
+ * ほかの人の受けた位置へ寄せる長さ（秒）。新しい位置は**読む間**（`walkers.ts` の `WALK.pollMs` 2秒）ごとに届くので、
+ * 「前の位置が届いてから今度が届くまで」の実際の間で寄せる（書く間 1.5 秒で寄せると、着いてから次が届くまで
+ * 0.5 秒ずつ立ち止まり、歩きがぶつ切れに見える）。これは、ずっと止まっていた人の最初の一歩に使う間
+ */
+const WALKER_GAP_SEC = 2;
+/** 実際の間を使う幅（秒）。これより長く届かなかったら、止まっていた人とみなして上の間を使う */
+const WALKER_GAP_MIN = 1;
+const WALKER_GAP_MAX = 4;
+/**
+ * これより離れた印へは寄せずに移す（別の遊び場へ降りた・しばらく印が来なかった）。歩く速さ（`WALK_SPEED` 252/秒）で
+ * 届く間（読む間 2〜3 秒＋書く間 1.5 秒）に歩ける長さより大きく取る。小さいと、ふつうに歩いている人が届くたびに飛んで見える
+ */
+const WALKER_JUMP_SEC = 5;
+/** 寄せるいちばん遅い速さ（単位/秒）。わずかなずれで、いつまでも足を動かさない */
+const WALKER_MIN_SPEED = 30;
 
 export type SceneView = {
   /** 開いているかまどと、その用事（終わる時刻はサーバーの時計） */
@@ -165,6 +181,15 @@ export type SceneEvents = {
 /** 島を歩く住人1人。`held` は持たせている料理（決定の記録 0057） */
 export type FolkIn = { icon: string; held: Held | null };
 
+/**
+ * いまログインしているほかの人1人（`walkers.ts` が印から作る）。`key` は uid を潰した鍵（uid は渡さない）。
+ * 描くのは近景だけ。絵は `icon`（描いたキャラクター）
+ */
+export type WalkerIn = { key: string; icon: string; x: number; y: number; left: boolean; walking: boolean; held: Held | null };
+
+/** 自分の姿の今（印を書くため）。歩いているか・横向きのとき左か */
+export type Pose = { x: number; y: number; dir: "side" | "front" | "back"; left: boolean; walking: boolean; mode: Mode };
+
 export type SceneOpts = {
   def: IslandDef;
   /** 絵の canvas を入れる箱（大きさ = 島の枠） */
@@ -204,6 +229,10 @@ export type Scene = {
   setFar: (out: FarOut) => void;
   /** その住人と話す（止めてこちらを向かせ、カメラを2人のまん中へ）。null で話し終わる */
   talk: (icon: string | null) => void;
+  /** ほかの人を描き直す（近い順に上限まで。`walkers.ts`）。全景では描かない */
+  setWalkers: (list: WalkerIn[]) => void;
+  /** 自分の姿の今（印を書くため。`walkers.ts`） */
+  pose: () => Pose;
   /** 主人公の足元（ワールド単位）・段・いま描いている倍率（px/単位）。確かめる道具のため */
   where: () => { x: number; y: number; mode: Mode; s: number; look: string | null };
   /** 確かめる道具だけが使う: その場へ移り、倍率 s（px/単位）で見る（島ぜんぶを1枚に撮る）。次の `setMode` で解ける */
@@ -1491,7 +1520,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       });
     }
   }
-  function layoutFolkHeld(v: FolkV) {
+  function layoutFolkHeld(v: Pick<FolkV, "heldData" | "held" | "fw" | "fh" | "foot">) {
     const h = v.heldData;
     if (!h) {
       v.held.visible = false;
@@ -1509,6 +1538,177 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       v.held.scale.set(rr.w / t.width, rr.h / t.height);
       v.held.visible = true;
     });
+  }
+
+  /* ---- いまログインしているほかの人（近景だけ。`walkers.ts`・決定の記録「ほかの人が歩いて見える」） ---- */
+  /*
+   * 島の住人と同じ描き方（絵1枚・足元の影・手に持つ料理）。受けた位置へ、次の印が来るまでの間で
+   * なめらかに寄せる。遠すぎる飛び（別の場所へ降りた）は寄せずに移す。前後は足元の y。
+   * 同じ絵の住人（日替わりの顔ぶれ）が歩いていたら、その住人は隠す（同じ人が2人に見えない）
+   */
+  type WalkerV = {
+    key: string;
+    icon: string;
+    box: Container;
+    body: Container;
+    fig: Sprite;
+    held: Sprite;
+    heldData: Held | null;
+    fw: number;
+    fh: number;
+    foot: [number, number];
+    x: number;
+    y: number;
+    tx: number;
+    ty: number;
+    /** 印の上で歩いていたか（着いたあとも、歩いている印なら弾み続けない） */
+    walking: boolean;
+    left: boolean;
+    t: number;
+    /** 寄せる速さ（単位/秒）。位置が届いた時の距離 ÷ 届く間 */
+    v: number;
+    /** 前に新しい位置が届いた時刻（秒。`performance.now`）。0 はまだ */
+    seen: number;
+  };
+  const walkers = new Map<string, WalkerV>();
+  function makeWalker(w: WalkerIn): WalkerV {
+    const p = charPlace(w.icon, CHAR_FIGURE);
+    const ar = charBox(w.icon)[4] || 1;
+    const box = new Container();
+    const body = new Container();
+    box.addChild(body);
+    const fig = new Sprite(Texture.EMPTY);
+    body.addChild(fig);
+    const held = new Sprite(Texture.EMPTY);
+    held.visible = false;
+    body.addChild(held);
+    const sh = new Graphics();
+    sh.ellipse(1, 1, 14, 5).fill({ color: 0x2f3d26, alpha: 0.28 });
+    box.addChildAt(sh, 0);
+    box.position.set(w.x, w.y);
+    box.zIndex = w.y;
+    box.visible = false;
+    things.addChild(box);
+    const v: WalkerV = {
+      key: w.key,
+      icon: w.icon,
+      box,
+      body,
+      fig,
+      held,
+      heldData: null,
+      fw: p.h * ar,
+      fh: p.h,
+      foot: [-p.x / p.w, -p.y / p.h],
+      x: w.x,
+      y: w.y,
+      tx: w.x,
+      ty: w.y,
+      walking: w.walking,
+      left: w.left,
+      t: 0,
+      v: 0,
+      seen: 0,
+    };
+    tag(box, `walker:${w.icon}`, "person", () => v.y);
+    void need(charImg(w.icon, 128), (px) => p.h / px).then((t) => {
+      if (!t || walkers.get(v.key) !== v) return;
+      fig.texture = t;
+      fig.anchor.set(v.foot[0], v.foot[1]);
+      fig.scale.set(v.fh / t.height);
+      box.visible = mode === "near" || !!tr;
+    });
+    return v;
+  }
+  function setWalkers(list: WalkerIn[]) {
+    if (poster) return;
+    const seen = new Set<string>();
+    for (const w of list) {
+      seen.add(w.key);
+      let v = walkers.get(w.key);
+      if (v && v.icon !== w.icon) {
+        v.box.destroy({ children: true });
+        walkers.delete(w.key);
+        v = undefined;
+      }
+      if (!v) {
+        v = makeWalker(w);
+        walkers.set(w.key, v);
+      }
+      const d = Math.hypot(w.x - v.x, w.y - v.y);
+      if (d > WALK_SPEED * WALKER_JUMP_SEC) {
+        v.x = w.x;
+        v.y = w.y;
+        v.box.position.set(v.x, v.y);
+        v.box.zIndex = v.y;
+      }
+      /* 読むたびに同じ位置も届く。位置が替わったときだけ、届いた間から速さを決め直す（同じ位置で決め直すと、着く前に遅くなる） */
+      if (w.x !== v.tx || w.y !== v.ty) {
+        const at = performance.now() / 1000;
+        const g = at - v.seen;
+        const gap = v.seen > 0 && g <= WALKER_GAP_MAX ? Math.max(WALKER_GAP_MIN, g) : WALKER_GAP_SEC;
+        const nv = Math.max(WALKER_MIN_SPEED, Math.min(WALK_SPEED * 1.25, d / gap));
+        /* 歩き続けているあいだは、急に遅くしない（届く位置の進みは 1.5 秒ぶん・3 秒ぶんと揺れるので、速い・遅いが交互に見える）。
+           速くするほうはすぐ（遅れを取り戻す） */
+        const going = Math.hypot(v.tx - v.x, v.ty - v.y) > 1.5 && g <= WALKER_GAP_MAX;
+        v.v = going ? Math.max(nv, (v.v + nv) / 2) : nv;
+        /* 止まった印は、もう次が来ない。ふつうの歩く速さで着かせる（届いた間で割ると、最後の数歩を這うように見える） */
+        if (!w.walking) v.v = Math.max(v.v, WALK_SPEED * 0.8);
+        v.seen = at;
+      }
+      v.tx = w.x;
+      v.ty = w.y;
+      v.walking = w.walking;
+      v.left = w.left;
+      const h = w.held;
+      const o = v.heldData;
+      if (h?.dish !== o?.dish || h?.x !== o?.x || h?.y !== o?.y || h?.s !== o?.s) {
+        v.heldData = h;
+        if (h) layoutFolkHeld(v);
+        else v.held.visible = false;
+      }
+    }
+    for (const [k, v] of walkers) {
+      if (seen.has(k)) continue;
+      v.box.destroy({ children: true });
+      walkers.delete(k);
+    }
+    /* 同じ絵の住人を隠す（いま歩いている本人が、日替わりの住人と2人に見えない） */
+    const live = new Set([...walkers.values()].map((v) => v.icon));
+    for (const f of folk) {
+      /* 話している・話しに近づいている住人は、話し終わるまで隠さない */
+      const hide = live.has(f.icon) && !f.talk && !f.hold;
+      if (hide) f.box.visible = false;
+      else if (f.fig.texture !== Texture.EMPTY && !f.box.visible) f.box.visible = true;
+    }
+  }
+  function stepWalkers(dt: number) {
+    const show = mode === "near" || !!tr;
+    for (const v of walkers.values()) {
+      if (v.fig.texture === Texture.EMPTY) continue;
+      v.box.visible = show;
+      if (!show) continue;
+      const dx = v.tx - v.x;
+      const dy = v.ty - v.y;
+      const d = Math.hypot(dx, dy);
+      const moving = d > 1.5;
+      if (moving) {
+        const step = Math.min(d, v.v * dt);
+        v.x += (dx / d) * step;
+        v.y += (dy / d) * step;
+        v.box.position.set(v.x, v.y);
+        v.box.zIndex = v.y;
+      }
+      if (moving || v.walking) {
+        v.t += dt;
+        v.body.y = -Math.abs(Math.sin(v.t * 10)) * 4.5;
+        v.body.rotation = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? -0.06 : 0.06) : 0;
+      } else {
+        v.t = 0;
+        v.body.y = 0;
+        v.body.rotation = 0;
+      }
+    }
   }
 
   /* ---- あやとの歩く絵（遊ぶ人があやとの姿のときと、町の人としてのあやと） ---- */
@@ -2850,6 +3050,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (!poster) {
       stepMe(dt);
       stepFolk(dt, t);
+      stepWalkers(dt);
       stepNpc(dt);
       stepFocus(now);
       stepBuild(dt, t);
@@ -3103,6 +3304,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     },
     talk,
     where: () => ({ x: me.x, y: me.y, mode, s: lastS, look: lookSrc }),
+    setWalkers,
+    pose: () => ({ x: me.x, y: me.y, dir: me.dir, left: me.left, walking: me.walking, mode: tr ? (tr.target as Mode) : mode }),
     peek(x, y, s) {
       me.x = x;
       me.y = y;

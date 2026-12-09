@@ -503,6 +503,35 @@ export async function hasCharacter(
   return (await characterIdOf(channelId)) !== null;
 }
 
+/** 近景でほかの人に歩いて見える絵の通行証（`firestore.rules` の `gameWalk` が突き合わせる） */
+const WALK_PASS = admin.firestore().collection("gameWalkPass");
+
+/**
+ * **描いたキャラクターを持つ人かを答え、持っていれば通行証を置く**（`docs/island-game.md` G-103）。
+ *
+ * 近景のほかの人の印（`gameWalk/{島}/walkers/{uid}`）はブラウザが直に書く。絵（`icon`）を
+ * 本人に書かせると、他人のキャラクターを名乗れる。ルールが、ここで置いた `gameWalkPass/{uid}.icon`
+ * と突き合わせる（ブラウザからは読めない・書けない）。引き当ては `hasCharacter` と同じ1か所。
+ * 持っていない人の通行証は消す（キャラクターを外した人が、前の絵で歩き続けない）。
+ * @param {string} uid ログインしている人
+ * @param {string | undefined} channelId 結んだチャンネル（`whoIs` のもの）
+ * @return {Promise<boolean>} 持っていれば true
+ */
+export async function walkPass(
+  uid: string,
+  channelId: string | undefined,
+): Promise<boolean> {
+  const id = await characterIdOf(channelId);
+  try {
+    if (id) await WALK_PASS.doc(uid).set({icon: id});
+    else await WALK_PASS.doc(uid).delete();
+  } catch (e) {
+    /* 通行証が置けなくても、くらしは続ける（近景でほかの人に見えないだけ） */
+    logger.warn("walkPass", {err: String(e)});
+  }
+  return id !== null;
+}
+
 /**
  * **くらしの `wear` を、本人のキャラクターの `wearing.dish` へ写す**（0057・C-12）。
  *
