@@ -66,6 +66,7 @@ import {
   priceSteps,
   recipePrice,
   recipeUnlocked,
+  buildingPlots,
   shelfAdds,
   type ActResult,
   type IslandState,
@@ -387,7 +388,8 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       const r = findRecipe(a.slug);
       if (!r || r.starter) return no("bad-request", me);
       if (me.recipes.includes(r.slug)) return no("bad-request", me);
-      if (!recipeUnlocked(r.slug, me.cooked, me.shelf)) return no("locked", me);
+      /* 口（reducer）と画面（ShopSheet）と同じく、建設中の予定地の料理は関所なしに並ぶ（第5周レビュー bugs 8。見本だけ building を渡していなかった） */
+      if (!recipeUnlocked(r.slug, me.cooked, me.shelf, buildingPlots({ base: w.base, open: w.opened }))) return no("locked", me);
       const price = recipePrice(r.slug);
       if (me.coins < price) return no("coins", me);
       me.coins -= price;

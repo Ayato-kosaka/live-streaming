@@ -13,8 +13,17 @@
  *
  * 履歴の状態には、その段の深さ（下から1・2…）を書く。自分で戻した（`history.go`）ぶんの popstate は
  * 数えて読み捨て、その間に積まれた段は、戻りきってから積む（戻る途中で積むと、戻り先がずれる）。
+ *
+ * **扉からページへ出て戻る**（第5周レビュー bugs 3）: 歩く画面の扉（住んでる人へ・作った料理へ など）を押したら、
+ * 出る直前に、いまの履歴の段（近景）へ扉の id を書く（`markDoor`）。端末の戻るでその段へ帰ってきたら、島の枠が
+ * `doorBack` で読み、表紙を経ずに扉の前から歩く画面を起こす。段の数え方（上の2段の決まり）は変えない。
+ * 履歴の状態が読めない端末のために、同じものを sessionStorage にも控える（同じ道・同じ深さのときだけ使う）。
  */
 const KEY = "gameOverlay";
+/** 扉の id を書く鍵（履歴の状態と sessionStorage で同じ） */
+const DOOR = "gameDoor";
+/** sessionStorage の控えを信じる長さ（ページで遊んで戻るまで） */
+const DOOR_TTL = 2 * 60 * 60 * 1000;
 
 type Holder = { onPop: () => void };
 type Layer = { name: string; holders: Set<Holder> };
@@ -103,4 +112,42 @@ export function holdBack(onPop: () => void, name = "overlay"): () => void {
 /** 確かめの道具のための口（いま積んでいる段の名前。下から） */
 export function backLayers(): string[] {
   return stack.map((l) => l.name);
+}
+
+/**
+ * 歩く画面の扉からページへ出る直前に呼ぶ。いまの履歴の段（近景）に扉の id を書く。
+ * 近景の段の外（全景）では何もしない（全景の戻るは、ふつうにページを離れる）
+ */
+export function markDoor(spot: string): void {
+  const d = depth();
+  if (d < 1) return;
+  window.history.replaceState({ ...(window.history.state ?? {}), [DOOR]: spot }, "");
+  try {
+    window.sessionStorage?.setItem(DOOR, JSON.stringify({ path: window.location.pathname, depth: d, spot, t: Date.now() }));
+  } catch {
+    /* 控えられない端末（容量・私的ブラウズ）は、履歴の状態だけで戻す */
+  }
+}
+
+/**
+ * 戻るで扉の段へ帰ってきたなら、その扉の id。そうでなければ null。
+ * いまの履歴の段が近景（深さ 1 以上）で、そこに扉の id が書いてあるときだけ返す
+ */
+export function doorBack(): string | null {
+  const d = depth();
+  if (d < 1) return null;
+  const v = (window.history.state as Record<string, unknown> | null)?.[DOOR];
+  try {
+    /* 控えは1回だけ使う（あとで同じ深さの段を開き直したときに、古い扉へ戻さない） */
+    const raw = window.sessionStorage?.getItem(DOOR);
+    if (raw) window.sessionStorage.removeItem(DOOR);
+    if (typeof v === "string" && v) return v;
+    if (!raw) return null;
+    const m = JSON.parse(raw) as { path?: string; depth?: number; spot?: string; t?: number };
+    if (m.path === window.location.pathname && m.depth === d && typeof m.spot === "string" && Date.now() - (m.t ?? 0) < DOOR_TTL) return m.spot;
+  } catch {
+    if (typeof v === "string" && v) return v;
+    /* 読めなければ、扉の前には戻さない（表紙から） */
+  }
+  return null;
 }

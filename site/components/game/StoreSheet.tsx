@@ -31,7 +31,7 @@ export default function StoreSheet({ p }: { p: Play }) {
       holdHeight
     >
       <div className="gp-shop-head">
-        <p className="gp-lead">材料を、いつもの値段で買えます。</p>
+        <p className="gp-lead">材料を、いつもの値段で買えます。行を押すと、まとめて買えます。</p>
         <span className="g-purse gp-purse">
           <Coin n={p.me.coins} size={18} />
         </span>
@@ -42,16 +42,30 @@ export default function StoreSheet({ p }: { p: Play }) {
           const k = materialKey(m.id);
           const it = itemOf(k);
           const price = stallPrice(k);
+          /* 行の右で、そのまま1こ買える（第5周レビュー bugs 14。まとめ買いは行を押した先） */
           return (
             <li key={k}>
-              <button className="g-row" disabled={left <= 0} onClick={() => setKey(k)}>
-                <Pic src={it.img} size={40} />
-                <span className="g-row-main">
-                  <b className="g-name">{it.name}</b>
-                  <span className="g-sub">持っている {p.me.bag[k] ?? 0}</span>
-                </span>
-                <Coin n={price} size={14} />
-              </button>
+              <div className="g-row">
+                <button className="g-row-open" disabled={left <= 0} onClick={() => setKey(k)}>
+                  <Pic src={it.img} size={40} />
+                  <span className="g-row-main">
+                    <b className="g-name">{it.name}</b>
+                    <span className="g-sub">持っている {p.me.bag[k] ?? 0}</span>
+                  </span>
+                </button>
+                <Go
+                  disabled={p.busy || left <= 0 || price > p.me.coins}
+                  onClick={async () => {
+                    const r = await p.act({ type: "stall.buy", key: k, n: 1 });
+                    if (r.ok) p.say(`${it.name}を 1 個買ったよ`);
+                  }}
+                >
+                  <span className="g-go-stack">
+                    <span>買う</span>
+                    <Coin n={price} size={13} />
+                  </span>
+                </Go>
+              </div>
             </li>
           );
         })}

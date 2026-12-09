@@ -625,6 +625,24 @@
 .g-row.is-have { opacity: 0.8; }
 .g-row.is-focus { outline: 3px solid var(--accent); outline-offset: -3px; }
 .g-row-main { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
+/* 行の中の「開く」部分（右に別のボタンを持つ行。売店の1こ買い）。見た目は行のまま、押せる範囲は 44px 以上 */
+.g-row-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.g-row-open:disabled { opacity: 0.5; cursor: default; }
 .g-name { font-size: 15px; font-weight: 900; line-height: 1.35; overflow-wrap: anywhere; }
 
 .g-pic { flex: none; object-fit: contain; }

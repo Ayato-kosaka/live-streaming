@@ -17,6 +17,7 @@ import { GAME_RECIPES, PLOTS, STARTER, materialKey, recipePrice, type MaterialId
 import { PLAY_DESCRIPTION, PLAY_LEAD_PARTS, PLAY_NAME } from "@/content/play";
 import GameRulesLink from "@/components/me/GameRulesLink";
 import { hasPic, pic } from "./art";
+import PlotCards from "./PlotCards";
 import { NAMES } from "@/components/game/words";
 import { PLACE_LABEL } from "@/content/voice";
 import "./play.css";
@@ -61,7 +62,8 @@ export const metadata: Metadata = share({
  * 遊ぶ場所は**表紙の島そのもの**（#1466。べつの入口・べつの世界は作らない）。だから行き先は表紙で、
  * 「扉」「あそぶを押す」「入る」とは書かない
  */
-const ISLAND = hrefOf("/");
+/* 表紙で「島を歩く」をもう一度押させない。歩く画面を直接起こす入口（`GameLive` が `?walk=1` を読んで外す。第5周レビュー bugs 7） */
+const ISLAND = `${hrefOf("/")}?walk=1`;
 /** 絵の入った建物だけを並べる（建物の候補は全部 `PLOTS` に在り、絵は描けたものから入る） */
 const DRAWN = PLOTS.filter((pl) => hasPic(`${pl.id}:built`));
 
@@ -209,7 +211,7 @@ function Go() {
       <span className="pl-go-body">
         <b>あやと島へ</b>
         <i>
-          <Phrase parts={["表紙の島から、", "歩いて遊ぶ"]} />
+          <Phrase parts={["島に降りて、", "歩いて遊ぶ"]} />
         </i>
       </span>
       <Icon name="right" size={18} className="pl-go-arrow" />
@@ -305,23 +307,13 @@ export default function PlayPage() {
               <Phrase parts={["配信の街歩きで見た建物を、", "島に建てる。", "みんなで料理を作ったり、", "小鳥を冒険に出したりすると、", "少しずつ建っていく。"]} />
             </p>
             {/* 建つ前の建物は、影絵と名前だけ（配信へのリンクは建ってから。オーナーの指摘2・決定 1-2）。
-                この面は島の状態を読めない静的な面なので、全部を建つ前の姿で出す。押せないので平ら */}
-            <ul className="pl-plots">
-              {DRAWN.map((pl) => {
+                状態（完成・工事中・工事まえ）は、いまの島の答えから建物図鑑と同じ見方で出す（`PlotCards`）。押せないので平ら */}
+            <PlotCards
+              items={DRAWN.map((pl) => {
                 const p = pic(`${pl.id}:built`);
-                return (
-                  <li key={pl.id}>
-                    <div className="pl-plot is-before">
-                      <span className="pl-plot-art">
-                        <img src={p.src} width={p.w} height={p.h} alt="" loading="lazy" decoding="async" />
-                      </span>
-                      <b>{pl.name}</b>
-                      <span className="pl-plot-from">工事まえ</span>
-                    </div>
-                  </li>
-                );
+                return { id: pl.id, name: pl.name, src: p.src, w: p.w, h: p.h };
               })}
-            </ul>
+            />
             <div className="pl-stoves">
               <span className="pl-stove">
                 <img {...src(pic("stove-2:closed"))} alt="" loading="lazy" decoding="async" />

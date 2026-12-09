@@ -232,6 +232,11 @@ function BuyOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
     n += take;
     cost += take * r.price;
   }
+  /*
+   * ボタンの約束（◯こ買う・◯コイン）と結果をそろえる（第5周レビュー bugs 5）。前は1こ目の値段とだけ比べて押せたので、
+   * コイン 50 で「8こ買う 104」が押せて、3こだけ買えた。段を足し上げた額が手持ちを超えるなら押させず、足りない額を出す
+   */
+  const short = Math.max(0, cost - p.me.coins);
   return (
     <Panel title={it.name} help={HELP.market} helpName={NAMES.market} onClose={back}>
       <div className="g-pick-head">
@@ -258,9 +263,10 @@ function BuyOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
             </button>
           ))}
       </div>
+      {short > 0 && <p className="g-note">コインが足りません（あと {short.toLocaleString("ja-JP")} コイン）</p>}
       <div className="g-confirm">
         <Go
-          disabled={p.busy || !n || p.me.coins < (rows[0]?.price ?? Infinity)}
+          disabled={p.busy || !n || short > 0}
           onClick={async () => {
             const r = await p.trade({ type: "buy", key: k, qty, maxStep: cap });
             if (r.ok) {

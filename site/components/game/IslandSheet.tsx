@@ -34,7 +34,19 @@ import { HELP, NAMES, TIER_MARK, dateWord, dishImg, dishName, tierName } from ".
  * 建設クエストが受け取るもの。ログインしている人には `Play` をまるごと（とどけるボタンが出る）。
  * ログインしていない人は `me: null`（「ログインすると、料理をとどけられます」の1行が出る）
  */
-type Quest = Pick<Play, "island" | "close" | "leave"> & { me?: Play["me"] | null } & Partial<Pick<Play, "act" | "busy" | "say">>;
+type Quest = Pick<Play, "island" | "close" | "leave"> & { me?: Play["me"] | null } & Partial<Pick<Play, "act" | "busy" | "say" | "board" | "walkTo">>;
+
+/**
+ * 持っていない料理の手に入れ方を、いまの状態から1つ決める（第5周レビュー bugs 6）。
+ * レシピを覚えている → かまどで作る。覚えていない → 市場に出品があれば市場、無ければレシピ屋で覚える。
+ * 前は覚えていなければ必ず「市場で買えます」と出たが、市場に料理が並ぶのはほかの人が出品したときだけだった
+ */
+function sourceOf(p: Quest, slug: string, learned: boolean): { word: string; spot: string } {
+  if (learned) return { word: "手持ち 0・かまどで作れます", spot: "kitchen" };
+  const listed = (p.board?.board[dishKey(slug)] ?? []).some((r) => r.qty > 0);
+  if (listed) return { word: "手持ち 0・市場に出ています", spot: "market" };
+  return { word: "手持ち 0・レシピ屋で覚えられます", spot: "recipe" };
+}
 
 /** とどける数の刻み（市場の個数と同じ考え。自由な数を打たせない） */
 const DELIVER_LOTS = [1, 3, 5, 10];
@@ -149,6 +161,9 @@ function NeedRow({
   const lots = [...new Set([...DELIVER_LOTS.filter((l) => l <= most), most])].filter((l) => l > 0).sort((a, b) => a - b);
   const canGive = !!p.me && !!p.act && !done;
   const learned = !!p.me?.recipes.includes(n.slug);
+  const src = sourceOf(p, n.slug, learned);
+  /* 持っていなければ、とどけるの代わりに、手に入れる場所へ連れていく */
+  const lead = canGive && have <= 0 && !!p.walkTo;
 
   return (
     <li className={done ? "gp-need is-done" : pick !== null ? "gp-need is-open" : "gp-need"} ref={giveRow}>
@@ -163,12 +178,16 @@ function NeedRow({
         {canGive && (
           <span className="gp-need-sub">
             {/* 390 で語の途中で2行に割れた（r4）ので、1行に収まる短さに */}
-            {have > 0 ? `持っている数 ${have}` : learned ? "手持ち 0・かまどで作れます" : "手持ち 0・市場で買えます"}
+            {have > 0 ? `持っている数 ${have}` : src.word}
           </span>
         )}
       </div>
       {done ? (
         <Done />
+      ) : lead ? (
+        <Go tone="sub" small onClick={() => p.walkTo!(src.spot)}>
+          つれていって
+        </Go>
       ) : (
         canGive && (
           <Go tone="sub" small disabled={p.busy || most <= 0} onClick={() => setPick((v) => (v === null ? most : null))}>
