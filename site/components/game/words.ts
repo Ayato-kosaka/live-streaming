@@ -175,3 +175,14 @@ export function dateWord(ymd: string): string {
   const [y, m, d] = ymd.split("-");
   return y && m && d ? `${y}年${Number(m)}月${Number(d)}日` : ymd;
 }
+
+/**
+ * ペット屋の確かめの板（`PetShopSheet.tsx`・`petAsk.ts`）。迎えた子は手放せないので、1回の押しでは買わない
+ * （レビュー r6 requests 高）。あつ森の「これをください？ はい／いいえ」の形で、板の口調（〜だよ）にそろえる
+ */
+export const PET_ASK = {
+  q: (name: string) => `${name}を、家族に迎える？`,
+  note: "一度迎えた子は手放せないよ",
+  yes: "はい",
+  no: "やめておく",
+} as const;

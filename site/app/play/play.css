@@ -234,8 +234,19 @@
   width: auto;
   height: auto;
 }
-/* 建つ前の建物は影絵（島の建物図鑑の「まだ」と同じ見え方。建った絵の形だけを、薄い影で） */
-.pl-plot.is-before .pl-plot-art img { filter: brightness(0) opacity(0.22); }
+/*
+ * 建つ前の建物は、色を落とした下絵（形と飾りは読める）。黒い影絵の 21 枚は、読み込みに失敗した画像の跡に
+ * 見えた（レビュー r6 design。料理図鑑の「灰の楕円の壁」と同じ理由）。紙の色に寄せて、まだ建っていないと分かる薄さに
+ */
+.pl-plot.is-before .pl-plot-art img { filter: grayscale(0.85) sepia(0.35) brightness(1.06) contrast(0.88); opacity: 0.72; }
+.pl-plots-more {
+  margin: var(--sp-3) 0 0;
+  font-size: var(--fs-note);
+  font-weight: 800;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--ink-2);
+}
 .pl-plot b {
   font-size: 14px;
   font-weight: 900;

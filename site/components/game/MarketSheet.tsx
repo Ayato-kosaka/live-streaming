@@ -115,6 +115,8 @@ function OrderBoard({ p }: { p: Play }) {
   const folk = p.folk ?? [];
   const shift = [...(board?.day ?? "")].reduce((a, c) => a + c.charCodeAt(0), 0);
   const faces = stacks.map((_, n) => (folk.length ? folk[(shift + n) % folk.length] : null));
+  /* とどけた直後の札だけ、はがれる動きを1回（開き直したときには動かさない） */
+  const [peel, setPeel] = useState<number | null>(null);
   return (
     <>
       {/* 「注文が届いています」はタブの頭の1文（`TAB_LEAD.back`）が言う。ここは決まりだけ（同じ意味を2段に並べない。r4） */}
@@ -123,7 +125,9 @@ function OrderBoard({ p }: { p: Play }) {
         <p className="g-note">{left > 0 ? "どれか1つを選んでね" : "きょうの注文は、おしまい。あしたの朝、新しい注文が届きます"}</p>
       )}
       {!list.length && <p className="g-note">注文は、あしたの朝に届きます</p>}
-      <ul className="g-list">
+      {/* 木の掲示板に、紙の注文の札をピンで並べる（Hay Day の注文の板。白い横長のカード1枚で下の 2/3 が空いていた。レビュー r6 design）。
+          札ごとに住人の顔・料理の大きな絵・皿数・お礼。納めた札ははがれる */}
+      <ul className="gp-orders">
         {stacks.map(({ o, i, count }, n) => {
           /* 料理の注文は料理の絵と皿数、作物の注文（6-20）は作物の絵と個数（畑で育てて納める） */
           const k = orderKey(o);
@@ -136,12 +140,15 @@ function OrderBoard({ p }: { p: Play }) {
           const off = !o.done && left <= 0;
           return (
             <li key={`${i}-${o.slug}`}>
-              <div className={["g-row", "g-order", o.done ? "is-done" : "", off ? "is-off" : ""].filter(Boolean).join(" ")}>
+              <div className={["g-order", "gp-note", o.done ? "is-done" : "", off ? "is-off" : "", peel === i ? "is-peel" : ""].filter(Boolean).join(" ")}>
+                <i className="gp-pin" aria-hidden />
                 {o.done && <span className="g-order-pick">きょうはこれ</span>}
+                {/* 選べなくなった札の印（1日1枚。決定 6-6） */}
+                {off && <span className="gp-note-off">あしたまた</span>}
                 {/* 注文した住人の顔（きょう島を歩いている人から、札ごとに別の人。名前は出さない。レビュー r3 stream・design） */}
                 {faces[n] && <Face icon={faces[n]} />}
                 <span className="g-order-pic">
-                  <Pic src={img} size={40} />
+                  <Pic src={img} size={64} />
                   {count > 1 && (
                     <span className="g-order-count" aria-label={`同じ注文が${count}枚`}>
                       ×{count}
@@ -157,7 +164,10 @@ function OrderBoard({ p }: { p: Play }) {
                   onClick={async () => {
                     const r = await p.act({ type: "order", i, slug: o.slug, day: board.day });
                     /* 動詞は「とどける」1つ（案内・「？」と同じ。レビュー r5 words）。帯は案内鳥の声で、名前は札にある */
-                    if (r.ok) p.say(`とどけたよ。お礼に${o.coins}コイン`);
+                    if (r.ok) {
+                      setPeel(i);
+                      p.say(`とどけたよ。お礼に${o.coins}コイン`);
+                    }
                     else if (r.why === "no-material") p.say(o.crop ? "作物が足りないよ。畑で育てよう" : "料理が足りないよ。かまどで作ろう");
                   }}
                 >

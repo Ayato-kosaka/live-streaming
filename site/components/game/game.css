@@ -386,9 +386,11 @@
   /* 高さは行数に合わせる（1言は1〜3行。空いた白い地を残さない） */
   min-height: 84px;
   padding: 26px 22px 22px;
+  border: 2px solid var(--frame);
   border-radius: 22px;
-  background: #fffdf8;
-  box-shadow: 0 8px 24px rgba(40, 60, 90, 0.18);
+  /* 島の板と同じクリームの地に細い木の縁（白い板が島の作りから浮いていた。レビュー r6 design） */
+  background: var(--paper);
+  box-shadow: 0 8px 24px rgba(60, 40, 10, 0.2);
   color: var(--ink);
   font-size: 16px;
   line-height: 1.6;
@@ -426,6 +428,16 @@
   object-fit: contain;
   transform: translateY(-50%);
   pointer-events: none;
+}
+/* 施設の主の絵は全身なので、顔と肩が丸い窓に入るよう上を切り出す */
+.gt-face.is-npc {
+  width: 64px;
+  height: 64px;
+  border: 2px solid var(--frame);
+  border-radius: 50%;
+  background: #fff6e2;
+  object-fit: cover;
+  object-position: 50% 6%;
 }
 /* 右上の雪の結晶と字が重ならないよう、右に余白（1行目が結晶の下にもぐらない） */
 .gt-line { margin: 0; padding-right: 16px; font-weight: 700; overflow-wrap: anywhere; }
@@ -469,15 +481,15 @@
   min-width: 72px;
   height: 32px;
   padding: 0 14px;
-  border: 0;
+  border: 2px solid var(--frame);
   border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 2px 6px rgba(40, 60, 90, 0.2);
+  background: #fffdf3;
+  box-shadow: 0 var(--pop-d1, 3px) 0 var(--frame-dark);
   color: var(--ink-2);
   font: inherit;
   font-size: 13px;
   font-weight: 900;
-  line-height: 32px;
+  line-height: 28px;
   cursor: pointer;
 }
 .gt-close::after { content: ""; position: absolute; inset: -8px -4px; }
@@ -966,7 +978,7 @@ button.g-cell.is-on { border-color: var(--frame); background: #fff1c9; opacity: 
 .g-link { border: 0; background: none; padding: 0; font: inherit; font-weight: 800; color: #b5651d; text-decoration: underline; cursor: pointer; }
 .g-chip.is-pic { position: relative; }
 /* チップの下の名前（絵だけでは何の料理か分からない。レビュー r5 words）。長い名前は文節で2行まで */
-.g-chip-name { max-width: 76px; margin-top: 2px; font-size: 11px; font-weight: 800; line-height: 1.2; text-align: center; word-break: auto-phrase; line-break: strict; }
+.g-chip-name { max-width: 80px; margin-top: 2px; font-size: 12.5px; font-weight: 800; line-height: 1.2; text-align: center; word-break: auto-phrase; line-break: strict; }
 .g-chip-rare { position: absolute; right: 2px; top: -2px; font-size: 12px; color: #e0a21b; text-shadow: 0 1px 0 #fff; }
 /* ペット屋（決定の記録 0061） */
 .g-pets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -977,8 +989,8 @@ button.g-cell.is-on { border-color: var(--frame); background: #fff1c9; opacity: 
 .g-pet.is-have { background: #f3f8e8; }
 .g-pet-pic { display: grid; place-items: end center; width: 100%; height: 96px; }
 .g-pet-pic img { max-height: 92px; max-width: 100%; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(60, 40, 10, 0.25)); }
-.g-pet-from { font-size: 12px; font-weight: 700; color: var(--ink-2); }
-.g-pet-short { font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.g-pet-from { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.g-pet-short { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
 /* 広い画面でも板の幅は狭い（横に開く板）。4列にすると名前が折れ、札がはみ出すので、2列のまま */
 .g-sliders { display: grid; gap: 2px; width: 100%; max-width: 360px; }
 .g-sliders label { display: grid; grid-template-columns: 56px 1fr; align-items: center; min-height: 48px; font-size: 13px; font-weight: 900; }
@@ -1016,3 +1028,43 @@ button.g-cell.is-on { border-color: var(--frame); background: #fff1c9; opacity: 
 /* 格子のマスは中身の長さで広がらない（「チーズオリーブフォカッチャ」がカードの点線の枠を越えた。§33.3） */
 .g-grid > li,
 .g-book > li { min-width: 0; }
+
+/*
+ * ペット屋の確かめの板（`PetShopSheet.tsx`・`petAsk.ts`。レビュー r6 requests 高）。パネルの紙の上に重ね、
+ * 紙の中を巻いても動かない（包む `.g-sheet` に合わせる）。絵・名前・値段・「手放せない」の1行と、はい／やめておく
+ */
+.g-ask-scrim { position: absolute; inset: 0; z-index: 20; border-radius: 23px 23px 0 0; background: rgba(44, 34, 14, 0.32); }
+@media (min-width: 720px) {
+  .g-ask-scrim { border-radius: 23px; }
+}
+.g-ask {
+  position: absolute;
+  z-index: 21;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: min(320px, calc(100% - 32px));
+  box-sizing: border-box;
+  padding: 18px 18px 16px;
+  border: 3px solid var(--frame);
+  border-radius: 22px;
+  background: #fffaf0;
+  box-shadow: 0 10px 28px rgba(60, 40, 10, 0.28);
+  text-align: center;
+  outline: none;
+  transform: translate(-50%, -50%);
+  animation: g-ask-in 0.14s ease-out;
+}
+@keyframes g-ask-in { from { opacity: 0; transform: translate(-50%, calc(-50% + 8px)); } }
+.g-ask-pic { display: grid; place-items: end center; height: 104px; }
+.g-ask-pic img { max-height: 100px; max-width: 160px; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(60, 40, 10, 0.25)); }
+.g-ask-q { margin: 2px 0 0; font-size: 17px; font-weight: 900; line-height: 1.45; word-break: auto-phrase; }
+.g-ask-note { margin: 2px 0 6px; font-size: 13.5px; font-weight: 800; color: #a5481c; }
+.g-ask-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.g-ask-row .g-go { width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .g-ask { animation: none; }
+}
