@@ -1,0 +1,34 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "render__footage-moz8look",
+ "mode": "render",
+ "dest": "render/footage-moz8look/inbox",
+ "video": null,
+ "channel": null,
+ "request": "shorts/render/footage-moz8look.json",
+ "status": "ok",
+ "stages": {
+  "render": "ok"
+ },
+ "counts": {
+  "files": 1
+ },
+ "bytes": {
+  "plain": 15862,
+  "tar_gz": 6160,
+  "encrypted": 6176
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 6176,
+   "sha256": "433f7c83f43cc073602660c06af3e0d47199e414be6fd017bcb41c6c7e9c9620"
+  }
+ ],
+ "hmac_sha256": "b08a0a5fdad3f8bf4d61c53797c67582f361b935b60573b812f1a1c243ec0896",
+ "pubkey_sha256": "d4a52957218f7fed70d8801989e3e16a2b1c87e9c1d8716085f18f7667fb4cf9",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": null,
+ "created_at": "2026-12-09T15:52:34+00:00",
+ "nonce": "3d98c3c8bca05e82c21a909a"
+}
