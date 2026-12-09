@@ -1,0 +1,43 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "2EKBYEnv850__zoom-1020-1140-0.1fps",
+ "mode": "zoom",
+ "dest": "2EKBYEnv850/zoom-1020-1140-0.1fps",
+ "video": "2EKBYEnv850",
+ "channel": null,
+ "request": "workflow_dispatch",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "visual": "ok"
+ },
+ "counts": {
+  "sheets": 2,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 10
+ },
+ "bytes": {
+  "plain": 441840,
+  "tar_gz": 412338,
+  "encrypted": 412352
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 412352,
+   "sha256": "851c5baa55a0e08fd8542f3c70cdeabef0e8579b96d1e21b8186da5d30f616c2"
+  }
+ ],
+ "hmac_sha256": "a43e2c5da1564b053bfaa62e0f9ac3e6c4c24d8e4ed5514015bfcbdbd332616b",
+ "pubkey_sha256": "dd866170973fc8d63f4c0b6b7c235bccdc9e736c705ef192fcdff68f5daf3969",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48190192633",
+ "created_at": "2026-12-09T00:03:23+00:00"
+}
