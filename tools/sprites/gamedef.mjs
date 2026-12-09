@@ -50,10 +50,12 @@ register(
   "data:text/javascript," +
     encodeURIComponent(`
 const SITE = ${JSON.stringify(pathToFileURL(SITE + "/").href)};
+/* site の .ts は JSON（art.json・sprites.json）を属性なしで読む。Next は通すが Node は type: json を求めるので、ここで足す */
+const json = (r, ctx) => (r.url.endsWith(".json") ? { ...r, importAttributes: { ...(ctx.importAttributes || {}), type: "json" } } : r);
 export async function resolve(spec, ctx, next) {
   if (spec.startsWith("@/")) spec = SITE + spec.slice(2);
-  try { return await next(spec, ctx); } catch (e) {
-    for (const ext of [".ts", ".tsx", "/index.ts"]) { try { return await next(spec + ext, ctx); } catch {} }
+  try { return json(await next(spec, ctx), ctx); } catch (e) {
+    for (const ext of [".ts", ".tsx", "/index.ts"]) { try { return json(await next(spec + ext, ctx), ctx); } catch {} }
     throw e;
   }
 }`),
