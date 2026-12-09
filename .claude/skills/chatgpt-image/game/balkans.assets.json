@@ -504,6 +504,17 @@
    ],
    "refs": "REF1 芽の出た畑・REF2 その作物の札",
    "how": "作物ごとに育ちかけ → 実りを続けて、8枚までで会話を分ける"
+  },
+  {
+   "step": 24,
+   "title": "第2版の新しい施設（種の小屋・動物病院・鶏小屋。2026-12-09 G-130）",
+   "keys": [
+    "seed-shed",
+    "vet-clinic",
+    "chicken-coop"
+   ],
+   "refs": "REF1 歩いた国・REF2 作った料理",
+   "how": "1品1つの会話。焼いたあと AI の 4倍拡大で 1単位 10px にする（G-130）"
   }
  ],
  "assets": [
@@ -9482,6 +9493,153 @@
     0.77,
     0.625
    ]
+  },
+  {
+   "key": "seed-shed",
+   "manifestKeys": [
+    "seed-shed"
+   ],
+   "ja": "種の小屋: 園芸の地区の木の小屋（窓の棚に種の袋と芽の鉢・苗の形の吊り看板）",
+   "group": "play",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 260,
+    "h": 280,
+    "note": "背は島の定義の描く背（G-130。建物は2倍）。1単位 10px で焼く（ChatGPT の絵は縮めず、焼いたあと AI の 4倍拡大で 10px/単位にする）"
+   },
+   "family": "K_TOWN",
+   "k": 0.1,
+   "kEffective": 0.1,
+   "pxPerUnit": 10.0,
+   "objectPx": [
+    2600,
+    2800
+   ],
+   "bakePx": "ChatGPT の寸法のまま（縮めない）",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/facility/seed-shed.webp",
+   "usedBy": "種の小屋（園芸の地区。種の袋を売る。G-112・G-136）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small wooden garden seed shed, about 1.8 characters tall and about as wide as tall, with walls of soft butter-yellow (#E8C66A) painted wooden planks and a steep gable roof of moss-green (#5E9A5A) wooden shingles: a rounded snow cap along the ridge and the eaves but most of the green shingles still showing, warm bulbs along the roof edge. A wooden split stable door in the middle of the front with its top half open and a small fir wreath above it. SIGNATURE: a big wooden hanging sign cut in the silhouette of a sprouting seedling with two round leaves, hanging from an iron bracket at the upper left. A wide window glowing warm amber with a deep wooden shelf under it, lined with rows of small colourful paper seed packets (each shows only a plain picture of a tomato, a carrot, a pumpkin or a pepper, no letters) and little terracotta pots with fresh green sprouts; a wooden watering can and a small hand trowel by the door; a wooden crate of burlap seed sacks against the wall.",
+   "specificChecks": "苗の形の吊り看板／窓の棚に種の袋（絵だけ。字が無い）と芽の鉢",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A11",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 600000,
+   "note": "2026-12-09 に足した（第2版の新しい施設。G-130 の 17.1 で絵が無かった3つ）",
+   "drawStep": 24
+  },
+  {
+   "key": "vet-clinic",
+   "manifestKeys": [
+    "vet-clinic"
+   ],
+   "ja": "動物病院: ペットの地区の白い漆喰の小さな病院（肉球とハートの丸い吊り看板・窓にペットのベッドと救急箱）",
+   "group": "play",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 240,
+    "h": 280,
+    "note": "背は島の定義の描く背（G-130。建物は2倍）。1単位 10px で焼く（ChatGPT の絵は縮めず、焼いたあと AI の 4倍拡大で 10px/単位にする）"
+   },
+   "family": "K_TOWN",
+   "k": 0.1,
+   "kEffective": 0.1,
+   "pxPerUnit": 10.0,
+   "objectPx": [
+    2400,
+    2800
+   ],
+   "bakePx": "ChatGPT の寸法のまま（縮めない）",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/facility/vet-clinic.webp",
+   "usedBy": "動物病院（ペットの地区。病院代を払う。G-127・G-136）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small cosy animal clinic in a Balkan old town, about 1.8 characters tall and about as wide as tall: smooth white lime-plaster walls framed by dark timber corner beams, and a steep roof of rounded sky-blue (#6FA8DC) tiles: a rounded snow cap along the ridge and the eaves but most of the blue tiles still showing, warm bulbs along the roof edge. A light wooden door in the middle of the front with a round porthole window and a small fir wreath. SIGNATURE: a big round hanging sign showing only a white paw print over a small pink heart on a soft mint-green disc (no letters, no cross), hanging from an iron bracket at the upper left. A big bay window glowing warm amber shows a soft round pet bed with a folded checked blanket, a white first-aid box with a pink heart on its lid and a stethoscope on a shelf; a little wooden bench by the door with a wicker pet carrier on it.",
+   "specificChecks": "肉球とハートの丸い吊り看板（十字が無い）／窓にペットのベッドと救急箱／生きた動物は描かない",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A11",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 600000,
+   "note": "2026-12-09 に足した（第2版の新しい施設。G-130 の 17.1 で絵が無かった3つ）",
+   "drawStep": 24
+  },
+  {
+   "key": "chicken-coop",
+   "manifestKeys": [
+    "chicken-coop"
+   ],
+   "ja": "鶏小屋: おつかいの地区の赤い板の鶏小屋（鶏の形の吊り看板・巣箱・はしご・風見鶏）",
+   "group": "play",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 260,
+    "h": 280,
+    "note": "背は島の定義の描く背（G-130。建物は2倍）。1単位 10px で焼く（ChatGPT の絵は縮めず、焼いたあと AI の 4倍拡大で 10px/単位にする）"
+   },
+   "family": "K_TOWN",
+   "k": 0.1,
+   "kEffective": 0.1,
+   "pxPerUnit": 10.0,
+   "objectPx": [
+    2600,
+    2800
+   ],
+   "bakePx": "ChatGPT の寸法のまま（縮めない）",
+   "chatgptCanvas": "1024x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/facility/chicken-coop.webp",
+   "usedBy": "鶏小屋（おつかいの地区。おつかい鶏が住む。G-120・G-136）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A charming wooden chicken-coop house, about 1.8 characters tall and about as wide as tall, standing on short sturdy wooden stilts, with walls of barn-red (#B5533C) painted vertical wooden planks with cream-white trim and a steep gable roof of honey-coloured straw thatch: a rounded snow cap along the ridge and the eaves but most of the golden thatch still showing, warm bulbs along the roof edge. A wooden door in the middle of the front with a small fir wreath, reached by two wooden steps. SIGNATURE: a small arched hen door at the lower right with a wooden ramp with cross slats leading up to it; a big wooden hanging sign cut in the silhouette of a plump hen, hanging from an iron bracket at the upper left; a little weather vane in the shape of a rooster on the ridge; a lean-to on the left side holding three round nesting boxes with straw peeking out; a wicker basket of brown eggs by the steps. No live animals.",
+   "specificChecks": "鶏の形の吊り看板と風見鶏／はしごつきの鶏の戸と巣箱／生きた鶏は描かない",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A11",
+    "A12"
+   ],
+   "replaces": [],
+   "estWebpBytes": 600000,
+   "note": "2026-12-09 に足した（第2版の新しい施設。G-130 の 17.1 で絵が無かった3つ）",
+   "drawStep": 24
   }
  ],
  "keep": [
