@@ -349,6 +349,8 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "romania", city: "timisoara", slug: "mcdonalds", crumb: "マクド" },
   /* ブカレストの軍事博物館に建国記念日に行ってきた【2026年12月】（F-097。軍事博物館のショートの行き先。#1663）。街の面はもう公開 */
   { country: "romania", city: "bucharest", slug: "military-museum", crumb: "軍事博物館" },
+  /* 冬のベオグラードに着いたら道が凍っていた【2026年12月】（F-097。セルビアに着いた次の日のショートの行き先。制作 #1669。すき焼きと同じ型）。街の面はもう公開 */
+  { country: "serbia", city: "belgrade", slug: "ice", crumb: "凍った道" },
   /* ブカレストで名物の揚げパンケーキ、パパナシを食べてきた【2026年12月】（F-097。パパナシのショートの行き先。制作 #1667。クスクスと同じ型）。街の面はもう公開 */
   { country: "romania", city: "bucharest", slug: "papanasi", crumb: "パパナシ" },
   /* スコピエで野良猫に餌付けしてきた【2026年11月】（F-097。野良猫のショートの行き先。マトカ渓谷と同じ型）。街の面はもう公開 */
