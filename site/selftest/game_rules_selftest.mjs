@@ -154,7 +154,9 @@ for (const p of G.PLOTS) {
   /* 1品目は早い料理（だれでも持っている。0054）、2品目はその建物の国で作った料理 */
   ok(G.earlyDishes().includes(dishes[0]), `建物の1品目が早い料理でない: ${p.id} ${dishes[0]}`);
   /* その国で作った料理がまだ無い建物（セルビアの候補）だけ、1品で置ける */
-  ok(dishes.length === 2 ? RECIPES.find((x) => x.slug === dishes[1])?.country === p.country : !RECIPES.some((x) => x.country === p.country), `建物の2品目が、その建物の国の料理でない: ${p.id} ${dishes[1]}`);
+  /* はじめに置く数軒（`QUEST.earlyPlots`）は、2品目も早い料理（5-4） */
+  const firstFew = G.plotOrder().slice(0, G.QUEST.earlyPlots).some((x) => x.id === p.id);
+  ok(firstFew ? dishes.every((d) => G.earlyDishes().includes(d)) : dishes.length === 2 ? RECIPES.find((x) => x.slug === dishes[1])?.country === p.country : !RECIPES.some((x) => x.country === p.country), `建物の2品目が、その建物の国の料理でない（はじめの数軒は早い料理でない）: ${p.id} ${dishes[1]}`);
   /* 絵（建った・まだ）と、遊び方の面（/play）の写し。**建物の候補は全部 PLOTS に在り、絵は描けたものから入る**
      （0054 決定16）。絵の無い候補は島の上と紹介の面に出ない（一覧で書き出す）。絵の行が在れば、ファイルと写しまで揃う */
   if (!ART[`${p.id}:built`] && !ART[`${p.id}:plan`]) {
@@ -262,7 +264,7 @@ ok(G.itemValue(G.dishKey("biryani")) === G.dishValue("biryani"), "持ち物の�
     ok(G.recipeGate(order[i]) === order[i - 1], `熟練の条件の料理が並びの1つ前でない: ${order[i]}`);
   }
   ok(G.recipeGate(order[0]) === null && G.recipeUnlocked(order[0], {}), "最初の1品に条件が付いた");
-  /* 関所を見るのは、建設クエストの条件に無い料理（条件の料理は関所なしで並ぶ。4-3） */
+  /* 関所を見るのは、建設中の予定地の条件に無い料理（建設中の予定地が無ければ、全部の料理に関所。5-3） */
   const qd = G.questDishes();
   const i2 = order.findIndex((slug, i) => i >= 2 && !qd.has(slug));
   const second = order[i2];
@@ -336,12 +338,16 @@ ok(G.adDay(Date.UTC(2026, 11, 8, 18, 59)) === "2026-12-08" && G.adDay(Date.UTC(2
   const order = G.recipeOrder();
   const at = G.MASTERY_STEPS[G.RECIPE_STARS_TO_UNLOCK - 1];
   ok(G.RECIPE_STARS_TO_UNLOCK === 3 && at === 10, `熟練の条件が星3（10回）でない（${G.RECIPE_STARS_TO_UNLOCK}・${at}回）`);
-  /* 建設クエストの条件の料理は、関所なしで並ぶ（4-3）。関所を見るのは、条件に無い料理 */
-  const quest = G.questDishes();
+  /* **建設中の予定地**の条件の料理だけが、関所なしで並ぶ（5-3）。置かれる前・建ったあとの予定地の料理は関所が残る */
+  const building = ["column-theatre"];
+  const quest = G.questDishes(building);
+  ok(quest.has("biryani") && G.questDishes().size === 0, "関所を外す料理が、建設中の予定地の条件の料理になっていない");
+  ok(G.recipeUnlocked("biryani", {}, [], building) && !G.recipeUnlocked("biryani", {}), "建設中でない予定地の料理の関所が外れた（または建設中の料理の関所が残った）");
+  ok(JSON.stringify(G.buildingPlots({ base: { a: {}, "white-stairs": {}, "column-theatre": {} }, open: { "white-stairs": 1 } })) === JSON.stringify(["column-theatre"]), "建設中の予定地の数えかたが、置かれていて建っていないものでない");
   const gated = order.find((slug, i) => i > 1 && !quest.has(slug));
   ok(!!gated && !G.recipeUnlocked(gated, {}) && G.recipeUnlocked(gated, {}, [gated]), "控えに在るレシピが閉じた");
-  ok([...quest].every((slug) => G.recipeUnlocked(slug, {})), "建設クエストの条件の料理が、関所なしで並ばない");
-  const adds = G.shelfAdds({ [order[0]]: at }, [order[0]], []);
+  ok([...quest].every((slug) => G.recipeUnlocked(slug, {}, [], building)), "建設中の予定地の条件の料理が、関所なしで並ばない");
+  const adds = G.shelfAdds({ [order[0]]: at }, [order[0]], [], building);
   ok(adds.includes(order[1]) && adds.every((slug) => slug === order[1] || quest.has(slug)), `星に届いた次のレシピと条件の料理だけを控えに足さない ${JSON.stringify(adds)}`);
   const rest = (owned, shelf) => G.shelfAdds({ [order[0]]: at }, owned, shelf).filter((slug) => !quest.has(slug));
   ok(rest([order[0], order[1]], []).length === 0 && rest([order[0]], [order[1]]).length === 0, "持っている・控えたレシピを、また控えに足した");
@@ -351,21 +357,50 @@ ok(G.adDay(Date.UTC(2026, 11, 8, 18, 59)) === "2026-12-08" && G.adDay(Date.UTC(2
   ok(G.DISH_MARKUP.maxMinutes > 0 && G.GAME_RECIPES.every((r) => r.minutes <= G.DISH_MARKUP.maxMinutes || G.marketMargin(r.slug) <= G.MARKET_MARGIN[1]), "料理のめやすの調理時間に上限が無い");
 }
 
-/* 10. 買い取り台・予定地の置きかた・案内の時短（決定の記録 0054・4-1〜4-6） */
+/* 10. 住人の注文の板・予定地の置きかた・案内の時短（決定の記録 0054・4-1〜4-6・5-2〜5-5） */
 {
-  /* 買い取りの値段は料理のめやすから手数料を引いたもの。いちばん安い段で材料を買って作って売ると、手数料のあと5〜15% */
+  /* 注文のお礼の1皿は料理のめやすから手数料を引いたもの。いちばん安い段で材料を買って作って納めると、手数料のあと5〜15% */
   for (const r of G.GAME_RECIPES) {
     const v = G.dishValue(r.slug);
-    ok(G.buybackPrice(r.slug) === v - G.marketFee(v), `買い取りの値段が料理のめやすから決まらない: ${r.slug}`);
+    ok(G.orderPrice(r.slug) === v - G.marketFee(v), `注文のお礼が料理のめやすから決まらない: ${r.slug}`);
     const m = G.marketMargin(r.slug);
     ok(m >= G.MARKET_MARGIN[0] && m <= G.MARKET_MARGIN[1], `いちばん安い段で買って作って売った儲けが幅の外: ${r.slug} ${(m * 100).toFixed(1)}%`);
   }
   ok(G.MARKET.steps[0] === 0.95 && G.MARKET.steps[G.MARKET.steps.length - 1] === 1.2, `値段の段が 0.95〜1.2 倍でない（${G.MARKET.steps.join(",")}）`);
-  ok(Number.isInteger(G.BUYBACK.perDay) && G.BUYBACK.perDay >= 1, "買い取りの1日の上限が正の整数でない");
-  /* 予定地は見た日の順に、最初の受け取りから3日ごと。最初の受け取りが無ければ置かない */
+  ok(Number.isInteger(G.ORDERS.perDay) && G.ORDERS.perDay >= 1 && G.ORDERS.board > G.ORDERS.perDay, "注文の1日の枚数が正の整数でない・板の枚数より少なくない");
+  /* 注文の板: 種と日付とレシピだけで決まる（同じなら同じ板）。持っているレシピだけ。お礼は1皿のお礼 × 皿数 */
+  {
+    const rs = G.recipeOrder().slice(0, 5);
+    const b1 = G.dailyOrders(7, "2026-12-09", rs);
+    const b2 = G.dailyOrders(7, "2026-12-09", rs);
+    const b3 = G.dailyOrders(7, "2026-12-10", rs);
+    ok(b1.length === G.ORDERS.board && JSON.stringify(b1) === JSON.stringify(b2), "注文の板が、同じ種・日付・レシピで同じにならない");
+    ok(b1.every((o) => rs.includes(o.slug) && o.n >= G.ORDERS.dishes[0] && o.n <= G.ORDERS.dishes[1] && o.coins === G.orderPrice(o.slug) * o.n), "注文が持っていないレシピ・幅の外の皿数・お礼の式の外");
+    ok(new Set(b1.map((o) => o.slug)).size === b1.length, "レシピが板の枚数より多いのに、同じ料理の注文が重なった");
+    ok(JSON.stringify(b1) !== JSON.stringify(b3), "注文の板が、日が変わっても入れ替わらない");
+    ok(G.dailyOrders(7, "2026-12-09", []).length === 0, "レシピの無い人に注文が出た");
+  }
+  /* 予定地は、絵のあるものを見た日の順に、待ちのあいだ1日1軒・建設中が3軒未満のとき（5-4） */
   const po = G.plotOrder();
   ok(po.every((p, i) => i === 0 || po[i - 1].seen.date <= p.seen.date), "予定地を置く順が、見た日の順でない");
-  ok(G.plotDueAt(po[0].id, null) === null && G.plotDueAt(po[0].id, 1000) === 1000 && G.plotDueAt(po[2].id, 1000) === 1000 + 2 * G.QUEST.placeEveryDays * 86_400_000, "予定地を置く時刻が、最初の受け取りから3日ごとでない");
+  ok(po.length === G.PLOTS_DRAWN.length && po.every((p) => G.PLOTS_DRAWN.includes(p.id)), "絵の無い予定地が置く順に入った");
+  {
+    const ART = JSON.parse(readFileSync(join(REPO, "site", "public", "game", "art.json"), "utf8"));
+    const drawn = G.PLOTS.filter((p) => `${p.id}:built` in ART).map((p) => p.id).sort();
+    ok(JSON.stringify(drawn) === JSON.stringify([...G.PLOTS_DRAWN].sort()), `PLOTS_DRAWN が art.json の建った絵の行と合わない（絵あり: ${drawn.join(",")}）`);
+  }
+  ok(po.slice(0, G.QUEST.earlyPlots).every((p) => p.needs.every((n) => n.kind !== "dish" || G.earlyDishes().includes(n.slug))), "はじめに置く数軒の料理が、早い料理だけでない");
+  {
+    const D = 86_400_000;
+    const t = 1_000_000;
+    ok(G.nextPlot({ base: {}, open: {}, first: null }, t) === null, "最初の受け取りが無いのに予定地を置いた");
+    ok(G.nextPlot({ base: {}, open: {}, first: t }, t)?.id === po[0].id, "最初の受け取りのまとめで、1軒目を置かない");
+    const b1 = { [po[0].id]: { [G.PLACED_KEY]: t } };
+    ok(G.nextPlot({ base: b1, open: {}, first: t }, t + D - 1) === null && G.nextPlot({ base: b1, open: {}, first: t }, t + D)?.id === po[1].id, "待ちのあいだ1日1軒になっていない");
+    const b3 = Object.fromEntries(po.slice(0, G.QUEST.maxBuilding).map((p, i) => [p.id, { [G.PLACED_KEY]: t + i * D }]));
+    ok(G.nextPlot({ base: b3, open: {}, first: t }, t + 30 * D) === null, `建設中が${G.QUEST.maxBuilding}軒あるのに次を置いた`);
+    ok(G.nextPlot({ base: b3, open: { [po[0].id]: t + 5 * D }, first: t }, t + 30 * D)?.id === po[G.QUEST.maxBuilding].id, "1軒建ったのに次を置かない");
+  }
   ok(G.PLOTS.some((p) => p.id === "statue-bridge") && !G.PLOTS.some((p) => p.id === "stone-bridge"), "石の橋が銅像の橋に差し替わっていない");
   ok(new Set(G.PLOTS.map((p) => p.id)).size === G.PLOTS.length, "予定地の id が重なった");
   ok(G.QUEST.errands.s === 10 && G.QUEST.errands.m === 6 && G.QUEST.errands.l === 4 && G.QUEST.scale.exp === 0.8, "おつかいの基準が 小10・中6・大4、指数 0.8 でない");
@@ -449,6 +484,12 @@ const BREAKS = {
   "coin-inflow": (m) => (m.dishes.one.inflow.total = B.inflow[1] + 1),
   /* はじめに表に在る建物が、置かれてから2週より遅い */
   "first-plots": (m) => (m.firstPlots.lag = B.firstPlotLag + 1),
+  /* 定常の島に入るコインが帯より多い（5-6） */
+  "coin-steady": (m) => (m.dishes.one.steady.inflow = B.inflow[1] + 1),
+  /* 定常で素材が市場で動かない（5-6） */
+  "steady-market": (m) => (m.dishes.two.steady.materials = 0),
+  /* 建設中が上限より多い（5-4） */
+  "plot-building": (m) => (m.dishes.one.maxBuilding = G.QUEST.maxBuilding + 1),
 };
 /* 帯のはしの対照をもう何本か（同じ行の別のはし）。狙った行だけが落ちること */
 const EDGE_BREAKS = {
@@ -464,6 +505,9 @@ const EDGE_BREAKS = {
   "small-plot": [(m) => (m.small["3"].lagMax = B.smallPlotLagMax + 1), (m) => (m.small["3"].sameDay = 1), (m) => (m.small["1c"].lag = B.smallPlotLag + 1), (m) => (m.small["2c"].lag = B.smallPlotLag + 1)],
   "coin-inflow": [(m) => (m.dishes.two.inflow.total = B.inflow[0] - 1)],
   "first-plots": [(m) => (m.firstPlots.lagMax = B.firstPlotLagMax + 1)],
+  "coin-steady": [(m) => (m.dishes.two.steady.inflow = B.inflow[0] - 1)],
+  "steady-market": [(m) => (m.dishes.one.steady.capShare = B.orderCapMax + 0.01)],
+  "plot-building": [(m) => (m.small["3c"].p90 = B.smallPlotP90 + 1), (m) => (m.small["1c"].building = G.QUEST.maxBuilding + 1)],
   "dish-market": [(m) => (m.dishes.two.perPerson = B.perPerson - 0.1), (m) => ((m.dishes.two.deliveredShare = 0), (m.dishes.two.dishShare = B.dishUse - 0.01))],
   "starter-gone": [(m) => (m.starter.pickMedium.goneDay = B.starterGoneDays + 1), (m) => (m.starter.beginner.expired = 1)],
 };

@@ -175,6 +175,8 @@ export const CHAPTER_KINDS = {
  * 表紙の島は章の「いま」の島なので（0051 決定1）、1つの島で遊べる長さのめやすがこれ。帯はこの日で判定する
  */
 export const HARD_HORIZON = 120;
+/** 定常を測りはじめる日（13週目の頭。5-6: 島に入るコイン・素材の売買・注文の上限に届いた日の割合は、ここから測る） */
+export const STEADY_FROM = 91;
 
 /**
  * 章の長さの幅（`site/content/chapters.ts` の全章: 北欧16日〜コーカサス約440日）。いちばん難しいものは
@@ -248,6 +250,12 @@ export const DIFFICULTY_BANDS = {
   firstPlotLagMax: 28,
   /** はじめのジュエル: 案内の動きの違う人（パンを待つ人・中の冒険を選ぶ人を含む）の全員が、始めてからこの日数のうちに使い切る */
   starterGoneDays: 1,
+  /** 定常（`STEADY_FROM` 日目から）の素材の市場の売買（島で1日。いまの島・2国と1国。これ以上。5-6）。三巡目の検証では 0〜0.1 */
+  steadyMaterials: 0.5,
+  /** 定常で、注文を1日の上限まで納めた人の日の割合（これ以下。5-6）。上限がいつも当たるなら、遊び方の差が手元に出ない */
+  orderCapMax: 0.9,
+  /** 人の少ない島（3人・1日2回の人だけの島）で、足した建物が置かれてから建つまでの9割点（日。以内。5-6） */
+  smallPlotP90: 21,
 };
 
 /** 最後のかまど */
@@ -461,9 +469,13 @@ function newWorld(sc, seed) {
     boughtForQuest: 0, // 建設クエストのために市場で買った皿
     listings: new Map(), // itemKey → [{id, seller, price, step, qty, t}]
     nextListing: 1,
-    ledger: { starter: 0, errand: 0, buyback: 0, recipes: 0, fees: 0 },
-    boughtBack: 0, // 買い取り台に売った皿（4-1）
-    backBy: {}, // 料理 → 買い取り台に売った皿
+    ledger: { starter: 0, errand: 0, orders: 0, recipes: 0, fees: 0 },
+    boughtBack: 0, // 住人の注文に納めた皿（5-2）
+    backBy: {}, // 料理 → 注文に納めた皿
+    maxBuilding: 0, // 建設中の同時の軒数のいちばん多いとき（5-6）
+    steady: null, // 定常（`STEADY_FROM` 日目の頭）の控え（5-6）
+    steadyDays: 0, // 定常のあいだの、遊んだ人の日数
+    steadyCapDays: 0, // 定常のあいだに、その日の注文を上限まで納めた人の日数
     first: null, // 島で最初に受け取った時刻（分。予定地を3日ごとに置く起点。口の `IslandView.first`）
     placedDay: {}, // 予定地 → 島に置いた日
     drawn: {}, // 素材 → 引いた枚数（島の合計）
@@ -539,6 +551,8 @@ function release(w, week, day) {
       memory: "sim",
       needs: G.questNeeds(plotDishes(pool, n), PLOT_TIERS[n % PLOT_TIERS.length]),
     });
+    /* 毎週足す建物は、絵と一緒に足す（絵の無い予定地は置く順に入らない。`G.PLOTS_DRAWN`） */
+    G.PLOTS_DRAWN.push(id);
     w.addedPlots[id] = day;
   }
   noteUnlocks(w, day, day * DAY);
@@ -563,20 +577,41 @@ function activeCount(w, t) {
  */
 function noteUnlocks(w, day, t) {
   if (w.first === null && (Object.values(w.cooks).some((n) => n > 0) || Object.values(w.errands).some((n) => n > 0))) w.first = t;
-  for (const p of G.PLOTS) {
-    if (w.plotBase[p.id] !== undefined) continue;
-    /* 一斉に置かない: 見た日の順に、最初の受け取りから3日ごと（`G.plotDueAt`。4-4）。人数は最低1人 */
-    const due = G.plotDueAt(p.id, w.first === null ? null : w.first * MS);
-    if (due === null || t * MS < due) continue;
-    w.plotBase[p.id] = G.questBase(p, tally(w));
-    w.plotPeople[p.id] = Math.max(1, activeCount(w, t));
-    w.placedDay[p.id] = day;
+  /* 一斉に置かない: 絵のある予定地を見た日の順に、待ちのあいだ1日1軒・建設中が3軒未満のとき（`G.nextPlot`。5-4）。
+     1回のまとめで1軒（口の `rollup` と同じ）。人数は最低1人 */
+  const open = Object.fromEntries(Object.keys(w.plotDay).map((id) => [id, 1]));
+  const put = G.nextPlot({ base: w.plotBase, open, first: w.first === null ? null : w.first * MS }, t * MS);
+  if (put) {
+    w.plotBase[put.id] = { ...G.questBase(put, tally(w)), [G.PLACED_KEY]: t * MS };
+    w.plotPeople[put.id] = Math.max(1, activeCount(w, t));
+    w.placedDay[put.id] = day;
   }
   for (const s of G.STOVES) if (!(s.id in w.stoveDay) && G.isOpen(s, w.cooks)) w.stoveDay[s.id] = day;
   for (const p of G.PLOTS) if (!(p.id in w.plotDay) && G.isBuilt(p, tally(w))) w.plotDay[p.id] = day;
+  /* 建設中の同時の軒数（5-6。帯の「同時の軒数」） */
+  const building = G.PLOTS.filter((x) => w.plotBase[x.id] !== undefined && !(x.id in w.plotDay)).length;
+  if (building > w.maxBuilding) w.maxBuilding = building;
 }
 
 /* ------------------------------------------------------------ 遊ぶ人 */
+
+/** 建設中の予定地（置かれていて、まだ建っていない）。レシピの関所を外す料理を決める（`G.recipeUnlocked`。5-3） */
+function buildingOf(w) {
+  return G.PLOTS.filter((x) => w.plotBase[x.id] !== undefined && !(x.id in w.plotDay)).map((x) => x.id);
+}
+
+/**
+ * **コインを使う**（使い道の口の形。口の `payCoins` と同じ。5-7: 畑・ペット・終盤のレシピの試算がここを通す）。
+ * 足りなければ false。使った分は帳尻（`ledger.sinks`）に入る
+ */
+export function spendCoins(w, p, coins, kind = "other") {
+  if (!(coins > 0) || p.coins < coins) return false;
+  p.coins -= coins;
+  w.ledger.sinks = (w.ledger.sinks ?? 0) + coins;
+  p.stats.sinks = (p.stats.sinks ?? {});
+  p.stats.sinks[kind] = (p.stats.sinks[kind] ?? 0) + coins;
+  return true;
+}
 
 function newPlayer(w, id, type, seed) {
   const T = TYPES[type];
@@ -722,7 +757,7 @@ function collect(w, p, t, day) {
     if (job && job.endsAt <= t) {
       give(p, G.dishKey(job.slug), 1);
       p.cooked[job.slug] = (p.cooked[job.slug] ?? 0) + 1;
-      p.shelf.push(...G.shelfAdds(p.cooked, [...p.recipes], p.shelf));
+      p.shelf.push(...G.shelfAdds(p.cooked, [...p.recipes], p.shelf, buildingOf(w)));
       if (p.cooked[job.slug] === G.MASTERY_STEPS[CLEAR_STARS - 1]) p.stats.clear[job.slug] = day;
       p.seen.add(job.slug);
       w.cooks[job.slug] = (w.cooks[job.slug] ?? 0) + 1;
@@ -840,7 +875,7 @@ function reserveOf(p) {
 /** レシピ屋に並んでいて（`G.recipeUnlocked`。一度並んだものは閉じない）まだ買っていない、いちばん安いもの */
 function nextRecipe(p) {
   return G.recipeOrder()
-    .filter((slug) => !p.recipes.has(slug) && G.recipeUnlocked(slug, p.cooked, p.shelf))
+    .filter((slug) => !p.recipes.has(slug) && G.recipeUnlocked(slug, p.cooked, p.shelf, p.building ?? []))
     .map((slug) => ({ slug, price: G.recipePrice(slug) }))[0];
 }
 
@@ -920,9 +955,16 @@ const PLOT_FOCUS = 2700;
  */
 const QUEST_STOVES = 2;
 /**
- * 全部の星5をめざす筋書きの人も、ほかの人と同じに割く（二巡目の検証: 割いても届く人は残る。特別扱いを外した。4-7）
+ * 全部の星5をめざす筋書き（`mastery: "balanced"`）の人だけは、建設クエストに口を割かない（コードのとおり。L3 でコメントを
+ * コードに合わせた）。割くと、40人の島の120日で全部の星5に届く30分おきの人が0人になり、いちばん難しいものの帯（G-67）を
+ * 下に外れた（三巡目の試算）。4-7 の「特別扱いの前提を外す」は、この帯を動かさずに外せる形が見つかるまで残す
  */
 const questStoves = (w) => (w.sc.mastery === "balanced" ? 0 : QUEST_STOVES);
+/**
+ * 注文の板で皿が足りない料理の重み（5-2）。建設クエスト・足された料理を追う口・星5をならす口のあとに見る（先に見ると、
+ * こまめの人が足された料理を追いきれず、週の終わりの溜まりが帯を超えた）
+ */
+const ORDER_FOCUS = 2400;
 /** 足された料理を追う重み（毎週の増え。古く足したものから） */
 const CHASE = 2500;
 /** まだ作っていない料理（図鑑）の重み。いちばん先（追う料理よりも） */
@@ -982,6 +1024,8 @@ function pickRecipe(w, p, gap, focus) {
     const n = p.cooked[r.slug] ?? 0;
     /* 建設クエストの一覧を見た回は、めざす建物の料理を、残りの皿数まで先に作る（追う料理の素材を使ってでも） */
     const forPlot = (focus?.get(r.slug) ?? 0) > 0;
+    /* 注文の板で皿が足りない料理は、先に作る（5-2。注文に納めるのがコインの入口） */
+    const forOrder = (p.wants?.get(r.slug) ?? 0) > 0;
     if (n > 0 && !forPlot && starves(p, r, target)) continue;
     const mins = G.cookMinutes(r.slug, n);
     let s = G.dishValue(r.slug);
@@ -992,6 +1036,8 @@ function pickRecipe(w, p, gap, focus) {
     else if (chasing(w) && r.slug in w.added && n < clearN) s += CHASE - w.addOrder[r.slug];
     // 全部の星5をめざす: いちばん作っていないものから（値打ちの差より、回数の差を重く見る）
     else if (w.sc.mastery === "balanced" && n < top) s += 2000 - n * 20;
+    // 注文の板で皿が足りない料理（5-2）: 追う料理・星5をならす口の次に
+    else if (forOrder) s += ORDER_FOCUS;
     // 追うものが無い口: 星の低い料理から（図鑑の星をそろえる。同じ星なら値打ちの高いもの）。
     // やり込む人は、めざす予定地の国の料理を先に
     else s -= IDLE_STAR * G.masteryStars(n);
@@ -1144,6 +1190,26 @@ function shop(w, p) {
     }
   }
   /*
+   * 注文の板で皿が足りない料理（5-2）: 材料が足りなければ、市場のいちばん安い2段（`MARKET.steps` の 0〜1）までで買って作る。
+   * 次のレシピの代は取っておく。それより高い段では儲けが出ないので買わない（冒険で集めるのを待つ）
+   */
+  {
+    const keep = nextRecipe(p)?.price ?? 0;
+    for (const [slug, lack] of p.wants ?? []) {
+      const r = G.findRecipe(slug);
+      if (!r) continue;
+      for (const [m, n] of Object.entries(r.uses)) {
+        const key = G.materialKey(m);
+        const short = n * lack - (p.bag[key] ?? 0);
+        if (short > 0 && p.coins > keep) {
+          const got = buy(w, p, key, short, 1, p.coins - keep);
+          w.buyMat = (w.buyMat ?? 0) + got;
+          p.stats.matForOrders = (p.stats.matForOrders ?? 0) + got;
+        }
+      }
+    }
+  }
+  /*
    * 建設クエストの一覧を見た回: めざす建物の料理の条件を、市場で買って届ける（画面の「あと◯皿」を見て。自分で作れる料理も、
    * かまどの時間の代わりに買う）。次のレシピの代と `QUEST_KEEP` は取っておく（全部のレシピを買ったあとのコインの使い道）
    */
@@ -1195,40 +1261,64 @@ function deliver(w, p, t, day) {
   }
 }
 
-/** 余りを市場に出す。出せる数（`MARKET.maxListings`）に限りがあるので、余りの値打ち（めやす × 数。1回に出せる数まで）の大きいものから */
 /**
- * **買い取り台に売る**（4-1）。1人1日 `G.BUYBACK.perDay` 皿まで。持っている料理のうち、ほかの料理の材料と
- * 建設クエストに届ける分（`reserveOf`・置かれた予定地の条件）を残した余りを、値段の高いものから
+ * **住人の注文に納める**（5-2。口の `order`）。その日の板（`G.dailyOrders`。朝4時で入れ替わる）のうち、皿がそろっている注文を、
+ * お礼の高いものから 1日 `G.ORDERS.perDay` 枚まで。ほかの料理の材料に要る皿（`reserveOf`）は残す
  */
-function sellBack(w, p, t) {
-  const day = Math.floor(t / DAY);
-  if (p.soldDay !== day) { p.soldDay = day; p.soldToday = 0; }
+function boardOf(p, t) {
+  const day = G.adDay(t * MS);
+  if (!p.orders || p.orders.day !== day) {
+    p.orders = { day, list: G.dailyOrders(p.seed, day, [...p.recipes]), done: [] };
+    if (t >= STEADY_FROM * DAY) p.steadyDay = day;
+  }
+  return p.orders;
+}
+
+function fillOrders(w, p, t) {
+  const o = boardOf(p, t);
   const need = reserveOf(p);
-  const open = new Set();
-  for (const x of G.PLOTS) if (w.plotBase[x.id] !== undefined && !(x.id in w.plotDay)) for (const n of x.needs) if (n.kind === "dish") open.add(n.slug);
-  const dishes = Object.keys(p.bag)
-    .filter((k) => k.startsWith("d:"))
-    .map((k) => ({ k, slug: k.slice(2), extra: (p.bag[k] ?? 0) - Math.max(need[k] ?? 0, open.has(k.slice(2)) ? 3 : 0) }))
-    .filter((x) => x.extra > 0)
-    .sort((a, b) => G.buybackPrice(b.slug) - G.buybackPrice(a.slug) || (a.k < b.k ? -1 : 1));
-  for (const x of dishes) {
-    const n = Math.min(x.extra, G.BUYBACK.perDay - p.soldToday);
-    if (n <= 0) break;
-    p.bag[x.k] -= n;
-    if (p.bag[x.k] === 0) delete p.bag[x.k];
-    const coins = G.buybackPrice(x.slug) * n;
-    p.coins += coins;
-    p.soldToday += n;
-    w.ledger.buyback += coins;
-    w.boughtBack += n;
-    w.backBy[x.slug] = (w.backBy[x.slug] ?? 0) + n;
-    p.stats.buyback = (p.stats.buyback ?? 0) + coins;
-    p.stats.buybackDishes = (p.stats.buybackDishes ?? 0) + n;
+  const cand = o.list
+    .map((x, i) => ({ ...x, i }))
+    .filter((x) => !o.done.includes(x.i) && (p.bag[G.dishKey(x.slug)] ?? 0) - (need[G.dishKey(x.slug)] ?? 0) >= x.n)
+    .sort((a, b) => b.coins - a.coins || a.i - b.i);
+  for (const x of cand) {
+    if (o.done.length >= G.ORDERS.perDay) break;
+    const k = G.dishKey(x.slug);
+    p.bag[k] -= x.n;
+    if (p.bag[k] === 0) delete p.bag[k];
+    p.coins += x.coins;
+    o.done.push(x.i);
+    w.ledger.orders += x.coins;
+    w.boughtBack += x.n;
+    w.backBy[x.slug] = (w.backBy[x.slug] ?? 0) + x.n;
+    p.stats.orders = (p.stats.orders ?? 0) + x.coins;
+    p.stats.orderDishes = (p.stats.orderDishes ?? 0) + x.n;
+    p.stats.ordersFilled = (p.stats.ordersFilled ?? 0) + 1;
+    if (o.done.length >= G.ORDERS.perDay && t >= STEADY_FROM * DAY) w.steadyCapDays += 1;
   }
 }
 
+/**
+ * 注文の板で、まだ納めていない注文のうち皿が足りないもの → 足りない皿数（料理ごと）。作る料理を選ぶ（`pickRecipe`）と、
+ * 市場で材料を買う（`shop`）が読む。きょうもう上限まで納めていれば空
+ */
+function orderWants(p, t) {
+  const o = boardOf(p, t);
+  const out = new Map();
+  if (o.done.length >= G.ORDERS.perDay) return out;
+  for (const [i, x] of o.list.entries()) {
+    if (o.done.includes(i)) continue;
+    const lack = x.n - (p.bag[G.dishKey(x.slug)] ?? 0);
+    if (lack > 0) out.set(x.slug, Math.max(out.get(x.slug) ?? 0, lack));
+  }
+  return out;
+}
+
+/** 素材の余りがこれより多い人は、いちばん安い段で出す（`sell`） */
+const SURPLUS = 10;
+
 function sell(w, p, t) {
-  sellBack(w, p, t);
+  fillOrders(w, p, t);
   const need = reserveOf(p);
   const grindR = p.grind ? G.findRecipe(p.grind) : null;
   const extras = Object.keys(p.bag)
@@ -1241,7 +1331,8 @@ function sell(w, p, t) {
     })
     .filter((x) => x.extra >= 2)
     .sort((a, b) => b.worth - a.worth || (a.key < b.key ? -1 : 1));
-  for (const { key, extra } of extras) list(w, p, key, extra, 2, t);
+  /* 余りの多い素材（`SURPLUS` 枚より多い）は、いちばん安い段で出す（早く売りたい。注文のために材料を買う人が買える。5-2） */
+  for (const { key, extra } of extras) list(w, p, key, extra, key.startsWith("m:") && extra > SURPLUS ? 0 : 2, t);
 }
 
 /**
@@ -1305,7 +1396,11 @@ function checkin(w, p, t, day, gap) {
   }
   /* 建設クエストの一覧を見る回か（やり込む人は毎回、ほかの人は `QUEST_LOOK` の割合）。見た回は、条件に合わせて動く */
   p.looked = !!p.T.builds || p.rand() < QUEST_LOOK;
+  p.building = buildingOf(w);
   buyRecipes(w, p, day);
+  /* 受け取った皿で、そろった注文を先に納める。足りない注文は、作る料理と市場の買い物に回す（5-2） */
+  fillOrders(w, p, t);
+  p.wants = orderWants(p, t);
   shop(w, p);
   /* 受け取った料理・市場で買った料理は、ほかの料理の材料にする前に届ける（建設クエストの一覧を見た回だけ） */
   deliver(w, p, t, day);
@@ -1328,12 +1423,13 @@ export function simulate(name, seed) {
   if (!sc) throw new Error(`筋書きが無い: ${name}`);
   seed ??= sc.seed ?? 20261208;
   /* 毎週の増えは `G.GAME_RECIPES`・`G.PLOTS` に足すので、回し終わったら元の長さに戻す（ほかの筋書きに残さない） */
-  const keep = { recipes: G.GAME_RECIPES.length, plots: G.PLOTS.length };
+  const keep = { recipes: G.GAME_RECIPES.length, plots: G.PLOTS.length, drawn: G.PLOTS_DRAWN.length };
   try {
     return run(name, sc, seed);
   } finally {
     G.GAME_RECIPES.splice(keep.recipes);
     G.PLOTS.splice(keep.plots);
+    G.PLOTS_DRAWN.splice(keep.drawn);
   }
 }
 
@@ -1374,6 +1470,8 @@ function run(name, sc, seed) {
       }
     }
     events.sort((a, b) => a.t - b.t);
+    if (day === STEADY_FROM) w.steady = { ...w.ledger, materials: w.sold.materials, dishes: w.sold.dishes, trades: w.trades, buyMat: w.buyMat ?? 0 };
+    if (day >= STEADY_FROM) w.steadyDays += new Set(events.map((e) => e.p.id)).size;
     for (const e of events) {
       const before = e.p.coins;
       const soldBefore = e.p.stats.sold;
@@ -1400,7 +1498,7 @@ function run(name, sc, seed) {
 
 function audit(w, players, sc) {
   const coins = players.reduce((a, p) => a + p.coins, 0);
-  const expect = w.ledger.starter + w.ledger.errand + w.ledger.buyback - w.ledger.recipes - w.ledger.fees;
+  const expect = w.ledger.starter + w.ledger.errand + w.ledger.orders - w.ledger.recipes - w.ledger.fees - (w.ledger.sinks ?? 0);
   if (coins !== expect) w.violations.push(`コインがずれた: 手元 ${coins} / 帳簿 ${expect}`);
 
   const held = {};
@@ -1421,7 +1519,7 @@ function audit(w, players, sc) {
   // 買い取り台: 1人1日の上限を超えない
   for (const p of players) {
     const days = Math.max(1, sc.days - p.startDay);
-    if ((p.stats.buybackDishes ?? 0) > days * G.BUYBACK.perDay) w.violations.push(`買い取りの上限を超えた: ${p.id}`);
+    if ((p.stats.ordersFilled ?? 0) > (days + 1) * G.ORDERS.perDay) w.violations.push(`注文の上限を超えた: ${p.id}`);
   }
 
   // ジュエル: 付いた − 使った − 消えた = 手元（束の合計とも合う）
@@ -1591,7 +1689,7 @@ function marketOf(res) {
   const stay = players.filter((p) => p.T.quitDay === undefined && p.started);
   const days = stay.reduce((a, p) => a + Math.max(1, sc.days - p.startDay), 0);
   /* 売上は市場（手数料のあと）と買い取り台の合計（4-1: 料理には必ず買い手がいる） */
-  const sold = stay.reduce((a, p) => a + p.stats.sold + (p.stats.buyback ?? 0), 0);
+  const sold = stay.reduce((a, p) => a + p.stats.sold + (p.stats.orders ?? 0), 0);
   return {
     made,
     dishesSold: w.sold.dishes,
@@ -1607,8 +1705,20 @@ function marketOf(res) {
     boughtBackShare: made ? w.boughtBack / made : null,
     inflow: (() => {
       const all = players.filter((p) => p.started).reduce((a, p) => a + Math.max(1, Math.min(sc.days, p.T.quitDay !== undefined ? p.startDay + p.T.quitDay : sc.days) - p.startDay), 0);
-      return all ? { errand: w.ledger.errand / all, buyback: w.ledger.buyback / all, total: (w.ledger.errand + w.ledger.buyback) / all } : null;
+      return all ? { errand: w.ledger.errand / all, orders: w.ledger.orders / all, total: (w.ledger.errand + w.ledger.orders) / all } : null;
     })(),
+    /* 定常（`STEADY_FROM` 日目から。5-6）: 島に入るコイン（1人1日）・素材の市場の売買（島で1日）・注文を上限まで納めた日の割合 */
+    steady: (() => {
+      const a = w.steady;
+      if (!a || !w.steadyDays) return null;
+      const days = sc.days - STEADY_FROM;
+      return {
+        inflow: (w.ledger.errand - a.errand + w.ledger.orders - a.orders) / w.steadyDays,
+        materials: (w.sold.materials - a.materials) / days,
+        capShare: w.steadyCapDays / w.steadyDays,
+      };
+    })(),
+    maxBuilding: w.maxBuilding,
   };
 }
 
@@ -1718,7 +1828,15 @@ export function measureDifficulty(byName) {
       ["3", "3c", "1c", "2c"].map((k) => {
         const runs = SMALL_PLOT_SCENARIOS.filter((n) => n.startsWith(`weekly-${k}-`)).map((n) => byName[n]);
         const lags = runs.flatMap((s) => s.plotLags);
-        return [k, { lag: lags.length ? median(lags) : null, lagMax: lags.length ? Math.max(...lags) : null, sameDay: runs.reduce((a, s) => a + s.plotsSameDay, 0), runs: runs.length }];
+        const sorted = [...lags].sort((a, b) => a - b);
+        return [k, {
+          lag: lags.length ? median(lags) : null,
+          lagMax: lags.length ? Math.max(...lags) : null,
+          p90: lags.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.9))] : null,
+          building: Math.max(0, ...runs.map((s) => s.market?.maxBuilding ?? 0)),
+          sameDay: runs.reduce((a, s) => a + s.plotsSameDay, 0),
+          runs: runs.length,
+        }];
       }),
     ),
     /* 40人の島: 置いた日に建たない（人数の係数の上の側） */
@@ -1863,14 +1981,38 @@ export function judgeDifficulty(m, B = DIFFICULTY_BANDS) {
     },
     {
       id: "coin-inflow",
-      what: "島に入るコイン: いまの島（2国・1国）で、お礼と買い取り台の合計（1人1日）",
-      band: `${B.inflow[0]}〜${B.inflow[1]}コイン（前の版のお礼だけで 212。買い取り台の分だけお礼を減らす）`,
+      what: "島に入るコイン: いまの島（2国・1国）で、お礼と住人の注文の合計（1人1日。全期間）",
+      band: `${B.inflow[0]}〜${B.inflow[1]}コイン（前の版のお礼だけで 212。注文の分だけお礼を減らす）`,
       got: ["two", "one"].map((k) => `${k === "two" ? "2国" : "1国"} ${num(m.dishes[k].inflow?.total) ? m.dishes[k].inflow.total.toFixed(0) : "—"}（お礼${num(m.dishes[k].inflow?.errand) ? m.dishes[k].inflow.errand.toFixed(0) : "—"}）`).join("／"),
       ok: ["two", "one"].every((k) => num(m.dishes[k].inflow?.total) && m.dishes[k].inflow.total >= B.inflow[0] && m.dishes[k].inflow.total <= B.inflow[1]),
     },
     {
+      id: "coin-steady",
+      what: `島に入るコイン（定常）: いまの島（2国・1国）の${STEADY_FROM}日目から、お礼と注文の合計（1人1日。5-6）`,
+      band: `${B.inflow[0]}〜${B.inflow[1]}コイン`,
+      got: ["two", "one"].map((k) => `${k === "two" ? "2国" : "1国"} ${num(m.dishes[k].steady?.inflow) ? m.dishes[k].steady.inflow.toFixed(0) : "—"}`).join("／"),
+      ok: ["two", "one"].every((k) => num(m.dishes[k].steady?.inflow) && m.dishes[k].steady.inflow >= B.inflow[0] && m.dishes[k].steady.inflow <= B.inflow[1]),
+    },
+    {
+      id: "steady-market",
+      what: `市場（定常）: いまの島（2国・1国）の${STEADY_FROM}日目から、素材の売買と、注文を上限まで納めた日の割合（5-6）`,
+      band: `素材の売買 ${B.steadyMaterials}件/日以上・上限に届いた日 ${Math.round(B.orderCapMax * 100)}%以下`,
+      got: ["two", "one"].map((k) => `${k === "two" ? "2国" : "1国"} 素材${num(m.dishes[k].steady?.materials) ? m.dishes[k].steady.materials.toFixed(2) : "—"}件/日・上限${num(m.dishes[k].steady?.capShare) ? Math.round(m.dishes[k].steady.capShare * 100) : "—"}%`).join("／"),
+      ok: ["two", "one"].every((k) => num(m.dishes[k].steady?.materials) && m.dishes[k].steady.materials >= B.steadyMaterials && m.dishes[k].steady.capShare <= B.orderCapMax),
+    },
+    {
+      id: "plot-building",
+      what: "建設クエスト: 建設中の同時の軒数と、人の少ない島の置かれてから建つまでの9割点（5-4・5-6）",
+      band: `建設中は ${G.QUEST.maxBuilding}軒まで（いまの島・人の少ない島）・3人の島と1日2回の人だけの島の9割点 ${B.smallPlotP90}日以内`,
+      got: `いまの島 2国${m.dishes.two.maxBuilding ?? "—"}軒・1国${m.dishes.one.maxBuilding ?? "—"}軒／人の少ない島 ${["3", "3c", "1c", "2c"].map((k) => m.small[k].building).join("・")}軒／9割点 3人${m.small["3"].p90}日・1日2回${m.small["3c"].p90}日`,
+      ok:
+        ["two", "one"].every((k) => num(m.dishes[k].maxBuilding) && m.dishes[k].maxBuilding <= G.QUEST.maxBuilding) &&
+        ["3", "3c", "1c", "2c"].every((k) => m.small[k].building <= G.QUEST.maxBuilding) &&
+        ["3", "3c"].every((k) => num(m.small[k].p90) && m.small[k].p90 <= B.smallPlotP90),
+    },
+    {
       id: "first-plots",
-      what: "建設クエスト: はじめに表に在る建物（見た日の順に3日ごとに置く）が、いまの島（2国・1国）で置かれてから建つまで",
+      what: "建設クエスト: はじめに表に在る建物（絵のあるものを見た日の順に、待ちのあいだ1日1軒）が、いまの島（2国・1国）で置かれてから建つまで",
       band: `中央値 ${B.firstPlotLag}日以内・いちばん遅いものも${B.firstPlotLagMax}日以内`,
       got: `${m.firstPlots.n}軒・中央値 ${m.firstPlots.lag ?? "—"}日・最も遅い${m.firstPlots.lagMax ?? "—"}日`,
       ok: m.firstPlots.n > 0 && num(m.firstPlots.lag) && m.firstPlots.lag <= B.firstPlotLag && m.firstPlots.lagMax <= B.firstPlotLagMax,
@@ -1935,8 +2077,9 @@ export function toMarkdown(s) {
     );
   }
   out.push(
-    `- 市場の取引 ${s.trades} 回。コイン: はじめ ${s.ledger.starter} + お礼 ${s.ledger.errand} + 買い取り ${s.ledger.buyback} − レシピ ${s.ledger.recipes} − 手数料 ${s.ledger.fees}`,
-    ...(s.market?.inflow ? [`- 島に入るコイン（1人1日）: お礼 ${s.market.inflow.errand.toFixed(1)} + 買い取り ${s.market.inflow.buyback.toFixed(1)} = ${s.market.inflow.total.toFixed(1)}。買い取り台に売った ${s.market.boughtBack}皿（${(100 * (s.market.boughtBackShare ?? 0)).toFixed(1)}%）`] : []),
+    `- 市場の取引 ${s.trades} 回。コイン: はじめ ${s.ledger.starter} + お礼 ${s.ledger.errand} + 注文 ${s.ledger.orders} − レシピ ${s.ledger.recipes} − 手数料 ${s.ledger.fees}`,
+    ...(s.market?.inflow ? [`- 島に入るコイン（1人1日）: お礼 ${s.market.inflow.errand.toFixed(1)} + 注文 ${s.market.inflow.orders.toFixed(1)} = ${s.market.inflow.total.toFixed(1)}。注文に納めた ${s.market.boughtBack}皿（${(100 * (s.market.boughtBackShare ?? 0)).toFixed(1)}%）`] : []),
+    ...(s.market?.steady ? [`- 定常（${STEADY_FROM}日目から）: 島に入るコイン（1人1日）${s.market.steady.inflow.toFixed(1)}・素材の市場の売買 ${s.market.steady.materials.toFixed(2)}件/日・注文を上限まで納めた日 ${(100 * s.market.steady.capShare).toFixed(0)}%・建設中の同時の軒数（最多）${s.market.maxBuilding}`] : []),
   );
   const mk = s.market;
   const pc = (x) => (typeof x === "number" ? `${(x * 100).toFixed(1)}%` : "—");
