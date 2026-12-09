@@ -1,15 +1,17 @@
 /**
- * 島のくらし（ゲーム）の**決めるところ**（`docs/island-game.md` 4・5・7・10章）。
+ * 島のくらし（ゲーム）の**決めるところ**（`docs/island-game.md` 4・5・7・10〜14章）。
  *
  * `reduce(くらし, 操作, いま, 島, まわり)` → 新しいくらし・受け取ったもの・
  * 島へのはね返り（`effects`）。**置き場も時計も読まない**（時刻は口が
- * サーバーの時計で渡す。G-90）。結果（持ち帰り・できた皿・値段）はここで決まり、
+ * サーバーの時計で渡す。G-90）。結果（持ち帰り・できた皿・値段・経験値）はここで決まり、
  * 画面から来た値は「何をしたいか」しか使わない。
  *
  * - 数と計算は `rules.gen.ts`（`site/content/game.ts` の写し）だけを使う。
  *   ここに数を書き写さない（書いてあるのは、口の都合の数だけ: 控える操作の数・券の寿命）
  * - 同じ操作の番号（`op`）が2度来たら、**前の結果を返して何も変えない**（G-92）
  * - 断るときは `Why` の言葉を1つ返し、くらしは1文字も変えない（G-95）
+ * - 第2版（決定の記録 0068）: 経験値は趣味ごと（G-108〜G-116）。施設と名所は島の全員の共同クエスト
+ *   （`stepIsland`。G-117〜G-122）。売店は買う・売る（G-123）。ペットは満腹度と病気（G-125〜G-127）
  *
  * 置き場とのやりとり（取引・数え札）は `store.ts`、口は `http.ts`。
  */
@@ -20,58 +22,70 @@ import {
   FARM,
   FIELDS,
   GAME_RECIPES,
+  HENS,
+  HOBBIES,
   MATERIALS,
-  PLOTS,
+  PET,
   QUEST,
   SKIP,
-  ORDERS,
-  PLACED_KEY,
   STALL,
   STARTER,
   STOVES,
+  WALK_SPEED,
   WEAR_DEFAULT,
   WEAR_RANGE,
   adDay,
-  buildingPlots,
-  findPet,
-  findRare,
-  rareFor,
-  rareRoll,
   cookMinutes,
-  cropMinutes,
-  dailyOrders,
-  orderKey,
-  DISH_CAP,
-  deliverRoom,
+  cookXp,
+  cropLevel,
+  DISCOVERY_XP,
+  dexHobby,
+  dexKey,
   dishKey,
+  errandBonus,
   errandHaul,
-  findErrand,
-  findRecipe,
+  errandLevel,
+  errandMinutes,
+  errandXp,
+  farmXp,
   fertilizerPrice,
   findCrop,
+  findErrand,
+  findPet,
+  findRare,
+  findRecipe,
+  fullAfterFeed,
+  fullAfterWalk,
+  growMinutes,
   harvestYield,
-  isBuilt,
-  isOpen,
+  healPrice,
+  hobbyLevel,
   jewelsToFinish,
-  nextPlot,
   materialKey,
-  questBase,
+  petFeedXp,
+  petLevel,
+  rareFor,
+  rareRoll,
+  recipeLevel,
   recipePrice,
-  recipeUnlocked,
-  shelfAdds,
+  seedPrice,
   stallPrice,
+  stallSellPrice,
+  starterSeeds,
+  stepIsland,
   tutorialSkip,
   type Act,
   type ActResult,
   type CookJob,
   type ErrandJob,
   type FarmJob,
+  type HobbyId,
   type IslandState,
   type ItemKey,
   type Listing,
   type MaterialId,
   type Me,
-  type Order,
+  type PetState,
   type Wear,
   type Why,
 } from "./rules.gen";
@@ -109,15 +123,19 @@ export type Life = {
   made: number;
   coins: number;
   bag: Record<ItemKey, number>;
+  /** 持ち物の鍵 → 最後に増えた時刻（G-140。袋に無い鍵は持たない） */
+  bagAt: Record<ItemKey, number>;
   recipes: string[];
-  /**
-   * 一度レシピ屋に並んだ、まだ買っていないレシピ（`Me.shelf`）。料理を受け取るたびに足し（`shelfAdds`）、
-   * 消さない。毎週足す料理で1つ前の料理が変わっても、ここに在るレシピは閉じない（0054）
-   */
-  shelf: string[];
   seen: string[];
   cooked: Record<string, number>;
-  errand: ErrandJob | null;
+  /** 趣味 → 累計の経験値（G-108。レベルは読むたびに表から決める） */
+  xp: Record<HobbyId, number>;
+  /** 図鑑（`dexKey` → 載った時刻。G-110・G-141） */
+  dex: Record<string, number>;
+  /** 買った種の袋（作物。G-112） */
+  seeds: string[];
+  /** おつかい鶏 → 用事。空の鶏は持たない（G-120） */
+  hens: Record<string, ErrandJob>;
   /** かまど → 用事。空のかまどは持たない */
   stoves: Record<string, CookJob>;
   /** 畑の区画 → 用事。空の区画は持たない（決定の記録 0060） */
@@ -127,8 +145,12 @@ export type Life = {
   /** これまでの収穫の回数（豊作のくじの何回目。`harvestYield`） */
   farmN: number;
   wear: Wear;
-  /** 買ったペット（`PETS` の id。決定の記録 0061）。売れない・手放せない */
+  /** 迎えたペット（`PETS` の id。決定の記録 0061）。売れない・手放せない */
   pets: string[];
+  /** 迎えたペット → 満腹度と病気（G-125〜G-127） */
+  petState: Record<string, PetState>;
+  /** 歩いた距離を前に受けた時刻（`pet.walk`。送れる距離の上限を決める） */
+  walkAt: number;
   /** おつかいで持ち帰っためずらしい品（id → 数）。売れない・市場に出せない */
   rares: Record<string, number>;
   /**
@@ -139,13 +161,10 @@ export type Life = {
   deck: Deck;
   /** 広告で進めた回数（その日の分）。日付は `adDay` */
   ads: {day: string; used: number};
-  /** 売店で買った素材の数（その日の分。運営の決定 6-2）。日付は `adDay` */
-  stall: {day: string; n: number};
   /**
-   * その日の住人の注文の板（`dailyOrders`）と、納めた注文の番号。日付は `adDay`（5-2）。
-   * **その日はじめての操作で控え**、日中にレシピを買っても板を変えない（`refreshOrders`）
+   * 売店で買った素材の数（`n`）と売った数（`sold`）と、売って受け取ったコイン（`coins`）。その日の分。日付は `adDay`（G-123）
    */
-  orders: {day: string; list: Order[]; done: number[]};
+  stall: {day: string; n: number; sold: number; coins: number};
   adTicket: AdTicket | null;
   jewelDebt: number;
   ops: OpRecord[];
@@ -154,24 +173,24 @@ export type Life = {
 
 /** 島の開き（`gameIsland/{島}` の中身のうち、ここで使うもの） */
 export type IslandView = {
+  /** 料理 → 島で受け取った皿数 */
   cooks: Record<string, number>;
-  /** 作物 → 島で収穫した回数（畑の区画の条件。決定の記録 0060） */
+  /** 作物 → 島で収穫した個数（豊作の分も。G-117） */
   harvests: Record<string, number>;
-  /** おつかいの長さ → 島で受け取った回数（建設クエストの条件。G-35） */
+  /** おつかいの長さ → 島で受け取った回数 */
   errands: Record<string, number>;
-  /** 予定地 → 料理 → 届けた皿数（建設クエストの料理の条件。0054） */
-  delivered: Record<string, Record<string, number>>;
+  /** 開いた施設・建った名所 → 開いた時刻（はじめから在る施設は載らない） */
   open: Record<string, number>;
   /**
-   * 予定地 → 島に置かれたときの数（条件の鍵 `needKey` → 数。おつかいは3つの長さ全部。G-35）。
-   * **一度書いた数は変えない。** 条件が足されて鍵が足りないときだけ、足りない鍵をそのときの数で足す
+   * 始まった島クエスト・置かれた名所 → 始まったときの数（中身の鍵 `needKey` → 数。名所は置いた時刻も）。
+   * **一度書いた数は変えない。** 中身が足されて鍵が足りないときだけ、足りない鍵をそのときの数で足す
    */
   base: Record<string, Record<string, number>>;
-  /** 予定地 → 置かれたまとめの、直近 `QUEST.activeDays` 日に遊んだ人数（`base` と一緒に1度だけ） */
+  /** 同じく → 始まったまとめの、直近 `QUEST.activeDays` 日に遊んだ人数（1度だけ） */
   people: Record<string, number>;
   /**
-   * 島で最初に料理かおつかいを受け取ったと分かったまとめの時刻（無ければ null）。予定地は、見た日の順に
-   * ここから `QUEST.placeEveryDays` 日ごとに1つ置く（`plotDueAt`。4-4）。一度書いたら変えない
+   * 島で最初に料理かおつかいを受け取ったと分かったまとめの時刻（無ければ null）。名所の予定地は、見た日の順に
+   * ここから `QUEST.placeEveryDays` 日ごとに1つ置く（`nextPlot`。4-4）。一度書いたら変えない
    */
   first?: number | null;
 };
@@ -185,7 +204,7 @@ export type Env = {
   /** その人のジュエル（ジュエルで進めるときだけ要る） */
   lots: readonly Grant[];
   /**
-   * 描いたキャラクターを持つ人か（`wear` のときだけ口が引いて渡す。G-28）。
+   * 描いたキャラクターを持つ人か（`wear`・`pet.buy` のときだけ口が引いて渡す。G-28）。
    * 引き当ては着せ替えの口と同じ（`wardrobe.ts`）。**true でなければ持たせない**
    */
   character?: boolean;
@@ -194,9 +213,8 @@ export type Env = {
 /** 島やほかの書類へのはね返り。`store.ts` が同じ取引の中で書く */
 export type Effect =
   | {kind: "cook"; slug: string}
-  | {kind: "harvest"; crop: string}
+  | {kind: "harvest"; crop: string; n: number}
   | {kind: "errand"; tier: string}
-  | {kind: "deliver"; plot: string; slug: string; n: number}
   | {kind: "jewels"; updates: LotUpdate[]};
 
 /** 1操作の結果 */
@@ -212,6 +230,8 @@ export const TICKET_MS = 15 * 60_000;
 export const OP_ID = /^[A-Za-z0-9_-]{6,64}$/;
 /** 券の番号の形 */
 export const TICKET_ID = /^[a-f0-9]{32}$/;
+/** 1回に送れる歩いた距離の形の上限（それより大きい数は形の違う要求。受ける距離は時間で切る） */
+export const WALK_MAX = WALK_SPEED * PET.walkMaxGapSec;
 
 /* ------------------------------------------------------------ 読む */
 
@@ -219,6 +239,7 @@ const isObj = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 const STOVE_IDS = new Set(STOVES.map((s) => s.id));
 const FIELD_IDS = new Set(FIELDS.map((f) => f.id));
+const HEN_IDS = new Set(HENS.map((h) => h.id));
 const CROP_IDS = new Set(CROPS.map((c) => c.id as string));
 const MATERIAL_IDS = new Set(MATERIALS.map((m) => m.id as string));
 /**
@@ -228,7 +249,7 @@ const MATERIAL_IDS = new Set(MATERIALS.map((m) => m.id as string));
 const VEG_SPLIT = ["onion", "carrot", "potato", "paprika", "garlic"];
 const SLUGS = new Set(GAME_RECIPES.map((r) => r.slug));
 const TIERS = new Set(ERRAND_TIERS.map((t) => t.id as string));
-const PLOT_IDS = new Set(PLOTS.map((p) => p.id));
+const HOBBY_IDS = HOBBIES.map((h) => h.id);
 /** 遊んだ人を数える窓（ミリ秒） */
 const ACTIVE_MS = QUEST.activeDays * 86_400_000;
 
@@ -243,6 +264,16 @@ function within(v: unknown, r: readonly number[]): v is number {
 }
 
 /**
+ * 1〜`hi` の整数か。
+ * @param {unknown} v 値
+ * @param {number} hi 上限
+ * @return {boolean} そうなら true
+ */
+function count1(v: unknown, hi: number): v is number {
+  return typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= hi;
+}
+
+/**
  * 画面から来た本文を、操作として読む。**知っている欄だけを、形を確かめて**
  * 組み直す（知らない欄は捨てる）。読めなければ null（`bad-request`）。
  * @param {unknown} body 本文
@@ -254,14 +285,18 @@ export function parseAct(body: unknown): Act | null {
   if (typeof op !== "string" || !OP_ID.test(op)) return null;
   const str = (k: string): string =>
     typeof body[k] === "string" ? (body[k] as string) : "";
+  /* おつかい鶏は省ける。載っていれば在る鶏だけ */
+  const hen = body.hen === undefined ? undefined : str("hen");
+  if (hen !== undefined && !HEN_IDS.has(hen)) return null;
   switch (body.type) {
   case "errand.start": {
     const tier = str("tier");
-    return TIERS.has(tier) ?
-      {op, type: "errand.start", tier: tier as "s" | "m" | "l"} : null;
+    if (!TIERS.has(tier)) return null;
+    return {op, type: "errand.start", tier: tier as "s" | "m" | "l",
+      ...(hen ? {hen} : {})};
   }
   case "errand.collect":
-    return {op, type: "errand.collect"};
+    return {op, type: "errand.collect", ...(hen ? {hen} : {})};
   case "cook.start": {
     const stove = str("stove");
     const slug = str("slug");
@@ -276,37 +311,18 @@ export function parseAct(body: unknown): Act | null {
     const slug = str("slug");
     return SLUGS.has(slug) ? {op, type: "recipe.buy", slug} : null;
   }
-  case "deliver": {
-    const plot = str("plot");
-    const slug = str("slug");
-    const n = body.n;
-    if (!PLOT_IDS.has(plot) || !SLUGS.has(slug)) return null;
-    if (typeof n !== "number" || !Number.isInteger(n) || n < 1 ||
-      n > QUEST.maxDeliver) {
-      return null;
-    }
-    return {op, type: "deliver", plot, slug, n};
-  }
-  case "order": {
-    const i = body.i;
-    const slug = str("slug");
-    if (typeof i !== "number" || !Number.isInteger(i) || i < 0 ||
-      i >= ORDERS.board + ORDERS.crops.cards ||
-      (!SLUGS.has(slug) && !CROP_IDS.has(slug))) {
-      return null;
-    }
-    /* 押した板の日付（6-3）。載っていれば形を見る */
-    if (body.day !== undefined) {
-      const day = str("day");
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
-      return {op, type: "order", i, slug, day};
-    }
-    return {op, type: "order", i, slug};
+  case "seed.buy": {
+    const crop = str("crop");
+    return CROP_IDS.has(crop) ?
+      {op, type: "seed.buy", crop: crop as MaterialId} : null;
   }
   case "skip": {
     const job = str("job");
     const source = str("source");
-    if (job !== "errand" && !STOVE_IDS.has(job)) return null;
+    /* `errand` は、出かけている用事のうちいちばん早く終わるもの（第1版の画面のため） */
+    if (job !== "errand" && !HEN_IDS.has(job) && !STOVE_IDS.has(job)) {
+      return null;
+    }
     if (source === "ad") {
       const ticket = str("ticket");
       return TICKET_ID.test(ticket) ?
@@ -328,24 +344,24 @@ export function parseAct(body: unknown): Act | null {
     const field = str("field");
     return FIELD_IDS.has(field) ? {op, type: "farm.harvest", field} : null;
   }
-  case "fert.buy": {
-    const n = body.n;
-    if (typeof n !== "number" || !Number.isInteger(n) || n < 1 ||
-      n > FARM.fertilizer.maxBuy) {
-      return null;
-    }
-    return {op, type: "fert.buy", n};
-  }
+  case "fert.buy":
+    return count1(body.n, FARM.fertilizer.maxBuy) ?
+      {op, type: "fert.buy", n: body.n} : null;
   case "stall.buy": {
-    /* 売店は素材だけ（料理は売らない。6-2） */
+    /* 売店が売るのは素材だけ（料理は売らない。G-123） */
     const key = str("key");
-    const n = body.n;
     if (!key.startsWith("m:") || !MATERIAL_IDS.has(key.slice(2))) return null;
-    if (typeof n !== "number" || !Number.isInteger(n) || n < 1 ||
-      n > STALL.perDay) {
-      return null;
-    }
-    return {op, type: "stall.buy", key: key as ItemKey, n};
+    return count1(body.n, STALL.perDay) ?
+      {op, type: "stall.buy", key: key as ItemKey, n: body.n} : null;
+  }
+  case "stall.sell": {
+    /* 買い取るのは素材・作物・料理（めずらしい品は袋に無い。G-123） */
+    const key = str("key");
+    const known = key.startsWith("m:") ? MATERIAL_IDS.has(key.slice(2)) :
+      key.startsWith("d:") && SLUGS.has(key.slice(2));
+    if (!known) return null;
+    return count1(body.n, STALL.sellPerDay) ?
+      {op, type: "stall.sell", key: key as ItemKey, n: body.n} : null;
   }
   case "ad.ticket":
     return {op, type: "ad.ticket"};
@@ -375,6 +391,18 @@ export function parseAct(body: unknown): Act | null {
     const pet = str("pet");
     return findPet(pet) ? {op, type: "pet.buy", pet} : null;
   }
+  case "pet.feed": {
+    const slug = str("slug");
+    return SLUGS.has(slug) ? {op, type: "pet.feed", slug} : null;
+  }
+  case "pet.walk": {
+    const d = body.d;
+    return within(d, [0, WALK_MAX]) ? {op, type: "pet.walk", d} : null;
+  }
+  case "pet.heal": {
+    const pet = str("pet");
+    return findPet(pet) ? {op, type: "pet.heal", pet} : null;
+  }
   default:
     return null;
   }
@@ -390,6 +418,20 @@ function counts(v: unknown): Record<string, number> {
   if (!isObj(v)) return out;
   for (const [k, n] of Object.entries(v)) {
     if (typeof n === "number" && Number.isInteger(n) && n > 0) out[k] = n;
+  }
+  return out;
+}
+
+/**
+ * 鍵 → 時刻・数の入れ物を読む（有限の数だけ）。
+ * @param {unknown} v 値
+ * @return {Record<string, number>} 鍵 → 数
+ */
+function numbers(v: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!isObj(v)) return out;
+  for (const [k, n] of Object.entries(v)) {
+    if (typeof n === "number" && Number.isFinite(n)) out[k] = n;
   }
   return out;
 }
@@ -415,8 +457,23 @@ function jobOf<T extends "tier" | "slug" | "crop">(
 }
 
 /**
+ * おつかいの用事を読む（長さと上乗せ）。形が違えば null。
+ * @param {unknown} v 値
+ * @return {ErrandJob | null} 用事
+ */
+function errandJobOf(v: unknown): ErrandJob | null {
+  const j = jobOf(v, "tier");
+  if (!j || !TIERS.has(j.tier)) return null;
+  const b = isObj(v) ? v.bonus : undefined;
+  return {...j, tier: j.tier as ErrandJob["tier"],
+    ...(typeof b === "number" && Number.isInteger(b) && b > 0 ?
+      {bonus: b} : {})};
+}
+
+/**
  * 書類の中身を、くらしとして読む。**まだ始めていなければ null**
  * （`made` が無い。投げ銭のジュエルの欄だけが先にあることがある）。
+ * 第1版の欄（`errand`・`orders`・`shelf`）は読まない。`errand` だけは1羽目の鶏の用事として引き継ぐ
  * @param {Record<string, unknown>} v 中身
  * @return {Life | null} くらし
  */
@@ -440,6 +497,16 @@ export function lifeOf(v: Record<string, unknown>): Life | null {
       }
     }
   }
+  const hens: Record<string, ErrandJob> = {};
+  if (isObj(v.hens)) {
+    for (const [id, j] of Object.entries(v.hens)) {
+      const job = errandJobOf(j);
+      if (job && HEN_IDS.has(id)) hens[id] = job;
+    }
+  } else {
+    const old = errandJobOf(v.errand);
+    if (old) hens[HENS[0].id] = old;
+  }
   /* 野菜を分ける前の `m:veg` は、分けたあとの野菜に順に配り直す（0060） */
   const bag = counts(v.bag);
   const veg = bag["m:veg"] ?? 0;
@@ -451,7 +518,9 @@ export function lifeOf(v: Record<string, unknown>): Life | null {
   for (const k of Object.keys(bag)) {
     if (k.startsWith("m:") && !MATERIAL_IDS.has(k.slice(2))) delete bag[k];
   }
-  const errand = jobOf(v.errand, "tier");
+  const bagAt: Record<string, number> = {};
+  const at = numbers(v.bagAt);
+  for (const k of Object.keys(bag)) if (at[k] !== undefined) bagAt[k] = at[k];
   const w = isObj(v.wear) ? v.wear : {};
   const wear: Wear = {
     dish: typeof w.dish === "string" ? w.dish : null,
@@ -462,30 +531,47 @@ export function lifeOf(v: Record<string, unknown>): Life | null {
   };
   const t = isObj(v.tutorial) ? v.tutorial : {};
   const ads = isObj(v.ads) ? v.ads : {};
-  const od = isObj(v.orders) ? v.orders : {};
   const st = isObj(v.stall) ? v.stall : {};
   const tk = isObj(v.adTicket) ? v.adTicket : null;
   const strs = (x: unknown): string[] =>
     Array.isArray(x) ? x.filter((s): s is string => typeof s === "string") : [];
+  const xpIn = numbers(v.xp);
+  const xp = {} as Record<HobbyId, number>;
+  for (const h of HOBBY_IDS) xp[h] = Math.max(0, Math.floor(xpIn[h] ?? 0));
+  const pets = strs(v.pets).filter((x) => !!findPet(x));
+  const petState: Record<string, PetState> = {};
+  const ps = isObj(v.petState) ? v.petState : {};
+  for (const id of pets) {
+    const p = isObj(ps[id]) ? ps[id] as Record<string, unknown> : {};
+    const full = typeof p.full === "number" && Number.isFinite(p.full) ?
+      Math.min(PET.full, Math.max(0, p.full)) : PET.full;
+    petState[id] = {full, sick: p.sick === true};
+  }
+  const seeds = strs(v.seeds).filter((c) => CROP_IDS.has(c));
+  for (const c of starterSeeds()) if (!seeds.includes(c)) seeds.unshift(c);
   return {
     island: String(v.island ?? ""),
     uid: String(v.uid ?? ""),
     made: v.made,
     coins: typeof v.coins === "number" ? v.coins : 0,
     bag,
+    bagAt,
     recipes: strs(v.recipes),
-    shelf: strs(v.shelf),
     seen: strs(v.seen),
     cooked: counts(v.cooked),
-    errand: errand && TIERS.has(errand.tier) ?
-      {...errand, tier: errand.tier as ErrandJob["tier"]} : null,
+    xp,
+    dex: numbers(v.dex),
+    seeds,
+    hens,
     stoves,
     farm,
     fert: Number.isInteger(v.fert) && (v.fert as number) > 0 ?
       v.fert as number : 0,
     farmN: Number(v.farmN) || 0,
     wear,
-    pets: strs(v.pets).filter((x) => !!findPet(x)),
+    pets,
+    petState,
+    walkAt: Number(v.walkAt) || 0,
     rares: counts(v.rares),
     tutorial: {cook: t.cook === true, errand: t.errand === true},
     deck: {
@@ -494,22 +580,8 @@ export function lifeOf(v: Record<string, unknown>): Life | null {
       count: Number(deck.count) || 0,
     },
     ads: {day: String(ads.day ?? ""), used: Number(ads.used) || 0},
-    stall: {day: String(st.day ?? ""), n: Number(st.n) || 0},
-    orders: {
-      day: String(od.day ?? ""),
-      list: Array.isArray(od.list) ?
-        (od.list as unknown[]).filter((o): o is Order => isObj(o) &&
-          typeof o.slug === "string" &&
-          /* 作物の注文（6-20）は作物の id、料理の注文は料理の slug */
-          (o.crop === true ? CROP_IDS.has(o.slug) :
-            o.crop === undefined && SLUGS.has(o.slug)) &&
-          typeof o.n === "number" && typeof o.coins === "number") :
-        [],
-      done: Array.isArray(od.done) ?
-        (od.done as unknown[]).filter((i): i is number =>
-          typeof i === "number" && Number.isInteger(i)) :
-        [],
-    },
+    stall: {day: String(st.day ?? ""), n: Number(st.n) || 0,
+      sold: Number(st.sold) || 0, coins: Number(st.coins) || 0},
     adTicket: tk && typeof tk.id === "string" && typeof tk.exp === "number" ?
       {id: tk.id, at: Number(tk.at) || 0, exp: tk.exp} : null,
     jewelDebt: Number(v.jewelDebt) || 0,
@@ -522,7 +594,7 @@ export function lifeOf(v: Record<string, unknown>): Life | null {
 }
 
 /**
- * はじめて遊ぶ人のくらし（`STARTER` と、最初の1品のレシピ）。
+ * はじめて遊ぶ人のくらし（`STARTER` と、最初の1品のレシピと、はじめの種の袋）。
  * **ジュエルの負い目は、先にある書類から引き継ぐ**（投げ銭が先に来た人）。
  * @param {string} island 遊ぶ島
  * @param {string} uid その人
@@ -539,29 +611,37 @@ export function starterLife(
   had: Record<string, unknown> = {},
 ): Life {
   const starters = GAME_RECIPES.filter((r) => r.starter).map((r) => r.slug);
+  const xp = {} as Record<HobbyId, number>;
+  for (const h of HOBBY_IDS) xp[h] = 0;
+  const bagAt: Record<string, number> = {};
+  for (const k of Object.keys(STARTER.bag)) bagAt[k] = now;
   return {
     island,
     uid,
     made: now,
     coins: STARTER.coins,
     bag: {...STARTER.bag},
+    bagAt,
     recipes: [...starters],
-    shelf: [],
     seen: [...starters],
     cooked: {},
-    errand: null,
+    xp,
+    dex: {},
+    seeds: starterSeeds(),
+    hens: {},
     stoves: {},
     farm: {},
     fert: 0,
     farmN: 0,
     wear: {...WEAR_DEFAULT},
     pets: [],
+    petState: {},
+    walkAt: 0,
     rares: {},
     tutorial: {cook: true, errand: true},
     deck: {seed: seed >>> 0, drawn: 0, count: 0},
     ads: {day: "", used: 0},
-    stall: {day: "", n: 0},
-    orders: {day: "", list: [], done: []},
+    stall: {day: "", n: 0, sold: 0, coins: 0},
     adTicket: null,
     jewelDebt: Number(had.jewelDebt) || 0,
     ops: [],
@@ -572,74 +652,41 @@ export function starterLife(
 /* ------------------------------------------------------------ 島 */
 
 /**
- * 開いているかまど・建った予定地の id。開いた時刻が書いてあるもの・
- * 最初から開いているもの・数えが条件に届いたもの（G-31・G-33）。
- * かまどは、どの料理でも島の累計。予定地は島に置かれてからの数で、条件の全部を見る
- * （`base` に無い予定地は、まだ置かれていない。G-35）。
+ * 開いている施設・建った名所の id。はじめから在る施設と、開いた時刻が書いてあるもの（G-31・G-33）。
+ * 届いた島クエストは、次のまとめ（1分に1回まで）で開く（`stepIsland`）
  * @param {IslandView} island 島の開き
  * @return {Set<string>} 開いている id
  */
 export function opened(island: IslandView): Set<string> {
-  const out = new Set<string>();
-  for (const u of STOVES) {
-    if (island.open[u.id] !== undefined || isOpen(u, island.cooks)) {
-      out.add(u.id);
-    }
-  }
-  for (const p of PLOTS) {
-    if (island.open[p.id] !== undefined || isBuilt(p, island)) out.add(p.id);
-  }
-  for (const f of FIELDS) {
-    if (island.open[f.id] !== undefined || isOpen(f, island.harvests)) {
-      out.add(f.id);
-    }
+  const out = new Set<string>(Object.keys(island.open));
+  for (const f of [...STOVES, ...FIELDS, ...HENS]) {
+    if (f.needs === null) out.add(f.id);
   }
   return out;
 }
 
 /**
- * 数え札1枚。料理の数・おつかいの長さごとの回数・予定地ごとの届けた皿数と、
- * 遊んだ人（uid → いちばん新しく受け取った・届けた時刻。人数を数えるだけに使い、答えには出さない）
+ * 数え札1枚。料理の数・おつかいの長さごとの回数・作物の個数と、
+ * 遊んだ人（uid → いちばん新しく受け取った時刻。人数を数えるだけに使い、答えには出さない）
  */
 export type Shard = {
   cooks?: unknown;
   harvests?: unknown;
   errands?: unknown;
-  delivered?: unknown;
   active?: unknown;
 };
-
-/**
- * 予定地 → 料理 → 数 の入れ物を読む（知らない予定地・料理と、正の整数でないものは落とす）。
- * @param {unknown} v 値
- * @return {Record<string, Record<string, number>>} 読めたもの
- */
-function perPlot(v: unknown): Record<string, Record<string, number>> {
-  const out: Record<string, Record<string, number>> = {};
-  if (!isObj(v)) return out;
-  for (const [plot, m] of Object.entries(v)) {
-    if (!PLOT_IDS.has(plot)) continue;
-    for (const [slug, n] of Object.entries(counts(m))) {
-      if (SLUGS.has(slug)) (out[plot] ??= {})[slug] = n;
-    }
-  }
-  return out;
-}
 
 /**
  * 数え札を足し合わせて、島の開きを作り直す。**一度開いたものは閉じない**
  * （数え直しで数が減っても。G-33）。開いた時刻は、はじめて開いたと分かったとき。
  *
- * **予定地は、島に置かれてからの数で建つ**（G-35）。はじめてその予定地を見たまとめで、
- * そのときの数を条件の鍵ごとに `base` に控え（**一度書いた数は変えない**）、同じまとめで
- * 直近 `QUEST.activeDays` 日に遊んだ人数を `people` に控える（条件の数の係数。0054）。
- * 進みは「いま − base」。控えるのは開いたかを見る前なので、置いた日に建たない。
- * 条件が足されて鍵が足りないときは、足りない鍵だけ、そのときの数で足す（前の数は動かさない）。
- * かまどは島の累計のまま（`base` に載せない）。
+ * 共同クエスト（施設と名所）は `stepIsland` が進める: 始まった（置かれた）まとめで、そのときの数を
+ * 中身の鍵ごとに `base` に控え（**一度書いた数は変えない**）、同じまとめで直近 `QUEST.activeDays` 日に
+ * 遊んだ人数を `people` に控える（中身の数の係数）。進みは「いま − base」。控えるのが先なので、始めた日に開かない
  * @param {Shard[]} shards 数え札
  * @param {Record<string, number>} prevOpen いままでの開いた時刻
- * @param {Record<string, Record<string, number>>} prevBase いままでの置かれたときの数
- * @param {Record<string, number>} prevPeople いままでの置かれたときの人数
+ * @param {Record<string, Record<string, number>>} prevBase いままでの始まったときの数
+ * @param {Record<string, number>} prevPeople いままでの始まったときの人数
  * @param {number} now いま
  * @param {number | null} prevFirst いままでの最初の受け取りのまとめの時刻
  * @return {IslandView} 島の開き
@@ -655,7 +702,6 @@ export function rollup(
   const cooks: Record<string, number> = {};
   const harvests: Record<string, number> = {};
   const errands: Record<string, number> = {};
-  const delivered: Record<string, Record<string, number>> = {};
   const seen = new Map<string, number>();
   for (const s of shards) {
     for (const [crop, n] of Object.entries(counts(s.harvests))) {
@@ -666,10 +712,6 @@ export function rollup(
     }
     for (const [tier, n] of Object.entries(counts(s.errands))) {
       if (TIERS.has(tier)) errands[tier] = (errands[tier] ?? 0) + n;
-    }
-    for (const [plot, m] of Object.entries(perPlot(s.delivered))) {
-      const d = (delivered[plot] ??= {});
-      for (const [slug, n] of Object.entries(m)) d[slug] = (d[slug] ?? 0) + n;
     }
     if (isObj(s.active)) {
       for (const [uid, t] of Object.entries(s.active)) {
@@ -683,42 +725,13 @@ export function rollup(
   for (const t of seen.values()) if (t > now - ACTIVE_MS) active += 1;
   const base: Record<string, Record<string, number>> = {};
   for (const [id, b] of Object.entries(prevBase)) base[id] = {...b};
-  const people: Record<string, number> = {...prevPeople};
-  const tally = {errands, delivered};
-  /* 最初の受け取りが分かったまとめの時刻。予定地はここから、待ちのあいだ1日1軒（5-4） */
-  const any = Object.values(cooks).some((n) => n > 0) ||
-    Object.values(errands).some((n) => n > 0);
-  const first = typeof prevFirst === "number" && Number.isFinite(prevFirst) ?
-    prevFirst : any ? now : null;
-  for (const p of PLOTS) {
-    const was = base[p.id];
-    if (was === undefined) continue;
-    for (const [k, n] of Object.entries(questBase(p, tally))) {
-      if (!(k in was)) was[k] = n;
-    }
-    if (people[p.id] === undefined) people[p.id] = Math.max(1, active);
-  }
-  /* **一斉に置かない。** 1回のまとめで1軒まで: 絵のある予定地を見た日の順に、待ちのあいだ1日1軒、
-     建設中が `QUEST.maxBuilding` 軒未満のときだけ（`nextPlot`）。人数は最低1人。置いた時刻も控える */
-  const put = nextPlot({base, open: prevOpen, first}, now);
-  if (put) {
-    base[put.id] = {...questBase(put, tally), [PLACED_KEY]: now};
-    people[put.id] = Math.max(1, active);
-  }
-  const open: Record<string, number> = {...prevOpen};
-  for (const u of STOVES) {
-    if (open[u.id] === undefined && isOpen(u, cooks)) open[u.id] = now;
-  }
-  for (const f of FIELDS) {
-    if (open[f.id] === undefined && isOpen(f, harvests)) open[f.id] = now;
-  }
-  for (const p of PLOTS) {
-    if (open[p.id] === undefined &&
-      isBuilt(p, {errands, delivered, base, people})) {
-      open[p.id] = now;
-    }
-  }
-  return {cooks, harvests, errands, delivered, open, base, people, first};
+  const book = stepIsland(
+    {open: {...prevOpen}, base, people: {...prevPeople},
+      first: typeof prevFirst === "number" && Number.isFinite(prevFirst) ?
+        prevFirst : null},
+    {cooks, errands, harvests}, active, now);
+  return {cooks, harvests, errands, open: book.open, base: book.base,
+    people: book.people, first: book.first};
 }
 
 /**
@@ -735,14 +748,11 @@ export function islandStateOf(
 ): IslandState {
   const base: Record<string, Record<string, number>> = {};
   for (const [id, b] of Object.entries(v.base)) base[id] = {...b};
-  const delivered: Record<string, Record<string, number>> = {};
-  for (const [id, d] of Object.entries(v.delivered)) delivered[id] = {...d};
   return {
     island,
     cooks: {...v.cooks},
     errands: {...v.errands},
     harvests: {...v.harvests},
-    delivered,
     open: {...v.open},
     base,
     people: {...v.people},
@@ -754,78 +764,6 @@ export function islandStateOf(
 /* ------------------------------------------------------------ 決める */
 
 const plain = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
-
-/** 画面に返す注文の板（`Me.orders`） */
-type Board = Me["orders"];
-
-/**
- * 建設中の予定地（置かれていて、まだ建っていない）。レシピの関所を外す料理を決める（5-3）。
- * @param {IslandView} island 島の開き
- * @return {string[]} 予定地の id
- */
-function building(island: IslandView): string[] {
-  const open = opened(island);
-  return buildingPlots(island).filter((id) => !open.has(id));
-}
-
-/**
- * その日の注文の板を控える（日付が変わっていたら入れ替える）。**その日はじめての操作で
- * 1度だけ**作るので、日中にレシピを買っても板は変わらない（5-2）。
- * @param {Life} life くらし（書き換える）
- * @param {number} now いま
- */
-export function refreshOrders(life: Life, now: number): void {
-  const day = adDay(now);
-  if (life.orders.day === day) return;
-  life.orders = {
-    day,
-    list: dailyOrders(life.deck.seed, day, life.recipes, heldOf(life),
-      heldCropOf(life)),
-    done: [],
-  };
-}
-
-/**
- * 手持ちの皿の数（注文の板を手持ちの少ない料理から選ぶため。運営の決定 6-1）。
- * @param {Life} life くらし
- * @return {function(string): number} 料理ごとの手持ち
- */
-function heldOf(life: Life): (slug: string) => number {
-  return (slug) => life.bag[dishKey(slug)] ?? 0;
-}
-
-/**
- * 手持ちの作物の数（作物の注文を手持ちの少ない作物から選ぶため。運営の決定 6-20）。
- * @param {Life} life くらし
- * @return {function(MaterialId): number} 作物ごとの手持ち
- */
-function heldCropOf(life: Life): (id: MaterialId) => number {
-  return (id) => life.bag[materialKey(id)] ?? 0;
-}
-
-/**
- * 画面に返す注文の板。控えがその日のものでなければ、いまのくらしから作る
- * （次の操作で控えるものと同じ）。
- * @param {Life} life くらし
- * @param {number} now いま
- * @return {Board} 板
- */
-function ordersOf(life: Life, now: number): Board {
-  const day = adDay(now);
-  const o = life.orders.day === day ? life.orders :
-    {
-      day,
-      list: dailyOrders(life.deck.seed, day, life.recipes, heldOf(life),
-        heldCropOf(life)),
-      done: [],
-    };
-  return {
-    day: o.day,
-    list: o.list.map((x, i) => ({...x, done: o.done.includes(i)})),
-    left: Math.max(0, ORDERS.perDay - o.done.length),
-    perDay: ORDERS.perDay,
-  };
-}
 
 /**
  * **コインを使う**（使い道の口の形。5-7: 畑・ペット・終盤のレシピがここを通す）。
@@ -858,12 +796,76 @@ export function addToBag(
 }
 
 /**
+ * 持ち物の「最後に増えた時刻」を合わせる（G-140）。増えた鍵に `now` を書き、袋に無い鍵は消す。
+ * 口の操作でも市場の操作でも、くらしを書く前に1回呼ぶ。
+ * @param {Life} next 新しいくらし（書き換える）
+ * @param {Record<string, number>} before 前の袋
+ * @param {number} now いま
+ */
+export function touchBag(
+  next: Life,
+  before: Readonly<Record<string, number>>,
+  now: number,
+): void {
+  for (const [k, n] of Object.entries(next.bag)) {
+    if (n > (before[k] ?? 0)) next.bagAt[k] = now;
+  }
+  for (const k of Object.keys(next.bagAt)) {
+    if (!(k in next.bag)) delete next.bagAt[k];
+  }
+}
+
+/**
  * 図鑑の「持っている」に足す（料理だけ）。
  * @param {string[]} seen 図鑑
  * @param {string} slug 料理
  */
 export function addSeen(seen: string[], slug: string): void {
   if (!seen.includes(slug)) seen.push(slug);
+}
+
+/**
+ * 経験値を足す（G-110）。受け取ったもの（`got.xp`）にも足す。
+ * @param {Life} next くらし（書き換える）
+ * @param {HobbyId} hobby 趣味
+ * @param {number} n 足す数
+ * @param {Got} got 受け取ったもの（書き換える）
+ */
+function gain(next: Life, hobby: HobbyId, n: number, got: Got): void {
+  if (!(n > 0)) return;
+  next.xp[hobby] = (next.xp[hobby] ?? 0) + n;
+  const xp = (got.xp ??= {});
+  xp[hobby] = (xp[hobby] ?? 0) + n;
+}
+
+/**
+ * 図鑑に初めて載せる（載っていれば何もしない）。載ったら、その図鑑の趣味に +`DISCOVERY_XP`（G-110）。
+ * @param {Life} next くらし（書き換える）
+ * @param {string} key 図鑑の鍵（`dexKey`）
+ * @param {number} now いま
+ * @param {Got} got 受け取ったもの（書き換える）
+ */
+function discover(next: Life, key: string, now: number, got: Got): void {
+  if (next.dex[key] !== undefined) return;
+  const hobby = dexHobby(key);
+  if (!hobby) return;
+  next.dex[key] = now;
+  (got.found ??= []).push(key);
+  gain(next, hobby, DISCOVERY_XP, got);
+}
+
+/**
+ * 出かけている用事のうち、いちばん早く終わるおつかい鶏（無ければ null）。
+ * @param {Record<string, ErrandJob>} hens おつかい鶏 → 用事
+ * @return {string | null} おつかい鶏の id
+ */
+function soonestHen(hens: Readonly<Record<string, ErrandJob>>): string | null {
+  let best: string | null = null;
+  for (const h of HENS) {
+    const j = hens[h.id];
+    if (j && (best === null || j.endsAt < hens[best].endsAt)) best = h.id;
+  }
+  return best;
 }
 
 /**
@@ -887,29 +889,43 @@ export function reduce(
   if (hit) return {ok: true, life, got: hit.got, effects: [], dup: true};
   const no = (why: Why): Step => ({ok: false, why});
   const next = plain(life);
-  refreshOrders(next, now);
   const effects: Effect[] = [];
-  let got: Got | undefined;
+  const got: Got = {};
+  const lv = (h: HobbyId) => hobbyLevel(h, next.xp[h] ?? 0);
 
   switch (act.type) {
   case "errand.start": {
-    /* 同時に1つ。**終わっていても、受け取るまでは次を出せない**（G-20） */
-    if (next.errand) return no("busy");
+    /* **開いたおつかい鶏の数だけ同時に出せる**（G-120）。行ける長さは野鳥冒険のレベルで決まる（G-111） */
     const t = findErrand(act.tier);
     if (!t) return no("bad-request");
-    next.errand = {
+    const level = lv("errand");
+    if (level < errandLevel(t.id)) return no("locked");
+    const open = opened(island);
+    const hen = act.hen ??
+      HENS.find((h) => open.has(h.id) && !next.hens[h.id])?.id;
+    if (!hen) return no("busy");
+    if (!open.has(hen)) return no("bad-request");
+    /* **終わっていても、受け取るまでは次を出せない**（鶏ごと） */
+    if (next.hens[hen]) return no("busy");
+    const bonus = errandBonus(t.id, level);
+    next.hens[hen] = {
       tier: t.id,
       startedAt: now,
-      endsAt: now + t.minutes * 60_000,
+      endsAt: now + errandMinutes(t.id, level) * 60_000,
+      ...(bonus > 0 ? {bonus} : {}),
     };
     break;
   }
   case "errand.collect": {
-    const e = next.errand;
-    if (!e) return no("bad-request");
+    /* 鶏を省いたら、終わった鶏から（無ければいちばん早く終わる鶏を見て「まだ」と答える） */
+    const hen = act.hen ?? HENS.map((h) => h.id)
+      .find((id) => next.hens[id] && next.hens[id].endsAt <= now) ??
+      soonestHen(next.hens);
+    const e = hen ? next.hens[hen] : undefined;
+    if (!hen || !e) return no("bad-request");
     if (e.endsAt > now) return no("not-done");
     const d = next.deck;
-    const haul = errandHaul(d.seed, d.drawn, d.count, e.tier);
+    const haul = errandHaul(d.seed, d.drawn, d.count, e.tier, e.bonus ?? 0);
     for (const c of haul.cards) addToBag(next.bag, materialKey(c), 1);
     next.coins += haul.coins;
     /* まれに、めずらしい品（持っていない品から。数は `RARE_CHANCE`。決定の記録 0061）。
@@ -919,15 +935,17 @@ export function reduce(
     if (rare) next.rares[rare.id] = (next.rares[rare.id] ?? 0) + 1;
     d.drawn += haul.cards.length;
     d.count += 1;
-    next.errand = null;
+    delete next.hens[hen];
     next.tutorial.errand = false;
-    /* **受け取ったおつかいだけを、島で1回だけ数える**（建設クエストの条件。G-35） */
+    /* 野鳥冒険の経験値と、図鑑（持ち帰った素材・めずらしい品。G-110・G-111） */
+    gain(next, "errand", errandXp(e.tier), got);
+    for (const c of haul.cards) discover(next, dexKey.found(c), now, got);
+    if (rare) discover(next, dexKey.rare(rare.id), now, got);
+    /* **受け取ったおつかいだけを、島で1回だけ数える**（共同クエストの中身。G-117） */
     effects.push({kind: "errand", tier: e.tier});
-    got = {
-      cards: haul.cards as MaterialId[],
-      coins: haul.coins,
-      ...(rare ? {rare: rare.id} : {}),
-    };
+    got.cards = haul.cards as MaterialId[];
+    got.coins = haul.coins;
+    if (rare) got.rare = rare.id;
     break;
   }
   case "cook.start": {
@@ -936,29 +954,20 @@ export function reduce(
     if (!next.recipes.includes(r.slug)) return no("no-recipe");
     if (!opened(island).has(act.stove)) return no("stove-closed");
     if (next.stoves[act.stove]) return no("busy");
-    /* 料理ごとに持てる数の上限（運営の決定 6-1）。かまどの中の同じ料理も数える */
-    const cooking = Object.values(next.stoves)
-      .filter((j) => j && j.slug === r.slug).length;
-    /* `??` を使わない（tsc の一時の名がずれ、自己テストの細工が当たらなくなる） */
-    const held = next.bag[dishKey(r.slug)] || 0;
-    if (held + cooking >= DISH_CAP) {
-      return no("full");
-    }
     const need: Record<string, number> = {};
     for (const [m, n] of Object.entries(r.uses)) {
       need[materialKey(m as MaterialId)] = n ?? 0;
     }
-    for (const [d, n] of Object.entries(r.dishes ?? {})) need[dishKey(d)] = n;
+    for (const [dd, n] of Object.entries(r.dishes ?? {})) need[dishKey(dd)] = n;
     for (const [k, n] of Object.entries(need)) {
       if ((next.bag[k] ?? 0) < n) return no("no-material");
     }
-    /* **入れた瞬間に減る。取り消しは無い**（G-25） */
+    /* **入れた瞬間に減る。取り消しは無い**（G-25）。時短は始めた時点のレベル（G-115） */
     for (const [k, n] of Object.entries(need)) addToBag(next.bag, k, -n);
-    const minutes = cookMinutes(r.slug, next.cooked[r.slug] ?? 0);
     next.stoves[act.stove] = {
       slug: r.slug,
       startedAt: now,
-      endsAt: now + minutes * 60_000,
+      endsAt: now + cookMinutes(r.slug, lv("cook")) * 60_000,
     };
     break;
   }
@@ -969,22 +978,22 @@ export function reduce(
     addToBag(next.bag, dishKey(job.slug), 1);
     next.cooked[job.slug] = (next.cooked[job.slug] ?? 0) + 1;
     addSeen(next.seen, job.slug);
-    /* **いま並んだレシピを控える**（星が増えるのはここだけ）。あとで料理が足されて
-       1つ前の料理が変わっても、控えたレシピは閉じない（0054） */
-    next.shelf.push(...shelfAdds(next.cooked, next.recipes, next.shelf,
-      building(island)));
     delete next.stoves[act.stove];
     next.tutorial.cook = false;
-    /* **受け取った皿だけを、島で1回だけ数える**（G-32） */
+    /* クッキングの経験値は基準の調理時間で（時短で縮めても変わらない。G-110） */
+    gain(next, "cook", cookXp(job.slug), got);
+    discover(next, dexKey.dish(job.slug), now, got);
+    /* **受け取った皿だけを、島で1回だけ数える**（共同クエストの中身。G-117） */
     effects.push({kind: "cook", slug: job.slug});
-    got = {dishes: [job.slug]};
+    got.dishes = [job.slug];
     break;
   }
   case "farm.plant": {
-    /* **種は無い**: 手持ちの作物を1つ植える（0060）。区画は島で開いたものだけ */
+    /* 植えるのは手持ちの作物を1つ（0060）。植えられるのは種の袋を買った作物だけ（袋は植える権利。G-112） */
     if (!findCrop(act.crop)) return no("bad-request");
     if (!opened(island).has(act.field)) return no("field-closed");
     if (next.farm[act.field]) return no("busy");
+    if (!next.seeds.includes(act.crop)) return no("no-seed");
     const k = materialKey(act.crop);
     if ((next.bag[k] ?? 0) < 1) return no("no-material");
     if (act.fert && next.fert < 1) return no("no-material");
@@ -995,7 +1004,7 @@ export function reduce(
       crop: act.crop,
       fert: act.fert,
       startedAt: now,
-      endsAt: now + cropMinutes(act.crop) * 60_000,
+      endsAt: now + growMinutes(act.crop, lv("farm")) * 60_000,
     };
     break;
   }
@@ -1007,10 +1016,13 @@ export function reduce(
     next.farmN += 1;
     addToBag(next.bag, materialKey(job.crop), n);
     delete next.farm[act.field];
-    /* **収穫した回だけを、島で1回だけ数える**（畑の区画の条件） */
-    effects.push({kind: "harvest", crop: job.crop});
-    got = {cards: Array<MaterialId>(n).fill(job.crop), crop: job.crop,
-      bumper: n > FARM.yield};
+    gain(next, "farm", farmXp(job.crop), got);
+    discover(next, dexKey.crop(job.crop), now, got);
+    /* **収穫した個数を、島で1回だけ数える**（共同クエストの作物は個数。豊作の分も。G-117） */
+    effects.push({kind: "harvest", crop: job.crop, n});
+    got.cards = Array<MaterialId>(n).fill(job.crop);
+    got.crop = job.crop;
+    got.bumper = n > FARM.yield;
     break;
   }
   case "fert.buy": {
@@ -1020,11 +1032,11 @@ export function reduce(
     /* 肥料のコインは島から消える（出口） */
     next.coins -= cost;
     next.fert += act.n;
-    got = {spent: cost};
+    got.spent = cost;
     break;
   }
   case "stall.buy": {
-    /* 売店（6-2）: 素材をめやすの値段で。1人1日 `STALL.perDay` 個まで（日付は `adDay`） */
+    /* 売店で買う（G-123）: 素材をめやすの値段で。1人1日 `STALL.perDay` 個まで（日付は `adDay`） */
     const day = adDay(now);
     const used = next.stall.day === day ? next.stall.n : 0;
     if (used + act.n > STALL.perDay) return no("limit");
@@ -1033,70 +1045,60 @@ export function reduce(
     /* 売店のコインは島から消える（出口） */
     next.coins -= cost;
     addToBag(next.bag, act.key, act.n);
-    next.stall = {day, n: used + act.n};
-    got = {spent: cost};
+    const same = next.stall.day === day;
+    next.stall = {day, n: used + act.n, sold: same ? next.stall.sold : 0,
+      coins: same ? next.stall.coins : 0};
+    got.spent = cost;
+    break;
+  }
+  case "stall.sell": {
+    /* 売店に売る（G-123）: 素材・作物・料理を、めやすの `STALL.sellRate` 倍で。
+       1人1日 `STALL.sellPerDay` 個まで、受け取るコインは `STALL.sellCoins` まで（超える分は売れない） */
+    const day = adDay(now);
+    const same = next.stall.day === day;
+    const sold = same ? next.stall.sold : 0;
+    const paid = same ? next.stall.coins : 0;
+    if (sold + act.n > STALL.sellPerDay) return no("limit");
+    if ((next.bag[act.key] ?? 0) < act.n) return no("no-material");
+    const coins = stallSellPrice(act.key) * act.n;
+    if (paid + coins > STALL.sellCoins) return no("limit");
+    addToBag(next.bag, act.key, -act.n);
+    /* 買い取りのコインは島に入る（入口。G-124） */
+    next.coins += coins;
+    next.stall = {day, n: same ? next.stall.n : 0, sold: sold + act.n,
+      coins: paid + coins};
+    got.sold = act.n;
+    got.coins = coins;
     break;
   }
   case "recipe.buy": {
     if (next.recipes.includes(act.slug)) return no("bad-request");
-    /* **1つ前の料理を星まで作るまで、レシピ屋に並ばない**（熟練。G-24）。一度並んだものは閉じない */
-    if (!recipeUnlocked(act.slug, next.cooked, next.shelf, building(island))) {
-      return no("locked");
-    }
+    /* **買えるのは、クッキングのレベルの上限より安いか同じレシピだけ**（G-113） */
+    if (lv("cook") < recipeLevel(act.slug)) return no("locked");
     const price = recipePrice(act.slug);
     if (next.coins < price) return no("coins");
     next.coins -= price;
     next.recipes.push(act.slug);
-    next.shelf = next.shelf.filter((x) => x !== act.slug);
     addSeen(next.seen, act.slug);
-    got = {spent: price};
+    got.spent = price;
     break;
   }
-  case "deliver": {
-    /* **建設クエストに料理を届ける**（0054）。置かれていて、まだ建っていない予定地の、
-       条件に在る料理だけ。届けた皿は手元から消える（取り消しは無い）。条件の残りより
-       多く送られたら、残りの分だけ届けて、あとは手元に残す（島の開きは1分ごとの
-       まとめなので、ほかの人と同時に届けると、少し超えることはある） */
-    const plot = PLOTS.find((p) => p.id === act.plot);
-    if (!plot) return no("bad-request");
-    if (!plot.needs.some((n) => n.kind === "dish" && n.slug === act.slug)) {
-      return no("bad-request");
-    }
-    if (island.base[plot.id] === undefined || opened(island).has(plot.id)) {
-      return no("gone");
-    }
-    const key = dishKey(act.slug);
-    if ((next.bag[key] ?? 0) < act.n) return no("no-material");
-    const room = deliverRoom(plot, act.slug, island);
-    if (room <= 0) return no("gone");
-    const n = Math.min(act.n, room);
-    addToBag(next.bag, key, -n);
-    effects.push({kind: "deliver", plot: plot.id, slug: act.slug, n});
-    got = {delivered: n};
-    break;
-  }
-  case "order": {
-    /* **住人の注文に納める**（5-2）。きょうの板の `i` 枚目。1人1日 `ORDERS.perDay` 枚まで。
-       数えるのはくらしの中（同じ取引）なので、続けて押しても上限を超えない・同じ注文に2度納められない。
-       2度目の同じ番号は上で返している。板は朝4時で入れ替わる（`refreshOrders`） */
-    const o = next.orders.list[act.i];
-    /* 板が朝4時で入れ替わったあとに前の板を押した（料理が違う）も `gone` */
-    if (!o || o.slug !== act.slug) return no("gone");
-    /* 前の板を朝4時をまたいで押した（同じ番に同じ料理が出ても、皿数とお礼が違いうる）も `gone`（6-3） */
-    if (act.day !== undefined && act.day !== next.orders.day) return no("gone");
-    if (next.orders.done.includes(act.i)) return no("gone");
-    if (next.orders.done.length >= ORDERS.perDay) return no("limit");
-    /* 料理の注文は皿、作物の注文（6-20）は作物を手持ちから納める */
-    const key = orderKey(o);
-    if ((next.bag[key] ?? 0) < o.n) return no("no-material");
-    addToBag(next.bag, key, -o.n);
-    next.coins += o.coins;
-    next.orders.done.push(act.i);
-    got = {filled: o.n, coins: o.coins};
+  case "seed.buy": {
+    /* **種の袋は作物ごとに一度だけ。一度買えばずっと植えられる**（G-112） */
+    if (next.seeds.includes(act.crop)) return no("owned");
+    if (lv("farm") < cropLevel(act.crop)) return no("locked");
+    const price = seedPrice(act.crop);
+    if (next.coins < price) return no("coins");
+    next.coins -= price;
+    next.seeds.push(act.crop);
+    got.spent = price;
+    got.seed = act.crop;
     break;
   }
   case "skip": {
-    const job = act.job === "errand" ? next.errand : next.stoves[act.job];
+    const henId = act.job === "errand" ? soonestHen(next.hens) :
+      HENS.some((h) => h.id === act.job) ? act.job : null;
+    const job = henId !== null ? next.hens[henId] : next.stoves[act.job];
     if (!job) return no("bad-request");
     const remaining = job.endsAt - now;
     if (remaining <= 0) return no("bad-request");
@@ -1134,9 +1136,9 @@ export function reduce(
     if (!lots.length) break;
     const sum = jewelSummary(env.lots, next.jewelDebt, now);
     const s = tutorialSkip(
-      {jewels: sum, errand: next.errand, stoves: next.stoves}, now);
+      {jewels: sum, hens: next.hens, stoves: next.stoves}, now);
     const job = !s ? null :
-      s.job === "errand" ? next.errand : next.stoves[s.job];
+      next.hens[s.job] ?? next.stoves[s.job] ?? null;
     /* `tutorialSkip` は、はじめのジュエルの残りだけで払える用事しか返さない。
        使うのは、はじめの分だけ */
     if (job) job.endsAt = now;
@@ -1150,7 +1152,7 @@ export function reduce(
     const usedToday = next.ads.day === day ? next.ads.used : 0;
     if (usedToday >= SKIP.adPerDay) return no("ad-limit");
     next.adTicket = {id: env.newId, at: now, exp: now + TICKET_MS};
-    got = {ticket: env.newId};
+    got.ticket = env.newId;
     break;
   }
   case "wear": {
@@ -1162,13 +1164,14 @@ export function reduce(
        あやとの決まった姿で出るので、どこにも見えない */
     const d = act.wear.dish;
     /* 品は、一度自分で作った料理か、持っているめずらしい品（決定の記録 0061） */
-    if (d !== null && !((next.cooked[d] ?? 0) >= 1) &&
-      !((next.rares[d] ?? 0) >= 1)) {
+    if (d !== null && !((next.cooked[d] || 0) >= 1) &&
+      !((next.rares[d] || 0) >= 1)) {
       return no("bad-request");
     }
-    /* ペットは、買ったものだけ */
+    /* ペットは、迎えた子だけ。病気の子は連れて歩けない（G-127） */
     const pet = act.wear.pet ?? null;
     if (pet !== null && !next.pets.includes(pet)) return no("bad-request");
+    if (pet !== null && next.petState[pet]?.sick) return no("sick");
     next.wear = {...act.wear, pet};
     break;
   }
@@ -1180,20 +1183,83 @@ export function reduce(
        コインを払わせない */
     if (!env.character) return no("no-character");
     if (next.pets.includes(p.id)) return no("owned");
+    /* 迎えられるのは、ペットのレベルの上限より安いか同じ子だけ（G-114） */
+    if (lv("pet") < petLevel(p.id)) return no("locked");
     if (next.coins < p.price) return no("coins");
     next.coins -= p.price;
     next.pets.push(p.id);
-    got = {pet: p.id};
+    next.petState[p.id] = {full: PET.full, sick: false};
+    discover(next, dexKey.pet(p.id), now, got);
+    got.pet = p.id;
+    break;
+  }
+  case "pet.feed": {
+    /* **連れている子に、自分で作ったことのある料理を1皿**（G-126） */
+    const pet = next.wear.pet ?? null;
+    const st = pet ? next.petState[pet] : undefined;
+    if (!pet || !st) return no("bad-request");
+    if (st.sick) return no("sick");
+    if (!((next.cooked[act.slug] ?? 0) >= 1)) return no("bad-request");
+    const key = dishKey(act.slug);
+    if ((next.bag[key] ?? 0) < 1) return no("no-material");
+    if (st.full > PET.feedAt) return no("full");
+    addToBag(next.bag, key, -1);
+    st.full = fullAfterFeed(st.full);
+    gain(next, "pet", petFeedXp(act.slug), got);
+    got.full = st.full;
+    break;
+  }
+  case "pet.walk": {
+    /* **連れて歩いた距離だけ減る**（G-125）。受けるのは前の報告からの時間 × 歩く速さまで
+       （時間は `PET.walkMaxGapSec` で切る）。時間・ログアウトでは減らない */
+    const pet = next.wear.pet ?? null;
+    const st = pet ? next.petState[pet] : undefined;
+    if (!pet || !st || st.sick) return no("bad-request");
+    const sec = Math.min(PET.walkMaxGapSec,
+      Math.max(0, (now - next.walkAt) / 1000));
+    const d = Math.min(act.d, sec * WALK_SPEED);
+    st.full = fullAfterWalk(st.full, d);
+    next.walkAt = now;
+    /* **0% で病気**。着せ替えから外れ、動物病院へ帰る（G-127） */
+    if (st.full <= 0) {
+      st.sick = true;
+      next.wear = {...next.wear, pet: null};
+      got.sick = true;
+    }
+    got.full = st.full;
+    break;
+  }
+  case "pet.heal": {
+    /* **病院代を払うと治り、満腹度 `PET.healFull` で戻る**（G-127）。失うものは病院代だけ */
+    const st = next.petState[act.pet];
+    if (!next.pets.includes(act.pet) || !st || !st.sick) {
+      return no("bad-request");
+    }
+    const price = healPrice(act.pet);
+    if (next.coins < price) return no("coins");
+    next.coins -= price;
+    next.petState[act.pet] = {full: PET.healFull, sick: false};
+    got.spent = price;
+    got.full = PET.healFull;
     break;
   }
   default:
     return no("bad-request");
   }
 
-  next.ops = [...life.ops, {op: act.op, ...(got ? {got} : {})}]
+  /* 上がったレベル（その場で1回、増えたものを1枚で見せる。G-108） */
+  const up: {hobby: HobbyId; level: number}[] = [];
+  for (const h of HOBBY_IDS) {
+    const to = hobbyLevel(h, next.xp[h] ?? 0);
+    if (to > hobbyLevel(h, life.xp[h] ?? 0)) up.push({hobby: h, level: to});
+  }
+  if (up.length) got.up = up;
+  touchBag(next, life.bag, now);
+  const out = Object.keys(got).length ? got : undefined;
+  next.ops = [...life.ops, {op: act.op, ...(out ? {got: out} : {})}]
     .slice(-OPS_KEEP);
   next.rev = life.rev + 1;
-  return {ok: true, life: next, ...(got ? {got} : {}), effects};
+  return {ok: true, life: next, ...(out ? {got: out} : {}), effects};
 }
 
 /**
@@ -1244,23 +1310,41 @@ export function meOf(
     farm[f.id] = j ? {crop: j.crop, fert: j.fert, startedAt: j.startedAt,
       endsAt: j.endsAt} : null;
   }
+  const errandOf = (j: ErrandJob): ErrandJob => ({tier: j.tier,
+    startedAt: j.startedAt, endsAt: j.endsAt,
+    ...(j.bonus ? {bonus: j.bonus} : {})});
+  const hens: Record<string, ErrandJob | null> = {};
+  for (const h of HENS) {
+    const j = life.hens[h.id];
+    /* 出かけている鶏は、開いていなくても見せる（受け取れるように） */
+    if (!open.has(h.id) && !j) continue;
+    hens[h.id] = j ? errandOf(j) : null;
+  }
+  const first = soonestHen(life.hens);
   const day = adDay(now);
   const used = life.ads.day === day ? life.ads.used : 0;
-  const e = life.errand;
+  const st = life.stall.day === day ? life.stall : {n: 0, sold: 0, coins: 0};
+  const petState: Record<string, PetState> = {};
+  for (const [id, p] of Object.entries(life.petState)) petState[id] = {...p};
   return {
     island: life.island,
     coins: life.coins,
     bag: {...life.bag},
+    bagAt: {...life.bagAt},
     recipes: [...life.recipes],
-    shelf: [...life.shelf],
     seen: [...life.seen],
     cooked: {...life.cooked},
-    errand: e ? {tier: e.tier, startedAt: e.startedAt, endsAt: e.endsAt} : null,
+    xp: {...life.xp},
+    dex: {...life.dex},
+    seeds: [...life.seeds] as MaterialId[],
+    hens,
+    errand: first ? errandOf(life.hens[first]) : null,
     stoves,
     farm,
     fert: life.fert,
     wear: {...life.wear, pet: life.wear.pet ?? null},
     pets: [...life.pets],
+    petState,
     rares: {...life.rares},
     jewels: jewelSummary(lots, life.jewelDebt, now),
     ads: {
@@ -1269,11 +1353,13 @@ export function meOf(
       enabled: adsOn,
     },
     stall: {
-      left: Math.max(0, STALL.perDay -
-        (life.stall.day === adDay(now) ? life.stall.n : 0)),
+      left: Math.max(0, STALL.perDay - st.n),
       perDay: STALL.perDay,
+      sellLeft: Math.max(0, STALL.sellPerDay - st.sold),
+      sellPerDay: STALL.sellPerDay,
+      sellCoinsLeft: Math.max(0, STALL.sellCoins - st.coins),
+      sellCoins: STALL.sellCoins,
     },
-    orders: ordersOf(life, now),
     tutorial: {...life.tutorial},
     listings,
     now,

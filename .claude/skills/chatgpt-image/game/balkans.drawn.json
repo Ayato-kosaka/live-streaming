@@ -411,6 +411,75 @@
    "scale": 0.542
   }
  },
+ "chicken-coop": {
+  "job": "chicken-coop",
+  "v": 1,
+  "prompt_sha": "2ac4772962",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1962d8-4814-83e8-a6b0-423d840cfb17",
+  "drawn": "2026-12-09",
+  "step": 24,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
+  ],
+  "file": "/game/facility/chicken-coop.webp",
+  "w": 1137,
+  "h": 1208,
+  "anchor": [
+   0.467,
+   0.977
+  ],
+  "cutout": false,
+  "specks_dropped": 13,
+  "obj_h_raw": 1154,
+  "need_h": 2800.0,
+  "scale": 1.0,
+  "bytes": 119120,
+  "shadow": {
+   "px": 27121,
+   "q95_before": 114,
+   "scale": 1.009
+  },
+  "checks": {
+   "A1": {
+    "ok": false,
+    "value": "物の背 1154px / 要 2800px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 10.5%"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 1714px（物の 0.22%。湯気・煙なら目で見る）・白い縁 17/7505（0.23%）・穴 5（9878px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.027・暗5% 0.47・彩度 0.58・影 33.0・影の重心 +27px（右が +）・色 #5C5F79・黄土の上で 中央値 27.6 段・90%点 46.5 段暗く（線 10・25。27121px）"
+   },
+   "A9": {
+    "ok": false,
+    "value": "足元の線 左 +0.1°・右 +3.2°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 14px（背の 1.2%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 116.3KB / 見込み 585.9KB ×1.5 = 878.9KB"
+   }
+  },
+  "upscaled": {
+   "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近くの最小・最大で切る（縁の黒い線を出さない）",
+   "date": "2026-12-09",
+   "w": 2698,
+   "h": 2867,
+   "px_per_unit": 10.0,
+   "bytes": 320944
+  }
+ },
  "city-arch-built": {
   "job": "city-arch-built",
   "v": 1,
@@ -5131,6 +5200,75 @@
    }
   }
  },
+ "seed-shed": {
+  "job": "seed-shed",
+  "v": 1,
+  "prompt_sha": "d824a5bda1",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b196209-81d0-83e8-91f2-5e85566cfa4a",
+  "drawn": "2026-12-09",
+  "step": 24,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
+  ],
+  "file": "/game/facility/seed-shed.webp",
+  "w": 1252,
+  "h": 1175,
+  "anchor": [
+   0.512,
+   0.974
+  ],
+  "cutout": false,
+  "specks_dropped": 5,
+  "obj_h_raw": 1120,
+  "need_h": 2800.0,
+  "scale": 1.0,
+  "bytes": 114918,
+  "shadow": {
+   "px": 7746,
+   "q95_before": 138,
+   "scale": 0.833
+  },
+  "checks": {
+   "A1": {
+    "ok": false,
+    "value": "物の背 1120px / 要 2800px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 7.8%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 235px（物の 0.03%。湯気・煙なら目で見る）・白い縁 14/6788（0.21%）・穴 3（4856px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.020・暗5% 0.42・彩度 0.62・影 12.6・影の重心 +154px（右が +）・色 #807C8C・黄土の上で 中央値 14.5 段・90%点 47.0 段暗く（線 10・25。7193px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -1.3°・右 +0.4°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 23px（背の 2.1%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 112.2KB / 見込み 585.9KB ×1.5 = 878.9KB"
+   }
+  },
+  "upscaled": {
+   "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近くの最小・最大で切る（縁の黒い線を出さない）",
+   "date": "2026-12-09",
+   "w": 3064,
+   "h": 2876,
+   "px_per_unit": 10.0,
+   "bytes": 291574
+  }
+ },
  "space-capsule-built": {
   "job": "space-capsule-built",
   "v": 1,
@@ -5753,6 +5891,75 @@
     "ok": false,
     "value": "webp 109.0KB / 見込み 47.8KB ×1.5 = 71.7KB"
    }
+  }
+ },
+ "vet-clinic": {
+  "job": "vet-clinic",
+  "v": 1,
+  "prompt_sha": "56d4ab3252",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b196272-25e8-83ee-9c97-3b495d247201",
+  "drawn": "2026-12-09",
+  "step": 24,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
+  ],
+  "file": "/game/facility/vet-clinic.webp",
+  "w": 1232,
+  "h": 1194,
+  "anchor": [
+   0.476,
+   0.979
+  ],
+  "cutout": false,
+  "specks_dropped": 5,
+  "obj_h_raw": 1142,
+  "need_h": 2800.0,
+  "scale": 1.0,
+  "bytes": 119140,
+  "shadow": {
+   "px": 11297,
+   "q95_before": 133,
+   "scale": 0.865
+  },
+  "checks": {
+   "A1": {
+    "ok": false,
+    "value": "物の背 1142px / 要 2800px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 11.4%"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 166px（物の 0.02%。湯気・煙なら目で見る）・白い縁 31/6223（0.50%）・穴 2（2453px。目で見る）・離れた粒 1"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.027・暗5% 0.44・彩度 0.47・影 16.5・影の重心 +365px（右が +）・色 #636983・黄土の上で 中央値 29.8 段・90%点 48.3 段暗く（線 10・25。11054px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -0.8°・右 +0.5°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 40px（背の 3.5%）・下12%の芝色 2.6%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 116.3KB / 見込み 585.9KB ×1.5 = 878.9KB"
+   }
+  },
+  "upscaled": {
+   "by": "Real-ESRGAN x4plus anime_6B（CPU）→ 元の絵の近くの最小・最大で切る（縁の黒い線を出さない）",
+   "date": "2026-12-09",
+   "w": 2953,
+   "h": 2862,
+   "px_per_unit": 10.01,
+   "bytes": 313088
   }
  },
  "walked-countries-han": {

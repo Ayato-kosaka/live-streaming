@@ -9,8 +9,8 @@
  *
  * - `want` は頼んだ段（描き手へ渡す）、`view` は描き手が動き始めた段（`data-view`。HUD の出し入れは CSS だけ）。
  *   いつも全景で始め、段を覚えない
- * - 眠り（描き手がまだ来ていない）で「島を歩く」や遊びの場所が押されたら、起こして `want` と `pendingAt` を持ち、
- *   描き手が描けたら動きつきで近景へ降りる
+ * - 眠り（描き手がまだ来ていない）で「島を歩く」が押されたら、起こして `want` を持ち、描き手が描けたら動きつきで
+ *   近景へ降りる。引きで遊びの場所を押しても何も起きない（降りるのは「島を歩く」だけ。G-129）
  * - 全景の解（`farLayout`）は、描画の前の `<script>` が1回、起きたあと（と枠が変わったとき・全景へ戻り始めたとき・
  *   案内の行き先が替わったとき）にここが**実測の HUD の箱で**解き直して、札の CSS と描き手の `setFar` に同じものを渡す
  *
@@ -35,7 +35,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import Today from "@/components/today/Today";
 import { rememberVisit } from "@/components/today/visit";
-import { PLACE_LABEL, UI } from "@/content/voice";
+import { UI } from "@/content/voice";
 import { doorBack, holdBack } from "./backStack";
 import { posterOf } from "./local";
 import type { FarBoot, FarOut, Hud, HudKey } from "./farLayout";
@@ -47,20 +47,9 @@ const PlayLayer = dynamic(() => import("./PlayLayer"), { ssr: false });
 
 type Folk = { icon: string; days: number; score?: number };
 
-/** 押した（指が動かずに離れた）とみなす、動きと時間の上限。描き手（`scene.ts`）と同じ */
-const TAP_SLOP = 10;
-const TAP_MS = 450;
-/** 眠りの全景で遊びの場所・予定地・ツリーを押したとみなす、いちばん小さい当たり（px） */
-const TAP_MIN = 48;
 /** HUD の実測を 1.6 の表と同じとみなす差（px。7.3 の受け入れと同じ） */
 const HUD_SLACK = 2;
 
-type PlaceId = keyof typeof PLACE_LABEL;
-/** 全景の札の id（`PLACE_LABEL` の鍵）を、描き手・案内の遊び場の id に（きせかえ小屋だけ名前が違う） */
-/* 遊び場の id は `tutorial.ts` の `WARDROBE_AT` と同じ。表紙の束を軽くするため、ここでは字で持つ */
-const spotOfPlace = (id: string) => (id === "wear" ? "wardrobe" : id);
-const placeOfSpot = (id: string | null) => (id === "wardrobe" ? "wear" : id);
-const isPlace = (id: string | null): id is PlaceId => !!id && Object.prototype.hasOwnProperty.call(PLACE_LABEL, id);
 
 /**
  * 要素の箱を、枠の左上からの px で。**offset の連なりで測る**（ロゴの入りの動きの transform に引きずられない）。
@@ -421,13 +410,12 @@ export default function GameLive({
   const [poster, setPoster] = useState<"phone" | "wide" | null>(null);
   /** 枠の大きさ（今日の島の置き場を決める。焼いた HTML は幅を知らないので、測るまでは出さない） */
   const [size, setSize] = useState<{ W: number; H: number } | null>(null);
-  const press = useRef<{ id: number; x: number; y: number; t: number } | null>(null);
 
   /** 頼んだ段（描き手へ渡す）。いつも全景で始め、覚えない */
   const [want, setWant] = useState<Mode>("far");
   /** 描き手が動き始めた段（`data-view`）。HUD の出し入れはこれだけを見る */
   const [view, setView] = useState<Mode>("far");
-  /** 近景へ降ろす遊び場の鍵（眠りで押された・全景の札・描き手の onFarPick）。降りきったら消す */
+  /** 近景へ降ろす遊び場の鍵（戻るで帰ってきた扉の前）。降りきったら消す */
   const [pendingAt, setPendingAt] = useState<string | null>(null);
   /** 全景の解（`farLayout`） */
   const [far, setFar] = useState<FarOut | null>(null);
@@ -438,8 +426,6 @@ export default function GameLive({
   const [talk, setTalk] = useState(false);
   /** 案内の行き先（`tutorial.ts` の at）。時計の輪・全景の札の輪に使う */
   const [guide, setGuide] = useState<string | null>(null);
-  const guideRef = useRef<string | null>(null);
-  guideRef.current = guide;
   /** 段が替わったときだけ読み上げる1行 */
   const [said, setSaid] = useState("");
   /** 押したボタンで段を替えたときだけ、終わりで焦点を移す（読み込みや描き手の都合では焦点を動かさない） */
@@ -547,8 +533,8 @@ export default function GameLive({
     const keys = Object.keys(t) as HudKey[];
     const same =
       keys.length === Object.keys(m).length && keys.every((k) => !!m[k] && m[k]!.every((v, i) => Math.abs(v - t[k]![i]) <= HUD_SLACK));
-    const g = guideRef.current;
-    const out = f.F(f.I, W, H, same ? t : m, isPlace(placeOfSpot(g)) ? (placeOfSpot(g) as PlaceId) : null);
+    /* 引きでは遊びの場所の札を出さない（G-129）。案内の行き先も札にしない */
+    const out = f.F(f.I, W, H, same ? t : m, null);
     writeFar(f.C(out, W, H, f.I, f.X.posters));
     setFar(out);
     setSize((o) => (o && o.W === W && o.H === H ? o : { W, H }));
@@ -624,6 +610,10 @@ export default function GameLive({
    * 段を手放して履歴を自分で戻す
    */
   const nearView = view === "near";
+  /* 引きではメニューを出さない（G-129）。引きへ戻り始めたら、開いていたパネルも閉じる */
+  useEffect(() => {
+    if (!nearView) setMenuOpen(false);
+  }, [nearView]);
   useEffect(() => {
     if (!nearView) return;
     return holdBack(() => {
@@ -656,18 +646,6 @@ export default function GameLive({
     };
   }, [full]);
 
-  /** 近景へ、その場所の前に降りる（全景の遊びの場所の札・描き手の onFarPick・眠りで押した所） */
-  const pick = useCallback(
-    (spot: string) => {
-      wake();
-      focusNext.current = "surface";
-      /* 全景の札の id は PLACE_LABEL の鍵（きせかえ小屋は "wear"）。描き手と案内の遊び場の id は "wardrobe" */
-      setPendingAt(spotOfPlace(spot));
-      setWant("near");
-    },
-    [wake],
-  );
-  const onFarPick = useCallback((spot: string) => pick(spot), [pick]);
   /** 主人公の足元を、島をながめるボタンの小さい地図の点へ（React を通さない） */
   const onMove = useCallback(
     (x: number, y: number) => {
@@ -714,50 +692,12 @@ export default function GameLive({
   }, [wake]);
 
   /*
-   * 押す面。触れたら描き手を呼ぶ。描き手が届く前の全景で「押した」（指が動かずに離れた）なら、
-   * 遊びの場所・予定地・ツリーの絵の上かを見て、そこへ降りる（1.2。地面や家の絵なら何もしない）。
-   * 届いたあとは描き手が自分で見る（`onFarPick`）
+   * 押す面。触れたら描き手を呼ぶ。引きで遊びの場所を押しても降りない（ワープを置かない。G-128・G-129）。
+   * 近景で押した所へ歩くのは、描き手が自分で見る
    */
   const onDown = (e: PointerEvent) => {
     if (e.button > 0) return;
     wake();
-    if (live || view !== "far") return;
-    press.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
-  };
-  const onUp = (e: PointerEvent) => {
-    const p = press.current;
-    press.current = null;
-    if (live || view !== "far" || !p || p.id !== e.pointerId) return;
-    if (performance.now() - p.t > TAP_MS || Math.hypot(e.clientX - p.x, e.clientY - p.y) > TAP_SLOP) return;
-    const f = fns.current;
-    const fr = frame.current;
-    if (!f || !far || !fr) return;
-    const r = fr.getBoundingClientRect();
-    const tx = e.clientX - r.left;
-    const ty = e.clientY - r.top;
-    const W = r.width;
-    const H = r.height;
-    const order = ["play", "plot", "tree"];
-    for (const kind of order) {
-      for (const o of f.I.others) {
-        if (o.kind !== kind || o.id.startsWith("reserved:") || (kind === "play" && !o.label)) continue;
-        const a = o.art;
-        let x0 = (a[0] - far.cx) * far.s + W / 2;
-        let x1 = (a[2] - far.cx) * far.s + W / 2;
-        let y0 = (a[1] - far.cy) * far.s + H / 2;
-        let y1 = (a[3] - far.cy) * far.s + H / 2;
-        const ex = Math.max(0, (TAP_MIN - (x1 - x0)) / 2);
-        const ey = Math.max(0, (TAP_MIN - (y1 - y0)) / 2);
-        x0 -= ex;
-        x1 += ex;
-        y0 -= ey;
-        y1 += ey;
-        if (tx >= x0 && tx <= x1 && ty >= y0 && ty <= y1) {
-          pick(o.id);
-          return;
-        }
-      }
-    }
   };
 
   const onReady = useCallback(() => setLive(true), []);
@@ -779,7 +719,6 @@ export default function GameLive({
   const phone = size ? size.W < 640 : null;
   /* 今日の島: スマホは下の帯、広い枠は左の列。低い広い枠（縦 640 未満）はメニューの中（decisions 4-6） */
   const todayPlace = cover && size ? (phone ? "bar" : size.H >= 640 ? "corner" : null) : null;
-  const places = far ? far.plates.filter((p) => p.kind !== "door") : [];
   const guideMenu = !!guide && guide.startsWith("menu:") && !menuOpen;
   const near = view === "near";
 
@@ -800,74 +739,6 @@ export default function GameLive({
       {/* 止まった1枚と、入口の札（`GameIsland.tsx` が焼く） */}
       {children}
 
-      {/* 遊びの場所の小さい札（案内の行き先1つだけ。引きで名前を出すのは看板の軒＋これまで。island-design 3章4）。押すと近景でその前に降りる */}
-      <div className="gi-places">
-        {places.map((p) =>
-          isPlace(p.id) ? (
-            <button
-              key={p.id}
-              type="button"
-              className={`gi-place${p.kind === "edge" ? " is-edge" : ""}${guide === spotOfPlace(p.id) ? " is-guide" : ""}`}
-              data-place={p.id}
-              data-side={p.kind === "edge" ? (size && p.rect[0] > size.W / 2 ? "r" : "l") : undefined}
-              style={{ transform: `translate(${p.rect[0]}px, ${p.rect[1]}px)`, width: p.rect[2] - p.rect[0] }}
-              onClick={() => pick(p.id)}
-            >
-              {p.kind === "edge" && (
-                /* 画面の外を指す印は、札の外の丸い玉に塗りの三角（字の並びに「く」と読める線を混ぜない） */
-                <svg className="gi-place-arrow" viewBox="0 0 16 16" width={16} height={16} aria-hidden="true">
-                  <circle cx="8" cy="8" r="8" fill="currentColor" />
-                  <path d="M10.2 4.2v7.6L4.4 8z" fill="#fff" />
-                </svg>
-              )}
-              {PLACE_LABEL[p.id]}
-              {/* 立て札のしっぽ: 絵の真上の既定の位置（lead = lift 4 + 札の半分 12）に置けた札だけ、真下の絵を指す */}
-              {p.kind === "place" && p.lead <= 17 && <i className="gi-tail" aria-hidden="true" />}
-            </button>
-          ) : null,
-        )}
-      </div>
-
-      {/* 島を歩く（全景の下のまん中）。眠りで押されたら起こして、描けたら近景へ */}
-      <button
-        type="button"
-        className={busy ? "gi-walk is-busy" : "gi-walk"}
-        ref={walkBtn}
-        aria-busy={busy || undefined}
-        aria-disabled={busy || undefined}
-        onClick={() => {
-          /* じゅんび中は押しても何もしない（二度押しで段の頼みが重ならないように） */
-          if (busy) return;
-          wake();
-          focusNext.current = "surface";
-          setWant("near");
-        }}
-      >
-        {busy ? <span className="gi-walk-ring" aria-hidden="true" /> : <WalkArt />}
-        <span className="gi-walk-cap">{busy ? UI.walkBusy : UI.walk}</span>
-      </button>
-
-      {/* 0.5 秒を超えて待つときだけ、島の絵の上に暗転の幕。HUD（じゅんび中のボタン・時計）は幕の上に残る。字は読み上げの1行が持つ */}
-      <div className="gi-veil" data-on={dim ? "1" : undefined} aria-hidden="true">
-        <span className="gi-veil-ring" />
-      </div>
-
-      {/* 島をながめる（近景の左上。メニューと左右対称）。丸の中は島の小さい地図と自分の点 */}
-      <button
-        type="button"
-        className="gi-look"
-        onClick={() => {
-          focusNext.current = "walk";
-          setWant("far");
-        }}
-      >
-        <span className="gi-look-face" aria-hidden="true">
-          <LookArt map={look} />
-          <span className="gi-look-dot" ref={dot} hidden />
-        </span>
-        <span className="gi-look-cap">{UI.lookAround}</span>
-      </button>
-
       <div
         className="gi-surface"
         ref={surface}
@@ -876,8 +747,6 @@ export default function GameLive({
         aria-label={near ? "島" : undefined}
         aria-hidden={near ? undefined : true}
         onPointerDown={onDown}
-        onPointerUp={onUp}
-        onPointerCancel={() => (press.current = null)}
         onPointerMove={(e) => e.pointerType === "mouse" && wake()}
         onFocus={wake}
       />
@@ -888,9 +757,10 @@ export default function GameLive({
       </div>
 
       {/*
-        メニュー（時計。interaction.md 3.1）。眠りでも押せる。パネルは遊ぶ層が `.gm-slot` に出す
+        メニュー（時計。interaction.md 3.1）。パネルは遊ぶ層が `.gm-slot` に出す。**引きでは出さない**（G-129）。
+        要素は残して隠す（遊ぶ層が時計の要素を持っている）
       */}
-      <div className="gm" data-open={menuOpen ? "true" : "false"} data-fresh={fresh ? "true" : "false"}>
+      <div className="gm" hidden={!near} data-open={menuOpen ? "true" : "false"} data-fresh={fresh ? "true" : "false"}>
         <button
           type="button"
           className={guideMenu ? "gm-watch is-guide" : "gm-watch"}
@@ -940,7 +810,6 @@ export default function GameLive({
           mode={want}
           pendingAt={pendingAt}
           onMode={onMode}
-          onFarPick={onFarPick}
           far={far}
           menuOpen={menuOpen}
           setMenuOpen={setMenuOpen}

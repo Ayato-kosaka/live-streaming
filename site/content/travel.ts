@@ -339,6 +339,8 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "romania", city: "bucharest", slug: "nightlife", crumb: "ナイトライフ" },
   /* ブカレストの友達の家ですき焼きを作ってきた【2026年12月】（F-097。すき焼きのショートの行き先。制作 #1664。クスクスと同じ型） */
   { country: "romania", city: "bucharest", slug: "sukiyaki", crumb: "すき焼き" },
+  /* ブカレストのルーマニア料理店でサルマーレを食べてきた【2026年12月】（F-097。登録者2,000人記念のショートの行き先。制作 #1666。クスクスと同じ型） */
+  { country: "romania", city: "bucharest", slug: "sarmale", crumb: "サルマーレ" },
   /* ブカレストのスタバでカフェラテを頼んできた【2026年11月】（F-097。スタバのショートの行き先。#1662。クスクスと同じ型）。街の面はもう公開 */
   { country: "romania", city: "bucharest", slug: "starbucks", crumb: "スタバ" },
   /* ブカレストで友達に日本のカレーを作ってきた【2026年12月】（F-097。カレーのショートの行き先。制作 #1665。クスクスと同じ型）。街の面はもう公開 */

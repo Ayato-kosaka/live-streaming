@@ -10,11 +10,11 @@
  */
 
 import { useState } from "react";
-import { GAME_RECIPES, STOVES, cookMinutes, dishKey, findRecipe, masteryStars, materialKey, metricCount, recipeOrder, type MaterialId } from "@/content/game";
+import { GAME_RECIPES, STOVES, cookMinutes, dishKey, findRecipe, hobbyLevel, materialKey, questTotal, recipeOrder, type MaterialId } from "@/content/game";
 import { materialArt, stoveArt } from "./art";
 import { Panel } from "./Help";
 import Skip from "./Skip";
-import { Bar, Go, Pic, Stars, useClock, type Play } from "./ui";
+import { Bar, Go, Pic, useClock, type Play } from "./ui";
 import { STARTER_DISH } from "./tutorial";
 import { HELP, NAMES, dishImg, dishLocal, dishName, haveWord, leftWord, materialName, minutesWord } from "./words";
 
@@ -90,8 +90,8 @@ export default function KitchenSheet({ p }: { p: Play }) {
                   <b className="g-name">{dishName(r.slug)}</b>
                   {dishLocal(r.slug) && <span className="g-local">{dishLocal(r.slug)}</span>}
                   <span className="g-sub gp-cook-sub">
-                    {minutesWord(cookMinutes(r.slug, me.cooked[r.slug] ?? 0))}
-                    {(me.cooked[r.slug] ?? 0) > 0 && <Stars n={masteryStars(me.cooked[r.slug] ?? 0)} />}
+                    {/* 調理の時間はクッキングのレベルの時短つき（G-115。レシピごとの★は無くなった） */}
+                    {minutesWord(cookMinutes(r.slug, hobbyLevel("cook", me.xp.cook ?? 0)))}
                   </span>
                   <Needs p={p} slug={r.slug} />
                 </div>
@@ -115,9 +115,12 @@ export default function KitchenSheet({ p }: { p: Play }) {
         {mine.length < GAME_RECIPES.length && (
           <p className="g-note">
             レシピ屋でレシピを買うと、作れる料理がふえます。
-            <button className="g-link" onClick={() => p.open("recipe")}>
-              レシピ屋へ
-            </button>
+            {/* 行き方だけ（板を開くワープは置かない。G-128） */}
+            {p.guideTo && (
+              <button className="g-link" onClick={() => p.guideTo!("recipe")}>
+                行き方
+              </button>
+            )}
           </p>
         )}
       </Panel>
@@ -137,15 +140,15 @@ export default function KitchenSheet({ p }: { p: Play }) {
           const vessel = stoveArt(s.id, open).src;
           if (!open && s.id !== closed[0]?.id) return null;
           if (!open) {
-            const have = s.goal ? metricCount(s.goal.metric, p.island?.cooks ?? {}) : 0;
-            const need = s.goal?.count ?? 0;
+            /* 島クエスト（G-117〜G-120）の進みを1本の帯に。中身の見せかたは画面の組み直しで決める */
+            const { have, need } = p.island ? questTotal(s, p.island) : { have: 0, need: 0 };
             return (
               <li key={s.id} className="g-row is-closed">
                 {/* 閉じた口の絵は布をかけてある。影にしない（何のかまどかが見える） */}
                 <Pic src={vessel} size={40} />
                 <div className="g-row-main">
                   <b className="g-name">{s.name}</b>
-                  <span className="g-sub">みんなで あと {Math.max(0, need - have).toLocaleString("ja-JP")}皿作ると使えます</span>
+                  <span className="g-sub">みんなで あと {Math.max(0, need - have).toLocaleString("ja-JP")} 集めると使えます</span>
                   <Bar have={have} need={need} />
                 </div>
               </li>
