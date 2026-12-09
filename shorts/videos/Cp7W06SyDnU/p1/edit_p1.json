@@ -13,6 +13,9 @@
   "f_fb902d6763": {
    "footage": "fb902d6763"
   },
+  "f_f68383692e": {
+   "footage": "f68383692e"
+  },
   "c01": {
    "path": "/dev/shm/w1662-ingest/Cp7W06SyDnU/clips/01_0-20-00_0-28-30.mp4",
    "watermark": "prism_live",
@@ -25,6 +28,9 @@
    "path": "/dev/shm/w1662-ingest/Cp7W06SyDnU/clips/02_0-28-30_0-37-00.mp4",
    "watermark": "prism_live",
    "t0": 1710.0
+  },
+  "f_f31ff4f398": {
+   "footage": "f31ff4f398"
   }
  },
  "cuts": [
@@ -57,24 +63,13 @@
    "kind": "footage"
   },
   {
-   "src": "c01",
-   "in": 3915,
-   "out": 3964,
+   "src": "f_f68383692e",
+   "in": 0,
+   "out": 49,
    "row": 1,
-   "note": "写っている物: スタバへ向かう石畳の通り（配信）",
-   "shows": "スタバへ向かう石畳の通り（配信）",
-   "scene": {
-    "key": "c:41999a15503b46e5",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "ルーマニアの石畳の街並みで行の場所と合う",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-09"
-   }
+   "note": "写っている物: スタバの看板が見える石畳の通り（あやとの動画）",
+   "shows": "スタバの看板が見える石畳の通り（あやとの動画）",
+   "kind": "footage"
   },
   {
    "src": "c01",
@@ -98,19 +93,19 @@
   },
   {
    "src": "c01",
-   "in": 5052,
-   "out": 5099,
+   "in": 5178,
+   "out": 5225,
    "row": 2,
-   "note": "写っている物: スタバの入口のドアを入る（配信）",
-   "shows": "スタバの入口のドアを入る（配信）",
+   "note": "写っている物: スタバの店の中へ入る（配信）",
+   "shows": "スタバの店の中へ入る（配信）",
    "scene": {
-    "key": "c:02a825ce4921cf4a",
+    "key": "c:f6fd1bc687e3aeaa",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "話題のスタバの入口ドアに近づく画",
+    "why": "スタバのロゴ札と店内入口が写る",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-09"
@@ -296,24 +291,13 @@
    }
   },
   {
-   "src": "c02",
-   "in": 6795,
-   "out": 6840,
+   "src": "f_f31ff4f398",
+   "in": 0,
+   "out": 45,
    "row": 9,
-   "note": "写っている物: スタバの2階の窓ぎわの席（配信）",
-   "shows": "スタバの2階の窓ぎわの席（配信）",
-   "scene": {
-    "key": "c:ca91a4ff09673c1d",
-    "related": true,
-    "shows_true": false,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "スタバ店内の席。2階や窓ぎわとは分からない",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-09"
-   }
+   "note": "写っている物: スタバのショーケース（あやとの動画）",
+   "shows": "スタバのショーケース（あやとの動画）",
+   "kind": "footage"
   }
  ],
  "title": {
@@ -417,7 +401,7 @@
     "voice_frames": 91,
     "cuts": [
      "fb902d6763 0.00+1.67s",
-     "0:22:10.5+1.63s"
+     "f68383692e 0.00+1.63s"
     ],
     "line": "ルーマニアを旅してて、マイナス1度の寒さでスタバに逃げ込んだ！",
     "telop": null
@@ -429,7 +413,7 @@
     "voice_frames": 85,
     "cuts": [
      "0:22:36.0+1.53s",
-     "0:22:48.4+1.57s"
+     "0:22:52.6+1.57s"
     ],
     "line": "スタバとか苦手やねんけど、何頼めばいい？",
     "telop": null
@@ -510,7 +494,7 @@
     "voice_frames": 67,
     "cuts": [
      "0:32:00.5+1.50s",
-     "0:32:16.5+1.50s"
+     "f31ff4f398 0.00+1.50s"
     ],
     "line": "みんなは、スタバで名前を間違えられたことある？",
     "telop": null
