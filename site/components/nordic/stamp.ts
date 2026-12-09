@@ -48,6 +48,7 @@ import {
   type Place,
   type Placed,
 } from "@/components/cards/place";
+import { containIn, heldRect, type Held } from "@/lib/held";
 
 /** 焼き上がりの長辺。これ以上大きくしても、持って帰る先で使い道がない。 */
 export const OUT_LONG = 2048;
@@ -357,6 +358,12 @@ export type Figure = {
    * 判断そのものは `components/cards/place.ts` の `Actor.canFlip`。
    */
   canFlip?: boolean;
+  /**
+   * 持たせている料理と、その絵（決定の記録 0057・`lib/held.ts`）。**無ければ前と同じ1枚。**
+   * 立ち位置と大きさは体だけで決める（料理で体を縮めない）。料理は体の上に、
+   * 同じふちと影を付けて重ねる。
+   */
+  held?: { img: HTMLImageElement; held: Held } | null;
 };
 
 /**
@@ -418,7 +425,7 @@ export function composeMany(
   /* **影を先に、ぜんぶまとめて落とす。** 1人ずつ「影→本体」で描くと、
      隣に立った人の足元の影が、先に描いた人の足の上に乗る。 */
   at.forEach((p) => groundShadow(g, p.box));
-  at.forEach((p, i) => draw(g, figures[i].img, src[i], p));
+  at.forEach((p, i) => draw(g, figures[i].img, src[i], p, figures[i].held));
   return cv;
 }
 
@@ -436,6 +443,7 @@ function draw(
   img: HTMLImageElement,
   src: Box,
   at: Placed,
+  held?: Figure["held"],
 ) {
   const cx = at.box.x + at.box.w / 2;
   const foot = at.box.y + at.box.h;
@@ -459,7 +467,43 @@ function draw(
     g.restore();
   }
   g.drawImage(img, src.x, src.y, src.w, src.h, at.box.x, at.box.y, at.box.w, at.box.h);
+  if (held) drawHeld(g, img, src, at, held);
   if (moved) g.restore();
+}
+
+/**
+ * 持たせた料理を、体の上に重ねる（傾きと返しの中で呼ぶ。体といっしょに動く）。
+ *
+ * 位置は**元の絵の枠**に対する割合（`lib/held.ts`）。体は透明なふちを落とした
+ * `src` を `at.box` へ描いているので、枠がこの canvas のどこに来るかを逆に出す。
+ * ふちと影は体と同じ太さ（人の幅に対して）——料理だけ細いと、貼り足したシールに見える。
+ */
+function drawHeld(
+  g: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  src: Box,
+  at: Placed,
+  held: NonNullable<Figure["held"]>,
+) {
+  const d = held.img;
+  if (!d.naturalWidth || !d.naturalHeight || !src.w || !src.h) return;
+  const kx = at.box.w / src.w;
+  const ky = at.box.h / src.h;
+  const fx = at.box.x - src.x * kx;
+  const fy = at.box.y - src.y * ky;
+  const sq = heldRect(held.held, img.naturalWidth * kx, img.naturalHeight * ky);
+  const r = containIn({ x: fx + sq.x, y: fy + sq.y, w: sq.w, h: sq.h }, d.naturalWidth / d.naturalHeight);
+  const all = { x: 0, y: 0, w: d.naturalWidth, h: d.naturalHeight };
+  const cut = dieCut(d, all, r.w, r.h, at.box.w * EDGE);
+  if (cut) {
+    g.save();
+    g.shadowColor = CAST.ink;
+    g.shadowBlur = at.box.w * CAST.blur;
+    g.shadowOffsetY = at.box.w * CAST.down;
+    g.drawImage(cut.cv, r.x - cut.pad, r.y - cut.pad);
+    g.restore();
+  }
+  g.drawImage(d, 0, 0, d.naturalWidth, d.naturalHeight, r.x, r.y, r.w, r.h);
 }
 
 /**
