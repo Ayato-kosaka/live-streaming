@@ -43,7 +43,7 @@
 import { CanvasSource, Container, Graphics, ImageSource, Rectangle, Sprite, Texture, autoDetectRenderer, type Renderer } from "pixi.js";
 
 import { PLACES, type SpotId } from "@/components/island/layout";
-import { PLOTS, STOVES, type Wear } from "@/content/game";
+import { PLOTS, STOVES, findPet, findRare, type Wear } from "@/content/game";
 import { charBox, charPlace } from "@/content/characterBox";
 import { charImg } from "@/lib/charImg";
 import { containIn, heldRect, type Held } from "@/lib/held";
@@ -56,7 +56,7 @@ import {
   AYATO_WALK_ROW,
   AYATO_WALK_SRC,
 } from "@/lib/ayatoArt";
-import { ART, bridgeArt, plotArt, sceneDish, spriteArt, stoveArt, townArt, type Art } from "./art";
+import { ART, bridgeArt, gameSize, plotArt, sceneDish, spriteArt, stoveArt, townArt, type Art } from "./art";
 import { GROUND_RES, paintGround } from "./ground";
 import type { Figure } from "./look";
 import { mockFlagOf, storeKey } from "./local";
@@ -115,6 +115,8 @@ const SIGN_TEX = 2.5;
 const BRIDGE_RAIL = 16;
 /** 着せ替えの家の札（字の正本は copy.md。決まるまでの字。decisions2 1-7） */
 const WARDROBE_LABEL = "着せ替えの家";
+/** ペット屋の札（決定の記録 NNNN） */
+const PET_SHOP_LABEL = "ペット屋";
 
 export type SceneView = {
   /** 開いているかまどと、その用事（終わる時刻はサーバーの時計） */
@@ -411,6 +413,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     ...PLACES.filter((p) => def.town[p.id]).map((p) => ({ id: p.id, spot: `town:${p.id}`, h: def.town[p.id], label: p.label })),
     { id: "recipe", spot: "recipe", h: def.recipe, label: "レシピ屋" },
     ...(wardrobe ? [{ id: "wardrobe", spot: "wardrobe", h: wardrobe, label: WARDROBE_LABEL }] : []),
+    ...(def.petShop ? [{ id: "petshop", spot: "petshop", h: def.petShop, label: PET_SHOP_LABEL }] : []),
   ];
   const propArt = (p: NonNullable<HouseDef["prop"]>) => spriteArt(p.sprite, p.h);
 
@@ -1210,6 +1213,89 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   held.visible = false;
   body.addChild(held);
   let heldSlug: string | null = null;
+  /** 身に付ける品の絵（料理か、めずらしい品。決定の記録 NNNN） */
+  const heldSrc = (id: string) => {
+    const r = findRare(id);
+    return r ? (gameSize(r.art)?.src ?? "") : sceneDish(id);
+  };
+
+  /*
+   * 連れて歩くペット（決定の記録 NNNN）。自分のうしろを少し遅れてついて歩き、止まると座る。
+   * 前後は足元の y で並べる（人と同じ決まり）。絵は右向き。左へ歩くときは左右を返す。
+   * 歩きの絵が2コマあればコマを送り、1枚なら上下に弾ませる
+   */
+  const PET_H = 24;
+  const PET_GAP = 30;
+  const PET_SPEED = WALK_SPEED * 1.15;
+  const pet = {
+    id: null as string | null,
+    x: 0,
+    y: 0,
+    t: 0,
+    still: 0,
+    left: false,
+    walk: [] as Texture[],
+    sit: null as Texture | null,
+  };
+  const petBox = new Container();
+  petBox.visible = false;
+  things.addChild(petBox);
+  const petShadow = new Graphics();
+  petShadow.ellipse(0, 1, 10, 3.5).fill({ color: 0x2f3d26, alpha: 0.28 });
+  petShadow.visible = false;
+  under.addChild(petShadow);
+  const petFig = new Sprite(Texture.EMPTY);
+  petFig.anchor.set(0.5, 0.97);
+  petBox.addChild(petFig);
+  function setPet(id: string | null) {
+    if (id === pet.id) return;
+    pet.id = id;
+    petBox.visible = false;
+    petShadow.visible = false;
+    const def = id ? findPet(id) : undefined;
+    if (!def) return;
+    const keys = [...def.walk, `${def.art}-sit`];
+    void Promise.all(keys.map((k) => (gameSize(k)?.src ? need(gameSize(k)!.src, (px) => PET_H / px) : Promise.resolve(null)))).then((ts) => {
+      if (pet.id !== id) return;
+      pet.walk = ts.slice(0, def.walk.length).filter((t): t is Texture => !!t);
+      pet.sit = ts[ts.length - 1] ?? pet.walk[0] ?? null;
+      if (!pet.walk.length) return;
+      pet.x = me.x - PET_GAP;
+      pet.y = me.y - 4;
+      stepPet(0, false);
+    });
+  }
+  function stepPet(dt: number, meMoving: boolean) {
+    if (!pet.id || !pet.walk.length) return;
+    const dx = me.x - pet.x;
+    const dy = me.y - pet.y;
+    const d = Math.hypot(dx, dy);
+    let moving = false;
+    if (d > 260) {
+      /* 遠くへ飛んだ（降りた・案内で移った）ときは、すぐうしろへ */
+      pet.x = me.x - (me.left ? -PET_GAP : PET_GAP);
+      pet.y = me.y - 4;
+    } else if (d > PET_GAP) {
+      const step = Math.min(d - PET_GAP, PET_SPEED * dt);
+      pet.x += (dx / d) * step;
+      pet.y += (dy / d) * step;
+      moving = step > 0.01;
+      if (Math.abs(dx) > 2) pet.left = dx < 0;
+    }
+    pet.still = moving || meMoving ? 0 : pet.still + dt;
+    pet.t = moving ? pet.t + dt : 0;
+    const sitting = pet.still > 0.6 && !!pet.sit;
+    const tex = sitting ? pet.sit! : pet.walk.length > 1 && moving ? pet.walk[Math.floor(pet.t / 0.16) % pet.walk.length] : pet.walk[0];
+    if (petFig.texture !== tex) petFig.texture = tex;
+    const k = PET_H / tex.height;
+    petFig.scale.set(pet.left ? -k : k, k);
+    petFig.y = moving && pet.walk.length === 1 ? -Math.abs(Math.sin(pet.t * 12)) * 3 : 0;
+    petBox.position.set(pet.x, pet.y);
+    petBox.zIndex = pet.y + 0.4;
+    petShadow.position.set(pet.x, pet.y);
+    petBox.visible = avatar.visible;
+    petShadow.visible = avatar.visible && !poster;
+  }
   /** いまの姿（絵1枚のとき。絵の枠の背と横幅、ワールド単位）。あやとの姿のときは null */
   let figure: (Extract<Figure, { kind: "char" }> & { w: number }) | null = null;
   let isAyato = false;
@@ -1377,7 +1463,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       held.visible = false;
       if (dish) {
         const slug = dish;
-        void need(sceneDish(slug), 0.5).then((t) => {
+        void need(heldSrc(slug), 0.5).then((t) => {
           if (t && heldSlug === slug) {
             held.texture = t;
             layoutHeld();
@@ -1387,6 +1473,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
     }
     layoutHeld();
+    setPet(w?.pet ?? null);
     if (!viewReady) void Promise.all(waits).then(() => (viewReady = true));
   }
 
@@ -1478,6 +1565,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     if (id === "recipe") return { x: def.recipe.x, y: def.recipe.y, h: def.recipe.h };
     if (id === "wardrobe") return wardrobe ? { x: wardrobe.x, y: wardrobe.y, h: wardrobe.h } : null;
+    if (id === "petshop") return def.petShop ? { x: def.petShop.x, y: def.petShop.y, h: def.petShop.h } : null;
     if (id.startsWith("plot:")) {
       const p = def.plotSites.find((q) => q.id === id.slice(5));
       return p ? { x: p.x, y: p.y, h: p.h } : null;
@@ -1489,7 +1577,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     return null;
   }
   /** 屋根を入れる持ち上げの的になる遊び場（家と予定地） */
-  const liftable = (id: string) => id.startsWith("town:") || id === "recipe" || id === "wardrobe" || id.startsWith("plot:");
+  const liftable = (id: string) => id.startsWith("town:") || id === "recipe" || id === "wardrobe" || id === "petshop" || id.startsWith("plot:");
   /** 持ち上げのいちばん近い遊び場（住人に焦点が移っても、屋根は入れたままにする） */
   let liftSpot: string | null = null;
   /**
@@ -2067,6 +2155,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       body.y = -hop * 4.5;
       body.rotation = moving && me.dir === "side" ? (me.left ? -0.06 : 0.06) : 0;
     }
+    stepPet(dt, moving);
   }
 
   function stepFolk(dt: number, t: number) {

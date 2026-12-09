@@ -270,6 +270,10 @@ export type IslandDef = {
    * 無い島は null
    */
   wardrobe: (HouseDef & { site: string }) | null;
+  /**
+   * ペット屋（猫を買う所。決定の記録 NNNN）。広場から歩いて近い、街の外れ。無い島は欄を持たない
+   */
+  petShop?: HouseDef | null;
   /** 住人の歩く楕円（上から順に `FOLK_MAX` 人まで割り当てる） */
   residentsWander: WanderDef[];
   /** 引きのための島の外形（box）と、スマホで西へ寄せる上限（単位）。数の定数は `layout.ts` */

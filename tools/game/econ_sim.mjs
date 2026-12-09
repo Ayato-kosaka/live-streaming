@@ -248,6 +248,13 @@ export const DIFFICULTY_BANDS = {
   firstPlotLagMax: 28,
   /** はじめのジュエル: 案内の動きの違う人（パンを待つ人・中の冒険を選ぶ人を含む）の全員が、始めてからこの日数のうちに使い切る */
   starterGoneDays: 1,
+  /**
+   * ペット屋（決定の記録 NNNN）: こまめの人（いまの島・常連の島）が、始めてから最初の1匹を買うまでの中央値（週。この幅）。
+   * **これより早く買えたら、コインが余っているしるし**（インフレの見張り。オーナー 12/09「ホイホイ買えるようになると危険信号」）
+   */
+  petFirstWeeks: [4, 6],
+  /** ペット屋: いちばん早い人でも、2匹目を買うのはこの週より後（同じ2つの島。投げ銭・30分おきの人を含む） */
+  petSecondAfterWeeks: 8,
 };
 
 /** 最後のかまど */
@@ -602,6 +609,7 @@ function newPlayer(w, id, type, seed) {
     adsDay: "",
     adsUsed: 0,
     grind: null,
+    pets: [],
     stats: {
       errandCoins: 0,
       sold: 0,
@@ -842,6 +850,20 @@ function nextRecipe(p) {
   return G.recipeOrder()
     .filter((slug) => !p.recipes.has(slug) && G.recipeUnlocked(slug, p.cooked, p.shelf))
     .map((slug) => ({ slug, price: G.recipePrice(slug) }))[0];
+}
+
+/**
+ * ペットを買う（決定の記録 NNNN）: レシピ屋に並んだレシピを買い終えていて、いちばん安い持っていないペットの値段に
+ * 届いたら買う（はじめての人は買わない）。売れないので、コインは島から消える
+ */
+function buyPet(w, p, day) {
+  if (p.type === "beginner" || nextRecipe(p)) return;
+  const pet = G.PETS.filter((x) => !p.pets.includes(x.id)).sort((a, b) => a.price - b.price)[0];
+  if (!pet || p.coins < pet.price) return;
+  p.coins -= pet.price;
+  w.ledger.pets = (w.ledger.pets ?? 0) + pet.price;
+  p.pets.push(pet.id);
+  (p.stats.petDays ??= []).push(day - p.startDay);
 }
 
 /** レシピを買う: レシピ屋に並んでいる（前の料理が星 `RECIPE_STARS_TO_UNLOCK`。`G.recipeUnlocked`）うちで、いちばん安いもの */
@@ -1306,6 +1328,7 @@ function checkin(w, p, t, day, gap) {
   /* 建設クエストの一覧を見る回か（やり込む人は毎回、ほかの人は `QUEST_LOOK` の割合）。見た回は、条件に合わせて動く */
   p.looked = !!p.T.builds || p.rand() < QUEST_LOOK;
   buyRecipes(w, p, day);
+  buyPet(w, p, day);
   shop(w, p);
   /* 受け取った料理・市場で買った料理は、ほかの料理の材料にする前に届ける（建設クエストの一覧を見た回だけ） */
   deliver(w, p, t, day);
@@ -1383,6 +1406,8 @@ function run(name, sc, seed) {
       void before;
       void soldBefore;
     }
+    /* その日の終わりの手元のコイン（ペットが買えるまでの週を見る。G-ペット） */
+    for (const p of players) (p.stats.coinsByDay ??= []).push(day < p.startDay ? null : p.coins);
     /* 測る日（その日の頭 = 前の日の終わり）に、全部の料理の星5を見る */
     if (sc.measureAt?.includes(day + 1)) for (const p of players) p.stats.star5At[day + 1] = p.started && star5Done(w, p, day + 1);
     daily.push({
@@ -1400,7 +1425,7 @@ function run(name, sc, seed) {
 
 function audit(w, players, sc) {
   const coins = players.reduce((a, p) => a + p.coins, 0);
-  const expect = w.ledger.starter + w.ledger.errand + w.ledger.buyback - w.ledger.recipes - w.ledger.fees;
+  const expect = w.ledger.starter + w.ledger.errand + w.ledger.buyback - w.ledger.recipes - w.ledger.fees - (w.ledger.pets ?? 0);
   if (coins !== expect) w.violations.push(`コインがずれた: 手元 ${coins} / 帳簿 ${expect}`);
 
   const held = {};
@@ -1576,6 +1601,8 @@ export function summarize(res) {
     firstPlotLags: G.PLOTS.filter((x) => !(x.id in w.addedPlots) && w.placedDay[x.id] !== undefined).map((x) => (w.plotDay[x.id] ?? sc.days) - w.placedDay[x.id]),
     market: marketOf(res),
     starter: starterStats(res),
+    /* ペット屋: 人ごとの、始めてから買った日（決定の記録 NNNN） */
+    pets: players.map((p) => ({ type: p.type, days: p.stats.petDays ?? [] })),
     horizons,
     rows,
   };
@@ -1732,6 +1759,19 @@ export function measureDifficulty(byName) {
     })(),
     /* はじめのジュエル（decisions 3-5）。案内の動きの違う人 */
     starter: byName["tutorial-mix"].starter,
+    /* ペット屋（決定の記録 NNNN）: いまの島（長い）と常連の島 */
+    pets: (() => {
+      const all = [...(byName["real-long"].pets ?? []), ...(byName["weekly-25"].pets ?? [])];
+      const first = all.filter((x) => x.type === "daily" && x.days.length).map((x) => x.days[0] / 7);
+      const seconds = all.filter((x) => x.days.length >= 2).map((x) => x.days[1] / 7);
+      /* 常連の島で、週ごとに買われた数（始めてからの週ではなく、島の週） */
+      return {
+        firstWeeks: first.length ? median(first) : null,
+        dailyNever: all.filter((x) => x.type === "daily" && !x.days.length).length,
+        secondMinWeeks: seconds.length ? Math.min(...seconds) : null,
+        bought: all.reduce((a, x) => a + x.days.length, 0),
+      };
+    })(),
   };
 }
 
@@ -1885,6 +1925,13 @@ export function judgeDifficulty(m, B = DIFFICULTY_BANDS) {
       ok:
         Object.keys(m.starter).length >= 3 &&
         Object.values(m.starter).every((o) => o.n > 0 && o.notGone === 0 && o.expired === 0 && o.goneDay <= B.starterGoneDays),
+    },
+    {
+      id: "pets",
+      what: "ペット屋: こまめの人が最初の1匹を買うまで・いちばん早い人の2匹目（いまの島の365日と常連の島。インフレの見張り）",
+      band: `最初の1匹の中央値 ${B.petFirstWeeks[0]}〜${B.petFirstWeeks[1]}週・2匹目は誰でも${B.petSecondAfterWeeks}週より後`,
+      got: `最初 ${num(m.pets?.firstWeeks) ? m.pets.firstWeeks.toFixed(1) : "—"}週（買えなかったこまめの人 ${m.pets?.dailyNever ?? "—"}人）・2匹目のいちばん早い ${num(m.pets?.secondMinWeeks) ? m.pets.secondMinWeeks.toFixed(1) : "—"}週・買われた ${m.pets?.bought ?? "—"}匹`,
+      ok: num(m.pets?.firstWeeks) && m.pets.firstWeeks >= B.petFirstWeeks[0] && m.pets.firstWeeks <= B.petFirstWeeks[1] && (m.pets.secondMinWeeks === null || m.pets.secondMinWeeks > B.petSecondAfterWeeks),
     },
   ];
 }

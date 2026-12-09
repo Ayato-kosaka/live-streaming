@@ -457,6 +457,12 @@ const RECIPE = house(560, 830, 116, 80, 132, "recipe-shop", "roof", 710, "hut-ay
  * 着せ替えの家（decisions2 1-7）。街の外れで、広場から歩いて 5 秒以内の空き地から R14 を選んだ:
  * あやとグッズの小屋（クリスマスの小屋）のすぐ南で、絵の仲間が並ぶ。浜の遊歩道と水辺の公園の入口にも近い
  */
+/*
+ * ペット屋（決定の記録 NNNN）。着せ替えの家（R14）の東どなり、掲示板の南。広場から着せ替えの家と同じくらいの近さで、
+ * 連れて歩く猫を買ってすぐ着せ替えの家へ寄れる並び。絵は鍵 pet-shop（届くまでは仮の絵）
+ */
+const PET_SHOP: HouseDef = house(1712, 1418, 104, 66, 112, "pet-shop", "roof", 1306, "hut-workshop");
+
 const WARDROBE: HouseDef & { site: string } = {
   ...house(1545, 1400, 110, 70, 115, "wardrobe-house", "roof", 1285, "hut-workshop"),
   site: "R14",
@@ -621,6 +627,7 @@ export const BALKANS: IslandDef = {
       lot: site("O5", "square-facing", 1360, 1550, 110, 60, 140, [1360, 1584], "lot-a", { plot: "xmas-market-big" }) },
   ],
   wardrobe: WARDROBE,
+  petShop: PET_SHOP,
   residentsWander: [
     { area: "town-square", x: 1430, y: 960, rx: 175, ry: 90, max: 4 },
     { area: "market-lane", x: 790, y: 880, rx: 120, ry: 30, max: 2 },

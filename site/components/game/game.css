@@ -782,6 +782,25 @@
 .g-wear-box > img:first-child { display: block; width: 100%; height: 100%; object-fit: contain; }
 .g-wear-dish { position: absolute; object-fit: contain; pointer-events: none; filter: drop-shadow(0 2px 1px rgba(60, 40, 10, 0.3)); }
 .g-wear-pick { justify-content: center; }
+/* 着せ替えの2枠（ペット1＋品1。決定の記録 NNNN） */
+.g-wear-slot { align-self: stretch; margin: 6px 0 0; font-size: 14px; font-weight: 800; color: var(--ink-2); }
+.g-wear-pet { position: absolute; left: -34px; bottom: -2px; height: 34%; width: auto; pointer-events: none; }
+.g-wear-none { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; margin: 0; text-align: center; }
+.g-link { border: 0; background: none; padding: 0; font: inherit; font-weight: 800; color: #b5651d; text-decoration: underline; cursor: pointer; }
+.g-chip.is-pic { position: relative; }
+.g-chip-rare { position: absolute; right: 2px; top: -2px; font-size: 12px; color: #e0a21b; text-shadow: 0 1px 0 #fff; }
+/* ペット屋（決定の記録 NNNN） */
+.g-pets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.g-pet {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px 12px;
+  border-radius: 16px; background: #fffaf0; border: 2px solid rgba(120, 84, 40, 0.18); text-align: center;
+}
+.g-pet.is-have { background: #f3f8e8; }
+.g-pet-pic { display: grid; place-items: end center; width: 100%; height: 96px; }
+.g-pet-pic img { max-height: 92px; max-width: 100%; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(60, 40, 10, 0.25)); }
+.g-pet-from { font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.g-pet-short { font-size: 12px; font-weight: 700; color: var(--ink-2); }
+@media (min-width: 720px) { .g-pets { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .g-sliders { display: grid; gap: 2px; width: 100%; max-width: 360px; }
 .g-sliders label { display: grid; grid-template-columns: 56px 1fr; align-items: center; min-height: 48px; font-size: 13px; font-weight: 900; }
 .g-sliders input[type="range"] { width: 100%; height: 48px; margin: 0; accent-color: var(--frame-dark); touch-action: pan-x; }

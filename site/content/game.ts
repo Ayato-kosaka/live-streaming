@@ -418,16 +418,17 @@ export function rareFor(pick: number, owned: Readonly<Record<string, number>>): 
  * **コインで買う。売れない・市場にも買い取り台にも出せない**（手放す口が無い）。1匹ずつ1度だけ買える。
  * 着せ替えの家で1匹を連れて歩く（近景で自分のうしろをついて歩き、止まると座る）。
  *
- * 値段は試算（`tools/game/econ_sim.mjs` の手元のコインの中央値）で決める: こまめに遊ぶ人（1日5回）の手元は、
- * 4週で約1,100〜1,700・5週で約3,500〜3,900・6週で約5,300〜5,900（レシピを買い終えたあとは週に約2,100ずつ増える）。
- * いちばん安い1匹が **4〜6週** で買えるように 5,000、あとの3匹は 1.5万・3万・5万（2匹目からは数か月かけて貯める品。
+ * 値段は試算（`tools/game/econ_sim.mjs`）で決める。こまめに遊ぶ人（1日5回）は、はじめの5週ほどはコインをレシピに使い、
+ * 料理が毎週足される島（いまの島の365日・常連の島）では、レシピを買い終えてから手元が週に約2,000ずつ増える。
+ * いちばん安い1匹を 2,500 にすると、こまめの人が始めてから約6週（中央値 5.9週）で迎えられる（帯 4〜6週）。
+ * あとの3匹は 1万・2.5万・5万（2匹目はいちばん早い人でも約9週。全部そろえるのは半年がかり。
  * 島に入るコインの、いちばん大きい使い道）。**安く・早く買えすぎたら、コインが余っているしるし**（帯で見張る）
  */
 export type Pet = { id: string; name: string; price: number; art: string; from: string; walk: readonly string[] };
 export const PETS: readonly Pet[] = [
-  { id: "pipo-castle", name: "城主のピポ", price: 5000, art: "pet-pipo-castle", from: "11月のブラン城", walk: ["pet-pipo-castle", "pet-pipo-castle-1"] },
-  { id: "kuro", name: "まじょのクロ", price: 15000, art: "pet-kuro", from: "10月のハロウィン", walk: ["pet-kuro"] },
-  { id: "kuro-bell", name: "すずのクロ", price: 30000, art: "pet-kuro-bell", from: "10月のおかしバケツ", walk: ["pet-kuro-bell"] },
+  { id: "pipo-castle", name: "城主のピポ", price: 2500, art: "pet-pipo-castle", from: "11月のブラン城", walk: ["pet-pipo-castle", "pet-pipo-castle-1"] },
+  { id: "kuro", name: "まじょのクロ", price: 10000, art: "pet-kuro", from: "10月のハロウィン", walk: ["pet-kuro"] },
+  { id: "kuro-bell", name: "すずのクロ", price: 25000, art: "pet-kuro-bell", from: "10月のおかしバケツ", walk: ["pet-kuro-bell"] },
   { id: "pipo-xmas", name: "サンタのピポ", price: 50000, art: "pet-pipo-xmas", from: "12月のクリスマス", walk: ["pet-pipo-xmas", "pet-pipo-xmas-1"] },
 ];
 export const findPet = (id: string) => PETS.find((x) => x.id === id);

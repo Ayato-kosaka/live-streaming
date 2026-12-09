@@ -20,7 +20,7 @@ import { UI_ART } from "./art";
  * ログインしているのに持ち物が読めていないときは、ログインではなく、その理由の1行）、
  * `landmark` は建った建物の板（名前と「記事を読む」。G-37）
  */
-export type SheetId = "bag" | "book" | "wear" | "island" | "kitchen" | "recipe" | "market" | "errand" | "needlogin" | "landmark";
+export type SheetId = "bag" | "book" | "wear" | "island" | "kitchen" | "recipe" | "market" | "errand" | "needlogin" | "landmark" | "petshop";
 
 /** 板が受け取るもの。遊ぶ層（`PlayLayer.tsx`）が1つ作って配る */
 export type Play = {
