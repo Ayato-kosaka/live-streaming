@@ -90,7 +90,8 @@
   animation: play-pop 0.18s ease-out;
 }
 .play-act.is-go { background: linear-gradient(var(--paper) 0 46%, var(--paper-2)); }
-.play-act span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 字は切らない（「黄色い湯の館の工事を見る」が 390px で「…」になっていた）。入らなければ2行に折る */
+.play-act span { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
 .play-act:active { transform: translateY(6px); box-shadow: 0 0 0 var(--frame-deep); }
 @keyframes play-pop { from { transform: scale(0.85); opacity: 0; } }
 
