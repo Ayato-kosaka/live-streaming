@@ -54,5 +54,5 @@
 
 - `site/components/game/keepers.ts`（主・売店の鍵）・`rides.ts`・`Ride.tsx`・`ride.css`（乗り物）を足した
 - `scene.ts`（主・売店・島の上の乗り物）・`ErrandSheet.tsx`・`talk.ts`・`PlayLayer.tsx`・`MarketSheet.tsx`（はじめのタブ）・`art.ts`（鍵）・
-  島の定義（`islands/balkans.ts` の `store`。屋台の奥の小物2つを外した）を直した
+  島の定義（`islands/balkans.ts` の `store`。屋台の奥の小物は残し、店先の品に見せる）を直した
 - 絵の作業に、`npc-fred`・`npc-nextlevel`・`discount-store`・`errand-tram`・`errand-minibus`・`errand-coach` の6枚を頼む
