@@ -822,6 +822,42 @@
    0.98
   ]
  },
+ "menu-bag": {
+  "src": "/game/ui/menu-bag.webp",
+  "w": 256,
+  "h": 251,
+  "anchor": [
+   0.498,
+   0.976
+  ]
+ },
+ "menu-book": {
+  "src": "/game/ui/menu-book.webp",
+  "w": 256,
+  "h": 229,
+  "anchor": [
+   0.551,
+   0.974
+  ]
+ },
+ "menu-farm": {
+  "src": "/game/ui/menu-farm.webp",
+  "w": 256,
+  "h": 203,
+  "anchor": [
+   0.738,
+   0.97
+  ]
+ },
+ "menu-island": {
+  "src": "/game/ui/menu-island.webp",
+  "w": 256,
+  "h": 225,
+  "anchor": [
+   0.5,
+   0.978
+  ]
+ },
  "milk": {
   "src": "/game/material/milk.webp",
   "w": 309,

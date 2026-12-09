@@ -22,7 +22,7 @@ import { createPortal } from "react-dom";
 import { AYATO_SRC } from "@/lib/ayatoArt";
 import { GAME_RECIPES, PLOTS, dishKey, type Me } from "@/content/game";
 import { UI } from "@/content/voice";
-import { farmPlotArt, hasPlotArt, plotArt, sceneDish } from "./art";
+import { farmPlotArt, hasPlotArt, menuTileArt, plotArt, sceneDish } from "./art";
 import { figureOf, type Look } from "./look";
 import { storeKey } from "./local";
 import { Coin, Jewel } from "./ui";
@@ -35,13 +35,21 @@ export type TileId = "bag" | "book" | "farm" | "island";
 /** 建物図鑑のタイルの絵: 絵の在るいちばん最初の建物（建った姿）。無ければ足場 */
 const firstPlot = PLOTS.find((x) => hasPlotArt(x.id));
 
-/** タイル。名前は中身をそのまま言う（日本語の手引き 4章 T9・T1・T10。建物図鑑はオーナーの指摘 2026-12-09） */
+/**
+ * タイル。名前は中身をそのまま言う（日本語の手引き 4章 T9・T1・T10。建物図鑑はオーナーの指摘 2026-12-09）。
+ * 絵は目録の `menu-<id>`（4枚を同じ描き方で描いたアイコン）。届いていなければ前の借りた絵
+ */
+const tileImg = (id: TileId, fallback: string) => menuTileArt(id) ?? fallback;
 export const TILES: readonly { id: TileId; label: string; img: string }[] = [
-  { id: "bag", label: NAMES.bag, img: "/tip/satchel.webp" },
-  { id: "book", label: NAMES.book, img: sceneDish("hottarakashi-bread") },
+  { id: "bag", label: NAMES.bag, img: tileImg("bag", "/tip/satchel.webp") },
+  { id: "book", label: NAMES.book, img: tileImg("book", sceneDish("hottarakashi-bread")) },
   /* 畑（決定の記録 0060）。島の用地に置くまでは、ここから開く */
-  { id: "farm", label: NAMES.farm, img: farmPlotArt("ripe") },
-  { id: "island", label: NAMES.quest, img: firstPlot ? plotArt(firstPlot.id, true).src : "/game/plot/scaffold.webp" },
+  { id: "farm", label: NAMES.farm, img: tileImg("farm", farmPlotArt("ripe")) },
+  {
+    id: "island",
+    label: NAMES.quest,
+    img: tileImg("island", firstPlot ? plotArt(firstPlot.id, true).src : "/game/plot/scaffold.webp"),
+  },
 ];
 
 /* ------------------------------------------------------------ 赤い点（interaction.md 3.5） */

@@ -309,6 +309,12 @@ export const RIDE_KEYS = ["errand-tram", "errand-minibus", "errand-coach"] as co
 /** 乗り物の絵（届いていなければ null）。縮尺は街の仲間 */
 export const rideArt = (key: string): Art | null => (hasGameArt(key) ? game(key, K_TOWN) : null);
 
+/**
+ * メニューのタイルの絵（鍵 `menu-<タイルの id>`。届いていなければ null）。4枚を1つの会話で同じ視点・光・縁で描いた
+ * （第4周のレビュー: ハンドバッグ・パン・斜めの畑・大階段の4つの描き方が混ざっていた）。縮尺は使わない
+ */
+export const menuTileArt = (id: string): string | null => (hasGameArt(`menu-${id}`) ? GAME[`menu-${id}`].src : null);
+
 /** かまどの絵（開いた・閉じた）。1口に1枚ずつ（#1635） */
 export const stoveArt = (id: string, open: boolean): Art => game(`${id}:${open ? "open" : "closed"}`, K_STOVE);
 /** 予定地の絵（建った・まだ） */

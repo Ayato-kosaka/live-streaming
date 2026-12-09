@@ -2878,6 +2878,182 @@
    "scale": 0.661
   }
  },
+ "menu-bag": {
+  "job": "menu-bag",
+  "v": 1,
+  "prompt_sha": "e8694f3539",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18ec60-6d3c-83ee-ac1e-916408fa6e9e",
+  "drawn": "2026-12-09",
+  "step": 20,
+  "thread": "s20-menu-bag",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-rare-gear-rare-gear-135577dd.png"
+  ],
+  "file": "/game/ui/menu-bag.webp",
+  "w": 256,
+  "h": 251,
+  "anchor": [
+   0.498,
+   0.976
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 1015,
+  "need_h": 320.0,
+  "scale": 0.2357,
+  "bytes": 9992,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1015px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 8px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/4830（0.00%）・穴 1（12341px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 9.8KB / 見込み 11.7KB ×1.5 = 17.6KB"
+   }
+  }
+ },
+ "menu-book": {
+  "job": "menu-book",
+  "v": 1,
+  "prompt_sha": "547fd1ec1c",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18ec60-6d3c-83ee-ac1e-916408fa6e9e",
+  "drawn": "2026-12-09",
+  "step": 20,
+  "thread": "s20-menu-bag",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-rare-gear-rare-gear-135577dd.png"
+  ],
+  "file": "/game/ui/menu-book.webp",
+  "w": 256,
+  "h": 229,
+  "anchor": [
+   0.551,
+   0.974
+  ],
+  "cutout": false,
+  "specks_dropped": 1,
+  "obj_h_raw": 1001,
+  "need_h": 320.0,
+  "scale": 0.2173,
+  "bytes": 11262,
+  "shadow": {
+   "px": 2,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1001px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 17px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/4460（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 11.0KB / 見込み 11.7KB ×1.5 = 17.6KB"
+   }
+  }
+ },
+ "menu-farm": {
+  "job": "menu-farm",
+  "v": 1,
+  "prompt_sha": "4975efdd4d",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18ec60-6d3c-83ee-ac1e-916408fa6e9e",
+  "drawn": "2026-12-09",
+  "step": 20,
+  "thread": "s20-menu-bag",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-rare-gear-rare-gear-135577dd.png"
+  ],
+  "file": "/game/ui/menu-farm.webp",
+  "w": 256,
+  "h": 203,
+  "anchor": [
+   0.738,
+   0.97
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 917,
+  "need_h": 320.0,
+  "scale": 0.2102,
+  "bytes": 10440,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 917px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 13px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/4680（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 10.2KB / 見込み 11.7KB ×1.5 = 17.6KB"
+   }
+  }
+ },
+ "menu-island": {
+  "job": "menu-island",
+  "v": 1,
+  "prompt_sha": "89f8a891ba",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18ec60-6d3c-83ee-ac1e-916408fa6e9e",
+  "drawn": "2026-12-09",
+  "step": 20,
+  "thread": "s20-menu-bag",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-rare-gear-rare-gear-135577dd.png"
+  ],
+  "file": "/game/ui/menu-island.webp",
+  "w": 256,
+  "h": 225,
+  "anchor": [
+   0.5,
+   0.978
+  ],
+  "cutout": false,
+  "specks_dropped": 1,
+  "obj_h_raw": 1021,
+  "need_h": 320.0,
+  "scale": 0.2102,
+  "bytes": 10752,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1021px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/4696（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 10.5KB / 見込み 11.7KB ×1.5 = 17.6KB"
+   }
+  }
+ },
  "mineral-baths-built": {
   "job": "mineral-baths-built",
   "v": 1,

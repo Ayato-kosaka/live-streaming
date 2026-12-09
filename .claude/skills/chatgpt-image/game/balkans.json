@@ -524,7 +524,7 @@
    "why": "decisions2 1-11: 配信で作った回の写真（オーナーのカードの写真が第一）を参照に、器もそのまま描く。画風の REF は作った料理の家"
   },
   "statue-bridge-built": {
-   "v": 2,
+   "v": 3,
    "refs": [
     {
      "key": "walked-countries-han"
@@ -533,13 +533,16 @@
      "key": "cooked-dishes-mehana"
     },
     {
+     "key": "npc-fred"
+    },
+    {
      "file": "plot/statue-bridge/card-1-idJB58.jpg"
     },
     {
      "file": "plot/statue-bridge/3-CKJvprUMOgA-0_32_30.jpg"
     }
    ],
-   "why": "オーナーの名指し（decisions2 0-14）: 銅像の並ぶ橋。像を人より大きく、白い高い台座つきに（第5周）"
+   "why": "オーナーの名指し（decisions2 0-14）: 銅像の並ぶ橋。像を主人公より背の高い立像に（第5周 v3。背の比べに出会った人の絵を添える）"
   },
   "xmas-market-theatre-built": {
    "refs": [
