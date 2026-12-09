@@ -108,6 +108,11 @@ export type PlotSite = {
   built: string;
   /** 建つと開く橋（`BridgeDef.id`） */
   bridge?: string;
+  /**
+   * 名前の札の足元（ワールド単位）。無ければ予定地の右下。右下が手前の家の屋根に掛かる予定地だけ持つ
+   * （後ろの札が手前の屋根の上に浮いて見えていた。第3周・デザインの中）
+   */
+  sign?: XY;
 };
 /** 空き地（これからの予定地の場所）。割り当てるまで描かず、遊び場にもしない。`before` は "lot-r01"〜"lot-r15"（届くまでは "lot-a"〜"lot-c"） */
 export type ReservedSite = {
@@ -130,6 +135,8 @@ export type ReservedSite = {
   facility?: "wardrobe" | "petshop";
   /** 建つと川を渡れる橋になる空き地（R02）。`plot` が建つと、この渡りが開く */
   bridge?: { id: string; ends: [XY, XY]; artW: number; walkW: number };
+  /** 名前の札の足元（`PlotSite.sign` と同じ）。右下が水の上や手前の屋根に掛かる空き地だけ持つ（川に浮かぶ船） */
+  sign?: XY;
 };
 /** 住人の歩く楕円と、そこに割り当てる上限（interaction.md 4.1） */
 export type WanderDef = { area: string; x: number; y: number; rx: number; ry: number; max: number };
@@ -235,7 +242,8 @@ export type IslandDef = {
   /** レシピ屋（その辺にありそうな家。G-37） */
   recipe: HouseDef;
   /** 市場の通り（`layout.json` play.market） */
-  market: { x: number; y: number; len: number; w: number; stand: XY; stalls: XY[] };
+  /** `sign` は札「市場」の足元（無ければ西の端の屋台の脇）。屋台の並びを変えて、脇が道の上に来るときだけ持つ */
+  market: { x: number; y: number; len: number; w: number; stand: XY; stalls: XY[]; sign?: XY };
   /**
    * かまどの広場（輪に並べる）。gate は北の門（いまの y − 158 の式の代わり）、
    * east = `layout.json` の eastOpening、west = westExit
@@ -279,6 +287,12 @@ export type IslandDef = {
    * 主（ネクストレベルニキ）が前に立つ。無い島は欄ごと無い
    */
   store?: HouseDef | null;
+  /**
+   * 島の畑（決定の記録 0066・G-105）。柵の外形 `box`・区画の置き場 `beds`（足元のまん中の x と前のふちの y。
+   * どの区画がどこかは地形の組み立てが門の前に近い順に決める `fieldAt`）・区画の大きさ `bed`（幅と奥行き）・
+   * 門 `gate`・門の前の立つ所 `stand`・かかし `scarecrow`。無い島は欄を持たないか null
+   */
+  farm?: { box: Rect; beds: XY[]; bed: { w: number; d: number }; gate: XY; stand: XY; scarecrow: XY } | null;
   /** 住人の歩く楕円（上から順に `FOLK_MAX` 人まで割り当てる） */
   residentsWander: WanderDef[];
   /** 引きのための島の外形（box）と、スマホで西へ寄せる上限（単位）。数の定数は `layout.ts` */
@@ -295,6 +309,11 @@ export type IslandDef = {
   /** ぶどう棚・電球の綱は柱だけが当たる。足元から柱までの横の距離 */
   posts: Record<string, number[]>;
   paths: PathDef[];
+  /**
+   * 地面に塗るだけの石畳の口（店の戸口から通りへ出る短い敷石）。道（`paths`）とちがい、歩く道の網・飾りの決まり・
+   * `layout.json` との突き合わせには入らない（雪の上も歩けるので、塗るだけで足りる）。売店の正面の口（第4周・配信の中）
+   */
+  aprons?: PathDef[];
   /** 地面に描く前庭（雪かきした地の楕円。家の戸口の前） */
   yards: { x: number; y: number; rx: number; ry: number }[];
   /**

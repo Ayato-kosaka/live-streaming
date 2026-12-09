@@ -24,16 +24,31 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PLOTS, QUEST, STOVES, deliverRoom, dishKey, plotOrder, progressOf, questProgress, type IslandState, type Plot, type QuestNeed } from "@/content/game";
-import { hasGameArt, hasPlotArt, plotArt, plotBeforeSrc, stoveArt, UI_ART } from "./art";
+import { hasGameArt, hasPlotArt, plotArt, plotBeforeSrc, stoveArt } from "./art";
+import RideArt from "./Ride";
 import { Panel } from "./Help";
+import { STARTER_DISH } from "./tutorial";
 import { Bar, Go, Pic, type Play } from "./ui";
-import { HELP, NAMES, TIER_MARK, dateWord, dishImg, dishName, tierName } from "./words";
+import { HELP, NAMES, TIER_MARK, dateWord, dishImg, dishName, haveWord, tierName } from "./words";
 
 /**
  * 建設クエストが受け取るもの。ログインしている人には `Play` をまるごと（とどけるボタンが出る）。
  * ログインしていない人は `me: null`（「ログインすると、料理をとどけられます」の1行が出る）
  */
-type Quest = Pick<Play, "island" | "close" | "leave"> & { me?: Play["me"] | null } & Partial<Pick<Play, "act" | "busy" | "say">>;
+type Quest = Pick<Play, "island" | "close" | "leave"> & { me?: Play["me"] | null } & Partial<Pick<Play, "act" | "busy" | "say" | "step" | "board" | "walkTo">>;
+
+/**
+ * 持っていない料理の手に入れ方を、いまの状態から1つ決める（第5周レビュー bugs 6）。
+ * レシピを覚えている → かまどで作る。覚えていない → レシピ屋でおぼえる（字は本筋の道）。
+ * 前は覚えていなければ必ず「市場で買えます」と出たが、市場に料理が並ぶのはほかの人が出品したときだけだった
+ */
+function sourceOf(p: Quest, slug: string, learned: boolean): { word: string; spot: string } {
+  /* 本筋の道（レシピ屋でおぼえて、かまどで作る）を先に言う（レビュー r5 words・決定 4-3・5-3）。市場は、覚えていない料理が
+     いま市場に出ているときだけ連れていく先にする（字は本筋のまま。1行に収める） */
+  if (learned) return { word: "かまどで作れます", spot: "kitchen" };
+  const listed = (p.board?.board[dishKey(slug)] ?? []).some((r) => r.qty > 0);
+  return { word: "レシピ屋でおぼえると作れます", spot: listed ? "market" : "recipe" };
+}
 
 /** とどける数の刻み（市場の個数と同じ考え。自由な数を打たせない） */
 const DELIVER_LOTS = [1, 3, 5, 10];
@@ -73,7 +88,10 @@ function StoveStrip({ island }: { island: IslandState | null }) {
     return (
       <div className="gp-strip is-all">
         <Pic src={stoveArt(STOVES[STOVES.length - 1].id, true).src} size={40} />
-        <p>かまどは、ぜんぶ使えるようになりました</p>
+        <div className="gp-strip-main">
+          <span className="gp-strip-tag">{NAMES.kitchen}</span>
+          <p>かまどは、ぜんぶ使えるようになりました</p>
+        </div>
       </div>
     );
   }
@@ -83,6 +101,8 @@ function StoveStrip({ island }: { island: IslandState | null }) {
     <div className="gp-strip">
       <Pic src={stoveArt(next.id, false).src} size={40} />
       <div className="gp-strip-main">
+        {/* 建物図鑑の頭で読むと「建物を建てるには○皿作る」に読める。どの施設の話かを札で言う（§33.5。レビュー r5 words） */}
+        <span className="gp-strip-tag">{NAMES.kitchen}</span>
         <p>
           みんなで あと<b>{left.toLocaleString("ja-JP")}</b>皿作ると、かまど「{next.name}」が使えるようになります
         </p>
@@ -124,7 +144,8 @@ function NeedRow({
     return (
       <li className={done ? "gp-need is-done" : "gp-need"}>
         <span className="gp-need-pic">
-          <img src={UI_ART.birdFly} alt="" width={40} height={40} draggable={false} />
+          {/* おつかいの板と同じ乗り物の絵（同じ冒険を板ごとに違う絵で出さない）。小・中・大の丸は残す */}
+          <RideArt tier={n.tier} w={44} />
           <i className="gp-tier">{TIER_MARK[n.tier]}</i>
         </span>
         <div className="gp-need-main">
@@ -134,7 +155,8 @@ function NeedRow({
             {unit}
           </span>
           <Bar have={now} need={goal} />
-          {!done && also.length > 0 && <span className="gp-need-sub">{also.join("・")}でも進みます</span>}
+          {/* どこへ行けば進むかの手がかり（冒険の行に無かった。レビュー r5 words） */}
+          {!done && <span className="gp-need-sub">{also.length > 0 ? `${NAMES.errand}の${[tierName(n.tier), ...also].join("・")}で進みます` : `${NAMES.errand}で進みます`}</span>}
         </div>
         {done && <Done />}
       </li>
@@ -147,6 +169,9 @@ function NeedRow({
   const lots = [...new Set([...DELIVER_LOTS.filter((l) => l <= most), most])].filter((l) => l > 0).sort((a, b) => a - b);
   const canGive = !!p.me && !!p.act && !done;
   const learned = !!p.me?.recipes.includes(n.slug);
+  const src = sourceOf(p, n.slug, learned);
+  /* 持っていなければ、とどけるの代わりに、手に入れる場所へ連れていく */
+  const lead = canGive && have <= 0 && !!p.walkTo;
 
   return (
     <li className={done ? "gp-need is-done" : pick !== null ? "gp-need is-open" : "gp-need"} ref={giveRow}>
@@ -160,15 +185,22 @@ function NeedRow({
         <Bar have={now} need={goal} />
         {canGive && (
           <span className="gp-need-sub">
-            {have > 0 ? `持っている数 ${have}` : learned ? "持っていません。かまどで作れます" : "持っていません。市場で買えます"}
+            {/* 390 で語の途中で2行に割れた（r4）ので、1行に収まる短さに */}
+            {/* 本筋の道（レシピ屋でおぼえて、かまどで作る）を先に。市場は2番目（レビュー r5 words・決定 4-3・5-3） */}
+            {have > 0 ? haveWord(have, true) : src.word}
           </span>
         )}
       </div>
       {done ? (
         <Done />
+      ) : lead ? (
+        <Go tone="sub" small onClick={() => p.walkTo!(src.spot)}>
+          つれていって
+        </Go>
       ) : (
         canGive && (
-          <Go tone="sub" small disabled={p.busy || most <= 0} onClick={() => setPick((v) => (v === null ? most : null))}>
+          /* 案内の「工事中の建物に、パンをとどけよう」は料理の名前を帯に入れない。ここで光らせる（レビュー r5 words） */
+          <Go tone="sub" small disabled={p.busy || most <= 0} guide={p.step?.id === "deliver" && n.slug === STARTER_DISH && pick === null} onClick={() => setPick((v) => (v === null ? most : null))}>
             {pick === null ? "とどける" : "やめる"}
           </Go>
         )
@@ -309,6 +341,8 @@ function PlanQuest({ p, pl }: { p: Quest; pl: Plot }) {
         </div>
       </div>
       <h3 className="gp-h3">建設クエスト</h3>
+      {/* 数が自分の数か島ぜんぶの数かを言う（レビュー r5 words） */}
+      <p className="g-note">島のみんなで集めています</p>
       {p.me === null && <p className="g-note">ログインすると、料理をとどけられます。</p>}
       <ul className="gp-needs">
         {pl.needs.map((n, i) => (
@@ -338,7 +372,8 @@ function YetNote({ pl }: { pl: Plot }) {
           <b className="gp-quest-name">{pl.name}</b>
         </div>
       </div>
-      <p className="g-note gp-bp-yet">まだ工事は始まっていません。街歩きの配信のあと、ひとつずつ工事が始まります。</p>
+      {/* いつ始まるかは約束しない（置く速さは島の人数と待ちで変わる。決定 5-4・§33.2。レビュー r5 words） */}
+      <p className="g-note gp-bp-yet">工事が始まるのを待っています。</p>
     </div>
   );
 }
@@ -348,18 +383,60 @@ const hasDate = (s: string) => /^\d{4}年/.test(s);
 
 /** 建った建物の「思い出」（この日の配信を見る・記事を読む）。一覧のカードと、島の上で押したときのパネルで同じもの */
 function Memory({ pl, leave, big }: { pl: Plot; leave: (href: string) => void; big?: boolean }) {
+  const watch = `https://www.youtube.com/watch?v=${pl.seen.videoId}${pl.seen.t ? `&t=${pl.seen.t}s` : ""}`;
+  const article = pl.article ? (
+    <a
+      className="g-link"
+      href={pl.article}
+      onClick={(e) => {
+        e.preventDefault();
+        leave(pl.article);
+      }}
+    >
+      記事を読む
+    </a>
+  ) : null;
+  if (big) {
+    /*
+     * 島の上で押したときの板。建物の絵を横幅いっぱいに、その下に配信の一コマを白い縁の写真で1枚、
+     * 日付と1行は写真の下の札に（正方形の枠に小さな絵・薄緑の楕円・下線のリンク2つで、事務的な結果表示に見えた。
+     * オーナーの「建ってから見ると思い出を振り返れる」・レビュー r6 design）。写真を押すと、その日の配信が開く
+     */
+    return (
+      <div className="gp-memory is-big">
+        <span className="gp-memory-art" aria-hidden>
+          <img src={plotArt(pl.id, true).src} alt="" draggable={false} loading="lazy" />
+        </span>
+        <a className="gp-polaroid" href={watch} target="_blank" rel="noopener noreferrer">
+          <img src={`https://i.ytimg.com/vi/${pl.seen.videoId}/mqdefault.jpg`} alt="この日の配信" width={320} height={180} loading="lazy" decoding="async" draggable={false} />
+          <span className="gp-polaroid-cap">
+            {!hasDate(pl.memory) && (
+              <time className="gp-date" dateTime={pl.seen.date}>
+                {dateWord(pl.seen.date)}
+              </time>
+            )}
+            <span className="gp-memory-line">{pl.memory}</span>
+          </span>
+        </a>
+        <span className="gp-memory-go">
+          <a className="g-go is-main" href={watch} target="_blank" rel="noopener noreferrer">
+            この日の配信を見る
+          </a>
+          {article}
+        </span>
+      </div>
+    );
+  }
   return (
-    <div className={big ? "gp-memory is-big" : "gp-memory"}>
+    <div className="gp-memory">
       <span className="gp-postcard" aria-hidden>
         <img src={plotArt(pl.id, true).src} alt="" draggable={false} loading="lazy" />
       </span>
       <div className="gp-memory-main">
-        {!big && (
-          <span className="gp-memory-head">
-            <span className="gp-badge is-built">完成</span>
-            <b className="gp-quest-name">{pl.name}</b>
-          </span>
-        )}
+        <span className="gp-memory-head">
+          <span className="gp-badge is-built">完成</span>
+          <b className="gp-quest-name">{pl.name}</b>
+        </span>
         {!hasDate(pl.memory) && (
           <time className="gp-date" dateTime={pl.seen.date}>
             {dateWord(pl.seen.date)}
@@ -367,21 +444,10 @@ function Memory({ pl, leave, big }: { pl: Plot; leave: (href: string) => void; b
         )}
         <p className="gp-memory-line">{pl.memory}</p>
         <span className="gp-links">
-          <a className="g-link" href={`https://www.youtube.com/watch?v=${pl.seen.videoId}`} target="_blank" rel="noopener noreferrer">
+          <a className="g-link" href={watch} target="_blank" rel="noopener noreferrer">
             この日の配信を見る
           </a>
-          {pl.article && (
-            <a
-              className="g-link"
-              href={pl.article}
-              onClick={(e) => {
-                e.preventDefault();
-                leave(pl.article);
-              }}
-            >
-              記事を読む
-            </a>
-          )}
+          {article}
         </span>
       </div>
     </div>

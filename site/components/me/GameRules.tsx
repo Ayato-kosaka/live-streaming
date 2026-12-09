@@ -46,6 +46,7 @@ import {
 import { recipeBySlug } from "@/content/recipes";
 import { countryNameBySlug } from "@/content/countries";
 import { dishArt, gameSize, hasGameArt, materialArt } from "@/components/game/art";
+import { WALK } from "@/components/game/walkers";
 import "./gamerules.css";
 
 /**
@@ -188,45 +189,161 @@ const plotArts = (p: Plot) => ({ before: artOf(`${p.id}:before`), built: artOf(`
 type Json = string | number | boolean | null | undefined | Json[] | { [k: string]: Json };
 const isObj = (v: unknown): v is Record<string, Json> => !!v && typeof v === "object" && !Array.isArray(v);
 
-function cell(v: Json): string {
+/**
+ * 表10 の定数の、日本語の名前・単位・意味（レビュー r3 requests「内部の名前のまま生の表で並ぶ」）。
+ * 載っていない定数は、これまでどおり形のまま出る（足したら、ここに1行足す）
+ */
+const REST_LABEL: Record<string, { name: string; note: string; pct?: boolean }> = {
+  RARE_ITEMS: { name: "めずらしい品", note: "おつかいで、まれに持ち帰る品。売れない。きせかえ小屋で手に持つか頭にのせる。" },
+  RARE_CHANCE: { name: "めずらしい品の出る確率（おつかい1回）", note: "長く出かけるほど出やすい。まだ持っていない品から選ぶ。", pct: true },
+  PETS: { name: "ペット屋の子", note: "コインで迎える。値段は一度きり。きせかえ小屋で選ぶと、いっしょに歩く。" },
+  PLOTS_DRAWN: { name: "絵のある建物（置く順に入るもの）", note: "建った絵がある建物だけが、島に置かれる。" },
+  DISH_CAP: { name: "料理ごとに持てる数（皿）", note: "これに届いた料理は、かまどで作れない（「もう持ちきれないよ」）。注文に納めるか、市場で売ると、また作れる。" },
+  WALK: { name: "リアルタイム（ほかの人が近景を歩く）", note: "キャラクターを持つ人の位置を書く間と読む間。時間はミリ秒。" },
+  STALL: { name: "売店（素材を売る）", note: "めやすに掛ける値段と、1人が1日に買える素材の数。" },
+  CROPS: { name: "畑で育つ作物", note: "植えた材料が、しばらくして増えて返る。" },
+  FARM: { name: "畑の決まり", note: "待ち時間の値打ち・返る数・豊作・肥料。" },
+  FIELDS: { name: "畑の区画と、開く条件", note: "島のみんなの収穫の回数で、次の区画が開く。" },
+  WEAR_RANGE: { name: "手に持つ品の、置ける範囲", note: "姿の枠に対する割合（横・縦・大きさ）。" },
+  WEAR_DEFAULT: { name: "手に持つ品の、はじめの位置", note: "姿の枠に対する割合。" },
+  WEAR_HEAD: { name: "頭にのせる品の、はじめの位置", note: "姿の枠に対する割合。" },
+};
+
+/** 遊ぶ人に関わらない、内部の値（数えの欄の名前など）。表10 に出さない（レビュー r6 requests） */
+const HIDE = new Set(["PLACED_KEY"]);
+
+/**
+ * 表ごとの欄の名前。同じ欄の名前でも、表によって意味が違うもの（手に持つ品の `s` は大きさ。おつかいの `s` は小冒険）。
+ * ここに無い欄は `COL` の名前（レビュー r6 requests「大きさの欄が『小冒険 0.32』と出る」）
+ */
+const COL_BY: Record<string, Record<string, string>> = {
+  WEAR_RANGE: { s: "大きさ" },
+  WEAR_DEFAULT: { s: "大きさ" },
+  WEAR_HEAD: { s: "大きさ" },
+  WALK: {
+    writeMs: "動いているあいだ、位置を書く間",
+    beatMs: "止まっているあいだの「まだ居る」の間",
+    staleMs: "これより古い印の人は出さない",
+    walkStaleMs: "歩いている印がこれより古い人は出さない",
+    walkBeatMs: "壁に向かって歩くあいだの「まだ居る」の間",
+    pollMs: "誰か居るときに読む間",
+    pollBusyMs: "10人より多く居るときに読む間",
+    pollIdleMs: "誰も居ないときに読む間",
+    minMove: "これより動いたら書く（島の単位）",
+    showMax: "一度に描く人数（近い順）",
+    readMax: "1回に読む印の上限",
+    margin: "読む下限を戻す幅",
+  },
+};
+
+/** 品の id から、名前と絵（作物・めずらしい品・ペット・建物）。わからなければ null */
+function itemOf(id: string, art?: string): { name: string; src: string } | null {
+  const plot = G.PLOTS.find((x) => x.id === id);
+  if (plot) return { name: plot.name, src: gameSize(`${id}:built`)?.src ?? "" };
+  const mat = MATERIALS.find((m) => m.id === id);
+  if (mat) return { name: mat.name, src: gameSize(art ?? id)?.src ?? materialArt(id as MaterialId) ?? "" };
+  return null;
+}
+
+/** 表10 の欄の名前（知らない欄は、そのまま出す） */
+const COL: Record<string, string> = {
+  id: "鍵",
+  name: "名前",
+  art: "絵の鍵",
+  place: "持つ所",
+  price: "値段（コイン）",
+  from: "出どころ",
+  walk: "歩く絵",
+  goal: "開く条件",
+  metric: "数えるもの",
+  kind: "種類",
+  count: "回数",
+  priceRate: "めやすに掛ける値段",
+  perDay: "1人1日の上限",
+  coinsPerPlotHour: "区画1時間の値打ち（コイン）",
+  yield: "ふつうに返る数",
+  bumper: "豊作で返る数",
+  roundMinutes: "待ち時間の丸め（分）",
+  fertilizer: "肥料",
+  chance: "豊作の確率",
+  maxBuy: "1日に買える数",
+  maxHold: "持てる数",
+  harvests: "収穫",
+  hand: "手",
+  head: "頭",
+  s: "小冒険",
+  m: "中冒険",
+  l: "大冒険",
+  x: "横",
+  y: "縦",
+  dish: "品",
+  pet: "ペット",
+};
+const col = (k: string, table?: string) => (table && COL_BY[table]?.[k]) ?? COL[k] ?? k;
+
+function cell(v: Json, asPct = false, table?: string): string {
   if (v === null || v === undefined) return "—";
-  if (typeof v === "number") return num(v);
+  if (typeof v === "number") return asPct ? pct(v) : num(v);
   if (typeof v === "boolean") return v ? "はい" : "いいえ";
-  if (typeof v === "string") return v;
-  if (Array.isArray(v)) return v.map(cell).join("・");
+  if (typeof v === "string") return itemOf(v)?.name ?? (COL[v] && v.length <= 8 && /^[a-z]+$/.test(v) ? COL[v] : v);
+  if (Array.isArray(v)) return v.map((x) => cell(x, asPct, table)).join("・");
   return Object.entries(v)
-    .map(([k, x]) => `${k}: ${cell(x)}`)
+    .map(([k, x]) => `${col(k, table)}: ${cell(x, asPct || k === "chance", table)}`)
     .join(" / ");
 }
 
+/** 行の頭に出す絵と名前の欄（id・絵の鍵・歩く絵の鍵は、内部の名前なので欄にしない） */
+const FOLDED = new Set(["id", "art", "walk", "name"]);
+
 function Auto({ name, value }: { name: string; value: Json }) {
+  const asPct = !!REST_LABEL[name]?.pct;
   if (Array.isArray(value) && value.length && value.every(isObj)) {
-    const cols = [...new Set(value.flatMap((r) => Object.keys(r as object)))];
+    const rows = value as Record<string, Json>[];
+    const named = rows.every((r) => typeof r.id === "string");
+    /* 絵の欄は、絵を持つ品の表だけ（畑の区画のように絵の無い表に「絵がまだ」を並べない） */
+    const pics = named && rows.some((r) => typeof r.art === "string" || !!itemOf(r.id as string));
+    const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))].filter((c) => !named || !FOLDED.has(c));
     return (
       <table className="gr-t">
         <thead>
           <tr>
-            <th scope="col">#</th>
+            <th scope="col" className="gr-l">{named ? "名前" : "#"}</th>
             {cols.map((c) => (
-              <th key={c} scope="col">{c}</th>
+              <th key={c} scope="col">{col(c, name)}</th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {value.map((r, i) => (
-            <tr key={i}>
-              <td>{i + 1}</td>
-              {cols.map((c) => (
-                <td key={c}>{cell((r as Record<string, Json>)[c])}</td>
-              ))}
-            </tr>
-          ))}
+          {rows.map((r, i) => {
+            const id = typeof r.id === "string" ? r.id : "";
+            const art = typeof r.art === "string" ? r.art : undefined;
+            const item = named ? itemOf(id, art) : null;
+            const label = typeof r.name === "string" ? r.name : item?.name ?? id;
+            const src = (art && gameSize(art)?.src) || item?.src || "";
+            return (
+              <tr key={i}>
+                {named ? (
+                  <th scope="row">
+                    <span className="gr-name">
+                      {pics && (src ? <img src={src} alt="" loading="lazy" decoding="async" /> : <span className="gr-none">絵がまだ</span>)}
+                      <b>{label}</b>
+                    </span>
+                  </th>
+                ) : (
+                  <td>{i + 1}</td>
+                )}
+                {cols.map((c) => (
+                  <td key={c}>{cell(r[c], asPct, name)}</td>
+                ))}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     );
   }
-  if (isObj(value)) return <KV rows={Object.entries(value).map(([k, v]) => [k, cell(v)])} />;
-  return <KV rows={[[name, cell(value)]]} />;
+  if (isObj(value)) return <KV rows={Object.entries(value).map(([k, v]) => [col(k, name), cell(v, asPct || k === "chance", name)])} />;
+  return <KV rows={[[REST_LABEL[name]?.name ?? name, cell(value, asPct, name)]]} />;
 }
 
 /* ------------------------------------------------------------ 面 */
@@ -237,9 +354,11 @@ export default function GameRules() {
   const plots = plotOrder();
   const PEOPLE = [1, 3, 10, 25];
   const SCALE_AT = [1, 2, 3, 5, 7, 10, 25, 40, QUEST.scale.maxPeople];
-  const rest = Object.entries(G as unknown as Record<string, unknown>).filter(
-    ([k, v]) => !SHOWN.has(k) && typeof v !== "function",
-  ) as [string, Json][];
+  const rest = [
+    ...Object.entries(G as unknown as Record<string, unknown>).filter(([k, v]) => !SHOWN.has(k) && !HIDE.has(k) && typeof v !== "function"),
+    /* リアルタイムの歩く人の定数は `game.ts` ではなく `walkers.ts` が持つ（ここにも載せる。レビュー r6 requests） */
+    ["WALK", WALK],
+  ] as [string, Json][];
 
   return (
     <div className="gr">
@@ -373,17 +492,17 @@ export default function GameRules() {
       <Table
         no="3"
         title="料理とレシピ"
-        claim={`料理のめやすは材料のめやすから決まる。市場で材料をいちばん安く買って作り、住人の注文に納めると ${pct(MARKET_MARGIN[0], 0)}〜${pct(MARKET_MARGIN[1], 0)} の儲け。`}
+        claim={`料理のめやすは材料のめやすから決まる。市場で材料をいちばん安く買って作り、住人の注文にとどけると ${pct(MARKET_MARGIN[0], 0)}〜${pct(MARKET_MARGIN[1], 0)} の儲け。`}
         from="GAME_RECIPES・recipeOrder()・inputValue()・dishValue()・orderPrice()・cheapestInputs()・marketMargin()・recipePrice()・recipeGate()・questDishes()"
       >
-        <table className="gr-t">
+        <table className="gr-t gr-t3">
           <thead>
             <tr>
               <th scope="col">並び</th>
               <th scope="col" className="gr-l">料理</th>
               <th scope="col" className="gr-l">材料</th>
               <th scope="col">調理時間</th>
-              <th scope="col">材料のめやす</th>
+              {/* 材料のめやすは料理のめやすの下に小さく（欄を1つ減らし、1280 で横に送らずに収める。レビュー carry admin） */}
               <th scope="col">料理のめやす</th>
               <th scope="col">注文のお礼</th>
               <th scope="col">市場で買って作る儲け</th>
@@ -410,8 +529,10 @@ export default function GameRules() {
                     <Inputs slug={slug} />
                   </td>
                   <td>{minutes(r.minutes)}</td>
-                  <td>{num(inputValue(slug))}</td>
-                  <td>{num(dishValue(slug))}</td>
+                  <td>
+                    {num(dishValue(slug))}
+                    <small>（材料 {num(inputValue(slug))}）</small>
+                  </td>
                   <td>{num(orderPrice(slug))}</td>
                   <td className={ok ? undefined : "gr-bad"}>
                     {pct(m)}
@@ -422,7 +543,7 @@ export default function GameRules() {
                     {r.starter
                       ? "はじめから持っている"
                       : quest.has(slug)
-                        ? "建設クエストの料理なので、条件なしで並ぶ"
+                        ? "なし（建設クエストの料理）"
                         : gate
                           ? `${dishName(gate)}を★${RECIPE_STARS_TO_UNLOCK}（${MASTERY_STEPS[RECIPE_STARS_TO_UNLOCK - 1]}回）まで作る`
                           : "条件なし"}
@@ -605,6 +726,7 @@ export default function GameRules() {
               "dishValue()",
             ],
             ["注文のお礼（1皿）", `料理のめやす − 手数料（${pct(MARKET.fee, 0)}、切り捨て、最低1）`, "orderPrice()"],
+            ["作物の注文のお礼", `作物のめやす × 個数 × ${ORDERS.crops.markup} を丸め − 手数料（${pct(MARKET.fee, 0)}、切り捨て、最低1）`, "cropOrderCoins()"],
             ["レシピの値段", `料理のめやす × ${RECIPE_PRICE_FACTOR} を10コイン単位に丸める。はじめの1品は0`, "recipePrice()"],
             ["建設クエストの料理の皿数（基準）", `${QUEST.dishCoins} ÷ 条件の料理の数 ÷ 料理のめやす を切り上げ（1皿以上）`, "questNeeds()"],
             ["人数の係数", `min(max(人数, 1), ${QUEST.scale.maxPeople}) の ${QUEST.scale.exp} 乗`, "questScale()"],
@@ -617,8 +739,8 @@ export default function GameRules() {
       <Table
         no="8"
         title="市場"
-        claim={`ほかの人が売りに出したものを買い、自分のものを売りに出せる。料理は住人の注文の板（1日${ORDERS.board}枚）に納めると、お礼のコインが入る（1人1日${ORDERS.perDay}枚まで）。`}
-        from="MARKET・ORDERS・MARKET_MARGIN・marketFee()・priceSteps()"
+        claim={`ほかの人が売りに出したものを買い、自分のものを売りに出せる。料理と作物は住人の注文の板（1日 料理${ORDERS.board}枚・作物${ORDERS.crops.cards}枚）にとどけると、お礼のコインが入る（1人1日${ORDERS.perDay}枚まで）。`}
+        from="MARKET・ORDERS・MARKET_MARGIN・marketFee()・priceSteps()・cropOrderCoins()"
       >
         <KV
           rows={[
@@ -630,7 +752,12 @@ export default function GameRules() {
             ["1回に出せる個数の上限", `${MARKET.maxQty}個`, "MARKET.maxQty"],
             ["売れずに戻るまで", `${MARKET.hours}時間`, "MARKET.hours"],
             ["1回に買える個数", `${MARKET.maxBuy}個`, "MARKET.maxBuy"],
-            ["注文の板", `1日${ORDERS.board}枚・1人1日${ORDERS.perDay}枚まで納められる（日本時間の朝4時で変わる）`, "ORDERS.board・ORDERS.perDay"],
+            ["注文の板", `1日${ORDERS.board}枚・1人1日${ORDERS.perDay}枚までとどけられる（日本時間の朝4時で変わる）`, "ORDERS.board・ORDERS.perDay"],
+            [
+              "作物の注文",
+              `料理の札の後ろに${ORDERS.crops.cards}枚。育てられる作物（手持ち1つ以上）のうち、手持ちが${ORDERS.crops.n[1]}個に届かないものを、手持ちより多く${ORDERS.crops.n[0]}〜${ORDERS.crops.n[1]}個`,
+              "ORDERS.crops",
+            ],
             ["買って作って売る儲けの幅", `${pct(MARKET_MARGIN[0], 0)}〜${pct(MARKET_MARGIN[1], 0)}`, "MARKET_MARGIN"],
           ]}
         />
@@ -689,7 +816,11 @@ export default function GameRules() {
         </p>
         {rest.map(([k, v]) => (
           <div key={k} className="gr-auto">
-            <h3 className="gr-h3">{k}</h3>
+            <h3 className="gr-h3">
+              {REST_LABEL[k]?.name ?? k}
+              {REST_LABEL[k] && <small className="gr-code">{k}</small>}
+            </h3>
+            {REST_LABEL[k] && <p className="gr-claim">{REST_LABEL[k].note}</p>}
             <div className="gr-scroll">
               <Auto name={k} value={v} />
             </div>

@@ -262,6 +262,69 @@
     ]
    ],
    "why": "出会った人: 正面 → 横向きを同じ会話で（同じ人に見えるように）"
+  },
+  "20": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "rare-gear"
+    }
+   ],
+   "thread": "all",
+   "why": "メニューのタイル4枚を1つの会話で続けて描く（同じ視点・光・縁）。参照は島の絵と持ち物の札の絵"
+  },
+  "21": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "discount-store"
+    }
+   ],
+   "why": "売店の板の頭に敷く棚の帯。参照は島の絵と売店の建物"
+  },
+  "22": {
+   "refs": [
+    {
+     "key": "farm-plot-empty"
+    },
+    {
+     "key": "walked-countries-han"
+    }
+   ],
+   "thread": "all",
+   "why": "0066 表3 の区画・柵・門・かかし: 1つの会話で同じ視点・同じ光（参照は空きの畑と歩いた国）"
+  },
+  "23": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    }
+   ],
+   "groups": [
+    [
+     "crop-wheat-grow",
+     "crop-wheat-ripe",
+     "crop-tomato-grow",
+     "crop-tomato-ripe",
+     "crop-onion-grow",
+     "crop-onion-ripe",
+     "crop-garlic-grow",
+     "crop-garlic-ripe"
+    ],
+    [
+     "crop-potato-grow",
+     "crop-potato-ripe",
+     "crop-carrot-grow",
+     "crop-carrot-ripe",
+     "crop-paprika-grow",
+     "crop-paprika-ripe"
+    ]
+   ],
+   "why": "0066 表3 の作物: 育ちかけ → 実りを作物ごとに続けて、8枚で会話を分ける（参照は芽の出た畑とその作物の札）"
   }
  },
  "items": {
@@ -512,6 +575,7 @@
    "why": "decisions2 1-11: 配信で作った回の写真（オーナーのカードの写真が第一）を参照に、器もそのまま描く。画風の REF は作った料理の家"
   },
   "statue-bridge-built": {
+   "v": 4,
    "refs": [
     {
      "key": "walked-countries-han"
@@ -520,10 +584,17 @@
      "key": "cooked-dishes-mehana"
     },
     {
+     "key": "npc-fred"
+    },
+    {
      "file": "plot/statue-bridge/card-1-idJB58.jpg"
+    },
+    {
+     "file": "plot/statue-bridge/3-CKJvprUMOgA-0_32_30.jpg"
     }
    ],
-   "why": "オーナーの名指し（decisions2 0-14）: 銅像の並ぶ橋。配信の写真を参照に"
+   "why": "オーナーの名指し（decisions2 0-14）: 銅像の並ぶ橋。像を主人公より背の高い立像に（第5周 v4。四隅の4体を誇張。背の比べに出会った人の絵を添える）。焼くとき接地影の alpha を 4 段ごとに丸める（第5周 A12 68.7KB ＞ 65.9KB。色の q85 はそのまま）",
+   "alpha_step": 4
   },
   "xmas-market-theatre-built": {
    "refs": [
@@ -563,7 +634,7 @@
    "why": "オーナーの名指し: ソフィアのクリスマスマーケット（大きい市）"
   },
   "ferris-wheel-built": {
-   "v": 2,
+   "v": 3,
    "refs": [
     {
      "key": "walked-countries-han"
@@ -572,13 +643,13 @@
      "key": "cooked-dishes-mehana"
     },
     {
-     "file": "plot/ferris-wheel/card-3-ndT1N8.jpg"
+     "file": "plot/ferris-wheel/card-1-IQEWyX.jpg"
     },
     {
-     "file": "plot/ferris-wheel/2-AaHIlPiYMdI-1_10_10.jpg"
+     "file": "plot/ferris-wheel/card-3-ndT1N8.jpg"
     }
    ],
-   "why": "オーナーの指摘 0-14: 観覧車を実物に寄せる（白い骨組み・白いゴンドラ・虹色の電球・足元の白い柵と小屋）"
+   "why": "オーナーの指摘 0-14: 観覧車を実物に寄せる。カード（11-29）の緑一色の LED・細いスポーク多数・白い四角い箱のゴンドラ（第5周）"
   },
   "river-galleon-built": {
    "refs": [
@@ -858,6 +929,230 @@
     }
    ],
    "why": "decisions2 1-11: いまの絵は写真と並べて「あれ」と分からない（形が別物・マンサード屋根）。配信の写真を添えて描き直す"
+  },
+  "npc-fred": {
+   "v": 2,
+   "why": "オーナーの描写（12/09）に合わせて頼み書きを直した（エプロン・整えたひげ・腕組みを外す）。描き直しは新しい会話で"
+  },
+  "npc-fred-side": {
+   "v": 2,
+   "why": "オーナーの描写（12/09）に合わせて頼み書きを直した（エプロン・整えたひげ・腕組みを外す）。描き直しは新しい会話で"
+  },
+  "npc-nextlevel": {
+   "v": 2,
+   "why": "オーナーの描写（12/09）に合わせて頼み書きを直した（エプロン・整えたひげ・腕組みを外す）。描き直しは新しい会話で"
+  },
+  "npc-nextlevel-side": {
+   "v": 2,
+   "why": "オーナーの描写（12/09）に合わせて頼み書きを直した（エプロン・整えたひげ・腕組みを外す）。描き直しは新しい会話で"
+  },
+  "crop-wheat-grow": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-wheat"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
+  },
+  "crop-wheat-ripe": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-wheat"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
+  },
+  "crop-tomato-grow": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-tomato"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
+  },
+  "crop-tomato-ripe": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-tomato"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
+  },
+  "crop-onion-grow": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-onion"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
+  },
+  "crop-onion-ripe": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-onion"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
+  },
+  "crop-garlic-grow": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-garlic"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
+  },
+  "crop-garlic-ripe": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-garlic"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
+  },
+  "crop-potato-grow": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-potato"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
+  },
+  "crop-potato-ripe": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-potato"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
+  },
+  "crop-carrot-grow": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-carrot"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
+  },
+  "crop-carrot-ripe": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-carrot"
+    }
+   ],
+   "why": "v1 は細かく切れた葉で webp 32.3KB（見込み 21.5KB ×1.5 = 32.2KB を 0.1KB 超え）。葉を大きく素直な形にする（2026-12-09）",
+   "alpha_step": 12,
+   "trim_haze": true,
+   "v": 2,
+   "fix": "Keep the carrot tops simple and chunky: each carrot has one compact tuft of five or six big, smooth, rounded leaf sprigs (soft toy-like shapes, not finely cut lacy fronds), so the plants read clearly when tiny. The thick bright orange carrot shoulders stay clearly visible above the soil."
+  },
+  "crop-paprika-grow": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-paprika"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
+  },
+  "crop-paprika-ripe": {
+   "refs": [
+    {
+     "key": "farm-plot-sprout"
+    },
+    {
+     "key": "crop-paprika"
+    }
+   ],
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
+  },
+  "store-shelf": {
+   "trim_haze": true,
+   "why": "焼くとき縁の外の靄（alpha 9〜20 の光の輪）を落とす（第5周 A7 半端な alpha 3.9%）"
+  },
+  "farm-fence-wattle": {
+   "trim_haze": true,
+   "alpha_step": 4
+  },
+  "farm-gate-wattle": {
+   "trim_haze": true,
+   "alpha_step": 4
+  },
+  "farm-ridge-snow": {
+   "trim_haze": true
+  },
+  "farm-scarecrow-snow": {
+   "alpha_step": 4
+  },
+  "farm-plot-snow": {
+   "v": 2,
+   "fix": "In the previous version the ribbon stake stood at the BACK-left corner, behind the snow. This time the thin wooden stake with the big red ribbon bow must stand at the FRONT-left inside corner of the bed, nearest to the viewer, just behind the front plank and to the right of the front-left corner post, so it is fully visible in front of the snow. Everything else exactly as described.",
+   "why": "0066 表3 は「手前の角に赤いリボンの杭」。v1 は奥の左の角に立った（2026-12-09 運営が目で見た）",
+   "trim_haze": true
   }
  },
  "refs_note": "参照 {\"file\": …} は、配信の写真の置き場（game_art.py の --refs）からの相対の道。写真そのものは置かない（オーナーの写真・配信の静止画）"

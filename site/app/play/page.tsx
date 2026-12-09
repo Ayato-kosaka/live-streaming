@@ -7,7 +7,6 @@ import Icon from "@/components/ui/Icon";
 import Flag from "@/components/ui/Flag";
 import Phrase from "@/components/ui/Phrase";
 import { H, Sheet, Zone } from "@/components/streams/Sheet";
-import { videoUrl } from "@/components/travel/article/scene";
 import { crumbsOf } from "@/lib/pages";
 import { AYATO_H_PX, AYATO_SRC, AYATO_W } from "@/lib/ayatoArt";
 import { hrefOf } from "@/content/kinds";
@@ -16,8 +15,12 @@ import { recipeBySlug } from "@/content/recipes";
 import { THEMES } from "@/content/themes";
 import { GAME_RECIPES, PLOTS, STARTER, materialKey, recipePrice, type MaterialId } from "@/content/game";
 import { PLAY_DESCRIPTION, PLAY_LEAD_PARTS, PLAY_NAME } from "@/content/play";
+import { dishParts } from "@/components/game/dishBreaks";
 import GameRulesLink from "@/components/me/GameRulesLink";
 import { hasPic, pic } from "./art";
+import PlotCards from "./PlotCards";
+import { NAMES } from "@/components/game/words";
+import { PLACE_LABEL } from "@/content/voice";
 import "./play.css";
 
 /**
@@ -60,9 +63,18 @@ export const metadata: Metadata = share({
  * 遊ぶ場所は**表紙の島そのもの**（#1466。べつの入口・べつの世界は作らない）。だから行き先は表紙で、
  * 「扉」「あそぶを押す」「入る」とは書かない
  */
-const ISLAND = hrefOf("/");
+/* 表紙で「島を歩く」をもう一度押させない。歩く画面を直接起こす入口（`GameLive` が `?walk=1` を読んで外す。第5周レビュー bugs 7） */
+const ISLAND = `${hrefOf("/")}?walk=1`;
 /** 絵の入った建物だけを並べる（建物の候補は全部 `PLOTS` に在り、絵は描けたものから入る） */
 const DRAWN = PLOTS.filter((pl) => hasPic(`${pl.id}:built`));
+
+/** 「ほかにも、こんなことが」の4行（名前と、何ができるかの1文） */
+const MORE: readonly (readonly [string, string])[] = [
+  [NAMES.farm, "野菜や小麦を植えると、しばらくして増えて返ってくる。"],
+  [PLACE_LABEL.petshop, "島の猫を、コインで家族に迎えられる。"],
+  [NAMES.wear, "焼いた料理を手に持ったり、迎えた子といっしょに歩いたり。"],
+  ["めずらしい品", "小鳥が遠くへ出かけると、たまに持ち帰ってくる。"],
+];
 
 /** 付箋の宛先。島への「こうしてほしい」は「あやと島へ」の1つ（`content/themes.ts` の注） */
 const NOTE_THEME = THEMES.find((t) => t.id === "island");
@@ -83,36 +95,9 @@ const STARTER_DISH = (() => {
   return { slug: g.slug, name: r.name };
 })();
 
-/**
- * 料理の名前の、折ってよい切れ目（`components/ui/Phrase.tsx`）。3列の枠は狭く、カタカナの名前が
- * 「チョコチー｜ズケーキ」と語の途中で折れていた。切れ目は語のあいだだけ。名前が変わって字が合わなくなったら、
- * 切れ目なしの1塊に戻る（料理の名前そのものは `content/recipes.ts` が正）
- */
-const DISH_BREAKS: Record<string, string[]> = {
-  "assassins-pasta": ["暗殺者の", "パスタ"],
-  "cheese-olive-focaccia": ["チーズ", "オリーブ", "フォカッチャ"],
-  "chicken-couscous": ["チキン", "クスクス"],
-  "chicken-cream-stew": ["チキン", "クリーム", "シチュー"],
-  "chicken-curry": ["チキン", "カレー"],
-  "chicken-sukiyaki": ["鶏肉の", "すき焼き"],
-  "choco-cheesecake": ["チョコ", "チーズケーキ"],
-  "hottarakashi-bread": ["ほったらかし", "パン"],
-  "olive-margherita": ["オリーブの", "マルゲリータ"],
-  "raisin-walnut-bread": ["レーズン", "くるみパン"],
-  "tavce-gravce": ["白インゲンの", "トマト", "グラタン"],
-};
-const dishParts = (slug: string, name: string) => {
-  const parts = DISH_BREAKS[slug];
-  return parts && parts.join("") === name ? parts : [name];
-};
+/* 料理の名前の折ってよい切れ目は、料理図鑑・レシピ屋と同じ表（`components/game/dishBreaks.ts`） */
 
 const pct = (n: number) => `${(n * 100).toFixed(2)}%`;
-
-/** 日付を「2026/10/12」に。年は落とさない（予定地は旅のたびに増える） */
-const ymd = (d: string) => {
-  const [y, m, day] = d.split("-");
-  return `${y}/${Number(m)}/${Number(day)}`;
-};
 
 /**
  * 枠の中に絵を1枚立てる。`x`・`y` は足元の位置、`w` は絵の幅（どれも枠の割合）。
@@ -146,6 +131,12 @@ const SCENE_AR = 5 / 4;
 /** 市場の絵の横÷縦（`.pl-market-art`） */
 const MARKET_AR = 16 / 10;
 
+/**
+ * 「島に、なにが建つんだろう」で絵を見せる数。21枚を全部並べると、1280 で3画面ぶん同じ下絵が続く（レビュー r6 design）。
+ * はじめの数枚で形を見せ、残りは数だけ言う
+ */
+const PLOTS_SHOWN = 6;
+
 /** 「なにをする」の4枚。字はその人がすることだけ */
 const SCENES: { id: string; title: string; line: string[]; art: (ar: number) => ReactNode }[] = [
   {
@@ -154,7 +145,7 @@ const SCENES: { id: string; title: string; line: string[]; art: (ar: number) => 
     line: ["市場も、", "レシピ屋も、", "歩いて行く"],
     art: (ar) => (
       <>
-        <Stand k="tree-poplar" x={0.2} y={0.62} w={0.16} ar={ar} />
+        <Stand k="tree-fir-snow" x={0.2} y={0.62} w={0.17} ar={ar} />
         <Stand k="lamp" x={0.78} y={0.66} w={0.1} ar={ar} />
         <Ayato x={0.5} y={0.92} w={0.29} ar={ar} />
       </>
@@ -188,7 +179,8 @@ const SCENES: { id: string; title: string; line: string[]; art: (ar: number) => 
   {
     id: "book",
     title: "料理図鑑をうめる",
-    line: ["作るたびに、", "料理に星がふえる"],
+    /* ★は作るたびに1つではない（決定 6-7）。同じ料理を作るほど、で言う（レビュー r5 words） */
+    line: ["同じ料理を作るほど、", "★がふえる"],
     art: (ar) => (
       <>
         <Stand k="choco-cheesecake" x={0.27} y={0.56} w={0.34} ar={ar} />
@@ -206,7 +198,7 @@ function Go() {
       <span className="pl-go-body">
         <b>あやと島へ</b>
         <i>
-          <Phrase parts={["表紙の島から、", "歩いて遊ぶ"]} />
+          <Phrase parts={["島に降りて、", "歩いて遊ぶ"]} />
         </i>
       </span>
       <Icon name="right" size={18} className="pl-go-arrow" />
@@ -223,9 +215,10 @@ export default function PlayPage() {
           {/* 遊ぶ島の一角。かまどの広場に立つあやとと、おつかいから戻る小鳥 */}
           <div className="pl-hero-art" role="img" aria-label="かまどの広場に立つあやとと、おつかいから戻ってくる小鳥">
             <Stand k="kitchen-plaza" x={0.5} y={0.99} w={0.86} ar={HERO_AR} eager z={1} />
-            <Stand k="tree-poplar" x={0.1} y={0.5} w={0.07} ar={HERO_AR} eager z={2} />
+            {/* 島は冬のバルカン。木は雪のモミと広場のツリー（夏のポプラ・オリーブで、案内の面だけ季節が違っていた。レビュー r6 design） */}
+            <Stand k="tree-fir-snow" x={0.1} y={0.5} w={0.09} ar={HERO_AR} eager z={2} />
             <Stand k="recipe-shop" x={0.25} y={0.55} w={0.26} ar={HERO_AR} eager z={3} />
-            <Stand k="tree-olive" x={0.86} y={0.58} w={0.17} ar={HERO_AR} eager z={3} />
+            <Stand k="xmas-tree-plaza" x={0.87} y={0.6} w={0.13} ar={HERO_AR} eager z={3} />
             <Stand k="stove-1:open" x={0.42} y={0.78} w={0.17} ar={HERO_AR} eager z={5} />
             <Ayato x={0.63} y={0.86} w={0.16} ar={HERO_AR} eager z={6} />
             <Stand k="flower-box" x={0.85} y={0.95} w={0.11} ar={HERO_AR} eager z={7} />
@@ -249,6 +242,20 @@ export default function PlayPage() {
                   <div className="pl-scene-art">{s.art(SCENE_AR)}</div>
                   <b>{s.title}</b>
                   <Phrase parts={s.line} />
+                </li>
+              ))}
+            </ul>
+          </Zone>
+
+          {/* あとから足した遊び（畑・ペット屋・きせかえ小屋・めずらしい品）も、ここで1行ずつ知らせる（レビュー r3 requests）。
+              名前は島の札・板の見出しと同じ字（words.ts の NAMES・voice.ts の PLACE_LABEL） */}
+          <Zone>
+            <H>ほかにも、こんなことが</H>
+            <ul className="pl-more">
+              {MORE.map(([name, line]) => (
+                <li key={name}>
+                  <b>{name}</b>
+                  <span>{line}</span>
                 </li>
               ))}
             </ul>
@@ -285,32 +292,18 @@ export default function PlayPage() {
           <Zone>
             <H note={`${DRAWN.length}か所`}>島に、なにが建つんだろう</H>
             <p className="pl-p">
-              <Phrase parts={["配信の街歩きで見た建物を、", "島に建てる。", "みんなで料理を作ったり、", "小鳥を冒険に出したりすると、", "少しずつ建っていく。"]} />
+              {/* 料理は作るだけでは進まない。とどける（決定 3-1。レビュー r5 words） */}
+              <Phrase parts={["配信の街歩きで見た建物を、", "島に建てる。", "工事中の建物に", "料理をとどけたり、", "小鳥を冒険に出したりすると、", "みんなで少しずつ", "建っていく。"]} />
             </p>
-            {/* 押すと、その建物を見た配信へ（YouTube）。全部押せる並びなので厚みは付けない */}
-            <ul className="pl-plots">
-              {DRAWN.map((pl) => {
+            {/* 建つ前の建物は、色を落とした下絵と名前だけ（配信へのリンクは建ってから。オーナーの指摘2・決定 1-2）。
+                状態（完成・工事中・工事まえ）は、いまの島の答えから建物図鑑と同じ見方で出す（`PlotCards`）。押せないので平ら */}
+            <PlotCards
+              items={DRAWN.slice(0, PLOTS_SHOWN).map((pl) => {
                 const p = pic(`${pl.id}:built`);
-                return (
-                  <li key={pl.id}>
-                    <a className="pl-plot" href={videoUrl(pl.seen.videoId)} target="_blank" rel="noopener noreferrer">
-                      <span className="pl-plot-art">
-                        <img src={p.src} width={p.w} height={p.h} alt="" loading="lazy" decoding="async" />
-                      </span>
-                      <b>{pl.name}</b>
-                      <span className="pl-plot-from">
-                        <Flag slug={pl.country} size={16} />
-                        {countryNameBySlug(pl.country)?.name}で見た
-                      </span>
-                      <span className="pl-plot-seen">
-                        <time dateTime={pl.seen.date}>{ymd(pl.seen.date)}</time>の配信
-                        <Icon name="external" size={12} />
-                      </span>
-                    </a>
-                  </li>
-                );
+                return { id: pl.id, name: pl.name, src: p.src, w: p.w, h: p.h };
               })}
-            </ul>
+            />
+            {DRAWN.length > PLOTS_SHOWN && <p className="pl-plots-more">ほかにも {DRAWN.length - PLOTS_SHOWN}か所。どれが建つかは、島で。</p>}
             <div className="pl-stoves">
               <span className="pl-stove">
                 <img {...src(pic("stove-2:closed"))} alt="" loading="lazy" decoding="async" />
@@ -335,15 +328,13 @@ export default function PlayPage() {
                 <Stand k="market-stall-3" x={0.8} y={0.95} w={0.17} ar={MARKET_AR} z={3} />
                 <Stand k="coin" x={0.64} y={0.66} w={0.05} ar={MARKET_AR} z={5} />
               </div>
+              {/* 仕組み（名前が出ない）は書かない（§6）。コインをためるいちばんの道の「注文」を言う（レビュー r2・r5 words） */}
               <p>
                 <Phrase parts={["ほかの人が売りに出した", "材料や料理を、", "コインで買える。"]} />
                 <br />
-                <Phrase parts={["自分の材料や料理を、", "売りに出すこともできる。"]} />
+                <Phrase parts={["自分のものを、", "売りに出せる。"]} />
                 <br />
-                <Phrase parts={["売る人の名前も、", "言葉も出ない。"]} />
-              </p>
-              <p>
-                <Phrase parts={["話さなくても、", "みんなが料理を作ったぶんだけ", "島に建物が建っていく。"]} />
+                <Phrase parts={["住人の注文に", "料理をとどけると、", "お礼のコインがもらえる。"]} />
               </p>
             </div>
           </Zone>

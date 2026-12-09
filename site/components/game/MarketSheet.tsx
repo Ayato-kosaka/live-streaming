@@ -4,7 +4,7 @@
  * **市場。** ほかの人が売りに出した材料や料理を、コインで買えるお店。自分のものを売りに出すこともできる
  * （decisions2 0-5。「つながる」とは書かない）。見出しの右に「？」（`HELP.market`）。
  * タブ（買う・売る・注文・売りに出したもの）ごとに、そこで何ができるかを1文で出す。
- * 料理は「注文の板」（島の住人の注文）に納めると、お礼のコインが入る
+ * 料理は「注文の板」（島の住人の注文）にとどけると、お礼のコインが入る
  * （毎日入れ替わる。お礼は料理のめやすから決まる。`ORDERS`・`orderPrice`。決定の記録 0054・5-2）。
  *
  * 選べるのは**決まった個数（`MARKET.lots`）と、値段の段（`MARKET.steps`）だけ。**
@@ -13,11 +13,12 @@
  */
 
 import { useEffect, useState } from "react";
-import { GAME_RECIPES, MARKET, MATERIALS, dishKey, marketFee, materialKey, priceSteps, type ItemKey, type Listing } from "@/content/game";
+import { GAME_RECIPES, MARKET, MATERIALS, dishKey, marketFee, materialKey, orderKey, priceSteps, type ItemKey, type Listing, type MaterialId } from "@/content/game";
+import { charImg } from "@/lib/charImg";
 import { Panel } from "./Help";
+import { cropArt } from "./art";
 import { Coin, Go, Pic, type Play } from "./ui";
-import { HELP, NAMES, listingWord, itemOf, countWord } from "./words";
-import { STORE_LABEL } from "./keepers";
+import { HELP, NAMES, listingWord, itemOf, countWord, haveWord } from "./words";
 
 type Tab = "buy" | "sell" | "back" | "mine";
 
@@ -31,9 +32,10 @@ const STEP_WORD = ["安め", "少し安め", "ふつう", "少し高め", "高�
 
 /** タブごとの1文（そこで何ができるか） */
 const TAB_LEAD: Record<Tab, string> = {
-  buy: "ほかの人が売りに出した材料や料理を、コインで買えます。",
+  buy: "ほかの人が売りに出した材料や料理を、コインで買えます。自分のものは「売る」から売りに出せます。",
   sell: "自分の材料や料理を、売りに出せます。",
-  back: "島の住人からの、きょうの注文です。料理を納めると、お礼のコインがもらえます。",
+  /* 依頼主は「島の住人」1つ。1日1つの決まりも、この1文で言う（2行で同じことを言わない。レビュー r5 words） */
+  back: "島の住人からの、きょうの注文です。1日に1つ、料理か作物をとどけるとお礼がもらえます。",
   mine: "売れたコインと売れ残りは、ここで受け取ります。",
 };
 
@@ -45,7 +47,7 @@ const onSale = (l: Listing, now: number) => l.status === "open" && l.expiresAt >
  */
 const backOf = (l: Listing, now: number) => (onSale(l, now) ? 0 : l.left);
 
-/** `tab` … はじめに開くタブ（売店から入ったときは「買い取り台」。`keepers.ts`） */
+/** `tab` … はじめに開くタブ（案内の最後から来たときは「注文」。売店は別の板 `StoreSheet`） */
 export default function MarketSheet({ p, tab: first }: { p: Play; tab?: Tab }) {
   const [tab, setTab] = useState<Tab>(first ?? "buy");
   const [key, setKey] = useState<ItemKey | null>(null);
@@ -64,7 +66,7 @@ export default function MarketSheet({ p, tab: first }: { p: Play; tab?: Tab }) {
   /* 受け取れるもの（売り上げか、戻ってくる売れ残り）が1つでもあれば、受け取りを出す */
   const claim = p.me.listings.some((l) => l.proceeds > 0 || backOf(l, t) > 0);
   return (
-    <Panel title={first === "back" ? STORE_LABEL : NAMES.market} help={HELP.market} helpName={first === "back" ? NAMES.market : undefined} onClose={p.close} holdHeight>
+    <Panel title={NAMES.market} help={HELP.market} onClose={p.close} holdHeight>
       <div className="g-tabs gp-tabs" role="tablist">
         {(
           [
@@ -90,45 +92,87 @@ export default function MarketSheet({ p, tab: first }: { p: Play; tab?: Tab }) {
 }
 
 /**
- * **注文の板。** 島の住人の、きょうの注文（料理の絵・皿数・お礼）。持っている数を並べ、そろっていれば「納める」。
+ * **注文の板。** 島の住人の、きょうの注文（料理の絵・皿数・お礼）。持っている数を並べ、そろっていれば「とどける」。
  * 板は毎朝入れ替わる。倍率や式・上限の仕組みは出さない（G-46）。足りない料理は、かまどで作るか市場で材料を買う
  */
 function OrderBoard({ p }: { p: Play }) {
   const board = p.me.orders;
   const left = board?.left ?? 0;
   const list = board?.list ?? [];
+  /* 納められるのは1日 perDay 枚。「どれか1つを選ぶ」が字と絵で分かるように、納めたら残りの札を薄くし、
+     納めた札に「きょうはこれ」の印を付ける（決定 6-6） */
+  const one = (board?.perDay ?? 1) === 1;
+  /* 同じ料理・同じ皿数・同じお礼の札は1枚にまとめ、絵の角に「×3」（決定 6-6 の見せ方。同じ札が3枚並ぶと、
+     選べる注文が1つしか無いのに3つあるように見える）。納めた札は別の1枚にして「きょうはこれ」を付ける。
+     「納める」は、まとめた札のうち、まだの1枚目（口の `i`）に送る */
+  const stacks: { o: (typeof list)[number]; i: number; count: number }[] = [];
+  list.forEach((o, i) => {
+    const same = stacks.find((x) => x.o.slug === o.slug && x.o.n === o.n && x.o.coins === o.coins && x.o.done === o.done);
+    if (same) same.count += 1;
+    else stacks.push({ o, i, count: 1 });
+  });
+  /* 札ごとの顔。板の日付で並びをずらし、同じ日のうちは同じ顔（開き直しても替わらない） */
+  const folk = p.folk ?? [];
+  const shift = [...(board?.day ?? "")].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const faces = stacks.map((_, n) => (folk.length ? folk[(shift + n) % folk.length] : null));
+  /* とどけた直後の札だけ、はがれる動きを1回（開き直したときには動かさない） */
+  const [peel, setPeel] = useState<number | null>(null);
   return (
     <>
-      <p className="g-note">
-        {left > 0 ? "島のみんなから、きょうの注文が届いています" : "きょうの注文は、おしまい。あしたの朝、新しい注文が届きます"}
-      </p>
+      {/* 「注文が届いています」はタブの頭の1文（`TAB_LEAD.back`）が言う。ここは決まりだけ（同じ意味を2段に並べない。r4） */}
+      {/* 札が1枚のときに「どれか1つを選んでね」は出さない（選ぶものが無い。レビュー r5 words） */}
+      {(left <= 0 || (one && stacks.length > 1)) && (
+        <p className="g-note">{left > 0 ? "どれか1つを選んでね" : "きょうの注文は、おしまい。あしたの朝、新しい注文が届きます"}</p>
+      )}
       {!list.length && <p className="g-note">注文は、あしたの朝に届きます</p>}
-      <ul className="g-list">
-        {list.map((o, i) => {
-          const k = dishKey(o.slug);
+      {/* 木の掲示板に、紙の注文の札をピンで並べる（Hay Day の注文の板。白い横長のカード1枚で下の 2/3 が空いていた。レビュー r6 design）。
+          札ごとに住人の顔・料理の大きな絵・皿数・お礼。納めた札ははがれる */}
+      <ul className="gp-orders">
+        {stacks.map(({ o, i, count }, n) => {
+          /* 料理の注文は料理の絵と皿数、作物の注文（6-20）は作物の絵と個数（畑で育てて納める） */
+          const k = orderKey(o);
           const it = itemOf(k);
+          const img = o.crop ? cropArt(o.slug as MaterialId) : it.img;
+          /* 助数詞は料理が「皿」、作物（材料）が「こ」。持っている数も同じ数え方で（haveWord。第8周で作物が「皿」と出ていた） */
+          const need = o.crop ? countWord(o.n) : `${o.n}皿`;
           const have = p.me.bag[k] ?? 0;
           const ready = have >= o.n;
+          const off = !o.done && left <= 0;
           return (
             <li key={`${i}-${o.slug}`}>
-              <div className="g-row">
-                <Pic src={it.img} size={40} />
+              <div className={["g-order", "gp-note", o.done ? "is-done" : "", off ? "is-off" : "", peel === i ? "is-peel" : ""].filter(Boolean).join(" ")}>
+                <i className="gp-pin" aria-hidden />
+                {o.done && <span className="g-order-pick">きょうはこれ</span>}
+                {/* 選べなくなった札の印（1日1枚。決定 6-6） */}
+                {off && <span className="gp-note-off">あしたまた</span>}
+                {/* 注文した住人の顔（きょう島を歩いている人から、札ごとに別の人。名前は出さない。レビュー r3 stream・design） */}
+                {faces[n] && <Face icon={faces[n]} />}
+                <span className="g-order-pic">
+                  <Pic src={img} size={64} />
+                  {count > 1 && (
+                    <span className="g-order-count" aria-label={`同じ注文が${count}枚`}>
+                      ×{count}
+                    </span>
+                  )}
+                </span>
                 <span className="g-row-main">
-                  <b className="g-name">
-                    {it.name} × {o.n}
-                  </b>
-                  <span className="g-sub">{o.done ? "納めました。ありがとう！" : `持っている ${have}`}</span>
+                  <b className="g-name">{it.name}</b>
+                  <span className="g-sub">{o.done ? "とどけたよ。ありがとう！" : `${need}・${haveWord(have, !o.crop)}`}</span>
                 </span>
                 <Go
                   disabled={p.busy || o.done || left <= 0 || !ready}
                   onClick={async () => {
-                    const r = await p.act({ type: "order", i, slug: o.slug });
-                    if (r.ok) p.say(`${it.name}を納めた。お礼をもらった`);
-                    else if (r.why === "no-material") p.say(`${it.name}が足りません。かまどで作ってから納めよう`);
+                    const r = await p.act({ type: "order", i, slug: o.slug, day: board.day });
+                    /* 動詞は「とどける」1つ（案内・「？」と同じ。レビュー r5 words）。帯は案内鳥の声で、名前は札にある */
+                    if (r.ok) {
+                      setPeel(i);
+                      p.say(`とどけたよ。お礼に${o.coins}コイン`);
+                    }
+                    else if (r.why === "no-material") p.say(o.crop ? "作物が足りないよ。畑で育てよう" : "料理が足りないよ。かまどで作ろう");
                   }}
                 >
                   <span className="g-go-stack">
-                    <span>{o.done ? "納めた" : "納める"}</span>
+                    <span>{o.done ? "とどけた" : "とどける"}</span>
                     <Coin n={o.coins} size={13} />
                   </span>
                 </Go>
@@ -139,6 +183,13 @@ function OrderBoard({ p }: { p: Play }) {
       </ul>
     </>
   );
+}
+
+/** 注文した住人の顔。読めなければ畳む（壊れた画像の印を出さない） */
+function Face({ icon }: { icon: string }) {
+  const [bad, setBad] = useState(false);
+  if (bad) return null;
+  return <img className="g-order-face" src={charImg(icon, 128)} alt="" width={44} height={44} draggable={false} onError={() => setBad(true)} />;
 }
 
 /** 材料なら、何をまかなうかの1行（「あまいものは、はちみつ・砂糖・チョコ・レーズン・くるみのこと」） */
@@ -199,6 +250,12 @@ function BuyOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
     n += take;
     cost += take * r.price;
   }
+  /*
+   * ボタンの約束（◯こ買う・◯コイン）と結果をそろえる（第5周レビュー bugs 5）。前は1こ目の値段とだけ比べて押せたので、
+   * コイン 50 で「8こ買う 104」が押せて、3こだけ買えた。選んだ数の合計（安い段から足し上げた額）が手持ちを超えるなら
+   * 押させず、足りない額（あと◯コイン）を出す
+   */
+  const short = Math.max(0, cost - p.me.coins);
   return (
     <Panel title={it.name} help={HELP.market} helpName={NAMES.market} onClose={back}>
       <div className="g-pick-head">
@@ -227,7 +284,7 @@ function BuyOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
       </div>
       <div className="g-confirm">
         <Go
-          disabled={p.busy || !n || p.me.coins < (rows[0]?.price ?? Infinity)}
+          disabled={p.busy || !n || short > 0}
           onClick={async () => {
             const r = await p.trade({ type: "buy", key: k, qty, maxStep: cap });
             if (r.ok) {
@@ -242,6 +299,8 @@ function BuyOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
             <Coin n={cost} size={13} />
           </span>
         </Go>
+        {/* 足りない額はボタンの横に1つだけ（ペット屋と同じ形。第8周で2か所に出ていたのを1つに） */}
+        {short > 0 && <span className="g-pet-short">あと {short.toLocaleString("ja-JP")} コイン</span>}
       </div>
     </Panel>
   );
@@ -267,7 +326,7 @@ function SellList({ p, pick, open }: { p: Play; pick: (k: ItemKey) => void; open
                 <Pic src={it.img} size={40} />
                 <span className="g-row-main">
                   <b className="g-name">{it.name}</b>
-                  <span className="g-sub">持っている数 {p.me.bag[k]}</span>
+                  <span className="g-sub">{haveWord(p.me.bag[k] ?? 0, it.dish)}</span>
                 </span>
               </button>
             </li>
@@ -291,7 +350,7 @@ function SellOne({ p, k, back }: { p: Play; k: ItemKey; back: () => void }) {
     <Panel title={it.name} help={HELP.market} helpName={NAMES.market} onClose={back}>
       <div className="g-pick-head">
         <Pic src={it.img} size={56} />
-        <span className="g-sub">持っている数 {have}</span>
+        <span className="g-sub">{haveWord(have, it.dish)}</span>
         {low.length > 0 && (
           <span className="g-sub">
             いま市場でいちばん安いのは <Coin n={Math.min(...low)} size={12} />
@@ -359,7 +418,7 @@ function Mine({ p, proceeds, claim, now }: { p: Play; proceeds: number; claim: b
               const r = await p.trade({ type: "claim" });
               if (!r.ok) return;
               const coins = r.got?.coins ?? proceeds;
-              p.say(coins > 0 ? `売り上げの${coins}コインを受け取ったよ${back ? "。売れ残りは持ち物にもどしたよ" : ""}` : "売れ残りを持ち物にもどしたよ");
+              p.say(coins > 0 ? (back ? `${coins}コインと、売れ残りを受け取ったよ` : `${coins}コインを受け取ったよ`) : "売れ残りを持ち物にもどしたよ");
             }}
           >
             <span className="g-go-stack">

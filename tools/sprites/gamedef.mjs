@@ -19,6 +19,9 @@
  * 4. **川の上は橋の板の外では歩けない**（中心線の上を 10 単位ごと）
  * 5. **飾りの数が区ごとに `decorZones` と同じ・足元が道の歩ける幅・川・家と予定地の足元・橋に乗らない**
  * 6. **着せ替えの家が広場から 5 秒以内**（decisions2 1-7）
+ * 7. **島の畑**（決定の記録 0066）: 柵の外形が雪の野の上で、崖・川・道・家と予定地と空き地の足元に掛からない／門の前が歩ける／
+ *    置き場の数が `FIELDS` と同じ／門の前から市場 2.5 秒・広場 5 秒の内／南の帯に背 40 を越える飾りが無い。
+ *    対照: 柵の外形を 1 単位北へずらした定義（砂浜に掛かる）で1行目が落ちることも見る
  *
  * 飾りを置き直す（`--decor`）ときは、区ごとの決まり（`decorZones[].rule`）を下の `ZONES` の形で持ち、種つきで置く。
  * 同じ定義からは毎回同じ座標になる。置き直したら、もう一度この道具で表を見る。
@@ -50,10 +53,12 @@ register(
   "data:text/javascript," +
     encodeURIComponent(`
 const SITE = ${JSON.stringify(pathToFileURL(SITE + "/").href)};
+/* site の .ts は JSON（art.json・sprites.json）を属性なしで読む。Next は通すが Node は type: json を求めるので、ここで足す */
+const json = (r, ctx) => (r.url.endsWith(".json") ? { ...r, importAttributes: { ...(ctx.importAttributes || {}), type: "json" } } : r);
 export async function resolve(spec, ctx, next) {
   if (spec.startsWith("@/")) spec = SITE + spec.slice(2);
-  try { return await next(spec, ctx); } catch (e) {
-    for (const ext of [".ts", ".tsx", "/index.ts"]) { try { return await next(spec + ext, ctx); } catch {} }
+  try { return json(await next(spec, ctx), ctx); } catch (e) {
+    for (const ext of [".ts", ".tsx", "/index.ts"]) { try { return json(await next(spec + ext, ctx), ctx); } catch {} }
     throw e;
   }
 }`),
@@ -61,6 +66,19 @@ export async function resolve(spec, ctx, next) {
 const BAL_FILE = join(SITE, "components/game/islands/balkans.ts");
 const { BALKANS: DEF, DECOR_R } = await import(pathToFileURL(BAL_FILE).href);
 const { makeGeo, polyDist, CELL, WALK_SPEED } = await import(pathToFileURL(join(SITE, "components/game/layout.ts")).href);
+const { KEEPERS } = await import(pathToFileURL(join(SITE, "components/game/keepers.ts")).href);
+const { artSize } = await import(pathToFileURL(join(SITE, "components/game/art.ts")).href);
+const { FIELDS } = await import(pathToFileURL(join(SITE, "content/game.ts")).href);
+/**
+ * `layout.json` の後に、決定の記録で足した道（並びの成果物には無い）。「数 / 道」の突き合わせからは外し、表の数に名前を出す
+ */
+const ADDED_PATHS = { "farm-lane": "0066" };
+/**
+ * 畑の南の帯（丘の斜面。決定の記録 0066 段2）: 柵の手前の列を隠さないよう、背 40 を越える飾りを置かない。
+ * 柵の外形から西へ 20・東へ 14・南へ 68 の帯（x 600〜860・y 492〜560）
+ */
+const FARM_SOUTH = DEF.farm ? [DEF.farm.box[0] - 20, DEF.farm.box[3], DEF.farm.box[2] + 14, DEF.farm.box[3] + 68] : null;
+const FARM_TALL = 40;
 
 let bad = 0;
 const rows = [];
@@ -143,7 +161,7 @@ function zonePlans(geo) {
       area: { x: 790, y: 860, rx: 175, ry: 105 },
       /* 北側は屋台の裏に吊り棚・敷物・巣箱、南側は低い壺だけ（通りを隠さない） */
       where: (x, y, r, art) =>
-        art === "string-lights-warm" ? true : art === "pottery-stack" ? y > DEF.market.y + 20 : y < DEF.market.y,
+        art === "string-lights-warm" ? y < DEF.market.y - 40 : art === "pottery-stack" ? y > DEF.market.y + 20 : y < DEF.market.y,
     },
     "kitchen-courtyard": {
       fixed: {
@@ -166,7 +184,11 @@ function zonePlans(geo) {
       hill: "north-mountain",
       clusters: { "tree-fir-snow": [[1120, 405, 55], [1520, 385, 60], [1960, 380, 55]], "rock-snow-a/b": [[1300, 260, 80], [1780, 280, 80], [1560, 320, 60]] },
     },
-    "fortress-knoll": { hill: "fortress-knoll" },
+    /* 畑の南の帯には背の高い物を置かない（柵の手前の列を隠す。決定の記録 0066 段2）。区ごとの数は変えない */
+    "fortress-knoll": {
+      hill: "fortress-knoll",
+      where: (x, y, r, art) => !(FARM_SOUTH && inRect(x, y, FARM_SOUTH) && (artSize(art)?.h ?? 0) > FARM_TALL),
+    },
     "east-hill-meadow": {
       hill: "east-hill",
       /* 白樺は塊で 5・4・3 本。見晴らしの道の南の斜面に（空き地 R08・R09 の上は空ける） */
@@ -190,19 +212,33 @@ function zonePlans(geo) {
   };
 }
 
+/** 木の絵の背と幅（ワールド単位。`art.ts` の WINTER の表と同じ）。梢が川の上に掛かるかを見る */
+const CROWN = {
+  "tree-fir-snow": { h: 110, w: 70 },
+  "tree-fir-lights": { h: 110, w: 70 },
+  "tree-birch-snow": { h: 120, w: 56 },
+  "tree-poplar-winter": { h: 150, w: 40 },
+  "tree-linden-lights": { h: 120, w: 90 },
+  "tree-walnut-bare": { h: 130, w: 120 },
+};
+
 function placeDecor(geo) {
   const plans = zonePlans(geo);
   const placed = [];
   const blockers = [];
   const town = Object.values(DEF.town);
   const sites = [...DEF.plotSites, ...DEF.reservedSites, ...DEF.overflowZones.flatMap((z) => (z.lot ? [z.lot] : []))];
-  const buildings = [...town, DEF.recipe, ...(DEF.wardrobe ? [DEF.wardrobe] : [])];
+  /* 売店とペット屋も建物（足元と戸口の前に飾りを置かない。前は外れていて、売店の戸口の前に吊り棚と巣箱が立った） */
+  const buildings = [...town, DEF.recipe, ...[DEF.wardrobe, DEF.store, DEF.petShop].filter(Boolean)];
+  const tallLots = sites.filter((s) => s.w >= 180 && !DEF.plotSites.includes(s));
   const feet = [
     ...buildings.map((h) => footRect(h)),
     ...sites.map((s) => footRect(s)),
     ...(DEF.kitchen.colonnade ?? []).map((c) => c.foot),
     /* 冒険の入口の門（足元 120×40）と、市場の傘の通り */
     footRect({ x: DEF.errand.x, y: DEF.errand.y, w: 120, d: 40 }),
+    /* 島の畑の柵の中（決定の記録 0066） */
+    ...(DEF.farm ? [DEF.farm.box] : []),
   ];
   const fronts = [...buildings.map((h) => [h, h.footprint.w]), ...sites.map((s) => [s, s.w])].map(([s, w]) => [
     s.x - Math.max(40, w * 0.32),
@@ -210,7 +246,12 @@ function placeDecor(geo) {
     s.x + Math.max(40, w * 0.32),
     s.y + 48,
   ]);
-  const stands = [...geo.spots.map((s) => [s.x, s.y]), DEF.kitchen.gate];
+  /* 施設の主（フレッド・ネクストレベルニキ）の立つ所も空ける（売店の戸口の脇に敷物が重なった） */
+  const keeperAt = KEEPERS.flatMap((k) => {
+    const h = k.at === "recipe" ? DEF.recipe : DEF.store;
+    return h ? [[h.stand[0] + k.dx, h.stand[1] + k.dy]] : [];
+  });
+  const stands = [...geo.spots.map((s) => [s.x, s.y]), DEF.kitchen.gate, ...keeperAt];
   const stoves = Object.values(geo.stoveAt);
   const cp = DEF.centerpiece;
   const blocksHill = DEF.hills.filter((h) => h.blocks);
@@ -246,11 +287,13 @@ function placeDecor(geo) {
       const h = DEF.hills.find((q) => q.id === plan.hill);
       if (!inPoly(x, y, h.poly)) return false;
     }
+    /* 大きな名所の区画（幅 180 以上の空き地）の絵のうしろ。置いても絵に隠れる（浜の大きなクリスマスマーケット） */
+    for (const s of tallLots) if (Math.abs(x - s.x) < s.w * 0.7 && y < s.y && y > s.y - (s.hMax ?? s.h ?? 0) * 0.8) return false;
     /* 家・予定地・空き地の足元と戸口の前 */
     for (const f of feet) for (const [px, py] of feetPts) if (inRect(px, py, f, fr + 6)) return false;
     for (const f of fronts) if (inRect(x, y, f, 2)) return false;
-    /* 道の歩ける幅（柱のある物は柱で見る）と桟橋 */
-    for (const p of DEF.paths) for (const [px, py] of feetPts) if (polyDist(px, py, p.pts) < p.w / 2 + fr + 4) return false;
+    /* 道の歩ける幅（柱のある物は柱で見る）と桟橋。店の戸口の石畳の口（aprons）も空ける */
+    for (const p of [...DEF.paths, ...(DEF.aprons ?? [])]) for (const [px, py] of feetPts) if (polyDist(px, py, p.pts) < p.w / 2 + fr + 4) return false;
     const pier = DEF.errand.pier;
     if (segDist(x, y, pier.from, pier.to) < pier.w / 2 + r + 6) return false;
     /* 橋（川の区は橋のたもと 40 単位を空ける） */
@@ -261,12 +304,28 @@ function placeDecor(geo) {
     }
     /* 立つ所・降り立つ点・ツリーの輪・かまど */
     for (const [sx, sy] of stands) if (Math.hypot(x - sx, y - sy) < r + 26) return false;
+    /*
+     * 背の高い木は、絵の幹から梢までが川の上に掛からない所だけ（足元が岸でも、川が斜めに流れる所では梢が水の上に
+     * 立って見えた。近景・川べりの糸杉。第4周の見残し）
+     */
+    const crown = CROWN[art];
+    if (crown) {
+      for (let t = crown.h * 0.25; t <= crown.h * 0.95; t += 12)
+        for (const dx of [-crown.w * 0.3, 0, crown.w * 0.3]) {
+          const rd = geo.riverDist(x + dx, y - t);
+          if (rd.d < rd.w / 2 + 4) return false;
+        }
+    }
     if (Math.hypot(x - DEF.spawn.x, y - DEF.spawn.y) < 60 + r) return false;
     if (cp && Math.hypot(x - cp.x, y - cp.y) < 90 + r) return false;
     for (const s of stoves) if (Math.hypot(x - s.x, y - s.y) < 30 + r + 6) return false;
     /* ほかの飾りと重ならない（木の塊は詰めてよい） */
     const gap = plan.clusters?.[art] ? 2 : 8;
     for (const o of [...placed, ...blockers]) {
+      /* ガス灯どうしは 80 単位あける（並んで2本に見えた。かまどの広場・川べりの通り） */
+      if (art === "lamp-gas-snow" && o.art === art && Math.hypot(x - o.x, y - o.y) < 80) return false;
+      /* 電球の綱どうしは 100 単位あける（城の丘へ上る道の口に3本が重なった） */
+      if (art === "string-lights-warm" && o.art === art && Math.hypot(x - o.x, y - o.y) < 100) return false;
       const ro = o.r ?? DECOR_R[o.art] ?? 0;
       if (Math.hypot(x - o.x, (y - o.y) * 1.4) < Math.max(10, r + ro + gap)) return false;
     }
@@ -438,7 +497,8 @@ function candidates(z, plan, kind, r) {
       const ny = (q.x - p.x) / l;
       /* ポプラは東岸に列（流れの右手 = side −1 が東）、西岸はまばら */
       const side = kind === "tree-poplar-winter" ? (r() < 0.75 ? -1 : 1) : r() < 0.5 ? -1 : 1;
-      const off = p.w / 2 + bank + R + 4 + r() * a.offset;
+      /* 背の高い木は梢が川に掛からない所まで離れることがあるので、探す幅を倍に */
+      const off = p.w / 2 + bank + R + 4 + r() * (CROWN[kind] ? a.offset * 2 : a.offset);
       return [p.x + nx * off * side, p.y + ny * off * side];
     };
   }
@@ -540,7 +600,11 @@ const geo = geoRef;
     const m = DEF.paths.find((s) => s.id === p.id);
     return !m || !eq([m.surface, m.w, m.pts], [p.surface, p.w, p.pts]);
   });
-  row("数", "道", DEF.paths.length === L.paths.length && !ng.length, `${DEF.paths.length}/${L.paths.length}、違い ${ng.length}${ng.length ? `（${ng.map((p) => p.id).join("・")}）` : ""}`);
+  /* 決定の記録で足した道（ADDED_PATHS）は数えない。それ以外に layout.json に無い道があれば落とす */
+  const added = DEF.paths.filter((p) => !L.paths.some((q) => q.id === p.id));
+  const stray = added.filter((p) => !(p.id in ADDED_PATHS));
+  const mine = DEF.paths.length - added.length + stray.length;
+  row("数", "道", mine === L.paths.length && !ng.length, `${mine}/${L.paths.length}、違い ${ng.length}${ng.length ? `（${ng.map((p) => p.id).join("・")}）` : ""}${added.length ? `。記録で足した道 ${added.map((p) => `${p.id}${ADDED_PATHS[p.id] ? `（${ADDED_PATHS[p.id]}）` : "（記録なし）"}`).join("・")}` : ""}`);
 }
 {
   const ng = L.terrain.hills.filter((h) => {
@@ -878,6 +942,17 @@ geo.setOpen({});
 {
   const want = {};
   for (const z of L.decorZones) for (const [k, n] of Object.entries(z.items)) want[`${z.zone}|${k}`] = n;
+  /*
+   * 決めて外した飾り。北の山の斜面の岩は、足元の影も地面も無く宙に浮いて見えたので置かない（第4周・デザインの高。
+   * balkans.ts の `onMountainFace`。山の面は ground.ts の `paintMountain` が岩の段と雪で描く）。並びの数からも引く
+   */
+  const dropped = {};
+  for (const k of ["north-mountain|rock-snow-a/b"]) {
+    if (!(k in want)) continue;
+    const art = k.split("|")[1];
+    dropped[art] = (dropped[art] ?? 0) + want[k];
+    delete want[k];
+  }
   const got = {};
   for (const d of DEF.decor) {
     if (d.zone === "props") continue;
@@ -897,7 +972,7 @@ geo.setOpen({});
     const art = k.split("|")[1];
     tot[art] = (tot[art] ?? 0) + n;
   }
-  const ngT = Object.keys(L.decorTotals).filter((k) => (tot[k] ?? 0) !== L.decorTotals[k]);
+  const ngT = Object.keys(L.decorTotals).filter((k) => (tot[k] ?? 0) + (dropped[k] ?? 0) !== L.decorTotals[k]);
   row("飾り", "絵ごとの合計が decorTotals と同じ", ngT.length === 0, `${Object.keys(L.decorTotals).length - ngT.length}/${Object.keys(L.decorTotals).length}${ngT.length ? `。違い: ${ngT.join("・")}` : ""}`);
   const singles = ["garden-fountain", "spring-tap", "adventure-signpost"].filter((a) => !DEF.decor.some((d) => d.art === a));
   row("飾り", "単独の置き物（噴水・湯の蛇口・道しるべ）", singles.length === 0, singles.length ? `無い: ${singles.join("・")}` : "3/3");
@@ -933,6 +1008,79 @@ geo.setOpen({});
   row("着せ替えの家", "降り立つ点から 5 秒以内（空き地から選ぶ）", w !== null && w <= 5 && DEF.reservedSites.some((s) => s.id === DEF.wardrobe?.site), `${DEF.wardrobe?.site}: ${w} 秒`);
   const blocked = geo.spots.filter((s) => !geo.walkable(s.x, s.y)).map((s) => s.id);
   row("立つ所", "遊び場の立つ所がみな歩ける", blocked.length === 0, `${geo.spots.length - blocked.length}/${geo.spots.length}${blocked.length ? `。歩けない: ${blocked.join("・")}` : ""}`);
+}
+
+/* ------------------------------------------------------------ 7. 島の畑（決定の記録 0066） */
+
+/**
+ * 柵の外形が置ける所か。問題の行を返す（空なら置ける）。雪の野（砂浜の内側 = `onLand(x, y, sand)`）・崖・川と土手・池・湯の外、
+ * 道（畑の小道の外）の歩ける幅・家と予定地と空き地の足元・回廊に掛からず、飾りが柵の中に無い
+ */
+function farmProblems(F) {
+  const B = F.box;
+  const out = [];
+  const edge = [];
+  for (let x = B[0]; x <= B[2]; x += 2) edge.push([x, B[1]], [x, B[3]]);
+  for (let y = B[1]; y <= B[3]; y += 2) edge.push([B[0], y], [B[2], y]);
+  const inside = [];
+  for (let x = B[0]; x <= B[2]; x += 4) for (let y = B[1]; y <= B[3]; y += 4) inside.push([x, y]);
+  const sand = edge.filter(([x, y]) => !geo.onLand(x, y, DEF.sand)).length;
+  if (sand) out.push(`砂浜に掛かる ${sand} 点`);
+  const cliff = inside.filter(([x, y]) => geo.inCliff(x, y)).length;
+  if (cliff) out.push(`崖 ${cliff} 点`);
+  const wet = inside.filter(([x, y]) => geo.inBank(x, y) || geo.inPond(x, y) || geo.inSpring(x, y)).length;
+  if (wet) out.push(`川・池・湯 ${wet} 点`);
+  const paths = DEF.paths.filter((p) => p.id !== "farm-lane" && inside.concat(edge).some(([x, y]) => polyDist(x, y, p.pts) < p.w / 2));
+  if (paths.length) out.push(`道 ${paths.map((p) => p.id).join("・")}`);
+  const sites = [...DEF.plotSites, ...DEF.reservedSites, ...DEF.overflowZones.flatMap((z) => (z.lot ? [z.lot] : []))];
+  const buildings = [...Object.values(DEF.town), DEF.recipe, ...[DEF.wardrobe, DEF.store, DEF.petShop].filter(Boolean)];
+  const hit = (r) => r[0] < B[2] && r[2] > B[0] && r[1] < B[3] && r[3] > B[1];
+  const feet = [
+    ...buildings.map((h) => [h.art ?? "家", footRect(h)]),
+    ...sites.map((s) => [s.id, footRect(s)]),
+    ...(DEF.kitchen.colonnade ?? []).map((c) => [c.id, c.foot]),
+  ].filter(([, r]) => hit(r));
+  if (feet.length) out.push(`足元 ${feet.map((f) => f[0]).join("・")}`);
+  const decor = DEF.decor.filter((d) => inRect(d.x, d.y, B));
+  if (decor.length) out.push(`柵の中の飾り ${decor.map((d) => `${d.art}(${d.x},${d.y})`).join("・")}`);
+  return out;
+}
+if (DEF.farm) {
+  const F = DEF.farm;
+  const ng = farmProblems(F);
+  row("畑", "柵の外形が雪の野の上で、崖・川・道・家と予定地と空き地の足元に掛からない", ng.length === 0, `柵 x ${F.box[0]}〜${F.box[2]}・y ${F.box[1]}〜${F.box[3]}${ng.length ? `。${ng.join("・")}` : "。掛かり 0"}`);
+  /* 対照: 1 単位北へずらすと砂浜に掛かる（いまの柵の北のふちは、雪の野のふちまで 1 単位） */
+  const shifted = { ...F, box: [F.box[0], F.box[1] - 1, F.box[2], F.box[3] - 1] };
+  const ngC = farmProblems(shifted);
+  row("畑", "対照: 柵の外形を 1 単位北へずらした定義で、上の行が落ちる", ngC.length > 0, ngC.length ? `落ちる（${ngC.join("・")}）` : "落ちない（確かめが効いていない）");
+  const lane = DEF.paths.find((p) => p.id === "farm-lane");
+  const standOk = geo.walkable(F.stand[0], F.stand[1]);
+  const laneOk = !!lane && polyDist(F.stand[0], F.stand[1], lane.pts) < lane.w / 2;
+  const beds = Object.keys(geo.fieldAt).length;
+  row(
+    "畑",
+    "門の前が歩けて小道がつながる・置き場の数が FIELDS と同じ",
+    standOk && laneOk && beds === FIELDS.length && F.beds.length === FIELDS.length,
+    `門の前 (${F.stand.join(", ")}) ${standOk ? "歩ける" : "歩けない"}・小道 ${laneOk ? "届く" : "届かない"}・置き場 ${beds}/${FIELDS.length}`,
+  );
+  const free = day.free;
+  const field = distField(free, nearestFree(free, F.stand[0], F.stand[1]));
+  const secTo = (to) => {
+    const len = walkLen(free, field, F.stand, to);
+    return len === null ? null : Math.round((len / WALK_SPEED) * 10) / 10;
+  };
+  const toMarket = secTo(DEF.market.stand);
+  const toSquare = secTo([DEF.spawn.x, DEF.spawn.y]);
+  const toKitchen = secTo(DEF.kitchen.stand);
+  const toRecipe = secTo(DEF.recipe.stand);
+  row(
+    "畑",
+    "門の前から市場 2.5 秒・広場（降り立つ点）5 秒の内（升の最短）",
+    toMarket !== null && toMarket <= 2.5 && toSquare !== null && toSquare <= 5,
+    `市場 ${toMarket}・レシピ屋 ${toRecipe}・かまどの広場 ${toKitchen}・広場 ${toSquare} 秒`,
+  );
+  const tall = DEF.decor.filter((d) => inRect(d.x, d.y, FARM_SOUTH) && (artSize(d.art)?.h ?? 0) > FARM_TALL);
+  row("畑", `南の帯 x ${FARM_SOUTH[0]}〜${FARM_SOUTH[2]}・y ${FARM_SOUTH[1]}〜${FARM_SOUTH[3]} に背 ${FARM_TALL} を越える飾りが無い`, tall.length === 0, tall.length ? `在る: ${tall.map((d) => `${d.art}(${d.x},${d.y})`).join("・")}` : "0");
 }
 
 /* ------------------------------------------------------------ 表 */

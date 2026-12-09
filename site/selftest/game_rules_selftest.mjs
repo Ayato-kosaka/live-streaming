@@ -301,7 +301,7 @@ ok(G.adDay(Date.UTC(2026, 11, 8, 18, 59)) === "2026-12-08" && G.adDay(Date.UTC(2
   ok(G.questProgress(plot, tally(errands0, {})).every((q) => q.now === 0), "置いた日の建物が、島の累計で進んだ");
   /* 係数: 3人で置かれた島の数 = 基準の数 × 3^exp（切り上げ）。1人は基準のまま、人数の上の端で頭打ち、0人は1人と同じ */
   ok(G.questProgress(plot, tally(errands0)).every((q, i) => q.goal === Math.max(1, Math.ceil(plot.needs[i].count * Math.pow(3, G.QUEST.scale.exp)))), "条件の数が、基準の数 × 人数の係数でない");
-  ok(G.questScale(1) === 1 && G.questScale(0) === 1 && G.questScale(G.QUEST.scale.maxPeople * 3) === G.questScale(G.QUEST.scale.maxPeople) && G.questScale(40) > G.questScale(3), "人数の係数の端が変");
+  ok(G.questScale(1) === G.QUEST.scale.small.rate && G.questScale(0) === G.QUEST.scale.small.rate && G.questScale(3) === Math.pow(3, G.QUEST.scale.exp) && G.questScale(G.QUEST.scale.maxPeople * 3) === G.questScale(G.QUEST.scale.maxPeople) && G.questScale(40) > G.questScale(3), "人数の係数の端が変");
   /* 割り当て: 大の回数は大の条件（無い）→ 中 → 小の順に余りが回る。大だけで小と中が埋まる */
   const gs = goalOf("s", 3);
   const gm = goalOf("m", 3);
@@ -347,6 +347,13 @@ ok(G.adDay(Date.UTC(2026, 11, 8, 18, 59)) === "2026-12-08" && G.adDay(Date.UTC(2
   ok(quest.has("biryani") && G.questDishes().size === 0, "関所を外す料理が、建設中の予定地の条件の料理になっていない");
   ok(G.recipeUnlocked("biryani", {}, [], building) && !G.recipeUnlocked("biryani", {}), "建設中でない予定地の料理の関所が外れた（または建設中の料理の関所が残った）");
   ok(JSON.stringify(G.buildingPlots({ base: { a: {}, "white-stairs": {}, "column-theatre": {} }, open: { "white-stairs": 1 } })) === JSON.stringify(["column-theatre"]), "建設中の予定地の数えかたが、置かれていて建っていないものでない");
+  /* 置いた時刻を持たない画面（島の答えが届く前の最初の1枚・見本）も一斉に置かない（G-35。第4周のレビュー「工事中の影16か所」） */
+  const unbased = G.PLOTS.filter((p) => G.isPlaced({ open: {} }, p.id)).map((p) => p.id);
+  ok(
+    unbased.length === Math.min(G.QUEST.maxBuilding, G.plotOrder().length) && unbased.every((id) => G.plotOrder().slice(0, G.QUEST.maxBuilding).some((p) => p.id === id)),
+    `置いた時刻を持たない画面で、見た日の順の頭から建設中の上限（${G.QUEST.maxBuilding}軒）だけを出していない（${unbased.length}軒）`,
+  );
+  ok(G.buildingPlots({ open: {} }).length <= G.QUEST.maxBuilding, "置いた時刻を持たない画面の建設中が、上限より多い（関所を外しすぎる）");
   const gated = order.find((slug, i) => i > 1 && !quest.has(slug));
   ok(!!gated && !G.recipeUnlocked(gated, {}) && G.recipeUnlocked(gated, {}, [gated]), "控えに在るレシピが閉じた");
   ok([...quest].every((slug) => G.recipeUnlocked(slug, {}, [], building)), "建設中の予定地の条件の料理が、関所なしで並ばない");
@@ -377,11 +384,39 @@ ok(G.adDay(Date.UTC(2026, 11, 8, 18, 59)) === "2026-12-08" && G.adDay(Date.UTC(2
     const b1 = G.dailyOrders(7, "2026-12-09", rs);
     const b2 = G.dailyOrders(7, "2026-12-09", rs);
     const b3 = G.dailyOrders(7, "2026-12-10", rs);
-    ok(b1.length === G.ORDERS.board && JSON.stringify(b1) === JSON.stringify(b2), "注文の板が、同じ種・日付・レシピで同じにならない");
-    ok(b1.every((o) => rs.includes(o.slug) && o.n >= G.ORDERS.dishes[0] && o.n <= G.ORDERS.dishes[1] && o.coins === G.orderPrice(o.slug) * o.n), "注文が持っていないレシピ・幅の外の皿数・お礼の式の外");
-    ok(new Set(b1.map((o) => o.slug)).size === b1.length, "レシピが板の枚数より多いのに、同じ料理の注文が重なった");
+    /* 料理の札は `board` 枚、その後ろに作物の札（6-20）が `crops.cards` 枚 */
+    const dishOf = (b) => b.filter((o) => !o.crop);
+    const cropOf = (b) => b.filter((o) => o.crop);
+    ok(dishOf(b1).length === G.ORDERS.board && cropOf(b1).length === G.ORDERS.crops.cards && JSON.stringify(b1) === JSON.stringify(b2), "注文の板が、同じ種・日付・レシピで同じにならない（料理の札と作物の札の枚数）");
+    ok(b1.findIndex((o) => o.crop) === G.ORDERS.board, "作物の札が料理の札の後ろに無い");
+    ok(dishOf(b1).every((o) => rs.includes(o.slug) && o.n >= G.ORDERS.dishes[0] && o.n <= G.ORDERS.dishes[1] && o.coins === G.orderPrice(o.slug) * o.n), "注文が持っていないレシピ・幅の外の皿数・お礼の式の外");
+    ok(new Set(dishOf(b1).map((o) => o.slug)).size === G.ORDERS.board, "レシピが板の枚数より多いのに、同じ料理の注文が重なった");
+    /* 作物の札（6-20）: 作物そのもの・個数は幅の中・お礼は式のとおり・鍵は素材の鍵 */
+    const [clo, chi] = G.ORDERS.crops.n;
+    ok(cropOf(b1).every((o) => G.findCrop(o.slug) && o.n >= clo && o.n <= chi && o.coins === G.cropOrderCoins(o.slug, o.n) && G.orderKey(o) === G.materialKey(o.slug)), "作物の札が、作物でない・幅の外の個数・お礼の式の外");
+    /* 作物の札は手持ちだけでは納まらない（手持ちより多く頼む）。育てられる作物（手持ちが1つ以上）を頼む。上の端より多く持つ作物は頼まない */
+    const c5 = G.dailyOrders(7, "2026-12-09", rs, () => 0, () => 5);
+    ok(cropOf(c5).length === 1 && cropOf(c5)[0].n > 5, "作物の札が、手持ちだけで納まる個数を頼んだ");
+    const tom = G.dailyOrders(7, "2026-12-09", rs, () => 0, (id) => (id === "tomato" ? 3 : 0));
+    ok(cropOf(tom).length === 1 && cropOf(tom)[0].slug === "tomato", "作物の札が、育てられない作物（手持ち0）を頼んだ");
+    ok(cropOf(G.dailyOrders(7, "2026-12-09", rs, () => 0, () => chi)).length === 0, "どの作物も上の端まで持っているのに、作物の札が出た（手持ちだけで納まる）");
+    /* 市場のいちばん安い段で作物を買って納めても、少しだけの儲け（`MARKET_MARGIN` の幅。料理と同じ物差し） */
+    for (const c of G.CROPS) {
+      for (let n = clo; n <= chi; n++) {
+        const m = G.cropOrderCoins(c.id, n) / (G.priceSteps(G.materialKey(c.id))[0] * n) - 1;
+        ok(m >= G.MARKET_MARGIN[0] && m <= G.MARKET_MARGIN[1], `作物を安い段で買って納めた儲けが幅の外: ${c.id} ${n}個 ${(m * 100).toFixed(1)}%`);
+      }
+    }
     ok(JSON.stringify(b1) !== JSON.stringify(b3), "注文の板が、日が変わっても入れ替わらない");
     ok(G.dailyOrders(7, "2026-12-09", []).length === 0, "レシピの無い人に注文が出た");
+    /* はじめての人（レシピ1つ・2つ）は、持っているレシピの数だけ・別の料理で出す（6-6） */
+    const one = G.dailyOrders(7, "2026-12-09", rs.slice(0, 1));
+    const two = G.dailyOrders(7, "2026-12-09", rs.slice(0, 2));
+    ok(dishOf(one).length === 1 && dishOf(two).length === 2 && new Set(dishOf(two).map((o) => o.slug)).size === 2, `レシピが板の枚数より少ない人に、同じ料理の札が並んだ（${dishOf(one).length}枚・${dishOf(two).length}枚）`);
+    /* 手持ちの少ない料理から選ぶ（6-1）: 1品だけ手持ちが無ければ、その料理が板に載る */
+    const lack = rs[4];
+    const held = G.dailyOrders(7, "2026-12-09", rs, (slug) => (slug === lack ? 0 : G.DISH_CAP));
+    ok(held.some((o) => o.slug === lack), "手持ちの無い料理が、板に載らない（手持ちの少ない料理から選んでいない）");
   }
   /* 予定地は、絵のあるものを見た日の順に、待ちのあいだ1日1軒・建設中が3軒未満のとき（5-4） */
   const po = G.plotOrder();
@@ -471,6 +506,10 @@ const BREAKS = {
   "stove-regular": (m) => (m.stoves.regularLast = B.regularLastStoveAfter),
   /* 30分おきの人が、だれも届かない（いちばん難しいものに、だれも届かない） */
   star5: (m) => (m.hardest.hardStar5Share = 0),
+  /* 注文がほとんど手持ちで納まる（料理ごとの持てる数の上限が効いていない。6-1） */
+  "steady-stock": (m) => (m.dishes.one.steady.stockShare = B.stockOrderMax + 0.01),
+  /* 料理と冒険をやめても、注文でコインが入り続ける（6-1） */
+  "idle-coins": (m) => (m.idle.share = B.idleCoinMax + 0.01),
   /* 買って作って売ると、儲けが幅の上を超える料理がある */
   "market-margin": (m) => (m.market.margins[0].margin = G.MARKET_MARGIN[1] + 0.01),
   /* お礼のコインで、持ち帰るのと同じ数の素材が買える長さがある */
@@ -544,11 +583,12 @@ if (missedControl.length) {
 /*
  * 観測の行（KNOWN_OPEN）: 値は表に出し続けるが、赤でも終了コードを1にしない。帯の値は変えない。
  * 料理ごとの持てる数の上限（運営の決定 6-1）が出す版に入らないため、入るまで観測に下げる（決定 6-14。#1655）。
- * 入ったら、ここから外して判定に戻す。ほかの行は緩めない。
+ * 入ったら、ここから外して判定に戻す。ほかの行は緩めない。ペット屋の行は決定 6-20 で決まりに戻した。
  */
 const KNOWN_OPEN = {
-  "steady-market": "料理が袋にたまり注文がいつも手持ちで納まるため、素材の売買が起きない。持てる数の上限（6-1）が入るまで観測（#1655）",
+  "steady-market": "6-1 が入り、素材の売買は帯に入った。残るのは2国の『上限に届いた日』（1日1枚の注文がほぼ毎日納まる）。注文の枚数の決めかたを直すまで観測（#1655）",
   star5: "30分おきの人が120日で全部の星5に届くかは、持てる数の上限（6-1）で溜まりが変わるため、入るまで観測（#1655）",
+  /* ペット屋の行は、運営の決定 6-20（決定の記録 0065）で帯を 4〜12週に改め、観測から決まりに戻した */
 };
 for (const r of realRows) {
   if (KNOWN_OPEN[r.id]) {
@@ -618,6 +658,24 @@ ok(cliBad.status === 2, `無い筋書きを渡した CLI が 2 で終わらな�
   ok([0, 1, 2, 3].every((i) => G.harvestYield(7, i, false) === G.FARM.yield), "肥料なしで豊作になった");
   const farm = spawnSync(process.execPath, ["--no-warnings", join(REPO, "tools", "game", "econ_sim.mjs"), "farm"], { encoding: "utf8" });
   ok(farm.status === 0, `畑の試算にインフレの印が出た: ${farm.stdout.split("\n").filter((l) => l.startsWith("インフレの印:")).join(" / ")}`);
+  /* 畑だけの人 ÷ 冒険だけの人 ≥ 0.5（運営の決定 6-20）。種を変えて3つの島で。**対照**: 作物の注文を外すと、この帯が赤になる
+     （作物の注文が畑の稼ぎを立てていることを確かめる。帯が何も言っていない、を防ぐ） */
+  const F = await import(join(REPO, "tools", "game", "farm_sim.mjs"));
+  const farmBad = (r) => F.judgeFarm(r).hard.filter((x) => x.includes("園芸だけの人が遅すぎる"));
+  for (const seed of [20261209, 7, 42]) {
+    const r = F.farmRun("island", seed);
+    const ratio = r.byType.farmer.coinsPerDay / r.byType.adventurer.coinsPerDay;
+    ok(farmBad(r).length === 0 && ratio >= F.FARM_BANDS.farmMin, `畑だけの人が冒険だけの人の ${F.FARM_BANDS.farmMin} 倍に届かない（種 ${seed}: ${r.byType.farmer.coinsPerDay} / ${r.byType.adventurer.coinsPerDay}）`);
+  }
+  const cards = G.ORDERS.crops.cards;
+  G.ORDERS.crops.cards = 0;
+  try {
+    const off = F.farmRun("island", 20261209);
+    ok(farmBad(off).length === 1, `対照: 作物の注文を外しても、畑の帯が赤にならない（${off.byType.farmer.coinsPerDay} / ${off.byType.adventurer.coinsPerDay}）`);
+    ok(G.dailyOrders(7, "2026-12-09", G.recipeOrder().slice(0, 5)).every((o) => !o.crop), "対照: 作物の注文を外しても、作物の札が出た");
+  } finally {
+    G.ORDERS.crops.cards = cards;
+  }
 }
 
 if (bad.length) {

@@ -90,6 +90,7 @@ const MARK_BASE = {
   tierRow: ".gp-tier-row",
   wearSlot: ".g-wear-slot, h3",
   petItem: ".g-pet",
+  petAsk: ".g-ask",
   /** HUD の絵のボタン（中の絵） */
   walkArt: ".gi-walk",
   watchArt: ".gm-watch",
@@ -105,7 +106,7 @@ const MARK_BASE = {
     store: "store",
   },
   /** メニューのタイル */
-  tiles: { bag: "bag", book: "book", quest: "island", farm: "farm" },
+  tiles: { bag: "bag", book: "book", quest: "island" },
   /** 施設の前に立つ人（会話の鍵 → 札の名前と、立つ施設の遊び場の鍵） */
   keepers: {
     "npc-fred": { name: "フレッド", at: "recipe" },
@@ -147,7 +148,7 @@ const LINES = [
   ["center", "近景で降り立つと自分が画面の中央 ±10%"],
   ["errandart", "おつかいの小・中・大が違う絵で、出かけている演出がある"],
   ["petshop", "ペット屋がある"],
-  ["wearslots", "着せ替えが2枠（いっしょに歩く子・身に付けるもの）"],
+  ["wearslots", "着せ替えが2枠（手に持つもの・いっしょに歩く子）"],
   ["petfollow", "ペットがついて歩く"],
   ["farm", "畑のパネルがある"],
   ["veg", "野菜が1つにまとまらず、分かれている"],
@@ -382,7 +383,8 @@ const HELP_PANELS = [
   ["おつかい", { spot: MARK.spots.errand }],
   ["着せ替えの家", { spot: MARK.spots.wardrobe }],
   ["ペット屋", { spot: MARK.spots.petshop }, true],
-  ["畑", { tile: MARK.tiles.farm }, true],
+  /* 畑は島の地図の上の菜園から開く（決定の記録 0066 段8。メニューのタイルは外した） */
+  ["畑", { spot: MARK.spots.farm }, true],
 ];
 
 async function checkHelp(page, f) {
@@ -686,9 +688,9 @@ async function checkJewel(browser, f) {
       const job = Object.entries(s2.stoves).find(([, j]) => j && j.endsAt > s2.now)?.[0] ?? stove;
       await act(page, { type: "skip", job, source: "jewel" });
     } else if (/かまどから受け取ろう/.test(b)) await act(page, { type: "cook.collect", stove });
-    else if (/おねがいし/.test(b)) await act(page, { type: "errand.start", tier: "s" });
-    else if (/すぐ帰ってきてもらおう/.test(b)) await act(page, { type: "skip", job: "errand", source: "jewel" });
-    else if (/おみやげを受け取ろう/.test(b)) await act(page, { type: "errand.collect" });
+    else if (/をたのもう/.test(b)) await act(page, { type: "errand.start", tier: "s" });
+    else if (/すぐ帰ってもらおう/.test(b)) await act(page, { type: "skip", job: "errand", source: "jewel" });
+    else if (/帰ってきたよ。受け取ろう/.test(b)) await act(page, { type: "errand.collect" });
     else {
       await page.evaluate(() => window.__gameMock.advance(30));
       await page.evaluate(() => window.__gameScene.reload());
@@ -918,8 +920,8 @@ async function checkPets(page, f) {
     if (buy) {
       await buy.click().catch(() => {});
       await sleep(600);
-      /* 確かめの1段があれば押す */
-      const yes = await page.$(`${PANEL} ${MARK.petItem} button:not([disabled])`);
+      /* 1回の押しでは買わない（確かめの板「はい／やめておく」が出る。petAsk.ts）。板の「はい」を押す */
+      const yes = (await page.$(`${PANEL} ${MARK.petAsk} .g-go.is-main:not([disabled])`)) ?? (await page.$(`${PANEL} ${MARK.petItem} button:not([disabled])`));
       if (yes && !(await page.$(`${PANEL} ${MARK.petItem}.is-have`))) await yes.click().catch(() => {});
       await sleep(500);
       bought = (await page.$(`${PANEL} ${MARK.petItem}.is-have`)) ? "迎えた" : "迎えられない";
@@ -960,13 +962,16 @@ async function checkPets(page, f) {
 }
 
 async function checkFarm(page, f) {
-  /* 畑はメニューのタイルから開く（島の上に遊び場は置かない。Menu.tsx の TILES） */
-  const opened = await openBy(page, { tile: MARK.tiles.farm });
-  if (!opened) return row("farm", f.key, FAIL, `メニューのタイル「${MARK.tiles.farm}」から畑のパネルが開かない`);
+  /* 畑は島の地図の上の菜園（砦の丘の北の岬）から開く（決定の記録 0066 段8。メニューのタイルは外した。Menu.tsx の TILES） */
+  const opened = await openBy(page, { spot: MARK.spots.farm });
+  if (!opened) return row("farm", f.key, FAIL, `島の畑（遊び場「${MARK.spots.farm}」）から畑のパネルが開かない`);
   const title = await panelTitle(page);
   const text = await panelText(page);
   await shot(page, f, "farm");
   await closePanel(page);
+  /* 板を閉じたあと、畑の前の近景（区画・柵・門・かかし）を撮る。目で見る（板を開いても人は歩かないので、寄りを畑に合わせる） */
+  await nearAt(page, MARK.spots.farm);
+  await shot(page, f, "farm-map");
   row("farm", f.key, /畑/.test(title + text) ? PASS : FAIL, `「${title}」が開く`);
 }
 
