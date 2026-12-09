@@ -348,7 +348,8 @@ service cloud.firestore {
          - **1秒に1回より速くは書かせない**（画面は1.5秒。こちらは外せない縛り）
        読むのは通行証を持つ人だけ（島で遊んでいる人。ログインしただけの人には、ほかの人の位置を渡さない）。
        書類IDの uid は、読んだ画面が
-       すぐ潰した鍵にする（`components/game/walkers.ts`）。 */
+       すぐ潰した鍵にする（`components/game/walkers.ts`）。
+       位置（x・y）は島を広げる分まで受ける（20,000。第2版の島。決定の記録 0068） */
     match /gameWalk/{island}/walkers/{uid} {
       function shape() {
         let d = request.resource.data;
@@ -361,8 +362,8 @@ service cloud.firestore {
           && d.seenAt == request.time
           && d.icon is string
           && d.icon == get(/databases/$(database)/documents/gameWalkPass/$(uid)).data.icon
-          && d.x is number && d.x >= -500 && d.x <= 6000
-          && d.y is number && d.y >= -500 && d.y <= 6000
+          && d.x is number && d.x >= -500 && d.x <= 20000
+          && d.y is number && d.y >= -500 && d.y <= 20000
           && d.dir in ["side", "front", "back"]
           && d.left is bool && d.walking is bool && d.gone is bool
           && (!("dish" in d) || (d.dish is string && d.dish.size() <= 40
