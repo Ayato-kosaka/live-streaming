@@ -1,0 +1,48 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "j1xXGb6KfDc__archive",
+ "mode": "archive",
+ "dest": "j1xXGb6KfDc/archive",
+ "video": "j1xXGb6KfDc",
+ "channel": null,
+ "request": "shorts/requests/j1x_archive_w1209b.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "captions": "ok",
+  "audio": "ok",
+  "visual": "ok",
+  "whisper": "ok",
+  "bench": "skipped",
+  "timeline10": "ok"
+ },
+ "counts": {
+  "sheets": 29,
+  "caption_segments": 362,
+  "transcript_segments": 72,
+  "cuts": 25,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 43
+ },
+ "bytes": {
+  "plain": 8647628,
+  "tar_gz": 7156246,
+  "encrypted": 7156256
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 7156256,
+   "sha256": "0a297860a6f590367545dc0a86e99e64749d19252aa593a2b0e546df3bc4e5ea"
+  }
+ ],
+ "hmac_sha256": "05f30a30d9ed61ae40a55ecb041ddc751e1e31adbedb0a636b95b205d50ffdf5",
+ "pubkey_sha256": "17b7486fa47ef699557c263418b24982a77556591736671fe8c28651946ffd8c",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48350642949",
+ "created_at": "2026-12-09T16:53:34+00:00"
+}
