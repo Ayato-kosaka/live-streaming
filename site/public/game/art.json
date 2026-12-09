@@ -8,6 +8,24 @@
    0.962
   ]
  },
+ "adventure-gate": {
+  "src": "/game/facility/adventure-gate.webp",
+  "w": 838,
+  "h": 644,
+  "anchor": [
+   0.499,
+   0.974
+  ]
+ },
+ "adventure-signpost": {
+  "src": "/game/prop/adventure-signpost.webp",
+  "w": 424,
+  "h": 603,
+  "anchor": [
+   0.646,
+   0.977
+  ]
+ },
  "ajillo": {
   "src": "/game/dish/ajillo.webp",
   "w": 512,
@@ -164,6 +182,15 @@
    0.979
   ]
  },
+ "courtyard-well": {
+  "src": "/game/prop/courtyard-well.webp",
+  "w": 325,
+  "h": 373,
+  "anchor": [
+   0.454,
+   0.976
+  ]
+ },
  "errand-bird": {
   "src": "/game/ui/errand-bird-fly.webp",
   "w": 388,
@@ -180,6 +207,15 @@
   "anchor": [
    0.502,
    0.99
+  ]
+ },
+ "errand-birdhouse": {
+  "src": "/game/facility/errand-birdhouse.webp",
+  "w": 323,
+  "h": 706,
+  "anchor": [
+   0.48,
+   0.98
   ]
  },
  "errand-post": {
@@ -303,6 +339,24 @@
   "anchor": [
    0.501,
    0.99
+  ]
+ },
+ "kitchen-arcade-e": {
+  "src": "/game/facility/kitchen-arcade-e.webp",
+  "w": 684,
+  "h": 415,
+  "anchor": [
+   0.492,
+   0.964
+  ]
+ },
+ "kitchen-arcade-w": {
+  "src": "/game/facility/kitchen-arcade-w.webp",
+  "w": 916,
+  "h": 421,
+  "anchor": [
+   0.492,
+   0.955
   ]
  },
  "kitchen-plaza": {
@@ -491,6 +545,15 @@
    0.973
   ]
  },
+ "pergola-winter": {
+  "src": "/game/prop/pergola-winter.webp",
+  "w": 499,
+  "h": 512,
+  "anchor": [
+   0.489,
+   0.975
+  ]
+ },
  "plot-scaffold": {
   "src": "/game/plot/scaffold.webp",
   "w": 919,
@@ -511,11 +574,20 @@
  },
  "recipe-shop": {
   "src": "/game/facility/recipe-shop.webp",
-  "w": 993,
-  "h": 1024,
+  "w": 564,
+  "h": 760,
   "anchor": [
-   0.454,
-   0.958
+   0.543,
+   0.983
+  ]
+ },
+ "requests-board": {
+  "src": "/game/house/requests-board.webp",
+  "w": 707,
+  "h": 554,
+  "anchor": [
+   0.496,
+   0.975
   ]
  },
  "residents-ohrid-house": {
@@ -822,6 +894,15 @@
   "h": 956,
   "anchor": [
    0.486,
+   0.979
+  ]
+ },
+ "wardrobe-house": {
+  "src": "/game/facility/wardrobe-house.webp",
+  "w": 674,
+  "h": 666,
+  "anchor": [
+   0.493,
    0.979
   ]
  },

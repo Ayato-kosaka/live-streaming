@@ -327,6 +327,38 @@
    ],
    "refs": "それぞれの仲間の REF",
    "how": "予定地 R01〜R15 は、名所を割り当てたときにその1枚だけ描く"
+  },
+  {
+   "step": 12,
+   "title": "配信の写真から描く名所（オーナーの名指し。2026-12-09）",
+   "keys": [
+    "statue-bridge-built",
+    "xmas-market-theatre-built",
+    "xmas-market-big-built"
+   ],
+   "refs": "REF1 歩いた国・REF2 作った料理＋配信の写真（品ごと）",
+   "how": "1品1つの会話"
+  },
+  {
+   "step": 13,
+   "title": "料理13品（配信で作った回の写真から。2026-12-09）",
+   "keys": [
+    "dish-assassins-pasta",
+    "dish-choco-cheesecake",
+    "dish-chicken-cream-stew",
+    "dish-cheese-olive-focaccia",
+    "dish-olive-margherita",
+    "dish-hottarakashi-bread",
+    "dish-ajillo",
+    "dish-raisin-walnut-bread",
+    "dish-tavce-gravce",
+    "dish-biryani",
+    "dish-chicken-couscous",
+    "dish-chicken-sukiyaki",
+    "dish-chicken-curry"
+   ],
+   "refs": "REF 作った料理の家＋配信の写真（card-*.jpg が第一）",
+   "how": "1品1つの会話"
   }
  ],
  "assets": [
@@ -2197,8 +2229,8 @@
    "file": "/game/plot/ferris-wheel-built.webp",
    "usedBy": "plots[id=ferris-wheel]",
    "layoutCount": 1,
-   "subject": "SUBJECT: A cheerful Christmas-market ferris wheel, about 3.4 characters tall, with a white-and-gold frame lined with warm bulbs and eight small gondolas in red, green and gold, on a sturdy white base with a small round ticket kiosk (no text) at its foot. Snow on the gondola roofs. No market chalets and no Christmas tree.",
-   "specificChecks": "スポークの透き間に白いふち・ゴミが無い（紺の上で4倍）／足もとに小屋が無い（グッズの小屋と取り違えない）／国民の館が描かれていない",
+   "subject": "SUBJECT: A Christmas-market ferris wheel as in the attached photos, about 3.4 characters tall: a big round wheel with an all-white steel frame (white rim, many thin white spokes and white A-shaped support legs), the rim and spokes lined with bright rainbow-coloured bulbs in green, pink, violet and blue sections that glow even in daylight, and about twelve small white cabin gondolas with rounded roofs hanging evenly around the rim. At its foot a low white picket fence encloses the base, with a small round white ticket kiosk (no text) at the front, and two small wooden Christmas-market chalets with dark red roofs and snow caps sit just in front of the fence, left and right, no taller than a quarter of the wheel. Snow on the gondola and chalet roofs. No palace or buildings behind, no Christmas tree, no people.",
+   "specificChecks": "配信の写真と並べて「あの観覧車」と分かる（白い骨組み・白いゴンドラ・虹色の電球・足元の白い柵と小屋）／スポークの透き間に白いふち・ゴミが無い（紺の上で4倍）／国民の館が描かれていない",
    "checks": [
     "A1",
     "A2",
@@ -2217,7 +2249,7 @@
     "ferris-wheel:built（いまの絵）"
    ],
    "estWebpBytes": 47255,
-   "note": "",
+   "note": "2026-12-09 subject を実物に寄せて書き換え（オーナーの指摘 0-14: 観覧車は実物に寄せる。足元の柵と小屋は配信の写真どおり入れる）",
    "drawStep": 8
   },
   {
@@ -5387,6 +5419,788 @@
    "estWebpBytes": 1509,
    "note": "",
    "drawStep": 11
+  },
+  {
+   "key": "statue-bridge-built",
+   "manifestKeys": [
+    "statue-bridge:built"
+   ],
+   "ja": "銅像の橋（スコピエ。川の上。建つと川を渡る2本目の道）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 150,
+    "h": 120,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    750,
+    600
+   ],
+   "bakePx": "858×672",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F3",
+   "view": "front-long",
+   "file": "/game/plot/statue-bridge-built.webp",
+   "usedBy": "plots[id=statue-bridge]（統合で足す。stream_catalog 表3）",
+   "layoutCount": 1,
+   "subject": "VIEW: front; the bridge runs left to right across the image and we look at its long side from above. SUBJECT: A long, low footbridge of pale cream-white stone about 2.5 characters long, as in the attached photo: an almost flat paved walkway seen from above (about 1 character deep) between low white stone balustrades with rows of small rounded balusters along the front and back edges; below the front edge three wide, low arches drop toward the (not shown) water; stone abutments at both ends. SIGNATURE: along both balustrades, evenly spaced, a long row of small dark bronze statues on little white plinths, about eight along the front edge and eight along the back edge, each a simple rounded standing human figure about 0.6 character tall with no face and no details, nobody recognisable, like soft toy figurines in slightly different calm poses (standing, one hand raised, holding a book or a scroll); between them a few tall black iron street lamps, each with a cluster of round white globe lamps. Snow only on the balustrade tops and the plinths. No water, no banks, no buildings behind, no flags, no weapons.",
+   "seen": "2026-10-15 CKJvprUMOgA 0:28:00・0:33:00",
+   "specificChecks": "配信の写真と並べて「あれ」と分かる／人・顔・字・看板・旗・宗教の形が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [
+    "stone-bridge:built（石の橋。表2 で差し替え）"
+   ],
+   "estWebpBytes": 45000,
+   "note": "2026-12-09 に足した（stream_catalog 表2: 石の橋を差し替え。川の上に置く決まりは引き継ぐ）。像は誰か分からない人の形。足元は F3（stone-bridge-built と同じ）",
+   "drawStep": 12
+  },
+  {
+   "key": "xmas-market-theatre-built",
+   "manifestKeys": [
+    "xmas-market-theatre:built"
+   ],
+   "ja": "劇場前のクリスマスマーケット（ソフィア。劇場の前庭の小さめの市）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 160,
+    "h": 130,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    800,
+    650
+   ],
+   "bakePx": "908×722",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/xmas-market-theatre-built.webp",
+   "usedBy": "plots[id=xmas-market-theatre]（統合で足す。stream_catalog 表3）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A small, cosy Christmas market in a theatre's front garden, about 2.2 characters tall and wider than tall, as in the attached photos: a short row of three small wooden market chalets of honey-coloured planks whose steep roof edges are thickly trimmed with dark green fir garlands and big red ribbon bows (the green garland roof trim is their signature), their counters holding tiny cookies, cups piled high with bubble waffles and steaming mugs, with no text anywhere; on the left, taller than the chalets, a richly decorated Christmas tree, its dark green branches covered with big shiny red baubles, gold baubles and red bows; two wooden barrels used as standing tables in front; a small low round bed of fir garland with red and gold baubles. Warm bulbs strung between the chalets. Snow caps on the roofs. Smaller and calmer than a big market: no rides, no ice rink, no theatre building.",
+   "seen": "2026-11-14 zDHHuafmP1A 2:36:30・3:04:00／2026-11-17 aGOz5otlEs8 0:14:00",
+   "specificChecks": "配信の写真と並べて「あれ」と分かる／人・顔・字・看板・旗・宗教の形が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 45000,
+   "note": "2026-12-09 に足した（オーナーの名指し: ソフィアのクリスマスマーケット2つ）。大きい市（xmas-market-big）と、小ささ・緑の屋根飾り・赤い玉のツリーで見分ける",
+   "drawStep": 12
+  },
+  {
+   "key": "xmas-market-big-built",
+   "manifestKeys": [
+    "xmas-market-big:built"
+   ],
+   "ja": "大きなクリスマスマーケット（ソフィア。スケート場と金の玉の乗り物）（建った）",
+   "group": "plot-built",
+   "priority": "must",
+   "status": "new",
+   "world": {
+    "w": 220,
+    "h": 170,
+    "note": "背は物そのもの（影を含まない）。幅は足場の幅か物の幅"
+   },
+   "family": "K_LANDMARK",
+   "k": 0.2,
+   "kEffective": 0.2,
+   "pxPerUnit": 5.0,
+   "objectPx": [
+    1100,
+    850
+   ],
+   "bakePx": "1208×922",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "front",
+   "file": "/game/plot/xmas-market-big-built.webp",
+   "usedBy": "plots[id=xmas-market-big]（統合で足す。stream_catalog 表3）",
+   "layoutCount": 1,
+   "subject": "SUBJECT: A big, bustling Christmas market plaza, about 2.8 characters tall and much wider than tall, as in the attached photos, shown as one compact toy diorama. SIGNATURE: in the centre a very tall, slim cone-shaped Christmas tree made entirely of warm golden fairy lights (a glowing golden cone with a few big red heart ornaments and a golden star on top); in front of it a small oval ice-skating rink of shiny pale blue-white ice inside a low white barrier; on the right a fairground ride of big round yellow bauble-shaped cars with a white snowflake pattern, open like egg shells, on a round green platform; on the left and right behind, a row of six small wooden market chalets with snowy roofs and warm-lit counters; strings of warm-white bulbs hanging across the whole plaza from thin poles. Snow caps on roofs. No text, no people, no buildings behind.",
+   "seen": "2026-11-20 tr_YBmyLGUc 1:24:30・2:13:00・3:19:00",
+   "specificChecks": "配信の写真と並べて「あれ」と分かる／人・顔・字・看板・旗・宗教の形が無い",
+   "checks": [
+    "A1",
+    "A2",
+    "A4",
+    "A5",
+    "A6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "A11",
+    "A12",
+    "A13"
+   ],
+   "replaces": [],
+   "estWebpBytes": 45000,
+   "note": "2026-12-09 に足した（オーナーの名指し: ソフィアのクリスマスマーケット2つ）。劇場前の市と、金の円すいのツリー・スケート場・黄色い玉の乗り物・大きさで見分ける",
+   "drawStep": 12
+  },
+  {
+   "key": "dish-assassins-pasta",
+   "manifestKeys": [
+    "assassins-pasta"
+   ],
+   "ja": "料理の絵: 暗殺者のパスタ（配信で作った回の写真から。器もそのまま）",
+   "group": "dish",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 80,
+    "h": 64,
+    "note": "料理は島の縮尺に乗らない（横 512px にそろえて焼く。bakeAs dish）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    640,
+    512
+   ],
+   "bakePx": "512×約400",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "food",
+   "bakeAs": "dish",
+   "bakeWidth": 512,
+   "file": "/game/dish/assassins-pasta.webp",
+   "usedBy": "dishArt / sceneDish（dish-128 は tools/game/scenedish.py で焼き直す）",
+   "layoutCount": 0,
+   "subject": "VIEW: a food item for the game's cookbook, seen from the front and above at about 50 degrees, the vessel's round rim drawn as a wide ellipse, the whole dish centred and nothing cropped. SCENE: PNG with a fully transparent background; only the dish and its vessel, filling about 90% of the image width; no shadow under it, no table, no cloth, no cutlery unless named, no snow, no steam clouds hiding the food. SUBJECT: Albanian 'assassin's spaghetti' as cooked on the stream: a big heap of thick spaghetti, glossy and deep reddish-brown, the strands partly crisp and charred dark at the tips from being fried in the pan with tomato, no other toppings, piled high on a plain white oval plate.",
+   "specificChecks": "配信の写真（card-*.jpg が第一）と並べて同じ料理・同じ器に見える／手・人・字が無い／影が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [
+    "assassins-pasta（391a284 の絵。配信の料理と離れている。オーナーの指摘 9）"
+   ],
+   "estWebpBytes": 40000,
+   "note": "2026-12-09 に足した（decisions2 1-11）。参照は stream_catalog 表4 と refs/dish/CARDS.md",
+   "drawStep": 13
+  },
+  {
+   "key": "dish-choco-cheesecake",
+   "manifestKeys": [
+    "choco-cheesecake"
+   ],
+   "ja": "料理の絵: チョコチーズケーキ（配信で作った回の写真から。器もそのまま）",
+   "group": "dish",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 80,
+    "h": 64,
+    "note": "料理は島の縮尺に乗らない（横 512px にそろえて焼く。bakeAs dish）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    640,
+    512
+   ],
+   "bakePx": "512×約400",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "food",
+   "bakeAs": "dish",
+   "bakeWidth": 512,
+   "file": "/game/dish/choco-cheesecake.webp",
+   "usedBy": "dishArt / sceneDish（dish-128 は tools/game/scenedish.py で焼き直す）",
+   "layoutCount": 0,
+   "subject": "VIEW: a food item for the game's cookbook, seen from the front and above at about 50 degrees, the vessel's round rim drawn as a wide ellipse, the whole dish centred and nothing cropped. SCENE: PNG with a fully transparent background; only the dish and its vessel, filling about 90% of the image width; no shadow under it, no table, no cloth, no cutlery unless named, no snow, no steam clouds hiding the food. SUBJECT: an Albanian-style chocolate cheesecake made in a microwave: not a tall cake slice but a flat, pale custard-yellow creamy layer filling a plain white square plate almost to its edges, with small bubbles on its surface and scattered small dark chocolate chunks; slightly glossy.",
+   "specificChecks": "配信の写真（card-*.jpg が第一）と並べて同じ料理・同じ器に見える／手・人・字が無い／影が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [
+    "choco-cheesecake（391a284 の絵。配信の料理と離れている。オーナーの指摘 9）"
+   ],
+   "estWebpBytes": 40000,
+   "note": "2026-12-09 に足した（decisions2 1-11）。参照は stream_catalog 表4 と refs/dish/CARDS.md",
+   "drawStep": 13
+  },
+  {
+   "key": "dish-chicken-cream-stew",
+   "manifestKeys": [
+    "chicken-cream-stew"
+   ],
+   "ja": "料理の絵: チキンクリームシチュー（配信で作った回の写真から。器もそのまま）",
+   "group": "dish",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 80,
+    "h": 64,
+    "note": "料理は島の縮尺に乗らない（横 512px にそろえて焼く。bakeAs dish）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    640,
+    512
+   ],
+   "bakePx": "512×約400",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "food",
+   "bakeAs": "dish",
+   "bakeWidth": 512,
+   "file": "/game/dish/chicken-cream-stew.webp",
+   "usedBy": "dishArt / sceneDish（dish-128 は tools/game/scenedish.py で焼き直す）",
+   "layoutCount": 0,
+   "subject": "VIEW: a food item for the game's cookbook, seen from the front and above at about 50 degrees, the vessel's round rim drawn as a wide ellipse, the whole dish centred and nothing cropped. SCENE: PNG with a fully transparent background; only the dish and its vessel, filling about 90% of the image width; no shadow under it, no table, no cloth, no cutlery unless named, no snow, no steam clouds hiding the food. SUBJECT: a creamy chicken stew in a plain white deep round plate: pale yellowish cream sauce with big pieces of chicken breast, small orange carrot cubes and pale yellow potato chunks, a metal spoon resting on the right rim.",
+   "specificChecks": "配信の写真（card-*.jpg が第一）と並べて同じ料理・同じ器に見える／手・人・字が無い／影が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [
+    "chicken-cream-stew（391a284 の絵。配信の料理と離れている。オーナーの指摘 9）"
+   ],
+   "estWebpBytes": 40000,
+   "note": "2026-12-09 に足した（decisions2 1-11）。参照は stream_catalog 表4 と refs/dish/CARDS.md",
+   "drawStep": 13
+  },
+  {
+   "key": "dish-cheese-olive-focaccia",
+   "manifestKeys": [
+    "cheese-olive-focaccia"
+   ],
+   "ja": "料理の絵: チーズオリーブフォカッチャ（配信で作った回の写真から。器もそのまま）",
+   "group": "dish",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 80,
+    "h": 64,
+    "note": "料理は島の縮尺に乗らない（横 512px にそろえて焼く。bakeAs dish）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    640,
+    512
+   ],
+   "bakePx": "512×約400",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "food",
+   "bakeAs": "dish",
+   "bakeWidth": 512,
+   "file": "/game/dish/cheese-olive-focaccia.webp",
+   "usedBy": "dishArt / sceneDish（dish-128 は tools/game/scenedish.py で焼き直す）",
+   "layoutCount": 0,
+   "subject": "VIEW: a food item for the game's cookbook, seen from the front and above at about 50 degrees, the vessel's round rim drawn as a wide ellipse, the whole dish centred and nothing cropped. SCENE: PNG with a fully transparent background; only the dish and its vessel, filling about 90% of the image width; no shadow under it, no table, no cloth, no cutlery unless named, no snow, no steam clouds hiding the food. SUBJECT: a round, flat, thick focaccia baked in a black round frying pan with a black handle: the bread fills the pan, its top an uneven mottled golden-brown crust with darker brown patches and a few small cracks, looking a bit like a big hamburger patty, as the streamer joked; no visible toppings.",
+   "specificChecks": "配信の写真（card-*.jpg が第一）と並べて同じ料理・同じ器に見える／手・人・字が無い／影が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [
+    "cheese-olive-focaccia（391a284 の絵。配信の料理と離れている。オーナーの指摘 9）"
+   ],
+   "estWebpBytes": 40000,
+   "note": "2026-12-09 に足した（decisions2 1-11）。参照は stream_catalog 表4 と refs/dish/CARDS.md",
+   "drawStep": 13
+  },
+  {
+   "key": "dish-olive-margherita",
+   "manifestKeys": [
+    "olive-margherita"
+   ],
+   "ja": "料理の絵: オリーブのマルゲリータ（配信で作った回の写真から。器もそのまま）",
+   "group": "dish",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 80,
+    "h": 64,
+    "note": "料理は島の縮尺に乗らない（横 512px にそろえて焼く。bakeAs dish）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    640,
+    512
+   ],
+   "bakePx": "512×約400",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "food",
+   "bakeAs": "dish",
+   "bakeWidth": 512,
+   "file": "/game/dish/olive-margherita.webp",
+   "usedBy": "dishArt / sceneDish（dish-128 は tools/game/scenedish.py で焼き直す）",
+   "layoutCount": 0,
+   "subject": "VIEW: a food item for the game's cookbook, seen from the front and above at about 50 degrees, the vessel's round rim drawn as a wide ellipse, the whole dish centred and nothing cropped. SCENE: PNG with a fully transparent background; only the dish and its vessel, filling about 90% of the image width; no shadow under it, no table, no cloth, no cutlery unless named, no snow, no steam clouds hiding the food. SUBJECT: a thin homemade pizza cut into eight triangular slices, on a plain white round plate: thin pale crust, bright red tomato sauce, melted white cheese with golden spots, and sliced green olives scattered on top.",
+   "specificChecks": "配信の写真（card-*.jpg が第一）と並べて同じ料理・同じ器に見える／手・人・字が無い／影が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [
+    "olive-margherita（391a284 の絵。配信の料理と離れている。オーナーの指摘 9）"
+   ],
+   "estWebpBytes": 40000,
+   "note": "2026-12-09 に足した（decisions2 1-11）。参照は stream_catalog 表4 と refs/dish/CARDS.md",
+   "drawStep": 13
+  },
+  {
+   "key": "dish-hottarakashi-bread",
+   "manifestKeys": [
+    "hottarakashi-bread"
+   ],
+   "ja": "料理の絵: ほったらかしパン（配信で作った回の写真から。器もそのまま）",
+   "group": "dish",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 80,
+    "h": 64,
+    "note": "料理は島の縮尺に乗らない（横 512px にそろえて焼く。bakeAs dish）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    640,
+    512
+   ],
+   "bakePx": "512×約400",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "food",
+   "bakeAs": "dish",
+   "bakeWidth": 512,
+   "file": "/game/dish/hottarakashi-bread.webp",
+   "usedBy": "dishArt / sceneDish（dish-128 は tools/game/scenedish.py で焼き直す）",
+   "layoutCount": 0,
+   "subject": "VIEW: a food item for the game's cookbook, seen from the front and above at about 50 degrees, the vessel's round rim drawn as a wide ellipse, the whole dish centred and nothing cropped. SCENE: PNG with a fully transparent background; only the dish and its vessel, filling about 90% of the image width; no shadow under it, no table, no cloth, no cutlery unless named, no snow, no steam clouds hiding the food. SUBJECT: a round rustic country loaf (no-knead bread) on a white plate with a faint pink flower pattern: a high, rounded loaf with a golden-brown crust dusted with white flour and a deep cross-shaped crack across the top showing paler crumb.",
+   "specificChecks": "配信の写真（card-*.jpg が第一）と並べて同じ料理・同じ器に見える／手・人・字が無い／影が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [
+    "hottarakashi-bread（391a284 の絵。配信の料理と離れている。オーナーの指摘 9）"
+   ],
+   "estWebpBytes": 40000,
+   "note": "2026-12-09 に足した（decisions2 1-11）。参照は stream_catalog 表4 と refs/dish/CARDS.md",
+   "drawStep": 13
+  },
+  {
+   "key": "dish-ajillo",
+   "manifestKeys": [
+    "ajillo"
+   ],
+   "ja": "料理の絵: アヒージョ（配信で作った回の写真から。器もそのまま）",
+   "group": "dish",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 80,
+    "h": 64,
+    "note": "料理は島の縮尺に乗らない（横 512px にそろえて焼く。bakeAs dish）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    640,
+    512
+   ],
+   "bakePx": "512×約400",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "food",
+   "bakeAs": "dish",
+   "bakeWidth": 512,
+   "file": "/game/dish/ajillo.webp",
+   "usedBy": "dishArt / sceneDish（dish-128 は tools/game/scenedish.py で焼き直す）",
+   "layoutCount": 0,
+   "subject": "VIEW: a food item for the game's cookbook, seen from the front and above at about 50 degrees, the vessel's round rim drawn as a wide ellipse, the whole dish centred and nothing cropped. SCENE: PNG with a fully transparent background; only the dish and its vessel, filling about 90% of the image width; no shadow under it, no table, no cloth, no cutlery unless named, no snow, no steam clouds hiding the food. SUBJECT: a chicken ajillo cooked in a black round frying pan with a long black handle: bone-in chicken drumsticks and pale chicken pieces, long pale potato sticks and button mushroom halves, all glistening in golden olive oil, a metal ladle resting in the pan.",
+   "specificChecks": "配信の写真（card-*.jpg が第一）と並べて同じ料理・同じ器に見える／手・人・字が無い／影が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [
+    "ajillo（391a284 の絵。配信の料理と離れている。オーナーの指摘 9）"
+   ],
+   "estWebpBytes": 40000,
+   "note": "2026-12-09 に足した（decisions2 1-11）。参照は stream_catalog 表4 と refs/dish/CARDS.md",
+   "drawStep": 13
+  },
+  {
+   "key": "dish-raisin-walnut-bread",
+   "manifestKeys": [
+    "raisin-walnut-bread"
+   ],
+   "ja": "料理の絵: レーズンくるみパン（配信で作った回の写真から。器もそのまま）",
+   "group": "dish",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 80,
+    "h": 64,
+    "note": "料理は島の縮尺に乗らない（横 512px にそろえて焼く。bakeAs dish）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    640,
+    512
+   ],
+   "bakePx": "512×約400",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "food",
+   "bakeAs": "dish",
+   "bakeWidth": 512,
+   "file": "/game/dish/raisin-walnut-bread.webp",
+   "usedBy": "dishArt / sceneDish（dish-128 は tools/game/scenedish.py で焼き直す）",
+   "layoutCount": 0,
+   "subject": "VIEW: a food item for the game's cookbook, seen from the front and above at about 50 degrees, the vessel's round rim drawn as a wide ellipse, the whole dish centred and nothing cropped. SCENE: PNG with a fully transparent background; only the dish and its vessel, filling about 90% of the image width; no shadow under it, no table, no cloth, no cutlery unless named, no snow, no steam clouds hiding the food. SUBJECT: a long oval raisin-and-walnut loaf shaped like a wooden clog, lying on a light wooden cutting board: rough brown crust split open along the top, dark, almost black burnt raisins poking out of the crust, pale crumb with walnut pieces visible in the split.",
+   "specificChecks": "配信の写真（card-*.jpg が第一）と並べて同じ料理・同じ器に見える／手・人・字が無い／影が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [
+    "raisin-walnut-bread（391a284 の絵。配信の料理と離れている。オーナーの指摘 9）"
+   ],
+   "estWebpBytes": 40000,
+   "note": "2026-12-09 に足した（decisions2 1-11）。参照は stream_catalog 表4 と refs/dish/CARDS.md",
+   "drawStep": 13
+  },
+  {
+   "key": "dish-tavce-gravce",
+   "manifestKeys": [
+    "tavce-gravce"
+   ],
+   "ja": "料理の絵: 白インゲンのトマトグラタン（配信で作った回の写真から。器もそのまま）",
+   "group": "dish",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 80,
+    "h": 64,
+    "note": "料理は島の縮尺に乗らない（横 512px にそろえて焼く。bakeAs dish）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    640,
+    512
+   ],
+   "bakePx": "512×約400",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "food",
+   "bakeAs": "dish",
+   "bakeWidth": 512,
+   "file": "/game/dish/tavce-gravce.webp",
+   "usedBy": "dishArt / sceneDish（dish-128 は tools/game/scenedish.py で焼き直す）",
+   "layoutCount": 0,
+   "subject": "VIEW: a food item for the game's cookbook, seen from the front and above at about 50 degrees, the vessel's round rim drawn as a wide ellipse, the whole dish centred and nothing cropped. SCENE: PNG with a fully transparent background; only the dish and its vessel, filling about 90% of the image width; no shadow under it, no table, no cloth, no cutlery unless named, no snow, no steam clouds hiding the food. SUBJECT: North Macedonian oven-baked beans (tavche gravche) baked in the pot itself: a shallow round silver metal pot full of thick red-brown tomato bean stew with plump white beans, the top browned and slightly crusted at the edges from the oven.",
+   "specificChecks": "配信の写真（card-*.jpg が第一）と並べて同じ料理・同じ器に見える／手・人・字が無い／影が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [
+    "tavce-gravce（391a284 の絵。配信の料理と離れている。オーナーの指摘 9）"
+   ],
+   "estWebpBytes": 40000,
+   "note": "2026-12-09 に足した（decisions2 1-11）。参照は stream_catalog 表4 と refs/dish/CARDS.md",
+   "drawStep": 13
+  },
+  {
+   "key": "dish-biryani",
+   "manifestKeys": [
+    "biryani"
+   ],
+   "ja": "料理の絵: ビリヤニ（配信で作った回の写真から。器もそのまま）",
+   "group": "dish",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 80,
+    "h": 64,
+    "note": "料理は島の縮尺に乗らない（横 512px にそろえて焼く。bakeAs dish）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    640,
+    512
+   ],
+   "bakePx": "512×約400",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "food",
+   "bakeAs": "dish",
+   "bakeWidth": 512,
+   "file": "/game/dish/biryani.webp",
+   "usedBy": "dishArt / sceneDish（dish-128 は tools/game/scenedish.py で焼き直す）",
+   "layoutCount": 0,
+   "subject": "VIEW: a food item for the game's cookbook, seen from the front and above at about 50 degrees, the vessel's round rim drawn as a wide ellipse, the whole dish centred and nothing cropped. SCENE: PNG with a fully transparent background; only the dish and its vessel, filling about 90% of the image width; no shadow under it, no table, no cloth, no cutlery unless named, no snow, no steam clouds hiding the food. SUBJECT: a chicken biryani in the pot it was cooked in: a round silver metal pot full of fluffy yellow-orange long-grain rice, a big golden bone-in chicken leg on top and a few orange carrot pieces.",
+   "specificChecks": "配信の写真（card-*.jpg が第一）と並べて同じ料理・同じ器に見える／手・人・字が無い／影が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [
+    "biryani（391a284 の絵。配信の料理と離れている。オーナーの指摘 9）"
+   ],
+   "estWebpBytes": 40000,
+   "note": "2026-12-09 に足した（decisions2 1-11）。参照は stream_catalog 表4 と refs/dish/CARDS.md",
+   "drawStep": 13
+  },
+  {
+   "key": "dish-chicken-couscous",
+   "manifestKeys": [
+    "chicken-couscous"
+   ],
+   "ja": "料理の絵: チキンクスクス（配信で作った回の写真から。器もそのまま）",
+   "group": "dish",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 80,
+    "h": 64,
+    "note": "料理は島の縮尺に乗らない（横 512px にそろえて焼く。bakeAs dish）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    640,
+    512
+   ],
+   "bakePx": "512×約400",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "food",
+   "bakeAs": "dish",
+   "bakeWidth": 512,
+   "file": "/game/dish/chicken-couscous.webp",
+   "usedBy": "dishArt / sceneDish（dish-128 は tools/game/scenedish.py で焼き直す）",
+   "layoutCount": 0,
+   "subject": "VIEW: a food item for the game's cookbook, seen from the front and above at about 50 degrees, the vessel's round rim drawn as a wide ellipse, the whole dish centred and nothing cropped. SCENE: PNG with a fully transparent background; only the dish and its vessel, filling about 90% of the image width; no shadow under it, no table, no cloth, no cutlery unless named, no snow, no steam clouds hiding the food. SUBJECT: a chicken couscous in a pale pink deep round bowl: the left half is a red-orange broth with chunks of chicken, red pepper and carrot, the right half a mound of pale yellow large-grain couscous.",
+   "specificChecks": "配信の写真（card-*.jpg が第一）と並べて同じ料理・同じ器に見える／手・人・字が無い／影が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [
+    "chicken-couscous（391a284 の絵。配信の料理と離れている。オーナーの指摘 9）"
+   ],
+   "estWebpBytes": 40000,
+   "note": "2026-12-09 に足した（decisions2 1-11）。参照は stream_catalog 表4 と refs/dish/CARDS.md",
+   "drawStep": 13
+  },
+  {
+   "key": "dish-chicken-sukiyaki",
+   "manifestKeys": [
+    "chicken-sukiyaki"
+   ],
+   "ja": "料理の絵: 鶏肉のすき焼き（配信で作った回の写真から。器もそのまま）",
+   "group": "dish",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 80,
+    "h": 64,
+    "note": "料理は島の縮尺に乗らない（横 512px にそろえて焼く。bakeAs dish）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    640,
+    512
+   ],
+   "bakePx": "512×約400",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "food",
+   "bakeAs": "dish",
+   "bakeWidth": 512,
+   "file": "/game/dish/chicken-sukiyaki.webp",
+   "usedBy": "dishArt / sceneDish（dish-128 は tools/game/scenedish.py で焼き直す）",
+   "layoutCount": 0,
+   "subject": "VIEW: a food item for the game's cookbook, seen from the front and above at about 50 degrees, the vessel's round rim drawn as a wide ellipse, the whole dish centred and nothing cropped. SCENE: PNG with a fully transparent background; only the dish and its vessel, filling about 90% of the image width; no shadow under it, no table, no cloth, no cutlery unless named, no snow, no steam clouds hiding the food. SUBJECT: a chicken sukiyaki simmered in a big round black cooking pot (no beef, no egg, no tofu, no mushrooms): pieces of chicken, diagonally sliced thick green onions, soft napa cabbage leaves, a few orange carrot slices and a nest of translucent glass noodles, all in a shallow glossy soy-brown broth.",
+   "specificChecks": "配信の写真（card-*.jpg が第一）と並べて同じ料理・同じ器に見える／手・人・字が無い／影が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [
+    "chicken-sukiyaki（391a284 の絵。配信の料理と離れている。オーナーの指摘 9）"
+   ],
+   "estWebpBytes": 40000,
+   "note": "2026-12-09 に足した（decisions2 1-11）。参照は stream_catalog 表4 と refs/dish/CARDS.md",
+   "drawStep": 13
+  },
+  {
+   "key": "dish-chicken-curry",
+   "manifestKeys": [
+    "chicken-curry"
+   ],
+   "ja": "料理の絵: チキンカレー（配信で作った回の写真から。器もそのまま）",
+   "group": "dish",
+   "priority": "must",
+   "status": "redraw",
+   "world": {
+    "w": 80,
+    "h": 64,
+    "note": "料理は島の縮尺に乗らない（横 512px にそろえて焼く。bakeAs dish）"
+   },
+   "family": "K_PROP",
+   "k": 0.125,
+   "kEffective": 0.125,
+   "pxPerUnit": 8.0,
+   "objectPx": [
+    640,
+    512
+   ],
+   "bakePx": "512×約400",
+   "chatgptCanvas": "1536x1024",
+   "fitsCanvas": true,
+   "anchorRule": "F1",
+   "view": "food",
+   "bakeAs": "dish",
+   "bakeWidth": 512,
+   "file": "/game/dish/chicken-curry.webp",
+   "usedBy": "dishArt / sceneDish（dish-128 は tools/game/scenedish.py で焼き直す）",
+   "layoutCount": 0,
+   "subject": "VIEW: a food item for the game's cookbook, seen from the front and above at about 50 degrees, the vessel's round rim drawn as a wide ellipse, the whole dish centred and nothing cropped. SCENE: PNG with a fully transparent background; only the dish and its vessel, filling about 90% of the image width; no shadow under it, no table, no cloth, no cutlery unless named, no snow, no steam clouds hiding the food. SUBJECT: a home-made chicken curry in a round black cooking pot with a wooden spatula resting in it: thick orange-brown curry with chunks of chicken, potato and carrot; next to it, slightly behind on the left, a small stainless-steel pot of plain white rice that was cooked in the pot.",
+   "specificChecks": "配信の写真（card-*.jpg が第一）と並べて同じ料理・同じ器に見える／手・人・字が無い／影が無い",
+   "checks": [
+    "A1",
+    "A4",
+    "A5",
+    "A7",
+    "A12"
+   ],
+   "replaces": [
+    "chicken-curry（391a284 の絵。配信の料理と離れている。オーナーの指摘 9）"
+   ],
+   "estWebpBytes": 40000,
+   "note": "2026-12-09 に足した（decisions2 1-11）。参照は stream_catalog 表4 と refs/dish/CARDS.md",
+   "drawStep": 13
   }
  ],
  "keep": [
@@ -5522,5 +6336,6 @@
   "notFittingCanvas": [
    "column-theatre-built"
   ]
- }
+ },
+ "photoReference": "PHOTO REFERENCE: The last {n_photo} attached image(s) are real photos taken during the live stream. Draw the place or dish in those photos so that viewers of the stream recognise it at a glance: keep its shapes, colours, materials, the vessel or pan it is served in, and the number and arrangement of its parts. The REFERENCE line above applies only to the first {n_style} attached image(s) (finished assets of this island): paint in their style and light (and their camera unless a VIEW line says otherwise), never in the photos' photographic look, night lighting or camera angle. Take nothing else from the photos: no people, no hands, no faces, no text, no signs, no logos, no watermarks, no background buildings."
 }

@@ -160,6 +160,25 @@
     "": []
    },
    "why": "表 8 段11: それぞれの仲間の REF"
+  },
+  "12": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    }
+   ],
+   "why": "配信の写真から描く名所: 島の絵2枚＋品ごとの写真（items の refs）"
+  },
+  "13": {
+   "refs": [
+    {
+     "key": "cooked-dishes-mehana"
+    }
+   ],
+   "why": "料理: 作った料理の家＋品ごとの写真（items の refs）"
   }
  },
  "items": {
@@ -252,6 +271,231 @@
    "v": 1,
    "fix": "SHAPE: the building is narrow and tall, its width at most 0.75 of its height, and the open-book-and-ladle hanging sign sticks far out to the left on a long iron bracket, well beyond the left wall, so the outline is clearly lopsided and different from the square, symmetric reference inn. COLOURS, so that this shop reads differently from the other houses even when shrunk to a few pixels: the dark red (#B5473A) upper floor fills most of the front and reads as a clear red, not brown and not orange; the ground floor is mostly a big shop window in dark red frames with a little cream stone; the terracotta roof is small; no white plaster, no ochre stone. Keep the same style, lighting, camera, door scale and snow amount as the attached references, but use these colours instead of the references' colours.",
    "why": "A3: 色の割り当て表（art_work/color_table.md・運営の決定 2026-12-08 の1）で、主な色（建物の半分ほど）を先に決めて入れる（暗い赤を前の面の大半に）。運営の決定の4: 幅は背の 0.75 以下・看板は左へ大きく張り出す（古い絵でも歩いた国と IoU 0.79 で線ぎりぎり）"
+  },
+  "dish-assassins-pasta": {
+   "refs": [
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "dish/assassins-pasta/card-1.jpg"
+    },
+    {
+     "file": "dish/assassins-pasta/3-plate-GRd0d7d7Ngg-1_12_00.jpg"
+    }
+   ],
+   "why": "decisions2 1-11: 配信で作った回の写真（オーナーのカードの写真が第一）を参照に、器もそのまま描く。画風の REF は作った料理の家"
+  },
+  "dish-choco-cheesecake": {
+   "refs": [
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "dish/choco-cheesecake/card-1.jpg"
+    }
+   ],
+   "why": "decisions2 1-11: 配信で作った回の写真（オーナーのカードの写真が第一）を参照に、器もそのまま描く。画風の REF は作った料理の家"
+  },
+  "dish-chicken-cream-stew": {
+   "refs": [
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "dish/chicken-cream-stew/card-1.jpg"
+    }
+   ],
+   "why": "decisions2 1-11: 配信で作った回の写真（オーナーのカードの写真が第一）を参照に、器もそのまま描く。画風の REF は作った料理の家"
+  },
+  "dish-cheese-olive-focaccia": {
+   "refs": [
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "dish/cheese-olive-focaccia/card-1.jpg"
+    }
+   ],
+   "why": "decisions2 1-11: 配信で作った回の写真（オーナーのカードの写真が第一）を参照に、器もそのまま描く。画風の REF は作った料理の家"
+  },
+  "dish-olive-margherita": {
+   "refs": [
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "dish/olive-margherita/card-1.jpg"
+    },
+    {
+     "file": "dish/olive-margherita/card-2.jpg"
+    }
+   ],
+   "why": "decisions2 1-11: 配信で作った回の写真（オーナーのカードの写真が第一）を参照に、器もそのまま描く。画風の REF は作った料理の家"
+  },
+  "dish-hottarakashi-bread": {
+   "refs": [
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "dish/hottarakashi-bread/card-1.jpg"
+    }
+   ],
+   "why": "decisions2 1-11: 配信で作った回の写真（オーナーのカードの写真が第一）を参照に、器もそのまま描く。画風の REF は作った料理の家"
+  },
+  "dish-ajillo": {
+   "refs": [
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "dish/ajillo/card-1.jpg"
+    }
+   ],
+   "why": "decisions2 1-11: 配信で作った回の写真（オーナーのカードの写真が第一）を参照に、器もそのまま描く。画風の REF は作った料理の家"
+  },
+  "dish-raisin-walnut-bread": {
+   "refs": [
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "dish/raisin-walnut-bread/card-1.jpg"
+    },
+    {
+     "file": "dish/raisin-walnut-bread/card-2.jpg"
+    }
+   ],
+   "why": "decisions2 1-11: 配信で作った回の写真（オーナーのカードの写真が第一）を参照に、器もそのまま描く。画風の REF は作った料理の家"
+  },
+  "dish-tavce-gravce": {
+   "refs": [
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "dish/tavce-gravce/card-1.jpg"
+    }
+   ],
+   "why": "decisions2 1-11: 配信で作った回の写真（オーナーのカードの写真が第一）を参照に、器もそのまま描く。画風の REF は作った料理の家"
+  },
+  "dish-biryani": {
+   "refs": [
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "dish/biryani/card-1.jpg"
+    },
+    {
+     "file": "dish/biryani/card-3.jpg"
+    }
+   ],
+   "why": "decisions2 1-11: 配信で作った回の写真（オーナーのカードの写真が第一）を参照に、器もそのまま描く。画風の REF は作った料理の家"
+  },
+  "dish-chicken-couscous": {
+   "refs": [
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "dish/chicken-couscous/card-1.jpg"
+    }
+   ],
+   "why": "decisions2 1-11: 配信で作った回の写真（オーナーのカードの写真が第一）を参照に、器もそのまま描く。画風の REF は作った料理の家"
+  },
+  "dish-chicken-sukiyaki": {
+   "refs": [
+    {
+     "key": "cooked-dishes-mehana"
+    }
+   ],
+   "why": "decisions2 1-11: 配信で作った回の写真（オーナーのカードの写真が第一）を参照に、器もそのまま描く。画風の REF は作った料理の家。すき焼きは写真が無いので議事録（2026-12-02 sM7InNg3vA0）の材料と鍋から"
+  },
+  "dish-chicken-curry": {
+   "refs": [
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "dish/chicken-curry/1-pot-PVvrm5ddR3M-1_13_00.jpg"
+    },
+    {
+     "file": "dish/chicken-curry/2-rice-pot-PVvrm5ddR3M-1_16_00.jpg"
+    }
+   ],
+   "why": "decisions2 1-11: 配信で作った回の写真（オーナーのカードの写真が第一）を参照に、器もそのまま描く。画風の REF は作った料理の家"
+  },
+  "statue-bridge-built": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "plot/statue-bridge/card-1-idJB58.jpg"
+    }
+   ],
+   "why": "オーナーの名指し（decisions2 0-14）: 銅像の並ぶ橋。配信の写真を参照に"
+  },
+  "xmas-market-theatre-built": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "plot/xmas-market-theatre/3-aGOz5otlEs8-0_20_30.jpg"
+    },
+    {
+     "file": "plot/xmas-market-theatre/2-aGOz5otlEs8-0_20_40.jpg"
+    }
+   ],
+   "why": "オーナーの名指し: ソフィアのクリスマスマーケット（劇場前）"
+  },
+  "xmas-market-big-built": {
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "plot/xmas-market-big/card-2-MzmOns.jpg"
+    },
+    {
+     "file": "plot/xmas-market-big/1-tr_YBmyLGUc-2_14_20.jpg"
+    },
+    {
+     "file": "plot/xmas-market-big/3-tr_YBmyLGUc-3_20_00.jpg"
+    }
+   ],
+   "why": "オーナーの名指し: ソフィアのクリスマスマーケット（大きい市）"
+  },
+  "ferris-wheel-built": {
+   "v": 2,
+   "refs": [
+    {
+     "key": "walked-countries-han"
+    },
+    {
+     "key": "cooked-dishes-mehana"
+    },
+    {
+     "file": "plot/ferris-wheel/card-3-ndT1N8.jpg"
+    },
+    {
+     "file": "plot/ferris-wheel/2-AaHIlPiYMdI-1_10_10.jpg"
+    }
+   ],
+   "why": "オーナーの指摘 0-14: 観覧車を実物に寄せる（白い骨組み・白いゴンドラ・虹色の電球・足元の白い柵と小屋）"
   }
- }
+ },
+ "refs_note": "参照 {\"file\": …} は、配信の写真の置き場（game_art.py の --refs）からの相対の道。写真そのものは置かない（オーナーの写真・配信の静止画）"
 }
