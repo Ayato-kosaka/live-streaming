@@ -565,11 +565,11 @@
  },
  "light-bookstore:built": {
   "src": "/game/plot/light-bookstore-built.webp",
-  "w": 993,
-  "h": 1024,
+  "w": 806,
+  "h": 860,
   "anchor": [
-   0.454,
-   0.958
+   0.483,
+   0.979
   ],
   "state": "built"
  },
@@ -727,6 +727,15 @@
   "anchor": [
    0.483,
    0.954
+  ]
+ },
+ "oldtown-terrace:built": {
+  "src": "/game/plot/oldtown-terrace-built.webp",
+  "w": 1006,
+  "h": 684,
+  "anchor": [
+   0.526,
+   0.975
   ]
  },
  "olive": {
@@ -907,6 +916,24 @@
   "anchor": [
    0.496,
    0.97
+  ]
+ },
+ "sarmale-diner:built": {
+  "src": "/game/plot/sarmale-diner-built.webp",
+  "w": 814,
+  "h": 630,
+  "anchor": [
+   0.479,
+   0.975
+  ]
+ },
+ "space-capsule:built": {
+  "src": "/game/plot/space-capsule-built.webp",
+  "w": 763,
+  "h": 684,
+  "anchor": [
+   0.484,
+   0.972
   ]
  },
  "spice": {
