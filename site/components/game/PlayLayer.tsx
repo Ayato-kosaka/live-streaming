@@ -1045,6 +1045,7 @@ export default function PlayLayer(props: PlayProps) {
         step,
         seen,
         look: look ?? { kind: "ayato" },
+        folk: roster.map((f) => f.icon),
       }
     : null;
 

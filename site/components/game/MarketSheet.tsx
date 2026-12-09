@@ -14,6 +14,7 @@
 
 import { useEffect, useState } from "react";
 import { GAME_RECIPES, MARKET, MATERIALS, dishKey, marketFee, materialKey, priceSteps, type ItemKey, type Listing } from "@/content/game";
+import { charImg } from "@/lib/charImg";
 import { Panel } from "./Help";
 import { Coin, Go, Pic, type Play } from "./ui";
 import { HELP, NAMES, listingWord, itemOf, countWord } from "./words";
@@ -109,6 +110,10 @@ function OrderBoard({ p }: { p: Play }) {
     if (same) same.count += 1;
     else stacks.push({ o, i, count: 1 });
   });
+  /* 札ごとの顔。板の日付で並びをずらし、同じ日のうちは同じ顔（開き直しても替わらない） */
+  const folk = p.folk ?? [];
+  const shift = [...(board?.day ?? "")].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const faces = stacks.map((_, n) => (folk.length ? folk[(shift + n) % folk.length] : null));
   return (
     <>
       <p className="g-note">
@@ -120,7 +125,7 @@ function OrderBoard({ p }: { p: Play }) {
       </p>
       {!list.length && <p className="g-note">注文は、あしたの朝に届きます</p>}
       <ul className="g-list">
-        {stacks.map(({ o, i, count }) => {
+        {stacks.map(({ o, i, count }, n) => {
           const k = dishKey(o.slug);
           const it = itemOf(k);
           const have = p.me.bag[k] ?? 0;
@@ -130,6 +135,8 @@ function OrderBoard({ p }: { p: Play }) {
             <li key={`${i}-${o.slug}`}>
               <div className={["g-row", "g-order", o.done ? "is-done" : "", off ? "is-off" : ""].filter(Boolean).join(" ")}>
                 {o.done && <span className="g-order-pick">きょうはこれ</span>}
+                {/* 注文した住人の顔（きょう島を歩いている人から、札ごとに別の人。名前は出さない。レビュー r3 stream・design） */}
+                {faces[n] && <Face icon={faces[n]} />}
                 <span className="g-order-pic">
                   <Pic src={it.img} size={40} />
                   {count > 1 && (
@@ -162,6 +169,13 @@ function OrderBoard({ p }: { p: Play }) {
       </ul>
     </>
   );
+}
+
+/** 注文した住人の顔。読めなければ畳む（壊れた画像の印を出さない） */
+function Face({ icon }: { icon: string }) {
+  const [bad, setBad] = useState(false);
+  if (bad) return null;
+  return <img className="g-order-face" src={charImg(icon, 128)} alt="" width={44} height={44} draggable={false} onError={() => setBad(true)} />;
 }
 
 /** 材料なら、何をまかなうかの1行（「あまいものは、はちみつ・砂糖・チョコ・レーズン・くるみのこと」） */
