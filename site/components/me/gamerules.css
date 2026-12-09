@@ -52,7 +52,9 @@
   padding: 1px 8px;
   flex: none;
 }
-.gr-h3 { margin: var(--sp-3) 0 var(--sp-1); font-size: 14px; font-weight: 900; font-family: ui-monospace, monospace; }
+.gr-h3 { margin: var(--sp-3) 0 var(--sp-1); font-size: 14px; font-weight: 900; }
+/* 日本語の名前の横に、書き出しの名前を小さく（出所をたどれるように） */
+.gr-code { margin-left: 8px; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 400; color: var(--ink-3); }
 .gr-claim { margin: 0 0 var(--sp-3); font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
 .gr-from {
   margin: var(--sp-2) 0 0;
@@ -184,4 +186,33 @@
   .gr-sec { padding: var(--sp-5); }
   .gr-scroll { margin: 0 calc(-1 * var(--sp-5)); padding: 0 var(--sp-5); }
   .gr-t { font-size: 13.5px; }
+  /* 表3（料理とレシピ）は欄が多く、1280 でも右の欄（市場で買って作る儲けなど）が枠の外に出ていた。
+     広い画面では枠の幅に収め、見出しと数の欄は折ってよいことにする（名前と材料の並びは折らない） */
+  #t3 .gr-t { width: 100%; min-width: 0; font-size: 12.5px; }
+  #t3 .gr-t th,
+  #t3 .gr-t td { padding: 5px 6px; white-space: normal; }
+  #t3 .gr-t thead th { white-space: normal; }
+  /* 欄の幅の下限を作っていたもの（名前の1行・折らない材料・210px の条件）をほどく。名前は絵の下に2行まで、
+     材料と条件は中身で折る（1280 の枠 約890px に10欄を収める。収まらない幅では、枠の中で横に送る） */
+  #t3 .gr-name { white-space: normal; display: grid; justify-items: start; gap: 2px; min-width: 7em; max-width: 9em; }
+  #t3 .gr-name img { height: 30px; }
+  #t3 .gr-t td.gr-wrap { width: auto; min-width: 9em; }
+  #t3 .gr-use { white-space: normal; }
+  #t3 .gr-t td small { display: block; margin-left: 0; }
+}
+
+/* 表3（料理とレシピ）は10欄あり、1280 で右の欄（市場で買って作る儲け・レシピの値段・条件）が枠の外に出た。
+   見出しを2行に折り、折り返す2欄を細くし、儲けの材料の額を下の行へ。1280 で横に送らずに収める */
+.gr-t3 thead th { white-space: normal; min-width: 3.5em; max-width: 6.5em; line-height: 1.35; }
+.gr-t3 th,
+.gr-t3 td { padding: 6px 7px; }
+.gr-t3 td.gr-wrap { width: 132px; }
+.gr-t3 td small { display: block; }
+
+/* 表1（材料）も 1280 で枠から 37px はみ出していた（レビュー r6 requests）。広い画面では見出しを折って、枠の幅に収める */
+@media (min-width: 900px) {
+  #t1 .gr-t { width: 100%; min-width: 0; }
+  #t1 .gr-t thead th { white-space: normal; max-width: 7em; line-height: 1.35; }
+  #t1 .gr-t th,
+  #t1 .gr-t td { padding: 6px 7px; }
 }

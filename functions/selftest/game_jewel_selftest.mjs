@@ -32,6 +32,8 @@
  *     付いた日から `SKIP.jewelDays` で消え、時短に使える
  * 16. 配信していないときの投げ銭と、照合で見つけた投げ銭には付けない（メッセージが
  *     配信に出ないので、付けるとジュエルだけを売ることになる。G-52）
+ * 17. 案内の最後の段（`tutorial.end`。運営の決定 6-5）は、はじめのジュエルの残りで払える用事を
+ *     1つ終わらせ、なお残る分を0にそろえる。ほかのジュエルは減らさない。2度目は何も変えない
  *
  * 1〜14 は、はじめのジュエルを使い切った人で確かめる（`start`。数を混ぜない）。
  *
@@ -598,9 +600,42 @@ const checks = [
         `配信中の1件で付かない ${on.outcome} ${JSON.stringify(await jw(E))}`;
     },
   },
+  {
+    name: "17 案内の最後の段は、はじめのジュエルで用事を1つ終わらせて残りを0にそろえる（ほかのジュエルは減らさない）",
+    run: async (E) => {
+      const S = R.SKIP.starterJewels;
+      if (!(S >= 2)) return `はじめのジュエルが ${S}（残りを確かめられない）`;
+      await E.me("Bearer a");
+      const g = await E.grant(UID.a, 3);
+      if (!g.body?.ok) return `付けられない ${why(g)}`;
+      /* 小のおつかい（はじめのジュエル1つで払える）を出したまま、案内の最後の段へ */
+      const s = await E.act("Bearer a", {type: "errand.start", tier: "s"});
+      if (!s.body.ok) return `おつかいを出せない ${why(s)}`;
+      const k = await E.act("Bearer a", {type: "tutorial.end"});
+      if (!k.body.ok) return `通らない ${why(k)}`;
+      const j = await jw(E);
+      if (j.starter !== 0 || j.n !== 3) return `残りが0にそろっていない・ほかを減らした ${JSON.stringify(j)}`;
+      const c = await E.act("Bearer a", {type: "errand.collect"});
+      if (!c.body.ok) return `用事が終わっていない ${why(c)}`;
+      /* 2度目（別の端末から）は何も変えない */
+      const k2 = await E.act("Bearer a", {type: "tutorial.end"});
+      const j2 = await jw(E);
+      return (k2.body.ok && j2.n === 3 && j2.starter === 0) ||
+        `2度目で動いた ${why(k2)} ${JSON.stringify(j2)}`;
+    },
+  },
 ];
 
 const breaks = {
+  tutorialend: {
+    why: "案内の最後の段で、はじめのジュエルの残りを0にそろえない",
+    patches: {"game/reducer": [[
+      /* 統合の第8周（fb189f2）で行の長さをそろえたとき、そろえる更新を `updates` に分けた。外すのは送る1行 */
+      "effects.push({ kind: \"jewels\", updates });",
+      "void 0;",
+    ]]},
+    red: [checks[16].name],
+  },
   onair: {
     why: "配信しているか・鳴らす道かを見ずに付ける",
     patches: {"tip": [[

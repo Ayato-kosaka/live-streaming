@@ -42,19 +42,20 @@ import { PLACES } from "@/components/island/layout";
 import { rosterOf } from "@/components/island/roster";
 import { RESIDENTS } from "@/content/residents";
 import { greetOf, linesOf } from "@/content/chatter";
-import { GAME_ISLAND, PLOTS, SKIP, STOVES, WEAR_DEFAULT, isPlaced, plotOrder, questProgress, type ActResult, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
+import { GAME_ISLAND, PLOTS, SKIP, STOVES, WEAR_DEFAULT, findCrop, isPlaced, plotOrder, questProgress, type ActResult, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
 import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";
 import { mockFlagOf } from "./local";
-import { holdBack } from "./backStack";
+import { holdBack, markDoor } from "./backStack";
 import { UI_ART } from "./art";
 import { figureOf, lookKey, type Look } from "./look";
 import { makeGeo } from "./layout";
+import { FARM_ACTION_LABEL, farmAction, openFields } from "./farm";
 import { FOLK_MAX, createScene, type Mode, type Scene, type SceneView, type WalkerIn } from "./scene";
 import { mockWalk, restWalk, startWalk, type WalkLink } from "./walkers";
 import type { FarOut } from "./farLayout";
-import { STARTER_DISH, WARDROBE_AT, markSeen, readSeen, stepOf, type GiveTo, type SeenKey } from "./tutorial";
+import { GUIDE_END, STARTER_DISH, WARDROBE_AT, markSeen, readSeen, stepOf, type GiveTo, type SeenKey } from "./tutorial";
 import { STORE_AT, STORE_LABEL, keeperOf } from "./keepers";
-import { WHY, listingWord } from "./words";
+import { NAMES, WHY, listingWord, materialName } from "./words";
 import { Sheet, type Play, type SheetId } from "./ui";
 import Menu, { useMenuFresh, type TileId } from "./Menu";
 import Talk, { type TalkNow } from "./Talk";
@@ -66,6 +67,7 @@ import ErrandSheet from "./ErrandSheet";
 import ShopSheet from "./ShopSheet";
 import PetShopSheet from "./PetShopSheet";
 import MarketSheet from "./MarketSheet";
+import StoreSheet from "./StoreSheet";
 import { BagSheet, BookSheet } from "./BagSheet";
 import WearSheet from "./WearSheet";
 import IslandSheet, { LandmarkSheet } from "./IslandSheet";
@@ -476,16 +478,39 @@ export default function PlayLayer(props: PlayProps) {
     [me, look?.kind, canWear, hasWardrobe, seenFlags, now, tick, giveTo],
   );
   const stepId = step?.id;
+  const stepRef = useRef(stepId);
+  stepRef.current = stepId;
 
-  const seen = useCallback((k: SeenKey) => {
-    markSeen(k);
-    setSeenFlags(readSeen());
-  }, []);
+  /*
+   * **案内の最後の段**（運営の決定 6-5）。建設クエストを開いたあと（市場の注文の段から先）に、はじめのジュエルが
+   * 残っていれば、口が `tutorialSkip` の用事を終わらせて残りを0にそろえる。案内が終わった画面と、口の数を合わせる
+   * （メニューに「何に使うか分からない石」を残さない）。1回だけ送る
+   */
+  const tutorialEnded = useRef(false);
+  useEffect(() => {
+    if (!me || !api || tutorialEnded.current) return;
+    if (!seenFlags.quest || !(me.jewels.starter > 0)) return;
+    tutorialEnded.current = true;
+    void act({ type: "tutorial.end" });
+  }, [me, api, seenFlags.quest, act]);
+
+  const seen = useCallback(
+    (k: SeenKey) => {
+      const first = !readSeen()[k];
+      markSeen(k);
+      setSeenFlags(readSeen());
+      /* 案内の最後（市場の注文）まで来た人には、黙って終わらせず締めの1行を1回だけ（レビュー r5 words） */
+      if (first && k === "market" && stepRef.current === "goal") say(GUIDE_END);
+    },
+    [say],
+  );
 
   /* ------------------------------------------------------------ 描き手 */
 
   const runAction = useRef<() => void>(() => {});
   const arrive = useRef<(spot: string) => void>(() => {});
+  /** 畑で押した区画（決めるボタンはその区画に効く。柵・門・かかし・決めるボタンだけで来たときは null。決定の記録 0066 段4） */
+  const farmBed = useRef<string | null>(null);
   /* 話せる近さの住人（描き手の `onFolk`）。全景では話せないので受けない（interaction.md 4.2） */
   const folkSeen = useRef<(near: { icon: string } | null) => void>(() => {});
   folkSeen.current = (near) => setFolkNear(near && up.current.mode === "near" ? near : null);
@@ -530,6 +555,9 @@ export default function PlayLayer(props: PlayProps) {
         onFarPick: (spot) => up.current.onFarPick(spot),
         onFolk: (near) => folkSeen.current(near),
         onMove: (x, y) => up.current.onMove(x, y),
+        onFarmBed: (field) => {
+          farmBed.current = field;
+        },
       },
     })
       .then((s) => {
@@ -628,11 +656,25 @@ export default function PlayLayer(props: PlayProps) {
       ),
       errand: me?.errand ? { endsAt: me.errand.endsAt, tier: me.errand.tier } : null,
       built: Object.fromEntries(PLOTS.map((p) => [p.id, builtOf(p.id)])),
-      /* 島のいまが読めるまでは隠さない（読めない間に名所が全部消えて見えないように） */
-      placed: island ? Object.fromEntries(PLOTS.map((p) => [p.id, isPlaced(island, p.id)])) : undefined,
+      /* 島のいまが読めるまでは、置かれた時を持たない画面と同じ数だけ出す（全部は出さない: 一斉に置かない G-35。
+         読めない間に名所が全部消えても見えない。表紙の最初の1枚も同じ見方で焼く） */
+      placed: Object.fromEntries(PLOTS.map((p) => [p.id, isPlaced(island ?? { open: {} }, p.id)])),
       wear: canWear ? (me?.wear ?? WEAR_DEFAULT) : null,
       skew: skew.current,
       guide: step && !step.at.startsWith("menu:") ? step.at : null,
+      /*
+       * 島の畑（決定の記録 0066 段3・5・7）。開いた区画は島で共有、育ちは自分の区画だけ（ほかの人の作物は描かない・読まない）。
+       * ログインしていない人は、島の収穫の回数で開いた区画を耕した土だけで見せる（G-36）
+       */
+      farm: {
+        open: openFields(me ? (me.farm ?? {}) : null, island?.harvests ?? {}),
+        jobs: Object.fromEntries(
+          Object.entries(me?.farm ?? {}).map(([id, job]) => [
+            id,
+            job ? { art: findCrop(job.crop)?.art ?? job.crop, fert: job.fert, startedAt: job.startedAt, endsAt: job.endsAt } : null,
+          ]),
+        ),
+      },
     }),
     [me, island, step, canWear, builtOf],
   );
@@ -671,7 +713,7 @@ export default function PlayLayer(props: PlayProps) {
   const uid = auth.user?.uid ?? null;
   const walkLink = useMemo<WalkLink | null>(() => {
     if (poster || !me) return null;
-    if (mockFlag !== null) return mockWalk(`mock:${charId ?? "ayato"}`);
+    if (mockFlag !== null) return mockWalk(`mock:${charId ?? "ayato"}`, { bots: 3, at: () => scene.current?.pose() ?? null });
     return uid ? restWalk(GAME_ISLAND, uid, auth.token) : null;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 鍵は人が替わったときだけ作り直す
   }, [poster, !!me, mockFlag, uid, charId]);
@@ -782,7 +824,7 @@ export default function PlayLayer(props: PlayProps) {
     (icon: string) => {
       /* 全景では話さない。板が開いているあいだ・もう話しているあいだも開かない */
       if (up.current.mode !== "near" || sheetRef.current || talkRef.current) return;
-      const lines = talkLines(icon, new Date(), Math.random, isleRef.current);
+      const lines = talkLines(icon, new Date(), Math.random, isleRef.current, !!stepRef.current);
       if (!lines.length) return;
       up.current.setMenuOpen(false);
       const t: TalkNow = { icon, name: nameOf(icon), lines, i: 0 };
@@ -831,6 +873,37 @@ export default function PlayLayer(props: PlayProps) {
     closeTalk(false);
   }, [mode, closeTalk]);
 
+  /**
+   * 畑の「収穫する」（決定の記録 0066 段4）。板を開かずに、実った区画を全部その場で収穫する。区画ごとに `farm.harvest` を
+   * 1つずつ送り（1つの操作は1つの取引。G-92）、口の答えが返ってから作物を跳ねさせる（G-90）。豊作の区画だけ跳ねが大きく、
+   * 豊作が1つでもあれば「豊作！」と1言（確率は出さない。G-38）
+   */
+  const harvesting = useRef(false);
+  const harvestAll = useCallback(
+    async (fields: string[]) => {
+      if (harvesting.current) return;
+      harvesting.current = true;
+      const got: string[] = [];
+      let bumper = false;
+      try {
+        for (const field of fields) {
+          const had = meNow.current?.farm?.[field]?.crop;
+          const r = await act({ type: "farm.harvest", field });
+          if (!r.ok) break;
+          const crop = r.got?.crop ?? had;
+          if (!crop) continue;
+          if (!got.includes(materialName(crop))) got.push(materialName(crop));
+          if (r.got?.bumper) bumper = true;
+          scene.current?.harvestFx(field, findCrop(crop)?.art ?? crop, !!r.got?.bumper);
+        }
+      } finally {
+        harvesting.current = false;
+      }
+      if (got.length) say(`${bumper ? "豊作！ " : ""}${got.join("・")}がとれたよ`);
+    },
+    [act, say],
+  );
+
   /** 遊び場1つで何をするか（決めるボタンと、押して着いたときで同じ） */
   const doSpot = useCallback(
     (id: string) => {
@@ -840,15 +913,18 @@ export default function PlayLayer(props: PlayProps) {
       switch (s.kind) {
         case "town": {
           const place = PLACES.find((p) => p.id === s.town);
-          if (place) leave(place.href);
+          if (!place) return;
+          /* 戻るで、この扉の前の歩く画面へ帰れるように（`backStack.ts` の `markDoor`） */
+          markDoor(id);
+          leave(place.href);
           return;
         }
         case "market":
           /* 案内の最後（市場の注文）から来たときは、「注文」のタブで開く（レビュー r2 bugs・words） */
           return needMe("market", stepId === "goal" ? "back" : undefined);
         case "store":
-          /* 売店は、市場の板の「買い取り台」を開く */
-          return needMe("market", "back");
+          /* 売店は、素材の棚だけの別の板（運営の決定 6-2。市場の板とは別。主はネクストレベルニキ） */
+          return needMe("market", "store");
         case "recipe":
           return needMe("recipe");
         case "kitchen":
@@ -857,21 +933,41 @@ export default function PlayLayer(props: PlayProps) {
           return needMe("errand");
         case "petshop":
           return needMe("petshop");
+        case "farm": {
+          /* 島の畑（決定の記録 0066 段4）。ログインしていなければ「ログインすると遊べます」（G-86） */
+          const pressed = farmBed.current;
+          farmBed.current = null;
+          if (!me) return needMe("farm");
+          const a = farmAction(me.farm ?? {}, pressed, now());
+          if (a.kind === "harvest") return void harvestAll(a.fields);
+          return needMe("farm", a.kind === "plant" ? a.field : undefined);
+        }
         case "plot":
           if (s.plot && builtOf(s.plot)) openSheet("landmark", s.plot);
           else openSheet("island", s.plot);
           return;
       }
     },
-    [geo, leave, needMe, openSheet, builtOf, openWardrobe, stepId],
+    [geo, leave, needMe, openSheet, builtOf, openWardrobe, stepId, me, now, harvestAll],
   );
   /* 着いた先が住人（`folk:<icon>`）なら話す。描き手は住人の 40 単位手前で止まって、これを返す */
   arrive.current = (id) => (id.startsWith("folk:") ? openTalk(id.slice(5)) : doSpot(id));
 
+  /* 畑の前に立っているあいだ、次に実る時刻に決めるボタンの字を「収穫する」へ替える（時刻で進む。口は書かない。G-91） */
+  const [farmWake, setFarmWake] = useState(0);
+  useEffect(() => {
+    if (focus !== "farm" || !me?.farm) return;
+    const t = now();
+    const next = Math.min(...Object.values(me.farm).map((j) => (j && j.endsAt > t ? j.endsAt : Infinity)));
+    if (!Number.isFinite(next)) return;
+    const id = window.setTimeout(() => setFarmWake((n) => n + 1), Math.min(next - t + 50, 2 ** 31 - 1));
+    return () => window.clearTimeout(id);
+  }, [focus, me, now, farmWake]);
+
   const action: Action | null = useMemo(() => {
     /* 住人が選ばれていれば「話す」（描き手が遊び場の近さと比べて、住人を選んだときだけ `onFolk` が来る） */
     if (folkNear && mode === "near") return { label: "話す", run: () => openTalk(folkNear.icon), tone: "main" };
-    if (focus === WARDROBE_AT) return { label: "きせかえ小屋に入る", run: openWardrobe, tone: "main" };
+    if (focus === WARDROBE_AT) return { label: `${NAMES.wear}に入る`, run: openWardrobe, tone: "main" };
     const s = focus ? geo.spotById(focus) : undefined;
     if (!s) return null;
     const run = () => doSpot(s.id);
@@ -889,17 +985,28 @@ export default function PlayLayer(props: PlayProps) {
       case "kitchen":
         return { label: "かまどで料理する", run, tone: "main" };
       case "errand":
-        return { label: "小鳥に話しかける", run, tone: "main" };
+        /* 札・見出し・案内と同じ「おつかい」で言う（レビュー r2・r5 words） */
+        return { label: "おつかいをたのむ", run, tone: "main" };
       case "petshop":
         return { label: "ペット屋に入る", run, tone: "main" };
+      case "farm": {
+        /* 実った区画があれば「収穫する」、空いた区画があれば「植える」、それ以外は「畑を見る」（決定の記録 0066 段4） */
+        const a = me ? farmAction(me.farm ?? {}, null, now()) : null;
+        return { label: FARM_ACTION_LABEL[a?.kind ?? "look"], run, tone: "main" };
+      }
       case "plot": {
         const pl = PLOTS.find((p) => p.id === s.plot);
         if (!pl) return null;
-        return { label: builtOf(pl.id) ? `${pl.name}を見る` : `${pl.name}の工事を見る`, run, tone: "main" };
+        /* 決めるボタンは2行まで。長い名前（「スケート場のクリスマスマーケット…」）は『…』で切れるので、
+           名前を外して動詞だけにする（名前は建物の看板と、開いた板の見出しに出る。§33.3） */
+        const built = builtOf(pl.id);
+        if (pl.name.length > 8) return { label: built ? "建物を見る" : "工事を見る", run, tone: "main" };
+        return { label: built ? `${pl.name}を見る` : `${pl.name}の工事を見る`, run, tone: "main" };
       }
     }
     return null;
-  }, [focus, folkNear, mode, geo, doSpot, openTalk, openWardrobe, builtOf]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- farmWake は畑の作物が実った時刻に字を替えるためだけ
+  }, [focus, folkNear, mode, geo, doSpot, openTalk, openWardrobe, builtOf, me, now, farmWake]);
   runAction.current = () => action?.run();
 
   /* Esc: 会話がいちばん先、次に板（島そのものは閉じない。出るボタンも無い）。メニューの Esc は `Menu.tsx` */
@@ -955,7 +1062,7 @@ export default function PlayLayer(props: PlayProps) {
     (id: TileId) => {
       up.current.setMenuOpen(false);
       /* 持ち物はログインが要る。料理図鑑と建設クエストは、ログインしていなくても見られる */
-      if (id === "bag" || id === "farm") needMe(id);
+      if (id === "bag") needMe(id);
       /* 案内が「とどける」を指しているときは、行き先の建物の建設クエストから開く（一覧の下に埋もれた
          建物を探させない。レビュー r2 の案内の行き止まり） */
       else if (id === "island" && step?.id === "deliver" && giveTo?.plot) openSheet("island", giveTo.plot);
@@ -1041,6 +1148,13 @@ export default function PlayLayer(props: PlayProps) {
         step,
         seen,
         look: look ?? { kind: "ayato" },
+        folk: roster.map((f) => f.icon),
+        walkTo: (spot: string) => {
+          closeSheet();
+          /* 全景（メニューから板を開いた）なら、その場所の前に降りる。近景なら歩いて行って、着いたら開く */
+          if (up.current.mode === "near") scene.current?.walkTo(spot, true);
+          else up.current.onFarPick(spot);
+        },
       }
     : null;
 
@@ -1072,10 +1186,18 @@ export default function PlayLayer(props: PlayProps) {
   const sheets = sheet && (
     <div className="play-sheets">
       {sheet.id === "needlogin" && (
-        <Sheet title="島で遊ぶには" onClose={closeSheet}>
+        /* 見出しで問いを立てず、答え（ログインすると何ができるか）と、ログインなしでできることを言う（レビュー r5 words）。
+           ログインのボタンは置かない: Google の審査（#147）が通るまで遊びの中に置かない（G-86・決定の記録 0051 決定3。
+           いま押すと「未確認アプリ」の警告が出る） */
+        <Sheet title={down ? "少し待ってね" : "ログインすると遊べます"} onClose={closeSheet}>
           <div className="g-signin">
             <img className="g-bird" src="/tip/bird-deliver.webp" alt="" width={110} height={110} />
-            <p className="g-lead">{down ? WHY[down] : "ログインすると遊べます"}</p>
+            {down ? (
+              <p className="g-lead">{WHY[down]}</p>
+            ) : (
+              /* G-86 の「1行だけ」。ログインなしでできること（歩く・図鑑）は、画面で仕様として言わない（§6。決定 6-22） */
+              <p className="g-lead">ログインすると、料理を作ったり、配信で見た建物を建てたりできます。</p>
+            )}
           </div>
         </Sheet>
       )}
@@ -1083,18 +1205,19 @@ export default function PlayLayer(props: PlayProps) {
       {sheet.id === "landmark" && sheet.arg && <LandmarkSheet id={sheet.arg} close={closeSheet} leave={leave} />}
       {sheet.id === "book" && <BookSheet p={{ me, close: closeSheet, leave, seen: me ? seen : undefined }} />}
       {play && sheet.id === "kitchen" && <KitchenSheet p={play} />}
-      {play && sheet.id === "farm" && <FarmSheet p={play} />}
+      {play && sheet.id === "farm" && <FarmSheet p={play} field={sheet.arg} />}
       {play && sheet.id === "errand" && <ErrandSheet p={play} />}
       {play && sheet.id === "recipe" && <ShopSheet p={play} />}
       {play && sheet.id === "petshop" && <PetShopSheet p={play} />}
-      {play && sheet.id === "market" && <MarketSheet p={play} tab={sheet.arg === "back" ? "back" : undefined} />}
+      {play && sheet.id === "market" && sheet.arg !== "store" && <MarketSheet p={play} tab={sheet.arg === "back" ? "back" : undefined} />}
+      {play && sheet.id === "market" && sheet.arg === "store" && <StoreSheet p={play} />}
       {play && sheet.id === "bag" && <BagSheet p={play} />}
       {play && canWear && sheet.id === "wear" && <WearSheet p={play} />}
     </div>
   );
 
   return (
-    <div className="gi-play" data-ready={ready ? "1" : undefined}>
+    <div className="gi-play" data-ready={ready ? "1" : undefined} data-sheet={sheet ? "1" : undefined}>
       {line && ready && (
         <div className={toast ? "play-band is-say" : "play-band"} role="status" aria-live="polite">
           <img src="/tip/bird-s.webp" alt="" width={34} height={34} />

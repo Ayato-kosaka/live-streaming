@@ -15,7 +15,7 @@
  *   チャンネルの id の形だけを見る
  */
 
-import { BUILDING_RUMORS, COMMON_GREET, COMMON_HOURS, COMMON_LINES, COMMON_TRIP, LANDMARK_RUMORS, VOICES, greetOf, linesOf } from "@/content/chatter";
+import { BUILDING_RUMORS, CHAPTER_RUMORS, COMMON_GREET, COMMON_HOURS, COMMON_LINES, COMMON_TRIP, LANDMARK_RUMORS, VOICES, greetOf, linesOf } from "@/content/chatter";
 import { greetingNow } from "@/components/island/villagers";
 import { KEEPERS, keeperOf } from "./keepers";
 
@@ -55,8 +55,18 @@ export function talkLines(
   rand: () => number = Math.random,
   /** 島のいま: 建った名所の id と、工事中の建物があるか */
   isle: { built: readonly string[]; building: boolean } = { built: [], building: false },
+  /**
+   * 案内鳥の最初の一周の案内が出ているあいだか。そのあいだは「初めてなら『あやとのこと』から」の挨拶を言わない
+   * （案内鳥の「かまどで、パンを焼いてみよう」と、はじめの一歩が2つ聞こえる。copy.md P6・レビュー r5 words）
+   */
+  guiding = false,
 ): string[] {
-  const out = baseLines(icon, now, rand);
+  const out = baseLines(icon, now, rand, guiding);
+  /* 3言のうち1言は章のうわさ（旅で本当にあったこと）にする。施設の主は自分の言葉だけ（r4: 7割が道案内だった） */
+  if (!keeperOf(icon) && out.length >= 2) {
+    const ch = CHAPTER_RUMORS.filter((t) => sayable(t) && !out.includes(t));
+    if (ch.length) out[1] = ch[Math.floor(rand() * ch.length)];
+  }
   const pool = isle.built.flatMap((id) => LANDMARK_RUMORS[id] ?? []).filter(sayable);
   const rumor = pool.length ? pool : isle.building ? BUILDING_RUMORS.filter(sayable) : [];
   if (!rumor.length) return out;
@@ -68,14 +78,14 @@ export function talkLines(
   return out;
 }
 
-function baseLines(icon: string, now: Date, rand: () => number): string[] {
+function baseLines(icon: string, now: Date, rand: () => number, guiding = false): string[] {
   const out: string[] = [];
   /* 施設の主（`keepers.ts`）は挨拶をはさまず、自分の言葉だけを話す */
   const keeper = keeperOf(icon);
   if (!keeper && !greeted) {
     greeted = true;
     const kind = greetingNow();
-    if (kind) {
+    if (kind && !(guiding && kind === "first")) {
       const g = greetOf(icon, kind);
       if (sayable(g)) out.push(g);
     }
@@ -123,7 +133,7 @@ export function resetTalk() {
  * いまの時点で出るものだけでなく、時点で替わる言い方まで見て、絵文字と名前の手がかりが無いことを確かめる
  */
 export function allSayings(): string[] {
-  const out: string[] = [...COMMON_HOURS, ...COMMON_TRIP, ...COMMON_LINES, COMMON_GREET.first, COMMON_GREET.back, ...BUILDING_RUMORS];
+  const out: string[] = [...COMMON_HOURS, ...COMMON_TRIP, ...COMMON_LINES, COMMON_GREET.first, COMMON_GREET.back, ...BUILDING_RUMORS, ...CHAPTER_RUMORS];
   for (const v of Object.values(LANDMARK_RUMORS)) out.push(...v);
   for (const v of VOICES) out.push(...(v.hours ?? []), ...(v.trip ?? []), ...v.lines, v.greet.first, v.greet.back);
   for (const k of KEEPERS) out.push(...k.lines);

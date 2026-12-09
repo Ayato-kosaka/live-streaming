@@ -28,13 +28,19 @@
 import type { GameApi, MarketBody, ActBody, MeResult } from "./api";
 import {
   ORDERS,
+  buildingPlots,
   dailyOrders,
+  tutorialSkip,
+  orderKey,
+  DISH_CAP,
   ERRAND_TIERS,
   GAME_ISLAND,
   GAME_RECIPES,
   MARKET,
   PLOTS,
   SKIP,
+  STALL,
+  stallPrice,
   STARTER,
   STOVES,
   FARM,
@@ -53,6 +59,9 @@ import {
   harvestYield,
   isBuilt,
   isItemKey,
+  plotOrder,
+  questBase,
+  PLACED_KEY,
   isOpen,
   jewelsToFinish,
   marketFee,
@@ -77,6 +86,9 @@ import {
 
 const SEED = 20261208;
 const MIN = 60_000;
+const DAY = 86_400_000;
+/** 見本で建っている名所（オーナーが名指しした銅像の橋とスケート場のクリスマスマーケット、注記どおりのピラミッドの白い大階段） */
+const MOCK_BUILT = ["white-stairs", "statue-bridge", "xmas-market-big"];
 
 type Other = { id: string; key: ItemKey; price: number; step: number; left: number; createdAt: number };
 
@@ -92,6 +104,8 @@ type World = {
   islandErrands: Record<string, number>;
   /** 予定地 → 料理 → 届けた皿数（建設クエストの料理の条件。自分以外の人のぶんを少し入れてある） */
   delivered: Record<string, Record<string, number>>;
+  /** 予定地 → 置かれたときの数（見本は建った3軒と工事中の3軒だけ。ほかは建つ前） */
+  base: Record<string, Record<string, number>>;
   opened: Record<string, number>;
   /** 島ぜんぶの収穫した回数（作物ごと。畑の区画の条件。自分以外の人のぶんを少し入れてある） */
   harvests: Record<string, number>;
@@ -116,21 +130,34 @@ const wait = () => new Promise((ok) => setTimeout(ok, 140));
 function world(): World {
   if (W) return W;
   const t = Date.now();
-  /* 島には自分のほかにも遊んでいる人がいる、という見本。白い大階段は料理が届け終わって建ち、
-     かまどが3口開いている。ほかの予定地は足場のまま（いくつかは少し届いている） */
+  /* 島には自分のほかにも遊んでいる人がいる、という見本。かまどが3口開いている。
+     名所は、オーナーが最初に見る画面で3つの姿が並ぶようにする（第3周・配信の高「見本で1軒も建たない」）:
+     建った（ピラミッドの白い大階段・銅像の橋・スケート場のクリスマスマーケット）・工事中（置く順の次の3軒。半分ほど届いている）・
+     建つ前（残り。島には出ず、建物図鑑で「まだ」の影絵） */
   const cooks: Record<string, number> = {
     "hottarakashi-bread": 3,
     "assassins-pasta": 25,
     "choco-cheesecake": 16,
     "tavce-gravce": 4,
   };
-  const islandErrands: Record<string, number> = { s: 8, m: 5, l: 1 };
-  /* 見本は置かれた時と人数を持たない（係数は下の端）。白い大階段だけ、条件の料理を届け終わっている */
+  /* 大の4回まで終えている（スケート場のクリスマスマーケットの条件が大を持つ）。長いおつかいは短い条件へ回る */
+  const islandErrands: Record<string, number> = { s: 12, m: 7, l: 4 };
   const delivered: Record<string, Record<string, number>> = {};
+  const building = plotOrder()
+    .filter((p) => !MOCK_BUILT.includes(p.id))
+    .slice(0, 3)
+    .map((p) => p.id);
   for (const p of PLOTS) {
     delivered[p.id] = {};
-    for (const n of p.needs) if (n.kind === "dish") delivered[p.id][n.slug] = p.id === "white-stairs" ? n.count : Math.floor(n.count / 2);
+    const share = MOCK_BUILT.includes(p.id) ? 1 : building.includes(p.id) ? 0.5 : 0;
+    for (const n of p.needs) if (n.kind === "dish") delivered[p.id][n.slug] = Math.floor(n.count * share);
   }
+  /* 置かれたときの数は全部 0（島の累計で数える。人数の係数は下の端）。置いた時刻は、建ったものほど前 */
+  const base: Record<string, Record<string, number>> = {};
+  [...MOCK_BUILT, ...building].forEach((id, i, all) => {
+    const p = PLOTS.find((q) => q.id === id);
+    if (p) base[id] = { ...questBase(p, { errands: {} }), [PLACED_KEY]: t - (all.length - i) * DAY };
+  });
   const others: Other[] = [];
   let n = 1;
   const seed = (key: ItemKey, step: number, left: number, ago: number) =>
@@ -154,6 +181,7 @@ function world(): World {
     cooks,
     islandErrands,
     delivered,
+    base,
     opened: {},
     /* 畑は3枚開いている（ほかの人も育てている、という見本） */
     harvests: { flour: 24, tomato: 10, onion: 8 },
@@ -167,12 +195,18 @@ function world(): World {
   return W;
 }
 
-/* 見本は置かれた時を持たない（`base` を渡さず、島の累計で数える）。口は置かれてからの数で数える（G-35） */
+/* 見本の控え（`base`）は数を 0 で持つので、島の累計で数える。口は置かれてからの数で数える（G-35） */
 function noteOpen(w: World) {
   for (const u of STOVES) if (!(u.id in w.opened) && isOpen(u, w.cooks)) w.opened[u.id] = now();
   for (const u of FIELDS) if (!(u.id in w.opened) && isOpen(u, w.harvests)) w.opened[u.id] = now();
   for (const p of PLOTS) {
-    if (!(p.id in w.opened) && isBuilt(p, { errands: w.islandErrands, delivered: w.delivered })) w.opened[p.id] = now();
+    if (!(p.id in w.opened) && isBuilt(p, { errands: w.islandErrands, delivered: w.delivered, base: w.base })) w.opened[p.id] = now();
+  }
+  /* 建ったら、置く順の次を工事中にする（口の nextPlot と同じく、建設中は3軒まで。見本は日を待たない） */
+  const building = PLOTS.filter((p) => w.base[p.id] && !(p.id in w.opened)).length;
+  if (building < 3) {
+    const nx = plotOrder().find((p) => !w.base[p.id]);
+    if (nx) w.base[nx.id] = { ...questBase(nx, { errands: w.islandErrands, delivered: w.delivered }), [PLACED_KEY]: now() };
   }
 }
 
@@ -189,7 +223,27 @@ function newMe(w: World): Me {
     cooked: {},
     errand: null,
     stoves: Object.fromEntries(STOVES.filter((s) => isOpen(s, w.cooks)).map((s) => [s.id, null])),
-    farm: Object.fromEntries(FIELDS.filter((f) => isOpen(f, w.harvests)).map((f) => [f.id, null])),
+    farm: (() => {
+      const f: Me["farm"] = Object.fromEntries(FIELDS.filter((u) => isOpen(u, w.harvests)).map((u) => [u.id, null]));
+      /*
+       * `farm` は島の畑の育ちを撮るための見本（決定の記録 0066 段9）: 門に近い区画から、実る・育つ・植えた を1つずつ。
+       * 2つ目は肥料つき（光の粒）。見本の時計で進むので、待てば「育つ（作物が分かる）」の段も見られる
+       */
+      if (flags.has("farm")) {
+        const t = now();
+        const ids = Object.keys(f);
+        const plant = (i: number, crop: "tomato" | "flour" | "onion", done: number, fert: boolean) => {
+          if (!ids[i]) return;
+          const span = cropMinutes(crop) * MIN;
+          const startedAt = Math.round(t - span * done);
+          f[ids[i]] = { crop, fert, startedAt, endsAt: startedAt + span };
+        };
+        plant(0, "tomato", 1.2, false);
+        plant(1, "flour", 0.5, true);
+        plant(2, "onion", 0.1, false);
+      }
+      return f;
+    })(),
     fert: 0,
     wear: { ...WEAR_DEFAULT, pet: flags.has("pet") ? PETS[0].id : null },
     /* `pet` は1匹目を連れている人、`rares` はめずらしい品を3つとも持っている人（着せ替えを見るため） */
@@ -203,8 +257,11 @@ function newMe(w: World): Me {
         : { n: 0, nextExpiry: null, debt: 0, starter: 0 };
     })(),
     ads: { left: SKIP.adPerDay, perDay: SKIP.adPerDay, enabled: flags.has("ads") },
+    /* 売店（6-2）。見本は日をまたがない */
+    stall: { left: STALL.perDay, perDay: STALL.perDay },
     /* 見本は日をまたがない。板は最初の1品のレシピから（口と同じ `dailyOrders`） */
     orders: {
+      day: "mock",
       list: dailyOrders(1, "mock", GAME_RECIPES.filter((r) => r.starter).map((r) => r.slug)).map((o) => ({ ...o, done: false })),
       left: ORDERS.perDay,
       perDay: ORDERS.perDay,
@@ -239,6 +296,9 @@ function settle(w: World) {
   }
   me.now = t;
 }
+
+/** 建設中の予定地（口の `building` と同じ: 置かれていて、まだ建っていないもの） */
+const building = (w: World) => buildingPlots({ base: w.base, open: w.opened });
 
 function give(me: Me, key: ItemKey, n: number) {
   me.bag[key] = (me.bag[key] ?? 0) + n;
@@ -281,6 +341,9 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       const r = findRecipe(a.slug);
       if (!r) return no("bad-request", me);
       if (!me.recipes.includes(r.slug)) return no("no-recipe", me);
+      /* 料理ごとに持てる数（6-1。口と同じ）: かまどの中の同じ料理も数える */
+      const cooking = Object.values(me.stoves).filter((j) => j && j.slug === r.slug).length;
+      if ((me.bag[dishKey(r.slug)] ?? 0) + cooking >= DISH_CAP) return no("full", me);
       for (const [m, n] of Object.entries(r.uses)) if ((me.bag[`m:${m}`] ?? 0) < (n ?? 0)) return no("no-material", me);
       for (const [d, n] of Object.entries(r.dishes ?? {})) if ((me.bag[dishKey(d)] ?? 0) < n) return no("no-material", me);
       for (const [m, n] of Object.entries(r.uses)) give(me, `m:${m}`, -(n ?? 0));
@@ -296,7 +359,7 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       me.cooked[job.slug] = (me.cooked[job.slug] ?? 0) + 1;
       if (!me.seen.includes(job.slug)) me.seen.push(job.slug);
       /* 口と同じく、いま並んだレシピを控える（あとで料理が足されても閉じない） */
-      me.shelf.push(...shelfAdds(me.cooked, me.recipes, me.shelf));
+      me.shelf.push(...shelfAdds(me.cooked, me.recipes, me.shelf, building(w)));
       w.cooks[job.slug] = (w.cooks[job.slug] ?? 0) + 1;
       noteOpen(w);
       me.stoves[a.stove] = null;
@@ -335,11 +398,23 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       me.fert += a.n;
       return { ok: true, me: clone(me), got: { spent: cost } };
     }
+    case "stall.buy": {
+      /* 売店（6-2）: 素材だけ・めやすの値段・1日 `STALL.perDay` 個まで（口と同じ） */
+      if (!a.key.startsWith("m:") || !Number.isInteger(a.n) || a.n < 1 || a.n > STALL.perDay) return no("bad-request", me);
+      if (a.n > me.stall.left) return no("limit", me);
+      const cost = stallPrice(a.key) * a.n;
+      if (me.coins < cost) return no("coins", me);
+      me.coins -= cost;
+      give(me, a.key, a.n);
+      me.stall.left -= a.n;
+      return { ok: true, me: clone(me), got: { spent: cost } };
+    }
     case "recipe.buy": {
       const r = findRecipe(a.slug);
       if (!r || r.starter) return no("bad-request", me);
       if (me.recipes.includes(r.slug)) return no("bad-request", me);
-      if (!recipeUnlocked(r.slug, me.cooked, me.shelf)) return no("locked", me);
+      /* 口と同じく、建設中の予定地の条件の料理は関所なしで並ぶ（5-3。画面の ShopSheet とも同じ見方） */
+      if (!recipeUnlocked(r.slug, me.cooked, me.shelf, building(w))) return no("locked", me);
       const price = recipePrice(r.slug);
       if (me.coins < price) return no("coins", me);
       me.coins -= price;
@@ -355,7 +430,7 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       if (!(Number.isInteger(a.n) && a.n >= 1)) return no("bad-request", me);
       if (plot.id in w.opened) return no("gone", me);
       if ((me.bag[dishKey(a.slug)] ?? 0) < a.n) return no("no-material", me);
-      const room = deliverRoom(plot, a.slug, { errands: w.islandErrands, delivered: w.delivered });
+      const room = deliverRoom(plot, a.slug, { errands: w.islandErrands, delivered: w.delivered, base: w.base });
       if (room <= 0) return no("gone", me);
       const n = Math.min(a.n, room);
       give(me, dishKey(a.slug), -n);
@@ -369,8 +444,9 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       const o = me.orders.list[a.i];
       if (!o || o.slug !== a.slug || o.done) return no("gone", me);
       if (me.orders.left <= 0) return no("limit", me);
-      if ((me.bag[dishKey(o.slug)] ?? 0) < o.n) return no("no-material", me);
-      give(me, dishKey(o.slug), -o.n);
+      /* 料理の注文は皿、作物の注文（6-20）は作物を納める */
+      if ((me.bag[orderKey(o)] ?? 0) < o.n) return no("no-material", me);
+      give(me, orderKey(o), -o.n);
       me.coins += o.coins;
       o.done = true;
       me.orders = { ...me.orders, left: me.orders.left - 1 };
@@ -397,6 +473,17 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
         w.adTickets.delete(a.ticket!);
         job.endsAt = Math.max(t, job.endsAt - SKIP.adMinutes * MIN);
       } else return no("bad-request", me);
+      return { ok: true, me: clone(me) };
+    }
+    case "tutorial.end": {
+      /* 口と同じ（運営の決定 6-5）: はじめのジュエルが残っていれば `tutorialSkip` の用事を終わらせ、残りは0にそろえる */
+      if (!(me.jewels.starter > 0)) return { ok: true, me: clone(me) };
+      const s = tutorialSkip(me, t);
+      const job = !s ? null : s.job === "errand" ? me.errand : me.stoves[s.job];
+      if (job) job.endsAt = t;
+      me.jewels.n = Math.max(0, me.jewels.n - me.jewels.starter);
+      me.jewels.starter = 0;
+      if (me.jewels.n === 0) me.jewels.nextExpiry = null;
       return { ok: true, me: clone(me) };
     }
     case "ad.ticket": {
@@ -562,6 +649,7 @@ export function mockApi(flag: string): MockApi {
         errands: clone(w.islandErrands),
         harvests: clone(w.harvests),
         delivered: clone(w.delivered),
+        base: clone(w.base),
         open: clone(w.opened),
         at: now(),
       };

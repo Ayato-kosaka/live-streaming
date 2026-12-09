@@ -44,6 +44,10 @@ export type Play = {
   seen: (k: SeenKey) => void;
   /** いま歩いている姿（自分のキャラクターか、あやとの決まった姿） */
   look: Look;
+  /** きょう島を歩いている住人の絵の鍵（注文の板の顔。名前は出さない） */
+  folk?: readonly string[];
+  /** 板を閉じて、その遊び場へ歩いて連れていく（着いたら、その場所の板が開く）。帯の「つれていって」と同じ道案内 */
+  walkTo?: (spot: string) => void;
 };
 
 export function Sheet({

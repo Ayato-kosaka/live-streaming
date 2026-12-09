@@ -222,16 +222,53 @@ export function marketMargin(slug: string): number {
  * 島に入るコインの入口なので、`perDay` が島に入るコインの帯（G-64）を決める。おつかいのお礼のコインはその分だけ少ない（G-60）
  */
 export const ORDERS = {
-  /** 1日に出る注文の枚数 */
+  /** 1日に出る料理の注文の枚数（作物の注文 `crops.cards` は、この後ろに足す） */
   board: 3,
   /** 1人1日に納められる注文の枚数。**島に入るコイン（お礼＋注文）を帯に収める数**（試算が確かめる） */
   perDay: 1,
   /** 1枚の皿数の幅 */
-  dishes: [1, 2] as readonly [number, number],
+  dishes: [1, 3] as readonly [number, number],
+  /**
+   * **作物の注文**（運営の決定 6-20。ヘイデイの注文の板は、作物そのものも頼む）。料理の札（`board` 枚）の後ろに `cards` 枚、
+   * 畑で採れる作物そのもの（`CROPS`。持っているレシピに使う作物のうち、手持ちが `n` の上の端に届かないもの）を頼む。
+   * 個数は `n` の幅で、手持ちより必ず多い（手持ちだけでは納まらない。6-1 と同じ）。1日に納められるのは料理と合わせて `perDay` 枚。
+   * お礼は作物のめやす × 個数 × `markup` から市場の手数料を引いたもの（`cropOrderCoins`。市場のいちばん安い段で買って
+   * 納めても `MARKET_MARGIN` の幅に収まる）。**畑だけの人の稼ぎを、冒険だけの人の5割以上にする数**（試算 `farm` と
+   * 自己テストが確かめる。作物の注文を外すと、この帯が赤になる）。G-14（章の料理だけ）は変えない
+   */
+  crops: { cards: 1, n: [10, 20] as readonly [number, number], markup: 1.15 },
 };
 
-/** 注文1枚。`coins` は納めたときのお礼（`orderPrice` × 皿数） */
-export type Order = { slug: string; n: number; coins: number };
+/**
+ * **料理ごとに持てる数の上限**（皿。運営の決定 6-1。ヘイデイの納屋）。上限に達した料理は、かまどが `full` で断る
+ * （かまどの中の同じ料理も数える）。読み込み時に上限を超えている分はそのまま持たせ（減らさない）、超えているあいだは作れない。
+ * 手持ちで注文が納まり続け、料理と冒険をやめてもコインが入り続けるのを止める数（試算の帯 G-67「手持ちで足りた注文」「やめた人のコイン」）
+ */
+export const DISH_CAP = 20;
+
+/**
+ * 注文1枚。`coins` は納めたときのお礼（料理は `orderPrice` × 皿数、作物は `cropOrderCoins`）。
+ * `crop` が付いた札は作物の注文（6-20）で、`slug` は作物の id（`MaterialId`）。付いていない札は料理の注文で、`slug` は料理
+ */
+export type Order = { slug: string; n: number; coins: number; crop?: true };
+
+/** 注文に納める持ち物の鍵（料理は `d:<slug>`、作物は `m:<id>`） */
+export function orderKey(o: Pick<Order, "slug" | "crop">): ItemKey {
+  return o.crop ? materialKey(o.slug as MaterialId) : dishKey(o.slug);
+}
+
+/** 作物の注文のお礼（コイン）: 作物のめやす × 個数 × `ORDERS.crops.markup` から、市場の手数料を引いたもの（6-20） */
+export function cropOrderCoins(id: MaterialId, n: number): number {
+  const v = Math.round(materialValue(id) * n * ORDERS.crops.markup);
+  return v - marketFee(v);
+}
+
+/** 作物を1つも持っていない人の作物の注文に出る作物: 持っているレシピに使う作物（6-20） */
+export function orderCrops(recipes: readonly string[]): MaterialId[] {
+  const used = new Set<string>();
+  for (const s of recipes) for (const id of Object.keys(findRecipe(s)?.uses ?? {})) used.add(id);
+  return CROPS.filter((c) => used.has(c.id)).map((c) => c.id);
+}
 
 /** 注文のお礼の1皿の値段（料理のめやすから市場の手数料を引いたもの。コイン）。熟練しても変わらない */
 export function orderPrice(slug: string): number {
@@ -240,10 +277,20 @@ export function orderPrice(slug: string): number {
 }
 
 /**
- * その人のその日の注文の板（種と日付と、持っているレシピから決まる。袋の中身では決めない——市場で材料を買っても板は変わらない）。
- * 料理はなるべく重ねない。口は、その日はじめての操作で板を控え、日中にレシピを買っても板を変えない（`Life.orders`）
+ * その人のその日の注文の板（種と日付と、持っているレシピと、**その日はじめての操作の時点の手持ちの皿**から決まる）。
+ * 料理は**手持ちの少ない料理から**選ぶ（運営の決定 6-1。同じ数なら種で決める）。料理はなるべく重ねない。
+ * 口は、その日はじめての操作で板を控え、日中にレシピを買ったり皿が増えたりしても板を変えない（`Life.orders`）。
+ * 板の最後の `ORDERS.crops.cards` 枚は**作物そのものの注文**（6-20。`orderCrops` のうち育てられるもの〈手持ちが1つ以上〉で、
+ * 手持ち `heldCrop` が個数の上の端に届かないもの。どれも届いていれば料理の札）。
+ * `held`・`heldCrop` を渡さないときは、手持ちを全部 0 とみなす（種だけで決まる）
  */
-export function dailyOrders(seed: number, day: string, recipes: readonly string[]): Order[] {
+export function dailyOrders(
+  seed: number,
+  day: string,
+  recipes: readonly string[],
+  held: (slug: string) => number = () => 0,
+  heldCrop: (id: MaterialId) => number = () => 0,
+): Order[] {
   const owned = recipeOrder().filter((s) => recipes.includes(s));
   if (owned.length === 0) return [];
   let h = seed >>> 0;
@@ -252,11 +299,34 @@ export function dailyOrders(seed: number, day: string, recipes: readonly string[
   const pool = [...owned];
   const out: Order[] = [];
   const [lo, hi] = ORDERS.dishes;
-  for (let k = 0; k < ORDERS.board; k++) {
-    if (pool.length === 0) pool.push(...owned);
-    const slug = pool.splice(Math.floor(r() * pool.length), 1)[0];
-    const n = lo + Math.floor(r() * (hi - lo + 1));
+  /* 作物の注文（6-20）は、育てられる作物（手持ちが1つ以上。植えれば増える。どの作物でもよい）のうち、手持ちが個数の上の端に
+     届かないものから。1つも無ければ持っているレシピに使う作物から（`orderCrops`）。どの作物も上の端より多く持っていれば、作物の札は出さず料理の札にする
+     （手持ちだけで納まる注文を作らない。運営の決定 6-1 と同じ） */
+  const [clo, chi] = ORDERS.crops.n;
+  const growable = ORDERS.crops.cards > 0 ? CROPS.map((c) => c.id).filter((x) => heldCrop(x) >= 1) : [];
+  const crops = (growable.length || ORDERS.crops.cards === 0 ? growable : orderCrops(owned)).filter((x) => heldCrop(x) < chi);
+  const cropCards = Math.min(ORDERS.crops.cards, crops.length);
+  /* 持っているレシピより多く札を作らない（同じ料理の札を並べない。運営の決定 6-6。レシピが1つなら1枚） */
+  for (let k = 0; k < Math.min(ORDERS.board, owned.length); k++) {
+    /* 手持ちが皿数の上の端に届かない料理を先に（無ければ手持ちのいちばん少ない料理）。皿数は、手持ちより1皿多いところまで上げる
+       （手持ちだけで納まる注文を減らす。運営の決定 6-1） */
+    const n0 = lo + Math.floor(r() * (hi - lo + 1));
+    const short = pool.filter((x) => held(x) < hi);
+    const least = Math.min(...pool.map(held));
+    const low = short.length ? short : pool.filter((x) => held(x) === least);
+    const slug = low[Math.floor(r() * low.length)];
+    pool.splice(pool.indexOf(slug), 1);
+    const n = Math.max(n0, Math.min(hi, held(slug) + 1));
     out.push({ slug, n, coins: orderPrice(slug) * n });
+  }
+  /* 作物の札は料理の札のあと。個数は手持ちより1つ多いところまで上げる（手持ちだけでは納まらない） */
+  const cpool = [...crops];
+  for (let k = 0; k < cropCards; k++) {
+    const n0 = clo + Math.floor(r() * (chi - clo + 1));
+    const id = cpool[Math.floor(r() * cpool.length)];
+    cpool.splice(cpool.indexOf(id), 1);
+    const n = Math.max(n0, heldCrop(id) + 1);
+    out.push({ slug: id, n, coins: cropOrderCoins(id, n), crop: true });
   }
   return out;
 }
@@ -480,8 +550,11 @@ export function rareFor(pick: number, owned: Readonly<Record<string, number>>): 
  *
  * 値段は試算（`tools/game/econ_sim.mjs`）で決める。こまめに遊ぶ人（1日5回）は、はじめの5週ほどはコインをレシピに使い、
  * 料理が毎週足される島（いまの島の365日・常連の島）では、レシピを買い終えてから手元が週に約2,000ずつ増える。
- * いちばん安い1匹を 2,500 にすると、こまめの人が始めてから約6週（中央値 5.9週）で迎えられる（帯 4〜6週）。
- * あとの3匹は 1万・2.5万・5万（2匹目はいちばん早い人でも約9週。全部そろえるのは半年がかり。
+ * 値段はオーナーの言葉（12/09「結構高めに値段つけちゃって良い。数万円とか」）どおり 2,500・1万・2.5万・5万で、**試算に合わせて
+ * 下げない**（運営の決定 6-14・6-18）。試算の人は、手持ちが「いちばん安い子＋次のレシピの値段」に届いたら買う（決定 6-19）。
+ * 最初の1匹の帯は 4〜12週（運営の決定 6-20・決定の記録 0065。早く買えるように貯めさせると毎週の増えの帯が壊れるので、
+ * 上の端を延ばした。見張りの本体は下の端）。値は試算の出力が正（作物の注文〈0065〉を入れた版で中央値 8.0週）。
+ * あとの3匹（2匹目はいちばん早い人でも10週より後。全部そろえるのは半年がかり。
  * 島に入るコインの、いちばん大きい使い道）。**安く・早く買えすぎたら、コインが余っているしるし**（帯で見張る）
  */
 export type Pet = { id: string; name: string; price: number; art: string; from: string; walk: readonly string[] };
@@ -617,9 +690,10 @@ export const QUEST = {
   /**
    * 人数の係数（`questScale`）: 置かれたときの「直近 `activeDays` 日に遊んだ人数」を `people` として、
    * `min(max(people, 1), maxPeople) ^ exp`。1人なら基準の数のまま、人が増えるほど1人あたりの量が減る
-   * （人数に比べてゆるく増える）。上の端より多い島は、上の端と同じ数
+   * （人数に比べてゆるく増える）。上の端より多い島は、上の端と同じ数。
+   * **人の少ない島**（`people` が `small.below` 人未満）は、さらに `small.rate` 倍（運営の決定 6-4。1〜2人の島で建つまでが長すぎた）
    */
-  scale: { exp: 0.8, maxPeople: 60 },
+  scale: { exp: 0.8, maxPeople: 60, small: { below: 3, rate: 0.6 } },
   /** 遊んだ人を数える窓（日）。料理・おつかいを受け取った・届けた人 */
   activeDays: 7,
   /** 1回に届けられる皿の上限 */
@@ -656,6 +730,11 @@ export const PLOTS_DRAWN: readonly string[] = [
   "terrace-cafe",
   "honey-fair",
   "spice-market",
+  "oldtown-terrace",
+  "drip-coffee",
+  "space-capsule",
+  "sarmale-diner",
+  "cobble-street",
 ];
 
 /** `IslandState.base` の予定地ごとの控えに書く、置いた時刻（epoch ms）の鍵。条件の鍵（`d:`・`e:`）とは重ならない */
@@ -692,14 +771,26 @@ export function nextPlot(
 }
 
 /**
+ * 置かれた時を持たない画面（`base` が無い: 島の答えが届く前の最初の1枚・置いた時刻を持たない見本）で、島に出す予定地。
+ * **一斉に置かない**（G-35）ので、見た日の順（`plotOrder`）の頭から、建っていないものを建設中の上限（`QUEST.maxBuilding`）軒まで。
+ * 絵のある予定地を全部出すと、建つ前の姿が島じゅうに並んで影絵の町に見えた（第4周のレビュー「工事中の影16か所」）
+ */
+function unbasedPlots(open: Readonly<Record<string, number>> | undefined): string[] {
+  return plotOrder()
+    .filter((p) => open?.[p.id] === undefined)
+    .slice(0, QUEST.maxBuilding)
+    .map((p) => p.id);
+}
+
+/**
  * 島に置かれた予定地か（`IslandState.base` に載った・建った）。島の上の工事中の姿と、建設クエストの一覧は、
- * 置かれたものだけを出す（一斉に並べない。4-4）。島の答えがまだ無い間（表紙の最初の1枚も）は置かない。
- * 置かれた時を持たない見本の画面（`base` が無い）は、絵のある予定地（`PLOTS_DRAWN`）を全部置く（口も絵の無いものは置かない）
+ * 置かれたものだけを出す（一斉に並べない。4-4・G-35）。島の答えが無い（`null`）ときは置かない。
+ * 置かれた時を持たない画面（`base` が無い）は、建設中の上限の軒数だけ置く（`unbasedPlots`。口も絵の無いものは置かない）
  */
 export function isPlaced(s: Pick<IslandState, "base" | "open"> | null | undefined, id: string): boolean {
   if (!s) return false;
   if (s.open[id]) return true;
-  return s.base ? !!s.base[id] : PLOTS_DRAWN.includes(id);
+  return s.base ? !!s.base[id] : unbasedPlots(s.open).includes(id);
 }
 
 /**
@@ -716,15 +807,21 @@ export function questDishes(building: readonly string[] = []): Set<string> {
   return out;
 }
 
-/** 置かれていて（`base` に在る）、まだ建っていない（`open` に無い）予定地の id。表の順 */
+/**
+ * 置かれていて、まだ建っていない（`open` に無い）予定地の id。表の順。**置かれているかは `isPlaced` と同じ見方**
+ * （`base` が無い島は、絵のある予定地を全部置いたものとみる）。建物図鑑とレシピ屋の関所外しが同じ数を読む
+ */
 export function buildingPlots(s: { base?: Readonly<Record<string, unknown>>; open?: Readonly<Record<string, number>> }): string[] {
-  return PLOTS.filter((p) => s.base?.[p.id] !== undefined && s.open?.[p.id] === undefined).map((p) => p.id);
+  /* 置かれた時を持たない画面は、島に出すのと同じ軒数（`isPlaced` と同じ見方。建設中の上限を超えて関所を外さない） */
+  const unbased = s.base ? null : unbasedPlots(s.open);
+  return PLOTS.filter((p) => s.open?.[p.id] === undefined && (s.base ? s.base[p.id] !== undefined : unbased!.includes(p.id))).map((p) => p.id);
 }
 
 /** 人数の係数（`QUEST.scale`）。置かれたときの人数から決まり、あとで人が増減しても変わらない */
 export function questScale(people: number): number {
   const n = Math.min(Math.max(Number.isFinite(people) ? people : 0, 1), QUEST.scale.maxPeople);
-  return Math.pow(n, QUEST.scale.exp);
+  const s = Math.pow(n, QUEST.scale.exp);
+  return n < QUEST.scale.small.below ? s * QUEST.scale.small.rate : s;
 }
 
 /** その島で要る数（基準の数 × 人数の係数。切り上げ。1以上） */
@@ -763,7 +860,7 @@ export function questNeeds(dishes: readonly string[], tiers: readonly ErrandTier
 export const PLOTS: readonly Plot[] = [
   {
     id: "white-stairs",
-    name: "白い大階段",
+    name: "ピラミッドの白い大階段",
     country: "albania",
     seen: { videoId: "hK0SwIeAxg0", date: "2026-10-03", t: 10920 },
     article: "/travel/albania/tirana/walk",
@@ -896,16 +993,16 @@ export const PLOTS: readonly Plot[] = [
     country: "bulgaria",
     seen: { videoId: "aGOz5otlEs8", date: "2026-11-17", t: 840 },
     article: "/travel/bulgaria/sofia",
-    memory: "国立劇場の前のクリスマスマーケットを、晴れた昼に歩いた日",
+    memory: "ソフィアの国立劇場の、赤い壁と白い柱を見上げた日",
     needs: questNeeds(["cheese-olive-focaccia", "biryani"], ["m", "l"]),
   },
   {
     id: "xmas-market-big",
-    name: "大きなクリスマスマーケット",
+    name: "スケート場のクリスマスマーケット",
     country: "bulgaria",
     seen: { videoId: "tr_YBmyLGUc", date: "2026-11-20", t: 5070 },
     article: "/travel/bulgaria/sofia/xmas-hotwine",
-    memory: "ソフィアの大きなクリスマスマーケットに、入口から迷いこんだ日",
+    memory: "ソフィアでいちばん大きなクリスマスマーケットで、スケート場越しのツリーと金の玉の乗り物を見た日",
     needs: questNeeds(["hottarakashi-bread", "biryani"], ["s", "l"]),
   },
   {
@@ -941,12 +1038,12 @@ export const PLOTS: readonly Plot[] = [
     country: "romania",
     seen: { videoId: "AaHIlPiYMdI", date: "2026-11-29", t: 8610 },
     article: "/travel/romania/bucharest/nightlife",
-    memory: "国民の館の前のクリスマスマーケットで、観覧車に乗った夜",
+    memory: "国民の館の前のクリスマスマーケットで、フレッドと出会って観覧車に乗った夜",
     needs: questNeeds(["raisin-walnut-bread", "chicken-sukiyaki"], ["s", "m"]),
   },
   {
     id: "space-capsule",
-    name: "宇宙船のカプセルの博物館",
+    name: "宇宙カプセルの博物館",
     country: "romania",
     seen: { videoId: "MozFyJWAoBs", date: "2026-12-01", t: 570 },
     article: "/travel/romania/bucharest",
@@ -955,11 +1052,11 @@ export const PLOTS: readonly Plot[] = [
   },
   {
     id: "sarmale-diner",
-    name: "2000人のお祝いの食堂",
+    name: "サルマーレの食堂",
     country: "romania",
     seen: { videoId: "NecEObN9ZA0", date: "2026-12-04", t: 3390 },
     article: "/travel/romania/bucharest",
-    memory: "ブカレストの新しい食堂で、サルマーレとママリガを食べた日",
+    memory: "チャンネル登録2000人のお祝いに、ブカレストの食堂でサルマーレとママリガを食べた日",
     needs: questNeeds(["hottarakashi-bread", "chicken-curry"], ["s", "l"]),
   },
   {
@@ -1386,11 +1483,13 @@ export type Me = {
   /** `starter` は、はじめに配ったジュエルの残り（案内が「すすめる」を出し続けるか。`tutorialSkip`） */
   jewels: { n: number; nextExpiry: number | null; debt: number; starter: number };
   ads: { left: number; perDay: number; enabled: boolean };
+  /** 売店（6-2）で、きょう（`adDay`）あと何個素材を買えるか */
+  stall: { left: number; perDay: number };
   /**
    * きょうの住人の注文の板（`ORDERS`・`dailyOrders`）。`done` は納めた注文。`left` はきょうあと何枚納められるか。
-   * 板は朝4時（`adDay`）で入れ替わる
+   * 板は朝4時（`adDay`）で入れ替わる。`day` は板の日付で、注文の操作はこれを載せる（入れ替わっていれば `gone`。運営の決定 6-3）
    */
-  orders: { list: (Order & { done: boolean })[]; left: number; perDay: number };
+  orders: { day: string; list: (Order & { done: boolean })[]; left: number; perDay: number };
   /**
    * 案内（G-86）が、まだその段を出すか。**その用事をまだ一度も受け取っていなければ true**
    * （調理は `cook.collect`、おつかいは `errand.collect` を一度通すと false）。
@@ -1459,16 +1558,28 @@ export type Act =
   | { op: string; type: "deliver"; plot: string; slug: string; n: number }
   /**
    * きょうの注文の板の `i` 枚目（料理 `slug`）に納める（5-2）。皿数ぶんの料理が手元から消え、お礼のコインが入る。
-   * 皿が足りなければ `no-material`、納めた注文・板が入れ替わって料理が違う注文は `gone`、きょう `ORDERS.perDay` 枚納めていれば `limit`
+   * 皿が足りなければ `no-material`、納めた注文・板が入れ替わって料理が違う注文は `gone`、きょう `ORDERS.perDay` 枚納めていれば `limit`。
+   * `day` は押した板の日付（`Me.orders.day`）。控えた板の日付と違えば `gone`（6-3）
    */
-  | { op: string; type: "order"; i: number; slug: string }
+  | { op: string; type: "order"; i: number; slug: string; day?: string }
   | { op: string; type: "skip"; job: "errand" | string; source: "jewel" | "ad"; ticket?: string }
+  /**
+   * **案内の最後の段**（運営の決定 6-5）。はじめに配ったジュエルが残っていれば、`tutorialSkip` が返す用事を
+   * その残りで終わらせ、なお残る分は0にそろえる（案内が終わった画面と、口の `Me.jewels.starter` を合わせる）。
+   * 投げ銭のジュエルには触らない。残りが無ければ何も変えずに通る
+   */
+  | { op: string; type: "tutorial.end" }
   /** 畑に手持ちの作物を1つ植える（`fert` なら肥料も1つ使う）。区画が開いていない・ふさがっている・作物が無いは断る */
   | { op: string; type: "farm.plant"; field: string; crop: MaterialId; fert: boolean }
   /** 畑の区画を収穫する（待ち時間の前は `not-done`） */
   | { op: string; type: "farm.harvest"; field: string }
   /** 肥料を買う。`n` は 1〜`FARM.fertilizer.maxBuy`。持てる数（`maxHold`）を超える分・コインが足りないは断る */
   | { op: string; type: "fert.buy"; n: number }
+  /**
+   * 売店で素材を買う（運営の決定 6-2）。`key` は素材（`m:`）だけ・`n` は 1〜`STALL.perDay`。値段は口が `stallPrice` から決める。
+   * きょう（`adDay`）の買った数と合わせて `STALL.perDay` を超えるなら `limit`、コインが足りなければ `coins`。払ったコインは島から出る
+   */
+  | { op: string; type: "stall.buy"; key: ItemKey; n: number }
   | { op: string; type: "ad.ticket" }
   | { op: string; type: "wear"; wear: Wear }
   /**
@@ -1493,6 +1604,8 @@ export type Why =
   /** レシピ屋の並びで1つ前の料理が、まだ星 `RECIPE_STARS_TO_UNLOCK` に届いていない（`recipeUnlocked`） */
   | "locked"
   | "no-material"
+  /** その料理をもう `DISH_CAP` 皿持っている（かまどの中の分も数える。運営の決定 6-1） */
+  | "full"
   | "busy"
   | "not-done"
   | "stove-closed"

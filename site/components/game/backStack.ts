@@ -1,38 +1,153 @@
 /**
- * メニューと板が分け合う、端末の「戻る」の1段。
+ * 島が持つ、端末の「戻る」の段。
  *
- * 開いたものが1つでもあれば履歴に1段だけ積み、戻るでその全部を閉じる（ページの外へは出ない）。
- * 板どうしの切り替え・メニューのタイルから板へ移るときは積み直さない（持ち手が替わるだけ）。
- * 戻る以外で全部が閉じたときだけ、積んだ1段を自分で戻す（次の戻るで前のページへ出られるように）。
- * 持ち手が離れてから戻すまでを1拍待つのは、同じ描画でメニューが閉じて板が開くとき、段を渡すため。
+ * 段は名前で重なる。下から「近景」（`near`。島に降りているあいだ）と「重ね」（`overlay`。メニューと板）。
+ * 1つの段は履歴の1段にあたり、戻るでいちばん上の段だけを閉じる:
+ *   - 近景で板を開いている → 戻るで板だけ閉じる → もう一度戻るで全景へ（ページの外へは出ない）
+ *   - 全景には段が無い → 戻るはふつうにページを離れる
+ *
+ * 同じ名前の段がいちばん上にあれば、持ち手を足すだけで積み直さない（板どうしの切り替え・メニューの
+ * タイルから板へ移るとき。持ち手が替わるだけ）。戻る以外で段の持ち手が全部離れたら、積んだ段を自分で
+ * 戻す（次の戻るで1つ下の段、または前のページへ出られるように）。持ち手が離れてから戻すまでを1拍待つのは、
+ * 同じ描画でメニューが閉じて板が開くとき、段を渡すため。
+ *
+ * 履歴の状態には、その段の深さ（下から1・2…）を書く。自分で戻した（`history.go`）ぶんの popstate は
+ * 数えて読み捨て、その間に積まれた段は、戻りきってから積む（戻る途中で積むと、戻り先がずれる）。
+ *
+ * **扉からページへ出て戻る**（第5周レビュー bugs 3）: 歩く画面の扉（住んでる人へ・作った料理へ など）を押したら、
+ * 出る直前に、いまの履歴の段（近景）へ扉の id を書く（`markDoor`）。端末の戻るでその段へ帰ってきたら、島の枠が
+ * `doorBack` で読み、表紙を経ずに扉の前から歩く画面を起こす。段の数え方（上の2段の決まり）は変えない。
+ * 履歴の状態が読めない端末のために、同じものを sessionStorage にも控える（同じ道・同じ深さのときだけ使う）。
  */
 const KEY = "gameOverlay";
-const holders = new Set<{ onPop: () => void }>();
+/** 扉の id を書く鍵（履歴の状態と sessionStorage で同じ） */
+const DOOR = "gameDoor";
+/** sessionStorage の控えを信じる長さ（ページで遊んで戻るまで） */
+const DOOR_TTL = 2 * 60 * 60 * 1000;
+
+type Holder = { onPop: () => void };
+type Layer = { name: string; holders: Set<Holder> };
+
+const stack: Layer[] = [];
+/** 自分で戻して、まだ popstate が届いていない数 */
+let pending = 0;
 let listening = false;
 
-const onTop = () => !!(window.history.state as Record<string, unknown> | null)?.[KEY];
-
-function pop() {
-  /* まだ自分の段の上にいる（進むで戻ってきた）なら何もしない */
-  if (onTop()) return;
-  const hs = [...holders];
-  holders.clear();
-  for (const h of hs) h.onPop();
+/** いまの履歴の段の深さ（島の段の外なら 0） */
+function depth(): number {
+  const v = (window.history.state as Record<string, unknown> | null)?.[KEY];
+  return typeof v === "number" ? v : v ? 1 : 0;
 }
 
-/** 戻るの1段を持つ。返す関数で手放す（戻るで閉じたあとに呼んでも何もしない） */
-export function holdBack(onPop: () => void): () => void {
+/** 履歴の段を、島の段の数にそろえる（足りなければ積み、余れば戻す） */
+function sync() {
+  if (pending > 0) return;
+  let cur = depth();
+  while (cur < stack.length) {
+    cur++;
+    window.history.pushState({ ...(window.history.state ?? {}), [KEY]: cur }, "");
+  }
+  if (cur > stack.length) {
+    pending++;
+    window.history.go(stack.length - cur);
+  }
+}
+
+function onPopState() {
+  if (pending > 0) {
+    pending--;
+    sync();
+    return;
+  }
+  const d = depth();
+  /* 進むで段の上に戻ってきた・同じ段のまま、なら何もしない */
+  if (d >= stack.length) return;
+  const gone = stack.splice(d).reverse();
+  for (const l of gone) {
+    const hs = [...l.holders];
+    l.holders.clear();
+    for (const h of hs) h.onPop();
+  }
+  /* 下に、もう持ち手の居ない段が残っていれば、それも戻す（戻るが1回空振りしないように） */
+  setTimeout(settle, 0);
+}
+
+/** 上から続く、持ち手の居ない段を下ろし、その分だけ履歴を戻す */
+function settle() {
+  let n = 0;
+  while (n < stack.length && stack[stack.length - 1 - n].holders.size === 0) n++;
+  if (!n) return;
+  stack.splice(stack.length - n);
+  sync();
+}
+
+/**
+ * 戻るの段を持つ。`name` が同じ段がいちばん上にあれば、そこに相乗りする。
+ * 返す関数で手放す（戻るで閉じたあとに呼んでも何もしない）
+ */
+export function holdBack(onPop: () => void, name = "overlay"): () => void {
   if (!listening) {
-    window.addEventListener("popstate", pop);
+    window.addEventListener("popstate", onPopState);
     listening = true;
   }
-  const h = { onPop };
-  holders.add(h);
-  if (!onTop()) window.history.pushState({ ...(window.history.state ?? {}), [KEY]: 1 }, "");
+  const h: Holder = { onPop };
+  const top = stack[stack.length - 1];
+  let layer: Layer;
+  if (top && (top.name === name || top.holders.size === 0)) {
+    /* 同じ段に相乗り。手放されて下ろす前の空の段は、そのまま引き継ぐ（履歴を戻して積み直さない） */
+    top.name = name;
+    layer = top;
+  } else {
+    layer = { name, holders: new Set() };
+    stack.push(layer);
+  }
+  layer.holders.add(h);
+  sync();
   return () => {
-    if (!holders.delete(h)) return;
-    setTimeout(() => {
-      if (holders.size === 0 && onTop()) window.history.back();
-    }, 0);
+    if (!layer.holders.delete(h)) return;
+    setTimeout(settle, 0);
   };
+}
+
+/** 確かめの道具のための口（いま積んでいる段の名前。下から） */
+export function backLayers(): string[] {
+  return stack.map((l) => l.name);
+}
+
+/**
+ * 歩く画面の扉からページへ出る直前に呼ぶ。いまの履歴の段（近景）に扉の id を書く。
+ * 近景の段の外（全景）では何もしない（全景の戻るは、ふつうにページを離れる）
+ */
+export function markDoor(spot: string): void {
+  const d = depth();
+  if (d < 1) return;
+  window.history.replaceState({ ...(window.history.state ?? {}), [DOOR]: spot }, "");
+  try {
+    window.sessionStorage?.setItem(DOOR, JSON.stringify({ path: window.location.pathname, depth: d, spot, t: Date.now() }));
+  } catch {
+    /* 控えられない端末（容量・私的ブラウズ）は、履歴の状態だけで戻す */
+  }
+}
+
+/**
+ * 戻るで扉の段へ帰ってきたなら、その扉の id。そうでなければ null。
+ * いまの履歴の段が近景（深さ 1 以上）で、そこに扉の id が書いてあるときだけ返す
+ */
+export function doorBack(): string | null {
+  const d = depth();
+  if (d < 1) return null;
+  const v = (window.history.state as Record<string, unknown> | null)?.[DOOR];
+  try {
+    /* 控えは1回だけ使う（あとで同じ深さの段を開き直したときに、古い扉へ戻さない） */
+    const raw = window.sessionStorage?.getItem(DOOR);
+    if (raw) window.sessionStorage.removeItem(DOOR);
+    if (typeof v === "string" && v) return v;
+    if (!raw) return null;
+    const m = JSON.parse(raw) as { path?: string; depth?: number; spot?: string; t?: number };
+    if (m.path === window.location.pathname && m.depth === d && typeof m.spot === "string" && Date.now() - (m.t ?? 0) < DOOR_TTL) return m.spot;
+  } catch {
+    if (typeof v === "string" && v) return v;
+    /* 読めなければ、扉の前には戻さない（表紙から） */
+  }
+  return null;
 }

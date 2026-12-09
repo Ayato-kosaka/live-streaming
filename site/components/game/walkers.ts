@@ -430,12 +430,20 @@ export function startWalk(o: WalkOpts): () => void {
 /* ------------------------------------------------------------ 見本（手元の配りで、同じ箱の別のタブ） */
 
 const MOCK_KEY = "island-game:walk:mock";
+/**
+ * 見本の歩く人の絵。手元の配りにはキャラクターの絵の口が無いので、島の住人の絵（`art.ts` の `villager-*`）で描く。
+ * 名前は出さない（`scene.ts` の `makeWalker` が `art:` を見て絵を替える）
+ */
+const MOCK_BOT_ART = ["art:villager-b", "art:villager-c", "art:villager-e"];
 
 /**
  * 見本の行き来。同じ箱（同じ origin）のタブどうしで、localStorage を印の入れ物にする。
  * サーバーの時刻の代わりに手元の時計。`who` が鍵（`?walkas=` の絵）
+ *
+ * `bots` を渡すと、タブが1つでも、島の住人の絵で `bots` 人が自分のそばを輪になって歩く
+ * （オーナー 2026-12-09「ほかの人がモックで動いて見える」）。見本の画面だけ。`walkers_selftest.mjs` は渡さない（印の行き来だけを測る）
  */
-export function mockWalk(who: string): WalkLink {
+export function mockWalk(who: string, opt: { bots?: number; at?: () => { x: number; y: number } | null } = {}): WalkLink {
   const all = (): Record<string, WalkRow> => {
     try {
       return JSON.parse(localStorage.getItem(MOCK_KEY) ?? "{}") as Record<string, WalkRow>;
@@ -449,6 +457,37 @@ export function mockWalk(who: string): WalkLink {
     localStorage.setItem(MOCK_KEY, JSON.stringify(a));
   };
   let lastMark: WalkMark | null = null;
+  /* 歩く見本の人。絵は島の住人の絵（`MOCK_BOT_ART`）。輪の中心は書いた点で止め、自分が遠く（別の遊び場）へ
+     移ったときだけ置き直す（そばを歩くあいだは追いかけない。近景の画面の外で回って「0人」に見えない） */
+  let botIcons: string[] | null = null;
+  let botAt: { x: number; y: number } | null = null;
+  const botRows = async (): Promise<WalkRow[]> => {
+    const n = opt.bots ?? 0;
+    /* 自分の印（キャラクターの姿で歩くとき）か、いまの足元（あやとの姿のときは印を書かない） */
+    const m = lastMark ?? opt.at?.() ?? null;
+    if (!n || !m) return [];
+    botIcons ??= MOCK_BOT_ART.slice(0, n);
+    if (!botAt || Math.hypot(m.x - botAt.x, m.y - botAt.y) > 320) botAt = { x: m.x, y: m.y };
+    const at0 = botAt;
+    const t = Date.now();
+    const k = botIcons.length;
+    return botIcons.map((icon, i) => {
+      const a = t / 6000 + (i * 2 * Math.PI) / k;
+      const r = 70 + i * 24;
+      return {
+        icon,
+        x: Math.round(at0.x + Math.cos(a) * r),
+        y: Math.round(at0.y + Math.sin(a) * r * 0.5),
+        dir: "side",
+        left: Math.sin(a) > 0,
+        walking: true,
+        wear: null,
+        key: `mock:bot:${i}`,
+        at: t,
+        gone: false,
+      } satisfies WalkRow;
+    });
+  };
   return {
     self: async () => who,
     async put(m) {
@@ -461,7 +500,7 @@ export function mockWalk(who: string): WalkLink {
       lastMark = null;
     },
     async read(since) {
-      return Object.values(all()).filter((r) => r.at > since);
+      return [...Object.values(all()).filter((r) => r.at > since), ...(await botRows())];
     },
   };
 }

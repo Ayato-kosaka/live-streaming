@@ -439,7 +439,8 @@ export async function runAct(
   const seed = newSeed();
   const ticket = newId();
   const shard = randomInt(0, SHARD_COUNT);
-  const wantsLots = act.type === "skip" && act.source === "jewel";
+  const wantsLots = (act.type === "skip" && act.source === "jewel") ||
+    act.type === "tutorial.end";
   return runTx(async (tx): Promise<Out> => {
     /* 読みは1本ずつ（くらし → ジュエル）。並べても SDK は取引の番号を待って
        順に送るので遅くならず、閉じた取引の答えを受けるところも1つに絞れる */
