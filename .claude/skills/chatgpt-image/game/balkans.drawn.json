@@ -2299,70 +2299,66 @@
   }
  },
  "ferris-wheel-built": {
-  "job": "ferris-wheel-built2",
-  "v": 2,
-  "prompt_sha": "55b7e91960",
-  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18a53c-0a00-83ec-8881-d56247918ced",
+  "job": "ferris-wheel-built3",
+  "v": 3,
+  "prompt_sha": "ad40c7d3c1",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18e87e-1098-83ee-be24-8f7c53849663",
   "drawn": "2026-12-09",
   "step": 8,
-  "thread": "s8-ferris-wheel-built",
+  "thread": "s8-ferris-wheel-built-v3",
   "refs": [
    "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
    "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
-   "photo-deacbd98d01e.png",
-   "photo-768ee4d5ff13.png"
+   "photo-17059747cdda.png",
+   "photo-deacbd98d01e.png"
   ],
-  "why": "オーナーの指摘 0-14: 観覧車を実物に寄せる（白い骨組み・白いゴンドラ・虹色の電球・足元の白い柵と小屋）",
+  "why": "オーナーの指摘 0-14: 観覧車を実物に寄せる。カード（11-29）の緑一色の LED・細いスポーク多数・白い四角い箱のゴンドラ（第5周）",
   "file": "/game/plot/ferris-wheel-built.webp",
-  "w": 1188,
-  "h": 1078,
+  "w": 992,
+  "h": 1069,
   "anchor": [
-   0.48,
-   0.973
+   0.475,
+   0.979
   ],
   "cutout": false,
-  "specks_dropped": 78,
-  "obj_h_raw": 1107,
+  "specks_dropped": 109,
+  "obj_h_raw": 1196,
   "need_h": 1025.0,
-  "scale": 0.9259,
-  "bytes": 142520,
+  "scale": 0.857,
+  "bytes": 204844,
   "shadow": {
-   "px": 6187,
-   "q95_before": 145,
-   "scale": 0.793
+   "px": 3975,
+   "q95_before": 100,
+   "scale": 1.15
   },
   "checks": {
    "A1": {
     "ok": true,
-    "value": "物の背 1107px / 要 1025px"
+    "value": "物の背 1196px / 要 1025px"
    },
    "A6": {
     "ok": true,
-    "value": "上45%の白 14.8%"
+    "value": "上45%の白 9.5%"
    },
    "A7": {
     "ok": false,
-    "value": "影でない半端な alpha 1454px（物の 0.22%。湯気・煙なら目で見る）・白い縁 74/19020（0.39%）・穴 26（162768px。目で見る）・離れた粒 0"
+    "value": "影でない半端な alpha 53395px（物の 8.62%。湯気・煙なら目で見る）・白い縁 60/29845（0.20%）・穴 53（197876px。目で見る）・離れた粒 0"
    },
    "A8": {
     "ok": true,
-    "value": "縁差 0.031・暗5% 0.55・彩度 0.19・影 18.6・影の重心 +81px（右が +）・色 #A7A2B8・黄土の上で 中央値 16.3 段・90%点 47.4 段暗く（線 10・25。5750px）"
+    "value": "縁差 0.031・暗5% 0.50・彩度 0.16・影 39.6・影の重心 +59px（右が +）・色 #7DBD88・黄土の上で 中央値 24.8 段・90%点 45.6 段暗く（線 10・25。3975px）"
    },
    "A9": {
     "ok": true,
-    "value": "足元の線 左 +0.1°・右 -0.1°（戸口の向きは目で見る）"
+    "value": "足元の線 左 +0.1°・右 +0.1°（戸口の向きは目で見る）"
    },
    "A11": {
-    "ok": true,
-    "value": "足もとの雪の縁 15px（背の 1.4%）・下12%の芝色 4.5%"
+    "ok": false,
+    "value": "足もとの雪の縁 21px（背の 1.8%）・下12%の芝色 5.4%"
    },
    "A12": {
     "ok": false,
-    "value": "webp 139.2KB / 見込み 46.1KB ×1.5 = 69.2KB"
-   },
-   "A2": {
-    "ok": true,
-    "value": "いちばん重なる相手 legends-rotunda・IoU 0.584（15品で）"
+    "value": "webp 200.0KB / 見込み 46.1KB ×1.5 = 69.2KB"
    }
   }
  },
@@ -2882,6 +2878,182 @@
    "scale": 0.661
   }
  },
+ "menu-bag": {
+  "job": "menu-bag",
+  "v": 1,
+  "prompt_sha": "e8694f3539",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18ec60-6d3c-83ee-ac1e-916408fa6e9e",
+  "drawn": "2026-12-09",
+  "step": 20,
+  "thread": "s20-menu-bag",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-rare-gear-rare-gear-135577dd.png"
+  ],
+  "file": "/game/ui/menu-bag.webp",
+  "w": 256,
+  "h": 251,
+  "anchor": [
+   0.498,
+   0.976
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 1015,
+  "need_h": 320.0,
+  "scale": 0.2357,
+  "bytes": 9992,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1015px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 8px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/4830（0.00%）・穴 1（12341px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 9.8KB / 見込み 11.7KB ×1.5 = 17.6KB"
+   }
+  }
+ },
+ "menu-book": {
+  "job": "menu-book",
+  "v": 1,
+  "prompt_sha": "547fd1ec1c",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18ec60-6d3c-83ee-ac1e-916408fa6e9e",
+  "drawn": "2026-12-09",
+  "step": 20,
+  "thread": "s20-menu-bag",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-rare-gear-rare-gear-135577dd.png"
+  ],
+  "file": "/game/ui/menu-book.webp",
+  "w": 256,
+  "h": 229,
+  "anchor": [
+   0.551,
+   0.974
+  ],
+  "cutout": false,
+  "specks_dropped": 1,
+  "obj_h_raw": 1001,
+  "need_h": 320.0,
+  "scale": 0.2173,
+  "bytes": 11262,
+  "shadow": {
+   "px": 2,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1001px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 17px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/4460（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 11.0KB / 見込み 11.7KB ×1.5 = 17.6KB"
+   }
+  }
+ },
+ "menu-farm": {
+  "job": "menu-farm",
+  "v": 1,
+  "prompt_sha": "4975efdd4d",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18ec60-6d3c-83ee-ac1e-916408fa6e9e",
+  "drawn": "2026-12-09",
+  "step": 20,
+  "thread": "s20-menu-bag",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-rare-gear-rare-gear-135577dd.png"
+  ],
+  "file": "/game/ui/menu-farm.webp",
+  "w": 256,
+  "h": 203,
+  "anchor": [
+   0.738,
+   0.97
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 917,
+  "need_h": 320.0,
+  "scale": 0.2102,
+  "bytes": 10440,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 917px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 13px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/4680（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 10.2KB / 見込み 11.7KB ×1.5 = 17.6KB"
+   }
+  }
+ },
+ "menu-island": {
+  "job": "menu-island",
+  "v": 1,
+  "prompt_sha": "89f8a891ba",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18ec60-6d3c-83ee-ac1e-916408fa6e9e",
+  "drawn": "2026-12-09",
+  "step": 20,
+  "thread": "s20-menu-bag",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-rare-gear-rare-gear-135577dd.png"
+  ],
+  "file": "/game/ui/menu-island.webp",
+  "w": 256,
+  "h": 225,
+  "anchor": [
+   0.5,
+   0.978
+  ],
+  "cutout": false,
+  "specks_dropped": 1,
+  "obj_h_raw": 1021,
+  "need_h": 320.0,
+  "scale": 0.2102,
+  "bytes": 10752,
+  "shadow": {
+   "px": 0,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1021px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/4696（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 10.5KB / 見込み 11.7KB ×1.5 = 17.6KB"
+   }
+  }
+ },
  "mineral-baths-built": {
   "job": "mineral-baths-built",
   "v": 1,
@@ -3011,124 +3183,127 @@
   }
  },
  "npc-fred": {
-  "job": "npc-fred",
-  "v": 1,
-  "prompt_sha": "012d54056d",
-  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18bed7-ded0-83e8-869c-d141f91e620b",
+  "job": "npc-fred2",
+  "v": 2,
+  "prompt_sha": "004c09d1d6",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18e96a-d610-83ee-84d8-7437302b312f",
   "drawn": "2026-12-09",
   "step": 19,
-  "thread": "s19-npc-fred",
+  "thread": "s19-npc-fred-v2",
   "refs": [
    "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
    "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
   ],
+  "why": "オーナーの描写（12/09）に合わせて頼み書きを直した（エプロン・整えたひげ・腕組みを外す）。描き直しは新しい会話で",
   "file": "/game/npc/npc-fred.webp",
-  "w": 177,
-  "h": 362,
+  "w": 182,
+  "h": 367,
   "anchor": [
-   0.404,
-   0.967
+   0.459,
+   0.959
   ],
   "cutout": false,
-  "specks_dropped": 3,
-  "obj_h_raw": 1444,
+  "specks_dropped": 5,
+  "obj_h_raw": 1194,
   "need_h": 344.4,
-  "scale": 0.2385,
-  "bytes": 11884,
+  "scale": 0.2885,
+  "bytes": 12362,
   "shadow": {
-   "px": 18194,
-   "q95_before": 187,
-   "scale": 0.615
+   "px": 22311,
+   "q95_before": 148,
+   "scale": 0.777
   },
   "checks": {
    "A1": {
     "ok": true,
-    "value": "物の背 1444px / 要 344px"
+    "value": "物の背 1194px / 要 344px"
    },
    "A7": {
     "ok": true,
-    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/8111（0.00%）・穴 4（18865px。目で見る）・離れた粒 0"
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/5978（0.00%）・穴 3（8458px。目で見る）・離れた粒 0"
    },
    "A12": {
     "ok": true,
-    "value": "webp 11.6KB / 見込み 19.5KB ×1.5 = 29.3KB"
+    "value": "webp 12.1KB / 見込み 19.5KB ×1.5 = 29.3KB"
    }
   }
  },
  "npc-fred-side": {
-  "job": "npc-fred-side",
-  "v": 1,
-  "prompt_sha": "75e24e3bb3",
-  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18bed7-ded0-83e8-869c-d141f91e620b",
+  "job": "npc-fred-side2",
+  "v": 2,
+  "prompt_sha": "2cf7576180",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18e96a-d610-83ee-84d8-7437302b312f",
   "drawn": "2026-12-09",
   "step": 19,
-  "thread": "s19-npc-fred",
+  "thread": "s19-npc-fred-v2",
   "refs": [
    "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
    "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
   ],
+  "why": "オーナーの描写（12/09）に合わせて頼み書きを直した（エプロン・整えたひげ・腕組みを外す）。描き直しは新しい会話で",
   "file": "/game/npc/npc-fred-side.webp",
-  "w": 187,
-  "h": 365,
+  "w": 181,
+  "h": 373,
   "anchor": [
-   0.532,
-   0.959
+   0.497,
+   0.944
   ],
   "cutout": false,
-  "specks_dropped": 6,
-  "obj_h_raw": 1389,
+  "specks_dropped": 0,
+  "obj_h_raw": 1204,
   "need_h": 344.4,
-  "scale": 0.248,
-  "bytes": 12478,
+  "scale": 0.2861,
+  "bytes": 10930,
   "shadow": {
-   "px": 41376,
-   "q95_before": 245,
-   "scale": 0.469
+   "px": 38607,
+   "q95_before": 154,
+   "scale": 0.747
   },
   "checks": {
    "A1": {
     "ok": true,
-    "value": "物の背 1389px / 要 344px"
+    "value": "物の背 1204px / 要 344px"
    },
    "A7": {
     "ok": true,
-    "value": "影でない半端な alpha 2px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/7672（0.00%）・穴 4（20832px。目で見る）・離れた粒 0"
+    "value": "影でない半端な alpha 13px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/5863（0.00%）・穴 3（22063px。目で見る）・離れた粒 0"
    },
    "A12": {
     "ok": true,
-    "value": "webp 12.2KB / 見込み 19.5KB ×1.5 = 29.3KB"
+    "value": "webp 10.7KB / 見込み 19.5KB ×1.5 = 29.3KB"
    }
   }
  },
  "npc-nextlevel": {
-  "job": "npc-nextlevel",
-  "v": 1,
-  "prompt_sha": "16f56aba16",
-  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18bf91-2144-83ec-bb92-913be66b0b2f",
+  "job": "npc-nextlevel2",
+  "v": 2,
+  "prompt_sha": "2696fd001b",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18ea46-645c-83ec-bc2c-8f42729cdda7",
   "drawn": "2026-12-09",
   "step": 19,
-  "thread": "s19-npc-nextlevel",
+  "thread": "s19-npc-nextlevel-v2",
   "refs": [
    "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
    "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
   ],
+  "why": "オーナーの描写（12/09）に合わせて頼み書きを直した（エプロン・整えたひげ・腕組みを外す）。描き直しは新しい会話で",
   "file": "/game/npc/npc-nextlevel.webp",
-  "w": 180,
-  "h": 370,
+  "w": 200,
+  "h": 366,
   "anchor": [
-   0.494,
-   0.949
+   0.492,
+   0.959
   ],
   "cutout": false,
-  "specks_dropped": 0,
+  "specks_dropped": 1,
   "obj_h_raw": 1346,
   "need_h": 344.4,
   "scale": 0.2559,
-  "bytes": 10784,
+  "bytes": 11198,
   "shadow": {
-   "px": 31881,
-   "q95_before": 134,
-   "scale": 0.858
+   "px": 25255,
+   "q95_before": 113,
+   "scale": 1.018
   },
   "checks": {
    "A1": {
@@ -3137,56 +3312,57 @@
    },
    "A7": {
     "ok": true,
-    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 1/5598（0.02%）・穴 1（9480px。目で見る）・離れた粒 0"
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/6329（0.00%）・穴 1（4050px。目で見る）・離れた粒 0"
    },
    "A12": {
     "ok": true,
-    "value": "webp 10.5KB / 見込み 19.5KB ×1.5 = 29.3KB"
+    "value": "webp 10.9KB / 見込み 19.5KB ×1.5 = 29.3KB"
    }
   }
  },
  "npc-nextlevel-side": {
-  "job": "npc-nextlevel-side",
-  "v": 1,
-  "prompt_sha": "87fc7419a1",
-  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18bf91-2144-83ec-bb92-913be66b0b2f",
+  "job": "npc-nextlevel-side2",
+  "v": 2,
+  "prompt_sha": "74acc5bec4",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18ea46-645c-83ec-bc2c-8f42729cdda7",
   "drawn": "2026-12-09",
   "step": 19,
-  "thread": "s19-npc-nextlevel",
+  "thread": "s19-npc-nextlevel-v2",
   "refs": [
    "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
    "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
   ],
+  "why": "オーナーの描写（12/09）に合わせて頼み書きを直した（エプロン・整えたひげ・腕組みを外す）。描き直しは新しい会話で",
   "file": "/game/npc/npc-nextlevel-side.webp",
-  "w": 201,
-  "h": 367,
+  "w": 197,
+  "h": 364,
   "anchor": [
-   0.483,
-   0.954
+   0.513,
+   0.962
   ],
   "cutout": false,
-  "specks_dropped": 0,
-  "obj_h_raw": 1333,
+  "specks_dropped": 18,
+  "obj_h_raw": 1289,
   "need_h": 344.4,
-  "scale": 0.2584,
-  "bytes": 12124,
+  "scale": 0.2672,
+  "bytes": 10652,
   "shadow": {
-   "px": 46289,
-   "q95_before": 203,
-   "scale": 0.567
+   "px": 28319,
+   "q95_before": 167,
+   "scale": 0.689
   },
   "checks": {
    "A1": {
     "ok": true,
-    "value": "物の背 1333px / 要 344px"
+    "value": "物の背 1289px / 要 344px"
    },
    "A7": {
     "ok": true,
-    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/7017（0.00%）・穴 2（11267px。目で見る）・離れた粒 0"
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 2/6361（0.03%）・穴 1（13299px。目で見る）・離れた粒 0"
    },
    "A12": {
     "ok": true,
-    "value": "webp 11.8KB / 見込み 19.5KB ×1.5 = 29.3KB"
+    "value": "webp 10.4KB / 見込み 19.5KB ×1.5 = 29.3KB"
    }
   }
  },
@@ -3945,69 +4121,111 @@
   }
  },
  "statue-bridge-built": {
-  "job": "statue-bridge-built",
-  "v": 1,
-  "prompt_sha": "8c9211b99b",
-  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18a59b-7c14-83ee-bcfc-017951f1bb7d",
+  "job": "statue-bridge-built4",
+  "v": 4,
+  "prompt_sha": "48635bcf71",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18f0ef-c81c-83ec-a383-c81207cfa8d8",
   "drawn": "2026-12-09",
   "step": 12,
   "thread": null,
   "refs": [
    "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
    "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
-   "photo-89d6ae199045.png"
+   "ref-npc-fred-npc-fred2-40e05b2a.png",
+   "photo-89d6ae199045.png",
+   "photo-a32c17bb2f54.png"
   ],
-  "why": "オーナーの名指し（decisions2 0-14）: 銅像の並ぶ橋。配信の写真を参照に",
+  "why": "オーナーの名指し（decisions2 0-14）: 銅像の並ぶ橋。像を主人公より背の高い立像に（第5周 v4。四隅の4体を誇張。背の比べに出会った人の絵を添える）",
   "file": "/game/plot/statue-bridge-built.webp",
-  "w": 1919,
-  "h": 650,
+  "w": 930,
+  "h": 635,
   "anchor": [
-   0.499,
-   0.957
+   0.489,
+   0.97
   ],
   "cutout": false,
-  "specks_dropped": 201,
-  "obj_h_raw": 694,
+  "specks_dropped": 54,
+  "obj_h_raw": 931,
   "need_h": 600.0,
-  "scale": 0.8646,
-  "bytes": 146184,
+  "scale": 0.6445,
+  "bytes": 70326,
   "shadow": {
-   "px": 71232,
-   "q95_before": 184,
-   "scale": 0.625
+   "px": 62919,
+   "q95_before": 191,
+   "scale": 0.602
   },
   "checks": {
    "A1": {
     "ok": true,
-    "value": "物の背 694px / 要 600px"
+    "value": "物の背 931px / 要 600px"
    },
    "A6": {
     "ok": true,
-    "value": "上45%の白 17.4%"
+    "value": "上45%の白 11.6%"
    },
    "A7": {
-    "ok": false,
-    "value": "影でない半端な alpha 28417px（物の 3.14%。湯気・煙なら目で見る）・白い縁 13/15496（0.08%）・穴 28（7424px。目で見る）・離れた粒 0"
+    "ok": true,
+    "value": "影でない半端な alpha 629px（物の 0.08%。湯気・煙なら目で見る）・白い縁 5/12290（0.04%）・穴 19（8598px。目で見る）・離れた粒 0"
    },
    "A8": {
     "ok": true,
-    "value": "縁差 0.008・暗5% 0.44・彩度 0.19・影 38.8・影の重心 +32px（右が +）・色 #575F7D・黄土の上で 中央値 36.1 段・90%点 48.8 段暗く（線 10・25。67513px）"
+    "value": "縁差 0.024・暗5% 0.33・彩度 0.20・影 51.0・影の重心 +47px（右が +）・色 #515A7A・黄土の上で 中央値 41.6 段・90%点 48.8 段暗く（線 10・25。60824px）"
    },
    "A9": {
-    "ok": true,
-    "value": "足元の線 左 -0.2°・右 +0.8°（戸口の向きは目で見る）"
+    "ok": false,
+    "value": "足元の線 左 -2.6°・右 +3.1°（戸口の向きは目で見る）"
    },
    "A11": {
     "ok": true,
-    "value": "足もとの雪の縁 21px（背の 3.0%）・下12%の芝色 0.0%"
+    "value": "足もとの雪の縁 23px（背の 2.5%）・下12%の芝色 0.0%"
    },
    "A12": {
     "ok": false,
-    "value": "webp 142.8KB / 見込み 43.9KB ×1.5 = 65.9KB"
-   },
-   "A2": {
+    "value": "webp 68.7KB / 見込み 43.9KB ×1.5 = 65.9KB"
+   }
+  }
+ },
+ "store-shelf": {
+  "job": "store-shelf",
+  "v": 1,
+  "prompt_sha": "e8c77f75f6",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18f3b6-c7c4-83ec-958a-f9c2ced52c40",
+  "drawn": "2026-12-09",
+  "step": 21,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-discount-store-discount-store-29836c39.png"
+  ],
+  "file": "/game/ui/store-shelf.webp",
+  "w": 720,
+  "h": 245,
+  "anchor": [
+   0.5,
+   0.963
+  ],
+  "cutout": false,
+  "specks_dropped": 1,
+  "obj_h_raw": 649,
+  "need_h": 320.0,
+  "scale": 0.3432,
+  "bytes": 30764,
+  "shadow": {
+   "px": 28373,
+   "dropped": true
+  },
+  "checks": {
+   "A1": {
     "ok": true,
-    "value": "いちばん重なる相手 wardrobe-house・IoU 0.354（15品で）"
+    "value": "物の背 649px / 要 320px"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 47172px（物の 3.94%。湯気・煙なら目で見る）・白い縁 13/5934（0.22%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 30.0KB / 見込み 39.1KB ×1.5 = 58.6KB"
    }
   }
  },

@@ -14,6 +14,10 @@ import { Panel } from "./Help";
 import { Coin, Go, Pic, type Play } from "./ui";
 import { countWord, haveWord, itemOf } from "./words";
 import { STORE_LABEL } from "./keepers";
+import { storeShelfArt } from "./art";
+
+/** 板の頭の棚の帯（素材の行だけだと市場と同じ画面に見えた。r3 requests 高）。届いていなければ出さない */
+const SHELF = storeShelfArt();
 
 /** 1回に選べる個数（残りより多いものは出さない） */
 const LOTS = [1, 3, 5, 10] as const;
@@ -30,6 +34,7 @@ export default function StoreSheet({ p }: { p: Play }) {
       holdHeight
     >
       {/* 頭の1行は「？」と同じことを言っていたので置かない（レビュー r5 words） */}
+      {SHELF && <img className="gp-shop-shelf" src={SHELF.src} alt="" width={SHELF.w} height={SHELF.h} draggable={false} />}
       <div className="gp-shop-head">
         <span className="g-purse gp-purse">
           <Coin n={p.me.coins} size={18} />
