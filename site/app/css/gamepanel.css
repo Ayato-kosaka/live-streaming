@@ -43,7 +43,7 @@
   line-height: 1;
 }
 .gp-q:active > span,
-.gp-q.is-on > span { transform: translateY(2px); box-shadow: 0 1px 0 var(--frame-deep); background: #ffe08a; }
+.gp-q.is-on > span { transform: translateY(2px); box-shadow: 0 var(--pop-d0) 0 var(--frame-deep); background: #ffe08a; }
 .gp-q:focus-visible { outline: none; }
 .gp-q:focus-visible > span { outline: 3px solid var(--accent-2); outline-offset: 2px; }
 
