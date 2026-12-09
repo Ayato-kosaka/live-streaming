@@ -126,7 +126,7 @@
 .gp-strip p { margin: 0; font-size: 13px; font-weight: 800; line-height: 1.5; }
 .gp-strip p b { margin: 0 1px; color: var(--frame-deep); font-size: 15px; font-variant-numeric: tabular-nums; }
 .gp-strip-main { display: grid; flex: 1; gap: 6px; min-width: 0; }
-.gp-strip-tag { justify-self: start; padding: 1px 8px; border-radius: 999px; background: #fff1c2; font-size: 11.5px; font-weight: 900; color: var(--ink-2); }
+.gp-strip-tag { justify-self: start; padding: 1px 8px; border-radius: 999px; background: #fff1c2; font-size: 12.5px; font-weight: 900; color: var(--ink-2); }
 
 .gp-cards { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .gp-quest {
@@ -356,10 +356,31 @@
 .gp-date { margin-top: 4px; font-size: 12.5px; font-weight: 900; color: var(--frame-deep); font-variant-numeric: tabular-nums; }
 .gp-memory-line { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.6; overflow-wrap: anywhere; }
 .gp-links { display: flex; flex-wrap: wrap; gap: 0 16px; }
-.gp-memory.is-big { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
-.gp-memory.is-big .gp-postcard { width: min(220px, 70vw); }
-.gp-memory.is-big .gp-memory-main { justify-items: center; }
-.gp-memory.is-big .gp-links { justify-content: center; }
+/*
+ * 島の上で押したときの思い出の板。建物の絵を横幅いっぱいに（横長の絵も横に合わせる。薄緑の楕円の地は敷かない）、
+ * 下に配信の一コマを白い縁の写真（ハートピアの思い出のポラロイド）で1枚。日付と1行は写真の下の札。レビュー r6 design
+ */
+.gp-memory.is-big { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; text-align: center; }
+.gp-memory-art { display: grid; place-items: end center; width: 100%; max-height: 210px; }
+.gp-memory-art img { display: block; width: 100%; max-height: 210px; object-fit: contain; filter: drop-shadow(0 4px 3px rgba(60, 40, 10, 0.22)); }
+.gp-polaroid {
+  display: grid;
+  gap: 8px;
+  width: min(300px, 86%);
+  padding: 10px 10px 12px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 6px 16px rgba(60, 40, 10, 0.2), 0 1px 0 rgba(60, 40, 10, 0.08);
+  color: var(--ink);
+  text-decoration: none;
+  transform: rotate(-1.6deg);
+}
+.gp-polaroid img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 2px; background: #e9e2cf; }
+.gp-polaroid-cap { display: grid; gap: 2px; justify-items: center; }
+.gp-polaroid .gp-date { margin: 0; }
+.gp-polaroid .gp-memory-line { font-size: 14.5px; line-height: 1.55; }
+.gp-memory-go { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 18px; }
+.gp-memory-go .g-go { text-decoration: none; }
 
 /* ---------------------------------------------------------------- 建物図鑑（料理図鑑と同じ枠・格子・札） */
 
@@ -538,6 +559,83 @@
 /* 注文の板: 1日1枚。納めた札に印、選べなくなった札は薄く（決定 6-6） */
 .g-row.g-order { position: relative; }
 .g-row.g-order.is-off { opacity: 0.45; filter: grayscale(0.6); }
+
+/*
+ * 木の掲示板と、ピンで留めた紙の札（Hay Day の注文の板。レビュー r6 design）。札は縦に「顔・料理の大きな絵・名前・皿数・とどける」。
+ * スマホでも2列。札が1枚のときは、まん中に1枚
+ */
+.gp-orders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 12px;
+  margin: 6px 0 0;
+  padding: 20px 12px 16px;
+  list-style: none;
+  border: 3px solid #8a5a2b;
+  border-radius: 16px;
+  background:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0 2px, transparent 2px 26px),
+    linear-gradient(180deg, #c98d55, #b0733e);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 0 3px 0 #7a4c22;
+}
+.gp-orders > li { min-width: 0; }
+.gp-orders > li:only-child { grid-column: 1 / -1; justify-self: center; width: min(230px, 100%); }
+.gp-note {
+  --tilt: -1.4deg;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 16px 8px 10px;
+  border-radius: 4px;
+  background: #fffdf3;
+  box-shadow: 0 4px 6px rgba(60, 30, 5, 0.32);
+  text-align: center;
+  transform: rotate(var(--tilt));
+}
+.gp-orders > li:nth-child(even) .gp-note { --tilt: 1.2deg; }
+.gp-pin {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff9b8a 0 25%, #d9412b 60%, #9e2a1a 100%);
+  box-shadow: 0 2px 2px rgba(60, 20, 5, 0.35);
+}
+.gp-note .g-order-face { position: absolute; top: 8px; left: 8px; width: 36px; height: 36px; }
+.gp-note .g-order-pic { margin-top: 6px; }
+.gp-note .g-row-main { display: grid; justify-items: center; gap: 1px; min-width: 0; }
+.gp-note .g-name { font-size: 14.5px; }
+.gp-note .g-go { width: 100%; min-width: 0; margin-top: 4px; padding: 0 8px; }
+.gp-note.is-done { background: #fff4c4; }
+.gp-note.is-off { opacity: 0.5; filter: grayscale(0.7); }
+.gp-note-off {
+  position: absolute;
+  top: 10px;
+  right: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #ece3cc;
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 900;
+}
+/* とどけた直後: 札がピンから浮いて、少しめくれて落ち着く */
+.gp-note.is-peel { animation: gp-peel 0.6s ease-out; }
+@keyframes gp-peel {
+  0% { transform: rotate(var(--tilt)); box-shadow: 0 4px 6px rgba(60, 30, 5, 0.32); }
+  35% { transform: translateY(-10px) rotate(calc(var(--tilt) * -4)) scale(1.04); box-shadow: 0 14px 16px rgba(60, 30, 5, 0.3); }
+  100% { transform: rotate(var(--tilt)); box-shadow: 0 4px 6px rgba(60, 30, 5, 0.32); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gp-note.is-peel { animation: none; }
+}
 /* 注文した住人の顔（札の左）。料理の絵より少し大きく、地の丸に立たせる */
 .g-order-face { flex: none; width: 44px; height: 44px; object-fit: contain; border-radius: 50%; background: #e8f3fb; }
 /* 同じ注文をまとめた札の枚数（絵の右下の小さな丸） */
@@ -610,3 +708,9 @@
   line-height: 1;
 }
 .gp-book-hint { margin: 0 2px 10px; }
+
+/* レシピ屋の「買う」と、足りないときの「あと N コイン」を縦に1組（レビュー r6 design） */
+.gp-buy { display: inline-flex; flex: none; flex-direction: column; align-items: center; gap: 3px; }
+.gp-buy .g-pet-short { white-space: nowrap; }
+/* 札の上の「きょうはこれ」は、顔と重ならないよう右上に */
+.gp-note .g-order-pick { top: 8px; left: auto; right: 6px; }

@@ -208,3 +208,11 @@
 .gr-t3 td { padding: 6px 7px; }
 .gr-t3 td.gr-wrap { width: 132px; }
 .gr-t3 td small { display: block; }
+
+/* 表1（材料）も 1280 で枠から 37px はみ出していた（レビュー r6 requests）。広い画面では見出しを折って、枠の幅に収める */
+@media (min-width: 900px) {
+  #t1 .gr-t { width: 100%; min-width: 0; }
+  #t1 .gr-t thead th { white-space: normal; max-width: 7em; line-height: 1.35; }
+  #t1 .gr-t th,
+  #t1 .gr-t td { padding: 6px 7px; }
+}

@@ -129,6 +129,12 @@ const SCENE_AR = 5 / 4;
 /** 市場の絵の横÷縦（`.pl-market-art`） */
 const MARKET_AR = 16 / 10;
 
+/**
+ * 「島に、なにが建つんだろう」で絵を見せる数。21枚を全部並べると、1280 で3画面ぶん同じ下絵が続く（レビュー r6 design）。
+ * はじめの数枚で形を見せ、残りは数だけ言う
+ */
+const PLOTS_SHOWN = 6;
+
 /** 「なにをする」の4枚。字はその人がすることだけ */
 const SCENES: { id: string; title: string; line: string[]; art: (ar: number) => ReactNode }[] = [
   {
@@ -137,7 +143,7 @@ const SCENES: { id: string; title: string; line: string[]; art: (ar: number) => 
     line: ["市場も、", "レシピ屋も、", "歩いて行く"],
     art: (ar) => (
       <>
-        <Stand k="tree-poplar" x={0.2} y={0.62} w={0.16} ar={ar} />
+        <Stand k="tree-fir-snow" x={0.2} y={0.62} w={0.17} ar={ar} />
         <Stand k="lamp" x={0.78} y={0.66} w={0.1} ar={ar} />
         <Ayato x={0.5} y={0.92} w={0.29} ar={ar} />
       </>
@@ -207,9 +213,10 @@ export default function PlayPage() {
           {/* 遊ぶ島の一角。かまどの広場に立つあやとと、おつかいから戻る小鳥 */}
           <div className="pl-hero-art" role="img" aria-label="かまどの広場に立つあやとと、おつかいから戻ってくる小鳥">
             <Stand k="kitchen-plaza" x={0.5} y={0.99} w={0.86} ar={HERO_AR} eager z={1} />
-            <Stand k="tree-poplar" x={0.1} y={0.5} w={0.07} ar={HERO_AR} eager z={2} />
+            {/* 島は冬のバルカン。木は雪のモミと広場のツリー（夏のポプラ・オリーブで、案内の面だけ季節が違っていた。レビュー r6 design） */}
+            <Stand k="tree-fir-snow" x={0.1} y={0.5} w={0.09} ar={HERO_AR} eager z={2} />
             <Stand k="recipe-shop" x={0.25} y={0.55} w={0.26} ar={HERO_AR} eager z={3} />
-            <Stand k="tree-olive" x={0.86} y={0.58} w={0.17} ar={HERO_AR} eager z={3} />
+            <Stand k="xmas-tree-plaza" x={0.87} y={0.6} w={0.13} ar={HERO_AR} eager z={3} />
             <Stand k="stove-1:open" x={0.42} y={0.78} w={0.17} ar={HERO_AR} eager z={5} />
             <Ayato x={0.63} y={0.86} w={0.16} ar={HERO_AR} eager z={6} />
             <Stand k="flower-box" x={0.85} y={0.95} w={0.11} ar={HERO_AR} eager z={7} />
@@ -286,11 +293,11 @@ export default function PlayPage() {
               {/* 料理は作るだけでは進まない。とどける（決定 3-1。レビュー r5 words） */}
               <Phrase parts={["配信の街歩きで見た建物を、", "島に建てる。", "工事中の建物に", "料理をとどけたり、", "小鳥を冒険に出したりすると、", "みんなで少しずつ", "建っていく。"]} />
             </p>
-            {/* 建つ前の建物は、影絵と名前だけ（配信へのリンクは建ってから。オーナーの指摘2・決定 1-2）。
+            {/* 建つ前の建物は、色を落とした下絵と名前だけ（配信へのリンクは建ってから。オーナーの指摘2・決定 1-2）。
                 この面は島の状態を読めない静的な面なので、全部を建つ前の姿で出す。押せないので平ら。
                 状態の札（「工事まえ」）は出さない: 焼いた面なので、建ったあとも工事まえと言い続ける（§33.2。レビュー r5 words） */}
             <ul className="pl-plots">
-              {DRAWN.map((pl) => {
+              {DRAWN.slice(0, PLOTS_SHOWN).map((pl) => {
                 const p = pic(`${pl.id}:built`);
                 return (
                   <li key={pl.id}>
@@ -304,6 +311,7 @@ export default function PlayPage() {
                 );
               })}
             </ul>
+            {DRAWN.length > PLOTS_SHOWN && <p className="pl-plots-more">ほかにも {DRAWN.length - PLOTS_SHOWN}か所。どれが建つかは、島で。</p>}
             <div className="pl-stoves">
               <span className="pl-stove">
                 <img {...src(pic("stove-2:closed"))} alt="" loading="lazy" decoding="async" />

@@ -111,18 +111,22 @@ export default function ShopSheet({ p }: { p: Play }) {
               {have ? (
                 <span className="g-tag">おぼえた</span>
               ) : (
-                <Go
-                  disabled={p.busy || p.me.coins < price}
-                  onClick={async () => {
-                    const r = await p.act({ type: "recipe.buy", slug });
-                    if (r.ok) p.say(`${dishName(slug)}のレシピをおぼえたよ`);
-                  }}
-                >
-                  <span className="g-go-stack">
-                    <span>買う</span>
-                    <Coin n={price} size={13} />
-                  </span>
-                </Go>
+                /* 足りないときは、あといくらかをボタンの下に（ペット屋と同じ形。薄いボタンだけが並ぶと、押せる物の無い棚に見えた。レビュー r6 design） */
+                <span className="gp-buy">
+                  <Go
+                    disabled={p.busy || p.me.coins < price}
+                    onClick={async () => {
+                      const r = await p.act({ type: "recipe.buy", slug });
+                      if (r.ok) p.say(`${dishName(slug)}のレシピをおぼえたよ`);
+                    }}
+                  >
+                    <span className="g-go-stack">
+                      <span>買う</span>
+                      <Coin n={price} size={13} />
+                    </span>
+                  </Go>
+                  {p.me.coins < price && <span className="g-pet-short">あと {(price - p.me.coins).toLocaleString("ja-JP")} コイン</span>}
+                </span>
               )}
             </li>
           );

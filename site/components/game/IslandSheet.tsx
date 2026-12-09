@@ -363,18 +363,60 @@ const hasDate = (s: string) => /^\d{4}年/.test(s);
 
 /** 建った建物の「思い出」（この日の配信を見る・記事を読む）。一覧のカードと、島の上で押したときのパネルで同じもの */
 function Memory({ pl, leave, big }: { pl: Plot; leave: (href: string) => void; big?: boolean }) {
+  const watch = `https://www.youtube.com/watch?v=${pl.seen.videoId}${pl.seen.t ? `&t=${pl.seen.t}s` : ""}`;
+  const article = pl.article ? (
+    <a
+      className="g-link"
+      href={pl.article}
+      onClick={(e) => {
+        e.preventDefault();
+        leave(pl.article);
+      }}
+    >
+      記事を読む
+    </a>
+  ) : null;
+  if (big) {
+    /*
+     * 島の上で押したときの板。建物の絵を横幅いっぱいに、その下に配信の一コマを白い縁の写真で1枚、
+     * 日付と1行は写真の下の札に（正方形の枠に小さな絵・薄緑の楕円・下線のリンク2つで、事務的な結果表示に見えた。
+     * オーナーの「建ってから見ると思い出を振り返れる」・レビュー r6 design）。写真を押すと、その日の配信が開く
+     */
+    return (
+      <div className="gp-memory is-big">
+        <span className="gp-memory-art" aria-hidden>
+          <img src={plotArt(pl.id, true).src} alt="" draggable={false} loading="lazy" />
+        </span>
+        <a className="gp-polaroid" href={watch} target="_blank" rel="noopener noreferrer">
+          <img src={`https://i.ytimg.com/vi/${pl.seen.videoId}/mqdefault.jpg`} alt="この日の配信" width={320} height={180} loading="lazy" decoding="async" draggable={false} />
+          <span className="gp-polaroid-cap">
+            {!hasDate(pl.memory) && (
+              <time className="gp-date" dateTime={pl.seen.date}>
+                {dateWord(pl.seen.date)}
+              </time>
+            )}
+            <span className="gp-memory-line">{pl.memory}</span>
+          </span>
+        </a>
+        <span className="gp-memory-go">
+          <a className="g-go is-main" href={watch} target="_blank" rel="noopener noreferrer">
+            この日の配信を見る
+          </a>
+          {article}
+        </span>
+      </div>
+    );
+  }
   return (
-    <div className={big ? "gp-memory is-big" : "gp-memory"}>
+    <div className="gp-memory">
       <span className="gp-postcard" aria-hidden>
         <img src={plotArt(pl.id, true).src} alt="" draggable={false} loading="lazy" />
       </span>
       <div className="gp-memory-main">
-        {!big && (
-          <span className="gp-memory-head">
-            <span className="gp-badge is-built">完成</span>
-            <b className="gp-quest-name">{pl.name}</b>
-          </span>
-        )}
+        <span className="gp-memory-head">
+          <span className="gp-badge is-built">完成</span>
+          <b className="gp-quest-name">{pl.name}</b>
+        </span>
         {!hasDate(pl.memory) && (
           <time className="gp-date" dateTime={pl.seen.date}>
             {dateWord(pl.seen.date)}
@@ -382,21 +424,10 @@ function Memory({ pl, leave, big }: { pl: Plot; leave: (href: string) => void; b
         )}
         <p className="gp-memory-line">{pl.memory}</p>
         <span className="gp-links">
-          <a className="g-link" href={`https://www.youtube.com/watch?v=${pl.seen.videoId}${pl.seen.t ? `&t=${pl.seen.t}s` : ""}`} target="_blank" rel="noopener noreferrer">
+          <a className="g-link" href={watch} target="_blank" rel="noopener noreferrer">
             この日の配信を見る
           </a>
-          {pl.article && (
-            <a
-              className="g-link"
-              href={pl.article}
-              onClick={(e) => {
-                e.preventDefault();
-                leave(pl.article);
-              }}
-            >
-              記事を読む
-            </a>
-          )}
+          {article}
         </span>
       </div>
     </div>

@@ -90,6 +90,7 @@ const MARK_BASE = {
   tierRow: ".gp-tier-row",
   wearSlot: ".g-wear-slot, h3",
   petItem: ".g-pet",
+  petAsk: ".g-ask",
   /** HUD の絵のボタン（中の絵） */
   walkArt: ".gi-walk",
   watchArt: ".gm-watch",
@@ -918,8 +919,8 @@ async function checkPets(page, f) {
     if (buy) {
       await buy.click().catch(() => {});
       await sleep(600);
-      /* 確かめの1段があれば押す */
-      const yes = await page.$(`${PANEL} ${MARK.petItem} button:not([disabled])`);
+      /* 1回の押しでは買わない（確かめの板「はい／やめておく」が出る。petAsk.ts）。板の「はい」を押す */
+      const yes = (await page.$(`${PANEL} ${MARK.petAsk} .g-go.is-main:not([disabled])`)) ?? (await page.$(`${PANEL} ${MARK.petItem} button:not([disabled])`));
       if (yes && !(await page.$(`${PANEL} ${MARK.petItem}.is-have`))) await yes.click().catch(() => {});
       await sleep(500);
       bought = (await page.$(`${PANEL} ${MARK.petItem}.is-have`)) ? "迎えた" : "迎えられない";

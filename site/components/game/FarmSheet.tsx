@@ -111,7 +111,7 @@ export default function FarmSheet({ p }: { p: Play }) {
             const need = f.goal?.count ?? 0;
             return (
               <li key={f.id} className="g-row is-closed">
-                <Pic src={farmPlotArt("empty")} size={40} dim />
+                <Pic src={farmPlotArt("empty")} size={56} dim />
                 <div className="g-row-main">
                   <b className="g-name">{f.name}</b>
                   <span className="g-sub">みんなで あと {Math.max(0, need - have).toLocaleString("ja-JP")}回 収穫すると使えます</span>
@@ -123,7 +123,7 @@ export default function FarmSheet({ p }: { p: Play }) {
           if (!job) {
             return (
               <li key={f.id} className="g-row">
-                <Pic src={farmPlotArt("empty")} size={40} />
+                <Pic src={farmPlotArt("empty")} size={56} />
                 <div className="g-row-main">
                   <b className="g-name">{f.name}</b>
                   <span className="g-sub">空いています</span>
@@ -138,8 +138,8 @@ export default function FarmSheet({ p }: { p: Play }) {
           return (
             <li key={f.id} className={left <= 0 ? "g-row is-done" : "g-row is-busy"}>
               <span className="gp-field-pic">
-                <Pic src={farmPlotArt(left <= 0 ? "ripe" : "sprout")} size={40} />
-                <Pic src={cropArt(job.crop)} size={24} />
+                <Pic src={farmPlotArt(left <= 0 ? "ripe" : "sprout")} size={56} />
+                <Pic src={cropArt(job.crop)} size={28} />
               </span>
               <div className="g-row-main">
                 <b className="g-name">{materialName(job.crop)}</b>

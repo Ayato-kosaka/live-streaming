@@ -46,6 +46,7 @@ import {
 import { recipeBySlug } from "@/content/recipes";
 import { countryNameBySlug } from "@/content/countries";
 import { dishArt, gameSize, hasGameArt, materialArt } from "@/components/game/art";
+import { WALK } from "@/components/game/walkers";
 import "./gamerules.css";
 
 /**
@@ -197,7 +198,8 @@ const REST_LABEL: Record<string, { name: string; note: string; pct?: boolean }> 
   RARE_CHANCE: { name: "めずらしい品の出る確率（おつかい1回）", note: "長く出かけるほど出やすい。まだ持っていない品から選ぶ。", pct: true },
   PETS: { name: "ペット屋の子", note: "コインで迎える。値段は一度きり。きせかえ小屋で選ぶと、いっしょに歩く。" },
   PLOTS_DRAWN: { name: "絵のある建物（置く順に入るもの）", note: "建った絵がある建物だけが、島に置かれる。" },
-  PLACED_KEY: { name: "置いた建物を数える鍵", note: "島の数えの中の欄の名前。" },
+  DISH_CAP: { name: "料理ごとに持てる数（皿）", note: "これに届いた料理は、かまどで作れない（「もう持ちきれないよ」）。注文に納めるか、市場で売ると、また作れる。" },
+  WALK: { name: "リアルタイム（ほかの人が近景を歩く）", note: "キャラクターを持つ人の位置を書く間と読む間。時間はミリ秒。" },
   STALL: { name: "売店（素材を売る）", note: "めやすに掛ける値段と、1人が1日に買える素材の数。" },
   CROPS: { name: "畑で育つ作物", note: "植えた材料が、しばらくして増えて返る。" },
   FARM: { name: "畑の決まり", note: "待ち時間の値打ち・返る数・豊作・肥料。" },
@@ -207,12 +209,48 @@ const REST_LABEL: Record<string, { name: string; note: string; pct?: boolean }> 
   WEAR_HEAD: { name: "頭にのせる品の、はじめの位置", note: "姿の枠に対する割合。" },
 };
 
+/** 遊ぶ人に関わらない、内部の値（数えの欄の名前など）。表10 に出さない（レビュー r6 requests） */
+const HIDE = new Set(["PLACED_KEY"]);
+
+/**
+ * 表ごとの欄の名前。同じ欄の名前でも、表によって意味が違うもの（手に持つ品の `s` は大きさ。おつかいの `s` は小冒険）。
+ * ここに無い欄は `COL` の名前（レビュー r6 requests「大きさの欄が『小冒険 0.32』と出る」）
+ */
+const COL_BY: Record<string, Record<string, string>> = {
+  WEAR_RANGE: { s: "大きさ" },
+  WEAR_DEFAULT: { s: "大きさ" },
+  WEAR_HEAD: { s: "大きさ" },
+  WALK: {
+    writeMs: "動いているあいだ、位置を書く間",
+    beatMs: "止まっているあいだの「まだ居る」の間",
+    staleMs: "これより古い印の人は出さない",
+    walkStaleMs: "歩いている印がこれより古い人は出さない",
+    walkBeatMs: "壁に向かって歩くあいだの「まだ居る」の間",
+    pollMs: "誰か居るときに読む間",
+    pollBusyMs: "10人より多く居るときに読む間",
+    pollIdleMs: "誰も居ないときに読む間",
+    minMove: "これより動いたら書く（島の単位）",
+    showMax: "一度に描く人数（近い順）",
+    readMax: "1回に読む印の上限",
+    margin: "読む下限を戻す幅",
+  },
+};
+
+/** 品の id から、名前と絵（作物・めずらしい品・ペット・建物）。わからなければ null */
+function itemOf(id: string, art?: string): { name: string; src: string } | null {
+  const plot = G.PLOTS.find((x) => x.id === id);
+  if (plot) return { name: plot.name, src: gameSize(`${id}:built`)?.src ?? "" };
+  const mat = MATERIALS.find((m) => m.id === id);
+  if (mat) return { name: mat.name, src: gameSize(art ?? id)?.src ?? materialArt(id as MaterialId) ?? "" };
+  return null;
+}
+
 /** 表10 の欄の名前（知らない欄は、そのまま出す） */
 const COL: Record<string, string> = {
   id: "鍵",
   name: "名前",
   art: "絵の鍵",
-  place: "身に付ける所",
+  place: "持つ所",
   price: "値段（コイン）",
   from: "出どころ",
   walk: "歩く絵",
@@ -241,48 +279,71 @@ const COL: Record<string, string> = {
   dish: "品",
   pet: "ペット",
 };
-const col = (k: string) => COL[k] ?? k;
+const col = (k: string, table?: string) => (table && COL_BY[table]?.[k]) ?? COL[k] ?? k;
 
-function cell(v: Json, asPct = false): string {
+function cell(v: Json, asPct = false, table?: string): string {
   if (v === null || v === undefined) return "—";
   if (typeof v === "number") return asPct ? pct(v) : num(v);
   if (typeof v === "boolean") return v ? "はい" : "いいえ";
-  if (typeof v === "string") return COL[v] && v.length <= 8 && /^[a-z]+$/.test(v) ? COL[v] : v;
-  if (Array.isArray(v)) return v.map((x) => cell(x, asPct)).join("・");
+  if (typeof v === "string") return itemOf(v)?.name ?? (COL[v] && v.length <= 8 && /^[a-z]+$/.test(v) ? COL[v] : v);
+  if (Array.isArray(v)) return v.map((x) => cell(x, asPct, table)).join("・");
   return Object.entries(v)
-    .map(([k, x]) => `${col(k)}: ${cell(x, asPct || k === "chance")}`)
+    .map(([k, x]) => `${col(k, table)}: ${cell(x, asPct || k === "chance", table)}`)
     .join(" / ");
 }
+
+/** 行の頭に出す絵と名前の欄（id・絵の鍵・歩く絵の鍵は、内部の名前なので欄にしない） */
+const FOLDED = new Set(["id", "art", "walk", "name"]);
 
 function Auto({ name, value }: { name: string; value: Json }) {
   const asPct = !!REST_LABEL[name]?.pct;
   if (Array.isArray(value) && value.length && value.every(isObj)) {
-    const cols = [...new Set(value.flatMap((r) => Object.keys(r as object)))];
+    const rows = value as Record<string, Json>[];
+    const named = rows.every((r) => typeof r.id === "string");
+    /* 絵の欄は、絵を持つ品の表だけ（畑の区画のように絵の無い表に「絵がまだ」を並べない） */
+    const pics = named && rows.some((r) => typeof r.art === "string" || !!itemOf(r.id as string));
+    const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))].filter((c) => !named || !FOLDED.has(c));
     return (
       <table className="gr-t">
         <thead>
           <tr>
-            <th scope="col">#</th>
+            <th scope="col" className="gr-l">{named ? "名前" : "#"}</th>
             {cols.map((c) => (
-              <th key={c} scope="col">{col(c)}</th>
+              <th key={c} scope="col">{col(c, name)}</th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {value.map((r, i) => (
-            <tr key={i}>
-              <td>{i + 1}</td>
-              {cols.map((c) => (
-                <td key={c}>{cell((r as Record<string, Json>)[c], asPct)}</td>
-              ))}
-            </tr>
-          ))}
+          {rows.map((r, i) => {
+            const id = typeof r.id === "string" ? r.id : "";
+            const art = typeof r.art === "string" ? r.art : undefined;
+            const item = named ? itemOf(id, art) : null;
+            const label = typeof r.name === "string" ? r.name : item?.name ?? id;
+            const src = (art && gameSize(art)?.src) || item?.src || "";
+            return (
+              <tr key={i}>
+                {named ? (
+                  <th scope="row">
+                    <span className="gr-name">
+                      {pics && (src ? <img src={src} alt="" loading="lazy" decoding="async" /> : <span className="gr-none">絵がまだ</span>)}
+                      <b>{label}</b>
+                    </span>
+                  </th>
+                ) : (
+                  <td>{i + 1}</td>
+                )}
+                {cols.map((c) => (
+                  <td key={c}>{cell(r[c], asPct, name)}</td>
+                ))}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     );
   }
-  if (isObj(value)) return <KV rows={Object.entries(value).map(([k, v]) => [col(k), cell(v, asPct)])} />;
-  return <KV rows={[[REST_LABEL[name]?.name ?? name, cell(value, asPct)]]} />;
+  if (isObj(value)) return <KV rows={Object.entries(value).map(([k, v]) => [col(k, name), cell(v, asPct || k === "chance", name)])} />;
+  return <KV rows={[[REST_LABEL[name]?.name ?? name, cell(value, asPct, name)]]} />;
 }
 
 /* ------------------------------------------------------------ 面 */
@@ -293,9 +354,11 @@ export default function GameRules() {
   const plots = plotOrder();
   const PEOPLE = [1, 3, 10, 25];
   const SCALE_AT = [1, 2, 3, 5, 7, 10, 25, 40, QUEST.scale.maxPeople];
-  const rest = Object.entries(G as unknown as Record<string, unknown>).filter(
-    ([k, v]) => !SHOWN.has(k) && typeof v !== "function",
-  ) as [string, Json][];
+  const rest = [
+    ...Object.entries(G as unknown as Record<string, unknown>).filter(([k, v]) => !SHOWN.has(k) && !HIDE.has(k) && typeof v !== "function"),
+    /* リアルタイムの歩く人の定数は `game.ts` ではなく `walkers.ts` が持つ（ここにも載せる。レビュー r6 requests） */
+    ["WALK", WALK],
+  ] as [string, Json][];
 
   return (
     <div className="gr">
