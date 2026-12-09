@@ -666,6 +666,15 @@
   ],
   "state": "plan"
  },
+ "mountain-cookie-stand:built": {
+  "src": "/game/plot/mountain-cookie-stand-built.webp",
+  "w": 858,
+  "h": 579,
+  "anchor": [
+   0.7,
+   0.974
+  ]
+ },
  "npc-fred": {
   "src": "/game/npc/npc-fred.webp",
   "w": 177,

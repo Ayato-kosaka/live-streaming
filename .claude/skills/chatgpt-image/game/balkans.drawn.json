@@ -2512,6 +2512,70 @@
    "scale": 0.661
   }
  },
+ "mountain-cookie-stand-built": {
+  "job": "mountain-cookie-stand-built",
+  "v": 1,
+  "prompt_sha": "7e7f335c9b",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18c283-0fd0-83e8-b8e2-3ae99dae38e1",
+  "drawn": "2026-12-09",
+  "step": 14,
+  "thread": null,
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png",
+   "photo-7657178c2849.png",
+   "photo-0d7401246ccc.png"
+  ],
+  "why": "stream_catalog 表3: 配信で見た回の写真を参照に（写真の無い品は議事録の見分けの決め手から）",
+  "file": "/game/plot/mountain-cookie-stand-built.webp",
+  "w": 858,
+  "h": 579,
+  "anchor": [
+   0.7,
+   0.974
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 974,
+  "need_h": 550.0,
+  "scale": 0.5647,
+  "bytes": 64382,
+  "shadow": {
+   "px": 27113,
+   "q95_before": 225,
+   "scale": 0.511
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 974px / 要 550px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 8.3%"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 2222px（物の 0.23%。湯気・煙なら目で見る）・白い縁 3/11702（0.03%）・穴 16（25322px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.012・暗5% 0.45・彩度 0.61・影 23.5・影の重心 +265px（右が +）・色 #806D79・黄土の上で 中央値 13.6 段・90%点 41.1 段暗く（線 10・25。24433px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 +2.0°・右 +0.6°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 25px（背の 2.6%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 62.9KB / 見込み 43.9KB ×1.5 = 65.9KB"
+   }
+  }
+ },
  "npc-fred": {
   "job": "npc-fred",
   "v": 1,
