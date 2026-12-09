@@ -62,6 +62,12 @@ export type RiverDef = {
   bank: number;
   waterfall?: { top: XY; pool: { x: number; y: number; r: number } };
 };
+/**
+ * @deprecated 東西に流れる正弦の川の数（0053 の前の形）。いまの描き手の古い枝（`def.bridge && def.river` の中）が
+ * 型の上で `def.river.half` を読むので、型を通すためだけに残す。**中の数は使われない**（`bridge` が null なので
+ * その枝は走らない）。描き手が新しい幾何に乗り替えたあと、統合の最後に消す
+ */
+export type RiverLegacy = { y: number; amp: number; len: number; half: number };
 /** 橋1本。歩けるのは `dayOne` の橋と、`plot` が建った橋 */
 export type BridgeDef = {
   id: string;
@@ -76,7 +82,18 @@ export type BridgeDef = {
   plot?: string;
 };
 /** 丘。`blocks` の丘は poly の中を歩けない（城の丘は頂と2本の坂だけ歩ける。`layout.json` の walkable の逆） */
-export type HillDef = { id: string; kind: string; height: number; poly: XY[]; blocks: boolean };
+export type HillDef = {
+  id: string;
+  kind: string;
+  height: number;
+  poly: XY[];
+  blocks: boolean;
+  /**
+   * `blocks` の丘のうち歩ける所。`top` は頂の平らな所（poly）、`paths` は上る道（`PathDef.id`。道の幅の内だけ）。
+   * 城の丘は崖で囲まれていて、頂へは2本の坂道でだけ上がる（`layout.json` hills[].walkable）。崖のふちの帯は歩けない
+   */
+  open?: { top?: XY[]; paths?: string[] };
+};
 export type SlopeDef = { id: string; on: string; from: XY; to: XY; rise: number };
 /** 中を自由に歩ける面（広場・橋のたもと・劇場の庭・ハンの中庭・水辺の公園） */
 export type AreaDef = { id: string; x: number; y: number; rx: number; ry: number; surface: Surface | "snow-lawn" };
@@ -109,6 +126,16 @@ export type ReservedSite = {
   hMax: number;
   stand: XY;
   before: string;
+  /**
+   * ここに建てると決めた建物の候補の id（街歩きの配信1回につき1つ。`PLOTS` に行が入るまでは描かない）。
+   * `PLOTS` に同じ id の行が入った日から、ここが予定地になる（絵の鍵は `"<id>:plan"` / `"<id>:built"`）。
+   * 置き場を先に決めておくのは、毎週の1行の足し算で島の並びが崩れないようにするため（decisions2 0章13・14）
+   */
+  plot?: string;
+  /** 予定地ではなく、島の施設がこの空き地を使う（着せ替えの家。decisions2 1-7） */
+  facility?: "wardrobe";
+  /** 建つと川を渡れる橋になる空き地（R02）。`plot` が建つと、この渡りが開く */
+  bridge?: { id: string; ends: [XY, XY]; artW: number; walkW: number };
 };
 /** 住人の歩く楕円と、そこに割り当てる上限（interaction.md 4.1） */
 export type WanderDef = { area: string; x: number; y: number; rx: number; ry: number; max: number };
@@ -152,6 +179,8 @@ export type PropDef = {
   flip?: boolean;
   /** 遊び場の鍵（押したらそこへ歩く） */
   spot?: string;
+  /** どの区（`layout.json` decorZones の zone）に置いたか。区ごとの数を検査で突き合わせるため */
+  zone?: string;
 };
 
 /** 道。点の列を太い線で結ぶ（地面に描くだけ。歩くのはどこでもよい） */
@@ -188,10 +217,11 @@ export type IslandDef = {
   /** 砂浜の幅 */
   sand: number;
   /**
-   * @deprecated 島を東西に流れる川（いまの形。無い島は null）。包み A が `RiverDef | null` に入れ替える。
-   * 地形の外（描き手・板）からは読まない——川は `makeGeo` の `riverDist`・`inRiver`・`onBridge` で聞く
+   * 山から海へ曲がって流れる川（折れ線。無い島は null）。
+   * 地形の外（描き手・板）からは読まない——川は `makeGeo` の `riverDist`・`inRiver`・`onBridge` で聞く。
+   * `RiverLegacy` の欄は、いまの描き手の古い枝が型の上で読むためだけに残した仮（統合の最後に消す）
    */
-  river: { y: number; amp: number; len: number; half: number } | null;
+  river: (RiverDef & RiverLegacy) | null;
   /** @deprecated 橋1本（いまの形）。`bridges` に移ったあと、統合の最後に消す */
   bridge: { x: number; half: number } | null;
   /** 橋（初日から在る橋と、予定地が建つと開く橋） */
@@ -219,7 +249,18 @@ export type IslandDef = {
    * かまどの広場（輪に並べる）。gate は北の門（いまの y − 158 の式の代わり）、
    * east = `layout.json` の eastOpening、west = westExit
    */
-  kitchen: { x: number; y: number; rx: number; ry: number; gate: XY; east: XY; west: XY; stand: XY };
+  kitchen: {
+    x: number;
+    y: number;
+    rx: number;
+    ry: number;
+    gate: XY;
+    east: XY;
+    west: XY;
+    stand: XY;
+    /** 北の回廊（アーチの列）の足元 [左, 上, 右, 下] と背。足元は歩けない。門はこの2つのあいだ */
+    colonnade?: { id: string; foot: Rect; h: number }[];
+  };
   /** 冒険の入口（おつかいの小鳥。`layout.json` play.errand） */
   errand: { x: number; y: number; stand: XY; posts: [XY, XY]; pier: { from: XY; to: XY; w: number } };
   /**
@@ -234,8 +275,16 @@ export type IslandDef = {
   reservedSites: ReservedSite[];
   /** その地形の空き地が尽きたときに次に探す地形 */
   reservedFallback: Partial<Record<TerrainKind, TerrainKind[]>>;
-  /** 空き地も尽きたときに置ける所（`layout.json` は area: [x0,y0,x1,y1] の四角。写すときに4点にする） */
-  overflowZones: { id: string; poly: XY[] }[];
+  /**
+   * 空き地も尽きたときに置ける所（`layout.json` は area: [x0,y0,x1,y1] の四角。写すときに4点にする）。
+   * `lot` はそこから切り出した区画（形は空き地と同じ）。切り出したら決定の記録に1行書く（reservedRule）
+   */
+  overflowZones: { id: string; poly: XY[]; kinds?: TerrainKind[]; lot?: ReservedSite }[];
+  /**
+   * 着せ替えの家（料理を手に持つ姿を選ぶ所。decisions2 1-7）。街の外れの空き地に建てる（`site` がその空き地の id）。
+   * 無い島は null
+   */
+  wardrobe: (HouseDef & { site: string }) | null;
   /** 住人の歩く楕円（上から順に `FOLK_MAX` 人まで割り当てる） */
   residentsWander: WanderDef[];
   /** 引きのための島の外形（box）と、スマホで西へ寄せる上限（単位）。数の定数は `layout.ts` */
@@ -244,14 +293,20 @@ export type IslandDef = {
   ground: PropDef[];
   /** 平らな絵のうち、歩いて入れない所 */
   blocks: { x: number; y: number; r: number }[];
-  /** 立っている飾り */
+  /**
+   * 立っている飾り（木・岩・茂みも）。`layout.json` decorZones の区ごとの数どおりに、区ごとに座標を置いたもの
+   * （`zone` に区の名前）。道の歩ける幅・家と予定地と空き地の足元・橋・川を避けてある（`tools/sprites/gamedef.mjs`）
+   */
   decor: PropDef[];
   /** ぶどう棚・電球の綱は柱だけが当たる。足元から柱までの横の距離 */
   posts: Record<string, number[]>;
   paths: PathDef[];
-  /** 地面に描く前庭（土の楕円） */
+  /** 地面に描く前庭（雪かきした地の楕円。家の戸口の前） */
   yards: { x: number; y: number; rx: number; ry: number }[];
-  /** 木と茂み。種つきで毎回同じ所に */
+  /**
+   * 木と茂みを種つきで散らす数（いまの描き手の決まり）。0053 の島は木も `decor` に座標で置くので、数は 0
+   * （散らすと区ごとの数が崩れる）。描き手が散らさなくなったら、統合の最後に消す
+   */
   trees: {
     seed: number;
     /** 木の本数・茂みと花の数・浜の岩の数 */
@@ -267,6 +322,6 @@ export type IslandDef = {
   zooms: readonly number[];
   /** @deprecated 降り立ったときの段。代わりは「いつも引きで始める」と `far`。統合の最後に消す */
   zoomStart: number;
-  /** 最初の1枚。スマホ（幅 480 まで）と、それより広い画面 */
+  /** 最初の1枚（引き）。スマホ（幅 430 まで）と、それより広い画面（interaction.md 1.11） */
   poster: { phone: PosterDef; wide: PosterDef };
 };
