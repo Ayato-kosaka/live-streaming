@@ -388,7 +388,7 @@ YouTube を100人ぶん引き直す**ので、すぐ前の `channel_alias` に�
 | 島のくらし（コイン・袋・レシピ・用事・着せ替え・山札・操作の控え） | Firestore `gamePlayers/{島}_{uid}`（#1633・4.2 の h） | 口の取引だけ（`POST /game/act`・`/game/market`。`functions/src/game/store.ts`）。はじめては `GET /game/me` が `STARTER` で作る | `GET /game/me`（画面・着せ替え・アラート） | **戻らない。** 遊んだ進みは誰も控えていない |
 | ジュエル（1件ずつ） | Firestore `gamePlayers/{id}/jewels/{grantId}` | 付ける: 島の投げ銭を書く取引（`tip.ts` の `recordPaid`。`GAME_JEWEL_TIPS` が "1" のときだけ）・あやとの `POST /game/jewels`。減らす: `POST /game/act` の時短。取り消す: 返金・払い戻し請求の知らせ | `GET /game/me` の `jewels` | 投げ銭のぶんは `islandSiteTips` と Stripe から数え直せる。**テスト・運営のぶんと、使った数は戻らない** |
 | 市場の出品（残り・売り上げ） | Firestore `gameListings/{id}` | 市場の取引だけ（`POST /game/market`） | `GET /game/market`（名前を出さずに段ごとにまとめる）・出した本人の `GET /game/me` | **戻らない。** 出品に預けた品と、受け取っていない売り上げが消える |
-| 受け取った料理の数え | Firestore `gameIsland/{島}/shards/{0..}` | 調理の受け取りの取引（`increment`） | `GET /game/island` のまとめ | **島の料理の数が、次の1分のまとめで0に戻る**（まとめは数え札だけから作る）。開いたかまど・建物は下の写しに残る（開いたものは閉じない）。予定地の置かれたときの数（`base`）も残るので、まだ建っていない予定地は、数がそれを超えるまで進まない |
+| 受け取った料理・おつかいの数え | Firestore `gameIsland/{島}/shards/{0..}` | 調理とおつかいの受け取りの取引（`increment`） | `GET /game/island` のまとめ | **島の料理とおつかいの数が、次の1分のまとめで0に戻る**（まとめは数え札だけから作る）。開いたかまど・建物は下の写しに残る（開いたものは閉じない）。予定地の置かれたときの数（`base`）も残るので、まだ建っていない予定地は、数がそれを超えるまで進まない |
 | **スタンプに乗せることば** | Firestore `islandStampLine.lines` | 本人（`POST /stampline/mine`）だった。**2026-10-14 に口を閉じた**（#860）。いまは管理の道具（`python/admin/stamp_line_*.py`）だけ | LINE スタンプを作るとき（2026-10-13 に申請済み。公開の面には出さない） | **戻らない。** 人の字。**閉じたあとも記録として残す** |
 | ~~いまいる場所・書き置き~~ | ~~Firestore `island/state.current`~~ | — | — | **読む面も書く口も無い**（#1278・#1281）。居場所は滞在の表（`site/content/stays.ts`）。書類には古い字が残っている。書く道も #1389 で無くなる |
 
@@ -403,7 +403,7 @@ YouTube を100人ぶん引き直す**ので、すぐ前の `channel_alias` に�
 | チャンネル名・日数 | Firestore `islandChannels`（`name` `lastAt` `days`） | BigQuery | `python/island_channels.py` |
 | チャンネル写真 | Firestore `islandChannels.photo` | YouTube API | `python/island_channel_photos.py` |
 | 焼き込み | Git `site/content/*`（自動生成ぶん） | BigQuery ほか | `.github/workflows/rebake.yml`（5.2） |
-| 島の開き（料理の数のまとめ・開いた時刻・予定地の置かれたときの数） | Firestore `gameIsland/{島}` | `gameIsland/{島}/shards/*` | `GET /game/island`（前のまとめから1分たっていれば、その場でまとめ直す）。**開いた時刻と置かれたときの数は一度書いたら動かさない** |
+| 島の開き（料理とおつかいの数のまとめ・開いた時刻・予定地の置かれたときの数） | Firestore `gameIsland/{島}` | `gameIsland/{島}/shards/*` | `GET /game/island`（前のまとめから1分たっていれば、その場でまとめ直す）。**開いた時刻と置かれたときの数は一度書いたら動かさない** |
 | ~~旧・北欧の写真~~ | ~~Firestore `nordicPhotos`~~ | — | **写しをやめた**（2026-10-13）。読みも書きも新へ寄せたので、写しが1つも無い。残っている117件は消すときだけ道連れにする |
 
 ### 3.3 同じ事実が2か所にあるもの — **どちらが正か**
@@ -1824,11 +1824,12 @@ Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回す�
 | --- | --- |
 | `island` | string |
 | `cooks` | map（料理 → 島で受け取られた数） |
+| `errands` | map（おつかいの長さ → 島で受け取られた回数。建設クエストの条件で数える） |
 | `open` | map（かまど・畑 → 開いた時刻。**一度書いたら動かさない**） |
-| `base` | map（予定地 → 島に置かれたときの、その条件の数。はじめてその予定地を見たまとめで書き、**一度書いたら動かさない**。予定地の進みは「いまの数 − これ」、かまどは載らない。`docs/island-game.md` G-35） |
+| `base` | map（予定地 → 島に置かれたときの、条件ごとの数の並び。`Plot.needs` と同じ順。はじめてその予定地を見たまとめで書き、**一度書いた数は動かさない**（条件が後ろに足されたときだけ、足りない分を後ろに足す）。予定地の進みは条件ごとに「いまの数 − これ」、かまどは載らない。形の違う値は読まずに捨て、次のまとめで控え直す。`docs/island-game.md` G-35） |
 | `rolledAt` | number（まとめた時刻。1分に1回まで） |
 
-**`gameIsland/{島}/shards/{0..}`** — 数え札。`{cooks: {料理: 数}}` を受け取りの取引が `increment` で足す
+**`gameIsland/{島}/shards/{0..}`** — 数え札。`{cooks: {料理: 数}, errands: {長さ: 回数}}` を受け取りの取引が `increment` で足す
 （書類1枚に集まらないよう `SHARD_COUNT` 枚に散らす）。
 
 **`gameListings/{id}`** — 市場の出品

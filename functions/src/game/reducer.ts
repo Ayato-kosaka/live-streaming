@@ -18,6 +18,7 @@ import {
   ERRAND_TIERS,
   GAME_RECIPES,
   PLOTS,
+  QUEST,
   SKIP,
   STARTER,
   STOVES,
@@ -25,15 +26,19 @@ import {
   WEAR_RANGE,
   adDay,
   cookMinutes,
+  deliverRoom,
   dishKey,
   errandHaul,
   findErrand,
   findRecipe,
+  isBuilt,
   isOpen,
   jewelsToFinish,
   materialKey,
-  metricCount,
+  questBase,
   recipePrice,
+  recipeUnlocked,
+  shelfAdds,
   type Act,
   type ActResult,
   type CookJob,
@@ -74,6 +79,11 @@ export type Life = {
   coins: number;
   bag: Record<ItemKey, number>;
   recipes: string[];
+  /**
+   * 一度レシピ屋に並んだ、まだ買っていないレシピ（`Me.shelf`）。料理を受け取るたびに足し（`shelfAdds`）、
+   * 消さない。毎週足す料理で1つ前の料理が変わっても、ここに在るレシピは閉じない（0054）
+   */
+  shelf: string[];
   seen: string[];
   cooked: Record<string, number>;
   errand: ErrandJob | null;
@@ -97,9 +107,18 @@ export type Life = {
 /** 島の開き（`gameIsland/{島}` の中身のうち、ここで使うもの） */
 export type IslandView = {
   cooks: Record<string, number>;
+  /** おつかいの長さ → 島で受け取った回数（建設クエストの条件。G-35） */
+  errands: Record<string, number>;
+  /** 予定地 → 料理 → 届けた皿数（建設クエストの料理の条件。0054） */
+  delivered: Record<string, Record<string, number>>;
   open: Record<string, number>;
-  /** 予定地 → 島に置かれたときの、その条件の数（G-35。一度書いたら変えない） */
-  base: Record<string, number>;
+  /**
+   * 予定地 → 島に置かれたときの数（条件の鍵 `needKey` → 数。おつかいは3つの長さ全部。G-35）。
+   * **一度書いた数は変えない。** 条件が足されて鍵が足りないときだけ、足りない鍵をそのときの数で足す
+   */
+  base: Record<string, Record<string, number>>;
+  /** 予定地 → 置かれたまとめの、直近 `QUEST.activeDays` 日に遊んだ人数（`base` と一緒に1度だけ） */
+  people: Record<string, number>;
 };
 
 /** くらしの外から渡すもの */
@@ -120,6 +139,8 @@ export type Env = {
 /** 島やほかの書類へのはね返り。`store.ts` が同じ取引の中で書く */
 export type Effect =
   | {kind: "cook"; slug: string}
+  | {kind: "errand"; tier: string}
+  | {kind: "deliver"; plot: string; slug: string; n: number}
   | {kind: "jewels"; updates: LotUpdate[]};
 
 /** 1操作の結果 */
@@ -143,6 +164,9 @@ const isObj = (v: unknown): v is Record<string, unknown> =>
 const STOVE_IDS = new Set(STOVES.map((s) => s.id));
 const SLUGS = new Set(GAME_RECIPES.map((r) => r.slug));
 const TIERS = new Set(ERRAND_TIERS.map((t) => t.id as string));
+const PLOT_IDS = new Set(PLOTS.map((p) => p.id));
+/** 遊んだ人を数える窓（ミリ秒） */
+const ACTIVE_MS = QUEST.activeDays * 86_400_000;
 
 /**
  * 値が `[lo, hi]` の中の数か。
@@ -187,6 +211,17 @@ export function parseAct(body: unknown): Act | null {
   case "recipe.buy": {
     const slug = str("slug");
     return SLUGS.has(slug) ? {op, type: "recipe.buy", slug} : null;
+  }
+  case "deliver": {
+    const plot = str("plot");
+    const slug = str("slug");
+    const n = body.n;
+    if (!PLOT_IDS.has(plot) || !SLUGS.has(slug)) return null;
+    if (typeof n !== "number" || !Number.isInteger(n) || n < 1 ||
+      n > QUEST.maxDeliver) {
+      return null;
+    }
+    return {op, type: "deliver", plot, slug, n};
   }
   case "skip": {
     const job = str("job");
@@ -291,6 +326,7 @@ export function lifeOf(v: Record<string, unknown>): Life | null {
     coins: typeof v.coins === "number" ? v.coins : 0,
     bag: counts(v.bag),
     recipes: strs(v.recipes),
+    shelf: strs(v.shelf),
     seen: strs(v.seen),
     cooked: counts(v.cooked),
     errand: errand && TIERS.has(errand.tier) ?
@@ -340,6 +376,7 @@ export function starterLife(
     coins: STARTER.coins,
     bag: {...STARTER.bag},
     recipes: [...starters],
+    shelf: [],
     seen: [...starters],
     cooked: {},
     errand: null,
@@ -360,16 +397,47 @@ export function starterLife(
 /**
  * 開いているかまど・建った予定地の id。開いた時刻が書いてあるもの・
  * 最初から開いているもの・数えが条件に届いたもの（G-31・G-33）。
- * 予定地は島に置かれてからの数で見る（`base` に無い予定地は、まだ置かれていない。G-35）。
+ * かまどは、どの料理でも島の累計。予定地は島に置かれてからの数で、条件の全部を見る
+ * （`base` に無い予定地は、まだ置かれていない。G-35）。
  * @param {IslandView} island 島の開き
  * @return {Set<string>} 開いている id
  */
 export function opened(island: IslandView): Set<string> {
   const out = new Set<string>();
-  for (const u of [...STOVES, ...PLOTS]) {
-    if (u.goal === null || island.open[u.id] !== undefined ||
-      isOpen(u, island.cooks, island.base)) {
+  for (const u of STOVES) {
+    if (island.open[u.id] !== undefined || isOpen(u, island.cooks)) {
       out.add(u.id);
+    }
+  }
+  for (const p of PLOTS) {
+    if (island.open[p.id] !== undefined || isBuilt(p, island)) out.add(p.id);
+  }
+  return out;
+}
+
+/**
+ * 数え札1枚。料理の数・おつかいの長さごとの回数・予定地ごとの届けた皿数と、
+ * 遊んだ人（uid → いちばん新しく受け取った・届けた時刻。人数を数えるだけに使い、答えには出さない）
+ */
+export type Shard = {
+  cooks?: unknown;
+  errands?: unknown;
+  delivered?: unknown;
+  active?: unknown;
+};
+
+/**
+ * 予定地 → 料理 → 数 の入れ物を読む（知らない予定地・料理と、正の整数でないものは落とす）。
+ * @param {unknown} v 値
+ * @return {Record<string, Record<string, number>>} 読めたもの
+ */
+function perPlot(v: unknown): Record<string, Record<string, number>> {
+  const out: Record<string, Record<string, number>> = {};
+  if (!isObj(v)) return out;
+  for (const [plot, m] of Object.entries(v)) {
+    if (!PLOT_IDS.has(plot)) continue;
+    for (const [slug, n] of Object.entries(counts(m))) {
+      if (SLUGS.has(slug)) (out[plot] ??= {})[slug] = n;
     }
   }
   return out;
@@ -380,38 +448,76 @@ export function opened(island: IslandView): Set<string> {
  * （数え直しで数が減っても。G-33）。開いた時刻は、はじめて開いたと分かったとき。
  *
  * **予定地は、島に置かれてからの数で建つ**（G-35）。はじめてその予定地を見たまとめで、
- * そのときの条件の数を `base` に控え（**一度書いたら変えない**）、進みは「いま − base」。
- * 控えるのは開いたかを見る前なので、もう作られている国の建物を足しても、置いた日に建たない。
+ * そのときの数を条件の鍵ごとに `base` に控え（**一度書いた数は変えない**）、同じまとめで
+ * 直近 `QUEST.activeDays` 日に遊んだ人数を `people` に控える（条件の数の係数。0054）。
+ * 進みは「いま − base」。控えるのは開いたかを見る前なので、置いた日に建たない。
+ * 条件が足されて鍵が足りないときは、足りない鍵だけ、そのときの数で足す（前の数は動かさない）。
  * かまどは島の累計のまま（`base` に載せない）。
- * @param {Array<Record<string, number>>} shards 数え札ごとの料理の数
+ * @param {Shard[]} shards 数え札
  * @param {Record<string, number>} prevOpen いままでの開いた時刻
- * @param {Record<string, number>} prevBase いままでの置かれたときの数
+ * @param {Record<string, Record<string, number>>} prevBase いままでの置かれたときの数
+ * @param {Record<string, number>} prevPeople いままでの置かれたときの人数
  * @param {number} now いま
- * @return {object} `{cooks, open, base}`
+ * @return {IslandView} 島の開き
  */
 export function rollup(
-  shards: ReadonlyArray<Record<string, number>>,
+  shards: ReadonlyArray<Shard>,
   prevOpen: Record<string, number>,
-  prevBase: Record<string, number>,
+  prevBase: Record<string, Record<string, number>>,
+  prevPeople: Record<string, number>,
   now: number,
 ): IslandView {
   const cooks: Record<string, number> = {};
+  const errands: Record<string, number> = {};
+  const delivered: Record<string, Record<string, number>> = {};
+  const seen = new Map<string, number>();
   for (const s of shards) {
-    for (const [slug, n] of Object.entries(counts(s))) {
+    for (const [slug, n] of Object.entries(counts(s.cooks))) {
       if (SLUGS.has(slug)) cooks[slug] = (cooks[slug] ?? 0) + n;
     }
+    for (const [tier, n] of Object.entries(counts(s.errands))) {
+      if (TIERS.has(tier)) errands[tier] = (errands[tier] ?? 0) + n;
+    }
+    for (const [plot, m] of Object.entries(perPlot(s.delivered))) {
+      const d = (delivered[plot] ??= {});
+      for (const [slug, n] of Object.entries(m)) d[slug] = (d[slug] ?? 0) + n;
+    }
+    if (isObj(s.active)) {
+      for (const [uid, t] of Object.entries(s.active)) {
+        if (typeof t === "number" && t > (seen.get(uid) ?? -Infinity)) {
+          seen.set(uid, t);
+        }
+      }
+    }
   }
-  const base: Record<string, number> = {...prevBase};
+  let active = 0;
+  for (const t of seen.values()) if (t > now - ACTIVE_MS) active += 1;
+  const base: Record<string, Record<string, number>> = {};
+  for (const [id, b] of Object.entries(prevBase)) base[id] = {...b};
+  const people: Record<string, number> = {...prevPeople};
+  const tally = {errands, delivered};
   for (const p of PLOTS) {
-    if (base[p.id] === undefined && p.goal) {
-      base[p.id] = metricCount(p.goal.metric, cooks);
+    const was = base[p.id];
+    const now0 = questBase(p, tally);
+    if (was === undefined) {
+      base[p.id] = now0;
+      people[p.id] = active;
+    } else {
+      for (const [k, n] of Object.entries(now0)) if (!(k in was)) was[k] = n;
+      if (people[p.id] === undefined) people[p.id] = active;
     }
   }
   const open: Record<string, number> = {...prevOpen};
-  for (const u of [...STOVES, ...PLOTS]) {
-    if (open[u.id] === undefined && isOpen(u, cooks, base)) open[u.id] = now;
+  for (const u of STOVES) {
+    if (open[u.id] === undefined && isOpen(u, cooks)) open[u.id] = now;
   }
-  return {cooks, open, base};
+  for (const p of PLOTS) {
+    if (open[p.id] === undefined &&
+      isBuilt(p, {errands, delivered, base, people})) {
+      open[p.id] = now;
+    }
+  }
+  return {cooks, errands, delivered, open, base, people};
 }
 
 /**
@@ -426,7 +532,20 @@ export function islandStateOf(
   v: IslandView,
   at: number,
 ): IslandState {
-  return {island, cooks: {...v.cooks}, open: {...v.open}, base: {...v.base}, at};
+  const base: Record<string, Record<string, number>> = {};
+  for (const [id, b] of Object.entries(v.base)) base[id] = {...b};
+  const delivered: Record<string, Record<string, number>> = {};
+  for (const [id, d] of Object.entries(v.delivered)) delivered[id] = {...d};
+  return {
+    island,
+    cooks: {...v.cooks},
+    errands: {...v.errands},
+    delivered,
+    open: {...v.open},
+    base,
+    people: {...v.people},
+    at,
+  };
 }
 
 /* ------------------------------------------------------------ 決める */
@@ -507,6 +626,8 @@ export function reduce(
     d.count += 1;
     next.errand = null;
     next.tutorial.errand = false;
+    /* **受け取ったおつかいだけを、島で1回だけ数える**（建設クエストの条件。G-35） */
+    effects.push({kind: "errand", tier: e.tier});
     got = {cards: haul.cards as MaterialId[], coins: haul.coins};
     break;
   }
@@ -541,6 +662,9 @@ export function reduce(
     addToBag(next.bag, dishKey(job.slug), 1);
     next.cooked[job.slug] = (next.cooked[job.slug] ?? 0) + 1;
     addSeen(next.seen, job.slug);
+    /* **いま並んだレシピを控える**（星が増えるのはここだけ）。あとで料理が足されて
+       1つ前の料理が変わっても、控えたレシピは閉じない（0054） */
+    next.shelf.push(...shelfAdds(next.cooked, next.recipes, next.shelf));
     delete next.stoves[act.stove];
     next.tutorial.cook = false;
     /* **受け取った皿だけを、島で1回だけ数える**（G-32） */
@@ -550,12 +674,38 @@ export function reduce(
   }
   case "recipe.buy": {
     if (next.recipes.includes(act.slug)) return no("bad-request");
+    /* **1つ前の料理を星まで作るまで、レシピ屋に並ばない**（熟練。G-24）。一度並んだものは閉じない */
+    if (!recipeUnlocked(act.slug, next.cooked, next.shelf)) return no("locked");
     const price = recipePrice(act.slug);
     if (next.coins < price) return no("coins");
     next.coins -= price;
     next.recipes.push(act.slug);
+    next.shelf = next.shelf.filter((x) => x !== act.slug);
     addSeen(next.seen, act.slug);
     got = {spent: price};
+    break;
+  }
+  case "deliver": {
+    /* **建設クエストに料理を届ける**（0054）。置かれていて、まだ建っていない予定地の、
+       条件に在る料理だけ。届けた皿は手元から消える（取り消しは無い）。条件の残りより
+       多く送られたら、残りの分だけ届けて、あとは手元に残す（島の開きは1分ごとの
+       まとめなので、ほかの人と同時に届けると、少し超えることはある） */
+    const plot = PLOTS.find((p) => p.id === act.plot);
+    if (!plot) return no("bad-request");
+    if (!plot.needs.some((n) => n.kind === "dish" && n.slug === act.slug)) {
+      return no("bad-request");
+    }
+    if (island.base[plot.id] === undefined || opened(island).has(plot.id)) {
+      return no("gone");
+    }
+    const key = dishKey(act.slug);
+    if ((next.bag[key] ?? 0) < act.n) return no("no-material");
+    const room = deliverRoom(plot, act.slug, island);
+    if (room <= 0) return no("gone");
+    const n = Math.min(act.n, room);
+    addToBag(next.bag, key, -n);
+    effects.push({kind: "deliver", plot: plot.id, slug: act.slug, n});
+    got = {delivered: n};
     break;
   }
   case "skip": {
@@ -668,6 +818,7 @@ export function meOf(
     coins: life.coins,
     bag: {...life.bag},
     recipes: [...life.recipes],
+    shelf: [...life.shelf],
     seen: [...life.seen],
     cooked: {...life.cooked},
     errand: e ? {tier: e.tier, startedAt: e.startedAt, endsAt: e.endsAt} : null,

@@ -13,7 +13,7 @@
  * 画面（`site/`）はこれを直に読み、口（Functions）は機械で写した
  * `functions/src/game/rules.gen.ts` を読む（`node functions/tools/gamerules.mjs --write`）。
  * 写しは1方向で、ずれたら `functions/selftest/gamerules_selftest.mjs` が落ちる。
- * 経済の試算（`site/selftest/game_econ_sim.mjs`）も同じこのファイルを読む——
+ * 経済の試算（`tools/game/econ_sim.mjs`）も同じこのファイルを読む——
  * **数を3か所に書き写さない**ために、表と計算を1つのファイルに置く。
  *
  * 決めた理由・比べたもの・試算の結果は `docs/island-game.md`（仕様）と
@@ -134,8 +134,15 @@ export const GAME_RECIPES: readonly GameRecipe[] = [
 
 /** 素材1枚の平均のめやす（コイン）。ほかの値段はすべてここから機械で出る */
 export const CARD_VALUE = 20;
-/** 調理1分ぶんの手間のめやす（コイン） */
-export const COOK_MINUTE_VALUE = 0.3;
+/**
+ * 料理のめやす = 材料のめやすの合計 ×（`base` + `perMinute` × ふつうの調理時間）。
+ * **市場で材料をめやすで買って作り、めやすで売ると、手数料を引いて少しだけ儲かる**（`MARKET_MARGIN` の幅。
+ * 手間のかかる料理ほど少し多い）。自分で集めた材料なら、売れた分がまるごと儲け（決定の記録 0054）。
+ * 調理時間は `maxMinutes` で頭を打つ（もっと長い料理が足されても、儲けが幅の上を超えない）
+ */
+export const DISH_MARKUP = { base: 1.17, perMinute: 0.0005, maxMinutes: 180 };
+/** 市場で材料を買って作って売ったときの儲け（手数料のあと、材料のめやすに対する割合）の幅。試算と自己テストが全部の料理で確かめる */
+export const MARKET_MARGIN: readonly [number, number] = [0.05, 0.15];
 /** レシピの値段 = 料理のめやす × これ（10 コイン単位に丸める） */
 export const RECIPE_PRICE_FACTOR = 3;
 
@@ -153,23 +160,90 @@ export function findRecipe(slug: string): GameRecipe | undefined {
   return GAME_RECIPES.find((r) => r.slug === slug);
 }
 
-/** 料理のめやすの値段 = 素材 + 使う料理 + ふつうの調理時間の手間。熟練しても変わらない */
-export function dishValue(slug: string): number {
+/** 材料のめやすの合計（素材 + 使う料理のめやす） */
+export function inputValue(slug: string): number {
   const r = findRecipe(slug);
   if (!r) throw new Error(`料理が無い: ${slug}`);
   let v = 0;
   for (const [id, n] of Object.entries(r.uses)) v += materialValue(id as MaterialId) * (n ?? 0);
   for (const [d, n] of Object.entries(r.dishes ?? {})) v += dishValue(d) * n;
-  v += r.minutes * COOK_MINUTE_VALUE;
-  return Math.round(v);
+  return v;
 }
 
-/** レシピ屋の値段。最初の1品は 0 */
+/** 料理のめやすの値段（`DISH_MARKUP`）。**材料のめやすの合計より必ず高い。** 熟練しても変わらない */
+export function dishValue(slug: string): number {
+  const r = findRecipe(slug);
+  if (!r) throw new Error(`料理が無い: ${slug}`);
+  return Math.round(inputValue(slug) * (DISH_MARKUP.base + DISH_MARKUP.perMinute * Math.min(r.minutes, DISH_MARKUP.maxMinutes)));
+}
+
+/**
+ * 市場で材料をめやすで買って作り、めやすで売ったときの儲け（手数料を引いたあと。材料のめやすに対する割合）。
+ * 全部の料理で `MARKET_MARGIN` の幅に入る（試算と自己テストが確かめる。決定の記録 0054）
+ */
+export function marketMargin(slug: string): number {
+  const v = dishValue(slug);
+  return (v - marketFee(v)) / inputValue(slug) - 1;
+}
+
+/** レシピ屋の値段。最初の1品は 0。**素材の価値で決まる**（料理のめやすの決まった倍） */
 export function recipePrice(slug: string): number {
   const r = findRecipe(slug);
   if (!r) throw new Error(`料理が無い: ${slug}`);
   if (r.starter) return 0;
   return Math.round((dishValue(slug) * RECIPE_PRICE_FACTOR) / 10) * 10;
+}
+
+/**
+ * **次のレシピがレシピ屋に並ぶのに要る、前の料理の星**（熟練。G-24・決定の記録 0054）。
+ * レシピ屋の並び（`recipeOrder`）で1つ前の料理を、自分のかまどでこの星まで作ると、次のレシピが買える。
+ * 星3（10回）。星2（4回）では、コインが先に足りなくなり、熟練の関所がだれの遊びにも効かなかった。
+ * 全部のレシピまでの日数の帯（G-64）に入ることは試算が確かめる
+ */
+export const RECIPE_STARS_TO_UNLOCK = 3;
+
+/**
+ * レシピ屋の並び: 値段の安い順（同じ値段は表の順）。最初の1品（値段 0）が先頭。
+ * 毎週料理が増えても、値段の順に間へ入る（前の料理を星にしていれば、すぐ並ぶ）
+ */
+export function recipeOrder(): string[] {
+  return GAME_RECIPES.map((r, i) => ({ slug: r.slug, price: recipePrice(r.slug), i }))
+    .sort((a, b) => a.price - b.price || a.i - b.i)
+    .map((x) => x.slug);
+}
+
+/** そのレシピを買う前に、星 `RECIPE_STARS_TO_UNLOCK` まで作っておく料理（並びで1つ前）。先頭は null */
+export function recipeGate(slug: string): string | null {
+  const order = recipeOrder();
+  const i = order.indexOf(slug);
+  return i > 0 ? order[i - 1] : null;
+}
+
+/**
+ * そのレシピがレシピ屋に並んでいるか（熟練の条件だけ。コインは別に見る）。いまの並びで1つ前の料理が星
+ * `RECIPE_STARS_TO_UNLOCK` に届いている、または**一度並んだ**（くらしの控え `Me.shelf` に在る）。
+ * 毎週足す料理が値段の順で間に入ると、1つ前の料理が変わる。一度並んだレシピは、それで閉じない
+ */
+export function recipeUnlocked(
+  slug: string,
+  cooked: Readonly<Record<string, number>>,
+  shelf: readonly string[] = [],
+): boolean {
+  if (shelf.includes(slug)) return true;
+  const gate = recipeGate(slug);
+  return gate === null || masteryStars(cooked[gate] ?? 0) >= RECIPE_STARS_TO_UNLOCK;
+}
+
+/**
+ * くらしの控え（`Me.shelf`）に足すレシピ: いまの並びで並んでいて、まだ持っていない・まだ控えていないもの。
+ * 口が料理を受け取るたびに足す（星が増えるのはそこだけ）。並び順のまま返す
+ */
+export function shelfAdds(
+  cooked: Readonly<Record<string, number>>,
+  owned: readonly string[],
+  shelf: readonly string[],
+): string[] {
+  return recipeOrder().filter((slug) => !owned.includes(slug) && !shelf.includes(slug) && recipeUnlocked(slug, cooked));
 }
 
 /* ------------------------------------------------------------- 持ち物の名前 */
@@ -300,9 +374,7 @@ export function cookMinutes(slug: string, cooked: number): number {
 /* --------------------------------------------------------- みんなで開くもの */
 
 /** 島ぜんぶで数えるもの。受け取った料理だけを数える（始めただけ・取り消しは数えない） */
-export type IslandMetric =
-  | { kind: "cooks" }
-  | { kind: "cooks-of"; slugs: readonly string[] };
+export type IslandMetric = { kind: "cooks" };
 
 export type Unlock = {
   id: string;
@@ -313,29 +385,43 @@ export type Unlock = {
 };
 
 /**
- * **いちばん難しいかまど・予定地の皿数**（島ぜんぶの受け取った料理）。ほんの数人しか届かない（G-67）:
- * 40人の島では章1つぶん（約120日）のうちに届かず、300人の島なら届く（`tools/game/econ_sim.mjs` の帯）。
- * 最後のかまどは島の累計で、最後の予定地は**島に置かれてからの数**で数える（G-35）。
- */
-export const LAST_COOKS = 50_000;
-
-/**
  * かまど。**島に8口まで、置き場は運営が決める。** 開いたかどうかだけを島で共有し、
  * 使うのは一人ひとり別（2口開けば、誰でも自分の2口を使える。ほかの人が使っていても空いている）。
- * 2口目は1人でもすぐ（案内のあと数皿）、そこから1口ごとに約4.6倍ずつ遠く、最後の1口は `LAST_COOKS`。
+ * 数えるのは**どの料理でも**、島ぜんぶで受け取った皿の累計（建設クエストに届けて使い切った皿も、作ったときに数えてある）。
+ * 2口目は1人でもすぐ（案内のあと数皿）、最後の1口は、いまの島の人数（試算の「いまの島」）で章のうちに届くところに置く
+ * （決定の記録 0054。数は試算が決める）。
  */
 export const STOVES: readonly Unlock[] = [
   { id: "stove-1", name: "パンがま", goal: null },
   { id: "stove-2", name: "サチの鉄ぶた", goal: { metric: { kind: "cooks" }, count: 5 } },
-  { id: "stove-3", name: "土鍋のかまど", goal: { metric: { kind: "cooks" }, count: 25 } },
-  { id: "stove-4", name: "パプリカ焼き台", goal: { metric: { kind: "cooks" }, count: 110 } },
-  { id: "stove-5", name: "炭火のグリル", goal: { metric: { kind: "cooks" }, count: 500 } },
-  { id: "stove-6", name: "砂のコーヒー台", goal: { metric: { kind: "cooks" }, count: 2300 } },
-  { id: "stove-7", name: "大鍋", goal: { metric: { kind: "cooks" }, count: 10_500 } },
-  { id: "stove-8", name: "シロップの銅鍋", goal: { metric: { kind: "cooks" }, count: LAST_COOKS } },
+  { id: "stove-3", name: "土鍋のかまど", goal: { metric: { kind: "cooks" }, count: 30 } },
+  { id: "stove-4", name: "パプリカ焼き台", goal: { metric: { kind: "cooks" }, count: 120 } },
+  { id: "stove-5", name: "炭火のグリル", goal: { metric: { kind: "cooks" }, count: 350 } },
+  { id: "stove-6", name: "砂のコーヒー台", goal: { metric: { kind: "cooks" }, count: 900 } },
+  { id: "stove-7", name: "大鍋", goal: { metric: { kind: "cooks" }, count: 1_900 } },
+  { id: "stove-8", name: "シロップの銅鍋", goal: { metric: { kind: "cooks" }, count: 3_400 } },
 ];
 
-export type Plot = Unlock & {
+/**
+ * 建設クエストの条件1つ（決定の記録 0054）。`count` は**基準の数**で、島に置かれたときの人数の係数（`questScale`）を
+ * 掛けたものが、その島で要る数（`questGoal`）。
+ * - `dish`: その予定地に**届けた**この料理の皿数（届けた皿は手元から消える。作っただけでは進まない）
+ * - `errand`: 島ぜんぶで終えた（受け取った）おつかいの回数。**長いおつかいは短い条件も埋める**（`questProgress` が
+ *   大 → 中 → 小の順に余りを回す）。島に置かれてからの数で数える（G-35）
+ */
+export type QuestNeed =
+  | { kind: "dish"; slug: string; count: number }
+  | { kind: "errand"; tier: ErrandTier["id"]; count: number };
+
+/** 条件の鍵（`IslandState.base` の鍵）。料理は `d:<slug>`、おつかいは `e:<長さ>` */
+export const needKey = (n: QuestNeed): string => (n.kind === "dish" ? `d:${n.slug}` : errandKey(n.tier));
+/** おつかいの長さの鍵（`e:<長さ>`） */
+export const errandKey = (tier: string): string => `e:${tier}`;
+
+export type Plot = {
+  id: string;
+  /** 画面に出す名前 */
+  name: string;
   /** どの国で見たか（`countries.ts` の slug） */
   country: string;
   /** 見た配信（videoId）と日付。**実際に見た根拠が無いものは置かない** */
@@ -346,48 +432,79 @@ export type Plot = Unlock & {
    * 記事も案内も無い建物は置かない
    */
   article: string;
+  /**
+   * **建ったあとにだけ出す、思い出の1行**（決定の記録 0054。建つ前は配信も国も日付も出さない）。
+   * 見た配信で実際にあったことだけを書く。日付は画面が `seen.date` から添える
+   */
+  memory: string;
+  /** 建つ条件（料理ごとの皿数と、おつかいの長さごとの回数。基準の数）。数は `questNeeds` が出す */
+  needs: readonly QuestNeed[];
 };
 
-/** 国の料理で建つ予定地の、その国の料理1品あたりの皿数 */
-export const PLOT_PER_DISH = 100;
-/** 予定地の皿数の下限（料理の少ない国。1品だけの国でも、置いた日のうちに建たない） */
-export const PLOT_MIN = 700;
-/** 予定地の皿数の上限（料理の多い国。1国だけの章で料理が増え続けても、毎週足す予定地に届く） */
-export const PLOT_MAX = 2200;
-
 /**
- * 予定地の条件の決まり（G-35・G-67）。**皿数を1つずつ手で決めない。** その国の料理（`slugs`。その国で作った
- * 料理の全部）を、**島に置かれてから**みんなで「1品あたり `PLOT_PER_DISH` 皿」作ると建つ。皿数は
- * `PLOT_MIN`〜`PLOT_MAX` に挟む。同じ国の何番目でも同じ式（倍にしない）。配信で毎週足す予定地も、この式で決める
- * （試算の「毎週の増え」も同じ式を通す）。その国の料理が増えると、まだ建っていない予定地の皿数も上限まで上がる。
- * 国を問わない最後の1つだけは、島ぜんぶの料理で `LAST_COOKS`（これも置かれてからの数）。
+ * 建設クエストの量の物差し（決定の記録 0054）。**数を1軒ずつ手で決めない。** 1軒の形（どの料理・どの長さのおつかい）は
+ * 建物ごとに選び、基準の数はここの式で決め、島に置かれたときの人数で係数を掛ける（`questGoal`）。
+ * 数は試算（`tools/game/econ_sim.mjs`）が決める: 1〜3人の島でも置かれてから1〜2週で建ち、40人の島でも置いた日には建たない。
  */
-export function plotGoal(slugs: readonly string[]): { metric: IslandMetric; count: number } {
-  return {
-    metric: { kind: "cooks-of", slugs },
-    count: Math.min(PLOT_MAX, Math.max(PLOT_MIN, PLOT_PER_DISH * slugs.length)),
-  };
+export const QUEST = {
+  /**
+   * 料理の条件の基準の量: 1軒ぶんの料理のめやすの合計（コイン）。料理ごとの皿数 =
+   * これ ÷ 条件の料理の数 ÷ その料理のめやす（切り上げ。1皿以上）。値の高い料理ほど皿数が少ない
+   */
+  dishCoins: 300,
+  /** おつかいの条件の基準の量: 長さごとの回数（その長さを条件に入れる建物だけ） */
+  errands: { s: 19, m: 10, l: 6 } as Readonly<Record<ErrandTier["id"], number>>,
+  /**
+   * **1品目に置く「早い料理」**: レシピ屋の並び（`recipeOrder`）の頭からこの数（最初の1品を含む）。
+   * 始めたばかりの人も持っているので、置かれた日から誰でも届けられる。並びの後ろの料理は2品目に置く
+   */
+  early: 3,
+  /**
+   * 人数の係数（`questScale`）: 置かれたときの「直近 `activeDays` 日に遊んだ人数」を `people` として、
+   * `min(max(people, 1), maxPeople) ^ exp`。1人なら基準の数のまま、人が増えるほど1人あたりの量が減る
+   * （人数に比べてゆるく増える）。上の端より多い島は、上の端と同じ数
+   */
+  scale: { exp: 0.7, maxPeople: 60 },
+  /** 遊んだ人を数える窓（日）。料理・おつかいを受け取った・届けた人 */
+  activeDays: 7,
+  /** 1回に届けられる皿の上限 */
+  maxDeliver: 10,
+};
+
+/** 人数の係数（`QUEST.scale`）。置かれたときの人数から決まり、あとで人が増減しても変わらない */
+export function questScale(people: number): number {
+  const n = Math.min(Math.max(Number.isFinite(people) ? people : 0, 1), QUEST.scale.maxPeople);
+  return Math.pow(n, QUEST.scale.exp);
 }
 
-const NORTH_MACEDONIA = [
-  "chicken-cream-stew",
-  "cheese-olive-focaccia",
-  "olive-margherita",
-  "hottarakashi-bread",
-  "ajillo",
-  "raisin-walnut-bread",
-  "tavce-gravce",
-];
-const ALBANIA = ["assassins-pasta", "choco-cheesecake"];
-const BULGARIA = ["biryani"];
-const ROMANIA = ["chicken-couscous", "chicken-sukiyaki", "chicken-curry"];
+/** その島で要る数（基準の数 × 人数の係数。切り上げ。1以上） */
+export function questGoal(n: QuestNeed, people: number): number {
+  return Math.max(1, Math.ceil(n.count * questScale(people)));
+}
+
+/** 1品目に置ける「早い料理」（レシピ屋の並びの頭から `QUEST.early` 品） */
+export function earlyDishes(): string[] {
+  return recipeOrder().slice(0, QUEST.early);
+}
 
 /**
- * 建物の予定地。**旅で実際に見た建物だけ**を、運営がここに1行足して出す。
- * その国で作った料理を、島に置かれてから島のみんなで作ると建つ。名前は「〜をまねた」島の建物で、実物の写しではない。
- * 条件の国の料理（下の表）は、その国で作った料理の全部（`recipes.ts` の国。料理を足したら、ここにも足す）。
- * **最後の1つ（島ぜんぶの料理で `LAST_COOKS`）は島に1つだけ。** いちばん難しい共同の目標はこれ1つ（G-67）。
- * 並びは画面の並び（国の予定地 → 最後の1つ）。島の上の置き場は `seen.date` の順（`layout.ts`）。
+ * 建設クエストの条件を、式で組む（基準の数）。`dishes` は1品目に早い料理（`earlyDishes`）、2品目にその建物の国の料理
+ * （並びの後ろでもよい）。`tiers` はおつかいの長さ（1〜2つ）。毎週足す建物も、試算の「毎週の増え」も、この式を通す。
+ */
+export function questNeeds(dishes: readonly string[], tiers: readonly ErrandTier["id"][]): QuestNeed[] {
+  const out: QuestNeed[] = [];
+  for (const slug of dishes) {
+    out.push({ kind: "dish", slug, count: Math.max(1, Math.ceil(QUEST.dishCoins / dishes.length / dishValue(slug))) });
+  }
+  for (const tier of tiers) out.push({ kind: "errand", tier, count: QUEST.errands[tier] });
+  return out;
+}
+
+/**
+ * 建物の予定地（建設クエスト）。**旅で実際に見た建物だけ**を、運営がここに1行足して出す。
+ * 名前は「〜をまねた」島の建物で、実物の写しではない。条件は、1品目に早い料理・2品目にその建物の国の料理、
+ * おつかいの長さごとの回数（`questNeeds`）。料理は届けて使い切り、おつかいは島に置かれてからの数（G-35）。
+ * 並びは画面の並び。島の上の置き場は `seen.date` の順（`layout.ts`）。
  */
 export const PLOTS: readonly Plot[] = [
   {
@@ -395,45 +512,51 @@ export const PLOTS: readonly Plot[] = [
     name: "石の橋",
     country: "north-macedonia",
     seen: { videoId: "NY9pzYrA-5o", date: "2026-10-12" },
-    goal: plotGoal(NORTH_MACEDONIA),
     /* 橋そのものの記事は無い。スコピエの案内に「石橋（カメン・モスト）」の項がある */
     article: "/travel/north-macedonia/skopje",
+    memory: "スコピエに着いた夜、旧市街へ歩いて渡った橋",
+    needs: questNeeds(["raisin-walnut-bread", "tavce-gravce"], ["s", "l"]),
   },
   {
     id: "white-stairs",
     name: "白い大階段",
     country: "albania",
     seen: { videoId: "hK0SwIeAxg0", date: "2026-10-03" },
-    goal: plotGoal(ALBANIA),
     /* 同じ日（10-03）の記事。最後の節が大階段の上 */
     article: "/travel/albania/tirana/walk",
+    memory: "ティラナのピラミッドをてっぺんまで登って、夕日を見た日",
+    needs: questNeeds(["cheese-olive-focaccia", "assassins-pasta"], ["s", "m"]),
   },
   {
     id: "mineral-baths",
     name: "黄色い湯の館",
     country: "bulgaria",
     seen: { videoId: "2EKBYEnv850", date: "2026-11-16" },
-    goal: plotGoal(BULGARIA),
     /* 同じ日（11-16）の記事。中央鉱泉浴場のそばの温泉の蛇口 */
     article: "/travel/bulgaria/sofia/hotspring",
+    memory: "ソフィアの街の下にわく温泉を、蛇口から飲んでみた日",
+    /* ブルガリアで作った料理はビリヤニだけ（並びの後ろなので2品目）。1品目は焼きたてのパン */
+    needs: questNeeds(["hottarakashi-bread", "biryani"], ["s", "m"]),
   },
   {
     id: "ferris-wheel",
     name: "観覧車",
     country: "romania",
     seen: { videoId: "AaHIlPiYMdI", date: "2026-11-29" },
-    goal: plotGoal(ROMANIA),
     /* 同じ日（11-29）の記事。乗った観覧車 */
     article: "/travel/romania/bucharest/nightlife",
+    memory: "国民の館の前のクリスマスマーケットで、観覧車に乗った夜",
+    needs: questNeeds(["raisin-walnut-bread", "chicken-sukiyaki"], ["s", "l"]),
   },
   {
     id: "hill-fortress",
     name: "丘の城壁",
     country: "north-macedonia",
     seen: { videoId: "TDArug_te90", date: "2026-10-18" },
-    goal: plotGoal(NORTH_MACEDONIA),
     /* 同じ日（10-18）の記事 */
     article: "/travel/north-macedonia/skopje/kale",
+    memory: "スコピエの城塞の城壁を、ぐるっと一周歩いた日",
+    needs: questNeeds(["cheese-olive-focaccia", "chicken-cream-stew"], ["m", "l"]),
   },
   {
     /* ブカレストの光あふれる本屋（カルトゥレシュティ・カルセル。あやとの「やりたいこと」の1つ）。
@@ -442,60 +565,113 @@ export const PLOTS: readonly Plot[] = [
     name: "光の本屋",
     country: "romania",
     seen: { videoId: "YLda-SgcF6k", date: "2026-11-25" },
-    goal: plotGoal(ROMANIA),
     /* 本屋の記事は無い。ブカレストの案内に「光あふれる本屋さんに行きたい！」の項がある */
     article: "/travel/romania/bucharest",
+    memory: "ブカレストの光あふれる本屋で、1時間ほど過ごした日",
+    needs: questNeeds(["hottarakashi-bread", "chicken-couscous"], ["m", "l"]),
   },
   {
-    /* 最後の1つ。国を問わず、島ぜんぶの料理で、置かれてから `LAST_COOKS` 皿で建つ（いちばん難しいもの。G-67）。
-       見たのは 11-17 の昼、0:14 ごろに外から撮った（議事録の節「劇場とクリスマスマーケット（昼）」・研究の記録 5-4）。
+    /* 見たのは 11-17 の昼、0:14 ごろに外から撮った（議事録の節「劇場とクリスマスマーケット（昼）」・研究の記録 5-4）。
        記事（ソフィアの案内の項）と建った絵が在り、教会でも「スコピエ2014」でも期間だけの催しでもない */
     id: "column-theatre",
     name: "柱の劇場",
     country: "bulgaria",
     seen: { videoId: "aGOz5otlEs8", date: "2026-11-17" },
-    goal: { metric: { kind: "cooks" }, count: LAST_COOKS },
     /* 劇場の記事は無い。ソフィアの案内に「イヴァン・ヴァゾフ国立劇場と市庭園」の項がある */
     article: "/travel/bulgaria/sofia",
+    memory: "国立劇場の前のクリスマスマーケットを、晴れた昼に歩いた日",
+    /* ブルガリアで作った料理はビリヤニだけ（2品目）。1品目は、クリスマスマーケットの甘いパンに寄せる */
+    needs: questNeeds(["raisin-walnut-bread", "biryani"], ["m", "l"]),
   },
 ];
 
-/** 島の数え（受け取った料理の数）から、その条件をいくつ満たしたか（島の累計） */
+/** 島の数え（受け取った料理の数）から、その条件をいくつ満たしたか（島の累計）。かまどの条件 */
 export function metricCount(metric: IslandMetric, cooks: Readonly<Record<string, number>>): number {
-  if (metric.kind === "cooks") return Object.values(cooks).reduce((a, b) => a + b, 0);
-  return metric.slugs.reduce((a, s) => a + (cooks[s] ?? 0), 0);
+  void metric;
+  return Object.values(cooks).reduce((a, b) => a + b, 0);
 }
 
-/** 予定地か（条件を「島に置かれてからの数」で数えるもの。G-35）。かまどは島の累計 */
-export function isPlot(u: Unlock): u is Plot {
-  return "country" in u;
+/** かまどの条件に向けて数えた数（島の累計） */
+export function progressOf(u: Unlock, cooks: Readonly<Record<string, number>>): number {
+  return u.goal ? metricCount(u.goal.metric, cooks) : 0;
+}
+
+/** かまどが開いているか（最初から開いているか、島の累計が条件に届いた） */
+export function isOpen(u: Unlock, cooks: Readonly<Record<string, number>>): boolean {
+  return u.goal === null || progressOf(u, cooks) >= u.goal.count;
+}
+
+/** 建設クエストの数え。島の開き（`IslandState`）のうち、条件を数えるのに要るもの */
+export type QuestTally = {
+  /** 島ぜんぶで受け取ったおつかい（長さ → 回数） */
+  errands: Readonly<Record<string, number>>;
+  /** 予定地 → 料理 → 届けた皿数 */
+  delivered?: Readonly<Record<string, Readonly<Record<string, number>>>>;
+  /** 予定地 → 島に置かれたときの数（条件の鍵 `needKey` → 数。おつかいは3つの長さ全部） */
+  base?: Readonly<Record<string, Readonly<Record<string, number>>>>;
+  /** 予定地 → 置かれたときの「直近 `QUEST.activeDays` 日に遊んだ人数」 */
+  people?: Readonly<Record<string, number>>;
+};
+
+/** 長い順のおつかい（割り当ては長いものから） */
+const LONG_FIRST = [...ERRAND_TIERS].sort((a, b) => b.minutes - a.minutes);
+
+/**
+ * 置かれたときの数（`IslandState.base` に控えるもの）。口が、はじめてその予定地を見たまとめで1度だけ作る。
+ * 料理の条件はその予定地に届けた皿数、おつかいは**3つの長さ全部**の島の累計（長いおつかいを短い条件へ回すため）
+ */
+export function questBase(p: Plot, s: QuestTally): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const n of p.needs) if (n.kind === "dish") out[needKey(n)] = s.delivered?.[p.id]?.[n.slug] ?? 0;
+  for (const t of ERRAND_TIERS) out[errandKey(t.id)] = s.errands[t.id] ?? 0;
+  return out;
 }
 
 /**
- * 条件に向けて数えた数。**かまどは島の累計。予定地は島に置かれてからの数**（いまの数 − 置かれたときの数
- * `base[id]`。G-35）: もう作られている国の建物を足しても、置いた日に建たない。
- * `base` は口が、はじめてその予定地を見たまとめで書き、二度と変えない（`IslandState.base`）。
- * `base` を渡したのに、その予定地が載っていなければ、まだ置かれていない（0）。
- * `base` を省くのは、置かれた時を持たない見本の画面だけ（島の累計で数える）。口と試算は必ず渡す。
+ * 建設クエストの進み（`needs` と同じ並び）。**島に置かれてからの数**（いま − 置かれたときの数。G-35）。
+ * - 料理: その予定地に届けた皿数。`now` は `goal` を超えうる（画面は `goal` で止める）
+ * - おつかい: 置かれてから終えた回数を、**大 → 中 → 小の順に**割り当てる（大の回数を大の条件へ、余りを中へ、
+ *   さらに余りを小へ）。1日2回だけ遊んで大しか出さない人の島でも、短い条件が進む。`now` は `goal` で止まる
+ * - `goal` は基準の数 × 置かれたときの人数の係数（`questGoal`）
+ * `base` を渡したのに、その予定地が載っていなければ、まだ置かれていない（0）。控えに無い鍵は、置かれたときの数を
+ * 「いま」と読む（0 から数える）。`base` を省くのは、置かれた時を持たない見本の画面だけ（島の累計で数える）。
+ * 数え直しで減っても負にしない
  */
-export function progressOf(
-  u: Unlock,
-  cooks: Readonly<Record<string, number>>,
-  base?: Readonly<Record<string, number>>,
-): number {
-  if (!u.goal) return 0;
-  const now = metricCount(u.goal.metric, cooks);
-  if (!base || !isPlot(u)) return now;
-  const from = base[u.id];
-  return from === undefined ? 0 : Math.max(0, now - from);
+export function questProgress(plot: Plot, s: QuestTally): { now: number; goal: number }[] {
+  const from = s.base ? s.base[plot.id] : undefined;
+  const people = s.people?.[plot.id] ?? 0;
+  const since = (key: string, total: number) =>
+    !s.base ? total : from === undefined ? 0 : Math.max(0, total - (from[key] ?? total));
+  const errands: Record<string, number> = {};
+  let carry = 0;
+  for (const t of LONG_FIRST) {
+    const have = since(errandKey(t.id), s.errands[t.id] ?? 0) + carry;
+    const need = plot.needs.find((n) => n.kind === "errand" && n.tier === t.id);
+    const use = need ? Math.min(have, questGoal(need, people)) : 0;
+    errands[t.id] = use;
+    carry = have - use;
+  }
+  return plot.needs.map((n) =>
+    n.kind === "dish"
+      ? { now: since(needKey(n), s.delivered?.[plot.id]?.[n.slug] ?? 0), goal: questGoal(n, people) }
+      : { now: errands[n.tier], goal: questGoal(n, people) },
+  );
 }
 
-export function isOpen(
-  u: Unlock,
-  cooks: Readonly<Record<string, number>>,
-  base?: Readonly<Record<string, number>>,
-): boolean {
-  return u.goal === null || progressOf(u, cooks, base) >= u.goal.count;
+/** 建ったか（条件の全部が届いた）。一度建ったものは壊れない（口は開いた時刻で覚える。G-33） */
+export function isBuilt(plot: Plot, s: QuestTally): boolean {
+  return questProgress(plot, s).every((x) => x.now >= x.goal);
+}
+
+/**
+ * その予定地に、その料理をあと何皿届けられるか（届ける口が、これより多い分を手元に残す）。
+ * 条件に無い料理は 0
+ */
+export function deliverRoom(plot: Plot, slug: string, s: QuestTally): number {
+  const i = plot.needs.findIndex((n) => n.kind === "dish" && n.slug === slug);
+  if (i < 0) return 0;
+  const q = questProgress(plot, s)[i];
+  return Math.max(0, q.goal - q.now);
 }
 
 /* ---------------------------------------------------------------- 市場 */
@@ -549,9 +725,24 @@ export function marketFee(total: number): number {
  * どこから来たか（ジュエル・広告）で計算を変えない。案内（チュートリアル）の時短も、
  * はじめに配るジュエルで行う（別の出どころを持たない。0051 決定5）。
  */
+const JEWEL_MINUTES = 30;
+
+/**
+ * **案内（チュートリアル）の時短に使うジュエルの数。** 案内は、最初の1品の調理と、いちばん短いおつかい（`TUTORIAL_ERRAND`）を、
+ * 1回ずつジュエルですすめる（`components/game/tutorial.ts` の段 `cook-skip`・`errand-skip`）。
+ * はじめに配るジュエルはこの数ちょうど。**はじめのジュエルが残っているあいだ、案内は「すすめる」の段を出し続ける**
+ * （`tutorialSkip`。パンが先に焼けた人は次の用事で、長いおつかいを選んだ人は残りのジュエルで終わる用事で使う）。
+ * 残さない（決定の記録 0054）
+ */
+export const TUTORIAL_JEWELS = (() => {
+  const starter = GAME_RECIPES.find((r) => r.starter);
+  const shortest = Math.min(...ERRAND_TIERS.map((t) => t.minutes));
+  return (starter ? Math.ceil(starter.minutes / JEWEL_MINUTES) : 0) + Math.ceil(shortest / JEWEL_MINUTES);
+})();
+
 export const SKIP = {
   /** ジュエル1つで進む分 */
-  jewelMinutes: 30,
+  jewelMinutes: JEWEL_MINUTES,
   /** 広告1回で進む分 */
   adMinutes: 30,
   /** 広告で進められる回数（1日。日付は日本時間の朝4時で変わる） */
@@ -562,11 +753,10 @@ export const SKIP = {
   jewelDays: 180,
   /**
    * はじめに配るジュエル（ログインして最初にくらしを作ったときに1度だけ。出どころは「はじめ」）。
-   * 案内（チュートリアル）の時短はこれで行う（0051 決定5）。数は試算で決めた（G-67）: 案内に2つ
-   * （最初の料理・最初のおつかい）、残り3つは自分で押してみる分（おつかい・料理を1回ずつと予備1つ）。
-   * 余りで進む素材は、毎日2回の人の1日の素材の半分より少ない
+   * 案内（チュートリアル）の時短はこれで行う（0051 決定5）。**案内で使う数ちょうど**（`TUTORIAL_JEWELS`）で、
+   * 案内が終わると0になる。余りを持たせない（決定の記録 0054）
    */
-  starterJewels: 5,
+  starterJewels: TUTORIAL_JEWELS,
 };
 
 /**
@@ -582,6 +772,32 @@ export function jewelsForTip(amountJpy: number): number {
 export function jewelsToFinish(remainingMs: number): number {
   if (remainingMs <= 0) return 0;
   return Math.ceil(remainingMs / (SKIP.jewelMinutes * 60_000));
+}
+
+/** 案内が光らせるおつかい（いちばん短いもの）。ほかの長さも選べるが、はじめのジュエルでは払いきれない */
+export const TUTORIAL_ERRAND: ErrandTier = [...ERRAND_TIERS].sort((a, b) => a.minutes - b.minutes)[0];
+
+/**
+ * **案内の「すすめる」の段の先**（決定の記録 0054・G-50）。はじめに配ったジュエルが残っている（`Me.jewels.starter`）あいだ、
+ * いま持っているジュエルで終わらせられる用事のうち、いちばん多く使うもの（同じなら早く終わるもの）。
+ * パンが自然に焼けた人・中や大のおつかいを選んだ人も、次に始めた短い用事でここが用事を返し、はじめのジュエルを使い切る。
+ * 返すのは時短の口（`skip`）の `job`（`errand` か、かまどの id）と、使う数。無ければ null（その段を出さない）
+ */
+export function tutorialSkip(
+  me: Pick<Me, "jewels" | "errand" | "stoves">,
+  now: number,
+): { job: string; jewels: number } | null {
+  if (!(me.jewels.starter > 0) || me.jewels.debt > 0) return null;
+  const jobs: { job: string; left: number }[] = [];
+  if (me.errand && me.errand.endsAt > now) jobs.push({ job: "errand", left: me.errand.endsAt - now });
+  for (const [id, j] of Object.entries(me.stoves)) if (j && j.endsAt > now) jobs.push({ job: id, left: j.endsAt - now });
+  let best: { job: string; jewels: number; left: number } | null = null;
+  for (const x of jobs) {
+    const cost = jewelsToFinish(x.left);
+    if (cost > me.jewels.n) continue;
+    if (!best || cost > best.jewels || (cost === best.jewels && x.left < best.left)) best = { job: x.job, jewels: cost, left: x.left };
+  }
+  return best ? { job: best.job, jewels: best.jewels } : null;
 }
 
 /** 広告の回数の日付（日本時間の朝4時で変わる）。`YYYY-MM-DD` */
@@ -638,6 +854,11 @@ export type Me = {
   coins: number;
   bag: Record<ItemKey, number>;
   recipes: string[];
+  /**
+   * **一度レシピ屋に並んだレシピ**（まだ買っていないもの。くらしに控える）。毎週足す料理が値段の順で間に入って
+   * 1つ前の料理が変わっても、ここに在るレシピは閉じない（`recipeUnlocked` の3つ目。0054）
+   */
+  shelf: string[];
   /** 図鑑の「持っている」以上（レシピを買った・料理を手に入れた） */
   seen: string[];
   /** 図鑑の「作った」と熟練。slug → 受け取った皿数 */
@@ -646,7 +867,8 @@ export type Me = {
   /** 開いているかまどだけ。id → 用事（空なら null） */
   stoves: Record<string, CookJob | null>;
   wear: Wear;
-  jewels: { n: number; nextExpiry: number | null; debt: number };
+  /** `starter` は、はじめに配ったジュエルの残り（案内が「すすめる」を出し続けるか。`tutorialSkip`） */
+  jewels: { n: number; nextExpiry: number | null; debt: number; starter: number };
   ads: { left: number; perDay: number; enabled: boolean };
   /**
    * 案内（G-86）が、まだその段を出すか。**その用事をまだ一度も受け取っていなければ true**
@@ -668,16 +890,26 @@ export type Me = {
 /** `GET /island-api/game/island` の答え（ログイン不要・CDN に置く） */
 export type IslandState = {
   island: string;
-  /** 受け取った料理の数（島ぜんぶ） */
+  /** 受け取った料理の数（島ぜんぶ）。かまどの条件で数える（届けて使い切った皿も入る） */
   cooks: Record<string, number>;
+  /** 終えた（受け取った）おつかいの回数（島ぜんぶ。長さ → 回数）。建設クエストの条件で数える */
+  errands: Record<string, number>;
+  /** 予定地 → 料理 → 届けた皿数（建設クエストの料理の条件。届けた皿は手元から消えている） */
+  delivered: Record<string, Record<string, number>>;
   /** 開いたかまど・建った予定地 → 開いた時刻 */
   open: Record<string, number>;
   /**
-   * 予定地 → 島に置かれたときの、その条件の数（`metricCount`）。予定地の進みは「いま − これ」（`progressOf`。G-35）。
-   * はじめてその予定地を見たまとめで書き、二度と変えない。かまどは載らない（島の累計で数える）。
+   * 予定地 → 島に置かれたときの数（`questBase`。条件の鍵 `needKey` → 数。おつかいは3つの長さ全部）。
+   * 建設クエストの進みは「いま − これ」（`questProgress`。G-35）。はじめてその予定地を見たまとめで書き、二度と変えない
+   * （条件が足されて鍵が足りないときだけ、足りない鍵をそのときの数で足す）。かまどは載らない（島の累計で数える）。
    * 口（`/game/island`）は必ず返す。省けるのは、置かれた時を持たない見本の画面（`components/game/mock.ts`）だけ
    */
-  base?: Record<string, number>;
+  base?: Record<string, Record<string, number>>;
+  /**
+   * 予定地 → 置かれたまとめの「直近 `QUEST.activeDays` 日に遊んだ人数」（`base` と一緒に1度だけ控え、二度と変えない）。
+   * 条件の数はこれで決まる係数を掛けたもの（`questGoal`）。見本は持たない（係数は下の端）
+   */
+  people?: Record<string, number>;
   at: number;
 };
 
@@ -691,6 +923,12 @@ export type Act =
   | { op: string; type: "cook.start"; stove: string; slug: string }
   | { op: string; type: "cook.collect"; stove: string }
   | { op: string; type: "recipe.buy"; slug: string }
+  /**
+   * 建設クエストに料理を届ける（手元から消え、その予定地のその料理の数が増える）。`n` は 1〜`QUEST.maxDeliver`。
+   * 足りない数は断る（`no-material`）。建った予定地・置かれていない予定地・届け終わった条件は `gone`。
+   * 条件の残りより多く送ったら、残りの分だけ届けて、あとは手元に残す
+   */
+  | { op: string; type: "deliver"; plot: string; slug: string; n: number }
   | { op: string; type: "skip"; job: "errand" | string; source: "jewel" | "ad"; ticket?: string }
   | { op: string; type: "ad.ticket" }
   | { op: string; type: "wear"; wear: Wear };
@@ -708,6 +946,8 @@ export type Why =
   | "closed"
   | "bad-request"
   | "no-recipe"
+  /** レシピ屋の並びで1つ前の料理が、まだ星 `RECIPE_STARS_TO_UNLOCK` に届いていない（`recipeUnlocked`） */
+  | "locked"
   | "no-material"
   | "busy"
   | "not-done"
@@ -728,6 +968,15 @@ export type ActResult =
   | {
       ok: true;
       me: Me;
-      got?: { cards?: MaterialId[]; coins?: number; dishes?: string[]; bought?: number; spent?: number; ticket?: string };
+      got?: {
+        cards?: MaterialId[];
+        coins?: number;
+        dishes?: string[];
+        bought?: number;
+        spent?: number;
+        ticket?: string;
+        /** 届けた皿数（`deliver`） */
+        delivered?: number;
+      };
     }
   | { ok: false; why: Why; me?: Me };

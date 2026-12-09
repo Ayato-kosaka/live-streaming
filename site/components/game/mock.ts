@@ -37,10 +37,12 @@ import {
   WEAR_DEFAULT,
   WEAR_RANGE,
   cookMinutes,
+  deliverRoom,
   dishKey,
   errandHaul,
   findErrand,
   findRecipe,
+  isBuilt,
   isItemKey,
   isOpen,
   jewelsToFinish,
@@ -48,6 +50,8 @@ import {
   materialKey,
   priceSteps,
   recipePrice,
+  recipeUnlocked,
+  shelfAdds,
   type ActResult,
   type IslandState,
   type ItemKey,
@@ -70,6 +74,10 @@ type World = {
   errands: number;
   /** 島ぜんぶの受け取った料理（自分以外の人のぶんを少し入れてある） */
   cooks: Record<string, number>;
+  /** 島ぜんぶの受け取ったおつかい（長さごと。建設クエストの条件。自分以外の人のぶんを少し入れてある） */
+  islandErrands: Record<string, number>;
+  /** 予定地 → 料理 → 届けた皿数（建設クエストの料理の条件。自分以外の人のぶんを少し入れてある） */
+  delivered: Record<string, Record<string, number>>;
   opened: Record<string, number>;
   others: Other[];
   ops: Map<string, ActResult>;
@@ -90,14 +98,21 @@ const wait = () => new Promise((ok) => setTimeout(ok, 140));
 function world(): World {
   if (W) return W;
   const t = Date.now();
-  /* 島には自分のほかにも遊んでいる人がいる、という見本。アルバニアの料理が多く作られて
-     白い大階段が建ち、かまどが3口開いている。ほかの予定地は足場のまま */
+  /* 島には自分のほかにも遊んでいる人がいる、という見本。白い大階段は料理が届け終わって建ち、
+     かまどが3口開いている。ほかの予定地は足場のまま（いくつかは少し届いている） */
   const cooks: Record<string, number> = {
     "hottarakashi-bread": 3,
     "assassins-pasta": 25,
     "choco-cheesecake": 16,
     "tavce-gravce": 4,
   };
+  const islandErrands: Record<string, number> = { s: 8, m: 5, l: 1 };
+  /* 見本は置かれた時と人数を持たない（係数は下の端）。白い大階段だけ、条件の料理を届け終わっている */
+  const delivered: Record<string, Record<string, number>> = {};
+  for (const p of PLOTS) {
+    delivered[p.id] = {};
+    for (const n of p.needs) if (n.kind === "dish") delivered[p.id][n.slug] = p.id === "white-stairs" ? n.count : Math.floor(n.count / 2);
+  }
   const others: Other[] = [];
   let n = 1;
   const seed = (key: ItemKey, step: number, left: number, ago: number) =>
@@ -119,6 +134,8 @@ function world(): World {
     drawn: 0,
     errands: 0,
     cooks,
+    islandErrands,
+    delivered,
     opened: {},
     others,
     ops: new Map(),
@@ -129,8 +146,12 @@ function world(): World {
   return W;
 }
 
+/* 見本は置かれた時を持たない（`base` を渡さず、島の累計で数える）。口は置かれてからの数で数える（G-35） */
 function noteOpen(w: World) {
-  for (const u of [...STOVES, ...PLOTS]) if (!(u.id in w.opened) && isOpen(u, w.cooks)) w.opened[u.id] = now();
+  for (const u of STOVES) if (!(u.id in w.opened) && isOpen(u, w.cooks)) w.opened[u.id] = now();
+  for (const p of PLOTS) {
+    if (!(p.id in w.opened) && isBuilt(p, { errands: w.islandErrands, delivered: w.delivered })) w.opened[p.id] = now();
+  }
 }
 
 function newMe(w: World): Me {
@@ -140,6 +161,7 @@ function newMe(w: World): Me {
     coins: STARTER.coins,
     bag: { ...STARTER.bag },
     recipes: starter,
+    shelf: [],
     seen: starter,
     cooked: {},
     errand: null,
@@ -148,7 +170,9 @@ function newMe(w: World): Me {
     /* はじめのジュエル。期限はほかのジュエルと同じ（付いた日から `SKIP.jewelDays`） */
     jewels: (() => {
       const n = SKIP.starterJewels + (flags.has("jewels") ? 6 : 0);
-      return n > 0 ? { n, nextExpiry: now() + SKIP.jewelDays * 86400_000, debt: 0 } : { n: 0, nextExpiry: null, debt: 0 };
+      return n > 0
+        ? { n, nextExpiry: now() + SKIP.jewelDays * 86400_000, debt: 0, starter: SKIP.starterJewels }
+        : { n: 0, nextExpiry: null, debt: 0, starter: 0 };
     })(),
     ads: { left: SKIP.adPerDay, perDay: SKIP.adPerDay, enabled: flags.has("ads") },
     tutorial: { cook: true, errand: true },
@@ -204,6 +228,8 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       const haul = errandHaul(SEED, w.drawn, w.errands, me.errand.tier);
       w.drawn += haul.cards.length;
       w.errands += 1;
+      w.islandErrands[me.errand.tier] = (w.islandErrands[me.errand.tier] ?? 0) + 1;
+      noteOpen(w);
       for (const c of haul.cards) give(me, materialKey(c), 1);
       me.coins += haul.coins;
       me.errand = null;
@@ -230,6 +256,8 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       give(me, dishKey(job.slug), 1);
       me.cooked[job.slug] = (me.cooked[job.slug] ?? 0) + 1;
       if (!me.seen.includes(job.slug)) me.seen.push(job.slug);
+      /* 口と同じく、いま並んだレシピを控える（あとで料理が足されても閉じない） */
+      me.shelf.push(...shelfAdds(me.cooked, me.recipes, me.shelf));
       w.cooks[job.slug] = (w.cooks[job.slug] ?? 0) + 1;
       noteOpen(w);
       me.stoves[a.stove] = null;
@@ -240,12 +268,30 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       const r = findRecipe(a.slug);
       if (!r || r.starter) return no("bad-request", me);
       if (me.recipes.includes(r.slug)) return no("bad-request", me);
+      if (!recipeUnlocked(r.slug, me.cooked, me.shelf)) return no("locked", me);
       const price = recipePrice(r.slug);
       if (me.coins < price) return no("coins", me);
       me.coins -= price;
       me.recipes.push(r.slug);
+      me.shelf = me.shelf.filter((x) => x !== r.slug);
       if (!me.seen.includes(r.slug)) me.seen.push(r.slug);
       return { ok: true, me: clone(me), got: { spent: price } };
+    }
+    case "deliver": {
+      /* 口と同じ: 置かれていて建っていない予定地の、条件に在る料理だけ。足りなければ断り、残りより多ければ残りの分だけ */
+      const plot = PLOTS.find((p) => p.id === a.plot);
+      if (!plot || !plot.needs.some((n) => n.kind === "dish" && n.slug === a.slug)) return no("bad-request", me);
+      if (!(Number.isInteger(a.n) && a.n >= 1)) return no("bad-request", me);
+      if (plot.id in w.opened) return no("gone", me);
+      if ((me.bag[dishKey(a.slug)] ?? 0) < a.n) return no("no-material", me);
+      const room = deliverRoom(plot, a.slug, { errands: w.islandErrands, delivered: w.delivered });
+      if (room <= 0) return no("gone", me);
+      const n = Math.min(a.n, room);
+      give(me, dishKey(a.slug), -n);
+      const d = (w.delivered[plot.id] ??= {});
+      d[a.slug] = (d[a.slug] ?? 0) + n;
+      noteOpen(w);
+      return { ok: true, me: clone(me), got: { delivered: n } };
     }
     case "skip": {
       const job = a.job === "errand" ? me.errand : me.stoves[a.job];
@@ -256,6 +302,8 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
         const need = jewelsToFinish(left);
         if (me.jewels.debt > 0 || me.jewels.n < need) return no("jewels", me);
         me.jewels.n -= need;
+        /* はじめのジュエルから先に使う（消える日の近いもの。口と同じ） */
+        me.jewels.starter = Math.max(0, me.jewels.starter - need);
         job.endsAt = t;
       } else if (a.source === "ad") {
         if (!me.ads.enabled) return no("ad-off", me);
@@ -413,7 +461,14 @@ export function mockApi(flag: string): MockApi {
       await wait();
       const w = world();
       noteOpen(w);
-      return { island: GAME_ISLAND, cooks: clone(w.cooks), open: clone(w.opened), at: now() };
+      return {
+        island: GAME_ISLAND,
+        cooks: clone(w.cooks),
+        errands: clone(w.islandErrands),
+        delivered: clone(w.delivered),
+        open: clone(w.opened),
+        at: now(),
+      };
     },
     async market(): Promise<MarketBoard> {
       await wait();
