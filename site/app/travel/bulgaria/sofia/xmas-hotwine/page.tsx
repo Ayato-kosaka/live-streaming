@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 import { Body, Head, NextRead, Points, SceneButton, Sec, Shorts, Sources, Streams, Toc, Writer, shownShorts } from "@/components/travel/article/Article";
 import { jpDate } from "@/components/travel/article/scene";
 import { CITY_STREAMS } from "@/content/cityStreams";
-import { travelArticle, travelArticleCrumbs, travelArticleShare, travelCity, travelPage, TRAVEL, TRAVEL_LABEL } from "@/content/travel";
+import { travelArticle, travelArticleCrumbs, travelArticleImage, travelArticleShare, travelCity, travelPage, TRAVEL, TRAVEL_LABEL } from "@/content/travel";
 import { ARTICLE as A } from "@/content/travel/bulgaria/sofia-xmas-hotwine";
 import { ARTICLE as XMAS } from "@/content/travel/bulgaria/sofia-xmas";
 import PageShell from "@/components/ui/PageShell";
 import { JsonLd, articleLd } from "@/lib/jsonld";
+import { articleLead } from "@/lib/seoText";
 
 import "@/components/travel/article/article.css";
 
@@ -31,7 +32,7 @@ const PATH = travelArticle(COUNTRY, CITY, SLUG).href;
 
 export const metadata: Metadata = travelArticleShare(COUNTRY, CITY, SLUG, {
   title: A.title,
-  description: A.description,
+  description: articleLead(A),
 });
 
 /** 行った日（配信の日）。行った箱の日付と同じ1日 */
@@ -63,7 +64,7 @@ export default function SofiaXmasHotwinePage() {
           description: A.description,
           datePublished: A.published,
           dateModified: A.updated,
-          image: A.cover?.src,
+          image: travelArticleImage(COUNTRY, A.cover),
         })}
       />
       <article className="tg ta">

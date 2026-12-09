@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { share } from "@/lib/share";
+import { ymd } from "@/lib/seoText";
 import PageShell from "@/components/ui/PageShell";
 import { crumbsOf } from "@/lib/pages";
 import { Panel, Stat } from "@/components/ui/Bits";
@@ -9,7 +10,7 @@ import { BEFORE_STREAM, BEFORE_STREAM_DAYS, COUNTRIES, countryNameBySlug } from 
 import Days from "@/components/atlas/Days";
 import { HereRoute, HereStat, MapHead, TripList, type TripGroup } from "./parts";
 import MAP from "@/content/atlas/route.json";
-import { PROFILE } from "@/content/site";
+import { PROFILE, STATS_FALLBACK } from "@/content/site";
 import { CHAPTERS, chapterHref, type Chapter } from "@/content/chapters";
 import { staysOfChapter } from "@/content/stayChapters";
 import { shortHref, shortThumb, shortsOf } from "@/content/shorts";
@@ -22,7 +23,7 @@ export const metadata: Metadata = share({
   key: "map",
   title: `${TRAVEL_LABEL} — 2024年9月から旅して配信した国の地図`,
   description:
-    "2024年9月に日本を出てから、これまでに歩いた国ぜんぶ。歩いた線と乗り物の線を1枚の地図にしました。",
+    `2024年9月に日本を出てから、これまでに歩いた国ぜんぶ。歩いた線と乗り物の線を1枚の地図にしました。${ymd(STATS_FALLBACK.since)}にパリで配信を始めてから、${CHAPTERS.filter((c) => c.from).map((c) => c.name).join("・")}と旅してきた。`,
   path: TRAVEL,
 });
 

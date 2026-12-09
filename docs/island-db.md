@@ -443,7 +443,7 @@ YouTube を100人ぶん引き直す**ので、すぐ前の `channel_alias` に�
 | --- | --- | --- |
 | ○ | `live/Notes.tsx` 付箋の本文 | `MAX_NOTE_LEN`（2,000。2026-11-04 に 120 から上げた） |
 | ○ | `live/Notes.tsx` 付箋のリンク | `MAX_LINK_LEN`（2048） |
-| ○ | `live/Notes.tsx` 付箋への返信 | `MAX_REPLY_LEN`（300） |
+| ○ | `live/Notes.tsx`・`me/OwnerCare.tsx` 付箋への返信 | `MAX_REPLY_LEN`（10,000。2026-12-08 に 300 から外した。字数では切らず、超えたら断る安全柵。机の欄（`OwnerCare.tsx`）が 300 を自分で持っていて、サーバーを上げても机だけ 300 で止まる形だったので、同じ日に口から受ける側へ移した） |
 
 **残っているのは 30か所**（`grep -rn 'maxLength=' site/components site/app`）。
 口は `name` と `planTitle` も返しているので、次の波はそこから:
@@ -453,7 +453,7 @@ YouTube を100人ぶん引き直す**ので、すぐ前の `channel_alias` に�
 | | `live/Notes.tsx:776` / `live/IslandMe.tsx:113` （20） | `MAX_NAME_LEN` |
 | | `live/NextPlanEditor.tsx:481`（60） | `MAX_PLAN_TITLE` |
 | | `me/FundDesk.tsx` 3か所（31 / 60 / 40） | `WHO_MAX` / `TITLE_MAX` / `LABEL_MAX`（`fundDesk.ts`） |
-| | `me/TripTools.tsx` 3か所・`me/OwnerCare.tsx` 2・`me/DonorLinks.tsx` 3・`me/AlertBoxBox.tsx` 2・`me/RouletteBox.tsx` 2・`me/Characters.tsx` 1・`me/PlanVideos.tsx` 1・`nordic/PhotoPost.tsx` 1・`live/NextPlanEditor.tsx` 6 | **サーバー側が裸の数字**（`clean(…, 60)` のような行が66か所。名前の付いた定数は39か所） |
+| | `me/TripTools.tsx` 3か所・`me/DonorLinks.tsx` 3・`me/AlertBoxBox.tsx` 2・`me/RouletteBox.tsx` 2・`me/Characters.tsx` 1・`me/PlanVideos.tsx` 1・`nordic/PhotoPost.tsx` 1・`live/NextPlanEditor.tsx` 6 | **サーバー側が裸の数字**（`clean(…, 60)` のような行が66か所。名前の付いた定数は39か所） |
 
 **下の段は、口に乗せる前にサーバー側で名前を付けるのが先。**
 名前の無い数字を口から配っても、`limits.nanika` のような名無しの欄が増えるだけで、
@@ -776,6 +776,25 @@ SQL で書く名前（`INT64` / `BOOL`）で書いてある。
 
 **作り直せない。** スプレッドシートの側にも同じ行があるが、引き直す道は無い。
 **中身を公開の場に出さない**（読む道具が出すのは数と段と時刻だけ）。
+
+#### `yt_desc_log` — 配信アーカイブの説明欄を書き換えた1回＝1行（2026-12-08〜。#1641）
+
+**書き換える前の説明欄の控え。** 毎晩 `python/yt_desc.py`（`.github/workflows/yt_desc.yml`）が、説明欄を書く**前に**
+1本1行を入れる（入れられなければ1本も書かない。表が無ければ道具が作る）。読むのも同じ道具で、
+**割り当ての日に何本書いたか**（`DAILY_CAP`）・**戻した動画**（最後の行が `restore` の動画は書かない）・
+**最初に書き換える前の説明欄**（`mode: restore` で1本戻す）を引く。決めごとは ADR 0048・0049（M-35）。
+
+| 列 | 型 | NULL | 中身 |
+| --- | --- | --- | --- |
+| `video_id` | STRING | 不可 | YouTube の動画ID |
+| `at` | TIMESTAMP | 不可 | 書いた（戻した）時刻 |
+| `kind` | STRING | 不可 | `write`（塊を書いた）/ `restore`（控えに戻した。以後は書かない）/ `release`（戻した1本を、また書く側へ） |
+| `run_id` | STRING | 可 | Actions の run |
+| `before_description` | STRING | 可 | **書く前の説明欄そのまま。視聴者さんの名前を含みうる** |
+| `after_sha256` | STRING | 可 | 書いた説明欄の sha256（本文は持たない。YouTube が正） |
+
+**中身を公開の場に出さない**（道具が出すのは動画ID と数だけ）。最初の1行（`kind = 'write'` のいちばん古い行）が、
+島が手を入れる前の説明欄。
 
 ### 4.2 Firestore
 
@@ -1266,7 +1285,8 @@ Stripe の知らせ（`checkout.session.completed` の払い済み・`checkout.s
 | `amount` | number | 払った額（円）。**Stripe が知らせてきた額**を入れる。画面から送られてきた額は使わない |
 | `currency` | string | `JPY` だけ |
 | `message` | string | メッセージ。**70字まで**（Doneru であやとが設定している字数。2026-11-23 に読んだ値） |
-| `effect` | string \| 無し | 応援した人が選んだ配信エフェクト（決定の記録 0038）。**口がその額で選べるものかを確かめてから** Stripe の `metadata` に写し、知らせから戻す。選ばなかった・選べる前の行には無い（アラートは額の段の演出を出す） |
+| `effect` | string \| 無し | 応援した人が選んだ配信エフェクト（決定の記録 0038）。**口がその額で選べるものかを確かめてから** Stripe の `metadata` に写し、知らせから戻す。選ばなかった・選べる前の行には無い（アラートは額の段の演出を出す）。**`none` は「演出なし」を選んだ行**（決定の記録 0050。どの額でも入る。アラートは演出を重ねない） |
+| `wish` | string \| 無し | キャラクターの希望（決定の記録 0050）。**100字まで**（`TIP_WISH_MAX`）。**キャラクターがまだ島に居ない人が書いたときだけ**入る（口が `islandCharacter` を `channelId` で引いて、居れば捨てる）。Stripe の `metadata.wish` から戻す。**配信・アラートの1枚・チャット・ログには出さない。** 読むのは机の履歴（`GET /fund/feed`）とキャラクターを作る運営（`.claude/skills/viewer-keywords`） |
 | `paidAt` | number | 払い終わった時刻（ミリ秒。Stripe の `created`） |
 | `paymentIntentId` | string | Stripe の支払いの ID（返金・払い戻し請求を引くため） |
 | `settlementAmount` | number \| null | 手数料を引いた額（Stripe の `balance_transaction.net`）。引けなければ null |
@@ -1409,6 +1429,7 @@ Functions から BigQuery は引けないので、`python/doneru_ledger.py` が�
 | `to` | string \| null | おわった日。**入っていれば終わったもの** |
 | `label` | string | 名前。配信の豚のバーの上に出る |
 | `yen` | number | 目標額。バーの高さ |
+| `use` | string \| 無し | 使いみち（決定の記録 0050。120字まで）。机（`/me/desk` の貯金箱「いまの目標の使いみち」）が `POST /fund/goals` で書く。空の字は「無い」。焼き直しで `island/state.fund.box.goal` にそのまま写り、`GET /state` の `fundGoal` で応援所の上に出る。配信の豚には出ない |
 
 **いまの目標は「`from` がいちばん新しい1件で、`to` が空いているもの」**
 （`python/fund_box.py` の `read_goal`）。閉じていたら「いまは目標が無い」で、

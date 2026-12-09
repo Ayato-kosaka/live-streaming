@@ -103,7 +103,8 @@ const MEMBERS: Record<Route, Member> = {
     pages: () =>
       TRAVEL_PLACES.map((p) => {
         const a = countryMapArt(p.slug, p.name);
-        return { path: p.href, name: p.name, lastmod: p.country ? LASTMOD.country(p.country) : undefined, images: a ? [art(a.src)] : undefined };
+        /* いま歩いている国（国の記録をまだ持たない）は、滞在の配信の日（`LASTMOD.walking`。面の名札の `dateModified` と同じ1つ） */
+        return { path: p.href, name: p.name, lastmod: p.country ? LASTMOD.country(p.country) : LASTMOD.walking(p.slug, p.name), images: a ? [art(a.src)] : undefined };
       }),
   },
   "/travel/<国>/<街>": {
@@ -137,7 +138,11 @@ const MEMBERS: Record<Route, Member> = {
   },
   "/island": { listed: true, pages: () => one("/island", ISLAND_LABEL) },
   "/island/<旅>": { listed: true, pages: () => ISLE_CHAPTERS.map((c) => ({ path: chapterHref(c), name: c.name })) },
-  "/island/<旅>/day/<日>": { listed: true, pages: () => DAY_PAGES.map((d) => ({ path: dayHref(d), name: `北欧 ${dayName(d)}`, crumb: dayName(d) })) },
+  "/island/<旅>/day/<日>": {
+    listed: true,
+    /* 更新日は日誌の日とショートを出した日（`LASTMOD.nordicDay`。面の名札の `dateModified` と同じ1つ） */
+    pages: () => DAY_PAGES.map((d) => ({ path: dayHref(d), name: `北欧 ${dayName(d)}`, crumb: dayName(d), lastmod: LASTMOD.nordicDay(d.id) })),
+  },
   "/island/<旅>/guide": { listed: true, pages: () => one(NORDIC_GUIDE_HREF, "旅のしおり") },
   "/island/<旅>/streams": {
     listed: true,

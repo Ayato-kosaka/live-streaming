@@ -12,7 +12,6 @@ import NotePic from "@/components/live/NotePic";
 import CardPeek from "@/components/cards/CardPeek";
 import type { PlanDays, ShownCard } from "@/components/cards/cards";
 import ReadAgain, { Waiting } from "./ReadAgain";
-import Wrote from "@/components/ui/Wrote";
 import WroteFold from "@/components/ui/WroteFold";
 
 /**
@@ -169,11 +168,13 @@ function Notes({
                 </span>
               )}
             </p>
+            {/* あやとからの返信。**本文と同じ6行で畳む**（2026-12-08 に返信の字数の上限を外した）。
+                畳みの箱は `div` なので、包みも `div` にする（`p` の中に `div` は置けない） */}
             {n.reply && (
-              <p className="mp-reply">
+              <div className="mp-reply">
                 <b>あやとから</b>
-                <Wrote t={n.reply} />
-              </p>
+                <WroteFold t={n.reply} lines={6} />
+              </div>
             )}
           </li>
         );

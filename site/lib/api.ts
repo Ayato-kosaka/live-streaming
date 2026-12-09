@@ -120,6 +120,11 @@ export type IslandState = {
    * 読めなかったときは `null`、持っている人が居なければ `{}`。
    */
   held?: Record<string, unknown> | null;
+  /**
+   * 応援所の上に出す、いまの目標の名前と使いみち（決定の記録 0050）。
+   * 正は貯金箱の目標の行（机で書く）。目標が無い・古い口では無い
+   */
+  fundGoal?: { label: string; use?: string } | null;
 };
 
 /** 字の長さの上限。**この型は欄の名前を決めるだけで、値は持たない。** */
@@ -138,6 +143,8 @@ export type IslandLimits = {
   tipYenMax: number;
   /** 島の投げ銭のメッセージの字数 */
   tipMessageMax: number;
+  /** 島の投げ銭に添えるキャラクターの希望の字数（決定の記録 0050） */
+  tipWishMax: number;
 };
 
 /** 端末ごとの ID。1人1票と連投制限のために使う（ログインはしない）。 */
@@ -1640,6 +1647,8 @@ export type FundGoal = {
   to: string | null;
   label: string;
   yen: number;
+  /** 使いみち（決定の記録 0050）。応援所の上に出る。書いていなければ無い */
+  use?: string;
 };
 
 /**
@@ -1707,6 +1716,8 @@ export type FundGot = {
   who: string;
   /** 添えられた本文。**あやとだけが読む** */
   text: string;
+  /** キャラクターの希望（島の応援だけ。決定の記録 0050）。**あやとだけが読む。配信には出ない** */
+  wish?: string;
 };
 
 /** 履歴1ページぶん。 */
@@ -1779,7 +1790,8 @@ export const dropFundSpend = (id: string, token: string) =>
  * 目標は同時に1つという決まりを、人の手順ではなく仕組みで守る。
  */
 export const addFundGoal = (
-  p: { from: string; label: string; yen: number },
+  /** `use` は送ったときだけ書き換わる（空の字で消える。送らなければ前のまま） */
+  p: { from: string; label: string; yen: number; use?: string },
   token: string,
 ) =>
   req<FundWrote<{ goal: FundGoal; closed: number }>>("/fund/goals", {

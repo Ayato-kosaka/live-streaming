@@ -1,0 +1,99 @@
+name: 検索の数を深く読む
+
+# Search Console を**打たれた語ぜんぶ**・面×語の組・URL 検査（sitemap の全面）で読み、
+# **暗号化して**作業枝の `shorts/.work/seo-gsc-deep/` に置く（#1262。道具は `python/seo_gsc_deep.py`）。
+#
+# 週の表（`seo_weekly.yml`）は公開の issue に書くので、狙う語しか出せない。こちらは語そのものが要るので、
+# **ログにも issue にも出さず**（道具は数しか印字しない）、依頼ファイルに入れた公開鍵でだけ開ける封にして置く
+# （`tools/shorts/ingest/seal.py`・`push.sh` をそのまま使う。リポジトリが公開なので平文は置かない）。
+#
+# 使い方: `claude/` の枝に `seo/requests/gsc-deep.json` を足して push する。
+#   {"pubkey": "-----BEGIN PUBLIC KEY-----\n…", "months": 16}
+# 開くのは手元: `python3 tools/shorts/ingest/decrypt.py --key <秘密鍵> --out <リポジトリの外> shorts/.work/seo-gsc-deep/<日>`
+#
+# 鍵は週の表と同じ `FIREBASE_SERVICE_ACCOUNT`（Search Console に「制限付き」。読むだけの scope）。
+
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["seo/requests/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seo-gsc-deep
+  cancel-in-progress: false
+
+jobs:
+  deep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: 依頼を読む
+        id: plan
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, sys, datetime
+          sys.path.insert(0, "tools/shorts/ingest")
+          from plan import norm_pem  # 公開鍵を整え、DER の sha256 を返す（decrypt.py が照らす指紋と同じ）
+          req = json.load(open("seo/requests/gsc-deep.json", encoding="utf-8"))
+          pub, fp = norm_pem(req["pubkey"])
+          day = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
+          item = {"pubkey": pub, "key": "seo-gsc-deep", "mode": "seo", "dest": f"seo-gsc-deep/{day}",
+                  "req": os.environ.get("GITHUB_RUN_ID"), "pubkey_sha256": fp}
+          json.dump(item, open(os.environ["RUNNER_TEMP"] + "/item.json", "w"))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"months={int(req.get('months', 16))}\ndest={item['dest']}\n")
+          PY
+
+      - name: Google Cloud 認証
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+
+      - name: 道具を入れる
+        run: python -m pip install --quiet google-auth requests
+
+      - name: 読む（ログに出るのは数だけ）
+        id: read
+        continue-on-error: true
+        run: python3 python/seo_gsc_deep.py --out "$RUNNER_TEMP/out" --months "${{ steps.plan.outputs.months }}"
+
+      - name: 暗号化する
+        run: |
+          set -euo pipefail
+          [ -f "$RUNNER_TEMP/out/meta.json" ] || { echo "何も読めなかった"; exit 1; }
+          python3 - <<'PY'
+          import json, os
+          t = os.environ["RUNNER_TEMP"]
+          m = json.load(open(t + "/out/meta.json"))
+          st = {"stages": {"read": "ok" if not m["unread"] else "partial"},
+                "counts": {k: v for k, v in m.items() if isinstance(v, int)}}
+          json.dump(st, open(t + "/stages.json", "w"))
+          PY
+          python3 tools/shorts/ingest/seal.py "$RUNNER_TEMP/item.json" "$RUNNER_TEMP/out" \
+            "$RUNNER_TEMP/sealed" "$RUNNER_TEMP/stages.json"
+          # 平文はここで捨てる。次の置く段は sealed だけを見る
+          rm -rf "$RUNNER_TEMP/out"
+
+      - name: 作業枝に置く
+        env:
+          BRANCH: ${{ github.ref_name }}
+          DEST: ${{ steps.plan.outputs.dest }}
+          KEY: seo-gsc-deep
+          RUN_ID: ${{ github.run_id }}
+        run: bash tools/shorts/ingest/push.sh
+
+      - name: 読めなかった節があれば赤くする
+        if: steps.read.outcome != 'success'
+        run: |
+          echo "読めなかった節がある（封の中の meta.json の unread を見る）"
+          exit 1
