@@ -5,7 +5,7 @@
  *
  * 持ち物は数を見る紙。材料は9種とも並べ、持っていないものは薄く。材料のマスを押すと、その材料が何をまかなうか
  * （`Material.holds`）を1行で出す（「あまいもの」でチョコ・くるみも、と分かるように）。
- * 料理図鑑は「まだ見つけていない／まだ作っていない」の灰の札と、作った料理の金の★（熟練度。`masteryStars`）。
+ * 料理図鑑は「まだ見つけていない／まだ作っていない」の灰の札と、作った料理の回数（熟練の★は第2版で無くなった。G-26 廃止）。
  * 作った料理のカードを押すと、大きい絵と、作った日・国・配信で本当にあった一言（`Recipe.line`）が開き、
  * 配信で作った回のレシピの面（`/kitchen/<slug>`）へ出られる。まだの料理には一言もリンクも出さない
  * （建設クエストの「建つ前は出さない」と同じ考え）。
@@ -14,22 +14,20 @@
 
 import { useEffect, useState } from "react";
 import { countryNameBySlug } from "@/content/countries";
-import { GAME_RECIPES, MASTERY_STEPS, MATERIALS, PETS, RARE_ITEMS, dishKey, masteryStars, materialKey } from "@/content/game";
+import { GAME_RECIPES, MATERIALS, PETS, RARE_ITEMS, dishKey, materialKey } from "@/content/game";
 import type { MaterialId, Me } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
 import { Panel } from "./Help";
 import { gameSize } from "./art";
-import { Coin, Jewel, Pic, Stars, type Play } from "./ui";
+import { Coin, Jewel, Pic, type Play } from "./ui";
 import { HELP, NAMES, dateWord, dishImg, dishName, itemOf } from "./words";
 import Phrase from "@/components/ui/Phrase";
 import { dishParts } from "./dishBreaks";
 
 /** 料理図鑑が受け取るもの。ログインしていない人は `me` が null（全部「まだ見つけていない」で並ぶ） */
-/** ★は1回で1つ増えるのではない。次の★まであと何回作るかを出す（決定 6-7。★5 のあとは出さない） */
-function NextStar({ cooked }: { cooked: number }) {
-  const next = MASTERY_STEPS.find((step) => step > cooked);
-  if (next === undefined) return null;
-  return <span className="g-sub g-next-star">次の★まで あと{next - cooked}回</span>;
+/** 作った回数（レシピごとの熟練の★は第2版で無くなった。G-26 廃止・決定の記録 0068。習熟はクッキングのレベル） */
+function Made({ cooked }: { cooked: number }) {
+  return <span className="g-sub g-made">{cooked}回 作った</span>;
 }
 
 type Book = { me: Me | null; close: () => void; leave: (href: string) => void; seen?: Play["seen"] };
@@ -171,8 +169,7 @@ export function BookSheet({ p }: { p: Book }) {
           <div className="g-book-open-main">
             <b className="g-book-open-name"><Phrase parts={dishParts(open, dishName(open))} /></b>
             {openR.local && <span className="g-local">{openR.local}</span>}
-            <Stars n={masteryStars(me.cooked[open] ?? 0)} />
-            <NextStar cooked={me.cooked[open] ?? 0} />
+            <Made cooked={me.cooked[open] ?? 0} />
             <time className="g-book-when" dateTime={openR.date}>
               {madeWhere(open)}
             </time>
@@ -206,7 +203,7 @@ export function BookSheet({ p }: { p: Book }) {
                 </span>
               )}
               <b className="g-name"><Phrase parts={dishParts(r.slug, dishName(r.slug))} /></b>
-              {cooked > 0 ? <Stars n={masteryStars(cooked)} /> : have ? <span className="g-state">まだ作っていない</span> : <span className="g-sr">まだ見つけていない</span>}
+              {cooked > 0 ? <Made cooked={cooked} /> : have ? <span className="g-state">まだ作っていない</span> : <span className="g-sr">まだ見つけていない</span>}
             </>
           );
           return (

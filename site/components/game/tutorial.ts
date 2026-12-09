@@ -35,12 +35,12 @@
  * 字は案内鳥のことば（日本語の手引き 6-5）。**仕組みは説明しない。次にすることだけ**（§6）。
  */
 
-import { ERRAND_TIERS, GAME_RECIPES, dishKey, jewelsToFinish, type Me } from "@/content/game";
+import { ERRAND_TIERS, GAME_RECIPES, jewelsToFinish, type Me } from "@/content/game";
 import { storeKey } from "./local";
 import { NAMES } from "./words";
 
 export type Step = {
-  id: "cook" | "cook-skip" | "cook-take" | "wear" | "errand" | "errand-skip" | "errand-take" | "book" | "shop" | "deliver" | "quest" | "goal";
+  id: "cook" | "cook-skip" | "cook-take" | "wear" | "errand" | "errand-skip" | "errand-take" | "book" | "shop" | "quest" | "goal";
   say: string;
   /** 島のどこを指すか（遊び場の id）。メニューのタイルを指すときは `menu:<タイルの id>` */
   at: string;
@@ -69,10 +69,6 @@ const SEEN_KEY = "island-game:seen";
 type Seen = { book?: true; shop?: true; wore?: true; quest?: true; gave?: true; market?: true };
 export type SeenKey = keyof Seen;
 
-/** 案内でパンをとどける先（島に置かれた、まだ建っていない建物のうち、はじめの1品を条件に持つもの） */
-/** `plot` は行き先の予定地の id（メニューから開いたとき、建物図鑑をその建物の建設クエストで開く） */
-export type GiveTo = { name: string; dish: string; plot?: string } | null;
-
 export function readSeen(): Seen {
   try {
     return JSON.parse(localStorage.getItem(storeKey(SEEN_KEY)) ?? "{}") as Seen;
@@ -97,7 +93,7 @@ export function markSeen(k: keyof Seen) {
  * `canWear` は「手に持つ」ができる人か（描いたキャラクターを持っていて、島にきせかえ小屋がある。G-28・決定 1-7）。
  * できない人に「手に持ってみよう」を出すと、押す先が無いまま案内が止まる
  */
-export function stepOf(me: Me, seen: Seen, now: number, canWear = true, giveTo: GiveTo = null): Step | null {
+export function stepOf(me: Me, seen: Seen, now: number, canWear = true): Step | null {
   /* 最初のパンは、どのかまどで焼いてもよい（2口目はすぐ開き、広場では同じ「作る」が並ぶ）。
      はじめの1品のかまどを先に見て、無ければいちばん早く焼けるもの */
   const jobs = Object.values(me.stoves)
@@ -140,23 +136,17 @@ export function stepOf(me: Me, seen: Seen, now: number, canWear = true, giveTo: 
   /* はじめのジュエルが残っているうちは「おしまい」を言わない。長い用事がまだ払いきれないだけなら、
      払いきれるようになるまで帯を出さずに待つ（そのときが来たら、上の「すすめる」が出る） */
   if (!seen.quest && starterLeft(me) && (errand || jobs.some((j) => j.endsAt > now))) return null;
-  /* 「とどける」を1回やってみる（とどけられる建物があり、その料理を持っているとき） */
-  if (!seen.gave && giveTo && (me.bag[dishKey(giveTo.dish)] ?? 0) > 0)
-    /* 帯はスマホで2行。建物と料理の名前は帯に入れず、板の中で「とどける」を光らせる（レビュー r2 bugs・r5 words。
-       「建物図鑑でほったらかしパンを…」で切れ、図鑑にとどけるようにも読めた）。2行に入るかは
-       selftest/tutorial_words_selftest.mjs が 390 幅に描いて測る */
-    return { id: "deliver", say: "工事中の建物に、パンをとどけよう", at: "menu:island" };
   if (!seen.quest) return { id: "quest", say: `メニューの${NAMES.quest}を開いてみよう`, at: "menu:island" };
   /* 次の目当てを1つ（コインのため方）。市場を開いたら終わり */
   if (!seen.market)
-    return { id: "goal", say: "市場の注文に、料理をとどけよう", at: "market" };
+    return { id: "goal", say: "市場をのぞいてみよう", at: "market" };
   return null;
 }
 
 /**
  * 案内の締めの1行（市場を開いたとき、1回だけ。日本語の手引き 6-5 の10。前は市場を開いた時点で黙って終わった。
- * レビュー r5 words）。案内鳥の声で、次の目当て（注文でコインをためる）を残す
+ * レビュー r5 words）。案内鳥の声で、次の目当て（作って受け取ると、島のみんなの名所が建つ）を残す
  */
-export const GUIDE_END = "これで、ひととおりおしまい。注文でコインをためよう";
+export const GUIDE_END = "これで、ひととおりおしまい。みんなで名所を建てよう";
 
 export const STARTER_DISH = STARTER;

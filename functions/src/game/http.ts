@@ -90,11 +90,14 @@ export type GameRes = {
 
 /**
  * 1人1日の枠（G-95。`islandRate` の `kind`。日は UTC で切る）。
- * 15分のおつかいと8口のかまどを起きているあいだ回し続けても届かない数
+ * 15分のおつかいと8口のかまどを起きているあいだ回し続けても届かない数。
+ * 歩いた距離（`pet.walk`）は歩いているあいだ30秒に1回なので、ほかの操作と枠を分ける
+ * （16時間歩き続けて 1,920 回。歩いて操作の枠を使い切らない）
  */
 export const GAME_QUOTA = {
   "game-me": 1500,
   "game-act": 800,
+  "game-walk": 3000,
   "game-market": 300,
   "game-jewels": 100,
 } as const;
@@ -262,7 +265,8 @@ export async function handleGame(
     refuse(res, 400, "bad-request");
     return true;
   }
-  const kind = isAct ? "game-act" : "game-market";
+  const kind = !isAct ? "game-market" :
+    act?.type === "pet.walk" ? "game-walk" : "game-act";
   if (!(await deps.takeQuota(who.uid, kind, GAME_QUOTA[kind]))) {
     refuse(res, 429, "limit");
     return true;
@@ -277,7 +281,11 @@ export async function handleGame(
   const out: Out = act ?
     await runAct(who.uid, act, now, ads, character) :
     await runMarket(who.uid, mact as NonNullable<typeof mact>, now);
-  if (out.ok && act?.type === "wear" && deps.syncHeld) {
+  /* 着せ替えが変わったら、持たせているものを写す。歩いて病気になった子も、
+     着せ替えから外れる（G-127） */
+  const worn = act?.type === "wear" ||
+    (act?.type === "pet.walk" && out.ok && out.got?.sick === true);
+  if (out.ok && worn && deps.syncHeld) {
     await deps.syncHeld(who.uid, who.channelId).catch((e: unknown) => {
       const why = e instanceof Error ? e.message : "?";
       logger.warn(`game: held sync failed (${why})`);

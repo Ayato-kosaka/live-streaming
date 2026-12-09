@@ -279,6 +279,8 @@ SLOW_FIRST: tuple[str, ...] = (
     ".claude/skills/ec2-chrome/ec2_queue_selftest.py",
     "tools/shorts/ingest/quick_captions_selftest.py",
     "tools/shorts/script/brief_selftest.py",
+    # 島のくらしの試算を全部の筋書き × 種20で回す（手元 80 秒）
+    "site/selftest/game_rules_selftest.mjs",
     "tools/shorts/render/selectexpr_selftest.py",
     "tools/shorts/render/install_selftest.py",
     "python/mutation_drill_selftest.py",
