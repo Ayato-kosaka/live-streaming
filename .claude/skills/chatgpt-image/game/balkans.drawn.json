@@ -906,19 +906,19 @@
   }
  },
  "crop-carrot-ripe": {
-  "job": "crop-carrot-ripe",
-  "v": 1,
-  "prompt_sha": "3cc4380b45",
-  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18fccb-bb44-83ee-bbc5-de475f2cf283",
+  "job": "crop-carrot-ripe2",
+  "v": 2,
+  "prompt_sha": "bd3689eac1",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b1902f5-ee54-83e8-82fb-a2e2cc80e2b2",
   "drawn": "2026-12-09",
   "step": 23,
-  "thread": "s23-crop-potato-grow",
+  "thread": "s23-crop-potato-grow-v2",
   "refs": [
    "ref-farm-plot-sprout-farm-plot-sprout-a833395c.png",
    "ref-crop-carrot-crop-carrot-ad8f31ed.png"
   ],
-  "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
-  "haze_dropped": 46460,
+  "why": "v1 は細かく切れた葉で webp 32.3KB（見込み 21.5KB ×1.5 = 32.2KB を 0.1KB 超え）。葉を大きく素直な形にする（2026-12-09）",
+  "haze_dropped": 370,
   "alpha_step": 12,
   "file": "/game/prop/crop-carrot-ripe.webp",
   "w": 718,
@@ -928,13 +928,13 @@
    0.959
   ],
   "cutout": false,
-  "specks_dropped": 89,
-  "obj_h_raw": 969,
+  "specks_dropped": 3,
+  "obj_h_raw": 972,
   "need_h": 192.0,
-  "scale": 0.3015,
-  "bytes": 33090,
+  "scale": 0.3043,
+  "bytes": 24664,
   "shadow": {
-   "px": 46,
+   "px": 0,
    "dropped": true
   },
   "overlay": {
@@ -949,15 +949,15 @@
   "checks": {
    "A1": {
     "ok": true,
-    "value": "物の背 969px / 要 192px"
+    "value": "物の背 972px / 要 192px"
    },
    "A7": {
     "ok": true,
-    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/30554（0.00%）・穴 17（7789px。目で見る）・離れた粒 0"
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/19828（0.00%）・穴 4（206px。目で見る）・離れた粒 0"
    },
    "A12": {
-    "ok": false,
-    "value": "webp 32.3KB / 見込み 21.5KB ×1.5 = 32.2KB"
+    "ok": true,
+    "value": "webp 24.1KB / 見込み 21.5KB ×1.5 = 32.2KB"
    }
   }
  },
