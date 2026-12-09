@@ -1,0 +1,43 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "814E2V_257A__zoom-5040-5460-0.1fps",
+ "mode": "zoom",
+ "dest": "814E2V_257A/zoom-5040-5460-0.1fps",
+ "video": "814E2V_257A",
+ "channel": null,
+ "request": "workflow_dispatch",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "visual": "ok"
+ },
+ "counts": {
+  "sheets": 4,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 59,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 12
+ },
+ "bytes": {
+  "plain": 1210560,
+  "tar_gz": 1132103,
+  "encrypted": 1132112
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1132112,
+   "sha256": "83eb7295bb4f2dc22f47a4c23cd264f0a2233fa531aec74a527b5a0c5a85f9e4"
+  }
+ ],
+ "hmac_sha256": "e851231f51cdae448ceb3b9865d55e39b8ff8a42b8d9784414beeae63b7c8261",
+ "pubkey_sha256": "dd866170973fc8d63f4c0b6b7c235bccdc9e736c705ef192fcdff68f5daf3969",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48192299846",
+ "created_at": "2026-12-09T00:25:19+00:00"
+}
