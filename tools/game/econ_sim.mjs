@@ -257,6 +257,8 @@ export const DIFFICULTY_BANDS = {
   steadyMaterials: 0.5,
   /** 定常で、注文を1日の上限まで納めた人の日の割合（これ以下。5-6）。上限がいつも当たるなら、遊び方の差が手元に出ない */
   orderCapMax: 0.9,
+  /** 定常で、納めた注文のうち板が出た時点で手持ちだけで足りていたものの割合（これ以下。運営の決定 6-1）。料理ごとの持てる数の上限が効いているか */
+  stockOrderMax: 0.5,
   /** 人の少ない島（3人・1日2回の人だけの島）で、足した建物が置かれてから建つまでの9割点（日。以内。5-6） */
   smallPlotP90: 21,
   /**
@@ -485,6 +487,8 @@ function newWorld(sc, seed) {
     maxBuilding: 0, // 建設中の同時の軒数のいちばん多いとき（5-6）
     steady: null, // 定常（`STEADY_FROM` 日目の頭）の控え（5-6）
     steadyDays: 0, // 定常のあいだの、遊んだ人の日数
+    steadyFilled: 0, // 定常のあいだに納めた注文の枚数
+    steadyFromStock: 0, // そのうち、板が出た時点で手持ちだけで足りていたもの（6-1）
     steadyCapDays: 0, // 定常のあいだに、その日の注文を上限まで納めた人の日数
     first: null, // 島で最初に受け取った時刻（分。予定地を3日ごとに置く起点。口の `IslandView.first`）
     placedDay: {}, // 予定地 → 島に置いた日
@@ -741,6 +745,9 @@ function expireJewels(p, day) {
 }
 
 function canCook(p, r) {
+  // 料理ごとに持てる数の上限（運営の決定 6-1）。かまどの中の同じ料理も数える
+  const cooking = p.stoves.filter((j) => j && j.slug === r.slug).length;
+  if ((p.bag[G.dishKey(r.slug)] ?? 0) + cooking >= G.DISH_CAP) return false;
   for (const [m, n] of Object.entries(r.uses)) if (!has(p, G.materialKey(m), n)) return false;
   for (const [d, n] of Object.entries(r.dishes ?? {})) if (!has(p, G.dishKey(d), n)) return false;
   return true;
@@ -1326,7 +1333,10 @@ function deliver(w, p, t, day) {
 function boardOf(p, t) {
   const day = G.adDay(t * MS);
   if (!p.orders || p.orders.day !== day) {
-    p.orders = { day, list: G.dailyOrders(p.seed, day, [...p.recipes]), done: [] };
+    const list = G.dailyOrders(p.seed, day, [...p.recipes], (slug) => p.bag[G.dishKey(slug)] ?? 0);
+    // 板が出た時点で手持ちだけで足りていた注文（運営の決定 6-1 の帯「手持ちで足りた注文の割合」）
+    const fromStock = list.map((x) => (p.bag[G.dishKey(x.slug)] ?? 0) >= x.n);
+    p.orders = { day, list, done: [], fromStock };
     if (t >= STEADY_FROM * DAY) p.steadyDay = day;
   }
   return p.orders;
@@ -1352,6 +1362,10 @@ function fillOrders(w, p, t) {
     p.stats.orders = (p.stats.orders ?? 0) + x.coins;
     p.stats.orderDishes = (p.stats.orderDishes ?? 0) + x.n;
     p.stats.ordersFilled = (p.stats.ordersFilled ?? 0) + 1;
+    if (t >= STEADY_FROM * DAY) {
+      w.steadyFilled += 1;
+      if (o.fromStock?.[x.i]) w.steadyFromStock += 1;
+    }
     if (o.done.length >= G.ORDERS.perDay && t >= STEADY_FROM * DAY) w.steadyCapDays += 1;
   }
 }
@@ -1801,6 +1815,7 @@ function marketOf(res) {
         /* 売店での素材の買いも『材料を買って作る』の行いとして数える（6-11） */
         materials: (w.sold.materials - a.materials + (w.stallMat ?? 0) - a.stallMat) / days,
         capShare: w.steadyCapDays / w.steadyDays,
+        stockShare: w.steadyFilled ? w.steadyFromStock / w.steadyFilled : 0,
       };
     })(),
     maxBuilding: w.maxBuilding,
@@ -2097,6 +2112,13 @@ export function judgeDifficulty(m, B = DIFFICULTY_BANDS) {
       band: `素材の売買 ${B.steadyMaterials}件/日以上・上限に届いた日 ${Math.round(B.orderCapMax * 100)}%以下`,
       got: ["two", "one"].map((k) => `${k === "two" ? "2国" : "1国"} 素材${num(m.dishes[k].steady?.materials) ? m.dishes[k].steady.materials.toFixed(2) : "—"}件/日・上限${num(m.dishes[k].steady?.capShare) ? Math.round(m.dishes[k].steady.capShare * 100) : "—"}%`).join("／"),
       ok: ["two", "one"].every((k) => num(m.dishes[k].steady?.materials) && m.dishes[k].steady.materials >= B.steadyMaterials && m.dishes[k].steady.capShare <= B.orderCapMax),
+    },
+    {
+      id: "steady-stock",
+      what: `注文（定常）: いまの島（2国・1国）の${STEADY_FROM}日目から、納めた注文のうち板が出た時点で手持ちだけで足りていたものの割合（6-1）`,
+      band: `${Math.round(B.stockOrderMax * 100)}%以下`,
+      got: ["two", "one"].map((k) => `${k === "two" ? "2国" : "1国"} ${num(m.dishes[k].steady?.stockShare) ? Math.round(m.dishes[k].steady.stockShare * 100) : "—"}%`).join("／"),
+      ok: ["two", "one"].every((k) => num(m.dishes[k].steady?.stockShare) && m.dishes[k].steady.stockShare <= B.stockOrderMax),
     },
     {
       id: "plot-building",

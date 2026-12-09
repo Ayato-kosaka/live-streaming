@@ -35,6 +35,8 @@ import {
   MARKET,
   PLOTS,
   SKIP,
+  STALL,
+  stallPrice,
   STARTER,
   STOVES,
   FARM,
@@ -203,6 +205,8 @@ function newMe(w: World): Me {
         : { n: 0, nextExpiry: null, debt: 0, starter: 0 };
     })(),
     ads: { left: SKIP.adPerDay, perDay: SKIP.adPerDay, enabled: flags.has("ads") },
+    /* 売店（6-2）。見本は日をまたがない */
+    stall: { left: STALL.perDay, perDay: STALL.perDay },
     /* 見本は日をまたがない。板は最初の1品のレシピから（口と同じ `dailyOrders`） */
     orders: {
       day: "mock",
@@ -334,6 +338,17 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       if (me.coins < cost) return no("coins", me);
       me.coins -= cost;
       me.fert += a.n;
+      return { ok: true, me: clone(me), got: { spent: cost } };
+    }
+    case "stall.buy": {
+      /* 売店（6-2）: 素材だけ・めやすの値段・1日 `STALL.perDay` 個まで（口と同じ） */
+      if (!a.key.startsWith("m:") || !Number.isInteger(a.n) || a.n < 1 || a.n > STALL.perDay) return no("bad-request", me);
+      if (a.n > me.stall.left) return no("limit", me);
+      const cost = stallPrice(a.key) * a.n;
+      if (me.coins < cost) return no("coins", me);
+      me.coins -= cost;
+      give(me, a.key, a.n);
+      me.stall.left -= a.n;
       return { ok: true, me: clone(me), got: { spent: cost } };
     }
     case "recipe.buy": {

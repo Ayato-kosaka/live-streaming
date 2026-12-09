@@ -229,6 +229,29 @@ const checks = [
     },
   },
   {
+    name: "4b 料理ごとに持てる数（DISH_CAP）に届いていれば full。何も書かない。1皿減れば作れる（6-1）",
+    run: async (E) => {
+      await E.me("Bearer a");
+      const slug = R.recipeOrder()[0];
+      const recipe = R.findRecipe(slug);
+      const bag = {[`d:${slug}`]: R.DISH_CAP};
+      for (const [m, n] of Object.entries(recipe.uses)) bag[R.materialKey(m)] = (n ?? 0) * 2;
+      E.poke(E.pid(UID.a), (v) => {
+        v.recipes = [slug];
+        v.bag = {...bag};
+      });
+      const w0 = E.mark();
+      const r = await E.act("Bearer a", {type: "cook.start", stove: "stove-1", slug});
+      if (r.body.ok || r.body.why !== "full") return `上限なのに作れた ${why(r)}`;
+      if (E.wrote(w0)) return `${E.wrote(w0)} 回書いた`;
+      E.poke(E.pid(UID.a), (v) => {
+        v.bag = {...bag, [`d:${slug}`]: R.DISH_CAP - 1};
+      });
+      const ok = await E.act("Bearer a", {type: "cook.start", stove: "stove-1", slug});
+      return ok.body.ok === true || `上限の1つ手前で作れない ${why(ok)}`;
+    },
+  },
+  {
     name: "5 開いていないかまどは stove-closed。島が数えて開いたら使える",
     run: async (E) => {
       await E.me("Bearer a");
@@ -713,7 +736,7 @@ const checks = [
       if (i1 < 0) return `レシピを5つ持っているのに、板の料理が全部重なった ${why(m0)}`;
       const o1 = board.list[i1];
       const coins0 = m0.body.coins;
-      /* 読んだ板を控えたことにしてから袋を変える（板の日付の確かめと同じ板で見る） */
+      /* 板は、その日はじめての操作の時点の手持ちから決まる（6-1）。読んだ板を控えたことにしてから袋を変える */
       E.poke(E.pid(UID.a), (v) => {
         v.orders = {day: board.day, list: board.list.map(({slug, n, coins}) => ({slug, n, coins})), done: []};
         v.bag = {[`d:${o0.slug}`]: o0.n, [`d:${o1.slug}`]: 0};
