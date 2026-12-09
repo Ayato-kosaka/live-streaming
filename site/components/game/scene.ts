@@ -1159,11 +1159,21 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     tag(stop, "errand-stop", "prop", () => py);
   }
   const RIDE_K = 0.78;
-  /** 来る・停まる・乗る（降りる）・去るの時刻（秒） */
-  const RIDE_IN = 1.3;
-  const RIDE_BOARD = RIDE_IN + 0.35;
-  const RIDE_GO = RIDE_IN + 1.0;
-  const RIDE_END = RIDE_GO + 1.5;
+  /**
+   * 来る・停まる・乗る（降りる）・去るの時刻（秒）。前は 120 来て 220 去る 3.8 秒で、停留所のそばで
+   * ふっと現れてすぐ薄れて消えた（第3周・要望の高）。いまは遠くから走って来て停留所で停まり、
+   * 小鳥が乗り降りしてから走り出し、遠くへ走り去ってから薄れる
+   */
+  const RIDE_IN = 2.6;
+  const RIDE_BOARD = RIDE_IN + 0.5;
+  const RIDE_GO = RIDE_IN + 1.7;
+  const RIDE_END = RIDE_GO + 3.0;
+  /**
+   * 来る道のり・去る道のり（ワールド単位。停留所から東）。浜の道（beach-lane）からかまどの広場のまん中を抜け、
+   * 東の口（han-east）まで。広場の西の2口（y 1071 と 1157）のあいだを通るので、かまどに重ならない
+   */
+  const RIDE_FROM = 440;
+  const RIDE_AWAY = 500;
   const rideBox = new Container();
   rideBox.visible = false;
   rideBox.position.set(RIDE_STOP, RIDE_Y);
@@ -1248,17 +1258,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const t = a.t;
     let x: number;
     let moving = true;
-    if (t < RIDE_IN) x = RIDE_STOP + 120 * (1 - easeOut(t / RIDE_IN));
+    if (t < RIDE_IN) x = RIDE_STOP + RIDE_FROM * (1 - easeOut(t / RIDE_IN));
     else if (t < RIDE_GO) {
       x = RIDE_STOP;
       moving = false;
-    } else x = RIDE_STOP + 220 * easeIn(Math.min(1, (t - RIDE_GO) / (RIDE_END - RIDE_GO)));
+    } else x = RIDE_STOP + RIDE_AWAY * easeIn(Math.min(1, (t - RIDE_GO) / (RIDE_END - RIDE_GO)));
     rideBox.position.set(x, RIDE_Y);
     /* 来るときは西向き（絵を返す）、去るときは東向き。向きを変える一瞬だけ、少し縮めて回ったように見せる */
     const turn = t >= RIDE_GO ? Math.min(1, (t - RIDE_GO) / 0.18) : 0;
     rideBox.scale.set((t < RIDE_GO ? -1 : 0.6 + 0.4 * turn) * RIDE_K, RIDE_K);
-    /* 来るときと去るときは、うすく出て・うすく消える（かまどの前を通る間は透けている） */
-    rideBox.alpha = Math.min(1, t / 0.6, Math.max(0, (RIDE_END - t) / 0.7));
+    /* 遠くの端でだけ、うすく出て・うすく消える（停留所のそばでは消えない。走り去ってから薄れる） */
+    rideBox.alpha = Math.min(1, t / 0.4, Math.max(0, (RIDE_END - t) / 0.5));
     /* 弾み: 走るあいだは小さく、停まった直後に1回大きく、出る前にエンジンで細かく */
     const idle = !moving && t > RIDE_BOARD;
     rideBody.y = moving ? -Math.abs(Math.sin(t * 16)) * 1.6 : idle ? -Math.abs(Math.sin(t * 34)) * 1.2 : -Math.max(0, Math.sin((t - RIDE_IN) * 9)) * 2.4 * Math.max(0, 1 - (t - RIDE_IN) * 3);
@@ -1858,6 +1868,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const PET_H = 24;
   const PET_GAP = 30;
   const PET_SPEED = WALK_SPEED * 1.15;
+  /**
+   * 間の上限（ワールド単位）。主人公の歩く速さは枠と操作（案内の「つれていって」・押した先へ歩く）で変わり、
+   * 390 の枠では速さの比だけでは追いつけず 93 まで開いた（第3周・オーナーの確かめ）。これより開いたら、
+   * 主人公へ向かう線の上で上限まで引き寄せる（画面の幅に依らず、いつも主人公のすぐうしろ）
+   */
+  const PET_MAX = 46;
   const pet = {
     id: null as string | null,
     x: 0,
@@ -1912,6 +1928,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       pet.y += (dy / d) * step;
       moving = step > 0.01;
       if (Math.abs(dx) > 2) pet.left = dx < 0;
+      const left = d - step;
+      if (left > PET_MAX) {
+        pet.x = me.x - (dx / d) * PET_MAX;
+        pet.y = me.y - (dy / d) * PET_MAX;
+      }
     }
     pet.still = moving || meMoving ? 0 : pet.still + dt;
     pet.t = moving ? pet.t + dt : 0;

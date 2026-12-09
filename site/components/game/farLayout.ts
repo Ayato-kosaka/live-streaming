@@ -634,6 +634,11 @@ export function farIn(def: IslandDef): FarIn {
   if (wardrobe) others.push({ id: "wear", kind: "play", label: PLACE_LABEL.wear, art: houseArt(wardrobe) });
   /* ペット屋（決定の記録 0061）。札の id は遊び場の id のまま */
   if (def.petShop) others.push({ id: "petshop", kind: "play", label: PLACE_LABEL.petshop, art: houseArt(def.petShop) });
+  /*
+   * 売店（決定 6-2）。市場の屋台の奥の建物に、市場とは別の札を付ける（前は札が無く、建物に「市場」の札が付いて見えた。
+   * 第3周・要望の高）。札の id は遊び場の id（`store`）のまま
+   */
+  if (def.store) others.push({ id: "store", kind: "play", label: PLACE_LABEL.store, art: houseArt(def.store) });
   for (const p of def.plotSites) others.push({ id: `plot:${p.id}`, kind: "plot", art: [p.x - p.w / 2, p.y - p.h, p.x + p.w / 2, p.y] });
   for (const r of def.reservedSites) others.push({ id: `reserved:${r.id}`, kind: "plot", art: [r.x - r.w / 2, r.y - r.hMax, r.x + r.w / 2, r.y] });
   for (const b of def.bridges) {

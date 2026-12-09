@@ -435,7 +435,7 @@ const MOCK_KEY = "island-game:walk:mock";
  * 見本の行き来。同じ箱（同じ origin）のタブどうしで、localStorage を印の入れ物にする。
  * サーバーの時刻の代わりに手元の時計。`who` が鍵（`?walkas=` の絵）
  */
-export function mockWalk(who: string): WalkLink {
+export function mockWalk(who: string, icons: readonly string[] = []): WalkLink {
   const all = (): Record<string, WalkRow> => {
     try {
       return JSON.parse(localStorage.getItem(MOCK_KEY) ?? "{}") as Record<string, WalkRow>;
@@ -461,7 +461,43 @@ export function mockWalk(who: string): WalkLink {
       lastMark = null;
     },
     async read(since) {
-      return Object.values(all()).filter((r) => r.at > since);
+      const now = Date.now();
+      return [...Object.values(all()).filter((r) => r.at > since), ...mockBots(who, icons, now)];
     },
   };
+}
+
+/**
+ * 見本で歩くほかの人（3人）。オーナーが見本の1つのタブで「ほかの人が近景で歩く」を確かめられるように
+ * （前は別のタブを開かないと 0 人だった。第3周・オーナーの確かめ）。広場と市場の通りの輪を、手元の時計で歩く。
+ * 絵は住人名簿の絵（自分の絵は外す）。名前は持たない（素性を出さない）
+ */
+const BOT_LOOPS = [
+  { x: 1430, y: 965, rx: 150, ry: 70, sec: 40, at: 0 },
+  { x: 1430, y: 965, rx: 120, ry: 56, sec: -32, at: 2.2 },
+  { x: 800, y: 884, rx: 96, ry: 14, sec: 24, at: 4.1 },
+] as const;
+/** `icons` は住人名簿の絵（呼ぶ側が渡す。この束は名簿を読まない）。自分の絵は外す */
+export function mockBots(who: string, icons: readonly string[], now: number): WalkRow[] {
+  const use = icons.filter((i) => !!i && `mock:${i}` !== who).slice(0, BOT_LOOPS.length);
+  return use.map((icon, i) => {
+    const L = BOT_LOOPS[i];
+    const a = L.at + (now / 1000 / L.sec) * Math.PI * 2;
+    const sgn = L.sec < 0 ? -1 : 1;
+    const vx = -Math.sin(a) * L.rx * sgn;
+    const vy = Math.cos(a) * L.ry * sgn;
+    const dir: Pose["dir"] = Math.abs(vx) >= Math.abs(vy) * 1.4 ? "side" : vy > 0 ? "front" : "back";
+    return {
+      key: `mock:bot:${i}`,
+      icon,
+      x: Math.round(L.x + Math.cos(a) * L.rx),
+      y: Math.round(L.y + Math.sin(a) * L.ry),
+      dir,
+      left: vx < 0,
+      walking: true,
+      wear: null,
+      at: now,
+      gone: false,
+    };
+  });
 }

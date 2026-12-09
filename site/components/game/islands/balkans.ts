@@ -344,12 +344,12 @@ const DECOR: [string, string, number, number, 0 | 1][] = [
   ["east-hill-meadow", "tree-birch-snow", 2283, 681, 0],
   ["east-hill-meadow", "tree-walnut-bare", 2240, 711, 1],
   ["east-hill-meadow", "tree-walnut-bare", 2023, 627, 1],
-  ["east-hill-meadow", "tree-walnut-bare", 2270, 751, 0],
+  ["east-hill-meadow", "tree-walnut-bare", 2228, 818, 0],
   ["east-hill-meadow", "tree-fir-snow", 2072, 600, 0],
   ["east-hill-meadow", "tree-fir-snow", 2312, 622, 0],
   ["east-hill-meadow", "tree-fir-snow", 2321, 650, 0],
   ["east-hill-meadow", "tree-fir-snow", 2115, 749, 0],
-  ["east-hill-meadow", "tree-fir-snow", 2315, 738, 0],
+  ["east-hill-meadow", "tree-fir-snow", 2214, 772, 0],
   ["east-hill-meadow", "tree-fir-snow", 1990, 712, 0],
   ["east-hill-meadow", "bush-rosehip", 2216, 783, 0],
   ["east-hill-meadow", "bush-rosehip", 2095, 789, 1],
@@ -616,7 +616,7 @@ export const BALKANS: IslandDef = {
   /*
    * 空き地と、建物の候補の置き場（WP-A の決定。候補は stream_catalog の一覧、街歩きの配信1回につき1つ）。
    * 地形の種類（`terrainKind`）が合う空き地へ。合う種類が尽きた候補は `reservedFallback` の順に近い種類へ、
-   * それも尽きたら `overflowZones` から区画を切り出した。ドリップコーヒーの店は予備（見分けが弱い）なので置かない
+   * それも尽きたら `overflowZones` から区画を切り出した（ドリップコーヒーの店も、絵が届いて置く順に入ったので区画を切り出した）
    */
   reservedSites: [
     /* 川岸に舫った船の食堂。河口の手前の西岸 */
@@ -668,7 +668,12 @@ export const BALKANS: IslandDef = {
     "woodland-edge": ["meadow", "hilltop"],
   },
   overflowZones: [
-    { id: "O1", poly: [[2240, 700], [2380, 700], [2380, 800], [2240, 800]], kinds: ["hilltop", "meadow"] },
+    { id: "O1", poly: [[2240, 700], [2380, 700], [2380, 800], [2240, 800]], kinds: ["hilltop", "meadow"],
+      /*
+       * ドリップコーヒーの店。東の丘の肩（宇宙船のカプセルの東）。前は予備として置き場を持たなかったが、建った絵が届いて
+       * 置く順（`PLOTS_DRAWN`）に入ったので、置かれると建設の一覧にだけ出て島のどこにも描かれなかった（第3周・配信の高）
+       */
+      lot: site("O1", "hilltop", 2310, 790, 110, 60, 150, [2310, 824], "lot-c", { plot: "drip-coffee" }) },
     { id: "O2", poly: [[2100, 450], [2220, 450], [2220, 530], [2100, 530]], kinds: ["meadow", "mountain-shoulder"] },
     { id: "O3", poly: [[1860, 990], [1980, 990], [1980, 1070], [1860, 1070]], kinds: ["old-town-street", "square-facing"],
       /* 凱旋門。旧市街の通りの南側（伝説の企画の東）。空き地が足りないので切り出した */
