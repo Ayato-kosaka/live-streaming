@@ -205,6 +205,7 @@ function newMe(w: World): Me {
     ads: { left: SKIP.adPerDay, perDay: SKIP.adPerDay, enabled: flags.has("ads") },
     /* 見本は日をまたがない。板は最初の1品のレシピから（口と同じ `dailyOrders`） */
     orders: {
+      day: "mock",
       list: dailyOrders(1, "mock", GAME_RECIPES.filter((r) => r.starter).map((r) => r.slug)).map((o) => ({ ...o, done: false })),
       left: ORDERS.perDay,
       perDay: ORDERS.perDay,

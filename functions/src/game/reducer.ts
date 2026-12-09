@@ -280,6 +280,12 @@ export function parseAct(body: unknown): Act | null {
       i >= ORDERS.board || !SLUGS.has(slug)) {
       return null;
     }
+    /* 押した板の日付（6-3）。載っていれば形を見る */
+    if (body.day !== undefined) {
+      const day = str("day");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+      return {op, type: "order", i, slug, day};
+    }
     return {op, type: "order", i, slug};
   }
   case "skip": {
@@ -754,8 +760,13 @@ export function refreshOrders(life: Life, now: number): void {
 function ordersOf(life: Life, now: number): Board {
   const day = adDay(now);
   const o = life.orders.day === day ? life.orders :
-    {day, list: dailyOrders(life.deck.seed, day, life.recipes), done: []};
+    {
+      day,
+      list: dailyOrders(life.deck.seed, day, life.recipes),
+      done: [],
+    };
   return {
+    day: o.day,
     list: o.list.map((x, i) => ({...x, done: o.done.includes(i)})),
     left: Math.max(0, ORDERS.perDay - o.done.length),
     perDay: ORDERS.perDay,
@@ -995,6 +1006,8 @@ export function reduce(
     const o = next.orders.list[act.i];
     /* 板が朝4時で入れ替わったあとに前の板を押した（料理が違う）も `gone` */
     if (!o || o.slug !== act.slug) return no("gone");
+    /* 前の板を朝4時をまたいで押した（同じ番に同じ料理が出ても、皿数とお礼が違いうる）も `gone`（6-3） */
+    if (act.day !== undefined && act.day !== next.orders.day) return no("gone");
     if (next.orders.done.includes(act.i)) return no("gone");
     if (next.orders.done.length >= ORDERS.perDay) return no("limit");
     const key = dishKey(o.slug);
