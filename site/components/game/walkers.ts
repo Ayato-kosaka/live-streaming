@@ -441,7 +441,7 @@ const MOCK_BOT_ART = ["art:villager-b", "art:villager-c", "art:villager-e"];
  * サーバーの時刻の代わりに手元の時計。`who` が鍵（`?walkas=` の絵）
  *
  * `bots` を渡すと、タブが1つでも、島の住人の絵で `bots` 人が自分のそばを輪になって歩く
- * （オーナー 2026-12-09「ほかの人がモックで動いて見える」）。見本の画面だけ。自己テストは渡さない（2つのタブの行き来だけを測る）
+ * （オーナー 2026-12-09「ほかの人がモックで動いて見える」）。見本の画面だけ。`walkers_selftest.mjs` は渡さない（印の行き来だけを測る）
  */
 export function mockWalk(who: string, opt: { bots?: number; at?: () => { x: number; y: number } | null } = {}): WalkLink {
   const all = (): Record<string, WalkRow> => {
