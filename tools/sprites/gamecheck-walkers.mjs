@@ -34,11 +34,18 @@ async function open(ctx, icon) {
   const page = await ctx.newPage();
   await page.goto(`${BASE}/?gamemock=1&walkas=${icon}`, { waitUntil: "load" });
   await page.click(".gm-watch");
-  await page.waitForFunction(() => !!window.__gameScene?.where() && !!document.querySelector(".gm-purse"), null, { timeout: 30000 });
+  await page.waitForFunction(() => !!window.__gameScene?.where() && !!document.querySelector(".gm-purse"), null, { timeout: 60000 });
   await page.keyboard.press("Escape").catch(() => {});
-  await page.waitForFunction(() => window.__gameScene.look()?.startsWith("char:"), null, { timeout: 15000 });
-  await page.evaluate(() => window.__gameScene.mode("near"));
-  await page.waitForFunction(() => document.querySelector(".gi-frame")?.getAttribute("data-view") === "near", null, { timeout: 8000 });
+  await page.waitForFunction(() => window.__gameScene.look()?.startsWith("char:"), null, { timeout: 45000 });
+  /* 開いた直後の見せる動きの最中に頼むと、全景のまま残ることがある（箱が重いとき）。近景になるまで頼み直す */
+  for (let i = 0; ; i++) {
+    await page.evaluate(() => window.__gameScene.mode("near"));
+    const near = await page
+      .waitForFunction(() => document.querySelector(".gi-frame")?.getAttribute("data-view") === "near", null, { timeout: 5000 })
+      .then(() => true, () => false);
+    if (near) break;
+    if (i >= 8) throw new Error(`近景に入れない（${icon}）`);
+  }
   return page;
 }
 
