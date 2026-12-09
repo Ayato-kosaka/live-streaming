@@ -330,6 +330,24 @@
 .gp-bp-rise { inset: 6px; width: calc(100% - 12px); height: calc(100% - 12px); }
 .gp-bp-art.is-yet .gp-before { opacity: 0.55; }
 .gp-bp-art .is-ghost { filter: brightness(0) saturate(0); opacity: 0.1; }
+/* 影絵がまだ焼けていない建物: 建った絵の形で切り抜いた、焼いた影絵と同じ淡い青灰（tools/sprites/plotbefore.mjs の塗り）。
+   縁は外の箱の落ち影で濃い青灰に（切り抜きの中では影が消えるため、箱を分ける） */
+.gp-bp-art .gp-sil {
+  position: absolute;
+  display: block;
+  filter: drop-shadow(0 0 1px rgb(120 138 160)) drop-shadow(0 0 0.5px rgb(120 138 160));
+}
+.gp-bp-art .gp-sil > i {
+  position: absolute;
+  inset: 0;
+  background: rgb(205 216 229);
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
 .gp-bp-q {
   position: absolute;
   left: 50%;

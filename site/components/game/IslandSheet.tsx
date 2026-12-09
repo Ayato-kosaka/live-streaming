@@ -24,7 +24,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PLOTS, QUEST, STOVES, deliverRoom, dishKey, plotOrder, progressOf, questProgress, type IslandState, type Plot, type QuestNeed } from "@/content/game";
-import { hasPlotArt, plotArt, plotBeforeSrc, stoveArt, UI_ART } from "./art";
+import { hasGameArt, hasPlotArt, plotArt, plotBeforeSrc, stoveArt, UI_ART } from "./art";
 import { Panel } from "./Help";
 import { Bar, Go, Pic, type Play } from "./ui";
 import { HELP, NAMES, TIER_MARK, dateWord, dishImg, dishName, tierName } from "./words";
@@ -220,25 +220,34 @@ const STAGE_CLASS: Record<Stage, string> = { built: "is-made", plan: "is-have", 
 
 /**
  * 図鑑と、建設クエストの頭で同じ絵。工事まえは影絵だけ、工事中は影絵の上に、進んだぶんだけ下から建った絵の色が出る。
- * 建った絵がまだ無い建物は足場の絵
+ * 影絵（`<id>:before`）がまだ焼けていない建物は、建った絵の形をその場で切り抜いた影（`.gp-sil`）で代える。
+ * 建った絵が届いたのに影絵が焼かれていないとき、足場の絵が混ざって絵が欠けて見えないように
  */
 function PlotArt({ id, stage, pct, big }: { id: string; stage: Stage; pct: number; big?: boolean }) {
   const art = hasPlotArt(id);
   const before = plotBeforeSrc(id);
-  /* 影絵がまだ焼けていない建物の「工事まえ」は、足場の絵を出さない（工事が始まったように見える）。影だけと「？」 */
-  const ghost = stage === "yet" && !before.includes(id);
+  const baked = hasGameArt(`${id}:before`);
+  const built = art ? plotArt(id, true).src : "";
+  /* 建った絵も影絵も無い建物の「工事まえ」は、足場の絵を出さない（工事が始まったように見える）。影だけと「？」 */
+  const ghost = !art && !baked;
   return (
     <span className={`gp-bp-art is-${stage}${big ? " is-big" : ""}`} aria-hidden>
       {stage === "built" && art ? (
-        <img className="gp-bp-built" src={plotArt(id, true).src} alt="" draggable={false} loading="lazy" />
-      ) : ghost ? (
+        <img className="gp-bp-built" src={built} alt="" draggable={false} loading="lazy" />
+      ) : ghost && stage === "yet" ? (
         <>
           <img className="gp-scaffold is-ghost" src={before} alt="" draggable={false} loading="lazy" />
           <i className="gp-bp-q">？</i>
         </>
       ) : (
         <>
-          <img className={art ? "gp-before" : "gp-scaffold"} src={before} alt="" draggable={false} loading="lazy" />
+          {art && !baked ? (
+            <span className="gp-before gp-sil">
+              <i style={{ WebkitMaskImage: `url("${built}")`, maskImage: `url("${built}")` }} />
+            </span>
+          ) : (
+            <img className={art ? "gp-before" : "gp-scaffold"} src={before} alt="" draggable={false} loading="lazy" />
+          )}
           {stage === "plan" && art && pct > 0 && (
             <img
               className="gp-bp-rise"
