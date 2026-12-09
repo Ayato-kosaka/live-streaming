@@ -326,5 +326,7 @@
 }
 
 /* メニューの「？」はタイルの働きを1行ずつ（Menu.tsx の MenuHelp） */
-.gp-tip .gm-help-row { display: block; }
+.gp-tip .gm-help-row { display: block; font-size: 12.5px; line-height: 1.5; }
+/* メニューの板は中で巻くので、吹き出しは見出しの「？」の下に、板の中に重ねて出す */
+.gm-help .gp-tip { top: 40px; left: auto; right: 0; width: min(270px, calc(100vw - 48px)); }
 .gp-tip .gm-help-row + .gm-help-row { margin-top: 4px; }

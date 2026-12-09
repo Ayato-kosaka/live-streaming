@@ -320,9 +320,9 @@ export type ErrandTier = {
  * 1日2回しか開かない人も置いていかれない——`docs/island-game.md` の試算）。
  */
 export const ERRAND_TIERS: readonly ErrandTier[] = [
-  { id: "s", name: "ちかくの市場", minutes: 15, cards: 2, coins: [8, 12] },
-  { id: "m", name: "となりの町", minutes: 120, cards: 9, coins: [40, 50] },
-  { id: "l", name: "とおくの国", minutes: 480, cards: 22, coins: [100, 120] },
+  { id: "s", name: "小冒険", minutes: 15, cards: 2, coins: [8, 12] },
+  { id: "m", name: "中冒険", minutes: 120, cards: 9, coins: [40, 50] },
+  { id: "l", name: "大冒険", minutes: 480, cards: 22, coins: [100, 120] },
 ];
 
 export function findErrand(id: string): ErrandTier | undefined {
@@ -393,7 +393,7 @@ export type Unlock = {
  */
 export const STOVES: readonly Unlock[] = [
   { id: "stove-1", name: "パンがま", goal: null },
-  { id: "stove-2", name: "サチの鉄ぶた", goal: { metric: { kind: "cooks" }, count: 5 } },
+  { id: "stove-2", name: "鉄ぶたのかまど", goal: { metric: { kind: "cooks" }, count: 5 } },
   { id: "stove-3", name: "土鍋のかまど", goal: { metric: { kind: "cooks" }, count: 30 } },
   { id: "stove-4", name: "パプリカ焼き台", goal: { metric: { kind: "cooks" }, count: 120 } },
   { id: "stove-5", name: "炭火のグリル", goal: { metric: { kind: "cooks" }, count: 350 } },
@@ -509,7 +509,7 @@ export function questNeeds(dishes: readonly string[], tiers: readonly ErrandTier
 export const PLOTS: readonly Plot[] = [
   {
     id: "stone-bridge",
-    name: "石の橋",
+    name: "銅像の石橋",
     country: "north-macedonia",
     seen: { videoId: "NY9pzYrA-5o", date: "2026-10-12" },
     /* 橋そのものの記事は無い。スコピエの案内に「石橋（カメン・モスト）」の項がある */
@@ -550,7 +550,7 @@ export const PLOTS: readonly Plot[] = [
   },
   {
     id: "hill-fortress",
-    name: "丘の城壁",
+    name: "丘の砦",
     country: "north-macedonia",
     seen: { videoId: "TDArug_te90", date: "2026-10-18" },
     /* 同じ日（10-18）の記事 */

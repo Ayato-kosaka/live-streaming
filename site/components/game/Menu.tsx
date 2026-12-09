@@ -132,13 +132,15 @@ export function useMenuFresh(me: Me | null) {
  */
 function MenuHelp() {
   return (
-    <Help name="メニュー">
-      {MENU_HELP.map(([k, v]) => (
-        <span key={k} className="gm-help-row">
-          <b>{k}</b> {v}
-        </span>
-      ))}
-    </Help>
+    <span className="gm-help">
+      <Help name="メニュー">
+        {MENU_HELP.map(([k, v]) => (
+          <span key={k} className="gm-help-row">
+            <b>{k}</b> {v}
+          </span>
+        ))}
+      </Help>
+    </span>
   );
 }
 
