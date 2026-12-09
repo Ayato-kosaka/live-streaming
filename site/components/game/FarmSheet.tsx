@@ -16,8 +16,8 @@ import { Panel } from "./Help";
 import { Bar, Coin, Go, Pic, useClock, type Play } from "./ui";
 import { HELP, NAMES, leftWord, materialName, minutesWord } from "./words";
 
-/** 肥料の袋の絵（届くまでは芽の出た区画の絵） */
-const FERT_ART = farmPlotArt("sprout");
+/** 肥料の袋の絵（絵の鍵 `farm-fertilizer`。届くまでは仮の絵） */
+const FERT_ART = "/game/farm/fertilizer.webp";
 
 export default function FarmSheet({ p }: { p: Play }) {
   const t = useClock(p.now);
