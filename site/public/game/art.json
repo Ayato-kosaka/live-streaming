@@ -71,6 +71,24 @@
    0.976
   ]
  },
+ "bridge-mountain-log": {
+  "src": "/game/bridge/bridge-mountain-log.webp",
+  "w": 868,
+  "h": 378,
+  "anchor": [
+   0.481,
+   0.947
+  ]
+ },
+ "bridge-town-wood": {
+  "src": "/game/bridge/bridge-town-wood.webp",
+  "w": 1006,
+  "h": 553,
+  "anchor": [
+   0.476,
+   0.958
+  ]
+ },
  "canyon-boathouse:before": {
   "src": "/game/plot/canyon-boathouse-before.webp",
   "w": 1124,
@@ -215,11 +233,11 @@
  },
  "column-theatre:built": {
   "src": "/game/plot/column-theatre-built.webp",
-  "w": 993,
-  "h": 1024,
+  "w": 1318,
+  "h": 992,
   "anchor": [
-   0.464,
-   0.96
+   0.494,
+   0.974
   ],
   "state": "built"
  },
@@ -765,11 +783,11 @@
  },
  "mineral-baths:built": {
   "src": "/game/plot/mineral-baths-built.webp",
-  "w": 999,
-  "h": 1024,
+  "w": 1561,
+  "h": 800,
   "anchor": [
-   0.461,
-   0.969
+   0.486,
+   0.966
   ],
   "state": "built"
  },
@@ -783,6 +801,15 @@
   ],
   "k": 0.17,
   "state": "plan"
+ },
+ "mountain-cookie-stand:built": {
+  "src": "/game/plot/mountain-cookie-stand-built.webp",
+  "w": 858,
+  "h": 579,
+  "anchor": [
+   0.7,
+   0.974
+  ]
  },
  "npc-fred": {
   "src": "/game/npc/npc-fred.webp",
@@ -1442,6 +1469,42 @@
    0.983
   ]
  },
+ "tree-birch-snow": {
+  "src": "/game/prop/tree-birch-snow.webp",
+  "w": 536,
+  "h": 837,
+  "anchor": [
+   0.457,
+   0.975
+  ]
+ },
+ "tree-fir-lights": {
+  "src": "/game/prop/tree-fir-lights.webp",
+  "w": 561,
+  "h": 782,
+  "anchor": [
+   0.492,
+   0.958
+  ]
+ },
+ "tree-fir-snow": {
+  "src": "/game/prop/tree-fir-snow.webp",
+  "w": 566,
+  "h": 784,
+  "anchor": [
+   0.504,
+   0.957
+  ]
+ },
+ "tree-linden-lights": {
+  "src": "/game/prop/tree-linden-lights.webp",
+  "w": 669,
+  "h": 848,
+  "anchor": [
+   0.493,
+   0.974
+  ]
+ },
  "tree-olive": {
   "src": "/game/prop/tree-olive.webp",
   "w": 522,
@@ -1466,6 +1529,24 @@
   "h": 855,
   "anchor": [
    0.413,
+   0.971
+  ]
+ },
+ "tree-poplar-winter": {
+  "src": "/game/prop/tree-poplar-winter.webp",
+  "w": 292,
+  "h": 1045,
+  "anchor": [
+   0.476,
+   0.977
+  ]
+ },
+ "tree-walnut-bare": {
+  "src": "/game/prop/tree-walnut-bare.webp",
+  "w": 972,
+  "h": 912,
+  "anchor": [
+   0.478,
    0.971
   ]
  },
@@ -1592,5 +1673,23 @@
   ],
   "k": 0.13,
   "state": "plan"
+ },
+ "xmas-tree-plaza": {
+  "src": "/game/prop/xmas-tree-plaza.webp",
+  "w": 799,
+  "h": 1381,
+  "anchor": [
+   0.461,
+   0.982
+  ]
+ },
+ "yogurt-shop:built": {
+  "src": "/game/plot/yogurt-shop-built.webp",
+  "w": 739,
+  "h": 630,
+  "anchor": [
+   0.514,
+   0.975
+  ]
  }
 }
