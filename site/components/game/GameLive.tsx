@@ -227,6 +227,111 @@ function AtlasArt() {
   );
 }
 
+/**
+ * 島をながめる: 時計と同じ金の側と厚み・落ち影の丸に、海と雪の島の小さい地図（島の形・北の山・川・黄色い広場の
+ * ツリー・赤い屋根）。島の形と川は島の定義から（`GameIsland` の `lookMap`）。自分の点は HTML の点（`.gi-look-dot`）。
+ * 外形だけを塗った丸は目玉に見えた（r4 の指摘）ので、島の中身を描いて「島の地図」と読ませる
+ */
+export type LookMap = {
+  /** 世界→絵（viewBox 0 0 56 60）: u = ox + (x − x0)·k、v = oy + (y − y0)·k */
+  k: number;
+  x0: number;
+  y0: number;
+  ox: number;
+  oy: number;
+  /** 島の外形（絵の単位の path） */
+  island: string;
+  /** 島の重心（雪の面を内へ縮める中心） */
+  c: [number, number];
+  river: string | null;
+  mountain: string | null;
+  /** 山の頂（絵の単位） */
+  peaks: [number, number][];
+  square: [number, number] | null;
+  roofs: [number, number][];
+  /** 雪の上の林（絵の単位） */
+  firs: [number, number][];
+};
+
+function LookArt({ map }: { map: LookMap }) {
+  const [cx, cy] = map.c;
+  return (
+    <svg className="gi-look-art" viewBox="0 0 56 60" aria-hidden="true">
+      <defs>
+        <linearGradient id="gi-look-gold" x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0" stopColor="#fff0a8" />
+          <stop offset="0.35" stopColor="#f6cc4e" />
+          <stop offset="0.75" stopColor="#e0a52c" />
+          <stop offset="1" stopColor="#c0841c" />
+        </linearGradient>
+        <radialGradient id="gi-look-sea" cx="38%" cy="30%" r="75%">
+          <stop offset="0" stopColor="#d6f1ff" />
+          <stop offset="0.55" stopColor="#7cc3e6" />
+          <stop offset="1" stopColor="#3f93c2" />
+        </radialGradient>
+        <linearGradient id="gi-look-snow" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.6" stopColor="#eef5f8" />
+          <stop offset="1" stopColor="#cfdfe8" />
+        </linearGradient>
+        <linearGradient id="gi-look-rock" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#c9d3dc" />
+          <stop offset="1" stopColor="#8d9aa8" />
+        </linearGradient>
+      </defs>
+      {/* 厚み（押すと前の面がここまで沈む）。時計と同じ */}
+      <circle className="gi-look-side" cx="28" cy="31.5" r="26" fill="#a86115" />
+      <g className="gi-look-front">
+        {/* 金の側 → 海 */}
+        <circle cx="28" cy="28" r="26.2" fill="url(#gi-look-gold)" stroke="#5b3a15" strokeWidth="2.6" />
+        <circle cx="28" cy="28" r="21.2" fill="url(#gi-look-sea)" stroke="#6b3f17" strokeWidth="1.4" />
+        {/* 波 */}
+        <path d="M11.5 36.5c1.5-1.1 3-1.1 4.5 0M39.5 41.5c1.5-1.1 3-1.1 4.5 0M40.5 15.5c1.3-.9 2.6-.9 3.9 0" stroke="#e9f7ff" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+        {/* 島: 砂浜の縁 → 雪の面 */}
+        <path d={map.island} fill="#e6cf95" stroke="#5b3a15" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d={map.island} fill="url(#gi-look-snow)" transform={`translate(${cx} ${cy}) scale(0.84) translate(${-cx} ${-cy})`} />
+        {/* 北の山（灰の岩に雪の頂） */}
+        {map.mountain && <path d={map.mountain} fill="url(#gi-look-rock)" stroke="#5b3a15" strokeWidth="0.9" strokeLinejoin="round" />}
+        {map.peaks.map(([x, y], i) => (
+          <g key={i}>
+            <path d={`M${x - 3} ${y + 3.4}L${x} ${y - 1.6}L${x + 3} ${y + 3.4}Z`} fill="#9aa8b6" stroke="#5b3a15" strokeWidth="0.9" strokeLinejoin="round" />
+            <path d={`M${x - 1.2} ${y + 0.4}L${x} ${y - 1.6}L${x + 1.2} ${y + 0.4}Z`} fill="#ffffff" />
+          </g>
+        ))}
+        {/* 林 */}
+        {map.firs.map(([x, y], i) => (
+          <path key={i} d={`M${x} ${y - 3}L${x + 1.6} ${y + 0.6}H${x - 1.6}Z`} fill="#4f8a52" stroke="#2f5a33" strokeWidth="0.6" strokeLinejoin="round" />
+        ))}
+        {/* 川 */}
+        {map.river && (
+          <>
+            <path d={map.river} fill="none" stroke="#3f93c2" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            <path d={map.river} fill="none" stroke="#a9dcf5" strokeWidth="0.9" strokeLinecap="round" strokeLinejoin="round" />
+          </>
+        )}
+        {/* 町の赤い屋根 */}
+        {map.roofs.map(([x, y], i) => (
+          <g key={i}>
+            <rect x={x - 1.6} y={y - 2} width="3.2" height="2.4" fill="#f6e3bf" stroke="#5b3a15" strokeWidth="0.6" />
+            <path d={`M${x - 2.3} ${y - 1.8}L${x} ${y - 4}L${x + 2.3} ${y - 1.8}Z`} fill="#c8412f" stroke="#5b3a15" strokeWidth="0.6" strokeLinejoin="round" />
+          </g>
+        ))}
+        {/* 黄色い広場とツリー */}
+        {map.square && (
+          <g>
+            <ellipse cx={map.square[0]} cy={map.square[1] + 0.6} rx="3.6" ry="2.1" fill="#f2c94c" stroke="#a86115" strokeWidth="0.8" />
+            <path d={`M${map.square[0]} ${map.square[1] - 4.6}L${map.square[0] + 2.2} ${map.square[1] + 0.4}H${map.square[0] - 2.2}Z`} fill="#3f7d48" stroke="#24502c" strokeWidth="0.7" strokeLinejoin="round" />
+            <circle cx={map.square[0]} cy={map.square[1] - 4.8} r="0.9" fill="#ffd34d" />
+          </g>
+        )}
+        {/* 光 */}
+        <path d="M8.4 19.6A21 21 0 0 1 19.4 7.6" stroke="#fffbe0" strokeWidth="2.6" strokeLinecap="round" fill="none" opacity="0.95" />
+        <path d="M11.6 24.4A17 17 0 0 1 17.6 14.6" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" fill="none" opacity="0.7" />
+      </g>
+    </svg>
+  );
+}
+
 /** メニュー: 金の側と木の縁の懐中時計（竜頭に雪）。ハートピアの時計のメニュー（0053 決定4）を、冬の島の色で */
 function WatchArt() {
   return (
@@ -287,17 +392,17 @@ export default function GameLive({
   folk,
   cover,
   box,
-  minimap,
+  look,
   children,
 }: {
   island: string;
   folk: Folk[];
   /** 表紙のときだけ「今日の島」を置き、「島に降りた」を書き留める */
   cover: boolean;
-  /** 島の外形（ワールド単位。`IslandDef.far.box`）。島をながめるボタンの点を置く */
+  /** 島の外形（ワールド単位。`IslandDef.far.box`）。焼いた解が同じ島のものかを見分ける */
   box: Rect;
-  /** 島の外形の線（ワールド単位の SVG の path。島をながめるボタンの中の小さい地図） */
-  minimap: string;
+  /** 島をながめるボタンの中の小さい地図（島の定義から。`GameIsland` の `lookMap`）。自分の点もこの写しで置く */
+  look: LookMap;
   children: ReactNode;
 }) {
   const frame = useRef<HTMLDivElement>(null);
@@ -491,12 +596,12 @@ export default function GameLive({
     (x: number, y: number) => {
       const d = dot.current;
       if (!d) return;
-      const k = 1 / Math.max(box[2] - box[0], box[3] - box[1]);
-      d.style.left = `${50 + (x - (box[0] + box[2]) / 2) * k * 100}%`;
-      d.style.top = `${50 + (y - (box[1] + box[3]) / 2) * k * 100}%`;
+      /* 絵の単位（viewBox 0 0 56 60。幅が丸の 56）から、丸の箱の % へ */
+      d.style.left = `${((look.ox + (x - look.x0) * look.k) / 56) * 100}%`;
+      d.style.top = `${((look.oy + (y - look.y0) * look.k) / 56) * 100}%`;
       d.hidden = false;
     },
-    [box],
+    [look],
   );
 
   /* 表紙のときは、ここが「島に降りた」を書き留める（`components/isle/IsleStage.tsx` と同じ。読むのは「今日の島」） */
@@ -639,6 +744,8 @@ export default function GameLive({
                 </svg>
               )}
               {PLACE_LABEL[p.id]}
+              {/* 立て札のしっぽ: 絵の真上の既定の位置（lead = lift 4 + 札の半分 12）に置けた札だけ、真下の絵を指す */}
+              {p.kind === "place" && p.lead <= 17 && <i className="gi-tail" aria-hidden="true" />}
             </button>
           ) : null,
         )}
@@ -669,9 +776,7 @@ export default function GameLive({
         }}
       >
         <span className="gi-look-face" aria-hidden="true">
-          <svg viewBox={`${box[0]} ${box[1]} ${box[2] - box[0]} ${box[3] - box[1]}`} preserveAspectRatio="xMidYMid meet">
-            <path d={minimap} />
-          </svg>
+          <LookArt map={look} />
           <span className="gi-look-dot" ref={dot} hidden />
         </span>
         <span className="gi-look-cap">{UI.lookAround}</span>

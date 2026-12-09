@@ -69,6 +69,8 @@
   animation: gp-tip-in 0.14s ease-out;
 }
 .gp-tip[hidden] { display: none; }
+/* 吹き出しの字も語の切れ目で折る（メニューの「？」で「建てるた／めのクエスト」と折れた。r4） */
+.gp-tip { word-break: auto-phrase; text-wrap: pretty; }
 .gp-tip::before {
   content: "";
   position: absolute;

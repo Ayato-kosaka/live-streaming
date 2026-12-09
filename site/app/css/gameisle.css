@@ -151,11 +151,11 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   height: var(--fh, 26px);
   transform: translate(var(--px, 0), var(--py, 0));
   padding: 0 4px;
-  /* クリーム地・濃い字・1px のふち・青みの灰の柔らかい影・角丸 8px（2.1） */
-  border: 1px solid #c9a978;
+  /* 木の立て札1種（入口の札も遊びの場所の札も同じ形。r4）: クリームの板・茶の縁・真下の厚み・下にしっぽ */
+  border: 2px solid var(--frame-dark);
   border-radius: 8px;
-  background: linear-gradient(180deg, #fff8e4 0%, #f6e6c2 100%);
-  box-shadow: 0 2px 6px rgba(40, 62, 92, 0.3);
+  background: linear-gradient(180deg, #fffaf0 0%, #fff8e4 46%, #f6e6c2 100%);
+  box-shadow: 0 2px 0 var(--frame-deep), 0 3px 6px rgba(40, 62, 92, 0.22);
   color: var(--ink);
   font-size: var(--fs, 14px);
   font-weight: 900;
@@ -187,7 +187,27 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   pointer-events: none;
 }
 
-/* ---- 遊びの場所の小さい札（2.3）。入口の札と見分ける白地のうすい札。押すと近景でその前に降りる ---- */
+/* 引きで名前を出すのは看板の軒だけ（island-design 3章4・6章。r4 で 1280 に札が15枚並んだ）。
+   看板の無い軒（伝説の企画・作った料理・住んでる人・あやとグッズ）は家の絵が押せる面のまま、札を出さない */
+.gi-door:not([data-sign]) .gi-plate { visibility: hidden; }
+.gi-door:not([data-sign]):focus-visible { outline: 3px solid #fffdf6; outline-offset: 2px; }
+
+/* 立て札のしっぽ: 札の下ふちから、指す建物へ下向きの三角（入口の札は `farCss` が真下に点のあるときだけ --to:1 と --tx を書く） */
+.gi-tail {
+  position: absolute;
+  left: var(--tx, 50%);
+  top: calc(100% + 1px);
+  width: 12px;
+  height: 7px;
+  margin-left: -6px;
+  background: var(--frame-deep);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  opacity: var(--to, 0);
+  pointer-events: none;
+}
+.gi-place .gi-tail { --to: 1; --tx: 50%; }
+
+/* ---- 遊びの場所の小さい札（2.3）。案内の行き先1つだけ。押すと近景でその前に降りる ---- */
 .gi-places { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .gi-place {
   position: absolute;
@@ -200,10 +220,11 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   gap: 2px;
   height: 24px;
   padding: 0 4px;
-  border: 1px solid rgba(70, 92, 118, 0.32);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.86);
-  box-shadow: 0 1px 4px rgba(40, 62, 92, 0.24);
+  /* 入口の札と同じ木の立て札（形を1つにそろえる。r4） */
+  border: 2px solid var(--frame-dark);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #fffaf0 0%, #fff8e4 46%, #f6e6c2 100%);
+  box-shadow: 0 2px 0 var(--frame-deep), 0 3px 6px rgba(40, 62, 92, 0.22);
   color: var(--ink);
   font: inherit;
   font-size: 13px;
@@ -284,8 +305,9 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  padding: calc(8px + env(safe-area-inset-top)) 0 0;
+  /* 札は絵のいちばん下（厚みの丸）から 2〜4px 下。竜頭（絵の上 8.5 単位）が箱の上で切れないよう、上を 12px 空ける */
+  gap: 4px;
+  padding: calc(12px + env(safe-area-inset-top)) 0 0;
   border: 0;
   background: none;
   color: var(--ink);
@@ -307,10 +329,23 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   box-shadow: 0 var(--pop-d2) 0 var(--frame-deep), 3px 8px 10px var(--cast);
   overflow: visible;
 }
-.gi-look:active .gi-look-face { transform: translateY(3px); box-shadow: 0 0 0 var(--frame-deep); }
 /* 時計は絵そのものが丸（金の側・木の縁・文字盤・竜頭に雪。`GameLive` の `WatchArt`）。厚みは絵の中の
    `.gm-art-side`。押すと前の面だけが厚みのぶん沈む。落ち影は絵の形に沿わせる */
-.gm-face { border: 0; background: none; box-shadow: none; }
+.gm-face,
+.gi-look-face { border: 0; background: none; box-shadow: none; overflow: visible; }
+/* 島をながめるの絵（`LookArt`）も、時計と同じ金の側・厚み・落ち影（左右をそろえる。r4） */
+.gi-look-art {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 56 / 60;
+  overflow: visible;
+  filter: drop-shadow(3px 7px 6px var(--cast, rgba(78, 96, 72, 0.28)));
+}
+.gi-look-front { transition: transform 0.06s ease-out; }
+.gi-look:active .gi-look-front { transform: translateY(3px); }
 .gm-art {
   position: absolute;
   left: 0;
@@ -323,7 +358,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 }
 .gm-art-front { transition: transform 0.06s ease-out; }
 .gm-watch:active .gm-art-front { transform: translateY(3px); }
-.gm-face svg { width: 40px; height: 40px; }
+/* （前のアイコンの名残りの `.gm-face svg { 40px }` は外した。時計が 40px に縮んで枠の左上に寄っていた。r4） */
 .gm-ring { fill: #fffdf6; stroke: var(--frame-dark); stroke-width: 2.5; }
 .gm-grid rect { fill: #3f8fb0; }
 /* 「島をながめる」は丸より幅が広い。まん中に置くと左端が画面の外で切れるので、左に寄せて内側に収める */
@@ -341,7 +376,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 .gm-dot {
   display: none;
   position: absolute;
-  top: calc(8px + env(safe-area-inset-top));
+  top: calc(12px + env(safe-area-inset-top));
   right: 10px;
   width: 14px;
   height: 14px;
@@ -350,9 +385,6 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   background: #e5484d;
 }
 .gm[data-fresh="true"] .gm-dot { display: block; }
-.gi-look-face { overflow: hidden; }
-.gi-look-face svg { width: 44px; height: 44px; }
-.gi-look-face path { fill: #b9d98f; stroke: #e9d9a6; stroke-width: 40; }
 .gi-look-dot {
   position: absolute;
   width: 8px;
@@ -408,16 +440,16 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 
 /* 広い枠: 時計と島をながめるは 64px、字 13px。今日の島は左の列（ロゴ・一言の下） */
 @media (min-width: 640px) {
-  .gi-walk { left: calc(50% - 140px); bottom: 28px; width: 280px; font-size: 17px; }
+  /* 広い枠は左下の海の上（島の南の岸・降り立つ所・劇場前の市に掛けない。r4）。箱は 1.6 の表（`farLayout`）と同じ */
+  .gi-walk { left: 16px; bottom: 28px; width: 232px; height: 52px; font-size: 16px; }
   .gm-watch,
-  .gi-look { width: 88px; height: 108px; padding-top: 10px; }
+  .gi-look { width: 88px; height: 108px; padding-top: 13px; }
   .gm-watch { padding-left: 0; }
   .gm-face,
   .gi-look-face { width: 64px; height: 64px; }
-  .gi-look-face svg { width: 50px; height: 50px; }
   .gm-cap,
   .gi-look-cap { font-size: 13px; }
-  .gm-dot { top: 10px; right: 14px; }
+  .gm-dot { top: 13px; right: 14px; }
   .gi-atlas { top: 108px; width: 88px; height: 68px; padding-top: 8px; }
   .gi-today {
     left: 0;
@@ -543,26 +575,16 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   .gi-atlas-cap { font-size: 13px; }
 }
 
-/* 島をながめる: 黄緑の平らな楕円をやめ、海の丸に雪の島（砂浜の縁つき）を載せた小さい地図の絵にする。
-   縁・陰・光は「島を歩く」の靴（`WalkArt`）と同じ */
-.gi-look-face {
-  border: 2.5px solid #a86115;
-  background: radial-gradient(circle at 38% 30%, #e9f7ff 0, #a9d7ef 55%, #6fb0d6 100%);
-  box-shadow: 0 var(--pop-d0) 0 rgba(168, 97, 21, 0.45), 3px 6px 6px rgba(78, 96, 72, 0.28);
-}
-.gi-look-face svg { filter: drop-shadow(0 1.5px 0 rgba(91, 58, 21, 0.55)); }
-.gi-look-face path { fill: #f4f8fa; stroke: #e6cf95; stroke-width: 60; paint-order: stroke; }
-.gi-look-face::after {
-  content: "";
-  position: absolute;
-  left: 9%;
-  top: 9%;
-  width: 40%;
-  height: 40%;
-  border-top: 2.4px solid rgba(255, 255, 255, 0.9);
-  border-left: 2.4px solid transparent;
-  border-radius: 50% 0 0 0;
-  transform: rotate(-12deg);
-  pointer-events: none;
-}
+/* 島をながめるの自分の点（絵は `GameLive` の `LookArt`） */
 .gi-look-dot { background: #e8762c; border-color: #fffdf6; box-shadow: 0 0 0 1.5px #5b3a15; }
+
+/* ---- メニューか板が開いているあいだは、表紙の看板・一言・今日の島・章の名前の札・案内の帯を隠す ----
+   開いた紙の上ふちで看板の一言が横に切れて半分だけ見え、紙と表紙が主役を取り合った（r4）。
+   紙を閉じれば戻る（h1 は読み上げの見出しに残す） */
+.gi-frame:has(.gm[data-open="true"], .gi-play[data-sheet]) ~ .hero-ui .hero-copy,
+.gi-frame:has(.gm[data-open="true"], .gi-play[data-sheet]) :is(.gi-sign, .gi-today, .gi-places) {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s ease, visibility 0s linear 0.12s;
+}
+.gi-frame:has(.gm[data-open="true"]) .play-band { visibility: hidden; }
