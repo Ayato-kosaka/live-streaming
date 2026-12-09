@@ -41,7 +41,7 @@
  */
 
 import {logger} from "firebase-functions";
-import {GAME_ISLAND, WEAR_RANGE} from "./game/rules.gen";
+import {GAME_ISLAND, WEAR_RANGE, findRare} from "./game/rules.gen";
 import * as admin from "firebase-admin";
 import {randomUUID} from "crypto";
 import {
@@ -406,6 +406,8 @@ function planFrom(had: Json, g: Json): HeldPlan {
     return {ok: true, next: null, changed: now !== null};
   }
   const slug = typeof wear.dish === "string" ? wear.dish : "";
+  /* めずらしい品（決定の記録 0061）はアラートに写さない（次の段）。前の料理を残さず、外す */
+  if (findRare(slug)) return {ok: true, next: null, changed: now !== null};
   if (!DISH_SLUG.test(slug)) return {ok: false, why: "bad-wear"};
   /* **自分で作った料理だけ**（G-27）。市場で買った皿・レシピだけでは持てない */
   const cooked = (typeof g.cooked === "object" && g.cooked ?

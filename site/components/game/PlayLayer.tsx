@@ -61,6 +61,7 @@ import KitchenSheet from "./KitchenSheet";
 import FarmSheet from "./FarmSheet";
 import ErrandSheet from "./ErrandSheet";
 import ShopSheet from "./ShopSheet";
+import PetShopSheet from "./PetShopSheet";
 import MarketSheet from "./MarketSheet";
 import { BagSheet, BookSheet } from "./BagSheet";
 import WearSheet from "./WearSheet";
@@ -782,6 +783,8 @@ export default function PlayLayer(props: PlayProps) {
           return needMe("kitchen");
         case "errand":
           return needMe("errand");
+        case "petshop":
+          return needMe("petshop");
         case "plot":
           if (s.plot && builtOf(s.plot)) openSheet("landmark", s.plot);
           else openSheet("island", s.plot);
@@ -813,6 +816,8 @@ export default function PlayLayer(props: PlayProps) {
         return { label: "かまどで料理する", run, tone: "main" };
       case "errand":
         return { label: "小鳥に話しかける", run, tone: "main" };
+      case "petshop":
+        return { label: "ペット屋に入る", run, tone: "main" };
       case "plot": {
         const pl = PLOTS.find((p) => p.id === s.plot);
         if (!pl) return null;
@@ -1004,6 +1009,7 @@ export default function PlayLayer(props: PlayProps) {
       {play && sheet.id === "farm" && <FarmSheet p={play} />}
       {play && sheet.id === "errand" && <ErrandSheet p={play} />}
       {play && sheet.id === "recipe" && <ShopSheet p={play} />}
+      {play && sheet.id === "petshop" && <PetShopSheet p={play} />}
       {play && sheet.id === "market" && <MarketSheet p={play} />}
       {play && sheet.id === "bag" && <BagSheet p={play} />}
       {play && canWear && sheet.id === "wear" && <WearSheet p={play} />}

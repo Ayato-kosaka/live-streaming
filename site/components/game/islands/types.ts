@@ -126,8 +126,8 @@ export type ReservedSite = {
    * 置き場を先に決めておくのは、毎週の1行の足し算で島の並びが崩れないようにするため（decisions2 0章13・14）
    */
   plot?: string;
-  /** 予定地ではなく、島の施設がこの空き地を使う（着せ替えの家。decisions2 1-7） */
-  facility?: "wardrobe";
+  /** 予定地ではなく、島の施設がこの空き地を使う（着せ替えの家。decisions2 1-7・ペット屋。決定の記録 0061） */
+  facility?: "wardrobe" | "petshop";
   /** 建つと川を渡れる橋になる空き地（R02）。`plot` が建つと、この渡りが開く */
   bridge?: { id: string; ends: [XY, XY]; artW: number; walkW: number };
 };
@@ -270,6 +270,10 @@ export type IslandDef = {
    * 無い島は null
    */
   wardrobe: (HouseDef & { site: string }) | null;
+  /**
+   * ペット屋（猫を買う所。決定の記録 0061）。広場から歩いて近い、街の外れ。無い島は欄を持たない
+   */
+  petShop?: (HouseDef & { site: string }) | null;
   /** 住人の歩く楕円（上から順に `FOLK_MAX` 人まで割り当てる） */
   residentsWander: WanderDef[];
   /** 引きのための島の外形（box）と、スマホで西へ寄せる上限（単位）。数の定数は `layout.ts` */

@@ -554,6 +554,88 @@
    0.975
   ]
  },
+ "pet-kuro": {
+  "src": "/game/pet/kuro.webp",
+  "w": 149,
+  "h": 160,
+  "anchor": [
+   0.5,
+   0.97
+  ]
+ },
+ "pet-kuro-bell": {
+  "src": "/game/pet/kuro-bell.webp",
+  "w": 171,
+  "h": 160,
+  "anchor": [
+   0.5,
+   0.97
+  ]
+ },
+ "pet-pipo-castle": {
+  "src": "/game/pet/pipo-castle.webp",
+  "w": 157,
+  "h": 160,
+  "anchor": [
+   0.5,
+   0.97
+  ]
+ },
+ "pet-pipo-castle-1": {
+  "src": "/game/pet/pipo-castle-1.webp",
+  "w": 152,
+  "h": 160,
+  "anchor": [
+   0.5,
+   0.97
+  ]
+ },
+ "pet-pipo-castle-sit": {
+  "src": "/game/pet/pipo-castle-sit.webp",
+  "w": 128,
+  "h": 160,
+  "anchor": [
+   0.5,
+   0.97
+  ]
+ },
+ "pet-pipo-xmas": {
+  "src": "/game/pet/pipo-xmas.webp",
+  "w": 149,
+  "h": 160,
+  "anchor": [
+   0.5,
+   0.97
+  ]
+ },
+ "pet-pipo-xmas-1": {
+  "src": "/game/pet/pipo-xmas-1.webp",
+  "w": 149,
+  "h": 160,
+  "anchor": [
+   0.5,
+   0.97
+  ]
+ },
+ "pet-pipo-xmas-sit": {
+  "src": "/game/pet/pipo-xmas-sit.webp",
+  "w": 121,
+  "h": 160,
+  "anchor": [
+   0.5,
+   0.97
+  ]
+ },
+ "pet-shop": {
+  "src": "/game/facility/pet-shop.webp",
+  "w": 674,
+  "h": 666,
+  "anchor": [
+   0.507,
+   0.979
+  ],
+  "provisional": true
+ },
  "plot-scaffold": {
   "src": "/game/plot/scaffold.webp",
   "w": 919,
@@ -571,6 +653,36 @@
    0.481,
    0.975
   ]
+ },
+ "rare-dragon-shaver": {
+  "src": "/game/rare/dragon-shaver.webp",
+  "w": 79,
+  "h": 128,
+  "anchor": [
+   0.5,
+   0.5
+  ],
+  "provisional": true
+ },
+ "rare-gear": {
+  "src": "/game/rare/gear.webp",
+  "w": 129,
+  "h": 128,
+  "anchor": [
+   0.5,
+   0.5
+  ],
+  "provisional": true
+ },
+ "rare-strawberry-yogurt": {
+  "src": "/game/rare/strawberry-yogurt.webp",
+  "w": 104,
+  "h": 128,
+  "anchor": [
+   0.5,
+   0.5
+  ],
+  "provisional": true
  },
  "recipe-shop": {
   "src": "/game/facility/recipe-shop.webp",

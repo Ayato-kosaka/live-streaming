@@ -147,6 +147,8 @@ export const PLACE_LABEL = {
   recipe: "レシピ屋",
   errand: "小鳥のおつかい",
   wear: "きせかえ小屋",
+  /* ペット屋（決定の記録 0061） */
+  petshop: "ペット屋",
 } as const;
 
 /**

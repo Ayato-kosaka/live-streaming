@@ -80,6 +80,7 @@ export const WHY: Record<Why, string> = {
   locked: `前の料理を★${RECIPE_STARS_TO_UNLOCK}まで作ると、このレシピが並ぶよ`,
   jewels: "ジュエルが足りないよ",
   "no-character": "この姿では、料理を手に持てないよ",
+  owned: "その子は、もうおうちにいるよ",
   "ad-limit": "広告は、きょうはもう見おわったよ。また明日ね",
   "ad-off": "いまは広告を見られないよ",
   limit: "きょうはここまで。また明日あそびに来てね",

@@ -490,6 +490,8 @@ const BREAKS = {
   "steady-market": (m) => (m.dishes.two.steady.materials = 0),
   /* 建設中が上限より多い（5-4） */
   "plot-building": (m) => (m.dishes.one.maxBuilding = G.QUEST.maxBuilding + 1),
+  /* ペットがホイホイ買える（コインが余っている。決定の記録 0061） */
+  pets: (m) => (m.pets.firstWeeks = B.petFirstWeeks[0] - 0.5),
 };
 /* 帯のはしの対照をもう何本か（同じ行の別のはし）。狙った行だけが落ちること */
 const EDGE_BREAKS = {
@@ -510,6 +512,8 @@ const EDGE_BREAKS = {
   "plot-building": [(m) => (m.small["3c"].p90 = B.smallPlotP90 + 1), (m) => (m.small["1c"].building = G.QUEST.maxBuilding + 1)],
   "dish-market": [(m) => (m.dishes.two.perPerson = B.perPerson - 0.1), (m) => ((m.dishes.two.deliveredShare = 0), (m.dishes.two.dishShare = B.dishUse - 0.01))],
   "starter-gone": [(m) => (m.starter.pickMedium.goneDay = B.starterGoneDays + 1), (m) => (m.starter.beginner.expired = 1)],
+  /* 最初の1匹が遠すぎる・測れていない・2匹目がすぐ買える */
+  pets: [(m) => (m.pets.firstWeeks = B.petFirstWeeks[1] + 0.5), (m) => (m.pets.firstWeeks = null), (m) => (m.pets.secondMinWeeks = B.petSecondAfterWeeks - 1)],
 };
 const bandIds = realRows.map((r) => r.id);
 const missedControl = [];

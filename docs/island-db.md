@@ -1791,6 +1791,9 @@ Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回す�
 | `fert` | number（持っている肥料の数。`FARM.fertilizer.maxHold` まで） |
 | `farmN` | number（これまでの収穫の回数。豊作のくじの何回目） |
 | `wear` | 着せ替え（`site/content/game.ts` の `Wear`）。**書けるのは、描いたキャラクターを持つ人だけ**（G-28。持たない人の `wear` は口が `no-character` で断り、何も書かない） |
+| `wear` | 着せ替え（`site/content/game.ts` の `Wear`）。**書けるのは、描いたキャラクターを持つ人だけ**（G-28。持たない人の `wear` は口が `no-character` で断り、何も書かない）。`dish` は身に付ける品（料理の slug か、めずらしい品の id）、`pet` は連れて歩くペットの id か null（G-99。前の書類には無く、無ければ null と読む） |
+| `pets` | 迎えたペットの id の並び（`PETS`。迎えた順）。足すのは `pet.buy` だけで、消す口は無い（G-99） |
+| `rares` | おつかいで持ち帰っためずらしい品（id → 数。`RARE_ITEMS`）。足すのは `errand.collect` だけ。売る・出す口は無い（G-23a） |
 | `tutorial` | `{cook, errand}`（案内の印。**その用事をまだ一度も受け取っていなければ true**。`cook.collect` / `errand.collect` で false。時短の出どころではない。0051 決定5） |
 | `deck` | `{seed, drawn, count}`（おつかいの山札。**`seed` はどの答えにも出さない**） |
 | `ads` | `{day, used}`（広告で進めた回数。`day` は日本時間の朝4時で切る `adDay`） |

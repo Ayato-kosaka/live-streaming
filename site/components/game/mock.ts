@@ -68,6 +68,11 @@ import {
   type MarketBoard,
   type Me,
   type Why,
+  PETS,
+  findPet,
+  findRare,
+  rareFor,
+  rareRoll,
 } from "@/content/game";
 
 const SEED = 20261208;
@@ -175,7 +180,8 @@ function newMe(w: World): Me {
   const starter = GAME_RECIPES.filter((r) => r.starter).map((r) => r.slug);
   return {
     island: GAME_ISLAND,
-    coins: STARTER.coins,
+    /* `rich` はペット屋を見るための手元（いちばん高い1匹まで買える） */
+    coins: flags.has("rich") ? 60000 : STARTER.coins,
     bag: { ...STARTER.bag },
     recipes: starter,
     shelf: [],
@@ -185,7 +191,10 @@ function newMe(w: World): Me {
     stoves: Object.fromEntries(STOVES.filter((s) => isOpen(s, w.cooks)).map((s) => [s.id, null])),
     farm: Object.fromEntries(FIELDS.filter((f) => isOpen(f, w.harvests)).map((f) => [f.id, null])),
     fert: 0,
-    wear: { ...WEAR_DEFAULT },
+    wear: { ...WEAR_DEFAULT, pet: flags.has("pet") ? PETS[0].id : null },
+    /* `pet` は1匹目を連れている人、`rares` はめずらしい品を3つとも持っている人（着せ替えを見るため） */
+    pets: flags.has("pet") ? [PETS[0].id] : [],
+    rares: flags.has("rares") ? { gear: 1, "strawberry-yogurt": 1, "dragon-shaver": 1 } : {},
     /* はじめのジュエル。期限はほかのジュエルと同じ（付いた日から `SKIP.jewelDays`） */
     jewels: (() => {
       const n = SKIP.starterJewels + (flags.has("jewels") ? 6 : 0);
@@ -258,9 +267,13 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       noteOpen(w);
       for (const c of haul.cards) give(me, materialKey(c), 1);
       me.coins += haul.coins;
+      /* 口と同じ引き（見本は `rare` の旗で必ず出す） */
+      const roll = flags.has("rare") ? 0 : rareRoll(SEED, w.errands - 1, me.errand.tier);
+      const rare = roll === null ? null : rareFor(roll, me.rares);
+      if (rare) me.rares[rare.id] = (me.rares[rare.id] ?? 0) + 1;
       me.errand = null;
       me.tutorial.errand = false;
-      return { ok: true, me: clone(me), got: { cards: haul.cards, coins: haul.coins } };
+      return { ok: true, me: clone(me), got: { cards: haul.cards, coins: haul.coins, ...(rare ? { rare: rare.id } : {}) } };
     }
     case "cook.start": {
       if (!(a.stove in me.stoves)) return no("stove-closed", me);
@@ -400,9 +413,21 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       const v = a.wear;
       const inRange = (n: number, [lo, hi]: readonly [number, number]) => Number.isFinite(n) && n >= lo && n <= hi;
       if (!inRange(v.x, WEAR_RANGE.x) || !inRange(v.y, WEAR_RANGE.y) || !inRange(v.s, WEAR_RANGE.s)) return no("bad-request", me);
-      if (v.dish !== null && !(me.cooked[v.dish] > 0)) return no("bad-request", me);
-      me.wear = { dish: v.dish, x: v.x, y: v.y, s: v.s };
+      if (v.dish !== null && !(me.cooked[v.dish] > 0) && !(findRare(v.dish) && me.rares[v.dish] > 0)) return no("bad-request", me);
+      const pet = v.pet ?? null;
+      if (pet !== null && !me.pets.includes(pet)) return no("bad-request", me);
+      me.wear = { dish: v.dish, x: v.x, y: v.y, s: v.s, pet };
       return { ok: true, me: clone(me) };
+    }
+    case "pet.buy": {
+      const p = findPet(a.pet);
+      if (!p) return no("bad-request", me);
+      if (!hasChar()) return no("no-character", me);
+      if (me.pets.includes(p.id)) return no("owned", me);
+      if (me.coins < p.price) return no("coins", me);
+      me.coins -= p.price;
+      me.pets.push(p.id);
+      return { ok: true, me: clone(me), got: { pet: p.id } };
     }
   }
   return no("bad-request", me);
