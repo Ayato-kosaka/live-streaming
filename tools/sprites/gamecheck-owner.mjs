@@ -969,8 +969,8 @@ async function checkFarm(page, f) {
   const text = await panelText(page);
   await shot(page, f, "farm");
   await closePanel(page);
-  /* 板を閉じたあと、門の前に立った近景（区画・柵・門・かかし）を撮る。目で見る */
-  await sleep(600);
+  /* 板を閉じたあと、畑の前の近景（区画・柵・門・かかし）を撮る。目で見る（板を開いても人は歩かないので、寄りを畑に合わせる） */
+  await nearAt(page, MARK.spots.farm);
   await shot(page, f, "farm-map");
   row("farm", f.key, /畑/.test(title + text) ? PASS : FAIL, `「${title}」が開く`);
 }
