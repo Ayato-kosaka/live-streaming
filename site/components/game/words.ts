@@ -73,6 +73,7 @@ export const WHY: Record<Why, string> = {
   busy: "いま使っているところだよ",
   "not-done": "まだできあがっていないよ",
   "stove-closed": "このかまどは、まだ使えないよ",
+  "field-closed": "この畑は、まだ使えないよ。島のみんなで収穫するほど、畑が広がるよ",
   coins: "コインが足りないよ",
   locked: `前の料理を★${RECIPE_STARS_TO_UNLOCK}まで作ると、このレシピが並ぶよ`,
   jewels: "ジュエルが足りないよ",

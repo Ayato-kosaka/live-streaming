@@ -37,14 +37,20 @@ import {
   SKIP,
   STARTER,
   STOVES,
+  FARM,
+  FIELDS,
   WEAR_DEFAULT,
   WEAR_RANGE,
   cookMinutes,
+  cropMinutes,
   deliverRoom,
   dishKey,
   errandHaul,
   findErrand,
   findRecipe,
+  findCrop,
+  fertilizerPrice,
+  harvestYield,
   isBuilt,
   isItemKey,
   isOpen,
@@ -82,6 +88,10 @@ type World = {
   /** 予定地 → 料理 → 届けた皿数（建設クエストの料理の条件。自分以外の人のぶんを少し入れてある） */
   delivered: Record<string, Record<string, number>>;
   opened: Record<string, number>;
+  /** 島ぜんぶの収穫した回数（作物ごと。畑の区画の条件。自分以外の人のぶんを少し入れてある） */
+  harvests: Record<string, number>;
+  /** 自分の収穫の回数（豊作のくじの何回目） */
+  farmN: number;
   others: Other[];
   ops: Map<string, ActResult>;
   nextId: number;
@@ -140,6 +150,9 @@ function world(): World {
     islandErrands,
     delivered,
     opened: {},
+    /* 畑は3枚開いている（ほかの人も育てている、という見本） */
+    harvests: { flour: 24, tomato: 10, onion: 8 },
+    farmN: 0,
     others,
     ops: new Map(),
     nextId: 1,
@@ -152,6 +165,7 @@ function world(): World {
 /* 見本は置かれた時を持たない（`base` を渡さず、島の累計で数える）。口は置かれてからの数で数える（G-35） */
 function noteOpen(w: World) {
   for (const u of STOVES) if (!(u.id in w.opened) && isOpen(u, w.cooks)) w.opened[u.id] = now();
+  for (const u of FIELDS) if (!(u.id in w.opened) && isOpen(u, w.harvests)) w.opened[u.id] = now();
   for (const p of PLOTS) {
     if (!(p.id in w.opened) && isBuilt(p, { errands: w.islandErrands, delivered: w.delivered })) w.opened[p.id] = now();
   }
@@ -169,6 +183,8 @@ function newMe(w: World): Me {
     cooked: {},
     errand: null,
     stoves: Object.fromEntries(STOVES.filter((s) => isOpen(s, w.cooks)).map((s) => [s.id, null])),
+    farm: Object.fromEntries(FIELDS.filter((f) => isOpen(f, w.harvests)).map((f) => [f.id, null])),
+    fert: 0,
     wear: { ...WEAR_DEFAULT },
     /* はじめのジュエル。期限はほかのジュエルと同じ（付いた日から `SKIP.jewelDays`） */
     jewels: (() => {
@@ -192,6 +208,7 @@ function settle(w: World) {
   if (!me) return;
   const t = now();
   for (const id of STOVES.map((s) => s.id)) if (isOpen(STOVES.find((s) => s.id === id)!, w.cooks) && !(id in me.stoves)) me.stoves[id] = null;
+  for (const f of FIELDS) if (isOpen(f, w.harvests) && !(f.id in me.farm)) me.farm[f.id] = null;
   for (const l of me.listings) {
     if (l.status !== "open") continue;
     /* ほかの人が、出して1分たったものを1つずつ買っていく（見本の中の、名前の無い買い手） */
@@ -267,6 +284,38 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       me.stoves[a.stove] = null;
       me.tutorial.cook = false;
       return { ok: true, me: clone(me), got: { dishes: [job.slug] } };
+    }
+    case "farm.plant": {
+      if (!(a.field in me.farm)) return no("field-closed", me);
+      if (me.farm[a.field]) return no("busy", me);
+      if (!findCrop(a.crop)) return no("bad-request", me);
+      if ((me.bag[materialKey(a.crop)] ?? 0) < 1) return no("no-material", me);
+      if (a.fert && me.fert < 1) return no("no-material", me);
+      give(me, materialKey(a.crop), -1);
+      if (a.fert) me.fert -= 1;
+      me.farm[a.field] = { crop: a.crop, fert: !!a.fert, startedAt: t, endsAt: t + cropMinutes(a.crop) * MIN };
+      return { ok: true, me: clone(me) };
+    }
+    case "farm.harvest": {
+      const job = me.farm[a.field];
+      if (!job) return no("gone", me);
+      if (job.endsAt > t) return no("not-done", me);
+      const n = harvestYield(SEED, w.farmN, job.fert);
+      w.farmN += 1;
+      give(me, materialKey(job.crop), n);
+      w.harvests[job.crop] = (w.harvests[job.crop] ?? 0) + 1;
+      noteOpen(w);
+      me.farm[a.field] = null;
+      return { ok: true, me: clone(me), got: { cards: Array(n).fill(job.crop), crop: job.crop, bumper: n > FARM.yield } };
+    }
+    case "fert.buy": {
+      if (!Number.isInteger(a.n) || a.n < 1 || a.n > FARM.fertilizer.maxBuy) return no("bad-request", me);
+      if (me.fert + a.n > FARM.fertilizer.maxHold) return no("limit", me);
+      const cost = fertilizerPrice() * a.n;
+      if (me.coins < cost) return no("coins", me);
+      me.coins -= cost;
+      me.fert += a.n;
+      return { ok: true, me: clone(me), got: { spent: cost } };
     }
     case "recipe.buy": {
       const r = findRecipe(a.slug);
@@ -481,6 +530,7 @@ export function mockApi(flag: string): MockApi {
         island: GAME_ISLAND,
         cooks: clone(w.cooks),
         errands: clone(w.islandErrands),
+        harvests: clone(w.harvests),
         delivered: clone(w.delivered),
         open: clone(w.opened),
         at: now(),

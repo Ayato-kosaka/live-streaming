@@ -42,7 +42,11 @@ export type MaterialId =
   | "rice"
   | "chicken"
   | "milk"
-  | "veg"
+  | "onion"
+  | "garlic"
+  | "potato"
+  | "carrot"
+  | "paprika"
   | "tomato"
   | "spice"
   | "olive"
@@ -56,16 +60,27 @@ export type Material = {
   holds: string;
   /** おつかいの山札（32枚）に入っている枚数。多いほど出やすく、めやすの値段は安い */
   cards: number;
+  /**
+   * 値打ちの枠の取り分（無ければ 1）。**枠1つぶんは「山札1周ぶんの値打ち」が同じ**（`materialValue`）。
+   * 野菜は前の「野菜」1枠を、香りの野菜は「スパイス」1枠を、枚数の割合で分けた（1枚あたりの値打ちは前と同じ）
+   */
+  share?: number;
 };
 
 /**
- * 素材は9種。配信で使った材料（ばらで52種）を、料理の手触りが残る最小の数にまとめた。
- * 山札の枚数は、13品の材料に出てくる回数にほぼ比例させてある（足りないものが出にくくならないように）。
+ * 素材。配信で使った材料（ばらで52種）を、料理の手触りが残る数にまとめた。**野菜はひとまとめにしない**（2026-12-09
+ * オーナー「野菜をひとまとめにするのはやめたい」）: レシピで実際に使う野菜ごとに分け、畑（`CROPS`）で育てられる。
+ * 山札の枚数は、料理の材料に出てくる回数にほぼ比例させてある（足りないものが出にくくならないように）。
+ * 酪農（ミルク・鶏肉）は畑では育てない（同じ日の言葉「まだやらない」）
  */
 export const MATERIALS: readonly Material[] = [
-  { id: "flour", name: "小麦粉", holds: "強力粉・薄力粉・パスタ・クスクス・イースト", cards: 5 },
-  { id: "veg", name: "野菜", holds: "玉ねぎ・にんじん・じゃがいも・きのこ・豆・ねぎ・白菜", cards: 5 },
-  { id: "spice", name: "スパイス", holds: "ニンニク・生姜・唐辛子・パプリカ・クミン・カレールー", cards: 5 },
+  { id: "flour", name: "小麦", holds: "強力粉・薄力粉・パスタ・クスクス・イースト", cards: 5 },
+  { id: "onion", name: "玉ねぎ", holds: "玉ねぎ・ねぎ", cards: 2, share: 2 / 5 },
+  { id: "carrot", name: "にんじん", holds: "にんじん", cards: 1, share: 1 / 5 },
+  { id: "potato", name: "じゃがいも", holds: "じゃがいも", cards: 1, share: 1 / 5 },
+  { id: "paprika", name: "パプリカ", holds: "パプリカ・ピーマン", cards: 1, share: 1 / 5 },
+  { id: "spice", name: "スパイス", holds: "生姜・唐辛子・クミン・カレールー", cards: 4, share: 4 / 5 },
+  { id: "garlic", name: "にんにく", holds: "にんにく", cards: 1, share: 1 / 5 },
   { id: "chicken", name: "鶏肉", holds: "鶏もも・手羽先", cards: 4 },
   { id: "olive", name: "オリーブ", holds: "オリーブの実・オリーブオイル", cards: 3 },
   { id: "milk", name: "ミルク", holds: "牛乳・チーズ・バター・ヨーグルト・たまご", cards: 3 },
@@ -73,6 +88,9 @@ export const MATERIALS: readonly Material[] = [
   { id: "honey", name: "はちみつ", holds: "はちみつ・砂糖・チョコ・レーズン・くるみ", cards: 2 },
   { id: "rice", name: "お米", holds: "お米", cards: 2 },
 ];
+
+/** 値打ちの枠の数（取り分の合計。野菜を分ける前の9種と同じ） */
+const VALUE_SLOTS = MATERIALS.reduce((n, m) => n + (m.share ?? 1), 0);
 
 /** 山札1周の枚数 */
 export const DECK_SIZE = MATERIALS.reduce((n, m) => n + m.cards, 0);
@@ -99,26 +117,26 @@ export type GameRecipe = {
 export const GAME_RECIPES: readonly GameRecipe[] = [
   { slug: "assassins-pasta", minutes: 15, uses: { flour: 1, tomato: 2, spice: 1, olive: 1 } },
   { slug: "choco-cheesecake", minutes: 60, uses: { milk: 2, honey: 2 } },
-  { slug: "chicken-cream-stew", minutes: 90, uses: { chicken: 1, veg: 2, milk: 1, flour: 1 } },
+  { slug: "chicken-cream-stew", minutes: 90, uses: { chicken: 1, onion: 1, potato: 1, milk: 1, flour: 1 } },
   { slug: "cheese-olive-focaccia", minutes: 45, uses: { flour: 2, olive: 1, milk: 1 } },
   { slug: "olive-margherita", minutes: 30, uses: { flour: 1, tomato: 1, milk: 1, olive: 1, spice: 1 } },
   { slug: "hottarakashi-bread", minutes: 20, uses: { flour: 2 }, starter: true },
   {
     slug: "ajillo",
     minutes: 25,
-    uses: { olive: 2, chicken: 1, veg: 1, spice: 1 },
+    uses: { olive: 2, chicken: 1, garlic: 1, spice: 1 },
     dishes: { "hottarakashi-bread": 1 },
   },
   { slug: "raisin-walnut-bread", minutes: 40, uses: { flour: 2, honey: 1 } },
-  { slug: "tavce-gravce", minutes: 120, uses: { veg: 2, tomato: 1, spice: 2 } },
-  { slug: "biryani", minutes: 180, uses: { rice: 2, chicken: 1, spice: 2, milk: 1, veg: 1 } },
+  { slug: "tavce-gravce", minutes: 120, uses: { onion: 1, paprika: 1, tomato: 1, spice: 2 } },
+  { slug: "biryani", minutes: 180, uses: { rice: 2, chicken: 1, spice: 2, milk: 1, onion: 1 } },
   {
     slug: "chicken-couscous",
     minutes: 90,
-    uses: { flour: 1, chicken: 1, veg: 2, tomato: 1, spice: 1, olive: 1 },
+    uses: { flour: 1, chicken: 1, carrot: 1, paprika: 1, tomato: 1, spice: 1, olive: 1 },
   },
-  { slug: "chicken-sukiyaki", minutes: 60, uses: { chicken: 2, veg: 2, honey: 1, rice: 1 } },
-  { slug: "chicken-curry", minutes: 120, uses: { chicken: 1, veg: 1, spice: 2, rice: 1, honey: 1 } },
+  { slug: "chicken-sukiyaki", minutes: 60, uses: { chicken: 2, onion: 2, honey: 1, rice: 1 } },
+  { slug: "chicken-curry", minutes: 120, uses: { chicken: 1, carrot: 1, spice: 2, rice: 1, honey: 1 } },
 ];
 
 /* ------------------------------------------------------------ 値段の基準 */
@@ -139,12 +157,13 @@ export const RECIPE_PRICE_FACTOR = 3;
 
 /**
  * 素材のめやすの値段。出にくいものほど高い（山札の枚数に反比例）。
- * 9種のどれも「山札1周ぶんの値打ち」が同じになる——どれかだけ得、を作らない。
+ * 値打ちの枠（`share`）のどれも「山札1周ぶんの値打ち」が同じになる——どれかだけ得、を作らない。
+ * 野菜を分けても、1枚あたりの値打ちは分ける前の「野菜」と同じ（料理のめやすが動かない）
  */
 export function materialValue(id: MaterialId): number {
   const m = MATERIALS.find((x) => x.id === id);
   if (!m) throw new Error(`素材が無い: ${id}`);
-  return Math.round((CARD_VALUE * DECK_SIZE) / (MATERIALS.length * m.cards));
+  return Math.round((CARD_VALUE * DECK_SIZE * (m.share ?? 1)) / (VALUE_SLOTS * m.cards));
 }
 
 export function findRecipe(slug: string): GameRecipe | undefined {
@@ -394,8 +413,11 @@ export function cookMinutes(slug: string, cooked: number): number {
 
 /* --------------------------------------------------------- みんなで開くもの */
 
-/** 島ぜんぶで数えるもの。受け取った料理だけを数える（始めただけ・取り消しは数えない） */
-export type IslandMetric = { kind: "cooks" };
+/**
+ * 島ぜんぶで数えるもの。受け取った料理だけを数える（始めただけ・取り消しは数えない）。
+ * 畑の区画（`FIELDS`）は、島ぜんぶで収穫した回数（`harvests`）で数える
+ */
+export type IslandMetric = { kind: "cooks" } | { kind: "harvests" };
 
 export type Unlock = {
   id: string;
@@ -998,6 +1020,97 @@ export function adDay(nowMs: number): string {
   return d.toISOString().slice(0, 10);
 }
 
+/* ---------------------------------------------------------------- 畑 */
+
+/**
+ * 畑で育てる作物（2026-12-09 オーナー。決定の記録 NNNN）。**種は無い**: 手持ちの作物を1つ植えると、待ち時間のあと
+ * `FARM.yield` 個（豊作なら `FARM.bumper` 個）になって返る（ヘイデイの小麦と同じ）。料理に使う野菜と穀物だけ。
+ * 酪農（ミルク・鶏肉）はやらない。`art` は絵の鍵（`crop-<art>`）
+ */
+export type Crop = { id: MaterialId; art: string };
+export const CROPS: readonly Crop[] = [
+  { id: "flour", art: "wheat" },
+  { id: "tomato", art: "tomato" },
+  { id: "onion", art: "onion" },
+  { id: "garlic", art: "garlic" },
+  { id: "potato", art: "potato" },
+  { id: "carrot", art: "carrot" },
+  { id: "paprika", art: "paprika" },
+];
+
+export function findCrop(id: string): Crop | undefined {
+  return CROPS.find((c) => c.id === id);
+}
+
+/**
+ * 畑の値段の組み立て（決定の記録 NNNN）。**数を作物ごとに手で決めない。** 3つの値段を1本の物差しにそろえる:
+ *
+ * - 素材の買い値: 市場の段（`priceSteps`。めやすの 0.95〜1.2 倍）
+ * - 待ってできたものの売値: 増えた分のめやす（(`yield` − 1) × `materialValue`）
+ * - 待ち時間の値打ち: `coinsPerPlotHour`（1区画・1時間あたりに増える作物のめやす）
+ *
+ * 作物の待ち時間 = 増えた分のめやす ÷ 待ち時間の値打ち（`cropMinutes`）。どの作物も1区画1時間の値打ちが同じ
+ * （どれかだけ得、を作らない）。区画を全部開けた畑で、大冒険の1時間あたりと同じ帯（試算 `farmSim` が確かめる）
+ */
+export const FARM = {
+  /**
+   * 待ち時間の値打ち（コイン / 区画・時間）。**8**: 区画を全部（7）開けた畑の1時間あたりが、大冒険の1時間あたり
+   * （22枚 × 20 ÷ 8時間 = 55）と同じ帯。区画1つのうちは冒険より遅い（畑は島で育てるほど効く）
+   */
+  coinsPerPlotHour: 8,
+  /** 植えた1つが、ふつうに何個になって返るか */
+  yield: 2,
+  /** 豊作のとき何個になって返るか */
+  bumper: 4,
+  /** 待ち時間の切り上げ（分） */
+  roundMinutes: 5,
+  /**
+   * 肥料（コインで買う。島から消えるコイン）。植えるときに1つ使うと、`chance` の割合で豊作。
+   * 値段は `fertilizerPrice`（平均の作物で、豊作で増える見込みと同じ。得も損もしない——時間が縮むだけ）
+   */
+  fertilizer: { chance: 0.3, maxBuy: 10, maxHold: 30 },
+};
+
+/** 作物の待ち時間（分）: 増えた分のめやす ÷ 待ち時間の値打ち（`FARM.roundMinutes` に切り上げ） */
+export function cropMinutes(id: MaterialId): number {
+  if (!findCrop(id)) throw new Error(`作物ではない: ${id}`);
+  const gain = (FARM.yield - 1) * materialValue(id);
+  const raw = (gain / FARM.coinsPerPlotHour) * 60;
+  return Math.ceil(raw / FARM.roundMinutes) * FARM.roundMinutes;
+}
+
+/** 肥料1つの値段（コイン）: 平均の作物で、豊作で増える分のめやすの見込み（5 コイン単位に切り上げ） */
+export function fertilizerPrice(): number {
+  const avg = CROPS.reduce((a, c) => a + materialValue(c.id), 0) / CROPS.length;
+  const ev = FARM.fertilizer.chance * (FARM.bumper - FARM.yield) * avg;
+  return Math.ceil(ev / 5) * 5;
+}
+
+/**
+ * 畑の区画。**島ぜんぶで収穫した回数が増えるほど、区画が増える**（かまど `STOVES` と同じ。開いたかどうかだけを島で共有し、
+ * 使うのは一人ひとり別）。区画の数の上限は作物の種類の数（`CROPS.length`）。2枚目は1人でも数日、
+ * 最後の1枚は、いまの島の人数で章のうちに届くところに置く（試算 `farmSim`）
+ */
+export const FIELDS: readonly Unlock[] = [
+  { id: "field-1", name: "はじめの畑", goal: null },
+  { id: "field-2", name: "2枚目の畑", goal: { metric: { kind: "harvests" }, count: 8 } },
+  { id: "field-3", name: "3枚目の畑", goal: { metric: { kind: "harvests" }, count: 40 } },
+  { id: "field-4", name: "4枚目の畑", goal: { metric: { kind: "harvests" }, count: 120 } },
+  { id: "field-5", name: "5枚目の畑", goal: { metric: { kind: "harvests" }, count: 300 } },
+  { id: "field-6", name: "6枚目の畑", goal: { metric: { kind: "harvests" }, count: 700 } },
+  { id: "field-7", name: "7枚目の畑", goal: { metric: { kind: "harvests" }, count: 1_500 } },
+];
+
+/**
+ * 収穫で返る数（植えた1つを含む）。`n` はこれまでの収穫の回数（くらしが持ち、収穫のたびに進める）。
+ * 豊作は肥料を使った区画だけ、種＋何回目から決まる（同じ入力なら画面でも口でも試算でも同じ）
+ */
+export function harvestYield(seed: number, n: number, fert: boolean): number {
+  if (!fert) return FARM.yield;
+  const r = rng((seed ^ Math.imul(n + 1, 0xc2b2ae35)) >>> 0);
+  return r() < FARM.fertilizer.chance ? FARM.bumper : FARM.yield;
+}
+
 /* ------------------------------------------------------------ はじめての人 */
 
 /** はじめて遊ぶ人に渡すもの。最初の1品を作れるだけの小麦粉と、少しのコイン */
@@ -1017,6 +1130,8 @@ export const STARTER = {
 export type Job = { startedAt: number; endsAt: number };
 export type ErrandJob = Job & { tier: ErrandTier["id"] };
 export type CookJob = Job & { slug: string };
+/** 畑の1区画の用事。`fert` は肥料を使ったか */
+export type FarmJob = Job & { crop: MaterialId; fert: boolean };
 
 /** 持たせている料理と、その位置（キャラクターの絵の枠に対する割合）と大きさ */
 export type Wear = { dish: string | null; x: number; y: number; s: number };
@@ -1058,6 +1173,10 @@ export type Me = {
   errand: ErrandJob | null;
   /** 開いているかまどだけ。id → 用事（空なら null） */
   stoves: Record<string, CookJob | null>;
+  /** 開いている畑の区画だけ。id → 用事（空なら null） */
+  farm: Record<string, FarmJob | null>;
+  /** 持っている肥料の数 */
+  fert: number;
   wear: Wear;
   /** `starter` は、はじめに配ったジュエルの残り（案内が「すすめる」を出し続けるか。`tutorialSkip`） */
   jewels: { n: number; nextExpiry: number | null; debt: number; starter: number };
@@ -1088,6 +1207,8 @@ export type IslandState = {
   cooks: Record<string, number>;
   /** 終えた（受け取った）おつかいの回数（島ぜんぶ。長さ → 回数）。建設クエストの条件で数える */
   errands: Record<string, number>;
+  /** 収穫した回数（島ぜんぶ。作物 → 回数）。畑の区画（`FIELDS`）の条件で数える。見本は省ける */
+  harvests?: Record<string, number>;
   /** 予定地 → 料理 → 届けた皿数（建設クエストの料理の条件。届けた皿は手元から消えている） */
   delivered: Record<string, Record<string, number>>;
   /** 開いたかまど・建った予定地 → 開いた時刻 */
@@ -1134,6 +1255,12 @@ export type Act =
    */
   | { op: string; type: "sell"; slug: string; n: number }
   | { op: string; type: "skip"; job: "errand" | string; source: "jewel" | "ad"; ticket?: string }
+  /** 畑に手持ちの作物を1つ植える（`fert` なら肥料も1つ使う）。区画が開いていない・ふさがっている・作物が無いは断る */
+  | { op: string; type: "farm.plant"; field: string; crop: MaterialId; fert: boolean }
+  /** 畑の区画を収穫する（待ち時間の前は `not-done`） */
+  | { op: string; type: "farm.harvest"; field: string }
+  /** 肥料を買う。`n` は 1〜`FARM.fertilizer.maxBuy`。持てる数（`maxHold`）を超える分・コインが足りないは断る */
+  | { op: string; type: "fert.buy"; n: number }
   | { op: string; type: "ad.ticket" }
   | { op: string; type: "wear"; wear: Wear };
 
@@ -1156,6 +1283,8 @@ export type Why =
   | "busy"
   | "not-done"
   | "stove-closed"
+  /** 畑の区画がまだ開いていない */
+  | "field-closed"
   | "coins"
   | "jewels"
   /** 描いたキャラクターの無い人の `wear`（G-28） */
@@ -1183,6 +1312,10 @@ export type ActResult =
         delivered?: number;
         /** 買い取り台に売れた皿数（`sell`。もらったコインは `coins`） */
         sold?: number;
+        /** 収穫した作物（`farm.harvest`。数は `cards` に並べる） */
+        crop?: MaterialId;
+        /** 豊作だったか（`farm.harvest`） */
+        bumper?: boolean;
       };
     }
   | { ok: false; why: Why; me?: Me };
