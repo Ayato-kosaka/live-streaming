@@ -110,6 +110,12 @@ function NeedRow({
   sent: (k: number) => void;
 }) {
   const [pick, setPick] = useState<number | null>(null);
+  /* 皿の数を選ぶ欄を開いたら、確定のボタンまで板の中で見える位置へ巻く（下の行だと画面の外に出ていた） */
+  const giveRow = useRef<HTMLLIElement>(null);
+  const opened = pick !== null;
+  useEffect(() => {
+    if (opened) giveRow.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [opened]);
   const done = now >= goal;
   const unit = n.kind === "dish" ? "皿" : "回";
 
@@ -143,7 +149,7 @@ function NeedRow({
   const learned = !!p.me?.recipes.includes(n.slug);
 
   return (
-    <li className={done ? "gp-need is-done" : pick !== null ? "gp-need is-open" : "gp-need"}>
+    <li className={done ? "gp-need is-done" : pick !== null ? "gp-need is-open" : "gp-need"} ref={giveRow}>
       <Pic src={dishImg(n.slug)} size={40} />
       <div className="gp-need-main">
         <b className="gp-need-name">{dishName(n.slug)}</b>

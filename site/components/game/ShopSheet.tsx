@@ -10,7 +10,7 @@
  */
 
 import { useEffect } from "react";
-import { GAME_RECIPES, RECIPE_STARS_TO_UNLOCK, buildingPlots, masteryStars, recipeGate, recipeOrder, recipePrice, recipeUnlocked } from "@/content/game";
+import { GAME_RECIPES, MASTERY_STEPS, RECIPE_STARS_TO_UNLOCK, buildingPlots, masteryStars, recipeGate, recipeOrder, recipePrice, recipeUnlocked } from "@/content/game";
 import { Panel } from "./Help";
 import { Needs } from "./KitchenSheet";
 import { Coin, Go, Pic, type Play } from "./ui";
@@ -64,6 +64,8 @@ export default function ShopSheet({ p }: { p: Play }) {
           const have = p.me.recipes.includes(slug);
           if (!have && !open) {
             const made = gate ? (p.me.cooked[gate] ?? 0) : 0;
+            /* ★は1回で1つ増えるのではない。次にすること（あと何回作る）で書く（決定 6-7） */
+            const left = Math.max(0, (MASTERY_STEPS[RECIPE_STARS_TO_UNLOCK - 1] ?? 0) - made);
             return (
               <li key={slug} className="g-row gp-locked">
                 <span className="gp-locked-pic">
@@ -77,7 +79,7 @@ export default function ShopSheet({ p }: { p: Play }) {
                     <span className="gp-gate">
                       <Pic src={dishImg(gate)} size={22} />
                       <span>
-                        {dishName(gate)}を★{RECIPE_STARS_TO_UNLOCK}まで作ると並びます
+                        {dishName(gate)}を★{RECIPE_STARS_TO_UNLOCK}まで作ると並びます{left > 0 && `（あと${left}回）`}
                       </span>
                     </span>
                   )}

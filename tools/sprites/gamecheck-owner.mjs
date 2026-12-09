@@ -105,7 +105,7 @@ const MARK_BASE = {
     store: "store",
   },
   /** メニューのタイル */
-  tiles: { bag: "bag", book: "book", quest: "island" },
+  tiles: { bag: "bag", book: "book", quest: "island", farm: "farm" },
   /** 施設の前に立つ人（会話の鍵 → 札の名前と、立つ施設の遊び場の鍵） */
   keepers: {
     "npc-fred": { name: "フレッド", at: "recipe" },
@@ -382,7 +382,7 @@ const HELP_PANELS = [
   ["おつかい", { spot: MARK.spots.errand }],
   ["着せ替えの家", { spot: MARK.spots.wardrobe }],
   ["ペット屋", { spot: MARK.spots.petshop }, true],
-  ["畑", { spot: MARK.spots.farm }, true],
+  ["畑", { tile: MARK.tiles.farm }, true],
 ];
 
 async function checkHelp(page, f) {
@@ -960,8 +960,9 @@ async function checkPets(page, f) {
 }
 
 async function checkFarm(page, f) {
-  const opened = await openBy(page, { spot: MARK.spots.farm });
-  if (!opened) return row("farm", f.key, TODO, `遊び場「${MARK.spots.farm}」が無い`);
+  /* 畑はメニューのタイルから開く（島の上に遊び場は置かない。Menu.tsx の TILES） */
+  const opened = await openBy(page, { tile: MARK.tiles.farm });
+  if (!opened) return row("farm", f.key, FAIL, `メニューのタイル「${MARK.tiles.farm}」から畑のパネルが開かない`);
   const title = await panelTitle(page);
   const text = await panelText(page);
   await shot(page, f, "farm");

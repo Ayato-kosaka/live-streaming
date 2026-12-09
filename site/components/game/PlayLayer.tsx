@@ -45,6 +45,7 @@ import { greetOf, linesOf } from "@/content/chatter";
 import { GAME_ISLAND, PLOTS, SKIP, STOVES, WEAR_DEFAULT, isPlaced, plotOrder, questProgress, type ActResult, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
 import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";
 import { mockFlagOf } from "./local";
+import { holdBack } from "./backStack";
 import { UI_ART } from "./art";
 import { figureOf, lookKey, type Look } from "./look";
 import { makeGeo } from "./layout";
@@ -465,7 +466,7 @@ export default function PlayLayer(props: PlayProps) {
       const i = pl.needs.findIndex((n) => n.kind === "dish" && n.slug === STARTER_DISH);
       if (i < 0) continue;
       const q = questProgress(pl, { errands: island.errands ?? {}, delivered: island.delivered, base: island.base, people: island.people })[i];
-      if (q && q.now < q.goal) return { name: pl.name, dish: STARTER_DISH };
+      if (q && q.now < q.goal) return { name: pl.name, dish: STARTER_DISH, plot: pl.id };
     }
     return null;
   }, [island]);
@@ -474,6 +475,7 @@ export default function PlayLayer(props: PlayProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 時刻が進んだら tick で出し直す
     [me, look?.kind, canWear, hasWardrobe, seenFlags, now, tick, giveTo],
   );
+  const stepId = step?.id;
 
   const seen = useCallback((k: SeenKey) => {
     markSeen(k);
@@ -701,6 +703,15 @@ export default function PlayLayer(props: PlayProps) {
     setSheet(null);
     els.keys.focus({ preventScroll: true });
   }, [els.keys]);
+  /* 板が開いているあいだ、端末の「戻る」の1段を持つ（戻るで板だけ閉じる。板どうしの切り替えでは
+     積まない。メニューと同じ1段を分け合う。backStack.ts） */
+  const sheetOpen = sheet !== null;
+  const closeRef = useRef(closeSheet);
+  closeRef.current = closeSheet;
+  useEffect(() => {
+    if (!sheetOpen) return;
+    return holdBack(() => closeRef.current());
+  }, [sheetOpen]);
 
   /**
    * 遊ぶにはログインが要る板。ログインしていなければ、1行だけの板を出す（ログインのボタンは置かない）。
@@ -833,7 +844,8 @@ export default function PlayLayer(props: PlayProps) {
           return;
         }
         case "market":
-          return needMe("market");
+          /* 案内の最後（市場の注文）から来たときは、「注文」のタブで開く（レビュー r2 bugs・words） */
+          return needMe("market", stepId === "goal" ? "back" : undefined);
         case "store":
           /* 売店は、市場の板の「買い取り台」を開く */
           return needMe("market", "back");
@@ -851,7 +863,7 @@ export default function PlayLayer(props: PlayProps) {
           return;
       }
     },
-    [geo, leave, needMe, openSheet, builtOf, openWardrobe],
+    [geo, leave, needMe, openSheet, builtOf, openWardrobe, stepId],
   );
   /* 着いた先が住人（`folk:<icon>`）なら話す。描き手は住人の 40 単位手前で止まって、これを返す */
   arrive.current = (id) => (id.startsWith("folk:") ? openTalk(id.slice(5)) : doSpot(id));
@@ -944,9 +956,12 @@ export default function PlayLayer(props: PlayProps) {
       up.current.setMenuOpen(false);
       /* 持ち物はログインが要る。料理図鑑と建設クエストは、ログインしていなくても見られる */
       if (id === "bag" || id === "farm") needMe(id);
+      /* 案内が「とどける」を指しているときは、行き先の建物の建設クエストから開く（一覧の下に埋もれた
+         建物を探させない。レビュー r2 の案内の行き止まり） */
+      else if (id === "island" && step?.id === "deliver" && giveTo?.plot) openSheet("island", giveTo.plot);
       else openSheet(id);
     },
-    [needMe, openSheet],
+    [needMe, openSheet, step?.id, giveTo?.plot],
   );
 
   /* 枠の大きさ（パネルの中の「今日の島」と一言を、近景と低い広い枠でだけ出す） */

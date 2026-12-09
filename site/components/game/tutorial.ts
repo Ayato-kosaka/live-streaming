@@ -67,7 +67,8 @@ type Seen = { book?: true; shop?: true; wore?: true; quest?: true; gave?: true; 
 export type SeenKey = keyof Seen;
 
 /** 案内でパンをとどける先（島に置かれた、まだ建っていない建物のうち、はじめの1品を条件に持つもの） */
-export type GiveTo = { name: string; dish: string } | null;
+/** `plot` は行き先の予定地の id（メニューから開いたとき、建物図鑑をその建物の建設クエストで開く） */
+export type GiveTo = { name: string; dish: string; plot?: string } | null;
 
 export function readSeen(): Seen {
   try {
@@ -104,7 +105,7 @@ export function stepOf(me: Me, seen: Seen, now: number, canWear = true, giveTo: 
   if (!cooked) {
     if (!bread) return { id: "cook", say: `かまどの広場で、${dishName(STARTER)}を焼いてみよう`, at: "kitchen" };
     if (bread.endsAt > now && me.tutorial.cook && canPay(me, bread.endsAt - now))
-      return { id: "cook-skip", say: "ジュエルを使って、すぐ焼きあげよう", at: "kitchen" };
+      return { id: "cook-skip", say: "ジュエルで、すぐ仕上げよう", at: "kitchen" };
     if (bread.endsAt <= now) return { id: "cook-take", say: "焼けたよ。かまどから受け取ろう", at: "kitchen" };
     /* ジュエルで払いきれない（ほかで使った、など）。焼けるのを待つだけ */
     return null;
@@ -138,11 +139,12 @@ export function stepOf(me: Me, seen: Seen, now: number, canWear = true, giveTo: 
   if (!seen.quest && starterLeft(me) && (errand || jobs.some((j) => j.endsAt > now))) return null;
   /* 「とどける」を1回やってみる（とどけられる建物があり、その料理を持っているとき） */
   if (!seen.gave && giveTo && (me.bag[dishKey(giveTo.dish)] ?? 0) > 0)
-    return { id: "deliver", say: `建設クエストで、${giveTo.name}に${dishName(giveTo.dish)}をとどけよう`, at: "menu:island" };
-  if (!seen.quest) return { id: "quest", say: "建設クエストも見てみてね。みんなで配信の建物を建てよう", at: "menu:island" };
+    /* 帯はスマホで2行（約24字）。建物の名前は帯に入れず、板の中で光らせる（レビュー r2 bugs・words） */
+    return { id: "deliver", say: `建設クエストで、${dishName(giveTo.dish)}をとどけよう`, at: "menu:island" };
+  if (!seen.quest) return { id: "quest", say: "建設クエストで、みんなの建物を見よう", at: "menu:island" };
   /* 次の目当てを1つ（コインのため方）。市場を開いたら終わり */
   if (!seen.market)
-    return { id: "goal", say: "市場に、島のみんなからの注文が届いているよ。料理を納めてコインをためよう", at: "market" };
+    return { id: "goal", say: "市場で、住人の注文に料理をとどけよう", at: "market" };
   return null;
 }
 

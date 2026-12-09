@@ -276,7 +276,7 @@
 .gp-need-count { font-size: 13px; font-weight: 800; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .gp-need-count b { color: var(--ink); font-size: 15px; }
 .gp-need-main .g-bar { grid-column: 1; align-self: center; height: 7px; }
-.gp-need-sub { grid-column: 1 / -1; font-size: 13px; font-weight: 700; line-height: 1.45; color: var(--accent-ink); }
+.gp-need-sub { grid-column: 1 / -1; font-size: 13px; font-weight: 700; line-height: 1.45; color: var(--ink-2); }
 .gp-need-sub.is-have { color: var(--ink-2); }
 .gp-need .g-go { min-width: 0; }
 
@@ -527,6 +527,7 @@
 
 /* メニューの「？」はタイルの働きを1行ずつ（Menu.tsx の MenuHelp） */
 .gp-tip .gm-help-row { display: block; font-size: 12.5px; line-height: 1.5; }
-/* メニューの板は中で巻くので、吹き出しは見出しの「？」の下に、板の中に重ねて出す */
-.gm-help .gp-tip { top: 40px; left: auto; right: 0; width: min(270px, calc(100vw - 48px)); }
+/* メニューの板は中で巻く（overflow）ので、板の中に重ねると枠で切られる。吹き出しは画面に貼り、
+   「？」の真下へ出す（top と right は Help.tsx の aim が押した「？」から置く） */
+.gm-help .gp-tip { position: fixed; top: 140px; left: auto; right: 8px; width: min(270px, calc(100vw - 16px)); max-height: calc(100dvh - 160px); overflow-y: auto; }
 .gp-tip .gm-help-row + .gm-help-row { margin-top: 4px; }

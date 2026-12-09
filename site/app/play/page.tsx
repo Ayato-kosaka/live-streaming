@@ -206,7 +206,7 @@ function Go() {
       <span className="pl-go-body">
         <b>あやと島へ</b>
         <i>
-          <Phrase parts={["島を歩いて、", "かまどの広場へ"]} />
+          <Phrase parts={["表紙の島から、", "歩いて遊ぶ"]} />
         </i>
       </span>
       <Icon name="right" size={18} className="pl-go-arrow" />
