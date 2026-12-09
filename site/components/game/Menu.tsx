@@ -22,19 +22,21 @@ import { createPortal } from "react-dom";
 import { AYATO_SRC } from "@/lib/ayatoArt";
 import { GAME_RECIPES, PLOTS, dishKey, type Me } from "@/content/game";
 import { UI } from "@/content/voice";
-import { plotArt, sceneDish } from "./art";
+import { farmPlotArt, plotArt, sceneDish } from "./art";
 import { figureOf, type Look } from "./look";
 import { storeKey } from "./local";
 import { Coin, Jewel } from "./ui";
 import { Help } from "./Help";
 import { MENU_HELP } from "./words";
 
-export type TileId = "bag" | "book" | "island";
+export type TileId = "bag" | "book" | "farm" | "island";
 
 /** タイル。名前は中身をそのまま言う（日本語の手引き 4章 T9・T1・T10） */
 export const TILES: readonly { id: TileId; label: string; img: string }[] = [
   { id: "bag", label: "持ち物", img: "/tip/satchel.webp" },
   { id: "book", label: "料理図鑑", img: sceneDish("hottarakashi-bread") },
+  /* 畑（決定の記録 NNNN）。島の用地に置くまでは、ここから開く */
+  { id: "farm", label: "畑", img: farmPlotArt("ripe") },
   /* 建設クエストは「工事中」の足場の絵（建つ前の姿と同じ1枚） */
   { id: "island", label: "建設クエスト", img: (PLOTS[0] && plotArt(PLOTS[0].id, false).src) || "/game/plot/scaffold.webp" },
 ];
@@ -57,7 +59,9 @@ export function menuCounts(me: Me): Record<TileId, number> {
     const have = made || me.seen.includes(r.slug) || me.recipes.includes(r.slug) || (me.bag[dishKey(r.slug)] ?? 0) > 0;
     book += (have ? 1 : 0) + (made ? 1 : 0);
   }
-  return { bag, book, island: 0 };
+  /* 畑は、収穫できる区画の数（実ったら点） */
+  const farm = Object.values(me.farm ?? {}).filter((j) => j && j.endsAt <= me.now).length;
+  return { bag, book, farm, island: 0 };
 }
 
 function readMenuSeen(): MenuSeen {
@@ -104,7 +108,7 @@ export function useMenuFresh(me: Me | null) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 数が変わったときだけ見直す
   }, [now]);
   const fresh = useMemo(() => {
-    const f: Record<TileId, boolean> = { bag: false, book: false, island: false };
+    const f: Record<TileId, boolean> = { bag: false, book: false, farm: false, island: false };
     if (!now) return f;
     for (const id of Object.keys(f) as TileId[]) f[id] = seen[id] !== undefined && now[id] > (seen[id] ?? 0);
     return f;

@@ -272,6 +272,13 @@ export const plotBeforeSrc = (id: string): string =>
 export const dishArt = (slug: string) => dishSrc(slug) ?? "";
 /** 素材の絵 */
 export const materialArt = (id: MaterialId) => `/game/material/${id}.webp`;
+/**
+ * 畑の区画の絵（板の中。空き・芽・実り）。絵の鍵は `farm-plot-empty`・`farm-plot-sprout`・`farm-plot-ripe`（絵の作業が描く）。
+ * 届くまでは仮の絵（`/game/farm/plot-*.webp`）
+ */
+export const farmPlotArt = (state: "empty" | "sprout" | "ripe") => `/game/farm/plot-${state}.webp`;
+/** 作物の絵（絵の鍵 `crop-<art>`。届くまでは素材の絵と同じもの） */
+export const cropArt = (id: MaterialId) => materialArt(id);
 /** コイン・ジュエル・小鳥の絵（板の中） */
 export const UI_ART = {
   coin: "/game/ui/coin.webp",

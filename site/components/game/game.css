@@ -796,3 +796,9 @@
   /* +N は浮かない。出して、1.6 秒で消すだけ */
   .gm-toast-in { animation: none; }
 }
+
+/* 畑（`FarmSheet.tsx`）。肥料を使うかの印と、区画の絵に作物を重ねる */
+.gp-fert-use { display: flex; align-items: center; gap: 8px; margin: 4px 2px 10px; font-size: 14px; color: var(--ink-2); }
+.gp-fert-use input { width: 20px; height: 20px; accent-color: #6aa84f; }
+.gp-field-pic { position: relative; display: inline-flex; flex: none; }
+.gp-field-pic > img:last-child { position: absolute; right: -6px; bottom: -4px; }

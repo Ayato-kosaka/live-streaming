@@ -58,6 +58,7 @@ import Talk, { type TalkNow } from "./Talk";
 import { allSayings, sayable, talkLines } from "./talk";
 import { gameIslandOf } from "./islands";
 import KitchenSheet from "./KitchenSheet";
+import FarmSheet from "./FarmSheet";
 import ErrandSheet from "./ErrandSheet";
 import ShopSheet from "./ShopSheet";
 import MarketSheet from "./MarketSheet";
@@ -875,7 +876,7 @@ export default function PlayLayer(props: PlayProps) {
     (id: TileId) => {
       up.current.setMenuOpen(false);
       /* 持ち物はログインが要る。料理図鑑と建設クエストは、ログインしていなくても見られる */
-      if (id === "bag") needMe("bag");
+      if (id === "bag" || id === "farm") needMe(id);
       else openSheet(id);
     },
     [needMe, openSheet],
@@ -1000,6 +1001,7 @@ export default function PlayLayer(props: PlayProps) {
       {sheet.id === "landmark" && sheet.arg && <LandmarkSheet id={sheet.arg} close={closeSheet} leave={leave} />}
       {sheet.id === "book" && <BookSheet p={{ me, close: closeSheet, leave, seen: me ? seen : undefined }} />}
       {play && sheet.id === "kitchen" && <KitchenSheet p={play} />}
+      {play && sheet.id === "farm" && <FarmSheet p={play} />}
       {play && sheet.id === "errand" && <ErrandSheet p={play} />}
       {play && sheet.id === "recipe" && <ShopSheet p={play} />}
       {play && sheet.id === "market" && <MarketSheet p={play} />}
