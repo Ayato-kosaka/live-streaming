@@ -293,7 +293,9 @@ export function townArt(h: HouseDef): Art {
   /* 絵の背（足元まで）を、定義の背 `h` に合わせる（G-130。建物は2倍で、背は定義が持つ） */
   if (hasGameArt(h.art)) {
     const e = GAME[h.art];
-    return game(h.art, h.h / (e.h * e.anchor[1]));
+    /* 縮尺は背から決まる（目録の `k` より先。絵を描き直して画素が変わっても、映る背は定義の `h` のまま） */
+    const k = h.h / (e.h * e.anchor[1]);
+    return { ...game(h.art, k), k };
   }
   const b = WINTER.find((r) => r[0] === h.art)?.[4];
   if (b) return borrow(b, h.h, h.footprint.w);
@@ -342,8 +344,10 @@ export const stoveArt = (id: string, open: boolean): Art => game(`${id}:${open ?
 export function plotArt(id: string, built: boolean, h?: number): Art {
   const b = GAME[`${id}:built`];
   if (h && b) {
+    /* 背を渡されたら、縮尺は背から決まる（目録の `k` より先）。目録の `k` は背を持たずに呼ばれたとき（前の島の縮尺）の
+       ためのもので、ここで目録の `k` を使うと、銅像の橋・川の帆船・2つのクリスマスマーケットが定義の背の 3〜6 割で描かれ、足元の箱（絵の幅の約 9 割）と食い違う */
     const k = h / (b.h * b.anchor[1]);
-    if (built) return game(`${id}:built`, k);
+    if (built) return { ...game(`${id}:built`, k), k };
     const p = GAME[`${id}:plan`];
     if (!p?.src) return game(`${id}:plan`, K_SCAFFOLD);
     return { src: p.src, foot: p.anchor, k: p.w === b.w ? k : (b.w * k) / p.w };
