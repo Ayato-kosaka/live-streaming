@@ -81,7 +81,7 @@ export function GET() {
     "",
     line("クッキング・スタンプ帳", "/kitchen", "旅先の借りたキッチンで、企画会議→買い出し→調理の3日がかりで作ってきた料理"),
     ...RECIPES.map((r) => line(r.name, `/kitchen/${r.slug}`, r.note)),
-    /* 配信の料理を島で作る遊び（ADR 0047）。**出す日（`GAME_PUBLIC`）までは載せない**——sitemap・`/all` と同じスイッチ */
+    /* 配信の料理を島で作る遊び（ADR 0055）。**出す日（`GAME_PUBLIC`）までは載せない**——sitemap・`/all` と同じスイッチ */
     ...(GAME_PUBLIC ? [line(PLAY_NAME, "/play", PLAY_DESCRIPTION)] : []),
     "",
     "## 伝説の企画",

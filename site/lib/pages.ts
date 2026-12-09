@@ -164,7 +164,7 @@ const MEMBERS: Record<Route, Member> = {
   "/board": { listed: true, pages: () => one("/board", "やってほしいこと") },
   /* 島をなおしたところ（#851）。表紙に帯を立てないことと、検索から探せないことは別 */
   "/updates": { listed: true, pages: () => one("/updates", "島をなおしたところ", { lastmod: LASTMOD.updates() }) },
-  /* 遊び方の面（ADR 0047 決定4）。道具ではないので索引に出す（2026-12-09 に出した。0051 決定7）。
+  /* 遊び方の面（ADR 0055 決定4）。道具ではないので索引に出す（2026-12-09 に出した。0051 決定7）。
      `listed` を字で書くのは、索引の見張り（`selftest/sitemapgap_selftest.mjs`）が面の答えを字で読むから。
      表紙を前の島に戻す（`GAME_PUBLIC` を false にする）ときは、ここと面の `robots` も一緒に戻す */
   "/play": { listed: true, pages: () => one("/play", PLAY_NAME) },

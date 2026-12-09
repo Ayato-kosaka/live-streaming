@@ -1,5 +1,5 @@
 /**
- * `site/lib/held.ts`（持たせた料理を絵に重ねる決まり。決定の記録 0049）の確かめ。
+ * `site/lib/held.ts`（持たせた料理を絵に重ねる決まり。決定の記録 0057）の確かめ。
  *
  *     node site/selftest/held_selftest.mjs
  *

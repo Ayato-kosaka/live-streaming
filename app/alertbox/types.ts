@@ -44,7 +44,7 @@ export interface AlertboxCharacter {
   /** 投げ銭のときに流す動画。無ければ絵を出す */
   videoUrl?: string | null;
   /**
-   * 持たせている料理と位置（決定の記録 0049）。持っていなければ null。前の口は欄ごと返さない。
+   * 持たせている料理と位置（決定の記録 0057）。持っていなければ null。前の口は欄ごと返さない。
    * **絵には焼いていない。** `site/lib/held.ts` の `heldOf` を通して、絵の上に重ねる（`CharFit`）。
    */
   held?: unknown;

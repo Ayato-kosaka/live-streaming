@@ -157,7 +157,7 @@ export type SceneEvents = {
   onMove: (x: number, y: number) => void;
 };
 
-/** 島を歩く住人1人。`held` は持たせている料理（決定の記録 0049） */
+/** 島を歩く住人1人。`held` は持たせている料理（決定の記録 0057） */
 export type FolkIn = { icon: string; held: Held | null };
 
 export type SceneOpts = {

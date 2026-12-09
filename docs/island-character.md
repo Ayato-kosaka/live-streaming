@@ -461,7 +461,7 @@ webp 355枚 / **2回目の apply で1件も増えないこと。**
 
 **キャラクターは絵を何枚も持てる。本人は、その中から「いま着る絵」を選ぶ。**
 決めた理由は [`adr/0040-character-wardrobe.md`](./adr/0040-character-wardrobe.md) と
-[`adr/0043-wardrobe-slots.md`](./adr/0043-wardrobe-slots.md)（小物を足せる形）、[`adr/0044-wardrobe-past-cards.md`](./adr/0044-wardrobe-past-cards.md)（前に作ったカード）、[`adr/0049-wardrobe-held-dish.md`](./adr/0049-wardrobe-held-dish.md)（持つ料理）。
+[`adr/0043-wardrobe-slots.md`](./adr/0043-wardrobe-slots.md)（小物を足せる形）、[`adr/0044-wardrobe-past-cards.md`](./adr/0044-wardrobe-past-cards.md)（前に作ったカード）、[`adr/0057-wardrobe-held-dish.md`](./adr/0057-wardrobe-held-dish.md)（持つ料理）。
 
 | 条 | 決まり |
 | --- | --- |

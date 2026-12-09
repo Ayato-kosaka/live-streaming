@@ -1,5 +1,5 @@
 /**
- * **遊び方の面（`/play`）の名前と、面の外へ持ち出す字。**（G-87・ADR 0047 決定4）
+ * **遊び方の面（`/play`）の名前と、面の外へ持ち出す字。**（G-87・ADR 0055 決定4）
  *
  * 面の h1・面の一覧（`lib/pages.ts`）・島のなか ぜんぶ（`content/directory.ts`）・`llms.txt` が同じ字を読む。
  * 出すかどうかは `content/game.ts` の `GAME_PUBLIC`（ここは字だけを持つ）。

@@ -114,7 +114,7 @@ export type IslandState = {
    */
   limits?: Partial<IslandLimits>;
   /**
-   * 持たせている料理（決定の記録 0049）。**キャラクターの書類ID -> 料理と位置。**
+   * 持たせている料理（決定の記録 0057）。**キャラクターの書類ID -> 料理と位置。**
    * 絵には焼いていないので、島・図鑑・`/me`・カードはこれを見て絵の上に重ねる。
    * 読むのは `lib/liveStats.tsx` の `useHeld` だけ（`lib/held.ts` の `heldOf` を通す）。
    * 読めなかったときは `null`、持っている人が居なければ `{}`。
@@ -1521,7 +1521,7 @@ export type Wardrobe = {
   wearing: {
     outfit: string | null;
     /**
-     * 持たせている料理（着せ替えの枠 `dish`。決定の記録 0049）。持っていなければ null。
+     * 持たせている料理（着せ替えの枠 `dish`。決定の記録 0057）。持っていなければ null。
      * **絵には焼いていない。** 出すときは `lib/held.ts` の `heldOf` を通して、絵の上に重ねる。
      * 前の口は欄ごと返さないので、無いこともある。
      */
@@ -1549,7 +1549,7 @@ export const wearMyOutfit = (outfit: string, token: string) =>
   });
 
 /**
- * 持たせる料理を、島のくらしから写し直す（決定の記録 0049・`docs/island-character.md` C-12）。
+ * 持たせる料理を、島のくらしから写し直す（決定の記録 0057・`docs/island-character.md` C-12）。
  *
  * **料理も位置も送らない。** サーバーが本人のくらしの書類を読んで、自分で作った料理・
  * 幅の中のときだけ写す。くらしの画面で持たせ直したあと、本人の画面をすぐ合わせたいときに呼ぶ。

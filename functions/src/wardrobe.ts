@@ -21,7 +21,7 @@
  * 帽子やペットを足す日は、ここの「写す」が「棚の絵に小物を重ねて焼く」に
  * 変わるだけで、読む側はそのまま（0043）。
  *
- * ## 持つ料理（`wearing.dish`）は焼かない（0049）
+ * ## 持つ料理（`wearing.dish`）は焼かない（0057）
  *
  * 島のくらしで作った料理を1皿持たせる枠。**正はくらしの `wear`**
  * （`gamePlayers/{遊ぶ島}_{uid}`。くらしの口が書く）で、ここはそれを位置ごと
@@ -244,7 +244,7 @@ async function readShelf(id: string, had: Json): Promise<Json> {
        画面は知らない鍵を無視する */
     wearing: {
       outfit: typeof w.outfit === "string" ? w.outfit : null,
-      /* 持つ料理（0049）。絵には焼いていないので、画面は上に重ねて出す */
+      /* 持つ料理（0057）。絵には焼いていないので、画面は上に重ねて出す */
       dish: heldOf(w.dish),
     },
     outfits,
@@ -347,7 +347,7 @@ async function wear(id: string, oid: string, by: string): Promise<Json | null> {
   const patch: Json = {
     images,
     /* **入れ物の中は、全身の絵の鍵だけ書く。** `wearing` ごと書くと、
-       持たせている料理（`wearing.dish`。0049）が着替えるたびに消える */
+       持たせている料理（`wearing.dish`。0057）が着替えるたびに消える */
     "wearing.outfit": oid,
     "wearing.at": now,
     "wearing.by": by,
@@ -502,7 +502,7 @@ export async function hasCharacter(
 }
 
 /**
- * **くらしの `wear` を、本人のキャラクターの `wearing.dish` へ写す**（0049・C-12）。
+ * **くらしの `wear` を、本人のキャラクターの `wearing.dish` へ写す**（0057・C-12）。
  *
  * くらしの口（#1633）が `wear` を書いたあと、同じ回に呼ぶ。1日の枠は数えない
  * （くらしの口が自分の枠を持つ）。同じものなら書かない。
@@ -611,7 +611,7 @@ export async function handleWardrobe(
       let had = doc.data() ?? {};
 
       if (q.method === "POST") {
-        /* 持つ料理を、くらしから写す（0049）。**送られた料理と位置は使わない。**
+        /* 持つ料理を、くらしから写す（0057）。**送られた料理と位置は使わない。**
            写す中身はくらしの書類が決める（`planHeld`）。口は同じ1本
            （本文の `dish` で分ける） */
         if (q.body.dish !== undefined) {

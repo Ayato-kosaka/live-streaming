@@ -62,7 +62,7 @@ import * as admin from "firebase-admin";
 import Stripe from "stripe";
 import {GuideSaid, liveChatId, sayOnLiveAsGuide} from "./liveChat";
 import {verifiedClaims} from "./idToken";
-/* 島のくらしのジュエル（決定の記録 0048）。**決まりの写しと台帳だけ**を読む
+/* 島のくらしのジュエル（決定の記録 0056）。**決まりの写しと台帳だけ**を読む
    （どちらも実行時に何も読み込まない1枚。遊びの中身はお金の道に引き込まない）。 */
 import {GAME_ISLAND, SKIP, jewelsForTip} from "./game/rules.gen";
 import {

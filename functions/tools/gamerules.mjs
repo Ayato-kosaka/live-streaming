@@ -10,7 +10,7 @@
  * ## なぜ写すのか（`functions` から島の表をそのまま読めない）
  *
  * 数と計算の正本は `site/content/game.ts` の1つ（`docs/island-game.md` M-20・
- * 決定の記録 0047 決定7）。Functions は**配るときに `functions/` しか上がらない**ので、
+ * 決定の記録 0055 決定7）。Functions は**配るときに `functions/` しか上がらない**ので、
  * `site/` を `import` できない。かといって口に数を書き写すと、
  * 1つ直して2つ忘れる（画面・口・試算の3か所）。
  *

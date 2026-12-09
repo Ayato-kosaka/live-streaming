@@ -255,7 +255,7 @@ export function useResidentShow(): Map<string, ResidentShow> {
 }
 
 /**
- * 持たせている料理（決定の記録 0049）。**キャラクターの書類ID → 料理と位置。**
+ * 持たせている料理（決定の記録 0057）。**キャラクターの書類ID → 料理と位置。**
  *
  * 島・図鑑・カードは、これを見て絵の上に料理を重ねる（`components/ui/HeldDish.tsx`）。
  * `useResidentShow` と同じ `load()` を使うので、**往復は増えない。**
