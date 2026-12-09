@@ -337,6 +337,8 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
      街の面はもう公開なので、公開前の印は付けない */
   { country: "romania", city: "bucharest", slug: "couscous", crumb: "クスクス" },
   { country: "romania", city: "bucharest", slug: "nightlife", crumb: "ナイトライフ" },
+  /* ブカレストの軍事博物館に建国記念日に行ってきた【2026年12月】（F-097。軍事博物館のショートの行き先。#1663）。街の面はもう公開 */
+  { country: "romania", city: "bucharest", slug: "military-museum", crumb: "軍事博物館" },
   /* スコピエで野良猫に餌付けしてきた【2026年11月】（F-097。野良猫のショートの行き先。マトカ渓谷と同じ型）。街の面はもう公開 */
   { country: "north-macedonia", city: "skopje", slug: "stray-cats", crumb: "野良猫" },
   /* 北マケドニアのクッキーにハマった【2026年10月】（F-097。クッキーのショートの行き先。マトカ渓谷と同じ型）。街の面はもう公開 */
