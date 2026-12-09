@@ -42,13 +42,14 @@ import { PLACES } from "@/components/island/layout";
 import { rosterOf } from "@/components/island/roster";
 import { RESIDENTS } from "@/content/residents";
 import { greetOf, linesOf } from "@/content/chatter";
-import { PLOTS, SKIP, STOVES, WEAR_DEFAULT, type ActResult, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
+import { GAME_ISLAND, PLOTS, SKIP, STOVES, WEAR_DEFAULT, type ActResult, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
 import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";
 import { mockFlagOf } from "./local";
 import { UI_ART } from "./art";
 import { figureOf, lookKey, type Look } from "./look";
 import { makeGeo } from "./layout";
 import { FOLK_MAX, createScene, type Mode, type Scene, type SceneView } from "./scene";
+import { mockWalk, restWalk, startWalk, type WalkLink } from "./walkers";
 import type { FarOut } from "./farLayout";
 import { WARDROBE_AT, markSeen, readSeen, stepOf } from "./tutorial";
 import { WHY, listingWord } from "./words";
@@ -634,6 +635,31 @@ export default function PlayLayer(props: PlayProps) {
     if (look) scene.current?.setLook(figureOf(look));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 姿が替わったときだけ置き直す
   }, [lookId, tick]);
+
+  /*
+   * いまログインしているほかの人（近景だけ。`walkers.ts`・G-97〜G-99）。読むのはログインした人、
+   * 書くのは描いたキャラクターを持つ人だけ。見本の口では、同じ箱の別のタブどうしで行き来する（`?walkas=`）
+   */
+  const uid = auth.user?.uid ?? null;
+  const walkLink = useMemo<WalkLink | null>(() => {
+    if (poster || !me) return null;
+    if (mockFlag !== null) return mockWalk(`mock:${charId ?? "ayato"}`);
+    return uid ? restWalk(GAME_ISLAND, uid, auth.token) : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 鍵は人が替わったときだけ作り直す
+  }, [poster, !!me, mockFlag, uid, charId]);
+  const markRef = useRef<{ icon: string; wear: SceneView["wear"] } | null>(null);
+  markRef.current = canWear && look?.kind === "char" ? { icon: look.id, wear: view.wear } : null;
+  useEffect(() => {
+    if (!walkLink || !ready) return;
+    return startWalk({
+      link: walkLink,
+      pose: () => scene.current?.pose() ?? null,
+      mark: () => markRef.current,
+      show: (list) => scene.current?.setWalkers(list),
+      now: mockFlag !== null ? () => Date.now() : now,
+      host: els.host,
+    });
+  }, [walkLink, ready, mockFlag, now, els.host]);
 
   /* ------------------------------------------------------------ 板と決めるボタン */
 
