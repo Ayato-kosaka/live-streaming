@@ -492,13 +492,16 @@ export function rareFor(pick: number, owned: Readonly<Record<string, number>>): 
  *
  * 値段は試算（`tools/game/econ_sim.mjs`）で決める。こまめに遊ぶ人（1日5回）は、はじめの5週ほどはコインをレシピに使い、
  * 料理が毎週足される島（いまの島の365日・常連の島）では、レシピを買い終えてから手元が週に約2,000ずつ増える。
- * いちばん安い1匹を 2,500 にすると、こまめの人が始めてから約6週（中央値 5.9週）で迎えられる（帯 4〜6週）。
- * あとの3匹は 1万・2.5万・5万（2匹目はいちばん早い人でも約9週。全部そろえるのは半年がかり。
+ * 値段はオーナーの言葉（12/09「結構高めに値段つけちゃって良い。数万円とか」）どおり 2,500・1万・2.5万・5万で、**試算に合わせて
+ * 下げない**（運営の決定 6-14・6-18）。料理ごとの持てる数の上限（6-1）が入ったあとの試算では、こまめの人の最初の1匹は中央値 10.1週
+ * （帯 4〜8週の外。観測。#1655）。こまめの人は、並んだレシピを買い終えて棚が空いたときにだけペットを買うので、最初の1匹の週は
+ * レシピの追いつき（約52日目）と毎週足されるレシピで決まり、注文のお礼を増やしても早まらない（1日2枚で 11.4週）。
+ * あとの3匹（2匹目はいちばん早い人でも10週より後。全部そろえるのは半年がかり。
  * 島に入るコインの、いちばん大きい使い道）。**安く・早く買えすぎたら、コインが余っているしるし**（帯で見張る）
  */
 export type Pet = { id: string; name: string; price: number; art: string; from: string; walk: readonly string[] };
 export const PETS: readonly Pet[] = [
-  { id: "pipo-castle", name: "城主のピポ", price: 650, art: "pet-pipo-castle", from: "11月のブラン城", walk: ["pet-pipo-castle", "pet-pipo-castle-1"] },
+  { id: "pipo-castle", name: "城主のピポ", price: 2500, art: "pet-pipo-castle", from: "11月のブラン城", walk: ["pet-pipo-castle", "pet-pipo-castle-1"] },
   { id: "kuro", name: "まじょのクロ", price: 10000, art: "pet-kuro", from: "10月のハロウィン", walk: ["pet-kuro"] },
   { id: "kuro-bell", name: "すずのクロ", price: 25000, art: "pet-kuro-bell", from: "10月のおかしバケツ", walk: ["pet-kuro-bell"] },
   { id: "pipo-xmas", name: "サンタのピポ", price: 50000, art: "pet-pipo-xmas", from: "12月のクリスマス", walk: ["pet-pipo-xmas", "pet-pipo-xmas-1"] },

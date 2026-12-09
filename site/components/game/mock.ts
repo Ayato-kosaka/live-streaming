@@ -119,7 +119,7 @@ const wait = () => new Promise((ok) => setTimeout(ok, 140));
 function world(): World {
   if (W) return W;
   const t = Date.now();
-  /* 島には自分のほかにも遊んでいる人がいる、という見本。白い大階段は料理が届け終わって建ち、
+  /* 島には自分のほかにも遊んでいる人がいる、という見本。白い大階段・銅像の橋・大きなクリスマスマーケットは料理が届け終わって建ち、
      かまどが3口開いている。ほかの予定地は足場のまま（いくつかは少し届いている） */
   const cooks: Record<string, number> = {
     "hottarakashi-bread": 3,
@@ -127,12 +127,15 @@ function world(): World {
     "choco-cheesecake": 16,
     "tavce-gravce": 4,
   };
-  const islandErrands: Record<string, number> = { s: 8, m: 5, l: 1 };
-  /* 見本は置かれた時と人数を持たない（係数は下の端）。白い大階段だけ、条件の料理を届け終わっている */
+  /* おつかいは、見本の係数（下の端）でどの予定地の条件も満たす数。建つかどうかは料理の届け具合で分ける */
+  const islandErrands: Record<string, number> = { s: 8, m: 5, l: 3 };
+  /* 見本は置かれた時と人数を持たない（係数は下の端）。オーナーが名指しした白い大階段・銅像の橋・大きなクリスマスマーケットは、
+     条件の料理を届け終わって建っている（見本の中で、建った姿と思い出の札を確かめられるように）。ほかは半分まで届いた工事中 */
+  const builtInMock = ["white-stairs", "statue-bridge", "xmas-market-big"];
   const delivered: Record<string, Record<string, number>> = {};
   for (const p of PLOTS) {
     delivered[p.id] = {};
-    for (const n of p.needs) if (n.kind === "dish") delivered[p.id][n.slug] = p.id === "white-stairs" ? n.count : Math.floor(n.count / 2);
+    for (const n of p.needs) if (n.kind === "dish") delivered[p.id][n.slug] = builtInMock.includes(p.id) ? n.count : Math.floor(n.count / 2);
   }
   const others: Other[] = [];
   let n = 1;
