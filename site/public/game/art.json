@@ -253,11 +253,11 @@
  },
  "column-theatre:before": {
   "src": "/game/plot/column-theatre-before.webp",
-  "w": 993,
-  "h": 1024,
+  "w": 1318,
+  "h": 992,
   "anchor": [
-   0.464,
-   0.96
+   0.494,
+   0.974
   ],
   "state": "before"
  },
@@ -273,11 +273,11 @@
  },
  "column-theatre:plan": {
   "src": "/game/plot/column-theatre-before.webp",
-  "w": 993,
-  "h": 1024,
+  "w": 1318,
+  "h": 992,
   "anchor": [
-   0.464,
-   0.96
+   0.494,
+   0.974
   ],
   "k": 0.17,
   "state": "plan"
@@ -833,11 +833,11 @@
  },
  "mineral-baths:before": {
   "src": "/game/plot/mineral-baths-before.webp",
-  "w": 999,
-  "h": 1024,
+  "w": 1561,
+  "h": 800,
   "anchor": [
-   0.461,
-   0.969
+   0.486,
+   0.966
   ],
   "state": "before"
  },
@@ -853,11 +853,11 @@
  },
  "mineral-baths:plan": {
   "src": "/game/plot/mineral-baths-before.webp",
-  "w": 999,
-  "h": 1024,
+  "w": 1561,
+  "h": 800,
   "anchor": [
-   0.461,
-   0.969
+   0.486,
+   0.966
   ],
   "k": 0.17,
   "state": "plan"
