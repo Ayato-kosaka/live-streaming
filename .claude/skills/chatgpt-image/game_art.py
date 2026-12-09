@@ -262,7 +262,7 @@ def ref_file(spec: dict, cat: dict, root: Path, work: Path | None, r: dict, it: 
         return str(out), f"{D}/in/{name}.png", None
     if "file" in r:
         # 配信の写真（オーナーが撮ったカードの写真・配信の静止画）。道は `--refs`（頼み書きの `refs_dir`）からの相対で書く。
-        # 作業箱の絶対パスを頼み書きに書くと、ほかの作業箱から回せない。長い辺 1024 に縮め、撮影情報を落として webp で送る
+        # 作業箱の絶対パスを頼み書きに書くと、ほかの作業箱から回せない。長い辺 768 に縮め、撮影情報を落として webp で送る
         base = Path(spec.get("_refs_dir") or spec.get("refs_dir") or "")
         src = Path(r["file"])
         src = src if src.is_absolute() else base / src
@@ -274,8 +274,8 @@ def ref_file(spec: dict, cat: dict, root: Path, work: Path | None, r: dict, it: 
             from PIL import Image
             out.parent.mkdir(parents=True, exist_ok=True)
             im = Image.open(src).convert("RGB")
-            im.thumbnail((1024, 1024), Image.LANCZOS)
-            im.save(out, "WEBP", quality=90, method=4)
+            im.thumbnail((768, 768), Image.LANCZOS)        # SSM の片で送るので小さく（1024・q90 で1枚30秒かかった）
+            im.save(out, "WEBP", quality=82, method=4)
         return str(out), f"{D}/in/{name}.png", None
     return None, None, f"知らない参照の形: {r}"
 
@@ -373,13 +373,20 @@ def kick(spec, cat, root, work, only=None, steps=None, all_=False, tries=3, trus
               HERE / "guide_art.py", HERE / "legend_art.py", HERE / "game_art.py"):
         e.put(str(f), f"{ga.EC2_TOOLS}/{f.name}")
     conv, sent = [], set()
+    # EC2 に在る参照は送り直さない。名前に中身の印（焼いた絵の sha・写真の sha）が入っているので、同じ名前は同じ中身。
+    # 写真を20枚送るのに SSM の片で13分かかった（2026-12-09）
+    st, listing = e.run(f"ls {D}/in 2>/dev/null", 60, quiet=True)
+    have = set(listing.split())
     for s in picked:
         for local, remote in ([] if s.get("later") else s["files"]):
             if remote in sent:
                 continue
             sent.add(remote)
+            if os.path.basename(remote) in have:
+                continue
             if remote.endswith(".png") and local.endswith(".webp"):
-                e.put(local, remote[:-4] + ".webp")       # png で送ると SSM の片が10倍になる
+                if os.path.basename(remote[:-4] + ".webp") not in have:
+                    e.put(local, remote[:-4] + ".webp")       # png で送ると SSM の片が10倍になる
                 conv.append((remote[:-4] + ".webp", remote))
             else:
                 e.put(local, remote)
