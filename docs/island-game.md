@@ -265,7 +265,7 @@
 
 ## 10. 口（サーバー）の決まり
 
-**G-97** 畑の口（`farm.plant`・`farm.harvest`・`fert.buy`）: 開いていない区画は `field-closed`、ふさがっている区画は `busy`、
+**G-98** 畑の口（`farm.plant`・`farm.harvest`・`fert.buy`）: 開いていない区画は `field-closed`、ふさがっている区画は `busy`、
 作物・肥料が無ければ `no-material`、待ち時間の前の収穫は `not-done`、肥料のコインが足りなければ `coins`、持てる数を超えれば `limit`。
 収穫は島で1回だけ数える（0060）。
 
