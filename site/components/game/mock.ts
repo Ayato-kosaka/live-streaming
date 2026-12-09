@@ -468,12 +468,12 @@ export function mockApi(flag: string): MockApi {
         const me = world().me;
         if (me) me.jewels.n = Math.max(0, me.jewels.n + n);
       },
-      /*
-       * 会話の札に出してよい名前の見本（icon → 名前）。本物は `useResidentShow`（本人が決めた人だけ）。
-       * 見本の口のときだけ遊ぶ層が読む（`PlayLayer.tsx` の nameOf）
-       */
       /** 口へ1つ送る（案内の一周を、板を押さずに進めるため）。送ったあとは `__gameScene.reload()` で読み直す */
       act: (body: ActBody) => receive(opOf(), (w, me) => doAct(w, me, body)),
+      /*
+       * 会話の札に出してよい名前の見本（icon → 名前）。本物は `useResidentShow`（本人が決めた人だけ）。
+       * モックサーバーのときだけ遊ぶ層が読む（`PlayLayer.tsx` の nameOf）
+       */
       names(map: Record<string, string>) {
         (window as unknown as { __gameNames?: Record<string, string> }).__gameNames = { ...map };
       },

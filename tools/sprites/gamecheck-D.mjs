@@ -587,6 +587,22 @@ async function checkTutorial(browser) {
     const { ctx, page, errs } = await boot(browser, f);
     await wakeByWatch(page);
     await page.keyboard.press("Escape");
+    if (sc.tier === "s") {
+      /* 案内の字は近景の帯にだけ出す（interaction.md 3.8）。全景で帯が無く、近景へ降りると出る */
+      await sleep(800);
+      const farBand = await band(page);
+      await page.evaluate(() => window.__gameScene.mode("near"));
+      await page.waitForFunction(() => !!document.querySelector(".play-band p"), null, { timeout: 15000 }).catch(() => {});
+      const nearBand = await band(page);
+      row(
+        "最初の案内「かまどの広場で…焼いてみよう」は近景の帯に出し、全景の帯には出さない",
+        f.name,
+        !farBand && /かまどの広場で/.test(nearBand) ? "pass" : "fail",
+        `全景の帯「${farBand || "なし"}」・近景の帯「${nearBand || "なし"}」`,
+      );
+    } else {
+      await page.evaluate(() => window.__gameScene.mode("near"));
+    }
     await page.waitForFunction(() => !!document.querySelector(".play-band p"), null, { timeout: 15000 }).catch(() => {});
     const start = await jewels(page);
     const log = [];
@@ -621,6 +637,15 @@ async function checkTutorial(browser) {
     row(`ページの例外 0（案内: ${sc.label}）`, f.name, errs.length ? "fail" : "pass", `例外 ${errs.length} 件 ${errs[0] ?? ""}`);
     await ctx.close();
   }
+  /* 全景の札（包み C）と、札から近景の行き先へ降りる動き（包み B）が入ってから測る。遊ぶ層は案内の行き先を
+     島の枠へ渡す（onGuide）ところまで。4つの包みがそろった統合の版で、この行を測る行に替える */
+  const far = FRAMES[0];
+  row(
+    "案内がかまどのとき、スマホの全景で左のふちの札が出て、押すとかまどの前に降りる",
+    far.name,
+    "not_run",
+    "全景の札（包み C）と札から降りる動き（包み B）がこの枝に無い。遊ぶ層は案内の行き先を島の枠へ渡すところまで",
+  );
 }
 
 /* ------------------------------------------------------------ 回す */

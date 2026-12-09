@@ -964,7 +964,9 @@ export default function PlayLayer(props: PlayProps) {
 
   /* ------------------------------------------------------------ 画面 */
 
-  const line = toast ?? (down ? WHY[down] : (step?.say ?? null));
+  /* 案内の字は近景の帯にだけ出す（interaction.md 3.8）。全景では札の輪で指し、帯は島の一言の場所と
+     ぶつかるので出さない。お知らせ（toast）と、遊べない理由は全景でも出す（押した結果なので） */
+  const line = toast ?? (down ? WHY[down] : mode === "near" ? (step?.say ?? null) : null);
   const guideSpot = !toast && step && !step.at.startsWith("menu:") ? step.at : null;
   /* 案内がメニューのタイルを指しているとき、パネルが開いていればそのタイルに輪（閉じていれば時計に輪。島の枠） */
   const guideTile = step?.at.startsWith("menu:") ? step.at.slice(5) : null;
