@@ -13,7 +13,7 @@
  */
 
 import { useState } from "react";
-import { CROPS, FARM, FIELDS, cropMinutes, fertilizerPrice, materialKey, metricCount } from "@/content/game";
+import { CROPS, FARM, FIELDS, fertilizerPrice, growMinutes, hobbyLevel, materialKey, questTotal } from "@/content/game";
 import { cropArt, farmPlotArt } from "./art";
 import { Panel } from "./Help";
 import { Bar, Coin, Go, Pic, useClock, type Play } from "./ui";
@@ -67,7 +67,8 @@ export default function FarmSheet({ p, field: start }: { p: Play; field?: string
           </label>
         )}
         <ul className="g-list">
-          {CROPS.map((c) => {
+          {CROPS.filter((c) => me.seeds.includes(c.id)).map((c) => {
+            /* 植えられるのは種の袋を買った作物だけ（G-112）。育つ時間は園芸のレベルの時短つき（G-115） */
             const have = me.bag[materialKey(c.id)] ?? 0;
             return (
               <li key={c.id} className={have > 0 ? "g-row" : "g-row is-closed"}>
@@ -75,7 +76,7 @@ export default function FarmSheet({ p, field: start }: { p: Play; field?: string
                 <div className="g-row-main">
                   <b className="g-name">{materialName(c.id)}</b>
                   <span className="g-sub">
-                    {minutesWord(cropMinutes(c.id))}・{haveWord(have)}
+                    {minutesWord(growMinutes(c.id, hobbyLevel("farm", me.xp.farm ?? 0)))}・{haveWord(have)}
                   </span>
                 </div>
                 <Go
@@ -114,14 +115,14 @@ export default function FarmSheet({ p, field: start }: { p: Play; field?: string
           const job = farm[f.id] ?? null;
           if (!open && f.id !== closed[0]?.id) return null;
           if (!open) {
-            const have = f.goal ? metricCount(f.goal.metric, p.island?.harvests ?? {}) : 0;
-            const need = f.goal?.count ?? 0;
+            /* 島クエスト（G-117〜G-120）の進みを1本の帯に。中身の見せかたは画面の組み直しで決める */
+            const { have, need } = p.island ? questTotal(f, p.island) : { have: 0, need: 0 };
             return (
               <li key={f.id} className="g-row is-closed">
                 <Pic src={farmPlotArt("empty")} size={56} dim />
                 <div className="g-row-main">
                   <b className="g-name">{f.name}</b>
-                  <span className="g-sub">みんなで あと {Math.max(0, need - have).toLocaleString("ja-JP")}回 収穫すると使えます</span>
+                  <span className="g-sub">みんなで あと {Math.max(0, need - have).toLocaleString("ja-JP")} 集めると使えます</span>
                   <Bar have={have} need={need} />
                 </div>
               </li>

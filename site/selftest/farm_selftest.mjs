@@ -10,7 +10,8 @@
  *     実ったものが無く空いた区画があれば「植える」（押した区画が空いていればその区画、無ければ門にいちばん近い空いた区画）。
  *     どちらも無ければ「畑を見る」
  *  3. 区画の見せ方: 開いた区画の次の1つだけが「次」、残りは雪の畝
- *  4. 開いた区画: ログインしている人は自分のくらしの区画、していない人は島の収穫の回数から（`FIELDS` の条件）
+ *  4. 開いた区画: ログインしている人は自分のくらしの区画、していない人は島で開いた施設（島の `open`。G-121）から。
+ *     収穫の回数では開かない
  *  5. 決めるボタンの字が3つそろっている
  *
  * `farm.ts` と `content/game.ts`（import を持たない）を**その場で tsc に通して**動かす（`walkers_selftest.mjs` と同じ手）。
@@ -83,12 +84,13 @@ function check(m) {
   const looks = m.bedLooks(["field-1", "field-2"]);
   ok("見せ方", looks["field-1"] === "open" && looks["field-2"] === "open", "開いた区画は open");
   ok("見せ方", looks["field-3"] === "next", "開いた区画の次の1つだけが next");
-  ok("見せ方", ["field-4", "field-5", "field-6", "field-7"].every((id) => looks[id] === "ridge"), "残りは ridge");
-  const all = m.bedLooks(["field-1", "field-2", "field-3", "field-4", "field-5", "field-6", "field-7"]);
+  ok("見せ方", ["field-4", "field-5", "field-6"].every((id) => looks[id] === "ridge"), "残りは ridge");
+  const all = m.bedLooks(["field-1", "field-2", "field-3", "field-4", "field-5", "field-6"]);
   ok("見せ方", Object.values(all).every((v) => v === "open"), "全部開けば next は無い");
 
   /* 4. 開いた区画 */
-  ok("開く", eq(m.openFields(null, {flour: 30, tomato: 11}), ["field-1", "field-2", "field-3"]), "ログインしていない人は島の収穫の回数から（41 回で3つ）");
+  ok("開く", eq(m.openFields(null, {"field-2": 1, "field-3": 2}), ["field-1", "field-2", "field-3"]), "ログインしていない人は島で開いた施設から（field-2・3 が開いて3つ）");
+  ok("開く", eq(m.openFields(null, {flour: 9999, tomato: 9999}), ["field-1"]), "収穫の回数では開かない（最初の1つだけ）");
   ok("開く", eq(m.openFields({"field-1": null, "field-2": grow}, {flour: 9999}), ["field-1", "field-2"]), "ログインしている人は自分のくらしの区画");
 
   /* 5. 字 */
@@ -117,6 +119,11 @@ const CONTROLS = [
     name: "閉じた区画を全部「次」にした",
     want: "見せ方",
     mutate: (s) => s.replace("else if (!next) {", "else if (true) {"),
+  },
+  {
+    name: "ログインしていない人の区画を全部開けた",
+    want: "開く",
+    mutate: (s) => s.replace("return FIELDS.filter((f) => isOpen(f, islandOpen)).map((f) => f.id);", "return FIELDS.map((f) => f.id);"),
   },
 ];
 

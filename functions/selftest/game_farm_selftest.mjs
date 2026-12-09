@@ -8,15 +8,19 @@
  *
  * 本物の `lib/game/http.js` → `store.js` → `reducer.js` を、偽の Firestore（`game_harness.mjs`）で叩く。
  *
- * 1. 手持ちの作物を1つ植えると袋から1つ減り、待ち時間（`cropMinutes`）のあと `FARM.yield` 個になって返る
+ * 1. 手持ちの作物を1つ植えると袋から1つ減り、待ち時間（`growMinutes`）のあと `FARM.yield` 個になって返る
  * 2. 待ち時間の前の収穫は `not-done`、何も書かない
  * 3. ふさがっている区画に植えると `busy`、何も書かない（二重に植えない）
- * 4. 作物が無い・肥料が無いのに植えると `no-material`、何も書かない
- * 5. 開いていない区画は `field-closed`。島じゅうの収穫の回数が条件に届いたら使える
+ * 4. 種の袋の無い作物は `no-seed`。作物が無い・肥料が無いのに植えると `no-material`、何も書かない（G-112）
+ * 5. 開いていない区画は `field-closed`。島クエスト（始まってからの収穫の個数）が届いたら次のまとめで開く（G-117〜G-120）
  * 6. 肥料はコインで買い、コインが足りなければ `coins`、持てる数を超えれば `limit`（何も書かない）
- * 7. 収穫は島で1回だけ数える（同じ操作の番号の2度目は何も足さない）
+ * 7. 収穫は島で1回だけ、個数で数える（同じ操作の番号の2度目は何も足さない。G-117）
  * 8. 野菜を分ける前の袋（`m:veg`）は、分けたあとの野菜に配り直して読む
  * 9. 肥料を使った区画は、種と何回目で豊作が決まり、豊作なら `FARM.bumper` 個
+ * 10. 種の袋は園芸のレベルが届いてから、コインで1度だけ買える（`locked`・`coins`・`owned`。G-112）
+ * 11. 売店は素材・作物・料理を `stallSellPrice` で買い取る。1人1日 `STALL.sellPerDay` 個まで（G-123）
+ * 11b. 買い取りで受け取るコインは、1人1日 `STALL.sellCoins` まで。超える1個は売れない（G-124）
+ * 12. 収穫で園芸の経験値。図鑑に初めて載った作物は +`DISCOVERY_XP`。レベルの時短は植えたときに決まる（G-110・G-115）
  *
  * ## 対照
  *
@@ -93,7 +97,7 @@ const checks = [
       if (!p.body.ok) return `植えられない ${why(p)}`;
       if (p.body.me.bag[`m:${WHEAT}`] !== had - 1) return `袋が減らない ${why(p)}`;
       const job = p.body.me.farm["field-1"];
-      if (!job || job.endsAt - job.startedAt !== R.cropMinutes(WHEAT) * MIN) return `待ち時間が違う ${why(p)}`;
+      if (!job || job.endsAt - job.startedAt !== R.growMinutes(WHEAT, 1) * MIN) return `待ち時間が違う ${why(p)}`;
       E.clock.t += R.cropMinutes(WHEAT) * MIN;
       const h = await E.act("Bearer a", {type: "farm.harvest", field: "field-1"});
       if (!h.body.ok) return `収穫できない ${why(h)}`;
@@ -125,10 +129,16 @@ const checks = [
     },
   },
   {
-    name: "4 作物が無い・肥料が無いのに植えると no-material、何も書かない",
+    name: "4 種の袋が無ければ no-seed。作物が無い・肥料が無いのに植えると no-material、何も書かない",
     run: async (E) => {
       await E.me("Bearer a");
       const w0 = E.mark();
+      const s = await E.act("Bearer a", {type: "farm.plant", field: "field-1", crop: "tomato", fert: false});
+      if (s.body.ok || s.body.why !== "no-seed") return `種 ${why(s)}`;
+      if (E.wrote(w0)) return `${E.wrote(w0)} 回書いた`;
+      E.poke(E.pid(UID.a), (v) => {
+        v.seeds = [...v.seeds, "tomato"];
+      });
       const a = await E.act("Bearer a", {type: "farm.plant", field: "field-1", crop: "tomato", fert: false});
       if (a.body.ok || a.body.why !== "no-material") return `作物 ${why(a)}`;
       const b = await E.act("Bearer a", {type: "farm.plant", field: "field-1", crop: WHEAT, fert: true});
@@ -137,17 +147,26 @@ const checks = [
     },
   },
   {
-    name: "5 開いていない区画は field-closed。島の収穫の回数が届いたら使える",
+    name: "5 開いていない区画は field-closed。島クエストが届いたら次のまとめで開く",
     run: async (E) => {
       await E.me("Bearer a");
       const w0 = E.mark();
       const r = await E.act("Bearer a", {type: "farm.plant", field: "field-2", crop: WHEAT, fert: false});
       if (r.body.ok || r.body.why !== "field-closed") return why(r);
       if (E.wrote(w0)) return `${E.wrote(w0)} 回書いた`;
-      const goal = R.FIELDS.find((f) => f.id === "field-2").goal.count;
+      /* まとめで島クエストが始まり、そのときの数を控える（始まる前の収穫は数えない） */
       E.poke(`gameIsland/${R.GAME_ISLAND}/shards/0`, (v) => {
-        v.harvests = {[WHEAT]: goal};
+        v.harvests = {[WHEAT]: 50};
       });
+      const start = await E.call("GET", "/game/island");
+      if (start.body.base?.["field-2"]?.[`c:${WHEAT}`] !== 50) return `始まりの数を控えない ${why(start)}`;
+      if (start.body.open["field-2"] !== undefined) return `始まる前の収穫で開いた ${why(start)}`;
+      const f2 = R.FIELDS.find((f) => f.id === "field-2");
+      const goal = R.questGoal(f2.needs[0], start.body.people["field-2"]);
+      E.poke(`gameIsland/${R.GAME_ISLAND}/shards/0`, (v) => {
+        v.harvests = {[WHEAT]: 50 + goal};
+      });
+      E.clock.t += 60_000;
       const isl = await E.call("GET", "/game/island");
       if (isl.body.open["field-2"] !== E.clock.t) return `開かない ${why(isl)}`;
       const ok = await E.act("Bearer a", {type: "farm.plant", field: "field-2", crop: WHEAT, fert: false});
@@ -225,7 +244,8 @@ const checks = [
       const h2 = await E.act("Bearer a", {type: "farm.harvest", field: "field-1"}, "op-harvest-1");
       if (!h2.body.ok) return `2度目が断られた ${why(h2)}`;
       if (E.doc(E.pid(UID.a)).bag[`m:${WHEAT}`] !== bag1) return "2度目で袋が増えた";
-      return E.harvests() === 1 || `島の数え ${E.harvests()}`;
+      /* 作物は個数で数える（G-117） */
+      return E.harvests() === h1.body.got.cards.length || `島の数え ${E.harvests()}`;
     },
   },
   {
@@ -265,6 +285,120 @@ const checks = [
       return bumpers > 0 && bumpers < 20 || `20回で豊作 ${bumpers} 回（くじが動いていない）`;
     },
   },
+  {
+    name: "10 種の袋は園芸のレベルが届いてから、コインで1度だけ（locked・coins・owned）",
+    run: async (E) => {
+      await E.me("Bearer a");
+      const crop = R.cropOrder().find((c) => R.cropLevel(c) > 1);
+      const price = R.seedPrice(crop);
+      E.poke(E.pid(UID.a), (v) => {
+        v.coins = price;
+      });
+      const w0 = E.mark();
+      const lock = await E.act("Bearer a", {type: "seed.buy", crop});
+      if (lock.body.ok || lock.body.why !== "locked") return `レベルの前に買えた ${why(lock)}`;
+      if (E.wrote(w0)) return "断ったのに書いた";
+      E.poke(E.pid(UID.a), (v) => {
+        v.xp = {...v.xp, farm: R.LEVEL_XP[R.cropLevel(crop) - 1]};
+        v.coins = price - 1;
+      });
+      const poor = await E.act("Bearer a", {type: "seed.buy", crop});
+      if (poor.body.ok || poor.body.why !== "coins") return `コインが足りないのに買えた ${why(poor)}`;
+      E.poke(E.pid(UID.a), (v) => {
+        v.coins = price * 2;
+      });
+      const ok = await E.act("Bearer a", {type: "seed.buy", crop});
+      if (!ok.body.ok || !ok.body.me.seeds.includes(crop) || ok.body.me.coins !== price) return `買えない ${why(ok)}`;
+      const again = await E.act("Bearer a", {type: "seed.buy", crop});
+      if (again.body.ok || again.body.why !== "owned" || again.body.me.coins !== price) return `2度買えた ${why(again)}`;
+      return true;
+    },
+  },
+  {
+    name: "11 売店は素材・作物・料理を買い取る。1人1日 STALL.sellPerDay 個まで",
+    run: async (E) => {
+      await E.me("Bearer a");
+      /* 数の上限だけを見る（いちばん安い料理を1皿と作物で、コインの上限 `STALL.sellCoins` には届かない数にする） */
+      const dish = `d:${[...R.GAME_RECIPES].sort((x, y) => R.stallSellPrice(`d:${x.slug}`) - R.stallSellPrice(`d:${y.slug}`))[0].slug}`;
+      const key = `m:${WHEAT}`;
+      const p = R.stallSellPrice(key);
+      if (p * (1 + R.STALL.sellPerDay) > R.STALL.sellCoins || p * (R.STALL.sellPerDay - 1) + R.stallSellPrice(dish) > R.STALL.sellCoins) {
+        return `前提が崩れた（作物 ${p}・料理 ${R.stallSellPrice(dish)} コインで、数より先にコインの上限 ${R.STALL.sellCoins} に当たる）`;
+      }
+      E.poke(E.pid(UID.a), (v) => {
+        v.coins = 0;
+        v.bag = {[key]: R.STALL.sellPerDay + 5, [dish]: 1};
+      });
+      const first = await E.act("Bearer a", {type: "stall.sell", key, n: 1});
+      if (!first.body.ok || first.body.me.coins !== p) return `作物を売れない ${why(first)}`;
+      const w0 = E.mark();
+      const over = await E.act("Bearer a", {type: "stall.sell", key, n: R.STALL.sellPerDay});
+      if (over.body.ok || over.body.why !== "limit") return `上限を超えて売れた ${why(over)}`;
+      if (E.wrote(w0)) return "断ったのに書いた";
+      const a = await E.act("Bearer a", {type: "stall.sell", key: dish, n: 1});
+      if (!a.body.ok || a.body.me.coins !== p + R.stallSellPrice(dish) || a.body.me.bag[dish] !== undefined) return `料理を売れない ${why(a)}`;
+      const w1 = E.mark();
+      const none = await E.act("Bearer a", {type: "stall.sell", key: dish, n: 1});
+      if (none.body.ok || none.body.why !== "no-material") return `無いものを売れた ${why(none)}`;
+      if (E.wrote(w1)) return "断ったのに書いた";
+      const b = await E.act("Bearer a", {type: "stall.sell", key, n: R.STALL.sellPerDay - 2});
+      if (!b.body.ok || b.body.me.stall.sellLeft !== 0) return `残りの数が違う ${why(b)}`;
+      return true;
+    },
+  },
+  {
+    name: "11b 買い取りで受け取るコインは、1人1日 STALL.sellCoins まで。超える1個は売れない",
+    run: async (E) => {
+      await E.me("Bearer a");
+      const top = [...R.GAME_RECIPES].sort((x, y) => R.stallSellPrice(`d:${y.slug}`) - R.stallSellPrice(`d:${x.slug}`))[0];
+      const dish = `d:${top.slug}`;
+      const each = R.stallSellPrice(dish);
+      const fit = Math.floor(R.STALL.sellCoins / each);
+      if (fit < 1 || fit + 1 > R.STALL.sellPerDay) return `前提が崩れた（1皿 ${each}・上限 ${R.STALL.sellCoins}）`;
+      E.poke(E.pid(UID.a), (v) => {
+        v.coins = 0;
+        v.bag = {[dish]: fit + 1};
+      });
+      const a = await E.act("Bearer a", {type: "stall.sell", key: dish, n: fit});
+      if (!a.body.ok || a.body.me.coins !== each * fit) return `上限までが売れない ${why(a)}`;
+      if (a.body.me.stall.sellCoinsLeft !== R.STALL.sellCoins - each * fit) return `残りのコインが違う ${why(a)}`;
+      const w0 = E.mark();
+      const over = await E.act("Bearer a", {type: "stall.sell", key: dish, n: 1});
+      if (over.body.ok || over.body.why !== "limit" || over.body.me.bag[dish] !== 1) return `上限を超えて売れた ${why(over)}`;
+      if (E.wrote(w0)) return "断ったのに書いた";
+      return true;
+    },
+  },
+  {
+    name: "12 収穫で園芸の経験値。初めての作物は図鑑に載って +DISCOVERY_XP。時短は植えたときのレベル",
+    run: async (E) => {
+      await E.me("Bearer a");
+      E.poke(E.pid(UID.a), (v) => {
+        v.bag = {...v.bag, [`m:${WHEAT}`]: 4};
+      });
+      const grow = async () => {
+        const p = await E.act("Bearer a", {type: "farm.plant", field: "field-1", crop: WHEAT, fert: false});
+        if (!p.body.ok) return [p, null];
+        const job = p.body.me.farm["field-1"];
+        E.clock.t = job.endsAt;
+        return [p, await E.act("Bearer a", {type: "farm.harvest", field: "field-1"})];
+      };
+      const [, h1] = await grow();
+      if (!h1?.body.ok) return `1回目 ${why(h1)}`;
+      if (h1.body.got.xp?.farm !== R.farmXp(WHEAT) + R.DISCOVERY_XP || !(h1.body.got.found ?? []).includes(`c:${WHEAT}`)) return `初めての経験値 ${why(h1)}`;
+      if (h1.body.me.dex[`c:${WHEAT}`] === undefined) return `図鑑に載らない ${why(h1)}`;
+      const [, h2] = await grow();
+      if (h2.body.got.xp?.farm !== R.farmXp(WHEAT) || h2.body.got.found) return `2回目の経験値 ${why(h2)}`;
+      const top = R.HOBBIES.find((h) => h.id === "farm").max;
+      E.poke(E.pid(UID.a), (v) => {
+        v.xp = {...v.xp, farm: R.LEVEL_XP[top - 1]};
+      });
+      const [p3] = await grow();
+      const job = p3.body.me.farm["field-1"];
+      if (job.endsAt - job.startedAt !== R.growMinutes(WHEAT, top) * MIN) return `時短が効かない ${why(p3)}`;
+      return R.growMinutes(WHEAT, top) < R.growMinutes(WHEAT, 1) || "表の時短が0";
+    },
+  },
 ];
 
 const C = (no) => {
@@ -293,6 +427,26 @@ const breaks = {
     why: "売店の1日の数（STALL.perDay）を見ない（6-2）",
     patches: {"game/reducer": [["if (used + act.n > rules_gen_1.STALL.perDay)", "if (false)"]]},
     red: [C("6b")],
+  },
+  seedLock: {
+    why: "種の袋を、園芸のレベルの前に売る",
+    patches: {"game/reducer": [["if (lv(\"farm\") < (0, rules_gen_1.cropLevel)(act.crop))", "if (false)"]]},
+    red: [C(10)],
+  },
+  noSeed: {
+    why: "種の袋が無い作物も植えられる",
+    patches: {"game/reducer": [["if (!next.seeds.includes(act.crop))\n                return no(\"no-seed\");", ""]]},
+    red: [C(4)],
+  },
+  sellDay: {
+    why: "買い取りの1日の数（STALL.sellPerDay）を見ない",
+    patches: {"game/reducer": [["if (sold + act.n > rules_gen_1.STALL.sellPerDay)", "if (false)"]]},
+    red: [C(11)],
+  },
+  sellCoins: {
+    why: "買い取りの1日のコイン（STALL.sellCoins）を見ない",
+    patches: {"game/reducer": [["if (paid + coins > rules_gen_1.STALL.sellCoins)", "if (false)"]]},
+    red: [C("11b")],
   },
   hold: {
     why: "肥料の持てる数を見ない",

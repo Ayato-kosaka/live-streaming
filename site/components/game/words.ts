@@ -12,7 +12,7 @@
  * メニューのタイル・案内のことばで同じ字にする。
  */
 
-import { ERRAND_TIERS, MARKET, MATERIALS, RECIPE_STARS_TO_UNLOCK, type ItemKey, type MaterialId, type Me, type Why } from "@/content/game";
+import { ERRAND_TIERS, MARKET, MATERIALS, type ItemKey, type MaterialId, type Me, type Why } from "@/content/game";
 import { recipeBySlug } from "@/content/recipes";
 import { dishArt, materialArt } from "./art";
 
@@ -82,16 +82,18 @@ export const WHY: Record<Why, string> = {
   "bad-request": "うまくいかなかったみたい。もう一度やってみてね",
   "no-recipe": "このレシピは、まだおぼえていないよ",
   "no-material": "材料が足りないよ。売店やおつかいで集めよう",
-  full: "もう持ちきれないよ。注文にとどけるか、市場で売ってね",
+  "no-seed": "この作物の種は、まだ持っていないよ。種屋で買おう",
+  full: "いまはおなかいっぱいみたい。歩いたあとにあげてね",
+  sick: "この子はいま病気だよ。動物病院で治してあげよう",
   busy: "いま使っているところだよ",
   "not-done": "まだできあがっていないよ",
   "stove-closed": "このかまどは、まだ使えないよ",
   "field-closed": "この畑は、まだ使えないよ",
   coins: "コインが足りないよ",
-  locked: `ひとつ前の料理を★${RECIPE_STARS_TO_UNLOCK}まで作ると、並ぶよ`,
+  locked: "レベルが上がると、えらべるようになるよ",
   jewels: "ジュエルが足りないよ",
   "no-character": "この姿では、料理を手に持てないよ",
-  owned: "その子は、もうおうちにいるよ",
+  owned: "それは、もう持っているよ",
   "ad-limit": "広告は、きょうはもう見おわったよ。また明日ね",
   "ad-off": "いまは広告を見られないよ",
   limit: "きょうはここまで。また明日あそびに来てね",

@@ -32,11 +32,12 @@ export type BedLook = "open" | "next" | "ridge";
 
 /**
  * 開いた区画の id（`FIELDS` の順 = 門の前に近い順）。ログインしている人は自分のくらし（口の `farm` は開いた区画だけを持つ）、
- * していない人は島の収穫の回数から（開いた数は本物。G-36）
+ * していない人は島で開いた施設（島の `open`。島クエストで開く。G-120・G-121。開いた数は本物。G-36）。
+ * 収穫の回数では開かない（第2版で、施設は島クエストを満たした時刻で開く）
  */
-export function openFields(farm: Readonly<Record<string, unknown>> | null | undefined, harvests: Readonly<Record<string, number>>): string[] {
+export function openFields(farm: Readonly<Record<string, unknown>> | null | undefined, islandOpen: Readonly<Record<string, number>>): string[] {
   if (farm) return FIELDS.filter((f) => f.id in farm).map((f) => f.id);
-  return FIELDS.filter((f) => isOpen(f, harvests)).map((f) => f.id);
+  return FIELDS.filter((f) => isOpen(f, islandOpen)).map((f) => f.id);
 }
 
 /** 区画ごとの見せ方。開いていない区画のうち、`FIELDS` の順で最初の1つだけが「次」 */

@@ -3,40 +3,35 @@
 import type { ReactNode } from "react";
 import * as G from "@/content/game";
 import {
-  ORDERS,
   CARD_VALUE,
   DECK_SIZE,
   DISH_MARKUP,
   ERRAND_TIERS,
   GAME_RECIPES,
+  HOBBIES,
+  LEVEL_XP,
   MARKET,
-  MARKET_MARGIN,
-  MASTERY_SPEEDUP,
-  MASTERY_STEPS,
   MATERIALS,
   QUEST,
   RECIPE_PRICE_FACTOR,
-  RECIPE_STARS_TO_UNLOCK,
   SKIP,
   STARTER,
   STOVES,
   TUTORIAL_ERRAND,
   TUTORIAL_JEWELS,
-  orderPrice,
   cheapestInputs,
   dishKey,
   dishValue,
   inputValue,
   jewelsForTip,
-  marketMargin,
+  levelGains,
   materialKey,
   materialValue,
   plotOrder,
   priceSteps,
-  questDishes,
   questGoal,
   questScale,
-  recipeGate,
+  recipeLevel,
   recipeOrder,
   recipePrice,
   type MaterialId,
@@ -73,13 +68,10 @@ const SHOWN = new Set([
   "GAME_RECIPES",
   "CARD_VALUE",
   "DISH_MARKUP",
-  "MARKET_MARGIN",
   "RECIPE_PRICE_FACTOR",
-  "ORDERS",
-  "RECIPE_STARS_TO_UNLOCK",
   "ERRAND_TIERS",
-  "MASTERY_STEPS",
-  "MASTERY_SPEEDUP",
+  "HOBBIES",
+  "LEVEL_XP",
   "STOVES",
   "QUEST",
   "PLOTS",
@@ -155,15 +147,18 @@ function KV({ rows }: { rows: [ReactNode, ReactNode, string?][] }) {
   );
 }
 
+/** 島クエストの中身1つ（料理の皿数・おつかいの回数・作物の個数。名前の無いものは「どれでも」。G-117） */
 function needWord(n: QuestNeed): ReactNode {
-  return n.kind === "dish" ? (
-    <span className="gr-use">
-      {dishArt(n.slug) && <img src={dishArt(n.slug)} width={22} height={22} alt="" />}
-      {dishName(n.slug)}×{n.count}皿
-    </span>
-  ) : (
-    <span className="gr-use">{tierName(n.tier)}×{n.count}回</span>
-  );
+  if (n.kind === "dish") {
+    return (
+      <span className="gr-use">
+        {n.slug && dishArt(n.slug) && <img src={dishArt(n.slug)} width={22} height={22} alt="" />}
+        {n.slug ? dishName(n.slug) : "どの料理でも"}×{n.count}皿
+      </span>
+    );
+  }
+  if (n.kind === "crop") return <span className="gr-use">{n.crop ? matName(n.crop) : "どの作物でも"}×{n.count}個</span>;
+  return <span className="gr-use">{n.tier ? tierName(n.tier) : "どのおつかいでも"}×{n.count}回</span>;
 }
 
 /** 絵の目録の1枚（無ければ null）。**無い絵を、似た絵で埋めて見せない**（どの絵が足りないかを、この面で見る） */
@@ -198,12 +193,11 @@ const REST_LABEL: Record<string, { name: string; note: string; pct?: boolean }> 
   RARE_CHANCE: { name: "めずらしい品の出る確率（おつかい1回）", note: "長く出かけるほど出やすい。まだ持っていない品から選ぶ。", pct: true },
   PETS: { name: "ペット屋の子", note: "コインで迎える。値段は一度きり。きせかえ小屋で選ぶと、いっしょに歩く。" },
   PLOTS_DRAWN: { name: "絵のある建物（置く順に入るもの）", note: "建った絵がある建物だけが、島に置かれる。" },
-  DISH_CAP: { name: "料理ごとに持てる数（皿）", note: "これに届いた料理は、かまどで作れない（「もう持ちきれないよ」）。注文に納めるか、市場で売ると、また作れる。" },
   WALK: { name: "リアルタイム（ほかの人が近景を歩く）", note: "キャラクターを持つ人の位置を書く間と読む間。時間はミリ秒。" },
-  STALL: { name: "売店（素材を売る）", note: "めやすに掛ける値段と、1人が1日に買える素材の数。" },
+  STALL: { name: "売店（素材を売る・買い取る）", note: "めやすに掛ける値段と、1人が1日に買える数・売れる数。買い取りはめやすの sellRate 倍（G-123）。" },
   CROPS: { name: "畑で育つ作物", note: "植えた材料が、しばらくして増えて返る。" },
   FARM: { name: "畑の決まり", note: "待ち時間の値打ち・返る数・豊作・肥料。" },
-  FIELDS: { name: "畑の区画と、開く条件", note: "島のみんなの収穫の回数で、次の区画が開く。" },
+  FIELDS: { name: "畑の区画と、開く条件", note: "島クエスト（島のみんなの収穫の個数など）で、次の区画が開く（G-120）。" },
   WEAR_RANGE: { name: "手に持つ品の、置ける範囲", note: "姿の枠に対する割合（横・縦・大きさ）。" },
   WEAR_DEFAULT: { name: "手に持つ品の、はじめの位置", note: "姿の枠に対する割合。" },
   WEAR_HEAD: { name: "頭にのせる品の、はじめの位置", note: "姿の枠に対する割合。" },
@@ -350,7 +344,6 @@ function Auto({ name, value }: { name: string; value: Json }) {
 
 export default function GameRules() {
   const order = recipeOrder();
-  const quest = questDishes();
   const plots = plotOrder();
   const PEOPLE = [1, 3, 10, 25];
   const SCALE_AT = [1, 2, 3, 5, 7, 10, 25, 40, QUEST.scale.maxPeople];
@@ -492,8 +485,8 @@ export default function GameRules() {
       <Table
         no="3"
         title="料理とレシピ"
-        claim={`料理のめやすは材料のめやすから決まる。市場で材料をいちばん安く買って作り、住人の注文にとどけると ${pct(MARKET_MARGIN[0], 0)}〜${pct(MARKET_MARGIN[1], 0)} の儲け。`}
-        from="GAME_RECIPES・recipeOrder()・inputValue()・dishValue()・orderPrice()・cheapestInputs()・marketMargin()・recipePrice()・recipeGate()・questDishes()"
+        claim="料理のめやすは材料のめやすから決まる。レシピ屋に並ぶのは、クッキングのレベルが届いたレシピ（G-113）。"
+        from="GAME_RECIPES・recipeOrder()・inputValue()・dishValue()・cheapestInputs()・recipePrice()・recipeLevel()"
       >
         <table className="gr-t gr-t3">
           <thead>
@@ -504,8 +497,7 @@ export default function GameRules() {
               <th scope="col">調理時間</th>
               {/* 材料のめやすは料理のめやすの下に小さく（欄を1つ減らし、1280 で横に送らずに収める。レビュー carry admin） */}
               <th scope="col">料理のめやす</th>
-              <th scope="col">注文のお礼</th>
-              <th scope="col">市場で買って作る儲け</th>
+              <th scope="col">いちばん安い材料</th>
               <th scope="col">レシピの値段</th>
               <th scope="col" className="gr-l">レシピ屋に並ぶ条件</th>
             </tr>
@@ -513,9 +505,6 @@ export default function GameRules() {
           <tbody>
             {order.map((slug, i) => {
               const r = GAME_RECIPES.find((x) => x.slug === slug)!;
-              const gate = recipeGate(slug);
-              const m = marketMargin(slug);
-              const ok = m >= MARKET_MARGIN[0] && m <= MARKET_MARGIN[1];
               return (
                 <tr key={slug}>
                   <td>{i + 1}</td>
@@ -533,20 +522,10 @@ export default function GameRules() {
                     {num(dishValue(slug))}
                     <small>（材料 {num(inputValue(slug))}）</small>
                   </td>
-                  <td>{num(orderPrice(slug))}</td>
-                  <td className={ok ? undefined : "gr-bad"}>
-                    {pct(m)}
-                    <small>（材料 {num(cheapestInputs(slug))}）</small>
-                  </td>
+                  <td>{num(cheapestInputs(slug))}</td>
                   <td>{r.starter ? "0（はじめから）" : num(recipePrice(slug))}</td>
                   <td className="gr-wrap">
-                    {r.starter
-                      ? "はじめから持っている"
-                      : quest.has(slug)
-                        ? "なし（建設クエストの料理）"
-                        : gate
-                          ? `${dishName(gate)}を★${RECIPE_STARS_TO_UNLOCK}（${MASTERY_STEPS[RECIPE_STARS_TO_UNLOCK - 1]}回）まで作る`
-                          : "条件なし"}
+                    {r.starter ? "はじめから持っている" : `クッキング Lv.${recipeLevel(slug)}`}
                   </td>
                 </tr>
               );
@@ -557,24 +536,44 @@ export default function GameRules() {
 
       <Table
         no="4"
-        title="熟練"
-        claim={`作った回数で★が増え、調理時間が縮む。材料の数とできる皿は変わらない。次のレシピが並ぶのは、前の料理が★${RECIPE_STARS_TO_UNLOCK}のとき。`}
-        from="MASTERY_STEPS・MASTERY_SPEEDUP・RECIPE_STARS_TO_UNLOCK・masteryStars()・cookMinutes()"
+        title="趣味のレベル"
+        claim="経験値は趣味ごと（野鳥冒険・園芸・クッキング・ペット）。レベルが上がると、行ける冒険・植えられる作物・並ぶレシピ・迎えられるペットが増え、待ち時間が縮む（G-108〜G-116。レシピごとの★は無い）。"
+        from="HOBBIES・LEVEL_XP・levelGains()・hobbyLevel()"
       >
         <table className="gr-t">
           <thead>
             <tr>
-              <th scope="col">★</th>
-              <th scope="col">作った回数</th>
-              <th scope="col">調理時間の縮み</th>
+              <th scope="col">Lv</th>
+              <th scope="col">累計の経験値</th>
+              {HOBBIES.map((h) => (
+                <th key={h.id} scope="col" className="gr-l">
+                  {h.name}（最大 Lv.{h.max}）
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
-            {MASTERY_STEPS.map((n, i) => (
-              <tr key={n} className={i + 1 === RECIPE_STARS_TO_UNLOCK ? "gr-mark" : undefined}>
-                <th scope="row">{"★".repeat(i + 1)}</th>
-                <td>{n}回</td>
-                <td>{pct(MASTERY_SPEEDUP[i + 1], 0)}</td>
+            {LEVEL_XP.map((xp, i) => (
+              <tr key={i}>
+                <th scope="row">{i + 1}</th>
+                <td>{num(xp)}</td>
+                {HOBBIES.map((h) => {
+                  if (i + 1 > h.max) return <td key={h.id}>—</td>;
+                  const g = levelGains(h.id, i + 1);
+                  const adds = [
+                    ...g.tiers.map((t) => tierName(t)),
+                    ...g.crops.map((c) => matName(c)),
+                    ...g.recipes.map((r) => dishName(r)),
+                    ...g.pets.map((id) => G.PETS.find((x) => x.id === id)?.name ?? id),
+                  ];
+                  return (
+                    <td key={h.id} className="gr-wrap">
+                      {adds.length ? adds.join("・") : "—"}
+                      {g.speedup !== null && g.speedup > 0 && <small>（時短 {pct(g.speedup, 0)}）</small>}
+                      {g.bonus !== null && g.bonus > 0 && <small>（持ち帰り +{g.bonus}枚）</small>}
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>
@@ -584,8 +583,8 @@ export default function GameRules() {
       <Table
         no="5"
         title="かまど"
-        claim="島ぜんぶで受け取った料理（どの料理でも）の累計で開く。開いたかまどは、だれでも自分の1口として使える。"
-        from="STOVES・metricCount()・isOpen()"
+        claim="島クエスト（始まってからの島ぜんぶの数）で、表の順に1つずつ開く。開いたかまどは、だれでも自分の1口として使える（G-120）。"
+        from="STOVES・questGoal()・isOpen()"
       >
         <table className="gr-t">
           <thead>
@@ -593,7 +592,7 @@ export default function GameRules() {
               <th scope="col">#</th>
               <th scope="col" className="gr-l">かまど</th>
               <th scope="col">絵（目録）</th>
-              <th scope="col">開く条件（島ぜんぶの料理）</th>
+              <th scope="col">開く条件（基準の数）</th>
               <th scope="col">鍵</th>
             </tr>
           </thead>
@@ -610,7 +609,17 @@ export default function GameRules() {
                     <Art src={artOf(`${s.id}:open`)} label="開いた" />
                   </span>
                 </td>
-                <td>{s.goal ? `${num(s.goal.count)}皿` : "はじめから"}</td>
+                <td className="gr-left">
+                  {s.needs ? (
+                    <span className="gr-lines">
+                      {s.needs.map((n, i) => (
+                        <span key={i}>{needWord(n)}</span>
+                      ))}
+                    </span>
+                  ) : (
+                    "はじめから"
+                  )}
+                </td>
                 <td className="gr-src">{s.id}</td>
               </tr>
             ))}
@@ -621,8 +630,8 @@ export default function GameRules() {
       <Table
         no="6"
         title="建設クエスト"
-        claim={`見た順に、最初の受け取りの日から${QUEST.placeEveryDays}日ごとに1つ島に置く。要る数は「基準の数 × 置いたときの人数の係数」。料理は届けて使い切る。`}
-        from="PLOTS・plotOrder()・plotDueAt()・QuestNeed・questNeeds()・questScale()・questGoal()・QUEST・public/game/art.json（絵）"
+        claim={`見た順に、最初の受け取りの日から${QUEST.placeEveryDays}日ごとに1つ島に置く（建設中は${QUEST.maxBuilding}軒まで）。要る数は「基準の数 × 置いたときの人数の係数」。島のみんなが作って受け取るだけで進む（とどける操作は無い。G-117）。`}
+        from="PLOTS・plotOrder()・nextPlot()・QuestNeed・questScale()・questGoal()・QUEST・public/game/art.json（絵）"
       >
         <p className="gr-tally">
           置く日は、島で最初に料理かおつかいを受け取った日から。「◯人の島」は、置いたときの人数で要る数（条件と同じ並び）。
@@ -700,13 +709,11 @@ export default function GameRules() {
         </table>
         <KV
           rows={[
-            ["料理の条件の基準の量（1軒ぶんの料理のめやすの合計）", `${num(QUEST.dishCoins)}コイン`, "QUEST.dishCoins"],
-            ["おつかいの条件の基準の回数", ERRAND_TIERS.map((t) => `${t.name} ${QUEST.errands[t.id]}回`).join("・"), "QUEST.errands"],
-            ["1品目に置く早い料理", `並びの頭から${QUEST.early}品（${order.slice(0, QUEST.early).map(dishName).join("・")}）`, "QUEST.early"],
             ["人数の係数の指数・上の端", `${QUEST.scale.exp}・${QUEST.scale.maxPeople}人`, "QUEST.scale"],
+            ["少ない島の係数", `${QUEST.scale.small.below}人未満は ×${QUEST.scale.small.rate}`, "QUEST.scale.small"],
             ["遊んだ人を数える窓", `${QUEST.activeDays}日`, "QUEST.activeDays"],
-            ["1回に届けられる皿", `${QUEST.maxDeliver}皿`, "QUEST.maxDeliver"],
             ["予定地を置く間隔", `${QUEST.placeEveryDays}日`, "QUEST.placeEveryDays"],
+            ["同時に建設中にできる軒数", `${QUEST.maxBuilding}軒`, "QUEST.maxBuilding"],
           ]}
         />
       </Table>
@@ -715,7 +722,7 @@ export default function GameRules() {
         no="7"
         title="値段の式"
         claim="値段はすべて材料1枚のめやすから機械で出る。1軒ずつ・1品ずつ手で決めた値段は無い。"
-        from="CARD_VALUE・DISH_MARKUP・RECIPE_PRICE_FACTOR・MARKET.fee・QUEST・materialValue()・dishValue()・recipePrice()・orderPrice()・questNeeds()・questGoal()"
+        from="CARD_VALUE・DISH_MARKUP・RECIPE_PRICE_FACTOR・MARKET.fee・QUEST・materialValue()・dishValue()・recipePrice()・questGoal()"
       >
         <KV
           rows={[
@@ -725,13 +732,10 @@ export default function GameRules() {
               `材料のめやすの合計 ×（${DISH_MARKUP.base} + ${DISH_MARKUP.perMinute} × 調理時間の分。上限${DISH_MARKUP.maxMinutes}分）を丸める`,
               "dishValue()",
             ],
-            ["注文のお礼（1皿）", `料理のめやす − 手数料（${pct(MARKET.fee, 0)}、切り捨て、最低1）`, "orderPrice()"],
-            ["作物の注文のお礼", `作物のめやす × 個数 × ${ORDERS.crops.markup} を丸め − 手数料（${pct(MARKET.fee, 0)}、切り捨て、最低1）`, "cropOrderCoins()"],
             ["レシピの値段", `料理のめやす × ${RECIPE_PRICE_FACTOR} を10コイン単位に丸める。はじめの1品は0`, "recipePrice()"],
-            ["建設クエストの料理の皿数（基準）", `${QUEST.dishCoins} ÷ 条件の料理の数 ÷ 料理のめやす を切り上げ（1皿以上）`, "questNeeds()"],
-            ["人数の係数", `min(max(人数, 1), ${QUEST.scale.maxPeople}) の ${QUEST.scale.exp} 乗`, "questScale()"],
+            ["人数の係数", `min(max(人数, 1), ${QUEST.scale.maxPeople}) の ${QUEST.scale.exp} 乗（${QUEST.scale.small.below}人未満は ×${QUEST.scale.small.rate}）`, "questScale()"],
             ["その島で要る数", "基準の数 × 人数の係数 を切り上げ（1以上）", "questGoal()"],
-            ["かまどの進み", "島ぜんぶで受け取った料理の累計（どの料理でも）", "metricCount()"],
+            ["施設と名所の進み", "始まった（置かれた）まとめからの、島ぜんぶの数（料理の皿数・おつかいの回数・作物の個数）", "questProgress()"],
           ]}
         />
       </Table>
@@ -739,8 +743,8 @@ export default function GameRules() {
       <Table
         no="8"
         title="市場"
-        claim={`ほかの人が売りに出したものを買い、自分のものを売りに出せる。料理と作物は住人の注文の板（1日 料理${ORDERS.board}枚・作物${ORDERS.crops.cards}枚）にとどけると、お礼のコインが入る（1人1日${ORDERS.perDay}枚まで）。`}
-        from="MARKET・ORDERS・MARKET_MARGIN・marketFee()・priceSteps()・cropOrderCoins()"
+        claim="ほかの人が売りに出したものを買い、自分のものを売りに出せる。住人の注文の板は無くなった（G-32 廃止。手元のものをコインに替えるのは売店の買い取り。G-123）。"
+        from="MARKET・marketFee()・priceSteps()"
       >
         <KV
           rows={[
@@ -752,13 +756,6 @@ export default function GameRules() {
             ["1回に出せる個数の上限", `${MARKET.maxQty}個`, "MARKET.maxQty"],
             ["売れずに戻るまで", `${MARKET.hours}時間`, "MARKET.hours"],
             ["1回に買える個数", `${MARKET.maxBuy}個`, "MARKET.maxBuy"],
-            ["注文の板", `1日${ORDERS.board}枚・1人1日${ORDERS.perDay}枚までとどけられる（日本時間の朝4時で変わる）`, "ORDERS.board・ORDERS.perDay"],
-            [
-              "作物の注文",
-              `料理の札の後ろに${ORDERS.crops.cards}枚。育てられる作物（手持ち1つ以上）のうち、手持ちが${ORDERS.crops.n[1]}個に届かないものを、手持ちより多く${ORDERS.crops.n[0]}〜${ORDERS.crops.n[1]}個`,
-              "ORDERS.crops",
-            ],
-            ["買って作って売る儲けの幅", `${pct(MARKET_MARGIN[0], 0)}〜${pct(MARKET_MARGIN[1], 0)}`, "MARKET_MARGIN"],
           ]}
         />
         <table className="gr-t">

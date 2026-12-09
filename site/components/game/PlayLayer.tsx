@@ -42,7 +42,7 @@ import { PLACES } from "@/components/island/layout";
 import { rosterOf } from "@/components/island/roster";
 import { RESIDENTS } from "@/content/residents";
 import { greetOf, linesOf } from "@/content/chatter";
-import { GAME_ISLAND, PLOTS, SKIP, STOVES, WEAR_DEFAULT, findCrop, isPlaced, plotOrder, questProgress, type ActResult, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
+import { GAME_ISLAND, PLOTS, SKIP, STOVES, WEAR_DEFAULT, findCrop, isPlaced, type ActResult, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
 import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";
 import { mockFlagOf } from "./local";
 import { holdBack, markDoor } from "./backStack";
@@ -53,7 +53,7 @@ import { FARM_ACTION_LABEL, farmAction, openFields } from "./farm";
 import { FOLK_MAX, createScene, type Mode, type Scene, type SceneView, type WalkerIn } from "./scene";
 import { mockWalk, restWalk, startWalk, type WalkLink } from "./walkers";
 import type { FarOut } from "./farLayout";
-import { GUIDE_END, STARTER_DISH, WARDROBE_AT, markSeen, readSeen, stepOf, type GiveTo, type SeenKey } from "./tutorial";
+import { GUIDE_END, WARDROBE_AT, markSeen, readSeen, stepOf, type SeenKey } from "./tutorial";
 import { STORE_AT, STORE_LABEL, keeperOf } from "./keepers";
 import { NAMES, WHY, listingWord, materialName } from "./words";
 import { Sheet, type Play, type SheetId } from "./ui";
@@ -420,8 +420,8 @@ export default function PlayLayer(props: PlayProps) {
       setBusy(true);
       try {
         const r = handle(await api.act(body));
-        /* 受け取った料理・届けた料理は島の数えを動かす（建設クエストの進みを読み直す） */
-        if (r.ok && (body.type === "cook.collect" || body.type === "deliver")) void loadIsland();
+        /* 受け取った料理・おつかい・収穫は島の数えを動かす（島クエストの進みを読み直す。G-117） */
+        if (r.ok && (body.type === "cook.collect" || body.type === "errand.collect" || body.type === "farm.harvest")) void loadIsland();
         return r;
       } finally {
         setBusy(false);
@@ -458,22 +458,11 @@ export default function PlayLayer(props: PlayProps) {
     return () => window.clearTimeout(id);
   }, [me, now, tick]);
 
-  /* 案内でパンをとどける先: 島に置かれた・まだ建っていない建物のうち、はじめの1品が条件にあって、まだ足りないもの（見た日の順） */
-  const giveTo = useMemo<GiveTo>(() => {
-    if (!island) return null;
-    for (const pl of plotOrder()) {
-      if (island.open[pl.id] || !isPlaced(island, pl.id)) continue;
-      const i = pl.needs.findIndex((n) => n.kind === "dish" && n.slug === STARTER_DISH);
-      if (i < 0) continue;
-      const q = questProgress(pl, { errands: island.errands ?? {}, delivered: island.delivered, base: island.base, people: island.people })[i];
-      if (q && q.now < q.goal) return { name: pl.name, dish: STARTER_DISH, plot: pl.id };
-    }
-    return null;
-  }, [island]);
+  /* 料理をとどける段は第2版で無くなった（島クエストは、作って受け取るだけで進む。G-117・決定の記録 0068） */
   const step = useMemo(
-    () => (me && look ? stepOf(me, seenFlags, now(), canWear && hasWardrobe, giveTo) : null),
+    () => (me && look ? stepOf(me, seenFlags, now(), canWear && hasWardrobe) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 時刻が進んだら tick で出し直す
-    [me, look?.kind, canWear, hasWardrobe, seenFlags, now, tick, giveTo],
+    [me, look?.kind, canWear, hasWardrobe, seenFlags, now, tick],
   );
   const stepId = step?.id;
   const stepRef = useRef(stepId);
@@ -647,7 +636,7 @@ export default function PlayLayer(props: PlayProps) {
       stoves: Object.fromEntries(
         STOVES.map((s) => {
           const job = me?.stoves[s.id] ?? null;
-          const open = me ? s.id in me.stoves : !s.goal || !!island?.open[s.id];
+          const open = me ? s.id in me.stoves : !s.needs || !!island?.open[s.id];
           return [s.id, { open, slug: job?.slug ?? null, endsAt: job?.endsAt ?? null }];
         }),
       ),
@@ -661,10 +650,10 @@ export default function PlayLayer(props: PlayProps) {
       guide: step && !step.at.startsWith("menu:") ? step.at : null,
       /*
        * 島の畑（決定の記録 0066 段3・5・7）。開いた区画は島で共有、育ちは自分の区画だけ（ほかの人の作物は描かない・読まない）。
-       * ログインしていない人は、島の収穫の回数で開いた区画を耕した土だけで見せる（G-36）
+       * ログインしていない人は、島クエストで開いた区画を耕した土だけで見せる（G-36・G-121）
        */
       farm: {
-        open: openFields(me ? (me.farm ?? {}) : null, island?.harvests ?? {}),
+        open: openFields(me ? (me.farm ?? {}) : null, island?.open ?? {}),
         jobs: Object.fromEntries(
           Object.entries(me?.farm ?? {}).map(([id, job]) => [
             id,
@@ -1060,12 +1049,9 @@ export default function PlayLayer(props: PlayProps) {
       up.current.setMenuOpen(false);
       /* 持ち物はログインが要る。料理図鑑と建設クエストは、ログインしていなくても見られる */
       if (id === "bag") needMe(id);
-      /* 案内が「とどける」を指しているときは、行き先の建物の建設クエストから開く（一覧の下に埋もれた
-         建物を探させない。レビュー r2 の案内の行き止まり） */
-      else if (id === "island" && step?.id === "deliver" && giveTo?.plot) openSheet("island", giveTo.plot);
       else openSheet(id);
     },
-    [needMe, openSheet, step?.id, giveTo?.plot],
+    [needMe, openSheet],
   );
 
   /* 枠の大きさ（パネルの中の「今日の島」と一言を、近景と低い広い枠でだけ出す） */
@@ -1205,7 +1191,7 @@ export default function PlayLayer(props: PlayProps) {
       {play && sheet.id === "errand" && <ErrandSheet p={play} />}
       {play && sheet.id === "recipe" && <ShopSheet p={play} />}
       {play && sheet.id === "petshop" && <PetShopSheet p={play} />}
-      {play && sheet.id === "market" && sheet.arg !== "store" && <MarketSheet p={play} tab={sheet.arg === "back" ? "back" : undefined} />}
+      {play && sheet.id === "market" && sheet.arg !== "store" && <MarketSheet p={play} />}
       {play && sheet.id === "market" && sheet.arg === "store" && <StoreSheet p={play} />}
       {play && sheet.id === "bag" && <BagSheet p={play} />}
       {play && canWear && sheet.id === "wear" && <WearSheet p={play} />}
