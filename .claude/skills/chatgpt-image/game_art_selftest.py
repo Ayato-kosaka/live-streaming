@@ -20,6 +20,9 @@
 9. 測る: 雪が屋根を覆う（A6）・斜め45°の足元（A9）・厚い雪の縁（A11。青みの雪も）・白い縁と離れた粒（A7）・影の無い絵（A8）・
    浮いた靄（A7）・黄土の上で沈まない薄い影（A8）を落とし、よい絵（と石灰の白い壁）は通す
 10. 並べて測る: ΔE2000 は Sharma の試しの値と合う・同じ形と同じ色の2軒は A2・A3 で落ちる・背 40px の白黒の1列と、全部の番号つきの1枚
+11. 配信の写真の参照・料理の焼き方
+12. 第5周の落ちの直し: アーチの橋の A9（水平は通り、傾けた橋と斜め45°は落ちる）・縁の靄（trim_haze）・alpha の丸め（alpha_step）・
+    区画に重ねる作物（bakeAs overlay。下の絵と同じ縦横・同じ足元・土の箱に収まる）
 """
 from __future__ import annotations
 
@@ -396,6 +399,50 @@ def main() -> int:
     al = np.asarray(d11)[..., 3]
     want(d11.width == 512 and int(((al > 8) & (al < 250)).sum()) < 0.02 * int((al >= 250).sum()),
          f"11b 料理は影を消して横 512px に焼く（{d11.size}）")
+    # 12. 第5周の落ちの直し（2026-12-09）: アーチの橋の A9・縁の靄（trim_haze）・alpha の丸め（alpha_step）・重ねる作物（overlay）
+    def bridge(tilt_deg=0.0):
+        b = np.zeros((700, 1400, 4), np.uint8)
+        b[200:600, 100:1300] = (0xEE, 0xE2, 0xC8, 255)          # 欄干と桁と橋脚の塊
+        for cx in (400, 700, 1000):                               # 3つのアーチ（肩が斜め）。橋脚の幅は 120
+            for x in range(cx - 140, cx + 140):
+                top = 420 + int(abs(x - cx) * 0.55)
+                b[top:600, x] = 0 if top < 600 else b[top:600, x]
+        if tilt_deg:
+            return np.asarray(Image.fromarray(b, "RGBA").rotate(tilt_deg, resample=Image.BICUBIC, expand=False))
+        return b
+    r_flat = g.measure(bridge(), 100, None, None)["A9"]
+    r_tilt = g.measure(bridge(4.5), 100, None, None)["A9"]
+    r_v = g.measure(house(tilt=True), 100, None, None)["A9"]
+    want(r_flat[0] and not r_tilt[0] and not r_v[0],
+         f"12a アーチの肩を足元と読まない（水平の橋は通る: {r_flat[1][:22]}）。4.5° 傾けた橋と斜め45°の家は落ちる")
+    hz = house(haze=True)
+    hz_t, n_hz = g.trim_haze(hz)
+    want(n_hz > 0 and g.measure(hz_t, 100, None, None)["A7"][0] and int((g.shadow_mask(hz_t)).sum()) > 1000,
+         "12b trim_haze は縁の外の靄を落とし（A7 が通る）、接地影は残す")
+    for a in cat["assets"]:
+        if a["key"] == "h2":
+            a.update({"file": "/game/house/h2.webp"})
+        if a["key"] == "h3":
+            a.update({"bakeAs": "overlay", "overlayOn": "han", "overlayBox": [0.2, 0.0, 0.8, 0.6],
+                      "file": "/game/prop/h3.webp"})
+    spec["items"].update({"h2": {"alpha_step": 4}, "h3": {"trim_haze": True, "alpha_step": 12}})
+    Image.fromarray(house(), "RGBA").save(w11 / "raw" / "h2-0.png")
+    Image.fromarray(house(w=800, h=500, shadow=False), "RGBA").save(w11 / "raw" / "h3-0.png")
+    han_p = root / "site/public/game/house/han.webp"
+    Image.new("RGBA", (300, 200), (10, 20, 30, 255)).save(han_p)
+    (root / "site/public/game/art.json").write_text(json.dumps({"han": {"src": "/game/house/han.webp", "w": 300, "h": 200,
+                                                                         "anchor": [0.47, 0.96]}}), encoding="utf-8")
+    g.bake(spec, cat, root, w11, only=["h2", "h3"])
+    al2 = np.asarray(Image.open(root / "site/public/game/house/h2.webp").convert("RGBA"))[..., 3]
+    part = al2[(al2 > 8) & (al2 < 250)]
+    want(len(part) > 0 and float(np.mean(part % 4 == 0)) > 0.9,
+         "12c alpha_step 4 は半端な alpha を 4 段ごとに丸める（webp の戻りで 9 割以上が 4 の倍数）")
+    art12 = json.loads((root / "site/public/game/art.json").read_text(encoding="utf-8"))
+    o = Image.open(root / "site/public/game/prop/h3.webp").convert("RGBA")
+    ys_, xs_ = np.nonzero(np.asarray(o)[..., 3] >= 200)
+    want(o.size == (300, 200) and art12["h3"]["anchor"] == [0.47, 0.96] and art12["h3"]["w"] == 300
+         and xs_.min() >= 0.2 * 300 - 1 and xs_.max() <= 0.8 * 300 + 1 and ys_.max() <= 0.6 * 200 + 1,
+         f"12d 重ねる作物は下の絵と同じ縦横・同じ足元で、土の箱に収まる（{o.size}）")
     print("通った" if not bad else f"落ちた {len(bad)}")
     return 1 if bad else 0
 

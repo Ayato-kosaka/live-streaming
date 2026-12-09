@@ -327,6 +327,24 @@
    0.976
   ]
  },
+ "crop-carrot-grow": {
+  "src": "/game/prop/crop-carrot-grow.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
+ "crop-carrot-ripe": {
+  "src": "/game/prop/crop-carrot-ripe.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
  "crop-garlic": {
   "src": "/game/material/crop-garlic.webp",
   "w": 320,
@@ -334,6 +352,24 @@
   "anchor": [
    0.533,
    0.975
+  ]
+ },
+ "crop-garlic-grow": {
+  "src": "/game/prop/crop-garlic-grow.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
+ "crop-garlic-ripe": {
+  "src": "/game/prop/crop-garlic-ripe.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
   ]
  },
  "crop-leek": {
@@ -363,6 +399,24 @@
    0.976
   ]
  },
+ "crop-onion-grow": {
+  "src": "/game/prop/crop-onion-grow.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
+ "crop-onion-ripe": {
+  "src": "/game/prop/crop-onion-ripe.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
  "crop-paprika": {
   "src": "/game/material/crop-paprika.webp",
   "w": 320,
@@ -370,6 +424,24 @@
   "anchor": [
    0.306,
    0.976
+  ]
+ },
+ "crop-paprika-grow": {
+  "src": "/game/prop/crop-paprika-grow.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
+ "crop-paprika-ripe": {
+  "src": "/game/prop/crop-paprika-ripe.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
   ]
  },
  "crop-potato": {
@@ -381,6 +453,24 @@
    0.974
   ]
  },
+ "crop-potato-grow": {
+  "src": "/game/prop/crop-potato-grow.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
+ "crop-potato-ripe": {
+  "src": "/game/prop/crop-potato-ripe.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
  "crop-tomato": {
   "src": "/game/material/crop-tomato.webp",
   "w": 320,
@@ -390,6 +480,24 @@
    0.974
   ]
  },
+ "crop-tomato-grow": {
+  "src": "/game/prop/crop-tomato-grow.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
+ "crop-tomato-ripe": {
+  "src": "/game/prop/crop-tomato-ripe.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
  "crop-wheat": {
   "src": "/game/material/crop-wheat.webp",
   "w": 320,
@@ -397,6 +505,24 @@
   "anchor": [
    0.484,
    0.977
+  ]
+ },
+ "crop-wheat-grow": {
+  "src": "/game/prop/crop-wheat-grow.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
+ "crop-wheat-ripe": {
+  "src": "/game/prop/crop-wheat-ripe.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
   ]
  },
  "discount-store": {
@@ -501,6 +627,24 @@
    0.971
   ]
  },
+ "farm-fence-wattle": {
+  "src": "/game/prop/farm-fence-wattle.webp",
+  "w": 885,
+  "h": 272,
+  "anchor": [
+   0.489,
+   0.926
+  ]
+ },
+ "farm-gate-wattle": {
+  "src": "/game/prop/farm-gate-wattle.webp",
+  "w": 882,
+  "h": 350,
+  "anchor": [
+   0.494,
+   0.949
+  ]
+ },
  "farm-plot-empty": {
   "src": "/game/prop/farm-plot-empty.webp",
   "w": 718,
@@ -519,6 +663,24 @@
    0.964
   ]
  },
+ "farm-plot-snow": {
+  "src": "/game/prop/farm-plot-snow.webp",
+  "w": 686,
+  "h": 492,
+  "anchor": [
+   0.48,
+   0.955
+  ]
+ },
+ "farm-plot-sown": {
+  "src": "/game/prop/farm-plot-sown.webp",
+  "w": 711,
+  "h": 485,
+  "anchor": [
+   0.469,
+   0.965
+  ]
+ },
  "farm-plot-sprout": {
   "src": "/game/prop/farm-plot-sprout.webp",
   "w": 716,
@@ -526,6 +688,24 @@
   "anchor": [
    0.475,
    0.954
+  ]
+ },
+ "farm-ridge-snow": {
+  "src": "/game/prop/farm-ridge-snow.webp",
+  "w": 712,
+  "h": 319,
+  "anchor": [
+   0.485,
+   0.944
+  ]
+ },
+ "farm-scarecrow-snow": {
+  "src": "/game/prop/farm-scarecrow-snow.webp",
+  "w": 265,
+  "h": 334,
+  "anchor": [
+   0.487,
+   0.976
   ]
  },
  "ferris-wheel:before": {
@@ -1425,7 +1605,7 @@
  "store-shelf": {
   "src": "/game/ui/store-shelf.webp",
   "w": 720,
-  "h": 245,
+  "h": 242,
   "anchor": [
    0.5,
    0.963

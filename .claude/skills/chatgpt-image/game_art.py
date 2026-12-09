@@ -599,6 +599,40 @@ def tidy_rgba(arr):
     return out, dropped
 
 
+def trim_haze(arr):
+    """縁の外の靄を落とす: 半端な alpha（地のざらつきより上・250 未満）で、不透明（250 以上）から境目のなめらかさの幅
+    （A7 と同じ。背の 0.5%・最低 2.5px）より離れ、接地影でないもの → (整えた配列, 落とした画素の数)"""
+    import numpy as np
+    from scipy import ndimage as ndi
+    al = arr[..., 3]
+    b = obj_box(al)
+    if b is None:
+        return arr, 0
+    oh = b[3] - b[1] + 1
+    part = (al > 0) & (al < 250)
+    far = part & (ndi.distance_transform_edt(al < 250) > max(2.5, oh * 0.005)) & ~shadow_mask(arr)
+    out = arr.copy()
+    out[..., 3][far] = 0
+    # 靄で本体とつながっていた小さな粒（A7 の「離れた粒」と同じ数え方: alpha 128 以上の 8 近傍のかたまりで 200px 未満。
+    # いちばん大きいかたまりは残す）を、まわりの半端な alpha ごと落とす（作物の葉の先・花びらの欠け）
+    al2 = out[..., 3]
+    opaque = al2 >= 128
+    lab, n = ndi.label(opaque, structure=np.ones((3, 3)))
+    dropped_specks = 0
+    if n > 1:
+        sizes = ndi.sum(opaque, lab, np.arange(1, n + 1))
+        big = int(np.argmax(sizes)) + 1
+        small_ids = [i + 1 for i, sz in enumerate(sizes) if sz < 200 and i + 1 != big]
+        if small_ids:
+            small = np.isin(lab, small_ids)
+            ring = ndi.binary_dilation(small, iterations=3) & (al2 < 128) & ~ndi.binary_dilation(opaque & ~small,
+                                                                                                 iterations=3)
+            al2[small | ring] = 0
+            dropped_specks = int(small.sum())
+    out, _ = tidy_rgba(out)
+    return out, int(far.sum()) + dropped_specks
+
+
 def transparent_enough(arr) -> float:
     """縁の何割が地か。ChatGPT の透過は地に alpha 1〜4 が散るので、NOISE_A 以下を地と数える。
     == 0 で数えると透過で来た絵を「白い地」とみなし、黒い地ごと不透明にしてしまう"""
@@ -751,7 +785,12 @@ def bake(spec, cat, root, work, only=None, concept_out: Path | None = None) -> i
         else:
             arr[..., 3][arr[..., 3] <= NOISE_A] = 0   # 透過で来た絵の地のざらつき（見えない）を消す
         arr, dropped = tidy_rgba(arr)
-        if a.get("bakeAs") in FLAT_BAKES:
+        it = spec.get("items", {}).get(s["key"], {})
+        if it.get("trim_haze"):
+            # 切り抜きの縁の外に残った靄（ChatGPT が透過の絵の縁に付ける alpha 1〜20 の光の輪）を落とす。境目のなめらかさの幅
+            # （A7 と同じ tol）より外の半端な alpha だけで、接地影は残す（2026-12-09 第5周 売店の棚の帯 A7 3.9%）
+            arr, rec["haze_dropped"] = trim_haze(arr)
+        if a.get("bakeAs") in FLAT_BAKES or a.get("bakeAs") == "overlay":
             # 料理は手に持たせ・板に並べるので床の影を付けない（391a284 の決め）。来た影は消して切り抜き直す。
             # 持ち物の札（bakeAs item: レアアイテム・作物。2026-12-09）も同じ
             m = shadow_mask(arr)
@@ -766,6 +805,47 @@ def bake(spec, cat, root, work, only=None, concept_out: Path | None = None) -> i
         b = obj_box(arr[..., 3])
         obj_h = b[3] - b[1] + 1
         need = need_px(a)
+        if a.get("bakeAs") == "overlay":
+            # 区画の土の上に重ねる作物（決定の記録 0066 表3）: 下の絵（overlayOn）と同じ縦横の透明な地に、土の箱
+            # （overlayBox。下の絵に対する割合）へ収まるよう縮めて、左右のまん中・根元を箱の下に合わせて置く。足元も下の絵と同じ
+            base_a = asset_map(cat)[a["overlayOn"]]
+            base_p = root / "site/public" / base_a["file"].lstrip("/")
+            bw, bh = Image.open(base_p).size
+            fx0, fy0, fx1, fy1 = a["overlayBox"]
+            bx0, by0, bx1, by1 = fx0 * bw, fy0 * bh, fx1 * bw, fy1 * bh
+            ob = Image.fromarray(arr, "RGBA").crop((b[0], b[1], b[2] + 1, b[3] + 1))
+            scale = min(1.0, (bx1 - bx0) / ob.width, (by1 - by0) / ob.height)
+            ob = ob.convert("RGBa").resize((max(1, round(ob.width * scale)), max(1, round(ob.height * scale))),
+                                           Image.LANCZOS).convert("RGBA")
+            canvas = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
+            canvas.alpha_composite(ob, (round((bx0 + bx1) / 2 - ob.width / 2), round(by1 - ob.height)))
+            t2 = np.asarray(canvas).copy()
+            t2[..., 3][t2[..., 3] >= 250] = 255
+            t2[..., 3][t2[..., 3] <= NOISE_A] = 0
+            t2[..., :3][t2[..., 3] == 0] = 0
+            if it.get("alpha_step"):     # 下の alpha_step と同じ（境目の半端な alpha を丸める）
+                st_ = int(it["alpha_step"])
+                m = (t2[..., 3] > 0) & (t2[..., 3] < 250)
+                t2[..., 3][m] = np.clip(np.round(t2[..., 3][m].astype(float) / st_) * st_, NOISE_A + 1, 249).astype(np.uint8)
+                rec["alpha_step"] = st_
+            dst = root / "site/public" / a["file"].lstrip("/")
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            Image.fromarray(t2, "RGBA").save(dst, "WEBP", quality=85, method=6)
+            base_e = json.loads((root / spec.get("art", "site/public/game/art.json")).read_text(encoding="utf-8")) \
+                .get(a["overlayOn"], {})
+            anchor = base_e.get("anchor") or anchor_of(np.asarray(Image.open(base_p).convert("RGBA")), "F1")[0]
+            entry = {"src": a["file"], "w": bw, "h": bh, "anchor": anchor}
+            for mk in a.get("manifestKeys") or [s["key"]]:
+                art_entries[mk] = entry
+            rec.update({"file": a["file"], "w": bw, "h": bh, "anchor": anchor, "cutout": cut, "specks_dropped": dropped,
+                        "obj_h_raw": obj_h, "need_h": round(need, 1), "scale": round(scale, 4),
+                        "bytes": dst.stat().st_size, "shadow": shade, "overlay": {"on": a["overlayOn"],
+                                                                                 "box": a["overlayBox"]}})
+            drawn[s["key"]] = rec
+            print(f"{s['key']}: 重ねる絵 {ob.width}x{ob.height} を {a['overlayOn']}（{bw}x{bh}）の土の箱に置いた・"
+                  f"{dst.stat().st_size / 1024:.1f}KB")
+            n += 1
+            continue
         scale = min(1.0, need / obj_h)
         if a.get("bakeAs") in FLAT_BAKES:
             # 料理は横 512px にそろえる（いまの13品・dish-128 の元の決め。板・図鑑で並べたときに大きさが揃う）。
@@ -779,6 +859,16 @@ def bake(spec, cat, root, work, only=None, concept_out: Path | None = None) -> i
             t2[..., 3][t2[..., 3] >= 250] = 255
             t2[..., 3][t2[..., 3] <= NOISE_A] = 0   # 縮めた波打ちで地に出る alpha 1〜2 の粒
             timg = Image.fromarray(t2, "RGBA")
+        if it.get("alpha_step"):
+            # 半端な alpha（接地影と境目のなめらかさ）を step 段ごとに丸める。色の q85 はそのまま、透過の層の容量だけ減る。
+            # 4 段なら濃さの違いは 0.8% 以内で目に見えない。影だけを丸めると 66.8KB で足りなかった
+            # （2026-12-09 第5周 銅像の橋 A12 68.7KB ＞ 65.9KB）
+            t3 = np.asarray(timg).copy()
+            m = (t3[..., 3] > 0) & (t3[..., 3] < 250)
+            st_ = int(it["alpha_step"])
+            t3[..., 3][m] = np.clip(np.round(t3[..., 3][m].astype(float) / st_) * st_, NOISE_A + 1, 249).astype(np.uint8)
+            timg = Image.fromarray(t3, "RGBA")
+            rec["alpha_step"] = st_
         dst = root / "site/public" / a["file"].lstrip("/")
         dst.parent.mkdir(parents=True, exist_ok=True)
         timg.save(dst, "WEBP", quality=85, method=6)
@@ -912,8 +1002,17 @@ def measure(tidy, need: float, est: int | None, webp_bytes: int | None) -> dict:
         if len(xx) < 4:
             return 0.0
         yy = bot[xx]
-        # 下端より上へ大きく外れる列（物の前の小物の切れ目・アーチ）は外す: 下の包みだけで当てる
+        # 下端より上へ大きく外れる列（物の前の小物の切れ目・アーチ）は外す: 下の包みだけで当てる。
+        # 下から 40% 点だけでは、アーチが半分を超える橋でアーチの肩（下端から 30〜110px 上の斜めの縁）が残り、
+        # 地に着いた橋脚が 955・949・948・954px（0.3°）で水平でも 左 −2.6°・右 +3.1° と出た（2026-12-09 第5周 銅像の橋）。
+        # そこで、半分の中でいちばん下の行から物の背の 3% 以内の列（地に着く包み）が半分の幅の半分以上にわたるとき
+        # （橋脚の並ぶ橋のように、長い足元の線で立つ物）だけ、その列で当てる。まっすぐ傾いた下端・V の字は、残った列も
+        # 同じ線の上なので傾きは変わらない（線は 3° のまま）。包みが狭い（車輪・小さな脚）ときは前の当て方のまま
+        # （全51品で比べ、合否が変わったのは銅像の橋だけ）
         keep = yy >= np.percentile(yy, 40)
+        env = keep & (yy >= yy.max() - max(4.0, oh * 0.03))
+        if env.sum() >= 4 and xx[env].max() - xx[env].min() >= 0.5 * (xx.max() - xx.min()):
+            keep = env
         p = np.polyfit(xx[keep], yy[keep], 1)
         return math.degrees(math.atan(p[0]))
     mid = (x0 + x1) / 2
