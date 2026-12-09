@@ -206,7 +206,7 @@ function KV({ rows }: { rows: [ReactNode, ReactNode, string?][] }) {
   );
 }
 
-/** 島クエストの中身1つ（料理の皿数・おつかいの回数・作物の個数。名前の無いものは「どれでも」。G-117） */
+/** 島クエストの中身1つ（料理の皿数・冒険の回数・作物の個数。名前の無いものは「どれでも」。G-117） */
 function needWord(n: QuestNeed): ReactNode {
   if (n.kind === "dish") {
     return (
@@ -217,7 +217,7 @@ function needWord(n: QuestNeed): ReactNode {
     );
   }
   if (n.kind === "crop") return <span className="gr-use">{n.crop ? matName(n.crop) : "どの作物でも"}×{n.count}個</span>;
-  return <span className="gr-use">{n.tier ? tierName(n.tier) : "どのおつかいでも"}×{n.count}回</span>;
+  return <span className="gr-use">{n.tier ? tierName(n.tier) : "どの冒険でも"}×{n.count}回</span>;
 }
 
 /**
@@ -261,7 +261,7 @@ const REST_LABEL: Record<string, { name: string; note: string; pct?: boolean }> 
 const HIDE = new Set(["PLACED_KEY"]);
 
 /**
- * 表ごとの欄の名前。同じ欄の名前でも、表によって意味が違うもの（手に持つ品の `s` は大きさ。おつかいの `s` は小冒険）。
+ * 表ごとの欄の名前。同じ欄の名前でも、表によって意味が違うもの（手に持つ品の `s` は大きさ。冒険の `s` は小冒険）。
  * ここに無い欄は `COL` の名前（レビュー r6 requests「大きさの欄が『小冒険 0.32』と出る」）
  */
 const COL_BY: Record<string, Record<string, string>> = {
@@ -448,7 +448,7 @@ const list = (xs: string[]) => (xs.length ? xs.join("・") : "—");
 const cut = (r: number) => (r > 0 ? pct(r, 0) : "—");
 const petName = (id: string) => PETS.find((x) => x.id === id)?.name ?? id;
 
-/** 島クエストの施設の表（かまど・畑の区画・おつかい鶏。G-120） */
+/** 島クエストの施設の表（かまど・畑の区画・野鳥。G-120） */
 function Facilities({ kind }: { kind: FacilityKind }) {
   const rows = facilitiesOf(kind);
   return (
@@ -625,7 +625,7 @@ export default function GameRules() {
         </Table>
         <Table no="2-3" title="山札（材料ごとの出やすさ）" claim="どの材料も1周ごとに決まった枚数が必ず出る。レア度は、山札の枚数の少ない順に付けた目印。" from="MATERIALS.cards・DECK_SIZE・errandHaul()・cardAt()">
           <table className="gr-t gr-matrix">
-            <caption>1回のおつかいで持ち帰る、材料ごとのめやすの数（枚数 × 1枚の確率）</caption>
+            <caption>1回の冒険で持ち帰る、材料ごとのめやすの数（枚数 × 1枚の確率）</caption>
             <thead>
               <tr>
                 <th scope="col">材料</th>
@@ -893,7 +893,7 @@ export default function GameRules() {
           from="PLOTS・plotOrder()・nextPlot()・QuestNeed・questScale()・questGoal()・QUEST・public/game/art.json（絵）"
         >
           <p className="gr-tally">
-            置く日は、島で最初に料理かおつかいを受け取った日から。「◯人の島」は、置いたときの人数で要る数（条件と同じ並び）。
+            置く日は、島で最初に料理か冒険のおみやげを受け取った日から。「◯人の島」は、置いたときの人数で要る数（条件と同じ並び）。
             <br />
             絵: 建つ前 {plots.filter((p) => plotArts(p).before).length}/{plots.length}・建った {plots.filter((p) => plotArts(p).built).length}/{plots.length}
           </p>
@@ -977,7 +977,7 @@ export default function GameRules() {
             rows={[
               ["人数の係数", `min(max(人数, 1), ${QUEST.scale.maxPeople}) の ${QUEST.scale.exp} 乗（${QUEST.scale.small.below}人未満は ×${QUEST.scale.small.rate}）`, "questScale()"],
               ["その島で要る数", "基準の数 × 人数の係数 を切り上げ（1以上）", "questGoal()"],
-              ["進み", "置かれたまとめからの、島ぜんぶの数（料理の皿数・おつかいの回数・作物の個数）", "questProgress()"],
+              ["進み", "置かれたまとめからの、島ぜんぶの数（料理の皿数・冒険の回数・作物の個数）", "questProgress()"],
               ["遊んだ人を数える窓", `${QUEST.activeDays}日`, "QUEST.activeDays"],
               ["予定地を置く間隔", `${QUEST.placeEveryDays}日`, "QUEST.placeEveryDays"],
               ["同時に建設中にできる軒数", `${QUEST.maxBuilding}軒`, "QUEST.maxBuilding"],
@@ -992,7 +992,7 @@ export default function GameRules() {
           <Table
             key={kind}
             no={`7-${i + 1}`}
-            title={`${kind === "stove" ? "かまど" : kind === "field" ? "畑の区画" : "おつかい鶏"}（最大 ${facilitiesOf(kind).length}）`}
+            title={`${kind === "stove" ? "かまど" : kind === "field" ? "畑の区画" : "野鳥"}（最大 ${facilitiesOf(kind).length}）`}
             claim={i === 0 ? "種類ごとに、表の順に1つずつ開く（始まってからの島ぜんぶの数）。開いた施設は、だれでも自分の1口として使える（G-120）。" : undefined}
             from={`${kind === "stove" ? "STOVES" : kind === "field" ? "FIELDS" : "HENS"}・questGoal()・isOpen()・nextFacility()`}
           >
@@ -1030,7 +1030,7 @@ export default function GameRules() {
                   </th>
                   <td className="gr-wrap">{m.holds}</td>
                   <td className="gr-left">
-                    おつかい鶏<small>山札{m.cards}枚</small>
+                    野鳥<small>山札{m.cards}枚</small>
                     {CROPS.some((c) => c.id === m.id) && (
                       <>
                         <br />畑
