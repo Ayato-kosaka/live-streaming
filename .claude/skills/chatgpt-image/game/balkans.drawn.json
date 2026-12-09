@@ -1150,6 +1150,62 @@
    }
   }
  },
+ "crop-tomato-grow": {
+  "job": "crop-tomato-grow",
+  "v": 1,
+  "prompt_sha": "f271d2450d",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18f9fb-5e20-83ee-95ff-279f82fd50c7",
+  "drawn": "2026-12-09",
+  "step": 23,
+  "thread": "s23-crop-wheat-grow",
+  "refs": [
+   "ref-farm-plot-sprout-farm-plot-sprout-a833395c.png",
+   "ref-crop-tomato-crop-tomato-e50e29f1.png"
+  ],
+  "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+  "haze_dropped": 9372,
+  "alpha_step": 12,
+  "file": "/game/prop/crop-tomato-grow.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ],
+  "cutout": false,
+  "specks_dropped": 86,
+  "obj_h_raw": 850,
+  "need_h": 192.0,
+  "scale": 0.3302,
+  "bytes": 32596,
+  "shadow": {
+   "px": 17,
+   "dropped": true
+  },
+  "overlay": {
+   "on": "farm-plot-empty",
+   "box": [
+    0.18,
+    0.0,
+    0.77,
+    0.625
+   ]
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 850px / 要 192px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/26158（0.00%）・穴 25（7074px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 31.8KB / 見込み 21.5KB ×1.5 = 32.2KB"
+   }
+  }
+ },
  "crop-wheat": {
   "job": "crop-wheat",
   "v": 1,
@@ -1190,6 +1246,118 @@
    "A12": {
     "ok": true,
     "value": "webp 14.8KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
+ "crop-wheat-grow": {
+  "job": "crop-wheat-grow",
+  "v": 1,
+  "prompt_sha": "3b7f90ba7a",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18f9fb-5e20-83ee-95ff-279f82fd50c7",
+  "drawn": "2026-12-09",
+  "step": 23,
+  "thread": "s23-crop-wheat-grow",
+  "refs": [
+   "ref-farm-plot-sprout-farm-plot-sprout-a833395c.png",
+   "ref-crop-wheat-crop-wheat-96052ea2.png"
+  ],
+  "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+  "haze_dropped": 16961,
+  "alpha_step": 12,
+  "file": "/game/prop/crop-wheat-grow.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ],
+  "cutout": false,
+  "specks_dropped": 55,
+  "obj_h_raw": 812,
+  "need_h": 192.0,
+  "scale": 0.3504,
+  "bytes": 27198,
+  "shadow": {
+   "px": 168,
+   "dropped": true
+  },
+  "overlay": {
+   "on": "farm-plot-empty",
+   "box": [
+    0.18,
+    0.0,
+    0.77,
+    0.625
+   ]
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 812px / 要 192px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/22237（0.00%）・穴 9（12721px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 26.6KB / 見込み 21.5KB ×1.5 = 32.2KB"
+   }
+  }
+ },
+ "crop-wheat-ripe": {
+  "job": "crop-wheat-ripe",
+  "v": 1,
+  "prompt_sha": "6d32a877b8",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18f9fb-5e20-83ee-95ff-279f82fd50c7",
+  "drawn": "2026-12-09",
+  "step": 23,
+  "thread": "s23-crop-wheat-grow",
+  "refs": [
+   "ref-farm-plot-sprout-farm-plot-sprout-a833395c.png",
+   "ref-crop-wheat-crop-wheat-96052ea2.png"
+  ],
+  "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+  "haze_dropped": 8069,
+  "alpha_step": 12,
+  "file": "/game/prop/crop-wheat-ripe.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ],
+  "cutout": false,
+  "specks_dropped": 48,
+  "obj_h_raw": 844,
+  "need_h": 192.0,
+  "scale": 0.337,
+  "bytes": 31308,
+  "shadow": {
+   "px": 9,
+   "dropped": true
+  },
+  "overlay": {
+   "on": "farm-plot-empty",
+   "box": [
+    0.18,
+    0.0,
+    0.77,
+    0.625
+   ]
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 844px / 要 192px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/24875（0.00%）・穴 40（12520px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 30.6KB / 見込み 21.5KB ×1.5 = 32.2KB"
    }
   }
  },
@@ -2206,7 +2374,7 @@
    },
    "A12": {
     "ok": true,
-    "value": "webp 24.9KB / 見込み 20.9KB ×1.5 = 31.3KB"
+    "value": "webp 24.9KB / 見込み 22.6KB ×1.5 = 34.0KB"
    }
   }
  },
@@ -2265,7 +2433,7 @@
    },
    "A12": {
     "ok": true,
-    "value": "webp 29.7KB / 見込み 27.6KB ×1.5 = 41.3KB"
+    "value": "webp 29.7KB / 見込み 25.6KB ×1.5 = 38.5KB"
    }
   }
  },
@@ -2560,7 +2728,61 @@
    },
    "A12": {
     "ok": true,
-    "value": "webp 13.6KB / 見込み 19.4KB ×1.5 = 29.1KB"
+    "value": "webp 13.6KB / 見込み 15.6KB ×1.5 = 23.4KB"
+   }
+  }
+ },
+ "farm-scarecrow-snow": {
+  "job": "farm-scarecrow-snow",
+  "v": 1,
+  "prompt_sha": "9b74ee2d17",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18f79e-140c-83ec-89bb-0a4ecb157420",
+  "drawn": "2026-12-09",
+  "step": 22,
+  "thread": "s22-farm-plot-sown",
+  "refs": [
+   "ref-farm-plot-empty-farm-plot-empty-2752a15e.png",
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png"
+  ],
+  "alpha_step": 4,
+  "file": "/game/prop/farm-scarecrow-snow.webp",
+  "w": 265,
+  "h": 334,
+  "anchor": [
+   0.487,
+   0.976
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 1260,
+  "need_h": 320.0,
+  "scale": 0.254,
+  "bytes": 12928,
+  "shadow": {
+   "px": 31951,
+   "q95_before": 168,
+   "scale": 0.685
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1260px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 214px（物の 0.04%。湯気・煙なら目で見る）・白い縁 0/7208（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.016・暗5% 0.53・彩度 0.53・影 120.8・影の重心 +168px（右が +）・色 #5B5F7A・黄土の上で 中央値 25.3 段・90%点 49.7 段暗く（線 10・25。30147px）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 0px（背の 0.0%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 12.6KB / 見込み 13.7KB ×1.5 = 20.5KB"
    }
   }
  },

@@ -613,8 +613,24 @@ def trim_haze(arr):
     far = part & (ndi.distance_transform_edt(al < 250) > max(2.5, oh * 0.005)) & ~shadow_mask(arr)
     out = arr.copy()
     out[..., 3][far] = 0
+    # 靄で本体とつながっていた小さな粒（A7 の「離れた粒」と同じ数え方: alpha 128 以上の 8 近傍のかたまりで 200px 未満。
+    # いちばん大きいかたまりは残す）を、まわりの半端な alpha ごと落とす（作物の葉の先・花びらの欠け）
+    al2 = out[..., 3]
+    opaque = al2 >= 128
+    lab, n = ndi.label(opaque, structure=np.ones((3, 3)))
+    dropped_specks = 0
+    if n > 1:
+        sizes = ndi.sum(opaque, lab, np.arange(1, n + 1))
+        big = int(np.argmax(sizes)) + 1
+        small_ids = [i + 1 for i, sz in enumerate(sizes) if sz < 200 and i + 1 != big]
+        if small_ids:
+            small = np.isin(lab, small_ids)
+            ring = ndi.binary_dilation(small, iterations=3) & (al2 < 128) & ~ndi.binary_dilation(opaque & ~small,
+                                                                                                 iterations=3)
+            al2[small | ring] = 0
+            dropped_specks = int(small.sum())
     out, _ = tidy_rgba(out)
-    return out, int(far.sum())
+    return out, int(far.sum()) + dropped_specks
 
 
 def transparent_enough(arr) -> float:
@@ -807,6 +823,11 @@ def bake(spec, cat, root, work, only=None, concept_out: Path | None = None) -> i
             t2[..., 3][t2[..., 3] >= 250] = 255
             t2[..., 3][t2[..., 3] <= NOISE_A] = 0
             t2[..., :3][t2[..., 3] == 0] = 0
+            if it.get("alpha_step"):     # 下の alpha_step と同じ（境目の半端な alpha を丸める）
+                st_ = int(it["alpha_step"])
+                m = (t2[..., 3] > 0) & (t2[..., 3] < 250)
+                t2[..., 3][m] = np.clip(np.round(t2[..., 3][m].astype(float) / st_) * st_, NOISE_A + 1, 249).astype(np.uint8)
+                rec["alpha_step"] = st_
             dst = root / "site/public" / a["file"].lstrip("/")
             dst.parent.mkdir(parents=True, exist_ok=True)
             Image.fromarray(t2, "RGBA").save(dst, "WEBP", quality=85, method=6)

@@ -390,6 +390,15 @@
    0.974
   ]
  },
+ "crop-tomato-grow": {
+  "src": "/game/prop/crop-tomato-grow.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
  "crop-wheat": {
   "src": "/game/material/crop-wheat.webp",
   "w": 320,
@@ -397,6 +406,24 @@
   "anchor": [
    0.484,
    0.977
+  ]
+ },
+ "crop-wheat-grow": {
+  "src": "/game/prop/crop-wheat-grow.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
+  ]
+ },
+ "crop-wheat-ripe": {
+  "src": "/game/prop/crop-wheat-ripe.webp",
+  "w": 718,
+  "h": 491,
+  "anchor": [
+   0.472,
+   0.959
   ]
  },
  "discount-store": {
@@ -571,6 +598,15 @@
   "anchor": [
    0.485,
    0.944
+  ]
+ },
+ "farm-scarecrow-snow": {
+  "src": "/game/prop/farm-scarecrow-snow.webp",
+  "w": 265,
+  "h": 334,
+  "anchor": [
+   0.487,
+   0.976
   ]
  },
  "ferris-wheel:before": {

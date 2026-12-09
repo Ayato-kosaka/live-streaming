@@ -955,7 +955,9 @@
      "key": "crop-wheat"
     }
    ],
-   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
   },
   "crop-wheat-ripe": {
    "refs": [
@@ -966,7 +968,9 @@
      "key": "crop-wheat"
     }
    ],
-   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
   },
   "crop-tomato-grow": {
    "refs": [
@@ -977,7 +981,9 @@
      "key": "crop-tomato"
     }
    ],
-   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
   },
   "crop-tomato-ripe": {
    "refs": [
@@ -988,7 +994,9 @@
      "key": "crop-tomato"
     }
    ],
-   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
   },
   "crop-onion-grow": {
    "refs": [
@@ -999,7 +1007,9 @@
      "key": "crop-onion"
     }
    ],
-   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
   },
   "crop-onion-ripe": {
    "refs": [
@@ -1010,7 +1020,9 @@
      "key": "crop-onion"
     }
    ],
-   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
   },
   "crop-garlic-grow": {
    "refs": [
@@ -1021,7 +1033,9 @@
      "key": "crop-garlic"
     }
    ],
-   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
   },
   "crop-garlic-ripe": {
    "refs": [
@@ -1032,7 +1046,9 @@
      "key": "crop-garlic"
     }
    ],
-   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
   },
   "crop-potato-grow": {
    "refs": [
@@ -1043,7 +1059,9 @@
      "key": "crop-potato"
     }
    ],
-   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
   },
   "crop-potato-ripe": {
    "refs": [
@@ -1054,7 +1072,9 @@
      "key": "crop-potato"
     }
    ],
-   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
   },
   "crop-carrot-grow": {
    "refs": [
@@ -1065,7 +1085,9 @@
      "key": "crop-carrot"
     }
    ],
-   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
   },
   "crop-carrot-ripe": {
    "refs": [
@@ -1076,7 +1098,9 @@
      "key": "crop-carrot"
     }
    ],
-   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
   },
   "crop-paprika-grow": {
    "refs": [
@@ -1087,7 +1111,9 @@
      "key": "crop-paprika"
     }
    ],
-   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
   },
   "crop-paprika-ripe": {
    "refs": [
@@ -1098,7 +1124,9 @@
      "key": "crop-paprika"
     }
    ],
-   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）"
+   "why": "並びは芽の出た畑、作物の見た目はその作物の札（0066 表3）",
+   "alpha_step": 12,
+   "trim_haze": true
   },
   "store-shelf": {
    "trim_haze": true,
@@ -1114,6 +1142,9 @@
   },
   "farm-ridge-snow": {
    "trim_haze": true
+  },
+  "farm-scarecrow-snow": {
+   "alpha_step": 4
   }
  },
  "refs_note": "参照 {\"file\": …} は、配信の写真の置き場（game_art.py の --refs）からの相対の道。写真そのものは置かない（オーナーの写真・配信の静止画）"
