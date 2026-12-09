@@ -510,6 +510,13 @@ const WARDROBE: HouseDef & { site: string } = {
   site: "R14",
 };
 
+/*
+ * 売店（市場の買い取り台を置く建物。オーナー 2026-12-09「売店は安売りスーパー風の建物」）。
+ * 市場の屋台の奥（北）に、屋台を前に並べる形で建てる（市場の通りの南はかまどの広場、東は川で空きが無い）。
+ * 入口の前は屋台がふさぐので、立つ所は通りの東の端（橋のたもとの広場の手前）に置く
+ */
+const STORE: HouseDef = { ...house(812, 758, 120, 40, 112, "discount-store", "roof", 668, "hall-museum"), stand: [880, 884] };
+
 export const BALKANS: IslandDef = {
   key: "balkans",
   world: { w: 2700, h: 1800 },
@@ -671,6 +678,7 @@ export const BALKANS: IslandDef = {
   ],
   wardrobe: WARDROBE,
   petShop: PET_SHOP,
+  store: STORE,
   residentsWander: [
     { area: "town-square", x: 1430, y: 960, rx: 175, ry: 90, max: 4 },
     { area: "market-lane", x: 790, y: 880, rx: 120, ry: 30, max: 2 },

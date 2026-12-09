@@ -274,6 +274,11 @@ export type IslandDef = {
    * ペット屋（猫を買う所。決定の記録 0061）。広場から歩いて近い、街の外れ。無い島は欄を持たない
    */
   petShop?: (HouseDef & { site: string }) | null;
+  /**
+   * 売店（市場の買い取り台を置く建物。絵の鍵 `discount-store`。`keepers.ts`）。市場の近くに建てる。
+   * 主（ネクストレベルニキ）が前に立つ。無い島は欄ごと無い
+   */
+  store?: HouseDef | null;
   /** 住人の歩く楕円（上から順に `FOLK_MAX` 人まで割り当てる） */
   residentsWander: WanderDef[];
   /** 引きのための島の外形（box）と、スマホで西へ寄せる上限（単位）。数の定数は `layout.ts` */

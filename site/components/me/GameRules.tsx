@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import * as G from "@/content/game";
 import {
-  BUYBACK,
+  ORDERS,
   CARD_VALUE,
   DECK_SIZE,
   DISH_MARKUP,
@@ -22,7 +22,7 @@ import {
   STOVES,
   TUTORIAL_ERRAND,
   TUTORIAL_JEWELS,
-  buybackPrice,
+  orderPrice,
   cheapestInputs,
   dishKey,
   dishValue,
@@ -74,7 +74,7 @@ const SHOWN = new Set([
   "DISH_MARKUP",
   "MARKET_MARGIN",
   "RECIPE_PRICE_FACTOR",
-  "BUYBACK",
+  "ORDERS",
   "RECIPE_STARS_TO_UNLOCK",
   "ERRAND_TIERS",
   "MASTERY_STEPS",
@@ -373,8 +373,8 @@ export default function GameRules() {
       <Table
         no="3"
         title="料理とレシピ"
-        claim={`料理のめやすは材料のめやすから決まる。市場で材料をいちばん安く買って作り、買い取り台に売ると ${pct(MARKET_MARGIN[0], 0)}〜${pct(MARKET_MARGIN[1], 0)} の儲け。`}
-        from="GAME_RECIPES・recipeOrder()・inputValue()・dishValue()・buybackPrice()・cheapestInputs()・marketMargin()・recipePrice()・recipeGate()・questDishes()"
+        claim={`料理のめやすは材料のめやすから決まる。市場で材料をいちばん安く買って作り、住人の注文に納めると ${pct(MARKET_MARGIN[0], 0)}〜${pct(MARKET_MARGIN[1], 0)} の儲け。`}
+        from="GAME_RECIPES・recipeOrder()・inputValue()・dishValue()・orderPrice()・cheapestInputs()・marketMargin()・recipePrice()・recipeGate()・questDishes()"
       >
         <table className="gr-t">
           <thead>
@@ -385,7 +385,7 @@ export default function GameRules() {
               <th scope="col">調理時間</th>
               <th scope="col">材料のめやす</th>
               <th scope="col">料理のめやす</th>
-              <th scope="col">買い取り</th>
+              <th scope="col">注文のお礼</th>
               <th scope="col">市場で買って作る儲け</th>
               <th scope="col">レシピの値段</th>
               <th scope="col" className="gr-l">レシピ屋に並ぶ条件</th>
@@ -412,7 +412,7 @@ export default function GameRules() {
                   <td>{minutes(r.minutes)}</td>
                   <td>{num(inputValue(slug))}</td>
                   <td>{num(dishValue(slug))}</td>
-                  <td>{num(buybackPrice(slug))}</td>
+                  <td>{num(orderPrice(slug))}</td>
                   <td className={ok ? undefined : "gr-bad"}>
                     {pct(m)}
                     <small>（材料 {num(cheapestInputs(slug))}）</small>
@@ -594,7 +594,7 @@ export default function GameRules() {
         no="7"
         title="値段の式"
         claim="値段はすべて材料1枚のめやすから機械で出る。1軒ずつ・1品ずつ手で決めた値段は無い。"
-        from="CARD_VALUE・DISH_MARKUP・RECIPE_PRICE_FACTOR・MARKET.fee・QUEST・materialValue()・dishValue()・recipePrice()・buybackPrice()・questNeeds()・questGoal()"
+        from="CARD_VALUE・DISH_MARKUP・RECIPE_PRICE_FACTOR・MARKET.fee・QUEST・materialValue()・dishValue()・recipePrice()・orderPrice()・questNeeds()・questGoal()"
       >
         <KV
           rows={[
@@ -604,7 +604,7 @@ export default function GameRules() {
               `材料のめやすの合計 ×（${DISH_MARKUP.base} + ${DISH_MARKUP.perMinute} × 調理時間の分。上限${DISH_MARKUP.maxMinutes}分）を丸める`,
               "dishValue()",
             ],
-            ["買い取りの値段", `料理のめやす − 手数料（${pct(MARKET.fee, 0)}、切り捨て、最低1）`, "buybackPrice()"],
+            ["注文のお礼（1皿）", `料理のめやす − 手数料（${pct(MARKET.fee, 0)}、切り捨て、最低1）`, "orderPrice()"],
             ["レシピの値段", `料理のめやす × ${RECIPE_PRICE_FACTOR} を10コイン単位に丸める。はじめの1品は0`, "recipePrice()"],
             ["建設クエストの料理の皿数（基準）", `${QUEST.dishCoins} ÷ 条件の料理の数 ÷ 料理のめやす を切り上げ（1皿以上）`, "questNeeds()"],
             ["人数の係数", `min(max(人数, 1), ${QUEST.scale.maxPeople}) の ${QUEST.scale.exp} 乗`, "questScale()"],
@@ -617,8 +617,8 @@ export default function GameRules() {
       <Table
         no="8"
         title="市場"
-        claim={`ほかの人が売りに出したものを買い、自分のものを売りに出せる。料理は買い取り台で、1日${BUYBACK.perDay}皿までいつでも売れる。`}
-        from="MARKET・BUYBACK・MARKET_MARGIN・marketFee()・priceSteps()"
+        claim={`ほかの人が売りに出したものを買い、自分のものを売りに出せる。料理は住人の注文の板（1日${ORDERS.board}枚）に納めると、お礼のコインが入る（1人1日${ORDERS.perDay}枚まで）。`}
+        from="MARKET・ORDERS・MARKET_MARGIN・marketFee()・priceSteps()"
       >
         <KV
           rows={[
@@ -630,7 +630,7 @@ export default function GameRules() {
             ["1回に出せる個数の上限", `${MARKET.maxQty}個`, "MARKET.maxQty"],
             ["売れずに戻るまで", `${MARKET.hours}時間`, "MARKET.hours"],
             ["1回に買える個数", `${MARKET.maxBuy}個`, "MARKET.maxBuy"],
-            ["買い取り台の上限", `1人1日${BUYBACK.perDay}皿（日本時間の朝4時で変わる）`, "BUYBACK.perDay"],
+            ["注文の板", `1日${ORDERS.board}枚・1人1日${ORDERS.perDay}枚まで納められる（日本時間の朝4時で変わる）`, "ORDERS.board・ORDERS.perDay"],
             ["買って作って売る儲けの幅", `${pct(MARKET_MARGIN[0], 0)}〜${pct(MARKET_MARGIN[1], 0)}`, "MARKET_MARGIN"],
           ]}
         />

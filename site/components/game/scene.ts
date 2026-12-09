@@ -56,7 +56,9 @@ import {
   AYATO_WALK_ROW,
   AYATO_WALK_SRC,
 } from "@/lib/ayatoArt";
-import { ART, bridgeArt, gameSize, plotArt, sceneDish, spriteArt, stoveArt, townArt, type Art } from "./art";
+import { ART, bridgeArt, gameSize, plotArt, rideArt, sceneDish, spriteArt, stoveArt, townArt, type Art } from "./art";
+import { KEEPERS, STORE_AT, STORE_LABEL, isKeeper } from "./keepers";
+import { rideOf } from "./rides";
 import { GROUND_RES, paintGround } from "./ground";
 import type { Figure } from "./look";
 import { mockFlagOf, storeKey } from "./local";
@@ -121,7 +123,8 @@ const PET_SHOP_LABEL = "ペット屋";
 export type SceneView = {
   /** 開いているかまどと、その用事（終わる時刻はサーバーの時計） */
   stoves: Record<string, { open: boolean; slug: string | null; endsAt: number | null }>;
-  errand: { endsAt: number } | null;
+  /** おつかい（`tier` は長さの id。乗り物を選ぶ。`rides.ts`） */
+  errand: { endsAt: number; tier?: string } | null;
   /** 建った予定地 */
   built: Record<string, boolean>;
   /** 持たせた料理。描いたキャラクターを持つ人だけ（G-28）。ほかは null */
@@ -414,6 +417,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     { id: "recipe", spot: "recipe", h: def.recipe, label: "レシピ屋" },
     ...(wardrobe ? [{ id: "wardrobe", spot: "wardrobe", h: wardrobe, label: WARDROBE_LABEL }] : []),
     ...(def.petShop ? [{ id: "petshop", spot: "petshop", h: def.petShop, label: PET_SHOP_LABEL }] : []),
+    ...(def.store ? [{ id: STORE_AT, spot: STORE_AT, h: def.store, label: STORE_LABEL }] : []),
   ];
   const propArt = (p: NonNullable<HouseDef["prop"]>) => spriteArt(p.sprite, p.h);
 
@@ -1088,6 +1092,142 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   birdBubble.visible = false;
   over.addChild(birdBubble);
 
+  /*
+   * ---- おつかいの乗り物（島の上。`rides.ts`。オーナー 2026-12-09）----
+   * 出発: 東から来て停まる → 小鳥が乗る → 車体が弾んで小さな煙 → 向きを変えて東へ走り去る。
+   * 帰着: 東から来て停まる → 小鳥が降りる → 向きを変えて東へ走り去る。
+   * 西は桟橋と海なので、乗り物は桟橋の東の石畳だけを行き来する（桟橋を横切らない）。
+   * 板が開いているあいだは進めない（板を閉じたときに島の上で見られる）。動きを減らす設定とポスターでは出さない。
+   * 絵（`errand-tram` など）が届くまでは、形の分かる簡単な描き
+   */
+  /* 停まる所は、桟橋（東のふち）と、かまどの広場の西の口のかまどのあいだ（約 80 単位）。乗り物はそこに収まる大きさに縮める */
+  const RIDE_Y = E.y + 62;
+  const RIDE_STOP = E.x + 63;
+  const RIDE_K = 0.78;
+  /** 来る・停まる・乗る（降りる）・去るの時刻（秒） */
+  const RIDE_IN = 1.3;
+  const RIDE_BOARD = RIDE_IN + 0.35;
+  const RIDE_GO = RIDE_IN + 1.0;
+  const RIDE_END = RIDE_GO + 1.5;
+  const rideBox = new Container();
+  rideBox.visible = false;
+  rideBox.position.set(RIDE_STOP, RIDE_Y);
+  rideBox.zIndex = RIDE_Y;
+  things.addChild(rideBox);
+  tag(rideBox, "errand-ride", "fx", () => RIDE_Y);
+  const rideSmoke = new Graphics();
+  rideBox.addChild(rideSmoke);
+  const rideBody = new Container();
+  rideBox.addChild(rideBody);
+  const rideG = new Graphics();
+  rideBody.addChild(rideG);
+  const rideImg = new Sprite(Texture.EMPTY);
+  rideBody.addChild(rideImg);
+  const rideWheels = new Graphics();
+  rideBox.addChild(rideWheels);
+  let ride: { kind: "depart" | "arrive"; t: number; tier: string; len: number; wheels: number[]; r: number } | null = null;
+  /** 前に見たおつかい（undefined はまだ見ていない。はじめの1回は動きを出さない） */
+  let lastErrand: { endsAt: number; tier?: string } | null | undefined = undefined;
+  let lastBack = false;
+
+  function drawRide(tier: string) {
+    const R = rideOf(tier);
+    const g = rideG;
+    g.clear();
+    const dark = 0x33302b;
+    const glass = 0xcfe8f2;
+    const L = R.len;
+    const art = rideArt(R.key);
+    rideImg.visible = false;
+    let wheels: number[];
+    let r = 6;
+    if (art) {
+      void needArt(art).then((t) => {
+        if (!t || !ride) return;
+        rideImg.texture = t;
+        fit(rideImg, art);
+        rideImg.visible = true;
+        g.clear();
+      });
+    }
+    g.ellipse(0, 2, L * 0.55, 7).fill({ color: 0x2f3d26, alpha: 0.25 });
+    if (R.key === "errand-tram") {
+      const H = 36;
+      g.moveTo(-6, -H).lineTo(-14, -H - 12).lineTo(8, -H - 12).stroke({ color: dark, width: 2.5 });
+      g.roundRect(-L / 2, -H, L, H - 4, 7).fill(R.body).stroke({ color: dark, width: 2 });
+      g.rect(-L / 2 + 1, -14, L - 2, 6).fill(R.trim);
+      for (let i = 0; i < 5; i++) g.roundRect(-L / 2 + 8 + i * 15.5, -H + 6, 12, 12, 2.5).fill(glass).stroke({ color: dark, width: 1.4 });
+      g.roundRect(L / 2 - 10, -H + 6, 7, 13, 2).fill(glass).stroke({ color: dark, width: 1.4 });
+      wheels = [-L / 2 + 16, -L / 2 + 28, L / 2 - 28, L / 2 - 16];
+      r = 4.5;
+    } else if (R.key === "errand-minibus") {
+      const H = 34;
+      g.moveTo(-L / 2, -4).lineTo(-L / 2, -H + 6).quadraticCurveTo(-L / 2, -H, -L / 2 + 6, -H).lineTo(L / 2 - 14, -H).lineTo(L / 2, -H + 14).lineTo(L / 2, -4).closePath().fill(R.body).stroke({ color: dark, width: 2 });
+      g.rect(-L / 2 + 1, -15, L - 2, 5).fill(R.trim);
+      for (let i = 0; i < 3; i++) g.roundRect(-L / 2 + 5 + i * 13, -H + 6, 10, 11, 2).fill(glass).stroke({ color: dark, width: 1.3 });
+      g.moveTo(L / 2 - 13, -H + 6).lineTo(L / 2 - 3, -H + 16).lineTo(L / 2 - 13, -H + 16).closePath().fill(glass).stroke({ color: dark, width: 1.3 });
+      wheels = [-L / 2 + 13, L / 2 - 13];
+    } else {
+      const H = 42;
+      g.roundRect(-L / 2, -H, L, H - 4, 8).fill(R.body).stroke({ color: dark, width: 2 });
+      g.rect(-L / 2 + 1, -16, L - 2, 5).fill(R.trim);
+      g.roundRect(-L / 2 + 6, -H + 6, L - 24, 14, 3).fill(glass).stroke({ color: dark, width: 1.4 });
+      for (let i = 1; i < 4; i++) g.moveTo(-L / 2 + 6 + ((L - 24) * i) / 4, -H + 6).lineTo(-L / 2 + 6 + ((L - 24) * i) / 4, -H + 20).stroke({ color: dark, width: 1.2 });
+      g.roundRect(L / 2 - 14, -H + 6, 10, 17, 3).fill(glass).stroke({ color: dark, width: 1.4 });
+      wheels = [-L / 2 + 18, -L / 2 + 34, L / 2 - 20];
+    }
+    return { len: L, wheels, r };
+  }
+  function startRide(kind: "depart" | "arrive", tier: string) {
+    const d = drawRide(tier);
+    ride = { kind, t: 0, tier, ...d };
+    rideBox.visible = true;
+  }
+  const easeOut = (x: number) => 1 - (1 - x) ** 3;
+  const easeIn = (x: number) => x ** 2.4;
+  /** 乗り物の動き。板が開いているあいだ（`paused`）は止めておく */
+  function stepRide(dt: number) {
+    const a = ride;
+    if (!a) return;
+    if (!paused) a.t += dt;
+    const t = a.t;
+    let x: number;
+    let moving = true;
+    if (t < RIDE_IN) x = RIDE_STOP + 120 * (1 - easeOut(t / RIDE_IN));
+    else if (t < RIDE_GO) {
+      x = RIDE_STOP;
+      moving = false;
+    } else x = RIDE_STOP + 220 * easeIn(Math.min(1, (t - RIDE_GO) / (RIDE_END - RIDE_GO)));
+    rideBox.position.set(x, RIDE_Y);
+    /* 来るときは西向き（絵を返す）、去るときは東向き。向きを変える一瞬だけ、少し縮めて回ったように見せる */
+    const turn = t >= RIDE_GO ? Math.min(1, (t - RIDE_GO) / 0.18) : 0;
+    rideBox.scale.set((t < RIDE_GO ? -1 : 0.6 + 0.4 * turn) * RIDE_K, RIDE_K);
+    /* 来るときと去るときは、うすく出て・うすく消える（かまどの前を通る間は透けている） */
+    rideBox.alpha = Math.min(1, t / 0.6, Math.max(0, (RIDE_END - t) / 0.7));
+    /* 弾み: 走るあいだは小さく、停まった直後に1回大きく、出る前にエンジンで細かく */
+    const idle = !moving && t > RIDE_BOARD;
+    rideBody.y = moving ? -Math.abs(Math.sin(t * 16)) * 1.6 : idle ? -Math.abs(Math.sin(t * 34)) * 1.2 : -Math.max(0, Math.sin((t - RIDE_IN) * 9)) * 2.4 * Math.max(0, 1 - (t - RIDE_IN) * 3);
+    rideWheels.clear();
+    const spin = moving ? t * 14 : 0;
+    for (const wx of a.wheels) {
+      rideWheels.circle(wx, -4, a.r).fill(0x33302b);
+      rideWheels.circle(wx, -4, a.r * 0.45).fill(0x9a958c);
+      rideWheels.moveTo(wx + Math.cos(spin) * a.r * 0.8, -4 + Math.sin(spin) * a.r * 0.8).lineTo(wx - Math.cos(spin) * a.r * 0.8, -4 - Math.sin(spin) * a.r * 0.8).stroke({ color: 0xe8e3d8, width: 1.2 });
+    }
+    /* 小さな煙（トラムは出さない）。出る前のエンジンと、走り出し */
+    rideSmoke.clear();
+    if (a.tier !== "s" && t > RIDE_BOARD) {
+      for (let i = 0; i < 3; i++) {
+        const p = (t * 1.3 + i / 3) % 1;
+        rideSmoke.circle(-a.len / 2 - 4 - p * 16, -8 - p * 12, 3 + p * 6).fill({ color: 0xece8de, alpha: 0.75 * (1 - p) });
+      }
+    }
+    if (t >= RIDE_END) {
+      ride = null;
+      rideBox.visible = false;
+    }
+  }
+
   /* ---- 予定地。建つまでは名所ごとの「建つ前」の姿、建ったら名所（工事の動きのあとに出る）。空き地は描かない ---- */
   type PlotV = { site: PlotSite; s: Sprite; front: Sprite | null; sign: SignV | null; built: boolean | null; anim: number };
   const plots = new Map<string, PlotV>();
@@ -1288,6 +1428,68 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         layoutFolkHeld(v);
       });
     });
+  }
+  /*
+   * 施設の主（実際に出会った2人。`keepers.ts`）。歩かない（楕円の幅 0）住人として並べ、近づくと「話す」。
+   * 立つのは施設の入口の東の脇（入口の前の立つ所はふさがない）。絵は目録の鍵、届くまでは住人の仮の姿
+   */
+  if (!poster) {
+    for (const k of KEEPERS) {
+      const h = k.at === "recipe" ? def.recipe : def.store;
+      const art = ART[k.id];
+      if (!h || !art?.src) continue;
+      const x = h.stand[0] + k.dx;
+      const y = h.stand[1] + k.dy;
+      const box = new Container();
+      const body = new Container();
+      box.addChild(body);
+      const fig = new Sprite(Texture.EMPTY);
+      body.addChild(fig);
+      const held = new Sprite(Texture.EMPTY);
+      held.visible = false;
+      body.addChild(held);
+      const sh = new Graphics();
+      sh.ellipse(1, 1, 15, 5).fill({ color: 0x2f3d26, alpha: 0.28 });
+      box.addChildAt(sh, 0);
+      box.position.set(x, y);
+      box.zIndex = y;
+      box.visible = false;
+      things.addChild(box);
+      const v: FolkV = {
+        icon: k.id,
+        box,
+        body,
+        fig,
+        held,
+        heldData: null,
+        fw: 26,
+        fh: 52,
+        foot: [art.foot[0], art.foot[1]],
+        x,
+        y,
+        tx: x,
+        ty: y,
+        hx: x,
+        hy: y,
+        rx: 0,
+        ry: 0,
+        wait: 1e9,
+        t: 0,
+        talk: false,
+        hold: false,
+      };
+      folk.push(v);
+      obstacles.push({ x, y: y - 2, r: 10 });
+      tag(box, k.id, "person", () => v.y);
+      void needArt(art).then((t) => {
+        if (!t) return;
+        fig.texture = t;
+        fit(fig, art);
+        v.fw = Math.abs(fig.width);
+        v.fh = Math.abs(fig.height);
+        box.visible = true;
+      });
+    }
   }
   function layoutFolkHeld(v: FolkV) {
     const h = v.heldData;
@@ -1737,6 +1939,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (id === "recipe") return { x: def.recipe.x, y: def.recipe.y, h: def.recipe.h };
     if (id === "wardrobe") return wardrobe ? { x: wardrobe.x, y: wardrobe.y, h: wardrobe.h } : null;
     if (id === "petshop") return def.petShop ? { x: def.petShop.x, y: def.petShop.y, h: def.petShop.h } : null;
+    if (id === STORE_AT) return def.store ? { x: def.store.x, y: def.store.y, h: def.store.h } : null;
     if (id.startsWith("plot:")) {
       const p = def.plotSites.find((q) => q.id === id.slice(5));
       return p ? { x: p.x, y: p.y, h: p.h } : null;
@@ -1748,7 +1951,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     return null;
   }
   /** 屋根を入れる持ち上げの的になる遊び場（家と予定地） */
-  const liftable = (id: string) => id.startsWith("town:") || id === "recipe" || id === "wardrobe" || id === "petshop" || id.startsWith("plot:");
+  const liftable = (id: string) => id.startsWith("town:") || id === "recipe" || id === "wardrobe" || id === "petshop" || id === STORE_AT || id.startsWith("plot:");
   /** 持ち上げのいちばん近い遊び場（住人に焦点が移っても、屋根は入れたままにする） */
   let liftSpot: string | null = null;
   /**
@@ -2498,7 +2701,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
        会話を開くのは住人を押して着いたときと同じ口（onArrive("folk:<icon>")） */
     if (!calledOut && !talkedOnce && !paused && !me.target && now - landedAt >= CALL_AFTER) {
       for (const f of folk) {
-        if (!f.box.visible || Math.hypot(f.x - me.x, (f.y - me.y) * 1.3) > CALL_NEAR) continue;
+        if (!f.box.visible || isKeeper(f.icon) || Math.hypot(f.x - me.x, (f.y - me.y) * 1.3) > CALL_NEAR) continue;
         calledOut = true;
         f.wait = Math.max(f.wait, 1.5);
         ev.onArrive(`folk:${f.icon}`);
@@ -2650,6 +2853,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       stepNpc(dt);
       stepFocus(now);
       stepBuild(dt, t);
+      stepRide(dt);
       tellMove(now);
       /* 押しっぱなしの向きは、島が画面の外へ出たら捨てる（ホイールで送った・キーの押し上げを画面の外で離した） */
       if (keys.size && (tick & 7) === 0 && !hostOnScreen()) keys.clear();
@@ -2696,10 +2900,21 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         st.bubble.visible = done && st.bubbleDish.texture !== Texture.EMPTY;
         st.smoke.visible = busy && !done;
       }
-      const back = !!view.errand && view.errand.endsAt <= sn;
-      if (birdHome) birdHome.visible = !view.errand;
-      if (birdBack) birdBack.visible = back;
-      birdBubble.visible = back;
+      const cur = view.errand;
+      const back = !!cur && cur.endsAt <= sn;
+      /* 出かけた・帰ってきたの変わり目で、乗り物を動かす（はじめに見たときは動かさない） */
+      if (lastErrand !== undefined && !reduced?.matches) {
+        if (cur && !lastErrand && !back) startRide("depart", cur.tier ?? "s");
+        else if (cur && back && lastErrand && !lastBack) startRide("arrive", cur.tier ?? "s");
+      }
+      lastErrand = cur;
+      lastBack = back;
+      /* 乗るまでは止まり木に、降りるまでは帰ってきた小鳥を出さない */
+      const boarding = ride?.kind === "depart" && ride.t < RIDE_BOARD;
+      const riding = ride?.kind === "arrive" && ride.t < RIDE_BOARD;
+      if (birdHome) birdHome.visible = !cur || boarding;
+      if (birdBack) birdBack.visible = back && !riding;
+      birdBubble.visible = back && !riding;
     }
     for (const st of stoves.values()) {
       if (st.bubble.visible) st.bubble.pivot.y = Math.sin(t * 3) * 3;

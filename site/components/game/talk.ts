@@ -15,6 +15,7 @@
 
 import { COMMON_GREET, COMMON_HOURS, COMMON_LINES, COMMON_TRIP, VOICES, greetOf, linesOf } from "@/content/chatter";
 import { greetingNow } from "@/components/island/villagers";
+import { KEEPERS, keeperOf } from "./keepers";
 
 /** 1回の会話で話す言葉の数の上限（4回目の押しで閉じる。interaction.md 4.3） */
 export const TALK_LINES = 3;
@@ -48,7 +49,9 @@ function shuffled(n: number, rand: () => number): number[] {
  */
 export function talkLines(icon: string, now: Date = new Date(), rand: () => number = Math.random): string[] {
   const out: string[] = [];
-  if (!greeted) {
+  /* 施設の主（`keepers.ts`）は挨拶をはさまず、自分の言葉だけを話す */
+  const keeper = keeperOf(icon);
+  if (!keeper && !greeted) {
     greeted = true;
     const kind = greetingNow();
     if (kind) {
@@ -56,7 +59,7 @@ export function talkLines(icon: string, now: Date = new Date(), rand: () => numb
       if (sayable(g)) out.push(g);
     }
   }
-  const lines = linesOf(icon, now).filter(sayable);
+  const lines = (keeper ? [...keeper.lines] : linesOf(icon, now)).filter(sayable);
   if (!lines.length) return out;
   let q = queues.get(icon);
   /* 言葉の数が変わった（旅の段が替わって1本入れ替わった、など）ら並べ直す */
@@ -101,5 +104,6 @@ export function resetTalk() {
 export function allSayings(): string[] {
   const out: string[] = [...COMMON_HOURS, ...COMMON_TRIP, ...COMMON_LINES, COMMON_GREET.first, COMMON_GREET.back];
   for (const v of VOICES) out.push(...(v.hours ?? []), ...(v.trip ?? []), ...v.lines, v.greet.first, v.greet.back);
+  for (const k of KEEPERS) out.push(...k.lines);
   return out;
 }
