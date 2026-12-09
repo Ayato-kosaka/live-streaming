@@ -278,4 +278,5 @@
 | G-24 | レシピ屋に「前の料理を★N まで作ると、次のレシピが並びます」の1行と、並んでいないレシピの見せ方がまだ無い（口は `locked` で断る。並んだレシピは `Me.shelf` に控えて閉じない） | #1650 |
 | G-35 | 建設クエストの一覧に「届ける」操作がまだ無い（口の `deliver` と見本は在る。持っている条件の料理の数と「あと◯皿」を並べ、1〜`QUEST.maxDeliver` 皿を届ける） | #1650 |
 | G-50 | 案内（`components/game/tutorial.ts`）が、はじめのジュエルの残り（`Me.jewels.starter`）で「すすめる」の段を出し続けていない（出す先は `tutorialSkip` が返す。おつかいの段は小の冒険だけを光らせる `TUTORIAL_ERRAND`） | #1650 |
+| G-96〜G-99 | 近景のほかの人の印のルール（`gameWalk`・`gameWalkPass`）は、`ship.yml` では出ない。統合のあと手で出す（`firebase deploy --only firestore:rules`。口の `walkPass` を先に出す）。出るまでは、印がルールに断られて、ほかの人が見えないだけ | #1650 |
 | G-55 | 止めを外す条件の (1) がまだ: 島の投げ銭の Stripe の問い合わせにジュエルの付与を書いて出す（(2) の退避は `python/backup/plan.py` の `SUBS` で取る） | #1466 の子 issue |
