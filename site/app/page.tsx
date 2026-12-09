@@ -21,6 +21,7 @@ import NextUp from "@/components/live/NextUp";
 import Icon from "@/components/ui/Icon";
 import Chapter from "@/components/home/Chapter";
 import TripToday, { type TripDay } from "@/components/home/TripToday";
+import Today from "@/components/today/Today";
 import { DAYS, DAY_PAGES, NORDIC_HREF, cityName, dayHref, dayName } from "@/content/nordic";
 import Meishi from "@/components/home/Meishi";
 import Shelf from "@/components/home/Shelf";
@@ -355,6 +356,14 @@ export default function Home() {
             </span>
             <Icon name="right" size={16} className="hjoin-go" />
           </Link>
+          {/* 今日の島（「1年前の今日はジョージアにいました」の札。2026-12-09）。
+              ------------------------------------------------
+              島のくらしの表紙（下の帯・左の列）と、歩く画面のメニューに出していた。
+              オーナー:「一年前の今日はジョージアに居ましたは、これまでセクションの下部に移動してください。
+              寄せた時のメニューには要らない」（`docs/island-misses.md` #362）。
+              **なぜ「これまで」か。** 札の中身の多くは、1年前の今日・歩いた国・作った料理という
+              「ここまでの旅」の話で、この章の問いの答えと同じ向きを向いている。 */}
+          <Today place="page" />
         </Chapter>
 
         <Chapter

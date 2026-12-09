@@ -71,6 +71,7 @@ import {
   FOOT,
   FOOT_TALK,
   NEAR_LIFT_MAX,
+  NEAR_SMALL_K,
   PHONE_MAX,
   REACH,
   REACH_FARM,
@@ -83,6 +84,7 @@ import {
   makeGeo,
   newFacilities,
   sNear,
+  type NearZoom,
 } from "./layout";
 import { farIn, farLayout, type FarOut } from "./farLayout";
 import type { BridgeDef, HouseDef, IslandDef, PlotSite, PosterDef, Rect } from "./islands/types";
@@ -90,6 +92,11 @@ import type { BridgeDef, HouseDef, IslandDef, PlotSite, PosterDef, Rect } from "
 export { ACROSS, FOOT, SPAN_H };
 /** ジョイスティックの半径（画面 px）と、効き始め（割合） */
 const STICK_R = 46;
+/** 向きの決めかた（記録 #362）。横でないときに横へ移る比（ax ≥ ay × これ）と、横のまま居る比。横を優先する */
+const FACE_SIDE_ENTER = 0.7;
+const FACE_SIDE_KEEP = 0.45;
+/** 左右の向きを替える、横の成分の下限（向きの単位ベクトルの |dx|） */
+const FACE_FLIP_MIN = 0.15;
 const STICK_DZ = 0.14;
 /** 押した指がこれより動かず離れたら「押した」（歩く先を決める） */
 const TAP_SLOP = 10;
@@ -246,6 +253,8 @@ export type Scene = {
   setMode: (mode: Mode, opt?: { at?: string; instant?: boolean }) => void;
   /** 引きの解（`farLayout`）。全景のカメラはこれに合わせる */
   setFar: (out: FarOut) => void;
+  /** 近景の段（G-131 の大・小）。`instant` は動きなし（覚えていた段を最初に戻すとき） */
+  setZoom: (z: NearZoom, opt?: { instant?: boolean }) => void;
   /** その住人と話す（止めてこちらを向かせ、カメラを2人のまん中へ）。null で話し終わる */
   talk: (icon: string | null) => void;
   /**
@@ -405,8 +414,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const vw = () => (poster ? Math.round(poster.w * poster.res) : host.clientWidth || window.innerWidth);
   const vh = () => (poster ? Math.round(poster.h * poster.res) : host.clientHeight || window.innerHeight);
   const res = poster ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+  /** 近景の段（G-131 の2段。1 = 大、`NEAR_SMALL_K` = 小）。映す世界の広さを何倍にするか */
+  let nearK = 1;
   /** 近景の倍率（px/単位） */
-  const sN = () => (poster ? poster.res : sNear(vw(), vh()));
+  const sN = () => (poster ? poster.res : sNear(vw(), vh()) / nearK);
   /* 全景は世界の外（海）も映る。枠の地の色と同じ平らな色にして、縁を見せない（interaction.md 1.4） */
   const sea = getComputedStyle(host).getPropertyValue("--gi-sea").trim() || "#3aa8c8";
 
@@ -2656,6 +2667,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   let peekS: number | null = null;
   /** 切り替えの途中（見えている矩形を from から行き先の段へ補間する） */
   let tr: { from: View; target: Mode; t0: number; T: number } | null = null;
+  /** 近景の大・小の切り替えの途中（見えている矩形を from からいまの近景へ補間する） */
+  let zt: { from: View; t0: number; T: number } | null = null;
   /** 最後に描いた矩形と倍率 */
   let lastView: View = { x0: 0, y0: 0, w: 1, h: 1 };
   let lastS = 1;
@@ -2691,7 +2704,22 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       const p = tr.T > 0 ? clamp((now - tr.t0) / tr.T, 0, 1) : 1;
       return lerpView(tr.from, tr.target === "far" ? farView() : nearView(), ease(p));
     }
+    if (zt && mode === "near") {
+      const p = zt.T > 0 ? clamp((now - zt.t0) / zt.T, 0, 1) : 1;
+      if (p < 1) return lerpView(zt.from, nearView(), ease(p));
+      zt = null;
+    }
     return mode === "far" ? farView() : nearView();
+  }
+  /** 近景の段を替える（G-131 の2段）。近景にいれば、いまの矩形から `TRANSITION_MS` でなめらかに寄せ・引く */
+  function setZoom(z: NearZoom, opt?: { instant?: boolean }) {
+    const k = z === "small" ? NEAR_SMALL_K : 1;
+    if (poster || k === nearK) return;
+    const from = lastView;
+    nearK = k;
+    zt = mode === "near" && !tr && !opt?.instant && !reduced?.matches ? { from, t0: performance.now(), T: TRANSITION_MS } : null;
+    foot = footGoal();
+    paintSigns();
   }
   const toWorld = (sx: number, sy: number) => ({ x: lastView.x0 + sx / lastS, y: lastView.y0 + sy / lastS });
 
@@ -3026,6 +3054,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
   const blur = () => keys.clear();
   const noMenu = (e: Event) => e.preventDefault();
+  /** 島の面とジョイスティックの台の touch を、ブラウザの身ぶりに渡さない（記録 #362） */
+  const noTouch = (e: TouchEvent) => {
+    if (e.cancelable) e.preventDefault();
+  };
   if (!poster) {
     surface.addEventListener("pointerdown", down);
     surface.addEventListener("pointermove", move);
@@ -3037,6 +3069,14 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     stickEls.base.addEventListener("pointerup", stickUp);
     stickEls.base.addEventListener("pointercancel", stickUp);
     stickEls.base.addEventListener("contextmenu", noMenu);
+    /* 島の面とジョイスティックの台で始まった指は、ブラウザの身ぶり（端からのスワイプで戻る・引っ張り）に渡さない
+       （オーナー 2026-12-09「サファリなどのモバイルブラウザでジョイスティックとスワイプバックが競合する」。記録 #362）。
+       `touch-action: none` だけでは iOS の戻るの身ぶりは止まらない。指の動きは pointer の側で読むので、touch は捨ててよい。
+       板（メニュー・趣味の板）の中の送りは止めないよう、枠全体ではなくこの2つにだけ付ける */
+    for (const el of [surface, stickEls.base]) {
+      el.addEventListener("touchstart", noTouch, { passive: false });
+      el.addEventListener("touchmove", noTouch, { passive: false });
+    }
     keyEl.addEventListener("keydown", keydown);
     keyEl.addEventListener("keyup", keyup);
     keyEl.addEventListener("focusout", blur);
@@ -3299,9 +3339,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       me.y = p.y;
       const ax = Math.abs(dx);
       const ay = Math.abs(dy);
-      const want: Dir = ax * (me.dir === "side" ? 1 : 1.3) >= ay * (me.dir === "side" ? 1.3 : 1) ? "side" : dy > 0 ? "front" : "back";
+      /* **斜めは横向きを優先する**（オーナー 2026-12-09「ジョイスティックを斜めにすると歩くアニメーションがピクピクする」。記録 #362）。
+         前は 45° の両側に 1.3 倍の幅しか無く、指が斜めで少し揺れるだけで横と前後の絵が入れ替わっていた。
+         横でないときは ax ≥ ay×0.7（水平から約55°まで）で横へ、横のあいだは ax ≥ ay×0.45（約66°まで）なら横のまま。
+         左右の向きは、横の成分がはっきりあるとき（|dx| ≥ 0.15）だけ替える（真上・真下の近くで左右がパタパタしない） */
+      const want: Dir = ax >= ay * (me.dir === "side" ? FACE_SIDE_KEEP : FACE_SIDE_ENTER) ? "side" : dy > 0 ? "front" : "back";
       me.dir = want;
-      if (want === "side") me.left = dx < 0;
+      if (want === "side" && ax >= FACE_FLIP_MIN) me.left = dx < 0;
     }
     me.walking = moving;
     me.walkT = moving ? me.walkT + dt : 0;
@@ -3678,9 +3722,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /** 近景の上の丸（`GameLive.tsx`）。3つそろうまでは探し直す（あとから出る丸がある） */
   let hudCache: HTMLElement[] = [];
   function hudEls(): HTMLElement[] {
-    if (hudCache.length >= 3 && hudCache.every((e) => e.isConnected)) return hudCache;
+    if (hudCache.length >= 4 && hudCache.every((e) => e.isConnected)) return hudCache;
     const fr = host.parentElement;
-    hudCache = fr ? [...fr.querySelectorAll<HTMLElement>(".gi-look, .gm-watch, .gi-atlas")] : [];
+    hudCache = fr ? [...fr.querySelectorAll<HTMLElement>(".gi-look, .gm-watch, .gi-atlas, .gi-zoom")] : [];
     return hudCache;
   }
   /* ------------------------------------------------------------ 建物の絵の細かさ（近景の周りだけ元の絵） */
@@ -3922,7 +3966,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       const y0 = br.top - cr.top - 6;
       const x1 = br.right - cr.left + 6;
       const y1 = br.bottom - cr.top + 6;
-      /* 上の丸（島をながめる・時計・島の地図）の下にもぐる札は出さない。字が半分だけ見えて壊れて見えた
+      /* 上の丸（島をながめる・時計・島の地図・近景の大小）の下にもぐる札は出さない。字が半分だけ見えて壊れて見えた
          （「歩いた国」が「国」、「作った料理」が「だ料」。第3周・不具合の低） */
       const huds: [number, number, number, number][] = [];
       for (const e of hudEls()) {
@@ -4096,6 +4140,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     setFar(out) {
       far = out;
     },
+    setZoom,
     talk,
     harvestFx,
     where: () => ({ x: me.x, y: me.y, mode, s: lastS, look: lookSrc }),
@@ -4128,6 +4173,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       stickEls.base.removeEventListener("pointerup", stickUp);
       stickEls.base.removeEventListener("pointercancel", stickUp);
       stickEls.base.removeEventListener("contextmenu", noMenu);
+      for (const el of [surface, stickEls.base]) {
+        el.removeEventListener("touchstart", noTouch);
+        el.removeEventListener("touchmove", noTouch);
+      }
       keyEl.removeEventListener("keydown", keydown);
       keyEl.removeEventListener("keyup", keyup);
       keyEl.removeEventListener("focusout", blur);

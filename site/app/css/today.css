@@ -240,12 +240,16 @@
 @media (min-width: 640px) {
   .today[data-place="corner"] { right: 16px; bottom: 18px; }
 }
-/* PC も右下のまま（0053）。右上はメニューの時計と島の地図の箱で、島のゲーム機能の表紙は
-   板を左の列（看板と一言の下）に置く（`gameisle.css` の `.gi-today`。interaction.md 3.7） */
+/* PC も右下のまま（0053）。島のくらしの表紙には、もう板を置かない（下の `page`） */
 
-/* --- メニューの中（0053。近景と、低い広い枠の全景。interaction.md 3.1）: パネルの流れの中に置く --- */
+/* --- メニューの中（0053）: パネルの流れの中に置く。島のくらしのメニューからは外した（記録 #362）が、置き場の形は残す --- */
 .today[data-place="menu"] { position: relative; width: 100%; }
 .today[data-place="menu"] .today-fold { margin-top: 8px; }
+
+/* --- トップページの「これまで」の章の下（オーナー 2026-12-09「一年前の今日は…は、これまでセクションの下部に移動」。記録 #362）。
+   ページの流れの中に置き、開いた中身もその場（札のすぐ下）に開く --- */
+.today[data-place="page"] { position: relative; width: 100%; margin-top: 14px; }
+.today[data-place="page"] .today-fold { margin-top: 8px; }
 
 /* --- スマホ: 下バーの1段目 --- */
 @media (max-width: 639px) {
