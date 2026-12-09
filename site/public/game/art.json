@@ -212,6 +212,15 @@
   "k": 0.17,
   "state": "plan"
  },
+ "cobble-street:built": {
+  "src": "/game/plot/cobble-street-built.webp",
+  "w": 1147,
+  "h": 750,
+  "anchor": [
+   0.48,
+   0.959
+  ]
+ },
  "coin": {
   "src": "/game/ui/coin.webp",
   "w": 487,
@@ -376,6 +385,15 @@
   "anchor": [
    0.497,
    0.959
+  ]
+ },
+ "drip-coffee:built": {
+  "src": "/game/plot/drip-coffee-built.webp",
+  "w": 526,
+  "h": 575,
+  "anchor": [
+   0.503,
+   0.977
   ]
  },
  "errand-bird": {
@@ -671,11 +689,11 @@
  },
  "light-bookstore:built": {
   "src": "/game/plot/light-bookstore-built.webp",
-  "w": 993,
-  "h": 1024,
+  "w": 806,
+  "h": 860,
   "anchor": [
-   0.454,
-   0.958
+   0.483,
+   0.979
   ],
   "state": "built"
  },
@@ -836,6 +854,15 @@
   "anchor": [
    0.483,
    0.954
+  ]
+ },
+ "oldtown-terrace:built": {
+  "src": "/game/plot/oldtown-terrace-built.webp",
+  "w": 1006,
+  "h": 684,
+  "anchor": [
+   0.526,
+   0.975
   ]
  },
  "olive": {
@@ -1131,6 +1158,24 @@
   ],
   "k": 0.17,
   "state": "plan"
+ },
+ "sarmale-diner:built": {
+  "src": "/game/plot/sarmale-diner-built.webp",
+  "w": 814,
+  "h": 630,
+  "anchor": [
+   0.479,
+   0.975
+  ]
+ },
+ "space-capsule:built": {
+  "src": "/game/plot/space-capsule-built.webp",
+  "w": 763,
+  "h": 684,
+  "anchor": [
+   0.484,
+   0.972
+  ]
  },
  "spice": {
   "src": "/game/material/spice.webp",
