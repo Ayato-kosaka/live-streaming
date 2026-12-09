@@ -155,7 +155,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   border: 2px solid var(--frame-dark);
   border-radius: 8px;
   background: linear-gradient(180deg, #fffaf0 0%, #fff8e4 46%, #f6e6c2 100%);
-  box-shadow: 0 2px 0 var(--frame-deep), 0 3px 6px rgba(40, 62, 92, 0.22);
+  box-shadow: 0 var(--pop-d0) 0 var(--frame-deep), 0 3px 6px rgba(40, 62, 92, 0.22);
   color: var(--ink);
   font-size: var(--fs, 14px);
   font-weight: 900;
@@ -224,7 +224,7 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
   border: 2px solid var(--frame-dark);
   border-radius: 8px;
   background: linear-gradient(180deg, #fffaf0 0%, #fff8e4 46%, #f6e6c2 100%);
-  box-shadow: 0 2px 0 var(--frame-deep), 0 3px 6px rgba(40, 62, 92, 0.22);
+  box-shadow: 0 var(--pop-d0) 0 var(--frame-deep), 0 3px 6px rgba(40, 62, 92, 0.22);
   color: var(--ink);
   font: inherit;
   font-size: 13px;
