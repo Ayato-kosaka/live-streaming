@@ -468,7 +468,14 @@ const DRESS: [string, string, number, number, 0 | 1][] = [
   ["trees", "snowman", 1858, 1150, 0],
 ];
 
-const decor: PropDef[] = [...DECOR, ...DRESS].map(([zone, art, x, y, flip]) => ({
+/*
+ * 北の山の斜面に置いた岩（rock-snow-*）は、足元の影も地面も無く宙に浮いて見えた（第4周・デザインの高）。
+ * 山の面は地面の描き手（`ground.ts` の `paintMountain`）が岩の段と雪で描くので、斜面の上の岩は置かない。
+ * 裾のモミは残す（裾の林）。道具の置き場（上の間）は道具が置き直すので、ここで外す
+ */
+const onMountainFace = (zone: string, art: string) => zone === "north-mountain" && art.startsWith("rock-snow");
+
+const decor: PropDef[] = [...DECOR, ...DRESS].filter(([zone, art]) => !onMountainFace(zone, art)).map(([zone, art, x, y, flip]) => ({
   art,
   x,
   y,

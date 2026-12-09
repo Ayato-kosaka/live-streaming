@@ -56,7 +56,7 @@ import {
   AYATO_WALK_ROW,
   AYATO_WALK_SRC,
 } from "@/lib/ayatoArt";
-import { ART, bridgeArt, gameSize, plotArt, rideArt, sceneDish, spriteArt, stoveArt, townArt, unplaced, type Art } from "./art";
+import { ART, bridgeArt, gameSize, hasGameArt, plotArt, rideArt, sceneDish, spriteArt, stoveArt, townArt, unplaced, type Art } from "./art";
 import { KEEPERS, STORE_AT, STORE_LABEL, isKeeper } from "./keepers";
 import { rideOf } from "./rides";
 import { NAMES } from "./words";
@@ -973,6 +973,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     for (const [i, key] of sitters) {
       const b = benches[i];
       if (!b) continue;
+      /*
+       * 座る人は、前の島の四角い顔の人形（夏服）しか無いあいだは置かない（第4周・配信の中「雪の中に夏服で座る、別のゲームの人」）。
+       * 冬服の2頭身の座り姿が `art.json` に届いた日から、ここを通って置かれる（art_requests.md）
+       */
+      if (!hasGameArt(key)) continue;
       const s = place(ART[key], b.x + (b.flip ? 6 : -6), b.y - 3, { flip: b.flip, z: b.y + 0.5, label: key, kind: "person" });
       void s;
     }
@@ -1814,6 +1819,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         v.box.position.set(v.x, v.y);
         v.box.zIndex = v.y;
       }
+      /*
+       * 主人公に重なるときは、主人公より奥へ下げて薄くする（第4周・デザインの中「ほかの人が主人公をすり抜けて重なり、
+       * 主人公より目立つ」）。受けた位置をなぞって歩くので回り込ませず、重なりを見せない形にする
+       */
+      const over = Math.hypot(v.x - me.x, (v.y - me.y) * 2) < 40;
+      v.box.alpha = over ? 0.6 : 1;
+      v.box.zIndex = over ? Math.min(v.y, me.y - 1) : v.y;
       if (moving || v.walking) {
         v.t += dt;
         v.body.y = -Math.abs(Math.sin(v.t * 10)) * 4.5;

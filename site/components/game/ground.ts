@@ -39,7 +39,6 @@ const C = {
   ochre: { edge: "#c99a3e", mid: "#e7be5c", stones: ["#edc76a", "#e2b550"], joint: "#b98b3c" },
   grey: { edge: "#a9a39a", mid: "#cfcac0", stones: ["#dad5cc", "#c4beb3"], joint: "#9e978c" },
   snowPath: { edge: "#d8cfc0", mid: "#e9e4da", rut: "#d3c9b8" },
-  board: { edge: "#8a6a45", mid: "#c79a62", line: "#9c7448" },
   squareTop: "#ebc566",
   squareBottom: "#ddaf4c",
   lawn: "#eef2f8",
@@ -47,6 +46,9 @@ const C = {
   rock: { "rock-snow-ridge": "#a3abbd", "rock-knoll": "#d6b680", "snow-meadow-knoll": "#eef2f8" } as Record<string, string>,
   cliff: { "rock-snow-ridge": "#6f7893", "rock-knoll": "#9a7443", "snow-meadow-knoll": "#c9d3e6" } as Record<string, string>,
 } as const;
+
+/** 湯だまりを塗るか（蛇口の絵が届くまで塗らない。上の `paintAll` の湯だまりの注記） */
+const SPRING_POOL = false;
 
 /** 種つきの乱数（毎回同じ島になる） */
 function rng(seed: number) {
@@ -356,14 +358,20 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
     },
     0.25,
   );
-  /* 雪から出た草の小さな束 */
-  ctx.globalAlpha = 0.45;
+  /*
+   * 雪から出た草の小さな束。前は薄緑と麦わら色の小さな楕円で、近景でしみの点に見えた（第4周）。草は `snowFloor` の
+   * 草の先（葉を描く）に任せ、ここは乱数の順を変えないために引くだけ
+   */
   for (let i = 0; i < 520; i++) {
     const x = 120 + r() * (WORLD.w - 240);
     const y = 100 + r() * (WORLD.h - 200);
     if (geo.inBank(x, y)) continue;
-    ellipse(ctx, x, y, 2.5 + r() * 3, 1.2 + r() * 1.4, r() < 0.5 ? C.tuftGreen : C.tuftStraw);
+    r();
+    r();
+    r();
   }
+  /* 下の吹きだまりは、前からこの薄さ（草の束の 0.45 を引き継いで）で重ねていた。見た目を変えないため同じ薄さで */
+  ctx.globalAlpha = 0.45;
   /*
    * 雪の吹きだまり（近景の作り込み）。白い盛り上がりの下（南）に青い影を置いて、平らな雪の野に起伏を出す。
    * 道・広場はこのあとに塗るので、上に乗ったぶんは消える
@@ -387,6 +395,7 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
     },
     0.5,
   );
+  snowFloor(ctx, geo, WORLD.w, WORLD.h);
   ctx.restore();
 
   /* 丘。北西からの光で明るい面と影の面（青みの灰）に分け、崖（入れない丘）は南のふちを濃く、尾根と頂に雪 */
@@ -409,6 +418,11 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
         c.fill();
         c.restore();
       });
+    }
+    /* 北の山は、多角形を塗った板に見えないよう別の描き方（`paintMountain`）。当たりの形は多角形のまま */
+    if (h.kind === "rock-snow-ridge") {
+      paintMountain(ctx, h.poly);
+      continue;
     }
     soft(ctx, 3, box, (c) => {
       polyPath(c, h.poly);
@@ -458,81 +472,6 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
       }
       c.restore();
     });
-  }
-  /*
-   * 北の山の峰。尾根（北のふち）の頂ごとに、西の明るい面と東の影の面を三角に塗り分け、頂に雪の冠を置く。
-   * 平らな灰色の板に見えないよう、峰の筋で「山」と読ませる（起伏の絵が届くまでの陰影。decisions 8章 4-2）
-   */
-  {
-    const mountain = def.hills.find((h) => h.kind === "rock-snow-ridge");
-    if (mountain) {
-      const poly = mountain.poly;
-      const n = poly.length;
-      /* 縦の線 x で、多角形の南のふち（いちばん下の交わり）の y */
-      const southAt = (x: number) => {
-        let yb = -Infinity;
-        for (let i = 0; i < n; i++) {
-          const [ax, ay] = poly[i];
-          const [bx, by] = poly[(i + 1) % n];
-          if (ax === bx || x < Math.min(ax, bx) || x > Math.max(ax, bx)) continue;
-          yb = Math.max(yb, ay + ((by - ay) * (x - ax)) / (bx - ax));
-        }
-        return yb;
-      };
-      /* 頂の場所は定義に持たないので、尾根のいちばん高い所から 60 単位までの角を頂とする */
-      const top = Math.min(...poly.map((p) => p[1]));
-      const peaks = poly.filter(([, py]) => py < top + 60);
-      const pbox = lineBox(poly, 4);
-      soft(ctx, 2, pbox, (c) => {
-        c.save();
-        polyPath(c, poly);
-        c.clip();
-        for (const [x, y] of peaks) {
-          const yb = southAt(x);
-          if (!Number.isFinite(yb)) continue;
-          const w = Math.max(60, (yb - y) * 0.75);
-          /* 東の影の面 */
-          c.beginPath();
-          c.moveTo(x, y);
-          c.lineTo(x + w, yb + 24);
-          c.lineTo(x + 4, yb + 24);
-          c.closePath();
-          c.fillStyle = "rgba(74, 85, 120, 0.22)";
-          c.fill();
-          /* 西の明るい面 */
-          c.beginPath();
-          c.moveTo(x, y);
-          c.lineTo(x - 4, yb + 24);
-          c.lineTo(x - w * 0.8, yb + 24);
-          c.closePath();
-          c.fillStyle = "rgba(255, 255, 255, 0.18)";
-          c.fill();
-        }
-        c.restore();
-      });
-      /* 雪の冠（ぎざぎざの縁。ぼかした丸だと霞んで見える） */
-      soft(ctx, 1.5, pbox, (c) => {
-        c.save();
-        polyPath(c, poly);
-        c.clip();
-        for (const [x, y] of peaks) {
-          c.beginPath();
-          c.moveTo(x - 70, y + 18);
-          c.lineTo(x, y - 4);
-          c.lineTo(x + 70, y + 22);
-          c.lineTo(x + 46, y + 44);
-          c.lineTo(x + 26, y + 34);
-          c.lineTo(x + 8, y + 62);
-          c.lineTo(x - 12, y + 38);
-          c.lineTo(x - 34, y + 50);
-          c.lineTo(x - 50, y + 32);
-          c.closePath();
-          c.fillStyle = "rgba(255, 255, 255, 0.92)";
-          c.fill();
-        }
-        c.restore();
-      });
-    }
   }
   /* 斜面の段（坂の向きに垂直な短い線を並べる） */
   ctx.save();
@@ -735,29 +674,43 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
     });
   }
   /*
+   * 芝の面の草の株（近景の作り込み）。道より先に塗る（水辺の公園を通る板の遊歩道の上に草が生えない。第4周）
+   */
+  for (const a of def.areas) {
+    if (a.surface !== "snow-lawn") continue;
+    for (let i = 0; i < Math.round((a.rx * a.ry) / 260); i++) {
+      const t = r2() * Math.PI * 2;
+      const d = Math.sqrt(r2()) * 0.95;
+      tuft(ctx, r2, a.x + Math.cos(t) * a.rx * d, a.y + Math.sin(t) * a.ry * d);
+    }
+  }
+  /*
    * 道と面は、下になる種類から塗る（雪 → 板 → 灰の石畳 → 黄土の煉瓦）。交わる所では上の道が下の道を切り、
    * 灰の石と半透明の灰の帯が黄色い煉瓦の上に散らない（第3周・デザインの高「道の交わりが汚れに見える」）
    */
   const paths = [...def.paths].sort((a, b) => surfaceRank(a.surface) - surfaceRank(b.surface));
   const areas = [...def.areas].sort((a, b) => surfaceRank(a.surface) - surfaceRank(b.surface));
-  for (const p of paths) {
+  paths.forEach((p, i) => {
     const s = p.surface ?? (p.kind === "stone" ? "cobble-grey" : "packed-snow");
+    /* 板張りの遊歩道はぼかさない（縁は板の切り口と濃い線。第4周・デザインの高） */
+    if (s === "boardwalk") {
+      paintBoardwalk(ctx, p.pts, p.w, 7300 + i);
+      return;
+    }
     const [edge, mid] =
       s === "cobble-ochre"
         ? [C.ochre.edge, C.ochre.mid]
         : s === "cobble-grey"
           ? [C.grey.edge, C.grey.mid]
-          : s === "boardwalk"
-            ? [C.board.edge, C.board.mid]
-            : [C.snowPath.edge, C.snowPath.mid];
+          : [C.snowPath.edge, C.snowPath.mid];
     const pb = lineBox(p.pts, p.w / 2 + 6);
     soft(ctx, 3, pb, (c) => stroke(c, p.pts, p.w + 8, edge));
     soft(ctx, 1.5, pb, (c) => stroke(c, p.pts, p.w, mid));
-  }
-  /* 石畳の石・雪の轍・板の目 */
+  });
+  /* 石畳の石・雪の轍（板の目は遊歩道の描き手の中） */
   for (const p of paths) {
     if (p.surface === "cobble-ochre") cobbles(ctx, r, p.pts, p.w, C.ochre.stones, C.ochre.joint);
-    else if (p.surface === "cobble-grey") cobbles(ctx, r, p.pts, p.w, C.grey.stones, C.grey.joint);
+    else if (p.surface === "cobble-grey") settPath(ctx, r, p.pts, p.w);
     else if (p.surface === "packed-snow") {
       /* 轍の溝2本（踏み固めた雪の道） */
       ctx.globalAlpha = 0.55;
@@ -771,40 +724,28 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
         stroke(ctx, off, 3, C.snowPath.rut);
       }
       ctx.globalAlpha = 1;
-    } else if (p.surface === "boardwalk") boards(ctx, p.pts, p.w);
+    }
   }
   /* 雪の道の踏み跡（近景の作り込み） */
   for (const p of def.paths) footprints(p.surface === "packed-snow" ? ctx : null, r2, p.pts, p.w);
   ctx.restore();
 
-  /* 桟橋（冒険の入口の先。海の上の板の道）。影 → 板 */
+  /* 桟橋（冒険の入口の先。海の上の板の道）。杭・縄の手すり・板の厚み・先の足場（`paintPier`） */
   {
     const { from, to, w } = def.errand.pier;
-    const pts: XY[] = [from, to];
-    soft(ctx, 5, lineBox(pts, w), (c) => stroke(c, [[from[0] + 6, from[1] + 8], [to[0] + 6, to[1] + 8]], w + 6, "rgba(30, 70, 100, 0.3)"));
-    stroke(ctx, pts, w, C.board.mid);
-    boards(ctx, pts, w);
+    paintPier(ctx, from, to, w);
   }
 
   /* 面（広場・橋のたもと・劇場の庭・ハンの中庭・水辺の公園） */
   for (const a of areas) {
     const box = ebox(a.x, a.y, a.rx + 14, a.ry + 12);
     if (a.surface === "snow-lawn") {
-      soft(ctx, 6, box, (c) => ellipse(c, a.x, a.y, a.rx + 6, a.ry + 4, C.lawn), 0.5);
-      ctx.save();
-      ctx.globalAlpha = 0.18;
-      for (let i = 0; i < 24; i++) {
-        const t = r() * Math.PI * 2;
-        const d = Math.sqrt(r()) * 0.85;
-        ellipse(ctx, a.x + Math.cos(t) * a.rx * d, a.y + Math.sin(t) * a.ry * d, 12 + r() * 18, 5 + r() * 6, C.grass);
-      }
-      ctx.restore();
-      /* 雪から出た草の株（近景の作り込み） */
-      for (let i = 0; i < Math.round((a.rx * a.ry) / 260); i++) {
-        const t = r2() * Math.PI * 2;
-        const d = Math.sqrt(r2()) * 0.95;
-        tuft(ctx, r2, a.x + Math.cos(t) * a.rx * d, a.y + Math.sin(t) * a.ry * d);
-      }
+      /*
+       * 芝の面の薄緑の楕円と灰の楕円は、近景でしみに見えたのでやめた（第4周・デザインの高）。
+       * 乱数の順をほかの散らしと変えないため、引く数はそのまま
+       */
+      for (let i = 0; i < 24 * 4; i++) r();
+      /* 草の株は道より先に塗った（上の「芝の面の草の株」） */
       continue;
     }
     const ochre = a.surface === "cobble-ochre";
@@ -824,20 +765,48 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
      * 敷石（近景の作り込み）。黄土の広場はソフィアの黄色い煉瓦（横長の目地ずらし）、灰の面は四角い石。
      * 目地の色の上に、石ごとに色をゆらして置く。縁は縁石の輪と、外の雪の盛り上がり
      */
-    paving(ctx, r2, a.x, a.y, a.rx - 2, a.ry - 2, ochre);
-    soft(ctx, 9, box, (c) => {
-      c.save();
-      c.beginPath();
-      c.ellipse(a.x, a.y, a.rx, a.ry, 0, 0, Math.PI * 2);
-      c.clip();
-      for (let i = 0; i < 14; i++) {
+    if (ochre) paving(ctx, r2, a.x, a.y, a.rx - 2, a.ry - 2, true);
+    else {
+      /*
+       * 灰の面は大きさのそろわない石（`setts`）。道の石（`settPath`）と同じ色・同じ大きさで、道から広場へ柄が続く。
+       * 前に重ねていた半透明のにじみ（目地色と白の楕円）は、貼り紙のような別の柄の円に見えたのでやめた（第4周・デザインの高）
+       */
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(a.x, a.y, a.rx - 2, a.ry - 2, 0, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.globalAlpha = 0.9;
+      ctx.beginPath();
+      ctx.ellipse(a.x, a.y, a.rx - 2, a.ry - 2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = GREY_JOINT;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      /*
+       * 大きな石の広場（かまどの広場）は大きさのそろわない敷石と、まん中に石の輪の模様。道が交わるだけの小さな面
+       * （橋のたもと）は、道の石と同じ並べ方（`settField`）にして、道から続く1つの柄にする
+       */
+      const plaza = a.rx >= 150;
+      if (plaza) {
+        setts(ctx, r2, a.x, a.y, a.rx - 2, a.ry - 2);
+        medallion(ctx, a.x, a.y, Math.min(66, a.rx * 0.3), a.ry / a.rx + 0.02);
+      } else settField(ctx, r2, a.x, a.y, a.rx - 2, a.ry - 2);
+      /* 縁に寄せた雪の吹きだまり（掃いた雪が縁石の内に残る）。人の行き交う小さな面には置かない */
+      const nDrift = plaza ? Math.round((a.rx + a.ry) / 12) : 0;
+      for (let i = 0; i < nDrift; i++) {
         const t = r2() * Math.PI * 2;
-        const d = Math.sqrt(r2()) * 0.9;
-        c.globalAlpha = 0.07 + r2() * 0.06;
-        ellipse(c, a.x + Math.cos(t) * a.rx * d, a.y + Math.sin(t) * a.ry * d, 20 + r2() * 40, 8 + r2() * 16, r2() < 0.55 ? st.joint : "#ffffff");
+        const d = 0.84 + r2() * 0.1;
+        const rx = 7 + r2() * 15;
+        const ry = rx * (0.32 + r2() * 0.1);
+        const x = a.x + Math.cos(t) * a.rx * d;
+        const y = a.y + Math.sin(t) * a.ry * d;
+        ctx.globalAlpha = 0.45;
+        ellipse(ctx, x + 1, y + ry * 0.55, rx, ry * 0.8, C.snowShadow);
+        ctx.globalAlpha = 1;
+        ellipse(ctx, x, y, rx, ry, "#f8fafd");
+        ellipse(ctx, x - rx * 0.3, y - ry * 0.3, rx * 0.4, ry * 0.35, "#ffffff");
       }
-      c.restore();
-    });
+      ctx.restore();
+    }
     if (ochre && def.centerpiece) {
       /* ツリーのまわりの人の集まる輪（半径 90）。石の輪を2重に敷いて、空けておく所と分かるように */
       const cp = def.centerpiece;
@@ -908,7 +877,11 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
     }
     ctx.restore();
   }
-  if (def.hotSpring) {
+  /*
+   * 湯だまりは塗らない（第4周・配信の低「館の前に蛇口が無く、縁の無い水色の池が道の上にある。言葉と絵が食い違う」）。
+   * 配信の見どころは温泉の蛇口で、蛇口の絵（spring-tap）が届いたら館の前に置く（art_requests.md）。湯の当たり（`layout.ts`）はそのまま
+   */
+  if (def.hotSpring && SPRING_POOL) {
     const s = def.hotSpring;
     const box = ebox(s.x, s.y, s.r + 14, s.r + 12);
     soft(ctx, 2, box, (c) => {
@@ -989,34 +962,9 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
   return cv;
 }
 
-/** 板の目（道の向きに直角の線） */
 /** 塗る順（小さいほど下）。黄土の煉瓦の広場と道がいちばん上 */
 function surfaceRank(s: string | undefined): number {
   return s === "cobble-ochre" ? 4 : s === "cobble-grey" ? 3 : s === "boardwalk" ? 2 : s === "snow-lawn" ? 0 : 1;
-}
-
-function boards(ctx: CanvasRenderingContext2D, pts: readonly XY[], w: number) {
-  ctx.save();
-  ctx.globalAlpha = 0.55;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const [ax, ay] = pts[i];
-    const [bx, by] = pts[i + 1];
-    const len = Math.hypot(bx - ax, by - ay);
-    if (len < 1) continue;
-    const nx = -(by - ay) / len;
-    const ny = (bx - ax) / len;
-    for (let d = 4; d < len; d += 9) {
-      const x = ax + ((bx - ax) * d) / len;
-      const y = ay + ((by - ay) * d) / len;
-      ctx.beginPath();
-      ctx.moveTo(x - nx * (w / 2 - 3), y - ny * (w / 2 - 3));
-      ctx.lineTo(x + nx * (w / 2 - 3), y + ny * (w / 2 - 3));
-      ctx.lineWidth = 1.2;
-      ctx.strokeStyle = C.board.line;
-      ctx.stroke();
-    }
-  }
-  ctx.restore();
 }
 
 /** 折れ線を、進む向きの左右へ d だけずらす（縁石・雪の縁・轍） */
@@ -1167,4 +1115,679 @@ function layer(ctx: CanvasRenderingContext2D, all: Box, draw: (c: CanvasRenderin
   draw(c);
   ctx.drawImage(cv, b.x, b.y, b.w, b.h);
   cv.width = cv.height = 0;
+}
+
+/** 点の列を、中点を通る2次曲線でなめらかに結んだ閉じた道（雪の冠の丸い縁） */
+function smoothClosed(ctx: CanvasRenderingContext2D, pts: readonly XY[]) {
+  const n = pts.length;
+  ctx.beginPath();
+  ctx.moveTo((pts[n - 1][0] + pts[0][0]) / 2, (pts[n - 1][1] + pts[0][1]) / 2);
+  for (let i = 0; i < n; i++) {
+    const p = pts[i];
+    const q = pts[(i + 1) % n];
+    ctx.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
+  }
+  ctx.closePath();
+}
+
+/**
+ * **北の山**（第4周・デザインの高「灰色の三角を重ねた平らな板・下のふちが一直線・雪の頂も平ら」）。
+ * 全景で最初に目に入る島の上ふちなので、多角形を一色で塗らずに次の順で描く。当たり（入れない地面）は多角形のまま。
+ *
+ * 1. ふちのゆらぎ — 多角形の辺を約 22 単位ごとに切り、尾根と裾を少しずつ揺らす（定規で引いた線に見せない）
+ * 2. 岩肌 — 上ほど濃く・下ほど明るい青みの灰。空気の青みで奥へ溶ける（ハートピアの遠くの山）
+ * 3. 峰ごとの陰影 — 北西からの光で、峰から下る稜（すじ）の西を明るい面・東を影の面にし、谷のすじは揺らす。面の中に岩のひだを数本
+ * 4. 尾根の雪と、峰の丸い雪の冠 — 冠も光の側（白）と影の側（薄い青）に分け、稜に沿って雪のすじを垂らす
+ * 5. 裾 — 下のふちを雪の斜面でぼかしてなじませ、ふちの上に吹きだまりを並べて一直線を切る（裾の林は飾りのモミ）
+ *
+ * 乱数は別の種で、範囲（近景の板）の外でも同じ数だけ引く（板ごとに同じ山になる）。設定画の描き方の山の絵は art_requests.md
+ */
+function paintMountain(ctx: CanvasRenderingContext2D, poly: readonly XY[]) {
+  const rm = rng(4421);
+  const n = poly.length;
+  const outline: XY[] = [];
+  const ridge: XY[] = [];
+  const foot: XY[] = [];
+  for (let i = 0; i < n; i++) {
+    const [ax, ay] = poly[i];
+    const [bx, by] = poly[(i + 1) % n];
+    const len = Math.hypot(bx - ax, by - ay) || 1;
+    const k = Math.max(1, Math.round(len / 22));
+    /* 多角形は時計回り。東へ向かう辺が北のふち（尾根）、西へ向かう辺が南のふち（裾） */
+    const north = bx - ax > 0;
+    const amp = north ? 7 : 9;
+    const nx = -(by - ay) / len;
+    const ny = (bx - ax) / len;
+    for (let j = 0; j < k; j++) {
+      const t = j / k;
+      const o = j === 0 ? 0 : (rm() - 0.5) * 2 * amp;
+      const q: XY = [ax + (bx - ax) * t + nx * o, ay + (by - ay) * t + ny * o];
+      outline.push(q);
+      (north ? ridge : foot).push(q);
+    }
+  }
+  const top = Math.min(...poly.map((p) => p[1]));
+  const bottom = Math.max(...poly.map((p) => p[1]));
+  const box = lineBox(poly, 40);
+  /* 縦の線 x で、多角形の南のふち（いちばん下の交わり）の y */
+  const southAt = (x: number) => {
+    let yb = -Infinity;
+    for (let i = 0; i < n; i++) {
+      const [ax, ay] = poly[i];
+      const [bx, by] = poly[(i + 1) % n];
+      if (ax === bx || x < Math.min(ax, bx) || x > Math.max(ax, bx)) continue;
+      yb = Math.max(yb, ay + ((by - ay) * (x - ax)) / (bx - ax));
+    }
+    return Number.isFinite(yb) ? yb : bottom;
+  };
+  /* 頂は、尾根のいちばん高い所から 60 単位までの角。両隣より高い角（主峰）は冠を大きく */
+  const peaks = poly
+    .map((p, i) => ({ x: p[0], y: p[1], main: p[1] < poly[(i + n - 1) % n][1] && p[1] < poly[(i + 1) % n][1] }))
+    .filter((p) => p.y < top + 60)
+    .sort((a, b) => a.x - b.x);
+  /* 峰ごとの乱数は先に引く（範囲の外でも同じ数） */
+  const jit = peaks.map(() => Array.from({ length: 16 }, () => rm()));
+
+  ctx.save();
+  polyPath(ctx, outline);
+  const g = ctx.createLinearGradient(0, top, 0, bottom);
+  g.addColorStop(0, "#8d97b0");
+  g.addColorStop(0.55, "#a6afc3");
+  g.addColorStop(1, "#c4ccdc");
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.clip();
+
+  peaks.forEach((pk, i) => {
+    const j = jit[i];
+    const { x, y } = pk;
+    const yb = southAt(x);
+    const d = yb - y;
+    const xl = i > 0 ? (x + peaks[i - 1].x) / 2 : x - 130;
+    const xr = i < peaks.length - 1 ? (x + peaks[i + 1].x) / 2 : x + 130;
+    /* 峰から裾へ下る稜（すじ）。少し揺らす */
+    /* 稜は峰ごとに左右へ傾ける（縦の線の並んだ幕に見せない） */
+    const lean = (i % 2 ? 1 : -1) * (14 + j[0] * 16);
+    const spur: XY[] = [
+      [x, y],
+      [x + lean * 0.3 + (j[1] - 0.5) * 8, y + d * 0.3],
+      [x + lean * 0.65 + (j[2] - 0.5) * 10, y + d * 0.62],
+      [x + lean + 4, yb + 40],
+    ];
+    /* 谷のすじは、尾根の鞍から裾へ斜めに下りる */
+    const valley = (vx: number, k: number): XY[] => {
+      const v = (j[k] - 0.5) * 2 * 26;
+      return [
+        [vx + v, yb + 40],
+        [vx + v * 0.55 + (j[k + 1] - 0.5) * 12, y + d * 0.55],
+        [vx + (j[k + 2] - 0.5) * 10, top - 40],
+      ];
+    };
+    /* 東の影の面（上ほど濃い） */
+    polyPath(ctx, [...spur, ...valley(xr, 3)]);
+    const sh = ctx.createLinearGradient(0, y, 0, yb + 20);
+    sh.addColorStop(0, "rgba(58, 68, 104, 0.46)");
+    sh.addColorStop(1, "rgba(58, 68, 104, 0.1)");
+    ctx.fillStyle = sh;
+    ctx.fill();
+    /* 西の明るい面 */
+    polyPath(ctx, [...spur, ...valley(xl, 6)]);
+    const li = ctx.createLinearGradient(0, y, 0, yb + 20);
+    li.addColorStop(0, "rgba(255, 255, 255, 0.34)");
+    li.addColorStop(1, "rgba(255, 255, 255, 0.04)");
+    ctx.fillStyle = li;
+    ctx.fill();
+    /* 稜の際を強める（稜の東の影の芯・西の光の芯） */
+    stroke(ctx, spur.map(([sx, sy]) => [sx + 7, sy] as XY), 12, "rgba(48, 56, 92, 0.16)");
+    stroke(ctx, spur.map(([sx, sy]) => [sx - 5, sy] as XY), 8, "rgba(255, 255, 255, 0.16)");
+    /* 岩の段（あつ森の崖の横の層）。面ごとに短い段を重ね、上に光の線・下に影の線 */
+    ctx.lineCap = "round";
+    for (let k = 0; k < 6; k++) {
+      const east = k % 2 === 0;
+      const t = (k + 1) / 7;
+      const cy0 = y + d * (0.18 + t * 0.62);
+      const span = (east ? xr - x : x - xl) * (0.5 + j[(9 + k) % 16] * 0.35);
+      const cx0 = x + (east ? 1 : -1) * (14 + span * 0.5) + lean * t;
+      const half = Math.min(46, span * 0.45);
+      const tilt = (east ? 1 : -1) * (3 + j[(10 + k) % 16] * 5);
+      ctx.beginPath();
+      ctx.moveTo(cx0 - half, cy0 - tilt);
+      ctx.quadraticCurveTo(cx0, cy0 - 3, cx0 + half, cy0 + tilt);
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = "rgba(48, 56, 92, 0.26)";
+      ctx.stroke();
+      ctx.translate(0, -2.2);
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
+      ctx.stroke();
+      ctx.translate(0, 2.2);
+    }
+    /* 稜に沿って垂れる雪のすじ（光の側に寄せる） */
+    ctx.beginPath();
+    ctx.moveTo(spur[1][0] - 4, spur[1][1] - 6);
+    ctx.quadraticCurveTo(spur[1][0] - 6, (spur[1][1] + spur[2][1]) / 2, spur[2][0] - 5, spur[2][1] - d * 0.08);
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = "rgba(250, 252, 255, 0.6)";
+    ctx.stroke();
+  });
+
+  /* 尾根の雪（北のふちに沿った白い帯と、その下の薄い青の影） */
+  if (ridge.length > 1) {
+    stroke(ctx, ridge.map(([x, y]) => [x, y + 14] as XY), 4, "rgba(150, 162, 194, 0.45)");
+    stroke(ctx, ridge.map(([x, y]) => [x, y + 5] as XY), 14, "rgba(250, 252, 255, 0.92)");
+  }
+  /* 峰の雪の冠。丸い縁で、稜に沿って垂れる。影の側は薄い青、光の側は白 */
+  peaks.forEach((pk, i) => {
+    const j = jit[i];
+    const { x, y } = pk;
+    const cw = pk.main ? 74 : 52;
+    const chh = pk.main ? 62 : 44;
+    const cap: XY[] = [
+      [x - cw, y + chh * 0.42],
+      [x - cw * 0.5, y + chh * 0.1],
+      [x, y - 6],
+      [x + cw * 0.55, y + chh * 0.12],
+      [x + cw, y + chh * 0.5],
+      [x + cw * 0.72, y + chh * 0.62],
+      [x + cw * 0.48, y + chh * (0.92 + j[12] * 0.22)],
+      [x + cw * 0.3, y + chh * 0.66],
+      [x + 6, y + chh * (1.18 + j[13] * 0.25)],
+      [x - cw * 0.15, y + chh * 0.7],
+      [x - cw * 0.42, y + chh * (0.96 + j[14] * 0.2)],
+      [x - cw * 0.66, y + chh * 0.6],
+    ];
+    ctx.save();
+    ctx.translate(1.5, 3);
+    smoothClosed(ctx, cap);
+    ctx.fillStyle = "rgba(70, 82, 120, 0.22)";
+    ctx.fill();
+    ctx.restore();
+    smoothClosed(ctx, cap);
+    ctx.fillStyle = "#d3dbea";
+    ctx.fill();
+    ctx.save();
+    smoothClosed(ctx, cap);
+    ctx.clip();
+    ctx.beginPath();
+    ctx.moveTo(x - cw - 10, y - 20);
+    ctx.lineTo(x + 2, y - 20);
+    ctx.lineTo(x + 4 + (j[15] - 0.5) * 8, y + chh * 1.5);
+    ctx.lineTo(x - cw - 10, y + chh * 1.5);
+    ctx.closePath();
+    ctx.fillStyle = "#fbfcff";
+    ctx.fill();
+    ctx.restore();
+  });
+
+  /* 裾の雪の斜面。下のふちを雪の色でぼかし、地面の雪とつなぐ（範囲は山の中だけ） */
+  if (foot.length > 1) {
+    soft(ctx, 8, box, (c) => stroke(c, foot.map(([x, y]) => [x, y - 2] as XY), 30, "rgba(240, 244, 250, 0.9)"), 0.5);
+  }
+  ctx.restore();
+
+  /* 裾の吹きだまり。ふちの上に並べて一直線を切る（青い影 → 白い盛り上がり） */
+  const x0 = Math.min(...poly.map((p) => p[0]));
+  const x1 = Math.max(...poly.map((p) => p[0]));
+  for (let x = x0 + 18; x < x1 - 18; ) {
+    const px = x + (rm() - 0.5) * 14;
+    const rx = 12 + rm() * 34;
+    const ry = rx * (0.26 + rm() * 0.1);
+    const py = southAt(px) - 12 + rm() * 24;
+    const skip = rm() < 0.25;
+    x += 24 + rm() * 30;
+    if (skip) continue;
+    ctx.globalAlpha = 0.42;
+    ellipse(ctx, px + 2, py + ry * 0.55, rx * 0.96, ry * 0.85, C.snowShadow);
+    ctx.globalAlpha = 1;
+    ellipse(ctx, px, py, rx, ry, "#f8fafd");
+    ellipse(ctx, px - rx * 0.25, py - ry * 0.35, rx * 0.45, ry * 0.3, "#ffffff");
+  }
+}
+
+/** 板の色（桟橋・遊歩道。1枚ずつゆらす） */
+const PLANK = ["#c99a62", "#c09058", "#d0a46c", "#b88853", "#c7965c"];
+
+/**
+ * **桟橋**（第4周・デザインの高「端の丸い黄土色の棒に横線だけ。へらか定規に見える」）。
+ * 板の先は四角、板は1枚ずつ色をゆらして間に濃い目地、両側に杭と縄の手すり、先に四角い足場、
+ * 足場の前の面に板の厚みと水に立つ杭、水には真下の影（ぼかさない）。ポケ森の寄りの桟橋（杭と縁の厚み）が手本
+ */
+function paintPier(ctx: CanvasRenderingContext2D, from: XY, to: XY, w: number) {
+  const len = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
+  const tx = (to[0] - from[0]) / len;
+  const ty = (to[1] - from[1]) / len;
+  const nx = -ty;
+  const ny = tx;
+  const hw = w / 2;
+  const at = (d: number, o: number): XY => [from[0] + tx * d + nx * o, from[1] + ty * d + ny * o];
+  const quad = (d0: number, d1: number, o0: number, o1: number): XY[] => [at(d0, o0), at(d1, o0), at(d1, o1), at(d0, o1)];
+  const pw = hw * 1.7;
+  const p0 = len - 4;
+  const p1 = len - 4 + w * 1.25;
+  const deck = quad(0, len, -hw, hw);
+  const plat = quad(p0, p1, -pw, pw);
+  const rp = rng(5281);
+
+  /* 水に落ちる影（真下へずらす。ぼかさない） */
+  ctx.save();
+  ctx.translate(6, 10);
+  for (const q of [deck, plat]) {
+    polyPath(ctx, q);
+    ctx.fillStyle = "rgba(20, 62, 92, 0.24)";
+    ctx.fill();
+  }
+  ctx.restore();
+  /* 板の下の杭が水に立つ所（輪の波） */
+  ctx.lineWidth = 1.2;
+  for (let d = 30; d < p1; d += 20) {
+    const o = d > p0 ? pw : hw;
+    for (const s of [-1, 1]) {
+      const [x, y] = at(d, s * (o + 2));
+      if (outside(x, y, 8, 8)) continue;
+      ctx.beginPath();
+      ctx.ellipse(x, y + 7, 5, 1.8, 0, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.5)";
+      ctx.stroke();
+    }
+  }
+  /* 板の厚み（下の面）と、足場の前に立つ杭 */
+  ctx.save();
+  ctx.translate(0, 5);
+  for (const q of [deck, plat]) {
+    polyPath(ctx, q);
+    ctx.fillStyle = "#6f5034";
+    ctx.fill();
+  }
+  ctx.restore();
+  for (const o of [-pw + 3, 0, pw - 3]) {
+    const [x, y] = at(p1, o);
+    if (outside(x, y, 10, 20)) continue;
+    rrect(ctx, x - 3, y + 2, 6, 14, 1.5, "#5e4128");
+    rrect(ctx, x - 3, y + 2, 2, 14, 1, "#7d5a38");
+    ctx.beginPath();
+    ctx.ellipse(x, y + 16, 7, 2.2, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+    ctx.stroke();
+  }
+  /* 板。目地の色を下に塗り、1枚ずつ色をゆらして置く。釘の点を両端に */
+  for (const q of [deck, plat]) {
+    polyPath(ctx, q);
+    ctx.fillStyle = "#8a6a45";
+    ctx.fill();
+  }
+  const plank = (q: XY[], tone: string, cx: number, cy: number) => {
+    if (outside(cx, cy, pw + 4, pw + 4)) return;
+    polyPath(ctx, q);
+    ctx.fillStyle = tone;
+    ctx.fill();
+  };
+  for (let d = 0; d < len - 4; d += 8.2) {
+    const tone = PLANK[Math.floor(rp() * PLANK.length)];
+    const [cx, cy] = at(d + 3.5, 0);
+    plank(quad(d, Math.min(len - 4, d + 7), -hw + 1, hw - 1), tone, cx, cy);
+    for (const s of [-1, 1]) {
+      const [x, y] = at(d + 3.5, s * (hw - 4));
+      if (!outside(x, y, 2, 2)) ellipse(ctx, x, y, 0.9, 0.7, "#6e5133");
+    }
+  }
+  /* 足場の板は向きを変える（桟橋の板と直角） */
+  for (let o = -pw + 1; o < pw - 1; o += 8.2) {
+    const tone = PLANK[Math.floor(rp() * PLANK.length)];
+    const [cx, cy] = at((p0 + p1) / 2, o + 3.5);
+    plank(quad(p0 + 1, p1 - 1, o, Math.min(pw - 1, o + 7)), tone, cx, cy);
+  }
+  /* 縁の板（両側の濃い線） */
+  ctx.save();
+  ctx.lineCap = "butt";
+  ctx.lineWidth = 2.2;
+  ctx.strokeStyle = "#7a5a38";
+  for (const s of [-1, 1]) {
+    ctx.beginPath();
+    const a = at(0, s * (hw - 0.5));
+    const b = at(p0, s * (hw - 0.5));
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(b[0], b[1]);
+    ctx.stroke();
+  }
+  polyPath(ctx, plat);
+  ctx.stroke();
+  ctx.restore();
+  /* 手すりの杭と縄。桟橋の両側に約 20 単位おき、足場の四隅にも */
+  const posts: XY[][] = [[], []];
+  [-1, 1].forEach((s, k) => {
+    for (let d = 10; d < p0; d += 20) posts[k].push(at(d, s * (hw - 2)));
+    posts[k].push(at(p0 + 2, s * (pw - 2)), at(p1 - 2, s * (pw - 2)));
+  });
+  const postTop = ([x, y]: XY): XY => [x, y - 9];
+  ctx.lineCap = "round";
+  for (const side of posts) {
+    for (let i = 0; i < side.length - 1; i++) {
+      const a = postTop(side[i]);
+      const b = postTop(side[i + 1]);
+      if (outside((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.abs(a[0] - b[0]) / 2 + 6, Math.abs(a[1] - b[1]) / 2 + 6)) continue;
+      const mx = (a[0] + b[0]) / 2;
+      const my = (a[1] + b[1]) / 2 + 4;
+      for (const [lw, col] of [
+        [2.2, "#7d6440"],
+        [1.2, "#dcc89c"],
+      ] as const) {
+        ctx.beginPath();
+        ctx.moveTo(a[0], a[1]);
+        ctx.quadraticCurveTo(mx, my, b[0], b[1]);
+        ctx.lineWidth = lw;
+        ctx.strokeStyle = col;
+        ctx.stroke();
+      }
+    }
+    for (const [x, y] of side) {
+      if (outside(x, y, 6, 12)) continue;
+      ctx.globalAlpha = 0.35;
+      ellipse(ctx, x + 1.5, y + 1.5, 3.2, 1.4, "#3d2c1c");
+      ctx.globalAlpha = 1;
+      rrect(ctx, x - 2.2, y - 9, 4.4, 10, 1.2, "#7a5534");
+      rrect(ctx, x - 2.2, y - 9, 1.6, 10, 0.8, "#9a7046");
+      ellipse(ctx, x, y - 9, 2.3, 1.1, "#b8895a");
+    }
+  }
+}
+
+/**
+ * **遊歩道（板張り）**（第4周・デザインの高「縁が 5〜10px ぼけた茶色のにじみ。汚れの帯」）。
+ * ぼかさない。縁は板の切り口と濃い線、影は真下に 3〜4 単位、板は1枚ずつ色をゆらして目地を見せる。両端は四角に切る
+ */
+function paintBoardwalk(ctx: CanvasRenderingContext2D, pts: readonly XY[], w: number, seed: number) {
+  const rb = rng(seed);
+  const hw = w / 2;
+  const L = offsetLine(pts, -hw);
+  const R = offsetLine(pts, hw);
+  const band: XY[] = [...L, ...[...R].reverse()];
+  ctx.save();
+  ctx.translate(0, 4);
+  polyPath(ctx, band);
+  ctx.fillStyle = "rgba(70, 82, 116, 0.28)";
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  ctx.translate(0, 2.4);
+  polyPath(ctx, band);
+  ctx.fillStyle = "#6f5034";
+  ctx.fill();
+  ctx.restore();
+  polyPath(ctx, band);
+  ctx.fillStyle = "#8a6a45";
+  ctx.fill();
+  ctx.save();
+  polyPath(ctx, band);
+  ctx.clip();
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i];
+    const [bx, by] = pts[i + 1];
+    const len = Math.hypot(bx - ax, by - ay) || 1;
+    const tx = (bx - ax) / len;
+    const ty = (by - ay) / len;
+    const at = (d: number, o: number): XY => [ax + tx * d - ty * o, ay + ty * d + tx * o];
+    for (let d = -4; d < len + 4; d += 8.2) {
+      const tone = PLANK[Math.floor(rb() * PLANK.length)];
+      const lift = rb();
+      const [cx, cy] = at(d + 3.5, 0);
+      if (outside(cx, cy, hw + 6, hw + 6)) continue;
+      polyPath(ctx, [at(d, -hw - 2), at(d + 7, -hw - 2), at(d + 7, hw + 2), at(d, hw + 2)]);
+      ctx.fillStyle = tone;
+      ctx.fill();
+      /* 板の上の縁を少し明るく（光は上から） */
+      ctx.globalAlpha = 0.18 + lift * 0.14;
+      polyPath(ctx, [at(d, -hw - 2), at(d + 1.4, -hw - 2), at(d + 1.4, hw + 2), at(d, hw + 2)]);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+  ctx.restore();
+  /* 縁の板（濃い線）と、縁に沿った杭の頭 */
+  ctx.save();
+  ctx.lineCap = "butt";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = "#6f5034";
+  for (const side of [L, R]) {
+    ctx.beginPath();
+    side.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.stroke();
+  }
+  ctx.restore();
+  for (const side of [L, R]) {
+    for (let i = 0; i < side.length - 1; i++) {
+      const [ax, ay] = side[i];
+      const [bx, by] = side[i + 1];
+      const len = Math.hypot(bx - ax, by - ay) || 1;
+      for (let d = 20; d < len - 10; d += 56) {
+        const x = ax + ((bx - ax) * d) / len;
+        const y = ay + ((by - ay) * d) / len;
+        if (outside(x, y, 4, 4)) continue;
+        rrect(ctx, x - 2.4, y - 2.4, 4.8, 4.8, 1, "#5e4128");
+        rrect(ctx, x - 2.4, y - 2.4, 4.8, 1.6, 0.8, "#8f6a43");
+      }
+    }
+  }
+}
+
+/** 灰の石の色（広場の敷石と、灰の石畳の道の石を同じ柄にそろえる） */
+const GREY_SETT = ["#d8d3c9", "#cdc7bb", "#e0dcd4", "#c4beb2", "#d3cdc2"];
+const GREY_JOINT = "#a39c90";
+
+/**
+ * 灰の広場の敷石（第4周・デザインの高「同じ大きさの灰色の四角の碁盤。浴室のタイル」）。
+ * 列ごとに高さを少し変え、石の幅を4種から選んで並べる（目地は自然にずれる）。ときどき濃い石・明るい石を混ぜる
+ */
+function setts(ctx: CanvasRenderingContext2D, r: () => number, cx: number, cy: number, rx: number, ry: number) {
+  const gap = 1.6;
+  const widths = [7.5, 9.5, 12, 14.5];
+  let y = cy - ry;
+  while (y < cy + ry) {
+    const bh = 7.4 + Math.floor(r() * 3) * 0.8;
+    let x = cx - rx - r() * 12;
+    while (x < cx + rx) {
+      const sw = widths[Math.floor(r() * widths.length)];
+      const odd = r();
+      const pick = r();
+      const tone = odd < 0.07 ? "#b9b2a5" : odd > 0.95 ? "#e8e5de" : GREY_SETT[Math.floor(pick * GREY_SETT.length)];
+      const lift = r();
+      if (!outside(x + sw / 2, y + bh / 2, sw, bh)) {
+        ctx.fillStyle = tone;
+        ctx.beginPath();
+        ctx.roundRect(x, y, sw, bh, 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.22 + lift * 0.2;
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(x + 1.2, y + 0.7, sw - 2.4, 1.2);
+        ctx.globalAlpha = 0.25;
+        ctx.fillStyle = "#8f887c";
+        ctx.fillRect(x + 1, y + bh - 1.1, sw - 2, 1);
+        ctx.globalAlpha = 1;
+      }
+      x += sw + gap;
+    }
+    y += bh + gap;
+  }
+}
+
+/** 道の石と同じ大きさ・同じ間で、向きをそろえずに敷く（道が交わる小さな面） */
+function settField(ctx: CanvasRenderingContext2D, r: () => number, cx: number, cy: number, rx: number, ry: number) {
+  for (let y = cy - ry, row = 0; y < cy + ry + 6; y += 10.6, row++) {
+    for (let x = cx - rx + (row % 2 ? 5.5 : 0); x < cx + rx + 6; x += 11) {
+      const px = x + (r() - 0.5) * 1.2;
+      const py = y + (r() - 0.5) * 1.2;
+      const sw = 8 + r() * 1.5;
+      const sh = [7.5, 9.5][r() < 0.5 ? 0 : 1];
+      const odd = r();
+      const tone = odd < 0.07 ? "#b9b2a5" : odd > 0.95 ? "#e8e5de" : GREY_SETT[Math.floor(r() * GREY_SETT.length)];
+      if (outside(px, py, 9, 9)) continue;
+      ctx.fillStyle = tone;
+      ctx.beginPath();
+      ctx.roundRect(px - sw / 2, py - sh / 2, sw, sh, 2);
+      ctx.fill();
+    }
+  }
+}
+
+/**
+ * かまどの広場のまん中の円の模様（石を輪に敷く。町の広場の黄色い輪と同じ作り）。外の輪は濃い石で縁取り、
+ * 中ほどに黄土の石の輪を1本入れて、町の広場と同じ島の作りに見せる
+ */
+function medallion(ctx: CanvasRenderingContext2D, cx: number, cy: number, R: number, squash: number) {
+  if (outside(cx, cy, R + 8, (R + 8) * squash)) return;
+  ellipse(ctx, cx, cy, R + 5, (R + 5) * squash, GREY_JOINT);
+  const rings: [number, string, string][] = [];
+  for (let rr = R, k = 0; rr > 9; rr -= 10.5, k++) {
+    rings.push(k === 0 ? [rr, "#b9b1a2", "#b2aa9b"] : k === 2 ? [rr, "#e7c877", "#dcb960"] : k % 2 ? [rr, "#ddd7cc", "#d4cdc0"] : [rr, "#cfc8bb", "#c7c0b2"]);
+  }
+  rings.forEach(([rr, a, b], ri) => {
+    const count = Math.max(6, Math.round((Math.PI * 2 * rr) / 10.5));
+    const sw = (Math.PI * 2 * rr) / count - 1.6;
+    for (let k = 0; k < count; k++) {
+      const t = ((k + (ri % 2 ? 0.5 : 0)) / count) * Math.PI * 2;
+      const px = cx + Math.cos(t) * rr;
+      const py = cy + Math.sin(t) * rr * squash;
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.scale(1, squash + (1 - squash) * Math.abs(Math.sin(t)) * 0.4);
+      ctx.rotate(t + Math.PI / 2);
+      ctx.fillStyle = k % 2 ? a : b;
+      ctx.beginPath();
+      ctx.roundRect(-sw / 2, -4.2, sw, 8.4, 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  });
+  ellipse(ctx, cx, cy, 9, 9 * squash, "#d8d1c4");
+  ellipse(ctx, cx - 2, cy - 1.5, 4, 4 * squash, "#ebe7df");
+}
+
+/**
+ * 灰の石畳の道の石。広場の敷石（`setts`）と同じ色・同じ大きさの四角い石を、道の向きにそろえて敷く
+ * （第4周・デザインの高「市場の前で、丸い石の道に別の柄の円が重なる」。道と広場を1つの柄にする）
+ */
+function settPath(ctx: CanvasRenderingContext2D, r: () => number, pts: readonly XY[], w: number) {
+  ctx.globalAlpha = 0.9;
+  stroke(ctx, pts, w - 4, GREY_JOINT);
+  ctx.globalAlpha = 1;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i];
+    const [bx, by] = pts[i + 1];
+    const len = Math.hypot(bx - ax, by - ay);
+    if (len < 1) continue;
+    const nx = -(by - ay) / len;
+    const ny = (bx - ax) / len;
+    const ang = Math.atan2(by - ay, bx - ax);
+    for (let d = 0; d < len; d += 10.6) {
+      const row = Math.round(d / 10.6) % 2 ? 5.5 : 0;
+      for (let o = -w / 2 + 6 + row; o < w / 2 - 4; o += 11) {
+        const x = ax + ((bx - ax) * d) / len + nx * o + (r() - 0.5) * 1.2;
+        const y = ay + ((by - ay) * d) / len + ny * o + (r() - 0.5) * 1.2;
+        const sw = 8 + r() * 1.5;
+        const sh = [7.5, 9.5][r() < 0.5 ? 0 : 1];
+        const odd = r();
+        const tone = odd < 0.07 ? "#b9b2a5" : odd > 0.95 ? "#e8e5de" : GREY_SETT[Math.floor(r() * GREY_SETT.length)];
+        if (outside(x, y, 9, 9)) continue;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(ang);
+        ctx.fillStyle = tone;
+        ctx.beginPath();
+        ctx.roundRect(-sw / 2, -sh / 2, sw, sh, 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+}
+
+/**
+ * **雪の野の手前**（第4周・デザインの高「建物の無い所が白一色で広い」。あつ森・ハートピアの冬の地面が手本）。
+ * 風の筋（小さな起伏）・小さな雪だまり・雪から出た小石と草の先・人と鳥の足あとの列を、種つき乱数で散らす。
+ * 道・広場・川・山はこのあとに塗るので、上に乗ったぶんは消える
+ */
+function snowFloor(ctx: CanvasRenderingContext2D, geo: Geo, W: number, H: number) {
+  const rs = rng(6113);
+  const pick = () => [140 + rs() * (W - 280), 120 + rs() * (H - 240)] as const;
+  ctx.save();
+  ctx.globalAlpha = 1;
+  ctx.lineCap = "round";
+  /* 風の筋（白い山と青いくぼみを1組にした短い弧） */
+  for (let i = 0; i < 1100; i++) {
+    const [x, y] = pick();
+    const l = 6 + rs() * 12;
+    const bow = 1 + rs() * 2;
+    if (outside(x, y, l + 2, 5)) continue;
+    ctx.beginPath();
+    ctx.moveTo(x - l, y + 1.2);
+    ctx.quadraticCurveTo(x, y + 1.2 - bow, x + l, y + 1.7);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(176, 190, 218, 0.34)";
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x - l * 0.8, y);
+    ctx.quadraticCurveTo(x, y - bow, x + l * 0.8, y + 0.5);
+    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.95)";
+    ctx.stroke();
+  }
+  /* 小さな雪だまり（青い影の上に白い盛り上がりと光） */
+  for (let i = 0; i < 700; i++) {
+    const [x, y] = pick();
+    const rx = 3 + rs() * 6;
+    const ry = rx * (0.42 + rs() * 0.12);
+    ctx.globalAlpha = 0.5;
+    ellipse(ctx, x + 0.8, y + ry * 0.6, rx, ry * 0.8, C.snowShadow);
+    ctx.globalAlpha = 1;
+    ellipse(ctx, x, y, rx, ry, "#ffffff");
+    ellipse(ctx, x - rx * 0.3, y - ry * 0.35, rx * 0.35, ry * 0.3, "#fdfeff");
+  }
+  /* 雪から出た小石（下半分を雪に埋めて、上に光の点） */
+  for (let i = 0; i < 520; i++) {
+    const [x, y] = pick();
+    const rx = 1.4 + rs() * 2;
+    const tone = ["#8f8a84", "#a39a8c", "#7d7a80", "#9b9384"][Math.floor(rs() * 4)];
+    if (geo.inBank(x, y)) continue;
+    ellipse(ctx, x, y, rx, rx * 0.7, tone);
+    ellipse(ctx, x - rx * 0.3, y - rx * 0.3, rx * 0.35, rx * 0.22, "rgba(255, 255, 255, 0.7)");
+    ellipse(ctx, x, y + rx * 0.55, rx * 1.25, rx * 0.4, "#f8fafd");
+  }
+  /* 雪から出た草の先 */
+  for (let i = 0; i < 420; i++) {
+    const [x, y] = pick();
+    tuft(ctx, rs, x, y);
+  }
+  /* 足あとの列（人は左右交互・鳥は小さな三つ指） */
+  for (let i = 0; i < 46; i++) {
+    let [x, y] = pick();
+    let a = rs() * Math.PI * 2;
+    const bird = rs() < 0.35;
+    const steps = 12 + Math.floor(rs() * 18);
+    const step = bird ? 5 : 9;
+    for (let k = 0; k < steps; k++) {
+      a += (rs() - 0.5) * 0.5;
+      x += Math.cos(a) * step;
+      y += Math.sin(a) * step * 0.7;
+      const side = k % 2 ? 2.6 : -2.6;
+      const px = x - Math.sin(a) * side;
+      const py = y + Math.cos(a) * side * 0.7;
+      if (outside(px, py, 4, 4) || geo.inBank(px, py)) continue;
+      if (bird) {
+        ctx.lineWidth = 0.8;
+        ctx.strokeStyle = "rgba(150, 160, 186, 0.6)";
+        for (const t of [-0.6, 0, 0.6]) {
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px + Math.cos(a + t) * 2.4, py + Math.sin(a + t) * 1.8);
+          ctx.stroke();
+        }
+      } else {
+        ctx.globalAlpha = 0.42;
+        ellipse(ctx, px, py, 2.1, 1.3, C.snowPath.rut);
+        ctx.globalAlpha = 1;
+      }
+    }
+  }
+  ctx.restore();
 }
