@@ -1289,19 +1289,48 @@ ID トークンに印が載らなかったとき・支払い画面が `cs_live_`
 
 ## 15. 島のくらし（`/game/*`。#1633・`docs/island-game.md`）
 
-ブラウザで遊ぶ「島のくらし」の口。決まりは `docs/island-game.md`（G-20〜G-96）、
+ブラウザで遊ぶ「島のくらし」の口。決まりは `docs/island-game.md`（G-20〜G-143。第2版の趣味のレベル・島クエスト・売店・ペットは G-108〜G-143 と決定の記録 0068）、
 送る形・返す形（`Act`・`MarketAct`・`ActResult`・`Me`・`IslandState`・`MarketBoard`）と数は
 `site/content/game.ts` が正で、口は機械で写した `functions/src/game/rules.gen.ts` を読む。
 入れ物は `docs/island-db.md` 4.2 の h。中身は `functions/src/game/`（`islandApi.ts` は振り分けだけ）。
 
 | メソッド | パス | 誰が | 何を |
 | --- | --- | --- | --- |
-| `GET` | `/game/island` | 誰でも（CDN に60秒） | 島の開き（`IslandState`: 料理の数・おつかいの長さごとの回数 `errands`・予定地ごとの届けた皿数 `delivered`・開いた時刻・予定地の置かれたときの数 `base`（条件の鍵 → 数）と人数 `people`）。前のまとめから1分たっていれば、数え札をまとめ直してから返す。予定地は一斉に置かない: 島で最初に受け取ったまとめの時刻（`first`）から、見た日の順に3日ごとに1つ、そのまとめで鍵ごとに置かれたときの数と、直近7日に遊んだ人数（最低1人）を控える（遊んだ人の uid は返さない）。予定地の進みは「いまの数 − `base`」で、おつかいは大 → 中 → 小の順に余りを回し、条件の数は人数の係数を掛けたもの（`questProgress`）。かまどは島の累計。**開いたものは閉じない。`base`・`people` に一度書いた数は変えない** |
+| `GET` | `/game/island` | 誰でも（CDN に60秒） | 島の開き（`IslandState`: 島ぜんぶの数え（受け取った料理の皿数 `cooks`・おつかいの長さごとの回数 `errands`・収穫した作物の個数 `harvests`。豊作の分も）・開いた施設と建った名所の時刻 `open`・共同クエストが始まったときの数 `base`（中身の鍵 → 数）と人数 `people`・`first`）。前のまとめから1分たっていれば、数え札をまとめ直してから返す（`stepIsland`）。施設の島クエストは種類ごと（かまど・畑・おつかい鶏）に、次の1つ（`nextFacility`）だけが進む。名所の予定地は一斉に置かない: 島で最初に受け取ったまとめの時刻（`first`）から、見た日の順に1日に1軒、建設中が `QUEST.maxBuilding`（3）軒より少ないときだけ置く（`nextPlot`）。始まった・置かれたまとめで、中身の鍵ごとのそのときの数と、直近 `QUEST.activeDays`（7）日に遊んだ人数（最低1人）を控える（遊んだ人の uid は返さない）。進みは鍵ごとに「いまの数 − `base`」（`questProgress`。おつかいは長さごとに数え、長いおつかいで短いおつかいの数は埋まらない。`*` はその種類の合計）、要る数は基準の数 × 人数の係数（`questGoal`・`questScale`）。**始まった・置かれたまとめでは開かない。開いたものは閉じない。`base`・`people` に一度書いた数は変えない** |
 | `GET` | `/game/market` | 誰でも（CDN に30秒・温かいインスタンスでも30秒） | 売り台（`MarketBoard`）。品と段ごとの残りだけで、**出した人は返さない**。期限の過ぎたものは数えない |
-| `GET` | `/game/me` | ログイン済み・関所つき | 自分のくらし（`Me`）。はじめての人には `STARTER` と最初のレシピと、はじめのジュエル（`SKIP.starterJewels`。台帳の `starter`）で作る。`character`（描いたキャラクターを持つ人か。`wear` を断るのと同じ引き当て）は、この答えにだけ付ける。持っていれば近景の印の通行証（`gameWalkPass/{uid}`。`docs/island-game.md` G-103）を置き、持っていなければ消す。**山札の種は返さない** |
-| `POST` | `/game/act` | ログイン済み・関所つき | 1操作（`Act`: `errand.start` / `errand.collect` / `cook.start` / `cook.collect` / `farm.plant` / `farm.harvest` / `fert.buy` / `recipe.buy` / `deliver` / `order` / `skip` / `tutorial.end` / `ad.ticket` / `wear` / `pet.buy`）→ `ActResult`。`tutorial.end` は案内の最後の段: はじめのジュエルが残っていれば、`tutorialSkip` が返す用事を1つ終わらせ、なお残る分を0にそろえる（投げ銭のジュエルは減らさない。残りが無ければ何も変えずに通る。運営の決定 6-5）。`pet.buy`（`pet`）はペット屋でペットを迎える: 値段は口が `PETS` から引き、描いたキャラクターの無い人は `no-character`（連れて歩けないため。この操作のときだけキャラクターを引く）、もう迎えていれば `owned`、コインが足りなければ `coins`（どれも何も書かない）。手放す口は無い（G-99）。`wear` は品（`dish`: 作った料理か、持っているめずらしい品）とペット（`pet`: 迎えた子か null）の2枠で、どちらかが持っていないものなら `bad-request`。`errand.collect` は、まれにめずらしい品を1つ持ち帰り、`got.rare` に返す（G-23a）。`farm.plant`（`field`・`crop`・`fert`）は手持ちの作物を1つ畑に植え、`farm.harvest`（`field`）は待ち時間のあと返る数を袋に足して島の数え札に1回足す、`fert.buy`（`n` は 1〜`FARM.fertilizer.maxBuy`）は肥料をコインで買う（`docs/island-game.md` G-98）。`order`（`i` は 0〜`ORDERS.board`−1、`slug` はその注文の料理）はきょうの住人の注文に納める: 皿数ぶんを手元から消し、お礼（`orderPrice` × 皿数）を足す。板はその日はじめての操作でくらしに控え、朝4時（日本時間）で入れ替わる。1人1日 `ORDERS.perDay` 枚まで（くらしの中で数える）。納めた注文・料理の違う番号は `gone`、皿が足りなければ `no-material`、枚数を超えれば `limit`。`Me.orders` がきょうの板（`list`・`left`・`perDay`）。`recipe.buy` の関所は、建設中の予定地の条件の料理だけ外れる。ジュエルの時短は、はじめのジュエルから使う。`recipe.buy` は、レシピ屋の並びで1つ前の料理を星 `RECIPE_STARS_TO_UNLOCK` まで作っていなければ `locked` で断る（一度並んだレシピは `Me.shelf` に控え、閉じない）。`errand.collect` と `cook.collect` は、受け取った1回を島の数え札に足す。`deliver`（`plot`・`slug`・`n` は 1〜`QUEST.maxDeliver`）は建設クエストに料理を届ける: 手元から消し、その予定地の数を数え札に足す。予定地に届いた皿数は取引の中で数え札から読み直し、残りより多ければ残りの分だけ届ける。足りなければ `no-material`、置かれる前・届け終わった・建った予定地は `gone`。受け取り・届けるの取引は、数え札に遊んだ人の時刻も書く（人数の係数に使う。答えには出さない） |
+| `GET` | `/game/me` | ログイン済み・関所つき | 自分のくらし（`Me`）。はじめての人には `STARTER`（はじめの作物の種の袋を含む）と最初のレシピと、はじめのジュエル（`SKIP.starterJewels`。台帳の `starter`）で作る。第2版の欄は、趣味ごとの累計の経験値 `xp`（レベルは `hobbyLevel`・`levelOf` で読む）・図鑑 `dex`・種の袋 `seeds`・開いているおつかい鶏ごとの用事 `hens`・ペットの満腹度と病気 `petState`・売店のきょうの残り `stall`（買える数・売れる数・受け取れるコイン）。`errand` は第1版の画面のための写し（出かけている用事のうち、いちばん早く終わるもの。画面の組み直しで消す）。第1版のくらしは読むときに読み替える（おつかいの1本は1羽目の鶏へ。注文の板と棚は読まず、次に書くときに消す）。`character`（描いたキャラクターを持つ人か。`wear` を断るのと同じ引き当て）は、この答えにだけ付ける。持っていれば近景の印の通行証（`gameWalkPass/{uid}`。`docs/island-game.md` G-103）を置き、持っていなければ消す。**山札の種は返さない** |
+| `POST` | `/game/act` | ログイン済み・関所つき | 1操作（`Act`）→ `ActResult`。操作の一覧は下の「操作（`POST /game/act`）」。歩いた距離（`pet.walk`）だけは、1日の枠をほかの操作と分ける（`game-walk`） |
 | `POST` | `/game/market` | ログイン済み・関所つき | 市場の1操作（`MarketAct`: `list` / `cancel` / `buy` / `claim`）→ `ActResult` |
 | `POST` | `/game/jewels` | あやとだけ | テスト・運営のジュエルを付ける（下） |
+
+### 操作（`POST /game/act`。第2版。決定の記録 0068）
+
+送る形と断る言葉の正は `site/content/game.ts` の `Act` の注記。口は知っている欄だけを形を確かめて組み直し（`reducer.ts` の `parseAct`）、
+読めなければ 400 `bad-request`（枠も使わない）。値段・持ち帰り・経験値・満腹度は口が決める（G-90）。
+経験値の入った操作は `got.xp`（趣味 → 数。図鑑に初めて載った分の +`DISCOVERY_XP` を含む）、上がったレベルは `got.up`、図鑑に初めて載ったものは `got.found` に返す（G-108・G-110・G-141）。
+
+| `type` | 送るもの | 何をする | 遊びの決まりで断る（200） |
+| --- | --- | --- | --- |
+| `errand.start` | `tier`・`hen`（省ける） | おつかい鶏を出す。開いた鶏の数だけ同時に出せる（G-120）。時間と持ち帰りの上乗せは出したときの野鳥冒険のレベル（G-111・G-115）。`hen` を省けば、開いていて空いている最初の鶏 | `locked`（その長さに野鳥冒険のレベルが届かない）・`busy`（空いた鶏が無い。帰っていても受け取るまでは次を出せない） |
+| `errand.collect` | `hen`（省ける） | 帰った鶏の持ち帰り（素材とコイン）を受け取る。まれにめずらしい品を1つ持ち帰り `got.rare` に返す（G-23a）。島の数え札に1回足す | `not-done` |
+| `cook.start` / `cook.collect` | `stove`・`slug` / `stove` | かまどで作る・受け取る。時間は始めたときのクッキングのレベル（G-115）。経験値は基準の調理時間から（時短しても変わらない。G-110）。受け取った1皿を島の数え札に足す | `no-recipe`・`stove-closed`・`busy`・`no-material` / `not-done` |
+| `recipe.buy` | `slug` | レシピを買う（`recipePrice`）。並ぶ幅はクッキングのレベル（G-113。星の関所は無い） | `locked`・`coins` |
+| `seed.buy` | `crop` | 種の袋を買う（`seedPrice`）。作物ごとに一度だけで、ずっと植えられる（G-112） | `owned`・`locked`・`coins` |
+| `farm.plant` | `field`・`crop`・`fert` | 手持ちの作物を1つ畑に植える（`fert` なら肥料も1つ）。時間は園芸のレベル | `field-closed`・`busy`・`no-seed`（種の袋が無い）・`no-material` |
+| `farm.harvest` | `field` | 収穫する。豊作のくじつき。収穫した個数を島の数え札に足す（豊作の分も。G-117） | `not-done` |
+| `fert.buy` | `n`（1〜`FARM.fertilizer.maxBuy`） | 肥料をコインで買う（コインは島から出る） | `limit`（持てる数を超える）・`coins` |
+| `stall.buy` | `key`（素材 `m:` だけ）・`n`（1〜`STALL.perDay`） | 売店で素材を買う（`stallPrice`。コインは島から出る。G-123） | `limit`（きょうの買った数と合わせて `STALL.perDay` を超える）・`coins` |
+| `stall.sell` | `key`（素材・作物 `m:` か料理 `d:`）・`n`（1〜`STALL.sellPerDay`） | 売店に売る（`stallSellPrice`。コインは島に入る。G-123・G-124） | `limit`（きょうの売った数と合わせて `STALL.sellPerDay` を超える、または受け取るコインがきょうの分と合わせて `STALL.sellCoins`（200）を超える。超える1個は売れない）・`no-material` |
+| `skip` | `job`（おつかい鶏かかまどの id。`errand` は出かけている鶏のうちいちばん早く終わるもの）・`source`（`jewel` / `ad`）・`ticket` | 時短。ジュエルは、はじめのジュエルから使う | `jewels`・`not-done`（下） |
+| `tutorial.end` | なし | 案内の最後の段: はじめのジュエルが残っていれば、`tutorialSkip` が返す用事を1つ終わらせ、なお残る分を0にそろえる（投げ銭のジュエルは減らさない。残りが無ければ何も変えずに通る。運営の決定 6-5） | なし |
+| `ad.ticket` | なし | 広告の券を出す | `ad-off`・`ad-limit` |
+| `wear` | `wear`（品 `dish` とペット `pet` の2枠と、位置・大きさ） | 着せ替え。品は一度自分で作った料理か持っているめずらしい品、ペットは迎えた子（持っていなければ 400 `bad-request`） | `no-character`・`sick`（病気の子は連れられない。G-127） |
+| `pet.buy` | `pet` | ペット屋で迎える（値段は `PETS`。手放す口は無い。G-99）。満腹度 100 で始まる | `no-character`（この操作のときだけキャラクターを引く）・`owned`・`locked`（ペットのレベル。G-114）・`coins` |
+| `pet.feed` | `slug` | 連れている子に、自分で作ったことのある料理を1皿あげる（G-126）。経験値は料理の時間から（`DISH_MARKUP.maxMinutes` で切る） | `full`（満腹度が `PET.feedAt` より上）・`no-material`・`sick`。連れている子がいない・作ったことの無い料理は 400 |
+| `pet.walk` | `d`（0〜`WALK_SPEED` × `PET.walkMaxGapSec`） | 近景で連れて歩いた距離を送る（画面は30秒ごとと近景を離れるとき）。受けるのは前の報告からの時間（`PET.walkMaxGapSec` で切る）× `WALK_SPEED` まで。満腹度が 0 になったら病気になり、着せ替えから外れて `got.sick`（キャラクターへの写しも直す。G-125・G-127）。**1日の枠は `game-walk`** | なし。連れている子がいない・病気なら 400 |
+| `pet.heal` | `pet` | 動物病院で病院代（`healPrice`）を払って治す。満腹度 `PET.healFull` で戻る（G-127） | `coins`。病気でない子は 400 |
+
+**第1版の `deliver`（予定地に料理を届ける）・`order`（住人の注文）は外した**（形の違う要求として 400）。名所と施設は、受け取った数え札だけで進む（G-117）。
 
 ### 出す前の関所（`GAME_OPEN`・`GAME_TESTERS`。#1632 Q5）
 
@@ -1353,8 +1382,8 @@ ID トークンに印が載らなかったとき・支払い画面が `cs_live_`
 | 401 | `signin` | ログインしていない |
 | 403 | `closed` | 関所の外の人（`/game/jewels` はあやとでない人） |
 | 400 | `bad-request` | 形の違う要求（**1日の枠も使わず、何も書かない**。G-95）。形は合っていても、いまのくらしでは意味の無い要求（無い用事を受け取る・使った広告の券など）も 400（枠は使う。何も書かない） |
-| 429 | `limit` | 1日の上限 |
-| 200 | `no-recipe` `no-material` `busy` `not-done` `stove-closed` `coins` `jewels` `no-character` `ad-limit` `ad-off` `listing-limit` `sold-out` `gone` | 遊びの決まりで断った。`me` に、いまのくらしを付けて返す。何も書かない |
+| 429 | `limit` | 口の1日の枠（下の表） |
+| 200 | `no-recipe` `locked` `no-material` `no-seed` `full` `sick` `busy` `not-done` `stove-closed` `field-closed` `coins` `jewels` `no-character` `owned` `ad-limit` `ad-off` `limit` `listing-limit` `sold-out` `gone` | 遊びの決まりで断った。`me` に、いまのくらしを付けて返す。何も書かない。`limit` は 200 のときは遊びの1日の上限（売店・肥料）で、429 の `limit`（口の1日の枠）とは HTTP の番号で分かれる |
 
 `not-done` は、広告の券を出してから `SKIP.adMinMs` たたないうちの `skip`（`source: "ad"`）にも返す。券は残るので、時間がたてば同じ券で進む（G-56）。
 
@@ -1367,11 +1396,13 @@ ID トークンに印が載らなかったとき・支払い画面が `cs_live_`
 | `kind` | 上限／日 | 数える口 |
 | --- | --- | --- |
 | `game-me` | 1500 | `GET /game/me` |
-| `game-act` | 800 | `POST /game/act` |
+| `game-act` | 800 | `POST /game/act`（`pet.walk` を除く） |
+| `game-walk` | 3000 | `POST /game/act` の `pet.walk`（歩いているあいだ30秒に1回。16時間歩き続けて1,920回。歩いてほかの操作の枠を使い切らない） |
 | `game-market` | 300 | `POST /game/market` |
 | `game-jewels` | 100 | `POST /game/jewels`（あやと） |
 
 15分のおつかいと開いたかまどを、起きているあいだ回し続けても届かない数にしてある。
+近景の印（`gameWalk/{島}/walkers/{uid}`）はこの口を通らずブラウザが直接書く（`firestore.rules`。1秒に1回まで・位置 x・y は −500〜20,000。島を広げる分まで受ける。決定の記録 0068）。**ルールは `ship.yml` では出ない。手で配る**（`/island-ship` の5章）。
 数は `functions/src/game/http.ts` の `GAME_QUOTA`。
 
 ### テスト・運営のジュエルを付ける（`POST /game/jewels`。あやとだけ）
@@ -1393,13 +1424,16 @@ curl -sS -X POST "https://<島のホスト>/island-api/game/jewels" \
 
 ### 見張り
 
-- `node functions/selftest/game_play_selftest.mjs` — はじめての配り（はじめのジュエルつき）・二重送信・できる前の受け取り・レシピ・かまど・種を返さない・持ち帰り・形の違う要求・関所・島の開き・案内の時短（はじめのジュエル。`tutorial` は 400）・着せ替え・レシピの値段・キャラクターの無い人の着せ替え（本物の `hasCharacter`）・はじめのジュエルは1回だけ（同時の2通・くらしの作り直し）
+- `node functions/selftest/game_play_selftest.mjs` — はじめての配り（はじめのジュエルつき）・二重送信・できる前の受け取り・レシピ（クッキングのレベルの関所・値段）・調理の時短と経験値と図鑑・かまど・種を返さない・持ち帰り・形の違う要求（外した `deliver`・`order` も 400）・関所・島の開き・名所（置かれたときの数と人数から数える）・おつかいの長さを島で数える・おつかい鶏（同時に出す・行ける長さ・上がったレベル）・第1版のくらしの読み替え・案内の時短（はじめのジュエル。`tutorial` は 400）・着せ替え・キャラクターの無い人の着せ替え（本物の `hasCharacter`）・はじめのジュエルは1回だけ（同時の2通・くらしの作り直し）
 - `node functions/selftest/game_market_selftest.mjs` — 最後の1個の取り合い・取り下げと買いのぶつかり・残高・自分の出品・出品の上限・売り上げと手数料と期限・売り台・形の違う要求・売る順・期限切れで埋まった買いの窓・受け取っていない出品の上限・売り台の控え
 - `node functions/selftest/game_jewel_selftest.mjs` — ジュエルの期限・使う順・返金の負い目・投げ銭の止めと上限なし（¥20,000 で 200）・広告の券と1日の上限・広告の止め・運営のジュエル・広告の券の最短・一部の返金・ジュエルの窓・閉じた取引のやり直し・はじめのジュエルの期限
 - `node functions/selftest/game_held_selftest.mjs` — 持たせた料理をキャラクターへ写す道が、続けて持ち替えても、くらしのいまの料理を残す（読みと書きを1つの取引で）
+- `node functions/selftest/game_farm_selftest.mjs` — 畑と売店: 植える・収穫・ふさがった区画・種の袋（`no-seed`・園芸のレベル・1度だけ）・開いていない区画（島クエストが届いたら次のまとめで開く）・肥料・売店（素材を買う・買い取り・1日の数と受け取るコインの上限）・収穫を島で1回だけ個数で数える・豊作・経験値と図鑑
+- `node functions/selftest/game_pets_selftest.mjs` — ペット: 迎える（コイン・2度目・キャラクター）・着せ替えの2枠・めずらしい品・歩いた距離（時間で切る・0 で病気・着せ替えから外れる）・ご飯・病院・歩いた距離の枠（`game-walk`）
+- `node site/selftest/game_rules_selftest.mjs` — 決まりの数と表（`docs/island-game.md` の G-109・G-118・G-121 の表を game.ts から作り直して突き合わせる）と、試算（`tools/game/econ_sim.mjs`）の全部の筋 × 種20 が帯に入るか（帯ごとに外した対照つき。約80秒）
 - `node functions/selftest/gamerules_selftest.mjs` — 決まりの写しが正本とずれていない（`node functions/tools/gamerules.mjs --check`）
 
-どれも本物の `functions/lib/game/*` を偽の Firestore（取引がぶつかればやり直す）に差して叩き、守りを1本ずつ
+`functions/selftest/` の見張りは、どれも本物の `functions/lib/game/*` を偽の Firestore（取引がぶつかればやり直す）に差して叩き、守りを1本ずつ
 外した写しで狙った確かめだけが赤くなるかまで見る。
 
 **12章の口の一覧（`api_trust_selftest.mjs --routes`）には入らない。** あちらは `functions/src/*.ts` の照合式を数えるので、

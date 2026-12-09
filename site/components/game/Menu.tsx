@@ -7,8 +7,9 @@
  * ここは時計の下の `.gm-slot` へパネルを出し、閉じる道（幕・とじる・Esc・戻る・焦点が外へ出た・
  * タイルを押した）を受け持つ。全画面にしない（島は幕の向こうに見えている）。
  *
- * - タイルは 持ち物・料理図鑑・建物図鑑（オーナーの指摘 2026-12-08 22:35 と運営の決定 1-7。
- *   料理を手に持つ姿は、島のきせかえ小屋で選ぶ。メニューには置かない）
+ * - タイルは7つ（G-139）: 持ち物・野鳥冒険・園芸手帳・クッキング・ペット・建築観察・遊び方。
+ *   趣味の4つは習熟度・図鑑・島クエスト（ペットはご飯）の札を持つ板（`Hobby.tsx`）を開く。
+ *   遊び方は島の外の面（`/play`）へ出るので、形を変えて下の段に「行き方」（G-128。案内だけ）と並べる
  * - 見出しの行に自分の姿・名前・コイン・ジュエル。ログインしていない人は姿だけ
  * - 新しいものがあるタイルに赤い点（色だけに頼らず、読み上げにも「新しいものがあります」）
  * - **Tab を閉じこめない**（`aria-modal` を付けない。開閉ボタン＋中身の形）
@@ -20,58 +21,79 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AYATO_SRC } from "@/lib/ayatoArt";
-import { GAME_RECIPES, PLOTS, dishKey, type Me } from "@/content/game";
+import { PETS, PLOTS, levelOf, type HobbyId, type IslandState, type Me } from "@/content/game";
 import { UI } from "@/content/voice";
-import { hasPlotArt, menuTileArt, plotArt, sceneDish } from "./art";
+import { UI_ART, hasPlotArt, menuTileArt, plotArt, sceneDish } from "./art";
+import { petPic } from "./Hobby";
 import { figureOf, type Look } from "./look";
 import { storeKey } from "./local";
 import { Coin, Jewel } from "./ui";
 import { Help } from "./Help";
 import { holdBack } from "./backStack";
-import { MENU_HELP, NAMES } from "./words";
+import { HOBBY_TILE, MENU_HELP, NAMES } from "./words";
 
-export type TileId = "bag" | "book" | "island";
+export type TileId = "bag" | HobbyId | "build" | "howto";
+/** 下の段の「行き方」（タイルではない。押すと行き先を選ぶ板） */
+export type MenuLink = "route" | "howto";
 
-/** 建物図鑑のタイルの絵: 絵の在るいちばん最初の建物（建った姿）。無ければ足場 */
+const HOBBY_TILES: readonly HobbyId[] = ["errand", "farm", "cook", "pet"];
+const isHobby = (id: TileId): id is HobbyId => (HOBBY_TILES as readonly string[]).includes(id);
+
+/** 建築観察のタイルの絵: 絵の在るいちばん最初の建物（建った姿）。無ければ足場 */
 const firstPlot = PLOTS.find((x) => hasPlotArt(x.id));
 
 /**
- * タイル。名前は中身をそのまま言う（日本語の手引き 4章 T9・T1・T10。建物図鑑はオーナーの指摘 2026-12-09）。
- * 絵は目録の `menu-<id>`（同じ描き方で描いたアイコン）。届いていなければ前の借りた絵。
- * **3枚を1列に並べる**（`game.css` の `.gm-tiles`）。畑のタイルは外した: 畑の板は、かまどと同じく島の畑から開く
- * （決定の記録 0066 段8・G-88）。2×2 のまま1枚抜くと右下に穴が空く（レビュー第4周の高）
+ * タイル。名前は中身をそのまま言う（日本語の手引き 4章 T9・T1・T10）。
+ * 絵は目録の `menu-<id>`（同じ描き方で描いたアイコン）。届いていなければ、その趣味の絵を借りる。
+ * **6枚を 3×2 に並べ**、遊び方は下の段に「行き方」と並べる（7枚を3列にすると右下に穴が空く）
  */
-const tileImg = (id: TileId, fallback: string) => menuTileArt(id) ?? fallback;
-export const TILES: readonly { id: TileId; label: string; img: string }[] = [
+const tileImg = (id: string, fallback: string) => menuTileArt(id) ?? fallback;
+export const TILES: readonly { id: Exclude<TileId, "howto">; label: string; img: string }[] = [
   { id: "bag", label: NAMES.bag, img: tileImg("bag", "/tip/satchel.webp") },
-  { id: "book", label: NAMES.book, img: tileImg("book", sceneDish("hottarakashi-bread")) },
+  { id: "errand", label: HOBBY_TILE.errand, img: tileImg("errand", UI_ART.birdPerch) },
+  { id: "farm", label: HOBBY_TILE.farm, img: tileImg("farm", "/game/ui/menu-farm.webp") },
+  { id: "cook", label: HOBBY_TILE.cook, img: tileImg("book", sceneDish("hottarakashi-bread")) },
+  { id: "pet", label: HOBBY_TILE.pet, img: tileImg("pet", PETS[0] ? petPic(PETS[0].art) : "/tip/pipo-sit.webp") },
   {
-    id: "island",
+    id: "build",
     label: NAMES.quest,
     img: tileImg("island", firstPlot ? plotArt(firstPlot.id, true).src : "/game/plot/scaffold.webp"),
   },
 ];
+const LINKS: readonly { id: MenuLink; label: string; img: string }[] = [
+  { id: "route", label: NAMES.route, img: "/sprites/signpost-flags.webp" },
+  { id: "howto", label: NAMES.howto, img: "/sprites/signboard.webp" },
+];
 
 /* ------------------------------------------------------------ 赤い点（interaction.md 3.5） */
 
-const SEEN_KEY = "menu-seen";
+const SEEN_KEY = "menu-seen-2";
 type MenuSeen = Partial<Record<TileId, number>>;
+const ALL_TILES: readonly TileId[] = ["bag", ...HOBBY_TILES, "build", "howto"];
+
+/** 図鑑の鍵の頭（その趣味の図鑑に載るもの） */
+const DEX_HEAD: Record<HobbyId, readonly string[]> = { errand: ["m:", "r:"], farm: ["c:"], cook: ["d:"], pet: ["p:"] };
 
 /**
- * タイルごとの「いまの数」。増えたら新しいものがある。
- * 持ち物は鍵の種類の数（同じものが増えただけでは点を出さない）、図鑑は「持っている」と「作った」の数。
- * 建設クエストは新しいものの決まりがまだ無いので数えない（いつも 0）
+ * タイルごとの「いまの数」。増えたら新しいものがある（G-139: レベルが上がった・図鑑に載った・島クエストが終わった）。
+ * 持ち物は鍵の種類の数（同じものが増えただけでは点を出さない）。趣味はレベル＋図鑑に載った数＋開いた施設の数
+ * （どれも減らないので足してよい）。建築観察は建った名所の数（島の答えが届いてから）
  */
-export function menuCounts(me: Me): Record<TileId, number> {
+export function menuCounts(me: Me, island: IslandState | null): Record<TileId, number> {
   const bag = Object.values(me.bag).filter((n) => n > 0).length;
-  let book = 0;
-  for (const r of GAME_RECIPES) {
-    const made = (me.cooked[r.slug] ?? 0) > 0;
-    const have = made || me.seen.includes(r.slug) || me.recipes.includes(r.slug) || (me.bag[dishKey(r.slug)] ?? 0) > 0;
-    book += (have ? 1 : 0) + (made ? 1 : 0);
-  }
-  /* 畑はタイルを持たない（実ったことは、島の畑の吹き出しが言う。決定の記録 0066 段8） */
-  return { bag, book, island: 0 };
+  const dex = Object.keys(me.dex ?? {});
+  const hobby = (id: HobbyId, open: number) =>
+    levelOf(id, me.xp?.[id] ?? 0).level + dex.filter((k) => DEX_HEAD[id].some((h) => k.startsWith(h))).length + open;
+  const built = island ? PLOTS.filter((x) => island.open[x.id] !== undefined).length : 0;
+  return {
+    bag,
+    errand: hobby("errand", Object.keys(me.hens ?? {}).length),
+    farm: hobby("farm", Object.keys(me.farm ?? {}).length),
+    cook: hobby("cook", Object.keys(me.stoves ?? {}).length),
+    pet: hobby("pet", 0),
+    build: built,
+    howto: 0,
+  };
 }
 
 function readMenuSeen(): MenuSeen {
@@ -94,10 +116,10 @@ function writeMenuSeen(s: MenuSeen) {
  * 島に来た全員の時計に最初から点が付いて、点の意味が無くなる）。数が減ったら覚えも下げる
  * （使って減ってからまた増えたときに、点を出すため）
  */
-export function useMenuFresh(me: Me | null) {
+export function useMenuFresh(me: Me | null, island: IslandState | null) {
   const [seen, setSeen] = useState<MenuSeen>({});
   const loaded = useRef(false);
-  const now = useMemo(() => (me ? menuCounts(me) : null), [me]);
+  const now = useMemo(() => (me ? menuCounts(me, island) : null), [me, island]);
   useEffect(() => {
     if (!now) return;
     const base = loaded.current ? seen : readMenuSeen();
@@ -118,9 +140,9 @@ export function useMenuFresh(me: Me | null) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 数が変わったときだけ見直す
   }, [now]);
   const fresh = useMemo(() => {
-    const f: Record<TileId, boolean> = { bag: false, book: false, island: false };
+    const f = Object.fromEntries(ALL_TILES.map((id) => [id, false])) as Record<TileId, boolean>;
     if (!now) return f;
-    for (const id of Object.keys(f) as TileId[]) f[id] = seen[id] !== undefined && now[id] > (seen[id] ?? 0);
+    for (const id of ALL_TILES) f[id] = seen[id] !== undefined && now[id] > (seen[id] ?? 0);
     return f;
   }, [now, seen]);
   const mark = useCallback(
@@ -135,7 +157,7 @@ export function useMenuFresh(me: Me | null) {
     },
     [now],
   );
-  return { fresh, any: fresh.bag || fresh.book || fresh.island, mark };
+  return { fresh, any: ALL_TILES.some((id) => fresh[id]), mark };
 }
 
 /* ------------------------------------------------------------ 「？」 */
@@ -191,7 +213,7 @@ export default function Menu({
   fresh: Record<TileId, boolean>;
   /** 案内が指しているタイル（`menu:<id>` の id） */
   guide: string | null;
-  onTile: (id: TileId) => void;
+  onTile: (id: TileId | MenuLink) => void;
   /** パネルの下に足すもの（近景と低い広い枠の、今日の島と一言） */
   extra: ReactNode;
 }) {
@@ -297,6 +319,8 @@ export default function Menu({
               >
                 <img src={t.img} alt="" width={56} height={56} draggable={false} />
                 <span>{t.label}</span>
+                {/* 趣味のレベル（上がると赤い点も付く） */}
+                {me && isHobby(t.id) && <em className="gm-tile-lv">Lv.{levelOf(t.id, me.xp?.[t.id] ?? 0).level}</em>}
                 {fresh[t.id] && <i className="gm-tile-dot" aria-hidden="true" />}
               </button>
               {fresh[t.id] && (
@@ -304,6 +328,16 @@ export default function Menu({
                   新しいものがあります
                 </span>
               )}
+            </li>
+          ))}
+        </ul>
+        <ul className="gm-links">
+          {LINKS.map((t) => (
+            <li key={t.id}>
+              <button type="button" className={guide === t.id ? "gm-link is-guide" : "gm-link"} data-tile={t.id} onClick={() => onTile(t.id)}>
+                <img src={t.img} alt="" width={36} height={36} draggable={false} />
+                <span>{t.label}</span>
+              </button>
             </li>
           ))}
         </ul>

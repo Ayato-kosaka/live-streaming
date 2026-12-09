@@ -95,7 +95,8 @@ export default function WearSheet({ p }: { p: Play }) {
         </div>
         <div className="gp-empty">
           <p className="g-note">かまどで料理を作ると、手に持てます。ペット屋で迎えた子は、ここでいっしょに歩けます</p>
-          <Go onClick={() => p.open("kitchen")}>{NAMES.kitchen}へ</Go>
+          {/* 行き方だけ（板を開くワープは置かない。G-128） */}
+          {p.guideTo && <Go onClick={() => p.guideTo!("kitchen")}>{NAMES.kitchen}への行き方</Go>}
         </div>
       </Panel>
     );
@@ -187,17 +188,24 @@ export default function WearSheet({ p }: { p: Play }) {
         <h3 className="g-wear-slot">いっしょに歩く子</h3>
         {pets.length ? (
           <div className="g-chips g-wear-pick">
-            {pets.map((id) => (
-              <button
-                key={id}
-                className={w.pet === id ? "g-chip is-on is-pic" : "g-chip is-pic"}
-                onClick={() => setW((v) => ({ ...v, pet: id }))}
-                aria-pressed={w.pet === id}
-                aria-label={findPet(id)?.name}
-              >
-                <Pic src={petImg(id)} size={34} />
-              </button>
-            ))}
+            {/* 満腹度を添える。病気の子は動物病院で治すまで選べない（G-125・G-127） */}
+            {pets.map((id) => {
+              const st = p.me.petState?.[id];
+              const sick = !!st?.sick;
+              return (
+                <button
+                  key={id}
+                  className={w.pet === id ? "g-chip is-on is-pic g-wear-petchip" : "g-chip is-pic g-wear-petchip"}
+                  onClick={() => setW((v) => ({ ...v, pet: id }))}
+                  aria-pressed={w.pet === id}
+                  aria-label={`${findPet(id)?.name ?? ""} ${sick ? "元気がない" : `おなか ${Math.round(st?.full ?? 100)}%`}`}
+                  disabled={sick}
+                >
+                  <Pic src={petImg(id)} size={34} dim={sick} />
+                  <small className={sick ? "g-wear-full is-sick" : "g-wear-full"}>{sick ? "病気" : `${Math.round(st?.full ?? 100)}%`}</small>
+                </button>
+              );
+            })}
             <button className={!w.pet ? "g-chip is-on" : "g-chip"} onClick={() => setW((v) => ({ ...v, pet: null }))} aria-pressed={!w.pet}>
               ひとりで歩く
             </button>
@@ -205,9 +213,11 @@ export default function WearSheet({ p }: { p: Play }) {
         ) : (
           <p className="g-note g-wear-none">
             ペット屋で迎えた子と、いっしょに歩けます
-            <button className="g-link" onClick={() => p.open("petshop")}>
-              ペット屋へ
-            </button>
+            {p.guideTo && (
+              <button className="g-link" onClick={() => p.guideTo!("petshop")}>
+                行き方
+              </button>
+            )}
           </p>
         )}
         <div className="g-confirm">

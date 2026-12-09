@@ -108,6 +108,8 @@ export type PlotSite = {
   built: string;
   /** 建つと開く橋（`BridgeDef.id`） */
   bridge?: string;
+  /** 属する通り（`PathDef.id`。G-134: 戸口からいちばん近い道がこの通り） */
+  street?: string;
   /**
    * 名前の札の足元（ワールド単位）。無ければ予定地の右下。右下が手前の家の屋根に掛かる予定地だけ持つ
    * （後ろの札が手前の屋根の上に浮いて見えていた。第3周・デザインの中）
@@ -137,6 +139,8 @@ export type ReservedSite = {
   bridge?: { id: string; ends: [XY, XY]; artW: number; walkW: number };
   /** 名前の札の足元（`PlotSite.sign` と同じ）。右下が水の上や手前の屋根に掛かる空き地だけ持つ（川に浮かぶ船） */
   sign?: XY;
+  /** 属する通り（`PathDef.id`。G-134） */
+  street?: string;
 };
 /** 住人の歩く楕円と、そこに割り当てる上限（interaction.md 4.1） */
 export type WanderDef = { area: string; x: number; y: number; rx: number; ry: number; max: number };
@@ -161,6 +165,8 @@ export type HouseDef = {
   /** 寄りの札（Pixi）を下ろす軒の高さ（ワールドの y） */
   nearSignAnchorY: number;
   flip?: boolean;
+  /** 属する通り（`PathDef.id`。G-134: 戸口 (x, y) からいちばん近い道がこの通り。前庭・建物の間・足元の高さはこの通りの中でそろえる） */
+  street?: string;
   /** @deprecated 表紙の島のスプライトの名前。`art` に移ったあと、統合の最後に消す */
   sprite: string;
   /**
@@ -193,6 +199,22 @@ export type PathDef = {
   /** 新しい欄（interaction.md 6.1）。包み A が入れる。読むのは `ground.ts` だけ */
   id?: string;
   surface?: Surface;
+  /** 道の格（G-135）。大通りは幅 150〜180、路地は 70〜100。橋の板の幅もつながる道の格に合わせる */
+  grade?: RoadGrade;
+};
+
+/** 道の格（G-135）。広場は道ではなく面（`AreaDef`） */
+export type RoadGrade = "avenue" | "alley";
+
+/** 機能ごとの地区（G-136）。名前と範囲と入口（広場から歩く秒を測る点）と、入る遊び場の鍵 */
+export type DistrictDef = {
+  id: "town" | "cooking" | "garden" | "pet" | "errand";
+  /** 範囲 [左, 上, 右, 下]（ワールド単位） */
+  box: Rect;
+  /** 入口（地区へ入る大通りの上の点）。広場の真ん中からここまでを G-133 の 6〜15 秒で見る */
+  entrance: XY;
+  /** 入る遊び場の鍵（`Spot.id`）。施設どうしの秒はこの立つ所で数える */
+  spots: string[];
 };
 
 /** 最初の1枚（軽い絵）。描き手が届くまで、この絵が島の代わりに出る（G-83） */
@@ -331,6 +353,23 @@ export type IslandDef = {
     /** 木を植えない楕円（町・遊び場のまわり） */
     clear: { x: number; y: number; rx: number; ry: number }[];
   };
+  /**
+   * 機能ごとの地区（G-136）。街・料理・園芸・ペット・おつかい。名所の予定地は地区を持たない（G-84）。
+   * 無い島は欄を持たない
+   */
+  districts?: DistrictDef[];
+  /**
+   * 森（木の群）の範囲 [左, 上, 右, 下]。G-137 の「空き地を残さない」で、建物・道・広場・畑・予定地・水辺のどれでもない所を
+   * 埋める。中の木は `decor`（区 `wood`）に道具（`gamedef.mjs --decor`）が置く
+   */
+  woods?: Rect[];
+  /**
+   * 第2版の新しい施設（G-136。種の小屋・動物病院・鶏小屋）。置き場と通りだけ先に決め、絵（`art`）が目録に届いた日から描き、
+   * 足元の当たりも持つ（絵の無いうちは描かず、歩くのも止めない）
+   */
+  seedShed?: HouseDef | null;
+  vet?: HouseDef | null;
+  coop?: HouseDef | null;
   /** 最初の1枚（引き）。スマホ（幅 430 まで）と、それより広い画面（interaction.md 1.11） */
   poster: { phone: PosterDef; wide: PosterDef };
 };

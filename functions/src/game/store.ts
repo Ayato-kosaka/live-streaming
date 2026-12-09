@@ -45,6 +45,7 @@ import {
   remember,
   rollup,
   starterLife,
+  touchBag,
   type Got,
   type IslandView,
   type Life,
@@ -195,8 +196,14 @@ function docOf(
   had: Record<string, unknown>,
   now: number,
 ): Record<string, unknown> {
-  return {...had, ...JSON.parse(JSON.stringify(life)), updatedAt: now};
+  /* 第1版の欄（おつかいの1本・注文・棚）は、第2版のくらしに移したので書き戻さない（決定の記録 0068） */
+  const rest = {...had};
+  for (const k of OLD_FIELDS) delete rest[k];
+  return {...rest, ...JSON.parse(JSON.stringify(life)), updatedAt: now};
 }
+
+/** 第1版のくらしの欄。`lifeOf` が読み替えたあとは要らない */
+const OLD_FIELDS = ["errand", "orders", "shelf"];
 
 /* 山札の種（32bit）。**画面に渡さない** */
 const newSeed = (): number => randomInt(0, 2 ** 32);
@@ -238,7 +245,6 @@ function viewOf(v: Record<string, unknown>): IslandView {
     cooks: nums(v.cooks),
     harvests: nums(v.harvests),
     errands: nums(v.errands),
-    delivered: nested(v.delivered),
     open: nums(v.open),
     base: nested(v.base),
     people: nums(v.people),
@@ -290,14 +296,13 @@ export async function islandNow(now: number): Promise<IslandState> {
     shards.forEach((d) => {
       const x = d.data() ?? {};
       parts.push({cooks: x.cooks, harvests: x.harvests, errands: x.errands,
-        delivered: x.delivered, active: x.active});
+        active: x.active});
     });
     const was0 = viewOf(c);
     const r = rollup(parts, was0.open, was0.base, was0.people, now,
       was0.first ?? null);
     tx.set(ref, {island: GAME_ISLAND, cooks: r.cooks, harvests: r.harvests,
-      errands: r.errands,
-      delivered: r.delivered, open: r.open, base: r.base, people: r.people,
+      errands: r.errands, open: r.open, base: r.base, people: r.people,
       first: r.first ?? null, rolledAt: now});
     return {v: r, at: now};
   });
@@ -452,48 +457,25 @@ export async function runAct(
     const born = was ? null : await newLife(tx, ref, had, uid, seed, now);
     const life = was ?? (born as Born).life;
     const lots = lotsSnap ? grantsOf(lotsSnap) : [];
-    /* 届けるときは、その予定地に届いた皿数を数え札から取引の中で読み直す（島の開きは1分ごとの
-       まとめなので、続けて届けると古い数で「あと何皿」を見て、要る数より多く消してしまう。
-       同時に届けた2人は、取引がぶつかってやり直す。0054） */
-    let isl = island;
-    if (act.type === "deliver") {
-      const fresh: Record<string, number> = {};
-      /* 数え札は1回の読みでまとめて（4-7。10回続けて読むと、そのあいだ島じゅうの書き込みがぶつかる） */
-      const refs = Array.from({length: SHARD_COUNT}, (_, i) =>
-        islandRef().collection(SHARDS).doc(String(i)));
-      for (const d of await tx.getAll(...refs)) {
-        const m = (d.data()?.delivered ?? {})[act.plot];
-        if (m && typeof m === "object") {
-          const got = m as Record<string, unknown>;
-          for (const [slug, n] of Object.entries(got)) {
-            if (typeof n === "number" && Number.isFinite(n) && n > 0) {
-              fresh[slug] = (fresh[slug] ?? 0) + n;
-            }
-          }
-        }
-      }
-      isl = {...island, delivered: {...island.delivered, [act.plot]: fresh}};
-    }
-    const step = reduce(life, act, now, isl,
+    const step = reduce(life, act, now, island,
       {adsOn, newId: ticket, lots, character});
     if (!step.ok) return {ok: false, why: step.why};
     /* **2度目は何も書かない**（前の結果を返すだけ） */
     if (step.dup) return {ok: true, ...(step.got ? {got: step.got} : {})};
     tx.set(ref, docOf(step.life, had, now));
     if (born) writeStarter(tx, ref, born);
-    /* 島へのはね返りは、数え札1枚に1回で書く。受け取り・届けるのときは、遊んだ人の時刻も
-       （建設クエストの人数の係数を、置かれたまとめで数える。0054） */
+    /* 島へのはね返りは、数え札1枚に1回で書く。受け取ったときは、遊んだ人の時刻も
+       （共同クエストの人数の係数を、始まったまとめで数える。G-121） */
     const inc = admin.firestore.FieldValue.increment;
     const tallies: Record<string, unknown> = {};
     for (const e of step.effects) {
       if (e.kind === "cook") {
         tallies.cooks = {[e.slug]: inc(1)};
       } else if (e.kind === "harvest") {
-        tallies.harvests = {[e.crop]: inc(1)};
+        /* 作物は個数で数える（豊作の分も。G-117） */
+        tallies.harvests = {[e.crop]: inc(e.n)};
       } else if (e.kind === "errand") {
         tallies.errands = {[e.tier]: inc(1)};
-      } else if (e.kind === "deliver") {
-        tallies.delivered = {[e.plot]: {[e.slug]: inc(e.n)}};
       } else {
         writeLots(tx, ref, e.updates);
       }
@@ -713,6 +695,7 @@ async function marketTry(
       got = {coins};
     }
 
+    touchBag(next, life.bag, now);
     remember(next, m.op, got);
     tx.set(ref, docOf(next, had, now));
     if (born) writeStarter(tx, ref, born);

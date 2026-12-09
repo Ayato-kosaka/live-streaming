@@ -4,15 +4,15 @@
  *
  * ## 数の単位
  *
- * ワールド単位（あやとの背が 60）。歩く速さは表紙の島と同じ 252 単位/秒
- * （`components/isle/IsleStage.tsx` の 4.2/フレーム × 60）。
- * 歩く遠さは**秒**で決めた（調べの記録 balkan-art 4-4）:
+ * ワールド単位（あやとの背が 60）。**歩く速さは 110 単位/秒**（背の 1.83 倍/秒。G-132・決定の記録 0068）。
+ * 建物は背の 4.5〜5.5 倍（G-130）。歩く遠さは**秒**で決めた（G-133。`WALK_SEC`）:
  *
- * | 決め | 上限 | ここ（`walkPlan()` が数える） |
+ * | 決め | 秒 | ここ（`walkPlan()` が道の網の上の最短で数える） |
  * | --- | --- | --- |
- * | 広場の真ん中 → どの遊び場も | 8 秒 | `walkPlan().fromSquare` |
- * | 市場 → かまど → レシピ屋 → 市場 の一周 | 15 秒 | `walkPlan().loop` |
- * | 島の端から端 | 30 秒 | `walkPlan().across` |
+ * | 広場の真ん中 → 各地区の入口 | 6〜15 | `walkPlan().districts` |
+ * | 地区の中の施設どうし（立つ所から立つ所） | 5 以内 | `walkPlan().inDistrict` |
+ * | 広場の真ん中 → どの名所の予定地 | 40 以内 | `walkPlan().landmarks` |
+ * | 島の端から端（道の網のいちばん遠い2点） | 60 以内 | `walkPlan().across` |
  *
  * 字（名前）は持たない——街の9つは `components/island/layout.ts` の `PLACES`、
  * かまどと予定地は `content/game.ts` の `STOVES`・`PLOTS` が名前の持ち主。
@@ -25,15 +25,54 @@
  */
 
 import { FIELDS, PLOTS, STOVES } from "@/content/game";
-import { hasPlotArt } from "./art";
+import { hasGameArt, hasPlotArt } from "./art";
 import { AYATO_H_PX, AYATO_W } from "@/lib/ayatoArt";
 import type { SpotId } from "@/components/island/layout";
 import type { HouseDef, IslandDef, PlotSite, Pt, Rect, XY } from "./islands/types";
 
 /** あやとの背（ワールド単位）。表紙の島と同じ */
 export const AVATAR_H = 60;
-/** 歩く速さ（ワールド単位/秒）。表紙の島と同じ */
-export const WALK_SPEED = 252;
+/**
+ * 歩く速さ（ワールド単位/秒。G-132）。背の 1.83 倍/秒（背を 1.7m とすると約 3.1m/秒）。走るボタンは置かない。
+ * ジョイスティック・押して歩く・キーボード・ほかの人の歩き・ペットが同じ数を読む
+ */
+export const WALK_SPEED = 110;
+/** 歩く時間の決め（秒。G-133）。確かめる道具（`tools/sprites/gamedef.mjs`）と決まりの面がこの数を読む */
+export const WALK_SEC = {
+  /** 広場の真ん中 → 各地区の入口（近すぎても詰まって見えるので下限も持つ） */
+  district: [6, 15],
+  /** 地区の中の施設どうし（立つ所から立つ所） */
+  inDistrict: 5,
+  /** 降りる所（広場の真ん中）→ どの名所の予定地 */
+  landmark: 40,
+  /** 島の端から端（道の網のいちばん遠い2点） */
+  across: 60,
+} as const;
+/**
+ * 建物の背（ワールド単位。G-130）。家と施設は主人公の背の 4.5〜5.5 倍、名所は 300〜600（大きい名所は家の2倍まで）。
+ * 絵はこの背に合わせて描く（`art.ts` の `townArt`・`plotArt`。絵の縮尺は背から決まる）
+ */
+export const BUILD_H = { house: [270, 330], landmark: [300, 600] } as const;
+/** 木と街灯の背の帯（主人公の背の倍。G-130）。木 2.5〜4 倍・街灯 1.5 倍前後 */
+export const PROP_H = { tree: [2.5, 4], lamp: [1.3, 1.7] } as const;
+/** 絵の細かさの下限（1 ワールド単位あたりの px。G-130）。幅 292 の家なら 2,920px 以上 */
+export const ART_PX_PER_UNIT = 10;
+/**
+ * 街並みの数（G-134〜G-137）。「人ぶん」は主人公の横幅（約 41 単位）
+ * - yard … 前庭の奥行き（戸口から道のふち）と、同じ通りの中の差の上限
+ * - gap … 同じ通りの隣り合う建物の足元の隙間と、同じ通りの中の差の上限
+ * - align … 同じ通りの足元の道側のふちの差の上限
+ * - road … 道の格ごとの幅
+ * - emptySquare … 空き地の正方形（これが1つも入らない）・升
+ */
+export const STREET = {
+  yard: { min: 20, max: 60, spread: 4 },
+  gap: { min: 80, max: 125, spread: 8 },
+  align: 2,
+  road: { avenue: [150, 180], alley: [70, 100] },
+  emptySquare: 240,
+  emptyCell: 20,
+} as const;
 /*
  * カメラの物差し（描き手 `scene.ts` と、表紙の止まった1枚 `GameIsland.tsx` が同じ数を読む）。
  * 止まった1枚は CSS で同じ位置に置くので、ここを変えたら絵を焼き直す（`tools/sprites/gameposter.mjs`）
@@ -44,8 +83,8 @@ export const WALK_SPEED = 252;
  * 最初の1枚は引きの窓（`IslandDef.poster`）に替わったので、この数で1枚を置き直すことはない
  */
 export const FOOT = 0.62;
-/** 寄りで、画面の横幅に主人公が何人ぶん入るか（表紙の島の `ACROSS_PHONE` と同じ） */
-export const ACROSS = 5.6;
+/** 寄りで、スマホの画面の横幅に主人公が何人ぶん入るか（G-131。帯 3.6〜4.0） */
+export const ACROSS = 3.8;
 /** @deprecated 横長の画面で縦に見せる世界（段 1 のとき）。寄せ引きの段と一緒に消える。代わりは `SPAN_H_NEAR` */
 export const SPAN_H = 520;
 /** これより幅の狭い枠は「スマホ」（横幅で倍率を決める）。広い枠は縦も見る */
@@ -62,16 +101,16 @@ export const FIGURE_W = (AVATAR_H * AYATO_W) / AYATO_H_PX;
  * **カメラ・札・会話の数は、ここの1か所に置く**（G-82・decisions 2章）。引きの並べかた（`farLayout.ts`）は
  * ここを import せず、`farIn()` が `FarIn.k` に詰めて渡す（`FAR_BOOT` に入る関数は外の名前を読めないため）。
  */
-/** 寄りで、広い枠の縦に見せる世界（ワールド単位）。1280×688 であやと 約147px（k ≈ 0.26。decisions 2章） */
-export const SPAN_H_NEAR = 280;
+/** 寄りで、広い枠の縦に見せる世界（ワールド単位。G-131）。主人公が画面の縦の約 0.32。家1軒（300）は縦に収まりきらない近さ */
+export const SPAN_H_NEAR = 190;
 /** 焦点の建物の屋根を入れるため、足元を下げてよい上限（持ち上げ。interaction.md 1.5） */
 export const NEAR_LIFT_MAX = 0.8;
 /** 会話中の足元の割合。板が下3割を覆うので、2人を上の6割に置く（interaction.md 4.7） */
 export const FOOT_TALK = 0.5;
 /** 寄りの札（Pixi・軒）の字の大きさ（画面の px で一定。interaction.md 1.5） */
 export const SIGN_PX_NEAR = { phone: 16, wide: 17 } as const;
-/** 引きの倍率の下限（px/単位）。これより引かない */
-export const FAR_MIN = 0.4;
+/** 引きの倍率の下限（px/単位。G-131）。建物2倍で、0.20 でも家は約 60px */
+export const FAR_MIN = 0.2;
 /** 広い枠で島ぜんぶを入れるときの外周の余白（8%） */
 export const FAR_MARGIN = 1.08;
 /** スマホの引きで、川と石の橋を入れるために西へ寄せる上限（単位）。島ごとの値は `IslandDef.far.westLean` */
@@ -120,8 +159,8 @@ export function sNear(W: number, H: number): number {
 
 /** これより近づいたら、その遊び場の札（大きいボタン1つ）が出る */
 export const REACH = 112;
-/** かまどの広場は広いので、広場の中ならどこでも */
-export const REACH_KITCHEN = 230;
+/** かまどの広場は広いので、広場の中ならどこでも（立つ所は北の門の内。南のふちまで 260） */
+export const REACH_KITCHEN = 290;
 /**
  * 畑は点ではなく柵の外形から測る（決定の記録 0066 段3）。外形から 60 単位の内で決めるボタンを出す。
  * 柵の西の端の区画は門の前から 217 離れていて、点からの `REACH` では柵の南を歩く人に札が出ない
@@ -142,6 +181,22 @@ export type Spot = {
   town?: SpotId;
   /** 予定地なら、どの予定地か */
   plot?: string;
+};
+
+/** 道の網の升（単位。G-133 の歩く秒・G-137 の空き地の升と同じ 20） */
+export const ROAD_CELL = 20;
+
+/** 建物1つ（家・施設・名所の予定地）。街並みの決まり（G-134）と歩く秒を数える道具が読む */
+export type Building = {
+  id: string;
+  kind: "house" | "facility" | "landmark";
+  /** 属する通り（`PathDef.id`） */
+  street: string | null;
+  /** 戸口の点（足元の正面のまん中） */
+  door: XY;
+  foot: Rect;
+  stand: XY;
+  h: number;
 };
 
 /** 細かくした川の点（中心と、その所の川幅） */
@@ -250,7 +305,7 @@ export function makeGeo(def: IslandDef) {
   })();
   /**
    * 川の中心線への最短距離 `d` と、その所の川幅 `w`（線形補間）。`i` は最寄りの区間、`side` は流れに向かって
-   * 右（+1）か左（−1）か（`walkDistance` が川のどちら側かを見るのに使う）
+   * 右（+1）か左（−1）か
    */
   function riverDist(x: number, y: number): { d: number; w: number; i: number; side: number } {
     let best = { d: Infinity, w: 0, i: -1, side: 0 };
@@ -374,6 +429,8 @@ export function makeGeo(def: IslandDef) {
     ...(def.wardrobe ? [{ id: "wardrobe", r: footOf(def.wardrobe) }] : []),
     ...(def.petShop ? [{ id: "petshop", r: footOf(def.petShop) }] : []),
     ...(def.store ? [{ id: "store", r: footOf(def.store) }] : []),
+    /* 第2版の新しい施設は、絵が届いてから足元を持つ（描いていない建物に当たると、見えない壁になる） */
+    ...newFacilities(def).filter(([, h]) => hasGameArt(h.art)).map(([id, h]) => ({ id, r: footOf(h) })),
     ...sites.map((s) => ({
       id: `plot:${s.id}`,
       r: [s.x - s.w / 2, s.y - s.d, s.x + s.w / 2, s.y] as Rect,
@@ -414,7 +471,8 @@ export function makeGeo(def: IslandDef) {
   const stoveAt: Record<string, Pt> = (() => {
     const ring = Array.from({ length: STOVES.length }, (_, i) => {
       const a = -Math.PI / 2 + Math.PI / STOVES.length + (i * Math.PI * 2) / STOVES.length;
-      return { x: Math.round(kitchen.x + Math.cos(a) * 190), y: Math.round(kitchen.y + 4 + Math.sin(a) * 112) };
+      /* 輪の半径は広場の楕円の 0.8 倍（広場の大きさに合わせる。前は 190・112 の決め打ち） */
+      return { x: Math.round(kitchen.x + Math.cos(a) * kitchen.rx * 0.8), y: Math.round(kitchen.y + 4 + Math.sin(a) * kitchen.ry * 0.8) };
     });
     ring.sort((a, b) => Math.hypot(a.x - kitchenGate.x, a.y - kitchenGate.y) - Math.hypot(b.x - kitchenGate.x, b.y - kitchenGate.y));
     return Object.fromEntries(STOVES.map((s, i) => [s.id, ring[i]]));
@@ -462,55 +520,226 @@ export function makeGeo(def: IslandDef) {
   const spotById = (id: string) => spots.find((s) => s.id === id);
 
   /**
-   * 2点のあいだを、川は開いている橋で渡るとして歩く遠さ（ワールド単位。物をよける回り道は数えない）。
-   * 川のどちら側かは、最寄りの区間の向き（`riverDist().side`）で見る
+   * 建物（家・施設・名所の予定地）の一覧。街並みの決まり（G-134）と歩く秒（G-133）を数える道具が読む。
+   * `door` は戸口の点（足元の正面のまん中）、`foot` は足元の矩形、`stand` は立つ所
    */
-  function walkDistance(a: Pt, b: Pt): number {
-    const straight = Math.hypot(a.x - b.x, a.y - b.y);
-    if (!riverPath.length) return straight;
-    const sa = riverDist(a.x, a.y).side;
-    const sb = riverDist(b.x, b.y).side;
-    if (sa === sb) return straight;
-    let best = Infinity;
-    for (const br of bridges) {
-      if (!isOpen(br)) continue;
-      const [e0, e1] = br.ends;
-      const [ea, eb] = riverDist(e0[0], e0[1]).side === sa ? [e0, e1] : [e1, e0];
-      const d = Math.hypot(a.x - ea[0], a.y - ea[1]) + Math.hypot(ea[0] - eb[0], ea[1] - eb[1]) + Math.hypot(eb[0] - b.x, eb[1] - b.y);
-      best = Math.min(best, d);
-    }
-    return best;
+  function buildings(): Building[] {
+    const out: Building[] = [];
+    const one = (id: string, kind: "house" | "facility", h: HouseDef) =>
+      out.push({ id, kind, street: h.street ?? null, door: [h.x, h.y], foot: footOf(h), stand: h.stand, h: h.h });
+    for (const [id, h] of Object.entries(def.town)) one(`town:${id}`, "house", h);
+    one("recipe", "facility", def.recipe);
+    if (def.store) one("store", "facility", def.store);
+    if (def.petShop) one("petshop", "facility", def.petShop);
+    if (def.wardrobe) one("wardrobe", "facility", def.wardrobe);
+    for (const [id, h] of newFacilities(def)) one(id, "facility", h);
+    /* 名所は、絵の有る無しにかかわらず置き場ぜんぶ（絵が届いた日に、並びを崩さずに建つ） */
+    for (const p of def.plotSites)
+      out.push({ id: `plot:${p.id}`, kind: "landmark", street: p.street ?? null, door: [p.x, p.y], foot: [p.x - p.w / 2, p.y - p.d, p.x + p.w / 2, p.y], stand: p.stand, h: p.h });
+    for (const r of def.reservedSites)
+      out.push({
+        id: `plot:${r.plot ?? r.id}`,
+        kind: "landmark",
+        street: r.street ?? null,
+        door: [r.x, r.y],
+        foot: [r.x - r.w / 2, r.y - r.d, r.x + r.w / 2, r.y],
+        stand: r.stand,
+        h: r.hMax,
+      });
+    return out;
   }
 
   /**
-   * 歩く遠さの表（秒）。数を書き写さずに、置き場からその場で数える。
-   * 決め（8秒・15秒・30秒）を超えていないかを、確かめる道具がこれを読む。
+   * **道の網**（G-133 の「道の網の上の最短」）。島を `ROAD_CELL` 単位の升に切り、道（`paths` の幅の内）・広場（`areas`）・
+   * 開いている橋の板の上のうち、歩ける升だけをつなぐ。戸口・立つ所は、いちばん近い道の升へまっすぐ歩いてから網に乗る。
+   * 道具が数えるだけなので、描き手は呼ばない（升を組むのに数十ミリ秒かかる）
+   */
+  function roadNet() {
+    const C = ROAD_CELL;
+    const GW = Math.ceil(def.world.w / C);
+    const GH = Math.ceil(def.world.h / C);
+    const road = new Uint8Array(GW * GH);
+    const ctr = (i: number) => (i + 0.5) * C;
+    for (let j = 0; j < GH; j++) {
+      for (let i = 0; i < GW; i++) {
+        const x = ctr(i);
+        const y = ctr(j);
+        if (!walkable(x, y)) continue;
+        const onPath = def.paths.some((p) => polyDist(x, y, p.pts) <= p.w / 2);
+        const onArea = !onPath && def.areas.some((a) => ((x - a.x) / a.rx) ** 2 + ((y - a.y) / a.ry) ** 2 <= 1);
+        if (onPath || onArea || onBridge(x, y)) road[j * GW + i] = 1;
+      }
+    }
+    /** 点から網へ乗る升と、そこまでの距離（いちばん近い道の升。`reach` 単位より遠ければ null） */
+    function entry(x: number, y: number, reach = 240): { c: number; d: number } | null {
+      const r = Math.ceil(reach / C);
+      const ci = Math.floor(x / C);
+      const cj = Math.floor(y / C);
+      let best: { c: number; d: number } | null = null;
+      for (let j = Math.max(0, cj - r); j <= Math.min(GH - 1, cj + r); j++) {
+        for (let i = Math.max(0, ci - r); i <= Math.min(GW - 1, ci + r); i++) {
+          if (!road[j * GW + i]) continue;
+          const d = Math.hypot(ctr(i) - x, ctr(j) - y);
+          if (d <= reach && (!best || d < best.d)) best = { c: j * GW + i, d };
+        }
+      }
+      return best;
+    }
+    const STEP: [number, number, number][] = [
+      [1, 0, 1],
+      [-1, 0, 1],
+      [0, 1, 1],
+      [0, -1, 1],
+      [1, 1, Math.SQRT2],
+      [1, -1, Math.SQRT2],
+      [-1, 1, Math.SQRT2],
+      [-1, -1, Math.SQRT2],
+    ];
+    /** 網の上の最短（ダイクストラ。8 方向）。from の升からの距離の表 */
+    function field(from: number[], start: number[] = from.map(() => 0)): Float64Array {
+      const dist = new Float64Array(GW * GH).fill(Infinity);
+      /* 二分ヒープ（升の数が多いので、配列を毎回並べ替えない） */
+      const hd: number[] = [];
+      const hc: number[] = [];
+      const swap = (a: number, b: number) => {
+        [hd[a], hd[b]] = [hd[b], hd[a]];
+        [hc[a], hc[b]] = [hc[b], hc[a]];
+      };
+      const push = (d: number, c: number) => {
+        hd.push(d);
+        hc.push(c);
+        let k = hd.length - 1;
+        while (k > 0) {
+          const p = (k - 1) >> 1;
+          if (hd[p] <= hd[k]) break;
+          swap(p, k);
+          k = p;
+        }
+      };
+      const pop = (): [number, number] => {
+        const top: [number, number] = [hd[0], hc[0]];
+        const ld = hd.pop()!;
+        const lc = hc.pop()!;
+        if (hd.length) {
+          hd[0] = ld;
+          hc[0] = lc;
+          let k = 0;
+          for (;;) {
+            const l = k * 2 + 1;
+            const r = l + 1;
+            let m = k;
+            if (l < hd.length && hd[l] < hd[m]) m = l;
+            if (r < hd.length && hd[r] < hd[m]) m = r;
+            if (m === k) break;
+            swap(m, k);
+            k = m;
+          }
+        }
+        return top;
+      };
+      from.forEach((c, n) => {
+        dist[c] = Math.min(dist[c], start[n]);
+        push(dist[c], c);
+      });
+      while (hd.length) {
+        const [d, c] = pop();
+        if (d > dist[c]) continue;
+        const i = c % GW;
+        const j = (c / GW) | 0;
+        for (const [di, dj, w] of STEP) {
+          const ni = i + di;
+          const nj = j + dj;
+          if (ni < 0 || nj < 0 || ni >= GW || nj >= GH) continue;
+          const n = nj * GW + ni;
+          if (!road[n]) continue;
+          /* 斜めは、角の2升も道のときだけ（建物の角を斜めに抜けない） */
+          if (di && dj && (!road[j * GW + ni] || !road[nj * GW + i])) continue;
+          const nd = d + w * C;
+          if (nd < dist[n]) {
+            dist[n] = nd;
+            push(nd, n);
+          }
+        }
+      }
+      return dist;
+    }
+    /** 2点のあいだの網の上の最短（単位）。網に乗れなければ Infinity */
+    function between(a: XY, b: XY): number {
+      const ea = entry(a[0], a[1]);
+      const eb = entry(b[0], b[1]);
+      if (!ea || !eb) return Infinity;
+      return field([ea.c], [ea.d])[eb.c] + eb.d;
+    }
+    /** 網のいちばん遠い2点（二度の掃き出し）。島の端から端 */
+    function across(from: XY): { d: number; a: XY; b: XY } {
+      const e = entry(from[0], from[1]);
+      if (!e) return { d: Infinity, a: from, b: from };
+      const far = (f: Float64Array) => {
+        let c = -1;
+        for (let k = 0; k < f.length; k++) if (f[k] < Infinity && (c < 0 || f[k] > f[c])) c = k;
+        return c;
+      };
+      const a = far(field([e.c]));
+      const fa = field([a]);
+      const b = far(fa);
+      return { d: fa[b], a: [ctr(a % GW), ctr((a / GW) | 0)], b: [ctr(b % GW), ctr((b / GW) | 0)] };
+    }
+    return { GW, GH, cell: C, road, entry, field, between, across };
+  }
+
+  /** 地区の遊び場の鍵 → 立つ所（新しい施設は `seedShed`・`vet`・`coop` の鍵で） */
+  function standOf(id: string): XY | null {
+    const s = spotById(id);
+    if (s) return [s.x, s.y];
+    const f = newFacilities(def).find(([k]) => k === id);
+    return f ? f[1].stand : null;
+  }
+
+  /**
+   * 歩く秒の表（G-133）。数を書き写さずに、置き場からその場で道の網の上の最短で数える。
+   * 決めの秒（`WALK_SEC`）を超えていないかは、確かめる道具（`gamedef.mjs`）がこれを読んで見る。
+   * 地区の中は、組ごとの秒（`pairs`）・いちばん遠い組（`worst`）・隣どうしの鎖のいちばん長い1歩（`chain`。
+   * どの施設からも 5 秒以内に次の施設へ行けるか。最小全域木のいちばん長い辺）を返す
    */
   function walkPlan() {
+    const net = roadNet();
     const sec = (d: number) => Math.round((d / WALK_SPEED) * 10) / 10;
-    const sq = { x: def.square.x, y: def.square.y };
-    const play = spots.filter((s) => s.kind !== "town");
-    const fromSquare = Object.fromEntries(play.map((s) => [s.id, sec(walkDistance(sq, s))]));
-    const at = (id: string) => spotById(id)!;
-    const loop = sec(
-      walkDistance(at("market"), at("kitchen")) + walkDistance(at("kitchen"), at("recipe")) + walkDistance(at("recipe"), at("market")),
+    const sq: XY = [def.square.x, def.square.y];
+    const e0 = net.entry(sq[0], sq[1]);
+    const fromSq = e0 ? net.field([e0.c], [e0.d]) : null;
+    const fromSquare = (p: XY) => {
+      const e = net.entry(p[0], p[1]);
+      return e && fromSq ? fromSq[e.c] + e.d : Infinity;
+    };
+    const districts = Object.fromEntries((def.districts ?? []).map((d) => [d.id, sec(fromSquare(d.entrance))]));
+    const inDistrict = Object.fromEntries(
+      (def.districts ?? [])
+        .filter((d) => d.id !== "town")
+        .map((d) => {
+          const pts = d.spots.map((id) => [id, standOf(id)] as const).filter((q): q is readonly [string, XY] => !!q[1]);
+          const pairs: { a: string; b: string; s: number }[] = [];
+          for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) pairs.push({ a: pts[i][0], b: pts[j][0], s: sec(net.between(pts[i][1], pts[j][1])) });
+          const worst = pairs.reduce<(typeof pairs)[number] | null>((m, p) => (!m || p.s > m.s ? p : m), null);
+          /* 鎖: プリム法で、つながった組の中のいちばん長い1歩 */
+          const inTree = new Set<string>(pts.length ? [pts[0][0]] : []);
+          let chain = 0;
+          while (inTree.size < pts.length) {
+            let best: (typeof pairs)[number] | null = null;
+            for (const p of pairs) if (inTree.has(p.a) !== inTree.has(p.b) && (!best || p.s < best.s)) best = p;
+            if (!best) {
+              chain = Infinity;
+              break;
+            }
+            chain = Math.max(chain, best.s);
+            inTree.add(best.a);
+            inTree.add(best.b);
+          }
+          return [d.id, { pairs, worst, chain }];
+        }),
     );
-    let minX = Infinity;
-    let maxX = -Infinity;
-    let minY = Infinity;
-    let maxY = -Infinity;
-    for (let i = 0; i < 360; i++) {
-      const a = (i / 360) * Math.PI * 2;
-      const r = shoreRadius(a) - sand * 0.45;
-      const x = shore.cx + Math.sin(a) * r;
-      const y = shore.cy - Math.cos(a) * r * shore.squash;
-      minX = Math.min(minX, x);
-      maxX = Math.max(maxX, x);
-      minY = Math.min(minY, y);
-      maxY = Math.max(maxY, y);
-    }
-    const across = sec(Math.max(maxX - minX, walkDistance({ x: shore.cx, y: minY }, { x: shore.cx, y: maxY })));
-    return { fromSquare, loop, across, spawnToKitchen: sec(walkDistance(def.spawn, at("kitchen"))) };
+    const landmarks = Object.fromEntries(buildings().filter((b) => b.kind === "landmark").map((b) => [b.id, sec(fromSquare(b.stand))]));
+    const a = net.across(sq);
+    return { districts, inDistrict, landmarks, across: sec(a.d), acrossEnds: [a.a, a.b] as [XY, XY] };
   }
 
   return {
@@ -541,12 +770,22 @@ export function makeGeo(def: IslandDef) {
     spareLots,
     spots,
     spotById,
-    walkDistance,
+    buildings,
+    roadNet,
     walkPlan,
   };
 }
 
+/** 第2版の新しい施設（G-136）。[遊び場の鍵, 家]。欄の無い島は空 */
+export function newFacilities(def: IslandDef): [string, HouseDef][] {
+  const out: [string, HouseDef][] = [];
+  if (def.seedShed) out.push(["seedShed", def.seedShed]);
+  if (def.vet) out.push(["vet", def.vet]);
+  if (def.coop) out.push(["coop", def.coop]);
+  return out;
+}
+
 /** 家の足元 [左, 上, 右, 下]（足元は y − d .. y、戸口は南の y） */
-function footOf(h: HouseDef): Rect {
+export function footOf(h: HouseDef): Rect {
   return [h.x - h.footprint.w / 2, h.y - h.footprint.d, h.x + h.footprint.w / 2, h.y];
 }
