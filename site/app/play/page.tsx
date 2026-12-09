@@ -16,6 +16,7 @@ import { recipeBySlug } from "@/content/recipes";
 import { THEMES } from "@/content/themes";
 import { GAME_RECIPES, PLOTS, STARTER, materialKey, recipePrice, type MaterialId } from "@/content/game";
 import { PLAY_DESCRIPTION, PLAY_LEAD_PARTS, PLAY_NAME } from "@/content/play";
+import GameRulesLink from "@/components/me/GameRulesLink";
 import { hasPic, pic } from "./art";
 import "./play.css";
 
@@ -392,6 +393,8 @@ export default function PlayPage() {
             </span>
             <Icon name="right" size={15} className="tile-go" />
           </Link>
+          {/* 島のくらしの決まり（管理者だけ。決定の記録 NNNN）。オーナーでログインしているときだけ、画面が出てから足される */}
+          <GameRulesLink />
         </div>
       </div>
     </PageShell>
