@@ -25,6 +25,11 @@ function fit(w: number, h: number, long: number): [number, number] {
   return [Math.max(1, Math.floor(w * r + 0.5)), Math.max(1, Math.floor(h * r + 0.5))];
 }
 
+/** その絵の写しが在るか（建物の候補は全部 `PLOTS` に在るが、絵は描けたものから入る。0054 決定16） */
+export function hasPic(key: string): boolean {
+  return !!ROWS[key] && !!LONG[key];
+}
+
 export function pic(key: string): Pic {
   const row = ROWS[key];
   const long = LONG[key];
