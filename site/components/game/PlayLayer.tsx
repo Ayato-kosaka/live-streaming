@@ -36,8 +36,7 @@ import { useAuth } from "@/lib/auth";
 import { useHeld, useResidentShow } from "@/lib/liveStats";
 import Icon from "@/components/ui/IconCore";
 import Say from "@/components/ui/Say";
-import Today from "@/components/today/Today";
-import { HERO } from "@/content/voice";
+import { HERO, UI } from "@/content/voice";
 import { PLACES } from "@/components/island/layout";
 import { rosterOf } from "@/components/island/roster";
 import { RESIDENTS } from "@/content/residents";
@@ -48,7 +47,7 @@ import { mockFlagOf } from "./local";
 import { holdBack, markDoor } from "./backStack";
 import { UI_ART, hasGameArt } from "./art";
 import { figureOf, lookKey, type Look } from "./look";
-import { makeGeo, newFacilities } from "./layout";
+import { NEAR_ZOOM_KEY, makeGeo, newFacilities, type NearZoom } from "./layout";
 import { FARM_ACTION_LABEL, farmAction, openFields } from "./farm";
 import { FOLK_MAX, createScene, type Mode, type Scene, type SceneView, type WalkerIn } from "./scene";
 import { mockWalk, restWalk, startWalk, type WalkLink } from "./walkers";
@@ -195,6 +194,18 @@ export default function PlayLayer(props: PlayProps) {
   const router = useRouter();
   const leave = useCallback((href: string) => router.push(href), [router]);
   const scene = useRef<Scene | null>(null);
+  /** 近景の段（G-131 の大・小。記録 #362） */
+  const [zoom, setZoom] = useState<NearZoom>("big");
+  const flipZoom = useCallback(() => {
+    const next: NearZoom = zoom === "big" ? "small" : "big";
+    setZoom(next);
+    scene.current?.setZoom(next);
+    try {
+      localStorage.setItem(NEAR_ZOOM_KEY, next);
+    } catch {
+      /* 覚えられない端末（容量・私的ブラウズ）は、この読み込みのあいだだけ */
+    }
+  }, [zoom]);
   const [ready, setReady] = useState(false);
   const [focus, setFocus] = useState<string | null>(null);
   const [sheet, setSheet] = useState<{ id: SheetId; arg?: string } | null>(null);
@@ -634,6 +645,10 @@ export default function PlayLayer(props: PlayProps) {
           made = s;
           scene.current = s;
           bindZoom?.((d) => s.zoomBy?.(d));
+          /* 近景の大・小は、前に選んだ段へ動きなしで戻す（記録 #362） */
+          const z0 = readNearZoom();
+          s.setZoom(z0, { instant: true });
+          setZoom(z0);
           setTick((n) => n + 1);
         }
       })
@@ -1141,10 +1156,13 @@ export default function PlayLayer(props: PlayProps) {
 
   const onTile = useCallback(
     (id: TileId | MenuLink) => {
+      /* 遊び方は島の外の面へ出る。**メニューを閉じてから出ない**（記録 #362）: 閉じると、メニューが持っていた
+         戻るの1段を `backStack.ts` が1拍あとに `history.go(-1)` で戻し、その戻るが `/play` への移動を打ち消して
+         `/` に残っていた。開いたまま出れば、島の枠が外れたときに段は数えずに捨てられる（移った先の履歴に段の印が無い） */
+      if (id === "howto") return leave("/play");
       up.current.setMenuOpen(false);
       /* 持ち物はログインが要る。趣味の板・建築観察・行き方は、ログインしていなくても見られる */
       if (id === "bag") needMe("bag");
-      else if (id === "howto") leave("/play");
       else if (id === "route") openSheet("route");
       else if (id === "build") openSheet("island");
       else openSheet("hobby", id);
@@ -1280,17 +1298,13 @@ export default function PlayLayer(props: PlayProps) {
   const guideTile = step?.at.startsWith("menu:") ? step.at.slice(5) : null;
   const wide = !!box && box.w >= 640;
   const low = !!box && box.h < 640;
-  /* 今日の島は近景と、低い広い枠の全景だけ（全景の広い枠は左の列にある。interaction.md 3.1）。一言は低い広い枠だけ */
+  /* 今日の島（「1年前の今日は…」）はメニューに置かない。トップページの「これまで」の章の下へ移した
+     （オーナー 2026-12-09「寄せた時のメニューには要らない」。記録 #362）。一言は低い広い枠だけ */
   const extra =
-    props.cover && box && (mode === "near" || (wide && low)) ? (
-      <>
-        <Today place="menu" />
-        {wide && low && (
-          <p className="gm-tagline">
-            <Say t={HERO.tagline} />
-          </p>
-        )}
-      </>
+    props.cover && box && wide && low ? (
+      <p className="gm-tagline">
+        <Say t={HERO.tagline} />
+      </p>
     ) : null;
 
   const sheets = sheet && (
@@ -1367,6 +1381,21 @@ export default function PlayLayer(props: PlayProps) {
 
       {talk && <Talk t={talk} onNext={nextTalk} onClose={() => closeTalk(true)} />}
 
+      {/* 近景の大・小（G-131 の2段。オーナー 2026-12-09「寄りの場合に二段階ズーム切り替えボタン欲しい」。記録 #362）。
+          右上の時計の下。いつも置いておき、近景のときだけ見せる（`gameisle.css`。札をもぐらせる箱にも数える） */}
+      <button
+        type="button"
+        className="gi-zoom"
+        data-zoom={zoom}
+        onClick={flipZoom}
+        aria-label={zoom === "big" ? UI.zoomOut : UI.zoomIn}
+      >
+        <ZoomArt out={zoom === "big"} />
+        <span className="gi-zoom-cap" aria-hidden="true">
+          {zoom === "big" ? UI.zoomOutCap : UI.zoomInCap}
+        </span>
+      </button>
+
       <Menu
         slot={els.menuSlot}
         watch={els.watch}
@@ -1402,5 +1431,29 @@ function PurseDiff({ kind, n }: { kind: "coin" | "jewel"; n: number }) {
       <b aria-hidden="true">{n > 0 ? `+${n}` : `−${-n}`}</b>
       <span className="g-sr">{`${label} ${Math.abs(n)} ${n > 0 ? "ふえた" : "へった"}`}</span>
     </span>
+  );
+}
+
+/** 前に選んだ近景の段（G-131）。読めなければ「大」 */
+function readNearZoom(): NearZoom {
+  try {
+    return localStorage.getItem(NEAR_ZOOM_KEY) === "small" ? "small" : "big";
+  } catch {
+    return "big";
+  }
+}
+
+/** 近景の大・小のボタンの絵: 紙の丸に、茶の縁の虫めがね。引く（−）か寄る（+）か（島を歩く・ほかの島と同じ縁・陰・光） */
+function ZoomArt({ out }: { out: boolean }) {
+  return (
+    <svg className="gi-zoom-art" viewBox="0 0 48 48" width={52} height={52} aria-hidden="true">
+      <circle cx="24" cy="24" r="21.5" fill="#fff8ea" stroke="#a86115" strokeWidth="2.5" />
+      <circle cx="21" cy="21" r="9.5" fill="#dff0fb" stroke="#5b3a15" strokeWidth="2.6" />
+      <path d="M28 28l7.6 7.6" stroke="#5b3a15" strokeWidth="4.6" strokeLinecap="round" />
+      <path d="M28 28l7.6 7.6" stroke="#b8763a" strokeWidth="2" strokeLinecap="round" />
+      <path d="M16.6 21h8.8" stroke="#5b3a15" strokeWidth="2.6" strokeLinecap="round" />
+      {!out && <path d="M21 16.6v8.8" stroke="#5b3a15" strokeWidth="2.6" strokeLinecap="round" />}
+      <path d="M15.5 17.2a6.6 6.6 0 0 1 4-3.3" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.95" />
+    </svg>
   );
 }
