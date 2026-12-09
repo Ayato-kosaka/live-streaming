@@ -1,0 +1,43 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "sM7InNg3vA0__zoom-5040-5460-0.1fps",
+ "mode": "zoom",
+ "dest": "sM7InNg3vA0/zoom-5040-5460-0.1fps",
+ "video": "sM7InNg3vA0",
+ "channel": null,
+ "request": "workflow_dispatch",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "visual": "ok"
+ },
+ "counts": {
+  "sheets": 4,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 3,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 12
+ },
+ "bytes": {
+  "plain": 1512035,
+  "tar_gz": 1436803,
+  "encrypted": 1436816
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1436816,
+   "sha256": "d573fba4ac53cb2285545a61b0e2515eadf599d4916cd6b8293b8e964671811d"
+  }
+ ],
+ "hmac_sha256": "cf52fedb1126f268ac4064b7a9b4a2f89390116d8d0c09bac95c8d28cc13e39c",
+ "pubkey_sha256": "dd866170973fc8d63f4c0b6b7c235bccdc9e736c705ef192fcdff68f5daf3969",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48192299846",
+ "created_at": "2026-12-09T00:24:46+00:00"
+}
