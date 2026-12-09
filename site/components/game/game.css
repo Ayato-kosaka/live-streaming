@@ -265,8 +265,7 @@
 .gm-help-pop li { display: grid; gap: 1px; font-size: 12.5px; line-height: 1.45; }
 .gm-help-pop b { font-size: 13px; font-weight: 900; }
 
-/* タイル。4枚を 2×2 に（3＋1 だと右下に穴が空いた。r4）。1つ 88×96 以上（絵 64px・字 13.5px） */
-/* タイルは3枚を1列（畑のタイルを外した。2×2 のまま1枚抜くと右下に穴が空く。決定の記録 0066 段8） */
+/* タイルは6枚を 3×2（G-139。遊び方は下の段に行き方と並べる）。1つ 88×96 以上（絵 64px・字 13.5px） */
 .gm-tiles { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .gm-tile {
   position: relative;
@@ -1068,3 +1067,183 @@ button.g-cell.is-on { border-color: var(--frame); background: #fff1c9; opacity: 
 @media (prefers-reduced-motion: reduce) {
   .g-ask { animation: none; }
 }
+
+/* ---------------------------------------------------------------- メニューの7つ（G-139）と趣味の板 */
+
+/* 趣味のタイルの左上にレベル */
+.gm-tile-lv {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fff0b8;
+  box-shadow: inset 0 0 0 1.5px rgba(166, 140, 47, 0.45);
+  color: var(--frame-deep);
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1.4;
+}
+/* 遊び方は島の外へ出るので、行き方と並べて下の段に（タイルと形を変える） */
+.gm-links { margin: 10px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gm-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 8px;
+  border: 2px solid rgba(166, 140, 47, 0.35);
+  border-radius: 14px;
+  background: #fffdf3;
+  box-shadow: 0 3px 0 rgba(166, 140, 47, 0.28);
+  color: var(--ink);
+}
+.gm-link img { width: 36px; height: 36px; object-fit: contain; }
+.gm-link span { font-size: 14px; font-weight: 900; }
+.gm-link:active { transform: translateY(2px); box-shadow: none; }
+.gm-link:focus-visible { outline: 3px solid var(--sea-deep); outline-offset: 2px; }
+
+/* 習熟度 */
+.gh-level { display: grid; gap: 4px; }
+.gh-level-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 2px solid var(--frame);
+  border-radius: 16px;
+  background: #fff0b8;
+}
+.gh-lv {
+  flex: none;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff6cf, #f5c64a 70%);
+  box-shadow: inset 0 0 0 3px var(--frame-dark), 0 3px 0 var(--frame-deep);
+  color: var(--frame-deep);
+  line-height: 1;
+}
+.gh-lv small { font-size: 11px; font-weight: 900; }
+.gh-lv b { font-size: 28px; font-weight: 900; }
+.gh-level-main { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.gh-level-main .g-name { font-size: 17px; }
+.gh-max { justify-self: start; padding: 2px 10px; border-radius: 999px; background: #d6f2c4; color: #2a641b; font-size: 12.5px; font-weight: 900; }
+.gh-gains { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.gh-gain {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 2px solid rgba(166, 140, 47, 0.3);
+  border-radius: 14px;
+  background: #fffdf3;
+  text-align: center;
+}
+.gh-gain.is-word { grid-column: span 2; grid-template-columns: auto 1fr; justify-items: start; align-items: center; gap: 8px; padding: 8px 10px; text-align: left; }
+.gh-gain.is-none { grid-column: 1 / -1; color: var(--ink-2); font-size: 13px; font-weight: 800; }
+.gh-gain-pic { width: 48px; height: 48px; }
+.gh-gain .g-pic { width: 48px; height: 48px; object-fit: contain; }
+.gh-gain-pet { max-width: 72px; object-fit: contain; }
+.gh-gain-name { font-size: 12.5px; font-weight: 900; line-height: 1.3; word-break: auto-phrase; }
+.gh-gain-mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #ffe08a; color: var(--frame-deep); font-weight: 900; }
+.gh-gain-name small { margin-left: 2px; font-size: 10.5px; color: var(--ink-2); }
+/* 梯子の中は1行ずつ（絵と名前を横に。長い料理の名前でも枠からはみ出さない） */
+.gh-gains.is-small { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.gh-gains.is-small .gh-gain,
+.gh-gains.is-small .gh-gain.is-word { grid-column: auto; grid-template-columns: 36px minmax(0, 1fr); justify-items: start; align-items: center; gap: 8px; padding: 4px 8px; border-width: 1.5px; text-align: left; }
+.gh-gains.is-small .gh-gain-pic,
+.gh-gains.is-small .g-pic,
+.gh-gains.is-small .gh-gain-mark { width: 36px; height: 36px; }
+.gh-gains.is-small .gh-gain-pet { max-width: 36px; height: 36px; }
+.gh-gains.is-small .gh-gain-name { font-size: 12.5px; }
+.gh-ladder { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.gh-step { display: grid; grid-template-columns: 52px 1fr; gap: 8px; align-items: start; padding: 8px; border-radius: 14px; background: rgba(255, 253, 243, 0.7); opacity: 0.72; }
+.gh-step.is-on { opacity: 1; background: #fff6d6; }
+.gh-step.is-next { opacity: 1; background: #fffdf3; box-shadow: inset 0 0 0 2px var(--frame); }
+.gh-step-lv { display: grid; place-items: center; min-height: 36px; border-radius: 10px; background: #fff0b8; color: var(--frame-deep); font-size: 14px; font-weight: 900; }
+.gh-step.is-on .gh-step-lv { background: #f5c64a; color: #5b3f15; }
+
+/* 図鑑 */
+.gh-dex .g-pic { width: 64px; height: 64px; object-fit: contain; }
+.gh-dex .gh-dex-pet { width: auto; max-width: 88px; height: 72px; }
+.gh-full { display: grid; gap: 2px; width: 100%; }
+.gh-sick { margin-left: 0; background: #ffd9d9; color: #a81139; }
+
+/* 島クエスト（施設の数） */
+.gh-quest { display: grid; gap: 4px; }
+.gh-count {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 2px solid rgba(166, 140, 47, 0.35);
+  border-radius: 16px;
+  background: #fffdf3;
+}
+.gh-count-n { flex: none; display: flex; align-items: baseline; color: var(--frame-deep); }
+.gh-count-n b { font-size: 30px; font-weight: 900; line-height: 1; }
+.gh-count-n small { font-size: 13px; font-weight: 900; }
+.gh-count-main { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.gh-quest-note { margin-top: -4px; }
+
+/* ご飯 */
+.gh-feed { display: grid; gap: 10px; }
+.gh-feed-card { display: flex; align-items: center; gap: 12px; padding: 12px; border: 2px solid var(--frame); border-radius: 16px; background: #fff6d6; }
+.gh-feed-big { flex: none; width: auto; max-width: 96px; height: 88px; object-fit: contain; }
+.gh-feed-main { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.gh-feed-pic { flex: none; width: auto; max-width: 56px; height: 48px; object-fit: contain; }
+.gh-feed-sick { gap: 10px; }
+.gh-empty { display: grid; justify-items: start; gap: 8px; }
+
+/* 種の小屋・ペット屋の、レベルが足りない品の値段 */
+.gp-price { display: inline-flex; align-items: center; opacity: 0.75; }
+.g-tag.is-lock { margin-left: 0; background: rgba(166, 140, 47, 0.18); color: var(--ink-2); white-space: normal; }
+.g-tag.is-sick { background: #ffd9d9; color: #a81139; }
+.gp-sick-note { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
+.gp-sick-note .g-note { margin: 0; }
+.g-bird-s.is-dim { opacity: 0.4; filter: grayscale(0.6); }
+
+/* 着せ替えのペットの満腹度 */
+.g-wear-petchip { display: grid; justify-items: center; gap: 0; }
+.g-wear-full { font-size: 11px; font-weight: 900; color: var(--ink-2); line-height: 1.2; }
+.g-wear-full.is-sick { color: #a81139; }
+
+/* 行き方 */
+.gh-route { margin-top: 6px; }
+.gh-route-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.gh-route-go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 2px solid rgba(166, 140, 47, 0.35);
+  border-radius: 14px;
+  background: #fffdf3;
+  box-shadow: 0 3px 0 rgba(166, 140, 47, 0.28);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 900;
+  text-align: left;
+}
+.gh-route-go:active { transform: translateY(2px); box-shadow: none; }
+
+/* レベルが上がった1枚（G-108） */
+.gh-up-layer { z-index: 2147483001; }
+.gh-up-scrim { position: fixed; border-radius: 0; }
+.gh-up { position: fixed; width: min(340px, calc(100% - 32px)); max-height: calc(100% - 48px); overflow-y: auto; }
+.gh-up-tag { padding: 2px 12px; border-radius: 999px; background: #fff0b8; color: var(--frame-deep); font-size: 13px; font-weight: 900; }
+.gh-up-q { display: flex; align-items: baseline; gap: 4px; margin: 0; color: var(--frame-deep); font-weight: 900; }
+.gh-up-q small { font-size: 16px; }
+.gh-up-q b { font-size: 40px; line-height: 1; }
+.gh-up-q span { font-size: 18px; color: var(--ink); }
+.gh-up .gh-gains { width: 100%; margin: 4px 0 8px; }

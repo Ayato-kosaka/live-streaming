@@ -13,8 +13,12 @@
 import type { Geo, RiverPt } from "./layout";
 import type { XY } from "./islands/types";
 
-/** 1ワールド単位あたりの画素。地面は細かい絵を持たないので、1 で足りる */
-export const GROUND_RES = 1;
+/**
+ * 島ぜんぶの地面の、1ワールド単位あたりの画素。第2版（0068）で島が約 6,400×3,500 単位に広がったので 0.5
+ * （1 のままだと1枚が 2,200 万画素になり、端末の canvas の上限〈約 1,670 万画素〉を越える）。島ぜんぶの地面は
+ * 引き（下限 0.20 px/単位）でしか見えず、近景は細かい板（`scene.ts` の `FINE`）が画面の画素で描き直す
+ */
+export const GROUND_RES = 0.5;
 
 /** 冬のバルカンの地面の色（balkan-art 4-1・4-2。海は `gameisle.css` の `--gi-sea` と同じ） */
 const C = {
@@ -47,6 +51,13 @@ const C = {
   cliff: { "rock-snow-ridge": "#6f7893", "rock-knoll": "#9a7443", "snow-meadow-knoll": "#c9d3e6" } as Record<string, string>,
 } as const;
 
+/**
+ * 石畳・敷石の石1枚の大きさ（単位）。主人公の横幅（約41単位。G-134 の「人ぶん」）の 1/4〜1/3 の 10.5〜13.5 に
+ * そろえる（オーナーに見せる前の確かめ 2026-12-09「広場の石畳の1枚が頭ほどある」。黄色い煉瓦は 13 だった）。
+ * 近景は細かい板（`scene.ts` の `FINE`）が画面の画素で描き直すので、ここの数がそのまま画面の石の大きさになる
+ */
+const STONE = { min: 10.5, max: 13.5 } as const;
+
 /** 湯だまりを塗るか（蛇口の絵が届くまで塗らない。上の `paintAll` の湯だまりの注記） */
 const SPRING_POOL = false;
 
@@ -65,7 +76,8 @@ function rng(seed: number) {
 function shorePath(ctx: CanvasRenderingContext2D, geo: Geo, inset: number) {
   const SHORE = geo.def.shore;
   ctx.beginPath();
-  const n = 240;
+  /* 浜の線は 1,440 の折れ線（入り江と岬の結び目 72 のあいだも、近景で角が見えない細かさ） */
+  const n = 1440;
   for (let i = 0; i <= n; i++) {
     const a = (i / n) * Math.PI * 2;
     const r = geo.shoreRadius(a) - inset;
@@ -211,14 +223,14 @@ function cobbles(
     if (len < 1) continue;
     const nx = -(by - ay) / len;
     const ny = (bx - ax) / len;
-    for (let d = 0; d < len; d += 11) {
-      const row = Math.round(d / 11) % 2 ? 5.5 : 0;
-      for (let o = -w / 2 + 7 + row; o < w / 2 - 6; o += 12) {
+    for (let d = 0; d < len; d += 12.5) {
+      const row = Math.round(d / 12.5) % 2 ? 6.25 : 0;
+      for (let o = -w / 2 + 8 + row; o < w / 2 - 7; o += 13.5) {
         const x = ax + ((bx - ax) * d) / len + nx * o + (r() - 0.5) * 2;
         const y = ay + ((by - ay) * d) / len + ny * o + (r() - 0.5) * 2;
         ctx.globalAlpha = 0.72 + r() * 0.25;
-        ellipse(ctx, x, y + 1.2, 5.4, 3.6, joint);
-        ellipse(ctx, x, y, 4.6, 3, stones[r() < 0.5 ? 0 : 1]);
+        ellipse(ctx, x, y + 1.2, STONE.min / 2 + 0.85, 4, joint);
+        ellipse(ctx, x, y, STONE.min / 2 + 0.05, 3.4, stones[r() < 0.5 ? 0 : 1]);
       }
     }
   }
@@ -233,8 +245,8 @@ function ellipseCobbles(ctx: CanvasRenderingContext2D, r: () => number, x: numbe
     const px = x + Math.cos(a) * rx * d;
     const py = y + Math.sin(a) * ry * d;
     ctx.globalAlpha = 0.35 + r() * 0.3;
-    ellipse(ctx, px, py + 1.2, 5.6, 3.6, joint);
-    ellipse(ctx, px, py, 4.8, 3, stones[r() < 0.5 ? 0 : 1]);
+    ellipse(ctx, px, py + 1.2, STONE.min / 2 + 0.85, 4, joint);
+    ellipse(ctx, px, py, STONE.min / 2 + 0.05, 3.4, stones[r() < 0.5 ? 0 : 1]);
   }
   ctx.globalAlpha = 1;
 }
@@ -764,7 +776,7 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
     });
     const st = ochre ? C.ochre : C.grey;
     /* 乱数の順をそろえるため、前の散らした石も描く（敷石の下に隠れる） */
-    ellipseCobbles(ctx, r, a.x, a.y, a.rx - 8, a.ry - 6, Math.round((a.rx * a.ry) / 95), st.stones, st.joint);
+    ellipseCobbles(ctx, r, a.x, a.y, a.rx - 8, a.ry - 6, Math.round((a.rx * a.ry) / 115), st.stones, st.joint);
     /*
      * 敷石（近景の作り込み）。黄土の広場はソフィアの黄色い煉瓦（横長の目地ずらし）、灰の面は四角い石。
      * 目地の色の上に、石ごとに色をゆらして置く。縁は縁石の輪と、外の雪の盛り上がり
@@ -1030,8 +1042,8 @@ function curbRing(ctx: CanvasRenderingContext2D, x: number, y: number, rx: numbe
  * 黄土は横長の煉瓦を半分ずつずらし、灰は四角い石を少しずつずらす
  */
 function paving(ctx: CanvasRenderingContext2D, r: () => number, cx: number, cy: number, rx: number, ry: number, ochre: boolean) {
-  const [bw, bh] = ochre ? [13, 6.5] : [8.5, 7];
-  const gap = ochre ? 1.3 : 1.5;
+  const [bw, bh] = ochre ? [STONE.min, 5.2] : [STONE.min, 8];
+  const gap = ochre ? 1.1 : 1.5;
   const tones = ochre ? ["#efca6e", "#e6bc58", "#f3d47f", "#ddb04e", "#e9c262"] : ["#d8d3c9", "#cdc7bb", "#e0dcd4", "#c4beb2", "#d3cdc2"];
   const joint = ochre ? "#c79a45" : "#a59e92";
   ctx.save();
@@ -1053,7 +1065,7 @@ function paving(ctx: CanvasRenderingContext2D, r: () => number, cx: number, cy: 
       if (outside(x + bw / 2, y + bh / 2, bw, bh)) continue;
       ctx.fillStyle = t;
       ctx.beginPath();
-      ctx.roundRect(x, y, bw, bh, 1.6);
+      ctx.roundRect(x, y, bw, bh, 1.4);
       ctx.fill();
       /* 上の縁を明るく（光は上から） */
       ctx.globalAlpha = 0.25 + lift * 0.2;
@@ -1590,10 +1602,10 @@ const GREY_JOINT = "#a39c90";
  */
 function setts(ctx: CanvasRenderingContext2D, r: () => number, cx: number, cy: number, rx: number, ry: number) {
   const gap = 1.6;
-  const widths = [7.5, 9.5, 12, 14.5];
+  const widths = [STONE.min, 11.5, 12.5, STONE.max];
   let y = cy - ry;
   while (y < cy + ry) {
-    const bh = 7.4 + Math.floor(r() * 3) * 0.8;
+    const bh = 8 + Math.floor(r() * 3) * 0.8;
     let x = cx - rx - r() * 12;
     while (x < cx + rx) {
       const sw = widths[Math.floor(r() * widths.length)];
@@ -1622,15 +1634,15 @@ function setts(ctx: CanvasRenderingContext2D, r: () => number, cx: number, cy: n
 
 /** 道の石と同じ大きさ・同じ間で、向きをそろえずに敷く（道が交わる小さな面） */
 function settField(ctx: CanvasRenderingContext2D, r: () => number, cx: number, cy: number, rx: number, ry: number) {
-  for (let y = cy - ry, row = 0; y < cy + ry + 6; y += 10.6, row++) {
-    for (let x = cx - rx + (row % 2 ? 5.5 : 0); x < cx + rx + 6; x += 11) {
+  for (let y = cy - ry, row = 0; y < cy + ry + 6; y += 11.4, row++) {
+    for (let x = cx - rx + (row % 2 ? 6.5 : 0); x < cx + rx + 6; x += 13) {
       const px = x + (r() - 0.5) * 1.2;
       const py = y + (r() - 0.5) * 1.2;
-      const sw = 8 + r() * 1.5;
-      const sh = [7.5, 9.5][r() < 0.5 ? 0 : 1];
+      const sw = STONE.min + r() * 1.2;
+      const sh = [8.4, 9.8][r() < 0.5 ? 0 : 1];
       const odd = r();
       const tone = odd < 0.07 ? "#b9b2a5" : odd > 0.95 ? "#e8e5de" : GREY_SETT[Math.floor(r() * GREY_SETT.length)];
-      if (outside(px, py, 9, 9)) continue;
+      if (outside(px, py, 12, 12)) continue;
       ctx.fillStyle = tone;
       ctx.beginPath();
       ctx.roundRect(px - sw / 2, py - sh / 2, sw, sh, 2);
@@ -1688,16 +1700,16 @@ function settPath(ctx: CanvasRenderingContext2D, r: () => number, pts: readonly 
     const nx = -(by - ay) / len;
     const ny = (bx - ax) / len;
     const ang = Math.atan2(by - ay, bx - ax);
-    for (let d = 0; d < len; d += 10.6) {
-      const row = Math.round(d / 10.6) % 2 ? 5.5 : 0;
-      for (let o = -w / 2 + 6 + row; o < w / 2 - 4; o += 11) {
+    for (let d = 0; d < len; d += 13) {
+      const row = Math.round(d / 13) % 2 ? 6.5 : 0;
+      for (let o = -w / 2 + 6 + row; o < w / 2 - 4; o += 11.4) {
         const x = ax + ((bx - ax) * d) / len + nx * o + (r() - 0.5) * 1.2;
         const y = ay + ((by - ay) * d) / len + ny * o + (r() - 0.5) * 1.2;
-        const sw = 8 + r() * 1.5;
-        const sh = [7.5, 9.5][r() < 0.5 ? 0 : 1];
+        const sw = STONE.min + r() * 1.2;
+        const sh = [8.4, 9.8][r() < 0.5 ? 0 : 1];
         const odd = r();
         const tone = odd < 0.07 ? "#b9b2a5" : odd > 0.95 ? "#e8e5de" : GREY_SETT[Math.floor(r() * GREY_SETT.length)];
-        if (outside(x, y, 9, 9)) continue;
+        if (outside(x, y, 12, 12)) continue;
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(ang);

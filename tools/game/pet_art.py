@@ -87,15 +87,21 @@ def kuro_rig() -> Image.Image:
 
 
 def wizard_cat() -> Image.Image:
-    """魔法使いのポーズの絵から、ほうきに乗った猫だけを切り抜く（手とマントを外す）"""
+    """魔法使いのポーズの絵から、ほうきに乗った猫だけを切り抜く（手とマントを外す）。
+
+    帽子の先（上の端 y≈391）・穂先（右の端 x≈1102・下の端 y≈947）まで入れる。前の切り抜きは上を y=450・下を y=895 で
+    切っていて、帽子の先と穂先が枠で切れていた（G-125。オーナーの指摘「魔女のクロの画像が切れている」）。
+    柄はマントの陰から出るところ（x≈777）で縦に切る。手の指先（x≤701）は入れない
+    """
     im = Image.open(ALERT / "halloween" / "poses" / "wizard" / "idle.webp").convert("RGBA")
-    c = im.crop((600, 450, 1110, 950))
-    mask = Image.new("L", c.size, 0)
-    poly = [(105, 0), (395, 0), (470, 120), (505, 260), (505, 445), (230, 445), (168, 345), (165, 300),
-            (140, 282), (92, 240), (84, 180), (108, 120), (118, 60)]
+    mask = Image.new("L", im.size, 0)
+    poly = [(703, 450), (720, 420), (746, 397), (772, 383), (870, 381), (915, 415), (1045, 515), (1075, 590), (1108, 690),
+            (1108, 965), (848, 965), (814, 905), (793, 838), (778, 806), (777, 744), (742, 730), (692, 690), (683, 630),
+            (697, 560), (698, 522), (703, 512)]
     ImageDraw.Draw(mask).polygon(poly, fill=255)
-    mask = mask.filter(ImageFilter.GaussianBlur(1.2))
-    a = Image.composite(c.getchannel("A"), Image.new("L", c.size, 0), mask)
+    mask = mask.filter(ImageFilter.GaussianBlur(0.8))
+    a = Image.composite(im.getchannel("A"), Image.new("L", im.size, 0), mask)
+    c = im.copy()
     c.putalpha(a)
     return c
 

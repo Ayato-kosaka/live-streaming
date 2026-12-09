@@ -21,7 +21,6 @@
  */
 
 import { PLACES } from "@/components/island/layout";
-import { PLACE_LABEL } from "@/content/voice";
 import {
   FAR_EDGE,
   FAR_MARGIN,
@@ -594,10 +593,8 @@ function farK(): FarK {
 
 /*
  * 遊びの場所の絵の矩形（ワールド単位）。**絵が届くまでの仮の箱**で、`layout_check.py` が数える相手と同じ形
- * （かまどの広場は北の柱廊2つ、市場は屋台3つ、冒険の入口は門の柱2本と桟橋）。絵が届いたら art.json の箱に替える
+ * （かまどの広場は広場の楕円の外形、市場は屋台3つ、冒険の入口は門の柱2本と桟橋）。絵が届いたら art.json の箱に替える
  */
-/** かまどの広場の北の柱廊（中庭のまん中からの差。layout.json play.kitchen.colonnade） */
-const COLONNADE = { x0: -160, x1: 120, top: -200, bottom: -130 } as const;
 /** 市場の屋台1つの幅と背 */
 const STALL = { w: 50, h: 70 } as const;
 /** 冒険の入口の門の幅の半分と背 */
@@ -607,7 +604,8 @@ const RAIL_H = 14;
 
 /**
  * 島の定義から、全景を解く入力を作る（家の絵の矩形・ツリー・遊びの場所・予定地・空き地・初日の橋）。
- * 家の名前と並びは `PLACES`（R-20 の順）、遊びの場所の名前は `voice.ts` の `PLACE_LABEL` が持つ
+ * 家の名前と並びは `PLACES`（R-20 の順）。遊びの場所は**札を持たない**（引きでは遊びの場所の札を出さず、押しても
+ * 何も起きない。G-129）。絵の矩形だけを渡し、家の札がその上に重ならないようにする
  */
 export function farIn(def: IslandDef): FarIn {
   const houses: FarHouse[] = [];
@@ -625,38 +623,36 @@ export function farIn(def: IslandDef): FarIn {
     {
       id: "kitchen",
       kind: "play",
-      label: PLACE_LABEL.kitchen,
-      art: [k.x + COLONNADE.x0, k.y + COLONNADE.top, k.x + COLONNADE.x1, k.y + COLONNADE.bottom],
+      art: [k.x - k.rx, k.y - k.ry, k.x + k.rx, k.y + k.ry],
     },
     {
       id: "market",
       kind: "play",
-      label: PLACE_LABEL.market,
       art: [Math.min(...sx) - STALL.w / 2, Math.min(...sy) - STALL.h, Math.max(...sx) + STALL.w / 2, Math.max(...sy)],
     },
-    { id: "recipe", kind: "play", label: PLACE_LABEL.recipe, art: houseArt(def.recipe) },
-    { id: "errand", kind: "play", label: PLACE_LABEL.errand, art: [e.x - GATE.half, e.y - GATE.h, e.x + GATE.half, Math.max(e.y, e.pier.to[1])] },
+    { id: "recipe", kind: "play", art: houseArt(def.recipe) },
+    { id: "errand", kind: "play", art: [e.x - GATE.half, e.y - GATE.h, e.x + GATE.half, Math.max(e.y, e.pier.to[1])] },
   ];
   /*
    * 着せ替えの家（decisions2 1-7）。置き場は包み A が島の定義に足す（欄の名前は `wardrobe`、形は家1軒と同じ）。
    * 型に入るまでは、在れば読む
    */
   const wardrobe = (def as IslandDef & { wardrobe?: HouseDef | null }).wardrobe;
-  if (wardrobe) others.push({ id: "wear", kind: "play", label: PLACE_LABEL.wear, art: houseArt(wardrobe) });
+  if (wardrobe) others.push({ id: "wear", kind: "play", art: houseArt(wardrobe) });
   /* ペット屋（決定の記録 0061）。札の id は遊び場の id のまま */
-  if (def.petShop) others.push({ id: "petshop", kind: "play", label: PLACE_LABEL.petshop, art: houseArt(def.petShop) });
+  if (def.petShop) others.push({ id: "petshop", kind: "play", art: houseArt(def.petShop) });
   /*
    * 売店（決定 6-2）。市場の屋台の奥の建物に、市場とは別の札を付ける（前は札が無く、建物に「市場」の札が付いて見えた。
    * 第3周・要望の高）。札の id は遊び場の id（`store`）のまま
    */
-  if (def.store) others.push({ id: "store", kind: "play", label: PLACE_LABEL.store, art: houseArt(def.store) });
+  if (def.store) others.push({ id: "store", kind: "play", art: houseArt(def.store) });
   /*
    * 島の畑（決定の記録 0066 段6）。畑は絵で見せ、名前の札は案内の行き先になったときだけ（遊びの場所の札の決まりのまま）。
    * 看板の6つ（G-82）には入れない。絵の矩形は柵の外形（かかしの背 40 のぶん上へ）
    */
   if (def.farm) {
     const b = def.farm.box;
-    others.push({ id: "farm", kind: "play", label: PLACE_LABEL.farm, art: [b[0], b[1] - 40, b[2], b[3]] });
+    others.push({ id: "farm", kind: "play", art: [b[0], b[1] - 40, b[2], b[3]] });
   }
   for (const p of def.plotSites) others.push({ id: `plot:${p.id}`, kind: "plot", art: [p.x - p.w / 2, p.y - p.h, p.x + p.w / 2, p.y] });
   for (const r of def.reservedSites) others.push({ id: `reserved:${r.id}`, kind: "plot", art: [r.x - r.w / 2, r.y - r.hMax, r.x + r.w / 2, r.y] });

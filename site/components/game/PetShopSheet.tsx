@@ -6,22 +6,25 @@
  * 値段は高い（いちばん安い子でも、毎日遊んで1か月ほど貯める）。足りない子も隠さず、あといくらかを出す。
  * **「迎える」の1回目の押しでは買わない。** その子の絵・名前・値段と「手放せない」を載せた確かめの板を出し、
  * 「はい」で初めて口へ送る（`petAsk.ts`。レビュー r6 requests 高: 2回の押しで2匹が続けて買われた）
+ * ペットのレベルが足りない子は「ペット Lv.N で迎えられます」と値段だけ（G-114）。病気の子には札と、動物病院への案内
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PETS } from "@/content/game";
+import { PETS, hobbyLevel, petLevel } from "@/content/game";
 import { Panel } from "./Help";
 import { gameSize } from "./art";
 import { figureOf } from "./look";
 import { PET_IDLE, adoptLocked, cancelAdopt, confirmAdopt, pressAdopt, settleAdopt, type PetAsk } from "./petAsk";
 import { Coin, Go, type Play } from "./ui";
-import { NAMES, PET_ASK } from "./words";
+import { HOBBY_TILE, NAMES, PET_ASK } from "./words";
 
 /** ペットの絵（目録の鍵 → 道） */
 export const petSrc = (key: string) => gameSize(key)?.src ?? "";
 
 export default function PetShopSheet({ p }: { p: Play }) {
   const mine = new Set(p.me.pets ?? []);
+  const lv = hobbyLevel("pet", p.me.xp?.pet ?? 0);
+  const sick = (p.me.pets ?? []).filter((id) => p.me.petState?.[id]?.sick);
   /* 連れて歩けるのは、描いたキャラクターを持つ人だけ（G-28・G-29。口も no-character で断る）。
      迎えても歩けない子にコインを払わせないよう、ボタンを閉じて理由を1行出す */
   const canWalk = figureOf(p.look).kind === "char";
@@ -75,10 +78,27 @@ export default function PetShopSheet({ p }: { p: Play }) {
         </span>
       </div>
       {!canWalk && <p className="g-note">この姿では、いっしょに歩けないよ</p>}
+      {sick.length > 0 && (
+        <div className="gp-sick-note">
+          <p className="g-note">元気をなくした子は、{NAMES.vet}でみてもらえます</p>
+          {/* 動物病院が島に在れば案内だけ（ワープしない。G-128）。まだ島に無いあいだは、ここから病院の板を開く */}
+          {p.has?.("vet") ? (
+            <Go tone="sub" small onClick={() => p.guideTo?.("vet")}>
+              {NAMES.route}
+            </Go>
+          ) : (
+            <Go tone="sub" small onClick={() => p.open("vet")}>
+              {NAMES.vet}
+            </Go>
+          )}
+        </div>
+      )}
       <ul className="g-pets">
         {PETS.map((pet) => {
           const have = mine.has(pet.id);
           const short = pet.price - p.me.coins;
+          const need = petLevel(pet.id);
+          const ill = have && !!p.me.petState?.[pet.id]?.sick;
           return (
             <li key={pet.id} className={have ? "g-pet is-have" : "g-pet"}>
               <span className="g-pet-pic">
@@ -87,7 +107,16 @@ export default function PetShopSheet({ p }: { p: Play }) {
               <b className="g-name">{pet.name}</b>
               <span className="g-pet-from">{pet.from}</span>
               {have ? (
-                <span className="g-tag">いっしょにいるよ</span>
+                <span className={ill ? "g-tag is-sick" : "g-tag"}>{ill ? "元気がない" : "いっしょにいるよ"}</span>
+              ) : need > lv ? (
+                <>
+                  <span className="g-tag is-lock">
+                    {HOBBY_TILE.pet} Lv.{need} で迎えられます
+                  </span>
+                  <span className="gp-price">
+                    <Coin n={pet.price.toLocaleString("ja-JP")} size={13} />
+                  </span>
+                </>
               ) : (
                 <>
                   <Go disabled={p.busy || locked || short > 0 || !canWalk} onClick={() => put(pressAdopt(askRef.current, pet.id))}>

@@ -18,9 +18,27 @@ import { UI_ART } from "./art";
 /**
  * 板の名前。`needlogin` はログインしていない人が遊び場を押したときの1行だけの板（G-86。ログインのボタンは置かない。
  * ログインしているのに持ち物が読めていないときは、ログインではなく、その理由の1行）、
- * `landmark` は建った建物の板（名前と「記事を読む」。G-37）
+ * `landmark` は建った建物の板（名前と「記事を読む」。G-37）。`island` は建築観察（名所の図鑑。G-139）
  */
-export type SheetId = "bag" | "book" | "wear" | "island" | "kitchen" | "farm" | "recipe" | "market" | "errand" | "needlogin" | "landmark" | "petshop";
+export type SheetId =
+  | "bag"
+  | "wear"
+  | "island"
+  | "kitchen"
+  | "farm"
+  | "recipe"
+  | "market"
+  | "errand"
+  | "needlogin"
+  | "landmark"
+  | "petshop"
+  /** 趣味のメニュー（`arg` は趣味の id。G-139） */
+  | "hobby"
+  /** 種の小屋・動物病院（G-112・G-127） */
+  | "seed"
+  | "vet"
+  /** 行き方（G-128） */
+  | "route";
 
 /** 板が受け取るもの。遊ぶ層（`PlayLayer.tsx`）が1つ作って配る */
 export type Play = {
@@ -46,8 +64,16 @@ export type Play = {
   look: Look;
   /** きょう島を歩いている住人の絵の鍵（注文の板の顔。名前は出さない） */
   folk?: readonly string[];
-  /** 板を閉じて、その遊び場へ歩いて連れていく（着いたら、その場所の板が開く）。帯の「つれていって」と同じ道案内 */
-  walkTo?: (spot: string) => void;
+  /**
+   * 行き方（G-128）。板を閉じて、足元からその遊び場の戸口まで足あとを出す（画面の外なら、ふちに向きの矢印）。
+   * 歩くのは本人で、自動では歩かない・ワープしない。帯の「行き方」と同じ
+   */
+  guideTo?: (spot: string) => void;
+  /**
+   * その遊び場が島に在るか（種の小屋・動物病院のように、絵が届いた日から島に建つものがある）。
+   * 無いあいだは、隣の板（畑・ペット屋）から開く
+   */
+  has?: (spot: string) => boolean;
 };
 
 export function Sheet({
@@ -116,10 +142,11 @@ export function Bar({ have, need }: { have: number; need: number }) {
   );
 }
 
-export function Stars({ n }: { n: number }) {
+/** 難度の★（建築観察の名所。G-117・G-119）。押せないので厚みを付けない */
+export function Stars({ n, of = 3 }: { n: number; of?: number }) {
   return (
-    <span className="g-stars" aria-label={`熟練度 星${n}つ`}>
-      {[0, 1, 2, 3, 4].map((i) => (
+    <span className="g-stars" aria-label={`難度 ★${n}`}>
+      {Array.from({ length: of }, (_, i) => (
         <i key={i} className={i < n ? "is-on" : undefined} />
       ))}
     </span>

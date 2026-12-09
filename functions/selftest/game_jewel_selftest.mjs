@@ -205,6 +205,10 @@ const UID_OF = {"Bearer a": UID.a, "Bearer b": UID.b};
  */
 const start = async (E, tok = "Bearer a") => {
   const r = await E.me(tok);
+  /* 大冒険に出られる野鳥冒険のレベルにしておく（G-111。広告の時短を大冒険で確かめる） */
+  E.poke(E.pid(UID_OF[tok]), (v) => {
+    v.xp = {...v.xp, errand: R.LEVEL_XP[R.errandLevel("l") - 1]};
+  });
   const p = `${E.pid(UID_OF[tok])}/jewels/starter`;
   if (!E.doc(p)) return r;
   E.poke(p, (v) => {
@@ -349,7 +353,7 @@ const checks = [
     run: async (E) => {
       await start(E);
       await E.act("Bearer a", {type: "errand.start", tier: "l"});
-      const end0 = T0 + 480 * MIN;
+      const end0 = T0 + R.errandMinutes("l", R.errandLevel("l")) * MIN;
       const t = await E.act("Bearer a", {type: "ad.ticket"});
       const id = t.body.got?.ticket;
       if (!t.body.ok || !/^[a-f0-9]{32}$/.test(id ?? "")) return `券 ${why(t)}`;
@@ -444,7 +448,7 @@ const checks = [
     run: async (E) => {
       await start(E);
       await E.act("Bearer a", {type: "errand.start", tier: "l"});
-      const end0 = T0 + 480 * MIN;
+      const end0 = T0 + R.errandMinutes("l", R.errandLevel("l")) * MIN;
       const id = (await E.act("Bearer a", {type: "ad.ticket"})).body.got?.ticket;
       const s0 = await E.act("Bearer a", {type: "skip", job: "errand", source: "ad", ticket: id});
       if (s0.status !== 200 || s0.body.why !== "not-done" || s0.body.me.errand.endsAt !== end0 ||
