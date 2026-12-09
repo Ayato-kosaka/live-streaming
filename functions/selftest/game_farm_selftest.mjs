@@ -174,6 +174,41 @@ const checks = [
     },
   },
   {
+    name: "6b 売店は素材だけを、めやすの値段で、1人1日 STALL.perDay 個まで売る（6-2）。料理は売らない・足りなければ coins・超えれば limit",
+    run: async (E) => {
+      await E.me("Bearer a");
+      const key = `m:${WHEAT}`;
+      const price = R.stallPrice(key);
+      if (price !== Math.max(1, Math.round(R.itemValue(key) * R.STALL.priceRate))) return `値段 ${price}`;
+      E.poke(E.pid(UID.a), (v) => {
+        v.coins = 100_000;
+      });
+      const bag0 = E.doc(E.pid(UID.a)).bag[key] ?? 0;
+      const b = await E.act("Bearer a", {type: "stall.buy", key, n: 3});
+      if (!b.body.ok || b.body.me.coins !== 100_000 - price * 3 || b.body.me.bag[key] !== bag0 + 3) return `買えない ${why(b)}`;
+      if (b.body.me.stall?.left !== R.STALL.perDay - 3) return `残り ${why(b)}`;
+      /* 料理は売らない（形で断る） */
+      const dish = await E.act("Bearer a", {type: "stall.buy", key: `d:${R.GAME_RECIPES[0].slug}`, n: 1});
+      if (dish.body.ok || dish.status < 400) return `料理が買えた ${why(dish)}`;
+      const w0 = E.mark();
+      const over = await E.act("Bearer a", {type: "stall.buy", key, n: R.STALL.perDay - 2});
+      if (over.body.ok || over.body.why !== "limit") return `上限 ${why(over)}`;
+      E.poke(E.pid(UID.a), (v) => {
+        v.coins = 0;
+      });
+      const c = await E.act("Bearer a", {type: "stall.buy", key, n: 1});
+      if (c.body.ok || c.body.why !== "coins") return `コイン ${why(c)}`;
+      if (E.wrote(w0)) return "断ったのに書いた";
+      /* 朝4時を過ぎれば、また買える */
+      E.poke(E.pid(UID.a), (v) => {
+        v.coins = 100_000;
+      });
+      E.clock.t += 24 * 60 * MIN;
+      const d2 = await E.act("Bearer a", {type: "stall.buy", key, n: R.STALL.perDay});
+      return d2.body.ok || `次の日に買えない ${why(d2)}`;
+    },
+  },
+  {
     name: "7 収穫は島で1回だけ数える（同じ番号の2度目は何も足さない）",
     run: async (E) => {
       await E.me("Bearer a");
@@ -248,6 +283,11 @@ const breaks = {
     why: "区画が開いているかを見ない",
     patches: {"game/reducer": [["if (!opened(island).has(act.field))\n                return no(\"field-closed\");", ""]]},
     red: [C(5)],
+  },
+  stall: {
+    why: "売店の1日の数（STALL.perDay）を見ない（6-2）",
+    patches: {"game/reducer": [["if (used + act.n > rules_gen_1.STALL.perDay)", "if (false)"]]},
+    red: [C("6b")],
   },
   hold: {
     why: "肥料の持てる数を見ない",
