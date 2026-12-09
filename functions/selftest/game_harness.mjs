@@ -347,6 +347,41 @@ export function load(name, {holder, patches = {}, stubs = {}} = {}) {
   return out;
 }
 
+/* ================================================================ 乱数 */
+
+/**
+ * 口の乱数（`crypto` の `randomInt`・`randomBytes`）を、決まった並びにした偽物。
+ * `load(..., {stubs: {crypto: fixedCrypto(種)}})` で差す。
+ *
+ * 山札の種（`randomInt(0, 2 ** 32)`）は**いつも渡した種**、数え札の番号と券の番号は、
+ * 種から決まる並び。見張りの答えを、回すたびに同じにするため（種を毎回引くと、
+ * めずらしい品の出る回などに当たった回だけ落ちる）。ほかの関数は本物のまま。
+ *
+ * @param {number} seed 山札の種（0〜2^32-1）
+ * @return {object} `crypto` の代わり
+ */
+export function fixedCrypto(seed) {
+  let a = seed >>> 0;
+  /* mulberry32。0 以上 1 未満 */
+  const next = () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const real = nodeRequire("node:crypto");
+  return {
+    ...real,
+    randomInt: (lo, hi) => {
+      const [min, max] = hi === undefined ? [0, lo] : [lo, hi];
+      if (min === 0 && max === 2 ** 32) return seed >>> 0;
+      return min + Math.floor(next() * (max - min));
+    },
+    randomBytes: (n) => Buffer.from(Array.from({length: n}, () => Math.floor(next() * 256))),
+  };
+}
+
 /* ================================================================ 叩く */
 
 /** 合言葉。**ぜんぶ偽の字** */

@@ -55,6 +55,7 @@ import {
   blind,
   build,
   caller,
+  fixedCrypto,
   load,
   makeDb,
   runAll,
@@ -67,6 +68,14 @@ const T0 = Date.UTC(2026, 11, 8, 3, 0, 0);
 const MIN = 60_000;
 const DAY = 86_400_000;
 const BREAD = "hottarakashi-bread";
+/**
+ * 山札の種（口の乱数は `fixedCrypto` で決まった並びにする）。種を毎回引いていたころは、
+ * 7 の小さいおつかいで、めずらしい品（決定の記録 0061。小で 0.5%）が出た回だけ落ちていた
+ * （1回の実行で7を32回回すので、およそ4回に1回）。この種は、7 の1回目でめずらしい品が出て
+ * 2回目は出ない（7 の答えの両方の形を通る）。めくった枚数を進めない対照（deck）の2回目も、
+ * 正しい札と違う札になる
+ */
+const SEED = 904042528;
 /** キャラクターの書類（偽の id）。`a` のチャンネルに1枚、`c` のチャンネルに2枚（決めない。C-4） */
 const CHAR_A = "islandCharacter/selftestcharaaaaaaaaaaaa";
 const CHAR_C1 = "islandCharacter/selftestcharcccccccccc01";
@@ -92,7 +101,7 @@ function envOf(patches) {
   const holder = {};
   const fdb = makeDb();
   holder.db = fdb.db;
-  const http = load("game/http", {holder, patches: pick(patches, false)});
+  const http = load("game/http", {holder, patches: pick(patches, false), stubs: {crypto: fixedCrypto(SEED)}});
   const W = load("wardrobe", {holder, patches: pick(patches, true)});
   const clock = {t: T0};
   const {call, quota, deps} = caller(http, clock);
@@ -285,13 +294,21 @@ const checks = [
       E.clock.t += 15 * MIN;
       const r1 = await E.act("Bearer a", {type: "errand.collect", got: {coins: 9999}});
       const seed = E.doc(E.pid(UID.a)).deck.seed;
+      /* めずらしい品は山札と別の引き（決定の記録 0061）。出た回だけ答えに `rare` が付く */
+      const rareOf = (count, owned) => {
+        const roll = R.rareRoll(seed, count, "s");
+        const it = roll === null ? null : R.rareFor(roll, owned);
+        return it ? {rare: it.id} : {};
+      };
       const h1 = R.errandHaul(seed, 0, 0, "s");
-      if (!eq(r1.body.got, {cards: h1.cards, coins: h1.coins})) return `1回目 ${why(r1)}`;
+      const x1 = rareOf(0, {});
+      if (!eq(r1.body.got, {cards: h1.cards, coins: h1.coins, ...x1})) return `1回目 ${why(r1)}`;
       await E.act("Bearer a", {type: "errand.start", tier: "s"});
       E.clock.t += 15 * MIN;
       const r2 = await E.act("Bearer a", {type: "errand.collect"});
       const h2 = R.errandHaul(seed, h1.cards.length, 1, "s");
-      if (!eq(r2.body.got, {cards: h2.cards, coins: h2.coins})) return `2回目（山札の次） ${why(r2)}`;
+      const x2 = rareOf(1, x1.rare ? {[x1.rare]: 1} : {});
+      if (!eq(r2.body.got, {cards: h2.cards, coins: h2.coins, ...x2})) return `2回目（山札の次） ${why(r2)}`;
       if (r2.body.me.coins !== R.STARTER.coins + h1.coins + h2.coins) return `コイン ${why(r2)}`;
       return true;
     },
