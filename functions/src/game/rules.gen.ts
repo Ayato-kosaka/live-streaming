@@ -641,14 +641,21 @@ export const QUEST = {
  */
 export const PLOTS_DRAWN: readonly string[] = [
   "white-stairs",
+  "river-galleon",
+  "queue-diner",
+  "statue-bridge",
+  "city-arch",
   "hill-fortress",
+  "canyon-boathouse",
+  "terrace-cafe",
+  "honey-fair",
+  "spice-market",
+  "xmas-market-theatre",
   "mineral-baths",
   "column-theatre",
+  "xmas-market-big",
   "light-bookstore",
   "ferris-wheel",
-  "statue-bridge",
-  "xmas-market-big",
-  "xmas-market-theatre",
 ];
 
 /** `IslandState.base` の予定地ごとの控えに書く、置いた時刻（epoch ms）の鍵。条件の鍵（`d:`・`e:`）とは重ならない */

@@ -56,7 +56,7 @@ import {
   AYATO_WALK_ROW,
   AYATO_WALK_SRC,
 } from "@/lib/ayatoArt";
-import { ART, bridgeArt, gameSize, plotArt, rideArt, sceneDish, spriteArt, stoveArt, townArt, type Art } from "./art";
+import { ART, bridgeArt, gameSize, plotArt, rideArt, sceneDish, spriteArt, stoveArt, townArt, unplaced, type Art } from "./art";
 import { KEEPERS, STORE_AT, STORE_LABEL, isKeeper } from "./keepers";
 import { rideOf } from "./rides";
 import { NAMES } from "./words";
@@ -755,6 +755,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     return s;
   }
   const put = (key: string, x: number, y: number, r = 0, spot?: string, flip?: boolean) => {
+    /* 意味の違う借り物の小物は、絵が届くまで置かない（`art.ts` の `unplaced`）。遊び場の物は外さない */
+    if (!spot && unplaced(key)) return null;
     const s = place(ART[key], x, y, { flip, label: key });
     if (r) obstacles.push({ x, y, r });
     if (s && spot) hitSprites.push({ spot, s });
@@ -1058,8 +1060,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   /* 遊び場の札（市場・かまどの広場・冒険の入口）。家ではないので、立て札と門の梁に */
   const M = def.market;
-  addSign({ label: NAMES.market, at: "stand", x: M.x + M.len / 2 + 40, y: M.y + 58, spot: "market" });
-  obstacles.push({ x: M.x + M.len / 2 + 40, y: M.y + 58, r: 8 });
+  /* 札は屋台の並びの手前（左端の屋台の脇）。並びの右端の先に立てると、隣の工事中の橋が市場に見えた（レビュー第2周） */
+  const stalls = M.stalls?.length ? M.stalls : null;
+  const signX = stalls ? Math.min(...stalls.map((p) => p[0])) - 44 : M.x + M.len / 2 + 40;
+  const signY = stalls ? Math.max(...stalls.map((p) => p[1])) + 34 : M.y + 58;
+  addSign({ label: NAMES.market, at: "stand", x: signX, y: signY, spot: "market" });
+  obstacles.push({ x: signX, y: signY, r: 8 });
   markY.set("market", M.y - 140);
   addSign({ label: NAMES.kitchen, at: "hang", x: gate.x, y: gate.y - 106, z: gate.y + 14, spot: "kitchen" });
   markY.set("kitchen", def.kitchen.y - 190);
@@ -1625,10 +1631,23 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     });
     return v;
   }
+  /**
+   * ほかの人ごとの小さなずらし（鍵で決まる。横 ±14・奥行き ±7 単位）。同時に島へ入った人が降り立つ点で1人に重ならないように
+   * （レビュー第2周・リアルタイムの人）。鍵から決めるので、読むたびに同じずらしになり、揺れない
+   */
+  function walkerNudge(key: string): { x: number; y: number } {
+    let h = 2166136261;
+    for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+    const a = ((h >>> 0) % 1000) / 1000;
+    const b = ((h >>> 10) % 1000) / 1000;
+    return { x: Math.round((a - 0.5) * 28), y: Math.round((b - 0.5) * 14) };
+  }
   function setWalkers(list: WalkerIn[]) {
     if (poster) return;
     const seen = new Set<string>();
-    for (const w of list) {
+    for (const w0 of list) {
+      const n = walkerNudge(w0.key);
+      const w: WalkerIn = { ...w0, x: w0.x + n.x, y: w0.y + n.y };
       seen.add(w.key);
       let v = walkers.get(w.key);
       if (v && v.icon !== w.icon) {
@@ -1770,6 +1789,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     target: null as { x: number; y: number } | null,
     path: [] as { x: number; y: number }[],
     stuck: 0,
+    /** 詰まって道を引き直した回数（`goTo` で 0 に戻す） */
+    replan: 0,
     arrive: null as string | null,
   };
   const avatar = new Container();
@@ -2535,9 +2556,15 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const n = Math.ceil(d / 8);
     for (let k = 1; k < n; k++) {
       const t = k / n;
-      if (t * d < CELL || (1 - t) * d < CELL) continue;
-      const i = Math.floor((ax + (bx - ax) * t) / CELL);
-      const j = Math.floor((ay + (by - ay) * t) / CELL);
+      const px = ax + (bx - ax) * t;
+      const py = ay + (by - ay) * t;
+      /* 両端の1升は升では見ない（入口の前は建物に近い）が、歩けるかは見る。見ないと橋のたもとの角を切った一直線を返し、詰まる */
+      if (t * d < CELL || (1 - t) * d < CELL) {
+        if (!walkable(px, py)) return false;
+        continue;
+      }
+      const i = Math.floor(px / CELL);
+      const j = Math.floor(py / CELL);
       if (i < 0 || j < 0 || i >= GW || j >= GH || !free[j * GW + i]) return false;
     }
     return true;
@@ -2642,6 +2669,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     me.path = plan(x, y);
     me.target = me.path.shift() ?? null;
     me.stuck = 0;
+    me.replan = 0;
   }
 
   /** 当たりから押し出す。足元の楕円（奥行きぶん縦をつぶす） */
@@ -2711,8 +2739,24 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       if (me.target && gone < step * 0.2) {
         me.stuck += dt;
         if (me.stuck > 0.35) {
-          me.target = null;
-          me.path = [];
+          /* 詰まったら、捨てずにいまの位置から道を引き直す（3回まで）。それでも着かず、押した建物へ向かう途中なら、
+             その前へ降ろす（着いたときと同じく `onArrive` が開く）。黙って止まると「押したのに何も起きない」に見える（レビュー第2周） */
+          const goal = me.path.length ? me.path[me.path.length - 1] : me.target;
+          me.stuck = 0;
+          if (me.replan < 3) {
+            const n = me.replan + 1;
+            me.path = plan(goal.x, goal.y);
+            me.target = me.path.shift() ?? null;
+            me.replan = n;
+          } else {
+            const s = me.arrive && !me.arrive.startsWith("folk:") ? spotOf(me.arrive) : null;
+            if (s) {
+              p.x = s.x;
+              p.y = s.y;
+            }
+            me.target = null;
+            me.path = [];
+          }
         }
       } else me.stuck = 0;
       me.x = p.x;
@@ -3278,6 +3322,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       /** 世界の点 → 枠の中の px */
       toScreen: (x: number, y: number) => ({ x: (x - lastView.x0) * lastS, y: (y - lastView.y0) * lastS }),
       folk: () => folk.filter((f) => f.box.visible).map((f) => ({ icon: f.icon, x: f.x, y: f.y, talk: f.talk })),
+      /** いま描いているほかの人（近景だけ。足元のワールド座標。`walkers.ts` の印から作った姿） */
+      others: () => [...walkers.values()].filter((v) => v.box.visible).map((v) => ({ icon: v.icon, x: v.box.x, y: v.box.y })),
+      /** 連れているペットの足元（ワールド単位）。連れていなければ null */
+      pet: () => (pet.id && petBox.visible ? { id: pet.id, x: pet.x, y: pet.y } : null),
       /** 置き物の前後（物ごとの足元の線・いまの zIndex・作り直す前の zIndex・枠の中の矩形） */
       things: () => {
         const out: { label: string; kind: string; z: number; sort: number; legacy: number | null; b: number[] }[] = [];
