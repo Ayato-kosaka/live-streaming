@@ -168,9 +168,27 @@ const checks = [
       return true;
     },
   },
+  {
+    name: "7 描いたキャラクターの無い人は、ペットを迎えられない（no-character。コインは減らない）",
+    run: async (E) => {
+      await E.me("Bearer b");
+      E.poke(E.pid(UID.b), (v) => {
+        v.coins = CHEAP.price * 4;
+      });
+      const r = await E.act("Bearer b", {type: "pet.buy", pet: CHEAP.id});
+      if (r.body.ok || r.body.why !== "no-character") return `迎えられた ${why(r)}`;
+      if (r.body.me.coins !== CHEAP.price * 4 || r.body.me.pets.length) return `変わった ${why(r)}`;
+      return true;
+    },
+  },
 ];
 
 const breaks = {
+  petChar: {
+    why: "迎えるときにキャラクターを見ない",
+    patches: {"game/reducer": [["if (!env.character)", "if (false)"]]},
+    red: [checks[6].name],
+  },
   owned: {
     why: "2度目を断らない",
     patches: {"game/reducer": [["if (next.pets.includes(p.id))", "if (false)"]]},

@@ -262,8 +262,9 @@ export async function handleGame(
   }
   /* **持たせるのは、描いたキャラクターを持つ人だけ**（G-28）。決めるのは `reduce`
      （同じ番号の2度目は前の結果を返す、を先にするため）で、ここは引いて渡すだけ。
+     ペットを迎えるときも引く（連れて歩けない人にコインを払わせない。G-29）。
      ほかの操作では引かない（読みを増やさない） */
-  const character = act?.type === "wear" ?
+  const character = act?.type === "wear" || act?.type === "pet.buy" ?
     (deps.hasCharacter ? await deps.hasCharacter(who.channelId) : false) :
     undefined;
   const out: Out = act ?

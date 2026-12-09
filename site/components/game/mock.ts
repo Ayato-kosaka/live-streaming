@@ -368,6 +368,7 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
     case "pet.buy": {
       const p = findPet(a.pet);
       if (!p) return no("bad-request", me);
+      if (!hasChar()) return no("no-character", me);
       if (me.pets.includes(p.id)) return no("owned", me);
       if (me.coins < p.price) return no("coins", me);
       me.coins -= p.price;

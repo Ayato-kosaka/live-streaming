@@ -9,6 +9,7 @@
 import { PETS } from "@/content/game";
 import { Panel } from "./Help";
 import { gameSize } from "./art";
+import { figureOf } from "./look";
 import { Coin, Go, type Play } from "./ui";
 
 /** ペットの絵（目録の鍵 → 道） */
@@ -16,6 +17,9 @@ export const petSrc = (key: string) => gameSize(key)?.src ?? "";
 
 export default function PetShopSheet({ p }: { p: Play }) {
   const mine = new Set(p.me.pets ?? []);
+  /* 連れて歩けるのは、描いたキャラクターを持つ人だけ（G-28・G-29。口も no-character で断る）。
+     迎えても歩けない子にコインを払わせないよう、ボタンを閉じて理由を1行出す */
+  const canWalk = figureOf(p.look).kind === "char";
   return (
     <Panel
       title="ペット屋"
@@ -28,6 +32,7 @@ export default function PetShopSheet({ p }: { p: Play }) {
           <Coin n={p.me.coins} size={18} />
         </span>
       </div>
+      {!canWalk && <p className="g-note">この姿では、いっしょに歩けないよ</p>}
       <ul className="g-pets">
         {PETS.map((pet) => {
           const have = mine.has(pet.id);
@@ -44,7 +49,7 @@ export default function PetShopSheet({ p }: { p: Play }) {
               ) : (
                 <>
                   <Go
-                    disabled={p.busy || short > 0}
+                    disabled={p.busy || short > 0 || !canWalk}
                     onClick={async () => {
                       const r = await p.act({ type: "pet.buy", pet: pet.id });
                       if (r.ok) p.say(`${pet.name}が家族になったよ。きせかえ小屋で、いっしょに歩けるよ`);

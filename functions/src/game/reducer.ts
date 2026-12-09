@@ -857,6 +857,9 @@ export function reduce(
     /* **1匹ずつ1度だけ。値段は口が決める。売る口は無い**（決定の記録 NNNN） */
     const p = findPet(act.pet);
     if (!p) return no("bad-request");
+    /* **連れて歩けるのは、描いたキャラクターを持つ人だけ**（G-28・G-29）。迎えても歩けない子に、
+       コインを払わせない */
+    if (!env.character) return no("no-character");
     if (next.pets.includes(p.id)) return no("owned");
     if (next.coins < p.price) return no("coins");
     next.coins -= p.price;
