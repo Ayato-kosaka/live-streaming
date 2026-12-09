@@ -35,7 +35,7 @@ const TAB_LEAD: Record<Tab, string> = {
   buy: "ほかの人が売りに出した材料や料理を、コインで買えます。自分のものは「売る」から売りに出せます。",
   sell: "自分の材料や料理を、売りに出せます。",
   /* 依頼主は「島の住人」1つ。1日1つの決まりも、この1文で言う（2行で同じことを言わない。レビュー r5 words） */
-  back: "島の住人からの、きょうの注文です。1日に1つ、料理をとどけるとお礼がもらえます。",
+  back: "島の住人からの、きょうの注文です。1日に1つ、料理か作物をとどけるとお礼がもらえます。",
   mine: "売れたコインと売れ残りは、ここで受け取ります。",
 };
 
@@ -129,7 +129,8 @@ function OrderBoard({ p }: { p: Play }) {
           const k = orderKey(o);
           const it = itemOf(k);
           const img = o.crop ? cropArt(o.slug as MaterialId) : it.img;
-          const unit = o.crop ? "個" : "皿";
+          /* 助数詞は料理が「皿」、作物（材料）が「こ」。持っている数も同じ数え方で（haveWord。第8周で作物が「皿」と出ていた） */
+          const need = o.crop ? countWord(o.n) : `${o.n}皿`;
           const have = p.me.bag[k] ?? 0;
           const ready = have >= o.n;
           const off = !o.done && left <= 0;
@@ -149,7 +150,7 @@ function OrderBoard({ p }: { p: Play }) {
                 </span>
                 <span className="g-row-main">
                   <b className="g-name">{it.name}</b>
-                  <span className="g-sub">{o.done ? "とどけたよ。ありがとう！" : `${o.n}${unit}・${haveWord(have, true)}`}</span>
+                  <span className="g-sub">{o.done ? "とどけたよ。ありがとう！" : `${need}・${haveWord(have, !o.crop)}`}</span>
                 </span>
                 <Go
                   disabled={p.busy || o.done || left <= 0 || !ready}

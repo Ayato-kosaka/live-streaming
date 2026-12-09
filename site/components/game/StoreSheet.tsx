@@ -61,7 +61,7 @@ export default function StoreSheet({ p }: { p: Play }) {
                   disabled={p.busy || left <= 0 || price > p.me.coins}
                   onClick={async () => {
                     const r = await p.act({ type: "stall.buy", key: k, n: 1 });
-                    if (r.ok) p.say(`${it.name}を 1 個買ったよ`);
+                    if (r.ok) p.say(`${it.name}を${countWord(1)}買ったよ`);
                   }}
                 >
                   <span className="g-go-stack">

@@ -1129,14 +1129,19 @@ export function reduce(
     /* **案内の最後の段**（運営の決定 6-5）。はじめのジュエルが残っていれば、案内の「すすめる」と同じ見方
        （`tutorialSkip`）で用事を1つ終わらせ、なお残る分は0にそろえる。投げ銭のジュエルには触らない。
        残りが無ければ何も変えずに通る（2つの端末から来ても、2度目は何もしない） */
-    const lots = usable(env.lots, now).filter((g) => g.source === STARTER_GRANT);
+    const lots = usable(env.lots, now)
+      .filter((g) => g.source === STARTER_GRANT);
     if (!lots.length) break;
     const sum = jewelSummary(env.lots, next.jewelDebt, now);
-    const s = tutorialSkip({jewels: sum, errand: next.errand, stoves: next.stoves}, now);
-    const job = !s ? null : s.job === "errand" ? next.errand : next.stoves[s.job];
-    /* `tutorialSkip` は、はじめのジュエルの残りだけで払える用事しか返さない。使うのは、はじめの分だけ */
+    const s = tutorialSkip(
+      {jewels: sum, errand: next.errand, stoves: next.stoves}, now);
+    const job = !s ? null :
+      s.job === "errand" ? next.errand : next.stoves[s.job];
+    /* `tutorialSkip` は、はじめのジュエルの残りだけで払える用事しか返さない。
+       使うのは、はじめの分だけ */
     if (job) job.endsAt = now;
-    effects.push({kind: "jewels", updates: lots.map((g) => ({id: g.id, left: 0}))});
+    const updates = lots.map((g) => ({id: g.id, left: 0}));
+    effects.push({kind: "jewels", updates});
     break;
   }
   case "ad.ticket": {
