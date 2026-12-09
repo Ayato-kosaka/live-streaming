@@ -12,11 +12,11 @@
  * 長いログは出さない。表のあとに絵の道を1行。落ちた行があれば終了コード 1。
  */
 
-import { createRequire, stripTypeScriptTypes } from "node:module";
+import { stripTypeScriptTypes } from "node:module";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
-import { repoRoot } from "./repo.mjs";
+import { loadPlaywright, repoRoot } from "./repo.mjs";
 
 const ROOT = repoRoot();
 const SITE = join(ROOT, "site");
@@ -43,14 +43,7 @@ let bad = r.status === 0 ? 0 : 1;
  * Playwright は版を固定した道具の置き場のものを使う（版を上げない・install しない）。worktree には
  * node_modules が無いので、無ければ本体の置き場のものを借りる（読むのは道具だけで、島のファイルは worktree のもの）
  */
-const pw = (() => {
-  for (const base of [join(ROOT, "tools/sprites/"), "/home/user/live-streaming/tools/sprites/"]) {
-    try {
-      return createRequire(base)("playwright-core");
-    } catch {}
-  }
-  throw new Error("playwright-core が見つからない");
-})();
+const pw = loadPlaywright();
 const { chromium } = pw;
 const HOST = "http://gamecheck-a.local";
 
