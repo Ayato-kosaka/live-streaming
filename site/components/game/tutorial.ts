@@ -30,8 +30,14 @@ export type Step = {
 const STARTER = GAME_RECIPES.find((r) => r.starter)!.slug;
 /** 案内が指すおつかい（いちばん短いもの） */
 export const FIRST_ERRAND = [...ERRAND_TIERS].sort((a, b) => a.minutes - b.minutes)[0];
-/** 残り `left` を、いま持っているジュエルで終わらせられるか（`Skip.tsx` と同じ見方） */
-const canPay = (me: Me, left: number) => me.jewels.debt === 0 && me.jewels.n >= jewelsToFinish(left);
+/**
+ * 残り `left` を、**はじめのジュエルの残りだけで**終わらせられるか（口の `tutorialSkip` と同じ見方。投げ銭のジュエルを
+ * 案内で使いこませない。決定の記録 0054・4-6・5-5）
+ */
+const canPay = (me: Me, left: number) => {
+  const cost = jewelsToFinish(left);
+  return me.jewels.debt === 0 && me.jewels.starter >= cost && me.jewels.n >= cost;
+};
 const SEEN_KEY = "island-game:seen";
 
 type Seen = { book?: true; shop?: true; wore?: true };

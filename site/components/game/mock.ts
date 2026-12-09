@@ -26,8 +26,8 @@
 
 import type { GameApi, MarketBody, ActBody, MeResult } from "./api";
 import {
-  BUYBACK,
-  buybackPrice,
+  ORDERS,
+  dailyOrders,
   ERRAND_TIERS,
   GAME_ISLAND,
   GAME_RECIPES,
@@ -177,7 +177,12 @@ function newMe(w: World): Me {
         : { n: 0, nextExpiry: null, debt: 0, starter: 0 };
     })(),
     ads: { left: SKIP.adPerDay, perDay: SKIP.adPerDay, enabled: flags.has("ads") },
-    buyback: { left: BUYBACK.perDay, perDay: BUYBACK.perDay },
+    /* 見本は日をまたがない。板は最初の1品のレシピから（口と同じ `dailyOrders`） */
+    orders: {
+      list: dailyOrders(1, "mock", GAME_RECIPES.filter((r) => r.starter).map((r) => r.slug)).map((o) => ({ ...o, done: false })),
+      left: ORDERS.perDay,
+      perDay: ORDERS.perDay,
+    },
     tutorial: { cook: true, errand: true },
     listings: [],
     now: now(),
@@ -296,17 +301,17 @@ function doAct(w: World, me: Me, a: ActBody): ActResult {
       noteOpen(w);
       return { ok: true, me: clone(me), got: { delivered: n } };
     }
-    case "sell": {
-      /* 口と同じ: 1日の残りまで。持っていない数は断る（見本は日をまたがない） */
-      if (!(Number.isInteger(a.n) && a.n >= 1)) return no("bad-request", me);
-      if (me.buyback.left <= 0) return no("limit", me);
-      if ((me.bag[dishKey(a.slug)] ?? 0) < a.n) return no("no-material", me);
-      const n = Math.min(a.n, me.buyback.left);
-      const coins = buybackPrice(a.slug) * n;
-      give(me, dishKey(a.slug), -n);
-      me.coins += coins;
-      me.buyback = { ...me.buyback, left: me.buyback.left - n };
-      return { ok: true, me: clone(me), got: { sold: n, coins } };
+    case "order": {
+      /* 口と同じ: きょうの板の i 枚目。納めた・料理が違うは gone、1日の枚数まで、皿が足りなければ断る */
+      const o = me.orders.list[a.i];
+      if (!o || o.slug !== a.slug || o.done) return no("gone", me);
+      if (me.orders.left <= 0) return no("limit", me);
+      if ((me.bag[dishKey(o.slug)] ?? 0) < o.n) return no("no-material", me);
+      give(me, dishKey(o.slug), -o.n);
+      me.coins += o.coins;
+      o.done = true;
+      me.orders = { ...me.orders, left: me.orders.left - 1 };
+      return { ok: true, me: clone(me), got: { filled: o.n, coins: o.coins } };
     }
     case "skip": {
       const job = a.job === "errand" ? me.errand : me.stoves[a.job];
