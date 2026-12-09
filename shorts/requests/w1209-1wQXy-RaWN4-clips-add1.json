@@ -1,0 +1,12 @@
+{
+ "mode": "clips",
+ "videos": [
+  "1wQXy-RaWN4"
+ ],
+ "ranges": [
+  "0:33:15-0:35:10",
+  "0:56:05-0:57:55"
+ ],
+ "note": "原稿の行 5〜7・9〜11 の区間（retry1 に入っていなかった分）",
+ "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAomTzPiuKOATlQnKfJ+ZM\n30V77Ux26tr07VqjG/PiDQpqaZMr+fyqxPOr7Qcl58U2coZGoiR13F/6CrEP71vG\n/DbcWTgwdMsiw8VgKwNDWudhgE8ajESP/PNQuXsaF9C+dQNM+oaXIURllgkFQmm6\nttQTL6y+HDQ7L4+fCsqlnCD+hrtOdTmRYD4Y9AHh3XXp4rAkoY5lrrDvhlHIomyZ\nIvH17DTs3xnI6wSwwNAU0SW6lBSQzrurwv1NyLJGpwPHFnZ7jzVrQKVWq3EG1FBP\n7eRFbPiZ3GsizqSR5b6fBGyYD1BB9FpWKcGTZKyzKCoqthVmENzW8Ogr6qV9X2TY\npwDBee/TiOpGO8NcNwWhNGBKRX1+uykkaNOHiRKrGtUdRIDDB7TrIKeYREHq190s\nh9gTAtK319LJR3lzAKVOK5oU5rLKeGFf+ZgDQlq1dZWtFltWR1EbcV/uKQvWRvYS\nbcceJg7FAhaDxpOUbYI5zoz+IXsZcbpLk8TA58L5k615AgMBAAE=\n-----END PUBLIC KEY-----\n"
+}
