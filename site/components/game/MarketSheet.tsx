@@ -97,10 +97,17 @@ function OrderBoard({ p }: { p: Play }) {
   const board = p.me.orders;
   const left = board?.left ?? 0;
   const list = board?.list ?? [];
+  /* 納められるのは1日 perDay 枚。「どれか1つを選ぶ」が字と絵で分かるように、納めたら残りの札を薄くし、
+     納めた札に「きょうはこれ」の印を付ける（決定 6-6） */
+  const one = (board?.perDay ?? 1) === 1;
   return (
     <>
       <p className="g-note">
-        {left > 0 ? "島のみんなから、きょうの注文が届いています" : "きょうの注文は、おしまい。あしたの朝、新しい注文が届きます"}
+        {left > 0
+          ? one
+            ? "島のみんなから、きょうの注文が届いています。納められるのは1日1枚。どれか1つを選んでね"
+            : "島のみんなから、きょうの注文が届いています"
+          : "きょうの注文は、おしまい。あしたの朝、新しい注文が届きます"}
       </p>
       {!list.length && <p className="g-note">注文は、あしたの朝に届きます</p>}
       <ul className="g-list">
@@ -109,9 +116,11 @@ function OrderBoard({ p }: { p: Play }) {
           const it = itemOf(k);
           const have = p.me.bag[k] ?? 0;
           const ready = have >= o.n;
+          const off = !o.done && left <= 0;
           return (
             <li key={`${i}-${o.slug}`}>
-              <div className="g-row">
+              <div className={["g-row", "g-order", o.done ? "is-done" : "", off ? "is-off" : ""].filter(Boolean).join(" ")}>
+                {o.done && <span className="g-order-pick">きょうはこれ</span>}
                 <Pic src={it.img} size={40} />
                 <span className="g-row-main">
                   <b className="g-name">

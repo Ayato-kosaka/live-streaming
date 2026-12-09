@@ -184,4 +184,10 @@
   .gr-sec { padding: var(--sp-5); }
   .gr-scroll { margin: 0 calc(-1 * var(--sp-5)); padding: 0 var(--sp-5); }
   .gr-t { font-size: 13.5px; }
+  /* 表3（料理とレシピ）は欄が多く、1280 でも右の欄（市場で買って作る儲けなど）が枠の外に出ていた。
+     広い画面では枠の幅に収め、見出しと数の欄は折ってよいことにする（名前と材料の並びは折らない） */
+  #t3 .gr-t { width: 100%; min-width: 0; font-size: 12.5px; }
+  #t3 .gr-t th,
+  #t3 .gr-t td { padding: 5px 6px; white-space: normal; }
+  #t3 .gr-t thead th { white-space: normal; }
 }

@@ -937,7 +937,7 @@ export const PLOTS: readonly Plot[] = [
     country: "romania",
     seen: { videoId: "AaHIlPiYMdI", date: "2026-11-29", t: 8610 },
     article: "/travel/romania/bucharest/nightlife",
-    memory: "国民の館の前のクリスマスマーケットで、観覧車に乗った夜",
+    memory: "国民の館の前のクリスマスマーケットで、フレッドと出会って観覧車に乗った夜",
     needs: questNeeds(["raisin-walnut-bread", "chicken-sukiyaki"], ["s", "m"]),
   },
   {

@@ -35,7 +35,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import Today from "@/components/today/Today";
 import { rememberVisit } from "@/components/today/visit";
-import Icon from "@/components/ui/IconCore";
 import { PLACE_LABEL, UI } from "@/content/voice";
 import { posterOf } from "./local";
 import type { FarBoot, FarOut, Hud, HudKey } from "./farLayout";
@@ -182,6 +181,45 @@ function WalkArt() {
         strokeLinejoin="round"
       />
       <path d="M18.6 13.2c.8-.9 2-1.2 3-.8M24.2 12.2c.9-.6 2-.7 2.9-.2" stroke="#e7d2ad" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+      {/* 光 */}
+      <path d="M10.5 12.5A17 17 0 0 1 20 6.6" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" fill="none" opacity="0.9" />
+    </svg>
+  );
+}
+
+/** ほかの島へ: 海の丸の上に島が2つ並び、あいだを小舟が渡る（島を歩くの靴と同じ縁・陰・光） */
+function AtlasArt() {
+  return (
+    <svg className="gi-atlas-art" viewBox="0 0 48 48" width={44} height={44} aria-hidden="true">
+      <defs>
+        <radialGradient id="gi-atlas-sea" cx="38%" cy="30%" r="75%">
+          <stop offset="0" stopColor="#e9f7ff" />
+          <stop offset="0.55" stopColor="#a9d7ef" />
+          <stop offset="1" stopColor="#6fb0d6" />
+        </radialGradient>
+        <linearGradient id="gi-atlas-land" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.5" stopColor="#e6f0f4" />
+          <stop offset="1" stopColor="#c7d9e2" />
+        </linearGradient>
+      </defs>
+      <circle cx="24" cy="24" r="21.5" fill="url(#gi-atlas-sea)" stroke="#a86115" strokeWidth="2.5" />
+      {/* 波 */}
+      <path d="M9 30.5c1.6-1.2 3.2-1.2 4.8 0M33 36.5c1.6-1.2 3.2-1.2 4.8 0" stroke="#e9f7ff" strokeWidth="1.5" strokeLinecap="round" fill="none" />
+      {/* 奥の島（小さい・雪の木） */}
+      <ellipse cx="33.5" cy="19.2" rx="8.6" ry="4.6" fill="#e6cf95" stroke="#5b3a15" strokeWidth="1.8" />
+      <ellipse cx="33.5" cy="18" rx="6.6" ry="3.2" fill="url(#gi-atlas-land)" />
+      <path d="M33.8 9.6l3.2 6.4h-6.4Z" fill="#4f8a52" stroke="#2f5a33" strokeWidth="1.2" strokeLinejoin="round" />
+      <path d="M33.8 9.6l1.4 2.8h-2.8Z" fill="#ffffff" />
+      {/* 手前の島（大きい・家の屋根） */}
+      <ellipse cx="17" cy="29.4" rx="11" ry="6" fill="#e6cf95" stroke="#5b3a15" strokeWidth="2" />
+      <ellipse cx="17" cy="27.9" rx="8.6" ry="4.3" fill="url(#gi-atlas-land)" />
+      <path d="M12.6 27.4v-4.6l3.6-3 3.6 3v4.6Z" fill="#f6e3bf" stroke="#5b3a15" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M11.4 23.3l4.8-4.2 4.8 4.2" fill="none" stroke="#c8412f" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      {/* 島をつなぐ航路と小舟 */}
+      <path d="M26.6 26.6c2.4-.6 3.8-2 4.6-3.8" stroke="#ffffff" strokeWidth="1.4" strokeDasharray="1.6 1.8" strokeLinecap="round" fill="none" />
+      <path d="M27 36.2h9.4l-1.8 2.6h-5.8Z" fill="#b8763a" stroke="#5b3a15" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d="M31.4 36.2v-6.4l4 5.2Z" fill="#fff8ea" stroke="#5b3a15" strokeWidth="1.2" strokeLinejoin="round" />
       {/* 光 */}
       <path d="M10.5 12.5A17 17 0 0 1 20 6.6" stroke="#ffffff" strokeWidth="2.4" strokeLinecap="round" fill="none" opacity="0.9" />
     </svg>
@@ -670,7 +708,10 @@ export default function GameLive({
       {/* 島の連なり（ほかの島）へ。島の移動は全景だけ */}
       <Link className="gi-atlas" href="/island" prefetch={false} aria-label={UI.atlas}>
         <span className="gi-atlas-btn">
-          <Icon name="map" size={20} />
+          <AtlasArt />
+        </span>
+        <span className="gi-atlas-cap" aria-hidden="true">
+          {UI.atlasCap}
         </span>
       </Link>
 

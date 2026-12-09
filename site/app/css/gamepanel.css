@@ -531,3 +531,20 @@
    「？」の真下へ出す（top と right は Help.tsx の aim が押した「？」から置く） */
 .gm-help .gp-tip { position: fixed; top: 140px; left: auto; right: 8px; width: min(270px, calc(100vw - 16px)); max-height: calc(100dvh - 160px); overflow-y: auto; }
 .gp-tip .gm-help-row + .gm-help-row { margin-top: 4px; }
+
+/* 注文の板: 1日1枚。納めた札に印、選べなくなった札は薄く（決定 6-6） */
+.g-row.g-order { position: relative; }
+.g-row.g-order.is-off { opacity: 0.45; filter: grayscale(0.6); }
+.g-order-pick {
+  position: absolute;
+  top: -8px;
+  left: 10px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #e8762c;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  box-shadow: 0 2px 0 rgba(120, 60, 20, 0.35);
+}

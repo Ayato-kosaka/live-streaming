@@ -51,6 +51,11 @@ export default function ShopSheet({ p }: { p: Play }) {
   const list = recipeOrder()
     .filter((slug) => !starters.has(slug))
     .map((slug) => ({ slug, price: recipePrice(slug), open: recipeUnlocked(slug, p.me.cooked, shelf, building), gate: recipeGate(slug) }));
+  /* 開いた最初の画面を鍵の壁にしない（r3）。いま買える・おぼえたレシピと、次に並ぶ1つだけを出し、
+     残りの鍵の行は「あと◯品」の1行に畳む（あつ森のタヌキ商店は、いま買えるものだけを並べる） */
+  const nextLocked = list.findIndex((x) => !x.open && !p.me.recipes.includes(x.slug));
+  const shown = list.filter((x, i) => x.open || p.me.recipes.includes(x.slug) || i === nextLocked);
+  const later = list.length - shown.length;
   return (
     <Panel title={NAMES.recipe} help={HELP.recipe} onClose={p.close}>
       <div className="gp-shop-head">
@@ -60,7 +65,7 @@ export default function ShopSheet({ p }: { p: Play }) {
         </span>
       </div>
       <ul className="g-list">
-        {list.map(({ slug, price, open, gate }) => {
+        {shown.map(({ slug, price, open, gate }) => {
           const have = p.me.recipes.includes(slug);
           if (!have && !open) {
             const made = gate ? (p.me.cooked[gate] ?? 0) : 0;
@@ -116,6 +121,7 @@ export default function ShopSheet({ p }: { p: Play }) {
           );
         })}
       </ul>
+      {later > 0 && <p className="g-note gp-later">このあとに、あと{later}品のレシピが並びます</p>}
     </Panel>
   );
 }

@@ -116,6 +116,8 @@ export const UI = {
   lookAround: "島をながめる",
   /** 島の連なりへ。旅の章ごとに島が1つ建っている（`docs/island-atlas.md`） */
   atlas: "島の地図",
+  /** 島の地図のボタンの札（ほかの章の島へ渡る） */
+  atlasCap: "ほかの島",
   comeDown: "島におりる",
   walkHint: "押したところまで歩いていくよ",
   close: "とじる",

@@ -24,7 +24,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PLOTS, QUEST, STOVES, deliverRoom, dishKey, plotOrder, progressOf, questProgress, type IslandState, type Plot, type QuestNeed } from "@/content/game";
-import { hasGameArt, hasPlotArt, plotArt, plotBeforeSrc, stoveArt, UI_ART } from "./art";
+import { hasGameArt, hasPlotArt, plotArt, plotBeforeSrc, stoveArt } from "./art";
+import RideArt from "./Ride";
 import { Panel } from "./Help";
 import { Bar, Go, Pic, type Play } from "./ui";
 import { HELP, NAMES, TIER_MARK, dateWord, dishImg, dishName, tierName } from "./words";
@@ -124,7 +125,8 @@ function NeedRow({
     return (
       <li className={done ? "gp-need is-done" : "gp-need"}>
         <span className="gp-need-pic">
-          <img src={UI_ART.birdFly} alt="" width={40} height={40} draggable={false} />
+          {/* おつかいの板と同じ乗り物の絵（同じ冒険を板ごとに違う絵で出さない）。小・中・大の丸は残す */}
+          <RideArt tier={n.tier} w={44} />
           <i className="gp-tier">{TIER_MARK[n.tier]}</i>
         </span>
         <div className="gp-need-main">
