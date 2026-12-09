@@ -666,6 +666,42 @@
   ],
   "state": "plan"
  },
+ "npc-fred": {
+  "src": "/game/npc/npc-fred.webp",
+  "w": 177,
+  "h": 362,
+  "anchor": [
+   0.404,
+   0.967
+  ]
+ },
+ "npc-fred-side": {
+  "src": "/game/npc/npc-fred-side.webp",
+  "w": 187,
+  "h": 365,
+  "anchor": [
+   0.532,
+   0.959
+  ]
+ },
+ "npc-nextlevel": {
+  "src": "/game/npc/npc-nextlevel.webp",
+  "w": 180,
+  "h": 370,
+  "anchor": [
+   0.494,
+   0.949
+  ]
+ },
+ "npc-nextlevel-side": {
+  "src": "/game/npc/npc-nextlevel-side.webp",
+  "w": 201,
+  "h": 367,
+  "anchor": [
+   0.483,
+   0.954
+  ]
+ },
  "olive": {
   "src": "/game/material/olive.webp",
   "w": 380,

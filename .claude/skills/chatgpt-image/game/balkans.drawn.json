@@ -505,6 +505,20 @@
   "shadow": {
    "px": 0,
    "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 855px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 6px（物の 0.00%。湯気・煙なら目で見る）・白い縁 11/4615（0.24%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 8.7KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
   }
  },
  "crop-cabbage": {
@@ -534,6 +548,20 @@
   "shadow": {
    "px": 0,
    "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1078px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/4756（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 11.6KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
   }
  },
  "crop-carrot": {
@@ -563,6 +591,20 @@
   "shadow": {
    "px": 0,
    "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 995px / 要 320px"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 31069px（物の 6.89%。湯気・煙なら目で見る）・白い縁 0/12511（0.00%）・穴 2（589px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 22.3KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
   }
  },
  "crop-garlic": {
@@ -592,6 +634,20 @@
   "shadow": {
    "px": 8,
    "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 985px / 要 320px"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 190px（物の 0.03%。湯気・煙なら目で見る）・白い縁 62/4542（1.37%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 7.3KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
   }
  },
  "crop-leek": {
@@ -621,6 +677,20 @@
   "shadow": {
    "px": 0,
    "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1145px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 4px（物の 0.00%。湯気・煙なら目で見る）・白い縁 3/5400（0.06%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 10.3KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
   }
  },
  "crop-mushroom": {
@@ -650,6 +720,20 @@
   "shadow": {
    "px": 0,
    "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1068px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 8px（物の 0.00%。湯気・煙なら目で見る）・白い縁 10/6056（0.17%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 8.7KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
   }
  },
  "crop-onion": {
@@ -679,6 +763,20 @@
   "shadow": {
    "px": 19,
    "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 991px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 441px（物の 0.06%。湯気・煙なら目で見る）・白い縁 0/5290（0.00%）・穴 1（23px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 10.1KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
   }
  },
  "crop-paprika": {
@@ -708,6 +806,20 @@
   "shadow": {
    "px": 0,
    "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 977px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/5030（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 9.5KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
   }
  },
  "crop-potato": {
@@ -737,6 +849,20 @@
   "shadow": {
    "px": 0,
    "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 967px / 要 320px"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 11479px（物の 1.46%。湯気・煙なら目で見る）・白い縁 0/4500（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 8.7KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
   }
  },
  "crop-tomato": {
@@ -766,6 +892,20 @@
   "shadow": {
    "px": 0,
    "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 928px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 83px（物の 0.01%。湯気・煙なら目で見る）・白い縁 0/6405（0.00%）・穴 2（26573px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 9.8KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
   }
  },
  "crop-wheat": {
@@ -795,6 +935,20 @@
   "shadow": {
    "px": 3,
    "dropped": true
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1133px / 要 320px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 188px（物の 0.03%。湯気・煙なら目で見る）・白い縁 0/7430（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 14.8KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
   }
  },
  "discount-store": {
@@ -826,6 +980,36 @@
    "px": 25492,
    "q95_before": 205,
    "scale": 0.561
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 833px / 要 583px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 20.6%"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 30833px（物の 2.67%。湯気・煙なら目で見る）・白い縁 118/5722（2.06%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.008・暗5% 0.45・彩度 0.19・影 26.7・影の重心 +32px（右が +）・色 #9297AE・黄土の上で 中央値 10.8 段・90%点 45.2 段暗く（線 10・25。18962px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -2.6°・右 -0.5°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 2px（背の 0.2%）・下12%の芝色 0.0%"
+   },
+   "A12": {
+    "ok": false,
+    "value": "webp 74.2KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
   }
  },
  "dish-ajillo": {
@@ -1690,6 +1874,24 @@
    "px": 13611,
    "q95_before": 143,
    "scale": 0.804
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 750px / 要 456px"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 2045px（物の 0.31%。湯気・煙なら目で見る）・白い縁 0/4156（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.035・暗5% 0.40・彩度 0.59・影 24.9・影の重心 +354px（右が +）・色 #5B6587・黄土の上で 中央値 24.8 段・90%点 48.3 段暗く（線 10・25。13001px）"
+   },
+   "A12": {
+    "ok": false,
+    "value": "webp 33.9KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
   }
  },
  "farm-plot-ripe": {
@@ -1721,6 +1923,24 @@
    "px": 9711,
    "q95_before": 136,
    "scale": 0.846
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 829px / 要 496px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 641px（物の 0.08%。湯気・煙なら目で見る）・白い縁 0/4586（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": false,
+    "value": "縁差 0.067・暗5% 0.38・彩度 0.65・影 11.4・影の重心 +179px（右が +）・色 #6D6D86・黄土の上で 中央値 16.3 段・90%点 42.9 段暗く（線 10・25。9170px）・外れ: 縁が暗い（輪郭線に見える）"
+   },
+   "A12": {
+    "ok": false,
+    "value": "webp 47.2KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
   }
  },
  "farm-plot-sprout": {
@@ -1752,6 +1972,24 @@
    "px": 20717,
    "q95_before": 162,
    "scale": 0.71
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 813px / 要 480px"
+   },
+   "A7": {
+    "ok": false,
+    "value": "影でない半端な alpha 3836px（物の 0.53%。湯気・煙なら目で見る）・白い縁 0/4605（0.00%）・穴 0（0px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.031・暗5% 0.43・彩度 0.61・影 27.4・影の重心 +302px（右が +）・色 #5F6687・黄土の上で 中央値 23.5 段・90%点 48.8 段暗く（線 10・25。19498px）"
+   },
+   "A12": {
+    "ok": false,
+    "value": "webp 40.3KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
   }
  },
  "ferris-wheel-built": {
@@ -2274,6 +2512,186 @@
    "scale": 0.661
   }
  },
+ "npc-fred": {
+  "job": "npc-fred",
+  "v": 1,
+  "prompt_sha": "012d54056d",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18bed7-ded0-83e8-869c-d141f91e620b",
+  "drawn": "2026-12-09",
+  "step": 19,
+  "thread": "s19-npc-fred",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
+  ],
+  "file": "/game/npc/npc-fred.webp",
+  "w": 177,
+  "h": 362,
+  "anchor": [
+   0.404,
+   0.967
+  ],
+  "cutout": false,
+  "specks_dropped": 3,
+  "obj_h_raw": 1444,
+  "need_h": 344.4,
+  "scale": 0.2385,
+  "bytes": 11884,
+  "shadow": {
+   "px": 18194,
+   "q95_before": 187,
+   "scale": 0.615
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1444px / 要 344px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/8111（0.00%）・穴 4（18865px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 11.6KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
+ "npc-fred-side": {
+  "job": "npc-fred-side",
+  "v": 1,
+  "prompt_sha": "75e24e3bb3",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18bed7-ded0-83e8-869c-d141f91e620b",
+  "drawn": "2026-12-09",
+  "step": 19,
+  "thread": "s19-npc-fred",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
+  ],
+  "file": "/game/npc/npc-fred-side.webp",
+  "w": 187,
+  "h": 365,
+  "anchor": [
+   0.532,
+   0.959
+  ],
+  "cutout": false,
+  "specks_dropped": 6,
+  "obj_h_raw": 1389,
+  "need_h": 344.4,
+  "scale": 0.248,
+  "bytes": 12478,
+  "shadow": {
+   "px": 41376,
+   "q95_before": 245,
+   "scale": 0.469
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1389px / 要 344px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 2px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/7672（0.00%）・穴 4（20832px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 12.2KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
+ "npc-nextlevel": {
+  "job": "npc-nextlevel",
+  "v": 1,
+  "prompt_sha": "16f56aba16",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18bf91-2144-83ec-bb92-913be66b0b2f",
+  "drawn": "2026-12-09",
+  "step": 19,
+  "thread": "s19-npc-nextlevel",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
+  ],
+  "file": "/game/npc/npc-nextlevel.webp",
+  "w": 180,
+  "h": 370,
+  "anchor": [
+   0.494,
+   0.949
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 1346,
+  "need_h": 344.4,
+  "scale": 0.2559,
+  "bytes": 10784,
+  "shadow": {
+   "px": 31881,
+   "q95_before": 134,
+   "scale": 0.858
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1346px / 要 344px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 1/5598（0.02%）・穴 1（9480px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 10.5KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
+ "npc-nextlevel-side": {
+  "job": "npc-nextlevel-side",
+  "v": 1,
+  "prompt_sha": "87fc7419a1",
+  "url": "chatgpt.com/g/g-p-6acd4f935b848191ba03fdbf6c8eedd2-ayatodao-an-nei-niao/c/6b18bf91-2144-83ec-bb92-913be66b0b2f",
+  "drawn": "2026-12-09",
+  "step": 19,
+  "thread": "s19-npc-nextlevel",
+  "refs": [
+   "ref-walked-countries-han-walked-countries-han-3563bd7d.png",
+   "ref-cooked-dishes-mehana-cooked-dishes-mehana4-62c41c31.png"
+  ],
+  "file": "/game/npc/npc-nextlevel-side.webp",
+  "w": 201,
+  "h": 367,
+  "anchor": [
+   0.483,
+   0.954
+  ],
+  "cutout": false,
+  "specks_dropped": 0,
+  "obj_h_raw": 1333,
+  "need_h": 344.4,
+  "scale": 0.2584,
+  "bytes": 12124,
+  "shadow": {
+   "px": 46289,
+   "q95_before": 203,
+   "scale": 0.567
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1333px / 要 344px"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 0px（物の 0.00%。湯気・煙なら目で見る）・白い縁 0/7017（0.00%）・穴 2（11267px。目で見る）・離れた粒 0"
+   },
+   "A12": {
+    "ok": true,
+    "value": "webp 11.8KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
+  }
+ },
  "pergola-winter": {
   "job": "pergola-winter",
   "v": 1,
@@ -2364,6 +2782,36 @@
    "px": 11217,
    "q95_before": 142,
    "scale": 0.81
+  },
+  "checks": {
+   "A1": {
+    "ok": true,
+    "value": "物の背 1162px / 要 600px"
+   },
+   "A6": {
+    "ok": true,
+    "value": "上45%の白 14.3%"
+   },
+   "A7": {
+    "ok": true,
+    "value": "影でない半端な alpha 463px（物の 0.05%。湯気・煙なら目で見る）・白い縁 4/6520（0.06%）・穴 4（5780px。目で見る）・離れた粒 0"
+   },
+   "A8": {
+    "ok": true,
+    "value": "縁差 0.012・暗5% 0.41・彩度 0.56・影 15.9・影の重心 +180px（右が +）・色 #797584・黄土の上で 中央値 13.6 段・90%点 47.0 段暗く（線 10・25。10373px）"
+   },
+   "A9": {
+    "ok": true,
+    "value": "足元の線 左 -0.0°・右 +2.2°（戸口の向きは目で見る）"
+   },
+   "A11": {
+    "ok": true,
+    "value": "足もとの雪の縁 29px（背の 2.5%）・下12%の芝色 0.6%"
+   },
+   "A12": {
+    "ok": false,
+    "value": "webp 46.5KB / 見込み 19.5KB ×1.5 = 29.3KB"
+   }
   }
  },
  "queue-diner-built": {
