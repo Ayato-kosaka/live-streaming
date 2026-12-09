@@ -723,7 +723,7 @@ export default function GameLive({
       {/* 止まった1枚と、入口の札（`GameIsland.tsx` が焼く） */}
       {children}
 
-      {/* 遊びの場所の小さい札（広い枠と、案内の行き先。interaction.md 2.3）。押すと近景でその前に降りる */}
+      {/* 遊びの場所の小さい札（案内の行き先1つだけ。引きで名前を出すのは看板の軒＋これまで。island-design 3章4）。押すと近景でその前に降りる */}
       <div className="gi-places">
         {places.map((p) =>
           isPlace(p.id) ? (
