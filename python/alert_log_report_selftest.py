@@ -17,6 +17,8 @@
   4. **確かめの回（Actions の Chromium）を本物の配信に混ぜる**
   5. **名前・メッセージ・通知の ID を表に出す**（公開の Actions のログに載る）
   6. **読めなかったときに「異常なし」へ倒す**
+  7. **同じ通知を二重に出したのを見落とす**（12/9 の配信。「`fxPlan` 抜け」に化けて見えた）・
+     ID の無い通知（Doneru の通知テスト）を二重に数える
 
 ## 対照（`docs/island-standards.md` §15）
 
@@ -62,6 +64,7 @@ class Day:
         self.ua = ua
         self.t = sid_at
         self.rows: list[dict] = []
+        self.tips = 0
 
     def add(self, event: str, data: dict | None = None, dt: float = 1.0):
         self.t += timedelta(seconds=dt)
@@ -77,10 +80,12 @@ class Day:
     def tip(self, yen: int, plan: dict | None, *, kind: str = "donation", test: bool = False,
             nid: str | None = "doneru-ひみつ", received: bool = True, after=None):
         n = {"type": kind, "nickname": SECRET[0], "message": SECRET[1], "test": test}
+        # 通知ごとに別の ID（本物も Doneru・スパチャ・もう一度のどれも1件ずつ違う。同じ ID は「二重に出した」に数える）
+        self.tips += 1
         if nid is not None:
-            n["id"] = nid
+            n["id"] = f"{nid}-{self.tips}"
         if kind == "superchat":
-            n.update({"jpy": yen, "amount": yen, "currency": "¥", "id": nid or "LCC.ひみつのID"})
+            n.update({"jpy": yen, "amount": yen, "currency": "¥", "id": f"{nid or 'LCC.ひみつのID'}-{self.tips}"})
         else:
             n["amount"] = yen
         if received:
@@ -140,6 +145,32 @@ def probe_day() -> list[dict]:
     return d.rows
 
 
+def dup_day() -> list[dict]:
+    """同じ通知を二重に出した日（12/9 の配信の形）。1件目の用意のあいだに2件目が届き、面が1件目をもう一度出した。
+    2回目の段は動画を取れずに外れ（`unused`）、1回目の段を上書きした。2件目は遅れて1回だけ出た。"""
+    d = Day(T0 + timedelta(days=4))
+    d.add("mount", {}).add("initSuccess", {})
+    a = {"type": "superchat", "nickname": SECRET[0], "message": SECRET[1], "test": False,
+         "id": "LCC.ひみつのID", "jpy": 3000, "amount": 3000, "currency": "¥"}
+    b = {**a, "id": "LCC.ひみつのID-2", "jpy": 500, "amount": 500}
+    d.add("notificationReceived", a, dt=30).add("notificationDisplayed", a, dt=0.04)
+    d.add("notificationReceived", b, dt=3).add("notificationDisplayed", a, dt=0.01)  # 二重
+    d.add("fxPlan", {"id": a["id"], "yen": 3000, "video": True, "why": None, "waitMs": 5500, "tier": "t4"}, dt=3.4)
+    d.add("fxPlan", {"id": a["id"], "yen": 3000, "video": False, "why": "unused", "waitMs": 5500, "tier": "t4"},
+          dt=0.002)
+    d.add("notificationDisplayed", b, dt=45).add("fxPlan", {"id": b["id"], "yen": 500, **OK}, dt=0.4)
+    return d.rows
+
+
+def null_id_day() -> list[dict]:
+    """ID の無い通知（Doneru の通知テスト）を2回出した日。**二重に数えない。**"""
+    d = Day(T0 + timedelta(days=4, hours=6))
+    d.add("mount", {})
+    d.tip(500, OK, nid=None, test=True)
+    d.tip(500, OK, nid=None, test=True)
+    return d.rows
+
+
 def run(mod, rows: list[dict], *args: str) -> tuple[int, str, dict]:
     """道具の main を偽の行で回して、終了コード・出力・要約を返す。"""
     with tempfile.TemporaryDirectory() as tmp:
@@ -195,13 +226,28 @@ def suite(mod) -> dict[str, tuple[bool, str]]:
     rc, text, d = run(mod, good_day() + bad_day(), "--until", (T0 + timedelta(hours=6)).isoformat())
     r["window"] = (rc == 0 and d.get("received") == 3, f"rc={rc} received={d.get('received')}")
 
+    # 同じ通知を二重に出した: 異常として数え、1件目を「fxPlan 抜け」に化けさせない
+    rc, text, d = run(mod, dup_day())
+    r["dup_rc"] = (rc == 1 and "二重に出した 1" in text, f"rc={rc}")
+    r["dup_counts"] = (
+        d.get("dup_displayed") == 1 and d.get("received") == 2 and d.get("displayed") == 2
+        and d.get("noplan") == 0 and d.get("missed") == 1 and "unused×1" in text,
+        json.dumps({k: d.get(k) for k in ("dup_displayed", "received", "displayed", "noplan", "missed")}))
+    _, text, _ = run(mod, dup_day(), "--detail")
+    r["dup_detail"] = ("| notificationDisplayed **二重: 直前と同じ通知** |" in text
+                       and "— 二重に出した" in text, "出来事の並びの印")
+    # ID の無い通知は二重に数えない
+    rc, text, d = run(mod, null_id_day())
+    r["dup_null"] = (rc == 0 and d.get("dup_displayed") == 0 and d.get("tests") == 2,
+                     f"rc={rc} dup={d.get('dup_displayed')} tests={d.get('tests')}")
+
     # 何も無い日は 0 で「無し」
     rc, text, d = run(mod, [])
     r["empty"] = (rc == 0 and "新しい投げ銭: 無し" in text and d.get("new_money") == 0, f"rc={rc}")
 
     # 素性を出さない（表・要約・異常の文のどれにも）
     leaks = []
-    for rows in (good_day(), bad_day(), probe_day()):
+    for rows in (good_day(), bad_day(), probe_day(), dup_day()):
         for extra in ((), ("--detail",)):
             _, text, d = run(mod, rows, "--include-probe", *extra)
             blob = text + json.dumps(d, ensure_ascii=False)
@@ -244,6 +290,10 @@ NAMES = {
     "privacy": "名前・メッセージ・通知の ID を出さない（--detail でも）",
     "detail": "--detail に、止まった動画の秒と理由が出る",
     "unreadable": "読めなかったら 2",
+    "dup_rc": "同じ通知を二重に出したら 1（異常「二重に出した」）",
+    "dup_counts": "二重の2回目を新しい通知に数えない（1件目が fxPlan 抜けに化けない）",
+    "dup_detail": "--detail で、二重の行に ID を出さずに「直前と同じ通知」と印を付ける",
+    "dup_null": "ID の無い通知は二重に数えない",
 }
 
 #: 対照。名前 → (道具を壊す関数, 赤くなるはずの行)
@@ -286,6 +336,35 @@ def _detail_blind(m):
     m.DETAIL_KEYS = {k: v for k, v in m.DETAIL_KEYS.items() if k != "fxVideoFailed"}
 
 
+def _dup_blind(m):
+    # 通知の ID を見ずに数える（12/9 の前の道具と同じ読み方）
+    orig = m.summarize
+    m.summarize = lambda rows: orig([{**r, "notification_id": None} for r in rows])
+
+
+def _dup_quiet(m):
+    orig = m.Session.anomalies
+    m.Session.anomalies = lambda self: [a for a in orig(self) if not a.startswith("二重")]
+
+
+def _dup_null(m):
+    # ID の無いものも同じ ID として数える
+    orig = m.summarize
+    m.summarize = lambda rows: orig([{**r, "notification_id": r.get("notification_id") or "none"} for r in rows])
+
+
+def _dup_unmarked(m):
+    orig = m.summarize
+
+    def summarize(rows):
+        out = orig(rows)
+        for s in out:
+            s.dup_marks = {}
+        return out
+
+    m.summarize = summarize
+
+
 def _unreadable_ok(m):
     orig = m.main
 
@@ -306,6 +385,10 @@ BREAKS = {
     "detail_all": (_detail_all, "privacy"),
     "detail_blind": (_detail_blind, "detail"),
     "unreadable_ok": (_unreadable_ok, "unreadable"),
+    "dup_blind": (_dup_blind, "dup_counts"),
+    "dup_quiet": (_dup_quiet, "dup_rc"),
+    "dup_null": (_dup_null, "dup_null"),
+    "dup_unmarked": (_dup_unmarked, "dup_detail"),
 }
 
 

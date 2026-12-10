@@ -1,0 +1,1281 @@
+/* =========================================================
+   島のくらし（遊ぶ層）。`components/game/PlayLayer.tsx` と一緒に読み込まれる。
+   表紙の最初の読み込みには乗らない。島の枠・止まった1枚・ジョイスティック・寄せ引きの形は
+   最初から要るので `app/css/gameisle.css`（表紙と一緒に読まれる）が持つ。
+
+   - 道具（帯・決めるボタン・+N・メニューのパネル・会話の板）は**島の枠の中**に置く。ページの頭と足には掛けない
+   - 島を送って画面の外へ出たら、道具も島と一緒に外へ出る（描き手も止まる）
+   - 字は帯1本。押せるものは 48px 以上。押せるものだけが厚み（下の影）を持つ
+   - 板（下から出る紙）だけは**ページの上**に出す（`body` の直下）。中だけは縦に送れる（`pan-y`）
+   ========================================================= */
+
+/* 道具の層。島の枠いっぱいに重ね、指は道具にだけ取らせる（ほかは島とページへ通す） */
+.gi-play {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+  color: var(--ink);
+  font-family: var(--font-body);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.gi-play > * { pointer-events: auto; }
+:where(.gi-play, .play-sheets) button { font: inherit; color: inherit; cursor: pointer; }
+:where(.gi-play, .play-sheets) img { -webkit-user-drag: none; }
+
+/* ---------------------------------------------------------------- 上の段 */
+
+/* 字の帯。**島の上の字はここ1本だけ**（案内鳥のことば・受け取ったもの・断られた理由）。
+   幅によらず上のまん中（左上の「島をながめる」と右上のメニューの時計のあいだ。interaction.md 1.6・3.7・
+   island-design 3章「字の出る場所は画面の上の1か所」）。前は広い画面だけ下のまん中で、ツリーの根元と札に重なった（r4） */
+.play-band {
+  position: absolute;
+  top: calc(8px + env(safe-area-inset-top));
+  left: 80px;
+  right: 80px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 6px 8px 6px 10px;
+  border: 2.5px solid var(--frame);
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: var(--shadow-1);
+  animation: play-in 0.22s ease-out;
+}
+.play-band img { flex: none; width: 34px; height: 34px; object-fit: contain; }
+.play-band p { flex: 1; margin: 0; font-size: 14.5px; font-weight: 800; line-height: 1.4; }
+.play-band.is-say { border-color: var(--gold); background: #fff6cf; }
+.play-band-go {
+  flex: none;
+  min-height: 44px;
+  min-width: 48px;
+  padding: 0 12px;
+  border: 2px solid var(--frame-dark);
+  border-radius: 999px;
+  background: linear-gradient(#ffe08a 0 46%, var(--gold));
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-deep);
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.play-band-go:active { transform: translateY(3px); box-shadow: none; }
+@keyframes play-in { from { opacity: 0; transform: translateY(-6px); } }
+
+/* ---------------------------------------------------------------- 決めるボタン */
+
+/* 決めるボタン。**近づいた遊び場の1つだけ**が、右下に大きく出る（左下はジョイスティック） */
+.play-act {
+  position: absolute;
+  right: calc(12px + env(safe-area-inset-right));
+  bottom: var(--gi-low);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 150px;
+  /* 左はジョイスティック（左の端から 44px・幅 104px。記録 #362）。台の右から 12px 空ける */
+  max-width: calc(100% - 172px - env(safe-area-inset-left) - env(safe-area-inset-right));
+  min-height: 60px;
+  padding: 0 20px;
+  border: 3px solid var(--frame-dark);
+  border-radius: 999px;
+  background: linear-gradient(#ffe08a 0 46%, var(--gold));
+  box-shadow: 0 var(--pop-d4) 0 var(--frame-deep), var(--shadow-2);
+  font-size: 16.5px;
+  font-weight: 900;
+  animation: play-pop 0.18s ease-out;
+}
+.play-act.is-go { background: linear-gradient(var(--paper) 0 46%, var(--paper-2)); }
+/* 字は切らない（「黄色い湯の館の工事を見る」が 390px で「…」になっていた）。入らなければ2行に、文節で釣り合うように折る
+   （「黄色い湯の館の／工事を見る」。文節で折れない端末でも、1字だけが2行目に落ちないよう balance） */
+.play-act span { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.2; text-align: center; overflow-wrap: anywhere; word-break: auto-phrase; text-wrap: balance; }
+.play-act:active { transform: translateY(6px); box-shadow: 0 0 0 var(--frame-deep); }
+@keyframes play-pop { from { transform: scale(0.85); opacity: 0; } }
+
+/* 自動で歩く（G-128）。決めるボタンと同じ右下の列。決めるボタンが出ているときは、その上に積む */
+.play-auto {
+  position: absolute;
+  right: calc(12px + env(safe-area-inset-right));
+  bottom: var(--gi-low);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 3px solid var(--frame-dark);
+  border-radius: 999px;
+  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-deep), var(--shadow-1);
+  color: #c4621a;
+  font-size: 15px;
+  font-weight: 900;
+  animation: play-pop 0.18s ease-out;
+}
+.play-auto span { color: var(--ink); }
+.play-auto.is-up { bottom: calc(var(--gi-low) + 76px); }
+.play-auto:active { transform: translateY(4px); box-shadow: 0 0 0 var(--frame-deep); }
+
+/*
+ * スマホの帯は時計と「島をながめる」のあいだ（幅 W−160px。390 幅で 230px）。鳥を小さくし、字は2行まで、
+ * 「つれていって」は字の下の段へ回す（横に並べると字が1行5字ほどになる）。断られた理由だけは長い
+ * （いちばん長いもので35字）ので3行まで出す（切ると、なぜ断られたかが読めない）
+ */
+@media (max-width: 639px) {
+  .play-band {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 6px;
+    min-height: 0;
+    padding: 6px 10px;
+    border-radius: 18px;
+  }
+  .play-band img { width: 26px; height: 26px; }
+  .play-band p {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  /* 「…」で切らない（「かまどの広場で、ほったらかしパンを…」で何をすればよいか読めなかった。r4・r5）。
+     案内の字は2行、知らせは3行に収まるように書き、selftest/tutorial_words_selftest.mjs が 390 幅に描いて行数で見る。
+     切る行（3行・4行）は、書体が届く前の端末の書体で1行ふえても切れないための余り */
+  .play-band p { -webkit-line-clamp: 3; line-clamp: 3; word-break: auto-phrase; }
+  .play-band.is-say p { -webkit-line-clamp: 4; line-clamp: 4; }
+  .play-band-go { flex-basis: 100%; }
+}
+
+/* 広い画面も上のまん中（近景では看板が透けて消えているので、上は空いている）。左右の丸（88px）を避ける */
+@media (min-width: 640px) {
+  .play-band {
+    top: calc(14px + env(safe-area-inset-top));
+    bottom: auto;
+    left: 50%;
+    right: auto;
+    width: min(480px, calc(100% - 208px));
+    transform: translateX(-50%);
+    animation-name: play-in-low;
+  }
+  /* タブレットは「今日の島」の板が右下にいる。決めるボタンはその上 */
+  .play-act { bottom: 86px; right: 16px; max-width: 320px; }
+  .play-auto { bottom: 86px; right: 16px; }
+  .play-auto.is-up { bottom: 162px; }
+}
+@media (min-width: 1024px) {
+  .play-act { bottom: 18px; right: 20px; }
+  .play-auto { bottom: 18px; right: 20px; }
+  .play-auto.is-up { bottom: 94px; }
+}
+@keyframes play-in-low { from { opacity: 0; transform: translate(-50%, -6px); } }
+/* 施設の板が右に浮いているあいだは、帯を板の左の空きのまん中へ寄せる（板の下に潜って「で、ほったらかしパンを焼」と
+   切れて読めた。レビュー r3）。板は右 96px＋幅 440px＝右から 536px を使う */
+@media (min-width: 720px) {
+  .gi-play[data-sheet] .play-band {
+    left: max(16px, calc((100% - 536px - 440px) / 2));
+    width: min(440px, calc(100% - 568px));
+    transform: none;
+    animation-name: play-in;
+  }
+}
+
+/* 案内が指しているボタン（メニューのタイル・決めるボタン。時計の輪は `app/css/gameisle.css`） */
+.is-guide { animation: play-ring 1.3s ease-out infinite; }
+@keyframes play-ring {
+  0% { outline: 0 solid rgba(255, 138, 61, 0.8); outline-offset: 0; }
+  100% { outline: 10px solid rgba(255, 138, 61, 0); outline-offset: 2px; }
+}
+
+/* ---------------------------------------------------------------- メニューのパネル（時計の下。interaction.md 3.2） */
+
+/*
+ * 時計（`.gm-watch`）と箱（`.gm`）の見た目は `app/css/gameisle.css`。ここはパネルの中身だけ。
+ * パネルと幕は島の枠（`.gi-frame`）を基準に置く。重なりは 道具の層（7）＜ 幕（8）＜ パネル（9）。
+ * 全画面にしない（幕はうすく、島が見えている）
+ */
+.gm-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  /* 島を後ろへ下げる（0.12 では表紙の看板と主役を取り合った。r4）。板の幕（`.g-scrim`）と同じ濃さ */
+  background: rgba(44, 34, 14, 0.26);
+  -webkit-tap-highlight-color: transparent;
+}
+.gm-panel {
+  position: absolute;
+  z-index: 9;
+  top: calc(96px + env(safe-area-inset-top));
+  right: calc(8px + env(safe-area-inset-right));
+  width: min(calc(100% - 16px), 320px);
+  max-height: calc(100% - 108px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding: 12px 12px 12px;
+  /* 施設のパネルと同じクリーム色と木の縁（白い汎用のダイアログに見せない。レビュー第1周） */
+  border: 3px solid var(--frame);
+  border-radius: 22px;
+  background: linear-gradient(var(--paper) 0 60%, var(--paper-2));
+  box-shadow: 0 10px 24px rgba(60, 40, 10, 0.24), inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+  color: var(--ink);
+  font-family: var(--font-body);
+  transform-origin: top right;
+  animation: gm-in 0.12s ease-out;
+}
+@keyframes gm-in { from { opacity: 0; transform: scale(0.96); } }
+.gm-panel button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gm-panel img { -webkit-user-drag: none; }
+
+/* 見出しの行: 自分の姿・名前・コインとジュエル・右に「？」 */
+.gm-head { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 2px 10px; }
+.gm-me {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 2px solid var(--frame);
+  border-radius: 50%;
+  background: #fff8e2;
+  overflow: hidden;
+}
+.gm-me img { width: 48px; height: 48px; object-fit: contain; }
+.gm-who { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.gm-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 900; }
+.gm-purse { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 900; }
+
+/* 「？」。押すとその場に小さな吹き出し（決定 1-1） */
+.gm-help { position: relative; flex: none; margin-left: auto; }
+.gm-help-btn {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.gm-help-btn span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--frame-dark);
+  border-radius: 50%;
+  background: var(--paper);
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1;
+}
+.gm-help-btn[aria-expanded="true"] span { background: #ffe08a; }
+.gm-help-pop {
+  position: absolute;
+  z-index: 2;
+  top: 46px;
+  right: 0;
+  width: min(270px, calc(100vw - 48px));
+  padding: 10px 12px;
+  border: 2px solid var(--frame);
+  border-radius: 14px;
+  background: var(--paper);
+  box-shadow: 0 6px 16px rgba(40, 60, 90, 0.18);
+}
+.gm-help-pop ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.gm-help-pop li { display: grid; gap: 1px; font-size: 12.5px; line-height: 1.45; }
+.gm-help-pop b { font-size: 13px; font-weight: 900; }
+
+/* タイルは6枚を 3×2（G-139。遊び方は下の段に行き方と並べる）。1つ 88×96 以上（絵 64px・字 13.5px） */
+.gm-tiles { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.gm-tile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 96px;
+  padding: 8px 4px;
+  border: 2px solid rgba(166, 140, 47, 0.35);
+  border-radius: 16px;
+  background: #fffdf3;
+  box-shadow: 0 3px 0 rgba(166, 140, 47, 0.28);
+}
+.gm-tile img { width: 64px; height: 64px; object-fit: contain; }
+.gm-tile span { font-size: 13.5px; font-weight: 900; line-height: 1.2; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
+.gm-tile:active { transform: translateY(2px); }
+.gm-tile:focus-visible,
+.gm-close:focus-visible,
+.gm-help-btn:focus-visible { outline: 3px solid var(--sea-deep); outline-offset: 2px; }
+/* 新しいものがある印。色だけに頼らない（読み上げは「新しいものがあります」） */
+.gm-tile-dot {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #e5484d;
+}
+.gm-today { margin-top: 10px; }
+/* メニューの中の「今日の島」: 見出しは 9.5px では読めない（r4）。本文も「…」で切らず2行まで */
+.gm-today .today-line em { font-size: 12px; letter-spacing: 0.04em; }
+.gm-today .today-line b { font-size: 13px; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; word-break: auto-phrase; }
+.gm-tagline { margin: 8px 2px 0; font-size: 12.5px; font-weight: 800; color: var(--ink-2); line-height: 1.5; }
+/* とじる: 見出しの右の小さな × （外を押しても閉じるので、重いボタンにしない） */
+.gm-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+/* 「×」も「？」（`.gp-q`）と同じ厚みのある丸にそろえる（押せる合図を1つに。island-design 3章3・r4） */
+.gm-close span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--frame-dark);
+  border-radius: 50%;
+  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-deep);
+  color: var(--frame-deep);
+}
+.gm-close:active span { transform: translateY(2px); box-shadow: 0 var(--pop-d0) 0 var(--frame-deep); background: #ffe08a; }
+@media (min-width: 640px) {
+  .gm-panel { top: calc(112px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); width: 360px; }
+  .gm-tile { min-height: 104px; }
+}
+
+/* +N（コインとジュエルの増減）。時計の左下に出して 1.6 秒で消える（interaction.md 3.6） */
+.gm-toast {
+  position: absolute;
+  top: calc(64px + env(safe-area-inset-top));
+  right: calc(76px + env(safe-area-inset-right));
+  pointer-events: none;
+}
+.gi-play > .gm-toast { pointer-events: none; }
+.gm-toast:empty { display: none; }
+.gm-toast-in {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 4px 12px rgba(40, 60, 90, 0.2);
+  animation: gm-rise 1.6s ease-out both;
+}
+.gm-toast-n { display: inline-flex; align-items: center; gap: 4px; }
+.gm-toast-n img { width: 20px; height: 20px; object-fit: contain; }
+.gm-toast-n b { font-size: 16px; font-weight: 900; font-variant-numeric: tabular-nums; }
+@keyframes gm-rise {
+  0% { opacity: 0; transform: translateY(8px); }
+  12% { opacity: 1; transform: translateY(0); }
+  80% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(0); }
+}
+@media (min-width: 640px) {
+  .gm-toast { top: calc(78px + env(safe-area-inset-top)); right: calc(92px + env(safe-area-inset-right)); }
+}
+
+/* ---------------------------------------------------------------- 住人と話す板（近景だけ。interaction.md 4.4） */
+
+/* 名前の札の色。住人ごとに6色のどれか（`talk.ts` の `tagColor`）。白い字との明るさの比は、どれも 4.5 以上 */
+.gi-play {
+  --gt-c1: #1d7a80;
+  --gt-c2: #c2416a;
+  --gt-c3: #2f6db5;
+  --gt-c4: #3b7f3a;
+  --gt-c5: #7a52b3;
+  --gt-c6: #a8541b;
+}
+.gt {
+  position: absolute;
+  z-index: 2;
+  left: calc(12px + env(safe-area-inset-left));
+  right: calc(12px + env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  /* 高さは行数に合わせる（1言は1〜3行。空いた白い地を残さない） */
+  min-height: 84px;
+  padding: 26px 22px 22px;
+  border: 2px solid var(--frame);
+  border-radius: 22px;
+  /* 島の板と同じクリームの地に細い木の縁（白い板が島の作りから浮いていた。レビュー r6 design） */
+  background: var(--paper);
+  box-shadow: 0 8px 24px rgba(60, 40, 10, 0.2);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.6;
+  cursor: pointer;
+  outline: none;
+  animation: gt-in 0.14s ease-out;
+}
+.gt:focus-visible { box-shadow: 0 8px 24px rgba(40, 60, 90, 0.18), 0 0 0 3px var(--sea-deep); }
+@keyframes gt-in { from { opacity: 0; transform: translateY(8px); } }
+.gt-tag {
+  position: absolute;
+  top: -14px;
+  left: 20px;
+  max-width: calc(100% - 120px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--tag, var(--gt-c1));
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.4;
+  box-shadow: 0 2px 6px rgba(40, 60, 90, 0.2);
+}
+/* 話し手の顔（左）。顔があるときは字を右へ寄せる */
+.gt.has-face { padding-left: 82px; min-height: 92px; }
+.gt-face {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+/* 施設の主の絵は全身なので、顔と肩が丸い窓に入るよう上を切り出す */
+.gt-face.is-npc {
+  width: 64px;
+  height: 64px;
+  border: 2px solid var(--frame);
+  border-radius: 50%;
+  background: #fff6e2;
+  object-fit: cover;
+  object-position: 50% 6%;
+}
+/* 右上の雪の結晶と字が重ならないよう、右に余白（1行目が結晶の下にもぐらない） */
+.gt-line { margin: 0; padding-right: 16px; font-weight: 700; overflow-wrap: anywhere; }
+/* 「つぎ」の三角。最後の言葉では出さない（次の押しで閉じる） */
+.gt-next {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  width: 16px;
+  height: 12px;
+  margin-left: -8px;
+  fill: var(--tag, var(--gt-c1));
+  animation: gt-bob 1.2s ease-in-out infinite;
+}
+.gt[data-last] .gt-next { display: none; }
+@keyframes gt-bob { 50% { transform: translateY(3px); } }
+/* 雪の結晶（バルカンの冬の飾り。絵文字は使わない） */
+/* 右上は「とじる」の帯がかかるので、飾りは右下に置く（重ならない。r3） */
+.gt-deco {
+  position: absolute;
+  bottom: 10px;
+  right: 14px;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #9cc7e4;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+/*
+ * 「とじる」は名前の札と同じく、板の上のふちに重ねた丸い帯にする。板の中に置くと、長い1言が
+ * ボタンの下にもぐって読めなくなる（スマホの幅 366px で2行目以降が重なった）。見た目は 32px の帯、
+ * 押せる広さは ::after で 48px にする
+ */
+.gt-close {
+  position: absolute;
+  top: -16px;
+  right: 18px;
+  min-width: 72px;
+  height: 32px;
+  padding: 0 14px;
+  border: 2px solid var(--frame);
+  border-radius: 999px;
+  background: #fffdf3;
+  box-shadow: 0 var(--pop-d1, 3px) 0 var(--frame-dark);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 28px;
+  cursor: pointer;
+}
+.gt-close::after { content: ""; position: absolute; inset: -8px -4px; }
+.gt-close:focus-visible { outline: 3px solid var(--sea-deep); outline-offset: -3px; }
+@media (min-width: 640px) {
+  .gt {
+    left: 50%;
+    right: auto;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    /* 広い画面で横 700px・縦 215px の板に1行だけ載り、下の3分の2が空いていた（r3）。板は字の長さに合わせ
+       （短い1言なら短い板）、幅は 360〜560px。高さも行数に合わせる */
+    width: max-content;
+    min-width: 360px;
+    max-width: min(560px, calc(100% - 48px));
+    min-height: 0;
+    padding: 28px 30px 24px;
+    font-size: 18px;
+    transform: translateX(-50%);
+    animation-name: gt-in-wide;
+  }
+  .gt-tag { font-size: 15px; }
+}
+@keyframes gt-in-wide { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+/*
+ * 話しているあいだは画面の道具を隠す（interaction.md 4.5）。時計・ながめる・ジョイスティックの隠しは
+ * 島の枠の CSS（`app/css/gameisle.css`）も持つが、この束が来ていないと会話は起きないので、ここにも書いて
+ * 確かに隠す（同じ `visibility:hidden` なので、両方あっても変わらない）
+ */
+.gi-frame[data-talk] :is(.gi-stick, .gm, .gi-look, .gi-zoom, .play-band, .play-act, .play-auto, .gm-toast) { visibility: hidden; }
+
+/* ---------------------------------------------------------------- 板（ページの上に出す） */
+
+.play-sheets {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-tap-highlight-color: transparent;
+}
+.g-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  background: rgba(44, 34, 14, 0.28);
+  touch-action: none;
+}
+.g-sheet {
+  position: absolute;
+  z-index: 11;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: min(80dvh, 680px);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 3px solid var(--frame);
+  border-radius: 26px 26px 0 0;
+  background: var(--paper);
+  box-shadow: 0 -6px 18px rgba(60, 40, 10, 0.22);
+  outline: none;
+  animation: g-up 0.22s ease-out;
+}
+@keyframes g-up { from { transform: translateY(40px); opacity: 0; } }
+/* タブを持つ紙（市場など）は高さを1つに止める。タブを替えても紙が伸び縮みせず、タブの並びが上下しない（レビュー r3 bugs）。
+   中身は .g-sheet-body の中で巻く */
+.g-sheet.is-hold { height: min(80dvh, 680px); }
+.g-sheet.is-hold > .g-sheet-body { flex: 1 1 auto; min-height: 0; }
+.g-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 6px 20px;
+  touch-action: none;
+}
+.g-sheet-head h2 { flex: 1; margin: 0; font-size: 19px; font-weight: 900; }
+.g-close {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 2px solid var(--frame-dark);
+  border-radius: 50%;
+  background: var(--paper-2);
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-deep);
+}
+.g-close:active { transform: translateY(3px); box-shadow: none; }
+.g-sheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  padding: 4px 16px 22px;
+}
+/* 大きい画面では、右下に浮いた紙にする（島を隠しすぎない） */
+@media (min-width: 720px) {
+  .g-sheet {
+    left: auto;
+    right: 96px;
+    bottom: 16px;
+    width: 440px;
+    max-height: calc(100dvh - 120px);
+    border: 3px solid var(--frame);
+    border-radius: 26px;
+  }
+  .g-sheet.is-wide { width: 600px; }
+  .g-sheet.is-hold { height: min(calc(100dvh - 120px), 680px); }
+}
+
+.g-h3 { margin: 16px 2px 8px; font-size: 13px; font-weight: 900; color: var(--ink-2); }
+.g-note { margin: 14px 0; font-size: 13.5px; color: var(--ink-2); text-align: center; line-height: 1.6; }
+.g-lead { margin: 4px 0; font-size: 15.5px; font-weight: 800; text-align: center; line-height: 1.5; }
+.g-sub { font-size: 12.5px; font-weight: 700; color: var(--ink-2); line-height: 1.45; }
+.g-time { margin: 0; font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.g-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 列は板の幅に縛る（auto の列は行の最小幅まで伸び、句で折る長い料理名で 390 の板の右へ 17px はみ出した。第5周） */
+.g-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.g-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: var(--paper-2);
+  text-align: left;
+}
+.g-row.is-press {
+  border: 2px solid var(--frame);
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-dark);
+}
+.g-row.is-press:active { transform: translateY(3px); box-shadow: none; }
+.g-row.is-press:disabled { opacity: 0.5; }
+.g-row.is-closed { opacity: 0.72; }
+.g-row.is-done { background: #fff0b8; }
+.g-row.is-have { opacity: 0.8; }
+.g-row.is-focus { outline: 3px solid var(--accent); outline-offset: -3px; }
+.g-row-main { display: flex; flex: 1; flex-direction: column; gap: 3px; min-width: 0; }
+/* 行の中の「開く」部分（右に別のボタンを持つ行。売店の1こ買い）。見た目は行のまま、押せる範囲は 44px 以上 */
+.g-row-open {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.g-row-open:disabled { opacity: 0.5; cursor: default; }
+.g-name { font-size: 15px; font-weight: 900; line-height: 1.35; overflow-wrap: anywhere; }
+
+.g-pic { flex: none; object-fit: contain; }
+.g-pic.is-dim { filter: brightness(0) saturate(0); opacity: 0.2; }
+
+/* 材料の行。絵 28px の右に、名前と「持っている/要る」（スマホは指を置けないので、名前を title に隠さない） */
+.g-needs { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.g-need { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 700; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.g-need-txt { display: inline; line-height: 1.3; white-space: nowrap; }
+.g-need-nm { font-size: 13px; font-weight: 800; white-space: nowrap; }
+.g-need-txt small { font-size: 12.5px; font-weight: 700; }
+.g-need b { color: var(--ink); }
+.g-need.is-short,
+.g-need.is-short b { color: var(--accent-ink); }
+
+.g-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--marker);
+  color: var(--marker-ink);
+  font-size: 11px;
+  font-weight: 900;
+  vertical-align: 2px;
+  white-space: nowrap;
+}
+
+/* 押せるボタン。厚み＝押せる */
+.g-go {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 80px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 2.5px solid var(--frame-dark);
+  border-radius: 999px;
+  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-deep);
+  font-size: 15px;
+  font-weight: 900;
+}
+.g-go.is-gold { background: linear-gradient(#ffe08a 0 46%, var(--gold)); }
+.g-go.is-sub { background: #fffdf3; border-color: var(--frame); box-shadow: 0 var(--pop-d1) 0 var(--frame-dark); }
+.g-go.is-small { min-height: 48px; padding: 0 12px; font-size: 13px; }
+.g-go:active { transform: translateY(4px); box-shadow: none; }
+.g-go:disabled { opacity: 0.45; box-shadow: none; transform: translateY(3px); cursor: default; }
+.g-go-stack { display: flex; flex-direction: column; align-items: center; line-height: 1.15; font-size: 14px; }
+
+.g-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--accent-2);
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.g-links { display: flex; flex-wrap: wrap; gap: 0 14px; }
+
+/* コインとジュエル。絵文字を使わず、丸と菱で描く */
+.g-coin,
+.g-jewel { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.g-coin b,
+.g-jewel b { font-weight: 900; }
+/* コイン・ジュエルは絵（#1635 の ui/）。字の行に並ぶので、縦は字の中ほどにそろえる */
+.g-coin-dot,
+.g-jewel-dot {
+  display: inline-block;
+  flex: none;
+  object-fit: contain;
+  vertical-align: middle;
+}
+.g-purse { display: flex; justify-content: flex-end; gap: 16px; margin: 0 0 8px; font-size: 16px; }
+.g-price { display: inline-flex; align-items: baseline; gap: 2px; font-size: 15px; }
+.g-from { font-size: 12.5px; color: var(--ink-2); }
+
+.g-bar {
+  display: block;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: rgba(166, 140, 47, 0.22);
+}
+.g-bar i { display: block; height: 100%; border-radius: inherit; background: var(--grass); }
+
+.g-stars { display: inline-flex; gap: 1px; }
+.g-stars i {
+  width: 14px;
+  height: 14px;
+  /* 消えた★もクリーム地で読める濃さ（字の濃さ 4.5 以上） */
+  background: #7f6f45;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.g-stars i.is-on { background: #f5b416; }
+
+.g-tabs { display: flex; gap: 8px; margin: 0 0 12px; }
+.g-tab {
+  position: relative;
+  flex: 1;
+  min-height: 48px;
+  border: 2px solid var(--frame);
+  border-radius: 999px;
+  background: #fffdf3;
+  font-size: 14.5px;
+  font-weight: 900;
+  color: var(--ink-2);
+}
+.g-tab.is-on { background: #ffe08a; border-color: var(--frame-dark); color: var(--ink); }
+.g-dot { position: absolute; top: 6px; right: 12px; width: 9px; height: 9px; border-radius: 50%; background: var(--accent-deep); }
+
+.g-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.g-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  min-height: 52px;
+  padding: 4px 12px;
+  border: 2px solid var(--frame);
+  border-radius: 16px;
+  background: #fffdf3;
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-dark);
+  font-size: 14.5px;
+  font-weight: 800;
+}
+.g-chip.is-on { background: #ffe08a; border-color: var(--frame-dark); }
+.g-chip.is-pic { min-width: 56px; padding: 4px 8px; }
+.g-chip:active { transform: translateY(3px); box-shadow: none; }
+.g-chip:disabled { opacity: 0.35; box-shadow: none; }
+.g-chip-sub { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.g-pick-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; margin: 2px 0 4px; }
+.g-confirm { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 18px; }
+
+.g-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.g-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 92px;
+  padding: 8px 4px;
+  border-radius: 16px;
+  background: var(--paper-2);
+  text-align: center;
+}
+.g-cell.is-none { opacity: 0.6; }
+/* 名前はマスの中で2行まで（「チーズオリーブフォカッチャ」が隣のマスに食い込まない） */
+.g-cell-name {
+  display: -webkit-box;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.3;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+button.g-cell { width: 100%; border: 2px solid transparent; color: inherit; font: inherit; cursor: pointer; }
+button.g-cell.is-on { border-color: var(--frame); background: #fff1c9; opacity: 1; }
+.g-holds { margin: 8px 2px 0; padding: 8px 12px; border-radius: 14px; background: #fff7dc; font-size: 13px; font-weight: 700; line-height: 1.5; }
+.g-holds b { font-weight: 900; }
+.g-count { font-size: 13px; font-weight: 900; }
+
+.g-book-count { margin: 0 0 10px; text-align: right; }
+.g-book {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.g-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px 0;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: var(--paper-2);
+  text-align: center;
+}
+.g-page .g-name { max-width: 100%; padding: 0 8px; font-size: 13px; line-height: 1.3; text-wrap: balance; overflow-wrap: anywhere; }
+.g-page.is-made { background: #fff0b8; border-color: var(--frame); }
+.g-page.is-made.is-on { outline: 3px solid var(--accent); outline-offset: 1px; }
+.g-page.is-yet { border: 2px dashed rgba(166, 140, 47, 0.45); background: #fffdf3; }
+/* 作った料理のカードは押せる（大きい絵と一言が開く） */
+.g-page-press {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 0 0 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.g-page:not(.is-made) { padding-bottom: 10px; }
+/* まだの札は灰（よい意味の色を使わない）。作った料理は金の★ */
+.g-state {
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: rgba(120, 110, 90, 0.14);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 900;
+}
+.g-local { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.g-book-open {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 12px;
+  border: 2.5px solid var(--frame);
+  border-radius: 22px;
+  background: #fff7dc;
+}
+.g-book-open-main { display: grid; justify-items: start; gap: 4px; min-width: 0; }
+.g-book-open-name { font-size: 18px; font-weight: 900; line-height: 1.3; text-wrap: balance; }
+.g-book-when { font-size: 13px; font-weight: 900; color: var(--frame-deep); font-variant-numeric: tabular-nums; }
+.g-book-line { margin: 0; font-size: 14px; font-weight: 700; line-height: 1.6; }
+.g-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  margin-top: 4px;
+  padding: 0 14px 0 10px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: var(--shadow-1);
+  color: #c4302b;
+  font-size: 13px;
+  font-weight: 900;
+  text-decoration: none;
+  white-space: nowrap;
+}
+@media (max-width: 430px) {
+  .g-book-open { grid-template-columns: 110px minmax(0, 1fr); }
+  .g-book-open .g-pic { width: 110px; height: 110px; }
+}
+
+.g-away,
+.g-haul,
+.g-signin { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 0 4px; }
+.g-bird { width: 96px; height: 96px; object-fit: contain; }
+.g-bird-s { flex: none; width: 44px; height: 44px; object-fit: contain; }
+.g-haul .g-grid { width: 100%; }
+/* おつかいのめずらしい品（G-29）。金の縁と光で、素材の並びと分けて見せる */
+.g-haul-rare {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  width: 100%; padding: 14px 12px 12px; border-radius: 18px;
+  background: radial-gradient(circle at 50% 38%, #fff6c9 0 30%, transparent 62%), #fffaf0;
+  border: 2px solid #e8b93a; box-shadow: 0 3px 0 rgba(168, 120, 20, 0.25);
+  animation: g-rare-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.g-haul-rare img { width: 88px; height: 88px; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(120, 84, 40, 0.25)); }
+.g-haul-rare-tag {
+  padding: 2px 10px; border-radius: 999px; background: #e8b93a; color: #fff;
+  font-size: 12px; font-weight: 900; letter-spacing: 0.08em;
+}
+.g-haul-rare-name { font-size: 17px; font-weight: 900; color: var(--ink, #5a3e1b); }
+.g-haul-rare-sub { font-size: 12px; font-weight: 700; color: var(--ink-2, #8a6a3a); }
+@keyframes g-rare-pop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .g-haul-rare { animation: none; } }
+.g-skip { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 6px; }
+.g-signin .signin-warn { margin: 0; }
+
+.g-wear { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.g-wear-stage {
+  position: relative;
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 50% 92%, #cfe9a4 0 34%, transparent 36%), linear-gradient(#e8f7ff, #fffdf3);
+  touch-action: none;
+}
+.g-wear-box { position: absolute; left: 40px; top: 12px; }
+.g-wear-box > img:first-child { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* 姿の絵が読めないときの影（頭の丸と、肩から裾の丸い台形）。壊れた画像の印の代わり */
+.g-wear-shade {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 50% 22%, rgba(70, 82, 96, 0.34) 0 16%, transparent 16.5%),
+    radial-gradient(ellipse 34% 40% at 50% 74%, rgba(70, 82, 96, 0.34) 0 98%, transparent 100%);
+}
+.g-wear-dish { position: absolute; object-fit: contain; pointer-events: none; filter: drop-shadow(0 2px 1px rgba(60, 40, 10, 0.3)); }
+.g-wear-pick { justify-content: center; }
+/* 着せ替えの2枠（ペット1＋品1。決定の記録 0061） */
+.g-wear-slot { align-self: stretch; margin: 6px 0 0; font-size: 14px; font-weight: 800; color: var(--ink-2); }
+.g-wear-pet { position: absolute; left: -34px; bottom: -2px; height: 34%; width: auto; pointer-events: none; }
+.g-wear-none { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; margin: 0; text-align: center; }
+.g-link { border: 0; background: none; padding: 0; font: inherit; font-weight: 800; color: #b5651d; text-decoration: underline; cursor: pointer; }
+.g-chip.is-pic { position: relative; }
+/* チップの下の名前（絵だけでは何の料理か分からない。レビュー r5 words）。長い名前は文節で2行まで */
+.g-chip-name { max-width: 80px; margin-top: 2px; font-size: 12.5px; font-weight: 800; line-height: 1.2; text-align: center; word-break: auto-phrase; line-break: strict; }
+.g-chip-rare { position: absolute; right: 2px; top: -2px; font-size: 12px; color: #e0a21b; text-shadow: 0 1px 0 #fff; }
+/* ペット屋（決定の記録 0061） */
+.g-pets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.g-pet {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px 12px;
+  border-radius: 16px; background: #fffaf0; border: 2px solid rgba(120, 84, 40, 0.18); text-align: center;
+}
+.g-pet.is-have { background: #f3f8e8; }
+.g-pet-pic { display: grid; place-items: end center; width: 100%; height: 96px; }
+.g-pet-pic img { max-height: 92px; max-width: 100%; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(60, 40, 10, 0.25)); }
+.g-pet-from { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+.g-pet-short { font-size: 12.5px; font-weight: 700; color: var(--ink-2); }
+/* 動物病院: 元気な子の行に、病気になったときの病院代（G-127） */
+.gp-vet-fee { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 12.5px; font-weight: 800; color: var(--ink-2); }
+/* 広い画面でも板の幅は狭い（横に開く板）。4列にすると名前が折れ、札がはみ出すので、2列のまま */
+.g-sliders { display: grid; gap: 2px; width: 100%; max-width: 360px; }
+.g-sliders label { display: grid; grid-template-columns: 56px 1fr; align-items: center; min-height: 48px; font-size: 13px; font-weight: 900; }
+.g-sliders input[type="range"] { width: 100%; height: 48px; margin: 0; accent-color: var(--frame-dark); touch-action: pan-x; }
+@media (prefers-reduced-motion: reduce) {
+  .is-guide { animation: none; }
+  .g-sheet,
+  .play-band,
+  .play-act,
+  .play-auto,
+  .gm-panel,
+  .gt,
+  .gt-next { animation: none; }
+  /* +N は浮かない。出して、1.6 秒で消すだけ */
+  .gm-toast-in { animation: none; }
+}
+
+/* 畑（`FarmSheet.tsx`）。肥料を使うかの印と、区画の絵に作物を重ねる */
+.gp-fert-use { display: flex; align-items: center; gap: 8px; margin: 4px 2px 10px; font-size: 14px; color: var(--ink-2); }
+.gp-fert-use input { width: 20px; height: 20px; accent-color: #6aa84f; }
+.gp-field-pic { position: relative; display: inline-flex; flex: none; }
+.gp-field-pic > img:last-child { position: absolute; right: -6px; bottom: -4px; }
+
+/* 名前と帯の字は文節で折る（「ほったら／かしパン」と語の途中で折れない。§33.3）。
+   持ち物のマスは名前どうしがくっついて1語に読めないよう、マスの間をあける */
+.play-band p,
+.g-name,
+.g-cell-name,
+.g-page .g-name,
+.g-book-open-name { word-break: auto-phrase; line-break: strict; }
+/* 行頭に「ー」「ッ」を置かない（「チキンクリームシチュ｜ー」。レビュー r5 words）。料理の名前は `dishBreaks.ts` の切れ目でも折る */
+.gp-need-name,
+.gp-need-sub,
+.g-note { line-break: strict; }
+.g-grid { column-gap: 10px; }
+/* 格子のマスは中身の長さで広がらない（「チーズオリーブフォカッチャ」がカードの点線の枠を越えた。§33.3） */
+.g-grid > li,
+.g-book > li { min-width: 0; }
+
+/*
+ * ペット屋の確かめの板（`PetShopSheet.tsx`・`petAsk.ts`。レビュー r6 requests 高）。パネルの紙の上に重ね、
+ * 紙の中を巻いても動かない（包む `.g-sheet` に合わせる）。絵・名前・値段・「手放せない」の1行と、はい／やめておく
+ */
+.g-ask-scrim { position: absolute; inset: 0; z-index: 20; border-radius: 23px 23px 0 0; background: rgba(44, 34, 14, 0.32); }
+@media (min-width: 720px) {
+  .g-ask-scrim { border-radius: 23px; }
+}
+.g-ask {
+  position: absolute;
+  z-index: 21;
+  left: 50%;
+  top: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: min(320px, calc(100% - 32px));
+  box-sizing: border-box;
+  padding: 18px 18px 16px;
+  border: 3px solid var(--frame);
+  border-radius: 22px;
+  background: #fffaf0;
+  box-shadow: 0 10px 28px rgba(60, 40, 10, 0.28);
+  text-align: center;
+  outline: none;
+  transform: translate(-50%, -50%);
+  animation: g-ask-in 0.14s ease-out;
+}
+@keyframes g-ask-in { from { opacity: 0; transform: translate(-50%, calc(-50% + 8px)); } }
+.g-ask-pic { display: grid; place-items: end center; height: 104px; }
+.g-ask-pic img { max-height: 100px; max-width: 160px; object-fit: contain; filter: drop-shadow(0 3px 2px rgba(60, 40, 10, 0.25)); }
+.g-ask-q { margin: 2px 0 0; font-size: 17px; font-weight: 900; line-height: 1.45; word-break: auto-phrase; }
+.g-ask-note { margin: 2px 0 6px; font-size: 13.5px; font-weight: 800; color: #a5481c; }
+.g-ask-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.g-ask-row .g-go { width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .g-ask { animation: none; }
+}
+
+/* ---------------------------------------------------------------- メニューの7つ（G-139）と趣味の板 */
+
+/* 趣味のタイルの左上にレベル */
+.gm-tile-lv {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fff0b8;
+  box-shadow: inset 0 0 0 1.5px rgba(166, 140, 47, 0.45);
+  color: var(--frame-deep);
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1.4;
+}
+/* 遊び方は島の外へ出るので、行き方と並べて下の段に（タイルと形を変える） */
+.gm-links { margin: 10px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gm-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 8px;
+  border: 2px solid rgba(166, 140, 47, 0.35);
+  border-radius: 14px;
+  background: #fffdf3;
+  box-shadow: 0 3px 0 rgba(166, 140, 47, 0.28);
+  color: var(--ink);
+}
+.gm-link img { width: 36px; height: 36px; object-fit: contain; }
+.gm-link span { font-size: 14px; font-weight: 900; }
+.gm-link:active { transform: translateY(2px); box-shadow: none; }
+.gm-link:focus-visible { outline: 3px solid var(--sea-deep); outline-offset: 2px; }
+
+/* 習熟度 */
+.gh-level { display: grid; gap: 4px; }
+.gh-level-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 2px solid var(--frame);
+  border-radius: 16px;
+  background: #fff0b8;
+}
+.gh-lv {
+  flex: none;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff6cf, #f5c64a 70%);
+  box-shadow: inset 0 0 0 3px var(--frame-dark), 0 3px 0 var(--frame-deep);
+  color: var(--frame-deep);
+  line-height: 1;
+}
+.gh-lv small { font-size: 11px; font-weight: 900; }
+.gh-lv b { font-size: 28px; font-weight: 900; }
+.gh-level-main { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.gh-level-main .g-name { font-size: 17px; }
+.gh-max { justify-self: start; padding: 2px 10px; border-radius: 999px; background: #d6f2c4; color: #2a641b; font-size: 12.5px; font-weight: 900; }
+.gh-gains { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.gh-gain {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 2px solid rgba(166, 140, 47, 0.3);
+  border-radius: 14px;
+  background: #fffdf3;
+  text-align: center;
+}
+.gh-gain.is-word { grid-column: span 2; grid-template-columns: auto 1fr; justify-items: start; align-items: center; gap: 8px; padding: 8px 10px; text-align: left; }
+.gh-gain.is-none { grid-column: 1 / -1; color: var(--ink-2); font-size: 13px; font-weight: 800; }
+.gh-gain-pic { width: 48px; height: 48px; }
+.gh-gain .g-pic { width: 48px; height: 48px; object-fit: contain; }
+.gh-gain-pet { max-width: 72px; object-fit: contain; }
+.gh-gain-name { font-size: 12.5px; font-weight: 900; line-height: 1.3; word-break: auto-phrase; }
+.gh-gain-mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #ffe08a; color: var(--frame-deep); font-weight: 900; }
+.gh-gain-name small { margin-left: 2px; font-size: 10.5px; color: var(--ink-2); }
+/* 梯子の中は1行ずつ（絵と名前を横に。長い料理の名前でも枠からはみ出さない） */
+.gh-gains.is-small { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.gh-gains.is-small .gh-gain,
+.gh-gains.is-small .gh-gain.is-word { grid-column: auto; grid-template-columns: 36px minmax(0, 1fr); justify-items: start; align-items: center; gap: 8px; padding: 4px 8px; border-width: 1.5px; text-align: left; }
+.gh-gains.is-small .gh-gain-pic,
+.gh-gains.is-small .g-pic,
+.gh-gains.is-small .gh-gain-mark { width: 36px; height: 36px; }
+.gh-gains.is-small .gh-gain-pet { max-width: 36px; height: 36px; }
+.gh-gains.is-small .gh-gain-name { font-size: 12.5px; }
+.gh-ladder { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.gh-step { display: grid; grid-template-columns: 52px 1fr; gap: 8px; align-items: start; padding: 8px; border-radius: 14px; background: rgba(255, 253, 243, 0.7); opacity: 0.72; }
+.gh-step.is-on { opacity: 1; background: #fff6d6; }
+.gh-step.is-next { opacity: 1; background: #fffdf3; box-shadow: inset 0 0 0 2px var(--frame); }
+.gh-step-lv { display: grid; place-items: center; min-height: 36px; border-radius: 10px; background: #fff0b8; color: var(--frame-deep); font-size: 14px; font-weight: 900; }
+.gh-step.is-on .gh-step-lv { background: #f5c64a; color: #5b3f15; }
+
+/* 図鑑 */
+.gh-dex .g-pic { width: 64px; height: 64px; object-fit: contain; }
+.gh-dex .gh-dex-pet { width: auto; max-width: 88px; height: 72px; }
+.gh-full { display: grid; gap: 2px; width: 100%; }
+.gh-sick { margin-left: 0; background: #ffd9d9; color: #a81139; }
+
+/* 島クエスト（施設の数） */
+.gh-quest { display: grid; gap: 4px; }
+.gh-count {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 2px solid rgba(166, 140, 47, 0.35);
+  border-radius: 16px;
+  background: #fffdf3;
+}
+.gh-count-n { flex: none; display: flex; align-items: baseline; color: var(--frame-deep); }
+.gh-count-n b { font-size: 30px; font-weight: 900; line-height: 1; }
+.gh-count-n small { font-size: 13px; font-weight: 900; }
+.gh-count-main { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.gh-quest-note { margin-top: -4px; }
+
+/* ご飯 */
+.gh-feed { display: grid; gap: 10px; }
+.gh-feed-card { display: flex; align-items: center; gap: 12px; padding: 12px; border: 2px solid var(--frame); border-radius: 16px; background: #fff6d6; }
+.gh-feed-big { flex: none; width: auto; max-width: 96px; height: 88px; object-fit: contain; }
+.gh-feed-main { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.gh-feed-pic { flex: none; width: auto; max-width: 56px; height: 48px; object-fit: contain; }
+.gh-feed-sick { gap: 10px; }
+.gh-empty { display: grid; justify-items: start; gap: 8px; }
+
+/* 種の小屋・ペット屋の、レベルが足りない品の値段 */
+.gp-price { display: inline-flex; align-items: center; opacity: 0.75; }
+.g-tag.is-lock { margin-left: 0; background: rgba(166, 140, 47, 0.18); color: var(--ink-2); white-space: normal; }
+.g-tag.is-sick { background: #ffd9d9; color: #a81139; }
+.gp-sick-note { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
+.gp-sick-note .g-note { margin: 0; }
+.g-bird-s.is-dim { opacity: 0.4; filter: grayscale(0.6); }
+
+/* 着せ替えのペットの満腹度 */
+.g-wear-petchip { display: grid; justify-items: center; gap: 0; }
+.g-wear-full { font-size: 11px; font-weight: 900; color: var(--ink-2); line-height: 1.2; }
+.g-wear-full.is-sick { color: #a81139; }
+
+/* 行き方 */
+.gh-route { margin-top: 6px; }
+.gh-route-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.gh-route-go {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 14px;
+  border: 2px solid rgba(166, 140, 47, 0.35);
+  border-radius: 14px;
+  background: #fffdf3;
+  box-shadow: 0 3px 0 rgba(166, 140, 47, 0.28);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 900;
+  text-align: left;
+}
+.gh-route-go:active { transform: translateY(2px); box-shadow: none; }
+
+/* レベルが上がった1枚（G-108） */
+.gh-up-layer { z-index: 2147483001; }
+.gh-up-scrim { position: fixed; border-radius: 0; }
+.gh-up { position: fixed; width: min(340px, calc(100% - 32px)); max-height: calc(100% - 48px); overflow-y: auto; }
+.gh-up-tag { padding: 2px 12px; border-radius: 999px; background: #fff0b8; color: var(--frame-deep); font-size: 13px; font-weight: 900; }
+.gh-up-q { display: flex; align-items: baseline; gap: 4px; margin: 0; color: var(--frame-deep); font-weight: 900; }
+.gh-up-q small { font-size: 16px; }
+.gh-up-q b { font-size: 40px; line-height: 1; }
+.gh-up-q span { font-size: 18px; color: var(--ink); }
+.gh-up .gh-gains { width: 100%; margin: 4px 0 8px; }

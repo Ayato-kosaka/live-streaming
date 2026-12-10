@@ -82,7 +82,14 @@ function readLastVisit(): string | null {
   return v;
 }
 
-export default function Today({ place }: { place: "corner" | "bar" }) {
+/**
+ * 置き場。corner = 広い枠の隅、bar = スマホの島の下ふち、menu = 島のメニュー（時計）のパネルの中
+ * （0053。寄りと、低い広い枠の引き。interaction.md 3.1）。menu の見た目は `today.css` の `[data-place="menu"]`。
+ * page = トップページの「これまで」の章の下（ページの流れの中。島のくらしの表紙とメニューからは外した。記録 #362）
+ */
+export type TodayPlace = "corner" | "bar" | "menu" | "page";
+
+export default function Today({ place }: { place: TodayPlace }) {
   const [news, setNews] = useState<TodayNews[] | null>(null);
   const [open, setOpen] = useState(false);
   /** まだ今日ぶんを見ていない。赤い丸を出すかどうかの判断に使う */

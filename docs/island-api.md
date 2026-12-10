@@ -9,7 +9,8 @@
   ルーティングは `functions/src/islandApi.ts` の1本の関数の中で、
   `method` と `path` を上から順に照合している。Express のルータは使っていない
 - 口の枝は3つのファイルに分かれている。`cards.ts`（`/cards`）、
-  `donors.ts`（`/donors`）、`remote.ts`（`/remote`）
+  `donors.ts`（`/donors`）、`remote.ts`（`/remote`）。島のくらし（`/game/*`）は
+  `game/http.ts` に分けてある（15章）
 - 入れ物（コレクション）の設計は [`island-db.md`](./island-db.md)。
   **この文書は口の一覧で、データの設計ではない**
 
@@ -54,7 +55,7 @@
 | `GET` | `/fund/spends` | 出費の続き。`?limit=`（既定12・最大120）・`?before=`（`<日付>_<書類ID>`） |
 | `POST` | `/fund/spends` | 出費を1行。`{day, title, yen}` |
 | `DELETE` | `/fund/spends/{書類ID}` | 出費を1行消す |
-| `POST` | `/fund/goals` | 目標をはじめる。`{from, label, yen}`。**書類IDは `from`**。前のは**ここが閉じる** |
+| `POST` | `/fund/goals` | 目標をはじめる。`{from, label, yen, use?}`。**書類IDは `from`**。前のは**ここが閉じる**。`use`（使いみち。120字まで。決定の記録 0050）は送ったときだけ書き換わり、空の字で消える |
 | `DELETE` | `/fund/goals/{from}` | **打ち間違えた**目標を消す（「終わらせる」道ではない） |
 | `POST` | `/fund/chats` | 取りこぼしたスパチャを1件。`{day, yen, who}` |
 | `DELETE` | `/fund/chats/{書類ID}` | スパチャの控えを1件消す |
@@ -196,14 +197,23 @@
 （`site/content/stays.ts`）が持ち、付箋はテーマ付きの `/stickies` だけになった。
 `notes` のために、島を開くたび付箋を200件読んでいた。
 
+#### `fundGoal` — 応援所の上に出す、いまの目標（2026-12-08。決定の記録 0050）
+
+`{label, use?}` か `null`。貯金箱の焼き直し（`island/state.fund.box.goal`）に入っている、いまの目標の**名前と使いみちだけ**
+（額・日付・人を指す値は入れない）。作るのは `functions/src/tip.ts` の `tipGoalOf`。使いみち（`use`）は目標の行
+（`islandFundGoals/{from}.use`）で、机（`/me/desk` の貯金箱）が `POST /fund/goals` の `use` で書く。書いていなければ欄ごと無い。
+応援所は名前があれば「いまの目標は「名前」です！」の行を出し、使いみちはあるときだけその下に出す（`site/components/tip/TipUse.tsx`。
+#1469 の受け入れ 2回目のあやとの文面。2026-12-09）。`null`・読めないときは、札の題と決まった1行だけ。
+
 #### `limits` — 字の長さは、ここが正（2026-10-13）
 
-`{note, reply, name, link, planTitle, tipYenMin, tipYenMax, tipMessageMax}`。**定数だけで、人を指す値は1つも入らない**
+`{note, reply, name, link, planTitle, tipYenMin, tipYenMax, tipMessageMax, tipWishMax}`。**定数だけで、人を指す値は1つも入らない**
 （だから CDN にも焼いてよい）。
 
 `tip` で始まる3つは、島で受ける投げ銭（13章）の**額の幅と字数**で、正は `functions/src/tip.ts`
-（`TIP_YEN_MIN`・`TIP_YEN_MAX`・`TIP_MESSAGE_MAX`）。`tipYenMax` はあやとの決めた上限ではなく、
-Stripe の1回の上限（13章）。`/tip` の画面は3つそろって届くまで払わせない（`site/components/tip/yen.ts` の `tipLimitsOf`）。
+（`TIP_YEN_MIN`・`TIP_YEN_MAX`・`TIP_MESSAGE_MAX`・`TIP_WISH_MAX`）。`tipYenMax` はあやとの決めた上限ではなく、
+Stripe の1回の上限（13章）。`/tip` の画面は額と字数の3つがそろって届くまで払わせない（`site/components/tip/yen.ts` の `tipLimitsOf`）。
+`tipWishMax`（キャラクターの希望の字数。決定の記録 0050）が無い古い口では、画面は希望の欄を出さない。
 
 画面は長いあいだ同じ数字を自分で持っていた——`site/components/live/Notes.tsx` の
 `const MAX = 120;` に「**サーバー側の `MAX_NOTE_LEN` と同じ**」と書き添えて。
@@ -389,7 +399,7 @@ slug）・`videoIds`。**出した人も、ハートも、段（提案→これ�
 | `GET` | `/stickies/waiting` | あやとだけ | **まだ何もしていない**付箋の数と、その id。本文も名前も返らない（机の札のバッジ） |
 | `POST` | `/stickies` | 誰でも | テーマに付箋を貼る（2,000字まで。**1日の枚数は数えない**——あやと 2026-11-04「不正が出てきてからで良い。いまは性善説でまわってる」。荒れたら戻す）。**絵を付けるならログイン**（下）。**締め切った宛先は 409**（下）。リンクは1本だけで、**2,048字を超えたら `400 bad link`**（切らない。12章）。**`private: true` で非公開**（下。こちらは1日5通）。**パスワード・カード・メール・電話番号は断る**（下） |
 | `POST` | `/stickies/:id/heart` | 誰でも | ハート。**もう一度押すと外れる**（1日120回） |
-| `POST` | `/stickies/:id/reply` | あやとだけ | 返信する。空で送ると取り消し |
+| `POST` | `/stickies/:id/reply` | あやとだけ | 返信する。空で送ると取り消し。**字数では切らない**（あやと 2026-12-08「返信の文字制限解除してほしい」。前は300字で、長い返信が文の途中で黙って切れていた）。残した上限 10,000字は Firestore の書類1枚（1MiB）を守る安全柵で、**超えたら切らずに `400 too long`**（書き込み0）。画面の欄は `GET /state` の `limits.reply` から受ける |
 | `POST` | `/stickies/:id/seen` | あやとだけ | **既読にする・戻す**（読んだが返さない）。付箋は1文字も変わらない |
 | `POST` | `/stickies/:id/archive` | あやとだけ | しまう・戻す。**消えない** |
 | `DELETE` | `/stickies/:id/pic` | あやとだけ | 貼られた絵だけを外す。**置き場の実体も消える**（字は残る） |
@@ -975,6 +985,8 @@ PayPay の承認は待たない（承認が出た日に、支払い方法の設�
 **どの演出を出すかは、応援する人が応援所で選ぶ。選べる演出は額で変わる**（試作の10個は全部残す）。
 選んだ演出は支払いと一緒に運び、`islandSiteTips` の `effect` に残す（机の「もう一度出す」も同じ演出）。
 **選べるのは、その額までの段の演出すべて**（決定の記録 0039）。選ばなかったときは、下の表の太字の演出を出す。
+**「なし」（`effect: "none"`）はどの額でも選べる**（決定の記録 0050）。選んだ1件は演出を重ねず、名前・額・メッセージのアラートだけが出る
+（`app/alertbox/tipfx/pick.ts`）。「なし」は演出の表（`TIP_EFFECTS`）に入れない印で、サイトと Functions に1つずつ（`TIP_FX_NONE`。3c が突き合わせる）。
 
 | 段 | この段で増える演出 | 選べる数 |
 | --- | --- | --- |
@@ -998,7 +1010,13 @@ PayPay の承認は待たない（承認が出た日に、支払い方法の設�
 
 ### `/tip/checkout` が受け取るもの・受け取らないもの
 
-- `body` から読むのは **`yen` と `message` と `attempt` の3つだけ**
+- `body` から読むのは **`yen` と `message` と `effect` と `wish` と `attempt` の5つだけ**
+- `effect` は、その額で選べる演出の id か `none`（上の表）。それ以外は払う前に 400 `{"error":"bad effect"}`。無ければ今までどおり（額の段の演出）
+- `wish` は**キャラクターの希望**（決定の記録 0050）。無くてよい。**100字まで**（`TIP_WISH_MAX`。数え方は `message` と同じ）。
+  字でなければ 400 `{"error":"bad wish"}`、長すぎれば切らずに 400 `{"error":"wish too long"}`。
+  **そのチャンネルのキャラクターがもう島に居れば、黙って捨てる**（`islandCharacter` を `channelId` で引く。読めなければ残す）。
+  残したものは Stripe の `metadata.wish` と `islandSiteTips.wish` にだけ入る。**配信のアラート・チャット・アラートの1枚・ログには出さない。**
+  読むのはキャラクターを作る運営とあやと（机の履歴 `GET /fund/feed` の島の1件に `wish` が付く）
 - `attempt` は**1回ぶんの合言葉**（16〜64字の英数字と `-` `_`。画面が「送る」を1回押すごとに作り、連打・送り直しでは同じ字を送る）。
   Stripe の idempotency key（`tip-checkout-{uid}-{attempt}`）にするので、**同じ合言葉なら支払い画面は1枚。**
   同じ合言葉で額やメッセージが違えば 409 `{"error":"attempt reused"}`（画面は合言葉を作り直す）。形が違えば 400 `{"error":"bad attempt"}`。
@@ -1007,7 +1025,7 @@ PayPay の承認は待たない（承認が出た日に、支払い方法の設�
   画面は `session` で `GET /tip/status` に聞いてから「届いた」を出す（下「画面が戻ってきたときに出すもの」）。
   前に付けていた `done=1` は外した（画面はもう読まない。#1476・#1477）
 - **支払い方法はコードで絞らない**（決定の記録 0025）。出すものは Stripe のダッシュボードの支払い方法の設定が決める
-  （カード・Link・Apple Pay・Google Pay。コンビニ払いは出さない。PayPay は Stripe の審査のあと）。設定の ID（`pmc_…`）は環境変数
+  （カード・Apple Pay・Google Pay。**Link は出さない**（決定の記録 0050。ダッシュボードで切る）。コンビニ払いは出さない。PayPay は Stripe の審査のあと）。設定の ID（`pmc_…`）は環境変数
   `STRIPE_TIP_PMC`（テストの鍵の行は `STRIPE_TIP_PMC_TEST`。下「Stripe の鍵」）で受け、支払い画面を作る鍵と同じ行のものを
   `payment_method_configuration` に渡す。**無い・形が違うときは渡さない**（アカウントの既定の設定が出る）。
   後から確定する支払いが設定に入っても、書くのは払い終わった知らせだけ（下「`/stripe/webhook` が守ること」）
@@ -1020,7 +1038,7 @@ PayPay の承認は待たない（承認が出た日に、支払い方法の設�
 - `message` に禁止ワード（`islandFundConfig/tip.ngWords`。Doneru の禁止ワードを写したもの）が入っていれば 400 `{"error":"ng word"}`。払う前に直せるように、ここで断る。知らせを受けたときにも当て、当たればアラートにはメッセージを出さない（名前と額だけ）
 - チャンネルを結んでいない人は 403（`{"error":"channel required"}`）。画面は「チャンネルを結ぶ」へ案内する
 - 1人1日に作れる支払い画面は100枚まで（`takeQuota`。投げ銭の額の上限ではなく、口を叩きすぎないための栓）
-- 最小額・上限・字数は `GET /state` の `limits`（`tipYenMin`・`tipYenMax`・`tipMessageMax`）で画面に配る。画面は数字を持たない（1章 `limits`）
+- 最小額・上限・字数は `GET /state` の `limits`（`tipYenMin`・`tipYenMax`・`tipMessageMax`・`tipWishMax`）で画面に配る。画面は数字を持たない（1章 `limits`）
 - **支払い画面をどちらの鍵で作るかは、下「Stripe の鍵」の表だけで決める。** 鍵が1本も無いあいだは、3本とも
   503 `{"error":"tip not configured"}`（未ログインでも）。試しの人なのにテストの鍵が無いときも 503（本番の画面にしない）
 
@@ -1268,6 +1286,158 @@ ID トークンに印が載らなかったとき・支払い画面が `cs_live_`
 - 本番の面を開く道具（`tools/tip/`）は、ブラウザの箱を `tools/tip/test_device.mjs` の `tipContext` でだけ作り、面より先に端末IDをこの頭に置く。
   回したあと、その回の端末の印が0枚かを表に出す（`tip_e2e.yml` の job summary）
 - 見張りは `sticky_ask_selftest.mjs` の 12・13（試しはどの段も数えない／対照のふつうの端末は同じ送りかたでどの段も数える／分けない写しと落としすぎる写しで狙った足だけが赤い）
+
+## 15. 島のくらし（`/game/*`。#1633・`docs/island-game.md`）
+
+ブラウザで遊ぶ「島のくらし」の口。決まりは `docs/island-game.md`（G-20〜G-143。第2版の趣味のレベル・島クエスト・売店・ペットは G-108〜G-143 と決定の記録 0068）、
+送る形・返す形（`Act`・`MarketAct`・`ActResult`・`Me`・`IslandState`・`MarketBoard`）と数は
+`site/content/game.ts` が正で、口は機械で写した `functions/src/game/rules.gen.ts` を読む。
+入れ物は `docs/island-db.md` 4.2 の h。中身は `functions/src/game/`（`islandApi.ts` は振り分けだけ）。
+
+| メソッド | パス | 誰が | 何を |
+| --- | --- | --- | --- |
+| `GET` | `/game/island` | 誰でも（CDN に60秒） | 島の開き（`IslandState`: 島ぜんぶの数え（受け取った料理の皿数 `cooks`・冒険の長さごとの回数 `errands`・収穫した作物の個数 `harvests`。豊作の分も）・開いた施設と建った名所の時刻 `open`・共同クエストが始まったときの数 `base`（中身の鍵 → 数）と人数 `people`・`first`）。前のまとめから1分たっていれば、数え札をまとめ直してから返す（`stepIsland`）。施設の島クエストは種類ごと（かまど・畑・野鳥）に、次の1つ（`nextFacility`）だけが進む。名所の予定地は一斉に置かない: 島で最初に受け取ったまとめの時刻（`first`）から、見た日の順に1日に1軒、建設中が `QUEST.maxBuilding`（3）軒より少ないときだけ置く（`nextPlot`）。始まった・置かれたまとめで、中身の鍵ごとのそのときの数と、直近 `QUEST.activeDays`（7）日に遊んだ人数（最低1人）を控える（遊んだ人の uid は返さない）。進みは鍵ごとに「いまの数 − `base`」（`questProgress`。冒険は長さごとに数え、長い冒険で短い冒険の数は埋まらない。`*` はその種類の合計）、要る数は基準の数 × 人数の係数（`questGoal`・`questScale`）。**始まった・置かれたまとめでは開かない。開いたものは閉じない。`base`・`people` に一度書いた数は変えない** |
+| `GET` | `/game/market` | 誰でも（CDN に30秒・温かいインスタンスでも30秒） | 売り台（`MarketBoard`）。品と段ごとの残りだけで、**出した人は返さない**。期限の過ぎたものは数えない |
+| `GET` | `/game/me` | ログイン済み・関所つき | 自分のくらし（`Me`）。はじめての人には `STARTER`（はじめの作物の種の袋を含む）と最初のレシピと、はじめのジュエル（`SKIP.starterJewels`。台帳の `starter`）で作る。第2版の欄は、趣味ごとの累計の経験値 `xp`（レベルは `hobbyLevel`・`levelOf` で読む）・図鑑 `dex`・種の袋 `seeds`・開いている野鳥ごとの用事 `hens`・ペットの満腹度と病気 `petState`・売店のきょうの残り `stall`（買える数・売れる数・受け取れるコイン）。`errand` は第1版の画面のための写し（出かけている用事のうち、いちばん早く終わるもの。画面の組み直しで消す）。第1版のくらしは読むときに読み替える（冒険の1本は1羽目の野鳥へ。注文の板と棚は読まず、次に書くときに消す）。`character`（描いたキャラクターを持つ人か。近景で描いた姿で歩くか、あやとの決まった姿で歩くかを分ける。着せ替えで持った品をキャラクターへ写すかと同じ引き当て）は、この答えにだけ付ける。持っていれば近景の印の通行証（`gameWalkPass/{uid}`。`docs/island-game.md` G-103）を置き、持っていなければ消す。**山札の種は返さない** |
+| `POST` | `/game/act` | ログイン済み・関所つき | 1操作（`Act`）→ `ActResult`。操作の一覧は下の「操作（`POST /game/act`）」。歩いた距離（`pet.walk`）だけは、1日の枠をほかの操作と分ける（`game-walk`） |
+| `POST` | `/game/market` | ログイン済み・関所つき | 市場の1操作（`MarketAct`: `list` / `cancel` / `buy` / `claim`）→ `ActResult` |
+| `POST` | `/game/jewels` | あやとだけ | テスト・運営のジュエルを付ける（下） |
+
+### 操作（`POST /game/act`。第2版。決定の記録 0068）
+
+送る形と断る言葉の正は `site/content/game.ts` の `Act` の注記。口は知っている欄だけを形を確かめて組み直し（`reducer.ts` の `parseAct`）、
+読めなければ 400 `bad-request`（枠も使わない）。値段・持ち帰り・経験値・満腹度は口が決める（G-90）。
+経験値の入った操作は `got.xp`（趣味 → 数。図鑑に初めて載った分の +`DISCOVERY_XP` を含む）、上がったレベルは `got.up`、図鑑に初めて載ったものは `got.found` に返す（G-108・G-110・G-141）。
+
+| `type` | 送るもの | 何をする | 遊びの決まりで断る（200） |
+| --- | --- | --- | --- |
+| `errand.start` | `tier`・`hen`（省ける） | 野鳥を出す。開いた野鳥の数だけ同時に出せる（G-120）。時間と持ち帰りの上乗せは出したときの野鳥冒険のレベル（G-111・G-115）。`hen` を省けば、開いていて空いている最初の野鳥 | `locked`（その長さに野鳥冒険のレベルが届かない）・`busy`（空いた野鳥が無い。帰っていても受け取るまでは次を出せない） |
+| `errand.collect` | `hen`（省ける） | 帰った野鳥の持ち帰り（素材とコイン）を受け取る。まれにめずらしい品を1つ持ち帰り `got.rare` に返す（G-23a）。島の数え札に1回足す | `not-done` |
+| `cook.start` / `cook.collect` | `stove`・`slug` / `stove` | かまどで作る・受け取る。時間は始めたときのクッキングのレベル（G-115）。経験値は基準の調理時間から（時短しても変わらない。G-110）。受け取った1皿を島の数え札に足す | `no-recipe`・`stove-closed`・`busy`・`no-material` / `not-done` |
+| `recipe.buy` | `slug` | レシピを買う（`recipePrice`）。並ぶ幅はクッキングのレベル（G-113。星の関所は無い） | `locked`・`coins` |
+| `seed.buy` | `crop` | 種の袋を買う（`seedPrice`）。作物ごとに一度だけで、ずっと植えられる（G-112） | `owned`・`locked`・`coins` |
+| `farm.plant` | `field`・`crop`・`fert` | 手持ちの作物を1つ畑に植える（`fert` なら肥料も1つ）。時間は園芸のレベル | `field-closed`・`busy`・`no-seed`（種の袋が無い）・`no-material` |
+| `farm.harvest` | `field` | 収穫する。豊作のくじつき。収穫した個数を島の数え札に足す（豊作の分も。G-117） | `not-done` |
+| `fert.buy` | `n`（1〜`FARM.fertilizer.maxBuy`） | 肥料をコインで買う（コインは島から出る） | `limit`（持てる数を超える）・`coins` |
+| `stall.buy` | `key`（素材 `m:` だけ）・`n`（1〜`STALL.perDay`） | 売店で素材を買う（`stallPrice`。コインは島から出る。G-123） | `limit`（きょうの買った数と合わせて `STALL.perDay` を超える）・`coins` |
+| `stall.sell` | `key`（素材・作物 `m:` か料理 `d:`）・`n`（1〜`STALL.sellPerDay`） | 売店に売る（`stallSellPrice`。コインは島に入る。G-123・G-124） | `limit`（きょうの売った数と合わせて `STALL.sellPerDay` を超える、または受け取るコインがきょうの分と合わせて `STALL.sellCoins`（200）を超える。超える1個は売れない）・`no-material` |
+| `skip` | `job`（野鳥かかまどの id。`errand` は出かけている野鳥のうちいちばん早く終わるもの）・`source`（`jewel` / `ad`）・`ticket` | 時短。ジュエルは、はじめのジュエルから使う | `jewels`・`not-done`（下） |
+| `tutorial.end` | なし | 案内の最後の段: はじめのジュエルが残っていれば、`tutorialSkip` が返す用事を1つ終わらせ、なお残る分を0にそろえる（投げ銭のジュエルは減らさない。残りが無ければ何も変えずに通る。運営の決定 6-5） | なし |
+| `ad.ticket` | なし | 広告の券を出す | `ad-off`・`ad-limit` |
+| `wear` | `wear`（品 `dish` とペット `pet` の2枠と、位置・大きさ） | 着せ替え。品は一度自分で作った料理か持っているめずらしい品、ペットは迎えた子（持っていなければ 400 `bad-request`）。**キャラクターの有無で分けない**（G-28 を改めた。決定の記録 0070）。持った品をキャラクターへ写すのは、キャラクターを持つ人だけ（この操作のときだけキャラクターを引く） | `sick`（病気の子は連れられない。G-127） |
+| `pet.buy` | `pet` | ペット屋で迎える（値段は `PETS`。手放す口は無い。G-99）。満腹度 100 で始まる。キャラクターの無い人も迎えられる（G-28 を改めた） | `owned`・`locked`（ペットのレベル。G-114）・`coins` |
+| `pet.feed` | `slug` | 連れている子に、自分で作ったことのある料理を1皿あげる（G-126）。経験値は料理の時間から（`DISH_MARKUP.maxMinutes` で切る） | `full`（満腹度が `PET.feedAt` より上）・`no-material`・`sick`。連れている子がいない・作ったことの無い料理は 400 |
+| `pet.walk` | `d`（0〜`WALK_SPEED` × `PET.walkMaxGapSec`） | 近景で連れて歩いた距離を送る（画面は30秒ごとと近景を離れるとき）。受けるのは前の報告からの時間（`PET.walkMaxGapSec` で切る）× `WALK_SPEED` まで。満腹度が 0 になったら病気になり、着せ替えから外れて `got.sick`（キャラクターへの写しも直す。G-125・G-127）。**1日の枠は `game-walk`** | なし。連れている子がいない・病気なら 400 |
+| `pet.heal` | `pet` | 動物病院で病院代（`healPrice`）を払って治す。満腹度 `PET.healFull` で戻る（G-127） | `coins`。病気でない子は 400 |
+
+**第1版の `deliver`（予定地に料理を届ける）・`order`（住人の注文）は外した**（形の違う要求として 400）。名所と施設は、受け取った数え札だけで進む（G-117）。
+
+### 出す前の関所（`GAME_OPEN`・`GAME_TESTERS`。#1632 Q5）
+
+- Functions の環境の変数 `GAME_OPEN` が `"1"` でないあいだ、**ログインの要る口に入れるのは、あやとと
+  `GAME_TESTERS`（uid をカンマで並べる）だけ。** ほかの人は 403 `{ok: false, why: "closed"}`
+- 誰でも読む2本（`/game/island`・`/game/market`）は関所の外（読むだけで、名前も持ち物も返さない）
+- 変数は呼ばれたときに読む。本番の値は `functions/.env.live-streaming-d3cac`（秘密でない設定だけを置く。配るときに `.env` と合わせて読まれる）。**2026-12-09 から `GAME_OPEN=1`（全員に開いた。0051 決定7）。** 閉じるときは `0` にして Functions を配り直す
+
+### ほかの止め
+
+| 変数 | `"1"` のとき | 既定（`"1"` でない） |
+| --- | --- | --- |
+| `GAME_ADS_MOCK` | 広告の見本を出せる（`ad.ticket` → `skip` の `source: "ad"`） | `ad-off`。`Me.ads.enabled` は false。**本物の広告は入れない**（G-57） |
+| `GAME_JEWEL_TIPS` | 島の投げ銭（Stripe）を書く取引の中で、本番の支払いにジュエルを付ける（`tip.ts` の `recordPaid`）。付けるのはこの取引の中だけなので、島の投げ銭の導線をつないで倒せば、付与は投げ銭と一緒に動く | 付けない（G-55）。返金・払い戻し請求での取り消しは、止めていても見る（付けていなければ何もしない） |
+
+投げ銭のジュエルは**払った人のログイン（`metadata.uid`）と結べた本番の支払いだけ**で、**鳴らす道（`webhook`・`status`）で、いま配信している1件だけ**（`liveChatId(true)` で探す。探せない・`TIP_LIVE_WAIT_MS`（2秒）で答えが無ければ付けず、付け直さない。照合 `reconcile` では付けない。G-52）。数は `jewelsForTip`
+（¥100 ごとに1つ・**上限なし**。¥20,000 なら 200。0051 決定4）。番号は Checkout Session の ID で、同じ1件が何度来ても1回。
+全額の返金・払い戻し請求の知らせで取り消す。**一部の返金は、その1件を `jewelsForTip(払った額 − 返した額)` まで減らす**
+（いま付いている数より増やさない。同じ知らせが何度来ても、2度目は減らすものが無く何もしない。0058 決定3）。
+どちらも、使ってしまったぶんは負い目（`Me.jewels.debt`）になる。
+負い目のあるあいだはジュエルで進められず、次に付いたジュエルがまず負い目を埋める。
+
+ジュエルを読む窓は**期限の来ていない使い残しだけを、消える日の近い順に `LOTS_MAX`（200）件まで**
+（`functions/src/game/ledger.ts` の `lotsQuery`。索引は `firestore.indexes.json` の `jewels`: `usable`・`expiresAt`）。
+窓は件数で数える（1回の投げ銭がいくら大きくても1件）。超えて持てるのは、期限の来ていない使い残しを200件より多く持つ人（180日のうちに200回より多く投げ銭をした人など）だけで、そのときも使う順は崩れず、`Me.jewels.n` が少なめに出るだけ。
+窓が満ちたら記録に1行（`capHit`）。
+
+### 1つの操作は1つの取引（G-92）
+
+- 画面は操作ごとに番号（`op`。英数字と `-` `_` の6〜64字）を付ける。**同じ番号の2度目は、控えた結果を返して何も書かない**
+  （二度押し・送り直し・2つの端末）。控えは1人につき直近32件（`OPS_KEEP`）なので、**同じ番号で2度目にならないと言えるのは、
+  そのあとの操作が32件より少ないあいだ。** 画面は、届かなかった操作を数秒のうちに同じ番号で送り直す（あとから古い番号を送らない）
+- 取引が「閉じている」と答えられたら（`3 INVALID_ARGUMENT: Transaction is invalid or closed`。SDK はやり直さない）、
+  口が同じ中身でもう1回だけ回す。1回目は何も書いていない。2回目も落ちたら 500（0058 決定6）
+- 結果（持ち帰り・できた皿・値段・約定）はサーバーが決める。送られてきた結果の欄は読まない（G-90）
+- 市場の買いは、候補の出品と買う人の残高を同じ取引で読む。最後の1個を2人が同時に買っても売れるのは1回
+  （ぶつかった片方はやり直して `sold-out`）。売れたコインは出品に貯め、出した人が `claim` か `cancel` で受け取る（G-94）
+- 買いが読むのは安い順・早い順に `BUY_SCAN`（40）件。**その中の期限切れは、買えなかった回も売り台から下げて書き終える**
+  （出した人は `claim` で受け取れる）。下げて何も買えなかったときは、口が同じ番号でもう1回だけ探し直す（G-44。0058 決定1）
+- 1人の受け取っていない出品（売り中・売れ残り・売り上げの残っているもの）は `MARKET.maxUnclaimed` まで。上限なら `list` は
+  `listing-limit`（先に `claim`）。口が1人の出品を読む幅（`OWN_MAX`）はその3倍で、`Me.listings` から欠けない（G-42）
+
+### 断りかた
+
+本文はいつも `ActResult` の形（`{ok: false, why, me?}`）。画面は `why` で文を選ぶ。
+
+| HTTP | `why` | いつ |
+| --- | --- | --- |
+| 401 | `signin` | ログインしていない |
+| 403 | `closed` | 関所の外の人（`/game/jewels` はあやとでない人） |
+| 400 | `bad-request` | 形の違う要求（**1日の枠も使わず、何も書かない**。G-95）。形は合っていても、いまのくらしでは意味の無い要求（無い用事を受け取る・使った広告の券など）も 400（枠は使う。何も書かない） |
+| 429 | `limit` | 口の1日の枠（下の表） |
+| 200 | `no-recipe` `locked` `no-material` `no-seed` `full` `sick` `busy` `not-done` `stove-closed` `field-closed` `coins` `jewels` `no-character` `owned` `ad-limit` `ad-off` `limit` `listing-limit` `sold-out` `gone` | 遊びの決まりで断った。`me` に、いまのくらしを付けて返す。何も書かない。`limit` は 200 のときは遊びの1日の上限（売店・肥料）で、429 の `limit`（口の1日の枠）とは HTTP の番号で分かれる |
+
+`not-done` は、広告の券を出してから `SKIP.adMinMs` たたないうちの `skip`（`source: "ad"`）にも返す。券は残るので、時間がたてば同じ券で進む（G-56）。
+
+`no-character` は、前の決まりで描いたキャラクターを持たない人の `wear`・`pet.buy` を断っていた答え。**いまの口は返さない**（G-28 を改めた。決定の記録 0070）。画面は古い口の答えを読むために字を残す。キャラクターの引き当て（`wardrobe.ts` の `hasCharacter`: 結んだチャンネルで1人だけ当たる。C-4）は `wear` のときだけ行い、持った品をキャラクターへ写すかだけを決める（持たない人は写さない）。
+
+`skip` の `source` は `jewel` と `ad` だけ。前の「はじめの1回」（`tutorial`）は形の違う要求で 400（枠も使わない）。案内の時短は、はじめのジュエルで行う（0051 決定5）。
+
+### 1日の上限（`islandRate`。日は UTC で切る）
+
+| `kind` | 上限／日 | 数える口 |
+| --- | --- | --- |
+| `game-me` | 1500 | `GET /game/me` |
+| `game-act` | 800 | `POST /game/act`（`pet.walk` を除く） |
+| `game-walk` | 3000 | `POST /game/act` の `pet.walk`（歩いているあいだ30秒に1回。16時間歩き続けて1,920回。歩いてほかの操作の枠を使い切らない） |
+| `game-market` | 300 | `POST /game/market` |
+| `game-jewels` | 100 | `POST /game/jewels`（あやと） |
+
+15分の冒険と開いたかまどを、起きているあいだ回し続けても届かない数にしてある。
+近景の印（`gameWalk/{島}/walkers/{uid}`）はこの口を通らずブラウザが直接書く（`firestore.rules`。1秒に1回まで・位置 x・y は −500〜20,000。島を広げる分まで受ける。決定の記録 0068）。**ルールは `ship.yml` では出ない。手で配る**（`/island-ship` の5章）。
+数は `functions/src/game/http.ts` の `GAME_QUOTA`。
+
+### テスト・運営のジュエルを付ける（`POST /game/jewels`。あやとだけ）
+
+試しの人に時短を試してもらう・運営のおわびに付ける、のための口。**投げ銭のジュエルとは出どころが分かれて残る**
+（`source: "test"` / `"operator"`。書類IDは `<source>_<op>`）。
+
+```bash
+# あやとの ID トークンで叩く。uid は付ける相手（Firebase の uid）。n は 1〜1000（OPERATOR_JEWELS_MAX。打ち間違いの歯止め）
+curl -sS -X POST "https://<島のホスト>/island-api/game/jewels" \
+  -H "Authorization: Bearer <あやとの ID トークン>" -H "Content-Type: application/json" \
+  -d '{"op":"grant-YYYYMMDD-01","uid":"<相手の uid>","n":10,"source":"test"}'
+# → {"ok":true,"granted":10,"already":false}。同じ op をもう一度送ると {"ok":true,"granted":0,"already":true}
+```
+
+- 期限は投げ銭と同じ（付いた日から `SKIP.jewelDays` 日）。負い目があれば先に埋める
+- まだ遊び始めていない人にも付けられる（はじめて `/game/me` を開いたときに見える）
+- 形が違えば 400、あやとでなければ 403。どちらも何も書かない
+
+### 見張り
+
+- `node functions/selftest/game_play_selftest.mjs` — はじめての配り（はじめのジュエルつき）・二重送信・できる前の受け取り・レシピ（クッキングのレベルの関所・値段）・調理の時短と経験値と図鑑・かまど・種を返さない・持ち帰り・形の違う要求（外した `deliver`・`order` も 400）・関所・島の開き・名所（置かれたときの数と人数から数える）・冒険の長さを島で数える・野鳥（同時に出す・行ける長さ・上がったレベル）・第1版のくらしの読み替え・案内の時短（はじめのジュエル。`tutorial` は 400）・着せ替え・キャラクターの無い人の着せ替え（通って写さない。本物の `hasCharacter`）・はじめのジュエルは1回だけ（同時の2通・くらしの作り直し）
+- `node functions/selftest/game_market_selftest.mjs` — 最後の1個の取り合い・取り下げと買いのぶつかり・残高・自分の出品・出品の上限・売り上げと手数料と期限・売り台・形の違う要求・売る順・期限切れで埋まった買いの窓・受け取っていない出品の上限・売り台の控え
+- `node functions/selftest/game_jewel_selftest.mjs` — ジュエルの期限・使う順・返金の負い目・投げ銭の止めと上限なし（¥20,000 で 200）・広告の券と1日の上限・広告の止め・運営のジュエル・広告の券の最短・一部の返金・ジュエルの窓・閉じた取引のやり直し・はじめのジュエルの期限
+- `node functions/selftest/game_held_selftest.mjs` — 持たせた料理をキャラクターへ写す道が、続けて持ち替えても、くらしのいまの料理を残す（読みと書きを1つの取引で）
+- `node functions/selftest/game_farm_selftest.mjs` — 畑と売店: 植える・収穫・ふさがった区画・種の袋（`no-seed`・園芸のレベル・1度だけ）・開いていない区画（島クエストが届いたら次のまとめで開く）・肥料・売店（素材を買う・買い取り・1日の数と受け取るコインの上限）・収穫を島で1回だけ個数で数える・豊作・経験値と図鑑
+- `node functions/selftest/game_pets_selftest.mjs` — ペット: 迎える（コイン・2度目・キャラクター）・着せ替えの2枠・めずらしい品・歩いた距離（時間で切る・0 で病気・着せ替えから外れる）・ご飯・病院・歩いた距離の枠（`game-walk`）
+- `node site/selftest/game_rules_selftest.mjs` — 決まりの数と表（`docs/island-game.md` の G-109・G-118・G-121 の表を game.ts から作り直して突き合わせる）と、試算（`tools/game/econ_sim.mjs`）の全部の筋 × 種20 が帯に入るか（帯ごとに外した対照つき。約80秒）
+- `node functions/selftest/gamerules_selftest.mjs` — 決まりの写しが正本とずれていない（`node functions/tools/gamerules.mjs --check`）
+
+`functions/selftest/` の見張りは、どれも本物の `functions/lib/game/*` を偽の Firestore（取引がぶつかればやり直す）に差して叩き、守りを1本ずつ
+外した写しで狙った確かめだけが赤くなるかまで見る。
+
+**12章の口の一覧（`api_trust_selftest.mjs --routes`）には入らない。** あちらは `functions/src/*.ts` の照合式を数えるので、
+`functions/src/game/` の下の口は数の外。口を足したら、上の表と見張りを同じ回に直す。
 
 ## 確かめかた
 

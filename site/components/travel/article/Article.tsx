@@ -420,19 +420,21 @@ export function Shorts({ shorts }: { shorts: ArticleShort[] }) {
               {/* 実在する題名の引用（絵文字もそのまま）。`data-quote="title"` は見張りへの目印 */}
               <b data-quote="title">{s.title}</b>
               <time dateTime={s.date}>{jpDate(s.date)}</time>
+              {/* 読み上げの名前に**題を入れる**（見えている字は名前の中に残す）。ショートが2本並ぶ記事で、
+                  「YouTube」が2か所ちがう先を指していた（2026-12-07、ブカレストの夜遊び。reachkeys） */}
               <span className="ta-short-go">
-                <a href={shortHref(x.youtube)} target="_blank" rel="noopener noreferrer">
+                <a href={shortHref(x.youtube)} target="_blank" rel="noopener noreferrer" aria-label={`${s.title}（YouTube）`}>
                   <Icon name="youtube" size={18} />
                   YouTube
                 </a>
                 {x.tiktok && (
-                  <a href={x.tiktok} target="_blank" rel="noopener noreferrer">
+                  <a href={x.tiktok} target="_blank" rel="noopener noreferrer" aria-label={`${s.title}（TikTok）`}>
                     <Icon name="play" size={18} />
                     TikTok
                   </a>
                 )}
                 {x.instagram && (
-                  <a href={x.instagram} target="_blank" rel="noopener noreferrer">
+                  <a href={x.instagram} target="_blank" rel="noopener noreferrer" aria-label={`${s.title}（Instagram）`}>
                     <Icon name="instagram" size={18} />
                     Instagram
                   </a>

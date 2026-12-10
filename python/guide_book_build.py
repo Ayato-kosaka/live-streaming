@@ -63,6 +63,9 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import maps_link  # noqa: E402（地図の検索リンクを組むのは maps_link 1か所）
+
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE = Path("python/data/guide")
 # 座標を引く名乗り。島の道具（`tools/nordic/geocode.py`）と同じ形で、誰が何のために引くかを書く
@@ -130,7 +133,8 @@ def tools(ns: dict, geo: dict, photos: dict, trips: frozenset[str] = frozenset()
         # 問いにもう町の名前が入っていれば重ねない（属格の「Krujës」にも「Krujë」は入っている）
         if area and area.casefold() in q.casefold():
             area = ""
-        return "https://www.google.com/maps/search/?api=1&query=" + urllib.parse.quote_plus(f"{q} {area}".strip()) + "&hl=ja"
+        # 組むのは maps_link 1か所（`hl` は付けない。#1620）
+        return maps_link.search(q, area)
 
     def photo(k: str, alt: str) -> dict:
         if k not in photos:

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { share } from "@/lib/share";
+import { fitTitle, lead } from "@/lib/seoText";
 import Link from "next/link";
 import PageShell, { PageHead } from "@/components/ui/PageShell";
 import { crumbsOf } from "@/lib/pages";
@@ -8,16 +9,27 @@ import Fold from "@/components/ui/Fold";
 import Icon from "@/components/ui/Icon";
 import Flag from "@/components/ui/Flag";
 import { COOKING_STREAMS, KINDS, RECIPES, recipeDays } from "@/content/recipes";
-import { AHEAD_COUNTRIES, COUNTRIES } from "@/content/countries";
+import { AHEAD_COUNTRIES, COUNTRIES, countryNameBySlug } from "@/content/countries";
 import KitchenCatalog from "@/components/streams/KitchenCatalog";
 import { H, Sheet, Zone } from "@/components/streams/Sheet";
 import KitchenNext from "@/components/live/KitchenNext";
 import { ArtStamp } from "@/components/streams/Art";
 
+/* 題と一文に、面の頭と同じ数（何品・何カ国・いちばん多い国）を足す（2026-12-08。題 25字・一文 80字の線） */
+const KITCHEN_COUNTRIES = [...new Set(RECIPES.map((r) => r.country))];
+const KITCHEN_TOP = KITCHEN_COUNTRIES.map((c) => ({ c, n: RECIPES.filter((r) => r.country === c).length })).sort((a, b) => b.n - a.n)[0];
+
 export const metadata: Metadata = share({
   key: "kitchen",
-  title: "クッキング・スタンプ帳",
-  description: "旅先の借りたキッチンで作ってきた料理のスタンプ帳。企画会議→買い出し→調理の3日がかりで、配信しながら作っています。",
+  title: fitTitle(
+    `クッキング・スタンプ帳 — ${KITCHEN_COUNTRIES.length}カ国の宿で作った${RECIPES.length}品`,
+    `クッキング・スタンプ帳 — 旅先で作った${RECIPES.length}品`,
+  ),
+  description: lead(
+    `旅先の借りたキッチンで作ってきた料理${RECIPES.length}品のスタンプ帳。`,
+    "企画会議→買い出し→調理の3日がかりで、配信しながら作っています。",
+    `${KITCHEN_COUNTRIES.length}カ国の宿のキッチンで作り、いちばん多いのは${countryNameBySlug(KITCHEN_TOP.c)?.name ?? KITCHEN_TOP.c}の${KITCHEN_TOP.n}品。`,
+  ),
   path: "/kitchen",
 });
 

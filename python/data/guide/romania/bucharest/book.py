@@ -166,7 +166,7 @@ see = [
      "photo": photo("ceausescu2", "チャウシェスク邸の中。金色の椅子とチェスの卓")},
     {"key": "bran", "town": "bran", "name": "ブラン城（ドラキュラ城）", "local": loc("Castelul Bran", "Castelul Bran", "wvbran"),
      "rank": 2, "what": t("1377年にトランシルヴァニアとワラキアの境を守るために建った城。1920年からはマリア王妃が好んで暮らした。「ドラキュラ城」として知られるが、小説に城は出てこず、作者のストーカーがここへ来た証拠も無い。2009年から王家の子孫が開いた国で初めての私設の博物館で、マリア王妃の集めた美術と家具を見せる。", "wvbran", "branwp"),
-     "went": False, **at("bran"), "info": [], "maps": "https://www.google.com/maps/search/?api=1&query=Castelul+Bran&hl=ja", "links": {"todo": ["bran"]},
+     "went": False, **at("bran"), "info": [], "maps": "https://www.google.com/maps/search/?api=1&query=Castelul+Bran", "links": {"todo": ["bran"]},
      "photo": photo("bran", "森の上の岩に立つ、赤い屋根と白い壁のブラン城")},
     # ---- 2026-11-19 にソフィアの数（22）へ寄せて足した8か所（#1228 あやと「ソフィアに比べて全体にしょぼい」）
     {"key": "national-art", "town": "bucharest", "name": "ルーマニア国立美術館（旧王宮）", "local": loc("Muzeul Național de Artă al României", "Muzeul National de Arta al Romaniei", "mnar"),
@@ -197,12 +197,12 @@ see = [
      "rank": 2, "what": t("カルパチアの山あいの町シナイアに、国王カロル1世が建てた夏の城。1883年に開き、1914年まで建て増した。ネオ・ルネサンスとゴシック・リヴァイヴァルを混ぜた形で、その場で作った電気で全部をまかなった世界で初めての城とされる。1953年から博物館。", "peles"),
      "went": False, **at("peles"),
      "info": [{"label": "行きかた", "text": "シナイアは、ブカレストとブラショフを結ぶ幹線の鉄道の途中の駅", "src": s("wvsinaia")}],
-     "maps": "https://www.google.com/maps/search/?api=1&query=Castelul+Pele%C8%99+Sinaia&hl=ja",
+     "maps": "https://www.google.com/maps/search/?api=1&query=Castelul+Pele%C8%99+Sinaia",
      "photo": photo("peles", "森を背にした、木組みの壁と尖った塔のペレシュ城")},
     {"key": "snagov", "town": "snagov", "name": "スナゴフ修道院", "local": loc("Mănăstirea Snagov", "Manastirea Snagov", "snagov"),
      "rank": 3, "what": t("スナゴフ湖の島に立つ修道院。いまの教会は1521年の建物。ヴラド・ツェペシュが葬られたという言い伝えがあるが、確かではない。1933〜1934年に墓を開けたときは、中に何も無かった。島へは2009年にできた歩道橋で渡る。", "snagov"),
      "went": False, **at("snagov"), "info": [],
-     "maps": "https://www.google.com/maps/search/?api=1&query=M%C4%83n%C4%83stirea+Snagov&hl=ja",
+     "maps": "https://www.google.com/maps/search/?api=1&query=M%C4%83n%C4%83stirea+Snagov",
      "photo": photo("snagov", "スナゴフ修道院の正面。れんがと石の縞の壁の小さな教会")},
 ]
 

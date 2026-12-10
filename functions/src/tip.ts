@@ -60,8 +60,17 @@
 import {logger} from "firebase-functions";
 import * as admin from "firebase-admin";
 import Stripe from "stripe";
-import {GuideSaid, sayOnLiveAsGuide} from "./liveChat";
+import {GuideSaid, liveChatId, sayOnLiveAsGuide} from "./liveChat";
 import {verifiedClaims} from "./idToken";
+/* 島のくらしのジュエル（決定の記録 0056）。**決まりの写しと台帳だけ**を読む
+   （どちらも実行時に何も読み込まない1枚。遊びの中身はお金の道に引き込まない）。 */
+import {GAME_ISLAND, SKIP, jewelsForTip} from "./game/rules.gen";
+import {
+  addTipGrant,
+  cutTipGrant,
+  readBook,
+  revokeTipGrant,
+} from "./game/ledger";
 
 if (admin.apps.length === 0) admin.initializeApp();
 const db = admin.firestore();
@@ -153,6 +162,33 @@ export const canChooseEffect = (v: unknown, yen: number): v is string =>
   typeof v === "string" && choosableEffects(yen).some((e) => e.id === v);
 
 /**
+ * 「演出なし」の印（決定の記録 0050）。**演出の表（`TIP_EFFECTS`）には入れない**
+ * （表は段ごとの演出の並びで、「なし」は段を持たない。表は 3c が突き合わせる）。
+ * これを選んだ支払いでは、名前・額・メッセージのアラートだけが出る。
+ * サイトの `TIP_FX_NONE` の写し（3c が同じ字かを見る）。
+ */
+export const TIP_FX_NONE = "none";
+
+/**
+ * 支払いに残してよい演出の字か（その額で選べる演出か「なし」）。
+ * **口と台帳を書く1本が同じものを通す。**
+ * @param {unknown} v 調べる字
+ * @param {number} yen 円
+ * @return {boolean} 残してよいなら true
+ */
+export const canPickEffect = (v: unknown, yen: number): v is string =>
+  v === TIP_FX_NONE || canChooseEffect(v, yen);
+
+/**
+ * 台帳から読んだ演出の字が、知っているものか（表の id か「なし」）。
+ * 机の履歴・もう一度出すが使う（`functions/src/fundDesk.ts`）。
+ * @param {unknown} v 調べる字
+ * @return {boolean} 知っているなら true
+ */
+export const isTipFx = (v: unknown): v is string =>
+  v === TIP_FX_NONE || isTipEffect(v);
+
+/**
  * 選べなかった演出の字を、**ログに出してよい形**に縮める（id の形と長さだけ。
  * 中身は出さない。支払いの metadata は払った人の字が混ざりうる）。
  * @param {unknown} v 選べなかった字
@@ -183,6 +219,12 @@ export const TIP_YEN_MAX = 99_999_999;
  * 別の数え方にすると、画面で打てた字がここで 400 になる。
  */
 export const TIP_MESSAGE_MAX = 70;
+/**
+ * キャラクターの希望の字数（決定の記録 0050）。**配信には出さない**（台帳と
+ * Stripe の metadata にだけ残す。metadata の値は 500 字まで）。数え方は
+ * メッセージと同じ `String.length`（画面の `maxLength` と同じ）。
+ */
+export const TIP_WISH_MAX = 100;
 /**
  * 禁止ワードの数と1語の長さの線。**置き場に際限のない字を入れない**ための線で、
  * 語を選ぶ線ではない（Doneru のあやとの設定は 191語）。
@@ -283,8 +325,54 @@ const USERS = db.collection("islandUsers");
 const TIP_CONFIG = db.collection("islandFundConfig").doc("tip");
 /** 豚の焼き直し（`island/state.fund.box`）。 */
 const STATE = db.collection("island").doc("state");
+/**
+ * 島のキャラクター（持ち主は `functions/src/islandCharacter.ts` の `CHARACTERS`）。
+ * ここは「その人のキャラクターがもう居るか」を見るだけ（読むだけ・書かない）。
+ */
+const CHARACTERS = db.collection("islandCharacter");
 
 type Json = Record<string, unknown>;
+
+/**
+ * そのチャンネルのキャラクターが、もう島に居るか（決定の記録 0050）。
+ * 着せ替えの棚（`GET /me/wardrobe`）と同じ引き方（`channelId` で引く）。
+ * **読めなかったら「居ない」として扱う**（希望を残すほうに倒す。作る人が
+ * 名簿と見比べれば済む。黙って捨てると、書いた人の言葉が消える）。
+ * ログには理由の札だけ（チャンネルは出さない）。
+ * @param {string} channelId 口が引いたチャンネル
+ * @return {Promise<boolean>} 居れば true
+ */
+async function hasCharacter(channelId: string): Promise<boolean> {
+  try {
+    const got = await CHARACTERS.where("channelId", "==", channelId)
+      .limit(1).get();
+    return got.size > 0;
+  } catch (e) {
+    logger.warn(`tip: character lookup failed (${(e as Error)?.name ?? "?"})`);
+    return false;
+  }
+}
+
+/** 応援所の上に出す「いまの目標」（名前と、書いてあれば使いみち） */
+export type TipGoal = {label: string; use?: string};
+
+/**
+ * 応援所の上に出す「いまの目標」と、その使いみち（決定の記録 0050）。
+ * **目標の名前は貯金箱の焼き直し（`island/state.fund.box.goal`）から読む**
+ * （応援所の側に写さない。目標が替わればここも替わる）。使いみちは目標の
+ * 行の `use`（机で書く。無ければ欄ごと無い）。読めなければ null。
+ * @param {Json} state `island/state` の中身
+ * @return {TipGoal | null} いまの目標
+ */
+export function tipGoalOf(state: Json): TipGoal | null {
+  const fund = state.fund as Json | undefined;
+  const box = fund?.box as Json | undefined;
+  const g = box?.goal as Json | undefined;
+  const label = typeof g?.label === "string" ? g.label.trim() : "";
+  if (!label) return null;
+  const use = typeof g?.use === "string" ? g.use.trim() : "";
+  return {label, ...(use ? {use} : {})};
+}
 
 /* ---------------------------------------------------------- 呼ぶ側から借りる */
 
@@ -779,6 +867,40 @@ export type Paid = {
 };
 
 /** どの道で書いたか。`islandSiteTips.via` に残す（照合が「届かなかった」を数える） */
+/** 配信しているかを探すのを待つ上限（ms）。越えたら「していない」（ジュエルを付けない）。 */
+export const TIP_LIVE_WAIT_MS = 2000;
+
+/**
+ * いま配信しているか（投げ銭にジュエルを付けるかを決める。G-52）。チャットに書くのと
+ * 同じ探しかた（探し直す・1単位）。**探せなかった・遅かったら「していない」**にする
+ * （YouTube が止まっていても遅くても、払われたお金を書くのは止めない・遅らせない。
+ * 待つのは `TIP_LIVE_WAIT_MS` まで）。付け損ねは付け直さない（G-52）。
+ * @return {Promise<boolean>} 配信しているか
+ */
+async function onAirNow(): Promise<boolean> {
+  /* 投げたものは、ここで飲む（上限で先に返ったあとの reject を拾い手なしにしない） */
+  const found: Promise<boolean> = liveChatId(true).then(
+    (id) => id !== null,
+    (e: unknown) => {
+      const why = e instanceof Error ? e.name : "?";
+      logger.warn(`tip: live check failed (${why})`);
+      return false;
+    },
+  );
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<boolean>((done) => {
+    timer = setTimeout(() => {
+      logger.warn("tip: live check timeout");
+      done(false);
+    }, TIP_LIVE_WAIT_MS);
+  });
+  try {
+    return await Promise.race([found, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export type PaidVia = "webhook" | "status" | "reconcile";
 
 /** `recordPaid` に渡すもの。 */
@@ -880,16 +1002,34 @@ export async function recordPaid(
      通らなければ書かない（アラートは額の段の演出を出す）。払われたお金と
      名前・メッセージは、演出が通らなくてもそのまま受ける。 */
   const fx = md.effect;
-  const effect = canChooseEffect(fx, yen) ? fx : null;
+  const effect = canPickEffect(fx, yen) ? fx : null;
   if (fx !== undefined && !effect) {
     logger.warn(`tip: effect dropped (${effectShape(fx)})`);
   }
+  /* **キャラクターの希望は台帳にだけ残す**（決定の記録 0050）。配信・チャット・
+     アラートの1件には運ばない。口が字数と「キャラクターがまだ無い人か」を
+     見てから metadata に入れたもの。ここでは長さだけもう一度切る。 */
+  const wish = o.clean(md.wish, TIP_WISH_MAX);
   const iso = new Date().toISOString();
   const feedRef = key ? ALERT_FEED.doc(key) : null;
+  /* **島のくらしのジュエルは、止めを外すまで付けない**（G-55・決定の記録 0051
+     決定4）。外すのは環境の変数 `GAME_JEWEL_TIPS` を "1" にしたときだけで、
+     既定は止める。本番の支払いだけ（テストの支払いには付かない。G-52）。
+     **付けるのはこの取引の中だけ**なので、島の投げ銭の導線をつないで止めを外せば、
+     付与は投げ銭と一緒に動く（別の道・別の起動を持たない）。
+     **付けるのは、メッセージが配信に出る1件だけ**（G-52）: 鳴らす道（知らせ・払った
+     直後の画面）で、いま配信している。配信していないときと、照合で見つけた1件は、
+     メッセージがどこにも出ないので、付けるとジュエルだけを売ることになる */
+  const allowed = livemode && process.env.GAME_JEWEL_TIPS === "1";
+  const jewels = allowed && o.notify && await onAirNow();
+  if (allowed && !jewels) logger.info("tip jewels: not on air");
 
   const outcome = await db.runTransaction(async (tx) => {
     const cur = await tx.get(tipRef);
     const feed = feedRef ? await tx.get(feedRef) : null;
+    /* 取引は読みが先。付けるなら、その人の台帳もここで読む */
+    const book = jewels ?
+      await readBook(tx, db, GAME_ISLAND, String(md.uid), Date.now()) : null;
     if (cur.exists) return "already" as Outcome;
     tx.set(tipRef, {
       livemode,
@@ -900,6 +1040,7 @@ export async function recordPaid(
       currency: "JPY",
       message: text,
       ...(effect ? {effect} : {}),
+      ...(wish ? {wish} : {}),
       paidAt,
       paymentIntentId: idOf(s.payment_intent),
       settlementAmount: charge.net,
@@ -914,7 +1055,9 @@ export async function recordPaid(
       const items = Array.isArray(was.items) ? (was.items as Json[]) : [];
       /* **1件に入れるのは、配信のアラートに出すものだけ。**
          `channelId`・`uid`・Stripe の ID は入れない（合言葉を知っていれば読める1枚）。
-         選んだ演出は、選んだときだけ（無ければアラートが額の段の演出を出す）。 */
+         選んだ演出は、選んだときだけ（無ければアラートが額の段の演出を出す。
+         「なし」（`none`）ならアラートは演出を出さない）。キャラクターの希望は
+         入れない（配信に出さない）。 */
       const next = [...items, {
         seq, who, yen, text: shown, at: paidAt, ...(effect ? {effect} : {}),
       }].slice(-FEED_MAX);
@@ -930,6 +1073,12 @@ export async function recordPaid(
         {fund: {box: {island: admin.firestore.FieldValue.increment(yen)}}},
         {merge: true},
       );
+    }
+    /* **同じ取引で付ける**（1件が何度来ても、上の「もう在るか」で1回だけ）。
+       数は ¥100 ごとに1つ・上限なし（`jewelsForTip`。0051 決定4） */
+    if (book) {
+      addTipGrant(tx, book, String(s.id), yen, Date.now(),
+        {jewelsForTip, jewelDays: SKIP.jewelDays});
     }
     return "written" as Outcome;
   });
@@ -1000,8 +1149,13 @@ async function onChargeTrouble(event: Stripe.Event): Promise<Outcome> {
   let status = "";
   if (event.type === "charge.refunded") {
     const c = event.data.object as Stripe.Charge;
-    /* **全額を返したときだけ。** 一部の返金は、払った額が残っている。 */
-    if (!(c.amount_refunded >= c.amount)) return "ignored";
+    /* **全額を返したときだけ `status` を直す。** 一部の返金は、払った額が残っている。
+       ただし島のくらしのジュエルは、残った額で付く数まで減らす（#1633 の見直し 4。
+       ¥5,000 のうち ¥4,900 を返して 50 個が残る、をなくす） */
+    if (!(c.amount_refunded >= c.amount)) {
+      await cutTipJewels(idOf(c.payment_intent), c.amount - c.amount_refunded);
+      return "ignored";
+    }
     pi = idOf(c.payment_intent);
     status = "refunded";
   } else {
@@ -1017,7 +1171,36 @@ async function onChargeTrouble(event: Stripe.Event): Promise<Outcome> {
   await Promise.all(
     q.docs.map((d) => d.ref.set({status, updatedAt: iso}, {merge: true})),
   );
+  /* 島のくらしのジュエルを取り消す（G-54）。**付けていなければ何もしない**
+     （止めていた・0 だった）ので、止めていても見る。使ったぶんは負い目になる。
+     落ちたら投げて 5xx（Stripe が送り直し、2度目は取り消し済みで何もしない） */
+  for (const d of q.docs) {
+    const uid = String(d.data()?.uid ?? "");
+    if (uid) await revokeTipGrant(db, GAME_ISLAND, uid, d.id, Date.now());
+  }
   return "status";
+}
+
+/**
+ * 一部の返金で、その投げ銭のジュエルを**返したあとの額で付く数まで**減らす（G-54）。
+ *
+ * 数は `jewelsForTip(残った額)` と、いま付いている数の小さいほう（増やさない）。
+ * 使ってしまったぶんは負い目になる。
+ * 知らせは何度来ても同じ額を言うので、2度目は減らすものが無く何もしない。
+ * 付けていなければ（止めていた・0 だった）何もしない。落ちたら投げて 5xx。
+ * @param {string} pi 支払いの ID
+ * @param {number} kept 返したあとに残った額（円）
+ * @return {Promise<void>} 終わり
+ */
+async function cutTipJewels(pi: string, kept: number): Promise<void> {
+  if (!pi) return;
+  const q = await SITE_TIPS.where("paymentIntentId", "==", pi).limit(2).get();
+  for (const d of q.docs) {
+    const uid = String(d.data()?.uid ?? "");
+    if (!uid) continue;
+    await cutTipGrant(db, GAME_ISLAND, uid, d.id, jewelsForTip(kept),
+      Date.now());
+  }
 }
 
 /**
@@ -1123,7 +1306,7 @@ export async function handleTip(
       res.status(403).json({error: "channel required"});
       return true;
     }
-    /* `body` から読むのは `yen` と `message` と `effect` と `attempt` の4つだけ。 */
+    /* `body` から読むのは `yen` と `message` と `effect` と `wish` と `attempt` の5つだけ。 */
     const yen = q.body.yen;
     if (
       typeof yen !== "number" || !Number.isInteger(yen) ||
@@ -1153,15 +1336,30 @@ export async function handleTip(
     /* **配信エフェクト**（決定の記録 0038）。送られてこなければ今までどおり
        （古い画面。アラートは額の段の演出を出す）。送られてきたら、**その額で
        選べるものだけ**を通す。知らない id・その額で選べないものは、払う前に
-       断る（払ったあとで黙って替えると、選んだ人に分からない）。 */
+       断る（払ったあとで黙って替えると、選んだ人に分からない）。
+       「なし」（`none`）はどの額でも通す（決定の記録 0050）。 */
     const effect = q.body.effect;
     if (
       effect !== undefined && effect !== null &&
-      !canChooseEffect(effect, yen)
+      !canPickEffect(effect, yen)
     ) {
       res.status(400).json({error: "bad effect"});
       return true;
     }
+    /* **キャラクターの希望**（決定の記録 0050）。無くてよい。長すぎたら切らずに
+       断る（メッセージと同じ）。**キャラクターがもう居る人の希望は黙って捨てる**
+       （画面はその人に欄を出さない。古い画面・書き換えた要求でも残さない）。 */
+    const rawWish = q.body.wish ?? "";
+    if (typeof rawWish !== "string") {
+      res.status(400).json({error: "bad wish"});
+      return true;
+    }
+    const wished = deps.clean(rawWish, TIP_WISH_MAX + 1);
+    if (wished.length > TIP_WISH_MAX) {
+      res.status(400).json({error: "wish too long"});
+      return true;
+    }
+    const wish = wished && !(await hasCharacter(channelId)) ? wished : "";
     /* **1回ぶんの合言葉。** 画面が「送る」を1回押すごとに作り、連打や
        送り直しでは同じ字を送る。Stripe はこの字（idempotency key）で
        2回目以降に同じ支払い画面を返すので、**連打しても画面は1枚。**
@@ -1200,6 +1398,8 @@ export async function handleTip(
       channelId,
       name: who.name,
       message,
+      /* キャラクターの希望。書いた人（キャラクターがまだ無い人）だけ */
+      ...(wish ? {wish} : {}),
       /* 通ったものだけ写す。選ばなかった支払いには欄ごと無い */
       ...(typeof effect === "string" ? {effect} : {}),
     };

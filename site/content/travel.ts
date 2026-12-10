@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { crumbOf } from "@/components/island/layout";
-import { share, type ShareKey } from "@/lib/share";
+import { cardImage, share, type ShareKey } from "@/lib/share";
 import { AHEAD_COUNTRIES, COUNTRIES, type Country } from "./countries";
 import { TRAVEL, travelHref } from "./travelPath";
 import { CITIES } from "./cities";
@@ -60,7 +60,7 @@ const GUIDE_ONLY: { slug: string; card: ShareKey }[] = [
   /* 2026-11-21（入った日）まで `CITY_ONLY` の行く前の国だった。国の絵はまだ焼いていないので、
      歩いた記録の面と同じ地図の1枚 */
   { slug: "romania", card: "map" },
-  /* 2026-12-05（移った日。**予定の日**で、配信で着いた日を確かめたら直す。セルビアからの配信はまだ無い）まで
+  /* 2026-12-05（画面を切り替えた日。あやとが決めた日で、着いたのは 12-06 の夜。配信 `L0B8yAUmF04` で確かめた）まで
      `CITY_ONLY` の行く前の国だった。国の絵はまだ焼いていないので、歩いた記録の面と同じ地図の1枚 */
   { slug: "serbia", card: "map" },
 ];
@@ -96,6 +96,8 @@ const WALKED_FIXED: { slug: string; card: ShareKey }[] = [
   { slug: "germany", card: "map" },
   /* キプロスの街が記事だけの入口の面（`app/travel/cyprus/<街>/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "cyprus", card: "map" },
+  /* フランスの街が記事だけの入口の面（`app/travel/france/<街>/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "france", card: "map" },
   /* ヨルダンの街が記事だけの入口の面（`app/travel/jordan/<街>/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "jordan", card: "map" },
   /* バクーの入口の面が同じ段に入った（2026-12-05）。絵は `[slug]` のときと同じ地図の1枚 */
@@ -335,6 +337,22 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
      街の面はもう公開なので、公開前の印は付けない */
   { country: "romania", city: "bucharest", slug: "couscous", crumb: "クスクス" },
   { country: "romania", city: "bucharest", slug: "nightlife", crumb: "ナイトライフ" },
+  /* ブカレストの友達の家ですき焼きを作ってきた【2026年12月】（F-097。すき焼きのショートの行き先。制作 #1664。クスクスと同じ型） */
+  { country: "romania", city: "bucharest", slug: "sukiyaki", crumb: "すき焼き" },
+  /* ブカレストのルーマニア料理店でサルマーレを食べてきた【2026年12月】（F-097。登録者2,000人記念のショートの行き先。制作 #1666。クスクスと同じ型） */
+  { country: "romania", city: "bucharest", slug: "sarmale", crumb: "サルマーレ" },
+  /* ブカレストのスタバでカフェラテを頼んできた【2026年11月】（F-097。スタバのショートの行き先。#1662。クスクスと同じ型）。街の面はもう公開 */
+  { country: "romania", city: "bucharest", slug: "starbucks", crumb: "スタバ" },
+  /* ブカレストで友達に日本のカレーを作ってきた【2026年12月】（F-097。カレーのショートの行き先。制作 #1665。クスクスと同じ型）。街の面はもう公開 */
+  { country: "romania", city: "bucharest", slug: "curry", crumb: "カレー" },
+  /* ティミショアラで乗り換えの4時間、誕生日の朝ごはんはマクドだった【2026年12月】（F-097。夜行バス明けの誕生日のショートの行き先。制作 #1668。パパナシと同じ型）。街は入口の面（ADR 0045） */
+  { country: "romania", city: "timisoara", slug: "mcdonalds", crumb: "マクド" },
+  /* ブカレストの軍事博物館に建国記念日に行ってきた【2026年12月】（F-097。軍事博物館のショートの行き先。#1663）。街の面はもう公開 */
+  { country: "romania", city: "bucharest", slug: "military-museum", crumb: "軍事博物館" },
+  /* 冬のベオグラードに着いたら道が凍っていた【2026年12月】（F-097。セルビアに着いた次の日のショートの行き先。制作 #1669。すき焼きと同じ型）。街の面はもう公開 */
+  { country: "serbia", city: "belgrade", slug: "ice", crumb: "凍った道" },
+  /* ブカレストで名物の揚げパンケーキ、パパナシを食べてきた【2026年12月】（F-097。パパナシのショートの行き先。制作 #1667。クスクスと同じ型）。街の面はもう公開 */
+  { country: "romania", city: "bucharest", slug: "papanasi", crumb: "パパナシ" },
   /* スコピエで野良猫に餌付けしてきた【2026年11月】（F-097。野良猫のショートの行き先。マトカ渓谷と同じ型）。街の面はもう公開 */
   { country: "north-macedonia", city: "skopje", slug: "stray-cats", crumb: "野良猫" },
   /* 北マケドニアのクッキーにハマった【2026年10月】（F-097。クッキーのショートの行き先。マトカ渓谷と同じ型）。街の面はもう公開 */
@@ -391,6 +409,12 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "cyprus", city: "nicosia", slug: "first-week", crumb: "着いた週" },
   { country: "cyprus", city: "larnaca", slug: "after-egypt", crumb: "エジプトのあと" },
   { country: "cyprus", city: "larnaca", slug: "airport", crumb: "バスと空港" },
+  /* フランスの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
+  { country: "france", city: "south-france", slug: "villages", crumb: "車で回った前半", draft: true },
+  { country: "france", city: "south-france", slug: "baux-collioure", crumb: "車で回った後半", draft: true },
+  { country: "france", city: "paris", slug: "arrival", crumb: "戻って歩いた日", draft: true },
+  { country: "france", city: "paris", slug: "walk", crumb: "歩き尽くした日", draft: true },
+  { country: "france", city: "paris", slug: "baguette", crumb: "バゲットとホステル", draft: true },
   { country: "jordan", city: "dead-sea", slug: "beach", crumb: "ホテルのビーチ" },
   { country: "jordan", city: "amman", slug: "food", crumb: "食べ歩き" },
   { country: "jordan", city: "amman", slug: "walk", crumb: "街歩き" },
@@ -455,4 +479,12 @@ export function travelArticleShare(
   }
   const robots = a.draft ? (o.robots ?? { index: false as const, follow: true }) : undefined;
   return share({ key: p.card, title: o.title, description: o.description, path: a.href, ...(robots ? { robots } : {}) });
+}
+
+/**
+ * 記事の名札の絵（`Article.image`）。表紙の写真が在ればそれ、無ければ**貼られたときの顔と同じ1枚**
+ * （`travelArticleShare` と同じ国の札）。空港・宿・物価のような写真の無い記事でも、名札から絵が欠けない（2026-12-08）
+ */
+export function travelArticleImage(country: string, cover: { src: string } | null | undefined): string {
+  return cover?.src ?? cardImage(travelPage(country).card);
 }

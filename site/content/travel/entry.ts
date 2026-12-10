@@ -1,8 +1,8 @@
 import { streamsOfCity, type CityStream } from "@/content/cityStreams";
 import { countryNameBySlug } from "@/content/countries";
 import { STAYS } from "@/content/stays";
-import { TRAVEL_ARTICLES, travelCity, type TravelCity } from "@/content/travel";
-import { articleOf } from "@/content/travel/articles";
+import { travelCity, type TravelCity } from "@/content/travel";
+import { articleOf, cityArticleRows } from "@/content/travel/articles";
 import type { IconName } from "@/components/ui/Icon";
 import type { Photo } from "@/components/travel/article/types";
 
@@ -53,7 +53,8 @@ export function entryOf(country: string, slug: string): EntryFacts {
     .sort((a, b) => a.from.localeCompare(b.from))
     .map((s) => ({ from: s.from, to: s.to }));
   if (!stays.length) throw new Error(`content/travel/entry.ts: ${country}/${slug} に居た滞在が無い（content/stays.ts の ${country} の行の cities に "${slug}" を書く）`);
-  const articles: EntryArticle[] = TRAVEL_ARTICLES.filter((a) => a.country === country && a.city === slug && (!a.draft || city.draft))
+  /* 街のガイドの面と同じ1つの決まり（`cityArticleRows`。公開前の印どうしで繋ぐ） */
+  const articles: EntryArticle[] = cityArticleRows(country, slug)
     .map((a) => {
       const x = articleOf(a.country, a.city, a.slug);
       return { href: a.href, title: x.h1[0].replace(/【[^】]*】/g, "").trim(), note: x.h1.slice(1).join(""), icon: x.answer.icon, cover: x.cover, updated: x.updated, published: x.published };

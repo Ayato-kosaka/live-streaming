@@ -34,7 +34,7 @@ export const metadata: Metadata = share({
  * | --- | --- |
  * | サービスの内容 |`functions/src/tip.ts` の `PRODUCT_NAME`（品名）・`onPaid`（アラートとチャット）。配信していなければ書かない（`functions/src/liveChat.ts` の `not-live`・決定の記録 0019 の3）。あとから出さない（`app/alertbox/connectors/IslandTipConnector.ts` の守り1） |
  * | 価格 | `functions/src/tip.ts` の `TIP_YEN_MIN`・`TIP_YEN_MAX`。額は `unit_amount: yen` の1行だけで、税や手数料の行を足していない。1ちゅ～る＝1円（`content/tip.ts`） |
- * | 支払い方法 | Stripe のダッシュボードの支払い方法の設定（`functions/src/tip.ts` の `tipPaymentConfig`。コードでは絞らない。決定の記録 0025）。**設定で出しているものだけを書く**（カード・Link・Apple Pay・Google Pay。コンビニ払いは出さない）。**PayPay は、使えるようになるまで書かない** |
+ * | 支払い方法 | Stripe のダッシュボードの支払い方法の設定（`functions/src/tip.ts` の `tipPaymentConfig`。コードでは絞らない。決定の記録 0025）。**設定で出しているものだけを書く**（カード・Apple Pay・Google Pay。Link は出さない（決定の記録 0050）。コンビニ払いは出さない）。**PayPay は、使えるようになるまで書かない** |
  * | 申し込みの条件 | `functions/src/tip.ts` の `handleTip`（ログインしていなければ 401、チャンネルが無ければ 403） |
  * | 返品・キャンセル | 払う前の最終確認の1枚（`components/tip/TipCheck.tsx`「払ったあとは、取り消せない」）と同じ決め。返金のときの扱いは同じ `onChargeTrouble` |
  *
@@ -69,7 +69,7 @@ const ROWS: { label: string; body: ReactNode }[] = [
     body: `1${TIP_NAME}は1円です。1回 100${TIP_NAME}（100円）から 99,999,999${TIP_NAME}（99,999,999円）まで。${TIP_PLACE}で選んだ数の額です。`,
   },
   { label: "商品代金以外の必要料金", body: "ありません。インターネットの通信料は、お客様のご負担です。" },
-  { label: "支払い方法", body: "クレジットカード・Apple Pay・Google Pay・Link" },
+  { label: "支払い方法", body: "クレジットカード・Apple Pay・Google Pay" },
   { label: "支払いの時期", body: "ご注文の確定時（Stripe の画面で支払ったとき）" },
   { label: "提供の時期", body: "支払いを確かめたあと、すぐ。" },
   { label: "申し込みの条件", body: "YouTube のチャンネルで、島にログインした方" },

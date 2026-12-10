@@ -228,6 +228,8 @@ PAGES: dict[str, str] = {
     "cityStreams.ts": "街ごとの配信一覧（/map/<国>）",
     "onThisDay.ts": "1年前の今日（島のトップ）",
     "kitchenTalk.ts": "料理のときのコメント（/kitchen/<品>。40本、どれも他の面にも出る）",
+    # 島のくらし（ゲーム。#1466）。数の正本で、建物の予定地が「見た配信」を持つ
+    "game.ts": "島のくらしの建物の予定地（表紙の島の遊ぶ層の、見た配信へのリンク）",
     # ここから下は、名前で分からない書きかたで名指ししていた面（2026-09-19）
     "countryStats.ts": "国ごとの「いちばん人が集まった配信」（/map/<国>）",
     "nordic.ts": "北欧の旅の、その日の配信（/nordic/day/<n>, /nordic/<国>）",
@@ -258,6 +260,14 @@ PAGES: dict[str, str] = {
     "sofia-flixbus.ts": "ソフィアからブカレストへフリックスバスで移動してきたの記事（/travel/bulgaria/sofia/flixbus）の、一言と場面のリンク",
     "bucharest-couscous.ts": "ブカレストのホステルのキッチンでクスクスを作ってきたの記事（/travel/romania/bucharest/couscous）の、一言と場面のリンク",
     "bucharest-nightlife.ts": "ブカレストで知り合った友達とナイトライフに行ってきたの記事（/travel/romania/bucharest/nightlife）の、一言と場面のリンク",
+    "bucharest-starbucks.ts": "ブカレストのスタバでカフェラテを頼んできたの記事（/travel/romania/bucharest/starbucks）の、一言と場面のリンク",
+    "bucharest-curry.ts": "ブカレストで友達に日本のカレーを作ってきたの記事（/travel/romania/bucharest/curry）の、場面のリンク",
+    "bucharest-sukiyaki.ts": "ブカレストの友達の家ですき焼きを作ってきたの記事（/travel/romania/bucharest/sukiyaki）の、一言と場面のリンク",
+    "belgrade-ice.ts": "冬のベオグラードに着いたら道が凍っていたの記事（/travel/serbia/belgrade/ice）の、一言と場面のリンク",
+    "bucharest-military-museum.ts": "ブカレストの軍事博物館に建国記念日に行ってきたの記事（/travel/romania/bucharest/military-museum）の、一言と場面のリンク",
+    "bucharest-sarmale.ts": "ブカレストのルーマニア料理店でサルマーレを食べてきたの記事（/travel/romania/bucharest/sarmale）の、一言と場面のリンク",
+    "bucharest-papanasi.ts": "ブカレストで名物の揚げパンケーキ、パパナシを食べてきたの記事（/travel/romania/bucharest/papanasi）の、一言と場面のリンク",
+    "timisoara-mcdonalds.ts": "ティミショアラで乗り換えの4時間、誕生日の朝ごはんはマクドだったの記事（/travel/romania/timisoara/mcdonalds）の、一言と場面のリンク",
     "skopje-stray-cats.ts": "スコピエで野良猫に餌付けしてきたの記事（/travel/north-macedonia/skopje/stray-cats）の、一言と場面のリンク",
     "skopje-cookie.ts": "北マケドニアのクッキーにハマったの記事（/travel/north-macedonia/skopje/cookie）の、一言と場面のリンク",
     "skopje-panpan.ts": "スコピエでバゲットを探して、パン屋パンパンへ行ってきたの記事（/travel/north-macedonia/skopje/panpan）の、一言と場面のリンク",
@@ -298,6 +308,11 @@ PAGES: dict[str, str] = {
     "larnaca-after-egypt.ts": "エジプトのあとのラルナカの記事（/travel/cyprus/larnaca/after-egypt）の、一言と場面のリンク",
     "nicosia-first-week.ts": "ニコシアに着いた週の記事（/travel/cyprus/nicosia/first-week）の、一言と場面のリンク",
     "nicosia-old-town.ts": "ニコシアの旧市街を歩いた日の記事（/travel/cyprus/nicosia/old-town）の、一言と場面のリンク",
+    "south-france-villages.ts": "南フランスを車で回った前半の記事（/travel/france/south-france/villages）の、一言と場面のリンク",
+    "south-france-baux-collioure.ts": "南フランスを車で回った後半の記事（/travel/france/south-france/baux-collioure）の、一言と場面のリンク",
+    "paris-arrival.ts": "パリに戻って街を歩いた記事（/travel/france/paris/arrival）の、一言と場面のリンク",
+    "paris-walk.ts": "パリを歩き尽くした日の記事（/travel/france/paris/walk）の、一言と場面のリンク",
+    "paris-baguette.ts": "パリで暮らすように過ごした数日の記事（/travel/france/paris/baguette）の、一言と場面のリンク",
     "dead-sea-beach.ts": "死海のホテルのビーチに行ってきたの記事（/travel/jordan/dead-sea/beach）の、一言と場面のリンク",
     "amman-food.ts": "アンマンで食べ歩いたの記事（/travel/jordan/amman/food）の、一言と場面のリンク",
     "amman-walk.ts": "アンマンの街を歩いたの記事（/travel/jordan/amman/walk）の、一言と場面のリンク",
@@ -333,7 +348,7 @@ FRONT = ("projects.ts", "countries.ts", "recipes.ts", "apps.ts", "voices.ts",
          "countryStats.ts", "nordic.ts", "north-macedonia-skopje.ts", "albania-tirana.ts", "armenia-yerevan.ts", "egypt-siwa.ts", "bulgaria-sofia-went.ts",
          "skopje-prices.ts", "sofia-prices.ts", "skopje-matka.ts", "skopje-vodno.ts", "skopje-kale.ts", "sofia-yogurt.ts",
          "sofia-xmas.ts", "sofia-banitsa.ts", "sofia-hotspring.ts", "sofia-nevsky.ts", "sofia-mekitsa.ts", "sofia-biryani.ts", "sofia-xmas-hotwine.ts", "sofia-flixbus.ts",
-         "bucharest-couscous.ts", "bucharest-nightlife.ts", "skopje-stray-cats.ts", "skopje-cookie.ts",
+         "bucharest-couscous.ts", "bucharest-nightlife.ts", "bucharest-starbucks.ts", "bucharest-curry.ts", "bucharest-sukiyaki.ts", "bucharest-military-museum.ts", "bucharest-sarmale.ts", "bucharest-papanasi.ts", "timisoara-mcdonalds.ts", "belgrade-ice.ts", "skopje-stray-cats.ts", "skopje-cookie.ts",
          "skopje-oldtown.ts", "skopje-kosmos.ts", "skopje-square.ts", "skopje-panpan.ts", "skopje-clement.ts", "skopje-debar-maalo.ts", "tirana-walk.ts", "tirana-sufllaqe.ts", "tirana-mosque.ts", "tirana-gjelltore.ts", "tirana-airport.ts", "tirana-hostel.ts", "yerevan-sevan.ts", "yerevan-bus.ts", "yerevan-lake.ts",
          "yerevan-cascade.ts", "yerevan-memorial.ts", "yerevan-bakery.ts", "yerevan-market.ts",
          "turkey-istanbul.ts", "istanbul-blue.ts", "istanbul-galata.ts", "istanbul-ferry.ts", "istanbul-touts.ts", "istanbul-arrival.ts",
@@ -341,7 +356,10 @@ FRONT = ("projects.ts", "countries.ts", "recipes.ts", "apps.ts", "voices.ts",
                   "baku-old-town.ts", "baku-food.ts", "baku-border-bus.ts", "liege-waffle.ts", "liege-walk.ts", "liege-outdoors.ts",
                   "cologne-arrival.ts", "cologne-cathedral.ts", "cologne-airport.ts",
          "siwa-lake.ts", "siwa-sunset.ts", "dead-sea-beach.ts", "amman-food.ts", "amman-walk.ts", "amman-citadel.ts", "amman-arrival.ts", "petra-town.ts", "petra-dinner.ts", "petra-ruins.ts",
-         "larnaca-airport.ts", "larnaca-after-egypt.ts", "nicosia-first-week.ts", "nicosia-old-town.ts")
+         "larnaca-airport.ts", "larnaca-after-egypt.ts", "nicosia-first-week.ts", "nicosia-old-town.ts",
+         "south-france-villages.ts", "south-france-baux-collioure.ts", "paris-arrival.ts", "paris-walk.ts", "paris-baguette.ts",
+         # 島のくらしの建物の予定地も押し出す側。「この建物は配信で見た」の証拠は、その1本しかない
+         "game.ts")
 # `months.ts` は一覧の側。その月の配信を**ぜんぶ**並べる面なので、1本が
 # 見られなくなっても隣に生きた配信が並んでいる（`chapterStreams.ts` と同じ形）。
 # ただし「いちばん集まった日」の1枚だけは1件を選んで押し出しているので、

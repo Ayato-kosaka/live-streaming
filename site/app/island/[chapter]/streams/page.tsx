@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { share } from "@/lib/share";
-import { fitTitle, span } from "@/lib/seoText";
+import { fitTitle, lead, span } from "@/lib/seoText";
 import Link from "next/link";
 import PageShell, { PageHead } from "@/components/ui/PageShell";
 import { StreamCard } from "@/components/ui/Bits";
@@ -82,11 +82,23 @@ export async function generateMetadata({
   const { chapter } = await params;
   const c = ISLE_STREAM_CHAPTERS.find((x) => x.slug === chapter);
   if (!c) return {};
-  const n = CHAPTER_STREAMS[c.slug]?.length ?? 0;
+  const list = CHAPTER_STREAMS[c.slug] ?? [];
+  const n = list.length;
+  const months = new Set(list.map(([d]) => d.slice(0, 7))).size;
+  const peak = Math.max(0, ...list.map(([, , , p]) => p));
   return share({
     key: "atlas",
-    title: fitTitle(`${c.name}の配信${n}本（${span(c.from, c.to || undefined)}）`, `${c.name}の配信${n}本`),
-    description: `${c.from} から ${c.to || "いま"} まで、${c.name}のあいだに配信した${n}本。1本ずつ、日付と題とアーカイブへのリンク。`,
+    /* 2026-12-08: 題が25字に届かない島は「何カ月ぶん」を、一文が80字に届かない島は面の数（月の数・いちばん集まった回）を足す */
+    title: fitTitle(
+      `${c.name}の配信${n}本（${span(c.from, c.to || undefined)}）`,
+      `${c.name}の配信${n}本（${span(c.from, c.to || undefined)}・${months}カ月ぶん）`,
+      `${c.name}の配信${n}本`,
+    ),
+    description: lead(
+      `${c.from} から ${c.to || "いま"} まで、${c.name}のあいだに配信した${n}本。`,
+      "1本ずつ、日付と題とアーカイブへのリンク。",
+      `月ごとに${months}カ月に分けてあり、いちばん人が集まった回は${peak}人。`,
+    ),
     path: `/island/${chapter}/streams`,
   });
 }

@@ -562,7 +562,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "いまも礼拝の場なので、礼拝の時間と服装に気をつける"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ayasofya+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ayasofya+%C4%B0stanbul",
     "src": [
      {
       "name": "Wikipedia「Hagia Sophia」",
@@ -634,7 +634,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "無料。5〜10月は9時〜21時、11〜4月は9時〜19時"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Sultan+Ahmet+Camii+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Sultan+Ahmet+Camii+%C4%B0stanbul",
     "src": [
      {
       "name": "Wikipedia「Blue Mosque, Istanbul」",
@@ -711,7 +711,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "宮殿・ハレム・アヤイリニの共通券で2,750リラ（約8,630円）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Topkap%C4%B1+Saray%C4%B1+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Topkap%C4%B1+Saray%C4%B1+%C4%B0stanbul",
     "src": [
      {
       "name": "Wikipedia「Topkapı Palace」",
@@ -764,7 +764,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "イェレバタン通り1/3番。トラムT1のスルタンアフメット駅から260m"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Yerebatan+Sarn%C4%B1c%C4%B1+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Yerebatan+Sarn%C4%B1c%C4%B1+%C4%B0stanbul",
     "todo": [
      "cistern"
     ],
@@ -824,7 +824,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "月〜土曜の9時〜19時。日曜と祝日は休み"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kapal%C4%B1%C3%A7ar%C5%9F%C4%B1+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kapal%C4%B1%C3%A7ar%C5%9F%C4%B1+%C4%B0stanbul",
     "todo": [
      "bazaar"
     ],
@@ -891,7 +891,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "毎日8時〜19時30分"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=M%C4%B1s%C4%B1r+%C3%87ar%C5%9F%C4%B1s%C4%B1+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=M%C4%B1s%C4%B1r+%C3%87ar%C5%9F%C4%B1s%C4%B1+%C4%B0stanbul",
     "todo": [
      "bazaar"
     ],
@@ -962,7 +962,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "毎日8時30分〜23時（最後の入場は22時）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Galata+Kulesi+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Galata+Kulesi+%C4%B0stanbul",
     "src": [
      {
       "name": "Wikipedia「Galata Tower」",
@@ -1034,7 +1034,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "無料。土〜木曜は8時30分〜17時、金曜は8時30分〜13時30分"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=S%C3%BCleymaniye+Camii+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=S%C3%BCleymaniye+Camii+%C4%B0stanbul",
     "src": [
      {
       "name": "Wikipedia「Süleymaniye Mosque」",
@@ -1082,7 +1082,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "東ローマ帝国の都の戦車競走の場で、街の社交の中心だった所。いまはスルタンアフメット広場。テオドシウス1世が390年にエジプトのカルナックから運んだオベリスク、デルフォイの蛇の柱、10世紀の切り石のオベリスクが残る。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Sultanahmet+Meydan%C4%B1+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Sultanahmet+Meydan%C4%B1+%C4%B0stanbul",
     "src": [
      {
       "name": "Wikipedia「Hippodrome of Constantinople」",
@@ -1134,7 +1134,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "毎日9時〜17時30分。入場料は大人15ユーロ（約2,620円）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%C4%B0stanbul+Arkeoloji+M%C3%BCzeleri&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%C4%B0stanbul+Arkeoloji+M%C3%BCzeleri",
     "src": [
      {
       "name": "Wikipedia「Istanbul Archaeology Museums」",
@@ -1187,7 +1187,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "ハスルジュラル通り62番。トラムT1のエミノニュ駅から450m。入場は無料"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=R%C3%BCstem+Pa%C5%9Fa+Camii+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=R%C3%BCstem+Pa%C5%9Fa+Camii+%C4%B0stanbul",
     "src": [
      {
       "name": "Wikipedia「Rüstem Pasha Mosque」",
@@ -1240,7 +1240,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "テュネル広場とカラキョイを結ぶ地下のケーブルカーF2（1875年から）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%C4%B0stiklal+Caddesi+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%C4%B0stiklal+Caddesi+%C4%B0stanbul",
     "src": [
      {
       "name": "Wikivoyage「Istanbul/Galata」",
@@ -1294,7 +1294,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "エミノニュから橋を歩いてカラキョイ（ガラタ）の側へ渡れる"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Galata+K%C3%B6pr%C3%BCs%C3%BC+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Galata+K%C3%B6pr%C3%BCs%C3%BC+%C4%B0stanbul",
     "todo": [
      "balik"
     ],
@@ -1349,7 +1349,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "火〜日曜の9時〜17時（月曜は休み）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dolmabah%C3%A7e+Saray%C4%B1+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dolmabah%C3%A7e+Saray%C4%B1+%C4%B0stanbul",
     "todo": [
      "bosphorus"
     ],
@@ -1400,7 +1400,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ボスポラス海峡の岸、ボスポラス橋のたもとに立つモスク。アブデュルメジト1世の命で、ドルマバフチェ宮殿と同じバルヤン家の父子が設計し、1854年か1856年ごろにできた。まわりのオルタキョイは、カフェが並ぶ地区で、具をたくさんのせた焼きじゃがいも「クンピル」の店がある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ortak%C3%B6y+Camii+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ortak%C3%B6y+Camii+%C4%B0stanbul",
     "todo": [
      "bosphorus"
     ],
@@ -1456,7 +1456,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "岸との間を小舟が一日じゅう行き来する"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=K%C4%B1z+Kulesi+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=K%C4%B1z+Kulesi+%C4%B0stanbul",
     "src": [
      {
       "name": "Wikipedia「Maiden's Tower」",
@@ -1507,7 +1507,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "毎日9時〜20時30分"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kad%C4%B1k%C3%B6y+Bal%C4%B1k+Pazar%C4%B1+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kad%C4%B1k%C3%B6y+Bal%C4%B1k+Pazar%C4%B1+%C4%B0stanbul",
     "todo": [
      "ferry"
     ],
@@ -1569,7 +1569,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "金角湾の西の岸の地区。昔はユダヤ人の暮らしの中心で、ギリシャ人やアルメニア人も住んだ。明るい色に塗り直した家が並び、2020年代に旅行者でいちばんにぎわう一帯の1つになった。15世紀に開いたアフリダ・シナゴーグがある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Balat+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Balat+%C4%B0stanbul",
     "src": [
      {
       "name": "Wikipedia「Balat, Fatih」",
@@ -1612,7 +1612,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ビザンティン末期のモザイクとフレスコ画で知られる、もとの教会。中の絵は、テオドロス・メトキテスがお金を出して1310〜1317年ごろに作らせた。1945年に博物館に決まり、2020年8月にモスクに戻って、2024年5月6日に礼拝の場として開いた。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kariye+Camii+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kariye+Camii+%C4%B0stanbul",
     "src": [
      {
       "name": "Wikipedia「Chora Church」",
@@ -1655,7 +1655,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "エユップにある、金角湾を見下ろす丘の上の屋外のカフェ。丘へはロープウェイが5分おきに出る。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pierre+Loti+Tepesi+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pierre+Loti+Tepesi+%C4%B0stanbul",
     "src": [
      {
       "name": "Wikivoyage「Istanbul/Golden Horn」",
@@ -1703,7 +1703,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "9時〜17時（月曜は休み）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Rumelihisar%C4%B1+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Rumelihisar%C4%B1+%C4%B0stanbul",
     "todo": [
      "bosphorus"
     ],
@@ -1749,7 +1749,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ボスポラス海峡のアジア側の岸に、スルタンのアブデュルアズィズのため1861〜1865年に建てた宮殿。設計はバルヤン家のサルキス・バルヤン。夏の住まいで、外国の元首を迎える場にも使い、フランスの皇后ウジェニーも訪れた。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Beylerbeyi+Saray%C4%B1+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Beylerbeyi+Saray%C4%B1+%C4%B0stanbul",
     "todo": [
      "bosphorus"
     ],
@@ -1800,7 +1800,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "ヨーロッパ側のエミノニュ・カバタシュ、アジア側のカドゥキョイ・ボスタンジュから、シェヒル・ハトラルの船が出る"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=B%C3%BCy%C3%BCkada+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=B%C3%BCy%C3%BCkada+%C4%B0stanbul",
     "todo": [
      "islands"
     ],
@@ -1828,70 +1828,70 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     "id": "istiklal",
     "name": "イスティクラル通り",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=%C4%B0stiklal+Caddesi+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%C4%B0stiklal+Caddesi+%C4%B0stanbul",
     "km": 2.8
    },
    {
     "id": "dolmabahce",
     "name": "ドルマバフチェ宮殿",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dolmabah%C3%A7e+Saray%C4%B1+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dolmabah%C3%A7e+Saray%C4%B1+%C4%B0stanbul",
     "km": 3.8
    },
    {
     "id": "ortakoy",
     "name": "オルタキョイ・モスク",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ortak%C3%B6y+Camii+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ortak%C3%B6y+Camii+%C4%B0stanbul",
     "km": 5.8
    },
    {
     "id": "kadikoy",
     "name": "カドゥキョイの魚市場",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kad%C4%B1k%C3%B6y+Bal%C4%B1k+Pazar%C4%B1+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kad%C4%B1k%C3%B6y+Bal%C4%B1k+Pazar%C4%B1+%C4%B0stanbul",
     "km": 4.0
    },
    {
     "id": "balat",
     "name": "バラット",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Balat+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Balat+%C4%B0stanbul",
     "km": 3.7
    },
    {
     "id": "chora",
     "name": "カーリエ・モスク",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kariye+Camii+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kariye+Camii+%C4%B0stanbul",
     "km": 4.3
    },
    {
     "id": "pierreloti",
     "name": "ピエール・ロティの丘",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pierre+Loti+Tepesi+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pierre+Loti+Tepesi+%C4%B0stanbul",
     "km": 6.3
    },
    {
     "id": "rumeli",
     "name": "ルメリ・ヒサール",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Rumelihisar%C4%B1+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Rumelihisar%C4%B1+%C4%B0stanbul",
     "km": 11
    },
    {
     "id": "beylerbeyi",
     "name": "ベイレルベイ宮殿",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Beylerbeyi+Saray%C4%B1+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Beylerbeyi+Saray%C4%B1+%C4%B0stanbul",
     "km": 6.3
    },
    {
     "id": "buyukada",
     "name": "ビュユック島",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=B%C3%BCy%C3%BCkada+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=B%C3%BCy%C3%BCkada+%C4%B0stanbul",
     "km": 21
    }
   ],
@@ -1938,7 +1938,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "肉は羊・牛・鶏が多く、豚はまれ。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=D%C3%B6ner+kebap+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=D%C3%B6ner+kebap+%C4%B0stanbul",
     "kinds": [
      "local",
      "quick"
@@ -1975,7 +1975,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "トルコでは豚肉は一部の店にあるだけで、ふだんはあまり食べない（ムスリムが多いため）。肉の種類は店で確かめる。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%C4%B0skender+kebap+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%C4%B0skender+kebap+%C4%B0stanbul",
     "places": [
      "iskender"
     ],
@@ -2005,7 +2005,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "トルコでは豚肉は一部の店にあるだけで、ふだんはあまり食べない（ムスリムが多いため）。肉の種類は店で確かめる。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Adana+kebap+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Adana+kebap+%C4%B0stanbul",
     "kinds": [
      "local"
     ],
@@ -2036,7 +2036,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "トルコでは豚肉は一部の店にあるだけで、ふだんはあまり食べない（ムスリムが多いため）。肉の種類は店で確かめる。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=K%C3%B6fte+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=K%C3%B6fte+%C4%B0stanbul",
     "places": [
      "haciabdullah"
     ],
@@ -2071,7 +2071,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "トルコでは豚肉は一部の店にあるだけで、ふだんはあまり食べない（ムスリムが多いため）。肉の種類は店で確かめる。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Lahmacun+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Lahmacun+%C4%B0stanbul",
     "kinds": [
      "local",
      "quick"
@@ -2099,7 +2099,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "トルコでは豚肉は一部の店にあるだけで、ふだんはあまり食べない（ムスリムが多いため）。肉の種類は店で確かめる。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pide+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pide+%C4%B0stanbul",
     "kinds": [
      "local"
     ],
@@ -2126,7 +2126,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "トルコでは豚肉は一部の店にあるだけで、ふだんはあまり食べない（ムスリムが多いため）。肉の種類は店で確かめる。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Mant%C4%B1+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Mant%C4%B1+%C4%B0stanbul",
     "kinds": [
      "local"
     ],
@@ -2157,7 +2157,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "トルコでは豚肉は一部の店にあるだけで、ふだんはあまり食べない（ムスリムが多いため）。肉の種類は店で確かめる。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Yaprak+sarma+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Yaprak+sarma+%C4%B0stanbul",
     "places": [
      "haciabdullah"
     ],
@@ -2199,7 +2199,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "レンズ豆のスープ。食堂の定番の料理の1つ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Mercimek+%C3%A7orbas%C4%B1+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Mercimek+%C3%A7orbas%C4%B1+%C4%B0stanbul",
     "kinds": [
      "local"
     ],
@@ -2221,7 +2221,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "品数の多いトルコの朝ごはん。「カフヴァルトゥ」は「コーヒーの前」の意味。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kahvalt%C4%B1+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kahvalt%C4%B1+%C4%B0stanbul",
     "kinds": [
      "local"
     ],
@@ -2254,7 +2254,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "焼くか揚げた魚（多くはサバ）を、野菜といっしょにトルコのパンに挟む。エミノニュの名物。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bal%C4%B1k+ekmek+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bal%C4%B1k+ekmek+%C4%B0stanbul",
     "kinds": [
      "quick"
     ],
@@ -2281,7 +2281,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "詰めものをしたムール貝。揚げたムール貝もある。「ドルマ」は「詰めたもの」の意味。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Midye+dolma+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Midye+dolma+%C4%B0stanbul",
     "kinds": [
      "quick"
     ],
@@ -2303,7 +2303,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ごまをまぶした輪の形のパン。街なかで売る軽食。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Simit+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Simit+%C4%B0stanbul",
     "kinds": [
      "quick"
     ],
@@ -2325,7 +2325,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "焼いたじゃがいもに、カシャルのチーズとたくさんの具をのせる。オルタキョイの名物。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kumpir+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kumpir+%C4%B0stanbul",
     "kinds": [
      "quick"
     ],
@@ -2361,7 +2361,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "トルコでは豚肉は一部の店にあるだけで、ふだんはあまり食べない（ムスリムが多いため）。肉の種類は店で確かめる。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Islak+hamburger+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Islak+hamburger+%C4%B0stanbul",
     "places": [
      "kizilkayalar"
     ],
@@ -2396,7 +2396,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "カラキョイ・ギュルルオウル（バクラヴァ）・ハフズ・ムスタファ 1864（エミノニュの菓子店）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Baklava+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Baklava+%C4%B0stanbul",
     "places": [
      "gulluoglu",
      "hafiz"
@@ -2443,7 +2443,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "ハジュ・ベキル バフチェカプ店（ロクムの老舗）・ハフズ・ムスタファ 1864（エミノニュの菓子店）・カラキョイ・ギュルルオウル（バクラヴァ）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Lokum+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Lokum+%C4%B0stanbul",
     "places": [
      "hacibekir",
      "hafiz",
@@ -2480,7 +2480,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "ハジュ・アブドゥッラー（トルコ料理の食堂）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=K%C3%BCnefe+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=K%C3%BCnefe+%C4%B0stanbul",
     "places": [
      "haciabdullah"
     ],
@@ -2515,7 +2515,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "マド イスティクラル通りの店（トルコアイス）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dondurma+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dondurma+%C4%B0stanbul",
     "places": [
      "mado"
     ],
@@ -2556,7 +2556,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "ハジュ・アブドゥッラー（トルコ料理の食堂）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=S%C3%BCtla%C3%A7+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=S%C3%BCtla%C3%A7+%C4%B0stanbul",
     "places": [
      "haciabdullah"
     ],
@@ -2586,7 +2586,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "トルコの人は、朝ごはんにも一日じゅうも紅茶（チャイ）を飲む。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%C3%87ay+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%C3%87ay+%C4%B0stanbul",
     "kinds": [
      "drinks"
     ],
@@ -2624,7 +2624,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "クルカフヴェジ・メフメト・エフェンディ カドゥキョイ店（トルココーヒー）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=T%C3%BCrk+kahvesi+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=T%C3%BCrk+kahvesi+%C4%B0stanbul",
     "places": [
      "mehmetefendi"
     ],
@@ -2665,7 +2665,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ヨーグルトから作る飲み物で、トルコでいちばんよく飲まれる冷たい飲み物。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ayran+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ayran+%C4%B0stanbul",
     "kinds": [
      "drinks"
     ],
@@ -2703,7 +2703,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "ヴェファ・ボザジュス（ボザの店）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Boza+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Boza+%C4%B0stanbul",
     "places": [
      "vefa"
     ],
@@ -2728,7 +2728,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "牛乳・バニラ・砂糖・でんぷんで作る、冬の飲み物。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Salep+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Salep+%C4%B0stanbul",
     "kinds": [
      "drinks"
     ],
@@ -2750,7 +2750,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "トルコでいちばん好まれている酒。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Rak%C4%B1+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Rak%C4%B1+%C4%B0stanbul",
     "kinds": [
      "drinks"
     ],
@@ -2771,7 +2771,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     "id": "iskender",
     "name": "ケバプチュ・イスケンデル ニシャンタシュ店（イスケンデル・ケバブ）",
     "what": "1867年にブルサでイスケンデル・ケバブを始めた家の店。イスタンブールの店はニシャンタシュのシャカユク通り67番。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kebap%C3%A7%C4%B1+%C4%B0skender+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kebap%C3%A7%C4%B1+%C4%B0skender+%C4%B0stanbul",
     "src": [
      {
       "name": "Kebapçı İskender（店のサイト）",
@@ -2786,7 +2786,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     "id": "haciabdullah",
     "name": "ハジュ・アブドゥッラー（トルコ料理の食堂）",
     "what": "1888年からのトルコ料理の食堂。献立にぶどうの葉のサルマ・肉の煮込み・キョフテ・キュネフェ・スュトラッチ。酒は出さない。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Hac%C4%B1+Abdullah+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Hac%C4%B1+Abdullah+%C4%B0stanbul",
     "src": [
      {
       "name": "Hacı Abdullah「Menü」（店のサイトの献立）",
@@ -2807,7 +2807,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     "id": "kizilkayalar",
     "name": "クズルカヤラル タクシム店（ウスラック・ハンバーガー）",
     "what": "「ウスラック・ハンバーガー」を考えた店で、1978年から。最初の店はタクシムのスラセルヴィレル通り2/C番。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=K%C4%B1z%C4%B1lkayalar+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=K%C4%B1z%C4%B1lkayalar+%C4%B0stanbul",
     "src": [
      {
       "name": "Kızılkayalar「Islak Hamburger」（店のサイト）",
@@ -2827,7 +2827,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     "id": "gulluoglu",
     "name": "カラキョイ・ギュルルオウル（バクラヴァ）",
     "what": "カラキョイのケマンケシュ通り67番のバクラヴァの店。品の一覧はピスタチオ・くるみなどのバクラヴァと、カダイフ・ロクム。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Karak%C3%B6y+G%C3%BCll%C3%BCo%C4%9Flu+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Karak%C3%B6y+G%C3%BCll%C3%BCo%C4%9Flu+%C4%B0stanbul",
     "src": [
      {
       "name": "Karaköy Güllüoğlu（店のサイトの品の一覧）",
@@ -2842,7 +2842,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     "id": "hafiz",
     "name": "ハフズ・ムスタファ 1864（エミノニュの菓子店）",
     "what": "1864年の名を掲げる菓子の店。品の一覧はバクラヴァ・カダイフ・ケーキ・ムハッレビ（牛乳のプリン）・ロクム。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Haf%C4%B1z+Mustafa+1864+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Haf%C4%B1z+Mustafa+1864+%C4%B0stanbul",
     "src": [
      {
       "name": "Hafız Mustafa 1864（店のサイトの品の一覧）",
@@ -2857,7 +2857,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     "id": "hacibekir",
     "name": "ハジュ・ベキル バフチェカプ店（ロクムの老舗）",
     "what": "1777年にバフチェカプで開いた菓子の店。ロクム・アキデ（飴）・ヘルヴァを作る。バフチェカプの店は古い菓子屋として文化財に登録され、店そのものが「生きている博物館」。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ali+Muhiddin+Hac%C4%B1+Bekir+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ali+Muhiddin+Hac%C4%B1+Bekir+%C4%B0stanbul",
     "src": [
      {
       "name": "Hacı Bekir（店のサイト）",
@@ -2871,7 +2871,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     "id": "mado",
     "name": "マド イスティクラル通りの店（トルコアイス）",
     "what": "1850年から続くというアイスの店。アイスは100種類近く。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Mado+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Mado+%C4%B0stanbul",
     "src": [
      {
       "name": "MADO（店のサイト）",
@@ -2886,7 +2886,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     "id": "mehmetefendi",
     "name": "クルカフヴェジ・メフメト・エフェンディ カドゥキョイ店（トルココーヒー）",
     "what": "トルココーヒーの豆を煎って挽く店。本店はエミノニュのタフミス通りで、カドゥキョイとシルケジにも店がある。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kurukahveci+Mehmet+Efendi+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kurukahveci+Mehmet+Efendi+%C4%B0stanbul",
     "src": [
      {
       "name": "Kurukahveci Mehmet Efendi（店のサイト）",
@@ -2901,7 +2901,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     "id": "vefa",
     "name": "ヴェファ・ボザジュス（ボザの店）",
     "what": "ボザ（冬の飲み物）を作る店。品の一覧にボザ・ぶどうの汁シュラ・ビネガー。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Vefa+Bozac%C4%B1s%C4%B1+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Vefa+Bozac%C4%B1s%C4%B1+%C4%B0stanbul",
     "src": [
      {
       "name": "Vefa Bozacısı（店のサイト）",
@@ -2942,7 +2942,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "ハジュ・ベキル バフチェカプ店（ロクムの老舗）・ハフズ・ムスタファ 1864（エミノニュの菓子店）・カラキョイ・ギュルルオウル（バクラヴァ）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Lokum+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Lokum+%C4%B0stanbul",
     "places": [
      "hacibekir",
      "hafiz",
@@ -2971,7 +2971,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "ハジュ・ベキル バフチェカプ店（ロクムの老舗）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Akide+%C5%9Fekeri+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Akide+%C5%9Fekeri+%C4%B0stanbul",
     "places": [
      "hacibekir"
     ],
@@ -2998,7 +2998,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "クルカフヴェジ・メフメト・エフェンディ カドゥキョイ店（トルココーヒー）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=T%C3%BCrk+kahvesi+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=T%C3%BCrk+kahvesi+%C4%B0stanbul",
     "places": [
      "mehmetefendi"
     ],
@@ -3030,7 +3030,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
       "text": "カラキョイ・ギュルルオウル（バクラヴァ）・ハフズ・ムスタファ 1864（エミノニュの菓子店）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Baklava+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Baklava+%C4%B0stanbul",
     "places": [
      "gulluoglu",
      "hafiz"
@@ -3058,7 +3058,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "トルコの人が朝から一日じゅう飲む紅茶（チャイ）。お土産の定番の1つ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%C3%87ay+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%C3%87ay+%C4%B0stanbul",
     "src": [
      {
       "name": "Wikipedia「Turkish cuisine」",
@@ -3082,7 +3082,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "エジプシャン・バザールの85の店に、スパイス・ロクム・ドライフルーツ・ナッツが並ぶ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Baharat+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Baharat+%C4%B0stanbul",
     "src": [
      {
       "name": "Wikipedia「Spice Bazaar」",
@@ -3112,7 +3112,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "トルコのじゅうたんと平織りのキリム。店はブルーモスクの東のアラスタ・バザールのあたりに多い。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Hal%C4%B1+%2F+Kilim+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Hal%C4%B1+%2F+Kilim+%C4%B0stanbul",
     "src": [
      {
       "name": "Wikivoyage「Istanbul/Sultanahmet-Old City」",
@@ -3147,7 +3147,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ハマムで体に巻く、昔ながらの布。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pe%C5%9Ftamal+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pe%C5%9Ftamal+%C4%B0stanbul",
     "src": [
      {
       "name": "Çemberlitaş Hamamı（浴場のサイト。料金の表）",
@@ -3166,7 +3166,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ブルーモスクやリュステム・パシャ・モスクの壁を飾るイズニックのタイル。花と幾何学の模様が多い。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%C4%B0znik+%C3%A7inisi+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%C4%B0znik+%C3%A7inisi+%C4%B0stanbul",
     "src": [
      {
       "name": "Wikipedia「Blue Mosque, Istanbul」",
@@ -3190,7 +3190,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     },
     "body": "トルコでいちばん好まれている酒、ラク。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Rak%C4%B1+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Rak%C4%B1+%C4%B0stanbul",
     "flags": {
      "alcohol": true
     },
@@ -3208,7 +3208,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     "id": "hacibekir",
     "name": "ハジュ・ベキル バフチェカプ店（ロクムの老舗）",
     "what": "1777年にバフチェカプで開いた菓子の店。ロクム・アキデ（飴）・ヘルヴァを作る。バフチェカプの店は古い菓子屋として文化財に登録され、店そのものが「生きている博物館」。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ali+Muhiddin+Hac%C4%B1+Bekir+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ali+Muhiddin+Hac%C4%B1+Bekir+%C4%B0stanbul",
     "src": [
      {
       "name": "Hacı Bekir（店のサイト）",
@@ -3223,7 +3223,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     "id": "hafiz",
     "name": "ハフズ・ムスタファ 1864（エミノニュの菓子店）",
     "what": "1864年の名を掲げる菓子の店。品の一覧はバクラヴァ・カダイフ・ケーキ・ムハッレビ（牛乳のプリン）・ロクム。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Haf%C4%B1z+Mustafa+1864+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Haf%C4%B1z+Mustafa+1864+%C4%B0stanbul",
     "src": [
      {
       "name": "Hafız Mustafa 1864（店のサイトの品の一覧）",
@@ -3238,7 +3238,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     "id": "gulluoglu",
     "name": "カラキョイ・ギュルルオウル（バクラヴァ）",
     "what": "カラキョイのケマンケシュ通り67番のバクラヴァの店。品の一覧はピスタチオ・くるみなどのバクラヴァと、カダイフ・ロクム。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Karak%C3%B6y+G%C3%BCll%C3%BCo%C4%9Flu+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Karak%C3%B6y+G%C3%BCll%C3%BCo%C4%9Flu+%C4%B0stanbul",
     "src": [
      {
       "name": "Karaköy Güllüoğlu（店のサイトの品の一覧）",
@@ -3253,7 +3253,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     "id": "mehmetefendi",
     "name": "クルカフヴェジ・メフメト・エフェンディ カドゥキョイ店（トルココーヒー）",
     "what": "トルココーヒーの豆を煎って挽く店。本店はエミノニュのタフミス通りで、カドゥキョイとシルケジにも店がある。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kurukahveci+Mehmet+Efendi+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kurukahveci+Mehmet+Efendi+%C4%B0stanbul",
     "src": [
      {
       "name": "Kurukahveci Mehmet Efendi（店のサイト）",
@@ -3975,7 +3975,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
     "address": "Esentepe Mah. Büyükdere Cad. No:209, Tekfen Tower Kat:10, Şişli, İstanbul",
     "tel": "0212-317-4600（国外からは +90 212-317-4600）",
     "note": "イスタンブールに日本の総領事館がある（大使館は首都アンカラ）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tekfen+Tower+%C4%B0stanbul&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tekfen+Tower+%C4%B0stanbul",
     "src": [
      {
       "name": "外務省 海外安全ホームページ（トルコ 安全対策基礎データ。2025年6月11日更新）",
@@ -3997,7 +3997,7 @@ export const ISTANBUL: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-11-23",
- "updated": "2026-11-24",
- "hash": "5346399e20731f9c"
+ "updated": "2026-12-08",
+ "hash": "6b0c1e667dc478fb"
 }
 /* END GUIDE */;

@@ -27,6 +27,7 @@
 import type { DayBriefs, PlanBrief, StaySpan } from "@/components/cards/cards";
 import { PROJECTS } from "@/content/projects";
 import { STAYS } from "@/content/stays";
+import { cutGuides } from "@/lib/guideDay";
 import { DAY_PAGES, dayHref, dayName } from "@/content/nordic";
 import { TRAVEL_CITIES, travelPlace } from "@/content/travel";
 import { projectHref, stayCard } from "@/lib/leadPlan";
@@ -44,17 +45,29 @@ const byDay = (() => {
 })();
 
 /**
- * 滞在の札の行き先。案内の面が街のガイドならそこ（ソフィア・ブカレスト）、それ以外は国の面。
- * **字で街を当てない**（M-6）——滞在の案内の街の鍵（`guide.city`）と国の slug で、街の名簿から引く。
+ * 滞在の札の行き先と、それが当たる期間。案内の面が街のガイドならそこ（ソフィア・ブカレスト）、それ以外は国の面。
+ * **字で街を当てない**（M-6）——滞在の案内の街の鍵（`guides[].city`）と国の slug で、街の名簿から引く。
  * 前は案内の面の道（`guide.href`）と街の面の道を字で突き合わせていた（#1279）。
+ *
+ * 案内が2本以上ある滞在（街を移る国。クロアチアのスプリト → ドゥブロヴニク）は、**案内の `from` で期間を切って**、
+ * 日ごとにその日の街を指す（切りかたは表紙の札・足もとと同じ `lib/guideDay.ts` の `cutGuides`）。
+ * 前は滞在の初日の案内1本だけを期間全体に付けていて、ドゥブロヴニクに着いた日のカードもスプリトを指していた（2026-12-08）。
+ * 境目の日（前の案内の終わり＝つぎの国の初日）は、`briefsOn` があとに始まる行を取る。
  */
-const stayHref = (s: (typeof STAYS)[number]): string | undefined =>
-  (s.guide?.city ? TRAVEL_CITIES.find((c) => c.country === s.country && c.slug === s.guide!.city)?.href : undefined) ??
-  travelPlace(s.country)?.href;
+const stayRows = (s: (typeof STAYS)[number]): { from: string; to?: string; href?: string }[] => {
+  const span = { from: s.from, ...(s.to ? { to: s.to } : {}) };
+  const place = travelPlace(s.country)?.href;
+  const cut = cutGuides(span, s.guides ?? []);
+  if (!cut.length) return [{ ...span, href: place }];
+  return cut.map((g) => ({
+    from: g.from,
+    ...(g.to ? { to: g.to } : {}),
+    href: (g.city ? TRAVEL_CITIES.find((c) => c.country === s.country && c.slug === g.city)?.href : undefined) ?? place,
+  }));
+};
 
-const stays: StaySpan[] = STAYS.flatMap((s) => {
-  const href = stayHref(s);
-  return href ? [{ from: s.from, ...(s.to ? { to: s.to } : {}), title: stayCard(s).place, href }] : [];
-});
+const stays: StaySpan[] = STAYS.flatMap((s) =>
+  stayRows(s).flatMap((r) => (r.href ? [{ from: r.from, ...(r.to ? { to: r.to } : {}), title: stayCard(s).place, href: r.href }] : [])),
+);
 
 export const DAY_BRIEFS: DayBriefs = { byDay, stays };

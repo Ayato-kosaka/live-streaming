@@ -21,7 +21,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  "items": 0,
  "streams": {
   "country": "egypt",
-  "city": "シワ",
+  "city": "シワ・オアシス",
   "videos": [
    "dRodwhG8esg",
    "b0j3eqiK4jY",
@@ -220,7 +220,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   }
  ],
  "published": "2026-12-05",
- "updated": "2026-12-05",
- "hash": "e737bde3dbaeae12"
+ "updated": "2026-12-06",
+ "hash": "00d6deeab752c1e1"
 }
 /* END GUIDE */;

@@ -61,6 +61,11 @@ python3 tools/shorts/upload/ask.py cas --name <名前> --list <sha256 を並べ�
 # そのまま remote.py up に渡せる（同じ sha なので上げ直しは起きない）
 ```
 
+`render/cas/` に無い sha256 は、共有リンクの取り込みの原本（`uploads/<回>/<sha256 の頭16字>.<拡張子>`。目録
+`shorts/footage/<回>.json` の `items[].sha`）からも引く。撮影の素材の作業用は写真を幅 1080 に縮めるので、素材の棚
+（`tools/shorts/footage/shelf.py`）の解像度の線を写真が越えられない。棚に写真を載せるときは原本をこれで落として
+`card=` に渡す（#1690）。
+
 ## ページがすること
 
 動画を選ぶ → 進み具合（％・量・残りの時間）→「届きました（ファイル名・大きさ）」。続けて何本でも

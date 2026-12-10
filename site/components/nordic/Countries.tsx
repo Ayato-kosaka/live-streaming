@@ -58,9 +58,8 @@ export default async function Countries() {
       {cards.map(({ c, spot }) => (
         <Link key={c.slug} className="ncountry" href={travelHref(c.slug)} prefetch={false}>
           <span className="ncountry-img">
-            {spot?.img && (
-              <img src={spot.img} alt="" loading="lazy" referrerPolicy="no-referrer" />
-            )}
+            {/* その国の見どころの写真（中身）。被写体の名前を alt に（`CountryGuide.tsx` の `Spot` と同じ。2026-12-08） */}
+            {spot?.img && <img src={spot.img} alt={spot.title} loading="lazy" referrerPolicy="no-referrer" />}
             <span className="ncountry-leg">{c.leg}</span>
           </span>
           <span className="ncountry-body">

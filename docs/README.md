@@ -50,6 +50,7 @@
 | `docs/island-atlas.md` | 仕様 | 島の連なり（旅ごとの島）のかたち | 有効 |
 | `docs/island-ux.md` | 仕様 | 操作感。面の分けかたは `spec/model.md` と `spec/routes.md` が正 | 有効 |
 | `docs/island-money.md` | 仕様 | 視聴者さんに見せる額の式 | 有効 |
+| `docs/island-game.md` | 仕様 | 島のくらし（ゲーム）の決まり。数は `site/content/game.ts`、経緯は ADR 0055・0056 ほか（畑は 0060、畑の島の上の置き場は 0066、注文の板の作物の注文とペット屋の帯は 0065、第2版〈趣味ごとの習熟度・共同クエスト・島クエスト・売店・ペットの散歩・縮尺と街並み・メニュー〉は 0068、近景の大・小と表紙の「島を歩く」・今日の島の置き場は 0069、押して歩くをやめる・自動で歩く・キャラクターの無い人の着せ替えとペット・畑の中・名前の置き換えは 0070） | 有効 |
 | `docs/spec/monthly-review.md` | 仕様 | 月末配信の授賞式（期間・数えてよいとき・画面の形・コーナーと並び・中身の選びかた・読みやすさの線） | 有効 |
 | `docs/spec/tip-help.md` | 仕様 | 応援所の困りごと（FAQ）の中身（置き場・1件が持つもの・先に出す段・聞く先・守ること）。件そのものは `site/content/tip-help.ts` | 有効 |
 | `docs/island-cards.md` | 仕様 | あやと島カード | 有効 |
@@ -95,7 +96,7 @@
 | --- | --- | --- | --- |
 | `docs/README.md` | 台帳 | この表 | 有効 |
 | `docs/island-db.md` | 台帳 | データの置き場。ERD・用語・責務・列 | 有効 |
-| `docs/island-api.md` | 台帳 | 口（`/island-api/*`）の一覧 | 有効 |
+| `docs/island-api.md` | 台帳 | 口（`/island-api/*`）の一覧。応援所（`/tip/*`）の受け取るもの・演出・キャラクターの希望は13章 | 有効 |
 | `docs/island-audit.md` | 台帳 | いま何が、どこに、いくつ在るか | 有効 |
 | `docs/island-card-data.md` | 台帳 | カードのデータの棚卸し | 有効 |
 | `docs/island-misses-map.md` | 台帳 | 記録（`island-misses.md`）の決めごとの行き先。節番号 → 仕様の条 | 有効 |
@@ -114,6 +115,7 @@
 | `docs/island-meeting-nordic.md` | 記録 | 北欧旅の企画会議で出たこと | 有効 |
 | `docs/island-card-rfc.md` | 記録 | カードの直しかたの提案（決める前の資料） | 有効 |
 | `docs/island-play.md` | 記録 | 遊びの設計の検討 | 有効 |
+| `docs/island-game-research.md` | 記録 | 島のくらし（ゲーム V1）の調べもの（業界・規約と法令・広告・技術・島の絵・料理と建物の棚卸し。2026-12-08） | 有効 |
 | `docs/ac-reference.md` | 記録 | どうぶつの森と島を並べて見た結果 | 有効 |
 | `docs/shorts-analytics-2026-11.md` | 記録 | ショートの数字のまとめ（2026-11-11） | 有効 |
 | `docs/seo-2026-11/` | 記録 | 検索からの入口の調査（2026-11） | 有効 |

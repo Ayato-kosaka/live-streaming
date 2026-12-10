@@ -850,6 +850,24 @@ def diff(a, b, path="") -> list[str]:
     return []
 
 
+def area_colors(spec: dict, root: Path) -> list[str]:
+    """頼み書きの地区の色（areamap の districts・areas）と、面の台本（compose.json の areas）の色の食い違い。
+    絵の色と凡例の色がずれると、読む人が地図の色と凡例を結べない（スプリトで起きた）。compose.json が無い街は数えない"""
+    p = root / "python/data/guide" / spec["_city"] / "compose.json"
+    if not p.is_file():
+        return []
+    want = json.loads(p.read_text(encoding="utf-8")).get("areas") or {}
+    am = spec.get("areamap") or {}
+    out, seen = [], {}
+    for k in ("districts", "areas"):
+        for a in am.get(k, []):
+            if a.get("id") in want and a.get("color"):
+                seen.setdefault(a["id"], (k, a["color"]))
+                if a["color"].lower() != str(want[a["id"]].get("color", "")).lower():
+                    out.append(f"地区の色: {a['id']} は絵（頼み書き {k}）が {a['color']}・凡例（compose.json）が {want[a['id']].get('color')}")
+    return out
+
+
 def check(spec: dict, root: Path, manifest: Path | None = None) -> int:
     """いまの絵（面の置き場の大きいほうの webp）を持ち帰った絵に見立てて finalize し、いまの manifest と比べる。
     頼み書きが manifest を作り直せるか（品の鍵・欄・字）を、EC2 を使わずに見る"""
@@ -880,7 +898,7 @@ def check(spec: dict, root: Path, manifest: Path | None = None) -> int:
         man, missing = finalize(spec, root, work, out, Path(tmp) / "base.webp", Path(tmp) / "bases")
     bad = [f"品の鍵: 頼み書きにだけ {sorted(want - have)}" if want - have else "",
            f"品の鍵: manifest にだけ {sorted(have - want)}" if have - want else ""]
-    bad = [b for b in bad if b] + diff(man, cur)
+    bad = [b for b in bad if b] + diff(man, cur) + area_colors(spec, root)
     print(f"{spec['_city']}: 品 {len(want)}（表紙2・地図・料理 {len(man.get('food', {}))}・土産 {len(man.get('buy', {}))}"
           + (f"・やりたいこと {len(man['do'])}" if "do" in man else "") + f"） / 違い {len(bad)}")
     for b in bad[:20]:

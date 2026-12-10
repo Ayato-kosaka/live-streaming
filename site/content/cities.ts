@@ -45,6 +45,8 @@ export const CITIES: CityRow[] = [
   /* あやとは 2026-11-21 に着いた（`content/countries.ts` の `AHEAD_COUNTRIES`）。国の面は着いた日に建てた（`GUIDE_ONLY`）。
      あやと 2026-11-20「割といい感じ」「どんどん公開していいよ。あなたの裁量の範囲内」で公開前の印を外した */
   { country: "romania", slug: "bucharest", name: "ブカレスト" },
+  /* ティミショアラ。ガイドを書かない街（入口の面。ADR 0045）。乗り換えの朝の記事（制作 #1668 のショートの行き先）が公開で出るので、下書きの印は付けない */
+  { country: "romania", slug: "timisoara", name: "ティミショアラ", entry: true },
   /* 行く前の街（移る日は未定）。国の面はまだ無い（`CITY_ONLY`）。
      2026-11-23 に、運営が本番の390幅・型の数・見張りを見て公開前の印を外した */
   { country: "serbia", slug: "belgrade", name: "ベオグラード" },
@@ -58,6 +60,8 @@ export const CITIES: CityRow[] = [
   { country: "egypt", slug: "siwa", name: "シワ・オアシス" },
   /* 行く前の街（移る日は未定）。国の面はまだ無い（`travel.ts` の `CITY_ONLY`）。2026-12-05 に公開前の印を外した（運営が本番の390幅・型の数・見張りを見て） */
   { country: "croatia", slug: "dubrovnik", name: "ドゥブロヴニク" },
+  /* 行く前の街（2026-12-12〜12-19 に滞在。#1618）。国の面はまだ無い（`travel.ts` の `CITY_ONLY`）。公開前の印は公開の枝で外した（運営が確かめてから出す） */
+  { country: "croatia", slug: "split", name: "スプリト" },
   /* 行った街（2025-04-24〜05-21 のうちカイロ・ルクソール）。ガイドは書かず記事だけ（入口の面。#1534・ADR 0045）。
      2026-12-05 に公開前の印を外した（運営が本番の390幅・記事を見て） */
   { country: "egypt", slug: "cairo", name: "カイロ", entry: true },
@@ -67,6 +71,10 @@ export const CITIES: CityRow[] = [
   { country: "cyprus", slug: "nicosia", name: "ニコシア", entry: true },
   { country: "cyprus", slug: "larnaca", name: "ラルナカ", entry: true },
   /* 行った街（2025-05-27〜06-25）のうちペトラ。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。公開前の印を付けておき、運営が出すときに外す */
+  /* 行った街（2025-03-04〜03-19 のうち南フランスとパリ）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。
+     ルーアンとモン・サン・ミシェルは記事に届く厚さが無く、街の面を作らない。南フランスは街ごとでは800字に届かず、ニースからコリウールまでを1つにまとめた。公開前の印を付けておき、運営が出すときに外す */
+  { country: "france", slug: "south-france", name: "南フランス", entry: true, draft: true },
+  { country: "france", slug: "paris", name: "パリ", entry: true, draft: true },
   { country: "jordan", slug: "amman", name: "アンマン", entry: true },
   { country: "jordan", slug: "petra", name: "ペトラ", entry: true },
   { country: "jordan", slug: "dead-sea", name: "死海", entry: true },
