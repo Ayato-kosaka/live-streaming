@@ -85,6 +85,9 @@ import { ARTICLE as LIEGE_WALK } from "./belgium/liege-walk";
 import { ARTICLE as LIEGE_OUTDOORS } from "./belgium/liege-outdoors";
 import { ARTICLE as BRUSSELS_CHOCO_MOULES } from "./belgium/brussels-choco-moules";
 import { ARTICLE as BRUSSELS_SATURDAY } from "./belgium/brussels-saturday";
+import { ARTICLE as BERLIN_ARRIVAL } from "./germany/berlin-arrival";
+import { ARTICLE as BERLIN_WALL } from "./germany/berlin-wall";
+import { ARTICLE as BERLIN_SWEETS } from "./germany/berlin-sweets";
 import { ARTICLE as COLOGNE_ARRIVAL } from "./germany/cologne-arrival";
 import { ARTICLE as COLOGNE_CATHEDRAL } from "./germany/cologne-cathedral";
 import { ARTICLE as COLOGNE_AIRPORT } from "./germany/cologne-airport";
@@ -181,6 +184,9 @@ const ARTICLES: Record<string, GuideArticle> = {
   "belgium/liege/outdoors": LIEGE_OUTDOORS,
   "belgium/brussels/choco-moules": BRUSSELS_CHOCO_MOULES,
   "belgium/brussels/saturday": BRUSSELS_SATURDAY,
+  "germany/berlin/arrival": BERLIN_ARRIVAL,
+  "germany/berlin/wall": BERLIN_WALL,
+  "germany/berlin/sweets": BERLIN_SWEETS,
   "germany/cologne/arrival": COLOGNE_ARRIVAL,
   "germany/cologne/cathedral": COLOGNE_CATHEDRAL,
   "germany/cologne/airport": COLOGNE_AIRPORT,
