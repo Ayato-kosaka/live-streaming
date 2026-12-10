@@ -1,0 +1,793 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "AaHIlPiYMdI-p1",
+ "style": "presets/surprise.json",
+ "sources": {
+  "f_f2371525f0": {
+   "footage": "f2371525f0"
+  },
+  "f_fee6ecdda2": {
+   "footage": "fee6ecdda2"
+  },
+  "f_fd308f1ccb": {
+   "footage": "fd308f1ccb"
+  },
+  "f_fd7b08fb44": {
+   "footage": "fd7b08fb44"
+  },
+  "f_f26960ef27": {
+   "footage": "f26960ef27"
+  },
+  "f_f898524a14": {
+   "footage": "f898524a14"
+  },
+  "f_fd23c2afaf": {
+   "footage": "fd23c2afaf"
+  },
+  "f_fb0d1e36f4": {
+   "footage": "fb0d1e36f4"
+  },
+  "f_fa677ea944": {
+   "footage": "fa677ea944"
+  },
+  "f_fed2bd778c": {
+   "footage": "fed2bd778c"
+  },
+  "f_fcee8b1722": {
+   "footage": "fcee8b1722"
+  },
+  "f_fc9b7da3f3": {
+   "footage": "fc9b7da3f3"
+  },
+  "c05": {
+   "path": "/dev/shm/tmp-X/ingest/AaHIlPiYMdI/clips/05_1-39-28_1-40-14.mp4",
+   "watermark": "prism_live",
+   "t0": 5968.0
+  },
+  "f_fd749e8f48": {
+   "footage": "fd749e8f48"
+  },
+  "c06": {
+   "path": "/dev/shm/tmp-X/ingest/AaHIlPiYMdI/clips/06_1-40-58_1-41-08.mp4",
+   "watermark": "prism_live",
+   "t0": 6058.0
+  },
+  "c07": {
+   "path": "/dev/shm/tmp-X/ingest/AaHIlPiYMdI/clips/07_1-53-30_1-54-10.mp4",
+   "watermark": "prism_live",
+   "t0": 6810.0
+  },
+  "f_faf03b365c": {
+   "footage": "faf03b365c"
+  },
+  "f_fa34d5cb3e": {
+   "footage": "fa34d5cb3e"
+  },
+  "c08": {
+   "path": "/dev/shm/tmp-X/ingest/AaHIlPiYMdI/clips/08_2-00-28_2-00-52.mp4",
+   "watermark": "prism_live",
+   "t0": 7228.0
+  },
+  "f_f7246446c6": {
+   "footage": "f7246446c6"
+  },
+  "f_f2e3acee96": {
+   "footage": "f2e3acee96"
+  },
+  "f_f8f8a570b5": {
+   "footage": "f8f8a570b5"
+  },
+  "c10": {
+   "path": "/dev/shm/tmp-X/ingest/AaHIlPiYMdI/clips/10_2-23-28_2-23-44.mp4",
+   "watermark": "prism_live",
+   "t0": 8608.0
+  },
+  "f_ffad3eab4b": {
+   "footage": "ffad3eab4b"
+  },
+  "c11": {
+   "path": "/dev/shm/tmp-X/ingest/AaHIlPiYMdI/clips/11_2-25-24_2-25-36.mp4",
+   "watermark": "prism_live",
+   "t0": 8724.0
+  },
+  "c13": {
+   "path": "/dev/shm/tmp-X/ingest/AaHIlPiYMdI/clips/13_2-31-58_2-32-20.mp4",
+   "watermark": "prism_live",
+   "t0": 9118.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "f_f2371525f0",
+   "in": 9,
+   "out": 60,
+   "row": 0,
+   "note": "写っている物: 光る巨大なツリーと観覧車を見上げる（あやとの動画）",
+   "event": "フック: マーケットの景色でいちばん惹かれる画（F-112）",
+   "shows": "光る巨大なツリーと観覧車を見上げる（あやとの動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fee6ecdda2",
+   "in": 0,
+   "out": 41,
+   "row": 0,
+   "note": "写っている物: 光のアーケードの下の人混みのマーケットの通り（あやとの動画）",
+   "shows": "光のアーケードの下の人混みのマーケットの通り（あやとの動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fd308f1ccb",
+   "in": 9,
+   "out": 71,
+   "row": 1,
+   "note": "写っている物: 夕暮れのブカレストの大通りと並木の灯り（あやとの動画）",
+   "shows": "夕暮れのブカレストの大通りと並木の灯り（あやとの動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fd7b08fb44",
+   "in": 9,
+   "out": 58,
+   "row": 2,
+   "note": "写っている物: マーケットへ向かう途中の光の広場（あやとの動画）",
+   "shows": "マーケットへ向かう途中の光の広場（あやとの動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f26960ef27",
+   "in": 6,
+   "out": 55,
+   "row": 2,
+   "note": "写っている物: 遠くに観覧車が見える夜の大通り（あやとの動画）",
+   "shows": "遠くに観覧車が見える夜の大通り（あやとの動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f898524a14",
+   "in": 9,
+   "out": 83,
+   "row": 3,
+   "note": "写っている物: マーケットの入り口のアーチと観覧車と大きなツリー（あやとの動画）",
+   "shows": "マーケットの入り口のアーチと観覧車と大きなツリー（あやとの動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fd23c2afaf",
+   "in": 105,
+   "out": 164,
+   "row": 4,
+   "note": "写っている物: アーチの奥の大きなツリーと観覧車（あやとの動画）",
+   "shows": "アーチの奥の大きなツリーと観覧車（あやとの動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fb0d1e36f4",
+   "in": 6,
+   "out": 53,
+   "row": 5,
+   "note": "写っている物: 民族衣装の屋台の人と吊るした肉（あやとの動画）",
+   "shows": "民族衣装の屋台の人と吊るした肉（あやとの動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fa677ea944",
+   "in": 24,
+   "out": 74,
+   "row": 5,
+   "note": "写っている物: 民族衣装の屋台の女の人と料理（あやとの動画）",
+   "shows": "民族衣装の屋台の女の人と料理（あやとの動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fed2bd778c",
+   "in": 15,
+   "out": 84,
+   "row": 6,
+   "note": "写っている物: 屋台の鉄板で焼けるソーセージと肉（あやとの動画）",
+   "shows": "屋台の鉄板で焼けるソーセージと肉（あやとの動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fcee8b1722",
+   "in": 0,
+   "out": 31,
+   "row": 7,
+   "note": "写っている物: 民族衣装の屋台の人がバカでかいホットドッグを渡す（あやとの動画）",
+   "shows": "民族衣装の屋台の人がバカでかいホットドッグを渡す（あやとの動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fc9b7da3f3",
+   "in": 6,
+   "out": 39,
+   "row": 7,
+   "note": "写っている物: ケチャップとマヨのかかったバカでかいホットドッグを手に持つ（あやとの動画）",
+   "shows": "ケチャップとマヨのかかったバカでかいホットドッグを手に持つ（あやとの動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c05",
+   "in": 600,
+   "out": 633,
+   "row": 8,
+   "note": "写っている物: バカでかいホットドッグを持って困る本人（配信）。はしごの2段目: 「分からん」の困る顔はあやとの動画に無い。手の寄りの動画が2本続くと似た見た目が3秒を越えるので間に挟む",
+   "shows": "バカでかいホットドッグを持って困る本人（配信）"
+  },
+  {
+   "src": "f_fd749e8f48",
+   "in": 9,
+   "out": 48,
+   "row": 8,
+   "note": "写っている物: 手袋で持ったバカでかいホットドッグ（あやとの動画）",
+   "shows": "手袋で持ったバカでかいホットドッグ（あやとの動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c06",
+   "in": 90,
+   "out": 128,
+   "row": 9,
+   "note": "写っている物: 手袋で持ったホットドッグとケチャップの汚れ（配信）。はしごの2段目: 汚れた手袋と机はあやとの動画にも写真にも無い",
+   "shows": "手袋で持ったホットドッグとケチャップの汚れ（配信）"
+  },
+  {
+   "src": "c07",
+   "in": 120,
+   "out": 158,
+   "row": 9,
+   "note": "写っている物: ベタベタの手と紙の箱（配信）。はしごの2段目: 同上（汚れた手と机はあやとの動画に無い）",
+   "shows": "ベタベタの手と紙の箱（配信）"
+  },
+  {
+   "src": "f_faf03b365c",
+   "in": 9,
+   "out": 45,
+   "row": 10,
+   "note": "写っている物: マーケットの屋台の飾りのツリー（あやとの動画）",
+   "shows": "マーケットの屋台の飾りのツリー（あやとの動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c07",
+   "in": 495,
+   "out": 534,
+   "row": 10,
+   "note": "写っている物: 声のほうへ振り向く本人（配信）。はしごの2段目: 話しかけられた瞬間は配信にしか無い",
+   "event": "日本語で話しかけられて振り向く瞬間（顔が出来事。F-058）",
+   "shows": "声のほうへ振り向く本人（配信）"
+  },
+  {
+   "src": "c07",
+   "in": 645,
+   "out": 684,
+   "row": 10,
+   "note": "写っている物: 振り向いて笑う本人（配信）。はしごの2段目: 同上",
+   "event": "話しかけられて驚いて笑う顔（顔が出来事。F-058）",
+   "shows": "振り向いて笑う本人（配信）"
+  },
+  {
+   "src": "c07",
+   "in": 750,
+   "out": 798,
+   "row": 11,
+   "note": "写っている物: 話しかけてきたお兄さんと笑う本人（配信）。はしごの2段目: お兄さんはあやとの動画に写っていない（その夜のクラブの動画は別の日の出来事なので使わない。F-111）",
+   "shows": "話しかけてきたお兄さんと笑う本人（配信）"
+  },
+  {
+   "src": "c07",
+   "in": 840,
+   "out": 887,
+   "row": 11,
+   "note": "写っている物: 並んで笑うお兄さんと本人（配信）。はしごの2段目: 同上",
+   "shows": "並んで笑うお兄さんと本人（配信）"
+  },
+  {
+   "src": "f_fa34d5cb3e",
+   "in": 9,
+   "out": 43,
+   "row": 12,
+   "note": "写っている物: 人だかりのマーケットのステージ（あやとの動画）",
+   "shows": "人だかりのマーケットのステージ（あやとの動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c08",
+   "in": 465,
+   "out": 500,
+   "row": 12,
+   "note": "写っている物: 並んで歩く本人とお兄さん（配信）。はしごの2段目: 二人で歩く画はあやとの動画に無い",
+   "shows": "並んで歩く本人とお兄さん（配信）"
+  },
+  {
+   "src": "f_f7246446c6",
+   "in": 9,
+   "out": 61,
+   "row": 13,
+   "note": "写っている物: ソーセージの並ぶ屋台（あやとの動画）",
+   "event": "はしごの3段目: 独学の話に合う画はどこにも無い。配信の同じ時刻は囲いの壁なので、原稿から離れても高画質のマーケットの画",
+   "shows": "ソーセージの並ぶ屋台（あやとの動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f2e3acee96",
+   "in": 6,
+   "out": 57,
+   "row": 13,
+   "note": "写っている物: 光る飾りの並ぶ店のショーウィンドウ（あやとの動画）",
+   "shows": "光る飾りの並ぶ店のショーウィンドウ（あやとの動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f8f8a570b5",
+   "in": 6,
+   "out": 45,
+   "row": 14,
+   "note": "写っている物: 光る観覧車（あやとの動画）",
+   "shows": "光る観覧車（あやとの動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c10",
+   "in": 300,
+   "out": 339,
+   "row": 14,
+   "note": "写っている物: 観覧車のゴンドラの窓から見たツリーとマーケット（配信）。はしごの2段目: 一緒に乗って上がっていく画は配信にしか無い",
+   "shows": "観覧車のゴンドラの窓から見たツリーとマーケット（配信）"
+  },
+  {
+   "src": "f_ffad3eab4b",
+   "in": 0,
+   "out": 36,
+   "row": 15,
+   "note": "写っている物: 観覧車のゴンドラから見下ろす骨組みと灯り（あやとの動画）",
+   "shows": "観覧車のゴンドラから見下ろす骨組みと灯り（あやとの動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "c11",
+   "in": 90,
+   "out": 125,
+   "row": 15,
+   "note": "写っている物: 観覧車の上から見たツリーとマーケット（配信）。はしごの2段目: 上から見たツリーの動画はあやとの動画に無い（写真 f0465f6dd1 は止め絵になる）",
+   "shows": "観覧車の上から見たツリーとマーケット（配信）"
+  },
+  {
+   "src": "c13",
+   "in": 180,
+   "out": 220,
+   "row": 16,
+   "note": "写っている物: 観覧車を降りてマーケットを歩く（配信）。はしごの2段目: 降りたあとの画は配信にしか無い",
+   "shows": "観覧車を降りてマーケットを歩く（配信）"
+  },
+  {
+   "src": "f_ffad3eab4b",
+   "in": 63,
+   "out": 104,
+   "row": 16,
+   "note": "写っている物: 観覧車のゴンドラの中の本人（あやとの動画）",
+   "shows": "観覧車のゴンドラの中の本人（あやとの動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fd23c2afaf",
+   "in": 6,
+   "out": 48,
+   "row": 17,
+   "note": "写っている物: CRACIUN BUCURESTI のアーチと観覧車（あやとの動画）",
+   "shows": "CRACIUN BUCURESTI のアーチと観覧車（あやとの動画）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f898524a14",
+   "in": 78,
+   "out": 121,
+   "row": 17,
+   "note": "写っている物: マーケットの入り口のアーチと観覧車と大きなツリー（あやとの動画）",
+   "shows": "マーケットの入り口のアーチと観覧車と大きなツリー（あやとの動画）",
+   "kind": "footage"
+  }
+ ],
+ "title": {
+  "text": "🇷🇴ルーマニア最大のクリスマスマーケット\n行ったら奇跡が起きました",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "lines": [
+   {
+    "text": "ルーマニア最大のクリスマスマーケット行ったら奇跡が起きました",
+    "tts_text": "[excited]ルーマニア最大のクリスマスマーケット行ったら奇跡が起きました",
+    "caption": "",
+    "at": 0,
+    "file": "in/15bdaadbacd579767293d48f280cf385c67a07349dad1707d47e0f4b58be6d50.wav",
+    "baked": true
+   },
+   {
+    "text": "旅の途中で、ルーマニアに来たで！",
+    "tts_text": "[happy]旅の途中で、ルーマニアに来たで！",
+    "at": 92,
+    "file": "in/13a4ecb440b25da7a33b7e97ce9d1d5be6275826aad50ecd202c5c6c70c88dc2.wav",
+    "baked": true
+   },
+   {
+    "text": "マイナス1度の中、手袋をはめてクリスマスマーケットへ向かう！",
+    "tts_text": "[excited]マイナスいちどの中、手袋をはめてクリスマスマーケットへ向かう！",
+    "at": 154,
+    "file": "in/b04f3e7bf16bf54b01d5e5ff78c48a14de2f2c3710bab252a6d6172c95cafb33.wav",
+    "baked": true
+   },
+   {
+    "text": "入り口に着いたら、中はまるで遊園地！",
+    "tts_text": "[surprised]入り口に着いたら、中はまるで遊園地！",
+    "at": 252,
+    "file": "in/9f05ca55941bf4f82ff026443cb3b28f663485b078ff70ab10e6216f096c265f.wav",
+    "baked": true
+   },
+   {
+    "text": "ツリーは僕の身長の7倍ぐらい！",
+    "tts_text": "[surprised]ツリーは僕の身長のななばいぐらい！",
+    "at": 326,
+    "file": "in/c078e47f722abec389ff72b682356aecf9c2e21ab03c41ec6406317ab6667f07.wav",
+    "baked": true
+   },
+   {
+    "text": "屋台の人たちが民族衣装を着てて、映画の世界みたい！",
+    "tts_text": "[delighted]屋台の人たちが民族衣装を着てて、映画の世界みたい！",
+    "at": 385,
+    "file": "in/212fd82a861968edc340beca415a235823965d732ae2567f79a0bd52483ea1b4.wav",
+    "baked": true
+   },
+   {
+    "text": "お腹すいたから、肉の屋台で晩ごはん！",
+    "tts_text": "[happy]お腹すいたから、肉の屋台で晩ごはん！",
+    "at": 482,
+    "file": "in/4bfcf29da757432583f94642a45e74289e378e031bcffd841c981691af892e71.wav",
+    "baked": true
+   },
+   {
+    "text": "出てきたのは、バカでかいホットドッグ！",
+    "tts_text": "[surprised]出てきたのは、バカでかいホットドッグ！",
+    "at": 551,
+    "mood": "up_pop",
+    "file": "in/399eb0d98126ce8c6be32f4a2c3d4b11ab8d4092ec1ea5312a2ca142e4ae680d.wav",
+    "baked": true
+   },
+   {
+    "text": "でかすぎて、どうやって食べたらいいか分からん！",
+    "tts_text": "[confused]でかすぎて、どうやって食べたらいいか分からん！",
+    "at": 615,
+    "mood": "tense_tilt",
+    "file": "in/0d444f3cc1b53c9fb50e2584df6d6b9af26f60d616063b8e3f7a54b5a8429f27.wav",
+    "baked": true
+   },
+   {
+    "text": "食べ始めたら、手袋も机もベッタベタに！",
+    "tts_text": "[frustrated]食べ始めたら、手袋も机もベッタベタに！",
+    "at": 687,
+    "file": "in/cae144baaaaef22d76e82ea957d3c603b8409af040035117e0b4482d1021df62.wav",
+    "baked": true
+   },
+   {
+    "text": "困ってたら、知らない人に「日本人ですか？」って日本語で話しかけられた！",
+    "tts_text": "[surprised]困ってたら、知らない人に「日本人ですか？」って日本語で話しかけられた！",
+    "at": 763,
+    "parts": [
+     {
+      "text": "困ってたら、知らない人に"
+     },
+     {
+      "text": "「日本人ですか？」って"
+     },
+     {
+      "text": "日本語で話しかけられた！"
+     }
+    ],
+    "file": "in/c4a5a7d4b387229cf30f2831cb897fe4d996f19664688cc6bf3e1bed3d3e0981.wav",
+    "baked": true
+   },
+   {
+    "text": "話しかけてきたのは、日本が上手なルーマニア人のお兄さん！",
+    "tts_text": "[excited]話しかけてきたのは、日本が上手なルーマニア人のお兄さん！",
+    "at": 877,
+    "file": "in/e4cd761e7dd0fbc9631f6ebf379c471542cbb5a1b919d1fdda3e5314fd50e3ca.wav",
+    "baked": true
+   },
+   {
+    "text": "そのまま一緒に、マーケットを回ることに！",
+    "tts_text": "[happy]そのまま一緒に、マーケットを回ることに！",
+    "at": 972,
+    "file": "in/4f38ba078076f27138743c4a01e542cbf506fbf50054f0e1597e4512e5c0daa9.wav",
+    "baked": true
+   },
+   {
+    "text": "歩きながら聞いたら、アニメがきっかけで日本語を独学したんやって！",
+    "tts_text": "[moved]歩きながら聞いたら、アニメがきっかけで日本語を独学したんやって！",
+    "at": 1041,
+    "file": "in/c7f95e599e6ba2fa117d7d77e7088c785210d1b0cbf4a91b8825c47e70389a7c.wav",
+    "baked": true
+   },
+   {
+    "text": "海外では初めての観覧車にも、一緒に乗った！",
+    "tts_text": "[excited]海外では初めての観覧車にも、一緒に乗った！",
+    "at": 1144,
+    "file": "in/3c143ec4dcbd6c3c059c486bcf75ed9f997cd5192a83f222a6b54ef3cd5df0e1.wav",
+    "baked": true
+   },
+   {
+    "text": "高所恐怖症なので、ちょっと怖いんですけど！",
+    "tts_text": "[nervous]高所恐怖症なので、ちょっと怖いんですけど！",
+    "at": 1222,
+    "mood": "tense_shake",
+    "file": "in/8aab1814600a35f431ade3ae2569d0c27399aa60548e56983597322f4b670cb6.wav",
+    "baked": true
+   },
+   {
+    "text": "ちょっと怖かったけど、お兄さんのおかげでいい思い出や！",
+    "tts_text": "[grateful]ちょっと怖かったけど、お兄さんのおかげでいい思い出や！",
+    "at": 1293,
+    "file": "in/7d1a8cfb74a8f8656b5d15c9d85a1030ab5bd4a1e07a3018d4f47d4764c6ee15.wav",
+    "baked": true
+   },
+   {
+    "text": "みんなにも、海外でこんな出会いしてみたい？",
+    "tts_text": "[curious]みんなにも、海外でこんな出会いしてみたい？",
+    "at": 1374,
+    "file": "in/9aa5597dd228c9394d974d4accd6223080ba6f19778fff117176f24528660da9.wav",
+    "baked": true
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/dev/shm/ls/shorts/videos/AaHIlPiYMdI/p1/spec.json",
+  "fps": 30,
+  "frames": 1459,
+  "seconds": 48.633,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 92,
+    "voice_frames": 84,
+    "cuts": [
+     "f2371525f0 0.30+1.70s",
+     "fee6ecdda2 0.00+1.37s"
+    ],
+    "line": "ルーマニア最大のクリスマスマーケット行ったら奇跡が起きました",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 92,
+    "frames": 62,
+    "voice_frames": 54,
+    "cuts": [
+     "fd308f1ccb 0.30+2.07s"
+    ],
+    "line": "旅の途中で、ルーマニアに来たで！",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 154,
+    "frames": 98,
+    "voice_frames": 90,
+    "cuts": [
+     "fd7b08fb44 0.30+1.63s",
+     "f26960ef27 0.20+1.63s"
+    ],
+    "line": "マイナス1度の中、手袋をはめてクリスマスマーケットへ向かう！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 252,
+    "frames": 74,
+    "voice_frames": 66,
+    "cuts": [
+     "f898524a14 0.30+2.47s"
+    ],
+    "line": "入り口に着いたら、中はまるで遊園地！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 326,
+    "frames": 59,
+    "voice_frames": 51,
+    "cuts": [
+     "fd23c2afaf 3.50+1.97s"
+    ],
+    "line": "ツリーは僕の身長の7倍ぐらい！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 385,
+    "frames": 97,
+    "voice_frames": 89,
+    "cuts": [
+     "fb0d1e36f4 0.20+1.57s",
+     "fa677ea944 0.80+1.67s"
+    ],
+    "line": "屋台の人たちが民族衣装を着てて、映画の世界みたい！",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 482,
+    "frames": 69,
+    "voice_frames": 61,
+    "cuts": [
+     "fed2bd778c 0.50+2.30s"
+    ],
+    "line": "お腹すいたから、肉の屋台で晩ごはん！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 551,
+    "frames": 64,
+    "voice_frames": 56,
+    "cuts": [
+     "fcee8b1722 0.00+1.03s",
+     "fc9b7da3f3 0.20+1.10s"
+    ],
+    "line": "出てきたのは、バカでかいホットドッグ！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 615,
+    "frames": 72,
+    "voice_frames": 64,
+    "cuts": [
+     "1:39:48.0+1.10s",
+     "fd749e8f48 0.30+1.30s"
+    ],
+    "line": "でかすぎて、どうやって食べたらいいか分からん！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 687,
+    "frames": 76,
+    "voice_frames": 68,
+    "cuts": [
+     "1:41:01.0+1.27s",
+     "1:53:34.0+1.27s"
+    ],
+    "line": "食べ始めたら、手袋も机もベッタベタに！",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 763,
+    "frames": 114,
+    "voice_frames": 106,
+    "cuts": [
+     "faf03b365c 0.30+1.20s",
+     "1:53:46.5+1.30s",
+     "1:53:51.5+1.30s"
+    ],
+    "line": "困ってたら、知らない人に「日本人ですか？」って日本語で話しかけられた！",
+    "telop": null,
+    "parts": [
+     {
+      "text": "困ってたら、知らない人に"
+     },
+     {
+      "text": "「日本人ですか？」って"
+     },
+     {
+      "text": "日本語で話しかけられた！"
+     }
+    ]
+   },
+   {
+    "row": 11,
+    "from": 877,
+    "frames": 95,
+    "voice_frames": 87,
+    "cuts": [
+     "1:53:55.0+1.60s",
+     "1:53:58.0+1.57s"
+    ],
+    "line": "話しかけてきたのは、日本が上手なルーマニア人のお兄さん！",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 972,
+    "frames": 69,
+    "voice_frames": 61,
+    "cuts": [
+     "fa34d5cb3e 0.30+1.13s",
+     "2:00:43.5+1.17s"
+    ],
+    "line": "そのまま一緒に、マーケットを回ることに！",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 1041,
+    "frames": 103,
+    "voice_frames": 95,
+    "cuts": [
+     "f7246446c6 0.30+1.73s",
+     "f2e3acee96 0.20+1.70s"
+    ],
+    "line": "歩きながら聞いたら、アニメがきっかけで日本語を独学したんやって！",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 1144,
+    "frames": 78,
+    "voice_frames": 70,
+    "cuts": [
+     "f8f8a570b5 0.20+1.30s",
+     "2:23:38.0+1.30s"
+    ],
+    "line": "海外では初めての観覧車にも、一緒に乗った！",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 1222,
+    "frames": 71,
+    "voice_frames": 63,
+    "cuts": [
+     "ffad3eab4b 0.00+1.20s",
+     "2:25:27.0+1.17s"
+    ],
+    "line": "高所恐怖症なので、ちょっと怖いんですけど！",
+    "telop": null
+   },
+   {
+    "row": 16,
+    "from": 1293,
+    "frames": 81,
+    "voice_frames": 73,
+    "cuts": [
+     "2:32:04.0+1.33s",
+     "ffad3eab4b 2.10+1.37s"
+    ],
+    "line": "ちょっと怖かったけど、お兄さんのおかげでいい思い出や！",
+    "telop": null
+   },
+   {
+    "row": 17,
+    "from": 1374,
+    "frames": 85,
+    "voice_frames": 62,
+    "cuts": [
+     "fd23c2afaf 0.20+1.40s",
+     "f898524a14 2.60+1.43s"
+    ],
+    "line": "みんなにも、海外でこんな出会いしてみたい？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 382,
+   "raw_voice_s": 60.57,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 43.33,
+   "cps_voiced": 8.82,
+   "video_s": 48.63,
+   "cps_video": 7.85
+  }
+ },
+ "bgm": {
+  "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ }
+}

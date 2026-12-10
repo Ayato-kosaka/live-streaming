@@ -168,31 +168,69 @@ def shots(ctx: Ctx) -> list[dict]:
     return ctx.memo("cut_shots", load)
 
 
+def judged_sec(ctx: Ctx, segs: list[dict], idx: list[int]) -> tuple[float, float]:
+    """まとめたカットのうち、3秒の線に当てる長さ（歌でない時間割のカットの続きの、いちばん長いもの）と、歌のカットの秒の合計。
+
+    あやとが歌う場面（時間割の `sing: true`。帳面 F-110）は、声を切らずに置く。歌の前の「いよいよ僕の番」と
+    同じ素材の続きで歌に入ると、絵が変わらないので1つのカットにまとまるが、歌のぶんは数えない（歌でない続きだけを当てる）。"""
+    cuts = ctx.plan["cuts"]
+    fps = float(ctx.plan["fps"])
+    run = best = sing = 0
+    for i in idx:
+        s = segs[i]
+        if cuts[s["k"]].get("sing"):
+            sing += s["frames"]
+            run = 0
+        else:
+            run += s["frames"]
+            best = max(best, run)
+    return round(best / fps, 2), round(sing / fps, 2)
+
+
 def check_cut_length(ctx: Ctx) -> dict:
     cid, title = "cut_length", "同じカットの長さ"
     th = {"fail_if_cut_sec_ge": CUT_MAX,
           "same_cut_if": (f"同じ素材・同じ切り出しで寄せが続き（差 {ZOOM_TOL:.0%} 以内）、元素材が続く"
                           f"（{SKIP_FRAMES}コマ飛ばしまで）か、つなぎの前後の元素材の差が {SEAM_MAD} 未満")}
+    th["sing_exempt"] = "時間割の `sing: true` のカット（あやとが歌う場面。F-110）は当てない。歌の長さは sing_len が見る（1場面 8秒まで）"
     segs = segments(ctx.plan)
     if not segs:
         return result(cid, title, NA, "時間割（plan.json の cuts）が無く、カットの区切りが分からない", thresholds=th)
     sh = shots(ctx)
-    rows = [{"from_s": round(x["from_s"], 2), "to_s": round(x["to_s"], 2), "sec": round(x["sec"], 2),
-             "plan_cuts": len(x["idx"]), "why": x["why"], "where": x["where"]} for x in sh]
-    bad = sorted([r for r in rows if r["sec"] >= CUT_MAX - 1e-6], key=lambda r: -r["sec"])
+    rows = []
+    for x in sh:
+        r = {"from_s": round(x["from_s"], 2), "to_s": round(x["to_s"], 2), "sec": round(x["sec"], 2),
+             "plan_cuts": len(x["idx"]), "why": x["why"], "where": x["where"]}
+        judged, sing = judged_sec(ctx, segs, x["idx"])
+        if sing:
+            # 歌のカットを含む（F-110）。歌のぶんは数えず、歌でない続きだけを3秒の線に当てる
+            r["sing_sec"], r["judged_sec"] = sing, judged
+        rows.append(r)
+    sec_of = lambda r: r.get("judged_sec", r["sec"])  # noqa: E731
+    bad = sorted([r for r in rows if sec_of(r) >= CUT_MAX - 1e-6], key=lambda r: -sec_of(r))
+    # 歌の印が無ければ落ちていたカット。当てた場合の判定と値を残す（黙って外さない。対談系の TALK_EXEMPT と同じ形）
+    spared = [r for r in rows if "sing_sec" in r and r["sec"] >= CUT_MAX - 1e-6 and r not in bad]
     longest = max(rows, key=lambda r: r["sec"])
     m = {"plan_cuts": len(segs), "cuts": len(rows), "longest": longest, "over": bad, "rows": rows}
+    if spared:
+        m["exempt_sing"] = {"why": "あやとが歌う場面（時間割の `sing: true`。F-110）は声を切らずに置くので、3秒の決まり（F-028）を当てない",
+                            "status_if_applied": FAIL, "rows": spared}
     problems = []
     for r in bad:
         merged = ""
         if r["plan_cuts"] > 1:
             merged = (f"。時間割では {r['plan_cuts']} カットだが、つなぎで絵が変わらない"
                       f"（{'・'.join(dict.fromkeys(r['why']))}）ので1つのカット")
-        problems.append(f"{r['where']}: {r['sec']:.2f}秒（線 {CUT_MAX:g}秒未満）{merged} → 3秒未満で切り、続きは別の画にする")
+        if "sing_sec" in r:
+            merged += f"。歌のカット {r['sing_sec']:.2f}秒（F-110）は除いて数えた"
+        problems.append(f"{r['where']}: {sec_of(r):.2f}秒（線 {CUT_MAX:g}秒未満）{merged} → 3秒未満で切り、続きは別の画にする")
     summ = (f"いちばん長いカット {longest['sec']:.2f}秒（{longest['from_s']:.1f}〜{longest['to_s']:.1f}秒）"
             f"／線 {CUT_MAX:g}秒未満を越えるカット {len(bad)} / {len(rows)}")
     if len(rows) < len(segs):
         summ += f"（時間割の {len(segs)} カットを、絵の変わらないつなぎでまとめて {len(rows)}）"
+    if spared:
+        summ += (f"／歌の場面（F-110）で対象外 {len(spared)}（当てた場合は不合格。いちばん長い "
+                 f"{max(r['sec'] for r in spared):.2f}秒）")
     return result(cid, title, FAIL if bad else PASS, summ, measured=m, thresholds=th, problems=problems)
 
 

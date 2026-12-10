@@ -1,0 +1,590 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字。v9 は v8 の書き出し（406f454aabd5）を ffmpeg で切って継いだ（歌の行の後ろ12.1秒を外し、後ろの行を356コマ詰めた）。tmp-B の材料（歌の窓・配信の切り抜き・札の絵）が消えていて、組み直しはしていない",
+ "version": 2,
+ "id": "AaHIlPiYMdI-p1",
+ "style": "presets/try.json",
+ "sources": {
+  "f_f720e091e9": {
+   "footage": "f720e091e9"
+  },
+  "f_fb0d1e36f4": {
+   "footage": "fb0d1e36f4"
+  },
+  "f_fd23c2afaf": {
+   "footage": "fd23c2afaf"
+  },
+  "f_fee6ecdda2": {
+   "footage": "fee6ecdda2"
+  },
+  "f_fc9b7da3f3": {
+   "footage": "fc9b7da3f3"
+  },
+  "c09": {
+   "path": "/dev/shm/tmp-B/ingest/AaHIlPiYMdI/clips/09_1-53-33_1-53-55.mp4",
+   "watermark": "prism_live",
+   "t0": 6813.0
+  },
+  "f_fdd8b85c51": {
+   "footage": "fdd8b85c51"
+  },
+  "f_f23b61de64": {
+   "footage": "f23b61de64"
+  },
+  "f_f55f34c2f7": {
+   "footage": "f55f34c2f7"
+  },
+  "f_fb085127f6": {
+   "footage": "fb085127f6"
+  },
+  "c2_01": {
+   "path": "/dev/shm/tmp-B/win/song.mp4",
+   "watermark": null,
+   "t0": 90000.0
+  },
+  "f_ff1332f47a": {
+   "footage": "ff1332f47a"
+  }
+ },
+ "cuts": [
+  {
+   "src": "f_f720e091e9",
+   "in": 60,
+   "out": 103,
+   "row": 0,
+   "note": "写っている物: その夜クラブで踊るブロ（0秒目。知り合った友達とナイトライフ、の答え）",
+   "shows": "クラブで笑って踊るブロ（緑のライト）",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fb0d1e36f4",
+   "in": 9,
+   "out": 44,
+   "row": 0,
+   "note": "写っている物: 夜のクリスマスマーケットの屋台",
+   "shows": "夜のクリスマスマーケットの屋台",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fd23c2afaf",
+   "in": 6,
+   "out": 48,
+   "row": 1,
+   "note": "写っている物: クリスマスマーケットの観覧車とツリー",
+   "shows": "クリスマスマーケットの観覧車とツリー",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fee6ecdda2",
+   "in": 30,
+   "out": 73,
+   "row": 1,
+   "note": "写っている物: イルミネーションの下のマーケットの人混み",
+   "shows": "イルミネーションの下のマーケットの人混み",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fc9b7da3f3",
+   "in": 3,
+   "out": 50,
+   "row": 2,
+   "note": "写っている物: マーケットで持つ大きなホットドッグ",
+   "shows": "マーケットで持つ大きなホットドッグ",
+   "kind": "footage"
+  },
+  {
+   "src": "c09",
+   "in": 240,
+   "out": 298,
+   "row": 2,
+   "note": "写っている物: 話しかけられて振り向く本人（配信）",
+   "event": "日本語で話しかけられて振り向く瞬間（本人の動きが出来事）",
+   "shows": "ホットドッグを持ったまま、話しかけてきた人の方を向く本人",
+   "kind": "footage"
+  },
+  {
+   "src": "c09",
+   "in": 555,
+   "out": 606,
+   "row": 3,
+   "note": "写っている物: 日本語で話して笑う本人（配信）",
+   "event": "日本語の上手さに驚いて笑う本人の顔（話の中身）",
+   "shows": "話し相手の方から向き直って笑う本人"
+  },
+  {
+   "src": "f_fd23c2afaf",
+   "in": 84,
+   "out": 136,
+   "row": 4,
+   "note": "写っている物: クリスマスマーケットの観覧車",
+   "shows": "クリスマスマーケットの観覧車",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fee6ecdda2",
+   "in": 114,
+   "out": 157,
+   "row": 4,
+   "note": "写っている物: イルミネーションの下を歩く人たち",
+   "shows": "イルミネーションの下を歩く人たち",
+   "kind": "footage"
+  },
+  {
+   "src": "c09",
+   "in": 583,
+   "out": 660,
+   "row": 5,
+   "note": "写っている物: 本人の顔（陰キャの僕）。配信",
+   "event": "人と話して笑う本人の顔（陰キャの僕が人と遊ぶ、の中身）",
+   "shows": "ホットドッグを持って笑う本人"
+  },
+  {
+   "src": "f_f720e091e9",
+   "in": 135,
+   "out": 178,
+   "row": 6,
+   "note": "写っている物: クラブのフロアで踊るブロと客",
+   "shows": "クラブのフロアで踊る人たち",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f720e091e9",
+   "in": 306,
+   "out": 341,
+   "row": 6,
+   "note": "写っている物: 暗いクラブのフロアとレーザー",
+   "shows": "暗いクラブのフロアとレーザー",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fdd8b85c51",
+   "in": 30,
+   "out": 99,
+   "row": 7,
+   "note": "写っている物: ステージで歌う2人と手前の客席（動画。前は写真の窓）",
+   "shows": "ステージで歌う2人と手前の客席",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f23b61de64",
+   "in": 195,
+   "out": 243,
+   "row": 8,
+   "note": "写っている物: ステージに並んで歌う人たちと客席",
+   "shows": "ステージにずらりと並んで歌う人たちと客席",
+   "kind": "footage"
+  },
+  {
+   "src": "f_f55f34c2f7",
+   "in": 75,
+   "out": 123,
+   "row": 8,
+   "note": "写っている物: 客席の大勢の客（前は写真の窓。顔はそのまま F-109）",
+   "shows": "カラオケのバーの客席に座る大勢の客",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fb085127f6",
+   "in": 0,
+   "out": 81,
+   "row": 9,
+   "note": "写っている物: あやとが渡した動画（#1554 7375302739）。一番左の本人に矢印「これ僕」",
+   "shows": "ステージに上がって手を挙げて盛り上がる客たちと一番左の本人",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fdd8b85c51",
+   "in": 360,
+   "out": 420,
+   "row": 10,
+   "note": "写っている物: 自分の番の前のステージ",
+   "shows": "ステージで歌う人と客席",
+   "kind": "footage"
+  },
+  {
+   "src": "c2_01",
+   "in": 0,
+   "out": 132,
+   "row": 11,
+   "note": "写っている物: 自分の番で歌う本人。fce896c9ec（週のアルバムの約4分の動画）の音つきの窓の 35.0秒〜39.4秒。v9（#1554 あやと 12/04「ワンピースって腕を上げてるところで終わりで切って」）で、16.27秒を4.40秒に切った。画は窓の 35.0〜38.67秒をそのまま、38.67〜39.03秒（腕を上げきる11コマ）を半分の速さで22コマ。声は窓の 35.0〜39.40秒を切らずに（「ス」の摩擦音が39.37秒ごろまで。終わりに40msのフェード）",
+   "shows": "ステージでマイクを持って歌う本人",
+   "sing": true,
+   "speed_tail": {
+    "from": 110,
+    "to": 121,
+    "speed": 0.5,
+    "why": "腕を上げきる11コマを半分の速さにして、声「ワンピース」の「ス」の終わり（窓の39.40秒）まで画を腕の上がった形のままにする"
+   }
+  },
+  {
+   "src": "f_fdd8b85c51",
+   "in": 180,
+   "out": 215,
+   "row": 12,
+   "note": "写っている物: ステージで歌う人と客席",
+   "shows": "ステージで歌う人と客席",
+   "kind": "footage"
+  },
+  {
+   "src": "f_ff1332f47a",
+   "in": 36,
+   "out": 71,
+   "row": 12,
+   "note": "写っている物: ステージ前で盛り上がる客",
+   "shows": "ステージ前で盛り上がる客",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fb085127f6",
+   "in": 195,
+   "out": 230,
+   "row": 13,
+   "note": "写っている物: ステージで盛り上がる客たち",
+   "shows": "カラオケのステージで手を挙げて盛り上がる客たち",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fd23c2afaf",
+   "in": 135,
+   "out": 163,
+   "row": 13,
+   "note": "写っている物: 夜のクリスマスマーケットの観覧車",
+   "shows": "夜のクリスマスマーケットの観覧車",
+   "kind": "footage"
+  },
+  {
+   "src": "f_fb085127f6",
+   "in": 90,
+   "out": 169,
+   "row": 14,
+   "note": "写っている物: カラオケのバーのステージと、たくさんの客（50人の前で歌える？の問い）",
+   "shows": "カラオケのバーのステージに客が上がって盛り上がる（あやとの動画）",
+   "kind": "footage"
+  }
+ ],
+ "title": {
+  "text": "🇷🇴ルーマニアで知り合った友達と\nナイトライフ行ってみた",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "lines": [
+   {
+    "text": "ルーマニアで知り合った友達とナイトライフ行ってみた",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/night-p1-v1/p1/01.wav",
+    "tts_text": "[excited]ルーマニアで知り合った友達とナイトライフ行ってみた",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "旅の途中、ルーマニアのクリスマスマーケットに来たで！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/night-p1-v1/p1/02.wav",
+    "tts_text": "[happy]旅の途中、ルーマニアのクリスマスマーケットに来たで！",
+    "at": 78
+   },
+   {
+    "text": "ホットドッグを食べてたら、ルーマニアのお兄さんに日本語で話しかけられた！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/night-p1-v1/p1/03.wav",
+    "tts_text": "[surprised]ホットドッグを食べてたら、ルーマニアのお兄さんに日本語で話しかけられた！",
+    "at": 163,
+    "mood": "up_pop"
+   },
+   {
+    "text": "「すごい、日本語上手！」",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/night-p1-v1/p1/04.wav",
+    "tts_text": "[excited]「すごい、日本語上手！」",
+    "at": 268
+   },
+   {
+    "text": "観覧車に一緒に乗ったら意気投合して、その夜遊びに行くことに！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/night-p1-v1/p1/05.wav",
+    "tts_text": "[happy]観覧車に一緒に乗ったら意気投合して、その夜遊びに行くことに！",
+    "at": 319
+   },
+   {
+    "text": "陰キャの僕が人と遊ぶのは、1年半ぶりや。",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/night-p1-v1/p1/06.wav",
+    "tts_text": "[embarrassed]陰キャの僕が人と遊ぶのは、一年半ぶりや。",
+    "at": 414
+   },
+   {
+    "text": "ルーマニアのクラブに行ったら、なんと入場無料！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/night-p1-v1/p1/07.wav",
+    "tts_text": "[surprised]ルーマニアのクラブに行ったら、なんと入場無料！",
+    "at": 491,
+    "mood": "up_pop"
+   },
+   {
+    "text": "カラオケは、日本のカラオケと全然ちゃう！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/night-p1-v1/p1/08.wav",
+    "tts_text": "[excited]カラオケは、日本のカラオケと全然ちゃう！",
+    "at": 569
+   },
+   {
+    "text": "大きいバーのステージで、50人ぐらいの前で歌う感じみたい！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/night-p1-v1/p1/09.wav",
+    "tts_text": "[surprised]大きいバーのステージで、五十人ぐらいの前で歌う感じみたい！",
+    "at": 638
+   },
+   {
+    "text": "歌がうまい人もいれば、盛り上げるのがうまい人もいる！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/night-p1-v1/p1/10.wav",
+    "tts_text": "[happy]歌がうまい人もいれば、盛り上げるのがうまい人もいる！",
+    "at": 734
+   },
+   {
+    "text": "いよいよ僕の番！お腹痛すぎる！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/night-p1-v1/p1/11.wav",
+    "tts_text": "[nervous]いよいよ僕の番！お腹痛すぎる！",
+    "at": 815,
+    "mood": "tense_shake"
+   },
+   {
+    "text": "（熱唱中♪）",
+    "orig_voice": true,
+    "file": "/dev/shm/tmp-B/night/narr/orig_p1_11.wav",
+    "at": 875
+   },
+   {
+    "text": "海外でもワンピースは人気で大盛り上がり！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/night-p1-v1/p1/12.wav",
+    "tts_text": "[excited]海外でもワンピースは人気で大盛り上がり！",
+    "at": 1007,
+    "mood": "up_pop"
+   },
+   {
+    "text": "ブロのおかげで、最高の夜になった！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/night-p1-v1/p1/13.wav",
+    "tts_text": "[happy]ブロのおかげで、最高の夜になった！",
+    "at": 1077
+   },
+   {
+    "text": "みんなは、50人の前で歌える？",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/b/voice/night-p1-v1/p1/14.wav",
+    "tts_text": "[curious]みんなは、五十人の前で歌える？",
+    "at": 1140
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/dev/shm/ls/shorts/videos/ro-nightlife/p1/spec.json",
+  "fps": 30,
+  "frames": 1219,
+  "seconds": 40.633,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 78,
+    "voice_frames": 70,
+    "cuts": [
+     "f720e091e9 2.00+1.43s",
+     "fb0d1e36f4 0.30+1.17s"
+    ],
+    "line": "ルーマニアで知り合った友達とナイトライフ行ってみた",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 78,
+    "frames": 85,
+    "voice_frames": 77,
+    "cuts": [
+     "fd23c2afaf 0.20+1.40s",
+     "fee6ecdda2 1.00+1.43s"
+    ],
+    "line": "旅の途中、ルーマニアのクリスマスマーケットに来たで！",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 163,
+    "frames": 105,
+    "voice_frames": 97,
+    "cuts": [
+     "fc9b7da3f3 0.10+1.57s",
+     "1:53:41.0+1.93s"
+    ],
+    "line": "ホットドッグを食べてたら、ルーマニアのお兄さんに日本語で話しかけられた！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 268,
+    "frames": 51,
+    "voice_frames": 43,
+    "cuts": [
+     "1:53:51.5+1.70s"
+    ],
+    "line": "「すごい、日本語上手！」",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 319,
+    "frames": 95,
+    "voice_frames": 87,
+    "cuts": [
+     "fd23c2afaf 2.80+1.73s",
+     "fee6ecdda2 3.80+1.43s"
+    ],
+    "line": "観覧車に一緒に乗ったら意気投合して、その夜遊びに行くことに！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 414,
+    "frames": 77,
+    "voice_frames": 69,
+    "cuts": [
+     "1:53:52.4+2.57s"
+    ],
+    "line": "陰キャの僕が人と遊ぶのは、1年半ぶりや。",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 491,
+    "frames": 78,
+    "voice_frames": 70,
+    "cuts": [
+     "f720e091e9 4.50+1.43s",
+     "f720e091e9 10.20+1.17s"
+    ],
+    "line": "ルーマニアのクラブに行ったら、なんと入場無料！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 569,
+    "frames": 69,
+    "voice_frames": 61,
+    "cuts": [
+     "fdd8b85c51 1.00+2.30s"
+    ],
+    "line": "カラオケは、日本のカラオケと全然ちゃう！",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 638,
+    "frames": 96,
+    "voice_frames": 88,
+    "cuts": [
+     "f23b61de64 6.50+1.60s",
+     "f55f34c2f7 2.50+1.60s"
+    ],
+    "line": "大きいバーのステージで、50人ぐらいの前で歌う感じみたい！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 734,
+    "frames": 81,
+    "voice_frames": 73,
+    "cuts": [
+     "fb085127f6 0.00+2.70s"
+    ],
+    "line": "歌がうまい人もいれば、盛り上げるのがうまい人もいる！",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 815,
+    "frames": 60,
+    "voice_frames": 52,
+    "cuts": [
+     "fdd8b85c51 12.00+2.00s"
+    ],
+    "line": "いよいよ僕の番！お腹痛すぎる！",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 875,
+    "frames": 132,
+    "voice_frames": 132,
+    "cuts": [
+     "25:00:00.0+4.40s（後ろ0.37秒は腕を上げきる11コマを半分の速さ）"
+    ],
+    "line": "（熱唱中♪）",
+    "telop": null,
+    "orig_voice": true,
+    "sing": true
+   },
+   {
+    "row": 12,
+    "from": 1007,
+    "frames": 70,
+    "voice_frames": 62,
+    "cuts": [
+     "fdd8b85c51 6.00+1.17s",
+     "ff1332f47a 1.20+1.17s"
+    ],
+    "line": "海外でもワンピースは人気で大盛り上がり！",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 1077,
+    "frames": 63,
+    "voice_frames": 55,
+    "cuts": [
+     "fb085127f6 6.50+1.17s",
+     "fd23c2afaf 4.50+0.93s"
+    ],
+    "line": "ブロのおかげで、最高の夜になった！",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 1140,
+    "frames": 79,
+    "voice_frames": 56,
+    "cuts": [
+     "fb085127f6 3.00+2.63s"
+    ],
+    "line": "みんなは、50人の前で歌える？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 287,
+   "raw_voice_s": 44.67,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 32.0,
+   "cps_voiced": 8.97,
+   "video_s": 40.633,
+   "cps_video": 7.06
+  }
+ },
+ "bgm": {
+  "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ },
+ "stickers": [
+  {
+   "image": "/dev/shm/tmp-B/art/kore_boku.png",
+   "x": 150,
+   "y": 627,
+   "w": 260,
+   "rotate": 0,
+   "border": 0,
+   "shadow": {
+    "dx": 0,
+    "dy": 6,
+    "blur": 5,
+    "alpha": 0.45
+   },
+   "drift": false,
+   "from": 737,
+   "to": 815,
+   "note": "あやとの頼み（#1554 7375302739）: 一番左の本人に矢印で「これ僕」"
+  }
+ ]
+}

@@ -1,0 +1,128 @@
+[
+ {
+  "key": "p1/01",
+  "plan": "p1",
+  "n": 1,
+  "caption": "ルーマニアで知り合った友達とナイトライフ行ってみた",
+  "emotion": "excited",
+  "tts_text": "[excited]ルーマニアで知り合った友達とナイトライフ行ってみた",
+  "bytes": 84
+ },
+ {
+  "key": "p1/02",
+  "plan": "p1",
+  "n": 2,
+  "caption": "旅の途中、ルーマニアのクリスマスマーケットに来たで！",
+  "emotion": "happy",
+  "tts_text": "[happy]旅の途中、ルーマニアのクリスマスマーケットに来たで！",
+  "bytes": 85
+ },
+ {
+  "key": "p1/03",
+  "plan": "p1",
+  "n": 3,
+  "caption": "ホットドッグを食べてたら、ルーマニアのお兄さんに日本語で話しかけられた！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]ホットドッグを食べてたら、ルーマニアのお兄さんに日本語で話しかけられた！",
+  "bytes": 119
+ },
+ {
+  "key": "p1/04",
+  "plan": "p1",
+  "n": 4,
+  "caption": "「すごい、日本語上手！」",
+  "emotion": "excited",
+  "tts_text": "[excited]「すごい、日本語上手！」",
+  "bytes": 45
+ },
+ {
+  "key": "p1/05",
+  "plan": "p1",
+  "n": 5,
+  "caption": "観覧車に一緒に乗ったら意気投合して、その夜遊びに行くことに！",
+  "emotion": "happy",
+  "tts_text": "[happy]観覧車に一緒に乗ったら意気投合して、その夜遊びに行くことに！",
+  "bytes": 97
+ },
+ {
+  "key": "p1/06",
+  "plan": "p1",
+  "n": 6,
+  "caption": "陰キャの僕が人と遊ぶのは、1年半ぶりや。",
+  "emotion": "embarrassed",
+  "tts_text": "[embarrassed]陰キャの僕が人と遊ぶのは、一年半ぶりや。",
+  "bytes": 73
+ },
+ {
+  "key": "p1/07",
+  "plan": "p1",
+  "n": 7,
+  "caption": "ルーマニアのクラブに行ったら、なんと入場無料！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]ルーマニアのクラブに行ったら、なんと入場無料！",
+  "bytes": 80
+ },
+ {
+  "key": "p1/08",
+  "plan": "p1",
+  "n": 8,
+  "caption": "カラオケは、日本のカラオケと全然ちゃう！",
+  "emotion": "excited",
+  "tts_text": "[excited]カラオケは、日本のカラオケと全然ちゃう！",
+  "bytes": 69
+ },
+ {
+  "key": "p1/09",
+  "plan": "p1",
+  "n": 9,
+  "caption": "大きいバーのステージで、50人ぐらいの前で歌う感じみたい！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]大きいバーのステージで、五十人ぐらいの前で歌う感じみたい！",
+  "bytes": 98
+ },
+ {
+  "key": "p1/10",
+  "plan": "p1",
+  "n": 10,
+  "caption": "歌がうまい人もいれば、盛り上げるのがうまい人もいる！",
+  "emotion": "happy",
+  "tts_text": "[happy]歌がうまい人もいれば、盛り上げるのがうまい人もいる！",
+  "bytes": 85
+ },
+ {
+  "key": "p1/11",
+  "plan": "p1",
+  "n": 11,
+  "caption": "いよいよ僕の番！お腹痛すぎる！",
+  "emotion": "nervous",
+  "tts_text": "[nervous]いよいよ僕の番！お腹痛すぎる！",
+  "bytes": 54
+ },
+ {
+  "key": "p1/12",
+  "plan": "p1",
+  "n": 12,
+  "caption": "海外でもワンピースは人気で大盛り上がり！",
+  "emotion": "excited",
+  "tts_text": "[excited]海外でもワンピースは人気で大盛り上がり！",
+  "bytes": 69
+ },
+ {
+  "key": "p1/13",
+  "plan": "p1",
+  "n": 13,
+  "caption": "ブロのおかげで、最高の夜になった！",
+  "emotion": "happy",
+  "tts_text": "[happy]ブロのおかげで、最高の夜になった！",
+  "bytes": 58
+ },
+ {
+  "key": "p1/14",
+  "plan": "p1",
+  "n": 14,
+  "caption": "みんなは、50人の前で歌える？",
+  "emotion": "curious",
+  "tts_text": "[curious]みんなは、五十人の前で歌える？",
+  "bytes": 54
+ }
+]

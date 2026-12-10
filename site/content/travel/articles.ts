@@ -67,6 +67,8 @@ import { ARTICLE as SOUTH_FRANCE_BAUX_COLLIOURE } from "./france/south-france-ba
 import { ARTICLE as PARIS_ARRIVAL } from "./france/paris-arrival";
 import { ARTICLE as PARIS_WALK } from "./france/paris-walk";
 import { ARTICLE as PARIS_BAGUETTE } from "./france/paris-baguette";
+import { ARTICLE as PARIS_SEINE_CRUISE } from "./france/paris-seine-cruise";
+import { ARTICLE as PARIS_FIRST_WEEK } from "./france/paris-first-week";
 import { ARTICLE as DEAD_SEA_BEACH } from "./jordan/dead-sea-beach";
 import { ARTICLE as AMMAN_FOOD } from "./jordan/amman-food";
 import { ARTICLE as AMMAN_WALK } from "./jordan/amman-walk";
@@ -81,6 +83,8 @@ import { ARTICLE as BAKU_BORDER_BUS } from "./azerbaijan/baku-border-bus";
 import { ARTICLE as LIEGE_WAFFLE } from "./belgium/liege-waffle";
 import { ARTICLE as LIEGE_WALK } from "./belgium/liege-walk";
 import { ARTICLE as LIEGE_OUTDOORS } from "./belgium/liege-outdoors";
+import { ARTICLE as BRUSSELS_CHOCO_MOULES } from "./belgium/brussels-choco-moules";
+import { ARTICLE as BRUSSELS_SATURDAY } from "./belgium/brussels-saturday";
 import { ARTICLE as COLOGNE_ARRIVAL } from "./germany/cologne-arrival";
 import { ARTICLE as COLOGNE_CATHEDRAL } from "./germany/cologne-cathedral";
 import { ARTICLE as COLOGNE_AIRPORT } from "./germany/cologne-airport";
@@ -159,6 +163,8 @@ const ARTICLES: Record<string, GuideArticle> = {
   "france/paris/arrival": PARIS_ARRIVAL,
   "france/paris/walk": PARIS_WALK,
   "france/paris/baguette": PARIS_BAGUETTE,
+  "france/paris/seine-cruise": PARIS_SEINE_CRUISE,
+  "france/paris/first-week": PARIS_FIRST_WEEK,
   "jordan/dead-sea/beach": DEAD_SEA_BEACH,
   "jordan/amman/food": AMMAN_FOOD,
   "jordan/amman/walk": AMMAN_WALK,
@@ -173,6 +179,8 @@ const ARTICLES: Record<string, GuideArticle> = {
   "belgium/liege/waffle": LIEGE_WAFFLE,
   "belgium/liege/walk": LIEGE_WALK,
   "belgium/liege/outdoors": LIEGE_OUTDOORS,
+  "belgium/brussels/choco-moules": BRUSSELS_CHOCO_MOULES,
+  "belgium/brussels/saturday": BRUSSELS_SATURDAY,
   "germany/cologne/arrival": COLOGNE_ARRIVAL,
   "germany/cologne/cathedral": COLOGNE_CATHEDRAL,
   "germany/cologne/airport": COLOGNE_AIRPORT,

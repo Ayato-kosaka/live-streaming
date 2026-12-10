@@ -47,6 +47,13 @@ export const metadata: Metadata = share({
  * - 投げ銭の台帳 … `python/island_tips.py` が毎晩 `islandSiteTips` から `islandTips` へ写す欄
  * - 投げ銭の打ちかけ … `site/components/tip/api.ts` の `DRAFT`（sessionStorage）
  *
+ * 「Google のユーザーデータ」の節は、Google の審査の点検表（Data Access・Use・Transfer・Protection・
+ * Retention & Deletion）に1項目ずつ当てた、上の節のまとめ（#147。2026-11-17 の申請のあと、Google から
+ * 「点検表に照らして返事を」と届いた）。**新しい事実を書く場所ではない。** 守りかたの字の出どころは、
+ * 通信が HTTPS だけ（本番の `http://` は 301 で `https://` へ、HSTS あり）・アクセストークンはメモリだけ
+ * （`lib/auth.tsx` の `held`）・本人の記録はブラウザから読めない（`firestore.rules` の `islandUsers`）・
+ * uid のほかは捨てる（`functions/src/idToken.ts`）・バックアップの置き場（`python/backup/sink.py`）。
+ *
  * `islandUsers` には運営者（あやと）の書類にだけ入る欄もある
  * （`admin`・`rouletteId`・`alertboxId`・`doneruKey`。どれも `ownerUid()` を通った口だけが書く）。
  * 視聴者さんの書類には入らないので、ここには並べない。
@@ -64,7 +71,7 @@ export const metadata: Metadata = share({
  */
 
 /** 最終更新の日。中身を変えたら、ここを変える（日本語と英語の両方に出る）。 */
-const UPDATED = "2026-12-08";
+const UPDATED = "2026-12-10";
 
 const [UY, UM, UD] = UPDATED.split("-").map(Number);
 const UPDATED_JA = `${UY}年${UM}月${UD}日`;
@@ -202,7 +209,7 @@ function Japanese() {
           <li>チャンネルアイコンの画像 URL</li>
         </ul>
         <p>
-          読むのは島のサーバーだけで、1回です。読む前に、受け取った許可が島のためのものかを Google に確かめます。
+          読むのは島のサーバーだけで、ログインのたびに1回です（YouTube が混んでいて「もう一度たしかめる」を押したときは、もう1回）。読む前に、受け取った許可が島のためのものかを Google に確かめます。
         </p>
         <p>
           動画・再生リスト・登録チャンネル・コメント・メンバーシップ・アナリティクスは読みません。YouTube への投稿・編集・削除・設定の変更も、一切しません。
@@ -318,7 +325,7 @@ function Japanese() {
         <h2>保存しないもの</h2>
         <ul>
           <li>
-            Google の OAuth のアクセストークン。島のサーバーに HTTPS で1回だけ送り、島のためのものかを Google に確かめてから、上の4つを読む1回の問い合わせに使って、捨てます。データベースにもログにも書きません
+            Google の OAuth のアクセストークン。ログインの直後に島のサーバーへ HTTPS で送り、島のためのものかを Google に確かめてから、上の4つを読むためにだけ使って、捨てます。データベースにもログにも書きません
           </li>
           <li>リフレッシュトークン。オフラインアクセスを求めていないので、受け取りません</li>
           <li>上の4つ以外の、YouTube の情報</li>
@@ -420,6 +427,31 @@ function Japanese() {
       </Panel>
 
       <Panel>
+        <h2>Google のユーザーデータ</h2>
+        <p>Google のログインと、YouTube を読むだけの許可で受け取るものについて、上に書いたことを5つにまとめます。</p>
+        <ul>
+          <li>
+            <b>受け取るもの</b> … Google の同意画面でお願いするのは、ログインの基本の情報（アカウントの ID・メールアドレス・表示名・プロフィール写真。Firebase Authentication が求めます）と、YouTube を読むだけの許可（
+            <code>{SCOPE}</code>）です。YouTube からは、あなた自身のチャンネルのチャンネルID・ハンドル・チャンネル名・チャンネルアイコンの画像 URL だけを読みます
+          </li>
+          <li>
+            <b>使いかた</b> … 島のアカウントをあなたのチャンネルに結び、キャラクター・カード・{TIP_NAME}・付箋や企画をあなたのものとして見せ、出すと選んだときだけ名前とアイコンを出すためにだけ使います。広告には使わず、売らず、汎用の AI や機械学習のモデルを作ったり鍛えたりするためにも使いません
+          </li>
+          <li>
+            <b>渡す先</b> … 売りません。ほかの会社に渡すのは、{TIP_NAME}を届けるときに、その支払いのために Stripe へ渡すチャンネルID と名前だけです。置き場は Google（Firebase・Google Cloud）で、毎晩の手入れは GitHub Actions の上で動きます。ほかの人に見えるものは、上の「誰に見えるか」のとおりです
+          </li>
+          <li>
+            <b>守りかた</b> … 島との通信は、すべて HTTPS です。アクセストークンは、島のコードがページのメモリにだけ持ち、ブラウザの保存領域には書きません。島のサーバーは、島のためのものかを Google に確かめてから上の4つを読むのに使い、データベースにもログにも書かずに捨てます。本人の記録は、データベースのルールでブラウザからの読み書きをすべて断っていて、読めるのは島のサーバーと島の運営だけです。島のサーバーは、ログインのたびに届く Google アカウントの情報からアカウントの ID だけを取り出し、メールアドレス・表示名・プロフィール写真はその場で捨てます。バックアップは、公開されない置き場（Google Cloud の BigQuery）に置きます
+          </li>
+          <li>
+            <b>置いておく期間と消しかた</b> … アクセストークンもリフレッシュトークンも置きません。チャンネルの4つと Firebase のログインの記録は、消してほしいと言われるまで置き、バックアップの写しは90日で消えます。消したいときは、下の「お問い合わせ」のメールへ。島への許可は、Google アカウントの
+            <Out href={REVOKE}>サードパーティ製のアプリとサービス</Out>
+            から、いつでも取り消せます
+          </li>
+        </ul>
+      </Panel>
+
+      <Panel>
         <h2>Google のポリシー</h2>
         <p>
           {SITE.name}が Google の API から受け取った情報の使いかたと、ほかのアプリへの受け渡しは、Limited Use の要件を含む{" "}
@@ -481,8 +513,9 @@ function English() {
           <li>Channel icon URL</li>
         </ul>
         <p>
-          Only our server makes this request, once. Before it does, it asks Google to confirm that the access you
-          granted was issued to {NAME_EN}.
+          Only our server makes this request, once each time you sign in (once more if YouTube was busy and you press
+          &ldquo;<span lang="ja">もう一度たしかめる</span>&rdquo;, try again). Before it does, it asks Google to confirm that
+          the access you granted was issued to {NAME_EN}.
         </p>
         <p>
           We do not read your videos, playlists, subscriptions, comments, memberships or analytics. We never post, edit,
@@ -640,8 +673,9 @@ function English() {
         <h2>What we do not store</h2>
         <ul>
           <li>
-            Your Google OAuth access token. It is sent to our server once over HTTPS, checked with Google to confirm it
-            was issued to {NAME_EN}, used for the single request above, and then discarded. It is never written to our database or to logs
+            Your Google OAuth access token. It is sent to our server over HTTPS right after you sign in, checked with
+            Google to confirm it was issued to {NAME_EN}, used only to read the four items above, and then discarded.
+            It is never written to our database or to logs
           </li>
           <li>A refresh token. We do not ask for offline access, so we never receive one</li>
           <li>Any YouTube data other than the four items above</li>
@@ -774,6 +808,48 @@ function English() {
           <li>How far you have gone in the island&rsquo;s guide, and notes on what you have seen on the island</li>
         </ul>
         <p>We do not use analytics or advertising tools. You can clear all of this in your browser settings.</p>
+      </Panel>
+
+      <Panel>
+        <h2>Google user data</h2>
+        <p>
+          A summary, in five parts, of what we receive through Google sign-in and the read-only YouTube permission.
+        </p>
+        <ul>
+          <li>
+            <b>Data accessed:</b> Google&rsquo;s consent screen asks for basic sign-in information (your Google account
+            ID, email address, display name and profile photo, requested by Firebase Authentication) and read-only
+            access to YouTube (<code>{SCOPE}</code>). From YouTube we read only your own channel&rsquo;s channel ID,
+            handle, channel name and channel icon URL
+          </li>
+          <li>
+            <b>Data use:</b> only to link your island account to your own channel, so that your character, cards,
+            tips, sticky notes and plan ideas show as yours, and to show your name and icon on the island if you
+            choose to. We never use it for advertising, never sell it, and never use it to develop or train
+            generalized AI or machine learning models
+          </li>
+          <li>
+            <b>Data sharing:</b> we do not sell it. The only other company we give it to is Stripe, which receives
+            your channel ID and name with a tip you send, to process that payment. It is stored on Google (Firebase
+            and Google Cloud), and our nightly maintenance runs on GitHub Actions. What other visitors can see is
+            listed under &ldquo;Who can see it&rdquo;
+          </li>
+          <li>
+            <b>Data protection:</b> all traffic to the island uses HTTPS. The island&rsquo;s code keeps your access
+            token only in the page&rsquo;s memory and never writes it to browser storage. Our server checks with
+            Google that it was issued to {NAME_EN}, uses it to read the four items above, and discards it without
+            writing it to our database or logs. Our database rules refuse every read and write of your account
+            record from browsers, so only our server and the people who run {NAME_EN} can read it. From each sign-in,
+            our server keeps only your account ID and discards your email address, display name and profile photo at
+            once. Backups are kept in a non-public store (BigQuery on Google Cloud)
+          </li>
+          <li>
+            <b>Data retention and deletion:</b> we keep neither access tokens nor refresh tokens. We keep the four
+            channel items and your Firebase sign-in record until you ask us to delete them, and backup copies are
+            deleted after 90 days. To delete them, email us (see &ldquo;Contact&rdquo;). You can revoke our access at
+            any time in your Google Account under <Out href={REVOKE}>Third-party apps &amp; services</Out>
+          </li>
+        </ul>
       </Panel>
 
       <Panel>
