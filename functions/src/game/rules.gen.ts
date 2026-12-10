@@ -874,9 +874,9 @@ export const FIELDS: readonly Facility[] = [
 
 /** おつかい鶏（最大3羽。G-120・G-121）。鶏小屋に住み、1羽が1件のおつかいに出る */
 export const HENS: readonly Facility[] = [
-  { id: "hen-1", name: "はじめの鶏", kind: "hen", needs: null },
-  { id: "hen-2", name: "2羽目の鶏", kind: "hen", needs: [errandNeed(null, 15), dishNeed(null, 10)] },
-  { id: "hen-3", name: "3羽目の鶏", kind: "hen", needs: [errandNeed("l", 150), dishNeed(null, 600), cropNeed(null, 600)] },
+  { id: "hen-1", name: "はじめの野鳥", kind: "hen", needs: null },
+  { id: "hen-2", name: "2羽目の野鳥", kind: "hen", needs: [errandNeed(null, 15), dishNeed(null, 10)] },
+  { id: "hen-3", name: "3羽目の野鳥", kind: "hen", needs: [errandNeed("l", 150), dishNeed(null, 600), cropNeed(null, 600)] },
 ];
 
 export const FACILITY_KINDS: readonly FacilityKind[] = ["stove", "field", "hen"];
@@ -1701,8 +1701,9 @@ export type Me = {
   listings: Listing[];
   /**
    * 描いたキャラクターを持つ人か（G-28。0051 決定2）。**`GET /game/me` だけが付ける**
-   * （引くのに1回読むので、ほかの答えには付けない）。持たせる板・案内の「持たせる」段は
-   * これで出し分ける。口が `wear` を断るのと、同じ引き当て（`wardrobe.ts` の `hasCharacter`）
+   * （引くのに1回読むので、ほかの答えには付けない）。近景で描いた姿で歩くか、あやとの決まった姿で
+   * 歩くかを、これで出し分ける。着せ替え・ペットは、どちらの姿でもできる（G-28 を改めた。決定の記録 0070）。
+   * 持った品をキャラクターへ写すかと、同じ引き当て（`wardrobe.ts` の `hasCharacter`）
    */
   character?: boolean;
   now: number;
@@ -1823,7 +1824,7 @@ export type Why =
   | "field-closed"
   | "coins"
   | "jewels"
-  /** 描いたキャラクターの無い人の `wear`（G-28） */
+  /** 前の決まりで、描いたキャラクターの無い人の `wear` を断っていた答え（G-28 を改めて、いまの口は返さない。古い口の答えを読むために残す） */
   | "no-character"
   /** そのペット・種の袋をもう持っている（`pet.buy`・`seed.buy`） */
   | "owned"

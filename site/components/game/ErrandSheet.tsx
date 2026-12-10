@@ -23,7 +23,7 @@ import Icon from "@/components/ui/IconCore";
 import { Panel } from "./Help";
 import { Lock } from "./ShopSheet";
 import { Bar, Coin, Go, Pic, useClock, type Play } from "./ui";
-import { HELP, NAMES, TIER_MARK, itemOf, leftWord, minutesWord, tierName } from "./words";
+import { HELP, HEN_NAME, NAMES, TIER_MARK, itemOf, leftWord, minutesWord, tierName } from "./words";
 import RideArt from "./Ride";
 import { rideOf } from "./rides";
 
@@ -32,7 +32,7 @@ const DEPART_MS = 2700;
 const reducedMotion = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /** 鶏の名前（はじめの鶏・2羽目の鶏…） */
-const henName = (id: string) => HENS.find((h) => h.id === id)?.name ?? NAMES.errand;
+const henName = (id: string) => HENS.find((h) => h.id === id)?.name ?? HEN_NAME;
 
 /** 留守の帯（島 → 冒険の先 → 島）。半分までは行き、そのあとは帰り */
 function Trip({ job, left }: { job: ErrandJob; left: number }) {
@@ -166,7 +166,7 @@ export default function ErrandSheet({ p }: { p: Play }) {
                       if (r.ok) {
                         if (!reducedMotion()) setLeaving(tier.id);
                         setPick(null);
-                        p.say(`鶏が${rideOf(tier.id).name}で${tier.name}に出かけたよ`);
+                        p.say(`野鳥が${rideOf(tier.id).name}で${tier.name}に出かけたよ`);
                       }
                     }}
                   >

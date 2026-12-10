@@ -4,7 +4,9 @@
  * **建築観察**（名所の図鑑。G-139・G-141）。あやとが配信の街歩きで見た建物を、料理図鑑と同じ枠・同じ格子・同じ札で並べる。
  *
  * - 1枚ごとに建物の絵・名前・状態。状態は3つ:
- *   - **工事まえ**（まだ島に置かれていない）: 建った絵の影絵（`<id>-before`）。押すと名前と難度だけ
+ *   - **工事まえ**（まだ島に置かれていない）: 建った絵の影絵（`<id>-before`）。押すと名前と難度と、何が済めば始まるか。
+ *     札は「工事まえ」と書かない（何を待っているのか分からない。あやと 2026-12-09）。置かれる順（見た日の順）の先頭は
+ *     「次に着工」、そのあとは「順番待ち」。工事中が上限（`QUEST.maxBuilding`）のときの先頭は「工事中の建物が1軒完成すると始まる」（G-151）
  *   - **工事中**（島に置かれ、共同クエストが進んでいる）: 影絵の上に、進んだぶんだけ下から色が付く。工事の札と進みの帯
  *   - **完成**: 色つきの絵
  * - 並びは、建った時刻の新しい順に先頭、まだのものはそのあとに見た日の順（G-141）。分母はいつも出す
@@ -18,7 +20,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { PLOTS, plotOrder, questProgress, type IslandState, type Plot } from "@/content/game";
+import { PLOTS, QUEST, buildingPlots, plotOrder, questProgress, type IslandState, type Plot } from "@/content/game";
 import { hasGameArt, hasPlotArt, plotArt, plotBeforeSrc, smallSrc } from "./art";
 import { EMPTY_ISLAND, NeedList } from "./quest";
 import { Panel } from "./Help";
@@ -38,7 +40,9 @@ function progressOf2(pl: Plot, island: IslandState | null) {
 
 /** 建物の状態（図鑑の札） */
 type Stage = "yet" | "plan" | "built";
-const STAGE_WORD: Record<Stage, string> = { yet: "工事まえ", plan: "工事中", built: "完成" };
+const STAGE_WORD: Record<Stage, string> = { yet: "順番待ち", plan: "工事中", built: "完成" };
+/** 工事まえの札。置かれる順（見た日の順）の先頭だけ「次に着工」、そのあとは「順番待ち」（G-151） */
+const yetWord = (pos: number) => (pos === 0 ? "次に着工" : STAGE_WORD.yet);
 /** 図鑑の札の class（料理図鑑と同じ: 作った＝is-made・まだ作っていない＝is-have・まだ見つけていない＝is-yet） */
 const STAGE_CLASS: Record<Stage, string> = { built: "is-made", plan: "is-have", yet: "is-yet" };
 
@@ -130,20 +134,29 @@ function PlanQuest({ p, pl }: { p: Quest; pl: Plot }) {
   );
 }
 
-/** 工事まえの建物を押したところ。**名前と影絵だけ**（配信・国・日付は建ってから） */
-function YetNote({ pl }: { pl: Plot }) {
+/**
+ * 工事まえの建物を押したところ。**名前と影絵と、何が済めば始まるか**（配信・国・日付は建ってから）。
+ * `pos` は置かれる順の何番目か（0 が次）。`full` は工事中が上限まで埋まっているか（G-151）
+ */
+function YetNote({ pl, pos, full }: { pl: Plot; pos: number; full: boolean }) {
+  /* 日付は約束しない（置く速さは島の人数と待ちで変わる。決定 5-4・§33.2）。何が済めば始まるかだけを言う */
+  const when =
+    pos > 0
+      ? `前に${pos}軒が待っています。順番が来ると工事が始まります。`
+      : full
+        ? "いま工事中の建物が1軒完成すると、次に工事が始まります。"
+        : "もうすぐ工事が始まります。";
   return (
     <div className="gp-bp-detail" data-plot={pl.id}>
       <div className="gp-quest-top">
         <PlotArt id={pl.id} stage="yet" pct={0} big />
         <div className="gp-quest-head">
-          <span className="gp-badge is-yet">工事まえ</span>
+          <span className="gp-badge is-yet">{yetWord(pos)}</span>
           <b className="gp-quest-name">{pl.name}</b>
           <Stars n={pl.stars} />
         </div>
       </div>
-      {/* いつ始まるかは約束しない（置く速さは島の人数と待ちで変わる。決定 5-4・§33.2。レビュー r5 words） */}
-      <p className="g-note gp-bp-yet">工事が始まるのを待っています。</p>
+      <p className="g-note gp-bp-yet">{when}</p>
     </div>
   );
 }
@@ -262,6 +275,10 @@ export default function QuestSheet({ p, focus }: { p: Quest; focus?: string }) {
     ...seen.filter((pl) => stageOf(pl) !== "built"),
   ];
   const built = order.filter((pl) => stageOf(pl) === "built").length;
+  /* 工事まえの建物の、置かれる順の何番目か（並びは見た日の順のまま。0 が次に着工）と、工事中が上限まで埋まっているか */
+  const queue = order.filter((pl) => stageOf(pl) === "yet").map((pl) => pl.id);
+  const posOf = (pl: Plot) => Math.max(0, queue.indexOf(pl.id));
+  const full = order.filter((pl) => stageOf(pl) === "plan").length >= QUEST.maxBuilding || (!!island?.base && buildingPlots(island).length >= QUEST.maxBuilding);
   const cur = sel ? PLOTS.find((x) => x.id === sel) : undefined;
 
   if (cur) {
@@ -283,7 +300,7 @@ export default function QuestSheet({ p, focus }: { p: Quest; focus?: string }) {
           図鑑にもどる
         </button>
         {st === "plan" && <PlanQuest p={p} pl={cur} />}
-        {st === "yet" && <YetNote pl={cur} />}
+        {st === "yet" && <YetNote pl={cur} pos={posOf(cur)} full={full} />}
         {st === "built" && (
           <div className="gp-bp-detail" data-plot={cur.id}>
             <span className="gp-memory-head gp-bp-built-head">
@@ -311,7 +328,7 @@ export default function QuestSheet({ p, focus }: { p: Quest; focus?: string }) {
               <button type="button" className="gp-bp-btn" data-plot={pl.id} onClick={() => setSel(pl.id)}>
                 <PlotArt id={pl.id} stage={st} pct={pct} />
                 <b className="g-name">{pl.name}</b>
-                <span className="g-state">{STAGE_WORD[st]}</span>
+                <span className="g-state">{st === "yet" ? yetWord(posOf(pl)) : STAGE_WORD[st]}</span>
                 {st === "plan" && <Meter pct={pct} ready={!!island} />}
               </button>
             </li>

@@ -388,7 +388,7 @@ YouTube を100人ぶん引き直す**ので、すぐ前の `channel_alias` に�
 | 島のくらし（コイン・袋・レシピ・用事・趣味の経験値・図鑑・種の袋・ペット・着せ替え・山札・操作の控え） | Firestore `gamePlayers/{島}_{uid}`（#1633・4.2 の h） | 口の取引だけ（`POST /game/act`・`/game/market`。`functions/src/game/store.ts`）。はじめては `GET /game/me` が `STARTER` で作る | `GET /game/me`（画面・着せ替え・アラート） | **戻らない。** 遊んだ進みは誰も控えていない |
 | ジュエル（1件ずつ） | Firestore `gamePlayers/{id}/jewels/{grantId}` | 付ける: 島の投げ銭を書く取引（`tip.ts` の `recordPaid`。`GAME_JEWEL_TIPS` が "1" のときだけ）・あやとの `POST /game/jewels`。減らす: `POST /game/act` の時短。取り消す: 返金・払い戻し請求の知らせ | `GET /game/me` の `jewels` | 投げ銭のぶんは `islandSiteTips` と Stripe から数え直せる。**テスト・運営のぶんと、使った数は戻らない** |
 | 市場の出品（残り・売り上げ） | Firestore `gameListings/{id}` | 市場の取引だけ（`POST /game/market`） | `GET /game/market`（名前を出さずに段ごとにまとめる）・出した本人の `GET /game/me` | **戻らない。** 出品に預けた品と、受け取っていない売り上げが消える |
-| 受け取った料理・おつかいと、収穫した作物の数え | Firestore `gameIsland/{島}/shards/{0..}` | 調理とおつかいの受け取り・収穫の取引（`increment`） | `GET /game/island` のまとめ | **島の料理・おつかい・作物の数が、次の1分のまとめで0に戻る**（まとめは数え札だけから作る）。開いた施設・建った名所は下の写しに残る（開いたものは閉じない）。始まったときの数（`base`）も残るので、まだ開いていない島クエストと名所は、数がそれを超えるまで進まない |
+| 受け取った料理・冒険と、収穫した作物の数え | Firestore `gameIsland/{島}/shards/{0..}` | 調理と冒険の受け取り・収穫の取引（`increment`） | `GET /game/island` のまとめ | **島の料理・冒険・作物の数が、次の1分のまとめで0に戻る**（まとめは数え札だけから作る）。開いた施設・建った名所は下の写しに残る（開いたものは閉じない）。始まったときの数（`base`）も残るので、まだ開いていない島クエストと名所は、数がそれを超えるまで進まない |
 | **スタンプに乗せることば** | Firestore `islandStampLine.lines` | 本人（`POST /stampline/mine`）だった。**2026-10-14 に口を閉じた**（#860）。いまは管理の道具（`python/admin/stamp_line_*.py`）だけ | LINE スタンプを作るとき（2026-10-13 に申請済み。公開の面には出さない） | **戻らない。** 人の字。**閉じたあとも記録として残す** |
 | ~~いまいる場所・書き置き~~ | ~~Firestore `island/state.current`~~ | — | — | **読む面も書く口も無い**（#1278・#1281）。居場所は滞在の表（`site/content/stays.ts`）。書類には古い字が残っている。書く道も #1389 で無くなる |
 
@@ -403,7 +403,7 @@ YouTube を100人ぶん引き直す**ので、すぐ前の `channel_alias` に�
 | チャンネル名・日数 | Firestore `islandChannels`（`name` `lastAt` `days`） | BigQuery | `python/island_channels.py` |
 | チャンネル写真 | Firestore `islandChannels.photo` | YouTube API | `python/island_channel_photos.py` |
 | 焼き込み | Git `site/content/*`（自動生成ぶん） | BigQuery ほか | `.github/workflows/rebake.yml`（5.2） |
-| 島の開き（料理とおつかいの数のまとめ・開いた時刻・予定地の置かれたときの数） | Firestore `gameIsland/{島}` | `gameIsland/{島}/shards/*` | `GET /game/island`（前のまとめから1分たっていれば、その場でまとめ直す）。**開いた時刻と置かれたときの数は一度書いたら動かさない** |
+| 島の開き（料理と冒険の数のまとめ・開いた時刻・予定地の置かれたときの数） | Firestore `gameIsland/{島}` | `gameIsland/{島}/shards/*` | `GET /game/island`（前のまとめから1分たっていれば、その場でまとめ直す）。**開いた時刻と置かれたときの数は一度書いたら動かさない** |
 | ~~旧・北欧の写真~~ | ~~Firestore `nordicPhotos`~~ | — | **写しをやめた**（2026-10-13）。読みも書きも新へ寄せたので、写しが1つも無い。残っている117件は消すときだけ道連れにする |
 
 ### 3.3 同じ事実が2か所にあるもの — **どちらが正か**
@@ -1792,18 +1792,18 @@ Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回す�
 | `xp` | map（趣味 `errand` / `farm` / `cook` / `pet` → 累計の経験値。レベルは読むたびに `LEVEL_XP` から決める。G-108〜G-110） |
 | `dex` | map（図鑑の鍵 `dexKey` → 載った時刻。初めて載ると、その趣味に +`DISCOVERY_XP`。G-110・G-141） |
 | `seeds` | string[]（買った種の袋の作物。はじめの作物を含む。一度買えばずっと植えられる。G-112） |
-| `hens` | map（おつかい鶏 → `{tier, startedAt, endsAt, bonus?}`。空の鶏は持たない。開いた鶏の数だけ同時に出せる。G-120） |
+| `hens` | map（野鳥 → `{tier, startedAt, endsAt, bonus?}`。空の野鳥は持たない。開いた野鳥の数だけ同時に出せる。G-120） |
 | `stoves` | map（かまど → `{slug, startedAt, endsAt}`。空のかまどは持たない） |
 | `farm` | map（畑の区画 → `{crop, fert, startedAt, endsAt}`。空の区画は持たない。決定の記録 0060） |
 | `fert` | number（持っている肥料の数。`FARM.fertilizer.maxHold` まで） |
 | `farmN` | number（これまでの収穫の回数。豊作のくじの何回目） |
-| `wear` | 着せ替え（`site/content/game.ts` の `Wear`）。**書けるのは、描いたキャラクターを持つ人だけ**（G-28。持たない人の `wear` は口が `no-character` で断り、何も書かない）。`dish` は身に付ける品（料理の slug か、めずらしい品の id）、`pet` は連れて歩くペットの id か null（G-99。前の書類には無く、無ければ null と読む） |
+| `wear` | 着せ替え（`site/content/game.ts` の `Wear`）。**キャラクターの有無で分けない**（G-28 を改めた。決定の記録 0070。持たない人は、あやとの決まった姿に持つ）。キャラクターへ写すのは持つ人だけ。`dish` は身に付ける品（料理の slug か、めずらしい品の id）、`pet` は連れて歩くペットの id か null（G-99。前の書類には無く、無ければ null と読む） |
 | `pets` | 迎えたペットの id の並び（`PETS`。迎えた順）。足すのは `pet.buy` だけで、消す口は無い（G-99） |
 | `petState` | map（迎えたペット → `{full, sick}`。満腹度 0〜100 と病気。歩いた距離で減り、0 で病気。G-125〜G-127） |
 | `walkAt` | number（歩いた距離 `pet.walk` を前に受けた時刻。1回に受ける距離の上限を決める） |
-| `rares` | おつかいで持ち帰っためずらしい品（id → 数。`RARE_ITEMS`）。足すのは `errand.collect` だけ。売る・出す口は無い（G-23a） |
+| `rares` | 冒険で持ち帰っためずらしい品（id → 数。`RARE_ITEMS`）。足すのは `errand.collect` だけ。売る・出す口は無い（G-23a） |
 | `tutorial` | `{cook, errand}`（案内の印。**その用事をまだ一度も受け取っていなければ true**。`cook.collect` / `errand.collect` で false。時短の出どころではない。0051 決定5） |
-| `deck` | `{seed, drawn, count}`（おつかいの山札。**`seed` はどの答えにも出さない**） |
+| `deck` | `{seed, drawn, count}`（冒険の山札。**`seed` はどの答えにも出さない**） |
 | `ads` | `{day, used}`（広告で進めた回数。`day` は日本時間の朝4時で切る `adDay`） |
 | `stall` | `{day, n, sold, coins}`（売店のその日の分: 買った素材の数・売った数・売って受け取ったコイン。`day` は `adDay`。G-123） |
 | `adTicket` | `{id, at, exp}` か null（広告の券。1回きり・15分。`at` は出した時刻で、`SKIP.adMinMs` たつまで時短に使えない） |
@@ -1813,7 +1813,7 @@ Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回す�
 | `rev` | number（書くたびに1増える） |
 | `updatedAt` | number |
 
-**第1版の欄（`errand`・`orders`・`shelf`）は書かない。** 読むときに `errand` だけを1羽目の鶏の用事に読み替え、注文の板と棚は読まない。次に書く取引で3つとも消える（決定の記録 0068）。
+**第1版の欄（`errand`・`orders`・`shelf`）は書かない。** 読むときに `errand` だけを1羽目の野鳥の用事に読み替え、注文の板と棚は読まない。次に書く取引で3つとも消える（決定の記録 0068）。
 
 **`gamePlayers/{id}/jewels/{grantId}`** — ジュエル1件
 
@@ -1841,12 +1841,12 @@ Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回す�
 | --- | --- |
 | `island` | string |
 | `cooks` | map（料理 → 島で受け取られた数） |
-| `errands` | map（おつかいの長さ → 島で受け取られた回数。共同クエストの中身で数える） |
+| `errands` | map（冒険の長さ → 島で受け取られた回数。共同クエストの中身で数える） |
 | `harvests` | map（作物 → 島で収穫された個数。豊作の分も。共同クエストの中身で数える。数え札にも同じ欄。G-117） |
-| `open` | map（開いた施設（かまど・畑・おつかい鶏）・建った名所 → 開いた時刻。はじめから在る施設は載らない。**一度書いたら動かさない**） |
-| `base` | map（始まった島クエスト・置かれた名所 → 中身の鍵（料理は `d:<料理>`、おつかいは `e:<長さ>`、作物は `c:<作物>`。`*` はその種類の合計）→ 始まった・置かれたときの数。始まったまとめで書き、**一度書いた数は動かさない**（中身が足されて鍵が足りないときだけ、足りない鍵をそのときの数で足す）。進みは「いまの数 − これ」。島クエストは種類ごとに次の1つだけが始まる（G-120）。形の違う値（前の並びの形）は読まずに捨て、次のまとめで控え直す。置いた時刻（epoch ms）を鍵 `t:placed`（`PLACED_KEY`）に一緒に控える（待ちのあいだ1日1軒の起点。条件の鍵ではない）。`docs/island-game.md` G-35） |
+| `open` | map（開いた施設（かまど・畑・野鳥）・建った名所 → 開いた時刻。はじめから在る施設は載らない。**一度書いたら動かさない**） |
+| `base` | map（始まった島クエスト・置かれた名所 → 中身の鍵（料理は `d:<料理>`、冒険は `e:<長さ>`、作物は `c:<作物>`。`*` はその種類の合計）→ 始まった・置かれたときの数。始まったまとめで書き、**一度書いた数は動かさない**（中身が足されて鍵が足りないときだけ、足りない鍵をそのときの数で足す）。進みは「いまの数 − これ」。島クエストは種類ごとに次の1つだけが始まる（G-120）。形の違う値（前の並びの形）は読まずに捨て、次のまとめで控え直す。置いた時刻（epoch ms）を鍵 `t:placed`（`PLACED_KEY`）に一緒に控える（待ちのあいだ1日1軒の起点。条件の鍵ではない）。`docs/island-game.md` G-35） |
 | `people` | map（始まった島クエスト・置かれた名所 → そのまとめの、直近7日に遊んだ人数（最低1人）。`base` と一緒に1度だけ書き、**動かさない**。要る数の係数 `questScale`。G-121） |
-| `first` | number または null（島で最初に料理かおつかいを受け取ったと分かったまとめの時刻。**一度書いたら動かさない**。予定地は絵のあるものを見た日の順に、ここから待ちのあいだ1日1軒、建設中が3軒未満のときに置く（`nextPlot`）。`docs/island-game.md` G-35） |
+| `first` | number または null（島で最初に料理か冒険を受け取ったと分かったまとめの時刻。**一度書いたら動かさない**。予定地は絵のあるものを見た日の順に、ここから待ちのあいだ1日1軒、建設中が3軒未満のときに置く（`nextPlot`）。`docs/island-game.md` G-35） |
 | `rolledAt` | number（まとめた時刻。1分に1回まで） |
 
 **`gameIsland/{島}/shards/{0..}`** — 数え札。`{cooks: {料理: 数}, errands: {長さ: 回数}, harvests: {作物: 個数}}` を受け取り・収穫の取引が `increment` で足し、同じ書き込みで `active: {uid: 時刻}`（遊んだ人。人数を数えるだけで、島の開きには写さない）を書く

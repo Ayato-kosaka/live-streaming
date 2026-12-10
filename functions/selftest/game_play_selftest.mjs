@@ -27,8 +27,8 @@
  * 12. 持たせられるのは、一度自分で作った料理だけ（G-27）
  * 13. レシピ屋は、クッキングのレベルが届くまで `locked`。値段は `recipePrice`。足りなければ `coins`（G-113）
  * 14. 持たせたら、本人のキャラクターへ写す道を1回だけ呼ぶ（決定の記録 0057）
- * 15. 描いたキャラクターの無い人の `wear` は `no-character`（何も書かない・写さない）。
- *     持っている人は通る。引き当ては本物の `wardrobe.ts`（G-28。0051 決定2）
+ * 15. 描いたキャラクターの無い人も `wear` は通る（あやとの決まった姿に持つ）。写す道は呼ばない（写す先が無い）。
+ *     持っている人は通って、写す道を呼ぶ。引き当ては本物の `wardrobe.ts`（G-28 を改めた。決定の記録 0070）
  * 16. はじめのジュエルは、同時に2通の「はじめて」が来ても1件だけ（くらしも1回だけ作る）
  * 17. くらしの書類だけを作り直しても、はじめのジュエルは配り直さない
  * 18. 名所は島で最初の受け取りのまとめに置かれ、置かれてからの数（料理の皿数・おつかいの長さごとの回数・作物の個数）で建つ。
@@ -510,7 +510,7 @@ const checks = [
     },
   },
   {
-    name: "15 キャラクターの無い人の wear は no-character（書かない・写さない）。持っている人は通る（G-28）",
+    name: "15 キャラクターの無い人も wear は通る（写さない）。持っている人は通って写す（G-28 を改めた）",
     run: async (E) => {
       const wear = {dish: BREAD, x: 0.7, y: 0.6, s: 0.3};
       const bake = async (tok) => {
@@ -527,11 +527,9 @@ const checks = [
         if (m.body.character !== false) return `${tok} の /me が character=${m.body.character}`;
         if (!(await bake(tok))) return `${tok} が焼けない`;
         for (const w of [wear, {...wear, dish: null}]) {
-          const w0 = E.mark();
           const r = await E.act(tok, {type: "wear", wear: w});
-          if (r.status !== 200 || r.body.ok || r.body.why !== "no-character") return `${tok} が持てた ${why(r)}`;
-          if (E.wrote(w0)) return `${tok} で ${E.wrote(w0)} 回書いた`;
-          if (r.body.me?.wear?.dish !== null) return `${tok} の持ち物が変わった ${why(r)}`;
+          if (r.status !== 200 || !r.body.ok) return `${tok} が持てない ${why(r)}`;
+          if (r.body.me?.wear?.dish !== w.dish) return `${tok} の持ち物が ${r.body.me?.wear?.dish}（${w.dish} のはず）`;
         }
       }
       if (E.held.calls.length) return `キャラクターの無い人で写す道を ${E.held.calls.length} 回呼んだ`;
@@ -542,6 +540,7 @@ const checks = [
       if (ma.body.character !== true) return `a の /me が character=${ma.body.character}`;
       if (!(await bake("Bearer a"))) return "a が焼けない";
       const ok = await E.act("Bearer a", {type: "wear", wear});
+      /* 持っている人に写す道を呼ぶことは、14 が見る */
       return (ok.body.ok && eq(ok.body.me.wear, {...wear, pet: null})) ||
         `キャラクターを持つ人が持てない ${why(ok)}`;
     },
@@ -892,8 +891,13 @@ const breaks = {
     red: [C(13)],
   },
   nochar: {
-    why: "キャラクターの無い人にも持たせる（決める側の守りを外す）",
-    patches: {"game/reducer": [["if (env.character !== true)", "if (false)"]]},
+    why: "キャラクターの無い人の持ち物も、写す道へ回す（写す側の守りを外す）",
+    patches: {"game/http": [[" && character !== false)", ")"]]},
+    red: [C(15)],
+  },
+  nocharwear: {
+    why: "前の決まりに戻して、キャラクターの無い人の wear を断る",
+    patches: {"game/reducer": [["const d = act.wear.dish;", "if (env.character !== true) return no(\"no-character\"); const d = act.wear.dish;"]]},
     red: [C(15)],
   },
   charlookup: {

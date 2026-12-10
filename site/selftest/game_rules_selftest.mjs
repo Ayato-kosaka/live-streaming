@@ -317,7 +317,7 @@ ok(G.adDay(Date.UTC(2026, 11, 8, 18, 59)) === "2026-12-08" && G.adDay(Date.UTC(2
   const big = { jewels: { n: 51, nextExpiry: null, debt: 0, starter: 1 }, hens: { "hen-1": { tier: "l", startedAt: t0, endsAt: t0 + 480 * 60_000 } }, stoves: {} };
   ok(G.tutorialSkip(big, t0) === null, "はじめのジュエルで払えない用事を返した");
   const small = { jewels: { n: 51, nextExpiry: null, debt: 0, starter: 1 }, hens: { "hen-1": { tier: "s", startedAt: t0, endsAt: t0 + 15 * 60_000 } }, stoves: {} };
-  ok(JSON.stringify(G.tutorialSkip(small, t0)) === JSON.stringify({ job: "hen-1", jewels: 1 }), "はじめのジュエルで払える用事（おつかい鶏）を返さない");
+  ok(JSON.stringify(G.tutorialSkip(small, t0)) === JSON.stringify({ job: "hen-1", jewels: 1 }), "はじめのジュエルで払える用事（野鳥）を返さない");
 }
 
 /* 畑（決定の記録 0060・0068）: 野菜を分けても1枚あたりの値打ちは前の「野菜」と同じ・作物は料理に使う素材だけ・
@@ -442,14 +442,14 @@ const tableRows = (sec, re) => sec.split("\n").filter((l) => re.test(l));
   ok(JSON.stringify(got) === JSON.stringify(want), `仕様 G-118 の名所の表が game.ts の PLOTS と違う（${want.find((w, i) => w !== got[i]) ?? `仕様 ${got.length} 行`}）`);
 }
 {
-  const KIND = { stove: "かまど", field: "畑", hen: "おつかい鶏" };
+  const KIND = { stove: "かまど", field: "畑", hen: "野鳥" };
   const which = (f, i) => (f.kind === "stove" ? `${i + 1}基目 ${f.name}` : f.kind === "field" ? `${i + 1}区画目` : `${i + 1}羽目`);
   const want = G.FACILITY_KINDS.flatMap((k) =>
     G.facilitiesOf(k)
       .map((f, i) => (f.needs ? `| ${KIND[k]} | ${which(f, i)} | ${f.needs.map(needWord).join("・")} |` : null))
       .filter(Boolean),
   );
-  const got = tableRows(section("G-121", "G-122"), /^\| (かまど|畑|おつかい鶏) \|/);
+  const got = tableRows(section("G-121", "G-122"), /^\| (かまど|畑|野鳥) \|/);
   ok(JSON.stringify(got) === JSON.stringify(want), `仕様 G-121 の島クエストの表が game.ts の施設と違う（${want.find((w, i) => w !== got[i]) ?? `仕様 ${got.length} 行`}）`);
 }
 

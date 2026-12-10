@@ -52,6 +52,7 @@ import {
   AYATO_WALK_FRAMES,
   AYATO_WALK_FW,
   AYATO_WALK_LIFT,
+  AYATO_ASPECT,
   AYATO_WALK_REST,
   AYATO_WALK_ROW,
   AYATO_WALK_SRC,
@@ -131,7 +132,7 @@ const BRIDGE_RAIL = 16;
 /** ペット屋の札（決定の記録 0061） */
 const PET_SHOP_LABEL = "ペット屋";
 /** 第2版の新しい施設の札（G-136）。絵が届いて描くときだけ使う */
-const NEW_FACILITY_LABEL: Record<string, string> = { seedShed: "種の小屋", vet: "動物病院", coop: "鶏小屋" };
+const NEW_FACILITY_LABEL: Record<string, string> = { seedShed: "種の小屋", vet: "動物病院", coop: "野鳥の巣箱" };
 /**
  * ほかの人の受けた位置へ寄せる長さ（秒）。新しい位置は**読む間**（`walkers.ts` の `WALK.pollMs` 2秒）ごとに届くので、
  * 「前の位置が届いてから今度が届くまで」の実際の間で寄せる（書く間 1.5 秒で寄せると、着いてから次が届くまで
@@ -197,8 +198,10 @@ export type SceneEvents = {
   onFolk: (near: { icon: string } | null) => void;
   /** 主人公の足元（ワールド単位）。動いたときだけ、4Hz まで（島をながめるボタンの点） */
   onMove: (x: number, y: number) => void;
-  /** 近景で畑を押した: 押した区画の id（柵・門・かかしなら null）。決めるボタンはその区画に効く（決定の記録 0066 段4） */
+  /** 近景で、決めるボタンが効く畑の区画が替わった（柵の中で足元にいちばん近い区画。離れたら null。G-150） */
   onFarmBed?: (field: string | null) => void;
+  /** 行き方の行き先が替わった（消えたら null）。`auto` は「自動で歩く」でその道を歩いている途中か（G-128） */
+  onRoute?: (route: { id: string; auto: boolean } | null) => void;
 };
 
 /** 島を歩く住人1人。`held` は持たせている料理（決定の記録 0057） */
@@ -241,9 +244,11 @@ export type Scene = {
   walkTo: (spot: string, arrive?: boolean) => void;
   /**
    * 行き方（G-128）。足元からその遊び場の戸口まで、道の上に足あとを点々と出し、行き先が画面の外なら画面のふちに
-   * 向きの矢印を出す。歩くのは本人（自動では歩かない）。着いたら消える。null で消す
+   * 向きの矢印を出す。歩くのは本人のジョイスティックか、「自動で歩く」（`walkRoute`）。着いたら消える。null で消す
    */
   setRoute: (spot: string | null) => void;
+  /** 行き方の道を自動で歩く（G-128。見わたしのあいだは何もしない） */
+  walkRoute: () => void;
   /** 島の枠の中の点を押したのと同じ（描き手が届く前に押された1回を、届いてから渡す） */
   tapAt: (sx: number, sy: number) => void;
   /** @deprecated 寄せ引き。+/− は無くした（interaction.md 5章）。描き手はもう持たない。統合の最後に消す */
@@ -1307,6 +1312,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     farmPut("farm-gate-wattle", farmDef.gate[0], farmDef.gate[1]);
     farmPut("farm-scarecrow-snow", farmDef.scarecrow[0], farmDef.scarecrow[1]);
+    /* 柵の中を歩けるので（G-150）、かかしの足元だけは通り抜けない */
+    obstacles.push({ x: farmDef.scarecrow[0], y: farmDef.scarecrow[1] - 2, r: 12 });
     markY.set("farm", B[1] - 24);
   }
 
@@ -2359,7 +2366,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         fig.anchor.set(0.5, 1);
         fig.scale.set(AYATO_K);
       }
-      held.visible = false;
+      /* あやとの姿にも、持たせた品を持たせる（G-28。キャラクターが無くても着せ替えられる） */
+      layoutHeld();
+      held.visible = held.texture !== Texture.EMPTY && !!view?.wear?.dish;
       avatar.visible = !poster;
       if (npc) npc.s.visible = false;
       lookReady = true;
@@ -2399,14 +2408,31 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   let route: { id: string; x: number; y: number; fx: number; fy: number } | null = null;
   const ROUTE_STEP = 34;
   const ROUTE_REDRAW = 48;
+  /** 「自動で歩く」で行き方の道を歩いている途中か。ジョイスティック・矢印・着いた・見わたすで止まる（G-128） */
+  let autoRoute = false;
+  const emitRoute = () => ev.onRoute?.(route ? { id: route.id, auto: autoRoute } : null);
   function setRoute(id: string | null) {
     const s = id ? spotOf(id) : null;
     route = s && id ? { id, x: s.x, y: s.y, fx: NaN, fy: NaN } : null;
+    /* 自動で歩いている途中に行き先が替わった・消えたら、前の行き先へは歩き続けない */
+    if (autoRoute) {
+      me.target = null;
+      me.path = [];
+    }
+    autoRoute = false;
     if (!route) {
       routeDots.clear();
       routeDots.visible = false;
       routeArrow.visible = false;
     }
+    emitRoute();
+  }
+  /** 行き方の道を、あやとが歩いて行く（「自動で歩く」。見わたしのあいだは歩かない。着いても板は開かない） */
+  function walkRoute() {
+    if (!route || looking || mode !== "near") return;
+    walkTo(route.id);
+    autoRoute = !!me.target;
+    emitRoute();
   }
   function drawRoute(t: number, v: View) {
     if (!route || mode !== "near" || tr) {
@@ -2623,7 +2649,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
           if (t && heldSlug === slug) {
             held.texture = t;
             layoutHeld();
-            held.visible = !isAyato;
+            held.visible = true;
           }
         });
       }
@@ -2633,21 +2659,36 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (!viewReady) void Promise.all(waits).then(() => (viewReady = true));
   }
 
+  /** 持たせた品の、返していないときの左端と横の倍率（あやとの姿が右を向くと、絵ごと返す） */
+  let heldAt = { x: 0, sx: 1 };
+  let heldFlip = false;
   /**
    * 持たせた料理を、姿の絵の枠に対する割合で置く（`lib/held.ts`。島・図鑑・アラートと同じ決まり）。
    * 枠の左上が (0, 0)。料理は正方形の中に縦横比のまま収める
    */
   function layoutHeld() {
-    if (!view || !figure || held.texture === Texture.EMPTY) return;
+    if (!view || held.texture === Texture.EMPTY) return;
+    /* あやとの姿は、着せ替えの画面の見本（`AYATO_SRC`）と同じ枠に置く。背は島の姿の背、足元が枠の下の真ん中 */
+    const box = figure ?? (isAyato ? { w: AVATAR_H * AYATO_ASPECT, h: AVATAR_H, foot: [0.5, 1] as const } : null);
+    if (!box) return;
     const wear = view.wear;
     if (!wear?.dish) return;
-    const sq = heldRect({ dish: wear.dish, x: wear.x, y: wear.y, s: wear.s }, figure.w, figure.h);
+    const sq = heldRect({ dish: wear.dish, x: wear.x, y: wear.y, s: wear.s }, box.w, box.h);
     const r = containIn(sq, held.texture.width / held.texture.height);
-    const ox = -figure.foot[0] * figure.w;
-    const oy = -figure.foot[1] * figure.h;
+    const ox = -box.foot[0] * box.w;
+    const oy = -box.foot[1] * box.h;
     held.anchor.set(0, 0);
-    held.position.set(ox + r.x, oy + r.y);
-    held.scale.set(r.w / held.texture.width, r.h / held.texture.height);
+    heldAt = { x: ox + r.x, sx: r.w / held.texture.width };
+    held.position.set(heldAt.x, oy + r.y);
+    held.scale.set(heldAt.sx, r.h / held.texture.height);
+    heldFlip = false;
+  }
+  /** あやとの姿の横の段は左向きの絵なので、右へ歩くときは持ち物も一緒に返す（手から離れて見えないように） */
+  function flipHeld(flip: boolean) {
+    if (flip === heldFlip) return;
+    heldFlip = flip;
+    held.position.x = flip ? -heldAt.x : heldAt.x;
+    held.scale.x = flip ? -heldAt.sx : heldAt.sx;
   }
 
   /* ------------------------------------------------------------ カメラ（interaction.md 1.3〜1.5・4.7） */
@@ -2951,6 +2992,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (poster || paused || tr) return;
     /* 見わたしのあいだは、押しても歩かない・話しかけない（G-144） */
     if (looking) return;
+    /* 近景で島を押しても、歩かない・話しかけない（G-149）。歩くのはジョイスティックと矢印、話す・入るは決めるボタンだけ。
+       押して歩く口があると、ジョイスティックを離した指や置き直した指が「押した」に取られ、行き先が勝手に替わっていた（あやと 2026-12-09） */
+    if (mode === "near") return;
     /* 引きで押しても何も起きない（遊びの場所へ降りるワープを置かない。G-128・G-129） */
     if (peekS === null && mode === "far") return;
     /* 会話中に島を押したら、閉じるのは会話の板の持ち主（描き手は歩かない） */
@@ -3421,6 +3465,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     me.walking = moving;
     me.walkT = moving ? me.walkT + dt : 0;
+    /* 自動で歩く道が終わった・止められた（着いた・ジョイスティック・矢印・見わたす）ら、ボタンを戻す */
+    if (autoRoute && !me.target) {
+      autoRoute = false;
+      emitRoute();
+    }
     avatar.position.set(me.x, me.y);
     avatar.zIndex = me.y + 0.5;
     shadow.position.set(me.x, me.y);
@@ -3429,6 +3478,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       const i = moving ? Math.floor(me.walkT / 0.15) % AYATO_WALK_FRAMES : AYATO_WALK_REST;
       fig.texture = ayatoFrames[me.dir][i];
       fig.scale.set(me.dir === "side" && !me.left ? -AYATO_K : AYATO_K, AYATO_K);
+      flipHeld(me.dir === "side" && !me.left);
       body.y = moving && (i === 1 || i === 3) ? -AYATO_WALK_LIFT * AYATO_K : 0;
       body.rotation = 0;
     } else {
@@ -3579,6 +3629,22 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       ev.onFolk(f ? { icon: f.icon } : null);
     }
   }
+  /** いま決めるボタンが効く畑の区画（柵の中で、足元から区画のまん中まで `BED_REACH` 以内のいちばん近いもの） */
+  let bedFocus: string | null = null;
+  const BED_REACH = 70;
+  function bedUnderfoot(): string | null {
+    if (!farmDef || geo.farmDist(me.x, me.y) > 0) return null;
+    let best: string | null = null;
+    let bd = BED_REACH;
+    for (const b of beds.values()) {
+      const d = Math.hypot(me.x - b.x, (me.y - (b.y - farmDef.bed.d / 2)) * 1.4);
+      if (d < bd) {
+        bd = d;
+        best = b.id;
+      }
+    }
+    return best;
+  }
   function stepFocus(now: number) {
     if (mode !== "near" || tr) return;
     if (talkF) return;
@@ -3596,6 +3662,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     if (fBest && fRatio < near.ratio) setFocus(null, fBest);
     else setFocus(near.spot, null);
+    /* 畑の柵の中では、足元にいちばん近い区画に決めるボタンが効く（G-150。押して区画を選ぶ口は無くした。G-149） */
+    const bedNow = focus === "farm" ? bedUnderfoot() : null;
+    if (bedNow !== bedFocus) {
+      bedFocus = bedNow;
+      ev.onFarmBed?.(bedNow);
+    }
 
     /* 押した建物・住人の前に着いた（歩き終わった・届く所に居る） */
     if (me.arrive && !me.target && !paused) {
@@ -4207,6 +4279,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     },
     walkTo,
     setRoute,
+    walkRoute,
     tapAt,
     setMode,
     setFar(out) {

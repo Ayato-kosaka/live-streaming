@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Gull } from "../island/Guide";
+import IslandIcon from "./IconCore";
 import IslandNav from "./IslandNav";
 import PlaceList, { ALL_HREF, ALL_LABEL } from "./PlaceList";
 import MeButton from "./MeButton";
@@ -88,8 +88,10 @@ export function IslandHeader({
             （島を HTML で開いた人は `.txt` を取っていない）。この札は
             全部の面の頭に居るので、**島じゅうのどの面を開いても 105KB 増える。**
             押されるかどうかは分からないが、105KB は必ず払う。 */}
+        {/* 島へ戻る口の印は**島**（あやと 2026-12-09「左上に鳥を押すと島に戻れるけど、島アイコンにして欲しい」）。
+            鳥（案内鳥）は話す役の印で、行き先の印ではない。砂浜の「島にもどる」も同じ印（記録 #363） */}
         <Link prefetch={false} href="/" className="ih-home">
-          <Gull size={26} shadow={false} />
+          <IslandIcon name="island" size={30} />
           <b>あやと島</b>
         </Link>
         {/* 狭い画面の「いま、どこ」。札の朱枠が消えるぶんを字で言う。
@@ -170,7 +172,7 @@ export function IslandFooter() {
     <footer className="ifoot">
       {/* 上の帯の「あやと島」と同じ行き先。二重に先読みしても意味がない */}
       <Link href="/" className="ifoot-back" prefetch={false}>
-        <Gull size={24} shadow={false} /> {UI.backToIsland}
+        <IslandIcon name="island" size={26} /> {UI.backToIsland}
       </Link>
       <nav aria-label="島に建っているもの">
         <PlaceList />

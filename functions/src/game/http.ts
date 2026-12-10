@@ -63,7 +63,7 @@ export type GameDeps = {
   /**
    * 描いたキャラクターを持つ人か（`wardrobe.ts` の `hasCharacter`。G-28・0051 決定2）。
    * 引き当ては着せ替えの口と同じ（結んだチャンネルで1人だけ当たる。C-4）。
-   * `wear` のときだけ呼ぶ。**借りていなければ、持っていないとみなす**（持たせる道を開けない）。
+   * `wear` のときだけ呼ぶ（持った品をキャラクターへ写すかを決める）。**借りていなければ、持っていないとみなす**（写さない）。
    * 借りる形にする理由は `syncHeld` と同じ
    */
   hasCharacter?: (channelId: string | undefined) => Promise<boolean>;
@@ -248,8 +248,8 @@ export async function handleGame(
     }
     await ensureLife(who.uid, now);
     const me = await loadMe(who.uid, now, ads);
-    /* 持たせる板を出すかは、口が `wear` を断るのと同じ引き当てで決める（G-28）。
-       画面の側で別に決めると、出した板で押して断られる人が出る */
+    /* 近景で描いた姿で歩くか、あやとの決まった姿で歩くかは、写す先を決めるのと同じ引き当てで決める。
+       着せ替え・ペットは、どちらの姿でもできる（G-28 を改めた） */
     const character = deps.walkPass ?
       await deps.walkPass(who.uid, who.channelId) :
       deps.hasCharacter ? await deps.hasCharacter(who.channelId) : false;
@@ -271,11 +271,9 @@ export async function handleGame(
     refuse(res, 429, "limit");
     return true;
   }
-  /* **持たせるのは、描いたキャラクターを持つ人だけ**（G-28）。決めるのは `reduce`
-     （同じ番号の2度目は前の結果を返す、を先にするため）で、ここは引いて渡すだけ。
-     ペットを迎えるときも引く（連れて歩けない人にコインを払わせない。G-99）。
-     ほかの操作では引かない（読みを増やさない） */
-  const character = act?.type === "wear" || act?.type === "pet.buy" ?
+  /* 持つ・連れるはキャラクターの有無で分けない（G-28 を改めた）。引くのは、持ったものを
+     キャラクターの札（アラート・住人）へ写すかを決めるためだけ。着せ替えのときだけ引く（読みを増やさない） */
+  const character = act?.type === "wear" ?
     (deps.hasCharacter ? await deps.hasCharacter(who.channelId) : false) :
     undefined;
   const out: Out = act ?
@@ -285,7 +283,8 @@ export async function handleGame(
      着せ替えから外れる（G-127） */
   const worn = act?.type === "wear" ||
     (act?.type === "pet.walk" && out.ok && out.got?.sick === true);
-  if (out.ok && worn && deps.syncHeld) {
+  /* キャラクターの無い人の着せ替えは、写す先が無いので写さない */
+  if (out.ok && worn && deps.syncHeld && character !== false) {
     await deps.syncHeld(who.uid, who.channelId).catch((e: unknown) => {
       const why = e instanceof Error ? e.message : "?";
       logger.warn(`game: held sync failed (${why})`);

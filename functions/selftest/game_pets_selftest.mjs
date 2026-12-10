@@ -14,6 +14,7 @@
  * 9. ご飯は、連れている子に自分で作ったことのある料理を1皿。`PET.feedAt` を超えていれば full。
  *    あげると満腹度 +`PET.feedGain`、ペットの経験値（G-126）
  * 10. 病院代を払うと治り、満腹度 `PET.healFull` で戻る。足りなければ coins（G-127）
+ * 12. 病院代は子ごとに違い、その子の値段の8割（G-127。あやと 2026-12-09）
  * 11. 歩いた距離（`pet.walk`）は1日の枠を `game-walk` で数え、ほかの操作の枠（`game-act`）を使わない
  *
  * ## 対照
@@ -178,16 +179,19 @@ const checks = [
     },
   },
   {
-    name: "7 描いたキャラクターの無い人は、ペットを迎えられない（no-character。コインは減らない）",
+    name: "7 描いたキャラクターの無い人も、ペットを迎えて連れて歩ける（G-28 を改めた。あやと 2026-12-09）",
     run: async (E) => {
-      await E.me("Bearer b");
+      const m = await E.me("Bearer b");
+      if (m.body.character !== false) return `b の /me が character=${m.body.character}（確かめになっていない）`;
       E.poke(E.pid(UID.b), (v) => {
         v.coins = CHEAP.price * 4;
       });
       const r = await E.act("Bearer b", {type: "pet.buy", pet: CHEAP.id});
-      if (r.body.ok || r.body.why !== "no-character") return `迎えられた ${why(r)}`;
-      if (r.body.me.coins !== CHEAP.price * 4 || r.body.me.pets.length) return `変わった ${why(r)}`;
-      return true;
+      if (!r.body.ok) return `迎えられない ${why(r)}`;
+      if (r.body.me.coins !== CHEAP.price * 3 || !r.body.me.pets.includes(CHEAP.id)) return `払いか子が違う ${why(r)}`;
+      const wear = {dish: null, x: 0.7, y: 0.6, s: 0.3, pet: CHEAP.id};
+      const w = await E.act("Bearer b", {type: "wear", wear});
+      return (w.body.ok && w.body.me.wear.pet === CHEAP.id) || `連れて歩けない ${why(w)}`;
     },
   },
   {
@@ -265,6 +269,24 @@ const checks = [
     },
   },
   {
+    /* あやと 2026-12-09「動物病院は治す動物ごとに値段を変えて欲しい。8割とか？」。式は口の外（この確かめ）にも書いて、写しにしない */
+    name: "12 病院代は子ごとに違い、その子の値段の8割（G-127）",
+    run: async (E) => {
+      const DEAR = R.PETS[R.PETS.length - 1];
+      const fee = Math.round(DEAR.price * 0.8);
+      if (fee === Math.round(CHEAP.price * 0.8)) return "値段の違う子が無い（確かめにならない）";
+      /* ちょうど8割を持たせて治す。治って残りが 0 なら、払ったのはちょうど8割（足りないときの coins は 10 が見る） */
+      await rich(E, fee);
+      E.poke(E.pid(UID.a), (v) => {
+        v.pets = [DEAR.id];
+        v.petState = {[DEAR.id]: {full: 0, sick: true}};
+      });
+      const ok = await E.act("Bearer a", {type: "pet.heal", pet: DEAR.id});
+      if (!ok.body.ok) return `ちょうど8割で治らない ${why(ok)}`;
+      return ok.body.me.coins === 0 || `8割と違う額を払った（残り ${ok.body.me.coins}）`;
+    },
+  },
+  {
     name: "11 歩いた距離は game-walk の枠で数え、ほかの操作の枠を使わない",
     run: async (E) => {
       await rich(E, CHEAP.price);
@@ -287,8 +309,11 @@ const checks = [
 
 const breaks = {
   petChar: {
-    why: "迎えるときにキャラクターを見ない",
-    patches: {"game/reducer": [["if (!env.character)", "if (false)"]]},
+    why: "前の決まりに戻して、迎えるときにキャラクターの無い人を断る",
+    patches: {
+      "game/http": [["act.type) === \"wear\" ?", "act.type) === \"wear\" || (act && act.type === \"pet.buy\") ?"]],
+      "game/reducer": [["if (next.pets.includes(p.id))", "if (!env.character) return no(\"no-character\"); if (next.pets.includes(p.id))"]],
+    },
     red: [checks[6].name],
   },
   owned: {
@@ -329,6 +354,11 @@ const breaks = {
   walkQuota: {
     why: "歩いた距離を、ほかの操作と同じ枠で数える",
     patches: {"game/http": [['=== "pet.walk" ? "game-walk" : "game-act"', '=== "pet.walk" ? "game-act" : "game-act"']]},
+    red: [checks[11].name],
+  },
+  healFlat: {
+    why: "病院代を子ごとに変えない（いちばん安い子の値段で決める）",
+    patches: {"game/reducer": [["const price = (0, rules_gen_1.healPrice)(act.pet);", "const price = (0, rules_gen_1.healPrice)(rules_gen_1.PETS[0].id);"]]},
     red: [checks[10].name],
   },
   healCoins: {

@@ -52,7 +52,7 @@ export default function ShopSheet({ p }: { p: Play }) {
           <Coin n={p.me.coins} size={18} />
         </span>
       </div>
-      {broke && <p className="g-note">おつかいや売店で、コインがたまります。</p>}
+      {broke && <p className="g-note">冒険や売店で、コインがたまります。</p>}
       <ul className="g-list">
         {list.map(({ slug, price, open, level }) => {
           const have = p.me.recipes.includes(slug);

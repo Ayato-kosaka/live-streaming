@@ -171,6 +171,27 @@ export function sNear(W: number, H: number): number {
   return W < PHONE_MAX ? byW : Math.min(byW, H / SPAN_H_NEAR);
 }
 
+/** 畑の柵の当たりの厚み（単位。辺の線から内と外へ、この半分ずつ）。G-150 */
+export const FARM_FENCE_T = 16;
+/** 畑の門の通れる幅の半分（単位）。主人公の横幅（約 30）が門の柱に掛からずに通れる */
+export const FARM_GATE_HALF = 34;
+/**
+ * 畑の柵の当たり（G-150）。柵の4辺を細い矩形にして返し、門（`gate`）が乗る辺だけは門の幅を空ける。
+ * 柵の中は当たりを持たないので、畝の上を歩ける（区画に近づくと、決めるボタンがその区画に効く）
+ */
+export function farmFence(f: { box: Rect; gate: XY }): Rect[] {
+  const [x0, y0, x1, y1] = f.box;
+  const [gx, gy] = f.gate;
+  const h = FARM_FENCE_T / 2;
+  const G = FARM_GATE_HALF;
+  /* 辺ごとに、門がその辺の上に在れば2つに割る */
+  const across = (y: number): Rect[] =>
+    Math.abs(gy - y) < 2 ? [[x0 - h, y - h, gx - G, y + h], [gx + G, y - h, x1 + h, y + h]] : [[x0 - h, y - h, x1 + h, y + h]];
+  const down = (x: number): Rect[] =>
+    Math.abs(gx - x) < 2 ? [[x - h, y0 - h, x + h, gy - G], [x - h, gy + G, x + h, y1 + h]] : [[x - h, y0 - h, x + h, y1 + h]];
+  return [...across(y0), ...across(y1), ...down(x0), ...down(x1)];
+}
+
 /** これより近づいたら、その遊び場の札（大きいボタン1つ）が出る */
 export const REACH = 112;
 /** かまどの広場は広いので、広場の中ならどこでも（立つ所は北の門の内。南のふちまで 260） */
@@ -451,8 +472,8 @@ export function makeGeo(def: IslandDef) {
       ...(s.bridge ? { plot: s.id } : {}),
     })),
     ...(kitchen.colonnade ?? []).map((c) => ({ id: c.id, r: c.foot })),
-    /* 畑の柵の中は歩けない（家の足元と同じ。区画を押すと門の前まで歩く。決定の記録 0066 段2） */
-    ...(def.farm ? [{ id: "farm", r: def.farm.box }] : []),
+    /* 畑は柵の4辺だけが当たり。柵の中（畝の上も）は歩ける・門の幅は空ける（G-150。0066 段2 の「柵の中は歩けない」を改めた） */
+    ...(def.farm ? farmFence(def.farm).map((r) => ({ id: "farm", r })) : []),
   ];
   const inFoot = (x: number, y: number) =>
     feet.some((f) => x > f.r[0] && x < f.r[2] && y > f.r[1] && y < f.r[3] && !(f.plot && open[f.plot]));

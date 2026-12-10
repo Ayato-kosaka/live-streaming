@@ -15,8 +15,8 @@
  *   `out`    … ログインしていない人から始める（ログインの板を見る）
  *   `ads`    … 広告の見本を出す（本物の広告は入れない。G-57）
  *   `jewels` … はじめのジュエル（`SKIP.starterJewels`）に加えて、少し多く持って始める
- *   `nochar` … 描いたキャラクターの無い人として振る舞う（`me.character` が false。`wear` は
- *              `no-character` で断る。G-28）。`?gamemock=1&nochar=1` でも同じ
+ *   `nochar` … 描いたキャラクターの無い人として振る舞う（`me.character` が false。あやとの決まった姿で
+ *              歩く。着せ替え・ペットは持っている人と同じにできる。G-28）。`?gamemock=1&nochar=1` でも同じ
  *   `char`   … 前の書きかた。**いまは既定がキャラクターを持っている人**なので、付けても変わらない
  *   `rich`   … コインを多く持って始める（ペット屋・レシピ屋・種屋を見るため）
  *   `levels` … 4つの趣味がそれぞれレベル4から始める（レベルで増えるものを見るため）
@@ -603,8 +603,7 @@ function doAct(w: World, me: Me, a: ActBody, got: Got): ActResult {
       return ok();
     }
     case "wear": {
-      /* 口と同じく、描いたキャラクターの無い人には持たせない（G-28） */
-      if (!hasChar()) return no("no-character", me);
+      /* 口と同じく、キャラクターの有無で分けない（G-28 を改めた。あやと 2026-12-09） */
       const v = a.wear;
       const inRange = (n: number, [lo, hi]: readonly [number, number]) => Number.isFinite(n) && n >= lo && n <= hi;
       if (!inRange(v.x, WEAR_RANGE.x) || !inRange(v.y, WEAR_RANGE.y) || !inRange(v.s, WEAR_RANGE.s)) return no("bad-request", me);
@@ -619,7 +618,6 @@ function doAct(w: World, me: Me, a: ActBody, got: Got): ActResult {
     case "pet.buy": {
       const p = findPet(a.pet);
       if (!p) return no("bad-request", me);
-      if (!hasChar()) return no("no-character", me);
       if (me.pets.includes(p.id)) return no("owned", me);
       if (lv("pet") < petLevel(p.id)) return no("locked", me);
       if (me.coins < p.price) return no("coins", me);

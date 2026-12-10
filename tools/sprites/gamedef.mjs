@@ -762,6 +762,22 @@ if (DEF.farm && !DECOR_ONLY) {
     standOk && beds === FIELDS.length && F.beds.length >= FIELDS.length,
     `門の前 (${F.stand.join(", ")}) ${standOk ? "歩ける" : "歩けない"}・置き場 ${F.beds.length}・FIELDS ${FIELDS.length}`,
   );
+  /* 畑の中は歩ける（G-150。あやと 2026-12-09「畑の中を、歩けるようにして欲しい」）: 門の間と、門のすぐ内と、どの畝のまん中も歩ける。
+     見る点は、いまの定義の門と畝から取る（対照の定義でも同じ点を見る） */
+  const farmInside = (def) => {
+    const g = makeGeo(def);
+    const out = [];
+    const [gx, gy] = F.gate;
+    if (!g.walkable(gx, gy)) out.push(`門の間 (${gx}, ${gy})`);
+    if (!g.walkable(gx, gy - 24)) out.push(`門のすぐ内 (${gx}, ${gy - 24})`);
+    for (const [bx, by] of F.beds) if (!g.walkable(bx, by - F.bed.d / 2)) out.push(`畝 (${bx}, ${by})`);
+    return out;
+  };
+  const inside = farmInside(DEF);
+  row("畑", "畑の中を歩ける（門の間・門のすぐ内・どの畝のまん中も）", inside.length === 0, inside.length ? `歩けない: ${inside.join("・")}` : `門 1・畝 ${F.beds.length} とも歩ける`);
+  const shut = clone(DEF);
+  shut.farm.gate = [F.box[0] - 300, F.gate[1]];
+  control("畑", "門を柵の外へずらした定義（柵が閉じて中へ入れない）", farmInside(shut));
 }
 
 /* ------------------------------------------------------------ 飾りを置き直す（--decor） */
