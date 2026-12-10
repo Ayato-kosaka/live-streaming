@@ -532,8 +532,9 @@
     "alt": "表面に小さな穴が並ぶ、バターのしみたクランペット"
    },
    "real-ale": {
-    "desc": "a pint of real ale: a classic pint glass of amber ale with a creamy white head, standing on a dark wooden bar counter, with the brass hand pump (no label) behind it, softly out of focus.",
-    "alt": "木のカウンターの、琥珀色のエールのパイント・グラスと手動のポンプ"
+    "v": 2,
+    "desc": "a pint of real ale: a classic pint glass of amber ale with a creamy white head, standing on a light wooden table, with a bright, airy background and soft daylight, no pub interior, no hand pump, no text or logo on the glass, no cloth.",
+    "alt": "明るい木のテーブルに置いた、琥珀色のエールのパイント・グラス"
    },
    "cider": {
     "desc": "English cider: a glass of golden sparkling cider with fine bubbles, on a wooden table, with a halved red-and-green apple and a whole apple beside it.",
