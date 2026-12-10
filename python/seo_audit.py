@@ -1178,6 +1178,14 @@ PRESETS = {
         # リエージュ（記事だけの街。2026-12-10 に入口の面と記事3本の公開前の印を外した。ADR 0045）
         "jsonld:/travel/belgium/liege=BreadcrumbList+ItemList",
         "jsonld:/travel/belgium/liege/waffle=Article", "jsonld:/travel/belgium/liege/walk=Article", "jsonld:/travel/belgium/liege/outdoors=Article",
+        # ロンドン（行った街。2026-12-10 に公開前の印を外した。ソフィアと同じ線）と、イギリスの記事だけの街6つ（入口の面と記事。ADR 0045）
+        "jsonld:/travel/uk/london=Article+ItemList+FAQPage",
+        "jsonld:/travel/uk/birmingham=BreadcrumbList+ItemList", "jsonld:/travel/uk/birmingham/balti=Article",
+        "jsonld:/travel/uk/liverpool=BreadcrumbList+ItemList", "jsonld:/travel/uk/liverpool/dock=Article",
+        "jsonld:/travel/uk/chester=BreadcrumbList+ItemList", "jsonld:/travel/uk/chester/walls=Article",
+        "jsonld:/travel/uk/glasgow=BreadcrumbList+ItemList", "jsonld:/travel/uk/glasgow/walk=Article",
+        "jsonld:/travel/uk/bath=BreadcrumbList+ItemList", "jsonld:/travel/uk/bath/roman-baths=Article",
+        "jsonld:/travel/uk/bristol=BreadcrumbList+ItemList", "jsonld:/travel/uk/bristol/walk=Article",
         "jsonld-bad=0", "crumbs=jsonld", "time-plain<=1", "tools-noindex=all",
         # img-main-blank: 58 → 40（2026-11-18。国の面の配信の小さな絵に alt。#1296）→ 29（2026-12-08。国の面・北欧の面の写真に alt。
         # 手元の書き出しで測った値。配ったあとの本番も同じになる）
