@@ -702,7 +702,7 @@ book = {
 compose = {
     "_meta": {
         "何か": "ロンドンのガイドブックの面（/travel/uk/london）の組み立て。材料（guidebook.json）にあるのは事実で、ここにあるのは選びかたと並べかただけ。焼くのは python/guidebook_bake.py",
-        "行った": "行った（窓の肉付け・話・記事）は配信の facts の行だけを結ぶ（went・items の story と article。記事の台本は同じ置き場の guard.json・notting-hill.json）。骨組みの字には混ぜない",
+        "行った": "行った（窓の肉付け・話・記事）は配信の facts の行だけを結ぶ（went・items の story と article。記事の台本は同じ置き場の guard.json）。骨組みの字には混ぜない",
         "どんな街": "問いは日本語のガイドがロンドンを語る3つ（材料の about.why_src）。前の街の問いを写していない",
         "題": "「ロンドン観光ガイド」が頭（docs/island-misses.md #332・#333）",
     },
@@ -726,8 +726,7 @@ compose = {
                                      "facts": [f"{GUARD}@1680#quote", f"{GUARD}@2100#quote"], "first": True},
                            "article": "guard"},
         "see/portobello": {"story": {"text": "屋台には、パティなど各国の料理が並んでいました。行きたかった店は、土曜しか開いておらず、撮影も禁止でした。",
-                                     "facts": [f"{CRAWL}@4500#fact", f"{CRAWL}@5640#caution"]},
-                           "article": "notting-hill"},
+                                     "facts": [f"{CRAWL}@4500#fact", f"{CRAWL}@5640#caution"]}},
     },
     "about": {"bigben": {"q": "ビッグ・ベンって、塔？鐘？", "icon": "tower"}, "royal": {"q": "王室の街って、どこが？", "icon": "crown"},
               "meridian": {"q": "なぜ世界の時間の基準？", "icon": "hourglass"}},

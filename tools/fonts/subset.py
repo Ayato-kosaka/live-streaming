@@ -375,7 +375,6 @@ SOLO = [
     "travel/uk/bath/roman-baths",
     "travel/uk/bristol/walk",
     "travel/uk/london/guard",
-    "travel/uk/london/notting-hill",
     "travel/belgium/liege/waffle",
     "travel/belgium/liege/walk",
     "travel/belgium/liege/outdoors",

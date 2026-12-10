@@ -1719,11 +1719,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
      },
      "story": [
       "屋台には、パティなど各国の料理が並んでいました。行きたかった店は、土曜しか開いておらず、撮影も禁止でした。"
-     ],
-     "more": {
-      "href": "/travel/uk/london/notting-hill",
-      "title": "ノッティングヒルとポートベローを雨の中で歩いてきた【2025年1月】"
-     }
+     ]
     },
     "geo": {
      "lat": 51.516086,
@@ -4289,6 +4285,6 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-05",
  "updated": "2026-12-11",
- "hash": "278c30b720b98d7e"
+ "hash": "9dd09a6357a77074"
 }
 /* END GUIDE */;
