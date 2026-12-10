@@ -1,0 +1,62 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "1wQXy-RaWN4__clips",
+ "mode": "clips",
+ "dest": "1wQXy-RaWN4/clips",
+ "video": "1wQXy-RaWN4",
+ "channel": null,
+ "request": "shorts/requests/clips-1wQXy-RaWN4-feas1209-p1.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "clips": "ok",
+  "sheets": "ok"
+ },
+ "counts": {
+  "sheets": 16,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 16,
+  "clips_ok": 16,
+  "clip_seconds": 91.4,
+  "channel_entries": 0,
+  "files": 40
+ },
+ "bytes": {
+  "plain": 33953480,
+  "tar_gz": 33798906,
+  "encrypted": 33798912
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 33798912,
+   "sha256": "3cd4f5c995e067777d6802bb37e1dea2da11275e14fb54a51e4789043eedaa4b"
+  }
+ ],
+ "hmac_sha256": "ed39c9855b58e060ebd1141ae81adf325be63e7c0939d9de9d730e8e5e6933ba",
+ "pubkey_sha256": "d4b10427127532be01d8e2864b52089151fe7bfa7f63d3f3b59943aa5a11dcee",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48629850036",
+ "created_at": "2026-12-10T19:55:20+00:00",
+ "sheets": {
+  "key_file": "sheets.key.enc",
+  "encrypted_files": [
+   {
+    "name": "sheets.enc",
+    "bytes": 849936,
+    "sha256": "fde4d6197cf6215e2296b6f5dc29f389b10253cb5e5006e198f73a70e0e5ea91"
+   }
+  ],
+  "hmac_sha256": "a8c62d95a2a77843e8c5ef239d5433072f6e54e5ce177a10263a0440f972d2b4",
+  "files": 20,
+  "sheets": 16,
+  "bytes": {
+   "plain": 897440,
+   "tar_gz": 849930,
+   "encrypted": 849936
+  }
+ }
+}
