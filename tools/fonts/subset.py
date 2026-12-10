@@ -368,6 +368,8 @@ SOLO = [
     "travel/belgium/liege/waffle",
     "travel/belgium/liege/walk",
     "travel/belgium/liege/outdoors",
+    "travel/belgium/brussels/choco-moules",
+    "travel/belgium/brussels/saturday",
     "travel/germany/cologne",
     "travel/germany/cologne/arrival",
     "travel/germany/cologne/cathedral",
