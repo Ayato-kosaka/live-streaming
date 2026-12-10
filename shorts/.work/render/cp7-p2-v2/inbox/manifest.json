@@ -1,0 +1,34 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "render__cp7-p2-v2",
+ "mode": "render",
+ "dest": "render/cp7-p2-v2/inbox",
+ "video": null,
+ "channel": null,
+ "request": "shorts/render/cp7-p2-v2.json",
+ "status": "ok",
+ "stages": {
+  "render": "ok"
+ },
+ "counts": {
+  "files": 1
+ },
+ "bytes": {
+  "plain": 1006,
+  "tar_gz": 819,
+  "encrypted": 832
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 832,
+   "sha256": "d592c5c17ab6b705d6f72f96c43743fb0f70bad8e01e03b485b926572e0c2407"
+  }
+ ],
+ "hmac_sha256": "375edaf7768e225b7aeba89f56bf8087e002c45a4c1070deb27a50da428ff07c",
+ "pubkey_sha256": "5fff861150373be80900a03d4962d0f5dad5bcd20cb15e7f5f715f04708af47b",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": null,
+ "created_at": "2026-12-10T15:52:01+00:00",
+ "nonce": "52a74a8c2340a957641f3854"
+}
