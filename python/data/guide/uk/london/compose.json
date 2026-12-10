@@ -1,7 +1,7 @@
 {
  "_meta": {
   "何か": "ロンドンのガイドブックの面（/travel/uk/london）の組み立て。材料（guidebook.json）にあるのは事実で、ここにあるのは選びかたと並べかただけ。焼くのは python/guidebook_bake.py",
-  "行った": "行った（窓の肉付け・話・一言・記事）は行った担当が足す。ここには置かない（#324）",
+  "行った": "行った（窓の肉付け・話・記事）は配信の facts の行だけを結ぶ（went・items の story と article。記事の台本は同じ置き場の guard.json）。骨組みの字には混ぜない",
   "どんな街": "問いは日本語のガイドがロンドンを語る3つ（材料の about.why_src）。前の街の問いを写していない",
   "題": "「ロンドン観光ガイド」が頭（docs/island-misses.md #332・#333）"
  },
@@ -28,7 +28,39 @@
  },
  "cards": {},
  "say": {},
- "items": {},
+ "items": {
+  "todo/guard": {
+   "story": {
+    "text": "式まであと25分で場所取りを始めたら、門前はもう人で占領されていて、間に合いませんでした。自信がない人は、2時間前から並んだほうがいいです。",
+    "facts": [
+     "CgW9Nzqvix4@2130#place",
+     "CgW9Nzqvix4@2010#caution",
+     "CgW9Nzqvix4@900#caution"
+    ]
+   },
+   "article": "guard"
+  },
+  "see/buckingham": {
+   "story": {
+    "text": "門が見えて、金色の像が現れたとき、涙が出てきました。ずっと鳥だと思っていた像は、ビクトリア像でした。",
+    "facts": [
+     "CgW9Nzqvix4@1680#quote",
+     "CgW9Nzqvix4@2100#quote"
+    ],
+    "first": true
+   },
+   "article": "guard"
+  },
+  "see/portobello": {
+   "story": {
+    "text": "屋台には、パティなど各国の料理が並んでいました。行きたかった店は、土曜しか開いておらず、撮影も禁止でした。",
+    "facts": [
+     "fqk0KVAqMps@4500#fact",
+     "fqk0KVAqMps@5640#caution"
+    ]
+   }
+  }
+ },
  "about": {
   "bigben": {
    "q": "ビッグ・ベンって、塔？鐘？",

@@ -787,7 +787,66 @@
      "seen": "2026-12-05"
     }
    ],
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "CgW9Nzqvix4@900#place",
+      "ref": "01-03 0:15:00",
+      "video": "CgW9Nzqvix4",
+      "t": 900,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=CgW9Nzqvix4&t=900s"
+     },
+     {
+      "id": "CgW9Nzqvix4@900#caution",
+      "ref": "01-03 0:15:00",
+      "video": "CgW9Nzqvix4",
+      "t": 900,
+      "kind": "caution",
+      "url": "https://www.youtube.com/watch?v=CgW9Nzqvix4&t=900s"
+     },
+     {
+      "id": "CgW9Nzqvix4@1770#fact",
+      "ref": "01-03 0:29:30",
+      "video": "CgW9Nzqvix4",
+      "t": 1770,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=CgW9Nzqvix4&t=1770s"
+     },
+     {
+      "id": "CgW9Nzqvix4@2010#caution",
+      "ref": "01-03 0:33:30",
+      "video": "CgW9Nzqvix4",
+      "t": 2010,
+      "kind": "caution",
+      "url": "https://www.youtube.com/watch?v=CgW9Nzqvix4&t=2010s"
+     },
+     {
+      "id": "CgW9Nzqvix4@2130#place",
+      "ref": "01-03 0:35:30",
+      "video": "CgW9Nzqvix4",
+      "t": 2130,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=CgW9Nzqvix4&t=2130s"
+     },
+     {
+      "id": "CgW9Nzqvix4@2550#caution",
+      "ref": "01-03 0:42:30",
+      "video": "CgW9Nzqvix4",
+      "t": 2550,
+      "kind": "caution",
+      "url": "https://www.youtube.com/watch?v=CgW9Nzqvix4&t=2550s"
+     },
+     {
+      "id": "CgW9Nzqvix4@3180#fact",
+      "ref": "01-03 0:53:00",
+      "video": "CgW9Nzqvix4",
+      "t": 3180,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=CgW9Nzqvix4&t=3180s"
+     }
+    ]
+   },
    "links": {
     "see": [
      "buckingham"
@@ -795,6 +854,12 @@
    },
    "photo": {
     "drawn": "do"
+   },
+   "scene": {
+    "id": "CgW9Nzqvix4@2130#place",
+    "video": "CgW9Nzqvix4",
+    "t": 2130,
+    "url": "https://www.youtube.com/watch?v=CgW9Nzqvix4&t=2130s"
    }
   },
   {
@@ -1909,7 +1974,50 @@
      }
     ]
    },
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "CgW9Nzqvix4@1650#place",
+      "ref": "01-03 0:27:30",
+      "video": "CgW9Nzqvix4",
+      "t": 1650,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=CgW9Nzqvix4&t=1650s"
+     },
+     {
+      "id": "CgW9Nzqvix4@1680#quote",
+      "ref": "01-03 0:28:00",
+      "video": "CgW9Nzqvix4",
+      "t": 1680,
+      "kind": "quote",
+      "url": "https://www.youtube.com/watch?v=CgW9Nzqvix4&t=1680s"
+     },
+     {
+      "id": "CgW9Nzqvix4@2100#quote",
+      "ref": "01-03 0:35:00",
+      "video": "CgW9Nzqvix4",
+      "t": 2100,
+      "kind": "quote",
+      "url": "https://www.youtube.com/watch?v=CgW9Nzqvix4&t=2100s"
+     },
+     {
+      "id": "CgW9Nzqvix4@2550#caution",
+      "ref": "01-03 0:42:30",
+      "video": "CgW9Nzqvix4",
+      "t": 2550,
+      "kind": "caution",
+      "url": "https://www.youtube.com/watch?v=CgW9Nzqvix4&t=2550s"
+     },
+     {
+      "id": "CgW9Nzqvix4@3180#fact",
+      "ref": "01-03 0:53:00",
+      "video": "CgW9Nzqvix4",
+      "t": 3180,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=CgW9Nzqvix4&t=3180s"
+     }
+    ]
+   },
    "lat": 51.500835,
    "lon": -0.143005,
    "coord_src": [
@@ -1957,6 +2065,12 @@
      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Buckingham_Palace_London_Morning_2020_01_%28cropped%29.jpg/500px-Buckingham_Palace_London_Morning_2020_01_%28cropped%29.jpg",
      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Buckingham_Palace_London_Morning_2020_01_%28cropped%29.jpg/960px-Buckingham_Palace_London_Morning_2020_01_%28cropped%29.jpg"
     }
+   },
+   "scene": {
+    "id": "CgW9Nzqvix4@1650#place",
+    "video": "CgW9Nzqvix4",
+    "t": 1650,
+    "url": "https://www.youtube.com/watch?v=CgW9Nzqvix4&t=1650s"
    }
   },
   {
@@ -2880,7 +2994,34 @@
      }
     ]
    },
-   "went": false,
+   "went": {
+    "facts": [
+     {
+      "id": "fqk0KVAqMps@4410#place",
+      "ref": "01-05 1:13:30",
+      "video": "fqk0KVAqMps",
+      "t": 4410,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=fqk0KVAqMps&t=4410s"
+     },
+     {
+      "id": "fqk0KVAqMps@4500#fact",
+      "ref": "01-05 1:15:00",
+      "video": "fqk0KVAqMps",
+      "t": 4500,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=fqk0KVAqMps&t=4500s"
+     },
+     {
+      "id": "fqk0KVAqMps@5640#caution",
+      "ref": "01-05 1:34:00",
+      "video": "fqk0KVAqMps",
+      "t": 5640,
+      "kind": "caution",
+      "url": "https://www.youtube.com/watch?v=fqk0KVAqMps&t=5640s"
+     }
+    ]
+   },
    "lat": 51.516086,
    "lon": -0.205117,
    "coord_src": [
@@ -2923,6 +3064,12 @@
      "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Portobello_Road_Market_Stall_2009-01-31.jpg/500px-Portobello_Road_Market_Stall_2009-01-31.jpg",
      "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Portobello_Road_Market_Stall_2009-01-31.jpg/960px-Portobello_Road_Market_Stall_2009-01-31.jpg"
     }
+   },
+   "scene": {
+    "id": "fqk0KVAqMps@4410#place",
+    "video": "fqk0KVAqMps",
+    "t": 4410,
+    "url": "https://www.youtube.com/watch?v=fqk0KVAqMps&t=4410s"
    }
   },
   {

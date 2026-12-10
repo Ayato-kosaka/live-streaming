@@ -1179,7 +1179,7 @@ PRESETS = {
         "jsonld:/travel/belgium/liege=BreadcrumbList+ItemList",
         "jsonld:/travel/belgium/liege/waffle=Article", "jsonld:/travel/belgium/liege/walk=Article", "jsonld:/travel/belgium/liege/outdoors=Article",
         # ロンドン（行った街。2026-12-10 に公開前の印を外した。ソフィアと同じ線）と、イギリスの記事だけの街6つ（入口の面と記事。ADR 0045）
-        "jsonld:/travel/uk/london=Article+ItemList+FAQPage",
+        "jsonld:/travel/uk/london=Article+ItemList+FAQPage", "jsonld:/travel/uk/london/guard=Article",
         "jsonld:/travel/uk/birmingham=BreadcrumbList+ItemList", "jsonld:/travel/uk/birmingham/balti=Article",
         "jsonld:/travel/uk/liverpool=BreadcrumbList+ItemList", "jsonld:/travel/uk/liverpool/dock=Article",
         "jsonld:/travel/uk/chester=BreadcrumbList+ItemList", "jsonld:/travel/uk/chester/walls=Article",

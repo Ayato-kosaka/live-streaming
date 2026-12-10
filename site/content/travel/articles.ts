@@ -85,6 +85,7 @@ import { ARTICLE as CHESTER_WALLS } from "./uk/chester-walls";
 import { ARTICLE as GLASGOW_WALK } from "./uk/glasgow-walk";
 import { ARTICLE as BATH_ROMAN_BATHS } from "./uk/bath-roman-baths";
 import { ARTICLE as BRISTOL_WALK } from "./uk/bristol-walk";
+import { ARTICLE as LONDON_GUARD } from "./uk/london-guard";
 import { ARTICLE as BAKU_BORDER_BUS } from "./azerbaijan/baku-border-bus";
 import { ARTICLE as LIEGE_WAFFLE } from "./belgium/liege-waffle";
 import { ARTICLE as LIEGE_WALK } from "./belgium/liege-walk";
@@ -191,6 +192,7 @@ const ARTICLES: Record<string, GuideArticle> = {
   "uk/glasgow/walk": GLASGOW_WALK,
   "uk/bath/roman-baths": BATH_ROMAN_BATHS,
   "uk/bristol/walk": BRISTOL_WALK,
+  "uk/london/guard": LONDON_GUARD,
   "belgium/liege/waffle": LIEGE_WAFFLE,
   "belgium/liege/walk": LIEGE_WALK,
   "belgium/liege/outdoors": LIEGE_OUTDOORS,
