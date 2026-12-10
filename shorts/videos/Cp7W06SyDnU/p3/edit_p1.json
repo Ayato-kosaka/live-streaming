@@ -1,19 +1,16 @@
 {
  "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
  "version": 2,
- "id": "cp7p3-p1",
+ "id": "p1",
  "style": "style_cp7.json",
  "sources": {
-  "f_f611a8bc23": {
-   "footage": "f611a8bc23"
-  },
-  "f_f68383692e": {
-   "footage": "f68383692e"
-  },
   "c2_02": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/p2/art/02_sb_label.mp4",
    "watermark": "prism_live",
    "t0": 60.0
+  },
+  "f_f68383692e": {
+   "footage": "f68383692e"
   },
   "f_fb1e1f5471": {
    "footage": "fb1e1f5471"
@@ -22,7 +19,7 @@
    "footage": "fd23c2afaf"
   },
   "c01": {
-   "path": "/dev/shm/cp7-p3-ingest/Cp7W06SyDnU/clips/01_0-20-00_0-28-30.mp4",
+   "path": "/dev/shm/cp7-sw-ingest/Cp7W06SyDnU/clips/01_0-20-00_0-28-30.mp4",
    "watermark": "prism_live",
    "t0": 1200.0
   },
@@ -32,8 +29,10 @@
   "f_f9d8c6c962": {
    "footage": "f9d8c6c962"
   },
-  "f_f5329a8d3a": {
-   "footage": "f5329a8d3a"
+  "c2_01": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/p2/art/01_sb_interior.mp4",
+   "watermark": "prism_live",
+   "t0": 0.0
   },
   "c2_04": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/p2/art/04_sb_logo.mp4",
@@ -44,61 +43,16 @@
    "path": "/tmp/claude-0/s/130715366494/scratchpad/p2/art/03_sb_labelclose.mp4",
    "watermark": "prism_live",
    "t0": 120.0
+  },
+  "f_fb902d6763": {
+   "footage": "fb902d6763"
   }
  },
  "cuts": [
   {
-   "src": "f_f611a8bc23",
-   "in": 122,
-   "out": 140,
-   "row": 0,
-   "zoom": {
-    "from": 1.06,
-    "to": 1.06,
-    "x": 0.6,
-    "y": 0.0
-   },
-   "note": "答え（F-020・F-093）。この動画でピントが合うのは 4.0〜4.7秒だけ（鮮明さ 223〜331）。題の帯は動かせない（字の見た目の指紋が変わる。F-084）ので、1.06 だけ上に寄せて札を帯の下（画の 0.54〜）へ下ろす。1.1 より寄せると 0〜0.5秒の窓が 200 を割る",
-   "shows": "カップの札「Ayado / To Go」の寄り（あやとの動画）",
-   "kind": "footage",
-   "scene": {
-    "key": "c:0e7b347895462299",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "間違えた名前Ayadoの札が写る",
-    "frames": 1,
-    "judge": "claude",
-    "at": "2026-12-10"
-   }
-  },
-  {
-   "src": "f_f68383692e",
-   "in": 0,
-   "out": 30,
-   "row": 0,
-   "note": "題の前半「ルーマニアのスタバで」（F-073）",
-   "shows": "石畳の通りのスタバの店先（あやとの動画）",
-   "kind": "footage",
-   "scene": {
-    "key": "c:593373ecec31d05b",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "話の舞台のスタバの店先",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-10"
-   }
-  },
-  {
    "src": "c2_02",
    "in": 0,
-   "out": 43,
+   "out": 42,
    "row": 0,
    "zoom": {
     "from": 1.0,
@@ -106,17 +60,38 @@
     "x": 0.55,
     "y": 0.62
    },
-   "note": "題の後半「間違えられた」。高画質の画像は 1.5秒目から（F-079）。札は画の 0.6 で題の帯にかぶらない。止め絵は 1.5秒未満で寄せ続ける（F-086）",
+   "note": "0秒目は答えの札（F-020）。知らない人の顔が写る札の動画 f611a8bc23 をやめ、くっきりした写真を寄せ続けて動かす（F-086・F-116）。札は画の 0.6 で題の帯の下",
    "shows": "カップの札「Ayado / To Go」が見えるスタバのカップ（あやとの写真）",
    "kind": "card",
    "scene": {
-    "key": "c:ea51cbc2795e8f69",
+    "key": "c:b504b14e37aed12b",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "Ayadoの札のカップが見える",
+    "why": "札にAyadoとTo Goが写り、間違いの中身が見える",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
+  },
+  {
+   "src": "f_f68383692e",
+   "in": 0,
+   "out": 49,
+   "row": 0,
+   "note": "題の前半「ルーマニアのスタバで」の場所。1.4秒目から（F-073）",
+   "shows": "石畳の通りのスタバの店先（あやとの動画）",
+   "kind": "footage",
+   "scene": {
+    "key": "c:2c6c5da1719930c0",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "話に出るスタバの店先そのもの",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-10"
@@ -137,7 +112,7 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "ルーマニア旅の名所、国民の館",
+    "why": "旅先ブカレストの街の景色",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-10"
@@ -158,7 +133,7 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "ブカレストのクリスマス市、旅先の夜景",
+    "why": "旅先ブカレストのマーケットの画",
     "frames": 1,
     "judge": "claude",
     "at": "2026-12-10"
@@ -187,19 +162,19 @@
   },
   {
    "src": "c01",
-   "in": 4686,
-   "out": 4714,
+   "in": 4710,
+   "out": 4738,
    "row": 2,
-   "note": "本人の声の行は配信の画（F-087）。店の外の配信は帯を切っても鮮明（274〜298）",
-   "shows": "スタバへ向かう石畳の通りと店先（配信）",
+   "note": "本人の声の行は配信の画（F-087）。看板が写る秒から（p3 の 0:22:36.2 は検査役が「ほぼ石畳」と言った）",
+   "shows": "STARBUCKS の看板と店先の階段（配信）",
    "scene": {
-    "key": "c:1cd91f1a00ce0e16",
+    "key": "c:261e6d4a4d897f91",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "スタバの看板が見える通り",
+    "why": "スタバの看板の一部と階段が写る",
     "frames": 1,
     "judge": "claude",
     "at": "2026-12-10"
@@ -207,19 +182,19 @@
   },
   {
    "src": "c01",
-   "in": 4800,
-   "out": 4832,
+   "in": 4908,
+   "out": 4940,
    "row": 2,
-   "note": "同じく（153〜340）",
-   "shows": "スタバの店先と入口の階段（配信）",
+   "note": "通りがかりの人の顔が大きく写る 0:22:40.0 をやめた（F-116）",
+   "shows": "スタバの看板と店の窓（配信）",
    "scene": {
-    "key": "c:96a601560e8dd72a",
+    "key": "c:f4aaa8be1f5cf1f1",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "スタバの入口と階段、話題の店",
+    "why": "スタバの看板と窓が写る",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-10"
@@ -227,19 +202,19 @@
   },
   {
    "src": "c01",
-   "in": 4917,
-   "out": 4946,
+   "in": 4959,
+   "out": 4988,
    "row": 2,
-   "note": "同じく。看板の秒（189〜292）",
-   "shows": "スタバの看板と店の窓（配信）",
+   "note": "看板の寄り",
+   "shows": "スタバの店の窓と入口の階段（配信）",
    "scene": {
-    "key": "c:ddaf7511511cc7a2",
+    "key": "c:b7f8b86eddc8e149",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "スタバの看板と入口",
+    "why": "話題の店の窓と入口の階段が写る",
     "frames": 1,
     "judge": "claude",
     "at": "2026-12-10"
@@ -266,7 +241,7 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "注文する店内のショーケース",
+    "why": "注文した店の中のショーケース",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-10"
@@ -314,55 +289,34 @@
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "名前を聞かれたカウンターと店員",
+    "why": "店員とのカウンターでのやりとり",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-10"
    }
   },
   {
-   "src": "c2_02",
+   "src": "c2_01",
    "in": 0,
    "out": 41,
    "row": 4,
    "zoom": {
     "from": 1.0,
     "to": 1.1,
-    "x": 0.55,
-    "y": 0.62
+    "x": 0.5,
+    "y": 0.5
    },
-   "note": "名前を聞かれた（名前の札の写真）",
-   "shows": "名前の札が貼られたスタバのカップ（あやとの写真）",
+   "note": "名前を聞かれた店のカウンター。p3 はここでカップの札の写真（13〜24秒のカップの続きを割る）",
+   "shows": "ブカレストのスタバの店内とカウンター（あやとの写真）",
    "kind": "card",
    "scene": {
-    "key": "c:3e5f0da0f5dca969",
+    "key": "c:631cc4766c18f8c7",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "聞かれた名前が書かれたカップ",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-10"
-   }
-  },
-  {
-   "src": "f_f5329a8d3a",
-   "in": 27,
-   "out": 72,
-   "row": 5,
-   "note": "カップに名前を書いてくれてるはず。カップの動画でピントの合う 0.9〜2.5秒",
-   "shows": "テーブルに置いたスタバの赤いカップ（あやとの動画）",
-   "kind": "footage",
-   "scene": {
-    "key": "c:86379703e1da28f6",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "名前を確かめる前のカップ",
+    "why": "店内のカウンターで注文する客が写る",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-10"
@@ -371,26 +325,53 @@
   {
    "src": "c2_04",
    "in": 0,
-   "out": 27,
+   "out": 72,
    "row": 5,
    "zoom": {
     "from": 1.0,
-    "to": 1.1,
+    "to": 1.12,
     "x": 0.5,
     "y": 0.6
    },
-   "note": "どれどれ",
+   "note": "カップに名前を書いてくれてるはず。ぼけたカップの動画 f5329a8d3a（鮮明さ 67〜149）をやめた（F-116）",
    "shows": "スタバの赤いホリデーカップ（あやとの写真）",
    "kind": "card",
    "scene": {
-    "key": "c:d74813820661df9a",
+    "key": "c:44861ad99d7cacce",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "名前を書いたはずのカップ",
-    "frames": 1,
+    "why": "名前を確かめる前の赤いカップ",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
+  },
+  {
+   "src": "c2_02",
+   "in": 0,
+   "out": 39,
+   "row": 6,
+   "zoom": {
+    "from": 1.12,
+    "to": 1.0,
+    "x": 0.5,
+    "y": 0.55
+   },
+   "note": "どれどれの答え。フックと違う引きの見え方（寄せを戻す）",
+   "shows": "名前の札が貼られたスタバのカップ（あやとの写真）",
+   "kind": "card",
+   "scene": {
+    "key": "c:76dcd8d39ae8c59e",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "カップの札にAyadoと読める",
+    "frames": 2,
     "judge": "claude",
     "at": "2026-12-10"
    }
@@ -398,7 +379,7 @@
   {
    "src": "c2_03",
    "in": 0,
-   "out": 69,
+   "out": 54,
    "row": 6,
    "zoom": {
     "from": 1.0,
@@ -406,114 +387,114 @@
     "x": 0.52,
     "y": 0.36
    },
-   "note": "「あやと」って答えたのに「あやど」。寄せは 1.15 まで（p2 で 1.35 は鮮明さ 144）",
+   "note": "「あやど」！ 知らない人の顔が写る f611a8bc23 をやめた",
    "shows": "カップの札の名前「Ayado」の寄り（あやとの写真）",
    "kind": "card",
    "scene": {
-    "key": "c:ed657dbf549ea758",
+    "key": "c:4fabbf81b21c5342",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "Ayadoの札の寄り",
+    "why": "札のAyadoの寄りで、間違いがはっきり見える",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-10"
    }
   },
   {
-   "src": "f_f611a8bc23",
-   "in": 122,
-   "out": 146,
-   "row": 6,
-   "note": "「あやど」！ 答えの動画（フックの呼び戻し）",
-   "shows": "カップの札「Ayado」の寄り（あやとの動画）",
-   "kind": "footage",
-   "scene": {
-    "key": "c:4564547d5cca7ce8",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "Ayadoの札の寄り",
-    "frames": 1,
-    "judge": "claude",
-    "at": "2026-12-10"
-   }
-  },
-  {
-   "src": "c2_02",
-   "in": 0,
-   "out": 71,
+   "src": "f_f9d8c6c962",
+   "in": 66,
+   "out": 98,
    "row": 7,
    "zoom": {
     "from": 1.0,
-    "to": 1.12,
+    "to": 1.06,
     "x": 0.5,
-    "y": 0.68
+    "y": 0.5
    },
-   "note": "持ち帰りの TO GO。札の寄せ（6行目）と別の写真にして同じ画の続きを減らす。店で飲む所の動画は無い（配信の店内は帯を切ると鮮明さ 3〜160 で線 150 の下・ショーケースは検査役が無関係と言った）",
-   "shows": "カップの札「To Go」が見えるスタバのカップ（あやとの写真）",
-   "kind": "card",
+   "note": "しかも店で飲むのに（店の中の動く画で、カップの写真の続きを割る。ショーケースは検査役が無関係と言った）",
+   "shows": "スタバの店内のカウンターと店員さん（あやとの動画）",
+   "kind": "footage",
    "scene": {
-    "key": "c:ca4feb3b37dec5f4",
+    "key": "c:775651e0fbe08024",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "札にTo Goが見える",
+    "why": "店内のカウンターと店員。TO GOの杯は見えない",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-10"
    }
   },
   {
-   "src": "c2_04",
+   "src": "c2_03",
+   "in": 0,
+   "out": 39,
+   "row": 7,
+   "zoom": {
+    "from": 1.05,
+    "to": 1.15,
+    "x": 0.45,
+    "y": 0.45
+   },
+   "note": "持ち帰りの TO GO",
+   "shows": "カップの札「To Go」の寄り（あやとの写真）",
+   "kind": "card",
+   "scene": {
+    "key": "c:e89c6be98fb11298",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "札のTo Goがはっきり読める寄り",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
+  },
+  {
+   "src": "f_fb902d6763",
    "in": 0,
    "out": 45,
    "row": 8,
-   "zoom": {
-    "from": 1.12,
-    "to": 1.0,
-    "x": 0.5,
-    "y": 0.55
-   },
-   "note": "なんか思ってたのと違う。カップの動画はピントの合う所を 5行目で使い切った",
-   "shows": "テーブルのスタバの赤いホリデーカップ（あやとの写真）",
-   "kind": "card",
+   "note": "なんか思ってたのと違う。店を出たあとの外の動画で、カップの写真の繰り返しを割る（鮮明さ 1540）",
+   "shows": "曇り空の石畳の広場と像（あやとの動画）",
+   "kind": "footage",
    "scene": {
-    "key": "c:1d614cb9aa7d093a",
-    "related": true,
+    "key": "c:4a259e9d0ca21553",
+    "related": false,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "思ってたのと違うカップ",
+    "why": "広場の像で、言葉と関係が無い",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-10"
    }
   },
   {
-   "src": "f_f611a8bc23",
-   "in": 122,
-   "out": 145,
+   "src": "f_fb902d6763",
+   "in": 53,
+   "out": 89,
    "row": 9,
-   "note": "締めの問い「名前を間違えられた」。答えの呼び戻し（検査役 1回目: クリスマスマーケット・観覧車はスタバと無関係）",
-   "shows": "カップの札「Ayado」の寄り（あやとの動画）",
+   "note": "締めの問い。知らない人の顔が写る f611a8bc23 をやめ、外の動画に（鮮明さ 2348）",
+   "shows": "石畳の広場と店の並び（あやとの動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:e606c081b72321ed",
-    "related": true,
+    "key": "c:2a39e5203c89c2a3",
+    "related": false,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "間違えられた名前の札",
-    "frames": 1,
+    "why": "広場の景色で、スタバや名前と関係無し",
+    "frames": 2,
     "judge": "claude",
     "at": "2026-12-10"
    }
@@ -521,13 +502,13 @@
   {
    "src": "f_f68383692e",
    "in": 8,
-   "out": 71,
+   "out": 58,
    "row": 9,
    "note": "スタバで。店先で終える",
    "shows": "石畳の通りのスタバの店先（あやとの動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:34f15ee42759b537",
+    "key": "c:4f4a482d2131ecc8",
     "related": true,
     "shows_true": true,
     "selfie": false,
@@ -617,7 +598,7 @@
   ]
  },
  "meta": {
-  "spec": "/dev/shm/cp7-p3-1796927698/shorts/videos/Cp7W06SyDnU/p3/spec.json",
+  "spec": "/dev/shm/sw1662/shorts/videos/Cp7W06SyDnU/p3/spec.json",
   "fps": 30,
   "frames": 801,
   "seconds": 26.7,
@@ -628,9 +609,8 @@
     "frames": 91,
     "voice_frames": 87,
     "cuts": [
-     "f611a8bc23 4.07+0.60s",
-     "f68383692e 0.00+1.00s",
-     "sbCp7cards1 0:01:00.0+1.43s"
+     "sbCp7cards1 0:01:00.0+1.40s",
+     "f68383692e 0.00+1.63s"
     ],
     "line": "ルーマニアのスタバで初めて名前を聞かれたら、間違えられた！",
     "telop": null
@@ -654,9 +634,9 @@
     "frames": 89,
     "voice_frames": 85,
     "cuts": [
-     "0:22:36.2+0.93s",
-     "0:22:40.0+1.07s",
-     "0:22:43.9+0.97s"
+     "0:22:37.0+0.93s",
+     "0:22:43.6+1.07s",
+     "0:22:45.3+0.97s"
     ],
     "line": "スタバとか苦手やねんけど、何頼めばいい？",
     "telop": null
@@ -680,7 +660,7 @@
     "voice_frames": 77,
     "cuts": [
      "f9d8c6c962 1.60+1.33s",
-     "sbCp7cards1 0:01:00.0+1.37s"
+     "sbCp7cards1 0:00:00.0+1.37s"
     ],
     "line": "そしたら店員さんに、生まれて初めて名前を聞かれた！",
     "telop": null
@@ -691,8 +671,7 @@
     "frames": 72,
     "voice_frames": 68,
     "cuts": [
-     "f5329a8d3a 0.90+1.50s",
-     "sbCp7cards1 0:03:00.0+0.90s"
+     "sbCp7cards1 0:03:00.0+2.40s"
     ],
     "line": "カップに名前を書いてくれてるはず。どれどれ…",
     "telop": null
@@ -703,8 +682,8 @@
     "frames": 93,
     "voice_frames": 89,
     "cuts": [
-     "sbCp7cards1 0:02:00.0+2.30s",
-     "f611a8bc23 4.07+0.80s"
+     "sbCp7cards1 0:01:00.0+1.30s",
+     "sbCp7cards1 0:02:00.0+1.80s"
     ],
     "line": "「あやと」って答えたのに、「と」に点々が付いて「あやど」！",
     "telop": null
@@ -715,7 +694,8 @@
     "frames": 71,
     "voice_frames": 67,
     "cuts": [
-     "sbCp7cards1 0:01:00.0+2.37s"
+     "f9d8c6c962 2.20+1.07s",
+     "sbCp7cards1 0:02:00.0+1.30s"
     ],
     "line": "しかも店で飲むのに、持ち帰りの「TO GO」！",
     "telop": null
@@ -726,7 +706,7 @@
     "frames": 45,
     "voice_frames": 41,
     "cuts": [
-     "sbCp7cards1 0:03:00.0+1.50s"
+     "fb902d6763 0.00+1.50s"
     ],
     "line": "なんか思ってたのと違う！",
     "telop": null
@@ -737,8 +717,8 @@
     "frames": 86,
     "voice_frames": 67,
     "cuts": [
-     "f611a8bc23 4.07+0.77s",
-     "f68383692e 0.27+2.10s"
+     "fb902d6763 1.77+1.20s",
+     "f68383692e 0.27+1.67s"
     ],
     "line": "みんなは、スタバで名前を間違えられたことある？",
     "telop": null
