@@ -22,7 +22,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "srcSet": "/travel/germany/berlin/island-480.webp 480w, /travel/germany/berlin/island-960.webp 960w",
   "w": 960,
   "h": 720,
-  "alt": "博物館島にあるベルリン大聖堂。奥にテレビ塔が見える（2009年2月）",
+  "alt": "雪の積もった広場の向こうに、緑の屋根のベルリン大聖堂が建ち、右奥にテレビ塔が見える（2009年2月）",
   "by": "zahi",
   "lic": "CC BY 3.0",
   "page": "https://commons.wikimedia.org/wiki/File:Berlin_Cathedral_and_TV_Tower.JPG"
@@ -150,6 +150,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-11",
  "updated": "2026-12-11",
- "hash": "865bfa091cef0990"
+ "hash": "5da2afd4f3b98bb1"
 }
 /* END GUIDE */;

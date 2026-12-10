@@ -22,7 +22,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "srcSet": "/travel/germany/berlin/gallery-480.webp 480w, /travel/germany/berlin/gallery-960.webp 960w",
   "w": 960,
   "h": 640,
-  "alt": "イーストサイドギャラリー。壁が残る場所に、絵が描かれている（2015年1月）",
+  "alt": "イーストサイドギャラリー。黒く塗られた壁に BERLIN の文字と絵が描かれ、右側には落書きが重なっている（2015年1月）",
   "by": "Ank Kumar",
   "lic": "CC BY-SA 4.0",
   "page": "https://commons.wikimedia.org/wiki/File:East_side_gallery,_Berlin_Wall_(Ank_Kumar,_Infosys_Limited)_07.jpg"
@@ -190,6 +190,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-11",
  "updated": "2026-12-11",
- "hash": "bed9aaa97c4fad49"
+ "hash": "de6a9daa54148d9b"
 }
 /* END GUIDE */;

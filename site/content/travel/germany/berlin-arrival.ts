@@ -22,7 +22,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "srcSet": "/travel/germany/berlin/station-480.webp 480w, /travel/germany/berlin/station-960.webp 960w",
   "w": 960,
   "h": 638,
-  "alt": "モルトケ橋から見たベルリン中央駅（2017年7月）",
+  "alt": "川の対岸から見たベルリン中央駅。ガラス張りの建物の前に、赤いクレーンが立っている（2017年7月）",
   "by": "DimiTalen",
   "lic": "CC0",
   "page": "https://commons.wikimedia.org/wiki/File:View_of_Berlin_Hauptbahnhof_from_Moltkebrücke,_Berlin,_2017.jpg"
@@ -166,6 +166,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-11",
  "updated": "2026-12-11",
- "hash": "cd94f7f1269f3a7a"
+ "hash": "16525c958a46ebb0"
 }
 /* END GUIDE */;
