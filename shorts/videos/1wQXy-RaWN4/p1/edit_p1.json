@@ -14,35 +14,30 @@
    "footage": "fac7e71de1"
   },
   "c06": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1667/ingest/1wQXy-RaWN4/clips/06_0-23-25_0-24-35.mp4",
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/swap/1wq/in1/1wQXy-RaWN4/clips/06_0-23-25_0-24-35.mp4",
    "watermark": "prism_live",
    "t0": 1405.0
   },
   "f_feb0a7cbef": {
    "footage": "feb0a7cbef"
   },
-  "c08": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1667/ingest/1wQXy-RaWN4/clips/08_0-28-20_0-29-10.mp4",
-   "watermark": "prism_live",
-   "t0": 1700.0
-  },
   "c09": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1667/ingest/1wQXy-RaWN4/clips/09_0-32-00_0-33-20.mp4",
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/swap/1wq/in1/1wQXy-RaWN4/clips/09_0-32-00_0-33-20.mp4",
    "watermark": "prism_live",
    "t0": 1920.0
   },
   "c2_01": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1667/ingest2/1wQXy-RaWN4/clips/01_0-33-15_0-35-10.mp4",
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/swap/1wq/in2/1wQXy-RaWN4/clips/01_0-33-15_0-35-10.mp4",
    "watermark": "prism_live",
    "t0": 1995.0
   },
   "c10": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1667/ingest/1wQXy-RaWN4/clips/10_0-53-50_0-56-10.mp4",
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/swap/1wq/in1/1wQXy-RaWN4/clips/10_0-53-50_0-56-10.mp4",
    "watermark": "prism_live",
    "t0": 3230.0
   },
   "c2_02": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/w1667/ingest2/1wQXy-RaWN4/clips/02_0-56-05_0-57-55.mp4",
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/swap/1wq/in2/1wQXy-RaWN4/clips/02_0-56-05_0-57-55.mp4",
    "watermark": "prism_live",
    "t0": 3365.0
   }
@@ -78,7 +73,7 @@
   {
    "src": "c06",
    "in": 240,
-   "out": 267,
+   "out": 295,
    "row": 1,
    "zoom": {
     "from": 1.2,
@@ -88,49 +83,17 @@
     "sx": 0.5,
     "sy": 1.0
    },
-   "note": "「お店に着いたら」: 雪の残る路地で、店の看板（BUSINESS）の下に着く（配信 0:23:33）",
+   "note": "「お店に着いたら」: 店の看板（BUSINESS）の下に着く（配信 0:23:33）。ぶれた扉の画（0:24:23）は外した（F-116）",
    "shows": "店の看板"
-  },
-  {
-   "src": "c06",
-   "in": 1740,
-   "out": 1768,
-   "row": 1,
-   "zoom": {
-    "from": 1.2,
-    "to": 1.2,
-    "x": 0.5,
-    "y": 1.0,
-    "sx": 0.5,
-    "sy": 1.0
-   },
-   "note": "「お店に着いたら」: 店の重い木の扉を開けて入る（配信 0:24:23）",
-   "shows": "店の木の扉を開けて入る"
   },
   {
    "src": "f_feb0a7cbef",
    "in": 6,
-   "out": 47,
+   "out": 80,
    "row": 2,
-   "note": "「本格的で、大人な雰囲気」: あやとが撮った店内（22:24 JST・配信 0:25:35）",
+   "note": "「本格的で、大人な雰囲気」: あやとが撮った店内（22:24 JST・配信 0:25:35）を行いっぱいに。ぼけたメニューの寄り（0:28:58）は外した（F-094・F-116）",
    "shows": "店の中",
    "kind": "footage"
-  },
-  {
-   "src": "c08",
-   "in": 1155,
-   "out": 1188,
-   "row": 2,
-   "zoom": {
-    "from": 1.2,
-    "to": 1.2,
-    "x": 0.5,
-    "y": 1.0,
-    "sx": 0.5,
-    "sy": 1.0
-   },
-   "note": "「本格的で」: 料理の写真が並ぶ厚いメニューをめくる（配信 0:28:58）",
-   "shows": "料理の写真が並ぶ厚いメニュー"
   },
   {
    "src": "c09",
@@ -184,8 +147,8 @@
   },
   {
    "src": "c2_01",
-   "in": 2070,
-   "out": 2115,
+   "in": 1335,
+   "out": 1396,
    "row": 5,
    "zoom": {
     "from": 1.2,
@@ -195,14 +158,14 @@
     "sx": 0.5,
     "sy": 1.0
    },
-   "note": "「調べたら」: 上着からスマホを出す",
-   "event": "スマホを出して調べにかかる所が、この行の出来事",
-   "shows": "下を向いてスマホを取り出す本人"
+   "note": "「調べたら」: スマホを見て調べる顔（配信 0:34:39.5）。ぶれた 0:34:24・0:34:31.5 から替えた（F-116）",
+   "event": "スマホで調べている最中の顔が、この行の出来事",
+   "shows": "スマホで調べる本人"
   },
   {
    "src": "c2_01",
-   "in": 2295,
-   "out": 2350,
+   "in": 3030,
+   "out": 3069,
    "row": 5,
    "zoom": {
     "from": 1.2,
@@ -212,9 +175,8 @@
     "sx": 0.5,
     "sy": 1.0
    },
-   "note": "スマホで調べる。答えの画面は次の本人の声の行で写る（0:34:55）",
-   "event": "スマホで調べている最中の顔が、この行の出来事",
-   "shows": "スマホで調べる本人"
+   "note": "「フォレストフルーツもベリーのことやった」: 調べたスマホの画面（Forest fruits とベリーの写真。配信 0:34:56）",
+   "shows": "スマホの画面の Forest fruits とベリーの写真"
   },
   {
    "src": "c2_01",
@@ -427,8 +389,7 @@
     "voice_frames": 84,
     "cuts": [
      "fac7e71de1 0.20+1.23s",
-     "0:23:33.0+0.90s",
-     "0:24:23.0+0.93s"
+     "0:23:33.0+1.83s"
     ],
     "line": "気温0度の雪の中、揚げパンケーキのお店に着いたら……",
     "telop": null
@@ -439,8 +400,7 @@
     "frames": 74,
     "voice_frames": 66,
     "cuts": [
-     "feb0a7cbef 0.20+1.37s",
-     "0:28:58.5+1.10s"
+     "feb0a7cbef 0.20+2.47s"
     ],
     "line": "思ってたより本格的で、大人な雰囲気！",
     "telop": null
@@ -474,8 +434,8 @@
     "frames": 100,
     "voice_frames": 92,
     "cuts": [
-     "0:34:24.0+1.50s",
-     "0:34:31.5+1.83s"
+     "0:34:39.5+2.03s",
+     "0:34:56.0+1.30s"
     ],
     "line": "ベリーを頼んで調べたら、フォレストフルーツもベリーのことやった！",
     "telop": null
