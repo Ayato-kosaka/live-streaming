@@ -2,7 +2,7 @@
  "format": "shorts-ingest/1",
  "key": "render__cp7-p3-d1",
  "mode": "render",
- "dest": "render/cp7-p3-d1/inbox",
+ "dest": "render/cp7-p3-d1",
  "video": null,
  "channel": null,
  "request": "shorts/render/cp7-p3-d1.json",
@@ -11,24 +11,24 @@
   "render": "ok"
  },
  "counts": {
-  "files": 1
+  "files": 2
  },
  "bytes": {
-  "plain": 2012,
-  "tar_gz": 1180,
-  "encrypted": 1184
+  "plain": 32255,
+  "tar_gz": 8084,
+  "encrypted": 8096
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 1184,
-   "sha256": "6afd16599cb91c935e10dc680ab08de3de7201f5f15d122350411a59b5b5b174"
+   "bytes": 8096,
+   "sha256": "ea318b1a267735f349dab33b693bbd52b5e2e0a5fab6d4220d2cc30ebc59d622"
   }
  ],
- "hmac_sha256": "74dd9f228f86bb84ea9a466cd7efa171330afa1d4654ac259833da1d536d809f",
+ "hmac_sha256": "104267653f22c758a8da0bba21b528fd1ab5db03672beeef2cfe5bf9cda21d24",
  "pubkey_sha256": "5fff861150373be80900a03d4962d0f5dad5bcd20cb15e7f5f715f04708af47b",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
  "run": null,
- "created_at": "2026-12-10T18:59:53+00:00",
+ "created_at": "2026-12-10T19:07:17+00:00",
  "nonce": "0a59b345b83a585b7f05580d"
 }
