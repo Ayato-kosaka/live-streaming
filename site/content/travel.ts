@@ -415,6 +415,8 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "france", city: "paris", slug: "arrival", crumb: "戻って歩いた日", draft: true },
   { country: "france", city: "paris", slug: "walk", crumb: "歩き尽くした日", draft: true },
   { country: "france", city: "paris", slug: "baguette", crumb: "バゲットとホステル", draft: true },
+  { country: "france", city: "paris", slug: "seine-cruise", crumb: "夜のセーヌ川クルーズ", draft: true },
+  { country: "france", city: "paris", slug: "first-week", crumb: "着いて1週間弱", draft: true },
   { country: "jordan", city: "dead-sea", slug: "beach", crumb: "ホテルのビーチ" },
   { country: "jordan", city: "amman", slug: "food", crumb: "食べ歩き" },
   { country: "jordan", city: "amman", slug: "walk", crumb: "街歩き" },
