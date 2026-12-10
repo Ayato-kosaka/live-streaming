@@ -206,7 +206,7 @@ function KV({ rows }: { rows: [ReactNode, ReactNode, string?][] }) {
   );
 }
 
-/** 島クエストの中身1つ（料理の皿数・おつかいの回数・作物の個数。名前の無いものは「どれでも」。G-117） */
+/** 島クエストの中身1つ（料理の皿数・冒険の回数・作物の個数。名前の無いものは「どれでも」。G-117） */
 function needWord(n: QuestNeed): ReactNode {
   if (n.kind === "dish") {
     return (
@@ -261,7 +261,7 @@ const REST_LABEL: Record<string, { name: string; note: string; pct?: boolean }> 
 const HIDE = new Set(["PLACED_KEY"]);
 
 /**
- * 表ごとの欄の名前。同じ欄の名前でも、表によって意味が違うもの（手に持つ品の `s` は大きさ。おつかいの `s` は小冒険）。
+ * 表ごとの欄の名前。同じ欄の名前でも、表によって意味が違うもの（手に持つ品の `s` は大きさ。冒険の `s` は小冒険）。
  * ここに無い欄は `COL` の名前（レビュー r6 requests「大きさの欄が『小冒険 0.32』と出る」）
  */
 const COL_BY: Record<string, Record<string, string>> = {
@@ -448,7 +448,7 @@ const list = (xs: string[]) => (xs.length ? xs.join("・") : "—");
 const cut = (r: number) => (r > 0 ? pct(r, 0) : "—");
 const petName = (id: string) => PETS.find((x) => x.id === id)?.name ?? id;
 
-/** 島クエストの施設の表（かまど・畑の区画・おつかい鶏。G-120） */
+/** 島クエストの施設の表（かまど・畑の区画・野鳥。G-120） */
 function Facilities({ kind }: { kind: FacilityKind }) {
   const rows = facilitiesOf(kind);
   return (

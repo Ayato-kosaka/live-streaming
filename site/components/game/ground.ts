@@ -39,12 +39,16 @@ const C = {
   waterDark: "#4fafc9",
   ice: "#eef7fb",
   yard: "#e4ded3",
-  rim: "#bdb6aa",
-  ochre: { edge: "#c99a3e", mid: "#e7be5c", stones: ["#edc76a", "#e2b550"], joint: "#b98b3c" },
-  grey: { edge: "#a9a39a", mid: "#cfcac0", stones: ["#dad5cc", "#c4beb3"], joint: "#9e978c" },
+  rim: "#c8bfb0",
+  /*
+   * 石畳の道の下地（縁の帯と目地の色）。石そのものは `GRANITE`。「ochre」は大通り・町の広場（暖かい花崗岩）、
+   * 「grey」は路地・かまどの広場（冷たい花崗岩）。名前は島の定義の `surface` の鍵のまま（黄色い煉瓦はやめた）
+   */
+  ochre: { edge: "#c8bfb0", mid: "#83786a", stones: ["#c6b9a2", "#bcae96"], joint: "#83786a" },
+  grey: { edge: "#c4c1ba", mid: "#7a7771", stones: ["#c4c0b8", "#b9b5ad"], joint: "#7a7771" },
   snowPath: { edge: "#d8cfc0", mid: "#e9e4da", rut: "#d3c9b8" },
-  squareTop: "#ebc566",
-  squareBottom: "#ddaf4c",
+  squareTop: "#857a6c",
+  squareBottom: "#7f7466",
   lawn: "#eef2f8",
   /** 丘の岩（北の山は灰青の岩、城の丘は蜂蜜色の岩、東の丘は雪の原） */
   rock: { "rock-snow-ridge": "#a3abbd", "rock-knoll": "#d6b680", "snow-meadow-knoll": "#eef2f8" } as Record<string, string>,
@@ -57,6 +61,333 @@ const C = {
  * 近景は細かい板（`scene.ts` の `FINE`）が画面の画素で描き直すので、ここの数がそのまま画面の石の大きさになる
  */
 const STONE = { min: 10.5, max: 13.5 } as const;
+
+/**
+ * **東ヨーロッパの旧市街の石畳**（花崗岩の角石。`docs/island-design.md` 2章「島の道と広場は、東ヨーロッパの旧市街の石畳にする」）。オーナー 2026-12-10
+ * 「黄色の丸のレゴみたいな道がダサい。東ヨーロッパ感をもっとリアルに出して欲しい」。
+ * ベオグラード・ソフィア・スコピエの旧市街の、灰〜茶の花崗岩の角石を暗い目地で並べた形にする。
+ * 暖（大通り・町の広場。扇の敷き方）と冷（路地・かまどの広場・橋のたもと。列の敷き方）の2つ。
+ * 明るさは島の絵（明るい冬の絵）に合わせて実物より少し上げ、彩度は実物どおり低く保つ（黄色に寄せない）
+ */
+type Granite = { joint: string; tones: readonly string[]; odd: readonly string[]; curb: string; curbUnder: string };
+const GRANITE: { warm: Granite; cool: Granite } = {
+  warm: {
+    joint: "#83786a",
+    tones: ["#cbbea7", "#c1b39b", "#d4c8b3", "#b8aa92", "#c6b89f", "#bfb4a2", "#cfc4b0"],
+    odd: ["#a69780", "#dad4c8", "#b0a99d", "#b79f84"],
+    curb: "#ddd7cb",
+    curbUnder: "#8f8778",
+  },
+  cool: {
+    joint: "#7a7771",
+    tones: ["#c7c4bd", "#bcb8b0", "#d0cdc6", "#b3afa7", "#c1bcb3", "#c6c0b5"],
+    odd: ["#a29e97", "#dcdad6", "#b8ae9e", "#aab0b4"],
+    curb: "#dbd8d2",
+    curbUnder: "#8d8a83",
+  },
+};
+
+/** 石の中の粒（花崗岩のつぶつぶ）の置き場を決める、乱数の順に触らない値（0〜1） */
+function grain(x: number, y: number, k: number): number {
+  const v = Math.sin(x * 12.9898 + y * 78.233 + k * 37.719) * 43758.5453;
+  return v - Math.floor(v);
+}
+
+/** 四隅 `P` の四角を、角だけ丸めて道にする（すり減った角石）。`dx`・`dy` だけずらして描く */
+function worn(ctx: CanvasRenderingContext2D, P: readonly XY[], dx: number, dy: number) {
+  const k = 0.22;
+  ctx.beginPath();
+  for (let i = 0; i < 4; i++) {
+    const a = P[i];
+    const pv = P[(i + 3) % 4];
+    const nx = P[(i + 1) % 4];
+    const sx = a[0] + (pv[0] - a[0]) * k + dx;
+    const sy = a[1] + (pv[1] - a[1]) * k + dy;
+    if (i === 0) ctx.moveTo(sx, sy);
+    else ctx.lineTo(sx, sy);
+    ctx.quadraticCurveTo(a[0] + dx, a[1] + dy, a[0] + (nx[0] - a[0]) * k + dx, a[1] + (nx[1] - a[1]) * k + dy);
+  }
+  ctx.closePath();
+}
+
+/** 四隅 `P` を、まん中 (`cx`,`cy`) へ `d` だけ寄せる（石の上の面・つやの面） */
+function inset(P: readonly XY[], cx: number, cy: number, d: number): XY[] {
+  return P.map(([px, py]) => {
+    const l = Math.hypot(cx - px, cy - py) || 1;
+    const f = Math.min(0.45, (d * 1.41) / l);
+    return [px + (cx - px) * f, py + (cy - py) * f] as XY;
+  });
+}
+
+/**
+ * 角石1つ。四隅を少しずつずらした四角の角を丸め（すり減った石）、右下の目地へ落ちる影、縁が目地へ丸く落ちる面取り
+ * （縁を少し暗く・上の面は石の色・左上につや）、石の中に花崗岩の粒（近景の細かい板だけ）、ときどき目地に残った雪を置く。
+ * 光は北西から（丘の塗りと同じ）。面取りとつやは画面で 1px を超える板だけ（引きの絵では溶けて、うるさくならない）。
+ * 前の版は石を左上にずらした白い写しを下に敷いていて、石ごとに白い縁取りが出た（ボタンのように見えた）のでやめた。
+ * **乱数は描く前に決まった数だけ引く**（範囲の外で描かなくても、島ぜんぶの絵と近景の板が同じ石になる）
+ */
+function stone(ctx: CanvasRenderingContext2D, rs: () => number, x: number, y: number, w: number, h: number, ang: number, g: Granite) {
+  const j: number[] = [];
+  for (let i = 0; i < 8; i++) j.push((rs() - 0.5) * 0.9);
+  const pick = rs();
+  const odd = rs();
+  const lit = rs();
+  const snow = rs();
+  const corner = rs();
+  if (outside(x, y, w, w)) return;
+  const c = Math.cos(ang);
+  const s = Math.sin(ang);
+  const hw = w / 2;
+  const hh = h / 2;
+  const P: XY[] = (
+    [
+      [-hw + j[0], -hh + j[1]],
+      [hw + j[2], -hh + j[3]],
+      [hw + j[4], hh + j[5]],
+      [-hw + j[6], hh + j[7]],
+    ] as XY[]
+  ).map(([u, v]) => [x + u * c - v * s, y + u * s + v * c] as XY);
+  const tone = odd < 0.09 ? g.odd[Math.floor(pick * g.odd.length)] : g.tones[Math.floor(pick * g.tones.length)];
+  /*
+   * 目地へ落ちる影（右下）。近景の板だけ（引きの絵では石が 5px ほどで影は見えず、細かい明暗だけが増えて
+   * 表紙の止まった1枚が重くなる。2026-12-10 に測って、影を引きで描かないほうに決めた）
+   */
+  if (RES >= 1) {
+    ctx.globalAlpha = 0.42;
+    worn(ctx, P, 0.5, 0.75);
+    ctx.fillStyle = "#4a4238";
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  worn(ctx, P, 0, 0);
+  ctx.fillStyle = tone;
+  ctx.fill();
+  if (RES >= 1) {
+    /* 面取り: 縁を暗くしてから、上の面（少し左上へ寄せた内側）を石の色で塗り直す。右下の縁がいちばん太く残る */
+    ctx.globalAlpha = 0.17;
+    ctx.fillStyle = "#2e2924";
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    worn(ctx, inset(P, x, y, 0.85), -0.25, -0.35);
+    ctx.fillStyle = tone;
+    ctx.fill();
+    /* つや（石のまるい頭。左上） */
+    ctx.globalAlpha = 0.09 + lit * 0.08;
+    worn(ctx, inset(P, x, y, 2.1), -0.6, -0.8);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  /* 花崗岩の粒（近景の細かい板だけ。小さく・薄く） */
+  if (RES >= 1.5) {
+    for (let k = 0; k < 4; k++) {
+      const gu = (grain(x, y, k) - 0.5) * w * 0.6;
+      const gv = (grain(y, x, k + 7) - 0.5) * h * 0.5;
+      const dark = grain(x + k, y, 3) < 0.6;
+      ctx.fillStyle = dark ? "rgba(74, 66, 58, 0.17)" : "rgba(255, 255, 255, 0.3)";
+      const sz = 0.3 + grain(x, y + k, 5) * 0.3;
+      ctx.fillRect(x + gu * c - gv * s, y + gu * s + gv * c, sz, sz);
+    }
+  }
+  /* 目地に残った雪（石の角のひとつに、小さな白。引きでは点にしかならないので近景だけ） */
+  if (snow < 0.07 && RES >= 1) {
+    const q = P[Math.floor(corner * 4)];
+    ctx.globalAlpha = 0.85;
+    ellipse(ctx, q[0], q[1] + 0.4, 1.9, 1.0, "#f6f8fb");
+    ctx.globalAlpha = 1;
+  }
+}
+
+/**
+ * 扇の敷き方の寸法（単位）。弓のふくらみは扇の幅の 0.2（端で石が約 39° 傾く。前の 0.3 は端が 50° を超え、
+ * 列どうしが重なって石が積み木のように乱れた）。石は弓に沿って**弧の長さで**等しく割る（前は横の幅で割っていて、
+ * 端ほど石の間が開いた）。目地は石の 1 割（実物の角石は 10cm に目地 1cm）
+ */
+const FAN = { bow: 0.2, rowH: 10, long: 12, gap: 1.15 } as const;
+
+/**
+ * 弓なりの列に石を並べる（扇の敷き方。中欧・東欧の旧市街に多い「弓形の敷き」）。`u` は列の向き、`v` は列を横切る向き。
+ * 扇の幅 `F` ごとに弓だけふくらんだ列を `rowH` おきに重ね、1列おきに石を半分ずらす。石の長い辺は弓に沿わせ、
+ * 短い辺は列の間（弓が傾くほど狭い）に合わせる。`keep(x, y, u, vo)` が描くかどうか（道の形・広場の楕円の内か）を決める
+ */
+function fanRows(
+  ctx: CanvasRenderingContext2D,
+  rs: () => number,
+  rows: { u0: number; u1: number },
+  cells: { v0: number; F: number; n: number },
+  axes: { tx: number; ty: number; nx: number; ny: number; ox: number; oy: number },
+  keep: (x: number, y: number, u: number, vo: number) => boolean,
+  g: Granite,
+) {
+  const { F } = cells;
+  const bow = F * FAN.bow;
+  const slope = (v: number) => (-8 * bow * v) / (F * F);
+  /* 弓の弧の長さの表（v → 弧の長さ）。石を弧の長さで等しく割る */
+  const N = 48;
+  const vs: number[] = [];
+  const ls: number[] = [0];
+  for (let i = 0; i <= N; i++) vs.push(-F / 2 + (F * i) / N);
+  for (let i = 1; i <= N; i++) ls.push(ls[i - 1] + (F / N) * Math.hypot(1, slope((vs[i - 1] + vs[i]) / 2)));
+  const L = ls[N];
+  const vAt = (d: number) => {
+    let i = 1;
+    while (i < N && ls[i] < d) i++;
+    return vs[i - 1] + ((vs[i] - vs[i - 1]) * (d - ls[i - 1])) / (ls[i] - ls[i - 1]);
+  };
+  const per = Math.max(2, Math.round(L / FAN.long));
+  const step = L / per;
+  /* 偶数の列はそろえて、奇数の列は半分ずらす（扇の両端は半分の石） */
+  const even: [number, number][] = [];
+  for (let k = 0; k < per; k++) even.push([vAt(step * (k + 0.5)), step]);
+  const oddRow: [number, number][] = [[vAt(step / 4), step / 2]];
+  for (let k = 1; k < per; k++) oddRow.push([vAt(step * k), step]);
+  oddRow.push([vAt(L - step / 4), step / 2]);
+  for (let u0 = rows.u0 - bow, row = 0; u0 < rows.u1 + 1; u0 += FAN.rowH, row++) {
+    for (let ci = 0; ci < cells.n; ci++) {
+      const vc = cells.v0 + F * (ci + 0.5);
+      for (const [v, sw] of row % 2 ? oddRow : even) {
+        const hv = rs();
+        const q = (2 * v) / F;
+        const u = u0 + bow * (1 - q * q);
+        if (u < rows.u0 || u > rows.u1) continue;
+        const vo = vc + v;
+        const x = axes.ox + axes.tx * u + axes.nx * vo;
+        const y = axes.oy + axes.ty * u + axes.ny * vo;
+        if (!keep(x, y, u, vo)) continue;
+        const sl = slope(v);
+        const cosT = 1 / Math.hypot(1, sl);
+        const ang = Math.atan2(axes.ny + axes.ty * sl, axes.nx + axes.tx * sl);
+        stone(ctx, rs, x, y, sw - FAN.gap, (FAN.rowH * cosT - FAN.gap) * (0.95 + hv * 0.05), ang, g);
+      }
+    }
+  }
+}
+
+/**
+ * 道の目地の帯（石を並べる下地）。端は `caps` が true の所だけ丸く（行き止まり・ほかの道の端どうし）、false の所は
+ * まっすぐ切る（ほかの道の途中に入る T 字の交わり。`trimEnds`）。曲がり角は丸く
+ */
+function jointBand(ctx: CanvasRenderingContext2D, pts: readonly XY[], w: number, color: string, caps: readonly [boolean, boolean]) {
+  ctx.beginPath();
+  ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  ctx.lineWidth = w;
+  ctx.lineCap = "butt";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = color;
+  ctx.stroke();
+  const last = pts.length - 1;
+  if (caps[0]) ellipse(ctx, pts[0][0], pts[0][1], w / 2, w / 2, color);
+  if (caps[1]) ellipse(ctx, pts[last][0], pts[last][1], w / 2, w / 2, color);
+}
+
+/**
+ * 道の区間ごとに、石を置いてよい所を決める。区間の内（`0〜len`）と、丸い端・曲がり角の半円の内。
+ * まっすぐ切った端（T 字の交わり）では、石の半分ぶん手前で止める（交わる道の石に掛からない）
+ */
+function segmentKeep(len: number, R: number, capLo: boolean, capHi: boolean) {
+  return (_x: number, _y: number, u: number, vo: number) => {
+    if (u < 0) return capLo ? Math.hypot(u, vo) <= R : false;
+    if (u > len) return capHi ? Math.hypot(u - len, vo) <= R : false;
+    if (!capLo && u < 4.5) return false;
+    if (!capHi && u > len - 4.5) return false;
+    return true;
+  };
+}
+
+/** 大通りの石畳（扇の敷き方）。目地の色を下に塗り、道の幅を扇の数で割って弓なりの列を重ねる。端は `caps` */
+function fanPath(ctx: CanvasRenderingContext2D, rs: () => number, pts: readonly XY[], w: number, g: Granite, caps: readonly [boolean, boolean]) {
+  jointBand(ctx, pts, w - 4, g.joint, caps);
+  const inner = w - 7;
+  const n = Math.max(1, Math.round(inner / 54));
+  const R = inner / 2;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i];
+    const [bx, by] = pts[i + 1];
+    const len = Math.hypot(bx - ax, by - ay);
+    if (len < 1) continue;
+    const tx = (bx - ax) / len;
+    const ty = (by - ay) / len;
+    /* 曲がり角（区間のつなぎ目）は両方の区間が半円まで敷く */
+    const lo = i > 0 || caps[0];
+    const hi = i < pts.length - 2 || caps[1];
+    fanRows(
+      ctx,
+      rs,
+      { u0: lo ? -R : 0, u1: hi ? len + R : len },
+      { v0: -inner / 2, F: inner / n, n },
+      { tx, ty, nx: -ty, ny: tx, ox: ax, oy: ay },
+      segmentKeep(len, R, lo, hi),
+      g,
+    );
+  }
+}
+
+/** 楕円の広場の石畳（扇の敷き方。扇は広場のまん中にそろえる） */
+function fanField(ctx: CanvasRenderingContext2D, rs: () => number, cx: number, cy: number, rx: number, ry: number, g: Granite) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  ctx.fillStyle = g.joint;
+  ctx.fill();
+  const F = 56;
+  const n = Math.ceil(rx / F) * 2 + 2;
+  const inEllipse = (x: number, y: number) => ((x - cx) / (rx + 8)) ** 2 + ((y - cy) / (ry + 8)) ** 2 <= 1;
+  fanRows(ctx, rs, { u0: -ry, u1: ry }, { v0: -F * (n / 2), F, n }, { tx: 0, ty: 1, nx: 1, ny: 0, ox: cx, oy: cy }, inEllipse, g);
+  ctx.restore();
+}
+
+/** 道の形（`trimEnds` の入力）。島の定義の道と、店の戸口の口 */
+type Lane = { pts: readonly XY[]; w: number; surface?: string };
+
+/**
+ * 道の端が**ほかの道の途中**（端ではない所）に入っていれば、その道の縁（目地の帯の端）まで下げて、まっすぐ切る（T 字の交わり）。
+ * 交わる所は通り抜ける道の石だけになり、入ってくる道は縁で止まる（旧市街の交差点の敷き方）。前は入ってくる道の丸い端が
+ * 通り抜ける道の上に半円の目地で乗り、引きで暗い「（」の印に見えた（2026-12-10 の石畳の作り直しで見つけた）。
+ * ほかの道の端どうしが会う所・行き止まりは丸い端のまま（`caps` が true）
+ */
+function trimEnds(p: Lane, all: readonly Lane[]): { pts: XY[]; caps: [boolean, boolean] } {
+  const pts = p.pts.map(([x, y]) => [x, y] as XY);
+  const caps: [boolean, boolean] = [true, true];
+  if (pts.length < 2) return { pts, caps };
+  for (const end of [0, 1] as const) {
+    const i = end === 0 ? 0 : pts.length - 1;
+    const [ex, ey] = p.pts[i];
+    const [nbx, nby] = p.pts[end === 0 ? 1 : p.pts.length - 2];
+    const dl = Math.hypot(ex - nbx, ey - nby) || 1;
+    const dx = (ex - nbx) / dl;
+    const dy = (ey - nby) / dl;
+    let back = 0;
+    for (const q of all) {
+      if (q === p || q.pts.length < 2) continue;
+      for (let k = 0; k < q.pts.length - 1; k++) {
+        const [ax, ay] = q.pts[k];
+        const [bx, by] = q.pts[k + 1];
+        const L = Math.hypot(bx - ax, by - ay);
+        if (L < 1) continue;
+        const tx = (bx - ax) / L;
+        const ty = (by - ay) / L;
+        const t = (ex - ax) * tx + (ey - ay) * ty;
+        if (t < (k === 0 ? q.w / 2 : 0) || t > (k === q.pts.length - 2 ? L - q.w / 2 : L)) continue;
+        const h = (ex - ax) * -ty + (ey - ay) * tx;
+        if (Math.abs(h) > q.w / 2) continue;
+        const dn = dx * -ty + dy * tx;
+        if (Math.abs(dn) < 0.3) continue;
+        const side = Math.sign((nbx - ax) * -ty + (nby - ay) * tx) || 1;
+        const sBack = (h - side * ((q.w - 4) / 2)) / dn;
+        if (sBack > 0 && sBack < dl - 1) back = Math.max(back, sBack);
+      }
+    }
+    if (back > 0) {
+      pts[i] = [ex - dx * back, ey - dy * back];
+      caps[end] = false;
+    }
+  }
+  return { pts, caps };
+}
 
 /** 湯だまりを塗るか（蛇口の絵が届くまで塗らない。上の `paintAll` の湯だまりの注記） */
 const SPRING_POOL = false;
@@ -205,36 +536,6 @@ function bandPath(ctx: CanvasRenderingContext2D, pts: readonly RiverPt[], pad: n
   L.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
   for (let i = R.length - 1; i >= 0; i--) ctx.lineTo(R[i][0], R[i][1]);
   ctx.closePath();
-}
-
-/** 道の上に石を敷く（輪郭は引かず、明るさの差だけで石を見せる。ぼかしは掛けない——小さいので角は立たない） */
-function cobbles(
-  ctx: CanvasRenderingContext2D,
-  r: () => number,
-  pts: readonly XY[],
-  w: number,
-  stones: readonly string[],
-  joint: string,
-) {
-  for (let i = 0; i < pts.length - 1; i++) {
-    const [ax, ay] = pts[i];
-    const [bx, by] = pts[i + 1];
-    const len = Math.hypot(bx - ax, by - ay);
-    if (len < 1) continue;
-    const nx = -(by - ay) / len;
-    const ny = (bx - ax) / len;
-    for (let d = 0; d < len; d += 12.5) {
-      const row = Math.round(d / 12.5) % 2 ? 6.25 : 0;
-      for (let o = -w / 2 + 8 + row; o < w / 2 - 7; o += 13.5) {
-        const x = ax + ((bx - ax) * d) / len + nx * o + (r() - 0.5) * 2;
-        const y = ay + ((by - ay) * d) / len + ny * o + (r() - 0.5) * 2;
-        ctx.globalAlpha = 0.72 + r() * 0.25;
-        ellipse(ctx, x, y + 1.2, STONE.min / 2 + 0.85, 4, joint);
-        ellipse(ctx, x, y, STONE.min / 2 + 0.05, 3.4, stones[r() < 0.5 ? 0 : 1]);
-      }
-    }
-  }
-  ctx.globalAlpha = 1;
 }
 
 /** 楕円の中に石を散らす（広場・中庭） */
@@ -720,14 +1021,31 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
           ? [C.grey.edge, C.grey.mid]
           : [C.snowPath.edge, C.snowPath.mid];
     const pb = lineBox(p.pts, p.w / 2 + 6);
+    if (s === "cobble-ochre" || s === "cobble-grey") {
+      /*
+       * 石畳の道の下地も、石の帯と同じ端（`trimEnds`）で切る。丸い端のままだと、交わる雪の道・板の遊歩道の上に
+       * 下地の暗い丸が石の無いまま出た（2026-12-10 の石畳の作り直しで、T 字の端を切ったときに見つけた）
+       */
+      const { pts, caps } = trimEnds(p, paths);
+      soft(ctx, 3, pb, (c) => jointBand(c, pts, p.w + 8, edge, caps));
+      soft(ctx, 1.5, pb, (c) => jointBand(c, pts, p.w, mid, caps));
+      return;
+    }
     soft(ctx, 3, pb, (c) => stroke(c, p.pts, p.w + 8, edge));
     soft(ctx, 1.5, pb, (c) => stroke(c, p.pts, p.w, mid));
   });
-  /* 石畳の石・雪の轍（板の目は遊歩道の描き手の中） */
+  /*
+   * 石畳の石・雪の轍（板の目は遊歩道の描き手の中）。石は道ごとに別の種の乱数で敷く（道を足し引きしても、
+   * ほかの道の石とほかの散らしが動かない）
+   */
+  paths.forEach((p, i) => {
+    if (p.surface !== "cobble-ochre" && p.surface !== "cobble-grey") return;
+    const { pts, caps } = trimEnds(p, paths);
+    if (p.surface === "cobble-ochre") fanPath(ctx, rng(5101 + i * 17), pts, p.w, GRANITE.warm, caps);
+    else settPath(ctx, rng(5303 + i * 17), pts, p.w, caps);
+  });
   for (const p of paths) {
-    if (p.surface === "cobble-ochre") cobbles(ctx, r, p.pts, p.w, C.ochre.stones, C.ochre.joint);
-    else if (p.surface === "cobble-grey") settPath(ctx, r, p.pts, p.w);
-    else if (p.surface === "packed-snow") {
+    if (p.surface === "packed-snow") {
       /* 轍の溝2本（踏み固めた雪の道） */
       ctx.globalAlpha = 0.55;
       for (const k of [-0.22, 0.22]) {
@@ -753,7 +1071,7 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
   }
 
   /* 面（広場・橋のたもと・劇場の庭・ハンの中庭・水辺の公園） */
-  for (const a of areas) {
+  areas.forEach((a, ai) => {
     const box = ebox(a.x, a.y, a.rx + 14, a.ry + 12);
     if (a.surface === "snow-lawn") {
       /*
@@ -762,7 +1080,7 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
        */
       for (let i = 0; i < 24 * 4; i++) r();
       /* 草の株は道より先に塗った（上の「芝の面の草の株」） */
-      continue;
+      return;
     }
     const ochre = a.surface === "cobble-ochre";
     soft(ctx, 3, box, (c) => ellipse(c, a.x, a.y, a.rx + 12, a.ry + 10, ochre ? C.rim : C.grey.edge));
@@ -778,10 +1096,11 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
     /* 乱数の順をそろえるため、前の散らした石も描く（敷石の下に隠れる） */
     ellipseCobbles(ctx, r, a.x, a.y, a.rx - 8, a.ry - 6, Math.round((a.rx * a.ry) / 115), st.stones, st.joint);
     /*
-     * 敷石（近景の作り込み）。黄土の広場はソフィアの黄色い煉瓦（横長の目地ずらし）、灰の面は四角い石。
+     * 敷石（近景の作り込み）。町の広場は暖かい花崗岩の扇の敷き方（大通りと同じ柄）、灰の面は冷たい花崗岩の角石。
      * 目地の色の上に、石ごとに色をゆらして置く。縁は縁石の輪と、外の雪の盛り上がり
      */
-    if (ochre) paving(ctx, r2, a.x, a.y, a.rx - 2, a.ry - 2, true);
+    const ra = rng(5507 + ai * 31);
+    if (ochre) fanField(ctx, ra, a.x, a.y, a.rx - 2, a.ry - 2, GRANITE.warm);
     else {
       /*
        * 灰の面は大きさのそろわない石（`setts`）。道の石（`settPath`）と同じ色・同じ大きさで、道から広場へ柄が続く。
@@ -803,9 +1122,9 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
        */
       const plaza = a.rx >= 150;
       if (plaza) {
-        setts(ctx, r2, a.x, a.y, a.rx - 2, a.ry - 2);
+        setts(ctx, ra, a.x, a.y, a.rx - 2, a.ry - 2);
         medallion(ctx, a.x, a.y, Math.min(66, a.rx * 0.3), a.ry / a.rx + 0.02);
-      } else settField(ctx, r2, a.x, a.y, a.rx - 2, a.ry - 2);
+      } else settField(ctx, ra, a.x, a.y, a.rx - 2, a.ry - 2);
       /* 縁に寄せた雪の吹きだまり（掃いた雪が縁石の内に残る）。人の行き交う小さな面には置かない */
       const nDrift = plaza ? Math.round((a.rx + a.ry) / 12) : 0;
       for (let i = 0; i < nDrift; i++) {
@@ -827,44 +1146,54 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
       /* ツリーのまわりの人の集まる輪（半径 90）。石の輪を2重に敷いて、空けておく所と分かるように */
       const cp = def.centerpiece;
       ctx.save();
-      ctx.globalAlpha = 0.55;
+      ctx.globalAlpha = 0.6;
       for (const k of [1, 0.62]) {
         ctx.beginPath();
         ctx.ellipse(cp.x, cp.y + 8, 90 * k, 90 * k * 0.56, 0, 0, Math.PI * 2);
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = C.ochre.joint;
+        ctx.lineWidth = 4.5;
+        ctx.strokeStyle = "#6f6558";
         ctx.stroke();
       }
       ctx.restore();
     }
-  }
+  });
 
   /*
    * 縁石と、解けて濡れた縁（近景の作り込み）。別の層に描き、どの道のまん中（芯）にも掛かる所を消してから重ねる。
    * 道が交わる所・広場に道が入る所で、縁石が道を横切らない
    */
   layer(ctx, all, (c) => {
-    for (const p of [...def.paths, ...(def.aprons ?? [])]) {
+    const lanes = [...def.paths, ...(def.aprons ?? [])];
+    for (const p of lanes) {
       if (p.surface !== "cobble-ochre" && p.surface !== "cobble-grey") continue;
       if (CLIP && !hits(lineBox(p.pts, p.w))) continue;
       const ochre = p.surface === "cobble-ochre";
+      /* 縁石も T 字の交わりでは交わる道の縁で止める（石の帯と同じ `trimEnds`） */
+      const { pts } = trimEnds(p, lanes);
       for (const side of [-1, 1]) {
         c.globalAlpha = 0.2;
-        stroke(c, offsetLine(p.pts, side * (p.w / 2 - 5)), 7, ochre ? C.ochre.joint : C.grey.joint);
+        stroke(c, offsetLine(pts, side * (p.w / 2 - 5)), 7, ochre ? C.ochre.joint : C.grey.joint);
         c.globalAlpha = 1;
-        curb(c, offsetLine(p.pts, side * (p.w / 2 - 1)), ochre ? "#efe4c8" : "#e4e0d8", "#9a9284");
+        const gr = ochre ? GRANITE.warm : GRANITE.cool;
+        curb(c, offsetLine(pts, side * (p.w / 2 - 1)), gr.curb, gr.curbUnder);
       }
     }
     for (const a of def.areas) {
       if (a.surface === "snow-lawn") continue;
       if (CLIP && !hits(ebox(a.x, a.y, a.rx + 8, a.ry + 8))) continue;
       const ochre = a.surface === "cobble-ochre";
-      curbRing(c, a.x, a.y, a.rx, a.ry, ochre ? "#efe4c8" : "#e4e0d8", "#9a9284");
+      const gr = ochre ? GRANITE.warm : GRANITE.cool;
+      curbRing(c, a.x, a.y, a.rx, a.ry, gr.curb, gr.curbUnder);
     }
     c.globalCompositeOperation = "destination-out";
     for (const p of [...def.paths, ...(def.aprons ?? [])]) {
       if (p.surface === "boardwalk") continue;
       stroke(c, p.pts, Math.max(8, p.w - 18), "#000000");
+    }
+    /* 広場の中を通る道の縁石も消す（広場の石の上を縁石の線が横切っていた。広場の縁の輪は残す） */
+    for (const a of def.areas) {
+      if (a.surface !== "cobble-ochre" && a.surface !== "cobble-grey") continue;
+      ellipse(c, a.x, a.y, a.rx - 9, a.ry - 7, "#000000");
     }
     c.globalCompositeOperation = "source-over";
   });
@@ -1034,46 +1363,6 @@ function curbRing(ctx: CanvasRenderingContext2D, x: number, y: number, rx: numbe
   ctx.lineWidth = 5;
   ctx.strokeStyle = face;
   ctx.stroke();
-  ctx.restore();
-}
-
-/**
- * 楕円の面に敷石を並べる。目地の色を下に塗り、石を1つずつ色をゆらして置く。
- * 黄土は横長の煉瓦を半分ずつずらし、灰は四角い石を少しずつずらす
- */
-function paving(ctx: CanvasRenderingContext2D, r: () => number, cx: number, cy: number, rx: number, ry: number, ochre: boolean) {
-  const [bw, bh] = ochre ? [STONE.min, 5.2] : [STONE.min, 8];
-  const gap = ochre ? 1.1 : 1.5;
-  const tones = ochre ? ["#efca6e", "#e6bc58", "#f3d47f", "#ddb04e", "#e9c262"] : ["#d8d3c9", "#cdc7bb", "#e0dcd4", "#c4beb2", "#d3cdc2"];
-  const joint = ochre ? "#c79a45" : "#a59e92";
-  ctx.save();
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-  ctx.clip();
-  ctx.globalAlpha = 0.9;
-  ctx.beginPath();
-  ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-  ctx.fillStyle = joint;
-  ctx.fill();
-  ctx.globalAlpha = 1;
-  let row = 0;
-  for (let y = cy - ry; y < cy + ry; y += bh + gap, row++) {
-    const shift = ochre ? (row % 2 ? (bw + gap) / 2 : 0) : (r() - 0.5) * 3;
-    for (let x = cx - rx - shift; x < cx + rx; x += bw + gap) {
-      const t = tones[Math.floor(r() * tones.length)];
-      const lift = r();
-      if (outside(x + bw / 2, y + bh / 2, bw, bh)) continue;
-      ctx.fillStyle = t;
-      ctx.beginPath();
-      ctx.roundRect(x, y, bw, bh, 1.4);
-      ctx.fill();
-      /* 上の縁を明るく（光は上から） */
-      ctx.globalAlpha = 0.25 + lift * 0.2;
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(x + 1, y + 0.6, bw - 2, 1.2);
-      ctx.globalAlpha = 1;
-    }
-  }
   ctx.restore();
 }
 
@@ -1592,13 +1881,12 @@ function paintBoardwalk(ctx: CanvasRenderingContext2D, pts: readonly XY[], w: nu
   }
 }
 
-/** 灰の石の色（広場の敷石と、灰の石畳の道の石を同じ柄にそろえる） */
-const GREY_SETT = ["#d8d3c9", "#cdc7bb", "#e0dcd4", "#c4beb2", "#d3cdc2"];
-const GREY_JOINT = "#a39c90";
+/** 冷たい花崗岩の目地（かまどの広場・橋のたもと・路地。`GRANITE.cool` と同じ） */
+const GREY_JOINT = GRANITE.cool.joint;
 
 /**
  * 灰の広場の敷石（第4周・デザインの高「同じ大きさの灰色の四角の碁盤。浴室のタイル」）。
- * 列ごとに高さを少し変え、石の幅を4種から選んで並べる（目地は自然にずれる）。ときどき濃い石・明るい石を混ぜる
+ * 列ごとに高さを少し変え、石の幅を4種から選んで並べる（目地は自然にずれる）。石は角石の描き手（`stone`）
  */
 function setts(ctx: CanvasRenderingContext2D, r: () => number, cx: number, cy: number, rx: number, ry: number) {
   const gap = 1.6;
@@ -1609,23 +1897,7 @@ function setts(ctx: CanvasRenderingContext2D, r: () => number, cx: number, cy: n
     let x = cx - rx - r() * 12;
     while (x < cx + rx) {
       const sw = widths[Math.floor(r() * widths.length)];
-      const odd = r();
-      const pick = r();
-      const tone = odd < 0.07 ? "#b9b2a5" : odd > 0.95 ? "#e8e5de" : GREY_SETT[Math.floor(pick * GREY_SETT.length)];
-      const lift = r();
-      if (!outside(x + sw / 2, y + bh / 2, sw, bh)) {
-        ctx.fillStyle = tone;
-        ctx.beginPath();
-        ctx.roundRect(x, y, sw, bh, 2);
-        ctx.fill();
-        ctx.globalAlpha = 0.22 + lift * 0.2;
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(x + 1.2, y + 0.7, sw - 2.4, 1.2);
-        ctx.globalAlpha = 0.25;
-        ctx.fillStyle = "#8f887c";
-        ctx.fillRect(x + 1, y + bh - 1.1, sw - 2, 1);
-        ctx.globalAlpha = 1;
-      }
+      stone(ctx, r, x + sw / 2, y + bh / 2, sw, bh, 0, GRANITE.cool);
       x += sw + gap;
     }
     y += bh + gap;
@@ -1636,31 +1908,23 @@ function setts(ctx: CanvasRenderingContext2D, r: () => number, cx: number, cy: n
 function settField(ctx: CanvasRenderingContext2D, r: () => number, cx: number, cy: number, rx: number, ry: number) {
   for (let y = cy - ry, row = 0; y < cy + ry + 6; y += 11.4, row++) {
     for (let x = cx - rx + (row % 2 ? 6.5 : 0); x < cx + rx + 6; x += 13) {
-      const px = x + (r() - 0.5) * 1.2;
-      const py = y + (r() - 0.5) * 1.2;
       const sw = STONE.min + r() * 1.2;
       const sh = [8.4, 9.8][r() < 0.5 ? 0 : 1];
-      const odd = r();
-      const tone = odd < 0.07 ? "#b9b2a5" : odd > 0.95 ? "#e8e5de" : GREY_SETT[Math.floor(r() * GREY_SETT.length)];
-      if (outside(px, py, 12, 12)) continue;
-      ctx.fillStyle = tone;
-      ctx.beginPath();
-      ctx.roundRect(px - sw / 2, py - sh / 2, sw, sh, 2);
-      ctx.fill();
+      stone(ctx, r, x, y, sw, sh, (r() - 0.5) * 0.06, GRANITE.cool);
     }
   }
 }
 
 /**
  * かまどの広場のまん中の円の模様（石を輪に敷く。町の広場の黄色い輪と同じ作り）。外の輪は濃い石で縁取り、
- * 中ほどに黄土の石の輪を1本入れて、町の広場と同じ島の作りに見せる
+ * 中ほどに暖かい花崗岩の輪を1本入れて、町の広場と同じ島の作りに見せる
  */
 function medallion(ctx: CanvasRenderingContext2D, cx: number, cy: number, R: number, squash: number) {
   if (outside(cx, cy, R + 8, (R + 8) * squash)) return;
   ellipse(ctx, cx, cy, R + 5, (R + 5) * squash, GREY_JOINT);
   const rings: [number, string, string][] = [];
   for (let rr = R, k = 0; rr > 9; rr -= 10.5, k++) {
-    rings.push(k === 0 ? [rr, "#b9b1a2", "#b2aa9b"] : k === 2 ? [rr, "#e7c877", "#dcb960"] : k % 2 ? [rr, "#ddd7cc", "#d4cdc0"] : [rr, "#cfc8bb", "#c7c0b2"]);
+    rings.push(k === 0 ? [rr, "#b9b1a2", "#b2aa9b"] : k === 2 ? [rr, "#cdbc9e", "#c3b090"] : k % 2 ? [rr, "#ddd7cc", "#d4cdc0"] : [rr, "#cfc8bb", "#c7c0b2"]);
   }
   rings.forEach(([rr, a, b], ri) => {
     const count = Math.max(6, Math.round((Math.PI * 2 * rr) / 10.5));
@@ -1685,13 +1949,12 @@ function medallion(ctx: CanvasRenderingContext2D, cx: number, cy: number, R: num
 }
 
 /**
- * 灰の石畳の道の石。広場の敷石（`setts`）と同じ色・同じ大きさの四角い石を、道の向きにそろえて敷く
- * （第4周・デザインの高「市場の前で、丸い石の道に別の柄の円が重なる」。道と広場を1つの柄にする）
+ * 路地の石畳。冷たい花崗岩の角石を、道を横切る列に半分ずつずらして敷く（旧市街の路地の並べ方）。
+ * 広場の敷石（`setts`）と同じ色・同じ大きさで、道から広場へ柄が続く（第4周・デザインの高）。端は `caps`（`fanPath` と同じ）
  */
-function settPath(ctx: CanvasRenderingContext2D, r: () => number, pts: readonly XY[], w: number) {
-  ctx.globalAlpha = 0.9;
-  stroke(ctx, pts, w - 4, GREY_JOINT);
-  ctx.globalAlpha = 1;
+function settPath(ctx: CanvasRenderingContext2D, r: () => number, pts: readonly XY[], w: number, caps: readonly [boolean, boolean]) {
+  jointBand(ctx, pts, w - 4, GREY_JOINT, caps);
+  const R = w / 2 - 4;
   for (let i = 0; i < pts.length - 1; i++) {
     const [ax, ay] = pts[i];
     const [bx, by] = pts[i + 1];
@@ -1699,25 +1962,19 @@ function settPath(ctx: CanvasRenderingContext2D, r: () => number, pts: readonly 
     if (len < 1) continue;
     const nx = -(by - ay) / len;
     const ny = (bx - ax) / len;
-    const ang = Math.atan2(by - ay, bx - ax);
-    for (let d = 0; d < len; d += 13) {
-      const row = Math.round(d / 13) % 2 ? 6.5 : 0;
-      for (let o = -w / 2 + 6 + row; o < w / 2 - 4; o += 11.4) {
-        const x = ax + ((bx - ax) * d) / len + nx * o + (r() - 0.5) * 1.2;
-        const y = ay + ((by - ay) * d) / len + ny * o + (r() - 0.5) * 1.2;
-        const sw = STONE.min + r() * 1.2;
-        const sh = [8.4, 9.8][r() < 0.5 ? 0 : 1];
-        const odd = r();
-        const tone = odd < 0.07 ? "#b9b2a5" : odd > 0.95 ? "#e8e5de" : GREY_SETT[Math.floor(r() * GREY_SETT.length)];
-        if (outside(x, y, 12, 12)) continue;
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(ang);
-        ctx.fillStyle = tone;
-        ctx.beginPath();
-        ctx.roundRect(-sw / 2, -sh / 2, sw, sh, 2);
-        ctx.fill();
-        ctx.restore();
+    const ang = Math.atan2(ny, nx);
+    const lo = i > 0 || caps[0];
+    const hi = i < pts.length - 2 || caps[1];
+    const keep = segmentKeep(len, R, lo, hi);
+    for (let d = lo ? -10.6 * Math.ceil(R / 10.6) : 5, row = 0; d < (hi ? len + R : len); d += 10.6, row++) {
+      const shift = row % 2 ? 6.2 : 0;
+      for (let o = -w / 2 + 6 + shift; o < w / 2 - 4; o += 12.4) {
+        const sw = STONE.min + r() * 1.6;
+        const sh = 8.2 + r() * 1.2;
+        const x = ax + ((bx - ax) * d) / len + nx * o + (r() - 0.5) * 0.8;
+        const y = ay + ((by - ay) * d) / len + ny * o + (r() - 0.5) * 0.8;
+        if (!keep(x, y, d, o)) continue;
+        stone(ctx, r, x, y, sw, sh, ang + (r() - 0.5) * 0.05, GRANITE.cool);
       }
     }
   }

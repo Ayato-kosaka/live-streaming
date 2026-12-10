@@ -1506,7 +1506,7 @@
  },
  "pet-kuro": {
   "src": "/game/pet/kuro.webp",
-  "w": 121,
+  "w": 237,
   "h": 160,
   "anchor": [
    0.5,

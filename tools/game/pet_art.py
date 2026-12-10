@@ -52,20 +52,30 @@ def save(im: Image.Image, rel: str, key: str, manifest: dict, provisional: bool 
     print(f"  {key:28s} {im.width}x{im.height}{'  （仮）' if provisional else ''}")
 
 
-def kuro_rig() -> Image.Image:
-    """貯金箱の黒猫を、部品の約束（rig.json）どおりに1枚に組む（目は開き・口は開き）"""
+def kuro_rig(face: dict[str, str] | None = None) -> Image.Image:
+    """貯金箱の黒猫を、部品の約束（rig.json）どおりに1枚に組む（既定は目も口も開き。face で差し替える）"""
+    return kuro_rig_box(face)[0]
+
+
+def kuro_rig_box(face: dict[str, str] | None = None) -> tuple[Image.Image, tuple[float, float, float, float]]:
+    """kuro_rig の絵と、部品の絵の四角を合わせた外枠（左・上・右・下。キャンバスの px）。
+
+    外枠は投げ銭アラートの `rigBounds`（app/alertbox/season/show/fx.ts）と同じ数え方（部品の絵の透明の縁も含む）。
+    ほうきに乗せるときの背丈の比を、アラートの振付け（broom.ts）とそろえるのに使う
+    """
     d = ALERT / "halloween" / "rig" / "kuro"
     rig = json.loads((d / "rig.json").read_text())
     parts = {p["id"]: p for p in rig["parts"]}
     W, Hh = rig["size"]
     canvas = Image.new("RGBA", (W * 2, Hh * 2), (0, 0, 0, 0))
     pos: dict[str, tuple[float, float]] = {}
+    face = face or {}
 
     def file_of(p):
         if "file" in p:
             return p["file"]
         sw = p["swaps"]
-        return sw.get("open") or next(iter(sw.values()))
+        return sw.get(face.get(p["id"], "open")) or sw.get("open") or next(iter(sw.values()))
 
     def origin(pid: str) -> tuple[float, float]:
         if pid in pos:
@@ -83,27 +93,51 @@ def kuro_rig() -> Image.Image:
         im = Image.open(d / file_of(p)).convert("RGBA")
         ox, oy = origin(p["id"])
         canvas.alpha_composite(im, (round(ox), round(oy)))
-    return canvas
+    box = [math.inf, math.inf, -math.inf, -math.inf]
+    for p in rig["parts"]:
+        w, h = Image.open(d / file_of(p)).size
+        ox, oy = origin(p["id"])
+        box = [min(box[0], ox), min(box[1], oy), max(box[2], ox + w), max(box[3], oy + h)]
+    return canvas, (box[0], box[1], box[2], box[3])
+
+
+# 投げ銭アラートの段2（ほうきに乗ったクロ。app/alertbox/season/show/broom.ts）の寸法。舞台 1080×1920 に対して
+# ほうきの長さ 0.36・クロの背丈 0.12・クロの真ん中は腰かける所から穂の側へ 0.03（どれも舞台の幅か高さの割合）
+_STAGE = (1080, 1920)
+_BROOM_W, _KURO_H, _KURO_BACK = 0.36, 0.12, 0.03
+_HANDLE = 50  # 腰かける所での柄の太さ（光の縁の上から柄の黒い線の下まで。ほうきの絵の px。x=362 で y 106〜149）
 
 
 def wizard_cat() -> Image.Image:
-    """魔法使いのポーズの絵から、ほうきに乗った猫だけを切り抜く（手とマントを外す）。
+    """ほうきに乗ったクロ（まじょのクロ）を、ほうき1本まるごとの部品と、クロの部品から組む。
 
-    帽子の先（上の端 y≈391）・穂先（右の端 x≈1102・下の端 y≈947）まで入れる。前の切り抜きは上を y=450・下を y=895 で
-    切っていて、帽子の先と穂先が枠で切れていた（G-125。オーナーの指摘「魔女のクロの画像が切れている」）。
-    柄はマントの陰から出るところ（x≈777）で縦に切る。手の指先（x≤701）は入れない
+    前は魔法使いのポーズの絵（idle.webp）から猫だけを切り抜いていたが、ほうきの柄があやとのマントの陰に入っていて、
+    切り抜くと柄がマントの縁（x≈777）で切れていた（オーナーの指摘 2026-12-10「魔女のクロの画像のホウキが切れている」。
+    前の G-125 は帽子の先と穂先を枠に入れたが、柄は元の絵に無いので切り抜きでは直らない）。
+    いまは投げ銭アラートの段2と同じ組み方（ほうきの部品 rig/broom を裏返して柄を前に、クロの部品を腰かける所に乗せる）。
+    クロは右向き（島のペットの絵は右向きが約束。左へ歩くときは島が裏返す）なので、柄が右・穂が左（後ろ）になる
     """
-    im = Image.open(ALERT / "halloween" / "poses" / "wizard" / "idle.webp").convert("RGBA")
-    mask = Image.new("L", im.size, 0)
-    poly = [(703, 450), (720, 420), (746, 397), (772, 383), (870, 381), (915, 415), (1045, 515), (1075, 590), (1108, 690),
-            (1108, 965), (848, 965), (814, 905), (793, 838), (778, 806), (777, 744), (742, 730), (692, 690), (683, 630),
-            (697, 560), (698, 522), (703, 512)]
-    ImageDraw.Draw(mask).polygon(poly, fill=255)
-    mask = mask.filter(ImageFilter.GaussianBlur(0.8))
-    a = Image.composite(im.getchannel("A"), Image.new("L", im.size, 0), mask)
-    c = im.copy()
-    c.putalpha(a)
-    return c
+    bd = ALERT / "halloween" / "rig" / "broom"
+    brig = json.loads((bd / "rig.json").read_text())
+    broom = Image.open(bd / brig["parts"][0]["file"]).convert("RGBA").transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    seat_x, seat_y = brig["anchors"]["seat"]["at"]  # 部品の絵の座標（裏返す前）
+    seat = (broom.width - seat_x, seat_y)
+    sb = _STAGE[0] * _BROOM_W / broom.width  # アラートでほうきの絵を縮める比（ほうきの外枠は部品の絵1枚の大きさ）
+    cat, (l, t, r, b) = kuro_rig_box({"eye": "open", "mouth": "closed"})
+    sk = _STAGE[1] * _KURO_H / (b - t)
+    k = sk / sb  # ほうきの絵の px に対するクロの縮み
+    cat = cat.resize((round(cat.width * k), round(cat.height * k)), Image.LANCZOS)
+    cx = seat[0] - _STAGE[0] * _KURO_BACK / sb  # クロの真ん中（ほうきの絵の px）
+    # 足元は見えている足の裏で合わせる（部品の外枠の下は透明の縁のぶん浮くので、島の小さな絵では宙に浮いて見えた）。
+    # 腰かける所（seat）は柄の光の縁の上。足の裏を柄の太さの 6 割まで下ろし、柄をつかんで乗って見えるようにする
+    foot = seat[1] + _HANDLE * 0.6
+    left = cx - (l + (r - l) / 2) * k
+    top = foot - cat.getchannel("A").point(lambda a: 255 if a > 8 else 0).getbbox()[3]
+    pad = math.ceil(max(0.0, -top, -left))
+    out = Image.new("RGBA", (broom.width + 2 * pad, broom.height + 2 * pad), (0, 0, 0, 0))
+    out.alpha_composite(broom, (pad, pad))
+    out.alpha_composite(cat, (round(left) + pad, round(top) + pad))
+    return out
 
 
 def gear() -> Image.Image:
