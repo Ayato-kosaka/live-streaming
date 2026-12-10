@@ -81,6 +81,9 @@ import { ARTICLE as BAKU_BORDER_BUS } from "./azerbaijan/baku-border-bus";
 import { ARTICLE as LIEGE_WAFFLE } from "./belgium/liege-waffle";
 import { ARTICLE as LIEGE_WALK } from "./belgium/liege-walk";
 import { ARTICLE as LIEGE_OUTDOORS } from "./belgium/liege-outdoors";
+import { ARTICLE as BERLIN_ARRIVAL } from "./germany/berlin-arrival";
+import { ARTICLE as BERLIN_WALL } from "./germany/berlin-wall";
+import { ARTICLE as BERLIN_SWEETS } from "./germany/berlin-sweets";
 import { ARTICLE as COLOGNE_ARRIVAL } from "./germany/cologne-arrival";
 import { ARTICLE as COLOGNE_CATHEDRAL } from "./germany/cologne-cathedral";
 import { ARTICLE as COLOGNE_AIRPORT } from "./germany/cologne-airport";
@@ -173,6 +176,9 @@ const ARTICLES: Record<string, GuideArticle> = {
   "belgium/liege/waffle": LIEGE_WAFFLE,
   "belgium/liege/walk": LIEGE_WALK,
   "belgium/liege/outdoors": LIEGE_OUTDOORS,
+  "germany/berlin/arrival": BERLIN_ARRIVAL,
+  "germany/berlin/wall": BERLIN_WALL,
+  "germany/berlin/sweets": BERLIN_SWEETS,
   "germany/cologne/arrival": COLOGNE_ARRIVAL,
   "germany/cologne/cathedral": COLOGNE_CATHEDRAL,
   "germany/cologne/airport": COLOGNE_AIRPORT,

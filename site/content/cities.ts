@@ -83,8 +83,9 @@ export const CITIES: CityRow[] = [
   { country: "azerbaijan", slug: "baku", name: "バクー", entry: true },
   /* 行った街（2025-03-21〜03-27）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。公開前の印を付けておき、運営が出すときに外す */
   { country: "belgium", slug: "liege", name: "リエージュ", entry: true, draft: true },
-  /* 行った街（2025-03-28〜03-30 のうちケルン）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。
-     ベルリン（2024-12）は議事録がまだ無く、街の面を作らない。公開前の印を付けておき、運営が出すときに外す */
+  /* 行った街（2024-12-10〜12-25 のうちベルリン）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。公開前の印を付けておき、運営が出すときに外す */
+  { country: "germany", slug: "berlin", name: "ベルリン", entry: true, draft: true },
+  /* 行った街（2025-03-28〜03-30 のうちケルン）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。公開前の印を付けておき、運営が出すときに外す */
   { country: "germany", slug: "cologne", name: "ケルン", entry: true, draft: true },
 ];
 

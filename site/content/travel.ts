@@ -434,6 +434,10 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "belgium", city: "liege", slug: "waffle", crumb: "ワッフルの食べ比べ", draft: true },
   { country: "belgium", city: "liege", slug: "walk", crumb: "階段と旧市街", draft: true },
   { country: "belgium", city: "liege", slug: "outdoors", crumb: "公園と川べり", draft: true },
+  /* ベルリンの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
+  { country: "germany", city: "berlin", slug: "arrival", crumb: "着いた日とホステル", draft: true },
+  { country: "germany", city: "berlin", slug: "wall", crumb: "ベルリンの壁", draft: true },
+  { country: "germany", city: "berlin", slug: "sweets", crumb: "ケーキとチョコ", draft: true },
   /* ケルンの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
   { country: "germany", city: "cologne", slug: "arrival", crumb: "着いた日", draft: true },
   { country: "germany", city: "cologne", slug: "cathedral", crumb: "ケルン大聖堂", draft: true },
