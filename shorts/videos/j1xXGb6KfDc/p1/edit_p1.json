@@ -87,6 +87,11 @@
    "path": "/tmp/claude-0/s/130715366494/scratchpad/swap/1wq/in1/1wQXy-RaWN4/clips/10_0-53-50_0-56-10.mp4",
    "watermark": "prism_live",
    "t0": 3230.0
+  },
+  "a_dawn": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/swap/j1x/art/01_dawn_street.mp4",
+   "watermark": null,
+   "t0": 0.0
   }
  },
  "cuts": [
@@ -161,31 +166,19 @@
    "shows": "パパナシ（揚げパンケーキ）の皿"
   },
   {
-   "src": "c2_01",
-   "in": 3015,
-   "out": 3067,
+   "src": "a_dawn",
+   "in": 15,
+   "out": 67,
    "row": 3,
    "zoom": {
     "from": 1.0,
-    "to": 1.06,
+    "to": 1.1,
     "x": 0.5,
-    "y": 0.5
+    "y": 0.6
    },
-   "note": "「朝7時やのにまだ暗い」: 着いた直後の暗い自撮り（配信 0:01:40。固定コメントの帯はまだ無い）",
-   "event": "着いた直後、まだ暗い中で話す本人の顔（暗さに驚いている顔がこの行の出来事）",
-   "shows": "夜明け前の暗い通りで話す本人",
-   "scene": {
-    "key": "c:ddc0263347010f08",
-    "related": false,
-    "shows_true": true,
-    "selfie": true,
-    "face_event": false,
-    "painted": false,
-    "why": "顔だけの自撮りで街も暗さもほぼ見えない",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-09"
-   }
+   "kind": "card",
+   "note": "「乗り換えのティミショアラに着いたら」: あやとが撮った、夜明け前の青いティミショアラの通りと光の玉（撮影の写真 f3c12def08・12-06 07:45 現地）。暗くぼけた自撮り（0:01:40.5、鮮明さ 91）から替えた（F-058・F-116）",
+   "shows": "夜明け前のティミショアラの通り（あやとの写真）"
   },
   {
    "src": "c4_02",
@@ -762,7 +755,7 @@
     "frames": 105,
     "voice_frames": 97,
     "cuts": [
-     "0:01:40.5+1.73s",
+     "f3c12def08（写真）+1.73s",
      "j1xPhoP1v01 0:01:00.5+1.77s"
     ],
     "line": "乗り換えのティミショアラに着いたら、朝7時やのにまだ暗い！",
