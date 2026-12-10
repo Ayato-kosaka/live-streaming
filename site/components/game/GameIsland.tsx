@@ -20,6 +20,7 @@
  * `GameGate.tsx` がブラウザで読み込む（そのときは `<script>` が走らないので、`GameLive` が解く）。
  */
 
+import "@/app/css/gameisle.css";
 import { PLACES } from "@/components/island/layout";
 import { UI } from "@/content/voice";
 import { farBoot, farCss, farIn, farLayout, posterBoxes, type FarBootX, type FarIn, type Hud, type HudKey } from "./farLayout";

@@ -10,7 +10,7 @@ import {
 } from "@/lib/api";
 import { uidNow } from "@/lib/auth";
 import { hereKey } from "@/lib/hereKey";
-import { heldOf, type Held } from "@/lib/held";
+import type { Held } from "@/lib/held";
 import { STATS_FALLBACK } from "@/content/site";
 
 /**
@@ -269,8 +269,12 @@ export function useHeld(): Map<string, Held> {
   const gen = useStateGen();
   useEffect(() => {
     let alive = true;
-    load().then((s) => {
+    load().then(async (s) => {
       if (!alive || !s?.held) return;
+      /* `held.ts` は料理の表（`content/game.ts`。約 100KB）を読む。ここは全面の頭（`Here`）が読む束なので、
+         静かに import すると、島に関係ない面（/travel・/goods…）にも 11KB 運ばせる。持っている人が居るときだけ取る */
+      const { heldOf } = await import("@/lib/held");
+      if (!alive) return;
       const next = new Map<string, Held>();
       for (const [id, raw] of Object.entries(s.held)) {
         const h = heldOf(raw);
