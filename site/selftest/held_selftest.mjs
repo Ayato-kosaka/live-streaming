@@ -48,12 +48,15 @@ function build(patch = null) {
   mkdirSync(join(work, "content"));
   cpSync(join(SITE, "content", "game.ts"), join(work, "content", "game.ts"));
   cpSync(join(SITE, "content", "recipes.ts"), join(work, "content", "recipes.ts"));
-  let src = readFileSync(HELD_TS, "utf8");
+  /* 置き場所の計算は `heldBox.ts` に切り出した（全面が読む束に料理の表を運ばせないため）。
+     外す守りは、その字がある側のファイルに当てる */
+  const files = { "held.ts": readFileSync(HELD_TS, "utf8"), "heldBox.ts": readFileSync(join(SITE, "lib", "heldBox.ts"), "utf8") };
   if (patch) {
-    if (!src.includes(patch[0])) throw new Error(`外す字が無い: ${patch[0]}`);
-    src = src.replace(patch[0], patch[1]);
+    const hit = Object.keys(files).find((f) => files[f].includes(patch[0]));
+    if (!hit) throw new Error(`外す字が無い: ${patch[0]}`);
+    files[hit] = files[hit].replace(patch[0], patch[1]);
   }
-  writeFileSync(join(work, "lib", "held.ts"), src);
+  for (const [f, src] of Object.entries(files)) writeFileSync(join(work, "lib", f), src);
   execFileSync(TSC, [
     join(work, "lib", "held.ts"),
     "--outDir", out,

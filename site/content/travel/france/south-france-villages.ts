@@ -17,7 +17,16 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "description": "2025年3月、南フランスをレンタカーで回った配信者あやとの記録。ニースに着き、山の上の村とエズ村を見て、平坦で運河のある街まで車で3時間走った前半の日々。",
  "lead": "北フランスから南フランスのニースに移って、レンタカーで村から村へ回りました。山の上の村、エズ村、運河の街まで走った前半の記録です。",
- "cover": null,
+ "cover": {
+  "src": "/travel/france/south-france/eze-960.webp",
+  "srcSet": "/travel/france/south-france/eze-480.webp 480w, /travel/france/south-france/eze-960.webp 960w",
+  "w": 960,
+  "h": 720,
+  "alt": "緑の木々の向こう、青い海に突き出した丘の上に、石造りの家々が集まるエズ村が小さく見える",
+  "by": "Miniwark",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Èze-Village_P1000147.jpg"
+ },
  "items": 0,
  "streams": {
   "country": "france",
@@ -228,7 +237,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   }
  ],
  "published": "2026-12-05",
- "updated": "2026-12-05",
- "hash": "eb7314d13cfad0de"
+ "updated": "2026-12-11",
+ "hash": "3afc4667f6a7d3f6"
 }
 /* END GUIDE */;

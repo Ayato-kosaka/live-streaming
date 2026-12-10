@@ -38,8 +38,17 @@
    "03-12 0:07:00"
   ]
  },
- "commons": {},
- "cover": "",
+ "commons": {
+  "passage": {
+   "file": "Passage Jouffroy Paris 6.jpg",
+   "by": "Chabe01",
+   "w": 5184,
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Passage_Jouffroy_Paris_6.jpg",
+   "alt": "ガラス張りの高い天井が長く続く屋根つきの小道。両側の木枠の店先にランプが灯り、天井から小さな電飾が下がっている"
+  }
+ },
+ "cover": "passage",
  "photos": {},
  "answer": {
   "id": "answer",
