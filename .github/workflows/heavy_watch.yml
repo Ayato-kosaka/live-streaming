@@ -384,19 +384,28 @@ jobs:
             curl -sf -o /dev/null "http://127.0.0.1:4213/index.html" && break
             sleep 1
           done
-          # 対照が先。**ここが緑で帰ってきたら、本物の数字は出さない**
+          # 対照が先。**外れたら、本物の数字は出さない**
+          # （遊ぶ島＝`islewalk.mjs` は守りを1つずつ外して、その判定だけが赤くなるかを見る。
+          #  旧い島の章4つ＝`islewalk_isle.mjs` は仕込みを当てて4つとも赤くなるかを見る）
           rc0=0
           BREAK=1 PAGES=/ ORIGIN=http://127.0.0.1:4213 \
             node tools/sprites/islewalk.mjs || rc0=$?
           echo "── islewalk 対照 終了コード ${rc0}"
-          if [ "$rc0" != 0 ]; then
-            echo "::error::仕込みを当てても赤くならない。道具のほうが壊れている"
+          rc0b=0
+          BREAK=1 PAGES=/island/caucasus ORIGIN=http://127.0.0.1:4213 \
+            node tools/sprites/islewalk_isle.mjs || rc0b=$?
+          echo "── islewalk_isle 対照 終了コード ${rc0b}"
+          if [ "$rc0" != 0 ] || [ "$rc0b" != 0 ]; then
+            echo "::error::対照が外れた。道具のほうが壊れている"
             exit 2
           fi
           rc=0
           ORIGIN=http://127.0.0.1:4213 node tools/sprites/islewalk.mjs || rc=$?
           echo "── islewalk 終了コード ${rc}"
-          exit "$rc"
+          rcb=0
+          ORIGIN=http://127.0.0.1:4213 node tools/sprites/islewalk_isle.mjs || rcb=$?
+          echo "── islewalk_isle 終了コード ${rcb}"
+          [ "$rc" = 0 ] && [ "$rcb" = 0 ]
 
 
       # **JS が動く前の字に、言い切りが混ざっていないか**（`tools/sprites/preclaim.mjs`）。

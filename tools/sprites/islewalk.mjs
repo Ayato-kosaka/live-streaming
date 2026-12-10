@@ -337,17 +337,22 @@ async function run(ctx, view, plant) {
     /* **順は 上 → 右 → 下 → 左。** 降り立つのは広場のまん中だが、先に北へ上がってから南を試す
        （世界の端に当たって 0 と出たのを「歩けない」と読まない。前の版の決めと同じ） */
     for (const dir of ["u", "r", "d", "l"]) {
-      const from = await R();
       let best = 0;
       for (let i = 0; i < TRIES; i++) {
+        /* 毎回、いまの足元から測り直す（行き止まりで動けなかったら、反対へ少し戻してから試す） */
+        const here = await R();
         await shutTalk(p);
         if (via === "stick") {
           if (!(await stickHold(p, dir, HOLD_MS))) break;
         } else await keyHold(p, dir, HOLD_MS);
         await stopAt(`${via === "stick" ? "台" : "キー"}${DIR_NAME[dir]}`);
         const now = await R();
-        best = Math.max(best, Math.round(moved(dir, from, now)));
-        if (best >= MIN_STEP * 2) break;
+        best = Math.max(best, Math.round(moved(dir, here, now)));
+        if (best >= MIN_STEP) break;
+        const back = { u: "d", d: "u", l: "r", r: "l" }[dir];
+        await shutTalk(p);
+        if (via === "stick") await stickHold(p, back, HOLD_MS / 2);
+        else await keyHold(p, back, HOLD_MS / 2);
       }
       reach[via][dir] = best;
     }
