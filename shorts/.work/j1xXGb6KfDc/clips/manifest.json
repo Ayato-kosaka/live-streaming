@@ -1,0 +1,62 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "j1xXGb6KfDc__clips",
+ "mode": "clips",
+ "dest": "j1xXGb6KfDc/clips",
+ "video": "j1xXGb6KfDc",
+ "channel": null,
+ "request": "shorts/requests/clips-j1xXGb6KfDc-feas1209-p1.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "clips": "ok",
+  "sheets": "ok"
+ },
+ "counts": {
+  "sheets": 14,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 14,
+  "clips_ok": 14,
+  "clip_seconds": 84.9,
+  "channel_entries": 0,
+  "files": 36
+ },
+ "bytes": {
+  "plain": 42263268,
+  "tar_gz": 42154931,
+  "encrypted": 42154944
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 42154944,
+   "sha256": "17c058d664a9092934d441a30fc5a67777e6953e4a403d7c9a07cd25dac19382"
+  }
+ ],
+ "hmac_sha256": "94a23478afd0aafe311ed4d4aa73c55245f9bcfbf916acee213e7227750ce547",
+ "pubkey_sha256": "d4b10427127532be01d8e2864b52089151fe7bfa7f63d3f3b59943aa5a11dcee",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48629850036",
+ "created_at": "2026-12-10T19:55:31+00:00",
+ "sheets": {
+  "key_file": "sheets.key.enc",
+  "encrypted_files": [
+   {
+    "name": "sheets.enc",
+    "bytes": 748864,
+    "sha256": "4fc91b152ecb383a7a4439791e1747ef0410035e509e3438a27e34afd435ff71"
+   }
+  ],
+  "hmac_sha256": "da5dbb145b7c36649bfe1feb23978039e884886fa2bdea2b140e989c357c25d5",
+  "files": 18,
+  "sheets": 14,
+  "bytes": {
+   "plain": 791914,
+   "tar_gz": 748860,
+   "encrypted": 748864
+  }
+ }
+}
