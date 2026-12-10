@@ -618,6 +618,7 @@ jobs:
           rc=0
           case "$MODE" in
             old)
+              r=0
               for t in islecover islereach islenav isletalk ayatowalk; do
                 echo "=== $t"
                 case $t in
@@ -625,8 +626,8 @@ jobs:
                   isletalk) env SPORT=4213 timeout 240 node tools/sprites/$t.mjs ;;
                   ayatowalk) env PAGES=/index.html ORIGIN=http://127.0.0.1:4213 timeout 240 node tools/sprites/$t.mjs ;;
                   *) env ORIGIN=http://127.0.0.1:4213 timeout 240 node tools/sprites/$t.mjs ;;
-                esac > /tmp/old-$t.log 2>&1
-                echo "── $t 終了コード $?"; tail -6 /tmp/old-$t.log | cut -c1-220
+                esac > /tmp/old-$t.log 2>&1 || r=$?
+                echo "── $t 終了コード ${r:-0}"; r=0; tail -6 /tmp/old-$t.log | cut -c1-220
               done
               ;;
             rest)
