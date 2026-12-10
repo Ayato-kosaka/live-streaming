@@ -59,7 +59,7 @@ const SETTLE_MS = Number(process.env.SETTLE_MS || 900);
 /** その向きへ「歩けた」と言える最小の移動量（ワールド単位）。主人公の背（60）と同じ */
 const MIN_STEP = Number(process.env.MIN_STEP || 30);
 /** 1方向あたり、動けなかったときにもう一度試す回数 */
-const TRIES = Number(process.env.TRIES || 3);
+const TRIES = Number(process.env.TRIES || 4);
 /** 定位置からのずれを、どこまで許すか（画面 px） */
 const HOLD_TOL = Number(process.env.HOLD_TOL || 4);
 /** 押して確かめる建物の軒数 */
@@ -259,6 +259,17 @@ async function shutTalk(p) {
   }
 }
 
+/** 別の遊び場の前へ降り直す。住人に声をかけられ続けて歩けないとき、住人から離れる */
+async function relocate(p, k) {
+  const ids = await p.evaluate(() => window.__gameScene.spots().map((s) => s.id));
+  if (!ids.length) return;
+  await p.evaluate(() => window.__gameScene.mode("far"));
+  await p.waitForTimeout(700);
+  await p.evaluate((i) => window.__gameScene.mode("near", i), ids[(k * 4 + 1) % ids.length]);
+  await p.waitForTimeout(1500);
+  await shutTalk(p);
+}
+
 /** 動いた量（その向きへ） */
 const moved = (dir, a, b) =>
   dir === "d" ? b.wy - a.wy : dir === "u" ? a.wy - b.wy : dir === "l" ? a.wx - b.wx : b.wx - a.wx;
@@ -338,6 +349,7 @@ async function run(ctx, view, plant) {
        （世界の端に当たって 0 と出たのを「歩けない」と読まない。前の版の決めと同じ） */
     for (const dir of ["u", "r", "d", "l"]) {
       let best = 0;
+      let interrupted = 0;
       for (let i = 0; i < TRIES; i++) {
         /* 毎回、いまの足元から測り直す（行き止まりで動けなかったら、反対へ少し戻してから試す） */
         const here = await R();
@@ -349,6 +361,13 @@ async function run(ctx, view, plant) {
         const now = await R();
         best = Math.max(best, Math.round(moved(dir, here, now)));
         if (best >= MIN_STEP) break;
+        /* 歩いている途中で住人が声をかけてきて板が開いた回は、歩けないのではなく止められた。別の所へ降りて測り直す */
+        if (await p.$(".gt")) {
+          interrupted++;
+          await shutTalk(p);
+          await relocate(p, interrupted);
+          continue;
+        }
         const back = { u: "d", d: "u", l: "r", r: "l" }[dir];
         await shutTalk(p);
         if (via === "stick") await stickHold(p, back, HOLD_MS / 2);
