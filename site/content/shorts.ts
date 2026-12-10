@@ -182,6 +182,7 @@ export const SHORTS: Record<string, Short[]> = {
     { id: "ASfJSjvLuUE", date: "2026-12-06", title: "🇷🇴ルーマニアで知り合った友達とナイトライフ行ってみた" },
     { id: "Xw88ceuDHUc", date: "2026-12-07", title: "🇲🇰動物嫌いの僕が、海外の野良猫に餌付けしてみた！" },
     { id: "N23tK932674", date: "2026-12-08", title: "海外二年無帰国ライバーの一生で絶対行くべき絶景５選" },
+    { id: "3L7LEvcUcCY", date: "2026-12-09", title: "海外二年無帰国ライバーの一生で絶対食べるべきスイーツ3選！" },
   ],
 };
 
