@@ -1,0 +1,62 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "NecEObN9ZA0__clips",
+ "mode": "clips",
+ "dest": "NecEObN9ZA0/clips",
+ "video": "NecEObN9ZA0",
+ "channel": null,
+ "request": "shorts/requests/clips-NecEObN9ZA0-feas1209-p1.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "clips": "ok",
+  "sheets": "ok"
+ },
+ "counts": {
+  "sheets": 9,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 9,
+  "clips_ok": 9,
+  "clip_seconds": 55.9,
+  "channel_entries": 0,
+  "files": 26
+ },
+ "bytes": {
+  "plain": 23491631,
+  "tar_gz": 23404951,
+  "encrypted": 23404960
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 23404960,
+   "sha256": "128ff5ae1a27bd1f369495a844be26c289e735e175dfb4835525218224805e2d"
+  }
+ ],
+ "hmac_sha256": "4d872b015f96dace530d99ce86af20e3d3a9b778ff33dfc1913968e25527dd96",
+ "pubkey_sha256": "d4b10427127532be01d8e2864b52089151fe7bfa7f63d3f3b59943aa5a11dcee",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48629850036",
+ "created_at": "2026-12-10T19:56:42+00:00",
+ "sheets": {
+  "key_file": "sheets.key.enc",
+  "encrypted_files": [
+   {
+    "name": "sheets.enc",
+    "bytes": 614672,
+    "sha256": "71f5df7e7a6f60067a46278eaf66be1cf2cb3096e83f57f88e8708019396a63c"
+   }
+  ],
+  "hmac_sha256": "6848d35ca2ba50ff23e31dbade3ebf07ce96a630982c59e82dec3a844a3e923a",
+  "files": 13,
+  "sheets": 9,
+  "bytes": {
+   "plain": 642351,
+   "tar_gz": 614657,
+   "encrypted": 614672
+  }
+ }
+}
