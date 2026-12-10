@@ -113,7 +113,7 @@ export const STAYS: Stay[] = [
   // ヨーロッパ周遊
   { country: "france", cities: ["paris"], from: "2024-10-28", to: "2024-11-07" },
   { country: "netherlands", cities: ["アムステルダム"], from: "2024-11-07", to: "2024-11-12" },
-  { country: "belgium", cities: ["ブリュッセル"], from: "2024-11-13", to: "2024-11-18" },
+  { country: "belgium", cities: ["brussels"], from: "2024-11-13", to: "2024-11-18" },
   { country: "hungary", cities: ["ブダペスト"], from: "2024-11-19", to: "2024-11-24" },
   { country: "austria", cities: ["ウィーン"], from: "2024-11-26", to: "2024-12-02" },
   { country: "slovakia", cities: ["ブラチスラバ"], from: "2024-12-02", to: "2024-12-03" },
