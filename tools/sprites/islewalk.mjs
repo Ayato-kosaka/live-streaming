@@ -61,7 +61,7 @@ const MIN_STEP = Number(process.env.MIN_STEP || 30);
 /** 1方向あたり、動けなかったときにもう一度試す回数 */
 const TRIES = Number(process.env.TRIES || 3);
 /** 定位置からのずれを、どこまで許すか（画面 px） */
-const HOLD_TOL = Number(process.env.HOLD_TOL || 6);
+const HOLD_TOL = Number(process.env.HOLD_TOL || 4);
 /** 押して確かめる建物の軒数 */
 const HOUSES = Number(process.env.HOUSES || 3);
 /** 会話の板が出る場所が動いてよい量（画面 px） */
@@ -229,13 +229,16 @@ async function stickHold(p, dir, ms) {
     const e = document.querySelector(".gi-stick");
     if (!e) return null;
     const r = e.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, vw: innerWidth, vh: innerHeight };
   });
   if (!c) return false;
   const [vx, vy] = VEC[dir];
+  /* 台が画面の下ふちに近いと、40px 倒した先が画面の外になって指が届かない。入る分だけ倒す */
+  const room = vx > 0 ? c.vw - 2 - c.x : vx < 0 ? c.x - 2 : vy > 0 ? c.vh - 2 - c.y : c.y - 2;
+  const R = Math.max(14, Math.min(40, room));
   await p.mouse.move(c.x, c.y);
   await p.mouse.down();
-  await p.mouse.move(c.x + vx * 40, c.y + vy * 40, { steps: 3 });
+  await p.mouse.move(c.x + vx * R, c.y + vy * R, { steps: 3 });
   await p.waitForTimeout(ms);
   await p.mouse.up();
   return true;
@@ -245,6 +248,15 @@ async function keyHold(p, dir, ms) {
   await p.keyboard.down(KEY[dir]);
   await p.waitForTimeout(ms);
   await p.keyboard.up(KEY[dir]);
+}
+
+/** 住人のほうから声をかけてきて板が開いたら閉じる（開いているあいだは歩けず、台も板に隠れる） */
+async function shutTalk(p) {
+  for (let i = 0; i < 3; i++) {
+    if (!(await p.$(".gt"))) return;
+    await p.click(".gt-close", { timeout: 1500 }).catch(() => {});
+    await p.waitForTimeout(450);
+  }
 }
 
 /** 動いた量（その向きへ） */
@@ -304,9 +316,18 @@ async function run(ctx, view, plant) {
   /* --- A と B: 四方へ歩く。止まるたびに主人公の画面位置を測る ------------- */
   const holds = [];
   const stopAt = async (label) => {
-    await p.waitForTimeout(SETTLE_MS);
-    const r = await R();
-    if (!r) return;
+    /* カメラが追いつくまで待つ（位置と足元の割合が動かなくなるまで。上限 SETTLE_MS×3） */
+    let r = null;
+    for (let i = 0; i < Math.ceil((SETTLE_MS * 3) / 150); i++) {
+      await p.waitForTimeout(150);
+      const n = await R();
+      if (!n) return;
+      const calm = r && Math.abs(n.hx - r.hx) < 0.4 && Math.abs(n.hy - r.hy) < 0.4 && Math.abs(n.foot - r.foot) < 0.001 && i * 150 >= 300;
+      r = n;
+      if (calm) break;
+    }
+    /* 会話中は足元の割合が別（板が下を覆う）。歩いている回ではない */
+    if (r.talk) return;
     const free = Math.abs(r.camx - r.wx) < 1 && Math.abs(r.camy - r.wy) < 1; // 端でカメラが止まっていない回
     holds.push({ label, free, hx: r.hx, hy: r.hy, W: r.W, H: r.H, foot: r.foot, lift: r.lift });
   };
@@ -319,6 +340,7 @@ async function run(ctx, view, plant) {
       const from = await R();
       let best = 0;
       for (let i = 0; i < TRIES; i++) {
+        await shutTalk(p);
         if (via === "stick") {
           if (!(await stickHold(p, dir, HOLD_MS))) break;
         } else await keyHold(p, dir, HOLD_MS);
@@ -359,6 +381,7 @@ async function run(ctx, view, plant) {
   const keep = [];
   const path0 = new URL(urlOf(view.path)).pathname;
   const pressed = async (name, x, y) => {
+    await shutTalk(p);
     const a = await R();
     await p.mouse.click(x, y);
     await p.waitForTimeout(700);
@@ -468,10 +491,13 @@ async function run(ctx, view, plant) {
     const bots = talks.map((t) => t.bottom);
     const lo = Math.min(...tops);
     const hi = Math.max(...tops);
+    const blo = Math.min(...bots);
+    const bhi = Math.max(...bots);
     const FH = talks[0].FH;
     const FW = talks[0].FW;
     note.talkBox = `上辺${lo}〜${hi}px 下辺${Math.min(...bots)}〜${Math.max(...bots)}px（枠 ${FW}x${FH}）`;
-    if (hi - lo > SAY_TOL) say.D1.push(`会話の板の出る場所が動く ${lo}〜${hi}px`);
+    /* 板は下に据えて、字の行数で上へ伸びる。**動かないのは下辺**（上辺は行数で変わる） */
+    if (bhi - blo > SAY_TOL) say.D1.push(`会話の板の出る場所が動く 下辺${blo}〜${bhi}px`);
     if (lo < FH * 0.5) say.D1.push(`会話の板が下に無い（上辺 ${lo}px / 枠 ${FH}px）`);
     const off = Math.max(...talks.map((t) => Math.abs(t.mid - t.FW / 2)));
     if (off > 12) say.D1.push(`会話の板が横のまん中に無い（ずれ ${off}px）`);
@@ -480,7 +506,16 @@ async function run(ctx, view, plant) {
   }
 
   /* --- D2: 寄りの島の上に札を貼らない ---------------------------------- */
-  const signs = await p.evaluate(SIGNS);
+  let signs = await p.evaluate(SIGNS);
+  /* 建物の戸口でも見る（札は建物の名前。広場だけでは出ないことがある） */
+  if (spots.length) {
+    await p.evaluate(() => window.__gameScene.mode("far"));
+    await p.waitForTimeout(700);
+    await p.evaluate((i) => window.__gameScene.mode("near", i), spots[0]);
+    await p.waitForTimeout(1500);
+    const s2 = await p.evaluate(SIGNS);
+    if (s2 && (!signs || s2.length > signs.length)) signs = s2;
+  }
   note.signs = signs ? signs.length : -1;
   if (signs && signs.length) say.D2.push(`寄りなのに島の上に札が ${signs.length}枚（${signs.slice(0, 3).map((s) => s.replace(/^sign:/, "")).join("・")}${signs.length > 3 ? "…" : ""}）`);
 
