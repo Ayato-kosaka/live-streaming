@@ -48,6 +48,10 @@ huggingface.co にも、artifact の実体（`*.blob.core.windows.net`）にも�
 push の前後を GitHub の compare で比べて拾う）。同じものをもう一度回したいときは、名前を変えて置き直す。
 1回の push で40本まで（`plan.py` の `MAX_ITEMS`）。
 
+**clips を何本も頼むときは手で束ねない。** `python3 tools/shorts/ingest/bundle.py --pubkey <鍵> --out <置き場> <区間の紙>…` が、重なりをつなぎ、上限で割り、push の束（同じ回1本・8本まで）ごとに札つきの新しい名前で書き、全部を plan.py の検査に通してから、次に出す束を表で出す（push はしない）。
+限り（1区間600秒・合計1800秒・60区間）は `plan.py` の `CLIPS_MAX_SEC` / `CLIPS_MAX_TOTAL` / `CLIPS_MAX_COUNT` から import する（数を写さない）。8本は bundle.py の `PER_PUSH`。
+同じ回の clips を1回の push で2本頼むと置き場（`<id>__clips`）が重なってあとの1本だけが残る（#1195）ので、束を分ける。見張りは `bundle_selftest.py`。
+
 ```json
 {"mode": "archive",   "videos": ["yk-by7R7iPA", "hK0SwIeAxg0"], "pubkey": "-----BEGIN PUBLIC KEY-----\n…"}
 {"mode": "reference", "videos": ["_IhNSDR6eVk", "OEFJIhPunJ0"], "pubkey": "…"}
@@ -75,6 +79,7 @@ push の前後を GitHub の compare で比べて拾う）。同じものをも�
 | `tab` | `shorts` / `videos` / `streams` | `shorts` |
 | `limit` | 一覧で取る本数（新しい順） | 200 |
 | `details` | 一覧のうち再生数の多い順に何本、1本ずつのページから長さ・投稿日・高評価数・正確な再生数を引き直すか（200まで） | 50 |
+| `audio` | reference だけ。`true` で元の音の束も渡す（`audio.mka`。符号化し直さない・左右そのまま・1分 約1MB）。効果音・BGM を測るとき（1秒ごとの `audio.csv` では 0.3秒の音を拾えず、`tools/shorts/style/bgm_gap.py` の M/S には左右が要る）。ほかの mode・真偽でない値は断る | false |
 
 `workflow_dispatch` でも同じ入力で回せる（master に入ってから。`videos` 欄に、channel のときは
 チャンネルを並べる。clips の区間は `range` 欄にカンマ区切りで並べる。`branch` は結果を置く枝で、
@@ -101,9 +106,9 @@ openssl pkey -in <スクラッチパッド>/keys/priv.pem -pubout -out <スク�
 ```bash
 # shorts/requests/<好きな名前>.json を claude/ の枝に足して push する
 {"mode": "captions", "videos": ["VusdZVyjgjQ"], "pubkey": "-----BEGIN PUBLIC KEY-----\n…"}
-# 置き場は shorts/.work/<id>/captions/。届いたら開く（数百KB なので git で取り込んでよい）
-git fetch origin claude/serene-darwin-sf09tt && git merge FETCH_HEAD
-python3 tools/shorts/ingest/decrypt.py --key <秘密鍵> --out <リポジトリの外> shorts/.work/VusdZVyjgjQ/captions
+# 置き場は shorts/.work/<id>/captions/。届いたら開く（作業枝は git fetch しない。API でこの置き場だけ取る）
+python3 tools/shorts/ingest/decrypt.py --key <秘密鍵> --out <リポジトリの外> \
+  --branch claude/serene-darwin-sf09tt shorts/.work/VusdZVyjgjQ/captions
 ```
 
 - **媒体は落とさない**（`yt-dlp --skip-download --write-subs --write-auto-subs --sub-langs ja-orig,ja`）。
@@ -155,10 +160,15 @@ HMAC はつないだ全体に掛けてある。`push.sh` は 90MB 以上のフ�
 ## 開きかた
 
 ```bash
-git fetch origin claude/serene-darwin-sf09tt && git merge --ff-only FETCH_HEAD
-python3 tools/shorts/ingest/decrypt.py --key <スクラッチパッド>/keys/priv.pem --out <スクラッチパッド>/ingest
-# 1つだけ: 末尾に shorts/.work/yk-by7R7iPA/archive のように置き場を足す
+python3 tools/shorts/ingest/decrypt.py --key <スクラッチパッド>/keys/priv.pem --out <スクラッチパッド>/ingest \
+  --branch claude/serene-darwin-sf09tt shorts/.work/yk-by7R7iPA/archive
+# clips の見る用の小さな封だけ: --sheets を足す（約1MB）
 ```
+
+**作業箱では作業枝を `git fetch` しない。** 作業枝にはほかの担当の clips の暗号文も積まれていて（2026-11-26 に計 2.7GB）、
+共有の clone に fetch すると全部落ちてディスクが 0 になった。`--branch` は git を通さず、名指した置き場のファイルだけを
+API で取る。開いたあとの封の写し（`<out>/.sealed/`）は要らなければ消す。作業枝へ依頼を積む・結果を読む道具は
+`tools/shorts/preview/branch.py`（使い捨ての bare で、木だけを取る）を通す。
 
 `<out>/<置き場>/` に開く（例 `<out>/yk-by7R7iPA/archive/`、`<out>/channels/cheethann3/shorts/`）。
 **展開先がリポジトリの中なら断る。** 鍵違い・暗号文の破損（HMAC 不一致）も開かない。
@@ -202,6 +212,7 @@ ls $O/weSZaHeQVlI/clips/sheets/          # 01_01.jpg 01_02.jpg 02_01.jpg …（R
 | `scenes.csv` | ○ | ○ | ○ | | 場面の変わりめ（t / hms / score / ratio） |
 | `visual.csv` | ○ | ○ | ○ | | 1秒ごと: motion_mean / motion_max / bright / sat / score_max / cut |
 | `audio.csv` | ○ | ○ | | | 1秒ごと: rms_db / peak_db / lufs_m / lufs_s |
+| `audio.mka` | | 依頼に `audio: true` | | | 元の音の束（YouTube の Opus か AAC のまま。左右・帯域・音量そのまま）。`ffmpeg -i audio.mka` で開く |
 | `timeline10.csv` | ○ | | | | 10秒ごとの要約（シートの1コマと同じ刻み）と heat（よく再生された度合い） |
 | `structure.json` | | ○ | | | カット数・平均ショット長・字数/秒・喋っている割合・頭3秒・再生数と高評価 |
 | `bench/bench.md` | 依頼に bench があれば | | | | 同じ区間をモデル違いで書き起こした比べ |
@@ -307,6 +318,8 @@ clips のシートは、**シートの各コマに写っている縞が「区間
 （帯の秒と画が合っている）・コマの数と枚数・横長の長い区間（65.5秒・頭に端数）が横長の格子で
 17＋16 に均されること・小さな封の3つだけ（mp4 の暗号文無し）で `--sheets` が開けて、
 出てくるのがシートと一覧だけで元と1バイトも違わないことを見る。
+reference は、`audio: true` を付けた回だけが `audio.mka` を置き、束が元のまま（符号の種類・左右・長さ）で、
+頼まない reference と archive には置かないことを見る（左右で違う音を入れた12秒の動画で）。
 
 毎回の PR では、ffmpeg の要らない5本が回し役（`python3 python/selftest_runner.py`）から走る。
 
@@ -318,7 +331,8 @@ clips のシートは、**シートの各コマに写っている縞が「区間
   守りを1つずつ外した写しで回して、その足だけが落ちることも見る（`BREAK=<名前>` で1つだけ）
 
 - `plan_selftest.py` — 依頼の読みかた。clips の18区間が1本の job・頼んだ順のまま・上限で断る、
-  zoom と archive が変わっていない。captions は fetch / analyze の列に入らず `captions` / `captions_count` に分かれる
+  zoom と archive が変わっていない。captions は fetch / analyze の列に入らず `captions` / `captions_count` に分かれる。
+  reference の `audio: true` は頼んだ回の job にだけ載り、真偽でない値・reference 以外は断る
 - `gate_selftest.py` — 毎晩の取り込みとぶつからないか（下の「毎晩の取り込みと同時に取らない」）。
   偽の Actions と偽の時計で、動いていない → すぐ通る・queued / in_progress → 待つ・
   60分で止まる・読めない → 時計の枠に戻る、と、plan / download が本当にここを通ること・
@@ -342,6 +356,10 @@ clips のシートは、**シートの各コマに写っている縞が「区間
    `見えた / 駄目` と断り文句、1本ごとの `OK / NG（理由）` が出る。理由の語は
    `ボット確認`（Cookie が無効か IP の評判）/ `429（取りすぎ）`/ `動画が見られない`/ `形式が無い`。
    yt-dlp の出力そのものは暗号化した `logs/ytdlp.log` にある
+   **全部の口が `Video unavailable` でも、消された・非公開とは限らない。** YouTube の一時的な締め出し
+   （2026-11-23 12:14 UTC に参考4本が全滅、1時間後に取れた）でも同じ文句になる。`find_client` は
+   対照の公開動画（`CONTROL_VIDEO`）を1本探り、それも見えなければ `締め出し（一時的）` で落とす
+   （FINAL ではないので、あとで出し直せる）。対照が見えれば `動画が見られない`（本当に見られない）。見張りは `unavailable_selftest.py`
 3. **plan で落ちた** — 依頼の形・公開鍵・枝の名前、または毎晩の取り込みを60分待っても
    終わらなかった（Actions が読めないときは時計の枠の中だった）。理由はログに1行で出る。
    待ったかどうかは `判定:` で始まる行（下の「毎晩の取り込みと同時に取らない」）

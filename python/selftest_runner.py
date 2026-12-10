@@ -405,6 +405,15 @@ SKIP: dict[str, str] = {
     "tools/shorts/footage/shelf_selftest.py":
         "ffmpeg と numpy・OpenCV・Pillow が要る（Selftests は入れていない）。守る実物は tools/shorts/footage/ と tools/shorts/qa/ の下だけで、"
         "そこを触る PR で .github/workflows/shorts_selftest.yml の「ほかのショートの見張り」が拾って回す（2026-12-10）",
+    # 場面の検査（scene）と、粗い配信の画の物差し（sharp。寄せた `sharpness` の配信の側）。作業枝から
+    # master に入れた（#365、2026-12-10）。どちらも作り物の場面を ffmpeg で作るので、ffmpeg の無い Selftests では
+    # 「ffmpeg が無い」で 2 になる。focus と同じく、ffmpeg を入れる shorts_selftest.yml の側で回す
+    "tools/shorts/qa/scene_selftest.py":
+        "ffmpeg が要る（Selftests は入れていない）。守る実物は tools/shorts/qa/ の下だけで、"
+        "そこを触る PR で .github/workflows/shorts_selftest.yml の「ほかのショートの見張り」が拾って回す（2026-12-10）",
+    "tools/shorts/qa/sharp_selftest.py":
+        "ffmpeg と numpy・OpenCV が要る（Selftests は入れていない）。守る実物は tools/shorts/qa/ の下だけで、"
+        "そこを触る PR で .github/workflows/shorts_selftest.yml の「ほかのショートの見張り」が拾って回す（2026-12-10）",
     "tools/shorts/qa/badge_selftest.py":
         "ffmpeg と numpy・Pillow が要る（Selftests は入れていない）。守る実物は tools/shorts/qa/ の下だけで、"
         "そこを触る PR で .github/workflows/shorts_selftest.yml が名指しで回す",
@@ -418,6 +427,11 @@ SKIP: dict[str, str] = {
     # 品質チェックに通すので、ffmpeg・numpy・Pillow・OpenCV・budoux が要る。守り20個を1つずつ外して1分ほど
     "tools/shorts/render/polish_selftest.py":
         "ffmpeg と numpy・Pillow・OpenCV・budoux が要る（Selftests は入れていない）。守る実物は tools/shorts/render/ と tools/shorts/qa/ の下だけで、"
+        "そこを触る PR で .github/workflows/shorts_selftest.yml が名指しで回す",
+    # 撮影の素材（#1441・帳面 F-094「動画の音声はミュートにすること」、2026-11-25）。作業用を作る道具と本物の書き出し
+    # （下書き）を通して、音が混ざらないか・台帳と置き場が私有の外に出ないかを見る。ffmpeg と numpy・Pillow が要る
+    "tools/shorts/footage/footage_selftest.py":
+        "ffmpeg と numpy・Pillow・budoux が要る（Selftests は入れていない）。守る実物は tools/shorts/footage/ と tools/shorts/render/ の下だけで、"
         "そこを触る PR で .github/workflows/shorts_selftest.yml が名指しで回す",
 }
 

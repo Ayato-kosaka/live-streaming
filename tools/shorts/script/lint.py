@@ -20,7 +20,10 @@ spec を直すか、原稿だけを当てるなら `--no-spec`。
 **帳面の決まりのうち、字で拾えるものだけ**を規則にしてある。
 ただし、あやとの指摘ではなく**出した本の数字から決めた規則**（L-WIDE）は、帳面ではなく仮説の台帳
 （`references/playbook.md` の N 番号）を `hypo` に持つ。帳面には足さない（あやとが言っていない決まりを、言ったことにしない）。
-台帳の行には規則の名前（`lint.py` の L-WIDE）を書いて、名前から行き来できるようにする（`lint_selftest.py` の `hypo_link`）。面白いか・テンポ・「？」が残るか・映像の枠の外でも
+台帳の行には規則の名前（`lint.py` の L-WIDE）を書いて、名前から行き来できるようにする（`lint_selftest.py` の `hypo_link`）。
+**研究から決めた規則**（L-RUN・L-ANSNEXT。出した37本の維持率と跳ねた回の構成、#1403）は、帳面にも台帳にも足さず、出どころの issue を
+`src` に持つ。どれも △ で、spec の行に種類（`kind`）がある原稿だけに当たる。2026-11-25 に、温泉 v5・ボザ v9 で磨いた形を全部の回へ
+広げた（#1441、帳面 F-093）ので、同じ研究から L-CLIFF（✕。題の直後の前置き）・T-HOOK・L-NUM38・L-VOICE0・L-BANG（△）を足した。面白いか・テンポ・「？」が残るか・映像の枠の外でも
 正しいか、は字では決まらない。そこは批評役の (h) で当てる（`script_writing.md` 7.4）。
 **ここが緑でも「字で拾える指摘には当たっていない」だけ**で、原稿が良いという意味ではない。
 
@@ -109,6 +112,12 @@ class Ctx:
     next_stream: str | None = None                   # spec の next_stream（最後の行で言う次の配信。F-047）
     has_spec: bool = False                           # spec を読んだか（--no-spec・spec が無いなら False）
     promises: dict | None = None                     # spec の promises（作文者の当て表。F-050）。spec に鍵が無ければ None
+    persona: str | None = None                       # spec の persona（誰に向けてか。F-099）
+    baseline: list | None = None                     # spec の baseline（その回で実際にした行動の流れ。F-099）
+    plan: str | None = None                          # 隣の plan.md の字（3案の比べ。F-022）。無ければ None
+    option: str | None = None                        # 案の字（script_A.txt なら A）。script.txt なら None
+    no_price: str | None = None                      # spec の no_price（買った物の値段を配信で言っていない訳。F-102）
+    shape: str | None = None                         # spec の shape（回の型。「配信」か、別の型の名前。F-052）
 
     @property
     def title(self) -> str:
@@ -125,6 +134,8 @@ class Rule:
     what: str
     run: Callable
     hypo: tuple = ()   # 帳面の代わりに持つ、仮説の台帳（`playbook.md`）の番号。出した本の数字から決めた規則だけ
+    src: tuple = ()    # 帳面でも台帳でもない出どころ（研究の issue。"#1403"）。研究から決めた規則だけ
+    until: str = ""    # この日から当てない（新しい頼む文と食い違う規則を退かせた日）。as_of がこの日より前なら当てる
 
 
 # ---------- 場所 ----------
@@ -191,12 +202,16 @@ def flags_in(text: str) -> list:
 
 # ---------- 規則 ----------
 
+DEST = "行き"
+
+
 def t_flag(c: Ctx):
     """F-030 題の札に、国の名前の前に、その国の国旗。"""
     if c.title_card is None:
         return None
     card = c.title_card.replace("\n", "")
-    where = [p for p in places_in(card) if p[1] != HOME]
+    # 「ルーマニア行きのバス」の行き先は、乗り物の名前の一部で題の場所ではない（あやとの題 #1446「🇧🇬ブルガリアからルーマニア行きのバス移動してみた！」。F-099）
+    where = [p for p in places_in(card) if p[1] != HOME and not card.startswith(DEST, p[0] + len(p[1]))]
     if not where:
         return []
     flags = flags_in(card)
@@ -232,6 +247,8 @@ def t_real(c: Ctx):
 
 
 METAPHOR = re.compile(r"見えて(き|く)|みたい[なだにや]|のような|ように見え|と化し|気分(だ|や|に)")
+FEEL = re.compile(r"みたいな|のような")   # 「天国みたいな世界だった」。前に本当にした行動があれば、気持ちのたとえとして △
+DID = re.compile(r"(た|だ)ら[、,]?")
 
 
 def t_metaphor(c: Ctx):
@@ -242,7 +259,28 @@ def t_metaphor(c: Ctx):
     m = METAPHOR.search(t)
     if not m:
         return []
+    if FEEL.match(m.group(0)) and DID.search(t[:m.start()]):
+        # 本当にした行動（〜に行ったら）のあとの、気持ちのたとえ。作った見立てとは別（あやとの題 #1451「…本屋さんに行ったら天国みたいな世界だった！」）
+        return [Hit("T-METAPHOR", 0, t, f"題のたとえ（「{m.group(0)}」）は、本人がその場で言った気持ちか。作った見立てなら、本当に起きたことで言い切る"
+                    "（F-031・F-099）", look=True)]
     return [Hit("T-METAPHOR", 0, t, f"題が見立て（「{m.group(0)}」）。本当に起きたことで言い切る")]
+
+
+# 題が結果を伏せる言い方。✕ にしないのは、あやと本人が「まさかの事態に」を決まりにしているから（F-071・#1171）。
+# F-031（言い切る）と F-071（伏せる）は「落ちを言うと見る理由が消えるか」で分かれる。字では見分けられないので △ で人に渡す。
+HIDE = re.compile(r"まさかの|事態|衝撃の|驚きの|予想外の|(し|た|だ)結果[！!？?…]*$|結果は[…？?]")
+
+
+def t_hide(c: Ctx):
+    """F-031・F-071 題が結果を伏せている（△）。伏せてよいのは、落ちを言うと見る理由が消える回だけ。"""
+    t = c.title
+    if not t:
+        return None
+    m = HIDE.search(t.replace("\n", ""))
+    if not m:
+        return []
+    return [Hit("T-HIDE", 0, t, f"題が結果を伏せている（「{m.group(0)}」）。落ちを言うと見る理由が消える回なら F-071 の伏線のまま、"
+                "そうでなければ本当に起きたこと（出来事・数）で言い切る（F-031）", look=True)]
 
 
 MIETE = re.compile(r"に(見え|思え)て(き|く)")
@@ -316,7 +354,11 @@ def l_length(c: Ctx):
 
 
 def l_end(c: Ctx):
-    """F-032 最後の行は、問いか、アーカイブへの1行。
+    """F-032・F-091 最後の行は、問いか、アーカイブへの1行か、次の配信への誘い——でなければ △ で批評役に回す。
+
+    **△ にした（2026-11-23 #1403）。** あやとが「終わりは型をガチっと決めるんじゃなくて臨機応変に」と答えた（F-091）。
+    落ちで切る・本人の一言で切って0秒目に戻す輪も、回によっては合う。字ではそれと挨拶・まとめ・別の話の終わりを
+    見分けられないので、落とさずに批評役が読む。
 
     **問いを必ず置く、ではない。** あやとは #977 で問いのあとにアーカイブの1行を足し、#975 では問いの行ごと消して
     アーカイブの1行で終えた。見るのは最後の行だけ（途中の「どっち？」は終わりの問いではない）。
@@ -332,7 +374,7 @@ def l_end(c: Ctx):
     if invites(last):
         return []
     return [Hit("L-END", len(c.lines), last, "最後の行が、「みんな」への問いでも、アーカイブへの1行でも、次の配信への誘いでもない"
-                "（挨拶・まとめ・別の話で終えない）")]
+                "（落ちで切る・0秒目に戻す輪ならよい。挨拶・まとめ・別の話で終えていないか）", look=True)]
 
 
 # 次の配信へ誘う言いかた。「配信のアーカイブ見てね」は誘いではない（アーカイブは先に見て外す）
@@ -713,6 +755,52 @@ def l_prev(c: Ctx):
     return out
 
 
+
+# 選んだ訳（F-056）。1行の中で、訳（〜から・〜ので）を言ってから選んだ物（〜にした）を言う形だけを見る。
+# 行の頭の「だから、」「やから、」は前の行を受けるつなぎなので見ない（「だから、全部を歩ける島にした。」は話の筋）
+PICKWHY = re.compile(r"(から|ので)、?[^。！？]{0,20}?(?<!こと)(にした|にしました|にしてん|にする|に決定|に決めた|に決めました|を選んだ|を選びました|に変えた|に変えました)")
+HEAD_CONJ = re.compile(r"^(だから|やから|なので|ほんで|それで)、?")
+
+
+def l_pickwhy(c: Ctx):
+    """F-056 選んだ訳（「ヌテラは全部ヌテラ味になるから、蜂蜜ナッツにした。」）を、題と締めのあいだに置かない。
+
+    あやとは #1447 で、企画の A を選んだ返事にこの行を引いて「いらない」と書いた。作文者は「あとの『結局、蜂蜜の味しかせえへん』の
+    前ふりになる」と残していた。**前ふりになることは、残す訳にならない。** 頼んだ物は、次の出来事の行と画で分かれば足りる。
+    題（1行目）と締めの行は見ない。行の頭のつなぎ（だから・やから）の「から」は数えない。
+    """
+    if not c.lines:
+        return None
+    end = closing_index(c.lines)
+    out = []
+    for i in range(2, end):
+        ln = c.lines[i - 1]
+        head = HEAD_CONJ.match(ln)
+        m = next((x for x in PICKWHY.finditer(ln) if not head or x.start() >= head.end()), None)
+        if m:
+            out.append(Hit("L-PICKWHY", i, ln, f"選んだ訳（「{m.group(0)}」）。題の答えに要らない説明で、前ふりになっても残さない。"
+                           "行ごと消し、頼んだ物は次の出来事の行と画で見せる（あやと #1447「→いらない」）"))
+    return out
+
+TENKI = re.compile(r"天気(やから|だから|やし|やろ|やん)")
+TENKI_OK = ("良い", "いい", "ええ", "悪い", "いい", "な", "晴れの")
+
+
+def l_tenki(c: Ctx):
+    """F-103 「天気やから」（関西の口語で＝晴れ）を書かない。AI の声では晴れの意味が落ちる。
+
+    あやとは #1450 で「今日は天気やから、外に出ることにした！」を「良い天気だから」に直した。
+    前に「良い・いい・ええ・悪い」などが付いていれば通す。
+    """
+    out = []
+    for i, ln in enumerate(c.lines, 1):
+        for m in TENKI.finditer(ln):
+            if any(ln[:m.start()].endswith(w) for w in TENKI_OK):
+                continue
+            out.append(Hit("L-TENKI", i, ln, f"「{m.group(0)}」は晴れか雨かが耳で分からない。「良い天気やから」のように言う（あやと #1450「→良い天気だから」）"))
+            break
+    return out
+
 # 助詞の抜け（F-049）。詰めた言い方のうち、字で決まる3つだけを見る。関西の話し言葉で自然に抜く所もある
 # （あやとは「路線バス乗るの今日が初めて」を通した）ので、行は △、題の札だけ ✕
 # 1) 名詞のすぐあとの「見に／観に（行く・来る）」。「花見」「下見」のように、1語の名詞になっているものは外す
@@ -851,13 +939,609 @@ def width_line(c: Ctx) -> str | None:
     ns = [n for _, n in read_lines(c)]
     if not ns:
         return None
-    return f"1行の字数: 中央値 {statistics.median(ns):g}字（読み上げる{len(ns)}行。{WIDE_MAX}字以下が目安・仮説 N5）"
+    return f"1行の字数: 中央値 {statistics.median(ns):g}字（読み上げる{len(ns)}行。数えるだけ。1文を割って15字に揃えない。#1457）"
+
+
+# ---------- 2026-11-23（#1403）: あやとの指摘でも、出した本の仮説でもなく、研究（出した37本の維持率を原稿の行に重ねた・
+# 跳ねた回20本の構成。`references/diagnosis_2026-11-23.md`）から。帳面の ID も台帳の番号も持たず、出どころの issue を `src` に持つ ----------
+# 行の種類（spec の rows の `kind`）と問いの開け閉め（`turn`）は、作文者が6欄の表で書く（`writer_prompt.md` 4）。
+# 種類の名前は診断の 1.1 と付録A の物差しと同じ。**どの行にも kind が無い spec は見ない**（「見ていない」。前からの原稿は今までどおり通る）
+
+KINDS = ("題", "出来事", "引っ張り", "数", "前置き", "説明", "反応", "味", "締め")
+KIND_ALIAS = {"題読み": "題", "値段・数": "数", "値段": "数", "締めの問い": "締め", "配信へ": "締め"}   # 付録A の書きかたでも読む
+TURNS = ("o", "c", "oc", "-")
+TURN_ALIAS = {"ー": "-", "－": "-", "−": "-", "–": "-", "—": "-", "なし": "-", "co": "oc"}
+RUN_KEEP = ("出来事", "引っ張り", "数")   # 続きを切る種類。ほかの種類が RUN_MAX 行続いたら、その行から △（L-RUN）
+RUN_MAX = 3
+OPENS = ("出来事", "引っ張り")   # 次を開く種類（L-ANSNEXT）。turn に o があれば、種類を問わず開いたに数える
+ANS_WINDOW = 3.0   # 題の答えの行が終わってから、次を開く行が始まるまでの秒（診断 1.1 の「答」と同じ物差し）
+
+
+def est_sec(ln: str) -> float:
+    """1行の声の秒と、次の行までの間の見積もり（`brief.py` の `seconds` と同じ: 上限の速さで読んで最短 1.2秒＋間 0.3秒）。"""
+    return max(1.2, chars(ln) / CPS) + 0.3
+
+
+def kind_of(r) -> str | None:
+    """spec の行の種類（付録A の書きかたは畳む）。書いていなければ None。決まりに無い字はそのまま返す（L-RUN が △ で出す）。"""
+    k = str(r.get("kind") or "").strip() if isinstance(r, dict) else ""
+    return KIND_ALIAS.get(k, k) or None
+
+
+def turn_of(r) -> str | None:
+    """spec の行の問いの開け閉め（o・c・oc・-）。書いていなければ None。"""
+    t = str(r.get("turn") or "").strip().lower() if isinstance(r, dict) else ""
+    return TURN_ALIAS.get(t, t) or None
+
+
+def row_at(c: Ctx, i: int) -> dict:
+    """spec の i 行目（1から）。spec が無い・行が足りなければ空の辞書。"""
+    rows = c.rows or []
+    return rows[i - 1] if 0 < i <= len(rows) and isinstance(rows[i - 1], dict) else {}
+
+
+def kinds(c: Ctx) -> list | None:
+    """行ごとの種類（原稿の行の数に揃える）。spec が無い・どの行にも kind が無ければ None（L-RUN・L-ANSNEXT は見ない）。"""
+    ks = [kind_of(r) for r in (c.rows or [])]
+    if not any(ks):
+        return None
+    return (ks + [None] * len(c.lines))[:len(c.lines)]
+
+
+def close_at(c: Ctx, ks: list) -> int:
+    """締めの行（1から）。最後の問い（`closing_index`）と、2行目より後で種類が「締め」の最初の行の、早いほう。
+
+    問い → 次の配信への誘い、で終える原稿は、`closing_index` が誘いの行を締めに数えるので、問いの行を種類で拾う。
+    """
+    first = next((i for i, k in enumerate(ks, 1) if i > 1 and k == "締め"), len(c.lines) + 1)
+    return min(closing_index(c.lines), first)
+
+
+def l_run(c: Ctx):
+    """#1403 出来事・引っ張り・数の無い行が3行続いたら、3行目から △。題の1行目と締めの行は数えない。
+
+    出した37本では、前置き・説明・反応・味だけの行が3行続くと、そこから余計に落ちた（1秒に0.28点。4行に1行が大きく落ちる）。
+    跳ねた回の最長は中央値3行、同じチャンネルのふつうの回は5行。直近18本では15本・53行がこれに当たった（診断 1.2）。
+    欄の抜け（種類の無い行）・決まりに無い種類・開け閉めの字も △ で出す。黙って読み飛ばすと、規則が効いていないのに緑になる。
+    """
+    ks = kinds(c)
+    if ks is None:
+        return None
+    out = []
+    for i, (k, ln) in enumerate(zip(ks, c.lines), 1):
+        t = turn_of(row_at(c, i))
+        if k is None:
+            out.append(Hit("L-RUN", i, ln, f"種類（spec の kind）が無い。全部の行に1つ書く（{'・'.join(KINDS)}）", look=True))
+        elif k not in KINDS:
+            out.append(Hit("L-RUN", i, ln, f"種類「{k}」は決まりの字でない（{'・'.join(KINDS)} のどれか）", look=True))
+        if t is not None and t not in TURNS:
+            out.append(Hit("L-RUN", i, ln, f"開け閉め（spec の turn）「{t}」は決まりの字でない（{'・'.join(TURNS)} のどれか）", look=True))
+    run = 0
+    for i in range(2, close_at(c, ks)):
+        if ks[i - 1] in RUN_KEEP or ks[i - 1] not in KINDS:   # 分からない種類では数えない（上で △ にしてある）
+            run = 0
+            continue
+        run += 1
+        if run >= RUN_MAX:
+            out.append(Hit("L-RUN", i, c.lines[i - 1], f"出来事・引っ張り・数の無い行が{run}行続いた（{i - run + 1}〜{i}行目）。"
+                           "この行を出来事か「〜たら……」か数の行にする（要らない説明・反応なら消す。#1403）", look=True))
+    return out
+
+
+def l_ansnext(c: Ctx):
+    """#1403 題の答え（【答】）の次の行が、問いも出来事も開かない（味・反応・説明・前置き・数）なら、その行を △。
+
+    出した37本では、答えの行で落ち、そのあと次を開かない行でも落ち続けた。跳ねた回は16本中12本が、答えのあと1〜3秒で
+    次の問いか出来事を開いていた（ふつうの回は4本中0本）。**答えの次がすぐ締めなら当てない。** 短い反応を1つ挟んでも、
+    答えの行が終わって3秒のうちに開く行が始まれば当てない（診断の「答」の物差し。クリスマスの回の「わお、人がいっぱい！」）。
+    開いたかは、行の種類（出来事・引っ張り）か turn の o で見る。種類の無い行・決まりに無い種類で止まったら見ない（L-RUN が出す）。
+    答えのあとに行を足すかどうかは帳面 F-037 のまま（L-AFTER が見る）。
+    """
+    ks = kinds(c)
+    if ks is None or not c.answer_marked:
+        return None
+    end = close_at(c, ks)
+    out = []
+    for a in sorted(c.answer_marked):
+        nxt = a + 1
+        if nxt in c.answer_marked or nxt >= end:
+            continue
+        t, j = 0.0, nxt
+        while j < end and t <= ANS_WINDOW:
+            if ks[j - 1] not in KINDS or ks[j - 1] in OPENS or "o" in (turn_of(row_at(c, j)) or ""):
+                break
+            t += est_sec(c.lines[j - 1])
+            j += 1
+        else:
+            out.append(Hit("L-ANSNEXT", nxt, c.lines[nxt - 1], f"題の答え（{a}行目）の次が{ks[nxt - 1]}の行で、{ANS_WINDOW:g}秒のうちに"
+                           "次の問いも出来事も開かない。要らない行なら消して締めへ渡し、残すなら次の問いか出来事を開く行にする（#1403）",
+                           look=True))
+    return out
+
+
+# ---------- 2026-11-25（#1403・#1441、帳面 F-093）: 温泉 v5・ボザ v9 で磨いた作りかたを全部の回へ ----------
+# 診断（`references/diagnosis_2026-11-23.md` 4.5）の案のうち、まだ当てていなかった5つ。あやとの答え（#1403 の Q2〜Q5）と
+# 「ブラッシュアップ完璧」（#1441）のあとなので、L-CLIFF だけを ✕ にし、ほかは △（数えたいが、字だけでは良し悪しが決まらない）。
+# 帳面には足さない（F-093 は進め方の項目で、カードにすると当て表の欄が1つ増える）。出どころの issue を `src` に持つ
+
+# 題の直後の行の前置きの決まり文句。出した37本の2行目で、当たった17行は全部が前置きだった（診断 4.5。外れ0。37本で作った並びなので、
+# 次の本で外れが出たら △ に下げる）。頭の決まり文句（まずは・今日は…）は、行が「〜たら……」で終わる引っ張りなら当てない
+# （温泉 v5 の「まずは嗅いでみたら……」の形。ほかの前置きの字は、引っ張りで終わっても当てる）
+CLIFF = re.compile(r"やってきた|移動[！!。]|(へ|に)(バス|電車|歩いて)?移動|楽しみにしてた|気になってた|^材料は|住んで|旅中|旅して(る|いる)"
+                   r"|おいら|に着いて、|^首都から|^(日本|海外)では|^人気と噂|スタート[！!]|(買い|見|食べ)に行く[！!。]$")
+CLIFF_HEAD = re.compile(r"^(今日は|明日|今回|最近|まずは|ということで|って訳で|てことで)")
+PULL_END = re.compile(r"(たら|ったら)[、…。！？!?]*$")
+# 0秒目の画が「何かが起きている最中・答え・作る手元」でない字（spec の題の行の visual の頭。診断 1.1 の「0画」）
+HOOK_STILL = re.compile(r"景色|風景|建物|外観|正面|街並|街なみ|写真|カード|地図|看板|横断歩道|青空|夕日|全景|俯瞰|空撮")
+HOOK_OK = ("最中", "答え", "手元")   # spec の題の行に `hook` を書いたら、その字で決める
+# 数（値段でなくてよい。時間・人数・量・温度）。診断の数えかたと同じ
+NUM_ANY = re.compile(r"[0-9０-９]|[一二三四五六七八九十百千万]+(円|倍|回|人|日|年|体|泊|時間|分|秒|個|杯|位|度|°|キロ|グラム|ミリ)")
+EARLY = 8.0        # 題の直後の数・本人の声を探す秒（見込みの秒で、この秒より前に始まる行）
+BANG_MAX = 5       # 山でない行の「！」の上限（1本に。診断 2.1: 跳ねた回の AI の語りは山に取っておく）
+
+
+def starts(c: Ctx) -> list:
+    """行ごとの始まりの秒の見込み（`est_sec` を足していく。題の行は 0）。"""
+    t, out = 0.0, []
+    for ln in c.lines:
+        out.append(t)
+        t += est_sec(ln)
+    return out
+
+
+def l_cliff(c: Ctx):
+    """#1403 Q2・F-093 題の直後の行（2行目）が、前置きの決まり文句（やってきた・〜へ移動・最近・〜に着いて、…）なら ✕。
+
+    出した37本で、2行目が前置きの本は3→8秒に30点、「〜たら……」の本は18点が去った（いちばん深い崖。診断 1.3.1）。
+    街の名前と「なぜ」は、題の札と国旗・出来事の行の中・最初の出来事のあとで言う（帳面 F-057・F-070 の置き換わった字）。
+    """
+    if len(c.lines) < 2:
+        return []
+    ln = c.lines[1]
+    m = CLIFF.search(ln) or (None if PULL_END.search(ln) else CLIFF_HEAD.search(ln))
+    if not m:
+        return []
+    return [Hit("L-CLIFF", 2, ln, f"題の直後が前置き（「{m.group(0)}」）。出来事・「〜たら……」・数のどれかにし、場所と「なぜ」は"
+                "題の札・出来事の行の中・最初の出来事のあとへ（#1403 Q2）")]
+
+
+def t_hook(c: Ctx):
+    """#1403 Q4・F-093 題の行の画（0秒目）が、景色・建物・写真・カード・地図で始まるなら △。
+
+    跳ねた回は0秒目に出来事（最中・答えの画・作る手元）が写る回が20本中12本、同じチャンネルのふつうの回は15本中1本（診断 1.1）。
+    見るのは spec の題の行の `visual` の頭（最初の「→」「／」まで）。`hook` に 最中・答え・手元 を書けば、その字で通す。
+    """
+    r = row_at(c, 1)
+    hook, vis = str(r.get("hook") or "").strip(), str(r.get("visual") or "")
+    if not (hook or vis):
+        return None
+    if hook in HOOK_OK:
+        return []
+    head = re.split(r"→|／", vis, maxsplit=1)[0]
+    m = HOOK_STILL.search(head) if not hook else None
+    if not hook and not m:
+        return []
+    what = f"hook「{hook}」" if hook else f"画の頭が「{m.group(0)}」"
+    return [Hit("T-HOOK", 1, c.lines[0] if c.lines else "", f"0秒目の{what}。何かが起きている最中・答えの画・作る手元から始め、"
+                "景色・写真・高画質の絵は1.5秒目から（#1403 Q4）", look=True)]
+
+
+def l_num38(c: Ctx):
+    """#1403 Q5・F-093 題の直後から8秒（見込み）までに、数（値段でなくてよい）が1つも無ければ △。"""
+    if len(c.lines) < 2:
+        return []
+    st = starts(c)
+    if any(NUM_ANY.search(ln) for i, ln in enumerate(c.lines[1:], 2) if st[i - 1] < EARLY):
+        return []
+    return [Hit("L-NUM38", 2, c.lines[1], f"題の直後から{EARLY:g}秒までに数が無い。時間・人数・量・温度など、数を1つ置けるか（#1403 Q5）",
+                look=True)]
+
+
+def l_voice0(c: Ctx):
+    """#1403 0〜8秒（見込み）に、本人の声（spec の orig_voice・voice_src）の行が無ければ △。候補が無い回はそのままでよい。"""
+    if not c.has_spec:
+        return None
+    st = starts(c)
+    if any(own_voice(row_at(c, i)) for i in range(1, len(c.lines) + 1) if st[i - 1] < EARLY):
+        return []
+    return [Hit("L-VOICE0", None, f"0〜{EARLY:g}秒", f"0〜{EARLY:g}秒に本人の声の行が無い。その場で漏れた一言が録れていれば、1つ置けるか"
+                "（無ければ置かない。#1403）", look=True)]
+
+
+PERSONAS = ("ハプニング", "情報", "グルメ")   # F-099 のペルソナ3つ（`highlight_rubric.md`「誰に見せるか」）を名指す語
+BASE_MIN, BASE_MAX = 5, 7
+
+
+def l_base(c: Ctx):
+    """F-099 書く前に、誰に向けてか（spec の persona）と基本線（baseline。その回で実際にした行動の流れ5〜7行）を書いたか。"""
+    if not c.has_spec:
+        return None
+    out = []
+    who = str(c.persona or "").strip()
+    if not who or not any(k in who for k in PERSONAS):
+        out.append(Hit("L-BASE", 0, who or "（persona が無い）", "誰に向けてか（spec の persona）が無い・ペルソナ3つ（海外ハプニングを面白おかしく見たい人／"
+                       "将来の海外旅の情報として見たい人／海外グルメに興味がある人）のどれも名指していない。書く前に1つ選ぶ（F-099）"))
+    base = c.baseline if isinstance(c.baseline, list) else []
+    base = [str(b).strip() for b in base if str(b).strip()]
+    if not BASE_MIN <= len(base) <= BASE_MAX:
+        out.append(Hit("L-BASE", None, f"基本線 {len(base)}行", f"基本線（spec の baseline）が{BASE_MIN}〜{BASE_MAX}行でない。"
+                       "その回で実際にした行動の流れを配信の順に書き、そこへハプニング・気持ち・海外の情報を散らす（F-099）"))
+    return out
+
+
+VOICE_MIN = 3
+
+
+# ---------- 2026-11-27: 控え（unguarded.txt）に残っていた2つを、字で数える ----------
+# F-093「温泉・ボザで磨いた形を全部の回に」: 行の種類（kind）と問いの開け閉め（turn）を全部の行に書く。前は L-RUN・L-ANSNEXT が
+# 「kind の無い spec は見ない」で、書かなかった回は新しい作りかたを1つも当てられずに通った。いまは書いていない行を ✕ にする。
+# F-052「型の違うショートに配信の回の型を持ち込まない」: spec の shape に回の型を書く。「配信」でない回には、配信の回の型の規則
+# （関西弁・最後の問い・最後の札・題の札・次の配信の誘い。STREAM_IDS の帳面の項目だけを持つ規則）を当てない。✕ を消すために
+# 型の違う回へ問いや札を足す、をさせない（F-052 の「しない」）。
+
+STREAM_SHAPE = "配信"
+STREAM_IDS = {"F-004", "F-015", "F-032", "F-042", "F-047", "F-091"}   # 配信の回の型の決まり（帳面 F-052 の決まりが名指すもの）
+
+
+def stream_only(r) -> bool:
+    """配信の回の型の決まりだけを持つ規則か（型の違う回には当てない）。"""
+    return bool(r.ledger) and set(r.ledger) <= STREAM_IDS
+
+
+def l_kind(c: Ctx):
+    """F-093 spec の全部の行に、種類（kind）と問いの開け閉め（turn）が決まりの字で書いてあるか（✕）。
+
+    欄ごとに1つの当たりにまとめる（行ごとに出すと、書いていない spec の lint の結果が行の数の2倍に膨らむ）。行は最初の1行。"""
+    if not c.has_spec:
+        return None
+    bad_k, bad_t = [], []
+    for i in range(1, len(c.lines) + 1):
+        r = row_at(c, i)
+        k, t = kind_of(r), turn_of(r)
+        if k is None or k not in KINDS:
+            bad_k.append((i, k))
+        if t is None or t not in TURNS:
+            bad_t.append((i, t))
+    out = []
+    for bad, what, field_, allowed in ((bad_k, "種類", "kind", KINDS), (bad_t, "問いの開け閉め", "turn", TURNS)):
+        if not bad:
+            continue
+        rows = "・".join(f"{i}" + (f"「{v}」" if v else "") for i, v in bad[:12]) + ("…" if len(bad) > 12 else "")
+        out.append(Hit("L-KIND", bad[0][0], c.lines[bad[0][0] - 1],
+                       f"{what}（spec の {field_}）が無い・決まりの字でない行: {rows}行目（{len(bad)}行）。"
+                       f"全部の行に {'・'.join(allowed)} のどれかを書く（F-093。温泉・ボザで磨いた作りかたを全部の回に）"))
+    return out
+
+
+def l_shape(c: Ctx):
+    """F-052 spec に回の型（shape）が書いてあるか（✕）。「配信」でない型の回は、配信の回の型の規則を当てない（`lint` が外す）。"""
+    if not c.has_spec:
+        return None
+    if str(c.shape or "").strip():
+        return []
+    return [Hit("L-SHAPE", None, "（shape が無い）", f"回の型（spec の shape）が無い。配信アーカイブを本人の声で語る回は「{STREAM_SHAPE}」、"
+                "曲に写真を合わせる回・小説のように語る回など型の違う回はその型の名前を書く。型が違えば、関西弁・最後の問い・札など"
+                "配信の回の型の規則は当てない（F-052。✕ を消すために問いや札を足さない）")]
+
+
+def l_voicen(c: Ctx):
+    """F-078 本人の声（spec の orig_voice・voice_src）の行が1本に3つ未満なら △（あやと #1445「もうちょっと生のセリフ多い方が良い」）。"""
+    if not c.has_spec:
+        return None
+    n = sum(1 for i in range(1, len(c.lines) + 1) if own_voice(row_at(c, i)))
+    if n >= VOICE_MIN:
+        return []
+    return [Hit("L-VOICEN", None, f"本人の声 {n}行", f"本人の声の行が{n}つ。食べた・見た直後の感想や驚いた所で、"
+                f"{VOICE_MIN}〜4か所にできるか（F-078 の2回目）", look=True)]
+
+
+def l_bang(c: Ctx):
+    """#1403 「！」で終わる行が、山（題・【答】・【大】・本人の声）と締めの行を除いて1本に5行を越えたら △。
+
+    跳ねた回の AI の語りは「！」を山に取っておき、起きたことは「〜た。」で言う（診断 2）。こちらの37本では「！」の多さと
+    中盤の落ちは結びつかなかったので、確かめ用（当てる前後で比べ、向きが無ければ消す）。
+    """
+    got = []
+    for i, ln in enumerate(c.lines, 1):
+        r = row_at(c, i)
+        if i == 1 or i in c.answer_marked or own_voice(r) or r.get("big") or "【大】" in str(r.get("why") or ""):
+            continue
+        if "アーカイブ" in ln or invites(ln):
+            continue
+        if re.search(r"[！!]$", ln):
+            got.append(i)
+    if len(got) <= BANG_MAX:
+        return []
+    return [Hit("L-BANG", None, f"「！」{len(got)}行", f"山でない行の「！」が{len(got)}行（{'・'.join(map(str, got))}行目）。"
+                f"{BANG_MAX}行までにし、起きたことは「〜た。」で言う（#1403）", look=True)]
+
+
+# ---------- 2026-11-27（あやと「同じ指摘がないように永続化してください」）: 2回以上言われたのに人の目だけだった項目 ----------
+# 帳面の決まりのうち字で決まる所だけ。中身（店の空気が伝わるか・初見に通じるか）は批評役の (h) と視聴者役（`critic_viewer.py`）が数える。
+# どの規則も、あやとが通した7本（①〜④と p5 の3本）に今日の決まりで当てて ✕ が出ないことを確かめた（`lint_selftest.py` の `passed7`）
+
+def _title_line(c: Ctx) -> int:
+    """題の当たりを置く行（題の札があれば 0、無ければ読み上げる1行目）。"""
+    return 0 if c.title_card is not None else 1
+
+
+GOURMET = re.compile(r"食べ|料理|グルメ|食堂|レストラン|屋台|店")
+AI_MENU = re.compile(r"AI(に|で|が)(聞|訊|調べ|言)")
+EVAL_ONLY = re.compile(r"大当たり|大ハズレ|当たり(やった|だった)[！!]*$")
+
+
+def l_gourmet(c: Ctx):
+    """F-055 グルメの回（題に 食べ・料理・食堂・店…）で、題が評価の言葉（大当たり）で閉じる・メニューの話を AI に聞いた話で埋める、を ✕。
+
+    店の空気（行列・相席・目の前で焼いている物）が入っているかは字では決まらないので、批評役の (h) で当てる。
+    """
+    t = c.title
+    if not t:
+        return None
+    if not GOURMET.search(t):
+        return []
+    out = []
+    m = EVAL_ONLY.search(t)
+    if m:
+        out.append(Hit("L-GOURMET", _title_line(c), t, f"グルメの回の題が評価の言葉（「{m.group(0)}」）で閉じる。"
+                       "場所と何を食べたかを「〇〇食べてみた」で言う（あやとの直し:「北マケドニアの行列店のファーストフード食べてみた！」）"))
+    for i, ln in enumerate(c.lines[1:], 2):
+        m = AI_MENU.search(ln)
+        if m:
+            out.append(Hit("L-GOURMET", i, ln, f"メニューの話を AI に聞いた話（「{m.group(0)}」）で埋めている。"
+                           "何を食べたくなって何を頼んだかを、焼いている所・出てきた所の画で言う（F-055 の2回目）"))
+    return out
+
+
+# 題の主役にしてよい、日本でも知られている街（F-057「知られていない街の名前で題を引かない」の外）
+WELL_KNOWN = {"パリ", "ロンドン", "ローマ", "ニューヨーク", "ドバイ", "イスタンブール", "ベルリン", "アムステルダム", "ウィーン",
+              "プラハ", "バルセロナ", "ミラノ", "ヴェネツィア", "ソウル", "バンコク", "台北", "香港", "シンガポール",
+              "モン・サン・ミシェル", "ペトラ", "死海", "南フランス", "カイロ"}
+FOOD_TITLE = re.compile(r"食べ|料理|グルメ|名物|本場|ティー|飲み|飲ん|カフェ|店|食堂|スイーツ")
+PUTOFF = re.compile(r"内臓|臓物|胃袋|脳みそ|血の")
+
+
+def _countries() -> set:
+    try:
+        return {e.get("name") for e in json.loads(FLAGS.read_text(encoding="utf-8")).values() if e.get("name")}
+    except (OSError, ValueError):
+        return set()
+
+
+COUNTRY_NAMES = _countries()
+
+
+def t_town(c: Ctx):
+    """F-057 題を、知られていない街の名前（ヨーク・エディンバラ）や引く言葉（内臓）で引かない。国と「本場」「めちゃくちゃ美味しい」の大きい枠で。
+
+    グルメ・名物の題（食べ・料理・本場・ティー…）に知られていない街があれば ✕、ほかの題（街を1日で回る回）は △。
+    「エディンバラを1日で回った」（nxWncbFtsSU p2）は、あやとが通した街歩きの題なので落とさない。
+    """
+    t = c.title
+    if not t:
+        return None
+    out = []
+    food = bool(FOOD_TITLE.search(t))
+    for _, name, _ in places_in(t):
+        if name in COUNTRY_NAMES or name == HOME or name in WELL_KNOWN:
+            continue
+        out.append(Hit("T-TOWN", _title_line(c), t, f"題に知られていない街の名前（「{name}」）。国と「本場」「めちゃくちゃ美味しい」の大きい枠で引き、"
+                       "街の名前は題の札の国旗・出来事の行の中で出す（F-057）", look=not food))
+    m = PUTOFF.search(t)
+    if m:
+        out.append(Hit("T-TOWN", _title_line(c), t, f"題が引く言葉（「{m.group(0)}」）を言う。名物は食べたくなる言葉で題にし、"
+                       "中身の説明は本文へ（あやとの直し:「イギリスのめちゃくちゃ美味しい料理、ハギスを食べてみた！」）"))
+    return out
+
+
+FAIL_WORD = re.compile(r"最悪|失敗|潰れ|焦げ|焦が|こぼし|こぼれ|やらかし")
+RECIPE_NUM = re.compile(r"[0-9０-９一二三四五六七八九十百]+\s*(℃|度|分|時間|g|グラム|cc|ml|ミリ|個|杯|cm|回)")
+
+
+def t_easy(c: Ctx):
+    """F-061 題が「簡単」の回で、失敗を山にした行と、温度・時間・分量の数が1つも無い原稿を ✕。"""
+    if "簡単" not in c.title:
+        return []
+    out = []
+    for i, ln in enumerate(c.lines[1:], 2):
+        m = FAIL_WORD.search(ln)
+        if m:
+            out.append(Hit("T-EASY", i, ln, f"題が「簡単」なのに失敗（「{m.group(0)}」）の行。山は膨らんだ・焼き上がったの変化で作る（F-061）"))
+    if not any(RECIPE_NUM.search(ln) for ln in c.lines[1:]):
+        out.append(Hit("T-EASY", None, "原稿ぜんぶ", "題が「簡単」なのに、温度・時間・分量の数が1つも無い。"
+                       "手順を数字つきで並べ、見た人が真似できるレシピにする（F-061 の2回目: 粉300g・塩4g・230℃で30分）"))
+    return out
+
+
+PITCH = re.compile(r"挑戦[！!。]|チャレンジ[！!。]|を感じたくて")
+
+
+def l_pitch(c: Ctx):
+    """F-070 企画の都合の言い回し（「日本を感じたくて、宿で一から挑戦！」）を ✕。題と締めの行は見ない。
+
+    「なぜやるのか」は見る人が自分のこととして分かる気持ち（日本が恋しい）で言う。初見に通じるか・次が気になるかは
+    視聴者役（`critic_viewer.py`）と批評役の (h) が数える。
+    """
+    out = []
+    for i in range(2, closing_index(c.lines)):
+        ln = c.lines[i - 1]
+        m = PITCH.search(ln)
+        if m:
+            out.append(Hit("L-PITCH", i, ln, f"企画の都合の言い回し（「{m.group(0)}」）。見る人が共感できる気持ちで言う"
+                           "（あやとの直し:「海外に住んで二年になるけど、そろそろ日本が恋しい！」。F-070）"))
+    return out
+
+
+WISH = re.compile(r"(食べ|飲み|見|行き|乗り)た(かった|い)|欲し(かった|い)")
+SURPRISE = re.compile(r"まさかの")
+WORDS = re.compile(r"[ァ-ヴー]{2,}|[一-龥]{2,}")
+
+
+def l_setup(c: Ctx):
+    """F-095 「まさかの〜」の落ちに出る物を、それより前の行で「〜が食べたかった」と前ふりしている行を ✕。
+
+    お任せ・偶然で出てきた物を落ちにする回は、注文の前に願いを言わせない（ago-a-v4 の「名物のムサカ、食べたかったんよ。」）。
+    「伝統料理が食べたい」のように、落ちの物を名指さない願いは見ない（聖ソフィア教会の回 A。あやとが通した形）。
+    """
+    out = []
+    for j, ln in enumerate(c.lines[1:], 2):
+        m = SURPRISE.search(ln)
+        if not m:
+            continue
+        words = set(WORDS.findall(ln[m.end():]))
+        for i in range(2, j):
+            prev = c.lines[i - 1]
+            if not WISH.search(prev):
+                continue
+            shared = sorted(w for w in words if w in prev)
+            if shared:
+                out.append(Hit("L-SETUP", i, prev, f"{j}行目の「まさかの」の落ち（「{shared[0]}」）を、先に願いで前ふりしている。"
+                               "その時点の本人がしない前ふりは消し、出てきた時点の驚きで言う（F-095）"))
+    return out
+
+
+BOUGHT = re.compile(r"買(った|うた|って(?!(ない|へん|なかった)))|購入(?!せ|しな)")
+YEN = re.compile(r"[0-9０-９一二三四五六七八九十百千万]+\s*円")
+
+
+def l_buy(c: Ctx):
+    """F-102 原稿に買った物（買った・買って・購入）があるのに、円の値段が1つも無ければ ✕。買った物が無い回（買わなかった）は見ない。
+
+    帳面の決まりは「配信で言っていたら」。言っていない回は、spec の `no_price` にその訳（どの時刻の字幕を見たか）を書けば通す。
+    """
+    if c.no_price:
+        return []
+    got = next(((i, ln, m) for i, ln in enumerate(c.lines, 1) for m in [BOUGHT.search(ln)] if m), None)
+    if not got or any(YEN.search(ln) for ln in c.lines):
+        return []
+    i, ln, m = got
+    return [Hit("L-BUY", i, ln, f"買った物（「{m.group(0)}」）の値段が無い。配信で言っていた値段を円で1つ入れる"
+                "（あやとの直し:「ボザも購入！」→ 500mlで80円ぐらい。F-102）")]
+
+
+PILLARS = ("土台", "山", "結末", "終わり")
+PILLAR_ALIAS = {"問い": "終わり", "締め": "終わり", "終わりかた": "終わり", "オチ": "結末", "落ち": "結末"}   # 前の書きかた（F-022 の1回目は「土台 → 山 → 結末 → 問い」）
+EMPTY = {"", "—", "-", "なし", "無し", "無い"}
+
+
+def _cells(ln: str) -> list:
+    return [x.strip() for x in ln.strip().strip("|").split("|")]
+
+
+def _letter(cell: str) -> str | None:
+    m = re.match(r"^[*\s]*(?:案\s*)?([A-Z])(?![A-Za-z])", cell)
+    return m.group(1) if m else None
+
+
+def _put(got: dict, name: str, text: str) -> None:
+    """表の1つの欄を、柱（土台・山・結末・終わり）に振る。「土台・山・結末」の欄は「土台 …／山 …／結末 …」を分ける。"""
+    name = PILLAR_ALIAS.get(name, name)
+    if name in PILLARS:
+        got.setdefault(name, text)
+        return
+    if all(p in name for p in ("土台", "山", "結末")):
+        for part in re.split(r"[／/]", text):
+            p = part.strip()
+            for k in ("土台", "山", "結末"):
+                if p.startswith(k):
+                    got.setdefault(k, p[len(k):].strip())
+
+
+def plan_pillars(plan: str, opt: str) -> dict | None:
+    """plan.md の「3案の比べ」と案の節から、案 opt の 土台・山・結末・終わり の字。比べの表に案の列（行）が無ければ None。"""
+    sec = re.search(r"^## 3案の比べ\s*$(.*?)(?=^## |\Z)", plan, re.M | re.S)
+    if not sec:
+        return None
+    rows = [_cells(ln) for ln in sec.group(1).splitlines() if ln.strip().startswith("|")]
+    rows = [r for r in rows if not all(re.fullmatch(r":?-+:?", x) for x in r if x)]
+    if not rows:
+        return None
+    head, got, found = rows[0], {}, False
+    if any(_letter(h) == opt for h in head[1:]):            # 案が列（行は柱）
+        j = next(k for k, h in enumerate(head) if k and _letter(h) == opt)
+        found = True
+        for r in rows[1:]:
+            if j < len(r):
+                _put(got, r[0], r[j])
+    else:                                                   # 案が行（列は柱）
+        for r in rows[1:]:
+            if r and _letter(r[0]) == opt:
+                found = True
+                for k, h in enumerate(head):
+                    if k < len(r):
+                        _put(got, h, r[k])
+    if not found:
+        return None
+    one = re.search(rf"^## (?:{opt}案|案{opt})\b.*?$(.*?)(?=^## |\Z)", plan, re.M | re.S)
+    for ln in (one.group(1).splitlines() if one else []):
+        if ln.strip().startswith("|"):
+            r = _cells(ln)
+            if len(r) >= 2:
+                _put(got, r[0], r[1])
+    return got
+
+
+def l_four(c: Ctx):
+    """F-022 3案の企画で、この案の 土台・山・結末・終わり のどれかが plan.md の「3案の比べ」に無ければ ✕（案ごとに強みを分けない）。"""
+    if not c.plan or not c.option:
+        return None
+    got = plan_pillars(c.plan, c.option)
+    if got is None:
+        return None
+    miss = [p for p in PILLARS if got.get(p, "").strip().strip("*") in EMPTY]
+    if not miss:
+        return []
+    return [Hit("L-FOUR", None, f"plan.md の案{c.option}", f"案{c.option}に{'・'.join(miss)}が無い。どの案にも土台・山・結末・終わりを持たせ、"
+                "違えるのは入りかた・山の置きかた・見せかた（F-022）")]
+
+
+MOOD_FAMILIES = ("tense_", "up_")   # 2系統（張りつめる＝白に濃紺の縁／上がる＝黄に茶の縁。`style_v3.json` の moods）
+# 感情の字の行の割合の上限（越えたら ✕）。あやとが通した回の多いほうは 0.45（城塞 p1 の 9/20・ジョージアの犬 7/16）、
+# 「AI 臭い」と返された地下鉄 p1 は 9/17（0.53）。帳面の決まりは「感情が動く行だけ」で、行の数そのものは言われていないので、通した回を落とさない線
+MOOD_SHARE = 0.5
+
+
+def l_mood(c: Ctx):
+    """F-011 感情の字（spec の mood）が行の半分を越えたら ✕。2系統（tense_・up_）の外の名前は △（様式に無く、plain で出る）。"""
+    if not c.has_spec:
+        return None
+    moved = [(i, str(row_at(c, i).get("mood") or "")) for i in range(1, len(c.lines) + 1)]
+    moved = [(i, m) for i, m in moved if m and m != "plain"]
+    out = [Hit("L-MOOD", i, c.lines[i - 1], f"感情の字「{m}」が2系統（張りつめる tense_・上がる up_）のどちらでもない。"
+               "様式（style_v3.json）に無い名前は普通の字で出る。感情を出すなら2系統のどちらかに（F-011）", look=True)
+           for i, m in moved if not m.startswith(MOOD_FAMILIES)]
+    if len(moved) > len(c.lines) * MOOD_SHARE:
+        out.append(Hit("L-MOOD", None, f"感情の字 {len(moved)}行", f"感情の字が{len(moved)}/{len(c.lines)}行で半分を越える。"
+                       "感情が動く行だけに付け、ほかは plain（F-011）"))
+    return out
+
+
+SHOUT = re.compile(r"^[…\s]*(う[わぁ]+ー*|ああ+っ?|ぎゃ|ひゃ|やば[いっ]?|おお+っ?|まじ[かで]|え[えっ]+|すげ|すご[いっ])[ー〜]*[！!、。？?…]")
+
+
+def l_shout(c: Ctx):
+    """F-051 叫び・驚きの声（うわー・やばい・ああっ）で始まる行を AI の声で読む（spec に orig_voice・voice_src が無い）なら ✕。"""
+    if not c.has_spec:
+        return None
+    out = []
+    for i, ln in enumerate(c.lines[1:], 2):
+        m = SHOUT.match(ln)
+        if m and not own_voice(row_at(c, i)):
+            out.append(Hit("L-SHOUT", i, ln, f"叫び・驚き（「{m.group(1)}」）を AI の声で読む。その秒の本人の声（spec の orig_voice）を流す"
+                           "（あやとの直し:「ああっ！沼にはまった！」→ 配信 0:10:20 前後の本人の叫び。F-051）"))
+    return out
 
 
 # 規則の since。同じ日の決まりは、あやとのコメントID で前後を分ける（`--as-of 2026-10-23:6354242835` なら、朝の
 # フォカッチャの添削の時点。夕方の滝の回の直しでできた規則は当てない）
 S1019 = "2026-10-23:6370959237"
 
+
+# 2026-11-26（#1457、帳面 F-100・F-101）: 作文者の頼む文を固定の1本（`writer_prompt.md`）にしたとき、それと食い違う4つを退かせた。
+# 当て表（L-ATE）はやめた。「8秒までに数を1つ」（L-NUM38）は「数は気持ちが乗るときだけ」と、「1行15字以下に割る」（L-WIDE）は
+# 「1文で意味を閉じ、片割れの行を作らない」と、2行目の前置きの ✕（L-CLIFF）は「最初の2行で、いまどこで何をしている人かを渡す」と食い違う。
+# 消さずに until を付け、承認の時点（--as-of）で当て直すときは前の決まりのまま当てる
+RETIRE = "2026-11-26"
 
 RULES = (
     Rule("L-NARRATOR", ("F-004",), "2026-10-16", "外の語り手の説明口調（あやとは・本人いわく・だそうです）", l_narrator),
@@ -867,7 +1551,8 @@ RULES = (
     Rule("T-FLAG", ("F-030",), "2026-10-21", "題の札の国旗（無い・違う国・国の名前の後ろ）", t_flag),
     Rule("T-REAL", ("F-031",), "2026-10-21", "題に場所も数字も無い", t_real),
     Rule("T-METAPHOR", ("F-031",), "2026-10-21", "題が見立て（〜に見えて・みたいな・のような）", t_metaphor),
-    Rule("L-END", ("F-032",), "2026-10-21", "最後の行が、問いでもアーカイブへの1行でもない", l_end),
+    Rule("T-HIDE", ("F-031", "F-071"), "2026-11-25", "題が結果を伏せている（まさかの・事態・衝撃の。△。落ちを言うと見る理由が消えるか）", t_hide),
+    Rule("L-END", ("F-032", "F-091"), "2026-10-21", "最後の行が、問いでもアーカイブへの1行でもない（△。落ち・輪ならよい）", l_end),
     Rule("L-MIETE", ("F-035",), "2026-10-21", "作った見立て「〜に見えてきた」", l_miete),
     Rule("L-ASHI", ("F-035", "F-036"), "2026-10-21", "【足】の行（全部 △。数では落とさない）", l_ashi),
     Rule("L-SORRY", ("F-040",), "2026-10-21", "謝る行（全部 △。謝って言い切りを引っ込めていないか）", l_sorry),
@@ -885,12 +1570,45 @@ RULES = (
     Rule("L-INNER", ("F-048",), S1019, "配信の内輪（コメント・チャット・リスナー・視聴者・スパチャ・投げ銭・配信で言われ）", l_inner),
     Rule("L-NICK", ("F-048", "F-008"), S1019, "配信の中の呼び名（辞書は帳面の `呼び名「…」→「…」`）", l_nick),
     Rule("L-PARTICLE", ("F-049",), S1019, "助詞の抜け（名詞＋見に行く・地名＋来たら・名詞＋乗った）。題は ✕・行は △", l_particle),
-    Rule("L-ATE", ("F-050",), S1019, "当て表（spec の promises）に約束のカードの ID が欠ける・中身が空", l_ate),
+    Rule("L-ATE", ("F-050",), S1019, "当て表（spec の promises）に約束のカードの ID が欠ける・中身が空", l_ate, until=RETIRE),
     # ---- 2026-11-11（#1173、8章の論点9）: あやとの指摘ではなく、出した本の数字から。帳面ではなく仮説の台帳（playbook.md）の番号を持つ ----
     Rule("L-WIDE", (), "2026-11-11", f"1行の読み上げる字が{WIDE_MAX + 1}字以上（△。1行目の題と本人の声の行は見ない）", l_wide,
-         hypo=("N5",)),
+         hypo=("N5",), until=RETIRE),
     # ---- 2026-11-13（#1186、F-008 の5回目）: 十字架の登山の原稿 A の「先週は雨で流れたリベンジや！」 ----
     Rule("L-PREV", ("F-008",), "2026-11-13:6850736486", "前の回・ほかの日の事情の補足（先週・前回・リベンジ。題と締めの行は見ない）", l_prev),
+    # ---- 2026-11-23（#1403）: 研究の決まり。帳面にも台帳にも足さず、出どころの issue を持つ。どれも △（落とさない） ----
+    Rule("L-RUN", (), "2026-11-23", f"出来事・引っ張り・数の無い行が{RUN_MAX}行続く（△。spec に kind がある原稿だけ。欄の抜け・字の揺れも △）",
+         l_run, src=("#1403",)),
+    Rule("L-ANSNEXT", (), "2026-11-23", "題の答え（【答】）の次の行が、問いも出来事も開かない（△。kind がある原稿だけ。次がすぐ締めなら見ない）",
+         l_ansnext, src=("#1403",)),
+    # ---- 2026-11-25（#1403・#1441、帳面 F-093）: 温泉 v5・ボザ v9 の作りかたを全部の回へ。L-CLIFF だけ ✕ ----
+    Rule("L-CLIFF", (), "2026-11-25", "題の直後の行（2行目）が前置きの決まり文句（やってきた・〜へ移動・最近・〜に着いて、…）", l_cliff,
+         src=("#1403",), until=RETIRE),
+    Rule("T-HOOK", (), "2026-11-25", "題の行の画（spec の visual の頭）が景色・建物・写真・カード・地図（△。hook に最中・答え・手元を書けば通す）",
+         t_hook, src=("#1403",)),
+    Rule("L-NUM38", (), "2026-11-25", f"題の直後から{EARLY:g}秒（見込み）までに数が無い（△）", l_num38, src=("#1403",), until=RETIRE),
+    Rule("L-VOICE0", (), "2026-11-25", f"0〜{EARLY:g}秒（見込み）に本人の声の行が無い（△。spec がある原稿だけ）", l_voice0, src=("#1403",)),
+    Rule("L-BANG", (), "2026-11-25", f"山でない行の「！」が1本に{BANG_MAX}行を越える（△。確かめ用）", l_bang, src=("#1403",)),
+    # ---- 2026-11-25（#1447、F-056）: 揚げパンの回 A の「ヌテラは全部ヌテラ味になるから、蜂蜜ナッツにした。」→「いらない」 ----
+    Rule("L-PICKWHY", ("F-056",), "2026-11-25:7173925743", "選んだ訳（1行の中の「〜から、…にした」。題・締め・行の頭の「だから」は見ない）", l_pickwhy),
+    # ---- 2026-11-26（#1450、F-103）: 「今日は天気やから」→「良い天気だから」 ----
+    Rule("L-TENKI", ("F-103",), "2026-11-26:7202917751", "「天気やから」（良し悪しの無い天気）", l_tenki),
+    # ---- 2026-11-26（#1446・#1445、F-099・F-078）: 誰に向けてか・基本線・本人の声の数 ----
+    Rule("L-BASE", ("F-099",), "2026-11-26:7192063851", "spec に誰に向けてか（persona）・基本線（baseline 5〜7行）が無い", l_base),
+    Rule("L-VOICEN", ("F-078",), "2026-11-26:7191788789", f"本人の声の行が{VOICE_MIN}つ未満（△。spec がある原稿だけ）", l_voicen),
+    # ---- 2026-11-27（あやと「同じ指摘がないように永続化してください」）: 2回以上言われたのに人の目だけだった項目。since は言われた日 ----
+    Rule("L-GOURMET", ("F-055",), "2026-10-28:6467902838", "グルメの回の題が評価の言葉（大当たり）で閉じる・メニューを AI に聞いた話で埋める", l_gourmet),
+    Rule("T-TOWN", ("F-057",), "2026-10-29:6495119160", "題に知られていない街（グルメ・名物の題は ✕、ほかは △）・引く言葉（内臓）", t_town),
+    Rule("T-EASY", ("F-061",), "2026-10-31:6550407728", "題が「簡単」の回の失敗の行・温度・時間・分量の数が無い", t_easy),
+    Rule("L-PITCH", ("F-070",), "2026-11-11:6800754106", "企画の都合の言い回し（〜を感じたくて・挑戦！。題と締めは見ない）", l_pitch),
+    Rule("L-SETUP", ("F-095",), "2026-11-26:7188503464", "「まさかの〜」の落ちの物を、前の行の願い（〜が食べたかった）で前ふり", l_setup),
+    Rule("L-BUY", ("F-102",), "2026-11-26:7202945549", "買った物（買った・購入）があるのに、円の値段が1つも無い", l_buy),
+    Rule("L-FOUR", ("F-022",), "2026-10-18", "3案の企画で、この案の土台・山・結末・終わりのどれかが plan.md の比べに無い", l_four),
+    Rule("L-MOOD", ("F-011",), "2026-10-16:6219894353", "感情の字（mood）の行が半分を越える（✕）・2系統の外の名前（△）", l_mood),
+    Rule("L-SHOUT", ("F-051",), "2026-10-23:6372556052", "叫び・驚き（うわー・やばい・ああっ）で始まる行を AI の声で読む", l_shout),
+    # ---- 2026-11-27: 控えの F-093・F-052 を字で数える ----
+    Rule("L-KIND", ("F-093",), "2026-11-27", "spec の行に種類（kind）・問いの開け閉め（turn）が無い・決まりの字でない", l_kind),
+    Rule("L-SHAPE", ("F-052",), "2026-11-27", "spec に回の型（shape）が無い（「配信」でない型には配信の回の型の規則を当てない）", l_shape),
 )
 
 
@@ -923,7 +1641,8 @@ def build(script: Path, title: str | None = None, spec: Path | None = None, use_
     lines, ashi, answer = read_script(script)
     rows, card, came, secs, nxt = None, None, "原稿の1行目（国旗は見ていない）", None, None
     sp = spec or spec_for(script)
-    has_spec, promises = False, None
+    has_spec, promises, persona, baseline, no_price = False, None, None, None, None
+    shape = None
     if use_spec and sp.exists():
         s = json.loads(sp.read_text(encoding="utf-8"))
         rows = s.get("rows")
@@ -934,10 +1653,13 @@ def build(script: Path, title: str | None = None, spec: Path | None = None, use_
         if len(rows) != len(lines):
             raise ValueError(f"{sp.name} の rows が {len(rows)} 行で、原稿は {len(lines)} 行（spec を原稿に合わせて直す）")
         has_spec, promises = True, s.get("promises")
+        persona, baseline = s.get("persona"), s.get("baseline")
+        no_price = str(s.get("no_price") or "").strip() or None
         if s.get("title_card"):
             card, came = s["title_card"], f"{sp.name} の title_card"
         secs = s.get("title_card_seconds")
         nxt = s.get("next_stream") or None
+        shape = str(s.get("shape") or "").strip() or None
         for i, r in enumerate(rows or [], 1):
             if "【答】" in (r.get("why") or ""):
                 answer.add(i)
@@ -945,8 +1667,13 @@ def build(script: Path, title: str | None = None, spec: Path | None = None, use_
         card, came = title, "--title"
     if next_stream is not None:
         nxt = next_stream
+    stem = script.stem
+    option = stem[len("script_"):] if stem.startswith("script_") else None
+    pl = script.with_name("plan.md")
+    plan = pl.read_text(encoding="utf-8") if pl.exists() else None
     return Ctx(lines=lines, title_card=card, title_from=came, rows=rows, ashi_marked=ashi, answer_marked=answer,
-               card_seconds=secs, next_stream=nxt, has_spec=has_spec, promises=promises)
+               card_seconds=secs, next_stream=nxt, has_spec=has_spec, promises=promises, persona=persona, baseline=baseline,
+               plan=plan, option=option, no_price=no_price, shape=shape)
 
 
 AS_OF = re.compile(r"20\d\d-\d\d-\d\d(:\d+)?")
@@ -958,9 +1685,11 @@ def when(s: str) -> tuple:
     return day, (int(cid) if cid else None)
 
 
-def in_force(since: str, as_of: str | None) -> bool:
+def in_force(since: str, as_of: str | None, until: str = "") -> bool:
     """規則（since）が as_of の時点で在ったか。同じ日なら、両方にコメントID があるときだけ前後を比べる
-    （どちらかが日付だけなら、その日に在ったことにする。落とす側に倒す）。"""
+    （どちらかが日付だけなら、その日に在ったことにする。落とす側に倒す）。until（退かせた日）の当日からは当てない。"""
+    if until and when(as_of or date.today().isoformat())[0] >= until:
+        return False
     if not as_of:
         return True
     (sd, sc), (ad, ac) = when(since), when(as_of)
@@ -974,10 +1703,17 @@ def lint(c: Ctx, as_of: str | None = None) -> dict:
 
     Returns:
         {"hits": [Hit], "ran": [規則], "blind": [(規則, 理由)], "later": [規則]}
-        blind は入力が無くて見ていない規則、later は as_of より後にできた規則
+        blind は入力が無くて見ていない規則、later は as_of より後にできた規則、retired は as_of の時点で退いた規則、
+        off は回の型（spec の shape）が「配信」でないので当てない配信の回の型の規則（F-052）
     """
-    hits, ran, blind, later = [], [], [], []
+    hits, ran, blind, later, retired, off = [], [], [], [], [], []
     for r in RULES:
+        if c.shape and c.shape != STREAM_SHAPE and stream_only(r):
+            off.append(r.id)
+            continue
+        if r.until and not in_force(r.since, as_of, r.until) and in_force(r.since, as_of):
+            retired.append(r.id)
+            continue
         if not in_force(r.since, as_of):
             later.append(r.id)
             continue
@@ -987,7 +1723,7 @@ def lint(c: Ctx, as_of: str | None = None) -> dict:
             continue
         ran.append(r.id)
         hits.extend(got)
-    return {"hits": hits, "ran": ran, "blind": blind, "later": later}
+    return {"hits": hits, "ran": ran, "blind": blind, "later": later, "retired": retired, "off": off}
 
 
 BLIND_WHY = {
@@ -1001,6 +1737,18 @@ BLIND_WHY = {
     "L-NICK": "帳面に呼び名の直し（`呼び名「…」→「…」`）が無い・帳面が読めない",
     "L-ATE": "spec が無い（当て表は spec の promises に書く）・帳面が読めない",
     "L-WIDE": "読み上げる行が無い（全部が本人の声の行）",
+    "L-RUN": "spec の rows に行の種類（kind）が無い",
+    "L-ANSNEXT": "spec の rows に行の種類（kind）が無い・【答】の印が無い",
+    "T-HOOK": "spec の題の行に visual も hook も無い",
+    "L-VOICE0": "spec が無い（本人の声は spec の orig_voice・voice_src で見る）",
+    "L-BASE": "spec が無い（誰に向けてか・基本線は spec の persona・baseline に書く）",
+    "L-VOICEN": "spec が無い（本人の声は spec の orig_voice・voice_src で見る）",
+    "L-GOURMET": "題が空", "T-TOWN": "題が空",
+    "L-FOUR": "隣に plan.md の「3案の比べ」が無い・案の列が無い・原稿が script_<案>.txt でない",
+    "L-MOOD": "spec が無い（感情の字は spec の mood で見る）",
+    "L-SHOUT": "spec が無い（本人の声は spec の orig_voice・voice_src で見る）",
+    "L-KIND": "spec が無い（行の種類と開け閉めは spec の kind・turn に書く）",
+    "L-SHAPE": "spec が無い（回の型は spec の shape に書く）",
 }
 
 
@@ -1012,12 +1760,16 @@ def report(path: str, c: Ctx, res: dict, as_of: str | None) -> str:
     for h in sorted(res["hits"], key=lambda h: (h.look, h.line if h.line is not None else 999)):
         mark = "△" if h.look else "✕"
         where = "題の札" if h.line == 0 else ("原稿ぜんぶ" if h.line is None else f"{h.line}行目")
-        ids = "/".join(rules[h.rule].ledger + rules[h.rule].hypo)
+        ids = "/".join(rules[h.rule].ledger + rules[h.rule].hypo + rules[h.rule].src)
         out.append(f"{mark} {ids} {h.rule} {where}「{h.text}」 {h.note}")
     for rid in res["blind"]:
         out.append(f"見ていない: {rid}（{BLIND_WHY.get(rid, '入力が無い')}）")
     if res["later"]:
         out.append(f"{as_of} より後の決まりなので当てていない: {'・'.join(res['later'])}")
+    if res.get("off"):
+        out.append(f"回の型が「{c.shape}」（配信の回でない）ので当てていない配信の回の型の規則: {'・'.join(res['off'])}（F-052）")
+    if res.get("retired"):
+        out.append(f"退かせた決まり（{RETIRE}。頼む文と食い違う）: {'・'.join(res['retired'])}")
     wl = width_line(c)
     if wl:
         out.append(wl)
@@ -1041,7 +1793,7 @@ def main() -> int:
 
     if a.rules:
         for r in RULES:
-            print(f"{r.id:11s} {'/'.join(r.ledger + r.hypo):13s} {r.since}  {r.what}")
+            print(f"{r.id:11s} {'/'.join(r.ledger + r.hypo + r.src):13s} {r.since}  {r.what}")
         return 0
     if not a.script:
         ap.error("原稿の在りかが要る")

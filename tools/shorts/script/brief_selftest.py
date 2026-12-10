@@ -24,8 +24,8 @@
 | `c_leak` | 批評役の雛形は、対照の原稿の行を8字以上そのまま引かない（終わりの形「アーカイブ見てね」は数えない）。引いた字をこしらえると拾い、1枚を作らずに止まる |
 | `c_cards` | 批評役の1枚に、作文者と同じカード（ID の見出しが全部）と「当てる ID」の並びが入る |
 | `rows_stop` | spec が `rows` でなく `lines` で書いてあれば、批評役の1枚を作らずに止まる（滝の回 p1 は、画の列が空のまま回っていた） |
-| `w_fixed` | 作文者の1枚に、`--title` の題の札（1行目でそのまま読む）と `--next` の次の配信を書き、表の1行目に札の字を入れる。札に助詞の抜けがあれば、直す字と一緒に書く（F-049）。無ければ「指定なし」。表は4欄（4欄目が「選んだ理由」。あやと #1019） |
-| `w_order` | 作文者の1枚は、約束のカード → 方針 → 書く形 → 当て表 → 材料（配信の字幕）の順。カードが先頭で、字幕はいちばん後ろ |
+| `w_order` | 作文者の1枚は、固定の頼む文（`writer_prompt.md` の線より後ろ）→ 見本（`writer_pairs.md`）→ 材料（まとめ役から → 字幕）の順で、差し込み口が残らない。帳面のカード・当て表を組まない。字幕は ‹h:mm:ss› の印。節ごとの字数を返す（#1457） |
+| `w_caps` | 頼む文 6,000字・見本 3,000字・材料 8,000字・合わせて 2万字。1つでも越えたら止まり、どこが何字かを出す。`--spec`・`--plan` を渡すと、材料は書いた時刻の前後30秒だけ（#1457、帳面 F-101） |
 | `w_nochat` | 作文者の1枚にチャットの本文が1行も入らない（同じ区間のチャットがあっても、本人が読み上げて自動字幕に入っていても。読み上げは〔コメントの読み上げ〕に伏せる）。`--chat` を渡すと止まる（F-048） |
 | `w_read` | 本人が読み上げた書き込みを伏せる（こしらえた字幕とチャットで）: 6字のそのまま・かな ↔ 漢字（漢字の側まで伏せる）・長音と句読点と絵文字の名前・1行に2回・長い書き込みの一部（切れ目なく12字）・5字のめずらしい字・6字の頭4字（末尾の笑いの w を除いて 2/3）。伏せないもの: 書き込みから80秒を越えた読み上げ（4字の書き込みも）・本人が先に言った字（前の行・同じ行の前のほう。5字の書き込みも）・3字と挨拶・合う字が少ない書き込み・8字の書き込みの半分だけ。伏せた所の前後の本人の言葉は残す |
 | `w_real` | クラムチャウダーの回（E2oGYjnVQSA）の本物の字幕とチャットで、1:11:29・1:16:48 の書き込みを本人が読み上げた 1:12:00・1:17:00 の行が伏せられ、行の残りの字は残る（字は写さない。2026-11-04 に作文者が本人の言葉として拾った所） |
@@ -33,12 +33,10 @@
 | `w_keep` | 同じ回で、4〜5字の書き込みと同じ字を本人が窓の中で言った所のうち、ありふれた相づち・反応（ほかの回の1割を越える回に出る字。0:15:00・2:23:00・2:59:30）と、本人がこの回のほかの所でも言う字（1:25:00）は伏せない。ありふれているかは本物の streams/ ではなく、こしらえたほかの回の字幕で決める（相づちは「1割を越える回に出る」、1:25:00 は「ほかの回に無い」。本物の回の数で動くと、1% の線の近くの字で守りが見えなくなる。2026-11-30） |
 | `w_marks` | 字幕の行の中の言った秒の印（`‹h:mm:ss›`。`python/stream_text.py`）: 印をまたいで読み上げた書き込みも伏せ、伏せた所に挟まった印は残す。読み上げの秒は印の秒で見る（行の頭の印が窓の後ろのほうなら、行の中の位置から見積もると「本人が先に言った」に見えて素通りした所） |
 | `w_corpus` | ほかの回の字幕を畳んだ字の控え（一時置き場）は、字幕が同じあいだは使い、1本でも変われば読み直す（控えるのは、対照の子が起き直すたびに1秒あまり読み直して、回し役の上限を越えたから） |
-| `w_multi` | 作文者の1枚に、`--video` 2本ぶんの字幕が回ごとの見出しで入り、2本目の回の読み上げも伏せる。区間の頭の `<videoId>@` で回を名指し、書かない区間は最初の回。区間の無い回は止まる。表の行の数は `--lines` のまま（伏せた数で上書きしない） |
+| `w_multi` | 作文者の1枚に、`--video` 2本ぶんの字幕が回ごとの見出しで入り、2本目の回の読み上げも伏せる。区間の無い回があれば止まる |
 | `c_multi` | 批評役の1枚: spec の why・src の「videoId H:MM:SS」「videoId@H:MM:SS」から回ごとに区間を切る（回を書かない時刻は最初の回）。why で名指した、`--video` に無い回も入る。2本目にも伏せ字が効く |
 | `c_extra` | 批評役の1枚に `--extra` の写しが入る。`<videoId>=<道>` ならその回のチャットで伏せ、回を書かなければ「伏せていない」と書く |
 | `c_pending` | spec の画に「確認中」のある行に【画は確認中】の印。批評役の1枚の表の印の列にも出て、雛形の (h) に「確認中は当てない・回に無い画は『回に無い:』で挙げる」の線引きがある |
-| `w_ate` | 当て表の雛形（表と spec の promises の形）に、カードの ID が全部・1回ずつ並ぶ |
-| `w_watch` | 字幕に配信の中の呼び名（ポチ）・コメントへの言及・前の回の事情（先週・リベンジ。L-PREV）があれば、時刻と言葉だけを書く（字幕の文は写さない） |
 | `w_pairs` | あやとの書き直しの差の表（`references/rewrite_diff_*.md`）: 本物の表が読めて、組の種類が全部「種類」の表にある。こしらえた2組の表で、いま書いている回（`--video`）の組は「あやとの目で直す」にも、カードの並びの数にも入らず、ほかの回の組は入る。知らない種類の組は止まる。カードは直された数の多い順に先頭へ並び、見出しに数が付く（数が無ければ帳面の順）。**雛形の字と「種類」の表の言い方に、差の表のあやとの行（8字の窓）が1つも無い**（どの回にも出る字なので、書くとその回で答えが漏れる）。作文者の1枚に節と数の行が入る |
 | `w_stay` | あやとが残した行の表（2026-11-13 の2回目）: 本物に10行以上あり、教会を書くときの「残した」と戻した字は、消す種類の例と同じくらいの数。こしらえた表で、いま書いている回の残した行は入らず、ほかの回の残した行は見かけの消す種類の下に「残した」で入る。見かけの無い戻した字は「残す — 削りすぎ」にまとめて消す種類のすぐあとに。直された数には数えない。見かけに知らない種類・名前に空白のある組の見出しは止まる。本物で、教会を書くときは入り直しの景色が入らず、マトカ渓谷を書くときは「答えのあとの行」の下に入る。パソコン p2 の戻した字が「削りすぎ」に入る |
 | `c_retouch` | 批評役の1枚に、カードのあとで「あやとの目で直す」（作文者と同じ節。「残した」と、消す側で挙げない線引きつき）が入る。いま見る原稿の行を引く例は伏せて数を書き、`--video` の回の組は入れない |
@@ -48,7 +46,7 @@
 
 | 足 | 確かめること |
 | --- | --- |
-| `e_ledger` | 帳面の画・音・投稿の項目と、題の札の項目（F-015・F-030・F-043）が全部入る。原稿の段・進め方の項目は入らない。足した画の項目は手で直さずに入る |
+| `e_ledger` | 帳面の画・音・投稿の項目と、書き出しで当てる題の札の項目（F-015・F-030）が全部入る。題の札の言い回しで書く段だけが当てる項目（F-043・F-057。2026-12-10 から）と、原稿の段・進め方の項目は入らない。足した画の項目は手で直さずに入る |
 | `e_check` | 当てる場所が `check:` だけの項目（F-013・F-027・F-028）は「検査が見る」の1行に名前だけ。人の目が要る項目は「する」の1行つき |
 | `e_lines` | フランス A の原稿の13行が、全部・順に表に入る |
 | `e_secs` | 前の版の指示書があれば、表の秒とカットは指示書の実際の値。行の数が原稿と違う指示書は使わない |
@@ -59,10 +57,12 @@
 | `e_pick` | 案を付けない回はいちばん新しい版（銅像は p2）。案が要る回で案が無い・無い案は止まる |
 | `e_cmds` | 雛形に書いた道具と `--引数` が今の道具に在る。無い引数・無い道具は止まる。同じ行の別の道具の引数は通す |
 | `e_clips` | 配信ごとの clips を「作業枝に在る・コマ一覧の封あり／古い形」「下ろしてある（在った木のコミット）」「記録が無い」に分ける |
+| `e_order` | 素材の節の頭に、素材の順番の決まり（`MATERIAL_ORDER`。あやとが渡した動画 → 配信の動画 → 静止画は動画の無い行だけ。帳面 F-094）と顔をぼかさない（F-109）が入り、続けて歌の場面の印の決まり（`SING_LINE`。`sing: true`・山の動きで終える。F-110）が入る。フランス A と銅像の回の両方 |
 | `e_name` | 勧める書き出しの名前は、作業枝に頼んだことのある名前（`shorts/render/<名前>.json` の今と履歴）と重ならない。担当の枝で足して下ろした依頼も数える |
 
 `e_clips` の「下ろしてある」と `e_name` は、本物の履歴ではなく、その場で作る小さな git（`git_fixture`）で見る。CI は浅い checkout（履歴1つ）で、本物の履歴に頼ると CI だけで落ちる（#1012 で落ちた）。
-| `e_voice` | 声に渡す字の雛形は、spec の `tts_text`（無ければ行の字）・key は `<id>/NN`・bytes は UTF-8 のバイト数 |
+| `e_type` | 回の型（`tools/shorts/render/presets/*.json` の `_axis`。帳面 F-092）: 5つの型のどれでも、様式の重ねかた・大きい字・効果音の行が入り、いまの道具で作れない決め（6章・BGM を止める）は入らない。型が無ければ5つを並べて `--type` で作り直すと書く。無い型は止まる。`--type` の1枚に節が入る（2026-11-25 #1441） |
+| `e_voice` | 声に渡す字の雛形は、spec の `tts_text`（無ければ行の字）・key は `<id>/NN`・bytes は UTF-8 のバイト数・行の気持ち `emotion` は頭の `[印]`（字幕には入れない。F-107） |
 """
 from __future__ import annotations
 
@@ -102,9 +102,6 @@ CUTS = {
                 '        "cards": critic_retouch(mine, c.lines),\n', {"c_cards"}, "批評役の1枚にカードを入れない"),
     "w_chat": ("brief.py", "    if chat:\n        raise ValueError", "    if False:\n        raise ValueError", {"w_nochat"},
                "--chat を黙って受け取る"),
-    "w_particle": ("brief.py", "        if drops:\n", "        if False:\n", {"w_fixed"}, "題の札の助詞の抜けを作文者に書かない"),
-    "w_reason": ("brief.py", ' | 残した本人の言葉 | 選んだ理由 |\",\n', ' | 残した本人の言葉 |\",\n', {"w_fixed"},
-                 "表の4欄目（選んだ理由）を外す"),
     "orig_voice": ("brief.py", '    if r.get("orig_voice"):\n', "    if False:\n", {"ayato"}, "元の声の行に印を付けない"),
     "w_mask": ("brief.py", "        for a, b2 in sorted(spans):\n", "        for a, b2 in sorted([]):\n",
                {"w_nochat", "w_read", "w_real", "w_short", "w_multi", "c_multi", "c_extra", "w_marks"}, "字幕の中のコメントの読み上げを伏せない"),
@@ -114,6 +111,10 @@ CUTS = {
                    "読み上げの秒を、印があっても行の中の位置から見積もる（前の形）"),
     "mark_keep": ("brief.py", "            text = text[:a] + READ_MARK + kept + text[b2:]\n", "            text = text[:a] + READ_MARK + text[b2:]\n",
                   {"w_marks"}, "伏せた所に挟まった言った秒の印を消す"),
+    # 作文者の1枚の上限（2026-11-26 #1457、帳面 F-101）
+    "w_cap": ("brief.py", "    if over or len(text) > WRITER_TOTAL:\n", "    if False:\n", {"w_caps"}, "上限を越えた1枚も渡す"),
+    "w_cutspec": ("brief.py", "    per = used_ranges(videos, spec, plan) if (spec or plan) else", "    per = {} if False else", {"w_caps"},
+                  "--spec・--plan を渡しても、材料を使う区間に切らない"),
     # 読み上げの伏せ字（2026-11-04。クラムチャウダーの回で、6字・かな ↔ 漢字・絵文字の名前つきの書き込みが素通りした）
     # 6〜7字は、めずらしい字の決まり（本人がほかで言う字・ありふれた字は当てない）でも拾える。下限を上げると、本人がこの回の
     # ほかの所で言う字を読み上げた所（こしらえた字幕の 0:01:30）が残る
@@ -163,8 +164,6 @@ CUTS = {
                  "区間の頭の <videoId>@ を読まない"),
     "w_bare": ("brief.py", "    if bare:\n        raise ValueError", "    if False:\n        raise ValueError", {"w_multi"},
                "区間の無い回を黙って落とす"),
-    "w_table_n": ("brief.py", "        note = f\"。{masked_note(k)}\" if k else \"\"\n", "        note, n = (f\"。{masked_note(k)}\" if k else \"\"), k\n",
-                  {"w_multi"}, "表の行の数を伏せた数で上書きする（2026-11-04 まで）"),
     "c_token": ("brief.py", "                    if videos and (v in videos or VID.fullmatch(v)):\n", "                    if False:\n", {"c_multi"},
                 "why・src の回の名前を読まず、全部の時刻を最初の回のものにする"),
     "c_named": ("brief.py", "    named = [v for v in cited if v not in videos]", "    named = []", {"c_multi"},
@@ -173,9 +172,6 @@ CUTS = {
                      "回を書いた写しも伏せない"),
     # 1次の原稿の画（2026-11-04。批評役が「画は確認中」の行を F-014 の ✕ に当てた）
     "c_pending": ("brief.py", "    if pending_visual(r):\n", "    if False:\n", {"c_pending"}, "画が確認中の行に印を付けない"),
-    "w_watch": ("brief.py", "        at = [ln.split(\"]\", 1)[0].lstrip(\"[\") for ln in lines if lint_mod.nick_at(ln, bad)]\n",
-                "        at = []\n", {"w_watch"}, "字幕の呼び名を作文者に書かない"),
-    "w_prev": ("brief.py", "        m = lint_mod.PREV.search(ln)\n", "        m = None\n", {"w_watch"}, "字幕の前の回の事情（先週・リベンジ）を作文者に書かない"),
     # あやとの書き直しの差の表（2026-11-13 #1192）
     "pairs_holdout": ("brief.py", '    use = [p for p in pairs if not vs & set(p["videos"])]\n', "    use = list(pairs)\n",
                       {"w_pairs", "w_stay", "c_retouch"},
@@ -202,8 +198,9 @@ CUTS = {
                        "        return True\n", {"c_retouch"}, "いま見る原稿の行を引いている例も、批評役に見せる"),
     "c_retouch_mine": ("brief.py", '    mine = videos_of(video) + [p.partition("=")[0] for p in extra or [] if "=" in p]\n', "    mine = []\n",
                        {"c_retouch"}, "批評役の1枚に、いま見ている回の組も入れる"),
+    # 区間の外まで入れると、作文者の --spec の切り（w_caps）が効かず、配信を入れた批評役の1枚は上限（5万字）を越えて止まる（c_retouch）
     "ranges": ("brief.py", "        if not any(a - step < t <= b for a, b in ranges):\n", "        if False:\n",
-               {"ranges", "c_source"}, "区間の外の行まで入れる"),
+               {"ranges", "c_source", "c_retouch", "w_caps"}, "区間の外の行まで入れる"),
     "fill": ("brief.py", "    if left:\n", "    if False:\n", {"fill"}, "埋めていない所を見逃す"),
     "ayato": ("brief.py", '    if AYATO.search(why):\n', "    if False:\n", {"ayato"}, "【あやと】を付けない"),
     "ayato_num": ("brief.py", r"(?:\s*#\d+\s*)?の(題|骨|", "の(題|", {"ayato"},
@@ -212,11 +209,10 @@ CUTS = {
     "c_video": ("brief.py", "    if not videos and not extra:\n", "    if True:\n", {"c_source", "c_multi", "c_extra"},
                 "批評役の1枚に配信の字幕を入れない"),
     "c_cited": ("brief.py", '                pts.setdefault(cur, []).append(hms(m.group("t")))\n', "                pass\n",
-                {"c_ranges", "c_source", "c_multi"}, "spec の why・src の時刻を読まない"),
+                {"c_ranges", "c_source", "c_multi", "w_caps"}, "spec の why・src の時刻を読まない（作文者の --spec の切りも効かない）"),
     "c_merge": ("brief.py", "        if out and a <= out[-1][1]:\n", "        if False:\n", {"c_ranges"}, "重なる区間をまとめない"),
     "c_leak": ("brief.py", "            if any(n[i:i + k] in body for i in range(len(n) - k + 1)):\n", "            if False:\n",
                {"c_leak"}, "雛形が対照の行を引いても見逃す"),
-    "w_title": ("brief.py", "    if title:\n", "    if False:\n", {"w_fixed"}, "題の札を作文者の1枚に書かない"),
     # 本編集の1枚
     "e_item": ("brief.py", "    items = edit_items(led)\n", "    items = edit_items(led)[1:]\n", {"e_ledger"},
                "帳面の画の項目を1つ落とす"),
@@ -237,12 +233,34 @@ CUTS = {
               "声に渡す字を、かなに直した字でなく字幕の字にする"),
     "e_origv": ("brief.py", '        if r.get("orig_voice"):  # 元の声の行（帳面 F-051）\n',
                 '        if False:  # 元の声の行（帳面 F-051）\n', {"e_voice"}, "元の声の行の声まで Fish で作らせる"),
+    "e_emotion": ("brief.py", '        if emo:  # 感情の印（帳面 F-107）は声に渡す字の頭にだけ。字幕（caption）には入れない\n',
+                  '        if False:  # 感情の印（帳面 F-107）は声に渡す字の頭にだけ。字幕（caption）には入れない\n', {"e_voice"},
+                  "spec の行の気持ち（emotion）を声に渡す字の頭に書かない（印の無い平らな声になる。帳面 F-107）"),
     "e_name": ("brief.py", '    while f"{head}{v}" in used:\n', "    while False:\n", {"e_name"},
                "頼んだことのある書き出しの名前を勧める"),
+    "e_order": ("brief.py", "    parts = [MATERIAL_ORDER, SING_LINE]\n", "    parts = []\n", {"e_order"},
+                "素材の順番（動画が先・静止画は動画の無い行だけ。F-094）を1枚に入れない"),
     "e_hist": ("brief.py", '"log", "--full-history", "--format=", "--name-only", "--",\n', '"log", "--format=", "--name-only", "--",\n',
                {"e_name"}, "担当の枝で足して下ろした書き出しの依頼を、既定の省略のまま数えない"),
+    # ---- 2026-11-25（#1441、帳面 F-092・F-093）: 回の型の様式と編集の決め ----
+    "e_type_tool": ("brief.py", '    ok = lambda s: isinstance(s, str) and s and not NO_TOOL.search(s)  # noqa: E731\n',
+                    "    ok = lambda s: isinstance(s, str) and bool(s)  # noqa: E731\n", {"e_type"}, "道具に無い決め（6章・道具を足す）まで1枚に書く"),
+    "e_type_none": ("brief.py", "    if not kind:\n        return (", "    if not kind:\n        return \"\" and (", {"e_type"},
+                    "型が無いとき、選ぶための並びを出さない"),
     "e_seal": ("brief.py", 'SHEETS = re.compile(r"/sheets\\.enc(\\.\\d{3})?$")\n', 'SHEETS = re.compile(r"$^")\n', {"e_clips"},
                "コマ一覧の小さな封を見分けない"),
+    # ---- 2026-11-27: どの1枚も、上限を越えたら渡さない（帳面 F-101。前は本編集の1枚が「注意」を出して渡していた） ----
+    "cap_sheet": ("brief.py", "    if total > cap:\n", "    if False:\n", {"caps_sheets"}, "1枚の上限を見ない"),
+    "cap_edit": ("brief.py", '    sheet_gate("edit", parts)\n', "", {"caps_sheets"}, "本編集の1枚の上限を見ない（前の形）"),
+    "cap_critic": ("brief.py", '    sheet_gate("critic", parts)\n', "", {"caps_sheets"}, "批評役の1枚の上限を見ない（前の形）"),
+    "cap_viewer": ("brief.py", '    sheet_gate("viewer", {', '    dict({', {"caps_sheets"}, "視聴者役の1枚の上限を見ない"),
+    "cap_fact": ("brief.py", '    sheet_gate("fact", {', '    dict({', {"caps_sheets"}, "事実の確かめ役の1枚の上限を見ない"),
+    "cap_fixed": ("brief.py", "    if cap is not None and len(text) > cap:\n", "    if False:\n", {"caps_fixed"},
+                  "固定の頼む文の上限を見ない"),
+    "cap_edit_tmpl": ("brief.py", "    fixed_text(EDIT_TMPL)   # 雛形そのものの上限（FIXED_MAX）\n", "", {"caps_fixed"},
+                      "本編集の雛形（editor_prompt.md）の上限を見ない"),
+    "cap_critic_tmpl": ("brief.py", "    fixed_text(CRITIC_TMPL)   # 雛形そのものの上限（FIXED_MAX）\n", "", {"caps_fixed"},
+                        "批評役の雛形（critic_prompt.md）の上限を見ない"),
 }
 
 VIDEOS = ROOT / "shorts/videos"
@@ -471,22 +489,6 @@ def leg_rows_stop(B):
     return [("spec が rows でなく lines で書いてあれば、批評役の1枚を作らずに止まる（lines と言う）", "lines" in err)]
 
 
-def leg_w_fixed(B):
-    t = "海外キッチンで\nまさかの事態に！"
-    w = B.build_writer(None, [], [], "x", 3, False, [], t, "本日22時")
-    bare = B.build_writer(None, [], [], "x", 3, False, [])
-    drop = B.build_writer(None, [], [], "x", 3, False, [], "🇬🇪ジョージアで滝観に行こうと思ったら大惨事に！")
-    fixed = B.build_writer(None, [], [], "x", 3, False, [], "🇬🇪ジョージアで滝を観に行こうと思ったら大惨事に！")
-    return [("--title の札を「1行目はそのまま読む」と書く", "1行目は、この札の字をそのまま読む" in w and "海外キッチンで ／ まさかの事態に！" in w),
-            ("--next の時刻を「最後の行で言う」と書く", "本日22時" in w and "この時刻まで言う" in w),
-            ("表の1行目に札の字（改行を外して）が入る", "| 1 | 題の札をそのまま読む | 海外キッチンでまさかの事態に！ |" in w),
-            ("札に助詞の抜け（滝観に）があれば、直す字（滝を観に）と一緒に書く（F-049）", "「滝観に行」→「滝を観に行」" in drop),
-            ("直した札には書かない", "助詞の抜けがある" not in fixed),
-            ("表は4欄で、4欄目が「選んだ理由」（あやと #1019「なぜそれを選んだか理由付きで」）",
-             "| # | 元の出来事（配信の時刻） | 見る人に届く文（読み上げる字） | 残した本人の言葉 | 選んだ理由 |" in w),
-            ("無ければ「指定なし」", "（指定なし。" in bare)]
-
-
 def fake_streams(B, td: Path):
     """本物の配信の代わりに、字幕とチャットの写しを置く（チャットの字は、こしらえたもの）。"""
     d = td / "2026/08"
@@ -575,18 +577,61 @@ def with_streams(B, fn):
         B.STREAMS = real
 
 
+def writer(B, vids="ZZZZZZZZZZ1", rng=("0:00:00-0:01:30",), **kw):
+    return with_streams(B, lambda: B.build_writer(vids, list(rng), "基本線: みはりの線", False, [], **kw))
+
+
 def leg_w_order(B):
-    w = with_streams(B, lambda: B.build_writer("ZZZZZZZZZZ1", ["0:00:00-0:01:30"], [], "x", 3, False, [], "題"))
-    at = [w.find(h) for h in ("## 1. 約束のカード", "## 2. 何を作るか", "## 3. 方針", "## 4. 書く形", "## 5. 当て表", "## 6. 材料")]
-    return [("約束のカード → 何を作るか → 方針 → 書く形 → 当て表 → 材料 の順", all(a >= 0 for a in at) and at == sorted(at)),
-            ("カードが1枚の先頭（最初の見出し）", w.find("## ") == at[0]),
-            ("字幕はいちばん後ろの「材料」の節にだけある", w.find("[0:00:00]") > at[-1])]
+    w, sizes = writer(B)
+    tmpl = B.fixed_text(B.WRITER_TMPL)
+    pairs = B.fixed_text(B.PAIRS_TMPL).strip()
+    at = [w.find(x) for x in (tmpl.split("{{PAIRS}}", 1)[0][-40:], pairs[:30], "### まとめ役から", "### ZZZZZZZZZZ1")]
+    return [("固定の頼む文 → 見本 → 材料（まとめ役から → 字幕）の順。差し込み口は残らない",
+             all(x >= 0 for x in at) and at == sorted(at) and "{{" not in w),
+            ("頼む文は references/writer_prompt.md の線より後ろの字のまま（帳面のカード・当て表を組まない）",
+             w.startswith(tmpl.split("{{PAIRS}}", 1)[0]) and "約束のカード" not in w and "promises" not in w),
+            ("字幕は ‹h:mm:ss› の印で入る", "‹0:00:30›" in w and "[0:00:30]" not in w),
+            ("字数を節ごとに返す（頼む文・見本・材料）", set(sizes) == {"頼む文", "見本", "材料"} and sizes["見本"] == len(pairs))]
+
+
+def leg_w_caps(B):
+    def stops(**kw):
+        try:
+            writer(B, **kw)
+        except ValueError as e:
+            return str(e)
+        return ""
+    with tempfile.TemporaryDirectory() as td:
+        long_p = Path(td) / "p.md"
+        long_p.write_text(B.MARK + "\n" + "あ" * 6001 + "{{PAIRS}}{{MATERIAL}}", encoding="utf-8")
+        long_x = Path(td) / "x.md"
+        long_x.write_text(B.MARK + "\n" + "い" * 3001, encoding="utf-8")
+        p_msg, x_msg = stops(prompt=long_p), stops(pairs=long_x)
+        spec = Path(td) / "spec.json"
+        spec.write_text(json.dumps({"rows": [{"line": "題", "why": "Zzzzzzzzzz2 0:07:30「みはり」"}]}), encoding="utf-8")
+        cut = writer(B, vids=["Zzzzzzzzzz2"], rng=("Zzzzzzzzzz2@0:00:00-0:30:00",), spec=spec)[0]
+        plan = Path(td) / "plan.md"
+        plan.write_text("| 山 | Zzzzzzzzzz2 0:07:30 の画 |\n", encoding="utf-8")
+        pcut = writer(B, vids=["Zzzzzzzzzz2"], rng=("Zzzzzzzzzz2@0:00:00-0:30:00",), plan=plan)[0]
+        small = dict(B.WRITER_MAX)
+        try:
+            B.WRITER_MAX["材料"] = 50
+            big = stops(rng=("0:00:00-0:30:00",))
+        finally:
+            B.WRITER_MAX.clear()
+            B.WRITER_MAX.update(small)
+    return [("頼む文が 6,000字を越えたら止まり、どこが何字かを出す", "頼む文 6,0" in p_msg and "上限 6,000" in p_msg and "材料" in p_msg),
+            ("見本が 3,000字を越えたら止まる", "見本 3,001字" in x_msg),
+            ("上限は 6,000・3,000・8,000・合わせて 2万字", small == {"頼む文": 6000, "見本": 3000, "材料": 8000} and B.WRITER_TOTAL == 20000),
+            ("材料が上限を越えたら止まり、spec か plan で切れと言う", "材料" in big and "--spec か --plan" in big),
+            ("--spec を渡すと、材料は spec に書いた時刻（0:07:30）の前後30秒だけ", "‹0:07:30›" in cut and "‹0:07:00›" in cut and "‹0:06:00›" not in cut),
+            ("--plan を渡すと、企画に書いた回と時刻（Zzzzzzzzzz2 0:07:30）の前後30秒だけ", "‹0:07:30›" in pcut and "‹0:05:00›" not in pcut)]
 
 
 def leg_w_nochat(B):
-    w = with_streams(B, lambda: B.build_writer("ZZZZZZZZZZ1", ["0:00:00-0:01:30"], [], "x", 3, False, [], "題"))
+    w = writer(B)[0]
     try:
-        with_streams(B, lambda: B.build_writer("ZZZZZZZZZZ1", ["0:00:00-0:01:30"], [], "x", 3, True, [], "題"))
+        with_streams(B, lambda: B.build_writer("ZZZZZZZZZZ1", ["0:00:00-0:01:30"], "x", True, []))
         stopped = False
     except ValueError:
         stopped = True
@@ -793,10 +838,10 @@ def leg_w_corpus(B):
 def leg_w_multi(B):
     vids = ["ZZZZZZZZZZ1", "Zzzzzzzzzz2"]
 
-    def build(rng, n=3):
-        return with_streams(B, lambda: B.build_writer(vids, rng, [], "x", n, False, [], "題"))
+    def build(rng):
+        return writer(B, vids=vids, rng=rng)[0]
     w = build(["0:00:00-0:01:30", "Zzzzzzzzzz2@0:01:00-0:08:00"])
-    src = w.split("## 6. 材料", 1)[-1]
+    src = w.split("### まとめ役から", 1)[-1]
     one = src.split("### ZZZZZZZZZZ1", 1)[-1].split("### Zzzzzzzzzz2", 1)[0]
     two = src.split("### Zzzzzzzzzz2", 1)[-1]
     try:
@@ -804,12 +849,10 @@ def leg_w_multi(B):
         stopped = False
     except ValueError:
         stopped = True
-    rows = [ln for ln in w.split("## 4. 書く形", 1)[-1].split("## 5.", 1)[0].splitlines() if re.match(r"^\| \d+ \|", ln)]
-    return [("2本の字幕が回ごとの見出しで入る（回を書かない区間は最初の回）", "[0:00:30]" in one and "[0:01:30]" in two
-             and "### ZZZZZZZZZZ1（" in src and "### Zzzzzzzzzz2（見張りの回）" in src),
-            ("2本目の回の読み上げも伏せる（0:07:30）", f"[0:07:30] {PLAIN}" in two),
-            ("区間の無い回（Zzzzzzzzzz2）があれば止まる", stopped),
-            (f"表の行の数は --lines の 3 のまま（伏せた数で上書きしない。いま {len(rows)}）", len(rows) == 3)]
+    return [("2本の字幕が回ごとの見出しで入る（回を書かない区間は最初の回）", "‹0:00:30›" in one and "‹0:01:30›" in two
+             and "### ZZZZZZZZZZ1" in src and "### Zzzzzzzzzz2（見張りの回" in src),
+            ("2本目の回の読み上げも伏せる（0:07:30）", f"‹0:07:30› {PLAIN}" in two),
+            ("区間の無い回（Zzzzzzzzzz2）があれば止まる", stopped)]
 
 
 def critic_with(B, rows: list, videos: list, extra: list | None = None) -> str:
@@ -871,30 +914,6 @@ def leg_c_pending(B):
              "**F-014" in h and "【画は確認中】の行" in h and "「回に無い:」" in h and "渡していない" in text)]
 
 
-def leg_w_ate(B):
-    ids = B.card_ids()
-    a = B.ate_template()
-    table = a.split("```", 1)[0]
-    skel = a.split("```json", 1)[1] if "```json" in a else ""
-    return [(f"当て表の表に、カード {len(ids)} 枚の ID が1回ずつ", all(table.count(f"| {i} |") == 1 for i in ids)),
-            ("spec の promises の形にも、全部の ID が1回ずつ", all(skel.count(f'"{i}"') == 1 for i in ids))]
-
-
-def leg_w_watch(B):
-    lines = ["[0:00:00] ここはポチだらけの草原です。", "[0:00:30] いま配信のコメントで道を教えてもらいました。",
-             "[0:01:00] ボタンをポチっと押した。"]
-    got = B.watch_block(lines)
-    prev = B.watch_block(["[0:03:00] 先週は雨で流れたから、今日はリベンジや。", "[0:03:30] 昨日こねた生地を焼く。"])
-    return [("字幕の呼び名「ポチ」を、時刻（0:00:00）と直す言葉（野良犬）つきで書く", "「ポチ」が 1 か所（0:00:00）" in got and "野良犬" in got),
-            ("前の回の事情（先週）を、時刻（0:03:00）と L-PREV つきで書く。「昨日こねた」は数えない",
-             "前の回・ほかの日の事情に触れている所が 1 か所（0:03:00「先週」）" in prev and "L-PREV" in prev and "前の回" not in got),
-            ("「ポチっと」は数えない", "（0:01:00" not in got),
-            ("コメントに触れた時刻（0:00:30）を書く", "0:00:30「コメント」" in got),
-            ("伏せた読み上げ（〔コメントの読み上げ〕）は「読み上げ」として数え、印の中の「コメント」は数えない",
-             "0:02:00「読み上げ」" in B.watch_block(["[0:02:00] それ〔コメントの読み上げ〕やな"])),
-            ("字幕の文はそのまま写さない", "道を教えてもらいました" not in got and "草原です" not in got)]
-
-
 PAIRS_FAKE = """# 差の表（見張り）
 
 ## 2. 種類
@@ -950,14 +969,11 @@ def leg_w_pairs(B):
     # あやとが残した行は「こちらの案」の欄があやとの字（2026-11-13 の2回目から）
     ayato = set().union(*(_windows(p["ayato"]) for p in pairs if not p["ayato"].startswith("（")),
                         *(_windows(p["ours"]) for p in pairs if p.get("kept")))
-    tmpl = B.WRITER_TMPL.read_text(encoding="utf-8").split(B.MARK, 1)[-1]
-    in_tmpl = sorted(w for w in ayato if w in _norm8(tmpl))
     in_say = sorted(w for w in ayato if any(w in _norm8(k["say"]) for k in kinds.values()))
     first = B.rewrite_counts(["ZZZZZZZZZZ1"], data)
     block = B.cards(first={"F-056": 3, "F-008": 5})
     heads = re.findall(r"^### (\S+) ", block, re.M)
     plain = re.findall(r"^### (\S+) ", B.cards(), re.M)
-    w = with_streams(B, lambda: B.build_writer("ZZZZZZZZZZ1", ["0:00:00-0:01:30"], [], "x", 3, False, [], "題"))
     return [(f"本物の差の表が読める（種類 {len(kinds)}・組の行 {len(pairs)}）。どの組の行も videoId を持つ",
              bool(kinds) and bool(pairs) and all(p["videos"] for p in pairs)),
             ("いま書いている回（一の回）の行は「あやとの目で直す」に入らず、ほかの回（二の回）の行は入る",
@@ -970,10 +986,7 @@ def leg_w_pairs(B):
             ("カードは直された数の多い順に先頭へ（F-008 → F-056）、見出しに数が付く",
              heads[:2] == ["F-008", "F-056"] and "あやとの書き直しで5か所直された" in block),
             ("数を渡さなければ帳面の順（見出しに数が付かない）", plain[:1] == ["F-004"] and "書き直しで" not in B.cards()),
-            ("雛形の字に、差の表のあやとの行（8字の窓）が無い" + (f" ← {in_tmpl[:3]}" if in_tmpl else ""), not in_tmpl),
-            ("「種類」の表の言い方に、差の表のあやとの行（8字の窓）が無い" + (f" ← {in_say[:3]}" if in_say else ""), not in_say),
-            ("作文者の1枚に「あやとの目で直す」の節と、カードの並びの数の行が入る",
-             "### あやとの目で直す" in w and "直された数の多い順" in w and "{{" not in w)]
+            ("「種類」の表の言い方に、差の表のあやとの行（8字の窓）が無い" + (f" ← {in_say[:3]}" if in_say else ""), not in_say)]
 
 
 # 残した行の表（2026-11-13 の2回目）。一の回・二の回に1行ずつ、二の回には見かけの種類の無い「戻した字」も
@@ -1098,8 +1111,12 @@ def leg_e_ledger(B):
            "- **当てる場所:** 人の目（見張り）\n\n## 指摘ではないコメント")
     led2 = B.ledger_mod.parse(text.replace("## 指摘ではないコメント", add, 1))
     return [(f"画・音・投稿の {len(want)} 項目が全部入る", len(want) > 0 and all(has_id(block, i) for i in want)),
-            ("題の札の項目（F-015・F-030・F-043）が入る", all(has_id(block, i) for i in ("F-015", "F-030", "F-043"))),
-            ("原稿の段・進め方の項目（F-031・F-039・F-044 ほか）は入らない", bool(other) and not any(has_id(block, i) for i in other)),
+            ("書き出しで当てる題の札の項目（F-015・F-030）が入る", all(has_id(block, i) for i in ("F-015", "F-030"))),
+            # 題の札の言い回しで、当てる場所が書く段・批評役・lint だけの項目は原稿の段で決まる（本編集は題の札の字を変えない。2026-12-10）
+            ("書く段だけの題の札の項目（F-043・F-057）は入らない", not any(f"**{i}**" in block for i in ("F-043", "F-057"))),
+            # 項目として入っていないか（見出しの **F-0NN** で見る）。ほかの項目の字の中で名指すのは入ったことにしない
+            # （2026-11-22 の F-090 が「F-077 に Instagram を足す」と書き、ID の字だけで見ていたこの足が赤くなった）
+            ("原稿の段・進め方の項目（F-031・F-039・F-044 ほか）は入らない", bool(other) and not any(f"**{i}**" in block for i in other)),
             ("足した画の項目 F-997 が、手で直さずに入る", "**F-997**" in B.edit_ledger_block(led2))]
 
 
@@ -1109,8 +1126,11 @@ def leg_e_check(B):
     return [("check: だけの F-013・F-027・F-028 は「検査が見る」の1行に名前だけ",
              bool(line) and all(i in line[0] for i in ("F-013", "F-027", "F-028"))
              and not any(f"**{i}**" in block for i in ("F-013", "F-027", "F-028"))),
-            ("人の目が要る F-014・F-029 は「する」の1行つき",
-             "**F-014**" in block and "**F-029**" in block and "する: 書き出したコマで行ごとに" in block)]
+            ("人の目も要る F-014・F-029 は、題と検査の名前（similar_run）つき",
+             "**F-014**" in block and "**F-029**" in block and "similar_run ＋人の目" in block),
+            ("検査の無い2回以上の項目（F-084）は「する」の1行つき",
+             any(ln.startswith("- **F-084**") for ln in block.splitlines())
+             and "  する: " in block.split("- **F-084**", 1)[1].split("\n- ", 1)[0])]
 
 
 def table_rows(text: str) -> list:
@@ -1156,6 +1176,25 @@ def leg_e_streams(B):
     return [("時間軸の8配信を、重ねずに", len(ids) == 8 == len(set(ids)) and ids[1] == "Lmk2lp9iFQ8"),
             ("「使わない」と書いた空港の回（n9FK4SYbcpA）は入れない", "n9FK4SYbcpA" not in ids),
             ("回の名前（france-2025）は videoId に数えない", "france-2025" not in ids)]
+
+
+def leg_e_order(B):
+    out = []
+    for what, text in (("フランス A", edit_brief(B, str(FR), "A")), ("銅像", edit_brief(B, "shorts/videos/CKJvprUMOgA"))):
+        mat = text.split("## 素材（", 1)[-1].split("\n## ", 1)[0]
+        head = next((ln for ln in mat.split("\n")[1:] if ln.strip()), "")   # 見出しの次の、空でない最初の行
+        out.append((f"{what}: 素材の節の頭に素材の順番の決まり（F-094）", head == B.MATERIAL_ORDER))
+        out.append((f"{what}: 素材の節に歌の場面の印の決まり（F-110。`sing: true`・山の動きで終える）",
+                    B.SING_LINE in mat and "`sing: true`" in B.SING_LINE and "山の動き" in B.SING_LINE))
+    o = B.MATERIAL_ORDER
+    out.append(("順番は、あやとが渡した動画 → 配信の動画 → 静止画（動画の無い行だけ）。線と検査の名前、顔はぼかさない",
+                o.index("あやとが渡した動画") < o.index("配信の動画") < o.index("静止画") and "動画の無い行だけ" in o
+                and "video_first" in o and "30%" in o and "F-109" in o))
+    # 検査の道具（numpy を読む）は import せず、線の行を字で読む（この見張りは numpy の無い Selftests でも回る）
+    m = re.search(r"^VIDEO_FIRST_MAX = ([0-9.]+)", (ROOT / "tools/shorts/qa/still.py").read_text(encoding="utf-8"), re.M)
+    out.append((f"線の字が検査の線（still.VIDEO_FIRST_MAX = {m and m.group(1)}）と同じ",
+                bool(m) and f"{round(float(m.group(1)) * 100)}%" in o))
+    return out
 
 
 def fake_episode(td: Path) -> Path:
@@ -1230,6 +1269,27 @@ def leg_e_pick(B):
             ("案が要る回で案が無い・無い案（Z）は止まる", stops("shorts/videos/france-2025", None) and stops("shorts/videos/france-2025", "Z"))]
 
 
+def leg_e_type(B):
+    """回の型（presets の `_axis`）の要点が1枚に入り、いまの道具で作れない決めは入らない。"""
+    types = B.preset_types()
+    blocks = {k: B.axis_block(k) for k in types}
+    none = B.axis_block(None)
+    try:
+        B.axis_block("ramen")
+        unknown = False
+    except KeyError:
+        unknown = True
+    text = B.build_edit_brief(Path("shorts/videos/CKJvprUMOgA"), None, "", None, None, "try")
+    return [(f"型が5つ（{'・'.join(types)}）", set(types) == {"food", "try", "trouble", "surprise", "money"}),
+            ("どの型も、様式の重ねかた（presets/<型>.json）・大きい字・効果音の行が入る",
+             all(f'presets/{k}.json' in b and "大きい字" in b and "効果音" in b for k, b in blocks.items())),
+            ("いまの道具で作れない決め（6章・道具を足す・BGM を止める）は入らない",
+             not any(re.search(r"6章|道具(を足す|が要る)|BGM を.{0,6}止め", b) for b in blocks.values())),
+            ("型が無ければ、5つの名前を並べて --type で作り直す、と書く", all(f"`{k}`" in none for k in types) and "--type" in none),
+            ("無い型（ramen）は止まる", unknown),
+            ("--type を渡した1枚に「回の型と様式」の節と try の様式が入る", "## 回の型と様式" in text and "presets/try.json" in text)]
+
+
 def leg_e_cmds(B):
     def raises(t):
         try:
@@ -1251,13 +1311,18 @@ def leg_e_voice(B):
     bare = B.voice_lines({"id": "p1", "rows": [{"line": "みんなは？"}]})
     orig = B.voice_lines({"id": "p2", "rows": [{"line": "犬が来た。"}, {"line": "ああーっ！", "orig_voice": "0:10:24〜0:10:29"},
                                                  {"line": "沼や。"}]})
+    emo = B.voice_lines({"id": "p3", "rows": [{"line": "匂いする！", "emotion": "surprised"}]})
     return [("13文・key は A/01 から", len(v) == 13 and v[0]["key"] == "A/01" and v[-1]["key"] == "A/13" and v[0]["plan"] == "A"),
             ("声に渡す字は spec の tts_text（かなに直した字）", v[0]["tts_text"] == spec["rows"][0]["tts_text"] != spec["rows"][0]["line"]),
             ("字幕は行の字・bytes は UTF-8 のバイト数", v[0]["caption"] == spec["rows"][0]["line"]
              and all(x["bytes"] == len(x["tts_text"].encode("utf-8")) for x in v)),
             ("tts_text の無い行は、行の字をそのまま", bare[0]["tts_text"] == "みんなは？" and bare[0]["key"] == "p1/01"),
             ("元の声の行（F-051）は声を作らない（番号はそのまま欠ける）",
-             [x["key"] for x in orig] == ["p2/01", "p2/03"] and "ああーっ！" not in [x["caption"] for x in orig])]
+             [x["key"] for x in orig] == ["p2/01", "p2/03"] and "ああーっ！" not in [x["caption"] for x in orig]),
+            ("行の気持ち（emotion）は声に渡す字の頭に [印] で書き、字幕には入れない（F-107）",
+             emo[0]["tts_text"] == "[surprised]匂いする！" and emo[0]["caption"] == "匂いする！" and emo[0]["emotion"] == "surprised"
+             and emo[0]["bytes"] == len("[surprised]匂いする！".encode("utf-8"))),
+            ("気持ちの無い行も、担当が埋める emotion の欄を空で持つ", all(x.get("emotion") == "" for x in v + bare))]
 
 
 def fixture_env() -> dict:
@@ -1374,18 +1439,71 @@ def leg_w_marks(B):
     return [("印をまたいで読み上げた書き込みを伏せ、伏せた所に挟まった印は残す（0:30:00）", got.get("0:30:00") == MARK_WANT["0:30:00"]),
             ("読み上げの秒は印の秒（0:40:27。行の中の位置で見積もると 0:40:00 で、書き込みの25秒前に見える）",
              got.get("0:40:00") == MARK_WANT["0:40:00"])]
+# ---------- どの1枚も、上限を越えたら渡さない（2026-11-27、帳面 F-101） ----------
+
+def _stops(fn) -> str:
+    try:
+        fn()
+    except ValueError as e:
+        return str(e)
+    return ""
+
+
+def _lowered(table: dict, key: str, cap: int, fn) -> str:
+    real = table[key]
+    try:
+        table[key] = cap
+        return _stops(fn)
+    finally:
+        table[key] = real
+
+
+def leg_caps_sheets(B):
+    """本編集・批評役・視聴者役・事実の確かめ役の1枚が、上限を越えたら止まり、どの節が何字かを出す。"""
+    ep = Path("shorts/videos/CKJvprUMOgA")
+    e = _lowered(B.SHEET_MAX, "edit", 1000, lambda: B.build_edit_brief(ep, None, "", None, None))
+    c = _lowered(B.SHEET_MAX, "critic", 1000, lambda: B.build_critic(VUSD_NG, None, [], "x"))
+    v = _lowered(B.SHEET_MAX, "viewer", 100, lambda: B.build_viewer(VUSD_NG))
+    f = _lowered(B.SHEET_MAX, "fact", 100, lambda: B.build_fact(VUSD_NG, None, "VusdZVyjgjQ", ["0:00:00-0:05:00"], []))
+    return [("上限は 本編集 2万・作文者 2万・事実 2万・視聴者 6,000・批評役 5万（上げていない）",
+             B.SHEET_MAX == {"writer": 20000, "edit": 20000, "viewer": 6000, "fact": 20000, "critic": 50000}
+             and B.EDIT_MAX == B.SHEET_MAX["edit"]),
+            ("本編集の1枚: 越えたら止まり、帳面・原稿の表・雛形の字数を出す", all(k in e for k in ("上限 1,000字", "帳面", "原稿の表", "雛形"))),
+            ("批評役の1枚: 越えたら止まり、カードの字数を出す", "上限 1,000字" in c and "カード" in c),
+            ("視聴者役の1枚: 越えたら止まる", "上限 100字" in v and "原稿" in v),
+            ("事実の確かめ役の1枚: 越えたら止まり、字幕の字数を出す", "上限" in f and "字幕" in f),
+            ("上限の内なら止まらない（本編集・批評役・視聴者役）",
+             not _stops(lambda: B.build_edit_brief(ep, None, "", None, None)) and not _stops(lambda: B.build_critic(VUSD_NG, None, [], "x"))
+             and not _stops(lambda: B.build_viewer(VUSD_NG)))]
+
+
+def leg_caps_fixed(B):
+    """固定の頼む文（references/）は、ファイルごとに上限を持つ。越えたら、その雛形を使う1枚は作らない。"""
+    sizes = {k: len(B.fixed_text(B.REFS / k)) for k in B.FIXED_MAX}
+    over = {k: v for k, v in sizes.items() if v > B.FIXED_MAX[k]}
+    e = _lowered(B.FIXED_MAX, "editor_prompt.md", 100, lambda: B.build_edit_brief(Path("shorts/videos/CKJvprUMOgA"), None, "", None, None))
+    c = _lowered(B.FIXED_MAX, "critic_prompt.md", 100, lambda: B.build_critic(VUSD_NG, None, [], "x"))
+    v = _lowered(B.FIXED_MAX, "viewer_critic_prompt.md", 100, lambda: B.build_viewer(VUSD_NG))
+    return [(f"固定の頼む文 {len(sizes)}本が、それぞれの上限の内（{'・'.join(f'{k} {v:,}/{B.FIXED_MAX[k]:,}' for k, v in sizes.items())}）",
+             not over and len(sizes) == 6),
+            ("作文者の頼む文・見本の上限は、作文者の1枚の上限と同じ", B.FIXED_MAX["writer_prompt.md"] == B.WRITER_MAX["頼む文"]
+             and B.FIXED_MAX["writer_pairs.md"] == B.WRITER_MAX["見本"]),
+            ("editor_prompt.md が上限を越えたら、本編集の1枚を作らない", "editor_prompt.md" in e and "上限 100字" in e),
+            ("critic_prompt.md が上限を越えたら、批評役の1枚を作らない", "critic_prompt.md" in c),
+            ("viewer_critic_prompt.md が上限を越えたら、視聴者役の1枚を作らない", "viewer_critic_prompt.md" in v)]
 
 
 LEGS = {
     "cards": leg_cards, "full": leg_full, "replaced": leg_replaced, "grows": leg_grows, "holdout": leg_holdout,
     "ranges": leg_ranges, "fill": leg_fill, "ayato": leg_ayato,
     "c_source": leg_c_source, "c_ranges": leg_c_ranges, "c_leak": leg_c_leak, "c_cards": leg_c_cards, "rows_stop": leg_rows_stop,
-    "w_fixed": leg_w_fixed, "w_order": leg_w_order, "w_nochat": leg_w_nochat, "w_ate": leg_w_ate, "w_watch": leg_w_watch,
+    "w_order": leg_w_order, "w_caps": leg_w_caps, "w_nochat": leg_w_nochat,
     "w_read": leg_w_read, "w_real": leg_w_real, "w_short": leg_w_short, "w_keep": leg_w_keep, "w_corpus": leg_w_corpus, "w_marks": leg_w_marks, "w_multi": leg_w_multi, "c_multi": leg_c_multi, "c_extra": leg_c_extra,
     "c_pending": leg_c_pending, "w_pairs": leg_w_pairs, "w_stay": leg_w_stay, "c_retouch": leg_c_retouch,
     "e_ledger": leg_e_ledger, "e_check": leg_e_check, "e_lines": leg_e_lines, "e_secs": leg_e_secs,
     "e_plan": leg_e_plan, "e_streams": leg_e_streams, "e_fill": leg_e_fill, "e_others": leg_e_others,
-    "e_pick": leg_e_pick, "e_cmds": leg_e_cmds, "e_voice": leg_e_voice, "e_clips": leg_e_clips, "e_name": leg_e_name}
+    "e_pick": leg_e_pick, "e_cmds": leg_e_cmds, "e_voice": leg_e_voice, "e_clips": leg_e_clips, "e_name": leg_e_name,
+    "e_type": leg_e_type, "e_order": leg_e_order, "caps_sheets": leg_caps_sheets, "caps_fixed": leg_caps_fixed}
 
 
 class _Tee:

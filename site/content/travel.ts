@@ -415,6 +415,8 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "france", city: "paris", slug: "arrival", crumb: "戻って歩いた日", draft: true },
   { country: "france", city: "paris", slug: "walk", crumb: "歩き尽くした日", draft: true },
   { country: "france", city: "paris", slug: "baguette", crumb: "バゲットとホステル", draft: true },
+  { country: "france", city: "paris", slug: "seine-cruise", crumb: "夜のセーヌ川クルーズ", draft: true },
+  { country: "france", city: "paris", slug: "first-week", crumb: "着いて1週間弱", draft: true },
   { country: "jordan", city: "dead-sea", slug: "beach", crumb: "ホテルのビーチ" },
   { country: "jordan", city: "amman", slug: "food", crumb: "食べ歩き" },
   { country: "jordan", city: "amman", slug: "walk", crumb: "街歩き" },
@@ -434,14 +436,17 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "belgium", city: "liege", slug: "waffle", crumb: "ワッフルの食べ比べ", draft: true },
   { country: "belgium", city: "liege", slug: "walk", crumb: "階段と旧市街", draft: true },
   { country: "belgium", city: "liege", slug: "outdoors", crumb: "公園と川べり", draft: true },
+  /* ブリュッセルの記事（#1537。2024-11 のヨーロッパ周遊1回目。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
+  { country: "belgium", city: "brussels", slug: "choco-moules", crumb: "チョコとムール貝", draft: true },
+  { country: "belgium", city: "brussels", slug: "saturday", crumb: "土曜日の街歩き", draft: true },
   /* ベルリンの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
   { country: "germany", city: "berlin", slug: "arrival", crumb: "着いた日とホステル", draft: true },
   { country: "germany", city: "berlin", slug: "wall", crumb: "ベルリンの壁", draft: true },
   { country: "germany", city: "berlin", slug: "sweets", crumb: "ケーキとチョコ", draft: true },
   /* ケルンの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
-  { country: "germany", city: "cologne", slug: "arrival", crumb: "着いた日", draft: true },
-  { country: "germany", city: "cologne", slug: "cathedral", crumb: "ケルン大聖堂", draft: true },
-  { country: "germany", city: "cologne", slug: "airport", crumb: "空港と出国", draft: true },
+  { country: "germany", city: "cologne", slug: "arrival", crumb: "着いた日" },
+  { country: "germany", city: "cologne", slug: "cathedral", crumb: "ケルン大聖堂" },
+  { country: "germany", city: "cologne", slug: "airport", crumb: "空港と出国" },
 ];
 
 /* 街の面が無い記事を立てない（`travelCity` が止める）。パンくずの1つ上が行き止まりになる */
