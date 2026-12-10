@@ -1441,7 +1441,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Elizabeth+Tower+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Elizabeth+Tower+London",
    "links": {
     "todo": [
      "river"
@@ -1517,7 +1517,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Palace+of+Westminster+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Palace+of+Westminster+London",
    "links": {
     "todo": [
      "river"
@@ -1598,7 +1598,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Westminster+Abbey+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Westminster+Abbey+London",
    "photo": {
     "file": "Westminster Abbey, Westminster.jpg",
     "by": "Antiquary",
@@ -1679,7 +1679,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Tower+of+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Tower+of+London",
    "links": {
     "todo": [
      "river"
@@ -1765,7 +1765,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Tower+Bridge+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Tower+Bridge+London",
    "links": {
     "todo": [
      "river"
@@ -1851,7 +1851,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=British+Museum+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=British+Museum+London",
    "links": {
     "todo": [
      "museum"
@@ -1932,7 +1932,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Buckingham+Palace+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Buckingham+Palace+London",
    "links": {
     "todo": [
      "guard"
@@ -2013,7 +2013,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=St+Paul%27s+Cathedral+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=St+Paul%27s+Cathedral+London",
    "photo": {
     "file": "St Pauls aerial (cropped).jpg",
     "by": "Mark Fosh",
@@ -2089,7 +2089,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=London+Eye&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=London+Eye",
    "links": {
     "todo": [
      "river"
@@ -2165,7 +2165,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Tate+Modern+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Tate+Modern+London",
    "photo": {
     "file": "Tate Modern - Bankside Power Station.jpg",
     "by": "Acabashi",
@@ -2246,7 +2246,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=National+Gallery+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=National+Gallery+London",
    "photo": {
     "file": "Galería Nacional, Londres, Inglaterra, 2014-08-07, DD 036.JPG",
     "by": "Diego Delso (1974–)",
@@ -2322,7 +2322,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Natural+History+Museum+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Natural+History+Museum+London",
    "photo": {
     "file": "Natural History Museum London front facade 2025 dllu.jpg",
     "by": "Daniel Lu ( User:dllu )",
@@ -2398,7 +2398,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Victoria+and+Albert+Museum+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Victoria+and+Albert+Museum+London",
    "photo": {
     "file": "Entrance to the Victoria and Albert Museum, Cromwell Road - geograph.org.uk - 6574409.jpg",
     "by": "Robin Sones",
@@ -2473,7 +2473,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=The+Shard+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=The+Shard+London",
    "photo": {
     "file": "The Shard at sunset 2017 (cropped).jpg",
     "by": "Colin",
@@ -2544,7 +2544,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Borough+Market+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Borough+Market+London",
    "links": {
     "todo": [
      "market"
@@ -2620,7 +2620,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Covent+Garden+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Covent+Garden+London",
    "photo": {
     "file": "Covent Garden Interior May 2006 crop.jpg",
     "by": "Covent_Garden_Interior_May_2006.jpg : Diliff derivative work: SilkTork ( talk )",
@@ -2691,7 +2691,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Trafalgar+Square+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Trafalgar+Square+London",
    "photo": {
     "file": "Trafalgar Square, London 2 - Jun 2009.jpg",
     "by": "Diliff",
@@ -2762,7 +2762,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Hyde+Park+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Hyde+Park+London",
    "photo": {
     "file": "Hyde Park London from the air.jpg",
     "by": "@LondonNPC #NationalParkCity",
@@ -2833,7 +2833,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Kensington+Palace+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kensington+Palace+London",
    "photo": {
     "file": "Kensington Palace, the South Front - geograph.org.uk - 287402.jpg",
     "by": "Colin Smith",
@@ -2903,7 +2903,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Portobello+Road+Market+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Portobello+Road+Market+London",
    "photo": {
     "file": "Portobello Road Market Stall 2009-01-31.jpg",
     "by": "Richard Barrett-Small",
@@ -2979,7 +2979,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Camden+Market+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Camden+Market+London",
    "photo": {
     "file": "Camden markets entrance.JPG",
     "by": "en:User:Grim23",
@@ -3065,7 +3065,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Royal+Observatory%2C+Greenwich+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Royal+Observatory%2C+Greenwich+London",
    "links": {
     "todo": [
      "meridian"
@@ -3146,7 +3146,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Kew+Gardens+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kew+Gardens+London",
    "photo": {
     "file": "Kew Gardens Palm House, London - July 2009.jpg",
     "by": "Diliff",
@@ -3217,7 +3217,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Piccadilly+Circus+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Piccadilly+Circus+London",
    "photo": {
     "file": "Open Happiness Piccadilly Circus Blue-Pink Hour 120917-1126-jikatu.jpg",
     "by": "Jimmy Baikovicius",
@@ -3288,7 +3288,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=HMS+Belfast+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=HMS+Belfast+London",
    "photo": {
     "file": "London November 2013-14a.jpg",
     "by": "Alvesgaspar",
@@ -3359,7 +3359,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Shakespeare%27s+Globe+London&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Shakespeare%27s+Globe+London",
    "photo": {
     "file": "The Globe Theatre, in London, in 2011.jpg",
     "by": "Amy Truter",
@@ -3468,7 +3468,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Rock+%26+Sole+Plaice+London&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Rock+%26+Sole+Plaice+London"
      }
     ],
     "went": false
@@ -3543,7 +3543,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Simpson%27s+Tavern+London&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Simpson%27s+Tavern+London"
      }
     ],
     "went": false
@@ -3651,7 +3651,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=M.+Manze+London&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=M.+Manze+London"
      }
     ],
     "went": false
@@ -3716,7 +3716,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=M.+Manze+London&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=M.+Manze+London"
      }
     ],
     "went": false
@@ -3796,7 +3796,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Simpson%27s+Tavern+London&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Simpson%27s+Tavern+London"
      },
      {
       "key": "rules",
@@ -3823,7 +3823,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Rules+London&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Rules+London"
      }
     ],
     "went": false,
@@ -3899,7 +3899,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Rules+London&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Rules+London"
      }
     ],
     "went": false,
@@ -4313,7 +4313,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Simpson%27s+Tavern+London&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Simpson%27s+Tavern+London"
      }
     ],
     "went": false,
@@ -4398,7 +4398,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Simpson%27s+Tavern+London&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Simpson%27s+Tavern+London"
      }
     ],
     "went": false
@@ -4548,7 +4548,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Rock+%26+Sole+Plaice+London&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Rock+%26+Sole+Plaice+London"
      },
      {
       "key": "rules",
@@ -4575,7 +4575,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Rules+London&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Rules+London"
      }
     ],
     "went": false
@@ -4769,7 +4769,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Maison+Bertaux+London&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Maison+Bertaux+London"
      }
     ],
     "went": false
@@ -4867,7 +4867,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=The+Churchill+Arms+London&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=The+Churchill+Arms+London"
      }
     ],
     "went": false
@@ -5146,7 +5146,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=James+Smith+%26+Sons+London&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=James+Smith+%26+Sons+London"
      }
     ],
     "went": false
@@ -5202,7 +5202,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Monmouth+Coffee+Company+London&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Monmouth+Coffee+Company+London"
      }
     ],
     "went": false
@@ -5268,7 +5268,7 @@
        ]
       },
       "went": false,
-      "maps": "https://www.google.com/maps/search/?api=1&query=Liberty+London&hl=ja"
+      "maps": "https://www.google.com/maps/search/?api=1&query=Liberty+London"
      }
     ],
     "went": false
@@ -6010,7 +6010,7 @@
       "seen": "2026-12-05"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Embassy+of+Japan%2C+101-104+Piccadilly+London&hl=ja"
+    "maps": "https://www.google.com/maps/search/?api=1&query=Embassy+of+Japan%2C+101-104+Piccadilly+London"
    },
    "water": {
     "text": "水道水は、石灰分が多いが先進国の水質基準を満たしていて、ふつうはそのまま飲んでも問題ない。",

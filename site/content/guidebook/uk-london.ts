@@ -598,7 +598,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "地下鉄のウェストミンスター駅（サークル線・ディストリクト線・ジュビリー線）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Elizabeth+Tower+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Elizabeth+Tower+London",
     "todo": [
      "river"
     ],
@@ -659,7 +659,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "地下鉄のウェストミンスター駅（サークル線・ディストリクト線・ジュビリー線）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Palace+of+Westminster+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Palace+of+Westminster+London",
     "todo": [
      "river"
     ],
@@ -715,7 +715,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "地下鉄のウェストミンスター駅（サークル線・ディストリクト線・ジュビリー線）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Westminster+Abbey+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Westminster+Abbey+London",
     "src": [
      {
       "name": "Wikipedia「Westminster Abbey」",
@@ -773,7 +773,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "地下鉄のタワー・ヒル駅（サークル線・ディストリクト線）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tower+of+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tower+of+London",
     "todo": [
      "river"
     ],
@@ -835,7 +835,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "地下鉄のタワー・ヒル駅（サークル線・ディストリクト線）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tower+Bridge+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tower+Bridge+London",
     "todo": [
      "river"
     ],
@@ -897,7 +897,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "地下鉄のトテナム・コート・ロード駅（セントラル線・ノーザン線・エリザベス線）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=British+Museum+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=British+Museum+London",
     "todo": [
      "museum"
     ],
@@ -958,7 +958,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "地下鉄のセント・ジェームズ・パーク駅・グリーン・パーク駅・ヴィクトリア駅のどれか"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Buckingham+Palace+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Buckingham+Palace+London",
     "todo": [
      "guard"
     ],
@@ -1019,7 +1019,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "地下鉄のセント・ポールズ駅（セントラル線）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=St+Paul%27s+Cathedral+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=St+Paul%27s+Cathedral+London",
     "src": [
      {
       "name": "Wikipedia「St Paul's Cathedral」",
@@ -1077,7 +1077,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "地下鉄のウェストミンスター駅かウォータールー駅"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=London+Eye&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=London+Eye",
     "todo": [
      "river"
     ],
@@ -1138,7 +1138,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "地下鉄のサザーク駅（ジュビリー線）かブラックフライアーズ駅"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tate+Modern+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tate+Modern+London",
     "src": [
      {
       "name": "Wikipedia「Tate Modern」",
@@ -1191,7 +1191,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "トラファルガー広場に面している"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=National+Gallery+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=National+Gallery+London",
     "src": [
      {
       "name": "Wikipedia「National Gallery, London」",
@@ -1244,7 +1244,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "エキシビション・ロード沿い（正面はクロムウェル・ロード）。となりにV&Aと科学博物館"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Natural+History+Museum+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Natural+History+Museum+London",
     "src": [
      {
       "name": "Wikipedia「Natural History Museum, London」",
@@ -1297,7 +1297,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "サウス・ケンジントン。エキシビション・ロードで自然史博物館のとなり"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Victoria+and+Albert+Museum+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Victoria+and+Albert+Museum+London",
     "src": [
      {
       "name": "Wikipedia「Victoria and Albert Museum」",
@@ -1350,7 +1350,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "ロンドン・ブリッジ駅（ジュビリー線・ノーザン線）のとなり"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=The+Shard+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=The+Shard+London",
     "src": [
      {
       "name": "Wikipedia「The Shard」",
@@ -1409,7 +1409,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "地下鉄のロンドン・ブリッジ駅（ジュビリー線・ノーザン線）。サザーク大聖堂のとなり"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Borough+Market+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Borough+Market+London",
     "todo": [
      "market"
     ],
@@ -1465,7 +1465,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "ウェスト・エンドの東のはずれ。セント・マーティンズ・レーンとドルーリー・レーンのあいだ"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Covent+Garden+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Covent+Garden+London",
     "src": [
      {
       "name": "Wikipedia「Covent Garden」",
@@ -1513,7 +1513,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "地下鉄のチャリング・クロス駅（ベーカールー線・ノーザン線）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Trafalgar+Square+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Trafalgar+Square+London",
     "src": [
      {
       "name": "Wikipedia「Trafalgar Square」",
@@ -1566,7 +1566,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "地下鉄のハイド・パーク・コーナー駅（ピカデリー線）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Hyde+Park+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Hyde+Park+London",
     "src": [
      {
       "name": "Wikipedia「Hyde Park, London」",
@@ -1619,7 +1619,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "ケンジントン・ガーデンズの中"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kensington+Palace+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kensington+Palace+London",
     "src": [
      {
       "name": "Wikipedia「Kensington Palace」",
@@ -1667,7 +1667,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "ウェスト・ロンドンのノッティング・ヒル"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Portobello+Road+Market+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Portobello+Road+Market+London",
     "src": [
      {
       "name": "Wikipedia「Portobello Road Market」",
@@ -1715,7 +1715,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "カムデン・タウン。リージェンツ運河のカムデン・ロックの北"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Camden+Market+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Camden+Market+London",
     "src": [
      {
       "name": "Wikipedia「Camden Market」",
@@ -1768,7 +1768,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "グリニッジ・パークの中の丘"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Royal+Observatory%2C+Greenwich+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Royal+Observatory%2C+Greenwich+London",
     "todo": [
      "meridian"
     ],
@@ -1834,7 +1834,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "ロンドンの南西"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kew+Gardens+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kew+Gardens+London",
     "src": [
      {
       "name": "Wikipedia「Kew Gardens」",
@@ -1887,7 +1887,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "地下鉄のピカデリー・サーカス駅（ベーカールー線・ピカデリー線）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Piccadilly+Circus+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Piccadilly+Circus+London",
     "src": [
      {
       "name": "Wikipedia「Piccadilly Circus」",
@@ -1940,7 +1940,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "地下鉄のロンドン・ブリッジ駅（ジュビリー線・ノーザン線）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=HMS+Belfast+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=HMS+Belfast+London",
     "src": [
      {
       "name": "Wikipedia「HMS Belfast」",
@@ -1994,7 +1994,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "地下鉄のブラックフライアーズ駅かサザーク駅"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Shakespeare%27s+Globe+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Shakespeare%27s+Globe+London",
     "src": [
      {
       "name": "Wikipedia「Shakespeare's Globe」",
@@ -2024,84 +2024,84 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     "id": "tower",
     "name": "ロンドン塔",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tower+of+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tower+of+London",
     "km": 3.5
    },
    {
     "id": "towerbridge",
     "name": "タワーブリッジ",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tower+Bridge+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tower+Bridge+London",
     "km": 3.4
    },
    {
     "id": "nhm",
     "name": "自然史博物館",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Natural+History+Museum+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Natural+History+Museum+London",
     "km": 3.6
    },
    {
     "id": "vam",
     "name": "V＆A",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Victoria+and+Albert+Museum+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Victoria+and+Albert+Museum+London",
     "km": 3.3
    },
    {
     "id": "shard",
     "name": "ザ・シャード",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=The+Shard+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=The+Shard+London",
     "km": 2.7
    },
    {
     "id": "hyde",
     "name": "ハイド・パーク",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Hyde+Park+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Hyde+Park+London",
     "km": 2.7
    },
    {
     "id": "kensington",
     "name": "ケンジントン宮殿",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kensington+Palace+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kensington+Palace+London",
     "km": 4.4
    },
    {
     "id": "portobello",
     "name": "ポートベロー・ロード・マーケット",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Portobello+Road+Market+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Portobello+Road+Market+London",
     "km": 5.8
    },
    {
     "id": "camden",
     "name": "カムデン・マーケット",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Camden+Market+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Camden+Market+London",
     "km": 4.8
    },
    {
     "id": "greenwich",
     "name": "グリニッジ天文台",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Royal+Observatory%2C+Greenwich+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Royal+Observatory%2C+Greenwich+London",
     "km": 9.0
    },
    {
     "id": "kew",
     "name": "キュー・ガーデンズ",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kew+Gardens+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kew+Gardens+London",
     "km": 12
    },
    {
     "id": "belfast",
     "name": "軽巡洋艦ベルファスト",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=HMS+Belfast+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=HMS+Belfast+London",
     "km": 3.0
    }
   ],
@@ -2148,7 +2148,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "ロック＆ソール・プレイス（コヴェント・ガーデンのフィッシュ＆チップスの店）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Fish+and+chips+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Fish+and+chips+London",
     "places": [
      "rock"
     ],
@@ -2189,7 +2189,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "シンプソンズ・タバーン（シティのチョップハウス）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Full+breakfast+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Full+breakfast+London",
     "places": [
      "simpsons"
     ],
@@ -2232,7 +2232,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "焼く肉の種類は店で違う。品書きで確かめる。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Sunday+roast+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Sunday+roast+London",
     "kinds": [
      "local"
     ],
@@ -2264,7 +2264,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "M. マンゼ（タワーブリッジ・ロードのパイ＆マッシュの店）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pie+and+mash+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pie+and+mash+London",
     "places": [
      "manze"
     ],
@@ -2305,7 +2305,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "M. マンゼ（タワーブリッジ・ロードのパイ＆マッシュの店）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Jellied+eels+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Jellied+eels+London",
     "places": [
      "manze"
     ],
@@ -2349,7 +2349,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "腎臓は牛・羊・子牛・豚のどれかで、店で違う。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Steak+and+kidney+pie+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Steak+and+kidney+pie+London",
     "places": [
      "simpsons",
      "rules"
@@ -2399,7 +2399,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "ソースにエールを入れる作りと入れない作りがある。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Welsh+rarebit+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Welsh+rarebit+London",
     "places": [
      "rules"
     ],
@@ -2440,7 +2440,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "ソーセージ・ひき肉の肉の種類は店で違う。品書きで確かめる。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bangers+and+mash+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bangers+and+mash+London",
     "kinds": [
      "local"
     ],
@@ -2472,7 +2472,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "ソーセージ・ひき肉の肉の種類は店で違う。品書きで確かめる。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Scotch+egg+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Scotch+egg+London",
     "kinds": [
      "local",
      "quick"
@@ -2510,7 +2510,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "具は肉と野菜で、肉の種類は店で違う。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Cornish+pasty+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Cornish+pasty+London",
     "kinds": [
      "local",
      "quick"
@@ -2543,7 +2543,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "ひき肉の種類は店で違う。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Shepherd%27s+pie+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Shepherd%27s+pie+London",
     "kinds": [
      "local"
     ],
@@ -2575,7 +2575,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "生ハム（豚）で包む作りと、包まない作りがある。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Beef+Wellington+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Beef+Wellington+London",
     "kinds": [
      "local"
     ],
@@ -2602,7 +2602,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     },
     "body": "卵・小麦粉・牛乳か水の生地を焼いた、イギリスの付け合わせ。前菜ならオニオン・グレイヴィーで、主菜なら肉と一緒に食べるなど、いろいろな出しかたがある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Yorkshire+pudding+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Yorkshire+pudding+London",
     "kinds": [
      "local"
     ],
@@ -2634,7 +2634,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "ソーセージの肉の種類は店で違う。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Toad+in+the+hole+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Toad+in+the+hole+London",
     "kinds": [
      "local"
     ],
@@ -2666,7 +2666,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "ハムを足す店と足さない店がある。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ploughman%27s+lunch+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ploughman%27s+lunch+London",
     "kinds": [
      "local",
      "quick"
@@ -2703,7 +2703,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "豚の血と脂で作るのがふつうだが、牛の血と脂のこともある。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Black+pudding+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Black+pudding+London",
     "places": [
      "simpsons"
     ],
@@ -2743,7 +2743,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "シンプソンズ・タバーン（シティのチョップハウス）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bubble+and+squeak+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bubble+and+squeak+London",
     "places": [
      "simpsons"
     ],
@@ -2783,7 +2783,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "ソーセージ・ひき肉の肉の種類は店で違う。品書きで確かめる。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Sausage+roll+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Sausage+roll+London",
     "kinds": [
      "local",
      "quick"
@@ -2816,7 +2816,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     },
     "body": "焼いた鶏肉（チキン・ティッカ）を、クリームのスパイスのソース（マサラ）で煮込んだカレー。イギリスで生まれたとされ、世界中の店にある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Chicken+tikka+masala+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Chicken+tikka+masala+London",
     "kinds": [
      "local"
     ],
@@ -2848,7 +2848,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "ロック＆ソール・プレイス（コヴェント・ガーデンのフィッシュ＆チップスの店）・ルールズ（コヴェント・ガーデンのレストラン）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Sticky+toffee+pudding+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Sticky+toffee+pudding+London",
     "places": [
      "rock",
      "rules"
@@ -2889,7 +2889,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     },
     "body": "いちごなどのベリーに、メレンゲとホイップクリームを混ぜたイギリスのデザート。1893年に初めて文字になり、イートン校が発祥と言われる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Eton+mess+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Eton+mess+London",
     "kinds": [
      "sweets"
     ],
@@ -2916,7 +2916,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ダービシャーのベイクウェルの町から生まれた伝統の菓子。サクサクのタルト生地に、ラズベリーのジャムとアーモンドの生地（フランジパーヌ）を重ね、スライスアーモンドをのせる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bakewell+tart+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bakewell+tart+London",
     "kinds": [
      "sweets"
     ],
@@ -2943,7 +2943,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ゴールデン・シロップ（糖蜜の一種）を詰めたイギリスのタルト。19世紀後半のレシピの本が、いちばん古い記録とされる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Treacle+tart+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Treacle+tart+London",
     "kinds": [
      "sweets"
     ],
@@ -2970,7 +2970,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     },
     "body": "バナナ・ホイップクリーム・濃いキャラメルを、タルトか砕いたビスケットの土台に重ねたイギリスのデザート。名前は「バナナ」と「トフィー」を合わせた言葉。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Banoffee+pie+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Banoffee+pie+London",
     "kinds": [
      "sweets"
     ],
@@ -3002,7 +3002,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "メゾン・ベルトー（ソーホーのパティスリー）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Cream+tea+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Cream+tea+London",
     "places": [
      "bertaux"
     ],
@@ -3038,7 +3038,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     },
     "body": "水か牛乳・小麦粉・イーストの生地を、鉄板で焼いた小さなパン。甘くない。イギリスで生まれた。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Crumpet+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Crumpet+London",
     "kinds": [
      "sweets",
      "quick"
@@ -3071,7 +3071,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "チャーチル・アームズ（ケンジントンのパブ）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Real+ale+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Real+ale+London",
     "places": [
      "churchill"
     ],
@@ -3109,7 +3109,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     },
     "body": "りんごの汁を発酵させた酒。イギリスの「サイダー」は、日本のサイダーとは違い、お酒。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Cider+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Cider+London",
     "kinds": [
      "drinks"
     ],
@@ -3139,7 +3139,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ジンをもとにした、フルーツ入りのイギリスの酒。1823年にジェームズ・ピムが作り始めた。ピムズ・ナンバー1・カップのカクテルが定番。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pimm%27s+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pimm%27s+London",
     "kinds": [
      "drinks"
     ],
@@ -3169,7 +3169,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     },
     "body": "紅茶と軽い食べものをそろえた、午後のお茶。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Afternoon+tea+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Afternoon+tea+London",
     "kinds": [
      "sweets",
      "drinks"
@@ -3193,7 +3193,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     "id": "rock",
     "name": "ロック＆ソール・プレイス（コヴェント・ガーデンのフィッシュ＆チップスの店）",
     "what": "1871年に始めた、ロンドンでいちばん古いというフィッシュ＆チップスの店。品書きにタラ（コッド）・ハドック・カレイのフィッシュ＆チップス、ステーキ＆エールのパイ、ロンドン・サヴェロイ（燻して蒸した牛のソーセージ）、スティッキー・トフィー・プディング。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Rock+%26+Sole+Plaice+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Rock+%26+Sole+Plaice+London",
     "src": [
      {
       "name": "Rock & Sole Plaice「Menu」（店のサイトの品書き）",
@@ -3213,7 +3213,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     "id": "simpsons",
     "name": "シンプソンズ・タバーン（シティのチョップハウス）",
     "what": "1757年からの店。昔ながらのイギリス料理の店で、ステュード・チーズ（チーズを煮た料理）とポーク・ベリーのクラックリングで知られる。品書きにステーキ＆キドニー・パイ、付け合わせのバブル・アンド・スクィーク、朝の品書きにソーセージ・ベーコン・ブラック・プディング。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Simpson%27s+Tavern+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Simpson%27s+Tavern+London",
     "src": [
      {
       "name": "Simpson's Tavern（店のサイト）",
@@ -3239,7 +3239,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     "id": "manze",
     "name": "M. マンゼ（タワーブリッジ・ロードのパイ＆マッシュの店）",
     "what": "1902年からのパイ＆マッシュの店。品はパイ・マッシュ・グリーン・リカー（パセリのソース）・ウナギ。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=M.+Manze+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=M.+Manze+London",
     "src": [
      {
       "name": "M. Manze（店のサイト）",
@@ -3255,7 +3255,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     "id": "rules",
     "name": "ルールズ（コヴェント・ガーデンのレストラン）",
     "what": "1798年にトマス・ルールが始めた、ロンドンでいちばん古いというレストラン。品書きにステーキ＆キドニーのパイとプディング、ウェルシュ・ラビット、スティッキー・トフィー・プディング、ゴールデン・シロップ・スポンジ。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Rules+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Rules+London",
     "src": [
      {
       "name": "Rules「Our Menus」（店のサイトの品書き）",
@@ -3270,7 +3270,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     "id": "bertaux",
     "name": "メゾン・ベルトー（ソーホーのパティスリー）",
     "what": "1871年からソーホーにある菓子の店。品書きのスコーンは、クロテッド・クリームとジャムつき。エクレア・タルトなどの菓子も焼く。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Maison+Bertaux+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Maison+Bertaux+London",
     "src": [
      {
       "name": "Maison Bertaux「Menu」（店のサイトの品書き）",
@@ -3284,7 +3284,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     "id": "churchill",
     "name": "チャーチル・アームズ（ケンジントンのパブ）",
     "what": "1750年に建ったパブ。リアルエール（樽の中で熟成させるビール）と、タイ料理で知られる。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=The+Churchill+Arms+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=The+Churchill+Arms+London",
     "src": [
      {
       "name": "The Churchill Arms（店のサイト）",
@@ -3316,7 +3316,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ベルガモットの皮の油で香りをつけた紅茶。トワイニングは、世界でいちばん古くから使い続けられている会社のロゴを持つ紅茶の会社。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Earl+Grey+tea+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Earl+Grey+tea+London",
     "src": [
      {
       "name": "Wikipedia「Earl Grey tea」",
@@ -3340,7 +3340,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ピカデリー181番の、1707年にできた高級な食料品の百貨店。「お茶を買って、お茶を飲める」と紹介されている。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Fortnum+%26+Mason+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Fortnum+%26+Mason+London",
     "src": [
      {
       "name": "Wikipedia「Fortnum & Mason」",
@@ -3364,7 +3364,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     },
     "body": "バター・白砂糖・小麦粉で作る、スコットランドの昔ながらのビスケット。クリスマスや年越しの行事と結びつく。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Shortbread+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Shortbread+London",
     "src": [
      {
       "name": "Wikipedia「Shortbread」",
@@ -3383,7 +3383,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     },
     "body": "1902年にできた、イギリスの酵母エキスのペースト。ビールを造るときの残りから作る。バターを塗ったトーストに塗って食べる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Marmite+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Marmite+London",
     "src": [
      {
       "name": "Wikipedia「Marmite」",
@@ -3407,7 +3407,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "ジェームズ・スミス＆サンズ（傘の店）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Umbrella+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Umbrella+London",
     "places": [
      "james"
     ],
@@ -3434,7 +3434,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "モンマス・コーヒー（コヴェント・ガーデンのコーヒー豆の店）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Coffee+beans+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Coffee+beans+London",
     "places": [
      "monmouth"
     ],
@@ -3461,7 +3461,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "text": "リバティ（グレート・マールボロ・ストリートの百貨店）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Liberty+Tana+Lawn+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Liberty+Tana+Lawn+London",
     "places": [
      "liberty"
     ],
@@ -3488,7 +3488,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     },
     "body": "1760年に始まった、世界でいちばん古いと言われるおもちゃ屋。いまの旗艦店はリージェント・ストリートにある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Hamleys+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Hamleys+London",
     "src": [
      {
       "name": "Wikipedia「Hamleys」",
@@ -3507,7 +3507,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ポートベロー・ロードの土曜の市は、古着・パン菓子・アンティークで知られる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Portobello+Road+Market+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Portobello+Road+Market+London",
     "src": [
      {
       "name": "Wikipedia「Portobello Road Market」",
@@ -3526,7 +3526,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     },
     "body": "1823年にジェームズ・ピムが作り始めた、ジンをもとにしたフルーツ入りの酒。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pimm%27s+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pimm%27s+London",
     "flags": {
      "alcohol": true
     },
@@ -3544,7 +3544,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     "id": "james",
     "name": "ジェームズ・スミス＆サンズ（傘の店）",
     "what": "1830年から続く傘の店。品の一覧に、男性・女性用の傘、折りたたみ傘、杖。修理の窓口もある。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=James+Smith+%26+Sons+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=James+Smith+%26+Sons+London",
     "src": [
      {
       "name": "James Smith & Sons（店のサイト）",
@@ -3558,7 +3558,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     "id": "monmouth",
     "name": "モンマス・コーヒー（コヴェント・ガーデンのコーヒー豆の店）",
     "what": "単一の農園・組合から豆を仕入れ、煎って売る店。ネットでも豆を買える。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Monmouth+Coffee+Company+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Monmouth+Coffee+Company+London",
     "src": [
      {
       "name": "Monmouth Coffee Company（店のサイト）",
@@ -3572,7 +3572,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     "id": "liberty",
     "name": "リバティ（グレート・マールボロ・ストリートの百貨店）",
     "what": "グレート・マールボロ・ストリートに建つ百貨店。生地の売り場に、コットンの「タナ・ローン」とシルクがある。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Liberty+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Liberty+London",
     "src": [
      {
       "name": "Wikipedia「Liberty (department store)」",
@@ -4226,7 +4226,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
     "address": "101-104 Piccadilly, London W1J 7JT",
     "tel": "020-7465-6500（国外からは +44 20 7465-6500）",
     "note": "ピカデリーに日本の大使館がある（エディンバラに総領事館）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Embassy+of+Japan%2C+101-104+Piccadilly+London&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Embassy+of+Japan%2C+101-104+Piccadilly+London",
     "src": [
      {
       "name": "外務省 海外安全ホームページ（英国 安全対策基礎データ。2026年8月19日更新）",
@@ -4243,7 +4243,7 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-12-05",
- "updated": "2026-12-05",
- "hash": "f6f1b5dfcdca1a32"
+ "updated": "2026-12-11",
+ "hash": "7ef37597c0185719"
 }
 /* END GUIDE */;
