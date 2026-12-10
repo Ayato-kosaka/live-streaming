@@ -107,7 +107,7 @@ on:
         required: false
         default: ""
         type: choice
-        options: ["", debug, break, real]
+        options: ["", debug, break, real, rest]
       pr:
         description: "guide の結果を書く PR の番号（押した枝がその PR の枝でなければ止まる）"
         required: false
@@ -610,6 +610,19 @@ jobs:
           for _ in $(seq 30); do curl -sf -o /dev/null "http://127.0.0.1:4213/index.html" && break; sleep 1; done
           rc=0
           case "$MODE" in
+            rest)
+              (cd site && NEXT_DIST_DIR=.next-ci-b FAKE_NOW="$(date -u -d '+400 days' +%Y-%m-%dT00:00:00Z)" NEXT_PUBLIC_BUILT_AT="$(date -u -d '+400 days' +%Y-%m-%dT00:00:00Z)" NODE_OPTIONS="--require ${GITHUB_WORKSPACE}/tools/sprites/buildclock.cjs" npx next build >/dev/null 2>&1)
+              python3 -m http.server 4212 --directory site/.next-ci >/tmp/s12.log 2>&1 &
+              sleep 3
+              r1=0; DIST=site/.next-ci SPORT=4212 node tools/sprites/preclaim.mjs | tail -15 || true
+              DIST=site/.next-ci SPORT=4212 node tools/sprites/preclaim.mjs >/tmp/o1 2>&1; echo "── preclaim 終了コード $?"; tail -12 /tmp/o1
+              DIST=site/.next-ci B=site/.next-ci-b SPORT=4213 node tools/sprites/datebake.mjs >/tmp/o2 2>&1; echo "── datebake 終了コード $?"; tail -12 /tmp/o2
+              DIST=site/.next-ci node tools/sprites/nospec.mjs >/tmp/o3 2>&1; echo "── nospec 終了コード $?"; tail -12 /tmp/o3
+              tools/sprites/deckserve.sh 4733 >/tmp/deckserve.log 2>&1 &
+              sleep 8
+              SHOTS=/tmp/deckshots URL=http://127.0.0.1:4733/nordic/review.html node tools/sprites/deckwalk.mjs >/tmp/o4 2>&1; echo "── deckwalk 終了コード $?"; tail -8 /tmp/o4
+              node tools/sprites/deckctrl.mjs >/tmp/o5 2>&1; echo "── deckctrl 終了コード $?"; tail -8 /tmp/o5
+              ;;
             debug) DEBUG=1 ORIGIN=http://127.0.0.1:4213 node tools/sprites/islewalk.mjs || rc=$? ;;
             break) BREAK=1 PAGES=/ ORIGIN=http://127.0.0.1:4213 node tools/sprites/islewalk.mjs || rc=$? ;;
             *) ORIGIN=http://127.0.0.1:4213 node tools/sprites/islewalk.mjs || rc=$? ;;

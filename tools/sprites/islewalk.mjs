@@ -484,6 +484,7 @@ async function run(ctx, view, plant) {
     if (await p.$(".gt")) await p.evaluate(() => document.querySelector(".gt-close")?.click());
     await p.waitForTimeout(300);
   }
+  dbg("会話の板", JSON.stringify(talks.map((t) => [t.top, t.bottom, t.mid, t.w])));
   note.talks = talks.length / 2;
   if (!talks.length) say.D1.push("会話の板が1枚も出ない（測れていない）");
   else {
