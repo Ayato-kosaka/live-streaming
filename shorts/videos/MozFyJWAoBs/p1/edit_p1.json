@@ -44,6 +44,11 @@
    "watermark": "prism_live",
    "t0": 1740.0
   },
+  "c2_03": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/art/03_71qdpTQ80m8iOzTFlsL1.mp4",
+   "watermark": "prism_live",
+   "t0": 120.0
+  },
   "c2_01": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/art/01_H3A78WdlSINWfgDwWWxz.mp4",
    "watermark": "prism_live",
@@ -58,7 +63,19 @@
    "row": 0,
    "note": "あやとの動画（着く前 14:37）。題の行の「軍事博物館」を、建物と大砲で見せる。音は使わない（F-094）",
    "shows": "国立軍事博物館の建物と前庭の大砲（あやとが撮った動画）",
-   "kind": "footage"
+   "kind": "footage",
+   "scene": {
+    "key": "c:dc22624318f51b78",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "軍事博物館の建物と前庭の大砲",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
   },
   {
    "src": "f_f5b5df7912",
@@ -67,7 +84,19 @@
    "row": 0,
    "note": "あやとの動画（0:07:59）。写真のカードを、同じトラックの動画に替えた",
    "shows": "建物の前に並んだ緑の軍用トラック（あやとが撮った動画）",
-   "kind": "footage"
+   "kind": "footage",
+   "scene": {
+    "key": "c:ca695a5c3577a6f4",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "博物館の展示の軍用トラック",
+    "frames": 1,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
   },
   {
    "src": "f_fed0c72cda",
@@ -76,7 +105,19 @@
    "row": 0,
    "note": "あやとの動画（0:06:44）。中庭の機体",
    "shows": "中庭に並ぶ古い戦闘機（あやとが撮った動画）",
-   "kind": "footage"
+   "kind": "footage",
+   "scene": {
+    "key": "c:fea2f147371dfd49",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "博物館の中庭の戦闘機",
+    "frames": 1,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
   },
   {
    "src": "c02",
@@ -85,7 +126,19 @@
    "row": 1,
    "note": "写っている物: 博物館に着いた本人と友達の自撮り",
    "event": "一緒に来たルーマニア人の友達を見せる（顔が話の中身）",
-   "shows": "博物館に着いた本人と友達の自撮り"
+   "shows": "博物館に着いた本人と友達の自撮り",
+   "scene": {
+    "key": "c:059de00fb12b85d8",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": false,
+    "painted": false,
+    "why": "友達と着いた自撮り、話すだけで戦車無し",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
   },
   {
    "src": "c04",
@@ -93,7 +146,19 @@
    "out": 2235,
    "row": 1,
    "note": "写っている物: 中庭の奥に見えてくる緑の戦車",
-   "shows": "中庭の奥に見えてくる緑の戦車"
+   "shows": "中庭の奥に見えてくる緑の戦車",
+   "scene": {
+    "key": "c:4d55f2a5b731c972",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "外の戦車が写る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
   },
   {
    "src": "c04",
@@ -101,7 +166,19 @@
    "out": 2466,
    "row": 2,
    "note": "写っている物: 中庭の緑の戦車（本人の声の秒）",
-   "shows": "中庭の緑の戦車（本人の声の秒）"
+   "shows": "中庭の緑の戦車（本人の声の秒）",
+   "scene": {
+    "key": "c:14abc476f0edd7c4",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "言葉どおりの戦車",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
   },
   {
    "src": "c04",
@@ -109,7 +186,19 @@
    "out": 2327,
    "row": 2,
    "note": "写っている物: 中庭の緑の戦車に近づく",
-   "shows": "中庭の緑の戦車に近づく"
+   "shows": "中庭の緑の戦車に近づく",
+   "scene": {
+    "key": "c:ef5c2b5fd6e94a7b",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "中庭の戦車",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
   },
   {
    "src": "f_fdd23854d5",
@@ -118,7 +207,19 @@
    "row": 3,
    "note": "あやとの動画（0:09:03）。「中庭に回ったら、ヘリコプター」の写真のカードを同じヘリの動画に替えた",
    "shows": "中庭のヘリコプター（あやとが撮った動画）",
-   "kind": "footage"
+   "kind": "footage",
+   "scene": {
+    "key": "c:73b9a1de474346ef",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "中庭のヘリコプター",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
   },
   {
    "src": "c06",
@@ -126,7 +227,19 @@
    "out": 966,
    "row": 3,
    "note": "写っている物: ヘリコプターの機首に付いた銃",
-   "shows": "ヘリコプターの機首に付いた銃"
+   "shows": "ヘリコプターの機首に付いた銃",
+   "scene": {
+    "key": "c:aba979fb15884dc3",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "ヘリの機首の銃を指さす",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
   },
   {
    "src": "c07",
@@ -134,7 +247,19 @@
    "out": 1151,
    "row": 4,
    "note": "写っている物: 丸い帰還カプセルと開いたハッチ",
-   "shows": "丸い帰還カプセルと開いたハッチ"
+   "shows": "丸い帰還カプセルと開いたハッチ",
+   "scene": {
+    "key": "c:4012a3730eb0dd7c",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "丸いカプセルとハッチ",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
   },
   {
    "src": "c07",
@@ -142,7 +267,19 @@
    "out": 2599,
    "row": 5,
    "note": "写っている物: ルーマニア人の宇宙飛行士の写真が並ぶ壁",
-   "shows": "ルーマニア人の宇宙飛行士の写真が並ぶ壁"
+   "shows": "ルーマニア人の宇宙飛行士の写真が並ぶ壁",
+   "scene": {
+    "key": "c:298d2fc967a0c74f",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "ルーマニア人宇宙飛行士の写真",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
   },
   {
    "src": "c07",
@@ -150,23 +287,39 @@
    "out": 439,
    "row": 5,
    "note": "写っている物: 展示ケースの宇宙服",
-   "shows": "展示ケースの宇宙服"
+   "shows": "展示ケースの宇宙服",
+   "scene": {
+    "key": "c:8420d5e5c9879eda",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "宇宙へ行った宇宙服の展示",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
   },
   {
    "src": "c07",
-   "in": 1125,
-   "out": 1147,
+   "in": 1590,
+   "out": 1665,
    "row": 6,
-   "note": "写っている物: 丸い帰還カプセルの全体",
-   "shows": "丸い帰還カプセルの全体"
-  },
-  {
-   "src": "c07",
-   "in": 1410,
-   "out": 1463,
-   "row": 6,
-   "note": "写っている物: 天井に広がるパラシュート",
-   "shows": "天井に広がるパラシュート"
+   "note": "p1 はカプセル（4行目と同じ物の3回目）と、ぼけたカプセルの寄り（0:10:17）だった。パラシュートの画に（F-116・F-026）",
+   "shows": "天井のパラシュートと宇宙飛行士の写真の壁",
+   "scene": {
+    "key": "c:99e5099d97957595",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "天井のパラシュートと写真",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
   },
   {
    "src": "c07",
@@ -175,24 +328,40 @@
    "row": 7,
    "note": "写っている物: 天井に広がる大きなパラシュート",
    "event": "本人の声の行。言っているパラシュートを写す",
-   "shows": "天井に広がる大きなパラシュート"
+   "shows": "天井に広がる大きなパラシュート",
+   "scene": {
+    "key": "c:745671046cf25aae",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "大きなパラシュート",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
   },
   {
    "src": "f_f2f0bdeace",
    "in": 0,
-   "out": 41,
+   "out": 82,
    "row": 8,
-   "note": "あやとの動画（0:29:02）。「さらに進むと」の格納庫。配信 0:29:12 の同じ所を高画質に替えた",
+   "note": "あやとの動画（0:29:02）。「さらに進むと」の格納庫。配信 0:29:12 の同じ所を高画質に替えた。2本目の配信の行列（知らない人の顔が並ぶ 0:30:03）を外し、この動画1本に（F-116）",
    "shows": "格納庫に並ぶ機体（あやとが撮った動画）",
-   "kind": "footage"
-  },
-  {
-   "src": "c08",
-   "in": 1890,
-   "out": 1931,
-   "row": 8,
-   "note": "写っている物: 戦闘機の下に集まる人たち",
-   "shows": "戦闘機の下に集まる人たち"
+   "kind": "footage",
+   "scene": {
+    "key": "c:c8a55ecf31dfc3b7",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "館内の戦闘機を映す。乗る場面は無いが同じ場の画",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
   },
   {
    "src": "c08",
@@ -200,15 +369,46 @@
    "out": 1490,
    "row": 9,
    "note": "写っている物: 戦闘機に乗る体験の行列",
-   "shows": "戦闘機に乗る体験の行列"
+   "shows": "戦闘機に乗る体験の行列",
+   "scene": {
+    "key": "c:40c1afd0154218a0",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "長い行列が写る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
   },
   {
-   "src": "c08",
-   "in": 3960,
-   "out": 4022,
+   "src": "c2_03",
+   "in": 15,
+   "out": 77,
    "row": 10,
-   "note": "写っている物: 人の列が続く館内",
-   "shows": "人の列が続く館内"
+   "zoom": {
+    "from": 1.0,
+    "to": 1.12,
+    "x": 0.5,
+    "y": 0.55
+   },
+   "note": "「普段は有料で、今日だけタダ」の戦闘機。知らない人の顔が大きく写る配信（0:31:12）をやめた",
+   "shows": "格納庫の中の青い戦闘機（あやとが撮った写真）",
+   "kind": "card",
+   "scene": {
+    "key": "c:248342171fc411fc",
+    "related": false,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "機体だけで行列も無料も無い",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
   },
   {
    "src": "c08",
@@ -216,15 +416,40 @@
    "out": 2583,
    "row": 10,
    "note": "写っている物: 戦闘機のそばの人だかり",
-   "shows": "戦闘機のそばの人だかり"
+   "shows": "戦闘機のそばの人だかり",
+   "scene": {
+    "key": "c:5d1110b37b513667",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "機体のそばの人の列",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
   },
   {
-   "src": "c08",
-   "in": 1560,
-   "out": 1608,
+   "src": "f_f2f0bdeace",
+   "in": 90,
+   "out": 138,
    "row": 11,
-   "note": "写っている物: 格納庫に長く続く人の列",
-   "shows": "格納庫に長く続く人の列"
+   "note": "「この戦闘機の行列に並ぶ？」の戦闘機。行列の配信の画が 8.8秒続いていた（F-029）ので、行列は 9・10行目だけに",
+   "shows": "格納庫の青い戦闘機（あやとが撮った動画）",
+   "kind": "footage",
+   "scene": {
+    "key": "c:deb28eb7b05b3d55",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "話題の戦闘機が写る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
   },
   {
    "src": "c2_01",
@@ -239,7 +464,19 @@
    },
    "note": "写っている物: 国立軍事博物館の建物（あやとが撮った写真）",
    "shows": "国立軍事博物館の建物（あやとが撮った写真）",
-   "kind": "card"
+   "kind": "card",
+   "scene": {
+    "key": "c:5dddc61d6f9c7ca6",
+    "related": false,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "外観の道路で戦闘機も行列も無い",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-10"
+   }
   }
  ],
  "title": {
@@ -270,7 +507,7 @@
    {
     "text": "これまさに想像してる感じの戦車やな！",
     "orig_voice": true,
-    "file": "edit_p1.narr/orig_p1_02.wav",
+    "file": "/dev/shm/tmp/mnarr/orig_p1_02.wav",
     "at": 175
    },
    {
@@ -300,7 +537,7 @@
    {
     "text": "パラシュートでっか！",
     "orig_voice": true,
-    "file": "edit_p1.narr/orig_p1_07.wav",
+    "file": "/dev/shm/tmp/mnarr/orig_p1_07.wav",
     "at": 628
    },
    {
@@ -330,7 +567,7 @@
   ]
  },
  "meta": {
-  "spec": "/dev/shm/w-moz/shorts/videos/MozFyJWAoBs/p1/spec.json",
+  "spec": "/dev/shm/sw1663/shorts/videos/MozFyJWAoBs/p1/spec.json",
   "fps": 30,
   "frames": 1063,
   "seconds": 35.433,
@@ -414,8 +651,7 @@
     "frames": 75,
     "voice_frames": 67,
     "cuts": [
-     "0:10:07.5+0.73s",
-     "0:10:17.0+1.77s"
+     "0:10:23.0+2.50s"
     ],
     "line": "帰りは、このパラシュートで地上に降りてきた！",
     "telop": null
@@ -438,8 +674,7 @@
     "frames": 82,
     "voice_frames": 74,
     "cuts": [
-     "f2f0bdeace 0.00+1.37s",
-     "0:30:03.0+1.37s"
+     "f2f0bdeace 0.00+2.73s"
     ],
     "line": "さらに進むと、戦闘機に乗れるコーナーがあった。",
     "telop": null
@@ -461,7 +696,7 @@
     "frames": 125,
     "voice_frames": 117,
     "cuts": [
-     "0:31:12.0+2.07s",
+     "mozArtP1v01 0:02:00.5+2.07s",
      "0:30:24.0+2.10s"
     ],
     "line": "普段は有料で、建国記念日の今日だけタダらしい。だからこの行列か！",
@@ -473,7 +708,7 @@
     "frames": 95,
     "voice_frames": 72,
     "cuts": [
-     "0:29:52.0+1.60s",
+     "f2f0bdeace 3.00+1.60s",
      "mozArtP1v01 0:00:00.5+1.57s"
     ],
     "line": "みんなは、タダならこの戦闘機の行列に並ぶ？",
