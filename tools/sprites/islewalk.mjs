@@ -59,11 +59,12 @@ const SETTLE_MS = Number(process.env.SETTLE_MS || 900);
 /** その向きへ「歩けた」と言える最小の移動量（ワールド単位）。主人公の背（60）と同じ */
 const MIN_STEP = Number(process.env.MIN_STEP || 30);
 /** 1方向あたり、動けなかったときにもう一度試す回数 */
-const TRIES = Number(process.env.TRIES || 3);
+/* 対照（BREAK）の回は、判定が赤くなるかだけ見ればよいので、試す回数を減らして短くする */
+const TRIES = Number(process.env.TRIES || (process.env.BREAK ? 2 : 3));
 /** 定位置からのずれを、どこまで許すか（画面 px） */
 const HOLD_TOL = Number(process.env.HOLD_TOL || 4);
 /** 押して確かめる建物の軒数 */
-const HOUSES = Number(process.env.HOUSES || 3);
+const HOUSES = Number(process.env.HOUSES || (process.env.BREAK ? 1 : 3));
 /** 会話の板が出る場所が動いてよい量（画面 px） */
 const SAY_TOL = Number(process.env.SAY_TOL || 2);
 const BREAK = (process.env.BREAK || "").toUpperCase();
@@ -522,7 +523,7 @@ async function run(ctx, view, plant) {
   const icons = await p.evaluate(() => window.__gameScene.folkIcons?.() ?? []);
   const talks = [];
   for (const icon of icons.slice(0, 6)) {
-    if (talks.length >= 3) break;
+    if (talks.length >= (BREAK ? 4 : 6)) break;
     await p.evaluate((i) => window.__gameScene.arrive(`folk:${i}`), icon);
     await p.waitForTimeout(500);
     /* 板の出る動き（gt-in。0.14 秒・8px）が終わってから測る。混んでいると始まりが遅れ、途中の 8px を拾う */

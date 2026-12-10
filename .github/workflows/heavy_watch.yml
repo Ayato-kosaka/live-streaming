@@ -155,7 +155,7 @@ jobs:
     # 141面を JS 切り／入りで2回ずつ開くぶん（`preclaim`）を足したので 25 → 35。
     # 日を進めた2枚めの書き出し（`datebake`）で 35 → 40（手元で書き出し 1分17秒
     # ＋ 突き合わせ 53秒。2026-10-14 実測）
-    timeout-minutes: 40
+    timeout-minutes: 60
 
     steps:
       - uses: actions/checkout@v5
@@ -369,7 +369,7 @@ jobs:
       # 値段（Actions・2026-12-10 実測）: 対照が6回ぶん、本物が3面ぶん。
       # 長いので step に上限を置く。
       - name: 歩ける島の基本原則（四方・定位置・面が変わらない・字の場所・道具を覆わない）
-        timeout-minutes: 20
+        timeout-minutes: 30
         run: |
           set -uo pipefail
           python3 -m http.server 4213 --directory site/.next-ci >/tmp/serve-iw.log 2>&1 &
