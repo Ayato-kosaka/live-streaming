@@ -391,6 +391,14 @@ export default function AlertBox() {
   const [notificationQueue, setNotificationQueue] = useState<
     NotificationData[]
   >([]);
+  /* キューの先頭を処理しているあいだ立てる（取り出してから、明けて slice するまで）。
+     `notification` は用意（絵の温め・段の動画を最大 HEAD_WAIT_MS 待つ）が済むまで null のままなので、
+     それだけを見ていると、用意のあいだに次が届いたとき effect がもう一度走り、**同じ先頭をもう一度出していた**
+     （2026-12-09 の配信。2回目は段の動画を取れずに1回目の段を上書きして動画が消え、終わりのタイマーも2本立つので
+     3件目が並んでいれば一度も出ずに消える）。
+     **下ろし漏れは「配信のあいだアラートが二度と出ない」になる。** 下ろすのは `processNotificationQueue` の
+     `finishHead` 1か所だけにして、途中で投げてもそこを通す */
+  const headBusyRef = useRef(false);
 
   // メインメッセージのスタイル（通知タイプに応じて切り替え）
   const mainTextStyle: TextStyle = useMemo(
@@ -1002,17 +1010,19 @@ export default function AlertBox() {
   }, [normViewers, preloadVideo, stillOnly]);
 
   useEffect(() => {
-    // 表示中の通知がない場合のみ、次の通知を処理開始
+    // 表示中の通知がない場合のみ、次の通知を処理開始（用意のあいだは `notification` が null でも処理中。headBusyRef）
     if (!notification && notificationQueue.length > 0) {
       processNotificationQueue();
     }
   }, [notificationQueue, notification]);
 
-  // 通知キューの先頭を取り出して表示→一定時間後に非表示→キューから削除
-  const processNotificationQueue = useCallback(async () => {
-    if (notificationQueue.length === 0) return;
-
-    const currentNotification = notificationQueue[0];
+  /* キューの先頭1件を出して、出し終えたら `finishHead` を呼ぶ終わりのタイマーを立てる（立てたら `ending.set`）。
+     呼ぶのは下の `processNotificationQueue` だけ（1件ずつ・1回だけ・必ず明ける、はあちらが持つ） */
+  const showHead = useCallback(async (
+    currentNotification: NotificationData,
+    finishHead: () => void,
+    ending: { set: boolean }
+  ) => {
     // 前のアラートで読めなかった絵の置き換えは持ち越さない
     putCharFix(null, null);
     // 表示ログ
@@ -1146,6 +1156,14 @@ export default function AlertBox() {
     // 表示開始（フェードインは面が出たときに。上の useLayoutEffect）
     setNotification(currentNotification);
 
+    /* 指定時間後にフェードアウト→完了後に通知をクリア＆キュー先頭を削除（finishHead）。
+       出したらすぐ立てる（このあとの読み上げで投げても、出した字は出し切ってから明ける） */
+    setTimeout(() => {
+      fadeAlert(alertRef.current, 1, 0, true);
+      setTimeout(finishHead, FADE_MS);
+    }, adjustedAlertDuration * 1000);
+    ending.set = true;
+
     // 読み上げ（設定が有効な donation/superchat のみ）。台本があれば、その人の絵が出る秒から
     if (
       currentNotification.type === "donation" ||
@@ -1159,17 +1177,36 @@ export default function AlertBox() {
         if (revealSec > 0) setTimeout(say, revealSec * 1000);
         else say();
       }
-
-    // 指定時間後にフェードアウト→完了後に通知をクリア＆キュー先頭を削除
-    setTimeout(() => {
-      fadeAlert(alertRef.current, 1, 0, true);
-      setTimeout(() => {
-        setNotification(null);
-        setStage(null);
-        setNotificationQueue((prevQueue) => prevQueue.slice(1)); // キューから通知を削除
-      }, FADE_MS);
-    }, adjustedAlertDuration * 1000);
+    // キューが変わるたびに作り直す（中で読む名簿や旗を、出す瞬間の描画のものにする。前からこの形）
   }, [notificationQueue, showSource]);
+
+  // 通知キューの先頭を取り出して表示→一定時間後に非表示→キューから削除
+  const processNotificationQueue = useCallback(async () => {
+    if (notificationQueue.length === 0) return;
+    // 先頭は1件ずつ、1回だけ（headBusyRef）
+    if (headBusyRef.current) return;
+    headBusyRef.current = true;
+
+    /* 先頭を明ける。**札を下ろすのはここだけ。** 2回呼ばれても1回しか効かない（slice も1回） */
+    let finished = false;
+    const finishHead = () => {
+      if (finished) return;
+      finished = true;
+      setNotification(null);
+      setStage(null);
+      headBusyRef.current = false;
+      setNotificationQueue((prevQueue) => prevQueue.slice(1)); // キューから通知を削除
+    };
+    const ending = { set: false };
+    try {
+      await showHead(notificationQueue[0], finishHead, ending);
+    } catch (error) {
+      /* 途中で投げた。終わりのタイマーを立てる前なら、ここで明ける（同じ先頭を投げ直させず、次へ流す）。
+         立てたあとなら、出ている字は出し切って、明けるのはタイマーに任せる */
+      sendLog("AlertBox", sessionId, "notificationError", { error: String(error), ended: ending.set });
+      if (!ending.set) finishHead();
+    }
+  }, [notificationQueue, showHead]);
 
   // テンプレート本文（通知タイプに紐づくテンプレートを取得）
   const mainTextTemplate = useMemo(
