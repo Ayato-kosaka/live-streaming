@@ -1,0 +1,41 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "2vKj9g3BAdA__clips",
+ "mode": "clips",
+ "dest": "2vKj9g3BAdA/clips",
+ "video": "2vKj9g3BAdA",
+ "channel": null,
+ "request": "shorts/requests/pgcal-2vKj9g3BAdA.json",
+ "status": "failed",
+ "stages": {
+  "download": "failed"
+ },
+ "counts": {
+  "sheets": 0,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 0,
+  "clips_ok": 0,
+  "clip_seconds": 0,
+  "channel_entries": 0,
+  "files": 2
+ },
+ "bytes": {
+  "plain": 1227,
+  "tar_gz": 1064,
+  "encrypted": 1072
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 1072,
+   "sha256": "eb69765d2fcbc1ff512cf23b0080ad40e08b24abfee3c753c8eab9b36e04848c"
+  }
+ ],
+ "hmac_sha256": "65ce1146b6146e9a9d71c6ff33aad45d3ac296a037e3e37247d84cd839d826a9",
+ "pubkey_sha256": "4c1228df95cb6b7d726cca80a5f9917641e10c98a89e4c6af32e1fc0936acb5a",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48549136240",
+ "created_at": "2026-12-10T13:01:22+00:00"
+}
