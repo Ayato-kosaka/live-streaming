@@ -394,6 +394,17 @@ SKIP: dict[str, str] = {
     "tools/shorts/render/live_badge_selftest.py":
         "ffmpeg と numpy・Pillow・OpenCV・budoux が要る（Selftests は入れていない）。守る実物は tools/shorts/render/ と tools/shorts/qa/ の下だけで、"
         "そこを触る PR で .github/workflows/shorts_selftest.yml が名指しで回す",
+    # 画の関所（#1690・帳面 F-116、2026-12-10）。鮮明さ・手ぶれ・顔の物差し（focus）と素材の棚（shelf）は作り物の動画を
+    # ffmpeg で作って OpenCV 4（Haar）で測り、画の関所（picture_gate）は偽の claude と ffmpeg のコマで回す。3本で2分半ほど
+    "tools/shorts/qa/focus_selftest.py":
+        "ffmpeg と numpy・OpenCV 4 が要る（Selftests は入れていない）。守る実物は tools/shorts/qa/ の下だけで、"
+        "そこを触る PR で .github/workflows/shorts_selftest.yml の「ほかのショートの見張り」が拾って回す（2026-12-10）",
+    "tools/shorts/qa/picture_gate_selftest.py":
+        "ffmpeg と numpy・OpenCV が要る（Selftests は入れていない）。守る実物は tools/shorts/qa/ の下だけで、"
+        "そこを触る PR で .github/workflows/shorts_selftest.yml の「ほかのショートの見張り」が拾って回す（2026-12-10）",
+    "tools/shorts/footage/shelf_selftest.py":
+        "ffmpeg と numpy・OpenCV・Pillow が要る（Selftests は入れていない）。守る実物は tools/shorts/footage/ と tools/shorts/qa/ の下だけで、"
+        "そこを触る PR で .github/workflows/shorts_selftest.yml の「ほかのショートの見張り」が拾って回す（2026-12-10）",
     "tools/shorts/qa/badge_selftest.py":
         "ffmpeg と numpy・Pillow が要る（Selftests は入れていない）。守る実物は tools/shorts/qa/ の下だけで、"
         "そこを触る PR で .github/workflows/shorts_selftest.yml が名指しで回す",

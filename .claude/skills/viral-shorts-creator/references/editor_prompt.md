@@ -34,6 +34,12 @@
 
 {{material}}
 
+## 素材の棚（#1690）
+
+**棚に無い画は使わない。フック（0〜3秒）は `hook_ok` の上位から。** 画の無い行はカードの止め絵か「行を削る」と返す。
+
+{{shelf}}
+
 ## あやとの指摘の帳面（画・音・字幕・投稿に効く項目）
 
 {{ledger}}
@@ -49,21 +55,20 @@
      `python3 tools/shorts/ingest/decrypt.py --key $K --out $S/ingest --sheets --branch claude/serene-darwin-sf09tt`
      （git fetch は要らない。約1MB・5秒。1か所だけなら末尾に `shorts/.work/<videoId>/clips`）→ `$S/ingest/<videoId>/clips/sheets/NN_PP.jpg` を Read。
      区間ごと・2秒に1コマ。帯は「配信の時刻＋mp4 の中の秒」（例 `0:04:15 +0s`）。縦長は 6×5（1枚60秒）・横長は 5×6。同じ所に `sheets.csv`・`index.json`。
-     **この形で取れるのは 62c63c0e より後に頼んだ clips だけ。** 「古い形」の配信は、下の mp4 を開いて手元で作る
-     （`mkdir -p $S/sheets && ffmpeg -loglevel error -i <窓の mp4> -vf "fps=0.5,scale=240:-1,tile=6x5" $S/sheets/<番号>_%02d.jpg`。1枚 60秒ぶん）
+     「古い形」は mp4 を開いて手元で（`mkdir -p $S/sheets && ffmpeg -loglevel error -i <窓の mp4> -vf "fps=0.5,scale=240:-1,tile=6x5" $S/sheets/<番号>_%02d.jpg`。1枚 60秒ぶん）
    - **mp4**（指示書を組む・書き出す・カクつきを測るのに要る）: `git fetch origin claude/serene-darwin-sf09tt && git merge --ff-only FETCH_HEAD` →
      `python3 tools/shorts/ingest/decrypt.py --key $K --out $S/ingest shorts/.work/<videoId>/clips`（鍵違いは開かない）
    - **「下ろしてある」配信**: 書いてあるコミットの木から戻して開く。`git restore --source <コミット> -- shorts/.work/<videoId>/clips`
      （コマ一覧だけなら `…/clips/manifest.json` と `'…/clips/sheets.*'` だけ戻し、`--branch` を付けずに `--sheets`）→ 開いたら
      `rm -rf shorts/.work/<videoId>/clips`（`git add` しない）
    - `index.json` の `clips[]` が窓（`start`/`end` は配信の秒・`file` は mp4）
+   - **棚が無ければ作る**: `python3 tools/shorts/footage/shelf.py --out $S/shelf --stream-id <id> stream=$S/ingest/<videoId>/clips card=<絵の置き場>`
    - **配信が2本以上**なら、ほかの配信の秒は spec の `src`（overrides の `cuts[].t`）の頭に videoId を付けて書く（`kunXt2sXnFQ 0:17:23.5–0:17:26`）。
      `build_edit.py` は名前の付いた秒をその配信の窓の一覧（index.json の `video`）から引くので、配信ごとに `--clips` を重ねるだけ（一覧の写しは作らない）。
      名前の無い秒はこの回の窓から引く。前の回の「頭の時間 k で配信を分けた」spec（`_note` の `k:=videoId`）は、k×3600 秒ずらした一覧の写しのまま通る
    - **カクつき**: 使う区間は先に `python3 tools/shorts/qa/stutter.py <窓の mp4> --from <秒> --to <秒>` で測り、✕（繰り返し 60% 越え）の秒を避ける
    - **0秒目**: `python3 tools/shorts/plan/hook.py {{spec}} --material $S/ingest/<videoId> --out $S/hook`
-     （開いたままの clips・zoom から読む。archive も mp4 も要らない。ほかの配信の秒の行はその配信の置き場 `$S/ingest/<その videoId>` から、地図の行は外して回る。
-     顔の重みが無ければ取りに行き、取れなければ止まる）
+     （開いた clips から読む。ほかの配信の秒の行は `$S/ingest/<その videoId>` から。地図の行は外す）
 2. **声**（Fish Audio・Holiday Twist。EC2 の Chrome）: 声に渡す字は `{{vl}}`（`key`・`plan`・`n`・`caption`・`tts_text`・`bytes`）。
    無ければ `python3 tools/shorts/script/brief.py edit --episode $V{{pat_arg}} --voice-lines {{vl}}` が spec の `tts_text` から作る。
    直すのは読み違えそうな所だけ（数・英字・読みが割れる漢字）。**言う中身は字幕と同じ。** かなの数が助詞と紛れるときは漢数字
@@ -92,9 +97,9 @@
    声がまだなら `--voice` と `--plan` を外す（Open JTalk の仮の声で尺を組む）。**止まって「字を何%減らす」と出たら、原稿の字の話なのでまとめ役へ返す**（声の倍率は 1.4 が上限）
 5. **書き出す（Actions）**: `python3 tools/shorts/render/remote.py up --detach --name {{name}} --key $K --out $S/render {{edit}}`（素材を上げたら手を離す。約10分）→
    `python3 tools/shorts/render/remote.py fetch --name {{name}} --key $K --out $S/render`（封を開いて要約と絵だけ落とす。暗号文は作業枝から下ろす）。
-   直しの途中は `up --draft`（縦横半分・下見なし・検査10項目。カットの長さ・似た見た目・止め絵・カクつき・使い回しは見られる）。
+   直しの途中は `up --draft`（縦横半分・下見なし・検査は一部）。
    **書き出すのは作業枝に push してある道具。** 名前は版ごとに変える（F-010）
-6. **結果を読む**: `$S/render/{{name}}/summary.json` の品目ごとに `qa.checks`（20項目の合否と測った値）・`bgm`（飛ばした頭の秒・0コマ目の音量）・
+6. **結果を読む**: `$S/render/{{name}}/summary.json` の品目ごとに `qa.checks`（検査ごとの合否と測った値）・`bgm`（飛ばした頭の秒・0コマ目の音量）・
    `end_notes`（終わりの札が最後のコマに描かれているか）・`moved`（顔を避けて動いた字）・`preview`。目で見るのは `$S/render/{{name}}/{{sid}}/` の:
    - `{{sid}}.sheet1s.jpg`（1秒1コマ・字つき）: 0秒目の画・場面の流れ・ぼかし忘れ・透かしの残り
    - `{{sid}}.texts.jpg`（字の切り抜き）: 語の途中の割れ・はみ出し・題の札の国旗が題の国か・終わりの札
@@ -112,25 +117,24 @@
    | `text_dup` | テロップを消す（`"telop": ""`）か、その語を `highlight` に |
    | `voice_vs_bgm` | overrides の `bgm_db` を下げる（話している間、声との差 9dB 以上） |
    | `faces`（人が見る） | 本人・誤検出なら記録に書いて通す。第三者の顔が大きければ、その画を使わない（大きくぼかさない） |
+   | `sharpness`・`hook_picture` | 棚のもっと鮮明な画に替える（0〜3秒は `hook_ok` から） |
 
    直したら 4 → 5 → 6。前の版と変えたカット（行・前 → 後・なぜ）を控える
-8. **下見と記録**: 下見は本番の書き出しが Hosting に置く（`put.py` は回さない）。URL は `summary.json` の `preview.page`（7日で消える）。
-   **報告に書く。** 制作 issue に出すのはまとめ役。記録は `{{qa}}`（版ごとの sha256・秒・カット数・検査の数／帳面の画・音の項目の ○△／
-   行ごとの画と、写せなかった物と代わりの画／声に渡した字と聞き取り／前の版から直したこと／投稿の文に入れるもの: 元のアーカイブ・
+8. **画の関所**: 検査が通ったら mp4 を落とし（`remote.py fetch … --all`）`python3 tools/shorts/qa/picture_critic.py $S/render/{{name}}/{{sid}}/{{sid}}.mp4 --name {{gate_name}} --out $S/pcritic/{{name}}`。
+   **フック80・本編70未満は落ち。** `hits`・`weak` を棚の画で直し、もう1回だけ回す。それも落ちたら見せずにまとめ役へ返す
+9. **下見と記録**: 下見は本番の書き出しが Hosting に置く（`put.py` は回さない）。URL は `summary.json` の `preview.page`（7日で消える）。
+   **報告に書く。** 制作 issue に出すのはまとめ役。記録は `{{qa}}`（版ごとの sha256・秒・カット数・検査の数／画の関所の点／
+   行ごとの画（棚の順）／声に渡した字と聞き取り／前の版から直したこと／投稿の文に入れるもの: 元のアーカイブ・
    `BGM：ポケットサウンド – https://pocket-se.info/`）と、spec・上書き・指示書・声の字。コミットのしかたは、まとめ役の頼む文に従う
 
 ## EC2 の札（列 `fish`）
 
-fish の Chrome（`/home/ubuntu/cdp-fish`）は、声を作る担当と TikTok に出す担当が使い回す。同時に触ると、あやとの下書きと入力欄を取り合い、
-片方の `fresh_tab` がもう片方のタブを閉じる（10-24 01:01 UTC に実際に起きた）。**列 `fish` の札で1人ずつ使う**（`ec2-chrome` の 2.5）。
+fish の Chrome（`/home/ubuntu/cdp-fish`）は、声の担当と TikTok の担当が使い回す（同時に触ると下書きとタブを取り合う）。**列 `fish` の札で1人ずつ使う**（`ec2-chrome` の 2.5）。
 
 - 見る: `python3 $E queue`（誰が何のために持ち、誰が待っているか。止まっていれば「止まっている」）
 - 取る: `fish_web.py` と `tt_post.py`（`post.py tt-post`）は、どちらも札を自分で取る。ほかの人が持っていれば、何番目で誰かを出して空くまで待つ。
   手元で何手にも分けて触るなら `python3 $E hold fish --who <名前> --purpose '<何のため>' -- <コマンド>`（終われば返す）
-- **鍵（`~/locks/fish-voice`）はもう置かない・見ない。** 札は持ち主のプロセスが死ねば消えるので、消し忘れも起きない
-- `backup` → `state` → `gen` のあいだにほかの人に下書きを触られたくなければ、3つを `&&` でつないだ1本の sh にして、
-  `nohup /usr/local/sbin/ec2-queue hold fish --who <名前> --purpose '声 <回>' -- sh -c '<つないだもの>' > <ログ> 2>&1 &` で流す
-  （中のプロセスは札を受け継ぐ。`ec2-chrome` 2.5）
+- `backup` → `state` → `gen` の間に触られたくなければ、`&&` でつないで `nohup /usr/local/sbin/ec2-queue hold fish --who <名前> --purpose '声 <回>' -- sh -c '<つないだもの>' > <ログ> 2>&1 &`
 - 止める: 自分の札を返してから `python3 $E stop`。ほかの人の札があれば断られるので、そのまま置いておく（誰も使わなくなって30分で見張りが止める）
 
 **札を待つあいだに**（声が無くても進む所）: 素材を開く・コマ一覧と `stutter.py` で区間を選ぶ・0秒目を選ぶ → spec と overrides を書く →
@@ -150,7 +154,7 @@ fish の Chrome（`/home/ubuntu/cdp-fish`）は、声を作る担当と TikTok �
 1. 版の名前・sha256 の頭12字・秒・カット数（双子の一致）
 2. 検査: 合格 / 人が見る / 落ち の数。合格以外の項目と、どう処分したか
 3. 下見の URL（`preview.page`。7日）
-4. 帳面の画・音・投稿の項目: ○ / △（△は何が写せず、代わりに何を当てたか）
+4. 画の関所の点と `hits`（`gate.txt`）。帳面の音・投稿の項目: ○ / △
 5. 声: 取り直した行と理由・使ったクレジットと残り・下書きを戻し鍵を外したか
 6. 前の版から変えたカット（行・前 → 後・なぜ）
 7. 投稿の文に入れるもの（元のアーカイブの videoId・BGM のクレジット）
