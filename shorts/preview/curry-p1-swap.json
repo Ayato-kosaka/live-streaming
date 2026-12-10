@@ -1,0 +1,14 @@
+{
+ "name": "curry-p1-swap",
+ "place": "hosting",
+ "action": "up",
+ "files": [
+  {
+   "name": "p1.mp4",
+   "bytes": 21171668,
+   "sha256": "a4bcd24926cc6ee78231ed1140be92df383c428b1d05473260270c2dc5c39460"
+  }
+ ],
+ "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAyLhzvqYUqDWTlVbTEWx0\neaIChXpYB6pjdOPKJ2mc6KOjPp4ORXJAAsoNoC++LoH1DtQaqTsT9yosh+DslMTK\nT0oFguJB0OrAfch6M/+aarBjs1ww33lKExz3I9okmOXhvCvfwpkfCmIXpEsXw2Oc\n/FpQqjvRDyoA/11dbt4fr9HyReW+Z8iLnObv1vzXyx6ep7fuVHbLIP/XfAd+HtY4\npoGshib4NQ3QgGlLoiofCu8p9jIXttSjfdZx0EoCE7nLy4w/qH9oRa9Q68GBu7lc\n3aL07wEpF69TmU3RsC5tcKxu46ftEbXnpHIU66ixnoUV6qiajJ0L8tCyWeVpbkXv\nq7Eu0lzBUwhiv9vSVZt8jOPrE7Lhcc39/BhPptNiKacHH4dD3bt/q01V08wYplbI\nY9BQeAmL1l87Sb1HDITiEgLW0+rcAquffU+urY4y6zA5buIulnJrz3/dwJmSHX+V\nsrXCYT13EKLxeS6S1Vo+eJyJlKpYP0jTqMNPGg79s+d/AgMBAAE=\n-----END PUBLIC KEY-----\n",
+ "nonce": "3e5bcfe3727d2f1ef53dd175"
+}
