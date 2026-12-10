@@ -441,6 +441,9 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "uk", city: "glasgow", slug: "walk", crumb: "雪の日と夜中の街歩き", draft: true },
   { country: "uk", city: "bath", slug: "roman-baths", crumb: "ローマン・バス", draft: true },
   { country: "uk", city: "bristol", slug: "walk", crumb: "マーケットと港", draft: true },
+  /* ロンドンの記事（街の面 `/travel/uk/london` は公開前。窓の「続きを読む」から繋ぐ）。街と同じく公開前の印を付けておき、運営が出すときに外す */
+  { country: "uk", city: "london", slug: "guard", crumb: "衛兵交代式", draft: true },
+  { country: "uk", city: "london", slug: "notting-hill", crumb: "ノッティングヒルとポートベロー", draft: true },
   /* ベルギーの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
   /* ブリュッセルの記事（#1537。2024-11 のヨーロッパ周遊1回目。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
   { country: "belgium", city: "brussels", slug: "choco-moules", crumb: "チョコとムール貝", draft: true },

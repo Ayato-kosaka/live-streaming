@@ -9,7 +9,7 @@
 
 ロンドンは過ぎた国の街（あやとは 2025-01-03〜03-03 にイギリスに居た）。この台本は骨組み（外の出どころの事実）だけを持つ。
 「行った」（窓の肉付け・記事）は行った担当が配信の facts から足す（`.claude/skills/city-guide/briefs/articles.md`）。
-行った印・話・一言はここに書かない（`went` は全部 false）。2024-09 のロンドンは配信が無いので材料にしない。
+行った印は、配信の facts を結んだ品だけに付ける（`went` の行・「行った」の段）。ほかは false。2024-09 のロンドンは配信が無いので材料にしない。
 店に結ぶ品は、その店のいまのサイトの品書き・品の一覧（2026-12-05 に見た）に載っている品だけ。
 """
 
@@ -525,6 +525,52 @@ about = {
     "areas": areas,
 }
 
+# ------------------------------------------------------------------ 行った（行った担当。配信の facts の行だけを結ぶ）
+import json as _json
+
+
+def _days() -> dict:
+    """動画の id → 配信の日（MM-DD）。facts.json の date_local（見張りの ref と同じ物差し）"""
+    out = {}
+    for p in sorted((ROOT / "streams").glob("*/*/*.facts.json")):
+        d = _json.loads(p.read_text(encoding="utf-8"))
+        out[d["video_id"]] = d["date_local"][5:]
+    return out
+
+
+_DAY = _days()
+
+
+def fx(fid: str) -> dict:
+    """facts の行の結び（`<動画>@<秒>#<種類>`）を、材料の形（ref・url つき）にする"""
+    v, rest = fid.split("@")
+    t, kind = rest.split("#")
+    t = int(t)
+    if v not in _DAY:
+        raise BookError(f"facts の行「{fid}」の配信が streams に無い")
+    return {"id": fid, "ref": f"{_DAY[v]} {t // 3600}:{t % 3600 // 60:02d}:{t % 60:02d}", "video": v, "t": t, "kind": kind,
+            "url": f"https://www.youtube.com/watch?v={v}&t={t}s"}
+
+
+def went(xs: list, key: str, ids: list, scene: str) -> None:
+    """品（鍵）に行った行と場面を付ける。場面は結んだ行のどれか"""
+    x = next((x for x in xs if x["key"] == key), None)
+    if x is None or scene not in ids:
+        raise BookError(f"行った: 品「{key}」が無いか、場面「{scene}」が結んだ行に無い")
+    x["went"] = {"facts": [fx(i) for i in ids]}
+    sc = fx(scene)
+    x["scene"] = {"id": sc["id"], "video": sc["video"], "t": sc["t"], "url": sc["url"]}
+
+
+GUARD = "CgW9Nzqvix4"  # 2025-01-03 バッキンガム宮殿の前で式を待った回
+CRAWL = "fqk0KVAqMps"  # 2025-01-05 ノッティングヒルとポートベローを歩いた回
+went(todos, "guard", [f"{GUARD}@900#place", f"{GUARD}@900#caution", f"{GUARD}@1770#fact", f"{GUARD}@2010#caution",
+                      f"{GUARD}@2130#place", f"{GUARD}@2550#caution", f"{GUARD}@3180#fact"], f"{GUARD}@2130#place")
+went(see, "buckingham", [f"{GUARD}@1650#place", f"{GUARD}@1680#quote", f"{GUARD}@2100#quote", f"{GUARD}@2550#caution",
+                         f"{GUARD}@3180#fact"], f"{GUARD}@1650#place")
+went(see, "portobello", [f"{CRAWL}@4410#place", f"{CRAWL}@4500#fact", f"{CRAWL}@5640#caution"], f"{CRAWL}@4410#place")
+
+
 catch = [
     {"text": "「世界一革新的な都市」と称えられた街", "type": "型3（「愛称」と称えられる＋呼び名。手本「『ドナウの真珠』と称えられる歴史都市ブダペスト」。ブカレストの「『東欧のパリ』と称えられた街」と同じ形）", "src": s("jawp")},
     {"text": "王室の伝統が息づく街", "type": "型2（決まった動詞＋呼び名。手本「伝統と職人技が息づく古都フェズ」。地球の歩き方の「王室の伝統息づく」から）", "src": s("aru")},
@@ -656,7 +702,7 @@ book = {
 compose = {
     "_meta": {
         "何か": "ロンドンのガイドブックの面（/travel/uk/london）の組み立て。材料（guidebook.json）にあるのは事実で、ここにあるのは選びかたと並べかただけ。焼くのは python/guidebook_bake.py",
-        "行った": "行った（窓の肉付け・話・一言・記事）は行った担当が足す。ここには置かない（#324）",
+        "行った": "行った（窓の肉付け・話・記事）は配信の facts の行だけを結ぶ（went・items の story と article。記事の台本は同じ置き場の guard.json・notting-hill.json）。骨組みの字には混ぜない",
         "どんな街": "問いは日本語のガイドがロンドンを語る3つ（材料の about.why_src）。前の街の問いを写していない",
         "題": "「ロンドン観光ガイド」が頭（docs/island-misses.md #332・#333）",
     },
@@ -672,7 +718,17 @@ compose = {
     "cover": {"catch": 0},
     "cards": {},
     "say": {},
-    "items": {},
+    "items": {
+        "todo/guard": {"story": {"text": "式まであと25分で場所取りを始めたら、門前はもう人で占領されていて、間に合いませんでした。自信がない人は、2時間前から並んだほうがいいです。",
+                                 "facts": [f"{GUARD}@2130#place", f"{GUARD}@2010#caution", f"{GUARD}@900#caution"]},
+                       "article": "guard"},
+        "see/buckingham": {"story": {"text": "門が見えて、金色の像が現れたとき、涙が出てきました。ずっと鳥だと思っていた像は、ビクトリア像でした。",
+                                     "facts": [f"{GUARD}@1680#quote", f"{GUARD}@2100#quote"], "first": True},
+                           "article": "guard"},
+        "see/portobello": {"story": {"text": "屋台には、パティなど各国の料理が並んでいました。行きたかった店は、土曜しか開いておらず、撮影も禁止でした。",
+                                     "facts": [f"{CRAWL}@4500#fact", f"{CRAWL}@5640#caution"]},
+                           "article": "notting-hill"},
+    },
     "about": {"bigben": {"q": "ビッグ・ベンって、塔？鐘？", "icon": "tower"}, "royal": {"q": "王室の街って、どこが？", "icon": "crown"},
               "meridian": {"q": "なぜ世界の時間の基準？", "icon": "hourglass"}},
     "areas": {"westminster": {"color": "#ffd98a", "plan": [1, 2, 2]}, "westend": {"color": "#d9ccf5", "plan": [1, 1, 2]},

@@ -370,7 +370,22 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
      "url": "https://en.wikipedia.org/wiki/Buckingham_Palace",
      "seen": "2026-12-05"
     }
-   ]
+   ],
+   "went": {
+    "date": "2025-01-03",
+    "scene": {
+     "v": "CgW9Nzqvix4",
+     "t": 2130,
+     "date": "2025-01-03"
+    },
+    "story": [
+     "式まであと25分で場所取りを始めたら、門前はもう人で占領されていて、間に合いませんでした。自信がない人は、2時間前から並んだほうがいいです。"
+    ],
+    "more": {
+     "href": "/travel/uk/london/guard",
+     "title": "バッキンガム宮殿の衛兵交代式を見てきた【2025年1月】"
+    }
+   }
   },
   {
    "id": "tea",
@@ -984,6 +999,21 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-05"
      }
     ],
+    "went": {
+     "date": "2025-01-03",
+     "scene": {
+      "v": "CgW9Nzqvix4",
+      "t": 1650,
+      "date": "2025-01-03"
+     },
+     "story": [
+      "門が見えて、金色の像が現れたとき、涙が出てきました。ずっと鳥だと思っていた像は、ビクトリア像でした。"
+     ],
+     "more": {
+      "href": "/travel/uk/london/guard",
+      "title": "バッキンガム宮殿の衛兵交代式を見てきた【2025年1月】"
+     }
+    },
     "geo": {
      "lat": 51.500835,
      "lon": -0.143005
@@ -1680,6 +1710,21 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
       "seen": "2026-12-05"
      }
     ],
+    "went": {
+     "date": "2025-01-05",
+     "scene": {
+      "v": "fqk0KVAqMps",
+      "t": 4410,
+      "date": "2025-01-05"
+     },
+     "story": [
+      "屋台には、パティなど各国の料理が並んでいました。行きたかった店は、土曜しか開いておらず、撮影も禁止でした。"
+     ],
+     "more": {
+      "href": "/travel/uk/london/notting-hill",
+      "title": "ノッティングヒルとポートベローを雨の中で歩いてきた【2025年1月】"
+     }
+    },
     "geo": {
      "lat": 51.516086,
      "lon": -0.205117
@@ -4244,6 +4289,6 @@ export const LONDON: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-05",
  "updated": "2026-12-11",
- "hash": "7ef37597c0185719"
+ "hash": "278c30b720b98d7e"
 }
 /* END GUIDE */;
