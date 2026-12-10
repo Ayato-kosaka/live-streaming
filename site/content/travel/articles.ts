@@ -67,6 +67,8 @@ import { ARTICLE as SOUTH_FRANCE_BAUX_COLLIOURE } from "./france/south-france-ba
 import { ARTICLE as PARIS_ARRIVAL } from "./france/paris-arrival";
 import { ARTICLE as PARIS_WALK } from "./france/paris-walk";
 import { ARTICLE as PARIS_BAGUETTE } from "./france/paris-baguette";
+import { ARTICLE as PARIS_SEINE_CRUISE } from "./france/paris-seine-cruise";
+import { ARTICLE as PARIS_FIRST_WEEK } from "./france/paris-first-week";
 import { ARTICLE as DEAD_SEA_BEACH } from "./jordan/dead-sea-beach";
 import { ARTICLE as AMMAN_FOOD } from "./jordan/amman-food";
 import { ARTICLE as AMMAN_WALK } from "./jordan/amman-walk";
@@ -159,6 +161,8 @@ const ARTICLES: Record<string, GuideArticle> = {
   "france/paris/arrival": PARIS_ARRIVAL,
   "france/paris/walk": PARIS_WALK,
   "france/paris/baguette": PARIS_BAGUETTE,
+  "france/paris/seine-cruise": PARIS_SEINE_CRUISE,
+  "france/paris/first-week": PARIS_FIRST_WEEK,
   "jordan/dead-sea/beach": DEAD_SEA_BEACH,
   "jordan/amman/food": AMMAN_FOOD,
   "jordan/amman/walk": AMMAN_WALK,
