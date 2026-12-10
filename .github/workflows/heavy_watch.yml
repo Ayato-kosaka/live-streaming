@@ -156,7 +156,7 @@ jobs:
   browserwatch:
     # 街のガイドを回した回は、積み戻したあとの head を見る（`guide` が無い回は飛ばされて、すぐ走る）
     needs: [guide]
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && inputs.iw == '' }}
     runs-on: ubuntu-24.04  # Playwright 1.56 は ubuntu-26.04 に Chromium を入れられない
     # 141面を JS 切り／入りで2回ずつ開くぶん（`preclaim`）を足したので 25 → 35。
     # 日を進めた2枚めの書き出し（`datebake`）で 35 → 40（手元で書き出し 1分17秒
