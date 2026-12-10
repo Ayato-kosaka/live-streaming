@@ -1,0 +1,62 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "sM7InNg3vA0__clips",
+ "mode": "clips",
+ "dest": "sM7InNg3vA0/clips",
+ "video": "sM7InNg3vA0",
+ "channel": null,
+ "request": "shorts/requests/clips-sM7InNg3vA0-feas1209-p1.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "clips": "ok",
+  "sheets": "ok"
+ },
+ "counts": {
+  "sheets": 14,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 14,
+  "clips_ok": 14,
+  "clip_seconds": 88.5,
+  "channel_entries": 0,
+  "files": 36
+ },
+ "bytes": {
+  "plain": 24477956,
+  "tar_gz": 24328038,
+  "encrypted": 24328048
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 24328048,
+   "sha256": "2174324e9797333a2956cb5c4ca06e7433ba4e6fdf0ad33fe6470c1122a3ff3d"
+  }
+ ],
+ "hmac_sha256": "21ac39306677291aaf059ef7e73e4cd9229da994d6cc79aadf9dc6843818fbd8",
+ "pubkey_sha256": "d4b10427127532be01d8e2864b52089151fe7bfa7f63d3f3b59943aa5a11dcee",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48629850036",
+ "created_at": "2026-12-10T19:55:03+00:00",
+ "sheets": {
+  "key_file": "sheets.key.enc",
+  "encrypted_files": [
+   {
+    "name": "sheets.enc",
+    "bytes": 879600,
+    "sha256": "b07893a2880dacf99a2e8909ea7512fd749ff2e90f2a7e726e6751813e6b0b31"
+   }
+  ],
+  "hmac_sha256": "756560cba7f1a2b8ebbb36cca596f14f0a89bbd461de2b3fb4c9a4fab46db4e1",
+  "files": 18,
+  "sheets": 14,
+  "bytes": {
+   "plain": 930294,
+   "tar_gz": 879588,
+   "encrypted": 879600
+  }
+ }
+}
