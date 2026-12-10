@@ -6,36 +6,57 @@
  "video": "Do04EoViYdU",
  "channel": null,
  "request": "shorts/requests/pgcal-Do04EoViYdU.json",
- "status": "failed",
+ "status": "ok",
  "stages": {
-  "download": "failed"
+  "download": "ok",
+  "meta": "ok",
+  "clips": "ok",
+  "sheets": "ok"
  },
  "counts": {
-  "sheets": 0,
+  "sheets": 1,
   "caption_segments": 0,
   "transcript_segments": 0,
   "cuts": 0,
-  "clips": 0,
-  "clips_ok": 0,
-  "clip_seconds": 0,
+  "clips": 1,
+  "clips_ok": 1,
+  "clip_seconds": 40.9,
   "channel_entries": 0,
-  "files": 2
+  "files": 10
  },
  "bytes": {
-  "plain": 1225,
-  "tar_gz": 1067,
-  "encrypted": 1072
+  "plain": 31117224,
+  "tar_gz": 31090794,
+  "encrypted": 31090800
  },
  "encrypted_files": [
   {
    "name": "payload.enc",
-   "bytes": 1072,
-   "sha256": "b2e15862500ac1185e241430c6ae58a263c40de0c073a7916d1dd2d0ea5dcff7"
+   "bytes": 31090800,
+   "sha256": "7c15a77ca7e3208db5c22806a43c5c4a2a7f2685da1fb809b58dab56e8705db9"
   }
  ],
- "hmac_sha256": "4d3e7166d882eeb672a2a614e86024a60b1885fda9ac30a26515138fc3a21506",
+ "hmac_sha256": "57faacbd2bcd3f6b087d3cef8f077d870522fc7c22efe8d577a47c24313ede99",
  "pubkey_sha256": "4c1228df95cb6b7d726cca80a5f9917641e10c98a89e4c6af32e1fc0936acb5a",
  "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
- "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48549136240",
- "created_at": "2026-12-10T13:00:55+00:00"
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48553934158",
+ "created_at": "2026-12-10T13:20:09+00:00",
+ "sheets": {
+  "key_file": "sheets.key.enc",
+  "encrypted_files": [
+   {
+    "name": "sheets.enc",
+    "bytes": 299424,
+    "sha256": "122a56c0323a6cefcd68467898ad2bdd055348cf831a57049cf8c474a0e8d657"
+   }
+  ],
+  "hmac_sha256": "23b7821efe6034c73c88041ff588ae3607dcd6cc54a78b4f99ca28a8a7f77853",
+  "files": 5,
+  "sheets": 1,
+  "bytes": {
+   "plain": 308548,
+   "tar_gz": 299409,
+   "encrypted": 299424
+  }
+ }
 }
