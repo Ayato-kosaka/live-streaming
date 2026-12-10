@@ -107,7 +107,7 @@ on:
         required: false
         default: ""
         type: choice
-        options: ["", debug, break, real, rest]
+        options: ["", debug, break, real, rest, old]
       pr:
         description: "guide の結果を書く PR の番号（押した枝がその PR の枝でなければ止まる）"
         required: false
@@ -617,6 +617,18 @@ jobs:
           for _ in $(seq 30); do curl -sf -o /dev/null "http://127.0.0.1:4213/index.html" && break; sleep 1; done
           rc=0
           case "$MODE" in
+            old)
+              for t in islecover islereach islenav isletalk ayatowalk; do
+                echo "=== $t"
+                case $t in
+                  islecover) env PORT=4213 timeout 240 node tools/sprites/$t.mjs ;;
+                  isletalk) env SPORT=4213 timeout 240 node tools/sprites/$t.mjs ;;
+                  ayatowalk) env PAGES=/index.html ORIGIN=http://127.0.0.1:4213 timeout 240 node tools/sprites/$t.mjs ;;
+                  *) env ORIGIN=http://127.0.0.1:4213 timeout 240 node tools/sprites/$t.mjs ;;
+                esac > /tmp/old-$t.log 2>&1
+                echo "── $t 終了コード $?"; tail -6 /tmp/old-$t.log | cut -c1-220
+              done
+              ;;
             rest)
               (cd site && NEXT_DIST_DIR=.next-ci-b FAKE_NOW="$(date -u -d '+400 days' +%Y-%m-%dT00:00:00Z)" NEXT_PUBLIC_BUILT_AT="$(date -u -d '+400 days' +%Y-%m-%dT00:00:00Z)" NODE_OPTIONS="--require ${GITHUB_WORKSPACE}/tools/sprites/buildclock.cjs" npx next build >/dev/null 2>&1)
               python3 -m http.server 4212 --directory site/.next-ci >/tmp/s12.log 2>&1 &
