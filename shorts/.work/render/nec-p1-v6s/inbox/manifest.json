@@ -1,0 +1,34 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "render__nec-p1-v6s",
+ "mode": "render",
+ "dest": "render/nec-p1-v6s/inbox",
+ "video": null,
+ "channel": null,
+ "request": "shorts/render/nec-p1-v6s.json",
+ "status": "ok",
+ "stages": {
+  "render": "ok"
+ },
+ "counts": {
+  "files": 1
+ },
+ "bytes": {
+  "plain": 1006,
+  "tar_gz": 819,
+  "encrypted": 832
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 832,
+   "sha256": "e239009d825ecb8f34235749a136a123ad9d01474f26ee5b3420cc19c4254529"
+  }
+ ],
+ "hmac_sha256": "23b69ade5ae7d4e575e597329d5e20096bec3c3eace8d66ce5160cb29c7a58af",
+ "pubkey_sha256": "e577f2242ab94222f89b7f36d74d8dbcb68e6a99a5b55f938e895cfc3f92b60d",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": null,
+ "created_at": "2026-12-10T21:34:42+00:00",
+ "nonce": "6122ec1b4f22a8288841dc77"
+}
