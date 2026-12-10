@@ -33,7 +33,7 @@
 | 1行目の声を割る（頭が平ら。RMS は元のまま） | clipping | qa |
 | 元の音を下げずに入れる（カットの audio_db = 0） | original_audio | qa |
 | 1〜3秒に PRISM Live の透かしを貼る | watermark | qa_video |
-| ぼかしていない顔を2秒貼る | faces（needs-human） | qa_video |
+| ぼかしていない顔を2秒貼る | どれも落ちない（顔はそのまま出してよい。帳面 F-109。顔は検出され、切り抜きが出ること） | qa_video |
 | ぼかした顔を2秒貼る | どれも落ちない（検出はされ、ぼかし済みと判定されること） | qa_video |
 | 字なしの版の、1行目の字幕の下に、ぼかしていない顔を 1.3秒貼る（仕上がりは clean のまま） | text_on_face | qa_video |
 | 2秒を真っ黒にする | black | qa_video |
@@ -262,8 +262,10 @@ def build_edit(box: Path, name: str, *, voices: dict[int, Path], style: Path, bg
         "version": 1, "id": f"qa-{name}", "style": style.name,
         "sources": {"s": {"path": str(box / "source.mp4")}},
         # 元の音は、書き出しの既定では消える。カットに audio_db を書いたときだけ、その dB で入る
-        "cuts": [{"src": "s", "in": a, "out": b,
-                  **({} if cut_audio_db is None else {"audio_db": cut_audio_db})} for a, b in CUTS],
+        # 写っている物（shows）は、画と言葉の検査（scene.py の shows_tag ほか）が読む。練習問題では合成の場面の名前。
+        # 素材の種類（kind）は書かない（書くと画質の検査が合成の場面を配信の画として測り、フックで落とす）
+        "cuts": [{"src": "s", "in": a, "out": b, "shows": f"合成の場面{k + 1}",
+                  **({} if cut_audio_db is None else {"audio_db": cut_audio_db})} for k, (a, b) in enumerate(CUTS)],
         "narration": {"engine": "files", "lines": [
             {"at": at, "text": txt, "file": str(voices[i]), **({} if captions else {"caption": ""})}
             for i, (at, _, txt) in enumerate(LINES)]},
@@ -962,7 +964,7 @@ CASES = {
     "clipped": ("qa", "clipping", "fail"),
     "source_loud": ("qa", "original_audio", "fail"),
     "watermark": ("qa_video", "watermark", "fail"),
-    "face": ("qa_video", "faces", "needs-human"),
+    "face": ("qa_video", None, None),   # 顔はそのまま出してよい（2026-12-03、帳面 F-109）。前は faces が needs-human
     "face_blurred": ("qa_video", None, None),
     "text_face": ("qa_video", "text_on_face", "fail"),
     "black": ("qa_video", "black", "fail"),
@@ -985,7 +987,14 @@ def run(half: str, keep: Path | None = None) -> int:
         return 2
     import check as C
     import numpy as np
+    import scene
     from common import NA, PASS, video_md5
+
+    # 画と言葉の検査（scene.py）の検査役は、ここでは偽物（どのカットも「行の言葉と関係ある・写真の見た目」）。
+    # 練習問題の合成の場面は言葉を持たないので、本物の検査役に聞く中身が無い。検査役で落ちる足は scene_selftest.py
+    scene.JUDGE = lambda items, heads: (
+        {it["id"]: {"related": True, "shows_true": True, "selfie": False, "painted": False, "why": "練習問題の合成の場面"}
+         for it in items}, {h["id"]: {"names_content": True, "why": "練習問題"} for h in heads})
 
     names = [n for n, (h, _, _) in CASES.items() if half == "all" or h in (half, "both")]
     t_all = time.monotonic()
@@ -1197,8 +1206,8 @@ def run(half: str, keep: Path | None = None) -> int:
                 bad.append(("flat", [msg]))
         if "face" in reports:
             fs = {r["id"]: r for r in reports["face"]["checks"]}["faces"]
-            if not fs["artifacts"]:
-                bad.append(("face", ["人に見せる顔の切り抜きが出ていない"]))
+            if not fs["artifacts"] or not fs["measured"].get("unblurred_tracks"):
+                bad.append(("face", ["貼った顔が検出されていない（顔の切り抜きが出ていない）"]))
         if half in ("qa", "all"):
             for cid, fn in (("text_dup", text_dup_legs), ("line_breaks", linebreak_legs)):
                 for name, want, got, summ in fn(C, clean, cwork, box):

@@ -78,7 +78,7 @@ WIN_SAMPLES = (0.33, 1.0, 1.67)
 SHAKE_STEP = 0.1
 FOOTAGE_INDEX = ROOT / "shorts" / "footage" / "index.json"
 SHEET_TOP = 30
-APPEAL_MODEL = "claude-opus-5-5"
+APPEAL_MODEL = "opus"
 
 
 # ---------------------------------------------------------------- 候補を集める

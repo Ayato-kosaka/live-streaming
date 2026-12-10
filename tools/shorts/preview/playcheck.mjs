@@ -66,6 +66,39 @@ for (let i = 0; i < n; i++) {
   }, i);
   videos.push(r);
 }
+// 曲を重ねたページ（put.py up --yt-audio）: 1タップで、muted の動画と公式の埋め込みが両方動き出すか
+let yt = null;
+if (await page.locator("[data-yt-audio]").count()) {
+  try {
+    await page.waitForFunction(() => window.YT && window.YT.Player && window.__yt, null, { timeout: 30000 });
+    await page.waitForTimeout(3000); // 埋め込みの onReady を待つ
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const btn = page.locator(".tap button").first();
+    await btn.tap({ timeout: 10000 });
+    const t0 = Date.now();
+    await page.waitForFunction(() => window.__yt && window.__yt.state === 1, null, { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(3000);
+    yt = await page.evaluate((ms) => {
+      const v = document.querySelector("main video");
+      return {
+        taps: window.__yt.taps,
+        state: window.__yt.state,
+        error: window.__yt.error ?? null,
+        drift: window.__yt.drift == null ? null : +window.__yt.drift.toFixed(2),
+        video_playing: !v.paused && v.currentTime > 1.0,
+        video_time: +v.currentTime.toFixed(2),
+        muted: v.muted,
+        frame_box: (() => { const b = document.getElementById("ytframe").getBoundingClientRect();
+          return { w: Math.round(b.width), h: Math.round(b.height) }; })(),
+        waited_ms: ms,
+      };
+    }, Date.now() - t0);
+    yt.ok = yt.taps === 1 && yt.state === 1 && yt.video_playing && yt.muted && yt.frame_box.w >= 200;
+    await page.locator("main video").first().evaluate((v) => v.pause());
+  } catch (e) {
+    yt = { ok: false, error: String(e).slice(0, 200) };
+  }
+}
 const layout = await page.evaluate(() => ({
   scrollW: document.scrollingElement.scrollWidth,
   innerW: window.innerWidth,
@@ -74,5 +107,5 @@ const layout = await page.evaluate(() => ({
 await page.evaluate(() => window.scrollTo(0, 0));
 await page.waitForTimeout(500);
 await page.screenshot({ path: `${out}/phone.jpg`, type: "jpeg", quality: 60, fullPage: true });
-console.log(JSON.stringify({ status: resp ? resp.status() : 0, videos, layout, errors }));
+console.log(JSON.stringify({ status: resp ? resp.status() : 0, videos, layout, errors, ...(yt ? { yt } : {}) }));
 await browser.close();

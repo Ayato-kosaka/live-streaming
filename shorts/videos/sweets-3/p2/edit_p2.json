@@ -1,0 +1,1063 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "p2",
+ "style": "presets/try.json",
+ "sources": {
+  "f_f3beea565b": {
+   "footage": "f3beea565b"
+  },
+  "c3_02": {
+   "path": "/dev/shm/tmp-D/art_s/02_f6ff01a066.mp4",
+   "watermark": "prism_live",
+   "t0": 60.0
+  },
+  "c01": {
+   "path": "/dev/shm/tmp-D/clips/fSYAepSlDLI/clips/01_1-48-30_1-48-50.mp4",
+   "watermark": "prism_live",
+   "t0": 6510.0
+  },
+  "c02": {
+   "path": "/dev/shm/tmp-D/clips/fSYAepSlDLI/clips/02_2-03-00_2-03-15.mp4",
+   "watermark": "prism_live",
+   "t0": 7380.0
+  },
+  "c04": {
+   "path": "/dev/shm/tmp-D/clips/fSYAepSlDLI/clips/04_2-25-00_2-25-20.mp4",
+   "watermark": "prism_live",
+   "t0": 8700.0
+  },
+  "f_f48ab159aa": {
+   "footage": "f48ab159aa"
+  },
+  "c3_01": {
+   "path": "/dev/shm/tmp-D/art_s/01_f8aca50c99.mp4",
+   "watermark": "prism_live",
+   "t0": 0.0
+  },
+  "f_fa7e00de51": {
+   "footage": "fa7e00de51"
+  },
+  "f_fdfa8005c4": {
+   "footage": "fdfa8005c4"
+  },
+  "c4_02": {
+   "path": "/dev/shm/tmp-D/art_g/02_tea_scones.mp4",
+   "watermark": "prism_live",
+   "t0": 60.0
+  },
+  "c4_01": {
+   "path": "/dev/shm/tmp-D/art_g/01_tea_stand.mp4",
+   "watermark": "prism_live",
+   "t0": 0.0
+  },
+  "c4_03": {
+   "path": "/dev/shm/tmp-D/art_g/03_tea_cakes.mp4",
+   "watermark": "prism_live",
+   "t0": 120.0
+  },
+  "c4_04": {
+   "path": "/dev/shm/tmp-D/art_g/04_tea_pot.mp4",
+   "watermark": "prism_live",
+   "t0": 180.0
+  },
+  "c2_03": {
+   "path": "/dev/shm/tmp-D/clips/fqk0KVAqMps/clips/03_3-03-30_3-03-45.mp4",
+   "watermark": "prism_live",
+   "t0": 11010.0
+  },
+  "c2_05": {
+   "path": "/dev/shm/tmp-D/clips/fqk0KVAqMps/clips/05_3-13-30_3-14-05.mp4",
+   "watermark": "prism_live",
+   "t0": 11610.0
+  },
+  "f_fb0bdaf92b": {
+   "footage": "fb0bdaf92b"
+  }
+ },
+ "cuts": [
+  {
+   "src": "f_f3beea565b",
+   "in": 9,
+   "out": 76,
+   "row": 0,
+   "note": "写っている物: 紅茶とスコーンのテーブル（イギリス。あやとが撮った動画）",
+   "shows": "紅茶とスコーンのテーブル（イギリス。あやとが撮った動画）",
+   "kind": "footage",
+   "scene": {
+    "key": "c:1fa53b4f910fe262",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "題のスイーツの紅茶とスコーン",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c3_02",
+   "in": 9,
+   "out": 54,
+   "row": 0,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: スコーンとクリームとジャム（イギリス。あやとが撮った写真）",
+   "shows": "スコーンとクリームとジャム（イギリス。あやとが撮った写真）",
+   "kind": "card",
+   "scene": {
+    "key": "c:030e0a6d47bccdfc",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "ジャムとクリームのスコーンを手に持つ",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c01",
+   "in": 90,
+   "out": 148,
+   "row": 1,
+   "note": "写っている物: ショーケースに並ぶメレンゲのクロワッサン",
+   "shows": "ショーケースに並ぶメレンゲのクロワッサン",
+   "scene": {
+    "key": "c:4086e0fac9ffe784",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "ショーケースのメレンゲのクロワッサン",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c02",
+   "in": 240,
+   "out": 292,
+   "row": 2,
+   "note": "写っている物: メレンゲのクロワッサンの皿を持つ本人",
+   "shows": "メレンゲのクロワッサンの皿を持つ本人",
+   "scene": {
+    "key": "c:65e63af8b56ddb28",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "クロワッサンの皿を見せる自撮り",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c01",
+   "in": 156,
+   "out": 207,
+   "row": 2,
+   "note": "写っている物: ショーケースのメレンゲのクロワッサンと値札",
+   "shows": "ショーケースのメレンゲのクロワッサンと値札",
+   "scene": {
+    "key": "c:235858d8c959a9f3",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "値札付きのクロワッサン",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c04",
+   "in": 0,
+   "out": 52,
+   "row": 3,
+   "note": "写っている物: フォークでメレンゲのクロワッサンを食べる本人",
+   "shows": "フォークでメレンゲのクロワッサンを食べる本人",
+   "scene": {
+    "key": "c:464e411300b78734",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "メレンゲを食べている",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c04",
+   "in": 480,
+   "out": 533,
+   "row": 3,
+   "note": "写っている物: フォークでメレンゲをすくう本人",
+   "shows": "フォークでメレンゲをすくう本人",
+   "scene": {
+    "key": "c:ff561e9bf7298f42",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "フォークでメレンゲをすくう",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c04",
+   "in": 240,
+   "out": 288,
+   "row": 4,
+   "note": "写っている物: メレンゲのクロワッサンを味わう本人",
+   "shows": "メレンゲのクロワッサンを味わう本人",
+   "scene": {
+    "key": "c:9b59108505f41dec",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "クロワッサンを食べて味わう",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c04",
+   "in": 90,
+   "out": 137,
+   "row": 4,
+   "note": "写っている物: メレンゲのクロワッサンを食べて目を見開く本人",
+   "shows": "メレンゲのクロワッサンを食べて目を見開く本人",
+   "scene": {
+    "key": "c:45bdfc22459b3320",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "食べて目を見開く",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "f_f48ab159aa",
+   "in": 9,
+   "out": 58,
+   "row": 5,
+   "note": "写っている物: 生クリーム添えのザッハトルテ（あやとが撮った動画）",
+   "shows": "生クリーム添えのザッハトルテ（あやとが撮った動画）",
+   "kind": "footage",
+   "scene": {
+    "key": "c:a178b00cb8b33f41",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "クリーム添えのザッハトルテ",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c3_01",
+   "in": 9,
+   "out": 83,
+   "row": 6,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.12,
+    "x": 0.45,
+    "y": 0.45
+   },
+   "note": "写っている物: カフェ・ザッハーの外観と赤い日よけ（あやとが撮った写真）",
+   "shows": "カフェ・ザッハーの外観と赤い日よけ（あやとが撮った写真）",
+   "kind": "card",
+   "scene": {
+    "key": "c:ad6929c3ccf063a0",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "SACHERの店の外観",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "f_fa7e00de51",
+   "in": 150,
+   "out": 194,
+   "row": 7,
+   "note": "写っている物: カフェ・ザッハーに入って、シャンデリアとツリーの前にいる本人",
+   "shows": "カフェ・ザッハーに入って、シャンデリアとツリーの前にいる本人",
+   "kind": "footage",
+   "scene": {
+    "key": "c:ce2a99a297313515",
+    "related": false,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": false,
+    "painted": false,
+    "why": "顔だけ。行列もケーキも無い",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c3_01",
+   "in": 90,
+   "out": 133,
+   "row": 7,
+   "focus_x": 0.8,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.08,
+    "x": 0.5,
+    "y": 0.6
+   },
+   "note": "写っている物: CAFE SACHER の入口と、並ぶ人の列（後ろ姿。あやとが撮った写真）。列の右端の横顔の人は切り出しの外に出す",
+   "shows": "CAFE SACHER の入口と、並ぶ人の列（後ろ姿。あやとが撮った写真）",
+   "kind": "card",
+   "scene": {
+    "key": "c:39a198f0d2674dd0",
+    "related": true,
+    "shows_true": false,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "店の入口はあるが並ぶ列が無い",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "f_fdfa8005c4",
+   "in": 9,
+   "out": 74,
+   "row": 8,
+   "note": "写っている物: シャンデリアの下の赤い店内（あやとが撮った動画）",
+   "shows": "シャンデリアの下の赤い店内（あやとが撮った動画）",
+   "kind": "footage",
+   "scene": {
+    "key": "c:50d2b956c71a084a",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "シャンデリアのある店内",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "f_fa7e00de51",
+   "in": 0,
+   "out": 45,
+   "row": 9,
+   "note": "写っている物: ザッハトルテをひと口食べる本人",
+   "shows": "ザッハトルテをひと口食べる本人",
+   "kind": "footage",
+   "scene": {
+    "key": "c:70e3fe235034e948",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "ザッハトルテをひと口食べる",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "f_f48ab159aa",
+   "in": 36,
+   "out": 69,
+   "row": 9,
+   "note": "写っている物: フォークで切ったザッハトルテの断面と生クリーム",
+   "shows": "フォークで切ったザッハトルテの断面と生クリーム",
+   "kind": "footage",
+   "scene": {
+    "key": "c:3c2a9f961cd04411",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "ケーキの断面とクリーム",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "f_f48ab159aa",
+   "in": 3,
+   "out": 45,
+   "row": 10,
+   "note": "写っている物: 1切れのザッハトルテと生クリーム",
+   "shows": "1切れのザッハトルテと生クリーム",
+   "kind": "footage",
+   "scene": {
+    "key": "c:9bc7ac46dd9fc373",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "値段を言う1切れのケーキ",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "f_fdfa8005c4",
+   "in": 75,
+   "out": 110,
+   "row": 10,
+   "note": "video_first（静止画 30% まで）: 看板の写真を、同じ店のあやとの動画に",
+   "shows": "シャンデリアの下の赤いカフェ・ザッハーの店内（あやとの動画）",
+   "kind": "footage",
+   "scene": {
+    "key": "c:238d094775e2744d",
+    "related": false,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "店内だけで値段の1切れが無い",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c4_02",
+   "in": 9,
+   "out": 55,
+   "row": 11,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.12,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "あやと 12/03（7375646187）「アフタヌーンティーがあまりに画質低い。ChatGPT 画像生成も合わせて良い」。この店の高画質の動画・写真は無い（撮影の素材・カードとも 2025-01-05 の分が無い）ので、配信のコマを渡して ChatGPT で同じ物を鮮明に描き直した絵（止めずに寄せで動かす）",
+   "shows": "スコーンとクロテッドクリームと苺ジャム（1位の店。描き直した絵）",
+   "kind": "art",
+   "scene": {
+    "key": "c:2a443e5a911d5293",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "1位の店のスコーン。写真調",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c4_01",
+   "in": 9,
+   "out": 52,
+   "row": 12,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "あやと 12/03（7375646187）「アフタヌーンティーがあまりに画質低い。ChatGPT 画像生成も合わせて良い」。この店の高画質の動画・写真は無い（撮影の素材・カードとも 2025-01-05 の分が無い）ので、配信のコマを渡して ChatGPT で同じ物を鮮明に描き直した絵（止めずに寄せで動かす）",
+   "shows": "3段のケーキスタンド（1位の店。描き直した絵）",
+   "kind": "art",
+   "scene": {
+    "key": "c:81fdadc46fed4928",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "アフタヌーンティーの3段スタンド",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c4_03",
+   "in": 9,
+   "out": 52,
+   "row": 12,
+   "zoom": {
+    "from": 1.12,
+    "to": 1.0,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "あやと 12/03（7375646187）「アフタヌーンティーがあまりに画質低い。ChatGPT 画像生成も合わせて良い」。この店の高画質の動画・写真は無い（撮影の素材・カードとも 2025-01-05 の分が無い）ので、配信のコマを渡して ChatGPT で同じ物を鮮明に描き直した絵（止めずに寄せで動かす）",
+   "shows": "上の段のレモンケーキ・チョコケーキ・マカロン（描き直した絵）",
+   "kind": "art",
+   "scene": {
+    "key": "c:1b7dc689df2769ad",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "上の段のケーキとマカロン",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c4_01",
+   "in": 9,
+   "out": 93,
+   "row": 13,
+   "zoom": {
+    "from": 1.3,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.6
+   },
+   "note": "あやと 12/03（7375646187）「アフタヌーンティーがあまりに画質低い。ChatGPT 画像生成も合わせて良い」。この店の高画質の動画・写真は無い（撮影の素材・カードとも 2025-01-05 の分が無い）ので、配信のコマを渡して ChatGPT で同じ物を鮮明に描き直した絵（止めずに寄せで動かす）。払った額で来た物を見せる",
+   "shows": "ケーキスタンドの中の段と下の段（スコーン・サンドイッチ。描き直した絵）",
+   "kind": "art",
+   "scene": {
+    "key": "c:64dcce86ef313f3e",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "払ったアフタヌーンティーのスタンド",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c4_04",
+   "in": 9,
+   "out": 44,
+   "row": 14,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.55
+   },
+   "note": "あやと 12/03（7375646187）「アフタヌーンティーがあまりに画質低い。ChatGPT 画像生成も合わせて良い」。この店の高画質の動画・写真は無い（撮影の素材・カードとも 2025-01-05 の分が無い）ので、配信のコマを渡して ChatGPT で同じ物を鮮明に描き直した絵（止めずに寄せで動かす）",
+   "shows": "アイリスの絵の大きなティーポットと花柄のカップ（描き直した絵）",
+   "kind": "art",
+   "scene": {
+    "key": "c:fc53fc3f880986db",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "アイリス柄の大きなポット",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c2_03",
+   "in": 300,
+   "out": 335,
+   "row": 14,
+   "note": "写っている物: 顔の半分くらいある大きなティーポットを持つ本人",
+   "event": "「顔の半分くらいある」は、本人の顔と並んだ配信の画でしか大きさを見せられない",
+   "shows": "顔の半分くらいある大きなティーポットを持つ本人",
+   "order_ok": "ポットが来たのは皿より前（3:03）。行の順は1位の発表 → 値段 → ポットで、発表と値段の行で答えの皿（3:05〜3:06）を先に見せた",
+   "scene": {
+    "key": "c:6130b240f3be4faa",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "顔の前に大きなポットを見せる",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "c2_05",
+   "in": 417,
+   "out": 470,
+   "row": 15,
+   "note": "写っている物: 本人（配信）。元の声「うまいね」",
+   "event": "本人の声の行。食べた直後に「うまいね」と言う顔が出来事（画と声は配信の同じ秒）",
+   "shows": "ティーハウスで食べて喜ぶ本人（配信）",
+   "scene": {
+    "key": "c:74a817631da0321a",
+    "related": false,
+    "shows_true": false,
+    "selfie": true,
+    "face_event": false,
+    "painted": false,
+    "why": "話しているだけで食べ物が無い",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "f_f48ab159aa",
+   "in": 45,
+   "out": 77,
+   "row": 16,
+   "note": "締めの問い: 2位の店のあやとの動画（video_first の静止画 30% を守る）",
+   "shows": "1切れのザッハトルテと生クリーム（あやとの動画）",
+   "kind": "footage",
+   "scene": {
+    "key": "c:528e321476c8de57",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "食べたい物を問う行に、ザッハトルテの実物",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  },
+  {
+   "src": "f_fb0bdaf92b",
+   "in": 60,
+   "out": 100,
+   "row": 16,
+   "note": "締めの問いの行。ショーケースのメレンゲの山が2回続けて顔と誤検出され、問いの字幕に被る（text_on_face）ので、あやとの動画2カット（2位と1位の店）にした",
+   "shows": "イギリスの紅茶のポットとカップとスコーンのテーブル（あやとの動画）",
+   "kind": "footage",
+   "scene": {
+    "key": "c:e0ed0352d9ed1b90",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "食べたい物を問う行に、紅茶とスコーンの卓",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-03"
+   }
+  }
+ ],
+ "title": {
+  "text": "海外二年無帰国ライバーの一生で絶対食べるべきスイーツ3選！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "lines": [
+   {
+    "text": "海外二年無帰国ライバーの一生で絶対食べるべきスイーツ3選！",
+    "audio": "/dev/shm/tmp-D/voice/swe/p2/01.wav",
+    "tts_text": "[excited]海外にねんむきこくライバーの、一生で絶対食べるべきスイーツさんせん！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "3位は、メレンゲのクロワッサン",
+    "audio": "/dev/shm/tmp-D/voice/swe/p2/02.wav",
+    "tts_text": "[excited]さんいは、メレンゲのクロワッサン",
+    "at": 112
+   },
+   {
+    "text": "黒海のそばのジョージアで、TikTokでも見たことないクロワッサンを食べた！",
+    "audio": "/dev/shm/tmp-D/voice/swe/p2/03.wav",
+    "tts_text": "[surprised]こっかいのそばのジョージアで、ティックトックでも見たことないクロワッサンを食べた！",
+    "at": 170
+   },
+   {
+    "text": "上は生クリームかと思ったら、固まる前のプルプルのメレンゲやった。",
+    "audio": "/dev/shm/tmp-D/voice/swe/p2/04.wav",
+    "tts_text": "[surprised]上は生クリームかと思ったら、固まる前のプルプルのメレンゲやった。",
+    "at": 273,
+    "mood": "up_pop"
+   },
+   {
+    "text": "バターの香りがわーって香って、500円もしただけあるわ。",
+    "audio": "/dev/shm/tmp-D/voice/swe/p2/05.wav",
+    "tts_text": "[happy]バターの香りがわーって香って、五百円もしただけあるわ。",
+    "at": 378
+   },
+   {
+    "text": "2位は、ザッハトルテ",
+    "audio": "/dev/shm/tmp-D/voice/swe/p2/06.wav",
+    "tts_text": "[excited]にいは、ザッハトルテ",
+    "at": 473
+   },
+   {
+    "text": "ウィーンで、元祖ザッハトルテのお店に行った！",
+    "audio": "/dev/shm/tmp-D/voice/swe/p2/07.wav",
+    "tts_text": "[happy]ウィーンで、元祖ザッハトルテのお店に行った！",
+    "at": 522
+   },
+   {
+    "text": "本場のザッハトルテを食べたくて、15分並んで入った。",
+    "audio": "/dev/shm/tmp-D/voice/swe/p2/08.wav",
+    "tts_text": "[confident]本場のザッハトルテを食べたくて、十五分並んで入った。",
+    "at": 596
+   },
+   {
+    "text": "中はシャンデリアがビカビカのゴージャス！",
+    "audio": "/dev/shm/tmp-D/voice/swe/p2/09.wav",
+    "tts_text": "[surprised]なかはシャンデリアがビカビカのゴージャス！",
+    "at": 683
+   },
+   {
+    "text": "食べたら、ちょっと柑橘の酸味があるチョコケーキ！",
+    "audio": "/dev/shm/tmp-D/voice/swe/p2/10.wav",
+    "tts_text": "[delighted]食べたら、ちょっと柑橘の酸味があるチョコケーキ！",
+    "at": 748,
+    "mood": "up_pop"
+   },
+   {
+    "text": "これで1切れ約1,600円！",
+    "audio": "/dev/shm/tmp-D/voice/swe/p2/11.wav",
+    "tts_text": "[surprised]これで、ひときれ、約千六百円！",
+    "at": 826
+   },
+   {
+    "text": "いよいよ、1位の発表！",
+    "audio": "/dev/shm/tmp-D/voice/swe/p2/12.wav",
+    "tts_text": "[nervous]いよいよ、いちいの発表！",
+    "at": 903
+   },
+   {
+    "text": "1位は、イギリスのティーハウスで食べたアフタヌーンティー！",
+    "audio": "/dev/shm/tmp-D/voice/swe/p2/13.wav",
+    "tts_text": "[excited]いちいは、イギリスのティーハウスで食べたアフタヌーンティー！",
+    "at": 949
+   },
+   {
+    "text": "ロンドンのお店で、チップ込みで約6,000円払った。",
+    "audio": "/dev/shm/tmp-D/voice/swe/p2/14.wav",
+    "tts_text": "[surprised]ロンドンのお店で、チップ込みで約六千円払った。",
+    "at": 1035
+   },
+   {
+    "text": "紅茶は、顔の半分くらいあるポットで来た！",
+    "audio": "/dev/shm/tmp-D/voice/swe/p2/15.wav",
+    "tts_text": "[surprised]紅茶は、顔の半分くらいあるポットで来た！",
+    "at": 1119,
+    "mood": "up_pop"
+   },
+   {
+    "text": "うまいね！",
+    "orig_voice": true,
+    "file": "/dev/shm/tmp-D/work/orig_p2_15.wav",
+    "at": 1189
+   },
+   {
+    "text": "みんなが食べてみたいのは、何位？",
+    "audio": "/dev/shm/tmp-D/voice/swe/p2/17.wav",
+    "tts_text": "[curious]みんなが食べてみたいのは、何位？",
+    "at": 1242
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/dev/shm/ls/shorts/videos/sweets-3/p2/spec.json",
+  "fps": 30,
+  "frames": 1314,
+  "seconds": 43.8,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 112,
+    "voice_frames": 104,
+    "cuts": [
+     "f3beea565b 0.30+2.23s",
+     "sweArtP2v01 0:01:00.3+1.50s"
+    ],
+    "line": "海外二年無帰国ライバーの一生で絶対食べるべきスイーツ3選！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 112,
+    "frames": 58,
+    "voice_frames": 50,
+    "cuts": [
+     "fSYAepSlDLI 1:48:33.0+1.93s"
+    ],
+    "line": "3位は、メレンゲのクロワッサン",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 170,
+    "frames": 103,
+    "voice_frames": 95,
+    "cuts": [
+     "fSYAepSlDLI 2:03:08.0+1.73s",
+     "fSYAepSlDLI 1:48:35.2+1.70s"
+    ],
+    "line": "黒海のそばのジョージアで、TikTokでも見たことないクロワッサンを食べた！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 273,
+    "frames": 105,
+    "voice_frames": 97,
+    "cuts": [
+     "fSYAepSlDLI 2:25:00.0+1.73s",
+     "fSYAepSlDLI 2:25:16.0+1.77s"
+    ],
+    "line": "上は生クリームかと思ったら、固まる前のプルプルのメレンゲやった。",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 378,
+    "frames": 95,
+    "voice_frames": 87,
+    "cuts": [
+     "fSYAepSlDLI 2:25:08.0+1.60s",
+     "fSYAepSlDLI 2:25:03.0+1.57s"
+    ],
+    "line": "バターの香りがわーって香って、500円もしただけあるわ。",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 473,
+    "frames": 49,
+    "voice_frames": 41,
+    "cuts": [
+     "f48ab159aa 0.30+1.63s"
+    ],
+    "line": "2位は、ザッハトルテ",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 522,
+    "frames": 74,
+    "voice_frames": 66,
+    "cuts": [
+     "sweArtP2v01 0:00:00.3+2.47s"
+    ],
+    "line": "ウィーンで、元祖ザッハトルテのお店に行った！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 596,
+    "frames": 87,
+    "voice_frames": 79,
+    "cuts": [
+     "fa7e00de51 5.00+1.47s",
+     "sweArtP2v01 0:00:03.0+1.43s"
+    ],
+    "line": "本場のザッハトルテを食べたくて、15分並んで入った。",
+    "telop": null
+   },
+   {
+    "row": 8,
+    "from": 683,
+    "frames": 65,
+    "voice_frames": 57,
+    "cuts": [
+     "fdfa8005c4 0.30+2.17s"
+    ],
+    "line": "中はシャンデリアがビカビカのゴージャス！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 748,
+    "frames": 78,
+    "voice_frames": 70,
+    "cuts": [
+     "fa7e00de51 0.00+1.50s",
+     "f48ab159aa 1.20+1.10s"
+    ],
+    "line": "食べたら、ちょっと柑橘の酸味があるチョコケーキ！",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 826,
+    "frames": 77,
+    "voice_frames": 69,
+    "cuts": [
+     "f48ab159aa 0.10+1.40s",
+     "fdfa8005c4 2.50+1.17s"
+    ],
+    "line": "これで1切れ約1,600円！",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 903,
+    "frames": 46,
+    "voice_frames": 38,
+    "cuts": [
+     "sweGenP2v03 0:01:00.3+1.53s"
+    ],
+    "line": "いよいよ、1位の発表！",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 949,
+    "frames": 86,
+    "voice_frames": 78,
+    "cuts": [
+     "sweGenP2v03 0:00:00.3+1.43s",
+     "sweGenP2v03 0:02:00.3+1.43s"
+    ],
+    "line": "1位は、イギリスのティーハウスで食べたアフタヌーンティー！",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 1035,
+    "frames": 84,
+    "voice_frames": 76,
+    "cuts": [
+     "sweGenP2v03 0:00:00.3+2.80s"
+    ],
+    "line": "ロンドンのお店で、チップ込みで約6,000円払った。",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 1119,
+    "frames": 70,
+    "voice_frames": 62,
+    "cuts": [
+     "sweGenP2v03 0:03:00.3+1.17s",
+     "fqk0KVAqMps 3:03:40.0+1.17s"
+    ],
+    "line": "紅茶は、顔の半分くらいあるポットで来た！",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 1189,
+    "frames": 53,
+    "voice_frames": 45,
+    "cuts": [
+     "fqk0KVAqMps 3:13:43.9+1.77s"
+    ],
+    "line": "うまいね！",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 16,
+    "from": 1242,
+    "frames": 72,
+    "voice_frames": 49,
+    "cuts": [
+     "f48ab159aa 1.50+1.07s",
+     "fb0bdaf92b 2.00+1.33s"
+    ],
+    "line": "みんなが食べてみたいのは、何位？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 331,
+   "raw_voice_s": 52.0,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 37.27,
+   "cps_voiced": 8.88,
+   "video_s": 43.8,
+   "cps_video": 7.56
+  }
+ },
+ "notes": [
+  {
+   "from": 522,
+   "to": 596,
+   "text": "◆カフェ・ザッハー（ウィーン）"
+  }
+ ],
+ "bgm": {
+  "path": "/dev/shm/tmp-D/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ },
+ "sfx": [
+  {
+   "at": 112,
+   "file": "/dev/shm/tmp-D/sfx/hakuryoku.mp3",
+   "db": -4,
+   "note": "3位の発表"
+  },
+  {
+   "at": 473,
+   "file": "/dev/shm/tmp-D/sfx/hakuryoku.mp3",
+   "db": -4,
+   "note": "2位の発表"
+  },
+  {
+   "at": 826,
+   "file": "/dev/shm/tmp-D/sfx/hakuryoku.mp3",
+   "db": -4,
+   "note": "数（1切れ約1,600円）"
+  },
+  {
+   "at": 949,
+   "file": "/dev/shm/tmp-D/sfx/kirakirarin.mp3",
+   "db": -4,
+   "note": "1位の答え"
+  }
+ ]
+}

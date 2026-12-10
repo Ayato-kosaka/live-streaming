@@ -86,6 +86,32 @@ def main() -> int:
         ok("check.py の表に sharpness・hook_picture が在る（下書きでも回る）",
            {"sharpness", "hook_picture"} <= set(C.CHECKS) and {"sharpness", "hook_picture"} <= set(C.DRAFT_CHECKS))
 
+        # `sharpness` は focus.py（ぼけ・ぶれ）と sharp.py（粗い配信の画。F-094）を1つの id で見る（2026-12-10 に寄せた）。
+        # どちらかが落ちれば落ち・線はそれぞれのまま・下書きでは sharp.py を測らない
+        print("[unified]")
+        import sharp as S
+
+        def stub(status):
+            return lambda ctx: {"id": "sharpness", "title": status, "status": status, "summary": status,
+                                "measured": {"n": 1}, "thresholds": {"t": 1}, "problems": [status], "artifacts": []}
+        real = (F.check_sharpness, S.check)
+        try:
+            got = {}
+            for fs, ss in ((PASS, FAIL), (FAIL, PASS), (PASS, PASS), (NA, FAIL), (PASS, HUMAN)):
+                F.check_sharpness, S.check = stub(fs), stub(ss)
+                got[(fs, ss)] = C.CHECKS["sharpness"](cs)
+            F.check_sharpness, S.check = stub(PASS), stub(FAIL)
+            draft = C.CHECKS["sharpness"](C.Ctx(**{**cs.__dict__, "plan": {"draft": True}}))
+        finally:
+            F.check_sharpness, S.check = real
+        ok("check.py の sharpness は、sharp.py だけが落としても落ちる", got[(PASS, FAIL)]["status"] == FAIL)
+        ok("focus.py だけが落としても落ちる", got[(FAIL, PASS)]["status"] == FAIL)
+        ok("両方通れば通る・片方が人が見るなら人が見る・片方が測れなくても、もう片方の落ちで落ちる",
+           got[(PASS, PASS)]["status"] == PASS and got[(PASS, HUMAN)]["status"] == HUMAN and got[(NA, FAIL)]["status"] == FAIL)
+        ok("数と線は focus・stream に分けて残る", set(got[(PASS, FAIL)]["measured"]) == {"focus", "stream"}
+           and set(got[(PASS, FAIL)]["thresholds"]) == {"focus", "stream"})
+        ok("下書きでは sharp.py を測らない（focus.py だけで決める）", draft["status"] == PASS and "stream" not in draft["measured"])
+
         # 1コマを取り出して、加工の組で数を比べる
         rgb = F.read_frames(sharp, [1.0])[0][1]
         base = F.frame_metrics(rgb)

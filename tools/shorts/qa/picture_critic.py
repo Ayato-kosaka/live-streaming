@@ -56,7 +56,7 @@ PRODUCTION = REFS / "production.md"
 MARK = "<!-- ここから下が、担当に渡る字 -->"
 SYSTEM = ("あなたは縦型ショートの画の批評役。渡された字とコマだけを見て、決まった型の JSON だけを返す。"
           "ファイル・道具・往復の記録は使わない。")
-MODEL = "claude-opus-5-5"   # 原稿の批評役（script/critic.py）と同じ
+MODEL = "opus"   # 原稿の批評役（script/critic.py）と同じ
 EFFORT = "high"
 HOOK_STEP = 0.25
 BODY_STEP = 0.5

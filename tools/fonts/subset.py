@@ -349,6 +349,8 @@ SOLO = [
     "travel/france/paris/arrival",
     "travel/france/paris/walk",
     "travel/france/paris/baguette",
+    "travel/france/paris/seine-cruise",
+    "travel/france/paris/first-week",
     "travel/jordan/dead-sea/beach",
     "travel/jordan/amman/food",
     "travel/jordan/amman/walk",
