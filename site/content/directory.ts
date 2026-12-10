@@ -10,6 +10,7 @@ import { LEGENDS } from "@/content/legends";
 import { bookOf } from "@/content/legends/index";
 import { PROJECTS } from "@/content/projects";
 import { MONTHS } from "@/content/months";
+import { PLAY_LEAD } from "@/content/play";
 import { DAY_PAGES, NORDIC_GUIDE_HREF, cityName, dayHref } from "@/content/nordic";
 import { RECIPES, kindLabel } from "@/content/recipes";
 import { STREAM_TYPES } from "@/content/streamTypes";
@@ -101,6 +102,12 @@ const SINGLE: Record<string, Line> = {
     q: q("島をなおしたところ updates 変わった 直した 要望 改良 お知らせ"),
   },
   "/design": { note: "島で使う印と部品の棚", q: q("デザインの見本 design 部品 アイコン") },
+  /* 遊び方の面。**棚に並ぶのは `content/game.ts` の `GAME_PUBLIC` が true になってから**（`lib/pages.ts` の `listed`）。
+     そのほかの棚（建物の外）に並ぶ。表紙・下のボタンからは繋がない */
+  "/play": {
+    note: PLAY_LEAD,
+    q: q("島のくらし play ゲーム game あそぶ 遊ぶ 遊び方 料理 図鑑 おつかい 小鳥 かまど 市場 建物 バルカン"),
+  },
 };
 
 /** 街の探し言葉。**人が書く字**（面の中身の見どころ・食べもの）。無い街は名前と slug だけで引く */
@@ -143,6 +150,14 @@ const CITY_Q: Record<string, Line> = {
     q: q(
       "クロアチア croatia ドゥブロヴニク dubrovnik 城壁 walls ピレ門 pile ストラドゥン stradun スルジ山 srd " +
         "ロクルム lokrum ストン ston モスタル mostar ゲーム・オブ・スローンズ ブロデット brudet ロザタ rožata ユーロ euro アドリア海",
+    ),
+  },
+  /* 2026-12-08 に公開した行く前の街。国の面はまだ無い。探し言葉は面に在る語だけ */
+  "croatia/split": {
+    note: "どんな街か・やりたいこと8選・見どころ・食べもの・買いもの・ことば",
+    q: q(
+      "クロアチア croatia スプリト split ディオクレティアヌス宮殿 diocletian ペリスチル peristil 鐘楼 マリヤン marjan " +
+        "サロナ salona クリス klis トロギル trogir クルカ krka フヴァル hvar アドベント advent ブロデット brudet パシュティツァダ ユーロ euro アドリア海",
     ),
   },
   /* 2026-12-05 に公開した行った街。探し言葉は面に在る語だけ */

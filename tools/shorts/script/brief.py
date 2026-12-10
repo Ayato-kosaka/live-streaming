@@ -1554,7 +1554,38 @@ def suggest_name(vdir: Path, sid: str, qa: Path) -> str:
     return f"{head}{v}"
 
 
-def build_edit_brief(episode: Path, pattern: str | None, about: str, name: str | None, scratch: str | None) -> str:
+SHELF_TOP = 5    # 1枚に並べる棚の上位の数（全部は shelf.json と shelf.jpg）
+
+
+def shelf_block(shelf: Path | None, scratch: str) -> str:
+    """素材の棚（`tools/shorts/footage/shelf.py` の shelf.json）の上位と、外した理由の数。無ければ作りかた。
+
+    原稿を先に書いて画を後から探すと、画の無い行に弱い画が入る（#1690・帳面 F-116）。担当は棚から選ぶ。
+    """
+    if shelf is None or not shelf.exists():
+        return "- **棚がまだ無い。** 画を選ぶ前に作る（下の 1）"
+    d = json.loads(shelf.read_text(encoding="utf-8"))
+    n = d.get("counts") or {}
+    rows = [f"- `{shelf}`（候補 {n.get('candidates')}・棚 {n.get('shelf')}・フック可 {n.get('hook_ok')}・外した {n.get('excluded')}）。"
+            "絵は `shelf.jpg`",
+            "", "| 点 | フック | 素材・秒 | 鮮明さ |", "| --- | --- | --- | --- |"]
+    for c in (d.get("items") or [])[:SHELF_TOP]:
+        t = "" if c.get("t") is None else f"{c['t']:g}〜{c.get('to', c['t']):g}"
+        rows.append(f"| {c.get('score', 0):.0f} | {'○' if c.get('hook_ok') else ''} | `{Path(c['file']).name}` {t} | "
+                    f"{c.get('sharp'):.0f} |")
+    reasons: dict = {}
+    for c in d.get("excluded") or []:
+        r = (c.get("excluded") or ["?"])[0].split("（")[0]
+        reasons[r] = reasons.get(r, 0) + 1
+    if reasons:
+        rows += ["", "- 外した理由: " + "・".join(f"{k} {v}" for k, v in sorted(reasons.items(), key=lambda x: -x[1]))]
+    if d.get("footage_missing"):
+        rows.append(f"- 手元に写しが無い撮影の素材 {len(d['footage_missing'])}本（落として作り直す）")
+    return "\n".join(rows)
+
+
+def build_edit_brief(episode: Path, pattern: str | None, about: str, name: str | None, scratch: str | None,
+                     shelf: Path | None = None) -> str:
     vdir, script, sfx = pick(episode, pattern)
     spec_p = vdir / f"spec{sfx}.json"
     spec = json.loads(spec_p.read_text(encoding="utf-8")) if spec_p.exists() else None
@@ -1599,6 +1630,8 @@ def build_edit_brief(episode: Path, pattern: str | None, about: str, name: str |
         "table": edit_table(c, rows, real, c.title_card),
         "material": material_block(vdir, spec, excerpt, scratch),
         "ledger": edit_ledger_block(),
+        "shelf": shelf_block(shelf, S),
+        "gate_name": f"{rel(vdir)}:{sid}",
         "scratch": S, "bgm": bgm, "name": name, "sid": sid,
         "ep": rel(vdir), "pat_arg": f" --pattern {pattern}" if pattern else "",
         "spec": "$V/" + files["spec"].name, "ov": "$V/" + files["上書き"].name, "edit": "$V/" + files["指示書"].name,
@@ -1632,6 +1665,7 @@ def main() -> int:
     ed.add_argument("--name", help="書き出しの名前（remote.py の --name。既定は検査の記録の版の次）")
     ed.add_argument("--scratch", help="作業の置き場（スクラッチパッド）。手元に開いた素材を探し、鍵・BGM の道を埋める")
     ed.add_argument("--voice-lines", help="1枚は作らず、声に渡す字の雛形を spec の tts_text からこの道に書く")
+    ed.add_argument("--shelf", help="素材の棚（tools/shorts/footage/shelf.py の shelf.json）。上位を1枚に入れる（#1690）")
     for p in (w, c):
         p.add_argument("--ref", action="append", default=[], help="写す参考の略号（reference_beats.md の節。何回でも）")
         p.add_argument("--transcript", action="append", default=[],
@@ -1656,7 +1690,8 @@ def main() -> int:
             print(f"{a.voice_lines}（{len(items)}文・{sum(x['bytes'] for x in items):,}バイト）")
             return 0
         elif a.who == "edit":
-            text = build_edit_brief(Path(a.episode), a.pattern, a.about, a.name, a.scratch)
+            text = build_edit_brief(Path(a.episode), a.pattern, a.about, a.name, a.scratch,
+                                    Path(a.shelf) if a.shelf else None)
         else:
             text = build_writer(a.video, a.range, a.ref, a.about, a.lines, a.chat, a.extra, a.title, a.next)
     except (OSError, KeyError, ValueError) as e:

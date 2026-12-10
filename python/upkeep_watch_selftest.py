@@ -186,7 +186,7 @@ STAYS_OK = """export const STAYS: Stay[] = [
     cities: ["ティラナ"],
     from: "2026-09-28",
     to: "",
-    guide: { name: "アルバニア", href: "/albania", lead: "to: \\"2099-01-01\\" と書いてあっても欄ではない", icon: "mountain" },
+    guides: [{ name: "アルバニア", href: "/albania", from: "2026-10-01", lead: "to: \\"2099-01-01\\" と書いてあっても欄ではない", icon: "mountain" }],
   },
   { country: "hajime", name: "はじめの国", cities: [], from: "2026-10-03", to: "" },
 ];

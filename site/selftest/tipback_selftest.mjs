@@ -666,7 +666,7 @@ console.log("\n# 7. 面の作り直しで足した守り（段・最終確認・
   check("最終確認に、払う額と、届ける数と、メッセージ", chk.text.includes("払う額1,000円") && chk.text.includes("届ける1,000" + TIP_NAME) && chk.text.includes("島の朝ごはん"), chk.text.slice(0, 160));
   check("最終確認に、届くもの（アラート・チャット・配信していないときは出ない・物の発送は無い）",
     ["届くもの", "アラートと、配信のチャットに出ます。", "配信していないときは出ません。", "物の発送はありません。"].every((w) => chk.text.includes(w)), chk.text.slice(0, 200));
-  check("最終確認に、払いかた", chk.text.includes("払いかたクレジットカード・Apple Pay・Google Pay・Link"), "");
+  check("最終確認に、払いかた", chk.text.includes("払いかたクレジットカード・Apple Pay・Google Pay（"), "");
   check("最終確認に、取り消しの条件（取り消せない・返金するとき）",
     ["取り消し", "払ったあとは、取り消せない", "二重に払われたときや、島の不具合のときは、確かめて返金します。"].every((w) => chk.text.includes(w)), "");
   check("最終確認: 押すと何が起きるか（Stripe の支払いの画面に移る）", chk.text.includes("押すと、Stripe の支払いの画面に移ります。"), "");

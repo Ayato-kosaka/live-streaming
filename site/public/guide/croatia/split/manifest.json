@@ -1,0 +1,650 @@
+{
+ "cover": {
+  "src": "/guide/croatia/split/スプリト-観光ガイド-1600.webp",
+  "src_small": "/guide/croatia/split/スプリト-観光ガイド-800.webp",
+  "w": 1600,
+  "h": 900,
+  "alt": "スプリト観光ガイド「「地中海の花」と称えられた街」。冬の日だまりの海から見た、赤い屋根と石の壁の旧市街と鐘楼。遠くに山が連なるスプリトの絵",
+  "kind": "ai",
+  "prompt_note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。旧市街と鐘楼・海は写真を形の手本として渡した。上の3分の1は空。3:2 で描かせて 16:9 に切った。字なし",
+  "titled": true,
+  "og": {
+   "src": "/guide/croatia/split/split-cover-1200x630.jpg",
+   "w": 1200,
+   "h": 630,
+   "alt": "冬の日だまりの海から見た、赤い屋根と石の壁の旧市街と鐘楼。遠くに山が連なるスプリトの絵"
+  },
+  "ld": [
+   {
+    "src": "/guide/croatia/split/split-cover-16x9.jpg",
+    "w": 1200,
+    "h": 675
+   },
+   {
+    "src": "/guide/croatia/split/split-cover-4x3.jpg",
+    "w": 1200,
+    "h": 900
+   },
+   {
+    "src": "/guide/croatia/split/split-cover-1x1.jpg",
+    "w": 1200,
+    "h": 1200
+   }
+  ]
+ },
+ "cover_tall": {
+  "src": "/guide/croatia/split/スプリト-観光ガイド-縦-1600.webp",
+  "src_small": "/guide/croatia/split/スプリト-観光ガイド-縦-800.webp",
+  "w": 1600,
+  "h": 2000,
+  "alt": "スプリト観光ガイド「「地中海の花」と称えられた街」。海から見た、赤い屋根と石の壁の旧市街と鐘楼。遠くに山が連なるスプリトの絵",
+  "kind": "ai",
+  "prompt_note": "横と同じ頼みかたで縦に。2:3 で描かせて 4:5 に切った。字なし",
+  "titled": true
+ },
+ "areamap": {
+  "src": "/guide/croatia/split/スプリト-見どころマップ-地区分け-1200.webp",
+  "src_small": "/guide/croatia/split/スプリト-見どころマップ-地区分け-800.webp",
+  "w": 1200,
+  "h": 1500,
+  "alt": "スプリトの見どころマップ（地区分け）。宮殿周辺・ヴァロシュ周辺・マリヤン丘周辺の3つの地区を色で分け、名前を書いた絵地図。宮殿・聖十字教会・魚市場・マリヤン丘の展望台・メシュトロヴィッチ美術館・ポリュド競技場・バチヴィツェ海岸の目印の絵と名前つき",
+  "kind": "ai",
+  "prompt_note": "OpenStreetMap（OpenFreeMap のベクトルタイル）から作った字の無い下敷き（道・公園・海・3つの地区の色・目印7か所の番号。guide_art.py layout）を渡し、その配置どおりに、家と木を描かない水彩の地図として描かせた。北が上。地区の名前・題の帯・目印の名前は描かせず、こちらで面と同じ丸ゴシックで焼いた（番号の点は足さない）。サロナ・クリス・トロギル・クルカ・フヴァル・ブラチは地図の外",
+  "baked": true,
+  "areas": [
+   {
+    "id": "palace",
+    "name": "宮殿周辺",
+    "label": [
+     "宮殿周辺"
+    ],
+    "local": "Dioklecijanova palača",
+    "color": "#ffd98a",
+    "x": 0.87,
+    "y": 0.81,
+    "source": [
+     "https://en.wikipedia.org/wiki/Diocletian%27s_Palace",
+     "https://en.wikivoyage.org/wiki/Split"
+    ],
+    "w": 0.2233,
+    "h": 0.0687
+   },
+   {
+    "id": "varos",
+    "name": "ヴァロシュ周辺",
+    "label": [
+     "ヴァロシュ周辺"
+    ],
+    "local": "Varoš",
+    "color": "#d9ccf5",
+    "x": 0.62,
+    "y": 0.5,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Split"
+    ],
+    "w": 0.3483,
+    "h": 0.0687
+   },
+   {
+    "id": "marjan",
+    "name": "マリヤン丘周辺",
+    "label": [
+     "マリヤン丘周辺"
+    ],
+    "local": "Marjan",
+    "color": "#ffc4d2",
+    "x": 0.22,
+    "y": 0.6,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Split"
+    ],
+    "w": 0.3483,
+    "h": 0.0687
+   }
+  ],
+  "bbox": {
+   "west": 16.4065,
+   "east": 16.448,
+   "south": 43.489,
+   "north": 43.534
+  },
+  "beyond": [],
+  "base": {
+   "by": "© OpenStreetMap contributors",
+   "licence": "https://www.openstreetmap.org/copyright"
+  },
+  "painted": [
+   {
+    "name": "スプリト 見どころマップ",
+    "x": 0.5,
+    "y": 0.0468,
+    "w": 1.0,
+    "h": 0.0936
+   },
+   {
+    "name": "宮殿",
+    "x": 0.84,
+    "y": 0.595,
+    "w": 0.0833,
+    "h": 0.0407
+   },
+   {
+    "name": "聖十字教会",
+    "x": 0.5,
+    "y": 0.72,
+    "w": 0.1633,
+    "h": 0.0407
+   },
+   {
+    "name": "魚市場",
+    "x": 0.72,
+    "y": 0.735,
+    "w": 0.11,
+    "h": 0.0407
+   },
+   {
+    "name": "マリヤン丘",
+    "x": 0.16,
+    "y": 0.75,
+    "w": 0.1633,
+    "h": 0.0407
+   },
+   {
+    "name": "メシュトロヴィッチ美術館",
+    "x": 0.22,
+    "y": 0.86,
+    "w": 0.27,
+    "h": 0.0667
+   },
+   {
+    "name": "ポリュド競技場",
+    "x": 0.615,
+    "y": 0.415,
+    "w": 0.2167,
+    "h": 0.0407
+   },
+   {
+    "name": "バチヴィツェ",
+    "x": 0.84,
+    "y": 0.915,
+    "w": 0.19,
+    "h": 0.0407
+   }
+  ]
+ },
+ "food": {
+  "crni-rizot": {
+   "src": "/guide/croatia/split/food-crni-rizot-800.webp",
+   "src_small": "/guide/croatia/split/food-crni-rizot-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "イカ墨で真っ黒に炊いたリゾットに、コウイカの小さな切れをのせた深皿",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "rizot-hobotnica": {
+   "src": "/guide/croatia/split/food-rizot-hobotnica-800.webp",
+   "src_small": "/guide/croatia/split/food-rizot-hobotnica-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "タコの足の切れをのせた、黄みのクリーム色のリゾットの皿",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "salata-hobotnica": {
+   "src": "/guide/croatia/split/food-salata-hobotnica-800.webp",
+   "src_small": "/guide/croatia/split/food-salata-hobotnica-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "輪切りのタコにミニトマト・赤玉ねぎ・黒オリーブを合わせた、小さな鉢のサラダ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "brudet": {
+   "src": "/guide/croatia/split/food-brudet-800.webp",
+   "src_small": "/guide/croatia/split/food-brudet-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "赤みのあるソースに魚の切り身がごろごろ入った、魚のシチューの鉢",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "lignje": {
+   "src": "/guide/croatia/split/food-lignje-800.webp",
+   "src_small": "/guide/croatia/split/food-lignje-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "グリルしたイカとレモン、黄色いポレンタの皿",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "gavuni": {
+   "src": "/guide/croatia/split/food-gavuni-800.webp",
+   "src_small": "/guide/croatia/split/food-gavuni-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "丸ごと素揚げにした小イワシを山盛りにした大皿とレモン",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "buzara": {
+   "src": "/guide/croatia/split/food-buzara-800.webp",
+   "src_small": "/guide/croatia/split/food-buzara-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "貝とエビをにんにくと白ワインで煮た、パセリの浮く鍋",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "kamenice": {
+   "src": "/guide/croatia/split/food-kamenice-800.webp",
+   "src_small": "/guide/croatia/split/food-kamenice-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "氷にのせた生牡蠣の皿とレモン",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "bakalar": {
+   "src": "/guide/croatia/split/food-bakalar-800.webp",
+   "src_small": "/guide/croatia/split/food-bakalar-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "白く煮た塩だらとじゃがいもの皿、オリーブ油が光る",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "pasticada": {
+   "src": "/guide/croatia/split/food-pasticada-800.webp",
+   "src_small": "/guide/croatia/split/food-pasticada-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ニョッキを添えた、濃いこげ茶のソースの牛肉の煮込みの皿",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "gregada": {
+   "src": "/guide/croatia/split/food-gregada-800.webp",
+   "src_small": "/guide/croatia/split/food-gregada-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "魚の切り身と貝の入った、白っぽい魚介のシチューの鉢",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "pod-pekom": {
+   "src": "/guide/croatia/split/food-pod-pekom-800.webp",
+   "src_small": "/guide/croatia/split/food-pod-pekom-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "金属の蓋を外した、焼けた子羊とじゃがいもの鉄の鍋",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "prsut": {
+   "src": "/guide/croatia/split/food-prsut-800.webp",
+   "src_small": "/guide/croatia/split/food-prsut-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "薄く切った生ハムとチーズ、オリーブの盛り合わせ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "paski-sir": {
+   "src": "/guide/croatia/split/food-paski-sir-800.webp",
+   "src_small": "/guide/croatia/split/food-paski-sir-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "パグ島のチーズの小さな塊と、薄く切った切れ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "punjena-paprika": {
+   "src": "/guide/croatia/split/food-punjena-paprika-800.webp",
+   "src_small": "/guide/croatia/split/food-punjena-paprika-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ひき肉を詰めた赤いピーマンを、トマトソースに立てた皿",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "sarma": {
+   "src": "/guide/croatia/split/food-sarma-800.webp",
+   "src_small": "/guide/croatia/split/food-sarma-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "キャベツで巻いたロールキャベツの鍋",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "soparnik": {
+   "src": "/guide/croatia/split/food-soparnik-800.webp",
+   "src_small": "/guide/croatia/split/food-soparnik-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "スイスチャードを詰めた、薄い半月形の焼きたてパイ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "cevapi": {
+   "src": "/guide/croatia/split/food-cevapi-800.webp",
+   "src_small": "/guide/croatia/split/food-cevapi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "小さな棒の形に焼いたひき肉と、生の玉ねぎ、平たいパン",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "fritule": {
+   "src": "/guide/croatia/split/food-fritule-800.webp",
+   "src_small": "/guide/croatia/split/food-fritule-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "粉砂糖をかけた、小さな丸い揚げ菓子の山",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "krostule": {
+   "src": "/guide/croatia/split/food-krostule-800.webp",
+   "src_small": "/guide/croatia/split/food-krostule-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "リボンのようにねじって揚げた、薄くさくさくの菓子",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "palacinke": {
+   "src": "/guide/croatia/split/food-palacinke-800.webp",
+   "src_small": "/guide/croatia/split/food-palacinke-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "丸めて粉砂糖をかけたクレープ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "plavac-mali": {
+   "src": "/guide/croatia/split/food-plavac-mali-800.webp",
+   "src_small": "/guide/croatia/split/food-plavac-mali-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "字の無いラベルの赤ワインのボトルとグラス",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "malvazija": {
+   "src": "/guide/croatia/split/food-malvazija-800.webp",
+   "src_small": "/guide/croatia/split/food-malvazija-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "字の無いラベルの白ワインのボトルとグラス",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "prosek": {
+   "src": "/guide/croatia/split/food-prosek-800.webp",
+   "src_small": "/guide/croatia/split/food-prosek-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "小さなグラスに入った琥珀色の甘口ワイン",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "rakija": {
+   "src": "/guide/croatia/split/food-rakija-800.webp",
+   "src_small": "/guide/croatia/split/food-rakija-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "字の無いガラス瓶の蒸留酒と、小さなグラス",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "ozujsko": {
+   "src": "/guide/croatia/split/food-ozujsko-800.webp",
+   "src_small": "/guide/croatia/split/food-ozujsko-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "字の無いラベルのビールの瓶と、泡のたったグラス",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "bevanda": {
+   "src": "/guide/croatia/split/food-bevanda-800.webp",
+   "src_small": "/guide/croatia/split/food-bevanda-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "水で割った薄い赤ワインの背の高いグラス",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  },
+  "pipi-orela": {
+   "src": "/guide/croatia/split/food-pipi-orela-800.webp",
+   "src_small": "/guide/croatia/split/food-pipi-orela-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "字の無い小さなガラス瓶の炭酸飲料2本とストロー",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。見た目は Wikipedia の説明と写真に合わせた。字なし"
+  }
+ },
+ "buy": {
+  "olive": {
+   "src": "/guide/croatia/split/buy-olive-800.webp",
+   "src_small": "/guide/croatia/split/buy-olive-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "字の無いガラス瓶のオリーブ油と、パンを浸した小皿",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（ブラウスは品そのもの）。瓶・袋・箱は字なし"
+  },
+  "rakija": {
+   "src": "/guide/croatia/split/buy-rakija-800.webp",
+   "src_small": "/guide/croatia/split/buy-rakija-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "字の無いガラス瓶の蒸留酒2本と、小さなグラス",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（ブラウスは品そのもの）。瓶・袋・箱は字なし"
+  },
+  "vino": {
+   "src": "/guide/croatia/split/buy-vino-800.webp",
+   "src_small": "/guide/croatia/split/buy-vino-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "字の無いラベルの赤ワインのボトル2本と、ぶどうの房",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（ブラウスは品そのもの）。瓶・袋・箱は字なし"
+  },
+  "honey": {
+   "src": "/guide/croatia/split/buy-honey-800.webp",
+   "src_small": "/guide/croatia/split/buy-honey-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "はちみつの小瓶と、はちみつをのせた木のスプーン",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（ブラウスは品そのもの）。瓶・袋・箱は字なし"
+  },
+  "lavender": {
+   "src": "/guide/croatia/split/buy-lavender-800.webp",
+   "src_small": "/guide/croatia/split/buy-lavender-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ラベンダーの束と、小さな油の瓶",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（ブラウスは品そのもの）。瓶・袋・箱は字なし"
+  },
+  "prsut": {
+   "src": "/guide/croatia/split/buy-prsut-800.webp",
+   "src_small": "/guide/croatia/split/buy-prsut-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "吊るした生ハムの塊と、ナイフと薄い切れ",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（ブラウスは品そのもの）。瓶・袋・箱は字なし"
+  },
+  "paski-sir": {
+   "src": "/guide/croatia/split/buy-paski-sir-800.webp",
+   "src_small": "/guide/croatia/split/buy-paski-sir-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "パグ島のチーズの丸い塊",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（ブラウスは品そのもの）。瓶・袋・箱は字なし"
+  },
+  "pazar": {
+   "src": "/guide/croatia/split/buy-pazar-800.webp",
+   "src_small": "/guide/croatia/split/buy-pazar-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "果物と野菜を山に積んだ、市場のかご",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（ブラウスは品そのもの）。瓶・袋・箱は字なし"
+  },
+  "soda": {
+   "src": "/guide/croatia/split/buy-soda-800.webp",
+   "src_small": "/guide/croatia/split/buy-soda-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "字の無い小さなガラス瓶の炭酸飲料2本",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（ブラウスは品そのもの）。瓶・袋・箱は字なし"
+  }
+ },
+ "do": {
+  "palace": {
+   "src": "/guide/croatia/split/do-palace-1200.webp",
+   "src_small": "/guide/croatia/split/do-palace-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "宮殿の中の、古い石の壁とアーチに挟まれた石畳の道。遠くを歩く小さな後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。宮殿・鐘楼・マリヤン・リヴァ・サロナ・クリス・クルカは写真を形の手本として渡した（写真のふりはさせない）。冬の旅なのでアドベントとクルカは冬の空気で描いた。seafood は料理の卓の絵。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/croatia/split/do-palace-1200.webp",
+     "src_small": "/guide/croatia/split/do-palace-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "bell": {
+   "src": "/guide/croatia/split/do-bell-1200.webp",
+   "src_small": "/guide/croatia/split/do-bell-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "鐘楼の上から見下ろす、赤い屋根と青い海と島。手すりのそばの小さな後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。宮殿・鐘楼・マリヤン・リヴァ・サロナ・クリス・クルカは写真を形の手本として渡した（写真のふりはさせない）。冬の旅なのでアドベントとクルカは冬の空気で描いた。seafood は料理の卓の絵。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/croatia/split/do-bell-1200.webp",
+     "src_small": "/guide/croatia/split/do-bell-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "marjan": {
+   "src": "/guide/croatia/split/do-marjan-1200.webp",
+   "src_small": "/guide/croatia/split/do-marjan-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "松の森の丘の道から、遠くの街と島を見下ろす絵。小さな後ろ姿の人",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。宮殿・鐘楼・マリヤン・リヴァ・サロナ・クリス・クルカは写真を形の手本として渡した（写真のふりはさせない）。冬の旅なのでアドベントとクルカは冬の空気で描いた。seafood は料理の卓の絵。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/croatia/split/do-marjan-1200.webp",
+     "src_small": "/guide/croatia/split/do-marjan-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "advent": {
+   "src": "/guide/croatia/split/do-advent-1200.webp",
+   "src_small": "/guide/croatia/split/do-advent-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "冬の夕暮れ、小さな明かりの飾りと大観覧車が灯る海ぞいの遊歩道。コートの小さな後ろ姿の2人の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。宮殿・鐘楼・マリヤン・リヴァ・サロナ・クリス・クルカは写真を形の手本として渡した（写真のふりはさせない）。冬の旅なのでアドベントとクルカは冬の空気で描いた。seafood は料理の卓の絵。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/croatia/split/do-advent-1200.webp",
+     "src_small": "/guide/croatia/split/do-advent-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "salona": {
+   "src": "/guide/croatia/split/do-salona-1200.webp",
+   "src_small": "/guide/croatia/split/do-salona-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "草の中に円形に残る、古代の闘技場の石の跡。見渡す小さな後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。宮殿・鐘楼・マリヤン・リヴァ・サロナ・クリス・クルカは写真を形の手本として渡した（写真のふりはさせない）。冬の旅なのでアドベントとクルカは冬の空気で描いた。seafood は料理の卓の絵。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/croatia/split/do-salona-1200.webp",
+     "src_small": "/guide/croatia/split/do-salona-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "klis": {
+   "src": "/guide/croatia/split/do-klis-1200.webp",
+   "src_small": "/guide/croatia/split/do-klis-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "岩の稜線に立つ石の要塞と、下に広がる街と海。城壁に立つ小さな後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。宮殿・鐘楼・マリヤン・リヴァ・サロナ・クリス・クルカは写真を形の手本として渡した（写真のふりはさせない）。冬の旅なのでアドベントとクルカは冬の空気で描いた。seafood は料理の卓の絵。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/croatia/split/do-klis-1200.webp",
+     "src_small": "/guide/croatia/split/do-klis-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "krka": {
+   "src": "/guide/croatia/split/do-krka-1200.webp",
+   "src_small": "/guide/croatia/split/do-krka-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "冬の静かな滝。葉の落ちた木の通路から、幾筋もの水が落ちるのを眺める小さな後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。宮殿・鐘楼・マリヤン・リヴァ・サロナ・クリス・クルカは写真を形の手本として渡した（写真のふりはさせない）。冬の旅なのでアドベントとクルカは冬の空気で描いた。seafood は料理の卓の絵。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/croatia/split/do-krka-1200.webp",
+     "src_small": "/guide/croatia/split/do-krka-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "seafood": {
+   "src": "/guide/croatia/split/do-seafood-1200.webp",
+   "src_small": "/guide/croatia/split/do-seafood-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "木の卓に、赤い魚のシチューと黒いリゾット、パンとオリーブ油の皿。パンをちぎる手の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。宮殿・鐘楼・マリヤン・リヴァ・サロナ・クリス・クルカは写真を形の手本として渡した（写真のふりはさせない）。冬の旅なのでアドベントとクルカは冬の空気で描いた。seafood は料理の卓の絵。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/croatia/split/do-seafood-1200.webp",
+     "src_small": "/guide/croatia/split/do-seafood-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  }
+ }
+}

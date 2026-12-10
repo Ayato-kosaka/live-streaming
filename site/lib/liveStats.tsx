@@ -10,6 +10,7 @@ import {
 } from "@/lib/api";
 import { uidNow } from "@/lib/auth";
 import { hereKey } from "@/lib/hereKey";
+import { heldOf, type Held } from "@/lib/held";
 import { STATS_FALLBACK } from "@/content/site";
 
 /**
@@ -245,6 +246,37 @@ export function useResidentShow(): Map<string, ResidentShow> {
       const next = new Map<string, ResidentShow>();
       for (const r of s.residents) if (r.icon) next.set(r.icon, r);
       setM(next);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [gen]);
+  return m;
+}
+
+/**
+ * 持たせている料理（決定の記録 0057）。**キャラクターの書類ID → 料理と位置。**
+ *
+ * 島・図鑑・カードは、これを見て絵の上に料理を重ねる（`components/ui/HeldDish.tsx`）。
+ * `useResidentShow` と同じ `load()` を使うので、**往復は増えない。**
+ *
+ * **持っている人が1人も居なければ、何も変えない**（state を立て直さない）。
+ * 持たせていない人の面は、前と1画素も変わらない（C-14）。
+ * 本人の `/me` は、着替えの口が返す `wearing.dish` のほうが新しいので、そちらを先に見る。
+ */
+export function useHeld(): Map<string, Held> {
+  const [m, setM] = useState<Map<string, Held>>(() => new Map());
+  const gen = useStateGen();
+  useEffect(() => {
+    let alive = true;
+    load().then((s) => {
+      if (!alive || !s?.held) return;
+      const next = new Map<string, Held>();
+      for (const [id, raw] of Object.entries(s.held)) {
+        const h = heldOf(raw);
+        if (h) next.set(id, h);
+      }
+      if (next.size) setM(next);
     });
     return () => {
       alive = false;

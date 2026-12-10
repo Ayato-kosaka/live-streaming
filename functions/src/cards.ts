@@ -42,7 +42,7 @@
 
 import {logger} from "firebase-functions";
 import * as admin from "firebase-admin";
-import {keysOf} from "./islandCharacter";
+import {heldOf, keysOf, type Held} from "./islandCharacter";
 import {capHit} from "./capWatch";
 import {
   CARDS,
@@ -303,6 +303,12 @@ type Book = {
   dupChannel: Set<string>;
   /** `lookupKeys` の鍵 → 書類ID。**2人に付いた鍵は入っていない** */
   byKey: Keys;
+  /**
+   * 書類ID → 持たせている料理（着せ替えの枠 `dish`。決定の記録 0057）。
+   * **同じ1回の読みから作る。** 島の `/state` が `held` として返す
+   * （`heldByIcon`）。持っていない人は入っていない。
+   */
+  held: Map<string, Held>;
 };
 
 /** 温かいインスタンスに持つ名簿。 */
@@ -341,8 +347,11 @@ async function characterBook(): Promise<Book> {
      もう片方は使えるから。 */
   const twiceChannel = new Set<string>();
   const twiceKey = new Set<string>();
+  const held = new Map<string, Held>();
   snap.forEach((d) => {
     const v = d.data() ?? {};
+    const h = heldOf((v.wearing ?? {}).dish);
+    if (h) held.set(d.id, h);
     /* **`channelId` が先。** 変わらない値で引ければ、名前は見なくてよい。 */
     const cid = typeof v.channelId === "string" ? v.channelId.trim() : "";
     if (cid) {
@@ -363,7 +372,7 @@ async function characterBook(): Promise<Book> {
   });
   twiceChannel.forEach((k) => byChannel.delete(k));
   twiceKey.forEach((k) => byKey.delete(k));
-  const book = {byChannel, dupChannel: twiceChannel, byKey};
+  const book = {byChannel, dupChannel: twiceChannel, byKey, held};
   cached = {at: now, book};
   return book;
 }
@@ -450,6 +459,31 @@ export async function charactersByChannel():
     return (await characterBook()).byChannel;
   } catch (e) {
     logger.warn("character book failed", String(e));
+    return null;
+  }
+}
+
+/**
+ * **書類ID → 持たせている料理。** 島の `/state` の `held`（決定の記録 0057）。
+ *
+ * 名簿は `characterBook` の1回の読み（5分の控え）を使い回す。**料理のために
+ * 名簿を引き直さない**（島を開くたびに 104件の読みが増える）。
+ * 返すのは書類IDと料理と位置だけ。書類IDは図鑑（`GET /characters`）が
+ * 誰にでも返している値で、名前もチャンネルも乗らない。
+ *
+ * **読めなかったら `null`。** 空の表は「誰も持っていない」なので、
+ * 読めなかった回を同じ顔で返さない。
+ * @return {Promise<Record<string, Held> | null>} 書類ID → 料理と位置
+ */
+export async function heldByIcon(): Promise<Record<string, Held> | null> {
+  try {
+    const out: Record<string, Held> = {};
+    (await characterBook()).held.forEach((h, id) => {
+      out[id] = h;
+    });
+    return out;
+  } catch (e) {
+    logger.warn("held dishes failed", String(e));
     return null;
   }
 }

@@ -628,6 +628,12 @@ function GotRow({ got, thisYear }: { got: FundGot; thisYear: number }) {
       </p>
       <p className="fd-gotwho">{got.who || "（名前なし）"}</p>
       {got.text && <p className="fd-gottext">{got.text}</p>}
+      {/* 応援所で書いてもらったキャラクターの希望（決定の記録 0050）。机でだけ読む。配信には出ない */}
+      {got.wish && (
+        <p className="fd-gotwish">
+          <b>キャラクターの希望</b> {got.wish}
+        </p>
+      )}
 
       {state === "ask" ? (
         <div className="fd-replay">
@@ -1050,6 +1056,81 @@ function SpendPart({
   );
 }
 
+/**
+ * いまの目標の使いみち（決定の記録 0050）。**応援所（`/tip`）の上に、目標の名前と一緒に出る**（`GET /state` の `fundGoal`）。
+ * 書き換えるのは使いみちだけで、目標の日付・名前・額はそのまま送り直す（同じ書類に `use` を足すだけ。前の目標は閉じない）。
+ * 空にして出すと、応援所は決まった1行だけになる。
+ */
+function GoalUse({
+  now,
+  onBox,
+  onGoals,
+}: {
+  now: FundGoal;
+  onBox: (b: FundBox) => void;
+  onGoals: (f: (cur: FundGoal[] | null) => FundGoal[]) => void;
+}) {
+  const { token } = useAuth();
+  const [v, setV] = useState(now.use ?? "");
+  const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [err, setErr] = useState("");
+  const same = v.trim() === (now.use ?? "");
+
+  const save = async () => {
+    setState("sending");
+    setErr("");
+    try {
+      const t = await token();
+      if (!t) throw new Error("ログインしなおしてください");
+      const r = await addFundGoal({ from: now.from, label: now.label, yen: now.yen, use: v.trim() }, t);
+      if (r.box) onBox(r.box);
+      onGoals((cur) =>
+        (cur ?? []).map((g) => {
+          if (g.id !== now.id) return g;
+          const next: FundGoal = { ...g };
+          delete next.use;
+          return r.goal.use ? { ...next, use: r.goal.use } : next;
+        }),
+      );
+      setState("done");
+    } catch (e) {
+      setErr(sayable(e));
+      setState("error");
+    }
+  };
+
+  return (
+    <Fold title="いまの目標の使いみち" lead={now.use ? "応援所に出ています" : "まだありません"}>
+      <label className="nph-post-row">
+        <span>使いみち</span>
+        <textarea
+          value={v}
+          rows={3}
+          maxLength={120}
+          placeholder="飛行機代、カフェ、SIM。"
+          onChange={(e) => {
+            setV(e.target.value);
+            setState("idle");
+          }}
+        />
+      </label>
+      <button className="mp-send" disabled={same || state === "sending"} onClick={save}>
+        {state === "sending" ? "出しています…" : "応援所に出す"}
+      </button>
+      {state === "done" && (
+        <p className="nph-ok">
+          <Icon name="check" size={13} /> 応援所に出ました。
+        </p>
+      )}
+      {state === "error" && (
+        <p className="err">
+          <Icon name="alert" size={13} /> できませんでした。{err}
+        </p>
+      )}
+    </Fold>
+  );
+}
+
 function GoalPart({
   now,
   done,
@@ -1116,6 +1197,7 @@ function GoalPart({
 
   return (
     <>
+      {now && <GoalUse key={now.id} now={now} onBox={onBox} onGoals={onGoals} />}
       <Fold title="めざすものを変える" open={!now}>
         <label className="nph-post-row">
           <span>いつから</span>

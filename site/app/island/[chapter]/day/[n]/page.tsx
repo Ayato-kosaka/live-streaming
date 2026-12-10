@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { share } from "@/lib/share";
+import { cardImage, share } from "@/lib/share";
+import { LASTMOD } from "@/lib/lastmod";
 import { lead, ymd } from "@/lib/seoText";
 import { JsonLd, articleLd } from "@/lib/jsonld";
 import { notFound } from "next/navigation";
@@ -124,7 +125,12 @@ export async function generateMetadata({
     title: `${dayName(day)} ${way} — 北欧ヒッチハイク`,
     /* 一文の無い日がある（`lead?`）。**器の一文に落とさない**——落ちると
        その日の面が、島ぜんぶと同じことを名乗る。日付と道のりから作る */
-    description: lead(`${day.date ? `${ymd(day.date)}、` : ""}北欧ヒッチハイクの${dayName(day)}（${way}）。`, day.lead ?? ""),
+    /* 80字に届かない日は、面の「この日、何が起きたか」（日誌）の頭の文から足す。一文にもう在る文は足さない（2026-12-08） */
+    description: lead(
+      `${day.date ? `${ymd(day.date)}、` : ""}北欧ヒッチハイクの${dayName(day)}（${way}）。`,
+      day.lead ?? "",
+      ...(NORDIC_LOG[day.id]?.body ?? "").split(/(?<=。)/).filter((x) => x && !(day.lead ?? "").includes(x)),
+    ),
     path: dayHref(day),
   });
 }
@@ -551,7 +557,8 @@ export default async function NordicDayPage({ params }: { params: Promise<{ chap
 
   return (
     <PageShell crumbs={crumbsOf(dayHref(day))}>
-      {/* その日の記録の名札（#1262）。日付は面の頭に見えているその日 */}
+      {/* その日の記録の名札（#1262）。日付は面の頭に見えているその日。更新日は日誌とショートの日（索引の `<lastmod>` と同じ1つ）。
+          絵は貼られたときの顔と同じ1枚（`nordic` の札）——段の写真は幅 250 で、記事の絵には小さい（2026-12-08） */}
       {day.date && (
         <JsonLd
           data={articleLd({
@@ -559,6 +566,8 @@ export default async function NordicDayPage({ params }: { params: Promise<{ chap
             headline: dayName(day),
             description: day.lead ?? `${dayName(day)}の記録`,
             datePublished: day.date,
+            dateModified: LASTMOD.nordicDay(day.id),
+            image: cardImage("nordic"),
           })}
         />
       )}

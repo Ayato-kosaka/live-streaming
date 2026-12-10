@@ -18,7 +18,7 @@
 - 節の名前（企画書5章の並び。`SECTIONS`）と、★の言葉（5章の6「必食／行けたら／余裕があれば」。`STARS`）
 - 地域のカードの欄の名前（6章の表の頭「主食・油・よく食べるもの」。`REGION_LABELS`）
 - 数える単位とゴール（3章「1回の食事＝1食」・題の「100食」。`GOAL`）
-- 字に組むもの: 始まる日（「ごろ」と出す。面は日付だけ言い、あと◯日は言わない）・値段（現地の額と円、換算した日）・本人の言葉の場面
+- 字に組むもの: 始まる日（入る便を取るまでは「ごろ」と出す。`booked` が true なら外す。面は日付だけ言い、あと◯日は言わない）・値段（現地の額と円、換算した日）・本人の言葉の場面
 
 材料を直したら焼き直す。焼いたもの（`site/content/legends/<企画>.ts`）は**手で直さない**。
 """
@@ -308,7 +308,8 @@ def build(b: dict, slug: str) -> dict:
         "slug": slug,
         "updated": b["updated"],
         "meta": meta,
-        "start": f"{jp_date(meta['start'])}ごろ {meta['from']}から",
+        # 入る便を取るまでは見立ての日なので「ごろ」。取ったら book.json の `booked` を true にして外す（#1618）
+        "start": f"{jp_date(meta['start'])}{'' if b.get('booked') else 'ごろ'} {meta['from']}から",
         "goal": GOAL,
         "sections": sections,
         "stars": STARS,

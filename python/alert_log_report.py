@@ -25,7 +25,8 @@
 | 列 | 中身 |
 | --- | --- |
 | 受けた | `notificationReceived` のうち、本物の投げ銭（スパチャ・Doneru。試しを除く） |
-| 出した | `notificationDisplayed` のうち、本物の投げ銭 |
+| 出した | `notificationDisplayed` のうち、本物の投げ銭（同じ通知を二重に出したものは1件に数える） |
+| 二重に出した | 1つの回で、同じ `notification_id` の `notificationDisplayed` が2回目以降に来たもの（ID が null のものは除く） |
 | 演出が出た | `fxPlan` が動画で出すと決めて、`fxVideoFailed` が来なかったもの |
 | 出なかった | `fxPlan` が動画を外した（理由つき）＋動画が止まった（`fxVideoFailed`） |
 | 動画の段でない | `fxPlan` が「その額・その日は動画の段ではない」と言ったもの（`off` `still` `noTier`） |
@@ -41,7 +42,13 @@
 `id` では結べない。
 
 **異常** は、本物・試し・もう一度のどれでも、演出が出なかった・`fxPlan` 抜け・
-`fxVideoFailed`・`fxPrepLate` のどれかが1件でもあったもの。
+二重に出した・`fxVideoFailed`・`fxPrepLate` のどれかが1件でもあったもの。
+
+**二重に出した** は 12/9 の配信で起きた（1件目の用意のあいだに2件目が届き、面が同じ1件目を
+もう一度出した。`index.tsx` の `headBusyRef`）。2回目を新しい通知として数えると、1件目の
+`fxPlan` が2回目のほうに結ばれて、1件目が「`fxPlan` 抜け」に化けて見えた。いまは2回目を
+同じ通知に寄せ、その通知の段は**あとに決めたほう**（画面に残ったほう）で読む。
+`--detail` では、その行に ID を出さずに「直前と同じ通知」（または「通知N と同じ通知」）と印を付ける。
 
 **`fxPlan` は季節のテーマがある日だけ出る**（`index.tsx`）。季節の外で回すと、
 出した投げ銭が全部「抜け」に数えられる——この道具は季節のあいだに使う。
@@ -136,6 +143,8 @@ class Note:
     plan: dict | None = None
     prep_late: bool = False
     video_failed: str | None = None
+    #: 同じ通知をもう一度出した（このあとの `fxPlan` は、あとに決めたほうで上書きする）
+    dup: bool = False
 
     def outcome(self) -> tuple[str, str | None]:
         """("ok" | "novideo" | "missed" | "noplan", 理由)"""
@@ -164,6 +173,10 @@ class Session:
     device: str = "?"
     orphan_plans: int = 0
     held_failed: int = 0
+    #: 同じ `notification_id` の `notificationDisplayed` が2回目以降に来た数
+    dup_displayed: int = 0
+    #: `rows` の何行目が二重か → 印（ID は出さない。「直前と同じ通知」など）
+    dup_marks: dict = field(default_factory=dict)
 
     @property
     def probe(self) -> bool:
@@ -190,6 +203,8 @@ class Session:
             out.append(f"演出が出なかった {len(missed)}")
         if noplan:
             out.append(f"fxPlan 抜け {len(noplan)}")
+        if self.dup_displayed:
+            out.append(f"二重に出した {self.dup_displayed}")
         if self.events["fxVideoFailed"]:
             out.append(f"fxVideoFailed {self.events['fxVideoFailed']}")
         if self.events["fxPrepLate"]:
@@ -212,7 +227,10 @@ def summarize(rows: list[dict]) -> list[Session]:
                                    or datetime.min.replace(tzinfo=timezone.utc),
                                    _ts(r.get("received_at")) or datetime.min.replace(tzinfo=timezone.utc)))
         cur: Note | None = None
-        for r in s.rows:
+        # 出した通知の ID → (何番目の通知か（s.notes の1から。お金でないものは None）, その Note)
+        seen: dict[str, tuple[int | None, Note | None]] = {}
+        last_shown: str | None = None
+        for idx, r in enumerate(s.rows):
             ev = str(r.get("event") or "")
             d = _data(r.get("data"))
             s.events[ev] += 1
@@ -223,6 +241,19 @@ def summarize(rows: list[dict]) -> list[Session]:
             if ev == "notificationReceived" and d.get("type") in MONEY:
                 s.received[kind_of(d)] += 1
             elif ev == "notificationDisplayed":
+                nid = r.get("notification_id")
+                key = str(nid) if nid is not None else None
+                if key is not None and key in seen:
+                    # 二重に出した。新しい通知に数えない（数えると、前の1件の fxPlan がこちらに結ばれて「抜け」に化ける）
+                    no, cur = seen[key]
+                    s.dup_displayed += 1
+                    s.dup_marks[idx] = ("直前と同じ通知" if key == last_shown
+                                        else f"通知{no}と同じ通知" if no else "前と同じ通知")
+                    if cur is not None:
+                        cur.dup = True
+                    last_shown = key
+                    continue
+                last_shown = key
                 if d.get("type") in MONEY:
                     yen = d.get("jpy") if d.get("type") == "superchat" else d.get("amount")
                     cur = Note(kind=kind_of(d), yen=yen if isinstance(yen, (int, float)) else None,
@@ -230,8 +261,11 @@ def summarize(rows: list[dict]) -> list[Session]:
                     s.notes.append(cur)
                 else:
                     cur = None
+                if key is not None:
+                    seen[key] = (len(s.notes) if cur is not None else None, cur)
             elif ev == "fxPlan":
-                if cur is not None and cur.plan is None:
+                # 二重に出した通知は、あとに決めた段が画面に残る（前の段を上書きする）
+                if cur is not None and (cur.plan is None or cur.dup):
                     cur.plan = d
                 else:
                     # 結ぶ先の「出した」が窓の外（前の窓）にある
@@ -270,9 +304,9 @@ def _why_text(notes: list, want: str) -> str:
 
 def table(sessions: list[Session]) -> str:
     """配信ごとの表（Markdown）。**数と段と時刻だけ。**"""
-    head = ("| 開いた（JST） | 端末 | 版 | 受けた | 出した | 演出が出た | 出なかった | 動画の段でない | "
+    head = ("| 開いた（JST） | 端末 | 版 | 受けた | 出した | 二重に出した | 演出が出た | 出なかった | 動画の段でない | "
             "fxPlan 抜け | 待った ms（中央/最大） | 遅れて用意 | 動画が止まった | 試し・もう一度 | 異常 |")
-    lines = [head, "|" + " --- |" * 14]
+    lines = [head, "|" + " --- |" * 15]
     for s in sessions:
         real = s.real()
         waits = _waits(real)
@@ -283,7 +317,7 @@ def table(sessions: list[Session]) -> str:
         bad = s.anomalies()
         lines.append(
             f"| {s.opened().astimezone(JST):%m/%d %H:%M} | {s.device} | {', '.join(sorted(s.commits)) or '—'} "
-            f"| {s.received['real']} | {len(real)} "
+            f"| {s.received['real']} | {len(real)} | {s.dup_displayed} "
             f"| {sum(1 for n in real if n.outcome()[0] == 'ok')} "
             f"| {_why_text(real, 'missed')} | {_why_text(real, 'novideo')} "
             f"| {sum(1 for n in real if n.outcome()[0] == 'noplan')} | {wait} "
@@ -309,6 +343,7 @@ def digest(sessions: list[Session], since: datetime, until: datetime) -> dict:
         "fx_ok": sum(1 for n in notes if n.kind == "real" and n.outcome()[0] == "ok"),
         "missed": sum(1 for n in notes if n.outcome()[0] == "missed"),
         "noplan": sum(1 for n in notes if n.outcome()[0] == "noplan"),
+        "dup_displayed": sum(s.dup_displayed for s in sessions),
         "fx_prep_late": sum(s.events["fxPrepLate"] for s in sessions),
         "fx_video_failed": sum(s.events["fxVideoFailed"] for s in sessions),
         "anomaly": any(s.anomalies() for s in sessions),
@@ -396,16 +431,20 @@ def detail(sessions: list[Session]) -> str:
         for i, note in enumerate(s.notes, 1):
             o, why = note.outcome()
             p = note.plan or {}
-            out.append(f"- 通知{i}（{note.kind}）段 {p.get('tier', '—')} → {o}{f'（{why}）' if why else ''}")
+            out.append(f"- 通知{i}（{note.kind}）段 {p.get('tier', '—')} → {o}{f'（{why}）' if why else ''}"
+                       f"{' — 二重に出した' if note.dup else ''}")
         out.append("")
         out.append("| 開いてから | JST | 出来事 | 中身 |")
         out.append("| ---: | --- | --- | --- |")
-        for r in s.rows:
+        for idx, r in enumerate(s.rows):
             ev = str(r.get("event") or "")
             t = _ts(r.get("logged_at")) or _ts(r.get("received_at"))
             rel = f"{(t - s.opened()).total_seconds():.1f}" if t else "?"
             jst = t.astimezone(JST).strftime("%H:%M:%S.%f")[:-3] if t else "?"
-            out.append(f"| {rel} | {jst} | {ev} | {_pick(ev, _data(r.get('data')))} |")
+            mark = s.dup_marks.get(idx)
+            # 二重に出した行には印（ID は出さない）
+            ev_txt = f"{ev} **二重: {mark}**" if mark else ev
+            out.append(f"| {rel} | {jst} | {ev_txt} | {_pick(ev, _data(r.get('data')))} |")
         out.append("")
     return "\n".join(out) if out else "（投げ銭のあった回はありません）"
 

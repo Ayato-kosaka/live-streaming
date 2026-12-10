@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { share } from "@/lib/share";
+import { ymd } from "@/lib/seoText";
 import Link from "next/link";
 import PageShell, { PageHead } from "@/components/ui/PageShell";
 import { crumbsOf } from "@/lib/pages";
@@ -19,10 +20,11 @@ import { Vid } from "@/components/streams/Vid";
 import { H, Rec, Sheet, Zone } from "@/components/streams/Sheet";
 import { ArtCam, ArtMedal, ArtStamp } from "@/components/streams/Art";
 
+/* 題と一文に、面の頭と同じ数（何回・何日・いつから）を足す（2026-12-08。題 25字・一文 80字の線） */
 export const metadata: Metadata = share({
   key: "streams",
-  title: "あやとの配信の5つの型",
-  description: "クッキング、おさんぽ、アプリ作り、企画会議、月末配信。あやとの YouTube 生配信は5つの型でできています。型ごとに、まず見てほしい回つき。",
+  title: `あやとの配信の${STREAM_TYPES.length}つの型 — ${STATS_FALLBACK.streams}回の生配信から`,
+  description: `クッキング、おさんぽ、アプリ作り、企画会議、月末配信。あやとの YouTube 生配信は${STREAM_TYPES.length}つの型でできています。型ごとに、まず見てほしい回つき。${ymd(STATS_FALLBACK.since)}から${STATS_FALLBACK.streams}回、${STATS_FALLBACK.streamDays}日配信した。`,
   path: "/streams",
 });
 

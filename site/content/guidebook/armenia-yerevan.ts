@@ -553,7 +553,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "街のまん中の広場。楕円の広場と、音楽に合わせて動く噴水の池からなる。まわりの5つの建物は、ピンクと黄色の凝灰岩で建てた、アルメニアの模様を使った新古典様式。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Republic+Square+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Republic+Square+Yerevan",
     "src": [
      {
       "name": "Wikipedia「Republic Square, Yerevan」",
@@ -601,7 +601,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "1階と、上まで行く中のエスカレーターはただ。カフェスジアン美術館の展示は大人1,000ドラム（約440円）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Cascade+Complex+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Cascade+Complex+Yerevan",
     "todo": [
      "cascade"
     ],
@@ -668,7 +668,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "アルメニアの写本を世界でいちばん多く持つ、博物館と研究所を兼ねた古文書館。前に、アルメニア文字を作ったメスロプ・マシュトツの像が立つ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Matenadaran+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Matenadaran+Yerevan",
     "src": [
      {
       "name": "Wikipedia「Matenadaran」",
@@ -721,7 +721,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "記念碑はいつでも入れる。博物館は火〜日曜の11時〜16時で、入場はただ"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tsitsernakaberd+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tsitsernakaberd+Yerevan",
     "src": [
      {
       "name": "Wikipedia「Tsitsernakaberd」",
@@ -792,7 +792,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "勝利公園から街を見下ろす女性の像。1967年に、スターリンの像に代えて立てた。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Mother+Armenia+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Mother+Armenia+Yerevan",
     "todo": [
      "cascade"
     ],
@@ -843,7 +843,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "アルメニア使徒教会でいちばん大きな大聖堂。キリスト教の国になって1700年を記念して、2001年にできた。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Saint+Gregory+the+Illuminator+Cathedral+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Saint+Gregory+the+Illuminator+Cathedral+Yerevan",
     "src": [
      {
       "name": "Wikipedia「Saint Gregory the Illuminator Cathedral, Yerevan」",
@@ -891,7 +891,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "18世紀にイランのハーンが建てたシーア派のモスク。街のまん中に残るいちばん古い建物の1つで、いまアルメニアで礼拝をしているただ1つのモスク。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Blue+Mosque+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Blue+Mosque+Yerevan",
     "src": [
      {
       "name": "Wikipedia「Blue Mosque, Yerevan」",
@@ -950,7 +950,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "土曜・日曜"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Vernissage+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Vernissage+Yerevan",
     "todo": [
      "vernissage"
     ],
@@ -1006,7 +1006,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "博物館と遺跡で1,000ドラム（約440円）、遺跡だけなら500ドラム。火〜日曜の10時半〜16時半"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Erebuni+Fortress+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Erebuni+Fortress+Yerevan",
     "src": [
      {
       "name": "Wikipedia「Erebuni Fortress」",
@@ -1054,7 +1054,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "1933年に開いた、オペラとバレエの劇場。設計は街の計画を手がけた建築家タマニャン。前は自由広場。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Yerevan+Opera+Theatre&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Yerevan+Opera+Theatre",
     "src": [
      {
       "name": "Wikipedia「Yerevan Opera Theatre」",
@@ -1118,7 +1118,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "2,000ドラム（約880円）。火〜土曜の11時〜18時、日曜は11時〜17時"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=History+Museum+of+Armenia+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=History+Museum+of+Armenia+Yerevan",
     "src": [
      {
       "name": "Wikipedia「History Museum of Armenia」",
@@ -1166,7 +1166,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "アララトの名前でブランデーを造る工場。フラズダン川を見下ろす建物は1953年にでき、敷地の中にアララト博物館がある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Yerevan+Brandy+Company&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Yerevan+Brandy+Company",
     "todo": [
      "brandy"
     ],
@@ -1211,7 +1211,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "タシール・モールの近くの、屋根つきの大きな市場。果物と野菜、ドライフルーツ、肉、干したハーブの売り場がある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=GUM+Market+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=GUM+Market+Yerevan",
     "src": [
      {
       "name": "Wikivoyage「Armenia」",
@@ -1254,7 +1254,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "オペラ座と共和国広場を結ぶ、歩行者の通り。2008年に開いた。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Northern+Avenue+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Northern+Avenue+Yerevan",
     "src": [
      {
       "name": "Wikivoyage「Yerevan」",
@@ -1302,7 +1302,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "1,000ドラム（約440円）。毎日10時〜17時半"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Sergei+Parajanov+Museum+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Sergei+Parajanov+Museum+Yerevan",
     "src": [
      {
       "name": "Wikipedia「Sergei Parajanov Museum」",
@@ -1350,7 +1350,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "街の南西、フラズダン渓谷の先にある人造の湖。1963年に造られ、広さは57.45ha。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Yerevan+Lake&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Yerevan+Lake",
     "src": [
      {
       "name": "Wikipedia「Yerevan Lake」",
@@ -1422,7 +1422,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "イオニア式の柱が並ぶ神殿で、キリスト教より前のアルメニアのいちばんの象徴。旧ソ連でただ1つ、ほぼ形の残るヘレニズムの建物。1679年の地震で崩れ、1970年代に建て直した。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Garni+Temple&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Garni+Temple",
     "todo": [
      "garni"
     ],
@@ -1473,7 +1473,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "山を半分掘って造った修道院で、ユネスコの世界遺産。4世紀にグレゴリウスが洞窟の泉に開き、いまの本堂は1215年にできた。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Geghard+Monastery+Garni&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Geghard+Monastery+Garni",
     "todo": [
      "garni"
     ],
@@ -1519,7 +1519,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "アザト川が削ったガルニ渓谷の壁に、六角の玄武岩の柱が並ぶ。上の岬にガルニ神殿が建つ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Symphony+of+Stones+Garni&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Symphony+of+Stones+Garni",
     "todo": [
      "garni"
     ],
@@ -1570,7 +1570,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "アルメニア使徒教会の総本山。言い伝えでは301〜303年にグレゴリウスが建て、世界でいちばん古い大聖堂とされることが多い。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Etchmiadzin+Cathedral+Vagharshapat&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Etchmiadzin+Cathedral+Vagharshapat",
     "todo": [
      "etchmiadzin"
     ],
@@ -1621,7 +1621,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "618年に、アルメニアのキリスト教化の話に出てくるローマの乙女フリプシメの墓の上に建てた教会。アルメニアの古い建築の傑作とされる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Saint+Hripsime+Church+Vagharshapat&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Saint+Hripsime+Church+Vagharshapat",
     "todo": [
      "etchmiadzin"
     ],
@@ -1667,7 +1667,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "643〜652年に建てた大聖堂の跡。外が円い三層の建物で、中世のアルメニアの建物では他に例が無い。小さな博物館がある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Zvartnots+Cathedral+Vagharshapat&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Zvartnots+Cathedral+Vagharshapat",
     "todo": [
      "etchmiadzin"
     ],
@@ -1723,7 +1723,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "トルコとの国境の近く、アララト平原の修道院。国の守護聖人グレゴリウスが王に13年閉じ込められた所で、巡礼の地。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Khor+Virap+Monastery+Lusarat&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Khor+Virap+Monastery+Lusarat",
     "todo": [
      "khorvirap"
     ],
@@ -1769,7 +1769,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "セヴァン湖の北西の半島に建つ修道院で、874年にできた。もとは島だったが、スターリンの時代に湖の水を抜いて水面が約20m下がり、半島になった。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Sevanavank&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Sevanavank",
     "todo": [
      "sevan"
     ],
@@ -1835,7 +1835,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "エレバンのゴルツァラナイン駅の近くから、イェゲグナゾル行きのマルシュルートカ（乗合バス）で1時間半〜2時間、2,000ドラム（2025年4月）。8時〜18時に出る"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Noravank+Monastery+Areni&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Noravank+Monastery+Areni",
     "src": [
      {
       "name": "Wikipedia「Noravank」",
@@ -1870,77 +1870,77 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     "id": "erebuni",
     "name": "エレブニ要塞",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Erebuni+Fortress+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Erebuni+Fortress+Yerevan",
     "km": 4.7
    },
    {
     "id": "yerevanlake",
     "name": "エレバン湖",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Yerevan+Lake&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Yerevan+Lake",
     "km": 3.4
    },
    {
     "id": "garni",
     "name": "ガルニ神殿",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Garni+Temple&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Garni+Temple",
     "km": 20
    },
    {
     "id": "geghard",
     "name": "ゲガルド修道院",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Geghard+Monastery+Garni&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Geghard+Monastery+Garni",
     "km": 26
    },
    {
     "id": "symphony",
     "name": "石のシンフォニー",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Symphony+of+Stones+Garni&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Symphony+of+Stones+Garni",
     "km": 21
    },
    {
     "id": "etchmiadzin",
     "name": "エチミアジン大聖堂",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Etchmiadzin+Cathedral+Vagharshapat&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Etchmiadzin+Cathedral+Vagharshapat",
     "km": 19
    },
    {
     "id": "hripsime",
     "name": "聖フリプシメ教会",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Saint+Hripsime+Church+Vagharshapat&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Saint+Hripsime+Church+Vagharshapat",
     "km": 17
    },
    {
     "id": "zvartnots",
     "name": "ズヴァルトノツ古代遺跡",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Zvartnots+Cathedral+Vagharshapat&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Zvartnots+Cathedral+Vagharshapat",
     "km": 15
    },
    {
     "id": "khorvirap",
     "name": "ホル・ヴィラップ修道院",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Khor+Virap+Monastery+Lusarat&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Khor+Virap+Monastery+Lusarat",
     "km": 34
    },
    {
     "id": "sevanavank",
     "name": "セヴァナヴァンク",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Sevanavank&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Sevanavank",
     "km": 60
    },
    {
     "id": "noravank",
     "name": "ノラヴァンク修道院",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Noravank+Monastery+Areni&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Noravank+Monastery+Areni",
     "km": 82
    }
   ],
@@ -1991,7 +1991,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "豚・羊・鶏・牛のどれでも作る。カラスの品書きのホロヴァツは鶏。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Khorovats+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Khorovats+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "places": [
      "karas"
     ],
@@ -2031,7 +2031,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "ひき肉が何の肉かは、出どころに書かれていない。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kebab+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kebab+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "kinds": [
      "local",
      "quick"
@@ -2075,7 +2075,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "アート・ランチ（食堂）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Lavash+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Lavash+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "places": [
      "artlunch"
     ],
@@ -2130,7 +2130,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "中の肉が何の肉かは、品書きに書かれていない。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dolma+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dolma+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "places": [
      "karas"
     ],
@@ -2165,7 +2165,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "カラス（郷土料理のチェーン）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Khash+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Khash+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "places": [
      "karas"
     ],
@@ -2200,7 +2200,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "カラス（郷土料理のチェーン）・アート・ランチ（食堂）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Harissa+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Harissa+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "places": [
      "karas",
      "artlunch"
@@ -2231,7 +2231,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "カラス（郷土料理のチェーン）・アート・ランチ（食堂）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Spas+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Spas+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "places": [
      "karas",
      "artlunch"
@@ -2271,7 +2271,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "のせるひき肉は牛か羊が多い。オストとカラスの品書きは牛肉。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Lahmajo+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Lahmajo+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "places": [
      "tunlahmajo",
      "mertaghe",
@@ -2331,7 +2331,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "オスト（ラフマジョとハチャプリ）・アート・ランチ（食堂）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Khachapuri+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Khachapuri+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "places": [
      "ost",
      "artlunch"
@@ -2382,7 +2382,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "トゥマニャン・シャウルマの品書きには鶏と豚がある。マスター・クラスの品書きは鶏。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Shaurma+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Shaurma+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "places": [
      "tumanyan",
      "masterclass"
@@ -2418,7 +2418,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "刻んだ香草と青い野菜を包んだ平たいパン。アルツァフとシュニクのアルメニア人の料理。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Jingalov+Hats+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Jingalov+Hats+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "kinds": [
      "local"
     ],
@@ -2454,7 +2454,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "中の肉が何の肉かは、出どころに書かれていない。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Manti+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Manti+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "places": [
      "mertaghe"
     ],
@@ -2493,7 +2493,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "アート・ランチの品書きのキュフタは牛肉。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Kufta+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kufta+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "places": [
      "artlunch"
     ],
@@ -2528,7 +2528,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "肉を詰める作りもあり、何の肉かは出どころに書かれていない。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ghapama+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ghapama+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "kinds": [
      "local",
      "sweets"
@@ -2556,7 +2556,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "牛肉で作る、干して塩漬けにした辛いソーセージ。トルコのスジュクより詰まっていて辛い。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Sujukh+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Sujukh+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "kinds": [
      "local"
     ],
@@ -2583,7 +2583,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "発酵させたふっくらしたパン。指で筋をつけて形を作り、甘い紅茶を塗って焼くので皮が金色になる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Matnakash+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Matnakash+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "kinds": [
      "local"
     ],
@@ -2610,7 +2610,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "何世紀も前からある、アルメニアのヨーグルト。冷やして食べると、夏の暑い日にさっぱりする。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Matsun+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Matsun+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "kinds": [
      "local"
     ],
@@ -2637,7 +2637,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "アート・ランチ（食堂）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Gata+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gata+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "places": [
      "artlunch"
     ],
@@ -2687,7 +2687,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "グランド・キャンディのポンチク屋"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ponchik+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ponchik+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "places": [
      "grandcandy"
     ],
@@ -2717,7 +2717,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "あんずの学名プルヌス・アルメニアカは、アルメニアにちなむ。生でも、干しても食べる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tsiran+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tsiran+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "kinds": [
      "sweets"
     ],
@@ -2760,7 +2760,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "カラス（郷土料理のチェーン）・オスト（ラフマジョとハチャプリ）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tan+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tan+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "places": [
      "karas",
      "ost"
@@ -2791,7 +2791,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "アルメニアの人はコニャックとも呼ぶ。熟成が長いほど味がまろやかで、値段も上がる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Konyak+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Konyak+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "kinds": [
      "drinks"
     ],
@@ -2821,7 +2821,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "アルメニアにしかない赤ぶどうの品種。アレニ村の近くの洞窟で、2007年に世界でいちばん古いワインの醸造所の跡が見つかった。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Areni+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Areni+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "kinds": [
      "drinks"
     ],
@@ -2851,7 +2851,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "果物だけで造る蒸留酒。いちばん人気は桑の実のトゥティ・オギ。セイヨウサンシュユ・梨・あんず・桃のものもある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Oghi+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Oghi+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "kinds": [
      "drinks"
     ],
@@ -2877,7 +2877,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     "id": "karas",
     "name": "カラス（郷土料理のチェーン）",
     "what": "郷土料理のチェーン。品書きに鶏のホロヴァツ（3,730ドラム）・ドルマ（2,160ドラム）・ハシュ（2,730ドラム）・ハリサ（1,370ドラム）・スパス（950ドラム）・ラフマジョ（480ドラム）・タン。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Karas+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Karas+Yerevan",
     "src": [
      {
       "name": "Glovo「KARAS」（配達の品書き）",
@@ -2893,7 +2893,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     "id": "artlunch",
     "name": "アート・ランチ（食堂）",
     "what": "スープと家庭料理の食堂。品書きにハリサ（930ドラム）・スパス（560ドラム）・キュフタ（1,080ドラム）・ガタ（100gで250ドラム）・ラヴァシュ（50gで60ドラム）・ハチャプリ・タン。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Art+Lunch+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Art+Lunch+Yerevan",
     "src": [
      {
       "name": "Glovo「Art Lunch」（配達の品書き）",
@@ -2909,7 +2909,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     "id": "tunlahmajo",
     "name": "トゥン・ラフマジョ（ラフマジョの店）",
     "what": "とても安いラフマジョの店で、いつも地元の人でいっぱい。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tun+Lahmajo+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tun+Lahmajo+Yerevan",
     "src": [
      {
       "name": "Wikivoyage「Yerevan」",
@@ -2923,7 +2923,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     "id": "mertaghe",
     "name": "メル・タゲ（ラフマジョの店）",
     "what": "トゥマニャン通りの小さなラフマジョの店。マンティと、地方のラザニアに似たノラハルスもある。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Mer+Taghe+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Mer+Taghe+Yerevan",
     "src": [
      {
       "name": "Wikivoyage「Yerevan」",
@@ -2938,7 +2938,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     "id": "ost",
     "name": "オスト（ラフマジョとハチャプリ）",
     "what": "安い軽食の店。品書きにラフマジョ（1,400ドラム）・メグレリ風のハチャプリ（3,500ドラム）・タン（500ドラム）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=OST+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=OST+Yerevan",
     "src": [
      {
       "name": "Glovo「OST」（配達の品書き）",
@@ -2958,7 +2958,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     "id": "tumanyan",
     "name": "トゥマニャン・シャウルマ",
     "what": "エレバン風のシャウルマの地元のチェーンで、街に十数店ある。品書きに鶏のシャウルマ（XL 1,950ドラム）・豚のシャウルマ（XL 2,050ドラム）。どちらも細く削ったじゃがいもを巻く。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tumanyan+Shaurma+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tumanyan+Shaurma+Yerevan",
     "src": [
      {
       "name": "Wikivoyage「Yerevan」",
@@ -2977,7 +2977,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     "id": "masterclass",
     "name": "マスター・クラス（シャウルマとラフマジョ）",
     "what": "シャウルマとラフマジョの店。品書きに鶏のシャウルマ（小さいもので820ドラム）・ラフマジョ（1,100ドラム）・タン。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Master+Class+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Master+Class+Yerevan",
     "src": [
      {
       "name": "Glovo「Master Class」（配達の品書き）",
@@ -2991,7 +2991,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     "id": "grandcandy",
     "name": "グランド・キャンディのポンチク屋",
     "what": "ソ連の時代のポンチク屋のあとに入った、菓子の会社グランド・キャンディの店。揚げたてのポンチクを安く出し、地元で作った飴とチョコレートも売る。10時〜20時。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ponchikanots+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ponchikanots+Yerevan",
     "src": [
      {
       "name": "Wikivoyage「Yerevan」",
@@ -3022,7 +3022,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "土産の定番。街なかにアララトの工場のブランデーだけを売る店がいくつもあり、空港の免税店でも買える。熟成が長いほど高い。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=ARARAT+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=ARARAT+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "flags": {
      "alcohol": true
     },
@@ -3049,7 +3049,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "アルメニアにしかない赤ぶどうの品種アレニのワイン。ヴァヨツ・ゾルの高い所のぶどう畑で多く育つ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Areni+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Areni+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "flags": {
      "alcohol": true
     },
@@ -3076,7 +3076,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "ヴェルニサージュ（週末の青空市）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D5%80%D5%A1%D5%B5%D5%AF%D5%A1%D5%AF%D5%A1%D5%B6+%D5%A3%D5%B8%D6%80%D5%A3+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D5%80%D5%A1%D5%B5%D5%AF%D5%A1%D5%AF%D5%A1%D5%B6+%D5%A3%D5%B8%D6%80%D5%A3+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "places": [
      "vernissage"
     ],
@@ -3113,7 +3113,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "ヴェルニサージュ（週末の青空市）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D4%BD%D5%A1%D5%B9%D6%84%D5%A1%D6%80+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D4%BD%D5%A1%D5%B9%D6%84%D5%A1%D6%80+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "places": [
      "vernissage"
     ],
@@ -3145,7 +3145,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "ヴェルニサージュ（週末の青空市）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%D4%B4%D5%B8%D6%82%D5%A4%D5%B8%D6%82%D5%AF+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%D4%B4%D5%B8%D6%82%D5%A4%D5%B8%D6%82%D5%AF+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "places": [
      "vernissage"
     ],
@@ -3177,7 +3177,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "グム市場"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dried+fruits+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dried+fruits+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "places": [
      "gum"
     ],
@@ -3214,7 +3214,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "すももやあんず、さくらんぼを薄い板に干したもの。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ttu+lavash+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ttu+lavash+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "src": [
      {
       "name": "Wikivoyage「Armenia」",
@@ -3233,7 +3233,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     },
     "body": "アルメニアでは、とれるものはほとんど何でも瓶に詰める。くるみの実のジャムや、サジー（チチハン）のジャムが土産になる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Chichkhan+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Chichkhan+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "src": [
      {
       "name": "Wikivoyage「Yerevan」",
@@ -3257,7 +3257,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
       "text": "グランド・キャンディのポンチク屋"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Grand+Candy+%D4%B5%D6%80%D6%87%D5%A1%D5%B6&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Grand+Candy+%D4%B5%D6%80%D6%87%D5%A1%D5%B6",
     "places": [
      "grandcandy"
     ],
@@ -3275,7 +3275,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     "id": "vernissage",
     "name": "ヴェルニサージュ（週末の青空市）",
     "what": "土曜と日曜に開く青空の市。古いじゅうたん・木彫り・バックギャモンの盤・絵・みやげ・古い磁器・刺しゅう・石の細工・楽器が並ぶ。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Vernissage+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Vernissage+Yerevan",
     "src": [
      {
       "name": "Wikivoyage「Armenia」",
@@ -3295,7 +3295,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     "id": "gum",
     "name": "グム市場",
     "what": "タシール・モールの近くの、屋根つきの大きな市場。果物と野菜、ドライフルーツ、肉、干したハーブの売り場がある。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=GUM+Market+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=GUM+Market+Yerevan",
     "src": [
      {
       "name": "Wikivoyage「Armenia」",
@@ -3309,7 +3309,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     "id": "grandcandy",
     "name": "グランド・キャンディのポンチク屋",
     "what": "ソ連の時代のポンチク屋のあとに入った、菓子の会社グランド・キャンディの店。揚げたてのポンチクを安く出し、地元で作った飴とチョコレートも売る。10時〜20時。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ponchikanots+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ponchikanots+Yerevan",
     "src": [
      {
       "name": "Wikivoyage「Yerevan」",
@@ -4028,7 +4028,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
     "address": "Babayan street 23/4, Yerevan 0037",
     "tel": "+374-11-52-30-10",
     "note": "エレバンに日本の大使館がある。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Embassy+of+Japan+in+Armenia+Yerevan&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Embassy+of+Japan+in+Armenia+Yerevan",
     "src": [
      {
       "name": "外務省 海外安全ホームページ（アルメニア 安全対策基礎データ。2024年6月20日更新）",
@@ -4045,7 +4045,7 @@ export const YEREVAN: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-11-23",
- "updated": "2026-11-23",
- "hash": "c0fbe59ef0e4c843"
+ "updated": "2026-12-08",
+ "hash": "2a28eab41c4b3968"
 }
 /* END GUIDE */;

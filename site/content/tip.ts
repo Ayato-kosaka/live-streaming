@@ -36,9 +36,51 @@ export const tipYen = (n: number): string => `${n.toLocaleString("ja-JP")}円`;
 /**
  * 支払いの画面（Stripe）で出している払いかた。応援所の面（あらましと最終確認）が言う。
  * **出しているものだけを書く**（PayPay は使えるようになるまで書かない。#1479）。
+ * Link（Stripe のかんたん支払い）は出さない（決定の記録 0050。ダッシュボードで切る）。
  * 特商法の表記（`app/tokushoho/page.tsx` の「支払い方法」）にも同じ並びがある。替えるときは両方を直す。
  */
-export const TIP_PAY_WAYS = ["クレジットカード", "Apple Pay", "Google Pay", "Link"] as const;
+export const TIP_PAY_WAYS = ["クレジットカード", "Apple Pay", "Google Pay"] as const;
+
+/* ---------------------------------------------------------------- 応援所の札（決定の記録 0050） */
+
+/**
+ * 使いみちの札（`components/tip/TipUse.tsx`）の題と1行目。字は**あやとが書いた文面のまま**（#1469 の受け入れ 2回目・2026-12-09）。
+ * あやとの1行目の末尾には絵文字が付いていたが、面には置かない（`docs/island-design.md` 1章。例外はない。印も足さない）。
+ *
+ * 2行目からは**いまの目標の名前と使いみち**で、ここには書かない（目標の行の `label`・`use`。机で書く。`GET /state` の `fundGoal`）。
+ * 2行目の字の形は `tipGoalLine`。
+ */
+export const TIP_USE_HEAD = "あやとへの投げ銭のお約束ごと";
+/** 1行目（折ってよい塊ごと） */
+export const TIP_USE_LEAD: readonly string[] = ["頂いた応援は", "すべて配信で使います"];
+/**
+ * 2行目。`いまの目標は「つぎの旅」です！`。名前は机で書く字なので長さが決まらない。塊に切らず（`Phrase` にしない）、
+ * 狭い幅ではふつうに折る（`Phrase` の塊は折れないので、長い名前だとはみ出す）
+ */
+export const tipGoalLine = (label: string): string => `いまの目標は「${label}」です！`;
+
+/**
+ * 入力の紙の下で、案内鳥がしゃべる並び（`components/tip/TipGains.tsx`）。頭の字と並びは**あやとが書いた文面のまま、この順**
+ * （#1469 の受け入れ 2回目・2026-12-09。「これらあやと島案内鳥に説明してもらいましょう」）。言い換えない。
+ *
+ * 1行目の裏づけは **`docs/island-money.md` 1章**（貯金箱の式）。貯金箱は島の投げ銭を**手数料を引かずに**足し、
+ * スーパーチャットは ÷ 2 で足す。だから「貯金箱に全額」「スーパーチャットは50%」は貯金箱の決まりのとおり。
+ * 式が変わったら、あちらを直してからここを直す。ほかの投げ銭の場所は、あやとの字にあるスーパーチャットのほかは書かない。
+ *
+ * 字は**折ってよい塊ごと**に切ってある（`Phrase`）。塊は折れないので、1つを 320px の吹き出しに収まる長さ
+ * （太字で15字・注で18字まで）にする。つなげた字があやとの文面と同じかは `tools/tip/tip_screens.mjs` が見る。
+ */
+export const TIP_GAINS_HEAD = "あやと島から投げ銭すると";
+export const TIP_GAINS: readonly { head: readonly string[]; body?: readonly string[] }[] = [
+  {
+    head: ["手数料が0円！"],
+    body: ["送り側の手数料が掛からず、", "貯金箱に全額入ります。", "（YouTube の", "スーパーチャットは50%）"],
+  },
+  { head: ["配信の画面に、", "スペシャル演出つきで出せる"] },
+  { head: ["100円から、", "あなたのキャラクターを", "あやとが作る"] },
+  { head: ["キャラクターの", "着せ替えをして、", "投げ銭演出に出せる"] },
+  { head: ["今後、", "あやと島ゲームなどにも、", "少しずつ特典を", "広げていく予定です！"] },
+];
 
 /* ---------------------------------------------------------------- 配信エフェクト */
 
@@ -78,6 +120,17 @@ export type TipEffectId = TipEffect["id"];
 /** 知っている演出の id か（台帳・アラートの1枚から読んだ字を確かめる） */
 export const isTipEffect = (v: unknown): v is TipEffectId =>
   typeof v === "string" && TIP_EFFECTS.some((e) => e.id === v);
+
+/**
+ * 「演出なし」の印（決定の記録 0050）。**演出の表には入れない**（表は段ごとの演出の並び）。
+ * これで払うと、名前・額・メッセージのアラートだけが出る（`app/alertbox/tipfx/pick.ts`）。
+ * **Functions にも写しがある**（`functions/src/tip.ts`。3c が同じ字かを見る）。
+ */
+export const TIP_FX_NONE = "none";
+export type TipFx = TipEffectId | typeof TIP_FX_NONE;
+
+/** 演出の表の id か「なし」か（下書き・台帳から読んだ字を確かめる） */
+export const isTipFx = (v: unknown): v is TipFx => v === TIP_FX_NONE || isTipEffect(v);
 
 /** その額の段の下の端（円）。200 円より下・読めない額は 0（演出の無い段） */
 const stepOf = (yen: number): number => {

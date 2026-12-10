@@ -1,6 +1,7 @@
 // 依存なし（RN/Expo標準で動きます）
 
 import type { AlertViewer, AlertboxCharacter } from "./types";
+import type { Held } from "@/site/lib/held";
 
 /** ゼロ幅系や制御文字など、目に見えない文字を除去 */
 const INVISIBLE_CHARS_RE =
@@ -126,14 +127,24 @@ export function matchViewerByNickname<
  * 置き場に原寸が無い人（移行の途中でこけた人）は、焼いてあるいちばん
  * 大きいものに落とす。
  *
+ * **持たせた料理の読み方は呼ぶ側から渡す**（`site/lib/held.ts` の `heldOf`）。このファイルは
+ * 依存なしのまま保つ——名前の当てかたを本物のまま動かして数える見張り
+ * （`python/admin/characters_why.py`・`name_clash.py` ほか）が、このファイルだけを読み込むため。
+ *
  * @param {AlertboxCharacter[]} chars 口が返した人
+ * @param {Function} heldOf 持たせた料理を読む（渡さなければ重ねない）
  * @return {AlertViewer[]} 名前ごとの並び
  */
-export function toViewers(chars: AlertboxCharacter[]): AlertViewer[] {
+export function toViewers(
+  chars: AlertboxCharacter[],
+  heldOf: (raw: unknown) => Held | null = () => null,
+): AlertViewer[] {
   const out: AlertViewer[] = [];
   for (const c of chars) {
     const p = c.plain;
     const iconUrl = p?.full ?? p?.sizes?.["640"] ?? p?.sizes?.["256"] ?? null;
+    /* 持たせている料理（決定の記録 0057）。**絵の無い料理・幅の外は null**（重ねない） */
+    const held = heldOf(c.held);
     /* 名前の重複はここで落とさない。**同じ名前を2人が持っていたら、
        どちらが当たるか決まらない。** それは口のほうで断る話なので、
        ここは表と同じく「並んでいるものを順に見る」だけにする。 */
@@ -146,6 +157,7 @@ export function toViewers(chars: AlertboxCharacter[]): AlertViewer[] {
         emoji: c.emoji ?? "",
         iconUrl,
         videoUrl: c.videoUrl ?? null,
+        held,
       });
     }
   }
