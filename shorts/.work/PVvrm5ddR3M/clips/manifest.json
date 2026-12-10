@@ -1,0 +1,62 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "PVvrm5ddR3M__clips",
+ "mode": "clips",
+ "dest": "PVvrm5ddR3M/clips",
+ "video": "PVvrm5ddR3M",
+ "channel": null,
+ "request": "shorts/requests/clips-PVvrm5ddR3M-feas1209-p1.json",
+ "status": "ok",
+ "stages": {
+  "download": "ok",
+  "meta": "ok",
+  "clips": "ok",
+  "sheets": "ok"
+ },
+ "counts": {
+  "sheets": 22,
+  "caption_segments": 0,
+  "transcript_segments": 0,
+  "cuts": 0,
+  "clips": 22,
+  "clips_ok": 22,
+  "clip_seconds": 126.1,
+  "channel_entries": 0,
+  "files": 52
+ },
+ "bytes": {
+  "plain": 44631359,
+  "tar_gz": 44409969,
+  "encrypted": 44409984
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 44409984,
+   "sha256": "2c4d10b587e1f1f1afac3cfebec144861d8c4c43abc5793d055864c0b9addb2a"
+  }
+ ],
+ "hmac_sha256": "8c36da2bf6170da37e80d1338572f01f7be357dda9c4a6cde17cfbede2873e03",
+ "pubkey_sha256": "d4b10427127532be01d8e2864b52089151fe7bfa7f63d3f3b59943aa5a11dcee",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48629850036",
+ "created_at": "2026-12-10T19:56:52+00:00",
+ "sheets": {
+  "key_file": "sheets.key.enc",
+  "encrypted_files": [
+   {
+    "name": "sheets.enc",
+    "bytes": 1231888,
+    "sha256": "c0420970f980b14e100aa4d98118881e054f3cf3685d6371c67def08abc39759"
+   }
+  ],
+  "hmac_sha256": "3dfb9fe6ce3517ffe5ab4f5568f03db815d521be4bc9b0c1185d94364f16caaa",
+  "files": 26,
+  "sheets": 22,
+  "bytes": {
+   "plain": 1297721,
+   "tar_gz": 1231875,
+   "encrypted": 1231888
+  }
+ }
+}
