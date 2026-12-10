@@ -70,10 +70,11 @@ const BREAK = (process.env.BREAK || "").toUpperCase();
 const DEBUG = process.env.DEBUG === "1";
 
 /** 判定の札。A〜E は原則。D は 会話の板(D1)と島の上の札(D2) に分ける */
-const IDS = ["A", "B", "C", "D1", "D2", "E"];
+const IDS = ["A", "B", "B2", "C", "D1", "D2", "E"];
 const NAME = {
   A: "四方に歩ける",
   B: "主人公は決まった場所",
+  B2: "建物の前でも足元は動かない",
   C: "建物を押しても面は変わらない",
   D1: "会話の板は決まった場所",
   D2: "寄りの島の上に札を貼らない",
@@ -326,19 +327,23 @@ async function run(ctx, view, plant) {
 
   /* --- A と B: 四方へ歩く。止まるたびに主人公の画面位置を測る ------------- */
   const holds = [];
-  const stopAt = async (label) => {
-    /* カメラが追いつくまで待つ（位置と足元の割合が動かなくなるまで。上限 SETTLE_MS×3） */
+  /** カメラが追いつくまで待って読む（位置と足元の割合が動かなくなるまで。上限 SETTLE_MS×3） */
+  const settleRead = async () => {
     let r = null;
     for (let i = 0; i < Math.ceil((SETTLE_MS * 3) / 150); i++) {
       await p.waitForTimeout(150);
       const n = await R();
-      if (!n) return;
+      if (!n) return r;
       const calm = r && Math.abs(n.hx - r.hx) < 0.4 && Math.abs(n.hy - r.hy) < 0.4 && Math.abs(n.foot - r.foot) < 0.001 && i * 150 >= 300;
       r = n;
       if (calm) break;
     }
+    return r;
+  };
+  const stopAt = async (label) => {
+    const r = await settleRead();
     /* 会話中は足元の割合が別（板が下を覆う）。歩いている回ではない */
-    if (r.talk) return;
+    if (!r || r.talk) return;
     const free = Math.abs(r.camx - r.wx) < 1 && Math.abs(r.camy - r.wy) < 1; // 端でカメラが止まっていない回
     holds.push({ label, free, hx: r.hx, hy: r.hy, W: r.W, H: r.H, foot: r.foot, lift: r.lift });
   };
@@ -382,9 +387,11 @@ async function run(ctx, view, plant) {
     for (const [d, v] of Object.entries(reach[via])) if (v < MIN_STEP) weak.push(`${via === "stick" ? "台" : "キー"}で${DIR_NAME[d]}(${v})`);
   if (weak.length) say.A.push(`歩けない向き ${weak.join("・")}`);
 
-  /* B: 端でカメラが止まっていない回だけで、画面の位置が動かない */
-  const free = holds.filter((h) => h.free);
-  const pinned = holds.length - free.length;
+  /* B: 端でカメラが止まっていない回だけで、画面の位置が動かない。
+     足元の割合（foot）が降り立ちと違う回（建物の前で足元が下がる）は B2 で見る */
+  const foot0 = holds.length ? holds[0].foot : 0;
+  const free = holds.filter((h) => h.free && Math.abs(h.foot - foot0) <= 0.01);
+  const pinned = holds.filter((h) => !h.free).length;
   note.hold = free.length ? { n: free.length, pinned } : { n: 0, pinned };
   if (free.length < 3) say.B.push(`定位置を測れた回が少ない（${free.length}回。端で止めた回は${pinned}回）`);
   else {
@@ -395,7 +402,7 @@ async function run(ctx, view, plant) {
     const off = Math.max(...free.map((h) => Math.abs(h.hx - h.W / 2)));
     note.hold.y = `${Math.round(Math.min(...ys))}〜${Math.round(Math.max(...ys))}`;
     note.hold.x = `${Math.round(Math.min(...xs))}〜${Math.round(Math.max(...xs))}`;
-    note.hold.foot = `${Math.min(...free.map((h) => h.foot)).toFixed(2)}〜${Math.max(...free.map((h) => h.foot)).toFixed(2)}`;
+    note.hold.foot = foot0.toFixed(2);
     if (dy > HOLD_TOL || dx > HOLD_TOL) say.B.push(`主人公が動く 縦${Math.round(dy)}px 横${Math.round(dx)}px（端で止めた回は除く）`);
     if (off > HOLD_TOL) say.B.push(`主人公が横のまん中に居ない（ずれ ${Math.round(off)}px）`);
   }
@@ -564,7 +571,12 @@ async function run(ctx, view, plant) {
     await p.waitForTimeout(700);
     await p.evaluate((i) => window.__gameScene.mode("near", i), spots[0]);
     await p.waitForSelector(".play-act", { state: "visible", timeout: 6000 }).catch(() => {});
-    await p.waitForTimeout(500);
+    const door = await settleRead();
+    /* B2: 建物の前（決めるボタンが出る所）でも、足元が降り立ちの高さのまま */
+    const dyDoor = door ? Math.round(Math.abs(door.foot - foot0) * door.H) : 0;
+    note.doorFoot = door ? `${door.foot.toFixed(2)}（広場 ${foot0.toFixed(2)}）` : "-";
+    if (door && dyDoor > HOLD_TOL) say.B2.push(`建物の戸口で主人公の足元が画面の縦 ${dyDoor}px ずれる（足元 ${door.foot.toFixed(2)} / 広場 ${foot0.toFixed(2)}。屋根を入れる持ち上げ）`);
+    if (!door) say.B2.push("戸口で足元を測れていない");
     covers.push(["決めるボタンが出ているとき", await p.evaluate(`${COVER}(${JSON.stringify(nearTools)})`)]);
   }
   let seen = 0;
@@ -609,7 +621,7 @@ const show = (view, r) => {
   const n = r.note;
   console.log(
     `  ${view.path.padEnd(16)} ${view.w}x${view.h}  四方 台[${["u", "r", "d", "l"].map((d) => `${DIR_NAME[d]}${r.reach.stick[d]}`).join(" ")}] キー[${["u", "r", "d", "l"].map((d) => `${DIR_NAME[d]}${r.reach.key[d]}`).join(" ")}]` +
-      `  定位置 ${n.hold.n ? `縦${n.hold.y} 横${n.hold.x} 足元${n.hold.foot}` : "-"}（端${n.hold.pinned}回）` +
+      `  定位置 ${n.hold.n ? `縦${n.hold.y} 横${n.hold.x} 足元${n.hold.foot}` : "-"}（端${n.hold.pinned}回）戸口の足元 ${n.doorFoot}` +
       `  押した ${n.keep}  入れた:${n.went}` +
       `  会話の板 ${n.talks}枚 ${n.talkBox ?? "-"}  島の上の札 ${n.signs}枚  覆い見た ${n.coverSeen}`,
   );
