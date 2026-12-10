@@ -1,0 +1,14 @@
+{
+ "name": "moz-sw-v2",
+ "place": "hosting",
+ "action": "up",
+ "files": [
+  {
+   "name": "moz-sw-v2.mp4",
+   "bytes": 31546328,
+   "sha256": "b88e0cd17d664b0c9a77492116c4c78b025af779a5253d39f32eba22c323c365"
+  }
+ ],
+ "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAzIv4AOo5C7ahyyqJp7MG\nbmC2vnCXBDA2c3I0GUCG8OPY9E8pBvaMJxIno6c3UUXeGQ6K2zyVKrNtdqSc9vMR\nIgrSXyqq1vDszgLoerTqdKG7NP02S33I1K99RiAKHuywF9QaGkryTNYRyRfDdtN3\nLgrRN2cLpDfPkIUQr53xLU81zv8Bb4T0ML8rzekecPZtnTXpLRIE0dAp3QXWZtTt\nHk+SfQwnx1lbnfwnrPlFV3CFoc7Va2yYtbJbLaWVpkxwDtbKrt3CxnCfFPBINDYx\nCsMdDSMPnqJZDGi0WN2IjNW0HNuh0q4Dx+JY2PB4vtriXD3q0AycKEtKlRgIfpL7\nnrFBWib7+V/4yaXJTKks4kT/N0Yqo842HwsgMcS2s6Hg0Uw+5wjqfqk7p2eK6cRu\niBaGrAhn/cpvCpFRIgxIn2KcLesBuIOm89BROwQTMt5ZZ3lz8Q7C7fGAK6c3LDhz\nhW8dUtn9TrwRgROrhslekYMDz4hrQvH0RJSOBnzOnTqXAgMBAAE=\n-----END PUBLIC KEY-----\n",
+ "nonce": "3480b81f951cd0330169c7e1"
+}
