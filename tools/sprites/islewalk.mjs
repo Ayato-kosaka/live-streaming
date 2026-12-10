@@ -53,13 +53,13 @@ const VIEWS = W
   ? PAGES.map((p) => ({ path: p, w: W, h: H || 844 }))
   : [...PAGES.map((p) => ({ path: p, w: 390, h: 844 })), ...(PAGES.includes("/") && process.env.WIDE !== "0" ? [{ path: "/", w: 1280, h: 800 }] : [])];
 /** 1方向を押している時間（ミリ秒）。歩く速さは 110 単位/秒（`layout.ts` の WALK_SPEED）なので約 77 単位 */
-const HOLD_MS = Number(process.env.HOLD_MS || 700);
+const HOLD_MS = Number(process.env.HOLD_MS || 2500);
 /** 押し終えてから、カメラが追いつくのを待つ（ease は 1 秒あたり 12 と 6。0.9 秒で 99%） */
 const SETTLE_MS = Number(process.env.SETTLE_MS || 900);
 /** その向きへ「歩けた」と言える最小の移動量（ワールド単位）。主人公の背（60）と同じ */
 const MIN_STEP = Number(process.env.MIN_STEP || 30);
 /** 1方向あたり、動けなかったときにもう一度試す回数 */
-const TRIES = Number(process.env.TRIES || 4);
+const TRIES = Number(process.env.TRIES || 3);
 /** 定位置からのずれを、どこまで許すか（画面 px） */
 const HOLD_TOL = Number(process.env.HOLD_TOL || 4);
 /** 押して確かめる建物の軒数 */
@@ -224,8 +224,21 @@ const VEC = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
 const KEY = { u: "ArrowUp", d: "ArrowDown", l: "ArrowLeft", r: "ArrowRight" };
 const DIR_NAME = { d: "下", u: "上", l: "左", r: "右" };
 
+/**
+ * 押している間の待ち。`done()` が true になるか、ms が過ぎるまで。
+ * **時間ではなく動いた量で待つ**: 描き手は 1 フレームを 0.05 秒までしか進めない（`scene.ts` の dt）ので、
+ * ソフトウェア描画の遅い箱では同じ 0.7 秒でも歩く量が 1/4 になり、「歩けない」に見える（4方向とも 22 単位で止まった）
+ */
+async function holdWait(p, ms, done) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    await p.waitForTimeout(150);
+    if (done && (await done())) return;
+  }
+}
+
 /** ジョイスティックの台を押して、向きへ倒したまま ms 待って離す */
-async function stickHold(p, dir, ms) {
+async function stickHold(p, dir, ms, done) {
   const c = await p.evaluate(() => {
     const e = document.querySelector(".gi-stick");
     if (!e) return null;
@@ -240,14 +253,14 @@ async function stickHold(p, dir, ms) {
   await p.mouse.move(c.x, c.y);
   await p.mouse.down();
   await p.mouse.move(c.x + vx * R, c.y + vy * R, { steps: 3 });
-  await p.waitForTimeout(ms);
+  await holdWait(p, ms, done);
   await p.mouse.up();
   return true;
 }
-async function keyHold(p, dir, ms) {
+async function keyHold(p, dir, ms, done) {
   await p.evaluate(() => document.querySelector(".gi-surface")?.focus({ preventScroll: true }));
   await p.keyboard.down(KEY[dir]);
-  await p.waitForTimeout(ms);
+  await holdWait(p, ms, done);
   await p.keyboard.up(KEY[dir]);
 }
 
@@ -330,7 +343,7 @@ async function run(ctx, view, plant) {
   /** カメラが追いつくまで待って読む（位置と足元の割合が動かなくなるまで。上限 SETTLE_MS×3） */
   const settleRead = async () => {
     let r = null;
-    for (let i = 0; i < Math.ceil((SETTLE_MS * 3) / 150); i++) {
+    for (let i = 0; i < Math.ceil((SETTLE_MS * 5) / 150); i++) {
       await p.waitForTimeout(150);
       const n = await R();
       if (!n) return r;
@@ -359,9 +372,13 @@ async function run(ctx, view, plant) {
         /* 毎回、いまの足元から測り直す（行き止まりで動けなかったら、反対へ少し戻してから試す） */
         const here = await R();
         await shutTalk(p);
+        const done = async () => {
+          const n = await R();
+          return moved(dir, here, n) >= MIN_STEP * 2 || !!(await p.$(".gt"));
+        };
         if (via === "stick") {
-          if (!(await stickHold(p, dir, HOLD_MS))) break;
-        } else await keyHold(p, dir, HOLD_MS);
+          if (!(await stickHold(p, dir, HOLD_MS, done))) break;
+        } else await keyHold(p, dir, HOLD_MS, done);
         await stopAt(`${via === "stick" ? "台" : "キー"}${DIR_NAME[dir]}`);
         const now = await R();
         best = Math.max(best, Math.round(moved(dir, here, now)));
@@ -375,8 +392,8 @@ async function run(ctx, view, plant) {
         }
         const back = { u: "d", d: "u", l: "r", r: "l" }[dir];
         await shutTalk(p);
-        if (via === "stick") await stickHold(p, back, HOLD_MS / 2);
-        else await keyHold(p, back, HOLD_MS / 2);
+        if (via === "stick") await stickHold(p, back, 1200);
+        else await keyHold(p, back, 1200);
       }
       reach[via][dir] = best;
     }
