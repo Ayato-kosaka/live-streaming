@@ -435,9 +435,9 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "belgium", city: "liege", slug: "walk", crumb: "階段と旧市街", draft: true },
   { country: "belgium", city: "liege", slug: "outdoors", crumb: "公園と川べり", draft: true },
   /* ケルンの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
-  { country: "germany", city: "cologne", slug: "arrival", crumb: "着いた日", draft: true },
-  { country: "germany", city: "cologne", slug: "cathedral", crumb: "ケルン大聖堂", draft: true },
-  { country: "germany", city: "cologne", slug: "airport", crumb: "空港と出国", draft: true },
+  { country: "germany", city: "cologne", slug: "arrival", crumb: "着いた日" },
+  { country: "germany", city: "cologne", slug: "cathedral", crumb: "ケルン大聖堂" },
+  { country: "germany", city: "cologne", slug: "airport", crumb: "空港と出国" },
 ];
 
 /* 街の面が無い記事を立てない（`travelCity` が止める）。パンくずの1つ上が行き止まりになる */
