@@ -56,6 +56,41 @@ spec の `src`（と overrides の `cuts[].t`）に回の名前を付けて書�
 地図の素材（`hookmap.py` の index.json）から引く。どちらの窓も同じ秒を持ちうるので、名前で分けないと別の回の画を取る。
 「同上」の続きも、前の行と同じ回から取る。前は1本の時間軸でしか引けず、担当が回ごとに k×3600 秒ずらした一覧の写しを作っていた
 （その書きかた・名前の無い spec はそのまま通る）。
+
+## 撮影の素材（#1441・帳面 F-094）
+
+spec の `src`（と overrides の `cuts[].t`）に**撮影の素材の ID と作業用の頭からの秒**（`ffdb9709b1 0.3`。区間なら
+`ffdb9709b1 0.3–2.0`。書きかたは `material.py`）を書くと、そのカットは `sources` の `{"footage": ID}`（名前 `f_<ID>`）から、
+作業用（30コマ/秒）のコマ番号で取る。長さの上限は台帳（`--footage`、既定 `shorts/footage/index.json`）の `seconds`。
+越えるなら入りを前にずらして知らせる（区間の終わりと `until` も上限）。**音は無い**: そのカットに `audio_db` を書く・
+元の声の行（`orig_voice`）に当てると止まる（書き出しの `footage_guard` と同じ決まりを、組む段で先に断る）。
+「同上」の続きは同じ素材の続きのコマから。
+
+## 顔はぼかさない（帳面 F-109。2026-12-03）
+
+あやと（#1553・#1554）「モザイクは不要です。今後も全て不要」。友人・店の人・通りがかりの人も、顔はそのまま出す。
+**指示書のカットに `blur` を入れない。** 前は撮影の素材の顔を必ずぼかし（顔の検出の記録が無い素材は組まずに止まった）、
+ぼかしの帳面（`--blur`）の箱を配信の窓のカットにも掛けていた。`--blur` と overrides の `blur`・`faces` は、前の呼びかたの
+まま回せるよう受けるが読まない（読まなかった数を知らせる）。指示書に `blur` が残れば、品質チェックの `no_blur` が落とす。
+
+## あやとが歌う場面（帳面 F-110。2026-12-04）
+
+spec の行・overrides の行（`rows.<i>.sing`）・overrides のカット（`rows.<i>.cuts[].sing`）に **`"sing": true`** と書くと、
+そのカット（行に書けば行の全部のカット）の指示書に `"sing": true` が付き、書き出しが時間割（`plan.json`）へ写す。
+品質チェックの `sing_len` が、隣り合う歌のカットを1場面として 8秒を越えたら落とし、`cut_length` は3秒の決まり（F-028）を
+当てない（声を切らずに聞かせ、山の動き＝腕を上げた所などで終える）。「同上」の行は、前の行の最後のカットが歌なら印を引き継ぐ。
+
+## 仕上げ（札・効果音・窓の帯）は overrides に（組み直しても消えない）
+
+前は組んだあとの指示書に、担当が手のスクリプトで `stickers`・`sfx`・素材の `bands` を足していて、組み直すたびに消えた
+（ビリヤニの回・ホットワインの回）。overrides の上の段に書けば、組むたびに入る。書かない回の指示書は1バイトも変わらない。
+
+- `sfx: [{"at": 時, "file", "db", "note"}]`・`stickers: [{"from": 時, "to": 時, …書き出しの欄}]` → 指示書の同じ欄。
+  時は、コマの数か `{"row": 行, "cut": その行の何本目（省けば行の頭）, "end": true（終わりから）, "frac": 0.5, "f": コマ, "s": 秒}`
+  （行やカットの長さが組み直しで動いても、言葉の出に付いていく）。`file`・`image` の相対の道は overrides の置き場から
+- `bands: [{"t": "1:34:00–1:44:00", "size", "rows", "margin"}]` → その区間に掛かる窓の素材の `bands`（固定コメントの帯が
+  窓によって違う所にある回）
+- 行の `corner_note_to`（時）→ その行の注を早く消す（2カット目が本人の顔の行など）
 """
 from __future__ import annotations
 
@@ -72,6 +107,7 @@ sys.path.insert(0, str(HERE))
 import material as M  # noqa: E402
 
 RENDER = HERE.parent / "render"
+FOOTAGE_INDEX = HERE.parents[2] / "shorts" / "footage" / "index.json"   # 撮影の素材の台帳（tools/shorts/footage）
 
 FPS = 30
 GAP_S = 0.25          # 行と行の間（声が終わってから次の行まで）
@@ -194,6 +230,9 @@ def telop_parts(telop: str, line: str, start: int, voice_frames: int) -> list[di
 
 # ---------------------------------------------------------------- テロップは「言っていないこと」だけ
 
+# 段の見出しの札（「1. 1階は雑貨」。qa/scene.py・qa/textdup.py の HEADING と同じ）。行の字幕と同じ言葉でも消さない
+# （見出しは段の名前で、言い直しではない。本屋の回 ⑦ は消されて、見出しを約1秒しか出せなかった。2026-11-27）
+HEADING = re.compile(r"^\s*[0-9０-９]+\s*[.．、:：)）]")
 TELOP_DUP = 0.6  # テロップの字のこの割合以上が、その行の字幕かタイトルに出ているなら、同じことの繰り返し
 _DROP = set(" 　「」『』（）()[]【】、。，．,.!！?？…‥・~〜→⇒＝=≒≈＋+/／:：")
 _SPLIT = re.compile(r"[\s　＋+→⇒＝=≒≈/／・「」『』（）()?？!！…‥:：]+")
@@ -489,39 +528,115 @@ def split_row(n_frames: int, n_cuts: int, voice_frames: int, pauses, text: str, 
     return [base] * (n_cuts - 1) + [n_frames - base * (n_cuts - 1)]
 
 
-def blur_regions(regs: list[dict], clip: dict) -> list[dict]:
-    """overrides のぼかし（元動画の時刻）→ 指示書のぼかし（窓の頭からのコマ番号）。"""
-    out = []
-    for r in regs or []:
-        o = {k: v for k, v in r.items() if k not in ("keys", "from_t", "to_t", "note")}
-        if "keys" in r:
-            o["keys"] = [{"f": round((sec(k["t"]) - clip["start"]) * FPS), "rect": k["rect"]} for k in r["keys"]]
-        if "from_t" in r:
-            o["from"] = round((sec(r["from_t"]) - clip["start"]) * FPS)
-        if "to_t" in r:
-            o["to"] = round((sec(r["to_t"]) - clip["start"]) * FPS)
-        if r.get("note"):
-            o["note"] = r["note"]
-        out.append(o)
-    return out
+KINDS = ("stream", "footage", "card", "island", "map", "art", "stock", "screen")   # qa/scene.py の KINDS と同じ
+# spec の行の種類（作文者が書く。lint.py の KINDS と KIND_ALIAS の字）。**カットの素材の種類ではない。** 前は spec の行の kind を
+# カットの kind と同じ欄で読み、行の種類（題・数…）を書いた spec が「kind '題' は … のどれでもない」で止まった（⑤ v9 は全部のカットの
+# kind を overrides に書いて回り道した。2026-11-27）。行のカットの種類は spec の行の `cut_kind` に書く（overrides の cuts[].kind が勝つ）
+LINE_KINDS = ("題", "出来事", "引っ張り", "数", "前置き", "説明", "反応", "味", "締め", "題読み", "値段・数", "値段", "締めの問い", "配信へ")
 
 
-def library_for(lib: list[dict], clip: dict, t0: float, t1: float, pools: "Pools | None" = None) -> list[dict]:
-    """ぼかしの帳面（元動画の時刻で書いた顔の箱）のうち、このカット [t0, t1) に掛かるもの。
+def clip_kind(clip: dict) -> str | None:
+    """窓の台帳の行から、素材の種類（カード・絵・地図）。配信の窓は None（品質チェックが配信の画とみなす）。"""
+    if clip.get("kind") in KINDS:
+        return clip["kind"]
+    if clip.get("art"):
+        return {"card": "card", "free": "stock", "island": "island"}.get(clip["art"], "art")
+    if clip.get("range") == "hook-map":
+        return "map"
+    return None
 
-    顔は「元動画のこの時刻に、この人が写っている」という事実なので、案ごとではなく動画ごとに1冊にする。
-    同じ店・同じバスを3案が使い回しても、1回決めた箱がどの案にも効く。カットの入りを動かしても外れない。
-    ほかの回の箱は from_t に回の名前を付けて書く（'kunXt2sXnFQ 0:17:20'）。名前の無い箱はこの回の窓にだけ掛ける
-    （秒だけで突き合わせると、別の回の同じ秒のカットに、関係の無い顔の箱が掛かる）。
-    """
-    out = []
-    for r in lib:
-        if pools is not None and not any(c is clip for c in pools.get(src_video(str(r["from_t"])))):
-            continue
-        a, b = sec(r["from_t"]), sec(r["to_t"])
-        if a < t1 and b > t0:
-            out.append(r)
-    return blur_regions(out, clip)
+
+def fsec(s) -> float:
+    """撮影の素材の秒（'ffdb9709b1 1.0' でも '1.0' でも）"""
+    f = M.footage_ref(str(s))
+    return f[1] if f else sec(str(s))
+
+
+class Footage:
+    """撮影の素材の台帳。撮影の素材のカットがあるときだけ読む（無い回は、台帳が無くても今までどおり組める）"""
+
+    def __init__(self, index: Path) -> None:
+        self.index, self._items = Path(index), None
+
+    def item(self, fid: str) -> dict:
+        if self._items is None:
+            if not self.index.is_file():
+                sys.exit(f"撮影の素材の台帳が無い: {self.index}（--footage で渡す）")
+            self._items = {it["id"]: it for it in json.loads(self.index.read_text()).get("items", [])}
+        if fid not in self._items:
+            sys.exit(f"撮影の素材 {fid} が台帳（{self.index}）に無い（tools/shorts/footage/footage.py pull）")
+        return self._items[fid]
+
+    def place(self, i: int, cs: dict, foot: tuple, m: int) -> int:
+        """カットの入り（作業用のコマ番号）。使ってよい最後のコマ（長さの端の1コマ・区間の終わり・until）を越えるなら前にずらす"""
+        fid, a, b = foot
+        lim = int(float(self.item(fid)["seconds"]) * FPS + 1e-6) - 1
+        for end in (b, fsec(cs["until"]) if cs.get("until") else None):
+            if end is not None:
+                lim = min(lim, round(end * FPS))
+        fin = round(a * FPS)
+        if fin + m > lim:
+            if lim - m < 0:
+                sys.exit(f"{i}行目: 撮影の素材 {fid} から {m / FPS:.2f}秒は取れない（使えるのは {lim / FPS:.2f}秒まで）")
+            print(f"  注意: {i}行目 撮影の素材 {fid} {a:.2f}秒から {m / FPS:.2f}秒は {lim / FPS:.2f}秒を越えるので、"
+                  f"{(lim - m) / FPS:.2f}秒からにした", file=sys.stderr)
+            fin = lim - m
+        return fin
+
+
+def anchor(a, meta_rows: list[dict], cuts: list[dict], where: str) -> int:
+    """overrides の札・効果音の時（README の「仕上げ」）→ 動画のコマ。数ならそのまま"""
+    if isinstance(a, (int, float)) and not isinstance(a, bool):
+        return int(a)
+    if not isinstance(a, dict) or "row" not in a or set(a) - {"row", "cut", "end", "frac", "f", "s"}:
+        sys.exit(f"{where}: 時は、コマの数か {{\"row\", \"cut\", \"end\", \"frac\", \"f\", \"s\"}}（{a!r}）")
+    row = next((x for x in meta_rows if x["row"] == int(a["row"])), None)
+    if row is None:
+        sys.exit(f"{where}: {a['row']}行目が無い")
+    base, n = row["from"], row["frames"]
+    if "cut" in a:
+        rc = [c for c in cuts if c["row"] == row["row"]]
+        k = int(a["cut"])
+        if not 0 <= k < len(rc):
+            sys.exit(f"{where}: {row['row']}行目のカットは {len(rc)} 本（cut {k} が無い）")
+        base += sum(c["out"] - c["in"] for c in rc[:k])
+        n = rc[k]["out"] - rc[k]["in"]
+    return (base + (n if a.get("end") else 0) + math.floor(float(a.get("frac", 0)) * n) + int(a.get("f", 0))
+            + round(float(a.get("s", 0)) * FPS))
+
+
+def finish(edit: dict, ov: dict, ov_dir: Path, srcs_clip: dict, meta_rows: list[dict], note_of_row: dict,
+           rows_ov: dict) -> None:
+    """overrides の仕上げ（sfx・stickers・bands・corner_note_to）を指示書に入れる。書いていなければ何もしない"""
+    cuts = edit["cuts"]
+
+    def path(p: str) -> str:
+        q = Path(p).expanduser()
+        return str(q if q.is_absolute() else (ov_dir / q).resolve())
+    for i, n in note_of_row.items():
+        if "corner_note_to" in rows_ov.get(str(i), {}):
+            n["to"] = anchor(rows_ov[str(i)]["corner_note_to"], meta_rows, cuts, f"rows.{i}.corner_note_to")
+    if ov.get("stickers"):
+        edit["stickers"] = []
+        for k, st in enumerate(ov["stickers"]):
+            it = {**st, "from": anchor(st.get("from"), meta_rows, cuts, f"stickers[{k}].from"),
+                  "to": anchor(st.get("to"), meta_rows, cuts, f"stickers[{k}].to")}
+            if it.get("image"):
+                it["image"] = path(it["image"])
+            edit["stickers"].append(it)
+    if ov.get("sfx"):
+        edit["sfx"] = [{**x, "at": anchor(x.get("at"), meta_rows, cuts, f"sfx[{k}].at"),
+                        **({"file": path(x["file"])} if x.get("file") else {})} for k, x in enumerate(ov["sfx"])]
+    for k, bd in enumerate(ov.get("bands") or []):
+        video, a, b = M.span(bd["t"])
+        if b is None:
+            sys.exit(f"bands[{k}]: t は区間で書く（'1:34:00–1:44:00'）")
+        hit = [key for key, c in srcs_clip.items()
+               if c["start"] < b and c["end"] > a and (video is None or c.get("video") == video)]
+        if not hit:
+            print(f"  注意: bands[{k}] {bd['t']} に掛かる窓の素材が無い", file=sys.stderr)
+        for key in hit:
+            edit["sources"][key]["bands"] = {x: v for x, v in bd.items() if x not in ("t", "note")}
 
 
 def orig_pieces(i: int, specs: list[dict], clips: list[dict], pools: "Pools | None" = None) -> list[dict]:
@@ -534,6 +649,9 @@ def orig_pieces(i: int, specs: list[dict], clips: list[dict], pools: "Pools | No
     """
     out = []
     for k, cs in enumerate(specs):
+        if M.footage_ref(cs["t"]):
+            sys.exit(f"{i}行目は元の声の行（orig_voice）: カット {k} の撮影の素材 {cs['t']} には音が無い"
+                     f"（元の声は配信の同じ秒から取る。撮影の素材は音を使わない。F-094）")
         t0, t1 = src_span(cs["t"])
         if cs.get("len"):
             m = round(float(cs["len"]) * FPS)
@@ -620,7 +738,9 @@ def orig_audio(pieces: list[dict], work: Path, name: str) -> Path:
 
 def build(spec: dict, clips: list[dict], voice: list[dict] | None, args) -> dict:
     ov = json.loads(Path(args.overrides).read_text()) if args.overrides else {}
-    lib = json.loads(Path(args.blur).read_text())["regions"] if args.blur else []
+    # 顔はぼかさない（F-109）。--blur の帳面は前の呼びかたのまま受けて、読まない
+    unread = {"books": len(args.blur or []), "blur": 0}
+    foot = Footage(getattr(args, "footage", None) or FOOTAGE_INDEX)
     rows_ov = ov.get("rows", {})
     rows = spec["rows"]
     # 元の声の行（帳面 F-051）: AI の声を作らず、その秒の元の音を声の行に置く。声の一覧にはこの行のぶんが無い
@@ -746,7 +866,10 @@ def build(spec: dict, clips: list[dict], voice: list[dict] | None, args) -> dict
     prev_spec: dict = {}
 
     sources: dict[str, dict] = {}
+    srcs_clip: dict[str, dict] = {}   # 窓の素材の名前 → 窓（overrides の bands が、どの窓に掛かるか）
+    note_of_row: dict[int, dict] = {}
     cuts, telops, meta_rows = [], [], []
+    no_shows: list[str] = []   # 写っている物（shows）を書いていないカット（組んだあとに1行で知らせる）
     # 画の切り出しかた（対談系 #1104）。overrides の views に名前ごとの crop（元の画の使う範囲）と fit を書き、カットの view
     # （書かなければ view_default）で選ぶ。同じ窓でも、2人の帯（blur で全体）と話す人の寄り（cover で1人ぶん）を切り替える。
     # views を書かない回（対談系の前の回は全部）は、素材の名前も中身も今までどおり
@@ -812,6 +935,7 @@ def build(spec: dict, clips: list[dict], voice: list[dict] | None, args) -> dict
                 ln["face_overlap_ok"]["keep_size"] = True
         if r.get("corner_note"):
             notes.append({"from": t, "to": t + n, "text": r["corner_note"]})
+            note_of_row[i] = notes[-1]
         _, center = parse_telop(r.get("telop", ""))
         center = ro.get("telop", center)
         tel_meta = None
@@ -821,8 +945,9 @@ def build(spec: dict, clips: list[dict], voice: list[dict] | None, args) -> dict
             # 消したテロップの言葉は、字幕の中で黄色にして目に入れる
             cap_text = ln.get("caption") or ln["text"]
             cov = coverage(center, [cap_text, title])
-            keep = ro.get("telop_keep", cov < TELOP_DUP)
-            tel_meta = {"text": center, "coverage": round(cov, 2), "shown": bool(keep)}
+            heading = bool(HEADING.match(center))
+            keep = ro.get("telop_keep", cov < TELOP_DUP or heading)
+            tel_meta = {"text": center, "coverage": round(cov, 2), "shown": bool(keep), **({"heading": True} if heading else {})}
             if not keep:
                 hl = ro.get("highlight") or highlight_phrases(center, cap_text)
                 if hl:
@@ -839,6 +964,8 @@ def build(spec: dict, clips: list[dict], voice: list[dict] | None, args) -> dict
             for k in ("gamma", "inset", "focus_x", "focus_y", "audio_db", "view"):
                 if k in prev_spec:
                     cont[k] = prev_spec[k]
+            if cuts and cuts[-1].get("sing"):
+                cont["sing"] = True   # 歌の続き（F-110）。同じ画のまま歌が続くので、場面の長さに数える
             if prev_spec.get("zoom"):
                 z = dict(prev_spec["zoom"])
                 z["from"] = z.get("to", z.get("from", 1.0))
@@ -882,32 +1009,44 @@ def build(spec: dict, clips: list[dict], voice: list[dict] | None, args) -> dict
         assert sum(lens) == n, f"{i}行目: カットの合計 {sum(lens)} コマ ≠ 行の長さ {n} コマ"
         row_cuts = []
         for k, (cs, m) in enumerate(zip(specs, lens)):
-            t0, _ = src_span(cs["t"])
-            video = pools.tag(src_video(cs["t"]))
-            if i in orig_rows:
-                clip, t0 = orig_place(i, k, cs, pieces[i][k], m)
+            fr = M.footage_ref(cs["t"])
+            if fr is not None:
+                # 撮影の素材（#1441）。音は無いので audio_db は断る。顔はぼかさない（F-109）
+                fid = fr[0]
+                if cs.get("audio_db") is not None:
+                    sys.exit(f"{i}行目: 撮影の素材 {fid} のカットに audio_db は書けない（撮影の素材の音は使わない。F-094）")
+                fin = foot.place(i, cs, fr, m)
+                clip, video, key = {"start": 0.0}, fid, f"f_{fid}"
+                sources.setdefault(key, {"footage": fid})
+                cut = {"src": key, "in": fin, "out": fin + m, "row": i}
             else:
-                if cs.get("until") and t0 + m / FPS > sec(cs["until"]) + 1e-6:
-                    # ここより後ろは使えない（指が映る・場面が変わる）。足りないぶんは入りを前にずらす
-                    t1 = sec(cs["until"]) - m / FPS
-                    print(f"  注意: {i}行目 {M.ref(video, fmt(t0))} から {m / FPS:.2f}秒は {cs['until']} を越えるので、"
-                          f"{fmt(t1)} からにした", file=sys.stderr)
-                    t0 = t1
-                clip, t0 = find_clip(pools.get(video), t0, m / FPS, video)
-            key = clip.get("key") or f"c{int(clip.get('n', len(sources) + 1)):02d}"
-            vname = cs.get("view", view_default) if views else None
-            if vname is not None:
-                if vname not in views:
-                    sys.exit(f"{i}行目: view {vname!r} が overrides の views に無い（{', '.join(views)}）")
-                key = f"{key}@{vname}"
-                sources.setdefault(key, {"path": clip["path"], "watermark": "prism_live", "t0": clip["start"],
-                                         "crop": [int(v) for v in views[vname]["crop"]]})
-            else:
-                sources.setdefault(key, {"path": clip["path"], "watermark": "prism_live", "t0": clip["start"]})
-            fin = round((t0 - clip["start"]) * FPS)
-            cut = {"src": key, "in": fin, "out": fin + m, "row": i}
-            if vname is not None and views[vname].get("fit"):
-                cut["fit"] = views[vname]["fit"]
+                t0, _ = src_span(cs["t"])
+                video = pools.tag(src_video(cs["t"]))
+                if i in orig_rows:
+                    clip, t0 = orig_place(i, k, cs, pieces[i][k], m)
+                else:
+                    if cs.get("until") and t0 + m / FPS > sec(cs["until"]) + 1e-6:
+                        # ここより後ろは使えない（指が映る・場面が変わる）。足りないぶんは入りを前にずらす
+                        t1 = sec(cs["until"]) - m / FPS
+                        print(f"  注意: {i}行目 {M.ref(video, fmt(t0))} から {m / FPS:.2f}秒は {cs['until']} を越えるので、"
+                              f"{fmt(t1)} からにした", file=sys.stderr)
+                        t0 = t1
+                    clip, t0 = find_clip(pools.get(video), t0, m / FPS, video)
+                key = clip.get("key") or f"c{int(clip.get('n', len(sources) + 1)):02d}"
+                vname = cs.get("view", view_default) if views else None
+                if vname is not None:
+                    if vname not in views:
+                        sys.exit(f"{i}行目: view {vname!r} が overrides の views に無い（{', '.join(views)}）")
+                    key = f"{key}@{vname}"
+                    sources.setdefault(key, {"path": clip["path"], "watermark": "prism_live", "t0": clip["start"],
+                                             "crop": [int(v) for v in views[vname]["crop"]]})
+                else:
+                    sources.setdefault(key, {"path": clip["path"], "watermark": "prism_live", "t0": clip["start"]})
+                srcs_clip.setdefault(key, clip)
+                fin = round((t0 - clip["start"]) * FPS)
+                cut = {"src": key, "in": fin, "out": fin + m, "row": i}
+                if vname is not None and views[vname].get("fit"):
+                    cut["fit"] = views[vname]["fit"]
             if "focus_x" in cs:
                 cut["focus_x"] = cs["focus_x"]
             if "focus_y" in cs:
@@ -917,9 +1056,8 @@ def build(spec: dict, clips: list[dict], voice: list[dict] | None, args) -> dict
                     cut["zoom"] = {"from": 1.0, "to": ZOOM_TO, **cs["zoom"]}
             elif zooms[k]:
                 cut["zoom"] = {"from": 1.0, "to": ZOOM_TO}
-            blur = blur_regions(cs.get("blur"), clip) + library_for(lib, clip, t0, t0 + m / FPS, pools)
-            if blur:
-                cut["blur"] = blur
+            if cs.get("blur"):
+                unread["blur"] += len(cs["blur"])
             if cs.get("audio_db") is not None:
                 cut["audio_db"] = cs["audio_db"]
             if cs.get("gamma"):
@@ -933,8 +1071,35 @@ def build(spec: dict, clips: list[dict], voice: list[dict] | None, args) -> dict
                 cut["inset"] = ins
             if cs.get("note"):
                 cut["note"] = cs["note"]  # なぜこの画にしたか（人が直すときに読む。書き出しは読まない）
+            if cs.get("event") or r.get("event"):
+                # 出来事そのものが要る画（飲む・食べる瞬間の本人など）。画質の検査（qa/sharp.py）はフックでも落とさない
+                cut["event"] = cs.get("event") or r.get("event")
+            # 写っている物（必須）と素材の種類（帳面 F-104・F-014。qa/scene.py が行の言葉と突き合わせる）。
+            # カットの指定（overrides の cuts[]）に書けばそれ、無ければ spec の行の shows（字ならその行の全部のカット、
+            # 並びなら何本目か）。種類は書いたもの → 撮影の素材 → 窓の台帳（カード・絵・地図）。書かない回の指示書にも
+            # 何も足さない（shows の無いカットは品質チェックの shows_tag が落とす）
+            shows = cs.get("shows") or (r.get("shows")[k] if isinstance(r.get("shows"), list) and k < len(r["shows"])
+                                        else r.get("shows") if isinstance(r.get("shows"), str) else None)
+            if shows:
+                cut["shows"] = str(shows)
+            else:
+                no_shows.append(f"{i}行目の{k + 1}本目")
+            row_kind = r.get("cut_kind") or (r.get("kind") if r.get("kind") not in LINE_KINDS else None)
+            kind = cs.get("kind") or row_kind or ("footage" if fr is not None else clip_kind(clip))
+            if kind:
+                if kind not in KINDS:
+                    sys.exit(f"{i}行目: kind {kind!r} は {', '.join(KINDS)} のどれでもない")
+                cut["kind"] = kind
+            for key in ("order_ok", "selfie"):
+                if cs.get(key):
+                    cut[key] = cs[key]
+            if cs.get("sing") or ro.get("sing") or r.get("sing"):
+                # あやとが歌う場面（帳面 F-110）。カットか行（spec・上書き）に書いた印を、指示書のカットへ運ぶ。
+                # 書き出しはカットをそのまま時間割に写し、品質チェックの sing_len が場面の長さ（8秒まで）を見て、
+                # cut_length は3秒の決まりを当てない。書かない回の指示書は1バイトも変わらない
+                cut["sing"] = True
             cuts.append(cut)
-            row_cuts.append(f"{M.ref(video, fmt(t0))}+{m / FPS:.2f}s")
+            row_cuts.append(f"{M.ref(fr[0], f'{fin / FPS:.2f}') if fr else M.ref(video, fmt(t0))}+{m / FPS:.2f}s")
         prev_end = clip["start"] + cuts[-1]["out"] / FPS
         prev_video = video
         prev_spec = specs[-1]
@@ -1002,6 +1167,16 @@ def build(spec: dict, clips: list[dict], voice: list[dict] | None, args) -> dict
         edit["title"]["highlight"] = [str(h) for h in spec["title_card_highlight"]]
     if notes:
         edit["notes"] = notes
+    for key in ("follows", "tour"):
+        # 続きものの前の回の指示書（F-089）・街を回る回の印（F-060）。品質チェック（qa/scene.py）が読む
+        if spec.get(key) is not None:
+            edit[key] = spec[key]
+    if unread["books"] or unread["blur"]:
+        print(f"  注意: 顔はぼかさない（帳面 F-109）。--blur の帳面 {unread['books']} 冊・overrides の blur {unread['blur']} 件を"
+              "読まなかった（指示書に blur は入れない）", file=sys.stderr)
+    if no_shows:
+        print(f"  注意: 写っている物（shows）の無いカット {len(no_shows)} 本（{'・'.join(no_shows[:6])}"
+              f"{' ほか' if len(no_shows) > 6 else ''}）。品質チェックの shows_tag で落ちる", file=sys.stderr)
     if speech:
         speech["video_s"] = round(t / FPS, 2)
         speech["cps_video"] = round(speech["chars"] / (t / FPS), 2)
@@ -1013,6 +1188,9 @@ def build(spec: dict, clips: list[dict], voice: list[dict] | None, args) -> dict
         db_ = args.bgm_db if args.bgm_db is not None else float(ov.get("bgm_db", 0))
         edit["bgm"] = {"path": str(Path(args.bgm).resolve()), "db": db_,
                        **({"start_s": ov["bgm_start_s"]} if "bgm_start_s" in ov else {})}
+    # 仕上げ（札・効果音・窓の帯）。前は組んだあとに手のスクリプトで足し、組み直すたびに消えていた
+    finish(edit, ov, Path(args.overrides).resolve().parent if args.overrides else Path.cwd(), srcs_clip,
+           meta_rows, note_of_row, rows_ov)
     return edit
 
 
@@ -1027,7 +1205,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--plan", help="声の一覧のどの案か（既定: spec の id）")
     ap.add_argument("--bgm")
     ap.add_argument("--overrides")
-    ap.add_argument("--blur", help="ぼかしの帳面（動画ごとに1冊。元動画の時刻で書いた顔の箱）")
+    ap.add_argument("--blur", action="append",
+                    help="（読まない。顔はぼかさない＝帳面 F-109。前の呼びかたのまま回せるよう受けるだけ）")
+    ap.add_argument("--footage", type=Path, default=FOOTAGE_INDEX,
+                    help="撮影の素材の台帳（既定 shorts/footage/index.json。撮影の素材のカットがあるときだけ読む）")
     ap.add_argument("--speed", type=float, default=1.15, help="open_jtalk の速さ（下書きのとき）")
     ap.add_argument("--tail", type=float, default=0.5,
                     help="最後の行に足す秒。声が終わってから絵を少し見せて終わる（0.25秒の間と合わせて約0.75秒）")

@@ -29,7 +29,7 @@ description: 配信アーカイブの URL から、初見の人が止まって�
 | --- | --- | --- | --- |
 | 1 取り込み | **1次の原稿には待たない**（段2・3は `streams/` から）。原稿が使う区間だけを `clips`・`zoom` で作業枝に push → Actions → 復号。回まるごとの `archive` は `streams/` に字幕の無い回だけ | `shorts/.work/<id>/<mode>/manifest.json` が ok、手元に区間の mp4・コマ | `tools/shorts/ingest/README.md`・`references/planning.md` 0 |
 | 2 見どころ | `streams/` の議事録・字幕・チャットから候補を8本以上。コマでの確かめは段4と並べる | 候補の表（時刻・前後の文脈・根拠・採点） | `references/highlight_rubric.md` |
-| 3 企画 | 体験の違う3案（どの案にも土台 → 山 → 結末 → 問い）。**写す参考を決め、`tools/shorts/script/brief.py writer` の1枚（先頭に約束のカード＝帳面 `references/ayato_feedback.md` の原稿の段の項目を決まりと直しの全文で・方針・参考の拍・いちばん後ろに配信の字幕。チャットは入れない）を作文者に渡す** → 原稿（1行ずつ4欄: 元の出来事・見る人に届く文・残した本人の言葉・選んだ理由。約束の当て表つき）・尺の確認・事実の表 → **`tools/shorts/script/lint.py` の ✕ 0** → **往復を知らない批評役（`critic.py` → `critic_gate.py` の ✕ 0）。批評役は2人まで・直しは2回まで**。急ぐ指示でも関所は飛ばさない | `shorts/videos/<id>/p1/plan.md`（写し表とレビューの記録つき） | `references/planning.md`・`references/script_writing.md` 7 |
+| 3 企画 | 体験の違う3案（どの案にも土台 → 山 → 結末 → 問い）。**作文（`brief.py writer` の1枚。固定の頼む文＋見本＋使う区間の字幕・2万字以内）→ `lint.py` の ✕ 0 → 何も知らない視聴者役（`brief.py viewer`。ストレス1以上の行が無くなるまで作文者が直す・5回まで）→ 事実の確かめ役（`brief.py fact`）✕ 0** → main が初見で読む。急ぐ指示でも関所は飛ばさない | `shorts/videos/<id>/p1/plan.md`（視聴者役の最後の点・事実の確かめの結果つき） | `references/planning.md`・`references/script_writing.md` 7 |
 | 4 企画を見せる | まとめ役が参考の台本と並べて見る人として読んでから、制作 issue に plan.md を出す（**1次レビューは原稿だけ**）→ あやとが作る案を言うのを待つ。待つあいだは別の段（取り込み・調べ）を進める。**絵コンテ（ポンチ絵）は、あやとが指示するまで作らない**（帳面 F-066）。画の確かめ（写っているか・3秒未満・カクつき）は本編集の段でやる。チャットで決まったら待たない | あやとの返事、またはチャットで決まったことの書き置き。**返事は直す前に帳面に足した** | この手引きの 5 |
 | 5 本編集 | **担当には `tools/shorts/script/brief.py edit --episode <回> --pattern <案> --about "…" --scratch <scratch> -o <scratch>/brief_edit.md` の1枚のパスだけを渡す**（その回の原稿と素材の表・帳面の画・音・投稿の項目・企画の節のどこを読むか・声から下見までの道具の呼び出しの形。頼む文は `references/editor_prompt.md`）。**手引きの全文・道具のソースは渡さない。** 担当は素材（`clips`）と声（Fish Audio）を並べて取り、編集指示書を組んで YouTube・TikTok 共通の1本を Actions で書き出す（声の倍率は 1.4 まで。上限で読ませても60秒に入らない原稿は、`build_edit.py` が組む段で止まって字を何%減らすかを出すので、原稿の字を減らす）→ 機械の検査 → **画の関所**（画は原稿より先に作る素材の棚 `tools/shorts/footage/shelf.py` から選ぶ。書き出しは編集を知らない `tools/shorts/qa/picture_critic.py` がフック・本編を100点で付け、80・70 に届かなければ見せない。#1690・帳面 F-116） | mp4 と `edit_<案>.json`、`check.py` が顔以外すべて合格（`sharpness`・`hook_picture` を含む）、画の関所が通った（`gate.txt`） | 担当: `references/editor_prompt.md` の1枚／まとめ役: `references/production.md` |
 | 6 完成を見せる | `tools/shorts/preview/put.py up` でプレビューチャンネルに置き（7日で見られなくなる）、下見の URL と案ごとの投稿文を1つのコメントにまとめて制作 issue に出す | 出す案を言ったあやとの言葉（issue の返事かチャット。`B`・`全部` など）。指摘があれば直す前に帳面に足した | `tools/shorts/preview/README.md`・この手引きの 5 |
@@ -74,6 +74,8 @@ master からは `workflow_dispatch` でも回せる。
 中身は非公開の置き場 `gs://live-streaming-d3cac-shorts-preview/uploads/<回>/`（30日で消える）にあり、書き出しの Actions の中で読む。
 **元の動画・顔の写る画をリポジトリに置かない**（`docs/card-import.md` 7章）。
 
+**週の共有アルバムに無い画は、まず登録済みのあやと島カードから探す**（あやと 2026-12-02 #1551）。一覧は誰でも読める `GET https://live-streaming-d3cac.web.app/island-api/nordic/photos`（日ごと。メモの無い日は `site/content/stays.ts` と `streams/` の議事録で居た所を当て、画を見て確かめる）。カードにも無ければ、その画だけ送ってもらうよう回の issue に1行書く。
+
 ## 3. 見どころ（いちばん大事な段）
 
 `references/highlight_rubric.md` に従う。要点だけ:
@@ -93,6 +95,7 @@ master からは `workflow_dispatch` でも回せる。
 
 `references/planning.md` に従う。要点だけ:
 
+- **書く前に「誰に向けてか」（ペルソナ3つ: 海外ハプニング／海外旅の情報／海外グルメ）と「基本線」（その回で実際にした行動の流れ5〜7行）を書き、山と情報はそこへ散らす。ハプニングの無い回は「〜してみた！」でよく、起きていない山を作らない**（あやと 2026-11-26 #1446。帳面 F-099・`references/planning.md` 0.55）
 - 3案は**視聴体験が違う**もの（ハプニング／グルメ／日本との違い／発見／クイズ など、素材に合わせる）。
   **ただし話の強みは案ごとに分けない。どの案にも「土台（なぜ応援したくなるか）→ 山 → 結末 → 問い」を全部持たせる**
   （体験で割って、土台を C・山を A に分けたら、どれも弱くなった。`references/planning.md` 1.5、`docs/island-misses.md` #287）
@@ -100,19 +103,12 @@ master からは `workflow_dispatch` でも回せる。
 - **0秒目にいちばんの画と、1行で言い切ったタイトル。4〜8秒に2つ目の山。** あやとの過去ショートは4〜8秒で離れていた（`references/playbook.md` の H1）
 - 0秒目の画は原稿の1行目の画のまま決めない。`tools/shorts/plan/hook.py` で素材から候補3つを測って並べ、その動画の答え（オチ）を先に見せる画を選ぶ（`references/production.md` 3）
 - 見る人の頭に「？」を残さない。話の前提が見る人の常識と食い違うところは、先に前提をそろえてから違いを見せる（`references/script_writing.md` 0.7）
-- **作文者には `tools/shorts/script/brief.py writer` の1枚だけを渡す**（先頭に約束のカード——帳面 `references/ayato_feedback.md` の原稿の段の項目を、
-  決まり（する／しない）と直しの全文で。帳面から毎回組む——、次に方針（参考7本の研究。#1019）、4欄の表と当て表の雛形、いちばん後ろに配信の字幕。
-  **チャットの本文は入れない**（F-048）。頼む文は `references/writer_prompt.md`。2026-10-23 にゼロから作り直した——前の1枚は帳面を題と例の頭に縮めていて、
-  約束26個のうち10個が届いていなかった）。参考の書き起こし全文は読ませない。**書く時間は削らない**（F-050）。書いたら
-  `python3 tools/shorts/script/lint.py shorts/videos/<id>/p1/script.txt`（隣の spec.json の題の札と当て表も見る。spec は `rows` の鍵で）を通し、✕ が残っているうちは批評役に回さない。**✕ を「あやとの指定だから」で外せるのは、あやと本人の言葉（issue のコメントか、チャットの書き置きに引いた原文）がその決まりを名指しで外しているときだけ。** 「落ちはこれ」は落ちの指定で、最後の CTA を外す指定ではない。こちらの読み替えで例外を作らない・前の担当の例外を原文に当てずに引き継がない（2026-10-28 #1043。`docs/island-misses.md` #305）
-- **批評役は `tools/shorts/script/critic.py` で回す**（`brief.py critic` の1枚——作文者と同じ約束のカード・lint の結果・参考の拍・原稿の表・配信の字幕——だけを `claude -p` に渡し、
-  決まった型の JSON を返させ、合否は `critic_gate.py` が数える。`script_writing.md` 7.4）。批評役は (h) でカードを1枚ずつ当てて ID を全部並べ（欠けたら ✕）、
-  (i) で全部の行のつなぎ、(j) で1行ずつ「その行だけで意味が通るか」、(k) で「画に居ない人（視聴者のコメントなど）の言葉を持ち出したか」を当てる。lint が緑でも、
-  字で拾える指摘に当たっていないだけ——題が現実か・「？」が残るか・映像の枠の外でも正しいかは (h)、前の行から渡れるか・話が二転三転していないか（F-039・F-040）は (i) で見る
-- **回数の上限: 批評役は2人まで・直しは2回まで**（`script_writing.md` 7.3。2人目は、1人目の ✕ に帳面・(h)・(i) が残ったときだけ。点の 3・離れる行の △ では呼ばない）。
-  あやと（帳面 F-044）「半分ぐらいで大丈夫です。その代わりプロンプトとかを磨き上げて」。使った数は `python3 tools/shorts/cost/tally.py` で段ごとに数える
-- **原稿の表は、1行ずつ「元の出来事（配信の時刻）／見る人に届く文／残した本人の言葉／選んだ理由」の4欄で書き、約束のカードごとの当て表を付けてから批評役に回す**
-  （`script_writing.md` 0.8。あやと #1019「なぜそれを選んだか理由付きで」、帳面 F-051。叫びを配信の本人の声で流す行は「元の声」と秒を書く）
+- **原稿の流れ（2026-11-26 #1457、帳面 F-100・F-101）**: 作文 → lint → 視聴者役 → 事実の確かめ役。頼む文はどれもリポジトリの固定のファイル（`references/writer_prompt.md`・`writer_pairs.md`・`viewer_critic_prompt.md`・`fact_check_prompt.md`）で、変えるのはチケットで
+  1. **作文**: `python3 tools/shorts/script/brief.py writer --video <id> --range <区間> --about "<誰に向けてか・基本線>" -o <scratch>/brief.md` の1枚だけを `claude -p` に渡す（頼む文6,000字・見本3,000字・材料8,000字・合わせて2万字を道具が数え、越えたら止まる。材料が多ければ `--spec`・`--plan` で使う区間に切る。チャットの本文は入れない。F-048）。返った原稿を `script.txt`（1行目は題の札をそのまま読む）と `spec.json`（`persona`・`baseline`・`title_card`・**`shape`**（回の型。配信アーカイブを本人の声で語る回は「配信」）・`rows` の line・why・visual・orig_voice・**`kind`**（題・出来事・引っ張り・数・前置き・説明・反応・味・締め）・**`turn`**（o・c・oc・-））に置く。`shape`・`kind`・`turn` が無いと lint が ✕ にする（L-SHAPE・L-KIND。F-052・F-093）。本編集でカットの種類を書くときは `cut_kind`（footage・card・island…）で、行の `kind` とは別の欄
+  2. **lint**: `python3 tools/shorts/script/lint.py shorts/videos/<id>/<版>/script.txt` の ✕ 0。**✕ を「あやとの指定だから」で外せるのは、あやと本人の言葉がその決まりを名指しで外しているときだけ**（`docs/island-misses.md` #305）
+  3. **視聴者役**: `brief.py viewer <script.txt> -o <scratch>/viewer.md` の1枚（題の札・行・画の短い説明だけ）を `claude -p` に渡す。1行ずつ「ここまでの話」「この行が来る訳」とストレス0〜3が返る。**ストレス1以上の行が無くなるまで、作文者が直して回す。回数の上限は5回**（残ったら、残った行と理由を plan.md に書いて main に渡す）
+  4. **事実の確かめ役**: `brief.py fact <script.txt> --video <id> -o <scratch>/fact.md` の1枚（原稿の行と根拠の時刻の字幕）。起きたか・言ったか・順番・呼び名の ✕ が0になるまで直す
+  - 前の批評役（`critic.py` → `critic_gate.py`。帳面のカードと字幕を読む）は、初見のつまずき（前提・唐突）に気づけなかったので流れから外した
 - **原稿は `references/script_writing.md` に従って書く。書く前に全部読む。** あやとが自分の言葉（関西弁）で喋る一人称の台本を AI の声が読む。
   事実1行→反応1行を2〜3秒ごと、最後は「みんな」への問い（入りきらなかった見どころは「アーカイブ見てね」の1行で渡してよい。帳面 F-032）。外の語り手の説明口調（「あやとは〜」「本人いわく」）は使わない（`docs/island-misses.md` #275）
 - **配信の文字起こしは材料。** 字幕の文を起きた順につなげて行にしない（F-050）。残すのは本人の擬音・口ぐせ・味の言い方・ツッコミで、文の形は見る人に向けて組み直す。
@@ -153,6 +149,13 @@ spec の still は `H:MM:SS`（その回）か `videoId@H:MM:SS`（同じ置き�
 
 - **あやとの指摘: `references/ayato_feedback.md`**（指摘1つ＝1項目。決まり・直す前 → 直した後・当てる場所つき）。分類ごとの一覧は
   `python3 tools/shorts/feedback/ledger.py`。原稿の機械の検査は `tools/shorts/script/lint.py`（規則は帳面の ID を持つ）
+- **あやとの指摘を受けたら、帳面に足すのと同じ PR で機械の関所を足す。2回目からは人の目だけにしない**（2026-11-27）。
+  「言われた」が2行以上か「絶対」の項目は、当てる場所にコードに在る名前（`lint:<規則>`・`check:<検査>`・`brief:<札>`・`post:<関所>`）を持つ。
+  機械が当否を決められない項目（承認の読みかた・進めかた・好みの選択）は、担当が埋める欄や止まる段を関所にし、`- **機械にできない理由:**` を書く。
+  `python3 tools/shorts/feedback/ledger.py --check` が名前をコードから引いて確かめ、まだ持たない項目は控え `tools/shorts/feedback/unguarded.txt`
+  に在るものだけ通す（減ることしか許さない。直したら行を消す）。作業枝への push でも `shorts_selftest.yml` が回し、毎日 `shorts_feedback_watch.yml` が数える
+- **頼む1枚（`tools/shorts/script/brief.py`）は、上限を越えたら渡さない。** 作文者・本編集・事実の確かめ役 2万字・視聴者役 6,000字・批評役 5万字と、
+  固定の頼む文（`references/*_prompt.md`・`writer_pairs.md`）のファイルごとの上限。止まったら、出た節ごとの字数の大きい所から削る（上限は上げない。変えるときはチケットで）
 - 動画ごとの制作記録: `shorts/videos/<videoId>/`（企画・原稿・絵コンテ・編集指示書・投稿の URL・確かめる仮説）
 - **作り方の学び（本編集〜完成を見せるまで）: `references/production.md`。直しが出るたびに、決めたことと人の目の検査の表に足す**
 - **参考の見た目と音（書体・大きさ・位置・縁・色・動き・BGM の差）: `references/style_reference.md`。参考を渡されたら、台本だけでなくここも測ってから作る**（`docs/island-misses.md` #278）

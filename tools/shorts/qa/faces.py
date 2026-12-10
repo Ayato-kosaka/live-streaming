@@ -1,8 +1,13 @@
-"""顔の検査: ぼかしていない顔が残っていないか。残っていたら、人が見て決める（配信者本人か）。
+"""顔の検査: 顔を数える（ぼかしていない顔は、あってよい）。
 
-機械が決めないこと: 「この顔は配信者（あやと）か」。顔の切り抜きと時刻を並べて、人に渡す。
-機械が決めること: 「この顔はぼかしてあるか」。顔の箱の中の細かさ（ラプラシアンの分散）が、
-すぐ外の細かさよりずっと小さければ、ぼかしてある。
+**2026-12-03 から、顔はそのまま出す**（あやと #1553・#1554「モザイクは不要です。今後も全て不要」。帳面 F-109）。
+前は「ぼかしていない顔」が1つでもあれば needs-human にして、切り抜きを人に回していた（第三者の顔をぼかす決まりの番）。
+いまは顔を数えて measured に残すだけで、**合否には使わない**（ぼかしていない顔で人に回さない・ぼかしで消させない）。
+ぼかしを指定していないかは、時間割を見る `no_blur`（`noblur.py`）が落とす。字と顔のぶつかり（`text_on_face`）は今のまま。
+
+ぼかしの判定（顔の箱の中の細かさ＝ラプラシアンの分散が、すぐ外の細かさよりずっと小さければ、ぼかしてある）は
+残す。字と顔の検査と書き出しの顔よけが「ぼかした顔は避けなくてよい」に使い、ここでは「ぼかしたように見える顔」の
+数を要約に出す（手ぶれ・ピンぼけでも出るので、落とさない。数が出たら `no_blur` と画を見る）。
 
 検出器は2つのどちらか:
   - YuNet（OpenCV の顔検出 CNN。opencv_zoo の `face_detection_yunet_2023mar.onnx`）。重みは
@@ -20,7 +25,7 @@ import os
 import numpy as np
 from PIL import Image
 
-from common import HERE, HUMAN, NA, PASS, RENDER, Ctx, frame_memo, iter_frames, result
+from common import HERE, NA, PASS, RENDER, Ctx, frame_memo, iter_frames, result
 
 STEP = 7                 # 30/7 = 4.3 コマ/秒（あやとの決め: 4コマ/秒以上）
 DET_SCALE = 0.5          # 540x960 で探す。いちばん小さい顔は 24px → 書き出しで 48px
@@ -125,7 +130,7 @@ def sharpness(cv2, gray: np.ndarray, x: int, y: int, w: int, h: int) -> tuple[fl
 
 
 def check(ctx: Ctx) -> dict:
-    title = "顔（ぼかし）"
+    title = "顔（数えるだけ。F-109）"
     th = {"frames_per_sec": round(ctx.fps / STEP, 2), "min_face_px": int(MIN_FACE / DET_SCALE),
           "blurred_if": f"細かさ < まわりの {BLUR_RATIO} 倍 かつ < {BLUR_ABS}"}
     try:
@@ -136,7 +141,7 @@ def check(ctx: Ctx) -> dict:
     if d is None:
         return result("faces", title, NA,
                       f"顔の検出器が無い（OpenCV {cv2.__version__} に Haar が無く、YuNet の重みも無い）。"
-                      "顔は人が全部見る", thresholds=th)
+                      "顔を数えられない（字と顔の検査も同じ検出器を使う）", thresholds=th)
     name, run_det, wants_gray = d
     th["detector"] = name
     th["skin_min"] = SKIN_MIN
@@ -167,6 +172,8 @@ def check(ctx: Ctx) -> dict:
                                                           max(0, X - Wd // 3):X + Wd + Wd // 3].copy()})
     tracks = _tracks(dets)
     open_ = [t for t in tracks if not t["blurred"]]
+    soft = [t for t in tracks if t["blurred"]]
+    # 顔の切り抜きは、今までどおり書き出しの絵（proof.py の faces.jpg）に並べる。合否には使わない
     artifacts = []
     for k, t in enumerate(open_):
         best = max((d_ for d_ in t["dets"] if d_["_img"] is not None), key=lambda d_: d_["sharp"], default=None)
@@ -180,15 +187,13 @@ def check(ctx: Ctx) -> dict:
         d_.pop("_img", None)
     rows = [{k: v for k, v in t.items() if k != "dets"} for t in tracks]
     m = {"detector": name, "frames": len(frames), "detections": len(dets), "not_skin_dropped": dropped,
-         "tracks": rows, "unblurred_tracks": len(open_)}
-    if open_:
-        return result("faces", title, HUMAN,
-                      f"ぼかしていない顔 {len(open_)} 件（配信者本人か、人が見る）",
-                      measured=m, thresholds=th, artifacts=artifacts,
-                      problems=[f"{t['from_t']}〜{t['to_t']}秒 {t['box']} 細かさ {t['sharp']}（まわり {t['around']}）"
-                                f" → {t.get('crop', '')}" for t in open_])
-    return result("faces", title, PASS,
-                  f"{len(frames)} コマで顔 {len(dets)} 件・ぼかしていないもの 0 件", measured=m, thresholds=th)
+         "tracks": rows, "unblurred_tracks": len(open_), "blurred_looking_tracks": len(soft)}
+    summ = f"{len(frames)} コマで顔 {len(dets)} 件（{len(open_)} 束）。顔はそのまま出してよい（F-109）"
+    if soft:
+        at = "・".join(f"{t['from_t']}秒" for t in soft[:4])
+        summ += (f"。ぼかしたように見える顔 {len(soft)} 束（{at}。"
+                 "手ぶれ・ピンぼけでも出る。ぼかしの指定は no_blur が見る）")
+    return result("faces", title, PASS, summ, measured=m, thresholds=th, artifacts=artifacts)
 
 
 def _tracks(dets: list[dict]) -> list[dict]:
