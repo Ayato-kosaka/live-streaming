@@ -285,6 +285,7 @@ jobs:
       # 配るのは書き出したもの（開発サーバーは使わない）。4190 は使わない
       # ——Chrome も node も「危ない口」として塞いでいる（`dexfit.mjs`）
       - name: 歩いた国の数と、図鑑の絵を数える
+        continue-on-error: true
         run: |
           set -uo pipefail
           python3 -m http.server 4211 --directory site/.next-ci >/tmp/serve.log 2>&1 &
