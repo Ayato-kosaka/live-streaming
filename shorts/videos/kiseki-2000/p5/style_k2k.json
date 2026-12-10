@@ -1,0 +1,8 @@
+{
+ "_note": "2,000人の軌跡 p3 の様式。北欧旅の回（nordic-shinkiro p2）と同じ感動の回で、配信の回の型（終わりの札「※YouTubeで毎日22時から配信」）は当てない（帳面 F-052・F-108）。字は段落ごとの窓に明朝で焼いてあるので、書き出しは窓をつなぐだけ。p5 から曲の切り出しの秒を書く: music_clip_sec は北欧旅の回で媒体の音源として付けた「蜃気楼」の切り出し（23秒、頭が MV 52.2秒の「吐いて」。nordic-shinkiro/p2/plan.md・post_p2.json・参考 C3J3q1nTSUU 23.0秒）。尺がこれを越えると check.py の music_len が落とす（帳面 F-108）",
+ "extends": "style_v3.json",
+ "end_note": {
+  "enabled": false
+ },
+ "music_clip_sec": 23.0
+}

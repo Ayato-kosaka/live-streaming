@@ -27,8 +27,12 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unicodedata
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import emotion  # noqa: E402  感情の印（帳面 F-107）
 
 DIC = "/var/lib/mecab/dic/open-jtalk/naist-jdic"
 VOICE = "/usr/share/hts-voice/nitech-jp-atr503-m001/nitech_jp_atr503_m001.htsvoice"
@@ -150,18 +154,30 @@ def flag_rates(rows: list[dict]):
 
 
 def compare(caption: str, sent: str, heard: str | None) -> dict:
-    """声に渡した字（sent）と聞き取り（heard）を読みで比べる。字幕（caption）の数・名前が聞き取れたかも見る"""
+    """声に渡した字（sent）と聞き取り（heard）を読みで比べる。字幕（caption）の数・名前が聞き取れたかも見る。
+
+    sent の感情の印（`[excited]` など。帳面 F-107・`emotion.py`）は声に読ませない字なので、印を除いた字と比べる。
+    印の名前を聞き取ったら（英字の語が出た・頭に原稿に無い読みが足された）、ほかが合っていても合格にしない（`--accept` でも通さない）"""
     if heard is None:
         return {"ok": False, "match": "no: 聞き取りが無い"}
-    want_r, got_r = reading(sent), reading(heard)
+    tags = emotion.tags_in(sent)
+    plain = emotion.strip_tags(sent)
+    want_r, got_r = reading(plain), reading(heard)
     ops = difflib.SequenceMatcher(None, want_r, got_r).get_opcodes()
     diffs = [f"{want_r[i1:i2] or '∅'}→{got_r[j1:j2] or '∅'}" for op, i1, i2, j1, j2 in ops if op != "equal"]
     miss = [t for t in tokens(caption) if t not in norm(heard) and reading(t) not in got_r]
+    read = emotion.read_aloud(sent, heard)
+    if tags and emotion.head_tag(sent) and ops and ops[0][0] == "insert" and not read:
+        read = [f"{emotion.head_tag(sent)}（頭に {got_r[ops[0][3]:ops[0][4]]}）"]
     # 字幕の字と聞き取りの字が（記号を除いて）同じなら、読みの辞書の癖（1A→イチアンペア）に関係なく合格
-    ok = norm(caption) == norm(heard) or not diffs
-    return {"ok": ok, "reading_tts": want_r, "reading_asr": got_r,
-            "similarity": round(difflib.SequenceMatcher(None, want_r, got_r).ratio(), 3),
-            "match": "yes" if ok else ("no: " + " / ".join(diffs[:6]) + (f"（字幕の {'・'.join(miss)} が聞き取れない）" if miss else ""))}
+    ok = (norm(caption) == norm(heard) or not diffs) and not read
+    out = {"ok": ok, "reading_tts": want_r, "reading_asr": got_r,
+           "similarity": round(difflib.SequenceMatcher(None, want_r, got_r).ratio(), 3),
+           "match": "yes" if ok else ("no: " + (f"印を読み上げた（{'・'.join(read)}）" if read else
+                                                  " / ".join(diffs[:6]) + (f"（字幕の {'・'.join(miss)} が聞き取れない）" if miss else "")))}
+    if read:
+        out["tag_read"] = read
+    return out
 
 
 def main() -> int:
@@ -199,7 +215,7 @@ def main() -> int:
                # 作った回（タスクのある回）。1回で2本のテイクができる
                "attempts": len({x["group_id"] for x in mine if x.get("task_id")}),
                "takes": [{k: x.get(k) for k in ("attempt", "take", "tts_text", "credit_count", "duration_s", "file", "asr_text",
-                                                "match", "rise_st")} for x in takes],
+                                                "match", "rise_st", "tag_read")} for x in takes],
                "errors": [x.get("error") for x in mine if x.get("status") != "ok"]}
         if key in pick:
             at, tk = (int(v) for v in pick[key].split("."))
@@ -230,11 +246,12 @@ def main() -> int:
                     "duration_s": probe(dst), "wav_duration_s": probe(wav), "loudness": loudness(wav),
                     "silence": silences(wav, probe(wav)),
                     "asr_text": use["asr_text"], "match": use["match"], "reading_tts": use.get("reading_tts"),
-                    "reading_asr": use.get("reading_asr"), "similarity": use.get("similarity")})
+                    "reading_asr": use.get("reading_asr"), "similarity": use.get("similarity"),
+                    "emotion": emotion.head_tag(use["tts_text"]), "tag_read": use.get("tag_read")})
         if question:
             row["intonation_rise_st"] = use["rise_st"]
             row["intonation_flag"] = use["rise_st"] is None or use["rise_st"] < RISE_MIN
-        if key in accept and row["match"] != "yes":
+        if key in accept and row["match"] != "yes" and not use.get("tag_read"):
             row["match_auto"] = row["match"]
             row["match"] = f"yes（確かめて合格: {accept[key]}）"
         rows.append(row)
