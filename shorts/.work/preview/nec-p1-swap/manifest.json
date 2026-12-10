@@ -1,0 +1,35 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "preview__nec-p1-swap",
+ "mode": "preview",
+ "dest": "preview/nec-p1-swap",
+ "video": null,
+ "channel": null,
+ "request": "shorts/preview/nec-p1-swap.json",
+ "status": "ok",
+ "stages": {
+  "up": "ok"
+ },
+ "counts": {
+  "files": 3
+ },
+ "bytes": {
+  "plain": 100405,
+  "tar_gz": 92936,
+  "encrypted": 92944
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 92944,
+   "sha256": "5934d0f9fcf13d94623023847f4d954f86a1b3e6785dc2c60b1a78f69a5090c0"
+  }
+ ],
+ "hmac_sha256": "d3a012bd69c8458e06720ab24db09be42d54fb899774ce47f2e963d6aaa9a75f",
+ "pubkey_sha256": "e577f2242ab94222f89b7f36d74d8dbcb68e6a99a5b55f938e895cfc3f92b60d",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48655906549",
+ "created_at": "2026-12-10T21:55:39+00:00",
+ "nonce": "9ce8b1c9dee6e83b3e2dbde9",
+ "place": "hosting"
+}
