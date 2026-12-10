@@ -128,6 +128,37 @@ def resolve(base: Path, p: str) -> Path:
     return q if q.is_absolute() else (base / q).resolve()
 
 
+def source_path(base: Path, src_def: dict) -> Path:
+    """素材の道。撮影の素材（`{"footage": "<ID>"}`。#1441）で道が無ければ、手元の私有の置き場の作業用
+    （`SHORTS_FOOTAGE_DIR`、既定 ~/.cache/shorts/footage。tools/shorts/footage/footage.py が作る）。
+    Actions では remote.py が道を `in/<sha256>.mp4` に書き換えて運ぶ。"""
+    if "path" in src_def or not src_def.get("footage"):
+        return resolve(base, src_def["path"])
+    d = Path(os.environ.get("SHORTS_FOOTAGE_DIR") or "~/.cache/shorts/footage").expanduser()
+    return d / f"{src_def['footage']}.mp4"
+
+
+def audio_streams(path: Path) -> int:
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
+                          "-of", "csv=p=0", str(path)], check=True, capture_output=True, text=True).stdout
+    return len([x for x in out.split() if x.strip()])
+
+
+def footage_guard(src_def: dict, cut: dict, path: Path) -> None:
+    """撮影の素材の音を書き出しに混ぜない（あやと 2026-11-25「動画の音声はミュートにすること」。帳面 F-094）。
+
+    作業用は音の流れを外して作る（footage.py の strip_audio）。それでもここで2つ断る: 撮影の素材のカットに
+    `audio_db`（元の音を入れる）を書いた指示書と、音の流れの残った撮影の素材。黙って消すと、指示書を書いた人が
+    音が入っているつもりのまま出す。見張りは tools/shorts/footage/footage_selftest.py
+    """
+    if not src_def.get("footage"):
+        return
+    if cut.get("audio_db") is not None:
+        sys.exit(f"撮影の素材（{src_def['footage']}）のカットに audio_db は書けない（撮影の素材の音は使わない。F-094）")
+    if audio_streams(path):
+        sys.exit(f"撮影の素材（{src_def['footage']}）に音の流れがある。tools/shorts/footage/footage.py で作った作業用（音なし）を使う: {path}")
+
+
 # ---------------------------------------------------------------- ナレーション
 
 # 声の後処理。前後の無音を詰め（字幕の出だしが声より先に出ないように）、80Hz より下を落とす
@@ -905,7 +936,8 @@ def plan(edit: dict, style: dict, base: Path, work: Path) -> dict:
     metas: dict[str, dict] = {}
     for c in edit["cuts"]:
         src_def = edit["sources"][c["src"]]
-        src = resolve(base, src_def["path"])
+        src = source_path(base, src_def)
+        footage_guard(src_def, c, src)
         n = c["out"] - c["in"]
         if n <= 0:
             sys.exit(f"カットの長さが 0 以下: {c}")
@@ -916,6 +948,9 @@ def plan(edit: dict, style: dict, base: Path, work: Path) -> dict:
             sys.exit(f"元素材のフレームレートが {meta['fps']}（{fps} 以外はまだ扱わない）: {src}")
         cut = {**c, "path": str(src), "w": meta["w"], "h": meta["h"], "color_space": meta["color_space"],
                "at": t, "frames": n, "fit": c.get("fit", "cover"), "crop": source_crop(src_def, meta, style)}
+        if src_def.get("footage"):
+            # 撮影の素材の印（音の束がこのカットの元の音を読まない・品質チェックが撮影の素材と分かる）
+            cut["footage"] = src_def["footage"]
         dl = delogo_rect(src_def, meta, style)
         if dl:
             cut["delogo"] = dl
@@ -1166,11 +1201,18 @@ def audio_cfg(p: dict, style: dict) -> dict:
 # 割ってよい所は qa/linebreak.py の1か所で決め、ここではそれより細かく割らない。入らなければ字を小さくする
 
 
-def split_candidates(text: str, n: int, ch: list[str] | None = None) -> list[list[str]]:
-    """text を割ってよい所（chunks_of）で n 行に割る、すべての割り方（行末の「、」「。」は落とす）。"""
+def split_candidates(text: str, n: int, ch: list[str] | None = None, keep_tail: bool = False) -> list[list[str]]:
+    """text を割ってよい所（chunks_of）で n 行に割る、すべての割り方（行末の「、」「。」は落とす）。
+
+    1行のときも行末の「、」「。」は落とす（字幕と同じ扱い）。前は1行だけ元の字のまま返していて、
+    【大】の字が1行に収まると「うわ、まっずい。」「1Lしか無い。」と行末に「。」が出た（#1403 の温泉 v5・ボザ v9、
+    2026-11-23 の main）。2行に割れば落ちるので、同じ字が幅しだいで「。」付きになったり無しになったりしていた。
+    keep_tail は題の札の行だけ（題の行末の「、」は、1行に収まるときは前のまま描く）。
+    """
     ch = ch or chunks_of(text)
     if n == 1:
-        return [[text]]
+        one = text if keep_tail else text.rstrip("、。").strip()
+        return [[one]] if one else []
     if len(ch) < n:
         return []
     out = []
@@ -1188,7 +1230,7 @@ def split_candidates(text: str, n: int, ch: list[str] | None = None) -> list[lis
 
 def fit_lines(text: str, lk: dict, fpath: Path, size: int, min_size: int, max_w: float, max_lines: int = 2,
               wrap_below: int = 0, step: int = 2, fold_floor: int = 0,
-              fixed: list[str] | None = None) -> tuple[list[str], int]:
+              fixed: list[str] | None = None, keep_tail: bool = False) -> tuple[list[str], int]:
     """text を幅 max_w に収める（行と大きさ）。字幅は字間（tracking）と縁・発光の広がりまで入れて見積もる。
 
     縮めるより先に折る: 1行で wrap_below 以上に出せるなら1行。出せないなら2行（割ってよい所のうち、
@@ -1225,7 +1267,7 @@ def fit_lines(text: str, lk: dict, fpath: Path, size: int, min_size: int, max_w:
         results = []
         for n in range(1, max(1, nmax) + 1):
             top = None
-            for c in split_candidates(text, n, ch):
+            for c in split_candidates(text, n, ch, keep_tail):
                 s = best(c)
                 # 同じ大きさなら、行の幅がそろう割り方（読む目が戻りやすい）
                 if s is not None and (top is None or s > top[0] or (s == top[0] and _spread(c, lk, fpath, s) < top[2])):
@@ -1290,7 +1332,7 @@ def title_card_img(text: str, st: dict, style: dict, drawn: list | None = None,
             lk_fit = {k: v for k, v in lk.items() if k != "glow"}
             top = max(ls.get("min_size", 40), ls["size"] - shrink)
             lines, size = fit_lines(part, lk_fit, fpath, top, min(top, ls.get("min_size", 40)), inner,
-                                    ls.get("max_lines", 2), min(top, ls.get("wrap_below", 0)))
+                                    ls.get("max_lines", 2), min(top, ls.get("wrap_below", 0)), keep_tail=True)
             if drawn is not None:
                 drawn.extend(lines)
             if hl:
@@ -2257,7 +2299,8 @@ def audio_stems(p: dict, style: dict, base: Path, work: Path) -> tuple[Path, Pat
     srcs = np.zeros((n, 2), dtype=np.float32)
     fade = int(SR * 0.012)
     for c in p["cuts"]:
-        if c.get("audio_db") is None:
+        # 撮影の素材（F-094）は audio_db があっても読まない（plan の footage_guard が先に断る。時間割を手で直した回の受け皿）
+        if c.get("audio_db") is None or c.get("footage"):
             continue
         ss = max(0, math.floor(c["in"] / fps) - 1)
         rel_in, rel_out = c["in"] - ss * fps, c["out"] - ss * fps

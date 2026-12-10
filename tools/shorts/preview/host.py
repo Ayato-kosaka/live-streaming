@@ -148,6 +148,12 @@ def page_html(req: dict, meta: dict) -> str:
            "p{margin:0 0 10px;color:#aaa;font-size:13px}",
            "video{display:block;width:100%;height:auto;aspect-ratio:9/16;background:#000;"
            "border-radius:10px}",
+           # スマホに保存（あやと 2026-12-04「1555ダウンロード出来ない」）。リンクの長押しは
+           # iPhone で動画を開くだけで写真に入らないので、共有シートの「ビデオを保存」に渡す
+           ".save{display:block;width:100%;margin:10px 0 4px;padding:14px;border:0;"
+           "border-radius:10px;background:#2b6;color:#fff;font-size:16px;font-weight:700}",
+           ".save:disabled{background:#555}",
+           "a.dl{color:#8cf;font-size:13px}",
            "</style></head><body><main>", f"<h1>{title}</h1>"]
     for f in req["files"]:
         name = f["name"]
@@ -162,9 +168,109 @@ def page_html(req: dict, meta: dict) -> str:
                    f"{'<p>' + dur + '</p>' if dur else ''}"
                    # `#t=0.001` は iPhone で最初のコマを見せるため（無いと黒い四角のまま）
                    f'<video src="{src}#t=0.001" controls playsinline preload="metadata"></video>'
+                   f'<button class="save" data-src="{src}" disabled>準備中…</button>'
+                   f'<p><a class="dl" href="{src}" download>うまくいかないときはファイルとして落とす</a></p>'
                    "</section>")
-    out.append("</main></body></html>")
+    yt = yt_audio_of(meta)
+    if yt:
+        out.extend(yt_audio_block(*yt))
+    out.append("</main>" + SAVE_JS + "</body></html>")
     return "\n".join(out) + "\n"
+
+
+# 先に落としておき、押したらすぐ共有シートを開く（落とすのを押してから待つと、iPhone は
+# 「人が押した」と見なさなくなり共有が断られる）。共有できない端末は blob の download に落とす
+SAVE_JS = """<script>
+document.querySelectorAll('button.save').forEach(function(b){
+ var src=b.dataset.src, file=null;
+ fetch(src).then(function(r){if(!r.ok)throw r.status;return r.blob();}).then(function(bl){
+  file=new File([bl],src.split('/').pop(),{type:bl.type||'video/mp4'});
+  b.disabled=false;b.textContent='スマホに保存する';
+ }).catch(function(){b.textContent='読み込めませんでした（下のリンクから）';});
+ b.onclick=function(){
+  if(!file)return;
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   navigator.share({files:[file]}).catch(function(){});
+   b.textContent='「ビデオを保存」を選んでください';
+  }else{
+   var a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;
+   document.body.appendChild(a);a.click();a.remove();b.textContent='保存しました';
+  }
+ };
+});
+</script>"""
+
+
+YT_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
+
+
+def yt_audio_of(meta: dict) -> tuple[str, float] | None:
+    """`put.py up --yt-audio <id>@<開始秒>` の札。形が違えば付けない（ページは曲なしのまま）。"""
+    y = meta.get("yt_audio")
+    if not isinstance(y, dict):
+        return None
+    vid, start = y.get("id"), y.get("start")
+    if not (isinstance(vid, str) and YT_ID.match(vid)) or not isinstance(start, (int, float)) \
+            or not 0 <= start <= 36000:
+        return None
+    return vid, float(start)
+
+
+def yt_audio_block(vid: str, start: float) -> list[str]:
+    """公式の埋め込み（YouTube IFrame Player API）の音を、下見の動画に重ねる（#1555 p4）。
+
+    曲のファイルはどこにも落とさない・置かない。鳴らすのは YouTube の埋め込みそのもので、画は小さく下に見せる
+    （隠しきらない）。動画は muted で流し、最初の1タップで動画と埋め込みを同時に始める。動画が止まれば埋め込みも
+    止め、動画の時刻に埋め込みを合わせる。iPhone で埋め込みが1タップで鳴らなければ、埋め込みの再生ボタンを
+    押してもらい、鳴り始めた時刻に動画を頭から合わせる。
+    """
+    cfg = json.dumps({"id": vid, "start": start})
+    return [
+        "<style>.ytbox{margin:8px 0 0}.ytbox p{margin:0 0 6px}"
+        ".ytframe{display:block;width:240px;height:135px;border:0;border-radius:8px}"
+        ".tap{position:relative}.tap button{position:absolute;inset:0;width:100%;border:0;"
+        "background:rgba(0,0,0,.35);color:#fff;font-size:18px;font-weight:700;border-radius:10px}"
+        ".tap button[hidden]{display:none}#ytmsg{color:#fc6}</style>",
+        '<section class="ytbox" data-yt-audio><p>曲（仮）: YouTube の公式 MV の音を重ねて鳴らしています。'
+        '動画を押すと、曲と一緒に頭から流れます。</p><div id="ytslot"></div><p id="ytmsg" hidden></p></section>',
+        "<script>",
+        f"const YA={cfg};",
+        r"""(function(){
+var vids=[].slice.call(document.querySelectorAll('main video'));
+var player=null,ready=false,cur=null,want=false;window.__yt={state:-2,taps:0};
+vids.forEach(function(v){v.muted=true;v.removeAttribute('controls');v.setAttribute('muted','');
+ var w=document.createElement('div');w.className='tap';v.parentNode.insertBefore(w,v);w.appendChild(v);
+ var b=document.createElement('button');b.type='button';b.textContent='▶ 曲と一緒に再生';w.appendChild(b);
+ b.addEventListener('click',function(){window.__yt.taps++;start(v,b);});
+ v.addEventListener('click',function(){if(!v.paused){v.pause();}});
+ v.addEventListener('pause',function(){if(cur===v&&player&&ready){player.pauseVideo();}
+  vids.forEach(function(x){x.parentNode.querySelector('button').hidden=!x.paused?true:false;});});
+ v.addEventListener('ended',function(){if(cur===v&&player&&ready){player.pauseVideo();}});});
+function start(v,b){vids.forEach(function(x){if(x!==v){x.pause();}});cur=v;b.hidden=true;
+ v.muted=true;v.currentTime=0;var p=v.play();if(p&&p.catch){p.catch(function(){});}
+ want=true;if(player&&ready){player.seekTo(YA.start,true);player.unMute();player.setVolume(100);player.playVideo();}
+ setTimeout(function(){if(player&&ready&&player.getPlayerState()!==1){
+  var m=document.getElementById('ytmsg');m.hidden=false;m.textContent='曲が鳴らないときは、上の小さい画の再生ボタンを押してください。動画を頭から合わせます。';}},1800);}
+function sync(){if(!(player&&ready&&cur)||cur.paused){return;}
+ var d=player.getCurrentTime()-YA.start-cur.currentTime;window.__yt.drift=d;
+ if(Math.abs(d)>0.35){player.seekTo(YA.start+cur.currentTime,true);}}
+setInterval(function(){if(player&&ready&&player.getPlayerState()===1){sync();}},2000);
+var f=document.createElement('iframe');f.className='ytframe';f.id='ytframe';f.title='曲（YouTube）';
+f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';
+f.src='https://www.youtube.com/embed/'+YA.id+'?enablejsapi=1&playsinline=1&controls=1&rel=0&start='+Math.floor(YA.start)+'&origin='+encodeURIComponent(location.origin);
+document.getElementById('ytslot').appendChild(f);
+window.onYouTubeIframeAPIReady=function(){player=new YT.Player('ytframe',{events:{
+ onReady:function(){ready=true;if(want&&cur&&!cur.paused){player.seekTo(YA.start+cur.currentTime,true);player.playVideo();}},
+ onStateChange:function(e){window.__yt.state=e.data;if(e.data!==1){return;}
+  document.getElementById('ytmsg').hidden=true;
+  if(!cur&&vids[0]){cur=vids[0];cur.parentNode.querySelector('button').hidden=true;cur.currentTime=0;}
+  if(cur&&cur.ended){player.pauseVideo();return;}
+  if(cur&&cur.paused){cur.play();}sync();},
+ onError:function(e){window.__yt.error=e.data;}}});};
+var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);
+})();""",
+        "</script>",
+    ]
 
 
 def make_site(req: dict, got: Path, meta: dict, tmp: Path) -> Path:
@@ -324,8 +430,11 @@ def summarize_play(p: dict) -> str:
     ok = sum(1 for v in vids if v.get("played"))
     lay = p.get("layout") or {}
     over = lay.get("scrollW", 0) > lay.get("innerW", 1)
+    yt = p.get("yt")
     return (f"スマホ幅 {lay.get('innerW', '?')}px で {ok}/{len(vids)}本 再生"
-            f"・横あふれ {'あり' if over else 'なし'}・JS エラー {len(p.get('errors') or [])}件")
+            f"・横あふれ {'あり' if over else 'なし'}・JS エラー {len(p.get('errors') or [])}件"
+            + (f"・曲（埋め込み）1タップで {'動画と両方鳴った' if yt.get('ok') else '!! 鳴らない'}"
+               f"（状態 {yt.get('state')}・ずれ {yt.get('drift')}秒）" if yt else ""))
 
 
 def up(req: dict, branch: str, tmp: Path) -> tuple[dict, list[Path]]:

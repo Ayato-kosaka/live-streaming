@@ -210,6 +210,11 @@ LEDGER = {
     ("app/alertbox/connectors/YouTubeConnector.ts", "displayName"):
         (1, "対象外。YouTube のチャットの authorDetails.displayName",
          "投げ銭アラート", "対象外"),
+    # --- 対象外: git の名乗り（Google のアカウントではない）
+    ("tools/shorts/preview/branch.py", "email"):
+        (1, "対象外。一時の置き場で commit するとき、共有の clone の git の設定 `user.email` を読んで"
+            "GIT_AUTHOR_EMAIL / GIT_COMMITTER_EMAIL に渡す（Google のアカウントは読まない）",
+         "commit の名乗り（共有の clone と同じ）", "対象外"),
 }
 
 

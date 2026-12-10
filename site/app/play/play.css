@@ -99,18 +99,18 @@
   color: var(--zk-ink-2);
 }
 
-/* 目次。11章を2列（広い画面は3列）に。文中のリンクなので厚みは付けない */
+/* 目次。11章を2列（広い画面は3列）に。指で押す行なので、1行を 48px の押しどころにする（reachwatch。字は 21px の高さしかなく割れた） */
 .pl-toc {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px var(--sp-3);
+  gap: 0 var(--sp-3);
   margin: 0;
   padding: 0 0 0 1.6em;
   font-size: var(--fs-body);
   font-weight: 800;
   line-height: 1.6;
 }
-.pl-toc a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--frame); text-underline-offset: 3px; }
+.pl-toc a { display: flex; align-items: center; min-height: 48px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--frame); text-underline-offset: 3px; }
 @media (min-width: 720px) { .pl-toc { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* 章。番号の丸（押せないので平ら）・字・絵。広い画面では字と絵を横に */

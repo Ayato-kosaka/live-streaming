@@ -140,14 +140,14 @@ html.gi-lock body { overflow: hidden; overscroll-behavior: none; }
 }
 .gi-door:focus-visible { outline: none; }
 /* 家の絵の箱が 44px に満たない入口（スマホの配信 32×70・やってほしいこと 42×38 など）は、見た目を変えずに
-   押せる範囲だけを箱の中心から 44×44 まで広げる（第5周レビュー bugs 13。絵が大きい家は箱のまま） */
+   押せる範囲だけを箱の中心から 48×48 まで広げる（reachwatch の下限 48。44 だと「住んでる人」34x64 と「配信」30x66 が割れた）（第5周レビュー bugs 13。絵が大きい家は箱のまま） */
 .gi-door::before {
   content: "";
   position: absolute;
-  left: min(0px, calc(50% - 22px));
-  right: min(0px, calc(50% - 22px));
-  top: min(0px, calc(50% - 22px));
-  bottom: min(0px, calc(50% - 22px));
+  left: min(0px, calc(50% - 24px));
+  right: min(0px, calc(50% - 24px));
+  top: min(0px, calc(50% - 24px));
+  bottom: min(0px, calc(50% - 24px));
 }
 .gi-door:focus-visible .gi-plate { outline: 3px solid #fffdf6; outline-offset: 2px; }
 .gi-plate {

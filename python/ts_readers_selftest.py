@@ -538,6 +538,9 @@ ALLOW: dict[str, tuple[int, str]] = {
     "tools/shorts/preview/host_selftest.py": (
         1, "偽の firebase-tools を書き出す生の文字列に JSON の鍵が入る（TS ではない。何も読まない）",
     ),
+    "tools/shorts/post/ig_post.py": (
+        3, "Instagram の画面が返す JSON から投稿の pk・code・id を拾う（TS ではない。焼き込みを読まない）",
+    ),
 }
 
 

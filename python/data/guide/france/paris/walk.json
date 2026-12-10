@@ -39,8 +39,17 @@
    "03-15 1:29:30"
   ]
  },
- "commons": {},
- "cover": "",
+ "commons": {
+  "eiffel": {
+   "file": "Paris - The Eiffel Tower in spring - 2307.jpg",
+   "by": "Jorge Royan",
+   "w": 4368,
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Paris_-_The_Eiffel_Tower_in_spring_-_2307.jpg",
+   "alt": "春の青空の下、薄紫の花をつけた木々の枝ごしに、鉄骨を組んだエッフェル塔が下から見上げるように立っている"
+  }
+ },
+ "cover": "eiffel",
  "photos": {},
  "answer": {
   "id": "answer",

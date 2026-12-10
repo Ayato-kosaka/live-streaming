@@ -40,8 +40,17 @@
    "03-08 0:02:00"
   ]
  },
- "commons": {},
- "cover": "",
+ "commons": {
+  "eze": {
+   "file": "Èze-Village P1000147.jpg",
+   "by": "Miniwark",
+   "w": 4000,
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Èze-Village_P1000147.jpg",
+   "alt": "緑の木々の向こう、青い海に突き出した丘の上に、石造りの家々が集まるエズ村が小さく見える"
+  }
+ },
+ "cover": "eze",
  "photos": {},
  "answer": {
   "id": "answer",

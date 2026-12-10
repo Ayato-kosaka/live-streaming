@@ -1,0 +1,135 @@
+{
+ "_meta": {
+  "何か": "ロンドンのガイドブックの面（/travel/uk/london）の組み立て。材料（guidebook.json）にあるのは事実で、ここにあるのは選びかたと並べかただけ。焼くのは python/guidebook_bake.py",
+  "行った": "行った（窓の肉付け・話・一言・記事）は行った担当が足す。ここには置かない（#324）",
+  "どんな街": "問いは日本語のガイドがロンドンを語る3つ（材料の about.why_src）。前の街の問いを写していない",
+  "題": "「ロンドン観光ガイド」が頭（docs/island-misses.md #332・#333）"
+ },
+ "title": "ロンドン観光ガイド【2026年】見どころマップ・やりたいこと・グルメ｜イギリス",
+ "description": {
+  "text": "イギリスの首都ロンドンの観光ガイド。見どころマップと、やりたいこと{todo}つ（テムズ川のクルーズ、衛兵交代式、フィッシュ＆チップス、大英博物館）、パイ＆マッシュとスティッキー・トフィー・プディング。",
+  "facts": []
+ },
+ "persona": [
+  "ヨーロッパを安く回る20〜30代の個人旅行者。ロンドンに何日いて、どこを回って何を食べるか決めかねている（いちばん大事な読み手）",
+  "ビッグ・ベン・バッキンガム宮殿・大英博物館など、定番をまとめて回りたい人",
+  "物価が高いと聞いて、無料の博物館と安く済ませるコツを知りたい人"
+ ],
+ "terms": [
+  "ロンドン 観光",
+  "ロンドン 見どころ",
+  "ロンドン 地図",
+  "ロンドン 観光 モデルコース",
+  "ロンドン グルメ"
+ ],
+ "published": "2026-12-05",
+ "cover": {
+  "catch": 0
+ },
+ "cards": {},
+ "say": {},
+ "items": {},
+ "about": {
+  "bigben": {
+   "q": "ビッグ・ベンって、塔？鐘？",
+   "icon": "tower"
+  },
+  "royal": {
+   "q": "王室の街って、どこが？",
+   "icon": "crown"
+  },
+  "meridian": {
+   "q": "なぜ世界の時間の基準？",
+   "icon": "hourglass"
+  }
+ },
+ "areas": {
+  "westminster": {
+   "color": "#ffd98a",
+   "plan": [
+    1,
+    2,
+    2
+   ]
+  },
+  "westend": {
+   "color": "#d9ccf5",
+   "plan": [
+    1,
+    1,
+    2
+   ]
+  },
+  "city": {
+   "color": "#ffc4d2",
+   "plan": [
+    3,
+    2,
+    1
+   ]
+  }
+ },
+ "summary": {
+  "season": {
+   "icon": "sun",
+   "value": "5〜10月",
+   "lead": "平年の最高気温が16〜24℃",
+   "to": "#guide-season"
+  },
+  "safety": {
+   "icon": "key",
+   "value": "スリ・ひったくりに注意",
+   "lead": "地下鉄・観光名所・スマホ",
+   "to": "#guide-safety"
+  },
+  "budget": {
+   "icon": "wallet",
+   "label": "乗り物の目安",
+   "value": "タッチで乗る",
+   "lead": "地下鉄・バス・鉄道",
+   "to": "#budget"
+  },
+  "transit": {
+   "icon": "train",
+   "value": "地下鉄11路線",
+   "lead": "世界最古の地下鉄",
+   "to": "#guide-transit"
+  }
+ },
+ "guides": {
+  "airport": {
+   "icon": "plane",
+   "lead": "空港は6つ。電車か地下鉄か、コーチで"
+  },
+  "transit": {
+   "icon": "train",
+   "lead": "オイスターカードか決済カードをタッチ"
+  },
+  "pay": {
+   "icon": "currency",
+   "lead": "通貨はポンド。ETAを先に"
+  },
+  "sim": {
+   "icon": "sim",
+   "lead": "無料の Wi-Fi は多くない"
+  },
+  "safety": {
+   "icon": "key",
+   "lead": "スリ・ひったくり・偽警察官"
+  },
+  "phrases": {
+   "icon": "phrase"
+  }
+ },
+ "season": {
+  "lead": "歩きやすいのは5〜10月"
+ },
+ "pack": {
+  "passport": "passport",
+  "cash": "coin",
+  "umbrella": "umbrella",
+  "warm": "jacket",
+  "bottle": "bottle",
+  "insurance": "firstaid"
+ }
+}

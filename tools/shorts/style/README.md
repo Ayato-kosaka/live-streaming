@@ -20,6 +20,8 @@
 | `anim_probe.py` | 字が出る・いる・消えるコマ（元の fps のまま）と連続画像 | `grab_<id>.npy`・`anim_measure.json`・`anim_<id>.png` |
 | `anim_curve.py` | 出かたの曲線（倍率・濃さ・くっきり度・位置） | `curve_<id>.json` |
 | `bgm_gap_selftest.py` | `bgm_gap.py` の物差しが狂っていないか（下の「見張り」） | — |
+| `telop_scan.py` | 何本もの参考を並べて比べるときの字の数（#1403 の F）。取り込みの reference の1秒1コマから、焼き込みの字の帯（縦の位置・字の高さ・幅・色）・動かない帯・字が出ている秒の割合・大きい字の秒とそのときの語 | `telop.json`・`telop_summary.json`・`telop_pick.jpg`（人が見る10コマ）・`telop.jpg` |
+| `sfx_scan.py` | 何本もの参考の効果音と BGM（#1403 の F）。reference を `audio: true` で頼んだ元の音の束（`audio.mka`）から、効果音の候補と見る候補（効果音らしさの上位。こちらのヨーグルトの回で、指示書の11個のうち9個が入った）・同じ音の繰り返し・BGM の落ち・カットが拍に乗るか。**候補は効果音そのものではない**（決めるのは人が音の絵で） | `scan.json`・`overview.jpg`・`tiles.jpg` |
 | `fonts.txt` | 書体を当てる候補の43本（google/fonts の中の道） | — |
 
 要るのは **numpy・OpenCV・Pillow・ffmpeg だけ**（この箱から huggingface などには届かない）。
@@ -38,8 +40,9 @@
 鍵の作りかた・依頼の置きかた・開きかたは取り込みの README のとおり。
 
 ```bash
-git fetch origin <作業枝> && git merge --ff-only FETCH_HEAD
-python3 tools/shorts/ingest/decrypt.py --key <scratch>/keys/priv.pem --out <scratch>/ref shorts/.work/<動画ID>/clips
+# 作業枝は git fetch しない（ほかの担当の暗号文まで落ちてディスクが埋まる。2026-11-26）。API でこの置き場だけ取る
+python3 tools/shorts/ingest/decrypt.py --key <scratch>/keys/priv.pem --out <scratch>/ref \
+  --branch <作業枝> shorts/.work/<動画ID>/clips
 # → <scratch>/ref/<動画ID>/clips/01_0-00-00_0-01-01.mp4
 ```
 

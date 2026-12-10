@@ -1,0 +1,146 @@
+[
+ {
+  "key": "p1/01",
+  "plan": "p1",
+  "n": 1,
+  "caption": "北マケドニアのクッキーが美味しすぎた！",
+  "emotion": "excited",
+  "tts_text": "[excited]北マケドニアのクッキーが美味しすぎた！",
+  "bytes": 66
+ },
+ {
+  "key": "p1/02",
+  "plan": "p1",
+  "n": 2,
+  "caption": "旅の途中、北マケドニアに着いた日。",
+  "emotion": "relaxed",
+  "tts_text": "[relaxed]旅の途中、北マケドニアに着いた日。",
+  "bytes": 60
+ },
+ {
+  "key": "p1/03",
+  "plan": "p1",
+  "n": 3,
+  "caption": "廃墟みたいなビルの中に、スーパーがあった！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]廃墟みたいなビルの中に、スーパーがあった！",
+  "bytes": 74
+ },
+ {
+  "key": "p1/04",
+  "plan": "p1",
+  "n": 4,
+  "caption": "そこで買ったバニラクッキーを食べたら、めっちゃ美味しい！",
+  "emotion": "delighted",
+  "tts_text": "[delighted]そこで買ったバニラクッキーを食べたら、めっちゃ美味しい！",
+  "bytes": 95
+ },
+ {
+  "key": "p1/05",
+  "plan": "p1",
+  "n": 5,
+  "caption": "ほろほろサクサクで、粉砂糖がたっぷりかかってる。",
+  "emotion": "satisfied",
+  "tts_text": "[satisfied]ほろほろサクサクで、粉砂糖がたっぷりかかってる。",
+  "bytes": 83
+ },
+ {
+  "key": "p1/06",
+  "plan": "p1",
+  "n": 6,
+  "caption": "このクッキー止まらへん！",
+  "emotion": "happy",
+  "tts_text": "[happy]このクッキー止まらへん！",
+  "bytes": 43
+ },
+ {
+  "key": "p1/07",
+  "plan": "p1",
+  "n": 7,
+  "caption": "その夜、宿で全部食べてもうた。",
+  "emotion": "embarrassed",
+  "tts_text": "[embarrassed]その夜、宿で全部食べてもうた。",
+  "bytes": 58
+ },
+ {
+  "key": "p1/08",
+  "plan": "p1",
+  "n": 8,
+  "caption": "次の日は、アーモンドクッキーも買ったで。",
+  "emotion": "happy",
+  "tts_text": "[happy]次の日は、アーモンドクッキーも買ったで。",
+  "bytes": 67
+ },
+ {
+  "key": "p1/09",
+  "plan": "p1",
+  "n": 9,
+  "caption": "それから通うようになったのが、激安スーパーのKAM。",
+  "emotion": "excited",
+  "tts_text": "[excited]それから通うようになったのが、激安スーパーのカム。",
+  "bytes": 84
+ },
+ {
+  "key": "p1/10",
+  "plan": "p1",
+  "n": 10,
+  "caption": "ここのクッキーは、300gでたったの150円！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]ここのクッキーは、三百グラムでたったの百五十円！",
+  "bytes": 83
+ },
+ {
+  "key": "p1/11",
+  "plan": "p1",
+  "n": 11,
+  "caption": "バターの味がしっかり効いてる。",
+  "emotion": "satisfied",
+  "tts_text": "[satisfied]バターの味がしっかり効いてる。",
+  "bytes": 56
+ },
+ {
+  "key": "p1/12",
+  "plan": "p1",
+  "n": 12,
+  "caption": "思わず「北マケドニアはクッキーが美味しい！」と力説。",
+  "emotion": "excited",
+  "tts_text": "[excited]思わず「北マケドニアはクッキーが美味しい！」と力説。",
+  "bytes": 87
+ },
+ {
+  "key": "p1/13",
+  "plan": "p1",
+  "n": 13,
+  "caption": "この日は、ココナツ味を選んでみた。",
+  "emotion": "curious",
+  "tts_text": "[curious]この日は、ココナツ味を選んでみた。",
+  "bytes": 60
+ },
+ {
+  "key": "p1/14",
+  "plan": "p1",
+  "n": 14,
+  "caption": "朝起きて、コーヒーと一緒に食べるのが幸せなんよ。",
+  "emotion": "relaxed",
+  "tts_text": "[relaxed]朝起きて、コーヒーと一緒に食べるのが幸せなんよ。",
+  "bytes": 81
+ },
+ {
+  "key": "p1/15",
+  "plan": "p1",
+  "n": 15,
+  "caption": "北マケドニア最終日、3週間で15パックは食べたで！",
+  "emotion": "proud",
+  "tts_text": "[proud]北マケドニア最終日、三週間で十五パックは食べたで！",
+  "bytes": 82
+ },
+ {
+  "key": "p1/16",
+  "plan": "p1",
+  "n": 16,
+  "caption": "誰か、このクッキーを日本に輸入してくれ！",
+  "emotion": "shouting",
+  "tts_text": "[shouting]誰か、このクッキーを日本に輸入してくれ！",
+  "bytes": 70
+ }
+]

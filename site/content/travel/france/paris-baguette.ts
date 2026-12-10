@@ -17,7 +17,16 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "description": "2025年3月、パリで観光より暮らすように過ごした配信者あやとの記録。スーパーのバケットは250gで50円ぐらい、ホステルは1泊4000円、美容室ではお任せにされた数日。",
  "lead": "パリの後半は、観光よりも、スーパーでバケットを買って、ホステルで過ごす日が続きました。安く過ごした数日の記録です。",
- "cover": null,
+ "cover": {
+  "src": "/travel/france/paris/boulangerie-960.webp",
+  "srcSet": "/travel/france/paris/boulangerie-480.webp 480w, /travel/france/paris/boulangerie-960.webp 960w",
+  "w": 960,
+  "h": 640,
+  "alt": "街路樹の影が落ちる歩道に面した、黒い外装のパン屋。ガラス越しに店内の棚が見え、中でお客さんが買い物をしている",
+  "by": "GodeNehler",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Paris_Boulangerie_2M_-_Mahmoud_M'seddi_2018-8954.jpg"
+ },
  "items": 0,
  "streams": {
   "country": "france",
@@ -208,7 +217,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   }
  ],
  "published": "2026-12-05",
- "updated": "2026-12-05",
- "hash": "e9572ba35b0c02cc"
+ "updated": "2026-12-11",
+ "hash": "b931165604b1e6dc"
 }
 /* END GUIDE */;

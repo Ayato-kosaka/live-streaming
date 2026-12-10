@@ -17,7 +17,16 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "description": "2025年3月、南フランスのプロヴァンスを回った配信者あやとの記録。岩の中のような町で三ツ星を食べ、ローマの橋を見て、カラフルな家が並ぶ港町コリウールまで車で走った後半の日々。",
  "lead": "南フランスの後半は、岩の中のような町で三ツ星のフレンチを食べて、ローマ時代の橋を見て、国境に近い港町まで走りました。",
- "cover": null,
+ "cover": {
+  "src": "/travel/france/south-france/collioure-960.webp",
+  "srcSet": "/travel/france/south-france/collioure-480.webp 480w, /travel/france/south-france/collioure-960.webp 960w",
+  "w": 960,
+  "h": 590,
+  "alt": "青い海に面して、丸い屋根の石の鐘楼が立つ港町コリウール。手前の防波堤の内側に小さな船が並んでいる",
+  "by": "Citevia",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:L'église_Notre-Dame-des-Anges_et_une_partie_du_port,_Collioure_(6).JPG"
+ },
  "items": 0,
  "streams": {
   "country": "france",
@@ -194,7 +203,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   }
  ],
  "published": "2026-12-05",
- "updated": "2026-12-05",
- "hash": "7e2e89d8da73f0c7"
+ "updated": "2026-12-11",
+ "hash": "a5fa91ad6c809997"
 }
 /* END GUIDE */;

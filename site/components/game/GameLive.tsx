@@ -497,14 +497,34 @@ export default function GameLive({
         stop = m.warmArt(m.firstArtSrcs(island));
       });
     };
+    /* 先読みは約 2MB（絵 1.9MB と描き手の束）。**表紙の最初の1画面の代金に入れない**ため、読み込みが終わってすぐではなく、
+       人が表紙に触れた（指を置く・動かす・送る）ときか、表紙を見て12秒たったときに始める。
+       表紙を見ただけで離れる人に、2MB を運ばせない。触れた人は「島を歩く」を押すまでに
+       数秒あるので、先読みの役目（押したあとの待ち）はほぼ残る */
+    let started = false;
+    let timer = 0;
+    const evs = ["pointerdown", "touchstart", "scroll", "keydown", "mousemove"] as const;
+    const off = () => {
+      for (const e of evs) window.removeEventListener(e, touch);
+    };
+    function touch() {
+      if (started) return;
+      started = true;
+      off();
+      window.clearTimeout(timer);
+      idle = ric ? ric(run, { timeout: 1500 }) : window.setTimeout(run, 300);
+    }
     const go = () => {
-      idle = ric ? ric(run, { timeout: 4000 }) : window.setTimeout(run, 1500);
+      for (const e of evs) window.addEventListener(e, touch, { passive: true });
+      timer = window.setTimeout(touch, 12000);
     };
     if (document.readyState === "complete") go();
     else window.addEventListener("load", go, { once: true });
     return () => {
       alive = false;
       window.removeEventListener("load", go);
+      off();
+      window.clearTimeout(timer);
       if (cic) cic(idle);
       else window.clearTimeout(idle);
       stop?.();
