@@ -17,7 +17,16 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "description": "2025年3月、南フランスからパリに戻った配信者あやとの記録。思ったより寒く、街角に地図が見当たらず、パッサージュを見つけて歩いた記録。",
  "lead": "南フランスから10時間ほどかけて、パリに戻りました。コートもいらなかった南から来ると、パリはめちゃくちゃ寒かった記録です。",
- "cover": null,
+ "cover": {
+  "src": "/travel/france/paris/passage-960.webp",
+  "srcSet": "/travel/france/paris/passage-480.webp 480w, /travel/france/paris/passage-960.webp 960w",
+  "w": 960,
+  "h": 640,
+  "alt": "ガラス張りの高い天井が長く続く屋根つきの小道。両側の木枠の店先にランプが灯り、天井から小さな電飾が下がっている",
+  "by": "Chabe01",
+  "lic": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Passage_Jouffroy_Paris_6.jpg"
+ },
  "items": 0,
  "streams": {
   "country": "france",
@@ -180,7 +189,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   }
  ],
  "published": "2026-12-05",
- "updated": "2026-12-05",
- "hash": "6a4a668a9d2b1911"
+ "updated": "2026-12-11",
+ "hash": "03beeab28907f3fe"
 }
 /* END GUIDE */;

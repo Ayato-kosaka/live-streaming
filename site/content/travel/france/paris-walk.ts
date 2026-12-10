@@ -17,7 +17,16 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "description": "2025年3月、パリを1日歩いた配信者あやとの記録。凱旋門は2回目のほうがかっこよく、蚤の市は想像以上に賑わい、カヌレは外がパリパリで中がふわふわだった日。",
  "lead": "パリに戻って、歩いて回る日をつくりました。凱旋門、エッフェル塔、蚤の市、公園で食べたカヌレまで、足で歩いた記録です。",
- "cover": null,
+ "cover": {
+  "src": "/travel/france/paris/eiffel-960.webp",
+  "srcSet": "/travel/france/paris/eiffel-480.webp 480w, /travel/france/paris/eiffel-960.webp 960w",
+  "w": 960,
+  "h": 640,
+  "alt": "春の青空の下、薄紫の花をつけた木々の枝ごしに、鉄骨を組んだエッフェル塔が下から見上げるように立っている",
+  "by": "Jorge Royan",
+  "lic": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Paris_-_The_Eiffel_Tower_in_spring_-_2307.jpg"
+ },
  "items": 0,
  "streams": {
   "country": "france",
@@ -206,7 +215,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   }
  ],
  "published": "2026-12-05",
- "updated": "2026-12-05",
- "hash": "13bc89f244d3c95f"
+ "updated": "2026-12-11",
+ "hash": "87571b0166277f23"
 }
 /* END GUIDE */;

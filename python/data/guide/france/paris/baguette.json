@@ -39,8 +39,17 @@
    "03-19 0:19:35"
   ]
  },
- "commons": {},
- "cover": "",
+ "commons": {
+  "boulangerie": {
+   "file": "Paris Boulangerie 2M - Mahmoud M'seddi 2018-8954.jpg",
+   "by": "GodeNehler",
+   "w": 8192,
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Paris_Boulangerie_2M_-_Mahmoud_M'seddi_2018-8954.jpg",
+   "alt": "街路樹の影が落ちる歩道に面した、黒い外装のパン屋。ガラス越しに店内の棚が見え、中でお客さんが買い物をしている"
+  }
+ },
+ "cover": "boulangerie",
  "photos": {},
  "answer": {
   "id": "answer",
