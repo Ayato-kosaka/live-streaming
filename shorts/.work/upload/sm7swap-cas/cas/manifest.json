@@ -1,0 +1,35 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "upload__sm7swap-cas__cas",
+ "mode": "upload",
+ "dest": "upload/sm7swap-cas/cas",
+ "video": null,
+ "channel": null,
+ "request": "shorts/upload/sm7swap-cas.json",
+ "status": "ok",
+ "stages": {
+  "cas": "ok"
+ },
+ "counts": {
+  "files": 2
+ },
+ "bytes": {
+  "plain": 26316,
+  "tar_gz": 9859,
+  "encrypted": 9872
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 9872,
+   "sha256": "87650c508c56c14c32e784c427964863b81555f1a2c8b0fad13778522a025627"
+  }
+ ],
+ "hmac_sha256": "de7b2fb3fd16f2279724983078131fc6f249776038dafd6753f0161164390d45",
+ "pubkey_sha256": "e577f2242ab94222f89b7f36d74d8dbcb68e6a99a5b55f938e895cfc3f92b60d",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48636474596",
+ "created_at": "2026-12-10T20:16:14+00:00",
+ "nonce": "2846f3714e788a84f1906a6c",
+ "action": "cas"
+}
