@@ -473,7 +473,12 @@ async function run(ctx, view, plant) {
   for (const icon of icons.slice(0, 6)) {
     if (talks.length >= 3) break;
     await p.evaluate((i) => window.__gameScene.arrive(`folk:${i}`), icon);
-    await p.waitForTimeout(700);
+    await p.waitForTimeout(500);
+    /* 板の出る動き（gt-in。0.14 秒・8px）が終わってから測る。混んでいると始まりが遅れ、途中の 8px を拾う */
+    await p
+      .waitForFunction(() => { const g = document.querySelector(".gt"); return !!g && g.getAnimations().length === 0; }, null, { timeout: 4000 })
+      .catch(() => {});
+    await p.waitForTimeout(200);
     const a = await p.evaluate(TALKBOX);
     if (!a) continue;
     await p.waitForTimeout(500);
