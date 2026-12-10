@@ -123,19 +123,6 @@
     "dir": "w"
    },
    {
-    "id": "camden",
-    "name": "カムデン・マーケット",
-    "local": "Camden Market",
-    "lat": 51.541263,
-    "lon": -0.146192,
-    "source": [
-     "https://en.wikipedia.org/wiki/Camden_Market"
-    ],
-    "x": 0.2,
-    "y": 0.04,
-    "dir": "n"
-   },
-   {
     "id": "greenwich",
     "name": "グリニッジ天文台",
     "local": "Royal Observatory",
@@ -145,7 +132,7 @@
      "https://en.wikipedia.org/wiki/Royal_Observatory,_Greenwich"
     ],
     "x": 0.94,
-    "y": 0.94,
+    "y": 0.86,
     "dir": "se"
    },
    {
