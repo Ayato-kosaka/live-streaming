@@ -1,0 +1,6095 @@
+{
+ "_meta": {
+  "何か": "ロンドンを「ガイドブック型の街の面」（/travel/uk/london）にするための材料。過ぎた国（イギリス。2025-01-03〜03-03）の街だが、骨組みは外の出どころの事実だけ。焼くのは python/guidebook_bake.py",
+  "見張り": "python3 python/guide_book_check.py uk/london（出どころの無い事実・座標の無い店・枠の外の座標）。マイマップの CSV も同じ道具が書く（--mymaps）",
+  "出どころ": "事実を持つ欄には src（https と見た日）。座標は OpenStreetMap（Nominatim）。値段と「いまも」は2024年以降の出どころ。確かめきれないものは unknown へ",
+  "行った": "行った（窓の肉付け・記事）は行った担当が配信の facts から足す。ここでは went は全部 false、行った印・話・一言・カードは置かない（#324）。city.pre_trip: true は「行った箱がまだ無い」の印",
+  "店": "店に結ぶ品は、その店のいまのサイトの品書き・品の一覧（2026-12-05 に見た）に載っている品だけ。サイトが読めない店（Fortnum・Twinings・Hamleys など）には結ばない",
+  "円": "円は 1ユーロ＝0.83413ポンド・173.95円（2026年12月4日の欧州中央銀行の参照レート。1ポンド＝約208.5円）で直し、10円で丸めた",
+  "地図": "多角形（range.polygon）は、その地区に入っている目印の座標を囲んで外へ広げた、おおよその範囲。区の境ではない。ハイド・パーク・ケンジントン・ノッティング・ヒル・カムデン・グリニッジ・キューは見どころマップの外（矢印）",
+  "rank": "見たいものの rank は、初めての人に向けた見どころの大きさ（1 が定番）",
+  "選んだ問い": "どんな街の問いは、日本語のガイドがロンドンを語る、ビッグ・ベン・王室（バッキンガム宮殿とウェストミンスター寺院）・グリニッジの時間の3つ（about.why_src。地球の歩き方のロンドンの頁は王室と、シティ・ウェストミンスターの歴史を軸にしている）",
+  "キャッチの手本": "型3の手本は「『ドナウの真珠』と称えられる歴史都市ブダペスト」（docs/guide-copy.md 8章）。「世界一革新的な都市」は日本語 Wikipedia のロンドンの頁にある呼び名（「世界一革新的な都市」と呼ばれることもある）。「霧の都」は日本語 Wikipedia が過去のものとして書いているので使わない",
+  "写真": "借りた写真は Commons のファイルの頁から（photos.json）。落とすのは Actions の写真（guide_photos.py）。参考写真は置かない"
+ },
+ "city": {
+  "key": "uk/london",
+  "name": "ロンドン",
+  "town": "london",
+  "pre_trip": true,
+  "local": {
+   "text": "London",
+   "lang": "en",
+   "roman": "London",
+   "src": [
+    {
+     "name": "Wikipedia（日本語）「ロンドン」",
+     "url": "https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%B3%E3%83%89%E3%83%B3",
+     "seen": "2026-12-05"
+    }
+   ]
+  }
+ },
+ "rate": {
+  "text": "1ポンドは約209円。ポンド（GBP）は変動相場で、円は1ユーロ＝0.83413ポンド・173.95円（2026年12月4日の欧州中央銀行の参照レート）で直した。",
+  "src": [
+   {
+    "name": "欧州中央銀行（ユーロの参照レート）",
+    "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+    "seen": "2026-12-05"
+   }
+  ],
+  "unit": "ポンド",
+  "eur_local": 0.83413,
+  "eur_jpy": 173.95,
+  "date": "2026-12-04"
+ },
+ "cover": {
+  "catch": [
+   {
+    "text": "「世界一革新的な都市」と称えられた街",
+    "type": "型3（「愛称」と称えられる＋呼び名。手本「『ドナウの真珠』と称えられる歴史都市ブダペスト」。ブカレストの「『東欧のパリ』と称えられた街」と同じ形）",
+    "src": [
+     {
+      "name": "Wikipedia（日本語）「ロンドン」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%B3%E3%83%89%E3%83%B3",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   {
+    "text": "王室の伝統が息づく街",
+    "type": "型2（決まった動詞＋呼び名。手本「伝統と職人技が息づく古都フェズ」。地球の歩き方の「王室の伝統息づく」から）",
+    "src": [
+     {
+      "name": "地球の歩き方「ロンドン 旅行・観光の基本情報」",
+      "url": "https://www.arukikata.co.jp/city/LON/",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   {
+    "text": "歴史と最先端を感じる街",
+    "type": "型2（決まった動詞＋呼び名。地球の歩き方の「歴史だけでなく最先端を感じられる場所」から）",
+    "src": [
+     {
+      "name": "地球の歩き方「ロンドン 旅行・観光の基本情報」",
+      "url": "https://www.arukikata.co.jp/city/LON/",
+      "seen": "2026-12-05"
+     }
+    ]
+   }
+  ],
+  "photo": {
+   "file": "Tower Bridge at Dawn.jpg",
+   "by": "Fuzzypiggy",
+   "lic": "CC BY-SA 3.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_Dawn.jpg",
+   "alt": "ロンドン塔のそばでテムズ川をまたぐタワーブリッジ",
+   "w": 5554,
+   "src": [
+    {
+     "name": "Wikimedia Commons（ファイルのページ）",
+     "url": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_Dawn.jpg",
+     "seen": "2026-12-05"
+    }
+   ],
+   "thumbs": {
+    "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Tower_Bridge_at_Dawn.jpg/250px-Tower_Bridge_at_Dawn.jpg",
+    "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Tower_Bridge_at_Dawn.jpg/500px-Tower_Bridge_at_Dawn.jpg",
+    "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Tower_Bridge_at_Dawn.jpg/960px-Tower_Bridge_at_Dawn.jpg"
+   }
+  }
+ },
+ "about": {
+  "cards": [
+   {
+    "key": "bigben",
+    "title": "ビッグ・ベンって、塔？鐘？",
+    "text": "「ビッグ・ベン」は時計塔の大時鐘の愛称で、塔全体も指す。塔の正式な名前はエリザベス・タワー。",
+    "src": [
+     {
+      "name": "Wikipedia「Big Ben」",
+      "url": "https://en.wikipedia.org/wiki/Big_Ben",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "Wikipedia（日本語）「ビッグ・ベン」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%83%93%E3%83%83%E3%82%B0%E3%83%BB%E3%83%99%E3%83%B3",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   {
+    "key": "royal",
+    "title": "王室の街って、どこが？",
+    "text": "バッキンガム宮殿は君主のロンドンの住まい。ウェストミンスター寺院は、40人の君主が戴冠式をあげた教会。",
+    "src": [
+     {
+      "name": "Wikipedia「Buckingham Palace」",
+      "url": "https://en.wikipedia.org/wiki/Buckingham_Palace",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "Wikipedia「Westminster Abbey」",
+      "url": "https://en.wikipedia.org/wiki/Westminster_Abbey",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "地球の歩き方「ロンドン 旅行・観光の基本情報」",
+      "url": "https://www.arukikata.co.jp/city/LON/",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   {
+    "key": "meridian",
+    "title": "なぜ世界の時間の基準？",
+    "text": "グリニッジ天文台を本初子午線（経度0度）が通り、グリニッジ標準時の名前のもとになった。",
+    "src": [
+     {
+      "name": "Wikipedia「Royal Observatory, Greenwich」",
+      "url": "https://en.wikipedia.org/wiki/Royal_Observatory,_Greenwich",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "Wikipedia（日本語）「グリニッジ天文台」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%82%B0%E3%83%AA%E3%83%8B%E3%83%83%E3%82%B8%E5%A4%A9%E6%96%87%E5%8F%B0",
+      "seen": "2026-12-05"
+     }
+    ]
+   }
+  ],
+  "why_src": [
+   {
+    "name": "Wikipedia（日本語）「ビッグ・ベン」",
+    "url": "https://ja.wikipedia.org/wiki/%E3%83%93%E3%83%83%E3%82%B0%E3%83%BB%E3%83%99%E3%83%B3",
+    "seen": "2026-12-05",
+    "words": "ビッグ・ベンは、ウェストミンスター宮殿の時計塔内の大時鐘の愛称。塔全体や大時計そのものを指して使われることが多い"
+   },
+   {
+    "name": "地球の歩き方「ロンドン 旅行・観光の基本情報」",
+    "url": "https://www.arukikata.co.jp/city/LON/",
+    "seen": "2026-12-05",
+    "words": "王室の伝統息づくバッキンガム宮殿、歴史あるウェストミンスター寺院"
+   },
+   {
+    "name": "Wikipedia（日本語）「グリニッジ天文台」",
+    "url": "https://ja.wikipedia.org/wiki/%E3%82%B0%E3%83%AA%E3%83%8B%E3%83%83%E3%82%B8%E5%A4%A9%E6%96%87%E5%8F%B0",
+    "seen": "2026-12-05",
+    "words": "グリニッジ旧王立天文台。本初子午線（経度0度）とグリニッジ標準時"
+   }
+  ],
+  "areas": [
+   {
+    "key": "westminster",
+    "name": "ウェストミンスター周辺",
+    "local": {
+     "text": "Westminster",
+     "roman": "Westminster",
+     "src": [
+      {
+       "name": "Wikipedia（日本語）「ロンドン」",
+       "url": "https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%B3%E3%83%89%E3%83%B3",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "tone": {
+     "text": "ウェストミンスター寺院・国会議事堂とビッグ・ベンが並び、テムズ川の対岸にロンドン・アイが回る一帯。西にバッキンガム宮殿。",
+     "src": [
+      {
+       "name": "Wikivoyage「London/Westminster」",
+       "url": "https://en.wikivoyage.org/wiki/London/Westminster",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "地球の歩き方「ロンドン 旅行・観光の基本情報」",
+       "url": "https://www.arukikata.co.jp/city/LON/",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "center": {
+     "lat": 51.500694,
+     "lon": -0.124575,
+     "coord_src": [
+      {
+       "name": "OpenStreetMap「Elizabeth Tower」",
+       "url": "https://www.openstreetmap.org/way/123557148",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "range": {
+     "polygon": [
+      [
+       51.5062,
+       -0.149
+      ],
+      [
+       51.5062,
+       -0.117
+      ],
+      [
+       51.4985,
+       -0.116
+      ],
+      [
+       51.4965,
+       -0.128
+      ],
+      [
+       51.4975,
+       -0.147
+      ]
+     ],
+     "how": "ビッグ・ベン・ウェストミンスター寺院・バッキンガム宮殿・ロンドン・アイを囲んだおおよその範囲",
+     "src": [
+      {
+       "name": "OpenStreetMap「Elizabeth Tower」",
+       "url": "https://www.openstreetmap.org/way/123557148",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "OpenStreetMap「Westminster Abbey」",
+       "url": "https://www.openstreetmap.org/way/364313092",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "OpenStreetMap「Palatul Buckingham」",
+       "url": "https://www.openstreetmap.org/relation/5208404",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "OpenStreetMap「London Eye」",
+       "url": "https://www.openstreetmap.org/way/204068874",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "landmarks": [
+     {
+      "name": "ビッグ・ベン",
+      "local": "Elizabeth Tower",
+      "lat": 51.500694,
+      "lon": -0.124575,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Elizabeth Tower」",
+        "url": "https://www.openstreetmap.org/way/123557148",
+        "seen": "2026-12-05"
+       }
+      ]
+     },
+     {
+      "name": "ウェストミンスター寺院",
+      "local": "Westminster Abbey",
+      "lat": 51.499399,
+      "lon": -0.127391,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Westminster Abbey」",
+        "url": "https://www.openstreetmap.org/way/364313092",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "went": false,
+    "name_src": [
+     {
+      "name": "地球の歩き方「ロンドン 旅行・観光の基本情報」",
+      "url": "https://www.arukikata.co.jp/city/LON/",
+      "seen": "2026-12-05",
+      "words": "ウェストミンスター寺院やバッキンガム宮殿を訪ねて、イギリス王室の壮大な歴史に触れてみよう"
+     },
+     {
+      "name": "Wikipedia（日本語）「ロンドン」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%B3%E3%83%89%E3%83%B3",
+      "seen": "2026-12-05",
+      "words": "ウェストミンスター（シティ・オブ・ウェストミンスター）"
+     }
+    ]
+   },
+   {
+    "key": "westend",
+    "name": "ウェスト・エンド",
+    "local": {
+     "text": "West End",
+     "roman": "West End",
+     "src": [
+      {
+       "name": "Wikipedia（日本語）「ロンドン」",
+       "url": "https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%B3%E3%83%89%E3%83%B3",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "tone": {
+     "text": "トラファルガー広場・ピカデリー・サーカス・コヴェント・ガーデンが集まる、劇場と買いものの一帯。北に大英博物館。",
+     "src": [
+      {
+       "name": "Wikipedia（日本語）「ロンドン」",
+       "url": "https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%B3%E3%83%89%E3%83%B3",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "Wikivoyage「London/West End」",
+       "url": "https://en.wikivoyage.org/wiki/London/West_End",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "center": {
+     "lat": 51.50845,
+     "lon": -0.12845,
+     "coord_src": [
+      {
+       "name": "OpenStreetMap「Trafalgar Square」",
+       "url": "https://www.openstreetmap.org/relation/3962877",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "range": {
+     "polygon": [
+      [
+       51.5215,
+       -0.145
+      ],
+      [
+       51.5215,
+       -0.118
+      ],
+      [
+       51.5072,
+       -0.117
+      ],
+      [
+       51.5072,
+       -0.145
+      ]
+     ],
+     "how": "トラファルガー広場・ピカデリー・サーカス・コヴェント・ガーデン・大英博物館を囲んだおおよその範囲",
+     "src": [
+      {
+       "name": "OpenStreetMap「Trafalgar Square」",
+       "url": "https://www.openstreetmap.org/relation/3962877",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "OpenStreetMap「Piccadilly Circus」",
+       "url": "https://www.openstreetmap.org/relation/8250949",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "OpenStreetMap「Covent Garden Market」",
+       "url": "https://www.openstreetmap.org/way/633369346",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "OpenStreetMap「Muzeul Britanic」",
+       "url": "https://www.openstreetmap.org/relation/177044",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "landmarks": [
+     {
+      "name": "ピカデリー・サーカス",
+      "local": "Piccadilly Circus",
+      "lat": 51.510138,
+      "lon": -0.133936,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Piccadilly Circus」",
+        "url": "https://www.openstreetmap.org/relation/8250949",
+        "seen": "2026-12-05"
+       }
+      ]
+     },
+     {
+      "name": "トラファルガー広場",
+      "local": "Trafalgar Square",
+      "lat": 51.50845,
+      "lon": -0.12845,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Trafalgar Square」",
+        "url": "https://www.openstreetmap.org/relation/3962877",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "went": false,
+    "name_src": [
+     {
+      "name": "Wikipedia（日本語）「ロンドン」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%B3%E3%83%89%E3%83%B3",
+      "seen": "2026-12-05",
+      "words": "ウェスト・エンドはロンドンのエンターテイメントやショッピングの中心地区で観光客を惹き付けている"
+     }
+    ]
+   },
+   {
+    "key": "city",
+    "name": "シティ周辺",
+    "local": {
+     "text": "The City",
+     "roman": "The City",
+     "src": [
+      {
+       "name": "Wikipedia（日本語）「ロンドン」",
+       "url": "https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%B3%E3%83%89%E3%83%B3",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "tone": {
+     "text": "セント・ポール大聖堂からロンドン塔・タワーブリッジまで、歴史の建物が集まる一帯。川の南にテート・モダンとバラ・マーケット。",
+     "src": [
+      {
+       "name": "地球の歩き方「ロンドン 旅行・観光の基本情報」",
+       "url": "https://www.arukikata.co.jp/city/LON/",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "Wikivoyage「London/City of London」",
+       "url": "https://en.wikivoyage.org/wiki/London/City_of_London",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "center": {
+     "lat": 51.513787,
+     "lon": -0.098451,
+     "coord_src": [
+      {
+       "name": "OpenStreetMap「St Paul's Cathedral」",
+       "url": "https://www.openstreetmap.org/way/369161987",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "range": {
+     "polygon": [
+      [
+       51.5165,
+       -0.105
+      ],
+      [
+       51.5165,
+       -0.072
+      ],
+      [
+       51.503,
+       -0.072
+      ],
+      [
+       51.5,
+       -0.085
+      ],
+      [
+       51.504,
+       -0.103
+      ]
+     ],
+     "how": "セント・ポール大聖堂・ロンドン塔・タワーブリッジ・ザ・シャード・バラ・マーケット・テート・モダンを囲んだおおよその範囲",
+     "src": [
+      {
+       "name": "OpenStreetMap「St Paul's Cathedral」",
+       "url": "https://www.openstreetmap.org/way/369161987",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "OpenStreetMap「Tower of London」",
+       "url": "https://www.openstreetmap.org/way/370870741",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "OpenStreetMap「The Shard」",
+       "url": "https://www.openstreetmap.org/way/31110737",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "OpenStreetMap「Borough Market」",
+       "url": "https://www.openstreetmap.org/way/24282400",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "OpenStreetMap「Tate Modern」",
+       "url": "https://www.openstreetmap.org/way/24642569",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "landmarks": [
+     {
+      "name": "セント・ポール大聖堂",
+      "local": "St Paul's Cathedral",
+      "lat": 51.513787,
+      "lon": -0.098451,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「St Paul's Cathedral」",
+        "url": "https://www.openstreetmap.org/way/369161987",
+        "seen": "2026-12-05"
+       }
+      ]
+     },
+     {
+      "name": "ロンドン塔",
+      "local": "Tower of London",
+      "lat": 51.508217,
+      "lon": -0.076188,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Tower of London」",
+        "url": "https://www.openstreetmap.org/way/370870741",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "went": false,
+    "name_src": [
+     {
+      "name": "地球の歩き方「ロンドン 旅行・観光の基本情報」",
+      "url": "https://www.arukikata.co.jp/city/LON/",
+      "seen": "2026-12-05",
+      "words": "シティ周辺の歴史探訪 歴史的な建造物が集まるロンドンのシティ周辺では、セント・ポール大聖堂やロンドン塔も見どころ"
+     },
+     {
+      "name": "Wikipedia（日本語）「ロンドン」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%B3%E3%83%89%E3%83%B3",
+      "seen": "2026-12-05",
+      "words": "シティ・オブ・ロンドン（シティ）"
+     }
+    ]
+   }
+  ]
+ },
+ "todo": [
+  {
+   "key": "river",
+   "town": "london",
+   "title": "テムズ川をクルーズしたい！",
+   "head": "ロンドン塔の桟橋から、ビッグ・ベンを水上で眺める",
+   "points": {
+    "what": [
+     {
+      "text": "ロンドン塔の近くのタワー・ミレニアム・ピアから出る、観光向けのリバー・ボートに乗る。ビッグ・ベンやタワーブリッジを水の上から眺める。",
+      "src": [
+       {
+        "name": "地球の歩き方「ロンドン 旅行・観光の基本情報」",
+        "url": "https://www.arukikata.co.jp/city/LON/",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "王宮・寺院・橋が、テムズ川ぞいに並ぶ。川の北岸にはロンドン塔、南岸にロンドン・アイやテート・モダンがある。",
+      "src": [
+       {
+        "name": "Wikipedia「Tower of London」",
+        "url": "https://en.wikipedia.org/wiki/Tower_of_London",
+        "seen": "2026-12-05"
+       },
+       {
+        "name": "Wikipedia「London Eye」",
+        "url": "https://en.wikipedia.org/wiki/London_Eye",
+        "seen": "2026-12-05"
+       },
+       {
+        "name": "Wikipedia「Tate Modern」",
+        "url": "https://en.wikipedia.org/wiki/Tate_Modern",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "通勤の船（TfL のフェリー）と観光用のクルーズが、テムズ川を走る。オイスターカードで乗れる船もあるが、特別な運賃になる。",
+      "src": [
+       {
+        "name": "Wikivoyage「London」",
+        "url": "https://en.wikivoyage.org/wiki/London",
+        "seen": "2026-12-05"
+       }
+      ]
+     },
+     {
+      "text": "グリニッジの桟橋まで行く通勤の船もある。グリニッジの中心から主な名所に歩いて行ける。",
+      "src": [
+       {
+        "name": "Wikivoyage「London/Greenwich」",
+        "url": "https://en.wikivoyage.org/wiki/London/Greenwich",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "time": [
+     {
+      "text": "クルーズは昼も夜もある。",
+      "src": [
+       {
+        "name": "地球の歩き方「ロンドン 旅行・観光の基本情報」",
+        "url": "https://www.arukikata.co.jp/city/LON/",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "money": [],
+    "tips": [
+     {
+      "text": "昼は船の上から写真を撮り、夜はライトアップした町並みを見る。",
+      "src": [
+       {
+        "name": "地球の歩き方「ロンドン 旅行・観光の基本情報」",
+        "url": "https://www.arukikata.co.jp/city/LON/",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "地球の歩き方「ロンドン 旅行・観光の基本情報」",
+     "url": "https://www.arukikata.co.jp/city/LON/",
+     "seen": "2026-12-05"
+    },
+    {
+     "name": "Wikipedia「Tower of London」",
+     "url": "https://en.wikipedia.org/wiki/Tower_of_London",
+     "seen": "2026-12-05"
+    },
+    {
+     "name": "Wikipedia「London Eye」",
+     "url": "https://en.wikipedia.org/wiki/London_Eye",
+     "seen": "2026-12-05"
+    },
+    {
+     "name": "Wikipedia「Tate Modern」",
+     "url": "https://en.wikipedia.org/wiki/Tate_Modern",
+     "seen": "2026-12-05"
+    },
+    {
+     "name": "Wikivoyage「London」",
+     "url": "https://en.wikivoyage.org/wiki/London",
+     "seen": "2026-12-05"
+    },
+    {
+     "name": "Wikivoyage「London/Greenwich」",
+     "url": "https://en.wikivoyage.org/wiki/London/Greenwich",
+     "seen": "2026-12-05"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "bigben",
+     "parliament",
+     "towerbridge",
+     "tower",
+     "eye"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "guard",
+   "town": "london",
+   "title": "衛兵交代式を見たい！",
+   "head": "バッキンガム宮殿の柵の前で、無料",
+   "points": {
+    "what": [
+     {
+      "text": "バッキンガム宮殿の前で、衛兵が交代する式を見る。",
+      "src": [
+       {
+        "name": "Wikivoyage「London」",
+        "url": "https://en.wikivoyage.org/wiki/London",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "ロンドンらしさを感じるなら、衛兵交代式は見逃せない。宮殿はイギリスの君主のロンドンの公式の住まい。",
+      "src": [
+       {
+        "name": "地球の歩き方「ロンドン 旅行・観光の基本情報」",
+        "url": "https://www.arukikata.co.jp/city/LON/",
+        "seen": "2026-12-05"
+       },
+       {
+        "name": "Wikipedia「Buckingham Palace」",
+        "url": "https://en.wikipedia.org/wiki/Buckingham_Palace",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "地下鉄のグリーン・パーク駅かセント・ジェームズ・パーク駅から。入場の切符はなく、宮殿の前の柵に立って見る。",
+      "src": [
+       {
+        "name": "Wikivoyage「London」",
+        "url": "https://en.wikivoyage.org/wiki/London",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "その日にあるかどうかは、朝に宮殿の前に出る板で分かる。いい場所に立つには、早めに着く。",
+      "src": [
+       {
+        "name": "Wikivoyage「London」",
+        "url": "https://en.wikivoyage.org/wiki/London",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikivoyage「London」",
+     "url": "https://en.wikivoyage.org/wiki/London",
+     "seen": "2026-12-05"
+    },
+    {
+     "name": "地球の歩き方「ロンドン 旅行・観光の基本情報」",
+     "url": "https://www.arukikata.co.jp/city/LON/",
+     "seen": "2026-12-05"
+    },
+    {
+     "name": "Wikipedia「Buckingham Palace」",
+     "url": "https://en.wikipedia.org/wiki/Buckingham_Palace",
+     "seen": "2026-12-05"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "buckingham"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "tea",
+   "town": "london",
+   "title": "アフタヌーンティーを楽しみたい！",
+   "head": "紅茶とスコーン、午後のひととき",
+   "points": {
+    "what": [
+     {
+      "text": "紅茶・スコーン・クロテッド・クリーム・ジャムをそろえた、午後のお茶。",
+      "src": [
+       {
+        "name": "Wikipedia「Cream tea」",
+        "url": "https://en.wikipedia.org/wiki/Cream_tea",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "フォートナム＆メイソンは1707年から、ピカデリー181番に店を構える高級な食料品の百貨店。",
+      "src": [
+       {
+        "name": "Wikipedia「Fortnum & Mason」",
+        "url": "https://en.wikipedia.org/wiki/Fortnum_%26_Mason",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "メゾン・ベルトーはソーホーのグリーク・ストリートの菓子店で、スコーンはクロテッド・クリームとジャムつき。",
+      "src": [
+       {
+        "name": "Maison Bertaux「Menu」（店のサイトの品書き）",
+        "url": "https://www.maisonbertaux.com/menu",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "フォートナム＆メイソンは「お茶を買って、お茶を飲める」店と紹介されている。",
+      "src": [
+       {
+        "name": "Wikivoyage「London/Westminster」",
+        "url": "https://en.wikivoyage.org/wiki/London/Westminster",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Cream tea」",
+     "url": "https://en.wikipedia.org/wiki/Cream_tea",
+     "seen": "2026-12-05"
+    },
+    {
+     "name": "Wikipedia「Fortnum & Mason」",
+     "url": "https://en.wikipedia.org/wiki/Fortnum_%26_Mason",
+     "seen": "2026-12-05"
+    },
+    {
+     "name": "Maison Bertaux「Menu」（店のサイトの品書き）",
+     "url": "https://www.maisonbertaux.com/menu",
+     "seen": "2026-12-05"
+    },
+    {
+     "name": "Wikivoyage「London/Westminster」",
+     "url": "https://en.wikivoyage.org/wiki/London/Westminster",
+     "seen": "2026-12-05"
+    }
+   ],
+   "went": false,
+   "links": {
+    "eat": [
+     "cream-tea",
+     "afternoon-tea"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "fishchips",
+   "town": "london",
+   "title": "本場のフィッシュ＆チップスを食べたい！",
+   "head": "1871年創業の店で、魚の種類を選ぶ",
+   "points": {
+    "what": [
+     {
+      "text": "コヴェント・ガーデンのロック＆ソール・プレイスで、フィッシュ＆チップスを食べる。魚はタラ・ハドック・プレイス・レモンソールなどから選ぶ。",
+      "src": [
+       {
+        "name": "Rock & Sole Plaice「Menu」（店のサイトの品書き）",
+        "url": "https://www.rockandsoleplaice.com/menu",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "フィッシュ＆チップスはイギリスの国民食とも言われる。この店は1871年に始まった、ロンドンでいちばん古いというフィッシュ＆チップスのレストラン。",
+      "src": [
+       {
+        "name": "Wikipedia「Fish and chips」",
+        "url": "https://en.wikipedia.org/wiki/Fish_and_chips",
+        "seen": "2026-12-05"
+       },
+       {
+        "name": "Rock & Sole Plaice（店のサイト）",
+        "url": "https://www.rockandsoleplaice.com/",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "店はコヴェント・ガーデンの中心にある。中とテラスに席がある。",
+      "src": [
+       {
+        "name": "Rock & Sole Plaice（店のサイト）",
+        "url": "https://www.rockandsoleplaice.com/",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [
+     {
+      "text": "タラのフィッシュ＆チップスはレギュラー23ポンド（約4,800円）、ハドックは22ポンド（約4,590円）。ラージは4ポンド（約830円）増し。マッシー・ピーズは3.5ポンド（約730円）。",
+      "src": [
+       {
+        "name": "Rock & Sole Plaice「Menu」（店のサイトの品書き）",
+        "url": "https://www.rockandsoleplaice.com/menu",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "tips": [
+     {
+      "text": "ロックとスケートは骨つきで出る。売り切れのことがあるので、あるか聞く。ロンドン風の付け合わせに、ピクルスの玉ねぎやゆで卵の酢漬けがある。",
+      "src": [
+       {
+        "name": "Rock & Sole Plaice「Menu」（店のサイトの品書き）",
+        "url": "https://www.rockandsoleplaice.com/menu",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Rock & Sole Plaice「Menu」（店のサイトの品書き）",
+     "url": "https://www.rockandsoleplaice.com/menu",
+     "seen": "2026-12-05"
+    },
+    {
+     "name": "Wikipedia「Fish and chips」",
+     "url": "https://en.wikipedia.org/wiki/Fish_and_chips",
+     "seen": "2026-12-05"
+    },
+    {
+     "name": "Rock & Sole Plaice（店のサイト）",
+     "url": "https://www.rockandsoleplaice.com/",
+     "seen": "2026-12-05"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "covent"
+    ],
+    "eat": [
+     "fish-chips"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "museum",
+   "town": "london",
+   "title": "大英博物館を見学したい！",
+   "head": "ロゼッタ・ストーンを見に行く",
+   "points": {
+    "what": [
+     {
+      "text": "世界で最初の国立の公立博物館、大英博物館を見て回る。",
+      "src": [
+       {
+        "name": "Wikipedia「British Museum」",
+        "url": "https://en.wikipedia.org/wiki/British_Museum",
+        "seen": "2026-12-05"
+       },
+       {
+        "name": "Wikipedia（日本語）「大英博物館」",
+        "url": "https://ja.wikipedia.org/wiki/%E5%A4%A7%E8%8B%B1%E5%8D%9A%E7%89%A9%E9%A4%A8",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "収蔵品は800万点で、世界でいちばん多いと言われる。ロゼッタ・ストーンやエルギン・マーブルが知られる。",
+      "src": [
+       {
+        "name": "Wikipedia「British Museum」",
+        "url": "https://en.wikipedia.org/wiki/British_Museum",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "ブルームズベリーにある。地下鉄のトテナム・コート・ロード駅から。",
+      "src": [
+       {
+        "name": "Wikipedia「British Museum」",
+        "url": "https://en.wikipedia.org/wiki/British_Museum",
+        "seen": "2026-12-05"
+       },
+       {
+        "name": "Wikivoyage「London/Bloomsbury」",
+        "url": "https://en.wikivoyage.org/wiki/London/Bloomsbury",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "2025年の来館者は約644万人で、イギリスで2番目に人気がある。人が多い。",
+      "src": [
+       {
+        "name": "Wikipedia「British Museum」",
+        "url": "https://en.wikipedia.org/wiki/British_Museum",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikipedia「British Museum」",
+     "url": "https://en.wikipedia.org/wiki/British_Museum",
+     "seen": "2026-12-05"
+    },
+    {
+     "name": "Wikipedia（日本語）「大英博物館」",
+     "url": "https://ja.wikipedia.org/wiki/%E5%A4%A7%E8%8B%B1%E5%8D%9A%E7%89%A9%E9%A4%A8",
+     "seen": "2026-12-05"
+    },
+    {
+     "name": "Wikivoyage「London/Bloomsbury」",
+     "url": "https://en.wikivoyage.org/wiki/London/Bloomsbury",
+     "seen": "2026-12-05"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "bm"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "pub",
+   "town": "london",
+   "title": "パブでリアルエールを飲みたい！",
+   "head": "1750年築のパブで、樽出しのエール",
+   "points": {
+    "what": [
+     {
+      "text": "ケンジントンのチャーチル・アームズで、リアルエールを飲む。",
+      "src": [
+       {
+        "name": "The Churchill Arms（店のサイト）",
+        "url": "https://www.churchillarmskensington.co.uk/",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "1750年に建ったパブで、花とがらくたで飾った外見で知られる。リアルエールと、タイ料理の店としても有名。",
+      "src": [
+       {
+        "name": "The Churchill Arms（店のサイト）",
+        "url": "https://www.churchillarmskensington.co.uk/",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "ケンジントン・チャーチ・ストリートにある。",
+      "src": [
+       {
+        "name": "The Churchill Arms（店のサイト）",
+        "url": "https://www.churchillarmskensington.co.uk/",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "time": [
+     {
+      "text": "12月は「ロンドンでいちばんクリスマスらしいパブ」として、クリスマスの飾りで光る。",
+      "src": [
+       {
+        "name": "The Churchill Arms（店のサイト）",
+        "url": "https://www.churchillarmskensington.co.uk/",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "money": [],
+    "tips": [
+     {
+      "text": "クリスマスのあいだは、バーの席は先着順で、レストランは予約を取らない（飛び込みだけ）。",
+      "src": [
+       {
+        "name": "The Churchill Arms（店のサイト）",
+        "url": "https://www.churchillarmskensington.co.uk/",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "The Churchill Arms（店のサイト）",
+     "url": "https://www.churchillarmskensington.co.uk/",
+     "seen": "2026-12-05"
+    }
+   ],
+   "went": false,
+   "links": {
+    "eat": [
+     "real-ale"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "market",
+   "town": "london",
+   "title": "マーケットをはしごしたい！",
+   "head": "食べ歩き、雑貨、アンティークの3つの市場",
+   "points": {
+    "what": [
+     {
+      "text": "バラ・マーケットで食べ歩き、カムデン・マーケットで雑貨と屋台、土曜のポートベロー・ロード・マーケットで古着とアンティーク。",
+      "src": [
+       {
+        "name": "Wikipedia「Borough Market」",
+        "url": "https://en.wikipedia.org/wiki/Borough_Market",
+        "seen": "2026-12-05"
+       },
+       {
+        "name": "Wikipedia「Camden Market」",
+        "url": "https://en.wikipedia.org/wiki/Camden_Market",
+        "seen": "2026-12-05"
+       },
+       {
+        "name": "Wikipedia「Portobello Road Market」",
+        "url": "https://en.wikipedia.org/wiki/Portobello_Road_Market",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "バラ・マーケットはロンドンで一番古い食べもの市場のひとつ。カムデンは週に約25万人が訪れる。",
+      "src": [
+       {
+        "name": "Wikipedia「Borough Market」",
+        "url": "https://en.wikipedia.org/wiki/Borough_Market",
+        "seen": "2026-12-05"
+       },
+       {
+        "name": "Wikipedia「Camden Market」",
+        "url": "https://en.wikipedia.org/wiki/Camden_Market",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "バラ・マーケットは地下鉄のロンドン・ブリッジ駅から。カムデン・マーケットはカムデン・タウンの運河ぞい。ポートベローはノッティング・ヒル。",
+      "src": [
+       {
+        "name": "Wikivoyage「London/Southwark」",
+        "url": "https://en.wikivoyage.org/wiki/London/Southwark",
+        "seen": "2026-12-05"
+       },
+       {
+        "name": "Wikivoyage「London/Camden」",
+        "url": "https://en.wikivoyage.org/wiki/London/Camden",
+        "seen": "2026-12-05"
+       },
+       {
+        "name": "Wikipedia「Portobello Road Market」",
+        "url": "https://en.wikipedia.org/wiki/Portobello_Road_Market",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "time": [
+     {
+      "text": "ポートベロー・ロード・マーケットは土曜日。",
+      "src": [
+       {
+        "name": "Wikipedia「Portobello Road Market」",
+        "url": "https://en.wikipedia.org/wiki/Portobello_Road_Market",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "money": [],
+    "tips": [],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Borough Market」",
+     "url": "https://en.wikipedia.org/wiki/Borough_Market",
+     "seen": "2026-12-05"
+    },
+    {
+     "name": "Wikipedia「Camden Market」",
+     "url": "https://en.wikipedia.org/wiki/Camden_Market",
+     "seen": "2026-12-05"
+    },
+    {
+     "name": "Wikipedia「Portobello Road Market」",
+     "url": "https://en.wikipedia.org/wiki/Portobello_Road_Market",
+     "seen": "2026-12-05"
+    },
+    {
+     "name": "Wikivoyage「London/Southwark」",
+     "url": "https://en.wikivoyage.org/wiki/London/Southwark",
+     "seen": "2026-12-05"
+    },
+    {
+     "name": "Wikivoyage「London/Camden」",
+     "url": "https://en.wikivoyage.org/wiki/London/Camden",
+     "seen": "2026-12-05"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "borough",
+     "camden",
+     "portobello"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "meridian",
+   "town": "london",
+   "title": "グリニッジで経度0度に立ちたい！",
+   "head": "本初子午線の通る丘の天文台",
+   "points": {
+    "what": [
+     {
+      "text": "グリニッジ・パークの丘の王立天文台で、本初子午線（経度0度）の線をまたぐ。",
+      "src": [
+       {
+        "name": "Wikipedia「Royal Observatory, Greenwich」",
+        "url": "https://en.wikipedia.org/wiki/Royal_Observatory,_Greenwich",
+        "seen": "2026-12-05"
+       },
+       {
+        "name": "Wikivoyage「London/Greenwich」",
+        "url": "https://en.wikivoyage.org/wiki/London/Greenwich",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "天文台は1675年にチャールズ2世が建てた。グリニッジ標準時の名前のもとで、新しい1日・1年を数え始める基準の場所とされる。",
+      "src": [
+       {
+        "name": "Wikipedia「Royal Observatory, Greenwich」",
+        "url": "https://en.wikipedia.org/wiki/Royal_Observatory,_Greenwich",
+        "seen": "2026-12-05"
+       },
+       {
+        "name": "Wikivoyage「London/Greenwich」",
+        "url": "https://en.wikivoyage.org/wiki/London/Greenwich",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "グリニッジの中心へはDLR・ナショナル・レイル・船が便利。グリニッジ駅とカティ・サーク駅は別の駅で、歩いて10分ほど離れている。",
+      "src": [
+       {
+        "name": "Wikivoyage「London/Greenwich」",
+        "url": "https://en.wikivoyage.org/wiki/London/Greenwich",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "グリニッジ・パークの丘からは、テムズ川の向こうのドックランズとシティが見える。",
+      "src": [
+       {
+        "name": "Wikivoyage「London/Greenwich」",
+        "url": "https://en.wikivoyage.org/wiki/London/Greenwich",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Royal Observatory, Greenwich」",
+     "url": "https://en.wikipedia.org/wiki/Royal_Observatory,_Greenwich",
+     "seen": "2026-12-05"
+    },
+    {
+     "name": "Wikivoyage「London/Greenwich」",
+     "url": "https://en.wikivoyage.org/wiki/London/Greenwich",
+     "seen": "2026-12-05"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "greenwich"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  }
+ ],
+ "see": [
+  {
+   "key": "bigben",
+   "town": "london",
+   "name": "ビッグ・ベン（エリザベス・タワー）",
+   "local": {
+    "text": "Elizabeth Tower",
+    "roman": "Elizabeth Tower",
+    "src": [
+     {
+      "name": "Wikipedia「Big Ben」",
+      "url": "https://en.wikipedia.org/wiki/Big_Ben",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "ウェストミンスター宮殿の北の端に立つ時計塔。「ビッグ・ベン」は大時鐘の愛称で、塔全体を指して使うことも多い。ゴシック様式で1859年に完成し、2012年にエリザベス女王の在位60年を記念して「エリザベス・タワー」に名前が変わった。",
+    "src": [
+     {
+      "name": "Wikipedia「Big Ben」",
+      "url": "https://en.wikipedia.org/wiki/Big_Ben",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "Wikipedia（日本語）「ビッグ・ベン」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%83%93%E3%83%83%E3%82%B0%E3%83%BB%E3%83%99%E3%83%B3",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.500694,
+   "lon": -0.124575,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Elizabeth Tower」",
+     "url": "https://www.openstreetmap.org/way/123557148",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "地下鉄のウェストミンスター駅（サークル線・ディストリクト線・ジュビリー線）",
+     "src": [
+      {
+       "name": "Wikivoyage「London/Westminster」",
+       "url": "https://en.wikivoyage.org/wiki/London/Westminster",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Elizabeth+Tower+London",
+   "links": {
+    "todo": [
+     "river"
+    ]
+   },
+   "photo": {
+    "file": "Elizabeth Tower and the north front of the Palace of Westminster, London.jpg",
+    "by": "Christian David",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster,_London.jpg",
+    "alt": "テムズ川ごしに見るウェストミンスター宮殿の時計塔",
+    "w": 4347,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster,_London.jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg/250px-Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg/500px-Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg/960px-Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg"
+    }
+   }
+  },
+  {
+   "key": "parliament",
+   "town": "london",
+   "name": "ウェストミンスター宮殿（国会議事堂）",
+   "local": {
+    "text": "Palace of Westminster",
+    "roman": "Palace of Westminster",
+    "src": [
+     {
+      "name": "Wikipedia「Palace of Westminster」",
+      "url": "https://en.wikipedia.org/wiki/Palace_of_Westminster",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "イギリス議会の議場がある建物で、「国会議事堂」の名でも呼ばれる。11世紀に王宮として建て、1512年の火事まで国王の住まいだった。1970年から第一級の指定建造物で、1987年からウェストミンスター寺院などとともに世界遺産。",
+    "src": [
+     {
+      "name": "Wikipedia「Palace of Westminster」",
+      "url": "https://en.wikipedia.org/wiki/Palace_of_Westminster",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.499387,
+   "lon": -0.124481,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Palatul Westminster」",
+     "url": "https://www.openstreetmap.org/relation/1567699",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "地下鉄のウェストミンスター駅（サークル線・ディストリクト線・ジュビリー線）",
+     "src": [
+      {
+       "name": "Wikivoyage「London/Westminster」",
+       "url": "https://en.wikivoyage.org/wiki/London/Westminster",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Palace+of+Westminster+London",
+   "links": {
+    "todo": [
+     "river"
+    ]
+   },
+   "photo": {
+    "file": "Palace of Westminster as seen from Westminster Bridge.jpg",
+    "by": "ThatsTheBoss",
+    "lic": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Palace_of_Westminster_as_seen_from_Westminster_Bridge.jpg",
+    "alt": "ウェストミンスター橋から見る国会議事堂",
+    "w": 4032,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Palace_of_Westminster_as_seen_from_Westminster_Bridge.jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Palace_of_Westminster_as_seen_from_Westminster_Bridge.jpg/250px-Palace_of_Westminster_as_seen_from_Westminster_Bridge.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Palace_of_Westminster_as_seen_from_Westminster_Bridge.jpg/500px-Palace_of_Westminster_as_seen_from_Westminster_Bridge.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Palace_of_Westminster_as_seen_from_Westminster_Bridge.jpg/960px-Palace_of_Westminster_as_seen_from_Westminster_Bridge.jpg"
+    }
+   }
+  },
+  {
+   "key": "westabbey",
+   "town": "london",
+   "name": "ウェストミンスター寺院",
+   "local": {
+    "text": "Westminster Abbey",
+    "roman": "Westminster Abbey",
+    "src": [
+     {
+      "name": "Wikipedia「Westminster Abbey」",
+      "url": "https://en.wikipedia.org/wiki/Westminster_Abbey",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "1066年から、40人の英国の君主が戴冠式をあげた教会。18人の君主が葬られ、1100年から少なくとも16回の王室の結婚式もここで開かれた。いまの教会は1245年にヘンリー3世の命で建て始めた。1987年から世界遺産。",
+    "src": [
+     {
+      "name": "Wikipedia「Westminster Abbey」",
+      "url": "https://en.wikipedia.org/wiki/Westminster_Abbey",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "地球の歩き方「ロンドン 旅行・観光の基本情報」",
+      "url": "https://www.arukikata.co.jp/city/LON/",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.499399,
+   "lon": -0.127391,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Westminster Abbey」",
+     "url": "https://www.openstreetmap.org/way/364313092",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "地下鉄のウェストミンスター駅（サークル線・ディストリクト線・ジュビリー線）",
+     "src": [
+      {
+       "name": "Wikivoyage「London/Westminster」",
+       "url": "https://en.wikivoyage.org/wiki/London/Westminster",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Westminster+Abbey+London",
+   "photo": {
+    "file": "Westminster Abbey, Westminster.jpg",
+    "by": "Antiquary",
+    "lic": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Westminster_Abbey,_Westminster.jpg",
+    "alt": "ウェストミンスター寺院の外観",
+    "w": 2292,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Westminster_Abbey,_Westminster.jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Westminster_Abbey%2C_Westminster.jpg/250px-Westminster_Abbey%2C_Westminster.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Westminster_Abbey%2C_Westminster.jpg/500px-Westminster_Abbey%2C_Westminster.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Westminster_Abbey%2C_Westminster.jpg/960px-Westminster_Abbey%2C_Westminster.jpg"
+    }
+   }
+  },
+  {
+   "key": "tower",
+   "town": "london",
+   "name": "ロンドン塔",
+   "local": {
+    "text": "Tower of London",
+    "roman": "Tower of London",
+    "src": [
+     {
+      "name": "Wikipedia「Tower of London」",
+      "url": "https://en.wikipedia.org/wiki/Tower_of_London",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "Wikipedia（日本語）「ロンドン塔」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%B3%E3%83%89%E3%83%B3%E5%A1%94",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "1066年のノルマン・コンクエストの終わりごろに築いた城塞。名前のもとの白い塔（ホワイト・タワー）はウィリアム1世が建てた。二重の城壁と堀に囲まれ、武器庫・宝物庫・動物園などにも使われた。世界最大級のカット・ダイヤモンド「カリナン」が、大英帝国王冠とともにここで保管されている。",
+    "src": [
+     {
+      "name": "Wikipedia「Tower of London」",
+      "url": "https://en.wikipedia.org/wiki/Tower_of_London",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "Wikipedia（日本語）「ロンドン塔」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%B3%E3%83%89%E3%83%B3%E5%A1%94",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.508217,
+   "lon": -0.076188,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Tower of London」",
+     "url": "https://www.openstreetmap.org/way/370870741",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "地下鉄のタワー・ヒル駅（サークル線・ディストリクト線）",
+     "src": [
+      {
+       "name": "Wikivoyage「London/City of London」",
+       "url": "https://en.wikivoyage.org/wiki/London/City_of_London",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Tower+of+London",
+   "links": {
+    "todo": [
+     "river"
+    ]
+   },
+   "photo": {
+    "file": "Tower of London from the Shard (8515883950).jpg",
+    "by": "[Duncan] from Nottingham, UK",
+    "lic": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tower_of_London_from_the_Shard_(8515883950).jpg",
+    "alt": "テムズ川の北岸に立つロンドン塔",
+    "w": 4728,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Tower_of_London_from_the_Shard_(8515883950).jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Tower_of_London_from_the_Shard_%288515883950%29.jpg/250px-Tower_of_London_from_the_Shard_%288515883950%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Tower_of_London_from_the_Shard_%288515883950%29.jpg/500px-Tower_of_London_from_the_Shard_%288515883950%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Tower_of_London_from_the_Shard_%288515883950%29.jpg/960px-Tower_of_London_from_the_Shard_%288515883950%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "towerbridge",
+   "town": "london",
+   "name": "タワーブリッジ",
+   "local": {
+    "text": "Tower Bridge",
+    "roman": "Tower Bridge",
+    "src": [
+     {
+      "name": "Wikipedia「Tower Bridge」",
+      "url": "https://en.wikipedia.org/wiki/Tower_Bridge",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "Wikipedia（日本語）「タワーブリッジ」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%82%BF%E3%83%AF%E3%83%BC%E3%83%96%E3%83%AA%E3%83%83%E3%82%B8",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "1886〜1894年に建てた、テムズ川に架かる跳開橋。高さ65メートルの2つの塔を、上の歩道がつなぐ。真ん中の橋げたが開いて、船を通す。名前はすぐそばのロンドン塔のもので、少し上流のロンドン橋とよく間違えられる。",
+    "src": [
+     {
+      "name": "Wikipedia「Tower Bridge」",
+      "url": "https://en.wikipedia.org/wiki/Tower_Bridge",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "Wikipedia（日本語）「タワーブリッジ」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%82%BF%E3%83%AF%E3%83%BC%E3%83%96%E3%83%AA%E3%83%83%E3%82%B8",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.505516,
+   "lon": -0.075367,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Tower Bridge」",
+     "url": "https://www.openstreetmap.org/way/378541210",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "地下鉄のタワー・ヒル駅（サークル線・ディストリクト線）",
+     "src": [
+      {
+       "name": "Wikivoyage「London/City of London」",
+       "url": "https://en.wikivoyage.org/wiki/London/City_of_London",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Tower+Bridge+London",
+   "links": {
+    "todo": [
+     "river"
+    ]
+   },
+   "photo": {
+    "file": "Tower Bridge at Dawn.jpg",
+    "by": "Fuzzypiggy",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_Dawn.jpg",
+    "alt": "ロンドン塔のそばでテムズ川をまたぐタワーブリッジ",
+    "w": 5554,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_Dawn.jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Tower_Bridge_at_Dawn.jpg/250px-Tower_Bridge_at_Dawn.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Tower_Bridge_at_Dawn.jpg/500px-Tower_Bridge_at_Dawn.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Tower_Bridge_at_Dawn.jpg/960px-Tower_Bridge_at_Dawn.jpg"
+    }
+   }
+  },
+  {
+   "key": "bm",
+   "town": "london",
+   "name": "大英博物館",
+   "local": {
+    "text": "British Museum",
+    "roman": "British Museum",
+    "src": [
+     {
+      "name": "Wikipedia「British Museum」",
+      "url": "https://en.wikipedia.org/wiki/British_Museum",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "Wikipedia（日本語）「大英博物館」",
+      "url": "https://ja.wikipedia.org/wiki/%E5%A4%A7%E8%8B%B1%E5%8D%9A%E7%89%A9%E9%A4%A8",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "ブルームズベリーにある、世界で最初の国立の公立博物館。1753年に設立し、1759年に公開した。収蔵品は800万点で、ロゼッタ・ストーンやエルギン・マーブルが知られる。2025年の来館者は約644万人で、イギリスで2番目に人気がある。",
+    "src": [
+     {
+      "name": "Wikipedia「British Museum」",
+      "url": "https://en.wikipedia.org/wiki/British_Museum",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "Wikipedia（日本語）「大英博物館」",
+      "url": "https://ja.wikipedia.org/wiki/%E5%A4%A7%E8%8B%B1%E5%8D%9A%E7%89%A9%E9%A4%A8",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.519312,
+   "lon": -0.126705,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Muzeul Britanic」",
+     "url": "https://www.openstreetmap.org/relation/177044",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "地下鉄のトテナム・コート・ロード駅（セントラル線・ノーザン線・エリザベス線）",
+     "src": [
+      {
+       "name": "Wikivoyage「London/Bloomsbury」",
+       "url": "https://en.wikivoyage.org/wiki/London/Bloomsbury",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=British+Museum+London",
+   "links": {
+    "todo": [
+     "museum"
+    ]
+   },
+   "photo": {
+    "file": "British Museum from NE 2.JPG",
+    "by": "Ham",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:British_Museum_from_NE_2.JPG",
+    "alt": "大英博物館の外観",
+    "w": 2560,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:British_Museum_from_NE_2.JPG",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/British_Museum_from_NE_2.JPG/250px-British_Museum_from_NE_2.JPG",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/British_Museum_from_NE_2.JPG/500px-British_Museum_from_NE_2.JPG",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/British_Museum_from_NE_2.JPG/960px-British_Museum_from_NE_2.JPG"
+    }
+   }
+  },
+  {
+   "key": "buckingham",
+   "town": "london",
+   "name": "バッキンガム宮殿",
+   "local": {
+    "text": "Buckingham Palace",
+    "roman": "Buckingham Palace",
+    "src": [
+     {
+      "name": "Wikipedia「Buckingham Palace」",
+      "url": "https://en.wikipedia.org/wiki/Buckingham_Palace",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "イギリスの君主のロンドンの公式の住まいで、事務の本部。1703年にバッキンガム公の大邸宅として建て、1761年にジョージ3世が買った。1837年にヴィクトリア女王が即位してから、代々の君主のロンドンの住まいになった。",
+    "src": [
+     {
+      "name": "Wikipedia「Buckingham Palace」",
+      "url": "https://en.wikipedia.org/wiki/Buckingham_Palace",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "地球の歩き方「ロンドン 旅行・観光の基本情報」",
+      "url": "https://www.arukikata.co.jp/city/LON/",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.500835,
+   "lon": -0.143005,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Palatul Buckingham」",
+     "url": "https://www.openstreetmap.org/relation/5208404",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "地下鉄のセント・ジェームズ・パーク駅・グリーン・パーク駅・ヴィクトリア駅のどれか",
+     "src": [
+      {
+       "name": "Wikivoyage「London/Westminster」",
+       "url": "https://en.wikivoyage.org/wiki/London/Westminster",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Buckingham+Palace+London",
+   "links": {
+    "todo": [
+     "guard"
+    ]
+   },
+   "photo": {
+    "file": "Buckingham Palace London Morning 2020 01 (cropped).jpg",
+    "by": "Julian Herzog ( Website )",
+    "lic": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_London_Morning_2020_01_(cropped).jpg",
+    "alt": "バッキンガム宮殿の正面",
+    "w": 3455,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Buckingham_Palace_London_Morning_2020_01_(cropped).jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Buckingham_Palace_London_Morning_2020_01_%28cropped%29.jpg/250px-Buckingham_Palace_London_Morning_2020_01_%28cropped%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Buckingham_Palace_London_Morning_2020_01_%28cropped%29.jpg/500px-Buckingham_Palace_London_Morning_2020_01_%28cropped%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Buckingham_Palace_London_Morning_2020_01_%28cropped%29.jpg/960px-Buckingham_Palace_London_Morning_2020_01_%28cropped%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "stpauls",
+   "town": "london",
+   "name": "セント・ポール大聖堂",
+   "local": {
+    "text": "St Paul's Cathedral",
+    "roman": "St Paul's Cathedral",
+    "src": [
+     {
+      "name": "Wikipedia「St Paul's Cathedral」",
+      "url": "https://en.wikipedia.org/wiki/St_Paul's_Cathedral",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "シティでいちばん高い丘、ラドゲート・ヒルに立つ英国国教会の大聖堂。604年に最初の大聖堂を建て、いまの高いドームの建物は1710年に完成した。第一級の指定建造物。",
+    "src": [
+     {
+      "name": "Wikipedia「St Paul's Cathedral」",
+      "url": "https://en.wikipedia.org/wiki/St_Paul's_Cathedral",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "地球の歩き方「ロンドン 旅行・観光の基本情報」",
+      "url": "https://www.arukikata.co.jp/city/LON/",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.513787,
+   "lon": -0.098451,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「St Paul's Cathedral」",
+     "url": "https://www.openstreetmap.org/way/369161987",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "地下鉄のセント・ポールズ駅（セントラル線）",
+     "src": [
+      {
+       "name": "Wikivoyage「London/City of London」",
+       "url": "https://en.wikivoyage.org/wiki/London/City_of_London",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=St+Paul%27s+Cathedral+London",
+   "photo": {
+    "file": "St Pauls aerial (cropped).jpg",
+    "by": "Mark Fosh",
+    "lic": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:St_Pauls_aerial_(cropped).jpg",
+    "alt": "ドームがそびえるセント・ポール大聖堂",
+    "w": 1833,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:St_Pauls_aerial_(cropped).jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/St_Pauls_aerial_%28cropped%29.jpg/250px-St_Pauls_aerial_%28cropped%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/St_Pauls_aerial_%28cropped%29.jpg/500px-St_Pauls_aerial_%28cropped%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/St_Pauls_aerial_%28cropped%29.jpg/960px-St_Pauls_aerial_%28cropped%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "eye",
+   "town": "london",
+   "name": "ロンドン・アイ",
+   "local": {
+    "text": "London Eye",
+    "roman": "London Eye",
+    "src": [
+     {
+      "name": "Wikipedia「London Eye」",
+      "url": "https://en.wikipedia.org/wiki/London_Eye",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "テムズ川の南岸に立つ観覧車。高さ135メートル、輪の直径は120メートルで、片側のAフレームだけで支える片持ちの観覧車としては世界でいちばん高い。2000年に開業し、年に300万人以上が乗る、イギリスでいちばん人気の有料の観光施設。",
+    "src": [
+     {
+      "name": "Wikipedia「London Eye」",
+      "url": "https://en.wikipedia.org/wiki/London_Eye",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "地球の歩き方「ロンドン 旅行・観光の基本情報」",
+      "url": "https://www.arukikata.co.jp/city/LON/",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.503342,
+   "lon": -0.119677,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「London Eye」",
+     "url": "https://www.openstreetmap.org/way/204068874",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "地下鉄のウェストミンスター駅かウォータールー駅",
+     "src": [
+      {
+       "name": "Wikivoyage「London」",
+       "url": "https://en.wikivoyage.org/wiki/London",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=London+Eye",
+   "links": {
+    "todo": [
+     "river"
+    ]
+   },
+   "photo": {
+    "file": "London-Eye-2009.JPG",
+    "by": "Khamtran",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:London-Eye-2009.JPG",
+    "alt": "テムズ川のほとりで回るロンドン・アイ",
+    "w": 4272,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:London-Eye-2009.JPG",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/London-Eye-2009.JPG/250px-London-Eye-2009.JPG",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/London-Eye-2009.JPG/500px-London-Eye-2009.JPG",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/London-Eye-2009.JPG/960px-London-Eye-2009.JPG"
+    }
+   }
+  },
+  {
+   "key": "tate",
+   "town": "london",
+   "name": "テート・モダン",
+   "local": {
+    "text": "Tate Modern",
+    "roman": "Tate Modern",
+    "src": [
+     {
+      "name": "Wikipedia「Tate Modern」",
+      "url": "https://en.wikipedia.org/wiki/Tate_Modern",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "旧バンクサイド発電所を使った美術館。1900年以降の、世界の近現代の美術を集めたイギリスの国のコレクションが入る。常設の展示は入場無料で、特別展だけ切符がいる。2025年の来館者は約451万人で、イギリスでいちばん人気の美術館。",
+    "src": [
+     {
+      "name": "Wikipedia「Tate Modern」",
+      "url": "https://en.wikipedia.org/wiki/Tate_Modern",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.507429,
+   "lon": -0.099342,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Tate Modern」",
+     "url": "https://www.openstreetmap.org/way/24642569",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "地下鉄のサザーク駅（ジュビリー線）かブラックフライアーズ駅",
+     "src": [
+      {
+       "name": "Wikivoyage「London/Bankside」",
+       "url": "https://en.wikivoyage.org/wiki/London/Bankside",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Tate+Modern+London",
+   "photo": {
+    "file": "Tate Modern - Bankside Power Station.jpg",
+    "by": "Acabashi",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tate_Modern_-_Bankside_Power_Station.jpg",
+    "alt": "旧発電所の建物を使ったテート・モダン",
+    "w": 4000,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Tate_Modern_-_Bankside_Power_Station.jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Tate_Modern_-_Bankside_Power_Station.jpg/250px-Tate_Modern_-_Bankside_Power_Station.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Tate_Modern_-_Bankside_Power_Station.jpg/500px-Tate_Modern_-_Bankside_Power_Station.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/Tate_Modern_-_Bankside_Power_Station.jpg/960px-Tate_Modern_-_Bankside_Power_Station.jpg"
+    }
+   }
+  },
+  {
+   "key": "ng",
+   "town": "london",
+   "name": "ナショナル・ギャラリー",
+   "local": {
+    "text": "National Gallery",
+    "roman": "National Gallery",
+    "src": [
+     {
+      "name": "Wikipedia「National Gallery, London」",
+      "url": "https://en.wikipedia.org/wiki/National_Gallery,_London",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "地球の歩き方「ロンドン 旅行・観光の基本情報」",
+      "url": "https://www.arukikata.co.jp/city/LON/",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "トラファルガー広場に面した美術館。1824年にでき、13世紀なかばから1900年までの絵画を2,300点あまり持つ。コレクションの入場は無料。",
+    "src": [
+     {
+      "name": "Wikipedia「National Gallery, London」",
+      "url": "https://en.wikipedia.org/wiki/National_Gallery,_London",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "地球の歩き方「ロンドン 旅行・観光の基本情報」",
+      "url": "https://www.arukikata.co.jp/city/LON/",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.508881,
+   "lon": -0.128383,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「National Gallery」",
+     "url": "https://www.openstreetmap.org/way/4372002",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "場所",
+     "text": "トラファルガー広場に面している",
+     "src": [
+      {
+       "name": "Wikipedia「National Gallery, London」",
+       "url": "https://en.wikipedia.org/wiki/National_Gallery,_London",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=National+Gallery+London",
+   "photo": {
+    "file": "Galería Nacional, Londres, Inglaterra, 2014-08-07, DD 036.JPG",
+    "by": "Diego Delso (1974–)",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Galer%C3%ADa_Nacional,_Londres,_Inglaterra,_2014-08-07,_DD_036.JPG",
+    "alt": "トラファルガー広場に面するナショナル・ギャラリー",
+    "w": 5023,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Galer%C3%ADa_Nacional,_Londres,_Inglaterra,_2014-08-07,_DD_036.JPG",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Galer%C3%ADa_Nacional%2C_Londres%2C_Inglaterra%2C_2014-08-07%2C_DD_036.JPG/250px-Galer%C3%ADa_Nacional%2C_Londres%2C_Inglaterra%2C_2014-08-07%2C_DD_036.JPG",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Galer%C3%ADa_Nacional%2C_Londres%2C_Inglaterra%2C_2014-08-07%2C_DD_036.JPG/500px-Galer%C3%ADa_Nacional%2C_Londres%2C_Inglaterra%2C_2014-08-07%2C_DD_036.JPG",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Galer%C3%ADa_Nacional%2C_Londres%2C_Inglaterra%2C_2014-08-07%2C_DD_036.JPG/960px-Galer%C3%ADa_Nacional%2C_Londres%2C_Inglaterra%2C_2014-08-07%2C_DD_036.JPG"
+    }
+   }
+  },
+  {
+   "key": "nhm",
+   "town": "london",
+   "name": "自然史博物館",
+   "local": {
+    "text": "Natural History Museum",
+    "roman": "Natural History Museum",
+    "src": [
+     {
+      "name": "Wikipedia「Natural History Museum, London」",
+      "url": "https://en.wikipedia.org/wiki/Natural_History_Museum,_London",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "エキシビション・ロードに並ぶ3つの大きな博物館のひとつ。約8,000万点の標本を持ち、ダーウィンが集めた標本もある。恐竜の骨格と、「自然の大聖堂」と呼ばれる建物で知られる。",
+    "src": [
+     {
+      "name": "Wikipedia「Natural History Museum, London」",
+      "url": "https://en.wikipedia.org/wiki/Natural_History_Museum,_London",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "地球の歩き方「ロンドン 旅行・観光の基本情報」",
+      "url": "https://www.arukikata.co.jp/city/LON/",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.496511,
+   "lon": -0.176002,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Muzeul de Istorie Naturală」",
+     "url": "https://www.openstreetmap.org/way/24436446",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "場所",
+     "text": "エキシビション・ロード沿い（正面はクロムウェル・ロード）。となりにV&Aと科学博物館",
+     "src": [
+      {
+       "name": "Wikipedia「Natural History Museum, London」",
+       "url": "https://en.wikipedia.org/wiki/Natural_History_Museum,_London",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Natural+History+Museum+London",
+   "photo": {
+    "file": "Natural History Museum London front facade 2025 dllu.jpg",
+    "by": "Daniel Lu ( User:dllu )",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Natural_History_Museum_London_front_facade_2025_dllu.jpg",
+    "alt": "クロムウェル・ロードに面した自然史博物館の建物",
+    "w": 7752,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Natural_History_Museum_London_front_facade_2025_dllu.jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Natural_History_Museum_London_front_facade_2025_dllu.jpg/250px-Natural_History_Museum_London_front_facade_2025_dllu.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Natural_History_Museum_London_front_facade_2025_dllu.jpg/500px-Natural_History_Museum_London_front_facade_2025_dllu.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Natural_History_Museum_London_front_facade_2025_dllu.jpg/960px-Natural_History_Museum_London_front_facade_2025_dllu.jpg"
+    }
+   }
+  },
+  {
+   "key": "vam",
+   "town": "london",
+   "name": "V＆A（ヴィクトリア＆アルバート博物館）",
+   "local": {
+    "text": "Victoria and Albert Museum",
+    "roman": "Victoria and Albert Museum",
+    "src": [
+     {
+      "name": "Wikipedia「Victoria and Albert Museum」",
+      "url": "https://en.wikipedia.org/wiki/Victoria_and_Albert_Museum",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "世界でいちばん大きな、応用美術・装飾美術・デザインの博物館。収蔵品は280万点を超える。サウス・ケンジントンの本館は5.1ヘクタールに145以上の展示室がある。",
+    "src": [
+     {
+      "name": "Wikipedia「Victoria and Albert Museum」",
+      "url": "https://en.wikipedia.org/wiki/Victoria_and_Albert_Museum",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.496884,
+   "lon": -0.171637,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Victoria and Albert Museum」",
+     "url": "https://www.openstreetmap.org/relation/29795",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "場所",
+     "text": "サウス・ケンジントン。エキシビション・ロードで自然史博物館のとなり",
+     "src": [
+      {
+       "name": "Wikipedia「Victoria and Albert Museum」",
+       "url": "https://en.wikipedia.org/wiki/Victoria_and_Albert_Museum",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "Wikipedia「Natural History Museum, London」",
+       "url": "https://en.wikipedia.org/wiki/Natural_History_Museum,_London",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Victoria+and+Albert+Museum+London",
+   "photo": {
+    "file": "Entrance to the Victoria and Albert Museum, Cromwell Road - geograph.org.uk - 6574409.jpg",
+    "by": "Robin Sones",
+    "lic": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Entrance_to_the_Victoria_and_Albert_Museum,_Cromwell_Road_-_geograph.org.uk_-_6574409.jpg",
+    "alt": "V&A サウス・ケンジントンの建物",
+    "w": 640,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Entrance_to_the_Victoria_and_Albert_Museum,_Cromwell_Road_-_geograph.org.uk_-_6574409.jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Entrance_to_the_Victoria_and_Albert_Museum%2C_Cromwell_Road_-_geograph.org.uk_-_6574409.jpg/250px-Entrance_to_the_Victoria_and_Albert_Museum%2C_Cromwell_Road_-_geograph.org.uk_-_6574409.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Entrance_to_the_Victoria_and_Albert_Museum%2C_Cromwell_Road_-_geograph.org.uk_-_6574409.jpg/500px-Entrance_to_the_Victoria_and_Albert_Museum%2C_Cromwell_Road_-_geograph.org.uk_-_6574409.jpg"
+    }
+   }
+  },
+  {
+   "key": "shard",
+   "town": "london",
+   "name": "ザ・シャード（展望台ザ・ヴュー）",
+   "local": {
+    "text": "The Shard",
+    "roman": "The Shard",
+    "src": [
+     {
+      "name": "Wikipedia「The Shard」",
+      "url": "https://en.wikipedia.org/wiki/The_Shard",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "95階建て、高さ309.6メートルのピラミッド形の超高層ビル。レンゾ・ピアノの設計で、イギリスと西ヨーロッパでいちばん高い。展望台「ザ・ヴュー・フロム・ザ・シャード」は高さ245メートル。",
+    "src": [
+     {
+      "name": "Wikipedia「The Shard」",
+      "url": "https://en.wikipedia.org/wiki/The_Shard",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "Wikipedia「London Eye」",
+      "url": "https://en.wikipedia.org/wiki/London_Eye",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.504365,
+   "lon": -0.086474,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「The Shard」",
+     "url": "https://www.openstreetmap.org/way/31110737",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "ロンドン・ブリッジ駅（ジュビリー線・ノーザン線）のとなり",
+     "src": [
+      {
+       "name": "Wikivoyage「London/Southwark」",
+       "url": "https://en.wikivoyage.org/wiki/London/Southwark",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=The+Shard+London",
+   "photo": {
+    "file": "The Shard at sunset 2017 (cropped).jpg",
+    "by": "Colin",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:The_Shard_at_sunset_2017_(cropped).jpg",
+    "alt": "夕日に染まるザ・シャード",
+    "w": 1742,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Shard_at_sunset_2017_(cropped).jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/The_Shard_at_sunset_2017_%28cropped%29.jpg/250px-The_Shard_at_sunset_2017_%28cropped%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/The_Shard_at_sunset_2017_%28cropped%29.jpg/500px-The_Shard_at_sunset_2017_%28cropped%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/The_Shard_at_sunset_2017_%28cropped%29.jpg/960px-The_Shard_at_sunset_2017_%28cropped%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "borough",
+   "town": "london",
+   "name": "バラ・マーケット",
+   "local": {
+    "text": "Borough Market",
+    "roman": "Borough Market",
+    "src": [
+     {
+      "name": "Wikipedia「Borough Market」",
+      "url": "https://en.wikipedia.org/wiki/Borough_Market",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "サザークにある食べものの市場。12世紀にはもう市が立っていたというロンドンで一番古い市場のひとつで、いまの建物は1850年代のもの。専門の食材を一般の人にも売る。",
+    "src": [
+     {
+      "name": "Wikipedia「Borough Market」",
+      "url": "https://en.wikipedia.org/wiki/Borough_Market",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.505581,
+   "lon": -0.090198,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Borough Market」",
+     "url": "https://www.openstreetmap.org/way/24282400",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "地下鉄のロンドン・ブリッジ駅（ジュビリー線・ノーザン線）。サザーク大聖堂のとなり",
+     "src": [
+      {
+       "name": "Wikivoyage「London/Southwark」",
+       "url": "https://en.wikivoyage.org/wiki/London/Southwark",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Borough+Market+London",
+   "links": {
+    "todo": [
+     "market"
+    ]
+   },
+   "photo": {
+    "file": "London 2018 March IMG 0663.jpg",
+    "by": "Øyvind Holmstad",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:London_2018_March_IMG_0663.jpg",
+    "alt": "バラ・マーケットの市場の中",
+    "w": 4520,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:London_2018_March_IMG_0663.jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/London_2018_March_IMG_0663.jpg/250px-London_2018_March_IMG_0663.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/London_2018_March_IMG_0663.jpg/500px-London_2018_March_IMG_0663.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/London_2018_March_IMG_0663.jpg/960px-London_2018_March_IMG_0663.jpg"
+    }
+   }
+  },
+  {
+   "key": "covent",
+   "town": "london",
+   "name": "コヴェント・ガーデン",
+   "local": {
+    "text": "Covent Garden",
+    "roman": "Covent Garden",
+    "src": [
+     {
+      "name": "Wikipedia「Covent Garden」",
+      "url": "https://en.wikipedia.org/wiki/Covent_Garden",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "かつての青果市場がある中央の広場と、ロイヤル・オペラ・ハウスで知られる一帯。広場は大道芸人で人が集まる。ロング・エーカーの北はニールズ・ヤードとセブン・ダイアルズを中心に、個人の店が並ぶ。",
+    "src": [
+     {
+      "name": "Wikipedia「Covent Garden」",
+      "url": "https://en.wikipedia.org/wiki/Covent_Garden",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.511979,
+   "lon": -0.122741,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Covent Garden Market」",
+     "url": "https://www.openstreetmap.org/way/633369346",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "場所",
+     "text": "ウェスト・エンドの東のはずれ。セント・マーティンズ・レーンとドルーリー・レーンのあいだ",
+     "src": [
+      {
+       "name": "Wikipedia「Covent Garden」",
+       "url": "https://en.wikipedia.org/wiki/Covent_Garden",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Covent+Garden+London",
+   "photo": {
+    "file": "Covent Garden Interior May 2006 crop.jpg",
+    "by": "Covent_Garden_Interior_May_2006.jpg : Diliff derivative work: SilkTork ( talk )",
+    "lic": "CC BY 2.5",
+    "page": "https://commons.wikimedia.org/wiki/File:Covent_Garden_Interior_May_2006_crop.jpg",
+    "alt": "コヴェント・ガーデンのマーケットの建物の中",
+    "w": 2419,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Covent_Garden_Interior_May_2006_crop.jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Covent_Garden_Interior_May_2006_crop.jpg/250px-Covent_Garden_Interior_May_2006_crop.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Covent_Garden_Interior_May_2006_crop.jpg/500px-Covent_Garden_Interior_May_2006_crop.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Covent_Garden_Interior_May_2006_crop.jpg/960px-Covent_Garden_Interior_May_2006_crop.jpg"
+    }
+   }
+  },
+  {
+   "key": "trafalgar",
+   "town": "london",
+   "name": "トラファルガー広場",
+   "local": {
+    "text": "Trafalgar Square",
+    "roman": "Trafalgar Square",
+    "src": [
+     {
+      "name": "Wikipedia「Trafalgar Square」",
+      "url": "https://en.wikipedia.org/wiki/Trafalgar_Square",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "1805年10月21日のトラファルガーの海戦の勝利を記念した広場。1844年に開いた。真ん中に高さ52メートルのネルソン記念柱が立ち、ナショナル・ギャラリーとセント・マーティン・イン・ザ・フィールズ教会に面する。",
+    "src": [
+     {
+      "name": "Wikipedia「Trafalgar Square」",
+      "url": "https://en.wikipedia.org/wiki/Trafalgar_Square",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.50845,
+   "lon": -0.12845,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Trafalgar Square」",
+     "url": "https://www.openstreetmap.org/relation/3962877",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "地下鉄のチャリング・クロス駅（ベーカールー線・ノーザン線）",
+     "src": [
+      {
+       "name": "Wikivoyage「London/Westminster」",
+       "url": "https://en.wikivoyage.org/wiki/London/Westminster",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Trafalgar+Square+London",
+   "photo": {
+    "file": "Trafalgar Square, London 2 - Jun 2009.jpg",
+    "by": "Diliff",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Trafalgar_Square,_London_2_-_Jun_2009.jpg",
+    "alt": "ネルソン記念柱が立つトラファルガー広場",
+    "w": 4161,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Trafalgar_Square,_London_2_-_Jun_2009.jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Trafalgar_Square%2C_London_2_-_Jun_2009.jpg/250px-Trafalgar_Square%2C_London_2_-_Jun_2009.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Trafalgar_Square%2C_London_2_-_Jun_2009.jpg/500px-Trafalgar_Square%2C_London_2_-_Jun_2009.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Trafalgar_Square%2C_London_2_-_Jun_2009.jpg/960px-Trafalgar_Square%2C_London_2_-_Jun_2009.jpg"
+    }
+   }
+  },
+  {
+   "key": "hyde",
+   "town": "london",
+   "name": "ハイド・パーク",
+   "local": {
+    "text": "Hyde Park",
+    "roman": "Hyde Park",
+    "src": [
+     {
+      "name": "Wikipedia「Hyde Park, London」",
+      "url": "https://en.wikipedia.org/wiki/Hyde_Park,_London",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "140ヘクタール（350エーカー）の王立公園。1536年にヘンリー8世が、ウェストミンスター寺院の土地を取り上げて狩り場にした。1637年から市民に開き、1851年の万国博覧会ではクリスタル・パレスが建った。サーペンタイン湖が公園を分ける。",
+    "src": [
+     {
+      "name": "Wikipedia「Hyde Park, London」",
+      "url": "https://en.wikipedia.org/wiki/Hyde_Park,_London",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.507489,
+   "lon": -0.162207,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Hyde Park」",
+     "url": "https://www.openstreetmap.org/way/372975520",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "地下鉄のハイド・パーク・コーナー駅（ピカデリー線）",
+     "src": [
+      {
+       "name": "Wikivoyage「London/Westminster」",
+       "url": "https://en.wikivoyage.org/wiki/London/Westminster",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Hyde+Park+London",
+   "photo": {
+    "file": "Hyde Park London from the air.jpg",
+    "by": "@LondonNPC #NationalParkCity",
+    "lic": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Hyde_Park_London_from_the_air.jpg",
+    "alt": "上から見るハイド・パークの緑と湖",
+    "w": 5184,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Hyde_Park_London_from_the_air.jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Hyde_Park_London_from_the_air.jpg/250px-Hyde_Park_London_from_the_air.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Hyde_Park_London_from_the_air.jpg/500px-Hyde_Park_London_from_the_air.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Hyde_Park_London_from_the_air.jpg/960px-Hyde_Park_London_from_the_air.jpg"
+    }
+   }
+  },
+  {
+   "key": "kensington",
+   "town": "london",
+   "name": "ケンジントン宮殿",
+   "local": {
+    "text": "Kensington Palace",
+    "roman": "Kensington Palace",
+    "src": [
+     {
+      "name": "Wikipedia「Kensington Palace」",
+      "url": "https://en.wikipedia.org/wiki/Kensington_Palace",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "ケンジントン・ガーデンズの中にある王室の住まい。17世紀から王室が暮らし、いまもウェールズ公夫妻などが住む。国の間（ステート・ルーム）は一般に公開され、ヒストリック・ロイヤル・パレスィズが運営する。",
+    "src": [
+     {
+      "name": "Wikipedia「Kensington Palace」",
+      "url": "https://en.wikipedia.org/wiki/Kensington_Palace",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.505086,
+   "lon": -0.187628,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Kensington Palace」",
+     "url": "https://www.openstreetmap.org/relation/904705",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "場所",
+     "text": "ケンジントン・ガーデンズの中",
+     "src": [
+      {
+       "name": "Wikipedia「Kensington Palace」",
+       "url": "https://en.wikipedia.org/wiki/Kensington_Palace",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kensington+Palace+London",
+   "photo": {
+    "file": "Kensington Palace, the South Front - geograph.org.uk - 287402.jpg",
+    "by": "Colin Smith",
+    "lic": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kensington_Palace,_the_South_Front_-_geograph.org.uk_-_287402.jpg",
+    "alt": "ケンジントン宮殿の南の面",
+    "w": 640,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Kensington_Palace,_the_South_Front_-_geograph.org.uk_-_287402.jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Kensington_Palace%2C_the_South_Front_-_geograph.org.uk_-_287402.jpg/250px-Kensington_Palace%2C_the_South_Front_-_geograph.org.uk_-_287402.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/Kensington_Palace%2C_the_South_Front_-_geograph.org.uk_-_287402.jpg/500px-Kensington_Palace%2C_the_South_Front_-_geograph.org.uk_-_287402.jpg"
+    }
+   }
+  },
+  {
+   "key": "portobello",
+   "town": "london",
+   "name": "ポートベロー・ロード・マーケット",
+   "local": {
+    "text": "Portobello Road Market",
+    "roman": "Portobello Road Market",
+    "src": [
+     {
+      "name": "Wikipedia「Portobello Road Market」",
+      "url": "https://en.wikipedia.org/wiki/Portobello_Road_Market",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "ノッティング・ヒルを南北に走るポートベロー・ロードで、土曜日に開く市場。古着・パン菓子・アンティークで知られる。",
+    "src": [
+     {
+      "name": "Wikipedia「Portobello Road Market」",
+      "url": "https://en.wikipedia.org/wiki/Portobello_Road_Market",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.516086,
+   "lon": -0.205117,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Portobello Market」",
+     "url": "https://www.openstreetmap.org/node/3976263603",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "場所",
+     "text": "ウェスト・ロンドンのノッティング・ヒル",
+     "src": [
+      {
+       "name": "Wikipedia「Portobello Road Market」",
+       "url": "https://en.wikipedia.org/wiki/Portobello_Road_Market",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Portobello+Road+Market+London",
+   "photo": {
+    "file": "Portobello Road Market Stall 2009-01-31.jpg",
+    "by": "Richard Barrett-Small",
+    "lic": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Portobello_Road_Market_Stall_2009-01-31.jpg",
+    "alt": "ノッティング・ヒルのポートベロー・ロードの標識",
+    "w": 3888,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Portobello_Road_Market_Stall_2009-01-31.jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Portobello_Road_Market_Stall_2009-01-31.jpg/250px-Portobello_Road_Market_Stall_2009-01-31.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Portobello_Road_Market_Stall_2009-01-31.jpg/500px-Portobello_Road_Market_Stall_2009-01-31.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Portobello_Road_Market_Stall_2009-01-31.jpg/960px-Portobello_Road_Market_Stall_2009-01-31.jpg"
+    }
+   }
+  },
+  {
+   "key": "camden",
+   "town": "london",
+   "name": "カムデン・マーケット",
+   "local": {
+    "text": "Camden Market",
+    "roman": "Camden Market",
+    "src": [
+     {
+      "name": "Wikipedia「Camden Market」",
+      "url": "https://en.wikipedia.org/wiki/Camden_Market",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "カムデン・タウンの運河ぞい、カムデン・ロックのそばに並ぶ市場の集まり。手芸品・服・本・古道具・屋台の食べものが並ぶ。1974年3月30日に、日曜の小さな工芸の市から大きな市場の集まりになった。週に約25万人が訪れ、ロンドンで4番目に人気の観光地。",
+    "src": [
+     {
+      "name": "Wikipedia「Camden Market」",
+      "url": "https://en.wikipedia.org/wiki/Camden_Market",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.541263,
+   "lon": -0.146192,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Camden Lock Market」",
+     "url": "https://www.openstreetmap.org/way/104240016",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "場所",
+     "text": "カムデン・タウン。リージェンツ運河のカムデン・ロックの北",
+     "src": [
+      {
+       "name": "Wikipedia「Camden Market」",
+       "url": "https://en.wikipedia.org/wiki/Camden_Market",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "Wikivoyage「London/Camden」",
+       "url": "https://en.wikivoyage.org/wiki/London/Camden",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Camden+Market+London",
+   "photo": {
+    "file": "Camden markets entrance.JPG",
+    "by": "en:User:Grim23",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Camden_markets_entrance.JPG",
+    "alt": "カムデン・マーケットの入口",
+    "w": 3072,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Camden_markets_entrance.JPG",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Camden_markets_entrance.JPG/250px-Camden_markets_entrance.JPG",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Camden_markets_entrance.JPG/500px-Camden_markets_entrance.JPG",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Camden_markets_entrance.JPG/960px-Camden_markets_entrance.JPG"
+    }
+   }
+  },
+  {
+   "key": "greenwich",
+   "town": "london",
+   "name": "グリニッジ天文台",
+   "local": {
+    "text": "Royal Observatory, Greenwich",
+    "roman": "Royal Observatory, Greenwich",
+    "src": [
+     {
+      "name": "Wikipedia「Royal Observatory, Greenwich」",
+      "url": "https://en.wikipedia.org/wiki/Royal_Observatory,_Greenwich",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "Wikipedia（日本語）「グリニッジ天文台」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%82%B0%E3%83%AA%E3%83%8B%E3%83%83%E3%82%B8%E5%A4%A9%E6%96%87%E5%8F%B0",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "グリニッジ・パークの丘に立つ天文台。1675年にチャールズ2世の命で建てた。本初子午線（経度0度）が通り、グリニッジ標準時の名前のもとになった。グリニッジは世界遺産。",
+    "src": [
+     {
+      "name": "Wikipedia「Royal Observatory, Greenwich」",
+      "url": "https://en.wikipedia.org/wiki/Royal_Observatory,_Greenwich",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "Wikipedia（日本語）「グリニッジ天文台」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%82%B0%E3%83%AA%E3%83%8B%E3%83%83%E3%82%B8%E5%A4%A9%E6%96%87%E5%8F%B0",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "Wikipedia（日本語）「ロンドン」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%B3%E3%83%89%E3%83%B3",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.47685,
+   "lon": -0.000532,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Astronomy Centre」",
+     "url": "https://www.openstreetmap.org/way/268533442",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "場所",
+     "text": "グリニッジ・パークの中の丘",
+     "src": [
+      {
+       "name": "Wikivoyage「London/Greenwich」",
+       "url": "https://en.wikivoyage.org/wiki/London/Greenwich",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Royal+Observatory%2C+Greenwich+London",
+   "links": {
+    "todo": [
+     "meridian"
+    ]
+   },
+   "photo": {
+    "file": "Flamsteed House Greenwich 2023 01.jpg",
+    "by": "Julian Herzog ( Website )",
+    "lic": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Flamsteed_House_Greenwich_2023_01.jpg",
+    "alt": "グリニッジ・パークの丘に立つ王立天文台",
+    "w": 9507,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Flamsteed_House_Greenwich_2023_01.jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Flamsteed_House_Greenwich_2023_01.jpg/250px-Flamsteed_House_Greenwich_2023_01.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Flamsteed_House_Greenwich_2023_01.jpg/500px-Flamsteed_House_Greenwich_2023_01.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Flamsteed_House_Greenwich_2023_01.jpg/960px-Flamsteed_House_Greenwich_2023_01.jpg"
+    }
+   }
+  },
+  {
+   "key": "kew",
+   "town": "london",
+   "name": "キュー・ガーデンズ",
+   "local": {
+    "text": "Kew Gardens",
+    "roman": "Kew Gardens",
+    "src": [
+     {
+      "name": "Wikipedia「Kew Gardens」",
+      "url": "https://en.wikipedia.org/wiki/Kew_Gardens",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "ロンドン南西にある、1759年にできた植物園。世界でいちばん大きく多彩な、植物と菌類の収集を持つ。標本は850万点を超え、世界遺産。",
+    "src": [
+     {
+      "name": "Wikipedia「Kew Gardens」",
+      "url": "https://en.wikipedia.org/wiki/Kew_Gardens",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "Wikipedia（日本語）「ロンドン」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%B3%E3%83%89%E3%83%B3",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.483291,
+   "lon": -0.293095,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「The Orangery」",
+     "url": "https://www.openstreetmap.org/way/4806023",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "場所",
+     "text": "ロンドンの南西",
+     "src": [
+      {
+       "name": "Wikipedia「Kew Gardens」",
+       "url": "https://en.wikipedia.org/wiki/Kew_Gardens",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kew+Gardens+London",
+   "photo": {
+    "file": "Kew Gardens Palm House, London - July 2009.jpg",
+    "by": "Diliff",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kew_Gardens_Palm_House,_London_-_July_2009.jpg",
+    "alt": "キュー・ガーデンズのパーム・ハウス",
+    "w": 7499,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Kew_Gardens_Palm_House,_London_-_July_2009.jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Kew_Gardens_Palm_House%2C_London_-_July_2009.jpg/250px-Kew_Gardens_Palm_House%2C_London_-_July_2009.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Kew_Gardens_Palm_House%2C_London_-_July_2009.jpg/500px-Kew_Gardens_Palm_House%2C_London_-_July_2009.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Kew_Gardens_Palm_House%2C_London_-_July_2009.jpg/960px-Kew_Gardens_Palm_House%2C_London_-_July_2009.jpg"
+    }
+   }
+  },
+  {
+   "key": "piccadilly",
+   "town": "london",
+   "name": "ピカデリー・サーカス",
+   "local": {
+    "text": "Piccadilly Circus",
+    "roman": "Piccadilly Circus",
+    "src": [
+     {
+      "name": "Wikipedia「Piccadilly Circus」",
+      "url": "https://en.wikipedia.org/wiki/Piccadilly_Circus",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "1819年にリージェント・ストリートとピカデリーをつなぐために造った円形の交差点。北側の建物の動画の広告とネオンの看板で知られる。シャフツベリー記念噴水のアンテロスの像は、よく「エロス」と間違われる。",
+    "src": [
+     {
+      "name": "Wikipedia「Piccadilly Circus」",
+      "url": "https://en.wikipedia.org/wiki/Piccadilly_Circus",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.510138,
+   "lon": -0.133936,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Piccadilly Circus」",
+     "url": "https://www.openstreetmap.org/relation/8250949",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "地下鉄のピカデリー・サーカス駅（ベーカールー線・ピカデリー線）",
+     "src": [
+      {
+       "name": "Wikivoyage「London/West End」",
+       "url": "https://en.wikivoyage.org/wiki/London/West_End",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Piccadilly+Circus+London",
+   "photo": {
+    "file": "Open Happiness Piccadilly Circus Blue-Pink Hour 120917-1126-jikatu.jpg",
+    "by": "Jimmy Baikovicius",
+    "lic": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Open_Happiness_Piccadilly_Circus_Blue-Pink_Hour_120917-1126-jikatu.jpg",
+    "alt": "広告の看板が光るピカデリー・サーカス",
+    "w": 5366,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Open_Happiness_Piccadilly_Circus_Blue-Pink_Hour_120917-1126-jikatu.jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Open_Happiness_Piccadilly_Circus_Blue-Pink_Hour_120917-1126-jikatu.jpg/250px-Open_Happiness_Piccadilly_Circus_Blue-Pink_Hour_120917-1126-jikatu.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Open_Happiness_Piccadilly_Circus_Blue-Pink_Hour_120917-1126-jikatu.jpg/500px-Open_Happiness_Piccadilly_Circus_Blue-Pink_Hour_120917-1126-jikatu.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Open_Happiness_Piccadilly_Circus_Blue-Pink_Hour_120917-1126-jikatu.jpg/960px-Open_Happiness_Piccadilly_Circus_Blue-Pink_Hour_120917-1126-jikatu.jpg"
+    }
+   }
+  },
+  {
+   "key": "belfast",
+   "town": "london",
+   "name": "軽巡洋艦ベルファスト",
+   "local": {
+    "text": "HMS Belfast",
+    "roman": "HMS Belfast",
+    "src": [
+     {
+      "name": "Wikipedia「HMS Belfast」",
+      "url": "https://en.wikipedia.org/wiki/HMS_Belfast",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "テムズ川に係留した博物館船で、帝国戦争博物館が運営する。1938年3月17日に進水したタウン級の軽巡洋艦。1943年12月の北ケープ沖海戦では、ドイツの戦艦シャルンホルストの撃沈に加わった。",
+    "src": [
+     {
+      "name": "Wikipedia「HMS Belfast」",
+      "url": "https://en.wikipedia.org/wiki/HMS_Belfast",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.506078,
+   "lon": -0.081447,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「The Bar at HMS Belfast」",
+     "url": "https://www.openstreetmap.org/node/4559315025",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "地下鉄のロンドン・ブリッジ駅（ジュビリー線・ノーザン線）",
+     "src": [
+      {
+       "name": "Wikivoyage「London/Southwark」",
+       "url": "https://en.wikivoyage.org/wiki/London/Southwark",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=HMS+Belfast+London",
+   "photo": {
+    "file": "London November 2013-14a.jpg",
+    "by": "Alvesgaspar",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:London_November_2013-14a.jpg",
+    "alt": "テムズ川に浮かぶ軽巡洋艦ベルファスト",
+    "w": 4598,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:London_November_2013-14a.jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/London_November_2013-14a.jpg/250px-London_November_2013-14a.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/London_November_2013-14a.jpg/500px-London_November_2013-14a.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/London_November_2013-14a.jpg/960px-London_November_2013-14a.jpg"
+    }
+   }
+  },
+  {
+   "key": "globe",
+   "town": "london",
+   "name": "シェイクスピア・グローブ座",
+   "local": {
+    "text": "Shakespeare's Globe",
+    "roman": "Shakespeare's Globe",
+    "src": [
+     {
+      "name": "Wikipedia「Shakespeare's Globe」",
+      "url": "https://en.wikipedia.org/wiki/Shakespeare's_Globe",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "シェイクスピアが戯曲を書いた、1599年に建てた劇場の復元。1997年に完成し、テムズ川の南岸のサザークにある。夏の上演が中心で、屋内のサム・ワナメイカー・プレイハウスもある。",
+    "src": [
+     {
+      "name": "Wikipedia「Shakespeare's Globe」",
+      "url": "https://en.wikipedia.org/wiki/Shakespeare's_Globe",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 51.508121,
+   "lon": -0.097186,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Shakespeare's Globe」",
+     "url": "https://www.openstreetmap.org/relation/1239793",
+     "seen": "2026-12-05"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "地下鉄のブラックフライアーズ駅かサザーク駅",
+     "src": [
+      {
+       "name": "Wikivoyage「London/Bankside」",
+       "url": "https://en.wikivoyage.org/wiki/London/Bankside",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Shakespeare%27s+Globe+London",
+   "photo": {
+    "file": "The Globe Theatre, in London, in 2011.jpg",
+    "by": "Amy Truter",
+    "lic": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:The_Globe_Theatre,_in_London,_in_2011.jpg",
+    "alt": "テムズ川南岸のシェイクスピア・グローブ座",
+    "w": 4000,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:The_Globe_Theatre,_in_London,_in_2011.jpg",
+      "seen": "2026-12-05"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/The_Globe_Theatre%2C_in_London%2C_in_2011.jpg/250px-The_Globe_Theatre%2C_in_London%2C_in_2011.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/The_Globe_Theatre%2C_in_London%2C_in_2011.jpg/500px-The_Globe_Theatre%2C_in_London%2C_in_2011.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/The_Globe_Theatre%2C_in_London%2C_in_2011.jpg/960px-The_Globe_Theatre%2C_in_London%2C_in_2011.jpg"
+    }
+   }
+  }
+ ],
+ "eat": {
+  "kinds": [
+   {
+    "key": "local",
+    "name": "イギリスの料理"
+   },
+   {
+    "key": "quick",
+    "name": "安く手早く"
+   },
+   {
+    "key": "sweets",
+    "name": "甘いもの"
+   },
+   {
+    "key": "drinks",
+    "name": "飲み物"
+   }
+  ],
+  "items": [
+   {
+    "key": "fish-chips",
+    "name": "フィッシュ＆チップス",
+    "local": {
+     "text": "Fish and chips",
+     "roman": "Fish and chips",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "local",
+     "quick"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "衣をつけて揚げた魚に、太く切って揚げたいも（チップス）を添えた料理。19世紀にイングランドで生まれ、イギリスの国民食とも言われる。ロック＆ソール・プレイスの品書きは、タラ・ハドック・カレイなどの魚を選べる。",
+     "src": [
+      {
+       "name": "Wikipedia「Fish and chips」",
+       "url": "https://en.wikipedia.org/wiki/Fish_and_chips",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "Rock & Sole Plaice「Menu」（店のサイトの品書き）",
+       "url": "https://www.rockandsoleplaice.com/menu",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "rock",
+      "name": "ロック＆ソール・プレイス（コヴェント・ガーデンのフィッシュ＆チップスの店）",
+      "local": "Rock & Sole Plaice",
+      "area": "westend",
+      "lat": 51.514805,
+      "lon": -0.125181,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Rock & Sole Plaice」",
+        "url": "https://www.openstreetmap.org/way/148511933",
+        "seen": "2026-12-05"
+       }
+      ],
+      "why": {
+       "text": "1871年に始めた、ロンドンでいちばん古いというフィッシュ＆チップスの店。品書きにタラ（コッド）・ハドック・カレイのフィッシュ＆チップス、ステーキ＆エールのパイ、ロンドン・サヴェロイ（燻して蒸した牛のソーセージ）、スティッキー・トフィー・プディング。",
+       "src": [
+        {
+         "name": "Rock & Sole Plaice「Menu」（店のサイトの品書き）",
+         "url": "https://www.rockandsoleplaice.com/menu",
+         "seen": "2026-12-05"
+        },
+        {
+         "name": "Rock & Sole Plaice（店のサイト）",
+         "url": "https://www.rockandsoleplaice.com/",
+         "seen": "2026-12-05"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Rock+%26+Sole+Plaice+London"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "full-breakfast",
+    "name": "フル・ブレックファスト（イングランドの朝ごはん）",
+    "local": {
+     "text": "Full breakfast",
+     "roman": "Full breakfast",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": true,
+    "what": {
+     "text": "焼いた肉などをたっぷりのせた、イギリスとアイルランドの朝ごはん。「フル・イングリッシュ」「フライアップ」とも呼ぶ。シンプソンズ・タバーンの朝の品書きは、卵・カンバーランド・ソーセージ・ベーコン・ブラック・プディング・マッシュルーム。",
+     "src": [
+      {
+       "name": "Wikipedia「Full breakfast」",
+       "url": "https://en.wikipedia.org/wiki/Full_breakfast",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "Simpson's Tavern「Breakfast」（店のサイトの品書き）",
+       "url": "https://simpsonstavern.co.uk/menu/breakfast/",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "simpsons",
+      "name": "シンプソンズ・タバーン（シティのチョップハウス）",
+      "local": "Simpson's Tavern",
+      "area": "city",
+      "lat": 51.513028,
+      "lon": -0.085951,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Cloth Cornhill」",
+        "url": "https://www.openstreetmap.org/node/1497452177",
+        "seen": "2026-12-05"
+       }
+      ],
+      "why": {
+       "text": "1757年からの店。昔ながらのイギリス料理の店で、ステュード・チーズ（チーズを煮た料理）とポーク・ベリーのクラックリングで知られる。品書きにステーキ＆キドニー・パイ、付け合わせのバブル・アンド・スクィーク、朝の品書きにソーセージ・ベーコン・ブラック・プディング。",
+       "src": [
+        {
+         "name": "Simpson's Tavern（店のサイト）",
+         "url": "https://simpsonstavern.co.uk/",
+         "seen": "2026-12-05"
+        },
+        {
+         "name": "Simpson's Tavern「A la carte」（店のサイトの品書き）",
+         "url": "https://simpsonstavern.co.uk/menu/a-la-carte/",
+         "seen": "2026-12-05"
+        },
+        {
+         "name": "Simpson's Tavern「Breakfast」（店のサイトの品書き）",
+         "url": "https://simpsonstavern.co.uk/menu/breakfast/",
+         "seen": "2026-12-05"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Simpson%27s+Tavern+London"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "sunday-roast",
+    "name": "サンデー・ロースト",
+    "local": {
+     "text": "Sunday roast",
+     "roman": "Sunday roast",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "日曜に食べる、イギリスの伝統の料理。焼いた肉・焼いたか潰したじゃがいも・ヨークシャー・プディングやグレイヴィー、詰めものなどの付け合わせがつく。",
+     "src": [
+      {
+       "name": "Wikipedia「Sunday roast」",
+       "url": "https://en.wikipedia.org/wiki/Sunday_roast",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false,
+    "pork_note": {
+     "text": "焼く肉の種類は店で違う。品書きで確かめる。",
+     "src": [
+      {
+       "name": "Wikipedia「Sunday roast」",
+       "url": "https://en.wikipedia.org/wiki/Sunday_roast",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   },
+   {
+    "key": "pie-mash",
+    "name": "パイ＆マッシュ",
+    "local": {
+     "text": "Pie and mash",
+     "roman": "Pie and mash",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "local",
+     "quick"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ロンドンの港で生まれた、労働者の食べもの。ひき肉の牛肉のパイに、マッシュポテトと、リカーと呼ぶパセリのソースを添える。「コックニーの定番」と言われる。M. マンゼの品は、パイ・マッシュ・グリーン・リカー・ウナギ。",
+     "src": [
+      {
+       "name": "Wikipedia「Pie and mash」",
+       "url": "https://en.wikipedia.org/wiki/Pie_and_mash",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "M. Manze（店のサイト）",
+       "url": "https://manze.co.uk/",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "manze",
+      "name": "M. マンゼ（タワーブリッジ・ロードのパイ＆マッシュの店）",
+      "local": "M. Manze",
+      "area": "city",
+      "lat": 51.496338,
+      "lon": -0.082749,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「M. Manze」",
+        "url": "https://www.openstreetmap.org/node/677316017",
+        "seen": "2026-12-05"
+       }
+      ],
+      "why": {
+       "text": "1902年からのパイ＆マッシュの店。品はパイ・マッシュ・グリーン・リカー（パセリのソース）・ウナギ。",
+       "src": [
+        {
+         "name": "M. Manze（店のサイト）",
+         "url": "https://manze.co.uk/",
+         "seen": "2026-12-05"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=M.+Manze+London"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "jellied-eels",
+    "name": "ゼリー寄せのウナギ",
+    "local": {
+     "text": "Jellied eels",
+     "roman": "Jellied eels",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ウナギのぶつ切りをスパイス入りのだしで煮て、冷やして固めた料理。18世紀に、おもにロンドンのイースト・エンドで生まれた。ふつう冷たいまま食べる。M. マンゼの品書きにもウナギがある。",
+     "src": [
+      {
+       "name": "Wikipedia「Jellied eels」",
+       "url": "https://en.wikipedia.org/wiki/Jellied_eels",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "M. Manze（店のサイト）",
+       "url": "https://manze.co.uk/",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "manze",
+      "name": "M. マンゼ（タワーブリッジ・ロードのパイ＆マッシュの店）",
+      "local": "M. Manze",
+      "area": "city",
+      "lat": 51.496338,
+      "lon": -0.082749,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「M. Manze」",
+        "url": "https://www.openstreetmap.org/node/677316017",
+        "seen": "2026-12-05"
+       }
+      ],
+      "why": {
+       "text": "1902年からのパイ＆マッシュの店。品はパイ・マッシュ・グリーン・リカー（パセリのソース）・ウナギ。",
+       "src": [
+        {
+         "name": "M. Manze（店のサイト）",
+         "url": "https://manze.co.uk/",
+         "seen": "2026-12-05"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=M.+Manze+London"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "steak-kidney-pie",
+    "name": "ステーキ＆キドニー・パイ",
+    "local": {
+     "text": "Steak and kidney pie",
+     "roman": "Steak and kidney pie",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "牛肉の角切りと腎臓（キドニー）・玉ねぎを詰めたパイ。シンプソンズ・タバーンとルールズの品書きにある。",
+     "src": [
+      {
+       "name": "Wikipedia「Steak and kidney pie」",
+       "url": "https://en.wikipedia.org/wiki/Steak_and_kidney_pie",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "Simpson's Tavern「A la carte」（店のサイトの品書き）",
+       "url": "https://simpsonstavern.co.uk/menu/a-la-carte/",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "Rules「Our Menus」（店のサイトの品書き）",
+       "url": "https://rules.co.uk/our-menus/",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "simpsons",
+      "name": "シンプソンズ・タバーン（シティのチョップハウス）",
+      "local": "Simpson's Tavern",
+      "area": "city",
+      "lat": 51.513028,
+      "lon": -0.085951,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Cloth Cornhill」",
+        "url": "https://www.openstreetmap.org/node/1497452177",
+        "seen": "2026-12-05"
+       }
+      ],
+      "why": {
+       "text": "1757年からの店。昔ながらのイギリス料理の店で、ステュード・チーズ（チーズを煮た料理）とポーク・ベリーのクラックリングで知られる。品書きにステーキ＆キドニー・パイ、付け合わせのバブル・アンド・スクィーク、朝の品書きにソーセージ・ベーコン・ブラック・プディング。",
+       "src": [
+        {
+         "name": "Simpson's Tavern（店のサイト）",
+         "url": "https://simpsonstavern.co.uk/",
+         "seen": "2026-12-05"
+        },
+        {
+         "name": "Simpson's Tavern「A la carte」（店のサイトの品書き）",
+         "url": "https://simpsonstavern.co.uk/menu/a-la-carte/",
+         "seen": "2026-12-05"
+        },
+        {
+         "name": "Simpson's Tavern「Breakfast」（店のサイトの品書き）",
+         "url": "https://simpsonstavern.co.uk/menu/breakfast/",
+         "seen": "2026-12-05"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Simpson%27s+Tavern+London"
+     },
+     {
+      "key": "rules",
+      "name": "ルールズ（コヴェント・ガーデンのレストラン）",
+      "local": "Rules",
+      "area": "westend",
+      "lat": 51.510829,
+      "lon": -0.123191,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Rules」",
+        "url": "https://www.openstreetmap.org/way/558928361",
+        "seen": "2026-12-05"
+       }
+      ],
+      "why": {
+       "text": "1798年にトマス・ルールが始めた、ロンドンでいちばん古いというレストラン。品書きにステーキ＆キドニーのパイとプディング、ウェルシュ・ラビット、スティッキー・トフィー・プディング、ゴールデン・シロップ・スポンジ。",
+       "src": [
+        {
+         "name": "Rules「Our Menus」（店のサイトの品書き）",
+         "url": "https://rules.co.uk/our-menus/",
+         "seen": "2026-12-05"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Rules+London"
+     }
+    ],
+    "went": false,
+    "pork_note": {
+     "text": "腎臓は牛・羊・子牛・豚のどれかで、店で違う。",
+     "src": [
+      {
+       "name": "Wikipedia「Steak and kidney pie」",
+       "url": "https://en.wikipedia.org/wiki/Steak_and_kidney_pie",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   },
+   {
+    "key": "welsh-rarebit",
+    "name": "ウェルシュ・ラビット（チーズのトースト）",
+    "local": {
+     "text": "Welsh rarebit",
+     "roman": "Welsh rarebit",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "local",
+     "quick"
+    ],
+    "alcohol": null,
+    "pork": false,
+    "what": {
+     "text": "温かいチーズのソースをトーストにのせた料理。ソースにエールやマスタード、ウスターソースを入れることがある。名前に「ラビット（うさぎ）」とあるが、うさぎは入らない。ルールズの品書きにある。",
+     "src": [
+      {
+       "name": "Wikipedia「Welsh rarebit」",
+       "url": "https://en.wikipedia.org/wiki/Welsh_rarebit",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "Rules「Our Menus」（店のサイトの品書き）",
+       "url": "https://rules.co.uk/our-menus/",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "rules",
+      "name": "ルールズ（コヴェント・ガーデンのレストラン）",
+      "local": "Rules",
+      "area": "westend",
+      "lat": 51.510829,
+      "lon": -0.123191,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Rules」",
+        "url": "https://www.openstreetmap.org/way/558928361",
+        "seen": "2026-12-05"
+       }
+      ],
+      "why": {
+       "text": "1798年にトマス・ルールが始めた、ロンドンでいちばん古いというレストラン。品書きにステーキ＆キドニーのパイとプディング、ウェルシュ・ラビット、スティッキー・トフィー・プディング、ゴールデン・シロップ・スポンジ。",
+       "src": [
+        {
+         "name": "Rules「Our Menus」（店のサイトの品書き）",
+         "url": "https://rules.co.uk/our-menus/",
+         "seen": "2026-12-05"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Rules+London"
+     }
+    ],
+    "went": false,
+    "alcohol_note": {
+     "text": "ソースにエールを入れる作りと入れない作りがある。",
+     "src": [
+      {
+       "name": "Wikipedia「Welsh rarebit」",
+       "url": "https://en.wikipedia.org/wiki/Welsh_rarebit",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   },
+   {
+    "key": "bangers-mash",
+    "name": "バンガーズ＆マッシュ（ソーセージとマッシュポテト）",
+    "local": {
+     "text": "Bangers and mash",
+     "roman": "Bangers and mash",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "ソーセージにマッシュポテトを添えた料理。玉ねぎのグレイヴィーをかけ、玉ねぎのいためものやグリーンピースがつくこともある。パブの定番の食事。",
+     "src": [
+      {
+       "name": "Wikipedia「Bangers and mash」",
+       "url": "https://en.wikipedia.org/wiki/Bangers_and_mash",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false,
+    "pork_note": {
+     "text": "ソーセージ・ひき肉の肉の種類は店で違う。品書きで確かめる。",
+     "src": [
+      {
+       "name": "Wikipedia「Bangers and mash」",
+       "url": "https://en.wikipedia.org/wiki/Bangers_and_mash",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   },
+   {
+    "key": "scotch-egg",
+    "name": "スコッチ・エッグ",
+    "local": {
+     "text": "Scotch egg",
+     "roman": "Scotch egg",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "local",
+     "quick"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "ゆで卵をソーセージの肉で包み、パン粉をつけて焼くか揚げた食べもの。",
+     "src": [
+      {
+       "name": "Wikipedia「Scotch egg」",
+       "url": "https://en.wikipedia.org/wiki/Scotch_egg",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false,
+    "pork_note": {
+     "text": "ソーセージ・ひき肉の肉の種類は店で違う。品書きで確かめる。",
+     "src": [
+      {
+       "name": "Wikipedia「Bangers and mash」",
+       "url": "https://en.wikipedia.org/wiki/Bangers_and_mash",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   },
+   {
+    "key": "cornish-pasty",
+    "name": "コーニッシュ・パスティ",
+    "local": {
+     "text": "Cornish pasty",
+     "roman": "Cornish pasty",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "local",
+     "quick"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "肉と野菜などの具を、折りたたんだ円い生地で包んで焼いたパイ。コーンウォールとデヴォンが名高いが、イギリス中に広がった。",
+     "src": [
+      {
+       "name": "Wikipedia「Cornish pasty」",
+       "url": "https://en.wikipedia.org/wiki/Cornish_pasty",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false,
+    "pork_note": {
+     "text": "具は肉と野菜で、肉の種類は店で違う。",
+     "src": [
+      {
+       "name": "Wikipedia「Cornish pasty」",
+       "url": "https://en.wikipedia.org/wiki/Cornish_pasty",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   },
+   {
+    "key": "shepherds-pie",
+    "name": "シェパーズ・パイ／コテージ・パイ",
+    "local": {
+     "text": "Shepherd's pie",
+     "roman": "Shepherd's pie",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "ひき肉をマッシュポテトで覆って焼いた料理。「シェパーズ・パイ」と「コテージ・パイ」の名前は、同じ意味で使われる。",
+     "src": [
+      {
+       "name": "Wikipedia「Shepherd's pie」",
+       "url": "https://en.wikipedia.org/wiki/Shepherd's_pie",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false,
+    "pork_note": {
+     "text": "ひき肉の種類は店で違う。",
+     "src": [
+      {
+       "name": "Wikipedia「Shepherd's pie」",
+       "url": "https://en.wikipedia.org/wiki/Shepherd's_pie",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   },
+   {
+    "key": "beef-wellington",
+    "name": "ビーフ・ウェリントン",
+    "local": {
+     "text": "Beef Wellington",
+     "roman": "Beef Wellington",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "牛のヒレ肉とデュクセル（きのこのペースト）をパイ生地で包んで焼いた料理。生ハムで包む作りもある。",
+     "src": [
+      {
+       "name": "Wikipedia「Beef Wellington」",
+       "url": "https://en.wikipedia.org/wiki/Beef_Wellington",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false,
+    "pork_note": {
+     "text": "生ハム（豚）で包む作りと、包まない作りがある。",
+     "src": [
+      {
+       "name": "Wikipedia「Beef Wellington」",
+       "url": "https://en.wikipedia.org/wiki/Beef_Wellington",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   },
+   {
+    "key": "yorkshire-pudding",
+    "name": "ヨークシャー・プディング",
+    "local": {
+     "text": "Yorkshire pudding",
+     "roman": "Yorkshire pudding",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "卵・小麦粉・牛乳か水の生地を焼いた、イギリスの付け合わせ。前菜ならオニオン・グレイヴィーで、主菜なら肉と一緒に食べるなど、いろいろな出しかたがある。",
+     "src": [
+      {
+       "name": "Wikipedia「Yorkshire pudding」",
+       "url": "https://en.wikipedia.org/wiki/Yorkshire_pudding",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "toad-in-the-hole",
+    "name": "トード・イン・ザ・ホール（ソーセージのヨークシャー・プディング焼き）",
+    "local": {
+     "text": "Toad in the hole",
+     "roman": "Toad in the hole",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "ソーセージをヨークシャー・プディングの生地に入れて焼いた料理。オニオン・グレイヴィー、マッシュポテト、野菜を添える。",
+     "src": [
+      {
+       "name": "Wikipedia「Toad in the hole」",
+       "url": "https://en.wikipedia.org/wiki/Toad_in_the_hole",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false,
+    "pork_note": {
+     "text": "ソーセージの肉の種類は店で違う。",
+     "src": [
+      {
+       "name": "Wikipedia「Toad in the hole」",
+       "url": "https://en.wikipedia.org/wiki/Toad_in_the_hole",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   },
+   {
+    "key": "ploughmans",
+    "name": "プラウマンズ・ランチ",
+    "local": {
+     "text": "Ploughman's lunch",
+     "roman": "Ploughman's lunch",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "local",
+     "quick"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "パン・チーズ・玉ねぎ（生か酢漬け）が主役の、冷たい昼ごはん。ハム・サラダ・ゆで卵・りんごを足すことがあり、バターとブランストンなどの甘いピクルスを添える。",
+     "src": [
+      {
+       "name": "Wikipedia「Ploughman's lunch」",
+       "url": "https://en.wikipedia.org/wiki/Ploughman's_lunch",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false,
+    "pork_note": {
+     "text": "ハムを足す店と足さない店がある。",
+     "src": [
+      {
+       "name": "Wikipedia「Ploughman's lunch」",
+       "url": "https://en.wikipedia.org/wiki/Ploughman's_lunch",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   },
+   {
+    "key": "black-pudding",
+    "name": "ブラック・プディング（血のソーセージ）",
+    "local": {
+     "text": "Black pudding",
+     "roman": "Black pudding",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "血を使ったソーセージ。豚（まれに牛）の血に、豚の脂か牛の脂、燕麦や大麦などの穀物を混ぜる。シンプソンズ・タバーンの朝の品書きにある。",
+     "src": [
+      {
+       "name": "Wikipedia「Black pudding」",
+       "url": "https://en.wikipedia.org/wiki/Black_pudding",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "Simpson's Tavern「Breakfast」（店のサイトの品書き）",
+       "url": "https://simpsonstavern.co.uk/menu/breakfast/",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "simpsons",
+      "name": "シンプソンズ・タバーン（シティのチョップハウス）",
+      "local": "Simpson's Tavern",
+      "area": "city",
+      "lat": 51.513028,
+      "lon": -0.085951,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Cloth Cornhill」",
+        "url": "https://www.openstreetmap.org/node/1497452177",
+        "seen": "2026-12-05"
+       }
+      ],
+      "why": {
+       "text": "1757年からの店。昔ながらのイギリス料理の店で、ステュード・チーズ（チーズを煮た料理）とポーク・ベリーのクラックリングで知られる。品書きにステーキ＆キドニー・パイ、付け合わせのバブル・アンド・スクィーク、朝の品書きにソーセージ・ベーコン・ブラック・プディング。",
+       "src": [
+        {
+         "name": "Simpson's Tavern（店のサイト）",
+         "url": "https://simpsonstavern.co.uk/",
+         "seen": "2026-12-05"
+        },
+        {
+         "name": "Simpson's Tavern「A la carte」（店のサイトの品書き）",
+         "url": "https://simpsonstavern.co.uk/menu/a-la-carte/",
+         "seen": "2026-12-05"
+        },
+        {
+         "name": "Simpson's Tavern「Breakfast」（店のサイトの品書き）",
+         "url": "https://simpsonstavern.co.uk/menu/breakfast/",
+         "seen": "2026-12-05"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Simpson%27s+Tavern+London"
+     }
+    ],
+    "went": false,
+    "pork_note": {
+     "text": "豚の血と脂で作るのがふつうだが、牛の血と脂のこともある。",
+     "src": [
+      {
+       "name": "Wikipedia「Black pudding」",
+       "url": "https://en.wikipedia.org/wiki/Black_pudding",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   },
+   {
+    "key": "bubble-squeak",
+    "name": "バブル・アンド・スクィーク（じゃがいもとキャベツの炒め）",
+    "local": {
+     "text": "Bubble and squeak",
+     "roman": "Bubble and squeak",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "火を通したじゃがいもとキャベツを混ぜて焼いた、イギリスの料理。18世紀から知られている。シンプソンズ・タバーンの品書きに、付け合わせとしてある。",
+     "src": [
+      {
+       "name": "Wikipedia「Bubble and squeak」",
+       "url": "https://en.wikipedia.org/wiki/Bubble_and_squeak",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "Simpson's Tavern「A la carte」（店のサイトの品書き）",
+       "url": "https://simpsonstavern.co.uk/menu/a-la-carte/",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "simpsons",
+      "name": "シンプソンズ・タバーン（シティのチョップハウス）",
+      "local": "Simpson's Tavern",
+      "area": "city",
+      "lat": 51.513028,
+      "lon": -0.085951,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Cloth Cornhill」",
+        "url": "https://www.openstreetmap.org/node/1497452177",
+        "seen": "2026-12-05"
+       }
+      ],
+      "why": {
+       "text": "1757年からの店。昔ながらのイギリス料理の店で、ステュード・チーズ（チーズを煮た料理）とポーク・ベリーのクラックリングで知られる。品書きにステーキ＆キドニー・パイ、付け合わせのバブル・アンド・スクィーク、朝の品書きにソーセージ・ベーコン・ブラック・プディング。",
+       "src": [
+        {
+         "name": "Simpson's Tavern（店のサイト）",
+         "url": "https://simpsonstavern.co.uk/",
+         "seen": "2026-12-05"
+        },
+        {
+         "name": "Simpson's Tavern「A la carte」（店のサイトの品書き）",
+         "url": "https://simpsonstavern.co.uk/menu/a-la-carte/",
+         "seen": "2026-12-05"
+        },
+        {
+         "name": "Simpson's Tavern「Breakfast」（店のサイトの品書き）",
+         "url": "https://simpsonstavern.co.uk/menu/breakfast/",
+         "seen": "2026-12-05"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Simpson%27s+Tavern+London"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "sausage-roll",
+    "name": "ソーセージ・ロール",
+    "local": {
+     "text": "Sausage roll",
+     "roman": "Sausage roll",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "local",
+     "quick"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "ソーセージの肉をパイ生地で巻いて焼いた食べもの。イギリス料理を代表するものとされる。",
+     "src": [
+      {
+       "name": "Wikipedia「Sausage roll」",
+       "url": "https://en.wikipedia.org/wiki/Sausage_roll",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false,
+    "pork_note": {
+     "text": "ソーセージ・ひき肉の肉の種類は店で違う。品書きで確かめる。",
+     "src": [
+      {
+       "name": "Wikipedia「Bangers and mash」",
+       "url": "https://en.wikipedia.org/wiki/Bangers_and_mash",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   },
+   {
+    "key": "tikka-masala",
+    "name": "チキン・ティッカ・マサラ",
+    "local": {
+     "text": "Chicken tikka masala",
+     "roman": "Chicken tikka masala",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "焼いた鶏肉（チキン・ティッカ）を、クリームのスパイスのソース（マサラ）で煮込んだカレー。イギリスで生まれたとされ、世界中の店にある。",
+     "src": [
+      {
+       "name": "Wikipedia「Chicken tikka masala」",
+       "url": "https://en.wikipedia.org/wiki/Chicken_tikka_masala",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "sticky-toffee",
+    "name": "スティッキー・トフィー・プディング",
+    "local": {
+     "text": "Sticky toffee pudding",
+     "roman": "Sticky toffee pudding",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "しっとりしたスポンジに、トフィーのソースをかけた、イギリスのデザート。バニラのカスタードかアイスを添える。ロック＆ソール・プレイスとルールズの品書きにある。",
+     "src": [
+      {
+       "name": "Wikipedia「Sticky toffee pudding」",
+       "url": "https://en.wikipedia.org/wiki/Sticky_toffee_pudding",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "Rock & Sole Plaice「Menu」（店のサイトの品書き）",
+       "url": "https://www.rockandsoleplaice.com/menu",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "Rules「Our Menus」（店のサイトの品書き）",
+       "url": "https://rules.co.uk/our-menus/",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "rock",
+      "name": "ロック＆ソール・プレイス（コヴェント・ガーデンのフィッシュ＆チップスの店）",
+      "local": "Rock & Sole Plaice",
+      "area": "westend",
+      "lat": 51.514805,
+      "lon": -0.125181,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Rock & Sole Plaice」",
+        "url": "https://www.openstreetmap.org/way/148511933",
+        "seen": "2026-12-05"
+       }
+      ],
+      "why": {
+       "text": "1871年に始めた、ロンドンでいちばん古いというフィッシュ＆チップスの店。品書きにタラ（コッド）・ハドック・カレイのフィッシュ＆チップス、ステーキ＆エールのパイ、ロンドン・サヴェロイ（燻して蒸した牛のソーセージ）、スティッキー・トフィー・プディング。",
+       "src": [
+        {
+         "name": "Rock & Sole Plaice「Menu」（店のサイトの品書き）",
+         "url": "https://www.rockandsoleplaice.com/menu",
+         "seen": "2026-12-05"
+        },
+        {
+         "name": "Rock & Sole Plaice（店のサイト）",
+         "url": "https://www.rockandsoleplaice.com/",
+         "seen": "2026-12-05"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Rock+%26+Sole+Plaice+London"
+     },
+     {
+      "key": "rules",
+      "name": "ルールズ（コヴェント・ガーデンのレストラン）",
+      "local": "Rules",
+      "area": "westend",
+      "lat": 51.510829,
+      "lon": -0.123191,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Rules」",
+        "url": "https://www.openstreetmap.org/way/558928361",
+        "seen": "2026-12-05"
+       }
+      ],
+      "why": {
+       "text": "1798年にトマス・ルールが始めた、ロンドンでいちばん古いというレストラン。品書きにステーキ＆キドニーのパイとプディング、ウェルシュ・ラビット、スティッキー・トフィー・プディング、ゴールデン・シロップ・スポンジ。",
+       "src": [
+        {
+         "name": "Rules「Our Menus」（店のサイトの品書き）",
+         "url": "https://rules.co.uk/our-menus/",
+         "seen": "2026-12-05"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Rules+London"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "eton-mess",
+    "name": "イートン・メス",
+    "local": {
+     "text": "Eton mess",
+     "roman": "Eton mess",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "いちごなどのベリーに、メレンゲとホイップクリームを混ぜたイギリスのデザート。1893年に初めて文字になり、イートン校が発祥と言われる。",
+     "src": [
+      {
+       "name": "Wikipedia「Eton mess」",
+       "url": "https://en.wikipedia.org/wiki/Eton_mess",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "bakewell-tart",
+    "name": "ベイクウェル・タルト",
+    "local": {
+     "text": "Bakewell tart",
+     "roman": "Bakewell tart",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ダービシャーのベイクウェルの町から生まれた伝統の菓子。サクサクのタルト生地に、ラズベリーのジャムとアーモンドの生地（フランジパーヌ）を重ね、スライスアーモンドをのせる。",
+     "src": [
+      {
+       "name": "Wikipedia「Bakewell tart」",
+       "url": "https://en.wikipedia.org/wiki/Bakewell_tart",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "treacle-tart",
+    "name": "トリークル・タルト",
+    "local": {
+     "text": "Treacle tart",
+     "roman": "Treacle tart",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ゴールデン・シロップ（糖蜜の一種）を詰めたイギリスのタルト。19世紀後半のレシピの本が、いちばん古い記録とされる。",
+     "src": [
+      {
+       "name": "Wikipedia「Treacle tart」",
+       "url": "https://en.wikipedia.org/wiki/Treacle_tart",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "banoffee",
+    "name": "バノフィー・パイ",
+    "local": {
+     "text": "Banoffee pie",
+     "roman": "Banoffee pie",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "バナナ・ホイップクリーム・濃いキャラメルを、タルトか砕いたビスケットの土台に重ねたイギリスのデザート。名前は「バナナ」と「トフィー」を合わせた言葉。",
+     "src": [
+      {
+       "name": "Wikipedia「Banoffee pie」",
+       "url": "https://en.wikipedia.org/wiki/Banoffee_pie",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "cream-tea",
+    "name": "クリーム・ティー（スコーンとクロテッド・クリーム）",
+    "local": {
+     "text": "Cream tea",
+     "roman": "Cream tea",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets",
+     "drinks"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "紅茶・スコーン・クロテッド・クリーム・ジャム（バターもつくことがある）をそろえた、午後のお茶。デヴォンとコーンウォールが名高い。メゾン・ベルトーのスコーンは、クロテッド・クリームとジャムつき。",
+     "src": [
+      {
+       "name": "Wikipedia「Cream tea」",
+       "url": "https://en.wikipedia.org/wiki/Cream_tea",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "Maison Bertaux「Menu」（店のサイトの品書き）",
+       "url": "https://www.maisonbertaux.com/menu",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "bertaux",
+      "name": "メゾン・ベルトー（ソーホーのパティスリー）",
+      "local": "Maison Bertaux",
+      "area": "westend",
+      "lat": 51.513315,
+      "lon": -0.130199,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Maison Bertaux」",
+        "url": "https://www.openstreetmap.org/way/349935005",
+        "seen": "2026-12-05"
+       }
+      ],
+      "why": {
+       "text": "1871年からソーホーにある菓子の店。品書きのスコーンは、クロテッド・クリームとジャムつき。エクレア・タルトなどの菓子も焼く。",
+       "src": [
+        {
+         "name": "Maison Bertaux「Menu」（店のサイトの品書き）",
+         "url": "https://www.maisonbertaux.com/menu",
+         "seen": "2026-12-05"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Maison+Bertaux+London"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "crumpet",
+    "name": "クランペット",
+    "local": {
+     "text": "Crumpet",
+     "roman": "Crumpet",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets",
+     "quick"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "水か牛乳・小麦粉・イーストの生地を、鉄板で焼いた小さなパン。甘くない。イギリスで生まれた。",
+     "src": [
+      {
+       "name": "Wikipedia「Crumpet」",
+       "url": "https://en.wikipedia.org/wiki/Crumpet",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "real-ale",
+    "name": "リアルエール（パブの樽のビール）",
+    "local": {
+     "text": "Real ale",
+     "roman": "Real ale",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "樽の中で2度めの発酵をさせて熟成し、炭酸ガスを使わずに注ぐ、昔ながらの作りのエール。チャーチル・アームズはリアルエールで知られる。",
+     "src": [
+      {
+       "name": "Wikipedia「Real ale」",
+       "url": "https://en.wikipedia.org/wiki/Real_ale",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "The Churchill Arms（店のサイト）",
+       "url": "https://www.churchillarmskensington.co.uk/",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "churchill",
+      "name": "チャーチル・アームズ（ケンジントンのパブ）",
+      "local": "The Churchill Arms",
+      "area": "kensington",
+      "lat": 51.506878,
+      "lon": -0.194869,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「The Churchill Arms」",
+        "url": "https://www.openstreetmap.org/way/192794336",
+        "seen": "2026-12-05"
+       }
+      ],
+      "why": {
+       "text": "1750年に建ったパブ。リアルエール（樽の中で熟成させるビール）と、タイ料理で知られる。",
+       "src": [
+        {
+         "name": "The Churchill Arms（店のサイト）",
+         "url": "https://www.churchillarmskensington.co.uk/",
+         "seen": "2026-12-05"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=The+Churchill+Arms+London"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "cider",
+    "name": "サイダー（りんごの発泡酒）",
+    "local": {
+     "text": "Cider",
+     "roman": "Cider",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "りんごの汁を発酵させた酒。イギリスの「サイダー」は、日本のサイダーとは違い、お酒。",
+     "src": [
+      {
+       "name": "Wikipedia「Cider」",
+       "url": "https://en.wikipedia.org/wiki/Cider",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "pimms",
+    "name": "ピムズ",
+    "local": {
+     "text": "Pimm's",
+     "roman": "Pimm's",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "ジンをもとにした、フルーツ入りのイギリスの酒。1823年にジェームズ・ピムが作り始めた。ピムズ・ナンバー1・カップのカクテルが定番。",
+     "src": [
+      {
+       "name": "Wikipedia「Pimm's」",
+       "url": "https://en.wikipedia.org/wiki/Pimm's",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "afternoon-tea",
+    "name": "アフタヌーン・ティー",
+    "local": {
+     "text": "Afternoon tea",
+     "roman": "Afternoon tea",
+     "src": [
+      {
+       "name": "Wikipedia「British cuisine」",
+       "url": "https://en.wikipedia.org/wiki/British_cuisine",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets",
+     "drinks"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "紅茶と軽い食べものをそろえた、午後のお茶。",
+     "src": [
+      {
+       "name": "Wikipedia「Afternoon tea」",
+       "url": "https://en.wikipedia.org/wiki/Afternoon_tea",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   }
+  ]
+ },
+ "buy": {
+  "items": [
+   {
+    "key": "earlgrey",
+    "name": "アールグレイの紅茶",
+    "local": {
+     "text": "Earl Grey tea",
+     "roman": "Earl Grey tea",
+     "src": [
+      {
+       "name": "Wikipedia「Earl Grey tea」",
+       "url": "https://en.wikipedia.org/wiki/Earl_Grey_tea",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "what": {
+     "text": "ベルガモットの皮の油で香りをつけた紅茶。トワイニングは、世界でいちばん古くから使い続けられている会社のロゴを持つ紅茶の会社。",
+     "src": [
+      {
+       "name": "Wikipedia「Earl Grey tea」",
+       "url": "https://en.wikipedia.org/wiki/Earl_Grey_tea",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "Wikipedia「Twinings」",
+       "url": "https://en.wikipedia.org/wiki/Twinings",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "fortnum",
+    "name": "フォートナム＆メイソンの紅茶とお菓子",
+    "local": {
+     "text": "Fortnum & Mason",
+     "roman": "Fortnum & Mason",
+     "src": [
+      {
+       "name": "Wikipedia「Fortnum & Mason」",
+       "url": "https://en.wikipedia.org/wiki/Fortnum_%26_Mason",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "what": {
+     "text": "ピカデリー181番の、1707年にできた高級な食料品の百貨店。「お茶を買って、お茶を飲める」と紹介されている。",
+     "src": [
+      {
+       "name": "Wikipedia「Fortnum & Mason」",
+       "url": "https://en.wikipedia.org/wiki/Fortnum_%26_Mason",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "Wikivoyage「London/Westminster」",
+       "url": "https://en.wikivoyage.org/wiki/London/Westminster",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "shortbread",
+    "name": "ショートブレッド",
+    "local": {
+     "text": "Shortbread",
+     "roman": "Shortbread",
+     "src": [
+      {
+       "name": "Wikipedia「Shortbread」",
+       "url": "https://en.wikipedia.org/wiki/Shortbread",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "what": {
+     "text": "バター・白砂糖・小麦粉で作る、スコットランドの昔ながらのビスケット。クリスマスや年越しの行事と結びつく。",
+     "src": [
+      {
+       "name": "Wikipedia「Shortbread」",
+       "url": "https://en.wikipedia.org/wiki/Shortbread",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "marmite",
+    "name": "マーマイト",
+    "local": {
+     "text": "Marmite",
+     "roman": "Marmite",
+     "src": [
+      {
+       "name": "Wikipedia「Marmite」",
+       "url": "https://en.wikipedia.org/wiki/Marmite",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "what": {
+     "text": "1902年にできた、イギリスの酵母エキスのペースト。ビールを造るときの残りから作る。バターを塗ったトーストに塗って食べる。",
+     "src": [
+      {
+       "name": "Wikipedia「Marmite」",
+       "url": "https://en.wikipedia.org/wiki/Marmite",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "umbrella",
+    "name": "傘",
+    "local": {
+     "text": "Umbrella",
+     "roman": "Umbrella",
+     "src": [
+      {
+       "name": "James Smith & Sons（店のサイト）",
+       "url": "https://www.james-smith.co.uk/",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "what": {
+     "text": "1830年から続くジェームズ・スミス＆サンズの傘。男性用・女性用・折りたたみの傘と、杖がある。",
+     "src": [
+      {
+       "name": "James Smith & Sons（店のサイト）",
+       "url": "https://www.james-smith.co.uk/",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [
+     {
+      "key": "james",
+      "name": "ジェームズ・スミス＆サンズ（傘の店）",
+      "local": "James Smith & Sons",
+      "area": "westend",
+      "lat": 51.51683,
+      "lon": -0.126612,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「James Smith & Sons」",
+        "url": "https://www.openstreetmap.org/node/1080591769",
+        "seen": "2026-12-05"
+       }
+      ],
+      "why": {
+       "text": "1830年から続く傘の店。品の一覧に、男性・女性用の傘、折りたたみ傘、杖。修理の窓口もある。",
+       "src": [
+        {
+         "name": "James Smith & Sons（店のサイト）",
+         "url": "https://www.james-smith.co.uk/",
+         "seen": "2026-12-05"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=James+Smith+%26+Sons+London"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "coffee",
+    "name": "コーヒー豆",
+    "local": {
+     "text": "Coffee beans",
+     "roman": "Coffee beans",
+     "src": [
+      {
+       "name": "Monmouth Coffee Company（店のサイト）",
+       "url": "https://www.monmouthcoffee.co.uk/",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "what": {
+     "text": "モンマス・コーヒーは、単一の農園・組合から豆を仕入れて煎る。ネットでも豆を買える。",
+     "src": [
+      {
+       "name": "Monmouth Coffee Company（店のサイト）",
+       "url": "https://www.monmouthcoffee.co.uk/",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [
+     {
+      "key": "monmouth",
+      "name": "モンマス・コーヒー（コヴェント・ガーデンのコーヒー豆の店）",
+      "local": "Monmouth Coffee Company",
+      "area": "westend",
+      "lat": 51.514366,
+      "lon": -0.1268,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Monmouth Coffee Company」",
+        "url": "https://www.openstreetmap.org/node/12920922057",
+        "seen": "2026-12-05"
+       }
+      ],
+      "why": {
+       "text": "単一の農園・組合から豆を仕入れ、煎って売る店。ネットでも豆を買える。",
+       "src": [
+        {
+         "name": "Monmouth Coffee Company（店のサイト）",
+         "url": "https://www.monmouthcoffee.co.uk/",
+         "seen": "2026-12-05"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Monmouth+Coffee+Company+London"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "liberty",
+    "name": "リバティの生地",
+    "local": {
+     "text": "Liberty Tana Lawn",
+     "roman": "Liberty Tana Lawn",
+     "src": [
+      {
+       "name": "Liberty（店のサイト）",
+       "url": "https://www.libertylondon.com/",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "what": {
+     "text": "リバティの生地の売り場には、コットンの「タナ・ローン」とシルクが並ぶ。",
+     "src": [
+      {
+       "name": "Liberty（店のサイト）",
+       "url": "https://www.libertylondon.com/",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "Wikipedia「Liberty (department store)」",
+       "url": "https://en.wikipedia.org/wiki/Liberty_(department_store)",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [
+     {
+      "key": "liberty",
+      "name": "リバティ（グレート・マールボロ・ストリートの百貨店）",
+      "local": "Liberty",
+      "area": "westend",
+      "lat": 51.513835,
+      "lon": -0.140158,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Liberty」",
+        "url": "https://www.openstreetmap.org/way/48180840",
+        "seen": "2026-12-05"
+       }
+      ],
+      "why": {
+       "text": "グレート・マールボロ・ストリートに建つ百貨店。生地の売り場に、コットンの「タナ・ローン」とシルクがある。",
+       "src": [
+        {
+         "name": "Wikipedia「Liberty (department store)」",
+         "url": "https://en.wikipedia.org/wiki/Liberty_(department_store)",
+         "seen": "2026-12-05"
+        },
+        {
+         "name": "Liberty（店のサイト）",
+         "url": "https://www.libertylondon.com/",
+         "seen": "2026-12-05"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Liberty+London"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "toy",
+    "name": "ハムリーズのおもちゃ",
+    "local": {
+     "text": "Hamleys",
+     "roman": "Hamleys",
+     "src": [
+      {
+       "name": "Wikipedia「Hamleys」",
+       "url": "https://en.wikipedia.org/wiki/Hamleys",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "what": {
+     "text": "1760年に始まった、世界でいちばん古いと言われるおもちゃ屋。いまの旗艦店はリージェント・ストリートにある。",
+     "src": [
+      {
+       "name": "Wikipedia「Hamleys」",
+       "url": "https://en.wikipedia.org/wiki/Hamleys",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "antiques",
+    "name": "ポートベローのアンティーク",
+    "local": {
+     "text": "Portobello Road Market",
+     "roman": "Portobello Road Market",
+     "src": [
+      {
+       "name": "Wikipedia「Portobello Road Market」",
+       "url": "https://en.wikipedia.org/wiki/Portobello_Road_Market",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "what": {
+     "text": "ポートベロー・ロードの土曜の市は、古着・パン菓子・アンティークで知られる。",
+     "src": [
+      {
+       "name": "Wikipedia「Portobello Road Market」",
+       "url": "https://en.wikipedia.org/wiki/Portobello_Road_Market",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "pimms",
+    "name": "ピムズの瓶",
+    "local": {
+     "text": "Pimm's",
+     "roman": "Pimm's",
+     "src": [
+      {
+       "name": "Wikipedia「Pimm's」",
+       "url": "https://en.wikipedia.org/wiki/Pimm's",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "what": {
+     "text": "1823年にジェームズ・ピムが作り始めた、ジンをもとにしたフルーツ入りの酒。",
+     "src": [
+      {
+       "name": "Wikipedia「Pimm's」",
+       "url": "https://en.wikipedia.org/wiki/Pimm's",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    "alcohol": true,
+    "stores": [],
+    "went": false
+   }
+  ]
+ },
+ "basics": {
+  "summary": [
+   {
+    "key": "season",
+    "title": "旬の季節",
+    "text": "平年の最高気温が16〜24℃になるのは5〜10月。雨は一年じゅう降り、月に45〜79mm。",
+    "src": [
+     {
+      "name": "Wikipedia「Climate of London」",
+      "url": "https://en.wikipedia.org/wiki/Climate_of_London",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   {
+    "key": "safety",
+    "title": "治安",
+    "text": "地下鉄・バス・観光名所のスリ、駅の出入口からのひったくり、偽の警察官に注意。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（英国 安全対策基礎データ。2026年8月19日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_154.html",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   {
+    "key": "budget",
+    "title": "予算",
+    "text": "地下鉄・バス・鉄道は、オイスターカードか非接触の決済カードをタッチして乗る。",
+    "src": [
+     {
+      "name": "Wikivoyage「London」",
+      "url": "https://en.wikivoyage.org/wiki/London",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   {
+    "key": "transit",
+    "title": "移動",
+    "text": "地下鉄（チューブ）は世界最古で11路線。赤い二階建てのバスは観光客にいちばん安い足。",
+    "src": [
+     {
+      "name": "Wikivoyage「London」",
+      "url": "https://en.wikivoyage.org/wiki/London",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "Wikipedia（日本語）「ロンドン地下鉄」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%B3%E3%83%89%E3%83%B3%E5%9C%B0%E4%B8%8B%E9%89%84",
+      "seen": "2026-12-05"
+     }
+    ]
+   }
+  ],
+  "guide": [
+   {
+    "key": "airport",
+    "title": "空港から市内へ",
+    "points": [
+     {
+      "text": "ロンドンには6つの空港がある（ヒースロー・ガトウィック・スタンステッド・ルートン・ロンドン・シティ・サウスエンド）。ヒースローが主な空港。",
+      "src": [
+       {
+        "name": "Wikivoyage「London」",
+        "url": "https://en.wikivoyage.org/wiki/London",
+        "seen": "2026-12-05"
+       }
+      ]
+     },
+     {
+      "text": "どの空港も市内と公共の乗り物でつながる。いちばん早いのは、電車か地下鉄かコーチ。",
+      "src": [
+       {
+        "name": "Wikivoyage「London」",
+        "url": "https://en.wikivoyage.org/wiki/London",
+        "seen": "2026-12-05"
+       }
+      ]
+     },
+     {
+      "text": "ルートン空港は市内から約30マイル。電車でルートン・エアポート・パークウェイからセント・パンクラスへ、またはバスでヴィクトリアへ。",
+      "src": [
+       {
+        "name": "Wikivoyage「London」",
+        "url": "https://en.wikivoyage.org/wiki/London",
+        "seen": "2026-12-05"
+       }
+      ]
+     },
+     {
+      "text": "ロンドン・シティ空港は、カナリー・ワーフから5.6km。ドックランズ・ライト・レイルウェイか、バス・タクシーで。",
+      "src": [
+       {
+        "name": "Wikivoyage「London」",
+        "url": "https://en.wikivoyage.org/wiki/London",
+        "seen": "2026-12-05"
+       }
+      ]
+     },
+     {
+      "text": "パリ・ブリュッセルなどからのユーロスターは、セント・パンクラス・インターナショナル駅に着く（パリ北駅から約2時間15分）。",
+      "src": [
+       {
+        "name": "Wikivoyage「London」",
+        "url": "https://en.wikivoyage.org/wiki/London",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "transit",
+    "title": "市内の乗り物",
+    "points": [
+     {
+      "text": "地下鉄（チューブ）は世界最古で、1863年に開業した。中心部とその北に11路線ある。",
+      "src": [
+       {
+        "name": "Wikivoyage「London」",
+        "url": "https://en.wikivoyage.org/wiki/London",
+        "seen": "2026-12-05"
+       },
+       {
+        "name": "Wikipedia（日本語）「ロンドン地下鉄」",
+        "url": "https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%B3%E3%83%89%E3%83%B3%E5%9C%B0%E4%B8%8B%E9%89%84",
+        "seen": "2026-12-05"
+       }
+      ]
+     },
+     {
+      "text": "オイスターカードか非接触の決済カードで、黄色い読み取り機に、乗るときと出るときにタッチする。バリアが開いていても必ずタッチする。",
+      "src": [
+       {
+        "name": "Wikivoyage「London」",
+        "url": "https://en.wikivoyage.org/wiki/London",
+        "seen": "2026-12-05"
+       },
+       {
+        "name": "Wikipedia「Oyster card」",
+        "url": "https://en.wikipedia.org/wiki/Oyster_card",
+        "seen": "2026-12-05"
+       }
+      ]
+     },
+     {
+      "text": "バスは赤い二階建て。観光客にはいちばん安く、たいていいちばんいい足と紹介されている。",
+      "src": [
+       {
+        "name": "Wikivoyage「London」",
+        "url": "https://en.wikivoyage.org/wiki/London",
+        "seen": "2026-12-05"
+       }
+      ]
+     },
+     {
+      "text": "切符か決済カードのタッチがないと、ペナルティ運賃を取られる。乗る前に買う。",
+      "src": [
+       {
+        "name": "Wikivoyage「London」",
+        "url": "https://en.wikivoyage.org/wiki/London",
+        "seen": "2026-12-05"
+       }
+      ]
+     },
+     {
+      "text": "クリスマス・イブは公共の乗り物が早く終わり、クリスマスの当日は一日止まる。",
+      "src": [
+       {
+        "name": "Wikivoyage「London」",
+        "url": "https://en.wikivoyage.org/wiki/London",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "pay",
+    "title": "払いかたとチップ",
+    "points": [
+     {
+      "text": "通貨はポンド（GBP）。1ポンドは約209円（2026年12月4日の欧州中央銀行の参照レートで直した）。",
+      "src": [
+       {
+        "name": "欧州中央銀行（ユーロの参照レート）",
+        "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html",
+        "seen": "2026-12-05"
+       }
+      ]
+     },
+     {
+      "text": "電子渡航認証（ETA）が、日本のパスポートでイギリスに入る人は必要。申請料は20ポンド（約4,170円。2026年4月8日時点）、有効は2年。",
+      "src": [
+       {
+        "name": "外務省 海外安全ホームページ（英国 安全対策基礎データ。2026年8月19日更新）",
+        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_154.html",
+        "seen": "2026-12-05"
+       },
+       {
+        "name": "英国政府「Electronic Travel Authorisation（ETA）」",
+        "url": "https://www.gov.uk/eta",
+        "seen": "2026-12-05"
+       }
+      ]
+     },
+     {
+      "text": "ATMで現金を引き出している最中に、後ろから声をかけて、振り向いた隙にカードや現金を取る手口がある。",
+      "src": [
+       {
+        "name": "外務省 海外安全ホームページ（英国 安全対策基礎データ。2026年8月19日更新）",
+        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_154.html",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "sim",
+    "title": "ネットと SIM",
+    "points": [
+     {
+      "text": "ロンドンは、無料の公共 Wi-Fi が多い街ではない。ただし、増えている。",
+      "src": [
+       {
+        "name": "Wikivoyage「London」",
+        "url": "https://en.wikivoyage.org/wiki/London",
+        "seen": "2026-12-05"
+       }
+      ]
+     },
+     {
+      "text": "リバー・フェスティバル・ホールは登録なしで、大英図書館は登録して、館内で無料のネットが使える。",
+      "src": [
+       {
+        "name": "Wikivoyage「London」",
+        "url": "https://en.wikivoyage.org/wiki/London",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "safety",
+    "title": "治安のコツ",
+    "points": [
+     {
+      "text": "地下鉄やバスの中で、犯人の集団が、わざと体に触れたり取り囲んだりして、旅行者の財布を抜く。",
+      "src": [
+       {
+        "name": "外務省 海外安全ホームページ（英国 安全対策基礎データ。2026年8月19日更新）",
+        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_154.html",
+        "seen": "2026-12-05"
+       }
+      ]
+     },
+     {
+      "text": "観光名所で、旅行者に話しかけて路線図で視界をさえぎり、その隙に仲間が鞄から財布を抜く。",
+      "src": [
+       {
+        "name": "外務省 海外安全ホームページ（英国 安全対策基礎データ。2026年8月19日更新）",
+        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_154.html",
+        "seen": "2026-12-05"
+       }
+      ]
+     },
+     {
+      "text": "駅の出入口などの人通りの多い所から後をつけ、人のいない通りで鞄やスマートフォンを奪う（ひったくり）。スマートフォンのひったくりは、バイクで来ることが多い。",
+      "src": [
+       {
+        "name": "外務省 海外安全ホームページ（英国 安全対策基礎データ。2026年8月19日更新）",
+        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_154.html",
+        "seen": "2026-12-05"
+       },
+       {
+        "name": "Wikivoyage「London」",
+        "url": "https://en.wikivoyage.org/wiki/London",
+        "seen": "2026-12-05"
+       }
+      ]
+     },
+     {
+      "text": "旅行者を装った仲間が写真や道をたのみ、そこへ私服の警察官を名乗る人が来て、財布やカードの暗証番号を出させる偽警察官に注意する。",
+      "src": [
+       {
+        "name": "外務省 海外安全ホームページ（英国 安全対策基礎データ。2026年8月19日更新）",
+        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_154.html",
+        "seen": "2026-12-05"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "phrases",
+    "title": "英語のひとこと",
+    "phrases": [
+     {
+      "local": "Hello",
+      "roman": "hello",
+      "kana": "ハロー",
+      "ja": "こんにちは"
+     },
+     {
+      "local": "Thank you",
+      "roman": "thank you",
+      "kana": "サンキュー",
+      "ja": "ありがとう"
+     },
+     {
+      "local": "Cheers",
+      "roman": "cheers",
+      "kana": "チアーズ",
+      "ja": "ありがとう・乾杯"
+     },
+     {
+      "local": "Sorry",
+      "roman": "sorry",
+      "kana": "ソーリー",
+      "ja": "すみません（ぶつかったとき）"
+     },
+     {
+      "local": "Excuse me",
+      "roman": "excuse me",
+      "kana": "エクスキューズ・ミー",
+      "ja": "すみません（声をかけるとき）"
+     },
+     {
+      "local": "Please",
+      "roman": "please",
+      "kana": "プリーズ",
+      "ja": "お願いします"
+     },
+     {
+      "local": "How much is this?",
+      "roman": "how much is this",
+      "kana": "ハウ・マッチ・イズ・ディス？",
+      "ja": "これはいくらですか？"
+     },
+     {
+      "local": "Could I have the bill, please?",
+      "roman": "could i have the bill please",
+      "kana": "クッダイ・ハヴ・ザ・ビル・プリーズ？",
+      "ja": "お勘定をお願いします"
+     },
+     {
+      "local": "Where is the toilet?",
+      "roman": "where is the toilet",
+      "kana": "ウェア・イズ・ザ・トイレット？",
+      "ja": "トイレはどこですか？"
+     },
+     {
+      "local": "Mind the gap",
+      "roman": "mind the gap",
+      "kana": "マインド・ザ・ギャップ",
+      "ja": "電車とホームのすき間に注意"
+     }
+    ],
+    "phrases_src": [
+     {
+      "name": "Wikivoyage「English phrasebook」",
+      "url": "https://en.wikivoyage.org/wiki/English_phrasebook",
+      "seen": "2026-12-05"
+     }
+    ]
+   }
+  ],
+  "budget": {
+   "days": [],
+   "extras": [
+    {
+     "label": "電子渡航認証（ETA）",
+     "local": "20",
+     "yen": "4,170",
+     "src": [
+      {
+       "name": "外務省 海外安全ホームページ（英国 安全対策基礎データ。2026年8月19日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_154.html",
+       "seen": "2026-12-05"
+      },
+      {
+       "name": "英国政府「Electronic Travel Authorisation（ETA）」",
+       "url": "https://www.gov.uk/eta",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    {
+     "label": "フィッシュ＆チップス（タラ・レギュラー）",
+     "local": "23",
+     "yen": "4,800",
+     "src": [
+      {
+       "name": "Rock & Sole Plaice「Menu」（店のサイトの品書き）",
+       "url": "https://www.rockandsoleplaice.com/menu",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    {
+     "label": "ステーキ＆キドニー・パイ（シンプソンズ・タバーン）",
+     "local": "14.85",
+     "yen": "3,100",
+     "src": [
+      {
+       "name": "Simpson's Tavern「A la carte」（店のサイトの品書き）",
+       "url": "https://simpsonstavern.co.uk/menu/a-la-carte/",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    {
+     "label": "ステーキ＆キドニー・パイ（ルールズ）",
+     "local": "26.95",
+     "yen": "5,620",
+     "src": [
+      {
+       "name": "Rules「Our Menus」（店のサイトの品書き）",
+       "url": "https://rules.co.uk/our-menus/",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    {
+     "label": "スティッキー・トフィー・プディング（ルールズ）",
+     "local": "11.50",
+     "yen": "2,400",
+     "src": [
+      {
+       "name": "Rules「Our Menus」（店のサイトの品書き）",
+       "url": "https://rules.co.uk/our-menus/",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ]
+  },
+  "packing": [
+   {
+    "key": "passport",
+    "text": "パスポートと、事前に取る電子渡航認証（ETA）。ETAがないと飛行機に乗せてもらえない。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（英国 安全対策基礎データ。2026年8月19日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_154.html",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "英国政府「Electronic Travel Authorisation（ETA）」",
+      "url": "https://www.gov.uk/eta",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   {
+    "key": "cash",
+    "text": "海外で使える決済カード。地下鉄とバスはタッチで乗れる。",
+    "src": [
+     {
+      "name": "Wikivoyage「London」",
+      "url": "https://en.wikivoyage.org/wiki/London",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   {
+    "key": "umbrella",
+    "text": "折りたたみ傘。雨は一年じゅう降り、月に45〜79mm。",
+    "src": [
+     {
+      "name": "Wikipedia「Climate of London」",
+      "url": "https://en.wikipedia.org/wiki/Climate_of_London",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   {
+    "key": "warm",
+    "text": "冬は上着。12〜2月の最高気温は9℃前後、最低は5℃前後。",
+    "src": [
+     {
+      "name": "Wikipedia「Climate of London」",
+      "url": "https://en.wikipedia.org/wiki/Climate_of_London",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   {
+    "key": "bottle",
+    "text": "水のボトル。水道水はそのまま飲めるが、石灰分が多い。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（英国 安全対策基礎データ。2026年8月19日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_154.html",
+      "seen": "2026-12-05"
+     }
+    ]
+   },
+   {
+    "key": "insurance",
+    "text": "海外旅行の保険。公立病院は NHS で、私立は高額。緊急の移送を含む保険を勧められている。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（英国 安全対策基礎データ。2026年8月19日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_154.html",
+      "seen": "2026-12-05"
+     }
+    ]
+   }
+  ],
+  "climate": {
+   "where": "ロンドン（ウェザーセンター。2001〜2009年の平年値）",
+   "src": [
+    {
+     "name": "Wikipedia「Climate of London」",
+     "url": "https://en.wikipedia.org/wiki/Climate_of_London",
+     "seen": "2026-12-05"
+    }
+   ],
+   "months": [
+    {
+     "month": "1月",
+     "high": 8.5,
+     "low": 5.0,
+     "rain_mm": 78
+    },
+    {
+     "month": "2月",
+     "high": 8.9,
+     "low": 4.7,
+     "rain_mm": 51
+    },
+    {
+     "month": "3月",
+     "high": 11.7,
+     "low": 5.8,
+     "rain_mm": 61
+    },
+    {
+     "month": "4月",
+     "high": 15.7,
+     "low": 8.2,
+     "rain_mm": 54
+    },
+    {
+     "month": "5月",
+     "high": 18.5,
+     "low": 10.9,
+     "rain_mm": 55
+    },
+    {
+     "month": "6月",
+     "high": 22.4,
+     "low": 14.1,
+     "rain_mm": 57
+    },
+    {
+     "month": "7月",
+     "high": 23.6,
+     "low": 15.5,
+     "rain_mm": 45
+    },
+    {
+     "month": "8月",
+     "high": 23.2,
+     "low": 15.5,
+     "rain_mm": 56
+    },
+    {
+     "month": "9月",
+     "high": 20.8,
+     "low": 13.7,
+     "rain_mm": 68
+    },
+    {
+     "month": "10月",
+     "high": 16.1,
+     "low": 10.9,
+     "rain_mm": 73
+    },
+    {
+     "month": "11月",
+     "high": 11.9,
+     "low": 8.0,
+     "rain_mm": 77
+    },
+    {
+     "month": "12月",
+     "high": 8.6,
+     "low": 5.4,
+     "rain_mm": 79
+    }
+   ]
+  },
+  "emergency": {
+   "numbers": [
+    {
+     "no": "999",
+     "what": "警察・救急車・消防の共通（公衆電話から無料）。つながると「Which service do you require?」と聞かれる",
+     "src": [
+      {
+       "name": "外務省 海外安全ホームページ（英国 安全対策基礎データ。2026年8月19日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_154.html",
+       "seen": "2026-12-05"
+      }
+     ]
+    },
+    {
+     "no": "020-7465-6500",
+     "what": "在英国日本国大使館（領事班は 020-7465-6565）",
+     "src": [
+      {
+       "name": "外務省 海外安全ホームページ（英国 安全対策基礎データ。2026年8月19日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_154.html",
+       "seen": "2026-12-05"
+      }
+     ]
+    }
+   ],
+   "embassy": {
+    "name": "在英国日本国大使館",
+    "exists": true,
+    "address": "101-104 Piccadilly, London W1J 7JT",
+    "tel": "020-7465-6500（国外からは +44 20 7465-6500）",
+    "url": "https://www.uk.emb-japan.go.jp/itprtop_ja/index.html",
+    "text": "ピカデリーに日本の大使館がある（エディンバラに総領事館）。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（英国 安全対策基礎データ。2026年8月19日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_154.html",
+      "seen": "2026-12-05"
+     },
+     {
+      "name": "OpenStreetMap「Embassy of Japan」",
+      "url": "https://www.openstreetmap.org/way/631183250",
+      "seen": "2026-12-05"
+     }
+    ],
+    "lat": 51.505285,
+    "lon": -0.146122,
+    "coord_src": [
+     {
+      "name": "OpenStreetMap「Embassy of Japan」",
+      "url": "https://www.openstreetmap.org/way/631183250",
+      "seen": "2026-12-05"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=Embassy+of+Japan%2C+101-104+Piccadilly+London"
+   },
+   "water": {
+    "text": "水道水は、石灰分が多いが先進国の水質基準を満たしていて、ふつうはそのまま飲んでも問題ない。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（英国 安全対策基礎データ。2026年8月19日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_154.html",
+      "seen": "2026-12-05"
+     }
+    ]
+   }
+  },
+  "holidays": {
+   "text": "クリスマス・イブは公共の乗り物が早く終わり、クリスマスの当日は一日止まる。",
+   "src": [
+    {
+     "name": "Wikivoyage「London」",
+     "url": "https://en.wikivoyage.org/wiki/London",
+     "seen": "2026-12-05"
+    }
+   ]
+  },
+  "time": {
+   "text": "イギリスは冬はUTC+0で日本より9時間遅く、夏時間（3月の最後の日曜から10月の最後の日曜まで）はUTC+1で8時間遅い。",
+   "src": [
+    {
+     "name": "Wikipedia「Time in the United Kingdom」",
+     "url": "https://en.wikipedia.org/wiki/Time_in_the_United_Kingdom",
+     "seen": "2026-12-05"
+    }
+   ]
+  }
+ },
+ "unknown": [
+  {
+   "what": "ロンドン塔・大英博物館・セント・ポール大聖堂・ウェストミンスター寺院・ロンドン・アイ・ザ・シャード・キュー・ガーデンズの、いまの入場料と開く時間",
+   "why": "公式のサイトは作業箱から開けなかった（403・404）。Wikivoyage の値段と時間は日付が無く、古いとみられる"
+  },
+  {
+   "what": "衛兵交代式のいまの時刻",
+   "why": "Wikivoyage の「5〜7月は毎日11時30分、ほかは1日おき」は日付が無い。当日に宮殿の前に出る板で決まる"
+  },
+  {
+   "what": "大英博物館・ナショナル・ギャラリー・自然史博物館・V&A の、いまの入場無料の範囲",
+   "why": "ナショナル・ギャラリー（コレクション）とテート・モダン（常設）の無料は Wikipedia に書かれているが、特別展は有料。ほかの館は確かめていない"
+  },
+  {
+   "what": "地下鉄・バスの運賃の額と、ペナルティ運賃の額",
+   "why": "TfL の公式の運賃表（403）は読めなかった。Wikivoyage の額は日付が無い"
+  },
+  {
+   "what": "テムズ川のクルーズ・通勤の船の、いまの値段と時刻",
+   "why": "Wikivoyage の額（約4.55ポンド・6〜8ポンド）は日付が無い。船の会社の公式の頁を確かめていない"
+  },
+  {
+   "what": "アフタヌーンティーの店と値段",
+   "why": "Wikivoyage のリッツ（54〜90ポンド）は2020年の記載。フォートナム＆メイソンのサイトは作業箱から読めなかった"
+  },
+  {
+   "what": "ポピーズ・フィッシュ＆チップスの店",
+   "why": "OpenStreetMap に点が無く、座標を引けなかった。載せていない"
+  },
+  {
+   "what": "店の座標",
+   "why": "店の座標は OpenStreetMap の点（ベルトーとモンマスの支店・シンプソンズ・タバーンの点の名前は番地のもの）。支店の住所を店のサイトで確かめていない"
+  },
+  {
+   "what": "フォートナム＆メイソン・トワイニング・ハムリーズ・リバティのいまの品",
+   "why": "店のサイトは作業箱から読めない（403・JavaScript）ため、店に結ばず Wikipedia の字だけを置いた"
+  }
+ ],
+ "shorts": {
+  "src": [
+   {
+    "name": "site/content/shorts.ts の章（チャンネルのショートのタブから焼いたもの）",
+    "url": "https://www.youtube.com/channel/UCCwutAH6ieHNvdyJAfSld7w/shorts",
+    "seen": "2026-12-05"
+   }
+  ],
+  "items": []
+ }
+}
