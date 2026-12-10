@@ -48,7 +48,7 @@ import {
   type Place,
   type Placed,
 } from "@/components/cards/place";
-import { containIn, heldRect, type Held } from "@/lib/held";
+import { containIn, heldRect, type Held } from "@/lib/heldBox";
 
 /** 焼き上がりの長辺。これ以上大きくしても、持って帰る先で使い道がない。 */
 export const OUT_LONG = 2048;
