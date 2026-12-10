@@ -1,6 +1,6 @@
 """あやとステッカーの元絵から、**地を抜いて、配る2枚を焼く。**
 
-    python3 tools/goods/stickercut.py            # 9枚ぜんぶ焼く
+    python3 tools/goods/stickercut.py            # `SPECS` に載っている絵をぜんぶ焼く
     python3 tools/goods/stickercut.py cooking    # 名前を渡せば、その1枚だけ
     python3 tools/goods/stickercut.py --drill    # 対照だけ回して帰る
     python3 tools/goods/stickercut.py --check    # 焼かずに、置いてある絵を数える
@@ -144,6 +144,42 @@ jpeg なので、格子（194）と白いふち（255）のあいだに 200〜24
 丸だけにすると形が崩れる。もともと透過を持っているので、**四隅の透明な
 余白を落として中身で切るだけ**にする（`bbox` のみ）。
 
+## 濃い線で縁取った丸は、線の外のにじみを**透け**に直す（`rim`）
+
+`birthday28.jpg`（2026-12-06）は、白い紙の上の丸で、**いちばん外が紺の線**
+（12,20,40 前後・太さ3〜4px）。jpeg なので、線と紙のあいだに
+**白と紺の混ざった画素**が1〜2px 並んでいる（実測 (132,136,147)・(209,208,216)・
+(243,246,255) など）。青みが 9〜16 あって `GRAY` を超えるので、地としては抜けない。
+
+前からの手（抜いて、縁を 1px なじませる）だと、それが**不透明のまま**残る。
+白い紙の上では見えないが、紺や写真の上に置くと、**線の外に灰色の点線**が
+ぐるりと出る（4倍で見て分かり、等倍でも縁が白っぽく浮く）。
+
+直しかたは「抜く」ではなく**混ざりをほどく**:
+
+1. 紙のほうから、線に向かって `RIM_REACH` 画素まで歩く。**濃い画素
+   （`RIM_DARK` より暗い）に当たったら止まる**——そこが線。線の内側の白い輪
+   （このステッカーは紺の線の内に白い輪がある）には、線を越えないので届かない
+2. 当たった線の色の中央値を「線の色」とする
+3. 歩いた画素ごとに、**紙の白からどれだけ線の色へ寄っているか**を透けにし
+   （`(255 − 明るさ) ÷ (255 − 線の明るさ)`）、色は線の色にする
+
+元の絵が描いていたなめらかな縁が、そのまま透けで出る。こちらでなじませ
+（`soften`）はしない——2回ぼかすことになる。
+
+同じ日に全部の縁を紺の上で並べて見たら、**`balloon` にも同じ点線**が出ていた
+（外が紺の線のふうせん。結び目のまわりがいちばん目立った）。あちらにも当てた。
+ほかの絵は、外が線でないか（赤・生成り・黄色・白いふち）、もともと透過で届いた絵で、点線は出ていない。
+
+**頼んだ絵にしか当てない**（`Spec.rim`）。外の縁が濃い線でない絵
+（赤い丸・生成りの丸・黄色い板）では、「線に当たるまで歩く」が成り立たない。
+前からある絵は1バイトも変わらない。
+
+ついでに: この1枚は**画面を撮ったもの**で、上に4行・下に2行の黒い帯が
+写っている。帯と丸のあいだに白い行がはさまっているので、**いちばん大きい
+塊だけ残す**手で落ちる（新しい手は要らなかった。切ったあとの枠に帯の行が
+無いことを見た）。
+
 ## `linecut.py` を流用しなかった理由
 
 あちらは**明るさだけ**で地を判定する（`r,g,b >= 255-14`、つまり 241 以上）。
@@ -188,6 +224,7 @@ BRIGHT = 225
 #:   nocheck 市松を見つけない（灰色の格子が地のまま残る）
 #:   noshare 写り込んだボタンを消さない（丸いボタンが絵の中に残る）
 #:   nocard  板をかたちで切らず、明るさのしきい値で取る（紙ごと取るか、板が消える）
+#:   norim   線の外のにじみをほどかない（紺の線の外に灰色の点線が残る）
 #:
 #: `+` でつなげば**まとめて抜ける**。足を1本ずつ抜くのが基本だが、
 #: **1本抜いただけでは別の足が代わりに持ってしまう**ことがある——
@@ -239,6 +276,12 @@ CARD_REACH = 90
 CARD_SKIP = 6
 #: 板のふちとみなす谷の深さ。これ以上沈めば、そこが板のふち
 CARD_DIP = 5
+
+#: 縁の線とみなす暗さ（`rim`）。明るさがこれ未満なら線そのもので、透けさせない。
+#: `birthday28` の紺の線は 10〜40、混ざった画素は 87 から上
+RIM_DARK = 60
+#: 紙のほうから線に向かって、何画素まで歩くか。混ざりは実測 1〜2px
+RIM_REACH = 3
 
 
 def _lum(r: int, g: int, b: int) -> int:
@@ -761,7 +804,7 @@ class Spec:
     """
 
     def __init__(self, ident: str, ext: str, mode: str, opaque: tuple[float, float],
-                 corners: bool = True, share: bool = False):
+                 corners: bool = True, share: bool = False, rim: bool = False):
         self.id = ident
         self.ext = ext
         self.mode = mode
@@ -770,6 +813,9 @@ class Spec:
         self.corners = corners
         #: 画面を撮ったときのボタンが写り込んでいるか。**頼んだ絵にしか当てない**
         self.share = share
+        #: いちばん外が濃い線で、その外に白とのにじみが出ているか（頭の `rim` の節）。
+        #: **頼んだ絵にしか当てない**
+        self.rim = rim
 
 
 SPECS = [
@@ -786,10 +832,15 @@ SPECS = [
     Spec("noreturn", "jpg", "card", (0.90, 1.0), corners=True),
     # 黄色い標識。枠いっぱいの角丸四角で、**右下に共有ボタンが写り込んでいる**
     Spec("sign", "jpg", "cut", (0.90, 1.0), corners=True, share=True),
-    # ミッキー形のふうせん。白地なので、前からの抜きかたで通る
-    Spec("balloon", "jpg", "cut", (0.55, 0.80)),
+    # ミッキー形のふうせん。白地なので、前からの抜きかたで通る。
+    # **いちばん外が紺の線**なので、`birthday28` と同じく線の外のにじみをほどく
+    # （2026-12-06 に並べて見たら、紺の上で結び目のまわりに白い点線が出ていた）
+    Spec("balloon", "jpg", "cut", (0.55, 0.80), rim=True),
     # 黄色い飛行機。**地が市松**（「背景透明が漏れてる」の本体）
     Spec("plane", "jpg", "cut", (0.45, 0.75)),
+    # 28歳の誕生日の丸（2026-12-06）。**いちばん外が紺の線**で、その外のにじみをほどく。
+    # 画面を撮ったときの黒い帯（上4行・下2行）は、白で丸と切れているので塊で落ちる
+    Spec("birthday28", "jpg", "cut", (0.70, 0.85), rim=True),
 ]
 
 
@@ -969,6 +1020,76 @@ def bleed(im: Image.Image, keep: bytearray, w: int, h: int) -> Image.Image:
     return Image.frombytes("RGB", (w, h), bytes(rgb))
 
 
+def unmix_rim(im: Image.Image, keep: bytearray) -> tuple[Image.Image, int]:
+    """**濃い線の外のにじみを、透けにほどいた RGBA** と、ほどいた画素の数を返す。
+
+    頭の `rim` の節。紙（`keep` でない画素）のほうから `RIM_REACH` 画素まで、
+    **線（`RIM_DARK` より暗い）に当たるまで**歩く。線の内側には届かない。
+    歩いた画素は、色を線の色に、透けを「白からどれだけ線へ寄っているか」にする。
+    ほかの `keep` は不透明のまま、`keep` でない画素は透明。
+    """
+    w, h = im.size
+    d = im.convert("RGB").tobytes()
+
+    def lum(i: int) -> int:
+        return _lum(d[3 * i], d[3 * i + 1], d[3 * i + 2])
+
+    def nbrs(i: int):
+        x, y = i % w, i // w
+        if x + 1 < w:
+            yield i + 1
+        if x:
+            yield i - 1
+        if y + 1 < h:
+            yield i + w
+        if y:
+            yield i - w
+
+    dist = bytearray(w * h)
+    line: set[int] = set()
+    q: deque[int] = deque()
+    for i in range(w * h):
+        if keep[i]:
+            continue
+        for j in nbrs(i):
+            if not keep[j] or dist[j] or j in line:
+                continue
+            if lum(j) < RIM_DARK:
+                line.add(j)
+            else:
+                dist[j] = 1
+                q.append(j)
+    while q:
+        i = q.popleft()
+        for j in nbrs(i):
+            if not keep[j] or dist[j] or j in line:
+                continue
+            if lum(j) < RIM_DARK:
+                line.add(j)
+            elif dist[i] < RIM_REACH:
+                dist[j] = dist[i] + 1
+                q.append(j)
+
+    rgba = bytearray(4 * w * h)
+    for i in range(w * h):
+        if keep[i]:
+            rgba[4 * i:4 * i + 3] = d[3 * i:3 * i + 3]
+            rgba[4 * i + 3] = 255
+    if not line:
+        return Image.frombytes("RGBA", (w, h), bytes(rgba)), 0
+    ref = tuple(sorted(d[3 * i + c] for i in line)[len(line) // 2] for c in range(3))
+    span = max(1, 255 - _lum(*ref))
+    n = 0
+    for i in range(w * h):
+        if not dist[i]:
+            continue
+        n += 1
+        a = min(1.0, max(0.0, (255 - lum(i)) / span))
+        rgba[4 * i:4 * i + 3] = bytes(ref)
+        rgba[4 * i + 3] = round(255 * a)
+    return Image.frombytes("RGBA", (w, h), bytes(rgba)), n
+
+
 def cut(im: Image.Image, spec: "Spec | None" = None, talk: bool = False) -> Image.Image:
     """地を抜いて、中身で切った RGBA を返す。
 
@@ -1001,7 +1122,6 @@ def cut(im: Image.Image, spec: "Spec | None" = None, talk: bool = False) -> Imag
             im = patch(im, mask)
         elif not BROKE:
             raise SystemExit("写り込んだボタンを頼まれたのに、1つも見つからなかった")
-    flat = bleed(im, keep, w, h)
     alpha = Image.frombytes("L", (w, h), bytes(255 if k else 0 for k in keep))
     # **切る枠は、なじませる前の形から取る。** なじませたあとの透け具合で
     # 切ると、ぼかしが届いたぶんだけ枠が外へ広がって、面が取る寸法
@@ -1009,7 +1129,13 @@ def cut(im: Image.Image, spec: "Spec | None" = None, talk: bool = False) -> Imag
     bb = alpha.getbbox()
     if bb is None:
         raise SystemExit("中身が1画素も残らなかった。しきいが強すぎる")
-    out = flat.convert("RGBA")
+    if spec is not None and spec.rim and "norim" not in BROKE:
+        # 縁は元の絵のにじみがそのまま透けになるので、なじませは重ねない
+        out, n = unmix_rim(im, keep)
+        if talk:
+            print(f"       線の外のにじみ {n}画素を透けにほどいた")
+        return out.crop(bb)
+    out = bleed(im, keep, w, h).convert("RGBA")
     out.putalpha(soften(alpha))
     return out.crop(bb)
 
@@ -1054,6 +1180,7 @@ def drill() -> bool:
      12. **写り込んだ丸いボタンが見つかり、板の色で埋まる**（写し4）
      13. **丸くない淡い塊（雲）と、中に印のない淡い丸は消さない**
      14. **色で分かれない板が、かたちで切れる**（写し5。**板より暗い紙**も取らない）
+     15. **濃い線の外のにじみが透けにほどけ、線の内の白い輪は残る**（写し6）
 
     4と5は**同じ足の表と裏**ではない。4を外すとにじみが残り、5を外すと
     丸ごと消える。どちらも当てる。9も同じで、**「見つかる」だけでは足りない。
@@ -1063,13 +1190,14 @@ def drill() -> bool:
 
     | | 外れる対照 |
     | --- | --- |
-    | `BREAK=thresh` ふちから広げず、全体のしきい値 | 3・10・15・17 |
+    | `BREAK=thresh` ふちから広げず、全体のしきい値 | 3・10・15・17・40 |
     | `BREAK=nowash` 紙のふちの写り込みを広げない | 5・12・14・17 |
     | `BREAK=noblob` いちばん大きい塊を残さない | 7・9・10 |
     | `BREAK=nocheck` 市松を見つけない | 18・21 |
     | `BREAK=nocheck+nowash` きのうまでの作り | 5・12・14・17・18・21・24・25 |
     | `BREAK=noshare` 写り込んだボタンを消さない | 27・30 |
     | `BREAK=nocard` 板をしきい値で取る | 37 |
+    | `BREAK=norim` 線の外のにじみをほどかない | 38 |
     """
     ok = True
 
@@ -1209,7 +1337,9 @@ def drill() -> bool:
     if bgc[48 * cw + 20]:
         print("対照23 外れ: **白いふちが抜けた**（市松の絵では、白は地ではない）")
         ok = False
-    got3 = cut(c, SPECS[-1])
+    # **市松の絵の決め（`plane`）で切る。** 前は「名簿の最後」と書いていて、
+    # `birthday28` を後ろに足した日に、線の外をほどく手まで一緒に効いた
+    got3 = cut(c, next(s for s in SPECS if s.id == "plane"))
     if not corners_clear(got3):
         print("対照24 外れ: 切ったあとの四隅が抜けていない")
         ok = False
@@ -1302,6 +1432,43 @@ def drill() -> bool:
     if keep_k[80 * kw + 155] or keep_k[155 * kw + 80]:
         print("対照37 外れ: **沈んだ紙**まで取った（板より暗い紙を、板と読んでいる）")
         ok = False
+
+    # --- 写し6（`birthday28` の形）: 紺の線で縁取った丸。線の外に白とのにじみ、
+    #     線の内に白い輪 -----------------------------------------------------------
+    rw = 64
+    r_ = Image.new("RGB", (rw, rw), (253, 253, 253))
+    pr = r_.load()
+    for y in range(rw):
+        for x in range(rw):
+            dd = ((x - 32) ** 2 + (y - 32) ** 2) ** 0.5
+            if dd <= 13:
+                pr[x, y] = (249, 227, 178)        # 中の生成り
+            elif dd <= 17:
+                pr[x, y] = (255, 255, 255)        # 線の内の白い輪（残るべき）
+            elif dd <= 21:
+                pr[x, y] = (12, 20, 40)           # 紺の線
+            elif dd <= 22.5:
+                pr[x, y] = (132, 136, 147)        # 線と紙の混ざり（濃いほう）
+            elif dd <= 23.5:
+                pr[x, y] = (226, 229, 240)        # 線と紙の混ざり（淡いほう。青み14で地にならない）
+    got6 = cut(r_, Spec("t6", "jpg", "cut", (0.70, 0.85), rim=True))
+    row = [got6.getpixel((x, got6.height // 2)) for x in range(got6.width // 2)]
+    solid = next((k for k, p in enumerate(row) if p[3] == 255 and min(p[:3]) < RIM_DARK), None)
+    if solid is None:
+        print("対照38 外れ: 切った丸に紺の線が見つからない")
+        ok = False
+    else:
+        pale = [p for p in row[:solid] if p[3] >= 128 and min(p[:3]) >= 100]
+        if pale:
+            print(f"対照38 外れ: 線の外に、明るいまま濃く残った画素が {len(pale)}つ"
+                  f"（{pale[0]}。紺の上に置くと灰色の点線になる）")
+            ok = False
+        if not any(0 < p[3] < 255 for p in row[:solid]):
+            print("対照39 外れ: 線の外が透けていない（縁が階段になる）")
+            ok = False
+        if not any(p[3] == 255 and min(p[:3]) >= 250 for p in row[solid:]):
+            print("対照40 外れ: **線の内の白い輪**まで透けた（線を越えて歩いた）")
+            ok = False
 
     return ok
 
@@ -1452,8 +1619,8 @@ def main(argv: list[str]) -> int:
     if not drill():
         print("対照が外れた。本物は1枚も抜かない")
         return 2
-    print("# 対照37 通った（地・生成り・白い字・写り込み2通り・塊2通り・四隅・割合・白ふち"
-          " / 市松・白いふち・ボタン3通り・板のかたち）")
+    print("# 対照40 通った（地・生成り・白い字・写り込み2通り・塊2通り・四隅・割合・白ふち"
+          " / 市松・白いふち・ボタン3通り・板のかたち・線の外のにじみ）")
     if "--drill" in argv:
         return 0
     if "--check" in argv:

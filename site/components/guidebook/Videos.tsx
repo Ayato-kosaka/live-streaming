@@ -1,8 +1,9 @@
 import Fold from "@/components/ui/Fold";
-import Icon, { type IconName } from "@/components/ui/Icon";
+import Icon from "@/components/ui/Icon";
 import { CITY_STREAMS } from "@/content/cityStreams";
 import type { Guidebook, Went } from "@/content/guidebook/types";
 import { SHORTS, type Short, shortHref } from "@/content/shorts";
+import { cityArticles } from "@/content/travel/articles";
 import { LINKS } from "@/content/site";
 import { JsonLd, videoLd } from "@/lib/jsonld";
 import { streamPart } from "@/lib/streamPart";
@@ -161,16 +162,15 @@ function citedOf(g: Guidebook): Map<string, number> {
 /** アーカイブの一覧で、畳まずに見せる本数（全部並べると、それだけで2画面になる） */
 const STREAMS_OPEN = 5;
 
-/** 面のいちばん下「この街の動画」。記事（物価など）があれば、配信の前に札で繋ぐ */
-export default function Videos({
-  g,
-  n,
-  articles = [],
-}: {
-  g: Guidebook;
-  n: number;
-  articles?: { href: string; title: string; note: string; icon: IconName }[];
-}) {
+/**
+ * 面のいちばん下「この街の動画」。その街の記事（物価など）があれば、札で繋ぐ。
+ *
+ * **記事の札は、面から受け取らずに記事の名簿から引く**（`content/travel/articles.ts` の `cityArticles`）。
+ * 前は面が並べて渡していて、渡していたのはスコピエだけだった——ソフィア・ブカレスト・シワの記事6本が、
+ * 親の街の面から1本もリンクされていなかった（2026-12-08）。見張りは `python/seo_audit.py` の `article-unlinked=0`
+ */
+export default function Videos({ g, n }: { g: Guidebook; n: number }) {
+  const articles = cityArticles(g.country, g.city);
   const shorts = shortsIn(g);
   const all = g.videos.streams ? (CITY_STREAMS[g.videos.streams.country]?.[g.videos.streams.city] ?? []) : [];
   /* 行ったあと: その街に居たあいだの回だけ（次の国へ着いた日の回は、次の国の話） */

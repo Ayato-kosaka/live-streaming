@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { share } from "@/lib/share";
+import { ymd } from "@/lib/seoText";
 import { JsonLd, profileLd } from "@/lib/jsonld";
 import Link from "next/link";
 import PageShell, { PageHead } from "@/components/ui/PageShell";
@@ -36,7 +37,7 @@ export const metadata: Metadata = share({
   /* 題と一文は、検索結果で「何の面か」が分かるように面の中身から足す（#1199 の第2便。水増しはしない） */
   title: `${NAME} — アプリを作りたくて日本を出た配信者`,
   description:
-    "2024年9月にアプリを作りたくて日本を出て、世界のどこかから毎晩生配信しているあやとの、ここまで。旅と配信とアプリの年表と、視聴者さんから見たあやと。",
+    `2024年9月にアプリを作りたくて日本を出て、世界のどこかから毎晩生配信しているあやとの、ここまで。旅と配信とアプリの年表と、視聴者さんから見たあやと。${ymd(STATS_FALLBACK.since)}から${STATS_FALLBACK.streams}回配信した。`,
   path: "/about",
 });
 

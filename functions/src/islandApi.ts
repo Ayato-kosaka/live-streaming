@@ -37,6 +37,7 @@ import {
   noIcons,
   peopleForEveryone,
   charactersByChannel,
+  heldByIcon,
 } from "./cards";
 /* Doneru の どねID を YouTube のアカウントにつなぐ(#190)。同じ理由で外。
    **北欧からスマホで直せないと、毎朝の取り込みが赤いまま残る**
@@ -56,7 +57,12 @@ import {SHUT_THEMES} from "./shutThemes";
    引き方が2つ（スパチャ＝チャンネル名 / Doneru＝他の呼び名）あって、
    どちらも単一フィールドで引く（`islandCharacter.ts` 冒頭）。 */
 import {handleCharacters} from "./islandCharacter";
-import {handleWardrobe} from "./wardrobe";
+import {
+  handleWardrobe,
+  hasCharacter,
+  syncHeldDish,
+  walkPass,
+} from "./wardrobe";
 /* 公開バケットの片づけ(#289)。**1回きりの道具。用が済んだら1本ごと外す。**
    投げ銭してくれた113人の名前と金額が、ログイン無しで誰でも読める置き場に
    残っている。Actions のサービスアカウントは `list` と `get` しか持って
@@ -125,6 +131,8 @@ import {countStep, isStep} from "./steps";
    字数と額の線は向こうが正で、`GET /state` の `limits` はそれを配るだけ。 */
 import {
   TIP_MESSAGE_MAX,
+  TIP_WISH_MAX,
+  tipGoalOf,
   TIP_YEN_MAX,
   TIP_YEN_MIN,
   handleTip,
@@ -421,8 +429,20 @@ function shutTheme(theme: string, now: number): boolean {
   const at = SHUT_THEMES[theme];
   return at !== undefined && now >= at;
 }
-/** 返信。あやとが旅の途中に親指で打つものなので、付箋より少しだけ長い。 */
-const MAX_REPLY_LEN = 300;
+/**
+ * 付箋への返信（`POST /stickies/:id/reply`）の上限。**字数では切らない。**
+ *
+ * **2026-12-08 に 300 から外した。** あやと:「返信の文字制限解除してほしい」。
+ * 300 のころ、あやとが書いた600字ほどの返信が、保存の口で黙って300字に切られて
+ * 文の途中（「ゲット」）で終わっていた。**書いた人は、切られたことを知る道が無かった。**
+ *
+ * 残した 10,000 は**字数の決めではなく、置き場の安全柵。** Firestore の書類1枚は
+ * 1MiB までで、本文（`MAX_NOTE_LEN`）と絵とリンクと同じ1枚に入る。返信を書くのは
+ * あやとだけなので、一覧（`GET /stickies`）の重さもあやとの書く量より増えない。
+ * **超えたら切らずに断る**（`400 too long`。リンクと同じ。書いたものを黙って削らない）。
+ * 画面の欄は `GET /state` の `limits.reply` から受けるので、ここを変えれば画面も変わる。
+ */
+const MAX_REPLY_LEN = 10000;
 /* **付箋の1日の枚数は、数えない**（あやと 2026-11-04。性善説で外した。
    不正が出たら戻す）。前は1日20枚（`STICKIES_PER_DAY`）。
    戻すときは `POST /stickies` の `takeQuota(who?.uid ?? cid, "sticky", 20)` を
@@ -2720,6 +2740,33 @@ export const islandApi = onRequest(
       typeof raw === "object" && raw ? (raw as Json) : ({} as Json);
 
     try {
+      /* ---------------- 島のくらし（ゲーム。#1633） ----------------
+         中身は `game/`（`http.ts`・`store.ts`）。ここは取り付けだけ。扱ったら true。
+         **`/game/` の道に来たときだけ読み込む。** ほかの口の起動を重くしない。
+         もう1つ、この口を読み込む見張り（`functions/selftest/*_selftest.mjs`）の
+         偽の `require` は `./x` を `lib/x.js` と読むので、`game/` の下どうしの
+         読み込みを辿れない。ここで読まなければ、いまの見張りは1本も変わらない。 */
+      if (path.startsWith("/game/")) {
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        const game: typeof import("./game/http") = require("./game/http");
+        if (
+          await game.handleGame(
+            {method, path, auth: req.headers.authorization, body},
+            res,
+            {
+              whoIs,
+              ownerUid,
+              takeQuota,
+              syncHeld: syncHeldDish,
+              hasCharacter,
+              walkPass,
+            },
+          )
+        ) {
+          return;
+        }
+      }
+
       /* ---------------- あやと島カード(#173) ----------------
          中身は `cards.ts`。ここは取り付けだけ。扱ったら true が返る。
          「誰か」を見るところを増やさないよう、判定は関数で渡す。 */
@@ -3336,10 +3383,12 @@ export const islandApi = onRequest(
 
       /* ---------------- 読み取り ---------------- */
       if (method === "GET" && path === "/state") {
-        const [stateSnap, residents, days] = await Promise.all([
+        const [stateSnap, residents, days, held] = await Promise.all([
           STATE_DOC.get(),
           listResidents(),
           residentDays(),
+          /* 名簿の控え（5分）を使い回す。温まっていれば1件も読まない */
+          heldByIcon(),
         ]);
         const state = stateSnap.exists ? stateSnap.data() ?? {} : {};
         res.set(
@@ -3361,10 +3410,19 @@ export const islandApi = onRequest(
              **読めなかったときは `null`。** 空の表と同じ顔にすると、
              画面が「この人とは一緒にいなかった」と言い切る（#115）。 */
           residentDays: days,
+          /* 持たせている料理（決定の記録 0057）。**キャラクターの書類ID ->
+             料理と位置。** 絵には焼いていないので、島・図鑑・/me・カードは
+             これを見て、絵の上に料理を重ねる（`site/lib/held.ts`）。
+             名前もチャンネルも乗らない。読めなかったときは `null`。 */
+          held,
           /* 北欧旅の、日付で言える事実。いまは「着いた日」だけ。
              ここが入ると、企画が「いま行っている」から「行ってきた」に変わる
              (`site/content/plans.ts` の planPhase)。 */
           nordic: state.nordic ?? null,
+          /* 応援所の上に出す「いまの目標」と使いみち（決定の記録 0050）。
+             貯金箱の焼き直しに入っている目標の**名前と使いみちだけ**
+             （額・日付・人を指す値は入れない）。無ければ null。 */
+          fundGoal: tipGoalOf(state as Record<string, unknown>),
           /* **字の長さの上限。ここが正。**（2026-10-13）
              画面は長いあいだ同じ数字を自分で持っていた
              （`Notes.tsx` の `const MAX = 120;` に「サーバー側の
@@ -3395,6 +3453,8 @@ export const islandApi = onRequest(
             tipYenMax: TIP_YEN_MAX,
             /** メッセージの字数（`TIP_MESSAGE_MAX`） */
             tipMessageMax: TIP_MESSAGE_MAX,
+            /** キャラクターの希望の字数（`TIP_WISH_MAX`。決定の記録 0050） */
+            tipWishMax: TIP_WISH_MAX,
           },
         });
         return;
@@ -4408,7 +4468,14 @@ export const islandApi = onRequest(
           res.status(403).json({error: "not allowed"});
           return;
         }
-        const text = cleanText(body.text, MAX_REPLY_LEN);
+        /* **切らずに測る。** 上限を超えた返信を `cleanText` の切りで黙って縮めると、
+           書いた人には全部入ったように見える（2026-12-08、300字で文の途中が消えた）。
+           超えたら書かずに断る（`MAX_REPLY_LEN` の注） */
+        const text = cleanText(body.text, Number.MAX_SAFE_INTEGER);
+        if (text.length > MAX_REPLY_LEN) {
+          res.status(400).json({error: "too long"});
+          return;
+        }
         const ref = NOTES.doc(replyMatch[1]);
         const cur = await ref.get();
         if (!cur.exists) {

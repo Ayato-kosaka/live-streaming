@@ -31,6 +31,7 @@ import badge  # noqa: E402
 import container  # noqa: E402
 import cuts  # noqa: E402
 import faces  # noqa: E402
+import focus  # noqa: E402
 import linebreak  # noqa: E402
 import reuse  # noqa: E402
 import still  # noqa: E402
@@ -62,13 +63,16 @@ CHECKS = {
     "still_image": still.check,
     "source_stutter": stutter.check,
     "shot_reuse": reuse.check,
+    # 画の鮮明さ（#1690・帳面 F-116）。カットごとのぼけ・ぶれと、フック（0〜3秒）のピント・知らない人の顔・題の札
+    "sharpness": focus.check_sharpness,
+    "hook_picture": focus.check_hook,
     "silence": audio.check_silence,
     "clipping": audio.check_clipping,
     "original_audio": audio.check_original_audio,
 }
 # 絵だけを見る検査（音を差し替えた動画には、前の結果がそのまま使える）
 VIDEO_ONLY = ("safe_area", "live_badge", "watermark", "faces", "text_on_face", "black", "frozen", "cut_length", "similar_run",
-              "still_image", "source_stutter", "shot_reuse")
+              "still_image", "source_stutter", "shot_reuse", "sharpness", "hook_picture")
 # 下書き（render.py --draft）で回す最低限。中身を直している間に崩れやすいものだけ:
 # 字幕と声のずれ・字が安全域から出ていないか・真っ黒なコマ・強調の字の言い直し（時間割だけで測るので速い）。
 # 元素材のカクつきと使い回しも下書きで回す。どちらも「どの区間をどこに使うか」で決まり、それを直すのは
@@ -82,8 +86,10 @@ VIDEO_ONLY = ("safe_area", "live_badge", "watermark", "faces", "text_on_face", "
 # 字の改行（語の途中で割れていないか）は、字を直している下書きの段で崩れやすく、時間割の字だけで測るので一瞬
 # YouTube ライブの札（出す回だけ。出さない回は対象外で pass）も、字の置き場が決まる下書きの段でぶつかりが分かる。
 # 1秒に1コマを読むだけで軽い
+# 鮮明さとフックの画も下書きで回す（#1690）。どれも「どの画を使うか」で決まり、本番で見つけると選び直しになる。
+# 測る大きさを 540x960 に固定しているので、縦横半分の下書きでも本番と同じ物差しで読める
 DRAFT_CHECKS = ("subtitle_sync", "safe_area", "live_badge", "black", "text_dup", "line_breaks", "cut_length", "similar_run",
-                "still_image", "source_stutter", "shot_reuse")
+                "still_image", "source_stutter", "shot_reuse", "sharpness", "hook_picture")
 
 LABEL = {PASS: "合格", FAIL: "不合格", HUMAN: "人が見る", NA: "測れない"}
 

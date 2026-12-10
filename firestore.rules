@@ -324,6 +324,63 @@ service cloud.firestore {
        書類は記録として残し、触るのは管理の道具（`python/admin/`）だけ。 */
     match /islandStampLine/{docId} { allow read, write: if false; }
 
+    /* 島のくらし（ゲーム。#1633・docs/island-game.md G-96）。**ブラウザからは触らせない。**
+       くらし・ジュエル・島の数え札・市場の出品は、どれも口（/island-api/game/*）が
+       取引の中で読み書きする。開けると、コインや品やジュエルを手で書き換えられる・
+       出品から「誰が何を売っているか」が読める（売り台は名前を出さない決め。G-41）。
+       ジュエル（gamePlayers/{id}/jewels）と数え札（gameIsland/{island}/shards）は
+       下の入れ物なので、`{rest=**}` で入れ物ごと閉じる。 */
+    match /gamePlayers/{rest=**} { allow read, write: if false; }
+    match /gameIsland/{rest=**} { allow read, write: if false; }
+    match /gameListings/{docId} { allow read, write: if false; }
+
+    /* 島のくらしの近景で、いまログインしているほかの人が歩いて見える
+       （docs/island-game.md G-102〜G-104・決定の記録「ほかの人が歩いて見える」）。
+       **くらしの箱の中でここだけ、ブラウザが直に読み書きする**（G-96 の例外）。
+       数秒ごとに口へ聞きにいくのでは「動いて見える」速さに足りない。
+       開けても危なくない形は、前の島の islandHere と同じ:
+         - **書けるのは自分のぶんだけ**（書類IDが uid）
+         - **項目を絞る。** 知らない項目を足せない。名前は入れない
+         - **絵（icon）は口が置いた通行証と同じでなければ通さない**（なりすまし）。
+           通行証 gameWalkPass/{uid} は `GET /game/me` が本人のキャラクターを引き当てて置く。
+           ルールの get() は書くたびに読み1回ぶん乗る（決定の記録の見込みに入れてある）
+         - **seenAt はサーバー時刻だけ。** 手元の時計で「ずっと居る」にさせない
+         - **1秒に1回より速くは書かせない**（画面は1.5秒。こちらは外せない縛り）
+       読むのは通行証を持つ人だけ（島で遊んでいる人。ログインしただけの人には、ほかの人の位置を渡さない）。
+       書類IDの uid は、読んだ画面が
+       すぐ潰した鍵にする（`components/game/walkers.ts`）。
+       位置（x・y）は島を広げる分まで受ける（20,000。第2版の島。決定の記録 0068） */
+    match /gameWalk/{island}/walkers/{uid} {
+      function shape() {
+        let d = request.resource.data;
+        return request.auth != null
+          && request.auth.uid == uid
+          && island.matches("^[a-z]{1,20}$")
+          && d.keys().hasOnly(["icon", "x", "y", "dir", "left", "walking", "gone",
+                               "dish", "wx", "wy", "ws", "seenAt"])
+          && d.keys().hasAll(["icon", "x", "y", "dir", "left", "walking", "gone", "seenAt"])
+          && d.seenAt == request.time
+          && d.icon is string
+          && d.icon == get(/databases/$(database)/documents/gameWalkPass/$(uid)).data.icon
+          && d.x is number && d.x >= -500 && d.x <= 20000
+          && d.y is number && d.y >= -500 && d.y <= 20000
+          && d.dir in ["side", "front", "back"]
+          && d.left is bool && d.walking is bool && d.gone is bool
+          && (!("dish" in d) || (d.dish is string && d.dish.size() <= 40
+              && d.wx is number && d.wy is number && d.ws is number));
+      }
+      function slow() {
+        return request.time > resource.data.seenAt + duration.value(1, 's');
+      }
+      allow read: if request.auth != null
+        && exists(/databases/$(database)/documents/gameWalkPass/$(request.auth.uid));
+      allow create: if shape();
+      allow update: if shape() && slow();
+      allow delete: if request.auth != null && request.auth.uid == uid && slow();
+    }
+    /* 通行証は口（Admin）だけが書く。ブラウザからは読めない・書けない（ルールの get() は読める） */
+    match /gameWalkPass/{uid} { allow read, write: if false; }
+
     // それ以外は禁止
     match /{document=**} {
       allow read, write: if false;

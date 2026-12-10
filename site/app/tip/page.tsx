@@ -6,6 +6,7 @@ import PageShell from "@/components/ui/PageShell";
 import Phrase from "@/components/ui/Phrase";
 import TipDesk from "@/components/tip/TipDesk";
 import { TipLoading } from "@/components/tip/TipPanels";
+import TipUse from "@/components/tip/TipUse";
 import "./tip.css";
 
 export const metadata: Metadata = share({
@@ -47,11 +48,15 @@ export default function TipPage() {
           fetchPriority="high"
           decoding="async"
         />
-        <div className="phead">
-          <h1>{TIP_PLACE}</h1>
-          <p className="phead-lead">
-            <Phrase parts={[`${TIP_NAME}とメッセージを、`, "あやとの配信に届ける。", `1${TIP_NAME}は1円。`]} />
-          </p>
+        <div className="tip-hero-say">
+          <div className="phead">
+            <h1>{TIP_PLACE}</h1>
+            <p className="phead-lead">
+              <Phrase parts={[`${TIP_NAME}とメッセージを、`, "あやとの配信に届ける。", `1${TIP_NAME}は1円。`]} />
+            </p>
+          </div>
+          {/* 使いみちの札（決定の記録 0050）。目標の名前と使いみちは `/state` から */}
+          <TipUse />
         </div>
       </div>
       <Suspense fallback={<TipLoading />}>

@@ -308,6 +308,17 @@
   background: var(--fx-night);
   object-fit: cover;
 }
+/* 「なし」の札の絵の場所（決定の記録 0050）。手本の静止画と同じ大きさの、点線の枠に×だけ */
+.tip-fx-blank {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  border: var(--bw-2) dashed var(--frame);
+  background: var(--paper);
+  color: var(--ink-2);
+}
 .tip-fx-name {
   display: grid;
   min-width: 0;
@@ -343,6 +354,11 @@
 
 /* --- メッセージ --- */
 .tip-msg { display: block; min-height: 7.5em; }
+/* --- キャラクターの希望（決定の記録 0050）。メッセージの下に、ひとまわり小さく --- */
+.tip-wish { display: grid; gap: var(--sp-1); margin: var(--sp-2) 0 0; }
+.tip-wish-head { margin: 0; font-size: var(--fs-note); font-weight: 900; color: var(--ink); }
+.tip-wish-head small { margin-left: 0.3em; font-weight: 700; color: var(--ink-2); }
+.tip-wish-in { display: block; min-height: 4.5em; }
 .tip-left {
   display: flex;
   justify-content: space-between;
@@ -434,6 +450,11 @@
   font-variant-numeric: tabular-nums;
 }
 .tip-slip-msg dd { font-weight: 700; white-space: pre-wrap; }
+/* 最終確認の題は、開いたときに入るだけの場所（押せない）。枠は出さない */
+.tip-check > h2[tabindex="-1"]:focus { outline: none; }
+/* キャラクターの希望は題が長いので、題を上・中身を下に重ねる（決定の記録 0050） */
+.tip-slip > .tip-slip-wish { grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
+.tip-slip-wish dd { font-weight: 700; white-space: pre-wrap; }
 .tip-none { color: var(--ink-2); font-weight: 700; }
 /* 取り消せないことは、読み飛ばされると困る字。蛍光ペンを敷く */
 .tip-slip-no dd {
@@ -549,10 +570,32 @@
 .tip-hero-art { width: min(84%, 380px); height: auto; aspect-ratio: 803 / 464; }
 .tip-hero .phead { margin: 0; grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
 .tip-hero .phead > * { grid-column: 1; }
+/* 題と使いみちの札（決定の記録 0050）。札は題の下に小さく */
+.tip-hero-say { display: grid; justify-items: center; gap: var(--sp-3); min-width: 0; width: 100%; }
+.tip-use {
+  display: grid;
+  gap: 2px;
+  max-width: 34em;
+  padding: var(--sp-2) var(--sp-3);
+  border: 1.5px dashed var(--rule);
+  border-radius: var(--r-1);
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  font-size: var(--fs-note);
+  line-height: 1.7;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.tip-use p { margin: 0; }
+/* 札の題（あやとの文面「あやとへの投げ銭のお約束ごと」）。札の中でいちばん大きく */
+.tip-use-head { margin: 0 0 2px; font-size: var(--fs-body); font-weight: 900; line-height: 1.6; color: var(--ink); }
+.tip-use-lead { font-weight: 900; }
+.tip-use-goal { display: grid; font-weight: 700; color: var(--ink-2); }
+.tip-use-goal b { color: var(--ink); font-weight: 800; }
 @media (min-width: 720px) {
   .tip-hero { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); align-items: center; justify-items: start; gap: var(--sp-5); text-align: left; }
   .tip-hero-art { width: 100%; }
   .tip-hero .phead { justify-items: start; text-align: left; }
+  .tip-hero-say { justify-items: start; }
 }
 
 /* =========================================================
@@ -561,7 +604,11 @@
    済んだ印はチェック、いまの印は太い字・蛍光ペン・ピポ、まだの印は番号。**色だけで言わない。**
    字は印の真下にそろえる（「メッセージ」は列より少し広いが、両どなりは短い字なので重ならない）
    ========================================================= */
-.tip-top { margin: 0 0 var(--sp-5); }
+.tip-top { margin: 0 0 var(--sp-5); scroll-margin-top: var(--sp-3); }
+/* 最終確認の紙を開いたときに、ここを画面のいちばん上へ出す（`TipCheck.tsx`）。PC は上に看板（93px）が貼り付く */
+@media (min-width: 900px) {
+  .tip-top { scroll-margin-top: calc(93px + var(--sp-3)); }
+}
 .tip-route { position: relative; padding-top: 46px; }
 .tip-route ol {
   position: relative;
@@ -901,6 +948,16 @@
 /* =========================================================
    安心の案内（押せない。点線の枠）
    ========================================================= */
+/* --- あやと島から投げ銭すると（決定の記録 0050・#1469 の受け入れ 2回目）。吹き出しは紙の頭の案内鳥と同じ部品（`.tip-guide`）。
+   ここで足すのは、吹き出しの中の題と並びだけ。押せないので平ら。印は色だけで言わない（チェックの形） --- */
+.tip-gains { margin: var(--sp-5) 0 0; }
+.tip-gains-h { margin: 0 0 var(--sp-1); font-size: var(--fs-h3); font-weight: 900; line-height: 1.5; color: var(--ink); }
+.tip-gains ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--sp-2); }
+.tip-gains li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: var(--sp-1); align-items: start; }
+.tip-gains-mark { margin-top: 0.3em; color: var(--ink); }
+.tip-gains li > span { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.tip-gains b { font-size: var(--fs-body); font-weight: 900; line-height: 1.6; color: var(--ink); }
+.tip-gains small { font-size: var(--fs-note); font-weight: 700; line-height: 1.7; color: var(--ink-2); }
 .tip-safe {
   margin: 0 0 var(--sp-5);
   padding: var(--sp-3) var(--sp-4) var(--sp-1);

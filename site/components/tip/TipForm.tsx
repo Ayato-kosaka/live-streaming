@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import Icon from "@/components/ui/IconCore";
 import Phrase from "@/components/ui/Phrase";
-import { TIP_NAME, tipCount, tipYen, type TipEffectId } from "@/content/tip";
+import { TIP_NAME, tipCount, tipYen, type TipFx } from "@/content/tip";
+import type { ShelfHook } from "@/components/me/Wardrobe";
 import { presetsIn, readYen, sayYen, yenProblem, type TipLimits } from "./yen";
 import TipFxPick from "./TipFxPick";
 import TipWear from "./TipWear";
@@ -35,6 +36,11 @@ import { useKeyboardGap } from "./kb";
  * いちばん下は**金額と「内容を確認する」の帯**（`.tip-bar`）で、紙が見えているあいだは画面の下に貼り付く。
  * スマホの文字の板が出ても、帯は板の上に出る（`kb.ts`）。金額が外れているときは、帯も何が外れているかを字で言う。
  * 帯の上には、押すと何が起きるか（まだ払われない・次の画面で確かめる）を1行で書く。
+ *
+ * ## キャラクターの希望（決定の記録 0050）
+ *
+ * 2 の中、メッセージの下。**キャラクターがまだ島に居ない人にだけ**出す（棚の答えが「無い」のとき。`TipDesk` が決めて
+ * `wishMax` を渡す。読めない・居る人には出さない）。字数は口から受けた数だけ。配信には出ない。
  */
 export default function TipForm({
   lim,
@@ -50,6 +56,10 @@ export default function TipForm({
   fail,
   msgFail,
   onWhere,
+  shelf,
+  wish,
+  wishMax,
+  onWish,
 }: {
   lim: TipLimits;
   /** 島での名前（看板の「じぶんのこと」と同じ字） */
@@ -58,10 +68,10 @@ export default function TipForm({
   face?: string | null;
   yen: string;
   message: string;
-  /** いま選ばれている演出（`TipFxPick` の `fxFor`）。選べるものが無い額では `null` */
-  effect: TipEffectId | null;
+  /** いま選ばれている演出（`TipFxPick` の `fxFor`）。選べるものが無い額では `null`。「なし」は `TIP_FX_NONE` */
+  effect: TipFx | null;
   onYen: (v: string) => void;
-  onEffect: (id: TipEffectId) => void;
+  onEffect: (id: TipFx) => void;
   onMessage: (v: string) => void;
   onNext: () => void;
   /** 口に断られて戻ってきたときの1行（折ってよい塊ごと） */
@@ -70,6 +80,13 @@ export default function TipForm({
   msgFail?: string | null;
   /** 金額の欄とメッセージの欄の、どちらに入ったか（道のりのピポが歩く） */
   onWhere?: (w: "amount" | "message") => void;
+  /** 着せ替えの棚（`TipDesk` が1回だけ引く） */
+  shelf: ShelfHook;
+  /** キャラクターの希望（打ったまま） */
+  wish: string;
+  /** 希望の字数。**欄を出さないときは `null`**（キャラクターが居る・まだ分からない・口が配っていない） */
+  wishMax: number | null;
+  onWish: (v: string) => void;
 }) {
   const problem = yenProblem(yen, lim);
   const say = sayYen(yen, lim);
@@ -103,7 +120,7 @@ export default function TipForm({
         <span>
           <b>{who}</b> として届ける
         </span>
-        <TipWear />
+        <TipWear shelf={shelf} />
       </div>
 
       <h3 className="tip-part">
@@ -219,6 +236,29 @@ export default function TipForm({
         )}
         <span>あと {Math.max(0, left).toLocaleString("ja-JP")}字</span>
       </p>
+      {wishMax !== null && (
+        <div className="tip-wish">
+          {/* 題は字だけ（押すところにしない。欄の名前は aria-label で同じ字を持つ。メッセージの欄と同じ形） */}
+          <p className="tip-wish-head" aria-hidden>
+            キャラクターの希望
+            <small>（なくてもOK）</small>
+          </p>
+          <textarea
+            id="tip-wish"
+            className="bin tip-wish-in"
+            aria-label="キャラクターの希望（なくてもOK）"
+            rows={2}
+            maxLength={wishMax}
+            placeholder="好きな動物、映画、食べ物、趣味など"
+            value={wish}
+            onChange={(e) => onWish(e.target.value)}
+            onFocus={() => onWhere?.("message")}
+          />
+          <p className="tip-left" aria-live="polite">
+            <span>あと {Math.max(0, wishMax - wish.length).toLocaleString("ja-JP")}字</span>
+          </p>
+        </div>
+      )}
 
       {fail?.length ? (
         <p className="err">

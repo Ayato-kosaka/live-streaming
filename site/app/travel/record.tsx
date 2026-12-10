@@ -34,6 +34,7 @@ import { stayWord } from "@/lib/stay";
 import { span } from "@/lib/seoText";
 import { JsonLd, abs, articleLd } from "@/lib/jsonld";
 import { LASTMOD } from "@/lib/lastmod";
+import { cardImage } from "@/lib/share";
 import { SITE } from "@/content/site";
 import { countryMapArt } from "@/components/atlas/mapArt";
 import Writer from "@/components/travel/article/Writer";
@@ -231,7 +232,8 @@ function walkingRecord(slug: string): CountryRecord | undefined {
     streamFloor: new Set(all.map((v) => v.videoId)).size,
     /* 年表（`/travel` の `TripList`）と同じ番号。歩き終わった国の数の続き */
     walkedNo: WALKED_DONE + i + 1,
-    modified: all.map((v) => v.date).sort().at(-1),
+    /* 索引の `<lastmod>` と同じ1つ（前は面だけがここで数えていて、索引には出ていなかった。2026-12-08） */
+    modified: LASTMOD.walking(slug, k.name),
     trip,
   };
 }
@@ -457,7 +459,8 @@ export function CountryRecordPage({ r, children }: { r: CountryRecord; children?
 
   return (
     <PageShell crumbs={travelCrumbs(r.slug)}>
-      {/* 歩いた記録の名札（#1262）。日付は面に並ぶ滞在のはじまりと、面に出る配信のいちばん新しい日（sitemap と同じ） */}
+      {/* 歩いた記録の名札（#1262）。日付は面に並ぶ滞在のはじまりと、面に出る配信のいちばん新しい日（sitemap と同じ）。
+          絵は下の焼いた地図（`ImageObject` と同じ1枚）。焼いていない国は、貼られたときの顔と同じ1枚（2026-12-08） */}
       {r.stays[0] && (
         <JsonLd
           data={articleLd({
@@ -466,6 +469,7 @@ export function CountryRecordPage({ r, children }: { r: CountryRecord; children?
             description: r.summary,
             datePublished: r.stays[0].from,
             dateModified: r.modified,
+            image: art ? encodeURI(art.src) : cardImage(travelPlace(r.slug)?.card ?? "map"),
           })}
         />
       )}

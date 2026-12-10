@@ -18,6 +18,8 @@
 
 /** 宛先の id → その時刻から書けない（epoch ms。`0` はずっと） */
 export const SHUT_THEMES: Readonly<Record<string, number>> = {
+  /* ベオグラードでこれやって — 2026-12-12 00:00 JST から */
+  "serbia": 1797001200000,
   /* ブカレストでこれやって — 2026-12-05 00:00 JST から */
   "romania": 1796396400000,
   /* ソフィアでこれやって — 2026-11-21 00:00 JST から */
@@ -48,8 +50,8 @@ export const SHUT_THEMES: Readonly<Record<string, number>> = {
   "georgia-bye": 1789138800000,
   /* 海外出発二周年 — 2026-09-12 00:00 JST から */
   "japan-2years": 1789138800000,
-  /* インド屋台飯100食 — 2027-01-16 00:00 JST から */
-  "india-street-food": 1800025200000,
+  /* インド屋台飯100食 — 2027-01-15 00:00 JST から */
+  "india-street-food": 1799938800000,
   /* 10月の月末配信 — 2026-11-01 00:00 JST から */
   "monthly-2026-10": 1793458800000,
   /* カレンダー — 畳んである（closed） */

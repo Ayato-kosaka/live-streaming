@@ -75,6 +75,9 @@ LEGACY_NAMED = {
     "tools/shorts/stickies/README.md": "作業箱から島に届かなかった、という当時の記録",
     ".github/workflows/stickies_pull.yml": "同じ記録",
     "public/nordic/review.html": "過去の配信で映した面の字",
+    # 消す相手として名指しする（宛先ではない）
+    "python/yt_desc.py": "配信アーカイブの説明欄から、古いドメインを指す行を消す（ADR 0048）",
+    "python/yt_desc_selftest.py": "上の消しかたの見張り（作りものの説明欄）",
 }
 
 

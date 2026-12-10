@@ -2,13 +2,18 @@ import type { Metadata } from "next";
 import { share } from "@/lib/share";
 import { fitTitle, lead, span } from "@/lib/seoText";
 import { countryNameBySlug } from "@/content/countries";
+import { CHAPTER_STATS } from "@/content/chapterStats";
 import Link from "next/link";
 
 import { Crumbs, IslandFooter } from "@/components/ui/PageShell";
 import Icon from "@/components/ui/Icon";
 import IsleReview from "@/components/isle/IsleReview";
 import IsleSpan from "@/components/isle/IsleSpan";
-import IsleStage from "@/components/isle/IsleStage";
+import GameGate from "@/components/game/GameGate";
+import GameIsland from "@/components/game/GameIsland";
+import WalkHero from "@/components/isle/WalkHero";
+import { gameIslandOf } from "@/components/game/islands";
+import { GAME_PUBLIC } from "@/content/game";
 import { isleLead } from "@/components/isle/span";
 import { chapterIsle, type Neighbour } from "@/components/isle/spec";
 import { chapterHref, ISLE_CHAPTERS } from "@/components/chain/route";
@@ -68,11 +73,20 @@ export async function generateMetadata({
   return share({
     key: "atlas",
     /* 題に期間、一文の頭に「いつ・どの国を」。#1199 の第2便 */
-    title: c.from ? fitTitle(`${c.name}の旅と配信（${span(c.from, c.to || undefined)}）`, `${c.name}の旅と配信`) : c.name,
+    /* 2026-12-08: 題が25字に届かない島は「何カ国」を、一文が80字に届かない島は表紙の札（配信した・来てくれた）を足す */
+    title: c.from
+      ? fitTitle(
+          `${c.name}の旅と配信（${span(c.from, c.to || undefined)}）`,
+          `${c.name}の旅と配信（${span(c.from, c.to || undefined)}、${chapterCountrySlugs(c).length}カ国）`,
+          `${c.name}の旅と配信`,
+        )
+      : c.name,
     description: c.from
       ? lead(
           `${span(c.from, c.to || undefined)}、${chapterCountrySlugs(c).map((s) => countryNameBySlug(s)?.name ?? s).join("・")}をまわった${c.name}の記録。`,
-          c.note,
+          /* 島の一言は句点で終わらないことがある（表紙の札の字）。後ろに文を足すので、ここで閉じる */
+          /[。！？]$/.test(c.note) ? c.note : `${c.note}。`,
+          CHAPTER_STATS[c.slug] ? `この島で配信した${CHAPTER_STATS[c.slug].streams}本に、来てくれた人は${CHAPTER_STATS[c.slug].people.toLocaleString()}人。` : "",
         )
       : c.note,
     /* **いまいる章でも、自分が正。** 前はいまいる章のときだけ canonical が `/` で、
@@ -151,7 +165,15 @@ export default async function ChapterIsland({
 
   return (
     <>
-      <IsleStage spec={spec} />
+      {/* 歩く島と遊ぶ島は、**その章で出すほうの束だけを配る**（`app/page.tsx` と同じ）。
+          遊ぶ島の定義がある章（`components/game/islands/`）は遊ぶ島、ほかの章は歩く島のまま */}
+      {GAME_PUBLIC && gameIslandOf(c.slug) ? (
+        <GameIsland island={c.slug} folk={spec.folk} sign={{ name: spec.name, note: spec.note }} />
+      ) : (
+        <GameGate island={gameIslandOf(c.slug)?.key ?? null} folk={spec.folk} sign={{ name: spec.name, note: spec.note }}>
+          <WalkHero spec={spec} />
+        </GameGate>
+      )}
 
       <main className="page isle-page">
         <div className="wayrow">

@@ -1,4 +1,6 @@
+import type { IconName } from "@/components/ui/Icon";
 import type { GuideArticle } from "@/components/travel/article/types";
+import { TRAVEL_ARTICLES, travelCity, type TravelArticle } from "@/content/travel";
 import { ARTICLE as SOFIA_PRICES } from "./bulgaria/sofia-prices";
 import { ARTICLE as SKOPJE_MATKA } from "./north-macedonia/skopje-matka";
 import { ARTICLE as SOFIA_BANITSA } from "./bulgaria/sofia-banitsa";
@@ -11,6 +13,14 @@ import { ARTICLE as SOFIA_XMAS_HOTWINE } from "./bulgaria/sofia-xmas-hotwine";
 import { ARTICLE as SOFIA_FLIXBUS } from "./bulgaria/sofia-flixbus";
 import { ARTICLE as BUCHAREST_COUSCOUS } from "./romania/bucharest-couscous";
 import { ARTICLE as BUCHAREST_NIGHTLIFE } from "./romania/bucharest-nightlife";
+import { ARTICLE as BUCHAREST_SUKIYAKI } from "./romania/bucharest-sukiyaki";
+import { ARTICLE as BELGRADE_ICE } from "./serbia/belgrade-ice";
+import { ARTICLE as BUCHAREST_SARMALE } from "./romania/bucharest-sarmale";
+import { ARTICLE as BUCHAREST_STARBUCKS } from "./romania/bucharest-starbucks";
+import { ARTICLE as BUCHAREST_CURRY } from "./romania/bucharest-curry";
+import { ARTICLE as TIMISOARA_MCDONALDS } from "./romania/timisoara-mcdonalds";
+import { ARTICLE as BUCHAREST_MILITARY_MUSEUM } from "./romania/bucharest-military-museum";
+import { ARTICLE as BUCHAREST_PAPANASI } from "./romania/bucharest-papanasi";
 import { ARTICLE as SKOPJE_STRAY_CATS } from "./north-macedonia/skopje-stray-cats";
 import { ARTICLE as SKOPJE_COOKIE } from "./north-macedonia/skopje-cookie";
 import { ARTICLE as SKOPJE_PANPAN } from "./north-macedonia/skopje-panpan";
@@ -52,6 +62,11 @@ import { ARTICLE as LARNACA_AIRPORT } from "./cyprus/larnaca-airport";
 import { ARTICLE as LARNACA_AFTER_EGYPT } from "./cyprus/larnaca-after-egypt";
 import { ARTICLE as NICOSIA_FIRST_WEEK } from "./cyprus/nicosia-first-week";
 import { ARTICLE as NICOSIA_OLD_TOWN } from "./cyprus/nicosia-old-town";
+import { ARTICLE as SOUTH_FRANCE_VILLAGES } from "./france/south-france-villages";
+import { ARTICLE as SOUTH_FRANCE_BAUX_COLLIOURE } from "./france/south-france-baux-collioure";
+import { ARTICLE as PARIS_ARRIVAL } from "./france/paris-arrival";
+import { ARTICLE as PARIS_WALK } from "./france/paris-walk";
+import { ARTICLE as PARIS_BAGUETTE } from "./france/paris-baguette";
 import { ARTICLE as DEAD_SEA_BEACH } from "./jordan/dead-sea-beach";
 import { ARTICLE as AMMAN_FOOD } from "./jordan/amman-food";
 import { ARTICLE as AMMAN_WALK } from "./jordan/amman-walk";
@@ -63,6 +78,12 @@ import { ARTICLE as PETRA_RUINS } from "./jordan/petra-ruins";
 import { ARTICLE as BAKU_OLD_TOWN } from "./azerbaijan/baku-old-town";
 import { ARTICLE as BAKU_FOOD } from "./azerbaijan/baku-food";
 import { ARTICLE as BAKU_BORDER_BUS } from "./azerbaijan/baku-border-bus";
+import { ARTICLE as LIEGE_WAFFLE } from "./belgium/liege-waffle";
+import { ARTICLE as LIEGE_WALK } from "./belgium/liege-walk";
+import { ARTICLE as LIEGE_OUTDOORS } from "./belgium/liege-outdoors";
+import { ARTICLE as COLOGNE_ARRIVAL } from "./germany/cologne-arrival";
+import { ARTICLE as COLOGNE_CATHEDRAL } from "./germany/cologne-cathedral";
+import { ARTICLE as COLOGNE_AIRPORT } from "./germany/cologne-airport";
 
 /**
  * 記事（`/travel/<国>/<街>/<話>`）の中身（焼いたもの）の名簿。鍵は `<国>/<街>/<話>`。
@@ -84,6 +105,14 @@ const ARTICLES: Record<string, GuideArticle> = {
   "bulgaria/sofia/flixbus": SOFIA_FLIXBUS,
   "romania/bucharest/couscous": BUCHAREST_COUSCOUS,
   "romania/bucharest/nightlife": BUCHAREST_NIGHTLIFE,
+  "romania/bucharest/sukiyaki": BUCHAREST_SUKIYAKI,
+  "romania/bucharest/sarmale": BUCHAREST_SARMALE,
+  "romania/bucharest/starbucks": BUCHAREST_STARBUCKS,
+  "romania/bucharest/curry": BUCHAREST_CURRY,
+  "romania/timisoara/mcdonalds": TIMISOARA_MCDONALDS,
+  "romania/bucharest/military-museum": BUCHAREST_MILITARY_MUSEUM,
+  "serbia/belgrade/ice": BELGRADE_ICE,
+  "romania/bucharest/papanasi": BUCHAREST_PAPANASI,
   "north-macedonia/skopje/stray-cats": SKOPJE_STRAY_CATS,
   "north-macedonia/skopje/cookie": SKOPJE_COOKIE,
   "north-macedonia/skopje/panpan": SKOPJE_PANPAN,
@@ -125,6 +154,11 @@ const ARTICLES: Record<string, GuideArticle> = {
   "cyprus/larnaca/after-egypt": LARNACA_AFTER_EGYPT,
   "cyprus/nicosia/first-week": NICOSIA_FIRST_WEEK,
   "cyprus/nicosia/old-town": NICOSIA_OLD_TOWN,
+  "france/south-france/villages": SOUTH_FRANCE_VILLAGES,
+  "france/south-france/baux-collioure": SOUTH_FRANCE_BAUX_COLLIOURE,
+  "france/paris/arrival": PARIS_ARRIVAL,
+  "france/paris/walk": PARIS_WALK,
+  "france/paris/baguette": PARIS_BAGUETTE,
   "jordan/dead-sea/beach": DEAD_SEA_BEACH,
   "jordan/amman/food": AMMAN_FOOD,
   "jordan/amman/walk": AMMAN_WALK,
@@ -136,6 +170,12 @@ const ARTICLES: Record<string, GuideArticle> = {
   "azerbaijan/baku/old-town": BAKU_OLD_TOWN,
   "azerbaijan/baku/food": BAKU_FOOD,
   "azerbaijan/baku/border-bus": BAKU_BORDER_BUS,
+  "belgium/liege/waffle": LIEGE_WAFFLE,
+  "belgium/liege/walk": LIEGE_WALK,
+  "belgium/liege/outdoors": LIEGE_OUTDOORS,
+  "germany/cologne/arrival": COLOGNE_ARRIVAL,
+  "germany/cologne/cathedral": COLOGNE_CATHEDRAL,
+  "germany/cologne/airport": COLOGNE_AIRPORT,
 };
 
 /** 記事の中身。**無ければ書き出しを止める**（名簿に在るのに中身の無い記事を黙って出さない） */
@@ -143,4 +183,34 @@ export function articleOf(country: string, city: string, slug: string): GuideArt
   const a = ARTICLES[`${country}/${city}/${slug}`];
   if (!a) throw new Error(`content/travel/articles.ts: ${country}/${city}/${slug} の中身が無い（python/guide_article.py で焼く）`);
   return a;
+}
+
+/**
+ * **街の面が指す記事の行**（`/travel/<国>/<街>` → `/travel/<国>/<街>/<話>`）。記事の名簿（`content/travel.ts` の
+ * `TRAVEL_ARTICLES`）から引く。**面ごとに手で並べない。**
+ *
+ * 2026-12-08 に本番を読んだら、公開の記事のうち6本（ソフィアの `xmas-hotwine` `biryani` `flixbus`・ブカレストの
+ * `couscous` `nightlife`・シワの `sunset`）に、親の街の面から `<a href>` が1本も無かった。記事の札を出していたのは
+ * スコピエの面だけで、ほかの街は行った箱の「続きを読む」（焼いた中身が持つリンク）に頼っていた——行った箱に
+ * 結んでいない記事へは、親の街の面から入れない。いまは街のガイドの「〈街〉の記事」（`components/guidebook/Videos.tsx`）と
+ * 入口の面（`content/travel/entry.ts`）の両方がここを読むので、記事を名簿に1行足せば親の面に札が出る。
+ * 見張りは `python/seo_audit.py` の `article-unlinked=0`（公開の記事のうち、親の街の面から指されていない面）。
+ *
+ * **公開前の印どうしで繋ぐ**——公開した街の面から、公開前の記事へは繋がない（街も記事も公開前なら繋ぐ。
+ * あやとが読むときに辿れるように）。記事の印を外した日に、札がひとりでに出る
+ */
+export function cityArticleRows(country: string, city: string): TravelArticle[] {
+  const cityDraft = !!travelCity(country, city).draft;
+  return TRAVEL_ARTICLES.filter((a) => a.country === country && a.city === city && (!a.draft || cityDraft));
+}
+
+/** 街の面の「〈街〉の記事」の札1枚 */
+export type CityArticleCard = { href: string; title: string; note: string; icon: IconName };
+
+/** 街のガイドの面に並べる記事の札（並びは名簿の順）。行は `cityArticleRows` */
+export function cityArticles(country: string, city: string): CityArticleCard[] {
+  return cityArticleRows(country, city).map((a) => {
+    const x = articleOf(a.country, a.city, a.slug);
+    return { href: a.href, title: x.h1[0], note: x.h1.slice(1).join(""), icon: x.answer.icon };
+  });
 }

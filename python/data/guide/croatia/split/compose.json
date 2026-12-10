@@ -1,0 +1,137 @@
+{
+ "_meta": {
+  "何か": "スプリトのガイドブックの面（/travel/croatia/split）の組み立て。材料（guidebook.json）にあるのは事実で、ここにあるのは選びかたと並べかただけ。焼くのは python/guidebook_bake.py",
+  "行く前": "行っていない街なので、カード・話・一言は無い（行ったら足す）。続いている滞在の題・一言に日数を入れない（#339）",
+  "どんな街": "問いは Wikivoyage と日本語版 Wikipedia がスプリトを語る3つ（材料の about.why_src）。前の街の問いを写していない。お金・言葉は入れない",
+  "題": "「スプリト観光ガイド」が頭（docs/island-misses.md #332・#333）",
+  "キャッチ": "型3『◯◯』と称えられた街（docs/guide-copy.md 2章）。手本にした人の文言: 「『ドナウの真珠』と称えられる歴史都市ブダペスト」",
+  "人物像": "読む人で決めた（安く回る個人旅行者。あやとの好みではない。#326）"
+ },
+ "title": "スプリト観光ガイド【2026年】見どころマップ・やりたいこと・グルメ｜クロアチア",
+ "description": {
+  "text": "クロアチアの港町スプリトの観光ガイド。見どころマップと、やりたいこと{todo}つ（皇帝の宮殿を歩く、鐘楼とマリヤン丘の眺め、冬のアドベント、サロナ遺跡とクルカの滝）、ブロデットと黒いリゾット。",
+  "facts": []
+ },
+ "persona": [
+  "バルカンを周る20〜30代の個人旅行者。スプリトに何日寄って何をするか決めかねている（いちばん大事な読み手）",
+  "ドゥブロヴニクの前後に、宮殿の街と島・滝の日帰りを組みたい人",
+  "冬に旅する人。開いているところと、船・バスが減るかが気になる"
+ ],
+ "terms": [
+  "スプリト 観光",
+  "スプリト 見どころ",
+  "スプリト 地図",
+  "スプリト 観光 モデルコース",
+  "スプリト 冬"
+ ],
+ "published": "2026-12-07",
+ "cover": {
+  "catch": 0
+ },
+ "cards": {},
+ "say": {},
+ "items": {},
+ "about": {
+  "palace": {
+   "q": "なぜ宮殿の中に街がある？",
+   "icon": "castle"
+  },
+  "flower": {
+   "q": "なぜ「地中海の花」？",
+   "icon": "plaza"
+  },
+  "sport": {
+   "q": "スポーツの街って本当？",
+   "icon": "museum"
+  }
+ },
+ "areas": {
+  "palace": {
+   "color": "#ffd98a",
+   "plan": [
+    2,
+    2,
+    2
+   ]
+  },
+  "varos": {
+   "color": "#d9ccf5",
+   "plan": [
+    1,
+    2,
+    1
+   ]
+  },
+  "marjan": {
+   "color": "#ffc4d2",
+   "plan": [
+    1,
+    1,
+    2
+   ]
+  }
+ },
+ "summary": {
+  "season": {
+   "icon": "sun",
+   "value": "5〜9月",
+   "lead": "最高気温が23〜31℃",
+   "to": "#guide-season"
+  },
+  "safety": {
+   "icon": "key",
+   "value": "比較的安全",
+   "lead": "観光地のスリに注意",
+   "to": "#guide-safety"
+  },
+  "budget": {
+   "icon": "wallet",
+   "label": "冬の入場料の目安",
+   "value": "クルカ7ユーロ",
+   "lead": "冬のクルカ国立公園は大人7ユーロ",
+   "to": "#budget"
+  },
+  "transit": {
+   "icon": "bus",
+   "value": "歩いて回れる",
+   "lead": "遠くへはバスと船",
+   "to": "#guide-transit"
+  }
+ },
+ "guides": {
+  "airport": {
+   "icon": "plane",
+   "lead": "空港バスは約30分"
+  },
+  "transit": {
+   "icon": "bus",
+   "lead": "中心は歩いて回れる"
+  },
+  "pay": {
+   "icon": "currency",
+   "lead": "通貨はユーロ"
+  },
+  "safety": {
+   "icon": "key",
+   "lead": "観光地のスリに注意"
+  },
+  "sim": {
+   "icon": "sim",
+   "lead": "4Gと5Gが速い"
+  },
+  "phrases": {
+   "icon": "phrase"
+  }
+ },
+ "season": {
+  "lead": "歩きやすいのは5〜9月"
+ },
+ "pack": {
+  "passport": "passport",
+  "cash": "coin",
+  "shoes": "shoes",
+  "warm": "jacket",
+  "bottle": "bottle",
+  "insurance": "firstaid"
+ }
+}

@@ -7,6 +7,11 @@
     FIRESTORE_EMULATOR_HOST=localhost:8080 \
       python python/backup/restore.py --collection islandNotes --apply
 
+    # 下の入れ物（サブコレクション）は、かたちで渡す。**`*` を引用符でくるむ**
+    # （くるまないとシェルがファイル名に広げる）。書くのは書類のフルパスへ
+    FIRESTORE_EMULATOR_HOST=localhost:8080 \
+      python python/backup/restore.py --collection 'gamePlayers/*/jewels' --apply
+
     # 消した入れ物（#1281。`collection_drop.py` が取った期限の無い退避）から戻す
     python python/backup/restore.py --retired --list
     FIRESTORE_EMULATOR_HOST=localhost:8080 \
@@ -73,7 +78,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from backup import codec, photos, sink  # noqa: E402
+from backup import codec, photos, plan, sink  # noqa: E402
 from logging_util import setup_logger  # noqa: E402
 
 log = setup_logger("restore")
@@ -102,6 +107,34 @@ def target():
         raise SystemExit(2)
     log.warning("戻し先: **本番の Firestore**")
     return firestore.Client(project=sink.PROJECT), True
+
+
+def current(fs, name: str) -> dict:
+    """戻し先にいま入っているもの。キー → 指紋。
+
+    上の入れ物はキーが書類ID。**下の入れ物（`<親>/*/<下>`）はキーが書類のフルパス**
+    で、退避の行の `doc_id` と同じ。読むのは `collection_group(<下>)` 1本で、
+    親の入れ物が `<親>` のものだけ残す（`run.py` の `dump_subs` と同じ絞りかた）
+    """
+    if not plan.is_sub(name):
+        return {d.id: codec.digest(d.id, d.to_dict()) for d in fs.collection(name).stream()}
+    _parent, sub = plan.split_sub(name)
+    out = {}
+    for d in fs.collection_group(sub).stream():
+        path = d.reference.path
+        if plan.shape_of(path) == name:
+            out[path] = codec.digest(path, d.to_dict())
+    return out
+
+
+def doc_ref(fs, name: str, key: str):
+    """書く先。下の入れ物は、行の `doc_id`（フルパス）へそのまま書く。"""
+    if plan.is_sub(name):
+        if plan.shape_of(key) != name:
+            # 退避の行が、名乗ったかたちと違う。**違う場所へ書く前に止める**
+            raise ValueError("退避の行のパスが、戻すかたちと合いません")
+        return fs.document(key)
+    return fs.collection(name).document(key)
 
 
 def snapshots(c, collection: str | None, table: str = sink.FS_TABLE):
@@ -293,18 +326,31 @@ def main() -> int:
     if not a.collection:
         log.error("--collection か --list が要ります")
         return 2
+    if plan.is_sub(a.collection):
+        try:
+            plan.split_sub(a.collection)
+        except ValueError as e:
+            log.error("%s", e)
+            return 2
 
     rows = read_snapshot(bq, a.collection, a.at, table)
     if not rows:
         log.error("%s の世代が退避に見つかりません", a.collection)
         return 1
     log.info("退避にある %s: %d 件（%s の世代）", a.collection, len(rows), rows[0]["taken_at"].isoformat())
+    if plan.is_sub(a.collection):
+        # **1件も書く前に**、全部の行が名乗ったかたちの下を指しているか見る。
+        # 途中で止まると、半分だけ戻した状態が残る。パスは出さない（uid が入る）
+        stray = sum(1 for r in rows if plan.shape_of(r["doc_id"]) != a.collection)
+        if stray:
+            log.error("退避の行のうち %d 件が、%s の下を指していません。書きません",
+                      stray, a.collection)
+            return 2
 
     fs, is_prod = target()
-    col = fs.collection(a.collection)
 
     # いま戻し先に何が入っているか。**上書きになるものを先に数える**
-    now = {d.id: codec.digest(d.id, d.to_dict()) for d in col.stream()}
+    now = current(fs, a.collection)
     want = {r["doc_id"]: r["digest"] for r in rows}
     same = sum(1 for k, v in want.items() if now.get(k) == v)
     diff = sum(1 for k, v in want.items() if k in now and now[k] != v)
@@ -329,7 +375,7 @@ def main() -> int:
     n = 0
     for i, r in enumerate(rows, 1):
         data = codec.dec(json.loads(r["doc_json"]), fs)
-        batch.set(col.document(r["doc_id"]), data)
+        batch.set(doc_ref(fs, a.collection, r["doc_id"]), data)
         n += 1
         if i % BATCH == 0:
             batch.commit()
@@ -340,13 +386,14 @@ def main() -> int:
     log.info("%d 件 書きました", n)
 
     # ---- 突き合わせ。**読み直して1件ずつ指紋を比べる**
-    back = {d.id: codec.digest(d.id, d.to_dict()) for d in col.stream()}
+    back = current(fs, a.collection)
     hit = sum(1 for k, v in want.items() if back.get(k) == v)
     miss = [k for k, v in want.items() if back.get(k) != v]
     log.info("突き合わせ: 退避 %d 件 / 戻し先に %d 件 / 中身が一致 %d 件",
              len(want), len(back), hit)
     if miss:
         # 書類IDは人を指していることがあるので、**数だけ出す**
+        # （下の入れ物のフルパスには uid が入る。なおさら出さない）
         log.error("一致しなかったのが %d 件あります", len(miss))
         return 1
     log.info("**件数も中身も一致しました。**")

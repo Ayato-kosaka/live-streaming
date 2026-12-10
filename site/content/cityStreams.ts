@@ -1004,7 +1004,7 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "date": "2025-05-06"
       }
     ],
-    "シワ": [
+    "シワ・オアシス": [
       {
         "videoId": "jX6NIopOoLY",
         "title": "エジプト🇪🇬シワ着きました〜",
@@ -3794,6 +3794,40 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "PVvrm5ddR3M",
         "title": "🇷🇴ルーマニアで現地民にカレー作って感動させたい",
         "date": "2026-12-03"
+      },
+      {
+        "videoId": "NecEObN9ZA0",
+        "title": "🇷🇴ルーマニアでチャンネル登録者２０００人パーティーしよか！",
+        "date": "2026-12-04"
+      },
+      {
+        "videoId": "1wQXy-RaWN4",
+        "title": "🇷🇴ルーマニア最終日！バパナシ食べに行こか！",
+        "date": "2026-12-05"
+      }
+    ]
+  },
+  "serbia": {
+    "セルビア": [
+      {
+        "videoId": "j1xXGb6KfDc",
+        "title": "🇷🇴ルーマニアから🇷🇸セルビアまでのバースデー旅🎂ティミショアラなう",
+        "date": "2026-12-06"
+      },
+      {
+        "videoId": "L0B8yAUmF04",
+        "title": "🇷🇸セルビアつきました！",
+        "date": "2026-12-07"
+      },
+      {
+        "videoId": "6x-2NvUNKrI",
+        "title": "🇷🇸セルビアでチャンネル登録2,000人記念のマイク買いに行こか！",
+        "date": "2026-12-08"
+      },
+      {
+        "videoId": "aarhUj-otyI",
+        "title": "🇷🇸セルビアでチャンネル登録2,000人記念のマイク買ってベオグラード要塞いこか！",
+        "date": "2026-12-09"
       }
     ]
   }

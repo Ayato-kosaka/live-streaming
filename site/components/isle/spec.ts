@@ -32,7 +32,7 @@ import { staysOfChapter } from "@/content/stayChapters";
 import { STAYS, type StayGuide } from "@/content/stays";
 import { chapterCountries } from "@/content/walked";
 import { ALBANIA_GROUP, BULGARIA_GROUP, MACEDONIA_GROUP, NORDIC_GROUP, ROMANIA_GROUP, SERBIA_GROUP } from "@/content/themes";
-import { guideOn, type GuideSpan } from "@/lib/guideDay";
+import { cutGuides, guideOn, type GuideSpan } from "@/lib/guideDay";
 import { artOf, type IslandArt } from "@/components/chain/shapes";
 import { boardPlate, type IsleBoardSpec } from "./board";
 import { isleIcon } from "./icons";
@@ -448,9 +448,9 @@ const BALKAN_BOARDS: { name: string; group: string }[] = [
 /**
  * その国の案内（行く前に調べた面）。**章 → その章の滞在のうち、案内の面を持つもの。**
  *
- * 案内の面は滞在の表（`content/stays.ts`）の行の `guide` が持つ。章を国ごとに割らないので
+ * 案内の面は滞在の表（`content/stays.ts`）の行の `guides` が持つ（街ごとに1本）。章を国ごとに割らないので
  * （`content/chapters.ts` の `balkans`）、「この国の歩きかた」の行き先は章の slug からは決まらない。
- * 章の滞在（`staysOfChapter`）のうち `guide` を持つ行を、新しい国から並べる
+ * 章の滞在（`staysOfChapter`）のうち `guides` を持つ行を、新しい国から並べる
  * （読む人のため。選ぶのは日付なので、順では決まらない）。
  *
  * ## いつ出すかは、ここに書かない
@@ -466,29 +466,21 @@ const BALKAN_BOARDS: { name: string; group: string }[] = [
  * 同じ事実（いつどの国に入ったか）を2か所に書くと、片方は見立てのまま残る
  * （`docs/island-standards.md` 8章）。
  *
- * - **面の無い国に `guide` を書かない。** 書くと、押した先で島の玄関が 200 を返して、
+ * - **面の無い街に案内を書かない。** 書くと、押した先で島の玄関が 200 を返して、
  *   押した人には何が起きたのか分からない（`content/themes.ts` の同じ決まり）
- * - **いま居る国に `guide` が無ければ、案内は出ない。** 前の国へは戻さない——
+ * - **いま居る国に `guides` が無ければ、案内は出ない。** 前の国へは戻さない——
  *   もう居ない国の歩きかたを「いま」に出すより、出さないほうが本当
  * - **章の外へ持ち越さない。** 章が変われば、その章の滞在に無い国になって札は建たない。
  *   持ち越すと、次の島に前の国の案内が建つ
- * - 国は足したのに `guide` が無い（面だけ在る）は `site/selftest/islechapter_selftest.mjs` が見る
+ * - 国は足したのに `guides` が無い（面だけ在る）は `site/selftest/islechapter_selftest.mjs` が見る
  *
  * 行き先が本当に在るかも `site/selftest/islechapter_selftest.mjs` が数える。
  */
-type Guide = StayGuide & {
+type Guide = Omit<StayGuide, "from"> & {
   /** 国（滞在の行の `country`）。**いつ出すかは、この国に入った日で決まる** */
   slug: string;
-};
-
-/** その章の案内。新しい国が先 */
-const guidesIn = (chapter: string): Guide[] => {
-  const c = CHAPTERS.find((x) => x.slug === chapter);
-  return c
-    ? staysOfChapter(c)
-        .flatMap((s) => (s.guide ? [{ slug: s.country, ...s.guide }] : []))
-        .reverse()
-    : [];
+  /** その案内を持つ滞在の着いた日（滞在の行の `from`）。**同じ国に2度居ても、どの滞在の案内かを取り違えない** */
+  stay: string;
 };
 
 /**
@@ -545,6 +537,16 @@ function staysOf(slug: string, entered: readonly Entered[]): GuideSpan[] {
 }
 
 /**
+ * 案内を持つ滞在（着いた日 `from`）の期間。**入った日の並び（`entered`）に、その着いた日の行があればそれ**。
+ * 無ければ（確かめが入った日の並びを差し替えたとき）その国のぜんぶ
+ */
+const spansOf = (slug: string, from: string, entered: readonly Entered[]): GuideSpan[] => {
+  const all = staysOf(slug, entered);
+  const mine = all.filter((span) => span.from === from);
+  return mine.length ? mine : all;
+};
+
+/**
  * その章の案内ぜんぶに、**当たる期間を付けたもの。** 期間は国の表から導く。
  *
  * **入れ替わりを面の側で決めるため**に出す（`components/live/NextUp.tsx`。
@@ -557,10 +559,17 @@ function staysOf(slug: string, entered: readonly Entered[]): GuideSpan[] {
 export const guidesOf = (
   slug?: string,
   entered: readonly Entered[] = ENTERED,
-): (Guide & GuideSpan)[] =>
-  (slug ? guidesIn(slug) : []).flatMap((g) =>
-    staysOf(g.slug, entered).map((span) => ({ ...g, ...span })),
-  );
+): (Guide & GuideSpan)[] => {
+  const c = CHAPTERS.find((x) => x.slug === slug);
+  /* その章の滞在のうち案内を持つ行を、新しい国から並べる（読む人のため。選ぶのは日付なので、順では決まらない） */
+  return c
+    ? [...staysOfChapter(c)].reverse().flatMap((s) =>
+        /* 滞在の期間（その国に入った日から）を、案内の `from` で切る。同じ国に2度居ても、
+           **案内を持つ滞在の期間だけ**を取る（`span.from` が着いた日） */
+        spansOf(s.country, s.from, entered).flatMap((span) => cutGuides(span, s.guides ?? []).map((g) => ({ slug: s.country, stay: s.from, ...g }))),
+      )
+    : [];
+};
 
 /**
  * その章で、**その日に居る国**の案内。居る国に案内の面が無ければ `null`。
@@ -595,6 +604,8 @@ export const guideOf = (
  * **2か所で別の字になると、同じ行き先が別の部屋に見える。**
  */
 export const GUIDE_LABEL = "この国の歩きかた";
+/** 街ごとの行（札の中。行の左に街の名前がある）の字。国の札は `GUIDE_LABEL` */
+export const GUIDE_TOWN_LABEL = "この街の歩きかた";
 export const GUIDE_BLURB = "首都・見どころ・食べもの";
 
 /**

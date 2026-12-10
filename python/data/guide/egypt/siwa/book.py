@@ -476,7 +476,7 @@ basics = {
                     "tel": "（市外局番02）2528-5910", "url": "https://www.eg.emb-japan.go.jp/itprtop_ja/index.html",
                     "text": "日本の大使館はカイロにあり、シワからはとても遠い。パスポートをなくしたら、警察に届けてから大使館に連絡する。",
                     "src": s("mofabasic"),
-                    "maps": "https://www.google.com/maps/search/?api=1&query=Embassy+of+Japan+Cairo&hl=ja"}},
+                    "maps": "https://www.google.com/maps/search/?api=1&query=Embassy+of+Japan+Cairo"}},
     "holidays": {"text": "ラマダンの1か月は、シワの人の多くが店を閉めて家で過ごす。10月には、ダクルール山の麓にシワの人が集まるシヤーハ祭りがある。", "src": s("enwp")},
     "time": {"text": "エジプトは東ヨーロッパ時間（UTC+2）で、日本より7時間遅い。4月の最終金曜から10月の最終木曜までは夏時間（UTC+3）で6時間遅い。",
              "src": s("wptime")},

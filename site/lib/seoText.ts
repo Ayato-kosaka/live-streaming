@@ -3,21 +3,30 @@
  *
  * 2026-11-18 の本番で、題が15字に届かない面が 89/143（「唐揚げ｜あやと島」の形）、一文が50字に届かない面が
  * 91/143 だった。検索結果では、名前と島の名前だけでは「何の面か」が分からない。
+ * 2026-12-08 の本番では、線を `docs/seo.md` 6章の採点（題 25〜45字・一文 80〜160字）に合わせると、
+ * 題が25字に届かない面が 48/228、一文が80字に届かない面が 108/228 だった（線が 15字・50字のままで、見張られていなかった）。
  *
  * ## 決めごと
  *
- * - **足すのは、その面に見えている事実だけ**（いつ・どこで・何本）。言い換えの水増しはしない（#1196）
- * - 題は `title.template`（`app/layout.tsx`）が後ろに「｜あやと島」（6字）を付ける。**付けたあと32字まで**を目安に、
- *   はみ出すなら後ろの添え書きから落とす（Google の検索結果は全角30字前後で切れる）
- * - 一文は 50〜120字。頭に事実、後ろに面の一言。120字を超えるなら頭を落とす（一言だけで 50字に届くなら）
+ * - **足すのは、その面に見えている事実だけ**（いつ・どこで・何本・何人）。言い換えの水増しや、
+ *   どの面にも同じ決まり文句は足さない（#1196）
+ * - 題は `title.template`（`app/layout.tsx`）が後ろに「｜あやと島」（5字）を付ける。付けたあと **25〜32字** の候補を先に選ぶ
+ *   （Google の検索結果は全角30字前後で切れる）。無ければ 25〜45字のうちいちばん短いもの。題の頭は主題（名前）のまま
+ * - 一文は **80〜160字**。頭に事実（いつ・どこで）、後ろに面の一言。160字を超えるなら頭を落とす（一言だけで 80字に届くなら）。
+ *   80字に届かなければ、その面に在る事実の一言（`tails`）を前から順に、届くまで足す
  *
- * 見張りは `python/seo_audit.py` の `title-short` `desc-short`（`--expect prod`）。
+ * 見張りは `python/seo_audit.py` の `title-short` `desc-short`（`--expect prod`）。線の字数はここと同じ（25字・80字）。
  */
 
-const SUFFIX = 6; // 「｜あやと島」
-const TITLE_MAX = 32;
-const DESC_MAX = 120;
-const DESC_MIN = 50;
+const SUFFIX = 5; // 「｜あやと島」
+/** 題の線（付けたあと）。`python/seo_audit.py` の `TITLE_SHORT` と同じ */
+const TITLE_MIN = 25;
+/** 検索結果で切れ始めるあたり。ここまでの候補を先に選ぶ */
+const TITLE_FIT = 32;
+const TITLE_MAX = 45;
+/** 一文の線。`python/seo_audit.py` の `DESC_SHORT` と同じ */
+const DESC_MIN = 80;
+const DESC_MAX = 160;
 
 const len = (s: string) => [...s].length;
 
@@ -42,17 +51,46 @@ export function span(from: string, to?: string): string {
   return fy === ty ? `${ym(from)}〜${Number(to.split("-")[1])}月` : `${ym(from)}〜${ym(to)}`;
 }
 
-/** 題。候補を長い順に並べ、「｜あやと島」を付けて32字に収まる最初のもの（どれも収まらなければ最後） */
+/**
+ * 題。候補を長い順に並べる。「｜あやと島」を付けて 25〜32字に収まる最初のもの → 無ければ 25〜45字のうちいちばん短いもの
+ * → 無ければ 32字に収まる最初のもの（どれも収まらなければ最後）
+ */
 export function fitTitle(...cands: string[]): string {
-  return cands.find((c) => len(c) + SUFFIX <= TITLE_MAX) ?? cands[cands.length - 1];
+  const total = (c: string) => len(c) + SUFFIX;
+  const inRange = (c: string, max: number) => total(c) >= TITLE_MIN && total(c) <= max;
+  return (
+    cands.find((c) => inRange(c, TITLE_FIT)) ??
+    cands.filter((c) => inRange(c, TITLE_MAX)).sort((a, b) => len(a) - len(b))[0] ??
+    cands.find((c) => total(c) <= TITLE_FIT) ??
+    cands[cands.length - 1]
+  );
 }
 
 /**
- * 一文。頭（事実）＋本文。120字を超えるなら、本文だけで50字に届くときに限り頭を落とす。
- * それでも50字に届かなければ、`tail`（その面に在る節の一言）を足す
+ * 一文。頭（事実）＋本文。160字を超えるなら、本文だけで80字に届くときに限り頭を落とす。
+ * それでも80字に届かなければ、`tails`（その面に在る事実の一言）を前から順に、80字に届くまで足す（160字を超える一言は飛ばす）
  */
-export function lead(head: string, body: string, tail = ""): string {
+export function lead(head: string, body: string, ...tails: string[]): string {
   const both = `${head}${body}`;
   if (len(both) > DESC_MAX) return len(body) >= DESC_MIN ? body : both;
-  return len(both) < DESC_MIN && tail ? `${both}${tail}` : both;
+  let out = both;
+  for (const t of tails) {
+    if (len(out) >= DESC_MIN) break;
+    if (t && len(out + t) <= DESC_MAX) out += t;
+  }
+  return out;
+}
+
+/**
+ * 記事（`/travel/<国>/<街>/<記事>`）の一文。台本の一文（`python/guide_article.py` が 120字までを見る）をそのまま使い、
+ * 80字に届かない記事だけ、面に在る事実（答えの要点の見出し・配信の本数）を足す（2026-12-08）
+ */
+export function articleLead(a: { description: string; answer: { points: { head: string }[] }; streams: { videos: string[] } }): string {
+  const heads = a.answer.points.map((p) => p.head);
+  return lead(
+    a.description,
+    "",
+    heads.length ? `要点は${heads.join("・")}。` : "",
+    a.streams.videos.length ? `配信${a.streams.videos.length}本のアーカイブつき。` : "",
+  );
 }

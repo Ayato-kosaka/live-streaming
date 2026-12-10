@@ -12,12 +12,13 @@
  *
  * 焼くほうの Python は `python/maps_link.py`。**同じ形にしてある**（片方だけ直さない）。
  * `?api=1` の形は、アプリが入っていればアプリ、無ければブラウザの地図が開く（iPhone / Android とも）。
- * `hl=ja` を付けないと、現地の端末の言葉で開く。
+ * **`hl` は付けない**（2026-12-07・#1620）。`hl=ja` を付けると Google マップは通り・広場の検索を
+ * 「見つかりません」にする（通り5本で実測。外すと5本とも札が出る。店・建物は付いても出る）。
  */
 export const mapsSearch = (...parts: (string | undefined | null)[]): string => {
   const query = parts
     .map((p) => (p ?? "").trim())
     .filter(Boolean)
     .join(" ");
-  return `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query, hl: "ja" })}`;
+  return `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query })}`;
 };

@@ -1,0 +1,54 @@
+{
+  "type": "object",
+  "properties": {
+    "hits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "pattern": "^(F-\\d{3}|表:.+)$"},
+          "times": {"type": "array", "items": {"type": "number", "minimum": 0}},
+          "why": {"type": "string"}
+        },
+        "required": ["id", "times", "why"],
+        "additionalProperties": false
+      }
+    },
+    "weak": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "from": {"type": "number", "minimum": 0},
+          "to": {"type": "number", "minimum": 0},
+          "kind": {"type": "string", "enum": ["ぼけ", "ぶれ", "暗い", "粗い", "惹きが無い", "物が写っていない", "顔", "札のかぶり", "その他"]},
+          "why": {"type": "string"}
+        },
+        "required": ["from", "to", "kind", "why"],
+        "additionalProperties": false
+      }
+    },
+    "checked": {"type": "array", "items": {"type": "string"}},
+    "hook": {
+      "type": "object",
+      "properties": {
+        "score": {"type": "integer", "minimum": 0, "maximum": 100},
+        "why": {"type": "string"}
+      },
+      "required": ["score", "why"],
+      "additionalProperties": false
+    },
+    "body": {
+      "type": "object",
+      "properties": {
+        "score": {"type": "integer", "minimum": 0, "maximum": 100},
+        "why": {"type": "string"}
+      },
+      "required": ["score", "why"],
+      "additionalProperties": false
+    },
+    "verdict": {"type": "string"}
+  },
+  "required": ["hits", "weak", "checked", "hook", "body", "verdict"],
+  "additionalProperties": false
+}

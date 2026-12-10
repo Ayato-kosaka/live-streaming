@@ -10,7 +10,8 @@ import "./privacy.css";
 
 export const metadata: Metadata = share({
   key: "home",
-  title: "プライバシーポリシー",
+  /* 2026-12-08: 題 25字・一文 80字の線（`lib/seoText.ts`）に届くよう、面に在る事実を足した */
+  title: "プライバシーポリシー — 受け取るもの・使いかた・消しかた",
   description: `あやと島が YouTube のログインと${TIP_PLACE}の${TIP_NAME}（投げ銭）で何を受け取り、何に使い、何を保存するか。Stripe と Google に渡るもの、いつまで置いておくか、やめたいとき・消したいときと、お問い合わせ。`,
   path: "/privacy",
 });
@@ -42,7 +43,7 @@ export const metadata: Metadata = share({
  * - 毎晩の退避 … `python/backup/sink.py` の `KEEP_DAYS`（90日）
  * - 島の投げ銭 … `functions/src/tip.ts`。`onPaid` が `islandSiteTips/{checkoutSessionId}` に書く欄（下の `TIP_STORED`）と、
  *   アラートの1枚（`islandAlertFeed`。名前・額・メッセージ・時刻だけ）。支払いの画面を作るときに Stripe へ渡す
- *   `metadata`（uid・チャンネルID・名前・メッセージ）。配信のチャットの1行は案内鳥のチャンネルが書く（`functions/src/liveChat.ts`）
+ *   `metadata`（uid・チャンネルID・名前・メッセージ・選んだ演出・キャラクターの希望。決定の記録 0050）。配信のチャットの1行は案内鳥のチャンネルが書く（`functions/src/liveChat.ts`）
  * - 投げ銭の台帳 … `python/island_tips.py` が毎晩 `islandSiteTips` から `islandTips` へ写す欄
  * - 投げ銭の打ちかけ … `site/components/tip/api.ts` の `DRAFT`（sessionStorage）
  *
@@ -63,7 +64,7 @@ export const metadata: Metadata = share({
  */
 
 /** 最終更新の日。中身を変えたら、ここを変える（日本語と英語の両方に出る）。 */
-const UPDATED = "2026-11-29";
+const UPDATED = "2026-12-08";
 
 const [UY, UM, UD] = UPDATED.split("-").map(Number);
 const UPDATED_JA = `${UY}年${UM}月${UD}日`;
@@ -145,6 +146,16 @@ const TIP_STORED: { field: string; ja: string; en: string }[] = [
   },
   { field: "amount / currency", ja: "払った額（円）", en: "The amount you paid (in yen)" },
   { field: "message", ja: "メッセージ", en: "Your message" },
+  {
+    field: "effect",
+    ja: "選んだ配信の演出（「なし」を選んだときは、その印）",
+    en: "The stream effect you chose (or a mark that you chose none)",
+  },
+  {
+    field: "wish",
+    ja: "キャラクターの希望（書いたときだけ。配信には出しません）",
+    en: "Your wishes for your character (only if you wrote any; never shown on the stream)",
+  },
   { field: "paidAt", ja: "支払いが済んだ時刻", en: "When the payment was completed" },
   {
     field: "paymentIntentId",
@@ -158,6 +169,11 @@ const TIP_STORED: { field: string; ja: string; en: string }[] = [
     en: "Status (paid, refunded, or disputed)",
   },
   { field: "livemode", ja: "本番の支払いか、試しの支払いかの印", en: "Whether it was a real payment or a test payment" },
+  {
+    field: "via",
+    ja: "記録に入った道（支払いの知らせ・戻ってきた画面・突き合わせ）",
+    en: "How the record came in (payment notice, the page you returned to, or our reconciliation)",
+  },
   { field: "createdAt / updatedAt", ja: "記録を書いた時刻と、直した時刻", en: "When the record was written and last updated" },
 ];
 
@@ -255,9 +271,27 @@ function Japanese() {
           <li>配信のアラートに出すための1枚に、名前・額・メッセージ・時刻（新しいものから20件まで）。アカウントの ID とチャンネルID は入れません</li>
           <li>毎晩、投げ銭の台帳（スパチャ・Doneru と1つにした記録）に、チャンネルID・名前・額・手数料を引いた額・時刻と、そのとき配信していた回を写します</li>
           <li>
-            支払いの画面を作るときに、額・アカウントの ID・チャンネルID・名前・メッセージを Stripe に渡します。Stripe の支払いの記録にも残ります
+            支払いの画面を作るときに、額・アカウントの ID・チャンネルID・名前・メッセージ・選んだ演出・キャラクターの希望を Stripe に渡します。Stripe の支払いの記録にも残ります
           </li>
         </ul>
+      </Panel>
+
+      <Panel>
+        <h2>島のくらし（遊び）で保存するもの</h2>
+        <p>
+          ログインして表紙の島で遊ぶと、アカウントごとに1つ、次のものを Google の Firebase（Google Cloud）のデータベースに保存します。
+        </p>
+        <ul>
+          <li>持っているコイン・素材・レシピ、作った料理と作った回数、図鑑に載った料理</li>
+          <li>かまどと冒険の用事（始めた時刻と、終わる時刻）</li>
+          <li>手に持たせた料理（描いたキャラクターを持つ人だけ。島と配信のアラートで、あなたのキャラクターが持って出ます）</li>
+          <li>
+            ジュエルの台帳（付いた数・出どころ・付いた日・消える日・使った数）。{TIP_NAME}で付く分には、その支払いの Stripe の ID を付けます（返金のときに取り消すため）
+          </li>
+          <li>市場に出した品（品・数・値段・出した時刻）。売った人と買った人の名前は、互いに見えません</li>
+          <li>操作ごとの番号（同じ操作を2回数えないため）と、1日の操作の回数（使いすぎの歯止め）</li>
+        </ul>
+        <p>島のみんなで数える料理の数（かまどや建物を開くため）は、誰が作ったかを残さず、数だけを残します。</p>
       </Panel>
 
       <Panel>
@@ -320,7 +354,7 @@ function Japanese() {
         <h2>Stripe と Google に渡るもの</h2>
         <ul>
           <li>
-            Stripe（{TIP_NAME}の支払い） … 支払いの画面で入力したもの（カードの情報など）と、額・アカウントの ID・チャンネルID・名前・メッセージ。扱いは
+            Stripe（{TIP_NAME}の支払い） … 支払いの画面で入力したもの（カードの情報など）と、額・アカウントの ID・チャンネルID・名前・メッセージ・選んだ演出・キャラクターの希望。扱いは
             <Out href={STRIPE_PRIVACY}>Stripe のプライバシーポリシー</Out>
             のとおりです
           </li>
@@ -362,9 +396,12 @@ function Japanese() {
             保存したものを消す … 島の中には、まだ自分で消すボタンがありません。下の「お問い合わせ」のメールに、ログインに使ったチャンネルの名前かハンドルを添えて「あやと島のデータを消して」と書いてください。確かめたうえで、上の「何を保存するか」の本人の記録と Firebase のログインの記録を消し、付箋・企画・投票・ハートに付いたアカウントの ID と名前も消します
           </li>
           <li>
-            {TIP_NAME}の記録を消す … 同じメールに書いてください。確かめたうえで、島の記録から名前・メッセージ・アカウントの ID・チャンネルID を消します。額・時刻・Stripe の支払いの ID は、返金と払い戻しの請求に答えるために残します。Stripe に残る記録は、Stripe のプライバシーポリシーのとおりに扱われます
+            {TIP_NAME}の記録を消す … 同じメールに書いてください。確かめたうえで、島の記録から名前・メッセージ・キャラクターの希望・アカウントの ID・チャンネルID を消します。額・時刻・Stripe の支払いの ID は、返金と払い戻しの請求に答えるために残します。Stripe に残る記録は、Stripe のプライバシーポリシーのとおりに扱われます
           </li>
           <li>「あやとにだけ送る」で送ったものを消す … 同じメールに書いてください。確かめたうえで消します</li>
+          <li>
+            島のくらしの記録を消す … 同じメールに書いてください。確かめたうえで、上の「島のくらし（遊び）で保存するもの」とジュエルの台帳を消します。島のみんなで数えた料理の数は、誰のものかが分からないので残ります
+          </li>
         </ul>
       </Panel>
 
@@ -377,6 +414,7 @@ function Japanese() {
             ログインしなくても置くもの … 端末ごとのランダムな ID（1人1票と、書き込みの回数の歯止めと、応援所の道のりを1日1回だけ数えるため）と、押したハート・選んだ票・来た日などの覚え書き
           </li>
           <li>{TIP_NAME}の打ちかけの数とメッセージ（支払いの画面から戻ったときに、打ち直さないため）。そのタブを閉じると消えます</li>
+          <li>島のくらしの案内をどこまで見たかと、島で見たものの覚え書き</li>
         </ul>
         <p>アクセス解析や広告の仕組みは使っていません。どれも、ブラウザの設定から消せます。</p>
       </Panel>
@@ -540,10 +578,36 @@ function English() {
             at the time, in our tip ledger (one record with Super Chats and Doneru)
           </li>
           <li>
-            When we create the checkout page, we send the amount, your account ID, channel ID, name and message to
-            Stripe. They also remain in Stripe&rsquo;s payment records
+            When we create the checkout page, we send the amount, your account ID, channel ID, name, message, the
+            effect you chose and your wishes for your character to Stripe. They also remain in Stripe&rsquo;s payment records
           </li>
         </ul>
+      </Panel>
+
+      <Panel>
+        <h2>What we store when you play on the island</h2>
+        <p>
+          When you sign in and play on the island on the front page, we store one record per account in Google&rsquo;s
+          Firebase (Google Cloud) database, with:
+        </p>
+        <ul>
+          <li>Your coins, ingredients and recipes, the dishes you have cooked and how many times, and the dishes in your book</li>
+          <li>Your cooking and errand jobs (when they started and when they finish)</li>
+          <li>
+            The dish you chose to hold (only if you have a drawn character; your character holds it on the island and
+            in the stream&rsquo;s alert)
+          </li>
+          <li>
+            Your jewel ledger (how many, where they came from, when they were given, when they expire, and how many you
+            used). Jewels given with a {TIP_NAME} carry that payment&rsquo;s Stripe ID, so that we can take them back on a refund
+          </li>
+          <li>What you put up at the market (item, quantity, price and time). Sellers and buyers cannot see each other&rsquo;s names</li>
+          <li>An ID for each action (so the same action is not counted twice) and how many actions you made that day (to limit overuse)</li>
+        </ul>
+        <p>
+          The island&rsquo;s shared count of cooked dishes (which opens stoves and buildings) keeps only the numbers, not who
+          cooked them.
+        </p>
       </Panel>
 
       <Panel>
@@ -635,7 +699,7 @@ function English() {
         <ul>
           <li>
             Stripe (tip payments): what you enter on the checkout page (such as your card details), and the amount,
-            your account ID, channel ID, name and message. <Out href={STRIPE_PRIVACY}>Stripe Privacy Policy</Out>
+            your account ID, channel ID, name, message, the effect you chose and your wishes for your character. <Out href={STRIPE_PRIVACY}>Stripe Privacy Policy</Out>
           </li>
           <li>
             Google (sign-in, where we store data, and YouTube): your Google account&rsquo;s basic profile at sign-in,
@@ -680,11 +744,16 @@ function English() {
           </li>
           <li>
             Delete your tip records: email us at the same address. After checking, we delete your name, message,
-            account ID and channel ID from our tip records. We keep the amount, the time and the Stripe payment ID so
+            wishes for your character, account ID and channel ID from our tip records. We keep the amount, the time and the Stripe payment ID so
             that we can answer refunds and chargebacks. What remains at Stripe is handled under Stripe&rsquo;s privacy
             policy
           </li>
           <li>Delete a message you sent to Ayato only: email us at the same address. After checking, we delete it</li>
+          <li>
+            Delete your island play records: email us at the same address. After checking, we delete what is listed under
+            &ldquo;What we store when you play on the island&rdquo; and your jewel ledger. The island&rsquo;s shared count of
+            cooked dishes stays, because it does not say whose dishes they were
+          </li>
         </ul>
       </Panel>
 
@@ -702,6 +771,7 @@ function English() {
             The amount and message of a tip you started (so you do not have to type them again when you come back from
             the checkout page). They are removed when you close that tab
           </li>
+          <li>How far you have gone in the island&rsquo;s guide, and notes on what you have seen on the island</li>
         </ul>
         <p>We do not use analytics or advertising tools. You can clear all of this in your browser settings.</p>
       </Panel>
