@@ -1,0 +1,34 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "render__footage-sm7swap-look2",
+ "mode": "render",
+ "dest": "render/footage-sm7swap-look2/inbox",
+ "video": null,
+ "channel": null,
+ "request": "shorts/render/footage-sm7swap-look2.json",
+ "status": "ok",
+ "stages": {
+  "render": "ok"
+ },
+ "counts": {
+  "files": 1
+ },
+ "bytes": {
+  "plain": 8932,
+  "tar_gz": 3715,
+  "encrypted": 3728
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 3728,
+   "sha256": "9491b62a2d0b44d827265c532ab65b4e576d59a9fd1b7a8304510276f6c5b6a6"
+  }
+ ],
+ "hmac_sha256": "54fa8df47c7a3f743fcaa72c6c34ec0d3715536b6090224e8db64d51142ad052",
+ "pubkey_sha256": "e577f2242ab94222f89b7f36d74d8dbcb68e6a99a5b55f938e895cfc3f92b60d",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": null,
+ "created_at": "2026-12-10T20:28:10+00:00",
+ "nonce": "e9291da77a03197de67c8951"
+}
