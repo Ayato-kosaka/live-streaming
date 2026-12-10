@@ -216,7 +216,9 @@ if (!ONLY || ONLY === "B") {
     [{}, "B-base", "B（推奨）"],
     [{ cropExp: 0.35 }, "B-crop35", "作物の曲がり 0.35"],
     [{ cropExp: 0.7 }, "B-crop70", "作物の曲がり 0.7（ハートピア並み）"],
-    [{ xpGapStep: 0 }, "B-xpflat", "格下の料理でも経験値を減らさない"],
+    [{ xpDayCap: null }, "B-nocap", "1日の経験値の上限なし"],
+    [{ xpDayCap: 150 }, "B-cap150", "1日の経験値の上限 150"],
+    [{ xpGapStep: 0 }, "B-xpflat", "自分のレベルより低い料理でも経験値を減らさない"],
     [{ questMul: 1 }, "B-quest1", "共同クエストの量を掛けない"],
     [
       { errands: models.B.o.errands.map((e) => ({ ...e, cards: e.cards * 2 })) },
@@ -334,6 +336,8 @@ if (out.sens) {
     ["ライト: クッキング上限（日）", "light", "cookMax"],
     ["やり込み: クッキング上限（日）", "heavy", "cookMax"],
     ["ふつう: 園芸上限（日）", "regular", "farmMax"],
+    ["ふつう: 冒険上限（日）", "regular", "errandMax"],
+    ["ふつう: 全レシピ（日）", "regular", "allRecipes"],
   ]) lines.push(`| ${label} | ${ids.map((i) => T(i, t, k)).join(" | ")} |`);
   lines.push(`| 名所 30日で | ${ids.map((i) => f(out.sens[i].island.landmarks30)).join(" | ")} |`);
   lines.push(`| 名所 90日で | ${ids.map((i) => f(out.sens[i].island.landmarks90)).join(" | ")} |`);

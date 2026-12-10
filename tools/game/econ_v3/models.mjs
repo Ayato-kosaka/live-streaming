@@ -24,7 +24,7 @@ export const CROP_PLAN = {
 /**
  * 区画1つ・1回の収穫（素材の価値で数える）。時間の `cropExp` 乗で伸ばす（0.5 なら 15分 → 1、1時間 → 2、
  * 4時間 → 4、12時間 → 6.9 倍）。時間あたりは短いほど高い。収穫は個数に丸め（最低1個）、種は収穫の価値 × `seedShare`。
- * ハートピアの作物（売値は種のおよそ3倍＝種は収穫の約3分の1・短い作物ほど時間あたりが高い。曲がり方は約 0.73 乗）と
+ * ハートピアの作物（売値は種のおよそ3倍＝種は収穫の約3分の1・短い作物ほど時間あたりが高い。曲がり方は約 0.75 乗。fit.mjs）と
  * Hay Day（約 0.47 乗）と同じ形で、曲がり方は Hay Day に寄せる（0.35 / 0.7 との比べは run.mjs の感度の表）
  */
 function cropsNew(content, o) {
@@ -90,7 +90,7 @@ export const O = {
   petXpPerLevel: 0.5,
   recipePriceScale: 1,
   /* レシピの値段 = いまの値段 × レベルごとの倍率（Lv1 はいまのまま。上のレベルほど、稼ぎの増えるぶん高く） */
-  recipePriceByLevel: [1, 2, 4, 7, 10, 14],
+  recipePriceByLevel: [1, 2.6, 5.2, 9, 13, 18],
   /* 売店: 素材は価値で売り、価値 × matSellRate で買い取る（いまと同じ 0.7）。上限は無し。
      料理は1日に同じ品を free 皿まで満額、そのあと1皿ごとに perUnit 下がる（下限 floor。日が変われば戻る）＝同じ料理だけを作り続ける金策を鈍らせる */
   matSellRate: 0.7,
@@ -109,8 +109,8 @@ export const O = {
     { id: "m", min: 120, cards: 2, coins: [4, 4], xp: 8, rare: 0.03, level: 2 },
     { id: "l", min: 480, cards: 3, coins: [10, 10], xp: 16, rare: 0.06, level: 4 },
   ],
-  /* ペットの値段 = いまの値段 × petPriceScale（コインの回る量が増えるぶん。ふつうの人の1匹目がいまと同じ 5〜6週になる倍率） */
-  petPriceScale: 10,
+  /* ペットの値段 = いまの値段 × petPriceScale（コインの回る量が増えるぶん。ふつうの人の1匹目がいまと同じ約5週になる倍率） */
+  petPriceScale: 11,
   /* めずらしい品の2つ目からを、システムが買い取る額（大冒険1回の持ち帰りの約4倍） */
   rareSell: 200,
   fee: 0.05,
@@ -118,6 +118,11 @@ export const O = {
   /* 共同クエストの必要数の掛け（種類ごと）。料理は1皿1分未満になって島の皿数が約8倍、作物は約3倍になるので、
      名所の進み（25人の島で 90日に 14〜15）がいまと揃う掛けにする。冒険の回数はほぼ変わらないので 1 */
   questMul: { dish: 11, crop: 2.8, errand: 1 },
+  /* 必要経験値の掛け（いまの LEVEL_XP × 掛け）と、趣味ごとの1日の経験値の上限。
+     料理は遊んだ時間に比例して経験値が入るので、ふつうの人の上限の日をいま（約76日）に、やり込みの人を
+     いまの合格の範囲（60〜120日）に入れるための値。園芸・冒険は時間あたりが上がったぶん必要量を増やして、いまの日数に揃える */
+  levelXpMul: { cook: 0.6, farm: 1.35, errand: 1.17, pet: 0.55 },
+  xpDayCap: 120,
 };
 
 function newModel(content, o, id, label) {
@@ -139,6 +144,8 @@ function newModel(content, o, id, label) {
     xpDayCap: o.xpDayCap ?? null,
     speedup: null,
     levelXp: content.levelXp,
+    /** 趣味ごとの必要経験値（いまの表 × 掛け。掛けの無い趣味はいまの表のまま） */
+    levelXpBy: o.levelXpMul ? Object.fromEntries(Object.entries(o.levelXpMul).map(([h, k]) => [h, content.levelXp.map((x) => Math.round(x * k))])) : null,
     questMul: o.questMul ?? 1,
   };
 }
@@ -182,7 +189,7 @@ export function makeModels(content, over = {}) {
 
   const base = { ...O, ...over };
   /* A: 待ちを短くして上限を外すだけ。料理の利幅は一律、売店は量で値を変えない、経験値は1皿一律 */
-  const oA = { ...base, markupBase: 1.08, markupPerLevel: 0, markupPerKind: 0, cookXpBase: 5, cookXpPerLevel: 0, xpGapStep: 0, dishDecay: null };
+  const oA = { ...base, markupBase: 1.08, markupPerLevel: 0, markupPerKind: 0, cookXpBase: 5, cookXpPerLevel: 0, xpGapStep: 0, dishDecay: null, levelXpMul: null, xpDayCap: null };
   /* B: 素材の価値から積み上げる。利幅はレベルと手間で増え、売店は同じ料理を1日に多く売るほど下がる（日ごとに戻る） */
   const oB = { ...base };
   /* C: B の値段のまま、売店の1日の上限と 10% の手数料で締める（量で値は変えない） */
