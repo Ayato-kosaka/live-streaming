@@ -102,6 +102,7 @@
 | 2026-12-08 | **Bing Webmaster Tools に入った**（あやとが「無料ならやって」#1641。EC2 の Chrome で Google でログイン → あやとがスマホで承認 → Search Console から `ayato-arigato.com` を取り込んで確認済み。sitemap を出し、同じ日に Success・228 URL。Search Console のほかの設定は変えていない）。URL は前から IndexNow で届いている。増えたのは、Bing の側の検索の数と AI の回答に出た数（AI Performance）が読めること | Bing Webmaster Tools の画面（2週ほどで数が出る）。週の表にはまだ入れていない |
 | 2026-12-05 | **ケルンを検索に出した**（入口の面 `/travel/germany/cologne`・記事 `cologne/{arrival,cathedral,airport}` の公開前の印を外した。記事だけの街で、本文は配信の facts から、表紙はあやと島カードの写真。ベルリンは議事録が無く書いていない。運営が本番の390幅と重い見張りを見て決めた。#1537） |
 | 2026-12-10 | **リエージュを検索に出した**（入口の面 `/travel/belgium/liege`・記事 `liege/{waffle,walk,outdoors}` の公開前の印を外した。記事だけの街で、本文は配信の facts から。運営が本番の390幅（5面とも横あふれ0・壊れた絵0）と重い見張りを見て決めた。2024年のブリュッセルは別に書く。#1537） |
+| 2026-12-10 | **ブリュッセルを検索に出した**（入口の面 `/travel/belgium/brussels`・記事 `brussels/{choco-moules,saturday}` の公開前の印を外した。記事だけの街で、2024年11月のヨーロッパ周遊1回目。本文は配信の facts から。運営が本番の390幅と重い見張りを見て決めた。#1537） |
 
 
 ---

@@ -35,6 +35,10 @@
   "small": "/travel/azerbaijan/baku/oldtown-card-480.webp",
   "src": "/travel/azerbaijan/baku/oldtown-card-960.webp"
  },
+ "/travel/belgium/brussels/gallery-960.webp": {
+  "small": "/travel/belgium/brussels/gallery-card-480.webp",
+  "src": "/travel/belgium/brussels/gallery-card-960.webp"
+ },
  "/travel/cyprus/nicosia/walls-960.webp": {
   "small": "/travel/cyprus/nicosia/walls-card-480.webp",
   "src": "/travel/cyprus/nicosia/walls-card-960.webp"

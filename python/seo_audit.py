@@ -1178,6 +1178,9 @@ PRESETS = {
         # リエージュ（記事だけの街。2026-12-10 に入口の面と記事3本の公開前の印を外した。ADR 0045）
         "jsonld:/travel/belgium/liege=BreadcrumbList+ItemList",
         "jsonld:/travel/belgium/liege/waffle=Article", "jsonld:/travel/belgium/liege/walk=Article", "jsonld:/travel/belgium/liege/outdoors=Article",
+        # ブリュッセル（記事だけの街。2026-12-10 に入口の面と記事2本の公開前の印を外した。ADR 0045）
+        "jsonld:/travel/belgium/brussels=BreadcrumbList+ItemList",
+        "jsonld:/travel/belgium/brussels/choco-moules=Article", "jsonld:/travel/belgium/brussels/saturday=Article",
         "jsonld-bad=0", "crumbs=jsonld", "time-plain<=1", "tools-noindex=all",
         # img-main-blank: 58 → 40（2026-11-18。国の面の配信の小さな絵に alt。#1296）→ 29（2026-12-08。国の面・北欧の面の写真に alt。
         # 手元の書き出しで測った値。配ったあとの本番も同じになる）

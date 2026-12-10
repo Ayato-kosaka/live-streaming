@@ -434,8 +434,8 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "azerbaijan", city: "baku", slug: "border-bus", crumb: "ジョージアへのバス" },
   /* ベルギーの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
   /* ブリュッセルの記事（#1537。2024-11 のヨーロッパ周遊1回目。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
-  { country: "belgium", city: "brussels", slug: "choco-moules", crumb: "チョコとムール貝", draft: true },
-  { country: "belgium", city: "brussels", slug: "saturday", crumb: "土曜日の街歩き", draft: true },
+  { country: "belgium", city: "brussels", slug: "choco-moules", crumb: "チョコとムール貝" },
+  { country: "belgium", city: "brussels", slug: "saturday", crumb: "土曜日の街歩き" },
   { country: "belgium", city: "liege", slug: "waffle", crumb: "ワッフルの食べ比べ" },
   { country: "belgium", city: "liege", slug: "walk", crumb: "階段と旧市街" },
   { country: "belgium", city: "liege", slug: "outdoors", crumb: "公園と川べり" },
