@@ -92,7 +92,7 @@
 700	travel/north-macedonia/skopje/stray-cats	397字	39KB	travel/north-macedonia/skopje/stray-cats
 900	travel/north-macedonia/skopje/stray-cats	394字	37KB	travel/north-macedonia/skopje/stray-cats
 400	travel/north-macedonia/skopje/cookie	431字	45KB	travel/north-macedonia/skopje/cookie
-700	travel/north-macedonia/skopje/cookie	385字	37KB	travel/north-macedonia/skopje/cookie
+700	travel/north-macedonia/skopje/cookie	388字	37KB	travel/north-macedonia/skopje/cookie
 900	travel/north-macedonia/skopje/cookie	393字	38KB	travel/north-macedonia/skopje/cookie
 400	travel/romania/bucharest	897字	135KB	travel/romania/bucharest
 700	travel/romania/bucharest	610字	81KB	travel/romania/bucharest
