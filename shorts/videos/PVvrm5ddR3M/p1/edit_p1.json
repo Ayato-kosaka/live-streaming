@@ -58,74 +58,62 @@
    "path": "/tmp/claude-0/s/130715366494/scratchpad/w-PVv/ingest/PVvrm5ddR3M/clips/12_1-24-05_1-24-35.mp4",
    "watermark": "prism_live",
    "t0": 5045.0
+  },
+  "p_box": {
+   "path": "<作業箱の外>/01_box.mp4",
+   "t0": 0.0
+  },
+  "p_ing": {
+   "path": "<作業箱の外>/02_ingredients.mp4",
+   "t0": 0.0
+  },
+  "p_plate": {
+   "path": "<作業箱の外>/03_plates.mp4",
+   "t0": 0.0
   }
  },
  "cuts": [
   {
-   "src": "c11",
-   "in": 3660,
-   "out": 3700,
+   "src": "p_plate",
+   "in": 15,
+   "out": 60,
+   "shows": "食卓に並んだ2皿のカレーライス（あやとが撮った写真）",
    "row": 0,
+   "kind": "card",
    "zoom": {
-    "from": 1.0,
-    "to": 1.35,
-    "x": 0.3,
-    "y": 0.42
+    "from": 1.36,
+    "to": 1.56,
+    "x": 0.5,
+    "y": 0.62
+   }
+  },
+  {
+   "src": "p_ing",
+   "in": 15,
+   "out": 60,
+   "shows": "鶏肉とゴールデンカレーの箱（あやとが撮った写真）",
+   "row": 0,
+   "kind": "card",
+   "zoom": {
+    "from": 1.36,
+    "to": 1.56,
+    "x": 0.5,
+    "y": 0.45
+   }
+  },
+  {
+   "src": "p_box",
+   "row": 0,
+   "kind": "card",
+   "shows": "ゴールデンカレーの箱（あやとが撮った写真）",
+   "zoom": {
+    "from": 1.4,
+    "to": 1.6,
+    "x": 0.42,
+    "y": 0.35
    },
-   "note": "0秒目: 答えの画。友達がうまいと言って食べ続ける",
-   "shows": "カレーを食べて笑う友達と本人（食卓）",
-   "scene": {
-    "key": "c:600146f9059c7032",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "食卓で二人がカレーを食べている",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-09"
-   }
-  },
-  {
-   "src": "c10",
-   "in": 720,
-   "out": 755,
-   "row": 0,
-   "note": "題の「日本のカレー」。盛り付けた皿の寄り",
-   "shows": "皿に盛ったカレーライスの寄り",
-   "scene": {
-    "key": "c:c1082ed531d1d397",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "作ったカレーライスの寄り",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-09"
-   }
-  },
-  {
-   "src": "c08",
-   "in": 10140,
-   "out": 10176,
-   "row": 0,
-   "note": "題の「日本のカレーを作ったら」。鍋の寄り",
-   "shows": "ルーが溶けたカレーの鍋の寄り",
-   "scene": {
-    "key": "c:e9cc6cccd7d3a308",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "作ったカレーの鍋を木べらで混ぜる寄り",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-09"
-   }
+   "in": 120,
+   "out": 141
   },
   {
    "src": "c01",
@@ -148,23 +136,17 @@
    }
   },
   {
-   "src": "c02",
-   "in": 195,
-   "out": 246,
+   "src": "p_box",
+   "in": 15,
+   "out": 66,
+   "shows": "ゴールデンカレーの箱（あやとが撮った写真）",
    "row": 1,
-   "note": "箱の寄り（英語の字）",
-   "shows": "ゴールデンカレーの箱の寄り",
-   "scene": {
-    "key": "c:b5df216d7c975f27",
-    "related": true,
-    "shows_true": true,
-    "selfie": false,
-    "face_event": false,
-    "painted": false,
-    "why": "箱の寄り、店内は写っていない",
-    "frames": 2,
-    "judge": "claude",
-    "at": "2026-12-09"
+   "kind": "card",
+   "zoom": {
+    "from": 1.36,
+    "to": 1.56,
+    "x": 0.45,
+    "y": 0.5
    }
   },
   {
@@ -415,7 +397,7 @@
    "row": 8,
    "zoom": {
     "from": 1.0,
-    "to": 1.35,
+    "to": 1.12,
     "x": 0.3,
     "y": 0.42
    },
@@ -461,7 +443,7 @@
    "row": 10,
    "zoom": {
     "from": 1.0,
-    "to": 1.35,
+    "to": 1.12,
     "x": 0.72,
     "y": 0.42
    },
@@ -507,7 +489,7 @@
    "row": 11,
    "zoom": {
     "from": 1.0,
-    "to": 1.35,
+    "to": 1.12,
     "x": 0.3,
     "y": 0.42
    },
@@ -553,7 +535,7 @@
    "row": 12,
    "zoom": {
     "from": 1.0,
-    "to": 1.35,
+    "to": 1.12,
     "x": 0.3,
     "y": 0.42
    },
