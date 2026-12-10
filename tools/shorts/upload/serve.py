@@ -249,14 +249,26 @@ def do_cas(req: dict) -> dict:
 
     前の版の声や素材を作業箱で消したあとでも、同じバイト列を取り戻して次の版に使えるように
     （声を作り直すと読みが変わる。#998 v3）。
+
+    `render/cas/` に無い sha256 は、共有リンクの取り込みの原本（`uploads/<回>/<sha256 の頭16字>.<拡張子>`。
+    目録 `shorts/footage/<回>.json` の `sha`）からも引く。撮影の素材の作業用（`footage/`）は写真を幅 1080 に縮めるので、
+    素材の棚（`footage/shelf.py`）の解像度の線（9:16 に置いて 900px）を写真が越えられない。原本なら越える（#1690）。
+    中身の sha256 は作業箱（`ask.py cas`）が落としてから確かめる。
     """
     import gcs
 
     client, _ = gcs.client_and_creds()
     b = client.bucket(gcs.BUCKET)
+    originals = None
     out = []
     for h in req["sha256"]:
         blob = b.get_blob(f"render/cas/{h}")
+        if blob is None:
+            if originals is None:
+                # uploads/<回>/<頭16字>.<拡張子> だけ（録画の受け取り口は uploads/<名前>/<乱数>/NN.bin で段が深い）
+                originals = {x.name.rsplit("/", 1)[1].split(".", 1)[0]: x
+                             for x in client.list_blobs(b, prefix="uploads/") if x.name.count("/") == 2}
+            blob = originals.get(h[:16])
         out.append({"sha256": h, "bytes": blob.size if blob else None,
                     "url": blob.generate_signed_url(version="v4", method="GET",
                                                     expiration=dt.timedelta(days=1)) if blob else None})

@@ -38,6 +38,7 @@
  */
 import { execFileSync } from "child_process";
 import { existsSync } from "fs";
+import { createRequire } from "module";
 import { dirname, isAbsolute, join, resolve } from "path";
 import { fileURLToPath } from "url";
 
@@ -99,6 +100,44 @@ export function repoPath(...parts) {
  */
 export function fromRoot(p) {
   return isAbsolute(p) ? p : join(defaultRoot(), p);
+}
+
+/**
+ * **本体の clone の根**（worktree から見たときの、`.git` を持っているほう）。
+ * worktree には `node_modules` や置き場の控え（`public/review/` など git に無いもの）が無いので、
+ * 道具だけは本体から借りたいことがある。**読むのは道具と控えだけにする**——島のファイルは
+ * `repoPath()` で worktree のものを読む（`island-misses.md` #129）。
+ * git の外なら `repoRoot()` と同じ所を返す。
+ */
+export function mainRoot(from = defaultRoot()) {
+  try {
+    const common = execFileSync("git", ["rev-parse", "--git-common-dir"], {
+      cwd: from,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    if (common) return dirname(resolve(from, common));
+  } catch {
+    /* git の外。worktree ではないので、根そのもの */
+  }
+  return from;
+}
+
+/**
+ * playwright-core を、worktree の `tools/sprites` → 本体の `tools/sprites` の順に探して返す。
+ * 版を上げない・install しない（`docs/island-verify.md` 1章）ので、**在るものを借りるだけ**。
+ */
+export function loadPlaywright() {
+  const tried = [];
+  for (const base of [join(defaultRoot(), "tools", "sprites") + "/", join(mainRoot(), "tools", "sprites") + "/"]) {
+    tried.push(base);
+    try {
+      return createRequire(base)("playwright-core");
+    } catch {
+      /* 次へ */
+    }
+  }
+  throw new Error(`repo.mjs: playwright-core が見つかりません（見た所: ${tried.join(" / ")}）`);
 }
 
 /* ------------------------------------------------------------------ 対照 --

@@ -476,6 +476,12 @@ ALLOW: dict[str, tuple[int, str]] = {
     # --- 自分が書いた字を、1行だけ当てて書き直す／読み返すところ（読み手ではない）---
     # どれも「動かしてよい行」を1種類に決めて、**他が1行でも動いたら書かずに落ちる**か、
     # **自分が書いた形をそのまま読み返す**だけ。形は書くほうが1か所で決めている
+    "python/card_crop.py": (
+        1,
+        "**焼いた記事・ガイドの `\"cover\": {…}`（字下げ1つの JSON の塊）を json.loads で読む。** 欄を拾う読み手ではなく、"
+        "焼く道具（`guide_article.py` / `guidebook_bake.py`）が書いた形をそのまま読み返す。"
+        "取れなければ0枚で `card_crop_selftest.py` が2で落ちる",
+    ),
     "python/build_chapter_stats.py": (2, "`chapterStats.ts` の本数と住人の行だけを当てる（字面の手術）"),
     "python/build_site_stats.py": (4, "`siteStats.ts` の5行だけを当てる（字面の手術）"),
     "python/nordic_depart.py": (1, "`chapters.ts` の `to: \"\"` を1か所だけ埋める（読むほうは ts_read）"),
@@ -531,6 +537,9 @@ ALLOW: dict[str, tuple[int, str]] = {
     "python/failed_reentry_nightly_selftest.py": (2, "ワークフローの YAML を読む（TS ではない）"),
     "tools/shorts/preview/host_selftest.py": (
         1, "偽の firebase-tools を書き出す生の文字列に JSON の鍵が入る（TS ではない。何も読まない）",
+    ),
+    "tools/shorts/post/ig_post.py": (
+        3, "Instagram の画面が返す JSON から投稿の pk・code・id を拾う（TS ではない。焼き込みを読まない）",
     ),
 }
 

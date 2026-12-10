@@ -231,7 +231,7 @@ def verify(files: list[list[tuple[str, dict]]]) -> None:
         if len(set(keys)) != len(keys):
             raise Bad(f"束 {n}: 置き場が重なる（同じ回の clips が2本。#1195）: {sorted(keys)}")
         if len(keys) > plan.MAX_ITEMS:
-            raise Bad(f"束 {n}: {len(keys)}本（plan.py は {plan.MAX_ITEMS}本まで）")
+            raise Bad(f"束 {n}: {len(keys)}本（tools/shorts/ingest/plan.py は {plan.MAX_ITEMS}本まで）")
 
 
 def to_files(pushes, pem: str, prefix: str, tag: str, note: str) -> list[list[tuple[str, dict]]]:
@@ -273,7 +273,7 @@ def load_pubkey(arg: str) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="clips の区間の紙を、plan.py が落とさない push の束にする")
+    ap = argparse.ArgumentParser(description="clips の区間の紙を、tools/shorts/ingest/plan.py が落とさない push の束にする")
     ap.add_argument("papers", nargs="+", help="区間の紙（JSON）")
     ap.add_argument("--pubkey", required=True, help="公開鍵（PEM のファイルか、PEM の字）")
     ap.add_argument("--out", required=True, help="依頼ファイルを書く置き場")

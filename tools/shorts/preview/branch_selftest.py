@@ -49,7 +49,7 @@ CUTS = {
               "    for i in range(1):\n        base = fetch(branch)\n", {"retry"}, "断られても積み直さない"),
     "cleanup": ("branch.py", "        shutil.rmtree(_SCRATCH.pop(), ignore_errors=True)\n", "        _SCRATCH.pop()\n",
                 {"cleanup"}, "一時の置き場を消さない"),
-    "guard": ("branch.py", "    if not (WORK_OK.match(path) or REQ_OK.match(path)) or \"..\" in path.split(\"/\"):\n",
+    "guard": ("branch.py", "    if not (WORK_OK.match(path) or REQ_OK.match(path) or FOOTAGE_OK.match(path)) or \"..\" in path.split(\"/\"):\n",
               "    if False:\n", {"guard"}, "平文の道も積む"),
 }
 

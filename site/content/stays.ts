@@ -12,7 +12,7 @@
  * | `COUNTRIES[].stays` | 国の記録（`countries.ts`）を持つ国の行 |
  * | `AHEAD_COUNTRIES` | まだ記録を持たない国の行（`name` を持つ行） |
  * | 章の `countries` | 期間が章と重なる行のうち、記録を持つ国（`content/stayChapters.ts` の `chapterCountrySlugs`） |
- * | 案内の出し分け（`GUIDES`） | `guide` を持つ行（`spec.ts` の `guidesOf`） |
+ * | 案内の出し分け（`GUIDES`） | `guides` を持つ行（`spec.ts` の `guidesOf`） |
  * | 国に入った日（`ENTERED`） | 行ぜんぶ |
  * | 毎晩の焼き直し | `python/stays.py`（`python/ts_read.py` の `read_stays` で読む） |
  *
@@ -37,8 +37,11 @@
  *   欄の名前が変わる**（国の名前 → 街の名前）ので、入れる日に台本（`python/data/guide/<国>/…json`）の
  *   `streams.city` も揃える（`python/guidebook_bake.py` の注）
  * - `name` は**国の記録をまだ持たない国だけ**が持つ（名前の持ち主は国の記録。書き写さない）
- * - `guide` はその国の案内の面。**面の在る国だけ**に書く（押した先が無い札を建てない）。
- *   出すのは、その滞在の期間のあいだだけ（`components/isle/spec.ts` の `guidesOf`）
+ * - `guides` はその国の案内の面（街ごとに1本）。**面の在る街だけ**に書く（押した先が無い札を建てない）。
+ *   **滞在は国ごと**（M-13）なので、1つの国で街を移るときは、行を割らず案内を足す。各案内の `from` は
+ *   その滞在の中で、その案内に替わる日（無ければ滞在の `from`）。並びは `from` の順。
+ *   出すのは、その滞在の期間を案内の `from` で切ったあいだだけ（`components/isle/spec.ts` の `guidesOf`）。
+ *   **下書きの街（`content/cities.ts` の `draft`）の案内は、読み込んだときに落とす**（M-33。下の「開く」）
  *
  * ## 行どうしは重ねない
  *
@@ -57,6 +60,11 @@ import { hrefOf } from "./kinds";
 export type StayGuide = {
   /** 札の字（「ブルガリア・ソフィア」） */
   name: string;
+  /**
+   * その滞在の中で、この案内に替わる日（`YYYY-MM-DD`）。**無ければ滞在の `from`**。
+   * 前の案内は、この日の前日までを受け持つ（`components/isle/spec.ts` の `guidesOf`）
+   */
+  from?: string;
   /**
    * 行き先が街の面なら、その街（`content/cities.ts` の slug）。**無ければ国の面**。
    * 道（`href`）は表に書かない（M-6）——下の `openKeys` が、この鍵から組む
@@ -94,18 +102,18 @@ export type Stay = {
   to: string;
   /** ひとこと。表紙の「これから」などに出す1行（W2 から使う） */
   note?: string;
-  /** その国の案内の面 */
-  guide?: StayGuide;
+  /** その国の案内の面。**街ごとに1本**、`from` の順（滞在は国ごと。1つの国で街を移っても行は割らない） */
+  guides?: StayGuide[];
 };
 
-/** 表に人が書く行の形。道（`guide.href`）と鍵つきの街（`towns`）は持たない——読み込んだときに組む */
-type StayRow = Omit<Stay, "guide" | "towns"> & { guide?: Omit<StayGuide, "href"> };
+/** 表に人が書く行の形。道（`guides[].href`）と鍵つきの街（`towns`）は持たない——読み込んだときに組む */
+type StayRow = Omit<Stay, "guides" | "towns"> & { guides?: Omit<StayGuide, "href">[] };
 
 export const STAYS: Stay[] = [
   // ヨーロッパ周遊
-  { country: "france", cities: ["パリ"], from: "2024-10-28", to: "2024-11-07" },
+  { country: "france", cities: ["paris"], from: "2024-10-28", to: "2024-11-07" },
   { country: "netherlands", cities: ["アムステルダム"], from: "2024-11-07", to: "2024-11-12" },
-  { country: "belgium", cities: ["ブリュッセル"], from: "2024-11-13", to: "2024-11-18" },
+  { country: "belgium", cities: ["brussels"], from: "2024-11-13", to: "2024-11-18" },
   { country: "hungary", cities: ["ブダペスト"], from: "2024-11-19", to: "2024-11-24" },
   { country: "austria", cities: ["ウィーン"], from: "2024-11-26", to: "2024-12-02" },
   { country: "slovakia", cities: ["ブラチスラバ"], from: "2024-12-02", to: "2024-12-03" },
@@ -117,18 +125,18 @@ export const STAYS: Stay[] = [
     from: "2025-01-03",
     to: "2025-03-03",
   },
-  { country: "france", cities: ["ルーアン", "モン・サン・ミシェル", "南フランス", "パリ"], from: "2025-03-04", to: "2025-03-19" },
-  { country: "belgium", cities: ["リエージュ"], from: "2025-03-21", to: "2025-03-27" },
-  { country: "germany", cities: ["ケルン"], from: "2025-03-28", to: "2025-03-30" },
+  { country: "france", cities: ["ルーアン", "モン・サン・ミシェル", "south-france", "paris"], from: "2025-03-04", to: "2025-03-19" },
+  { country: "belgium", cities: ["liege"], from: "2025-03-21", to: "2025-03-27" },
+  { country: "germany", cities: ["cologne"], from: "2025-03-28", to: "2025-03-30" },
   // 中東周遊
-  { country: "turkey", cities: ["イスタンブール"], from: "2025-03-30", to: "2025-04-13" },
-  { country: "cyprus", cities: ["ニコシア", "ラルナカ"], from: "2025-04-14", to: "2025-04-23" },
-  { country: "egypt", cities: ["カイロ", "ルクソール", "アスワン", "アブ・シンベル", "シワ"], from: "2025-04-24", to: "2025-05-21" },
-  { country: "cyprus", cities: ["ラルナカ", "パフォス"], from: "2025-05-22", to: "2025-05-26" },
-  { country: "jordan", cities: ["アンマン", "ペトラ", "死海"], from: "2025-05-27", to: "2025-06-25" },
+  { country: "turkey", cities: ["istanbul"], from: "2025-03-30", to: "2025-04-13" },
+  { country: "cyprus", cities: ["nicosia", "larnaca"], from: "2025-04-14", to: "2025-04-23" },
+  { country: "egypt", cities: ["cairo", "luxor", "アスワン", "アブ・シンベル", "siwa"], from: "2025-04-24", to: "2025-05-21" },
+  { country: "cyprus", cities: ["larnaca", "パフォス"], from: "2025-05-22", to: "2025-05-26" },
+  { country: "jordan", cities: ["amman", "petra", "dead-sea"], from: "2025-05-27", to: "2025-06-25" },
   { country: "uae", cities: ["アブダビ"], from: "2025-06-26", to: "2025-06-28" },
   // コーカサス周遊
-  { country: "azerbaijan", cities: ["バクー"], from: "2025-06-29", to: "2025-07-18" },
+  { country: "azerbaijan", cities: ["baku"], from: "2025-06-29", to: "2025-07-18" },
   {
     country: "georgia",
     cities: ["トビリシ", "クタイシ", "ズグディディ", "メスティア", "カズベキ", "ボルジョミ", "バトゥミ"],
@@ -178,27 +186,31 @@ export const STAYS: Stay[] = [
     cities: ["skopje"],
     from: "2026-10-12",
     to: "2026-11-11",
-    guide: {
-      name: "北マケドニア",
-      lead: "海に出ない、山と湖の国。首都の歩きかたと、見どころと、食べもの",
-      icon: "mountain",
-    },
+    guides: [
+      {
+        name: "北マケドニア",
+        lead: "海に出ない、山と湖の国。首都の歩きかたと、見どころと、食べもの",
+        icon: "mountain",
+      },
+    ],
   },
   {
     country: "bulgaria",
     cities: ["sofia"],
     from: "2026-11-12",
     to: "2026-11-20",
-    guide: {
-      name: "ブルガリア・ソフィア",
-      /* 街の面（前の `/bulgaria`。#1228）。国の案内はソフィアの面が兼ねる（国の面 `/travel/bulgaria` は
-         ほかの国と同じ旅の記録で、「行った街」からここへ来る） */
-      city: "sofia",
-      /* 頭はソフィアの面の表紙と同じキャッチ（`content/guidebook/bulgaria-sofia.ts` の `lead`）。
-         後ろは面の題と同じ「観光ガイド」 */
-      lead: "二千年の歴史が足もとに眠る街。観光ガイドと見どころマップ",
-      icon: "church",
-    },
+    guides: [
+      {
+        name: "ブルガリア・ソフィア",
+        /* 街の面（前の `/bulgaria`。#1228）。国の案内はソフィアの面が兼ねる（国の面 `/travel/bulgaria` は
+           ほかの国と同じ旅の記録で、「行った街」からここへ来る） */
+        city: "sofia",
+        /* 頭はソフィアの面の表紙と同じキャッチ（`content/guidebook/bulgaria-sofia.ts` の `lead`）。
+           後ろは面の題と同じ「観光ガイド」 */
+        lead: "二千年の歴史が足もとに眠る街。観光ガイドと見どころマップ",
+        icon: "church",
+      },
+    ],
   },
   /* ルーマニア。あやとが 2026-11-21 に着いた。**予定の日（`content/plans.ts` の `romania`）ではなく、配信で確かめた日。**
        1. 11-20 の配信で「明日ルーマニア行きます」「現地 13 時のバス、7時間」
@@ -215,17 +227,82 @@ export const STAYS: Stay[] = [
   {
     country: "romania",
     name: "ルーマニア",
-    cities: [],
+    /* ティミショアラは入口の面（ADR 0045。記事だけの街）。12-06 の朝の乗り換えの記事があるので鍵を足した（制作 #1668） */
+    cities: ["timisoara"],
     from: "2026-11-21",
+    to: "2026-12-05",
+    guides: [
+      {
+        name: "ルーマニア・ブカレスト",
+        city: "bucharest",
+        /* 頭はブカレストの面の表紙と同じキャッチ（`content/guidebook/romania-bucharest.ts` の `lead`）。後ろは面の題と同じ
+           （ソフィアの行と同じ形）。絵は表紙の写真のアテネ音楽堂 */
+        lead: "「東欧のパリ」と称えられた街。観光ガイドと見どころマップ",
+        icon: "theater",
+      },
+    ],
+  },
+  /* セルビア。あやとは 2026-12-02 に「12/5からセルビアのベオグラードの導線を繋げて」「12/5にブカレストは『これから』の予定から
+     終わるように」と言った。**それは画面の切り替えの日**で、付箋とテーマ（`content/themes.ts`）が 12-05 で切り替わる。
+
+     **この表は居た日。** 12-05 には現地 17:50 から「🇷🇴ルーマニア最終日！バパナシ食べに行こか！」（`1wQXy-RaWN4`）を
+     ルーマニアから配信していたので、ルーマニアの行の `to` は 12-05（2026-12-06 に直した。前は 12-04 で、12-05 の
+     ルーマニアの配信2本がセルビアに数えられていた）。セルビアの `from` の 12-06 は**配信で確かめた日**（2026-12-08 に確かめた）:
+       1. 12-06 の配信（`j1xXGb6KfDc`）は現地 07:20 に始まる、ティミショアラの朝（まだルーマニア）
+       2. 12-07 の「🇷🇸セルビアつきました！」（`L0B8yAUmF04`）が現地 13:59 に始まり、「昨日の夜ぐらいに着きました」
+          「昨日10時間もバスかかった」と言っている
+     国境を越えたのは 12-06 の昼から夜のバスの中で、**現地の暦で 12-06**。境目の日は入った国が取るので `from` は 12-06。
+     1 の1本は（日本の暦で 12-06 なので）セルビアに数えられる。ずれるのは1本ぶんで、ルーマニアの行の 2 と同じ形。
+
+     **街はまだ書かない**（歩き終わってから書く。上の「行の決まり」）。 */
+  {
+    country: "serbia",
+    name: "セルビア",
+    cities: [],
+    from: "2026-12-06",
+    /* 12-12 の朝ベオグラード 09:00 発のバスでクロアチアへ（FlixBus。予約済み。#1618）。境目の日は入った国が取る
+       ので、セルビアの最後の日は 12-12 の前日の 12-11 まで数えるが、**書くのはバスの出る日**（上の「行の決まり」） */
+    to: "2026-12-12",
+    guides: [
+      {
+        name: "セルビア・ベオグラード",
+        city: "belgrade",
+        /* 頭はベオグラードの面の表紙と同じキャッチ（`content/guidebook/serbia-belgrade.ts` の `lead`）。後ろは面の題と同じ */
+        lead: "ドナウとサヴァに抱かれた白い町。観光ガイドと見どころマップ",
+        icon: "castle",
+      },
+    ],
+  },
+  /* クロアチア。旅程は #1618 で決まった（予約済み）: 12/12 ベオグラード 09:00 → スプリト 20:35（FlixBus）、
+     12/12〜12/19 スプリト、12/19 → ドゥブロヴニク（FlixBus）、12/19〜12/26 ドゥブロヴニク。
+     `from` は**まだ予定の日**——クロアチアからの最初の配信で着いた日を確かめたら書き直す（セルビアの行のように）。
+     **滞在は国ごと**（M-13）なので、スプリトとドゥブロヴニクを2行に割らない。街ごとの案内は `guides` の `from` で切る。
+     国の記録（`content/countries.ts`）がまだ無いので `name` を持つ。街はまだ書かない（歩き終わってから）。
+
+     案内はスプリト（`from` は無し＝滞在の初日から）とドゥブロヴニク（12/19〜）。 */
+  {
+    country: "croatia",
+    name: "クロアチア",
+    cities: [],
+    from: "2026-12-12",
     to: "",
-    guide: {
-      name: "ルーマニア・ブカレスト",
-      city: "bucharest",
-      /* 頭はブカレストの面の表紙と同じキャッチ（`content/guidebook/romania-bucharest.ts` の `lead`）。後ろは面の題と同じ
-         （ソフィアの行と同じ形）。絵は表紙の写真のアテネ音楽堂 */
-      lead: "「東欧のパリ」と称えられた街。観光ガイドと見どころマップ",
-      icon: "theater",
-    },
+    guides: [
+      {
+        name: "クロアチア・スプリト",
+        city: "split",
+        /* 頭はスプリトの面の表紙と同じキャッチ（`content/guidebook/croatia-split.ts` の `lead`）。後ろは面の題と同じ */
+        lead: "「地中海の花」と称えられた街。観光ガイドと見どころマップ",
+        icon: "castle",
+      },
+      {
+        name: "クロアチア・ドゥブロヴニク",
+        city: "dubrovnik",
+        from: "2026-12-19",
+        /* 頭はドゥブロヴニクの面の表紙と同じキャッチ（`content/guidebook/croatia-dubrovnik.ts` の `lead`）。後ろは面の題と同じ */
+        lead: "「アドリア海の真珠」と称えられた街。観光ガイドと見どころマップ",
+        icon: "sea",
+      },
+    ],
   },
 ] satisfies StayRow[] as Stay[];
 
@@ -253,8 +330,12 @@ export function stayKeyProblems(stays: Stay[], cities = CITIES): string[] {
       const named = mine.find((c) => c.name === t);
       if (named) out.push(`M-6: ${s.country}（${s.from}）の街「${t}」は名簿に在るので、名前ではなく slug（${named.slug}）で書く`);
     }
-    const g = s.guide?.city;
-    if (g && !mine.some((c) => c.slug === g)) out.push(`M-15: ${s.country}（${s.from}）の案内の街 ${g} が街の名簿に無い`);
+    for (const g of s.guides ?? []) {
+      if (g.city && !mine.some((c) => c.slug === g.city)) out.push(`M-15: ${s.country}（${s.from}）の案内の街 ${g.city} が街の名簿に無い`);
+    }
+    const froms = (s.guides ?? []).map((g) => g.from ?? s.from);
+    if (froms.some((f, i) => i > 0 && f <= froms[i - 1]))
+      out.push(`${s.country}（${s.from}）の案内が from の順に並んでいない（同じ日に2本は置けない）`);
   }
   return out;
 }
@@ -269,5 +350,10 @@ for (const s of STAYS) {
     return c ? { name: c.name, city: c.slug } : { name: t };
   });
   s.cities = s.towns.map((t) => t.name);
-  if (s.guide) s.guide.href = s.guide.city ? hrefOf("/travel/<国>/<街>", s.country, s.guide.city) : hrefOf("/travel/<国>", s.country);
+  if (s.guides) {
+    /* **下書きの街（`draft`）の案内は、どこからも引かない**（M-33）。落とすのはここ1か所——表紙・島の札・足もと・今日の便り・
+       カードの行き先は、どれも開いたあとの `guides` を読む。印を外す日（`cities.ts` の `draft` を消す日）に出る側へ倒れる */
+    s.guides = s.guides.filter((g) => !(g.city && CITIES.find((c) => c.country === s.country && c.slug === g.city)?.draft));
+    for (const g of s.guides) g.href = g.city ? hrefOf("/travel/<国>/<街>", s.country, g.city) : hrefOf("/travel/<国>", s.country);
+  }
 }

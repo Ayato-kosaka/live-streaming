@@ -398,13 +398,18 @@ def leg_place_no_downgrade(b: Bench):
     (d / "post_A.json").write_text(json.dumps({"tiktok": {"caption": "題\n本文"}}), encoding="utf-8")
     saved = sys.modules.get("ec2")
     sys.modules["ec2"] = m
+    # 出す前の関所（preflight.py。記事・BGM・往復）は、ここで見るもの（道具の置き直し）ではないので通す。
+    # 関所そのものは tools/shorts/post/ の見張りが見ている
+    saved_pf = sys.modules.get("preflight")
+    sys.modules["preflight"] = types.SimpleNamespace(send_problems=lambda *a, **k: [], Path=Path)
     try:
         with quiet() as buf:
             post = _load(f"post_under_test_{b.n}", ROOT / "tools" / "shorts" / "post" / "post.py")
             post.subprocess = types.SimpleNamespace(run=lambda *a, **k: types.SimpleNamespace(returncode=0))
             post.tempfile = types.SimpleNamespace(mkdtemp=lambda: str(d))
             try:
-                rc = post.cmd_send(types.SimpleNamespace(dir=str(d), option="A", video="vid"))
+                rc = post.cmd_send(types.SimpleNamespace(dir=str(d), option="A", video="vid",
+                                                         edit=None, rounds_why=None))
             except SystemExit as e:
                 rc = f"落ちた: {e}"
     finally:
@@ -412,6 +417,10 @@ def leg_place_no_downgrade(b: Bench):
             sys.modules.pop("ec2", None)
         else:
             sys.modules["ec2"] = saved
+        if saved_pf is None:
+            sys.modules.pop("preflight", None)
+        else:
+            sys.modules["preflight"] = saved_pf
     others = sorted(p.name for p in f.live.parent.iterdir() if p.name != "cdp.py")
     out.append((f"post.py send・EC2 が大きい番号: cdp.py は置かず、ほかの道具は置く（rc {rc}・{others}）",
                 rc == 0 and sha(f.live) == sha_text(v3) and "yt_post.py" in others and "置かなかった" in buf.getvalue()))

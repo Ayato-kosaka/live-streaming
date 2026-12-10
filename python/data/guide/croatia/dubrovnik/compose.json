@@ -1,0 +1,137 @@
+{
+ "_meta": {
+  "何か": "ドゥブロヴニクのガイドブックの面（/travel/croatia/dubrovnik）の組み立て。材料（guidebook.json）にあるのは事実で、ここにあるのは選びかたと並べかただけ。焼くのは python/guidebook_bake.py",
+  "行く前": "行っていない街なので、カード・話・一言は無い（行ったら足す）",
+  "どんな街": "問いは日本語の頁がドゥブロヴニクを語る3つ（材料の about.why_src）。前の街の問いを写していない。お金・言葉は入れない",
+  "題": "「ドゥブロヴニク観光ガイド」が頭（docs/island-misses.md #332・#333）",
+  "キャッチ": "型3『◯◯』と称えられた街（docs/guide-copy.md 2章）。手本にした人の文言: 「『ドナウの真珠』と称えられる歴史都市ブダペスト」",
+  "人物像": "読む人で決めた（安く回る個人旅行者。あやとの好みではない。#326）"
+ },
+ "title": "ドゥブロヴニク観光ガイド【2026年】見どころマップ・やりたいこと・グルメ｜クロアチア",
+ "description": {
+  "text": "クロアチアの港町ドゥブロヴニクの観光ガイド。見どころマップと、やりたいこと{todo}つ（城壁を歩く、スルジ山のロープウェイ、ロクルム島、ダルマチアの海の幸）、黒いリゾットとロザタ。",
+  "facts": []
+ },
+ "persona": [
+  "バルカンを周る20〜30代の個人旅行者。ドゥブロヴニクに何日寄って何をするか決めかねている（いちばん大事な読み手）",
+  "モスタルやコトルへの日帰りの拠点を探している人",
+  "城壁やロープウェイの値段と、物価の高さが気になる人"
+ ],
+ "terms": [
+  "ドゥブロヴニク 観光",
+  "ドゥブロヴニク 見どころ",
+  "ドゥブロヴニク 地図",
+  "ドゥブロヴニク 観光 モデルコース",
+  "ドゥブロヴニク 城壁 値段"
+ ],
+ "published": "2026-12-04",
+ "cover": {
+  "catch": 0
+ },
+ "cards": {},
+ "say": {},
+ "items": {},
+ "about": {
+  "pearl": {
+   "q": "なぜ「アドリア海の真珠」？",
+   "icon": "plaza"
+  },
+  "got": {
+   "q": "ゲーム・オブ・スローンズの街？",
+   "icon": "castle"
+  },
+  "siege": {
+   "q": "街は何を守り抜いた？",
+   "icon": "museum"
+  }
+ },
+ "areas": {
+  "pile": {
+   "color": "#ffd98a",
+   "plan": [
+    2,
+    1,
+    2
+   ]
+  },
+  "old-town": {
+   "color": "#d9ccf5",
+   "plan": [
+    3,
+    1,
+    2
+   ]
+  },
+  "harbour": {
+   "color": "#ffc4d2",
+   "plan": [
+    1,
+    1,
+    2
+   ]
+  }
+ },
+ "summary": {
+  "season": {
+   "icon": "sun",
+   "value": "5〜10月",
+   "lead": "平年の最高気温が21〜28℃",
+   "to": "#guide-season"
+  },
+  "safety": {
+   "icon": "key",
+   "value": "比較的安全",
+   "lead": "夏は観光地のスリに注意",
+   "to": "#guide-safety"
+  },
+  "budget": {
+   "icon": "wallet",
+   "label": "乗り物の目安",
+   "value": "1回1.73ユーロ",
+   "lead": "市バスは1時間有効で1.73ユーロ",
+   "to": "#budget"
+  },
+  "transit": {
+   "icon": "bus",
+   "value": "旧市街は歩行者専用",
+   "lead": "市バスはピレ門まで",
+   "to": "#guide-transit"
+  }
+ },
+ "guides": {
+  "airport": {
+   "icon": "plane",
+   "lead": "空港バスは片道10ユーロ"
+  },
+  "transit": {
+   "icon": "bus",
+   "lead": "旧市街は車が入れない"
+  },
+  "pay": {
+   "icon": "currency",
+   "lead": "通貨はユーロ"
+  },
+  "safety": {
+   "icon": "key",
+   "lead": "夏のスリと滑る石畳に注意"
+  },
+  "sim": {
+   "icon": "sim",
+   "lead": "4Gはどの会社でもつながる"
+  },
+  "phrases": {
+   "icon": "phrase"
+  }
+ },
+ "season": {
+  "lead": "歩きやすいのは5〜10月"
+ },
+ "pack": {
+  "passport": "passport",
+  "cash": "coin",
+  "shoes": "shoes",
+  "warm": "jacket",
+  "bottle": "bottle",
+  "insurance": "firstaid"
+ }
+}

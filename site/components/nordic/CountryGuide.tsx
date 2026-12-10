@@ -89,7 +89,9 @@ function Spot({ s, k, thumb }: { s: NordicSpot; k?: SpotKey; thumb?: string }) {
           {(s.img || k?.n != null || k?.far) && (
             <span className="nspot-fig">
               {s.img ? (
-                <img className="nspot-th" src={thumb ?? s.thumb} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                /* 写真は飾りではなく中身（その場所の写真。画像検索の素材）なので、被写体の名前を alt に（2026-12-08。
+                   前は空で、国の面・北欧の面の写真 254枚が名無しだった）。見張りは `python/seo_audit.py` の `img-photo-blank=0` */
+                <img className="nspot-th" src={thumb ?? s.thumb} alt={s.title} loading="lazy" referrerPolicy="no-referrer" />
               ) : (
                 <span className="nspot-th" aria-hidden="true" />
               )}
@@ -284,7 +286,8 @@ export default async function CountryGuide({ slug }: { slug: string }) {
       </Panel>
       {hero?.big && (
         <div className="nchero is-plate">
-          <img src={hero.big} alt="" loading="lazy" referrerPolicy="no-referrer" />
+          {/* 表紙の写真にも被写体の名前（すぐ下の出どころの字と同じ名前）。`Spot` の段の頭と同じ理由 */}
+          <img src={hero.big} alt={hero.title} loading="lazy" referrerPolicy="no-referrer" />
           <span className="nchero-credit">{hero.title} — Wikimedia Commons</span>
         </div>
       )}

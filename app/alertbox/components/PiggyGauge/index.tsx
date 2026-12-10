@@ -1,10 +1,12 @@
 import React, { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { PiggyBank } from "./PiggyBank";
+import { PipoTreat } from "./PipoTreat";
 import type { Season } from "../../season/useSeason";
 import { ThemedGauge } from "../../season/ThemedGauge";
 import { KuroBank } from "../../season/bank/KuroBank";
 import { CastleBank } from "../../season/bank/CastleBank";
+import { XmasBank } from "../../season/bank/XmasBank";
 import { useStableWindow } from "../../season/useBoxSize";
 
 export type PiggyGaugeProps = {
@@ -13,7 +15,10 @@ export type PiggyGaugeProps = {
   label: string; // ラベル（例: "なに食べよの広告費"）
   /** 季節テーマ。無い日・絵が読めなかった日は豚のまま */
   season?: Season;
-  /** 出す前のアラートがあるか（11月の城が、アラート明けまで額の増えを取っておくため。豚は使わない） */
+  /**
+   * 出す前のアラートがあるか。アラート明けまで額の増えを取っておくため（明けて出直したとき、前の額より増えていたら
+   * ちゅ～るを飛ばす。豚は `PipoTreat`、11月の城は `CastleBank`。豚そのものの溜まり方には使わない）
+   */
   alertPending?: boolean;
 };
 
@@ -84,6 +89,24 @@ export const PiggyGauge: React.FC<PiggyGaugeProps> = ({
     );
     /* 絵を重ねる貯金箱（11月のブラン城）。0%・100% の城の絵は上のコマ（bank）を使い、ピポ・旗・字の台は
        CastleBank が自分で読む。読めなければ、コマ送り（0% に 100% を下から溜める）に落ちる */
+    /* 12月の貯金箱（スノードーム）。部品は XmasBank が自分で読む。
+       読めなければ、コマ送り（スノードームの 0% に 100% を下から溜める）に落ちる */
+    const xb = season.theme.xmasBank;
+    if (xb) {
+      return (
+        <View style={styles.container}>
+          <XmasBank
+            theme={season.theme}
+            def={xb}
+            currentAmount={currentAmount}
+            targetAmount={targetAmount}
+            label={label}
+            alertPending={!!alertPending}
+            fallback={themed}
+          />
+        </View>
+      );
+    }
     const cb = season.theme.castleBank;
     if (cb) {
       return (
@@ -149,6 +172,14 @@ export const PiggyGauge: React.FC<PiggyGaugeProps> = ({
               {/* 下部：ラベル */}
               <Text style={styles.bottomText}>{label}</Text>
             </View>
+
+            {/* アラート明けだけ、豚のおしりの横でピポがちゅ～るを受け取る（#1478）。ふだんは何も描かない */}
+            <PipoTreat
+              width={gaugeWidth}
+              height={gaugeHeight}
+              amount={currentAmount}
+              alertPending={!!alertPending}
+            />
           </View>
         </View>
 

@@ -44,7 +44,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return share({
     key: "streams",
     title: fitTitle(`${t.name} — ${t.short.replace(/。$/, "")}`, `${t.name} — あやとの配信の型`, t.name),
-    description: lead(t.lead, "どういう回かと、まず見てほしい3本のアーカイブ。"),
+    /* 80字に届かない型は、面の数の札（その型をやり続けて島に残ったもの）を足す（2026-12-08） */
+    description: lead(
+      t.lead,
+      "どういう回かと、まず見てほしい3本のアーカイブ。",
+      `${figures(slug)
+        .filter((f) => typeof f.n === "number" || typeof f.n === "string")
+        .map((f) => `${f.label}${f.n}${f.unit ?? ""}（${f.note}）`)
+        .join("、")}。`,
+    ),
     path: `/streams/${slug}`,
   });
 }
@@ -69,7 +77,7 @@ const BEAT_ART: Record<string, React.ComponentType<{ size?: number }>[]> = {
  * どの型にも同じ「配信◯本」を出しても何も分からないので、
  * 型ごとに数えられるものだけを数える。数えられない型は出さない。
  */
-function figures(slug: string) {
+function figures(slug: string): { n: React.ReactNode; unit?: string; label: string; note: string }[] {
   const cookingStreams = COOKING_STREAMS;
   const kitchens = new Set(RECIPES.map((r) => r.country)).size;
   switch (slug) {

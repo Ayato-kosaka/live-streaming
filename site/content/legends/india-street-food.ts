@@ -9,16 +9,16 @@ import type { LegendBook } from "./types";
 export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
 {
  "slug": "india-street-food",
- "updated": "2026-11-23",
+ "updated": "2026-12-07",
  "meta": {
   "title": "インド屋台飯100食、食べるまで出られません【インド・スリランカ2027】",
-  "description": "2027年1月15日ごろムンバイから入り、インドとスリランカで100食を食べ終わるまで出られない旅の企画。ビリヤニやチャイが街でどう変わるかを毎晩の配信で食べ比べる。食べるべき100品の値段と店も載せた。",
+  "description": "2027年1月14日にムンバイから入り、インドとスリランカで100食を食べ終わるまで出られない旅の企画。ビリヤニやチャイが街でどう変わるかを毎晩の配信で食べ比べる。食べるべき100品の値段と店も載せた。",
   "h1": "インド屋台飯100食、食べるまで出られません",
   "sub": "100食目はどこで食べる？",
-  "start": "2027-01-15",
+  "start": "2027-01-14",
   "from": "ムンバイ"
  },
- "start": "2027年1月15日ごろ ムンバイから",
+ "start": "2027年1月14日 ムンバイから",
  "goal": {
   "n": 100,
   "unit": "食"
@@ -30,7 +30,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
   "regions": "地域ごとの料理の違い",
   "compare": "街ごとの食べ比べ",
   "dishes": "食べるべき100品",
-  "route": "回りかた",
+  "route": "回りかた（検討中）",
   "sights": "見ておきたい5か所",
   "tips": "屋台でお腹を壊さないコツ",
   "faq": "よくある質問"
@@ -47,20 +47,14 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
   "dishes": "よく食べるもの"
  },
  "rules": [
-  "2027年1月15日ごろムンバイから入る",
+  "2027年1月14日にムンバイから入る",
   "屋台でも食堂でも1回の食事を1食と数える",
   "ターリーやミールスの定食もまとめて1食",
   "100食目を食べるまでインドとスリランカから出ない",
   "ガイドの100品は全部食べなくてよい"
  ],
- "quote": {
-  "text": "カレーって言葉じゃ足りひんのよ。",
-  "date": "2026-08-02",
-  "at": "0:25:30",
-  "v": "v1PRwv1CWO0",
-  "t": 1530,
-  "cite": "2026年8月2日の配信 0:25:30"
- },
+ "empty": "旅が始まったら、食べた順にここへ足していきます。",
+ "notes": "インドでこれやって",
  "words": [
   {
    "id": "dal",
@@ -76,7 +70,11 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "Wikipedia「Indian cuisine」",
      "url": "https://en.wikipedia.org/wiki/Indian_cuisine"
     }
-   ]
+   ],
+   "match": [
+    "ダル"
+   ],
+   "dish": "dal-makhani-kesar"
   },
   {
    "id": "biryani",
@@ -88,7 +86,11 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "Wikipedia「Biryani」",
      "url": "https://en.wikipedia.org/wiki/Biryani"
     }
-   ]
+   ],
+   "match": [
+    "ビリヤニ"
+   ],
+   "dish": "hyderabadi-biryani"
   },
   {
    "id": "mutton",
@@ -104,6 +106,9 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "Wikipedia「Indian cuisine」",
      "url": "https://en.wikipedia.org/wiki/Indian_cuisine"
     }
+   ],
+   "match": [
+    "マトン"
    ]
   },
   {
@@ -128,6 +133,9 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "Wikipedia「Chaat」",
      "url": "https://en.wikipedia.org/wiki/Chaat"
     }
+   ],
+   "match": [
+    "マサラ"
    ]
   },
   {
@@ -148,7 +156,11 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "Wikipedia「South Indian cuisine」",
      "url": "https://en.wikipedia.org/wiki/South_Indian_cuisine"
     }
-   ]
+   ],
+   "match": [
+    "ターリー"
+   ],
+   "dish": "gujarati-thali"
   },
   {
    "id": "roti-naan",
@@ -172,6 +184,10 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "Wikipedia「Indian cuisine」",
      "url": "https://en.wikipedia.org/wiki/Indian_cuisine"
     }
+   ],
+   "match": [
+    "ロティ",
+    "ナン"
    ]
   },
   {
@@ -192,7 +208,11 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "Wikipedia「Tamil cuisine」",
      "url": "https://en.wikipedia.org/wiki/Tamil_cuisine"
     }
-   ]
+   ],
+   "match": [
+    "ドーサ"
+   ],
+   "dish": "benne-masala-dosa"
   },
   {
    "id": "sambar",
@@ -208,6 +228,9 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "Wikipedia「Tamil cuisine」",
      "url": "https://en.wikipedia.org/wiki/Tamil_cuisine"
     }
+   ],
+   "match": [
+    "サンバル"
    ]
   },
   {
@@ -228,6 +251,9 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "Wikipedia「Bengali cuisine」",
      "url": "https://en.wikipedia.org/wiki/Bengali_cuisine"
     }
+   ],
+   "match": [
+    "パニール"
    ]
   },
   {
@@ -244,6 +270,9 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "Wikipedia「Rajasthani cuisine」",
      "url": "https://en.wikipedia.org/wiki/Rajasthani_cuisine"
     }
+   ],
+   "match": [
+    "ギー"
    ]
   },
   {
@@ -264,7 +293,11 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "hungrylankan.com",
      "url": "https://www.hungrylankan.com/recipes/sri-lankan-milk-tea/"
     }
-   ]
+   ],
+   "match": [
+    "チャイ"
+   ],
+   "dish": "bhaar-chai"
   },
   {
    "id": "lassi",
@@ -284,6 +317,167 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
      "name": "timeout.com",
      "url": "https://www.timeout.com/india/restaurants/amritsar-food-guide"
     }
+   ],
+   "match": [
+    "ラッシー"
+   ],
+   "dish": "lassi-amritsar"
+  },
+  {
+   "id": "pav",
+   "name": "パオ",
+   "lead": "ポルトガル人が伝えた柔らかい小さなパン",
+   "body": "パオはムンバイの屋台で揚げものや煮込みを挟む、柔らかい小さなパン。16世紀にゴアへ来たポルトガル人が伝えたとされ、名前はポルトガル語のパン（pão）から来ている。いくつかがくっついた形で焼き、ちぎって使う。",
+   "src": [
+    {
+     "name": "Wikipedia「Pav」",
+     "url": "https://en.wikipedia.org/wiki/Pav"
+    }
+   ],
+   "match": [
+    "パオ"
+   ]
+  },
+  {
+   "id": "chutney",
+   "name": "チャツネ",
+   "lead": "料理の横に添える緑や茶色のたれ",
+   "body": "チャツネは香草・果物・豆・ココナッツなどをすりつぶしたり煮詰めたりした添えもの。屋台ではミントとコリアンダーの緑のチャツネと、タマリンドの甘酸っぱい茶色のチャツネが多い。南インドのドーサやイドリには、ココナッツのチャツネが付く。",
+   "src": [
+    {
+     "name": "Wikipedia「Chutney」",
+     "url": "https://en.wikipedia.org/wiki/Chutney"
+    }
+   ],
+   "match": [
+    "チャツネ"
+   ]
+  },
+  {
+   "id": "tamarind",
+   "name": "タマリンド",
+   "lead": "甘酸っぱい果肉を汁やたれに使う豆の実",
+   "body": "タマリンドはマメ科の木の実で、さやの中の茶色い果肉が甘酸っぱい。インドでは果肉を水に溶いて、サンバルやラッサムの酸味、パニプリの水、茶色いチャツネに使う。",
+   "src": [
+    {
+     "name": "Wikipedia「Tamarind」",
+     "url": "https://en.wikipedia.org/wiki/Tamarind"
+    }
+   ],
+   "match": [
+    "タマリンド"
+   ]
+  },
+  {
+   "id": "paratha",
+   "name": "パラータとパロッタ",
+   "lead": "油を塗って重ねて焼く平たいパン",
+   "body": "パラータは全粒粉の生地に油やギーを塗って折りたたみ、鉄板で焼く北インドのパン。じゃがいもなどを詰めることもある。パロッタはケーララとタミル・ナードゥで食べるパンで、精製した小麦粉の生地を薄くのばして渦に巻き、層にして焼く。",
+   "src": [
+    {
+     "name": "Wikipedia「Paratha」",
+     "url": "https://en.wikipedia.org/wiki/Paratha"
+    },
+    {
+     "name": "Wikipedia「Parotta」",
+     "url": "https://en.wikipedia.org/wiki/Parotta"
+    }
+   ],
+   "match": [
+    "パラータ",
+    "パロッタ"
+   ],
+   "dish": "paratha-old-delhi"
+  },
+  {
+   "id": "idli",
+   "name": "イドリ",
+   "lead": "米と豆の発酵生地を型で蒸した白い円盤",
+   "body": "イドリは米と黒いウラド豆を水に漬けてすりつぶし、一晩おいて発酵させた生地を、丸いくぼみの型で蒸したもの。南インドの朝ごはんで、サンバルやココナッツのチャツネを付けて食べる。",
+   "src": [
+    {
+     "name": "Wikipedia「Idli」",
+     "url": "https://en.wikipedia.org/wiki/Idli"
+    }
+   ],
+   "match": [
+    "イドリ"
+   ],
+   "dish": "murugan-idli"
+  },
+  {
+   "id": "tandoor",
+   "name": "タンドール",
+   "lead": "炭火で熱する粘土の筒の形の窯",
+   "body": "タンドールは粘土で作った筒の形の窯で、底で炭や薪を燃やす。ナンやクルチャは生地を内側の壁に貼り付けて焼き、肉は串に刺して中に吊るして焼く。パンジャーブで使われてきた窯で、1947年の分離のあとデリーに広まった。",
+   "src": [
+    {
+     "name": "Wikipedia「Tandoor」",
+     "url": "https://en.wikipedia.org/wiki/Tandoor"
+    }
+   ],
+   "match": [
+    "タンドール"
+   ]
+  },
+  {
+   "id": "basmati",
+   "name": "バスマティ",
+   "lead": "炊くと粒が長くのびる香りのよい米",
+   "body": "バスマティはインドとパキスタンで作る細長い米。炊くと粒がさらに長くのび、くっつかずにぱらりとする。北インドのビリヤニやプラオに使う。南インドには小粒の米で炊くビリヤニもある。",
+   "src": [
+    {
+     "name": "Wikipedia「Basmati」",
+     "url": "https://en.wikipedia.org/wiki/Basmati"
+    }
+   ],
+   "match": [
+    "バスマティ"
+   ]
+  },
+  {
+   "id": "curry-leaf",
+   "name": "カレーリーフ",
+   "lead": "南インドの料理に入る香りの強い木の葉",
+   "body": "カレーリーフはミカン科の木（オオバゲッキツ）の葉。油で熱して香りを出し、南インドとスリランカのサンバル、ラッサム、ココナッツの料理に入れる。カレー粉とは別のもの。",
+   "src": [
+    {
+     "name": "Wikipedia「Curry tree」",
+     "url": "https://en.wikipedia.org/wiki/Curry_tree"
+    }
+   ],
+   "match": [
+    "カレーリーフ"
+   ]
+  },
+  {
+   "id": "sev",
+   "name": "セヴ",
+   "lead": "ひよこ豆の粉で作る細くてカリカリの揚げ麺",
+   "body": "セヴはひよこ豆の粉の生地を、穴の空いた型から油に押し出して揚げた細い麺。カリカリしていて、ベルプリやチャートの上に山盛りにかける。",
+   "src": [
+    {
+     "name": "Wikipedia「Sev (food)」",
+     "url": "https://en.wikipedia.org/wiki/Sev_(food)"
+    }
+   ],
+   "match": [
+    "セヴ"
+   ]
+  },
+  {
+   "id": "rasam",
+   "name": "ラッサム",
+   "lead": "タマリンドと胡椒で煮た酸っぱくて辛い汁",
+   "body": "ラッサムはタマリンドの汁にトマト・黒胡椒・クミンなどを入れて煮た、さらりとした汁。南インドではご飯にかけて食べ、ミールスやサディヤではサンバルの次に出る。",
+   "src": [
+    {
+     "name": "Wikipedia「Rasam」",
+     "url": "https://en.wikipedia.org/wiki/Rasam"
+    }
+   ],
+   "match": [
+    "ラッサム"
    ]
   }
  ],
@@ -329,7 +523,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
     "goan-fish-thali",
     "pork-vindaloo"
    ],
-   "body": "ムンバイの屋台の柱は揚げものとパオ。パオはポルトガルが持ち込んだパンで、ゴアから広まった。グジャラートは菜食の人が多く、ダルにも砂糖を入れる。ゴアのカトリックの料理はヤシの酢で酸っぱくし、豚も使う。",
+   "body": "ムンバイの屋台は揚げものとパオが中心。パオはポルトガルが持ち込んだパンで、ゴアから広まった。グジャラートは菜食の人が多く、ダルにも砂糖を入れる。ゴアのカトリックの料理はヤシの酢で酸っぱくし、豚も使う。",
    "src": [
     {
      "name": "Wikipedia「Maharashtrian cuisine」",
@@ -443,6 +637,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
   {
    "id": "biryani",
    "title": "ビリヤニ6都市食べ比べ",
+   "what": "ビリヤニは、香辛料に漬けた肉と米を重ねて鍋ごと蒸す米の料理。",
    "lead": "米の粒と蒸しかたが街ごとに違う",
    "items": [
     {
@@ -504,6 +699,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
   {
    "id": "panipuri",
    "title": "ゴルガッパとプチュカとパニプリ",
+   "what": "ゴルガッパ・プチュカ・パニプリは、同じ揚げ玉の土地ごとの呼び名。空洞の玉に穴を開け、具と酸っぱい水を入れて一口で食べる。",
    "lead": "同じ一口でも皮と具と水が街で違う",
    "items": [
     {
@@ -529,7 +725,8 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
   {
    "id": "winter-foam",
    "title": "冬だけの牛乳の泡のお菓子めぐり",
-   "lead": "同じ菓子が3つの街で別の名前になる",
+   "what": "マライヨ・マッカン・マライ・ダウラット・キ・チャートは、冬の夜に牛乳を露に当てて泡立てる同じ菓子の、街ごとの呼び名。",
+   "lead": "器と香りとのせるものが街で違う",
    "items": [
     {
      "dish": "malaiyo",
@@ -562,6 +759,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
   {
    "id": "chai-coffee-tea",
    "title": "チャイとコーヒーと紅茶を飲み比べ",
+   "what": "チャイは紅茶を牛乳で煮出して砂糖で甘くした飲みもの。タミル・ナードゥではコーヒー、スリランカでは香辛料を入れない紅茶をよく飲む。",
    "lead": "器と淹れかたに街が出る毎日の一杯",
    "items": [
     {
@@ -611,7 +809,8 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
   {
    "id": "appam-hopper",
    "title": "アッパムとホッパーを味わおう",
-   "lead": "米粉とココナッツミルクの同じ生地",
+   "what": "アッパムとホッパーは、米粉とココナッツミルクの発酵生地を丸い鍋で焼く同じ料理の、ケーララとスリランカでの呼び名。",
+   "lead": "かけるものとのせるものが違う",
    "items": [
     {
      "dish": "appam-stew",
@@ -662,7 +861,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "west"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Vada+pav+%2F+%E0%A4%B5%E0%A4%A1%E0%A4%BE+%E0%A4%AA%E0%A4%BE%E0%A4%B5+%E3%83%A0%E3%83%B3%E3%83%90%E3%82%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Vada+pav+%2F+%E0%A4%B5%E0%A4%A1%E0%A4%BE+%E0%A4%AA%E0%A4%BE%E0%A4%B5+%E3%83%A0%E3%83%B3%E3%83%90%E3%82%A4",
    "src": [
     {
      "name": "hostelworld.com",
@@ -702,7 +901,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "west"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Pav+bhaji+%2F+%E0%A4%AA%E0%A4%BE%E0%A4%B5+%E0%A4%AD%E0%A4%BE%E0%A4%9C%E0%A5%80+%E3%83%A0%E3%83%B3%E3%83%90%E3%82%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Pav+bhaji+%2F+%E0%A4%AA%E0%A4%BE%E0%A4%B5+%E0%A4%AD%E0%A4%BE%E0%A4%9C%E0%A5%80+%E3%83%A0%E3%83%B3%E3%83%90%E3%82%A4",
    "src": [
     {
      "name": "livetheworld.com",
@@ -742,7 +941,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "west"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Misal+pav+%2F+%E0%A4%AE%E0%A4%BF%E0%A4%B8%E0%A4%B3+%E0%A4%AA%E0%A4%BE%E0%A4%B5+%E3%83%A0%E3%83%B3%E3%83%90%E3%82%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Misal+pav+%2F+%E0%A4%AE%E0%A4%BF%E0%A4%B8%E0%A4%B3+%E0%A4%AA%E0%A4%BE%E0%A4%B5+%E3%83%A0%E3%83%B3%E3%83%90%E3%82%A4",
    "src": [
     {
      "name": "curlytales.com",
@@ -786,7 +985,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "west"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Gujarati+thali+%E3%83%A0%E3%83%B3%E3%83%90%E3%82%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Gujarati+thali+%E3%83%A0%E3%83%B3%E3%83%90%E3%82%A4",
    "src": [
     {
      "name": "oteats.outlooktraveller.com",
@@ -834,7 +1033,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "west"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Berry+pulao+%28Britannia+%26+Co.%29+%E3%83%A0%E3%83%B3%E3%83%90%E3%82%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Berry+pulao+%28Britannia+%26+Co.%29+%E3%83%A0%E3%83%B3%E3%83%90%E3%82%A4",
    "src": [
     {
      "name": "migrationology.com",
@@ -874,7 +1073,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "west"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Bhel+puri+%2F+%E0%A4%AD%E0%A5%87%E0%A4%B3%E0%A4%AA%E0%A5%81%E0%A4%B0%E0%A5%80+%E3%83%A0%E3%83%B3%E3%83%90%E3%82%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Bhel+puri+%2F+%E0%A4%AD%E0%A5%87%E0%A4%B3%E0%A4%AA%E0%A5%81%E0%A4%B0%E0%A5%80+%E3%83%A0%E3%83%B3%E3%83%90%E3%82%A4",
    "src": [
     {
      "name": "migrationology.com",
@@ -922,7 +1121,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "west"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Pani+puri+%2F+%E0%A4%AA%E0%A4%BE%E0%A4%A3%E0%A5%80%E0%A4%AA%E0%A5%81%E0%A4%B0%E0%A5%80+%E3%83%A0%E3%83%B3%E3%83%90%E3%82%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Pani+puri+%2F+%E0%A4%AA%E0%A4%BE%E0%A4%A3%E0%A5%80%E0%A4%AA%E0%A5%81%E0%A4%B0%E0%A5%80+%E3%83%A0%E3%83%B3%E3%83%90%E3%82%A4",
    "src": [
     {
      "name": "migrationology.com",
@@ -966,7 +1165,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "west"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Bun+maska+%26+Irani+chai+%E3%83%A0%E3%83%B3%E3%83%90%E3%82%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Bun+maska+%26+Irani+chai+%E3%83%A0%E3%83%B3%E3%83%90%E3%82%A4",
    "src": [
     {
      "name": "thebetterindia.com",
@@ -1006,7 +1205,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "west"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Kheema+pav+%2F+%E0%A4%96%E0%A5%80%E0%A4%AE%E0%A4%BE+%E0%A4%AA%E0%A4%BE%E0%A4%B5+%E3%83%A0%E3%83%B3%E3%83%90%E3%82%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kheema+pav+%2F+%E0%A4%96%E0%A5%80%E0%A4%AE%E0%A4%BE+%E0%A4%AA%E0%A4%BE%E0%A4%B5+%E3%83%A0%E3%83%B3%E3%83%90%E3%82%A4",
    "src": [
     {
      "name": "curlytales.com",
@@ -1046,7 +1245,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "west"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Goan+fish+thali+%E3%82%B4%E3%82%A2&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Goan+fish+thali+%E3%82%B4%E3%82%A2",
    "src": [
     {
      "name": "timeout.com",
@@ -1089,7 +1288,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "west"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Pork+vindaloo+%E3%82%B4%E3%82%A2&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Pork+vindaloo+%E3%82%B4%E3%82%A2",
    "src": [
     {
      "name": "eazydiner.com",
@@ -1140,7 +1339,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "west"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Choris+p%C3%A3o+%E3%82%B4%E3%82%A2&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Choris+p%C3%A3o+%E3%82%B4%E3%82%A2",
    "src": [
     {
      "name": "gomantaktimes.com",
@@ -1184,7 +1383,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "west"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Ros+omelette+%E3%82%B4%E3%82%A2&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Ros+omelette+%E3%82%B4%E3%82%A2",
    "src": [
     {
      "name": "slurrp.com",
@@ -1224,7 +1423,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "west"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Chicken+xacuti+%E3%82%B4%E3%82%A2&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Chicken+xacuti+%E3%82%B4%E3%82%A2",
    "src": [
     {
      "name": "magicpin.in",
@@ -1268,7 +1467,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "west"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Bebinca+%E3%82%B4%E3%82%A2&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Bebinca+%E3%82%B4%E3%82%A2",
    "src": [
     {
      "name": "incredibleindia.gov.in",
@@ -1312,7 +1511,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Appam+%26+stew+%2F+%E0%B4%85%E0%B4%AA%E0%B5%8D%E0%B4%AA%E0%B4%82+%E3%82%B3%E3%83%BC%E3%83%81&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Appam+%26+stew+%2F+%E0%B4%85%E0%B4%AA%E0%B5%8D%E0%B4%AA%E0%B4%82+%E3%82%B3%E3%83%BC%E3%83%81",
    "src": [
     {
      "name": "akbartravels.com",
@@ -1352,7 +1551,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Karimeen+pollichathu+%2F+%E0%B4%95%E0%B4%B0%E0%B4%BF%E0%B4%AE%E0%B5%80%E0%B5%BB+%E0%B4%AA%E0%B5%8A%E0%B4%B3%E0%B5%8D%E0%B4%B3%E0%B4%BF%E0%B4%9A%E0%B5%8D%E0%B4%9A%E0%B4%A4%E0%B5%8D+%E3%82%B3%E3%83%BC%E3%83%81&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Karimeen+pollichathu+%2F+%E0%B4%95%E0%B4%B0%E0%B4%BF%E0%B4%AE%E0%B5%80%E0%B5%BB+%E0%B4%AA%E0%B5%8A%E0%B4%B3%E0%B5%8D%E0%B4%B3%E0%B4%BF%E0%B4%9A%E0%B5%8D%E0%B4%9A%E0%B4%A4%E0%B5%8D+%E3%82%B3%E3%83%BC%E3%83%81",
    "src": [
     {
      "name": "akbartravels.com",
@@ -1395,7 +1594,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Beef+ularthiyathu+%26+Kerala+parotta+%E3%82%B3%E3%83%BC%E3%83%81&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Beef+ularthiyathu+%26+Kerala+parotta+%E3%82%B3%E3%83%BC%E3%83%81",
    "src": [
     {
      "name": "akbartravels.com",
@@ -1439,7 +1638,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Thalassery+biryani+%E3%82%B3%E3%83%BC%E3%83%81&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Thalassery+biryani+%E3%82%B3%E3%83%BC%E3%83%81",
    "src": [
     {
      "name": "yappe.in",
@@ -1469,7 +1668,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    },
    "rank": 2,
    "line": "コーチ",
-   "body": "米粉とココナッツを交互に筒に詰めて蒸した円柱（プットゥ）を、黒いひよこ豆のカレーで崩して食べる。バナナやパパドを混ぜる人もいる。",
+   "body": "米粉とココナッツを交互に筒に詰めて蒸した円柱（プットゥ）を、黒いひよこ豆のカレーで崩して食べる。バナナや豆の粉の薄いせんべいを混ぜる人もいる。",
    "facts": [
     {
      "label": "どこで",
@@ -1483,7 +1682,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Puttu+%26+kadala+curry+%2F+%E0%B4%AA%E0%B5%81%E0%B4%9F%E0%B5%8D%E0%B4%9F%E0%B5%8D+%E3%82%B3%E3%83%BC%E3%83%81&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Puttu+%26+kadala+curry+%2F+%E0%B4%AA%E0%B5%81%E0%B4%9F%E0%B5%8D%E0%B4%9F%E0%B5%8D+%E3%82%B3%E3%83%BC%E3%83%81",
    "src": [
     {
      "name": "eazydiner.com",
@@ -1527,7 +1726,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Kerala+sadya+%2F+%E0%B4%B8%E0%B4%A6%E0%B5%8D%E0%B4%AF+%E3%82%B3%E3%83%BC%E3%83%81&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kerala+sadya+%2F+%E0%B4%B8%E0%B4%A6%E0%B5%8D%E0%B4%AF+%E3%82%B3%E3%83%BC%E3%83%81",
    "src": [
     {
      "name": "akbartravels.com",
@@ -1571,7 +1770,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Kappa+%26+meen+curry+%E3%82%B3%E3%83%BC%E3%83%81&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kappa+%26+meen+curry+%E3%82%B3%E3%83%BC%E3%83%81",
    "src": [
     {
      "name": "akbartravels.com",
@@ -1615,7 +1814,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Pazham+pori+%2F+%E0%B4%AA%E0%B4%B4%E0%B4%82%E0%B4%AA%E0%B5%8A%E0%B4%B0%E0%B4%BF+%E3%82%B3%E3%83%BC%E3%83%81&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Pazham+pori+%2F+%E0%B4%AA%E0%B4%B4%E0%B4%82%E0%B4%AA%E0%B5%8A%E0%B4%B0%E0%B4%BF+%E3%82%B3%E3%83%BC%E3%83%81",
    "src": [
     {
      "name": "keralakaumudi.com",
@@ -1655,7 +1854,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Kari+dosai+%2F+%E0%AE%95%E0%AE%B1%E0%AE%BF+%E0%AE%A4%E0%AF%8B%E0%AE%9A%E0%AF%88+%E3%83%9E%E3%83%89%E3%82%A5%E3%83%A9%E3%82%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kari+dosai+%2F+%E0%AE%95%E0%AE%B1%E0%AE%BF+%E0%AE%A4%E0%AF%8B%E0%AE%9A%E0%AF%88+%E3%83%9E%E3%83%89%E3%82%A5%E3%83%A9%E3%82%A4",
    "src": [
     {
      "name": "slurrp.com",
@@ -1695,7 +1894,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Bun+parotta+%2F+%E0%AE%AA%E0%AE%A9%E0%AF%8D+%E0%AE%AA%E0%AE%B0%E0%AF%8B%E0%AE%9F%E0%AF%8D%E0%AE%9F%E0%AE%BE+%E3%83%9E%E3%83%89%E3%82%A5%E3%83%A9%E3%82%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Bun+parotta+%2F+%E0%AE%AA%E0%AE%A9%E0%AF%8D+%E0%AE%AA%E0%AE%B0%E0%AF%8B%E0%AE%9F%E0%AF%8D%E0%AE%9F%E0%AE%BE+%E3%83%9E%E3%83%89%E3%82%A5%E3%83%A9%E3%82%A4",
    "src": [
     {
      "name": "slurrp.com",
@@ -1735,7 +1934,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Kothu+parotta+%2F+%E0%AE%95%E0%AF%8A%E0%AE%A4%E0%AF%8D%E0%AE%A4%E0%AF%81+%E0%AE%AA%E0%AE%B0%E0%AF%8B%E0%AE%9F%E0%AF%8D%E0%AE%9F%E0%AE%BE+%E3%83%9E%E3%83%89%E3%82%A5%E3%83%A9%E3%82%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kothu+parotta+%2F+%E0%AE%95%E0%AF%8A%E0%AE%A4%E0%AF%8D%E0%AE%A4%E0%AF%81+%E0%AE%AA%E0%AE%B0%E0%AF%8B%E0%AE%9F%E0%AF%8D%E0%AE%9F%E0%AE%BE+%E3%83%9E%E3%83%89%E3%82%A5%E3%83%A9%E3%82%A4",
    "src": [
     {
      "name": "holidify.com",
@@ -1779,7 +1978,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Jigarthanda+%2F+%E0%AE%9C%E0%AE%BF%E0%AE%95%E0%AE%B0%E0%AF%8D%E0%AE%A4%E0%AE%A3%E0%AF%8D%E0%AE%9F%E0%AE%BE+%E3%83%9E%E3%83%89%E3%82%A5%E3%83%A9%E3%82%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Jigarthanda+%2F+%E0%AE%9C%E0%AE%BF%E0%AE%95%E0%AE%B0%E0%AF%8D%E0%AE%A4%E0%AE%A3%E0%AF%8D%E0%AE%9F%E0%AE%BE+%E3%83%9E%E3%83%89%E3%82%A5%E3%83%A9%E3%82%A4",
    "src": [
     {
      "name": "thebetterindia.com",
@@ -1823,7 +2022,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Idli+%28Murugan+Idli+Shop%29+%E3%83%9E%E3%83%89%E3%82%A5%E3%83%A9%E3%82%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Idli+%28Murugan+Idli+Shop%29+%E3%83%9E%E3%83%89%E3%82%A5%E3%83%A9%E3%82%A4",
    "src": [
     {
      "name": "slurrp.com",
@@ -1853,7 +2052,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    },
    "rank": 1,
    "line": "チェンナイ",
-   "body": "バナナの葉にご飯を盛り、サンバル、ラッサム、野菜のおかず3〜4品、ヨーグルト、パパド、漬けもの、甘いパヤサムを順に足してもらう。右手で混ぜて食べる。",
+   "body": "バナナの葉にご飯を盛り、サンバル、ラッサム、野菜のおかず3〜4品、ヨーグルト、豆の粉の薄いせんべい、漬けもの、甘いパヤサムを順に足してもらう。右手で混ぜて食べる。",
    "facts": [
     {
      "label": "どこで",
@@ -1867,7 +2066,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=South+Indian+meals+%2F+%E0%AE%9A%E0%AE%BE%E0%AE%AA%E0%AF%8D%E0%AE%AA%E0%AE%BE%E0%AE%9F%E0%AF%81+%E3%83%81%E3%82%A7%E3%83%B3%E3%83%8A%E3%82%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=South+Indian+meals+%2F+%E0%AE%9A%E0%AE%BE%E0%AE%AA%E0%AF%8D%E0%AE%AA%E0%AE%BE%E0%AE%9F%E0%AF%81+%E3%83%81%E3%82%A7%E3%83%B3%E3%83%8A%E3%82%A4",
    "src": [
     {
      "name": "wanderlog.com",
@@ -1911,7 +2110,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Sambar+idli+%2F+%E0%AE%87%E0%AE%9F%E0%AF%8D%E0%AE%B2%E0%AE%BF+%E0%AE%9A%E0%AE%BE%E0%AE%AE%E0%AF%8D%E0%AE%AA%E0%AE%BE%E0%AE%B0%E0%AF%8D+%E3%83%81%E3%82%A7%E3%83%B3%E3%83%8A%E3%82%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Sambar+idli+%2F+%E0%AE%87%E0%AE%9F%E0%AF%8D%E0%AE%B2%E0%AE%BF+%E0%AE%9A%E0%AE%BE%E0%AE%AE%E0%AF%8D%E0%AE%AA%E0%AE%BE%E0%AE%B0%E0%AF%8D+%E3%83%81%E3%82%A7%E3%83%B3%E3%83%8A%E3%82%A4",
    "src": [
     {
      "name": "district.in",
@@ -1951,7 +2150,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Filter+kaapi+%2F+%E0%AE%83%E0%AE%AA%E0%AE%BF%E0%AE%B2%E0%AF%8D%E0%AE%9F%E0%AE%B0%E0%AF%8D+%E0%AE%95%E0%AE%BE%E0%AE%AA%E0%AE%BF+%E3%83%81%E3%82%A7%E3%83%B3%E3%83%8A%E3%82%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Filter+kaapi+%2F+%E0%AE%83%E0%AE%AA%E0%AE%BF%E0%AE%B2%E0%AF%8D%E0%AE%9F%E0%AE%B0%E0%AF%8D+%E0%AE%95%E0%AE%BE%E0%AE%AA%E0%AE%BF+%E3%83%81%E3%82%A7%E3%83%B3%E3%83%8A%E3%82%A4",
    "src": [
     {
      "name": "swiggy.com",
@@ -1995,7 +2194,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Chicken+65+%E3%83%81%E3%82%A7%E3%83%B3%E3%83%8A%E3%82%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Chicken+65+%E3%83%81%E3%82%A7%E3%83%B3%E3%83%8A%E3%82%A4",
    "src": [
     {
      "name": "thebetterindia.com",
@@ -2035,7 +2234,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Atho+%2F+%E0%AE%85%E0%AE%A4%E0%AF%8D%E0%AE%A4%E0%AF%8B+%E3%83%81%E3%82%A7%E3%83%B3%E3%83%8A%E3%82%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Atho+%2F+%E0%AE%85%E0%AE%A4%E0%AF%8D%E0%AE%A4%E0%AF%8B+%E3%83%81%E3%82%A7%E3%83%B3%E3%83%8A%E3%82%A4",
    "src": [
     {
      "name": "holidify.com",
@@ -2075,7 +2274,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Chettinad+chicken+%2F+%E0%AE%9A%E0%AF%86%E0%AE%9F%E0%AF%8D%E0%AE%9F%E0%AE%BF%E0%AE%A8%E0%AE%BE%E0%AE%9F%E0%AF%81+%E0%AE%95%E0%AF%8B%E0%AE%B4%E0%AE%BF+%E3%83%81%E3%82%A7%E3%83%B3%E3%83%8A%E3%82%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Chettinad+chicken+%2F+%E0%AE%9A%E0%AF%86%E0%AE%9F%E0%AF%8D%E0%AE%9F%E0%AE%BF%E0%AE%A8%E0%AE%BE%E0%AE%9F%E0%AF%81+%E0%AE%95%E0%AF%8B%E0%AE%B4%E0%AE%BF+%E3%83%81%E3%82%A7%E3%83%B3%E3%83%8A%E3%82%A4",
    "src": [
     {
      "name": "eazydiner.com",
@@ -2115,7 +2314,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Ambur+biryani+%E3%83%81%E3%82%A7%E3%83%B3%E3%83%8A%E3%82%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Ambur+biryani+%E3%83%81%E3%82%A7%E3%83%B3%E3%83%8A%E3%82%A4",
    "src": [
     {
      "name": "slurrp.com",
@@ -2159,7 +2358,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Hyderabadi+biryani+%E3%83%8F%E3%82%A4%E3%83%87%E3%83%A9%E3%83%90%E3%83%BC%E3%83%89&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Hyderabadi+biryani+%E3%83%8F%E3%82%A4%E3%83%87%E3%83%A9%E3%83%90%E3%83%BC%E3%83%89",
    "src": [
     {
      "name": "lostwithpurpose.com",
@@ -2209,7 +2408,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Haleem+%2F+%D8%AD%D9%84%DB%8C%D9%85+%E3%83%8F%E3%82%A4%E3%83%87%E3%83%A9%E3%83%90%E3%83%BC%E3%83%89&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Haleem+%2F+%D8%AD%D9%84%DB%8C%D9%85+%E3%83%8F%E3%82%A4%E3%83%87%E3%83%A9%E3%83%90%E3%83%BC%E3%83%89",
    "src": [
     {
      "name": "siasat.com",
@@ -2254,7 +2453,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Irani+chai+%26+Osmania+biscuit+%E3%83%8F%E3%82%A4%E3%83%87%E3%83%A9%E3%83%90%E3%83%BC%E3%83%89&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Irani+chai+%26+Osmania+biscuit+%E3%83%8F%E3%82%A4%E3%83%87%E3%83%A9%E3%83%90%E3%83%BC%E3%83%89",
    "src": [
     {
      "name": "lostwithpurpose.com",
@@ -2294,7 +2493,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Malai+paaya+%E3%83%8F%E3%82%A4%E3%83%87%E3%83%A9%E3%83%90%E3%83%BC%E3%83%89&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Malai+paaya+%E3%83%8F%E3%82%A4%E3%83%87%E3%83%A9%E3%83%90%E3%83%BC%E3%83%89",
    "src": [
     {
      "name": "outlooktraveller.com",
@@ -2342,7 +2541,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "south"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Benne+masala+dose+%2F+%E0%B2%AC%E0%B3%86%E0%B2%A3%E0%B3%8D%E0%B2%A3%E0%B3%86+%E0%B2%AE%E0%B2%B8%E0%B2%BE%E0%B2%B2%E0%B3%86+%E0%B2%A6%E0%B3%8B%E0%B2%B8%E0%B3%86+%E3%83%99%E3%83%B3%E3%82%AC%E3%83%AB%E3%83%BC%E3%83%AB&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Benne+masala+dose+%2F+%E0%B2%AC%E0%B3%86%E0%B2%A3%E0%B3%8D%E0%B2%A3%E0%B3%86+%E0%B2%AE%E0%B2%B8%E0%B2%BE%E0%B2%B2%E0%B3%86+%E0%B2%A6%E0%B3%8B%E0%B2%B8%E0%B3%86+%E3%83%99%E3%83%B3%E3%82%AC%E3%83%AB%E3%83%BC%E3%83%AB",
    "src": [
     {
      "name": "holidify.com",
@@ -2382,7 +2581,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "east"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Kathi+roll+%2F+%E0%A6%95%E0%A6%BE%E0%A6%A0%E0%A6%BF+%E0%A6%B0%E0%A7%8B%E0%A6%B2+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kathi+roll+%2F+%E0%A6%95%E0%A6%BE%E0%A6%A0%E0%A6%BF+%E0%A6%B0%E0%A7%8B%E0%A6%B2+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF",
    "src": [
     {
      "name": "oteats.outlooktraveller.com",
@@ -2426,7 +2625,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "east"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Phuchka+%2F+%E0%A6%AB%E0%A7%81%E0%A6%9A%E0%A6%95%E0%A6%BE+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Phuchka+%2F+%E0%A6%AB%E0%A7%81%E0%A6%9A%E0%A6%95%E0%A6%BE+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF",
    "src": [
     {
      "name": "holidify.com",
@@ -2470,7 +2669,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "east"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Jhalmuri+%2F+%E0%A6%9D%E0%A6%BE%E0%A6%B2%E0%A6%AE%E0%A7%81%E0%A6%A1%E0%A6%BC%E0%A6%BF+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Jhalmuri+%2F+%E0%A6%9D%E0%A6%BE%E0%A6%B2%E0%A6%AE%E0%A7%81%E0%A6%A1%E0%A6%BC%E0%A6%BF+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF",
    "src": [
     {
      "name": "holidify.com",
@@ -2514,7 +2713,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "east"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Kochuri+%26+alur+torkari+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kochuri+%26+alur+torkari+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF",
    "src": [
     {
      "name": "outlooktraveller.com",
@@ -2558,7 +2757,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "east"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Kolkata+biryani+%2F+%E0%A6%95%E0%A6%B2%E0%A6%95%E0%A6%BE%E0%A6%A4%E0%A6%BE+%E0%A6%AC%E0%A6%BF%E0%A6%B0%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%A8%E0%A6%BF+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kolkata+biryani+%2F+%E0%A6%95%E0%A6%B2%E0%A6%95%E0%A6%BE%E0%A6%A4%E0%A6%BE+%E0%A6%AC%E0%A6%BF%E0%A6%B0%E0%A6%BF%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%A8%E0%A6%BF+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF",
    "src": [
     {
      "name": "eazydiner.com",
@@ -2602,7 +2801,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "east"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Mutton+chaap+%2F+%E0%A6%AE%E0%A6%BE%E0%A6%9F%E0%A6%A8+%E0%A6%9A%E0%A6%BE%E0%A6%81%E0%A6%AA+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Mutton+chaap+%2F+%E0%A6%AE%E0%A6%BE%E0%A6%9F%E0%A6%A8+%E0%A6%9A%E0%A6%BE%E0%A6%81%E0%A6%AA+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF",
    "src": [
     {
      "name": "eazydiner.com",
@@ -2642,7 +2841,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "east"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Kosha+mangsho+%2F+%E0%A6%95%E0%A6%B7%E0%A6%BE+%E0%A6%AE%E0%A6%BE%E0%A6%82%E0%A6%B8+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kosha+mangsho+%2F+%E0%A6%95%E0%A6%B7%E0%A6%BE+%E0%A6%AE%E0%A6%BE%E0%A6%82%E0%A6%B8+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF",
    "src": [
     {
      "name": "outlooktraveller.com",
@@ -2690,7 +2889,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "east"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Pice+hotel+maach-bhaat+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Pice+hotel+maach-bhaat+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF",
    "src": [
     {
      "name": "outlooktraveller.com",
@@ -2730,7 +2929,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "east"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Shorshe+maach+%2F+%E0%A6%B8%E0%A6%B0%E0%A7%8D%E0%A6%B7%E0%A7%87+%E0%A6%AE%E0%A6%BE%E0%A6%9B+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Shorshe+maach+%2F+%E0%A6%B8%E0%A6%B0%E0%A7%8D%E0%A6%B7%E0%A7%87+%E0%A6%AE%E0%A6%BE%E0%A6%9B+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF",
    "src": [
     {
      "name": "oteats.outlooktraveller.com",
@@ -2778,7 +2977,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "east"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Rosogolla+%2F+%E0%A6%B0%E0%A6%B8%E0%A6%97%E0%A7%8B%E0%A6%B2%E0%A7%8D%E0%A6%B2%E0%A6%BE+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Rosogolla+%2F+%E0%A6%B0%E0%A6%B8%E0%A6%97%E0%A7%8B%E0%A6%B2%E0%A7%8D%E0%A6%B2%E0%A6%BE+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF",
    "src": [
     {
      "name": "slurrp.com",
@@ -2836,7 +3035,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "east"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Nolen+gurer+sandesh+%2F+%E0%A6%A8%E0%A6%B2%E0%A7%87%E0%A6%A8+%E0%A6%97%E0%A7%81%E0%A6%A1%E0%A6%BC%E0%A7%87%E0%A6%B0+%E0%A6%B8%E0%A6%A8%E0%A7%8D%E0%A6%A6%E0%A7%87%E0%A6%B6+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Nolen+gurer+sandesh+%2F+%E0%A6%A8%E0%A6%B2%E0%A7%87%E0%A6%A8+%E0%A6%97%E0%A7%81%E0%A6%A1%E0%A6%BC%E0%A7%87%E0%A6%B0+%E0%A6%B8%E0%A6%A8%E0%A7%8D%E0%A6%A6%E0%A7%87%E0%A6%B6+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF",
    "src": [
     {
      "name": "slurrp.com",
@@ -2877,7 +3076,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "east"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Mishti+doi+%2F+%E0%A6%AE%E0%A6%BF%E0%A6%B7%E0%A7%8D%E0%A6%9F%E0%A6%BF+%E0%A6%A6%E0%A6%87+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Mishti+doi+%2F+%E0%A6%AE%E0%A6%BF%E0%A6%B7%E0%A7%8D%E0%A6%9F%E0%A6%BF+%E0%A6%A6%E0%A6%87+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF",
    "src": [
     {
      "name": "slurrp.com",
@@ -2925,7 +3124,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "east"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Tiretta+Bazaar+Chinese+breakfast+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Tiretta+Bazaar+Chinese+breakfast+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF",
    "src": [
     {
      "name": "migrationology.com",
@@ -2965,7 +3164,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "east"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Chilli+chicken+%28Indian+Chinese%29+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Chilli+chicken+%28Indian+Chinese%29+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF",
    "src": [
     {
      "name": "district.in",
@@ -3009,7 +3208,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "east"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Bhaar+chai+%2F+%E0%A6%AD%E0%A6%BE%E0%A6%81%E0%A6%A1%E0%A6%BC%E0%A7%87%E0%A6%B0+%E0%A6%9A%E0%A6%BE+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Bhaar+chai+%2F+%E0%A6%AD%E0%A6%BE%E0%A6%81%E0%A6%A1%E0%A6%BC%E0%A7%87%E0%A6%B0+%E0%A6%9A%E0%A6%BE+%E3%82%B3%E3%83%AB%E3%82%AB%E3%82%BF",
    "src": [
     {
      "name": "migrationology.com",
@@ -3053,7 +3252,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Tamatar+chaat+%2F+%E0%A4%9F%E0%A4%AE%E0%A4%BE%E0%A4%9F%E0%A4%B0+%E0%A4%9A%E0%A4%BE%E0%A4%9F+%E3%83%90%E3%83%A9%E3%83%8A%E3%82%B7&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Tamatar+chaat+%2F+%E0%A4%9F%E0%A4%AE%E0%A4%BE%E0%A4%9F%E0%A4%B0+%E0%A4%9A%E0%A4%BE%E0%A4%9F+%E3%83%90%E3%83%A9%E3%83%8A%E3%82%B7",
    "src": [
     {
      "name": "taleof2backpackers.com",
@@ -3097,7 +3296,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Kachori+sabzi+%26+jalebi+%E3%83%90%E3%83%A9%E3%83%8A%E3%82%B7&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kachori+sabzi+%26+jalebi+%E3%83%90%E3%83%A9%E3%83%8A%E3%82%B7",
    "src": [
     {
      "name": "taleof2backpackers.com",
@@ -3147,7 +3346,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Malaiyo+%2F+%E0%A4%AE%E0%A4%B2%E0%A4%87%E0%A4%AF%E0%A5%8B+%E3%83%90%E3%83%A9%E3%83%8A%E3%82%B7&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Malaiyo+%2F+%E0%A4%AE%E0%A4%B2%E0%A4%87%E0%A4%AF%E0%A5%8B+%E3%83%90%E3%83%A9%E3%83%8A%E3%82%B7",
    "src": [
     {
      "name": "taleof2backpackers.com",
@@ -3196,7 +3395,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Meetha+paan+%2F+%E0%A4%AC%E0%A4%A8%E0%A4%BE%E0%A4%B0%E0%A4%B8%E0%A5%80+%E0%A4%AA%E0%A4%BE%E0%A4%A8+%E3%83%90%E3%83%A9%E3%83%8A%E3%82%B7&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Meetha+paan+%2F+%E0%A4%AC%E0%A4%A8%E0%A4%BE%E0%A4%B0%E0%A4%B8%E0%A5%80+%E0%A4%AA%E0%A4%BE%E0%A4%A8+%E3%83%90%E3%83%A9%E3%83%8A%E3%82%B7",
    "src": [
     {
      "name": "lonelyplanet.com",
@@ -3240,7 +3439,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Blue+Lassi+Shop+%E3%83%90%E3%83%A9%E3%83%8A%E3%82%B7&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Blue+Lassi+Shop+%E3%83%90%E3%83%A9%E3%83%8A%E3%82%B7",
    "src": [
     {
      "name": "taleof2backpackers.com",
@@ -3280,7 +3479,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Galouti+kebab+%28Tunday+Kababi%29+%E3%83%A9%E3%82%AF%E3%83%8A%E3%82%A6&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Galouti+kebab+%28Tunday+Kababi%29+%E3%83%A9%E3%82%AF%E3%83%8A%E3%82%A6",
    "src": [
     {
      "name": "outlooktraveller.com",
@@ -3320,7 +3519,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Awadhi+biryani+%E3%83%A9%E3%82%AF%E3%83%8A%E3%82%A6&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Awadhi+biryani+%E3%83%A9%E3%82%AF%E3%83%8A%E3%82%A6",
    "src": [
     {
      "name": "outlooktraveller.com",
@@ -3372,7 +3571,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Nihari+kulcha+%28Raheem%27s%29+%E3%83%A9%E3%82%AF%E3%83%8A%E3%82%A6&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Nihari+kulcha+%28Raheem%27s%29+%E3%83%A9%E3%82%AF%E3%83%8A%E3%82%A6",
    "src": [
     {
      "name": "outlooktraveller.com",
@@ -3426,7 +3625,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Makhan+malai+%2F+%E0%A4%AE%E0%A4%95%E0%A5%8D%E0%A4%96%E0%A4%A8+%E0%A4%AE%E0%A4%B2%E0%A4%BE%E0%A4%88+%E3%83%A9%E3%82%AF%E3%83%8A%E3%82%A6&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Makhan+malai+%2F+%E0%A4%AE%E0%A4%95%E0%A5%8D%E0%A4%96%E0%A4%A8+%E0%A4%AE%E0%A4%B2%E0%A4%BE%E0%A4%88+%E3%83%A9%E3%82%AF%E3%83%8A%E3%82%A6",
    "src": [
     {
      "name": "curlytales.com",
@@ -3467,7 +3666,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Basket+chaat+%28Royal+Cafe%29+%E3%83%A9%E3%82%AF%E3%83%8A%E3%82%A6&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Basket+chaat+%28Royal+Cafe%29+%E3%83%A9%E3%82%AF%E3%83%8A%E3%82%A6",
    "src": [
     {
      "name": "curlytales.com",
@@ -3511,7 +3710,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Bedai+%26+jalebi+%2F+%E0%A4%AC%E0%A5%87%E0%A4%A1%E0%A4%BC%E0%A4%88+%E3%82%A2%E3%83%BC%E3%82%B0%E3%83%A9&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Bedai+%26+jalebi+%2F+%E0%A4%AC%E0%A5%87%E0%A4%A1%E0%A4%BC%E0%A4%88+%E3%82%A2%E3%83%BC%E3%82%B0%E3%83%A9",
    "src": [
     {
      "name": "outlooktraveller.com",
@@ -3551,7 +3750,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Petha+%2F+%E0%A4%AA%E0%A5%87%E0%A4%A0%E0%A4%BE+%E3%82%A2%E3%83%BC%E3%82%B0%E3%83%A9&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Petha+%2F+%E0%A4%AA%E0%A5%87%E0%A4%A0%E0%A4%BE+%E3%82%A2%E3%83%BC%E3%82%B0%E3%83%A9",
    "src": [
     {
      "name": "thebetterindia.com",
@@ -3591,7 +3790,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Chole+bhature+%2F+%E0%A4%9B%E0%A5%8B%E0%A4%B2%E0%A5%87+%E0%A4%AD%E0%A4%9F%E0%A5%82%E0%A4%B0%E0%A5%87+%E3%83%87%E3%83%AA%E3%83%BC&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Chole+bhature+%2F+%E0%A4%9B%E0%A5%8B%E0%A4%B2%E0%A5%87+%E0%A4%AD%E0%A4%9F%E0%A5%82%E0%A4%B0%E0%A5%87+%E3%83%87%E3%83%AA%E3%83%BC",
    "src": [
     {
      "name": "migrationology.com",
@@ -3631,7 +3830,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Paratha+%28Paranthe+Wali+Gali%29+%E3%83%87%E3%83%AA%E3%83%BC&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Paratha+%28Paranthe+Wali+Gali%29+%E3%83%87%E3%83%AA%E3%83%BC",
    "src": [
     {
      "name": "magicpin.in",
@@ -3675,7 +3874,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Golgappa+%2F+%E0%A4%97%E0%A5%8B%E0%A4%B2%E0%A4%97%E0%A4%AA%E0%A5%8D%E0%A4%AA%E0%A5%87+%E3%83%87%E3%83%AA%E3%83%BC&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Golgappa+%2F+%E0%A4%97%E0%A5%8B%E0%A4%B2%E0%A4%97%E0%A4%AA%E0%A5%8D%E0%A4%AA%E0%A5%87+%E3%83%87%E3%83%AA%E3%83%BC",
    "src": [
     {
      "name": "lbb.in",
@@ -3723,7 +3922,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Dahi+bhalla+%28Natraj%29+%E3%83%87%E3%83%AA%E3%83%BC&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Dahi+bhalla+%28Natraj%29+%E3%83%87%E3%83%AA%E3%83%BC",
    "src": [
     {
      "name": "chalbanjare.com",
@@ -3773,7 +3972,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Daulat+ki+chaat+%2F+%E0%A4%A6%E0%A5%8C%E0%A4%B2%E0%A4%A4+%E0%A4%95%E0%A5%80+%E0%A4%9A%E0%A4%BE%E0%A4%9F+%E3%83%87%E3%83%AA%E3%83%BC&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Daulat+ki+chaat+%2F+%E0%A4%A6%E0%A5%8C%E0%A4%B2%E0%A4%A4+%E0%A4%95%E0%A5%80+%E0%A4%9A%E0%A4%BE%E0%A4%9F+%E3%83%87%E3%83%AA%E3%83%BC",
    "src": [
     {
      "name": "thenationalnews.com",
@@ -3814,7 +4013,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Nagori+halwa+%26+bedmi+puri+%E3%83%87%E3%83%AA%E3%83%BC&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Nagori+halwa+%26+bedmi+puri+%E3%83%87%E3%83%AA%E3%83%BC",
    "src": [
     {
      "name": "oteats.outlooktraveller.com",
@@ -3858,7 +4057,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Kulfi+%28Kuremal+Mohan+Lal%29+%E3%83%87%E3%83%AA%E3%83%BC&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kulfi+%28Kuremal+Mohan+Lal%29+%E3%83%87%E3%83%AA%E3%83%BC",
    "src": [
     {
      "name": "chalbanjare.com",
@@ -3898,7 +4097,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Mutton+korma+%28Karim%27s%29+%E3%83%87%E3%83%AA%E3%83%BC&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Mutton+korma+%28Karim%27s%29+%E3%83%87%E3%83%AA%E3%83%BC",
    "src": [
     {
      "name": "district.in",
@@ -3938,7 +4137,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Butter+chicken+%28Moti+Mahal%29+%E3%83%87%E3%83%AA%E3%83%BC&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Butter+chicken+%28Moti+Mahal%29+%E3%83%87%E3%83%AA%E3%83%BC",
    "src": [
     {
      "name": "dfordelhi.in",
@@ -3988,7 +4187,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Gajar+ka+halwa+%2F+%E0%A4%97%E0%A4%BE%E0%A4%9C%E0%A4%B0+%E0%A4%95%E0%A4%BE+%E0%A4%B9%E0%A4%B2%E0%A4%B5%E0%A4%BE+%E3%83%87%E3%83%AA%E3%83%BC&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Gajar+ka+halwa+%2F+%E0%A4%97%E0%A4%BE%E0%A4%9C%E0%A4%B0+%E0%A4%95%E0%A4%BE+%E0%A4%B9%E0%A4%B2%E0%A4%B5%E0%A4%BE+%E3%83%87%E3%83%AA%E3%83%BC",
    "src": [
     {
      "name": "oteats.outlooktraveller.com",
@@ -4033,7 +4232,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Pyaaz+kachori+%2F+%E0%A4%AA%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%9C%E0%A4%BC+%E0%A4%95%E0%A4%9A%E0%A5%8C%E0%A4%B0%E0%A5%80+%E3%82%B8%E3%83%A3%E3%82%A4%E3%83%97%E3%83%AB&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Pyaaz+kachori+%2F+%E0%A4%AA%E0%A5%8D%E0%A4%AF%E0%A4%BE%E0%A4%9C%E0%A4%BC+%E0%A4%95%E0%A4%9A%E0%A5%8C%E0%A4%B0%E0%A5%80+%E3%82%B8%E3%83%A3%E3%82%A4%E3%83%97%E3%83%AB",
    "src": [
     {
      "name": "holidify.com",
@@ -4073,7 +4272,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Dal+baati+churma+%2F+%E0%A4%A6%E0%A4%BE%E0%A4%B2+%E0%A4%AC%E0%A4%BE%E0%A4%9F%E0%A5%80+%E0%A4%9A%E0%A5%82%E0%A4%B0%E0%A4%AE%E0%A4%BE+%E3%82%B8%E3%83%A3%E3%82%A4%E3%83%97%E3%83%AB&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Dal+baati+churma+%2F+%E0%A4%A6%E0%A4%BE%E0%A4%B2+%E0%A4%AC%E0%A4%BE%E0%A4%9F%E0%A5%80+%E0%A4%9A%E0%A5%82%E0%A4%B0%E0%A4%AE%E0%A4%BE+%E3%82%B8%E3%83%A3%E3%82%A4%E3%83%97%E3%83%AB",
    "src": [
     {
      "name": "eazydiner.com",
@@ -4117,7 +4316,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Amritsari+kulcha+%2F+%E0%A8%85%E0%A9%B0%E0%A8%AE%E0%A9%8D%E0%A8%B0%E0%A8%BF%E0%A8%A4%E0%A8%B8%E0%A8%B0%E0%A9%80+%E0%A8%95%E0%A9%81%E0%A8%B2%E0%A8%9A%E0%A8%BE+%E3%82%A2%E3%83%A0%E3%83%AA%E3%83%88%E3%82%B5%E3%83%AB&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Amritsari+kulcha+%2F+%E0%A8%85%E0%A9%B0%E0%A8%AE%E0%A9%8D%E0%A8%B0%E0%A8%BF%E0%A8%A4%E0%A8%B8%E0%A8%B0%E0%A9%80+%E0%A8%95%E0%A9%81%E0%A8%B2%E0%A8%9A%E0%A8%BE+%E3%82%A2%E3%83%A0%E3%83%AA%E3%83%88%E3%82%B5%E3%83%AB",
    "src": [
     {
      "name": "timeout.com",
@@ -4157,7 +4356,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Langar%2C+Harmandir+Sahib+%E3%82%A2%E3%83%A0%E3%83%AA%E3%83%88%E3%82%B5%E3%83%AB&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Langar%2C+Harmandir+Sahib+%E3%82%A2%E3%83%A0%E3%83%AA%E3%83%88%E3%82%B5%E3%83%AB",
    "src": [
     {
      "name": "lonelyplanet.com",
@@ -4201,7 +4400,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Amritsari+fish+%E3%82%A2%E3%83%A0%E3%83%AA%E3%83%88%E3%82%B5%E3%83%AB&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Amritsari+fish+%E3%82%A2%E3%83%A0%E3%83%AA%E3%83%88%E3%82%B5%E3%83%AB",
    "src": [
     {
      "name": "timeout.com",
@@ -4241,7 +4440,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Lassi+%28Ahuja+Milk+Bhandar%29+%E3%82%A2%E3%83%A0%E3%83%AA%E3%83%88%E3%82%B5%E3%83%AB&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Lassi+%28Ahuja+Milk+Bhandar%29+%E3%82%A2%E3%83%A0%E3%83%AA%E3%83%88%E3%82%B5%E3%83%AB",
    "src": [
     {
      "name": "timeout.com",
@@ -4285,7 +4484,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Dal+makhani+%28Kesar+Da+Dhaba%29+%E3%82%A2%E3%83%A0%E3%83%AA%E3%83%88%E3%82%B5%E3%83%AB&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Dal+makhani+%28Kesar+Da+Dhaba%29+%E3%82%A2%E3%83%A0%E3%83%AA%E3%83%88%E3%82%B5%E3%83%AB",
    "src": [
     {
      "name": "outlooktraveller.com",
@@ -4335,7 +4534,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "north"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Sarson+da+saag+%26+makki+di+roti+%E3%82%A2%E3%83%A0%E3%83%AA%E3%83%88%E3%82%B5%E3%83%AB&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Sarson+da+saag+%26+makki+di+roti+%E3%82%A2%E3%83%A0%E3%83%AA%E3%83%88%E3%82%B5%E3%83%AB",
    "src": [
     {
      "name": "deccanherald.com",
@@ -4384,7 +4583,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "srilanka"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Kottu+roti+%2F+%E0%B6%9A%E0%B7%9C%E0%B6%AD%E0%B7%8A%E0%B6%AD%E0%B7%94+%E0%B6%BB%E0%B7%9C%E0%B6%A7%E0%B7%92+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kottu+roti+%2F+%E0%B6%9A%E0%B7%9C%E0%B6%AD%E0%B7%8A%E0%B6%AD%E0%B7%94+%E0%B6%BB%E0%B7%9C%E0%B6%A7%E0%B7%92+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C",
    "src": [
     {
      "name": "travelwithhello.com",
@@ -4428,7 +4627,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "srilanka"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Biththara+appa+%2F+%E0%B6%B6%E0%B7%92%E0%B6%AD%E0%B7%8A%E0%B6%AD%E0%B6%BB+%E0%B6%86%E0%B6%B4%E0%B7%8A%E0%B6%B4+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Biththara+appa+%2F+%E0%B6%B6%E0%B7%92%E0%B6%AD%E0%B7%8A%E0%B6%AD%E0%B6%BB+%E0%B6%86%E0%B6%B4%E0%B7%8A%E0%B6%B4+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C",
    "src": [
     {
      "name": "travelwithhello.com",
@@ -4472,7 +4671,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "srilanka"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Indiappa+%2F+%E0%B6%89%E0%B6%B3%E0%B7%92%E0%B6%86%E0%B6%B4%E0%B7%8A%E0%B6%B4+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Indiappa+%2F+%E0%B6%89%E0%B6%B3%E0%B7%92%E0%B6%86%E0%B6%B4%E0%B7%8A%E0%B6%B4+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C",
    "src": [
     {
      "name": "elanka.com.au",
@@ -4516,7 +4715,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "srilanka"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Bath+saha+curry+%2F+%E0%B6%B6%E0%B6%AD%E0%B7%8A+%E0%B7%83%E0%B7%84+%E0%B6%9A%E0%B6%BB%E0%B7%92+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Bath+saha+curry+%2F+%E0%B6%B6%E0%B6%AD%E0%B7%8A+%E0%B7%83%E0%B7%84+%E0%B6%9A%E0%B6%BB%E0%B7%92+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C",
    "src": [
     {
      "name": "travelwithhello.com",
@@ -4560,7 +4759,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "srilanka"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Isso+wade+%2F+%E0%B6%89%E0%B7%83%E0%B7%8A%E0%B7%83%E0%B7%9D+%E0%B7%80%E0%B6%A9%E0%B7%9A+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Isso+wade+%2F+%E0%B6%89%E0%B7%83%E0%B7%8A%E0%B7%83%E0%B7%9D+%E0%B7%80%E0%B6%A9%E0%B7%9A+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C",
    "src": [
     {
      "name": "lonelyplanet.com",
@@ -4604,7 +4803,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "srilanka"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Short+eats+%28fish+bun%2C+patties%2C+rolls%29+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Short+eats+%28fish+bun%2C+patties%2C+rolls%29+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C",
    "src": [
     {
      "name": "travelwithhello.com",
@@ -4648,7 +4847,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "srilanka"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Lamprais+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Lamprais+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C",
    "src": [
     {
      "name": "yamu.lk",
@@ -4688,7 +4887,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "srilanka"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Pol+roti+%2F+%E0%B6%B4%E0%B7%9C%E0%B6%BD%E0%B7%8A+%E0%B6%BB%E0%B7%9C%E0%B6%A7%E0%B7%92+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Pol+roti+%2F+%E0%B6%B4%E0%B7%9C%E0%B6%BD%E0%B7%8A+%E0%B6%BB%E0%B7%9C%E0%B6%A7%E0%B7%92+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C",
    "src": [
     {
      "name": "elanka.com.au",
@@ -4735,7 +4934,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "srilanka"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Buriyani+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Buriyani+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C",
    "src": [
     {
      "name": "sailanmuslim.com",
@@ -4787,7 +4986,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "srilanka"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Watalappan+%2F+%E0%B7%80%E0%B6%A7%E0%B6%BD%E0%B6%B4%E0%B7%8A%E0%B6%B4%E0%B6%B1%E0%B7%8A+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Watalappan+%2F+%E0%B7%80%E0%B6%A7%E0%B6%BD%E0%B6%B4%E0%B7%8A%E0%B6%B4%E0%B6%B1%E0%B7%8A+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C",
    "src": [
     {
      "name": "elanka.com.au",
@@ -4827,7 +5026,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "srilanka"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Mud+crab+%28Ministry+of+Crab%29+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Mud+crab+%28Ministry+of+Crab%29+%E3%82%B3%E3%83%AD%E3%83%B3%E3%83%9C",
    "src": [
     {
      "name": "timeout.com",
@@ -4867,7 +5066,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "srilanka"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Ceylon+tea+%2F+%E0%B6%AD%E0%B7%9A+%E3%82%AD%E3%83%A3%E3%83%B3%E3%83%87%E3%82%A3&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Ceylon+tea+%2F+%E0%B6%AD%E0%B7%9A+%E3%82%AD%E3%83%A3%E3%83%B3%E3%83%87%E3%82%A3",
    "src": [
     {
      "name": "reddottours.com",
@@ -4915,7 +5114,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "srilanka"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Ambul+thiyal+%2F+%E0%B6%87%E0%B6%B9%E0%B7%94%E0%B6%BD%E0%B7%8A+%E0%B6%AD%E0%B7%92%E0%B6%BA%E0%B6%BD%E0%B7%8A+%E3%82%B4%E3%83%BC%E3%83%AB&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Ambul+thiyal+%2F+%E0%B6%87%E0%B6%B9%E0%B7%94%E0%B6%BD%E0%B7%8A+%E0%B6%AD%E0%B7%92%E0%B6%BA%E0%B6%BD%E0%B7%8A+%E3%82%B4%E3%83%BC%E3%83%AB",
    "src": [
     {
      "name": "roughguides.com",
@@ -4959,7 +5158,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "srilanka"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Jaffna+nandu+kari+%2F+%E0%AE%A8%E0%AE%A3%E0%AF%8D%E0%AE%9F%E0%AF%81%E0%AE%95%E0%AF%8D+%E0%AE%95%E0%AE%B1%E0%AE%BF+%E3%82%B8%E3%83%A3%E3%83%95%E3%83%8A&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Jaffna+nandu+kari+%2F+%E0%AE%A8%E0%AE%A3%E0%AF%8D%E0%AE%9F%E0%AF%81%E0%AE%95%E0%AF%8D+%E0%AE%95%E0%AE%B1%E0%AE%BF+%E3%82%B8%E3%83%A3%E3%83%95%E3%83%8A",
    "src": [
     {
      "name": "nationalgeographic.com",
@@ -5003,7 +5202,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "kinds": [
     "srilanka"
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Rio+Ice+Cream+%28Jaffna%29+%E3%82%B8%E3%83%A3%E3%83%95%E3%83%8A&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Rio+Ice+Cream+%28Jaffna%29+%E3%82%B8%E3%83%A3%E3%83%95%E3%83%8A",
    "src": [
     {
      "name": "traveltriangle.com",
@@ -5101,6 +5300,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "lon": 79.854201
   }
  ],
+ "routeDraft": true,
  "sights": [
   {
    "id": "dabbawala",
@@ -5108,7 +5308,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "lead": "1日20万個の弁当を運ぶ人たち",
    "what": "約5,000人で、家で作った弁当を1日20万個、職場へ運ぶ。チャーチゲート駅の前の歩道で仕分けが慌ただしくなるのは、平日の11時から正午ごろ。",
    "price": "見るだけなら無料。ツアーは平日の昼だけで、公認の協会を通す",
-   "maps": "https://www.google.com/maps/search/?api=1&query=%E3%83%A0%E3%83%B3%E3%83%90%E3%82%A4%E3%81%AE%E3%83%80%E3%83%83%E3%83%90%E3%83%BC%E3%83%AF%E3%83%BC%E3%83%A9%E3%83%BC&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=%E3%83%A0%E3%83%B3%E3%83%90%E3%82%A4%E3%81%AE%E3%83%80%E3%83%83%E3%83%90%E3%83%BC%E3%83%AF%E3%83%BC%E3%83%A9%E3%83%BC",
    "src": [
     {
      "name": "atlasobscura.com",
@@ -5130,7 +5330,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "lead": "夕方のダシャーシュワメード・ガートの火の儀式",
    "what": "ガンジス川の岸に石段（ガート）が並ぶ。朝はボートから沐浴の人を見て、夕方はダシャーシュワメード・ガートの火の儀式（アールティ）を見る。裏の路地にチャイとラッシーの小さな店が並ぶ。",
    "price": "アールティは無料。ボートは交渉で1人1時間₹50前後とする古い記述がある",
-   "maps": "https://www.google.com/maps/search/?api=1&query=%E3%83%90%E3%83%A9%E3%83%8A%E3%82%B7%E3%81%AE%E3%82%AC%E3%83%BC%E3%83%88&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=%E3%83%90%E3%83%A9%E3%83%8A%E3%82%B7%E3%81%AE%E3%82%AC%E3%83%BC%E3%83%88",
    "src": [
     {
      "name": "en.wikivoyage.org",
@@ -5148,7 +5348,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "lead": "日の出の30分前に門が開く",
    "what": "ムガルの皇帝が妃のために建てた白い大理石の霊廟。日の出の30分前に開き、朝いちばんは人が少ない。西門がいちばん混み、東門と南門はすく。金曜は休み。",
    "price": "外国人₹1,100（約1,900円）。霊廟の中に入るなら₹200を足す。金曜休み",
-   "maps": "https://www.google.com/maps/search/?api=1&query=%E3%82%BF%E3%83%BC%E3%82%B8%E3%83%BB%E3%83%9E%E3%83%8F%E3%83%AB&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=%E3%82%BF%E3%83%BC%E3%82%B8%E3%83%BB%E3%83%9E%E3%83%8F%E3%83%AB",
    "src": [
     {
      "name": "tajmahal.gov.in",
@@ -5170,7 +5370,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "lead": "24時間開いている無料の食堂",
    "what": "シク教の聖地。境内のランガル（無料の食堂）は24時間開いていて、1日5万〜10万食を出す。チャパティを丸める奉仕や皿洗いに加われる。夜は金色の寺が明かりに照らされる。",
    "price": "無料（寄付は任意）",
-   "maps": "https://www.google.com/maps/search/?api=1&query=%E9%BB%84%E9%87%91%E5%AF%BA%E9%99%A2&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=%E9%BB%84%E9%87%91%E5%AF%BA%E9%99%A2",
    "src": [
     {
      "name": "en.wikivoyage.org",
@@ -5192,7 +5392,7 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    "lead": "平地から突き出た岩の上の王宮の跡",
    "what": "平地から突き出た大きな岩の上に残る、5世紀の王宮の跡。窓口は7時から17時。隣のピドゥランガラ岩から眺める人もいる。",
    "price": "外国人36米ドル（約5,700円）とする案内が多く、30ドル・35ドルとする案内もあり割れる",
-   "maps": "https://www.google.com/maps/search/?api=1&query=%E3%82%B7%E3%83%BC%E3%82%AE%E3%83%AA%E3%83%A4&hl=ja",
+   "maps": "https://www.google.com/maps/search/?api=1&query=%E3%82%B7%E3%83%BC%E3%82%AE%E3%83%AA%E3%83%A4",
    "src": [
     {
      "name": "travelcostcalculator.org",
@@ -5385,6 +5585,6 @@ export const INDIA_STREET_FOOD: LegendBook = /* 焼いた中身 */
    ]
   }
  ],
- "hash": "5df52afb22fb"
+ "hash": "3926ca377ef1"
 }
 /* ここまで */;

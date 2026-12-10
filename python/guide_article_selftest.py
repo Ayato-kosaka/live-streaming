@@ -118,6 +118,25 @@ sec(s, "super")["body"][0]["text"] += "おすすめ。"
 code, out = bake_with(s)
 ok("説明口調", (code, "説明口調" in out), (1, True))
 
+# 節の答えと本文の最初の段落の繰り返し
+s = copy.deepcopy(BASE)
+sc = sec(s, "super")
+sc["body"][0]["text"] = sc["answer"]["text"] + "続き。"
+code, out = bake_with(s)
+ok("答えを繰り返す本文の最初の段落", (code, "先に答えと本文の最初の段落が同じ" in out), (1, True))
+s = copy.deepcopy(BASE)
+sc = sec(s, "super")
+sc["body"][0]["text"] = sc["answer"]["text"][:5]
+code, out = bake_with(s)
+ok("  最初の段落が答えに丸ごと入る場合も", (code, "先に答えと本文の最初の段落が同じ" in out), (1, True))
+s = copy.deepcopy(BASE)
+sc = sec(s, "super")
+sc["body"][0]["text"] = "その先の話として、袋は別に買う形でした。"
+code, out = bake_with(s)
+ok("  答えの続きを足している本文は通る（文が別）", (code, "先に答えと本文の最初の段落が同じ" in out), (code, False))
+code, out = bake_with(BASE)
+ok("  素の台本は通る（答えと本文が別の字）", (code, "先に答えと本文の最初の段落が同じ" in out), (0, False))
+
 print("[3] 見る: こしらえた面")
 SUM_OK = 'data-sum="2400" data-parts="UQdkUSro9Ck:5910,CKJvprUMOgA:7680"'
 
@@ -176,6 +195,21 @@ ok("確かめが要る行にしか無い額", (code, "確かめが要る行" in 
 
 code, out = look(page().replace('class="tg ta"', 'class="ta"'))
 ok("本文（article.tg）の無い面を通さない", code, 2)
+
+# この記事のショート（#1453）: 名簿（python/data/shorts.json）に在る id だけ通す。予約中・貼り間違いは止める
+KNOWN_SHORT = json.loads((ga.SHORTS_JSON).read_text(encoding="utf-8"))["shorts"][0]["id"]
+code, out = bake_with({**BASE, "shorts": [{"youtube": KNOWN_SHORT, "tiktok": "https://www.tiktok.com/@ayato/video/1"}]})
+ok("名簿に在るショート", code, 0)
+code, out = bake_with({**BASE, "shorts": [{"youtube": "zzzzzzzzzzz"}]})
+ok("名簿に無いショート・公開の時刻なし", (code, "名簿" in out), (1, True))
+code, out = bake_with({**BASE, "shorts": [{"youtube": "zzzzzzzzzzz", "at": "2099-01-01T21:30:00+09:00"}]})
+ok("名簿に無いショート・予約中（公開の時刻つき）は置ける", code, 0)
+code, out = bake_with({**BASE, "shorts": [{"youtube": "zzzzzzzzzzz", "at": "2020-01-01T21:30:00+09:00"}]})
+ok("公開の時刻から3日過ぎても名簿に無い", (code, "3日過ぎても" in out), (1, True))
+code, out = bake_with({**BASE, "shorts": [{"youtube": KNOWN_SHORT, "instagram": "https://example.com/reel/x"}]})
+ok("形の違う Instagram の URL", (code, "形が違う" in out), (1, True))
+code, out = bake_with({**BASE, "shorts": [{"youtube": KNOWN_SHORT, "instagram": "https://www.instagram.com/ayato.arigato/reel/DgPry-th6Tr/"}]})
+ok("アカウント名の入った Instagram のリールの URL", code, 0)
 
 # 写真の置き場: 記事の鍵（`<国>/<街>/<話>`）で取っても、面が読む街の置き場に落ちる（2026-11-23 ティラナ）。
 # 外に出ないよう、Commons から取る口を小さな絵に差し替え、置き場は一時の root に向ける

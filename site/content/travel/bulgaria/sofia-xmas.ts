@@ -131,7 +131,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "準備が間に合っておらず、ホットチョコの店は開いていませんでした。ワッフル屋は開いていました。",
    "body": [
     {
-     "text": "夜、クリスマスマーケットへ。この日が初日で、準備が間に合っておらず、ホットチョコの店はまだ開いていませんでした。"
+     "text": "夜、クリスマスマーケットへ。"
     },
     {
      "text": "ワッフル屋でバナナとストロベリーの両方を頼むと、ミックスにしてくれました。ブルガリアの人は、英語を話せる人が多いと感じます。"
@@ -179,7 +179,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   }
  ],
  "published": "2026-11-20",
- "updated": "2026-11-22",
- "hash": "d2d6767f3df157cc"
+ "updated": "2026-12-05",
+ "hash": "c91b5f33d0051773"
 }
 /* END GUIDE */;

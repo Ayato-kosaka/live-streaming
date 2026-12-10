@@ -32,10 +32,14 @@
 | `crumbs=jsonld` | 見えるパンくずを持つ面と、`BreadcrumbList` を持つ面が同じ集まりか | 見えるパンくずを持つ面 |
 | `time-plain<=N` | `<time>` は在るのに `datetime` が1つも無い面 | `<time>` を持つ面 |
 | `tools-noindex=all` | `firebase.json` が noindex を付けると決めた道具の面に、`X-Robots-Tag: noindex` が返るか | 200 で返った道具の面 |
-| `title-short<=N` | 題が 15字（`TITLE_SHORT`）に届かない面（#1199 の第2便） | 題の在る面 |
-| `desc-short<=N` | 一文（`description`）が 50字（`DESC_SHORT`）に届かない面 | 一文の在る面 |
+| `title-short<=N` | 題が 25字（`TITLE_SHORT`）に届かない面（#1199 の第2便。2026-12-08 に `docs/seo.md` 6章の採点の 25字へ） | 題の在る面 |
+| `desc-short<=N` | 一文（`description`）が 80字（`DESC_SHORT`）に届かない面（2026-12-08 に同じ採点の 80字へ） | 一文の在る面 |
 | `img-main-blank<=N` | `<main>` に絵が在るのに、**どの絵にも** alt が無い面（飾りしか無い面、とは言い切れないので数で縛る） | `<main>` に絵の在る面 |
 | `youtube-none<=N` | YouTube への `<a>` も埋め込みも1本も無い面（ゴールは「島 → 配信」。#1200） | 読めた面 |
+| `article-unlinked=0` | 記事の面（`/travel/<国>/<街>/<話>`）のうち、**親の街の面**（`/travel/<国>/<街>`）から `<a href>` で指されていない面（2026-12-08） | 読めた記事の面 |
+| `img-photo-blank=0` | `<main>` の**中身の写真**（道に `/photos/` を含む絵。借りた写真の置き場）のうち、alt が無いか空の枚数（2026-12-08） | `<main>` の中身の写真 |
+| `article-no-image=0` | `Article` の名札に `image` が無い面（Google の推奨欄。記事の絵が検索結果の顔になる。2026-12-08） | `Article` を持つ面 |
+| `html-max<=N` | いちばん大きい面の HTML の量（B）。Google は**はじめの 2MiB しか読まない**ので、手前で縛る（2026-12-08） | 読めた面 |
 | `file:<道>=200` | その道が 200 で、HTML でない中身を返すか（`/llms.txt` など。`--no-site` でも見る） | — |
 
 **`--expect prod`** は本番に引く線の束（`PRESETS["prod"]`）。週の表（`seo_weekly.yml`）が毎週これを本番へ当てる。
@@ -174,16 +178,29 @@ PAUSE = 0.15
 MAX_HOPS = 5
 
 # 目安の線。**合否ではない**（数を出すだけ）。動かすと前の回と比べられなくなる
-# - title: Google の検索結果は全角30字前後で切れる。32 は「切れ始める」あたり。
-#   15 は「唐揚げ｜あやと島」（8字）のように、名前と島の名前だけで終わっている長さ
-# - description: 全角で 50〜120字が、スマホと PC の両方で切れずに出る幅
+# - title: `docs/seo.md` 6章の採点の線（25〜45字。上位の題の中央は 33〜54字）。前は 15〜32字で、
+#   15 は「唐揚げ｜あやと島」（8字）のように名前と島の名前だけで終わっている長さだった。25 に上げたのは 2026-12-08
+#   （そのとき 25字未満が 48/228面。線は 15字のままで見張られていなかった）
+# - description: 同じ採点の線（80〜160字）。前は 50〜120字。80 に上げたのは同じ日（80字未満が 108/228面だった）。
+#   `site/lib/seoText.ts` の題と一文の組み立ても同じ字数を使う
 # - 本文: 300字は、AI が1面から引用できる段落がやっと1つある量
-TITLE_SHORT, TITLE_LONG = 15, 32
-DESC_SHORT, DESC_LONG = 50, 120
+TITLE_SHORT, TITLE_LONG = 25, 45
+DESC_SHORT, DESC_LONG = 80, 160
 THIN_TEXT = 300
 
 # 孤児と呼ぶ線。**0〜1本**（1本は、たいてい索引の面からの1本だけ）
 ORPHAN_MAX = 1
+
+# 記事の面と、その親の街の面（`article-unlinked`）。記事は街の下の1段（`site/content/travel.ts` の `TRAVEL_ARTICLES`）
+ARTICLE_PATH = re.compile(r"(/travel/[^/]+/[^/]+)/[^/]+")
+
+# **中身の写真**の見分け（`img-photo-blank`）。島が Wikimedia Commons から借りた写真の置き場
+# （`/travel/<国>/photos/`・`/guide/<国>/<街>/photos/`）。住人・スプライト・YouTube のアイコンは飾りで、
+# `alt=""` が正しい——`img_main_noalt` はそれと混ざるので「空が 0」と言えない。こちらは言える
+PHOTO_DIR = "/photos/"
+
+# Google が1面から読む HTML の上限（2MiB）。`html-max` の線は、その手前の 1.9MiB で引く（`PRESETS`）
+HTML_LIMIT = 2 * 1024 * 1024
 
 # 計測タグの見分け。生の HTML と、表紙が読む JS の両方に当てる
 # （Next は外部スクリプトを束の中に入れるので、HTML だけ見ると「無い」と読み違える）
@@ -598,6 +615,30 @@ def ld_types(blocks: list[str]) -> tuple[list[str], int]:
     return seen, bad
 
 
+def ld_article_noimage(blocks: list[str]) -> int:
+    """`Article` の名札のうち、`image` の無いものの数（入れ子・`@graph` の中も）。読めない塊は数えない（`jsonld-bad` が数える）。"""
+    n = 0
+
+    def walk(x) -> None:
+        nonlocal n
+        if isinstance(x, dict):
+            t = x.get("@type")
+            if "Article" in (t if isinstance(t, list) else [t]) and x.get("image") in (None, "", [], {}):
+                n += 1
+            for v in x.values():
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+
+    for b in blocks:
+        try:
+            walk(json.loads(b))
+        except ValueError:
+            pass
+    return n
+
+
 def ld_problems(blocks: list[str]) -> list[str]:
     """構造化データの塊ごとに、困るところを1行で。困らなければ空。
 
@@ -753,6 +794,11 @@ def measure(html: str, public_url: str, hosts: set[str]) -> dict:
     # 頭のバーと足もとの絵（どの面にも同じものが並ぶ飾り）を除いた、その面だけの絵
     row["img_main_count"] = sum(1 for *_, m_ in p.imgs if m_)
     row["img_main_noalt"] = sum(1 for _, alt, m_ in p.imgs if m_ and not (alt or "").strip())
+    # 中身の写真（`PHOTO_DIR`）だけ。飾りと混ざらないので「alt 空が 0」と言える
+    photos = [alt for src, alt, m_ in p.imgs if m_ and PHOTO_DIR in urlsplit(src).path]
+    row["img_photo_count"] = len(photos)
+    row["img_photo_noalt"] = sum(1 for alt in photos if not (alt or "").strip())
+    row["article_noimage"] = ld_article_noimage(p.jsonld)
 
     internal: list[str] = []
     ext = yt = frag = 0
@@ -805,7 +851,7 @@ COLS = ["path", "type", "status", "hops", "final_url", "html_bytes", "wire_bytes
         "h3_count", "text_chars", "text_main_chars", "text_svg_chars", "text_hidden_chars",
         "text_folded_chars",
         "jsonld_count", "jsonld_types", "jsonld_bad", "crumbs", "img_count", "img_alt_missing", "img_alt_empty",
-        "img_main_count", "img_main_noalt",
+        "img_main_count", "img_main_noalt", "img_photo_count", "img_photo_noalt", "article_noimage",
         "links_internal", "links_internal_uniq", "links_fragment", "links_external",
         "links_youtube", "youtube_iframes", "time_datetime", "time_no_datetime", "hreflang",
         "feed_links", "gsc_verify", "analytics", "inbound", "depth", "lastmod", "priority",
@@ -1067,7 +1113,8 @@ def serve_dist(directory: str) -> tuple[http.server.ThreadingHTTPServer, str]:
 
 EXPECT_COUNTS = ("canonical", "canonical-other", "sitemap-dup", "priority", "lastmod-distinct", "lastmod-future",
                  "lastmod-bad", "jsonld-bad", "time-plain", "tools-noindex",
-                 "title-short", "desc-short", "img-main-blank", "youtube-none")
+                 "title-short", "desc-short", "img-main-blank", "youtube-none",
+                 "article-unlinked", "img-photo-blank", "article-no-image", "html-max")
 
 # 本番に引く線の束（`--expect prod`）。週の表（`.github/workflows/seo_weekly.yml`）が毎週本番へ当てる。
 # **数の線は、入れた日（2026-11-18、#1262）の値で縛る。** 直して下がったら、ここも下げる（戻ったら落ちる）
@@ -1083,6 +1130,10 @@ PRESETS = {
         "jsonld:/travel/romania/bucharest=Article+ItemList+FAQPage",
         # ベオグラード（2026-11-23 に公開前の印を外した。運営が型の数と見張りを見て。ソフィアと同じ線）
         "jsonld:/travel/serbia/belgrade=Article+ItemList+FAQPage",
+        # ドゥブロヴニク（行く前の街。公開前の印を外した。ソフィアと同じ線）
+        "jsonld:/travel/croatia/dubrovnik=Article+ItemList+FAQPage",
+        # スプリト（行く前の街。公開前の印を外した。ソフィアと同じ線）
+        "jsonld:/travel/croatia/split=Article+ItemList+FAQPage",
         # ティラナ（行った街。2026-11-23 に街と記事6本の公開前の印を外した。街はソフィアと同じ線、記事は Article）
         "jsonld:/travel/albania/tirana=Article+ItemList+FAQPage",
         "jsonld:/travel/albania/tirana/walk=Article", "jsonld:/travel/albania/tirana/sufllaqe=Article",
@@ -1097,9 +1148,42 @@ PRESETS = {
         "jsonld:/travel/armenia/yerevan/memorial=Article",
         "jsonld:/travel/armenia/yerevan/bakery=Article",
         "jsonld:/travel/armenia/yerevan/market=Article",
+        # カイロ・ルクソール（記事だけの街。2026-12-05 に街の入口の面2枚と記事5本の公開前の印を外した。ADR 0045）。入口の面は BreadcrumbList と ItemList、記事は Article
+        "jsonld:/travel/egypt/cairo=BreadcrumbList+ItemList", "jsonld:/travel/egypt/luxor=BreadcrumbList+ItemList",
+        "jsonld:/travel/egypt/cairo/arrival=Article", "jsonld:/travel/egypt/cairo/food=Article", "jsonld:/travel/egypt/cairo/giza=Article",
+        "jsonld:/travel/egypt/luxor/arrival=Article", "jsonld:/travel/egypt/luxor/west-bank=Article",
+        # シワ（行った街。2026-12-05 に公開前の印を外した。ソフィアと同じ線）
+        "jsonld:/travel/egypt/siwa=Article+ItemList+FAQPage",
+        "jsonld:/travel/egypt/siwa/lake=Article", "jsonld:/travel/egypt/siwa/sunset=Article",
+        # バクー（記事だけの街。2026-12-05 に入口の面と記事3本の公開前の印を外した。ADR 0045）
+        "jsonld:/travel/azerbaijan/baku=BreadcrumbList+ItemList",
+        "jsonld:/travel/azerbaijan/baku/old-town=Article", "jsonld:/travel/azerbaijan/baku/food=Article", "jsonld:/travel/azerbaijan/baku/border-bus=Article",
+        # ヨルダン（記事だけの街。2026-12-05 にアンマン・ペトラ・死海の入口の面3枚と記事8本の公開前の印を外した。ADR 0045）
+        "jsonld:/travel/jordan/amman=BreadcrumbList+ItemList", "jsonld:/travel/jordan/petra=BreadcrumbList+ItemList", "jsonld:/travel/jordan/dead-sea=BreadcrumbList+ItemList",
+        "jsonld:/travel/jordan/amman/arrival=Article", "jsonld:/travel/jordan/amman/citadel=Article", "jsonld:/travel/jordan/amman/walk=Article", "jsonld:/travel/jordan/amman/food=Article",
+        "jsonld:/travel/jordan/petra/ruins=Article", "jsonld:/travel/jordan/petra/dinner=Article", "jsonld:/travel/jordan/petra/town=Article",
+        "jsonld:/travel/jordan/dead-sea/beach=Article",
+        # イスタンブール（行った街。2026-12-05 に公開前の印を外した）
+        "jsonld:/travel/turkey/istanbul=Article+ItemList+FAQPage",
+        "jsonld:/travel/turkey/istanbul/blue=Article", "jsonld:/travel/turkey/istanbul/galata=Article",
+        "jsonld:/travel/turkey/istanbul/ferry=Article", "jsonld:/travel/turkey/istanbul/touts=Article",
+        "jsonld:/travel/turkey/istanbul/arrival=Article",
+        # キプロス（記事だけの街。2026-12-05 にニコシア・ラルナカの入口の面2枚と記事4本の公開前の印を外した。ADR 0045）
+        "jsonld:/travel/cyprus/nicosia=BreadcrumbList+ItemList", "jsonld:/travel/cyprus/larnaca=BreadcrumbList+ItemList",
+        "jsonld:/travel/cyprus/nicosia/old-town=Article", "jsonld:/travel/cyprus/nicosia/first-week=Article",
+        "jsonld:/travel/cyprus/larnaca/after-egypt=Article", "jsonld:/travel/cyprus/larnaca/airport=Article",
+        # ケルン（記事だけの街。2026-12-05 に入口の面と記事3本の公開前の印を外した。ADR 0045）
+        "jsonld:/travel/germany/cologne=BreadcrumbList+ItemList",
+        "jsonld:/travel/germany/cologne/arrival=Article", "jsonld:/travel/germany/cologne/cathedral=Article", "jsonld:/travel/germany/cologne/airport=Article",
         "jsonld-bad=0", "crumbs=jsonld", "time-plain<=1", "tools-noindex=all",
-        # img-main-blank: 58 → 40（2026-11-18。国の面の配信の小さな絵に alt。#1296）
-        "title-short<=0", "desc-short<=0", "img-main-blank<=40", "youtube-none<=0",
+        # img-main-blank: 58 → 40（2026-11-18。国の面の配信の小さな絵に alt。#1296）→ 29（2026-12-08。国の面・北欧の面の写真に alt。
+        # 手元の書き出しで測った値。配ったあとの本番も同じになる）
+        # title-short・desc-short: 字数の線を 15・50字 → 25・80字へ（2026-12-08。`docs/seo.md` 6章の採点に合わせ、面の題と一文を直した）
+        "title-short<=0", "desc-short<=0", "img-main-blank<=29", "youtube-none<=0",
+        # 2026-12-08（SEO の技術の穴・第1便）。親の街の面から記事へ（6本が指されていなかった）・中身の写真の alt
+        # （国の面・北欧の面の 254枚が空だった）・Article の絵（45面に無かった）・HTML の大きさ
+        # （最大 1,956,300B。Google が読むのは 2MiB まで。1.9MiB＝1,992,294B を越えたら、面を軽くする番）
+        "article-unlinked=0", "img-photo-blank=0", "article-no-image=0", "html-max<=1992294",
         "file:/llms.txt=200",
     ]),
 }
@@ -1186,6 +1270,23 @@ def judge(terms: list[dict], rows: list[dict], sm: dict, tools: dict | None,
         if name == "youtube-none":
             none = [r["path"] for r in ok if not (r["links_youtube"] or r["youtube_iframes"])]
             return len(none), len(ok), none, "読めた面"
+        if name == "article-unlinked":
+            # 親の街の面が sitemap に無い・読めないときも「指されていない」に数える（入ってくる道が無いのは同じ）
+            out = {r["path"]: r["_out"] for r in ok}
+            arts = [(r["path"], m[1]) for r in ok if (m := ARTICLE_PATH.fullmatch(r["path"]))]
+            miss = [f"{a} ← {city}" for a, city in arts if a not in out.get(city, set())]
+            return len(miss), len(arts), miss, "読めた記事の面（`/travel/<国>/<街>/<話>`）"
+        if name == "img-photo-blank":
+            has = [r for r in ok if r["img_photo_count"]]
+            blank = [f"{r['path']} {r['img_photo_noalt']}枚" for r in has if r["img_photo_noalt"]]
+            return sum(r["img_photo_noalt"] for r in has), sum(r["img_photo_count"] for r in has), blank, "`<main>` の中身の写真"
+        if name == "article-no-image":
+            has = [r for r in ok if "Article" in r["_ld_types"]]
+            miss = [r["path"] for r in has if r["article_noimage"]]
+            return len(miss), len(has), miss, "`Article` を持つ面"
+        if name == "html-max":
+            big = sorted(ok, key=lambda r: -r["html_bytes"])[:3]
+            return (big[0]["html_bytes"] if big else 0), len(ok), [f"{r['path']} {r['html_bytes']:,}B" for r in big], "読めた面"
         raise KeyError(name)
 
     out: list[tuple[str, str, str]] = []
@@ -1200,6 +1301,11 @@ def judge(terms: list[dict], rows: list[dict], sm: dict, tools: dict | None,
                 continue
             want = den if t["val"] == "all" else int(t["val"])
             hit = {"=": got == want, ">=": got >= want, "<=": got <= want}[t["op"]]
+            if t["name"] == "html-max":
+                # 数は面の数ではなく量。上から3面と、上限（2MiB）までの残りを言う
+                out.append((t["raw"], "ok" if hit else "ng",
+                            f"最大 {got:,}B・上限 {HTML_LIMIT:,}B まで {HTML_LIMIT - got:,}B（{den}面の大きい順: {', '.join(named)}）"))
+                continue
             # 通っていても、残っているものが数えるほどなら道を言う（「1/106」だけでは、どの面か分からない）
             tell = named if (not hit or (t["op"] == "<=" and got)) else []
             out.append((t["raw"], "ok" if hit else "ng", f"{got}/{den}" + _names(tell)))

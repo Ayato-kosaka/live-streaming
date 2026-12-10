@@ -30,6 +30,21 @@ N:N（1本の配信に企画が何本も乗る）なので、配信から逆に�
 書類IDは `sourceEventId` から決まる（SHA-1 の頭32文字）。同じ寄付を何度
 取り込んでも同じ書類に上書きされる。**変わっていないものは書かない。**
 
+**窓（`--days`）を広げても同じ。** 線は3本ある（`island_tips_selftest.py` の [8]）。
+
+1. 1回の実行の中で**同じ書類IDの行は1つに寄せる**（`one_per_id`）。
+   同じ書類に2回書いて、毎回どちらかが「変わった」に見えるのを止める
+2. 書くのは `same()` が違うと言った行だけ。2回目は0件
+3. **Doneru は、振り込まれると番号が変わる。** 置き場の主キーが中身の
+   sha256 で、精算状態がそこに入っているので、振り込まれた寄付は**別の
+   `donation_id` で生え直す**（`python/doneru/dedup.py`。#1067）。寄せる口は
+   振り込まれたほうを採るので、そのままだと `sourceEventId` が変わって
+   **同じ投げ銭の書類が2枚になる。** 毎晩の7日の窓でも、7日のうちに
+   振り込まれた寄付で起きうる。窓を広げると、窓の中で振り込まれたぶん
+   だけ起きる。だから、**台帳に在る番号に戻す**（`back_to_ledger`）。
+   窓の中に在るのに BigQuery がもう出さない Doneru の行を、
+   人（`viewerPk`）・時刻（`donatedAt`）・額（`amount`）で1対1に当てる
+
 ## 金額は持つ。ただし外に出さない
 
 `amount` を持つのは、いままで意図的に避けていたことの反転（#202 で承認）。
@@ -676,6 +691,29 @@ def island_had(db) -> set:
     return {d.id for d in col.where("source", "==", fb.SOURCE_ISLAND).stream()}
 
 
+# `same()` が見る欄。`one_per_id()` が同じ書類IDの行から1つを選ぶときも、この並びで比べる
+SAME_KEYS = (
+    "sourceEventId",
+    "source",
+    "channelId",
+    "day",
+    "donatedAt",
+    "videoId",
+    "videoStartedAt",
+    "amount",
+    "currency",
+    # 円に直したぶん。**ここを見ないと、レートを入れた日に
+    # 古い行が書き換わらない**（#951 の埋め直しが効かない）。
+    # 円の行は4つとも None なので、入れても書き換えは起きない
+    "amountJpy",
+    "fxRate",
+    "fxDate",
+    "fxWhy",
+    "settlementAmount",
+    "displayNameSnapshot",
+)
+
+
 def same(had: dict, want: dict) -> bool:
     """すでに入っているものと同じか。**同じなら書かない。**
 
@@ -690,27 +728,89 @@ def same(had: dict, want: dict) -> bool:
     Returns:
         同じなら True
     """
-    keys = (
-        "sourceEventId",
-        "source",
-        "channelId",
-        "day",
-        "donatedAt",
-        "videoId",
-        "videoStartedAt",
-        "amount",
-        "currency",
-        # 円に直したぶん。**ここを見ないと、レートを入れた日に
-        # 古い行が書き換わらない**（#951 の埋め直しが効かない）。
-        # 円の行は4つとも None なので、入れても書き換えは起きない
-        "amountJpy",
-        "fxRate",
-        "fxDate",
-        "fxWhy",
-        "settlementAmount",
-        "displayNameSnapshot",
-    )
-    return all(had.get(k) == want.get(k) for k in keys)
+    return all(had.get(k) == want.get(k) for k in SAME_KEYS)
+
+
+def one_per_id(rows: List[dict]) -> tuple:
+    """同じ書類IDの行を1つに寄せる。**1回の実行で、同じ書類に2回書かない。**
+
+    2行が同じ書類IDで中身が違うと、後から書いたほうが残り、次の回は
+    もう片方が「変わった」に見えて**毎回書き直す**（2回目が0件にならない）。
+    どちらを残すかは BigQuery の返す順に任せず、`SAME_KEYS` の字で決める。
+
+    Args:
+        rows: 入れたい行
+
+    Returns:
+        (寄せた行, 寄せて落とした件数)。並びは最初に出てきた順
+    """
+    def rank(r: dict) -> str:
+        return repr(tuple(repr(r.get(k)) for k in SAME_KEYS))
+
+    keep: Dict[str, dict] = {}
+    for r in rows:
+        cur = keep.get(r["id"])
+        if cur is None or rank(r) < rank(cur):
+            keep[r["id"]] = r
+    return list(keep.values()), len(rows) - len(keep)
+
+
+def person_time_amount(v: dict) -> tuple:
+    """Doneru の寄付を、**振り込みの前後で変わらない欄**で見分ける鍵。
+
+    寄せる口（`python/doneru/dedup.py` の `KEY`）は人・時刻・額・本文。
+    台帳は本文を持たないので、残りの3つで当てる。
+    """
+    return (v.get("viewerPk"), v.get("donatedAt"), v.get("amount"))
+
+
+def back_to_ledger(rows: List[dict], had: Dict[str, dict],
+                   old: Dict[str, dict], d0: str, d1: str) -> tuple:
+    """振り込まれて番号が変わった Doneru の寄付を、**台帳に在る番号へ戻す。**
+
+    戻す相手は「窓の中の日なのに、今回 BigQuery が出さなかった Doneru の行」
+    （＝振り込まれる前の番号で入った行）。今回の行のうち**台帳にまだ無い
+    Doneru の行**と、`person_time_amount()` で当てる。同じ鍵が何件あっても
+    書類IDの順に1対1で組むので、別々の寄付を1つに畳むことはない
+    （本文だけ違う2件は、どちらも今回の行に在るので、戻す相手にならない）。
+
+    戻した行は書類IDと `sourceEventId` を台帳のものにする。残りの欄は今回の
+    値（振り込まれた額など）で、違えば `same()` が拾って**その書類を直す。**
+
+    Args:
+        rows: 今回入れたい行
+        had: 台帳にいま在る、`rows` の書類IDのぶん（書類ID -> 中身）
+        old: 台帳の Doneru の行（書類ID -> 中身）
+        d0: 窓の始まりの日
+        d1: 窓の終わりの日
+
+    Returns:
+        (戻したあとの行, 戻した先の中身を足した `had`, 戻した件数,
+         戻す相手が見つからなかった台帳の行の件数)
+    """
+    ids = {r["id"] for r in rows}
+    orphans: Dict[tuple, List[str]] = {}
+    for k in sorted(old):
+        v = old[k] or {}
+        if k in ids or not (d0 <= str(v.get("day") or "") <= d1):
+            continue
+        orphans.setdefault(person_time_amount(v), []).append(k)
+    fresh: Dict[tuple, List[int]] = {}
+    for i, r in enumerate(rows):
+        if r.get("source") == "doneru" and r["id"] not in had:
+            fresh.setdefault(person_time_amount(r), []).append(i)
+
+    out, had, moved = list(rows), dict(had), 0
+    for key, idx in fresh.items():
+        pool = orphans.get(key) or []
+        for i, k in zip(sorted(idx, key=lambda j: rows[j]["id"]), list(pool)):
+            v = old[k] or {}
+            out[i] = dict(rows[i], id=k,
+                          sourceEventId=v.get("sourceEventId") or rows[i]["sourceEventId"])
+            had[k] = v
+            pool.remove(k)
+            moved += 1
+    return out, had, moved, sum(len(p) for p in orphans.values())
 
 
 def log_island(site: Optional[List[tuple]], plan: dict, rows: List[dict]) -> None:
@@ -831,6 +931,9 @@ def main() -> int:
     logger.info("BigQuery: %d件", len(rows))
     rows += island
     log_island(site, plan, island)
+    rows, twice = one_per_id(rows)
+    if twice:
+        logger.warning("同じ書類IDの行が %d件 重なっていたので、1件ずつに寄せました", twice)
 
     # **円以外を、直せたぶんと直せなかったぶんに分けて出す。**
     # 「0件」と「直せなかった」を同じ顔にしない（`island-standards.md` §15）。
@@ -868,6 +971,19 @@ def main() -> int:
             if snap.exists:
                 had[snap.id] = snap.to_dict() or {}
     logger.info("台帳にいま入っているの（この期間ぶん）: %d件", len(had))
+
+    # **振り込まれて番号が変わった Doneru の寄付を、台帳の番号に戻す**（この文書の頭）。
+    # 台帳にまだ無い Doneru の行が在る晩だけ読む（1本の等号なので、自動の索引で引ける）
+    if any(r["source"] == "doneru" and r["id"] not in had for r in rows):
+        old = {d.id: (d.to_dict() or {})
+               for d in col.where("source", "==", "doneru").stream()}
+        rows, had, moved, left = back_to_ledger(rows, had, old, d0, d1)
+        logger.info("Doneru: 振り込まれて番号が変わったぶんを台帳の番号に戻した %d件", moved)
+        if left:
+            # 消さない。振り込みの前後が両方とも台帳に入ってしまった行か、
+            # 置き場が作り直しの途中（#186）。どちらも件数だけ出す
+            logger.info("Doneru: 窓の中で台帳に在るのに BigQuery が出さない行 %d件（触らない）",
+                        left)
 
     now = datetime.now(timezone.utc).isoformat()
     changed = [r for r in rows if not same(had.get(r["id"], {}), r)]

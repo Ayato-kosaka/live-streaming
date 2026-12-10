@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { cardIcon, cardPlace, cardWhen, type PlanBrief, type ShownCard } from "./cards";
+import { useHeld } from "@/lib/liveStats";
+import { HeldOver } from "@/components/ui/HeldDish";
 
 /**
  * あやと島カード1枚（#173）。
@@ -83,6 +85,8 @@ export default function CardOne({
   onOpen?: () => void;
 }) {
   const at = cardPlace(card);
+  /* 持たせている料理（決定の記録 0057）。前に作ったカードも、いま持っている料理で描く（C-14） */
+  const held = useHeld();
   // 帯に出すものが1つも無ければ、帯ごと出さない。字の無い罫だけが残るため
   const foot = showWhen || (showName && card.name);
   /* 押せるときだけ `<button>` にする。**絵の寸法は変えない**——
@@ -119,6 +123,7 @@ export default function CardOne({
           crossOrigin="anonymous"
           style={at}
         />
+        <HeldOver held={held.get(card.icon)} />
       </Shot>
       {foot && (
         <div className="akd-foot">

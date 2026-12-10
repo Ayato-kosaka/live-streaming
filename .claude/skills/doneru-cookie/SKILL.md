@@ -23,6 +23,7 @@ SSM の躓きはそちらに書いてある。ここに残すのは **Doneru に
 | `ec2_exec.sh` | 土台の `ec2-chrome/ec2_exec.sh` へ渡すだけの1行。EC2 を起動 → 列 `doneru` の札を取る → `cdp.py` を置き直す → SSM でスクリプトを実行 → 札を返す → **止めてよければ止める**（ほかの人が使っていれば止めずに「idle-stop に任せる」とログに書く。`ec2-chrome` 2.5）。最後に `final state` を出す |
 | `remote_refresh.sh` | EC2 上で走る。`cdp.up("doneru")` で Chrome を起こす → `_dt` を読む → 切れていれば押してログイン → `api.doneru.jp` で 200 を確かめる → `gh secret set DONERU_COOKIE` |
 | `wait_challenge.sh` | 本人確認の数字が画面に出た瞬間に1行出して抜ける |
+| `copy_ytstudio.sh` | EC2 上で走る。`~/cdp-ytstudio` を `~/cdp-doneruyt` に写す（7章「ytstudio の写しで戻るかを見る」）。ytstudio の Chrome が動いていれば写さずに止まる |
 
 - EC2: `i-0684d39b0c1b1abb6`（ap-northeast-1）、aws の profile は `sandbox`
 - **必ずこの固定パスから呼ぶ。** `.claude/settings.json` の allow は `doneru-cookie/ec2_exec.sh` に対して書いてある。
@@ -143,8 +144,10 @@ bash .claude/skills/doneru-cookie/wait_challenge.sh <上の出力ファイル>  
    WHERE donated_at >= TIMESTAMP_SUB(CURRENT_TIMESTAMP(), INTERVAL 10 DAY) GROUP BY d ORDER BY d
    ```
 3. `投げ銭の台帳を入れ直す`（`tips_after_doneru.yml`）が `workflow_run` で後に続いたかを見る。
-   **台帳は直近7日しか引き直さない**（`island_tips.py` の `DEFAULT_DAYS`）。
-   7日より前にこぼれた投げ銭のカードは、これでは戻らない
+   **あちらは直近7日しか引き直さない**（`island_tips.py` の `DEFAULT_DAYS`）ので、
+   **止まっていた日数＋2日を `days` に入れて、まず `dry_run` のまま押し、件数を見てから
+   `dry_run=false` で押す**（`days` は 1〜60。同じ投げ銭は二重に書かない）。
+   読むのはログの件数（`入れる / 直すもの`）だけ
 4. `ingest-down` の issue を閉じる。書くのは「何をしたか」と `_dt` の**形**（長さ 33）だけ
 
 ## 5. 本人確認とあやと
@@ -243,6 +246,20 @@ rm -rf /home/ubuntu/cdp-doneruprobe
 **`SID` の cookie が在ることを「生きている」と読まない。** 2026-10-25 は `SID` も
 `__Secure-1PSID` も揃っていて、それでもサインイン画面に飛んだ。**開いたページの行き先で見る**
 （`ec2-chrome` 3 の「cookie を中身で調べに行かない」と同じ）。
+
+### ytstudio の写しで戻るかを見る（2026-12-08 に、これで戻った）
+
+**あやとが EC2 で Doneru に入り直すのは、たいてい `ytstudio` の Chrome**（YouTube Studio・Search Console で
+いつも開いているほう）。2026-12-08 は `doneru-chrome` も既定も切れていて、reseed しても選択に Doneru の
+アカウントが無かった。`~/cdp-ytstudio` を写した Chrome には生きた `_dt` が在り、**スマホの確認なしで**貼り替えられた。
+
+1. 列 `ytstudio` の札を取って（ytstudio の Chrome が止まっていること）、`copy_ytstudio.sh` を EC2 で回す
+   （`~/cdp-ytstudio` → `~/cdp-doneruyt`。本物の ytstudio には触らない）
+2. `DONERU_CHROME=doneruyt CHECK_ONLY=1` で `_dt` が生きているかだけ見る
+3. 生きていれば `DONERU_CHROME=doneruyt` で1章を回す。死んでいれば、`doneruyt` で1章（スマホの数字）
+
+あやとに「入り直して」と頼むときも、**ytstudio の Chrome で Doneru に入ってもらう**（そちらは Studio で毎日使うので、
+Google のログインが切れにくい）。
 
 ### 既定も切れていたら、あやとに入り直してもらう
 

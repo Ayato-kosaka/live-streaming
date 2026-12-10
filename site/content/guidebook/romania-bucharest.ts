@@ -485,7 +485,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     },
     "body": "リプスカニ通りを中心にした石畳の一帯。中世から19世紀の初めまで、街とワラキアでいちばんの商いの場だった。名前は品物の来た町ライプツィヒから。職人の組合ごとに通りがあり、毛皮屋通り・鞍屋通りの名がいまも残る。直した古い建物にレストランとバーが並び、若い人でにぎわう。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Centrul+Vechi+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Centrul+Vechi+Bucure%C8%99ti",
     "todo": [
      "caru",
      "carusel"
@@ -556,7 +556,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "ガイドつきの見学で中に入る。パスポートを持って行く"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Palatul+Parlamentului+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Palatul+Parlamentului+Bucure%C8%99ti",
     "todo": [
      "palace"
     ],
@@ -612,7 +612,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "地下鉄のウニヴェルシターテ駅から600m。統一広場や北駅、国民の館からも歩ける"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pia%C8%9Ba+Revolu%C8%9Biei+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pia%C8%9Ba+Revolu%C8%9Biei+Bucure%C8%99ti",
     "src": [
      {
       "name": "Wikivoyage「Bucharest」",
@@ -670,7 +670,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "ベンジャミン・フランクリン通り1-3番。革命広場のそばで、地下鉄M2のピアツァ・ロマナ駅"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ateneul+Rom%C3%A2n+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ateneul+Rom%C3%A2n+Bucure%C8%99ti",
     "todo": [
      "athenaeum"
     ],
@@ -721,7 +721,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     },
     "body": "1724年に建った小さな修道院の教会で、石の彫刻と壁画で知られる。形はルーマニアの「ブルンコヴェアヌ様式」。もとの修道院で残るのは教会だけ。いまは女子修道院で、神学とビザンティン聖歌の本を8,000冊あまり持つ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=M%C4%83n%C4%83stirea+Stavropoleos+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=M%C4%83n%C4%83stirea+Stavropoleos+Bucure%C8%99ti",
     "src": [
      {
       "name": "Wikivoyage「Bucharest」",
@@ -774,7 +774,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "フランツェザ通り25-31番。地下鉄のピアツァ・ウニリイ駅"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Curtea+Veche+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Curtea+Veche+Bucure%C8%99ti",
     "src": [
      {
       "name": "Wikivoyage「Bucharest」",
@@ -822,7 +822,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     },
     "body": "20世紀の初めに銀行の本店として建った建物を、5年かけて直した書店。直し終えたのは2015年。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=C%C4%83rture%C8%99ti+Carusel+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=C%C4%83rture%C8%99ti+Carusel+Bucure%C8%99ti",
     "todo": [
      "carusel"
     ],
@@ -868,7 +868,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     },
     "body": "旧市街の西の端から北へ延びる大通り。革命広場とアテネ音楽堂の前を通る。名前は「勝利の道」の意味。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Calea+Victoriei+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Calea+Victoriei+Bucure%C8%99ti",
     "src": [
      {
       "name": "ルーマニア政府観光局「ブカレスト」（日本語）",
@@ -916,7 +916,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     },
     "body": "勝利通りに立つ、国でいちばん古い銀行（いまの CEC 銀行）の本店として1897〜1900年に建った建物。設計はポール・ゴテロー。ガラスと鉄の丸屋根をのせる。向かいは国立歴史博物館。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Palatul+CEC+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Palatul+CEC+Bucure%C8%99ti",
     "src": [
      {
       "name": "OpenStreetMap「Palatul Casei de Economii şi Consemnaţiuni」",
@@ -969,7 +969,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ルーマニア正教会の総主教の大聖堂。国民の館の東の小さな丘（府主教の丘）に立つ。ワラキア公コンスタンティン・シェルバンの命で1655年に建て始め、1659年にできた。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Catedrala+Patriarhal%C4%83+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Catedrala+Patriarhal%C4%83+Bucure%C8%99ti",
     "src": [
      {
       "name": "OpenStreetMap「Catedrala Patriarhală \"Sfinții Împărați Constantin și Elena\"」",
@@ -1027,7 +1027,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "トラム41番のカジン停留所か、地下鉄M2のアヴィアトリロル駅から500m"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Arcul+de+Triumf+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Arcul+de+Triumf+Bucure%C8%99ti",
     "src": [
      {
       "name": "Wikivoyage「Bucharest」",
@@ -1085,7 +1085,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "キセレフ通り28-30番。トラム41番のアグロノミエ停留所か、地下鉄M2のアヴィアトリロル駅から公園を抜けて15分ほど"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Muzeul+Satului+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Muzeul+Satului+Bucure%C8%99ti",
     "src": [
      {
       "name": "Wikivoyage「Bucharest」",
@@ -1133,7 +1133,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     },
     "body": "湖を囲む、市内でいちばん大きな公園。広さは約187ヘクタールで、そのうち74ヘクタールが湖。1936年に作り始め、1939年に開いた。もとの名前はヘラストラウ公園。夏は貸しボートが出る。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Parcul+Regele+Mihai+I+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Parcul+Regele+Mihai+I+Bucure%C8%99ti",
     "src": [
      {
       "name": "Wikivoyage「Bucharest」",
@@ -1186,7 +1186,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "地下鉄のアヴィアトリロル駅"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Palatul+Prim%C4%83verii+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Palatul+Prim%C4%83verii+Bucure%C8%99ti",
     "src": [
      {
       "name": "OpenStreetMap「Palatul Primăverii (fosta locuință a lui Nicolae Ceaușescu)」",
@@ -1234,7 +1234,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     },
     "body": "1377年にトランシルヴァニアとワラキアの境を守るために建った城。1920年からはマリア王妃が好んで暮らした。「ドラキュラ城」として知られるが、小説に城は出てこず、作者のストーカーがここへ来た証拠も無い。2009年から王家の子孫が開いた国で初めての私設の博物館で、マリア王妃の集めた美術と家具を見せる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Castelul+Bran&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Castelul+Bran",
     "todo": [
      "bran"
     ],
@@ -1290,7 +1290,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "勝利通り49-53番。地下鉄M2のピアツァ・ヴィクトリエイ駅か、ウニヴェルシターテ駅から600m"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Muzeul+Na%C8%9Bional+de+Art%C4%83+al+Rom%C3%A2niei+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Muzeul+Na%C8%9Bional+de+Art%C4%83+al+Rom%C3%A2niei+Bucure%C8%99ti",
     "src": [
      {
       "name": "Wikipedia「National Museum of Art of Romania」",
@@ -1343,7 +1343,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "キセレフ通り3番。地下鉄M2のピアツァ・ヴィクトリエイ駅"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Muzeul+Na%C8%9Bional+al+%C8%9A%C4%83ranului+Rom%C3%A2n+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Muzeul+Na%C8%9Bional+al+%C8%9A%C4%83ranului+Rom%C3%A2n+Bucure%C8%99ti",
     "src": [
      {
       "name": "Wikipedia「National Museum of the Romanian Peasant」",
@@ -1391,7 +1391,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     },
     "body": "1847年に開いた、中心部でいちばん古く大きな公園（14.6ヘクタール）。まん中に人の手で掘った池がある。ドイツの園芸家マイヤーが小道と岩場を作り、池へ下りるロマン主義の庭にした。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Gr%C4%83dina+Ci%C8%99migiu+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gr%C4%83dina+Ci%C8%99migiu+Bucure%C8%99ti",
     "src": [
      {
       "name": "Wikipedia「Cișmigiu Gardens」",
@@ -1439,7 +1439,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     },
     "body": "1808年にアルメニア人の商人マヌク・ベイが建てた隊商宿。木の回廊が囲む大きな中庭を持ち、いまも宿とレストランとして使われる、街でいちばん古い宿の建物。1806〜1812年の露土戦争を終わらせたブカレスト条約の、前の話し合いの場になった。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Hanul+lui+Manuc+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Hanul+lui+Manuc+Bucure%C8%99ti",
     "src": [
      {
       "name": "Wikipedia「Hanul lui Manuc」",
@@ -1482,7 +1482,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     },
     "body": "1891年にできた、黄色いガラスの屋根のアーケード。勝利通りから旧市街へ抜ける。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pasajul+Macca-Vilacrosse+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pasajul+Macca-Vilacrosse+Bucure%C8%99ti",
     "src": [
      {
       "name": "In Your Pocket「Pasajul Macca-Vilacrosse」",
@@ -1525,7 +1525,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     },
     "body": "国民の館の向かいの丘に建つ、ルーマニア正教会の大聖堂。2010年に建て始め、2025年10月26日にモザイクが聖別されて15年の工事を終えた。高さは十字架の先まで133メートル。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Catedrala+M%C3%A2ntuirii+Neamului+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Catedrala+M%C3%A2ntuirii+Neamului+Bucure%C8%99ti",
     "src": [
      {
       "name": "Wikipedia「People's Salvation Cathedral」",
@@ -1573,7 +1573,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "シナイアは、ブカレストとブラショフを結ぶ幹線の鉄道の途中の駅"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Castelul+Pele%C8%99+Sinaia&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Castelul+Pele%C8%99+Sinaia",
     "src": [
      {
       "name": "Wikipedia「Peleș Castle」",
@@ -1621,7 +1621,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     },
     "body": "スナゴフ湖の島に立つ修道院。いまの教会は1521年の建物。ヴラド・ツェペシュが葬られたという言い伝えがあるが、確かではない。1933〜1934年に墓を開けたときは、中に何も無かった。島へは2009年にできた歩道橋で渡る。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=M%C4%83n%C4%83stirea+Snagov&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=M%C4%83n%C4%83stirea+Snagov",
     "src": [
      {
       "name": "Wikipedia「Snagov Monastery」",
@@ -1646,56 +1646,56 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     "id": "arc",
     "name": "凱旋門",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Arcul+de+Triumf+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Arcul+de+Triumf+Bucure%C8%99ti",
     "km": 4.3
    },
    {
     "id": "village",
     "name": "農村博物館",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Muzeul+Satului+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Muzeul+Satului+Bucure%C8%99ti",
     "km": 4.8
    },
    {
     "id": "park",
     "name": "ヘラストラウ公園",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Parcul+Regele+Mihai+I+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Parcul+Regele+Mihai+I+Bucure%C8%99ti",
     "km": 4.8
    },
    {
     "id": "ceausescu",
     "name": "チャウシェスク邸",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Palatul+Prim%C4%83verii+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Palatul+Prim%C4%83verii+Bucure%C8%99ti",
     "km": 4.2
    },
    {
     "id": "bran",
     "name": "ブラン城",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Castelul+Bran&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Castelul+Bran",
     "km": 134
    },
    {
     "id": "peasant",
     "name": "ルーマニア農民博物館",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Muzeul+Na%C8%9Bional+al+%C8%9A%C4%83ranului+Rom%C3%A2n+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Muzeul+Na%C8%9Bional+al+%C8%9A%C4%83ranului+Rom%C3%A2n+Bucure%C8%99ti",
     "km": 2.9
    },
    {
     "id": "peles",
     "name": "ペレシュ城",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Castelul+Pele%C8%99+Sinaia&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Castelul+Pele%C8%99+Sinaia",
     "km": 112
    },
    {
     "id": "snagov",
     "name": "スナゴフ修道院",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=M%C4%83n%C4%83stirea+Snagov&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=M%C4%83n%C4%83stirea+Snagov",
     "km": 34
    }
   ],
@@ -1746,7 +1746,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "ひき肉の種類は店や家で違う。トランシルヴァニアでは燻した豚の足や皮を鍋に入れる。米と香草だけの作りもある。ラ・ママの献立では豚と牛のひき肉。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Sarmale+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Sarmale+Bucure%C8%99ti",
     "places": [
      "manuc",
      "caru",
@@ -1787,7 +1787,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "羊だけの作りと、豚・子牛・羊を合わせる作りがある。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Mititei+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Mititei+Bucure%C8%99ti",
     "places": [
      "caru",
      "berarilor"
@@ -1823,7 +1823,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "具はスープの種類で違う（肉・野菜・もつ）。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ciorb%C4%83+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ciorb%C4%83+Bucure%C8%99ti",
     "places": [
      "caru",
      "berarilor"
@@ -1858,7 +1858,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "ラ・ママの献立では、肉団子は豚のひき肉。ほかの店の肉は確かめていない。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ciorb%C4%83+de+peri%C8%99oare+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ciorb%C4%83+de+peri%C8%99oare+Bucure%C8%99ti",
     "places": [
      "lamama"
     ],
@@ -1888,7 +1888,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     },
     "body": "豚肉と、生と燻製のソーセージをトマトのソースで煮る。角切りの豚肉を焼いて、塩けのある白いチーズ（テレメアなど）と目玉焼きを添える作りもある。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Tochitur%C4%83+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Tochitur%C4%83+Bucure%C8%99ti",
     "kinds": [
      "local"
     ],
@@ -1922,7 +1922,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "腸詰めの肉の種類は確かめていない。カル・ク・ベレの豆のチョルバには燻製の豚肉が入る。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Fasole+cu+c%C3%A2rna%C8%9Bi+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Fasole+cu+c%C3%A2rna%C8%9Bi+Bucure%C8%99ti",
     "places": [
      "caru",
      "berarilor"
@@ -1958,7 +1958,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "カル・ク・ベレ（旧市街のビアホール）・クルテア・ベラリロル（旧市街のビアホール）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Salat%C4%83+de+vinete+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Salat%C4%83+de+vinete+Bucure%C8%99ti",
     "places": [
      "caru",
      "berarilor"
@@ -1998,7 +1998,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "ラ・ママのブルズには、燻製の豚ばら（カイザー）がのる。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bulz+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bulz+Bucure%C8%99ti",
     "places": [
      "lamama"
     ],
@@ -2033,7 +2033,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "カル・ク・ベレ（旧市街のビアホール）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=M%C4%83m%C4%83lig%C4%83+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=M%C4%83m%C4%83lig%C4%83+Bucure%C8%99ti",
     "places": [
      "caru"
     ],
@@ -2063,7 +2063,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "カル・ク・ベレ（旧市街のビアホール）・ラ・ママ ウニヴェルシターテ店（ルーマニア料理）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Telemea+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Telemea+Bucure%C8%99ti",
     "places": [
      "caru",
      "lamama"
@@ -2103,7 +2103,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "肉の種類は出どころに書かれていない。店で確かめる。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%C8%98aorm%C4%83+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%C8%98aorm%C4%83+Bucure%C8%99ti",
     "places": [
      "dristor"
     ],
@@ -2138,7 +2138,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "ルカ（コヴリジのパン屋）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Covrigi+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Covrigi+Bucure%C8%99ti",
     "places": [
      "luca"
     ],
@@ -2168,7 +2168,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "ラ・ママ ウニヴェルシターテ店（ルーマニア料理）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Pl%C4%83cint%C4%83+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Pl%C4%83cint%C4%83+Bucure%C8%99ti",
     "places": [
      "lamama"
     ],
@@ -2204,7 +2204,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "カル・ク・ベレ（旧市街のビアホール）・ラ・ママ ウニヴェルシターテ店（ルーマニア料理）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Papana%C8%99i+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Papana%C8%99i+Bucure%C8%99ti",
     "places": [
      "caru",
      "lamama"
@@ -2240,7 +2240,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "ラ・ママ ウニヴェルシターテ店（ルーマニア料理）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Gogo%C8%99i+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gogo%C8%99i+Bucure%C8%99ti",
     "places": [
      "lamama"
     ],
@@ -2276,7 +2276,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "アナ・パン シュティルベイ・ヴォダ通り店（菓子とパン）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Savarin%C4%83+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Savarin%C4%83+Bucure%C8%99ti",
     "places": [
      "anapan"
     ],
@@ -2314,7 +2314,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "アナ・パン シュティルベイ・ヴォダ通り店（菓子とパン）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Amandin%C4%83+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Amandin%C4%83+Bucure%C8%99ti",
     "places": [
      "anapan"
     ],
@@ -2339,7 +2339,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     },
     "body": "生地を棒に巻いて焼き、グラニュー糖と溶かしたバターをまぶした筒の形の菓子。ハンガリーの名前はクルトシュ・カラーチ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Cozonac+secuiesc+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Cozonac+secuiesc+Bucure%C8%99ti",
     "kinds": [
      "sweets"
     ],
@@ -2361,7 +2361,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     },
     "body": "牛乳・卵・砂糖・バターを練り込んだ甘いパンで、クリスマスの定番。くるみやけしの実を巻き込む。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Cozonac+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Cozonac+Bucure%C8%99ti",
     "kinds": [
      "sweets"
     ],
@@ -2388,7 +2388,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "カル・ク・ベレ（旧市街のビアホール）・クルテア・ベラリロル（旧市街のビアホール）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Bere+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Bere+Bucure%C8%99ti",
     "places": [
      "caru",
      "berarilor"
@@ -2432,7 +2432,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "カル・ク・ベレ（旧市街のビアホール）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Feteasc%C4%83+neagr%C4%83+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Feteasc%C4%83+neagr%C4%83+Bucure%C8%99ti",
     "places": [
      "caru"
     ],
@@ -2475,7 +2475,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "カル・ク・ベレ（旧市街のビアホール）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Vi%C8%99inat%C4%83+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Vi%C8%99inat%C4%83+Bucure%C8%99ti",
     "places": [
      "caru"
     ],
@@ -2513,7 +2513,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "カル・ク・ベレ（旧市街のビアホール）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%C8%9Auic%C4%83+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%C8%9Auic%C4%83+Bucure%C8%99ti",
     "places": [
      "caru"
     ],
@@ -2537,7 +2537,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     "id": "manuc",
     "name": "ハヌル・ルイ・マヌク（旧市街の宿屋のレストラン）",
     "what": "1808年の宿屋の建物を使った旧市街のレストラン。郷土料理を出す。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Hanu%27+lui+Manuc+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Hanu%27+lui+Manuc+Bucure%C8%99ti",
     "src": [
      {
       "name": "ルーマニア政府観光局「ブカレスト」（日本語）",
@@ -2556,7 +2556,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     "id": "caru",
     "name": "カル・ク・ベレ（旧市街のビアホール）",
     "what": "1879年のビール醸造所から始まったビアホール。建物は国の歴史的建造物。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Caru%27+cu+Bere+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Caru%27+cu+Bere+Bucure%C8%99ti",
     "src": [
      {
       "name": "Wikipedia「Caru' cu Bere」",
@@ -2571,7 +2571,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     "id": "lamama",
     "name": "ラ・ママ ウニヴェルシターテ店（ルーマニア料理）",
     "what": "手ごろな値段のルーマニア料理の店で、市内に5軒ある。献立に肉団子のチョルバ（27レイ）・サルマーレ（42レイから）・ブルズ（36レイ）・パパナシ（21レイから）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=La+Mama+Universitate+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=La+Mama+Universitate+Bucure%C8%99ti",
     "src": [
      {
       "name": "Wikivoyage「Bucharest」",
@@ -2591,7 +2591,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     "id": "berarilor",
     "name": "クルテア・ベラリロル（旧市街のビアホール）",
     "what": "旧市街のビアホールで、ビールはおもにティミショアレアナ。献立に焼いたミティテイ・豆のペースト・焼きなすのサラダ・日替わりのチョルバ。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Curtea+Berarilor+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Curtea+Berarilor+Bucure%C8%99ti",
     "src": [
      {
       "name": "Wikivoyage「Bucharest」",
@@ -2616,7 +2616,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     "id": "dristor",
     "name": "ドリストル・ケバプ 旧市街店（シャオルマ）",
     "what": "街の名物のようになったシャオルマのチェーン。値段は量で30〜45レイ（2025年）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Dristor+Kebap+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dristor+Kebap+Bucure%C8%99ti",
     "src": [
      {
       "name": "Bucharest.ro「The most popular shawarma spots in Bucharest」（2025年10月3日）",
@@ -2630,7 +2630,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     "id": "luca",
     "name": "ルカ（コヴリジのパン屋）",
     "what": "コヴリジのチェーン。コーヒーも安い。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Luca+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Luca+Bucure%C8%99ti",
     "src": [
      {
       "name": "Wikivoyage「Bucharest」",
@@ -2644,7 +2644,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     "id": "anapan",
     "name": "アナ・パン シュティルベイ・ヴォダ通り店（菓子とパン）",
     "what": "市内に店のある菓子とパンの店。1切れ売りの菓子にアマンディナとサヴァリナ（どちらも21.9レイ）。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ana+Pan+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ana+Pan+Bucure%C8%99ti",
     "src": [
      {
       "name": "Ana Pan「Prăjituri la bucată」（店のネットの品書き）",
@@ -2676,7 +2676,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ヴルチャ県の北で手作りされる陶器。こげ茶・赤・緑・青と「ホレズの象牙色」で伝統の模様を描く。2012年にユネスコの無形文化遺産になった。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ceramica+de+Horezu+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ceramica+de+Horezu+Bucure%C8%99ti",
     "src": [
      {
       "name": "UNESCO「Decision of the Intergovernmental Committee: 7.COM 11.28」（ホレズの陶器）",
@@ -2695,7 +2695,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     },
     "body": "天然の糸で手作りする白いブラウスで、肩に色とりどりの刺繍が入る。男女の民族衣装の1つで、2022年にユネスコの無形文化遺産になった。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ie+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ie+Bucure%C8%99ti",
     "src": [
      {
       "name": "UNESCO「The art of the traditional blouse with embroidery on the shoulder (altiță)」",
@@ -2719,7 +2719,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "メガ・イマージュ（統一広場のスーパー）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Zacusc%C4%83+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Zacusc%C4%83+Bucure%C8%99ti",
     "places": [
      "megaimage"
     ],
@@ -2741,7 +2741,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     },
     "body": "すもものジャム。トポロヴェニのマジウンは、ルーマニアの地理的表示（PGI）に登録されている。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Magiun+de+prune+Topoloveni+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Magiun+de+prune+Topoloveni+Bucure%C8%99ti",
     "src": [
      {
       "name": "Wikipedia「Romanian cuisine」",
@@ -2765,7 +2765,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "中のラムのクリームに、エタノールとラムが少し入っている（ラムは0.1%）。"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Rom+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Rom+Bucure%C8%99ti",
     "flags": {
      "alcohol": true
     },
@@ -2792,7 +2792,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ココアかバニラのクリームを挟んだビスケット。70年あまり作られている、共産主義の時代からある数少ないビスケットの1つ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Eugenia+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Eugenia+Bucure%C8%99ti",
     "src": [
      {
       "name": "Le Petit Journal Bucarest「Ces 5 sucreries roumaines qui nous rappellent notre enfance」（2025年2月19日更新）",
@@ -2816,7 +2816,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "ジェロヴィタール パークレイク店（化粧品）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Gerovital+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gerovital+Bucure%C8%99ti",
     "places": [
      "gerovital"
     ],
@@ -2838,7 +2838,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ワインの伝統は3,000年を超える。在来のぶどうのフェテアスカ・グラサ・タマイオアサ・ブスイオアカ・バベアスカで作るワインが多い。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Vin+rom%C3%A2nesc+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Vin+rom%C3%A2nesc+Bucure%C8%99ti",
     "flags": {
      "alcohol": true
     },
@@ -2865,7 +2865,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
       "text": "メガ・イマージュ（統一広場のスーパー）"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=%C8%9Auic%C4%83+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=%C8%9Auic%C4%83+Bucure%C8%99ti",
     "places": [
      "megaimage"
     ],
@@ -2886,7 +2886,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     "id": "megaimage",
     "name": "メガ・イマージュ（統一広場のスーパー）",
     "what": "統一広場の角にあるスーパー。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Mega+Image+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Mega+Image+Bucure%C8%99ti",
     "src": [
      {
       "name": "OpenStreetMap「Mega Image」",
@@ -2901,7 +2901,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     "id": "gerovital",
     "name": "ジェロヴィタール パークレイク店（化粧品）",
     "what": "ファルメクがブカレストに開いた最初のジェロヴィタールの店（2016年）。商業施設パークレイクの中で、ジェロヴィタールとアスラヴィタールの品を全部置く。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Gerovital+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gerovital+Bucure%C8%99ti",
     "src": [
      {
       "name": "Actual de Cluj「Farmec deschide la București primul magazin Gerovital din România」（2016年9月21日）",
@@ -3523,7 +3523,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
     "address": "Șoseaua Nicolae Titulescu 4-8, București",
     "tel": "（市外局番 021）319-1890",
     "note": "ブカレストに日本の大使館がある。犯罪の被害に遭ったら、警察に届けて大使館にも知らせる。",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Ambasada+Japoniei+Bucure%C8%99ti&hl=ja",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Ambasada+Japoniei+Bucure%C8%99ti",
     "src": [
      {
       "name": "外務省 海外安全ホームページ（ルーマニア 安全対策基礎データ。2025年11月7日更新）",
@@ -3540,7 +3540,7 @@ export const BUCHAREST: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-11-19",
- "updated": "2026-11-20",
- "hash": "008349204c0e8470"
+ "updated": "2026-12-08",
+ "hash": "56ef728ecf2354a6"
 }
 /* END GUIDE */;

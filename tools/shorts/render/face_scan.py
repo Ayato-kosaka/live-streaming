@@ -334,7 +334,7 @@ def scan_footage(ids: list[str], out: Path, every: int, score: float, book_path:
         edit = {"sources": {"f": {"footage": fid}}, "cuts": []}
         path = R.source_path(HERE, edit["sources"]["f"])
         if not Path(path).is_file():
-            sys.exit(f"撮影の素材の作業用が無い: {path}（footage.py look <配信> --videos で落とす）")
+            sys.exit(f"撮影の素材の作業用が無い: {path}（tools/shorts/footage/footage.py look <配信> --videos で落とす）")
         meta = R.probe(Path(path))
         fps = round(meta["fps"])
         item = next((it for it in json.loads(LEDGER.read_text()).get("items", []) if it["id"] == fid), None) \

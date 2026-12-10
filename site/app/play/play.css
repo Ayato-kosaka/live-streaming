@@ -1,0 +1,176 @@
+/* 遊び方の面（`app/play/page.tsx`）。
+   絵は島のくらしの絵の小さい写し（`app/play/art.ts`）。字は「これからすること」だけ。
+
+   押せるものの合図は厚み1種類（`docs/island-design.md` 3-3）。
+   - 「あやと島へ」は1枚の板なので厚みを付ける
+   - 目次は文中のリンクなので厚みを付けない
+   - 絵の窓・画面の写しは押せないので、完全に平ら（落ち影だけ） */
+
+/* 絵の窓の地は島の季節（冬のバルカン）の雪の地面にそろえる。夏の芝の黄緑だと、島と案内の面で季節が食い違う（r3） */
+.pl { --pl-grass-hi: #ffffff; --pl-grass: #eef4f6; --pl-grass-lo: #dde8ec; }
+
+/* ---- 頭 ---------------------------------------------------------- */
+
+.pl-hero { margin: 0 0 var(--sp-5); }
+
+/* 絵の窓。島の芝の上の一角。押せないので平ら（落ち影だけ） */
+.pl-hero-art,
+.pl-art {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 60% at 50% 72%, color-mix(in srgb, var(--pl-grass-hi) 70%, #fff) 0%, transparent 70%),
+    linear-gradient(180deg, var(--pl-grass-hi) 0%, var(--pl-grass) 62%, var(--pl-grass-lo) 100%);
+}
+.pl-hero-art {
+  aspect-ratio: 16 / 10;
+  border-radius: var(--r-2);
+  box-shadow: var(--shadow-1);
+}
+
+/* 立てた絵1枚。位置と幅は面が割合で渡す（`Stand`） */
+.pl-st {
+  position: absolute;
+  display: block;
+  height: auto;
+  max-width: none;
+}
+
+.pl-head { margin: var(--sp-4) 0 var(--sp-3); }
+
+/* 「あやと島へ」。この面でいちばん押してほしい1枚。金のふちに厚み（表紙の `.hjoin` と同じ作り） */
+.pl-go {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 64px;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-2);
+  background: linear-gradient(180deg, #fffdf5 0%, #fff4dd 100%);
+  box-shadow: inset 0 0 0 3px var(--frame), 0 var(--pop-d4) 0 var(--frame-dark);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+.pl-go:active {
+  transform: translateY(5px);
+  box-shadow: inset 0 0 0 3px var(--frame), 0 1px 0 var(--frame-dark);
+}
+.pl-go-body { flex: 1 1 auto; min-width: 0; }
+.pl-go-body b {
+  display: block;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: var(--ls-head);
+  line-height: 1.3;
+}
+.pl-go-body i {
+  display: block;
+  margin-top: 2px;
+  font-style: normal;
+  font-size: var(--fs-note);
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.pl-go-arrow { flex: none; color: var(--frame-dark); }
+
+@media (min-width: 720px) {
+  /* 広い画面では、絵と字を横に並べる。絵が 940px いっぱいに伸びると、1画面が絵だけになる */
+  .pl-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    column-gap: var(--sp-5);
+    align-items: center;
+  }
+  .pl-hero-art { grid-row: 1 / span 2; }
+  .pl-head { margin-top: 0; }
+  .pl-hero > .pl-go { align-self: start; }
+}
+
+/* ---- 紙の中 ------------------------------------------------------- */
+
+.pl-p {
+  margin: 0 0 var(--sp-3);
+  max-width: var(--read-col);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  line-height: 1.8;
+  color: var(--zk-ink-2);
+}
+
+/* 目次。11章を2列（広い画面は3列）に。文中のリンクなので厚みは付けない */
+.pl-toc {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px var(--sp-3);
+  margin: 0;
+  padding: 0 0 0 1.6em;
+  font-size: var(--fs-body);
+  font-weight: 800;
+  line-height: 1.6;
+}
+.pl-toc a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--frame); text-underline-offset: 3px; }
+@media (min-width: 720px) { .pl-toc { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* 章。番号の丸（押せないので平ら）・字・絵。広い画面では字と絵を横に */
+.pl-ch { scroll-margin-top: 72px; }
+.pl-ch-n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--frame);
+  color: #fff;
+  font-size: 0.9em;
+  font-weight: 900;
+  vertical-align: 1px;
+}
+.pl-ch-body { display: grid; gap: var(--sp-3); }
+.pl-ch-text .pl-p:last-child { margin-bottom: 0; }
+@media (min-width: 720px) {
+  .pl-ch-body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; column-gap: var(--sp-5); }
+}
+
+/* 描いた絵の窓（雪の地面）。押せないので平ら */
+.pl-art {
+  width: min(100%, 520px);
+  aspect-ratio: 16 / 10;
+  margin: 0 auto;
+  border-radius: var(--r-1);
+}
+
+/* 画面の写し。スマホの枠に入れて、落ち影だけ（押せない） */
+.pl-shots { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
+.pl-shots.is-art { flex-direction: column; align-items: center; }
+.pl-shot {
+  margin: 0 auto;
+  width: min(62vw, 240px);
+  padding: 6px;
+  border-radius: 26px;
+  background: #3b2a12;
+  box-shadow: var(--shadow-1);
+}
+.pl-shots .pl-shot { margin: 0; width: min(42vw, 220px); }
+.pl-shots.is-art .pl-shot { width: min(62vw, 240px); }
+.pl-shot img { display: block; width: 100%; height: auto; border-radius: 20px; }
+
+/* 最後の一言と、もう1つの入口 */
+.pl-end { display: grid; gap: var(--sp-2); }
+
+.pl-tiles { margin-top: var(--sp-2); }
+
+/* 見出しは蛍光ペンの黄緑の帯をやめ、島の板と同じクリームの札にする（黄緑は島に無い色。r4）。
+   押せないので厚みは付けない（3-3）。島のくらしの面だけ（ほかの面の `.zk-h` はそのまま） */
+.pl .zk-h {
+  display: inline-block;
+  padding: 2px 12px;
+  border: 2px solid var(--frame-dark);
+  border-radius: 10px;
+  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
+  color: var(--ink);
+  line-height: 1.5;
+  text-decoration: none;
+}

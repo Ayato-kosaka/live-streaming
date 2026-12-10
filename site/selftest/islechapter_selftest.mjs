@@ -65,7 +65,7 @@
  * STAYS_TS=/tmp/stays-dead.ts node site/selftest/islechapter_selftest.mjs
  *
  * # (d) トップの紙に、国の名前を書き写す → 3 の裏が落ちる
- * #     （字は、いま居る国の案内の `name`。`content/stays.ts` のその行の `guide` から写す）
+ * #     （字は、いま居る国の案内の `name`。`content/stays.ts` のその行の `guides` から写す）
  * sed 's|name: g.name,|name: "<いま居る国の案内の name>",|' site/app/page.tsx > /tmp/home-copied.tsx
  * HOME_TSX=/tmp/home-copied.tsx node site/selftest/islechapter_selftest.mjs
  *
@@ -90,16 +90,16 @@
  * STAYS_TS=/tmp/stays-next.ts node site/selftest/islechapter_selftest.mjs
  *
  * # (k) 案内の面に、手で書いた期間を戻す → 3b の「手で書いた期間が無い」が落ちる
- * sed 's|      name: "ブルガリア・ソフィア",|&\n      to: "2026-11-19",|' site/content/stays.ts > /tmp/stays-hand.ts
+ * sed 's|        name: "クロアチア・ドゥブロヴニク",|&\n        to: "2026-12-25",|' site/content/stays.ts > /tmp/stays-hand.ts
  * STAYS_TS=/tmp/stays-hand.ts node site/selftest/islechapter_selftest.mjs
  *
  * # (l) 表紙の「これから」に、選びかたの写しを持たせる → 3b の「同じ式で選んでいる」が落ちる
- * sed 's|const g = guideOn(guides, on);|const g = guides.find((x) => x.from <= "9999") ?? null;|' \
+ * sed 's|guidesForStay(guides, here,|guides.find((x) => x.from <= "9999") ?? (here,|' \
  *   site/components/live/NextUp.tsx > /tmp/link-own.tsx
  * LINK_TSX=/tmp/link-own.tsx node site/selftest/islechapter_selftest.mjs
  *
  * # (m) いま居る国の案内を、滞在の表から丸ごと抜く（面は在るまま）→ 3 の「国の案内がある」が落ちる
- * #     （`content/stays.ts` のいまの行の `guide: { … },` を消した写しを STAYS_TS に渡す）
+ * #     （`content/stays.ts` のいまの行の `guides: [ … ],` を消した写しを STAYS_TS に渡す）
  *
  * # (n) 閉じた滞在の終わりを見ない → 3b の「歩き終わった国」が落ちる
  * sed 's|isDay(e.left) ? e.left : ""|""|' site/components/isle/spec.ts > /tmp/spec-noleft.ts
@@ -444,7 +444,11 @@ console.log(
 );
 
 const guide = guidePlace(NOW.slug);
-if (herePage) {
+/* 1つの滞在が案内をいくつも持つ（街を移る国）。**案内が始まる日まで、居る国に案内が無いのは本当のこと**
+   （クロアチアは 12-12 に入り、ドゥブロヴニクの案内は 12-19 から）。赤いのは、面が在るのに案内の行が1本も無いとき */
+const hereGuides = here ? guidesOf(NOW.slug).filter((g) => g.slug === here.slug) : [];
+const hereStarted = hereGuides.some((g) => g.from <= TODAY);
+if (herePage && (hereStarted || !hereGuides.length)) {
   check(
     "いま居る国に面が在るので、国の案内（この国の歩きかた）がある",
     Boolean(guide?.href) && guideOf(NOW.slug)?.slug === here.slug,
@@ -577,9 +581,14 @@ if (guide?.href) {
 const ROWS = guidesOf(NOW.slug);
 /** 国 → 行き先。**行の中身は表から借りる**（見くらべるのは「どの日に、どの行か」） */
 const HREF = new Map(ROWS.map((g) => [g.slug, g.href]));
+/** 国 → 案内の始まる日と行き先（始まる日の順）。**始まる日だけ表から借りる**（滞在の中で街を移る国は、入った日と違う） */
+const STARTS = new Map();
+for (const g of [...ROWS].sort((a, b) => a.from.localeCompare(b.from))) {
+  STARTS.set(g.slug, [...(STARTS.get(g.slug) ?? []), { from: g.from, href: g.href }]);
+}
 const wantOn = (day, entries = ENTRIES) => {
   const h = hereOn(day, entries);
-  return (h && HREF.get(h.slug)) || null;
+  return (h && STARTS.get(h.slug)?.filter((x) => x.from <= day).at(-1)?.href) || null;
 };
 const hrefOf = (g) => g?.href ?? null;
 /** 表紙の板（「この島のこと」の中の1行）が指している先 */
@@ -616,11 +625,11 @@ if (!ROWS.length) {
   const starts = marks.filter((m) => HREF.has(m.e.slug));
   const lateStart = starts.filter(
     (m) =>
-      hrefOf(guideOf(NOW.slug, jst0(m.e.on))) !== HREF.get(m.e.slug) ||
+      hrefOf(guideOf(NOW.slug, jst0(m.e.on))) !== wantOn(m.e.on) ||
       hrefOf(guideOf(NOW.slug, new Date(jst0(m.e.on).getTime() - 1))) !== wantOn(addDays(m.e.on, -1)),
   );
   check(
-    `国に入った日の日本時間0時ちょうどから、その国の案内（${starts.map((m) => `${m.e.slug} ${m.e.on}`).join("、")}）`,
+    `国に入った日（案内の始まる日が違う国は、その日）の日本時間0時ちょうどから、その国の案内（${starts.map((m) => `${m.e.slug} ${m.e.on}`).join("、")}）`,
     starts.length > 0 && lateStart.length === 0,
     lateStart
       .map(
@@ -628,6 +637,19 @@ if (!ROWS.length) {
           `${m.e.on} 0:00 → ${say(hrefOf(guideOf(NOW.slug, jst0(m.e.on))))}、その1ms前 → ${say(hrefOf(guideOf(NOW.slug, new Date(jst0(m.e.on).getTime() - 1))))}`,
       )
       .join(" / ") || "当てる国が無い",
+  );
+
+  /* (1b) **滞在の中で案内が替わる日**（案内の `from` が滞在の `from` と違う行）。0時ちょうどに替わり、1ms前は前の案内（無ければ無し） */
+  const inStay = ROWS.filter((g) => g.from !== g.stay);
+  const lateIn = inStay.filter(
+    (g) =>
+      hrefOf(guideOf(NOW.slug, jst0(g.from))) !== g.href ||
+      hrefOf(guideOf(NOW.slug, new Date(jst0(g.from).getTime() - 1))) !== wantOn(addDays(g.from, -1)),
+  );
+  check(
+    `滞在の中で案内が替わる日の0時ちょうどから、その街の案内（${inStay.map((g) => `${g.slug} ${g.from}`).join("、") || "当てる行が無い"}）`,
+    lateIn.length === 0,
+    lateIn.map((g) => `${g.from} 0:00 → ${say(hrefOf(guideOf(NOW.slug, jst0(g.from))))}`).join(" / "),
   );
 
   /* (2) つぎの国に入る前の日まで。**入った日からは、前の国の案内ではない** */
@@ -679,7 +701,7 @@ if (!ROWS.length) {
      いまの本番には、案内の行を持つ国がまだ `COUNTRIES`（歩き終わった国）に無い。
      **本番の値では当たらない足**なので、ここだけは入った日の並びを作って渡す
      （行き先は本番の行のまま。日付は 2001年——国の表のどの日とも重ならない） */
-  const walked = ROWS[0];
+  const walked = ROWS.find((g) => g.from === g.stay) ?? ROWS[0];
   const stay = { slug: walked.slug, on: "2001-01-01", left: "2001-01-04" };
   const ms = (day, n = 0) => new Date(jst0(day).getTime() + n);
   const of = (at, rows) => hrefOf(guideOf(NOW.slug, at, rows));
@@ -698,7 +720,9 @@ if (!ROWS.length) {
 
   /* (5) 境目ぜんぶと、ずっと先。**3つの口が、同じ日に同じ国を指す**
      ——島の札の表（`guideOf`）・紙の板（`guideOn`。表紙の「これから」の `NextUp` が呼ぶ式）・表紙の板 */
-  const days = [...new Set([...marks.flatMap((m) => [addDays(m.e.on, -1), m.e.on]), TODAY, far])].sort();
+  const days = [
+    ...new Set([...marks.flatMap((m) => [addDays(m.e.on, -1), m.e.on]), ...inStay.flatMap((g) => [addDays(g.from, -1), g.from]), TODAY, far]),
+  ].sort();
   const points = days.flatMap((day) => [jst0(day), new Date(jst0(addDays(day, 1)).getTime() - 1)]);
   const off = points.flatMap((at) => {
     const want = wantOn(dayOf(at));
@@ -747,26 +771,25 @@ if (!ROWS.length) {
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/^\s*\/\/.*$/gm, "");
   check(
-    "表紙の「これから」（NextUp）が、島の札と同じ式（lib/guideDay.ts の guideOn）で選んでいる",
-    /guideOn\s*\(/.test(linkSrc) && !/\.find\s*\(/.test(linkSrc),
-    "NextUp.tsx が guideOn を呼んでいないか、自前の .find( を持っている",
+    "表紙の「これから」（NextUp）が、案内を lib/guideDay.ts の guidesForStay 1本で引いている",
+    /guidesForStay\s*\(/.test(linkSrc) && !/\.find\s*\(/.test(linkSrc),
+    "NextUp.tsx が guidesForStay を呼んでいないか、自前の .find( を持っている",
   );
 
-  /* (7) 案内の面に、手で書いた期間が戻っていない。案内の面は滞在の表の行の `guide: { … }`
-     （#1275）。期間はその行の `from` / `to` が持つので、`guide` の中に日付の欄があれば二重書き */
+  /* (7) 案内の面に、手で書いた期間が戻っていない。案内の面は滞在の表の行の `guides: [ { … } ]`
+     （#1275）。期間はその行の `from` / `to` が持つので、案内の中に**終わりの日**（`to`・`on`）があれば二重書き。
+     案内の `from` は、滞在の中で街を移る日（その案内に替わる日）なので書いてよい */
   /* 字は `tools/sprites/tsread.mjs` で読む（自前の正規表現を生やさない。`tsread_selftest.mjs` の 4） */
   const staysCode = codeOnly(readFileSync(STAYS_SRC, "utf8"));
   const [a, e] = arraySpan(staysCode, "STAYS");
   if (a < 0) stop("content/stays.ts から滞在の表（STAYS）を読めなかった");
-  const guides = objects(staysCode.slice(a + 1, e))
-    .map((o) => nestedBody(o, "guide"))
-    .filter((g) => g.trim());
-  if (!guides.length) stop("content/stays.ts に案内の面（guide）が1つも無い");
-  const hand = guides.flatMap((g) => Object.keys(fields(g)).filter((k) => ["from", "to", "on"].includes(k)));
+  const guides = objects(staysCode.slice(a + 1, e)).flatMap((o) => objects(nestedBody(o, "guides")));
+  if (!guides.length) stop("content/stays.ts に案内の面（guides）が1つも無い");
+  const hand = guides.flatMap((g) => Object.keys(fields(g)).filter((k) => ["to", "on"].includes(k)));
   check(
-    `案内の面（${guides.length}つ）に、手で書いた期間（from / to）が無い`,
+    `案内の面（${guides.length}つ）に、手で書いた終わりの日（to）が無い`,
     hand.length === 0,
-    `${hand.join(" ")} が書いてある。いつ出すかは滞在の行の from / to から導く`,
+    `${hand.join(" ")} が書いてある。終わる日は滞在の行の to と、つぎの案内の from から導く`,
   );
 }
 

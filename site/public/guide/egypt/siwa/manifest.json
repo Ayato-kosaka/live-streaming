@@ -1,0 +1,684 @@
+{
+ "cover": {
+  "src": "/guide/egypt/siwa/シワ-観光ガイド-1600.webp",
+  "src_small": "/guide/egypt/siwa/シワ-観光ガイド-800.webp",
+  "w": 1600,
+  "h": 900,
+  "alt": "シワ・オアシス観光ガイド「ヤシの木に抱かれた 砂漠のオアシス」。ヤシの林と池の向こうに、泥と塩のれんがの家が山のように重なる城塞シャーリー。砂漠のオアシス、シワの絵",
+  "kind": "ai",
+  "prompt_note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。シャーリーは写真を形の手本として渡した。上の3分の1は空。3:2 で描かせて 16:9 に切った。字なし",
+  "titled": true,
+  "og": {
+   "src": "/guide/egypt/siwa/siwa-cover-1200x630.jpg",
+   "w": 1200,
+   "h": 630,
+   "alt": "ヤシの林と池の向こうに、泥と塩のれんがの家が山のように重なる城塞シャーリー。砂漠のオアシス、シワの絵"
+  },
+  "ld": [
+   {
+    "src": "/guide/egypt/siwa/siwa-cover-16x9.jpg",
+    "w": 1200,
+    "h": 675
+   },
+   {
+    "src": "/guide/egypt/siwa/siwa-cover-4x3.jpg",
+    "w": 1200,
+    "h": 900
+   },
+   {
+    "src": "/guide/egypt/siwa/siwa-cover-1x1.jpg",
+    "w": 1200,
+    "h": 1200
+   }
+  ]
+ },
+ "cover_tall": {
+  "src": "/guide/egypt/siwa/シワ-観光ガイド-縦-1600.webp",
+  "src_small": "/guide/egypt/siwa/シワ-観光ガイド-縦-800.webp",
+  "w": 1600,
+  "h": 2000,
+  "alt": "シワ・オアシス観光ガイド「ヤシの木に抱かれた 砂漠のオアシス」。ヤシの林と池の向こうに、泥と塩のれんがの城塞シャーリー。砂漠のオアシス、シワの絵",
+  "kind": "ai",
+  "prompt_note": "横と同じ頼みかたで縦に。2:3 で描かせて 4:5 に切った。字なし",
+  "titled": true
+ },
+ "areamap": {
+  "src": "/guide/egypt/siwa/シワ-見どころマップ-地区分け-1200.webp",
+  "src_small": "/guide/egypt/siwa/シワ-見どころマップ-地区分け-800.webp",
+  "w": 1200,
+  "h": 1500,
+  "alt": "シワ・オアシスの見どころマップ（地区分け）。シャーリー周辺・クレオパトラの泉周辺の2つの地区を色で分け、名前を書いた絵地図。シャーリー・死者の山・アモン神殿・クレオパトラの泉・ダクルール山の目印の絵と名前つき",
+  "kind": "ai",
+  "prompt_note": "OpenStreetMap（OpenFreeMap のベクトルタイル）から作った字の無い下敷き（道・水・ヤシ畑・2つの地区の色・目印5か所の番号。guide_art.py layout）を渡し、その配置どおりに、家と木を描かない水彩の地図（#1228 の D2）として描かせた。北が上。地区の名前・題の帯・目印の名前は描かせず、こちらで面と同じ丸ゴシックで焼いた（#1262・#332。番号の点は足さない）。ファトナス島・塩湖・ビル・ワヒド・アブ・シュルーフ・シワ湖・ザイトゥーン村は地図の外（矢印）",
+  "baked": true,
+  "areas": [
+   {
+    "id": "shali",
+    "name": "シャーリー周辺",
+    "label": [
+     "シャーリー周辺"
+    ],
+    "local": "Shali",
+    "color": "#ffd98a",
+    "x": 0.2,
+    "y": 0.3,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Siwa",
+     "https://www.arukikata.co.jp/tokuhain/361271/"
+    ],
+    "w": 0.3483,
+    "h": 0.0687
+   },
+   {
+    "id": "cleo",
+    "name": "クレオパトラの泉周辺",
+    "label": [
+     "クレオパトラの",
+     "泉周辺"
+    ],
+    "local": "Ain Kleopatra",
+    "color": "#bfe3f5",
+    "x": 0.7,
+    "y": 0.25,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Siwa",
+     "https://www.arukikata.co.jp/tokuhain/361271/"
+    ],
+    "w": 0.3483,
+    "h": 0.108
+   }
+  ],
+  "bbox": {
+   "west": 25.51,
+   "east": 25.56,
+   "south": 29.175,
+   "north": 29.228
+  },
+  "beyond": [
+   {
+    "id": "lake",
+    "name": "シワ湖",
+    "local": "Siwa Lake",
+    "dir": "nw",
+    "x": 0.0,
+    "y": 0.17,
+    "lat": 29.215498,
+    "lon": 25.468973,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Siwa"
+    ]
+   },
+   {
+    "id": "fatnas",
+    "name": "ファトナス島",
+    "local": "Fatnas",
+    "dir": "w",
+    "x": 0.0,
+    "y": 0.73,
+    "lat": 29.192554,
+    "lon": 25.479378,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Siwa"
+    ]
+   },
+   {
+    "id": "birwahed",
+    "name": "ビル・ワヒド",
+    "local": "Bir Wahed",
+    "dir": "sw",
+    "x": 0.0,
+    "y": 1.0,
+    "lat": 29.127362,
+    "lon": 25.439312,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Siwa"
+    ]
+   },
+   {
+    "id": "saltpools",
+    "name": "塩湖",
+    "local": "Siwa Salt Lake",
+    "dir": "e",
+    "x": 1.0,
+    "y": 0.45,
+    "lat": 29.203957,
+    "lon": 25.614722,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Siwa"
+    ]
+   }
+  ],
+  "base": {
+   "by": "© OpenStreetMap contributors",
+   "licence": "https://www.openstreetmap.org/copyright"
+  },
+  "painted": [
+   {
+    "name": "シワ・オアシス 見どころマップ",
+    "x": 0.5,
+    "y": 0.0468,
+    "w": 1.0,
+    "h": 0.0936
+   },
+   {
+    "name": "シャーリー",
+    "x": 0.17,
+    "y": 0.62,
+    "w": 0.1633,
+    "h": 0.0407
+   },
+   {
+    "name": "死者の山",
+    "x": 0.3,
+    "y": 0.4,
+    "w": 0.1367,
+    "h": 0.0407
+   },
+   {
+    "name": "アモン神殿",
+    "x": 0.67,
+    "y": 0.55,
+    "w": 0.1633,
+    "h": 0.0407
+   },
+   {
+    "name": "クレオパトラの泉",
+    "x": 0.8,
+    "y": 0.72,
+    "w": 0.2433,
+    "h": 0.0407
+   },
+   {
+    "name": "ダクルール山",
+    "x": 0.83,
+    "y": 0.88,
+    "w": 0.19,
+    "h": 0.0407
+   }
+  ]
+ },
+ "food": {
+  "koshary": {
+   "src": "/guide/egypt/siwa/food-koshary-800.webp",
+   "src_small": "/guide/egypt/siwa/food-koshary-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "米と茶色いレンズ豆と短いパスタの混ぜごはん。赤いトマトソースと揚げ玉ねぎをのせて",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "ful": {
+   "src": "/guide/egypt/siwa/food-ful-800.webp",
+   "src_small": "/guide/egypt/siwa/food-ful-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "つぶしたそら豆の煮込みの鉢。オリーブオイルと刻んだトマト、脇に丸いパン",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "taameya": {
+   "src": "/guide/egypt/siwa/food-taameya-800.webp",
+   "src_small": "/guide/egypt/siwa/food-taameya-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "緑がかった中身の丸く平たいそら豆のコロッケ。刻んだトマト、ゴマのペースト、ルッコラを添えて",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "molokhiya": {
+   "src": "/guide/egypt/siwa/food-molokhiya-800.webp",
+   "src_small": "/guide/egypt/siwa/food-molokhiya-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "濃い緑のとろりとしたモロヘイヤのスープの深い鉢と、白いごはん",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "feteer": {
+   "src": "/guide/egypt/siwa/food-feteer-800.webp",
+   "src_small": "/guide/egypt/siwa/food-feteer-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "何層にも重なった四角い黄金色のパイ生地。1枚を割って層を見せる",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "eish": {
+   "src": "/guide/egypt/siwa/food-eish-800.webp",
+   "src_small": "/guide/egypt/siwa/food-eish-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ふくらんだ丸いピタパンを割って、中が空洞なところを見せたところ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "kofta": {
+   "src": "/guide/egypt/siwa/food-kofta-800.webp",
+   "src_small": "/guide/egypt/siwa/food-kofta-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "長い串焼きのひき肉の串2本と、焼いたトマト・玉ねぎ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "pigeon": {
+   "src": "/guide/egypt/siwa/food-pigeon-800.webp",
+   "src_small": "/guide/egypt/siwa/food-pigeon-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "皮がきつね色の小さな鳩の丸焼き。米の詰め物がのぞく",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "mahshi": {
+   "src": "/guide/egypt/siwa/food-mahshi-800.webp",
+   "src_small": "/guide/egypt/siwa/food-mahshi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "米を詰めた小さな緑のピーマンとなす、ぶどうの葉の包みを並べた鍋",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "couscous": {
+   "src": "/guide/egypt/siwa/food-couscous-800.webp",
+   "src_small": "/guide/egypt/siwa/food-couscous-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "つぶの細かいクスクスの山に、野菜の煮込みをのせた深皿",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "hummus": {
+   "src": "/guide/egypt/siwa/food-hummus-800.webp",
+   "src_small": "/guide/egypt/siwa/food-hummus-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ひよこ豆のペースト、白いチーズ、サラダの小皿が並ぶ前菜",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "domiati": {
+   "src": "/guide/egypt/siwa/food-domiati-800.webp",
+   "src_small": "/guide/egypt/siwa/food-domiati-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "四角く切った白いチーズ。トマトとパンを添えて",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "shawarma": {
+   "src": "/guide/egypt/siwa/food-shawarma-800.webp",
+   "src_small": "/guide/egypt/siwa/food-shawarma-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "薄いパンに、そぎ切りの肉と野菜を巻いて半分に切ったシャワルマ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "dates": {
+   "src": "/guide/egypt/siwa/food-dates-800.webp",
+   "src_small": "/guide/egypt/siwa/food-dates-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "光沢のある茶色いデーツを盛った木の鉢と、ヤシの葉",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "stuffeddates": {
+   "src": "/guide/egypt/siwa/food-stuffeddates-800.webp",
+   "src_small": "/guide/egypt/siwa/food-stuffeddates-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "割ってアーモンドを詰めたデーツと、チョコレートをかけたデーツが並ぶ皿",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "datecake": {
+   "src": "/guide/egypt/siwa/food-datecake-800.webp",
+   "src_small": "/guide/egypt/siwa/food-datecake-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "デーツを入れた茶色いケーキの1切れと、チョコレートのクリーム",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "olives": {
+   "src": "/guide/egypt/siwa/food-olives-800.webp",
+   "src_small": "/guide/egypt/siwa/food-olives-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "緑と黒のオリーブを盛った小鉢と、小さなオリーブの枝",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "konafa": {
+   "src": "/guide/egypt/siwa/food-konafa-800.webp",
+   "src_small": "/guide/egypt/siwa/food-konafa-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "細い麺状の生地を焼いたコナファの1切れ。砕いたピスタチオをのせて",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "basbousa": {
+   "src": "/guide/egypt/siwa/food-basbousa-800.webp",
+   "src_small": "/guide/egypt/siwa/food-basbousa-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ひし形に切ったセモリナのケーキ。上にアーモンドを1つずつのせて",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "qatayef": {
+   "src": "/guide/egypt/siwa/food-qatayef-800.webp",
+   "src_small": "/guide/egypt/siwa/food-qatayef-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "半月形に折ったカターイフ。ナッツと蜜をかけて",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "baklava": {
+   "src": "/guide/egypt/siwa/food-baklava-800.webp",
+   "src_small": "/guide/egypt/siwa/food-baklava-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "薄い生地を重ねたひし形のバクラワ。刻んだナッツを散らして",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "siwatea": {
+   "src": "/guide/egypt/siwa/food-siwatea-800.webp",
+   "src_small": "/guide/egypt/siwa/food-siwatea-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "小さなガラスのグラスに入った赤茶色のお茶と、ミントの葉",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "tea": {
+   "src": "/guide/egypt/siwa/food-tea-800.webp",
+   "src_small": "/guide/egypt/siwa/food-tea-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ミントの葉を浮かべた、小さなガラスの紅茶",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "karkadeh": {
+   "src": "/guide/egypt/siwa/food-karkadeh-800.webp",
+   "src_small": "/guide/egypt/siwa/food-karkadeh-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "氷の入った背の高いグラスの、深い赤色のハイビスカスのお茶。乾いた萼を添えて",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "coffee": {
+   "src": "/guide/egypt/siwa/food-coffee-800.webp",
+   "src_small": "/guide/egypt/siwa/food-coffee-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "小さな取っ手つきの鍋と、小さなコーヒーカップ",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "juice": {
+   "src": "/guide/egypt/siwa/food-juice-800.webp",
+   "src_small": "/guide/egypt/siwa/food-juice-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "背の高いグラスのマンゴージュースと、切ったマンゴー",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "sahlab": {
+   "src": "/guide/egypt/siwa/food-sahlab-800.webp",
+   "src_small": "/guide/egypt/siwa/food-sahlab-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "白いとろりとした温かいサフラブの器に、ナッツとシナモン",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  },
+  "tamrhindi": {
+   "src": "/guide/egypt/siwa/food-tamrhindi-800.webp",
+   "src_small": "/guide/egypt/siwa/food-tamrhindi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "茶色い冷たいタマリンドの飲み物のグラスと、タマリンドの実のさや",
+   "kind": "ai",
+   "prompt_note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布は描かせない（あやと 2026-11-19）。字なし"
+  }
+ },
+ "buy": {
+  "dates": {
+   "src": "/guide/egypt/siwa/buy-dates-800.webp",
+   "src_small": "/guide/egypt/siwa/buy-dates-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "木の箱に詰めたシワのデーツ",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（刺繍は品そのもの）。瓶・箱・包みは字なし"
+  },
+  "stuffeddates": {
+   "src": "/guide/egypt/siwa/buy-stuffeddates-800.webp",
+   "src_small": "/guide/egypt/siwa/buy-stuffeddates-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "アーモンドとチョコレートを詰めたデーツを並べた小さな箱",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（刺繍は品そのもの）。瓶・箱・包みは字なし"
+  },
+  "olives": {
+   "src": "/guide/egypt/siwa/buy-olives-800.webp",
+   "src_small": "/guide/egypt/siwa/buy-olives-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "緑のオリーブを詰めた瓶",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（刺繍は品そのもの）。瓶・箱・包みは字なし"
+  },
+  "oliveoil": {
+   "src": "/guide/egypt/siwa/buy-oliveoil-800.webp",
+   "src_small": "/guide/egypt/siwa/buy-oliveoil-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "黄緑色のオリーブオイルの瓶",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（刺繍は品そのもの）。瓶・箱・包みは字なし"
+  },
+  "bathsalt": {
+   "src": "/guide/egypt/siwa/buy-bathsalt-800.webp",
+   "src_small": "/guide/egypt/siwa/buy-bathsalt-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "塩の結晶を詰めたバスソルトの瓶",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（刺繍は品そのもの）。瓶・箱・包みは字なし"
+  },
+  "embroidery": {
+   "src": "/guide/egypt/siwa/buy-embroidery-800.webp",
+   "src_small": "/guide/egypt/siwa/buy-embroidery-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "赤・橙・緑・黒の糸で刺繍した布の小物",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（刺繍は品そのもの）。瓶・箱・包みは字なし"
+  },
+  "lamps": {
+   "src": "/guide/egypt/siwa/buy-lamps-800.webp",
+   "src_small": "/guide/egypt/siwa/buy-lamps-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "穴の模様から光がもれる金属のランプ",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（刺繍は品そのもの）。瓶・箱・包みは字なし"
+  },
+  "baskets": {
+   "src": "/guide/egypt/siwa/buy-baskets-800.webp",
+   "src_small": "/guide/egypt/siwa/buy-baskets-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ヤシの葉で編んだ丸いかご",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（刺繍は品そのもの）。瓶・箱・包みは字なし"
+  },
+  "jewelry": {
+   "src": "/guide/egypt/siwa/buy-jewelry-800.webp",
+   "src_small": "/guide/egypt/siwa/buy-jewelry-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "銀色の細工のネックレスと腕輪",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（刺繍は品そのもの）。瓶・箱・包みは字なし"
+  },
+  "tealeaves": {
+   "src": "/guide/egypt/siwa/buy-tealeaves-800.webp",
+   "src_small": "/guide/egypt/siwa/buy-tealeaves-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "赤い茶葉と緑の茶葉を入れた2つの小袋",
+   "kind": "ai",
+   "prompt_note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（刺繍は品そのもの）。瓶・箱・包みは字なし"
+  }
+ },
+ "do": {
+  "shali": {
+   "src": "/guide/egypt/siwa/do-shali-1200.webp",
+   "src_small": "/guide/egypt/siwa/do-shali-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "泥と塩のれんがの家が重なるシャーリーの細い路地を上る、小さな人の後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。シャーリー・アモン神殿・クレオパトラの泉・塩の池・砂丘などは写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/egypt/siwa/do-shali-1200.webp",
+     "src_small": "/guide/egypt/siwa/do-shali-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "oracle": {
+   "src": "/guide/egypt/siwa/do-oracle-1200.webp",
+   "src_small": "/guide/egypt/siwa/do-oracle-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "丘の上に残る石の神殿の壁と戸口、向こうに広がるヤシの林を眺める小さな人の後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。シャーリー・アモン神殿・クレオパトラの泉・塩の池・砂丘などは写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/egypt/siwa/do-oracle-1200.webp",
+     "src_small": "/guide/egypt/siwa/do-oracle-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "cleopatra": {
+   "src": "/guide/egypt/siwa/do-cleopatra-1200.webp",
+   "src_small": "/guide/egypt/siwa/do-cleopatra-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "ヤシにかこまれた丸い岩の泉に入る、小さな人の後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。シャーリー・アモン神殿・クレオパトラの泉・塩の池・砂丘などは写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/egypt/siwa/do-cleopatra-1200.webp",
+     "src_small": "/guide/egypt/siwa/do-cleopatra-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "fatnas": {
+   "src": "/guide/egypt/siwa/do-fatnas-1200.webp",
+   "src_small": "/guide/egypt/siwa/do-fatnas-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "夕焼けの湖のほとり、ヤシの木の下で紅茶のグラスを手にした小さな人の後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。シャーリー・アモン神殿・クレオパトラの泉・塩の池・砂丘などは写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/egypt/siwa/do-fatnas-1200.webp",
+     "src_small": "/guide/egypt/siwa/do-fatnas-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "saltpool": {
+   "src": "/guide/egypt/siwa/do-saltpool-1200.webp",
+   "src_small": "/guide/egypt/siwa/do-saltpool-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "白い塩の結晶でふちが固まったエメラルドグリーンの池に、ぷかぷか浮かぶ小さな人の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。シャーリー・アモン神殿・クレオパトラの泉・塩の池・砂丘などは写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/egypt/siwa/do-saltpool-1200.webp",
+     "src_small": "/guide/egypt/siwa/do-saltpool-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "safari": {
+   "src": "/guide/egypt/siwa/do-safari-1200.webp",
+   "src_small": "/guide/egypt/siwa/do-safari-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "なめらかな稜線の大きな砂丘と青い泉、四輪駆動の車と小さな人の後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。シャーリー・アモン神殿・クレオパトラの泉・塩の池・砂丘などは写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/egypt/siwa/do-safari-1200.webp",
+     "src_small": "/guide/egypt/siwa/do-safari-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "camp": {
+   "src": "/guide/egypt/siwa/do-camp-1200.webp",
+   "src_small": "/guide/egypt/siwa/do-camp-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "夜の砂丘の小さな焚き火のキャンプと、天の川の星空を見上げる小さな人の後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。シャーリー・アモン神殿・クレオパトラの泉・塩の池・砂丘などは写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/egypt/siwa/do-camp-1200.webp",
+     "src_small": "/guide/egypt/siwa/do-camp-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "dates": {
+   "src": "/guide/egypt/siwa/do-dates-1200.webp",
+   "src_small": "/guide/egypt/siwa/do-dates-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "木の台に並ぶつやのあるデーツの山と、デーツを選ぶ手元の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。シャーリー・アモン神殿・クレオパトラの泉・塩の池・砂丘などは写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/egypt/siwa/do-dates-1200.webp",
+     "src_small": "/guide/egypt/siwa/do-dates-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  }
+ }
+}

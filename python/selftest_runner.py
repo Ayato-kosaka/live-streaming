@@ -279,6 +279,8 @@ SLOW_FIRST: tuple[str, ...] = (
     ".claude/skills/ec2-chrome/ec2_queue_selftest.py",
     "tools/shorts/ingest/quick_captions_selftest.py",
     "tools/shorts/script/brief_selftest.py",
+    # 島のくらしの試算を全部の筋書き × 種20で回す（手元 80 秒）
+    "site/selftest/game_rules_selftest.mjs",
     "tools/shorts/render/selectexpr_selftest.py",
     "tools/shorts/render/install_selftest.py",
     "python/mutation_drill_selftest.py",
@@ -357,13 +359,15 @@ SKIP: dict[str, str] = {
         "ffmpeg と OpenCV 4 と numpy が要る（Selftests は入れていない。2026-10-21 確認）。守る実物は tools/shorts/qa/ の下だけで、"
         "そこを触る PR で .github/workflows/shorts_selftest.yml が名指しで回す",
     # BGM の大きさの物差しの見張り（2026-10-16）は**遅くない**（数秒）が、numpy が要る。
-    # Selftests は numpy を入れていない（`python/requirements.txt` のどれも numpy を引かない。
-    # 2026-10-16 に pip show で確かめた）。守っている実物（`tools/shorts/style/bgm_gap.py`）は
+    # Selftests は numpy を入れていなかった（2026-10-16 に pip show で確かめた）。2026-12-09 に
+    # `game_art_selftest.py` のために `python/requirements.txt` へ numpy を足したので、いまは入っている。
+    # それでもここに置いたままなのは、下の理由（ショートを触る PR で必ず名指しで回る）が今も立つから。
+    # 守っている実物（`tools/shorts/style/bgm_gap.py`）は
     # `tools/shorts/` の下にしか無く、そこを触る PR では必ず `shorts_selftest.yml` が走って
     # numpy も入れているので、**そちらで名指しで回せば見のがす PR は無い**。
     # 島の PR ぜんぶに依存を1つ足すより、こちらを取った
     "tools/shorts/style/bgm_gap_selftest.py":
-        "numpy が要る（Selftests は入れていない。2026-10-16 確認）。守る実物は tools/shorts/ の下だけで、"
+        "numpy が要る（2026-10-16 は Selftests に無かった。2026-12-09 から requirements に在る）。守る実物は tools/shorts/ の下だけで、"
         "そこを触る PR で .github/workflows/shorts_selftest.yml が名指しで回す",
     # 題の札の国旗の見張り（2026-10-21）も同じ形。書き出しは通さず遅くないが、守っている
     # `textlook.py` が字の縁を numpy と OpenCV で描くので、絵を描いて画素を数えるには両方が要る
@@ -390,6 +394,26 @@ SKIP: dict[str, str] = {
     "tools/shorts/render/live_badge_selftest.py":
         "ffmpeg と numpy・Pillow・OpenCV・budoux が要る（Selftests は入れていない）。守る実物は tools/shorts/render/ と tools/shorts/qa/ の下だけで、"
         "そこを触る PR で .github/workflows/shorts_selftest.yml が名指しで回す",
+    # 画の関所（#1690・帳面 F-116、2026-12-10）。鮮明さ・手ぶれ・顔の物差し（focus）と素材の棚（shelf）は作り物の動画を
+    # ffmpeg で作って OpenCV 4（Haar）で測り、画の関所（picture_gate）は偽の claude と ffmpeg のコマで回す。3本で2分半ほど
+    "tools/shorts/qa/focus_selftest.py":
+        "ffmpeg と numpy・OpenCV 4 が要る（Selftests は入れていない）。守る実物は tools/shorts/qa/ の下だけで、"
+        "そこを触る PR で .github/workflows/shorts_selftest.yml の「ほかのショートの見張り」が拾って回す（2026-12-10）",
+    "tools/shorts/qa/picture_gate_selftest.py":
+        "ffmpeg と numpy・OpenCV が要る（Selftests は入れていない）。守る実物は tools/shorts/qa/ の下だけで、"
+        "そこを触る PR で .github/workflows/shorts_selftest.yml の「ほかのショートの見張り」が拾って回す（2026-12-10）",
+    "tools/shorts/footage/shelf_selftest.py":
+        "ffmpeg と numpy・OpenCV・Pillow が要る（Selftests は入れていない）。守る実物は tools/shorts/footage/ と tools/shorts/qa/ の下だけで、"
+        "そこを触る PR で .github/workflows/shorts_selftest.yml の「ほかのショートの見張り」が拾って回す（2026-12-10）",
+    # 場面の検査（scene）と、粗い配信の画の物差し（sharp。寄せた `sharpness` の配信の側）。作業枝から
+    # master に入れた（#365、2026-12-10）。どちらも作り物の場面を ffmpeg で作るので、ffmpeg の無い Selftests では
+    # 「ffmpeg が無い」で 2 になる。focus と同じく、ffmpeg を入れる shorts_selftest.yml の側で回す
+    "tools/shorts/qa/scene_selftest.py":
+        "ffmpeg が要る（Selftests は入れていない）。守る実物は tools/shorts/qa/ の下だけで、"
+        "そこを触る PR で .github/workflows/shorts_selftest.yml の「ほかのショートの見張り」が拾って回す（2026-12-10）",
+    "tools/shorts/qa/sharp_selftest.py":
+        "ffmpeg と numpy・OpenCV が要る（Selftests は入れていない）。守る実物は tools/shorts/qa/ の下だけで、"
+        "そこを触る PR で .github/workflows/shorts_selftest.yml の「ほかのショートの見張り」が拾って回す（2026-12-10）",
     "tools/shorts/qa/badge_selftest.py":
         "ffmpeg と numpy・Pillow が要る（Selftests は入れていない）。守る実物は tools/shorts/qa/ の下だけで、"
         "そこを触る PR で .github/workflows/shorts_selftest.yml が名指しで回す",

@@ -5,15 +5,19 @@ import {
   archiveSticky,
   dropStickyPic,
   getArchivedStickies,
+  getPrivateStickies,
   getSeenStickies,
   getStickies,
   getWaitingStickies,
   replySticky,
   seenSticky,
+  type PrivateSticky,
   type Sticky,
 } from "@/lib/api";
+import { envLine } from "@/lib/ask";
 import { useAuth, withRead, type Read } from "@/lib/auth";
 import { destById, useDests } from "@/lib/dests";
+import { useLimits } from "@/lib/liveStats";
 import ReadAgain from "./ReadAgain";
 import Icon from "@/components/ui/IconCore";
 import Longer from "@/components/ui/Longer";
@@ -250,7 +254,17 @@ export function StickyCare({ waiting }: { waiting: Waiting }) {
      そのまま読み直しになる（`view` が変わると `read1` の顔が変わる）。 */
   const read1 = useCallback(async () => {
     if (view === "todo" || view === "all") {
-      return (await getStickies({ limit: 300 })).notes;
+      /* **非公開の付箋（応援所の問い合わせ）も同じ棚に混ぜる**（#1480。決定の記録 0027）。
+         公開の一覧の口は非公開を1枚も返さないので、あやとだけの口を別に引く。
+         **片方でも読めなければ、棚ごと「読めなかった」にする**——非公開だけ黙って落とすと、
+         待っている問い合わせがあるのに「ぜんぶ返しました。」と言う（§10） */
+      const t = await withRead(token());
+      if (!t) throw new Error("no-token");
+      const [pub, priv] = await Promise.all([
+        getStickies({ limit: 300 }),
+        getPrivateStickies(t),
+      ]);
+      return [...pub.notes, ...priv.notes].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
     }
     const t = await withRead(token());
     if (!t) throw new Error("no-token");
@@ -368,7 +382,7 @@ function StickyRow({
   onChanged,
   onGone,
 }: {
-  note: Sticky;
+  note: Sticky | PrivateSticky;
   /** いまどの棚にいるか。**押しどころの向きが棚で変わる**（既読にする／もどす） */
   view: View;
   onChanged: (n: Sticky) => void;
@@ -383,6 +397,10 @@ function StickyRow({
      ここだけ古い名前が残ると、同じ棚が2つ在るように読める。 */
   const { dests } = useDests();
   const th = destById(dests, note.theme);
+  /* 返信の長さの上限は**サーバーが持っている**（`GET /state` の `limits.reply`）。
+     ここに 300 を書いていたので、サーバーの上限を外しても机の欄だけが 300 で止まっていた
+     （2026-12-08。あやと「返信の文字制限解除してほしい」） */
+  const limits = useLimits();
 
   const reply = async () => {
     const t = await token();
@@ -480,12 +498,15 @@ function StickyRow({
             字をそのまま切ると、日本の朝9時より前に貼った付箋が前日に出る */}
         {jstDay(note.createdAt) && <span>{jstDay(note.createdAt)}</span>}
         {note.by && <span>{note.by}</span>}
+        {/* **非公開の付箋**（応援所の問い合わせ）。板には出ていない1枚だと、字で分かるように */}
+        {note.private && <span className="mp-private">非公開</span>}
       </p>
+      {"signedIn" in note && <PrivateWhere note={note} />}
       <textarea
         className="bin"
         value={text}
         rows={2}
-        maxLength={300}
+        maxLength={limits.reply}
         placeholder="ここに返す。空にすると取り消し"
         onChange={(e) => setText(e.target.value)}
       />
@@ -518,5 +539,42 @@ function StickyRow({
         </p>
       )}
     </li>
+  );
+}
+
+/**
+ * 非公開の付箋の、返す先と添えられた手がかり。**あやとの机にしか出ない**
+ * （口も `GET /stickies?private=1` でしか返さない）。
+ *
+ * 返す先は3通り。メールが書いてあればメールで返す。ログインして送った人には、
+ * 下の欄の返事が「じぶんのこと」に届く。どちらも無ければ、**返事は届かない**——
+ * それを先に言っておかないと、返したつもりで終わる。
+ */
+function PrivateWhere({ note }: { note: PrivateSticky }) {
+  const env = envLine(note.env);
+  return (
+    <div className="mp-private-to">
+      {env && (
+        <p className="mp-note-foot">
+          <span>{env}</span>
+        </p>
+      )}
+      {note.contact ? (
+        <a
+          className="mp-send is-small is-quiet"
+          href={`mailto:${note.contact}?subject=${encodeURIComponent("応援所のこと")}`}
+        >
+          メールで返す（{note.contact}）
+        </a>
+      ) : (
+        <p className="mp-note-foot">
+          <span>
+            {note.signedIn ?
+              "下の返事が、この人の「じぶんのこと」に届く" :
+              "メールもログインも無いので、返事は届かない"}
+          </span>
+        </p>
+      )}
+    </div>
   );
 }

@@ -7,6 +7,7 @@
  *   node alert-banksize.mjs --base ... --max 3 --min 0                         # 幅を広げて数だけ見る
  *   node alert-banksize.mjs --base ... --scales 0.5                            # PRISM 140% だけ（半分の時間）
  *   node alert-banksize.mjs --base ... --no-prism                              # 対照: 豚が 82% 前後（PRISM の2倍）に写る
+ *   node alert-banksize.mjs --base ... --themes christmas --query pipoSeed=3 --fill 120     # 季節の貯金箱の面にだけ旗を足す（ピポのくじの並びなど）
  *
  * ## 決まり（#1078、あやと 2026-11-02）
  *
@@ -48,13 +49,14 @@
  * - 箱は 436×776（ふだん）と 664×1180（投げ銭のとき手で広げた）。どちらも 9:16
  * - 季節の絵を1枚も読んでいない・重ねた形が豚と同じ（豚に落ちた）なら、測れていない（2）
  *
- * ## 数えないもの: アラート明けの金貨（11月の城、#1078）
+ * ## 数えないもの: アラート明けのちゅ～る（11月の城 #1078・豚のとき #1478）
  *
- * 11月の城は、投げ銭のアラートが明けて貯金箱が出直すと、アラートの面の真ん中から金貨が城へ飛び込む
- * （`season/bank/CastleBank.tsx` の `coins`。約 2.3 秒）。飛んでいるあいだは豚の 1.6 倍の外を通るが、
- * **アラートの直後だけの出来事なので数えない**（あやと 2026-11-02「アラートの面から城へ飛ぶあいだは外に出てよい（一瞬だけ）」）。
- * この道具は `?preview=bank`（アラートを出さない）で開くので、金貨はもともと出ない。
- * 金貨が入るところは `alert-record.mjs`（`?preview=1`）で録って目で見て、`alert-bankperf.mjs` でカクつきを数える
+ * 投げ銭のアラートが明けて貯金箱が出直すと、アラートの面の真ん中からちゅ～るがピポへ飛ぶ（初めは金貨。
+ * 城は `season/bank/CastleBank.tsx` の `treats`、豚は `components/PiggyGauge/PipoTreat.tsx`。約 2.3〜3.4 秒）。
+ * 飛んでいるあいだは豚の 1.6 倍の外を通るが、**アラートの直後だけの出来事なので数えない**
+ * （あやと 2026-11-02「アラートの面から城へ飛ぶあいだは外に出てよい（一瞬だけ）」）。
+ * この道具は `?preview=bank`（アラートを出さない）で開くので、ちゅ～るはもともと出ない。
+ * 入るところは `alert-record.mjs`（`?preview=1`）で録って目で見て、`alert-bankperf.mjs` でカクつきを数える
  *
  * ## なぜ 90 秒か
  *
@@ -93,6 +95,8 @@ if (themes.includes("none")) die("豚（none）は毎回測って比べる相手
 const sizes = arg("sizes", "436x776,664x1180").split(",").map((s) => s.split("x").map(Number));
 if (!sizes.every(([w, h]) => w > 0 && h > 0)) die(`--sizes は 幅x高さ をカンマで（${arg("sizes")}）`);
 const fill = arg("fill", "60");
+/* 季節の貯金箱の面にだけ足す試し表示の旗（`pipoSeed=3` など）。豚には付けない */
+const query = new URLSearchParams(arg("query", ""));
 const frames = Math.max(2, Math.round(Number(arg("frames", "180"))));
 const every = Number(arg("every", "500"));
 const runs = Math.max(1, Math.round(Number(arg("runs", "1"))));
@@ -201,6 +205,7 @@ async function measureOnce(browser, theme, [W, H], acc, scale) {
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
     const q = new URLSearchParams({ preview: "bank", fill, theme });
+    if (theme !== "none") for (const [k, v] of query) q.set(k, v);
     await page.goto(`${base}/alertbox/?${q}`, { waitUntil: "load", timeout: 30000 });
     const probe = await prismProbe(page);
     const want = off ? 1 : scale;

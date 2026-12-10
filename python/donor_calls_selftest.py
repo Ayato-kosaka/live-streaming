@@ -6,7 +6,7 @@
 資格情報もネットワークも要らない（`donor_calls.py` が外に出る口は
 `load_table(db)` と `Gh` の3つだけなので、そこを偽物に差し替える）。
 
-確かめるのは12:
+確かめるのは14:
 
   1. 待ち **0人 → 1人** で issue が **1本**開く
   2. **2晩続けて 1人**でも issue は**増えない**（同じ1本のまま）。
@@ -24,6 +24,9 @@
  11. **`state` ごとの内訳**を件数だけ数える（ログに出すぶん）
  12. **YouTube が分からない人の数が本文に1行出る。0人なら出ない。**
      **その人数が何人でも、開く／閉じるの判断は1つも変わらない**
+ 13. **あやとに本当に届くか**（本文のメンションが飛ぶ形・毎晩は鳴らさない）
+ 14. **開き直しても書き換えても、`待ち-あやと` を揃える**（札なしで開き直さない・
+     逆側は外す・ほかの札は消さない・足す外すの口だけ・裏返った札は毎晩戻さない）
 
 ## 7 と 9 がなぜ「読みに行く」ほうを見ているか
 
@@ -236,17 +239,26 @@ class FakeGh:
         self.created = 0    # POST（立てた回数）
         self.patched = 0    # PATCH（書き換えた回数）
         self.commented = 0  # コメント（**あやとを呼んだ回数**）
+        self.labeled = 0    # 札を足した回数
+        self.unlabeled = 0  # 札を外した回数
+        # PATCH に `labels` を載せた回数。**載せたら置き換え**になって、
+        # 人が足した札まで落ちる。足す・外すの口だけを使っているかを見る
+        self.replaced = 0
         self.pings: list = []
         self._next = 1
 
     def list_issues(self, label: str) -> list:
         self.gets += 1
-        return [dict(i) for i in self.issues if label in i["labels"]]
+        # **札は GitHub が返す形（`{"name": …}`）で返す。** 名前だけで返すと、
+        # 本物の形を読み損ねる書き方でも通ってしまう
+        return [dict(i, labels=[{"name": n} for n in i["labels"]])
+                for i in self.issues if label in i["labels"]]
 
     def create(self, title: str, text: str, label: str) -> dict:
         self.created += 1
+        # 本物の `Gh.create` と同じく、待ちの札も一緒に付いて立つ
         i = {"number": self._next, "title": title, "body": text,
-             "state": "open", "labels": [label]}
+             "state": "open", "labels": [label, ticket_labels.WAIT_AYATO]}
         self._next += 1
         self.issues.append(i)
         return dict(i)
@@ -258,13 +270,36 @@ class FakeGh:
 
     def patch(self, number: int, payload: dict) -> dict:
         self.patched += 1
+        if "labels" in payload:
+            self.replaced += 1
         for i in self.issues:
             if i["number"] == number:
                 if "body" in payload:
                     i["body"] = payload["body"]
                 if "state" in payload:
                     i["state"] = payload["state"]
+                if "labels" in payload:
+                    i["labels"] = list(payload["labels"])
                 return dict(i)
+        raise KeyError(number)
+
+    def add_labels(self, number: int, names: list) -> list:
+        self.labeled += 1
+        for i in self.issues:
+            if i["number"] == number:
+                for n in names:
+                    if n not in i["labels"]:
+                        i["labels"].append(n)
+                return list(i["labels"])
+        raise KeyError(number)
+
+    def remove_label(self, number: int, name: str) -> None:
+        self.unlabeled += 1
+        for i in self.issues:
+            if i["number"] == number:
+                if name in i["labels"]:
+                    i["labels"].remove(name)
+                return None
         raise KeyError(number)
 
     # ---- 数えるための覗き口
@@ -304,6 +339,12 @@ class Gh403:
 
     def comment(self, *a, **k):
         raise AssertionError("読めていないのに呼びにいった")
+
+    def add_labels(self, *a, **k):
+        raise AssertionError("読めていないのに札を足しにいった")
+
+    def remove_label(self, *a, **k):
+        raise AssertionError("読めていないのに札を外しにいった")
 
 
 # 偽の資格。**ログに出ない形のものを置く**（出たら 6 で拾われる）
@@ -825,6 +866,141 @@ def case13_mention():
        "落ちる")
 
 
+# 札の決まり（2026-09-19）より前に立った本文。**メンションが無い**
+OLD_BODY = donor_calls.MARK + "\n\n投げ銭してくれた **1人** が、まだつながっていません。\n"
+
+
+def seeded(state: str, labels: list, prev_body: str) -> FakeGh:
+    """**issue が1本だけ在る**偽の GitHub。"""
+    gh = FakeGh()
+    gh.issues.append({"number": 478, "title": donor_calls.TITLE,
+                      "body": prev_body, "state": state,
+                      "labels": list(labels)})
+    gh._next = 479
+    return gh
+
+
+def case14_labels():
+    """**開き直しても書き換えても、`待ち-あやと` を揃える。**
+
+    札を付けていたのが `create` だけだった。いま閉じている1本は札の決まりより
+    前に立ったので、待ちの札が1枚も無い。次に紐付け待ちが出ると、札なしで
+    開き直って棚卸しのあやと待ちに入らない（`python/ingest_down.py` では同じ形で
+    #406 が12日拾われなかった）。
+    """
+    print("\n[14] 開き直し・書き換えでも、待ちの札を揃える")
+    W_A, W_S = ticket_labels.WAIT_AYATO, ticket_labels.WAIT_US
+    L = donor_calls.LABEL
+    now_body = donor_calls.body(1, "2026-09-10", 1)  # T1 の晩の本文
+
+    # (a) **いまの本番の形。** 閉じていて、札は donor-calls だけの1本が開き直る
+    gh = seeded("closed", [L], now_body)
+    r = night(gh, T1)
+    labs = gh.issues[0]["labels"]
+    ck("(a) 札なし・閉じていた → 開き直した", r["action"] == "reopen", r["action"])
+    ck("(a) 「待ち-あやと」が付く", W_A in labs, labs)
+    ck("(a) 「待ち-システム」は付かない", W_S not in labs, labs)
+    ck("(a) 札は足す口から（PATCH の置き換えを使わない）",
+       gh.labeled == 1 and gh.replaced == 0, (gh.labeled, gh.replaced))
+    ck("(a) 開き直した回はあやとを1回呼ぶ", gh.commented == 1, gh.commented)
+    ck("(a) 棚卸しの読み方でも「あやと待ち」になる",
+       ticket_labels.wait_of([{"name": n} for n in labs]) == W_A,
+       ticket_labels.wait_of([{"name": n} for n in labs]))
+
+    # (b) 前の回に裏返った 待ち-システム が残ったまま閉じていた。**ほかの札は消さない**
+    gh = seeded("closed", [L, W_S, "整備"], now_body)
+    night(gh, T1)
+    labs = gh.issues[0]["labels"]
+    ck("(b) 逆側（待ち-システム）を外して、待ち-あやと を足す",
+       W_A in labs and W_S not in labs, labs)
+    ck("(b) ほかの札（donor-calls・整備）は残る", L in labs and "整備" in labs, labs)
+    ck("(b) 外したのは1枚だけ", gh.unlabeled == 1, gh.unlabeled)
+    ck("(b) PATCH の置き換えを使っていない", gh.replaced == 0, gh.replaced)
+
+    # (c) 開いたまま札が無い1本。人数が動いて書き換わる晩（相手は同じ）
+    gh = seeded("open", [L], now_body)
+    r = night(gh, T2)
+    labs = gh.issues[0]["labels"]
+    ck("(c) 開いていて札なし → 書き換えた", r["action"] == "update", r["action"])
+    ck("(c) 書き換えの晩にも「待ち-あやと」が付く", W_A in labs, labs)
+    ck("(c) 相手が同じなら、あやとはもう呼ばない", gh.commented == 0, gh.commented)
+
+    # (d) **裏返った札は毎晩戻さない。** あやとが答えると 待ち-あやと は
+    #     ひとりでに 待ち-システム へ裏返る。その次の晩に人数だけ動いた
+    gh = seeded("open", [L, W_S], now_body)
+    r = night(gh, T2)
+    labs = gh.issues[0]["labels"]
+    ck("(d) 本文は書き換えた", r["action"] == "update", r["action"])
+    ck("(d) 裏返った 待ち-システム はそのまま（待ち-あやと に戻さない）",
+       W_S in labs and W_A not in labs, labs)
+    ck("(d) 札の口を1回も叩いていない",
+       gh.labeled + gh.unlabeled == 0, (gh.labeled, gh.unlabeled))
+
+    # (e) 相手が変わった晩（前の本文にメンションが無い＝ここで初めてあやと待ち）は、
+    #     鳴らすのと一緒に札も揃える
+    gh = seeded("open", [L, W_S], OLD_BODY)
+    r = night(gh, T1)
+    labs = gh.issues[0]["labels"]
+    ck("(e) メンションの無い本文を書き換えた", r["action"] == "update", r["action"])
+    ck("(e) 鳴らした", gh.commented == 1, gh.commented)
+    ck("(e) 鳴らした晩は 待ち-あやと に入れ替わる",
+       W_A in labs and W_S not in labs, labs)
+
+    # (f) もう 待ち-あやと が付いていれば、同じものを送り直さない
+    gh = seeded("open", [L, W_A], now_body)
+    night(gh, T2)
+    ck("(f) 付いている札は送り直さない",
+       gh.labeled + gh.unlabeled == 0, (gh.labeled, gh.unlabeled))
+
+    # (g) 本文が同じ晩（noop）・閉じる晩は、札に触らない
+    was = (gh.labeled, gh.unlabeled, gh.patched)
+    r = night(gh, T2)
+    ck("(g) 同じ晩の2回目は何もしない",
+       r["action"] == "noop" and (gh.labeled, gh.unlabeled, gh.patched) == was,
+       (r["action"], gh.labeled, gh.unlabeled, gh.patched))
+    r = night(gh, T0)
+    ck("(g) 閉じる晩も札には触らない",
+       r["action"] == "close" and gh.labeled + gh.unlabeled == 0
+       and W_A in gh.issues[0]["labels"],
+       (r["action"], gh.labeled, gh.unlabeled))
+    for what in ("create", "close", "noop"):
+        got = donor_calls.wait_change(what, [L], OLD_BODY)
+        ck(f"(g) {what} では札を動かさない", got == ([], []), got)
+
+    # (h) --apply なしでは札も書かない。**揃えるつもりだけはログに出る**
+    gh = seeded("closed", [L], now_body)
+    r, said = said_while(lambda: night(gh, T1, apply=False))
+    ck("(h) 見るだけの晩は札を書かない",
+       gh.labeled + gh.unlabeled == 0 and W_A not in gh.issues[0]["labels"],
+       (gh.labeled, gh.unlabeled))
+    ck("(h) 揃えるつもりがログに出る", f"足す: {W_A}" in said, "出る")
+
+    # **対照。** 揃えるところを外すと、(a) の形で札が付かない
+    real = donor_calls.wait_change
+    donor_calls.wait_change = lambda *a, **k: ([], [])
+    try:
+        gh = seeded("closed", [L], now_body)
+        night(gh, T1)
+    finally:
+        donor_calls.wait_change = real
+    ck("(対照) 揃えるところを外すと、開き直しても札が付かない",
+       W_A not in gh.issues[0]["labels"], gh.issues[0]["labels"])
+
+    # **対照。** 書き換えの晩も開き直しと同じに揃えると、(d) で裏返りを戻してしまう
+    def strict(what, labels, prev_body, needs_ayato=True):
+        return real("reopen" if what == "update" else what,
+                    labels, prev_body, needs_ayato)
+
+    donor_calls.wait_change = strict
+    try:
+        gh = seeded("open", [L, W_S], now_body)
+        night(gh, T2)
+    finally:
+        donor_calls.wait_change = real
+    ck("(対照) 毎晩揃えると、裏返った札を 待ち-あやと に戻してしまう",
+       W_A in gh.issues[0]["labels"], gh.issues[0]["labels"])
+
+
 def main() -> int:
     # **毎晩これが走るのは Actions の中。** 公開のログに積まれるのはそのときの
     # 字なので、同じ条件で回して、その出力を 6 で数える
@@ -844,6 +1020,7 @@ def main() -> int:
     case11_breakdown()
     case12_unlinked()
     case13_mention()
+    case14_labels()
     print("\n[6の結果]")
     case6_grep()
     case6b_mask()

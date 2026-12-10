@@ -111,6 +111,42 @@ def main() -> int:
     else:
         print(f"[6] ✕ rc {rc}/{rc0} 行 {rs}")
         ng += 1
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        g = root / "python/data/guide"
+        (g / "egypt/cairo").mkdir(parents=True)
+        (g / "egypt/cairo/koshari.json").write_text('{"streams": [], "h1": "x"}', encoding="utf-8")
+        (g / "egypt/cairo/other.json").write_text('{"a": 1}', encoding="utf-8")
+        (g / "a/book").mkdir(parents=True)
+        (g / "a/book/guidebook.json").write_text("{}", encoding="utf-8")
+        (g / "a/empty").mkdir(parents=True)
+        ks = [gr.kind("egypt/cairo", root, set()), gr.kind("a/book", root, set()),
+              gr.kind("x/hand", root, {"x/hand"}), gr.kind("a/empty", root, set())]
+        arts = gr.articles("egypt/cairo", root)
+    if ks == ["articles", "book", "hand", "none"] and arts == ["koshari"]:
+        print("[7] ○ 入力: 材料 / 手で組んだ街 / 記事の台本だけの街は通り、どれでもなければ none。記事は streams と h1 を持つ JSON だけ")
+    else:
+        print(f"[7] ✕ {ks} {arts}")
+        ng += 1
+    ws = [gr.watch_skips(k) for k in ("articles", "book", "hand")]
+    if ws[0] == ["面の見張り（guide_watch）", "形の見張り（guidebook.mjs・390幅を撮る）"] and ws[1] == [] and ws[2] == []:
+        print("[8] ○ 記事だけの街は guide_watch と guidebook.mjs を飛ばす（材料の街・手で組んだ街は飛ばさない）")
+    else:
+        print(f"[8] ✕ {ws}")
+        ng += 1
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        g = root / "python/data/guide/egypt/cairo"
+        g.mkdir(parents=True)
+        (g / "a.json").write_text('{"streams": [], "h1": "x", "commons": {"k": {}}}', encoding="utf-8")
+        (g / "b.json").write_text('{"streams": [], "h1": "x", "commons": {}}', encoding="utf-8")
+        (g / "c.json").write_text('{"streams": [], "h1": "x"}', encoding="utf-8")
+        lent = gr.lent_articles("egypt/cairo", root)
+    if lent == ["a"] and gr.PHOTO_SKIP_ARTICLES and gr.PHOTO_ROW_ARTICLES != gr.PHOTO_ROW:
+        print("[9] ○ 記事だけの街の写真は、commons が空でない台本だけを落とす（無ければ ─ の理由が在る）")
+    else:
+        print(f"[9] ✕ {lent}")
+        ng += 1
     return 1 if ng else 0
 
 

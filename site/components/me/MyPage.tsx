@@ -12,11 +12,13 @@ import Fold from "@/components/ui/Fold";
 import Icon from "@/components/ui/IconCore";
 import IslandMe from "@/components/live/IslandMe";
 import MeHero from "./MeHero";
+import Wardrobe, { canPick, outfitPic, useMyShelf, wornOutfit } from "./Wardrobe";
+import { heldOf } from "@/lib/held";
 import MyStuff, { type Bag } from "./MyStuff";
 import ReadAgain, { WaitingPanel } from "./ReadAgain";
 import { TOOL_LINE } from "./tools";
 import { withIcons, type PlanDays, type ShownCard } from "@/components/cards/cards";
-import SignIn from "@/components/live/SignIn";
+import SignIn, { ChannelFix } from "@/components/live/SignIn";
 
 /**
  * じぶんのこと。**ログインした人が、自分の島での立ち位置を見る1枚。**
@@ -44,13 +46,16 @@ import SignIn from "@/components/live/SignIn";
 export default function MyPage({ planDays }: { planDays: PlanDays }) {
   /* 自分が誰か（`me`）は島じゅうで1回だけ引く。読み直しも向こうが持っている
      （`lib/auth.tsx`）。ここで別に引くと、机と数字で答えが割れる。 */
-  const { user, token, signOut, me, meRead, owner, reloadMe } = useAuth();
+  const { user, token, signOut, me, meRead, owner, reloadMe, link, linking } = useAuth();
   /** 付箋。**待っている・読めた・読めなかったの3つを別に持つ** */
   const [stickies, setStickies] = useState<Bag<Sticky>>({ st: "wait" });
   /* カードはここで引いて持つ。**この面は付箋とカードを、札1つで
      まとめて読み直す**ので、どちらも同じ `Bag` に揃えておく。
      企画のタブは畳んだ（#1277。視聴者さんが企画を出す道は 2026-10-01 に畳んであり、声は付箋1つで受ける） */
   const [cards, setCards] = useState<Bag<ShownCard>>({ st: "wait" });
+  /* 着せ替えの棚。**チャンネルを結んだ人だけ読みに行く**（結んでいなければ口は必ず
+     `character: null` を返すので、1本ぶん無駄に引かない）。結び終わったら読みに行く。 */
+  const shelf = useMyShelf(!!user && !!me?.channelId);
 
   const load = useCallback(async () => {
     const t = await token();
@@ -88,7 +93,8 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
     setCards({ st: "wait" });
     reloadMe();
     load();
-  }, [load, reloadMe]);
+    shelf.reload();
+  }, [load, reloadMe, shelf.reload]);
 
   // ログインの状態が決まるまで。ここで「入っていません」と言うと、
   // 引き継ぎの終わった人に一瞬だけ嘘をつくことになる
@@ -107,6 +113,12 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
      `user.photo` は使わない（`docs/island-misses.md` #1・#2）。 */
   const face = me?.channelPhoto || "";
 
+  /* 着ている棚の絵。**押したその場で立ち位置の絵も替える**（島の口は CDN で最大1時間古い。
+     決定の記録 0040）。開き直したときも、棚が言う1枚を出す——島の口のほうを出すと、
+     着替えた人がこの面を開き直したときに前の絵へ戻って見える。 */
+  const worn = wornOutfit(shelf.s);
+  const wornSrc = worn ? outfitPic(worn, 256) : null;
+
   /* 自分が誰かを読めていない。**このとき、下の3つもそろって落ちている。**
      押しどころつきの札はこの1枚だけにして、下は何が欠けているかだけ言う
      （同じボタンを縦に並べない）。 */
@@ -115,16 +127,31 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
   /* カードは「自分のもの」なので、**自分のチャンネルが読めるまで数えない。**
      読めていないのに数えると、持っている人の画面が 0枚と言い切る。
      **枚数そのものはサーバーが決める**（`GET /cards/mine`）。ここが見るのは
-     「まだ自分が誰か読めていない」のか「読めた」のかだけ。 */
+     「まだ自分が誰か読めていない」のか「読めた」のかだけ。
+     **結んでいる最中も数えない。** 入った直後は結ぶ前の自分が先に読めるので、
+     そこで「0枚」に倒すと、持っている人にも一瞬「ここに並びます」と言う（#1469）。 */
   const myCards: Bag<ShownCard> =
     meRead === "down" && !me ? { st: "down" }
-    : !me ? { st: "wait" }
+    : !me || (!me.channelId && linking) ? { st: "wait" }
     : !me.channelId ? { st: "ok", list: [] }
     : cards;
 
+  /* このタブで入って、チャンネルが結べなかった。**理由ごとの1枚を、/tip と同じ部品で出す。**
+     出さないと、結べなかった人はカードが「ここに並びます」のまま、なぜ並ばないかも
+     どうすれば並ぶかも分からない。前のログインを引き継いだだけの人（`link` が無い）には出さない
+     ——訊いていないことを「結べなかった」と言わない。 */
+  const fix = !!me && !me.channelId && !linking && !!link && !link.ok;
+
   return (
     <>
-      <MeHero name={me?.nickname || user.name} face={face} channelId={me?.channelId} />
+      <MeHero
+        name={me?.nickname || user.name}
+        face={face}
+        channelId={me?.channelId}
+        wear={wornSrc && shelf.s.st === "ok" ? { id: shelf.s.who, src: wornSrc } : undefined}
+        /* 棚が読めていれば、持つ料理もそこから（島の便りより新しい）。前の口は欄を返さない */
+        held={shelf.s.st === "ok" && shelf.s.w.wearing.dish !== undefined ? heldOf(shelf.s.w.wearing.dish) : undefined}
+      />
 
       {/* 島の管理（`/me/desk`）。**あやとだけ。じぶんのものより上。**
           旅の途中は、ここを開くために `/me` へ来る。
@@ -146,6 +173,23 @@ export default function MyPage({ planDays }: { planDays: PlanDays }) {
       {/* 自分が誰かを読めなかったとき。**「あやとではない」に倒さない。**
           押せば読み直せるので、開き直さなくていい。 */}
       {meDown && <ReadAgain what="じぶんのこと" onRetry={retry} />}
+
+      {fix && (
+        <section className="panel paper">
+          <ChannelFix name={user.name} />
+        </section>
+      )}
+
+      {/* 着せ替え。**選ぶものがある人にだけ**（棚が2枚以上）。それ以外・読めないときは
+          紙ごと出さない（`Wardrobe.tsx` の頭）。じぶんのものより上に置くのは、押した絵が
+          立ち位置の1枚に写るのを、同じ画面の中で見られるようにするため。 */}
+      {canPick(shelf.s) && (
+        <section className="panel paper wr-panel">
+          <h2>着せ替え</h2>
+          <p className="wr-lead">えらんだ絵で、島と配信に出ます。</p>
+          <Wardrobe shelf={shelf} stage />
+        </section>
+      )}
 
       <MyStuff
         stickies={stickies}

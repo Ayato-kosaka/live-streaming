@@ -3,6 +3,7 @@
 import { IConnector } from "./types";
 import { DonationNotification, NotificationData } from "../types";
 import { loadIslandSdk } from "./islandSdk";
+import { ISLAND_ID_PREFIX } from "./sources";
 
 /**
  * Firebase の公開の識別子。**秘密ではない**（Firebase Hosting が同じものを `/__/firebase/init.json` で配っている）。
@@ -45,6 +46,8 @@ export interface IslandFeedItem {
   yen: number;
   text: string;
   at: number;
+  /** 応援した人が選んだ配信エフェクトの id（決定の記録 0038）。選ばなかった1件には無い */
+  effect?: string;
 }
 
 /** 届いた1枚。読めないもの・形が違うものは捨てる前提で、全部 unknown として受ける */
@@ -70,6 +73,8 @@ const toItem = (raw: unknown): IslandFeedItem | null => {
     who: typeof x.who === "string" ? x.who : "",
     text: typeof x.text === "string" ? x.text : "",
     at: Number(x.at) || 0,
+    /* 字だけ受ける。知らない id は出すときに額の段の演出へ倒す（`tipfx/pick.ts`） */
+    ...(typeof x.effect === "string" && x.effect ? { effect: x.effect } : {}),
   };
 };
 
@@ -79,7 +84,8 @@ const toItem = (raw: unknown): IslandFeedItem | null => {
  * 台帳へ送るのはスパチャだけ。島の投げ銭は Stripe の知らせを受けた口が `islandSiteTips` に書いてある）
  */
 export const toIslandNotification = (it: IslandFeedItem): DonationNotification => ({
-  id: `island-${it.seq}`,
+  // 頭の字で、アラートが島の投げ銭だと見分ける（額の後ろを呼び名にする。`sources.ts`・決定の記録 0033）
+  id: `${ISLAND_ID_PREFIX}${it.seq}`,
   type: "donation",
   amount: it.yen,
   assetID: null,
@@ -87,6 +93,8 @@ export const toIslandNotification = (it: IslandFeedItem): DonationNotification =
   messageType: 1,
   nickname: it.who,
   test: false,
+  // 選んだ配信エフェクト（島の応援だけが持つ。決定の記録 0038）。無ければ額の段の演出
+  ...(it.effect ? { effect: it.effect } : {}),
 });
 
 /** SDK を取りにいくのを1回だけにする（付け直すたびに取りにいかない）。落ちたら捨てて、次に呼ばれたら取り直す */

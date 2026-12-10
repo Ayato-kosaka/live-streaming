@@ -383,8 +383,12 @@ YouTube を100人ぶん引き直す**ので、すぐ前の `channel_alias` に�
 | その日の出来事 | Firestore `islandStreamEvent` | あやと（種入れ・動画を結ぶ口） | 机の「配信」・写真を貼る先・カード | 種は Git の企画から入れ直せる。**結んだ動画は戻らない**。採らなかった視聴者さんの提案が `hidden` のまま3件入っている（人の字） |
 | 島の見え方の設定 | Firestore `islandUsers` | 本人（島での見え方を保存する口） | 島の状態が返す `residents` | 本人が入れ直せる |
 | どねID とチャンネルの対応 | Firestore `islandDonors` | 毎朝の種＋あやとが手で結ぶ | 投げ銭台帳の `channelId` | **手で結んだぶんは戻らない** |
-| 島で受けた投げ銭 | Firestore `islandSiteTips`（決定の記録 0017・#1405） | Stripe の知らせを受ける口だけ（`functions/src/islandApi.ts`） | 投げ銭台帳・アラートの1枚・貯金箱・机の履歴と内訳（`GET /fund/feed`・`/fund/desk`）・キャラクターの洗い出しの今日のぶん（`python/admin/characters_gap.py`） | 額と時刻は Stripe に残る。**メッセージは Stripe の `metadata` にも写すので戻る** |
+| 島で受けた投げ銭 | Firestore `islandSiteTips`（決定の記録 0017・#1405） | `functions/src/tip.ts` の `recordPaid` 1本（呼ぶのは Stripe の知らせ・`GET /tip/status`・1時間ごとの照合。決定の記録 0023）と、返金・払い戻し請求の知らせ（`status` だけ） | 投げ銭台帳・アラートの1枚・貯金箱・机の履歴と内訳（`GET /fund/feed`・`/fund/desk`）・キャラクターの洗い出しの今日のぶん（`python/admin/characters_gap.py`） | 額と時刻は Stripe に残る。**メッセージは Stripe の `metadata` にも写すので戻る** |
 | 手で書くコンテンツ | Git `site/content/*.ts` | 人（レビューあり） | 島の全ページ | Git に履歴がある |
+| 島のくらし（コイン・袋・レシピ・用事・趣味の経験値・図鑑・種の袋・ペット・着せ替え・山札・操作の控え） | Firestore `gamePlayers/{島}_{uid}`（#1633・4.2 の h） | 口の取引だけ（`POST /game/act`・`/game/market`。`functions/src/game/store.ts`）。はじめては `GET /game/me` が `STARTER` で作る | `GET /game/me`（画面・着せ替え・アラート） | **戻らない。** 遊んだ進みは誰も控えていない |
+| ジュエル（1件ずつ） | Firestore `gamePlayers/{id}/jewels/{grantId}` | 付ける: 島の投げ銭を書く取引（`tip.ts` の `recordPaid`。`GAME_JEWEL_TIPS` が "1" のときだけ）・あやとの `POST /game/jewels`。減らす: `POST /game/act` の時短。取り消す: 返金・払い戻し請求の知らせ | `GET /game/me` の `jewels` | 投げ銭のぶんは `islandSiteTips` と Stripe から数え直せる。**テスト・運営のぶんと、使った数は戻らない** |
+| 市場の出品（残り・売り上げ） | Firestore `gameListings/{id}` | 市場の取引だけ（`POST /game/market`） | `GET /game/market`（名前を出さずに段ごとにまとめる）・出した本人の `GET /game/me` | **戻らない。** 出品に預けた品と、受け取っていない売り上げが消える |
+| 受け取った料理・冒険と、収穫した作物の数え | Firestore `gameIsland/{島}/shards/{0..}` | 調理と冒険の受け取り・収穫の取引（`increment`） | `GET /game/island` のまとめ | **島の料理・冒険・作物の数が、次の1分のまとめで0に戻る**（まとめは数え札だけから作る）。開いた施設・建った名所は下の写しに残る（開いたものは閉じない）。始まったときの数（`base`）も残るので、まだ開いていない島クエストと名所は、数がそれを超えるまで進まない |
 | **スタンプに乗せることば** | Firestore `islandStampLine.lines` | 本人（`POST /stampline/mine`）だった。**2026-10-14 に口を閉じた**（#860）。いまは管理の道具（`python/admin/stamp_line_*.py`）だけ | LINE スタンプを作るとき（2026-10-13 に申請済み。公開の面には出さない） | **戻らない。** 人の字。**閉じたあとも記録として残す** |
 | ~~いまいる場所・書き置き~~ | ~~Firestore `island/state.current`~~ | — | — | **読む面も書く口も無い**（#1278・#1281）。居場所は滞在の表（`site/content/stays.ts`）。書類には古い字が残っている。書く道も #1389 で無くなる |
 
@@ -399,6 +403,7 @@ YouTube を100人ぶん引き直す**ので、すぐ前の `channel_alias` に�
 | チャンネル名・日数 | Firestore `islandChannels`（`name` `lastAt` `days`） | BigQuery | `python/island_channels.py` |
 | チャンネル写真 | Firestore `islandChannels.photo` | YouTube API | `python/island_channel_photos.py` |
 | 焼き込み | Git `site/content/*`（自動生成ぶん） | BigQuery ほか | `.github/workflows/rebake.yml`（5.2） |
+| 島の開き（料理と冒険の数のまとめ・開いた時刻・予定地の置かれたときの数） | Firestore `gameIsland/{島}` | `gameIsland/{島}/shards/*` | `GET /game/island`（前のまとめから1分たっていれば、その場でまとめ直す）。**開いた時刻と置かれたときの数は一度書いたら動かさない** |
 | ~~旧・北欧の写真~~ | ~~Firestore `nordicPhotos`~~ | — | **写しをやめた**（2026-10-13）。読みも書きも新へ寄せたので、写しが1つも無い。残っている117件は消すときだけ道連れにする |
 
 ### 3.3 同じ事実が2か所にあるもの — **どちらが正か**
@@ -438,7 +443,7 @@ YouTube を100人ぶん引き直す**ので、すぐ前の `channel_alias` に�
 | --- | --- | --- |
 | ○ | `live/Notes.tsx` 付箋の本文 | `MAX_NOTE_LEN`（2,000。2026-11-04 に 120 から上げた） |
 | ○ | `live/Notes.tsx` 付箋のリンク | `MAX_LINK_LEN`（2048） |
-| ○ | `live/Notes.tsx` 付箋への返信 | `MAX_REPLY_LEN`（300） |
+| ○ | `live/Notes.tsx`・`me/OwnerCare.tsx` 付箋への返信 | `MAX_REPLY_LEN`（10,000。2026-12-08 に 300 から外した。字数では切らず、超えたら断る安全柵。机の欄（`OwnerCare.tsx`）が 300 を自分で持っていて、サーバーを上げても机だけ 300 で止まる形だったので、同じ日に口から受ける側へ移した） |
 
 **残っているのは 30か所**（`grep -rn 'maxLength=' site/components site/app`）。
 口は `name` と `planTitle` も返しているので、次の波はそこから:
@@ -448,7 +453,7 @@ YouTube を100人ぶん引き直す**ので、すぐ前の `channel_alias` に�
 | | `live/Notes.tsx:776` / `live/IslandMe.tsx:113` （20） | `MAX_NAME_LEN` |
 | | `live/NextPlanEditor.tsx:481`（60） | `MAX_PLAN_TITLE` |
 | | `me/FundDesk.tsx` 3か所（31 / 60 / 40） | `WHO_MAX` / `TITLE_MAX` / `LABEL_MAX`（`fundDesk.ts`） |
-| | `me/TripTools.tsx` 3か所・`me/OwnerCare.tsx` 2・`me/DonorLinks.tsx` 3・`me/AlertBoxBox.tsx` 2・`me/RouletteBox.tsx` 2・`me/Characters.tsx` 1・`me/PlanVideos.tsx` 1・`nordic/PhotoPost.tsx` 1・`live/NextPlanEditor.tsx` 6 | **サーバー側が裸の数字**（`clean(…, 60)` のような行が66か所。名前の付いた定数は39か所） |
+| | `me/TripTools.tsx` 3か所・`me/DonorLinks.tsx` 3・`me/AlertBoxBox.tsx` 2・`me/RouletteBox.tsx` 2・`me/Characters.tsx` 1・`me/PlanVideos.tsx` 1・`nordic/PhotoPost.tsx` 1・`live/NextPlanEditor.tsx` 6 | **サーバー側が裸の数字**（`clean(…, 60)` のような行が66か所。名前の付いた定数は39か所） |
 
 **下の段は、口に乗せる前にサーバー側で名前を付けるのが先。**
 名前の無い数字を口から配っても、`limits.nanika` のような名無しの欄が増えるだけで、
@@ -772,6 +777,25 @@ SQL で書く名前（`INT64` / `BOOL`）で書いてある。
 **作り直せない。** スプレッドシートの側にも同じ行があるが、引き直す道は無い。
 **中身を公開の場に出さない**（読む道具が出すのは数と段と時刻だけ）。
 
+#### `yt_desc_log` — 配信アーカイブの説明欄を書き換えた1回＝1行（2026-12-08〜。#1641）
+
+**書き換える前の説明欄の控え。** 毎晩 `python/yt_desc.py`（`.github/workflows/yt_desc.yml`）が、説明欄を書く**前に**
+1本1行を入れる（入れられなければ1本も書かない。表が無ければ道具が作る）。読むのも同じ道具で、
+**割り当ての日に何本書いたか**（`DAILY_CAP`）・**戻した動画**（最後の行が `restore` の動画は書かない）・
+**最初に書き換える前の説明欄**（`mode: restore` で1本戻す）を引く。決めごとは ADR 0048・0049（M-35）。
+
+| 列 | 型 | NULL | 中身 |
+| --- | --- | --- | --- |
+| `video_id` | STRING | 不可 | YouTube の動画ID |
+| `at` | TIMESTAMP | 不可 | 書いた（戻した）時刻 |
+| `kind` | STRING | 不可 | `write`（塊を書いた）/ `restore`（控えに戻した。以後は書かない）/ `release`（戻した1本を、また書く側へ） |
+| `run_id` | STRING | 可 | Actions の run |
+| `before_description` | STRING | 可 | **書く前の説明欄そのまま。視聴者さんの名前を含みうる** |
+| `after_sha256` | STRING | 可 | 書いた説明欄の sha256（本文は持たない。YouTube が正） |
+
+**中身を公開の場に出さない**（道具が出すのは動画ID と数だけ）。最初の1行（`kind = 'write'` のいちばん古い行）が、
+島が手を入れる前の説明欄。
+
 ### 4.2 Firestore
 
 **本番のルートコレクションは22本**（2026-09-11 に数えた）。件数はその日のもの。
@@ -813,6 +837,9 @@ SQL で書く名前（`INT64` / `BOOL`）で書いてある。
 **`islandStampLine`** は #716 で作り、**2026-10-14 に島の口を閉じた**（#860・下の a）。
 LINE スタンプに乗せることばを1人1書類。**書類が在ること自体が「選ばれた」という意味**
 なので、閉じたままにする。書類は記録として残す。
+**島のくらし（ゲーム）の入れ物もこれから作る**（#1633・下の h）。`gamePlayers`
+（下に `jewels`）・`gameIsland`（下に `shards`）・`gameListings` の3本で、どれも
+口の取引だけが書き、ブラウザからは読めない。
 **`islandDoneruHealth` もこれから作る**（#294）。Doneru のぶんが最後に
 BigQuery へ入った日を1枚だけ持つ札で、`python/doneru_health.py` が
 取り込みのあとに写す。3日以上古いと `/nordic` の応援の区画に
@@ -884,7 +911,7 @@ island/state
 
 | 項目 | 型 | 中身 | 誰が書くか |
 | --- | --- | --- | --- |
-| `name` | string | 島に出す名前。**ハンドル > チャンネル名 > Google の表示名**の順 | ログイン時に自動 |
+| `name` | string? | 島に出す名前。**ハンドル > チャンネル名**の順。どちらも無い人は持たない。**Google アカウントの表示名は入れない**（下。決定の記録 0030） | ログイン時に自動（`nameWrite`） |
 | `handle` | string? | YouTube のハンドル（`@…`） | 自動。**引けなかった人は1日1回だけ追いに行く** |
 | `handleAt` | string? | ハンドルを追いに行った日 | 同上 |
 | `channelId` | string | YouTube のチャンネルID | **口が YouTube に訊いて確かめたぶんだけ**（下） |
@@ -899,6 +926,39 @@ island/state
 **`channelId` があって、かつ `showName` か `showPhoto` のどちらかが true の人だけ**が
 島の状態の `residents` に載る。何もしていない人の名前は絶対に出ない。
 `showName` が false なら名前は `null`、`showPhoto` が false なら写真は `null` で返る。
+
+#### Google アカウントの字は持たない（2026-11-29。決定の記録 0030）
+
+Firebase Auth の利用者の記録と ID トークンには、Google アカウントの**メール・表示名・
+プロフィール写真**がひとりでに入る。島はどれも持たないし、出さない。
+
+- **島に出す名前は、ハンドル > チャンネル名だけ**（`functions/src/youtubeOwner.ts` の
+  `islandName` / `nameWrite`。読む口も書く口もこの2つを通る）。どちらも無い人は名前を持たず、
+  口は「名無しさん」と呼ぶ（付箋の書き手・投げ銭の名前）。名札には名前を出さない
+- **島に出す顔は YouTube のアイコンだけ**（`photo` / `islandChannels.photo`）。画面は
+  Firebase の `User` の表示名と写真を読まない（`site/lib/auth.tsx`）
+- **ID トークンを開くのは `functions/src/idToken.ts`（`verifiedClaims()` / `verifiedUid()`）だけ。**
+  uid と、島が Admin SDK で自分で付けた印（`tipTest`。応援所の試しの人）だけを名指しして取り出し、
+  ほかはその場で捨てる
+- **チャンネルの無い書類の `name` は読まない。** チャンネルの無い人に YouTube の名前は入らないので、
+  在ればそれは 2026-11-29 より前に Google の表示名を焼いた残り
+- メール・表示名・写真は、Firestore にも、公開の面にも、Functions と Actions のログにも書かない。
+  読む所は `python/google_account_selftest.py` の台帳に載った所だけで、増えたら赤
+
+**残りの直しかた。** 2026-11-29 より前は、名前が「ハンドル > チャンネル名 > Google の表示名」の順で
+決まっていたので、チャンネルを結んでいない人の `name` に表示名が入っている。ログインしたまま
+付箋を貼った人は、付箋の `by` にも同じ字がある。数（2026-09-11 の実測で `islandUsers` は2件。
+その後は増えていて、いまの数は道具が出す）と直しは `python/admin/users_google_name.py`:
+
+| どれを | どう |
+| --- | --- |
+| チャンネルが無いのに `name` がある | `name` を消す |
+| チャンネルとハンドルがあり、`name` がハンドルと違う | `name` をハンドルにする |
+| チャンネルはあるがハンドルが無く、`name` が `islandChannels` の名前とも違う | 数えるだけ（`{"drop_unsure": true}` のときだけ消す） |
+| ログインして貼った付箋の `by` が、いまの島の名前と違う | いまの島の名前（無ければ「名無しさん」）にする |
+
+**回すのは運営が空回し（`{}`）で数を見てから**、`{"apply": true}`。出すのは件数だけ。
+Firebase Auth の記録は読まない（読めば表示名を読みに行くことになる）。
 
 #### `channelId` は、名乗りでは入らない（2026-10-13）
 
@@ -930,8 +990,9 @@ island/state
 - **`channelId` を body に入れて送ると 400。** 黙って無視せず断るのは、
   本番で塞がりを確かめる手がかりを残すため（`island-api.md` 7章）
 - **確かめが取れなかった回は、1バイトも書かない。消しもしない。**
-  トークンが腐っていても YouTube が落ちていても同じ（区別しても、
-  することが変わらない）。すでに結んである人はそのまま
+  トークンが腐っていても YouTube が落ちていても同じ（書くかどうかは
+  理由で変わらない）。すでに結んである人はそのまま。**理由は画面に返す**
+  （`/me` の `link`。画面がそれで次の一手を分ける。`island-api.md` 7章・#1469）
 - 見張りは `functions/selftest/me_channel_selftest.mjs`（**対照つき**。
   `mine=true` を外す・形を見なくする・`body.channelId` を読む行を戻す、で赤くなる）
 - 本番に残った嘘は `python/admin/channel_claim_audit.py` で数える。
@@ -1207,24 +1268,30 @@ YouTube の `event_id` が Base64 風で `/` を含みうるから。
 
 **`islandSiteTips/{checkoutSessionId}`** — 島で受けた投げ銭（決定の記録 0017・#1405）
 
-**Stripe の知らせ（`checkout.session.completed`）を受けた口だけが書く。** 書類IDは
-Stripe の Checkout Session の ID なので、**同じ知らせが2回届いても1件のまま**。
+**書くのは `functions/src/tip.ts` の `recordPaid` 1本**（決定の記録 0023）。呼ぶのは3か所——
+Stripe の知らせ（`checkout.session.completed` の払い済み・`checkout.session.async_payment_succeeded`）、
+払った本人の確かめ（`GET /tip/status`）、1時間ごとの照合（`functions/src/tipReconcile.ts`）。
+3つとも同じ取引に入る。書類IDは Stripe の Checkout Session の ID なので、
+**どの道から何回来ても1件のまま**（豚にも1回だけ足す）。
 毎晩 `python/island_tips.py` がここを読み、`islandTips`（`source: island`）へ畳む。
 台帳の書き手は `island_tips.py` の1本のまま。
 
 | 項目 | 型 | 中身 |
 | --- | --- | --- |
-| `livemode` | boolean | Stripe の本番の支払いなら真。**偽（テスト環境）の行は、台帳・貯金箱・貢献額・本番のアラートのどれにも入れない** |
+| `livemode` | boolean | Stripe の本番の支払いなら真。**Stripe の印をそのまま持つ**（署名を確かめた知らせの `livemode`・鍵で引いた Session の `livemode`。画面から来た字は見ない）。鍵を本番とテストの2本持つようになってからは（決定の記録 0029）、**偽の行は試しの人（custom claim `tipTest`）のテストの支払い**か、本番の鍵に替える前の支払い。**偽の行は、台帳・貯金箱・貢献額・机の数・本番のアラート・配信のチャットのどれにも入れない** |
 | `uid` | string | 投げた人の `islandUsers` の書類ID |
 | `channelId` | string | 投げた人の YouTube のチャンネル。**口が `islandUsers/{uid}.channelId` から引く。送られてきた値は見ない** |
 | `displayNameSnapshot` | string | アラートに出した名前（そのときのチャンネル名） |
 | `amount` | number | 払った額（円）。**Stripe が知らせてきた額**を入れる。画面から送られてきた額は使わない |
 | `currency` | string | `JPY` だけ |
 | `message` | string | メッセージ。**70字まで**（Doneru であやとが設定している字数。2026-11-23 に読んだ値） |
+| `effect` | string \| 無し | 応援した人が選んだ配信エフェクト（決定の記録 0038）。**口がその額で選べるものかを確かめてから** Stripe の `metadata` に写し、知らせから戻す。選ばなかった・選べる前の行には無い（アラートは額の段の演出を出す）。**`none` は「演出なし」を選んだ行**（決定の記録 0050。どの額でも入る。アラートは演出を重ねない） |
+| `wish` | string \| 無し | キャラクターの希望（決定の記録 0050）。**100字まで**（`TIP_WISH_MAX`）。**キャラクターがまだ島に居ない人が書いたときだけ**入る（口が `islandCharacter` を `channelId` で引いて、居れば捨てる）。Stripe の `metadata.wish` から戻す。**配信・アラートの1枚・チャット・ログには出さない。** 読むのは机の履歴（`GET /fund/feed`）とキャラクターを作る運営（`.claude/skills/viewer-keywords`） |
 | `paidAt` | number | 払い終わった時刻（ミリ秒。Stripe の `created`） |
 | `paymentIntentId` | string | Stripe の支払いの ID（返金・払い戻し請求を引くため） |
 | `settlementAmount` | number \| null | 手数料を引いた額（Stripe の `balance_transaction.net`）。引けなければ null |
-| `status` | string | `paid` / `refunded` / `disputed` |
+| `status` | string | `paid` / `refunded` / `disputed`。**払われていない支払い（後から確定する支払いのまだ・落ちた）の行は作らない** |
+| `via` | string | どの道で書いたか。`webhook`（知らせ）/ `status`（払った本人の確かめが先に書いた）/ `reconcile`（照合。**知らせが届かなかった**。アラートもチャットも鳴らしていない）。2026-11-28 より前の行には無い（知らせで書いたもの） |
 | `createdAt` / `updatedAt` | string | ISO8601 |
 
 **ルール: 読みも書きも閉じる**（`islandTips` と同じ）。書くのは Admin SDK だけ。
@@ -1327,8 +1394,8 @@ Functions から BigQuery は引けないので、`python/doneru_ledger.py` が�
 | 項目 | 型 | 中身 |
 | --- | --- | --- |
 | `seq` | number | サーバーの時刻（ミリ秒）。**必ず前より大きい** |
-| `kind` | string | `superchat` / `donation` |
-| `id` | string | もとの1件の書類ID |
+| `kind` | string | `superchat` / `donation` / `island`（島の投げ銭。決定の記録 0017・0034） |
+| `id` | string | もとの1件の書類ID（`kind` ごとに `islandFundSuperChats`・`islandFundDonations`・`islandSiteTips`） |
 | `yen` / `who` / `text` | | **台帳から組んだもの**。押した人が送った字は通らない |
 | `by` | string | 押した人の uid |
 
@@ -1362,6 +1429,7 @@ Functions から BigQuery は引けないので、`python/doneru_ledger.py` が�
 | `to` | string \| null | おわった日。**入っていれば終わったもの** |
 | `label` | string | 名前。配信の豚のバーの上に出る |
 | `yen` | number | 目標額。バーの高さ |
+| `use` | string \| 無し | 使いみち（決定の記録 0050。120字まで）。机（`/me/desk` の貯金箱「いまの目標の使いみち」）が `POST /fund/goals` で書く。空の字は「無い」。焼き直しで `island/state.fund.box.goal` にそのまま写り、`GET /state` の `fundGoal` で応援所の上に出る。配信の豚には出ない |
 
 **いまの目標は「`from` がいちばん新しい1件で、`to` が空いているもの」**
 （`python/fund_box.py` の `read_goal`）。閉じていたら「いまは目標が無い」で、
@@ -1371,20 +1439,41 @@ Functions から BigQuery は引けないので、`python/doneru_ledger.py` が�
 目標が島から消える。** 消す口（`DELETE /fund/goals/{from}`）が在るのは
 そのため。
 
-**`islandFundHealth/{last, donations, superchatText}`** — 毎晩の札
+**`islandFundHealth/{last, donations, superchatText, tipReconcile}`** — 毎晩の札と、照合の札
 
 | 書類 | 書くもの | 何を言う札か |
 | --- | --- | --- |
 | `last` | `python/fund_daily.py` | 掃除が通ったか |
 | `donations` | `python/doneru_ledger.py` | ドネの写しが**いつまで**入っているか（`okDay` `count` `yen`）。**画面が内訳を出してよいかは、ここで決まる** |
 | `superchatText` | `python/superchat_text.py` | 本文をあとから何件足したか |
+| `tipReconcile` | `functions/src/tipReconcile.ts`（定期実行。毎時） | 島の投げ銭を Stripe と突き合わせた結果（決定の記録 0023）。下の表 |
 
-**この3本に書ける道は2つだけ。** 画面（`/me/desk` の「貯金箱」→
+**`last`・`donations`・`superchatText` の3本に書ける道は2つだけ。** 画面（`/me/desk` の「貯金箱」→
 `functions/src/fundDesk.ts`）と、GitHub Actions（`python/admin/fund_add.py`）。
 **書類IDの式は `python/fund_box.py` が正で、TypeScript 側はその写し。**
 ずれていないことは `functions/selftest/fund_docid_selftest.mjs` が
 毎 PR で突き合わせる（同じ入力を両方に食わせて、1文字でも違えば落ちる）。
 口の一覧は [`island-api.md`](./island-api.md) の 1.1。
+
+**`islandFundHealth/tipReconcile`** — 島の投げ銭の照合の札（決定の記録 0023）
+
+**書くのは照合（`functions/src/tipReconcile.ts`）だけ。毎回まるごと置き換える。** 読むのは
+`python/tip_watch.py`（`.github/workflows/tip_watch.yml`）だけで、中身を issue 1本に映す。
+**数と Stripe の ID の頭（16字）と、何が食い違ったかの名前だけ**を持つ（issue は公開）。
+
+| 項目 | 型 | 中身 |
+| --- | --- | --- |
+| `checkedAt` | string | 照合した時刻（ISO8601）。3時間より古ければ `tip_watch` が「止まっている」と issue に出す |
+| `ok` / `why` | boolean / string | 窓の中を全部見られたか（**回した鍵の全部で**）。見られなかった理由は `no-key`・`stripe`・`truncated`（片方の鍵だけしくじっても `ok` は偽。`stripe` を先に出す） |
+| `livemode` | boolean | 本番の鍵（`sk_live_`・`rk_live_`）でも照合したか。テストの鍵だけなら偽（`python/tip_watch.py` は `modes` の無い前の札でだけ読む） |
+| `modes` | string[] | 照合した鍵の種類（`live`・`test` の順。決定の記録 0029）。鍵が1本も無ければ空。`python/tip_watch.py` が issue の「見ているのは〜の支払い」（本番・テスト・本番とテストの両方）に使う |
+| `windowDays` | number | 遡った日数（Session を作った日で数える） |
+| `sessions` / `fresh` | number | 窓の中の島の払い済み Session の数 / 記録が無いが払って30分より新しく、触らなかった数 |
+| `recoveredNow` / `recoveredCount` / `recovered` | number / number / string[] | この回に照合が書いた数 / 窓の中で `via: reconcile` の数と ID の頭（20件まで） |
+| `mismatchedCount` / `mismatched` | number / `{id, what}[]` | 額（`amount`）・本番かどうか（`livemode`）・返金の状態（`status`）が食い違う数と中身。**直していない** |
+| `unfixableCount` / `unfixable` | number / `{id, what}[]` | 書けなかった数と中身（`fields` 島の印はあるが欄が欠けている・`write` 書くのがしくじった） |
+
+**ルール: 読みも書きも閉じる**（`islandFundHealth` のほかの札と同じ）。書くのは Admin SDK だけ。
 
 **`islandFundConfig/tip`** — 島の投げ銭の設定（決定の記録 0017・#1405）
 
@@ -1492,12 +1581,27 @@ Doneru の鍵も `islandFundConfig/doneru` へ移った。**
 | `nphoto` | 120 | 写真を貼る（あやと） |
 | `nlog` | 60 | 旅の日記を書く（あやと） |
 | `visit` | 1 | 「今日はもう数えたか」の印。上限ではなく目印 |
+| `ask` | 5 | 非公開の付箋（応援所の問い合わせ。#1480） |
+| `askall` | 100 | 非公開の付箋の、**島ぜんぶ**の枠（書類IDの最後は `island`） |
+| `step-<段>` | 1 | 応援所の道のりの「この端末はきょうこの段を数えた」の印。**`day` は日本時間**（ほかの行は UTC）。印と数は同じ取引で書く |
+| `game-me` | 1500 | 島のくらしを読む（`GET /game/me`。1人ずつ、uid で数える） |
+| `game-act` | 800 | 島のくらしの1操作（`POST /game/act`）。**形の違う要求は数えない** |
+| `game-market` | 300 | 市場の1操作（`POST /game/market`）。形の違う要求は数えない |
+| `game-jewels` | 100 | テスト・運営のジュエルを付ける（`POST /game/jewels`。あやと） |
 
 ハートの解除が1回ぶん使うのは、使わないと同じ付箋で押す・外すを繰り返して
 書き込みを無限に起こせるから。
 
 **`islandVisits/{YYYY-MM-DD}`** — その日の訪問者数。`{ n, day, updatedAt }`。
 1日1書類なので、Firestore の「同じ書類に毎秒1回」に当たる。数千人まではこれで足りる。
+
+**`islandSteps/{YYYY-MM-DD}`** — 応援所の道のりの、その日（日本時間）の段ごとの**人数**（2026-11-29・#1480・決定の記録 0028）。
+`{ day, updatedAt, <段>: 人数 }`。段の名前は `functions/src/steps.ts` の `STEPS` のどれか。**誰が来たかは持たない**
+（1日1回の印は `islandRate/step-<段>_<日>_<端末ID>` で、中身は回数と日付だけ）。書くのは `POST /steps` だけ。
+**こちらの試しの回（端末IDの頭が `tiptest-`）は、印も数も書かない**（2026-11-30・決定の記録 0037。ログインの前の段も含めて。
+数え始めた 2026-11-29 から配った日までの数には、試しの回が入ったまま）。
+読むのは毎晩の島の集計（`python/island_daily_stats.py`。きのうの1行をログに出す）。ブラウザからは読めない
+（`firestore.rules` は名指ししていない。最後の囲いの deny に落ちる）。退避は取る（`python/backup/plan.py`）。
 
 **`islandPolls/{id}` / `islandPollVotes/{pollId_uid|cid}`** — おたずねとわかれ道
 
@@ -1529,7 +1633,13 @@ Doneru の鍵も `islandFundConfig/doneru` へ移った。**
 | `seen` / `seenAt` / `seenBy` | boolean / number / string | **既読**（2026-10-13）。「読んだが、返信はしない」の印で、**まだ返していない数から外れるだけ**。板からは消えないし、ハートも返信欄もそのまま。戻せる（戻すと欄ごと消える）。**口は返さない**——下の注 |
 | `archived` / `archivedAt` / `archivedBy` | boolean / number / string | しまってあるか。**消さずにしまう。戻せる** |
 | `hidden` | boolean | 隠すとき（管理スクリプトから） |
+| `private` | true \| 無い | **非公開の付箋**（応援所の問い合わせ。2026-11-29・#1480・決定の記録 0027）。公開の一覧の口は1枚も返さない。公開の付箋には**欄ごと無い** |
+| `contact` | string \| null | 非公開の付箋だけ。返事の届け先のメール（254字まで）。**しまうと消える** |
+| `env` | object \| null | 非公開の付箋だけ。本人が添えると選んだ手がかり `{device, browser, screen, error}`（どれも決まった字。`functions/src/askGuard.ts`）。**しまうと消える** |
 | `createdAt` | number | ミリ秒 |
+
+**付箋には、パスワード・カードの番号・鍵・確認コードが入らない**（公開でも非公開でも口が断る）。
+**公開の付箋には、メールアドレスと電話番号も入らない**（`docs/island-api.md` 4章「どの付箋にも入れさせない字」）。
 
 **`seen` は、貼った人に見せない。** あれは机の側の覚書で、見えると
 「読まれたが、返事はされない」が本人に伝わる。閉じるところは2つあって、
@@ -1600,6 +1710,8 @@ Doneru の鍵も `islandFundConfig/doneru` へ移った。**
 | --- | --- | --- |
 | `monthlyReview/{docId}` | 月末配信の進行同期（OBS ⇄ スマホ） | **ここだけルールが `allow read, write: if true`。** 合言葉つきの書類IDを知っている人だけが使う想定 |
 | `islandHere/{uid}` | いま島にいる人（`docs/island-here.md`） | `{ at, x, y, seenAt }` の4つだけ。**ここだけブラウザから直接読み書きする** |
+| `gameWalk/{島}/walkers/{uid}` | 島のくらしの近景で、いまログインしているほかの人の印（`docs/island-game.md` G-102〜G-104・決定の記録 0064） | `icon` `x` `y` `dir` `left` `walking` `gone` `seenAt` ＋手に持つときだけ `dish` `wx` `wy` `ws`。**名前は入れない。** ブラウザが本人のぶんだけ直接書き、通行証（下の行）を持つ人だけが読む（ルールの exists()）。1人1枚で増えない |
+| `gameWalkPass/{uid}` | 上の印の絵の通行証 | `icon`（本人のキャラクターの id）だけ。`GET /game/me` が置く・消す。ブラウザからは読めない・書けない（ルールの get() だけが読む） |
 | `rouletteSessions/{32hex}` | 配信のルーレット | `owner` `status` `items` `wait` `duration` `turns` `theme` `sound` `result` `resultIndex` `spunAt` `postAt` |
 | `islandRemote/{32hex}` | 島の遠隔操作 | `owner` `at` `view` `scrollTo` `say` `showSay` `seq` `updatedAt` |
 | `streamChatMessages/{videoId_messageId}` | 配信中に溜めたコメント（#153） | `videoId` `messageId` `at` `text` `channelId` `name` `kind` ＋投げ銭だけ `amount` `amountMicros` `currency`、埋め戻しだけ `source` |
@@ -1630,12 +1742,13 @@ YouTube の `displayMessage` は投げ銭だと**金額入りの1文を組み立
 Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回するので、
 ルール側は deny にしておけばよい。**明示していないものは全部 deny。**
 
-⚠ **「全部 deny」ではない。例外が2つある。**
+⚠ **「全部 deny」ではない。例外が3つある。**
 
 | 入れ物 | 開けてあるもの | なぜ |
 | --- | --- | --- |
 | `monthlyReview/{docId}` | **read も write も誰でも** | 月末配信の同期。合言葉つきの書類IDを知っている人だけが使う想定 |
 | `islandHere/{uid}` | read は誰でも、write は**本人のぶんだけ** | 他の人の動きを「動いて見える」速さで出すには `onSnapshot` が要る。数秒ごとに Function へ聞きにいくのでは足りない |
+| `gameWalk/{島}/walkers/{uid}` | read は**ログインした人**、write は**本人のぶんだけ**（絵は通行証と同じ・1秒に1回まで・項目を絞る・`seenAt` はサーバー時刻） | 島のくらしの近景で、ほかの人が歩いて見える（G-96 の例外。G-102〜G-104） |
 
 `islandHere` を開けても危なくない形にしてある: **名前とアイコンを入れさせない**
 （誰なのかは、島の状態が返す `residents` と `uid` で突き合わせて読む側が決める）、
@@ -1651,6 +1764,116 @@ Cloud Functions（`islandApi`）を通す。Admin SDK はルールを迂回す�
 名指しのルールが無い**~~ → **4本とも名指しで deny になった**（2026-09-13）。
 振る舞いは変えていない（catch-all の deny に落ちていたものを、名指しの deny に
 しただけ）。**なぜ deny でよいかを、読む口のコードを見て1本ずつ書いてある。**
+
+島のくらし（下の h）の3本も**名指しで deny**（#1633・`docs/island-game.md` G-96）。
+`gamePlayers` と `gameIsland` は下の入れ物（`jewels`・`shards`）ごと `{rest=**}` で閉じる。
+開けると、コイン・品・ジュエルを手で書ける・出品から「誰が何を売っているか」が読める。
+
+**ルールと索引は `ship.yml` では出ない。** 手で配る（`/island-ship` の5章）。
+
+#### h. 島のくらし（ゲーム。#1633）
+
+決まりは `docs/island-game.md`、数と計算の正本は `site/content/game.ts`
+（口は機械で写した `functions/src/game/rules.gen.ts` を読む。`node functions/tools/gamerules.mjs --check`）。
+**書くのは全部、口（`functions/src/game/`）の取引。** 1つの操作は1つの取引で、
+同じ操作の番号の2度目は控えた結果を返して何も書かない（G-92）。島は `GAME_ISLAND`。
+
+**`gamePlayers/{島}_{uid}`** — 1人ぶんのくらし
+
+| 項目 | 型 |
+| --- | --- |
+| `island` / `uid` | string |
+| `made` | number（はじめて `GET /game/me` を開いた時刻。**無ければ、まだ始めていない**。ジュエルの欄だけ先に在ることがある。作る取引が、はじめのジュエル（下の `jewels/starter`）を一緒に書く） |
+| `coins` | number |
+| `bag` | map（品の鍵 `m:<素材>` / `d:<料理>` → 個数。0 の鍵は消す） |
+| `bagAt` | map（品の鍵 → 最後に増えた時刻。持ち物を増えた順に並べる。袋に無い鍵は持たない。G-140） |
+| `recipes` / `seen` | string[]（持っているレシピ・図鑑で見た料理） |
+| `cooked` | map（料理 → 自分で作った回数。着せ替えで持たせられる・ペットにあげられるのは1以上だけ） |
+| `xp` | map（趣味 `errand` / `farm` / `cook` / `pet` → 累計の経験値。レベルは読むたびに `LEVEL_XP` から決める。G-108〜G-110） |
+| `dex` | map（図鑑の鍵 `dexKey` → 載った時刻。初めて載ると、その趣味に +`DISCOVERY_XP`。G-110・G-141） |
+| `seeds` | string[]（買った種の袋の作物。はじめの作物を含む。一度買えばずっと植えられる。G-112） |
+| `hens` | map（野鳥 → `{tier, startedAt, endsAt, bonus?}`。空の野鳥は持たない。開いた野鳥の数だけ同時に出せる。G-120） |
+| `stoves` | map（かまど → `{slug, startedAt, endsAt}`。空のかまどは持たない） |
+| `farm` | map（畑の区画 → `{crop, fert, startedAt, endsAt}`。空の区画は持たない。決定の記録 0060） |
+| `fert` | number（持っている肥料の数。`FARM.fertilizer.maxHold` まで） |
+| `farmN` | number（これまでの収穫の回数。豊作のくじの何回目） |
+| `wear` | 着せ替え（`site/content/game.ts` の `Wear`）。**キャラクターの有無で分けない**（G-28 を改めた。決定の記録 0070。持たない人は、あやとの決まった姿に持つ）。キャラクターへ写すのは持つ人だけ。`dish` は身に付ける品（料理の slug か、めずらしい品の id）、`pet` は連れて歩くペットの id か null（G-99。前の書類には無く、無ければ null と読む） |
+| `pets` | 迎えたペットの id の並び（`PETS`。迎えた順）。足すのは `pet.buy` だけで、消す口は無い（G-99） |
+| `petState` | map（迎えたペット → `{full, sick}`。満腹度 0〜100 と病気。歩いた距離で減り、0 で病気。G-125〜G-127） |
+| `walkAt` | number（歩いた距離 `pet.walk` を前に受けた時刻。1回に受ける距離の上限を決める） |
+| `rares` | 冒険で持ち帰っためずらしい品（id → 数。`RARE_ITEMS`）。足すのは `errand.collect` だけ。売る・出す口は無い（G-23a） |
+| `tutorial` | `{cook, errand}`（案内の印。**その用事をまだ一度も受け取っていなければ true**。`cook.collect` / `errand.collect` で false。時短の出どころではない。0051 決定5） |
+| `deck` | `{seed, drawn, count}`（冒険の山札。**`seed` はどの答えにも出さない**） |
+| `ads` | `{day, used}`（広告で進めた回数。`day` は日本時間の朝4時で切る `adDay`） |
+| `stall` | `{day, n, sold, coins}`（売店のその日の分: 買った素材の数・売った数・売って受け取ったコイン。`day` は `adDay`。G-123） |
+| `adTicket` | `{id, at, exp}` か null（広告の券。1回きり・15分。`at` は出した時刻で、`SKIP.adMinMs` たつまで時短に使えない） |
+| `jewelDebt` | number（返金で負になったジュエル。0 より大きいあいだは使えない） |
+| `jewelMonth` | **もう書かない・読まない**（前の版の、投げ銭で付いたジュエルの月の上限の数え。0051 決定4 で上限を外した。古い書類に残っていてもそのまま） |
+| `ops` | `{op, got?}[]`（**直近32件**の操作の番号と結果。同じ番号の2度目に返す） |
+| `rev` | number（書くたびに1増える） |
+| `updatedAt` | number |
+
+**第1版の欄（`errand`・`orders`・`shelf`）は書かない。** 読むときに `errand` だけを1羽目の野鳥の用事に読み替え、注文の板と棚は読まない。次に書く取引で3つとも消える（決定の記録 0068）。
+
+**`gamePlayers/{id}/jewels/{grantId}`** — ジュエル1件
+
+書類IDは出どころで決まる: 投げ銭は `tip_<Checkout Session の ID>`（同じ1件が何度来ても1件）、
+はじめは `starter`（1人に1件。くらしを作る取引が一緒に書き、もう在れば書かない）、
+テスト・運営は `test_<操作の番号>` / `operator_<操作の番号>`。
+
+| 項目 | 型 |
+| --- | --- |
+| `n` | number（付いた数。投げ銭は ¥100 ごとに1つで上限なし、はじめは `SKIP.starterJewels`。一部の返金で `jewelsForTip(残った額)` まで減る） |
+| `left` | number（残り。付けるときは負い目を先に埋める） |
+| `usable` | boolean（`left > 0`。窓の問いの等しさの欄。`left` を書くたびに一緒に書く） |
+| `source` | `tip` / `starter` / `test` / `operator` |
+| `ref` | string（投げ銭は Checkout Session の ID、はじめは `starter`、ほかは操作の番号） |
+| `grantedAt` / `expiresAt` | number（消えるのは付いた日から `SKIP.jewelDays` 日。延びない） |
+| `revoked` / `revokedAt` | true / number（全額の返金・払い戻し請求で取り消したときだけ） |
+| `cutAt` | number（一部の返金で `n` を減らしたときだけ。減らしきれないぶんは `jewelDebt` に） |
+
+使うのは消える日の近いものから。引くのは `usable == true` かつ期限の来ていないものを、消える日の近い順に `LOTS_MAX` 件
+（埋まったら `logger.error` で鳴る）。索引は `usable, expiresAt` を `firestore.indexes.json` に置く。
+
+**`gameIsland/{島}`** — 島の開き（写し。元は下の数え札）
+
+| 項目 | 型 |
+| --- | --- |
+| `island` | string |
+| `cooks` | map（料理 → 島で受け取られた数） |
+| `errands` | map（冒険の長さ → 島で受け取られた回数。共同クエストの中身で数える） |
+| `harvests` | map（作物 → 島で収穫された個数。豊作の分も。共同クエストの中身で数える。数え札にも同じ欄。G-117） |
+| `open` | map（開いた施設（かまど・畑・野鳥）・建った名所 → 開いた時刻。はじめから在る施設は載らない。**一度書いたら動かさない**） |
+| `base` | map（始まった島クエスト・置かれた名所 → 中身の鍵（料理は `d:<料理>`、冒険は `e:<長さ>`、作物は `c:<作物>`。`*` はその種類の合計）→ 始まった・置かれたときの数。始まったまとめで書き、**一度書いた数は動かさない**（中身が足されて鍵が足りないときだけ、足りない鍵をそのときの数で足す）。進みは「いまの数 − これ」。島クエストは種類ごとに次の1つだけが始まる（G-120）。形の違う値（前の並びの形）は読まずに捨て、次のまとめで控え直す。置いた時刻（epoch ms）を鍵 `t:placed`（`PLACED_KEY`）に一緒に控える（待ちのあいだ1日1軒の起点。条件の鍵ではない）。`docs/island-game.md` G-35） |
+| `people` | map（始まった島クエスト・置かれた名所 → そのまとめの、直近7日に遊んだ人数（最低1人）。`base` と一緒に1度だけ書き、**動かさない**。要る数の係数 `questScale`。G-121） |
+| `first` | number または null（島で最初に料理か冒険を受け取ったと分かったまとめの時刻。**一度書いたら動かさない**。予定地は絵のあるものを見た日の順に、ここから待ちのあいだ1日1軒、建設中が3軒未満のときに置く（`nextPlot`）。`docs/island-game.md` G-35） |
+| `rolledAt` | number（まとめた時刻。1分に1回まで） |
+
+**`gameIsland/{島}/shards/{0..}`** — 数え札。`{cooks: {料理: 数}, errands: {長さ: 回数}, harvests: {作物: 個数}}` を受け取り・収穫の取引が `increment` で足し、同じ書き込みで `active: {uid: 時刻}`（遊んだ人。人数を数えるだけで、島の開きには写さない）を書く
+（書類1枚に集まらないよう `SHARD_COUNT` 枚に散らす）。
+
+**`gameListings/{id}`** — 市場の出品
+
+| 項目 | 型 |
+| --- | --- |
+| `island` / `seller` | string（`seller` は出した人の uid。**売り台の口は返さない**） |
+| `key` | string（品の鍵） |
+| `price` / `step` | number（1個の値段と、めやすに掛けた段） |
+| `qty` / `left` / `sold` | number（出した数・残り・売れた数） |
+| `proceeds` | number（受け取っていない売り上げ。手数料を引いたあと） |
+| `createdAt` / `expiresAt` | number（`MARKET.hours` で売れ残りとして戻る） |
+| `status` | `open` / `done` / `cancelled` |
+| `live` | boolean（残りか売り上げが、まだ出した人に戻っていない） |
+| `updatedAt` | number |
+
+買う人の取引は出品だけを書き、出した人のくらしは書かない（G-94）。
+出した人は `POST /game/market` の `claim`（受け取り）か `cancel`（取り下げ）で、自分の取引で受け取る。
+期限の過ぎた `open` は、買う人の取引が見かけたときに `status: done` にする（`live` はそのまま。出した人の `claim` で戻る）。
+1人の `live` な出品は `MARKET.maxUnclaimed` まで（出品の口が断る）。
+索引は `island, key, status, price, createdAt`（買いの候補を安い順・出した順に引く）を `firestore.indexes.json` に置く。
+
+**退避は `python/backup/plan.py` が取る**（3本は `KEEP`、下の `jewels`・`shards` は `SUBS`）。
+**戻すときは、親と下を組で戻す**（`docs/island-backup.md`「5. 下の入れ物（サブコレクション）を戻す」）。
 
 ### 4.3 Git（`site/content/`）— 人が書くものと、機械が焼くもの
 
@@ -2031,7 +2254,7 @@ commit の前に止め金が2つある。**`residents.ts` の `ACTIVE_FRIENDS` �
 | 止まったもの | すぐ起きること | 直したら |
 | --- | --- | --- |
 | チャットの取り込み | 島の数字が止まる。**その日が「誰も来なかった日」ではなく「読めていない日」になる** | 7日以内なら翌晩に拾う。7日を過ぎたぶんも、窓の外の枠から1晩20本まで拾い直して `SUCCEEDED` か `SKIPPED` に落とす |
-| Doneru の取り込み | 台帳とカードが止まる。**後ろに繋いである `tips_after_doneru.yml` も起きない**（起きても材料が無いので同じ） | **1回流せば止まっていた期間ごと埋まる**（毎回全件取り直しているため）。台帳は次の晩に7日ぶんを引き直して追いつく |
+| Doneru の取り込み | 台帳とカードが止まる。**後ろに繋いである `tips_after_doneru.yml` も起きない**（起きても材料が無いので同じ） | **1回流せば止まっていた期間ごと埋まる**（毎回全件取り直しているため）。台帳は次の晩に7日ぶんを引き直して追いつく。**7日より長く止まっていたぶんは追いつかない**ので、6.4 の最後の手で入れ直す |
 | 焼き直し | 画面の数字だけが古くなる（本番の島の状態そのものは動いている） | 手で押せば追いつく |
 | 呼び名の追いつき（`channel_alias_nightly.yml`） | **その晩から図鑑に入った人・チャンネル名を変えた人が、ドネルの名乗りで引けない。** 配信の画面にその人の絵が出ない。**赤くはならない側の症状** | 次の晩に追いつく（毎回、図鑑ぜんぶを引き直しているため）。急ぐなら `dry_run: false` で手で押す |
 | 呼び名のぶつかり検査（同じ run の後半） | **違う人どうしが OBS の目で同じ字**になったまま晩を越す。投げ銭した人と別人の絵が配信に出る | run が**赤くなる**（1＝見つかった / 2＝数えられていない）。要約の1枚目に次に何を見るかが出る |
@@ -2063,14 +2286,25 @@ Firestore を覗くときは `keys_only`、BigQuery はスキーマと数字だ�
 Google OAuth なので Actions の中では通せない）。切れると
 `fetch_doneru_donations` が終了コード2で落ちるので、**Actions の失敗通知メール**で
 気づく。ログの `::error::` に理由が出るため、他の失敗と区別が付く。
+同じ晩に `ingest-down` の issue が `待ち-あやと` の札つきで開く（`python/ingest_down.py`）。
 
 ログの `貼られている値の形` が「Doneru の形と一致」なのに 401 なら、
 貼り損ねではなくセッションのほう。
+
+**既定は、運営が `/doneru-cookie` で取り直す。** EC2 のログイン済み Chrome から `_dt` を読み、
+`DONERU_COOKIE` に入れて、取り込みを流し直すまでが道具に入っている
+（`.claude/skills/doneru-cookie/SKILL.md`）。あやとの手が要るのは、Google の本人確認で
+スマホの数字を1つ押すところだけ。issue であやとに「スマホを手に持てる時刻」を1行もらい、
+その時刻に本人確認を出して、押す数字を issue に書く（`docs/island-standards.md` §18）。
+
+あやとが手元のブラウザで入れ直すとき（急ぐとき・セッションが動いていない日）は、代わりに:
 
 1. ブラウザで https://doneru.jp にログインする
 2. DevTools > Application > Cookies > `https://doneru.jp` の `_dt` の値をコピーする
 3. Settings > Secrets and variables > Actions の `DONERU_COOKIE` を更新する
 4. `Fetch Doneru Donations` を `workflow_dispatch` で流し直す
+
+**どちらの道でも、7日より長く止まっていたら**、流し直したあとに `投げ銭の台帳を入れ直す`（`tips_after_doneru.yml`）を、止まっていた日数＋2日を `days` に入れて、まず `dry_run` のまま、次に `dry_run=false` で押す（毎晩ぶんは7日しか引き直さないので、それより前の投げ銭は台帳にもカードにも戻らない。`days` は 1〜60）。
 
 **あやとが Doneru からログアウトすると、その時点で切れる。** これは Doneru が
 サーバ側でセッションを破棄している証拠なので、**直すべき欠陥ではない**

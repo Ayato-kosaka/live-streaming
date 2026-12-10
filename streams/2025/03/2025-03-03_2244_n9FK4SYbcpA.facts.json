@@ -1,0 +1,22 @@
+{
+ "schema": 1,
+ "video_id": "n9FK4SYbcpA",
+ "start_jst": "2025-03-03 22:44",
+ "date_local": "2025-03-03",
+ "country": "france",
+ "city": "paris",
+ "place_line": "フランス・パリ",
+ "items": [
+  {
+   "kind": "fact",
+   "text": "配信者は今パリにいると言っている。",
+   "t": 5100,
+   "src": {
+    "lines": [
+     "1:25:00"
+    ],
+    "notes": "[1:24:30] 明日からの10分配信とリバプール（6位）"
+   }
+  }
+ ]
+}

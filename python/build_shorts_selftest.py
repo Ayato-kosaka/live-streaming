@@ -43,6 +43,7 @@
 | 2 | **焼いてある棚が、控えから焼き直したものと1バイトも違わない** | 控えと棚がずれる。**同じ本が晩ごとに出たり消えたりする** |
 | 3 | **焼いてある id が、全部ちゃんと控えに在る** | 2 の片側。控えを commit し忘れた形がここで出る |
 | 4 | **どの章にも入らないショートが0本** | 出したショートが、島のどこにも出ない（黙って） |
+| 5 | **視聴ページが sorry（429）でも、ショートの頁から公開日が取れる**（YouTube は叩かず、作りものの頁で） | 出したショートが「公開日を取れず」で棚に載らず、記事に出ない（#1453） |
 
 2 と 3 は**対**で見る。3 だけだと「棚が空っぽ」でも通る。
 
@@ -54,6 +55,7 @@
 | `drop-open` | `spans()` が、終わりの無い章を落とす | 1（4 も、その章に本が在れば） |
 | `stale-shelf` | **比べる相手**（焼いてある棚）から、いちばん新しい1本を抜く | 2 |
 | `ghost-shelf` | **比べる相手**に、控えに無い id を1本足す | 2・3 |
+| `watch-only` | 公開日を拾う頁を視聴ページ1つに戻す（＝直す前の形） | 5 |
 
 `stale-shelf` と `ghost-shelf` は実物ではなく**こちらの種**を腐らせる足
 （`build_site_stats_selftest.py` の `frozen-probe` と同じ置きかた）。
@@ -80,7 +82,7 @@ SHELF = b.OUT_TS
 CHAPTERS = b.CHAPTERS_TS
 
 # 足の名前。**知らない名前が来たら黙らずに落ちる**（`BREAK=typo` で素通りさせない）
-LEGS = ("open-end", "drop-open", "stale-shelf", "ghost-shelf")
+LEGS = ("open-end", "drop-open", "stale-shelf", "ghost-shelf", "watch-only")
 BREAK = os.environ.get("BREAK", "")
 
 DAY = timedelta(days=1)
@@ -106,6 +108,9 @@ def pull_leg() -> None:
             return {k: v for k, v in real(chs).items() if v[1] != b.FAR}
 
         b.spans = narrow
+    elif BREAK == "watch-only":
+        # **直す前の形に戻す。** 視聴ページだけを開く
+        b.DATE_PAGES = b.DATE_PAGES[:1]
 
 
 def probe_days(sp: dict[str, tuple[date, date, bool]], today: date) -> list[date]:
@@ -253,6 +258,23 @@ def main() -> int:
     if orphan:
         print("::error::この本は島のどこにも出ません。"
               "`site/content/chapters.ts` の章の期間を伸ばすか、新しい章を足してください")
+
+    # --- 5. 視聴ページが sorry でも、公開日が取れる --------------------------
+    print("\n5. 視聴ページが sorry（429）でも、ショートの頁から公開日が取れる")
+    # 2026-11-30 の実物の形。`/watch` は google.com/sorry の 3.8KB、
+    # `/shorts/<id>` は 200 で simpleText の公開日を持っていた（#1453）
+    sorry = "<html><title>https://www.youtube.com/watch</title>google.com/sorry" + "x" * 3800
+    page = 'var ytInitialData = {"publishDate":{"simpleText":"2026/11/30"}};' + "y" * 6000
+
+    def fake(url: str) -> tuple[int, str]:
+        return (429, sorry) if "/watch" in url else (200, page)
+
+    got, seen = b.fetch_date("dNvL9UKYIZY", get=fake)
+    check("sorry の頁からは日付を拾わない", b.date_in(sorry), None)
+    check("視聴ページが sorry でも、ショートの頁の日付が取れる", got, "2026-11-30")
+    got, seen = b.fetch_date("dNvL9UKYIZY", get=lambda url: (429, sorry))
+    check("両方 sorry なら取れず、何番だったかを控える",
+          (got, [s.split()[1] for s in seen]), (None, ["429", "429"]))
 
     # ---------------------------------------------------------------- まとめ
     print(f"\n対照 {len(ok) + len(ng)}件中 {len(ok)}件通った"

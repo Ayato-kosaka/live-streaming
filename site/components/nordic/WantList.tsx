@@ -85,7 +85,8 @@ export default function WantList({ items, city }: { items: WantItem[]; city?: st
           {(s.img || s.n != null || s.far) && (
             <span className="ndsp-fig">
               {s.img ? (
-                <img className="ndsp-th" src={s.img} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                /* その場所の写真（中身）。被写体の名前を alt に（`CountryGuide.tsx` の `Spot` と同じ。2026-12-08） */
+                <img className="ndsp-th" src={s.img} alt={s.title} loading="lazy" referrerPolicy="no-referrer" />
               ) : (
                 <span className="ndsp-th" aria-hidden="true" />
               )}

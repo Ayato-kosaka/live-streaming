@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { crumbOf } from "@/components/island/layout";
-import { share, type ShareKey } from "@/lib/share";
+import { cardImage, share, type ShareKey } from "@/lib/share";
 import { AHEAD_COUNTRIES, COUNTRIES, type Country } from "./countries";
 import { TRAVEL, travelHref } from "./travelPath";
 import { CITIES } from "./cities";
@@ -60,6 +60,9 @@ const GUIDE_ONLY: { slug: string; card: ShareKey }[] = [
   /* 2026-11-21（入った日）まで `CITY_ONLY` の行く前の国だった。国の絵はまだ焼いていないので、
      歩いた記録の面と同じ地図の1枚 */
   { slug: "romania", card: "map" },
+  /* 2026-12-05（画面を切り替えた日。あやとが決めた日で、着いたのは 12-06 の夜。配信 `L0B8yAUmF04` で確かめた）まで
+     `CITY_ONLY` の行く前の国だった。国の絵はまだ焼いていないので、歩いた記録の面と同じ地図の1枚 */
+  { slug: "serbia", card: "map" },
 ];
 
 /** 歩いた記録の面の絵。国ごとに焼かない（区画ごとに1枚。`lib/share.ts` の頭） */
@@ -83,8 +86,24 @@ const WALKED_FIXED: { slug: string; card: ShareKey }[] = [
   { slug: "bulgaria", card: "bulgaria" },
   /* ティラナのガイドが同じ段に入った（2026-11-23）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "albania", card: "map" },
+  /* イスタンブールのガイドが同じ段に入った（2026-11-23）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "turkey", card: "map" },
   /* エレバンのガイドが同じ段に入った（2026-11-23）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "armenia", card: "map" },
+  /* シワのガイドが同じ段に入った（2026-12-04）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "egypt", card: "map" },
+  /* ケルンが記事だけの入口の面（`app/travel/germany/cologne/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "germany", card: "map" },
+  /* キプロスの街が記事だけの入口の面（`app/travel/cyprus/<街>/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "cyprus", card: "map" },
+  /* フランスの街が記事だけの入口の面（`app/travel/france/<街>/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "france", card: "map" },
+  /* ヨルダンの街が記事だけの入口の面（`app/travel/jordan/<街>/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "jordan", card: "map" },
+  /* バクーの入口の面が同じ段に入った（2026-12-05）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "azerbaijan", card: "map" },
+  /* リエージュが記事だけの入口の面（`app/travel/belgium/liege/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "belgium", card: "map" },
 ];
 
 function build(): TravelPlace[] {
@@ -172,6 +191,8 @@ export type TravelCity = {
   href: string;
   /** 公開前。付いているあいだ、検索・索引・`/all`・国の面のカードに出さない */
   draft?: true;
+  /** 入口の面（ガイドを書かず、記事だけの街。中身は `content/travel/entry.ts` が引く。`content/cities.ts` の注） */
+  entry?: true;
 };
 
 /* 街の名簿そのものは `content/cities.ts`（滞在の表が slug で指すので、何も読まない1枚に分けた。#1357） */
@@ -180,14 +201,13 @@ export type TravelCity = {
  * **国の面（`/travel/<国>`）を持たず、街の面だけを持つ国。** パンくずは 島 › 歩いた国 › <街> で、国の段を飛ばす
  * （行き止まりの段を作らない）。貼られたときの絵は国の1枚（`card`）。
  *
- * いまはセルビア（行く前）だけ。ブルガリアがここに居たが、国の面（街の一覧）を建てて `GUIDE_ONLY` へ移した（#1262）。
+ * いまはクロアチア（行く前）。セルビアも 2026-12-05 までここに居て `GUIDE_ONLY` へ移した。ブルガリアがここに居たが、国の面（街の一覧）を建てて `GUIDE_ONLY` へ移した（#1262）。
  * ルーマニアも 2026-11-19 から**行く前の国**（`before`）としてここに居て、入った日（11-21）に `GUIDE_ONLY` へ移した。
  * 国の面を建てた日に、ここから消して `GUIDE_ONLY` か `COUNTRIES` へ移す——両方に居ると書き出しを止める（下）。
  */
 const CITY_ONLY: { country: string; card: ShareKey; before?: true }[] = [
-  /* セルビア（2026-11-22）。**行く前の国**（`before`）。入った日に国の面を建てて `GUIDE_ONLY` へ移すまで、
-     パンくずは 島 › 歩いた国 › ベオグラード */
-  { country: "serbia", card: "map", before: true },
+  /* クロアチア（2026-12-04）。**行く前の国**（`before`）。移る日は未定なので滞在の表（`stays.ts`）には足さない */
+  { country: "croatia", card: "map", before: true },
 ];
 
 /** 街の上の国。国の面が在ればそれ、無ければ `CITY_ONLY` の行（どちらにも無ければ書き出しを止める） */
@@ -304,6 +324,39 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "bulgaria", city: "sofia", slug: "hotspring", crumb: "温泉の蛇口" },
   /* ソフィアのアレクサンドル・ネフスキー大聖堂に行ってきた【2026年11月】（#1228。マトカ渓谷と同じ型） */
   { country: "bulgaria", city: "sofia", slug: "nevsky", crumb: "ネフスキー大聖堂" },
+  /* ソフィアで揚げパンのメキツァを食べてきた【2026年11月】（#1453。③揚げパンのショートの行き先。マトカ渓谷と同じ型） */
+  { country: "bulgaria", city: "sofia", slug: "mekitsa", crumb: "メキツァ" },
+  /* ソフィアの宿の共同キッチンでビリヤニを作ってきた【2026年11月】（#1453。②ビリヤニのショートの行き先。マトカ渓谷と同じ型） */
+  { country: "bulgaria", city: "sofia", slug: "biryani", crumb: "ビリヤニ" },
+  /* ソフィアで、ブルガリア最大のクリスマスマーケットに行ってきた【2026年11月】（#1453。④ホットワインのショートの行き先。11-14 の xmas とは別の会場・別の記事。マトカ渓谷と同じ型） */
+  { country: "bulgaria", city: "sofia", slug: "xmas-hotwine", crumb: "ホットワイン" },
+  /* ソフィアからブカレストへフリックスバスで移動してきた【2026年11月】（F-097。バス移動のショートの行き先。マトカ渓谷と同じ型）。
+     材料の配信の facts がソフィアに寄っているので、ブカレストでなくソフィアの下に置く */
+  { country: "bulgaria", city: "sofia", slug: "flixbus", crumb: "フリックスバス" },
+  /* ブカレストのホステルのキッチンでクスクスを作ってきた【2026年11月】（F-097。クスクスのショートの行き先。マトカ渓谷と同じ型）。
+     街の面はもう公開なので、公開前の印は付けない */
+  { country: "romania", city: "bucharest", slug: "couscous", crumb: "クスクス" },
+  { country: "romania", city: "bucharest", slug: "nightlife", crumb: "ナイトライフ" },
+  /* ブカレストの友達の家ですき焼きを作ってきた【2026年12月】（F-097。すき焼きのショートの行き先。制作 #1664。クスクスと同じ型） */
+  { country: "romania", city: "bucharest", slug: "sukiyaki", crumb: "すき焼き" },
+  /* ブカレストのルーマニア料理店でサルマーレを食べてきた【2026年12月】（F-097。登録者2,000人記念のショートの行き先。制作 #1666。クスクスと同じ型） */
+  { country: "romania", city: "bucharest", slug: "sarmale", crumb: "サルマーレ" },
+  /* ブカレストのスタバでカフェラテを頼んできた【2026年11月】（F-097。スタバのショートの行き先。#1662。クスクスと同じ型）。街の面はもう公開 */
+  { country: "romania", city: "bucharest", slug: "starbucks", crumb: "スタバ" },
+  /* ブカレストで友達に日本のカレーを作ってきた【2026年12月】（F-097。カレーのショートの行き先。制作 #1665。クスクスと同じ型）。街の面はもう公開 */
+  { country: "romania", city: "bucharest", slug: "curry", crumb: "カレー" },
+  /* ティミショアラで乗り換えの4時間、誕生日の朝ごはんはマクドだった【2026年12月】（F-097。夜行バス明けの誕生日のショートの行き先。制作 #1668。パパナシと同じ型）。街は入口の面（ADR 0045） */
+  { country: "romania", city: "timisoara", slug: "mcdonalds", crumb: "マクド" },
+  /* ブカレストの軍事博物館に建国記念日に行ってきた【2026年12月】（F-097。軍事博物館のショートの行き先。#1663）。街の面はもう公開 */
+  { country: "romania", city: "bucharest", slug: "military-museum", crumb: "軍事博物館" },
+  /* 冬のベオグラードに着いたら道が凍っていた【2026年12月】（F-097。セルビアに着いた次の日のショートの行き先。制作 #1669。すき焼きと同じ型）。街の面はもう公開 */
+  { country: "serbia", city: "belgrade", slug: "ice", crumb: "凍った道" },
+  /* ブカレストで名物の揚げパンケーキ、パパナシを食べてきた【2026年12月】（F-097。パパナシのショートの行き先。制作 #1667。クスクスと同じ型）。街の面はもう公開 */
+  { country: "romania", city: "bucharest", slug: "papanasi", crumb: "パパナシ" },
+  /* スコピエで野良猫に餌付けしてきた【2026年11月】（F-097。野良猫のショートの行き先。マトカ渓谷と同じ型）。街の面はもう公開 */
+  { country: "north-macedonia", city: "skopje", slug: "stray-cats", crumb: "野良猫" },
+  /* 北マケドニアのクッキーにハマった【2026年10月】（F-097。クッキーのショートの行き先。マトカ渓谷と同じ型）。街の面はもう公開 */
+  { country: "north-macedonia", city: "skopje", slug: "cookie", crumb: "クッキー" },
   /* ティラナの中心を歩いて回ってきた（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
   { country: "albania", city: "tirana", slug: "walk", crumb: "中心を歩いた日" },
   /* ティラナでスフラキとケバブを食べ比べてきた（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
@@ -316,6 +369,16 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "albania", city: "tirana", slug: "airport", crumb: "空港から市街へ" },
   /* ティラナのホステルで2回盗まれた（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
   { country: "albania", city: "tirana", slug: "hostel", crumb: "ホステルの盗難" },
+  /* ブルーモスクに入ってきた（#1228。マトカ渓谷と同じ型）。2026-12-05 に街の面と一緒に公開前の印を外した（運営が本番の390幅と確かめ表で見て） */
+  { country: "turkey", city: "istanbul", slug: "blue", crumb: "ブルーモスク" },
+  /* 新市街のガラタ塔まで歩いてきた（#1228。マトカ渓谷と同じ型）。2026-12-05 に街の面と一緒に公開前の印を外した（運営が本番の390幅と確かめ表で見て） */
+  { country: "turkey", city: "istanbul", slug: "galata", crumb: "ガラタ塔" },
+  /* フェリーでアジア側へ渡ってきた（#1228。マトカ渓谷と同じ型）。2026-12-05 に街の面と一緒に公開前の印を外した（運営が本番の390幅と確かめ表で見て） */
+  { country: "turkey", city: "istanbul", slug: "ferry", crumb: "フェリーでアジア側へ" },
+  /* イスタンブールで声をかけてきたおじさんについて行った（#1228。マトカ渓谷と同じ型）。2026-12-05 に街の面と一緒に公開前の印を外した（運営が本番の390幅と確かめ表で見て） */
+  { country: "turkey", city: "istanbul", slug: "touts", crumb: "声をかけてきた人" },
+  /* イスタンブールに着いた日（#1228。マトカ渓谷と同じ型）。2026-12-05 に街の面と一緒に公開前の印を外した（運営が本番の390幅と確かめ表で見て） */
+  { country: "turkey", city: "istanbul", slug: "arrival", crumb: "着いた日" },
   /* セヴァン湖に行ってきた【2026年5月】（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
   { country: "armenia", city: "yerevan", slug: "sevan", crumb: "セヴァン湖" },
   /* エレバンの市バスに乗ってきた【2026年5月】（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
@@ -330,6 +393,56 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "armenia", city: "yerevan", slug: "bakery", crumb: "パン屋とガタ" },
   /* エレバンの市場を歩いてきた【2026年4〜5月】（#1228。マトカ渓谷と同じ型）。2026-11-23 に街の面と一緒に公開前の印を外した */
   { country: "armenia", city: "yerevan", slug: "market", crumb: "市場" },
+  /* シワの塩湖に入ってきた【2025年5月】（#1534。マトカ渓谷と同じ型）。2026-12-05 に街の面と一緒に公開前の印を外した */
+  { country: "egypt", city: "siwa", slug: "lake", crumb: "塩湖" },
+  /* シワのオアシスで夕日を待った【2025年5月】（#1534。マトカ渓谷と同じ型）。2026-12-05 に街の面と一緒に公開前の印を外した */
+  { country: "egypt", city: "siwa", slug: "sunset", crumb: "オアシスの夕日" },
+  /* カイロ・ルクソールの記事（#1534。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。
+     2026-12-05 に街の面と一緒に公開前の印を外した */
+  { country: "egypt", city: "cairo", slug: "giza", crumb: "ギザのピラミッド" },
+  { country: "egypt", city: "cairo", slug: "arrival", crumb: "着いた日と街の動き" },
+  { country: "egypt", city: "cairo", slug: "food", crumb: "コシャリと屋台の寿司" },
+  { country: "egypt", city: "luxor", slug: "arrival", crumb: "バスで着いた日" },
+  { country: "egypt", city: "luxor", slug: "west-bank", crumb: "墓と葬祭殿" },
+  /* キプロスの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
+  { country: "cyprus", city: "nicosia", slug: "old-town", crumb: "旧市街" },
+  { country: "cyprus", city: "nicosia", slug: "first-week", crumb: "着いた週" },
+  { country: "cyprus", city: "larnaca", slug: "after-egypt", crumb: "エジプトのあと" },
+  { country: "cyprus", city: "larnaca", slug: "airport", crumb: "バスと空港" },
+  /* フランスの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
+  { country: "france", city: "south-france", slug: "villages", crumb: "車で回った前半", draft: true },
+  { country: "france", city: "south-france", slug: "baux-collioure", crumb: "車で回った後半", draft: true },
+  { country: "france", city: "paris", slug: "arrival", crumb: "戻って歩いた日", draft: true },
+  { country: "france", city: "paris", slug: "walk", crumb: "歩き尽くした日", draft: true },
+  { country: "france", city: "paris", slug: "baguette", crumb: "バゲットとホステル", draft: true },
+  { country: "france", city: "paris", slug: "seine-cruise", crumb: "夜のセーヌ川クルーズ", draft: true },
+  { country: "france", city: "paris", slug: "first-week", crumb: "着いて1週間弱", draft: true },
+  { country: "jordan", city: "dead-sea", slug: "beach", crumb: "ホテルのビーチ" },
+  { country: "jordan", city: "amman", slug: "food", crumb: "食べ歩き" },
+  { country: "jordan", city: "amman", slug: "walk", crumb: "街歩き" },
+  { country: "jordan", city: "amman", slug: "citadel", crumb: "城塞とローマ劇場" },
+  { country: "jordan", city: "amman", slug: "arrival", crumb: "着いた日" },
+  /* ヨルダンの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
+  /* ペトラの入口のカードの絵は、公開日が同じ記事のうち名簿で先の1本の表紙（`content/travel/entry.ts`）。宝物殿の写真が軽く（国の面の最初の1画面が 810KB を超えた。#1605）、ペトラらしいので遺跡の記事を先に置く */
+  { country: "jordan", city: "petra", slug: "ruins", crumb: "ペトラ遺跡" },
+  { country: "jordan", city: "petra", slug: "town", crumb: "お菓子の食べ歩き" },
+  { country: "jordan", city: "petra", slug: "dinner", crumb: "家でマンサフ" },
+  /* バクーの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。
+     街の面が公開前なので、記事も印を付けておき、街と一緒に外す */
+  { country: "azerbaijan", city: "baku", slug: "old-town", crumb: "旧市街とカスピ海沿い" },
+  { country: "azerbaijan", city: "baku", slug: "food", crumb: "ケバブとピラフ" },
+  { country: "azerbaijan", city: "baku", slug: "border-bus", crumb: "ジョージアへのバス" },
+  /* ベルギーの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
+  { country: "belgium", city: "liege", slug: "waffle", crumb: "ワッフルの食べ比べ", draft: true },
+  { country: "belgium", city: "liege", slug: "walk", crumb: "階段と旧市街", draft: true },
+  { country: "belgium", city: "liege", slug: "outdoors", crumb: "公園と川べり", draft: true },
+  /* ブリュッセルの記事（#1537。2024-11 のヨーロッパ周遊1回目。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
+  { country: "belgium", city: "brussels", slug: "choco-moules", crumb: "チョコとムール貝", draft: true },
+  { country: "belgium", city: "brussels", slug: "saturday", crumb: "土曜日の街歩き", draft: true },
+  /* ケルンの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
+  { country: "germany", city: "cologne", slug: "arrival", crumb: "着いた日" },
+  { country: "germany", city: "cologne", slug: "cathedral", crumb: "ケルン大聖堂" },
+  { country: "germany", city: "cologne", slug: "airport", crumb: "空港と出国" },
 ];
 
 /* 街の面が無い記事を立てない（`travelCity` が止める）。パンくずの1つ上が行き止まりになる */
@@ -371,4 +484,12 @@ export function travelArticleShare(
   }
   const robots = a.draft ? (o.robots ?? { index: false as const, follow: true }) : undefined;
   return share({ key: p.card, title: o.title, description: o.description, path: a.href, ...(robots ? { robots } : {}) });
+}
+
+/**
+ * 記事の名札の絵（`Article.image`）。表紙の写真が在ればそれ、無ければ**貼られたときの顔と同じ1枚**
+ * （`travelArticleShare` と同じ国の札）。空港・宿・物価のような写真の無い記事でも、名札から絵が欠けない（2026-12-08）
+ */
+export function travelArticleImage(country: string, cover: { src: string } | null | undefined): string {
+  return cover?.src ?? cardImage(travelPage(country).card);
 }

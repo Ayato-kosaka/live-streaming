@@ -24,6 +24,7 @@ import { ISLE_CHAPTERS, ISLE_STREAM_CHAPTERS, chapterHref } from "@/components/c
 import { countryMapArt } from "@/components/atlas/mapArt";
 import { ALL_APPS } from "@/content/apps";
 import { ISLAND_LABEL } from "@/content/chapters";
+import { PLAY_NAME } from "@/content/play";
 import { guidebookOf } from "@/content/guidebook";
 import { readDrawn } from "@/content/guidebook/manifest";
 import { KINDS, kindOf, routeOf, type Route } from "@/content/kinds";
@@ -35,8 +36,10 @@ import { DAY_PAGES, NORDIC_GUIDE_HREF, dayHref, dayName } from "@/content/nordic
 import { RECIPES } from "@/content/recipes";
 import { SITE } from "@/content/site";
 import { STREAM_TYPES } from "@/content/streamTypes";
+import { TIP_PLACE } from "@/content/tip";
 import { TRAVEL, TRAVEL_ARTICLES, TRAVEL_CITIES, TRAVEL_LABEL, TRAVEL_PLACES } from "@/content/travel";
 import { articleOf } from "@/content/travel/articles";
+import { entryOf } from "@/content/travel/entry";
 import { LASTMOD } from "@/lib/lastmod";
 
 /** 面1枚 */
@@ -100,7 +103,8 @@ const MEMBERS: Record<Route, Member> = {
     pages: () =>
       TRAVEL_PLACES.map((p) => {
         const a = countryMapArt(p.slug, p.name);
-        return { path: p.href, name: p.name, lastmod: p.country ? LASTMOD.country(p.country) : undefined, images: a ? [art(a.src)] : undefined };
+        /* いま歩いている国（国の記録をまだ持たない）は、滞在の配信の日（`LASTMOD.walking`。面の名札の `dateModified` と同じ1つ） */
+        return { path: p.href, name: p.name, lastmod: p.country ? LASTMOD.country(p.country) : LASTMOD.walking(p.slug, p.name), images: a ? [art(a.src)] : undefined };
       }),
   },
   "/travel/<国>/<街>": {
@@ -111,6 +115,8 @@ const MEMBERS: Record<Route, Member> = {
     pages: () =>
       TRAVEL_CITIES.map((c) => {
         if (c.draft) return { path: c.href, name: c.name, unlisted: true };
+        /* 入口の面（ガイドを書かない街。ADR 0045）。絵は記事のほうが持つので、街の面の画像には出さない */
+        if (c.entry) return { path: c.href, name: c.name, lastmod: entryOf(c.country, c.slug).updated };
         const g = guidebookOf(c.country, c.slug);
         if (!g) throw new Error(`lib/pages.ts: ${c.country}/${c.slug} の中身が content/guidebook/ に無い`);
         const d = readDrawn(c.country, c.slug);
@@ -132,7 +138,11 @@ const MEMBERS: Record<Route, Member> = {
   },
   "/island": { listed: true, pages: () => one("/island", ISLAND_LABEL) },
   "/island/<旅>": { listed: true, pages: () => ISLE_CHAPTERS.map((c) => ({ path: chapterHref(c), name: c.name })) },
-  "/island/<旅>/day/<日>": { listed: true, pages: () => DAY_PAGES.map((d) => ({ path: dayHref(d), name: `北欧 ${dayName(d)}`, crumb: dayName(d) })) },
+  "/island/<旅>/day/<日>": {
+    listed: true,
+    /* 更新日は日誌の日とショートを出した日（`LASTMOD.nordicDay`。面の名札の `dateModified` と同じ1つ） */
+    pages: () => DAY_PAGES.map((d) => ({ path: dayHref(d), name: `北欧 ${dayName(d)}`, crumb: dayName(d), lastmod: LASTMOD.nordicDay(d.id) })),
+  },
   "/island/<旅>/guide": { listed: true, pages: () => one(NORDIC_GUIDE_HREF, "旅のしおり") },
   "/island/<旅>/streams": {
     listed: true,
@@ -154,18 +164,27 @@ const MEMBERS: Record<Route, Member> = {
   "/board": { listed: true, pages: () => one("/board", "やってほしいこと") },
   /* 島をなおしたところ（#851）。表紙に帯を立てないことと、検索から探せないことは別 */
   "/updates": { listed: true, pages: () => one("/updates", "島をなおしたところ", { lastmod: LASTMOD.updates() }) },
+  /* 遊び方の面（ADR 0055 決定4）。道具ではないので索引に出す（2026-12-09 に出した。0051 決定7）。
+     `listed` を字で書くのは、索引の見張り（`selftest/sitemapgap_selftest.mjs`）が面の答えを字で読むから。
+     表紙を前の島に戻す（`GAME_PUBLIC` を false にする）ときは、ここと面の `robots` も一緒に戻す */
+  "/play": { listed: true, pages: () => one("/play", PLAY_NAME) },
   "/all": { listed: true, pages: () => one("/all", "島のなか ぜんぶ") },
   /* 読み物ではないが、Google の OAuth 審査に URL を出す都合で索引に持つ */
   "/privacy": { listed: true, pages: () => one("/privacy", "プライバシーポリシー") },
+  /* 特商法の表記（#1469）。**索引に出さない**（面も `robots: index: false`）。法が求めるのは表示で、
+     Stripe の審査が見るのは足もとのリンク。本名を検索で引けるようにする理由は無い */
+  "/tokushoho": { listed: false, pages: () => one("/tokushoho", "特定商取引法に基づく表記") },
   /* ここから下の道具は、索引に出さない（R-25。面も自分で `robots: index: false` を言っている） */
   "/design": { listed: false, pages: () => one("/design", "デザインの見本") },
   "/me": { listed: false, pages: () => one("/me", "じぶんのこと") },
   "/me/desk": { listed: false, pages: () => one("/me/desk", "島の管理") },
   "/me/roulette": { listed: false, pages: () => one("/me/roulette", "ルーレットの操作") },
+  /* 島のくらしの決まり（管理者だけ。決定の記録 0062）。入口は `/play` の、オーナーにだけ出るタイル */
+  "/me/game-rules": { listed: false, pages: () => one("/me/game-rules", "島のくらしの決まり") },
   "/cards/import": { listed: false, pages: () => one("/cards/import", "写真をまとめて登録") },
   "/roulette": { listed: false, pages: () => one("/roulette", "ルーレット") },
   /* 島の投げ銭（#1405）。**公開するまで、島のどこからも繋がない**（面は `robots: index: false`） */
-  "/tip": { listed: false, pages: () => one("/tip", "あやとに投げ銭") },
+  "/tip": { listed: false, pages: () => one("/tip", TIP_PLACE) },
   /* `/next` と `/next/new` は #1277 で畳んだ（`/board` へ 301）。`/now` は #1278 で畳んだ（`/` へ 301）。
      `/nordic/photos` は #1279 で面を消した（`/cards` へ 301。`firebase.json`）。廃止予定の道は、もう無い */
 };

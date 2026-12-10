@@ -454,7 +454,10 @@ for (const c of left) {
   const [y, m, d] = c.leftOn.split("-").map(Number);
   const t = T.themeById(c.slug);
   check(`出た国あて（${c.slug}）は、出た日（${c.leftOn}）の 0:00（日本時間）から書けない`, isOpenTheme(t, jst(y, m, d, 0, 0)) === false);
-  check(`出た国あて（${c.slug}）は、きょうも書けない`, isOpenTheme(t, TODAY) === false);
+  /* 出る日が先（滞在の表に先の `to` を置いた日。2026-12-02 のルーマニア → 12-05）のあいだは、まだ書ける。
+     「きょうも書けない」を日付なしで言うと、出る日の前から赤くなる */
+  const gone = TODAY.getTime() >= jst(y, m, d, 0, 0).getTime();
+  check(`出た国あて（${c.slug}）は、${gone ? "きょうも書けない" : `出る日（${c.leftOn}）の前なので、きょうはまだ書ける`}`, isOpenTheme(t, TODAY) === !gone);
 }
 /* 対照: 閉じる日を外した写しなら、出た日のあとも書ける（上の確かめが、閉じる日を本当に見ている） */
 {

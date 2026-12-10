@@ -12,9 +12,10 @@ import { GUIDE_CHAPTERS as CHAPTERS } from "./chapters";
 
 export const metadata: Metadata = share({
   key: "nordic",
-  title: "旅のしおり — 北欧ヒッチハイク",
+  /* 題に「どこのしおりか」、一文に面の節の数（何カ国・いくつの節）を足す（2026-12-08。題 25字・一文 80字の線） */
+  title: "北欧とバルト三国の旅のしおり — 北欧ヒッチハイク",
   // 品数は手で書かない（おみやげは13品なのに「20品」と書いてあった）。しおりから数える
-  description: `お金、通信、服装、サウナの入り方、食べもの${G.food.length}品、おみやげ${G.souvenir.length}品、困ったとき。北欧とバルト三国を旅する前に読むもの。`,
+  description: `お金、通信、服装、サウナの入り方、食べもの${G.food.length}品、おみやげ${G.souvenir.length}品、困ったとき。北欧とバルト三国を旅する前に読むもの。${NORDIC_COUNTRIES.length}カ国ぶんを${CHAPTERS.length}の節に分けて、行く前に読むところと歩きながら引くところ。`,
   path: NORDIC_GUIDE_HREF,
 });
 

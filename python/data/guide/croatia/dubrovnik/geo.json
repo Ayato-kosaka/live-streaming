@@ -1,0 +1,344 @@
+{
+  "walls": {
+    "q": "Gradske zidine Dubrovnik",
+    "lat": 42.641729,
+    "lon": 18.111624,
+    "name": "Gradske zidine",
+    "osm": "https://www.openstreetmap.org/node/11226453874",
+    "type": "ticket",
+    "addr": "Gradske zidine, Sv. Dominika, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 2010"
+  },
+  "pile": {
+    "q": "Vrata od Pila Dubrovnik",
+    "lat": 42.641729,
+    "lon": 18.106838,
+    "name": "Vrata od Pila",
+    "osm": "https://www.openstreetmap.org/way/668283215",
+    "type": "yes",
+    "addr": "Vrata od Pila, Poljana Paska Miličevića, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska žup"
+  },
+  "stradun": {
+    "q": "Stradun Dubrovnik",
+    "lat": 42.641342,
+    "lon": 18.108851,
+    "name": "Stradun",
+    "osm": "https://www.openstreetmap.org/way/935856636",
+    "type": "pedestrian",
+    "addr": "Stradun, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20108, Croația"
+  },
+  "onofrio": {
+    "q": "Onofrijeva fontana Dubrovnik",
+    "lat": 42.641554,
+    "lon": 18.107303,
+    "name": "Velika Onofrijeva česma",
+    "osm": "https://www.openstreetmap.org/way/171862545",
+    "type": "fountain",
+    "addr": "Velika Onofrijeva česma, Poljana Paska Miličevića, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neret"
+  },
+  "bell": {
+    "q": "Gradski zvonik Dubrovnik",
+    "lat": 42.640959,
+    "lon": 18.110638,
+    "name": "Gradski zvonik",
+    "osm": "https://www.openstreetmap.org/way/290668137",
+    "type": "tower",
+    "addr": "Gradski zvonik, Stradun, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20108, Cr"
+  },
+  "sponza": {
+    "q": "Palača Sponza Dubrovnik",
+    "lat": 42.641243,
+    "lon": 18.110559,
+    "name": "Palača Sponza",
+    "osm": "https://www.openstreetmap.org/relation/2301265",
+    "type": "yes",
+    "addr": "Palača Sponza, 2, Stradun, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20000, "
+  },
+  "rector": {
+    "q": "Knežev dvor Dubrovnik",
+    "lat": 42.640315,
+    "lon": 18.110728,
+    "name": "Knežev dvor",
+    "osm": "https://www.openstreetmap.org/relation/5861269",
+    "type": "yes",
+    "addr": "Knežev dvor, Mali Mul, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20108, Croa"
+  },
+  "cathedral": {
+    "q": "Katedrala Velike Gospe Dubrovnik",
+    "lat": 42.639906,
+    "lon": 18.110422,
+    "name": "katedrala Uznesenja Blažene Djevice Marije",
+    "osm": "https://www.openstreetmap.org/way/737699509",
+    "type": "place_of_worship",
+    "addr": "katedrala Uznesenja Blažene Djevice Marije, 1, Bunićeva poljana, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Du"
+  },
+  "synagogue": {
+    "q": "Sinagoga Dubrovnik",
+    "lat": 42.641427,
+    "lon": 18.110096,
+    "name": "Sinagoga",
+    "osm": "https://www.openstreetmap.org/node/3081845597",
+    "type": "place_of_worship",
+    "addr": "Sinagoga, Žudioska, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20108, Croația"
+  },
+  "srd": {
+    "q": "Srđ Dubrovnik",
+    "lat": 42.650559,
+    "lon": 18.109733,
+    "name": "Srđ",
+    "osm": "https://www.openstreetmap.org/node/1609295113",
+    "type": "peak",
+    "addr": "Srđ, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20108, Croația"
+  },
+  "banje": {
+    "q": "Plaža Banje Dubrovnik",
+    "lat": 42.641611,
+    "lon": 18.116377,
+    "name": "Banje",
+    "osm": "https://www.openstreetmap.org/way/171254027",
+    "type": "beach",
+    "addr": "Banje, Gradski kotar Ploče iza Grada, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, Croația"
+  },
+  "lokrum": {
+    "q": "Lokrum",
+    "lat": 42.627567,
+    "lon": 18.120664,
+    "name": "Lokrum",
+    "osm": "https://www.openstreetmap.org/way/6193666",
+    "type": "island",
+    "addr": "Lokrum, Gradski kotar Ploče iza Grada, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, Croația"
+  },
+  "cavtat": {
+    "q": "Cavtat",
+    "lat": 42.581431,
+    "lon": 18.217746,
+    "name": "Cavtat",
+    "osm": "https://www.openstreetmap.org/relation/15909658",
+    "type": "administrative",
+    "addr": "Cavtat, Općina Konavle, Dubrovačko-neretvanska županija, Croația"
+  },
+  "mostar": {
+    "q": "Stari most Mostar",
+    "lat": 43.337264,
+    "lon": 17.815037,
+    "name": "Stari most",
+    "osm": "https://www.openstreetmap.org/way/444333266",
+    "type": "bridge",
+    "addr": "Stari most, Oneščukova, Stari Grad, Mostar, Grad Mostar, Hercegovačko-neretvanska županija (kanton), Federația Bosniei ș"
+  },
+  "giardino": {
+    "q": "Villa Dubrovnik",
+    "lat": 42.638285,
+    "lon": 18.127143,
+    "name": "Villa Dubrovnik",
+    "osm": "https://www.openstreetmap.org/node/3904052210",
+    "type": "hotel",
+    "addr": "Villa Dubrovnik, 6, Vlaha Bukovca, Sveti Jakov, Gradski kotar Ploče iza Grada, Dubrovnik, Grad Dubrovnik, Dubrovačko-ner"
+  },
+  "konzum": {
+    "q": "Konzum Dubrovnik Stari grad",
+    "lat": 42.640105,
+    "lon": 18.10991,
+    "name": "Konzum",
+    "osm": "https://www.openstreetmap.org/node/1786421602",
+    "type": "supermarket",
+    "addr": "Konzum, Gundulićeva poljana, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20108"
+  },
+  "buza": {
+    "q": "Buža bar Dubrovnik",
+    "lat": 42.63899,
+    "lon": 18.108843,
+    "name": "Buža Bar",
+    "osm": "https://www.openstreetmap.org/node/897464872",
+    "type": "bar",
+    "addr": "Buža Bar, 9, Crijevićeva, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20000, C"
+  },
+  "oldport": {
+    "q": "Porporela Dubrovnik",
+    "lat": 42.640054,
+    "lon": 18.112654,
+    "name": "Porporela",
+    "osm": "https://www.openstreetmap.org/node/8618003627",
+    "type": "locality",
+    "addr": "Porporela, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20108, Croația"
+  },
+  "lovrijenac": {
+    "q": "Lovrijenac",
+    "lat": 42.640803,
+    "lon": 18.104233,
+    "name": "Lovrijenac",
+    "osm": "https://www.openstreetmap.org/way/165354386",
+    "type": "attraction",
+    "addr": "Lovrijenac, Od Tabakarije, Ilijina glavica, Gradski kotar Pile - Kono, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska"
+  },
+  "lapad": {
+    "q": "Lapad",
+    "lat": 42.654003,
+    "lon": 18.077169,
+    "name": "Lapad",
+    "osm": "https://www.openstreetmap.org/relation/9291593",
+    "type": "peninsula",
+    "addr": "Lapad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, Croația"
+  },
+  "kotor": {
+    "q": "Kotor",
+    "lat": 42.42492,
+    "lon": 18.771333,
+    "name": "Kotor",
+    "osm": "https://www.openstreetmap.org/relation/18452118",
+    "type": "administrative",
+    "addr": "Kotor, Comuna Kotor, 85339, Muntenegru"
+  },
+  "minceta": {
+    "q": "Minčeta",
+    "lat": 42.642974,
+    "lon": 18.108435,
+    "name": "Minčeta",
+    "osm": "https://www.openstreetmap.org/way/172454061",
+    "type": "tower",
+    "addr": "Minčeta, 9, Ispod Minčete, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20000, "
+  },
+  "ston": {
+    "q": "Ston",
+    "lat": 42.838348,
+    "lon": 17.69627,
+    "name": "Općina Ston",
+    "osm": "https://www.openstreetmap.org/relation/8796468",
+    "type": "administrative",
+    "addr": "Općina Ston, Dubrovačko-neretvanska županija, Croația"
+  },
+  "cablecar": {
+    "q": "Žičara Dubrovnik",
+    "lat": 42.643172,
+    "lon": 18.111841,
+    "name": "Žičara",
+    "osm": "https://www.openstreetmap.org/node/2021378178",
+    "type": "bus_stop",
+    "addr": "Žičara, Lokrumska, Gradski kotar Ploče iza Grada, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20108, Cro"
+  },
+  "gruz": {
+    "q": "Gruž Dubrovnik",
+    "lat": 42.65835,
+    "lon": 18.088725,
+    "name": "Gradski kotar Gruž",
+    "osm": "https://www.openstreetmap.org/relation/16822485",
+    "type": "administrative",
+    "addr": "Gradski kotar Gruž, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, Croația"
+  },
+  "gundulic": {
+    "q": "Gundulićeva poljana Dubrovnik",
+    "lat": 42.640209,
+    "lon": 18.109926,
+    "name": "Gundulićeva poljana",
+    "osm": "https://www.openstreetmap.org/way/1297383705",
+    "type": "pedestrian",
+    "addr": "Gundulićeva poljana, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20108, Croați"
+  },
+  "dvino": {
+    "q": "D'Vino Dubrovnik",
+    "lat": 42.641597,
+    "lon": 18.10853,
+    "name": "D'vino Wine Bar",
+    "osm": "https://www.openstreetmap.org/node/897592313",
+    "type": "bar",
+    "addr": "D'vino Wine Bar, 4a, Palmotićeva, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, "
+  },
+  "nishta": {
+    "q": "Nishta Dubrovnik",
+    "lat": 42.641797,
+    "lon": 18.108587,
+    "name": "Nishta",
+    "osm": "https://www.openstreetmap.org/node/1871515433",
+    "type": "restaurant",
+    "addr": "Nishta, Prijeko, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20108, Croația"
+  },
+  "eden": {
+    "q": "Restaurant Eden Kardinala Stepinca 54 Dubrovnik",
+    "lat": 42.656937,
+    "lon": 18.070741,
+    "name": "EDEN Kitchen & Bar",
+    "osm": "https://www.openstreetmap.org/node/4833153077",
+    "type": "restaurant",
+    "addr": "EDEN Kitchen & Bar, 54, Ulica kardinala Alojzija Stepinca, Uvala Lapad, Gradski kotar Lapad, Dubrovnik, Grad Dubrovnik, "
+  },
+  "lokanda": {
+    "q": "Lokanda Peskarija Dubrovnik",
+    "lat": 42.640301,
+    "lon": 18.111015,
+    "name": "Lokanda Peskarija",
+    "osm": "https://www.openstreetmap.org/way/171261361",
+    "type": "restaurant",
+    "addr": "Lokanda Peskarija, Mali Mul, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20108"
+  },
+  "arka": {
+    "q": "Na Ratu 3A, Zaton, Dubrovnik",
+    "lat": 42.690353,
+    "lon": 18.048631,
+    "name": "Na ratu",
+    "osm": "https://www.openstreetmap.org/way/288954806",
+    "type": "service",
+    "addr": "Na ratu, Bunica, Zaton, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20235, Croația"
+  },
+  "arsenal": {
+    "q": "Pred Dvorom 1, Dubrovnik",
+    "lat": 42.640479,
+    "lon": 18.110167,
+    "name": "Grad Dubrovnik",
+    "osm": "https://www.openstreetmap.org/way/620727220",
+    "type": "townhall",
+    "addr": "Grad Dubrovnik, 1, Pred Dvorom, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20"
+  },
+  "dubravka": {
+    "q": "Brsalje 1, Dubrovnik",
+    "lat": 42.641623,
+    "lon": 18.106223,
+    "name": "Dubravka 1836 Restaurant & Cafe",
+    "osm": "https://www.openstreetmap.org/node/1871515447",
+    "type": "restaurant",
+    "addr": "Dubravka 1836 Restaurant & Cafe, 1, Brsalje, Ilijina glavica, Gradski kotar Pile - Kono, Dubrovnik, Grad Dubrovnik, Dubr"
+  },
+  "gligora": {
+    "q": "Nikole Tesle 10, Dubrovnik",
+    "lat": 42.653108,
+    "lon": 18.086102,
+    "name": "Ulica Nikole Tesle",
+    "osm": "https://www.openstreetmap.org/way/36931048",
+    "type": "secondary",
+    "addr": "Ulica Nikole Tesle, Batala, Gradski kotar Montovjerna, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20106"
+  },
+  "kras": {
+    "q": "Obala Stjepana Radića, Gruž, Dubrovnik",
+    "lat": 42.657916,
+    "lon": 18.087391,
+    "name": "Obala Stjepana Radića",
+    "osm": "https://www.openstreetmap.org/way/37135702",
+    "type": "secondary",
+    "addr": "Obala Stjepana Radića, Nuncijata, Gradski kotar Gruž, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20106,"
+  },
+  "bacan": {
+    "q": "Prijeko, Stari grad, Dubrovnik",
+    "lat": 42.641677,
+    "lon": 18.109362,
+    "name": "Prijeko",
+    "osm": "https://www.openstreetmap.org/way/37384489",
+    "type": "footway",
+    "addr": "Prijeko, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20108, Croația"
+  },
+  "dundo": {
+    "q": "Dundo Maroje Kovačka",
+    "lat": 42.64124,
+    "lon": 18.110248,
+    "name": "Dundo Maroje",
+    "osm": "https://www.openstreetmap.org/node/4217128512",
+    "type": "restaurant",
+    "addr": "Dundo Maroje, Kovačka, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20108, Croa"
+  },
+  "dalmatino": {
+    "q": "Dalmatino Prijeko",
+    "lat": 42.641593,
+    "lon": 18.109539,
+    "name": "Dalmatino",
+    "osm": "https://www.openstreetmap.org/node/11061556039",
+    "type": "restaurant",
+    "addr": "Dalmatino, Prijeko, Grad, Gradski kotar Grad, Dubrovnik, Grad Dubrovnik, Dubrovačko-neretvanska županija, 20108, Croația"
+  }
+}

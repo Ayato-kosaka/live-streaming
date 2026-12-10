@@ -128,12 +128,9 @@ EXCUSES: dict[str, str] = {
     # `python/seo_audit.py` はここに在ったが、**線（`--expect`）と対照
     # （`python/seo_audit_selftest.py`）を足して、毎 PR で走るようになったので外した**
     # （2026-11-13、#1199。見張りが向けるのは手元の偽の島で、本番へは出ない）。
-    "tools/youtube_taps.py":
-        "月末配信アーカイブのリアクション数（タップタップ）を取ってくる道具。"
-        "**この箱から YouTube Studio には届かない**ので、EC2 のログイン済み"
-        "Chrome を SSM ごしに起こして回す（起こすだけで数分。2026-10-13）。"
-        "外に出るうえに本番のアカウントを使うので、PR ごとには回さない。"
-        "渡っていない月が無いかは `python/monthly_taps_selftest.py` が毎 PR で見る",
+    # `tools/youtube_taps.py` はここに在ったが、**台帳へ書く `take()` を、EC2 に出ずに
+    # 偽の画面の字で通す見張り（`python/yt_taps_selftest.py`）を足して、毎 PR で走るように
+    # なったので外した**（2026-12-01、#1526。略した数「6.0万」を台帳に入れないかを見る）。
 
     # ---- 手元の記録か、LLM を起こす（CI では回せない）----
     "tools/shorts/script/critic.py":
@@ -342,6 +339,17 @@ EXCUSES: dict[str, str] = {
     # `tools/sprites/guidebook.mjs` は 2026-11-19 に断りを外した。`heavy_watch.yml` の `fontbake` が、手で押して
     # `guide`（<国>/<街>）を入れた回に、その面の書き出しへ当てる（#1292。作業箱で書き出すと置き場が尽きる日がある）。
     # 毎 PR には載せない——借りた写真を Wikimedia から落として敷くので、あちらが 429 を返す日に関係のない PR が赤くなる
+    "tools/game/playthumbs.py":
+        "遊び方の面（`/play`）に出す絵の小さい写しを焼く道具で、`--check` は写しが元の絵と表に合うかを見る。"
+        "**島のくらしの絵（`site/public/game/`）か `site/content/playArt.json` を描き直したときに手で回す**"
+        "（焼き直しと一緒に回すもので、絵を触らない PR では答えが変わらない。2026-12-08）",
+    # 2026-12-09: 上の断りは CI で「古い」と言われていたが、走ってはいなかった。`game_rules_selftest.mjs` が
+    # 知らせの字に道具の名前を書いていて、棚卸しがそれを子の呼び出しと数えていた（字のほうを直した）。
+    # その赤の陰で、同じ版で足した `scenedish.py` が「どこからも走らず断りも無い」まま見えていなかった
+    "tools/game/scenedish.py":
+        "島の上で持たせる料理の小さい写し（`site/public/game/dish-128/`）を焼く道具で、`--check` は写しが元の絵と"
+        "合うかを webp のバイト列で見る。**料理の絵（`site/public/game/dish/`）を描き直したときに、焼き直しと一緒に"
+        "手で回す**（`playthumbs.py` と同じ形。絵を触らない PR では答えが変わらない。2026-12-09）",
     "tools/sprites/dexspot.mjs":
         "図鑑の札の「今日いるところ」を1枚ずつ開いて見る。`dexdays.mjs` と同じく"
         "本番の口が要る（2026-09-19）",

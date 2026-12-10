@@ -9,7 +9,8 @@
   ルーティングは `functions/src/islandApi.ts` の1本の関数の中で、
   `method` と `path` を上から順に照合している。Express のルータは使っていない
 - 口の枝は3つのファイルに分かれている。`cards.ts`（`/cards`）、
-  `donors.ts`（`/donors`）、`remote.ts`（`/remote`）
+  `donors.ts`（`/donors`）、`remote.ts`（`/remote`）。島のくらし（`/game/*`）は
+  `game/http.ts` に分けてある（15章）
 - 入れ物（コレクション）の設計は [`island-db.md`](./island-db.md)。
   **この文書は口の一覧で、データの設計ではない**
 
@@ -54,7 +55,7 @@
 | `GET` | `/fund/spends` | 出費の続き。`?limit=`（既定12・最大120）・`?before=`（`<日付>_<書類ID>`） |
 | `POST` | `/fund/spends` | 出費を1行。`{day, title, yen}` |
 | `DELETE` | `/fund/spends/{書類ID}` | 出費を1行消す |
-| `POST` | `/fund/goals` | 目標をはじめる。`{from, label, yen}`。**書類IDは `from`**。前のは**ここが閉じる** |
+| `POST` | `/fund/goals` | 目標をはじめる。`{from, label, yen, use?}`。**書類IDは `from`**。前のは**ここが閉じる**。`use`（使いみち。120字まで。決定の記録 0050）は送ったときだけ書き換わり、空の字で消える |
 | `DELETE` | `/fund/goals/{from}` | **打ち間違えた**目標を消す（「終わらせる」道ではない） |
 | `POST` | `/fund/chats` | 取りこぼしたスパチャを1件。`{day, yen, who}` |
 | `DELETE` | `/fund/chats/{書類ID}` | スパチャの控えを1件消す |
@@ -159,9 +160,10 @@
    出す名前も額も本文も**台帳から組む**（`remote.ts` の `PLACES` と同じ考え）。
    島の投げ銭は `islandSiteTips` から組み、**履歴に出るもの（本番で、いまも
    `paid`）だけ**を出す。テストの支払いを本番の配信に出さない（決定の記録 0017 の7）。
-   配信には **Doneru の donation と同じ形**で出る（`GET /alertbox/{合言葉}/replay` の
-   `show.kind` が `donation`。島の投げ銭のアラートと同じ描きかた。
-   `app/alertbox/connectors/IslandTipConnector.ts`）
+   配信には**島の投げ銭のアラートと同じ形**で出る（`GET /alertbox/{合言葉}/replay` の
+   `show.kind` が `island`。アラートはつなぎ口と同じ `island-` の頭の通知で組むので、
+   Doneru の donation と同じ描きかたで、額の後ろは呼び名。
+   `app/alertbox/connectors/replay.ts`。決定の記録 0034）
 2. **二度押しで二度出ない。** 同じ1件を1分のうちにもう一度頼まれたら、
    印（`seq`）を進めずに `already: true` を返す。画面のほうでも、出したあと
    1分は押しどころが戻らない（**片方が外れても配信に2回出ない**）
@@ -195,14 +197,23 @@
 （`site/content/stays.ts`）が持ち、付箋はテーマ付きの `/stickies` だけになった。
 `notes` のために、島を開くたび付箋を200件読んでいた。
 
+#### `fundGoal` — 応援所の上に出す、いまの目標（2026-12-08。決定の記録 0050）
+
+`{label, use?}` か `null`。貯金箱の焼き直し（`island/state.fund.box.goal`）に入っている、いまの目標の**名前と使いみちだけ**
+（額・日付・人を指す値は入れない）。作るのは `functions/src/tip.ts` の `tipGoalOf`。使いみち（`use`）は目標の行
+（`islandFundGoals/{from}.use`）で、机（`/me/desk` の貯金箱）が `POST /fund/goals` の `use` で書く。書いていなければ欄ごと無い。
+応援所は名前があれば「いまの目標は「名前」です！」の行を出し、使いみちはあるときだけその下に出す（`site/components/tip/TipUse.tsx`。
+#1469 の受け入れ 2回目のあやとの文面。2026-12-09）。`null`・読めないときは、札の題と決まった1行だけ。
+
 #### `limits` — 字の長さは、ここが正（2026-10-13）
 
-`{note, reply, name, link, planTitle, tipYenMin, tipYenMax, tipMessageMax}`。**定数だけで、人を指す値は1つも入らない**
+`{note, reply, name, link, planTitle, tipYenMin, tipYenMax, tipMessageMax, tipWishMax}`。**定数だけで、人を指す値は1つも入らない**
 （だから CDN にも焼いてよい）。
 
 `tip` で始まる3つは、島で受ける投げ銭（13章）の**額の幅と字数**で、正は `functions/src/tip.ts`
-（`TIP_YEN_MIN`・`TIP_YEN_MAX`・`TIP_MESSAGE_MAX`）。`tipYenMax` はあやとの決めた上限ではなく、
-Stripe の1回の上限（13章）。`/tip` の画面は3つそろって届くまで払わせない（`site/components/tip/yen.ts` の `tipLimitsOf`）。
+（`TIP_YEN_MIN`・`TIP_YEN_MAX`・`TIP_MESSAGE_MAX`・`TIP_WISH_MAX`）。`tipYenMax` はあやとの決めた上限ではなく、
+Stripe の1回の上限（13章）。`/tip` の画面は額と字数の3つがそろって届くまで払わせない（`site/components/tip/yen.ts` の `tipLimitsOf`）。
+`tipWishMax`（キャラクターの希望の字数。決定の記録 0050）が無い古い口では、画面は希望の欄を出さない。
 
 画面は長いあいだ同じ数字を自分で持っていた——`site/components/live/Notes.tsx` の
 `const MAX = 120;` に「**サーバー側の `MAX_NOTE_LEN` と同じ**」と書き添えて。
@@ -384,14 +395,57 @@ slug）・`videoIds`。**出した人も、ハートも、段（提案→これ�
 
 | メソッド | パス | 誰が | 何を |
 | --- | --- | --- | --- |
-| `GET` | `/stickies` | 誰でも | **テーマに**貼られた付箋。`?theme=` で1つ、無ければ横断の新着。`?archived=1` と `?seen=1` は**あやとだけ** |
+| `GET` | `/stickies` | 誰でも | **テーマに**貼られた付箋。`?theme=` で1つ、無ければ横断の新着。**非公開の付箋は1枚も返さない**（下）。`?archived=1` と `?seen=1` と `?private=1` は**あやとだけ** |
 | `GET` | `/stickies/waiting` | あやとだけ | **まだ何もしていない**付箋の数と、その id。本文も名前も返らない（机の札のバッジ） |
-| `POST` | `/stickies` | 誰でも | テーマに付箋を貼る（2,000字まで。**1日の枚数は数えない**——あやと 2026-11-04「不正が出てきてからで良い。いまは性善説でまわってる」。荒れたら戻す）。**絵を付けるならログイン**（下）。**締め切った宛先は 409**（下）。リンクは1本だけで、**2,048字を超えたら `400 bad link`**（切らない。12章） |
+| `POST` | `/stickies` | 誰でも | テーマに付箋を貼る（2,000字まで。**1日の枚数は数えない**——あやと 2026-11-04「不正が出てきてからで良い。いまは性善説でまわってる」。荒れたら戻す）。**絵を付けるならログイン**（下）。**締め切った宛先は 409**（下）。リンクは1本だけで、**2,048字を超えたら `400 bad link`**（切らない。12章）。**`private: true` で非公開**（下。こちらは1日5通）。**パスワード・カード・メール・電話番号は断る**（下） |
 | `POST` | `/stickies/:id/heart` | 誰でも | ハート。**もう一度押すと外れる**（1日120回） |
-| `POST` | `/stickies/:id/reply` | あやとだけ | 返信する。空で送ると取り消し |
+| `POST` | `/stickies/:id/reply` | あやとだけ | 返信する。空で送ると取り消し。**字数では切らない**（あやと 2026-12-08「返信の文字制限解除してほしい」。前は300字で、長い返信が文の途中で黙って切れていた）。残した上限 10,000字は Firestore の書類1枚（1MiB）を守る安全柵で、**超えたら切らずに `400 too long`**（書き込み0）。画面の欄は `GET /state` の `limits.reply` から受ける |
 | `POST` | `/stickies/:id/seen` | あやとだけ | **既読にする・戻す**（読んだが返さない）。付箋は1文字も変わらない |
 | `POST` | `/stickies/:id/archive` | あやとだけ | しまう・戻す。**消えない** |
 | `DELETE` | `/stickies/:id/pic` | あやとだけ | 貼られた絵だけを外す。**置き場の実体も消える**（字は残る） |
+
+### 非公開の付箋（応援所の問い合わせ。2026-11-29・#1480・決定の記録 0027）
+
+**同じ `POST /stickies` に `private: true` を付けて送る。** 入れ物も同じ `islandNotes`。
+ログインしなくても送れる。面は応援所の「困ったとき」（`site/components/live/TipHelp.tsx`）。
+
+| | 公開の付箋 | 非公開の付箋 |
+| --- | --- | --- |
+| 公開の一覧（`?theme=`・横断・ハート順） | 出る | **出ない**（落とすのは `listStickies` の1か所） |
+| あやとの机 | 「付箋に返事」の棚 | 同じ棚に「非公開」の札つきで混ぜる（`GET /stickies?private=1`。あやとだけ・`no-store`） |
+| まだ返していない数（`/stickies/waiting`） | 入る | 入る（**届いたことは札の数で分かる**） |
+| 書いた本人の一覧（`?mine=1`） | 出る | 印（`private: true`）つきで出る。届け先と手がかりは出ない |
+| ハート | 押せる | **404**（無いのと同じ） |
+| リンク・絵 | 貼れる | **400 `private takes text only`** |
+| 返事の届け先（`contact`。メール1つ） | 無い | 書かなくてよい。形が違えば `400 bad contact` |
+| 手がかり（`env`） | 無い | 本人が選んだときだけ。`device`・`browser`・`screen` は決まった字から、`error` は小文字の英数字と `_`。ほかの欄・値は `400 bad env`（UA の字そのものは受けない） |
+| 罠（`hp` が空でない・`t` が無いか 2,000ミリ秒未満） | 見ない | **`400 bad form`** |
+| 1日の枠 | 数えない | **1人5通**（uid か端末ID）・**島ぜんぶで100通**。超えたら `429 too many asks today` |
+| しまう（`/archive`） | 消えない | **届け先と手がかりを消す**（本文は残る。戻しても届け先は戻らない） |
+
+**本番で1回通す**のは `tip_e2e.yml` の `what=ask`（中身は `tools/tip/tip_ask.mjs` の頭）。試しの人（`tipTest`）で `/tip` の
+「困ったときはこちら」→「運営にだけ聞く」から1通送り、机の口（`?private=1`・`/stickies/waiting`）に届く・公開の一覧（お題 `tip`・横断・ハート順）と
+ほかの人の口（丸腰・試しの人の 403、ハートの 404）に出ない・関所（罠の欄・カードの番号の形・公開の付箋のメール）が書き込み0件で断る、を数え、
+試しの人の付箋・1日の枠・islandUsers・Auth を消して、残っていたら赤。表は job summary と注記に数と種類だけ。
+付箋を書いても知らせは飛ばない（口は書くだけで、書き込みで起きる関数も無い）。同じ1本を偽の口で回す見張りと、
+守りを外した写しの対照は `functions/selftest/sticky_ask_selftest.mjs` の 13・14。
+
+### どの付箋にも入れさせない字（2026-11-29・#1480）
+
+`functions/src/askGuard.ts`。本文と名乗りの両方を見る。見る前に全角を半角に寄せる（NFKC）。
+
+| 字 | 公開 | 非公開 | 返り |
+| --- | --- | --- | --- |
+| カードの番号（13〜19桁で Luhn が通る） | 断る | 断る | `400 {error: "secret", kind: "card"}` |
+| パスワード・暗証番号のあとに値（数字か記号を含む4字以上） | 断る | 断る | `kind: "password"` |
+| 確認コード・認証番号・セキュリティコードのあとに3〜8桁 | 断る | 断る | `kind: "code"` |
+| 鍵（JWT・`Bearer`・`sk_live_`・トークンのあとに値） | 断る | 断る | `kind: "token"` |
+| メールアドレス | 断る | 通す | `400 {error: "contact", kind: "email"}` |
+| 電話番号（0 で始まる10〜11桁・`+81`） | 断る | 通す | `kind: "phone"` |
+| 絵（お題 `tip` だけ） | 断る | — | `400 no picture here` |
+
+**語だけでは断らない。**「パスワードを忘れました」「確認コードが届きません」は通る
+（`functions/selftest/sticky_ask_selftest.mjs` が対照として貼って見る）。
 
 ### 締め切った宛先には貼れない（2026-10-12）
 
@@ -483,10 +537,24 @@ Functions を配り直さなくても貼れるようにしてある（`THEME_ID`
 | メソッド | パス | 誰が | 何を |
 | --- | --- | --- | --- |
 | `POST` | `/me` | ログイン済み | 島での見え方を保存する（`nickname` / `showName` / `showPhoto`）＋**チャンネルを結ぶ**（`ytToken`） |
+| `GET` | `/me/wardrobe` | ログイン済み | 自分のキャラクターの着せ替えの棚（`{character, wearing, outfits}`。結んでいない・居ない・2人当たるときは `{character: null}`） |
+| `POST` | `/me/wardrobe` | ログイン済み | 棚の1枚を着る（`{outfit}`）。**1日30回**。いま着ている絵をもう一度押しても数えない |
 
-**キャラクターは本人に選ばせない。** 誰にどの絵かはあやとの表が決めていて
-`site/content/residents.ts` に焼いてある。本人に選ばせると、他人の絵を
-自分のものにできてしまう。
+**どのキャラクターが誰のものかは、本人に選ばせない。** 誰にどの絵かはあやとが
+決めていて、本人の口は結んだチャンネル（`islandUsers.channelId`）と
+`islandCharacter.channelId` の一致でしか引かない。本人に選ばせると、他人の絵を
+自分のものにできてしまう。**本人が選べるのは、自分のキャラクターの棚の中で
+「いま着る絵」だけ**（`docs/island-character.md` 5章。中身は `functions/src/wardrobe.ts`）。
+
+棚に足す・名前を付ける・着せる・消すのは**あやとだけ**:
+
+| メソッド | パス | 何を |
+| --- | --- | --- |
+| `GET` | `/characters/{id}/wardrobe` | 棚と、いま着ているもの |
+| `POST` | `/characters/{id}/wardrobe` | 棚に1枚足す（役どころは1つずつ。棚が空なら先にいまの1組を1枚目に入れる） |
+| `POST` | `/characters/{id}/wardrobe/{絵のid}` | 1枚に役どころを足す・名前を直す（着ている1枚なら島にも写し、そのときだけ机の一覧を差し替える1人ぶん `character` も返す） |
+| `POST` | `/characters/{id}/wardrobe/{絵のid}/wear` | 着せる |
+| `DELETE` | `/characters/{id}/wardrobe/{絵のid}` | 1枚を消す（着ている絵は 409） |
 
 ### チャンネルを名乗らせない（2026-10-13）
 
@@ -528,7 +596,19 @@ OAuth アクセストークン）だけで、口が
   島を開くたびに往復すると割り当てを削る。そのとき `channelId` は
   **触らない**（消しもしない）
 - 確かめが取れなかった回（トークンが腐っている／YouTube が落ちている）も同じ。
-  **区別しない**——どちらでも「確かめられなかった」だけなので、書けば嘘になる
+  **書くか書かないかは区別しない**——どちらでも「確かめられなかった」だけなので、書けば嘘になる
+- **ただし理由は捨てない（#1469）。** `ytToken` が来た回だけ、答えに
+  `link: {ok: true}` か `link: {ok: false, why}` を足す。`why` は5つ:
+  `scope`（同意画面で YouTube のチェックが無い）・`quota`（YouTube の割り当て・混み）・
+  `no-channel`（そのアカウントにチャンネルが無い）・`bad-token`（合言葉が腐っている・
+  **島のクライアントに出た合言葉でない**）・`down`（それ以外）。
+  画面はこれだけを見て、文とボタンを分ける（`site/components/live/SignIn.tsx` の `ChannelFix`）。
+  空の body の回は `link` を返さない
+- **合言葉の発行先を先に見る。** `oauth2.googleapis.com/tokeninfo` の `aud`/`azp` が
+  島の OAuth クライアント（`youtubeOwner.ts` の `ISLAND_CLIENT`）でなければ、YouTube を叩かずに
+  `bad-token`。`mine=true` だけだと、よそのアプリに渡した合言葉で結べた
+- ログは `youtube mine failed <why> <どこで> <状態番号> <理由の英字>` と、うまくいった回の
+  `youtube mine ok` だけ（合言葉・チャンネルID・Google の文面は出さない）
 - 見張り: `functions/selftest/me_channel_selftest.mjs`（対照つき）
 
 ## 8. どねID の紐付け（#190）
@@ -803,6 +883,8 @@ node functions/selftest/api_trust_selftest.mjs --routes
 | `POST /remote` | 席の `owner` と `uid` を取引の中で突き合わせ |
 | `POST /roulette/{席}/…` | 同じ（5本とも `owner !== uid` なら 404） |
 | `POST /fund/replay` | **送られてきた字は1文字も通らない。** 受け取るのは「どの1件か」だけ |
+| `GET /tip/status` | 記録の `uid`、無ければ Stripe の Session の `metadata.uid`（この口が入れた印）を、合言葉の uid と突き合わせ。**違えば、無いときと同じ 404**（13章） |
+| `POST /tip/checkout` | 合言葉の uid と `islandUsers/{uid}.channelId`。**送られてきた `channelId`・名前・uid は見ない**（13章） |
 
 ### 塞いだもの（2と4の答え）
 
@@ -890,14 +972,65 @@ node functions/selftest/api_trust_selftest.mjs
 
 ## 13. 島で受ける投げ銭（`/tip/*`。決定の記録 0017・#1405）
 
+**名前**（決定の記録 0024）: 面（`/tip`）は「あやと配信の応援所」、投げ銭の呼び名は「ちゅ～る」（**1円＝1ちゅ～る**）、掛け声は「ないちゅ～る👏👏👏」。
+視聴者さんに見える字は、サイトと配信のアラート（`app/alertbox`。書き出しが同じファイルを読み込む。決定の記録 0033）は `site/content/tip.ts`、
+Functions は `functions/src/tip.ts` の `TIP_NAME`・`TIP_PLACE`・`TIP_CHEER` から引く
+（2か所が同じ字かは `functions/selftest/tip_selftest.mjs` の 3b）。道・口・表・コードの名前は「tip」のまま。
+
+**公開のしかた**（決定の記録 0035）: `/tip` は直に開けば使える。**島の面・フッター・「Doneru で応援する」・サイトの地図からリンクせず、
+検索にも出さない**（`robots: noindex, nofollow`）。道をつなぐのは、Google の審査（#147）が通ってログインで警告が出なくなってから。
+PayPay の承認は待たない（承認が出た日に、支払い方法の設定で足す。決定の記録 0025）。
+
+**配信エフェクト**（決定の記録 0036・0038）: エフェクトは**島の応援（通知の `id` の頭が `island-`）にだけ**出し、スパチャと Doneru には出さない。
+**どの演出を出すかは、応援する人が応援所で選ぶ。選べる演出は額で変わる**（試作の10個は全部残す）。
+選んだ演出は支払いと一緒に運び、`islandSiteTips` の `effect` に残す（机の「もう一度出す」も同じ演出）。
+**選べるのは、その額までの段の演出すべて**（決定の記録 0039）。選ばなかったときは、下の表の太字の演出を出す。
+**「なし」（`effect: "none"`）はどの額でも選べる**（決定の記録 0050）。選んだ1件は演出を重ねず、名前・額・メッセージのアラートだけが出る
+（`app/alertbox/tipfx/pick.ts`）。「なし」は演出の表（`TIP_EFFECTS`）に入れない印で、サイトと Functions に1つずつ（`TIP_FX_NONE`。3c が突き合わせる）。
+
+| 段 | この段で増える演出 | 選べる数 |
+| --- | --- | --- |
+| 100〜 | なし（演出は出さない。アラートは出る） | 0 |
+| 200〜 | **ふわふわハート** | 1 |
+| 500〜 | **ふちのきらめき** | 2 |
+| 1,000〜 | 星のシャワー・流れ星・**粉雪** | 5 |
+| 2,000〜 | **雪のうず** | 6 |
+| 5,000〜 | 虹と紙吹雪・**大輪の花火** | 8 |
+| 10,000〜 | **オーロラと光の精**・後光と金の花びら | 10 |
+
 | メソッド | パス | 誰が | 何を |
 | --- | --- | --- | --- |
 | `POST` | `/tip/checkout` | ログイン済みで、**YouTube のチャンネルを結んだ人だけ** | Stripe の支払い画面（Checkout Session）を作り、その URL を返す |
 | `POST` | `/stripe/webhook` | **Stripe だけ**（`Stripe-Signature` の署名で見分ける） | 払い終わった知らせを受け、`islandSiteTips` と `islandAlertFeed` に書く。本番の支払いで、そのとき配信していれば、配信のチャットに案内鳥として1行書く（下） |
+| `GET` | `/tip/status?session={Session の ID}` | ログイン済みで、**その支払いを払った本人だけ** | 届いたかを答える。Stripe で払い済みなのに記録が無ければ、知らせと同じ1本で書いてから `recorded` を返す（下「届いたかを確かめる」） |
+| — | 定期実行 `tipReconcile`（毎時17分） | Functions だけ（口ではない） | Stripe と `islandSiteTips` を突き合わせ、知らせが届かなかった1件を書く（下「Stripe と照合する」） |
+
+**払われた1件を書くのは `tip.ts` の `recordPaid` 1本**（決定の記録 0023）。知らせ・確かめの口・照合の3つが同じ取引に入るので、
+どの順に何回来ても1件・豚は1回。どの道で書いたかは `islandSiteTips.via` に残る。
 
 ### `/tip/checkout` が受け取るもの・受け取らないもの
 
-- `body` から読むのは **`yen` と `message` の2つだけ**
+- `body` から読むのは **`yen` と `message` と `effect` と `wish` と `attempt` の5つだけ**
+- `effect` は、その額で選べる演出の id か `none`（上の表）。それ以外は払う前に 400 `{"error":"bad effect"}`。無ければ今までどおり（額の段の演出）
+- `wish` は**キャラクターの希望**（決定の記録 0050）。無くてよい。**100字まで**（`TIP_WISH_MAX`。数え方は `message` と同じ）。
+  字でなければ 400 `{"error":"bad wish"}`、長すぎれば切らずに 400 `{"error":"wish too long"}`。
+  **そのチャンネルのキャラクターがもう島に居れば、黙って捨てる**（`islandCharacter` を `channelId` で引く。読めなければ残す）。
+  残したものは Stripe の `metadata.wish` と `islandSiteTips.wish` にだけ入る。**配信のアラート・チャット・アラートの1枚・ログには出さない。**
+  読むのはキャラクターを作る運営とあやと（机の履歴 `GET /fund/feed` の島の1件に `wish` が付く）
+- `attempt` は**1回ぶんの合言葉**（16〜64字の英数字と `-` `_`。画面が「送る」を1回押すごとに作り、連打・送り直しでは同じ字を送る）。
+  Stripe の idempotency key（`tip-checkout-{uid}-{attempt}`）にするので、**同じ合言葉なら支払い画面は1枚。**
+  同じ合言葉で額やメッセージが違えば 409 `{"error":"attempt reused"}`（画面は合言葉を作り直す）。形が違えば 400 `{"error":"bad attempt"}`。
+  無ければ鍵なしで作る（古い画面）
+- 払い終わったあとの戻り先は `/tip?session={CHECKOUT_SESSION_ID}`（Stripe が Session の ID に置き換える）。
+  画面は `session` で `GET /tip/status` に聞いてから「届いた」を出す（下「画面が戻ってきたときに出すもの」）。
+  前に付けていた `done=1` は外した（画面はもう読まない。#1476・#1477）
+- **支払い方法はコードで絞らない**（決定の記録 0025）。出すものは Stripe のダッシュボードの支払い方法の設定が決める
+  （カード・Apple Pay・Google Pay。**Link は出さない**（決定の記録 0050。ダッシュボードで切る）。コンビニ払いは出さない。PayPay は Stripe の審査のあと）。設定の ID（`pmc_…`）は環境変数
+  `STRIPE_TIP_PMC`（テストの鍵の行は `STRIPE_TIP_PMC_TEST`。下「Stripe の鍵」）で受け、支払い画面を作る鍵と同じ行のものを
+  `payment_method_configuration` に渡す。**無い・形が違うときは渡さない**（アカウントの既定の設定が出る）。
+  後から確定する支払いが設定に入っても、書くのは払い終わった知らせだけ（下「`/stripe/webhook` が守ること」）
+- 支払いの画面の品名は `500ちゅ～る（あやと配信の応援所）`（数は `yen`）、その下の1行は「メッセージを、あやとの配信のアラートに出します」。
+  額は Stripe が円で出す。**「寄付」「ドネーション」と書かない**（決定の記録 0017）
 - **名前は送らせない。** アラートに出す名前は、口が `islandUsers/{uid}.channelId` のチャンネル名を引く（スパチャと同じ）。
   `channelId` を送ってきても見ない（7章「チャンネルを名乗らせない」と同じ）
 - `yen` は整数で ¥100 以上。**1回の上限は置かない**（Doneru も上限なし。あやと 2026-11-23「上限はなくていいですよ」）。守りとして Stripe の1回の上限（¥99,999,999）だけを持つ。外れたら 400
@@ -905,33 +1038,170 @@ node functions/selftest/api_trust_selftest.mjs
 - `message` に禁止ワード（`islandFundConfig/tip.ngWords`。Doneru の禁止ワードを写したもの）が入っていれば 400 `{"error":"ng word"}`。払う前に直せるように、ここで断る。知らせを受けたときにも当て、当たればアラートにはメッセージを出さない（名前と額だけ）
 - チャンネルを結んでいない人は 403（`{"error":"channel required"}`）。画面は「チャンネルを結ぶ」へ案内する
 - 1人1日に作れる支払い画面は100枚まで（`takeQuota`。投げ銭の額の上限ではなく、口を叩きすぎないための栓）
-- 最小額・上限・字数は `GET /state` の `limits`（`tipYenMin`・`tipYenMax`・`tipMessageMax`）で画面に配る。画面は数字を持たない（1章 `limits`）
-- Stripe の鍵（`STRIPE_SECRET_KEY`・`STRIPE_WEBHOOK_SECRET`）が無いあいだは、2本とも 503 `{"error":"tip not configured"}`。鍵は GitHub Secrets から Functions を配るときに `.env` へ書く（空なら書かない）
+- 最小額・上限・字数は `GET /state` の `limits`（`tipYenMin`・`tipYenMax`・`tipMessageMax`・`tipWishMax`）で画面に配る。画面は数字を持たない（1章 `limits`）
+- **支払い画面をどちらの鍵で作るかは、下「Stripe の鍵」の表だけで決める。** 鍵が1本も無いあいだは、3本とも
+  503 `{"error":"tip not configured"}`（未ログインでも）。試しの人なのにテストの鍵が無いときも 503（本番の画面にしない）
+
+### Stripe の鍵（本番とテスト。決定の記録 0029）
+
+鍵は本番とテストの**2本まで**。GitHub Secrets から Functions を配るときに `functions/.env` へ書く（`.github/workflows/firebase-functions-deploy.yml`。
+**空なら書かない・落ちない**）。署名の秘密と支払い方法の設定は、鍵と**同じ行の対**として読む。
+
+| 行 | 鍵 | 署名の秘密（その鍵の Webhook の宛先の `whsec_…`） | 支払い方法の設定（`pmc_…`） |
+| --- | --- | --- | --- |
+| 上 | `STRIPE_SECRET_KEY` | `STRIPE_WEBHOOK_SECRET` | `STRIPE_TIP_PMC` |
+| 下 | `STRIPE_SECRET_KEY_TEST` | `STRIPE_WEBHOOK_SECRET_TEST` | `STRIPE_TIP_PMC_TEST` |
+
+- **本番かテストかは、変数の名前ではなく鍵の字の頭で決める**（`sk_live_`・`rk_live_` は本番、`sk_test_`・`rk_test_` はテスト）。
+  **頭の分からない鍵は使わない。** 同じ種類の鍵が2行にあれば、名前どおりの行（本番は上、テストは下）を使う。
+  いまの「上の行にテストの鍵」は、何もしなくても今までどおり動く
+- **テストの支払いになるのは、試しの人だけ。** 試しの人は、ID トークンの custom claim `tipTest` が真そのもの（`true`）の人
+  （付けられるのは Admin SDK だけ。いまは `tools/tip/tip_e2e.mjs` が作った人だけ）。**体・ヘッダ・クエリは見ない**
+
+  | 鍵 | ふつうの人の支払い画面 | 試しの人の支払い画面 |
+  | --- | --- | --- |
+  | 本番とテストの両方 | 本番 | テスト |
+  | 本番だけ | 本番 | 503（本番の支払い画面を作らない） |
+  | テストだけ（いまの形） | テスト | テスト |
+  | どちらも無い | 503 | 503 |
+
+- **知らせは両方の秘密で照らす**（下「`/stripe/webhook` が守ること」）。対の鍵の頭が分からない秘密では照らさない
+- **Stripe に聞くときは、相手の種類の鍵で聞く**: 確かめの口は Session の ID の頭（`cs_live_`・`cs_test_`）の鍵、手数料は書く1件の `livemode` の鍵。
+  照合は両方の鍵を回す
+- テストの支払いは、どの鍵の形でも**どの合計にも入らない**（豚・`GET /fund`・台帳・机・本番のアラート・配信のチャット。`docs/island-money.md` 1章）
+- 確かめは `functions/selftest/tip_selftest.mjs` の12章（守りを1つずつ外す対照10本つき）
+
+### 本番の鍵に切り替える（決定の記録 0029）
+
+**鍵の値はここにも、issue にも、ログにも書かない。** Secrets の画面に直に入れる。
+
+| 段 | どこで | すること | 確かめ |
+| --- | --- | --- | --- |
+| 1 | GitHub Secrets | いま上の行に入っているテストの3つ（`STRIPE_SECRET_KEY`・`STRIPE_WEBHOOK_SECRET`・あれば `STRIPE_TIP_PMC`）と同じ値を、下の行（`STRIPE_SECRET_KEY_TEST`・`STRIPE_WEBHOOK_SECRET_TEST`・`STRIPE_TIP_PMC_TEST`）に入れる | ここで配り直しても動きは同じ（同じテストの鍵が2行にあるだけ） |
+| 2 | Stripe の本番のダッシュボード | 本番の Webhook の宛先（`https://ayato-arigato.com/island-api/stripe/webhook`）に、知らせの種類5つ（下の表）を入れて作り、その秘密を控える。本番の支払い方法の設定を作る（決定の記録 0025） | テストの宛先は消さない（試しの人の知らせが来る） |
+| 3 | GitHub Secrets | 上の行を本番に入れ替える: `STRIPE_SECRET_KEY` に本番の鍵（`sk_live_…` か `rk_live_…`）、`STRIPE_WEBHOOK_SECRET` に段2の本番の宛先の秘密、`STRIPE_TIP_PMC` に本番の設定の ID（無ければ空） | — |
+| 4 | GitHub Actions | `Deploy Firebase Functions` を回す（`.env` は配るときにだけ書かれる） | ログの `::notice::` に、6つのうち空のものだけが出る |
+| 5 | GitHub Actions | `島の投げ銭を通しで確かめる`（`tip_e2e.yml`）を、入力 `live_smoke` を入れて回す | 支払い画面が `cs_test_`・3回払えてテストのアラートに出る・本番の豚・`/fund`・台帳・本番のアラートが動かない・**印の無い人の支払い画面が `cs_live_`**（下「本番で通して確かめる」） |
+| 6 | 本番 | 次の毎時17分のあと、照合の札（`islandFundHealth/tipReconcile`）を読む（「管理スクリプトを実行」で `tip_reconcile_read`。種類と数だけを注記に1行出す） | `modes` が `["live","test"]`・`ok` が真 |
+
+戻すとき: 上の行にテストの3つを入れ直して（か、上の行を空にして）、段4から回す。
 
 ### `/stripe/webhook` が守ること
 
 - **署名が合わなければ 400 で断り、1バイトも書かない。** 本文は署名を確かめる前に JSON にしない（生の本文で確かめる）
+- **本番とテストの秘密を順に当てる**（決定の記録 0029）。**照らせた秘密の対の鍵の種類と、知らせの `livemode` が違えば 400 `{"error":"mode mismatch"}`**
+  （何も書かない。秘密の入れ違いのまま受けると、テストの支払いが豚に入る・本番の支払いが抜ける）。どちらでも照らせなければ 400 `{"error":"bad signature"}`。
+  照らせる秘密が1つも無ければ 503（Stripe が3日送り直してくるので、入れたあとに受け取れる）
 - **額は Stripe が知らせてきた額だけを使う。** 支払い画面を作るときに画面から来た額は使わない
 - **同じ知らせが何度来ても1件**（書類IDが Checkout Session の ID）
+- **書けなかったら 503 `{"error":"try again"}` を返す。200 で飲まない。** Stripe は 2xx を受け取るまで3日送り直してくる。
+  取引の途中で落ちたなら何も入っていないし、書いた直後に落ちたなら送り直しは `already`（二重にならない）。
+  返金・払い戻し請求を書くのが落ちたときも同じ
+- 受ける知らせの種類は5つ:
+
+  | 種類 | 扱い（ログの札） |
+  | --- | --- |
+  | `checkout.session.completed` | `payment_status` が `paid` なら書く（`written` / `already`）。`unpaid`（後から確定する支払いのまだ）は書かない（`processing`） |
+  | `checkout.session.async_payment_succeeded` | 後から確定する支払いが払い終わった。**completed の払い済みと同じ道で書く** |
+  | `checkout.session.async_payment_failed` | 後から確定する支払いが落ちた。**書かない**（「失敗」の行も作らない。`failed`） |
+  | `charge.refunded`（全額だけ） | `status` を `refunded` に |
+  | `charge.dispute.created` | `status` を `disputed` に |
 - **`livemode` が偽（テスト環境）なら、テスト用の合言葉の `islandAlertFeed` にだけ書く。** 台帳・貯金箱・本番のアラートに入れない
 - 返金（`charge.refunded`）と払い戻し請求（`charge.dispute.created`）は、`islandSiteTips.status` を直す。アラートには出さない
 
-### 配信のチャットに書く（決定の記録 0019）
+### 届いたかを確かめる（`GET /tip/status`。決定の記録 0023）
+
+払ったあとに戻ってきた画面が、**記録に入ったことを確かめてから**「届いた」を出すための口。
+
+- ログイン必須（無ければ 401）。**答えるのは払った本人だけ**: 記録があれば `islandSiteTips.uid`、無ければ Stripe の Session の
+  `metadata.uid`（この口が支払い画面に入れた印。鍵で引くので言い値ではない）が、呼んだ人の uid と同じとき
+- **よその人の支払い・でたらめの ID・形の違う ID・`session` なしは、どれも同じ 404 `{"error":"not found"}`。** 記録が在るかどうかを渡さない。書かない
+- 返すのは `{"state": …, "yen": …}` の2つだけ。額は Stripe の額（記録の `amount` か Session の `amount_total`）。聞く側が額を付けても見ない
+
+| Stripe の Session | 支払い（PaymentIntent） | `state` | 書くか |
+| --- | --- | --- | --- |
+| 記録が在る | — | `recorded` | 書かない（Stripe も引かない） |
+| `complete` かつ `paid` | — | `recorded` | **記録が無ければ `recordPaid` で書く。アラートとチャットも鳴らす**（払った直後の画面なので。あとの知らせは `already`） |
+| `complete` かつ `unpaid` | `processing`・`requires_action` | `processing` | 書かない |
+| `complete` かつ `unpaid` | `requires_payment_method`・`canceled` | `failed` | 書かない |
+| `expired` | — | `expired` | 書かない |
+| `open` | — | `unpaid` | 書かない |
+
+- Stripe を引くのは、記録が無いときだけ。1人1日300回まで（`takeQuota` の `tipstatus`。超えたら 429）
+- **引く鍵は Session の ID の頭**（`cs_live_` は本番の鍵、`cs_test_` はテストの鍵。決定の記録 0029）。頭の分からない ID は 404、
+  その種類の鍵が無ければ 503（Stripe を引かない・書かない）
+- Stripe に届かない・書くのが落ちた → 503（画面は聞き直せばよい）
+- 確かめは `functions/selftest/tip_selftest.mjs` の9章
+
+#### 画面が戻ってきたときに出すもの（`site/components/tip/TipBack.tsx`・`back.ts`。#1469）
+
+**「届きました」を出してよいのは、この口が `recorded` と答えたときだけ。** 戻り先の `done=1`・支払いの画面の終わり・
+演出の終わりでは出さない（あやと「単なるアニメーションの終了をもって、決済完了やお届け完了と判定しないでください」）。
+呼び名（ちゅ～る）は `site/content/tip.ts` の `TIP_NAME` 1か所から引く。
+
+| 口の答え | 紙の字 | 押しどころ |
+| --- | --- | --- |
+| まだ答えが無い | お支払いを確認しています。 | 無い（押しどころの形の薄い板） |
+| `processing` | ちゅ～るをお届けしています！ | 無い（聞き直しを続ける） |
+| `recorded` | ちゅ～るが届きました！応援ありがとうございます。 | もう一回届ける・島へもどる |
+| `unpaid`・`failed`・`expired` | お支払いは、完了していません。 | 入力にもどる（打ちかけのまま）・島へもどる |
+| 404・約1分聞き直しても決まらない（通信の失敗・時間切れ・503・429） | お届け状況を確認できていません。もう一度お支払いせず、確認ボタンを押してください。 | 確認する（押すと1回聞く。答えまで押せない）・島へもどる |
+
+- 聞き直しは、戻ってすぐ1回、決まらなければ 1・2・4・8・15・30秒あけて（足すと約1分）。1回の待ちは8秒まで。404 は聞き直さない
+- 入っていなければ、まず入ってもらう（この口はログインが要る）
+- **打ちかけ（額とメッセージ）は、打つたびにこの端末のこのタブ（`sessionStorage`）に控え、`recorded` のときだけ捨てる。**
+  読み直し・ログインの行き来・支払いの画面から戻る（`cancel_url`・ブラウザの戻る）で打ち直させない。メッセージは端末の外に出さない
+- **「払う」は1本**: 最終確認の紙を開くたびに `attempt` を1つ作り、その紙で何回押しても同じ字を送る。同じ瞬間の2回目の押下は
+  描き直しより先に止める（`api.ts` の `makeGate`）。409 `attempt reused` なら、次は新しい `attempt`
+- 確かめは `site/selftest/tipback_selftest.mjs`（字・聞き直し・打ちかけ・連打・動画で見る。対照つき）と `tools/tip/tip_screens.mjs`
+  （書き出した面を本物のブラウザで動かして、状態ごとに 390px と PC で撮る。数の欄の打つ・消す・ボタン・全角・カンマも、
+  iPhone・Android・PC の真似で始めの数 100・500・1,000 から動かす。#1477）
+- **「困ったときはこちら」の「動画で見る」**（#1480）: 応援所を開いてから「届きました」までを、iPhone・Android・LINE・パソコンの
+  真似で1本ずつ（テストの支払い。字幕は焼いてあり、音は無い）。開いた人の端末の1本を先に出し、**押すまで読まない**
+  （畳んであるあいだは描かない・`preload="none"` とポスター）。置き場は `site/public/tip/howto/`（`device-<端末>.mp4` と
+  ポスター `device-<端末>.webp`。1本 2MB まで）。撮るのは `tools/tip/tip_devices.mjs`（`tip_e2e.yml` を `what=devices`。
+  枝 `review-media/tip-devices` に出る）。**面の押しどころや字を変えたら撮り直して、8つを置き替える**
+- **練習の道を置かない**（決定の記録 0032）: 支払わずに最後まで試す道は作らない。練習の役は、④の最終確認までの本物の面
+  （③に「まだお支払いはされません」）と、上の「動画で見る」が持つ。払っていない1件に「届きました」の紙を出さない
+
+### Stripe と照合する（定期実行 `tipReconcile`。決定の記録 0023）
+
+**知らせ（Webhook）だけに頼らない。** 毎時17分に、Stripe の「Session を作ってから7日以内・`complete`・島の印つき・払い済み」を全部引き
+（100件ずつ、上限20ページ）、`islandSiteTips` と1件ずつ合わせる。中身は `functions/src/tipReconcile.ts`。
+
+| 見つけたもの | すること |
+| --- | --- |
+| 記録が無い | **`recordPaid` で書く（`via: reconcile`）。アラートもチャットも鳴らさない。** 豚には1回だけ足す |
+| 記録が無いが、払ってから30分より新しい | **触らない**（知らせと確かめの口に任せる） |
+| 額・本番かどうか・返金の状態が食い違う | **直さない。** 札に残す |
+| 島の印はあるのに欄が欠けている・書くのがしくじった | 札に残す（しくじりは次の回にもう一度） |
+
+- 結果は札 `islandFundHealth/tipReconcile` 1枚（`docs/island-db.md`）。**数と Stripe の ID の頭（16字）だけ。** 名前・メッセージ・uid・額は書かない
+- 札は `python/tip_watch.py`（`.github/workflows/tip_watch.yml`）が issue 1本に映す（札 `tip-watch`）。
+  書けなかったもの・食い違いがあればあやとを呼ぶ。照合が書いたもの（知らせが届いていない）・札が3時間より古い・見られなかったときも開く。
+  何も無ければ閉じる（`docs/island-tickets.md`「全部には入れない」）
+- **照合は、ある鍵を全部回す**（本番とテスト。決定の記録 0029）。どちらの鍵も、その鍵で見える Session だけを引く。片方の鍵がしくじっても、
+  もう片方は見る（札は `ok` にしない・`why` は `stripe`）。テストの Session は `livemode: false` で書き、豚にも台帳にも入れない
+- 確かめは `functions/selftest/tip_selftest.mjs` の11章と `python/tip_watch_selftest.py`
+
+### 配信のチャットに書く（決定の記録 0019・0024）
 
 **本番の支払いを `written` で書けたとき、そのとき配信していれば、** 配信のチャットに
 チャンネル「あやと島案内鳥」として1行書く（`functions/src/tip.ts` の `tipChatLine`）。
 
 ```
-〇〇さん ¥1,000 島の投げ銭ありやと！「メッセージ」
+〇〇さん、500ちゅ～る、「今日も配信ありがとう！」ないちゅ～る👏👏👏
+〇〇さん、500ちゅ～る、ないちゅ～る👏👏👏
 ```
 
 | ところ | 入れるもの |
 | --- | --- |
-| 〇〇 | アラートに出す名前（口が `islandUsers` から引いたもの）。無ければ「名無しさん」（「さん」を重ねない） |
-| 額 | Stripe が知らせてきた額。3桁で区切る（`¥1,000`）。アラートの `yen` と同じ数 |
-| 「メッセージ」 | アラートに出す字。無い・禁止ワードに当たったときは「」ごと出さない |
+| 〇〇さん | アラートに出す名前（口が `islandUsers` から引いたもの）に「さん」。無ければ「名無しさん」。**名前がもう「さん」で終わっていれば足さない** |
+| 500ちゅ～る | Stripe が知らせてきた額（1円＝1ちゅ～る）。3桁で区切る（`1,000ちゅ～る`）。アラートの `yen` と同じ数 |
+| 「メッセージ」 | アラートに出す字。無い・禁止ワードに当たったときは「」ごと出さない（2行目の形） |
+| ないちゅ～る👏👏👏 | 掛け声。いつも最後に付ける |
 
-いちばん長くても 161字（名前 64字・¥99,999,999・メッセージ 70字）で、YouTube のチャットの1行の上限（200字）に収まる。切らない。
+いちばん長くても 166字（UTF-16。名前 64字・99,999,999・メッセージ 70字。絵文字は2つずつ）で、YouTube のチャットの1行の上限（200字）に収まる。切らない。
 
 | こうなら | チャット | ログ（`tip chat: …`） | 知らせへの返事 |
 | --- | --- | --- | --- |
@@ -939,6 +1209,8 @@ node functions/selftest/api_trust_selftest.mjs
 | 配信していない | **書かない。あとからまとめもしない** | `not-live`（info） | 200 |
 | テストの支払い（`livemode` が偽） | 書かない。配信も探さない | 出さない | 200 |
 | Stripe の再送（`already`） | 書かない | 出さない | 200 |
+| 確かめの口（`GET /tip/status`）が先に書いた | 確かめの口が1回書く（あとの知らせは `already` で書かない） | `said` など | 確かめの口は 200 |
+| 照合（`tipReconcile`）が書いた | **書かない**（知らせない札） | 出さない | — |
 | 案内鳥の鍵（`YOUTUBE_GUIDE_REFRESH_TOKEN`）が無い | 書かない。配信も探さない | `no-key`（warn）を1行 | 200 |
 | YouTube が断った | 書き直さない | `failed (403 forbidden)` の形。状態番号と理由の札だけ（warn） | 200 |
 | YouTube が `TIP_CHAT_WAIT_MS`（4秒）で返ってこない | 待たずに返す | `timeout`（warn） | 200 |
@@ -950,20 +1222,222 @@ node functions/selftest/api_trust_selftest.mjs
 - **ログに名前・額・メッセージ・書いた1行を出さない。** 出すのは結果の名前と、断られたときの状態番号・理由の札だけ
 - YouTube の1日の割り当て（2026-11-23 に YouTube の表で確かめた）: 配信を探す `liveBroadcasts.list` が1単位、書く `liveChatMessages.insert` が20単位。**配信は投げ銭ごとに探し直す**（使い回すと、配信を始めてから5分のあいだ「配信していない」が残る）。配信中の投げ銭1件で21単位、配信していないときの1件で1単位
 - 案内鳥は、あやとのチャンネルでモデレーターにする（書いた1行が確認待ちに回されないように。#1405）
-- 確かめは `functions/selftest/tip_selftest.mjs` の5章。守りを1本ずつ外す対照は `TIP_BREAK=chat…`
+- 確かめは `functions/selftest/tip_selftest.mjs` の5章（字の形・3桁・「さん」・いちばん長い1行）。守りを1本ずつ外す対照は `TIP_BREAK=chat…`
 
 ### アラート画面へは、この口を通さない
 
 アラート画面は `islandAlertFeed/{合言葉}` を Firestore のリアルタイム購読で直に読む（約1秒）。
 口を何秒かおきに読む形にしないのは、あやとが「12秒では遅い」と退けたから（決定の記録 0017）。
 
+### 配信のアラートの字（決定の記録 0033）
+
+**島の投げ銭だけ、額の後ろを呼び名にする。** スパチャと Doneru は円のまま。
+
+| 出どころ | 名前の札の2行目（¥1,000 のとき） |
+| --- | --- |
+| 島の投げ銭 | `1,000ちゅ～る ありやとう！！`（数は `islandAlertFeed` の `yen`。1円＝1ちゅ～る） |
+| スパチャ | `1,000円 ありやとう！！`（通貨の字。JPY は「円」） |
+| Doneru | `1,000円 ありやとう！！` |
+
+- 3桁の区切りは、どの出どころも同じ形（`1,000`・`10,000`）
+- 呼び名は `site/content/tip.ts` の `TIP_NAME` を、アラートの書き出しがそのまま読み込む。**アラートの中に字で写さない**
+- 島の投げ銭かどうかは、つなぎ口（`app/alertbox/connectors/IslandTipConnector.ts`）が付けた通知の `id` の頭 `island-` だけで見る（`connectors/sources.ts` の `isIslandTip`）。通知に出どころの欄は無い
+- 机の「もう一度出す」も同じ字で出る（決定の記録 0034）。口（`GET /alertbox/{合言葉}/replay`）が島の1件を `show.kind: "island"` で返し、
+  アラートが `island-replay-<印>` の通知で組む（`app/alertbox/connectors/replay.ts`）。スパチャと Doneru のもう一度出すは `replay-<印>` で、円
+- 確かめは `app/alertbox/__tests__/islandUnit.test.ts`（3つの出どころ・分けを外した写しの対照・字を写していないこと・もう一度出すの3つと対照）と、
+  投げ銭アラートの確かめ（`.github/workflows/alert_check.yml`）の字の切れの行（長い組を島の投げ銭で撮る）・島とスパチャの見比べ（`from-<テーマ>.png`）
+
 ### 本番で通して確かめる
 
 テストの Stripe で払ってから、テスト用の合言葉のアラートに出るまでを、本番の面と口で通すのは
 `.github/workflows/tip_e2e.yml`（手で押す。中身と、本番に何を書いて何を消すかは `tools/tip/tip_e2e.mjs` の頭）。
+試しの人には custom claim `tipTest: true` を付けるので、**本番の鍵に替えたあとも、この回はテストの支払いで回る**（上「Stripe の鍵」）。
+ID トークンに印が載らなかったとき・支払い画面が `cs_live_` だったときは、払わずに止まる。
+異常系（払った直後にタブを閉じる・支払いの画面で戻る・「払う」の連打・でたらめの `session`・よその人の `session`）も同じ回で数える。
 表は job summary、録画は枝 `review-media/tip-e2e`。
 
+**本番の口**（入力 `live_smoke`。**既定は切ってある**。本番の鍵に切り替えた日に入れる）: 印の**無い**試しの人をもう1人作り、
+`POST /tip/checkout` で支払い画面を1枚だけ作って、**Session の ID の頭が `cs_live_` か**を見る。画面は開かない・払わない
+（本番の Session は払わずに置けば24時間で切れる。払われないので `islandSiteTips` にも照合にも入らない）。ID と URL は印字せず、頭の字だけを表に出す。
+試しの人は終わりに消す。上の行がまだテストの鍵なら `cs_test_` になり、この行は落ちる。
+
+**合格の線（5秒）は、払ってからアラートが出始めるまで**（面のログ `notificationDisplayed`。#1477）。高い段は名前の札が
+演出のあとに出る作り（札は4秒遅れて出る）なので、札が見えるまでは線にせず、表に控える。
+
 ---
+
+## 14. 応援所の道のり（`/steps`。2026-11-29・#1480・決定の記録 0028）
+
+| メソッド | パス | 誰が | 何を |
+| --- | --- | --- | --- |
+| `POST` | `/steps` | 誰でも | 段を1つ数える。受け取るのは `step`（`functions/src/steps.ts` の `STEPS` のどれか）と `cid` だけ。**同じ端末・同じ段・同じ日（日本時間）は1回だけ**（2回目は `{counted: false}`）。表に無い段は `400 bad step`、端末IDの形が違えば `400 bad cid` |
+
+- **ほかの欄は読まない。** 本文・名前・メール・カード・トークン・uid を載せて送っても、どこにも入らない
+  （`sticky_ask_selftest.mjs` が仕込んで、置き場ぜんぶを探して0を見る）
+- 書くのは `islandSteps/{日}` の段の人数と、`islandRate/step-<段>_<日>_<端末ID>` の印だけ（`docs/island-db.md`）
+- **読む口は無い。** 数は毎晩の島の集計（`python/island_daily_stats.py`）が、きのうの1行をログと `::notice::` に出す
+- 画面は `site/lib/steps.ts` の `step("open")` の1行で呼ぶ（返事を待たない・`keepalive`）
+
+### 試しの回は数えない（2026-11-30・決定の記録 0037）
+
+- **端末IDの頭が `tiptest-`（`functions/src/steps.ts` の `TEST_DEVICE.prefix`）の端末の段は、どの段も数えない。** 印も数も書かず、
+  返りは `{counted: false}`（2回目と同じ形）。ログインの前の段も同じ。決めるのは `countStep` の1か所。ふつうの端末の ID
+  （`crypto.randomUUID()`）はこの頭にならない
+- 本番の面を開く道具（`tools/tip/`）は、ブラウザの箱を `tools/tip/test_device.mjs` の `tipContext` でだけ作り、面より先に端末IDをこの頭に置く。
+  回したあと、その回の端末の印が0枚かを表に出す（`tip_e2e.yml` の job summary）
+- 見張りは `sticky_ask_selftest.mjs` の 12・13（試しはどの段も数えない／対照のふつうの端末は同じ送りかたでどの段も数える／分けない写しと落としすぎる写しで狙った足だけが赤い）
+
+## 15. 島のくらし（`/game/*`。#1633・`docs/island-game.md`）
+
+ブラウザで遊ぶ「島のくらし」の口。決まりは `docs/island-game.md`（G-20〜G-143。第2版の趣味のレベル・島クエスト・売店・ペットは G-108〜G-143 と決定の記録 0068）、
+送る形・返す形（`Act`・`MarketAct`・`ActResult`・`Me`・`IslandState`・`MarketBoard`）と数は
+`site/content/game.ts` が正で、口は機械で写した `functions/src/game/rules.gen.ts` を読む。
+入れ物は `docs/island-db.md` 4.2 の h。中身は `functions/src/game/`（`islandApi.ts` は振り分けだけ）。
+
+| メソッド | パス | 誰が | 何を |
+| --- | --- | --- | --- |
+| `GET` | `/game/island` | 誰でも（CDN に60秒） | 島の開き（`IslandState`: 島ぜんぶの数え（受け取った料理の皿数 `cooks`・冒険の長さごとの回数 `errands`・収穫した作物の個数 `harvests`。豊作の分も）・開いた施設と建った名所の時刻 `open`・共同クエストが始まったときの数 `base`（中身の鍵 → 数）と人数 `people`・`first`）。前のまとめから1分たっていれば、数え札をまとめ直してから返す（`stepIsland`）。施設の島クエストは種類ごと（かまど・畑・野鳥）に、次の1つ（`nextFacility`）だけが進む。名所の予定地は一斉に置かない: 島で最初に受け取ったまとめの時刻（`first`）から、見た日の順に1日に1軒、建設中が `QUEST.maxBuilding`（3）軒より少ないときだけ置く（`nextPlot`）。始まった・置かれたまとめで、中身の鍵ごとのそのときの数と、直近 `QUEST.activeDays`（7）日に遊んだ人数（最低1人）を控える（遊んだ人の uid は返さない）。進みは鍵ごとに「いまの数 − `base`」（`questProgress`。冒険は長さごとに数え、長い冒険で短い冒険の数は埋まらない。`*` はその種類の合計）、要る数は基準の数 × 人数の係数（`questGoal`・`questScale`）。**始まった・置かれたまとめでは開かない。開いたものは閉じない。`base`・`people` に一度書いた数は変えない** |
+| `GET` | `/game/market` | 誰でも（CDN に30秒・温かいインスタンスでも30秒） | 売り台（`MarketBoard`）。品と段ごとの残りだけで、**出した人は返さない**。期限の過ぎたものは数えない |
+| `GET` | `/game/me` | ログイン済み・関所つき | 自分のくらし（`Me`）。はじめての人には `STARTER`（はじめの作物の種の袋を含む）と最初のレシピと、はじめのジュエル（`SKIP.starterJewels`。台帳の `starter`）で作る。第2版の欄は、趣味ごとの累計の経験値 `xp`（レベルは `hobbyLevel`・`levelOf` で読む）・図鑑 `dex`・種の袋 `seeds`・開いている野鳥ごとの用事 `hens`・ペットの満腹度と病気 `petState`・売店のきょうの残り `stall`（買える数・売れる数・受け取れるコイン）。`errand` は第1版の画面のための写し（出かけている用事のうち、いちばん早く終わるもの。画面の組み直しで消す）。第1版のくらしは読むときに読み替える（冒険の1本は1羽目の野鳥へ。注文の板と棚は読まず、次に書くときに消す）。`character`（描いたキャラクターを持つ人か。近景で描いた姿で歩くか、あやとの決まった姿で歩くかを分ける。着せ替えで持った品をキャラクターへ写すかと同じ引き当て）は、この答えにだけ付ける。持っていれば近景の印の通行証（`gameWalkPass/{uid}`。`docs/island-game.md` G-103）を置き、持っていなければ消す。**山札の種は返さない** |
+| `POST` | `/game/act` | ログイン済み・関所つき | 1操作（`Act`）→ `ActResult`。操作の一覧は下の「操作（`POST /game/act`）」。歩いた距離（`pet.walk`）だけは、1日の枠をほかの操作と分ける（`game-walk`） |
+| `POST` | `/game/market` | ログイン済み・関所つき | 市場の1操作（`MarketAct`: `list` / `cancel` / `buy` / `claim`）→ `ActResult` |
+| `POST` | `/game/jewels` | あやとだけ | テスト・運営のジュエルを付ける（下） |
+
+### 操作（`POST /game/act`。第2版。決定の記録 0068）
+
+送る形と断る言葉の正は `site/content/game.ts` の `Act` の注記。口は知っている欄だけを形を確かめて組み直し（`reducer.ts` の `parseAct`）、
+読めなければ 400 `bad-request`（枠も使わない）。値段・持ち帰り・経験値・満腹度は口が決める（G-90）。
+経験値の入った操作は `got.xp`（趣味 → 数。図鑑に初めて載った分の +`DISCOVERY_XP` を含む）、上がったレベルは `got.up`、図鑑に初めて載ったものは `got.found` に返す（G-108・G-110・G-141）。
+
+| `type` | 送るもの | 何をする | 遊びの決まりで断る（200） |
+| --- | --- | --- | --- |
+| `errand.start` | `tier`・`hen`（省ける） | 野鳥を出す。開いた野鳥の数だけ同時に出せる（G-120）。時間と持ち帰りの上乗せは出したときの野鳥冒険のレベル（G-111・G-115）。`hen` を省けば、開いていて空いている最初の野鳥 | `locked`（その長さに野鳥冒険のレベルが届かない）・`busy`（空いた野鳥が無い。帰っていても受け取るまでは次を出せない） |
+| `errand.collect` | `hen`（省ける） | 帰った野鳥の持ち帰り（素材とコイン）を受け取る。まれにめずらしい品を1つ持ち帰り `got.rare` に返す（G-23a）。島の数え札に1回足す | `not-done` |
+| `cook.start` / `cook.collect` | `stove`・`slug` / `stove` | かまどで作る・受け取る。時間は始めたときのクッキングのレベル（G-115）。経験値は基準の調理時間から（時短しても変わらない。G-110）。受け取った1皿を島の数え札に足す | `no-recipe`・`stove-closed`・`busy`・`no-material` / `not-done` |
+| `recipe.buy` | `slug` | レシピを買う（`recipePrice`）。並ぶ幅はクッキングのレベル（G-113。星の関所は無い） | `locked`・`coins` |
+| `seed.buy` | `crop` | 種の袋を買う（`seedPrice`）。作物ごとに一度だけで、ずっと植えられる（G-112） | `owned`・`locked`・`coins` |
+| `farm.plant` | `field`・`crop`・`fert` | 手持ちの作物を1つ畑に植える（`fert` なら肥料も1つ）。時間は園芸のレベル | `field-closed`・`busy`・`no-seed`（種の袋が無い）・`no-material` |
+| `farm.harvest` | `field` | 収穫する。豊作のくじつき。収穫した個数を島の数え札に足す（豊作の分も。G-117） | `not-done` |
+| `fert.buy` | `n`（1〜`FARM.fertilizer.maxBuy`） | 肥料をコインで買う（コインは島から出る） | `limit`（持てる数を超える）・`coins` |
+| `stall.buy` | `key`（素材 `m:` だけ）・`n`（1〜`STALL.perDay`） | 売店で素材を買う（`stallPrice`。コインは島から出る。G-123） | `limit`（きょうの買った数と合わせて `STALL.perDay` を超える）・`coins` |
+| `stall.sell` | `key`（素材・作物 `m:` か料理 `d:`）・`n`（1〜`STALL.sellPerDay`） | 売店に売る（`stallSellPrice`。コインは島に入る。G-123・G-124） | `limit`（きょうの売った数と合わせて `STALL.sellPerDay` を超える、または受け取るコインがきょうの分と合わせて `STALL.sellCoins`（200）を超える。超える1個は売れない）・`no-material` |
+| `skip` | `job`（野鳥かかまどの id。`errand` は出かけている野鳥のうちいちばん早く終わるもの）・`source`（`jewel` / `ad`）・`ticket` | 時短。ジュエルは、はじめのジュエルから使う | `jewels`・`not-done`（下） |
+| `tutorial.end` | なし | 案内の最後の段: はじめのジュエルが残っていれば、`tutorialSkip` が返す用事を1つ終わらせ、なお残る分を0にそろえる（投げ銭のジュエルは減らさない。残りが無ければ何も変えずに通る。運営の決定 6-5） | なし |
+| `ad.ticket` | なし | 広告の券を出す | `ad-off`・`ad-limit` |
+| `wear` | `wear`（品 `dish` とペット `pet` の2枠と、位置・大きさ） | 着せ替え。品は一度自分で作った料理か持っているめずらしい品、ペットは迎えた子（持っていなければ 400 `bad-request`）。**キャラクターの有無で分けない**（G-28 を改めた。決定の記録 0070）。持った品をキャラクターへ写すのは、キャラクターを持つ人だけ（この操作のときだけキャラクターを引く） | `sick`（病気の子は連れられない。G-127） |
+| `pet.buy` | `pet` | ペット屋で迎える（値段は `PETS`。手放す口は無い。G-99）。満腹度 100 で始まる。キャラクターの無い人も迎えられる（G-28 を改めた） | `owned`・`locked`（ペットのレベル。G-114）・`coins` |
+| `pet.feed` | `slug` | 連れている子に、自分で作ったことのある料理を1皿あげる（G-126）。経験値は料理の時間から（`DISH_MARKUP.maxMinutes` で切る） | `full`（満腹度が `PET.feedAt` より上）・`no-material`・`sick`。連れている子がいない・作ったことの無い料理は 400 |
+| `pet.walk` | `d`（0〜`WALK_SPEED` × `PET.walkMaxGapSec`） | 近景で連れて歩いた距離を送る（画面は30秒ごとと近景を離れるとき）。受けるのは前の報告からの時間（`PET.walkMaxGapSec` で切る）× `WALK_SPEED` まで。満腹度が 0 になったら病気になり、着せ替えから外れて `got.sick`（キャラクターへの写しも直す。G-125・G-127）。**1日の枠は `game-walk`** | なし。連れている子がいない・病気なら 400 |
+| `pet.heal` | `pet` | 動物病院で病院代（`healPrice`）を払って治す。満腹度 `PET.healFull` で戻る（G-127） | `coins`。病気でない子は 400 |
+
+**第1版の `deliver`（予定地に料理を届ける）・`order`（住人の注文）は外した**（形の違う要求として 400）。名所と施設は、受け取った数え札だけで進む（G-117）。
+
+### 出す前の関所（`GAME_OPEN`・`GAME_TESTERS`。#1632 Q5）
+
+- Functions の環境の変数 `GAME_OPEN` が `"1"` でないあいだ、**ログインの要る口に入れるのは、あやとと
+  `GAME_TESTERS`（uid をカンマで並べる）だけ。** ほかの人は 403 `{ok: false, why: "closed"}`
+- 誰でも読む2本（`/game/island`・`/game/market`）は関所の外（読むだけで、名前も持ち物も返さない）
+- 変数は呼ばれたときに読む。本番の値は `functions/.env.live-streaming-d3cac`（秘密でない設定だけを置く。配るときに `.env` と合わせて読まれる）。**2026-12-09 から `GAME_OPEN=1`（全員に開いた。0051 決定7）。** 閉じるときは `0` にして Functions を配り直す
+
+### ほかの止め
+
+| 変数 | `"1"` のとき | 既定（`"1"` でない） |
+| --- | --- | --- |
+| `GAME_ADS_MOCK` | 広告の見本を出せる（`ad.ticket` → `skip` の `source: "ad"`） | `ad-off`。`Me.ads.enabled` は false。**本物の広告は入れない**（G-57） |
+| `GAME_JEWEL_TIPS` | 島の投げ銭（Stripe）を書く取引の中で、本番の支払いにジュエルを付ける（`tip.ts` の `recordPaid`）。付けるのはこの取引の中だけなので、島の投げ銭の導線をつないで倒せば、付与は投げ銭と一緒に動く | 付けない（G-55）。返金・払い戻し請求での取り消しは、止めていても見る（付けていなければ何もしない） |
+
+投げ銭のジュエルは**払った人のログイン（`metadata.uid`）と結べた本番の支払いだけ**で、**鳴らす道（`webhook`・`status`）で、いま配信している1件だけ**（`liveChatId(true)` で探す。探せない・`TIP_LIVE_WAIT_MS`（2秒）で答えが無ければ付けず、付け直さない。照合 `reconcile` では付けない。G-52）。数は `jewelsForTip`
+（¥100 ごとに1つ・**上限なし**。¥20,000 なら 200。0051 決定4）。番号は Checkout Session の ID で、同じ1件が何度来ても1回。
+全額の返金・払い戻し請求の知らせで取り消す。**一部の返金は、その1件を `jewelsForTip(払った額 − 返した額)` まで減らす**
+（いま付いている数より増やさない。同じ知らせが何度来ても、2度目は減らすものが無く何もしない。0058 決定3）。
+どちらも、使ってしまったぶんは負い目（`Me.jewels.debt`）になる。
+負い目のあるあいだはジュエルで進められず、次に付いたジュエルがまず負い目を埋める。
+
+ジュエルを読む窓は**期限の来ていない使い残しだけを、消える日の近い順に `LOTS_MAX`（200）件まで**
+（`functions/src/game/ledger.ts` の `lotsQuery`。索引は `firestore.indexes.json` の `jewels`: `usable`・`expiresAt`）。
+窓は件数で数える（1回の投げ銭がいくら大きくても1件）。超えて持てるのは、期限の来ていない使い残しを200件より多く持つ人（180日のうちに200回より多く投げ銭をした人など）だけで、そのときも使う順は崩れず、`Me.jewels.n` が少なめに出るだけ。
+窓が満ちたら記録に1行（`capHit`）。
+
+### 1つの操作は1つの取引（G-92）
+
+- 画面は操作ごとに番号（`op`。英数字と `-` `_` の6〜64字）を付ける。**同じ番号の2度目は、控えた結果を返して何も書かない**
+  （二度押し・送り直し・2つの端末）。控えは1人につき直近32件（`OPS_KEEP`）なので、**同じ番号で2度目にならないと言えるのは、
+  そのあとの操作が32件より少ないあいだ。** 画面は、届かなかった操作を数秒のうちに同じ番号で送り直す（あとから古い番号を送らない）
+- 取引が「閉じている」と答えられたら（`3 INVALID_ARGUMENT: Transaction is invalid or closed`。SDK はやり直さない）、
+  口が同じ中身でもう1回だけ回す。1回目は何も書いていない。2回目も落ちたら 500（0058 決定6）
+- 結果（持ち帰り・できた皿・値段・約定）はサーバーが決める。送られてきた結果の欄は読まない（G-90）
+- 市場の買いは、候補の出品と買う人の残高を同じ取引で読む。最後の1個を2人が同時に買っても売れるのは1回
+  （ぶつかった片方はやり直して `sold-out`）。売れたコインは出品に貯め、出した人が `claim` か `cancel` で受け取る（G-94）
+- 買いが読むのは安い順・早い順に `BUY_SCAN`（40）件。**その中の期限切れは、買えなかった回も売り台から下げて書き終える**
+  （出した人は `claim` で受け取れる）。下げて何も買えなかったときは、口が同じ番号でもう1回だけ探し直す（G-44。0058 決定1）
+- 1人の受け取っていない出品（売り中・売れ残り・売り上げの残っているもの）は `MARKET.maxUnclaimed` まで。上限なら `list` は
+  `listing-limit`（先に `claim`）。口が1人の出品を読む幅（`OWN_MAX`）はその3倍で、`Me.listings` から欠けない（G-42）
+
+### 断りかた
+
+本文はいつも `ActResult` の形（`{ok: false, why, me?}`）。画面は `why` で文を選ぶ。
+
+| HTTP | `why` | いつ |
+| --- | --- | --- |
+| 401 | `signin` | ログインしていない |
+| 403 | `closed` | 関所の外の人（`/game/jewels` はあやとでない人） |
+| 400 | `bad-request` | 形の違う要求（**1日の枠も使わず、何も書かない**。G-95）。形は合っていても、いまのくらしでは意味の無い要求（無い用事を受け取る・使った広告の券など）も 400（枠は使う。何も書かない） |
+| 429 | `limit` | 口の1日の枠（下の表） |
+| 200 | `no-recipe` `locked` `no-material` `no-seed` `full` `sick` `busy` `not-done` `stove-closed` `field-closed` `coins` `jewels` `no-character` `owned` `ad-limit` `ad-off` `limit` `listing-limit` `sold-out` `gone` | 遊びの決まりで断った。`me` に、いまのくらしを付けて返す。何も書かない。`limit` は 200 のときは遊びの1日の上限（売店・肥料）で、429 の `limit`（口の1日の枠）とは HTTP の番号で分かれる |
+
+`not-done` は、広告の券を出してから `SKIP.adMinMs` たたないうちの `skip`（`source: "ad"`）にも返す。券は残るので、時間がたてば同じ券で進む（G-56）。
+
+`no-character` は、前の決まりで描いたキャラクターを持たない人の `wear`・`pet.buy` を断っていた答え。**いまの口は返さない**（G-28 を改めた。決定の記録 0070）。画面は古い口の答えを読むために字を残す。キャラクターの引き当て（`wardrobe.ts` の `hasCharacter`: 結んだチャンネルで1人だけ当たる。C-4）は `wear` のときだけ行い、持った品をキャラクターへ写すかだけを決める（持たない人は写さない）。
+
+`skip` の `source` は `jewel` と `ad` だけ。前の「はじめの1回」（`tutorial`）は形の違う要求で 400（枠も使わない）。案内の時短は、はじめのジュエルで行う（0051 決定5）。
+
+### 1日の上限（`islandRate`。日は UTC で切る）
+
+| `kind` | 上限／日 | 数える口 |
+| --- | --- | --- |
+| `game-me` | 1500 | `GET /game/me` |
+| `game-act` | 800 | `POST /game/act`（`pet.walk` を除く） |
+| `game-walk` | 3000 | `POST /game/act` の `pet.walk`（歩いているあいだ30秒に1回。16時間歩き続けて1,920回。歩いてほかの操作の枠を使い切らない） |
+| `game-market` | 300 | `POST /game/market` |
+| `game-jewels` | 100 | `POST /game/jewels`（あやと） |
+
+15分の冒険と開いたかまどを、起きているあいだ回し続けても届かない数にしてある。
+近景の印（`gameWalk/{島}/walkers/{uid}`）はこの口を通らずブラウザが直接書く（`firestore.rules`。1秒に1回まで・位置 x・y は −500〜20,000。島を広げる分まで受ける。決定の記録 0068）。**ルールは `ship.yml` では出ない。手で配る**（`/island-ship` の5章）。
+数は `functions/src/game/http.ts` の `GAME_QUOTA`。
+
+### テスト・運営のジュエルを付ける（`POST /game/jewels`。あやとだけ）
+
+試しの人に時短を試してもらう・運営のおわびに付ける、のための口。**投げ銭のジュエルとは出どころが分かれて残る**
+（`source: "test"` / `"operator"`。書類IDは `<source>_<op>`）。
+
+```bash
+# あやとの ID トークンで叩く。uid は付ける相手（Firebase の uid）。n は 1〜1000（OPERATOR_JEWELS_MAX。打ち間違いの歯止め）
+curl -sS -X POST "https://<島のホスト>/island-api/game/jewels" \
+  -H "Authorization: Bearer <あやとの ID トークン>" -H "Content-Type: application/json" \
+  -d '{"op":"grant-YYYYMMDD-01","uid":"<相手の uid>","n":10,"source":"test"}'
+# → {"ok":true,"granted":10,"already":false}。同じ op をもう一度送ると {"ok":true,"granted":0,"already":true}
+```
+
+- 期限は投げ銭と同じ（付いた日から `SKIP.jewelDays` 日）。負い目があれば先に埋める
+- まだ遊び始めていない人にも付けられる（はじめて `/game/me` を開いたときに見える）
+- 形が違えば 400、あやとでなければ 403。どちらも何も書かない
+
+### 見張り
+
+- `node functions/selftest/game_play_selftest.mjs` — はじめての配り（はじめのジュエルつき）・二重送信・できる前の受け取り・レシピ（クッキングのレベルの関所・値段）・調理の時短と経験値と図鑑・かまど・種を返さない・持ち帰り・形の違う要求（外した `deliver`・`order` も 400）・関所・島の開き・名所（置かれたときの数と人数から数える）・冒険の長さを島で数える・野鳥（同時に出す・行ける長さ・上がったレベル）・第1版のくらしの読み替え・案内の時短（はじめのジュエル。`tutorial` は 400）・着せ替え・キャラクターの無い人の着せ替え（通って写さない。本物の `hasCharacter`）・はじめのジュエルは1回だけ（同時の2通・くらしの作り直し）
+- `node functions/selftest/game_market_selftest.mjs` — 最後の1個の取り合い・取り下げと買いのぶつかり・残高・自分の出品・出品の上限・売り上げと手数料と期限・売り台・形の違う要求・売る順・期限切れで埋まった買いの窓・受け取っていない出品の上限・売り台の控え
+- `node functions/selftest/game_jewel_selftest.mjs` — ジュエルの期限・使う順・返金の負い目・投げ銭の止めと上限なし（¥20,000 で 200）・広告の券と1日の上限・広告の止め・運営のジュエル・広告の券の最短・一部の返金・ジュエルの窓・閉じた取引のやり直し・はじめのジュエルの期限
+- `node functions/selftest/game_held_selftest.mjs` — 持たせた料理をキャラクターへ写す道が、続けて持ち替えても、くらしのいまの料理を残す（読みと書きを1つの取引で）
+- `node functions/selftest/game_farm_selftest.mjs` — 畑と売店: 植える・収穫・ふさがった区画・種の袋（`no-seed`・園芸のレベル・1度だけ）・開いていない区画（島クエストが届いたら次のまとめで開く）・肥料・売店（素材を買う・買い取り・1日の数と受け取るコインの上限）・収穫を島で1回だけ個数で数える・豊作・経験値と図鑑
+- `node functions/selftest/game_pets_selftest.mjs` — ペット: 迎える（コイン・2度目・キャラクター）・着せ替えの2枠・めずらしい品・歩いた距離（時間で切る・0 で病気・着せ替えから外れる）・ご飯・病院・歩いた距離の枠（`game-walk`）
+- `node site/selftest/game_rules_selftest.mjs` — 決まりの数と表（`docs/island-game.md` の G-109・G-118・G-121 の表を game.ts から作り直して突き合わせる）と、試算（`tools/game/econ_sim.mjs`）の全部の筋 × 種20 が帯に入るか（帯ごとに外した対照つき。約80秒）
+- `node functions/selftest/gamerules_selftest.mjs` — 決まりの写しが正本とずれていない（`node functions/tools/gamerules.mjs --check`）
+
+`functions/selftest/` の見張りは、どれも本物の `functions/lib/game/*` を偽の Firestore（取引がぶつかればやり直す）に差して叩き、守りを1本ずつ
+外した写しで狙った確かめだけが赤くなるかまで見る。
+
+**12章の口の一覧（`api_trust_selftest.mjs --routes`）には入らない。** あちらは `functions/src/*.ts` の照合式を数えるので、
+`functions/src/game/` の下の口は数の外。口を足したら、上の表と見張りを同じ回に直す。
 
 ## 確かめかた
 

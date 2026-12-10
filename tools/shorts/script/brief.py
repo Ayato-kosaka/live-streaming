@@ -92,6 +92,8 @@ sys.path.insert(0, str(HERE))
 import critic_viewer as viewer_mod  # noqa: E402
 import ledger as ledger_mod  # noqa: E402
 import lint as lint_mod  # noqa: E402
+sys.path.insert(0, str(ROOT / "python"))
+import stream_text  # noqa: E402  字幕の行の中の、言った秒の印（‹h:mm:ss›）
 
 CPS = 6.8      # 上限の倍率 1.4 で読んだ毎秒の字（`script_writing.md` 6・`storyboard.py`）
 GAP = 0.3      # 行の間（秒）
@@ -491,13 +493,14 @@ _CORPUS: dict = {}   # {字幕の置き場: corpus() の組}
 
 
 def fold(text: str) -> list:
-    """比べる字の並び [(字, 元の位置)]。句読点・記号・空白・長音・`[鼻息]` の注を落とし、カタカナをひらがなに、全角を半角に。"""
+    """比べる字の並び [(字, 元の位置)]。句読点・記号・空白・長音・`[鼻息]` の注・言った秒の印（`‹0:46:19›`）を落とし、
+    カタカナをひらがなに、全角を半角に。印の数字を残すと、印をまたいで読み上げた書き込みが字幕と合わなくなる。"""
     out, depth = [], 0
     for i, ch in enumerate(text):
-        if ch == "[":
+        if ch in "[‹":
             depth += 1
             continue
-        if ch == "]":
+        if ch in "]›":
             depth = max(0, depth - 1)
             continue
         if depth:
@@ -602,7 +605,7 @@ def rare_spans(b: str, s: str) -> list:
         work = work[:m.b] + "\0" * m.size + work[m.b + m.size:]
 
 
-NOTE = re.compile(r"\[[^\]\n]*\]|^#.*$", re.M)   # 時刻・[鼻息] の注・頭の題の行（題の地名で、ありふれて見えないように）
+NOTE = re.compile(r"\[[^\]\n]*\]|‹[^›\n]*›|^#.*$", re.M)   # 時刻・[鼻息] の注・言った秒の印・頭の題の行（題の地名で、ありふれて見えないように）
 NONWORD = re.compile(r"[\W_ー]+")
 KANA = list(range(0x30F7))   # カタカナ → ひらがなの表（str.translate。辞書の表より4割速い）
 KANA[0x30A1:] = range(0x3041, 0x3097)
@@ -706,6 +709,7 @@ def mask_read(lines: list, posts: list, hist: list | None = None, video: str | N
         t, w, text = row
         pairs = fold(text)
         s = "".join(c for c, _ in pairs)
+        heard = said_clock(text, pairs, t, w)
         spans = []
         for k, (c, b) in enumerate(posts):
             lo, hi = READ_LAG[len(b) >= READ_LONG]
@@ -718,7 +722,7 @@ def mask_read(lines: list, posts: list, hist: list | None = None, video: str | N
             got = []
             core = GREET.sub("", b)   # 挨拶は本人も視聴者さんも同じ字を言うので、挨拶を除いた字で長さを数え、めずらしい字を探す
             for s0, s1, left, right in read_spans(b, s) if len(core) >= READ_MIN else ():
-                lag = t + w * s0 / max(1, len(s)) - c   # 行の中の位置から見積もった、読み上げの秒 − 書き込みの秒
+                lag = heard(s0) - c   # 読み上げの秒（言った秒の印。無い行は行の中の位置から見積もる）− 書き込みの秒
                 got.append((lag, s0, s1, left, right))
             if any(lag < lo for lag, *_ in got):
                 first[k] = True   # 同じ行の中で、書き込みより前に本人がもう言っている（画に映った物の名前など）
@@ -726,7 +730,7 @@ def mask_read(lines: list, posts: list, hist: list | None = None, video: str | N
             spans += [_widen(text, pairs[s0][1], pairs[s1 - 1][1] + 1, left, right) for lag, s0, s1, left, right in got if lag < hi]
             # めずらしい字（READ_FLOOR の上）。本人が先に言ったかは、読んだ字で見て、その字だけを外す（書き込みの一部を本人が
             # 先に言っていても、上の決まりで伏せた所は外さない。前に伏せていた読み上げを減らさないため）
-            rare = [(t + w * s0 / max(1, len(s)) - c, s0, s1, left, right, m) for s0, s1, left, right, m in rare_spans(core, s)]
+            rare = [(heard(s0) - c, s0, s1, left, right, m) for s0, s1, left, right, m in rare_spans(core, s)]
             early = {m for lag, *_, m in rare if lag < lo}   # 同じ行の前のほうで、本人がもう言っている字
             for lag, s0, s1, left, right, m in rare:
                 if not lo <= lag < hi or m in early:
@@ -742,10 +746,26 @@ def mask_read(lines: list, posts: list, hist: list | None = None, video: str | N
             else:
                 merged.append((a, b2))
         for a, b2 in reversed(merged):
-            text = text[:a] + READ_MARK + text[b2:]
+            # 伏せる所に挟まった言った秒の印は残す（伏せたあとの字の秒が分からなくならないように）
+            kept = "".join(m.group(0) for m in stream_text.MARK_RE.finditer(text[a:b2]))
+            text = text[:a] + READ_MARK + kept + text[b2:]
         n += len(merged)
         out.append(ln[: len(ln) - len(row[2])] + text if merged else ln)
     return out, n
+
+
+def said_clock(text: str, pairs: list, t: int, w: int):
+    """畳んだ字の位置 → 言った秒。字の前にある言った秒の印（`‹h:mm:ss›`。stream_text.py）のうち最後のもの。
+    印の無い行（印を入れる前の回）と、行の頭の印より前の字は、前と同じく行の中の位置から見積もる。"""
+    at = [(m.start(), int(m.group(1)) * 3600 + int(m.group(2)) * 60 + int(m.group(3)))
+          for m in stream_text.MARK_RE.finditer(text)]
+    n = max(1, len(pairs))
+
+    def heard(k: int) -> float:
+        i = pairs[k][1] if k < len(pairs) else len(text)
+        got = [sec for pos, sec in at if pos < i]
+        return got[-1] if got else t + w * k / n
+    return heard
 
 
 def masked_note(n: int) -> str:
@@ -988,7 +1008,7 @@ def critic_source(video, ranges: list, rows: list, extra: list | tuple = ()) -> 
             continue
         how = "まとめ役が渡した区間" if given.get(v) else f"spec の why・src に書いた時刻の前後{PAD}秒"
         note = f"。{masked_note(n)}" if n else ""
-        blocks.append((v, tr, f"自動字幕（{rel(tr)}、30秒ごと。{how}{note}）:\n\n```\n" + "\n".join(got) + "\n```"))
+        blocks.append((v, tr, f"自動字幕（{rel(tr)}、30秒ごと。言った秒は行の中の ‹h:mm:ss›。{how}{note}）:\n\n```\n" + "\n".join(got) + "\n```"))
     if len(blocks) == 1 and not extra:
         return blocks[0][2]
     parts = [f"### {v}" + (f"（{stream_title(tr)}）" if tr else "") + "\n\n" + body for v, tr, body in blocks]
@@ -1283,7 +1303,8 @@ def build_fact(script: Path, spec: Path | None, video, ranges: list, extra: list
 # 本編集の段に効く分類。題のうち「札」（書き出しで焼く題の札）の決まりも、ここで当てる（F-015・F-030・F-043）
 EDIT_CATS = ("画", "音", "投稿")
 CARD_WORD = "札"
-EDIT_DO = 70       # 帳面の項目の「する」の1行の字数（2026-11-27 に 100 → 70。フランス A の1枚が上限の2万字の手前にいた）
+EDIT_DO = 55       # 帳面の項目の「する」の1行の字数（2026-11-27 に 100 → 70。フランス A の1枚が上限の2万字の手前にいた。
+                   # 2026-12-10 に 70 → 55。作業枝と master の帳面を寄せて項目が 116 になり、フランス A がまた上限を越えた）
 EDIT_MAX = 20000   # 1枚の字数の上限（#1011）。越えたら雛形か抜き出しを削る。担当が毎回の呼び出しで読み直す量（SHEET_MAX["edit"]。越えたら止まる）
 # 企画の節のうち、本編集で読む小節の見出し。ほかは原稿の段の記録（拍の写し・【足】・確かめた事実）と往復の記録
 EDIT_HEADS = re.compile(r"本編集|書き出し|取り込み|似た見た目|(?<!企)画|0秒目|冒頭|決めごと|決定|あやとの直し|気をつけ|素材|カット|^声$|投稿")
@@ -1329,9 +1350,15 @@ def files_of(vdir: Path, sfx: str, sid: str) -> dict:
 # 帳面
 
 def edit_items(led=None) -> list:
+    """本編集の1枚に入れる項目: 画・音・投稿と、題の札の項目のうち書き出しで当てるもの（人の目か `check:`）。
+
+    題の札の項目でも、当てる場所が書く段・批評役・lint だけのもの（F-043・F-057 の題の言い回し）は原稿の段で決まり、
+    本編集の担当は題の札の字を変えないので入れない（2026-12-10。作業枝と master の帳面を寄せて、1枚が上限を越えた）。
+    """
     led = led or ledger_mod.load()
     return [it for it in led.items.values()
-            if it.category in EDIT_CATS or (it.category == "題" and CARD_WORD in it.title)]
+            if it.category in EDIT_CATS or (it.category == "題" and CARD_WORD in it.title
+                                            and (ledger_mod.HUMAN in it.place or it.checks))]
 
 
 def check_only(it) -> bool:
@@ -1350,7 +1377,7 @@ def rule_do(it, width: int = 100) -> str:
 
 
 def edit_ledger_block(led=None) -> str:
-    """帳面の画・音・投稿（と題の札）の項目。検査だけが落とす項目は名前だけ、検査と人の目の項目は題と検査の名前、
+    """帳面の画・音・投稿（と題の札）の項目。検査だけが落とす項目は名前だけ、検査と人の目の項目は題と検査の名前（`（similar_run ＋人の目）`）、
     人の目だけの項目は題の1行（2回以上・絶対の項目は「する」の1行つき）。"""
     items = edit_items(led)
     machine = [it for it in items if check_only(it)]
@@ -1362,14 +1389,16 @@ def edit_ledger_block(led=None) -> str:
         # 「する」の1行は、2回以上言われたか「絶対」の項目で、検査（`check:`）がまだ当てていないものだけ（2026-11-27。全部に付けると
         # 帳面が増えるたびに1枚が2万字を越えた。検査が当てる項目は、その名前を書けば summary.json の合否で分かる。全文は帳面にある）
         if it.checks:
-            do = f"（検査 {'/'.join(sorted(it.checks))} ＋人の目）"
+            do = f"（{'/'.join(sorted(it.checks))} ＋人の目）"
         elif ledger_mod.guard_target(it):
             do = f"\n  する: {rule_do(it, EDIT_DO)}"
         else:
             do = ""
-        out.append(f"- **{it.id}**（{it.category}）{it.title}{times}{do}")
+        # 分類（画・音・投稿）は書かない（2026-12-10。作業枝と master の帳面を寄せて項目が 116 になり、1枚が上限を越えた。
+        # 題で分かる。検査の名前の頭の「検査」も、7 の表と同じ名前なので書かない）
+        out.append(f"- **{it.id}** {it.title}{times}{do}")
     if machine:
-        out.append("- 検査が見る（`check.py` が落とす。`summary.json` の合否を読むだけ）: "
+        out.append("- 検査が見る（`summary.json` の合否を読むだけ）: "
                    + "・".join(f"{it.id} {'/'.join(sorted(it.checks))}" for it in machine))
     return "\n".join(out)
 
@@ -1653,6 +1682,36 @@ def suggest_name(vdir: Path, sid: str, qa: Path) -> str:
     return f"{head}{v}"
 
 
+SHELF_TOP = 5    # 1枚に並べる棚の上位の数（全部は shelf.json と shelf.jpg）
+
+
+def shelf_block(shelf: Path | None, scratch: str) -> str:
+    """素材の棚（`tools/shorts/footage/shelf.py` の shelf.json）の上位と、外した理由の数。無ければ作りかた。
+
+    原稿を先に書いて画を後から探すと、画の無い行に弱い画が入る（#1690・帳面 F-116）。担当は棚から選ぶ。
+    """
+    if shelf is None or not shelf.exists():
+        return "- **棚がまだ無い。** 画を選ぶ前に作る（下の 1）"
+    d = json.loads(shelf.read_text(encoding="utf-8"))
+    n = d.get("counts") or {}
+    rows = [f"- `{shelf}`（候補 {n.get('candidates')}・棚 {n.get('shelf')}・フック可 {n.get('hook_ok')}・外した {n.get('excluded')}）。"
+            "絵は `shelf.jpg`",
+            "", "| 点 | フック | 素材・秒 | 鮮明さ |", "| --- | --- | --- | --- |"]
+    for c in (d.get("items") or [])[:SHELF_TOP]:
+        t = "" if c.get("t") is None else f"{c['t']:g}〜{c.get('to', c['t']):g}"
+        rows.append(f"| {c.get('score', 0):.0f} | {'○' if c.get('hook_ok') else ''} | `{Path(c['file']).name}` {t} | "
+                    f"{c.get('sharp'):.0f} |")
+    reasons: dict = {}
+    for c in d.get("excluded") or []:
+        r = (c.get("excluded") or ["?"])[0].split("（")[0]
+        reasons[r] = reasons.get(r, 0) + 1
+    if reasons:
+        rows += ["", "- 外した理由: " + "・".join(f"{k} {v}" for k, v in sorted(reasons.items(), key=lambda x: -x[1]))]
+    if d.get("footage_missing"):
+        rows.append(f"- 手元に写しが無い撮影の素材 {len(d['footage_missing'])}本（落として作り直す）")
+    return "\n".join(rows)
+
+
 PRESETS = ROOT / "tools/shorts/render/presets"
 # 型の決めのうち、いまの道具で作れない物（BGM を山で止める・行ごとの BGM・題の札の語ごとの色…）。1枚に書くと、担当は
 # 作れない物を作りに道具のソースを読みに行く（#1011 の元）。`edit_axis_2026-11.md` 6章の物は、字に「道具」が出る
@@ -1709,7 +1768,7 @@ def axis_block(kind: str | None) -> str:
 
 
 def build_edit_brief(episode: Path, pattern: str | None, about: str, name: str | None, scratch: str | None,
-                     kind: str | None = None) -> str:
+                     kind: str | None = None, shelf: Path | None = None) -> str:
     vdir, script, sfx = pick(episode, pattern)
     spec_p = vdir / f"spec{sfx}.json"
     spec = json.loads(spec_p.read_text(encoding="utf-8")) if spec_p.exists() else None
@@ -1755,12 +1814,14 @@ def build_edit_brief(episode: Path, pattern: str | None, about: str, name: str |
         "table": edit_table(c, rows, real, c.title_card),
         "material": material_block(vdir, spec, excerpt, scratch),
         "ledger": edit_ledger_block(),
+        "shelf": shelf_block(shelf, S),
+        "gate_name": f"{rel(vdir)}:{sid}",
         "axis": axis_block(kind),
         "scratch": S, "bgm": bgm, "name": name, "sid": sid,
         "ep": rel(vdir), "pat_arg": f" --pattern {pattern}" if pattern else "",
         "spec": "$V/" + files["spec"].name, "ov": "$V/" + files["上書き"].name, "edit": "$V/" + files["指示書"].name,
         "vl": "$V/" + files["声の字"].name, "qa": "$V/" + files["検査の記録"].name,
-    }, {"where": "置き場", "table": "原稿の表", "material": "素材", "ledger": "帳面", "axis": "回の型"})
+    }, {"where": "置き場", "table": "原稿の表", "material": "素材", "ledger": "帳面", "axis": "回の型", "shelf": "素材の棚"})
     sheet_gate("edit", parts)
     return text
 
@@ -1802,6 +1863,7 @@ def main() -> int:
     ed.add_argument("--viewer", help="視聴者役の返事（既定は原稿の隣の viewer*.txt。critic_viewer.py --keep が置く）。"
                                      "今の原稿の指紋が無い・✕ が残るなら1枚を作らない（F-100）")
     ed.add_argument("--voice-lines", help="1枚は作らず、声に渡す字の雛形を spec の tts_text からこの道に書く")
+    ed.add_argument("--shelf", help="素材の棚（tools/shorts/footage/shelf.py の shelf.json）。上位を1枚に入れる（#1690）")
     ed.add_argument("--type", help="回の型（tools/shorts/render/presets の food・try・trouble・surprise・money）。"
                                    "その型の様式と編集の決めの要点を1枚に入れる（無ければ、選ぶための表）")
     c.add_argument("--ref", action="append", default=[], help="写す参考の略号（reference_beats.md の節。何回でも）")
@@ -1836,7 +1898,8 @@ def main() -> int:
         elif a.who == "edit":
             _, sc, _ = pick(Path(a.episode), a.pattern)
             viewer_mod.gate(sc, Path(a.viewer) if a.viewer else None)   # F-100: 視聴者役が通した原稿だけを本編集へ
-            text = build_edit_brief(Path(a.episode), a.pattern, a.about, a.name, a.scratch, a.type)
+            text = build_edit_brief(Path(a.episode), a.pattern, a.about, a.name, a.scratch, a.type,
+                                    Path(a.shelf) if a.shelf else None)
         else:
             text, sizes = build_writer(a.video, a.range, a.about, a.chat, a.extra, Path(a.spec) if a.spec else None,
                                        Path(a.plan) if a.plan else None, Path(a.prompt) if a.prompt else None,

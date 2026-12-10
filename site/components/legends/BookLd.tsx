@@ -2,6 +2,7 @@ import { sheetId } from "@/components/guidebook/parts";
 import type { BookDrawn } from "@/content/legends/drawn";
 import type { LegendBook } from "@/content/legends/types";
 import { JsonLd, abs, articleLd } from "@/lib/jsonld";
+import { cardImage } from "@/lib/share";
 
 /**
  * 企画の面の名札。**画面には何も出ない。** `Article`（題・説明は book.json の meta）・`ItemList`（食べるべき100品）・
@@ -50,7 +51,8 @@ export default function BookLd({ b, drawn, path }: { b: LegendBook; drawn: BookD
           description: b.meta.description,
           datePublished: b.updated,
           dateModified: b.updated,
-          ...(drawn.cover ? { image: drawn.cover.src } : {}),
+          /* 表紙を描いていなければ、貼られたときの顔（`legends` の札）と同じ1枚。名札から絵を欠かさない（2026-12-08） */
+          image: drawn.cover?.src ?? cardImage("legends"),
         })}
       />
       <JsonLd data={items} />

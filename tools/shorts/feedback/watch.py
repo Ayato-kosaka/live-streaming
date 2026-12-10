@@ -9,6 +9,8 @@
     python3 tools/shorts/feedback/watch.py --branches --apply  # issue を開く／書き換える／閉じる
     python3 tools/shorts/feedback/watch.py --guard [--apply]   # 帳面の形と機械の関所（ledger.py --check）を数え、別の issue に合わせる
 
+`--branches` は、もう1つ数える（**枝の帳面の食い違い**。下の「作業枝にだけ在る項目」）。
+
 終了コード **0=全部入っている / 1=帳面に入っていないあやとのコメントがある / 2=数えられなかった**
 （GitHub に届かない・帳面を1つも読めない・札 `shorts` の issue か、あやとのコメントが1つも無い。
 **0 を答えにしない**——置き場が動いて読めていないのを「取りこぼし無し」と言わない）。
@@ -38,6 +40,16 @@
 **入れたことは入れたこと**なので、全部の枝の帳面を合わせて数える。枝が消えれば、その枝だけにあった行も消え、
 また数えられる（入れ直す）。読むのは GitHub の API（`contents?ref=<枝>`）で、git の履歴は取らない。
 
+## 作業枝にだけ在る項目（`--branches` のとき。2026-12-10）
+
+**帳面は master が正。** 作業枝で足した項目は、同じ日に master へ入れる。2026-11-20（PR #1348）から 12-10 まで、
+F-087〜F-113 の27項目が作業枝 `claude/serene-darwin-sf09tt` にだけ在り、master の道具（画の批評役・素材の棚）に
+届いていなかった（`docs/island-misses.md` #365）。取りこぼしの見張りは「どの枝に在っても入れたこと」と数えるので、
+これでは赤くならない。だから、`claude/` の枝の帳面に在って master の帳面に無い ID（`### F-NNN`）を数え、在れば
+別の印・題の issue（札 `shorts-feedback` と `待ち-システム`）を1本立てる。master に入れば、次の回でひとりでに閉じる。
+数えるのは ID だけ（題の書き換えは、古い枝が古い題を持っているのと見分けられない）。master の帳面を読めない日は、開きも閉じもしない。
+終了コードには混ぜない（取りこぼしの見張りの赤と見分けるため。知らせは issue）。
+
 ## 書くもの・書かないもの
 
 issue の本文に書くのは、issue の番号と題・コメントの日付と URL だけ。**コメントの字は写さない**
@@ -49,6 +61,7 @@ import argparse
 import json
 import logging
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -78,6 +91,12 @@ GRACE_HOURS = 3.0
 GUARD_MARK = "<!-- shorts-ledger-guard -->"
 GUARD_TITLE = "【見張り】ショートの帳面: 2回以上言われた指摘が、機械の関所を持っていない"
 PER_PAGE = 100
+# 作業枝にだけ在る帳面の項目の見張り（2026-12-10。上の「作業枝にだけ在る項目」）。札は同じ、印と題で別の1本
+DRIFT_MARK = "<!-- shorts-ledger-drift -->"
+DRIFT_TITLE = "【見張り】ショートの帳面: 作業枝にだけ在って master に無い指摘がある"
+DEFAULT_BRANCH = "master"
+WORK_PREFIX = "claude/"
+ITEM_ID = re.compile(r"^### (F-\d{3})\b", re.M)
 
 
 class Gh(run_watch.Gh):
@@ -318,6 +337,70 @@ def guard_run(gh, g: dict, apply: bool) -> dict:
     return run_watch.apply_plan(gh, what, issue, GUARD_TITLE, want, LABEL, log=logger)
 
 
+def item_ids(text) -> set:
+    """帳面の字から、項目の ID（`### F-NNN` の見出し）の集まり。"""
+    return set(ITEM_ID.findall(text or ""))
+
+
+def drift_survey(got) -> dict:
+    """[(枝, 帳面の字か None)] から、`claude/` の枝にだけ在って master に無い ID を枝ごとに。master が読めなければ down は None。"""
+    if got is None:
+        return {"down": None, "why": "枝の帳面を読めなかった", "rows": []}
+    have = item_ids(dict(got).get(DEFAULT_BRANCH))
+    if not have:
+        return {"down": None, "why": f"{DEFAULT_BRANCH} の帳面を読めなかった（項目が0）", "rows": []}
+    rows = []
+    for name, text in got:
+        if not name.startswith(WORK_PREFIX) or text is None:
+            continue
+        extra = sorted(item_ids(text) - have)
+        if extra:
+            rows.append({"branch": name, "ids": extra})
+    return {"down": bool(rows), "why": "", "rows": rows}
+
+
+def drift_body(d: dict) -> str:
+    ids = sorted({i for r in d["rows"] for i in r["ids"]})
+    return "\n".join([
+        DRIFT_MARK,
+        "",
+        f"**ショートの帳面（`{ledger.REL}`）に、作業枝にだけ在って `{DEFAULT_BRANCH}` に無い項目が {len(ids)} 件あります。**",
+        "",
+        f"帳面は `{DEFAULT_BRANCH}` が正です。`{DEFAULT_BRANCH}` の道具（作文者・批評役・画の批評役・素材の棚の1枚）は "
+        f"`{DEFAULT_BRANCH}` の帳面しか読まないので、作業枝にだけ在る指摘は、次の制作に届きません（`docs/island-misses.md` #365）。",
+        "",
+        "| 枝 | master に無い項目 |", "| --- | --- |",
+        *[f"| `{r['branch']}` | {'・'.join(r['ids'])} |" for r in d["rows"]],
+        "",
+        "### 直しかた",
+        "",
+        f"1. その枝の項目を、`{DEFAULT_BRANCH}` 起点の枝で帳面に入れて PR を出す（同じ日に）。項目を当てる道具（lint・check.py・brief.py）も一緒に",
+        "2. 番号がぶつかったら（作業枝と master で同じ ID に別の項目）、後から足したほうを末尾の新しい ID に付け直し、ほかの手引きの指す ID も直す",
+        f"3. `{DEFAULT_BRANCH}` に入れば、次の回でこの issue はひとりでに閉じる",
+    ]) + "\n"
+
+
+def drift_run(gh, d: dict, apply: bool) -> dict:
+    issues = gh.list_issues(LABEL)
+    issue = run_watch.find_issue(issues, DRIFT_MARK)
+    want = drift_body(d) if d["down"] else ""
+    what = run_watch.decide(issue, want, d["down"])
+    if not apply:  # 食い違いの見るだけ
+        logger.info("--apply を付けていないので GitHub には書きません（付けると: %s）", run_watch.PLAN[what])
+        return {"action": "dry", "planned": what, "number": issue["number"] if issue else None}
+    return run_watch.apply_plan(gh, what, issue, DRIFT_TITLE, want, LABEL, log=logger)
+
+
+def say_drift(d: dict) -> None:
+    if d["down"] is None:
+        logger.error("作業枝にだけ在る帳面の項目を数えられませんでした: %s（issue は開きも閉じもしません）", d["why"])
+    elif d["down"]:
+        for r in d["rows"]:
+            logger.warning("✕ %s の帳面にだけ在って %s に無い: %s", r["branch"], DEFAULT_BRANCH, "・".join(r["ids"]))
+    else:
+        logger.info("○ 作業枝の帳面の項目は、全部 %s に在ります", DEFAULT_BRANCH)
+
+
 def say(a: dict) -> None:
     if a["down"] is None:
         logger.error("数えられませんでした: %s（issue は開きも閉じもしません）", a["why"])
@@ -385,6 +468,7 @@ def main(argv=None, gh=None, now=None) -> int:
             texts.append(Path(p).read_text(encoding="utf-8"))
         except OSError as e:
             logger.error("帳面を読めません: %s", e)
+    got = None
     if a.branches:
         try:
             names = gh.branches()
@@ -394,9 +478,12 @@ def main(argv=None, gh=None, now=None) -> int:
             texts += have
         except (urllib.error.URLError, OSError, ValueError, KeyError) as e:
             logger.error("枝の帳面を読めませんでした: %s", str(e)[:200])
-            texts = []
+            texts, got = [], None
     s = survey(issues, read_refs(texts), now, a.grace_hours)
     say(s)
+    d = drift_survey(got) if a.branches else None
+    if d is not None:
+        say_drift(d)
 
     if a.apply:
         if not getattr(gh, "token", "x"):
@@ -404,6 +491,8 @@ def main(argv=None, gh=None, now=None) -> int:
             return 2
         try:
             run(gh, s, apply=True)
+            if d is not None:
+                drift_run(gh, d, apply=True)
         except (urllib.error.URLError, OSError, ValueError) as e:
             logger.error("issue を合わせられませんでした（権限 issues: write を見る）: %s", str(e)[:200])
             return 2
