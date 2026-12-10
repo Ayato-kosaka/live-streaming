@@ -1,0 +1,35 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "upload__feas-w1209-album__cas",
+ "mode": "upload",
+ "dest": "upload/feas-w1209-album/cas",
+ "video": null,
+ "channel": null,
+ "request": "shorts/upload/feas-w1209-album.json",
+ "status": "ok",
+ "stages": {
+  "cas": "ok"
+ },
+ "counts": {
+  "files": 2
+ },
+ "bytes": {
+  "plain": 62084,
+  "tar_gz": 23123,
+  "encrypted": 23136
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 23136,
+   "sha256": "44a564591df799559cdbc9c6acefa9132a9d0fe54920f816af85c7c6e66446a7"
+  }
+ ],
+ "hmac_sha256": "fa6bf71dbb8c7d2f5534492c5317a436703db6579d0b2b8f0826d231025fc205",
+ "pubkey_sha256": "d4b10427127532be01d8e2864b52089151fe7bfa7f63d3f3b59943aa5a11dcee",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48629769682",
+ "created_at": "2026-12-10T19:35:14+00:00",
+ "nonce": "b7e117df4e4ea985d79a74a3",
+ "action": "cas"
+}
