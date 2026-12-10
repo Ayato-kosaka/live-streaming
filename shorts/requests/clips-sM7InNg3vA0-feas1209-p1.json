@@ -1,0 +1,24 @@
+{
+ "mode": "clips",
+ "videos": [
+  "sM7InNg3vA0"
+ ],
+ "ranges": [
+  "0:57:27-0:57:32.9",
+  "0:58:11-0:58:16.2",
+  "0:58:35.5-0:58:43.3",
+  "0:59:57-1:00:02.9",
+  "1:00:05-1:00:10.5",
+  "1:00:17.5-1:00:22.8",
+  "1:18:37-1:18:42.5",
+  "1:18:43-1:18:48.5",
+  "1:18:52.5-1:19:00.3",
+  "1:19:34-1:19:39.1",
+  "1:19:45-1:19:50.2",
+  "1:50:18-1:50:23.5",
+  "1:50:32-1:50:37.5",
+  "1:51:06-1:51:18.8"
+ ],
+ "note": "bundle.py で束ねた（1wQXy-RaWN4.json・MozFyJWAoBs.json・NecEObN9ZA0.json・PVvrm5ddR3M.json・j1xXGb6KfDc.json・sM7InNg3vA0.json）",
+ "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAt0DHJrW+r1wCUHiJH4Q2\nUGAEBRcWBHfe1DjM9Hzd85BPfEe8mchNCK9G4Ob62xWgL2WJGlnq7nr9QVWM+eGz\n1rO0B1yMSvzVoaQhtV5Fj0+qoYU9oqCeAwSl4bSbuo53TW13WO2FxUR2kMApfs5i\nSIg6ElnwMVGm/EQ0hzC6ntoJ1dW5D0eCkNW8El54vZfwqrErViGL84vIIhCvGl1O\n5UWPOzVAxmwe9DfjlGtIhEeEu0RtyYHQTR+SguiqO7YLg9sCDFOwgguBfnQIrZ8R\nIyzjNdh8bBK01DO20+Flbc35mLD7Pj1Ty+nnHfrq5xmShYR4kywg02jXFq8xPZUZ\nv5ZlPyuXyUaZZwry0S6FAx6MHoqln+X5wsl0hwPn5TVhpz8v8tcQITyz1JmhU4B5\nvT7VRFtS1CL3zEMR/MZGLa2rXkh08/sRTnHNhongnKbNoB8G+8wlxDfmjT93OP//\nTkZrUoJUZBuehzADLPoBUEegH99tTsc/LJ2uI4yCdNEBAgMBAAE=\n-----END PUBLIC KEY-----\n"
+}
