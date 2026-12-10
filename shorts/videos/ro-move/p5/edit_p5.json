@@ -1,0 +1,1464 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "p5",
+ "style": "presets/try.json",
+ "sources": {
+  "c3_02": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/art/02_21_07_66xzlr.mp4",
+   "watermark": "prism_live",
+   "t0": 60.0
+  },
+  "c3_05": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/art/05_21_09_QHpZ2K.mp4",
+   "watermark": "prism_live",
+   "t0": 240.0
+  },
+  "c5_01": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/hm/hook_map.mp4",
+   "watermark": null,
+   "t0": 100000.0
+  },
+  "c3_01": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/art/01_21_05_eQJbn8.mp4",
+   "watermark": "prism_live",
+   "t0": 0.0
+  },
+  "c04": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/clips/A_cJ9CNM0G8/A_cJ9CNM0G8_k1-16-02.5.mp4",
+   "watermark": "prism_live",
+   "t0": 4562.5,
+   "bands": {
+    "size": [
+     720,
+     1280
+    ],
+    "rows": [
+     [
+      130,
+      246
+     ]
+    ],
+    "margin": 4
+   }
+  },
+  "c08": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/clips/A_cJ9CNM0G8/A_cJ9CNM0G8_k1-18-04.0.mp4",
+   "watermark": "prism_live",
+   "t0": 4684.0,
+   "bands": {
+    "size": [
+     720,
+     1280
+    ],
+    "rows": [
+     [
+      130,
+      246
+     ]
+    ],
+    "margin": 4
+   }
+  },
+  "c01": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/clips/A_cJ9CNM0G8/A_cJ9CNM0G8_k0-57-38.0.mp4",
+   "watermark": "prism_live",
+   "t0": 3458.0,
+   "bands": {
+    "size": [
+     720,
+     1280
+    ],
+    "rows": [
+     [
+      130,
+      246
+     ]
+    ],
+    "margin": 4
+   }
+  },
+  "c3_03": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/art/03_21_10_3PsU04.mp4",
+   "watermark": "prism_live",
+   "t0": 120.0
+  },
+  "c02": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/clips/A_cJ9CNM0G8/A_cJ9CNM0G8_k1-00-45.5.mp4",
+   "watermark": "prism_live",
+   "t0": 3645.5,
+   "bands": {
+    "size": [
+     720,
+     1280
+    ],
+    "rows": [
+     [
+      130,
+      246
+     ]
+    ],
+    "margin": 4
+   }
+  },
+  "c3_04": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/art/04_21_06_jWo7PI.mp4",
+   "watermark": "prism_live",
+   "t0": 180.0
+  },
+  "c03": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/clips/A_cJ9CNM0G8/A_cJ9CNM0G8_k1-01-04.5.mp4",
+   "watermark": "prism_live",
+   "t0": 3664.5,
+   "bands": {
+    "size": [
+     720,
+     1280
+    ],
+    "rows": [
+     [
+      130,
+      246
+     ]
+    ],
+    "margin": 4
+   }
+  },
+  "c06": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/clips/A_cJ9CNM0G8/A_cJ9CNM0G8_k1-17-16.0.mp4",
+   "watermark": "prism_live",
+   "t0": 4636.0,
+   "bands": {
+    "size": [
+     720,
+     1280
+    ],
+    "rows": [
+     [
+      130,
+      246
+     ]
+    ],
+    "margin": 4
+   }
+  },
+  "c07": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/clips/A_cJ9CNM0G8/A_cJ9CNM0G8_k1-17-37.5.mp4",
+   "watermark": "prism_live",
+   "t0": 4657.5,
+   "bands": {
+    "size": [
+     720,
+     1280
+    ],
+    "rows": [
+     [
+      130,
+      246
+     ]
+    ],
+    "margin": 4
+   }
+  },
+  "c05": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/clips/A_cJ9CNM0G8/A_cJ9CNM0G8_k1-17-03.5.mp4",
+   "watermark": "prism_live",
+   "t0": 4623.5,
+   "bands": {
+    "size": [
+     720,
+     1280
+    ],
+    "rows": [
+     [
+      130,
+      246
+     ]
+    ],
+    "margin": 4
+   }
+  },
+  "c10": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/clips/A_cJ9CNM0G8/A_cJ9CNM0G8_k1-20-27.5.mp4",
+   "watermark": "prism_live",
+   "t0": 4827.5,
+   "bands": {
+    "size": [
+     720,
+     1280
+    ],
+    "rows": [
+     [
+      130,
+      246
+     ]
+    ],
+    "margin": 4
+   }
+  },
+  "c11": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/clips/A_cJ9CNM0G8/A_cJ9CNM0G8_k1-21-19.5.mp4",
+   "watermark": "prism_live",
+   "t0": 4879.5,
+   "bands": {
+    "size": [
+     720,
+     1280
+    ],
+    "rows": [
+     [
+      130,
+      246
+     ]
+    ],
+    "margin": 4
+   }
+  },
+  "c09": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/clips/A_cJ9CNM0G8/A_cJ9CNM0G8_k1-18-25.0.mp4",
+   "watermark": "prism_live",
+   "t0": 4705.0,
+   "bands": {
+    "size": [
+     720,
+     1280
+    ],
+    "rows": [
+     [
+      130,
+      246
+     ]
+    ],
+    "margin": 4
+   }
+  },
+  "c12": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/clips/A_cJ9CNM0G8/A_cJ9CNM0G8_k1-21-37.0.mp4",
+   "watermark": "prism_live",
+   "t0": 4897.0,
+   "bands": {
+    "size": [
+     720,
+     1280
+    ],
+    "rows": [
+     [
+      130,
+      246
+     ]
+    ],
+    "margin": 4
+   }
+  },
+  "c13": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/clips/A_cJ9CNM0G8/A_cJ9CNM0G8_k1-45-23.5.mp4",
+   "watermark": "prism_live",
+   "t0": 6323.5,
+   "bands": {
+    "size": [
+     720,
+     1280
+    ],
+    "rows": [
+     [
+      130,
+      246
+     ]
+    ],
+    "margin": 4
+   }
+  },
+  "c14": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/clips/A_cJ9CNM0G8/A_cJ9CNM0G8_k2-27-43.5.mp4",
+   "watermark": "prism_live",
+   "t0": 8863.5,
+   "bands": {
+    "size": [
+     720,
+     1280
+    ],
+    "rows": [
+     [
+      130,
+      246
+     ]
+    ],
+    "margin": 4
+   }
+  },
+  "c3_06": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/art/06_21_08_txkfZo.mp4",
+   "watermark": "prism_live",
+   "t0": 300.0
+  },
+  "c3_07": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/art/07_22_03_vwMkwF.mp4",
+   "watermark": "prism_live",
+   "t0": 360.0
+  },
+  "c2_01": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/clips/ir-qwKKlr2k/ir-qwKKlr2k_k0-03-06.5.mp4",
+   "watermark": "prism_live",
+   "t0": 186.5
+  },
+  "c2_02": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/clips/ir-qwKKlr2k/ir-qwKKlr2k_k0-03-46.5.mp4",
+   "watermark": "prism_live",
+   "t0": 226.5
+  },
+  "c4_01": {
+   "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/art2/01_22_00_f4y6Dt.mp4",
+   "watermark": "prism_live",
+   "t0": 0.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c3_02",
+   "in": 30,
+   "out": 68,
+   "row": 0,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1
+   },
+   "note": "「ブルガリアからルーマニア行きの」: あやと島カードの写真（乗り場の緑のフリックスバス・2026-11-21。0秒目）。v7 は配信の乗り場（フックの鮮明さ 5.8）。止め絵は 1.5秒まで・寄せで動かす",
+   "shows": "乗り場に停まる緑のフリックスバスの車体と開いた荷物入れ",
+   "kind": "card",
+   "scene": {
+    "key": "c:f8e02db65cc4e431",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "乗り場のフリックスバスの車体",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-27"
+   }
+  },
+  {
+   "src": "c3_05",
+   "in": 30,
+   "out": 65,
+   "row": 0,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1
+   },
+   "note": "「バス移動してみた！」: あやと島カードの写真（バスの大きな窓と野原）。v7 は配信の車窓（鮮明さ 20.5）。駅の写真は SOFIA CENTRAL STATION の字が題の札と重なるので2行目へ",
+   "shows": "バスの大きな窓から見た野原と道",
+   "kind": "card",
+   "scene": {
+    "key": "c:54542eb766dfa7d8",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "バスの窓からの景色で移動を示す",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-28"
+   }
+  },
+  {
+   "src": "c5_01",
+   "in": 0,
+   "out": 78,
+   "row": 1,
+   "note": "地図: ソフィア発 → ブカレスト着の道のり（p3/hookmap.json と同じ仕組み。あやと #1446「映像は地図のやつ」）",
+   "shows": "ブルガリアとルーマニアの地図とソフィアからブカレストへの道のり",
+   "kind": "map",
+   "scene": {
+    "key": "c:59e76dd4865cd0a4",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "ソフィアからの経路と7時間の地図",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-27"
+   }
+  },
+  {
+   "src": "c3_01",
+   "in": 30,
+   "out": 66,
+   "row": 1,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1
+   },
+   "note": "「バス乗り場から」: あやと島カードの写真（ソフィア中央駅・バス乗り場の隣）。v7 は配信のバスターミナル",
+   "shows": "ソフィア中央駅の正面と SOFIA CENTRAL STATION の字",
+   "kind": "card",
+   "scene": {
+    "key": "c:cf0432fde95aa905",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "出発地ソフィアの駅・乗り場",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-28"
+   }
+  },
+  {
+   "src": "c04",
+   "in": 135,
+   "out": 190,
+   "row": 2,
+   "note": "「フリックスバス」: 緑の車体と FLIX の字・荷物入れ",
+   "shows": "緑のフリックスバスの車体と開いた荷物入れ",
+   "kind": "stream",
+   "scene": {
+    "key": "c:5c241f2d7ad47074",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "フリックスバスの車体が写る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-28"
+   }
+  },
+  {
+   "src": "c08",
+   "in": 15,
+   "out": 60,
+   "row": 2,
+   "note": "「乗るのは」: 緑のバスの乗り口の段（v3 は同じ車体の続きで似た見た目が 3.3秒続いた）",
+   "shows": "緑のバスの乗り口の段と車体",
+   "kind": "stream",
+   "scene": {
+    "key": "c:eaca266db0e2b4ad",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "緑のフリックスバスの乗り口",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-28"
+   }
+  },
+  {
+   "src": "c01",
+   "in": 0,
+   "out": 46,
+   "row": 3,
+   "note": "「スーパーに…買いに行く」: スーパーに入った通路と棚（v9。v8c は乗り場の前を歩く影で、検査役が『スーパーが無い』）",
+   "shows": "スーパーの通路と惣菜・パンの棚",
+   "kind": "stream",
+   "scene": {
+    "key": "c:a7a1b24be34ff1cb",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "スーパーの店内の通路と棚",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-28"
+   }
+  },
+  {
+   "src": "c3_03",
+   "in": 30,
+   "out": 74,
+   "row": 3,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1
+   },
+   "note": "「おやつ」: あやと島カードの写真（その日のパンとお菓子の棚）。v7 は配信のドーナツの棚",
+   "shows": "パン屋の棚に並ぶパンとお菓子",
+   "kind": "card",
+   "scene": {
+    "key": "c:fb96dfa525884936",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "おやつのパンや菓子の棚",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-27"
+   }
+  },
+  {
+   "src": "c02",
+   "in": 15,
+   "out": 63,
+   "row": 4,
+   "note": "「ボザ」: 冷蔵の棚に並ぶボザ",
+   "shows": "スーパーの冷蔵の棚に並ぶボザのボトル",
+   "kind": "stream",
+   "scene": {
+    "key": "c:0173c8a3561a59b2",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "冷蔵棚にボザのボトルが並ぶ",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-28"
+   }
+  },
+  {
+   "src": "c3_04",
+   "in": 30,
+   "out": 74,
+   "row": 4,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1
+   },
+   "note": "「購入！」: あやと島カードの写真（買ったパン・コーヒーのビスケット・ボザ）。v7 は配信のベンチの同じ物",
+   "shows": "ベンチに置いた買ったパンとコーヒーのビスケットとボザのボトル",
+   "kind": "card",
+   "scene": {
+    "key": "c:db2bacae359d39a5",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "買ったボザとおやつ",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-27"
+   }
+  },
+  {
+   "src": "c03",
+   "in": 15,
+   "out": 88,
+   "row": 5,
+   "note": "「500mlで80円ぐらい」: 手に持った 500ml のボザ（БОЗА の赤い札）",
+   "shows": "手に持った 500ml のボザのボトルと БОЗА の赤い札",
+   "kind": "stream",
+   "scene": {
+    "key": "c:822b6f2df0b40861",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "手に持った500mlのボザ",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-27"
+   }
+  },
+  {
+   "src": "c04",
+   "in": 15,
+   "out": 62,
+   "row": 6,
+   "note": "「荷物を預けたら」: バスの荷物入れ（v4 は字が顔の誤検出に掛かったので入りを後ろへ）",
+   "shows": "緑のバスの荷物入れ",
+   "kind": "stream",
+   "scene": {
+    "key": "c:1b9d023800e63336",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "荷物を預けるバスの荷物入れ",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-28"
+   }
+  },
+  {
+   "src": "c06",
+   "in": 15,
+   "out": 72,
+   "row": 6,
+   "note": "「乾杯！」: ボザを掲げて乾杯（配信 1:17:17『乾杯』）。v5 は入りの数コマで字が顔に掛かったので後ろへ",
+   "shows": "ボザのボトルを掲げて乾杯する本人",
+   "kind": "stream",
+   "scene": {
+    "key": "c:6680c2e45ed3d5de",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "ボザを掲げて乾杯する自撮り",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-28"
+   }
+  },
+  {
+   "src": "c07",
+   "in": 13,
+   "out": 54,
+   "row": 7,
+   "note": "本人の声「うまー」（聞き取り 1:17:38.04〜39.16）・飲んだ直後の本人の顔",
+   "event": "本人の声「うまー」の行。飲んだ直後の顔が出来事",
+   "shows": "ボザを飲んだ直後に笑う本人",
+   "kind": "stream",
+   "scene": {
+    "key": "c:e4f4f85491036e62",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "ボトルを口に飲む顔の自撮り",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-27"
+   }
+  },
+  {
+   "src": "c05",
+   "in": 28,
+   "out": 87,
+   "row": 7,
+   "note": "本人の声「めっちゃ濃厚」（聞き取り 1:17:04.54〜06.00）・ボトルの口から見たボザの濃さ",
+   "shows": "ボトルの口から見た濃いボザ",
+   "kind": "stream",
+   "scene": {
+    "key": "c:50805fd095fddee9",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "濃いボザの中身",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-27"
+   }
+  },
+  {
+   "src": "c10",
+   "in": 54,
+   "out": 92,
+   "row": 8,
+   "note": "「定刻の2分前に」: スマホの時計 13:13 が見える秒から（v9。v8c は 1:20:28 でスマホの裏しか写らず、検査役が『時計が無い』）",
+   "event": "定刻の2分前（13:13）を時計で見せる。時計が出来事",
+   "shows": "13:13 を出したスマホの時計を見せる本人",
+   "kind": "stream",
+   "scene": {
+    "key": "c:2a7b3f7cc1ddfe30",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "時計を見せ早い出発を示す自撮り",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-28"
+   }
+  },
+  {
+   "src": "c11",
+   "in": 15,
+   "out": 54,
+   "row": 8,
+   "note": "「もう出発！」: 動き出した車窓・乗り場のバスが流れる",
+   "shows": "乗り場と停まっているバス",
+   "kind": "stream",
+   "scene": {
+    "key": "c:3dda5e9867cf10ea",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "出発する乗り場とバス",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-28"
+   }
+  },
+  {
+   "src": "c09",
+   "in": 15,
+   "out": 55,
+   "row": 9,
+   "note": "「車内は思ってたより広い」: 空いた座席と窓（v4 は買い物袋が揺れる画だった）",
+   "shows": "バスの空いた座席と窓",
+   "kind": "stream",
+   "scene": {
+    "key": "c:52ca5efcc556f508",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "車内の座席と窓が写る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-28"
+   }
+  },
+  {
+   "src": "c12",
+   "in": 15,
+   "out": 48,
+   "row": 9,
+   "note": "「充電もできる」: 座席の充電口とケーブル",
+   "shows": "座席の横の充電口",
+   "kind": "stream",
+   "scene": {
+    "key": "c:379e16e62a29ad12",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "座席横の充電口が写る",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-28"
+   }
+  },
+  {
+   "src": "c13",
+   "in": 285,
+   "out": 348,
+   "row": 10,
+   "note": "「全然揺れへんし」: 走る車内（乗客は後ろ姿）。v3 の 1:45:36〜 は配信がカクついていた（繰り返し 74%）",
+   "shows": "走るバスの車内の座席と窓と黄色いカーテン",
+   "kind": "stream",
+   "scene": {
+    "key": "c:d155565d4fefea68",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "走行中の車内、カーテンと窓",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-28"
+   }
+  },
+  {
+   "src": "c04",
+   "in": 369,
+   "out": 433,
+   "row": 10,
+   "note": "「このフリックスバス当たりやな」: 緑のフリックスバスの車体（v9。v8c は窓の外の野原で、検査役が『バスと無関係』。本人の声の行なので配信の画）",
+   "shows": "緑のフリックスバスの車体の側面と荷物入れ",
+   "kind": "stream",
+   "scene": {
+    "key": "c:a407396a2d144a27",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "話題のフリックスバスの車体",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-28"
+   }
+  },
+  {
+   "src": "c14",
+   "in": 15,
+   "out": 104,
+   "row": 11,
+   "note": "「でかい窓の外は景色がきれいで、羊まで出てきた」: 車窓の野原（配信の画では羊が見えないので、羊の写真の札を重ねる）。窓の写真はフックへ回した",
+   "shows": "走るバスの窓から見た曇り空の野原とガードレール",
+   "kind": "stream",
+   "scene": {
+    "key": "c:ab5463afa9e53fee",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "窓の外の景色、羊は写らない",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-28"
+   }
+  },
+  {
+   "src": "c3_06",
+   "in": 30,
+   "out": 63,
+   "row": 12,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1
+   },
+   "note": "「着いたら、もう夜」: あやと島カードの写真（夕暮れの車窓）",
+   "shows": "夕暮れの空と電線と民家をバスの窓から",
+   "kind": "card",
+   "scene": {
+    "key": "c:3151239db860752f",
+    "related": false,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "夕暮れの民家でブカレスト到着が見えない",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-27"
+   }
+  },
+  {
+   "src": "c3_07",
+   "in": 30,
+   "out": 73,
+   "row": 12,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1
+   },
+   "note": "「ブカレストに着いたら、もう夜」: あやと島カードの写真（ブカレストの夕方の川と灯り・2026-11-22）。v8c は着いた直後に話す自撮り（F-058）、宿に入る画は検査役が『ブカレストも夜も無い』",
+   "shows": "夕方のブカレストの川と街の灯り",
+   "kind": "card",
+   "scene": {
+    "key": "c:09d206db92fb7caf",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "夜のブカレストの川と街の灯り",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-28"
+   }
+  },
+  {
+   "src": "c2_01",
+   "in": 15,
+   "out": 67,
+   "row": 13,
+   "note": "「宿で紅茶を入れて」: 宿の給湯器で紅茶を入れる手",
+   "shows": "宿の給湯器で紅茶を入れる手",
+   "kind": "stream",
+   "scene": {
+    "key": "c:ebe875fab34c2548",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "宿で紅茶を入れる手元",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-28"
+   }
+  },
+  {
+   "src": "c2_02",
+   "in": 15,
+   "out": 68,
+   "row": 13,
+   "note": "「なんか微妙な味……」: 紅茶をすする本人",
+   "event": "紅茶をすすって「微妙な味」と思う瞬間",
+   "shows": "紅茶のカップをすする本人",
+   "kind": "stream",
+   "scene": {
+    "key": "c:6be48b67618ee0c1",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "紅茶をすする自撮り",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-27"
+   }
+  },
+  {
+   "src": "c2_02",
+   "in": 360,
+   "out": 426,
+   "row": 14,
+   "note": "「疲れすぎて、舌がバグってる」: 頭に手をやる本人",
+   "event": "疲れて頭を抱える仕草（舌がバグってる）",
+   "shows": "紅茶のカップを持って頭に手をやる本人",
+   "kind": "stream",
+   "scene": {
+    "key": "c:2bd1654e1179ac74",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "紅茶を持ち疲れた様子の自撮り",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-28"
+   }
+  },
+  {
+   "src": "c4_01",
+   "in": 30,
+   "out": 85,
+   "row": 15,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1
+   },
+   "note": "「明日から2週間、東欧のパリって呼ばれる」: あやと島カードの写真（次の日の昼のブカレストの川・2026-11-22）。v8c は宿で話す本人の自撮り（selfie_rows・F-058。宣言の行に話すだけの顔）",
+   "shows": "晴れた昼のブカレストの川と並木",
+   "kind": "card",
+   "scene": {
+    "key": "c:db268c26045c420a",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "ブカレストの川と並木の街並み",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-28"
+   }
+  },
+  {
+   "src": "c5_01",
+   "in": 0,
+   "out": 76,
+   "row": 15,
+   "note": "「ブカレストを歩くのが楽しみ！」: 地図（ソフィア → ブカレストの道のりが引き終わる）で締める。夕方の川の写真は13行目へ回した",
+   "shows": "ブルガリアとルーマニアの地図とソフィアからブカレストへの道のり",
+   "kind": "map",
+   "scene": {
+    "key": "c:f0f38df25f112e97",
+    "related": false,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "移動経路の地図で街歩きではない",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-11-28"
+   }
+  }
+ ],
+ "title": {
+  "text": "🇧🇬ブルガリアからルーマニア行きのバス移動してみた！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "lines": [
+   {
+    "text": "ブルガリアからルーマニア行きのバス移動してみた！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/emo/out/p5/01.wav",
+    "tts_text": "[excited]ブルガリアからルーマニア行きのバス移動してみた！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "東欧を旅してて、今日はバス乗り場からルーマニアまで7時間の移動！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/emo/out/p5/02.wav",
+    "tts_text": "[happy]東欧を旅してて、今日はバス乗り場からルーマニアまで、七時間の移動！",
+    "at": 73,
+    "parts": [
+     {
+      "text": "東欧を旅してて、今日はバス乗り場からルーマニアまで"
+     },
+     {
+      "text": "7時間の移動！",
+      "big": "static_white"
+     }
+    ]
+   },
+   {
+    "text": "乗るのは、ヨーロッパで一番安くて評判の悪いフリックスバス。",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/emo/out/p5/03.wav",
+    "tts_text": "[nervous]乗るのは、ヨーロッパで一番安くて評判の悪いフリックスバス。",
+    "at": 187
+   },
+   {
+    "text": "長旅やから、遠足気分でスーパーにおやつを買いに行く！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/emo/out/p5/04.wav",
+    "tts_text": "[excited]長旅やから、遠足気分でスーパーにおやつを買いに行く！",
+    "at": 287
+   },
+   {
+    "text": "ブルガリアでハマった、小麦で作る甘酒のボザも購入！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/emo/out/p5/05.wav",
+    "tts_text": "[delighted]ブルガリアでハマった、小麦で作る甘酒のボザも購入！",
+    "at": 377
+   },
+   {
+    "text": "500mlで80円ぐらい、安っ！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/emo/out/p5/06.wav",
+    "tts_text": "[surprised]五百ミリリットルで八十円ぐらい、安っ！",
+    "at": 469,
+    "big": "static_white",
+    "split": "500mlで80円ぐらい、｜安っ！"
+   },
+   {
+    "text": "乗り場に戻って荷物を預けたら、ブルガリア最後のボザで乾杯！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/emo/out/p5/07.wav",
+    "tts_text": "[happy]乗り場に戻って荷物を預けたら、ブルガリア最後のボザで乾杯！",
+    "at": 542
+   },
+   {
+    "text": "うまっ！めっちゃ濃厚！",
+    "orig_voice": true,
+    "file": "/home/user/live-streaming/shorts/videos/ro-move/p5/edit_p5.narr/orig_p5_07.wav",
+    "at": 646,
+    "big": "taste_good",
+    "split": "うまっ！｜めっちゃ濃厚！"
+   },
+   {
+    "text": "乗り込んだら、定刻の2分前にもう出発！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/emo/out/p5/09.wav",
+    "tts_text": "[surprised]乗り込んだら、定刻の二分前にもう出発！",
+    "at": 746,
+    "parts": [
+     {
+      "text": "乗り込んだら、"
+     },
+     {
+      "text": "定刻の2分前にもう出発！",
+      "big": "jump_word",
+      "split": "定刻の2分前に｜もう出発！"
+     }
+    ]
+   },
+   {
+    "text": "車内は思ってたより広いし、充電もできる！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/emo/out/p5/10.wav",
+    "tts_text": "[satisfied]車内は思ってたより広いし、充電もできる！",
+    "at": 823
+   },
+   {
+    "text": "全然揺れへんし、このフリックスバス当たりやな！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/emo/out/p5/11v.wav",
+    "tts_text": "[relaxed]全然揺れへんし、",
+    "at": 896,
+    "parts": [
+     {
+      "text": "全然揺れへんし、"
+     },
+     {
+      "text": "このフリックスバス当たりやな！",
+      "big": "glow_yellow",
+      "split": "このフリックスバス｜当たりやな！"
+     }
+    ],
+    "orig_voice": true,
+    "voice_src": true
+   },
+   {
+    "text": "でかい窓の外は景色がきれいで、羊まで出てきた！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/emo/out/p5/12.wav",
+    "tts_text": "[moved]でかい窓の外は景色がきれいで、羊まで出てきた！",
+    "at": 1023
+   },
+   {
+    "text": "ルーマニアの首都ブカレストに着いたら、もう夜。",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/emo/out/p5/13.wav",
+    "tts_text": "[calm]ルーマニアの首都ブカレストに着いたら、もう夜。",
+    "at": 1112
+   },
+   {
+    "text": "宿で紅茶を入れてひと息ついたら、なんか微妙な味……",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/emo/out/p5/14.wav",
+    "tts_text": "[disappointed]宿で紅茶を入れてひと息ついたら、なんか微妙な味……",
+    "at": 1188,
+    "parts": [
+     {
+      "text": "宿で紅茶を入れてひと息ついたら、"
+     },
+     {
+      "text": "なんか微妙な味……",
+      "big": "taste_bad"
+     }
+    ]
+   },
+   {
+    "text": "疲れすぎて、舌がバグってるんかな。",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/emo/out/p5/15.wav",
+    "tts_text": "[confused]疲れすぎて、舌がバグってるんかな。",
+    "at": 1293,
+    "mood": "tense_still"
+   },
+   {
+    "text": "明日から2週間、東欧のパリって呼ばれるブカレストを歩くのが楽しみ！",
+    "audio": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/emo/out/p5/16.wav",
+    "tts_text": "[excited]明日から二週間、東欧のパリって呼ばれるブカレストを歩くのが楽しみ！",
+    "at": 1359,
+    "parts": [
+     {
+      "text": "明日から2週間、"
+     },
+     {
+      "text": "東欧のパリって呼ばれる"
+     },
+     {
+      "text": "ブカレストを歩くのが楽しみ！"
+     }
+    ]
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/ro-move/p5/spec.json",
+  "fps": 30,
+  "frames": 1490,
+  "seconds": 49.667,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 73,
+    "voice_frames": 65,
+    "cuts": [
+     "cardRo1121a 0:01:01.0+1.27s",
+     "cardRo1121a 0:04:01.0+1.17s"
+    ],
+    "line": "ブルガリアからルーマニア行きのバス移動してみた！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 73,
+    "frames": 114,
+    "voice_frames": 106,
+    "cuts": [
+     "27:46:40.0+2.60s",
+     "cardRo1121a 0:00:01.0+1.20s"
+    ],
+    "line": "東欧を旅してて、今日はバス乗り場からルーマニアまで7時間の移動！",
+    "telop": null,
+    "parts": [
+     {
+      "text": "東欧を旅してて、今日はバス乗り場からルーマニアまで"
+     },
+     {
+      "text": "7時間の移動！",
+      "big": "static_white"
+     }
+    ]
+   },
+   {
+    "row": 2,
+    "from": 187,
+    "frames": 100,
+    "voice_frames": 92,
+    "cuts": [
+     "A_cJ9CNM0G8 1:16:07.0+1.83s",
+     "A_cJ9CNM0G8 1:18:04.5+1.50s"
+    ],
+    "line": "乗るのは、ヨーロッパで一番安くて評判の悪いフリックスバス。",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 287,
+    "frames": 90,
+    "voice_frames": 82,
+    "cuts": [
+     "A_cJ9CNM0G8 0:57:38.0+1.53s",
+     "cardRo1121a 0:02:01.0+1.47s"
+    ],
+    "line": "長旅やから、遠足気分でスーパーにおやつを買いに行く！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 377,
+    "frames": 92,
+    "voice_frames": 84,
+    "cuts": [
+     "A_cJ9CNM0G8 1:00:46.0+1.60s",
+     "cardRo1121a 0:03:01.0+1.47s"
+    ],
+    "line": "ブルガリアでハマった、小麦で作る甘酒のボザも購入！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 469,
+    "frames": 73,
+    "voice_frames": 65,
+    "cuts": [
+     "A_cJ9CNM0G8 1:01:05.0+2.43s"
+    ],
+    "line": "500mlで80円ぐらい、安っ！",
+    "telop": null,
+    "big": "static_white"
+   },
+   {
+    "row": 6,
+    "from": 542,
+    "frames": 104,
+    "voice_frames": 96,
+    "cuts": [
+     "A_cJ9CNM0G8 1:16:03.0+1.57s",
+     "A_cJ9CNM0G8 1:17:16.5+1.90s"
+    ],
+    "line": "乗り場に戻って荷物を預けたら、ブルガリア最後のボザで乾杯！",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 646,
+    "frames": 100,
+    "voice_frames": 92,
+    "cuts": [
+     "A_cJ9CNM0G8 1:17:37.9+1.37s",
+     "A_cJ9CNM0G8 1:17:04.4+1.97s"
+    ],
+    "line": "うまっ！めっちゃ濃厚！",
+    "telop": null,
+    "big": "taste_good",
+    "orig_voice": true
+   },
+   {
+    "row": 8,
+    "from": 746,
+    "frames": 77,
+    "voice_frames": 69,
+    "cuts": [
+     "A_cJ9CNM0G8 1:20:29.3+1.27s",
+     "A_cJ9CNM0G8 1:21:20.0+1.30s"
+    ],
+    "line": "乗り込んだら、定刻の2分前にもう出発！",
+    "telop": null,
+    "parts": [
+     {
+      "text": "乗り込んだら、"
+     },
+     {
+      "text": "定刻の2分前にもう出発！",
+      "big": "jump_word",
+      "split": "定刻の2分前に｜もう出発！"
+     }
+    ]
+   },
+   {
+    "row": 9,
+    "from": 823,
+    "frames": 73,
+    "voice_frames": 65,
+    "cuts": [
+     "A_cJ9CNM0G8 1:18:25.5+1.33s",
+     "A_cJ9CNM0G8 1:21:37.5+1.10s"
+    ],
+    "line": "車内は思ってたより広いし、充電もできる！",
+    "telop": null
+   },
+   {
+    "row": 10,
+    "from": 896,
+    "frames": 127,
+    "voice_frames": 119,
+    "cuts": [
+     "A_cJ9CNM0G8 1:45:33.0+2.10s",
+     "A_cJ9CNM0G8 1:16:14.8+2.13s"
+    ],
+    "line": "全然揺れへんし、このフリックスバス当たりやな！",
+    "telop": null,
+    "parts": [
+     {
+      "text": "全然揺れへんし、"
+     },
+     {
+      "text": "このフリックスバス当たりやな！",
+      "big": "glow_yellow",
+      "split": "このフリックスバス｜当たりやな！"
+     }
+    ]
+   },
+   {
+    "row": 11,
+    "from": 1023,
+    "frames": 89,
+    "voice_frames": 81,
+    "cuts": [
+     "A_cJ9CNM0G8 2:27:44.0+2.97s"
+    ],
+    "line": "でかい窓の外は景色がきれいで、羊まで出てきた！",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 1112,
+    "frames": 76,
+    "voice_frames": 68,
+    "cuts": [
+     "cardRo1121a 0:05:01.0+1.10s",
+     "cardRo1121a 0:06:01.0+1.43s"
+    ],
+    "line": "ルーマニアの首都ブカレストに着いたら、もう夜。",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 1188,
+    "frames": 105,
+    "voice_frames": 85,
+    "cuts": [
+     "ir-qwKKlr2k 0:03:07.0+1.73s",
+     "ir-qwKKlr2k 0:03:47.0+1.77s"
+    ],
+    "line": "宿で紅茶を入れてひと息ついたら、なんか微妙な味……",
+    "telop": null,
+    "parts": [
+     {
+      "text": "宿で紅茶を入れてひと息ついたら、"
+     },
+     {
+      "text": "なんか微妙な味……",
+      "big": "taste_bad"
+     }
+    ]
+   },
+   {
+    "row": 14,
+    "from": 1293,
+    "frames": 66,
+    "voice_frames": 58,
+    "cuts": [
+     "ir-qwKKlr2k 0:03:58.5+2.20s"
+    ],
+    "line": "疲れすぎて、舌がバグってるんかな。",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 1359,
+    "frames": 131,
+    "voice_frames": 108,
+    "cuts": [
+     "cardRo1122b 0:00:01.0+1.83s",
+     "27:46:40.0+2.53s"
+    ],
+    "line": "明日から2週間、東欧のパリって呼ばれるブカレストを歩くのが楽しみ！",
+    "telop": null,
+    "parts": [
+     {
+      "text": "明日から2週間、"
+     },
+     {
+      "text": "東欧のパリって呼ばれる"
+     },
+     {
+      "text": "ブカレストを歩くのが楽しみ！"
+     }
+    ]
+   }
+  ],
+  "speech": {
+   "chars": 313,
+   "raw_voice_s": 52.33,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 37.47,
+   "cps_voiced": 8.35,
+   "video_s": 49.67,
+   "cps_video": 6.3
+  }
+ },
+ "notes": [
+  {
+   "from": 187,
+   "to": 287,
+   "text": "◆ソフィアのバス乗り場"
+  },
+  {
+   "from": 287,
+   "to": 377,
+   "text": "◆スーパーで買い出し"
+  },
+  {
+   "from": 746,
+   "to": 823,
+   "text": "◆フリックスバスで出発"
+  },
+  {
+   "from": 1188,
+   "to": 1240,
+   "text": "◆ブカレストの宿"
+  }
+ ],
+ "bgm": {
+  "path": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ },
+ "stickers": [
+  {
+   "image": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/edit_ro-move/photo/sheep_crop.jpg",
+   "x": 360,
+   "y": 1250,
+   "w": 560,
+   "rotate": -4,
+   "from": 1025,
+   "to": 1112,
+   "note": "配信の車窓では羊が小さくて見えない（F-014）。Wikimedia Commons の羊の写真（パブリックドメイン）"
+  }
+ ],
+ "sfx": [
+  {
+   "at": 163,
+   "file": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/sfx/hakuryoku.mp3",
+   "db": -2,
+   "note": "数「7時間の移動！」の大きい字"
+  },
+  {
+   "at": 517,
+   "file": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/sfx/hakuryoku.mp3",
+   "db": -2,
+   "note": "「安っ！」の大きい字"
+  },
+  {
+   "at": 689,
+   "file": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/sfx/kirakirarin.mp3",
+   "db": -8,
+   "note": "飲んだ結果が良い「めっちゃ濃厚！」（本人の声の下に小さく）"
+  },
+  {
+   "at": 773,
+   "file": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/sfx/hakuryoku.mp3",
+   "db": -2,
+   "note": "予想外し「定刻の2分前にもう出発！」"
+  },
+  {
+   "at": 944,
+   "file": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/sfx/kirakirarin.mp3",
+   "db": -7,
+   "note": "評判の逆「このフリックスバス当たりやな！」"
+  },
+  {
+   "at": 1266,
+   "file": "/tmp/claude-0/-home-user-live-streaming/7b54307b-9720-512c-9147-76f79b3cf92a/scratchpad/sfx/chin.mp3",
+   "db": -4,
+   "note": "結果が悪い落ち「なんか微妙な味……」のチーン"
+  }
+ ]
+}

@@ -31,6 +31,7 @@
 | `needs_sha` | sha256 が分からない投稿は、EC2 に触らずに止まる |
 | `broken_stops` | 台帳が読めなければ止まる（空として通さない）。台帳を上書きしない |
 | `mark` | 人が見て確かめた結果を done にできる。URL を ID として渡すと断る |
+| `dropped` | 出ていないと確かめて閉じた記録（`dropped`）なら、同じ動画をもう一度出せる。`mark --dropped "<訳>"` は pending だけを閉じ、訳が無ければ断る。訳の無い dropped の台帳は読めないとして止まる（2026-11-27） |
 | `real_ledger` | git に入っている台帳に、台帳より前に出した6件が done で残っている |
 
 ## 守りを1つずつ外す（§15「対照は、足の数だけ用意する」）
@@ -97,6 +98,13 @@ CUTS: dict[str, tuple[str, str, str, set[str], str]] = {
               {"needs_sha"}, "sha256 が無くても先へ進む"),
     "broken": ("posted.py", '        raise Broken(f"台帳 {p} が JSON として読めない: {e}")\n', "        return []\n",
                {"broken_stops"}, "読めない台帳を空として扱う"),
+    "dropped_pass": ("posted.py", '    if r["state"] == "dropped":\n        return None   #', '    if r["state"] == "dropped":\n        return pending_msg(r)   #',
+                     {"dropped"}, "閉じた記録でも止める（出し直せない）"),
+    "dropped_note": ("posted.py", '    if r["state"] == "dropped" and not str(r.get("note") or "").strip():\n', "    if False:\n",
+                     {"dropped"}, "訳の無い dropped を読む"),
+    "dropped_only_pending": ("posted.py", '    if r is None or r["state"] != "pending":\n        raise Refused(f"閉じられるのは', '    if r is None:\n        raise Refused(f"閉じられるのは',
+                             {"dropped"}, "done の記録まで閉じる"),
+    "wire_dropped": ("post.py", "            r = posted.drop(sha, a.place, a.dropped)\n", "            r = {}\n", {"dropped"}, "mark --dropped が台帳を書かない"),
     "idform": ("posted.py",
                "    if not (isinstance(vid, str) and ID_RE[place].fullmatch(vid)):\n        raise Refused",
                "    if False:\n        raise Refused",
@@ -118,8 +126,10 @@ SHA_Y = "b" * 64
 YT_ID = "selftestYT1"
 TT_ID = "7000000000000000001"
 PLAN = "selftest000/A"
-YT = ["yt-draft", "--video", "selftest000", "--option", "A"]
-TT = ["tt-post", "--video", "selftest000", "--option", "A"]
+# 承認のコメント（あやと本人のコメントかの見分けは preflight_selftest.py が見る。ここでは通る偽物の口で引く）
+OK_APPROVAL = ["--approval", "https://github.com/Ayato-kosaka/live-streaming/issues/1#issuecomment-1"]
+YT = ["yt-draft", "--video", "selftest000", "--option", "A"] + OK_APPROVAL
+TT = ["tt-post", "--video", "selftest000", "--option", "A"] + OK_APPROVAL
 
 # EC2 の返事（`RESULT {...}` の1行）。形は yt_post.py / tt_post.py の result() と同じ
 YT_OK = 'RESULT {"ok": true, "video_id": "%s"}' % YT_ID
@@ -166,8 +176,15 @@ def load_tools(src: Path):
         yield "fake-ticket"
     box.lease, box.default_who, box.QueueError = lease, (lambda: "selftest"), type("QueueError", (Exception,), {})
     sys.modules["ec2"] = box
-    for n in ("post", "posted"):
+    for n in ("post", "posted", "preflight"):
         sys.modules.pop(n, None)
+    # 出す前の関所（post.py が段の中で読み込む）。承認のコメントは外へ読みに行かず、あやと本人のコメントとして返す
+    pspec = importlib.util.spec_from_file_location("preflight", src / "preflight.py")
+    pre = importlib.util.module_from_spec(pspec)
+    sys.modules["preflight"] = pre
+    pspec.loader.exec_module(pre)
+    pre.FETCH = lambda cid: {"id": cid, "user": {"login": "Ayato-kosaka"}, "body": "出して"}
+    pre._is_ayato = lambda: (lambda c: (c.get("user") or {}).get("login") == "Ayato-kosaka")
     spec = importlib.util.spec_from_file_location("post", src / "post.py")
     post = importlib.util.module_from_spec(spec)
     sys.modules["post"] = post
@@ -357,6 +374,31 @@ def leg_mark(b: Bench):
             (f"mark は EC2 に触らない（{len(f.calls)}回）", f.calls == [])]
 
 
+def leg_dropped(b: Bench):
+    why = "投稿先の下書きの一覧で、消したのを見た（見張り）"
+    p = b.ledger([rec(SHA_X, "tiktok", "pending", None)])
+    f = Fake(SHA_X, TT_OK)
+    rc0, _ = b.call(f, ["mark", "--place", "tiktok", "--sha", SHA_X, "--dropped", " "])
+    rc1, _ = b.call(f, ["mark", "--place", "tiktok", "--sha", SHA_X, "--dropped", why])
+    r = b.last(SHA_X, "tiktok") or {}
+    b.call(f, TT + ["--sha", SHA_X])
+    posts = len(f.posts())
+    b.ledger([rec(SHA_X, "tiktok", "done", TT_ID)])
+    rc3, _ = b.call(Fake(SHA_X, TT_OK), ["mark", "--place", "tiktok", "--sha", SHA_X, "--dropped", why])
+    p.write_text(json.dumps([rec(SHA_X, "tiktok", "dropped", None)]), encoding="utf-8")
+    try:
+        b.posted.load(str(p))
+        broken = False
+    except b.posted.Broken:
+        broken = True
+    return [(f"訳が空の --dropped は断る（終了コード {rc0}）", rc0 != 0),
+            (f"pending → dropped・訳を note に書く（終了コード {rc1}・{r.get('state')}）", rc1 == 0 and r.get("state") == "dropped"
+             and why in str(r.get("note"))),
+            (f"閉じた記録の動画は、もう一度出せる（投稿を頼む {posts}回）", posts == 1),
+            (f"done の記録は閉じない（終了コード {rc3}）", rc3 != 0),
+            ("訳の無い dropped の台帳は読めないとして止まる", broken)]
+
+
 def leg_real_ledger(b: Bench):
     path = HERE / "posted.json"
     try:
@@ -384,6 +426,7 @@ LEGS = {
     "needs_sha": leg_needs_sha,
     "broken_stops": leg_broken_stops,
     "mark": leg_mark,
+    "dropped": leg_dropped,
     "real_ledger": leg_real_ledger,
 }
 
@@ -407,7 +450,7 @@ def run_legs(src: Path, tmp: Path, quiet: bool) -> tuple[list[str], int]:
 
 def cut_copy(name: str, dst: Path) -> None:
     """本物の post.py / posted.py を写して、守りを1つだけ外す。外す字が無ければ 2 で落ちる"""
-    for f in ("post.py", "posted.py"):
+    for f in ("post.py", "posted.py", "preflight.py"):
         shutil.copy(HERE / f, dst / f)
     fname, old, new, _, _ = CUTS[name]
     text = (dst / fname).read_text(encoding="utf-8")

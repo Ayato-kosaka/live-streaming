@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """同じ動画を同じ場所へ2回出さないための台帳（`posted.json`）を引く・書く。
 
-`post.py` の投稿の段（`yt-draft` / `tt-post`）が、**EC2 に触る前に**ここを引く。
+`post.py` の投稿の段（`yt-draft` / `tt-post` / `ig-post`）が、**EC2 に触る前に**ここを引く。
 
 - 同じ sha256 × 同じ場所の、いちばん新しい記録が `done` → 止める（出ている投稿 ID を出す）
 - `pending` → 止める（前の回が途中で切れた。投稿先で見てから `mark --done --id …` か `--again`）
 - `--again` を付けたときだけ、記録があっても通す（後ろに新しい記録を足す。前の記録は消さない）
+- `dropped` → 通す（投稿先に出ていない・出さないと決めて閉じた記録。`note` に訳が要る。`post.py mark --dropped "<訳>"`）
 - 投稿を始める直前に `pending` を書き、ID が取れたら `done` に書き換える。
   **落ちたら `pending` のまま残る**——それが狙い
 
-1件 = 案（`<元の動画ID>/<案>`）・場所（youtube / tiktok）・状態・投稿 ID（分かれば）・
+1件 = 案（`<元の動画ID>/<案>`）・場所（youtube / tiktok / instagram）・状態・投稿 ID（分かれば）・
 動画の sha256・時刻（始めた時刻、UTC）。視聴者さんの名前や鍵は入れない。
 
 ## なぜ要るか（#920）
@@ -29,14 +30,18 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 # 見張りは使い捨ての台帳に差し替えて回す（本物の台帳を書き換えない）
 LEDGER = os.path.join(HERE, "posted.json")
-PLACES = ("youtube", "tiktok")
-STATES = ("pending", "done")
+PLACES = ("youtube", "tiktok", "instagram")
+# dropped（2026-11-27）: 投稿先で見て、出ていない・下書きを消したと確かめて閉じた記録。前は pending のまま閉じる道が無く、
+# 10-24 に消した TikTok の下書き（nordic-shinkiro/p2tt）が1か月 audit に「止まった pending」で出続けた
+STATES = ("pending", "done", "dropped")
 SHA_RE = re.compile(r"[0-9a-f]{64}")
 # 投稿 ID の形。URL ごと貼る・場所を取り違える、を書き込む前に断る
-ID_RE = {"youtube": re.compile(r"[\w-]{11}"), "tiktok": re.compile(r"\d{15,25}")}
+# Instagram は media の pk（数字）。予約のうちは /reel/<符号>/ の符号が返らないので、予約の応答（configure_to_clips）が返す pk で控える
+ID_RE = {"youtube": re.compile(r"[\w-]{11}"), "tiktok": re.compile(r"\d{15,25}"), "instagram": re.compile(r"\d{15,25}")}
 # 止めたときに「何を見ればいいか」として出す先
 SEE = {"youtube": "https://studio.youtube.com/video/{}/edit",
-       "tiktok": "https://www.tiktok.com/@ayato_arigato/video/{}"}
+       "tiktok": "https://www.tiktok.com/@ayato_arigato/video/{}",
+       "instagram": "https://www.instagram.com/ayato.arigato/reels/（予約中は web の「Scheduled content」。media の pk {}）"}
 POST = "python3 tools/shorts/post/post.py"
 
 
@@ -79,6 +84,10 @@ def bad_record(r):
         return f"{r['place']} の投稿 ID の形ではない: {vid!r}"
     if r["state"] == "done" and vid is None:
         return "done なのに投稿 ID が無い（止めたときに、何を見ればいいか言えない）"
+    if r["state"] == "dropped" and not str(r.get("note") or "").strip():
+        return "dropped なのに note に訳が無い（出ていないとどこで確かめたか・なぜ閉じたかを書く）"
+    if "approval" in r and not (isinstance(r["approval"], str) and r["approval"].isdigit()):
+        return f"承認のコメントID の形ではない: {r['approval']!r}"
     return None
 
 
@@ -150,13 +159,17 @@ def refusal(rows, sha, place, again=False):
         return done_msg(r)
     if r["state"] == "pending":
         return pending_msg(r)
+    if r["state"] == "dropped":
+        return None   # 出ていないと確かめて閉じた記録。出し直してよい
     return f"止めた: 知らない状態 {r['state']!r}"
 
 
-def begin(sha, place, plan, again=False, path=None):
-    """投稿を始める直前に pending を書く。**落ちたら pending のまま残る**のが狙い"""
+def begin(sha, place, plan, again=False, path=None, approval=None):
+    """投稿を始める直前に pending を書く。**落ちたら pending のまま残る**のが狙い。approval は承認に数えたあやとのコメントID（F-002）"""
     rows = load(path)
     rec = {"plan": plan, "place": place, "state": "pending", "id": None, "sha256": sha, "at": now()}
+    if approval:
+        rec["approval"] = approval
     if again and latest(rows, sha, place):
         rec["again"] = True
     rows.append(rec)
@@ -216,11 +229,27 @@ def mark(sha, place, vid, plan=None, path=None):
     return r
 
 
+def drop(sha, place, why, path=None):
+    """人が投稿先で見て、出ていない（下書きを消した・出さないと決めた）と確かめた pending を閉じる（pending → dropped）"""
+    if not str(why or "").strip():
+        raise Refused("--dropped には訳が要る（投稿先のどこで出ていないと確かめたか・なぜ閉じるか）")
+    rows = load(path)
+    r = latest(rows, sha, place)
+    if r is None or r["state"] != "pending":
+        raise Refused(f"閉じられるのは pending の記録だけ（{'記録が無い' if r is None else r['state']}）")
+    r.update(state="dropped", note=(str(r.get("note") or "").rstrip("。") + "。" if r.get("note") else "") + str(why).strip())
+    save(rows, path)
+    return r
+
+
 def id_of(place, res):
     """EC2 の結果（RESULT の1行）から投稿 ID を読む。読めなければ None"""
     if place == "youtube":
         v = res.get("video_id")
         return v if isinstance(v, str) and ID_RE["youtube"].fullmatch(v) else None
+    if place == "instagram":
+        v = res.get("media_id")
+        return v if isinstance(v, str) and ID_RE["instagram"].fullmatch(v) else None
     ids = set()
     for u in res.get("urls") or []:
         m = re.search(r"/video/(\d+)", u or "")

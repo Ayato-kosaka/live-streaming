@@ -3,6 +3,8 @@
     # 置く（依頼 → Actions → 受け渡し → 配る・確かめる → URL を書く）
     python3 tools/shorts/preview/put.py up --name yk-v2 --key <秘密鍵.pem> --out <リポジトリの外> \\
         --urls <リポジトリの外>/v2_urls.txt A.mp4 B.mp4 C.mp4
+    # 曲を仮に重ねて聞かせる（公式 MV の埋め込みの音。曲のファイルは落とさない・置かない。#1555 p4）
+    python3 tools/shorts/preview/put.py up … --yt-audio pZYkT4Ugx88@52.2 p4.mp4
     # 投稿が済んだら消す（hosting はチャンネルごと。どちらも7日で勝手に見られなくなる）
     python3 tools/shorts/preview/put.py delete --name yk-v2 --key <同じ> --out <同じ>
     # GCS の道だけ: 見られるか・非公開のままかをもう一度見る
@@ -48,6 +50,7 @@ import concurrent.futures as cf
 import datetime as dt
 import hashlib
 import json
+import re
 import os
 import secrets
 import shutil
@@ -233,6 +236,8 @@ def up_hosting(a, files: list[Path], ents: list[dict], meta: dict, T: dict, t0: 
            "pubkey": pubkey_of(Path(a.key)), "nonce": nonce}
     if a.title:
         meta["title"] = a.title
+    if getattr(a, "yt_audio", ""):
+        meta["yt_audio"] = parse_yt_audio(a.yt_audio)
     request(a, req)
     T["request"] = time.time() - t0
     print(f"依頼を出した（{a.via}・{T['request']:.0f}秒）。Actions の受け取り口を待つ")
@@ -295,6 +300,10 @@ def up_hosting(a, files: list[Path], ents: list[dict], meta: dict, T: dict, t0: 
         print(f"  スマホ幅 {lay.get('innerW')}px: {v.get('file')} "
               f"{'再生できた' if v.get('played') else '!! 再生できない'}（{v.get('advanced')}秒進んだ・"
               f"{v.get('w')}x{v.get('h')}・幅 {(v.get('box') or {}).get('w')}px）")
+    yt = p.get("yt")
+    if yt:
+        print(f"  曲（YouTube の埋め込み）: 1タップで {'動画（muted）と埋め込みが両方動いた' if yt.get('ok') else '!! 動かない'}"
+              f"（{json.dumps(yt, ensure_ascii=False)}）")
     if lay:
         print(f"  横あふれ {'!! あり' if lay.get('scrollW', 0) > lay.get('innerW', 1) else 'なし'}"
               f"・JS エラー {len(p.get('errors') or [])}件"
@@ -349,8 +358,21 @@ def up_gcs(a, files: list[Path], ents: list[dict], T: dict, t0: float) -> dict:
     return body
 
 
+def parse_yt_audio(v: str) -> dict:
+    """`<YouTube の ID>@<開始秒>` → {"id", "start"}。形が違えば止める（ランナーの host.yt_audio_of でも見直す）。"""
+    m = re.fullmatch(r"([A-Za-z0-9_-]{11})@(\d+(?:\.\d+)?)", v.strip())
+    if not m or float(m.group(2)) > 36000:
+        raise SystemExit(f"!! --yt-audio は <11字の ID>@<開始秒>（例 pZYkT4Ugx88@52.2）: {v!r}")
+    return {"id": m.group(1), "start": float(m.group(2))}
+
+
 def cmd_up(a) -> int:
     files = [Path(f) for f in a.files]
+    if a.yt_audio:
+        if a.place != "hosting":
+            print("!! --yt-audio はページのある hosting だけ")
+            return 1
+        parse_yt_audio(a.yt_audio)
     for f in files:
         if not f.is_file():
             print(f"!! ファイルが無い: {f}")
@@ -530,6 +552,9 @@ def main() -> int:
             p.add_argument("--title", default="", help="ページの見出し（無ければ「下見 <name>」）")
             p.add_argument("--label", action="append",
                            help="動画の題 NAME=題（無ければ同じフォルダの post_<名前>.json の題）")
+            p.add_argument("--yt-audio", default="", metavar="ID@開始秒",
+                           help="下見のページで、YouTube の公式の埋め込み（ID）の音を開始秒から重ねて鳴らす。動画は muted。"
+                                "曲のファイルは落とさない・置かない（#1555 p4）。hosting だけ")
             p.add_argument("files", nargs="+")
     a = ap.parse_args()
     if a.cmd in ("up", "delete", "list") and not a.branch.startswith("claude/"):

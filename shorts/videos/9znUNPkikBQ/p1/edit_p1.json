@@ -1,0 +1,1108 @@
+{
+ "_note": "build_edit.py が spec.json から組んだ。人が直すのは overrides か、この指示書の数字",
+ "version": 2,
+ "id": "p1",
+ "style": "presets/trouble.json",
+ "sources": {
+  "c08": {
+   "path": "<scratch>/w/clips/9znUNPkikBQ/clips/08_1-49-57_1-50-09.mp4",
+   "watermark": "prism_live",
+   "t0": 6597.0
+  },
+  "c2_01": {
+   "path": "<scratch>/w/art_cous/01_cous_water.mp4",
+   "watermark": "prism_live",
+   "t0": 0.0
+  },
+  "c2_03": {
+   "path": "<scratch>/w/art_cous/03_bucharest_night.mp4",
+   "watermark": "prism_live",
+   "t0": 120.0
+  },
+  "c01": {
+   "path": "<scratch>/w/clips/9znUNPkikBQ/clips/01_0-27-43_0-27-51.mp4",
+   "watermark": "prism_live",
+   "t0": 1663.0
+  },
+  "c2_02": {
+   "path": "<scratch>/w/art_cous/02_cous_plate.mp4",
+   "watermark": "prism_live",
+   "t0": 60.0
+  },
+  "c03": {
+   "path": "<scratch>/w/clips/9znUNPkikBQ/clips/03_1-10-23_1-10-33.mp4",
+   "watermark": "prism_live",
+   "t0": 4223.0
+  },
+  "c02": {
+   "path": "<scratch>/w/clips/9znUNPkikBQ/clips/02_1-06-03_1-06-13.mp4",
+   "watermark": "prism_live",
+   "t0": 3963.0
+  },
+  "c04": {
+   "path": "<scratch>/w/clips/9znUNPkikBQ/clips/04_1-17-37_1-17-47.mp4",
+   "watermark": "prism_live",
+   "t0": 4657.0
+  },
+  "c05": {
+   "path": "<scratch>/w/clips/9znUNPkikBQ/clips/05_1-18-02_1-18-11.mp4",
+   "watermark": "prism_live",
+   "t0": 4682.0
+  },
+  "c06": {
+   "path": "<scratch>/w/clips/9znUNPkikBQ/clips/06_1-33-15_1-33-25.mp4",
+   "watermark": "prism_live",
+   "t0": 5595.0
+  },
+  "c07": {
+   "path": "<scratch>/w/clips/9znUNPkikBQ/clips/07_1-48-51_1-49-25.mp4",
+   "watermark": "prism_live",
+   "t0": 6531.0
+  },
+  "c09": {
+   "path": "<scratch>/w/clips/9znUNPkikBQ/clips/09_1-51-23_1-51-34.mp4",
+   "watermark": "prism_live",
+   "t0": 6683.0
+  },
+  "c10": {
+   "path": "<scratch>/w/clips/9znUNPkikBQ/clips/10_2-04-38_2-04-51.mp4",
+   "watermark": "prism_live",
+   "t0": 7478.0
+  },
+  "c11": {
+   "path": "<scratch>/w/clips/9znUNPkikBQ/clips/11_2-05-03_2-05-11.mp4",
+   "watermark": "prism_live",
+   "t0": 7503.0
+  },
+  "c13": {
+   "path": "<scratch>/w/clips/9znUNPkikBQ/clips/13_2-06-01_2-06-14.mp4",
+   "watermark": "prism_live",
+   "t0": 7561.0
+  },
+  "c12": {
+   "path": "<scratch>/w/clips/9znUNPkikBQ/clips/12_2-05-17_2-05-23.mp4",
+   "watermark": "prism_live",
+   "t0": 7517.0
+  },
+  "c14": {
+   "path": "<scratch>/w/clips/9znUNPkikBQ/clips/14_2-08-49_2-09-03.mp4",
+   "watermark": "prism_live",
+   "t0": 7729.0
+  }
+ },
+ "cuts": [
+  {
+   "src": "c08",
+   "in": 90,
+   "out": 124,
+   "row": 0,
+   "note": "写っている物: スプーンで混ぜる水っぽいクスクス",
+   "event": "題の「まさかの事態」そのもの（蒸らしたのに水が余ったクスクスをスプーンで混ぜる 1:50:00）。配信にしか動く画が無い",
+   "shows": "スプーンで混ぜる鉢の中のクスクス",
+   "scene": {
+    "key": "c:d28ad8c5e63d7b19",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "鉢のクスクスを混ぜる画で行の料理",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c2_01",
+   "in": 15,
+   "out": 56,
+   "row": 0,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: 水が余ったままのクスクス（あやとが撮った写真）",
+   "event": "題の「まさかの事態」そのもの（蒸らしたのに水が余ったクスクスをスプーンで混ぜる 1:50:00）。配信にしか動く画が無い",
+   "shows": "水が余ったままのクスクス（あやとが撮った写真）",
+   "kind": "card",
+   "scene": {
+    "key": "c:05b610141bb0da0f",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "水っぽいクスクスで行の事態",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c2_03",
+   "in": 15,
+   "out": 55,
+   "row": 1,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.08,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: ブカレストの夜の大通りとイルミネーション（あやとが撮った写真）",
+   "shows": "ブカレストの夜の大通りとイルミネーション（あやとが撮った写真）",
+   "kind": "card",
+   "scene": {
+    "key": "c:d2c88e74396432f9",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "旅先の夜の街並み",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c01",
+   "in": 30,
+   "out": 78,
+   "row": 1,
+   "note": "写っている物: ホステルの台所の台で買い物袋から材料を出す",
+   "shows": "ホステルの台所の台で買い物袋から材料を出す",
+   "scene": {
+    "key": "c:190ee59edf899cdf",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "台所で袋から材料を出す",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c2_02",
+   "in": 15,
+   "out": 74,
+   "row": 2,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: 鶏と野菜のスープとクスクスを盛った皿（あやとが撮った写真）",
+   "shows": "鶏と野菜のスープとクスクスを盛った皿（あやとが撮った写真）",
+   "kind": "card",
+   "scene": {
+    "key": "c:e02144480e22eedd",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "クスクスと鶏野菜スープの皿",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c03",
+   "in": 252,
+   "out": 300,
+   "row": 2,
+   "note": "写っている物: 鍋の中のトマトと野菜",
+   "shows": "鍋の中のトマトと野菜",
+   "scene": {
+    "key": "c:a3b12e957da1e9ee",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "スープ用の野菜とトマト",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c02",
+   "in": 180,
+   "out": 220,
+   "row": 3,
+   "note": "写っている物: フライパンで炒める鶏肉と玉ねぎ",
+   "shows": "フライパンで炒める鶏肉と玉ねぎ",
+   "scene": {
+    "key": "c:6940cbcd8e62c9d9",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "鶏と玉ねぎを炒める",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c04",
+   "in": 30,
+   "out": 58,
+   "row": 4,
+   "note": "写っている物: 鍋にトマトと野菜を入れる手",
+   "shows": "鍋にトマトと野菜を入れる手",
+   "scene": {
+    "key": "c:d8ffda558b9b575d",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "鍋にトマトを入れる手",
+    "frames": 1,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c03",
+   "in": 60,
+   "out": 86,
+   "row": 4,
+   "note": "写っている物: トマトペーストをスプーンで鍋に入れる",
+   "shows": "トマトペーストをスプーンで鍋に入れる",
+   "scene": {
+    "key": "c:eb591315f7c63103",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "トマトペーストの瓶と手",
+    "frames": 1,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c02",
+   "in": 90,
+   "out": 111,
+   "row": 4,
+   "note": "写っている物: 鍋の中の鶏肉と野菜",
+   "shows": "鍋の中の鶏肉と野菜",
+   "scene": {
+    "key": "c:d5a81302ce8abb55",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "鍋の鶏肉と野菜",
+    "frames": 1,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c05",
+   "in": 135,
+   "out": 154,
+   "row": 4,
+   "note": "写っている物: 鍋の上の手（蓋をする）",
+   "shows": "鍋の上の手（蓋をする）",
+   "scene": {
+    "key": "c:bf835409209eddef",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "蓋をして放置する場面",
+    "frames": 1,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c06",
+   "in": 75,
+   "out": 122,
+   "row": 5,
+   "note": "写っている物: ケトルでクスクスにお湯を注ぐ・湯気",
+   "shows": "ケトルでクスクスにお湯を注ぐ・湯気",
+   "scene": {
+    "key": "c:f3222f304a2ffb9e",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "ケトルで湯を注ぎ湯気",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c07",
+   "in": 480,
+   "out": 519,
+   "row": 5,
+   "note": "写っている物: 皿で蓋をして蒸らすクスクスの鉢（「10分蒸らす」）",
+   "shows": "皿で蓋をして蒸らすクスクスの鉢",
+   "scene": {
+    "key": "c:2d2c6a2f6ff57268",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "皿で蓋をして蒸らす",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c07",
+   "in": 135,
+   "out": 190,
+   "row": 6,
+   "note": "写っている物: タイマーのスマホの画面を見せる（10分経った）",
+   "shows": "タイマーのスマホの画面を見せる",
+   "scene": {
+    "key": "c:db57af5fbaa52ace",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "時間を示すスマホ画面",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c07",
+   "in": 684,
+   "out": 738,
+   "row": 7,
+   "note": "写っている物: 皿の蓋を持ち上げると、鉢の中のクスクス。声は本人の「全然思ってたの違うよ」",
+   "shows": "皿の蓋を持ち上げると、鉢の中のクスクス",
+   "scene": {
+    "key": "c:a7fcb63fa7cd934c",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "蓋を開けたクスクス",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c09",
+   "in": 30,
+   "out": 72,
+   "row": 7,
+   "note": "写っている物: 鉢を前にした本人の顔",
+   "event": "本人の声の行（F-087）。声を出している本人の顔",
+   "shows": "鉢を前にした本人の顔",
+   "scene": {
+    "key": "c:ec7ee773e995005c",
+    "related": false,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "顔とスープのみで問題のクスクス無し",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c07",
+   "in": 870,
+   "out": 929,
+   "row": 7,
+   "note": "写っている物: スプーンを入れる鉢の中のクスクス。声は本人の「何これ？」",
+   "shows": "スプーンを入れる鉢の中のクスクス",
+   "scene": {
+    "key": "c:cd4a17bc94764226",
+    "related": true,
+    "shows_true": false,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "鉢のクスクスだがスプーン無し",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c08",
+   "in": 30,
+   "out": 78,
+   "row": 8,
+   "note": "写っている物: スプーンで混ぜると水が残るクスクス",
+   "shows": "スプーンで混ぜると水が残るクスクス",
+   "scene": {
+    "key": "c:e698bc7f0e30cd1f",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "混ぜると湿ったクスクス",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c2_01",
+   "in": 90,
+   "out": 130,
+   "row": 8,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.12,
+    "x": 0.45,
+    "y": 0.55
+   },
+   "note": "写っている物: 水が余ったままのクスクス（あやとが撮った写真）",
+   "shows": "水が余ったままのクスクス（あやとが撮った写真）",
+   "kind": "card",
+   "scene": {
+    "key": "c:ebf7c3f28d2807eb",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "水の残るクスクス",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c09",
+   "in": 174,
+   "out": 218,
+   "row": 9,
+   "note": "写っている物: がっかりした顔の本人。声は本人の「大失敗。」",
+   "event": "本人が「大失敗」と言う顔（本人の声の行。F-087）",
+   "shows": "がっかりした顔の本人",
+   "scene": {
+    "key": "c:38d3324c6fec81ff",
+    "related": false,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "顔だけで失敗の物が写らない",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c10",
+   "in": 60,
+   "out": 96,
+   "row": 10,
+   "note": "写っている物: 電子レンジ",
+   "shows": "電子レンジ",
+   "scene": {
+    "key": "c:b0d999d8db6751e1",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "レンジに皿を入れる",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c10",
+   "in": 195,
+   "out": 239,
+   "row": 10,
+   "note": "写っている物: レンジから出した皿の、固まったクスクス",
+   "shows": "レンジから出した皿の、固まったクスクス",
+   "scene": {
+    "key": "c:1f1c5afee7aaaaf9",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "レンジ後の固まったクスクス",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c2_02",
+   "in": 90,
+   "out": 138,
+   "row": 11,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: 鶏と野菜のスープとクスクスを盛った皿（あやとが撮った写真）",
+   "shows": "鶏と野菜のスープとクスクスを盛った皿（あやとが撮った写真）",
+   "kind": "card",
+   "scene": {
+    "key": "c:9144583f06c7aa09",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "盛り付けたクスクス料理",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c11",
+   "in": 180,
+   "out": 229,
+   "row": 11,
+   "note": "写っている物: 机に置いたスープとクスクスの皿",
+   "shows": "机に置いたスープとクスクスの皿",
+   "scene": {
+    "key": "c:5101a11dd1a9ff85",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "机の盛り付けた皿",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c13",
+   "in": 0,
+   "out": 33,
+   "row": 12,
+   "note": "写っている物: スプーンですくったクスクスとスープ",
+   "shows": "スプーンですくったクスクスとスープ",
+   "scene": {
+    "key": "c:8cd0945805151614",
+    "related": true,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": true,
+    "painted": false,
+    "why": "顔とすくったクスクスで食べる場面",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c10",
+   "in": 285,
+   "out": 318,
+   "row": 12,
+   "note": "写っている物: 手に持ったスープとクスクスの皿の寄り",
+   "shows": "手に持ったスープとクスクスの皿の寄り",
+   "scene": {
+    "key": "c:0112e557c7c3c893",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "手に持ったスープの皿",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c12",
+   "in": 120,
+   "out": 170,
+   "row": 13,
+   "note": "写っている物: スープとクスクスの皿の寄り",
+   "shows": "スープとクスクスの皿の寄り",
+   "scene": {
+    "key": "c:bf93cf3b26623147",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "スープとクスクスの寄りで、食べている場面",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c10",
+   "in": 341,
+   "out": 390,
+   "row": 13,
+   "note": "写っている物: 手に持ったスープとクスクスの皿",
+   "shows": "手に持ったスープとクスクスの皿",
+   "order_ok": "皿の料理を見せる画で、本人の様子を見せる画ではない（写っているのは皿を持つ手だけ）",
+   "scene": {
+    "key": "c:f663cbf1aa3a59e1",
+    "related": true,
+    "shows_true": false,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "皿は手に持たず、机に置いてある",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c11",
+   "in": 60,
+   "out": 92,
+   "row": 14,
+   "note": "写っている物: 机に置いたスープとクスクスの皿",
+   "shows": "机に置いたスープとクスクスの皿",
+   "scene": {
+    "key": "c:b3e712bd50a3beba",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "完成した料理の皿",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c14",
+   "in": 255,
+   "out": 294,
+   "row": 14,
+   "note": "写っている物: 食べて「大成功やな」と言う本人の顔",
+   "event": "2:08:58 で本人が「大成功やな」と言った瞬間の顔（行の結末そのもの）",
+   "shows": "食べて「大成功やな」と言う本人の顔",
+   "scene": {
+    "key": "c:a6db135ec1206e0c",
+    "related": false,
+    "shows_true": true,
+    "selfie": true,
+    "face_event": false,
+    "painted": false,
+    "why": "顔だけで料理が写らない",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  },
+  {
+   "src": "c2_02",
+   "in": 164,
+   "out": 240,
+   "row": 15,
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "写っている物: 鶏と野菜のスープとクスクスを盛った皿（あやとが撮った写真）。v1 の 2:05:19.5 は終わりの札の所で顔の検出（皿の誤検出）に掛かった",
+   "shows": "鶏と野菜のスープとクスクスを盛った皿（あやとが撮った写真）",
+   "kind": "card",
+   "scene": {
+    "key": "c:3f5a356b240c8741",
+    "related": true,
+    "shows_true": true,
+    "selfie": false,
+    "face_event": false,
+    "painted": false,
+    "why": "クスクスとスープの皿の写真",
+    "frames": 2,
+    "judge": "claude",
+    "at": "2026-12-02"
+   }
+  }
+ ],
+ "title": {
+  "text": "海外ホステルでクスクス作ったら\nまさかの事態に！",
+  "look": "card",
+  "from": 0,
+  "line": 0,
+  "to": 120
+ },
+ "telops": [],
+ "narration": {
+  "engine": "files",
+  "tempo": 1.4,
+  "lines": [
+   {
+    "text": "海外ホステルでクスクス作ったらまさかの事態に！",
+    "audio": "<scratch>/w/voice/cous/p1/01.wav",
+    "tts_text": "[excited]海外ホステルでクスクス作ったらまさかの事態に！",
+    "caption": "",
+    "at": 0
+   },
+   {
+    "text": "ルーマニアを旅してて、ホステルの台所で料理するで！",
+    "audio": "<scratch>/w/voice/cous/p1/02.wav",
+    "tts_text": "[happy]ルーマニアを旅してて、ホステルの台所で料理するで！",
+    "at": 75
+   },
+   {
+    "text": "作るのは、ちっちゃいパスタみたいなクスクスと、鶏と野菜のスープ！",
+    "audio": "<scratch>/w/voice/cous/p1/03.wav",
+    "tts_text": "[excited]作るのは、ちっちゃいパスタみたいなクスクスと、とりと野菜のスープ！",
+    "at": 163
+   },
+   {
+    "text": "まずはスープ作り！",
+    "audio": "<scratch>/w/voice/cous/p1/04.wav",
+    "tts_text": "[determined]まずはスープ作り！",
+    "at": 270
+   },
+   {
+    "text": "野菜を入れてから、トマトペースト、チキンを入れて放置！",
+    "audio": "<scratch>/w/voice/cous/p1/05.wav",
+    "tts_text": "[relaxed]野菜を入れてから、トマトペースト、チキンを入れて放置！",
+    "at": 310
+   },
+   {
+    "text": "次は、クスクスにお湯を注いで10分蒸らす！",
+    "audio": "<scratch>/w/voice/cous/p1/06.wav",
+    "tts_text": "[confident]次は、クスクスにお湯を注いで、じゅっぷん蒸らす！",
+    "at": 404
+   },
+   {
+    "text": "10分たって、開けてみたら…",
+    "audio": "<scratch>/w/voice/cous/p1/07.wav",
+    "tts_text": "[curious]じゅっぷんたって、開けてみたら…",
+    "at": 490
+   },
+   {
+    "text": "全然思ってたのと違う！何これ？",
+    "orig_voice": true,
+    "file": "<scratch>/w/edit_p1.narr/orig_p1_07.wav",
+    "at": 545,
+    "mood": "tense_tilt"
+   },
+   {
+    "text": "注いだお湯が冷めてて、粒に芯が残ってる！",
+    "audio": "<scratch>/w/voice/cous/p1/09.wav",
+    "tts_text": "[disappointed]注いだお湯が冷めてて、つぶに、しんが残ってる！",
+    "at": 700
+   },
+   {
+    "text": "大失敗！",
+    "orig_voice": true,
+    "file": "<scratch>/w/edit_p1.narr/orig_p1_09.wav",
+    "at": 788,
+    "mood": "tense_still"
+   },
+   {
+    "text": "硬いからレンジにかけたら、全体が固まってもうた！",
+    "audio": "<scratch>/w/voice/cous/p1/11.wav",
+    "tts_text": "[upset]硬いからレンジにかけたら、全体が固まってもうた！",
+    "at": 832,
+    "mood": "tense_shake"
+   },
+   {
+    "text": "固まったまま盛り付けたら、見た目はちゃんとクスクス料理になった！",
+    "audio": "<scratch>/w/voice/cous/p1/12.wav",
+    "tts_text": "[surprised]固まったまま盛り付けたら、見た目はちゃんとクスクス料理になった！",
+    "at": 912
+   },
+   {
+    "text": "スープは、お店の味でめちゃくちゃうまい！",
+    "audio": "<scratch>/w/voice/cous/p1/13.wav",
+    "tts_text": "[delighted]スープは、お店の味でめちゃくちゃうまい！",
+    "at": 1009,
+    "mood": "up_pop"
+   },
+   {
+    "text": "芯は残ってるけど、クスクスも癖がなくて、スープによう合う！",
+    "audio": "<scratch>/w/voice/cous/p1/14.wav",
+    "tts_text": "[satisfied]しんは残ってるけど、クスクスもくせがなくて、スープによう合う！",
+    "at": 1075
+   },
+   {
+    "text": "トラブルだらけやったけど、味は大成功！",
+    "audio": "<scratch>/w/voice/cous/p1/15.wav",
+    "tts_text": "[proud]トラブルだらけやったけど、味は大成功！",
+    "at": 1174,
+    "mood": "up_pop"
+   },
+   {
+    "text": "みんなは、クスクス食べたことある？",
+    "audio": "<scratch>/w/voice/cous/p1/16.wav",
+    "tts_text": "[curious]みんなは、クスクス食べたことある？",
+    "at": 1245
+   }
+  ]
+ },
+ "meta": {
+  "spec": "/home/user/live-streaming/shorts/videos/9znUNPkikBQ/p1/spec.json",
+  "fps": 30,
+  "frames": 1321,
+  "seconds": 44.033,
+  "rows": [
+   {
+    "row": 0,
+    "from": 0,
+    "frames": 75,
+    "voice_frames": 67,
+    "cuts": [
+     "1:50:00.0+1.13s",
+     "cousArtP1v1 0:00:00.5+1.37s"
+    ],
+    "line": "海外ホステルでクスクス作ったらまさかの事態に！",
+    "telop": null
+   },
+   {
+    "row": 1,
+    "from": 75,
+    "frames": 88,
+    "voice_frames": 80,
+    "cuts": [
+     "cousArtP1v1 0:02:00.5+1.33s",
+     "0:27:44.0+1.60s"
+    ],
+    "line": "ルーマニアを旅してて、ホステルの台所で料理するで！",
+    "telop": null
+   },
+   {
+    "row": 2,
+    "from": 163,
+    "frames": 107,
+    "voice_frames": 99,
+    "cuts": [
+     "cousArtP1v1 0:01:00.5+1.97s",
+     "1:10:31.4+1.60s"
+    ],
+    "line": "作るのは、ちっちゃいパスタみたいなクスクスと、鶏と野菜のスープ！",
+    "telop": null
+   },
+   {
+    "row": 3,
+    "from": 270,
+    "frames": 40,
+    "voice_frames": 32,
+    "cuts": [
+     "1:06:09.0+1.33s"
+    ],
+    "line": "まずはスープ作り！",
+    "telop": null
+   },
+   {
+    "row": 4,
+    "from": 310,
+    "frames": 94,
+    "voice_frames": 86,
+    "cuts": [
+     "1:17:38.0+0.93s",
+     "1:10:25.0+0.87s",
+     "1:06:06.0+0.70s",
+     "1:18:06.5+0.63s"
+    ],
+    "line": "野菜を入れてから、トマトペースト、チキンを入れて放置！",
+    "telop": null
+   },
+   {
+    "row": 5,
+    "from": 404,
+    "frames": 86,
+    "voice_frames": 78,
+    "cuts": [
+     "1:33:17.5+1.57s",
+     "1:49:07.0+1.30s"
+    ],
+    "line": "次は、クスクスにお湯を注いで10分蒸らす！",
+    "telop": null
+   },
+   {
+    "row": 6,
+    "from": 490,
+    "frames": 55,
+    "voice_frames": 47,
+    "cuts": [
+     "1:48:55.5+1.83s"
+    ],
+    "line": "10分たって、開けてみたら…",
+    "telop": null
+   },
+   {
+    "row": 7,
+    "from": 545,
+    "frames": 155,
+    "voice_frames": 147,
+    "cuts": [
+     "1:49:13.8+1.80s",
+     "1:51:24.0+1.40s",
+     "1:49:20.0+1.97s"
+    ],
+    "line": "全然思ってたのと違う！何これ？",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 8,
+    "from": 700,
+    "frames": 88,
+    "voice_frames": 80,
+    "cuts": [
+     "1:49:58.0+1.60s",
+     "cousArtP1v1 0:00:03.0+1.33s"
+    ],
+    "line": "注いだお湯が冷めてて、粒に芯が残ってる！",
+    "telop": null
+   },
+   {
+    "row": 9,
+    "from": 788,
+    "frames": 44,
+    "voice_frames": 36,
+    "cuts": [
+     "1:51:28.8+1.47s"
+    ],
+    "line": "大失敗！",
+    "telop": null,
+    "orig_voice": true
+   },
+   {
+    "row": 10,
+    "from": 832,
+    "frames": 80,
+    "voice_frames": 72,
+    "cuts": [
+     "2:04:40.0+1.20s",
+     "2:04:44.5+1.47s"
+    ],
+    "line": "硬いからレンジにかけたら、全体が固まってもうた！",
+    "telop": null
+   },
+   {
+    "row": 11,
+    "from": 912,
+    "frames": 97,
+    "voice_frames": 89,
+    "cuts": [
+     "cousArtP1v1 0:01:03.0+1.60s",
+     "2:05:09.0+1.63s"
+    ],
+    "line": "固まったまま盛り付けたら、見た目はちゃんとクスクス料理になった！",
+    "telop": null
+   },
+   {
+    "row": 12,
+    "from": 1009,
+    "frames": 66,
+    "voice_frames": 58,
+    "cuts": [
+     "2:06:01.0+1.10s",
+     "2:04:47.5+1.10s"
+    ],
+    "line": "スープは、お店の味でめちゃくちゃうまい！",
+    "telop": null
+   },
+   {
+    "row": 13,
+    "from": 1075,
+    "frames": 99,
+    "voice_frames": 91,
+    "cuts": [
+     "2:05:21.0+1.67s",
+     "2:04:49.4+1.63s"
+    ],
+    "line": "芯は残ってるけど、クスクスも癖がなくて、スープによう合う！",
+    "telop": null
+   },
+   {
+    "row": 14,
+    "from": 1174,
+    "frames": 71,
+    "voice_frames": 63,
+    "cuts": [
+     "2:05:05.0+1.07s",
+     "2:08:57.5+1.30s"
+    ],
+    "line": "トラブルだらけやったけど、味は大成功！",
+    "telop": null
+   },
+   {
+    "row": 15,
+    "from": 1245,
+    "frames": 76,
+    "voice_frames": 53,
+    "cuts": [
+     "cousArtP1v1 0:01:05.5+2.53s"
+    ],
+    "line": "みんなは、クスクス食べたことある？",
+    "telop": null
+   }
+  ],
+  "speech": {
+   "chars": 283,
+   "raw_voice_s": 46.4,
+   "tempo": 1.4,
+   "target_cps": 9.0,
+   "voiced_s": 33.17,
+   "cps_voiced": 8.53,
+   "video_s": 44.03,
+   "cps_video": 6.43
+  }
+ },
+ "bgm": {
+  "path": "<scratch>/bgm/pocket_csikos.mp3",
+  "db": 0.0
+ },
+ "sfx": [
+  {
+   "at": 788,
+   "file": "<scratch>/sfx/hakuryoku.mp3",
+   "db": -2,
+   "note": "やらかし「大失敗！」の出"
+  },
+  {
+   "at": 1174,
+   "file": "<scratch>/sfx/kirakirarin.mp3",
+   "db": -4,
+   "note": "結末「味は大成功！」の出"
+  }
+ ]
+}

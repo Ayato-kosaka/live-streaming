@@ -1,0 +1,128 @@
+[
+ {
+  "key": "p1/01",
+  "plan": "p1",
+  "n": 1,
+  "caption": "海外ホステルでクスクス作ったらまさかの事態に！",
+  "emotion": "excited",
+  "tts_text": "[excited]海外ホステルでクスクス作ったらまさかの事態に！",
+  "bytes": 78
+ },
+ {
+  "key": "p1/02",
+  "plan": "p1",
+  "n": 2,
+  "caption": "ルーマニアを旅してて、ホステルの台所で料理するで！",
+  "emotion": "happy",
+  "tts_text": "[happy]ルーマニアを旅してて、ホステルの台所で料理するで！",
+  "bytes": 82
+ },
+ {
+  "key": "p1/03",
+  "plan": "p1",
+  "n": 3,
+  "caption": "作るのは、ちっちゃいパスタみたいなクスクスと、鶏と野菜のスープ！",
+  "emotion": "excited",
+  "tts_text": "[excited]作るのは、ちっちゃいパスタみたいなクスクスと、とりと野菜のスープ！",
+  "bytes": 108
+ },
+ {
+  "key": "p1/04",
+  "plan": "p1",
+  "n": 4,
+  "caption": "まずはスープ作り！",
+  "emotion": "determined",
+  "tts_text": "[determined]まずはスープ作り！",
+  "bytes": 39
+ },
+ {
+  "key": "p1/05",
+  "plan": "p1",
+  "n": 5,
+  "caption": "野菜を入れてから、トマトペースト、チキンを入れて放置！",
+  "emotion": "relaxed",
+  "tts_text": "[relaxed]野菜を入れてから、トマトペースト、チキンを入れて放置！",
+  "bytes": 90
+ },
+ {
+  "key": "p1/06",
+  "plan": "p1",
+  "n": 6,
+  "caption": "次は、クスクスにお湯を注いで10分蒸らす！",
+  "emotion": "confident",
+  "tts_text": "[confident]次は、クスクスにお湯を注いで、じゅっぷん蒸らす！",
+  "bytes": 83
+ },
+ {
+  "key": "p1/07",
+  "plan": "p1",
+  "n": 7,
+  "caption": "10分たって、開けてみたら…",
+  "emotion": "curious",
+  "tts_text": "[curious]じゅっぷんたって、開けてみたら…",
+  "bytes": 57
+ },
+ {
+  "key": "p1/09",
+  "plan": "p1",
+  "n": 9,
+  "caption": "注いだお湯が冷めてて、粒に芯が残ってる！",
+  "emotion": "disappointed",
+  "tts_text": "[disappointed]注いだお湯が冷めてて、つぶに、しんが残ってる！",
+  "bytes": 83
+ },
+ {
+  "key": "p1/11",
+  "plan": "p1",
+  "n": 11,
+  "caption": "硬いからレンジにかけたら、全体が固まってもうた！",
+  "emotion": "upset",
+  "tts_text": "[upset]硬いからレンジにかけたら、全体が固まってもうた！",
+  "bytes": 79
+ },
+ {
+  "key": "p1/12",
+  "plan": "p1",
+  "n": 12,
+  "caption": "固まったまま盛り付けたら、見た目はちゃんとクスクス料理になった！",
+  "emotion": "surprised",
+  "tts_text": "[surprised]固まったまま盛り付けたら、見た目はちゃんとクスクス料理になった！",
+  "bytes": 107
+ },
+ {
+  "key": "p1/13",
+  "plan": "p1",
+  "n": 13,
+  "caption": "スープは、お店の味でめちゃくちゃうまい！",
+  "emotion": "delighted",
+  "tts_text": "[delighted]スープは、お店の味でめちゃくちゃうまい！",
+  "bytes": 71
+ },
+ {
+  "key": "p1/14",
+  "plan": "p1",
+  "n": 14,
+  "caption": "芯は残ってるけど、クスクスも癖がなくて、スープによう合う！",
+  "emotion": "satisfied",
+  "tts_text": "[satisfied]しんは残ってるけど、クスクスもくせがなくて、スープによう合う！",
+  "bytes": 104
+ },
+ {
+  "key": "p1/15",
+  "plan": "p1",
+  "n": 15,
+  "caption": "トラブルだらけやったけど、味は大成功！",
+  "emotion": "proud",
+  "tts_text": "[proud]トラブルだらけやったけど、味は大成功！",
+  "bytes": 64
+ },
+ {
+  "key": "p1/16",
+  "plan": "p1",
+  "n": 16,
+  "caption": "みんなは、クスクス食べたことある？",
+  "emotion": "curious",
+  "tts_text": "[curious]みんなは、クスクス食べたことある？",
+  "bytes": 60
+ }
+]
