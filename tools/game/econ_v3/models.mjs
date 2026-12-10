@@ -109,7 +109,7 @@ export const O = {
     { id: "m", min: 120, cards: 2, coins: [4, 4], xp: 8, rare: 0.03, level: 2 },
     { id: "l", min: 480, cards: 3, coins: [10, 10], xp: 16, rare: 0.06, level: 4 },
   ],
-  /* ペットの値段 = いまの値段 × petPriceScale（コインの回る量が増えるぶん。ふつうの人の1匹目がいまと同じ約5週になる倍率） */
+  /* ペットの値段 = いまの値段 × petPriceScale（コインの回る量が増えるぶん。ふつうの人の1匹目が約6週（いまは約5週半）になる倍率） */
   petPriceScale: 11,
   /* めずらしい品の2つ目からを、システムが買い取る額（大冒険1回の持ち帰りの約4倍） */
   rareSell: 200,
@@ -118,11 +118,11 @@ export const O = {
   /* 共同クエストの必要数の掛け（種類ごと）。料理は1皿1分未満になって島の皿数が約8倍、作物は約3倍になるので、
      名所の進み（25人の島で 90日に 14〜15）がいまと揃う掛けにする。冒険の回数はほぼ変わらないので 1 */
   questMul: { dish: 11, crop: 2.8, errand: 1 },
-  /* 必要経験値の掛け（いまの LEVEL_XP × 掛け）と、趣味ごとの1日の経験値の上限。
-     料理は遊んだ時間に比例して経験値が入るので、ふつうの人の上限の日をいま（約76日）に、やり込みの人を
-     いまの合格の範囲（60〜120日）に入れるための値。園芸・冒険は時間あたりが上がったぶん必要量を増やして、いまの日数に揃える */
+  /* 必要経験値の掛け（いまの LEVEL_XP × 掛け）。ふつうの人の上限の日をいま（クッキング約76日・園芸約71日・冒険約63日）に
+     揃えるための値。1日の経験値の上限は置かない（依頼2章「長時間ログインして遊び続けることを許容する」。
+     やり込みの人が早く上限に届くのは許す）。上限を置く別案は run.mjs の感度（B-cap120・B-cap150）で見る */
   levelXpMul: { cook: 0.6, farm: 1.35, errand: 1.17, pet: 0.55 },
-  xpDayCap: 120,
+  xpDayCap: null,
 };
 
 function newModel(content, o, id, label) {
@@ -188,8 +188,9 @@ export function makeModels(content, over = {}) {
   };
 
   const base = { ...O, ...over };
-  /* A: 待ちを短くして上限を外すだけ。料理の利幅は一律、売店は量で値を変えない、経験値は1皿一律 */
-  const oA = { ...base, markupBase: 1.08, markupPerLevel: 0, markupPerKind: 0, cookXpBase: 5, cookXpPerLevel: 0, xpGapStep: 0, dishDecay: null, levelXpMul: null, xpDayCap: null };
+  /* A: 待ちを短くして上限を外すだけ。料理の利幅は一律、売店は量で値を変えない、経験値は1皿一律。
+     必要経験値とペット・レシピの値段はいまのまま */
+  const oA = { ...base, markupBase: 1.08, markupPerLevel: 0, markupPerKind: 0, cookXpBase: 5, cookXpPerLevel: 0, xpGapStep: 0, dishDecay: null, levelXpMul: null, xpDayCap: null, petPriceScale: 1, recipePriceByLevel: null, recipePriceScale: 1 };
   /* B: 素材の価値から積み上げる。利幅はレベルと手間で増え、売店は同じ料理を1日に多く売るほど下がる（日ごとに戻る） */
   const oB = { ...base };
   /* C: B の値段のまま、売店の1日の上限と 10% の手数料で締める（量で値は変えない） */

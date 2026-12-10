@@ -134,6 +134,8 @@ export function simulate(content, M, mix, days, seed, opt = {}) {
           playSec: 0,
           loopSec: 0,
           opSec: 0,
+          cookOpSec: 0,
+          cookXpRaw: 0,
           idleSec: 0,
           actions: 0,
           logins: 0,
@@ -343,6 +345,7 @@ export function simulate(content, M, mix, days, seed, opt = {}) {
   const finishDish = (p, slug, dayNo, cost) => {
     const R = M.recipes[slug];
     p.dishes[slug] = (p.dishes[slug] ?? 0) + 1;
+    p.rec.cookXpRaw += xpOf(p, R);
     addXp(p, "cook", xpOf(p, R), dayNo);
     discover(p, `dish:${slug}`, "cook", dayNo);
     island.tally.dish++;
@@ -490,6 +493,7 @@ export function simulate(content, M, mix, days, seed, opt = {}) {
             p.stoves[i] = { slug, end: nowMin + M.recipes[slug].waitMin * speed(p, "cook"), cost };
             t += M.recipes[slug].attnSec;
             p.rec.opSec += M.recipes[slug].attnSec;
+            p.rec.cookOpSec += M.recipes[slug].attnSec;
             a++;
           }
         } else if (t < endSec) {
@@ -514,6 +518,7 @@ export function simulate(content, M, mix, days, seed, opt = {}) {
                 finishDish(p, slug, dayNo, cost);
                 t += sec;
                 p.rec.opSec += R.attnSec;
+                p.rec.cookOpSec += R.attnSec;
                 a++;
                 cooked = true;
               }
