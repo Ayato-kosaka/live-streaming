@@ -393,7 +393,10 @@ async function run(ctx, view, plant) {
   const free = holds.filter((h) => h.free && Math.abs(h.foot - foot0) <= 0.01);
   const pinned = holds.filter((h) => !h.free).length;
   note.hold = free.length ? { n: free.length, pinned } : { n: 0, pinned };
-  if (free.length < 3) say.B.push(`定位置を測れた回が少ない（${free.length}回。端で止めた回は${pinned}回）`);
+  /* 歩けなかった（A が赤い）ときは、止まる位置が増えないので B は測れない。A の赤に任せて B は赤にしない */
+  if (free.length < 3) {
+    if (!weak.length) say.B.push(`定位置を測れた回が少ない（${free.length}回。端で止めた回は${pinned}回）`);
+  }
   else {
     const ys = free.map((h) => h.hy);
     const xs = free.map((h) => h.hx);
