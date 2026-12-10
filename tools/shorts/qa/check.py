@@ -31,6 +31,7 @@ import badge  # noqa: E402
 import container  # noqa: E402
 import cuts  # noqa: E402
 import faces  # noqa: E402
+import focus  # noqa: E402
 import linebreak  # noqa: E402
 import musiclen  # noqa: E402
 import noblur  # noqa: E402
@@ -71,7 +72,8 @@ CHECKS = {
     "video_first": still.check_share,   # 静止画のカットが 30% を越えたら落ちる（F-094。素材は動画が先）
     "source_stutter": stutter.check,
     "shot_reuse": reuse.check,
-    "sharpness": sharp.check,
+    "sharpness": focus.check_sharpness,   # #1690（master 934ad95 の物差し）
+    "hook_picture": focus.check_hook,
     # 画と言葉（帳面 F-104・F-014・F-058・F-060・F-064・F-086〜F-089・F-096・F-105・F-106。scene.py の頭）
     "shows_tag": scene.check_shows_tag,
     "scene_match": scene.check_scene_match,
@@ -92,7 +94,7 @@ CHECKS = {
 }
 # 絵だけを見る検査（音を差し替えた動画には、前の結果がそのまま使える）
 VIDEO_ONLY = ("safe_area", "live_badge", "watermark", "faces", "no_blur", "text_on_face", "black", "frozen", "cut_length",
-              "sing_len", "similar_run", "still_image", "video_first", "source_stutter", "shot_reuse", "sharpness") + tuple(scene.CHECKS)
+              "sing_len", "similar_run", "still_image", "video_first", "source_stutter", "shot_reuse", "sharpness", "hook_picture") + tuple(scene.CHECKS)
 # 下書き（render.py --draft）で回す最低限。中身を直している間に崩れやすいものだけ:
 # 字幕と声のずれ・字が安全域から出ていないか・真っ黒なコマ・強調の字の言い直し（時間割だけで測るので速い）。
 # 元素材のカクつきと使い回しも下書きで回す。どちらも「どの区間をどこに使うか」で決まり、それを直すのは
@@ -111,7 +113,7 @@ VIDEO_ONLY = ("safe_area", "live_badge", "watermark", "faces", "no_blur", "text_
 # 歌の場面の長さ（sing_len）も時間割の印と長さだけで決まり、区間を選び直すのは下書きの段なので回す（F-110。2026-12-04）
 DRAFT_CHECKS = ("music_len", "subtitle_sync", "safe_area", "live_badge", "black", "text_dup", "line_breaks", "cut_length", "sing_len",
                 "similar_run",
-                "still_image", "video_first", "no_blur", "source_stutter", "shot_reuse") + scene.PLAN_ONLY
+                "still_image", "video_first", "no_blur", "source_stutter", "shot_reuse", "sharpness", "hook_picture") + scene.PLAN_ONLY
 
 LABEL = {PASS: "合格", FAIL: "不合格", HUMAN: "人が見る", NA: "測れない"}
 
