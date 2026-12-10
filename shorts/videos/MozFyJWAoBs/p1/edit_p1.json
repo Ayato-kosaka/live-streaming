@@ -4,11 +4,11 @@
  "id": "p1",
  "style": "presets/surprise.json",
  "sources": {
+  "f_f2f0bdeace": {
+   "footage": "f2f0bdeace"
+  },
   "f_fb0c0e5f87": {
    "footage": "fb0c0e5f87"
-  },
-  "f_f5b5df7912": {
-   "footage": "f5b5df7912"
   },
   "f_fed0c72cda": {
    "footage": "fed0c72cda"
@@ -26,73 +26,63 @@
   "f_fdd23854d5": {
    "footage": "fdd23854d5"
   },
-  "c06": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/ingest/MozFyJWAoBs/clips/06_0-08-10_0-08-50.mp4",
-   "watermark": "prism_live",
-   "t0": 490.0
-  },
   "c07": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/ingest/MozFyJWAoBs/clips/07_0-09-30_0-11-35.mp4",
    "watermark": "prism_live",
    "t0": 570.0
-  },
-  "f_f2f0bdeace": {
-   "footage": "f2f0bdeace"
-  },
-  "c08": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/ingest/MozFyJWAoBs/clips/08_0-29-00_0-31-58.mp4",
-   "watermark": "prism_live",
-   "t0": 1740.0
   },
   "c2_03": {
    "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/art/03_71qdpTQ80m8iOzTFlsL1.mp4",
    "watermark": "prism_live",
    "t0": 120.0
   },
-  "c2_01": {
-   "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/art/01_H3A78WdlSINWfgDwWWxz.mp4",
+  "c08": {
+   "path": "/tmp/claude-0/s/130715366494/scratchpad/moz/ingest/MozFyJWAoBs/clips/08_0-29-00_0-31-58.mp4",
    "watermark": "prism_live",
-   "t0": 0.0
+   "t0": 1740.0
+  },
+  "f_f0667885a0": {
+   "footage": "f0667885a0"
   }
  },
  "cuts": [
   {
-   "src": "f_fb0c0e5f87",
+   "src": "f_f2f0bdeace",
    "in": 0,
    "out": 36,
    "row": 0,
-   "note": "あやとの動画（着く前 14:37）。題の行の「軍事博物館」を、建物と大砲で見せる。音は使わない（F-094）",
-   "shows": "国立軍事博物館の建物と前庭の大砲（あやとが撮った動画）",
+   "note": "0秒目は答えの「乗れる戦闘機」（批評役 F-020・F-073）。大砲の景色は 1.2秒目からに回した",
+   "shows": "格納庫の水色の戦闘機（あやとが撮った動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:dc22624318f51b78",
+    "key": "c:faf11349c9a5d464",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "軍事博物館の建物と前庭の大砲",
+    "why": "博物館の格納庫の水色の戦闘機",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-10"
    }
   },
   {
-   "src": "f_f5b5df7912",
+   "src": "f_fb0c0e5f87",
    "in": 0,
    "out": 27,
    "row": 0,
-   "note": "あやとの動画（0:07:59）。写真のカードを、同じトラックの動画に替えた",
-   "shows": "建物の前に並んだ緑の軍用トラック（あやとが撮った動画）",
+   "note": "あやとの動画（着く前 14:37）。題の行の「軍事博物館」を、建物と大砲で見せる。音は使わない（F-094）",
+   "shows": "国立軍事博物館の建物と前庭の大砲（あやとが撮った動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:ca695a5c3577a6f4",
+    "key": "c:716f9c03fa4582d7",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "博物館の展示の軍用トラック",
+    "why": "博物館の建物と前庭の大砲が写る",
     "frames": 1,
     "judge": "claude",
     "at": "2026-12-10"
@@ -222,20 +212,21 @@
    }
   },
   {
-   "src": "c06",
-   "in": 930,
-   "out": 966,
+   "src": "f_fdd23854d5",
+   "in": 90,
+   "out": 126,
    "row": 3,
-   "note": "写っている物: ヘリコプターの機首に付いた銃",
-   "shows": "ヘリコプターの機首に付いた銃",
+   "note": "銃。マスクの知らない人と指が画を横切る配信（0:08:41）を、同じヘリのあやとの動画の続きに",
+   "shows": "中庭のヘリコプターの機首（あやとが撮った動画）",
+   "kind": "footage",
    "scene": {
-    "key": "c:aba979fb15884dc3",
+    "key": "c:5b8ab371fed3568b",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "ヘリの機首の銃を指さす",
+    "why": "中庭のヘリ機首が写る。銃ははっきり見えない",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-10"
@@ -303,19 +294,19 @@
   },
   {
    "src": "c07",
-   "in": 1590,
-   "out": 1665,
+   "in": 1680,
+   "out": 1755,
    "row": 6,
-   "note": "p1 はカプセル（4行目と同じ物の3回目）と、ぼけたカプセルの寄り（0:10:17）だった。パラシュートの画に（F-116・F-026）",
-   "shows": "天井のパラシュートと宇宙飛行士の写真の壁",
+   "note": "v1 の 0:10:23 は次の行（0:10:19.5）と同じ瞬間と数えられた（similar_run）。写真のパネルの秒に",
+   "shows": "宇宙飛行士の写真のパネルとパラシュート",
    "scene": {
-    "key": "c:99e5099d97957595",
+    "key": "c:e482a7cba9c337aa",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "天井のパラシュートと写真",
+    "why": "宇宙飛行士パネルと奥に縞のパラシュート",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-10"
@@ -343,21 +334,27 @@
    }
   },
   {
-   "src": "f_f2f0bdeace",
-   "in": 0,
-   "out": 82,
+   "src": "c2_03",
+   "in": 15,
+   "out": 97,
    "row": 8,
-   "note": "あやとの動画（0:29:02）。「さらに進むと」の格納庫。配信 0:29:12 の同じ所を高画質に替えた。2本目の配信の行列（知らない人の顔が並ぶ 0:30:03）を外し、この動画1本に（F-116）",
-   "shows": "格納庫に並ぶ機体（あやとが撮った動画）",
-   "kind": "footage",
+   "zoom": {
+    "from": 1.0,
+    "to": 1.1,
+    "x": 0.5,
+    "y": 0.5
+   },
+   "note": "戦闘機に乗れるコーナー。フックの動画と別の写真",
+   "shows": "格納庫の中の青い戦闘機（あやとが撮った写真）",
+   "kind": "card",
    "scene": {
-    "key": "c:c8a55ecf31dfc3b7",
+    "key": "c:ade3a7c173c45e94",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "館内の戦闘機を映す。乗る場面は無いが同じ場の画",
+    "why": "青い戦闘機だが乗れるコーナーかは不明",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-10"
@@ -384,27 +381,21 @@
    }
   },
   {
-   "src": "c2_03",
-   "in": 15,
-   "out": 77,
+   "src": "f_f0667885a0",
+   "in": 30,
+   "out": 92,
    "row": 10,
-   "zoom": {
-    "from": 1.0,
-    "to": 1.12,
-    "x": 0.5,
-    "y": 0.55
-   },
-   "note": "「普段は有料で、今日だけタダ」の戦闘機。知らない人の顔が大きく写る配信（0:31:12）をやめた",
-   "shows": "格納庫の中の青い戦闘機（あやとが撮った写真）",
-   "kind": "card",
+   "note": "普段は有料の館内。知らない人の顔が大きい配信（0:31:12）をやめた",
+   "shows": "格納庫の展示のヘリコプターと機体（あやとが撮った動画）",
+   "kind": "footage",
    "scene": {
-    "key": "c:248342171fc411fc",
+    "key": "c:2e36cd81544231bd",
     "related": false,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "機体だけで行列も無料も無い",
+    "why": "ヘリ展示のみで無料や行列は写らない",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-10"
@@ -435,44 +426,44 @@
    "in": 90,
    "out": 138,
    "row": 11,
-   "note": "「この戦闘機の行列に並ぶ？」の戦闘機。行列の配信の画が 8.8秒続いていた（F-029）ので、行列は 9・10行目だけに",
-   "shows": "格納庫の青い戦闘機（あやとが撮った動画）",
+   "note": "この戦闘機",
+   "shows": "格納庫の水色の戦闘機の脚と胴（あやとが撮った動画）",
    "kind": "footage",
    "scene": {
-    "key": "c:deb28eb7b05b3d55",
+    "key": "c:946233e6cc2149c5",
     "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "話題の戦闘機が写る",
+    "why": "水色の戦闘機の胴と脚、行列は無し",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-10"
    }
   },
   {
-   "src": "c2_01",
+   "src": "c2_03",
    "in": 15,
    "out": 62,
    "row": 11,
    "zoom": {
-    "from": 1.0,
-    "to": 1.1,
-    "x": 0.5,
-    "y": 0.5
+    "from": 1.15,
+    "to": 1.0,
+    "x": 0.4,
+    "y": 0.45
    },
-   "note": "写っている物: 国立軍事博物館の建物（あやとが撮った写真）",
-   "shows": "国立軍事博物館の建物（あやとが撮った写真）",
+   "note": "締め。建物の外観（フックと同じ場面・行と無関係と批評役）をやめた",
+   "shows": "格納庫の中の青い戦闘機のプロペラ（あやとが撮った写真）",
    "kind": "card",
    "scene": {
-    "key": "c:5dddc61d6f9c7ca6",
-    "related": false,
+    "key": "c:36ce34d3ce14de0e",
+    "related": true,
     "shows_true": true,
     "selfie": false,
     "face_event": false,
     "painted": false,
-    "why": "外観の道路で戦闘機も行列も無い",
+    "why": "青い戦闘機のプロペラ、行列は無し",
     "frames": 2,
     "judge": "claude",
     "at": "2026-12-10"
@@ -578,8 +569,8 @@
     "frames": 90,
     "voice_frames": 82,
     "cuts": [
-     "fb0c0e5f87 0.00+1.20s",
-     "f5b5df7912 0.00+0.90s",
+     "f2f0bdeace 0.00+1.20s",
+     "fb0c0e5f87 0.00+0.90s",
      "fed0c72cda 0.00+0.90s"
     ],
     "line": "ルーマニアの建国記念日に、軍事博物館に行ってみた！",
@@ -617,7 +608,7 @@
     "voice_frames": 73,
     "cuts": [
      "fdd23854d5 0.00+1.50s",
-     "0:08:41.0+1.20s"
+     "fdd23854d5 3.00+1.20s"
     ],
     "line": "中庭に回ったら、ヘリコプターに銃まで付いてる！",
     "telop": null
@@ -651,7 +642,7 @@
     "frames": 75,
     "voice_frames": 67,
     "cuts": [
-     "0:10:23.0+2.50s"
+     "0:10:26.0+2.50s"
     ],
     "line": "帰りは、このパラシュートで地上に降りてきた！",
     "telop": null
@@ -674,7 +665,7 @@
     "frames": 82,
     "voice_frames": 74,
     "cuts": [
-     "f2f0bdeace 0.00+2.73s"
+     "mozArtP1v01 0:02:00.5+2.73s"
     ],
     "line": "さらに進むと、戦闘機に乗れるコーナーがあった。",
     "telop": null
@@ -696,7 +687,7 @@
     "frames": 125,
     "voice_frames": 117,
     "cuts": [
-     "mozArtP1v01 0:02:00.5+2.07s",
+     "f0667885a0 1.00+2.07s",
      "0:30:24.0+2.10s"
     ],
     "line": "普段は有料で、建国記念日の今日だけタダらしい。だからこの行列か！",
@@ -709,7 +700,7 @@
     "voice_frames": 72,
     "cuts": [
      "f2f0bdeace 3.00+1.60s",
-     "mozArtP1v01 0:00:00.5+1.57s"
+     "mozArtP1v01 0:02:00.5+1.57s"
     ],
     "line": "みんなは、タダならこの戦闘機の行列に並ぶ？",
     "telop": null
