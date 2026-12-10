@@ -102,7 +102,7 @@ const BOX: Record<string, CharBox> = {
   "1vGDZvd5HVIcMuRvmWRySHZrby1u_otDV": [0.0063, 0.0906, 0.9656, 0.8797, 1.0],
   "1vSGLidkOCS4jkjbBrUYbJETo3wkGd3yD": [0.0047, 0.0609, 0.9844, 0.9094, 1.0],
   "1wj98nVodWV6j-5pPdrP4YVQUEJsO072j": [0.0, 0.1016, 1.0, 0.8984, 1.0],
-  "1wQzpWPNZKnty7DIiEkrSyib145QIWy4K": [0.0109, 0.0109, 0.9859, 0.9219, 1.0],
+  "1wQzpWPNZKnty7DIiEkrSyib145QIWy4K": [0.0109, 0.0, 0.9891, 0.975, 1.0],
   "1xBrE8SUvCt4P9jwrrVv-Ok1dA0AaXCf4": [0.0047, 0.0203, 0.9891, 0.9766, 1.0],
   "1Xe4pfpOYsRBZqnZtZpXnydZiOm-ijzn9": [0.225, 0.0172, 0.675, 0.9641, 1.0],
   "1xsgHUd1SDC049DHL7yLWAIfal8DQvT8Z": [0.1688, 0.0031, 0.7094, 0.9938, 1.0],
@@ -116,6 +116,7 @@ const BOX: Record<string, CharBox> = {
   "5cc99a90acad4e7997d92b27c5207c6c0": [0.0484, 0.0, 0.9219, 0.975, 1.0],
   "7590ed1286e344a198f74674296e64d20": [0.0, 0.0, 1.0, 1.0, 0.9624],
   "a43e965774df4900b7c8724c66f5deba0": [0.0, 0.0, 0.9844, 1.0, 0.9624],
+  "bc2a14f01d8f428ab4790230a5bc61600": [0.025, 0.0184, 0.9563, 0.9631, 0.9831],
   "c3cca678865a4021a048e617fab35db30": [0.0766, 0.0, 0.8984, 0.9859, 1.0],
   "cf129e7ea06f499693a002543dcd7c290": [0.0047, 0.0, 0.9906, 0.996, 0.8454],
   "d2ff6294640d4a5aa19bce30dfcbc8840": [0.0, 0.0, 0.9891, 0.9668, 0.9235],
@@ -246,11 +247,11 @@ export function charFit(
  */
 export const CHARACTER_BOX_BAKED = {
   /** 焼いた日 */
-  at: "2026-11-25",
+  at: "2026-12-10",
   /** そのとき口（`/island-api/characters`）が返した人数 */
-  people: 103,
+  people: 104,
   /** そのうち、実際に測れた人数 */
-  boxes: 103,
+  boxes: 104,
   /**
    * 測れなかった人。**焼き忘れではない**——背景なしの絵が無い・絵が開けない・
    * 中身が空。名簿に居て、箱にもここにも居ない人が出たら、それが焼き忘れ。

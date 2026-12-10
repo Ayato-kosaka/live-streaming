@@ -827,27 +827,55 @@ def case12_yaml():
     # **その押す側が消えても、`workflow_run` が残っているので赤くならない**
     # ——だから、ここで在ることを見る
     ship = docs.get(ship_down.WORKFLOW_FILE) or {}
+    # 押す中身は `tools/wake_ship_down.sh` の1本（2026-11-29 に、別 job から
+    # 配る job の最後の step へたたんだ。繋ぎだけ確かめる回の job も同じ中身を呼ぶ）
+    wake_sh = os.path.join(ROOT, "tools", "wake_ship_down.sh")
+    try:
+        with open(wake_sh, encoding="utf-8") as fh:
+            wake_body = fh.read()
+    except OSError:
+        wake_body = ""
+
+    def body_of(st):
+        run = st.get("run") or ""
+        return wake_body if "tools/wake_ship_down.sh" in run else run
+
+    jobs_ = ship.get("jobs") or {}
     pushers = [
-        (jn, s.get("name") or "")
-        for jn, job in (ship.get("jobs") or {}).items()
-        for s in (job.get("steps") or [])
-        if "gh workflow run " + SELF_YML in (s.get("run") or "")
+        (jn, st)
+        for jn, job in jobs_.items()
+        for st in (job.get("steps") or [])
+        if "gh workflow run " + SELF_YML in body_of(st)
     ]
-    ck("配りの側が、この係を名指しで押している", len(pushers) == 1,
-       pushers or "押す step が無い")
-    if pushers:
-        jn = pushers[0][0]
-        job = (ship.get("jobs") or {})[jn]
-        ck("押す job に run を書く権限がある",
-           (job.get("permissions") or {}).get("actions") == "write",
-           job.get("permissions"))
-        # 配りが赤い回こそ押してほしい。`needs` だけだと skip される
-        ck("配りが赤くても押す（always）", "always()" in str(job.get("if") or ""),
-           job.get("if"))
-        body_ = "\n".join(s.get("run") or "" for s in (job.get("steps") or []))
+    # **配る回に押すのは1本だけ**（配る job の最後の step）。繋ぎだけ確かめる回の
+    # job（`if: inputs.wake_only`）は別に数える
+    real = [(jn, st) for jn, st in pushers
+            if "!inputs.wake_only" in str(jobs_[jn].get("if") or "")]
+    probe = [(jn, st) for jn, st in pushers if (jn, st) not in real]
+    ck("配りの側が、この係を名指しで押している", len(real) == 1,
+       [(jn, st.get("name")) for jn, st in pushers] or "押す step が無い")
+    ck("繋ぎだけ確かめる回も、同じ中身で押している",
+       len(probe) == 1 and all("inputs.wake_only" in str(jobs_[jn].get("if") or "")
+                               for jn, _ in probe)
+       and body_of(probe[0][1]) == body_of(real[0][1]) if real and probe else False,
+       [(jn, st.get("name")) for jn, st in probe] or "無い")
+    for jn, st in real + probe:
+        ck(f"押す job に run を書く権限がある — {jn}",
+           (jobs_[jn].get("permissions") or {}).get("actions") == "write",
+           jobs_[jn].get("permissions"))
+    if real:
+        jn, st = real[0]
+        steps_ = jobs_[jn].get("steps") or []
+        # 配りが赤い回こそ押してほしい。step の `if` が無いと、前が赤い回に skip される
+        ck("配りが赤くても押す（always）", "always()" in str(st.get("if") or ""),
+           st.get("if"))
         # 押しただけで満足すると、押せなくなった日に**緑のまま静かに止まる**
+        body_ = body_of(st)
         ck("押したあと、run が増えたかまで見ている",
            "::error::" in body_ and "exit 1" in body_, "見ている")
+        # `ship_down.WHAT` はこの字で「落ちたのは知らせる係（島は無事）」と読む
+        ck("押す step の名前が、何を直すかの表に在る",
+           ship_down.WHAT.get(st.get("name") or "") == "wake", st.get("name"))
 
     # この係の側に、待つための欄が在るか。無いと**ひとつ前の配りを読む**
     me_in = (trig.get("workflow_dispatch") or {}).get("inputs") or {}

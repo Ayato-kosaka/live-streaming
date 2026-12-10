@@ -68,7 +68,7 @@ Cookie や `authorization` の値には触らない。
   `python3 tools/shorts/voice/emotion.py apply <lines_in.json>` で頭に写す。通すのは公式の一覧にある印だけ（`emotion.py list`。頭は気持ちか語気、途中は音も可）。
   印を付けない訳がある行は `"no_emotion": "<訳>"`。本人の声の行（`orig_voice`）は声を作らないので並ばない
 - **道具が止める:** `fish_web.py gen` は、作る行に印の無い行・知らない印の行が1つでもあれば、Chrome を開く前に1文も作らずに止まる（`emotion.py` の `GATES["emotion_tag"]`）。
-  なので `emotion.py` も `~/cdp/` に置く（`ec2.py put tools/shorts/voice/emotion.py /home/ubuntu/cdp/emotion.py`）
+  なので `emotion.py` も `~/cdp/` に置く（`ec2.py put tools/shorts/voice/emotion.py /home/ubuntu/cdp/emotion.py`）<!-- 直書き点検: 記録（EC2 の中。手元の道ではない） -->
 - **聞き取り直し:** `collect.py` は印を除いた字と聞き取りを比べる。印の名前を聞き取った行（英字の語・頭に足された読み）は `tag_read` を付けて合格にせず、
   `--accept` でも通さない（`GATES["tag_read"]`）。2026-11-28 の16文（32本）は、印を読み上げた文が0だった
 - **クレジットは印の字の分だけ増える:** 印も送る字なので UTF-8 のバイト数に数える（`[excited]` で 9、`[surprised]` で 11）。

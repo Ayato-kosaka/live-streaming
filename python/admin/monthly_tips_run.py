@@ -69,11 +69,34 @@ Firestore に入れるときにレートを取って日本の金額を入れる�
 その人が同じ期間に**円のスパチャも出しているか**。
 **出さないもの**: 元の表記（`CA$2.79`）。あれは実額なので、
 公開の場には1文字も出さない（`detail_lines` が手元でだけ出す）。
+
+## Doneru が期間の終わりの翌日まで入っていなければ、数えない（MR-4a）
+
+Doneru の取り込みは cookie ひとつで動いていて、切れると BigQuery に入らなく
+なる。**入っていない日の寄付は、0円として黙って数えられる。** 2026-11-28 に
+11/18〜11/27 の Doneru が抜けたまま順位を出し、2位と3位が入れ替わったまま
+配信で発表した（取り込みは 11/17 から止まっていた。#406。決定の記録 0031）。
+run は緑で、ログにも何も出なかった。
+
+だから `standing()` は、BigQuery を引く前に `doneru_gate()` を通す。読むのは
+`islandDoneruHealth/last` の `okDay`（Doneru のぶんが最後に BigQuery へ入った
+日本時間の日。`python/doneru_health.py`）で、**読み方は `python/ingest_down.py`
+の `read_note()` と `days_since()` をそのまま借りる。**
+
+| 札 | どうするか |
+| --- | --- |
+| `okDay` が期間の終わりの**翌日以降** | 数える |
+| `okDay` が期間の終わりの日**以前** | `::error::` を1行出して止める（終わりの日の夜の寄付が抜けうる） |
+| 札が無い・`okDay` が読めない・未来の日付・読みに行って落ちた | 同じく止める（読めないことと入っていることは別。`docs/island-standards.md` 10章） |
+
+配信の前の下見など、**わざと途中で数えるとき**だけ `{"doneru_stale_ok": true}`
+を渡す。そのときは `::warning::` を出して続ける。既定は止める。
 """
 
 import json
 import os
 import sys
+from datetime import date, datetime, timedelta, timezone
 
 from _fs import args, db, log, need, readonly
 from _seal import chunks
@@ -83,10 +106,21 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import fx_rate  # noqa: E402
 from config import BQ_DATASET, BQ_PROJECT_ID  # noqa: E402
 from doneru.dedup import dedup_sql  # noqa: E402
+# **札の読み方は、同じ札を読む `ingest_down` から借りる。** 写すと、
+# 片方だけ直した日に「issue は閉じたのに、ここは止まる」が起きる
+from ingest_down import COLLECTION as DONERU_NOTE_COLL  # noqa: E402
+from ingest_down import DOCUMENT as DONERU_NOTE_DOC  # noqa: E402
+from ingest_down import days_since, read_note  # noqa: E402
 from logsafe import detail_lines, mask  # noqa: E402
 from monthly_tips import (  # noqa: E402
     Roster, read_ledger, standings, total,
 )
+
+#: 止まったときに読む人へ渡す、戻しかた（`/doneru-cookie` が #406 の手順）
+DONERU_FIX = "取り込みを戻してから回してください（#406 の手順 / `/doneru-cookie`）"
+
+#: 下見でわざと数えるときの合図（`ARGS` の鍵）。**`true` のときだけ**効く
+STALE_OK = "doneru_stale_ok"
 
 # **円の行だけ拾う。** 外貨が数件混ざっていて、豚も GAS も円しか
 # 足していない（`python/fund_box.py` の `bq_superchats`）。ここで拾うと
@@ -185,7 +219,67 @@ def roster(client) -> Roster:
     return Roster(out)
 
 
-def standing(ro, r: Roster, d0: str, d1: str) -> dict:
+def today_jst() -> str:
+    """今日（日本時間の `YYYY-MM-DD`）。日本は夏時間を持たないので足し算でよい。"""
+    return (datetime.now(timezone.utc) + timedelta(hours=9)).date().isoformat()
+
+
+def doneru_gate(ro, d1: str, stale_ok: bool = False, today: str = "") -> None:
+    """**Doneru が期間の終わりの翌日まで入っているか**を見る。入っていなければ止める（MR-4a）。
+
+    `okDay` は「最後に入った実行の日」なので、`okDay` が `d1` 以前なら、
+    `d1` の夜（またはそれより前から）の寄付が BigQuery に無い。**0円として
+    黙って数えることになる**ので、数える前に止める。札が無い・読めないときも
+    止める（読めないことと入っていることは別。`docs/island-standards.md` 10章）。
+
+    未来の `okDay` は札のほうが壊れているので、読めないと同じに扱う
+    （`ingest_down.days_since()` が None を返す決めをそのまま使う）。
+
+    Args:
+        ro: 読み専用のクライアント
+        d1: 期間の終わりの日（この日を含む。日本時間の `YYYY-MM-DD`）
+        stale_ok: 下見でわざと数えるとき True。止めずに `::warning::` を出す
+        today: 今日（日本時間）。空なら `today_jst()`
+
+    Returns:
+        なし。止めるときは `::error::` を1行出して `SystemExit(1)`
+    """
+    end = date.fromisoformat(d1)
+    nxt = (end + timedelta(days=1)).isoformat()
+    note_name = f"{DONERU_NOTE_COLL}/{DONERU_NOTE_DOC}"
+    ok, why = None, ""
+    try:
+        note = read_note(ro)
+    except Exception as e:  # noqa: BLE001  何で落ちても、値そのものは出さない
+        note, why = None, f"読みに行って落ちた（{type(e).__name__}）"
+    if not why and note is None:
+        why = "札がまだ1度も書かれていない"
+    if not why:
+        ok = note.get("okDay")
+        if days_since(ok, today or today_jst()) is None:
+            ok, why = None, "`okDay` が無いか、日付として読めない（未来の日付を含む）"
+
+    if why:
+        head = (f"Doneru がいつまで入っているかが読めません（{note_name}: {why}）。"
+                "読めないことと入っていることは別なので")
+        fix = "札を書く Fetch Doneru Donations（最後の step の doneru_health）を確かめてから回してください"
+    elif date.fromisoformat(ok) <= end:
+        head = (f"Doneru は {ok} までしか入っていません。"
+                f"期間の終わり {d1} の翌日（{nxt}）より前なので")
+        fix = DONERU_FIX
+    else:
+        log.info("Doneru は %s まで入っている（期間の終わり %s の翌日以降）。数えます", ok, d1)
+        return
+
+    if stale_ok:
+        print(f"::warning::{head}本来は数えませんが、{STALE_OK} なので数えます。"
+              "この順位は Doneru のぶんが足りないかもしれない下見で、授賞式には使えません", flush=True)
+        return
+    print(f"::error::{head}数えません。{fix}", flush=True)
+    raise SystemExit(1)
+
+
+def standing(ro, r: Roster, d0: str, d1: str, stale_ok: bool = False) -> dict:
     """1つの期間の順位を、本番の値で組む。**月末と卓上カレンダーが同じ1本を通す。**
 
     材料（BigQuery の3本と台帳）を読んで、`monthly_tips.standings()` に渡すだけ。
@@ -193,16 +287,22 @@ def standing(ro, r: Roster, d0: str, d1: str) -> dict:
     **問い合わせも組み方も、ここ以外に写さない**（前は卓上カレンダーが
     BigQuery の中に式ごと写していて、島の投げ銭が抜けた。#1405）。
 
+    **BigQuery を引く前に、Doneru が期間の終わりの翌日まで入っているかを見る**
+    （`doneru_gate()`。MR-4a）。借りる側（卓上カレンダー）も、ここを通るだけで
+    同じ関所を通る。
+
     Args:
         ro: 読み専用のクライアント（`_fs.readonly(db())`）
         r: 図鑑（`roster()`）
         d0: 始まりの日（この日を含む。日本時間）
         d1: 終わりの日（この日を含む）
+        stale_ok: Doneru が入りきっていなくても数える（下見だけ。`doneru_stale_ok`）
 
     Returns:
         `monthly_tips.standings()` の返り値に、材料の `superchats`（円のスパチャ）と
         `doneru` を足したもの
     """
+    doneru_gate(ro, d1, stale_ok)
     sc = [{"channelId": x["cid"], "handle": x["handle"] or "",
            "yen": int(x["yen"] or 0)} for x in bq(SQL_SC, d0, d1)]
     dn = [{"name": x["name"] or "", "yen": int(x["yen"] or 0)}
@@ -224,7 +324,8 @@ def main() -> None:
     # 同じ読み専用のクライアントから引く
     ro = readonly(db())
     r = roster(ro)
-    st = standing(ro, r, d0, d1)
+    # **`true` のときだけ**下見として通す（"true" の字や 1 では通さない。既定は止める）
+    st = standing(ro, r, d0, d1, stale_ok=a.get(STALE_OK) is True)
     sc, dn = st["superchats"], st["doneru"]
     fx, stuck, add = st["fx"], st["fx_stuck"], st["fx_added"]
     log.info("スパチャ %d 人 / Doneru の名乗り %d 通り / 円以外 %d件"

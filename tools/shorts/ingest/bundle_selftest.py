@@ -42,7 +42,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 BREAK = os.environ.get("BREAK", "")
-COPY = ("bundle.py", "plan.py", "common.py", "gate.py")
+REPO = HERE.parents[2]
+# リポジトリからの道で書く。名前だけだと、見張りの棚卸し（`python/watch_census_selftest.py`）が
+# `python/backup/plan.py` と取り違えないよう断って落ちる（同じ名前が2か所に在る）
+COPY = ("tools/shorts/ingest/bundle.py", "tools/shorts/ingest/plan.py",
+        "tools/shorts/ingest/common.py", "tools/shorts/ingest/gate.py")
 
 # 外す守り: 名前 → (bundle.py の本物の字, 書き換えた字, 落ちるはずの足, 何を外すか)
 CUTS: dict[str, tuple[str, str, set[str], str]] = {
@@ -62,7 +66,7 @@ CUTS: dict[str, tuple[str, str, set[str], str]] = {
              "    reqs = [paper]\n", {"shape_requests"}, "形2（requests の並び）を読まない"),
     "plan": ("    return plan.items_of(req, origin)\n",
              '    return [{"key": req["videos"][0] + "__clips"}]\n',
-             {"verify"}, "書く前に plan.py の検査を通さない"),
+             {"verify"}, "書く前に tools/shorts/ingest/plan.py の検査を通さない"),
     "name": ("                if old is not None and sig(old) != sig(req):\n",
              "                if False:\n", {"name"}, "同じ名前で中身の違う依頼を上書きする"),
 }
@@ -201,8 +205,8 @@ def run_legs(b, pem: str, work: Path, quiet: bool = True) -> tuple[list[str], in
         passes = bool(plan.items_of(written, "written")) and written["ranges"] == ["0:10:00-0:11:00"]
         after = json.loads((out / "clips-aGOz5otlEs8-t1-p1.json").read_text())["ranges"]
         ok = same and r1 == r2 == 0 and again and refused and passes and after == written["ranges"]
-        return ok, (f"限りは plan.py の物={same}・回し直しは同じ中身={again}・"
-                    f"中身が違えば断る={refused}・書いたものが plan.py を通る={passes}")
+        return ok, (f"限りは tools/shorts/ingest/plan.py の物={same}・回し直しは同じ中身={again}・"
+                    f"中身が違えば断る={refused}・書いたものが tools/shorts/ingest/plan.py を通る={passes}")
 
     for n, fn in (("seg600", seg600), ("total1800", total1800), ("samevideo", samevideo),
                   ("per8", per8), ("overlap", overlap), ("shape_id", shape_id),
@@ -217,7 +221,7 @@ def child(name: str) -> int:
         ing = Path(td) / "r" / "tools" / "shorts" / "ingest"
         ing.mkdir(parents=True)
         for f in COPY:
-            shutil.copy(HERE / f, ing / f)
+            shutil.copy(REPO / f, ing / Path(f).name)
         src = (ing / "bundle.py").read_text(encoding="utf-8")
         if src.count(old) != 1:
             print(f"外す字が bundle.py に1つだけ在るのではない（{src.count(old)}個）: {old!r}")

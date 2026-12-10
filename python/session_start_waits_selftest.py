@@ -1,4 +1,4 @@
-"""**セッションの頭が「こちらの番」の issue を並べる段（`.claude/hooks/session-start.sh` の `waits_us`）を当てる。**
+"""**セッションの頭が「止まっている取り込み」と「こちらの番」の issue を並べる段（`.claude/hooks/session-start.sh` の `waits_us`）を当てる。**
 
     python3 python/session_start_waits_selftest.py
 
@@ -11,6 +11,10 @@
     BREAK=ci      python3 python/session_start_waits_selftest.py  # CI の上でも引く
     BREAK=pr      python3 python/session_start_waits_selftest.py  # PR を除かない
     BREAK=label   python3 python/session_start_waits_selftest.py  # 違う札で引く
+    BREAK=stuck   python3 python/session_start_waits_selftest.py  # 止まっている取り込みを引かない
+    BREAK=order   python3 python/session_start_waits_selftest.py  # 止まっている取り込みを後ろに並べる
+    BREAK=anywait python3 python/session_start_waits_selftest.py  # 止まっている取り込みを待ちの札でも絞る
+    BREAK=skip    python3 python/session_start_waits_selftest.py  # 1本目が遅くても2本目を引く
 
 終了コード 0=通った / 1=落ちた / **2=数えるものが無い**（hook が無い・
 壊しかたの当て先が hook に見つからない・偽の gh が組めない・対照が外れた）
@@ -26,11 +30,17 @@
 #147 で、裏返った札に気づかずあやとの「やって良いよ」を2日拾わなかった
 （`docs/island-misses.md` #330）。hook がセッションの頭でその札の issue を並べる。
 
+その前に、**開いている `ingest-down` の issue を「止まっている取り込み」として、
+待ちの札が何であっても並べる。** 2026-11-17 から Doneru が13日止まっていたのに、
+開き直された issue に待ちの札が1枚も無く、`待ち-システム` しか引かない hook にも
+毎週の棚卸しにも出なかった。
+
 この段は、**壊れても誰も気づかない側に倒れる。**
 
 - 引けなかったのに「0本」と言えば、#147 と同じ見落としに戻る（いちばん危ない）
-- 札の名前が `ticket_labels.WAIT_US` とずれると、GitHub は空の束を返す——
-  **赤くならずに、毎回「0本」**
+- 札の名前が `ticket_labels.WAIT_US`（`ingest_down.LABEL`）とずれると、GitHub は
+  空の束を返す——**赤くならずに、毎回「0本」**
+- 止まっている取り込みを待ちの札でも絞ると、札の無い1本がまた消える（11-17 の形）
 - 5秒で切らなければ、ネットの悪い日にセッションの頭が止まる
 - 落ちて終了コードが 0 でなければ、頭の残り（ブラウザの段・締めの線）が出ない
 
@@ -38,16 +48,16 @@
 
 | 場面 | 偽の gh | 欲しい結果 |
 | --- | --- | --- |
-| 2本 | issue 2本＋PR 1本を返す | `待ち-システム: 2本…` の下に `#番号 題` が2行。PR は出ない。題は40字で切れる。札は `WAIT_US` で引く |
-| 0本 | 空の束 | `待ち-システム: 0本` の1行だけ |
-| 失敗 | 標準エラーに理由を書いて exit 1 | `待ち-システム: 読めなかった（HTTP 401…）`。0本 とは言わない。標準エラーに漏らさない |
-| 遅い | 6秒眠ってから答える | `読めなかった（5秒で返らなかった）`。眠り終わるのを待たない |
-| gh が無い | PATH に gh が無い | `読めなかった（gh が無い）` |
+| 2本 | 札で絞って返す（`ingest-down` 2本＝札なし・`待ち-あやと`、`待ち-システム` 2本＋PR 1本） | 先に `止まっている取り込み: 2本…` の下に2行、次に `待ち-システム: 2本…` の下に2行。PR は出ない。題は40字で切れる。札は `ingest_down.LABEL` → `WAIT_US` の順で引く |
+| 0本 | 空の束 | `止まっている取り込み: 0本` と `待ち-システム: 0本` の2行だけ |
+| 失敗 | 標準エラーに理由を書いて exit 1 | 2行とも `読めなかった（HTTP 401…）`。0本 とは言わない。標準エラーに漏らさない |
+| 遅い | 6秒眠ってから答える | 1行目が `読めなかった（5秒で返らなかった）`、2行目は**引かずに**そう言う。gh は1回だけ。眠り終わるのを待たない |
+| gh が無い | PATH に gh が無い | 2行とも `読めなかった（gh が無い）` |
 | CI | `CI=true` | gh を1回も起こさない。行も出さない |
 | GitHub Actions | `GITHUB_ACTIONS=true` | 同上 |
 
 どの場面も、終了コードが 0 で、締めの線（`────`）まで出ること、
-`待ち-システム` の行が「始める前に」の枠の中に在ることを見る。
+2つの行が「始める前に」の枠の中に在り、`止まっている取り込み` が先に来ることを見る。
 
 ## 対照（足を1本ずつ抜く）
 
@@ -66,9 +76,13 @@ hook の**写し**を字の置き換えで壊して、赤くなるべき場面�
 | `ci` | CI / GITHUB_ACTIONS の歯止め | CI・GitHub Actions |
 | `pr` | `select(.pull_request|not)` | 2本 |
 | `label` | 引く札の名前 | 2本 |
+| `stuck` | 止まっている取り込みを引くところ | 2本・0本 |
+| `order` | 止まっている取り込みを先に並べるところ | 2本 |
+| `anywait` | 止まっている取り込みを `ingest-down` だけで引くところ | 2本 |
+| `skip` | 1本目が遅かったら2本目を引かないところ | 遅い |
 
 **4通り当てても、同じ足を折っているなら1通り**（`island-misses.md` #128）。
-上の9つは、それぞれ別のところを折っている。
+上の13は、それぞれ別のところを折っている。
 """
 
 from __future__ import annotations
@@ -86,13 +100,20 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 HOOK = REPO / ".claude" / "hooks" / "session-start.sh"
 LABELS = REPO / "python" / "ticket_labels.py"
+INGEST = REPO / "python" / "ingest_down.py"
+STUCK = "止まっている取り込み"
+WAITS = "待ち-システム"
 HEAD = "──────── 始める前に ────────"
 RULE = "────────────────────────────"
+
+# 並べる2行（`order` が入れ替える）。hook の字と1字でも違えば、当て先を見失って 2
+STUCK_LINE = '  show "止まっている取り込み" "ingest-down" "札が何であっても先に見る。することは本文の「運営へ」"'
+WAITS_LINE = '  show "待ち-システム" "待ち-システム" "あやとが答えて、こちらの番。動いた順"'
 
 # 壊しかた: 名前 → (置き換える字, 置き換えた字, 赤くなるはずの場面)
 BREAKS: dict[str, tuple[str, str, list[str]]] = {
     "list": ("printf '%s\\n' \"$wo\" | sed 's/^/     /'", ":", ["2本"]),
-    "zero": ('echo "   $wl: 0本"', ":", ["0本"]),
+    "zero": ('echo "   $name: 0本"', ":", ["0本"]),
     "fail": ('elif [ "$rc" -ne 0 ]; then', "elif false; then", ["失敗"]),
     "stderr": ('2>"$we")', ")", ["失敗"]),
     "slow": ("timeout -k 1 5 gh api", "gh api", ["遅い"]),
@@ -101,6 +122,12 @@ BREAKS: dict[str, tuple[str, str, list[str]]] = {
            ["CI", "GitHub Actions"]),
     "pr": ("select(.pull_request|not) | ", "", ["2本"]),
     "label": ('-f labels="$wl"', '-f labels="待ち-しすてむ"', ["2本"]),
+    "stuck": ('  show "止まっている取り込み" "ingest-down"', '  : "止まっている取り込み" "ingest-down"',
+              ["2本", "0本"]),
+    "order": (STUCK_LINE + "\n" + WAITS_LINE, WAITS_LINE + "\n" + STUCK_LINE, ["2本"]),
+    "anywait": ('show "止まっている取り込み" "ingest-down"',
+                'show "止まっている取り込み" "ingest-down,待ち-システム"', ["2本"]),
+    "skip": ("slow=1", "slow=", ["遅い"]),
 }
 
 BREAK = os.environ.get("BREAK", "")
@@ -122,8 +149,14 @@ if mode == "slow":
     print("#1 遅れて来た")
     sys.exit(0)
 expr = sys.argv[sys.argv.index("--jq") + 1]
+# GitHub と同じく、`labels=` の札（カンマ区切りは「全部付いている」）で絞る
+want = [a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("labels=")]
+want = [w for x in want for w in x.split(",") if w]
 with open(os.path.join(d, "issues.json"), encoding="utf-8") as src:
-    r = subprocess.run([{jq!r}, "-r", expr], stdin=src, capture_output=True, text=True)
+    rows = json.load(src)
+rows = [i for i in rows if all(w in [x["name"] for x in i.get("labels", [])] for w in want)]
+r = subprocess.run([{jq!r}, "-r", expr], input=json.dumps(rows, ensure_ascii=False),
+                   capture_output=True, text=True)
 sys.stdout.write(r.stdout)
 sys.stderr.write(r.stderr)
 sys.exit(r.returncode)
@@ -131,6 +164,12 @@ sys.exit(r.returncode)
 
 LONG = "【あやとの操作】YouTubeログインの「未確認アプリ」警告を消す(OAuth審査を通す・手順は本文)"
 ISSUES = [
+    # 止まっている取り込み。**札が何であっても出る**ことを見るので、
+    # 待ちの札の無い1本（2026-11-18 に開き直された形）と、あやと待ちの1本を置く
+    {"number": 406, "title": "Doneru のぶんが、島に入っていません",
+     "labels": [{"name": "ingest-down"}]},
+    {"number": 1301, "title": "取り込み（あやと待ち）",
+     "labels": [{"name": "ingest-down"}, {"name": "待ち-あやと"}]},
     {"number": 147, "title": LONG, "labels": [{"name": "待ち-システム"}]},
     {"number": 1228, "title": "短い題", "labels": [{"name": "待ち-システム"}]},
     {"number": 1254, "title": "札の付いた PR",
@@ -166,6 +205,17 @@ def wait_label() -> str:
         raise Broken(f"ticket_labels.py が読めない: {e}") from e
     if not m:
         raise Broken("ticket_labels.py に WAIT_US が見つからない")
+    return m.group(1)
+
+
+def ingest_label() -> str:
+    """止まっている取り込みの札の正（`ingest_down.LABEL`）。こちらも字で読む"""
+    try:
+        m = re.search(r'^LABEL\s*=\s*"([^"]+)"', INGEST.read_text(encoding="utf-8"), re.M)
+    except OSError as e:
+        raise Broken(f"ingest_down.py が読めない: {e}") from e
+    if not m:
+        raise Broken("ingest_down.py に LABEL が見つからない")
     return m.group(1)
 
 
@@ -217,7 +267,7 @@ BASH = shutil.which("bash") or "/bin/bash"
 
 
 def frame(r: subprocess.CompletedProcess) -> list[str]:
-    """セッションの頭を止めていないか・`待ち-システム` の行が枠の中に在るか（どの場面でも見る）"""
+    """セッションの頭を止めていないか・2つの行が枠の中に在り、止まっている取り込みが先か（どの場面でも見る）"""
     bad = []
     lines = r.stdout.splitlines()
     if r.returncode != 0:
@@ -227,19 +277,38 @@ def frame(r: subprocess.CompletedProcess) -> list[str]:
     if HEAD in lines:
         top = lines.index(HEAD)
         for i, ln in enumerate(lines):
-            if "待ち-システム:" in ln and not top < i < len(lines) - 1:
-                bad.append(f"待ち-システム の行が枠の外: {ln.strip()}")
+            for name in (STUCK, WAITS):
+                if f"{name}:" in ln and not top < i < len(lines) - 1:
+                    bad.append(f"{name} の行が枠の外: {ln.strip()}")
     else:
         bad.append("「始める前に」の見出しが無い")
+    at = {name: next((i for i, ln in enumerate(lines) if ln.strip().startswith(f"{name}:")), None)
+          for name in (STUCK, WAITS)}
+    if None not in at.values() and at[STUCK] > at[WAITS]:
+        bad.append(f"{STUCK} が {WAITS} より後ろに並んだ")
     if r.stderr.strip():
         bad.append(f"標準エラーに漏れた: {r.stderr.strip()[:120]}")
     return bad
 
 
 def waits(r: subprocess.CompletedProcess) -> list[str]:
-    """`待ち-システム:` の行と、その下の `#番号 題` の行（字下げを外して）"""
+    """`止まっている取り込み:` と `待ち-システム:` の行と、その下の `#番号 題` の行（字下げを外して）"""
     return [ln.strip() for ln in r.stdout.splitlines()
-            if ln.strip().startswith("待ち-システム:") or re.match(r"\s+#\d+ ", ln)]
+            if ln.strip().startswith((f"{STUCK}:", f"{WAITS}:")) or re.match(r"\s+#\d+ ", ln)]
+
+
+def sections(r: subprocess.CompletedProcess) -> dict[str, list[str]]:
+    """見出しごとに、見出しの行と、その下の `#番号 題` の行を束ねる"""
+    out: dict[str, list[str]] = {}
+    cur = None
+    for ln in waits(r):
+        name = next((n for n in (STUCK, WAITS) if ln.startswith(f"{n}:")), None)
+        if name:
+            cur = name
+            out.setdefault(name, []).append(ln)
+        elif cur:
+            out[cur].append(ln)
+    return out
 
 
 # ---- 場面 ------------------------------------------------------------
@@ -249,23 +318,30 @@ def case_two(hook: Path, box: Box) -> list[str]:
     box.issues(ISSUES)
     r = box.run(hook)
     bad = frame(r)
-    got = waits(r)
-    want = ["#147 " + LONG[:40], "#1228 短い題"]
-    if not got or not got[0].startswith("待ち-システム: 2本"):
-        bad.append(f"見出しが「待ち-システム: 2本」でない: {got[:1]}")
-    if got[1:] != want:
-        bad.append(f"一覧が違う: {got[1:]}（欲しいのは {want}）")
-    if any(g.startswith("#1254 ") for g in got):
+    got = sections(r)
+    want = {
+        # **札の無い #406 も、あやと待ちの #1301 も出る**（札が何であっても）
+        STUCK: ["#406 Doneru のぶんが、島に入っていません", "#1301 取り込み（あやと待ち）"],
+        WAITS: ["#147 " + LONG[:40], "#1228 短い題"],
+    }
+    for name, rows in want.items():
+        g = got.get(name, [])
+        if not g or not g[0].startswith(f"{name}: 2本"):
+            bad.append(f"見出しが「{name}: 2本」でない: {g[:1]}")
+        if g[1:] != rows:
+            bad.append(f"{name} の一覧が違う: {g[1:]}（欲しいのは {rows}）")
+    if any(g.startswith("#1254 ") for g in waits(r)):
         bad.append("PR（#1254）が並んだ")
     calls = box.calls()
-    if len(calls) != 1:
-        bad.append(f"gh を {len(calls)} 回起こした（欲しいのは1回）")
+    if len(calls) != 2:
+        bad.append(f"gh を {len(calls)} 回起こした（欲しいのは2回）")
     else:
-        lab = f"labels={wait_label()}"
-        if lab not in calls[0]:
-            bad.append(f"札 {lab} で引いていない（ticket_labels.WAIT_US とずれると、GitHub は空の束を返す）")
-        if "state=open" not in calls[0]:
-            bad.append("開いているものに絞っていない")
+        for call, lab in zip(calls, (ingest_label(), wait_label())):
+            if f"labels={lab}" not in call:
+                bad.append(f"札 labels={lab} の順で引いていない（ingest_down.LABEL → "
+                           "ticket_labels.WAIT_US。ずれると GitHub は空の束を返す）")
+            if "state=open" not in call:
+                bad.append("開いているものに絞っていない")
     return bad
 
 
@@ -274,8 +350,8 @@ def case_zero(hook: Path, box: Box) -> list[str]:
     r = box.run(hook)
     bad = frame(r)
     got = waits(r)
-    if got != ["待ち-システム: 0本"]:
-        bad.append(f"「待ち-システム: 0本」の1行でない: {got}")
+    if got != [f"{STUCK}: 0本", f"{WAITS}: 0本"]:
+        bad.append(f"「{STUCK}: 0本」「{WAITS}: 0本」の2行でない: {got}")
     return bad
 
 
@@ -283,8 +359,9 @@ def case_fail(hook: Path, box: Box) -> list[str]:
     r = box.run(hook, "fail")
     bad = frame(r)
     got = waits(r)
-    if len(got) != 1 or not got[0].startswith("待ち-システム: 読めなかった（HTTP 401: Bad credentials"):
-        bad.append(f"「読めなかった（gh の理由）」の1行でない: {got}")
+    if len(got) != 2 or not all(g.startswith(f"{n}: 読めなかった（HTTP 401: Bad credentials")
+                                for g, n in zip(got, (STUCK, WAITS))):
+        bad.append(f"「読めなかった（gh の理由）」の2行でない: {got}")
     if any("0本" in g for g in got):
         bad.append("引けなかったのに 0本 と言った")
     return bad
@@ -296,8 +373,13 @@ def case_slow(hook: Path, box: Box) -> list[str]:
     took = time.monotonic() - t0
     bad = frame(r)
     got = waits(r)
-    if got != ["待ち-システム: 読めなかった（5秒で返らなかった）"]:
-        bad.append(f"「読めなかった（5秒で返らなかった）」の1行でない: {got}")
+    want = [f"{STUCK}: 読めなかった（5秒で返らなかった）",
+            f"{WAITS}: 読めなかった（上が5秒で返らなかったので、引いていない）"]
+    if got != want:
+        bad.append(f"「5秒で返らなかった」と「引いていない」の2行でない: {got}")
+    # **1本目が遅い日に、2本目でもう5秒待たない**（セッションの頭を10秒止めない）
+    if len(box.calls()) != 1:
+        bad.append(f"1本目が遅かったのに gh を {len(box.calls())} 回起こした")
     # 壁の時計ではなく、偽の gh が眠り終えたかで見る（箱が混んでいても揺れない）
     if (box.dir / "slow-finished").exists():
         bad.append(f"gh が眠り終えるまで待った（{took:.1f}秒）")
@@ -316,8 +398,8 @@ def case_nogh(hook: Path, box: Box) -> list[str]:
     r = box.run(hook, path=str(only))
     bad = frame(r)
     got = waits(r)
-    if got != ["待ち-システム: 読めなかった（gh が無い）"]:
-        bad.append(f"「読めなかった（gh が無い）」の1行でない: {got}")
+    if got != [f"{STUCK}: 読めなかった（gh が無い）", f"{WAITS}: 読めなかった（gh が無い）"]:
+        bad.append(f"「読めなかった（gh が無い）」の2行でない: {got}")
     return bad
 
 
@@ -365,6 +447,7 @@ def main() -> int:
     try:
         text = hook_text()
         wait_label()
+        ingest_label()
         # 壊した写しを回すときは、赤くなるはずの場面だけ回す（遅い場面を何度も待たない）
         got = run_cases(text, BREAKS[BREAK][2] if BREAK else None)
     except Broken as e:

@@ -138,7 +138,7 @@ print(where(t.url()))       # 会話の URL（…/g/g-p-…/c/…）。あとで
 | 作った絵 | `[data-testid=generated-image-gallery] img`（alt「Generated image N」、src は `blob:`） | 作れない |
 | ファイルを渡す | `input[type=file][aria-label="Attach files"]`。同じ form に絵だけの口が3つ並ぶ（Take a photo など。どれも `accept=image/*…`）。名前で当たらなければ、`accept` の無い口 | 渡せない |
 | 右上のメニュー | `main header` の `button[aria-haspopup=menu]`。aria-label は **2026-10「More」→ 2026-11-02「Chat actions」**。名前（`MENU_LABELS`）で当たらなければ形（`MENU_SHAPE`）で探し、開いた中に目当ての項目（「Rename」など）があるかで確かめる。**項目の名前は innerText の1行目**で比べる（2026-11-23 から押す鍵の字が2行目に付く: `"Rename\nR"`。前方一致にはしない） | — |
-| 題を付け直す | 「Rename」で出るダイアログの `input[aria-label="Chat title"]`（無ければ、送る（submit）ボタンのあるダイアログのただ1つの字の欄）→「Save」（無ければ submit） | — |
+| 題を付け直す | 「Rename」で出るダイアログの `input[aria-label="Chat title"]`（無ければ、送る（submit）ボタンのあるダイアログのただ1つの字の欄）→「Save」（無ければ submit）。**2026-11-29 からはダイアログが出ず、会話の頭の題がその場で `main header input[aria-label="Chat title"]` に替わる**（保存のボタンは無く Enter で決まる）。`rename()` は両方を拾う | — |
 
 - **会話を読む印も、名前1つで決め打ちしない**（2026-11-02、`data-message-author-role` が無くなって `turns()` が空を返し、
   `wait_reply` が時間切れまで待った）。`turns()` は名前（`data-talvt-turn-state`・`data-message-author-role`・

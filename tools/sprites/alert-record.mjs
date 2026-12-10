@@ -208,9 +208,11 @@ if (ui && !portrait) console.log("--ui は縦の画面（PRISM）の位置。横
 
 /* アラートの長さは `index.tsx` の `calculateAdjustedAlertDuration` と同じ式
    （30秒 + 1,000円以上で 15秒 + 10,000円以上で 30秒）。
-   偽の投げ銭が出るまでの 0.8秒と、消えるまでの 0.5秒、前後の余白を足す。 */
+   偽の投げ銭が出るまでの 0.8秒と、消えるまでの 0.5秒、前後の余白を足す。
+   さらに、明けて貯金箱が出直してから、ちゅ～るが飛んでピポが受け取って喜ぶまで（豚で約 3.4 秒、城で約 2.3 秒。#1478）を足す */
 const alertSec = 30 + (amount >= 10000 ? 30 : amount >= 1000 ? 15 : 0);
-const seconds = Number(arg("seconds", mode === "alert" ? alertSec + 0.8 + 0.5 + 1.2 : 10));
+const AFTER_SEC = 4.5;
+const seconds = Number(arg("seconds", mode === "alert" ? alertSec + 0.8 + 0.5 + 1.2 + AFTER_SEC : 10));
 
 /* 短い辺を 720 にした大きさ（縦なら 720×1280）。チャットや artifact に置くのはこちら。
    もとが 720 以下なら作らない（大きくするだけになる） */

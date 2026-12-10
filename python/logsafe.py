@@ -99,6 +99,66 @@ def mask(value, public: bool | None = None) -> str:
     return "#" + hashlib.sha256(str(value).encode("utf-8")).hexdigest()[:4]
 
 
+def scrub(text, public: bool | None = None) -> str:
+    """**よその仕組みが書いた1行**を、公開の場に出せる形にする。
+
+    `mask()` は「ここにチャンネルIDが1つ」と分かっているところに使う。
+    Cloud Functions のログのように、**こちらのスクリプトではなく別の仕組みが
+    書いた字**をそのまま中継するところでは、どこに何が混ざっているか
+    呼ぶ側にも分からない。`admin/functions_log.py` は長いあいだ、
+    Functions のログを1行ずつそのまま公開の Actions のログへ写していた。
+    Functions は視聴者さんのチャンネルIDを書く行を持っていて、
+    Google アカウントのメールが混ざる行を足した日に、そのまま公開される形だった。
+
+    公開の場では、`tools/logident.py` が人を指すと数える字（メール・
+    チャンネルID・ハンドル・どねID）を、**その場で `mask()` の指紋に置き換える。**
+    行は残す（何が起きたのかは読める）。探し方は `logident` の1か所を使う
+    ——ここで自前の正規表現を持つと、数える側と伏せる側で探し方が2つに割れる。
+
+    **メールを先に伏せる。** メールの `@` から先をハンドルとして伏せると、
+    `@` の手前（名前の部分）が残る。
+
+    Args:
+        text: 中継する1行
+        public: 公開の場かどうか（省略すると `public_log()` を見る）
+
+    Returns:
+        そのままの字（手元）か、伏せた字（公開の場）
+    """
+    if public is None:
+        public = public_log()
+    s = "" if text is None else str(text)
+    if not public:
+        return s
+    li = _logident()
+
+    def fp(m):
+        return mask(m.group(0), public=True)
+
+    for pat in (li.EMAIL, li.CHANNEL_ID, li.HANDLE, li.DONERU_ID):
+        s = pat.sub(fp, s)
+    return s
+
+
+_LOGIDENT = None
+
+
+def _logident():
+    """`tools/logident.py` を読み込む（1回だけ）。探し方はあちらが持つ。"""
+    global _LOGIDENT
+    if _LOGIDENT is None:
+        import importlib.util
+
+        path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "tools", "logident.py")
+        spec = importlib.util.spec_from_file_location("logident", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        _LOGIDENT = mod
+    return _LOGIDENT
+
+
 def sketch(value, public: bool | None = None) -> str:
     """Firestore の書類など、**中身の分からない塊**をログに出す形にする。
 

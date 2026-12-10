@@ -16,13 +16,15 @@
  * 顔の大きさは場面の幅の 13.5%（`castle.json` の `pipo.face`）。どのポーズの絵も顔の幅で大きさをそろえてある
  * （ポーズを替えても顔が跳ねない）。どこへ動いても豚の 1.6 倍の四角から出ない（`castle.ts` の `pipoStage`）。
  *
- * ## アラート明けに、金貨が城に入る（あやと 2026-11-02「投げ銭アラート終わりに、貯金箱にお金が入るのがアニメーションで表したい」）
+ * ## アラート明けに、ちゅ～るがピポの袋に入る（あやと 2026-11-02「投げ銭アラート終わりに、貯金箱にお金が入るのがアニメーションで表したい」）
  *
  * 貯金箱はアラートのあいだ消えて、明けると出直す（`index.tsx` が出し直す）。**前に出ていたときより額が増えて出直したら**、
- * ピポが門の前で巾着袋を差し出し、アラートの面の真ん中（額の字が出ていた所）から金貨が 6 枚、くるくる回りながら弧を描いて
- * 袋に飛び込む → バンザイ → 窓の灯りが前の額から今の額まで上がる（数字も数え上げる）。約 2.3 秒。
- * 金貨が飛んでいるあいだだけは、豚の 1.6 倍の外を通る（アラートの面から城へ。`alert-banksize.mjs` は、試し表示の
- * 貯金箱だけ（アラート無し）を撮るので数えない）。初めて開いたときは、0 から今の額まで灯りが上がるだけ（金貨は出さない）。
+ * ピポが門の前で巾着袋を差し出し、アラートの面の真ん中（額の字が出ていた所）から**ちゅ～る**が 3 本、くるっと回りながら
+ * 弧を描いて袋に飛び込む → バンザイ → 窓の灯りが前の額から今の額まで上がる（数字も数え上げる）。約 2.3 秒。
+ * 初めは金貨 6 枚だった。#1478（親 #1469「ピポ＝みんなの応援を預かる」）で、季節の外の豚のときと同じちゅ～るにした
+ * （飛ばし方は `treat.ts` の1か所。豚のときは `components/PiggyGauge/PipoTreat.tsx`）。出どころで分けない。
+ * ちゅ～るが飛んでいるあいだだけは、豚の 1.6 倍の外を通る（アラートの面から城へ。`alert-banksize.mjs` は、試し表示の
+ * 貯金箱だけ（アラート無し）を撮るので数えない）。初めて開いたときは、0 から今の額まで灯りが上がるだけ（ちゅ～るは出さない）。
  *
  * ## 大きさは豚と同じ物差し
  *
@@ -33,7 +35,7 @@
  *
  * - 動かすのは transform と opacity だけ（Web Animations。合成のスレッドが回す）。JS が起きるのは次の動きを決めるときだけ
  * - rAF を回すのは、灯りが上がるあいだ（1.1〜1.5 秒）と数え上げのあいだだけ
- * - 絵は出す大きさの2〜3倍に縮めて置いてある（ピポは顔の幅 100px、金貨 64px）。金貨は 6 枚まで
+ * - 絵は出す大きさの2〜3倍に縮めて置いてある（ピポは顔の幅 100px、ちゅ～る 120px）。ちゅ～るは 3 本まで
  */
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { SeasonTheme, TextTone } from "../../themes";
@@ -59,6 +61,19 @@ import {
   type PipoPose,
 } from "./castle";
 import { initialBrain, nextAction, type PipoAction, type Spot, type Trick } from "./castleBrain";
+import {
+  CATCH_SQUASH,
+  SPARK_BG,
+  SPARK_FRAMES,
+  SPARK_MS,
+  TREAT_EASING,
+  TREAT_FLIGHT,
+  TREAT_URL,
+  TREATS,
+  alertCenterIn,
+  treatFlights,
+  treatsLandBy,
+} from "./treat";
 
 type Props = {
   theme: SeasonTheme;
@@ -68,7 +83,7 @@ type Props = {
   label: string;
   /**
    * 出す前のアラートがあるか。投げ銭は額を足してからアラートを出すので、そのすきまに額の増えを受け取ると、
-   * アラート明けに出直したとき「前の額」が残っておらず、金貨が入らない。あるあいだは額の増えを取っておく
+   * アラート明けに出直したとき「前の額」が残っておらず、ちゅ～るが入らない。あるあいだは額の増えを取っておく
    */
   alertPending: boolean;
   /** 城の部品が読めなかったときに出すもの（コマ送りの貯金箱） */
@@ -90,9 +105,11 @@ function loadCastle(dir: string): Promise<Loaded | null> {
       const def = readCastleDef(await res.json());
       if (!def) return null;
       const files = castleFiles(def);
-      const imgs = await Promise.all(files.map((f) => loadImage(`${dir}/${f}`)));
+      // ちゅ～るは季節の外の共通の絵（`treat.ts`）。城の部品と一緒に読み、同じ表に公開側のパスで置く
+      const urls = [...files.map((f) => `${dir}/${f}`), TREAT_URL];
+      const imgs = await Promise.all(urls.map((u) => loadImage(u)));
       if (!imgs.every(Boolean)) return null;
-      return { def, imgs: new Map(files.map((f, i) => [f, imgs[i]!])) };
+      return { def, imgs: new Map([...files, TREAT_URL].map((f, i) => [f, imgs[i]!])) };
     } catch {
       return null;
     }
@@ -136,9 +153,6 @@ const fmt = (n: number) => `${Math.round(n).toLocaleString("ja-JP")}円`;
 
 /** 豚と同じ字体（react-native-web の既定。スマホでは英数字が Roboto、日本語がゴシック） */
 const FONT = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
-
-/** 金貨の枚数。多いほど豪華だが、スマホで重くならないよう絞る（SKILL.md 4「重さの決まり」） */
-const COINS = 6;
 
 /** 動きが止められた（場面を組み直す・片づける）ことを伝える印 */
 const STOP = Symbol("stop");
@@ -199,7 +213,7 @@ const CastleScene: React.FC<Props & { parts: Loaded }> = ({ theme, bank, current
   const peekInRef = useRef<HTMLDivElement | null>(null);
   const peekFlipRef = useRef<HTMLDivElement | null>(null);
   const zzzRef = useRef<HTMLDivElement | null>(null);
-  const coinRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const treatRefs = useRef<(HTMLDivElement | null)[]>([]);
   const sparkRef = useRef<HTMLDivElement | null>(null);
 
   /** 場面の外から、溜まり具合と額を渡す口（場面を組み直さずに。試し表示の rise や、出ているあいだに額が変わったとき） */
@@ -215,8 +229,8 @@ const CastleScene: React.FC<Props & { parts: Loaded }> = ({ theme, bank, current
     let started = false;
     const fromAmount = shown.seen ? shown.amount : 0;
     const { level: lv0, amount: am0 } = live.current;
-    /** アラート明け（前に出ていたときより額が増えて出直した）。金貨を入れる */
-    const coinsIn = shown.seen && am0 > shown.amount;
+    /** アラート明け（前に出ていたときより額が増えて出直した）。ちゅ～るを入れる */
+    const treatsIn = shown.seen && am0 > shown.amount;
     const fresh = !shown.seen || shown.amount !== am0;
     shown.seen = true;
     const host = hostRef.current;
@@ -606,9 +620,9 @@ const CastleScene: React.FC<Props & { parts: Loaded }> = ({ theme, bank, current
       show(sitPose());
     };
 
-    /* ---- アラート明け: 金貨が袋に飛び込む → バンザイ → 灯りが上がる ---- */
-    const coins = async () => {
-      setPhase("coins");
+    /* ---- アラート明け: ちゅ～るが袋に飛び込む → バンザイ → 灯りが上がる（飛ばし方は `treat.ts`） ---- */
+    const treats = async () => {
+      setPhase("treats");
       put(stage.gate.x, stage.gate.y);
       face(1);
       show("catch");
@@ -618,31 +632,24 @@ const CastleScene: React.FC<Props & { parts: Loaded }> = ({ theme, bank, current
       ], { duration: 220, easing: EASE.out });
       const cs = pipoSize(def, box, "catch");
       const sp = def.pipo.poses.catch;
-      const pouch = { x: A.x + (def.pipo.coinIn[0] - sp.foot[0]) * cs.w, y: A.y + (def.pipo.coinIn[1] - sp.foot[1]) * cs.h };
+      const pouch = { x: A.x + (def.pipo.treatIn[0] - sp.foot[0]) * cs.w, y: A.y + (def.pipo.treatIn[1] - sp.foot[1]) * cs.h };
       // アラートの面の真ん中（額の字が出ていた所）。場面の左上からの px
-      const hr = host?.getBoundingClientRect();
-      const de = typeof document !== "undefined" ? document.documentElement : null;
-      const start = hr && de ? { x: de.clientWidth / 2 - hr.left, y: de.clientHeight / 2 - hr.top } : { x: box.width / 2, y: -box.height };
-      const rnd = seededRandom(`coins-${am0}`);
-      const FLIGHT = 720;
-      const GAP = 90;
-      const n = coinRefs.current.length;
-      for (let i = 0; i < n; i++) {
-        const el = coinRefs.current[i];
-        if (!el) continue;
-        const a = { x: start.x + (rnd() - 0.5) * box.width * 0.36, y: start.y + (rnd() - 0.5) * box.height * 0.2 };
-        const pts = arcPoints(a, pouch, box.height * 0.28, 11);
-        const turns = 1.5 + rnd();
-        const frames = pts.map((p, j) => {
-          const t = j / (pts.length - 1);
-          const sz = 1 - 0.55 * t;
-          // くるくる回る（横幅だけ縮める）。真横（幅 0）にはしない
-          const spin = Math.max(0.18, Math.abs(Math.cos(t * Math.PI * turns)));
-          return { transform: `${tr(p.x, p.y)} scale(${sz * spin}, ${sz})`, opacity: j === pts.length - 1 ? 0 : 1 };
-        });
-        m.after(i * GAP, () => {
+      const start = alertCenterIn(host, { x: box.width / 2, y: -box.height });
+      // 袋の口へ、縦に立てて（絵の軸は -30° なので -60° 回す）頭から差し込むように小さくなる
+      const flights = treatFlights(start, pouch, {
+        lift: box.height * 0.28,
+        spread: { x: box.width * 0.36, y: box.height * 0.2 },
+        endScale: 0.45,
+        endAngle: -60,
+        rnd: seededRandom(`treats-${am0}`),
+        n: treatRefs.current.length,
+      });
+      flights.forEach((f, i) => {
+        const el = treatRefs.current[i];
+        if (!el) return;
+        m.after(f.delay, () => {
           el.style.visibility = "visible";
-          const fly = m.play(el, frames, { duration: FLIGHT, easing: "cubic-bezier(0.35, 0, 0.8, 0.7)" });
+          const fly = m.play(el, f.frames, { duration: TREAT_FLIGHT, easing: TREAT_EASING });
           const done = () => {
             el.style.visibility = "hidden";
           };
@@ -650,24 +657,16 @@ const CastleScene: React.FC<Props & { parts: Loaded }> = ({ theme, bank, current
           else done();
         });
         // 袋に入った瞬間: ピポがぽよん、袋の口がきらっ
-        m.after(i * GAP + FLIGHT - 30, () => {
-          m.play(body, [
-            { transform: "scale(1, 1)" },
-            { transform: "scale(1.04, 0.95)", offset: 0.4 },
-            { transform: "scale(1, 1)" },
-          ], { duration: 200, easing: "ease-out" });
+        m.after(f.delay + TREAT_FLIGHT - 30, () => {
+          m.play(body, CATCH_SQUASH, { duration: 200, easing: "ease-out" });
           const sk = sparkRef.current;
           if (sk) {
             sk.style.transform = tr(pouch.x, pouch.y);
-            m.play(sk.firstElementChild, [
-              { opacity: 0, transform: "scale(0.2) rotate(0deg)" },
-              { opacity: 1, transform: "scale(1.15) rotate(45deg)", offset: 0.4 },
-              { opacity: 0, transform: "scale(0.5) rotate(90deg)" },
-            ], { duration: 320, easing: "ease-out" });
+            m.play(sk.firstElementChild, SPARK_FRAMES, { duration: SPARK_MS, easing: "ease-out" });
           }
         });
-      }
-      await wait((n - 1) * GAP + FLIGHT + 120);
+      });
+      await wait(treatsLandBy(flights.length) + 120);
       // 入った！ → バンザイ。そのあいだに窓の灯りが前の額から今の額まで上がる
       setPhase("rise");
       show("cheer");
@@ -692,7 +691,7 @@ const CastleScene: React.FC<Props & { parts: Loaded }> = ({ theme, bank, current
     api.current = {
       setLevel(lv, amount, over) {
         live.current = { level: lv, amount, overflow: over };
-        // アラートを出す前の増えは、アラート明けに金貨と一緒に見せる（ここでは「前の額」を書き換えない）
+        // アラートを出す前の増えは、アラート明けにちゅ～ると一緒に見せる（ここでは「前の額」を書き換えない）
         if (!started || (pending.current && amount > shown.amount)) return;
         // 数え上げの途中なら止める（止めないと、数え上げが古い額を書き続けて、新しい額を上書きする）
         cancelAnimationFrame(countRaf);
@@ -707,13 +706,13 @@ const CastleScene: React.FC<Props & { parts: Loaded }> = ({ theme, bank, current
     const rand: Rand = pv.seed != null ? seededRandom(`pipo-${pv.seed}`) : Math.random;
     const loop = async () => {
       let startAt: Spot | undefined;
-      if (coinsIn) {
+      if (treatsIn) {
         if (amountRef.current) amountRef.current.textContent = fmt(fromAmount);
         place(cur);
-        await coins();
+        await treats();
         startAt = "gate";
       } else if (fresh && cur !== lv0) {
-        /* 初めて開いたとき: 0 から今の額まで灯りを上げる（金貨は出さない） */
+        /* 初めて開いたとき: 0 から今の額まで灯りを上げる（ちゅ～るは出さない） */
         if (amountRef.current) amountRef.current.textContent = fmt(fromAmount);
         place(cur);
         await wait(300);
@@ -833,8 +832,9 @@ const CastleScene: React.FC<Props & { parts: Loaded }> = ({ theme, bank, current
   const flagIm = imgs.get(def.flag.file)!;
   const fh = def.flag.h * s;
   const fw = (flagIm.width / flagIm.height) * fh;
-  const coinIm = imgs.get(def.coin.file)!;
-  const coinW = box.width * 0.13;
+  const treatIm = imgs.get(TREAT_URL)!;
+  // 前の金貨（幅 13%）と同じくらいの目方。細長いぶん少し長く（場面 285px で約 43px。40px に縮めても読める絵）
+  const treatW = box.width * 0.15;
 
   const tone = (t: TextTone, w: number): React.CSSProperties => ({ color: t.color, textShadow: outline(t.shadow, w) });
   const P = box.width;
@@ -944,18 +944,21 @@ const CastleScene: React.FC<Props & { parts: Loaded }> = ({ theme, bank, current
         </div>
       </div>
 
-      {/* 金貨（アラート明けだけ）と、袋の口のきらっ */}
-      {Array.from({ length: COINS }, (_, i) => (
-        <div
-          key={i}
-          ref={(el) => {
-            coinRefs.current[i] = el;
-          }}
-          style={{ ...abs, width: 0, height: 0, visibility: "hidden", pointerEvents: "none" }}
-        >
-          {img(coinIm, -coinW / 2, -coinW / 2, coinW, (coinIm.height / coinIm.width) * coinW)}
-        </div>
-      ))}
+      {/* ちゅ～る（アラート明けだけ）と、袋の口のきらっ */}
+      {Array.from({ length: TREATS }, (_, i) => {
+        const th = (treatIm.height / treatIm.width) * treatW;
+        return (
+          <div
+            key={i}
+            ref={(el) => {
+              treatRefs.current[i] = el;
+            }}
+            style={{ ...abs, width: 0, height: 0, visibility: "hidden", pointerEvents: "none" }}
+          >
+            {img(treatIm, -treatW / 2, -th / 2, treatW, th)}
+          </div>
+        );
+      })}
       <div ref={sparkRef} style={{ ...abs, width: 0, height: 0, pointerEvents: "none" }}>
         <div
           style={{
@@ -966,7 +969,7 @@ const CastleScene: React.FC<Props & { parts: Loaded }> = ({ theme, bank, current
             height: P * 0.1,
             opacity: 0,
             borderRadius: "50%",
-            background: "radial-gradient(circle, #FFFFFF 0 18%, rgba(255,232,140,0.95) 32%, rgba(255,200,60,0) 68%)",
+            background: SPARK_BG,
           }}
         />
       </div>

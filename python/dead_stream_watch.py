@@ -228,6 +228,8 @@ PAGES: dict[str, str] = {
     "cityStreams.ts": "街ごとの配信一覧（/map/<国>）",
     "onThisDay.ts": "1年前の今日（島のトップ）",
     "kitchenTalk.ts": "料理のときのコメント（/kitchen/<品>。40本、どれも他の面にも出る）",
+    # 島のくらし（ゲーム。#1466）。数の正本で、建物の予定地が「見た配信」を持つ
+    "game.ts": "島のくらしの建物の予定地（表紙の島の遊ぶ層の、見た配信へのリンク）",
     # ここから下は、名前で分からない書きかたで名指ししていた面（2026-09-19）
     "countryStats.ts": "国ごとの「いちばん人が集まった配信」（/map/<国>）",
     "nordic.ts": "北欧の旅の、その日の配信（/nordic/day/<n>, /nordic/<国>）",
@@ -239,7 +241,9 @@ PAGES: dict[str, str] = {
     # 街のガイドブック（`content/guidebook/<国>-<街>.ts`。焼くのは `python/guidebook_bake.py`。#1228）
     "north-macedonia-skopje.ts": "スコピエのガイドブック（/travel/north-macedonia/skopje）の、行った所の場面・一言・あやとの1日の額のリンク",
     "albania-tirana.ts": "ティラナのガイドブック（/travel/albania/tirana）の、行った所の場面・一言のリンク",
+    "turkey-istanbul.ts": "イスタンブールのガイドブック（/travel/turkey/istanbul）の、行った所の場面・一言のリンク",
     "armenia-yerevan.ts": "エレバンのガイドブック（/travel/armenia/yerevan）の、行った所の場面・一言のリンク",
+    "egypt-siwa.ts": "シワのガイドブック（/travel/egypt/siwa）の、行った所の場面・一言のリンク",
     # 手で組んだ街のガイドブックの「行った」だけ（焼くのは `python/guidebook_went.py`）
     "bulgaria-sofia-went.ts": "ソフィアのガイドブック（/travel/bulgaria/sofia）の、行った所の場面・一言のリンク",
     # 旅のガイドの記事（`content/travel/<国>/<街>-<話>.ts`。焼くのは `python/guide_article.py`）
@@ -250,6 +254,22 @@ PAGES: dict[str, str] = {
     "sofia-xmas.ts": "ソフィアのクリスマスマーケットに行ってきたの記事（/travel/bulgaria/sofia/xmas）の、一言と場面のリンク",
     "sofia-hotspring.ts": "ソフィアの温泉の蛇口で温泉水を飲んできたの記事（/travel/bulgaria/sofia/hotspring）の、一言と場面のリンク",
     "sofia-nevsky.ts": "ソフィアのアレクサンドル・ネフスキー大聖堂に行ってきたの記事（/travel/bulgaria/sofia/nevsky）の、一言と場面のリンク",
+    "sofia-mekitsa.ts": "ソフィアで揚げパンのメキツァを食べてきたの記事（/travel/bulgaria/sofia/mekitsa）の、一言と場面のリンク",
+    "sofia-biryani.ts": "ソフィアの宿の共同キッチンでビリヤニを作ってきたの記事（/travel/bulgaria/sofia/biryani）の、一言と場面のリンク",
+    "sofia-xmas-hotwine.ts": "ソフィアで、ブルガリア最大のクリスマスマーケットに行ってきたの記事（/travel/bulgaria/sofia/xmas-hotwine）の、一言と場面のリンク",
+    "sofia-flixbus.ts": "ソフィアからブカレストへフリックスバスで移動してきたの記事（/travel/bulgaria/sofia/flixbus）の、一言と場面のリンク",
+    "bucharest-couscous.ts": "ブカレストのホステルのキッチンでクスクスを作ってきたの記事（/travel/romania/bucharest/couscous）の、一言と場面のリンク",
+    "bucharest-nightlife.ts": "ブカレストで知り合った友達とナイトライフに行ってきたの記事（/travel/romania/bucharest/nightlife）の、一言と場面のリンク",
+    "bucharest-starbucks.ts": "ブカレストのスタバでカフェラテを頼んできたの記事（/travel/romania/bucharest/starbucks）の、一言と場面のリンク",
+    "bucharest-curry.ts": "ブカレストで友達に日本のカレーを作ってきたの記事（/travel/romania/bucharest/curry）の、場面のリンク",
+    "bucharest-sukiyaki.ts": "ブカレストの友達の家ですき焼きを作ってきたの記事（/travel/romania/bucharest/sukiyaki）の、一言と場面のリンク",
+    "belgrade-ice.ts": "冬のベオグラードに着いたら道が凍っていたの記事（/travel/serbia/belgrade/ice）の、一言と場面のリンク",
+    "bucharest-military-museum.ts": "ブカレストの軍事博物館に建国記念日に行ってきたの記事（/travel/romania/bucharest/military-museum）の、一言と場面のリンク",
+    "bucharest-sarmale.ts": "ブカレストのルーマニア料理店でサルマーレを食べてきたの記事（/travel/romania/bucharest/sarmale）の、一言と場面のリンク",
+    "bucharest-papanasi.ts": "ブカレストで名物の揚げパンケーキ、パパナシを食べてきたの記事（/travel/romania/bucharest/papanasi）の、一言と場面のリンク",
+    "timisoara-mcdonalds.ts": "ティミショアラで乗り換えの4時間、誕生日の朝ごはんはマクドだったの記事（/travel/romania/timisoara/mcdonalds）の、一言と場面のリンク",
+    "skopje-stray-cats.ts": "スコピエで野良猫に餌付けしてきたの記事（/travel/north-macedonia/skopje/stray-cats）の、一言と場面のリンク",
+    "skopje-cookie.ts": "北マケドニアのクッキーにハマったの記事（/travel/north-macedonia/skopje/cookie）の、一言と場面のリンク",
     "skopje-panpan.ts": "スコピエでバゲットを探して、パン屋パンパンへ行ってきたの記事（/travel/north-macedonia/skopje/panpan）の、一言と場面のリンク",
     "skopje-debar-maalo.ts": "スコピエのおしゃれ地区デバル・マーロを歩いてきたの記事（/travel/north-macedonia/skopje/debar-maalo）の、一言と場面のリンク",
     "skopje-clement.ts": "スコピエの聖クリメント・オフリド大聖堂に行ってきたの記事（/travel/north-macedonia/skopje/clement）の、一言と場面のリンク",
@@ -264,6 +284,11 @@ PAGES: dict[str, str] = {
     "tirana-gjelltore.ts": "ティラナの大衆食堂でミートボールのスープを食べてきたの記事（/travel/albania/tirana/gjelltore）の、一言と場面のリンク",
     "tirana-airport.ts": "ティラナ空港からバスで市街へ出てきたの記事（/travel/albania/tirana/airport）の、一言と場面のリンク",
     "tirana-hostel.ts": "ティラナのホステルで2回盗まれたの記事（/travel/albania/tirana/hostel）の、一言と場面のリンク",
+    "istanbul-blue.ts": "ブルーモスクに入ってきたの記事（/travel/turkey/istanbul/blue）の、一言と場面のリンク",
+    "istanbul-galata.ts": "新市街のガラタ塔まで歩いてきたの記事（/travel/turkey/istanbul/galata）の、一言と場面のリンク",
+    "istanbul-ferry.ts": "フェリーでアジア側へ渡ってきたの記事（/travel/turkey/istanbul/ferry）の、一言と場面のリンク",
+    "istanbul-touts.ts": "イスタンブールで声をかけてきたおじさんについて行ったの記事（/travel/turkey/istanbul/touts）の、一言と場面のリンク",
+    "istanbul-arrival.ts": "イスタンブールに着いた日の記事（/travel/turkey/istanbul/arrival）の、一言と場面のリンク",
     "yerevan-sevan.ts": "セヴァン湖に行ってきたの記事（/travel/armenia/yerevan/sevan）の、一言と場面のリンク",
     "yerevan-bus.ts": "エレバンの市バスに乗ってきたの記事（/travel/armenia/yerevan/bus）の、一言と場面のリンク",
     "yerevan-lake.ts": "エレバン湖まで歩いてきたの記事（/travel/armenia/yerevan/lake）の、一言と場面のリンク",
@@ -271,11 +296,46 @@ PAGES: dict[str, str] = {
     "yerevan-memorial.ts": "ジェノサイド記念碑まで歩いてきたの記事（/travel/armenia/yerevan/memorial）の、一言と場面のリンク",
     "yerevan-bakery.ts": "エレバンのパン屋でガタを食べてきたの記事（/travel/armenia/yerevan/bakery）の、一言と場面のリンク",
     "yerevan-market.ts": "エレバンの市場を歩いてきたの記事（/travel/armenia/yerevan/market）の、一言と場面のリンク",
+    "siwa-lake.ts": "シワの塩湖に入ってきたの記事（/travel/egypt/siwa/lake）の、一言と場面のリンク",
+    "siwa-sunset.ts": "シワのオアシスで夕日を待ったの記事（/travel/egypt/siwa/sunset）の、一言と場面のリンク",
     "sofia-yogurt.ts": "ソフィアで本場のヨーグルトを探してきたの記事（/travel/bulgaria/sofia/yogurt）の、一言と場面のリンク",
+    "cairo-giza.ts": "ギザのピラミッドに行ってきたの記事（/travel/egypt/cairo/giza）の、一言と場面のリンク",
+    "cairo-arrival.ts": "カイロに着いた日と街の動きかたの記事（/travel/egypt/cairo/arrival）の、一言と場面のリンク",
+    "cairo-food.ts": "カイロで食べてきたものの記事（/travel/egypt/cairo/food）の、一言と場面のリンク",
+    "luxor-arrival.ts": "ルクソールにバスで着いたの記事（/travel/egypt/luxor/arrival）の、一言と場面のリンク",
+    "luxor-west-bank.ts": "ルクソールの墓と葬祭殿に行ってきたの記事（/travel/egypt/luxor/west-bank）の、一言と場面のリンク",
+    "larnaca-airport.ts": "ラルナカのバスと空港の記事（/travel/cyprus/larnaca/airport）の、一言と場面のリンク",
+    "larnaca-after-egypt.ts": "エジプトのあとのラルナカの記事（/travel/cyprus/larnaca/after-egypt）の、一言と場面のリンク",
+    "nicosia-first-week.ts": "ニコシアに着いた週の記事（/travel/cyprus/nicosia/first-week）の、一言と場面のリンク",
+    "nicosia-old-town.ts": "ニコシアの旧市街を歩いた日の記事（/travel/cyprus/nicosia/old-town）の、一言と場面のリンク",
+    "south-france-villages.ts": "南フランスを車で回った前半の記事（/travel/france/south-france/villages）の、一言と場面のリンク",
+    "south-france-baux-collioure.ts": "南フランスを車で回った後半の記事（/travel/france/south-france/baux-collioure）の、一言と場面のリンク",
+    "paris-arrival.ts": "パリに戻って街を歩いた記事（/travel/france/paris/arrival）の、一言と場面のリンク",
+    "paris-walk.ts": "パリを歩き尽くした日の記事（/travel/france/paris/walk）の、一言と場面のリンク",
+    "paris-baguette.ts": "パリで暮らすように過ごした数日の記事（/travel/france/paris/baguette）の、一言と場面のリンク",
+    "paris-seine-cruise.ts": "セーヌ川の夜のクルーズの記事（/travel/france/paris/seine-cruise）の、一言と場面のリンク",
+    "paris-first-week.ts": "パリに着いて1週間弱の記事（/travel/france/paris/first-week）の、一言と場面のリンク",
+    "dead-sea-beach.ts": "死海のホテルのビーチに行ってきたの記事（/travel/jordan/dead-sea/beach）の、一言と場面のリンク",
+    "amman-food.ts": "アンマンで食べ歩いたの記事（/travel/jordan/amman/food）の、一言と場面のリンク",
+    "amman-walk.ts": "アンマンの街を歩いたの記事（/travel/jordan/amman/walk）の、一言と場面のリンク",
+    "amman-citadel.ts": "アンマン城塞とローマ劇場に行ってきたの記事（/travel/jordan/amman/citadel）の、一言と場面のリンク",
+    "amman-arrival.ts": "アンマンに着いた日の記事（/travel/jordan/amman/arrival）の、一言と場面のリンク",
+    "petra-town.ts": "ペトラの町でお菓子を食べ歩いたの記事（/travel/jordan/petra/town）の、一言と場面のリンク",
+    "petra-dinner.ts": "ペトラの家でマンサフをご馳走になったの記事（/travel/jordan/petra/dinner）の、一言と場面のリンク",
+    "petra-ruins.ts": "ペトラ遺跡に行ってきたの記事（/travel/jordan/petra/ruins）の、一言と場面のリンク",
+    "baku-old-town.ts": "バクーの旧市街とカスピ海沿いを歩いてきたの記事（/travel/azerbaijan/baku/old-town）の、一言と場面のリンク",
+    "baku-food.ts": "バクーで食べてきたものの記事（/travel/azerbaijan/baku/food）の、一言と場面のリンク",
+    "baku-border-bus.ts": "バクーからジョージア国境までバスで行ったの記事（/travel/azerbaijan/baku/border-bus）の、一言と場面のリンク",
+    "liege-waffle.ts": "リエージュでワッフルを食べ比べたの記事（/travel/belgium/liege/waffle）の、一言と場面のリンク",
+    "liege-walk.ts": "リエージュの階段と旧市街を歩いたの記事（/travel/belgium/liege/walk）の、一言と場面のリンク",
+    "liege-outdoors.ts": "リエージュの公園と川べりを歩いたの記事（/travel/belgium/liege/outdoors）の、一言と場面のリンク",
+    "brussels-choco-moules.ts": "ブリュッセルでチョコとムール貝を食べた日の記事（/travel/belgium/brussels/choco-moules）の、一言と場面のリンク",
+    "brussels-saturday.ts": "ブリュッセルの土曜日の記事（/travel/belgium/brussels/saturday）の、一言と場面のリンク",
+    "cologne-arrival.ts": "ケルンに着いた日の記事（/travel/germany/cologne/arrival）の、一言と場面のリンク",
+    "cologne-cathedral.ts": "ケルン大聖堂まで歩いたの記事（/travel/germany/cologne/cathedral）の、一言と場面のリンク",
+    "cologne-airport.ts": "ケルン・ボン空港から出国したの記事（/travel/germany/cologne/airport）の、一言と場面のリンク",
     # 国の面の「この国であったこと」に添える1〜2行（焼くのは `python/stream_digest.py`）
     "streamDigest.ts": "配信1本の1〜2行（/travel/<国> の「この国であったこと」）",
-    # 企画の面（面の印。`content/legends/<企画>.ts`。焼くのは `python/legend_book_bake.py`。#1404）
-    "india-street-food.ts": "インド屋台飯100食の面（/legends/india-street-food）の、決まりに添えた本人の一言の場面のリンク",
 }
 
 # **島が1件ずつ選んで押し出している面。ここの死にリンクは重い。**
@@ -289,12 +349,21 @@ PAGES: dict[str, str] = {
 # 街のガイドも押し出す側。一言も額も「押せば、その場面で本人がそう言っている」が証拠で、
 # 行き先はその1本しかない
 FRONT = ("projects.ts", "countries.ts", "recipes.ts", "apps.ts", "voices.ts",
-         "countryStats.ts", "nordic.ts", "north-macedonia-skopje.ts", "albania-tirana.ts", "armenia-yerevan.ts", "bulgaria-sofia-went.ts",
+         "countryStats.ts", "nordic.ts", "north-macedonia-skopje.ts", "albania-tirana.ts", "armenia-yerevan.ts", "egypt-siwa.ts", "bulgaria-sofia-went.ts",
          "skopje-prices.ts", "sofia-prices.ts", "skopje-matka.ts", "skopje-vodno.ts", "skopje-kale.ts", "sofia-yogurt.ts",
-         "sofia-xmas.ts", "sofia-banitsa.ts", "sofia-hotspring.ts", "sofia-nevsky.ts",
+         "sofia-xmas.ts", "sofia-banitsa.ts", "sofia-hotspring.ts", "sofia-nevsky.ts", "sofia-mekitsa.ts", "sofia-biryani.ts", "sofia-xmas-hotwine.ts", "sofia-flixbus.ts",
+         "bucharest-couscous.ts", "bucharest-nightlife.ts", "bucharest-starbucks.ts", "bucharest-curry.ts", "bucharest-sukiyaki.ts", "bucharest-military-museum.ts", "bucharest-sarmale.ts", "bucharest-papanasi.ts", "timisoara-mcdonalds.ts", "belgrade-ice.ts", "skopje-stray-cats.ts", "skopje-cookie.ts",
          "skopje-oldtown.ts", "skopje-kosmos.ts", "skopje-square.ts", "skopje-panpan.ts", "skopje-clement.ts", "skopje-debar-maalo.ts", "tirana-walk.ts", "tirana-sufllaqe.ts", "tirana-mosque.ts", "tirana-gjelltore.ts", "tirana-airport.ts", "tirana-hostel.ts", "yerevan-sevan.ts", "yerevan-bus.ts", "yerevan-lake.ts",
          "yerevan-cascade.ts", "yerevan-memorial.ts", "yerevan-bakery.ts", "yerevan-market.ts",
-         "india-street-food.ts")
+         "turkey-istanbul.ts", "istanbul-blue.ts", "istanbul-galata.ts", "istanbul-ferry.ts", "istanbul-touts.ts", "istanbul-arrival.ts",
+                  "cairo-giza.ts", "cairo-arrival.ts", "cairo-food.ts", "luxor-arrival.ts", "luxor-west-bank.ts",
+                  "baku-old-town.ts", "baku-food.ts", "baku-border-bus.ts", "liege-waffle.ts", "liege-walk.ts", "liege-outdoors.ts", "brussels-choco-moules.ts", "brussels-saturday.ts",
+                  "cologne-arrival.ts", "cologne-cathedral.ts", "cologne-airport.ts",
+         "siwa-lake.ts", "siwa-sunset.ts", "dead-sea-beach.ts", "amman-food.ts", "amman-walk.ts", "amman-citadel.ts", "amman-arrival.ts", "petra-town.ts", "petra-dinner.ts", "petra-ruins.ts",
+         "larnaca-airport.ts", "larnaca-after-egypt.ts", "nicosia-first-week.ts", "nicosia-old-town.ts",
+         "south-france-villages.ts", "south-france-baux-collioure.ts", "paris-arrival.ts", "paris-walk.ts", "paris-baguette.ts", "paris-seine-cruise.ts", "paris-first-week.ts",
+         # 島のくらしの建物の予定地も押し出す側。「この建物は配信で見た」の証拠は、その1本しかない
+         "game.ts")
 # `months.ts` は一覧の側。その月の配信を**ぜんぶ**並べる面なので、1本が
 # 見られなくなっても隣に生きた配信が並んでいる（`chapterStreams.ts` と同じ形）。
 # ただし「いちばん集まった日」の1枚だけは1件を選んで押し出しているので、
@@ -371,6 +440,56 @@ def _wait_cool() -> None:
         if left <= 0:
             return
         time.sleep(min(left, 5.0))
+
+
+def _cool_left() -> float:
+    """全員で休む刻限まで、あと何秒か。休んでいなければ 0。"""
+    with _cool_lock:
+        return max(0.0, _cool_until - time.monotonic())
+
+
+# **測る側ぜんたいの締め切り**（`time.monotonic()` の刻限。0 なら締め切り無し）。
+#
+# 1本ずつの口には上限がある（oembed 20秒・2段目 30秒）。**上限が無かったのは
+# 全体のほう**だった。締め出し（429 / UNPLAYABLE）を受けるたびに全員で休む秒数を
+# 倍にしていくので、締め出しが解けない晩は**1本あたり 8回 × 最大10分**を
+# 2本ずつ回すことになり、2026-11-21〜26 の4晩は 155分、11-28 は 45分たっても
+# 返らず、うしろの焼き直し（`build_shorts` ほか）がぜんぶ待たされた（#1464）。
+#
+# **締め切りを過ぎたら、当てに行かずに `BLIND`（測れなかった）を返す。**
+# `OK` にも `GONE` にも畳まないので、取り置きも覚えも書き換わらず、
+# 呼ぶ側は「測れませんでした」（終了コード 2）で終わる。
+_deadline = 0.0
+# 締め切りで諦めた1本があったか。**休み明けを先読みして諦めた晩は、
+# 時計の上ではまだ締め切り前**なので、刻限だけ見ても書き分けられない
+_cut = False
+
+
+def set_deadline(seconds: float) -> None:
+    """今から `seconds` 秒で締め切る。0 以下なら締め切りを外す。"""
+    global _deadline, _cut
+    _deadline = time.monotonic() + seconds if seconds > 0 else 0.0
+    _cut = False
+
+
+def _late(wait: float = 0.0) -> bool:
+    """いま（または `wait` 秒待ったあと）締め切りを過ぎているか。"""
+    return bool(_deadline) and time.monotonic() + wait >= _deadline
+
+
+def timed_out() -> bool:
+    """締め切りで諦めた1本があったか。要約に「時間切れ」と書き分けるため。"""
+    return _cut or _late()
+
+
+LATE = "締め切りを過ぎたので当てていない"
+
+
+def _give_up(vid: str, last: str) -> Probe:
+    """締め切りで諦める。**`OK` にも `GONE` にも畳まない。**"""
+    global _cut
+    _cut = True
+    return Probe(vid, BLIND, f"{last} / {LATE}" if last else LATE)
 
 
 OEMBED = "https://www.youtube.com/oembed?url=https%3A//www.youtube.com/watch%3Fv%3D{}&format=json"
@@ -457,6 +576,8 @@ def probe_oembed(vid: str, timeout: float = 20.0, tries: int = 3) -> Probe:
     """
     last = ""
     for _ in range(tries):
+        if _late():
+            return _give_up(vid, last)
         try:
             req = urllib.request.Request(OEMBED.format(vid), headers={"User-Agent": "island-watch"})
             with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -607,6 +728,10 @@ def probe_play(vid: str, timeout: float = 30.0, tries: int = PLAY_TRIES) -> Prob
     """
     last = ""
     for i in range(tries):
+        # **休み明けが締め切りより後なら、休まずに諦める。** 休んでから気づくと、
+        # 最大10分ぶん締め切りを踏み越える
+        if _late(_cool_left() + PLAY_GAP * 2):
+            return _give_up(vid, last)
         _wait_cool()  # 箱ごと締め出されているあいだは、誰も当てに行かない
         time.sleep(PLAY_GAP * random.random() * 2)  # 同時に出発したぶんをばらす
         try:

@@ -13,6 +13,10 @@
     BREAK=short    python3 python/seo_audit_selftest.py  # 題と一文の長さを「いつも長い」と読む
     BREAK=yt       python3 python/seo_audit_selftest.py  # YouTube へのリンクを「いつも在る」と読む
     BREAK=alt      python3 python/seo_audit_selftest.py  # main の絵の alt を「いつも在る」と読む
+    BREAK=unlinked python3 python/seo_audit_selftest.py  # 親の街の面が「どの記事も指している」と読む
+    BREAK=photo    python3 python/seo_audit_selftest.py  # 中身の写真の alt を「いつも在る」と読む
+    BREAK=ldimg    python3 python/seo_audit_selftest.py  # Article の image を「いつも在る」と読む
+    BREAK=big      python3 python/seo_audit_selftest.py  # HTML の量を「いつも 0」と読む
 
 終了コード 0=通った / 1=落ちた / **2=数えるものが無い**（`docs/island-standards.md` §15）。
 
@@ -51,6 +55,10 @@
 | `/kitchen/egg` から YouTube へのリンクを外す | `youtube-none<=0` |
 | `/llms.txt` を消す | `file:/llms.txt=200` |
 | `/kitchen/egg` の `Article` から `author` を消す | `jsonld-bad=0` |
+| 街の面 `/travel/bg/sofia` から記事 `/travel/bg/sofia/wine` へのリンクを外す | `article-unlinked=0` |
+| 街の面の写真（`/photos/`）を alt 空にする（飾りの絵は alt を持ったまま） | `img-photo-blank=0` |
+| 記事の `Article` から `image` を消す | `article-no-image=0` |
+| 1面だけ HTML を 150KB にする（線は 100KB） | `html-max<=100000` |
 
 ## 測れないものを、通さない
 
@@ -93,7 +101,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import seo_audit as SA  # noqa: E402
 
 BREAK = os.environ.get("BREAK", "")
-LEGS = ("canon", "dup", "lastmod", "type", "time", "zero", "html", "glob", "short", "yt", "alt")
+LEGS = ("canon", "dup", "lastmod", "type", "time", "zero", "html", "glob", "short", "yt", "alt",
+        "unlinked", "photo", "ldimg", "big")
 FAILED: list[str] = []
 CHECKED = 0
 
@@ -119,10 +128,24 @@ if BREAK and BREAK not in LEGS:
 
 _measure, _facts, _types, _judge = SA.measure, SA.sitemap_facts, SA.ld_types, SA.judge
 
-if BREAK in ("canon", "time", "short", "yt", "alt"):
+
+class _Every(set):
+    """何を聞かれても「在る」と答える集まり（`BREAK=unlinked`）。並べたときは、本当に在るものだけ"""
+
+    def __contains__(self, x) -> bool:
+        return True
+
+if BREAK in ("canon", "time", "short", "yt", "alt", "unlinked", "photo", "ldimg"):
     def _bent_measure(html, public_url, hosts):
         row = _measure(html, public_url, hosts)
-        if BREAK == "canon":
+        if BREAK == "unlinked":
+            # どの面も、どの道でも指していることにする（「指しているか」を見ない足）
+            row["_out"] = _Every(row["_out"])
+        elif BREAK == "photo":
+            row["img_photo_noalt"] = 0
+        elif BREAK == "ldimg":
+            row["article_noimage"] = 0
+        elif BREAK == "canon":
             row.update(canon_count=1, canon_abs=1, canon_self=1)
         elif BREAK == "short":
             row.update(title_len=max(row["title_len"], 99), desc_len=max(row["desc_len"], 99))
@@ -134,6 +157,15 @@ if BREAK in ("canon", "time", "short", "yt", "alt"):
             row["time_datetime"] = max(1, row["time_datetime"])
         return row
     SA.measure = _bent_measure
+
+if BREAK == "big":
+    _fetch_page = SA.fetch_page
+
+    def _bent_fetch_page(base, e, try_html):
+        row = _fetch_page(base, e, try_html)
+        row["html_bytes"] = 0
+        return row
+    SA.fetch_page = _bent_fetch_page
 
 if BREAK in ("dup", "lastmod"):
     def _bent_facts(entries, now=None):
@@ -169,8 +201,11 @@ LD_PROFILE = {"@context": "https://schema.org", "@type": "ProfilePage", "url": f
               "mainEntity": {"@type": "Person", "name": "だれか"}}
 # 記事（`site/lib/jsonld.tsx` の `articleLd`。#1262）。`@graph` の形で、著者は島・島の持ち主が人
 LD_ARTICLE = {"@context": "https://schema.org", "@graph": [{
-    "@type": "Article", "headline": "卵サンド", "datePublished": "2025-02-03",
+    "@type": "Article", "headline": "卵サンド", "datePublished": "2025-02-03", "image": [f"{SAYS}/og/kitchen.png"],
     "author": {"@type": "Organization", "name": "偽の島", "founder": {"@type": "Person", "name": "だれか"}}}]}
+# 同じ記事の名札から、絵（`image`）だけを抜いたもの（`article-no-image`）
+LD_ARTICLE_BARE = {"@context": "https://schema.org", "@graph": [
+    {k: v for k, v in LD_ARTICLE["@graph"][0].items() if k != "image"}]}
 
 
 def ld_crumbs(*names: str) -> dict:
@@ -181,9 +216,18 @@ def ld_crumbs(*names: str) -> dict:
         for i, n in enumerate(names)]}
 
 
-DESC = "偽の島の面の一文。検索結果に出る長さ（50字）に届くように、この面に何が在って、読んだ人がこれから何をするかを書いてある一文です。"
+DESC = ("偽の島の面の一文。検索結果に出る長さ（80字）に届くように、この面に何が在って、読んだ人がこれから何をするかを書いてある一文です。"
+        "いつ・どこで・何をしたかの事実も足してある。")
 YT = '<a href="https://www.youtube.com/@fake">配信</a>'
 IMG = '<img src="/x.webp" alt="イラスト：卵サンドのスタンプ">'
+# 中身の写真（借りた写真の置き場 `/photos/`）と、街の面から記事へのリンク（`img-photo-blank`・`article-unlinked`）
+PHOTO = '<img src="/travel/bg/photos/nevsky-960.webp" alt="金色の屋根の大聖堂">'
+TO_ARTICLE = '<a href="/travel/bg/sofia/wine">ホットワインの記事</a>'
+
+
+def city(photo: str = PHOTO, link: str = TO_ARTICLE) -> str:
+    """偽の街の面（`/travel/bg/sofia`）。飾りの絵（alt あり）・中身の写真・記事へのリンク"""
+    return page("/travel/bg/sofia", ld=(LD_ARTICLE,), crumbs=("歩いた国", "ソフィア"), img=IMG + photo + link)
 
 
 def page(path: str, *, canon: str | None = "self", ld: tuple = (), crumbs: tuple = (),
@@ -195,7 +239,7 @@ def page(path: str, *, canon: str | None = "self", ld: tuple = (), crumbs: tuple
     nav = ('<nav class="crumbs" aria-label="現在地"><a href="/">島</a>'
            + "".join(f"<span><i>›</i><b>{c}</b></span>" for c in crumbs) + "</nav>") if crumbs else ""
     return ("<!doctype html><html lang=\"ja\"><head><meta charset=\"utf-8\">"
-            f"<title>{title or f'{path} の面 — 偽の島の、中身が分かる題'}｜偽の島</title>"
+            f"<title>{title or f'{path} の面 — 偽の島の、中身が分かる長さの題'}｜偽の島</title>"
             + (f'<meta name="description" content="{desc}">' if desc else "")
             + (f'<link rel="canonical" href="{href}">' if href else "")
             + "</head><body><main>" + nav + f"<h1>{path}</h1><p>本文。</p>{img}{times}"
@@ -212,7 +256,8 @@ def sitemap(rows: list[tuple[str, str]], extra: str = "") -> str:
 
 
 HTML = "text/html; charset=utf-8"
-ROWS = [("/", ""), ("/about", "2026-08-01"), ("/kitchen", "2026-11-09"), ("/kitchen/egg", "2025-02-03")]
+ROWS = [("/", ""), ("/about", "2026-08-01"), ("/kitchen", "2026-11-09"), ("/kitchen/egg", "2025-02-03"),
+        ("/travel/bg/sofia", "2026-11-20"), ("/travel/bg/sofia/wine", "2026-12-05")]
 # 道具の面。**本物の `firebase.json` と `public/` から数えたもの**を、偽の島がヘッダつきで返す
 WANT, LEFT = SA.tool_pages()
 
@@ -229,6 +274,8 @@ def island(**over) -> dict:
         "/about": page("/about", ld=(LD_PROFILE,), crumbs=("あやとのこと",)),
         "/kitchen": page("/kitchen", crumbs=("作った料理",)),
         "/kitchen/egg": page("/kitchen/egg", ld=(LD_ARTICLE,), crumbs=("作った料理", "卵サンド")),
+        "/travel/bg/sofia": city(),
+        "/travel/bg/sofia/wine": page("/travel/bg/sofia/wine", ld=(LD_ARTICLE,), crumbs=("歩いた国", "ソフィア", "ホットワイン")),
     }
     pages.update(over.get("pages", {}))
     site: dict[str, tuple] = {"/sitemap.xml": (200, "application/xml", over.get("sitemap", sitemap(ROWS)), {})}
@@ -281,7 +328,7 @@ LINES = ["canonical=all", "canonical-other<=0", "sitemap-dup=0", "priority=0", "
          "lastmod-future=0", "lastmod-bad=0", "jsonld:/=WebSite", "jsonld:/about=ProfilePage+Person",
          "jsonld-bad=0", "crumbs=jsonld", "time-plain<=0", "tools-noindex=all",
          "jsonld:/kitchen/egg=Article", "title-short<=0", "desc-short<=0", "img-main-blank<=0", "youtube-none<=0",
-         "file:/llms.txt=200"]
+         "file:/llms.txt=200", "article-unlinked=0", "img-photo-blank=0", "article-no-image=0", "html-max<=100000"]
 
 
 def run(site: dict, lines: list[str] | None = None) -> tuple[int, list[str], list[str]]:
@@ -318,8 +365,8 @@ FAULTS: list[tuple[str, dict, str]] = [
      "canonical-other<=0"),
     ("sitemap の重複", {"sitemap": sitemap(ROWS + [("/about", "2026-08-01")])}, "sitemap-dup=0"),
     ("更新日が1通り", {"sitemap": sitemap([(p, "2026-11-13T13:43:09.000Z") for p, _ in ROWS])}, "lastmod-distinct>=2"),
-    ("更新日が未来", {"sitemap": sitemap(ROWS[:3] + [("/kitchen/egg", "2999-01-01")])}, "lastmod-future=0"),
-    ("更新日が読めない", {"sitemap": sitemap(ROWS[:3] + [("/kitchen/egg", "きのう")])}, "lastmod-bad=0"),
+    ("更新日が未来", {"sitemap": sitemap(ROWS[:3] + [("/kitchen/egg", "2999-01-01")] + ROWS[4:])}, "lastmod-future=0"),
+    ("更新日が読めない", {"sitemap": sitemap(ROWS[:3] + [("/kitchen/egg", "きのう")] + ROWS[4:])}, "lastmod-bad=0"),
     ("priority つき", {"sitemap": sitemap(ROWS, "<priority>0.8</priority>")}, "priority=0"),
     ("`WebSite` 無し", {"pages": {"/": page("/")}}, "jsonld:/=WebSite"),
     ("`ProfilePage` 無し", {"pages": {"/about": page("/about", crumbs=("あやとのこと",))}},
@@ -343,7 +390,15 @@ FAULTS: list[tuple[str, dict, str]] = [
     ("llms.txt 無し", {"drop": ("/llms.txt",)}, "file:/llms.txt=200"),
     ("`Article` に author が無い", {"pages": {"/kitchen/egg": page("/kitchen/egg", crumbs=("作った料理", "卵サンド"), ld=(
         {"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "卵サンド",
-                                                       "datePublished": "2025-02-03"}]},))}}, "jsonld-bad=0"),
+                                                       "datePublished": "2025-02-03", "image": "x.png"}]},))}}, "jsonld-bad=0"),
+    # 2026-12-08（SEO の技術の穴・第1便）の4本
+    ("親の街の面から記事へのリンクが無い", {"pages": {"/travel/bg/sofia": city(link="")}}, "article-unlinked=0"),
+    ("中身の写真の alt が空（飾りの絵は alt あり）", {"pages": {"/travel/bg/sofia": city(
+        photo='<img src="/travel/bg/photos/nevsky-960.webp" alt="">')}}, "img-photo-blank=0"),
+    ("`Article` に image が無い", {"pages": {"/travel/bg/sofia/wine": page(
+        "/travel/bg/sofia/wine", ld=(LD_ARTICLE_BARE,), crumbs=("歩いた国", "ソフィア", "ホットワイン"))}}, "article-no-image=0"),
+    ("1面の HTML が 150KB（線は 100KB）", {"pages": {"/about": page("/about", ld=(LD_PROFILE,), crumbs=("あやとのこと",))
+                                                + "<!--" + "x" * 150_000 + "-->"}}, "html-max<=100000"),
 ]
 for name, over, line in FAULTS:
     code, ng, na = run(P(**over))
@@ -369,9 +424,16 @@ ok("見えるパンくずが1つも無いとき、`crumbs=jsonld` は通らな�
 code, ng, na = run(P(drop=tuple(WANT)), ["canonical=all", "tools-noindex=all"])
 ok("道具の面が1つも返らないとき、`tools-noindex=all` は通らない", (code, na), (2, ["tools-noindex=all"]))
 prod = SA.parse_expect("prod")
+NEW = {"title-short", "desc-short", "img-main-blank", "youtube-none", "file",
+       "article-unlinked", "img-photo-blank", "article-no-image", "html-max"}
 ok("本番の線の束（`--expect prod`）が読めて、新しい線を持つ",
-   sorted({t.get("name") or t["kind"] for t in prod} & {"title-short", "desc-short", "img-main-blank", "youtube-none", "file"}),
-   ["desc-short", "file", "img-main-blank", "title-short", "youtube-none"])
+   sorted({t.get("name") or t["kind"] for t in prod} & NEW), sorted(NEW))
+ok("本番の HTML の線は、Google が読む上限（2MiB）より手前",
+   [int(t["val"]) < SA.HTML_LIMIT for t in prod if t.get("name") == "html-max"], [True])
+code, ng, na = run(P(), ["canonical=all", "html-max<=500"])
+ok("HTML の線を下げると、その線だけ落ちる（偽の島の面はどれも 500B より大きい）", (code, ng, na), (1, ["html-max<=500"], []))
+code, ng, na = run(P(pages={"/travel/bg/sofia": city(photo="")}), ["canonical=all", "img-photo-blank=0"])
+ok("中身の写真が1枚も無いとき、`img-photo-blank=0` は通らない", (code, na), (2, ["img-photo-blank=0"]))
 with contextlib.redirect_stderr(io.StringIO()):
     ok("読めない線は、測る前に 2", SA.main(["--base", BASE, "--expect", "canonical"]), 2)
     ok("知らない線も 2", SA.main(["--base", BASE, "--expect", "h1=all"]), 2)
@@ -449,15 +511,15 @@ print("[6] `firebase.json` の noindex は、道具の面にだけ当たる")
 
 # `public/` の HTML のうち、noindex を**付けないと決めてある**面。理由を書く。
 # ここに無い面が「付けていない側」に出たら赤くなる（＝決め忘れ）。
+# `/nordic/review`（北欧旅のふりかえり）は 2026-12-08 に、同じ形の古い月のふりかえり（`/2026xx_monthly_review`）に
+# 合わせて noindex を付けた（`MUST` へ）。200 で開き、sitemap にも canonical にも無く、検索に出せる形のまま残っていた
 LEFT_OPEN = {
-    "/nordic/review": "北欧旅のふりかえり。`/nordic` から `<a>` で送っている、視聴者さんが読む面"
-                      "（道具ではない。島の面として扱うかは次の便で決める。2026-11-13）",
     "/nanitabeyo-improvement-theme-survey": "なに食べよの利用者に答えてもらうアンケート。OBS の道具ではなく、"
                                             "人が開いて読む面（別サービスの面をどう扱うかは未定。2026-11-13）",
 }
 MUST = ["/alertbox", "/daily_user_stats", "/ve-comment", "/ve-postit", "/expo-app",
         "/202601_donation_ceremony", "/202610_monthly_review", "/202610_monthly_review_v2",
-        "/alert/probe", "/alert/perf", "/donut-progress"]
+        "/alert/probe", "/alert/perf", "/donut-progress", "/nordic/review"]
 conf = json.loads((SA.ROOT / "firebase.json").read_text(encoding="utf-8"))
 try:
     rules = SA.noindex_rules(conf)
@@ -470,7 +532,8 @@ if not rules:
     sys.exit(2)
 ok("道具の面に当たる", [p for p in MUST if not hits(p)], [])
 ok("拡張子つきで来ても当たる（`cleanUrls` が 301 する前の道）",
-   [p for p in ("/202610_monthly_review.html", "/expo-app.html", "/alert/probe.html", "/alertbox/x") if not hits(p)], [])
+   [p for p in ("/202610_monthly_review.html", "/expo-app.html", "/alert/probe.html", "/alertbox/x", "/nordic/review.html")
+    if not hits(p)], [])
 ok("付けていない `public/` の面は、理由つきで名指ししてある", LEFT, sorted(LEFT_OPEN))
 ok("その面の部品（`/review/**`）にも当てていない", [p for p in ("/review/manifest.json", "/review/c/x.webp") if hits(p)], [])
 

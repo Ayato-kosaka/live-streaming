@@ -1,0 +1,5952 @@
+{
+ "_meta": {
+  "何か": "シワ（シワ・オアシス）を「ガイドブック型の街の面」（/travel/egypt/siwa）にするための材料。行った街（2025-05-09〜05-14）。焼くのは python/guidebook_bake.py",
+  "見張り": "python3 python/guide_book_check.py egypt/siwa（出どころの無い事実・座標の無い店・枠の外の座標）。マイマップの CSV も同じ道具が書く（--mymaps）",
+  "出どころ": "事実を持つ欄には src（https と見た日）。座標は OpenStreetMap（Nominatim）。値段・営業・入場料・行きかたは2024年以降の出どころだけ（Wikivoyage の日付の無い値段と営業時間は使わない）。確かめきれないものは unknown へ",
+  "行った": "行った街（2025-05-09〜05-14）。went は配信の facts の行だけを持つ（台本の「行った」の段。ファトナス島に結んだ理由はそこ）。骨組みの字には混ぜない",
+  "円": "円は 1ユーロ＝58.33ポンド・173.95円（ポンドは2026年12月4日の ExchangeRate-API、円は同じ日の欧州中央銀行の参照レート）で直し、10円で丸めた",
+  "地図": "多角形（range.polygon）は、その地区に入っている目印の座標を囲んで外へ広げた、おおよその範囲。区の境ではない。塩湖・ファトナス島・ビル・ワヒド・アブ・シュルーフなど遠い所は見どころマップの外（矢印）。座標の無い大砂海・マラキ・ビラド・エル・ルームは見たいものに置かない（面の構造化データが全部座標を求める）",
+  "rank": "見たいものの rank は、初めての人に向けた見どころの大きさ（1 が定番）",
+  "選んだ問い": "どんな街の問いは、日本語の頁がシワを語る「砂漠のまん中の水」「大王の神託」「ヤシとオリーブの畑」の3つ（about.why_src）",
+  "足りない数": "見たいもの（15）と店（7）は下限（22・9）に届かない。座標の無い名所は置けず、出どころの確かめられない店は足さない（PR の本文）"
+ },
+ "city": {
+  "key": "egypt/siwa",
+  "name": "シワ・オアシス",
+  "town": "siwa",
+  "local": {
+   "text": "سيوة",
+   "lang": "ar",
+   "roman": "Siwa",
+   "src": [
+    {
+     "name": "Wikipedia（アラビア語）「واحة سيوة」",
+     "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
+     "seen": "2026-12-04"
+    }
+   ]
+  }
+ },
+ "rate": {
+  "text": "1ポンドは約3.0円。エジプトポンド（EGP）は変動相場で、円は1ユーロ＝58.33ポンド（2026年12月4日の ExchangeRate-API）と、1ユーロ＝173.95円（同じ日の欧州中央銀行の参照レート）で直した。",
+  "src": [
+   {
+    "name": "ExchangeRate-API（エジプトポンドの為替レート。2026年12月4日）",
+    "url": "https://open.er-api.com/v6/latest/EGP",
+    "seen": "2026-12-04"
+   },
+   {
+    "name": "欧州中央銀行（ユーロの参照レート。2026年12月4日）",
+    "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml",
+    "seen": "2026-12-04"
+   }
+  ],
+  "unit": "ポンド",
+  "eur_local": 58.33,
+  "eur_jpy": 173.95,
+  "date": "2026-12-04"
+ },
+ "cover": {
+  "catch": [
+   {
+    "text": "ヤシの木に抱かれた 砂漠のオアシス",
+    "type": "型2（決まった動詞＋呼び名。手本「アルプスに抱かれた 中世の街 ザルツブルク」。日本の頁にシワの愛称が見つからないので型3は使えない）",
+    "src": [
+     {
+      "name": "VELTRA「シーワ・オアシス」",
+      "url": "https://www.veltra.com/jp/africa/egypt/ctg/202677:Siwa_Oasis/",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+      "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "text": "神託の歴史を語る 砂漠のオアシス",
+    "type": "型2（決まった動詞＋呼び名。手本「歴史を語る王都」）",
+    "src": [
+     {
+      "name": "VELTRA「シーワ・オアシス」",
+      "url": "https://www.veltra.com/jp/africa/egypt/ctg/202677:Siwa_Oasis/",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikipedia（日本語）「シワ・オアシス」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%AF%E3%83%BB%E3%82%AA%E3%82%A2%E3%82%B7%E3%82%B9",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "text": "砂漠に抱かれた 秘境のオアシス",
+    "type": "型2（決まった動詞＋呼び名）",
+    "src": [
+     {
+      "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+      "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+      "seen": "2026-12-04"
+     }
+    ]
+   }
+  ],
+  "photo": {
+   "file": "Shali (Historic Center of Siwa) 02.JPG",
+   "by": "Michael Hermann",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Shali_(Historic_Center_of_Siwa)_02.JPG",
+   "alt": "泥と塩のれんがの家が山のように重なるシャーリーの旧市街",
+   "w": 4592,
+   "src": [
+    {
+     "name": "Wikimedia Commons（ファイルのページ）",
+     "url": "https://commons.wikimedia.org/wiki/File:Shali_(Historic_Center_of_Siwa)_02.JPG",
+     "seen": "2026-12-04"
+    }
+   ],
+   "thumbs": {
+    "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Shali_%28Historic_Center_of_Siwa%29_02.JPG/250px-Shali_%28Historic_Center_of_Siwa%29_02.JPG",
+    "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Shali_%28Historic_Center_of_Siwa%29_02.JPG/500px-Shali_%28Historic_Center_of_Siwa%29_02.JPG",
+    "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Shali_%28Historic_Center_of_Siwa%29_02.JPG/960px-Shali_%28Historic_Center_of_Siwa%29_02.JPG"
+   }
+  }
+ },
+ "about": {
+  "cards": [
+   {
+    "key": "water",
+    "title": "化石の水",
+    "text": "海面より低いくぼ地で、4万年前の雨が地下にためた「化石の水」が湧く。水はこの、減る一方の地下水から。",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "key": "oracle",
+    "title": "大王の神託",
+    "text": "紀元前331年、アレクサンドロス大王がアモン神殿へ神託を受けに来た。神殿は紀元前570年ごろの建物。",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikipedia（日本語）「シワ・オアシス」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%AF%E3%83%BB%E3%82%AA%E3%82%A2%E3%82%B7%E3%82%B9",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "key": "palms",
+    "title": "ヤシとオリーブの畑",
+    "text": "28万本のナツメヤシとオリーブの畑。この畑の仕組みは、2016年に世界農業遺産になった。",
+    "src": [
+     {
+      "name": "FAO GIAHS「Dates production System in Siwa Oasis, Egypt」",
+      "url": "https://www.fao.org/giahs/giahs-around-the-world/egypt-siwa-oasis-dates-system/en",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikipedia（日本語）「シワ・オアシス」",
+      "url": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%AF%E3%83%BB%E3%82%AA%E3%82%A2%E3%82%B7%E3%82%B9",
+      "seen": "2026-12-04"
+     }
+    ]
+   }
+  ],
+  "why_src": [
+   {
+    "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+    "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+    "seen": "2026-12-04",
+    "words": "「秘境」「温泉があちこち」「遺跡」「塩湖」"
+   },
+   {
+    "name": "VELTRA「シーワ・オアシス」",
+    "url": "https://www.veltra.com/jp/africa/egypt/ctg/202677:Siwa_Oasis/",
+    "seen": "2026-12-04",
+    "words": "「ヤシの木々に囲まれた美しい泉や、塩湖」「アモン神殿」「泥レンガの街並み」"
+   },
+   {
+    "name": "Wikipedia（日本語）「シワ・オアシス」",
+    "url": "https://ja.wikipedia.org/wiki/%E3%82%B7%E3%83%AF%E3%83%BB%E3%82%AA%E3%82%A2%E3%82%B7%E3%82%B9",
+    "seen": "2026-12-04",
+    "words": "アレクサンドロス大王の神託・2016年の世界農業遺産"
+   }
+  ],
+  "areas": [
+   {
+    "key": "shali",
+    "name": "シャーリー周辺",
+    "local": {
+     "text": "شالي",
+     "roman": "Shali",
+     "src": [
+      {
+       "name": "Wikipedia（アラビア語）「واحة سيوة」",
+       "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "tone": {
+     "text": "泥の城塞シャーリーのまわりに、古いモスクと食堂、みやげ物の通りが集まる、町の中心。",
+     "src": [
+      {
+       "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+       "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "center": {
+     "lat": 29.201074,
+     "lon": 25.518377,
+     "coord_src": [
+      {
+       "name": "OpenStreetMap「قلعة شالى」",
+       "url": "https://www.openstreetmap.org/way/179115007",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "range": {
+     "polygon": [
+      [
+       29.2125,
+       25.5135
+      ],
+      [
+       29.2125,
+       25.5295
+      ],
+      [
+       29.2085,
+       25.5305
+      ],
+      [
+       29.1985,
+       25.5295
+      ],
+      [
+       29.1975,
+       25.5195
+      ],
+      [
+       29.2035,
+       25.5135
+      ]
+     ],
+     "how": "シャーリー・アティーク・モスク・死者の山・町の食堂が並ぶ通りを囲んだおおよその範囲",
+     "src": [
+      {
+       "name": "OpenStreetMap「قلعة شالى」",
+       "url": "https://www.openstreetmap.org/way/179115007",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "OpenStreetMap「جبل الموتى」",
+       "url": "https://www.openstreetmap.org/node/768750512",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "landmarks": [
+     {
+      "name": "シャーリー",
+      "local": "Shali",
+      "lat": 29.201074,
+      "lon": 25.518377,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「قلعة شالى」",
+        "url": "https://www.openstreetmap.org/way/179115007",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "name": "古いモスク",
+      "local": "Al-Masjid al-Atiq",
+      "lat": 29.201657,
+      "lon": 25.519115,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「الجامع العتيق」",
+        "url": "https://www.openstreetmap.org/way/1316216953",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "went": false,
+    "name_src": [
+     {
+      "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+      "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+      "seen": "2026-12-04",
+      "words": "シャーリーの入り口周辺（目印＋周辺。docs/guide-copy.md 5章の2）"
+     }
+    ]
+   },
+   {
+    "key": "cleo",
+    "name": "クレオパトラの泉周辺",
+    "local": {
+     "text": "عين كليوباترا",
+     "roman": "Ain Cleopatra",
+     "src": [
+      {
+       "name": "Wikipedia（アラビア語）「واحة سيوة」",
+       "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "tone": {
+     "text": "泉のまわりに店とレストランが並ぶ、にぎやかな一帯。東にアモン神殿の丘が、南にダクルール山がある。",
+     "src": [
+      {
+       "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+       "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "center": {
+     "lat": 29.196957,
+     "lon": 25.550101,
+     "coord_src": [
+      {
+       "name": "OpenStreetMap「عين كليوباترا」",
+       "url": "https://www.openstreetmap.org/node/1894542597",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "range": {
+     "polygon": [
+      [
+       29.2085,
+       25.5385
+      ],
+      [
+       29.2085,
+       25.5575
+      ],
+      [
+       29.1965,
+       25.5585
+      ],
+      [
+       29.1845,
+       25.5565
+      ],
+      [
+       29.1845,
+       25.5425
+      ],
+      [
+       29.1955,
+       25.5385
+      ]
+     ],
+     "how": "クレオパトラの泉・アモン神殿・ウンム・ウベイダ神殿・ダクルール山を囲んだおおよその範囲",
+     "src": [
+      {
+       "name": "OpenStreetMap「عين كليوباترا」",
+       "url": "https://www.openstreetmap.org/node/1894542597",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "OpenStreetMap「معبد آمون」",
+       "url": "https://www.openstreetmap.org/way/179115001",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "landmarks": [
+     {
+      "name": "クレオパトラの泉",
+      "local": "Ain Cleopatra",
+      "lat": 29.196957,
+      "lon": 25.550101,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「عين كليوباترا」",
+        "url": "https://www.openstreetmap.org/node/1894542597",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "name": "アモン神殿",
+      "local": "Aghurmi",
+      "lat": 29.205136,
+      "lon": 25.543406,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「معبد آمون」",
+        "url": "https://www.openstreetmap.org/way/179115001",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "went": false,
+    "name_src": [
+     {
+      "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+      "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+      "seen": "2026-12-04",
+      "words": "クレオパトラの温泉周辺（目印＋周辺）"
+     }
+    ]
+   }
+  ]
+ },
+ "todo": [
+  {
+   "key": "shali",
+   "town": "siwa",
+   "title": "泥の城塞シャーリーに登りたい！",
+   "head": "13世紀からの泥と塩のれんがの町を、頂上まで",
+   "points": {
+    "what": [
+     {
+      "text": "シワのもとの町、シャーリーの細い路地を歩いて、頂上まで登る。",
+      "src": [
+       {
+        "name": "Wikivoyage「Siwa」",
+        "url": "https://en.wikivoyage.org/wiki/Siwa",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "13世紀の初めにできた町で、1920年代まで町の中心だった。ケルシェフ（塩と泥のれんが）とヤシの幹で建てた家と壁が、山のように重なって残る。",
+      "src": [
+       {
+        "name": "Wikivoyage「Siwa」",
+        "url": "https://en.wikivoyage.org/wiki/Siwa",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "Wikipedia「Siwa Oasis」",
+        "url": "https://en.wikipedia.org/wiki/Siwa_Oasis",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "頂上の古いモスク（アティーク・モスク）は1106〜1107年に建った。",
+      "src": [
+       {
+        "name": "Wikipedia「Atiq Mosque (Siwa)」",
+        "url": "https://en.wikipedia.org/wiki/Atiq_Mosque_(Siwa)",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "入口はみやげ物の通り。町の中心から歩いて行ける。",
+      "src": [
+       {
+        "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+        "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [
+     {
+      "text": "入場は無料。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "tips": [
+     {
+      "text": "夕暮れどきがいい。登るのは明るいうちに。頂上からは、ヤシの林のオアシスが見渡せる。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+        "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikivoyage「Siwa」",
+     "url": "https://en.wikivoyage.org/wiki/Siwa",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+     "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Wikipedia「Siwa Oasis」",
+     "url": "https://en.wikipedia.org/wiki/Siwa_Oasis",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Wikipedia「Atiq Mosque (Siwa)」",
+     "url": "https://en.wikipedia.org/wiki/Atiq_Mosque_(Siwa)",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+     "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+     "seen": "2026-12-04"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "shali",
+     "atiq"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "oracle",
+   "town": "siwa",
+   "title": "アモン神殿の丘に立ちたい！",
+   "head": "アレクサンドロス大王が神託を受けに来た場所",
+   "points": {
+    "what": [
+     {
+      "text": "アグルミの丘の上の、アモン神殿（神託所）の遺跡を見に行く。",
+      "src": [
+       {
+        "name": "Wikivoyage「Siwa」",
+        "url": "https://en.wikivoyage.org/wiki/Siwa",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "紀元前570年ごろにアモン神のために建てた神殿。紀元前331年にアレクサンドロス大王が、神託を受けに来た。",
+      "src": [
+       {
+        "name": "Wikivoyage「Siwa」",
+        "url": "https://en.wikivoyage.org/wiki/Siwa",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "Wikipedia「Siwa Oasis」",
+        "url": "https://en.wikipedia.org/wiki/Siwa_Oasis",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "丘の上からは、神殿とオアシスのヤシの林が一緒に見える。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "町から東へ4km。自転車かトゥクトゥクで行く。",
+      "src": [
+       {
+        "name": "Wikivoyage「Siwa」",
+        "url": "https://en.wikivoyage.org/wiki/Siwa",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [
+     {
+      "text": "外国人の大人120ポンド（約360円）・学生60ポンド（約180円）。9時から17時（2024年11月の料金表）。",
+      "src": [
+       {
+        "name": "エジプト観光・考古省「Ticket prices for visiting Archaeological sites and Museums」（2024年11月5日版）",
+        "url": "https://www.mota.gov.eg/media/5a2ja2iu/ticket-english-5-11-2024-1.pdf",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "tips": [
+     {
+      "text": "南400mのウンム・ウベイダ神殿の跡も、近い。",
+      "src": [
+       {
+        "name": "Wikivoyage「Siwa」",
+        "url": "https://en.wikivoyage.org/wiki/Siwa",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikivoyage「Siwa」",
+     "url": "https://en.wikivoyage.org/wiki/Siwa",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Wikipedia「Siwa Oasis」",
+     "url": "https://en.wikipedia.org/wiki/Siwa_Oasis",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+     "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "エジプト観光・考古省「Ticket prices for visiting Archaeological sites and Museums」（2024年11月5日版）",
+     "url": "https://www.mota.gov.eg/media/5a2ja2iu/ticket-english-5-11-2024-1.pdf",
+     "seen": "2026-12-04"
+    }
+   ],
+   "went": {
+    "facts": [
+     {
+      "id": "b0j3eqiK4jY@965#place",
+      "ref": "05-10 0:16:05",
+      "video": "b0j3eqiK4jY",
+      "t": 965,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=b0j3eqiK4jY&t=965s"
+     },
+     {
+      "id": "b0j3eqiK4jY@1140#fact",
+      "ref": "05-10 0:19:00",
+      "video": "b0j3eqiK4jY",
+      "t": 1140,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=b0j3eqiK4jY&t=1140s"
+     }
+    ]
+   },
+   "links": {
+    "see": [
+     "aghurmi",
+     "umm"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   },
+   "scene": {
+    "id": "b0j3eqiK4jY@965#place",
+    "video": "b0j3eqiK4jY",
+    "t": 965,
+    "url": "https://www.youtube.com/watch?v=b0j3eqiK4jY&t=965s"
+   }
+  },
+  {
+   "key": "cleopatra",
+   "town": "siwa",
+   "title": "クレオパトラの泉で泳ぎたい！",
+   "head": "ヤシの林の中に湧く、29℃の丸い温泉の池",
+   "points": {
+    "what": [
+     {
+      "text": "天然の温泉が湧く岩の池、クレオパトラの泉で泳ぐ。",
+      "src": [
+       {
+        "name": "Wikivoyage「Siwa」",
+        "url": "https://en.wikivoyage.org/wiki/Siwa",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+        "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "水温は29℃ほど。地元の人も旅行者も泳ぐ場所で、まわりにカフェや店が並ぶ。クレオパトラとの結びつきは言い伝え。",
+      "src": [
+       {
+        "name": "Wikivoyage「Siwa」",
+        "url": "https://en.wikivoyage.org/wiki/Siwa",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+        "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "町の中心から3km。自転車で15分、トゥクトゥクならすぐ。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [
+     {
+      "text": "入場は無料。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "tips": [
+     {
+      "text": "10時前に着くと空いていて、水がきれい。地元の人が集まる場所なので、水着の上にTシャツとズボンを着て入る。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "水の深さは5mほどで、にごっている。階段は藻で滑る。",
+      "src": [
+       {
+        "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+        "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikivoyage「Siwa」",
+     "url": "https://en.wikivoyage.org/wiki/Siwa",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+     "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+     "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+     "seen": "2026-12-04"
+    }
+   ],
+   "went": {
+    "facts": [
+     {
+      "id": "jX6NIopOoLY@2340#place",
+      "ref": "05-09 0:39:00",
+      "video": "jX6NIopOoLY",
+      "t": 2340,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=jX6NIopOoLY&t=2340s"
+     },
+     {
+      "id": "b0j3eqiK4jY@905#place",
+      "ref": "05-10 0:15:05",
+      "video": "b0j3eqiK4jY",
+      "t": 905,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=b0j3eqiK4jY&t=905s"
+     },
+     {
+      "id": "QmUl3HrOOC4@2500#fact",
+      "ref": "05-10 0:41:40",
+      "video": "QmUl3HrOOC4",
+      "t": 2500,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=QmUl3HrOOC4&t=2500s"
+     }
+    ]
+   },
+   "links": {
+    "see": [
+     "cleopatra"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   },
+   "scene": {
+    "id": "jX6NIopOoLY@2340#place",
+    "video": "jX6NIopOoLY",
+    "t": 2340,
+    "url": "https://www.youtube.com/watch?v=jX6NIopOoLY&t=2340s"
+   }
+  },
+  {
+   "key": "fatnas",
+   "town": "siwa",
+   "title": "湖に沈む夕日を見たい！",
+   "head": "ヤシの木のカフェで紅茶を飲みながら",
+   "points": {
+    "what": [
+     {
+      "text": "ファトナス島（ファンタジー島）のカフェで、シワ湖に沈む夕日を見る。",
+      "src": [
+       {
+        "name": "Wikivoyage「Siwa」",
+        "url": "https://en.wikivoyage.org/wiki/Siwa",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "シワ湖が土でうまり、岸とつながった島。温泉が湧き、緑のなかのカフェで紅茶を飲める。",
+      "src": [
+       {
+        "name": "Wikivoyage「Siwa」",
+        "url": "https://en.wikivoyage.org/wiki/Siwa",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "町の西6km。町から自転車ですぐ。トゥクトゥクの往復は250〜400ポンド（約750〜1,190円。待ち時間こみ）。",
+      "src": [
+       {
+        "name": "Wikivoyage「Siwa」",
+        "url": "https://en.wikivoyage.org/wiki/Siwa",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "虫が多いので、虫よけを持って行く。",
+      "src": [
+       {
+        "name": "Wikivoyage「Siwa」",
+        "url": "https://en.wikivoyage.org/wiki/Siwa",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "島のカフェは、シワの紅茶と生ジュースを出す。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikivoyage「Siwa」",
+     "url": "https://en.wikivoyage.org/wiki/Siwa",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+     "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+     "seen": "2026-12-04"
+    }
+   ],
+   "went": {
+    "facts": [
+     {
+      "id": "cisSYeOGDUE@390#place",
+      "ref": "05-11 0:06:30",
+      "video": "cisSYeOGDUE",
+      "t": 390,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=390s"
+     },
+     {
+      "id": "x6s9FF_lNlI@1630#move",
+      "ref": "05-10 0:27:10",
+      "video": "x6s9FF_lNlI",
+      "t": 1630,
+      "kind": "move",
+      "url": "https://www.youtube.com/watch?v=x6s9FF_lNlI&t=1630s"
+     },
+     {
+      "id": "x6s9FF_lNlI@1935#fact",
+      "ref": "05-10 0:32:15",
+      "video": "x6s9FF_lNlI",
+      "t": 1935,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=x6s9FF_lNlI&t=1935s"
+     },
+     {
+      "id": "x6s9FF_lNlI@1690#quote",
+      "ref": "05-10 0:28:10",
+      "video": "x6s9FF_lNlI",
+      "t": 1690,
+      "kind": "quote",
+      "url": "https://www.youtube.com/watch?v=x6s9FF_lNlI&t=1690s"
+     }
+    ]
+   },
+   "links": {
+    "see": [
+     "fatnas",
+     "lake"
+    ],
+    "eat": [
+     "siwatea",
+     "juice"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   },
+   "scene": {
+    "id": "x6s9FF_lNlI@1690#quote",
+    "video": "x6s9FF_lNlI",
+    "t": 1690,
+    "url": "https://www.youtube.com/watch?v=x6s9FF_lNlI&t=1690s"
+   }
+  },
+  {
+   "key": "saltpool",
+   "town": "siwa",
+   "title": "塩の池にぷかぷか浮かびたい！",
+   "head": "エメラルドグリーンの水に、体がらくに浮く",
+   "points": {
+    "what": [
+     {
+      "text": "塩を掘った跡にできた塩の池で、水に浮かぶ。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+        "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "池のふちには塩の結晶が白く固まっていて、水はエメラルドグリーン。ミネラルの多い水は、肌によいと言われる。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+        "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "シャーリーから車で10分ほど。",
+      "src": [
+       {
+        "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+        "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [
+     {
+      "text": "入場は無料。かかるのは行くための車賃だけ。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "tips": [
+     {
+      "text": "池のふちの岩と塩の結晶はとがっているので、ひものあるサンダルで行く。更衣室は無く、塩の山のかげで着替える。",
+      "src": [
+       {
+        "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+        "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "広いので、人の少ない場所をすぐ見つけられる。",
+      "src": [
+       {
+        "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+        "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+     "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+     "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+     "seen": "2026-12-04"
+    }
+   ],
+   "went": {
+    "facts": [
+     {
+      "id": "TI2MBw1UTEQ@130#fact",
+      "ref": "05-10 0:02:10",
+      "video": "TI2MBw1UTEQ",
+      "t": 130,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=TI2MBw1UTEQ&t=130s"
+     },
+     {
+      "id": "dRodwhG8esg@545#fact",
+      "ref": "05-10 0:09:05",
+      "video": "dRodwhG8esg",
+      "t": 545,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=dRodwhG8esg&t=545s"
+     },
+     {
+      "id": "dRodwhG8esg@490#caution",
+      "ref": "05-10 0:08:10",
+      "video": "dRodwhG8esg",
+      "t": 490,
+      "kind": "caution",
+      "url": "https://www.youtube.com/watch?v=dRodwhG8esg&t=490s"
+     },
+     {
+      "id": "dRodwhG8esg@35#caution",
+      "ref": "05-10 0:00:35",
+      "video": "dRodwhG8esg",
+      "t": 35,
+      "kind": "caution",
+      "url": "https://www.youtube.com/watch?v=dRodwhG8esg&t=35s"
+     },
+     {
+      "id": "b0j3eqiK4jY@215#place",
+      "ref": "05-10 0:03:35",
+      "video": "b0j3eqiK4jY",
+      "t": 215,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=b0j3eqiK4jY&t=215s"
+     },
+     {
+      "id": "dRodwhG8esg@455#quote",
+      "ref": "05-10 0:07:35",
+      "video": "dRodwhG8esg",
+      "t": 455,
+      "kind": "quote",
+      "url": "https://www.youtube.com/watch?v=dRodwhG8esg&t=455s"
+     }
+    ]
+   },
+   "links": {
+    "see": [
+     "saltpools"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   },
+   "scene": {
+    "id": "dRodwhG8esg@455#quote",
+    "video": "dRodwhG8esg",
+    "t": 455,
+    "url": "https://www.youtube.com/watch?v=dRodwhG8esg&t=455s"
+   }
+  },
+  {
+   "key": "safari",
+   "town": "siwa",
+   "title": "砂丘の海でサファリしたい！",
+   "head": "冷たい泉と温泉と、砂すべり",
+   "points": {
+    "what": [
+     {
+      "text": "四輪駆動で大砂海に入り、砂丘のあいだの泉や温泉を巡る。",
+      "src": [
+       {
+        "name": "Siwawi「Travel with Siwawi」（行程の例）",
+        "url": "https://www.siwawi.com/en/services",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+        "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "シワの東には、グレート・サンド・シーの砂丘が広がる。冷たい泉と温泉、貝の化石の出る「化石の海」が隠れていて、砂丘ですべる遊びもある。",
+      "src": [
+       {
+        "name": "Siwawi「Travel with Siwawi」（行程の例）",
+        "url": "https://www.siwawi.com/en/services",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "Wikipedia「Great Sand Sea」",
+        "url": "https://en.wikipedia.org/wiki/Great_Sand_Sea",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "ビル・ワヒドは、砂丘に囲まれた泉。休憩所に無料の席・温泉（35℃ほど）・更衣室・簡単なシャワー・カフェがある。",
+      "src": [
+       {
+        "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+        "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "砂漠に入るには警察の許可が要る。ツアーか案内の人と行き、自分の四輪駆動で入るのはすすめられていない。",
+      "src": [
+       {
+        "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+        "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "Siwawi「Frequently Asked Questions」",
+        "url": "https://www.siwawi.com/en/faqs",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [
+     {
+      "text": "車と運転手の半日（約4時間）は5,500ポンド（約16,400円）、1日は6,500ポンド（約19,400円）で、1台に4〜6人（2026年10月）。国立公園の許可料が1人1日10ドル（約1,600円）別にかかる。",
+      "src": [
+       {
+        "name": "Siwawi「Prices」（2026年10月25日更新）",
+        "url": "https://www.siwawi.com/en/prices",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "tips": [],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Siwawi「Travel with Siwawi」（行程の例）",
+     "url": "https://www.siwawi.com/en/services",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+     "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Wikipedia「Great Sand Sea」",
+     "url": "https://en.wikipedia.org/wiki/Great_Sand_Sea",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Siwawi「Frequently Asked Questions」",
+     "url": "https://www.siwawi.com/en/faqs",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Siwawi「Prices」（2026年10月25日更新）",
+     "url": "https://www.siwawi.com/en/prices",
+     "seen": "2026-12-04"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "birwahed"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "camp",
+   "town": "siwa",
+   "title": "砂漠で満天の星を見たい！",
+   "head": "砂丘のまん中のキャンプで一晩",
+   "points": {
+    "what": [
+     {
+      "text": "砂漠のキャンプに泊まり、夕焼けと星空を見る。",
+      "src": [
+       {
+        "name": "Siwawi「Travel with Siwawi」（行程の例）",
+        "url": "https://www.siwawi.com/en/services",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "Siwawi「Prices」（2026年10月25日更新）",
+        "url": "https://www.siwawi.com/en/prices",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "砂丘で夕日を見て、キャンプでその場で作った夕食を食べ、甘いシワの紅茶を飲んで、星の下で眠る。",
+      "src": [
+       {
+        "name": "Siwawi「Travel with Siwawi」（行程の例）",
+        "url": "https://www.siwawi.com/en/services",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "ツアーに入って行く。泊まりの行程には、国立公園の許可料・砂漠のドライブ・昼食・夕食・朝食とキャンプが入っている。",
+      "src": [
+       {
+        "name": "Siwawi「Prices」（2026年10月25日更新）",
+        "url": "https://www.siwawi.com/en/prices",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [
+     {
+      "text": "泊まりのツアーは1〜2人で1人4,500ポンド（約13,400円）、3人で4,000ポンド（約11,900円）、4〜6人で3,200ポンド（約9,500円）（2026年10月）。",
+      "src": [
+       {
+        "name": "Siwawi「Prices」（2026年10月25日更新）",
+        "url": "https://www.siwawi.com/en/prices",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "天体望遠鏡の星空観察は1人30ドル（約4,800円）、1時間半から2時間。",
+      "src": [
+       {
+        "name": "Siwawi「Prices」（2026年10月25日更新）",
+        "url": "https://www.siwawi.com/en/prices",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "tips": [],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Siwawi「Travel with Siwawi」（行程の例）",
+     "url": "https://www.siwawi.com/en/services",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "Siwawi「Prices」（2026年10月25日更新）",
+     "url": "https://www.siwawi.com/en/prices",
+     "seen": "2026-12-04"
+    }
+   ],
+   "went": {
+    "facts": [
+     {
+      "id": "cisSYeOGDUE@700#fact",
+      "ref": "05-11 0:11:40",
+      "video": "cisSYeOGDUE",
+      "t": 700,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=700s"
+     },
+     {
+      "id": "cisSYeOGDUE@760#quote",
+      "ref": "05-11 0:12:40",
+      "video": "cisSYeOGDUE",
+      "t": 760,
+      "kind": "quote",
+      "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=760s"
+     }
+    ]
+   },
+   "links": {
+    "see": [
+     "birwahed"
+    ],
+    "eat": [
+     "siwatea"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   },
+   "scene": {
+    "id": "cisSYeOGDUE@700#fact",
+    "video": "cisSYeOGDUE",
+    "t": 700,
+    "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=700s"
+   }
+  },
+  {
+   "key": "dates",
+   "town": "siwa",
+   "title": "シワのデーツを味わいたい！",
+   "head": "ヤシの林が育てた、砂漠のおやつ",
+   "points": {
+    "what": [
+     {
+      "text": "市場のデーツの店で、シワのデーツを買って食べる。",
+      "src": [
+       {
+        "name": "Wikivoyage「Siwa」",
+        "url": "https://en.wikivoyage.org/wiki/Siwa",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "シワには28万本のナツメヤシがあり、1年におよそ2万5,000トンのデーツがとれる。エジプトの生産の2%ほど。",
+      "src": [
+       {
+        "name": "FAO GIAHS「Dates production System in Siwa Oasis, Egypt」",
+        "url": "https://www.fao.org/giahs/giahs-around-the-world/egypt-siwa-oasis-dates-system/en",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "アーモンドやチョコレートを詰めたデーツも売られている。",
+      "src": [
+       {
+        "name": "Wikivoyage「Siwa」",
+        "url": "https://en.wikivoyage.org/wiki/Siwa",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "デーツの専門店は、市場の広場のまわりに集まっている。",
+      "src": [
+       {
+        "name": "Wikivoyage「Siwa」",
+        "url": "https://en.wikivoyage.org/wiki/Siwa",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "オリーブの瓶詰めやオリーブオイルも、みやげ物の通りに多い。",
+      "src": [
+       {
+        "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+        "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikivoyage「Siwa」",
+     "url": "https://en.wikivoyage.org/wiki/Siwa",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "FAO GIAHS「Dates production System in Siwa Oasis, Egypt」",
+     "url": "https://www.fao.org/giahs/giahs-around-the-world/egypt-siwa-oasis-dates-system/en",
+     "seen": "2026-12-04"
+    },
+    {
+     "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+     "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+     "seen": "2026-12-04"
+    }
+   ],
+   "went": {
+    "facts": [
+     {
+      "id": "DldXnHtl2RI@95#food",
+      "ref": "05-13 0:01:35",
+      "video": "DldXnHtl2RI",
+      "t": 95,
+      "kind": "food",
+      "url": "https://www.youtube.com/watch?v=DldXnHtl2RI&t=95s"
+     },
+     {
+      "id": "cisSYeOGDUE@555#price",
+      "ref": "05-11 0:09:15",
+      "video": "cisSYeOGDUE",
+      "t": 555,
+      "kind": "price",
+      "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=555s"
+     },
+     {
+      "id": "cisSYeOGDUE@580#price",
+      "ref": "05-11 0:09:40",
+      "video": "cisSYeOGDUE",
+      "t": 580,
+      "kind": "price",
+      "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=580s"
+     },
+     {
+      "id": "cisSYeOGDUE@1280#caution",
+      "ref": "05-11 0:21:20",
+      "video": "cisSYeOGDUE",
+      "t": 1280,
+      "kind": "caution",
+      "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=1280s"
+     }
+    ]
+   },
+   "links": {
+    "see": [
+     "market"
+    ],
+    "eat": [
+     "dates",
+     "stuffeddates",
+     "datecake"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   },
+   "scene": {
+    "id": "DldXnHtl2RI@95#food",
+    "video": "DldXnHtl2RI",
+    "t": 95,
+    "url": "https://www.youtube.com/watch?v=DldXnHtl2RI&t=95s"
+   }
+  }
+ ],
+ "see": [
+  {
+   "key": "shali",
+   "town": "siwa",
+   "name": "シャーリー（泥の城塞）",
+   "local": {
+    "text": "شالي",
+    "roman": "Shali",
+    "src": [
+     {
+      "name": "Wikipedia（アラビア語）「واحة سيوة」",
+      "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "13世紀の初めにできた、シワのもとの町。1920年代まで町の中心だった。ケルシェフ（塩と泥のれんが）とヤシの幹で岩山の上に建て、いまは崩れかけた壁と細い路地が残る。",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikipedia「Siwa Oasis」",
+      "url": "https://en.wikipedia.org/wiki/Siwa_Oasis",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 29.201074,
+   "lon": 25.518377,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「قلعة شالى」",
+     "url": "https://www.openstreetmap.org/way/179115007",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "入場",
+     "text": "無料。頂上まで登れて、オアシス全体を見渡せる。入口はみやげ物の通り",
+     "src": [
+      {
+       "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+       "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+       "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "歩きかた",
+     "text": "夕暮れどきがいい。明るいうちに登る",
+     "src": [
+      {
+       "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+       "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Shali+Fortress+Siwa+Oasis",
+   "links": {
+    "todo": [
+     "shali"
+    ]
+   },
+   "photo": {
+    "file": "Shali (Historic Center of Siwa) 02.JPG",
+    "by": "Michael Hermann",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Shali_(Historic_Center_of_Siwa)_02.JPG",
+    "alt": "泥と塩のれんがの家が山のように重なるシャーリーの旧市街",
+    "w": 4592,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Shali_(Historic_Center_of_Siwa)_02.JPG",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Shali_%28Historic_Center_of_Siwa%29_02.JPG/250px-Shali_%28Historic_Center_of_Siwa%29_02.JPG",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Shali_%28Historic_Center_of_Siwa%29_02.JPG/500px-Shali_%28Historic_Center_of_Siwa%29_02.JPG",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Shali_%28Historic_Center_of_Siwa%29_02.JPG/960px-Shali_%28Historic_Center_of_Siwa%29_02.JPG"
+    }
+   }
+  },
+  {
+   "key": "aghurmi",
+   "town": "siwa",
+   "name": "アモン神殿（神託所）",
+   "local": {
+    "text": "أغورمي",
+    "roman": "Aghurmi",
+    "src": [
+     {
+      "name": "Wikipedia（アラビア語）「واحة سيوة」",
+      "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "紀元前570年ごろにアモン神のために建てた神殿で、神託を告げる場所だった。紀元前331年にアレクサンドロス大王が「自分はゼウスの子か」を尋ねに来た。1853年に見つかるまで、建物に埋もれて忘れられていた。",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": {
+    "facts": [
+     {
+      "id": "b0j3eqiK4jY@965#place",
+      "ref": "05-10 0:16:05",
+      "video": "b0j3eqiK4jY",
+      "t": 965,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=b0j3eqiK4jY&t=965s"
+     },
+     {
+      "id": "b0j3eqiK4jY@1140#fact",
+      "ref": "05-10 0:19:00",
+      "video": "b0j3eqiK4jY",
+      "t": 1140,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=b0j3eqiK4jY&t=1140s"
+     }
+    ]
+   },
+   "lat": 29.205136,
+   "lon": 25.543406,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「معبد آمون」",
+     "url": "https://www.openstreetmap.org/way/179115001",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "町から東へ4km、アグルミの丘の上",
+     "src": [
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "入場",
+     "text": "外国人の大人120ポンド（約360円）・学生60ポンド（約180円）。9時から17時（2024年11月の料金表）",
+     "src": [
+      {
+       "name": "エジプト観光・考古省「Ticket prices for visiting Archaeological sites and Museums」（2024年11月5日版）",
+       "url": "https://www.mota.gov.eg/media/5a2ja2iu/ticket-english-5-11-2024-1.pdf",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Temple+of+the+Oracle+Aghurmi+Siwa+Oasis",
+   "links": {
+    "todo": [
+     "oracle"
+    ]
+   },
+   "photo": {
+    "file": "SiwaAghurmiTemple.jpg",
+    "by": "Roland Unger",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:SiwaAghurmiTemple.jpg",
+    "alt": "石の戸口が残るアモン神殿の遺跡",
+    "w": 800,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:SiwaAghurmiTemple.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/SiwaAghurmiTemple.jpg/250px-SiwaAghurmiTemple.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/SiwaAghurmiTemple.jpg/500px-SiwaAghurmiTemple.jpg"
+    }
+   },
+   "scene": {
+    "id": "b0j3eqiK4jY@965#place",
+    "video": "b0j3eqiK4jY",
+    "t": 965,
+    "url": "https://www.youtube.com/watch?v=b0j3eqiK4jY&t=965s"
+   }
+  },
+  {
+   "key": "mawta",
+   "town": "siwa",
+   "name": "死者の山（ゲベル・エル・マウタ）",
+   "local": {
+    "text": "جبل الموتى",
+    "roman": "Gebel al-Mawta",
+    "src": [
+     {
+      "name": "Wikipedia（アラビア語）「واحة سيوة」",
+      "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "町の北1kmにある石灰岩の丘で、プトレマイオス朝とローマ時代の岩の墓がたくさん掘られている。北東の斜面の4つの墓が見どころで、彩色のレリーフのあるシ・アモンの墓や、黄色いワニを描いた墓がある（中は撮影禁止）。",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 29.211441,
+   "lon": 25.525135,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「جبل الموتى」",
+     "url": "https://www.openstreetmap.org/node/768750512",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "入場",
+     "text": "外国人の大人120ポンド（約360円）・学生60ポンド（約180円）。9時から17時（2024年11月の料金表）",
+     "src": [
+      {
+       "name": "エジプト観光・考古省「Ticket prices for visiting Archaeological sites and Museums」（2024年11月5日版）",
+       "url": "https://www.mota.gov.eg/media/5a2ja2iu/ticket-english-5-11-2024-1.pdf",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "墓の数",
+     "text": "洞窟の墓はおよそ3,000。壁画のよく残った墓に入れる",
+     "src": [
+      {
+       "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+       "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Gebel+al-Mawta+Mountain+of+the+Dead+Siwa+Oasis",
+   "photo": {
+    "file": "SiwaMautaWestSide.jpg",
+    "by": "Roland Unger",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:SiwaMautaWestSide.jpg",
+    "alt": "岩の丘の斜面に墓の入口が並ぶ死者の山",
+    "w": 800,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:SiwaMautaWestSide.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/SiwaMautaWestSide.jpg/250px-SiwaMautaWestSide.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/SiwaMautaWestSide.jpg/500px-SiwaMautaWestSide.jpg"
+    }
+   }
+  },
+  {
+   "key": "cleopatra",
+   "town": "siwa",
+   "name": "クレオパトラの泉",
+   "local": {
+    "text": "عين كليوباترا",
+    "roman": "Ain Cleopatra",
+    "src": [
+     {
+      "name": "Wikipedia（アラビア語）「واحة سيوة」",
+      "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "天然の温泉が湧く岩の池で、29℃ほど。地元の人も旅行者も泳ぐ場所で、カフェがある。クレオパトラとの結びつきは、言い伝えにすぎない。北の少し小さな池はアイン・グッバ。",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": {
+    "facts": [
+     {
+      "id": "jX6NIopOoLY@2340#place",
+      "ref": "05-09 0:39:00",
+      "video": "jX6NIopOoLY",
+      "t": 2340,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=jX6NIopOoLY&t=2340s"
+     },
+     {
+      "id": "b0j3eqiK4jY@905#place",
+      "ref": "05-10 0:15:05",
+      "video": "b0j3eqiK4jY",
+      "t": 905,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=b0j3eqiK4jY&t=905s"
+     },
+     {
+      "id": "QmUl3HrOOC4@2500#fact",
+      "ref": "05-10 0:41:40",
+      "video": "QmUl3HrOOC4",
+      "t": 2500,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=QmUl3HrOOC4&t=2500s"
+     }
+    ]
+   },
+   "lat": 29.196957,
+   "lon": 25.550101,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「عين كليوباترا」",
+     "url": "https://www.openstreetmap.org/node/1894542597",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "入場",
+     "text": "無料。水は深さ5mほどで、にごっている。階段は藻で滑る",
+     "src": [
+      {
+       "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+       "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "行きかた",
+     "text": "町の中心から3km。自転車で15分、トゥクトゥクでもすぐ",
+     "src": [
+      {
+       "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+       "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "コツ",
+     "text": "10時前に着くと空いていて水がきれい。水着の上にTシャツとズボンを着て入る",
+     "src": [
+      {
+       "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+       "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Cleopatra%27s+Bath+Siwa+Oasis",
+   "links": {
+    "todo": [
+     "cleopatra"
+    ]
+   },
+   "photo": {
+    "file": "Cleopatra's Pool - Spring of Juba.jpg",
+    "by": "Ahmed Emad Hamdy",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Cleopatra%27s_Pool_-_Spring_of_Juba.jpg",
+    "alt": "ヤシの林の中の丸いクレオパトラの泉を上から見たところ",
+    "w": 3992,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Cleopatra%27s_Pool_-_Spring_of_Juba.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Cleopatra%27s_Pool_-_Spring_of_Juba.jpg/250px-Cleopatra%27s_Pool_-_Spring_of_Juba.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Cleopatra%27s_Pool_-_Spring_of_Juba.jpg/500px-Cleopatra%27s_Pool_-_Spring_of_Juba.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Cleopatra%27s_Pool_-_Spring_of_Juba.jpg/960px-Cleopatra%27s_Pool_-_Spring_of_Juba.jpg"
+    }
+   },
+   "scene": {
+    "id": "jX6NIopOoLY@2340#place",
+    "video": "jX6NIopOoLY",
+    "t": 2340,
+    "url": "https://www.youtube.com/watch?v=jX6NIopOoLY&t=2340s"
+   }
+  },
+  {
+   "key": "fatnas",
+   "town": "siwa",
+   "name": "ファトナス島（ファンタジー島）",
+   "local": {
+    "text": "جزيرة فطناس",
+    "roman": "Fatnas Island",
+    "src": [
+     {
+      "name": "Wikipedia（アラビア語）「واحة سيوة」",
+      "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "町の西6kmにあり、シワ湖が土でうまり、岸とつながった島。温泉が湧き、緑のなかのカフェで紅茶を飲みながら、湖に沈む夕日を見られる。",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": {
+    "facts": [
+     {
+      "id": "cisSYeOGDUE@390#place",
+      "ref": "05-11 0:06:30",
+      "video": "cisSYeOGDUE",
+      "t": 390,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=390s"
+     },
+     {
+      "id": "x6s9FF_lNlI@1630#move",
+      "ref": "05-10 0:27:10",
+      "video": "x6s9FF_lNlI",
+      "t": 1630,
+      "kind": "move",
+      "url": "https://www.youtube.com/watch?v=x6s9FF_lNlI&t=1630s"
+     },
+     {
+      "id": "x6s9FF_lNlI@1935#fact",
+      "ref": "05-10 0:32:15",
+      "video": "x6s9FF_lNlI",
+      "t": 1935,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=x6s9FF_lNlI&t=1935s"
+     }
+    ]
+   },
+   "lat": 29.192554,
+   "lon": 25.479378,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「جزيرة فطناس」",
+     "url": "https://www.openstreetmap.org/way/236341658",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "行きかた",
+     "text": "町から自転車ですぐ。トゥクトゥクの往復は250〜400ポンド（約740〜1,190円。待ち時間こみ）",
+     "src": [
+      {
+       "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+       "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "島のカフェ",
+     "text": "シワの紅茶と生ジュースを出す",
+     "src": [
+      {
+       "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+       "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "注意",
+     "text": "虫が多い。虫よけを持って行く",
+     "src": [
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Fatnas+Island+Siwa+Oasis",
+   "links": {
+    "todo": [
+     "fatnas"
+    ]
+   },
+   "photo": {
+    "file": "Fatnas Island 2025 (12654).jpg",
+    "by": "Amr F.Nagy",
+    "lic": "PD",
+    "page": "https://commons.wikimedia.org/wiki/File:Fatnas_Island_2025_(12654).jpg",
+    "alt": "夕焼けの湖に向かってヤシの木と椅子が並ぶファトナス島",
+    "w": 4000,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Fatnas_Island_2025_(12654).jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Fatnas_Island_2025_%2812654%29.jpg/250px-Fatnas_Island_2025_%2812654%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Fatnas_Island_2025_%2812654%29.jpg/500px-Fatnas_Island_2025_%2812654%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Fatnas_Island_2025_%2812654%29.jpg/960px-Fatnas_Island_2025_%2812654%29.jpg"
+    }
+   },
+   "scene": {
+    "id": "cisSYeOGDUE@390#place",
+    "video": "cisSYeOGDUE",
+    "t": 390,
+    "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=390s"
+   }
+  },
+  {
+   "key": "saltpools",
+   "town": "siwa",
+   "name": "塩湖（塩の池）",
+   "local": {
+    "text": "بحيرات الملح",
+    "roman": "Buhayrat al-Milh",
+    "src": [
+     {
+      "name": "Wikipedia（アラビア語）「واحة سيوة」",
+      "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "塩を掘った跡に地下の泉の水がたまった池で、ふちに塩の結晶が白く固まっている。ミネラルの多い水は肌によいと言われ、昔から使われてきた。エメラルドグリーンの水に浮かべる。",
+    "src": [
+     {
+      "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+      "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+      "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": {
+    "facts": [
+     {
+      "id": "TI2MBw1UTEQ@130#fact",
+      "ref": "05-10 0:02:10",
+      "video": "TI2MBw1UTEQ",
+      "t": 130,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=TI2MBw1UTEQ&t=130s"
+     },
+     {
+      "id": "dRodwhG8esg@545#fact",
+      "ref": "05-10 0:09:05",
+      "video": "dRodwhG8esg",
+      "t": 545,
+      "kind": "fact",
+      "url": "https://www.youtube.com/watch?v=dRodwhG8esg&t=545s"
+     },
+     {
+      "id": "dRodwhG8esg@490#caution",
+      "ref": "05-10 0:08:10",
+      "video": "dRodwhG8esg",
+      "t": 490,
+      "kind": "caution",
+      "url": "https://www.youtube.com/watch?v=dRodwhG8esg&t=490s"
+     },
+     {
+      "id": "dRodwhG8esg@35#caution",
+      "ref": "05-10 0:00:35",
+      "video": "dRodwhG8esg",
+      "t": 35,
+      "kind": "caution",
+      "url": "https://www.youtube.com/watch?v=dRodwhG8esg&t=35s"
+     },
+     {
+      "id": "b0j3eqiK4jY@215#place",
+      "ref": "05-10 0:03:35",
+      "video": "b0j3eqiK4jY",
+      "t": 215,
+      "kind": "place",
+      "url": "https://www.youtube.com/watch?v=b0j3eqiK4jY&t=215s"
+     },
+     {
+      "id": "dRodwhG8esg@455#quote",
+      "ref": "05-10 0:07:35",
+      "video": "dRodwhG8esg",
+      "t": 455,
+      "kind": "quote",
+      "url": "https://www.youtube.com/watch?v=dRodwhG8esg&t=455s"
+     }
+    ]
+   },
+   "lat": 29.203957,
+   "lon": 25.614722,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Salt pool」",
+     "url": "https://www.openstreetmap.org/node/9276239217",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "入場",
+     "text": "無料（かかるのは行くための車賃だけ）",
+     "src": [
+      {
+       "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+       "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "行きかた",
+     "text": "シャーリーから車で10分ほど",
+     "src": [
+      {
+       "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+       "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "入りかた",
+     "text": "浮くだけで、飛び込まない。水は案内の人が用意した水で洗い流す。更衣室は無く、塩の山のかげで着替える。塩の結晶は鋭いので、ひものあるサンダルで",
+     "src": [
+      {
+       "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+       "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Siwa+salt+pools+Siwa+Oasis",
+   "links": {
+    "todo": [
+     "saltpool"
+    ]
+   },
+   "photo": {
+    "file": "Siwa salt pools 18.jpg",
+    "by": "Marsupium",
+    "lic": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Siwa_salt_pools_18.jpg",
+    "alt": "岩に囲まれた青緑色の塩の池",
+    "w": 3264,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Siwa_salt_pools_18.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Siwa_salt_pools_18.jpg/250px-Siwa_salt_pools_18.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Siwa_salt_pools_18.jpg/500px-Siwa_salt_pools_18.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Siwa_salt_pools_18.jpg/960px-Siwa_salt_pools_18.jpg"
+    }
+   },
+   "scene": {
+    "id": "dRodwhG8esg@455#quote",
+    "video": "dRodwhG8esg",
+    "t": 455,
+    "url": "https://www.youtube.com/watch?v=dRodwhG8esg&t=455s"
+   }
+  },
+  {
+   "key": "lake",
+   "town": "siwa",
+   "name": "シワ湖と渡り鳥",
+   "local": {
+    "text": "بحيرة سيوة",
+    "roman": "Buhayrat Siwa",
+    "src": [
+     {
+      "name": "Wikipedia（アラビア語）「واحة سيوة」",
+      "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "町のまわりにある大きな塩の湖。水は塩辛くて畑には使えないが、渡り鳥が集まる。農業の排水が流れこんでできた湖だ。",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikipédia「Oasis de Siwa」",
+      "url": "https://fr.wikipedia.org/wiki/Oasis_de_Siwa",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 29.215498,
+   "lon": 25.468973,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「بحيرة سيوة」",
+     "url": "https://www.openstreetmap.org/relation/3179841",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Lake+Siwa+Siwa+Oasis",
+   "photo": {
+    "file": "Lake in siwa.jpg",
+    "by": "Mohamed.ibr.abdelraouf",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Lake_in_siwa.jpg",
+    "alt": "砂丘の下に広がる湖と、岸に生えた葦",
+    "w": 4658,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Lake_in_siwa.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Lake_in_siwa.jpg/250px-Lake_in_siwa.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Lake_in_siwa.jpg/500px-Lake_in_siwa.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Lake_in_siwa.jpg/960px-Lake_in_siwa.jpg"
+    }
+   }
+  },
+  {
+   "key": "atiq",
+   "town": "siwa",
+   "name": "古いモスク（アティーク・モスク）",
+   "local": {
+    "text": "المسجد العتيق",
+    "roman": "Al-Masjid al-Atiq",
+    "src": [
+     {
+      "name": "Wikipedia「Atiq Mosque (Siwa)」",
+      "url": "https://en.wikipedia.org/wiki/Atiq_Mosque_(Siwa)",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "シャーリーの頂上にあるシワでいちばん古いモスクで、1106〜1107年に建った。泥で建てたものとしてはアフリカでいちばん古いとされる。ケルシェフとヤシの幹で作り、窓はオリーブの木の幹。直しが2011年と2015年に入った。",
+    "src": [
+     {
+      "name": "Wikipedia「Atiq Mosque (Siwa)」",
+      "url": "https://en.wikipedia.org/wiki/Atiq_Mosque_(Siwa)",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 29.201657,
+   "lon": 25.519115,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「الجامع العتيق」",
+     "url": "https://www.openstreetmap.org/way/1316216953",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Atiq+Mosque+Siwa+Siwa+Oasis",
+   "photo": {
+    "file": "SiwaShaliMosque.jpg",
+    "by": "Roland Unger",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:SiwaShaliMosque.jpg",
+    "alt": "シャーリーの古い家々の上に高く立つ、れんが色のミナレット",
+    "w": 533,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:SiwaShaliMosque.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/SiwaShaliMosque.jpg/250px-SiwaShaliMosque.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/SiwaShaliMosque.jpg/500px-SiwaShaliMosque.jpg"
+    }
+   }
+  },
+  {
+   "key": "umm",
+   "town": "siwa",
+   "name": "ウンム・ウベイダ神殿",
+   "local": {
+    "text": "أم عبيدة",
+    "roman": "Umm Ubayda",
+    "src": [
+     {
+      "name": "Wikipedia（アラビア語）「واحة سيوة」",
+      "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "アモン神殿の南400mにある神殿の跡で、紀元前380年ごろにネクタネボ王が建てたとされる。1897年にオスマンの総督が、石を警察署に使おうと爆破した。いまは壁が1枚と、大きな石のかけらが残るだけ。",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 29.201719,
+   "lon": 25.544791,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「أم عبيدة」",
+     "url": "https://www.openstreetmap.org/node/1894542034",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Umm+Ubayda+Temple+Siwa+Siwa+Oasis",
+   "photo": {
+    "file": "SiwaUbeidaWithPalmTree.jpg",
+    "by": "Roland Unger",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:SiwaUbeidaWithPalmTree.jpg",
+    "alt": "ヤシの木のそばに残るウンム・ウベイダ神殿の石積み",
+    "w": 530,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:SiwaUbeidaWithPalmTree.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/SiwaUbeidaWithPalmTree.jpg/250px-SiwaUbeidaWithPalmTree.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/SiwaUbeidaWithPalmTree.jpg/500px-SiwaUbeidaWithPalmTree.jpg"
+    }
+   }
+  },
+  {
+   "key": "dakrour",
+   "town": "siwa",
+   "name": "ダクルール山",
+   "local": {
+    "text": "جبل الدكرور",
+    "roman": "Gebel Dakrour",
+    "src": [
+     {
+      "name": "Wikipedia（アラビア語）「واحة سيوة」",
+      "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "町の南東4kmの石灰岩の崖で、登ると眺めがいい。熱い砂に20分うまると、リウマチによいとされる。毎年10月には、シワの人が集まる祭り（シヤーハ）が開かれる。",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Wikipedia「Siwa Oasis」",
+      "url": "https://en.wikipedia.org/wiki/Siwa_Oasis",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 29.187676,
+   "lon": 25.553346,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「جبل الدكرور」",
+     "url": "https://www.openstreetmap.org/node/1894542518",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Gebel+Dakrour+Siwa+Oasis",
+   "photo": {
+    "file": "SiwaDakrurGebel2.jpg",
+    "by": "Roland Unger",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:SiwaDakrurGebel2.jpg",
+    "alt": "ヤシ畑の向こうにそびえる平らな頂の岩山",
+    "w": 800,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:SiwaDakrurGebel2.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/SiwaDakrurGebel2.jpg/250px-SiwaDakrurGebel2.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/SiwaDakrurGebel2.jpg/500px-SiwaDakrurGebel2.jpg"
+    }
+   }
+  },
+  {
+   "key": "birwahed",
+   "town": "siwa",
+   "name": "ビル・ワヒド（砂漠の泉）",
+   "local": {
+    "text": "Biʾr Wahid",
+    "roman": "Bir Wahid",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "町の南西15kmの、砂丘に囲まれた湖と庭。泉が30℃の池をつくり、泳げる。含まれるミネラルで水着やタオルが染まる。近くの湖の水は冷たい。まるで絵に描いたようなオアシス。",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 29.127362,
+   "lon": 25.439312,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Bir Wahed Cold Spring بير واحد العين الباردة」",
+     "url": "https://www.openstreetmap.org/way/94967684",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "設備",
+     "text": "砂漠の休憩所で、無料の席・温泉（35℃ほど）・更衣室・簡単なシャワー・トイレ・軽食のカフェ・小さなみやげ物店がある",
+     "src": [
+      {
+       "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+       "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "許可料",
+     "text": "国立公園の許可料が要る。外国人は1人1日10ドル（約1,600円）。砂漠へは案内の人と行く",
+     "src": [
+      {
+       "name": "Siwawi「Prices」（2026年10月25日更新）",
+       "url": "https://www.siwawi.com/en/prices",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Siwawi「Frequently Asked Questions」",
+       "url": "https://www.siwawi.com/en/faqs",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Bir+Wahed+Siwa+Siwa+Oasis",
+   "links": {
+    "todo": [
+     "safari"
+    ]
+   },
+   "photo": {
+    "file": "SiwaBirWahid.jpg",
+    "by": "Roland Unger",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:SiwaBirWahid.jpg",
+    "alt": "砂丘に囲まれた丸い泉のビル・ワヒド",
+    "w": 800,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:SiwaBirWahid.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/SiwaBirWahid.jpg/250px-SiwaBirWahid.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/SiwaBirWahid.jpg/500px-SiwaBirWahid.jpg"
+    }
+   }
+  },
+  {
+   "key": "shuruf",
+   "town": "siwa",
+   "name": "アブ・シュルーフ",
+   "local": {
+    "text": "أبو شروف",
+    "roman": "Abu Shuruf",
+    "src": [
+     {
+      "name": "Wikipedia（アラビア語）「واحة سيوة」",
+      "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "ローマ時代の泉で、真水で泳げる。砂漠のツアーでは、ここで泳いで昼ごはんを食べる行程が組まれる。",
+    "src": [
+     {
+      "name": "Siwawi「Travel with Siwawi」（行程の例）",
+      "url": "https://www.siwawi.com/en/services",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 29.182889,
+   "lon": 25.743379,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「عين أبو شروف」",
+     "url": "https://www.openstreetmap.org/node/1102251186",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Abu+Shuruf+Siwa+Siwa+Oasis",
+   "photo": {
+    "file": "SiwaShurufWell.jpg",
+    "by": "Roland Unger",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:SiwaShurufWell.jpg",
+    "alt": "ヤシのそばに水をたたえたアブ・シュルーフの泉",
+    "w": 800,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:SiwaShurufWell.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/SiwaShurufWell.jpg/250px-SiwaShurufWell.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/SiwaShurufWell.jpg/500px-SiwaShurufWell.jpg"
+    }
+   }
+  },
+  {
+   "key": "zeitun",
+   "town": "siwa",
+   "name": "ザイトゥーン村とオリーブ搾り",
+   "local": {
+    "text": "الزيتون",
+    "roman": "El-Zeitun",
+    "src": [
+     {
+      "name": "Wikipedia（アラビア語）「واحة سيوة」",
+      "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "オリーブの搾油で知られる村で、近くには双子の塩湖がある。ツアーの行程の中でシャーリーへ戻る途中に寄る。",
+    "src": [
+     {
+      "name": "Siwawi「Travel with Siwawi」（行程の例）",
+      "url": "https://www.siwawi.com/en/services",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 29.176042,
+   "lon": 25.733301,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「بركة زيتون」",
+     "url": "https://www.openstreetmap.org/relation/16499969",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=El+Zeitun+Siwa+Siwa+Oasis",
+   "photo": {
+    "file": "SiwaZeitunOilPress.jpg",
+    "by": "Roland Unger",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:SiwaZeitunOilPress.jpg",
+    "alt": "古い石臼が残るザイトゥーンの搾油所",
+    "w": 800,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:SiwaZeitunOilPress.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/SiwaZeitunOilPress.jpg/250px-SiwaZeitunOilPress.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/SiwaZeitunOilPress.jpg/500px-SiwaZeitunOilPress.jpg"
+    }
+   }
+  },
+  {
+   "key": "maraqi",
+   "town": "siwa",
+   "name": "マラキ（西の小さなオアシス）",
+   "local": {
+    "text": "المراقي",
+    "roman": "El-Maraqi",
+    "src": [
+     {
+      "name": "Wikipedia（アラビア語）「واحة سيوة」",
+      "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "町の西30〜35kmにある小さなオアシスで、岩の墓と神殿の跡が点々とある。畑は肥えているが、取り囲む湖の水はとても塩辛い。人類の足跡の化石も見つかっている。",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 29.238,
+   "lon": 25.325,
+   "coord_src": [
+    {
+     "name": "Wikivoyage「Siwa」",
+     "url": "https://en.wikivoyage.org/wiki/Siwa",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "注意",
+     "text": "リビアの国境に近く、軍に見学を止められることがある。リビア国境地帯は外務省が渡航中止勧告（レベル3）。シワのオアシスはレベル1",
+     "src": [
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "外務省 海外安全ホームページ（エジプトの危険情報。2026年9月11日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pchazardspecificinfo_2026T082.html",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "行きかた",
+     "text": "車と案内の人（4WDは1日5,000ポンド。マラキもアブ・シュルーフも行ける）",
+     "src": [
+      {
+       "name": "Siwawi「Prices」（2026年10月25日更新）",
+       "url": "https://www.siwawi.com/en/prices",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=El+Maraqi+Siwa+Siwa+Oasis",
+   "photo": {
+    "file": "SiwaMaraqiButte.jpg",
+    "by": "Roland Unger",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:SiwaMaraqiButte.jpg",
+    "alt": "平らな頂の岩山が塩の池の向こうに立つマラキ",
+    "w": 800,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:SiwaMaraqiButte.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/SiwaMaraqiButte.jpg/250px-SiwaMaraqiButte.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/SiwaMaraqiButte.jpg/500px-SiwaMaraqiButte.jpg"
+    }
+   }
+  },
+  {
+   "key": "bilad",
+   "town": "siwa",
+   "name": "ビラド・エル・ルーム（岩の墓と神殿の跡）",
+   "local": {
+    "text": "بلاد الروم",
+    "roman": "Bilad er-Rum",
+    "src": [
+     {
+      "name": "Wikipedia（アラビア語）「واحة سيوة」",
+      "url": "https://ar.wikipedia.org/wiki/%D9%88%D8%A7%D8%AD%D8%A9_%D8%B3%D9%8A%D9%88%D8%A9",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "町の西30kmにある、岩の墓がたくさんあり、ドーリア式の神殿が崩れて残る場所。アレクサンドロス大王の墓だと言われることがあるが、そうではない。",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 29.2284,
+   "lon": 25.407,
+   "coord_src": [
+    {
+     "name": "Wikivoyage「Siwa」",
+     "url": "https://en.wikivoyage.org/wiki/Siwa",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "注意",
+     "text": "リビア国境に近く、軍に見学を止められることがある",
+     "src": [
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Bilad+er-Rum+Siwa+Siwa+Oasis",
+   "photo": {
+    "file": "SiwaBiladTombs.jpg",
+    "by": "Roland Unger",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:SiwaBiladTombs.jpg",
+    "alt": "岩山の斜面に掘られた、ビラド・エル・ルームの墓",
+    "w": 800,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:SiwaBiladTombs.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/SiwaBiladTombs.jpg/250px-SiwaBiladTombs.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/SiwaBiladTombs.jpg/500px-SiwaBiladTombs.jpg"
+    }
+   }
+  },
+  {
+   "key": "duheiba",
+   "town": "siwa",
+   "name": "アイン・ドゥヘイバ（西の村の墓）",
+   "rank": 3,
+   "what": {
+    "text": "町の西25kmの村で、ギリシャ・ローマ時代の墓がある。",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 29.2336,
+   "lon": 25.4384,
+   "coord_src": [
+    {
+     "name": "Wikivoyage「Siwa」",
+     "url": "https://en.wikivoyage.org/wiki/Siwa",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Ain+Duheiba+Siwa+Siwa+Oasis",
+   "photo": {
+    "file": "SiwaDuheibaViewSouthWest.jpg",
+    "by": "Roland Unger",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:SiwaDuheibaViewSouthWest.jpg",
+    "alt": "岩山の上から見渡すドゥヘイバの眺め",
+    "w": 1800,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:SiwaDuheibaViewSouthWest.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/SiwaDuheibaViewSouthWest.jpg/250px-SiwaDuheibaViewSouthWest.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/SiwaDuheibaViewSouthWest.jpg/500px-SiwaDuheibaViewSouthWest.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/SiwaDuheibaViewSouthWest.jpg/960px-SiwaDuheibaViewSouthWest.jpg"
+    }
+   }
+  },
+  {
+   "key": "museum",
+   "town": "siwa",
+   "name": "シワの歴史の小さな博物館",
+   "rank": 3,
+   "what": {
+    "text": "床が塩でできたレストラン、テケイェット・エラミールの中にある、シワの歴史の小さな博物館。",
+    "src": [
+     {
+      "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+      "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 29.204297,
+   "lon": 25.519767,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Tekeyet Elamir」",
+     "url": "https://www.openstreetmap.org/node/11611483758",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Tekeyet+Elamir+Siwa+Oasis"
+  },
+  {
+   "key": "market",
+   "town": "siwa",
+   "name": "シャーリー前の市場とみやげ物",
+   "local": {
+    "text": "ميدان السوق",
+    "roman": "Midan es-Souq",
+    "src": [
+     {
+      "name": "Wanderlog「Siwa Restaurants, Cafés, and Shops」（2026年7月29日更新）",
+      "url": "https://wanderlog.com/list/geoCategory/205561",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "シャーリーの入口に、みやげ物の通りがある。刺繍・ランプ・バスソルト・瓶詰めのオリーブとオリーブオイルが並ぶ。夜9時ごろも開いている。",
+    "src": [
+     {
+      "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+      "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 29.201074,
+   "lon": 25.518377,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「قلعة شالى」",
+     "url": "https://www.openstreetmap.org/way/179115007",
+     "seen": "2026-12-04"
+    }
+   ],
+   "info": [
+    {
+     "label": "デーツの店",
+     "text": "デーツ専門の店が市場の広場のまわりに集まっている",
+     "src": [
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Siwa+market+square+Siwa+Oasis",
+   "links": {
+    "buy": [
+     "embroidery",
+     "lamps",
+     "bathsalt",
+     "oliveoil",
+     "dates"
+    ]
+   },
+   "photo": {
+    "file": "Salt lanterns.jpg",
+    "by": "Sara Nabih",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Salt_lanterns.jpg",
+    "alt": "塩のランプが灯る、みやげ物の店の中",
+    "w": 1728,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Salt_lanterns.jpg",
+      "seen": "2026-12-04"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Salt_lanterns.jpg/250px-Salt_lanterns.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Salt_lanterns.jpg/500px-Salt_lanterns.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Salt_lanterns.jpg/960px-Salt_lanterns.jpg"
+    }
+   }
+  }
+ ],
+ "eat": {
+  "kinds": [
+   {
+    "key": "local",
+    "name": "エジプトの料理"
+   },
+   {
+    "key": "quick",
+    "name": "安く手早く"
+   },
+   {
+    "key": "sweets",
+    "name": "甘いもの"
+   },
+   {
+    "key": "drinks",
+    "name": "飲み物"
+   }
+  ],
+  "items": [
+   {
+    "key": "koshary",
+    "name": "コシャリ（豆と米とパスタの混ぜごはん）",
+    "local": {
+     "text": "Koshary",
+     "roman": "Koshary",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local",
+     "quick"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "レンズ豆・米・マカロニなどを混ぜた料理で、国民食と考える人もいる。フライドオニオンをのせる。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Wikipedia（日本語）「コシャリ」",
+       "url": "https://ja.wikipedia.org/wiki/%E3%82%B3%E3%82%B7%E3%83%A3%E3%83%AA",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "ful",
+    "name": "フール・ミダンメス（そら豆の煮込み）",
+    "local": {
+     "text": "Ful medames",
+     "roman": "Ful medames",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local",
+     "quick"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "そら豆をつぶして煮た、エジプトでいちばん人気の料理の1つ。パン（エイシュ・バラディ）にのせて食べる。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "abdu",
+      "name": "アブドゥ・レストラン（町の中心）",
+      "local": "Abdu Restaurant",
+      "area": "siwa",
+      "lat": 29.202326,
+      "lon": 25.520534,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「مطعم عبده」",
+        "url": "https://www.openstreetmap.org/node/6121187691",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "町の中心にある食堂で、毎日8時から1時まで。1人200〜400ポンド（2026年10月）。トマトのフール・ファラフェル・ミックスグリル・鶏のオリーブ煮・クスクス・ピザ・パスタが載っている（2026年7月）。",
+       "src": [
+        {
+         "name": "Restaurant Guru「Abdu Restaurant」（2026年10月22日更新）",
+         "url": "https://restaurantguru.com/mtam-abdh-Siwa-Oasis",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "Wanderlog「Siwa Restaurants, Cafés, and Shops」（2026年7月29日更新）",
+         "url": "https://wanderlog.com/list/geoCategory/205561",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Abdu+Restaurant+Siwa+Oasis"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "taameya",
+    "name": "ターメイヤ（そら豆のコロッケ）",
+    "local": {
+     "text": "Ta'ameya",
+     "roman": "Ta'ameya",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local",
+     "quick"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "そら豆で作るエジプトのファラフェル。生のトマト・ゴマのペースト（タヒーナ）・ルッコラを添える。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "abdu",
+      "name": "アブドゥ・レストラン（町の中心）",
+      "local": "Abdu Restaurant",
+      "area": "siwa",
+      "lat": 29.202326,
+      "lon": 25.520534,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「مطعم عبده」",
+        "url": "https://www.openstreetmap.org/node/6121187691",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "町の中心にある食堂で、毎日8時から1時まで。1人200〜400ポンド（2026年10月）。トマトのフール・ファラフェル・ミックスグリル・鶏のオリーブ煮・クスクス・ピザ・パスタが載っている（2026年7月）。",
+       "src": [
+        {
+         "name": "Restaurant Guru「Abdu Restaurant」（2026年10月22日更新）",
+         "url": "https://restaurantguru.com/mtam-abdh-Siwa-Oasis",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "Wanderlog「Siwa Restaurants, Cafés, and Shops」（2026年7月29日更新）",
+         "url": "https://wanderlog.com/list/geoCategory/205561",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Abdu+Restaurant+Siwa+Oasis"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "molokhiya",
+    "name": "モロヘイヤのスープ",
+    "local": {
+     "text": "Molokhiya",
+     "roman": "Molokhiya",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "刻んだモロヘイヤ（ジュートの葉）を、にんにくとコリアンダーを炒めたものと煮る緑のスープ。鶏やうさぎを合わせることもある。モロヘイヤはシワの畑でも育てられている。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "FAO GIAHS「Dates production System in Siwa Oasis, Egypt」",
+       "url": "https://www.fao.org/giahs/giahs-around-the-world/egypt-siwa-oasis-dates-system/en",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false,
+    "pork_note": {
+     "text": "鶏やうさぎを合わせる作りが書かれている。豚は書かれていない。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   },
+   {
+    "key": "feteer",
+    "name": "フェティール・メシャルテト（層のパイ）",
+    "local": {
+     "text": "Feteer meshaltet",
+     "roman": "Feteer meshaltet",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local",
+     "quick"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "薄く伸ばした生地を何層にも重ねて焼く、パイのようなパン。肉や野菜を挟んだおかず系と、甘い作りがある。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": {
+     "facts": [
+      {
+       "id": "DldXnHtl2RI@1410#food",
+       "ref": "05-13 0:23:30",
+       "video": "DldXnHtl2RI",
+       "t": 1410,
+       "kind": "food",
+       "url": "https://www.youtube.com/watch?v=DldXnHtl2RI&t=1410s"
+      }
+     ]
+    },
+    "pork_note": {
+     "text": "肉の種類は出どころに書かれていない。店で確かめる。",
+     "src": [
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "scene": {
+     "id": "DldXnHtl2RI@1410#food",
+     "video": "DldXnHtl2RI",
+     "t": 1410,
+     "url": "https://www.youtube.com/watch?v=DldXnHtl2RI&t=1410s"
+    }
+   },
+   {
+    "key": "eish",
+    "name": "エイシュ・バラディ（ふくらむ丸いパン）",
+    "local": {
+     "text": "Eish baladi",
+     "roman": "Eish baladi",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local",
+     "quick"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "厚めで、中が空洞になるピタ。どの食事にも添えて、料理をすくったり、ケバブやファラフェルを包んだりする。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "kofta",
+    "name": "コフタとケバブ（炭火の串焼き）",
+    "local": {
+     "text": "Kofta & Kabab",
+     "roman": "Kofta & Kabab",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "羊や牛を炭で焼いた料理で、ムシュウィヤートと呼ばれる。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false,
+    "pork_note": {
+     "text": "羊と牛が多いと書かれている。店で確かめる。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   },
+   {
+    "key": "pigeon",
+    "name": "ハマーム・マフシー（鳩の詰め物）",
+    "local": {
+     "text": "Hamam mahshi",
+     "roman": "Hamam mahshi",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "鳩・鶏・鴨は、エジプトでよく食べる肉。シワのレストランの献立にも、詰め物をした鳩が載る。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "mahshi",
+    "name": "マフシー（米を詰めた野菜）",
+    "local": {
+     "text": "Mahshi",
+     "roman": "Mahshi",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "米を詰めた野菜やぶどうの葉の料理。エジプト料理の代表の1つ。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false,
+    "pork_note": {
+     "text": "米と野菜の詰め物。肉が入る作りは出どころに書かれていない。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   },
+   {
+    "key": "couscous",
+    "name": "クスクス",
+    "local": {
+     "text": "Couscous",
+     "roman": "Couscous",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "シワの食堂の献立に、野菜の煮込み・肉・サラダと並んで載る。",
+     "src": [
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Wanderlog「Siwa Restaurants, Cafés, and Shops」（2026年7月29日更新）",
+       "url": "https://wanderlog.com/list/geoCategory/205561",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "abdu",
+      "name": "アブドゥ・レストラン（町の中心）",
+      "local": "Abdu Restaurant",
+      "area": "siwa",
+      "lat": 29.202326,
+      "lon": 25.520534,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「مطعم عبده」",
+        "url": "https://www.openstreetmap.org/node/6121187691",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "町の中心にある食堂で、毎日8時から1時まで。1人200〜400ポンド（2026年10月）。トマトのフール・ファラフェル・ミックスグリル・鶏のオリーブ煮・クスクス・ピザ・パスタが載っている（2026年7月）。",
+       "src": [
+        {
+         "name": "Restaurant Guru「Abdu Restaurant」（2026年10月22日更新）",
+         "url": "https://restaurantguru.com/mtam-abdh-Siwa-Oasis",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "Wanderlog「Siwa Restaurants, Cafés, and Shops」（2026年7月29日更新）",
+         "url": "https://wanderlog.com/list/geoCategory/205561",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Abdu+Restaurant+Siwa+Oasis"
+     }
+    ],
+    "went": false,
+    "pork_note": {
+     "text": "肉の種類は出どころに書かれていない。店で確かめる。",
+     "src": [
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   },
+   {
+    "key": "hummus",
+    "name": "フムスとサラダ（前菜）",
+    "local": {
+     "text": "Hummus",
+     "roman": "Hummus",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "エジプトの食事は、パンと一緒に、サラダ・フムス・チーズなどの前菜から始まる。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "domiati",
+    "name": "ドゥミヤーティ（白いチーズ）",
+    "local": {
+     "text": "Domiati",
+     "roman": "Domiati",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "エジプトでいちばん食べられている白いチーズ。エジプトのチーズ作りは第1王朝の時代までさかのぼる。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "shawarma",
+    "name": "シャワルマ（肉のそぎ切りを巻いたもの）",
+    "local": {
+     "text": "Shawarma",
+     "roman": "Shawarma",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "quick"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "エジプトの屋台や食堂でよく見る、肉のそぎ切りを巻いた軽食。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false,
+    "pork_note": {
+     "text": "肉の種類は出どころに書かれていない。店で確かめる。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   },
+   {
+    "key": "dates",
+    "name": "シワのデーツ",
+    "local": {
+     "text": "Dates",
+     "roman": "Dates",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets",
+     "quick"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "シワのナツメヤシの実。エジプトの生産のおよそ2%がシワでとれる。デーツ専門の店が、市場の広場のまわりにある。",
+     "src": [
+      {
+       "name": "FAO GIAHS「Dates production System in Siwa Oasis, Egypt」",
+       "url": "https://www.fao.org/giahs/giahs-around-the-world/egypt-siwa-oasis-dates-system/en",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": {
+     "facts": [
+      {
+       "id": "DldXnHtl2RI@95#food",
+       "ref": "05-13 0:01:35",
+       "video": "DldXnHtl2RI",
+       "t": 95,
+       "kind": "food",
+       "url": "https://www.youtube.com/watch?v=DldXnHtl2RI&t=95s"
+      },
+      {
+       "id": "cisSYeOGDUE@555#price",
+       "ref": "05-11 0:09:15",
+       "video": "cisSYeOGDUE",
+       "t": 555,
+       "kind": "price",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=555s"
+      },
+      {
+       "id": "cisSYeOGDUE@580#price",
+       "ref": "05-11 0:09:40",
+       "video": "cisSYeOGDUE",
+       "t": 580,
+       "kind": "price",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=580s"
+      },
+      {
+       "id": "cisSYeOGDUE@1280#caution",
+       "ref": "05-11 0:21:20",
+       "video": "cisSYeOGDUE",
+       "t": 1280,
+       "kind": "caution",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=1280s"
+      }
+     ]
+    },
+    "scene": {
+     "id": "DldXnHtl2RI@95#food",
+     "video": "DldXnHtl2RI",
+     "t": 95,
+     "url": "https://www.youtube.com/watch?v=DldXnHtl2RI&t=95s"
+    }
+   },
+   {
+    "key": "stuffeddates",
+    "name": "アーモンドやチョコを詰めたデーツ",
+    "local": {
+     "text": "Dates",
+     "roman": "Dates",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets",
+     "quick"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "普通のデーツのほかに、アーモンドやチョコレートを詰めたものも売られている。",
+     "src": [
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "datecake",
+    "name": "デーツとチョコレートのケーキ",
+    "local": {
+     "text": "Date chocolate cake",
+     "roman": "Date chocolate cake",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "シャーリーの入口の食堂のデザートとして、コナファとともに挙げられている。",
+     "src": [
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "olives",
+    "name": "シワのオリーブ",
+    "local": {
+     "text": "Olives",
+     "roman": "Olives",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "local",
+     "quick"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "シワはオリーブの産地で、1年の収穫は2万7,500トン。瓶詰めのオリーブも店に多い。",
+     "src": [
+      {
+       "name": "FAO GIAHS「Dates production System in Siwa Oasis, Egypt」",
+       "url": "https://www.fao.org/giahs/giahs-around-the-world/egypt-siwa-oasis-dates-system/en",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+       "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "ola",
+      "name": "オラ・レストラン（ヤシの木ホテルの前）",
+      "local": "OLA restaurant",
+      "area": "siwa",
+      "lat": 29.201033,
+      "lon": 25.521661,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Ola restaurant」",
+        "url": "https://www.openstreetmap.org/node/11608500798",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "中庭の席のあるレストランで、毎日12時から23時。1人200〜400ポンド（2026年9月）。献立には、鶏のオリーブ煮・ザクロの糖蜜の鶏・ローズマリーの鶏・スパゲッティ・朝食・ラクダ肉などが載っている（2026年7月）。",
+       "src": [
+        {
+         "name": "Restaurant Guru「OLA restaurant」（2026年9月24日更新）",
+         "url": "https://restaurantguru.com/Ola-restaurant-Siwa-Oasis",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "Wanderlog「Siwa Restaurants, Cafés, and Shops」（2026年7月29日更新）",
+         "url": "https://wanderlog.com/list/geoCategory/205561",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=OLA+restaurant+Siwa+Oasis"
+     }
+    ],
+    "went": {
+     "facts": [
+      {
+       "id": "cisSYeOGDUE@640#price",
+       "ref": "05-11 0:10:40",
+       "video": "cisSYeOGDUE",
+       "t": 640,
+       "kind": "price",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=640s"
+      },
+      {
+       "id": "cisSYeOGDUE@650#caution",
+       "ref": "05-11 0:10:50",
+       "video": "cisSYeOGDUE",
+       "t": 650,
+       "kind": "caution",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=650s"
+      },
+      {
+       "id": "cisSYeOGDUE@840#food",
+       "ref": "05-11 0:14:00",
+       "video": "cisSYeOGDUE",
+       "t": 840,
+       "kind": "food",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=840s"
+      },
+      {
+       "id": "cisSYeOGDUE@1180#fact",
+       "ref": "05-11 0:19:40",
+       "video": "cisSYeOGDUE",
+       "t": 1180,
+       "kind": "fact",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=1180s"
+      }
+     ]
+    },
+    "scene": {
+     "id": "cisSYeOGDUE@840#food",
+     "video": "cisSYeOGDUE",
+     "t": 840,
+     "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=840s"
+    }
+   },
+   {
+    "key": "konafa",
+    "name": "コナファ（細い麺の菓子）",
+    "local": {
+     "text": "Kunafa",
+     "roman": "Kunafa",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "細い麺状の生地にナッツやクリームを詰めた菓子。ラマダンの季節の定番でもある。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "basbousa",
+    "name": "バスブーサ（セモリナのケーキ）",
+    "local": {
+     "text": "Basbousa",
+     "roman": "Basbousa",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "セモリナ・砂糖・バター・ナッツで作る、エジプトの定番の菓子。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "qatayef",
+    "name": "カターイフ（ラマダンの菓子）",
+    "local": {
+     "text": "Qatayef",
+     "roman": "Qatayef",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ラマダンに、日没の食事の席に出る菓子。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "baklava",
+    "name": "バクラワ（ナッツのパイ）",
+    "local": {
+     "text": "Baqlawa",
+     "roman": "Baqlawa",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "エジプトの人気の菓子。菓子の材料には、デーツ・はちみつ・アーモンドもよく使う。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "siwatea",
+    "name": "シワの紅茶（赤いお茶）",
+    "local": {
+     "text": "Siwan tea",
+     "roman": "Siwan tea",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "砂漠のサファリでよく出る赤いお茶で、たいていのレストランにある。畑ではシワのスペアミントも育てられている。",
+     "src": [
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "FAO GIAHS「Dates production System in Siwa Oasis, Egypt」",
+       "url": "https://www.fao.org/giahs/giahs-around-the-world/egypt-siwa-oasis-dates-system/en",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "muhra",
+      "name": "ムフラ（家族のレストラン）",
+      "local": "Muhra",
+      "area": "siwa",
+      "lat": 29.202352,
+      "lon": 25.519228,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Muhra Camp Siwa」",
+        "url": "https://www.openstreetmap.org/node/11608500797",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "家族でやっているレストラン。魚介・カレーのほか、ミントティーが載っている（2026年7月）。",
+       "src": [
+        {
+         "name": "Wanderlog「Siwa Restaurants, Cafés, and Shops」（2026年7月29日更新）",
+         "url": "https://wanderlog.com/list/geoCategory/205561",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "Trip.com「Siwa Oasis Restaurant Travel Recommendation」（2026年）",
+         "url": "https://sg.trip.com/moments/type-destination-siwa-oasis-19969-restaurant-2/",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Muhra+Siwa+Oasis"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "tea",
+    "name": "ミント入りの紅茶",
+    "local": {
+     "text": "Shai",
+     "roman": "Shai",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "紅茶はエジプトの国民的な飲み物で、ミントを足すのが人気。グラスに入れて出す。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "muhra",
+      "name": "ムフラ（家族のレストラン）",
+      "local": "Muhra",
+      "area": "siwa",
+      "lat": 29.202352,
+      "lon": 25.519228,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Muhra Camp Siwa」",
+        "url": "https://www.openstreetmap.org/node/11608500797",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "家族でやっているレストラン。魚介・カレーのほか、ミントティーが載っている（2026年7月）。",
+       "src": [
+        {
+         "name": "Wanderlog「Siwa Restaurants, Cafés, and Shops」（2026年7月29日更新）",
+         "url": "https://wanderlog.com/list/geoCategory/205561",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "Trip.com「Siwa Oasis Restaurant Travel Recommendation」（2026年）",
+         "url": "https://sg.trip.com/moments/type-destination-siwa-oasis-19969-restaurant-2/",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Muhra+Siwa+Oasis"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "karkadeh",
+    "name": "カルカデ（ハイビスカスのお茶）",
+    "local": {
+     "text": "Karkadeh",
+     "roman": "Karkadeh",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ハイビスカスの萼のお茶。とても甘くして冷やして飲むことが多い。シワでもハイビスカスが育てられている。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "FAO GIAHS「Dates production System in Siwa Oasis, Egypt」",
+       "url": "https://www.fao.org/giahs/giahs-around-the-world/egypt-siwa-oasis-dates-system/en",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "coffee",
+    "name": "エジプトのコーヒー",
+    "local": {
+     "text": "Ahwa",
+     "roman": "Ahwa",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "小さなポットで煮出すトルコ風のコーヒー。砂糖の量を頼んで出してもらう。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "tekeyet",
+      "name": "テケイェット・エラミール（塩の床のレストランとカフェ）",
+      "local": "Tekeyet Elamir Restaurant & Café",
+      "area": "siwa",
+      "lat": 29.204297,
+      "lon": 25.519767,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Tekeyet Elamir」",
+        "url": "https://www.openstreetmap.org/node/11611483758",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "床が塩でできたレストラン。小さな博物館もある。朝食・タジン・ジュース・デザートが並び、本物のエスプレッソマシンがある（2026年の旅行記）。毎日9時から24時、1人200〜400ポンド（2026年11月）。",
+       "src": [
+        {
+         "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+         "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "Restaurant Guru「Tekeyet Elamir Restaurant & Café」（2026年11月15日更新）",
+         "url": "https://restaurantguru.com/Tekyet-El-Amir-Coffe-and-Restaurant-Siwa-Oasis",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tekeyet+Elamir+Restaurant+%26+Caf%C3%A9+Siwa+Oasis"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "juice",
+    "name": "フレッシュジュース",
+    "local": {
+     "text": "Asir",
+     "roman": "Asir",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "カフェでは、果物の生ジュースを出す。さとうきびのジュース（アシール・アサブ）も人気。",
+     "src": [
+      {
+       "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+       "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "cleoshops",
+      "name": "クレオパトラの泉のまわりの店",
+      "local": "Cleopatra's Spring shops",
+      "area": "siwa",
+      "lat": 29.196957,
+      "lon": 25.550101,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「عين كليوباترا」",
+        "url": "https://www.openstreetmap.org/node/1894542597",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "泉のまわりには店とレストランが並び、泉の前の小さな店ではスパゲッティとマンゴージュースが出る。みやげ物は、シャーリーの入口か泉のまわりがいちばん揃う（2026年の記事）。",
+       "src": [
+        {
+         "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+         "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "Trip.com「Siwa Oasis Restaurant Travel Recommendation」（2026年）",
+         "url": "https://sg.trip.com/moments/type-destination-siwa-oasis-19969-restaurant-2/",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Cleopatra%27s+Spring+shops+Siwa+Oasis"
+     },
+     {
+      "key": "tekeyet",
+      "name": "テケイェット・エラミール（塩の床のレストランとカフェ）",
+      "local": "Tekeyet Elamir Restaurant & Café",
+      "area": "siwa",
+      "lat": 29.204297,
+      "lon": 25.519767,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Tekeyet Elamir」",
+        "url": "https://www.openstreetmap.org/node/11611483758",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "床が塩でできたレストラン。小さな博物館もある。朝食・タジン・ジュース・デザートが並び、本物のエスプレッソマシンがある（2026年の旅行記）。毎日9時から24時、1人200〜400ポンド（2026年11月）。",
+       "src": [
+        {
+         "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+         "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "Restaurant Guru「Tekeyet Elamir Restaurant & Café」（2026年11月15日更新）",
+         "url": "https://restaurantguru.com/Tekyet-El-Amir-Coffe-and-Restaurant-Siwa-Oasis",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Tekeyet+Elamir+Restaurant+%26+Caf%C3%A9+Siwa+Oasis"
+     },
+     {
+      "key": "abdu",
+      "name": "アブドゥ・レストラン（町の中心）",
+      "local": "Abdu Restaurant",
+      "area": "siwa",
+      "lat": 29.202326,
+      "lon": 25.520534,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「مطعم عبده」",
+        "url": "https://www.openstreetmap.org/node/6121187691",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "町の中心にある食堂で、毎日8時から1時まで。1人200〜400ポンド（2026年10月）。トマトのフール・ファラフェル・ミックスグリル・鶏のオリーブ煮・クスクス・ピザ・パスタが載っている（2026年7月）。",
+       "src": [
+        {
+         "name": "Restaurant Guru「Abdu Restaurant」（2026年10月22日更新）",
+         "url": "https://restaurantguru.com/mtam-abdh-Siwa-Oasis",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "Wanderlog「Siwa Restaurants, Cafés, and Shops」（2026年7月29日更新）",
+         "url": "https://wanderlog.com/list/geoCategory/205561",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Abdu+Restaurant+Siwa+Oasis"
+     }
+    ],
+    "went": {
+     "facts": [
+      {
+       "id": "8jKvOuhS-Wc@1490#food",
+       "ref": "05-10 0:24:50",
+       "video": "8jKvOuhS-Wc",
+       "t": 1490,
+       "kind": "food",
+       "url": "https://www.youtube.com/watch?v=8jKvOuhS-Wc&t=1490s"
+      },
+      {
+       "id": "x6s9FF_lNlI@1805#food",
+       "ref": "05-10 0:30:05",
+       "video": "x6s9FF_lNlI",
+       "t": 1805,
+       "kind": "food",
+       "url": "https://www.youtube.com/watch?v=x6s9FF_lNlI&t=1805s"
+      },
+      {
+       "id": "x6s9FF_lNlI@1930#food",
+       "ref": "05-10 0:32:10",
+       "video": "x6s9FF_lNlI",
+       "t": 1930,
+       "kind": "food",
+       "url": "https://www.youtube.com/watch?v=x6s9FF_lNlI&t=1930s"
+      }
+     ]
+    },
+    "scene": {
+     "id": "x6s9FF_lNlI@1805#food",
+     "video": "x6s9FF_lNlI",
+     "t": 1805,
+     "url": "https://www.youtube.com/watch?v=x6s9FF_lNlI&t=1805s"
+    }
+   },
+   {
+    "key": "sahlab",
+    "name": "サハラブ（温かい甘い飲み物）",
+    "local": {
+     "text": "Sahlab",
+     "roman": "Sahlab",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ミント・シナモン・しょうがなどのハーブティーと並んで、よく飲まれる。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "tamrhindi",
+    "name": "タムル・ヒンディ（タマリンドの冷たい飲み物）",
+    "local": {
+     "text": "Tamr hindi",
+     "roman": "Tamr hindi",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "夏によく飲む、酸っぱい冷たい飲み物。アラビア語の名前は「インドのデーツ」。",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   }
+  ]
+ },
+ "buy": {
+  "items": [
+   {
+    "key": "dates",
+    "name": "デーツ",
+    "local": {
+     "text": "Dates",
+     "roman": "Dates",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "what": {
+     "text": "シワのナツメヤシの実。デーツ専門の店が、市場の広場のまわりにある。",
+     "src": [
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "FAO GIAHS「Dates production System in Siwa Oasis, Egypt」",
+       "url": "https://www.fao.org/giahs/giahs-around-the-world/egypt-siwa-oasis-dates-system/en",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": {
+     "facts": [
+      {
+       "id": "cisSYeOGDUE@555#price",
+       "ref": "05-11 0:09:15",
+       "video": "cisSYeOGDUE",
+       "t": 555,
+       "kind": "price",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=555s"
+      },
+      {
+       "id": "cisSYeOGDUE@580#price",
+       "ref": "05-11 0:09:40",
+       "video": "cisSYeOGDUE",
+       "t": 580,
+       "kind": "price",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=580s"
+      }
+     ]
+    },
+    "scene": {
+     "id": "cisSYeOGDUE@555#price",
+     "video": "cisSYeOGDUE",
+     "t": 555,
+     "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=555s"
+    }
+   },
+   {
+    "key": "stuffeddates",
+    "name": "詰め物のデーツ",
+    "local": {
+     "text": "Dates",
+     "roman": "Dates",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "what": {
+     "text": "アーモンドやチョコレートを詰めたデーツ。",
+     "src": [
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "olives",
+    "name": "オリーブの瓶詰め",
+    "local": {
+     "text": "Olives",
+     "roman": "Olives",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "what": {
+     "text": "「シワ・オリーブ」と書かれた瓶詰めのオリーブの実が、みやげ物の通りに多く並ぶ。",
+     "src": [
+      {
+       "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+       "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [
+     {
+      "key": "shalimarket",
+      "name": "シャーリーの入口のみやげ物通り",
+      "local": "Shali souvenir street",
+      "area": "siwa",
+      "lat": 29.201074,
+      "lon": 25.518377,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「قلعة شالى」",
+        "url": "https://www.openstreetmap.org/way/179115007",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "シャーリーの入口にみやげ物の通りがあり、刺繍・ランプ・バスソルト・瓶詰めのオリーブとオリーブオイルが並ぶ。夜9時ごろも開いている（2026年1月の記事）。",
+       "src": [
+        {
+         "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+         "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Shali+souvenir+street+Siwa+Oasis"
+     },
+     {
+      "key": "cleoshops",
+      "name": "クレオパトラの泉のまわりの店",
+      "local": "Cleopatra's Spring shops",
+      "area": "siwa",
+      "lat": 29.196957,
+      "lon": 25.550101,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「عين كليوباترا」",
+        "url": "https://www.openstreetmap.org/node/1894542597",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "泉のまわりには店とレストランが並び、泉の前の小さな店ではスパゲッティとマンゴージュースが出る。みやげ物は、シャーリーの入口か泉のまわりがいちばん揃う（2026年の記事）。",
+       "src": [
+        {
+         "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+         "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "Trip.com「Siwa Oasis Restaurant Travel Recommendation」（2026年）",
+         "url": "https://sg.trip.com/moments/type-destination-siwa-oasis-19969-restaurant-2/",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Cleopatra%27s+Spring+shops+Siwa+Oasis"
+     }
+    ],
+    "went": {
+     "facts": [
+      {
+       "id": "cisSYeOGDUE@640#price",
+       "ref": "05-11 0:10:40",
+       "video": "cisSYeOGDUE",
+       "t": 640,
+       "kind": "price",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=640s"
+      },
+      {
+       "id": "cisSYeOGDUE@650#caution",
+       "ref": "05-11 0:10:50",
+       "video": "cisSYeOGDUE",
+       "t": 650,
+       "kind": "caution",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=650s"
+      },
+      {
+       "id": "cisSYeOGDUE@1180#fact",
+       "ref": "05-11 0:19:40",
+       "video": "cisSYeOGDUE",
+       "t": 1180,
+       "kind": "fact",
+       "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=1180s"
+      }
+     ]
+    },
+    "scene": {
+     "id": "cisSYeOGDUE@640#price",
+     "video": "cisSYeOGDUE",
+     "t": 640,
+     "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=640s"
+    }
+   },
+   {
+    "key": "oliveoil",
+    "name": "オリーブオイル",
+    "local": {
+     "text": "Olive oil",
+     "roman": "Olive oil",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "what": {
+     "text": "シワはオリーブの産地で、瓶入りのオイルも多く売られている。",
+     "src": [
+      {
+       "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+       "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "FAO GIAHS「Dates production System in Siwa Oasis, Egypt」",
+       "url": "https://www.fao.org/giahs/giahs-around-the-world/egypt-siwa-oasis-dates-system/en",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [
+     {
+      "key": "shalimarket",
+      "name": "シャーリーの入口のみやげ物通り",
+      "local": "Shali souvenir street",
+      "area": "siwa",
+      "lat": 29.201074,
+      "lon": 25.518377,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「قلعة شالى」",
+        "url": "https://www.openstreetmap.org/way/179115007",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "シャーリーの入口にみやげ物の通りがあり、刺繍・ランプ・バスソルト・瓶詰めのオリーブとオリーブオイルが並ぶ。夜9時ごろも開いている（2026年1月の記事）。",
+       "src": [
+        {
+         "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+         "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Shali+souvenir+street+Siwa+Oasis"
+     },
+     {
+      "key": "cleoshops",
+      "name": "クレオパトラの泉のまわりの店",
+      "local": "Cleopatra's Spring shops",
+      "area": "siwa",
+      "lat": 29.196957,
+      "lon": 25.550101,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「عين كليوباترا」",
+        "url": "https://www.openstreetmap.org/node/1894542597",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "泉のまわりには店とレストランが並び、泉の前の小さな店ではスパゲッティとマンゴージュースが出る。みやげ物は、シャーリーの入口か泉のまわりがいちばん揃う（2026年の記事）。",
+       "src": [
+        {
+         "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+         "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "Trip.com「Siwa Oasis Restaurant Travel Recommendation」（2026年）",
+         "url": "https://sg.trip.com/moments/type-destination-siwa-oasis-19969-restaurant-2/",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Cleopatra%27s+Spring+shops+Siwa+Oasis"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "bathsalt",
+    "name": "バスソルト",
+    "local": {
+     "text": "Bath salt",
+     "roman": "Bath salt",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "what": {
+     "text": "塩の池のあるシワらしく、バスソルトもたくさん売られている。",
+     "src": [
+      {
+       "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+       "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [
+     {
+      "key": "shalimarket",
+      "name": "シャーリーの入口のみやげ物通り",
+      "local": "Shali souvenir street",
+      "area": "siwa",
+      "lat": 29.201074,
+      "lon": 25.518377,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「قلعة شالى」",
+        "url": "https://www.openstreetmap.org/way/179115007",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "シャーリーの入口にみやげ物の通りがあり、刺繍・ランプ・バスソルト・瓶詰めのオリーブとオリーブオイルが並ぶ。夜9時ごろも開いている（2026年1月の記事）。",
+       "src": [
+        {
+         "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+         "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Shali+souvenir+street+Siwa+Oasis"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "embroidery",
+    "name": "刺繍のもの",
+    "local": {
+     "text": "Embroidery",
+     "roman": "Embroidery",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "what": {
+     "text": "エジプトらしい刺繍のアイテム。シワの伝統の婚礼衣装は、赤・オレンジ・緑・黒の刺繍に、貝やビーズを飾る。",
+     "src": [
+      {
+       "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+       "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [
+     {
+      "key": "shalimarket",
+      "name": "シャーリーの入口のみやげ物通り",
+      "local": "Shali souvenir street",
+      "area": "siwa",
+      "lat": 29.201074,
+      "lon": 25.518377,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「قلعة شالى」",
+        "url": "https://www.openstreetmap.org/way/179115007",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "シャーリーの入口にみやげ物の通りがあり、刺繍・ランプ・バスソルト・瓶詰めのオリーブとオリーブオイルが並ぶ。夜9時ごろも開いている（2026年1月の記事）。",
+       "src": [
+        {
+         "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+         "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Shali+souvenir+street+Siwa+Oasis"
+     },
+     {
+      "key": "cleoshops",
+      "name": "クレオパトラの泉のまわりの店",
+      "local": "Cleopatra's Spring shops",
+      "area": "siwa",
+      "lat": 29.196957,
+      "lon": 25.550101,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「عين كليوباترا」",
+        "url": "https://www.openstreetmap.org/node/1894542597",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "泉のまわりには店とレストランが並び、泉の前の小さな店ではスパゲッティとマンゴージュースが出る。みやげ物は、シャーリーの入口か泉のまわりがいちばん揃う（2026年の記事）。",
+       "src": [
+        {
+         "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+         "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+         "seen": "2026-12-04"
+        },
+        {
+         "name": "Trip.com「Siwa Oasis Restaurant Travel Recommendation」（2026年）",
+         "url": "https://sg.trip.com/moments/type-destination-siwa-oasis-19969-restaurant-2/",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Cleopatra%27s+Spring+shops+Siwa+Oasis"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "lamps",
+    "name": "ランプ",
+    "local": {
+     "text": "Lamps",
+     "roman": "Lamps",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "what": {
+     "text": "ランプの店が、シャーリーの入口のみやげ物の通りに並ぶ。",
+     "src": [
+      {
+       "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+       "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [
+     {
+      "key": "shalimarket",
+      "name": "シャーリーの入口のみやげ物通り",
+      "local": "Shali souvenir street",
+      "area": "siwa",
+      "lat": 29.201074,
+      "lon": 25.518377,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「قلعة شالى」",
+        "url": "https://www.openstreetmap.org/way/179115007",
+        "seen": "2026-12-04"
+       }
+      ],
+      "why": {
+       "text": "シャーリーの入口にみやげ物の通りがあり、刺繍・ランプ・バスソルト・瓶詰めのオリーブとオリーブオイルが並ぶ。夜9時ごろも開いている（2026年1月の記事）。",
+       "src": [
+        {
+         "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+         "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+         "seen": "2026-12-04"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Shali+souvenir+street+Siwa+Oasis"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "baskets",
+    "name": "ヤシの葉のかご",
+    "local": {
+     "text": "Palm baskets",
+     "roman": "Palm baskets",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "what": {
+     "text": "ヤシの葉で編んだかごは、シワのみやげの定番。昔から、ヤシの葉の細工に飾りを施して織ってきた。",
+     "src": [
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      },
+      {
+       "name": "FAO GIAHS「Dates production System in Siwa Oasis, Egypt」",
+       "url": "https://www.fao.org/giahs/giahs-around-the-world/egypt-siwa-oasis-dates-system/en",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "jewelry",
+    "name": "ジュエリー",
+    "local": {
+     "text": "Jewelry",
+     "roman": "Jewelry",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "what": {
+     "text": "地元の工芸品やジュエリーが、人気のみやげ物に挙げられている。",
+     "src": [
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "tealeaves",
+    "name": "シワの茶葉",
+    "local": {
+     "text": "Siwan tea",
+     "roman": "Siwan tea",
+     "src": [
+      {
+       "name": "Wikipedia「Egyptian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Egyptian_cuisine",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "what": {
+     "text": "赤い茶葉と緑の茶葉が、デーツとオリーブの店で売られている。",
+     "src": [
+      {
+       "name": "Wikivoyage「Siwa」",
+       "url": "https://en.wikivoyage.org/wiki/Siwa",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   }
+  ]
+ },
+ "basics": {
+  "summary": [
+   {
+    "key": "season",
+    "title": "旬の季節",
+    "text": "平年の最高気温が20〜26℃台になるのは11〜3月。7〜8月は40℃を超える。",
+    "src": [
+     {
+      "name": "Wikipedia「Siwa Oasis」",
+      "url": "https://en.wikipedia.org/wiki/Siwa_Oasis",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "key": "safety",
+    "title": "治安",
+    "text": "外務省の危険情報で、シワ・オアシスはレベル1（十分注意）。リビア国境地帯はレベル3（渡航中止）。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（エジプトの危険情報。2026年9月11日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pchazardspecificinfo_2026T082.html",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "key": "budget",
+    "title": "予算",
+    "text": "自転車の貸し出しは1日60〜100ポンド（約180〜300円）、コシャリなどの食事は50〜90ポンド（約150〜270円）。",
+    "src": [
+     {
+      "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+      "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "key": "transit",
+    "title": "移動",
+    "text": "町のなかは歩き・自転車・トゥクトゥク。砂漠へは案内の人と行く。",
+    "src": [
+     {
+      "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+      "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+      "seen": "2026-12-04"
+     },
+     {
+      "name": "Siwawi「Frequently Asked Questions」",
+      "url": "https://www.siwawi.com/en/faqs",
+      "seen": "2026-12-04"
+     }
+    ]
+   }
+  ],
+  "guide": [
+   {
+    "key": "airport",
+    "title": "シワへの行きかた",
+    "points": [
+     {
+      "text": "カイロからもアレクサンドリアからも、西デルタ社のバスで行く。カイロのトゥルゴマン駅発は夜に出て、朝8時ごろ着き、550ポンド（約1,640円）ほど。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "Siwawi「Prices」（2026年10月25日更新）",
+        "url": "https://www.siwawi.com/en/prices",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "アレクサンドリアのモハッラム・ベク駅からは、10時ごろ発で18時ごろ着。1日3便ほどで、夜10時発もある。320〜550ポンド（約950〜1,640円）。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "切符は、24〜48時間前に駅の窓口で買う。ネットの代行サイトは、窓口の2倍以上の値段のことがある。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "マルサ・マトルーフで乗り継ぐ方法もある。カイロやアレクサンドリアからマルサ・マトルーフまで約225ポンド（約670円）、マルサ・マトルーフからシワのミニバスは約120ポンド（約360円）で、満席になりしだい出る。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "マルサ・マトルーフを過ぎると警察の検問が多い。パスポートはすぐ出せるところに入れておく。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "カイロから深夜にバスに乗って、朝に着く予定が遅延を重ねて、約12時間かかりました。夜行バスは地元の人で満席で、首が取れそうになりながら寝たり起きたりでした。",
+      "facts": [
+       {
+        "id": "jX6NIopOoLY@270#move",
+        "ref": "05-09 0:04:30",
+        "video": "jX6NIopOoLY",
+        "t": 270,
+        "kind": "move",
+        "url": "https://www.youtube.com/watch?v=jX6NIopOoLY&t=270s"
+       },
+       {
+        "id": "jX6NIopOoLY@300#caution",
+        "ref": "05-09 0:05:00",
+        "video": "jX6NIopOoLY",
+        "t": 300,
+        "kind": "caution",
+        "url": "https://www.youtube.com/watch?v=jX6NIopOoLY&t=300s"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "transit",
+    "title": "町のなかの動きかた",
+    "points": [
+     {
+      "text": "町はせまく、見どころの多くは歩き・自転車・トゥクトゥクで行ける。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "自転車は1日60〜100ポンド（約180〜300円）。宿か近くの店で借りる。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "トゥクトゥクは1台の値段で、塩湖やファトナス島への往復が250〜400ポンド（約750〜1,190円。待ち時間こみ）。乗る前に値段を決めておく。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "砂漠に入るには警察の許可が要る。町から車で10分ほどで砂漠に入り、入口で砂漠専門の運転手に代わる。自分の四輪駆動で入るのは、すすめられていない。",
+      "src": [
+       {
+        "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+        "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "Siwawi「Frequently Asked Questions」",
+        "url": "https://www.siwawi.com/en/faqs",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "四輪駆動の車は1日5,000ポンド（約14,900円）で、シワの町・マラキ・アブ・シュルーフのあたりまで行ける。シワの人の案内は1日1,500ポンド（約4,470円）。",
+      "src": [
+       {
+        "name": "Siwawi「Prices」（2026年10月25日更新）",
+        "url": "https://www.siwawi.com/en/prices",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "車を持つ人は珍しいらしく、移動はバイクかトゥクトゥクの人が多いです。宿から大きなオアシスまでは、徒歩1時間ぐらい。夜に歩いて行くと、帰りに犬が鳴き出して怖かったです。",
+      "facts": [
+       {
+        "id": "cisSYeOGDUE@195#move",
+        "ref": "05-11 0:03:15",
+        "video": "cisSYeOGDUE",
+        "t": 195,
+        "kind": "move",
+        "url": "https://www.youtube.com/watch?v=cisSYeOGDUE&t=195s"
+       },
+       {
+        "id": "AVJG-lUAZ8A@1920#move",
+        "ref": "05-14 0:32:00",
+        "video": "AVJG-lUAZ8A",
+        "t": 1920,
+        "kind": "move",
+        "url": "https://www.youtube.com/watch?v=AVJG-lUAZ8A&t=1920s"
+       },
+       {
+        "id": "AVJG-lUAZ8A@1930#caution",
+        "ref": "05-14 0:32:10",
+        "video": "AVJG-lUAZ8A",
+        "t": 1930,
+        "kind": "caution",
+        "url": "https://www.youtube.com/watch?v=AVJG-lUAZ8A&t=1930s"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "pay",
+    "title": "お金のこと",
+    "points": [
+     {
+      "text": "通貨はエジプトポンド（EGP）。1ポンドは約3.0円（2026年12月4日）。",
+      "src": [
+       {
+        "name": "ExchangeRate-API（エジプトポンドの為替レート。2026年12月4日）",
+        "url": "https://open.er-api.com/v6/latest/EGP",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "現金を持って行く。ATM は町に2台しかなく、よく止まる。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "ビル・ワヒドなど、国立公園の許可料が要る砂漠の場所がある。外国人は1人1日10ドル（約1,600円）。",
+      "src": [
+       {
+        "name": "Siwawi「Prices」（2026年10月25日更新）",
+        "url": "https://www.siwawi.com/en/prices",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "ホテルは1泊600〜900ポンド（約1,790〜2,680円）の安宿から、ふつうの宿は2人部屋1,600ポンドほど（約4,770円）。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "Siwawi「Prices」（2026年10月25日更新）",
+        "url": "https://www.siwawi.com/en/prices",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "sim",
+    "title": "ネットと携帯",
+    "points": [
+     {
+      "text": "シワのネットはあてにならない。ほとんどの宿の Wi-Fi は遅く、砂漠の風の日には切れる。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "町の中心とシャーリーの近くは、4G が思ったより安定している。自転車で塩湖のまわりを走るときの地図のために、自分の eSIM を用意しておくと安心。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "safety",
+    "title": "気をつけること",
+    "points": [
+     {
+      "text": "地元の人の多い町なので、肩と鎖骨の隠れる服と、ゆったりしたズボンで歩く。クレオパトラの泉では、水着の上にTシャツとズボンを着て入る。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "病院は小さい。大きな病気やけがは、カイロやアレクサンドリアまで10〜12時間かかる。保険に入っておく。",
+      "src": [
+       {
+        "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+        "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "エジプトでは、スリ・ひったくり・偽の警官などの詐欺が多く起きている。",
+      "src": [
+       {
+        "name": "外務省 海外安全ホームページ（エジプト 安全対策基礎データ。2025年8月13日更新）",
+        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_094.html",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "リビア国境に近いので、マラキなどでは軍に見学を止められることがある。リビア国境地帯は外務省がレベル3（渡航中止）にしている。",
+      "src": [
+       {
+        "name": "Wikivoyage「Siwa」",
+        "url": "https://en.wikivoyage.org/wiki/Siwa",
+        "seen": "2026-12-04"
+       },
+       {
+        "name": "外務省 海外安全ホームページ（エジプトの危険情報。2026年9月11日更新）",
+        "url": "https://www.anzen.mofa.go.jp/info/pchazardspecificinfo_2026T082.html",
+        "seen": "2026-12-04"
+       }
+      ]
+     },
+     {
+      "text": "軍や警察の施設の写真は、撮ってはいけない。人を撮るときは先に聞く。",
+      "src": [
+       {
+        "name": "外務省 海外安全ホームページ（エジプト 安全対策基礎データ。2025年8月13日更新）",
+        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_094.html",
+        "seen": "2026-12-04"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "phrases",
+    "title": "アラビア語のひとこと",
+    "phrases": [
+     {
+      "local": "ahlan",
+      "roman": "ahlan",
+      "kana": "アハラン",
+      "ja": "こんにちは"
+     },
+     {
+      "local": "es-salāmu `alēku",
+      "roman": "es-salamu aleku",
+      "kana": "アッサラーム・アレイコ",
+      "ja": "こんにちは（あらたまって）"
+     },
+     {
+      "local": "SàbâH el khēr",
+      "roman": "sabah el kher",
+      "kana": "サバーフ・エル・ヘイル",
+      "ja": "おはようございます"
+     },
+     {
+      "local": "shokràn",
+      "roman": "shokran",
+      "kana": "ショクラン",
+      "ja": "ありがとう"
+     },
+     {
+      "local": "el `afw",
+      "roman": "el afw",
+      "kana": "エル・アフウ",
+      "ja": "どういたしまして"
+     },
+     {
+      "local": "aywa",
+      "roman": "aywa",
+      "kana": "アイワ",
+      "ja": "はい"
+     },
+     {
+      "local": "la",
+      "roman": "la",
+      "kana": "ラ",
+      "ja": "いいえ"
+     },
+     {
+      "local": "men fàDlàk",
+      "roman": "men fadlak",
+      "kana": "ミン・ファドラク",
+      "ja": "お願いします（男性に）"
+     },
+     {
+      "local": "ba`de eznak",
+      "roman": "bade eznak",
+      "kana": "バアデ・エズナク",
+      "ja": "すみません（男性に）"
+     },
+     {
+      "local": "ma`as-salāma",
+      "roman": "maa salama",
+      "kana": "マアッサラーマ",
+      "ja": "さようなら"
+     }
+    ],
+    "phrases_src": [
+     {
+      "name": "Wikivoyage「Egyptian Arabic phrasebook」",
+      "url": "https://en.wikivoyage.org/wiki/Egyptian_Arabic_phrasebook",
+      "seen": "2026-12-04"
+     }
+    ]
+   }
+  ],
+  "budget": {
+   "days": [],
+   "extras": [
+    {
+     "label": "自転車を借りる（1日）",
+     "local": "60〜100",
+     "yen": "180〜300",
+     "src": [
+      {
+       "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+       "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "トゥクトゥクの往復（塩湖・ファトナス島）",
+     "local": "250〜400",
+     "yen": "750〜1,190",
+     "src": [
+      {
+       "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+       "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "アモン神殿・死者の山の入場（外国人の大人）",
+     "local": "120",
+     "yen": "360",
+     "src": [
+      {
+       "name": "エジプト観光・考古省「Ticket prices for visiting Archaeological sites and Museums」（2024年11月5日版）",
+       "url": "https://www.mota.gov.eg/media/5a2ja2iu/ticket-english-5-11-2024-1.pdf",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "コシャリなどの食事",
+     "local": "50〜90",
+     "yen": "150〜270",
+     "src": [
+      {
+       "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+       "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "レストランの夕食",
+     "local": "250〜400",
+     "yen": "750〜1,190",
+     "src": [
+      {
+       "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+       "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "安宿の1泊",
+     "local": "600〜900",
+     "yen": "1,790〜2,680",
+     "src": [
+      {
+       "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+       "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "label": "砂漠の泊まりのツアー（1〜2人で、1人あたり）",
+     "local": "4,500",
+     "yen": "13,400",
+     "src": [
+      {
+       "name": "Siwawi「Prices」（2026年10月25日更新）",
+       "url": "https://www.siwawi.com/en/prices",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ]
+  },
+  "packing": [
+   {
+    "key": "cash",
+    "text": "ポンドの現金をたっぷり。ATM は町に2台だけで、よく止まる。",
+    "src": [
+     {
+      "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+      "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "key": "swim",
+    "text": "水着と、上に着るTシャツとズボン。泉でも塩の池でも使う。",
+    "src": [
+     {
+      "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+      "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "key": "sandals",
+    "text": "ひものあるサンダル。塩の池のふちは結晶がとがっている。",
+    "src": [
+     {
+      "name": "地球の歩き方 特派員ブログ「【エジプト】秘境！塩湖に温泉、砂漠、遺跡もあるシワ・オアシスの見どころ」（2026年1月22日）",
+      "url": "https://www.arukikata.co.jp/tokuhain/361271/",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "key": "bug",
+    "text": "虫よけ。ファトナス島は虫が多い。",
+    "src": [
+     {
+      "name": "Wikivoyage「Siwa」",
+      "url": "https://en.wikivoyage.org/wiki/Siwa",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "key": "passport",
+    "text": "パスポート。マルサ・マトルーフを過ぎると、検問で見せる。",
+    "src": [
+     {
+      "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+      "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+      "seen": "2026-12-04"
+     }
+    ]
+   },
+   {
+    "key": "insurance",
+    "text": "海外旅行の保険。大きな病院は、カイロかアレクサンドリアまで10〜12時間かかる。",
+    "src": [
+     {
+      "name": "Into the Wild Unknown「Siwa Oasis Travel Guide: How to Visit Independently (2026)」",
+      "url": "https://intothewildunknown.com/visit-siwa-oasis-independently/",
+      "seen": "2026-12-04"
+     }
+    ]
+   }
+  ],
+  "climate": {
+   "where": "シワ（1961〜1990年の平年値。NOAA）",
+   "src": [
+    {
+     "name": "Wikipedia「Siwa Oasis」",
+     "url": "https://en.wikipedia.org/wiki/Siwa_Oasis",
+     "seen": "2026-12-04"
+    }
+   ],
+   "months": [
+    {
+     "month": "1月",
+     "high": 19.8,
+     "low": 6.1,
+     "rain_mm": 2.5
+    },
+    {
+     "month": "2月",
+     "high": 22.1,
+     "low": 7.3,
+     "rain_mm": 3.5
+    },
+    {
+     "month": "3月",
+     "high": 26.2,
+     "low": 10.9,
+     "rain_mm": 1.8
+    },
+    {
+     "month": "4月",
+     "high": 31.6,
+     "low": 14.8,
+     "rain_mm": 0.5
+    },
+    {
+     "month": "5月",
+     "high": 36.1,
+     "low": 19.3,
+     "rain_mm": 0.1
+    },
+    {
+     "month": "6月",
+     "high": 39.7,
+     "low": 22.6,
+     "rain_mm": 0.0
+    },
+    {
+     "month": "7月",
+     "high": 40.2,
+     "low": 24.3,
+     "rain_mm": 0.0
+    },
+    {
+     "month": "8月",
+     "high": 40.4,
+     "low": 24.6,
+     "rain_mm": 0.0
+    },
+    {
+     "month": "9月",
+     "high": 37.3,
+     "low": 21.8,
+     "rain_mm": 0.1
+    },
+    {
+     "month": "10月",
+     "high": 32.8,
+     "low": 17.2,
+     "rain_mm": 0.6
+    },
+    {
+     "month": "11月",
+     "high": 26.3,
+     "low": 12.1,
+     "rain_mm": 1.3
+    },
+    {
+     "month": "12月",
+     "high": 21.2,
+     "low": 7.8,
+     "rain_mm": 1.5
+    }
+   ]
+  },
+  "emergency": {
+   "numbers": [
+    {
+     "no": "122",
+     "what": "警察",
+     "src": [
+      {
+       "name": "外務省 海外安全ホームページ（エジプト 安全対策基礎データ。2025年8月13日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_094.html",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "no": "126",
+     "what": "観光警察（観光地・ホテルでの被害）",
+     "src": [
+      {
+       "name": "外務省 海外安全ホームページ（エジプト 安全対策基礎データ。2025年8月13日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_094.html",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "no": "123",
+     "what": "救急",
+     "src": [
+      {
+       "name": "外務省 海外安全ホームページ（エジプト 安全対策基礎データ。2025年8月13日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_094.html",
+       "seen": "2026-12-04"
+      }
+     ]
+    },
+    {
+     "no": "180",
+     "what": "消防",
+     "src": [
+      {
+       "name": "外務省 海外安全ホームページ（エジプト 安全対策基礎データ。2025年8月13日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_094.html",
+       "seen": "2026-12-04"
+      }
+     ]
+    }
+   ],
+   "embassy": {
+    "name": "在エジプト日本国大使館（カイロ）",
+    "exists": true,
+    "address": "81 Corniche El Nil Street, Maadi, Cairo",
+    "tel": "（市外局番02）2528-5910",
+    "url": "https://www.eg.emb-japan.go.jp/itprtop_ja/index.html",
+    "text": "日本の大使館はカイロにあり、シワからはとても遠い。パスポートをなくしたら、警察に届けてから大使館に連絡する。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（エジプト 安全対策基礎データ。2025年8月13日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_094.html",
+      "seen": "2026-12-04"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=Embassy+of+Japan+Cairo"
+   }
+  },
+  "holidays": {
+   "text": "ラマダンの1か月は、シワの人の多くが店を閉めて家で過ごす。10月には、ダクルール山の麓にシワの人が集まるシヤーハ祭りがある。",
+   "src": [
+    {
+     "name": "Wikipedia「Siwa Oasis」",
+     "url": "https://en.wikipedia.org/wiki/Siwa_Oasis",
+     "seen": "2026-12-04"
+    }
+   ]
+  },
+  "time": {
+   "text": "エジプトは東ヨーロッパ時間（UTC+2）で、日本より7時間遅い。4月の最終金曜から10月の最終木曜までは夏時間（UTC+3）で6時間遅い。",
+   "src": [
+    {
+     "name": "Wikipedia「Time in Egypt」",
+     "url": "https://en.wikipedia.org/wiki/Time_in_Egypt",
+     "seen": "2026-12-04"
+    }
+   ]
+  }
+ },
+ "unknown": [
+  {
+   "what": "アモン神殿・死者の山の、金曜と閉まる時刻",
+   "why": "エジプト観光・考古省の2024年11月の表は9時から17時。Wikivoyage は死者の山を9時から15時（金曜は正午まで）と書くが、日付が古い"
+  },
+  {
+   "what": "シャーリーの頂上までの登れる範囲と、古いモスクの中に入れるか",
+   "why": "登れることは2026年の記事にあるが、モスクに入れるかを書いた出どころが見つからない"
+  },
+  {
+   "what": "ビル・ワヒドの許可料の払いかた（どこで・いつ）",
+   "why": "金額（外国人1人1日10ドル）は2026年10月の表にあるが、払う場所を書いた頁が見つからない"
+  },
+  {
+   "what": "カイロ発のバスの夜の出発時刻",
+   "why": "Siwawi（2025年）は21時30分、2026年の旅行記は22時と書き、食い違う"
+  },
+  {
+   "what": "大砂海の日帰りと泊まりツアーの、1人旅の値段",
+   "why": "2026年10月の表は、車1台か数人ぶんの値段。1人旅は問い合わせて決めると書かれている"
+  },
+  {
+   "what": "渡り鳥が集まる季節",
+   "why": "シワ湖に渡り鳥が集まることは書かれているが、いつ行けば見られるかの2024年以降の出どころが見つからない"
+  },
+  {
+   "what": "ヤシの葉のかご・ジュエリー・茶葉を買える店",
+   "why": "売られていることは Wikivoyage にあるが、店の名前と、いまも売っていることを書いた2024年以降の出どころが見つからない"
+  },
+  {
+   "what": "ウンム・ウベイダ神殿・ダクルール山・ザイトゥーン村の入場料と開く時間",
+   "why": "エジプト観光・考古省の2024年11月の表に、この3か所の行が見つからない"
+  },
+  {
+   "what": "ファトナス島のカフェのいまの値段",
+   "why": "紅茶と生ジュースがあることは2026年の記事にあるが、値段は書かれていない"
+  },
+  {
+   "what": "町の中心のレストランの献立と値段（オラ・アブドゥ・テケイェットなど）",
+   "why": "店の頁の「1人200〜400ポンド」の目安だけ。品ごとの値段が書かれた2024年以降の献立が見つからない"
+  }
+ ],
+ "shorts": {
+  "src": [
+   {
+    "name": "site/content/shorts.ts の章（チャンネルのショートのタブから焼いたもの）",
+    "url": "https://www.youtube.com/channel/UCCwutAH6ieHNvdyJAfSld7w/shorts",
+    "seen": "2026-12-04"
+   }
+  ],
+  "items": []
+ }
+}

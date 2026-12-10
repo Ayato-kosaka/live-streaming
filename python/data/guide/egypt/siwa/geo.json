@@ -1,0 +1,263 @@
+{
+ "cleo": {
+  "q": "Cleopatra's Spring, Siwa",
+  "lat": 29.196957,
+  "lon": 25.550101,
+  "name": "عين كليوباترا",
+  "osm": "https://www.openstreetmap.org/node/1894542597",
+  "type": "spring",
+  "addr": "عين كليوباترا, شارع الدكرور, واحة سيوة, Guvernoratul Matruh, 51714, Egipt"
+ },
+ "fatnas": {
+  "q": "Fatnas Island, Siwa",
+  "lat": 29.192554,
+  "lon": 25.479378,
+  "name": "جزيرة فطناس",
+  "osm": "https://www.openstreetmap.org/way/236341658",
+  "type": "locality",
+  "addr": "جزيرة فطناس, واحة سيوة, Guvernoratul Matruh, Egipt"
+ },
+ "birwahed": {
+  "q": "Bir Wahed, Siwa",
+  "lat": 29.127362,
+  "lon": 25.439312,
+  "name": "Bir Wahed Cold Spring بير واحد العين الباردة",
+  "osm": "https://www.openstreetmap.org/way/94967684",
+  "type": "water",
+  "addr": "Bir Wahed Cold Spring بير واحد العين الباردة, واحة سيوة, Guvernoratul Matruh, Egipt"
+ },
+ "museum": {
+  "q": "Siwa Museum",
+  "lat": 29.203772,
+  "lon": 25.518037,
+  "name": "بيت سيوة",
+  "osm": "https://www.openstreetmap.org/node/5340679527",
+  "type": "museum",
+  "addr": "بيت سيوة, شارع 17, واحة سيوة, Guvernoratul Matruh, Egipt"
+ },
+ "saltlake": {
+  "q": "Siwa Salt Lake",
+  "lat": 29.18451,
+  "lon": 25.585223,
+  "name": "Siwa Salt Lake Lodge",
+  "osm": "https://www.openstreetmap.org/node/12212530199",
+  "type": "hotel",
+  "addr": "Siwa Salt Lake Lodge, واحة سيوة, Guvernoratul Matruh, 51714, Egipt"
+ },
+ "tekeyet": {
+  "q": "Tekeyet Elamir, Siwa",
+  "lat": 29.204297,
+  "lon": 25.519767,
+  "name": "Tekeyet Elamir",
+  "osm": "https://www.openstreetmap.org/node/11611483758",
+  "type": "restaurant",
+  "addr": "Tekeyet Elamir, شارع المسجد الكبير, واحة سيوة, Guvernoratul Matruh, Egipt"
+ },
+ "abdu": {
+  "q": "Abdu Restaurant, Siwa",
+  "lat": 29.202326,
+  "lon": 25.520534,
+  "name": "مطعم عبده",
+  "osm": "https://www.openstreetmap.org/node/6121187691",
+  "type": "restaurant",
+  "addr": "مطعم عبده, شارع مسجد الرمل, واحة سيوة, Guvernoratul Matruh, Egipt"
+ },
+ "aboayman": {
+  "q": "Abo Ayman, Siwa",
+  "lat": 29.200339,
+  "lon": 25.520369,
+  "name": "Abo Ayman",
+  "osm": "https://www.openstreetmap.org/node/11611483767",
+  "type": "restaurant",
+  "addr": "Abo Ayman, شارع مسجد الرمل, واحة سيوة, Guvernoratul Matruh, Egipt"
+ },
+ "shali": {
+  "q": "قلعة شالي سيوة",
+  "lat": 29.201074,
+  "lon": 25.518377,
+  "name": "قلعة شالى",
+  "osm": "https://www.openstreetmap.org/way/179115007",
+  "type": "castle",
+  "addr": "قلعة شالى, شارع مسجد الرمل, واحة سيوة, Guvernoratul Matruh, Egipt"
+ },
+ "mawta": {
+  "q": "جبل الموتى سيوة",
+  "lat": 29.211441,
+  "lon": 25.525135,
+  "name": "جبل الموتى",
+  "osm": "https://www.openstreetmap.org/node/768750512",
+  "type": "peak",
+  "addr": "جبل الموتى, واحة سيوة, Guvernoratul Matruh, Egipt"
+ },
+ "dakrour": {
+  "q": "جبل الدكرور",
+  "lat": 29.187676,
+  "lon": 25.553346,
+  "name": "جبل الدكرور",
+  "osm": "https://www.openstreetmap.org/node/1894542518",
+  "type": "peak",
+  "addr": "جبل الدكرور, الدكرور, Guvernoratul Matruh, 51714, Egipt"
+ },
+ "aghurmi": {
+  "q": "معبد آمون",
+  "lat": 29.205136,
+  "lon": 25.543406,
+  "name": "معبد آمون",
+  "osm": "https://www.openstreetmap.org/way/179115001",
+  "type": "ruins",
+  "addr": "معبد آمون, طريق اغورى, أغورمي, Guvernoratul Matruh, 51714, Egipt"
+ },
+ "umm": {
+  "q": "أم عبيدة",
+  "lat": 29.201719,
+  "lon": 25.544791,
+  "name": "أم عبيدة",
+  "osm": "https://www.openstreetmap.org/node/1894542034",
+  "type": "ruins",
+  "addr": "أم عبيدة, طريق اغورى, أغورمي, Guvernoratul Matruh, 51714, Egipt"
+ },
+ "atiq": {
+  "q": "الجامع العتيق",
+  "lat": 29.201657,
+  "lon": 25.519115,
+  "name": "الجامع العتيق",
+  "osm": "https://www.openstreetmap.org/way/1316216953",
+  "type": "place_of_worship",
+  "addr": "الجامع العتيق, شارع المسجد الكبير, واحة سيوة, Guvernoratul Matruh, Egipt"
+ },
+ "abushuruf": {
+  "q": "عين أبو شروف",
+  "lat": 29.182889,
+  "lon": 25.743379,
+  "name": "عين أبو شروف",
+  "osm": "https://www.openstreetmap.org/node/1102251186",
+  "type": "spring",
+  "addr": "عين أبو شروف, طريق الواحات البحريه, سيوه, Guvernoratul Matruh, Egipt"
+ },
+ "zeitunlake": {
+  "q": "بركة زيتون",
+  "lat": 29.176042,
+  "lon": 25.733301,
+  "name": "بركة زيتون",
+  "osm": "https://www.openstreetmap.org/relation/16499969",
+  "type": "water",
+  "addr": "بركة زيتون, Razan, Guvernoratul Matruh, Egipt"
+ },
+ "hotspring": {
+  "q": "العين السخنة Hot Spring",
+  "lat": 29.121963,
+  "lon": 25.432175,
+  "name": "العين السخنة Hot Spring",
+  "osm": "https://www.openstreetmap.org/node/1102251679",
+  "type": "locality",
+  "addr": "العين السخنة Hot Spring, واحة سيوة, Guvernoratul Matruh, Egipt"
+ },
+ "fahmi": {
+  "q": "Fahmi's Garden",
+  "lat": 29.199929,
+  "lon": 25.523572,
+  "name": "Fahmi's Garden",
+  "osm": "https://www.openstreetmap.org/node/7033858087",
+  "type": "hostel",
+  "addr": "Fahmi's Garden, شارع الدكرور, واحة سيوة, Guvernoratul Matruh, 51714, Egipt"
+ },
+ "ola": {
+  "q": "Ola restaurant",
+  "lat": 29.201033,
+  "lon": 25.521661,
+  "name": "Ola restaurant",
+  "osm": "https://www.openstreetmap.org/node/11608500798",
+  "type": "restaurant",
+  "addr": "Ola restaurant, شارع الدكرور, واحة سيوة, Guvernoratul Matruh, 51714, Egipt"
+ },
+ "lake": {
+  "q": "بحيرة سيوة",
+  "lat": 29.215498,
+  "lon": 25.468973,
+  "name": "بحيرة سيوة",
+  "osm": "https://www.openstreetmap.org/relation/3179841",
+  "type": "lake",
+  "addr": "بحيرة سيوة, واحة سيوة, Guvernoratul Matruh, Egipt"
+ },
+ "saltpools": {
+  "q": "Salt pool",
+  "lat": 29.203957,
+  "lon": 25.614722,
+  "name": "Salt pool",
+  "osm": "https://www.openstreetmap.org/node/9276239217",
+  "type": "information",
+  "addr": "Salt pool, واحة سيوة, Guvernoratul Matruh, 51714, Egipt"
+ },
+ "muhra": {
+  "q": "Muhra Camp Siwa",
+  "lat": 29.202352,
+  "lon": 25.519228,
+  "name": "Muhra Camp Siwa",
+  "osm": "https://www.openstreetmap.org/node/11608500797",
+  "type": "guest_house",
+  "addr": "Muhra Camp Siwa, شارع المسجد الكبير, واحة سيوة, Guvernoratul Matruh, Egipt"
+ },
+ "anamaria": {
+  "q": "مقهى آنا مريا",
+  "lat": 29.203526,
+  "lon": 25.519384,
+  "name": "مقهى آنا مريا",
+  "osm": "https://www.openstreetmap.org/node/5340349625",
+  "type": "cafe",
+  "addr": "مقهى آنا مريا, شارع المسجد الكبير, واحة سيوة, Guvernoratul Matruh, Egipt"
+ },
+ "omaran": {
+  "q": "Omaran Cafe in fatnaan island",
+  "lat": 29.19243,
+  "lon": 25.478922,
+  "name": "Omaran Cafe in fatnaan island",
+  "osm": "https://www.openstreetmap.org/node/5474025921",
+  "type": "cafe",
+  "addr": "Omaran Cafe in fatnaan island, طريق فاتناس, واحة سيوة, Guvernoratul Matruh, 99999, Egipt"
+ },
+ "hayat": {
+  "q": "Hayat Café",
+  "lat": 29.201484,
+  "lon": 25.520797,
+  "name": "Hayat Café",
+  "osm": "https://www.openstreetmap.org/node/9058066018",
+  "type": "cafe",
+  "addr": "Hayat Café, شارع الدكرور, واحة سيوة, Guvernoratul Matruh, Egipt"
+ },
+ "tanta": {
+  "q": "Tanta waa restaurant",
+  "lat": 29.197045,
+  "lon": 25.550115,
+  "name": "Tanta waa restaurant",
+  "osm": "https://www.openstreetmap.org/node/5474016433",
+  "type": "restaurant",
+  "addr": "Tanta waa restaurant, شارع الدكرور, واحة سيوة, Guvernoratul Matruh, 51714, Egipt"
+ },
+ "siwagate": {
+  "q": "Siwa Gate",
+  "lat": 29.202716,
+  "lon": 25.519538,
+  "name": "Siwa Gate",
+  "osm": "https://www.openstreetmap.org/node/11608484447",
+  "type": "restaurant",
+  "addr": "Siwa Gate, شارع المسجد الكبير, واحة سيوة, Guvernoratul Matruh, Egipt"
+ },
+ "olivegarden": {
+  "q": "Olive garden house",
+  "lat": 29.196948,
+  "lon": 25.538259,
+  "name": "Olive garden house (real localisation)",
+  "osm": "https://www.openstreetmap.org/node/9585958317",
+  "type": "hotel",
+  "addr": "Olive garden house (real localisation), شارع الدكرور, واحة سيوة, Guvernoratul Matruh, 51714, Egipt"
+ },
+ "taziry": {
+  "q": "لوج تازيري",
+  "lat": 29.216885,
+  "lon": 25.422962,
+  "name": "لوج تازيري",
+  "osm": "https://www.openstreetmap.org/node/4614436430",
+  "type": "hotel",
+  "addr": "لوج تازيري, Guvernoratul Matruh, واحة سيوة, Guvernoratul Matruh, 99999, Egipt"
+ }
+}

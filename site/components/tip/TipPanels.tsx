@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Link from "next/link";
 import { readySignIn, useAuth } from "@/lib/auth";
-import { SignInWarn } from "@/components/live/SignIn";
-import { Gull } from "@/components/island/Guide";
+import { ChannelFix, SignInWarn } from "@/components/live/SignIn";
 import Phrase from "@/components/ui/Phrase";
+import { TIP_NAME } from "@/content/tip";
+import { useTipLimits } from "./api";
+import TipFrame from "./TipFrame";
+import { mark } from "./mark";
 
 /**
- * 投げ銭の面の、入力のほかの1枚ずつ。どれも紙1枚（`.panel.paper`）で、見出しは紙に貼った札。
+ * 応援所の、入力のほかの1枚ずつ。どれも紙1枚（`.panel.paper`）で、見出しは紙に貼った札。
  *
  * 画面に書くのは**その人がこれから何をするか／何が起きるか**だけ（`docs/island-standards.md` §6）。
  * 決済の仕組み・口・置き場の名前は出さない。
@@ -27,6 +29,15 @@ export function TipWaiting() {
   );
 }
 
+/** 開いた直後（入っているか分からない）。道のりの枠ごと先に置く（出たときに上が跳ねない） */
+export function TipLoading() {
+  return (
+    <TipFrame at="enter" waiting>
+      <TipWaiting />
+    </TipFrame>
+  );
+}
+
 /**
  * ログインのボタン。**押されたらその場でポップアップを開く**ために、画面に出た時点で一式を取っておく
  * （`components/live/SignIn.tsx` と同じ。押してから取りに行くと iPhone が塞ぐ）。
@@ -37,77 +48,120 @@ function GoSignIn({ label }: { label: string }) {
   useEffect(() => {
     if (go.current) void readySignIn().catch(() => {});
   }, []);
+  useEffect(() => {
+    if (error) mark("login_fail");
+  }, [error]);
   return (
     <>
       <SignInWarn />
-      <button ref={go} className="signin-go tip-signin" onClick={() => void signIn()} disabled={busy}>
+      <button
+        ref={go}
+        className="signin-go tip-signin"
+        onClick={() => {
+          mark("login_start");
+          void signIn();
+        }}
+        disabled={busy}
+      >
         {busy ? "つないでいます…" : label}
       </button>
-      {error && <p className="err">{error}</p>}
+      {error && (
+        <p className="err tip-err" role="alert">
+          {error}
+        </p>
+      )}
     </>
   );
 }
 
-/** ① 入っていない */
+/**
+ * ① 入っていない。**入る理由と、次に押すところ**を案内鳥が言う（あやと 2026-11-28:「ログインが要る所では、
+ * ログインする理由と次の操作を言う」）。下に、入らなくても見られる応援所のあらまし。
+ */
 export function TipSignIn() {
+  const { error } = useAuth();
+  const [lim] = useTipLimits();
   return (
-    <section className="panel paper tip-paper">
-      <h2>YouTube で入ろう</h2>
-      <p className="tip-lead">
-        <Phrase parts={["アラートには、", "YouTube のチャンネルの", "名前で出るよ。"]} />
-      </p>
-      <GoSignIn label="YouTubeでログイン" />
-    </section>
+    <TipFrame
+      at="signin"
+      err={error ? "login_failed" : undefined}
+      about={lim}
+      guide={
+        error ? (
+          <p>
+            <Phrase
+              parts={[
+                "ログインが、",
+                "まだ終わっていません。",
+                "もう一度「YouTubeでログイン」を",
+                "押してください。",
+                "うまくいかないときは",
+                "「困ったときはこちら」を",
+                "見てください。",
+              ]}
+            />
+          </p>
+        ) : (
+          <>
+            <p>
+              <Phrase parts={["お越しいただき", "ありがとうございます！"]} />
+            </p>
+            <p>
+              <Phrase
+                parts={[
+                  `${TIP_NAME}を届けるには、`,
+                  "はじめに YouTube の",
+                  "アカウントで",
+                  "ログインしてください。",
+                  "アラートに、",
+                  "あなたのチャンネルの名前を",
+                  "出すためです。",
+                ]}
+              />
+            </p>
+            <p>
+              <Phrase parts={["下の「YouTubeでログイン」を", "押してください。"]} />
+            </p>
+          </>
+        )
+      }
+    >
+      <section className="panel paper tip-paper">
+        <h2>YouTube で入ろう</h2>
+        <GoSignIn label="YouTubeでログイン" />
+      </section>
+    </TipFrame>
   );
 }
 
-/** ② 入っているが、チャンネルが結ばれていない（口の 403 もここ） */
+/**
+ * ② 入っているが、チャンネルが結ばれていない（口の 403 もここ）。
+ *
+ * **文とボタンは、結べなかった理由ごとに分ける**（`components/live/SignIn.tsx` の `ChannelFix`。#1469）。
+ * 前はどの理由でも「見つからなかった」1枚で、ボタンは同じ要求を出し直すだけだった。
+ * 同意画面で YouTube のチェックを外した人は、何度押しても同じところへ戻っていた。
+ */
 export function TipNoChannel({ name }: { name: string }) {
   return (
     <section className="panel paper tip-paper">
-      <h2>チャンネルで入りなおそう</h2>
-      <p className="tip-lead">
-        いまの <b>{name}</b> には、
-        <Phrase parts={["YouTube のチャンネルが", "見つからなかった。", "アラートに名前を出す", "チャンネルを選んで、", "入りなおしてね。"]} />
-      </p>
-      <GoSignIn label="チャンネルを選んで入りなおす" />
+      <ChannelFix name={name} />
     </section>
   );
 }
 
-/** ⑤ 払い終わって戻ってきた */
-export function TipDone() {
-  return (
-    <section className="panel paper tip-paper tip-done">
-      <h2>届きました</h2>
-      <div className="gsay tip-say">
-        <span className="gsay-bird">
-          <Gull size={56} />
-        </span>
-        <p className="gsay-bubble">
-          <Phrase parts={["ありがとう！", "メッセージは、", "配信のアラートに", "出るよ。"]} />
-        </p>
-      </div>
-      <div className="tip-done-go">
-        {/* 同じ面の `?done=1` を外すだけ。打ちかけは、この紙を出したときに捨ててある（`TipDesk`） */}
-        <Link prefetch={false} href="/tip" className="blank-go">
-          もう一回なげる
-        </Link>
-        <Link prefetch={false} href="/" className="tip-back">
-          島へもどる
-        </Link>
-      </div>
-    </section>
-  );
-}
+/* ⑤ 払い終わって戻ってきた紙は `TipBack.tsx`（口に聞いた答えで出す。#1469） */
 
 /** ⑥ 受け取れない（口が 503・投げ銭の幅がまだ口から出ていない） */
 export function TipClosed() {
   return (
-    <section className="panel paper tip-paper">
+    <section className="panel paper tip-paper tip-closed">
+      <h2>いまはお休み</h2>
+      <img className="tip-closed-art" src="/tip/pipo-sit.webp" alt="" width={116} height={147} />
       <div className="blank is-off">
-        <b>いまは、投げ銭をお休みしています</b>
-        <p>少しあとで、もう一度。</p>
+        <b>
+          <Phrase parts={["いまは、", `${TIP_NAME}の受け付けを`, "お休みしています"]} />
+        </b>
+        <p>少しあとで、もう一度開いてください。</p>
       </div>
     </section>
   );

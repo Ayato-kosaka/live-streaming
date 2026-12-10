@@ -615,5 +615,91 @@
    "draw": "a tall sundae glass layered with pink and orange ice creams, red jelly cubes and fruit, topped with a wafer",
    "ref": "https://en.wikipedia.org/wiki/Jaffna"
   }
+ ],
+ "words": [
+  {
+   "id": "mutton",
+   "title": "マトン",
+   "draw": "raw bone-in goat meat pieces, deep red with a little white fat, piled in a plain steel bowl",
+   "ref": "https://en.wikipedia.org/wiki/Goat_meat"
+  },
+  {
+   "id": "masala",
+   "title": "マサラ",
+   "draw": "an opened round steel spice tin holding seven small steel cups of spices: yellow turmeric powder, red chilli powder, cumin seeds, coriander seeds, black mustard seeds, cloves and broken cinnamon sticks, a tiny steel spoon in one cup",
+   "ref": "https://en.wikipedia.org/wiki/Garam_masala"
+  },
+  {
+   "id": "roti-naan",
+   "title": "ロティとナン",
+   "draw": "on one steel plate, two thin round whole-wheat roti with light brown blisters stacked on the left, and one larger teardrop-shaped puffy white naan with charred spots on the right",
+   "ref": "https://en.wikipedia.org/wiki/Naan"
+  },
+  {
+   "id": "sambar",
+   "title": "サンバル",
+   "draw": "a steel bowl of sambar: thin orange-brown lentil and tamarind stew with pieces of drumstick, okra and pumpkin, a few curry leaves on top",
+   "ref": "https://en.wikipedia.org/wiki/Sambar_(dish)"
+  },
+  {
+   "id": "paneer",
+   "title": "パニール",
+   "draw": "a block of fresh white paneer cheese and several cut cubes beside it on a small steel plate",
+   "ref": "https://en.wikipedia.org/wiki/Paneer"
+  },
+  {
+   "id": "ghee",
+   "title": "ギー",
+   "draw": "a small plain glass jar without any label filled with golden, slightly grainy ghee, a steel spoon holding a scoop of ghee resting on the rim",
+   "ref": "https://en.wikipedia.org/wiki/Ghee"
+  },
+  {
+   "id": "pav",
+   "title": "パオ",
+   "draw": "a block of six soft square white bread rolls baked joined together, golden-brown tops lightly dusted with flour, on a small steel plate",
+   "ref": "https://en.wikipedia.org/wiki/Pav"
+  },
+  {
+   "id": "chutney",
+   "title": "チャツネ",
+   "draw": "three small steel bowls side by side: bright green mint and coriander chutney, glossy dark brown tamarind chutney, and white coconut chutney",
+   "ref": "https://en.wikipedia.org/wiki/Chutney"
+  },
+  {
+   "id": "tamarind",
+   "title": "タマリンド",
+   "draw": "several dry brown tamarind pods, one cracked open showing the sticky dark brown pulp and shiny seeds, beside a small steel bowl of tamarind pulp",
+   "ref": "https://en.wikipedia.org/wiki/Tamarind"
+  },
+  {
+   "id": "tandoor",
+   "title": "タンドール",
+   "draw": "a knee-high cylindrical clay tandoor oven with a round opening at the top, orange glow of charcoal deep inside, two naan breads stuck to the inner wall, set on the bare wooden table",
+   "ref": "https://en.wikipedia.org/wiki/Tandoor"
+  },
+  {
+   "id": "basmati",
+   "title": "バスマティ",
+   "draw": "a small heap of uncooked long white basmati rice grains beside a steel bowl of cooked fluffy basmati rice with long separate grains",
+   "ref": "https://en.wikipedia.org/wiki/Basmati"
+  },
+  {
+   "id": "curry-leaf",
+   "title": "カレーリーフ",
+   "draw": "two fresh sprigs of glossy green curry leaves lying on the table beside a tiny steel bowl of curry leaves fried with black mustard seeds",
+   "ref": "https://en.wikipedia.org/wiki/Curry_tree"
+  },
+  {
+   "id": "sev",
+   "title": "セヴ",
+   "draw": "a small steel bowl heaped with sev: very thin, crisp, pale yellow fried noodles made from chickpea flour, a few strands on the table",
+   "ref": "https://en.wikipedia.org/wiki/Sev_(food)"
+  },
+  {
+   "id": "rasam",
+   "title": "ラッサム",
+   "draw": "a steel bowl of rasam: a thin, clear, red-orange tomato and tamarind soup with black pepper, a few curry leaves and coriander leaves floating",
+   "ref": "https://en.wikipedia.org/wiki/Rasam"
+  }
  ]
 }

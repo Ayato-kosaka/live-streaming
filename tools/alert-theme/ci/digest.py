@@ -1,6 +1,7 @@
 """`res/*.json`（shard ごとの結果）から、PR に貼る表1枚（digest.md・30行以内）を組む。
 
 1検査1行: 名前・✅/❌・要の数字と閾値・**見た数**。見た数が 0 なら ❌（「0件見た」で緑にしない）。
+⚠️ は前からの件（線を越えているが、決めた期限まで落とさない。どれがなぜかを同じ行に書く）。
 ❌ の検査だけ、落ちた組（段・大きさ・キャラ・文）を出す。最後に録画の枝とファイルの一覧を1行。
 
 読むのはこの表だけ。ログは artifact（`alert-res-<shard>` の `<shard>.log`）にあるが、
@@ -34,8 +35,8 @@ def _why(r, name):
 def build(res):
     rows, fails = [], []
 
-    def row(label, ok, text, bad=()):
-        mark = "➖" if ok is None else "✅" if ok else "❌"
+    def row(label, ok, text, bad=(), warn=False):
+        mark = "➖" if ok is None else ("⚠️" if warn else "✅") if ok else "❌"
         rows.append(f"| {label} | {mark} | {text} |")
         if ok is False:
             fails.append((label, list(bad)))
@@ -233,7 +234,7 @@ def build(res):
     r = _load(res, "textfit")
     t = (r or {}).get("tool")
     if t:
-        b = [f"{x['theme']} {x['a']}円 {x['size']} {x['text']}: 縁 {x['edge']} / 外 {x['outside']} / 全文 {'○' if x['full'] else '×'}" for x in t["bad"]] + t.get("errs", [])[:3]
+        b = [f"{x['theme']} {x['a']}円 {x['size']} {x['text']}: 縁 {x['edge']} / 外 {x['outside']} / 全文 {'○' if x['full'] else '×'} / 額と単位 {'○' if x.get('unit', True) else '×'}" for x in t["bad"]] + t.get("errs", [])[:3]
         lab, every = what(t)
         if not every:
             b.insert(0, "数が 0 のテーマがある")
@@ -323,12 +324,23 @@ def build(res):
     if r and r.get("records"):
         okr = [x for x in r["records"] if x["exit"] == 0 and x["probe"]]
         p = okr[0]["probe"] if okr else None
-        b = [f"{x['amount']}円: 終了 {x['exit']}" + ("" if x["probe"] else "・mp4 が読めない") for x in r["records"] if x not in okr]
+        rth = list(dict.fromkeys(x.get("theme", r.get("theme")) for x in r["records"]))
+        b = [f"{x.get('theme', '')} {x['amount']}円: 終了 {x['exit']}" + ("" if x["probe"] else "・mp4 が読めない") for x in r["records"] if x not in okr]
         if r["compare"]["exit"] != 0:
             b.append(f"同じ秒の一覧: 終了 {r['compare']['exit']}")
-        row("縦の録画・同じ秒の一覧", r["exit"] == 0, f"7段のうち {len(okr)}本" + (f"（{p['w']}×{p['h']}・{p['codec']}）" if p else "") + f"・一覧 {'あり' if r['compare']['file'] else '無し'}（キャラ {r['char']}）", b)
+        # 出どころの見比べ（島の投げ銭とスパチャの ¥1,000。`run.py` の from_compare。決定の記録 0033）
+        fr = r.get("from") or []
+        b += [f"出どころの見比べ {_th(f['theme'])}: 終了 {f['exit']}" for f in fr if f["exit"] != 0 or not f["file"]]
+        pig = r.get("pig") or {}
+        pig_ok = pig.get("exit") == 0 and bool(pig.get("probe"))
+        if not pig_ok:
+            b.append(f"豚のアラート明け（bank-none.mp4）: 終了 {pig.get('exit', '回っていない')}" + ("" if pig.get("probe") else "・mp4 が読めない"))
+        row("縦の録画・同じ秒の一覧", r["exit"] == 0, f"{'・'.join(f'{_th(t)} 7段' for t in rth)}のうち {len(okr)}本" + (f"（{p['w']}×{p['h']}・{p['codec']}）" if p else "") + f"・一覧 {'あり' if r['compare']['file'] else '無し'}・出どころ {sum(1 for f in fr if f['file'])}/{len(fr)}枚・豚の明け {'あり' if pig_ok else '無し'}（キャラ {r['char']}）", b)
     else:
         row("縦の録画・同じ秒の一覧", False, "回っていない", [_why(r, "media")])
+
+    # 明滅（録画の shard が、縦の録画を全部 flash_check.py で数える。run.py の flash）
+    flash_row(row, r)
 
     # キャラ絵
     ch = prep.get("chars")
@@ -347,6 +359,59 @@ def build(res):
     return prep, rows, fails
 
 
+def _th(t):
+    return "豚" if t == "none" else t
+
+
+def _pct(x):
+    return f"{(x or 0) * 100:.1f}%"
+
+
+FLASH_LABEL = "明滅（3回/秒を超える面積・10度の視野あたり）"
+
+
+def flash_row(row, r):
+    """縦の録画（7段・豚の明け）の明滅の1行。対照（白黒の入れ替え）が落ちていなければ、数え方が壊れているので ❌。
+    渡した本数と数えた本数が合わなければ ❌。線を越えた録画は、前からの件（run.py の FLASH_KNOWN）だけ ⚠️"""
+    f = (r or {}).get("flash")
+    if not f:
+        row(FLASH_LABEL, False, "回っていない", [_why(r, "media")])
+        return
+    if f.get("error"):
+        row(FLASH_LABEL, False, "数えられなかった", [f"明滅: {f['error'][:160]}"])
+        return
+    rs = f.get("rows") or []
+    line = f.get("line", 0.25)
+    name = lambda x: x.get("what") or f"{_th(x['theme'])} 段{x['tier']} {x['amount']:,}円"  # noqa: E731
+    measured = [x for x in rs if x["status"] != "error"]
+    parts = []
+    for t in dict.fromkeys(x["theme"] for x in rs if not x.get("what")):
+        g = [x for x in measured if x["theme"] == t and not x.get("what")]
+        if g:
+            w = max(g, key=lambda x: x["over3"])
+            parts.append(f"{_th(t)} {len(g)}段 最大 {_pct(w['over3'])}（段{w['tier']}）")
+    parts += [f"{x['what']} {_pct(x['over3'])}" for x in measured if x.get("what")]
+    known = [x for x in rs if x["status"] == "known"]
+    warn = ""
+    if known:
+        until = "・".join(f"{_th(k)} は {v.replace('T', ' ')} から落とす" for k, v in (f.get("known") or {}).items())
+        warn = f"。⚠️ 前からの件（期間の中なので落とさない。{until}）: " + "・".join(f"{name(x)} {_pct(x['over3'])}" for x in known)
+    c = f.get("control") or {}
+    ctl = f"対照（白黒の入れ替え）{_pct(c.get('over3'))} で{'落ちた' if c.get('failed') else '落ちない＝数え方が壊れている'}"
+    bad = [] if c.get("failed") else [f"{ctl}{'（' + c['error'] + '）' if c.get('error') else ''}"]
+    if len(measured) != f.get("given", len(rs)) or not measured:
+        bad.append(f"渡した {f.get('given', len(rs))}本のうち数えたのは {len(measured)}本")
+    bad += [f"{name(x)}: {_pct(x['over3'])}（{x.get('at')}秒〜）・1回/秒以上 {_pct(x.get('anyFlash'))}（{x['file']}）" for x in rs if x["status"] == "bad"]
+    bad += [f"{name(x)}: 読めなかった（{x.get('error', '')[:80]}）" for x in rs if x["status"] == "error"]
+    row(
+        FLASH_LABEL,
+        f.get("exit") == 0 and not bad,
+        f"{len(measured)}/{f.get('given', len(rs))}本: " + "・".join(parts) + f"（{line * 100:.0f}% 未満）{warn}。{ctl}",
+        bad,
+        warn=bool(known),
+    )
+
+
 def prep_bg_names(res):
     try:
         return json.loads((Path(res).parent / "in" / "bg" / "bg.json").read_text(encoding="utf-8"))
@@ -361,7 +426,8 @@ def main(res, out):
     except Exception as e:  # noqa: BLE001 表を組めないことも表に出す（コメントが黙って無くなるのがいちばん悪い）
         prep, rows, fails = _load(res, "prep") or {}, [f"| 表を組む | ❌ | digest.py が落ちた: {type(e).__name__}: {str(e)[:150]} |"], [("表を組む", [])]
     nfail = len(fails)
-    head = "✅ 全部通った" if not nfail else f"❌ {nfail}件落ちた"
+    nwarn = sum(1 for x in rows if x.split(" | ")[1:2] == ["⚠️"])
+    head = ("✅ 全部通った" + (f"（⚠️ 前からの件 {nwarn}行。落とさない）" if nwarn else "")) if not nfail else f"❌ {nfail}件落ちた"
     env = os.environ
     took = ""
     if env.get("ALERT_START", "").isdigit():

@@ -6,6 +6,13 @@
 外して、残りを一括で「あやと島カード」の写真として登録する。手で1枚ずつ貼る
 `/cards` の口（[`island-cards.md`](./island-cards.md)）の、まとめて版。
 
+**入口は2つ。** 選びかた・置きかた・登録は1本で、違うのは写真の来かただけ。
+
+| 入口 | いつ | 写真の来かた |
+| --- | --- | --- |
+| Takeout | 長い期間をさかのぼって埋めるとき（呼ばれたときだけ） | あやとの Google から書き出し（EC2 の Chrome） |
+| **共有リンク** | **毎週1回**（2026-12-02 から。#1551） | あやとが渡す Google フォトのアルバムの共有リンク。写真と動画の両方。動画と写真は全部ショートの素材にもなる（7章） |
+
 **登録した写真は、手で貼った写真とまったく同じ扱いになる。** 写真の日に投げ銭して
 くれた人へカードが渡る（`island-cards.md` 2章の掛け算）。過去の日の写真を登録すれば、
 その日の台帳（`islandTips`）にいる人へ、さかのぼってカードが渡る。
@@ -30,6 +37,31 @@ Google フォト ──Takeout（EC2 の Chrome）──▶ EC2: zip を1つず�
 | 候補を置く | 私有の置き場 `cardImport/`（ダウンロードの合言葉を付けない） | ルールが全部 deny。Admin SDK だけが読める |
 | 外す・登録する | `/cards/import` と `/island-api/cardimport/*` | 既存の「あやとだけ」の口（`ownerUid`）に乗る |
 
+### 共有リンクの回
+
+```
+あやとがリンクを1行貼る ──作業箱: 受け取り口（GCS の transfer/、1日で消える）へリンクを PUT
+   ──▶ Actions（card_import.yml の album）: リンクの頁の一覧を読み、写真は =d・動画は =dv で元のまま落とす
+   ──▶ 写真: Takeout と同じ scan → select → pack → ingest（選びかたは4章の「共有リンクの回」・認識合わせは混ぜない）──▶ /cards/import
+   ──▶ 写真と動画の全部: ショートの素材の置き場（7章）と目録
+```
+
+| 段 | どこで | なぜそこか |
+| --- | --- | --- |
+| リンクを渡す | 作業箱 → 受け取り口 `transfer/cardimport/<batch>.link` | **リンクは知っている人なら誰でもアルバムを見られる。** 入力・ログ・コミットに載せず、非公開の置き場に1行だけ置く。読んだら消す |
+| 落とす・数える・選ぶ | Actions のランナー | ログインが要らないので EC2 が要らない。作業箱からは数える道具（CLIP）を入れる場所が無い |
+| 候補を置く・外す・登録する | Takeout と同じ（上の表） | |
+
+**落としかたで残るもの**（2026-12-02 に本物のアルバム1つで測った。`python/card_import/album.py` の頭）:
+
+- `=d` で落とすと、**元の画素と EXIF の撮った時刻・時差・機種が残る**。`=s0` や大きさ指定は EXIF を落とす（使わない）
+- 動画の `=dv` は**元のファイルではなく Google が作り直したもの**（入れ物の札が Google・ビットレートは元の 1/3〜1/4）。縦横と長さは元のまま。元のファイルそのものは、ログインした画面のダウンロードか Takeout でしか来ない（2026-12-03 に測った）
+- **上げてすぐの動画は `=dv` が縮小版（320×568 など）で返る。** 12/02 の週のアルバムは足して20分後に落とし、動画50本のうち44本が縮小版だった（翌日は 1080×1920）。落とした縦横が一覧の縦横の半分に届かなければ `=m37` を試し、それでも小さければ回ごと断る（`album.py` の `download`）。時間をおいて落とし直す
+- **位置（GPS）はどの落としかたでも来ない**（持ち主の「リンクで共有したものの位置を隠す」が効いている）。
+  カードは位置を使わない（2章で落とす）。撮った日は EXIF の時刻と時差で決まるので困らない
+- 一覧は1頁（300枚ほど）まで。続きがあるアルバムは**回ごと断る**（半分だけ取り込まない）。2つに分けてもらう
+- 期間はアルバムの写真の日の前後1日。`range` はそれを書く
+
 **Actions のログ・成果物に写真を置かない。** このリポジトリは公開で、ログも成果物も
 誰でも読める。Actions が受け取るのは私有の置き場の中のものだけで、ログに出すのは数だけ。
 
@@ -40,6 +72,8 @@ Google フォト ──Takeout（EC2 の Chrome）──▶ EC2: zip を1つず�
 | バケット | パス | 中身 | 書くのは |
 | --- | --- | --- | --- |
 | `live-streaming-d3cac-shorts-preview` | `transfer/cardimport/<batch>.tar` | EC2 が上げる1本（受け取り口）。開いたら消す。**開かなくても1日で消える** | EC2（署名付き PUT URL） |
+| 同上 | `transfer/cardimport/<batch>.link` | 共有リンク1行（共有リンクの回）。`album` が読み終えたら消す。**読まなくても1日で消える** | 作業箱（署名付き PUT URL） |
+| 同上 | `uploads/<batch>/<sha の頭16桁>.<拡張子>` | ショートの素材（共有リンクの回の写真と動画の全部・元のまま）。**30日で消える**（録画の受け取り口と同じ決まり） | Actions（`album`） |
 | Firebase の既定（`…firebasestorage.app`） | `cardImport/cand/<sha>.webp` | 候補の本体。長辺1600px・webp・EXIF なし（位置情報を落とす） | Functions（`POST /cardimport/put`） |
 | 同上 | `cardImport/thumb/<sha>.webp` | 一覧用。長辺400px | 同上 |
 
@@ -85,6 +119,7 @@ manifest.json
 }
 ```
 
+- `source` は `takeout` か `album`（共有リンクの回）
 - `kind` は `candidate`（登録予定に並ぶ）か `calib`（認識合わせ用に1回だけ聞く）
 - `day` は**写真の日。撮った土地の日付**（EXIF の撮影時刻はその土地の時刻）。
   カードの `day` はここから決まる
@@ -170,9 +205,19 @@ manifest.json
 | mode | 何をする |
 | --- | --- |
 | `url` | 受け取り口への署名付き PUT URL（1時間）を1本作り、依頼の公開鍵で包んで作業枝 `shorts/.work/cardimport/<nonce>/` に置く（`tools/shorts/ingest/seal.py` の形） |
+| `url-link` | 同じことを、共有リンク1行の受け取り口（`<batch>.link`）に |
+| `album` | 受け取り口のリンクを読み（`::add-mask::` で伏せる）、写真と動画を落とす。写真は `scan` → `select`（認識合わせなし）→ `pack` → `ingest` と同じ検めと状態の決まりで候補にする。全部を素材の置き場に置き、目録（7章）を作業枝に平文で、一覧画を封をして置く。リンクを消す |
+| `footage` | `album` から候補づくりを抜いたもの。落として、全部を素材の置き場に置き、目録と一覧画を `album` と同じ形で返す。**`/cards/import` には1枚も書かない**（7章の「素材だけの回」） |
+| `footage-take` | `footage` の目録の素材を、撮影の素材の ID に載せる（音なしの作業用を `footage/<sha256>` へ・台帳の行を作業枝の `shorts/footage/<回>.take.json` へ。名指した素材だけ音を残した窓も。7章） |
 | `ingest` | tar を開いて検める（ふつうのファイルだけ・名前は `manifest.json` `<sha>.webp` `<sha>.t.webp` だけ・中身が webp・大きさ・day が日付・kind・位置や名前の欄が無い・manifest と tar の写真が一致）。1つでも外れたら回ごと断って何も書かない。通れば本体と一覧用を Functions に置かせ、状態の決まりに沿って Firestore に書き、tar を消す。置けなかった1枚があれば tar を残して赤く終わる |
 | `labels` | `{sha: "yes"\|"no"\|"excluded"}` を job summary に出す（`batch` を空にすれば全部の回） |
 | `status` | 回ごとの範囲・選んだ数・状態の内訳を job summary に表で出す |
+
+共有リンクの回は1コマンド（受け取り口にリンクを上げる → `album` を起こす → 封を開く）:
+
+```bash
+python3 python/card_import_album.py --batch 2026-12-02-album --link-file <スクラッチパッド>/link.txt --out <スクラッチパッド>/album
+```
 
 作業箱から URL をもらうのは1コマンド（Actions を起こす → 待つ → 開く → 作業枝の暗号文を下ろす）。
 標準出力には URL だけが出る:
@@ -183,7 +228,8 @@ curl --fail -T batch.tar "$(python3 python/card_import_url.py --batch 2026-11-14
 
 秘密鍵はリポジトリの外の一時の場所にだけ作り、終わったら消す。結果を置く枝は
 `claude/card-import-inbox`（無ければ Actions が作る）。見張りは
-`python/card_import_actions_selftest.py` と `functions/selftest/card_import_selftest.mjs`。
+`python/card_import_actions_selftest.py`・`python/card_import_album_selftest.py`（共有リンク）と
+`functions/selftest/card_import_selftest.mjs`。
 
 ## 4. 選びかた
 
@@ -206,6 +252,24 @@ curl --fail -T batch.tar "$(python3 python/card_import_url.py --batch 2026-11-14
 人の写った写真は落とさない（旅の写真の大事な一部）。ただし**書類・画面・番号の写った
 もの**は落とす。迷ったら候補に残す——最後に外せるから。
 
+### 共有リンクの回（B。2026-12-02 から）
+
+**ほぼ全部を候補にする。要らないものはあやとが外す。** あやと（2026-12-02。#1551）「ほぼ全部出して。
+全部、投入予定にしておいて。不要なものは自分で外す」。共有のアルバムは、あやとが選んで入れたものなので。
+
+| 落とすもの | 決め |
+| --- | --- |
+| 壊れた写真 | 1 と同じ |
+| 撮った時刻が無い・期間の外 | 1 と同じ（期間はアルバムの日の前後1日） |
+| 画面の画（スクショ・書類・レシート・画面の写真・カメラの機種が無い画） | 1 と同じ |
+| まったく同じ写真 | 同じバイトは1枚。中身が同じで書き出しだけ違うもの（pHash が同じ・CLIP 0.995 以上）も1枚。**迷う近さは残す** |
+| もうカードになっている写真 | pHash 2 以内か CLIP 0.99 以上だけ（同じ写真の縮めたものだけを当てる） |
+
+**落とさないもの**: ブレ・暗さ・白飛び・小ささ（質）、似ているが別の写真、1日の枚数（上限を置かない）。
+候補は全部 `candidate`（＝ `/cards/import` で最初から登録予定の側）で出し、あやとは外すだけでよい。
+あやとが前に外した写真（`excluded`）は、同じ写真なら出し直しても外したまま（2章の状態の決まり）。
+値は `config.json` の `album`（`album` のときだけ重ねる）。Takeout の回は今のまま（上の1〜6）。
+
 ## 5. 消しかた
 
 - **Google フォトの元は、どの段でも消さない**
@@ -215,7 +279,50 @@ curl --fail -T batch.tar "$(python3 python/card_import_url.py --batch 2026-11-14
 - `cardImport/inbox/` の tar は開いたら消す
 - `cardImport/cand` `thumb` は、登録しなかった回の候補を次の回の取り込みで片づける
   （登録したものは `nordic/photos/` に別に置かれる）
+- 共有リンク（`transfer/cardimport/<batch>.link`）は `album` が読み終えたら消す。共有リンクそのもの
+  （アルバム）は、あやとのもの。こちらからは消さない・共有を止めない
+- ショートの素材（`uploads/<batch>/`）は30日で消える。目録は作業枝に残る（中身が無くなったら「消えた」と読む）
 
 ## 6. 回しかた
 
 `/import-ayatojima-cards`（`.claude/skills/import-ayatojima-cards/SKILL.md`）。
+
+## 7. ショートの素材（共有リンクの回）
+
+共有リンクで来た**写真と動画の全部**は、ショートの素材にしてよい（あやと 2026-12-02。#1551）。
+カードの候補になったかどうかに関わらず置く。
+
+- **中身は非公開の置き場だけ**（2章の `uploads/<batch>/`、30日）。リポジトリ・issue・ログに写真も動画も置かない
+- **目録は作業枝 `claude/card-import-inbox` の `shorts/footage/<batch>.md`（と `.json`）に平文で置く。**
+  ショートの担当は**目録だけを読んで**使う素材を選ぶ。中身はランナーの中で `gs://` の道から読む
+- 一覧画（番号つき。顔が写る）は封をして作業箱に返す。目録の番号と同じ
+
+目録の1行（`python/card_import/footage.py`。欄は次のものだけ）:
+
+| 欄 | 中身 |
+| --- | --- |
+| `n` | アルバムの中の並び（一覧画の番号と同じ） |
+| `kind` | `photo` / `video` |
+| `sha` | 元のファイルの SHA-256 |
+| `takenAt` | 撮った時刻（その土地の時刻と時差） |
+| `duration` | 動画の長さ（秒） |
+| `w` `h` | 縦横（動画は回転を反映） |
+| `what` | 何が写っているか1行。CLIP の文の当て（料理・クリスマスマーケット・猫・街並み・夜の街…）の上位を `・` でつなぐ。**人を名前で書かない**。場所の名前は書かない（位置が来ないので。どの街かは日付で旅程から引く） |
+| `object` | 置き場の道（`uploads/<batch>/…`） |
+| `card` | カードの候補になった写真に `候補` |
+
+**位置・元のファイル名・URL・リンクは入れない。**
+
+### 素材だけの回（ショートの原稿に貼られたリンク）
+
+ショートの原稿の issue にあやとが貼った共有リンク（場面ごとの素材。古い旅の写真が多い）は、
+**素材だけ**にする（mode `footage`）。カードの候補にすると、古い旅の写真が `/cards/import` の週の流れに混ざるため（[`adr/0041`](./adr/0041-footage-only-share-links.md)）。
+回の名前は `<日付>-<企画>[-<場面>]`（例 `2026-12-02-nightlife-club`）。目録と一覧画は `album` と同じ形・同じ置き場:
+
+```bash
+python3 python/card_import_album.py --footage-only --batch 2026-12-02-zekkei \
+    --link-file <スクラッチパッド>/zekkei.link --out <スクラッチパッド>/zekkei
+```
+
+書き出しで使うときは、目録の素材を**撮影の素材の ID に載せる**（mode `footage-take`。`python3 tools/shorts/footage/footage.py take --batch <回> [--audio <置き場の頭16字>]`）。Actions が1本ずつ落として音なしの作業用（`footage.py` の pull と同じ組）を私有の置き場 `footage/<sha256>` に置き、台帳（`shorts/footage/index.json`）の行を返す。作業箱には何も落とさない。音を残すのは名指した素材だけで、音つきの窓（`index.json` つき mp4）として渡す。（[`adr/0042`](./adr/0042-footage-take.md)）
+

@@ -31,9 +31,9 @@ description: 配信アーカイブの URL から、初見の人が止まって�
 | 2 見どころ | `streams/` の議事録・字幕・チャットから候補を8本以上。コマでの確かめは段4と並べる | 候補の表（時刻・前後の文脈・根拠・採点） | `references/highlight_rubric.md` |
 | 3 企画 | 体験の違う3案（どの案にも土台 → 山 → 結末 → 問い）。**作文（`brief.py writer` の1枚。固定の頼む文＋見本＋使う区間の字幕・2万字以内）→ `lint.py` の ✕ 0 → 何も知らない視聴者役（`brief.py viewer`。ストレス1以上の行が無くなるまで作文者が直す・5回まで）→ 事実の確かめ役（`brief.py fact`）✕ 0** → main が初見で読む。急ぐ指示でも関所は飛ばさない | `shorts/videos/<id>/p1/plan.md`（視聴者役の最後の点・事実の確かめの結果つき） | `references/planning.md`・`references/script_writing.md` 7 |
 | 4 企画を見せる | まとめ役が参考の台本と並べて見る人として読んでから、制作 issue に plan.md を出す（**1次レビューは原稿だけ**）→ あやとが作る案を言うのを待つ。待つあいだは別の段（取り込み・調べ）を進める。**絵コンテ（ポンチ絵）は、あやとが指示するまで作らない**（帳面 F-066）。画の確かめ（写っているか・3秒未満・カクつき）は本編集の段でやる。チャットで決まったら待たない | あやとの返事、またはチャットで決まったことの書き置き。**返事は直す前に帳面に足した** | この手引きの 5 |
-| 5 本編集 | **担当には `tools/shorts/script/brief.py edit --episode <回> --pattern <案> --about "…" --scratch <scratch> -o <scratch>/brief_edit.md` の1枚のパスだけを渡す**（その回の原稿と素材の表・帳面の画・音・投稿の項目・企画の節のどこを読むか・声から下見までの道具の呼び出しの形。頼む文は `references/editor_prompt.md`）。**手引きの全文・道具のソースは渡さない。** 担当は素材（`clips`）と声（Fish Audio）を並べて取り、編集指示書を組んで YouTube・TikTok 共通の1本を Actions で書き出す（声の倍率は 1.4 まで。上限で読ませても60秒に入らない原稿は、`build_edit.py` が組む段で止まって字を何%減らすかを出すので、原稿の字を減らす）→ 機械の検査 → **人の目の検査** | mp4 と `edit_<案>.json`、`check.py` が顔以外すべて合格、人の目の検査の表がすべて済み | 担当: `references/editor_prompt.md` の1枚／まとめ役: `references/production.md` |
+| 5 本編集 | **担当には `tools/shorts/script/brief.py edit --episode <回> --pattern <案> --about "…" --scratch <scratch> -o <scratch>/brief_edit.md` の1枚のパスだけを渡す**（その回の原稿と素材の表・帳面の画・音・投稿の項目・企画の節のどこを読むか・声から下見までの道具の呼び出しの形。頼む文は `references/editor_prompt.md`）。**手引きの全文・道具のソースは渡さない。** 担当は素材（`clips`）と声（Fish Audio）を並べて取り、編集指示書を組んで YouTube・TikTok 共通の1本を Actions で書き出す（声の倍率は 1.4 まで。上限で読ませても60秒に入らない原稿は、`build_edit.py` が組む段で止まって字を何%減らすかを出すので、原稿の字を減らす）→ 機械の検査 → **画の関所**（画は原稿より先に作る素材の棚 `tools/shorts/footage/shelf.py` から選ぶ。書き出しは編集を知らない `tools/shorts/qa/picture_critic.py` がフック・本編を100点で付け、80・70 に届かなければ見せない。#1690・帳面 F-116） | mp4 と `edit_<案>.json`、`check.py` が顔以外すべて合格（`sharpness`・`hook_picture` を含む）、画の関所が通った（`gate.txt`） | 担当: `references/editor_prompt.md` の1枚／まとめ役: `references/production.md` |
 | 6 完成を見せる | `tools/shorts/preview/put.py up` でプレビューチャンネルに置き（7日で見られなくなる）、下見の URL と案ごとの投稿文を1つのコメントにまとめて制作 issue に出す | 出す案を言ったあやとの言葉（issue の返事かチャット。`B`・`全部` など）。指摘があれば直す前に帳面に足した | `tools/shorts/preview/README.md`・この手引きの 5 |
-| 7 投稿 | 出してと言われた案だけ、EC2 の Chrome から出す。YouTube は非公開で上げる → 関連動画（元のアーカイブ）→ サムネイル → 公開、TikTok は投稿文・カバー。台帳 `posted.json` が同じ動画（sha256）を同じ場所へ2回出すのを止める | 予約を一覧で読み直し、媒体ごとの URL と予約の時刻を制作 issue に書いて閉じ、台帳の変わりをコミットした（公開のあとの確かめはしない。帳面 F-069） | `tools/shorts/post/README.md`・`references/production.md` 1 |
+| 7 投稿 | **先に島の記事（無ければ書く）→ ショートの説明に記事の URL → 予約 → 本編の説明に記事の URL → 記事の台本にショートの URL（公開の時刻つき。面は公開の翌晩から出る）**（#1453。双方向のリンク。`tools/shorts/post/README.md`「島の記事と双方向にリンクする」）。出してと言われた案だけ、EC2 の Chrome から出す。YouTube は非公開で上げる → 関連動画（元のアーカイブ）→ サムネイル → 公開、TikTok は投稿文・カバー。台帳 `posted.json` が同じ動画（sha256）を同じ場所へ2回出すのを止める | 記事が本番に在り、ショートと本編の説明に記事の URL が入っている。予約を一覧で読み直し、媒体ごとの URL と予約の時刻を制作 issue に書いて閉じ、台帳の変わりをコミットした（公開のあとの確かめはしない。帳面 F-069） | `tools/shorts/post/README.md`・`references/production.md` 1 |
 | 8 数字・改善 | 途中（#921 数字・#922 仮説の台帳）。数字の取りかたと判定の手順は、1本目を回してから書く | まだ決まっていない | `references/playbook.md` |
 
 **落ちた段だけをやり直す。** 段の出力が揃っていれば、前の段は回し直さない。
@@ -65,6 +65,14 @@ master からは `workflow_dispatch` でも回せる。
 
 配信チャットは BigQuery（`youtube_chat.chat_messages`、配信開始 `videos.actual_start_time` からの秒）。**出来事の 15〜35秒あと**に付く。
 視聴者さんの名前はチャットから読まない・どこにも書かない。
+
+### あやとの旅の写真と動画（週1回の共有リンク）
+
+あやとが毎週渡す Google フォトの共有リンクの写真と動画は、**全部ショートの素材にしてよい**（あやと 2026-12-02。#1551）。
+取り込むのはカードの担当（`/import-ayatojima-cards` の W章）。ショートの担当は**目録だけを読む**:
+`git show origin/claude/card-import-inbox:shorts/footage/<回>.md`（1行1素材。撮った時刻・長さ・縦横・何が写っているか）。
+中身は非公開の置き場 `gs://live-streaming-d3cac-shorts-preview/uploads/<回>/`（30日で消える）にあり、書き出しの Actions の中で読む。
+**元の動画・顔の写る画をリポジトリに置かない**（`docs/card-import.md` 7章）。
 
 **週の共有アルバムに無い画は、まず登録済みのあやと島カードから探す**（あやと 2026-12-02 #1551）。一覧は誰でも読める `GET https://live-streaming-d3cac.web.app/island-api/nordic/photos`（日ごと。メモの無い日は `site/content/stays.ts` と `streams/` の議事録で居た所を当て、画を見て確かめる）。カードにも無ければ、その画だけ送ってもらうよう回の issue に1行書く。
 

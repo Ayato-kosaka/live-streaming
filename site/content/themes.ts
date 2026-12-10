@@ -70,9 +70,15 @@ export type Theme = {
   /** 結んだ旅の1日（`content/nordic.ts` の日の slug。`chapter` と組で） */
   day?: string;
   /** 名前の鍵を持たない単発の面（種類の表の道の型そのもの） */
-  page?: "/goods" | "/goods/stickers" | "/updates";
+  page?: "/goods" | "/goods/stickers" | "/updates" | "/tip";
   /** 面の中の欄（`#` の先） */
   at?: string;
+  /**
+   * **絵を貼らせないお題。** 書く欄に絵の欄を出さず、口（`functions/src/askGuard.ts` の
+   * `NO_PIC_THEMES`）も断る。応援所の質問（`tip`）がこれで、画面写しにはメールや決済の番号が
+   * 写ったまま公開の板に出る（決定の記録 0027）。**口の表と同じ字**（`sticky_ask_selftest.mjs`）
+   */
+  noPic?: true;
   /** 書く欄の上に出す一行。**何を書けばいいか**だけを言う */
   lead: string;
   /** 書く欄の見本。実際に書けそうなものにする */
@@ -151,6 +157,10 @@ export const MACEDONIA_GROUP = "北マケドニアの旅";
 export const BULGARIA_GROUP = "ブルガリアの旅";
 /** ルーマニアの宛先を束ねる見出し（2026-11-20）。**時制を入れない**（上の北マケドニアと同じ理由） */
 export const ROMANIA_GROUP = "ルーマニアの旅";
+/** セルビアの宛先を束ねる見出し（2026-12-02）。**時制を入れない**（上の北マケドニアと同じ理由） */
+export const SERBIA_GROUP = "セルビアの旅";
+/** クロアチアの宛先を束ねる見出し（2026-12-08）。**時制を入れない**（上の北マケドニアと同じ理由） */
+export const CROATIA_GROUP = "クロアチアの旅";
 
 /**
  * 企画あての札を束ねる見出し。**日で行き先が変わるのは、この2つだけ。**
@@ -188,6 +198,34 @@ export const OTHER_GROUP = "そのほか";
  */
 const THEME_ROWS: Omit<Theme, "href">[] = [
   {
+    /* スプリト（2026-12-12 から）。**いちばん上に置く**——いま注文を受け付けている先が先頭、という決まり（下の注）。
+       **`id` は変えない**——付箋の宛先として Firestore に `croatia` で入る。国の slug と同じ字にした
+       （ブカレストの `romania` と同じ持ち方。街が増えても国あての1枚で受ける）。
+       前の国 `serbia` の `closesOn` は、別の PR（表紙の担当）で入れる */
+    id: "croatia",
+    name: "スプリトでこれやって",
+    group: CROATIA_GROUP,
+    country: "croatia",
+    city: "split",
+    /* **時制を1文字も書かない**（`docs/island-standards.md` 16章）。決まっている2つ（街と、紙に載せた見どころ）を置く */
+    lead: "スプリトでやってほしいこと。紙に載っていないお店や道でも。",
+    placeholder: "例）宮殿の中の細い道で、いちばん古い石の壁にさわってほしい",
+  },
+  {
+    /* ベオグラード（2026-12-05 から）。**いちばん上に置く**——いま注文を受け付けている先が先頭、という決まり（下の注）。
+       **`id` は変えない**——付箋の宛先として Firestore に `serbia` で入る（ルーマニアの `romania` と同じ持ち方） */
+    id: "serbia",
+    name: "ベオグラードでこれやって",
+    group: SERBIA_GROUP,
+    country: "serbia",
+    city: "belgrade",
+    /* **時制を1文字も書かない**（`docs/island-standards.md` 16章）。決まっている2つ（街と、紙に載せた見どころ）を置く */
+    lead: "ベオグラードでやってほしいこと。紙に載っていないお店や道でも。",
+    placeholder: "例）カレメグダンの要塞から、ドナウとサヴァの合流を夕方に眺めてほしい",
+    /* クロアチアへ移る日（バスの出る 2026-12-12。#1618）に、焼き直さなくても閉じる */
+    closesOn: "2026-12-12",
+  },
+  {
     /* ブカレスト（2026-11-21 から）。**いちばん上に置く**——いま注文を受け付けている先が先頭、という決まり（下の注）。
        **`id` は変えない**——付箋の宛先として Firestore に `romania` で入る。国の slug と同じ字にした
        （ソフィアの `bulgaria`・`north-macedonia` と同じ持ち方。街が増えても国あての1枚で受ける） */
@@ -200,6 +238,8 @@ const THEME_ROWS: Omit<Theme, "href">[] = [
     /* **時制を1文字も書かない**（`docs/island-standards.md` 16章）。決まっている2つ（街と、紙に載せた見どころ）を置く */
     lead: "ブカレストでやってほしいこと。紙に載っていないお店や道でも。",
     placeholder: "例）旧市街のビアホールで、いちばん安いビールを頼んでほしい",
+    /* あやと 2026-12-02「12/5にブカレストは『これから』の予定から終わるように」。セルビアへ移る日に、焼き直さなくても閉じる */
+    closesOn: "2026-12-05",
   },
   {
     /* ソフィア（2026-11-12 から一週間ほど）。ルーマニアへ移る 2026-11-21 に閉じる（`closesOn`）。 */
@@ -391,6 +431,18 @@ const THEME_ROWS: Omit<Theme, "href">[] = [
     placeholder: "例）3ヶ月で帰るはずが2年。よくここまで来たなと思う",
   },
   {
+    id: "india-street-food",
+    name: "インド屋台飯100食",
+    group: PLAN_GROUP,
+    project: "india-street-food",
+    /* #1404。あやと「視聴者さんは百食の表を見て、付箋で意見するぐらい」（企画書）・2026-11-29「これに付箋も追加して、導線繋げてください」。
+       2026-11-29「インドでこれ食べてじゃなくてインドでこれやってにして、食べてほしいものとか行ってほしい場所とか
+       やってほしいことあったら書いてもらうようにしたい」。見本の文の形が、そのまま集まるものの形になる
+       （`georgia-bye` の注）ので、見本は食べもの以外の「〜してほしい」で書く */
+    lead: "インドで食べてほしいもの・行ってほしい場所・やってほしいことを書いてください。",
+    placeholder: "例）アグラのタージ・マハルは、朝いちばんに行ってほしい",
+  },
+  {
     /* 10月の月末配信（2026-10-15）。**札が聞いている3つと、ここで集めるものを
        揃える**（`georgia-bye` と同じ決め）。札は「どの賞をやるか」「もう一度
        みんなで観たい回」「朝までをどう過ごすか」を聞いているので、
@@ -517,6 +569,27 @@ const THEME_ROWS: Omit<Theme, "href">[] = [
     placeholder: "例）島の住人の絵が入ったマグカップがほしい。朝いちばんに使うから、大きいの",
   },
   {
+    /* 応援所の使いかたの質問（#1480。決定の記録 0027）。PayPay の払いかた・ログインのしかた・
+       金額の変えかた・表示の意味を**公開の付箋で**聞いて、あやとの返事が溜まり、次の人も読める。
+       面は応援所の「困ったとき」（`components/live/TipHelp.tsx`。`id="help"`）。応援所の面がどの紙でもいちばん下に
+       組み込んだ（`components/tip/TipFrame.tsx` の `TipAskSlot`。#1478）ので、`at: "help"` で着く
+       （欄の無い `#` を指すと、押した人が面の頭に落ちる。`selftest/notedest_selftest.mjs` が部品の中まで錨を探して止める）。
+
+       **お金・アカウント・返金・メールアドレスの話は、ここに貼らせない。** 口がメールと電話番号を
+       断り（公開の付箋すべて）、画面が「あやとにだけ送る」（非公開の付箋）へ渡す。
+       **絵も貼らせない**（`noPic`）——画面写しには決済の番号やアカウントの名前が写る。
+
+       締め切らない。応援所が在るあいだ、使いかたの質問は来る。 */
+    id: "tip",
+    name: "応援所の使いかた",
+    group: OTHER_GROUP,
+    page: "/tip",
+    at: "help",
+    lead: "応援所の使いかたで、分からないこと。",
+    placeholder: "例）PayPay で払うとき、どこを押せばいい？",
+    noPic: true,
+  },
+  {
     /* **注文ではない字の置き場。** 本番のデータを見ると、企画の欄に出された
        3件のうち1件が「イラン旅から見てます」という長く見ている人の便りだった
        （2026-09-30）。注文でもサイトへの要望でもないので、`island` にも
@@ -554,6 +627,27 @@ const THEME_ROWS: Omit<Theme, "href">[] = [
     page: "/updates",
     lead: "旅の話じゃないこと。サイトへの要望も、配信への注文も、ここへ。",
     placeholder: "例）配信のあとに見返せる場所がほしい",
+  },
+  {
+    /* **あやと島ゲームあて**（2026-12-08）。「あやと島へ」に貼られたゲームの案の付箋を、
+       ゲームの付箋へ移してほしいと、あやとが求めた。移した1枚は `themeWas` に
+       元の宛先を持つ（`python/admin/sticky_move.py`）。
+
+       ## 「あやと島へ」と別に持つ理由
+
+       上の行の注（島への要望あては1つに保つ）を破っているのではない。あちらは
+       **サイトと配信への要望**、こちらは**みんなで遊ぶゲームそのものへのアイデアと感想**で、
+       あやとが2つを別の棚で読むと決めた。書く人が迷わないように、`lead` で
+       ゲームの話だけをここへ寄せる（「あやと島へ」の `lead` は旅でない話ぜんぶのまま）。
+
+       **行き先（`page`）はまだ持たない。** ゲームの遊び方の面が本番に出ていないので、
+       結ぶ先が無い。面が出る日に、その面の鍵をここに足す（`hrefOfTheme`）。
+       並びは「そのほか」の最後——前から在る札の場所を動かさない（`THEME_ROWS` の注）。 */
+    id: "game",
+    name: "あやと島ゲーム",
+    group: OTHER_GROUP,
+    lead: "あやと島ゲームのアイデアや、遊んでみて思ったこと。",
+    placeholder: "例）みんなで集めた材料で、島に新しいお店が建ったらうれしい",
   },
 ];
 
@@ -605,6 +699,10 @@ export function isOpenTheme(t: Theme, now: Date | null): boolean {
      ソフィアあては書く側、先の日に焼けば畳みの側に移り、datebake が「焼いたまま」と読む
      （2026-11-20 に master の重い見張りが赤くなった）。板の先頭も、画面が出てからの時計で決まる */
   if (t.closesOn && now && (daysUntil(t.closesOn, now) ?? 1) <= 0) return false;
+  /* 企画あても同じ。画面が出る前に焼いた日で開けると、日の来ていない企画（インド屋台飯100食、2027-01-14）が
+     先の日に焼いた HTML では書く側から消え、焼く日で焼いた HTML が変わる（2026-11-29）。**画面が出る前は書く側に置かず、
+     画面が出てからの時計で開く**（終わった企画は今までどおり、どちらでも書けない） */
+  if (now === null && t.group === PLAN_GROUP && lastDayOf(t)) return false;
   return groupOf(t, now) !== PLAN_DONE_GROUP;
 }
 
@@ -634,7 +732,10 @@ export const openThemes = (now: Date | null): Theme[] =>
  * @return 締め切られているか。決め打ちしていない面はいつも false
  */
 export const shutDest = (fixed: Theme | undefined, now: Date | null): boolean =>
-  !!fixed && !isOpenTheme(fixed, now);
+  /* 日で閉じる宛先（企画あて・`closesOn`）は**画面が出てからの時計だけ**で閉じる。画面が出る前（`now` が null）に
+     焼いた日（`BUILT_AT`）で閉じると、焼く日で焼いた HTML が変わる（2026-11-29、企画あての宛先を初めて決め打ちした
+     `/legends/india-street-food` で datebake が「焼いたまま」と読んだ）。字で閉じた宛先（`closed`）は日に依らないので焼く */
+  !!fixed && (!!fixed.closed || (now !== null && !isOpenTheme(fixed, now)));
 
 /** id から1つ引く。知らない id は undefined。 */
 export const themeById = (id: string): Theme | undefined =>
@@ -674,6 +775,8 @@ export type Shelf = { group: string; themes: Theme[] };
  */
 const ORDER = [
   // **いま注文を受け付けている先が先頭**（`THEMES` の並びと同じ考え）
+  CROATIA_GROUP,
+  SERBIA_GROUP,
   ROMANIA_GROUP,
   BULGARIA_GROUP,
   MACEDONIA_GROUP,

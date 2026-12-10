@@ -139,7 +139,9 @@ export default function IslandMe() {
         <div className="me-prev-body">
           {showName ? (
             <span className="me-prev-tag">
-              {showPhoto && user.photo && <img src={user.photo} alt="" />}
+              {/* 顔は YouTube のアイコン（`channelPhoto`）。前は Google アカウントの
+                  プロフィール写真（`user.photo`）を見本に出していて、島に出る顔と違っていた */}
+              {showPhoto && user.channelPhoto && <img src={user.channelPhoto} alt="" />}
               {nickname.trim() || user.name}
             </span>
           ) : (

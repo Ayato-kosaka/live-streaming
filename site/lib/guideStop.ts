@@ -1,38 +1,48 @@
 /**
- * **足もとに出す街のガイドを、その日に1本だけ選ぶ。**（あやと 2026-11-20）
+ * **足もとに出す街のガイドを、その日に1本だけ選ぶ。いまいる街の1本。**
  *
  * > 行ったのにスコピエ観光ガイドとかソフィア観光ガイドが出てきてる。
- * > これ全部出す気ですか。意味がわからない
+ * > これ全部出す気ですか。意味がわからない（あやと 2026-11-20）
+ *
+ * > このフッタに出るのって今いる場所じゃなかったでしたっけ？今いる場所だったら今はベオグラードで、
+ * > 次はスプリットで、その次がドゥブロブニク（あやと 2026-12-08）
  *
  * 前は全面の足もとに、公開した街のガイドを全部並べていた（`docs/seo.md` 2章 2026-11-18）。
- * 街は行くたびに増えるので、足もとが行った街の一覧になっていく。
- * **出すのは、いまいる街か、次に行く街の1本だけ。** 行った街のガイドは、
- * 国の面と `/travel` から辿れる。
+ * そのあと「終わっていない案内のうち、いちばんあとに始まる1本」にした（2026-11-20）が、
+ * 1つの滞在が街を移る形（クロアチアのスプリト → ドゥブロヴニク。#1625）を入れた日から、
+ * 終わる日を持たない最後の街（ドゥブロヴニク）が、ベオグラードに居るあいだも出ていた。
+ * **出すのは、その日にいる街の1本。いまいる街にガイドが無ければ、次に行く街の1本**
+ * （[ADR 0047](../../docs/adr/0047-footer-guide-current-place.md)・`docs/spec/model.md` M-34）。
+ * 行った街のガイドは、国の面と `/travel` から辿れる。
  *
- * ## ここは型しか import しない
+ * ## ここは型と、何も import しない本しか import しない
  *
  * 選ぶのは画面が出てからもう一度やる（`components/ui/FootGuide.tsx`）。
  * 全面の足もとに付く JS なので、滞在の表（`content/stays.ts`）を連れていかない。
  * 表を渡すのは面の側（`components/ui/PageShell.tsx`）で、ブラウザへは
- * `guideStops` が組んだ小さな並びだけが行く。
+ * `guideStops` が組んだ小さな並びだけが行く。案内の期間の切りかたは、表紙の札と同じ
+ * `lib/guideDay.ts` の `cutGuides` 1本（あちらも何も import しない）。
  *
- * 見張りは `site/selftest/guidestop_selftest.mjs`（本物の滞在の表で、選んだ1本が
- * 表紙の［いまここ］と食い違わないか）。
+ * 見張りは `site/selftest/guidestop_selftest.mjs`（本物の滞在の表で、1日ずつ選んだ1本が
+ * その日にいる街か）。
  */
 
 import type { Stay } from "@/content/stays";
 import type { TravelCity } from "@/content/travel";
+import { cutGuides } from "./guideDay";
 
-/** 街のガイドのある滞在1つ。**滞在の始まる日の順**に並ぶ */
+/** 街のガイド1本。**案内の始まる日の順**に並ぶ（1つの滞在が街を移れば、同じ滞在から2本以上出る） */
 export type GuideStop = {
   /** 街のガイドの道（`content/travel.ts` の `TRAVEL_CITIES`） */
   href: string;
   /** 街の名前（ガイドの h1 と同じ字） */
   name: string;
+  /** 案内が受け持つ最初の日（`YYYY-MM-DD`。滞在の着いた日か、案内の `from`） */
+  from: string;
   /**
-   * 滞在の終わる日（`YYYY-MM-DD`。この日までは居る）。**まだ決まっていなければ無い。**
+   * 案内が受け持つ最後の日（`YYYY-MM-DD`。この日までは居る）。**まだ決まっていなければ無い。**
    *
-   * 滞在の行の出た日（`to`）。空のあいだ（いまここ）は無い。
+   * 滞在の行の出た日（`to`）か、同じ滞在のつぎの案内の `from` の前日の早いほう。空のあいだ（いまここ）は無い。
    */
   until?: string;
 };
@@ -40,33 +50,33 @@ export type GuideStop = {
 /**
  * 滞在の表から、足もとに出せる街のガイドを組む。
  *
- * 街を手で書かない——滞在の案内の面（`guide.href`）が街のガイドの道と同じ滞在だけを、着いた日の順に並べる
+ * 街を手で書かない——滞在の案内の面（`guides[].href`）が街のガイドの道と同じ案内だけを、始まる日の順に並べる
  * （国の案内しか持たない滞在は入らない。北マケドニアは国の面 `/travel/north-macedonia`）。
- * 終わる日は滞在の出た日（`to`）。**公開前の印（`draft`）の付いた街も入れる**（`components/ui/PageShell.tsx` の注）。
+ * 期間は `lib/guideDay.ts` の `cutGuides`（表紙の札と同じ切りかた）。**公開前の印（`draft`）の付いた街も入れる**（`components/ui/PageShell.tsx` の注）。
  */
 export function guideStops(
-  stays: readonly Pick<Stay, "from" | "to" | "guide">[],
+  stays: readonly Pick<Stay, "from" | "to" | "guides">[],
   cities: Pick<TravelCity, "href" | "name">[],
 ): GuideStop[] {
-  return [...stays]
-    .sort((a, b) => a.from.localeCompare(b.from))
-    .flatMap((s) => {
-      const city = cities.find((c) => c.href === s.guide?.href);
-      return city ? [{ href: city.href, name: city.name, ...(s.to ? { until: s.to } : {}) }] : [];
-    });
+  return stays
+    .flatMap((s) =>
+      cutGuides({ from: s.from, ...(s.to ? { to: s.to } : {}) }, s.guides ?? []).flatMap((g) => {
+        const city = cities.find((c) => c.href === g.href);
+        return city ? [{ href: city.href, name: city.name, from: g.from, ...(g.to ? { until: g.to } : {}) }] : [];
+      }),
+    )
+    .sort((a, b) => a.from.localeCompare(b.from));
 }
 
 /**
  * その日（日本時間の `YYYY-MM-DD`）に出す1本。**無ければ出さない。**
  *
- * 終わっていない滞在のうち、いちばんあとに始まるもの。次の国へ移る日が決まって
- * そこにガイドがあれば次の街、無ければいまいる街。いまいる街にガイドが無ければ何も出さない
- * ——前の街のガイドは、つぎの国へ移った日に終わっている（`until`）ので選ばれない。
+ * 1. **その日にいる街**（`from` ≦ その日 ≦ `until`）。国を移る日は、前の国の出た日と次の国の着いた日が
+ *    重なる——入った国の街にする（あとに始まるほう。表紙の［いまここ］と同じ）
+ * 2. いまいる街にガイドが無ければ（国の面しか無い国・滞在のあいだの日）、**次に行く街**（いちばん早く始まる、まだ始まっていない1本）
+ * 3. どちらも無ければ出さない——行った街のガイドは、出た日の翌日から選ばれない
  */
 export function guideOn(stops: GuideStop[], day: string): GuideStop | undefined {
-  for (let i = stops.length - 1; i >= 0; i--) {
-    const s = stops[i];
-    if (!s.until || s.until >= day) return s;
-  }
-  return undefined;
+  const here = stops.filter((s) => s.from <= day && (!s.until || day <= s.until)).pop();
+  return here ?? stops.find((s) => s.from > day);
 }

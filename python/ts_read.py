@@ -758,8 +758,8 @@ def read_map(src: str, name: str) -> list[tuple[str, str]]:
 # 滞在1行ぶんで、読む側がみんな使う欄。**ここに無い欄は落ちる**ので、
 # 増やしたくなったらここに足す（`stays.ts` の `Stay` 型と見比べる）
 STAY_KEYS = ("country", "name", "from", "to", "note")
-# 案内の面（`guide: { … }`）の欄。無い行は空の字で埋めた `{}` ではなく `None`
-STAY_GUIDE_KEYS = ("name", "city", "lead", "icon")
+# 案内の面（`guides: [ { … }, … ]`）の欄。無い行は `[]`（空の字で埋めた `{}` を作らない）
+STAY_GUIDE_KEYS = ("name", "city", "from", "lead", "icon")
 # 街の slug の形（`site/content/stays.ts` の `KEY`）。名簿の街は slug で、ほかの街は日本語の名前で書く
 CITY_KEY = re.compile(r"^[a-z0-9-]+$")
 
@@ -790,7 +790,8 @@ def read_stays(src: str, cities_src: str | None = None) -> ArrayRead:
     """`stays.ts` の `STAYS`（滞在の表）を、行ごとに。**並びはファイルのまま。**
 
     返す欄は `STAY_KEYS`（無い欄は空の字）と `cities`（字の並び）と
-    `guide`（案内の面。`STAY_GUIDE_KEYS` の辞書か、無ければ `None`）。
+    `guides`（案内の面の並び。1本ごとが `STAY_GUIDE_KEYS` の辞書。無ければ `[]`）。**下書きの街の案内も落とさず読む**
+    （`stays.ts` の「開く」は落とすが、ここは表に書いてあるとおりを返す。読む側は案内の出し分けをしない）。
 
     **滞在を手で書くのは、この表だけ**（`site/content/stays.ts` の頭。#1275）。
     国の滞在（`read_countries`）も、記録の無い国（`read_ahead_countries`）も、ここを通る。
@@ -823,8 +824,7 @@ def read_stays(src: str, cities_src: str | None = None) -> ArrayRead:
                 raise ValueError(f"stays.ts の {row['country']}（{row['from']}）の街 {missing} が街の名簿（cities.ts）に無い")
         # slug は名簿の名前に開く（`stays.ts` の `openKeys` と同じ。読む側は名前で数える）
         row["cities"] = [names[(row["country"], c)] if CITY_KEY.match(c) else c for c in raw]
-        g = nested_body(obj, "guide")
-        row["guide"] = {k: fields(g).get(k, "") for k in STAY_GUIDE_KEYS} if g.strip() else None
+        row["guides"] = [{k: fields(g).get(k, "") for k in STAY_GUIDE_KEYS} for g in objects(nested_body(obj, "guides"))]
         rows.append(row)
     return ArrayRead(rows=rows, declared=count_keys(body, "country"))
 

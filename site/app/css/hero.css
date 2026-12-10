@@ -93,6 +93,102 @@
 .stage[data-view="close"] ~ .hero-ui .hero-logo-mark,
 .isle[data-view="close"] ~ .hero-ui .hero-logo-mark { display: block; margin-left: auto; }
 
+/* ---- 島のゲーム機能の表紙（`components/game/GameLive.tsx` の `.gi-frame` の兄弟） ----------------
+   全景の看板は左上の HUD の箱に座る（interaction.md 1.6。札はこの箱をよけて置かれる）。
+   箱がそのまま要素の箱で、絵と字はその中。数は `farLayout.ts` の表と同じ:
+     スマホ ロゴ 0,0,250,122（縦 560 未満は印 0,0,140,74）・一言の板 0,122,262,178（縦 640 から）
+     広い枠 ロゴ 0,0,300,146（縦 640 未満は印 0,0,156,82）・一言の板 0,146,334,218（縦 640 から）
+   近景では看板を透明にし（h1 は読み上げの見出しに残す）、一言の板は隠す（1.7）。
+   看板は札（重なり 2）より上、HUD（4）とメニューのパネル（6）より下に置く（重なり 3）。
+   島の上の暗がり（`:before`）は敷かない。札の字の濃さを落とすうえ、看板は自分の影と板で読める */
+.gi-frame ~ .hero-ui { display: block; z-index: 3; padding: 0; }
+.gi-frame ~ .hero-ui:before { display: none; }
+.gi-frame ~ .hero-ui .hero-copy { position: static; max-width: none; text-align: left; }
+.gi-frame ~ .hero-ui .hero-logo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  width: 250px;
+  height: 122px;
+  padding: calc(8px + env(safe-area-inset-top)) 0 0 12px;
+  transition: opacity 0.15s ease 0.25s;
+}
+.gi-frame ~ .hero-ui .hero-logo-full { display: block; width: 226px; margin: 0; }
+.gi-frame ~ .hero-ui .hero-logo-mark { display: none; width: 124px; margin: 0; }
+/* 一言の板。板の絵は箱の中に `:before` で描く（箱の左は看板の絵の左にそろえて空ける）。
+   スマホは 262px に 23文字の一言が1行に入らない（字は 11.5px を割らない）ので、2行に均して3行で収める */
+.gi-frame ~ .hero-ui .hero-say {
+  position: absolute;
+  left: 0;
+  top: 122px;
+  z-index: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 262px;
+  height: 56px;
+  margin: 0;
+  padding: 3px 7px 3px 17px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  transition: opacity 0.15s ease 0.25s, visibility 0s linear 0.25s;
+}
+.gi-frame ~ .hero-ui .hero-say:before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 8px;
+  z-index: -1;
+  border: 2px solid var(--frame-dark);
+  border-radius: 14px 18px 14px 18px / 16px 13px 18px 14px;
+  background: linear-gradient(var(--paper) 0 46%, var(--paper-2));
+  box-shadow: 3px 8px 9px var(--cast, rgba(78, 96, 72, 0.28));
+}
+.gi-frame ~ .hero-ui .hero-say b { font-size: 12px; line-height: 1.25; letter-spacing: -0.02em; white-space: nowrap; }
+.gi-frame ~ .hero-ui .hero-say i { margin: 0; font-size: 11.5px; line-height: 1.25; letter-spacing: -0.01em; }
+/* 一言は句（「、」のあとの <wbr>）でだけ折る。語の途中で折らない */
+.hero-say .hero-phrase { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+/* スマホの低い枠: 縦 640 未満は一言の板をたたみ、560 未満は看板を印にする（画面の縦は gameisle.css の頭の換算） */
+@media (max-width: 639px) and (max-height: 744.18px) {
+  .gi-frame ~ .hero-ui .hero-say { display: none; }
+}
+@media (max-width: 639px) and (max-height: 651.15px) {
+  .gi-frame ~ .hero-ui .hero-logo { width: 140px; height: 74px; padding-left: 10px; }
+  .gi-frame ~ .hero-ui .hero-logo-full { display: none; }
+  .gi-frame ~ .hero-ui .hero-logo-mark { display: block; }
+}
+@media (min-width: 640px) {
+  .gi-frame ~ .hero-ui .hero-logo { width: 300px; height: 146px; padding: 12px 0 0 16px; }
+  .gi-frame ~ .hero-ui .hero-logo-full { width: 268px; }
+  .gi-frame ~ .hero-ui .hero-logo-mark { width: 136px; }
+  .gi-frame ~ .hero-ui .hero-say { top: 146px; width: 334px; height: 72px; padding: 4px 12px 4px 28px; }
+  .gi-frame ~ .hero-ui .hero-say:before { left: 16px; }
+  .gi-frame ~ .hero-ui .hero-say b { font-size: 15px; line-height: 1.3; }
+  .gi-frame ~ .hero-ui .hero-say i { margin-top: 2px; font-size: 12.5px; line-height: 1.3; white-space: nowrap; }
+}
+@media (min-width: 640px) and (max-width: 1023px) and (max-height: 780.48px),
+  (min-width: 1024px) and (max-height: 744.18px) {
+  .gi-frame ~ .hero-ui .hero-say { display: none; }
+  .gi-frame ~ .hero-ui .hero-logo { width: 156px; height: 82px; padding: 10px 0 0 12px; }
+  .gi-frame ~ .hero-ui .hero-logo-full { display: none; }
+  .gi-frame ~ .hero-ui .hero-logo-mark { display: block; }
+}
+.gi-frame[data-view="near"] ~ .hero-ui .hero-logo { opacity: 0; transition: opacity 0.15s ease; }
+.gi-frame[data-view="near"] ~ .hero-ui .hero-say {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease, visibility 0s linear 0.4s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gi-frame ~ .hero-ui .hero-logo,
+  .gi-frame ~ .hero-ui .hero-say,
+  .gi-frame[data-view] ~ .hero-ui .hero-logo,
+  .gi-frame[data-view] ~ .hero-ui .hero-say { transition: none; }
+}
+
 /* 島の上のバッジ（今夜22時・いまどこ）は、看板ロゴ1枚に寄せたときに
    置くのをやめている。指す先が無い規則が残っていて、そのうち1つは
    字の下限（11.5px）を割った 11px だった。まとめて消す。 */
@@ -318,24 +414,11 @@
   .htrip-body i { letter-spacing: -0.045em; }
 }
 
-/* 歩きかたの案内（`.isle-hint`）は、看板の下から始める。
-   ---------------------------------------------------------
-   案内の既定は上から 162px（`chain.css`）で、これは**寄りの看板**（印だけ・
-   下端 144px）に合わせた値。引き（島ぜんぶ）に移ると看板が印から看板まるごとに
-   替わって 40px 伸びるので（下端 184px）、既定のままだと 22px 重なる。
-   **重なると、5秒のあいだ両方とも読めない**（実測で案内の暗い帯に札の字が
-   半分かかって 1.81 : 1 だった）。
-
-   前はここに「旅の板があるときだけ下げる」（`.hero:has(.htrip)`）と書いてあった。
-   板を島の外へ出したのでその条件は当たらなくなるが、**重なりは板とは関係なく
-   看板そのもので起きる**（旅が終わって板が消えた日も同じことが起きていた）。
-   条件を看板のほうに付け直す。 */
-@media (max-width: 639px) {
-  .hero .isle[data-view="wide"] .isle-hint,
-  .hero .stage[data-view="wide"] .isle-hint {
-    top: calc(192px + env(safe-area-inset-top));
-  }
-}
+/* 歩きかたの案内（`.isle-hint`）を「引きでは看板の下から」と上に留める規則は、**消した。**
+   案内はその後、スマホでは島の下ふち（`chain.css` の `bottom: 76px`）へ移った。
+   ここの `top: 192px` だけが残ると、上と下の両方が決まって、案内の暗い帯が
+   192px から下ふちまで伸びる（実測 390px の引きで 258x458px。島の左半分が5秒暗くなった）。
+   看板とは、もう重ならない。 */
 
 /* ---- 分かち合う絵（`site/public/og.png`）---------------------------------
    人が島のリンクを貼ったときに出る 1200×630 の1枚を、**島そのものから撮る**

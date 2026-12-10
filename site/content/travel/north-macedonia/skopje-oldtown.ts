@@ -116,7 +116,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
    "answer": "店は9割ほどがジュエリー屋で、ドレス屋も多め。傘が吊られた通りもあります。",
    "body": [
     {
-     "text": "次の日は雨。旧市街の店は、9割ほどがジュエリー屋で、ドレス屋も多めでした。食堂がもっと並んでいてほしかったです。"
+     "text": "次の日は雨。食堂がもっと並んでいてほしかったです。"
     },
     {
      "text": "傘が吊られた通りもありました。この日に見られたのは旧市街の半分ほどで、残りは晴れた日に見ることにしました。"
@@ -192,7 +192,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   }
  ],
  "published": "2026-11-20",
- "updated": "2026-11-22",
- "hash": "9ce8e14eaabd1ff4"
+ "updated": "2026-12-05",
+ "hash": "4e8a1b8475dd884d"
 }
 /* END GUIDE */;

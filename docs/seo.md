@@ -85,11 +85,23 @@
 | 2026-11-20 | **ブカレストを検索に出した**（ガイド `/travel/romania/bucharest` の公開前の印を外した。物価の面はまだ無い。あやと 2026-11-20「どんどん公開していいよ。あなたの裁量の範囲内」で、運営が型の数と見張りを見て公開した。`/city-guide` 2-10）。`/travel`・索引・IndexNow はひとりでに。国の面はまだ無い（入国は 11-21） | `--expect prod` の `jsonld:/travel/romania/bucharest`・採点の「検索に出している」 |
 | 2026-11-20 | **下げた: 足もとの街のガイドを、全部から1本に**（あやと「行ったのにスコピエ観光ガイドとかソフィア観光ガイドが出てきてる。これ全部出す気ですか」）。出すのは、いまいる街か次に行く街の1本だけ（滞在の表 `content/plans.ts` から引き、画面が出てから今日で選び直す。`site/lib/guideStop.ts`）。行った街のガイドへは国の面と `/travel` から。採点の「島の中からのリンク」は、行った街のぶん下がる | `tools/sprites/orphanpage.mjs`（どこからも入れない面）・`datebake.mjs`（焼いた日で止まらない） |
 | 2026-11-23 | **ベオグラードを検索に出した**（ガイド `/travel/serbia/belgrade` の公開前の印を外した。行く前の街で、移る日は未定。物価の面はまだ無い。運営が本番の390幅・型の数・見張りを見て公開した。`/city-guide` 段5）。`/travel`・索引・IndexNow はひとりでに。`/all` にセルビアの棚を立てた。国の面はまだ無い（`CITY_ONLY`）。付箋・島の板・足もとのリンクは、セルビアへ移る日が決まってから | `--expect prod` の `jsonld:/travel/serbia/belgrade`・採点の「検索に出している」 |
+| 2026-12-05 | **ドゥブロヴニクを検索に出した**（ガイド `/travel/croatia/dubrovnik` の公開前の印を外した。行く前の街で、移る日は未定。物価の面はまだ無い。運営が本番の390幅・型の数・見張りを見て出した）。`/travel`・索引・IndexNow はひとりでに。`/all` にクロアチアの棚を立てた。国の面はまだ無い（`CITY_ONLY`）。付箋・島の板は、クロアチアへ移る日が決まってから | `--expect prod` の `jsonld:/travel/croatia/dubrovnik`・採点の「検索に出している」 |
+| 2026-12-08 | **スプリトを検索に出した**（ガイド `/travel/croatia/split` の公開前の印を外した。行く前の街で、12月12〜19日に滞在。物価の面はまだ無い。運営が本番の390幅・型の数・見張りを見て出す日に、この日を合わせる）。`/travel`・索引・IndexNow はひとりでに。`/all` のクロアチアの棚に1行足した。国の面はまだ無い（`CITY_ONLY`）。付箋「スプリトでこれやって」を足した | `--expect prod` の `jsonld:/travel/croatia/split`・採点の「検索に出している」 |
+| 2026-12-08 | **直した: 足もとの街のガイドを、その日にいる街の1本に**（あやと「今いる場所だったら今はベオグラードで、次はスプリットで、その次がドゥブロブニク」）。#1625 で滞在1行に案内を2本持たせた日から、終わる日を持たない最後の街（ドゥブロヴニク）がベオグラードに居るあいだも全面の足もとに出ていた。いる街にガイドが無い日だけ次に行く街（`docs/spec/model.md` M-34・ADR 0047）。カードの「その日に居た所」も案内の `from` で切った | `site/selftest/guidestop_selftest.mjs`（本物の滞在の表で1日ずつ）・`stayguides_selftest.mjs` d |
 | 2026-11-23 | **ティラナを検索に出した**（ガイド `/travel/albania/tirana` と記事6本 `walk` `sufllaqe` `airport` `hostel` `gjelltore` `mosque` の公開前の印を外した。行った街で、骨組みは外の出どころの事実、行った箱は配信の facts から。運営が本番の390幅・型の数・記事を見て公開した。`/city-guide` 段5）。`/travel`・索引・IndexNow・`/all` はひとりでに。アルバニアの国の面の「行った街」は配信16本の畳みから街の札へ替わり、記事は札の下に畳まれ、配信は「この国であったこと」へ移る（スコピエと同じ。`app/travel/record.tsx`）。付箋・島の板・足もとのリンクは足さない（もう出た国） | `--expect prod` の `jsonld:/travel/albania/tirana` と記事6本の `Article`・採点の「検索に出している」 |
 | 2026-11-23 | **エレバンを検索に出した**（ガイド `/travel/armenia/yerevan` の公開前の印を外した。行った街で、骨組みは外の出どころの事実、行った箱は配信の facts から。運営が型の数と見張りを見て公開した。`/city-guide` 段5）。`/travel`・索引・IndexNow はひとりでに。`/all` の棚は名簿から（探し言葉は `CITY_Q`）。付箋・島の板は、もうアルメニアを出た街なので足さない | `--expect prod` の `jsonld:/travel/armenia/yerevan`・採点の「検索に出している」 |
+| 2026-12-05 | **エジプトを検索に出した**（シワのガイド `/travel/egypt/siwa`・記事 `siwa/{lake,sunset}`、入口の面 `/travel/egypt/{cairo,luxor}`・記事 `cairo/{arrival,food,giza}` `luxor/{arrival,west-bank}` の公開前の印を外した。カイロ・ルクソールはガイドを書かない記事だけの街で、入口の面は ADR 0045。シワは行った街で、運営が本番の390幅・型の数・見張りを見て公開した）。`/travel`・索引・IndexNow・`/all` はひとりでに。付箋・島の板は足さない | `--expect prod` の `jsonld:/travel/egypt/siwa`（Article+ItemList+FAQPage）・`siwa/{lake,sunset}` と `cairo/{arrival,food,giza}` `luxor/{arrival,west-bank}` の Article・`cairo` `luxor` の BreadcrumbList+ItemList |
+| 2026-12-05 | **バクーを検索に出した**（入口の面 `/travel/azerbaijan/baku`・記事 `baku/{old-town,food,border-bus}` の公開前の印を外した。記事だけの街で、本文は配信の facts から。運営が本番の390幅と重い見張りを見て決めた。#1537） |
+| 2026-12-05 | **ヨルダンを検索に出した**（入口の面 `/travel/jordan/{amman,petra,dead-sea}`・記事 `amman/{arrival,citadel,walk,food}` `petra/{ruins,dinner,town}` `dead-sea/beach` の公開前の印を外した。記事だけの街で、本文は配信の facts から。運営が本番の390幅と見張りを見て決めた。#1537） |
+| 2026-12-05 | **イスタンブールを検索に出した**（ガイド `/travel/turkey/istanbul` と記事5本 `blue` `galata` `ferry` `touts` `arrival` の公開前の印を外した。行った街で、運営が本番の390幅・確かめ表を見て公開した。`/city-guide` 段5）。`/travel`・索引・IndexNow・`/all` はひとりでに。付箋・島の板は足さない（もう過ぎた国） | `--expect prod` の `jsonld:/travel/turkey/istanbul`（Article+ItemList+FAQPage）と記事5本の `Article`・採点の「検索に出している」 |
+| 2026-12-05 | **キプロスを検索に出した**（入口の面 `/travel/cyprus/{nicosia,larnaca}`・記事 `nicosia/{old-town,first-week}` `larnaca/{after-egypt,airport}` の公開前の印を外した。記事だけの街で、本文は配信の facts から。パフォスは話が薄く書いていない。運営が本番の390幅と重い見張りを見て決めた。#1537） |
+| 2026-12-08 | **題と一文の線を、6章の採点の字数へ**（題 25字・一文 80字。前の線は 15字・50字で、25字未満 48面・80字未満 108面が見張られていなかった）。型ごとの組み立て（`site/lib/seoText.ts` の `fitTitle` `lead` `articleLead`）に、面に在る事実だけを足した（料理は何日がかりと作った日のチャット、月はどの国から何本、島と配信の一覧は札の数、北欧の日は日誌の頭、入口の面は居た期間と記事の題、記事は要点の見出し）。`/llms.txt` に国の面2枚（いま歩いている国）と入口の面8枚を名簿から。狙う語「ソフィア クリスマスマーケット」に言い換え「ブルガリア クリスマスマーケット」 | `--expect prod` の `title-short<=0` `desc-short<=0`（字数は `seo_audit.py` の `TITLE_SHORT` `DESC_SHORT`） |
+| 2026-12-08 | **技術の穴・第1便**（本番228面を JS なしで読んだ表から6つ）: 街のガイドの「〈街〉の記事」を**記事の名簿から**組む（`content/travel/articles.ts` の `cityArticles`。ソフィア・ブカレスト・シワの記事6本に親の街の面からのリンクが無かった）・国の面と北欧の面の写真に被写体の alt・`Article.image` を省けなくした（写真の無い面は貼られたときの顔と同じ1枚）・歩いている国（`/travel/romania` `/travel/serbia`）と北欧の日の `<lastmod>`・`dateModified`（`lib/lastmod.ts` の `walking` `nordicDay`）・`/nordic/review` に `X-Robots-Tag: noindex` | `--expect prod` の `article-unlinked=0` `img-photo-blank=0` `article-no-image=0` `html-max<=1992294`（Google が読む 2MiB の手前）・`img-main-blank<=29`・`tools-noindex=all` |
 
-**入れていないもの**: Bing Webmaster Tools（入るには、あやとの Google アカウントの情報を bing.com に渡す同意と、
-新しい Bing の利用者の作成が要る。#1262 で止めた）。IndexNow で URL は Bing に届く。順位や語の数を Bing の側で見たくなったら、そのとき入る。
+| 2026-12-08 | **配信アーカイブの説明欄に島へのリンクを、毎晩ひとりでに**（ADR 0048・0049・M-35。#1641）。頭に 📍 その日にいた街のガイドか国の面（北欧旅のあいだは北欧旅の面）、末尾に 📝 その動画を貼っている記事（最大2本）と 🏝 島のトップ。PRISM のひな形の「北欧旅ナウ」・古い家・`#PRISMLiveStudio` は消す。測った日の説明欄が島を指していたのは 737本中26本 | 週の表の「外からのリンク」・`yt-desc-down` の issue・`python/yt_desc_selftest.py` |
+| 2026-12-08 | **Bing Webmaster Tools に入った**（あやとが「無料ならやって」#1641。EC2 の Chrome で Google でログイン → あやとがスマホで承認 → Search Console から `ayato-arigato.com` を取り込んで確認済み。sitemap を出し、同じ日に Success・228 URL。Search Console のほかの設定は変えていない）。URL は前から IndexNow で届いている。増えたのは、Bing の側の検索の数と AI の回答に出た数（AI Performance）が読めること | Bing Webmaster Tools の画面（2週ほどで数が出る）。週の表にはまだ入れていない |
+| 2026-12-05 | **ケルンを検索に出した**（入口の面 `/travel/germany/cologne`・記事 `cologne/{arrival,cathedral,airport}` の公開前の印を外した。記事だけの街で、本文は配信の facts から、表紙はあやと島カードの写真。ベルリンは議事録が無く書いていない。運営が本番の390幅と重い見張りを見て決めた。#1537） |
+
 
 ---
 
@@ -154,15 +166,17 @@
 | 週の表 | `.github/workflows/seo_weekly.yml` → `python/seo_weekly.py` | `python/seo_weekly_selftest.py`（偽の Search Console） |
 | 狙う語・見る面 | `python/data/seo_targets.json` | 週の表がそのまま読む |
 | 鍵 | `FIREBASE_SERVICE_ACCOUNT` のサービスアカウントを Search Console に「制限付き」で（2026-11-18）。プロジェクト `live-streaming-d3cac` で Search Console API を有効に（同じ日） | 表の「読めなかったもの」 |
+| 語ぜんぶ・面×語・URL 検査の全面（**非公開**） | `.github/workflows/seo_gsc_deep.yml` → `python/seo_gsc_deep.py`。`claude/` の枝に `seo/requests/gsc-deep.json`（公開鍵）を push すると、結果を**暗号化して**その枝の `shorts/.work/seo-gsc-deep/<日>/` に置く（`docs/shorts.md` と同じ封）。ログに出るのは数だけ。週の表は狙う語しか出せないので、語の束・あと少しで上がる組を読むときはこちら | 封の中の `meta.json` の `unread` |
 | 枝の上で表を試す | Actions の「管理スクリプトを実行」で `seo_weekly_dry`（issue に書かずにログへ） | — |
 | サイトの作りの線 | `python/seo_audit.py --expect prod`（`PRESETS["prod"]`） | `python/seo_audit_selftest.py` |
-| IndexNow | `python/indexnow.py`（配りの run の `indexnow` job）・鍵 `site/public/<32桁>.txt` | `python/indexnow_selftest.py` |
+| IndexNow | `python/indexnow.py`（配る job の最後のほうの step `変わった面を知らせる`）・鍵 `site/public/<32桁>.txt` | `python/indexnow_selftest.py` |
 | 題と一文 | `site/lib/seoText.ts`（面ごとの `generateMetadata` から） | `title-short` `desc-short` |
 | 構造化データ | `site/lib/jsonld.tsx` | `jsonld-bad` と型ごとの線 |
 | `/llms.txt` | `site/app/llms.txt/route.ts`（面の名簿から毎回作る） | `file:/llms.txt=200` |
 | 採点（100点） | `python/seo_score.py`（項目と重みは `CARD`。面の型と狙う語は `seo_targets.json` の `pages` の `kind` `head`）。手元で測れない2つ（外からのリンク・週の表示）は週の表の印から引く | `python/seo_score_selftest.py`（対照6つ） |
 | 国の地図の絵 | `site/components/atlas/countryArt.ts`（絵の組みかた。面と焼く道具が同じ1本を読む）→ `tools/sprites/countrymap_bake.mjs` で焼く → `site/content/atlas/mapArt.json`（焼いた絵の指紋）。地図のデータか組みかたを変えたら焼き直す（古いと面は SVG を直に描くほうへ戻り、検索の点だけが落ちる） | `tools/sprites/countrymap_selftest.mjs` |
 | 競合の表 | `python/seo_compete.py run --out <置き場>`（Yahoo! JAPAN の上位を読んで同じ物差しで） | 採点と同じ物差し（`python/seo_page.py`） |
+| 配信アーカイブの説明欄 | `.github/workflows/yt_desc.yml`（取り込みの後ろに繋ぐ。保険の cron）→ `python/yt_desc.py`。塊は滞在の表（📍。切りかたは `site/lib/guideDay.ts` を node でそのまま）と本番の記事の面（📝）から。書くのは割り当ての日1つで `DAILY_CAP` 本まで・配信中は書かない。鍵は `YOUTUBE_REFRESH_TOKEN`（島の Functions と同じ割り当ての枠）。書く前の説明欄は BigQuery `youtube_chat.yt_desc_log`。手で押すのは `mode`: count / write / scope / quota / restore / release | `python/yt_desc_selftest.py`（毎 PR・対照10本）・落ちたら `yt-desc-down` の issue |
 
 - 週の表は**狙う語以外の語を1つも出さない**（数と表示の合計だけ）。打たれた語には人の名前が混ざりうる。issue も Actions のログも公開
 - 数の線（`title-short<=0` など）は**入れた日の本番の値**で縛ってある。直して下がったら `PRESETS["prod"]` も下げる

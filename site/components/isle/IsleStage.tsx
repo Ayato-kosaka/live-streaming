@@ -7,12 +7,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { rng } from "@/components/island/geometry";
 import { Sprite, spriteWidth } from "@/components/island/Sprite";
 import Icon from "@/components/ui/IconCore";
+import { walkKey } from "./walkKeys";
 import { hasVoice, linesOf } from "@/content/chatter";
 import { UI } from "@/content/voice";
 import { charPlace } from "@/content/characterBox";
 import { AYATO_ASPECT } from "@/lib/ayatoArt";
 import AyatoSprite, { ayatoFlip, ayatoTurn, newAyatoTurn, setAyatoDir, setAyatoWalking } from "@/components/isle/AyatoSprite";
 import { useSinceWord } from "./ChapDays";
+import { useWalkedWord } from "./ChapCountries";
 import IsleGround, { Building } from "./IsleGround";
 import IsleSheet from "./IsleSheet";
 import {
@@ -37,6 +39,8 @@ import { buildWorld, clampTo, type IsleWorld, type Placed } from "./world";
 import { AIR, MAX_LEAD, MAX_LEAD_NEAR, TAP, TAP_FIT, around, cuts, fitHit, hits, lead, nooks, type Box } from "./plates";
 import Say from "@/components/ui/Say";
 import { charImg } from "@/lib/charImg";
+import { useHeld } from "@/lib/liveStats";
+import { HeldSvg } from "@/components/ui/HeldDish";
 
 /**
  * 歩ける島ひとつ。
@@ -373,6 +377,9 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
     },
     [fullSpan, wideSpan],
   );
+
+  /* 持たせている料理（決定の記録 0057）。いまの島と同じく、絵の上に重ねる */
+  const held = useHeld();
 
   /* --- 住人の絵。外から取ってくるので先に読んでおく ---
      SVG の image に直接 URL を入れると、失敗したとき壊れた画像の枠が出る */
@@ -1147,11 +1154,11 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
     };
   }, [camWant, folk, ground, spanOf, world]);
 
-  /* --- キーボード --- */
+  /* --- キーボード。**ページを読む人のキーは取らない**（`walkKeys.ts`） --- */
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-      if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "w", "a", "s", "d"].includes(k)) {
+      const k = walkKey(e, hostRef.current);
+      if (k) {
         keys.current[k] = true;
         dismissHint();
         /* キーで歩き出した＝自分で行き先を変えた。留めは解く（上の `dock`） */
@@ -1222,6 +1229,8 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
     }
     if ((e.target as HTMLElement).closest("[data-ui]")) return;
     const host = hostRef.current!;
+    /* 島を押したら、矢印キーは島が受ける（押すまではページが動く。`walkKeys.ts`） */
+    host.focus({ preventScroll: true });
     const r = host.getBoundingClientRect();
     const cam = camRef.current;
     const vbW = cam.span;
@@ -1324,6 +1333,7 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
          引きで道具の名前を戻せる。表紙は同じ隅に看板がいて戻せない。 */
       data-cover={cover ? "" : undefined}
       ref={hostRef}
+      tabIndex={-1}
       onClick={onStageClick}
     >
       <svg
@@ -1368,6 +1378,7 @@ export default function IsleStage({ spec, cover }: { spec: IsleSpec; cover?: boo
                     <>
                       <ellipse cx={0} cy={0} rx={b.fw * 0.25} ry={b.fw * 0.1} fill="#134a2c" opacity={0.18} />
                       <image href={folkIconUrl(v.icon)} x={b.x} y={b.y} width={b.w} height={b.h} />
+                      <HeldSvg held={held.get(v.icon)} x={b.x} y={b.y} w={b.w} h={b.h} />
                     </>
                   );
                 })()}
@@ -1655,7 +1666,7 @@ function PlaceMark({
      から数え直す（`components/isle/ChapDays.tsx`）。島に建てるものの表は
      丸ごと焼かれてブラウザへ渡るので、ここが字を持ったままだと
      「この島のこと 17日目」がデプロイした日で止まる。 */
-  const blurb = useSinceWord(place.since, place.blurb);
+  const blurb = useWalkedWord(place.walked, useSinceWord(place.since, place.blurb));
   return (
     <button
       data-ui

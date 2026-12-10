@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { readySignIn, useAuth } from "@/lib/auth";
+import { readySignIn, useAuth, type LinkWhy, type Prompt } from "@/lib/auth";
 import Icon from "@/components/ui/IconCore";
+import Phrase from "@/components/ui/Phrase";
 
 /**
  * 島へのログイン。
@@ -28,6 +29,130 @@ export function SignInWarn() {
       Google の画面に移ります。<b>「このアプリは確認されていません」</b>と出たら、
       「詳細」→「あやと島（安全ではないページ）に移動」。
     </p>
+  );
+}
+
+/** 押したら何をするか。Google の画面を開いて入りなおすか、`/me` だけ送り直すか */
+type FixGo = { signIn: true; prompt?: Prompt } | { signIn: false };
+
+/** 結べなかった理由ごとの、札・文・ボタン・ボタンの先で起きること。 */
+type Fix = {
+  /** 紙の札。**折ってよいところで切る**（390px で「ア／カウント」と折れた） */
+  head: string[];
+  /** 折ってよいところで切った文（`components/ui/Phrase.tsx`） */
+  lead: string[];
+  /** 「いまの ◯◯ には、」を頭に付けるか（どのアカウントで入ったかを見せる） */
+  who?: true;
+  go: string;
+  /** ボタンの先（開いた Google の画面）で何をするか。**「チャンネル」が分からない人にも、何を選べばいいかが分かる1行** */
+  note?: string[];
+  act: FixGo;
+};
+
+/**
+ * 理由ごとの1枚。**`none` は、このタブで結ぶところを見ていない人**（前のログインを引き継いだだけ）。
+ * 理由が分からないので「見つからなかった」とは言わず、アカウントと許可の両方を選び直してもらう。
+ *
+ * 書くのは**その人がこれから何をするか**だけ（`docs/island-standards.md` §6）。
+ * 割り当て・合言葉・発行先の話はしない。
+ */
+export const FIX: Record<LinkWhy | "none", Fix> = {
+  scope: {
+    head: ["YouTube のチェックを", "入れよう"],
+    lead: ["YouTube のチェックが、", "入っていなかったよ。"],
+    go: "チェックを入れて、もう一度",
+    note: ["開いた画面で", "「YouTube」と書いてある行に", "チェックを入れて、続けてね。"],
+    act: { signIn: true, prompt: "consent" },
+  },
+  "no-channel": {
+    head: ["チャンネルのある", "アカウントを選ぼう"],
+    who: true,
+    lead: ["YouTube のチャンネルが", "なかったよ。"],
+    go: "アカウントを選びなおす",
+    note: ["開いた画面で、", "配信にコメントしている", "アカウントを選んでね。"],
+    act: { signIn: true, prompt: "select_account" },
+  },
+  quota: {
+    head: ["いま確かめられなかった"],
+    lead: ["YouTube のチャンネルを、", "少し待って", "もう一度たしかめよう。"],
+    go: "もう一度たしかめる",
+    act: { signIn: false },
+  },
+  down: {
+    head: ["いま確かめられなかった"],
+    lead: ["YouTube のチャンネルを、", "少し待って", "もう一度たしかめよう。"],
+    go: "もう一度たしかめる",
+    act: { signIn: false },
+  },
+  "bad-token": {
+    head: ["入りなおそう"],
+    lead: ["うまくつながらなかった。", "もう一度、", "入りなおしてね。"],
+    go: "YouTubeで入りなおす",
+    act: { signIn: true },
+  },
+  none: {
+    head: ["YouTube とつなごう"],
+    lead: ["YouTube のチャンネルと、", "まだつながっていないよ。"],
+    go: "アカウントを選んで入りなおす",
+    note: ["開いた画面で、", "配信にコメントしている", "アカウントを選んで、", "「YouTube」の行にも", "チェックを入れてね。"],
+    act: { signIn: true, prompt: "select_account consent" },
+  },
+};
+
+/**
+ * 入ったのに、YouTube のチャンネルが結べていないときの1枚の中身（`/tip` と `/me`）。
+ * **理由はサーバーの答え（`useAuth().link`）だけで決める。** 紙（`.panel.paper`）は置く側が持つ。
+ *
+ * 混んでいた・届かなかった（`quota`/`down`）は**入りなおさせない。** 手元の合言葉が
+ * 生きていれば `/me` だけ送り直す（`retryLink`）。そのときは Google の画面が開かないので、
+ * 「確認されていません」の但し書きも出さない。
+ */
+export function ChannelFix({ name }: { name: string }) {
+  const { link, signIn, busy, error, retryLink, linkFresh, linking } = useAuth();
+  const go = useRef<HTMLButtonElement>(null);
+  const f = FIX[link && !link.ok ? link.why : "none"];
+  /* Google の画面が開くか。送り直しでも、合言葉が切れていれば入りなおすことになる */
+  const google = f.act.signIn || !linkFresh();
+  useEffect(() => {
+    if (go.current && google) void readySignIn().catch(() => {});
+  }, [google]);
+  const act = f.act;
+  const press = () => {
+    if (!act.signIn) retryLink();
+    else void signIn(act.prompt);
+  };
+  const wait = busy || linking;
+  return (
+    <>
+      <h2>
+        <Phrase parts={f.head} />
+      </h2>
+      <p className="fix-lead">
+        {f.who && (
+          <>
+            いまの <b>{name}</b> には、
+          </>
+        )}
+        <Phrase parts={f.lead} />
+      </p>
+      {google && <SignInWarn />}
+      <button
+        ref={go}
+        type="button"
+        className="signin-go fix-go"
+        data-prompt={act.signIn ? act.prompt ?? "" : "retry"}
+        onClick={press}
+        disabled={wait}
+      >
+        {wait ? "つないでいます…" : f.go}
+      </button>
+      {f.note && (
+        <p className="fix-note">
+          <Phrase parts={f.note} />
+        </p>
+      )}
+      {error && <p className="err">{error}</p>}
+    </>
   );
 }
 

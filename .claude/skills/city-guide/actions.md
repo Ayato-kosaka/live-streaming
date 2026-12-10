@@ -10,6 +10,7 @@ gh workflow run heavy_watch.yml --ref <PR の枝> -f guide=<国>/<街> -f pr=<PR
 ```
 
 - 押す前に、材料（`python/data/guide/<国>/<街>/guidebook.json`、台本があれば `book.py`）と面（`page.tsx`）を枝に push しておく
+- **手で組んだ街（`python/guide_watch.py` の `HAND`。ソフィア）と記事だけの街（`<場所>.json` の記事の台本だけ。カイロ・ルクソール）も同じ口で押せる**（入力の決まりは `guide_run.py kind`）。材料から焼く3段は `guidebook.json` が在るときだけ回し、無ければ「─」（手で組んだ街は代わりに `guidebook_went.py --check`）。記事・書体・見張りは台本が在れば回す
 - 枝と PR が合っていないと、1つも回さずに止まる（積み戻す先を取り違えないため）。master では押せない
 - 待つときはポーリングしない。`subscribe_pr_activity` でコメントを待つ
 - 札 `出す` を付けたままでも押してよい。ship.yml は終わるまで待ち、終わったら起き直る（#1329）
@@ -19,10 +20,11 @@ gh workflow run heavy_watch.yml --ref <PR の枝> -f guide=<国>/<街> -f pr=<PR
 | 段 | 何をするか | 生まれるもの |
 | --- | --- | --- |
 | 1 写真 | `guide_photos.py --gentle`。1枚ごとに60秒。**429 が返ったら止めて表に書く。迂回しない** | `site/public/guide/<国>/<街>/photos/` |
+| 1 写真（記事だけの街） | 記事だけの街は台本の `commons` を落とす（`guide_bake.py <国>/<街>/<話> --photos --commons`）。借りた写真が1枚も無ければ ─ | `site/public/travel/<国>/<街>/` |
 | 2 焼く | 台本があれば `guide_book_build.py build` → `guidebook_bake.py` → 記事（`streams` と `h1` を持つ台本）ぜんぶ `guide_article.py` → `guide_book_check.py --mymaps` | 材料の JSON・`site/content/guidebook/`・マイマップの CSV |
 | 3 書き出す | `next build` | — |
 | 4 書体 | **全部の面**を測り（`fontweigh.mjs` FAST）、表に無い字を描いた面だけ差し込む（`python/font_table.py`）。差し込んだら焼き直して書き出し直す（焼いた束は見張りのためだけ。**積まない**——master に入ったあと `fontbake.yml` が焼く） | `tools/fonts/weights.json` |
-| 5 見張り | 街の面・国の面・記事の面に、guide_watch・guidebook.mjs（390幅を撮る）・seo_audit・fontbudget・fontfall・crawl・preclaim・記事の `--check --dist`・guide_thumb（240px） | artifact `guide-shots` |
+| 5 見張り | **記事だけの街は guide_watch・guidebook.mjs を ─（入口の面に本文も窓も無い。`guide_run.WATCH_SKIP`）。** 街の面・国の面・記事の面に、guide_watch・guidebook.mjs（390幅を撮る）・seo_audit・fontbudget・fontfall・crawl・preclaim・記事の `--check --dist`・guide_thumb（240px） | artifact `guide-shots` |
 | 6 積み戻す | 上の置き場の外が変わっていたら**1つも積まない**。積んだら、その head で Selftests を起こす | 枝に1コミット |
 | 7 表 | PR に1コメント。何度押しても同じ1つを書き換える | — |
 

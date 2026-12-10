@@ -639,7 +639,7 @@ def copy_footage(req: dict, bucket, have: dict[str, int]) -> int:
             continue
         b = bucket.get_blob(FOOTAGE + o["sha256"])
         if b is None or b.size != o["bytes"]:
-            raise Bad(f"撮影の素材（{o['sha256'][:8]}…）が私有の置き場に無い。footage.py stash で上げてから回す")
+            raise Bad(f"撮影の素材（{o['sha256'][:8]}…）が私有の置き場に無い。tools/shorts/footage/footage.py stash で上げてから回す")
         bucket.copy_blob(b, bucket, CAS + o["sha256"])
         have[o["sha256"]] = o["bytes"]
         n += 1

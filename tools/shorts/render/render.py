@@ -156,7 +156,7 @@ def footage_guard(src_def: dict, cut: dict, path: Path) -> None:
     if cut.get("audio_db") is not None:
         sys.exit(f"撮影の素材（{src_def['footage']}）のカットに audio_db は書けない（撮影の素材の音は使わない。F-094）")
     if audio_streams(path):
-        sys.exit(f"撮影の素材（{src_def['footage']}）に音の流れがある。footage.py で作った作業用（音なし）を使う: {path}")
+        sys.exit(f"撮影の素材（{src_def['footage']}）に音の流れがある。tools/shorts/footage/footage.py で作った作業用（音なし）を使う: {path}")
 
 
 # ---------------------------------------------------------------- ナレーション

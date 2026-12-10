@@ -29,12 +29,12 @@ import ReadAgain from "@/components/me/ReadAgain";
 import Fold from "@/components/ui/Fold";
 import Icon from "@/components/ui/IconCore";
 import Longer from "@/components/ui/Longer";
-import Wrote from "@/components/ui/Wrote";
 import WroteFold from "@/components/ui/WroteFold";
 import { Pin } from "./art";
 import NotePic from "./NotePic";
 import SignIn from "./SignIn";
 import { pickPic, type PickedPic } from "./notePic";
+import { askRefusal } from "@/lib/ask";
 
 /**
  * みんなの付箋（#160）。
@@ -223,6 +223,11 @@ type Props = {
    * 国や区間の面は読みに来る場所なので、畳んだままでよい。
    */
   writeOpen?: boolean;
+  /**
+   * 1枚貼れたあとに呼ぶ。応援所の「困ったとき」（`TipHelp.tsx`）が、
+   * 公開の質問を貼った段を数えるのに使う（`lib/steps.ts`）。**貼った字は渡さない**
+   */
+  onPosted?: () => void;
 };
 
 /** 運営者の付箋を先に、そのあとは新しい順。表示のたびに並びが動かないようにする。 */
@@ -240,6 +245,7 @@ export default function Notes({
   title,
   ask,
   writeOpen = false,
+  onPosted,
 }: Props) {
   /* 字の長さの上限。**サーバーが持っている**（`GET /state` の `limits`）。
      `useLiveStats` と同じ `load()` を通るので、往復は増えない。 */
@@ -541,8 +547,17 @@ export default function Notes({
       setText("");
       setLink("");
       dropPic();
+      onPosted?.();
     } catch (e) {
       const s = String(e);
+      /* **何に当たったかで言い分ける**（口は `{error, kind}` を返す。`lib/ask.ts`）。
+         パスワード・カードの番号・メールアドレスを「いま貼れなかった」で返すと、
+         書いた人は同じ字のまま何度も送り直す */
+      const refused = askRefusal(s);
+      if (refused) {
+        setErr(refused);
+        return;
+      }
       setErr(
         /* **429 は、いまは絵の枠だけ**（1日6枚。サーバー側の `PICS_PER_DAY`）。
            字の枚数は 2026-11-04 に数えるのをやめた（性善説。不正が出たら戻す）。
@@ -835,6 +850,9 @@ export default function Notes({
               ログインしていない人には、**押す前に**そう言う。押してから
               断られる形にすると、絵をえらんで焼いてから「駄目でした」になる。
               ここで入ってもらえば、書いた字はそのまま残る（同じ面のまま）。 */}
+          {/* **絵を受けないお題では、欄ごと出さない**（`noPic`。応援所の質問）。
+              口も断るので、出しておくと「えらんで焼いてから断られる」になる */}
+          {!dest.noPic && (
           <div className="nt-field nt-pics">
             <span>絵（なくてもいい）</span>
             {user ? (
@@ -876,6 +894,7 @@ export default function Notes({
               </span>
             )}
           </div>
+          )}
           <div className="brow">
             <button className="bbtn" onClick={submit} disabled={sending || baking}>
               {sending ? "はりだし中…" : "はりだす"}
@@ -1056,12 +1075,17 @@ export default function Notes({
               )}
               {n.by && <em className="nb-by">{n.by} さん</em>}
 
-              {/* あやとからの返信。紙の上の紙なので、厚みは付けない */}
+              {/* あやとからの返信。紙の上の紙なので、厚みは付けない。
+                  **長いときは本文と同じ10行で畳む**（2026-12-08 に返信の字数の上限を外した。
+                  あやと「返信の文字制限解除してほしい」）。字は全部 DOM に在り、
+                  「つづきを読む」で最後まで読める。畳まないと、長い返信の1枚が板を埋めて、
+                  その下の付箋が1枚も見えなくなる（本文を畳んだのと同じ理由）。
+                  畳みの箱は `div` なので、包みも `div` にする */}
               {n.reply && (
-                <span className="nt-reply">
+                <div className="nt-reply">
                   <i>あやと</i>
-                  <Wrote t={n.reply} />
-                </span>
+                  <WroteFold t={n.reply} lines={10} />
+                </div>
               )}
 
               <span className="nt-foot">

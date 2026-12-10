@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Gull } from "../island/Guide";
+import IslandIcon from "./IconCore";
 import IslandNav from "./IslandNav";
 import PlaceList, { ALL_HREF, ALL_LABEL } from "./PlaceList";
 import MeButton from "./MeButton";
@@ -88,8 +88,10 @@ export function IslandHeader({
             （島を HTML で開いた人は `.txt` を取っていない）。この札は
             全部の面の頭に居るので、**島じゅうのどの面を開いても 105KB 増える。**
             押されるかどうかは分からないが、105KB は必ず払う。 */}
+        {/* 島へ戻る口の印は**島**（あやと 2026-12-09「左上に鳥を押すと島に戻れるけど、島アイコンにして欲しい」）。
+            鳥（案内鳥）は話す役の印で、行き先の印ではない。砂浜の「島にもどる」も同じ印（記録 #363） */}
         <Link prefetch={false} href="/" className="ih-home">
-          <Gull size={26} shadow={false} />
+          <IslandIcon name="island" size={30} />
           <b>あやと島</b>
         </Link>
         {/* 狭い画面の「いま、どこ」。札の朱枠が消えるぶんを字で言う。
@@ -170,7 +172,7 @@ export function IslandFooter() {
     <footer className="ifoot">
       {/* 上の帯の「あやと島」と同じ行き先。二重に先読みしても意味がない */}
       <Link href="/" className="ifoot-back" prefetch={false}>
-        <Gull size={24} shadow={false} /> {UI.backToIsland}
+        <IslandIcon name="island" size={26} /> {UI.backToIsland}
       </Link>
       <nav aria-label="島に建っているもの">
         <PlaceList />
@@ -186,10 +188,11 @@ export function IslandFooter() {
           行き先は文ではないので、行から出して1つの押しどころにする。 */}
       {/* どの面からも配信へ1本（#1199 の第2便）。検索と AI から来た人のゴールは、島の中ではなく配信（#1200）。
           島の中で YouTube へのリンクを1本も持たない面が 18/143 あった（`/about` も 0本） */}
-      {/* **いまいる街か、次に行く街のガイドへ1本だけ**（あやと 2026-11-20「行ったのにスコピエ観光ガイドとか
-          ソフィア観光ガイドが出てきてる。これ全部出す気ですか」）。前は公開した街を全部並べていた（#332。
-          島の中からのリンクを増やすため）が、街は行くたびに増えて、足もとが行った街の一覧になる。
-          行った街のガイドは、国の面と `/travel` から辿れる。字は面の中身そのもの（観光ガイドと見どころマップ） */}
+      {/* **その日にいる街のガイドへ1本だけ。いる街に無ければ次に行く街**（`docs/spec/model.md` M-34。
+          あやと 2026-11-20「行ったのにスコピエ観光ガイドとかソフィア観光ガイドが出てきてる。これ全部出す気ですか」・
+          2026-12-08「今いる場所だったら今はベオグラードで、次はスプリットで、その次がドゥブロブニク」）。
+          前は公開した街を全部並べていた（#332。島の中からのリンクを増やすため）が、街は行くたびに増えて、
+          足もとが行った街の一覧になる。行った街のガイドは、国の面と `/travel` から辿れる。字は面の中身そのもの（観光ガイドと見どころマップ） */}
       <FootGuide stops={GUIDE_STOPS} />
       {YOUTUBE && (
         <a href={YOUTUBE} className="ifoot-privacy" rel="noopener">
@@ -197,6 +200,10 @@ export function IslandFooter() {
         </a>
       )}
       <Link href="/privacy" prefetch={false} className="ifoot-privacy">プライバシーポリシー</Link>
+      {/* 特商法の表記（#1469）。**島の全部の面の足もとに置く**——Stripe の審査は「ヘッダーかフッターから
+          特商法のページへ」を見る。字は面の題と同じ（Stripe の手引きが題に求める字）。
+          道は種類の表から引く（M-6） */}
+      <Link href={hrefOf("/tokushoho")} prefetch={false} className="ifoot-privacy">特定商取引法に基づく表記</Link>
     </footer>
   );
 }

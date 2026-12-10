@@ -780,7 +780,9 @@ jobs:
         run: |
           set -euo pipefail
           printf '%s' "$GUIDE" | grep -Eq '^[a-z-]+/[a-z-]+$' || { echo "::error::guide は <国>/<街>（小文字と - だけ）: $GUIDE"; exit 2; }
-          test -f "python/data/guide/$GUIDE/guidebook.json" || { echo "::error::材料が無い: $GUIDE"; exit 2; }
+          # 入力の決まりは `guide_run.py kind`（book=材料が在る / hand=`guide_watch.HAND` / articles=記事の台本だけ。街の名前はここに書かない）
+          kind="$(python3 python/guide_run.py kind "$GUIDE")" || { echo "::error::材料が無い（guidebook.json・HAND・記事の台本のどれも無い）: $GUIDE"; exit 2; }
+          echo "KIND=$kind" >> "$GITHUB_ENV"
           [[ "$PR" =~ ^[0-9]+$ ]] || { echo "::error::pr は PR の番号だけ: $PR"; exit 2; }
           case "$GITHUB_REF_NAME" in master|main) echo "::error::master には積み戻さない。PR の枝で押す（--ref <枝>）"; exit 2;; esac
           head="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" -q 'select(.state=="open") | .head.ref')"
@@ -806,19 +808,43 @@ jobs:
 
       # 置いてある写真は取り直さない（道具がそうしている）。2回目からは、足した写真のぶんだけ待つ
       - name: 1. 写真を取る（--gentle）
-        run: python3 python/guide_run.py run --rows "$ROWS" --name "写真（guide_photos --gentle）" -- python3 python/guide_photos.py --gentle "$GUIDE"
+        run: |
+          if [ "$KIND" = articles ]; then
+            # 記事だけの街（材料の街の置き場が無い）は、記事の台本の `commons`（借りた写真）を記事ごとに落とす。
+            # 置く先は `guide_bake.photo_base`（site/public/travel/<国>/<街>/）。429・403 は取れない写真として 🔴 で止まる（迂回しない）
+            lent="$(python3 python/guide_run.py lent "$GUIDE")"
+            if [ -n "$lent" ]; then
+              echo "$lent" > /tmp/guide/lent.txt
+              python3 python/guide_run.py run --rows "$ROWS" --name "$(python3 -c 'import sys; sys.path.insert(0,"python"); import guide_run; print(guide_run.PHOTO_ROW_ARTICLES)')" -- \
+                bash -c 'rc=0; for a in $(cat /tmp/guide/lent.txt); do python3 python/guide_bake.py "$0/$a" --photos --commons || rc=$?; done; exit $rc' "$GUIDE"
+            else
+              python3 python/guide_run.py row "$(python3 -c 'import sys; sys.path.insert(0,"python"); import guide_run; print(guide_run.PHOTO_ROW)')" skip --why "$(python3 -c 'import sys; sys.path.insert(0,"python"); import guide_run; print(guide_run.PHOTO_SKIP_ARTICLES)')" --rows "$ROWS"
+            fi
+          else
+            python3 python/guide_run.py run --rows "$ROWS" --name "写真（guide_photos --gentle）" -- python3 python/guide_photos.py --gentle "$GUIDE"
+          fi
 
       - name: 2. 材料から焼く
         run: |
           set -uo pipefail
           d="python/data/guide/$GUIDE"
           R=(python3 python/guide_run.py run --rows "$ROWS")
-          if [ -f "$d/book.py" ]; then
-            "${R[@]}" --name "材料（guide_book_build build）" -- python3 python/guide_book_build.py build "$GUIDE"
+          if [ "$KIND" != book ]; then
+            # guidebook.json が無い街（手で組んだ街・記事だけの街）は、材料から焼く3段を回さない。手で組んだ街は行った箱が組み立てと facts に合うかを見る
+            for n in "材料（guide_book_build build）" "面の中身（guidebook_bake）" "マイマップの CSV（guide_book_check --mymaps）"; do
+              python3 python/guide_run.py row "$n" skip --why "guidebook.json が無い（$KIND）" --rows "$ROWS"
+            done
+            if [ "$KIND" = hand ]; then
+              "${R[@]}" --name "行った箱（guidebook_went --check）" -- python3 python/guidebook_went.py "$GUIDE" --check
+            fi
+          else
+            if [ -f "$d/book.py" ]; then
+              "${R[@]}" --name "材料（guide_book_build build）" -- python3 python/guide_book_build.py build "$GUIDE"
+            fi
+            "${R[@]}" --name "面の中身（guidebook_bake）" -- python3 python/guidebook_bake.py "$GUIDE"
           fi
-          "${R[@]}" --name "面の中身（guidebook_bake）" -- python3 python/guidebook_bake.py "$GUIDE"
           # 記事の台本は、街の台本の1段下の JSON のうち `streams` と `h1` を持つもの（`guide_article.script_path`）
-          arts="$(python3 -c 'import json,pathlib,sys; print(" ".join(sorted(p.stem for p in pathlib.Path(sys.argv[1]).glob("*.json") if isinstance(d:=json.loads(p.read_text()), dict) and "streams" in d and "h1" in d)))' "$d")"
+          arts="$(python3 -c 'import sys; sys.path.insert(0,"python"); import guide_run; print(" ".join(guide_run.articles(sys.argv[1])))' "$GUIDE")"
           echo "$arts" > /tmp/guide/arts.txt
           if [ -n "$arts" ]; then
             "${R[@]}" --name "記事を焼く（$(echo $arts | wc -w)本）" -- \
@@ -826,7 +852,9 @@ jobs:
           else
             python3 python/guide_run.py row "記事を焼く" skip --why "記事の台本が無い（行く前の街）" --rows "$ROWS"
           fi
-          "${R[@]}" --name "マイマップの CSV（guide_book_check --mymaps）" -- python3 python/guide_book_check.py "$GUIDE" --mymaps
+          if [ "$KIND" = book ]; then
+            "${R[@]}" --name "マイマップの CSV（guide_book_check --mymaps）" -- python3 python/guide_book_check.py "$GUIDE" --mymaps
+          fi
 
       - name: 3. 書き出す
         working-directory: site
@@ -869,8 +897,15 @@ jobs:
           for a in $(cat /tmp/guide/arts.txt); do [ -f "site/.next-ci/travel/$GUIDE/$a.html" ] && pages="$pages,/travel/$GUIDE/$a.html"; done
           echo "見る面: $pages"
           R=(python3 python/guide_run.py run --rows "$ROWS")
-          "${R[@]}" --name "面の見張り（guide_watch）" -- python3 python/guide_watch.py --dist site/.next-ci "$GUIDE"
-          "${R[@]}" --name "形の見張り（guidebook.mjs・390幅を撮る）" -- env DIST=site/.next-ci SPORT=4214 PAGE="/travel/$GUIDE" OUT=/tmp/guide-shots/guidebook node tools/sprites/guidebook.mjs
+          if [ "$KIND" = articles ]; then
+            # 記事だけの街の入口の面（ADR 0045）にはガイドの本文（article.tg / article.gb）も窓（dialog.gb-dlg）も無い。記事は下の記事の `--check --dist` が見る
+            python3 python/guide_run.py watch-skips "$KIND" | while read -r n; do
+              python3 python/guide_run.py row "$n" skip --why "入口の面にはガイドの本文と窓が無い（記事だけの街）。記事は記事の --check --dist が見る" --rows "$ROWS"
+            done
+          else
+            "${R[@]}" --name "面の見張り（guide_watch）" -- python3 python/guide_watch.py --dist site/.next-ci "$GUIDE"
+            "${R[@]}" --name "形の見張り（guidebook.mjs・390幅を撮る）" -- env DIST=site/.next-ci SPORT=4214 PAGE="/travel/$GUIDE" OUT=/tmp/guide-shots/guidebook node tools/sprites/guidebook.mjs
+          fi
           "${R[@]}" --name "検索の作り（seo_audit）" -- python3 python/seo_audit.py --dist site/.next-ci --no-site --detail "/travel/$GUIDE"
           "${R[@]}" --name "書体の重さと表の古さ（fontbudget）" -- env DIST=site/.next-ci node tools/sprites/fontbudget_selftest.mjs
           "${R[@]}" --name "端末の書体に落ちる字（fontfall）" -- env SPORT=4214 node tools/sprites/fontfall.mjs $(echo "$pages" | tr ',' '\n' | sed 's/\.html$//')
@@ -881,7 +916,11 @@ jobs:
             "${R[@]}" --name "記事の面（guide_article --dist）" -- \
               bash -c 'rc=0; for a in $1; do python3 python/guide_article.py "$0/$a" --check --dist site/.next-ci || rc=$?; done; exit $rc' "$GUIDE" "$arts"
           fi
-          "${R[@]}" --name "地図と表紙の 240px（guide_thumb）" -- python3 python/guide_thumb.py "$GUIDE" --out /tmp/guide-shots/thumb240.png
+          if [ -f "site/public/guide/$GUIDE/manifest.json" ]; then
+            "${R[@]}" --name "地図と表紙の 240px（guide_thumb）" -- python3 python/guide_thumb.py "$GUIDE" --out /tmp/guide-shots/thumb240.png
+          else
+            python3 python/guide_run.py row "地図と表紙の 240px（guide_thumb）" skip --why "絵の manifest が無い（記事だけの街）" --rows "$ROWS"
+          fi
 
       - name: 撮った絵を置く（artifact guide-shots）
         if: ${{ always() }}
@@ -906,8 +945,13 @@ jobs:
           git clean -fdq -- site/public/fonts
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A "site/public/guide/$GUIDE/" "python/data/guide/$GUIDE/" site/content/guidebook/ \
-            tools/fonts/weights.json
+          # 記事だけの街には写真の道（site/public/guide/<街>/）も材料の道も無い。在る道だけを渡す（無い道は pathspec で落ちる）
+          paths=()
+          # 記事だけの街の借りた写真の置き場（`guide_bake.photo_base`）は、在るときだけ足す
+          for p in "site/public/guide/$GUIDE/" "site/public/travel/$GUIDE/" "python/data/guide/$GUIDE/" site/content/guidebook/ tools/fonts/weights.json; do
+            [ -e "$p" ] && paths+=("$p")
+          done
+          [ "${#paths[@]}" -gt 0 ] && git add -A "${paths[@]}"
           extra="$(git status --porcelain | grep -v '^[MADR] ' || true)"
           if [ -n "$extra" ]; then
             echo "::error::許す置き場の外が変わった。積まない:"; echo "$extra"

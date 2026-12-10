@@ -1,0 +1,556 @@
+{
+ "ja": "ドゥブロヴニク",
+ "items": {
+  "guidebook": "python/data/guide/croatia/dubrovnik/guidebook.json"
+ },
+ "ec2_dir": "/home/ubuntu/chatgpt/dubrovnik",
+ "style": "editorial",
+ "style_ref": ".claude/skills/chatgpt-image/guide/bulgaria/sofia-style.webp",
+ "scene": "Scene: Dubrovnik, the walled old town on the Adriatic coast of Croatia, on a clear late-autumn afternoon, faithful to the aerial photo. The hero is the old town seen from a high viewpoint over the sea at a slight angle: a compact peninsula enclosed by massive pale honey-colored limestone walls with round and square towers, the terracotta-red tiled roofs packed tightly inside in a warm mosaic, a tall slim stone bell tower and the pale dome of the cathedral rising among the roofs, and a small harbour with a few white boats. Across the calm turquoise and deep blue water, a low dark-green island (Lokrum) lies in the distance; steep dry grey-green hills rise behind the town. Light: late afternoon, the low sun warms the stone walls and roofs and makes the sea glitter, a soft hazy golden air. Palette: honey limestone, terracotta red, deep cobalt and turquoise sea, pine green, pale apricot sky.",
+ "title": {
+  "name": "ドゥブロヴニク",
+  "label": "観光ガイド",
+  "catch": "「アドリア海の真珠」と称えられた街",
+  "kicker": "クロアチア"
+ },
+ "cover": {
+  "v": 1,
+  "bias": 0.15,
+  "file": "ドゥブロヴニク-観光ガイド",
+  "title": {
+   "x": 0.04,
+   "y": 0.05,
+   "anchor": "tl",
+   "scale": 0.85
+  },
+  "alt": "夕方の日に照らされた、石の城壁と赤い屋根の旧市街。青いアドリア海の向こうに緑のロクルム島が見える、ドゥブロヴニクの絵",
+  "note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。旧市街は写真を形の手本として渡した（写真のふりはさせない）。上の3分の1は空。3:2 で描かせて 16:9 に切った。字なし",
+  "photos": [
+   "site/public/guide/croatia/dubrovnik/photos/aerial-view-of-the-old-town-of-d-84022745-500.webp",
+   "site/public/guide/croatia/dubrovnik/photos/city-walls-of-dubrovnik-01-19d7bc48-500.webp"
+  ]
+ },
+ "cover_tall": {
+  "v": 1,
+  "bias": 0.5,
+  "file": "ドゥブロヴニク-観光ガイド-縦",
+  "title": {
+   "x": 0.5,
+   "y": 0.955,
+   "anchor": "bc",
+   "scale": 1.2
+  },
+  "alt": "夕方の日に照らされた、石の城壁と赤い屋根の旧市街と、遠くのロクルム島。ドゥブロヴニクの絵",
+  "note": "横と同じ頼みかたで縦に。2:3 で描かせて 4:5 に切った。字なし",
+  "photos": [
+   "site/public/guide/croatia/dubrovnik/photos/aerial-view-of-the-old-town-of-d-84022745-500.webp",
+   "site/public/guide/croatia/dubrovnik/photos/city-walls-of-dubrovnik-01-19d7bc48-500.webp"
+  ]
+ },
+ "areamap": {
+  "v": 1,
+  "layout": "layout1.png",
+  "file": "ドゥブロヴニク-見どころマップ-地区分け",
+  "ratio": 0.8,
+  "sizes": [
+   1200,
+   800
+  ],
+  "fix": "POSITIONS MATTER MORE THAN DECORATION. Before painting, trace the layout: every road, the sea and the three district colors must stay where they are in the layout, and each landmark sits exactly on its numbered dot. Pile Gate (1) is at the left of the old town and Lovrijenac fortress (2) is on the rocky point further left; Minceta Tower (3) is at the top of the old town; the Clock Tower and Sponza Palace (4) and the Cathedral (5) stand in the middle of the old town; the Old Port (6) is at the right edge of the old town on the sea; Banje Beach (7) is on the coast at the far right. Keep every icon small so that it fits on its own dot and does not cover its neighbours. Leave the middle of each district calm and empty (only the wash and the roads): names will be placed there later. ",
+  "prompt": "Paint an illustrated sightseeing map of the old town of Dubrovnik, Croatia, as a tall portrait image (2:3, 1024x1536), using the attached layout as the exact base. North is up. Keep every white road, the sea and the three colored districts in exactly the same place and the same shape as in the layout; do not move, add or remove roads or districts. This is a calm, clean picture map: do NOT draw any houses, buildings, rooftops, trees, people, boats or cars. The blocks between the roads stay flat warm cream paper with a faint watercolor texture; parks and hills are flat soft green watercolor washes; the sea is a soft blue watercolor wash; roads are clean cream-white ribbons. Paint the three districts as flat translucent watercolor washes in their own colors from the layout (warm yellow for the Pile Gate area on the left, soft lavender for the Stradun area in the middle, soft pink for the Old Port area on the right), with gently darker soft edges, so the roads inside them stay visible. At each numbered dark dot in the layout, draw ONE small cute illustrated landmark (about 7% of the image width), standing exactly on its dot with a soft contact shadow; do NOT draw the numbers or the dots themselves: 1 Pile Gate (a pale stone gateway with a round arch and a small statue in a niche above it, built into a short stretch of stone wall); 2 Lovrijenac fortress (a square pale stone fortress on top of a tall rock cliff above the sea); 3 Minceta Tower (a tall round pale stone tower with a crenellated top); 4 the Clock Tower and Sponza Palace (a slim tall pale stone bell tower with a small dome, next to a low palace with an arched loggia); 5 the Cathedral (a pale cream baroque church with a grey-green dome and a stone facade); 6 the Old Port (a small stone harbour with a long breakwater and arched stone arsenal openings); 7 Banje Beach (a small pale pebble beach with three striped sun umbrellas). These seven landmarks are the only drawn objects on the map.",
+  "alt": "ドゥブロヴニクの見どころマップ（地区分け）。ピレ門周辺・ストラドゥン周辺・旧港周辺の3つの地区を色で分け、名前を書いた絵地図。ピレ門・ロヴリイェナツ要塞・ミンチェタ塔・鐘楼とスポンザ宮殿・大聖堂・旧港・バニェ・ビーチの目印の絵と名前つき",
+  "note": "OpenStreetMap（OpenFreeMap のベクトルタイル）から作った字の無い下敷き（道・海・3つの地区の色・目印7か所の番号。guide_art.py layout）を渡し、その配置どおりに、家と木を描かない水彩の地図（#1228 の D2）として描かせた。北が上。地区の名前・題の帯・目印の名前は描かせず、こちらで面と同じ丸ゴシックで焼いた（#1262・#332。番号の点は足さない）。城壁・スルジ山・ロクルム島は地図の外（矢印）",
+  "bbox": {
+   "west": 18.1035,
+   "east": 18.1175,
+   "south": 42.6335,
+   "north": 42.649
+  },
+  "districts": [
+   {
+    "id": "pile",
+    "color": "#ffd98a",
+    "poly": [
+     [
+      42.6445,
+      18.103
+     ],
+     [
+      42.6445,
+      18.1085
+     ],
+     [
+      42.6385,
+      18.1085
+     ],
+     [
+      42.6385,
+      18.103
+     ]
+    ]
+   },
+   {
+    "id": "old-town",
+    "color": "#d9ccf5",
+    "poly": [
+     [
+      42.643,
+      18.1085
+     ],
+     [
+      42.643,
+      18.112
+     ],
+     [
+      42.6385,
+      18.112
+     ],
+     [
+      42.6385,
+      18.1085
+     ]
+    ]
+   },
+   {
+    "id": "harbour",
+    "color": "#ffc4d2",
+    "poly": [
+     [
+      42.643,
+      18.112
+     ],
+     [
+      42.643,
+      18.118
+     ],
+     [
+      42.638,
+      18.118
+     ],
+     [
+      42.638,
+      18.112
+     ]
+    ]
+   }
+  ],
+  "marks": [
+   {
+    "n": 1,
+    "what": "ピレ門",
+    "lat": 42.641729,
+    "lon": 18.106838
+   },
+   {
+    "n": 2,
+    "what": "ロヴリイェナツ要塞",
+    "lat": 42.640803,
+    "lon": 18.104233
+   },
+   {
+    "n": 3,
+    "what": "ミンチェタ塔",
+    "lat": 42.642974,
+    "lon": 18.108435
+   },
+   {
+    "n": 4,
+    "what": "鐘楼とスポンザ宮殿",
+    "lat": 42.6411,
+    "lon": 18.1106
+   },
+   {
+    "n": 5,
+    "what": "大聖堂",
+    "lat": 42.639906,
+    "lon": 18.110422
+   },
+   {
+    "n": 6,
+    "what": "旧港",
+    "lat": 42.640054,
+    "lon": 18.112654
+   },
+   {
+    "n": 7,
+    "what": "バニェ・ビーチ",
+    "lat": 42.641611,
+    "lon": 18.116377
+   }
+  ],
+  "title": {
+   "name": "ドゥブロヴニク",
+   "label": "見どころマップ"
+  },
+  "names": [
+   {
+    "id": "pile",
+    "label": [
+     "ピレ門"
+    ],
+    "x": 0.24,
+    "y": 0.5
+   },
+   {
+    "id": "lovrijenac",
+    "label": [
+     "ロヴリイェナツ",
+     "要塞"
+    ],
+    "x": 0.13,
+    "y": 0.62
+   },
+   {
+    "id": "minceta",
+    "label": [
+     "ミンチェタ塔"
+    ],
+    "x": 0.52,
+    "y": 0.33
+   },
+   {
+    "id": "bell",
+    "label": [
+     "鐘楼と",
+     "スポンザ宮殿"
+    ],
+    "x": 0.69,
+    "y": 0.45
+   },
+   {
+    "id": "cathedral",
+    "label": [
+     "大聖堂"
+    ],
+    "x": 0.46,
+    "y": 0.65
+   },
+   {
+    "id": "oldport",
+    "label": [
+     "旧港"
+    ],
+    "x": 0.7,
+    "y": 0.64
+   },
+   {
+    "id": "banje",
+    "label": [
+     "バニェ・ビーチ"
+    ],
+    "x": 0.88,
+    "y": 0.54
+   }
+  ],
+  "areas": [
+   {
+    "id": "pile",
+    "name": "ピレ門周辺",
+    "label": [
+     "ピレ門周辺"
+    ],
+    "local": "Pile",
+    "color": "#ffd98a",
+    "x": 0.15,
+    "y": 0.3,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Dubrovnik"
+    ]
+   },
+   {
+    "id": "old-town",
+    "name": "ストラドゥン周辺",
+    "label": [
+     "ストラドゥン",
+     "周辺"
+    ],
+    "local": "Stradun",
+    "color": "#d9ccf5",
+    "x": 0.44,
+    "y": 0.745,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Dubrovnik"
+    ]
+   },
+   {
+    "id": "harbour",
+    "name": "旧港周辺",
+    "label": [
+     "旧港周辺"
+    ],
+    "local": "Stara luka",
+    "color": "#ffc4d2",
+    "x": 0.78,
+    "y": 0.7,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Dubrovnik"
+    ]
+   }
+  ],
+  "beyond": [
+   {
+    "id": "srd",
+    "name": "スルジ山",
+    "local": "Srđ",
+    "lat": 42.650559,
+    "lon": 18.109733,
+    "source": [
+     "https://en.wikipedia.org/wiki/Sr%C4%91"
+    ],
+    "x": 0.44,
+    "y": 0.17,
+    "dir": "n"
+   },
+   {
+    "id": "lokrum",
+    "name": "ロクルム島",
+    "local": "Lokrum",
+    "lat": 42.627567,
+    "lon": 18.120664,
+    "source": [
+     "https://en.wikipedia.org/wiki/Lokrum"
+    ],
+    "x": 0.94,
+    "y": 0.84,
+    "dir": "se"
+   }
+  ],
+  "base": {
+   "by": "© OpenStreetMap contributors",
+   "licence": "https://www.openstreetmap.org/copyright"
+  }
+ },
+ "food": {
+  "model": "bulgaria/sofia:food-shopska-salata",
+  "note": "料理の写真風・正方形。ソフィアの1枚目（ショプスカ・サラダ）を手本として渡し、45度の俯瞰・明るい木の卓・左上からの光をそろえた。布（ナプキン・テーブルクロス）は描かせない（あやと 2026-11-19）。字なし",
+  "items": {
+   "crni-rizot": {
+    "desc": "Croatian crni rižot: a deep round plain off-white bowl of jet-black cuttlefish-ink risotto, glossy and creamy, topped with a few small pieces of pale pink-white cuttlefish and a sprinkle of chopped green parsley, with one lemon wedge beside the bowl.",
+    "alt": "イカ墨で真っ黒に炊いた、コウイカをのせたリゾット。レモンを添えて"
+   },
+   "salata-hobotnica": {
+    "desc": "Croatian octopus salad: a small round shallow bowl of boiled octopus tentacle cut into thick rounds, tossed with halved cherry tomatoes, thin slices of red onion, black olives and chopped parsley, glistening with olive oil.",
+    "alt": "ゆでたタコの輪切りに、ミニトマトと黒オリーブ、赤玉ねぎを合わせたサラダ"
+   },
+   "brudet": {
+    "desc": "Dalmatian brudet: a small round black cast-iron pot of red-orange fish stew with several chunks of white fish fillet, a few mussels in their shells and two langoustines (scampi), a wooden spoon resting in the pot, and a grilled slice of yellow polenta on a small plain plate beside it.",
+    "alt": "魚の切り身と貝、スカンピの入った赤いシチューの鍋と、焼いたポレンタ。ブロデット"
+   },
+   "lignje": {
+    "desc": "Fried squid and fish: a plain oval plate with golden crispy fried squid rings, a few small fried shrimp and two pieces of fried white fish fillet, with a small bowl of white tartar sauce and two lemon wedges.",
+    "alt": "揚げたイカの輪とエビ、白身魚のフライ。タルタルソースとレモンを添えて"
+   },
+   "buzara": {
+    "desc": "Dalmatian buzara: a wide shallow pot of mussels in their open shells in a pale white-wine broth with chopped garlic and green parsley, two slices of crusty bread beside the pot.",
+    "alt": "白ワインのだしに浸かった殻つきの貝の鍋。ブザラにパンを添えて"
+   },
+   "bakalar": {
+    "desc": "Bakalar na bijelo: a shallow plain bowl of white-cooked salt cod in flaky pieces in a pale creamy olive-oil and garlic sauce, with two boiled yellow potatoes and a sprinkle of parsley.",
+    "alt": "オリーブ油とにんにくで白く煮た塩だらに、ゆでたじゃがいも。バカラル"
+   },
+   "zelena-menestra": {
+    "desc": "Zelena menestra: a deep plain bowl of a thick stew of torn dark green cabbage leaves with pieces of cured pork, slices of smoked sausage and chunks of potato, glistening.",
+    "alt": "ちぎったキャベツの緑の煮込みに、肉とじゃがいも。ゼレナ・メネストラ"
+   },
+   "pasticada": {
+    "desc": "Pašticada: a plain plate with thin slices of braised beef in a dark, glossy brown-red sauce and a round heap of small soft potato gnocchi, sprinkled with grated hard cheese.",
+    "alt": "濃い色のソースで煮た牛肉の薄切りと、ニョッキ。パシュティツァダ"
+   },
+   "sporki-makaruli": {
+    "desc": "Šporki makaruli: a plain plate of thick short tubes of macaroni covered in a rich brown meat ragù, topped with a snow of grated hard cheese.",
+    "alt": "茶色い肉のソースをかけたマカロニに、おろしたチーズ。シュポルキ・マカルリ"
+   },
+   "gregada": {
+    "desc": "Gregada: a shallow wide pot of white fish stew: pieces of white fish, a few shells and slices of potato in a pale, cloudy white broth with drops of olive oil and parsley.",
+    "alt": "魚と貝とじゃがいもの入った、白いスープの浅い鍋。グレガダ"
+   },
+   "pod-pekom": {
+    "desc": "Lamb and potatoes roasted under the bell (ispod peke): a small round black cast-iron pan holding golden-brown pieces of roasted lamb and roasted potato wedges with a sprig of rosemary, and the iron domed lid leaning beside the pan.",
+    "alt": "鉄の鍋に盛った、焼いた子羊の肉とじゃがいも。蓋のペカ焼き"
+   },
+   "prsut": {
+    "desc": "A round light-wood board with paper-thin slices of dark red Dalmatian prosciutto (pršut) folded loosely, small wedges of hard pale cheese, black olives and a few pickled small white onions.",
+    "alt": "薄切りの生ハムに、チーズ、黒オリーブ、玉ねぎの酢漬けを盛った木の皿。プルシュット"
+   },
+   "punjena-paprika": {
+    "desc": "Punjena paprika: two plump red bell peppers stuffed with minced meat, sitting in a red tomato sauce in a plain shallow bowl, with a scoop of smooth white mashed potatoes beside them.",
+    "alt": "ひき肉を詰めた赤いピーマン2つに、トマトソースとポテトのピュレ"
+   },
+   "sarma": {
+    "desc": "Sarma: three cabbage rolls stacked in a small round black iron pot, glossy and dark golden, topped with one spoonful of white sour cream.",
+    "alt": "小さな鍋に重ねた3つのロールキャベツと、白いサワークリーム。サルマ"
+   },
+   "soparnik": {
+    "desc": "Soparnik: a half-moon pie of thin crisp pale-golden dough, cut into three wedges on a light wooden board to show the dark green Swiss chard filling, glossy with olive oil, with a few garlic cloves beside it.",
+    "alt": "半月形に焼いたスイスチャードのパイを切り分けたところ。ソパルニク"
+   },
+   "paski-sir": {
+    "desc": "Paški sir: a wedge-shaped block of hard pale-yellow sheep's cheese with a thin rind, several thin slices laid beside it on a small light wooden board, with a small olive branch carrying a few olives.",
+    "alt": "かたい羊乳のチーズの楔形の塊と薄切り、オリーブの枝。パグ島のチーズ"
+   },
+   "rozata": {
+    "desc": "Rozata: a small round plain plate with a pale-yellow custard flan, glossy dark caramel on top running down its sides, and a single mint leaf on top.",
+    "alt": "カラメルのかかった小さなプリンに、ミントの葉。ロザタ"
+   },
+   "fritule": {
+    "desc": "Fritule: a small plain plate heaped with small round golden-brown fried dough balls dusted with powdered sugar, a few dark raisins visible.",
+    "alt": "粉砂糖をかけた、小さな丸い揚げ菓子。フリトゥレ"
+   },
+   "krostule": {
+    "desc": "Kroštule: a small plain plate of thin, crisp, golden twisted ribbons of fried pastry piled loosely and dusted with powdered sugar.",
+    "alt": "ねじった形の、さくさくの揚げ菓子の山に粉砂糖。クロシュトゥレ"
+   },
+   "palacinke": {
+    "desc": "Palačinke: a plain plate with a crêpe folded into a triangle, thick dark chocolate sauce drizzled over it, with slices of banana and a few strawberries on top.",
+    "alt": "三角に畳んだクレープに、チョコレートソースとバナナといちご。パラチンケ"
+   },
+   "plavac-mali": {
+    "desc": "Plavac mali red wine: a stemmed glass of deep dark ruby-purple red wine, and beside it a half-full dark green wine bottle with NO label.",
+    "alt": "濃い赤ワインを注いだグラスと、ラベルの無いボトル。プラヴァツ・マリ"
+   },
+   "malvazija": {
+    "desc": "Malvazija white wine: a stemmed glass of pale golden white wine, and beside it a pale green wine bottle with NO label.",
+    "alt": "淡い金色の白ワインを注いだグラスと、ラベルの無いボトル。マルヴァジヤ"
+   },
+   "prosek": {
+    "desc": "Prošek dessert wine: a small stemmed glass of amber-colored sweet wine, and beside it a small squat bottle with NO label holding the same amber wine.",
+    "alt": "琥珀色の甘いワインの小さなグラスと、小さなボトル。プロシェク"
+   },
+   "rakija": {
+    "desc": "Croatian rakija: a clear glass bottle with NO label, filled with clear spirit, a small bundle of dried herbs tied with plain string lying beside it, and two small filled shot glasses.",
+    "alt": "透明な蒸留酒のラベルの無い瓶と、ハーブの束、小さなグラス2つ。ラキヤ"
+   },
+   "ozujsko": {
+    "desc": "Croatian beer: a large glass beer mug of golden beer with a white foam head, and beside it a green glass bottle with NO label.",
+    "alt": "金色のビールを注いだ大きなジョッキと、ラベルの無い緑の瓶。オジュイスコ"
+   },
+   "bevanda": {
+    "desc": "Bevanda: a short tumbler of pale red-pink wine diluted with water, and beside it a small clear glass water jug.",
+    "alt": "薄い赤色に割ったワインの背の低いグラスと、水差し。ベヴァンダ"
+   }
+  }
+ },
+ "buy": {
+  "model": "bulgaria/sofia:buy-rose-oil",
+  "note": "土産の写真風・正方形。ソフィアの1枚目（バラのオイル）を手本として渡し、料理と同じ卓・光でそろえた。布は描かせない（織物の品は品そのもの）。瓶・袋・箱は字なし",
+  "items": {
+   "rakija": {
+    "desc": "Two clear glass bottles of Croatian rakija with NO labels, each closed with a cork stopper, and one small filled shot glass.",
+    "alt": "ラベルの無いガラス瓶のラキヤ2本と、小さなグラス"
+   },
+   "vino": {
+    "desc": "Two bottles of Croatian red wine in plain dark glass with NO labels, and a bunch of dark purple grapes lying beside them.",
+    "alt": "ラベルの無い赤ワインのボトル2本と、ぶどうの房"
+   },
+   "olive": {
+    "desc": "A dark green glass bottle of olive oil with a cork stopper and NO label, a small shallow white dish of golden-green olive oil with a few olives, and a small olive branch with leaves.",
+    "alt": "濃い緑の瓶のオリーブ油と、オリーブの枝"
+   },
+   "kras": {
+    "desc": "Croatian chocolate: a loose stack of chocolate bars in plain silver-foil wrappers with NO printing, the top bar partly unwrapped to show the dark chocolate squares.",
+    "alt": "銀紙に包んだチョコレートの板を重ねたところ"
+   },
+   "kravata": {
+    "fix": "The necktie itself is the subject and the only fabric in the picture; nothing under it. ",
+    "desc": "A Croatian necktie (cravat): a silk necktie in a small red-and-white checkered pattern, loosely coiled into a neat spiral.",
+    "alt": "赤と白の格子のネクタイを丸めて置いたところ"
+   },
+   "linen": {
+    "fix": "The lace linen itself is the subject and the only fabric in the picture; nothing under it. ",
+    "desc": "Hand-made white crochet lace linen: three small round lace doilies and one folded rectangular white lace-edged tablecloth, stacked in a neat pile, with fine intricate lace along the edge.",
+    "alt": "白い糸で手編みしたレースのテーブルクロスと小さな敷物を重ねたところ"
+   },
+   "konavle": {
+    "fix": "The embroidered piece itself is the subject and the only fabric in the picture; nothing under it. ",
+    "desc": "Konavle embroidery: a small square piece of plain white linen with a stylized flower and leaf pattern embroidered in red and blue thread, no letters.",
+    "alt": "白い布に、赤と青の糸で花の模様を刺したコナヴレの刺繍"
+   },
+   "cream": {
+    "desc": "A small white ceramic jar of hand cream, opened with its lid beside it to show the smooth white cream, and a small bundle of dried lavender and rosemary tied with plain string; no label.",
+    "alt": "白い陶器の小瓶のハンドクリームと、乾かしたハーブの小束"
+   },
+   "coral": {
+    "desc": "A necklace of red coral beads and white pearls laid in a gentle curve on a small round plain stone dish.",
+    "alt": "赤い珊瑚と白い真珠の首飾りを、石の皿に置いたところ"
+   },
+   "doll": {
+    "fix": "The dolls themselves are the subject and the only fabric in the picture; nothing under them. ",
+    "desc": "Two small hand-made folk dolls in traditional Croatian costume (white embroidered blouse, red vest, dark skirt, white head cloth), standing side by side.",
+    "alt": "民族衣装を着た小さな布の人形2つ"
+   }
+  }
+ },
+ "do": {
+  "note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の建物と景色は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+  "shape": "card43",
+  "items": {
+   "walls": {
+    "ja": "城壁をぐるっと歩きたい！",
+    "desc": "the city walls of Dubrovnik at golden hour; the walls are the hero. Composition: seen from the wall walk at a slight angle: the wide path of pale limestone runs from the lower left foreground toward the right and curves around a stout round tower (as in the photos), a low stone parapet along its right edge, and beyond it the terracotta-red rooftops of the old town step down toward the glittering deep blue Adriatic; one tiny figure seen from behind walks along the path far ahead. Light: low late-afternoon sun from the left rakes across the stone with long soft shadows, hazy golden air. Palette: warm honey limestone, terracotta orange, deep cobalt sea, pale apricot sky.",
+    "alt": "夕方の城壁の上の石の道。海へ向かって赤い屋根が段々に下り、遠くを歩く小さな後ろ姿の人の絵",
+    "photos": [
+     "site/public/guide/croatia/dubrovnik/photos/city-walls-of-dubrovnik-01-19d7bc48-500.webp",
+     "site/public/guide/croatia/dubrovnik/photos/croatia-01550-minceta-tower-in-t-d14643f5-500.webp"
+    ]
+   },
+   "srd": {
+    "ja": "スルジ山から旧市街を見下ろしたい！",
+    "desc": "the view from Mount Srđ over Dubrovnik; the vista is the hero. Composition: a high, wide view from the rocky hillside: in the lower left foreground, the foot of a tall plain white stone cross standing on dry grey limestone with low grey-green scrub; far below, the walled old town with its terracotta roofs and the harbour, beyond it the green island of Lokrum, and the sea reaching a hazy horizon; one tiny figure seen from behind stands near the cross. Light: clear bright late morning, crisp air and a faint haze lying over the sea. Palette: chalk white and grey-green rock, terracotta red, cobalt and turquoise sea, pale blue sky.",
+    "alt": "山の上の白い石の十字架の足もとから、遠くの旧市街とロクルム島を見下ろす、昼前の光の絵",
+    "fix": "The cross is plain, with no inscription. ",
+    "photos": [
+     "site/public/guide/croatia/dubrovnik/photos/dubrovnik-and-otok-lokrum-as-see-afae4a9a-500.webp"
+    ]
+   },
+   "lokrum": {
+    "ja": "ロクルム島へ船で渡りたい！",
+    "desc": "the short boat crossing from the Old Port of Dubrovnik to Lokrum island. Composition: a low viewpoint close to the water: in the foreground the stone edge of the old harbour quay and a small white wooden passenger boat with a blue stripe leaving it, two or three tiny passengers seen from behind on its deck; ahead across sparkling water, the dark pine-green island of Lokrum rises with a low pale stone fort on its summit, as in the photo; to the left, a corner of the harbour wall. Light: bright high midday sun, the water glittering in turquoise and emerald. Palette: emerald and pine green, turquoise and ultramarine, warm sandstone, white.",
+    "alt": "旧港の石の岸から緑のロクルム島へ向かう小さな船と、後ろ姿の人たち。きらきらの海の昼の絵",
+    "photos": [
+     "site/public/guide/croatia/dubrovnik/photos/lokrum-island-croatia-b7e9b29c-500.webp",
+     "site/public/guide/croatia/dubrovnik/photos/old-harbour-dubrovnik-01-7a07d658-500.webp"
+    ]
+   },
+   "stradun": {
+    "ja": "ストラドゥン通りで旧市街を歩きたい！",
+    "desc": "Stradun, the main street of old Dubrovnik, at blue hour. Composition: a one-point perspective down the long, smooth, polished pale limestone street: low three- and four-storey stone houses with green wooden shutters on both sides, shop awnings, and at the far end the tall slim stone bell tower rising into the sky; a few small strolling figures seen from behind. Light: just after a rain shower at dusk, the paving mirrors the sky and the warm street lamps and the lit windows. Palette: pearl grey and cream stone, soft shutter green, amber lights, lavender-blue sky.",
+    "alt": "雨上がりの夕暮れ、ぴかぴかの石畳に灯りが映るストラドゥン通りと、突き当たりの鐘楼の絵",
+    "fix": "Do not draw any text or shop signs. ",
+    "photos": [
+     "site/public/guide/croatia/dubrovnik/photos/stradun-dubrovnik-3aa50376-500.webp",
+     "site/public/guide/croatia/dubrovnik/photos/clock-tower-of-dubrovnik-03-c05c1524-500.webp"
+    ]
+   },
+   "buza": {
+    "ja": "崖のバーで夕日を見ながら一杯したい！",
+    "desc": "a tiny cliff-edge bar outside the old town wall, with a sunset. Composition: a close view of two small weathered wooden tables with a few simple chairs on rough stone terraces right at the cliff edge; on the nearest table two tall cold drinks with ice and a lemon slice; far below the open Adriatic, and on the glowing horizon the dark silhouette of the island of Lokrum; no people, a part of the old pale stone wall at the left edge. Light: the sun is low and blazing orange at the horizon, rim light on the glasses and the chairs. Palette: burnt orange and coral, deep indigo shadows, glints of gold on the sea.",
+    "alt": "崖のふちの小さなテーブルに、冷たい飲み物が2つ。夕日の海に島が浮かぶ絵",
+    "photos": [
+     "site/public/guide/croatia/dubrovnik/photos/steep-coast-near-the-city-wall-i-e342d1bd-500.webp"
+    ]
+   },
+   "ston": {
+    "ja": "ストンで城壁と牡蠣を楽しみたい！",
+    "desc": "Ston: the great stone wall above the bay, and oysters. Composition: in the lower foreground, on a stone ledge at the water's edge, a plain white plate piled with open oyster shells (grey-brown outside, pearly inside) and two lemon halves; in the middle ground the long battlemented pale stone wall with small square towers climbs a steep dry green hillside, as in the photo; below it a calm shallow bay with rectangular salt pans. No people. Light: soft, hazy, overcast morning light, silvery and calm. Palette: sage green, silver grey, pearl white, pale sand.",
+    "alt": "山の斜面を登る長い石の城壁と、手前の石の縁に牡蠣の殻を積んだ皿。朝もやの絵",
+    "photos": [
+     "site/public/guide/croatia/dubrovnik/photos/ston-walls-288ed2e7-500.webp"
+    ]
+   },
+   "mostar": {
+    "ja": "国境をこえてモスタルの古い橋を見たい！",
+    "desc": "the Old Bridge (Stari Most) of Mostar. Composition: seen from the river bank at a slightly low angle: the single high, slender pointed arch of the pale stone bridge spans the emerald-green river between two small round stone towers, as in the photo; old stone houses with grey stone roofs climb both banks; one tiny figure seen from behind stands at the crest of the bridge. Light: warm mid-afternoon sun, soft and golden, with light playing on the water. Palette: emerald river green, pale limestone, warm ochre and honey, soft blue sky.",
+    "alt": "川にかかる背の高い1つのアーチの石の橋。橋の上に小さな後ろ姿の人がいる、午後の絵",
+    "fix": "The bridge has exactly ONE arch. ",
+    "photos": [
+     "site/public/guide/croatia/dubrovnik/photos/mostar-stari-most-bw-2024-10-01-331db2e8-500.webp"
+    ]
+   },
+   "rizot": {
+    "ja": "ダルマチアの海の幸を食べたい！",
+    "desc": "a seaside lunch table of Dalmatian seafood; the food is the hero. Composition: a close three-quarter view across a weathered bare wooden table on a stone terrace: in the center a deep round off-white bowl of jet-black cuttlefish-ink risotto, glossy, with small pieces of cuttlefish and chopped parsley; on the left a small black cast-iron pot of red-orange brodet fish stew with fish and shells and a wooden spoon; on the right a small plate of octopus salad with tomato, black olives and red onion; behind them, softly out of focus, a stone balustrade and the sparkling Adriatic. No people, no hands. Light: bright midday sun filtering through a vine pergola, dappled light and shadow on the table. Palette: ink black, saffron and tomato red, olive green, turquoise sea.",
+    "alt": "海辺の卓に並ぶ、黒いリゾットの深皿とブロデットの鍋、タコのサラダ。ぶどう棚ごしの昼の光の絵"
+   }
+  }
+ }
+}

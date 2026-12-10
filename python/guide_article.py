@@ -16,6 +16,7 @@
 | 1つの節に本人の一言が2つ以上 | 1節に1つまで（★2）。いちばん効く1つを選ぶ |
 | 案内鳥の文に、結んだ行に無い数 | 言っていない数を足さない（5-1）。日付の数は結んだ行の日付から、外の出どころの数はその行から |
 | 確かめが要る行（`verify`）・チャットが出どころの行（`via`）への結び | 面に出さない（8章） |
+| 節の「先に答え」と、すぐ下の本文の最初の段落が同じ字で始まる（最初の段落のどれか1文が、答えのどれか1文に丸ごと入る・または似ている（difflib の ratio 0.8 以上）） | 答えを本文でもう一度言うだけの段落は読み手の時間を取る（ヨルダン・バクー・キプロスで出た）。本文は答えの続きから書く |
 | 説明口調・画面の仕組みの説明 | `guide_watch.py` の `TONE` `MECH` と同じ物差し |
 
 facts の読みかた・結びの形（`MM-DD h:mm:ss[#種類][@動画]`）・額の見せかた（「ぐらい」→「約」）・写真は、
@@ -42,9 +43,11 @@ facts の読みかた・結びの形（`MM-DD h:mm:ss[#種類][@動画]`）・�
 from __future__ import annotations
 
 import argparse
+import difflib
 import json
 import re
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -55,6 +58,15 @@ import guide_watch as gw  # noqa: E402  書き出した面の3本の見張りと
 ROOT = gb.ROOT
 SCRIPTS = ROOT / "python/data/guide"
 CONTENT = gb.CONTENT
+
+# この記事のショート（#1453）の形。youtube は動画の id（11字）、ほかは投稿の URL。名簿は build_shorts.py の控え
+SHORTS_JSON = ROOT / "python/data/shorts.json"
+SHORT_URL = {
+    "youtube": r"[A-Za-z0-9_-]{11}",
+    "tiktok": r"https://www\.tiktok\.com/@[\w.-]+/video/\d+",
+    # アカウント名の入った形（`/ayato.arigato/reel/…`）も通す。予約の ID から割り出したリールの og:url がこの形（2026-11-28）
+    "instagram": r"https://www\.instagram\.com/(?:[\w.]+/)?(?:reel|p)/[\w-]+/?",
+}
 
 # 抜いて対照を当てる（`guide_article_selftest.py`）。本物の動きでは空
 #   numbers 焼くとき: 結んだ行に無い数 / quotes 1節に一言1つ / sum 見るとき: 足し直し / rowlink 表の行の場面
@@ -116,6 +128,21 @@ class ArticleBaker:
             self.errors.append(f"{where}: 説明口調「{m}」（{text}）")
         for m in sorted({m.group() for m in gw.MECH.finditer(text)}):
             self.errors.append(f"{where}: 画面の仕組みの説明「{m}」（{text}）")
+
+    def answer_repeat(self, sec: dict, w: str) -> None:
+        """節の「先に答え」を、本文の最初の段落がそのまま繰り返していないか。"""
+        body = sec.get("body") or []
+        if not body or "text" not in body[0] or "quote" in body[0] or "photo" in body[0]:
+            return
+        strip = lambda t: re.sub(r"[\s、。，．,.!！?？「」『』（）()・…\-ー]", "", t)
+        sents = lambda t: [x for x in t.split("。") if strip(x)]
+        for bs in sents(body[0]["text"]):
+            for as_ in sents(sec["answer"]["text"]):
+                x, y = strip(bs), strip(as_)
+                if x in y or difflib.SequenceMatcher(None, x, y).ratio() >= 0.8:
+                    self.errors.append(
+                        f"{w}: 先に答えと本文の最初の段落が同じ文（答え「{as_}」／本文「{bs}」）。本文は答えの続きから書く")
+                    return
 
     def text(self, spec: dict, where: str, extra: set[str] | None = None, ext: list[dict] | None = None) -> str:
         """案内鳥の文。結んだ行に無い数を止める（足し算の額・品の数は `extra` で通す）"""
@@ -222,6 +249,7 @@ class ArticleBaker:
         quotes_seen: set[tuple] = set()
         for sec, out, w in sections:
             out["answer"] = self.text(sec["answer"], f"{w}.answer")
+            self.answer_repeat(sec, w)
             body, nq = [], 0
             for j, blk in enumerate(sec.get("body") or []):
                 bw = f"{w}.body[{j}]"
@@ -310,7 +338,7 @@ class ArticleBaker:
             add(sec.get("scene"))
         streams = [v for v, _ in sorted(cited.items(), key=lambda kv: (-kv[1], kv[0]))]
 
-        return {
+        out = {
             "slug": self.key.split("/")[2],
             "title": title,
             "h1": h1,
@@ -322,6 +350,58 @@ class ArticleBaker:
             "answer": answer,
             "sections": out_secs,
         }
+        shorts = self.shorts(s.get("shorts") or [])
+        if shorts:
+            # 空の間は欄ごと出さない（鍵も置かない。指紋が変わらないように）
+            out["shorts"] = shorts
+        return out
+
+    def shorts(self, rows: list[dict]) -> list[dict]:
+        """この記事のショート（#1453）。記事 → ショートの向き。鍵は YouTube のショートの id で、**題と日付は
+        `content/shorts.ts`（控え `python/data/shorts.json`）が持つ**（ここに写さない。`docs/spec/model.md` M-20）。
+        TikTok・Instagram は島のどこにも名簿が無いので、URL だけここに置く。
+
+        - **予約中のショートは、公開の時刻（`at`）を付けて先に置いてよい。** 面は名簿に在る id だけを出す
+          （`components/travel/article/Article.tsx` の `shownShorts`）。名簿は公開されたショートだけを持ち、公開の翌晩の
+          焼き直し（`rebake.yml` の `build_shorts.py`）で入るので、その書き出しから欄が出る。焼き直しは要らない
+        - 名簿に無いのに `at` が無い・`at` から3日過ぎても名簿に無い（予約が流れた・id の貼り間違い）は止める
+        - 形の違う URL は止める（貼り間違いを本番に出さない）"""
+        known = {x["id"] for x in json.loads(SHORTS_JSON.read_text(encoding="utf-8")).get("shorts", [])}
+        now = datetime.now(timezone.utc)
+        out = []
+        for i, r in enumerate(rows):
+            w = f"shorts[{i}]"
+            row: dict = {}
+            for k, pat in SHORT_URL.items():
+                v = (r.get(k) or "").strip()
+                if not v:
+                    continue
+                if not re.fullmatch(pat, v):
+                    self.errors.append(f"{w}.{k}: 形が違う「{v}」")
+                    continue
+                row[k] = v
+            if "youtube" not in row:
+                self.errors.append(f"{w}: YouTube のショートの id が無い（空の間は shorts に行を置かない）")
+                continue
+            at = (r.get("at") or "").strip()
+            if at:
+                try:
+                    t = datetime.fromisoformat(at)
+                    if t.tzinfo is None:
+                        raise ValueError
+                except ValueError:
+                    self.errors.append(f"{w}.at: 公開の時刻の形が違う「{at}」（例 2026-11-27T21:30:00+09:00）")
+                    continue
+                row["at"] = at
+            if row["youtube"] not in known:
+                if not at:
+                    self.errors.append(f"{w}: ショート {row['youtube']} が名簿（python/data/shorts.json）に無い。予約中なら公開の時刻（at）を付ける")
+                    continue
+                if now - t > timedelta(days=3):
+                    self.errors.append(f"{w}: ショート {row['youtube']} は {at} に公開のはずが、3日過ぎても名簿に無い（予約が流れたか、id の貼り間違い）")
+                    continue
+            out.append(row)
+        return out
 
     def report(self) -> str:
         used = len(self.b.used)

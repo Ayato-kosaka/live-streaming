@@ -29,14 +29,16 @@
  * | SDK を静的に取り込む | ログインしない人にも全ページで 23KB 乗る | 7 |
  * | 戻り先がいつも `firebaseapp.com` | Safari で結果が戻らない | 1・2 |
  * | 戻り先をどのドメインでも面に替える | OAuth に戻り先を足していないプレビュー・手元で断られる | 1 |
+ * | `POST /me` の答えを読まずに捨てる | 結べなかった理由が画面に届かず、どの失敗も「見つからなかった」1枚（#1469） | 8 |
+ * | 画面が YouTube を自分でも引く | 名前はその場の答え、判定はサーバーの答えで、同じ画面で食い違う（#1469） | 8 |
  *
  * **押してから実際に何 ms で `window.open` が呼ばれるか**は、ここでは測らない
  * （書き出しをブラウザで開く仕事なので重い）。字の形で守り、測るのは直したとき。
  *
  * ## 対照（`docs/island-standards.md` §15）
  *
- * 足は4本（但し書きを落とす・`signIn` の中身を切り出す・ポップアップの前の待ちを見つける・
- * 戻り先の表）。**本物を1つも数える前に、1本ずつ折って落ちることを見る。**
+ * 足は5本（但し書きを落とす・`signIn` の中身を切り出す・ポップアップの前の待ちを見つける・
+ * 戻り先の表・`/me` の答えを捨てているかを見つける）。**本物を1つも数える前に、1本ずつ折って落ちることを見る。**
  * 折れなければ、本物の数字を出さずに 2 で帰る。
  */
 
@@ -133,6 +135,24 @@ export const CASES = [
   ["live-streaming-d3cac.firebaseapp.com", DEFAULT],
   ["AYATO-ARIGATO.COM", "ayato-arigato.com"],
 ];
+/**
+ * `POST /me` の答えを捨てているか。**捨てていれば理由を返す。** 空なら受け取って読んでいる。
+ *
+ * 捨てる形は2つ（#1469 の前の形）:
+ *   - 答えを名前に受けない（`await fetch(…).catch(() => null);` で文が終わる）
+ *   - 受けた名前から本文（`.json()`）を1度も読まない
+ */
+export function meAnswerDropped(src) {
+  const at = src.indexOf("fetch(`${API_BASE}/me`");
+  if (at < 0) return "POST /me を送っていない";
+  const from = Math.max(src.lastIndexOf(";", at), src.lastIndexOf("{", at), src.lastIndexOf("}", at)) + 1;
+  const head = src.slice(from, at);
+  const m = /(?:const|let)\s+(\w+)\s*=\s*(?:await\s+)?(?:\w+\(\s*)*$/.exec(head) ?? /\b(\w+)\s*=\s*(?:await\s+)?(?:\w+\(\s*)*$/.exec(head);
+  if (!m) return "答えを名前に受けていない";
+  if (!new RegExp(`\\b${m[1]}\\.json\\(`).test(src.slice(at))) return `受けた ${m[1]} の本文を読んでいない`;
+  return "";
+}
+
 export const misses = (fn) =>
   CASES.filter(([h, want]) => fn(h) !== want).map(([h, want]) => `${h}→${fn(h)}（${want}）`);
 
@@ -196,6 +216,17 @@ function loadFirebase(src) {
   check("対照4b いつも面のドメインを落とす", misses((h) => h.toLowerCase()).length > 0);
   check("対照4c 字の尻で当てる形を落とす",
     misses((h) => (/ayato-arigato\.com$|\.web\.app$/i.test(h) ? h.toLowerCase() : DEFAULT)).length > 0);
+
+  /* 足5 `/me` の答えを捨てているか。**前の形（#1469 の前）を拾い、いまの形を通す** */
+  const dropped = `const idToken = await res.user.getIdToken();
+      await fetch(\`\${API_BASE}/me\`, { method: "POST", body: JSON.stringify({ ytToken: t }) }).catch(() => null);
+      const uid = res.user.uid;`;
+  check("対照5 答えを受けずに .catch(() => null) で終わる形を拾う", meAnswerDropped(dropped) !== "");
+  check("対照5b 受けても本文を読まなければ拾う",
+    meAnswerDropped("const r = await fetch(`${API_BASE}/me`, {}); done();") !== "");
+  check("対照5c 受けて本文を読む形は通す",
+    meAnswerDropped("try { const r = await withRead(\n fetch(`${API_BASE}/me`, { a: 1 }),\n ); const j = await r.json(); } catch {}") === "");
+  check("対照5d 送っていなければ拾う", meAnswerDropped("const x = 1;") !== "");
 
   if (BAD) {
     console.log(`\n対照が ${BAD} 件外れた。本物は数えない`);
@@ -272,6 +303,16 @@ check("ログインのボタンが出たら readySignIn を呼ぶ",
     }
   }
   check("firebase の SDK を静的に取り込んでいない", statics.length === 0, statics.join(" / "));
+}
+
+// 8. `POST /me` の答えを捨てない。理由（`link`）を読む。YouTube を自分で引かない（#1469）
+{
+  const why = meAnswerDropped(authSrc);
+  check("ログインのあと、POST /me の答えを捨てない", why === "", why);
+  check("答えから、結べたか・結べなかった理由（link）を読む",
+    /\blinkOf\(/.test(authSrc) && /\bsetLink\(\s*got\s*\)/.test(authSrc));
+  check("画面が YouTube を自分で引かない（名前も判定もサーバーの答えから）",
+    !/googleapis\.com\/youtube/.test(authSrc), "auth.tsx に youtube/v3 を叩く字がある");
 }
 
 console.log(`\n通った ${OK} / 落ちた ${BAD}`);

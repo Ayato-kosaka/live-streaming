@@ -56,29 +56,29 @@ SR = 48000
 FID = "f0123456789"
 _sleep = time.sleep
 
-# 名前: (ファイル, 本物の字, 外した字, 落ちるはずの足, 何を外したか)
+# 名前: (ファイル（リポジトリからの道）, 本物の字, 外した字, 落ちるはずの足, 何を外したか)
 CUTS: dict[str, tuple[str, str, str, set[str], str]] = {
-    "an": ("footage/footage.py", 'STRIP = ["-map", "0:v:0", "-an",', 'STRIP = ["-map", "0",',
+    "an": ("tools/shorts/footage/footage.py", 'STRIP = ["-map", "0:v:0", "-an",', 'STRIP = ["-map", "0",',
            {"strip"}, "作業用に元の動画の流れを全部写す（音が残る）"),
-    "verify": ("footage/footage.py", "    n = audio_streams(tmp)\n", "    n = 0\n",
+    "verify": ("tools/shorts/footage/footage.py", "    n = audio_streams(tmp)\n", "    n = 0\n",
                {"strip_verify"}, "作ったあとに音の流れを数えない"),
-    "meta": ("footage/footage.py", '"-map_metadata", "-1", ', "",
+    "meta": ("tools/shorts/footage/footage.py", '"-map_metadata", "-1", ', "",
              {"strip"}, "位置などの付け札を外さない"),
-    "audio_db": ("render/render.py", "    if cut.get(\"audio_db\") is not None:\n        sys.exit(",
+    "audio_db": ("tools/shorts/render/render.py", "    if cut.get(\"audio_db\") is not None:\n        sys.exit(",
                  "    if False:\n        sys.exit(", {"render_audio_db"}, "撮影の素材のカットの audio_db を断らない"),
-    "stream": ("render/render.py", "    if audio_streams(path):\n", "    if False:\n",
+    "stream": ("tools/shorts/render/render.py", "    if audio_streams(path):\n", "    if False:\n",
                {"render_audio_stream"}, "音の流れの残った撮影の素材を断らない"),
-    "stems": ("render/render.py", '        if c.get("audio_db") is None or c.get("footage"):\n',
+    "stems": ("tools/shorts/render/render.py", '        if c.get("audio_db") is None or c.get("footage"):\n',
               '        if c.get("audio_db") is None:\n', {"stems_skip"}, "音の束が撮影の素材の元の音を読む"),
-    "resolve": ("render/render.py", '    if "path" in src_def or not src_def.get("footage"):\n',
+    "resolve": ("tools/shorts/render/render.py", '    if "path" in src_def or not src_def.get("footage"):\n',
                 '    if True:\n', {"e2e", "render_audio_db", "render_audio_stream", "stems_skip"},
                 "道の無い撮影の素材を手元の置き場から引かない"),
-    "public": ("footage/footage.py", "    out = {k: row[k] for k in PUBLIC_KEYS if k in row}\n",
+    "public": ("tools/shorts/footage/footage.py", "    out = {k: row[k] for k in PUBLIC_KEYS if k in row}\n",
                "    out = dict(row)\n", {"ledger_public"}, "台帳に決まった欄のほか（位置・Google の ID）も書く"),
-    "private": ("footage/footage.py", "    if g is not None:\n        sys.exit(f\"!! {p} はリポジトリ",
+    "private": ("tools/shorts/footage/footage.py", "    if g is not None:\n        sys.exit(f\"!! {p} はリポジトリ",
                 "    if False:\n        sys.exit(f\"!! {p} はリポジトリ", {"private_dir"},
                 "手元の置き場をリポジトリの中に置ける"),
-    "copy": ("render/remote.py", "    copy_footage(req, bucket, have)\n", "", {"remote"},
+    "copy": ("tools/shorts/render/remote.py", "    copy_footage(req, bucket, have)\n", "", {"remote"},
              "撮影の素材を私有の置き場から CAS に写さない"),
 }
 
@@ -112,7 +112,7 @@ def make_src(box: Path, cut: str | None) -> Path:
             "__pycache__", "assets", "fonts", "models", "*.mp4", "node_modules"))
     if cut:
         fname, old, new, _, _ = CUTS[cut]
-        p = dst / fname
+        p = box / fname  # CUTS はリポジトリからの道（見張りの棚卸しが同じ名前を取り違えないように）
         text = p.read_text(encoding="utf-8")
         if text.count(old) != 1:
             print(f"✕ BREAK={cut}: 外す字が {fname} に {text.count(old)} か所（1か所のはず）。字を直したら CUTS も直す")
@@ -420,13 +420,20 @@ def leg_repo_clean(M, d: Path) -> list[tuple[str, bool]]:
         j = json.loads(led.read_text(encoding="utf-8"))
         bad = sorted({k for it in j.get("items", []) for k in it} - set(F.PUBLIC_KEYS))
         out.append((f"台帳が決まった欄だけ（{bad}）", not bad))
-    # アルバムの URL（共有リンク）がどこにも入っていない。字はここで組む（このファイル自身に当たらないように）
-    pats = ["photos.app.goo" + ".gl/", "photos.google.com" + "/share/"]
-    g = subprocess.run(["git", "-C", str(REPO), "grep", "-l", "-F", *sum((["-e", p] for p in pats), [])],
+    # アルバムの URL（共有リンク）がどこにも入っていない。字はここで組む（このファイル自身に当たらないように）。
+    # 見るのは ID まで付いた URL。形の説明（`photos.app.goo.gl/…`）と、取り込みの道具の見張りの作り物の ID（FAKE_ALBUM_IDS）は数えない
+    # （2026-12-10、master のカードの取り込み python/card_import/ と寄せたとき。形の字だけで見ると、形を検める道具まで当たる）
+    pats = [r"https?://photos\.app\.goo" + r"\.gl/([A-Za-z0-9]{6,})", r"https?://photos\.google\.com" + r"/share/([A-Za-z0-9_-]{10,})"]
+    g = subprocess.run(["git", "-C", str(REPO), "grep", "-n", "-o", "-E", *sum((["-e", p] for p in pats), [])],
                        capture_output=True, text=True)
-    hits = [f for f in g.stdout.splitlines() if f]
+    hits = sorted({ln.split(":", 1)[0] for ln in g.stdout.splitlines()
+                   if ln and not any(fid in ln for fid in FAKE_ALBUM_IDS)})
     out.append((f"共有アルバムの URL がリポジトリに無い（{hits[:3]}）", not hits))
     return out
+
+
+# 取り込みの道具の見張り（python/card_import_album_selftest.py）が形を検めるために置いた、作り物の ID
+FAKE_ALBUM_IDS = ("AbCdEfGh1234567", "AF1QipABCDEFGHIJKLMNOPQRSTUV")
 
 
 LEGS = {
@@ -447,7 +454,7 @@ def run_legs(src: Path, d: Path) -> tuple[list[str], int]:
     failed, checked = [], 0
     for name, fn in LEGS.items():
         # 足ごとに読み直す（strip_verify が写しかたを書き換えるので、ほかの足に持ち越さない）
-        M = {"footage": load("footage", src / "footage" / "footage.py"),
+        M = {"footage": load("footage", src.parents[1] / "tools/shorts/footage/footage.py"),
              "render": load("render", src / "render" / "render.py"),
              "remote": load("remote", src / "render" / "remote.py")}
         try:
