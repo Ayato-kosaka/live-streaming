@@ -90,8 +90,8 @@ export const CITIES: CityRow[] = [
   /* 行った街（2025-03-28〜03-30 のうちケルン）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。
      2026-12-10 に公開した（#1615）。ベルリン（2024-12）は別の行 */
   { country: "germany", slug: "cologne", name: "ケルン", entry: true },
-  /* 行った街（2024-12-10〜12-25 のうちベルリン）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。公開前の印を付けておき、運営が出すときに外す */
-  { country: "germany", slug: "berlin", name: "ベルリン", entry: true, draft: true },
+  /* 行った街（2024-12-10〜12-25 のうちベルリン）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。2026-12-10 に公開した */
+  { country: "germany", slug: "berlin", name: "ベルリン", entry: true },
 ];
 
 /** 名簿の街。無ければ `undefined` */
