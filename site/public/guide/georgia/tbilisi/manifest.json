@@ -1,0 +1,393 @@
+{
+ "cover": {
+  "src": "/guide/georgia/tbilisi/トビリシ-観光ガイド-1600.webp",
+  "src_small": "/guide/georgia/tbilisi/トビリシ-観光ガイド-800.webp",
+  "w": 1600,
+  "h": 900,
+  "alt": "トビリシ観光ガイド「「コーカサスの真珠」と称えられた街」。夕方の光の丘の上に続く、薄い砂色の石のナリカラ要塞の城壁。ふもとに丸いれんがの硫黄温泉の屋根と、旧市街の屋根。坂の道を下る小さな旅人の後ろ姿。トビリシの絵",
+  "kind": "ai",
+  "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。ナリカラ要塞と硫黄温泉は写真を形の手本として渡した。手前は字を重ねるための静かな坂の道。3:2 で描かせて 16:9 に切った。字なし",
+  "titled": true,
+  "og": {
+   "src": "/guide/georgia/tbilisi/tbilisi-cover-1200x630.jpg",
+   "w": 1200,
+   "h": 630,
+   "alt": "夕方の光の丘の上に続く、薄い砂色の石のナリカラ要塞の城壁。ふもとに丸いれんがの硫黄温泉の屋根と、旧市街の屋根。坂の道を下る小さな旅人の後ろ姿。トビリシの絵"
+  },
+  "ld": [
+   {
+    "src": "/guide/georgia/tbilisi/tbilisi-cover-16x9.jpg",
+    "w": 1200,
+    "h": 675
+   },
+   {
+    "src": "/guide/georgia/tbilisi/tbilisi-cover-4x3.jpg",
+    "w": 1200,
+    "h": 900
+   },
+   {
+    "src": "/guide/georgia/tbilisi/tbilisi-cover-1x1.jpg",
+    "w": 1200,
+    "h": 1200
+   }
+  ]
+ },
+ "cover_tall": {
+  "src": "/guide/georgia/tbilisi/トビリシ-観光ガイド-縦-1600.webp",
+  "src_small": "/guide/georgia/tbilisi/トビリシ-観光ガイド-縦-800.webp",
+  "w": 1600,
+  "h": 2000,
+  "alt": "トビリシ観光ガイド「「コーカサスの真珠」と称えられた街」。夕方の光の丘の上に続くナリカラ要塞の城壁と、ふもとの丸い屋根の硫黄温泉、旧市街の屋根。トビリシの絵",
+  "kind": "ai",
+  "prompt_note": "横と同じ頼みかたで縦に。2:3 で描かせて 4:5 に切った。字なし",
+  "titled": true
+ },
+ "areamap": {
+  "src": "/guide/georgia/tbilisi/トビリシ-見どころマップ-地区分け-1200.webp",
+  "src_small": "/guide/georgia/tbilisi/トビリシ-見どころマップ-地区分け-800.webp",
+  "w": 1200,
+  "h": 1500,
+  "alt": "トビリシの見どころマップ（地区分け）。旧市街・ルスタヴェリ通り周辺・ムタツミンダ・チュグレティ・タートルレイク周辺の5つの地区を色で分け、名前を書いた絵地図。ナリカラ要塞・平和橋・自由広場・オペラ劇場・ムタツミンダ公園・デゼルテリ市場・タートルレイクの目印の絵と名前つき",
+  "kind": "ai",
+  "prompt_note": "OpenStreetMap（OpenFreeMap のベクトルタイル）から作った字の無い下敷き（道・川・地区の色・目印7か所の番号。guide_art.py layout）を渡し、その配置どおりに、水彩の地図（#1228 の D2）として描かせた。北が上。地区の名前・題の帯・目印の名前は描かせず、こちらで面と同じ丸ゴシックで焼いた（#1262・#332。番号の点は足さない）。ムツヘタ・ジョージアの年代記・シグナギは地図の外（矢印）",
+  "baked": true,
+  "areas": [
+   {
+    "id": "old",
+    "name": "旧市街",
+    "label": [
+     "旧市街"
+    ],
+    "local": "ძველი თბილისი",
+    "color": "#ffd98a",
+    "x": 0.89,
+    "y": 0.81,
+    "source": [
+     "https://eurasia.travel/ja/georgia/tbilisi/old-town/",
+     "https://eurasia.travel/ja/georgia/tbilisi/"
+    ],
+    "w": 0.1817,
+    "h": 0.0687
+   },
+   {
+    "id": "rustaveli",
+    "name": "ルスタヴェリ通り周辺",
+    "label": [
+     "ルスタヴェリ通り",
+     "周辺"
+    ],
+    "local": "შოთა რუსთაველის გამზირი",
+    "color": "#ffc4d2",
+    "x": 0.53,
+    "y": 0.755,
+    "source": [
+     "https://eurasia.travel/ja/georgia/tbilisi/",
+     "https://loudavymkrokem.cz/ja/tbilisi-georgia-travel-tips/"
+    ],
+    "w": 0.39,
+    "h": 0.108
+   },
+   {
+    "id": "mtatsminda",
+    "name": "ムタツミンダ",
+    "label": [
+     "ムタツミンダ"
+    ],
+    "local": "მთაწმინდა",
+    "color": "#d9ccf5",
+    "x": 0.43,
+    "y": 0.52,
+    "source": [
+     "https://eurasia.travel/ja/georgia/tbilisi/",
+     "https://loudavymkrokem.cz/ja/tbilisi-georgia-travel-tips/"
+    ],
+    "w": 0.3067,
+    "h": 0.0687
+   },
+   {
+    "id": "chugureti",
+    "name": "チュグレティ",
+    "label": [
+     "チュグレティ"
+    ],
+    "local": "ჭუღურეთი",
+    "color": "#bfe3d0",
+    "x": 0.67,
+    "y": 0.34,
+    "source": [
+     "https://eurasia.travel/ja/georgia/tbilisi/",
+     "https://en.wikivoyage.org/wiki/Tbilisi"
+    ],
+    "w": 0.3067,
+    "h": 0.0687
+   },
+   {
+    "id": "turtle",
+    "name": "タートルレイク周辺",
+    "label": [
+     "タートルレイク",
+     "周辺"
+    ],
+    "local": "კუს ტბა",
+    "color": "#bcd9f2",
+    "x": 0.19,
+    "y": 0.635,
+    "source": [
+     "https://eurasia.travel/ja/georgia/tbilisi/",
+     "https://en.wikivoyage.org/wiki/Tbilisi"
+    ],
+    "w": 0.3483,
+    "h": 0.108
+   }
+  ],
+  "bbox": {
+   "west": 44.745,
+   "east": 44.825,
+   "south": 41.655,
+   "north": 41.745
+  },
+  "beyond": [
+   {
+    "id": "mtskheta",
+    "name": "ムツヘタ",
+    "local": "მცხეთა",
+    "lat": 41.846295,
+    "lon": 44.719559,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Tbilisi"
+    ],
+    "x": 0.2,
+    "y": 0.1,
+    "dir": "n"
+   },
+   {
+    "id": "chronicle",
+    "name": "ジョージアの年代記",
+    "local": "საქართველოს მატიანე",
+    "lat": 41.770666,
+    "lon": 44.810398,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Tbilisi"
+    ],
+    "x": 0.78,
+    "y": 0.1,
+    "dir": "n"
+   },
+   {
+    "id": "sighnaghi",
+    "name": "シグナギ",
+    "local": "სიღნაღი",
+    "lat": 41.618993,
+    "lon": 45.922812,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Kakheti"
+    ],
+    "x": 0.95,
+    "y": 0.3,
+    "dir": "e"
+   }
+  ],
+  "base": {
+   "by": "© OpenStreetMap contributors",
+   "licence": "https://www.openstreetmap.org/copyright"
+  },
+  "painted": [
+   {
+    "name": "トビリシ 見どころマップ",
+    "x": 0.5,
+    "y": 0.0468,
+    "w": 1.0,
+    "h": 0.0936
+   },
+   {
+    "name": "ナリカラ要塞",
+    "x": 0.84,
+    "y": 0.72,
+    "w": 0.19,
+    "h": 0.0407
+   },
+   {
+    "name": "平和橋",
+    "x": 0.78,
+    "y": 0.535,
+    "w": 0.11,
+    "h": 0.0407
+   },
+   {
+    "name": "自由広場",
+    "x": 0.71,
+    "y": 0.625,
+    "w": 0.1367,
+    "h": 0.0407
+   },
+   {
+    "name": "オペラ劇場",
+    "x": 0.66,
+    "y": 0.43,
+    "w": 0.1633,
+    "h": 0.0407
+   },
+   {
+    "name": "ムタツミンダ公園",
+    "x": 0.5,
+    "y": 0.645,
+    "w": 0.2433,
+    "h": 0.0407
+   },
+   {
+    "name": "デゼルテリ市場",
+    "x": 0.65,
+    "y": 0.255,
+    "w": 0.2167,
+    "h": 0.0407
+   },
+   {
+    "name": "タートルレイク",
+    "x": 0.115,
+    "y": 0.535,
+    "w": 0.2167,
+    "h": 0.0407
+   }
+  ]
+ },
+ "food": {},
+ "buy": {},
+ "do": {
+  "cable": {
+   "src": "/guide/georgia/tbilisi/do-cable-1200.webp",
+   "src_small": "/guide/georgia/tbilisi/do-cable-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "ゴンドラの窓から見えるクラ川と旧市街の屋根、丘の上のナリカラ要塞の城壁。外を眺める小さな後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の場所は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/georgia/tbilisi/do-cable-1200.webp",
+     "src_small": "/guide/georgia/tbilisi/do-cable-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "baths": {
+   "src": "/guide/georgia/tbilisi/do-baths-1200.webp",
+   "src_small": "/guide/georgia/tbilisi/do-baths-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "丸いれんがの屋根が並ぶ硫黄温泉と、立ちのぼる白い湯けむり。入口へ歩く小さな後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の場所は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/georgia/tbilisi/do-baths-1200.webp",
+     "src_small": "/guide/georgia/tbilisi/do-baths-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "oldtown": {
+   "src": "/guide/georgia/tbilisi/do-oldtown-1200.webp",
+   "src_small": "/guide/georgia/tbilisi/do-oldtown-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "木のバルコニーが張り出した石畳の路地と、奥の教会の鐘楼。歩く小さな後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の場所は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/georgia/tbilisi/do-oldtown-1200.webp",
+     "src_small": "/guide/georgia/tbilisi/do-oldtown-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "mtatsminda": {
+   "src": "/guide/georgia/tbilisi/do-mtatsminda-1200.webp",
+   "src_small": "/guide/georgia/tbilisi/do-mtatsminda-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "山の斜面をのぼる小さなケーブルカーと、丘の上の観覧車。眼下に広がる街の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の場所は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/georgia/tbilisi/do-mtatsminda-1200.webp",
+     "src_small": "/guide/georgia/tbilisi/do-mtatsminda-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "rustaveli": {
+   "src": "/guide/georgia/tbilisi/do-rustaveli-1200.webp",
+   "src_small": "/guide/georgia/tbilisi/do-rustaveli-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "並木の大通りと、窓に灯りがともるムーア風のオペラ劇場。歩く小さな人たちの絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の場所は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/georgia/tbilisi/do-rustaveli-1200.webp",
+     "src_small": "/guide/georgia/tbilisi/do-rustaveli-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "food": {
+   "src": "/guide/georgia/tbilisi/do-food-1200.webp",
+   "src_small": "/guide/georgia/tbilisi/do-food-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "木の卓に並ぶ、湯気の立つヒンカリの皿と、卵黄がのった舟形のハチャプリ。パンをちぎる手元の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の場所は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/georgia/tbilisi/do-food-1200.webp",
+     "src_small": "/guide/georgia/tbilisi/do-food-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "mtskheta": {
+   "src": "/guide/georgia/tbilisi/do-mtskheta-1200.webp",
+   "src_small": "/guide/georgia/tbilisi/do-mtskheta-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "川の合流点を見下ろす山の上の石造りの修道院と、道を行く小さな旅人の後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の場所は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/georgia/tbilisi/do-mtskheta-1200.webp",
+     "src_small": "/guide/georgia/tbilisi/do-mtskheta-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "wine": {
+   "src": "/guide/georgia/tbilisi/do-wine-1200.webp",
+   "src_small": "/guide/georgia/tbilisi/do-wine-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "ぶどう畑と、丘の上のパステルの家と城壁の町シグナギ。土の甕とワインのグラス、畑の道を歩く小さな後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の場所は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/georgia/tbilisi/do-wine-1200.webp",
+     "src_small": "/guide/georgia/tbilisi/do-wine-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  }
+ }
+}
