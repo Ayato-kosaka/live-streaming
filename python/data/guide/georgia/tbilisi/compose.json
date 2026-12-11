@@ -1,0 +1,150 @@
+{
+ "_meta": {
+  "何か": "トビリシのガイドブックの面（/travel/georgia/tbilisi）の組み立て。材料（guidebook.json）にあるのは事実で、ここにあるのは選びかたと並べかただけ。焼くのは python/guidebook_bake.py",
+  "行った": "行った箱（カード・話・一言）はまだ無い（行った担当が足す）",
+  "どんな街": "問いは日本語の頁がトビリシを語る3つ（材料の about.why_src）。前の街の問いを写していない",
+  "題": "「トビリシ観光ガイド」が頭（docs/island-misses.md #332・#333）"
+ },
+ "title": "トビリシ観光ガイド【2026年】見どころマップ・やりたいこと・グルメ｜ジョージア",
+ "description": {
+  "text": "ジョージアの首都トビリシの観光ガイド。見どころマップと、やりたいこと{todo}つ（ロープウェイでナリカラ要塞へ、硫黄温泉、旧市街、ムタツミンダ、ムツヘタへ日帰り）、ヒンカリとハチャプリ。",
+  "facts": []
+ },
+ "persona": [
+  "コーカサスを周る20〜30代の個人旅行者。トビリシに何日いて何を見るか、日帰りでどこへ行くか決めかねている（いちばん大事な読み手）",
+  "ナリカラ要塞・旧市街・硫黄温泉を、安く効率よく回りたい人",
+  "ジョージア料理（ヒンカリ・ハチャプリ）の店を探している人"
+ ],
+ "terms": [
+  "トビリシ 観光",
+  "トビリシ 見どころ",
+  "トビリシ 地図",
+  "トビリシ グルメ",
+  "トビリシ ムツヘタ 日帰り"
+ ],
+ "published": "2026-12-11",
+ "cover": {
+  "catch": 0
+ },
+ "cards": {},
+ "say": {},
+ "items": {},
+ "about": {
+  "name": {
+   "q": "なぜ「暖かい場所」？",
+   "icon": "hotspring"
+  },
+  "falcon": {
+   "q": "ハヤブサが都を決めた？",
+   "icon": "bird"
+  },
+  "mother": {
+   "q": "カルトリの母が持つものは？",
+   "icon": "statue"
+  }
+ },
+ "areas": {
+  "old": {
+   "color": "#ffd98a",
+   "plan": [
+    2,
+    1,
+    2
+   ]
+  },
+  "rustaveli": {
+   "color": "#ffc4d2",
+   "plan": [
+    1,
+    1,
+    2
+   ]
+  },
+  "mtatsminda": {
+   "color": "#d9ccf5",
+   "plan": [
+    1,
+    2,
+    2
+   ]
+  },
+  "chugureti": {
+   "color": "#bfe3d0",
+   "plan": [
+    2,
+    2,
+    1
+   ]
+  },
+  "turtle": {
+   "color": "#bcd9f2",
+   "plan": [
+    2,
+    2,
+    2
+   ]
+  }
+ },
+ "summary": {
+  "season": {
+   "icon": "sun",
+   "value": "5〜6月・9〜10月",
+   "lead": "平年の最高気温が20〜29℃",
+   "to": "#guide-season"
+  },
+  "safety": {
+   "icon": "key",
+   "value": "タクシーに注意",
+   "lead": "料金トラブルと野犬と荒い運転",
+   "to": "#guide-safety"
+  },
+  "budget": {
+   "icon": "currency",
+   "label": "通貨のめやす",
+   "value": "1ラリ＝約62円",
+   "lead": "2026年12月10日のレート",
+   "to": "#budget"
+  },
+  "transit": {
+   "icon": "cablecar",
+   "value": "ロープウェイあり",
+   "lead": "地下鉄・バスにケーブルカーも",
+   "to": "#guide-transit"
+  }
+ },
+ "guides": {
+  "airport": {
+   "icon": "plane",
+   "lead": "空港は街の東17km。配車アプリで"
+  },
+  "transit": {
+   "icon": "tram",
+   "lead": "地下鉄・バス・ロープウェイ。乗合バンは夜を避ける"
+  },
+  "pay": {
+   "icon": "currency",
+   "lead": "通貨はラリ。両替の差は小さい"
+  },
+  "sim": {
+   "icon": "sim",
+   "lead": "eSIM を出発前に。連絡は WhatsApp"
+  },
+  "safety": {
+   "icon": "key",
+   "lead": "野犬と運転とタクシーに気をつける"
+  },
+  "phrases": {
+   "icon": "phrase"
+  }
+ },
+ "season": {
+  "lead": "歩きやすいのは5〜6月と9〜10月"
+ },
+ "pack": {
+  "passport": "passport",
+  "coat": "jacket",
+  "boots": "shoes",
+  "bottle": "bottle",
+  "insurance": "firstaid"
+ }
+}

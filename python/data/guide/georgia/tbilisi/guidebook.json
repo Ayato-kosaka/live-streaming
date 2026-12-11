@@ -1,0 +1,5869 @@
+{
+ "_meta": {
+  "何か": "トビリシを「ガイドブック型の街の面」（/travel/georgia/tbilisi）にするための材料。首都（人口130万人超。Wikipedia）なので、数の下限は首都の表のまま。焼くのは python/guidebook_bake.py",
+  "見張り": "python3 python/guide_book_check.py georgia/tbilisi（出どころの無い事実・座標の無い店・枠の外の座標）。マイマップの CSV も同じ道具が書く（--mymaps）",
+  "出どころ": "事実を持つ欄には src（https と見た日）。座標は OpenStreetMap（Nominatim）。値段と「いまも」は2024年以降の出どころ（Wikivoyage の2023年以前の値段は unknown へ）。確かめきれないものは unknown へ",
+  "行った": "トビリシは2026年に滞在した街だが、この材料は「行った」の箱を持たない（行った担当の仕事）。行った箱を足すときは city.pre_trip を外す",
+  "店": "店に結ぶ品は、wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）が店ごとに挙げた品だけ。店のいまの品書きそのものではない（unknown に書いた）",
+  "円": "円は100円＝1.6047ラリ・1ユーロ＝2.8128ラリ（2026年12月10日のジョージア国立銀行のレート。1ラリ＝約62.3円）で直し、10円で丸めた",
+  "地図": "多角形（range.polygon）は、その地区に入っている目印の座標を囲んで外へ広げた、おおよその範囲。区の境ではない。ムツヘタ・シグナギ・ジョージアの年代記は見どころマップの外（矢印）",
+  "rank": "見たいものの rank は、初めての人に向けた見どころの大きさ（1 が定番）",
+  "選んだ問い": "どんな街の問いは、日本語の頁がトビリシを語る3つ。「硫黄温泉」（eurasia.travel・ほか）・「カルトリの母の記念碑」（eurasia.travel・ほか「母なるグルジア像」）。あわせて、名前の意味（Wikipedia）",
+  "キャッチの手本": "型3の愛称「コーカサスの真珠」は、日本語の頁（見どころ・やること25選。2026年11月16日更新）の字。手本は「『東欧のパリ』と称えられた街」（ブカレスト）",
+  "地区の名前": "日本語の頁（eurasia.travel・ほか）で一帯をそう呼んでいる名前だけ（旧市街・ルスタヴェリ通り・ムタツミンダ・チュグレティ・タートルレイク）。サメバ（アヴラバリ）は旧市街の範囲に入れた"
+ },
+ "city": {
+  "key": "georgia/tbilisi",
+  "name": "トビリシ",
+  "town": "tbilisi",
+  "pre_trip": true,
+  "local": {
+   "text": "თბილისი",
+   "lang": "ka",
+   "roman": "Tbilisi",
+   "src": [
+    {
+     "name": "OpenStreetMap「Tbilisi」",
+     "url": "https://www.openstreetmap.org/relation/1996871",
+     "seen": "2026-12-11"
+    }
+   ]
+  }
+ },
+ "rate": {
+  "text": "1ラリは約62円。ジョージアのラリ（GEL）は変動相場で、円は100円＝1.6047ラリ・1ユーロ＝2.8128ラリ（2026年12月10日のジョージア国立銀行のレート）で直した。",
+  "src": [
+   {
+    "name": "ジョージア国立銀行の為替レート（2026年12月10日）",
+    "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+    "seen": "2026-12-11"
+   }
+  ],
+  "unit": "ラリ",
+  "eur_local": 2.8128,
+  "eur_jpy": 175.28,
+  "date": "2026-12-10"
+ },
+ "cover": {
+  "catch": [
+   {
+    "text": "「コーカサスの真珠」と称えられた街",
+    "type": "型3（「愛称」と称えられた＋呼び名。手本「『東欧のパリ』と称えられた街」ブカレスト）。愛称は日本語の頁（「見どころ・やること25選」）の「『コーカサスの真珠』とも呼ばれる街です」",
+    "src": [
+     {
+      "name": "トビリシ(グルジア)観光:見どころ・やること25選（2026年11月16日更新）",
+      "url": "https://loudavymkrokem.cz/ja/tbilisi-georgia-travel-tips/",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "text": "「暖かい場所」の名をもつ街、トビリシへ",
+    "type": "型5（呼びかけ。手本「光の国、スウェーデンへ」）。「暖かい場所」は名前の意味（Wikipedia）",
+    "src": [
+     {
+      "name": "Wikipedia「Tbilisi」",
+      "url": "https://en.wikipedia.org/wiki/Tbilisi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "text": "硫黄の湯がわく丘の街 トビリシ",
+    "type": "型2（決まった動詞＋呼び名。手本「アルプスに抱かれた 中世の街 ザルツブルク」）",
+    "src": [
+     {
+      "name": "Wikipedia「Tbilisi」",
+      "url": "https://en.wikipedia.org/wiki/Tbilisi",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "eurasia.travel「トビリシ」",
+      "url": "https://eurasia.travel/ja/georgia/tbilisi/",
+      "seen": "2026-12-11"
+     }
+    ]
+   }
+  ],
+  "photo": {
+   "file": "Tbilisi IMG 8846 1920.jpg",
+   "by": "Alexxx1979",
+   "lic": "CC BY-SA 4.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Tbilisi_IMG_8846_1920.jpg",
+   "alt": "丘の上に残るナリカラ要塞の城壁と旧市街",
+   "w": 3421,
+   "src": [
+    {
+     "name": "Wikimedia Commons（ファイルのページ）",
+     "url": "https://commons.wikimedia.org/wiki/File:Tbilisi_IMG_8846_1920.jpg",
+     "seen": "2026-12-11"
+    }
+   ],
+   "thumbs": {
+    "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Tbilisi_IMG_8846_1920.jpg/250px-Tbilisi_IMG_8846_1920.jpg",
+    "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Tbilisi_IMG_8846_1920.jpg/500px-Tbilisi_IMG_8846_1920.jpg",
+    "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Tbilisi_IMG_8846_1920.jpg/960px-Tbilisi_IMG_8846_1920.jpg"
+   }
+  }
+ },
+ "about": {
+  "cards": [
+   {
+    "key": "name",
+    "title": "名前の意味は？",
+    "text": "「トビリシ」は「暖かい場所」の意味。硫黄の温泉が多いことが名前のもとになった。",
+    "src": [
+     {
+      "name": "Wikipedia「Tbilisi」",
+      "url": "https://en.wikipedia.org/wiki/Tbilisi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "key": "falcon",
+    "title": "温泉が都の始まり？",
+    "text": "5世紀、王のハヤブサが落ちた所に温泉がわき、そこに新しい都を築いたと伝わる。",
+    "src": [
+     {
+      "name": "Wikipedia「Abanotubani」",
+      "url": "https://en.wikipedia.org/wiki/Abanotubani",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "key": "mother",
+    "title": "カルトリの母が持つものは？",
+    "text": "左手にワインの鉢（仲間を迎える）、右手に剣（敵を迎える）を持つ。",
+    "src": [
+     {
+      "name": "Wikipedia「Mother of Georgia」",
+      "url": "https://en.wikipedia.org/wiki/Mother_of_Georgia",
+      "seen": "2026-12-11"
+     }
+    ]
+   }
+  ],
+  "why_src": [
+   {
+    "name": "eurasia.travel「トビリシ」",
+    "url": "https://eurasia.travel/ja/georgia/tbilisi/",
+    "seen": "2026-12-11",
+    "words": "硫黄温泉"
+   },
+   {
+    "name": "eurasia.travel「トビリシ」",
+    "url": "https://eurasia.travel/ja/georgia/tbilisi/",
+    "seen": "2026-12-11",
+    "words": "カルトリの母の記念碑"
+   },
+   {
+    "name": "トビリシ(グルジア)観光:見どころ・やること25選（2026年11月16日更新）",
+    "url": "https://loudavymkrokem.cz/ja/tbilisi-georgia-travel-tips/",
+    "seen": "2026-12-11",
+    "words": "伝統的な硫黄温泉での入浴"
+   },
+   {
+    "name": "トビリシ(グルジア)観光:見どころ・やること25選（2026年11月16日更新）",
+    "url": "https://loudavymkrokem.cz/ja/tbilisi-georgia-travel-tips/",
+    "seen": "2026-12-11",
+    "words": "母なるグルジア像（カルトリス・デダ）"
+   }
+  ],
+  "areas": [
+   {
+    "key": "old",
+    "name": "旧市街",
+    "local": {
+     "text": "ძველი თბილისი",
+     "roman": "Dzveli Tbilisi",
+     "src": [
+      {
+       "name": "Wikivoyage「Tbilisi」",
+       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "tone": {
+     "text": "クラ川の西、ナリカラ要塞のふもとに、教会・温泉・橋・人形劇場が集まる。川の東の丘には、至聖三者大聖堂が建つ。",
+     "src": [
+      {
+       "name": "eurasia.travel「旧市街（トビリシ）」",
+       "url": "https://eurasia.travel/ja/georgia/tbilisi/old-town/",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "Wikipedia「Holy Trinity Cathedral of Tbilisi」",
+       "url": "https://en.wikipedia.org/wiki/Holy_Trinity_Cathedral_of_Tbilisi",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "center": {
+     "lat": 41.691314,
+     "lon": 44.807525,
+     "coord_src": [
+      {
+       "name": "OpenStreetMap「სიონის ღვთისმშობლის მიძინების ტაძარი」",
+       "url": "https://www.openstreetmap.org/way/77895547",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "range": {
+     "polygon": [
+      [
+       41.683,
+       44.8
+      ],
+      [
+       41.683,
+       44.813
+      ],
+      [
+       41.69,
+       44.821
+      ],
+      [
+       41.7,
+       44.821
+      ],
+      [
+       41.698,
+       44.804
+      ],
+      [
+       41.692,
+       44.8
+      ]
+     ],
+     "how": "旧市街のまわりに、ナリカラ要塞・硫黄温泉・平和橋・シオニ大聖堂・メテヒ教会・至聖三者大聖堂を囲んだおおよその範囲",
+     "src": [
+      {
+       "name": "OpenStreetMap「ნარიყალა」",
+       "url": "https://www.openstreetmap.org/relation/9820020",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "OpenStreetMap「ჭრელი აბანო」",
+       "url": "https://www.openstreetmap.org/way/503326365",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "OpenStreetMap「მშვიდობის ხიდი」",
+       "url": "https://www.openstreetmap.org/way/1207561125",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "OpenStreetMap「სიონის ღვთისმშობლის მიძინების ტაძარი」",
+       "url": "https://www.openstreetmap.org/way/77895547",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "OpenStreetMap「მეტეხის ეკლესია」",
+       "url": "https://www.openstreetmap.org/way/1064270003",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "OpenStreetMap「წმინდა სამების საკათედრო ტაძარი」",
+       "url": "https://www.openstreetmap.org/way/585352693",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "landmarks": [
+     {
+      "name": "ナリカラ要塞",
+      "local": "Narikala Fortress",
+      "lat": 41.687729,
+      "lon": 44.809111,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「ნარიყალა」",
+        "url": "https://www.openstreetmap.org/relation/9820020",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "name": "シオニ大聖堂",
+      "local": "Sioni Cathedral",
+      "lat": 41.691314,
+      "lon": 44.807525,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「სიონის ღვთისმშობლის მიძინების ტაძარი」",
+        "url": "https://www.openstreetmap.org/way/77895547",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "went": false,
+    "name_src": [
+     {
+      "name": "eurasia.travel「トビリシ」",
+      "url": "https://eurasia.travel/ja/georgia/tbilisi/",
+      "seen": "2026-12-11",
+      "words": "旧市街"
+     },
+     {
+      "name": "eurasia.travel「旧市街（トビリシ）」",
+      "url": "https://eurasia.travel/ja/georgia/tbilisi/old-town/",
+      "seen": "2026-12-11",
+      "words": "旧トビリシ／旧市街"
+     }
+    ]
+   },
+   {
+    "key": "rustaveli",
+    "name": "ルスタヴェリ通り周辺",
+    "local": {
+     "text": "შოთა რუსთაველის გამზირი",
+     "roman": "Shota Rustavelis gamziri",
+     "src": [
+      {
+       "name": "OpenStreetMap「შოთა რუსთაველის გამზირი」",
+       "url": "https://www.openstreetmap.org/way/523254379",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "tone": {
+     "text": "自由広場から続く大通りのまわりに、国立博物館・オペラ劇場・教会が並ぶ。ドライブリッジの蚤の市もすぐそば。",
+     "src": [
+      {
+       "name": "Wikipedia「Rustaveli Avenue」",
+       "url": "https://en.wikipedia.org/wiki/Rustaveli_Avenue",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "Wikivoyage「Tbilisi」",
+       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "center": {
+     "lat": 41.693652,
+     "lon": 44.80115,
+     "coord_src": [
+      {
+       "name": "OpenStreetMap「თავისუფლების მოედანი」",
+       "url": "https://www.openstreetmap.org/way/1485695671",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "range": {
+     "polygon": [
+      [
+       41.692,
+       44.794
+      ],
+      [
+       41.692,
+       44.806
+      ],
+      [
+       41.703,
+       44.806
+      ],
+      [
+       41.703,
+       44.794
+      ]
+     ],
+     "how": "自由広場のまわりに、ルスタヴェリ通り・国立博物館・オペラ劇場・ドライブリッジを囲んだおおよその範囲",
+     "src": [
+      {
+       "name": "OpenStreetMap「თავისუფლების მოედანი」",
+       "url": "https://www.openstreetmap.org/way/1485695671",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "OpenStreetMap「შოთა რუსთაველის გამზირი」",
+       "url": "https://www.openstreetmap.org/way/523254379",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "OpenStreetMap「საქართველოს ეროვნული მუზეუმის ადმინისტრაცია」",
+       "url": "https://www.openstreetmap.org/node/13261802201",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "OpenStreetMap「თბილისის ოპერისა და ბალეტის თეატრი」",
+       "url": "https://www.openstreetmap.org/way/59151604",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "OpenStreetMap「მშრალი ხიდი」",
+       "url": "https://www.openstreetmap.org/way/1150481713",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "landmarks": [
+     {
+      "name": "自由広場",
+      "local": "Freedom Square",
+      "lat": 41.693652,
+      "lon": 44.80115,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「თავისუფლების მოედანი」",
+        "url": "https://www.openstreetmap.org/way/1485695671",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "name": "オペラ・バレエ劇場",
+      "local": "Tbilisi Opera and Ballet Theatre",
+      "lat": 41.701107,
+      "lon": 44.796309,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「თბილისის ოპერისა და ბალეტის თეატრი」",
+        "url": "https://www.openstreetmap.org/way/59151604",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "went": false,
+    "name_src": [
+     {
+      "name": "eurasia.travel「トビリシ」",
+      "url": "https://eurasia.travel/ja/georgia/tbilisi/",
+      "seen": "2026-12-11",
+      "words": "ルスタヴェリ通り"
+     },
+     {
+      "name": "トビリシ(グルジア)観光:見どころ・やること25選（2026年11月16日更新）",
+      "url": "https://loudavymkrokem.cz/ja/tbilisi-georgia-travel-tips/",
+      "seen": "2026-12-11",
+      "words": "ルスタヴェリ通りとその周辺"
+     }
+    ]
+   },
+   {
+    "key": "mtatsminda",
+    "name": "ムタツミンダ",
+    "local": {
+     "text": "მთაწმინდა",
+     "roman": "Mtatsminda",
+     "src": [
+      {
+       "name": "OpenStreetMap「მთაწმინდის პარკი」",
+       "url": "https://www.openstreetmap.org/relation/13443464",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "tone": {
+     "text": "街を見下ろす山の上に、遊園地の公園とテレビ塔。斜面に霊園がある。",
+     "src": [
+      {
+       "name": "Wikipedia「Mtatsminda Park」",
+       "url": "https://en.wikipedia.org/wiki/Mtatsminda_Park",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "Wikipedia「Mtatsminda Pantheon」",
+       "url": "https://en.wikipedia.org/wiki/Mtatsminda_Pantheon",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "Wikipedia「Tbilisi TV Broadcasting Tower」",
+       "url": "https://en.wikipedia.org/wiki/Tbilisi_TV_Broadcasting_Tower",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "center": {
+     "lat": 41.69304,
+     "lon": 44.779477,
+     "coord_src": [
+      {
+       "name": "OpenStreetMap「მთაწმინდის პარკი」",
+       "url": "https://www.openstreetmap.org/relation/13443464",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "range": {
+     "polygon": [
+      [
+       41.688,
+       44.774
+      ],
+      [
+       41.688,
+       44.792
+      ],
+      [
+       41.7,
+       44.792
+      ],
+      [
+       41.7,
+       44.774
+      ]
+     ],
+     "how": "ムタツミンダ公園のまわりに、ケーブルカー・霊園・テレビ塔を囲んだおおよその範囲",
+     "src": [
+      {
+       "name": "OpenStreetMap「მთაწმინდის პარკი」",
+       "url": "https://www.openstreetmap.org/relation/13443464",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "OpenStreetMap「ფუნიკულიორის კომპლექსი」",
+       "url": "https://www.openstreetmap.org/way/25699467",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "OpenStreetMap「მთაწმინდის პანთეონი」",
+       "url": "https://www.openstreetmap.org/relation/9841336",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "OpenStreetMap「თბილისის ტელეანძა」",
+       "url": "https://www.openstreetmap.org/way/437940450",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "landmarks": [
+     {
+      "name": "ムタツミンダ公園",
+      "local": "Mtatsminda Park",
+      "lat": 41.69304,
+      "lon": 44.779477,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「მთაწმინდის პარკი」",
+        "url": "https://www.openstreetmap.org/relation/13443464",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "name": "ムタツミンダ霊園",
+      "local": "Mtatsminda Pantheon",
+      "lat": 41.695887,
+      "lon": 44.789002,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「მთაწმინდის პანთეონი」",
+        "url": "https://www.openstreetmap.org/relation/9841336",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "went": false,
+    "name_src": [
+     {
+      "name": "eurasia.travel「トビリシ」",
+      "url": "https://eurasia.travel/ja/georgia/tbilisi/",
+      "seen": "2026-12-11",
+      "words": "ムタツミンダ山"
+     },
+     {
+      "name": "トビリシ(グルジア)観光:見どころ・やること25選（2026年11月16日更新）",
+      "url": "https://loudavymkrokem.cz/ja/tbilisi-georgia-travel-tips/",
+      "seen": "2026-12-11",
+      "words": "展望スポット、ロープウェイ、遊園地"
+     }
+    ]
+   },
+   {
+    "key": "chugureti",
+    "name": "チュグレティ",
+    "local": {
+     "text": "ჭუღურეთი",
+     "roman": "Chughureti",
+     "src": [
+      {
+       "name": "wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）",
+       "url": "https://wander-lush.org/tbilisi-georgia-food-best-restaurants-cafes-guide/",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "tone": {
+     "text": "バーとカフェが集まるファブリカの中庭と、野菜とチーズの大きな市場がある。ヒンカリや家庭料理の店も多い。",
+     "src": [
+      {
+       "name": "Wikivoyage「Tbilisi」",
+       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）",
+       "url": "https://wander-lush.org/tbilisi-georgia-food-best-restaurants-cafes-guide/",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "center": {
+     "lat": 41.709559,
+     "lon": 44.802776,
+     "coord_src": [
+      {
+       "name": "OpenStreetMap「Fabrika」",
+       "url": "https://www.openstreetmap.org/way/548795814",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "range": {
+     "polygon": [
+      [
+       41.705,
+       44.789
+      ],
+      [
+       41.705,
+       44.807
+      ],
+      [
+       41.725,
+       44.807
+      ],
+      [
+       41.725,
+       44.789
+      ]
+     ],
+     "how": "ファブリカのまわりに、デゼルテリ市場とヒンカリ・家庭料理の店を囲んだおおよその範囲",
+     "src": [
+      {
+       "name": "OpenStreetMap「Fabrika」",
+       "url": "https://www.openstreetmap.org/way/548795814",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "OpenStreetMap「დეზერტირების ბაზრობა」",
+       "url": "https://www.openstreetmap.org/way/236526369",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "OpenStreetMap「ყადე」",
+       "url": "https://www.openstreetmap.org/node/14407337608",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "OpenStreetMap「ნინიას ბაღი」",
+       "url": "https://www.openstreetmap.org/node/9549814382",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "OpenStreetMap「ონორე」",
+       "url": "https://www.openstreetmap.org/node/10079034718",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "OpenStreetMap「მაფშალია」",
+       "url": "https://www.openstreetmap.org/node/9645753697",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "landmarks": [
+     {
+      "name": "ファブリカ",
+      "local": "Fabrika Tbilisi",
+      "lat": 41.709559,
+      "lon": 44.802776,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「Fabrika」",
+        "url": "https://www.openstreetmap.org/way/548795814",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "name": "デゼルテリ市場",
+      "local": "Dezerter Bazaar",
+      "lat": 41.721198,
+      "lon": 44.794198,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「დეზერტირების ბაზრობა」",
+        "url": "https://www.openstreetmap.org/way/236526369",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "went": false,
+    "name_src": [
+     {
+      "name": "eurasia.travel「トビリシ」",
+      "url": "https://eurasia.travel/ja/georgia/tbilisi/",
+      "seen": "2026-12-11",
+      "words": "チュグレティ"
+     }
+    ]
+   },
+   {
+    "key": "turtle",
+    "name": "タートルレイク周辺",
+    "local": {
+     "text": "კუს ტბა",
+     "roman": "Kus tba",
+     "src": [
+      {
+       "name": "OpenStreetMap「კუს ტბა」",
+       "url": "https://www.openstreetmap.org/way/28043570",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "tone": {
+     "text": "街の西の丘の上に、湖とヴァケ公園がある。週末の行楽地。",
+     "src": [
+      {
+       "name": "Wikivoyage「Tbilisi」",
+       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "Wikipedia「Vake Park」",
+       "url": "https://en.wikipedia.org/wiki/Vake_Park",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "center": {
+     "lat": 41.700391,
+     "lon": 44.754455,
+     "coord_src": [
+      {
+       "name": "OpenStreetMap「კუს ტბა」",
+       "url": "https://www.openstreetmap.org/way/28043570",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "range": {
+     "polygon": [
+      [
+       41.695,
+       44.742
+      ],
+      [
+       41.695,
+       44.762
+      ],
+      [
+       41.713,
+       44.762
+      ],
+      [
+       41.713,
+       44.742
+      ]
+     ],
+     "how": "タートルレイクのまわりに、ヴァケ公園を囲んだおおよその範囲",
+     "src": [
+      {
+       "name": "OpenStreetMap「კუს ტბა」",
+       "url": "https://www.openstreetmap.org/way/28043570",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "OpenStreetMap「ვაკის პარკი」",
+       "url": "https://www.openstreetmap.org/relation/17233994",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "landmarks": [
+     {
+      "name": "タートルレイク",
+      "local": "Turtle Lake",
+      "lat": 41.700391,
+      "lon": 44.754455,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「კუს ტბა」",
+        "url": "https://www.openstreetmap.org/way/28043570",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "name": "ヴァケ公園",
+      "local": "Vake Park",
+      "lat": 41.708538,
+      "lon": 44.747792,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「ვაკის პარკი」",
+        "url": "https://www.openstreetmap.org/relation/17233994",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "went": false,
+    "name_src": [
+     {
+      "name": "eurasia.travel「トビリシ」",
+      "url": "https://eurasia.travel/ja/georgia/tbilisi/",
+      "seen": "2026-12-11",
+      "words": "タートルレイク"
+     }
+    ]
+   }
+  ]
+ },
+ "todo": [
+  {
+   "key": "cable",
+   "town": "tbilisi",
+   "title": "ロープウェイでナリカラ要塞へ上りたい！",
+   "head": "リケ公園から、ゴンドラで丘の上へ",
+   "points": {
+    "what": [
+     {
+      "text": "リケ公園の乗り場から、ロープウェイでナリカラ要塞の丘へ上る。",
+      "src": [
+       {
+        "name": "Wikipedia「Tbilisi」",
+        "url": "https://en.wikipedia.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "要塞の城壁の上から、街を360度見わたせる。",
+      "src": [
+       {
+        "name": "eurasia.travel「旧市街（トビリシ）」",
+        "url": "https://eurasia.travel/ja/georgia/tbilisi/old-town/",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "丘の下に植物園、反対側に硫黄温泉があり、上り下りで両方に寄れる。",
+      "src": [
+       {
+        "name": "Wikipedia「Narikala」",
+        "url": "https://en.wikipedia.org/wiki/Narikala",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "平和橋でクラ川をわたって、リケ公園へ。2012年から、公園と要塞のあいだをゴンドラが結んでいる。1台に8人まで乗れる。",
+      "src": [
+       {
+        "name": "Wikipedia「Tbilisi」",
+        "url": "https://en.wikipedia.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       },
+       {
+        "name": "Wikipedia「Bridge of Peace (Tbilisi)」",
+        "url": "https://en.wikipedia.org/wiki/Peace_Bridge_(Tbilisi)",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "急な坂を歩いて上ることもできる。ロープウェイのほうが楽とされる。",
+      "src": [
+       {
+        "name": "Wikivoyage「Tbilisi」",
+        "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "要塞の下の庭に、1996〜97年に建て直した聖ニコライ教会がある。",
+      "src": [
+       {
+        "name": "Wikipedia「Narikala」",
+        "url": "https://en.wikipedia.org/wiki/Narikala",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "route": [
+     {
+      "text": "丘の上にカルトリの母の像が立つ。要塞から植物園へ、谷を下りる道もある。",
+      "src": [
+       {
+        "name": "Wikipedia「Mother of Georgia」",
+        "url": "https://en.wikipedia.org/wiki/Mother_of_Georgia",
+        "seen": "2026-12-11"
+       },
+       {
+        "name": "Wikipedia「Tbilisi Botanical Garden」",
+        "url": "https://en.wikipedia.org/wiki/Tbilisi_Botanical_Garden",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ]
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Tbilisi」",
+     "url": "https://en.wikipedia.org/wiki/Tbilisi",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "eurasia.travel「旧市街（トビリシ）」",
+     "url": "https://eurasia.travel/ja/georgia/tbilisi/old-town/",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Narikala」",
+     "url": "https://en.wikipedia.org/wiki/Narikala",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Bridge of Peace (Tbilisi)」",
+     "url": "https://en.wikipedia.org/wiki/Peace_Bridge_(Tbilisi)",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikivoyage「Tbilisi」",
+     "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Mother of Georgia」",
+     "url": "https://en.wikipedia.org/wiki/Mother_of_Georgia",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Tbilisi Botanical Garden」",
+     "url": "https://en.wikipedia.org/wiki/Tbilisi_Botanical_Garden",
+     "seen": "2026-12-11"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "narikala",
+     "rike",
+     "kartlis",
+     "botanical"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "baths",
+   "town": "tbilisi",
+   "title": "硫黄温泉に入りたい！",
+   "head": "名前の由来になった湯が、いまも湧く",
+   "points": {
+    "what": [
+     {
+      "text": "温泉街アバノトゥバニの硫黄の湯に入る。",
+      "src": [
+       {
+        "name": "Wikipedia「Abanotubani」",
+        "url": "https://en.wikipedia.org/wiki/Abanotubani",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "「トビリシ」は「暖かい場所」の意味で、硫黄の温泉が多いことが名前のもとになった。",
+      "src": [
+       {
+        "name": "Wikipedia「Tbilisi」",
+        "url": "https://en.wikipedia.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "13世紀の終わりには、65の浴場があったと記録されている。",
+      "src": [
+       {
+        "name": "Wikipedia「Abanotubani」",
+        "url": "https://en.wikipedia.org/wiki/Abanotubani",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "詩人のプーシキンも、この湯が気に入っていた。",
+      "src": [
+       {
+        "name": "eurasia.travel「旧市街（トビリシ）」",
+        "url": "https://eurasia.travel/ja/georgia/tbilisi/old-town/",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "アバノトゥバニは、ナリカラ要塞のふもと、クラ川の東岸にある。",
+      "src": [
+       {
+        "name": "Wikipedia「Abanotubani」",
+        "url": "https://en.wikipedia.org/wiki/Abanotubani",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "沐浴の中心は、硫黄をたっぷりふくんだ天然の蒸気。",
+      "src": [
+       {
+        "name": "eurasia.travel「旧市街（トビリシ）」",
+        "url": "https://eurasia.travel/ja/georgia/tbilisi/old-town/",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "route": [
+     {
+      "text": "温泉のあとは、そのまま旧市街の教会めぐりへ歩ける。",
+      "src": [
+       {
+        "name": "eurasia.travel「旧市街（トビリシ）」",
+        "url": "https://eurasia.travel/ja/georgia/tbilisi/old-town/",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ]
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Abanotubani」",
+     "url": "https://en.wikipedia.org/wiki/Abanotubani",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Tbilisi」",
+     "url": "https://en.wikipedia.org/wiki/Tbilisi",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "eurasia.travel「旧市街（トビリシ）」",
+     "url": "https://eurasia.travel/ja/georgia/tbilisi/old-town/",
+     "seen": "2026-12-11"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "baths"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "oldtown",
+   "town": "tbilisi",
+   "title": "旧市街を歩きたい！",
+   "head": "橋と教会と人形劇場がひしめく路地",
+   "points": {
+    "what": [
+     {
+      "text": "平和橋をわたって旧市街へ入り、教会・橋・人形劇場をたどる。",
+      "src": [
+       {
+        "name": "Wikipedia「Bridge of Peace (Tbilisi)」",
+        "url": "https://en.wikipedia.org/wiki/Peace_Bridge_(Tbilisi)",
+        "seen": "2026-12-11"
+       },
+       {
+        "name": "Wikivoyage「Tbilisi」",
+        "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "今日でも、メテヒ教会・アンチスハティ大聖堂・硫黄温泉・シオニ大聖堂などを訪ねられる。",
+      "src": [
+       {
+        "name": "eurasia.travel「旧市街（トビリシ）」",
+        "url": "https://eurasia.travel/ja/georgia/tbilisi/old-town/",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "トビリシの最初の土台は、この地区にさかのぼる。",
+      "src": [
+       {
+        "name": "eurasia.travel「旧市街（トビリシ）」",
+        "url": "https://eurasia.travel/ja/georgia/tbilisi/old-town/",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "平和橋の上から、メテヒ教会・ヴァフタング・ゴルガサリ王の像・ナリカラ要塞が見える。",
+      "src": [
+       {
+        "name": "Wikipedia「Bridge of Peace (Tbilisi)」",
+        "url": "https://en.wikipedia.org/wiki/Peace_Bridge_(Tbilisi)",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "旧市街は1970〜80年代に建て直された。コテ・アフハジ通りのまわりの店は、観光客向けで値が高いと書かれている。",
+      "src": [
+       {
+        "name": "Wikipedia「Tbilisi」",
+        "url": "https://en.wikipedia.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       },
+       {
+        "name": "Wikivoyage「Tbilisi」",
+        "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "route": [
+     {
+      "text": "シオニ大聖堂に、ジョージアにキリスト教をもたらした聖ニノの十字架が安置されている。",
+      "src": [
+       {
+        "name": "eurasia.travel「旧市街（トビリシ）」",
+        "url": "https://eurasia.travel/ja/georgia/tbilisi/old-town/",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "川の東の丘に、至聖三者大聖堂（サメバ）が建つ。",
+      "src": [
+       {
+        "name": "Wikipedia「Holy Trinity Cathedral of Tbilisi」",
+        "url": "https://en.wikipedia.org/wiki/Holy_Trinity_Cathedral_of_Tbilisi",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ]
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Bridge of Peace (Tbilisi)」",
+     "url": "https://en.wikipedia.org/wiki/Peace_Bridge_(Tbilisi)",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikivoyage「Tbilisi」",
+     "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "eurasia.travel「旧市街（トビリシ）」",
+     "url": "https://eurasia.travel/ja/georgia/tbilisi/old-town/",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Tbilisi」",
+     "url": "https://en.wikipedia.org/wiki/Tbilisi",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Holy Trinity Cathedral of Tbilisi」",
+     "url": "https://en.wikipedia.org/wiki/Holy_Trinity_Cathedral_of_Tbilisi",
+     "seen": "2026-12-11"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "peace",
+     "sioni",
+     "anchiskhati",
+     "metekhi",
+     "clock",
+     "sameba"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "mtatsminda",
+   "town": "tbilisi",
+   "title": "ムタツミンダでケーブルカーに乗りたい！",
+   "head": "標高770mの公園で、観覧車と街の景色",
+   "points": {
+    "what": [
+     {
+      "text": "ケーブルカーでムタツミンダ山の公園へ上る。",
+      "src": [
+       {
+        "name": "Wikipedia「Mtatsminda Park」",
+        "url": "https://en.wikipedia.org/wiki/Mtatsminda_Park",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "公園は標高770m、トビリシでいちばん高い所にある。観覧車・ジェットコースター・回転ブランコなどが並ぶ。",
+      "src": [
+       {
+        "name": "Wikipedia「Mtatsminda Park」",
+        "url": "https://en.wikipedia.org/wiki/Mtatsminda_Park",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "ケーブルカーは1905年に作られた。チョンカゼ通りから公園まで、長さは501m、傾きは28〜33度。",
+      "src": [
+       {
+        "name": "Wikipedia「Mtatsminda Park」",
+        "url": "https://en.wikipedia.org/wiki/Mtatsminda_Park",
+        "seen": "2026-12-11"
+       },
+       {
+        "name": "Wikipedia「Tbilisi」",
+        "url": "https://en.wikipedia.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "time": [
+     {
+      "text": "上り下りの高さは約300m。",
+      "src": [
+       {
+        "name": "Wikipedia「Tbilisi」",
+        "url": "https://en.wikipedia.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "money": [],
+    "tips": [],
+    "route": [
+     {
+      "text": "山の斜面に、作家や学者が眠る霊園と、マモダヴィティ教会がある。",
+      "src": [
+       {
+        "name": "Wikipedia「Mtatsminda Pantheon」",
+        "url": "https://en.wikipedia.org/wiki/Mtatsminda_Pantheon",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "丘の上に、1972年に建った高さ274.5mのテレビ塔が立つ。",
+      "src": [
+       {
+        "name": "Wikipedia「Tbilisi TV Broadcasting Tower」",
+        "url": "https://en.wikipedia.org/wiki/Tbilisi_TV_Broadcasting_Tower",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ]
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Mtatsminda Park」",
+     "url": "https://en.wikipedia.org/wiki/Mtatsminda_Park",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Tbilisi」",
+     "url": "https://en.wikipedia.org/wiki/Tbilisi",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Mtatsminda Pantheon」",
+     "url": "https://en.wikipedia.org/wiki/Mtatsminda_Pantheon",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Tbilisi TV Broadcasting Tower」",
+     "url": "https://en.wikipedia.org/wiki/Tbilisi_TV_Broadcasting_Tower",
+     "seen": "2026-12-11"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "mtatsminda",
+     "pantheon",
+     "tvtower"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "rustaveli",
+   "town": "tbilisi",
+   "title": "ルスタヴェリ通りを歩きたい！",
+   "head": "自由広場から、オペラ劇場と蚤の市まで",
+   "points": {
+    "what": [
+     {
+      "text": "自由広場から、ルスタヴェリ通りを歩く。",
+      "src": [
+       {
+        "name": "Wikipedia「Rustaveli Avenue」",
+        "url": "https://en.wikipedia.org/wiki/Rustaveli_Avenue",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "約1.5km続く、トビリシのいちばんの大通り。国会・オペラ劇場・劇場・博物館などがまわりに集まる。",
+      "src": [
+       {
+        "name": "Wikipedia「Rustaveli Avenue」",
+        "url": "https://en.wikipedia.org/wiki/Rustaveli_Avenue",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "自由広場には、2006年に竜を退治する聖ゲオルギオスの記念碑が建った。",
+      "src": [
+       {
+        "name": "Wikipedia「Freedom Square, Tbilisi」",
+        "url": "https://en.wikipedia.org/wiki/Freedom_Square,_Tbilisi",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "通りの途中に、ムーア風のオペラ・バレエ劇場と、11世紀の教会を手本にしたカシュヴェティ教会が建つ。",
+      "src": [
+       {
+        "name": "Wikipedia「Tbilisi Opera and Ballet Theatre」",
+        "url": "https://en.wikipedia.org/wiki/Tbilisi_Opera_and_Ballet_Theatre",
+        "seen": "2026-12-11"
+       },
+       {
+        "name": "Wikivoyage「Tbilisi」",
+        "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "ドライブリッジの蚤の市は、毎週土曜と書かれているが、近ごろは日没まで毎日ひらいているらしい。値切るのがふつう。",
+      "src": [
+       {
+        "name": "Wikivoyage「Tbilisi」",
+        "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "route": [
+     {
+      "text": "国立博物館の本館の4階に、ソ連の占領をあつかう展示がある。",
+      "src": [
+       {
+        "name": "Wikivoyage「Tbilisi」",
+        "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ]
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Rustaveli Avenue」",
+     "url": "https://en.wikipedia.org/wiki/Rustaveli_Avenue",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Freedom Square, Tbilisi」",
+     "url": "https://en.wikipedia.org/wiki/Freedom_Square,_Tbilisi",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Tbilisi Opera and Ballet Theatre」",
+     "url": "https://en.wikipedia.org/wiki/Tbilisi_Opera_and_Ballet_Theatre",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikivoyage「Tbilisi」",
+     "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+     "seen": "2026-12-11"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "rustaveli",
+     "freedom",
+     "museum",
+     "kashveti",
+     "opera",
+     "drybridge"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "food",
+   "town": "tbilisi",
+   "title": "ヒンカリとハチャプリを食べ歩きたい！",
+   "head": "ねじった包みと、チーズのパン",
+   "points": {
+    "what": [
+     {
+      "text": "ジョージアの定番、ヒンカリ（肉汁の包み）とハチャプリ（チーズのパン）を食べ比べる。",
+      "src": [
+       {
+        "name": "Wikipedia「Khinkali」",
+        "url": "https://en.wikipedia.org/wiki/Khinkali",
+        "seen": "2026-12-11"
+       },
+       {
+        "name": "Wikipedia「Khachapuri」",
+        "url": "https://en.wikipedia.org/wiki/Khachapuri",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "ハチャプリは、レストランでも屋台でも人気の定番。",
+      "src": [
+       {
+        "name": "Wikipedia「Khachapuri」",
+        "url": "https://en.wikipedia.org/wiki/Khachapuri",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "トビリシには、ヒンカリの店と家庭料理の店がたくさんある。",
+      "src": [
+       {
+        "name": "wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）",
+        "url": "https://wander-lush.org/tbilisi-georgia-food-best-restaurants-cafes-guide/",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "安く手早くすませたいときは、街に並ぶ屋台の軽食で。",
+      "src": [
+       {
+        "name": "Wikivoyage「Tbilisi」",
+        "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "チュグレティ地区には、ヒンカリ・ハルチョ・クブダリ・ムツヴァディの店が集まる。",
+      "src": [
+       {
+        "name": "wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）",
+        "url": "https://wander-lush.org/tbilisi-georgia-food-best-restaurants-cafes-guide/",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "ヒンカリは手でつかみ、最初のひと口で汁をすする。上のねじった所は食べずに皿に残す。食べた数を数えるため。",
+      "src": [
+       {
+        "name": "Wikipedia「Khinkali」",
+        "url": "https://en.wikipedia.org/wiki/Khinkali",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "route": [
+     {
+      "text": "市場では、野菜・果物・チーズ・チュルチヘラが並ぶ。",
+      "src": [
+       {
+        "name": "Wikivoyage「Tbilisi」",
+        "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ]
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Khinkali」",
+     "url": "https://en.wikipedia.org/wiki/Khinkali",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Khachapuri」",
+     "url": "https://en.wikipedia.org/wiki/Khachapuri",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）",
+     "url": "https://wander-lush.org/tbilisi-georgia-food-best-restaurants-cafes-guide/",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikivoyage「Tbilisi」",
+     "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+     "seen": "2026-12-11"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "dezerter"
+    ],
+    "eat": [
+     "khinkali",
+     "imeruli",
+     "adjaruli",
+     "lobio",
+     "kharcho",
+     "kubdari"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "mtskheta",
+   "town": "tbilisi",
+   "title": "ムツヘタへ世界遺産を見に行きたい！",
+   "head": "トビリシの北約20kmの、昔の都",
+   "points": {
+    "what": [
+     {
+      "text": "トビリシの北約20kmのムツヘタへ日帰りで行き、2つの教会を見る。",
+      "src": [
+       {
+        "name": "Wikipedia「Mtskheta」",
+        "url": "https://en.wikipedia.org/wiki/Mtskheta",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "5世紀までの約1000年、イベリア王国の中心だった。ムツヘタの歴史的建造物は、1994年に世界遺産になった。",
+      "src": [
+       {
+        "name": "Wikipedia「Mtskheta」",
+        "url": "https://en.wikipedia.org/wiki/Mtskheta",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "ジュヴァリ修道院は6世紀の建物で、ほとんど建てた当時のまま残る。",
+      "src": [
+       {
+        "name": "Wikipedia「Jvari Monastery」",
+        "url": "https://en.wikipedia.org/wiki/Jvari_Monastery",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "ムツヘタは、クラ川とアラグヴィ川が出会う所にある。",
+      "src": [
+       {
+        "name": "Wikipedia「Mtskheta」",
+        "url": "https://en.wikipedia.org/wiki/Mtskheta",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [],
+    "route": [
+     {
+      "text": "山の上のジュヴァリ修道院から、ムツヘタの町と、スヴェティツホヴェリ大聖堂が見下ろせる。",
+      "src": [
+       {
+        "name": "Wikipedia「Jvari Monastery」",
+        "url": "https://en.wikipedia.org/wiki/Jvari_Monastery",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ]
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Mtskheta」",
+     "url": "https://en.wikipedia.org/wiki/Mtskheta",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Jvari Monastery」",
+     "url": "https://en.wikipedia.org/wiki/Jvari_Monastery",
+     "seen": "2026-12-11"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "jvari",
+     "svetitskhoveli"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  },
+  {
+   "key": "wine",
+   "town": "tbilisi",
+   "title": "シグナギでワインの産地を歩きたい！",
+   "head": "パステルの町と、クヴェヴリのワイン",
+   "points": {
+    "what": [
+     {
+      "text": "東のカヘティ地方の町シグナギへ行き、ジョージアのワインを味わう。",
+      "src": [
+       {
+        "name": "Wikipedia「Sighnaghi」",
+        "url": "https://en.wikipedia.org/wiki/Sighnaghi",
+        "seen": "2026-12-11"
+       },
+       {
+        "name": "Wikipedia「Georgian wine」",
+        "url": "https://en.wikipedia.org/wiki/Georgian_wine",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "why": [
+     {
+      "text": "カヘティは、ジョージアでいちばん知られたワインの産地。クヴェヴリ（土の甕）で造る昔ながらの方法は、2013年にユネスコの無形文化遺産に入った。",
+      "src": [
+       {
+        "name": "Wikipedia「Georgian wine」",
+        "url": "https://en.wikipedia.org/wiki/Georgian_wine",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "白ワインのツィナンダリは、カヘティのテラヴィとクヴァレリで作られるルカツィテリとムツヴァネのブレンド。",
+      "src": [
+       {
+        "name": "Wikipedia「Georgian wine」",
+        "url": "https://en.wikipedia.org/wiki/Georgian_wine",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "how": [
+     {
+      "text": "シグナギは急な丘の上にあり、アラザニの谷が見わたせる。",
+      "src": [
+       {
+        "name": "Wikipedia「Sighnaghi」",
+        "url": "https://en.wikipedia.org/wiki/Sighnaghi",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "time": [],
+    "money": [],
+    "tips": [
+     {
+      "text": "ジョージアは「ワインのゆりかご」と呼ばれる。",
+      "src": [
+       {
+        "name": "Wikivoyage「Tbilisi」",
+        "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ],
+    "route": []
+   },
+   "src": [
+    {
+     "name": "Wikipedia「Sighnaghi」",
+     "url": "https://en.wikipedia.org/wiki/Sighnaghi",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Georgian wine」",
+     "url": "https://en.wikipedia.org/wiki/Georgian_wine",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikivoyage「Tbilisi」",
+     "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+     "seen": "2026-12-11"
+    }
+   ],
+   "went": false,
+   "links": {
+    "see": [
+     "sighnaghi"
+    ],
+    "eat": [
+     "wine"
+    ]
+   },
+   "photo": {
+    "drawn": "do"
+   }
+  }
+ ],
+ "see": [
+  {
+   "key": "narikala",
+   "town": "old",
+   "name": "ナリカラ要塞",
+   "local": {
+    "text": "ნარიყალა",
+    "roman": "Narikala",
+    "src": [
+     {
+      "name": "OpenStreetMap「ნარიყალა」",
+      "url": "https://www.openstreetmap.org/relation/9820020",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "旧市街とクラ川を見下ろす丘の上の要塞。4世紀に砦が築かれ、いまの城壁の多くは16〜17世紀のもの。下の庭に、1996〜97年に建て直した聖ニコライ教会がある。",
+    "src": [
+     {
+      "name": "Wikipedia「Narikala」",
+      "url": "https://en.wikipedia.org/wiki/Narikala",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.687729,
+   "lon": 44.809111,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「ნარიყალა」",
+     "url": "https://www.openstreetmap.org/relation/9820020",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [
+    {
+     "label": "行き方",
+     "text": "リケ公園から、2012年に開いたロープウェイで上れる。1台に8人まで乗れる",
+     "src": [
+      {
+       "name": "Wikipedia「Tbilisi」",
+       "url": "https://en.wikipedia.org/wiki/Tbilisi",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    {
+     "label": "景色",
+     "text": "城壁の上から、街を360度見わたせる",
+     "src": [
+      {
+       "name": "eurasia.travel「旧市街（トビリシ）」",
+       "url": "https://eurasia.travel/ja/georgia/tbilisi/old-town/",
+       "seen": "2026-12-11"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Narikala+Fortress+Tbilisi",
+   "links": {
+    "todo": [
+     "cable",
+     "oldtown"
+    ]
+   },
+   "photo": {
+    "file": "Tbilisi IMG 8846 1920.jpg",
+    "by": "Alexxx1979",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tbilisi_IMG_8846_1920.jpg",
+    "alt": "丘の上に残るナリカラ要塞の城壁と旧市街",
+    "w": 3421,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Tbilisi_IMG_8846_1920.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Tbilisi_IMG_8846_1920.jpg/250px-Tbilisi_IMG_8846_1920.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Tbilisi_IMG_8846_1920.jpg/500px-Tbilisi_IMG_8846_1920.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Tbilisi_IMG_8846_1920.jpg/960px-Tbilisi_IMG_8846_1920.jpg"
+    }
+   }
+  },
+  {
+   "key": "baths",
+   "town": "old",
+   "name": "硫黄温泉（アバノトゥバニ）",
+   "local": {
+    "text": "აბანოთუბანი",
+    "roman": "Abanotubani",
+    "src": [
+     {
+      "name": "OpenStreetMap「ჭრელი აბანო」",
+      "url": "https://www.openstreetmap.org/way/503326365",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "「トビリシ」の名は「暖かい場所」の意味で、硫黄の温泉が多いことに由来する。温泉街アバノトゥバニは、ナリカラ要塞のふもとに在る。",
+    "src": [
+     {
+      "name": "Wikipedia「Tbilisi」",
+      "url": "https://en.wikipedia.org/wiki/Tbilisi",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikipedia「Abanotubani」",
+      "url": "https://en.wikipedia.org/wiki/Abanotubani",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.687454,
+   "lon": 44.810772,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「ჭრელი აბანო」",
+     "url": "https://www.openstreetmap.org/way/503326365",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [
+    {
+     "label": "いわれ",
+     "text": "王のハヤブサが落ちた所に温泉がわき、そこに新しい都を築いた、という伝説がある",
+     "src": [
+      {
+       "name": "Wikipedia「Abanotubani」",
+       "url": "https://en.wikipedia.org/wiki/Abanotubani",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    {
+     "label": "ひとこと",
+     "text": "詩人プーシキンも、この湯を気に入っていた",
+     "src": [
+      {
+       "name": "eurasia.travel「旧市街（トビリシ）」",
+       "url": "https://eurasia.travel/ja/georgia/tbilisi/old-town/",
+       "seen": "2026-12-11"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Chreli+Abano+Tbilisi",
+   "links": {
+    "todo": [
+     "baths"
+    ]
+   },
+   "photo": {
+    "file": "2014 Tbilisi, Łaźnie siarkowe w Abanotubani (04).jpg",
+    "by": "Marcin Konsek",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2014_Tbilisi,_%C5%81a%C5%BAnie_siarkowe_w_Abanotubani_(04).jpg",
+    "alt": "硫黄温泉の丸い屋根が並ぶアバノトゥバニ",
+    "w": 4551,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:2014_Tbilisi,_%C5%81a%C5%BAnie_siarkowe_w_Abanotubani_(04).jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/2014_Tbilisi%2C_%C5%81a%C5%BAnie_siarkowe_w_Abanotubani_%2804%29.jpg/250px-2014_Tbilisi%2C_%C5%81a%C5%BAnie_siarkowe_w_Abanotubani_%2804%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/2014_Tbilisi%2C_%C5%81a%C5%BAnie_siarkowe_w_Abanotubani_%2804%29.jpg/500px-2014_Tbilisi%2C_%C5%81a%C5%BAnie_siarkowe_w_Abanotubani_%2804%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/2014_Tbilisi%2C_%C5%81a%C5%BAnie_siarkowe_w_Abanotubani_%2804%29.jpg/960px-2014_Tbilisi%2C_%C5%81a%C5%BAnie_siarkowe_w_Abanotubani_%2804%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "peace",
+   "town": "old",
+   "name": "平和橋",
+   "local": {
+    "text": "მშვიდობის ხიდი",
+    "roman": "Mshvidobis khidi",
+    "src": [
+     {
+      "name": "OpenStreetMap「მშვიდობის ხიდი」",
+      "url": "https://www.openstreetmap.org/way/1207561125",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "リケ公園と旧市街を結ぶ、弓なりの歩行者の橋。鉄とガラスでできていて、たくさんの LED で光る。長さ150mで、2010年5月6日に開いた。",
+    "src": [
+     {
+      "name": "Wikipedia「Bridge of Peace (Tbilisi)」",
+      "url": "https://en.wikipedia.org/wiki/Peace_Bridge_(Tbilisi)",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.692977,
+   "lon": 44.808057,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「მშვიდობის ხიდი」",
+     "url": "https://www.openstreetmap.org/way/1207561125",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [
+    {
+     "label": "景色",
+     "text": "橋の上から、メテヒ教会・ヴァフタング・ゴルガサリ王の像・ナリカラ要塞が見える",
+     "src": [
+      {
+       "name": "Wikipedia「Bridge of Peace (Tbilisi)」",
+       "url": "https://en.wikipedia.org/wiki/Peace_Bridge_(Tbilisi)",
+       "seen": "2026-12-11"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Bridge+of+Peace+Tbilisi",
+   "links": {
+    "todo": [
+     "oldtown"
+    ]
+   },
+   "photo": {
+    "file": "Tbilisi Peace Bridge and Rike Park.jpg",
+    "by": "falco",
+    "lic": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tbilisi_Peace_Bridge_and_Rike_Park.jpg",
+    "alt": "クラ川にかかる平和橋とリケ公園",
+    "w": 5472,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Tbilisi_Peace_Bridge_and_Rike_Park.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Tbilisi_Peace_Bridge_and_Rike_Park.jpg/250px-Tbilisi_Peace_Bridge_and_Rike_Park.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Tbilisi_Peace_Bridge_and_Rike_Park.jpg/500px-Tbilisi_Peace_Bridge_and_Rike_Park.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Tbilisi_Peace_Bridge_and_Rike_Park.jpg/960px-Tbilisi_Peace_Bridge_and_Rike_Park.jpg"
+    }
+   }
+  },
+  {
+   "key": "sioni",
+   "town": "old",
+   "name": "シオニ大聖堂",
+   "local": {
+    "text": "სიონის ღვთისმშობლის მიძინების ტაძარი",
+    "roman": "Sionis ghvtismshoblis mizhinebis tadzari",
+    "src": [
+     {
+      "name": "OpenStreetMap「სიონის ღვთისმშობლის მიძინების ტაძარი」",
+      "url": "https://www.openstreetmap.org/way/77895547",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "旧市街のシオニ通りに建つ大聖堂。6〜7世紀に建ち、何度も壊されては建て直された。いまの形は13世紀のものがもとで、17〜19世紀に手が入った。2004年に至聖三者大聖堂ができるまで、ジョージア正教会の総本山だった。",
+    "src": [
+     {
+      "name": "Wikipedia「Sioni Cathedral」",
+      "url": "https://en.wikipedia.org/wiki/Sioni_Cathedral",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.691314,
+   "lon": 44.807525,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「სიონის ღვთისმშობლის მიძინების ტაძარი」",
+     "url": "https://www.openstreetmap.org/way/77895547",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [
+    {
+     "label": "見もの",
+     "text": "ジョージアにキリスト教をもたらした聖ニノの十字架が安置されている",
+     "src": [
+      {
+       "name": "eurasia.travel「旧市街（トビリシ）」",
+       "url": "https://eurasia.travel/ja/georgia/tbilisi/old-town/",
+       "seen": "2026-12-11"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Sioni+Cathedral+Tbilisi",
+   "links": {
+    "todo": [
+     "oldtown"
+    ]
+   },
+   "photo": {
+    "file": "Tbilisi Sioni Cathedral 09.23.jpg",
+    "by": "This Photo was taken by Supanut Arunoprayote .",
+    "lic": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tbilisi_Sioni_Cathedral_09.23.jpg",
+    "alt": "旧市街に建つシオニ大聖堂",
+    "w": 6462,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Tbilisi_Sioni_Cathedral_09.23.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Tbilisi_Sioni_Cathedral_09.23.jpg/250px-Tbilisi_Sioni_Cathedral_09.23.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Tbilisi_Sioni_Cathedral_09.23.jpg/500px-Tbilisi_Sioni_Cathedral_09.23.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/ce/Tbilisi_Sioni_Cathedral_09.23.jpg/960px-Tbilisi_Sioni_Cathedral_09.23.jpg"
+    }
+   }
+  },
+  {
+   "key": "anchiskhati",
+   "town": "old",
+   "name": "アンチスハティ教会",
+   "local": {
+    "text": "ანჩისხატი",
+    "roman": "Anchiskhati",
+    "src": [
+     {
+      "name": "OpenStreetMap「ანჩისხატის ღვთისმშობლის ტაძრადმიყვანების ეკლესია」",
+      "url": "https://www.openstreetmap.org/way/337365208",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "トビリシに残る教会でいちばん古い。6世紀の建物で、1675年に、クラルジェティのアンチャ修道院から救世主のイコンが移されてから、この名になった。",
+    "src": [
+     {
+      "name": "Wikipedia「Anchiskhati Basilica」",
+      "url": "https://en.wikipedia.org/wiki/Anchiskhati_Basilica",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.695502,
+   "lon": 44.806873,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「ანჩისხატის ღვთისმშობლის ტაძრადმიყვანების ეკლესია」",
+     "url": "https://www.openstreetmap.org/way/337365208",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Anchiskhati+Basilica+Tbilisi",
+   "links": {
+    "todo": [
+     "oldtown"
+    ]
+   },
+   "photo": {
+    "file": "Tbilisi-86-Anchiskhati Basilica-2019-gje.jpg",
+    "by": "Gerd Eichmann",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tbilisi-86-Anchiskhati_Basilica-2019-gje.jpg",
+    "alt": "れんがの鐘楼が立つアンチスハティ教会",
+    "w": 3456,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Tbilisi-86-Anchiskhati_Basilica-2019-gje.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Tbilisi-86-Anchiskhati_Basilica-2019-gje.jpg/250px-Tbilisi-86-Anchiskhati_Basilica-2019-gje.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Tbilisi-86-Anchiskhati_Basilica-2019-gje.jpg/500px-Tbilisi-86-Anchiskhati_Basilica-2019-gje.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Tbilisi-86-Anchiskhati_Basilica-2019-gje.jpg/960px-Tbilisi-86-Anchiskhati_Basilica-2019-gje.jpg"
+    }
+   }
+  },
+  {
+   "key": "metekhi",
+   "town": "old",
+   "name": "メテヒ教会",
+   "local": {
+    "text": "მეტეხის ეკლესია",
+    "roman": "Metekhis ekleisa",
+    "src": [
+     {
+      "name": "OpenStreetMap「მეტეხის ეკლესია」",
+      "url": "https://www.openstreetmap.org/way/1064270003",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "クラ川の左岸の崖の上に建つ教会。いまの建物は、1278〜1289年にデメトレ2世の時代に建てられた。旧市街から川ごしに見える。",
+    "src": [
+     {
+      "name": "Wikipedia「Metekhi Church」",
+      "url": "https://en.wikipedia.org/wiki/Metekhi_Church",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.690152,
+   "lon": 44.811248,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「მეტეხის ეკლესია」",
+     "url": "https://www.openstreetmap.org/way/1064270003",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Metekhi+Church+Tbilisi",
+   "links": {
+    "todo": [
+     "oldtown"
+    ]
+   },
+   "photo": {
+    "file": "Tbilisi The Metekhi Church of Assumption IMG 8842 1920.jpg",
+    "by": "Alexxx1979",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tbilisi_The_Metekhi_Church_of_Assumption_IMG_8842_1920.jpg",
+    "alt": "崖の上に建つメテヒ教会",
+    "w": 2782,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Tbilisi_The_Metekhi_Church_of_Assumption_IMG_8842_1920.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Tbilisi_The_Metekhi_Church_of_Assumption_IMG_8842_1920.jpg/250px-Tbilisi_The_Metekhi_Church_of_Assumption_IMG_8842_1920.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Tbilisi_The_Metekhi_Church_of_Assumption_IMG_8842_1920.jpg/500px-Tbilisi_The_Metekhi_Church_of_Assumption_IMG_8842_1920.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Tbilisi_The_Metekhi_Church_of_Assumption_IMG_8842_1920.jpg/960px-Tbilisi_The_Metekhi_Church_of_Assumption_IMG_8842_1920.jpg"
+    }
+   }
+  },
+  {
+   "key": "clock",
+   "town": "old",
+   "name": "ガブリアゼ人形劇場の時計塔",
+   "local": {
+    "text": "რეზო გაბრიაძის მარიონეტების თეატრი",
+    "roman": "Rezo Gabriadzis marionetebis teatri",
+    "src": [
+     {
+      "name": "OpenStreetMap「რეზო გაბრიაძის მარიონეტების თეატრი」",
+      "url": "https://www.openstreetmap.org/node/1567308849",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "旧市街のシャヴテリ通りにある、レゾ・ガブリアゼ（1936〜2021）の人形劇場。脚本家・演出家・画家・彫刻家でもあった人で、劇場の横に立つ時計塔が目印。",
+    "src": [
+     {
+      "name": "Wikipedia「Rezo Gabriadze」",
+      "url": "https://en.wikipedia.org/wiki/Rezo_Gabriadze",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikivoyage「Tbilisi」",
+      "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.695838,
+   "lon": 44.80657,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「რეზო გაბრიაძის მარიონეტების თეატრი」",
+     "url": "https://www.openstreetmap.org/node/1567308849",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Rezo+Gabriadze+Marionette+Theatre+Tbilisi",
+   "links": {
+    "todo": [
+     "oldtown"
+    ]
+   },
+   "photo": {
+    "file": "Rezo Gabriadze Marionette Theater Clock Tower (3).jpg",
+    "by": "Benreis",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Rezo_Gabriadze_Marionette_Theater_Clock_Tower_(3).jpg",
+    "alt": "人形劇場の傾いた時計塔",
+    "w": 4048,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Rezo_Gabriadze_Marionette_Theater_Clock_Tower_(3).jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Rezo_Gabriadze_Marionette_Theater_Clock_Tower_%283%29.jpg/250px-Rezo_Gabriadze_Marionette_Theater_Clock_Tower_%283%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Rezo_Gabriadze_Marionette_Theater_Clock_Tower_%283%29.jpg/500px-Rezo_Gabriadze_Marionette_Theater_Clock_Tower_%283%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Rezo_Gabriadze_Marionette_Theater_Clock_Tower_%283%29.jpg/960px-Rezo_Gabriadze_Marionette_Theater_Clock_Tower_%283%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "kartlis",
+   "town": "old",
+   "name": "カルトリの母の像",
+   "local": {
+    "text": "ქართვლის დედა",
+    "roman": "Kartlis Deda",
+    "src": [
+     {
+      "name": "OpenStreetMap「ქართვლის დედა」",
+      "url": "https://www.openstreetmap.org/way/1063062536",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "ソロラキの丘の上に建つ、高さ20mのアルミの像。民族衣装の女の人が、左手にワインの鉢（仲間をむかえる）、右手に剣（敵をむかえる）を持つ。1958年、トビリシ1500年の年に建った。",
+    "src": [
+     {
+      "name": "Wikipedia「Mother of Georgia」",
+      "url": "https://en.wikipedia.org/wiki/Mother_of_Georgia",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.68812,
+   "lon": 44.804603,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「ქართვლის დედა」",
+     "url": "https://www.openstreetmap.org/way/1063062536",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kartlis+Deda+Tbilisi",
+   "links": {
+    "todo": [
+     "cable"
+    ]
+   },
+   "photo": {
+    "file": "Kartlis Deda statue, Tbilisi.jpg",
+    "by": "Kober",
+    "lic": "PD",
+    "page": "https://commons.wikimedia.org/wiki/File:Kartlis_Deda_statue,_Tbilisi.jpg",
+    "alt": "丘の上に立つカルトリの母の像",
+    "w": 800,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Kartlis_Deda_statue,_Tbilisi.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Kartlis_Deda_statue%2C_Tbilisi.jpg/250px-Kartlis_Deda_statue%2C_Tbilisi.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Kartlis_Deda_statue%2C_Tbilisi.jpg/500px-Kartlis_Deda_statue%2C_Tbilisi.jpg"
+    }
+   }
+  },
+  {
+   "key": "botanical",
+   "town": "old",
+   "name": "国立植物園",
+   "local": {
+    "text": "ეროვნული ბოტანიკური ბაღი",
+    "roman": "Erovnuli botanikuri bagi",
+    "src": [
+     {
+      "name": "OpenStreetMap「ეროვნული ბოტანიკური ბაღი」",
+      "url": "https://www.openstreetmap.org/relation/19630635",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "ナリカラ要塞のふもとの谷に広がる、161haの植物園。4,500をこえる分類群の植物を集めている。正門はナリカラ要塞の麓にある。",
+    "src": [
+     {
+      "name": "Wikipedia「Tbilisi Botanical Garden」",
+      "url": "https://en.wikipedia.org/wiki/Tbilisi_Botanical_Garden",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.685066,
+   "lon": 44.802658,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「ეროვნული ბოტანიკური ბაღი」",
+     "url": "https://www.openstreetmap.org/relation/19630635",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=National+Botanical+Garden+of+Georgia+Tbilisi",
+   "links": {
+    "todo": [
+     "cable"
+    ]
+   },
+   "photo": {
+    "file": "Botanic Garden, Tbilisi.jpg",
+    "by": "dare",
+    "lic": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Botanic_Garden,_Tbilisi.jpg",
+    "alt": "谷あいに広がる国立植物園",
+    "w": 2592,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Botanic_Garden,_Tbilisi.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Botanic_Garden%2C_Tbilisi.jpg/250px-Botanic_Garden%2C_Tbilisi.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Botanic_Garden%2C_Tbilisi.jpg/500px-Botanic_Garden%2C_Tbilisi.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Botanic_Garden%2C_Tbilisi.jpg/960px-Botanic_Garden%2C_Tbilisi.jpg"
+    }
+   }
+  },
+  {
+   "key": "rike",
+   "town": "old",
+   "name": "リケ公園",
+   "local": {
+    "text": "რიყის პარკი",
+    "roman": "Rikis park",
+    "src": [
+     {
+      "name": "OpenStreetMap「რიყის პარკი」",
+      "url": "https://www.openstreetmap.org/relation/9868102",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "クラ川の左岸の公園。平和橋で旧市街とつながり、2012年からここのロープウェイ乗り場とナリカラ要塞のあいだを、ゴンドラが結んでいる。",
+    "src": [
+     {
+      "name": "Wikipedia「Bridge of Peace (Tbilisi)」",
+      "url": "https://en.wikipedia.org/wiki/Peace_Bridge_(Tbilisi)",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikipedia「Tbilisi」",
+      "url": "https://en.wikipedia.org/wiki/Tbilisi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.693199,
+   "lon": 44.809987,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「რიყის პარკი」",
+     "url": "https://www.openstreetmap.org/relation/9868102",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Rike+Park+Tbilisi",
+   "links": {
+    "todo": [
+     "cable"
+    ]
+   },
+   "photo": {
+    "file": "2014 Tbilisi, Park Rike (02).jpg",
+    "by": "Marcin Konsek",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2014_Tbilisi,_Park_Rike_(02).jpg",
+    "alt": "リケ公園の遊歩道",
+    "w": 4527,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:2014_Tbilisi,_Park_Rike_(02).jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/2014_Tbilisi%2C_Park_Rike_%2802%29.jpg/250px-2014_Tbilisi%2C_Park_Rike_%2802%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/2014_Tbilisi%2C_Park_Rike_%2802%29.jpg/500px-2014_Tbilisi%2C_Park_Rike_%2802%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/2014_Tbilisi%2C_Park_Rike_%2802%29.jpg/960px-2014_Tbilisi%2C_Park_Rike_%2802%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "sameba",
+   "town": "old",
+   "name": "至聖三者大聖堂（サメバ）",
+   "local": {
+    "text": "წმინდა სამების საკათედრო ტაძარი",
+    "roman": "Tsminda samebis sakatedro tadzari",
+    "src": [
+     {
+      "name": "OpenStreetMap「წმინდა სამების საკათედრო ტაძარი」",
+      "url": "https://www.openstreetmap.org/way/585352693",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "ジョージア正教会の中心の大聖堂。1995〜2004年に建ち、十字架の先までの高さは86.1m。東方正教会の大聖堂で世界で3番目に高い。",
+    "src": [
+     {
+      "name": "Wikipedia「Holy Trinity Cathedral of Tbilisi」",
+      "url": "https://en.wikipedia.org/wiki/Holy_Trinity_Cathedral_of_Tbilisi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.697547,
+   "lon": 44.816522,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「წმინდა სამების საკათედრო ტაძარი」",
+     "url": "https://www.openstreetmap.org/way/585352693",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Holy+Trinity+Cathedral+of+Tbilisi",
+   "links": {
+    "todo": [
+     "oldtown"
+    ]
+   },
+   "photo": {
+    "file": "Sameba Cathedral, Courtyard, Sunset, Dusk, Tbilisi, Georgia.jpg",
+    "by": "Vyacheslav Argenberg",
+    "lic": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Sameba_Cathedral,_Courtyard,_Sunset,_Dusk,_Tbilisi,_Georgia.jpg",
+    "alt": "夕暮れの至聖三者大聖堂の中庭",
+    "w": 4912,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Sameba_Cathedral,_Courtyard,_Sunset,_Dusk,_Tbilisi,_Georgia.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Sameba_Cathedral%2C_Courtyard%2C_Sunset%2C_Dusk%2C_Tbilisi%2C_Georgia.jpg/250px-Sameba_Cathedral%2C_Courtyard%2C_Sunset%2C_Dusk%2C_Tbilisi%2C_Georgia.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Sameba_Cathedral%2C_Courtyard%2C_Sunset%2C_Dusk%2C_Tbilisi%2C_Georgia.jpg/500px-Sameba_Cathedral%2C_Courtyard%2C_Sunset%2C_Dusk%2C_Tbilisi%2C_Georgia.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/60/Sameba_Cathedral%2C_Courtyard%2C_Sunset%2C_Dusk%2C_Tbilisi%2C_Georgia.jpg/960px-Sameba_Cathedral%2C_Courtyard%2C_Sunset%2C_Dusk%2C_Tbilisi%2C_Georgia.jpg"
+    }
+   }
+  },
+  {
+   "key": "rustaveli",
+   "town": "rustaveli",
+   "name": "ルスタヴェリ通り",
+   "local": {
+    "text": "შოთა რუსთაველის გამზირი",
+    "roman": "Shota Rustavelis gamziri",
+    "src": [
+     {
+      "name": "OpenStreetMap「შოთა რუსთაველის გამზირი」",
+      "url": "https://www.openstreetmap.org/way/523254379",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "自由広場から約1.5km続く、トビリシのいちばんの大通り。国会議事堂・オペラ劇場・ルスタヴェリ劇場・国立博物館などが並ぶ。",
+    "src": [
+     {
+      "name": "Wikipedia「Rustaveli Avenue」",
+      "url": "https://en.wikipedia.org/wiki/Rustaveli_Avenue",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.695203,
+   "lon": 44.800361,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「შოთა რუსთაველის გამზირი」",
+     "url": "https://www.openstreetmap.org/way/523254379",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Shota+Rustaveli+Avenue+Tbilisi",
+   "links": {
+    "todo": [
+     "rustaveli"
+    ]
+   },
+   "photo": {
+    "file": "Rustaveli Avenue, Tbilisi (29707019601).jpg",
+    "by": "shankar s. from Poona (pune), India, India",
+    "lic": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Rustaveli_Avenue,_Tbilisi_(29707019601).jpg",
+    "alt": "並木のつづくルスタヴェリ通り",
+    "w": 4896,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Rustaveli_Avenue,_Tbilisi_(29707019601).jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Rustaveli_Avenue%2C_Tbilisi_%2829707019601%29.jpg/250px-Rustaveli_Avenue%2C_Tbilisi_%2829707019601%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Rustaveli_Avenue%2C_Tbilisi_%2829707019601%29.jpg/500px-Rustaveli_Avenue%2C_Tbilisi_%2829707019601%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/70/Rustaveli_Avenue%2C_Tbilisi_%2829707019601%29.jpg/960px-Rustaveli_Avenue%2C_Tbilisi_%2829707019601%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "freedom",
+   "town": "rustaveli",
+   "name": "自由広場",
+   "local": {
+    "text": "თავისუფლების მოედანი",
+    "roman": "Tavisuplebis moedani",
+    "src": [
+     {
+      "name": "OpenStreetMap「თავისუფლების მოედანი」",
+      "url": "https://www.openstreetmap.org/way/1485695671",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "ルスタヴェリ通りの東の端の広場。ソ連の時代にはレーニン像が立ち、1991年8月に倒された。2006年11月23日に、竜を退治する聖ゲオルギオスの自由記念碑が建った。",
+    "src": [
+     {
+      "name": "Wikipedia「Freedom Square, Tbilisi」",
+      "url": "https://en.wikipedia.org/wiki/Freedom_Square,_Tbilisi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.693652,
+   "lon": 44.80115,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「თავისუფლების მოედანი」",
+     "url": "https://www.openstreetmap.org/way/1485695671",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Freedom+Square+Tbilisi",
+   "links": {
+    "todo": [
+     "rustaveli"
+    ]
+   },
+   "photo": {
+    "file": "Freedom Square, Tbilisi, Georgia.jpg",
+    "by": "LeontinaVarlamonva",
+    "lic": "CC0",
+    "page": "https://commons.wikimedia.org/wiki/File:Freedom_Square,_Tbilisi,_Georgia.jpg",
+    "alt": "自由広場の聖ゲオルギオスの記念碑",
+    "w": 4032,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Freedom_Square,_Tbilisi,_Georgia.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Freedom_Square%2C_Tbilisi%2C_Georgia.jpg/250px-Freedom_Square%2C_Tbilisi%2C_Georgia.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Freedom_Square%2C_Tbilisi%2C_Georgia.jpg/500px-Freedom_Square%2C_Tbilisi%2C_Georgia.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Freedom_Square%2C_Tbilisi%2C_Georgia.jpg/960px-Freedom_Square%2C_Tbilisi%2C_Georgia.jpg"
+    }
+   }
+  },
+  {
+   "key": "museum",
+   "town": "rustaveli",
+   "name": "ジョージア国立博物館",
+   "local": {
+    "text": "საქართველოს ეროვნული მუზეუმი",
+    "roman": "Sakartvelos erovnuli muzeumi",
+    "src": [
+     {
+      "name": "OpenStreetMap「საქართველოს ეროვნული მუზეუმის ადმინისტრაცია」",
+      "url": "https://www.openstreetmap.org/node/13261802201",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "トビリシの十数の博物館などをたばねる組織の名前で、ルスタヴェリ通りの本館が代表の見学先。同じ建物の4階に、ソ連の占領をあつかう展示がある。",
+    "src": [
+     {
+      "name": "Wikipedia「Georgian National Museum」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_National_Museum",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikivoyage「Tbilisi」",
+      "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.696607,
+   "lon": 44.800298,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「საქართველოს ეროვნული მუზეუმის ადმინისტრაცია」",
+     "url": "https://www.openstreetmap.org/node/13261802201",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Georgian+National+Museum+Tbilisi",
+   "links": {
+    "todo": [
+     "rustaveli"
+    ]
+   },
+   "photo": {
+    "file": "Museum of the Soviet Occupation in Tbilisi.jpg",
+    "by": "Jeremy Teigen from USA",
+    "lic": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Museum_of_the_Soviet_Occupation_in_Tbilisi.jpg",
+    "alt": "ルスタヴェリ通りの国立博物館の建物",
+    "w": 2592,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Museum_of_the_Soviet_Occupation_in_Tbilisi.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Museum_of_the_Soviet_Occupation_in_Tbilisi.jpg/250px-Museum_of_the_Soviet_Occupation_in_Tbilisi.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Museum_of_the_Soviet_Occupation_in_Tbilisi.jpg/500px-Museum_of_the_Soviet_Occupation_in_Tbilisi.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Museum_of_the_Soviet_Occupation_in_Tbilisi.jpg/960px-Museum_of_the_Soviet_Occupation_in_Tbilisi.jpg"
+    }
+   }
+  },
+  {
+   "key": "drybridge",
+   "town": "rustaveli",
+   "name": "ドライブリッジの蚤の市",
+   "local": {
+    "text": "მშრალი ხიდი",
+    "roman": "Mshrali khidi",
+    "src": [
+     {
+      "name": "OpenStreetMap「მშრალი ხიდი」",
+      "url": "https://www.openstreetmap.org/way/1150481713",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "クラ川ぞいの「乾いた橋」とそのまわりにひらく蚤の市。宝石・古道具・古い剣・楽器・電化製品が並び、値切るのがふつう。旅行者に人気で、値段は高めと書かれている。",
+    "src": [
+     {
+      "name": "Wikivoyage「Tbilisi」",
+      "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.700505,
+   "lon": 44.802592,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「მშრალი ხიდი」",
+     "url": "https://www.openstreetmap.org/way/1150481713",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Dry+Bridge+Market+Tbilisi",
+   "links": {
+    "todo": [
+     "rustaveli"
+    ]
+   },
+   "photo": {
+    "file": "2025-03-30 Dry Bridge Market, Tbilisi 5.jpg",
+    "by": "Alexkom000",
+    "lic": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:2025-03-30_Dry_Bridge_Market,_Tbilisi_5.jpg",
+    "alt": "古道具が並ぶドライブリッジの蚤の市",
+    "w": 3431,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:2025-03-30_Dry_Bridge_Market,_Tbilisi_5.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/2025-03-30_Dry_Bridge_Market%2C_Tbilisi_5.jpg/250px-2025-03-30_Dry_Bridge_Market%2C_Tbilisi_5.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/2025-03-30_Dry_Bridge_Market%2C_Tbilisi_5.jpg/500px-2025-03-30_Dry_Bridge_Market%2C_Tbilisi_5.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/2025-03-30_Dry_Bridge_Market%2C_Tbilisi_5.jpg/960px-2025-03-30_Dry_Bridge_Market%2C_Tbilisi_5.jpg"
+    }
+   }
+  },
+  {
+   "key": "kashveti",
+   "town": "rustaveli",
+   "name": "カシュヴェティ教会",
+   "local": {
+    "text": "ქაშვეთის წმინდა გიორგის სახელობის ტაძარი",
+    "roman": "Kashvetis tsminda giorgis sakhelobis tadzari",
+    "src": [
+     {
+      "name": "OpenStreetMap「ქაშვეთის წმინდა გიორგის სახელობის ტაძარი」",
+      "url": "https://www.openstreetmap.org/way/65299828",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "ルスタヴェリ通り9番の教会。11世紀のサムタヴィシ教会を手本に、1904〜1910年に建てた。",
+    "src": [
+     {
+      "name": "Wikivoyage「Tbilisi」",
+      "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.697989,
+   "lon": 44.799315,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「ქაშვეთის წმინდა გიორგის სახელობის ტაძარი」",
+     "url": "https://www.openstreetmap.org/way/65299828",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Kashveti+Church+Tbilisi",
+   "links": {
+    "todo": [
+     "rustaveli"
+    ]
+   },
+   "photo": {
+    "file": "Kashveti1-2.jpg",
+    "by": "Kashveti1.jpg : Paata Vardanashvili derivative work: Rabanus Flavus ( talk )",
+    "lic": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Kashveti1-2.jpg",
+    "alt": "ルスタヴェリ通りに建つカシュヴェティ教会",
+    "w": 741,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Kashveti1-2.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Kashveti1-2.jpg/250px-Kashveti1-2.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Kashveti1-2.jpg/500px-Kashveti1-2.jpg"
+    }
+   }
+  },
+  {
+   "key": "opera",
+   "town": "rustaveli",
+   "name": "オペラ・バレエ劇場",
+   "local": {
+    "text": "თბილისის ოპერისა და ბალეტის თეატრი",
+    "roman": "Tbilisis operisa da baletis teatri",
+    "src": [
+     {
+      "name": "OpenStreetMap「თბილისის ოპერისა და ბალეტის თეატრი」",
+      "url": "https://www.openstreetmap.org/way/59151604",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "1851年に始まった、ジョージアのおもなオペラ劇場。1896年から、ムーア風の建物をつかっている。",
+    "src": [
+     {
+      "name": "Wikipedia「Tbilisi Opera and Ballet Theatre」",
+      "url": "https://en.wikipedia.org/wiki/Tbilisi_Opera_and_Ballet_Theatre",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.701107,
+   "lon": 44.796309,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「თბილისის ოპერისა და ბალეტის თეატრი」",
+     "url": "https://www.openstreetmap.org/way/59151604",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Tbilisi+Opera+and+Ballet+Theatre",
+   "links": {
+    "todo": [
+     "rustaveli"
+    ]
+   },
+   "photo": {
+    "file": "National Opera House. Tbilisi, Georgia.jpg",
+    "by": "Francisco Anzola",
+    "lic": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:National_Opera_House._Tbilisi,_Georgia.jpg",
+    "alt": "ムーア風のオペラ・バレエ劇場の外観",
+    "w": 5873,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:National_Opera_House._Tbilisi,_Georgia.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/National_Opera_House._Tbilisi%2C_Georgia.jpg/250px-National_Opera_House._Tbilisi%2C_Georgia.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/National_Opera_House._Tbilisi%2C_Georgia.jpg/500px-National_Opera_House._Tbilisi%2C_Georgia.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/National_Opera_House._Tbilisi%2C_Georgia.jpg/960px-National_Opera_House._Tbilisi%2C_Georgia.jpg"
+    }
+   }
+  },
+  {
+   "key": "mtatsminda",
+   "town": "mtatsminda",
+   "name": "ムタツミンダ公園",
+   "local": {
+    "text": "მთაწმინდის პარკი",
+    "roman": "Mtatsmindis parki",
+    "src": [
+     {
+      "name": "OpenStreetMap「მთაწმინდის პარკი」",
+      "url": "https://www.openstreetmap.org/relation/13443464",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "ムタツミンダ山の上の公園。標高770mの、トビリシでいちばん高い所にあり、観覧車・ジェットコースター・回転ブランコなどがある。町から、1905年に作られたケーブルカーで上れる。",
+    "src": [
+     {
+      "name": "Wikipedia「Mtatsminda Park」",
+      "url": "https://en.wikipedia.org/wiki/Mtatsminda_Park",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.69304,
+   "lon": 44.779477,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「მთაწმინდის პარკი」",
+     "url": "https://www.openstreetmap.org/relation/13443464",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [
+    {
+     "label": "行き方",
+     "text": "ケーブルカーは、チョンカゼ通りと公園を結ぶ。上り下りの高さは約300m",
+     "src": [
+      {
+       "name": "Wikipedia「Tbilisi」",
+       "url": "https://en.wikipedia.org/wiki/Tbilisi",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "Wikipedia「Mtatsminda Park」",
+       "url": "https://en.wikipedia.org/wiki/Mtatsminda_Park",
+       "seen": "2026-12-11"
+      }
+     ]
+    }
+   ],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Mtatsminda+Park+Tbilisi",
+   "links": {
+    "todo": [
+     "mtatsminda"
+    ]
+   },
+   "photo": {
+    "file": "Mtatsminda park January 2013 11.jpg",
+    "by": "Jonathan Cardy",
+    "lic": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Mtatsminda_park_January_2013_11.jpg",
+    "alt": "ムタツミンダ公園から見下ろす街",
+    "w": 3072,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Mtatsminda_park_January_2013_11.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Mtatsminda_park_January_2013_11.jpg/250px-Mtatsminda_park_January_2013_11.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Mtatsminda_park_January_2013_11.jpg/500px-Mtatsminda_park_January_2013_11.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Mtatsminda_park_January_2013_11.jpg/960px-Mtatsminda_park_January_2013_11.jpg"
+    }
+   }
+  },
+  {
+   "key": "pantheon",
+   "town": "mtatsminda",
+   "name": "ムタツミンダ霊園",
+   "local": {
+    "text": "მთაწმინდის პანთეონი",
+    "roman": "Mtatsmindis panteoni",
+    "src": [
+     {
+      "name": "OpenStreetMap「მთაწმინდის პანთეონი」",
+      "url": "https://www.openstreetmap.org/relation/9841336",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "ムタツミンダ山の斜面の、マモダヴィティ教会のまわりにある墓地。作家・芸術家・学者・国民的な英雄が眠り、1929年に正式にできた。",
+    "src": [
+     {
+      "name": "Wikipedia「Mtatsminda Pantheon」",
+      "url": "https://en.wikipedia.org/wiki/Mtatsminda_Pantheon",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.695887,
+   "lon": 44.789002,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「მთაწმინდის პანთეონი」",
+     "url": "https://www.openstreetmap.org/relation/9841336",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Mtatsminda+Pantheon+Tbilisi",
+   "links": {
+    "todo": [
+     "mtatsminda"
+    ]
+   },
+   "photo": {
+    "file": "Tbilisi Church of Saint David Mamadaviti IMG 8859 1920.jpg",
+    "by": "Alexxx1979",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Tbilisi_Church_of_Saint_David_Mamadaviti_IMG_8859_1920.jpg",
+    "alt": "斜面に建つマモダヴィティ教会",
+    "w": 2757,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Tbilisi_Church_of_Saint_David_Mamadaviti_IMG_8859_1920.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Tbilisi_Church_of_Saint_David_Mamadaviti_IMG_8859_1920.jpg/250px-Tbilisi_Church_of_Saint_David_Mamadaviti_IMG_8859_1920.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Tbilisi_Church_of_Saint_David_Mamadaviti_IMG_8859_1920.jpg/500px-Tbilisi_Church_of_Saint_David_Mamadaviti_IMG_8859_1920.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Tbilisi_Church_of_Saint_David_Mamadaviti_IMG_8859_1920.jpg/960px-Tbilisi_Church_of_Saint_David_Mamadaviti_IMG_8859_1920.jpg"
+    }
+   }
+  },
+  {
+   "key": "tvtower",
+   "town": "mtatsminda",
+   "name": "トビリシ・テレビ塔",
+   "local": {
+    "text": "თბილისის ტელეანძა",
+    "roman": "Tbilisis teleandza",
+    "src": [
+     {
+      "name": "OpenStreetMap「თბილისის ტელეანძა」",
+      "url": "https://www.openstreetmap.org/way/437940450",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "1972年に建った、高さ274.5mの電波塔。標高719.2mの山の上に立つ。",
+    "src": [
+     {
+      "name": "Wikipedia「Tbilisi TV Broadcasting Tower」",
+      "url": "https://en.wikipedia.org/wiki/Tbilisi_TV_Broadcasting_Tower",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.695812,
+   "lon": 44.785003,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「თბილისის ტელეანძა」",
+     "url": "https://www.openstreetmap.org/way/437940450",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Tbilisi+TV+Broadcasting+Tower",
+   "links": {
+    "todo": [
+     "mtatsminda"
+    ]
+   },
+   "photo": {
+    "file": "Teleandza.Tbilisi.jpg",
+    "by": "Ninuc10",
+    "lic": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Teleandza.Tbilisi.jpg",
+    "alt": "山の上に立つトビリシ・テレビ塔",
+    "w": 1800,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Teleandza.Tbilisi.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Teleandza.Tbilisi.jpg/250px-Teleandza.Tbilisi.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Teleandza.Tbilisi.jpg/500px-Teleandza.Tbilisi.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Teleandza.Tbilisi.jpg/960px-Teleandza.Tbilisi.jpg"
+    }
+   }
+  },
+  {
+   "key": "dezerter",
+   "town": "chugureti",
+   "name": "デゼルテリ市場",
+   "local": {
+    "text": "დეზერტირების ბაზრობა",
+    "roman": "Dezertirebis bazroba",
+    "src": [
+     {
+      "name": "OpenStreetMap「დეზერტირების ბაზრობა」",
+      "url": "https://www.openstreetmap.org/way/236526369",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "駅前広場とディナモ・アリーナのあいだにある、トビリシのおもな野菜・果物の市場。チーズとチュルチヘラも並ぶ。旅行者にも地元の人にも知られている。",
+    "src": [
+     {
+      "name": "Wikivoyage「Tbilisi」",
+      "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.721198,
+   "lon": 44.794198,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「დეზერტირების ბაზრობა」",
+     "url": "https://www.openstreetmap.org/way/236526369",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Dezerter+Bazaar+Tbilisi",
+   "links": {
+    "todo": [
+     "food"
+    ]
+   },
+   "photo": {
+    "file": "Various flavors of Tklapi from Dezerter Bazaar (Tbilisi, Georgia).jpg",
+    "by": "Xuthoria",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Various_flavors_of_Tklapi_from_Dezerter_Bazaar_(Tbilisi,_Georgia).jpg",
+    "alt": "市場で売られるトクラピの束",
+    "w": 4080,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Various_flavors_of_Tklapi_from_Dezerter_Bazaar_(Tbilisi,_Georgia).jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Various_flavors_of_Tklapi_from_Dezerter_Bazaar_%28Tbilisi%2C_Georgia%29.jpg/250px-Various_flavors_of_Tklapi_from_Dezerter_Bazaar_%28Tbilisi%2C_Georgia%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Various_flavors_of_Tklapi_from_Dezerter_Bazaar_%28Tbilisi%2C_Georgia%29.jpg/500px-Various_flavors_of_Tklapi_from_Dezerter_Bazaar_%28Tbilisi%2C_Georgia%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Various_flavors_of_Tklapi_from_Dezerter_Bazaar_%28Tbilisi%2C_Georgia%29.jpg/960px-Various_flavors_of_Tklapi_from_Dezerter_Bazaar_%28Tbilisi%2C_Georgia%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "fabrika",
+   "town": "chugureti",
+   "name": "ファブリカ",
+   "local": {
+    "text": "Fabrika",
+    "roman": "Fabrika",
+    "src": [
+     {
+      "name": "OpenStreetMap「Fabrika」",
+      "url": "https://www.openstreetmap.org/way/548795814",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "エグナテ・ニノシヴィリ通り8番の、バーとカフェが集まる大きな中庭。夜は地元の人と旅行者でにぎわうと書かれている。",
+    "src": [
+     {
+      "name": "Wikivoyage「Tbilisi」",
+      "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.709559,
+   "lon": 44.802776,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「Fabrika」",
+     "url": "https://www.openstreetmap.org/way/548795814",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Fabrika+Tbilisi",
+   "photo": {
+    "file": "Courtyard view of Fabrika Tbilisi.jpg",
+    "by": "Tabeabenlakehal",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Courtyard_view_of_Fabrika_Tbilisi.jpg",
+    "alt": "カフェが並ぶファブリカの中庭",
+    "w": 2048,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Courtyard_view_of_Fabrika_Tbilisi.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Courtyard_view_of_Fabrika_Tbilisi.jpg/250px-Courtyard_view_of_Fabrika_Tbilisi.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Courtyard_view_of_Fabrika_Tbilisi.jpg/500px-Courtyard_view_of_Fabrika_Tbilisi.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Courtyard_view_of_Fabrika_Tbilisi.jpg/960px-Courtyard_view_of_Fabrika_Tbilisi.jpg"
+    }
+   }
+  },
+  {
+   "key": "turtle",
+   "town": "turtle",
+   "name": "タートルレイク",
+   "local": {
+    "text": "კუს ტბა",
+    "roman": "Kus tba",
+    "src": [
+     {
+      "name": "OpenStreetMap「კუს ტბა」",
+      "url": "https://www.openstreetmap.org/way/28043570",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "トビリシの丘の上の湖。週末の行楽地で、足こぎボートや水遊びができる。湖のまわりに軽食の店やレストランがあり、湖と街、遠くの山が見える。",
+    "src": [
+     {
+      "name": "Wikivoyage「Tbilisi」",
+      "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.700391,
+   "lon": 44.754455,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「კუს ტბა」",
+     "url": "https://www.openstreetmap.org/way/28043570",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Turtle+Lake+Tbilisi",
+   "photo": {
+    "file": "Turtle Lake in Tbilisi, Georgia.jpg",
+    "by": "FingerWiki",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Turtle_Lake_in_Tbilisi,_Georgia.jpg",
+    "alt": "丘の上のタートルレイク",
+    "w": 3072,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Turtle_Lake_in_Tbilisi,_Georgia.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Turtle_Lake_in_Tbilisi%2C_Georgia.jpg/250px-Turtle_Lake_in_Tbilisi%2C_Georgia.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Turtle_Lake_in_Tbilisi%2C_Georgia.jpg/500px-Turtle_Lake_in_Tbilisi%2C_Georgia.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Turtle_Lake_in_Tbilisi%2C_Georgia.jpg/960px-Turtle_Lake_in_Tbilisi%2C_Georgia.jpg"
+    }
+   }
+  },
+  {
+   "key": "vake",
+   "town": "turtle",
+   "name": "ヴァケ公園",
+   "local": {
+    "text": "ვაკის პარკი",
+    "roman": "Vakis parki",
+    "src": [
+     {
+      "name": "OpenStreetMap「ვაკის პარკი」",
+      "url": "https://www.openstreetmap.org/relation/17233994",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 3,
+   "what": {
+    "text": "ヴァケ地区の公園で、1946年に開いた。広い階段と、噴水が段になって続くカスケードが公園の真ん中を通り、丘の上に第二次世界大戦の記念碑がある。",
+    "src": [
+     {
+      "name": "Wikipedia「Vake Park」",
+      "url": "https://en.wikipedia.org/wiki/Vake_Park",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.708538,
+   "lon": 44.747792,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「ვაკის პარკი」",
+     "url": "https://www.openstreetmap.org/relation/17233994",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Vake+Park+Tbilisi",
+   "photo": {
+    "file": "Vake Park in Tbilisi, 2022 (cropped).jpg",
+    "by": "Alf Altendorf",
+    "lic": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Vake_Park_in_Tbilisi,_2022_(cropped).jpg",
+    "alt": "ヴァケ公園の木立と広場",
+    "w": 2375,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Vake_Park_in_Tbilisi,_2022_(cropped).jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Vake_Park_in_Tbilisi%2C_2022_%28cropped%29.jpg/250px-Vake_Park_in_Tbilisi%2C_2022_%28cropped%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Vake_Park_in_Tbilisi%2C_2022_%28cropped%29.jpg/500px-Vake_Park_in_Tbilisi%2C_2022_%28cropped%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Vake_Park_in_Tbilisi%2C_2022_%28cropped%29.jpg/960px-Vake_Park_in_Tbilisi%2C_2022_%28cropped%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "chronicle",
+   "town": "chronicle",
+   "name": "ジョージアの年代記",
+   "local": {
+    "text": "საქართველოს მატიანე",
+    "roman": "Sakartvelos matiane",
+    "src": [
+     {
+      "name": "OpenStreetMap「საქართველოს მატიანე」",
+      "url": "https://www.openstreetmap.org/way/707446533",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "トビリシ湖のそば、ケニの丘に建つ記念碑。高さ30〜35mの柱が16本並び、上半分に王・王妃・英雄、下半分にキリストの生涯が刻まれる。ズラブ・ツェレテリが1985年につくり、未完成のまま。",
+    "src": [
+     {
+      "name": "Wikipedia「Chronicle of Georgia」",
+      "url": "https://en.wikipedia.org/wiki/Chronicle_of_Georgia",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikivoyage「Tbilisi」",
+      "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.770666,
+   "lon": 44.810398,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「საქართველოს მატიანე」",
+     "url": "https://www.openstreetmap.org/way/707446533",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Chronicle+of+Georgia+Tbilisi",
+   "photo": {
+    "file": "Photos taken during HGN workshop in Tbilisi in May 2024 5.jpg",
+    "by": "Eric Luth (WMSE)",
+    "lic": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Photos_taken_during_HGN_workshop_in_Tbilisi_in_May_2024_5.jpg",
+    "alt": "丘の上に立ち並ぶジョージアの年代記の柱",
+    "w": 3000,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Photos_taken_during_HGN_workshop_in_Tbilisi_in_May_2024_5.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Photos_taken_during_HGN_workshop_in_Tbilisi_in_May_2024_5.jpg/250px-Photos_taken_during_HGN_workshop_in_Tbilisi_in_May_2024_5.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Photos_taken_during_HGN_workshop_in_Tbilisi_in_May_2024_5.jpg/500px-Photos_taken_during_HGN_workshop_in_Tbilisi_in_May_2024_5.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Photos_taken_during_HGN_workshop_in_Tbilisi_in_May_2024_5.jpg/960px-Photos_taken_during_HGN_workshop_in_Tbilisi_in_May_2024_5.jpg"
+    }
+   }
+  },
+  {
+   "key": "jvari",
+   "town": "mtskheta",
+   "name": "ジュヴァリ修道院",
+   "local": {
+    "text": "ჯვრის მონასტერი",
+    "roman": "Jvris monasteri",
+    "src": [
+     {
+      "name": "OpenStreetMap「ჯვრის მონასტერი」",
+      "url": "https://www.openstreetmap.org/relation/21668876",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "ムツヘタを見下ろす標高656mの岩山に建つ、6世紀の修道院。クラ川とアラグヴィ川が出会う所にあり、ほとんど建てた当時のまま残る。1994年に世界遺産になった。",
+    "src": [
+     {
+      "name": "Wikipedia「Jvari Monastery」",
+      "url": "https://en.wikipedia.org/wiki/Jvari_Monastery",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.838341,
+   "lon": 44.733527,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「ჯვრის მონასტერი」",
+     "url": "https://www.openstreetmap.org/relation/21668876",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Jvari+Monastery+Mtskheta",
+   "links": {
+    "todo": [
+     "mtskheta"
+    ]
+   },
+   "photo": {
+    "file": "Georgia Jvari monastery IMG 9345 2070.jpg",
+    "by": "Alexxx1979",
+    "lic": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Georgia_Jvari_monastery_IMG_9345_2070.jpg",
+    "alt": "山の上に建つジュヴァリ修道院",
+    "w": 3105,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Georgia_Jvari_monastery_IMG_9345_2070.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Georgia_Jvari_monastery_IMG_9345_2070.jpg/250px-Georgia_Jvari_monastery_IMG_9345_2070.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Georgia_Jvari_monastery_IMG_9345_2070.jpg/500px-Georgia_Jvari_monastery_IMG_9345_2070.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Georgia_Jvari_monastery_IMG_9345_2070.jpg/960px-Georgia_Jvari_monastery_IMG_9345_2070.jpg"
+    }
+   }
+  },
+  {
+   "key": "svetitskhoveli",
+   "town": "mtskheta",
+   "name": "スヴェティツホヴェリ大聖堂",
+   "local": {
+    "text": "სვეტიცხოვლის საკათედრო ტაძარი",
+    "roman": "Svetitskhovlis sakatedro tadzari",
+    "src": [
+     {
+      "name": "OpenStreetMap「სვეტიცხოვლის საკათდრო ტაძარი」",
+      "url": "https://www.openstreetmap.org/way/20593299",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 1,
+   "what": {
+    "text": "ムツヘタの大聖堂で、いまの建物は1010〜1029年に完成した。ジョージアで、至聖三者大聖堂に次ぐ2番目に大きい教会。キリストの衣が埋まっていると伝わり、歴代の王が葬られた。世界遺産。",
+    "src": [
+     {
+      "name": "Wikipedia「Svetitskhoveli Cathedral」",
+      "url": "https://en.wikipedia.org/wiki/Svetitskhoveli_Cathedral",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.842273,
+   "lon": 44.720986,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「სვეტიცხოვლის საკათდრო ტაძარი」",
+     "url": "https://www.openstreetmap.org/way/20593299",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Svetitskhoveli+Cathedral+Mtskheta",
+   "links": {
+    "todo": [
+     "mtskheta"
+    ]
+   },
+   "photo": {
+    "file": "Svetitskhoveli Cathedral 09.23 (3).jpg",
+    "by": "This Photo was taken by Supanut Arunoprayote .",
+    "lic": "CC BY 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Svetitskhoveli_Cathedral_09.23_(3).jpg",
+    "alt": "ムツヘタのスヴェティツホヴェリ大聖堂",
+    "w": 6532,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Svetitskhoveli_Cathedral_09.23_(3).jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Svetitskhoveli_Cathedral_09.23_%283%29.jpg/250px-Svetitskhoveli_Cathedral_09.23_%283%29.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Svetitskhoveli_Cathedral_09.23_%283%29.jpg/500px-Svetitskhoveli_Cathedral_09.23_%283%29.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Svetitskhoveli_Cathedral_09.23_%283%29.jpg/960px-Svetitskhoveli_Cathedral_09.23_%283%29.jpg"
+    }
+   }
+  },
+  {
+   "key": "sighnaghi",
+   "town": "sighnaghi",
+   "name": "シグナギ",
+   "local": {
+    "text": "სიღნაღი",
+    "roman": "Sighnaghi",
+    "src": [
+     {
+      "name": "OpenStreetMap「სიღნაღი」",
+      "url": "https://www.openstreetmap.org/relation/16768135",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "rank": 2,
+   "what": {
+    "text": "東のカヘティ地方の、ジョージアでいちばん小さい町のひとつ。ワインの産地のまん中にあり、パステルの家と石畳の細い道がならぶ。急な丘の上からアラザニの谷が見わたせる。",
+    "src": [
+     {
+      "name": "Wikipedia「Sighnaghi」",
+      "url": "https://en.wikipedia.org/wiki/Sighnaghi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   "went": false,
+   "lat": 41.618993,
+   "lon": 45.922812,
+   "coord_src": [
+    {
+     "name": "OpenStreetMap「სიღნაღი」",
+     "url": "https://www.openstreetmap.org/relation/16768135",
+     "seen": "2026-12-11"
+    }
+   ],
+   "info": [],
+   "maps": "https://www.google.com/maps/search/?api=1&query=Sighnaghi",
+   "links": {
+    "todo": [
+     "wine"
+    ]
+   },
+   "photo": {
+    "file": "Sighnagi 2009.jpg",
+    "by": "George Nikoladze",
+    "lic": "PD",
+    "page": "https://commons.wikimedia.org/wiki/File:Sighnagi_2009.jpg",
+    "alt": "丘の上から見下ろすシグナギの町",
+    "w": 3638,
+    "src": [
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Sighnagi_2009.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "thumbs": {
+     "250": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/Sighnagi_2009.jpg/250px-Sighnagi_2009.jpg",
+     "500": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/Sighnagi_2009.jpg/500px-Sighnagi_2009.jpg",
+     "960": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/61/Sighnagi_2009.jpg/960px-Sighnagi_2009.jpg"
+    }
+   }
+  }
+ ],
+ "eat": {
+  "kinds": [
+   {
+    "key": "local",
+    "name": "ジョージアの料理"
+   },
+   {
+    "key": "quick",
+    "name": "安く手早く"
+   },
+   {
+    "key": "sweets",
+    "name": "甘いもの"
+   },
+   {
+    "key": "drinks",
+    "name": "飲み物"
+   }
+  ],
+  "items": [
+   {
+    "key": "khinkali",
+    "name": "ヒンカリ（肉汁の包み）",
+    "local": {
+     "text": "ხინკალი",
+     "roman": "ხინკალი",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "ねじった生地に、肉・魚・野菜と香辛料を包んで煮る。肉だねに水かだしを足して、汁が多くなるようにする。",
+     "src": [
+      {
+       "name": "Wikipedia「Khinkali」",
+       "url": "https://en.wikipedia.org/wiki/Khinkali",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "asi",
+      "name": "アシ・ヒンカリ（ヒンカリの店）",
+      "local": "Asi Khinkali",
+      "area": "old",
+      "lat": 41.690452,
+      "lon": 44.806065,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「ასი ხინკალი」",
+        "url": "https://www.openstreetmap.org/node/6601879528",
+        "seen": "2026-12-11"
+       }
+      ],
+      "why": {
+       "text": "ヒンカリの店。wander-lush は、店のおすすめにシェフのヒンカリ・ジョージア風サラダ・ハチョエルボを挙げる。",
+       "src": [
+        {
+         "name": "wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）",
+         "url": "https://wander-lush.org/tbilisi-georgia-food-best-restaurants-cafes-guide/",
+         "seen": "2026-12-11"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Asi+Khinkali+Tbilisi"
+     },
+     {
+      "key": "daphna",
+      "name": "カフェ・ダフナ（ヒンカリの店）",
+      "local": "Cafe Daphna",
+      "area": "rustaveli",
+      "lat": 41.69991,
+      "lon": 44.802201,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「კაფე დაფნა თბილისი」",
+        "url": "https://www.openstreetmap.org/node/8432033717",
+        "seen": "2026-12-11"
+       }
+      ],
+      "why": {
+       "text": "ヒンカリとジョージア風サラダの店。wander-lush は、ヒンカリを食べる店に挙げる。ドライブリッジのそばにも店がある。",
+       "src": [
+        {
+         "name": "wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）",
+         "url": "https://wander-lush.org/tbilisi-georgia-food-best-restaurants-cafes-guide/",
+         "seen": "2026-12-11"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Cafe+Daphna+Tbilisi"
+     },
+     {
+      "key": "khashkhash",
+      "name": "ハシュ・ハシュ（ヒンカリの店）",
+      "local": "Khash-Khash",
+      "area": "chugureti",
+      "lat": 41.708978,
+      "lon": 44.803644,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「ხაშ-ხაშ」",
+        "url": "https://www.openstreetmap.org/node/11371075900",
+        "seen": "2026-12-11"
+       }
+      ],
+      "why": {
+       "text": "チュグレティにある店。wander-lush は、ヒンカリとシラ・プラヴィを挙げる。",
+       "src": [
+        {
+         "name": "wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）",
+         "url": "https://wander-lush.org/tbilisi-georgia-food-best-restaurants-cafes-guide/",
+         "seen": "2026-12-11"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Khash-Khash+Tbilisi"
+     },
+     {
+      "key": "kade",
+      "name": "カデ（ヒンカリの店）",
+      "local": "Kade",
+      "area": "chugureti",
+      "lat": 41.71141,
+      "lon": 44.799135,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「ყადე」",
+        "url": "https://www.openstreetmap.org/node/14407337608",
+        "seen": "2026-12-11"
+       }
+      ],
+      "why": {
+       "text": "チュグレティにある店。wander-lush は、クヴェルカルトホ・ヒンカリとハビジギナを挙げる。",
+       "src": [
+        {
+         "name": "wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）",
+         "url": "https://wander-lush.org/tbilisi-georgia-food-best-restaurants-cafes-guide/",
+         "seen": "2026-12-11"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Kade+Tbilisi"
+     }
+    ],
+    "went": false,
+    "pork_note": {
+     "text": "具は肉・魚・野菜と書かれている。豚を使うかは、出どころに書かれていない。",
+     "src": [
+      {
+       "name": "Wikipedia「Khinkali」",
+       "url": "https://en.wikipedia.org/wiki/Khinkali",
+       "seen": "2026-12-11"
+      }
+     ]
+    }
+   },
+   {
+    "key": "imeruli",
+    "name": "イメルリ・ハチャプリ（丸いチーズのパン）",
+    "local": {
+     "text": "იმერული ხაჭაპური",
+     "roman": "იმერული ხაჭაპური",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "local",
+     "quick"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "発酵させた生地に、イメレティ地方の塩けのある白いチーズを詰めたパン。ハチャプリのなかで、いちばんよく食べられる形とされる。",
+     "src": [
+      {
+       "name": "Wikipedia「Khachapuri」",
+       "url": "https://en.wikipedia.org/wiki/Khachapuri",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "adjaruli",
+    "name": "アジャルリ・ハチャプリ（舟形のチーズのパン）",
+    "local": {
+     "text": "აჭარული ხაჭაპური",
+     "roman": "აჭარული ხაჭაპური",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "アジャリア地方の、舟の形のハチャプリ。真ん中にチーズとバターと卵黄を入れる。海と舟と太陽を表すと言われる。",
+     "src": [
+      {
+       "name": "Wikipedia「Khachapuri」",
+       "url": "https://en.wikipedia.org/wiki/Khachapuri",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "retro",
+      "name": "レトロ（ハチャプリの店）",
+      "local": "Retro",
+      "area": "saburtalo",
+      "lat": 41.721192,
+      "lon": 44.770553,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「რეტრო」",
+        "url": "https://www.openstreetmap.org/node/4921000340",
+        "seen": "2026-12-11"
+       }
+      ],
+      "why": {
+       "text": "サブルタロにある店。wander-lush は、アジャルリ・ハチャプリを挙げる。",
+       "src": [
+        {
+         "name": "wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）",
+         "url": "https://wander-lush.org/tbilisi-georgia-food-best-restaurants-cafes-guide/",
+         "seen": "2026-12-11"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Retro+Tbilisi"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "mtsvadi",
+    "name": "ムツヴァディ（串焼き）",
+    "local": {
+     "text": "მწვადი",
+     "roman": "მწვადი",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "ひと口大の肉を串にさして焼く料理。コーカサスでは、いろいろな名前で呼ばれる。",
+     "src": [
+      {
+       "name": "Wikipedia「Shashlik」",
+       "url": "https://en.wikipedia.org/wiki/Shashlik",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "honore",
+      "name": "オノレ（炭火焼きの店）",
+      "local": "Honoré",
+      "area": "chugureti",
+      "lat": 41.716761,
+      "lon": 44.797587,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「ონორე」",
+        "url": "https://www.openstreetmap.org/node/10079034718",
+        "seen": "2026-12-11"
+       }
+      ],
+      "why": {
+       "text": "チュグレティにある店。wander-lush は、豚のムツヴァディ（串焼き）と炭火の鶏、ケバビを挙げる。",
+       "src": [
+        {
+         "name": "wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）",
+         "url": "https://wander-lush.org/tbilisi-georgia-food-best-restaurants-cafes-guide/",
+         "seen": "2026-12-11"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Honor%C3%A9+Tbilisi"
+     }
+    ],
+    "went": false,
+    "pork_note": {
+     "text": "オノレの品は、豚のムツヴァディと書かれている。ほかの店の肉は、店による。",
+     "src": [
+      {
+       "name": "wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）",
+       "url": "https://wander-lush.org/tbilisi-georgia-food-best-restaurants-cafes-guide/",
+       "seen": "2026-12-11"
+      }
+     ]
+    }
+   },
+   {
+    "key": "lobio",
+    "name": "ロビオ（豆の煮込み）",
+    "local": {
+     "text": "ლობიო",
+     "roman": "ლობიო",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "いろいろな豆を煮て、コリアンダー・くるみ・にんにく・玉ねぎを加える。熱いものも冷たいものもある。",
+     "src": [
+      {
+       "name": "Wikipedia「Lobio」",
+       "url": "https://en.wikipedia.org/wiki/Lobio",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "salobie",
+      "name": "サロビエ・ビア（ジョージア家庭料理の店）",
+      "local": "Salobie Bia",
+      "area": "rustaveli",
+      "lat": 41.699605,
+      "lon": 44.797431,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「სალობიე ბია」",
+        "url": "https://www.openstreetmap.org/node/8696822314",
+        "seen": "2026-12-11"
+       }
+      ],
+      "why": {
+       "text": "ルスタヴェリ通りの店。wander-lush は、ピクルスとトウモロコシのパンを添えたロビオ・鶏のシュクメルリ・ゴミ（とうもろこしの粥）を添えたハルチョを挙げる。",
+       "src": [
+        {
+         "name": "wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）",
+         "url": "https://wander-lush.org/tbilisi-georgia-food-best-restaurants-cafes-guide/",
+         "seen": "2026-12-11"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Salobie+Bia+Tbilisi"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "shkmeruli",
+    "name": "シュクメルリ（鶏のにんにくソース）",
+    "local": {
+     "text": "შქმერული",
+     "roman": "შქმერული",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "鶏を揚げ、にんにくのソースで20〜25分とろ火で煮る。パンといっしょに食べる。名前は、ラチャ地方のシュクメリ村に由来する。",
+     "src": [
+      {
+       "name": "Wikipedia「Shkmeruli」",
+       "url": "https://en.wikipedia.org/wiki/Shkmeruli",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "salobie",
+      "name": "サロビエ・ビア（ジョージア家庭料理の店）",
+      "local": "Salobie Bia",
+      "area": "rustaveli",
+      "lat": 41.699605,
+      "lon": 44.797431,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「სალობიე ბია」",
+        "url": "https://www.openstreetmap.org/node/8696822314",
+        "seen": "2026-12-11"
+       }
+      ],
+      "why": {
+       "text": "ルスタヴェリ通りの店。wander-lush は、ピクルスとトウモロコシのパンを添えたロビオ・鶏のシュクメルリ・ゴミ（とうもろこしの粥）を添えたハルチョを挙げる。",
+       "src": [
+        {
+         "name": "wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）",
+         "url": "https://wander-lush.org/tbilisi-georgia-food-best-restaurants-cafes-guide/",
+         "seen": "2026-12-11"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Salobie+Bia+Tbilisi"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "kharcho",
+    "name": "ハルチョ（牛肉のスープ）",
+    "local": {
+     "text": "ხარჩო",
+     "roman": "ხარჩო",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "牛肉・米・チェリープラムのピューレ・刻んだくるみを煮たスープ。ふつうは脂のある牛肉を使う。",
+     "src": [
+      {
+       "name": "Wikipedia「Kharcho」",
+       "url": "https://en.wikipedia.org/wiki/Kharcho",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "salobie",
+      "name": "サロビエ・ビア（ジョージア家庭料理の店）",
+      "local": "Salobie Bia",
+      "area": "rustaveli",
+      "lat": 41.699605,
+      "lon": 44.797431,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「სალობიე ბია」",
+        "url": "https://www.openstreetmap.org/node/8696822314",
+        "seen": "2026-12-11"
+       }
+      ],
+      "why": {
+       "text": "ルスタヴェリ通りの店。wander-lush は、ピクルスとトウモロコシのパンを添えたロビオ・鶏のシュクメルリ・ゴミ（とうもろこしの粥）を添えたハルチョを挙げる。",
+       "src": [
+        {
+         "name": "wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）",
+         "url": "https://wander-lush.org/tbilisi-georgia-food-best-restaurants-cafes-guide/",
+         "seen": "2026-12-11"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Salobie+Bia+Tbilisi"
+     },
+     {
+      "key": "mapshalia",
+      "name": "マプシャリア（ジョージア料理の店）",
+      "local": "Mapshalia",
+      "area": "chugureti",
+      "lat": 41.715526,
+      "lon": 44.793111,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「მაფშალია」",
+        "url": "https://www.openstreetmap.org/node/9645753697",
+        "seen": "2026-12-11"
+       }
+      ],
+      "why": {
+       "text": "チュグレティにある店。wander-lush は、ハルチョとエラルジ（チーズ入りのとうもろこしの粥）を挙げる。",
+       "src": [
+        {
+         "name": "wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）",
+         "url": "https://wander-lush.org/tbilisi-georgia-food-best-restaurants-cafes-guide/",
+         "seen": "2026-12-11"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Mapshalia+Tbilisi"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "elarji",
+    "name": "エラルジ（チーズ入りのとうもろこしの粥）",
+    "local": {
+     "text": "ელარჯი",
+     "roman": "ელარჯი",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "スルグニ・チーズを、とうもろこしの粉の厚い粥（ゴミ）にたっぷり練りこむ。よく伸びる。メグレリ（サメグレロ地方）の定番。",
+     "src": [
+      {
+       "name": "Wikipedia「Elarji」",
+       "url": "https://en.wikipedia.org/wiki/Elarji",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "mapshalia",
+      "name": "マプシャリア（ジョージア料理の店）",
+      "local": "Mapshalia",
+      "area": "chugureti",
+      "lat": 41.715526,
+      "lon": 44.793111,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「მაფშალია」",
+        "url": "https://www.openstreetmap.org/node/9645753697",
+        "seen": "2026-12-11"
+       }
+      ],
+      "why": {
+       "text": "チュグレティにある店。wander-lush は、ハルチョとエラルジ（チーズ入りのとうもろこしの粥）を挙げる。",
+       "src": [
+        {
+         "name": "wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）",
+         "url": "https://wander-lush.org/tbilisi-georgia-food-best-restaurants-cafes-guide/",
+         "seen": "2026-12-11"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Mapshalia+Tbilisi"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "kubdari",
+    "name": "クブダリ（肉入りのパイ）",
+    "local": {
+     "text": "კუბდარი",
+     "roman": "კუბდარი",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "発酵させた生地に、肉のかたまりと香辛料と玉ねぎを詰めたパン。スヴァネティ地方の名物で、2015年にジョージアの無形文化遺産に入った。",
+     "src": [
+      {
+       "name": "Wikipedia「Kubdari」",
+       "url": "https://en.wikipedia.org/wiki/Kubdari",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [
+     {
+      "key": "ninia",
+      "name": "ニニアの庭（家庭料理の店）",
+      "local": "Ninia's Garden",
+      "area": "chugureti",
+      "lat": 41.711533,
+      "lon": 44.793278,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「ნინიას ბაღი」",
+        "url": "https://www.openstreetmap.org/node/9549814382",
+        "seen": "2026-12-11"
+       }
+      ],
+      "why": {
+       "text": "チュグレティにある店。wander-lush は、クブダリ（肉入りのパイ）を「スヴァネティの外ではいちばんおいしいものの一つ」と書く。",
+       "src": [
+        {
+         "name": "wander-lush「The 50 Best Georgian Restaurants in Tbilisi Right Now」（2026年12月2日更新）",
+         "url": "https://wander-lush.org/tbilisi-georgia-food-best-restaurants-cafes-guide/",
+         "seen": "2026-12-11"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Ninia%27s+Garden+Tbilisi"
+     }
+    ],
+    "went": false,
+    "pork_note": {
+     "text": "具は、羊・子ヤギ・豚のどれかと書かれている。",
+     "src": [
+      {
+       "name": "Wikipedia「Kubdari」",
+       "url": "https://en.wikipedia.org/wiki/Kubdari",
+       "seen": "2026-12-11"
+      }
+     ]
+    }
+   },
+   {
+    "key": "satsivi",
+    "name": "サツィヴィ（鶏のくるみソース）",
+    "local": {
+     "text": "საცივი",
+     "roman": "საცივი",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "七面鳥や鶏を、冷たいくるみのソースにひたす。ソースは、くるみ・にんにく・香草・酢でつくる。",
+     "src": [
+      {
+       "name": "Wikipedia「Satsivi」",
+       "url": "https://en.wikipedia.org/wiki/Satsivi",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "chakhokhbili",
+    "name": "チャホフビリ（鶏とトマトの煮込み）",
+    "local": {
+     "text": "ჩახოხბილი",
+     "roman": "ჩახოხბილი",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "鶏とトマト、生の香草の煮込み。鶏を、油を使わずに炒めるのが特徴。名前は「キジ」から来た。",
+     "src": [
+      {
+       "name": "Wikipedia「Chakhokhbili」",
+       "url": "https://en.wikipedia.org/wiki/Chakhokhbili",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "chashushuli",
+    "name": "チャシュシュリ（肉のトマト煮）",
+    "local": {
+     "text": "ჩაშუშული",
+     "roman": "ჩაშუშული",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": null,
+    "what": {
+     "text": "肉を炒めてから、トマトで煮こむ。ジョージア料理の主な肉料理の1つ。",
+     "src": [
+      {
+       "name": "Wikipedia「Chashushuli」",
+       "url": "https://en.wikipedia.org/wiki/Chashushuli",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false,
+    "pork_note": {
+     "text": "元の作りかたは子牛。ほかの肉でも作るかは、確かめていない。",
+     "src": [
+      {
+       "name": "Wikipedia「Chashushuli」",
+       "url": "https://en.wikipedia.org/wiki/Chashushuli",
+       "seen": "2026-12-11"
+      }
+     ]
+    }
+   },
+   {
+    "key": "chakapuli",
+    "name": "チャカプリ（羊のハーブ煮）",
+    "local": {
+     "text": "ჩაქაფული",
+     "roman": "ჩაქაფული",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "羊や子牛の肉を、タラゴン・チェリープラム（またはトケマリ）・白ワイン・香草で煮る。いちばん人気のあるジョージア料理の1つ。",
+     "src": [
+      {
+       "name": "Wikipedia「Chakapuli」",
+       "url": "https://en.wikipedia.org/wiki/Chakapuli",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "pkhali",
+    "name": "プハリ（野菜のペースト）",
+    "local": {
+     "text": "ფხალი",
+     "roman": "ფხალი",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "キャベツ・なす・ほうれん草・豆・ビーツなどを刻んで、くるみのソースであえる。レストランでは、丸めて出すことが多い。",
+     "src": [
+      {
+       "name": "Wikipedia「Pkhali」",
+       "url": "https://en.wikipedia.org/wiki/Pkhali",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "kupati",
+    "name": "クパティ（ソーセージ）",
+    "local": {
+     "text": "კუპატი",
+     "roman": "კუპატი",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "local"
+    ],
+    "alcohol": false,
+    "pork": true,
+    "what": {
+     "text": "豚のひき肉と玉ねぎ、こしょうで作る、ジョージアのソーセージ。コーカサスで広く食べられる。",
+     "src": [
+      {
+       "name": "Wikipedia「Kupati」",
+       "url": "https://en.wikipedia.org/wiki/Kupati",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "shoti",
+    "name": "ショティ（舟形のパン）",
+    "local": {
+     "text": "შოთი",
+     "roman": "შოთი",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "quick"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "白い小麦粉で作る、カヌーの形の伝統のパン。トネという窯で焼く。ふつうのパンと同じように食卓に出る。",
+     "src": [
+      {
+       "name": "Wikipedia「Shotis puri」",
+       "url": "https://en.wikipedia.org/wiki/Shotis_puri",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "churchkhela",
+    "name": "チュルチヘラ（くるみのぶどう菓子）",
+    "local": {
+     "text": "ჩურჩხელა",
+     "roman": "ჩურჩხელა",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ぶどうの濃縮汁・ナッツ・小麦粉で作る、ろうそくの形のお菓子。くるみが多い。カヘティ地方の作りかたは、2015年にジョージアの無形文化遺産に入った。",
+     "src": [
+      {
+       "name": "Wikipedia「Churchkhela」",
+       "url": "https://en.wikipedia.org/wiki/Churchkhela",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "gozinaki",
+    "name": "ゴジナキ（くるみのはちみつ菓子）",
+    "local": {
+     "text": "გოზინაყი",
+     "roman": "გოზინაყი",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "カラメルにしたくるみなどを、はちみつで固めた菓子。",
+     "src": [
+      {
+       "name": "Wikipedia「Gozinaki」",
+       "url": "https://en.wikipedia.org/wiki/Gozinaki",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "tklapi",
+    "name": "トクラピ（果物の干した板）",
+    "local": {
+     "text": "ტყლაპი",
+     "roman": "ტყლაპი",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "sweets"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "果物のピューレを薄くのばして乾かした板。ハルチョの酸味のもとにもなる。",
+     "src": [
+      {
+       "name": "Wikipedia「Kharcho」",
+       "url": "https://en.wikipedia.org/wiki/Kharcho",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "wine",
+    "name": "ジョージアのワイン",
+    "local": {
+     "text": "ღვინო",
+     "roman": "ღვინო",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "クヴェヴリ（土の甕）で造る昔ながらの方法は、2013年にユネスコの無形文化遺産に入った。白のツィナンダリは、ルカツィテリとムツヴァネのブレンド。",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian wine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_wine",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "Wikivoyage「Tbilisi」",
+       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "chacha",
+    "name": "チャチャ（ぶどうの蒸留酒）",
+    "local": {
+     "text": "ჩაჩა",
+     "roman": "ჩაჩა",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": true,
+    "pork": false,
+    "what": {
+     "text": "グラッパのような、ぶどうの蒸留酒。スーパーにも、市場の自家製にも並ぶ。",
+     "src": [
+      {
+       "name": "Wikivoyage「Tbilisi」",
+       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "borjomi",
+    "name": "ボルジョミ（ミネラルウォーター）",
+    "local": {
+     "text": "ბორჯომი",
+     "roman": "ბორჯომი",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "ボルジョミ・ナベグラヴィ・リカニ・サイルメが、よく知られたジョージアのミネラルウォーター。炭酸の強いものは、金属のような味がする。",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "Wikivoyage「Tbilisi」",
+       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "lagidze",
+    "name": "ラギゼ・ウォーター（シロップのソーダ）",
+    "local": {
+     "text": "ლაღიძის წყალი",
+     "roman": "ლაღიძის წყალი",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "炭酸水に、果物や香草の天然のシロップをまぜる飲み物。名前は、1887年に作りはじめた薬剤師の見習いミトロファン・ラギゼから。ジョージアの無形文化遺産。",
+     "src": [
+      {
+       "name": "Wikipedia「Lagidze Waters」",
+       "url": "https://en.wikipedia.org/wiki/Lagidze_Waters",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "Wikivoyage「Tbilisi」",
+       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "tarkhuna",
+    "name": "タルフナ（タラゴンのソーダ）",
+    "local": {
+     "text": "ტარხუნა",
+     "roman": "ტარხუნა",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "kinds": [
+     "drinks"
+    ],
+    "alcohol": false,
+    "pork": false,
+    "what": {
+     "text": "タラゴン（エストラゴン）の香りの緑の炭酸飲料。1887年に、クタイシでラギゼが作った。",
+     "src": [
+      {
+       "name": "Wikipedia「Tarkhuna」",
+       "url": "https://en.wikipedia.org/wiki/Tarkhuna",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "stores": [],
+    "went": false
+   }
+  ]
+ },
+ "buy": {
+  "items": [
+   {
+    "key": "churchkhela",
+    "name": "チュルチヘラ",
+    "local": {
+     "text": "ჩურჩხელა",
+     "roman": "Churchkhela",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "what": {
+     "text": "「ジョージアのスニッカーズ」とも呼ばれる、くるみのぶどう菓子。必ず試すべきものとして挙げられている。",
+     "src": [
+      {
+       "name": "Wikivoyage「Tbilisi」",
+       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "Wikipedia「Churchkhela」",
+       "url": "https://en.wikipedia.org/wiki/Churchkhela",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [
+     {
+      "key": "dezerter",
+      "name": "デゼルテリ市場（野菜・果物・チーズの市場）",
+      "local": "Dezerter Bazaar",
+      "area": "chugureti",
+      "lat": 41.721198,
+      "lon": 44.794198,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「დეზერტირების ბაზრობა」",
+        "url": "https://www.openstreetmap.org/way/236526369",
+        "seen": "2026-12-11"
+       }
+      ],
+      "why": {
+       "text": "駅前広場とディナモ・アリーナのあいだにある市場。野菜・果物・チーズ・チュルチヘラが並ぶと書かれている。",
+       "src": [
+        {
+         "name": "Wikivoyage「Tbilisi」",
+         "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+         "seen": "2026-12-11"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dezerter+Bazaar+Tbilisi"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "tklapi",
+    "name": "トクラピ",
+    "local": {
+     "text": "ტყლაპი",
+     "roman": "Tklapi",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "what": {
+     "text": "果物のピューレを薄くのばして乾かした板。市場で、いろいろな味が売られている。",
+     "src": [
+      {
+       "name": "Wikipedia「Kharcho」",
+       "url": "https://en.wikipedia.org/wiki/Kharcho",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "Wikivoyage「Tbilisi」",
+       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [
+     {
+      "key": "dezerter",
+      "name": "デゼルテリ市場（野菜・果物・チーズの市場）",
+      "local": "Dezerter Bazaar",
+      "area": "chugureti",
+      "lat": 41.721198,
+      "lon": 44.794198,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「დეზერტირების ბაზრობა」",
+        "url": "https://www.openstreetmap.org/way/236526369",
+        "seen": "2026-12-11"
+       }
+      ],
+      "why": {
+       "text": "駅前広場とディナモ・アリーナのあいだにある市場。野菜・果物・チーズ・チュルチヘラが並ぶと書かれている。",
+       "src": [
+        {
+         "name": "Wikivoyage「Tbilisi」",
+         "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+         "seen": "2026-12-11"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dezerter+Bazaar+Tbilisi"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "wine",
+    "name": "ジョージアのワイン",
+    "local": {
+     "text": "ღვინო",
+     "roman": "Ghvino",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "what": {
+     "text": "ジョージアは「ワインのゆりかご」と呼ばれ、ぶどうの品種は521ある。ワインを試せる店も多い。",
+     "src": [
+      {
+       "name": "Wikivoyage「Tbilisi」",
+       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "alcohol": true,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "chacha",
+    "name": "チャチャ",
+    "local": {
+     "text": "ჩაჩა",
+     "roman": "Chacha",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "what": {
+     "text": "ぶどうの蒸留酒で、グラッパのようなお酒。スーパーのほか、市場の自家製も安い。桃のチャチャは、手に入りにくいが飲みやすい。",
+     "src": [
+      {
+       "name": "Wikivoyage「Tbilisi」",
+       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "alcohol": true,
+    "stores": [
+     {
+      "key": "dezerter",
+      "name": "デゼルテリ市場（野菜・果物・チーズの市場）",
+      "local": "Dezerter Bazaar",
+      "area": "chugureti",
+      "lat": 41.721198,
+      "lon": 44.794198,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「დეზერტირების ბაზრობა」",
+        "url": "https://www.openstreetmap.org/way/236526369",
+        "seen": "2026-12-11"
+       }
+      ],
+      "why": {
+       "text": "駅前広場とディナモ・アリーナのあいだにある市場。野菜・果物・チーズ・チュルチヘラが並ぶと書かれている。",
+       "src": [
+        {
+         "name": "Wikivoyage「Tbilisi」",
+         "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+         "seen": "2026-12-11"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dezerter+Bazaar+Tbilisi"
+     }
+    ],
+    "went": false
+   },
+   {
+    "key": "cognac",
+    "name": "ジョージアのコニャック（ブランデー）",
+    "local": {
+     "text": "კონიაკი",
+     "roman": "Koniak",
+     "src": [
+      {
+       "name": "Wikivoyage「Tbilisi」",
+       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "what": {
+     "text": "ジョージアのワインから作る、ブランデー。現地では「コニャック」と呼ぶ。",
+     "src": [
+      {
+       "name": "Wikivoyage「Tbilisi」",
+       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "alcohol": true,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "tea",
+    "name": "ジョージアの紅茶",
+    "local": {
+     "text": "ჩაი",
+     "roman": "Chai",
+     "src": [
+      {
+       "name": "Wikivoyage「Tbilisi」",
+       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "what": {
+     "text": "グリアとサメグレロ地方で、少しだけ茶が作られている。ワインより荷物にしやすい土産とされる。ガラクティオン・タビゼ通りの「ティー・ミュージアム」（実際は店）で教えてもらえる。",
+     "src": [
+      {
+       "name": "Wikivoyage「Tbilisi」",
+       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "borjomi",
+    "name": "ボルジョミ（ミネラルウォーター）",
+    "local": {
+     "text": "ბორჯომი",
+     "roman": "Borjomi",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "what": {
+     "text": "ボルジョミ・サイルメ・ナベグラヴィが、ジョージアの保養地のミネラルウォーター。",
+     "src": [
+      {
+       "name": "Wikivoyage「Tbilisi」",
+       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "tkemali",
+    "name": "トケマリ（すもものソース）",
+    "local": {
+     "text": "ტყემალი",
+     "roman": "Tkemali",
+     "src": [
+      {
+       "name": "Wikipedia「Georgian cuisine」",
+       "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "what": {
+     "text": "チェリープラム（すももの一種）のソース。チャカプリなどの煮込みにも使う。",
+     "src": [
+      {
+       "name": "Wikipedia「Chakapuli」",
+       "url": "https://en.wikipedia.org/wiki/Chakapuli",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [],
+    "went": false
+   },
+   {
+    "key": "antiques",
+    "name": "古道具と宝石",
+    "local": {
+     "text": "ანტიკვარიატი",
+     "roman": "Antikvariati",
+     "src": [
+      {
+       "name": "Wikivoyage「Tbilisi」",
+       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "what": {
+     "text": "ジョージア・中東・ロシア・ヨーロッパの古い品が見つかる。宝石を目当てに来る外国人も多い。ドライブリッジの蚤の市では、値切るのがふつう。",
+     "src": [
+      {
+       "name": "Wikivoyage「Tbilisi」",
+       "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    "alcohol": false,
+    "stores": [
+     {
+      "key": "drybridge",
+      "name": "ドライブリッジの蚤の市（古道具と宝石）",
+      "local": "Dry Bridge Market",
+      "area": "rustaveli",
+      "lat": 41.700505,
+      "lon": 44.802592,
+      "coord_src": [
+       {
+        "name": "OpenStreetMap「მშრალი ხიდი」",
+        "url": "https://www.openstreetmap.org/way/1150481713",
+        "seen": "2026-12-11"
+       }
+      ],
+      "why": {
+       "text": "宝石・古道具・古い剣・楽器・電化製品が並ぶ蚤の市。値切るのがふつう。",
+       "src": [
+        {
+         "name": "Wikivoyage「Tbilisi」",
+         "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+         "seen": "2026-12-11"
+        }
+       ]
+      },
+      "went": false,
+      "maps": "https://www.google.com/maps/search/?api=1&query=Dry+Bridge+Market+Tbilisi"
+     }
+    ],
+    "went": false
+   }
+  ]
+ },
+ "basics": {
+  "summary": [
+   {
+    "key": "season",
+    "title": "旬の季節",
+    "text": "歩きやすいのは5〜6月と9〜10月。平年の最高気温は5月23.7℃・6月28.5℃・9月26.2℃・10月20.0℃。7〜8月は31℃台で、1月は最高6.9℃・最低−0.6℃。",
+    "src": [
+     {
+      "name": "Wikipedia「Tbilisi」",
+      "url": "https://en.wikipedia.org/wiki/Tbilisi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "key": "safety",
+    "title": "治安",
+    "text": "外務省は、タクシーの料金トラブル、野犬、荒い運転に注意するよう呼びかけている。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "key": "budget",
+    "title": "予算",
+    "text": "通貨はラリ。1ラリは約62円（2026年12月10日のジョージア国立銀行のレート）。",
+    "src": [
+     {
+      "name": "ジョージア国立銀行の為替レート（2026年12月10日）",
+      "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "key": "transit",
+    "title": "移動",
+    "text": "地下鉄・バス・乗合バン（マルシュルートカ）のほか、ロープウェイとケーブルカーがある。Bolt と Yandex.Go の配車アプリも使える。",
+    "src": [
+     {
+      "name": "Wikipedia「Tbilisi」",
+      "url": "https://en.wikipedia.org/wiki/Tbilisi",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikivoyage「Tbilisi」",
+      "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+      "seen": "2026-12-11"
+     }
+    ]
+   }
+  ],
+  "guide": [
+   {
+    "key": "airport",
+    "title": "空港から街へ",
+    "points": [
+     {
+      "text": "ショタ・ルスタヴェリ・トビリシ国際空港（TBS）は、街の中心から東へ17km。",
+      "src": [
+       {
+        "name": "Wikivoyage「Tbilisi」",
+        "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "空港では、客引きのタクシーが数倍の料金を言うトラブルが書かれている。配車アプリを使うほうが安い。",
+      "src": [
+       {
+        "name": "Wikivoyage「Tbilisi」",
+        "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "ジョージアのタクシーの多くはメーターが無い。乗る前に値段を決める。降りるときに数倍の料金を言われるトラブルが多い。",
+      "src": [
+       {
+        "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "transit",
+    "title": "街の中の足",
+    "points": [
+     {
+      "text": "トビリシには、地下鉄・市バス・乗合バン・タクシー・ロープウェイ・ケーブルカーがある。",
+      "src": [
+       {
+        "name": "Wikipedia「Tbilisi」",
+        "url": "https://en.wikipedia.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "ロープウェイは、リケ公園とナリカラ要塞を結ぶ。ケーブルカーは、チョンカゼ通りとムタツミンダ公園を結ぶ。",
+      "src": [
+       {
+        "name": "Wikipedia「Tbilisi」",
+        "url": "https://en.wikipedia.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       },
+       {
+        "name": "Wikipedia「Mtatsminda Park」",
+        "url": "https://en.wikipedia.org/wiki/Mtatsminda_Park",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "歩道は荒れた所が多い。横断歩道でも、車は歩行者に道をゆずらない。",
+      "src": [
+       {
+        "name": "Wikivoyage「Tbilisi」",
+        "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "乗合バンは整備の悪い車や荒い運転の人もいる。夜は避ける。",
+      "src": [
+       {
+        "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "pay",
+    "title": "払いかたとチップ",
+    "points": [
+     {
+      "text": "通貨はラリ（GEL）。1ラリは約62円（2026年12月10日のジョージア国立銀行のレート）。",
+      "src": [
+       {
+        "name": "ジョージア国立銀行の為替レート（2026年12月10日）",
+        "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "両替所の売値と買値の差は、主な通貨で1%未満。",
+      "src": [
+       {
+        "name": "Wikivoyage「Tbilisi」",
+        "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "大きな町のレストランは、10%のサービス料を付けることが多い。品書きに書いていないこともあるので、聞いて確かめる。",
+      "src": [
+       {
+        "name": "Wikivoyage「Georgia」",
+        "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "30,000ラリ相当額以上の現金は、出入国のときに申告する。",
+      "src": [
+       {
+        "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "sim",
+    "title": "ネットと SIM",
+    "points": [
+     {
+      "text": "トビリシの空港に、携帯の会社の窓口がある。",
+      "src": [
+       {
+        "name": "Wikivoyage「Georgia」",
+        "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "出発前に、アプリで eSIM を設定することもできる。",
+      "src": [
+       {
+        "name": "Wikivoyage「Georgia」",
+        "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "宿・運転手・レストランとの連絡は、WhatsApp が多い。",
+      "src": [
+       {
+        "name": "Wikivoyage「Georgia」",
+        "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "safety",
+    "title": "治安のコツ",
+    "points": [
+     {
+      "text": "野犬が多い。毎年、日本人の旅行者がかまれている。近づかず、触らない。",
+      "src": [
+       {
+        "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "運転は荒く、信号を守らない車も多い。歩くときも、車に気をつける。",
+      "src": [
+       {
+        "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "コテ・アフハジ通りのまわりの店は、観光客向けで、ほかの2倍以上の値と書かれている。",
+      "src": [
+       {
+        "name": "Wikivoyage「Tbilisi」",
+        "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+        "seen": "2026-12-11"
+       }
+      ]
+     },
+     {
+      "text": "水道の水は、飲むには安全といえない。ボトル入りのミネラルウォーターがすすめられている。",
+      "src": [
+       {
+        "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+        "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+        "seen": "2026-12-11"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "phrases",
+    "title": "ジョージア語のひとこと",
+    "phrases": [
+     {
+      "local": "გამარჯობა",
+      "roman": "gamarjoba",
+      "kana": "ガマルジョバ",
+      "ja": "こんにちは"
+     },
+     {
+      "local": "დილა მშვიდობისა",
+      "roman": "dila mshvidobisa",
+      "kana": "ディラ・ムシュヴィドビサ",
+      "ja": "おはようございます"
+     },
+     {
+      "local": "საღამო მშვიდობისა",
+      "roman": "saghamo mshvidobisa",
+      "kana": "サガモ・ムシュヴィドビサ",
+      "ja": "こんばんは"
+     },
+     {
+      "local": "გმადლობთ",
+      "roman": "gmadlobt",
+      "kana": "グマドロブト",
+      "ja": "ありがとう"
+     },
+     {
+      "local": "დიახ",
+      "roman": "diakh",
+      "kana": "ディアフ",
+      "ja": "はい"
+     },
+     {
+      "local": "არა",
+      "roman": "ara",
+      "kana": "アラ",
+      "ja": "いいえ"
+     },
+     {
+      "local": "უკაცრავად",
+      "roman": "ukatsravad",
+      "kana": "ウカツラヴァド",
+      "ja": "すみません（呼びかけ）"
+     },
+     {
+      "local": "თუ შეიძლება",
+      "roman": "tu sheidzleba",
+      "kana": "トゥ・シェイズレバ",
+      "ja": "お願いします"
+     },
+     {
+      "local": "რა ღირს?",
+      "roman": "ra ghirs",
+      "kana": "ラ・ギルス？",
+      "ja": "これはいくらですか？"
+     },
+     {
+      "local": "ნახვამდის",
+      "roman": "nakhvamdis",
+      "kana": "ナフヴァムディス",
+      "ja": "さようなら"
+     }
+    ],
+    "phrases_src": [
+     {
+      "name": "Wikivoyage「Georgian phrasebook」",
+      "url": "https://en.wikivoyage.org/wiki/Georgian_phrasebook",
+      "seen": "2026-12-11"
+     }
+    ]
+   }
+  ],
+  "budget": {
+   "days": [],
+   "extras": []
+  },
+  "packing": [
+   {
+    "key": "passport",
+    "text": "パスポート。日本の人は、1年以内の滞在なら査証が要らない。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "key": "coat",
+    "text": "冬の上着。1月の平年の最高気温は6.9℃、最低は−0.6℃。",
+    "src": [
+     {
+      "name": "Wikipedia「Tbilisi」",
+      "url": "https://en.wikipedia.org/wiki/Tbilisi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "key": "boots",
+    "text": "歩きやすい靴。旧市街とナリカラ要塞は坂が多く、歩道は荒れた所もある。",
+    "src": [
+     {
+      "name": "Wikivoyage「Tbilisi」",
+      "url": "https://en.wikivoyage.org/wiki/Tbilisi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "key": "bottle",
+    "text": "水のボトル。水道の水は、飲むには安全といえない。ボトル入りのミネラルウォーターがすすめられている。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "key": "insurance",
+    "text": "海外旅行の保険。医療機器は十分でなく、英語が通じる病院はほとんどない。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+      "seen": "2026-12-11"
+     }
+    ]
+   }
+  ],
+  "climate": {
+   "where": "トビリシ（1991〜2020年の平年値）",
+   "src": [
+    {
+     "name": "Wikipedia「Tbilisi」",
+     "url": "https://en.wikipedia.org/wiki/Tbilisi",
+     "seen": "2026-12-11"
+    }
+   ],
+   "months": [
+    {
+     "month": "1月",
+     "high": 6.9,
+     "low": -0.6,
+     "rain_mm": 16.4
+    },
+    {
+     "month": "2月",
+     "high": 8.4,
+     "low": 0.2,
+     "rain_mm": 18.2
+    },
+    {
+     "month": "3月",
+     "high": 13.2,
+     "low": 4.0,
+     "rain_mm": 29.1
+    },
+    {
+     "month": "4月",
+     "high": 18.6,
+     "low": 8.4,
+     "rain_mm": 63.8
+    },
+    {
+     "month": "5月",
+     "high": 23.7,
+     "low": 13.2,
+     "rain_mm": 82.9
+    },
+    {
+     "month": "6月",
+     "high": 28.5,
+     "low": 17.3,
+     "rain_mm": 84.0
+    },
+    {
+     "month": "7月",
+     "high": 31.5,
+     "low": 20.4,
+     "rain_mm": 41.6
+    },
+    {
+     "month": "8月",
+     "high": 31.9,
+     "low": 20.3,
+     "rain_mm": 39.4
+    },
+    {
+     "month": "9月",
+     "high": 26.2,
+     "low": 15.9,
+     "rain_mm": 34.8
+    },
+    {
+     "month": "10月",
+     "high": 20.0,
+     "low": 11.0,
+     "rain_mm": 46.3
+    },
+    {
+     "month": "11月",
+     "high": 12.6,
+     "low": 4.7,
+     "rain_mm": 34.2
+    },
+    {
+     "month": "12月",
+     "high": 8.1,
+     "low": 1.2,
+     "rain_mm": 20.8
+    }
+   ]
+  },
+  "emergency": {
+   "numbers": [
+    {
+     "no": "112",
+     "what": "警察・救急・消防",
+     "src": [
+      {
+       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+       "seen": "2026-12-11"
+      }
+     ]
+    }
+   ],
+   "embassy": {
+    "name": "在ジョージア日本国大使館",
+    "exists": true,
+    "address": "64b Ilia Chavchavadze Avenue, Tbilisi 0162（9階）",
+    "tel": "（国番号995）32-275-2111",
+    "url": "https://www.ge.emb-japan.go.jp/itprtop_ja/index.html",
+    "text": "大使館は、トビリシにある。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+      "seen": "2026-12-11"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=Embassy+of+Japan+in+Georgia+Tbilisi"
+   },
+   "water": {
+    "text": "水道の水は、飲むには安全といえない。ボトル入りのミネラルウォーターがすすめられている。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+      "seen": "2026-12-11"
+     }
+    ]
+   }
+  },
+  "holidays": {
+   "text": "1980年に、ソ連で初めて公認のロック・フェスティバルがトビリシで開かれた。祭りの日は現地で確かめる。",
+   "src": [
+    {
+     "name": "Wikipedia「Tbilisi」",
+     "url": "https://en.wikipedia.org/wiki/Tbilisi",
+     "seen": "2026-12-11"
+    }
+   ]
+  },
+  "time": {
+   "text": "ジョージアは UTC+4 で、日本より5時間遅い。",
+   "src": [
+    {
+     "name": "Wikipedia「Tbilisi」",
+     "url": "https://en.wikipedia.org/wiki/Tbilisi",
+     "seen": "2026-12-11"
+    }
+   ]
+  }
+ },
+ "unknown": [
+  {
+   "what": "ロープウェイ・ケーブルカー・ムタツミンダ公園の入場の運賃と運行時間",
+   "why": "Wikivoyage の値段は日付が無い（公園の入場カード2ラリ・ケーブルカー片道10ラリ）。2024年以降の出どころが見つからなかった"
+  },
+  {
+   "what": "硫黄温泉の入浴料と、いま開いている浴場",
+   "why": "2024年以降の値段の出どころが見つからなかった。浴場ごとの営業は、行く前に確かめる"
+  },
+  {
+   "what": "ドライブリッジの蚤の市がひらく日",
+   "why": "Wikivoyage は「毎週土曜、近ごろは日没まで毎日らしい」と書くだけで、更新日が無い"
+  },
+  {
+   "what": "空港バス337番の運賃と運行時間",
+   "why": "Wikivoyage の書き込みは2022〜2023年。2024年以降の出どころが見つからなかった"
+  },
+  {
+   "what": "地下鉄・市バスの運賃と、使うカード",
+   "why": "2024年以降の出どころが見つからなかった。予算の欄に運賃を載せていない"
+  },
+  {
+   "what": "ジョージア国立博物館の入館料と開館日",
+   "why": "Wikivoyage の値段は2018年10月の更新。2024年以降の出どころが見つからなかった"
+  },
+  {
+   "what": "店の品書きの値段",
+   "why": "wander-lush は店ごとの品の名前だけを挙げ、値段を書いていない。店は品の名前だけを載せた（品書きの全部ではない）"
+  },
+  {
+   "what": "店の営業時間といまも開いているか",
+   "why": "wander-lush は2026年12月2日の更新だが、店の営業時間は載っていない。カフェ・ダフナは2か所の店がある（旧市街とドライブリッジのそば）。座標はドライブリッジのそばの店の点"
+  },
+  {
+   "what": "アシ・ヒンカリの旧市街の店の座標",
+   "why": "OpenStreetMap の点は「アシ・ヒンカリ」だが、住所がエルサレム広場かは、出どころで確かめていない。旧市街の店として載せた"
+  },
+  {
+   "what": "カルチュラリウム・ハシェリア・ギオルゴビストヴェ・ゴビの座標",
+   "why": "wander-lush は店の名前を挙げるが、OpenStreetMap で点が見つからず、店に入れていない。ほかの9軒は点が見つかった"
+  },
+  {
+   "what": "デゼルテリ市場の営業時間",
+   "why": "Wikivoyage の更新は2019年10月。営業時間の出どころが見つからなかった"
+  },
+  {
+   "what": "ファブリカがいま開いているか",
+   "why": "Wikivoyage の更新は2022年10月。2024年以降の出どころが見つからなかった"
+  },
+  {
+   "what": "ムツヘタ・シグナギへの乗合バン（マルシュルートカ）の運賃と時刻",
+   "why": "Wikivoyage の値段は2018年の更新（シグナギ行きはサムゴリ駅から）。2024年以降の出どころが見つからなかった"
+  },
+  {
+   "what": "ガブリアゼ人形劇場の時計塔の仕組みと見られる時刻",
+   "why": "出どころが、劇場の名前と住所（シャヴテリ通り13番）だけで、時計塔の説明を書いていない。見たいものの文は、劇場の紹介だけにした"
+  },
+  {
+   "what": "ジョージアの年代記への行き方",
+   "why": "Wikivoyage は景色と作りだけを書き、行き方が無い。トビリシ湖のそばの丘とだけ書いた"
+  }
+ ],
+ "shorts": {
+  "src": [
+   {
+    "name": "site/content/shorts.ts の章（チャンネルのショートのタブから焼いたもの）",
+    "url": "https://www.youtube.com/channel/UCCwutAH6ieHNvdyJAfSld7w/shorts",
+    "seen": "2026-12-11"
+   }
+  ],
+  "items": []
+ }
+}
