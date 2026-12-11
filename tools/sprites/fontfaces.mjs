@@ -13,12 +13,24 @@
  * `node:fs` しか要らない。**`playwright-core` を import しないこと**が、
  * 毎 PR で走る見張りから読める条件（`tools/sprites/node_modules` は CI に入らない）。
  */
-import { readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fromRoot } from "./repo.mjs";
 
 export const CSS = fromRoot("site/app/css/fonts.css");
 export const FONTS = fromRoot("site/public/fonts");
+/** 面ひとりぶんの1枚（`tools/fonts/subset.py` の `solo_css_href()`）。全面の `fonts.css` には入れない */
+export const SOLO_DIR = fromRoot("site/public/fonts/solo");
+
+/** 面ごとの1枚を、ファイル名順に全部つなぐ（無ければ空） */
+export function soloCssText() {
+  if (!existsSync(SOLO_DIR)) return "";
+  return readdirSync(SOLO_DIR).filter((n) => n.endsWith(".css")).sort()
+    .map((n) => readFileSync(join(SOLO_DIR, n), "utf8")).join("\n");
+}
+
+/** 全面の `fonts.css` と、面ごとの1枚をつないだもの。**数える側はこれを読む**（どの1本から出るかは、どちらに書いてあっても同じ） */
+export const allCss = () => readFileSync(CSS, "utf8") + "\n" + soloCssText();
 
 /**
  * ブラウザが**DOM に字が無いまま**描くもの。`tools/fonts/subset.py` の `STRUT`
@@ -41,7 +53,7 @@ export const FAMILY = "Maru Island";
  * @param {string} [css] 読み込み済みの中身（対照から渡す用）
  * @returns {{family:string,w:number,url:string,ranges:[number,number][],bytes:number|null}[]}
  */
-export function faces(css = readFileSync(CSS, "utf8")) {
+export function faces(css = allCss()) {
   const out = [];
   for (const m of css.matchAll(/@font-face\s*\{([^}]*)\}/g)) {
     const body = m[1];
@@ -71,7 +83,7 @@ const SOLO_RULE_RE =
  * 読む側（`fontbudget_selftest.mjs`）が書き出しで当てる。
  * @param {string} [css]
  */
-export function soloRules(css = readFileSync(CSS, "utf8")) {
+export function soloRules(css = allCss()) {
   const out = new Map();
   for (const m of css.matchAll(SOLO_RULE_RE)) out.set(m[1], m[2]);
   return out;

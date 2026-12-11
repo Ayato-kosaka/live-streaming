@@ -128,7 +128,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { COLLECT, NEAR, pageKeys } from "./fontweigh.mjs";
 import { DIST } from "./islepages.mjs";
-import { FAMILY, faces, picker, soloRules } from "./fontfaces.mjs";
+import { CSS as FONTS_CSS, FAMILY, faces, picker, soloRules } from "./fontfaces.mjs";
 import { loadRedirects, redirectOf } from "./routemoves.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -362,13 +362,74 @@ function soloScope(rules, html, break_) {
     let h = html.get(page);
     if (h == null) { bad.push(`ひとりぶんの面 ${page} が書き出しに無い`); continue; }
     if (break_ === "nocanon") h = h.replace(/<link rel="canonical"[^>]*>/g, "");
+    /* その面が、自分の1枚を読んでいるか。**一覧（`app/_solo/solo-pages.ts`）と layout の繋ぎが
+       切れると、面は書体の宣言を1つも持たないまま出る**（字は端末の書体に落ちる。赤くならない） */
+    if (break_ === "nolink") h = h.replace(/<link[^>]*\/fonts\/solo\/[^>]*>/g, "");
+    const want = `/fonts/solo/${page.replace(/\//g, "_")}.css`;
+    const links = h.match(/<link\b[^>]*>/g) || [];
+    if (!links.some((l) => /rel="stylesheet"/.test(l) && l.includes(`href="${want}"`))) {
+      bad.push(`${page} の書き出しに ${want} を読む <link rel="stylesheet"> が無い（面は自分の書体の宣言を持たず、字は端末の書体に落ちる）`);
+    }
     const href = (h.match(/<link rel="canonical" href="([^"]*)"/) || [])[1];
     if (!href || !href.endsWith(`/${page}`)) {
       bad.push(`${page} の書き出しの canonical が ${href ?? "無い"}（fonts.css の当たり判定 \`href$="/${page}"\` が当たらず、面はふだんの束を引く）`);
     }
   }
+  /* ひとりぶんでない面が、1枚を読んでいない（読むと、使わない書体の宣言まで払う） */
+  for (const [page, h] of html) {
+    if (!rules.has(page) && h.includes("/fonts/solo/")) bad.push(`${page} はひとりぶんの面ではないのに、面ごとの1枚を読んでいる`);
+  }
   return bad;
 }
+
+/**
+ * **面を足しても、全面の CSS は太らない。**
+ *
+ * 面ひとりぶん（`SOLO`）の @font-face と当たり判定は、面ごとの1枚（`site/public/fonts/solo/`）に
+ * あって、全面の `fonts.css` には1つも無いこと。全面の `fonts.css` はどの面も払うので、
+ * ここに1面ぶん（太さ3本）入るたびに、トップまで +数百B ずつ太る。106面が入っていた日に、
+ * 12面ぶんでトップの最初の1画面が上限（810KB）を越えた（2026-12-11）。
+ *
+ * 見るのは3つ: (1) `fonts.css` に、ふだんの家族（`Maru Island`）以外の @font-face と、
+ * 当たり判定（`:has(`）が無い (2) @font-face が束の数を越えていない（束は太さ×12＋冷たい束＋STRUT のほか増えない）
+ * (3) 面の一覧（`solo-pages.ts`）と、面ごとの1枚が過不足なく揃っている。
+ *
+ * @param css 全面の `fonts.css` の中身
+ * @param solo 面ごとの1枚で読めた当たり判定（`soloRules()`）
+ * @param list `solo-pages.ts` が持つ面
+ * @param break_ "bloat"（全面の CSS に1面ぶんを入れる）
+ */
+function globalLean(css, solo, list, break_) {
+  const bad = [];
+  let text = css;
+  if (break_ === "bloat") {
+    // 面を1つ足して、焼き直した日の姿（1面ぶんの @font-face と当たり判定を全面の CSS へ）
+    const page = [...solo.keys()][0] ?? "travel/x/y";
+    text += `\n@font-face {\n  font-family: "${FAMILY} ${page}";\n  font-weight: 400;\n  src: url("/fonts/maru-${page.replace(/\//g, "_")}-400.woff2") format("woff2");\n  unicode-range: U+21;\n}\n:root:has(link[rel="canonical"][href$="/${page}"]) body {\n  font-family: "${FAMILY} ${page}", var(--font-body);\n}\n`;
+  }
+  const own = faces(text).filter((f) => f.family !== FAMILY);
+  if (own.length) bad.push(`全面の fonts.css に面ひとりぶんの @font-face が ${own.length}本ある（${[...new Set(own.map((f) => f.family))].slice(0, 3).join(" / ")} ほか。面を足すたびに全面が太る）`);
+  const has = (text.match(/:root:has\(/g) || []).length;
+  if (has) bad.push(`全面の fonts.css に当たり判定（:root:has(…)）が ${has}本ある（面ごとの1枚に置く）`);
+  const n = faces(text).length;
+  if (n > FACE_CAP) bad.push(`全面の fonts.css の @font-face が ${n}本（上限 ${FACE_CAP}本。束の数を越えて増えている）`);
+  const lack = [...solo.keys()].filter((p) => !list.has(p));
+  const extra = [...list].filter((p) => !solo.has(p));
+  if (lack.length) bad.push(`面ごとの1枚はあるのに solo-pages.ts に無い面 ${lack.length}（${lack.slice(0, 2).join(" / ")}）。面は1枚を読まない`);
+  if (extra.length) bad.push(`solo-pages.ts にあるのに面ごとの1枚が無い面 ${extra.length}（${extra.slice(0, 2).join(" / ")}）。読みに行って 404 になる`);
+  return bad;
+}
+
+/** `site/app/_solo/solo-pages.ts`（`subset.py` が書く）が持つ面 */
+function soloList() {
+  try {
+    const t = readFileSync(join(ROOT, "site", "app", "_solo", "solo-pages.ts"), "utf8");
+    return new Set([...t.matchAll(/^\s+"([^"]+)",$/gm)].map((m) => m[1]));
+  } catch { return new Set(); }
+}
+
+/** 全面の `fonts.css` が持てる @font-face の数。束（太さ3×12）と冷たい束・STRUT で 40 本ほど。倍にはならないはず */
+const FACE_CAP = 80;
 
 /* ── 分母。島の面ぜんぶが、表に載っているか（#902） ───────────────── */
 
@@ -668,6 +729,14 @@ if (rules.size) {
   console.log(`  ${bad.length ? "○" : "✕"} glyphless（字形の無い字を束の範囲に1つ足す）→ ${bad.length ? bad[0] : absent[700].size ? "**素通りした。字形の無い字の範囲を見ていない**" : "足す字が無い（700 に字形の無い字が1つも無い）"}`);
   if (!bad.length && absent[700].size) ok = false;
 }
+{
+  /* 面を足しても全面の CSS が太らないこと。**1面ぶんを全面の CSS へ戻したら落ちる**ことを先に見る */
+  const fonts = readFileSync(FONTS_CSS, "utf8");
+  const list = soloList();
+  const bad = globalLean(fonts, rules, list, "bloat");
+  console.log(`  ${bad.length ? "○" : "✕"} bloat（面ひとりぶんを全面の fonts.css に1面ぶん戻す）→ ${bad.length ? bad[0] : "**素通りした。全面の CSS の太りを見ていない**"}`);
+  if (!bad.length) ok = false;
+}
 if (html.size) {
   {
     /* 面の HTML に、その面がまだ払っていない高い1本の字を1つ足す。記録の古さの足が
@@ -711,6 +780,11 @@ if (html.size) {
   if (rules.size) {
     const bad = soloScope(rules, html, "nocanon");
     console.log(`  ${bad.length ? "○" : "✕"} nocanon（ひとりぶんの面から canonical を抜く）→ ${bad.length ? bad[0] : "**素通りした。当たり判定を書き出しで見ていない**"}`);
+    if (!bad.length) ok = false;
+  }
+  if (rules.size) {
+    const bad = soloScope(rules, html, "nolink");
+    console.log(`  ${bad.length ? "○" : "✕"} nolink（ひとりぶんの面の書き出しから、面ごとの1枚を読む <link> を抜く）→ ${bad.length ? bad[0] : "**素通りした。面が自分の1枚を読んでいるかを書き出しで見ていない**"}`);
     if (!bad.length) ok = false;
   }
 }
@@ -762,7 +836,8 @@ const size = judge(rows, "いま", null);
 for (const r of rows.filter((x) => rules.has(x.page))) {
   console.log(`  ひとりぶん  ${r.page} ${(r.bytes / 1024).toFixed(1)}KB（${r.hit.size}本）`);
 }
-const shape = soloShape(seen, all, rules, null).concat(glyphless(all, null));
+const shape = soloShape(seen, all, rules, null).concat(glyphless(all, null))
+  .concat(globalLean(readFileSync(FONTS_CSS, "utf8"), rules, soloList(), null));
 let stale = [];
 if (html.size) {
   const found = staleness(seen, rows, html);
