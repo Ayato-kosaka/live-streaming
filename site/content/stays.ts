@@ -139,7 +139,7 @@ export const STAYS: Stay[] = [
   { country: "azerbaijan", cities: ["baku"], from: "2025-06-29", to: "2025-07-18" },
   {
     country: "georgia",
-    cities: ["トビリシ", "クタイシ", "ズグディディ", "メスティア", "kazbegi", "ボルジョミ", "バトゥミ"],
+    cities: ["tbilisi", "クタイシ", "ズグディディ", "メスティア", "kazbegi", "ボルジョミ", "バトゥミ"],
     from: "2025-07-19",
     to: "2026-04-18",
   },
@@ -160,10 +160,17 @@ export const STAYS: Stay[] = [
      （`docs/island-misses.md` #24）。 */
   {
     country: "georgia",
-    cities: ["トビリシ", "kazbegi"],
+    cities: ["tbilisi", "kazbegi"],
     from: "2026-05-23",
     to: "2026-09-11",
     guides: [
+      {
+        name: "ジョージア・トビリシ",
+        city: "tbilisi",
+        /* 頭はトビリシの面の表紙と同じキャッチ（`content/guidebook/georgia-tbilisi.ts` の `lead`）。後ろは面の題と同じ */
+        lead: "「コーカサスの真珠」と称えられた街。観光ガイドと見どころマップ",
+        icon: "oldtown",
+      },
       {
         name: "ジョージア・カズベキ",
         city: "kazbegi",
