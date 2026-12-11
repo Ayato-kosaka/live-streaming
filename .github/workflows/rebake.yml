@@ -86,7 +86,7 @@ name: 島の数字を焼き直す
 # `onThisDay.ts` の件数は1件も減らず、**場所の字だけが61%の日から消える**。
 # だから「中身が埋まっている割合」も一緒に見ている。
 #
-# ## 毎晩ひとりでに回すもの（**この11本だけ**）
+# ## 毎晩ひとりでに回すもの（**この12本だけ**）
 #
 #   build_chapter_stats   chapterStats.ts / chapterStreams.ts
 #   build_residents       residents.ts
@@ -99,6 +99,7 @@ name: 島の数字を焼き直す
 #   build_site_stats      site.ts            ※ BigQuery ではなく**公開の口**を読む
 #   nordic_sun            nordicSun.ts       ※ BigQuery も外の口も引かない（計算だけ）
 #   suzuri_residents      suzuriGoods.ts     ※ 公開の売り場と**公開の口**を読む。鍵は要らない
+#   build_kitchen_talk    kitchenTalk.ts     ※ BigQuery から台所の取り置き（`python/data/kitchen_*.json`）を取り直して焼く
 #
 # **`build_monthly` は名簿より後ろでないといけない。** 出席と順位に乗せる絵の id を
 # `site/content/residents.ts` から引く（`icons_by_channel()`）ので、名簿より先に焼くと
@@ -178,18 +179,19 @@ name: 島の数字を焼き直す
 # **2026-05-06 から4ヶ月、1バイトも動かないまま緑だった。**
 # いまは滞在から SQL を組んで BigQuery を引く。
 #
-# ## 手で押したときだけ回せるもの（+1本）
+# ## 台所（`build_kitchen_talk`）は、取り置きごと毎晩取り直す
 #
-#   build_kitchen_talk    kitchenTalk.ts     ※
+# 元は `python/data/kitchen_*.json`（動画ごとの人数・住人・アイコン・チャットの来ない配信）で、
+# **前は人が SQL を流して書き写すだけで、焼き直しは同じものを焼き直していた**
+# （毎晩「BigQuery を引きません」と警告を出したまま放置され、BigQuery を引けないセッションで
+# 足した6品が「0人・0コメント」のまま本番に出ていた）。
+# いまは `--refresh` が BigQuery から4つを取り直してから焼く（1回の SQL は 1GB まで）。
+# **人がやるのは品を `recipes.ts` に足すことと、引用を `kitchen_talk_picks.json` に足すことだけ。**
 #
-# **※ BigQuery を引かない。** 元は `python/data/kitchen_*.json` に置いてある
-# 取り置きなので、回しても**同じものが焼き直るだけで数字は動かない**。
-# 数字を新しくするには、先にその JSON を取り直す必要がある。
-# **毎晩に入れないのはそのため。** 変わらないものを毎晩走らせても、「今日も回った」
-# という緑が増えるだけで、上流が止まっていることが隠れる。
-# 回したときは「BigQuery を引いていない」とログに出す（焼く step）。
-# 人が上流（`recipes.ts` と取り置きの JSON）を新しくしたあとに手で押す。
-# 手順は `/island-fresh` にある。
+# **落ちても他の本を巻き込まない。** 届かない晩は取り置きを前のままにして焼き、
+# 一言残す（`KITCHEN_DOWN`。赤にしない）。書けない中身（0行・大きく縮んだ・1GB 超）と、
+# チャットが来る配信なのに人数が 0 の品が出た晩は、**配り終わったうしろで赤くする**
+# （`KITCHEN_BAD`）。手順は `/island-fresh` の 2-4。
 #
 # 順番は入力の並びではなく**下の ALL の並びで回す**。依存があるため。
 #   - `build_on_this_day` は `streamPeaks.ts` を読む → 先に `build_stream_peaks`
@@ -342,14 +344,14 @@ jobs:
           # cron と同じ扱いにする。**片方だけ手当てすると、繋ぎ替えたあと
           # 毎晩「見るだけ」で走って、緑なのに何も配られない状態になる。**
           if [ "$EVENT" = "schedule" ] || [ "$EVENT" = "workflow_run" ]; then
-            # 毎晩ぶん。**機械だけで答えの決まる11本**を、配るところまで。
+            # 毎晩ぶん。**機械だけで答えの決まる12本**を、配るところまで。
             # **ここは `ALL` とは別の並び。** 下の allowlist に足しただけでは
             # 毎晩には乗らない（あちらの「入力が空なら全部」は、手で押して
             # 入力欄を空にしたときだけ通る道）。**足すときは両方に足す。**
-            echo "REBAKE_IN=build_chapter_stats,build_residents,build_monthly,build_stream_peaks,build_on_this_day,build_city_streams,build_country_stats,build_shorts,build_site_stats,nordic_sun,suzuri_residents" >> "$GITHUB_ENV"
+            echo "REBAKE_IN=build_chapter_stats,build_residents,build_monthly,build_stream_peaks,build_on_this_day,build_city_streams,build_country_stats,build_shorts,build_site_stats,build_kitchen_talk,nordic_sun,suzuri_residents" >> "$GITHUB_ENV"
             echo "REBAKE_DRY=0" >> "$GITHUB_ENV"
             echo "REBAKE_DEPLOY=1" >> "$GITHUB_ENV"
-            echo "毎晩ぶん（$EVENT）: 11本を焼いて、変わっていれば配ります"
+            echo "毎晩ぶん（$EVENT）: 12本を焼いて、変わっていれば配ります"
           else
             echo "REBAKE_IN=$IN_SCRIPTS" >> "$GITHUB_ENV"
             if [ "$IN_DRY" = "false" ]; then
@@ -449,7 +451,10 @@ jobs:
               # 塊の外が動いたら落ちる）。commit の名指しはファイル単位なので、
               # ここに並ぶのはファイルまるごとになる
               build_site_stats)    p="site/content/site.ts" ;;
-              build_kitchen_talk)  p="site/content/kitchenTalk.ts" ;;
+              # **取り置き（`kitchen_*.json`）も一緒に commit する。** 毎晩 BigQuery から
+              # 取り直すので、焼き込みだけ入って取り置きが置いていかれると、次の晩の
+              # 「縮んでいないか」の比べ先と、手で焼く人の手元が食い違う
+              build_kitchen_talk)  p="site/content/kitchenTalk.ts python/data/kitchen_video_stats.json python/data/kitchen_residents.json python/data/kitchen_icons.json python/data/kitchen_no_chat.json" ;;
               # **ここだけ `python/` ではなく `tools/nordic_sun.py`。**
               # BigQuery も外の口も引かない——緯度経度と日付から計算するだけで、
               # 焼く日と焼く街は旅程（`content/nordic.ts`）から引く。
@@ -732,7 +737,7 @@ jobs:
       # 取り置きの JSON を焼き直すだけで、**4ヶ月ぶん凍ったまま毎晩緑だった**。
       # 書いてあることとやっていることが違うと、緑は「今日も回した」しか意味しない。
       # いまは BigQuery を引く（`python/stays.py` の滞在で切る）ので、毎晩ぶんに入れた。
-      # 残った `build_kitchen_talk` は引かないので、回すたびにそう言う。
+      # 台所（`build_kitchen_talk`）も同じ形だったので、いまは BigQuery を引く（`--refresh`）。
       - name: 焼く
         run: |
           set -euo pipefail
@@ -740,8 +745,33 @@ jobs:
             echo "::group::$s"
             case "$s" in
               build_kitchen_talk)
-                echo "::warning::$s は BigQuery を引きません。python/data/kitchen_*.json の焼き直しなので、先にその JSON を取り直さないと数字は動きません"
-                python "python/$s.py" --build ;;
+                # **BigQuery から取り直してから焼く**（`--refresh`）。4つの SQL は
+                # 1回 1GB まで。読んだ量はログに出る。視聴者さんの名前は出さない
+                # （件数・slug・video_id・数字だけ）。
+                #
+                # **落ちても、ここでは止めない。** 止めると同じ晩に焼けた他の本まで
+                # master に入らなくなる（`build_shorts` と同じ考え）。終わりかた:
+                #   0 … 取り直せて、焼けて、空の品も無い
+                #   3 … BigQuery に届かなかった。取り置きは前のままで焼いた（赤にしない）
+                #   4 … 届いたが書けない中身だった。取り置きは前のまま（赤）
+                #   5 … 焼けたが、チャットが来る配信なのに人数が 0 の品がある（赤）
+                #   その他 … 焼けなかった。5つのファイルを前のまま戻す（赤）
+                echo "$s は BigQuery から台所の取り置きを取り直してから焼きます"
+                set +e
+                python "python/$s.py" --refresh
+                rc=$?
+                set -e
+                if [ "$rc" = "3" ]; then
+                  echo "KITCHEN_DOWN=1" >> "$GITHUB_ENV"
+                  echo "::warning::$s は BigQuery に届きませんでした。台所の取り置きは前のままです（赤にはしません）"
+                elif [ "$rc" = "4" ] || [ "$rc" = "5" ]; then
+                  echo "KITCHEN_BAD=1" >> "$GITHUB_ENV"
+                  echo "::warning::$s は取り置きを新しくできないか、空の品が残っています。run の最後で赤くします"
+                elif [ "$rc" != "0" ]; then
+                  git checkout -- site/content/kitchenTalk.ts python/data/kitchen_video_stats.json python/data/kitchen_residents.json python/data/kitchen_icons.json python/data/kitchen_no_chat.json || true
+                  echo "KITCHEN_BAD=1" >> "$GITHUB_ENV"
+                  echo "::warning::$s が落ちました（終了コード $rc）。台所は前のまま戻しました。run の最後で赤くします"
+                fi ;;
               build_monthly)
                 # **`--build` が要る。** 付けないと1バイトも書かずに 2 で帰るので、
                 # 既定の枝（引数なし）に落とすとこの step ごと落ちる。
@@ -1344,9 +1374,7 @@ jobs:
                        num=r'^\s{2}"[^"]+": \[(?!0\.0, 0\.0, 1\.0, 1\.0,)[^\n\]]+\]',
                        den=r'^\s{2}"[^"]+": \['),
               ],
-              # 料理の吹き出しは**手で押したときしか回らない**（BigQuery を引かず、取り置きの
-              # JSON を焼き直すだけ。毎晩に乗せない理由は `python/shrink_guard_selftest.py` の
-              # `NOT_NIGHTLY`）。見る人がいる場面だが、**同じ形でそろえておく**
+              # 料理の吹き出しは毎晩 BigQuery から取り直して焼く（`--refresh`）
               "kitchenTalk.ts": [
                   rule("料理", FLOOR, 0.95, r"people: (\d+)"),
                   rule("引用", FLOOR, 0.9, r"\btext: "),
@@ -1764,7 +1792,7 @@ jobs:
               "characterBox.ts": (0, "名簿に誰も入らない月がある。日ではなく"
                                      "**名簿に居て箱の無い人**で見る"
                                      "（`python/stale_content_watch.py` の KEYS。日数を2か所に置かない）"),
-              "kitchenTalk.ts": (0, "上流が人（recipes.ts と手で選ぶ引用）。BigQuery を引かない"),
+              "kitchenTalk.ts": (0, "上流が人（recipes.ts と手で選ぶ引用）。数字は毎晩 BigQuery から入る"),
               "nordicSun.ts": (0, "旅程（nordic.ts）が1日ものびない限り、同じ表が焼ける。"
                                   "**日ではなく、旅程の日が全部焼かれているか**で見る"
                                   "（`python/stale_content_watch.py` の KEYS。日数を2か所に置かない）"),
@@ -2398,6 +2426,48 @@ jobs:
             echo "1晩なら向こうの都合です。**何晩も続いたら、取りかたのほうを見てください**"
             echo "（\`python/build_shorts.py\`。ショートは4ヶ月出ない期間が実際にあるので、"
             echo "日数の凍り見張りは付けていません。届いたかどうかだけ、ここで言っています）。"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # **台所の取り置きを取り直せなかった晩・空の品が残った晩を、ここで赤にする。**
+      # commit と deploy のうしろに置くのは上と同じ理由で、止めても入るものが
+      # 増えるわけではなく、同じ晩の数字を道連れにするだけだから（#105）。
+      #
+      # **黙って緑にしない。** 取り置きが置いていかれても画面は赤くならず、
+      # **チャットの書き起こしがあるのに「0人・0コメント」が本番に出る**
+      # （2026-12、BigQuery を引けないセッションで足した6品がそうだった）。
+      - name: 台所の数字を取り直せたか
+        if: ${{ !cancelled() && env.KITCHEN_BAD == '1' }}
+        run: |
+          {
+            echo ""
+            echo "### 台所（kitchenTalk.ts）の数字を、取り直せなかったか、空の品が残っています"
+            echo ""
+            echo "落ちた理由は上の「焼く」（build_kitchen_talk）に出ています。よくあるのは3つです。"
+            echo ""
+            echo "1. **BigQuery が 0行を返した・コメント数が半分未満に縮んだ** — 取り込み直しの途中かもしれません。"
+            echo "   取り置きは前のままです。取り込みが落ち着いた晩に直ります"
+            echo "2. **チャットが来る配信なのに人数が 0 の品** — 作った日の配信が未取り込みです。"
+            echo "   取り込みを見てください（\`/nightly-check\`）。YouTube 側にチャットの記録そのものが無い配信は"
+            echo "   \`kitchen_no_chat.json\` に入るので、赤になりません"
+            echo "3. **1GB の上限に当たった** — SQL の読む量が増えています。\`build_kitchen_talk.py\` の SQL を見てください"
+            echo ""
+            echo "**この赤は「落ちた」ではありません。** 焼けたものは master に入れて、配るところまで済んでいます。"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::台所の数字を取り直せなかったか、空の品が残っています"
+          exit 1
+
+      # 届かなかった晩は、赤にしないかわりに**必ず一言残す。**
+      - name: 台所の数字を BigQuery から取れたか
+        if: ${{ !cancelled() && env.KITCHEN_DOWN == '1' }}
+        run: |
+          {
+            echo ""
+            echo "### 台所の数字を BigQuery から取れませんでした"
+            echo ""
+            echo "**取り置き（\`python/data/kitchen_*.json\`）は前のまま**で焼きました。"
+            echo "**落ちたわけではありません。** 1晩なら資格情報か通信の都合です。"
+            echo "**何晩も続いたら**、新しく足した品の数字が入らないままになります——"
+            echo "そのときは \`python/stale_content_watch.py\` が空の品を名指しで赤くします。"
           } >> "$GITHUB_STEP_SUMMARY"
 
       # **受け皿の数字を焼けなかった晩を、ここで赤にする。**

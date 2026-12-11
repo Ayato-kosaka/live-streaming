@@ -103,6 +103,7 @@
 | 2026-12-05 | **ケルンを検索に出した**（入口の面 `/travel/germany/cologne`・記事 `cologne/{arrival,cathedral,airport}` の公開前の印を外した。記事だけの街で、本文は配信の facts から、表紙はあやと島カードの写真。ベルリンは議事録が無く書いていない。運営が本番の390幅と重い見張りを見て決めた。#1537） |
 | 2026-12-10 | **リエージュを検索に出した**（入口の面 `/travel/belgium/liege`・記事 `liege/{waffle,walk,outdoors}` の公開前の印を外した。記事だけの街で、本文は配信の facts から。運営が本番の390幅（5面とも横あふれ0・壊れた絵0）と重い見張りを見て決めた。2024年のブリュッセルは別に書く。#1537） |
 | 2026-12-10 | **ロンドンとイギリス6街を検索に出した**（ガイド `/travel/uk/london`、国の面 `/travel/uk`、入口の面 `/travel/uk/{birmingham,liverpool,chester,glasgow,bath,bristol}`・記事 `birmingham/balti` `liverpool/dock` `chester/walls` `glasgow/walk` `bath/roman-baths` `bristol/walk` の公開前の印を外した。行った街（2025-01〜03）。ロンドンは運営が本番の390幅・型の数・見張りを見て、確かめ表6行とも合格で出した。ロンドンの「行った」記事 `london/guard`（衛兵交代式）も同じ PR で印を外した。#1535・#1363）
+| 2026-12-10 | **フランス（南フランス・パリ）を検索に出した**（入口の面 `/travel/france/{south-france,paris}`・記事 `south-france/{villages,baux-collioure}`・`paris/{arrival,walk,baguette,seine-cruise,first-week}` の公開前の印を外した。記事だけの街で、本文は配信の facts から。運営が本番の390幅と重い見張りを見て決めた。#1537） |
 
 
 ---
