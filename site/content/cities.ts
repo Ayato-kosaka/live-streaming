@@ -54,6 +54,8 @@ export const CITIES: CityRow[] = [
   { country: "albania", slug: "tirana", name: "ティラナ" },
   /* 行った街（2025-03-30〜04-13）。過ぎた国なので付箋と島の板は無い。2026-12-05 に運営が本番の390幅と確かめ表（`.claude/skills/city-guide/review.md`）で見て公開前の印を外した */
   { country: "turkey", slug: "istanbul", name: "イスタンブール" },
+  /* 過ぎた国の街（2025-01-03〜03-03）。付箋と島の板は無い。2026-12-10 に運営が本番の390幅と確かめ表（`.claude/skills/city-guide/review.md`）で見て公開前の印を外した */
+  { country: "uk", slug: "london", name: "ロンドン" },
   /* 行った街（2026-04-19〜04-28・05-10〜05-23）。運営が本番の390幅と確かめ表（`.claude/skills/city-guide/review.md`）で見て、2026-11-23 に公開前の印を外した */
   { country: "armenia", slug: "yerevan", name: "エレバン" },
   /* 行った街（2025-05-09〜05-14）。運営が本番の390幅と確かめ表（`.claude/skills/city-guide/review.md`）で見て公開した（2026-12-05 に公開前の印を外した） */
@@ -72,22 +74,32 @@ export const CITIES: CityRow[] = [
   { country: "cyprus", slug: "larnaca", name: "ラルナカ", entry: true },
   /* 行った街（2025-05-27〜06-25）のうちペトラ。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。公開前の印を付けておき、運営が出すときに外す */
   /* 行った街（2025-03-04〜03-19 のうち南フランスとパリ）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。
-     ルーアンとモン・サン・ミシェルは記事に届く厚さが無く、街の面を作らない。南フランスは街ごとでは800字に届かず、ニースからコリウールまでを1つにまとめた。公開前の印を付けておき、運営が出すときに外す */
-  { country: "france", slug: "south-france", name: "南フランス", entry: true, draft: true },
-  { country: "france", slug: "paris", name: "パリ", entry: true, draft: true },
+     ルーアンとモン・サン・ミシェルは記事に届く厚さが無く、街の面を作らない。南フランスは街ごとでは800字に届かず、ニースからコリウールまでを1つにまとめた。2026-12-10 に公開した */
+  { country: "france", slug: "south-france", name: "南フランス", entry: true },
+  { country: "france", slug: "paris", name: "パリ", entry: true },
   { country: "jordan", slug: "amman", name: "アンマン", entry: true },
   { country: "jordan", slug: "petra", name: "ペトラ", entry: true },
   { country: "jordan", slug: "dead-sea", name: "死海", entry: true },
   /* 行った街（2025-06-29〜07-18 のうちバクー）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。
      公開の記事が1本以上になってから、運営が本番を見て印を外す */
   { country: "azerbaijan", slug: "baku", name: "バクー", entry: true },
+  /* 行った街（2025-01-03〜03-03 のうちグラスゴー・リバプール・チェスター・バーミンガム・バース・ブリストル）。ガイドは書かず記事だけ（入口の面。#1535・ADR 0045）。
+     公開前の印は 2026-12-10 に外した（運営が本番を見て） */
+  { country: "uk", slug: "birmingham", name: "バーミンガム", entry: true },
+  { country: "uk", slug: "liverpool", name: "リバプール", entry: true },
+  { country: "uk", slug: "chester", name: "チェスター", entry: true },
+  { country: "uk", slug: "glasgow", name: "グラスゴー", entry: true },
+  { country: "uk", slug: "bath", name: "バース", entry: true },
+  { country: "uk", slug: "bristol", name: "ブリストル", entry: true },
   /* 行った街（2025-03-21〜03-27）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。公開前の印を付けておき、運営が出すときに外す */
   /* 行った街（2024-11-13〜11-18。ヨーロッパ周遊の1回目）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。公開前の印を付けておき、運営が出すときに外す */
   { country: "belgium", slug: "brussels", name: "ブリュッセル", entry: true },
   { country: "belgium", slug: "liege", name: "リエージュ", entry: true },
   /* 行った街（2025-03-28〜03-30 のうちケルン）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。
-     ベルリン（2024-12）は議事録がまだ無く、街の面を作らない。公開前の印を付けておき、運営が出すときに外す */
+     2026-12-10 に公開した（#1615）。ベルリン（2024-12）は別の行 */
   { country: "germany", slug: "cologne", name: "ケルン", entry: true },
+  /* 行った街（2024-12-10〜12-25 のうちベルリン）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。公開前の印を付けておき、運営が出すときに外す */
+  { country: "germany", slug: "berlin", name: "ベルリン", entry: true, draft: true },
 ];
 
 /** 名簿の街。無ければ `undefined` */

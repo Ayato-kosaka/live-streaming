@@ -1,0 +1,362 @@
+{
+ "bigben": {
+  "q": "Elizabeth Tower, Westminster, London",
+  "lat": 51.500694,
+  "lon": -0.124575,
+  "name": "Elizabeth Tower",
+  "osm": "https://www.openstreetmap.org/way/123557148",
+  "type": "yes",
+  "addr": "Elizabeth Tower, Bridge Street, Westminster, Millbank, City of Westminster, Londra, Anglia, SW1A 2JR, Regatul Unit al Ma"
+ },
+ "parliament": {
+  "q": "Palace of Westminster, London",
+  "lat": 51.499387,
+  "lon": -0.124481,
+  "name": "Palatul Westminster",
+  "osm": "https://www.openstreetmap.org/relation/1567699",
+  "type": "government",
+  "addr": "Palatul Westminster, The Terrace, Westminster, Millbank, City of Westminster, Londra, Anglia, SW1A 0AA, Regatul Unit al "
+ },
+ "westabbey": {
+  "q": "Westminster Abbey, London",
+  "lat": 51.499399,
+  "lon": -0.127391,
+  "name": "Westminster Abbey",
+  "osm": "https://www.openstreetmap.org/way/364313092",
+  "type": "place_of_worship",
+  "addr": "Westminster Abbey, 20, Dean's Yard, Westminster, Millbank, City of Westminster, Londra, Anglia, SW1P 3PA, Regatul Unit a"
+ },
+ "tower": {
+  "q": "Tower of London",
+  "lat": 51.508217,
+  "lon": -0.076188,
+  "name": "Tower of London",
+  "osm": "https://www.openstreetmap.org/way/370870741",
+  "type": "castle",
+  "addr": "Tower of London, Tower Hill, East Smithfield, Tower Hill, Whitechapel, London Borough of Tower Hamlets, Londra, Anglia, "
+ },
+ "towerbridge": {
+  "q": "Tower Bridge, London",
+  "lat": 51.505516,
+  "lon": -0.075367,
+  "name": "Tower Bridge",
+  "osm": "https://www.openstreetmap.org/way/378541210",
+  "type": "bridge",
+  "addr": "Tower Bridge, Tower Wharf, East Smithfield, Tower Hill, Wapping, London Borough of Tower Hamlets, Londra, Anglia, EC3N 4"
+ },
+ "bm": {
+  "q": "British Museum, Great Russell Street, London",
+  "lat": 51.519312,
+  "lon": -0.126705,
+  "name": "Muzeul Britanic",
+  "osm": "https://www.openstreetmap.org/relation/177044",
+  "type": "museum",
+  "addr": "Muzeul Britanic, Great Russell Street, St Giles, Bloomsbury, Camden, Londra, Anglia, WC1B 3DG, Regatul Unit al Marii Bri"
+ },
+ "buckingham": {
+  "q": "Buckingham Palace, London",
+  "lat": 51.500835,
+  "lon": -0.143005,
+  "name": "Palatul Buckingham",
+  "osm": "https://www.openstreetmap.org/relation/5208404",
+  "type": "palace",
+  "addr": "Palatul Buckingham, Buckingham Gate, Victoria, City of Westminster, Londra, Anglia, SW1A 1AA, Regatul Unit al Marii Brit"
+ },
+ "stpauls": {
+  "q": "St Paul's Cathedral, London",
+  "lat": 51.513787,
+  "lon": -0.098451,
+  "name": "St Paul's Cathedral",
+  "osm": "https://www.openstreetmap.org/way/369161987",
+  "type": "place_of_worship",
+  "addr": "St Paul's Cathedral, St Paul's Churchyard, West Smithfield, Blackfriars, City of London, Londra, Anglia, EC4M 8AD, Regat"
+ },
+ "eye": {
+  "q": "London Eye, Westminster Bridge Road",
+  "lat": 51.503342,
+  "lon": -0.119677,
+  "name": "London Eye",
+  "osm": "https://www.openstreetmap.org/way/204068874",
+  "type": "attraction",
+  "addr": "London Eye, Westminster Bridge Road, South Bank, Lambeth, London Borough of Lambeth, Londra, Anglia, SE1 7PB, Regatul Un"
+ },
+ "tate": {
+  "q": "Tate Modern, Bankside, London",
+  "lat": 51.507429,
+  "lon": -0.099342,
+  "name": "Tate Modern",
+  "osm": "https://www.openstreetmap.org/way/24642569",
+  "type": "arts_centre",
+  "addr": "Tate Modern, Bankside, Southwark, London Borough of Southwark, Londra, Anglia, SE1 9TG, Regatul Unit al Marii Britanii ș"
+ },
+ "ng": {
+  "q": "National Gallery, Trafalgar Square, London",
+  "lat": 51.508881,
+  "lon": -0.128383,
+  "name": "National Gallery",
+  "osm": "https://www.openstreetmap.org/way/4372002",
+  "type": "gallery",
+  "addr": "National Gallery, Trafalgar Square, Westminster, Covent Garden, City of Westminster, Londra, Anglia, WC2N 5DN, Regatul U"
+ },
+ "nhm": {
+  "q": "Natural History Museum, Cromwell Road, London",
+  "lat": 51.496511,
+  "lon": -0.176002,
+  "name": "Muzeul de Istorie Naturală",
+  "osm": "https://www.openstreetmap.org/way/24436446",
+  "type": "museum",
+  "addr": "Muzeul de Istorie Naturală, Cromwell Road, Brompton, Kensington and Chelsea, Londra, Anglia, SW7 5BD, Regatul Unit al Ma"
+ },
+ "vam": {
+  "q": "Victoria and Albert Museum, Cromwell Road, London",
+  "lat": 51.496884,
+  "lon": -0.171637,
+  "name": "Victoria and Albert Museum",
+  "osm": "https://www.openstreetmap.org/relation/29795",
+  "type": "museum",
+  "addr": "Victoria and Albert Museum, Cromwell Road, Brompton, Kensington and Chelsea, Londra, Anglia, SW7 2RL, Regatul Unit al Ma"
+ },
+ "shard": {
+  "q": "The Shard, London Bridge Street",
+  "lat": 51.504365,
+  "lon": -0.086474,
+  "name": "The Shard",
+  "osm": "https://www.openstreetmap.org/way/31110737",
+  "type": "yes",
+  "addr": "The Shard, 32, London Bridge Street, London Bridge Quarter, Bermondsey Village, The Borough, London Borough of Southwark"
+ },
+ "borough": {
+  "q": "Borough Market, Southwark Street, London",
+  "lat": 51.505581,
+  "lon": -0.090198,
+  "name": "Borough Market",
+  "osm": "https://www.openstreetmap.org/way/24282400",
+  "type": "marketplace",
+  "addr": "Borough Market, Park Street, Bankside, The Borough, London Borough of Southwark, Londra, Anglia, SE1 9AL, Regatul Unit a"
+ },
+ "covent": {
+  "q": "Covent Garden Market, London",
+  "lat": 51.511979,
+  "lon": -0.122741,
+  "name": "Covent Garden Market",
+  "osm": "https://www.openstreetmap.org/way/633369346",
+  "type": "retail",
+  "addr": "Covent Garden Market, Covent Garden, St Clement Danes, Covent Garden, City of Westminster, Londra, Anglia, WC2E 8AA, Reg"
+ },
+ "trafalgar": {
+  "q": "Trafalgar Square, London",
+  "lat": 51.50845,
+  "lon": -0.12845,
+  "name": "Trafalgar Square",
+  "osm": "https://www.openstreetmap.org/relation/3962877",
+  "type": "square",
+  "addr": "Trafalgar Square, Westminster, Covent Garden, City of Westminster, Londra, Anglia, WC2N 5DN, Regatul Unit al Marii Brita"
+ },
+ "hyde": {
+  "q": "Hyde Park, London",
+  "lat": 51.507489,
+  "lon": -0.162207,
+  "name": "Hyde Park",
+  "osm": "https://www.openstreetmap.org/way/372975520",
+  "type": "park",
+  "addr": "Hyde Park, Knightsbridge, City of Westminster, Londra, Anglia, Regatul Unit al Marii Britanii și al Irlandei de Nord"
+ },
+ "kensington": {
+  "q": "Kensington Palace, London",
+  "lat": 51.505086,
+  "lon": -0.187628,
+  "name": "Kensington Palace",
+  "osm": "https://www.openstreetmap.org/relation/904705",
+  "type": "yes",
+  "addr": "Kensington Palace, Palace Avenue, South Kensington, Kensington and Chelsea, Londra, Anglia, W8 4PX, Regatul Unit al Mari"
+ },
+ "portobello": {
+  "q": "Portobello Road Market, London",
+  "lat": 51.516086,
+  "lon": -0.205117,
+  "name": "Portobello Market",
+  "osm": "https://www.openstreetmap.org/node/3976263603",
+  "type": "marketplace",
+  "addr": "Portobello Market, Portobello Road, Notting Hill, Kensington and Chelsea, Londra, Anglia, W11 1LU, Regatul Unit al Marii"
+ },
+ "camden": {
+  "q": "Camden Lock Market, London",
+  "lat": 51.541263,
+  "lon": -0.146192,
+  "name": "Camden Lock Market",
+  "osm": "https://www.openstreetmap.org/way/104240016",
+  "type": "attraction",
+  "addr": "Camden Lock Market, Camden Lock Place, Primrose Hill, Chalk Farm, Camden, Londra, Anglia, NW1 8AF, Regatul Unit al Marii"
+ },
+ "greenwich": {
+  "q": "Royal Observatory Greenwich, London",
+  "lat": 51.47685,
+  "lon": -0.000532,
+  "name": "Astronomy Centre",
+  "osm": "https://www.openstreetmap.org/way/268533442",
+  "type": "museum",
+  "addr": "Astronomy Centre, Blackheath Avenue, Greenwich Town Centre, East Greenwich, Royal Borough of Greenwich, Londra, Anglia, "
+ },
+ "kew": {
+  "q": "Royal Botanic Gardens, Kew",
+  "lat": 51.483291,
+  "lon": -0.293095,
+  "name": "The Orangery",
+  "osm": "https://www.openstreetmap.org/way/4806023",
+  "type": "restaurant",
+  "addr": "The Orangery, Kew Green, Kew, Richmond upon Thames, Londra, Anglia, TW9 3AB, Regatul Unit al Marii Britanii și al Irland"
+ },
+ "piccadilly": {
+  "q": "Piccadilly Circus, London",
+  "lat": 51.510138,
+  "lon": -0.133936,
+  "name": "Piccadilly Circus",
+  "osm": "https://www.openstreetmap.org/relation/8250949",
+  "type": "pedestrian",
+  "addr": "Piccadilly Circus, St. James's, East Marylebone, Covent Garden, City of Westminster, Londra, Anglia, W1J 0DA, Regatul Un"
+ },
+ "belfast": {
+  "q": "HMS Belfast, Morgan's Lane, London",
+  "lat": 51.506078,
+  "lon": -0.081447,
+  "name": "The Bar at HMS Belfast",
+  "osm": "https://www.openstreetmap.org/node/4559315025",
+  "type": "bar",
+  "addr": "The Bar at HMS Belfast, Morgan's Lane, More London, Bermondsey Village, The Borough, London Borough of Southwark, Londra"
+ },
+ "globe": {
+  "q": "Shakespeare's Globe, New Globe Walk, London",
+  "lat": 51.508121,
+  "lon": -0.097186,
+  "name": "Shakespeare's Globe",
+  "osm": "https://www.openstreetmap.org/relation/1239793",
+  "type": "theatre",
+  "addr": "Shakespeare's Globe, 21, New Globe Walk, Bankside, Southwark, London Borough of Southwark, Londra, Anglia, SE1 9DT, Rega"
+ },
+ "hampton": {
+  "q": "Hampton Court Palace",
+  "lat": 51.403684,
+  "lon": -0.337696,
+  "name": "Hampton Court Palace",
+  "osm": "https://www.openstreetmap.org/relation/21104",
+  "type": "palace",
+  "addr": "Hampton Court Palace, Tennis Court Lane, Hampton Wick, Richmond upon Thames, Londra, Anglia, KT8 9AU, Regatul Unit al Ma"
+ },
+ "rock": {
+  "q": "Rock & Sole Plaice, Endell Street, London",
+  "lat": 51.514805,
+  "lon": -0.125181,
+  "name": "Rock & Sole Plaice",
+  "osm": "https://www.openstreetmap.org/way/148511933",
+  "type": "fast_food",
+  "addr": "Rock & Sole Plaice, 47, Endell Street, Seven Dials, Bloomsbury, Camden, Londra, Anglia, WC2H 9AJ, Regatul Unit al Marii "
+ },
+ "manze": {
+  "q": "M. Manze, Tower Bridge Road, London",
+  "lat": 51.496338,
+  "lon": -0.082749,
+  "name": "M. Manze",
+  "osm": "https://www.openstreetmap.org/node/677316017",
+  "type": "restaurant",
+  "addr": "M. Manze, 87, Tower Bridge Road, Purbrook Estate, Bermondsey Village, Walworth, London Borough of Southwark, Londra, Ang"
+ },
+ "bertaux": {
+  "q": "Maison Bertaux, Greek Street, London",
+  "lat": 51.513315,
+  "lon": -0.130199,
+  "name": "Maison Bertaux",
+  "osm": "https://www.openstreetmap.org/way/349935005",
+  "type": "cafe",
+  "addr": "Maison Bertaux, 28, Greek Street, Soho, City of Westminster, Londra, Anglia, W1D 5DQ, Regatul Unit al Marii Britanii și "
+ },
+ "churchill": {
+  "q": "The Churchill Arms, Kensington Church Street, London",
+  "lat": 51.506878,
+  "lon": -0.194869,
+  "name": "The Churchill Arms",
+  "osm": "https://www.openstreetmap.org/way/192794336",
+  "type": "pub",
+  "addr": "The Churchill Arms, 119, Kensington Church Street, Kensington, Kensington and Chelsea, Londra, Anglia, W8 4BY, Regatul U"
+ },
+ "monmouth": {
+  "q": "Monmouth Coffee Company, Monmouth Street, London",
+  "lat": 51.514366,
+  "lon": -0.1268,
+  "name": "Monmouth Coffee Company",
+  "osm": "https://www.openstreetmap.org/node/12920922057",
+  "type": "deli",
+  "addr": "Monmouth Coffee Company, 27, Monmouth Street, Seven Dials, Bloomsbury, Camden, Londra, Anglia, WC2H 9EU, Regatul Unit al"
+ },
+ "james": {
+  "q": "James Smith & Sons, New Oxford Street, London",
+  "lat": 51.51683,
+  "lon": -0.126612,
+  "name": "James Smith & Sons",
+  "osm": "https://www.openstreetmap.org/node/1080591769",
+  "type": "umbrella",
+  "addr": "James Smith & Sons, 53, New Oxford Street, St Giles, Bloomsbury, Camden, Londra, Anglia, WC1A 1BL, Regatul Unit al Marii"
+ },
+ "rules": {
+  "q": "Rules, Maiden Lane, London",
+  "lat": 51.510829,
+  "lon": -0.123191,
+  "name": "Rules",
+  "osm": "https://www.openstreetmap.org/way/558928361",
+  "type": "restaurant",
+  "addr": "Rules, 34-35, Maiden Lane, St Clement Danes, Covent Garden, City of Westminster, Londra, Anglia, WC2E 7LB, Regatul Unit "
+ },
+ "liberty": {
+  "q": "Liberty, Great Marlborough Street, London",
+  "lat": 51.513835,
+  "lon": -0.140158,
+  "name": "Liberty",
+  "osm": "https://www.openstreetmap.org/way/48180840",
+  "type": "retail",
+  "addr": "Liberty, Great Marlborough Street, Soho, City of Westminster, Londra, Anglia, W1F 7EB, Regatul Unit al Marii Britanii și"
+ },
+ "embassy": {
+  "q": "Embassy of Japan, Piccadilly, London",
+  "lat": 51.505285,
+  "lon": -0.146122,
+  "name": "Embassy of Japan",
+  "osm": "https://www.openstreetmap.org/way/631183250",
+  "type": "diplomatic",
+  "addr": "Embassy of Japan, 101-104, Piccadilly, Mayfair, City of Westminster, Londra, Anglia, W1J 7JT, Regatul Unit al Marii Brit"
+ },
+ "heathrow": {
+  "q": "Heathrow Airport",
+  "lat": 51.467739,
+  "lon": -0.45878,
+  "name": "Aeroportul Londra Heathrow",
+  "osm": "https://www.openstreetmap.org/relation/14001268",
+  "type": "aerodrome",
+  "addr": "Aeroportul Londra Heathrow, Western Perimeter Road, Harmondsworth, Hillingdon, Londra, Anglia, TW6 2GX, Regatul Unit al "
+ },
+ "stpancras": {
+  "q": "St Pancras International",
+  "lat": 51.532211,
+  "lon": -0.127618,
+  "name": "St Pancras International",
+  "osm": "https://www.openstreetmap.org/node/12254780537",
+  "type": "station",
+  "addr": "St Pancras International, Midland Road, Somers Town, Camden, Londra, Anglia, N1C 4QP, Regatul Unit al Marii Britanii și "
+ },
+ "milleniumpier": {
+  "q": "Tower Millennium Pier, London",
+  "lat": 51.507516,
+  "lon": -0.079685,
+  "name": "Tower Millennium Pier",
+  "osm": "https://www.openstreetmap.org/relation/2734159",
+  "type": "pier",
+  "addr": "Tower Millennium Pier, Tower Wharf, East Smithfield, Tower Hill, Wapping, London Borough of Tower Hamlets, Londra, Angli"
+ },
+ "simpsons": {
+  "q": "Simpson's Tavern London",
+  "lat": 51.513028,
+  "lon": -0.085951,
+  "name": "Cloth Cornhill",
+  "osm": "https://www.openstreetmap.org/node/1497452177",
+  "type": "pub",
+  "addr": "Cloth Cornhill, 38 1/2, Ball Court, Leadenhall Market, Bank, City of London, Londra, Anglia, EC3V 9DR, Regatul Unit al M"
+ }
+}

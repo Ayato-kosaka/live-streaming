@@ -79,12 +79,22 @@ import { ARTICLE as PETRA_DINNER } from "./jordan/petra-dinner";
 import { ARTICLE as PETRA_RUINS } from "./jordan/petra-ruins";
 import { ARTICLE as BAKU_OLD_TOWN } from "./azerbaijan/baku-old-town";
 import { ARTICLE as BAKU_FOOD } from "./azerbaijan/baku-food";
+import { ARTICLE as BIRMINGHAM_BALTI } from "./uk/birmingham-balti";
+import { ARTICLE as LIVERPOOL_DOCK } from "./uk/liverpool-dock";
+import { ARTICLE as CHESTER_WALLS } from "./uk/chester-walls";
+import { ARTICLE as GLASGOW_WALK } from "./uk/glasgow-walk";
+import { ARTICLE as BATH_ROMAN_BATHS } from "./uk/bath-roman-baths";
+import { ARTICLE as BRISTOL_WALK } from "./uk/bristol-walk";
+import { ARTICLE as LONDON_GUARD } from "./uk/london-guard";
 import { ARTICLE as BAKU_BORDER_BUS } from "./azerbaijan/baku-border-bus";
 import { ARTICLE as LIEGE_WAFFLE } from "./belgium/liege-waffle";
 import { ARTICLE as LIEGE_WALK } from "./belgium/liege-walk";
 import { ARTICLE as LIEGE_OUTDOORS } from "./belgium/liege-outdoors";
 import { ARTICLE as BRUSSELS_CHOCO_MOULES } from "./belgium/brussels-choco-moules";
 import { ARTICLE as BRUSSELS_SATURDAY } from "./belgium/brussels-saturday";
+import { ARTICLE as BERLIN_ARRIVAL } from "./germany/berlin-arrival";
+import { ARTICLE as BERLIN_WALL } from "./germany/berlin-wall";
+import { ARTICLE as BERLIN_SWEETS } from "./germany/berlin-sweets";
 import { ARTICLE as COLOGNE_ARRIVAL } from "./germany/cologne-arrival";
 import { ARTICLE as COLOGNE_CATHEDRAL } from "./germany/cologne-cathedral";
 import { ARTICLE as COLOGNE_AIRPORT } from "./germany/cologne-airport";
@@ -176,11 +186,21 @@ const ARTICLES: Record<string, GuideArticle> = {
   "azerbaijan/baku/old-town": BAKU_OLD_TOWN,
   "azerbaijan/baku/food": BAKU_FOOD,
   "azerbaijan/baku/border-bus": BAKU_BORDER_BUS,
+  "uk/birmingham/balti": BIRMINGHAM_BALTI,
+  "uk/liverpool/dock": LIVERPOOL_DOCK,
+  "uk/chester/walls": CHESTER_WALLS,
+  "uk/glasgow/walk": GLASGOW_WALK,
+  "uk/bath/roman-baths": BATH_ROMAN_BATHS,
+  "uk/bristol/walk": BRISTOL_WALK,
+  "uk/london/guard": LONDON_GUARD,
   "belgium/liege/waffle": LIEGE_WAFFLE,
   "belgium/liege/walk": LIEGE_WALK,
   "belgium/liege/outdoors": LIEGE_OUTDOORS,
   "belgium/brussels/choco-moules": BRUSSELS_CHOCO_MOULES,
   "belgium/brussels/saturday": BRUSSELS_SATURDAY,
+  "germany/berlin/arrival": BERLIN_ARRIVAL,
+  "germany/berlin/wall": BERLIN_WALL,
+  "germany/berlin/sweets": BERLIN_SWEETS,
   "germany/cologne/arrival": COLOGNE_ARRIVAL,
   "germany/cologne/cathedral": COLOGNE_CATHEDRAL,
   "germany/cologne/airport": COLOGNE_AIRPORT,

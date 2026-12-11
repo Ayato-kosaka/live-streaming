@@ -729,7 +729,7 @@ body {
      漏れたぶんは端末の丸ゴシックで出る。**1秒のために持つには高すぎた。**
 
      並びは `--font-body` に置いて、そこから引く。字の多い面（街のガイド）は、その面の字だけを
-     焼いた1本をこの並びの頭に足す（`fonts.css` の末尾。`tools/fonts/subset.py` の `SOLO`）。
+     焼いた1本をこの並びの頭に足す（面ごとの1枚 `public/fonts/solo/<面>.css`。`tools/fonts/subset.py` の `SOLO`）。
      向こうはこの名前で並びを受け取るので、**名前を変えるなら向こうも変える。** */
   --font-body: "Maru Island", ui-rounded, -apple-system, "Hiragino Maru Gothic ProN",
     "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;

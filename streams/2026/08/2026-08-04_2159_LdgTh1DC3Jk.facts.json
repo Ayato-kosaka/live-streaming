@@ -1,0 +1,358 @@
+{
+ "schema": 1,
+ "video_id": "LdgTh1DC3Jk",
+ "start_jst": "2026-08-04 21:59",
+ "date_local": "2026-08-04",
+ "country": "georgia",
+ "city": "kazbegi",
+ "place_line": "ジョージア・カズベキ周辺",
+ "items": [
+  {
+   "kind": "fact",
+   "text": "草原にはポチ（犬）がたくさんいた。",
+   "t": 60,
+   "src": {
+    "lines": [
+     "0:01:00"
+    ],
+    "notes": "[0:00:00] ポチだらけの草原から出発"
+   },
+   "trip": "kazbegi-waterfall"
+  },
+  {
+   "kind": "fact",
+   "text": "山の中に来て3日目ぐらいで、まだ何も探索していなかった。",
+   "t": 120,
+   "src": {
+    "lines": [
+     "0:02:00"
+    ],
+    "notes": "[0:00:00] ポチだらけの草原から出発"
+   }
+  },
+  {
+   "kind": "move",
+   "text": "滝へ向けて1時間ぐらい歩くつもりで出発した。",
+   "t": 210,
+   "src": {
+    "lines": [
+     "0:01:30",
+     "0:03:30"
+    ],
+    "notes": "[0:00:00] ポチだらけの草原から出発"
+   },
+   "trip": "kazbegi-waterfall",
+   "place": {
+    "name": "滝",
+    "heard": [
+     "滝"
+    ]
+   }
+  },
+  {
+   "kind": "move",
+   "text": "ポチが付いてこず、置いて1人で歩き出した。",
+   "t": 270,
+   "src": {
+    "lines": [
+     "0:03:00",
+     "0:04:30"
+    ],
+    "notes": "[0:00:00] ポチだらけの草原から出発"
+   },
+   "trip": "kazbegi-waterfall",
+   "place": {
+    "name": "滝",
+    "heard": [
+     "滝"
+    ]
+   }
+  },
+  {
+   "kind": "fact",
+   "text": "360°山の中の大草原にいた。",
+   "t": 240,
+   "src": {
+    "lines": [
+     "0:04:00",
+     "0:05:00"
+    ],
+    "notes": "[0:00:00] ポチだらけの草原から出発"
+   },
+   "trip": "kazbegi-waterfall",
+   "place": {
+    "name": "滝",
+    "heard": [
+     "滝"
+    ]
+   }
+  },
+  {
+   "kind": "caution",
+   "text": "水が多すぎて渡れず、迂回を考えた。",
+   "t": 360,
+   "src": {
+    "lines": [
+     "0:06:00"
+    ],
+    "notes": "[0:05:30] 沼にはまる"
+   },
+   "trip": "kazbegi-waterfall",
+   "place": {
+    "name": "滝",
+    "heard": [
+     "滝"
+    ]
+   }
+  },
+  {
+   "kind": "move",
+   "text": "道路は「ホワイトハウスみたいなやつ」の目の前にあると話した。",
+   "t": 510,
+   "src": {
+    "lines": [
+     "0:08:30"
+    ],
+    "notes": "[0:05:30] 沼にはまる"
+   },
+   "trip": "kazbegi-waterfall",
+   "place": {
+    "name": "滝",
+    "heard": [
+     "滝"
+    ]
+   }
+  },
+  {
+   "kind": "caution",
+   "text": "道なき道を歩いていたが、ちゃんとした道を行くべきだと言われ、戻ることにした。",
+   "t": 540,
+   "src": {
+    "lines": [
+     "0:08:30",
+     "0:09:00"
+    ],
+    "notes": "[0:05:30] 沼にはまる"
+   },
+   "via": "chat",
+   "trip": "kazbegi-waterfall",
+   "place": {
+    "name": "滝",
+    "heard": [
+     "滝"
+    ]
+   }
+  },
+  {
+   "kind": "quote",
+   "about": "caution",
+   "text": "道なき道を歩き続けたのは、気持ちがいいからだと話した。",
+   "t": 540,
+   "src": {
+    "lines": [
+     "0:09:00"
+    ],
+    "notes": "[0:05:30] 沼にはまる"
+   },
+   "trip": "kazbegi-waterfall",
+   "place": {
+    "name": "滝",
+    "heard": [
+     "滝"
+    ]
+   },
+   "quote": "道なき道をずっと歩いてたよ。気持ちいいから。"
+  },
+  {
+   "kind": "caution",
+   "text": "沼にはまり、靴・靴下・ズボンが泥まみれになった。",
+   "t": 630,
+   "src": {
+    "lines": [
+     "0:10:30",
+     "0:11:00",
+     "0:13:00"
+    ],
+    "notes": "[0:05:30] 沼にはまる"
+   },
+   "trip": "kazbegi-waterfall",
+   "place": {
+    "name": "滝",
+    "heard": [
+     "滝"
+    ]
+   }
+  },
+  {
+   "kind": "quote",
+   "about": "caution",
+   "text": "まわりは全部沼で、足を置く場所がないと話した。",
+   "t": 720,
+   "src": {
+    "lines": [
+     "0:12:00"
+    ],
+    "notes": "[0:05:30] 沼にはまる"
+   },
+   "trip": "kazbegi-waterfall",
+   "place": {
+    "name": "滝",
+    "heard": [
+     "滝"
+    ]
+   },
+   "quote": "もう足置く場所がない。"
+  },
+  {
+   "kind": "move",
+   "text": "沼を越えて道に出た。開始から20分だった。",
+   "t": 900,
+   "src": {
+    "lines": [
+     "0:15:00"
+    ],
+    "notes": "[0:05:30] 沼にはまる"
+   },
+   "trip": "kazbegi-waterfall",
+   "place": {
+    "name": "滝",
+    "heard": [
+     "滝"
+    ]
+   }
+  },
+  {
+   "kind": "caution",
+   "text": "大きな野良犬が泥まみれの靴を嗅ぎに来た。怒っていなくてよかった。",
+   "t": 960,
+   "src": {
+    "lines": [
+     "0:15:30",
+     "0:16:00",
+     "0:16:30"
+    ],
+    "notes": "[0:15:30] 大きい野良犬と車道"
+   },
+   "trip": "kazbegi-waterfall",
+   "place": {
+    "name": "滝",
+    "heard": [
+     "滝"
+    ]
+   }
+  },
+  {
+   "kind": "quote",
+   "about": "caution",
+   "text": "こんなにしんどい旅になるとは思っていなかったと話した。",
+   "t": 1020,
+   "src": {
+    "lines": [
+     "0:17:00"
+    ],
+    "notes": "[0:15:30] 大きい野良犬と車道"
+   },
+   "trip": "kazbegi-waterfall",
+   "place": {
+    "name": "滝",
+    "heard": [
+     "滝"
+    ]
+   },
+   "quote": "こんなにしんどい旅になると思ってなかった。"
+  },
+  {
+   "kind": "move",
+   "text": "歩いた道は車が多かった。",
+   "t": 1110,
+   "src": {
+    "lines": [
+     "0:18:30"
+    ],
+    "notes": "[0:15:30] 大きい野良犬と車道"
+   },
+   "trip": "kazbegi-waterfall",
+   "place": {
+    "name": "滝",
+    "heard": [
+     "滝"
+    ]
+   }
+  },
+  {
+   "kind": "quote",
+   "about": "caution",
+   "text": "体力と精神力と靴を全部犠牲にしたと話した。",
+   "t": 1170,
+   "src": {
+    "lines": [
+     "0:19:30"
+    ],
+    "notes": "[0:15:30] 大きい野良犬と車道"
+   },
+   "trip": "kazbegi-waterfall",
+   "place": {
+    "name": "滝",
+    "heard": [
+     "滝"
+    ]
+   },
+   "quote": "体力と精神力と靴を全部犠牲にした。全部犠牲にしたよ。"
+  },
+  {
+   "kind": "move",
+   "text": "Googleマップには「ずっとまっすぐ1本道」と出ていたが、1本道には見えなかった。",
+   "t": 1290,
+   "src": {
+    "lines": [
+     "0:21:30"
+    ],
+    "notes": "[0:15:30] 大きい野良犬と車道"
+   },
+   "trip": "kazbegi-waterfall",
+   "place": {
+    "name": "滝",
+    "heard": [
+     "滝"
+    ]
+   }
+  },
+  {
+   "kind": "caution",
+   "text": "Googleマップ通りに進んだのに行き止まりだった。",
+   "t": 2670,
+   "src": {
+    "lines": [
+     "0:44:30",
+     "0:45:00"
+    ],
+    "notes": "[0:44:30] 行き止まりで断念"
+   },
+   "trip": "kazbegi-waterfall",
+   "place": {
+    "name": "滝",
+    "heard": [
+     "滝"
+    ]
+   }
+  },
+  {
+   "kind": "caution",
+   "text": "そこは馬でも越えられない場所だと話した。",
+   "t": 2820,
+   "src": {
+    "lines": [
+     "0:47:00"
+    ],
+    "notes": "[0:44:30] 行き止まりで断念"
+   },
+   "trip": "kazbegi-waterfall",
+   "place": {
+    "name": "滝",
+    "heard": [
+     "滝"
+    ]
+   }
+  }
+ ]
+}

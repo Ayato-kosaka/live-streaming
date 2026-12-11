@@ -102,6 +102,8 @@ const WALKED_FIXED: { slug: string; card: ShareKey }[] = [
   { slug: "jordan", card: "map" },
   /* バクーの入口の面が同じ段に入った（2026-12-05）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "azerbaijan", card: "map" },
+  /* イギリスの街が記事だけの入口の面（`app/travel/uk/<街>/`）になったので、国の道を固定にする（2026-12-05。#1535）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "uk", card: "map" },
   /* リエージュが記事だけの入口の面（`app/travel/belgium/liege/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "belgium", card: "map" },
 ];
@@ -410,13 +412,13 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "cyprus", city: "larnaca", slug: "after-egypt", crumb: "エジプトのあと" },
   { country: "cyprus", city: "larnaca", slug: "airport", crumb: "バスと空港" },
   /* フランスの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
-  { country: "france", city: "south-france", slug: "villages", crumb: "車で回った前半", draft: true },
-  { country: "france", city: "south-france", slug: "baux-collioure", crumb: "車で回った後半", draft: true },
-  { country: "france", city: "paris", slug: "arrival", crumb: "戻って歩いた日", draft: true },
-  { country: "france", city: "paris", slug: "walk", crumb: "歩き尽くした日", draft: true },
-  { country: "france", city: "paris", slug: "baguette", crumb: "バゲットとホステル", draft: true },
-  { country: "france", city: "paris", slug: "seine-cruise", crumb: "夜のセーヌ川クルーズ", draft: true },
-  { country: "france", city: "paris", slug: "first-week", crumb: "着いて1週間弱", draft: true },
+  { country: "france", city: "south-france", slug: "villages", crumb: "車で回った前半" },
+  { country: "france", city: "south-france", slug: "baux-collioure", crumb: "車で回った後半" },
+  { country: "france", city: "paris", slug: "arrival", crumb: "戻って歩いた日" },
+  { country: "france", city: "paris", slug: "walk", crumb: "歩き尽くした日" },
+  { country: "france", city: "paris", slug: "baguette", crumb: "バゲットとホステル" },
+  { country: "france", city: "paris", slug: "seine-cruise", crumb: "夜のセーヌ川クルーズ" },
+  { country: "france", city: "paris", slug: "first-week", crumb: "着いて1週間弱" },
   { country: "jordan", city: "dead-sea", slug: "beach", crumb: "ホテルのビーチ" },
   { country: "jordan", city: "amman", slug: "food", crumb: "食べ歩き" },
   { country: "jordan", city: "amman", slug: "walk", crumb: "街歩き" },
@@ -432,6 +434,15 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "azerbaijan", city: "baku", slug: "old-town", crumb: "旧市街とカスピ海沿い" },
   { country: "azerbaijan", city: "baku", slug: "food", crumb: "ケバブとピラフ" },
   { country: "azerbaijan", city: "baku", slug: "border-bus", crumb: "ジョージアへのバス" },
+  /* イギリスの記事（#1535。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印は 2026-12-10 に外した */
+  { country: "uk", city: "birmingham", slug: "balti", crumb: "バルティカレー" },
+  { country: "uk", city: "liverpool", slug: "dock", crumb: "港" },
+  { country: "uk", city: "chester", slug: "walls", crumb: "城壁と時計台" },
+  { country: "uk", city: "glasgow", slug: "walk", crumb: "雪の日と夜中の街歩き" },
+  { country: "uk", city: "bath", slug: "roman-baths", crumb: "ローマン・バス" },
+  { country: "uk", city: "bristol", slug: "walk", crumb: "マーケットと港" },
+  /* ロンドンの記事（街の面 `/travel/uk/london` から窓の「続きを読む」で繋ぐ）。公開前の印は 2026-12-11 に外した */
+  { country: "uk", city: "london", slug: "guard", crumb: "衛兵交代式" },
   /* ベルギーの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
   /* ブリュッセルの記事（#1537。2024-11 のヨーロッパ周遊1回目。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
   { country: "belgium", city: "brussels", slug: "choco-moules", crumb: "チョコとムール貝" },
@@ -439,6 +450,10 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "belgium", city: "liege", slug: "waffle", crumb: "ワッフルの食べ比べ" },
   { country: "belgium", city: "liege", slug: "walk", crumb: "階段と旧市街" },
   { country: "belgium", city: "liege", slug: "outdoors", crumb: "公園と川べり" },
+  /* ベルリンの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
+  { country: "germany", city: "berlin", slug: "arrival", crumb: "着いた日とホステル", draft: true },
+  { country: "germany", city: "berlin", slug: "wall", crumb: "ベルリンの壁", draft: true },
+  { country: "germany", city: "berlin", slug: "sweets", crumb: "ケーキとチョコ", draft: true },
   /* ケルンの記事（#1537。ガイドを書かず記事だけの街。入口の面は `content/cities.ts` の `entry`）。公開前の印を付けておき、運営が出すときに外す */
   { country: "germany", city: "cologne", slug: "arrival", crumb: "着いた日" },
   { country: "germany", city: "cologne", slug: "cathedral", crumb: "ケルン大聖堂" },
