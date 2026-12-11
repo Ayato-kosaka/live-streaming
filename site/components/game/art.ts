@@ -34,7 +34,8 @@ export type Art = { src: string; foot: readonly [number, number]; k: number; sor
 
 /**
  * `k` は目録が持てば、それを使う（描き直した絵の縮尺が仲間の既定と違うとき。0053 の絵の仕事）。
- * `lo` は建物の絵（1単位 10px。G-130）の小さい写し（1単位 2.5px 前後。`tools/game/art_lo.py` が焼く。`w` `h` は写しの画素）
+ * `lo` は建物の絵（1単位 10px。G-130）の小さい写し（1単位 2.5px 前後。`tools/game/art_lo.py` が焼く。`w` `h` は写しの画素）。
+ * `md` は中くらいの写し（1単位 5px。スマホの近景で元の絵の代わりに読む。G-154）
  */
 type Entry = {
   src: string;

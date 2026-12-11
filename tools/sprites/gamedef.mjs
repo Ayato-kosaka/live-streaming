@@ -153,8 +153,9 @@ const LO_PPU = [2, 3];
 const MD_PPU = [4.5, 5.5];
 const sha12 = (path) => createHash("sha1").update(readFileSync(path)).digest("hex").slice(0, 12);
 /**
- * 建物の絵の小さい写し（描き手が最初に読む。近景の周りだけ元の絵に差し替える）: 目録の `lo` が在り、置き場に在り、
- * 1単位 2〜3px で、元の絵の中身と合う（`of`）。`sizeOf` は鍵 → 目録の行
+ * 建物の絵の小さい写し（描き手が最初に読む。近景の周りだけ細かい絵に差し替える）: 目録の `lo` が在り、置き場に在り、
+ * 1単位 2〜3px で、元の絵の中身と合う（`of`）。中くらいの写し（`md`。スマホの近景で元の絵の代わりに読む。G-154）も
+ * 在り、1単位 4.5〜5.5px で、`lo` と同じ元の絵から焼かれている。`sizeOf` は鍵 → 目録の行
  */
 function loProblems(def, sizeOf = gameSize) {
   const out = [];

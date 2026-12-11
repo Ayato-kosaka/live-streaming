@@ -1,9 +1,10 @@
 {
-  "why": "表紙 →「島を歩く」→ 近景で歩く、までの記憶の山の上限（MB）。数の根拠は docs/adr/0076-game-memory-budget.md。gamemem.mjs が中央の回で比べる",
+  "why": "表紙 →「島を歩く」→ 近景で歩く、までの記憶の山の上限（MB）。直した版（2026-12-11）の3回の最大に約1割の余白。直す前（405MB）とわざと 4096×4096 を2枚足した対照（396MB）は超える。根拠は docs/adr/0076-game-memory-budget.md。gamemem.mjs が中央の回で比べる。超えたら数を緩めず、いちばん大きい山から下げる",
   "limits": {
-    "texMB": 1,
-    "canvasMB": 1,
-    "heapMB": 1,
-    "sumMB": 1
+    "texMB": 210,
+    "canvasMB": 95,
+    "heapMB": 25,
+    "decodedMB": 135,
+    "sumMB": 315
   }
 }
