@@ -674,8 +674,8 @@ BOOKS: dict[str, Book] = {
         "島をなおしたところ（`/updates`）。**日付は持っているが、ここでは見ない**——"
         "古いかどうかは「何日たったか」ではなく、**出したのに書いていないか**で決まる。"
         "出さない月は何も足さないのが正しいので、日で測ると誰にも直せない赤になる。"
-        "見ているのは `python/upkeep_watch.py` の引き金「島の直したところ」で、"
-        "あちらが master の `site/app` / `site/components` と突き合わせる。"
+        "見ているのは PR ごとの関所 `python/updates_gate.py`（見える変更に行か書かない理由を求める）と、"
+        "裏の網の `python/upkeep_watch.py` の引き金「島の直したところ」。"
         "**日数を2か所に置かない**（`docs/island-fresh.md` 2章）",
     ),
     "goods.ts": Book(

@@ -35,7 +35,7 @@ export type Art = { src: string; foot: readonly [number, number]; k: number; sor
 /**
  * `k` は目録が持てば、それを使う（描き直した絵の縮尺が仲間の既定と違うとき。0053 の絵の仕事）。
  * `lo` は建物の絵（1単位 10px。G-130）の小さい写し（1単位 2.5px 前後。`tools/game/art_lo.py` が焼く。`w` `h` は写しの画素）。
- * `md` は中くらいの写し（1単位 5px。スマホの近景で元の絵の代わりに読む。G-154）
+ * `md` は中くらいの写し（1単位 5px。スマホの近景で元の絵の代わりに読む。G-156）
  */
 type Entry = {
   src: string;
@@ -63,7 +63,7 @@ const MD = new Map<string, { src: string; f: number }>();
 for (const e of Object.values(GAME)) if (e.src && e.md?.src && !MD.has(e.src)) MD.set(e.src, { src: e.md.src, f: e.md.w / e.w });
 /**
  * 建物の絵の中くらいの写し（無ければ null）。近景の細かさが1単位 5px で足りる端末（スマホ）は、近景の周りの建物を
- * 元の絵ではなくこれに差し替える（元の絵は開くと1枚 31〜42MB で、スマホで近景を歩くと落ちた。#371・G-154）
+ * 元の絵ではなくこれに差し替える（元の絵は開くと1枚 31〜42MB で、スマホで近景を歩くと落ちた。#374・G-156）
  */
 export const mdOf = (src: string) => MD.get(src) ?? null;
 /** 板・一覧に出す建物の絵の道（背 210px までの枠なので、写しで足りる）。写しの無い絵は元の道 */
@@ -386,6 +386,17 @@ export function plotArt(id: string, built: boolean, h?: number): Art {
     return { src: p.src, foot: p.anchor, k: p.w === b.w ? k : (b.w * k) / p.w };
   }
   return built ? game(`${id}:built`, K_PLOT) : game(`${id}:plan`, K_SCAFFOLD);
+}
+/**
+ * 工事まえ（まだ島に置かれていない）の区画に置く、布をかけた足場の一式（`plot-scaffold`。工事中の姿に重ねてある足場と同じ絵）。
+ * `h` は置き物の背（単位）。建つ物の姿は見せない（工事中から見せる。G-117・G-154）
+ */
+export function plotKitArt(h: number): Art {
+  const e = GAME["plot-scaffold"];
+  const src = e?.src ?? "/game/plot/scaffold.webp";
+  const foot: readonly [number, number] = e?.anchor ?? [0.479, 0.982];
+  const tall = (e?.h ?? 1024) * foot[1];
+  return { src, foot, k: h / tall };
 }
 /** 予定地の建った絵が在るか。**無い予定地は島に出さない**（一覧では足場の絵。建てられる順で後ろ） */
 export const hasPlotArt = (id: string) => hasGameArt(`${id}:built`);

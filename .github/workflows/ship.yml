@@ -55,6 +55,7 @@ on:
     workflows:
       - "Selftests"
       - "Closes Check"
+      - "島をなおしたところの関所"
       - "Ticket Stock"
       - "ショートの道具の見張り"
       - "ショートの材料を作る"
