@@ -2628,7 +2628,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
    {
     "icon": "passport",
     "label": "パスポート",
-    "why": "日本の人は、1年以内の滞在なら査証が要らない。",
+    "why": "日本の人は、査証なしで1年まで滞在できる。",
     "src": [
      {
       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
@@ -2791,6 +2791,6 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-11",
  "updated": "2026-12-11",
- "hash": "91041896b0f06a41"
+ "hash": "f47675da0a671070"
 }
 /* END GUIDE */;
