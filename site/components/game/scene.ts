@@ -59,7 +59,7 @@ import {
 } from "@/lib/ayatoArt";
 import { ART, FARM_BED_W, bridgeArt, farmArt, gameSize, hasGameArt, loOf, mdOf, plotArt, rideArt, sceneDish, spriteArt, stoveArt, townArt, unplaced, type Art } from "./art";
 import { bedLooks, farmStage, type BedLook, type FarmStage } from "./farm";
-import { KEEPERS, STORE_AT, STORE_LABEL, isKeeper } from "./keepers";
+import { KEEPERS, STORE_AT, STORE_LABEL } from "./keepers";
 import { rideOf } from "./rides";
 import { NAMES } from "./words";
 import { GROUND_RES, paintGround, paintGroundAsync } from "./ground";
@@ -117,9 +117,6 @@ const SEEN_KEY = "island-game:built-seen";
 const FADE_MS = 150;
 /** 住人を押したとき、その人のこの手前で止まって話す（interaction.md 4.2） */
 const TALK_GAP = 40;
-/** 向こうから声をかける（前の島の `callOut` と同じ数。近景に降りてからの時間と近さ。interaction.md 4.2） */
-const CALL_AFTER = 9000;
-const CALL_NEAR = 96;
 /** 最初の2人は降り立つ点のこの近さを家にし、この半径で歩く（近景に降りてすぐ話せる。interaction.md 4.1） */
 const NEAR_HOME = 80;
 const NEAR_WANDER = 60;
@@ -186,7 +183,7 @@ export type SceneEvents = {
   onFocus: (spot: string | null) => void;
   onReady: () => void;
   onAction: () => void;
-  /** 押した建物・遊び場の前に着いた。住人なら `folk:<icon>`（押して近づいた・向こうから声をかけた） */
+  /** 押した建物・遊び場の前に着いた。住人なら `folk:<icon>`（押して近づいた。住人の側からは話しかけない。G-89） */
   onArrive: (spot: string) => void;
   /** @deprecated 寄せ引きの段。+/− は無くした（interaction.md 5章）。描き手はもう呼ばない。統合の最後に消す */
   onZoom?: (i: number, n: number) => void;
@@ -3025,8 +3022,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (!looking) {
       cam.x = me.x;
       cam.y = me.y;
-      /* 見わたしから戻った直後に住人が話しかけてこないよう、声かけの待ちを数え直す */
-      landedAt = performance.now();
     }
     zt = mode === "near" && !tr && !opt?.instant && !reduced?.matches ? { from, t0: performance.now(), T: TRANSITION_MS } : null;
     foot = footGoal();
@@ -3090,9 +3085,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /** 近景に降りた（1回目は降り立つ点、2回目からは最後に居た所） */
   await cut(2954);
   let landed = false;
-  /** 近景に降りた時刻（向こうから声をかけるのは、ページを開いてからではなく降りてから） */
-  await cut(2957);
-  let landedAt = 0;
   function face(dx: number, dy: number) {
     if (Math.abs(dx) > Math.abs(dy) * 1.3) {
       me.dir = "side";
@@ -3201,11 +3193,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /** 話しに近づいている住人 */
   await cut(3065);
   let approaching: FolkV | null = null;
-  /** このページで、もう誰かと話した・向こうから声をかけた（1ページ1回） */
-  await cut(3068);
-  let talkedOnce = false;
-  await cut(3070);
-  let calledOut = false;
 
   /** 歩く入力（ジョイスティック・キー）を受けるか: 近景で、板・切り替え・会話の外 */
   const canWalk = () => mode === "near" && !tr && !paused && !talkF;
@@ -3904,7 +3891,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     return best;
   }
-  function stepFocus(now: number) {
+  function stepFocus() {
     if (mode !== "near" || tr) return;
     if (talkF) return;
     const near = nearestSpot();
@@ -3946,17 +3933,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
     }
 
-    /* 向こうから声をかける（近景に降りて 9 秒・96 単位以内・まだ誰とも話していない・1ページ1回・見わたしでない）。
-       会話を開くのは住人を押して着いたときと同じ口（onArrive("folk:<icon>")） */
-    if (!calledOut && !talkedOnce && !paused && !looking && !me.target && now - landedAt >= CALL_AFTER) {
-      for (const f of folk) {
-        if (!f.box.visible || isKeeper(f.icon) || Math.hypot(f.x - me.x, (f.y - me.y) * 1.3) > CALL_NEAR) continue;
-        calledOut = true;
-        f.wait = Math.max(f.wait, 1.5);
-        ev.onArrive(`folk:${f.icon}`);
-        break;
-      }
-    }
+    /* 住人の側からは話しかけない（G-89。オーナー 2026-12-11「住人が話しかけてくる仕様がある？あれば消して欲しい」）。
+       会話が始まるのは、こちらが決めるボタンの「話す」を押したときだけ（近づいた・待った・降りただけでは開かない） */
   }
 
   /* ------------------------------------------------------------ 会話（interaction.md 4.3・4.7） */
@@ -3982,7 +3960,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (talkF && talkF !== f) talkEnd();
     stopInput();
     talkF = f;
-    talkedOnce = true;
     f.talk = true;
     f.hold = false;
     f.tx = f.x;
@@ -4169,7 +4146,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /**
    * 細かい絵を読んで差し替える（読み終わる前に要らなくなったら捨てる）。近景の細かさが中くらいの写しで足りる端末
    * （スマホ）はそれを、足りない端末は元の絵を読む。元の絵は開くと1枚 31〜42MB で、縮めた写しを作るとさらに
-   * 15MB・絵の置き場に 20MB を握り、スマホで近景を歩くと描くプロセスが落ちた（#373・G-154）。
+   * 15MB・絵の置き場に 20MB を握り、スマホで近景を歩くと描くプロセスが落ちた（#371・G-154）。
    * 近景でしか使わないので、縮めた段（ミップマップ）は作らない
    */
   function sharpen(url: string) {
@@ -4213,7 +4190,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /**
    * 近景のカメラの周り（画面の外の 0.35画面ぶんまで）に入った建物だけ、小さい写しを細かい絵に差し替える。一度に読むのは
    * 1枚で、近い順。1画面ぶんより離れた建物・近い順で `HI_MAX` 枚を越えた建物・引きの建物は小さい写しに戻す。
-   * 映る細かさが小さい写しで足りるとき（見わたす・画素比 1）は差し替えない（#373・G-154）
+   * 映る細かさが小さい写しで足りるとき（見わたす・画素比 1）は差し替えない（#371・G-154）
    */
   function stepSharp(now: number) {
     if (poster || lite >= 1 || !loTex.size || now - sharpAt < 250) return;
@@ -4301,7 +4278,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       stepFolk(dt, t);
       stepWalkers(dt);
       stepNpc(dt);
-      stepFocus(now);
+      stepFocus();
       stepBuild(dt, t);
       stepRide(dt);
       stepCloth(dt);
@@ -4409,7 +4386,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (tr && (tr.T === 0 || now - tr.t0 >= tr.T)) {
       const m = tr.target;
       tr = null;
-      if (m === "near") landedAt = now;
       ev.onMode(m, "end");
     }
 

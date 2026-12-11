@@ -49,7 +49,7 @@ async function open(ctx, icon) {
   return page;
 }
 
-/* 住人が向こうから声をかけると、話し終わるまで歩かない。閉じる */
+/* 会話の板が開いていたら閉じる（住人のほうからは話しかけない。G-89・決定の記録 0072。押して開いた板が残っていたときのため） */
 async function hush(page) {
   for (let i = 0; i < 3; i++) {
     const b = await page.$(".gt-close");
