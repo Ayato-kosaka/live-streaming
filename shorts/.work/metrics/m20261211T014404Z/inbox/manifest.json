@@ -1,0 +1,34 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "metrics__m20261211T014404Z__inbox",
+ "mode": "metrics",
+ "dest": "metrics/m20261211T014404Z/inbox",
+ "video": null,
+ "channel": null,
+ "request": "shorts/metrics/m20261211T014404Z.json",
+ "status": "ok",
+ "stages": {
+  "inbox": "ok"
+ },
+ "counts": {
+  "files": 1
+ },
+ "bytes": {
+  "plain": 1007,
+  "tar_gz": 855,
+  "encrypted": 864
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 864,
+   "sha256": "4e26c34cc47b6cd460a187d493ecb25c91521d90a9b163918945d1344873d570"
+  }
+ ],
+ "hmac_sha256": "a8ad4ca68e1d16d65b3713c4975f45d80f36d8717fbd1c4ff3bf5549f3514f64",
+ "pubkey_sha256": "47e0f9c5fe53a7ed2aaaa6ed075532aee42ca37b2604f17bc1b63b976a8619d4",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48692548608",
+ "created_at": "2026-12-11T01:44:23+00:00",
+ "nonce": "65edbaff07d61094b4b3f1b1"
+}
