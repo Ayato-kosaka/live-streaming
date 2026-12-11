@@ -176,7 +176,7 @@ function loProblems(def, sizeOf = gameSize) {
       const ppu = (e.lo.h * (e.anchor?.[1] ?? 1)) / b.h;
       if (ppu < LO_PPU[0] || ppu > LO_PPU[1]) out.push(`${key} 1単位 ${r1(ppu)}px`);
       if (e.lo.of !== sha12(join(SITE, "public", e.src))) out.push(`${key} 元の絵が描き直されている`);
-      /* 中くらいの写し（スマホの近景で元の絵の代わりに読む。#374・G-156） */
+      /* 中くらいの写し（スマホの近景で元の絵の代わりに読む。#375・G-156） */
       if (!e.md?.src || !existsSync(join(SITE, "public", e.md.src))) {
         out.push(`${key} 中くらいの写しが無い`);
         continue;

@@ -63,7 +63,7 @@ const MD = new Map<string, { src: string; f: number }>();
 for (const e of Object.values(GAME)) if (e.src && e.md?.src && !MD.has(e.src)) MD.set(e.src, { src: e.md.src, f: e.md.w / e.w });
 /**
  * 建物の絵の中くらいの写し（無ければ null）。近景の細かさが1単位 5px で足りる端末（スマホ）は、近景の周りの建物を
- * 元の絵ではなくこれに差し替える（元の絵は開くと1枚 31〜42MB で、スマホで近景を歩くと落ちた。#374・G-156）
+ * 元の絵ではなくこれに差し替える（元の絵は開くと1枚 31〜42MB で、スマホで近景を歩くと落ちた。#375・G-156）
  */
 export const mdOf = (src: string) => MD.get(src) ?? null;
 /** 板・一覧に出す建物の絵の道（背 210px までの枠なので、写しで足りる）。写しの無い絵は元の道 */
