@@ -561,17 +561,45 @@ export type GroundRegion = { x: number; y: number; w: number; h: number; res: nu
  * どちらも同じ手続き・同じ乱数の順なので、板は島ぜんぶの絵と同じ形のまま細かくなる
  */
 export function paintGround(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
-  RES = region?.res ?? GROUND_RES;
-  CLIP = region ? { x: region.x, y: region.y, w: region.w, h: region.h } : null;
-  try {
-    return paintAll(geo, region);
-  } finally {
-    RES = GROUND_RES;
-    CLIP = null;
+  const g = steps(geo, region);
+  for (;;) {
+    const r = g.next();
+    if (r.done) return r.value;
   }
 }
 
-function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
+/** `paintGround` の割れ目つき。`next()` のたびに大きさと切り抜きを合わせ、渡す前に戻す（割れ目のあいだに別の板を描いても混ざらない） */
+function* steps(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanvasElement, void> {
+  const g = paintAll(geo, region);
+  for (;;) {
+    RES = region?.res ?? GROUND_RES;
+    CLIP = region ? { x: region.x, y: region.y, w: region.w, h: region.h } : null;
+    let r!: IteratorResult<number, HTMLCanvasElement>;
+    try {
+      r = g.next();
+    } finally {
+      RES = GROUND_RES;
+      CLIP = null;
+    }
+    if (r.done) return r.value;
+    yield r.value;
+  }
+}
+
+/**
+ * 島ぜんぶの地面を、割れ目をはさみながら描く（`slice.ts`）。1回で描くと 4 倍に絞った端末で 2〜3 秒メインスレッドを止める。
+ * 描く中身と乱数の順は `paintGround` と同じ
+ */
+export async function paintGroundAsync(geo: Geo, tick: (id: number) => Promise<void>): Promise<HTMLCanvasElement> {
+  const g = steps(geo);
+  for (;;) {
+    const r = g.next();
+    if (r.done) return r.value;
+    await tick(r.value);
+  }
+}
+
+function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanvasElement, void> {
   const { def } = geo;
   const WORLD = def.world;
   const SHORE = def.shore;
@@ -588,10 +616,13 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
   const all: Box = { x: 0, y: 0, w: WORLD.w, h: WORLD.h };
 
   /* 海。浅瀬の外は平らな一色（引きの枠の外の色 `--gi-sea` と継ぎ目を作らない。interaction.md 1.4） */
+  yield 619;
   ctx.fillStyle = C.sea;
+  yield 621;
   ctx.fillRect(0, 0, WORLD.w, WORLD.h);
 
   /* 浅瀬（浜のまわりの明るい帯）。ぼかして重ねる */
+  yield 625;
   soft(
     ctx,
     18,
@@ -604,8 +635,11 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
     0.25,
   );
   /* 波のきらめき。浅瀬のまわりだけに小さな楕円を薄く */
+  yield 638;
   ctx.save();
+  yield 640;
   ctx.globalAlpha = 0.2;
+  yield 642;
   for (let i = 0; i < 140; i++) {
     const a = r() * Math.PI * 2;
     const rr = geo.shoreRadius(a) + 20 + r() * 110;
@@ -613,27 +647,41 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
     const y = SHORE.cy - Math.cos(a) * rr * SHORE.squash;
     ellipse(ctx, x, y, 10 + r() * 14, 2 + r() * 2, "#ffffff");
   }
+  yield 650;
   ctx.restore();
 
   /* 浜（小石の混じった冬の浜） */
+  yield 654;
   shorePath(ctx, geo, 0);
+  yield 656;
   const sand = ctx.createLinearGradient(0, 0, 0, WORLD.h);
+  yield 658;
   sand.addColorStop(0, C.sandTop);
+  yield 660;
   sand.addColorStop(1, C.sandBottom);
+  yield 662;
   ctx.fillStyle = sand;
+  yield 664;
   ctx.fill();
+  yield 666;
   ctx.save();
+  yield 668;
   shorePath(ctx, geo, 0);
+  yield 670;
   ctx.clip();
+  yield 672;
   ctx.globalAlpha = 0.35;
+  yield 674;
   for (let i = 0; i < 520; i++) {
     const a = r() * Math.PI * 2;
     const rr = geo.shoreRadius(a) - r() * SAND;
     ellipse(ctx, SHORE.cx + Math.sin(a) * rr, SHORE.cy - Math.cos(a) * rr * SHORE.squash, 1.6 + r() * 2.2, 1 + r() * 1.2, r() < 0.5 ? "#c9c2b4" : "#b7ae9e");
   }
+  yield 680;
   ctx.restore();
 
   /* 雪の野。上を少し明るく（`island-design.md` 2章「上からの光」） */
+  yield 684;
   soft(
     ctx,
     5,
@@ -651,9 +699,13 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
 
   /* 雪のむら（青い影の斑）。ぼかして散らす（のっぺりさせない）。雪の解けた所の薄緑の斑は、近景でしみ・カビに見えたのでやめた
      （第3周・デザインの高）。乱数の並びは変えない（ほかの散らしの位置がずれないように、引く数はそのまま） */
+  yield 702;
   ctx.save();
+  yield 704;
   shorePath(ctx, geo, SAND + 10);
+  yield 706;
   ctx.clip();
+  yield 708;
   soft(
     ctx,
     10,
@@ -675,6 +727,7 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
    * 雪から出た草の小さな束。前は薄緑と麦わら色の小さな楕円で、近景でしみの点に見えた（第4周）。草は `snowFloor` の
    * 草の先（葉を描く）に任せ、ここは乱数の順を変えないために引くだけ
    */
+  yield 730;
   for (let i = 0; i < 520; i++) {
     const x = 120 + r() * (WORLD.w - 240);
     const y = 100 + r() * (WORLD.h - 200);
@@ -684,11 +737,13 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
     r();
   }
   /* 下の吹きだまりは、前からこの薄さ（草の束の 0.45 を引き継いで）で重ねていた。見た目を変えないため同じ薄さで */
+  yield 740;
   ctx.globalAlpha = 0.45;
   /*
    * 雪の吹きだまり（近景の作り込み）。白い盛り上がりの下（南）に青い影を置いて、平らな雪の野に起伏を出す。
    * 道・広場はこのあとに塗るので、上に乗ったぶんは消える
    */
+  yield 746;
   soft(
     ctx,
     2.5,
@@ -708,10 +763,13 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
     },
     0.5,
   );
+  yield 766;
   snowFloor(ctx, geo, WORLD.w, WORLD.h);
+  yield 768;
   ctx.restore();
 
   /* 丘。北西からの光で明るい面と影の面（青みの灰）に分け、崖（入れない丘）は南のふちを濃く、尾根と頂に雪 */
+  yield 772;
   for (const h of def.hills) {
     const box = lineBox(h.poly, 4);
     const base = C.rock[h.kind] ?? C.snowTop;
@@ -790,7 +848,9 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
     });
   }
   /* 斜面の段（坂の向きに垂直な短い線を並べる） */
+  yield 851;
   ctx.save();
+  yield 853;
   for (const s of def.slopes) {
     const [ax, ay] = s.from;
     const [bx, by] = s.to;
@@ -814,9 +874,11 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
       ctx.stroke();
     }
   }
+  yield 877;
   ctx.restore();
 
   /* 川。雪の土手 → 水 → 氷のふち → まん中の明るい筋。河口は海へ広げる（浜で切らない） */
+  yield 881;
   if (geo.riverPath.length > 1) {
     const pts = geo.riverPath;
     const last = pts[pts.length - 1];
@@ -960,13 +1022,17 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
   }
 
   /* 道。surface ごとの色。ふちを暗く・まん中を明るく、2回重ねてぼかす（浜の外へは塗らない） */
+  yield 1025;
   ctx.save();
+  yield 1027;
   shorePath(ctx, geo, SAND * 0.3);
+  yield 1029;
   ctx.clip();
   /*
    * 道と石の広場の外の雪の縁（近景の作り込み）。道より先に塗るので、ほかの道が交わる所では道の面が上に乗り、
    * 雪の帯が道を横切らない
    */
+  yield 1035;
   for (const p of [...def.paths, ...(def.aprons ?? [])]) {
     if (p.surface === "boardwalk") continue;
     soft(ctx, 2.5, lineBox(p.pts, p.w / 2 + 14), (c) => {
@@ -979,6 +1045,7 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
       c.globalAlpha = 1;
     });
   }
+  yield 1048;
   for (const a of def.areas) {
     if (a.surface === "snow-lawn") continue;
     soft(ctx, 3, ebox(a.x, a.y, a.rx + 24, a.ry + 22), (c) => {
@@ -992,6 +1059,7 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
   /*
    * 芝の面の草の株（近景の作り込み）。道より先に塗る（水辺の公園を通る板の遊歩道の上に草が生えない。第4周）
    */
+  yield 1062;
   for (const a of def.areas) {
     if (a.surface !== "snow-lawn") continue;
     for (let i = 0; i < Math.round((a.rx * a.ry) / 260); i++) {
@@ -1005,8 +1073,11 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
    * 灰の石と半透明の灰の帯が黄色い煉瓦の上に散らない（第3周・デザインの高「道の交わりが汚れに見える」）
    */
   /* 店の戸口の石畳の口（`aprons`）も道と同じ塗りで描く（歩く網には入れない） */
+  yield 1076;
   const paths = [...def.paths, ...(def.aprons ?? [])].sort((a, b) => surfaceRank(a.surface) - surfaceRank(b.surface));
+  yield 1078;
   const areas = [...def.areas].sort((a, b) => surfaceRank(a.surface) - surfaceRank(b.surface));
+  yield 1080;
   paths.forEach((p, i) => {
     const s = p.surface ?? (p.kind === "stone" ? "cobble-grey" : "packed-snow");
     /* 板張りの遊歩道はぼかさない（縁は板の切り口と濃い線。第4周・デザインの高） */
@@ -1038,12 +1109,14 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
    * 石畳の石・雪の轍（板の目は遊歩道の描き手の中）。石は道ごとに別の種の乱数で敷く（道を足し引きしても、
    * ほかの道の石とほかの散らしが動かない）
    */
+  yield 1112;
   paths.forEach((p, i) => {
     if (p.surface !== "cobble-ochre" && p.surface !== "cobble-grey") return;
     const { pts, caps } = trimEnds(p, paths);
     if (p.surface === "cobble-ochre") fanPath(ctx, rng(5101 + i * 17), pts, p.w, GRANITE.warm, caps);
     else settPath(ctx, rng(5303 + i * 17), pts, p.w, caps);
   });
+  yield 1119;
   for (const p of paths) {
     if (p.surface === "packed-snow") {
       /* 轍の溝2本（踏み固めた雪の道） */
@@ -1061,16 +1134,20 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
     }
   }
   /* 雪の道の踏み跡（近景の作り込み） */
+  yield 1137;
   for (const p of def.paths) footprints(p.surface === "packed-snow" ? ctx : null, r2, p.pts, p.w);
+  yield 1139;
   ctx.restore();
 
   /* 桟橋（冒険の入口の先。海の上の板の道）。杭・縄の手すり・板の厚み・先の足場（`paintPier`） */
+  yield 1143;
   {
     const { from, to, w } = def.errand.pier;
     paintPier(ctx, from, to, w);
   }
 
   /* 面（広場・橋のたもと・劇場の庭・ハンの中庭・水辺の公園） */
+  yield 1150;
   areas.forEach((a, ai) => {
     const box = ebox(a.x, a.y, a.rx + 14, a.ry + 12);
     if (a.surface === "snow-lawn") {
@@ -1162,6 +1239,7 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
    * 縁石と、解けて濡れた縁（近景の作り込み）。別の層に描き、どの道のまん中（芯）にも掛かる所を消してから重ねる。
    * 道が交わる所・広場に道が入る所で、縁石が道を横切らない
    */
+  yield 1242;
   layer(ctx, all, (c) => {
     const lanes = [...def.paths, ...(def.aprons ?? [])];
     for (const p of lanes) {
@@ -1199,6 +1277,7 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
   });
 
   /* 池（氷）と湯だまり */
+  yield 1280;
   if (def.pond) {
     const p = def.pond;
     const box = ebox(p.x, p.y, p.rx + 10, p.ry + 8);
@@ -1226,6 +1305,7 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
    * 湯だまりは塗らない（第4周・配信の低「館の前に蛇口が無く、縁の無い水色の池が道の上にある。言葉と絵が食い違う」）。
    * 配信の見どころは温泉の蛇口で、蛇口の絵（spring-tap）が届いたら館の前に置く（art_requests.md）。湯の当たり（`layout.ts`）はそのまま
    */
+  yield 1308;
   if (def.hotSpring && SPRING_POOL) {
     const s = def.hotSpring;
     const box = ebox(s.x, s.y, s.r + 14, s.r + 12);
@@ -1237,6 +1317,7 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
   }
 
   /* かまど8口の台座（灰の石の輪）。絵にしないで、かまどの置き場（`stoveAt`）に塗る（目録 assets.md 表7） */
+  yield 1320;
   for (const at of Object.values(geo.stoveAt)) {
     const box = ebox(at.x, at.y, 34, 20);
     soft(ctx, 1.5, box, (c) => {
@@ -1246,6 +1327,7 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
   }
 
   /* 戸口の前の雪かきした地 */
+  yield 1330;
   for (const y of def.yards) {
     const yb = ebox(y.x, y.y, y.rx + 8, y.ry + 6);
     soft(ctx, 4, yb, (c) => ellipse(c, y.x, y.y, y.rx + 6, y.ry + 4, C.yard));
@@ -1264,6 +1346,7 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
   }
   /* 戸口の段と足ふきマット、家の角の雪の吹きだまり（近景の作り込み）。家の足元の線（y）が戸口 */
   /* 売店とペット屋も、街の家と同じ戸口の段とマットにそろえる（売店は石畳の口の上） */
+  yield 1349;
   for (const h of [...Object.values(def.town), def.recipe, def.wardrobe, def.store, def.petShop]) {
     if (!h) continue;
     const sw = Math.min(46, h.footprint.w * 0.34);
@@ -1295,6 +1378,7 @@ function paintAll(geo: Geo, region?: GroundRegion): HTMLCanvasElement {
   }
 
   /* 初日から在る橋の影（橋の絵は描き手が置く。建つと開く橋は、建つ前の姿の絵が影を持つ） */
+  yield 1381;
   for (const b of geo.bridges) {
     if (!b.dayOne) continue;
     const [[ax, ay], [bx, by]] = b.ends;

@@ -493,8 +493,17 @@ export default function GameLive({
       if (wokeRef.current) return;
       import("./warm").then((m) => {
         if (!alive || wokeRef.current || !m.mayWarm()) return;
-        void import("./PlayLayer");
-        stop = m.warmArt(m.firstArtSrcs(island));
+        /* 束と絵がそろったら、描き手を起こして歩く画面を作りはじめる（マウスのある広い画面が、読み込みのあとにやっているのと同じ）。
+           作るのは割れ目ごとに主導権を返す仕事（`slice.ts`）なので、ページを送る指は止まらない。
+           押してから作ると 6 秒近く待つが、先に作っておけば、押したあとは近景へ寄るだけになる */
+        const bundle = import("./PlayLayer");
+        const art = new Promise<void>((ok) => {
+          stop = m.warmArt(m.firstArtSrcs(island), ok);
+        });
+        void Promise.all([bundle, art]).then(() => {
+          if (!alive || wokeRef.current) return;
+          idle = ric ? ric(wake, { timeout: 2500 }) : window.setTimeout(wake, 600);
+        });
       });
     };
     /* 先読みは約 2MB（絵 1.9MB と描き手の束）。**表紙の最初の1画面の代金に入れない**ため、読み込みが終わってすぐではなく、
@@ -530,7 +539,7 @@ export default function GameLive({
       stop?.();
     };
     /* 起きたら止めない（取りかけの絵は描き手がそのまま使う）。島が替わったときだけやり直す */
-  }, [island]);
+  }, [island, wake]);
 
   /*
    * ---- 全景を解く（interaction.md 2.4） ----
@@ -764,9 +773,20 @@ export default function GameLive({
         onClick={() => {
           /* じゅんび中は押しても何もしない（二度押しで段の頼みが重ならないように） */
           if (busy) return;
-          wake();
           focusNext.current = "surface";
+          /* 押した見た目（ボタンの輪と字）を先に描く。描き手を起こす（歩く画面を組み立てる）のは、その1フレームが描かれたあと。
+             同じ押下の中で起こすと、組み立ての分だけ押した見た目が遅れる（#944） */
           setWant("near");
+          if (wokeRef.current) return;
+          let called = false;
+          const go = () => {
+            if (called) return;
+            called = true;
+            wake();
+          };
+          requestAnimationFrame(() => requestAnimationFrame(go));
+          /* 裏のタブなどで rAF が来なくても起こす */
+          window.setTimeout(go, 120);
         }}
       >
         {busy ? <span className="gi-walk-ring" aria-hidden="true" /> : <WalkArt />}
