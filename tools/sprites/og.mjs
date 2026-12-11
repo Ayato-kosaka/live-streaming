@@ -217,8 +217,20 @@ async function prepGame() {
     .catch(() => false);
   if (!live) await bye(b, 2, "描き手が起きません（.gi-frame に data-live が立たない）。WebGL が使えないか、島の読み込みが落ちている");
   await p.mouse.move(W - 3, H - 3);
-  // 住人が出て、歩き出して、枠の解き直し（ResizeObserver → rAF）が済むまで
-  await p.waitForTimeout(4500);
+  /* **住人の顔を取りにいくのが落ち着くまで待つ。** 描き手が起きた直後（`data-live`）は
+     島の絵がまだ最初の版で、住人もいない——実測で、起きてから 4.5 秒の絵は**住人の居ない
+     別の絵**（冬の1枚）で、そのあとの絵が住人の居る本物だった。固定の秒数で待つと、
+     混んだ晩にだけ前の絵を撮る。顔の頼みが1つ以上来て、1.5 秒増えなくなるまで見る */
+  let lastAsked = -1;
+  let still = 0;
+  for (let i = 0; i < 80 && still < 3; i++) {
+    await p.waitForTimeout(500);
+    const asked = offlineTally()["キャラ"]?.asked ?? 0;
+    still = asked > 0 && asked === lastAsked ? still + 1 : 0;
+    lastAsked = asked;
+  }
+  // そこから、住人が歩き出して、枠の解き直し（ResizeObserver → rAF）が済むまで
+  await p.waitForTimeout(3500);
   await p.evaluate(unscroll);
   await p.waitForTimeout(300);
   const g = await p.evaluate(() => {
@@ -462,8 +474,8 @@ const stamp = await p.evaluate(([root, markSel]) => {
   };
   const isle = document.querySelector(root);
   return {
-    // 遊ぶ島の枠は色の持ち替えの印を持たない。ページのどこかに立っている印を読む
-    島: isle?.getAttribute("data-theme") || document.querySelector("[data-theme]")?.getAttribute("data-theme") || "",
+    // 遊ぶ島の枠は色の持ち替えの印を持たない。1枚の絵の置き場（`/game/poster/<島>-wide.webp`）から読む
+    島: isle?.getAttribute("data-theme") || /\/poster\/([^/]+?)-(?:phone|wide)\./.exec(document.querySelector(".gi-poster img")?.getAttribute("src") || "")?.[1] || "",
     看板: lines(".hero-logo"),
     帯: lines(".hero-say"),
     // 旅が終われば要素ごと消える。**消えたことも「変わった」**なので null で残す
