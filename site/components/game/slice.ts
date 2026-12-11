@@ -3,8 +3,15 @@
  *
  * 歩く画面（描き手 `scene.ts`）を作る仕事は、1回で動かすと CPU を 4 倍に絞った端末で 5〜6 秒、
  * メインスレッドを止める。そのあいだ「島を歩く」を押しても、押した見た目すら出ない（#944）。
- * 仕事の量は変えずに、`SLICE_MS` ごとに割れ目を作る。割れ目で `scheduler.yield()`（無ければメッセージ）で
- * 手放すので、押した入力と描画は、次の割れ目までの 1 コマぶんだけ待てば先に動く。
+ * 仕事の量は変えずに、`SLICE_MS` ごとに割れ目を作る。割れ目でメッセージを1回送って手放すので、押した入力と描画は、
+ * 次の割れ目までの 1 コマぶんだけ待てば先に動く。
+ *
+ * **`scheduler.yield()` は使わない**（2026-12-11）。`scheduler.yield()` の続きは、ふつうの仕事（絵が届いた知らせ・
+ * タイマー・メッセージ・外からの確かめ）より先に回るので、割った仕事が全部終わるまで、ほかの仕事が1つも動かない。
+ * マウスのある広い画面は表紙が落ち着くと歩く画面を作りはじめるので（`GameLive.tsx`）、そのあいだ「島を歩く」を押す
+ * 確かめ（`islewalk.mjs` の 1280×800）が 30 秒待って落ちた。15 秒の割った仕事のあいだにボタンを押す確かめは、
+ * `scheduler.yield()` で 14.8 秒待たされ、メッセージでは 0.14 秒で押せた（Chromium 1194。2026-12-11 実測）。
+ * Safari には `scheduler.yield()` が無く、iPhone は前からメッセージで手放していた。PC の Chrome もそれにそろえる
  *
  * - 割れ目は `tick()`。**前の割れ目から `SLICE_MS` 経っていないときは何もしない**（呼ぶだけなら `performance.now()` 1回）
  * - `tick` を呼べるのは `async` の中だけ。生成器（`ground.ts`）は `yield` で割れ目の場所を返し、呼ぶ側が `tick` する
@@ -21,10 +28,11 @@ let last = 0;
 let calledAt = 0;
 let calledId = 0;
 
-/** 主導権を返す。`scheduler.yield()` が在れば入力を優先して戻り、無ければメッセージで1回譲る */
+/**
+ * 主導権を返す。メッセージで1回譲る（入力・描画・ほかの仕事が先に動き、そのあとに続きが回る）。
+ * `scheduler.yield()` は続きがほかの仕事を追い越すので使わない（上の説明）
+ */
 export function yieldMain(): Promise<void> {
-  const s = (globalThis as unknown as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
-  if (s?.yield) return s.yield();
   return new Promise((ok) => {
     const ch = new MessageChannel();
     ch.port1.onmessage = () => {
