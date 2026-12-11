@@ -1738,7 +1738,7 @@ issue を立てる。帳面はどの枝にあっても数える（作業枝に�
 
 - **言われた:**
   - 2026-12-11 チャット（書き置き https://github.com/Ayato-kosaka/live-streaming/issues/1661#issuecomment-7617245127。`docs/island-misses.md` #369）
-- **分類:** 投稿
+- **分類:** 進め方
 - **あやとの言葉:**
   > すきやきもオッケーです。
   > 日付は上から順に出してね。
