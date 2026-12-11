@@ -177,7 +177,7 @@ export type GameSceneHook = {
   arrive?: (id: string) => void;
   /** いまの会話（話していなければ null） */
   talking?: () => TalkNow | null;
-  /** 今日島を歩いている住人の icon */
+  /** 今日島を歩いている住人の icon（本人と結び付いた住人は出さないので除く） */
   folkIcons?: () => string[];
   /**
    * 住人の言葉（絵文字0・名前0の確かめ）。raw は元の字ぜんぶ、live は名簿の全員がいま言いうるもの、
@@ -649,6 +649,7 @@ export default function PlayLayer(props: PlayProps) {
           farmBed.current = field;
         },
         onRoute: (r) => setRouteNow(r),
+        onFarTap: (id) => farTap.current(id),
       },
     })
       .then((s) => {
@@ -671,6 +672,9 @@ export default function PlayLayer(props: PlayProps) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 描き手は1回だけ作る
   }, []);
+
+  /** 全景で押した建物・区画（G-155）。中身は遊び場の動き（`doSpot`）と行き方の名前が揃ってから入れる */
+  const farTap = useRef<(id: string) => void>(() => {});
 
   /* 描き手を呼んだ「押した」へ歩く（表紙の絵を押した人を、押したところへ連れていく） */
   const tapped = useRef(false);
@@ -698,6 +702,8 @@ export default function PlayLayer(props: PlayProps) {
   talkRef.current = talk;
   const rosterRef = useRef(roster);
   rosterRef.current = roster;
+  const selfRef = useRef(charId);
+  selfRef.current = charId;
   /* 見本の口のときだけ、確かめる道具に主人公の居場所と読み直しを渡す（本物の口では出さない） */
   useEffect(() => {
     if (mockFlag === null) return;
@@ -719,7 +725,8 @@ export default function PlayLayer(props: PlayProps) {
       folk: (icon) => folkSeen.current(icon ? { icon } : null),
       arrive: (id) => arrive.current(id),
       talking: () => talkRef.current,
-      folkIcons: () => rosterRef.current.map((f) => f.icon),
+      /* 本人と結び付いた住人は出さないので、話しかけられる顔ぶれから外す（G-102・決定の記録 0073） */
+      folkIcons: () => rosterRef.current.map((f) => f.icon).filter((i) => i !== selfRef.current),
       sayings: () => {
         const live: string[] = [];
         for (const r of RESIDENTS) {
@@ -798,6 +805,11 @@ export default function PlayLayer(props: PlayProps) {
     if (look) scene.current?.setLook(figureOf(look));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 姿が替わったときだけ置き直す
   }, [lookId, tick]);
+  /* 本人と結び付いた住人は、本人が島にいるあいだ出さない（G-102・決定の記録 0073）。結び付けは姿と同じ引き当て。
+     描いた姿の無い人（あやとの姿で歩く）でも、結び付いていれば本人が島にいるので出さない */
+  useEffect(() => {
+    scene.current?.setSelf(charId ?? null);
+  }, [charId, tick]);
 
   /*
    * いまログインしているほかの人（近景だけ。`walkers.ts`・G-102〜G-104）。読むのはログインした人、
@@ -1100,13 +1112,15 @@ export default function PlayLayer(props: PlayProps) {
         /* 決めるボタンは2行まで。長い名前（「スケート場のクリスマスマーケット…」）は『…』で切れるので、
            名前を外して動詞だけにする（名前は建物の看板と、開いた板の見出しに出る。§33.3） */
         const built = builtOf(pl.id);
+        /* 工事まえ（縄で囲った区画と、布をかけた足場。G-154）は、何が建つ予定かを見る */
+        if (!built && !isPlaced(island ?? { open: {} }, pl.id)) return { label: "工事の予定を見る", run, tone: "main" };
         if (pl.name.length > 8) return { label: built ? "建物を見る" : "工事を見る", run, tone: "main" };
         return { label: built ? `${pl.name}を見る` : `${pl.name}の工事を見る`, run, tone: "main" };
       }
     }
     return null;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- farmWake は畑の作物が実った時刻に字を替えるためだけ
-  }, [focus, folkNear, mode, geo, doSpot, openTalk, openWardrobe, builtOf, me, now, farmWake]);
+  }, [focus, folkNear, mode, geo, doSpot, openTalk, openWardrobe, builtOf, me, now, farmWake, island]);
   runAction.current = () => action?.run();
 
   /* Esc: 会話がいちばん先、次に板（島そのものは閉じない。出るボタンも無い）。メニューの Esc は `Menu.tsx` */
@@ -1208,6 +1222,16 @@ export default function PlayLayer(props: PlayProps) {
       { name: "名所", items: pick(placed.map((x) => [`plot:${x.id}`, x.name])) },
     ];
   }, [has, island]);
+  /*
+   * 全景で押した建物・区画（G-155。記録 #372）。区画は板（工事まえ・工事中・建った名所）、街の入口はその面へ（札のリンクと同じ）。
+   * 店と遊びの場所は降りずに、名前と入りかたをお知らせで返す（ワープを置かない。G-128・G-129）
+   */
+  farTap.current = (id) => {
+    const s = geo.spotById(id);
+    if (s?.kind === "plot" || s?.kind === "town") return doSpot(id);
+    const name = routes.flatMap((g) => g.items).find((x) => x.id === id)?.name;
+    if (name) say(`${name}。島を歩いて、戸口から入ってね`);
+  };
 
   /* 枠の大きさ（パネルの中の「今日の島」と一言を、近景と低い広い枠でだけ出す） */
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);

@@ -1,0 +1,73 @@
+# **視聴者さんに見える変更を、「島をなおしたところ」（`/updates`）に書かずに出させない。**
+#
+# 2026-12-09 に島のくらし（ゲーム）を表紙で公開した。公開の PR（#1656）が足した行を、
+# 次の PR（#1659）が消したまま出し、そのあとの直し11本も1行も書かなかった。
+# 毎晩の見張り（`python/upkeep_watch.py` の「島の直したところ」）は表のいちばん新しい日付しか
+# 見ないので、同じ日に記事の行があると鳴らなかった（`docs/island-misses.md` #373・決定の記録 0075）。
+#
+# ## 止めるのは2つだけ
+#
+#   書いていない … `site/` の見える置き場を触ったのに、`site/content/updates.ts` に行が増えていない
+#                  → 行を足すか、本文に `島をなおしたところ: なし（理由）` を1行
+#   消している   … 表の行が減った・書き換わった → わざとなら本文に `島をなおしたところ: 消す（理由）`
+#
+# 内側だけ（`python/` `functions/` `docs/` `.github/`）・焼き込みだけ・あやとの机だけの PR では鳴らない。
+# 何を見えると数えるか・対照は `python/updates_gate.py` と `python/updates_gate_selftest.py`。
+#
+# ## 見るのは merge ref（`HEAD^1` → `HEAD`）
+#
+# `pull_request` の既定の checkout は、PR を master に重ねたコミット。1つ目の親が master なので、
+# `HEAD^1 → HEAD` が「この PR が master に入れるもの」そのもの。枝が古くて master の行を
+# 持っていなくても、重ねた結果に master の行は残るので「消した」に化けない。
+#
+# **本文を書き直したら回り直す**（`edited`）。「なし（理由）」を足せば、push し直さずに緑になる。
+# 名前を変えたら `ship.yml` の `workflow_run.workflows` も変える（変えないと黙って切れる）。
+name: 島をなおしたところの関所
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+concurrency:
+  group: updates-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  updates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      # 読むのは python/ の道具と、git の中の表2つ（前と後）だけ。リポジトリは大きいので
+      # 中身（blob）は要るときだけ取る。深さ2で merge ref の親（master 側）まで届く
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout: |
+            python
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      # **PR の本文は環境変数で渡す。** `${{ }}` を直接 `run:` の中に展開すると、
+      # 本文に書いたものがそのままシェルとして走る
+      - name: 見える変更に、行か「なし（理由）」があるか
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          set -uo pipefail
+          out="$(python3 python/updates_gate.py 2>&1)"; rc=$?
+          echo "$out"
+          {
+            echo "### 島をなおしたところ"
+            echo ""
+            echo '```'
+            echo "$out"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
