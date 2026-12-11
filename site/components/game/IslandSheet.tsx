@@ -157,7 +157,7 @@ function YetNote({ pl, pos, full, now, island, open }: { pl: Plot; pos: number; 
         </div>
       </div>
       <p className="g-note gp-bp-yet">{when}</p>
-      {/* どうすれば建つか（記録 #369・G-154）: 工事が始まったら集めるものと、いま工事中の建物（押すとその共同クエスト） */}
+      {/* どうすれば建つか（記録 #372・G-154）: 工事が始まったら集めるものと、いま工事中の建物（押すとその共同クエスト） */}
       <h3 className="gp-h3">共同クエスト</h3>
       <p className="g-note">工事が始まったら、島のみんなで集めます</p>
       <NeedKinds x={pl} />
@@ -288,7 +288,7 @@ export default function QuestSheet({ p, focus }: { p: Quest; focus?: string }) {
     if (island?.open[pl.id]) return "built";
     if (!hasPlotArt(pl.id)) return "yet";
     /* 島の上の姿と同じ見かたで分ける（置かれた時を持たない見本と、まだ島の答えが無いときは、見た日の順の頭から上限の軒数だけ
-       工事中。描き手と同じ `isPlaced`）。前は全部を工事中と言い、島の上の工事まえの区画を押すと「工事中」が開いた（記録 #369） */
+       工事中。描き手と同じ `isPlaced`）。前は全部を工事中と言い、島の上の工事まえの区画を押すと「工事中」が開いた（記録 #372） */
     return isPlaced(island ?? { open: {} }, pl.id) ? "plan" : "yet";
   };
   /* 並びは、建った時刻の新しい順に先頭、まだのものはそのあとに島に置かれる順（見た日の順。`plotOrder`。G-141） */

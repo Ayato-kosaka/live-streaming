@@ -1,5 +1,5 @@
 /**
- * **遊ぶ島で「押せそうに見えるのに、押しても何も起きない」ものを数える。**（記録 #369・決定の記録 0074）
+ * **遊ぶ島で「押せそうに見えるのに、押しても何も起きない」ものを数える。**（記録 #372・決定の記録 0074）
  *
  *   ORIGIN=http://127.0.0.1:4150 node tools/sprites/gametap.mjs
  *   VIEWS=near,far,farwide ORIGIN=... node tools/sprites/gametap.mjs   # 既定は3つとも
