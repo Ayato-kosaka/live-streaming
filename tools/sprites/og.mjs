@@ -186,9 +186,14 @@ try {
      1枚も写らない。描き手が起きて（`data-live`）、住人が出てから撮る
    - 口は見本（`?gamemock=1`）。localhost でしか開かないので本番には効かない
      （`site/components/game/local.ts`）。**この道具は localhost を開く**ので足してよい */
+/* 枠の縦。**630 ではなく 640。** 看板（全景のロゴ）と一言の板は、枠の縦が 640 から出る
+   （`hero.css` の「縦 640 未満は印」・`farLayout.ts` の表）。630 で解くと、小さい印しか
+   出ず、帯の字が絵に写らない（2026-12-11 に実際そうなった）。下の 10px は撮る範囲の外 */
+const FRAME_H = 640;
+
 async function prepGame() {
   await p.addStyleTag({
-    content: `.gi-frame,.gi-hold{--gi-h:${H}px!important}${S.chrome}{display:none!important}`,
+    content: `.gi-frame,.gi-hold{--gi-h:${FRAME_H}px!important}${S.chrome}{display:none!important}`,
   });
   // 描き手を起こす（PC は自分で起きるが、待たずに）。起きたら島の外へ逃がす
   await p.mouse.move(W / 2, H / 2);
@@ -232,8 +237,8 @@ async function prepGame() {
   }
   console.log(`島 ${S.kind}（${S.root}）  view ${g.view}  枠 ${Math.round(g.w)}x${Math.round(g.h)}（${Math.round(g.x)},${Math.round(g.y)}）  1枚の絵 ${g.poster}`);
   if (g.view !== "far") await bye(b, 2, `引き（far）ではありません（data-view=${g.view}）`);
-  if (Math.abs(g.w - W) > 1 || Math.abs(g.h - H) > 1 || Math.abs(g.x) > 1 || Math.abs(g.y) > 1) {
-    await bye(b, 2, `枠が撮る範囲と合っていません: ${Math.round(g.w)}x${Math.round(g.h)} @ ${Math.round(g.x)},${Math.round(g.y)}（${W}x${H} @ 0,0 のはず）`);
+  if (Math.abs(g.w - W) > 1 || Math.abs(g.h - FRAME_H) > 1 || Math.abs(g.x) > 1 || Math.abs(g.y) > 1) {
+    await bye(b, 2, `枠が撮る範囲と合っていません: ${Math.round(g.w)}x${Math.round(g.h)} @ ${Math.round(g.x)},${Math.round(g.y)}（${W}x${FRAME_H} @ 0,0 のはず）`);
   }
   if (g.poster !== "hidden") await bye(b, 2, "止まった1枚が残っています（描き手の絵に替わっていない）");
 }
