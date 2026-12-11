@@ -430,9 +430,127 @@
    "alt": "深い赤のワインのグラスと、素焼きの甕、ぶどうの房",
    "kind": "ai",
    "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "chacha": {
+   "src": "/guide/georgia/tbilisi/food-chacha-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-chacha-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "透きとおったチャチャの小さなグラスと、ぶどうの房",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "borjomi": {
+   "src": "/guide/georgia/tbilisi/food-borjomi-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-borjomi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "緑のガラスの小さな瓶と、水を注いだグラス",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "lagidze": {
+   "src": "/guide/georgia/tbilisi/food-lagidze-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-lagidze-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "ピンクがかった赤のシロップを混ぜた、氷と泡の炭酸のグラス",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "tarkhuna": {
+   "src": "/guide/georgia/tbilisi/food-tarkhuna-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-tarkhuna-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "鮮やかな緑のタラゴンのレモネードのグラスと、タラゴンの葉",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
   }
  },
- "buy": {},
+ "buy": {
+  "churchkhela": {
+   "src": "/guide/georgia/tbilisi/buy-churchkhela-800.webp",
+   "src_small": "/guide/georgia/tbilisi/buy-churchkhela-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "くるみを包んだ茶色の細長い棒が束になって並ぶチュルチヘラ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "tklapi": {
+   "src": "/guide/georgia/tbilisi/buy-tklapi-800.webp",
+   "src_small": "/guide/georgia/tbilisi/buy-tklapi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "くるくる巻いた、赤と橙の果物の干した板トクラピ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "wine": {
+   "src": "/guide/georgia/tbilisi/buy-wine-800.webp",
+   "src_small": "/guide/georgia/tbilisi/buy-wine-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "赤ワインの瓶2本と、ぶどうの葉",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "chacha": {
+   "src": "/guide/georgia/tbilisi/buy-chacha-800.webp",
+   "src_small": "/guide/georgia/tbilisi/buy-chacha-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "透きとおった酒の瓶と、小さなグラス",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "cognac": {
+   "src": "/guide/georgia/tbilisi/buy-cognac-800.webp",
+   "src_small": "/guide/georgia/tbilisi/buy-cognac-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "箱に入った琥珀色のブランデーの瓶と、ふくらんだグラス",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "tea": {
+   "src": "/guide/georgia/tbilisi/buy-tea-800.webp",
+   "src_small": "/guide/georgia/tbilisi/buy-tea-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "茶葉の入った小さな紙の箱と、琥珀色の紅茶のカップ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "borjomi": {
+   "src": "/guide/georgia/tbilisi/buy-borjomi-800.webp",
+   "src_small": "/guide/georgia/tbilisi/buy-borjomi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "緑のガラスの小さな瓶が2本",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "tkemali": {
+   "src": "/guide/georgia/tbilisi/buy-tkemali-800.webp",
+   "src_small": "/guide/georgia/tbilisi/buy-tkemali-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "赤みがかった緑のすもものソースの小瓶と、すもも",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "antiques": {
+   "src": "/guide/georgia/tbilisi/buy-antiques-800.webp",
+   "src_small": "/guide/georgia/tbilisi/buy-antiques-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "古い銀の腕輪と赤い石の指輪、銀のカップ、うしろに立てかけた古い弦楽器",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。"
+  }
+ },
  "do": {
   "cable": {
    "src": "/guide/georgia/tbilisi/do-cable-1200.webp",
