@@ -64,6 +64,7 @@ import { rideOf } from "./rides";
 import { NAMES } from "./words";
 import { GROUND_RES, paintGround, paintGroundAsync } from "./ground";
 import { sliceStart, tick as cut } from "./slice";
+import { WO, hold } from "./hold";
 import type { Figure } from "./look";
 import { mockFlagOf, storeKey } from "./local";
 import {
@@ -283,8 +284,6 @@ type Dir = "side" | "front" | "back";
 /** 見えている世界の矩形（ワールド単位）。描くときの倍率は `W / w` */
 type View = { x0: number; y0: number; w: number; h: number };
 
-/* 実験の旗（使い捨て。`?wo=nu,dec,q`）。測り終えたら外す */
-const WO = typeof location === "undefined" ? "" : (new URLSearchParams(location.search).get("wo") ?? "");
 
 function loadImage(url: string): Promise<HTMLImageElement | null> {
   return new Promise((ok) => {
@@ -4231,6 +4230,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   function frame(now: number) {
     if (!alive || !running) return;
+    /* 「島を歩く」を押した直後は、押した見た目を先に出すため、島の描き直しを飛ばす（`hold.ts`） */
+    if (!poster && WO.includes("hold") && hold.until > now) {
+      last = now;
+      raf = requestAnimationFrame(frame);
+      return;
+    }
     frameNo++;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;

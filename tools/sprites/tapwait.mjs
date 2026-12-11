@@ -50,7 +50,7 @@ const URL_ = LOCAL ? `${ORIGIN}/index.html?gamemock=1${QS}` : at("/");
 /** ページの中に置く計器。読み込みの最初から動かす */
 const INIT = () => {
   const w = window;
-  w.__tw = { lt: [], loaf: [], click: null, busy: null, near: null, paintBusy: null, paintNear: null };
+  w.__tw = { lt: [], loaf: [], ev: [], click: null, handler: null, busy: null, raf1: null, near: null, paintBusy: null, paintNear: null };
   try {
     new PerformanceObserver((l) => {
       for (const e of l.getEntries()) w.__tw.lt.push({ s: Math.round(e.startTime), d: Math.round(e.duration) });
@@ -74,10 +74,19 @@ const INIT = () => {
       }
     }).observe({ type: "long-animation-frame", buffered: true });
   } catch {}
+  /* 入力から次の描画までの長さ（Event Timing。「押した見た目が出るまで」の標準の測りかた） */
+  try {
+    new PerformanceObserver((l) => {
+      for (const e of l.getEntries()) w.__tw.ev.push({ n: e.name, s: Math.round(e.startTime), q: Math.round(e.processingStart - e.startTime), p: Math.round(e.processingEnd - e.processingStart), d: e.duration });
+    }).observe({ type: "event", durationThreshold: 16, buffered: true });
+  } catch {}
   document.addEventListener(
     "click",
     (e) => {
-      if (w.__tw.click == null && e.target instanceof Element && e.target.closest(".gi-walk")) w.__tw.click = e.timeStamp;
+      if (w.__tw.click == null && e.target instanceof Element && e.target.closest(".gi-walk")) {
+        w.__tw.click = e.timeStamp;
+        w.__tw.handler = performance.now();
+      }
     },
     true,
   );
@@ -89,7 +98,10 @@ const INIT = () => {
     const near = document.querySelector(".gi-frame")?.getAttribute("data-view") === "near";
     if ((busy || near) && w.__tw.busy == null) {
       w.__tw.busy = t;
-      requestAnimationFrame(() => requestAnimationFrame(() => (w.__tw.paintBusy = performance.now())));
+      requestAnimationFrame(() => {
+        w.__tw.raf1 = performance.now();
+        requestAnimationFrame(() => (w.__tw.paintBusy = performance.now()));
+      });
     }
     if (near && w.__tw.near == null) {
       w.__tw.near = t;
@@ -190,6 +202,10 @@ async function tapOnce(b, v, waitS) {
     r.error = "押せなかった（click が来ない）";
   } else {
     r.feedback = tw.paintBusy != null ? Math.round(tw.paintBusy - tw.click) : null;
+    /* 内訳: 入力が処理されるまで / React が札を替えるまで / 最初の rAF まで / 次の rAF まで。Event Timing の最長 */
+    r.parts = [tw.handler - tw.click, tw.busy - tw.handler, tw.raf1 - tw.busy, tw.paintBusy - tw.raf1].map((x) => (Number.isFinite(x) ? Math.round(x) : null));
+    const evs = (tw.ev || []).filter((e) => e.s >= tw.click - 200 && e.s <= tw.click + 200 && /^(pointerdown|pointerup|mousedown|mouseup|click)$/.test(e.n));
+    r.inp = evs.length ? Math.round(Math.max(...evs.map((e) => e.d))) : null;
     r.walk = tw.paintNear != null ? Math.round(tw.paintNear - tw.click) : null;
     r.clickAtVisible = Math.round(tw.click - visAt);
   }
@@ -246,6 +262,16 @@ async function idle(b, v) {
         r.topTaskMs = Math.round(top.dur / 1000);
         r.topTaskInside = inside;
       }
+      /* 200ms を超える仕事を、読み込みからの時刻順に（どこで何が長いか） */
+      const t0 = Math.min(...evs.map((e) => e.ts));
+      r.longTasks = main
+        .filter((e) => e.dur > 200000)
+        .sort((x, y) => x.ts - y.ts)
+        .slice(0, 12)
+        .map((e) => {
+          const kids = evs.filter((k) => k.tid === e.tid && k.pid === e.pid && k.ts >= e.ts && k.ts + k.dur <= e.ts + e.dur && k !== e && k.name !== "RunTask").sort((x, y) => y.dur - x.dur);
+          return `${Math.round((e.ts - t0) / 1000)}ms:${Math.round(e.dur / 1000)}ms:${kids[0]?.name ?? "-"}`;
+        });
       /* 名前ごとの合計（入れ子の合計なので目安） */
       const sum = {};
       for (const e of evs) if (["Decode Image", "ImageDecodeTask", "Decode LazyPixelRef", "EvaluateScript", "v8.compile", "v8.run", "FunctionCall", "Layout", "Paint", "ParseHTML"].includes(e.name)) sum[e.name] = (sum[e.name] || 0) + e.dur / 1000;
@@ -284,7 +310,7 @@ try {
       rows.push(r);
       if (!r.ok) bad++;
       console.log(
-        `${r.ok ? "OK  " : "赤  "} ${v.name.padEnd(8)} 待ち${String(w).padStart(5)}s  見た目 ${r.feedback ?? "-"}ms  歩ける ${r.walk ?? "-"}ms(≤${r.lim})  応答 ${r.respond}ms  押す呼び出し ${r.clickCall}ms  長い仕事 最長${r.longMax}ms/${r.longN}本${r.error ? "  " + r.error : ""}${r.over?.length ? "  割れ目超過 " + r.over.map((o) => o.join("→")).join(" ") : ""}`,
+        `${r.ok ? "OK  " : "赤  "} ${v.name.padEnd(8)} 待ち${String(w).padStart(5)}s  見た目 ${r.feedback ?? "-"}ms  歩ける ${r.walk ?? "-"}ms(≤${r.lim})  応答 ${r.respond}ms  押す呼び出し ${r.clickCall}ms  長い仕事 最長${r.longMax}ms/${r.longN}本  内訳 ${r.parts?.join("/")} 入力→描画 ${r.inp ?? "-"}ms${r.error ? "  " + r.error : ""}${r.over?.length ? "  割れ目超過 " + r.over.map((o) => o.join("→")).join(" ") : ""}`,
       );
     }
   }

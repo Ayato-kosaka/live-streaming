@@ -37,6 +37,7 @@ import { rememberVisit } from "@/components/today/visit";
 import { UI } from "@/content/voice";
 import { doorBack, holdBack } from "./backStack";
 import { posterOf } from "./local";
+import { WO, holdFrames } from "./hold";
 import type { FarBoot, FarOut, Hud, HudKey } from "./farLayout";
 import type { Rect } from "./islands/types";
 import type { PlayEls } from "./PlayLayer";
@@ -770,7 +771,11 @@ export default function GameLive({
         ref={walkBtn}
         aria-busy={busy || undefined}
         aria-disabled={busy || undefined}
+        onPointerDown={() => {
+          if (WO.includes("hold")) holdFrames(250);
+        }}
         onClick={() => {
+          if (WO.includes("hold")) holdFrames(250);
           /* じゅんび中は押しても何もしない（二度押しで段の頼みが重ならないように） */
           if (busy) return;
           focusNext.current = "surface";
