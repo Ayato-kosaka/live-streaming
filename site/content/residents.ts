@@ -63,7 +63,7 @@ export const RESIDENTS: Resident[] = [
   { icon: "1kzs_Lm8VmHXkfcW3_7LfssXu2P6sDA47", emoji: "🐀", days: 14, score: 0.854, channel: "UCyct2GK_RiW5Ji3Y0gd9MMg" },
   { icon: "5cc99a90acad4e7997d92b27c5207c6c0", emoji: "🦆", days: 13, score: 0.850, channel: "UCjiF-3vPERhqlWe5VzLBENw" },
   { icon: "1FQFqrRn7Rx8mTT4KOs36_-H2LHeA4uWz", emoji: "🪆", days: 12, score: 0.888, channel: "UCbz2F3GGD_EpBzrWb8WM-cg" },
-  { icon: "1qXh-o-wpSd_lHP6CjiUgsW56QDK9TbDp", emoji: "🟣", days: 11, score: 0.820, channel: "UCwmvel3_YWKhDHgt8MFmykA" },
+  { icon: "1qXh-o-wpSd_lHP6CjiUgsW56QDK9TbDp", emoji: "🟣", days: 11, score: 0.816, channel: "UCwmvel3_YWKhDHgt8MFmykA" },
   { icon: "d2ff6294640d4a5aa19bce30dfcbc8840", emoji: "🐠", days: 11, score: 0.786, channel: "UCe7Vv25PNHDvDgDS5jB6Nrg" },
   { icon: "1yzAcYk81VKiWiONNJnyLvTTjIv5VgpDO", emoji: "🏀", days: 10, score: 0.398, channel: "UCszUt4VHX0G1qRJ-MJF8HNg" },
   { icon: "02e7cc3109ef45e2bc56aaf7f520ef7c0", emoji: "🌱", days: 8, score: 0.393, channel: "UC_XH7WpZiMgGbaqcPYyQslQ" },
