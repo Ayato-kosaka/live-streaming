@@ -15,7 +15,9 @@
  * - **Tab を閉じこめない**（`aria-modal` を付けない。開閉ボタン＋中身の形）
  * - 戻るで閉じる。履歴の1段は板と分け合う（`backStack.ts`。タイルから板へ移っても積み直さず、
  *   戻る以外で全部が閉じたときだけ1つ戻す）
- * - パネルの右上に「？」（決定 1-1）。タイルの機能を1行ずつ。数の仕組みは書かない
+ * - **「？」を置かない**（G-139。オーナー 2026-12-11「ゲームメニューのハテナは不要」）。タイルの名前と絵が中身を言うので、
+ *   働きを1行ずつ言い直すと同じことを2度書くことになる（`docs/island-standards.md` §6）。何ができるかの「？」は、
+ *   タイルから開く趣味の板と施設の板が持つ（§33.13）
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -28,9 +30,8 @@ import { petPic } from "./Hobby";
 import { figureOf, type Look } from "./look";
 import { storeKey } from "./local";
 import { Coin, Jewel } from "./ui";
-import { Help } from "./Help";
 import { holdBack } from "./backStack";
-import { HOBBY_TILE, MENU_HELP, NAMES } from "./words";
+import { HOBBY_TILE, NAMES } from "./words";
 
 export type TileId = "bag" | HobbyId | "build" | "howto";
 /** 下の段の「行き方」（タイルではない。押すと行き先を選ぶ板） */
@@ -160,28 +161,6 @@ export function useMenuFresh(me: Me | null, island: IslandState | null) {
   return { fresh, any: ALL_TILES.some((id) => fresh[id]), mark };
 }
 
-/* ------------------------------------------------------------ 「？」 */
-
-/**
- * メニューの「？」。施設のパネルと同じ部品（`Help.tsx`）を使い、タイルの働きを1行ずつ並べる（決定 1-1）。
- * 字は `words.ts` の `MENU_HELP`（copy.md の help の節が正）
- */
-function MenuHelp({ jewel }: { jewel: boolean }) {
-  /* ジュエルが0のあいだは「？」の行からも外す（決定 6-10。持っていない物の説明を出さない） */
-  const rows = jewel ? MENU_HELP : MENU_HELP.filter(([k]) => k !== "ジュエル");
-  return (
-    <span className="gm-help">
-      <Help name="メニュー">
-        {rows.map(([k, v]) => (
-          <span key={k} className="gm-help-row">
-            <b>{k}</b> {v}
-          </span>
-        ))}
-      </Help>
-    </span>
-  );
-}
-
 /* ------------------------------------------------------------ パネル */
 
 /** 戻るで閉じるために積む履歴の印 */
@@ -298,7 +277,6 @@ export default function Menu({
               </span>
             </div>
           )}
-          <MenuHelp jewel={!!me && me.jewels.n > 0} />
           <button type="button" className="gm-close" aria-label={UI.close} onClick={() => close(true)}>
             <span>
               <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden>

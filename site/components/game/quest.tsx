@@ -41,24 +41,26 @@ export function Done() {
   );
 }
 
-/** 中身1つの行 */
-export function NeedRow({ n, now, goal }: { n: QuestNeed; now: number; goal: number }) {
-  const done = now >= goal;
-  const { name, unit } = needLabel(n);
-  const pic =
-    n.kind === "errand" ? (
+/** 中身の絵（料理・冒険の乗り物・作物） */
+function NeedPic({ n }: { n: QuestNeed }) {
+  if (n.kind === "errand")
+    return (
       <span className="gp-need-pic">
         <RideArt tier={n.tier ?? "s"} w={44} />
         {n.tier && <i className="gp-tier">{TIER_MARK[n.tier]}</i>}
       </span>
-    ) : n.kind === "crop" ? (
-      <Pic src={n.crop ? cropArt(n.crop) : farmPlotArt("ripe")} size={40} />
-    ) : (
-      <Pic src={n.slug ? dishImg(n.slug) : ANY_DISH} size={40} />
     );
+  if (n.kind === "crop") return <Pic src={n.crop ? cropArt(n.crop) : farmPlotArt("ripe")} size={40} />;
+  return <Pic src={n.slug ? dishImg(n.slug) : ANY_DISH} size={40} />;
+}
+
+/** 中身1つの行 */
+export function NeedRow({ n, now, goal }: { n: QuestNeed; now: number; goal: number }) {
+  const done = now >= goal;
+  const { name, unit } = needLabel(n);
   return (
     <li className={done ? "gp-need is-done" : "gp-need"}>
-      {pic}
+      <NeedPic n={n} />
       <div className="gp-need-main">
         <b className="gp-need-name">{name}</b>
         <span className="gp-need-count">
@@ -69,6 +71,25 @@ export function NeedRow({ n, now, goal }: { n: QuestNeed; now: number; goal: num
       </div>
       {done && <Done />}
     </li>
+  );
+}
+
+/**
+ * 工事まえの建物の、共同クエストの中身（絵と名前だけ。G-154）。要る数は置かれたときの人数で決まるので、まだ出さない
+ * （日付と同じく、変わる数を約束しない。§33.2）
+ */
+export function NeedKinds({ x }: { x: { needs: readonly QuestNeed[] | null } }) {
+  return (
+    <ul className="gp-needs is-ahead">
+      {(x.needs ?? []).map((n, i) => (
+        <li key={`${n.kind}-${i}`} className="gp-need">
+          <NeedPic n={n} />
+          <div className="gp-need-main">
+            <b className="gp-need-name">{needLabel(n).name}</b>
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 

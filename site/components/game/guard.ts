@@ -1,0 +1,99 @@
+/**
+ * **歩く画面が端末の中で落ちたら、次に開いたときに軽くして始める（落ちない逃げ道）。決定の記録 0076。**
+ *
+ * アプリの中のブラウザ（YouTube から開いたときなど）は、ページが使う記憶の上限が低く、超えるとページの処理ごと
+ * 落とされて、読み直し（クルクル）か、ブラウザごと閉じる（2026-12-11 の報告）。落ちたページは何も書き残せないので、
+ * **歩く画面が動いているあいだだけ印を置き、ふつうに閉じる・隠れるときに消す。** 次に開いたとき印が残っていれば、
+ * 前は途中で落ちたと読んで、軽くする段を1つ上げる。
+ *
+ * | 段 | 何をするか |
+ * | --- | --- |
+ * | 0 | ふつう |
+ * | 1 | 描く細かさを画素比 1 にし、建物は小さい写しのまま（細かい絵に差し替えない）。細かい地面の板の置き場を半分に |
+ * | 2 | 1 に加えて、細かい地面を描かない。表紙を見ているあいだに歩く画面を先に作らない（押してから作る） |
+ * | 3 | 歩く画面を作らない。表紙の止まった島と入口の札（リンク）のまま |
+ *
+ * 段は最後に落ちてから `KEEP_MS` のあいだ覚え、過ぎたらふつうに戻して試す（直した版が届いた端末で、軽いままにしない）。
+ * ふつうに閉じた・裏へ回した（`pagehide`・`visibilitychange`）ときは印を消すので、落ちたと読むのは、見えているあいだに
+ * ページの処理ごと消えたときだけ。
+ * 画面には何も出さない（`docs/island-standards.md` §6）。
+ */
+
+/** 歩く画面が動いている印（`{ t }`。最後に生きていた時刻） */
+const RUN = "gi-walk-run";
+/** 軽くする段（`{ lv, t }`） */
+const LITE = "gi-walk-lite";
+/**
+ * 印がこれより古ければ、落ちたとは読まない（電池が切れた端末を、何日もあとに開いたときなど）。
+ * 「もう少し経ってからやってみる」で半日あとに開き直す人を拾えるよう、1日にする
+ */
+const STALE_MS = 24 * 60 * 60 * 1000;
+/** 段を覚えておく長さ（段 3 で歩けないままにするのは、最長でこの長さ） */
+const KEEP_MS = 24 * 60 * 60 * 1000;
+/** 印の時刻を書き直す間（動いているあいだ） */
+const BEAT_MS = 60 * 1000;
+
+export type Lite = 0 | 1 | 2 | 3;
+export const LITE_MAX: Lite = 3;
+
+let read: Lite | null = null;
+
+function get<T>(k: string): T | null {
+  try {
+    return JSON.parse(window.localStorage.getItem(k) || "null") as T | null;
+  } catch {
+    return null;
+  }
+}
+function put(k: string, v: unknown | null) {
+  try {
+    if (v === null) window.localStorage.removeItem(k);
+    else window.localStorage.setItem(k, JSON.stringify(v));
+  } catch {
+    /* 書けない端末（プライベートの窓など）は、ふつうのまま */
+  }
+}
+
+/**
+ * いまの段。**ページを開いてから最初に呼んだときに1回だけ**、前の歩く画面が閉じる前に落ちていたかを見て段を上げる。
+ * 落ちたと読むのは、印が残っていて、その時刻が `STALE_MS` より新しいとき
+ */
+export function liteLevel(): Lite {
+  if (read !== null) return read;
+  if (typeof window === "undefined") return 0;
+  const now = Date.now();
+  const kept = get<{ lv: number; t: number }>(LITE);
+  let lv = kept && now - kept.t < KEEP_MS ? Math.max(0, Math.min(LITE_MAX, kept.lv | 0)) : 0;
+  const run = get<{ t: number }>(RUN);
+  if (run && now - run.t < STALE_MS) {
+    lv = Math.min(LITE_MAX, lv + 1);
+    put(LITE, { lv, t: now });
+  } else if (kept && now - kept.t >= KEEP_MS) put(LITE, null);
+  put(RUN, null);
+  read = lv as Lite;
+  return read;
+}
+
+/**
+ * 歩く画面が動きはじめた（描き手を作りはじめた）。ふつうに閉じる（`pagehide`）・隠れる（裏へ回す）ときは印を消し、
+ * 戻ってきたら置き直す。返す関数で止める（描き手を片づけたとき）
+ */
+export function markRunning(): () => void {
+  const set = () => put(RUN, { t: Date.now() });
+  const clear = () => put(RUN, null);
+  const vis = () => (document.visibilityState === "hidden" ? clear() : set());
+  set();
+  const beat = window.setInterval(() => {
+    if (document.visibilityState !== "hidden") set();
+  }, BEAT_MS);
+  window.addEventListener("pagehide", clear);
+  window.addEventListener("pageshow", set);
+  document.addEventListener("visibilitychange", vis);
+  return () => {
+    window.clearInterval(beat);
+    window.removeEventListener("pagehide", clear);
+    window.removeEventListener("pageshow", set);
+    document.removeEventListener("visibilitychange", vis);
+    clear();
+  };
+}

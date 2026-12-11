@@ -148,12 +148,14 @@ function artKeysOf(def, b) {
   };
   return houses[b.id]?.art ? [houses[b.id].art] : [];
 }
-/** 写しの細かさの帯（1単位あたりの px。`tools/game/art_lo.py` の LO_PPU 2.5 の前後） */
+/** 写しの細かさの帯（1単位あたりの px。`tools/game/art_lo.py` の LO_PPU 2.5・MD_PPU 5 の前後） */
 const LO_PPU = [2, 3];
+const MD_PPU = [4.5, 5.5];
 const sha12 = (path) => createHash("sha1").update(readFileSync(path)).digest("hex").slice(0, 12);
 /**
- * 建物の絵の小さい写し（描き手が最初に読む。近景の周りだけ元の絵に差し替える）: 目録の `lo` が在り、置き場に在り、
- * 1単位 2〜3px で、元の絵の中身と合う（`of`）。`sizeOf` は鍵 → 目録の行
+ * 建物の絵の小さい写し（描き手が最初に読む。近景の周りだけ細かい絵に差し替える）: 目録の `lo` が在り、置き場に在り、
+ * 1単位 2〜3px で、元の絵の中身と合う（`of`）。中くらいの写し（`md`。スマホの近景で元の絵の代わりに読む。G-156）も
+ * 在り、1単位 4.5〜5.5px で、`lo` と同じ元の絵から焼かれている。`sizeOf` は鍵 → 目録の行
  */
 function loProblems(def, sizeOf = gameSize) {
   const out = [];
@@ -174,6 +176,14 @@ function loProblems(def, sizeOf = gameSize) {
       const ppu = (e.lo.h * (e.anchor?.[1] ?? 1)) / b.h;
       if (ppu < LO_PPU[0] || ppu > LO_PPU[1]) out.push(`${key} 1単位 ${r1(ppu)}px`);
       if (e.lo.of !== sha12(join(SITE, "public", e.src))) out.push(`${key} 元の絵が描き直されている`);
+      /* 中くらいの写し（スマホの近景で元の絵の代わりに読む。#375・G-156） */
+      if (!e.md?.src || !existsSync(join(SITE, "public", e.md.src))) {
+        out.push(`${key} 中くらいの写しが無い`);
+        continue;
+      }
+      const mppu = (e.md.h * (e.anchor?.[1] ?? 1)) / b.h;
+      if (mppu < MD_PPU[0] || mppu > MD_PPU[1]) out.push(`${key} 中くらいの写し 1単位 ${r1(mppu)}px`);
+      if (e.md.of !== e.lo.of) out.push(`${key} 中くらいの写しが古い`);
     }
   }
   return out;
@@ -215,7 +225,7 @@ if (!DECOR_ONLY) {
   control("建物", "樅の木の背を 140 にした定義", propProblems(DEF, (k) => (k === "tree-fir-snow" ? 140 : propH(k))));
   const lp = loProblems(DEF);
   const ln = new Set(makeGeo(DEF).buildings().flatMap((b) => artKeysOf(DEF, b).map((k) => gameSize(k)?.lo?.src).filter(Boolean))).size;
-  row("建物", `絵の小さい写し（1単位 ${LO_PPU.join("〜")}px・元の絵と同じ。tools/game/art_lo.py）`, lp.length === 0 && ln > 0, `${ln}枚${lp.length ? `。外: ${lp.slice(0, 4).join("・")}` : ""}`);
+  row("建物", `絵の小さい写し（1単位 ${LO_PPU.join("〜")}px）と中くらいの写し（${MD_PPU.join("〜")}px）・元の絵と同じ。tools/game/art_lo.py`, lp.length === 0 && ln > 0, `${ln}枚${lp.length ? `。外: ${lp.slice(0, 4).join("・")}` : ""}`);
   control(
     "建物",
     "観覧車の写しの `of` を1字変えた目録",
