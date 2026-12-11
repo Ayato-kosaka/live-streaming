@@ -276,15 +276,31 @@ for (const b of boards) {
    誘い先はこの旅ではない。字で見分けると、次に別の言い回しが入った日に黙る
    （`docs/island-standards.md` 15章の「並べたものしか拾えない」）。
    板は `aim` を自分で名乗るので、**その名乗りが本当かだけ**を数える。 */
+/* **島の板は焼き込みで、焼くときの時計は `null`（画面が出る前）。** 日で閉じる宛先（`closesOn`）は
+   `null` のあいだ「まだ開いている」と読む（`isOpenTheme`。焼く日で焼いた HTML を変えない = datebake）。
+   だから島に出ている名乗りと突き合わせる表は、**焼くときと同じ時計（`null`）で読む**。
+   今日の時計で読むと、旅の最後の `closesOn` が過ぎた日（2026-12-12 の日本時間）から、何も触っていないのに赤くなる。
+   **今日の時計のほうも捨てない**——同じ材料に今日の時計（`now: TODAY`）を渡して組んだ板が、今日の表と合うかを別に見る
+   （「畳んだ宛先を、まだ書けると名乗らない」を、時計が進んでも見続ける）。 */
+const wantAim = (themes, clock) => {
+  const here = themes.filter((t) => isOpenTheme(t, clock));
+  const away = THEMES.filter((t) => !themes.some((x) => x.id === t.id) && isOpenTheme(t, clock));
+  return { here, away, want: here.length ? "here" : away.length ? "away" : "none" };
+};
 for (const b of boards) {
-  const here = b.board.themes.filter((t) => isOpenTheme(t, TODAY));
-  const away = THEMES.filter((t) => !b.board.themes.some((x) => x.id === t.id) && isOpenTheme(t, TODAY));
+  const { here, away, want } = wantAim(b.board.themes, null);
   const aim = b.board.aim;
-  const want = here.length ? "here" : away.length ? "away" : "none";
   check(
     `${b.where} ${b.id}: 誘い先の名乗り（${aim}）が、宛先の表と合っている`,
     aim === want,
     `この旅あてに書けるのが${here.length}件・よそが${away.length}件なので ${want} のはず`,
+  );
+  const today = boardPlate({ name: b.board.name, group: b.board.group, also: b.board.groups, now: TODAY });
+  const w2 = wantAim(today.board.themes, TODAY);
+  check(
+    `${b.where} ${b.id}: 今日の時計で組み直した板の名乗り（${today.board.aim}）が、今日の表と合っている`,
+    today.board.aim === w2.want,
+    `この旅あてに書けるのが${w2.here.length}件・よそが${w2.away.length}件なので ${w2.want} のはず`,
   );
   /* 誘いの字が出てよいのは、貼れる先があるときだけ。
      **`aim` の計算が正しくても、字が別の枝から来ていたら捕まる** */
