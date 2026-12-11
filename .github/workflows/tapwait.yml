@@ -1,0 +1,171 @@
+# **「島を歩く」を押したあとの待ちを、Actions の静的書き出し・4倍絞りで測る。**
+#
+# 手元の作業箱で回さない（書き出しとブラウザで箱が詰まる。`CLAUDE.md`「重いものは
+# GitHub Actions に」）。結果は job summary の表だけ読む。
+#
+# 何を見るか・合格は `tools/sprites/tapwait.mjs` の頭に書いてある:
+#   1. 押した見た目 ≤ 300ms（0 / 5 / 11.5 / 12.5 / 15 / 30 秒のどこで押しても）
+#   2. 歩ける ≤ 10 秒（0〜11.5 秒で押す）。12 秒以降で押したら ≤ 4 秒
+#   3. 押さずに 60 秒置いたときの、長い仕事（longtask）の最長 ≤ 800ms
+# 1つでも届かなければ赤で終わる（終了コード 1）。
+#
+# ## 対照（道具が「落ちるときに落ちる」ことの見せかた）
+#
+# `ref` に直す前のコミットを渡すと、**`site/` だけをそのコミットに差し替えて**測る
+# （道具・ワークフローは押した枝のまま。直す前の側に道具が無いので）。
+# 直した枝では緑、直す前の `site/` では赤、が揃えば、この道具は見張りとして効いている。
+#
+#   gh api -X POST repos/.../actions/workflows/tapwait.yml/dispatches \
+#     -f ref=<このワークフローがある枝> -f 'inputs[ref]=<直す前のコミット>'
+#
+# ## 長い関数の在りかを突き止める
+#
+# `sourcemap: true` で、**測るときだけ**ソースマップ付きで書き出す
+# （`site/next.config.mjs` はこの job の中で書き換えるだけ。リポジトリのファイルも
+# 本番の書き出しも変わらない）。`prof: true` と `mode: idle` を足すと、
+# 長い仕事の中身が元のソースの `ファイル:行:桁` つきで summary に出る。
+#
+# 本番の書き出し（Hosting）とは別の job なので、PR の合否・デプロイには繋がっていない。
+# 毎 PR で回さない理由は `python/watch_excuses.py` の `tools/sprites/tapwait.mjs` を読む。
+name: 歩くまでの待ちを測る
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "site/ をこのコミット・枝に差し替えて測る（空なら押した枝のまま。対照用）"
+        required: false
+        default: ""
+        type: string
+      views:
+        description: "枠。wide（1280x800）/ phone（390x844）を , でつなぐ"
+        required: false
+        default: "wide,phone"
+        type: string
+      waits:
+        description: "押す時刻（秒。ボタンが見えた時刻から）を , でつなぐ"
+        required: false
+        default: "0,5,11.5,12.5,15,30"
+        type: string
+      mode:
+        description: "tap＝押す / idle＝押さずに 60 秒置いて長い仕事を測る / both"
+        required: false
+        default: "both"
+        type: choice
+        options: [both, tap, idle]
+      sourcemap:
+        description: "測るときだけソースマップ付きで書き出し、関数の在りかを元のソースの行で出す"
+        required: false
+        default: false
+        type: boolean
+      prof:
+        description: "V8 のサンプリング・プロファイルを取る（在りかを調べるとき。数字は少し重くなる）"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      REF_IN: ${{ inputs.ref }}
+      VIEWS_IN: ${{ inputs.views }}
+      WAITS_IN: ${{ inputs.waits }}
+      MODE_IN: ${{ inputs.mode }}
+      SRCMAP_IN: ${{ inputs.sourcemap }}
+      PROF_IN: ${{ inputs.prof }}
+    steps:
+      - uses: actions/checkout@v5
+
+      # 道具（tools/sprites）は押した枝のまま、島（site/）だけ差し替える。
+      # 差し替えた側に無いファイルが残らないよう、いったん消してから出す
+      - name: site/ を指定のコミットに差し替える
+        if: ${{ inputs.ref != '' }}
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin "$REF_IN"
+          sha="$(git rev-parse FETCH_HEAD)"
+          rm -rf site
+          git checkout "$sha" -- site
+          echo "### 測る島（site/）: \`${sha}\`（押した枝の site/ ではない）" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: site の依存を入れる
+        working-directory: site
+        run: npm ci --no-audit --no-fund
+
+      # 測るときだけ。リポジトリのファイルは書き換わるが、この箱ごと捨てる
+      - name: ソースマップ付きにする
+        if: ${{ inputs.sourcemap }}
+        working-directory: site
+        run: |
+          set -euo pipefail
+          sed -i 's|output: "export",|output: "export", productionBrowserSourceMaps: true,|' next.config.mjs
+          grep -c productionBrowserSourceMaps next.config.mjs
+
+      # 開発サーバーでは測らない（先読みも束ね方も本番と違う。`CLAUDE.md`）
+      - name: 書き出す
+        working-directory: site
+        env:
+          NEXT_DIST_DIR: .next-ci
+        run: npx next build
+
+      - name: 確認用の道具の依存を入れる（playwright-core）
+        working-directory: tools/sprites
+        run: npm ci --no-audit --no-fund
+
+      # 道具は `/opt/pw-browsers/chromium-1194/chrome-linux/chrome` を名指ししている
+      - name: ブラウザを入れる
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /opt/pw-browsers
+          sudo chown "$(id -u):$(id -g)" /opt/pw-browsers
+          node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium
+          chrome=/opt/pw-browsers/chromium-1194/chrome-linux/chrome
+          if [ ! -x "$chrome" ]; then
+            echo "::error::$chrome が無い。道具が名指ししている場所と違う"
+            ls -la /opt/pw-browsers || true
+            exit 2
+          fi
+
+      - name: 測る
+        run: |
+          set -uo pipefail
+          python3 -m http.server 4213 --directory site/.next-ci >/tmp/serve.log 2>&1 &
+          for _ in $(seq 30); do curl -sf -o /dev/null http://127.0.0.1:4213/index.html && break; sleep 1; done
+          export ORIGIN=http://127.0.0.1:4213
+          export VIEWS="$VIEWS_IN" WAITS="$WAITS_IN"
+          export SUMMARY="$GITHUB_STEP_SUMMARY"
+          [ "$PROF_IN" = "true" ] && export PROF=1
+          [ "$SRCMAP_IN" = "true" ] && export SRCMAP_DIR=site/.next-ci
+          mkdir -p /tmp/tap
+          rc=0
+          if [ "$MODE_IN" = "tap" ] || [ "$MODE_IN" = "both" ]; then
+            echo "== tap"
+            OUT=/tmp/tap/tap.json node tools/sprites/tapwait.mjs || rc=$?
+            echo "tap 終了コード $rc"
+          fi
+          if [ "$MODE_IN" = "idle" ] || [ "$MODE_IN" = "both" ]; then
+            echo "== idle"
+            MODE=idle OUT=/tmp/tap/idle.json node tools/sprites/tapwait.mjs >/tmp/tap/idle.out
+            r=$?
+            cut -c1-3000 /tmp/tap/idle.out
+            echo "idle 終了コード $r"
+            [ "$r" -ne 0 ] && rc=$r
+          fi
+          exit "$rc"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tapwait
+          path: /tmp/tap/

@@ -6,7 +6,10 @@
  *   node tools/sprites/tapwait.mjs                                         # 本番（curl 経由）
  *   WAITS=0,5,11.5 VIEWS=wide node tools/sprites/tapwait.mjs               # 時刻・枠を絞る
  *   MODE=idle node tools/sprites/tapwait.mjs                               # 押さずに 60 秒、長い仕事（longtask）だけ測る
+ *   SRCMAP_DIR=site/.next-ci PROF=1 MODE=idle ...                          # 書き出しにソースマップが在れば、関数の在りかを元のソースの行に直す
+ *   SUMMARY=$GITHUB_STEP_SUMMARY ...                                       # 結果を Markdown の表で追記する（Actions の job summary 用）
  *
+ * 回しかたは `.github/workflows/tapwait.yml`（Actions の静的書き出し・4倍絞り。作業箱では回さない）。
  * 終了コード: 0＝通った / 1＝赤い時刻があった / 2＝測れなかった（島が出ない）
  *
  * ## 何を測るか（`.gi-walk` が見えた時刻を 0 とする。N 秒待ってから押す）
@@ -23,12 +26,15 @@
  *
  * 1. 見た目 ≤ 300ms（どの時刻・どの枠でも）
  * 2. 歩ける ≤ 10 秒（すぐ押した 0〜11.5 秒）。12 秒以降に押したら ≤ 4 秒
+ * 3. `MODE=idle` の長い仕事の最長 ≤ 800ms（`LONG_MAX`）
  *
  * 絞り（4倍）自体が CPU を食うので、数は「直す前と後を同じ条件で比べる」ためのもの
  * （`CLAUDE.md`「CPU の絞りは、それ自体が CPU を食う」）。壁の時計は混み具合で揺れるので、同じ条件を2回測る。
  */
 import { chromium } from "playwright-core";
 import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
 import { at, net, LOCAL, ORIGIN } from "./islereachsite.mjs";
 
 const RATE = Number(process.env.RATE || 4);
@@ -43,6 +49,9 @@ const EARLY_MAX = Number(process.env.EARLY_MAX || 10000);
 const LATE_MAX = Number(process.env.LATE_MAX || 4000);
 const WALK_TIMEOUT = Number(process.env.WALK_TIMEOUT || 60000);
 const OUT = process.env.OUT || "";
+const SUMMARY = process.env.SUMMARY || "";
+const SRCMAP_DIR = process.env.SRCMAP_DIR || "";
+const LONG_MAX = Number(process.env.LONG_MAX || 800);
 /* 手元の書き出しは拡張子なしの道が引けないので index.html を直に指す。見本の口（?gamemock=1）は手元の配りでだけ開く（`local.ts`） */
 const QS = process.env.QS ? "&" + process.env.QS : "";
 const URL_ = LOCAL ? `${ORIGIN}/index.html?gamemock=1${QS}` : at("/");
@@ -116,6 +125,39 @@ const INIT = () => {
 };
 
 
+/** 書き出しに `.js.map` が在るとき、束ねたあとの位置（url の行・桁）を元のソースの行に直す。
+ *  在りかを突き止めるためだけの道具で、本番の書き出しはソースマップを持たない */
+const consumers = new Map();
+function origin(url, line, col) {
+  if (!SRCMAP_DIR || !url) return "";
+  try {
+    const pth = decodeURIComponent(new URL(url).pathname);
+    if (!consumers.has(pth)) {
+      const f = path.join(SRCMAP_DIR, pth + ".map");
+      let c = null;
+      if (fs.existsSync(f)) {
+        const req = createRequire(path.resolve("site/package.json"));
+        let SM;
+        for (const n of ["next/dist/compiled/source-map", "source-map-js", "source-map"]) {
+          try {
+            SM = req(n);
+            break;
+          } catch {}
+        }
+        if (SM) c = new SM.SourceMapConsumer(JSON.parse(fs.readFileSync(f, "utf8")));
+      }
+      consumers.set(pth, c);
+    }
+    const c = consumers.get(pth);
+    if (!c) return "";
+    const o = c.originalPositionFor({ line: line + 1, column: col });
+    return o && o.source ? ` ⇒ ${String(o.source).replace(/^.*\/(site|node_modules)\//, "$1/")}:${o.line}:${o.column}${o.name ? " " + o.name : ""}` : "";
+  } catch {
+    return "";
+  }
+}
+const label = (cf) => `${cf.functionName || "(無名)"} ${cf.url.split("/").slice(-1)[0].slice(0, 28)}:${cf.lineNumber}:${cf.columnNumber}${origin(cf.url, cf.lineNumber, cf.columnNumber)}`;
+
 /** V8 のサンプリング・プロファイル。自分の時間（self）の大きい関数を、読み込んだ場所つきで上から返す */
 async function profStart(cdp) {
   await cdp.send("Profiler.enable");
@@ -132,7 +174,7 @@ async function profStop(cdp, n = 14) {
   const agg = new Map();
   for (const [id, us] of self) {
     const cf = byId.get(id).callFrame;
-    const k = `${cf.functionName || "(無名)"} ${cf.url.split("/").slice(-1)[0]}:${cf.lineNumber}:${cf.columnNumber}`;
+    const k = label(cf);
     agg.set(k, (agg.get(k) || 0) + us);
   }
   return [...agg.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, us]) => `${Math.round(us / 1000)}ms ${k}`);
@@ -289,10 +331,10 @@ async function idle(b, v) {
             P.samples.forEach((id, i) => {
               if (times[i] < e.ts || times[i] > e.ts + e.dur) return;
               const cf = byId.get(id).callFrame;
-              const k = `${cf.functionName || "(無名)"} ${cf.url.split("/").slice(-1)[0].slice(0, 20)}:${cf.columnNumber}`;
+              const k = label(cf);
               agg.set(k, (agg.get(k) || 0) + (P.timeDeltas[i] || 0));
             });
-            const top = [...agg.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, us]) => `${Math.round(us / 1000)}ms ${k}`);
+            const top = [...agg.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, us]) => `${Math.round(us / 1000)}ms ${k}`);
             return `@${Math.round((e.ts - t0) / 1000)}ms ${Math.round(e.dur / 1000)}ms: ${top.join(" | ")}`;
           });
       }
@@ -318,6 +360,8 @@ try {
   for (const v of VIEWS) {
     if (MODE === "idle") {
       const r = await idle(b, v);
+      r.ok = r.longMax <= LONG_MAX;
+      if (!r.ok) bad++;
       rows.push(r);
       console.log(JSON.stringify(r));
       continue;
@@ -342,7 +386,34 @@ try {
   await b.close();
 }
 if (OUT) fs.writeFileSync(OUT, JSON.stringify(rows, null, 1));
-if (MODE !== "idle") {
+if (SUMMARY) fs.appendFileSync(SUMMARY, summary(rows));
+if (MODE === "idle") {
+  console.log(bad ? `赤 ${bad} / ${rows.length}（長い仕事の最長 ≤ ${LONG_MAX}ms）` : `全部 OK（${rows.length}）`);
+} else {
   console.log(bad ? `赤 ${bad} / ${rows.length}` : `全部 OK（${rows.length}）`);
-  if (!process.exitCode) process.exitCode = bad ? 1 : 0;
+}
+if (!process.exitCode) process.exitCode = bad ? 1 : 0;
+
+/** job summary に追記する表。読む人は表だけ読めばよい */
+function summary(rs) {
+  const md = [];
+  if (MODE === "idle") {
+    md.push(`### 読み込みのあと ${IDLE_S}秒（押さない）の長い仕事 ≤ ${LONG_MAX}ms\n`);
+    md.push("| 枠 | 最長 ms | 本数 | 判定 |", "| --- | ---: | ---: | :---: |");
+    for (const r of rs) md.push(`| ${r.view} | ${r.longMax} | ${r.longN} | ${r.ok ? "OK" : "赤"} |`);
+    for (const r of rs) {
+      md.push(`\n**${r.view}**`);
+      if (r.longTasks?.length) md.push("\n200ms 超の仕事（読み込みからの時刻:長さ:中身）: `" + r.longTasks.join("` `") + "`");
+      if (r.longDetail?.length) md.push("\n1秒超の仕事の中身:\n\n" + r.longDetail.map((x) => "- " + x).join("\n"));
+      if (r.prof?.length) md.push("\n自分の時間の大きい関数:\n\n" + r.prof.slice(0, 10).map((x) => "- " + x).join("\n"));
+      if (r.over?.length) md.push("\n割れ目超過: " + r.over.map((o) => o.join("→")).join(" "));
+    }
+  } else {
+    md.push(`### 「島を歩く」を押す（4倍絞り・見た目 ≤ ${FEEDBACK_MAX}ms・歩ける 0〜11.5秒 ≤ ${EARLY_MAX}ms / 12秒〜 ≤ ${LATE_MAX}ms）\n`);
+    md.push("| 枠 | 待ち s | 見た目 ms | 歩ける ms | 応答 ms | 長い仕事 最長 ms | 判定 |", "| --- | ---: | ---: | ---: | ---: | ---: | :---: |");
+    for (const r of rs) md.push(`| ${r.view} | ${r.wait} | ${r.feedback ?? "-"} | ${r.walk ?? "-"} | ${r.respond} | ${r.longMax} | ${r.ok ? "OK" : "赤"} |`);
+    const ov = rs.flatMap((r) => (r.over || []).map((o) => `${r.view}/${r.wait}s ${o.join("→")}`));
+    if (ov.length) md.push("\n割れ目超過: " + [...new Set(ov)].slice(0, 16).join(" / "));
+  }
+  return md.join("\n") + "\n\n";
 }
