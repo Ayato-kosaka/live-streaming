@@ -49,8 +49,8 @@
     ]
   },
   "areamap": {
-    "v": 2,
-    "layout": "layout2.png",
+    "v": 3,
+    "layout": "layout3.png",
     "file": "バトゥミ-見どころマップ-地区分け",
     "ratio": 0.8,
     "sizes": [
@@ -64,8 +64,8 @@
     "bbox": {
       "west": 41.62,
       "east": 41.645,
-      "south": 41.635,
-      "north": 41.663
+      "south": 41.639,
+      "north": 41.667
     },
     "districts": [
       {
@@ -276,32 +276,32 @@
           "アルファベット",
           "タワー"
         ],
-        "x": 0.6,
-        "y": 0.17
+        "x": 0.55,
+        "y": 0.36
       },
       {
         "id": "alinino",
         "label": [
           "アリとニノの像"
         ],
-        "x": 0.86,
-        "y": 0.29
+        "x": 0.87,
+        "y": 0.43
       },
       {
         "id": "europe",
         "label": [
           "ヨーロッパ広場"
         ],
-        "x": 0.63,
-        "y": 0.45
+        "x": 0.52,
+        "y": 0.63
       },
       {
         "id": "cathedral",
         "label": [
           "聖母大聖堂"
         ],
-        "x": 0.72,
-        "y": 0.665
+        "x": 0.76,
+        "y": 0.8
       }
     ],
     "areas": [
@@ -314,8 +314,8 @@
         ],
         "local": "ევროპის მოედანი",
         "color": "#ffd98a",
-        "x": 0.83,
-        "y": 0.53,
+        "x": 0.82,
+        "y": 0.61,
         "source": [
           "https://4travel.jp/overseas/area/europe/georgia/batumi_ge/kankospot",
           "https://en.wikipedia.org/wiki/Statue_of_Medea"
@@ -330,8 +330,8 @@
         ],
         "local": "ბათუმის ბულვარი",
         "color": "#bfe3d0",
-        "x": 0.33,
-        "y": 0.41,
+        "x": 0.3,
+        "y": 0.5,
         "source": [
           "https://jp.trip.com/moments/detail/batumi-20813-143629873/",
           "https://visitbatumi.com/en/blog/Batumi-Boulevard"
@@ -346,8 +346,8 @@
         ],
         "local": "6 მაისი პარკი",
         "color": "#d9ccf5",
-        "x": 0.27,
-        "y": 0.7,
+        "x": 0.25,
+        "y": 0.88,
         "source": [
           "https://en.wikivoyage.org/wiki/Batumi",
           "https://www.openstreetmap.org/relation/3164797"
@@ -365,7 +365,7 @@
           "https://en.wikivoyage.org/wiki/Batumi"
         ],
         "x": 0.17,
-        "y": 0.13,
+        "y": 0.17,
         "dir": "n"
       },
       {
@@ -377,8 +377,8 @@
         "source": [
           "https://en.wikivoyage.org/wiki/Batumi"
         ],
-        "x": 0.33,
-        "y": 0.22,
+        "x": 0.3,
+        "y": 0.3,
         "dir": "n"
       },
       {
@@ -391,7 +391,7 @@
           "https://en.wikivoyage.org/wiki/Batumi"
         ],
         "x": 0.8,
-        "y": 0.12,
+        "y": 0.17,
         "dir": "ne"
       },
       {
@@ -404,7 +404,7 @@
           "https://en.wikivoyage.org/wiki/Batumi"
         ],
         "x": 0.95,
-        "y": 0.5,
+        "y": 0.27,
         "dir": "e"
       },
       {
@@ -417,7 +417,7 @@
           "https://en.wikivoyage.org/wiki/Batumi"
         ],
         "x": 0.15,
-        "y": 0.9,
+        "y": 0.96,
         "dir": "sw"
       }
     ],
