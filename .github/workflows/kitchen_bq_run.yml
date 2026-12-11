@@ -1,0 +1,80 @@
+name: kitchen-bq-run（使い捨て。PR には入れない）
+on:
+  push:
+    branches: ['claude/kitchen-bq-run']
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      BQ_PROJECT_ID: ${{ vars.BQ_PROJECT_ID || secrets.BQ_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - run: pip install -r python/requirements.txt
+      - name: 見張りの対照（直す前の取り置き）
+        run: |
+          mkdir -p /tmp/before && cp site/content/kitchenTalk.ts python/data/kitchen_*.json /tmp/before/
+          echo "== 直す前: --check（6品が 0 なので赤 = 5 のはず）"
+          python3 python/build_kitchen_talk.py --check; echo "rc=$?"
+          echo "== 直す前: stale_content_watch（kitchenTalk の行だけ）"
+          python3 python/stale_content_watch.py 2>&1 | grep -i "kitchen" | cut -c1-300 || true
+      - name: 取り直して焼く（--refresh）
+        run: |
+          set +e
+          python3 python/build_kitchen_talk.py --refresh; echo "rc=$?"
+          git --no-pager diff --stat | tail -8
+      - name: 直したあと
+        run: |
+          echo "== 直したあと: --check"
+          python3 python/build_kitchen_talk.py --check; echo "rc=$?"
+          echo "== 直したあと: stale_content_watch（kitchen と終了コード）"
+          python3 python/stale_content_watch.py > /tmp/stale.txt 2>&1; echo "stale rc=$?"
+          grep -i "kitchen" /tmp/stale.txt | cut -c1-200
+          python3 - <<'PY'
+          import sys, subprocess
+          sys.path.insert(0, "python")
+          import ts_read
+          def table(src):
+              out = {}
+              for k, v in ts_read.read_map(src, "KITCHEN_TALK"):
+                  f = ts_read.fields(v)
+                  out[k] = (f.get("people"), f.get("msgs"), f.get("mins"), v.count('"1') + v.count('"U') if False else None)
+              return out
+          old = table(open("/tmp/before/kitchenTalk.ts", encoding="utf-8").read())
+          new = table(open("site/content/kitchenTalk.ts", encoding="utf-8").read())
+          import re
+          def there(path, slug):
+              src = open(path, encoding="utf-8").read()
+              for k, v in ts_read.read_map(src, "KITCHEN_TALK"):
+                  if k == slug:
+                      m = re.search(r"there: \[([^\]]*)\]", v)
+                      return len([x for x in m.group(1).split(",") if x.strip()]) if m else 0
+          eight = ["hottarakashi-bread","ajillo","raisin-walnut-bread","tavce-gravce","biryani","chicken-couscous","chicken-sukiyaki","chicken-curry"]
+          print("slug | 前 people/msgs/mins/there | 後 people/msgs/mins/there")
+          for s in eight:
+              o = old.get(s); n = new.get(s)
+              print(s, "|", (o[:3] if o else None), there("/tmp/before/kitchenTalk.ts", s), "|", (n[:3] if n else None), there("site/content/kitchenTalk.ts", s))
+          changed = [s for s in new if old.get(s, (None,))[:3] != new[s][:3] and s not in eight]
+          print("八品以外で数字が動いた品:", len(changed), changed[:10])
+          PY
+      - name: 届かない晩の対照（資格情報を壊す）
+        run: |
+          sha() { sha256sum site/content/kitchenTalk.ts python/data/kitchen_*.json | sha256sum; }
+          a=$(sha)
+          GOOGLE_APPLICATION_CREDENTIALS=/nonexistent/none.json python3 python/build_kitchen_talk.py --refresh; echo "rc=$?"
+          b=$(sha)
+          [ "$a" = "$b" ] && echo "取り置きと焼き込み: 前のまま（一致）" || echo "!! 動いた"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kitchen-data
+          path: |
+            python/data/kitchen_*.json
+            site/content/kitchenTalk.ts
