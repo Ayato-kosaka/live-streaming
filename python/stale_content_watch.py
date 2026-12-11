@@ -441,7 +441,9 @@ BOOKS: dict[str, Book] = {
     "kitchenTalk.ts": Book(
         MACHINE_HUMAN, KEYS, 0,
         "`recipes.ts` の品ぜんぶに1件ずつ要る。**日付を1つも持たない**ので日では測れない。"
-        "人が料理を足したら、その場で焼くもの（猶予を置かない）",
+        "人が料理を足したら、その場で焼くもの（猶予を置かない）。"
+        "**数字は毎晩 BigQuery から入る**ので、行はあるのに人数が 0 の品も赤くする"
+        "（`kitchen_empty()`）",
         upstream="recipes.ts",
     ),
     "legendDays.ts": Book(
@@ -1334,6 +1336,26 @@ def report(v: Verdict, today: date) -> None:
                 f.write(f"- 🔴 {line}\n")
 
 
+def kitchen_empty(path: Path) -> list[str]:
+    """**チャットが来る配信なのに、人数が 0 のまま焼かれた台所の品。** 判定は焼く道具と同じ1つ。
+
+    `KEYS`（上流の鍵が下流に在るか）は**行があるかだけ**見る。取り置きが古いまま焼くと、
+    行は在って中身が 0 になる——チャットの書き起こしがあるのに「0人」が本番に出ても、
+    鍵は揃っているので緑だった（2026-12、6品）。判定の本体は
+    `build_kitchen_talk.unfilled()`（`kitchen_no_chat.json` の配信だけが空でよい）。
+    """
+    import build_kitchen_talk  # noqa: PLC0415 台所の見張りのときだけ要る
+
+    bad = build_kitchen_talk.unfilled(path.read_text(encoding="utf-8"))
+    if not bad:
+        return []
+    return [
+        f"kitchenTalk.ts: チャットが来る配信なのに人数が 0 の品が {len(bad)} 品あります"
+        f"（{', '.join(bad)}）。毎晩の焼き直しが BigQuery から取り直すので、"
+        "`rebake.yml` の「焼く」のログで build_kitchen_talk を見てください"
+    ]
+
+
 def main() -> int:
     argv = sys.argv[1:]
     d = CONTENT
@@ -1356,6 +1378,10 @@ def main() -> int:
         return 2
 
     v = judge(seen, today)
+    # **本物の置き場を見るときだけ**、台所の数字が空のまま焼かれていないかも見る。
+    # `--dir` で渡された写しには、対になる取り置き（`python/data/kitchen_*.json`）が無い
+    if d == CONTENT and "kitchenTalk.ts" in seen:
+        v.red.extend(kitchen_empty(d / "kitchenTalk.ts"))
     report(v, today)
     if v.blind:
         return 2
