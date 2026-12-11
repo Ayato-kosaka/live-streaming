@@ -1,5 +1,5 @@
 /**
- * **【旧い島（`.isle`。章の島4つ）用】歩ける島の「基本原則」を4つ、数で見張る。**
+ * **【旧い島（`.isle`。章の島4つ）用】歩ける島の「基本原則」と「住人のほうから話しかけない」を、数で見張る。**
  *
  * 2026-12-10 に、表紙（`/`）と `/island/balkans` が遊ぶ島（`.gi-frame`）に替わったので、
  * 遊ぶ島は `islewalk.mjs` が測る。**この版は、いまも旧い島のまま出ている章の島4つ
@@ -12,6 +12,7 @@
  *   W=1280 node tools/sprites/islewalk_isle.mjs
  *   PAGES=/island/caucasus node tools/sprites/islewalk_isle.mjs
  *   BREAK=1 ORIGIN=... node tools/sprites/islewalk_isle.mjs   # 仕込みを当てて、赤くなることを見る
+ *   BREAK=F ORIGIN=... node tools/sprites/islewalk_isle.mjs   # 住人の声かけの仕込みだけ。F だけが赤くなることを見る
  *
  * 終了コード: 0＝通った / 1＝破れがあった / 2＝測れなかった（対照が落ちた・島が無い）
  *
@@ -20,7 +21,7 @@
  * あやとの言葉（2026-10-14・本番のスマホ）:
  * 「あやと島の寄りの時の歩く操作性がとても悪い。…基本原則が守られてない印象」
  *
- * そこで決めた原則を、そのまま4つの判定にした。
+ * そこで決めた原則を、そのまま判定にした（A〜E）。F は 2026-12-11 に足した。
  *
  *   (A) **四方に歩ける。** 地面を押して、上・下・左・右へ world 座標が動く
  *   (B) **主人公は画面の決まった場所に居る。** 歩いているあいだ、あやとの
@@ -33,6 +34,12 @@
  *   (E) **札が、左上の道具を覆わない。** 札は画面の幅いっぱいに置くので、
  *       上へ寄せすぎると「島をながめる」「島の地図」をまるごと隠す。
  *       **札は指を取る**ので、覆ったら押せない。2026-10-14 に実際にそうした
+ *   (F) **住人のほうから話しかけてこない。** 住人のすぐそばを歩き回り、そばで
+ *       立ち止まっても、押すまで吹き出し（`.isle-talk`）が1回も出ないこと。
+ *       裏返しに、住人を押したら吹き出しが出ることまで見る。
+ *       あやとの言葉（2026-12-11）:「住人が話しかけてくる仕様がある？あれば消して欲しい」。
+ *       前は降りて9秒・96以内で向こうから開いていた（`folk.ts` の `callOut`。決定の記録 0072 で外した。
+ *       島のゲームの同じ判定は `islewalk.mjs` の F）
  *
  * ## ほかの道具と仕事が重ならないか
  *
@@ -80,6 +87,15 @@ const GO_CHECK = Number(process.env.GO_CHECK || 3);
 const SAY_TOL = Number(process.env.SAY_TOL || 2);
 /** 仕込みを当てて、判定が赤くなることを見る */
 const BREAK = process.env.BREAK === "1";
+/** 住人の声かけ（F）の仕込みだけを当てる。F だけが赤くなり、A〜E は緑のままのはず */
+const BREAK_F = process.env.BREAK === "F";
+/** (F) 住人のそばを順に回る長さ（ミリ秒）。前の声かけは、降りて9秒たってから、
+ *  合図を出している3人のだれかのそばに来た最初のフレームで開いていた。9秒を越えて、何人も回る */
+const F_MS = Number(process.env.F_MS || 18000);
+/** (F) 歩き回ったあと、住人のそばで立ち止まって待つ長さ */
+const F_STILL_MS = Number(process.env.F_STILL_MS || 3000);
+/** (F) 「住人のそばまで行けた」と言える近さ（ワールド単位）。前の声かけ（`CALL_NEAR`）と同じ 96 */
+const F_NEAR = 96;
 
 /* ---- 島の中を読む ------------------------------------------------------- */
 
@@ -158,6 +174,182 @@ const READ = `(() => {
   };
 })()`;
 
+/* ---- (F) 住人のほうから話しかけてこない ---------------------------------- */
+
+/** 吹き出しが「無い → 出た」になった回数を数え始める（数えなおすたびに 0 から） */
+const TALK_WATCH = `(() => {
+  const on = () => !!document.querySelector(".isle-talk") || !!document.querySelector(".isle.is-talking");
+  window.__isleTalkSeen = 0;
+  window.__isleTalkWas = on();
+  if (window.__isleTalkObs) return true;
+  const ob = new MutationObserver(() => {
+    const now = on();
+    if (now && !window.__isleTalkWas) window.__isleTalkSeen++;
+    window.__isleTalkWas = now;
+  });
+  ob.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  window.__isleTalkObs = ob;
+  return true;
+})()`;
+
+/**
+ * あやとと住人の world 座標（`g.ayato` と住人の `<g>` の transform。画面からは逆算しない）。
+ * 住人の `<g>` は、影（ellipse）と絵（image）を直に持つ `translate(...)` の `<g>`。
+ */
+const FOLK_NOW = `(() => {
+  const g = document.querySelector("g.ayato");
+  const num = (el) => /translate\\(([-\\d.]+) ([-\\d.]+)\\)/.exec(el.getAttribute("transform") || "");
+  const m = g && num(g);
+  if (!m) return null;
+  const folk = [];
+  for (const el of (g.ownerSVGElement || document).querySelectorAll("g[transform^='translate(']")) {
+    if (el === g || el.closest("g.ayato")) continue;
+    if (!el.querySelector(":scope > image") || !el.querySelector(":scope > ellipse")) continue;
+    const t = num(el);
+    if (t) folk.push({ id: el.querySelector(":scope > image").getAttribute("href") || "", x: Number(t[1]), y: Number(t[2]) });
+  }
+  return {
+    me: { x: Number(m[1]), y: Number(m[2]) },
+    folk,
+    hits: document.querySelectorAll(".isle-who-hit").length,
+    talking: !!document.querySelector(".isle-talk"),
+    seen: window.__isleTalkSeen || 0,
+  };
+})()`;
+
+/** いちばん近い住人までの world の差。前の声かけと同じく、縦は 1.3 倍で測る。`skip` の人は除く */
+function nearestFolk(s, skip = new Set()) {
+  let best = null;
+  for (const v of s.folk) {
+    if (skip.has(v.id)) continue;
+    const dx = v.x - s.me.x;
+    const dy = v.y - s.me.y;
+    const d = Math.hypot(dx, dy * 1.3);
+    if (!best || d < best.d) best = { id: v.id, d, dx, dy };
+  }
+  return best;
+}
+
+/**
+ * 開き直した面で、住人のそばを1人ずつ回り、最後にそばで立ち止まる。**押さない**（地面も住人も
+ * 押さず、WASD だけで歩く。地面を押すと、住人の近くでは「その人に話しかける」に拾われる——
+ * `IsleStage` の `folkAt`）。そのあいだに吹き出しが出た回数を返す。最後に住人を1人だけ押して、
+ * 話せることまで見る。
+ *
+ * **開き直すのは、前の声かけが「まだ誰とも話していない来訪」にだけ出ていたから。**
+ * (C)・(A) のあいだに住人を拾って話してしまうと、声かけが残っていても出ない（本番で確かめた）。
+ */
+async function quietFolk(ctx, path) {
+  const p = await ctx.newPage();
+  await p.goto(at(path), { waitUntil: "networkidle", timeout: 60000 }).catch(() => {});
+  await p.waitForTimeout(1500);
+  await p.evaluate(TALK_WATCH);
+  if (BREAK || BREAK_F) await p.evaluate(CALL_PLANT);
+  const held = new Set();
+  const hold = async (want) => {
+    for (const k of [...held]) if (!want.includes(k)) { await p.keyboard.up(k); held.delete(k); }
+    for (const k of want) if (!held.has(k)) { await p.keyboard.down(k); held.add(k); }
+  };
+  let reads = 0;
+  let closest = Infinity;
+  /** そばまで行った人。回り終えたら次の人へ。全員回ったら、また最初から */
+  const met = new Set();
+  let at40 = 0;
+  let cur = "";
+  /** そばを回った回数（同じ人を2周目に回ったぶんも数える） */
+  let visits = 0;
+  const t0 = Date.now();
+  while (Date.now() - t0 < F_MS) {
+    const s = await p.evaluate(FOLK_NOW).catch(() => null);
+    if (s && s.folk.length && s.folk.every((v) => met.has(v.id))) met.clear();
+    const n = s && nearestFolk(s, met);
+    if (!n) {
+      await p.waitForTimeout(200);
+      continue;
+    }
+    reads++;
+    const all = nearestFolk(s);
+    closest = Math.min(closest, all.d);
+    /* すぐそば（40 以内）まで来たら、その人のまわりを小さく回る（0.8秒）。止まっている1点だけでなく、
+       そばを通り過ぎる・回り込むあいだも開かないことを見る。回り終えたら次の人へ */
+    if (n.d <= 40 && !at40) {
+      at40 = Date.now();
+      cur = n.id;
+    }
+    if (at40 && Date.now() - at40 > 800) {
+      met.add(cur);
+      visits++;
+      at40 = 0;
+    }
+    const want = [];
+    if (!at40) {
+      if (n.dx > 16) want.push("d");
+      if (n.dx < -16) want.push("a");
+      if (n.dy > 12) want.push("s");
+      if (n.dy < -12) want.push("w");
+    } else {
+      want.push(["w", "d", "s", "a"][Math.floor((Date.now() - at40) / 200) % 4]);
+    }
+    await hold(want);
+    await p.waitForTimeout(140);
+  }
+  /* いちばん近い人のそば（40 以内）まで寄って、立ち止まる。前の声かけは、立ち止まっている人にも開いていた */
+  for (const t1 = Date.now(); Date.now() - t1 < 3000; ) {
+    const s0 = await p.evaluate(FOLK_NOW).catch(() => null);
+    const n0 = s0 && nearestFolk(s0);
+    if (!n0) break;
+    closest = Math.min(closest, n0.d);
+    if (n0.d <= 40) break;
+    const want = [];
+    if (n0.dx > 16) want.push("d");
+    if (n0.dx < -16) want.push("a");
+    if (n0.dy > 12) want.push("s");
+    if (n0.dy < -12) want.push("w");
+    await hold(want);
+    await p.waitForTimeout(100);
+  }
+  await hold([]);
+  await p.waitForTimeout(F_STILL_MS);
+  const end = await p.evaluate(FOLK_NOW).catch(() => null);
+  const seen = end ? end.seen : -1;
+
+  /* 裏返し。**「何も開かない」だけを見る見張りは、話す仕組みごと壊れていても緑。**
+     いちばん近い住人を本当に押して、吹き出しが出ることまで見る */
+  await shut(p);
+  const who = await p.evaluate(() => {
+    const isle = document.querySelector(".isle");
+    if (!isle) return null;
+    const ib = isle.getBoundingClientRect();
+    const cx = ib.left + ib.width / 2;
+    const cy = ib.top + ib.height / 2;
+    let best = null;
+    for (const el of document.querySelectorAll(".isle-who-hit")) {
+      const b = el.getBoundingClientRect();
+      if (b.width < 4 || b.height < 4) continue;
+      const x = Math.round(b.left + b.width / 2);
+      const y = Math.round(b.top + b.height / 2);
+      if (x < 1 || y < 1 || x > innerWidth - 1 || y > innerHeight - 1) continue;
+      const top = document.elementFromPoint(x, y);
+      if (!top || !(top === el || el.contains(top))) continue;
+      const d = Math.hypot(x - cx, y - cy);
+      if (!best || d < best.d) best = { x, y, d };
+    }
+    return best;
+  }).catch(() => null);
+  let pressed = null;
+  if (who) {
+    const before = await p.evaluate(() => window.__isleTalkSeen || 0).catch(() => 0);
+    await p.mouse.click(who.x, who.y);
+    pressed = false;
+    for (let i = 0; i < 16 && !pressed; i++) {
+      await p.waitForTimeout(250);
+      pressed = await p.evaluate((b0) => (window.__isleTalkSeen || 0) > b0, before).catch(() => false);
+    }
+  }
+  await p.close();
+  return { reads, met: visits, closest: Number.isFinite(closest) ? Math.round(closest) : null, seen, pressed };
+}
+
 /** 喋っていたら閉じる。閉じないと、押しても歩かない */
 async function shut(p) {
   for (let i = 0; i < 3; i++) {
@@ -202,8 +394,25 @@ async function pushGround(p, dir) {
 
 /* ---- 仕込み（対照）------------------------------------------------------
    **「なんでも緑と言う道具」になっていないことまで見る。**
-   4つの判定それぞれに、その判定だけが落ちるはずの仕込みを当てる。
+   判定それぞれに、その判定だけが落ちるはずの仕込みを当てる。
    ------------------------------------------------------------------------ */
+
+/** (F) 住人のほうから話しかける（前の `callOut` の姿）。(F) を測り始めてから3秒たったら、
+ *  見えている住人の押しどころを、見張りの代わりに中から押す。そばにいる人なら、その場で吹き出しが開く。
+ *  1回開いたら、もう押さない（前の声かけも1来訪に1回だった） */
+const CALL_PLANT = `(() => {
+  const t0 = performance.now();
+  const id = setInterval(() => {
+    if (performance.now() - t0 < 3000) return;
+    if ((window.__isleTalkSeen || 0) > 0) { clearInterval(id); return; }
+    for (const el of document.querySelectorAll(".isle-who-hit")) {
+      const b = el.getBoundingClientRect();
+      if (b.width < 4 || b.height < 4) continue;
+      el.click();
+    }
+  }, 250);
+  return true;
+})()`;
 const PLANT = `(() => {
   /* (A) 地面を押しても歩かない。**建物（[data-ui]）の押しどころは残す**
      ——残さないと (C) の仕込みまで効かなくなる */
@@ -372,6 +581,9 @@ async function run(ctx, path) {
 
   await p.close();
 
+  /* --- (F) 住人のほうから話しかけてこない（面を開き直して測る。`quietFolk` の注）--- */
+  const quiet = await quietFolk(ctx, path).catch((e) => ({ reads: 0, closest: null, seen: -1, pressed: null, err: String(e).slice(0, 80) }));
+
   /* --- まとめ ----------------------------------------------------------- */
   const free = samples.filter((s) => !s.rim); // 島の端で止めていない回だけ
   const pinned = samples.filter((s) => s.rim);
@@ -398,6 +610,7 @@ async function run(ctx, path) {
     onIsle: Math.max(0, ...samples.map((s) => s.onIsle)),
     keep,
     went,
+    quiet,
     errs,
     looked: samples.length,
   };
@@ -409,9 +622,13 @@ const b = await chromium.launch({
   executablePath: "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
   args: ["--no-sandbox"],
 });
-console.log(`${ORIGIN}  幅${W}px${BREAK ? "  ★仕込みあり（赤くなるのが正しい）" : ""}`);
+console.log(`${ORIGIN}  幅${W}px${BREAK ? "  ★仕込みあり（赤くなるのが正しい）" : BREAK_F ? "  ★住人の声かけの仕込みだけ（F だけ赤くなるのが正しい）" : ""}`);
 let 破れ = 0;
 let 測れた面 = 0;
+/** (F) が赤くなった面の数。仕込みの回は、測れた面ぜんぶで赤くなっていないといけない */
+let F赤 = 0;
+/** (A)〜(E) の破れ。仕込みの回の数え方は (F) を足す前と同じ */
+let 破れAE = 0;
 const 飛ばした = [];
 for (const path of PAGES) {
   const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });
@@ -452,8 +669,23 @@ for (const path of PAGES) {
     if (入れない.length) 言.push(`「みる」を押しても入れない ${入れない.map((k) => k.name).join("・")}`);
   }
   if (r.errs.length) 言.push(`JSエラー${r.errs.length}`);
+  // (F) 住人のほうから話しかけてこない。**測れなかったことを「0回」と読まない**
+  const q = r.quiet;
+  const 言F = [];
+  if (q.err) 言F.push(`住人のそばを測れなかった（${q.err}）`);
+  else if (!q.reads) 言F.push("住人の居場所を1回も読めていない");
+  else {
+    if (q.seen > 0) 言F.push(`押していないのに住人が話しかけてきた ${q.seen}回`);
+    if (q.seen < 0) 言F.push("吹き出しの回数を読めていない");
+    if (q.closest === null || q.closest > F_NEAR) 言F.push(`住人のそばまで行けていない（いちばん近くて ${q.closest ?? "-"}）`);
+  }
+  if (q.pressed === null && !q.err) 言F.push("住人を1人も押せていない（押しどころが出ていない）");
+  else if (q.pressed === false) 言F.push("住人を押しても吹き出しが出ない");
+  if (言F.length) F赤++;
 
-  if (言.length) 破れ += 言.length;
+  破れ += 言.length + 言F.length;
+  /* 仕込みの回で (A)〜(E) を数えるのは、(F) を除いたぶん（下の「対照」） */
+  破れAE += 言.length;
   console.log(
     `  ${path.padEnd(20)} 四方 下${String(r.reach.d ?? "-").padStart(4)} 上${String(r.reach.u ?? "-").padStart(4)}` +
       ` 左${String(r.reach.l ?? "-").padStart(4)} 右${String(r.reach.r ?? "-").padStart(4)}（ワールド単位）` +
@@ -464,9 +696,10 @@ for (const path of PAGES) {
       `  左上の道具 ${r.tools.length ? "**" + r.tools.length + "件 隠れている**" : "ぜんぶ見えている"}` +
       `  建物${r.keep.length}軒 面が変わった${出た.length}軒` +
       `  みるで入れた${r.went.filter((k) => k.in).length}/${r.went.length}軒` +
+      `  住人のそば ${q.met ?? 0}人回って いちばん近くて${q.closest ?? "-"}・押さずに出た吹き出し${q.seen}回・押して話せた${q.pressed ? "○" : "×"}` +
       `  ${r.looked}回見た`,
   );
-  if (言.length) for (const s of 言) console.log(`    ！ ${s}`);
+  for (const s of [...言, ...言F]) console.log(`    ！ ${s}`);
 }
 await b.close();
 
@@ -481,12 +714,25 @@ if (!測れた面) {
   process.exit(2);
 }
 if (BREAK) {
-  /* 仕込みの回は、**赤くならないほうが異常。** 4つの判定が全部落ちることまで見る */
-  if (破れ < 4 * 測れた面) {
-    console.log("！ 仕込みを当てたのに、拾えていない判定がある");
+  /* 仕込みの回は、**赤くならないほうが異常。** (A)〜(E) は前と同じ数え方で、
+     (F) は測れた面ぜんぶで赤くなっていることまで見る */
+  if (破れAE < 4 * 測れた面) {
+    console.log("！ 仕込みを当てたのに、拾えていない判定がある（A〜E）");
     process.exit(2);
   }
-  console.log("対照：仕込みを当てたら、4つとも赤くなった");
+  if (F赤 < 測れた面) {
+    console.log(`！ 仕込みを当てたのに、住人の声かけ（F）を拾えていない面がある（${F赤}/${測れた面}面）`);
+    process.exit(2);
+  }
+  console.log("対照：仕込みを当てたら、A〜E と F が赤くなった");
+  process.exit(0);
+}
+if (BREAK_F) {
+  if (F赤 < 測れた面 || 破れAE) {
+    console.log(`！ 声かけの仕込みで、F だけが赤くなっていない（F ${F赤}/${測れた面}面・A〜E の破れ ${破れAE}件）`);
+    process.exit(2);
+  }
+  console.log("対照：住人の声かけを仕込んだら、F だけが赤くなった");
   process.exit(0);
 }
 process.exit(破れ ? 1 : 0);
