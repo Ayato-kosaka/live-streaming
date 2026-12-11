@@ -209,6 +209,12 @@ const PLANT = {
     document.head.appendChild(st);
     return true;
   })()`,
+  /* D2: 近景の島の上に札が貼られる（読む口 things に札を1枚足す。読む口が札を拾えるかを見る） */
+  D2: `(() => {
+    const cam = window.__gameCam, o = cam.things;
+    cam.things = () => [...o(), { label: "sign:対照", kind: "sign", z: 0, sort: 0, legacy: null, b: [10, 10, 60, 40] }];
+    return true;
+  })()`,
   /* E: 「見わたす」の札を左上へ寄せて、「島をながめる」を覆う（新しい道具を左上に置いた日の姿） */
   E: `(() => {
     const st = document.createElement("style");
@@ -217,7 +223,7 @@ const PLANT = {
     return true;
   })()`,
 };
-const PLANT_ID = { A: "A", B: "B", C: "C", D: "D1", E: "E" };
+const PLANT_ID = { A: "A", B: "B", C: "C", D: "D1", D2: "D2", E: "E" };
 
 /* ---- 入力 --------------------------------------------------------------- */
 
@@ -481,7 +487,9 @@ async function run(ctx, view, plant) {
     const [x0, y0, x1, y1] = hb.b;
     const cx = o.ox + (x0 + x1) / 2;
     const cy = o.oy + (y0 + y1) / 2;
-    const pt = await surfacePoint([[cx, cy], [cx, cy + (y1 - y0) * 0.2], [cx, cy - (y1 - y0) * 0.2], [cx - (x1 - x0) * 0.25, cy], [cx + (x1 - x0) * 0.25, cy]]);
+    const pt = await surfacePoint([[cx, cy], [cx, cy + (y1 - y0) * 0.2], [cx, cy - (y1 - y0) * 0.2], [cx - (x1 - x0) * 0.25, cy], [cx + (x1 - x0) * 0.25, cy],
+      /* 上のまん中の帯が建物の真ん中に掛かる広い枠でも押せる点を探せるよう、建物の下のほうも候補にする（点を探すだけ。判定は変えない） */
+      [cx, y1 - (y1 - y0) * 0.12], [cx, y1 - (y1 - y0) * 0.3], [cx - (x1 - x0) * 0.25, y1 - (y1 - y0) * 0.2], [cx + (x1 - x0) * 0.25, y1 - (y1 - y0) * 0.2]]);
     if (!pt) continue;
     houses++;
     await pressed(`建物（${id.slice(5)}）`, pt[0], pt[1]);
