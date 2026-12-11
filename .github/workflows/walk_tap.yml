@@ -1,0 +1,76 @@
+name: walk-tap（使い捨て。PR には入れない）
+on:
+  push:
+    branches: ['claude/walk-tap-run*']
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { variant: after, wo: '' }
+    steps:
+      - uses: actions/checkout@v5
+      - name: before は site を master のままにする
+        if: matrix.variant == 'before'
+        run: |
+          git fetch --depth=1 origin master
+          git checkout FETCH_HEAD -- site
+          rm -f site/components/game/slice.ts
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: site の依存
+        working-directory: site
+        run: npm ci --no-audit --no-fund
+      - name: 書き出す
+        working-directory: site
+        env:
+          NEXT_DIST_DIR: .next-ci
+        run: |
+          set -o pipefail
+          npx next build 2>&1 | tail -40
+      - name: 重い関数の在りか
+        if: matrix.variant == 'after'
+        working-directory: site
+        run: |
+          f=$(find .next-ci -name "193*.js" | head -1); echo $f; wc -l $f
+          sed -n 67325,67372p "$f" || true; sed -n 67325,67372p "$f" | cut -c1-170
+      - name: 道具の依存とブラウザ
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+        run: |
+          set -euo pipefail
+          (cd tools/sprites && npm ci --no-audit --no-fund)
+          sudo mkdir -p /opt/pw-browsers
+          sudo chown "$(id -u):$(id -g)" /opt/pw-browsers
+          node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium
+      - name: 測る
+        run: |
+          set -uo pipefail
+          python3 -m http.server 4213 --directory site/.next-ci >/tmp/serve.log 2>&1 &
+          for _ in $(seq 30); do curl -sf -o /dev/null http://127.0.0.1:4213/index.html && break; sleep 1; done
+          export ORIGIN=http://127.0.0.1:4213
+          export QS="wo=${{ matrix.wo }}"
+          mkdir -p /tmp/tap
+          echo "== idle（読み込みのあと 60 秒の長い仕事）"
+          MODE=idle PROF=1 OUT=/tmp/tap/idle.json node tools/sprites/tapwait.mjs | python3 -c "
+          import sys,json
+          for l in sys.stdin:
+              try: j=json.loads(l)
+              except Exception: print(l.rstrip()); continue
+              print(j['view'],'longMax',j['longMax'],'n',j['longN'],'all',j['longAll'],'topTask',j.get('topTaskMs'))
+              print(' sums',j.get('sums')); print(' over',j.get('over')); print(' longTasks',j.get('longTasks')); print(' longDetail',j.get('longDetail'))
+              for p in j.get('prof',[])[:8]: print('  ',p)
+              print(' inside',j.get('topTaskInside'))
+          "
+          for i in 1 2; do echo "== tap 回 $i"; OUT=/tmp/tap/tap$i.json node tools/sprites/tapwait.mjs; echo "rc=$?"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tap-${{ matrix.variant }}
+          path: /tmp/tap/
