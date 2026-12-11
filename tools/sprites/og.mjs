@@ -112,8 +112,9 @@ const PROBE = 780;
  *
  * 1 … 字で差し替えるようにした（2026-10-11）
  * 2 … 枠のへりに島の水を敷き、波打ちぎわの帯を消した（2026-10-12。#226）
+ * 3 … 表紙が遊ぶ島（`.gi-frame`）になった。島の絵がまるごと別物（2026-12-11。#1650）
  */
-const SHOT = 2;
+const SHOT = 3;
 
 /** 枠ごと送られたぶんを、上の箱まで全部ゼロに戻す（ブラウザの中で走る） */
 const unscroll = () => {
@@ -163,7 +164,7 @@ if (NOW) {
 }
 const p = await ctx.newPage();
 await p.addInitScript(() => localStorage.setItem("ayato-island-arrived", "1"));
-await p.goto(`http://localhost:${PORT}/`, { waitUntil: "domcontentloaded", timeout: 60000 });
+await p.goto(`http://localhost:${PORT}/?gamemock=1`, { waitUntil: "domcontentloaded", timeout: 60000 });
 await p.waitForTimeout(4500);
 
 let S;
@@ -173,6 +174,73 @@ try {
   await bye(b, 2, String(e.message || e));
 }
 
+/* ---- 遊ぶ島（`.gi-frame`）の撮りかた ---------------------------------------
+   **章の島のように、陸を測って寄せない。** 遊ぶ島は枠の縦（`--gi-h`）で島の置き方まで
+   解いてあり（`farLayout.ts`。枠の大きさが変わると `GameLive` が解き直す）、表紙の引きは
+   島ぜんぶが1枚の枠に収まる。だから**枠を 1200x630 にするだけ**で、共有画像の構図になる。
+
+   - 枠の縦は `--gi-h` で 630 に決める（既定は画面の 86%）。`html[data-og]` は立てない——
+     あれは章の島の寸法（`hero.css`）で、看板や帯の大きさまで変えてしまい、
+     遊ぶ島が看板を避けて解いた置き方とずれる
+   - **止まった1枚（poster）を撮らない。** あれは住人のいない島で、キャラクターの顔が
+     1枚も写らない。描き手が起きて（`data-live`）、住人が出てから撮る
+   - 口は見本（`?gamemock=1`）。localhost でしか開かないので本番には効かない
+     （`site/components/game/local.ts`）。**この道具は localhost を開く**ので足してよい */
+async function prepGame() {
+  await p.addStyleTag({
+    content: `.gi-frame,.gi-hold{--gi-h:${H}px!important}${S.chrome}{display:none!important}`,
+  });
+  // 描き手を起こす（PC は自分で起きるが、待たずに）。起きたら島の外へ逃がす
+  await p.mouse.move(W / 2, H / 2);
+  const live = await p
+    .waitForFunction(
+      () => {
+        const f = document.querySelector(".gi-frame");
+        return !!(f && f.dataset.live);
+      },
+      null,
+      { timeout: 60000 },
+    )
+    .then(() => true)
+    .catch(() => false);
+  if (!live) await bye(b, 2, "描き手が起きません（.gi-frame に data-live が立たない）。WebGL が使えないか、島の読み込みが落ちている");
+  await p.mouse.move(W - 3, H - 3);
+  // 住人が出て、歩き出して、枠の解き直し（ResizeObserver → rAF）が済むまで
+  await p.waitForTimeout(4500);
+  await p.evaluate(unscroll);
+  await p.waitForTimeout(300);
+  const g = await p.evaluate(() => {
+    const f = document.querySelector(".gi-frame");
+    const r = f.getBoundingClientRect();
+    return { view: f.dataset.view || "", x: r.x, y: r.y, w: r.width, h: r.height, poster: getComputedStyle(document.querySelector(".gi-poster")).visibility };
+  });
+  if (process.env.OG_DEBUG) {
+    // 画面に出ているものの一覧（撮れなかった晩に、何が写り込んでいるかを読むため）
+    await p.screenshot({ path: "/tmp/og-debug.png", clip: { x: 0, y: 0, width: W, height: H } });
+    const els = await p.evaluate(() => {
+      const out = [];
+      for (const n of document.querySelectorAll(".hero *")) {
+        const r = n.getBoundingClientRect();
+        const c = getComputedStyle(n);
+        if (r.width < 4 || r.height < 4 || c.visibility === "hidden" || c.display === "none") continue;
+        if (r.bottom < 0 || r.top > 700) continue;
+        out.push(`${n.tagName.toLowerCase()}.${String(n.className?.baseVal ?? n.className).split(" ").slice(0, 3).join(".")} ${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)} z${c.zIndex}`);
+      }
+      return out.slice(0, 120);
+    });
+    console.log("DEBUG 要素:\n" + els.join("\n"));
+  }
+  console.log(`島 ${S.kind}（${S.root}）  view ${g.view}  枠 ${Math.round(g.w)}x${Math.round(g.h)}（${Math.round(g.x)},${Math.round(g.y)}）  1枚の絵 ${g.poster}`);
+  if (g.view !== "far") await bye(b, 2, `引き（far）ではありません（data-view=${g.view}）`);
+  if (Math.abs(g.w - W) > 1 || Math.abs(g.h - H) > 1 || Math.abs(g.x) > 1 || Math.abs(g.y) > 1) {
+    await bye(b, 2, `枠が撮る範囲と合っていません: ${Math.round(g.w)}x${Math.round(g.h)} @ ${Math.round(g.x)},${Math.round(g.y)}（${W}x${H} @ 0,0 のはず）`);
+  }
+  if (g.poster !== "hidden") await bye(b, 2, "止まった1枚が残っています（描き手の絵に替わっていない）");
+}
+
+if (S.kind === "game") {
+  await prepGame();
+} else {
 /* 共有画像のための寸法に切り替える。**この印が立つのはここだけ。**
    本番のブラウザでは立たないので、画面の見た目は変わらない。 */
 await p.evaluate(([isle, h]) => {
@@ -319,6 +387,8 @@ if (framing.length) {
   await bye(b, 2, `島の置き方が枠に合っていません: ${framing.join(" / ")}`);
 }
 
+}
+
 /* **看板と帯が、枠の中にまるごと入っているか。**
    紙と浜の砂はほとんど同じ色なので、**画素では板の有無を見分けられない**
    （砂だけの絵が「板 3.2%」と出た）。要素の箱で見るのはここしかない。
@@ -380,7 +450,8 @@ const stamp = await p.evaluate(([root, markSel]) => {
   };
   const isle = document.querySelector(root);
   return {
-    島: isle?.getAttribute("data-theme") || "",
+    // 遊ぶ島の枠は色の持ち替えの印を持たない。ページのどこかに立っている印を読む
+    島: isle?.getAttribute("data-theme") || document.querySelector("[data-theme]")?.getAttribute("data-theme") || "",
     看板: lines(".hero-logo"),
     帯: lines(".hero-say"),
     // 旅が終われば要素ごと消える。**消えたことも「変わった」**なので null で残す
