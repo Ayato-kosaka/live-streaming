@@ -3827,8 +3827,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
   "pack": [
    {
     "icon": "passport",
-    "label": "パスポート",
-    "why": "日本の人は、1年以内の滞在なら査証が要らない。",
+    "label": "パスポートを持っていく",
+    "why": "日本の人は、ビザなしで1年まで滞在できる。",
     "src": [
      {
       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
@@ -3990,7 +3990,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
   }
  },
  "published": "2026-12-11",
- "updated": "2026-12-11",
- "hash": "c2974aeacc11d721"
+ "updated": "2026-12-12",
+ "hash": "03f5a4008849bd1b"
 }
 /* END GUIDE */;
