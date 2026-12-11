@@ -250,7 +250,188 @@
    }
   ]
  },
- "food": {},
+ "food": {
+  "khinkali": {
+   "src": "/guide/georgia/tbilisi/food-khinkali-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-khinkali-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "白い皿に盛ったヒンカリ。ねじった生地の頭が上を向き、1つは割って肉汁の詰め物が見える",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "imeruli": {
+   "src": "/guide/georgia/tbilisi/food-imeruli-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-imeruli-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "丸く平たいイメルリ・ハチャプリ。1切れ切り分けた断面にとろけたチーズ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "adjaruli": {
+   "src": "/guide/georgia/tbilisi/food-adjaruli-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-adjaruli-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "舟の形のパンに、とろけたチーズと卵黄とバターをのせたアジャルリ・ハチャプリ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "mtsvadi": {
+   "src": "/guide/georgia/tbilisi/food-mtsvadi-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-mtsvadi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "炭火で焼いた肉の串2本と、輪切りの玉ねぎのムツヴァディ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "lobio": {
+   "src": "/guide/georgia/tbilisi/food-lobio-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-lobio-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "素焼きの小さな壺に入った豆の煮込みと、トウモロコシのパンのロビオ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "shkmeruli": {
+   "src": "/guide/georgia/tbilisi/food-shkmeruli-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-shkmeruli-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "素焼きの鍋の中の、白いにんにくクリームで煮た鶏のシュクメルリ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "kharcho": {
+   "src": "/guide/georgia/tbilisi/food-kharcho-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-kharcho-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "赤みのあるスープに牛肉と米、刻んだ香草を盛ったハルチョの深い鉢",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "elarji": {
+   "src": "/guide/georgia/tbilisi/food-elarji-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-elarji-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "黄色いとうもろこしの粥から、よく伸びる白いチーズが糸を引くエラルジ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "kubdari": {
+   "src": "/guide/georgia/tbilisi/food-kubdari-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-kubdari-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "厚い丸いパンを割った切り口に、味つけした肉の具が詰まったクブダリ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "satsivi": {
+   "src": "/guide/georgia/tbilisi/food-satsivi-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-satsivi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "クリーム色のくるみのソースをかけた冷たい鶏肉に、ざくろの実と香草を散らしたサツィヴィ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "chakhokhbili": {
+   "src": "/guide/georgia/tbilisi/food-chakhokhbili-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-chakhokhbili-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "赤いトマトで煮た鶏肉に、香草をたっぷりのせた土鍋のチャホフビリ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "chashushuli": {
+   "src": "/guide/georgia/tbilisi/food-chashushuli-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-chashushuli-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "とろりとしたトマトの煮汁に、ひと口大の肉を入れたチャシュシュリ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "chakapuli": {
+   "src": "/guide/georgia/tbilisi/food-chakapuli-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-chakapuli-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "緑の香草と小さな酸っぱい緑の実が浮かぶ、肉の煮込みの鍋チャカプリ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "pkhali": {
+   "src": "/guide/georgia/tbilisi/food-pkhali-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-pkhali-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "緑とえんじ色の小さな丸い団子に、ざくろの実をのせて並べたプハリ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "kupati": {
+   "src": "/guide/georgia/tbilisi/food-kupati-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-kupati-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "こんがり焼いた太いソーセージを斜めに切って並べたクパティ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "shoti": {
+   "src": "/guide/georgia/tbilisi/food-shoti-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-shoti-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "両端がとがった、舟のような形の細長いパン、ショティ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "churchkhela": {
+   "src": "/guide/georgia/tbilisi/food-churchkhela-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-churchkhela-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "くるみをぶどうの汁の膜で包んだ細長い棒が数本ぶら下がるチュルチヘラ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "gozinaki": {
+   "src": "/guide/georgia/tbilisi/food-gozinaki-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-gozinaki-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "刻んだくるみをはちみつで固めた、ひし形のゴズィナキ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "tklapi": {
+   "src": "/guide/georgia/tbilisi/food-tklapi-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-tklapi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "薄く干した赤と橙の果物の板を、巻いたものと広げたもののトクラピ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "wine": {
+   "src": "/guide/georgia/tbilisi/food-wine-800.webp",
+   "src_small": "/guide/georgia/tbilisi/food-wine-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "深い赤のワインのグラスと、素焼きの甕、ぶどうの房",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  }
+ },
  "buy": {},
  "do": {
   "cable": {
