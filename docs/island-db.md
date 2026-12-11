@@ -2012,7 +2012,7 @@ erDiagram
 
 | 焼かれるもの | 元 | 回すもの | 待っているもの | `rebake` から |
 | --- | --- | --- | --- | --- |
-| `kitchenTalk.ts` | `python/data/kitchen_*.json` + `recipes.ts` + `residents.ts` | `build_kitchen_talk.py --build` | `recipes.ts` と `kitchen_talk_picks.json` | 手で押せば回る |
+| `kitchenTalk.ts` | `python/data/kitchen_*.json` + `recipes.ts` + `residents.ts` | `build_kitchen_talk.py --refresh`（BigQuery から取り直す） | `recipes.ts` と `kitchen_talk_picks.json` | **毎晩** |
 | `legendDays.ts` | `python/data/legend_*.json` + `projects.ts` | `build_legend_days.py` | `projects.ts` | **回せない** |
 | `voices.ts` | `python/voices_picks.json` | `build_voices.py --build` | `voices_picks.json` | **回せない** |
 | `shorts.ts` | `python/data/shorts.json` | `build_shorts.py --build` | `shorts.json` | **回せない** |
@@ -2024,7 +2024,7 @@ erDiagram
 **(b) は「取り置きの JSON を焼き直す」だけ。** 先にその JSON を取り直さないと、
 **回しても同じものが出る。** 取り直す SQL は各スクリプトの `--sql` が出す。
 
-`build_kitchen_talk` `build_legend_days` `build_shorts` は
+`build_legend_days` `build_shorts` は
 **`bigquery` を import すらしていない。**
 （`build_country_stats` は 2026-09-16 に (a) へ移した。BigQuery を引くようになり、
 毎晩ひとりでに焼ける。`python/data/country_stats.json` はもう入力ではなく、

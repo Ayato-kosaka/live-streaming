@@ -151,12 +151,8 @@ def load_guard():
 #
 # ここに名前が無いスクリプトが `ALL` に在って毎晩の一覧に無ければ、
 # **乗せたつもりで乗っていない**として落とす。1章で両側から見る。
-NOT_NIGHTLY: dict[str, str] = {
-    "build_kitchen_talk":
-        "BigQuery を引かない。`python/data/kitchen_*.json` の焼き直しなので、"
-        "回しても同じものが焼き直るだけ。先に JSON を取り直すのは人の仕事"
-        "（2026-10-07 現在）",
-}
+# （`build_kitchen_talk` は 2026-12 から BigQuery を引くようになり、毎晩に入った）
+NOT_NIGHTLY: dict[str, str] = {}
 
 
 def nightly_scripts() -> list[str]:

@@ -14,20 +14,33 @@
 料理の話として、初めて読む人にも意味の通るものだけを採る
 （`python/kitchen_talk_picks.json`。選びかたはそのファイルの `_note`）。
 
-## この箱から BigQuery に繋げない
+## 数字は毎晩 BigQuery から取り直す（`--refresh`）
 
-`build_voices.py` と同じで、application default credentials が無い。
-SQL は別の口（MCP など）から流して、返ってきた行を `python/data/*.json` に
-置いてある。**焼き直すときは、その4つを取り直してから `--build` する。**
+この箱には application default credentials が無いので、**手元では引けない。**
+引くのは `rebake.yml` の毎晩の焼き直しで、`--refresh` が
+
+1. `recipes.ts` の videoId・`residents.ts` の channel・`kitchen_talk_picks.json` の名前から
+   4つの SQL（`SQL_STATS` `SQL_RESIDENTS` `SQL_ICONS` `SQL_NOCHAT`）を回し、
+2. **4つとも取れたときだけ**取り置きを書き、
+3. 焼く（`--build` と同じ）。
 
     python/data/kitchen_video_stats.json   動画ごとの msgs / people / paid / mins
     python/data/kitchen_residents.json     動画ごとの、住人のチャンネルID（カンマ区切り）
     python/data/kitchen_icons.json         引用した人の YouTube アイコン
     python/data/kitchen_no_chat.json       チャットが**もう来ない**配信
 
-取り直す SQL は `SQL_STATS` `SQL_RESIDENTS` `SQL_ICONS` `SQL_NOCHAT` に置いてある。
+**人がやるのは、品を `recipes.ts` に足して、引用を `kitchen_talk_picks.json` の
+`picks` に足すことだけ。** 数字・住人・アイコン・チャットの来ない配信は次の晩に入る。
 
-    python python/build_kitchen_talk.py --build
+終わりかた（`--refresh`）:
+
+    0  取り直せて、焼けて、空の品も無い
+    3  BigQuery に届かなかった（資格情報・通信）。**取り置きは前のまま**で焼く。赤にしない
+    4  届いたが取り置きに書けない中身だった（0行・大きく縮んだ・1GB 超）。**前のまま**。赤
+    5  焼けたが、チャットが来る配信なのに人数が 0 の品がある（名指しで出る）。赤
+
+1回の SQL は `maximum_bytes_billed` で 1GB に止める。何バイト読んだかは毎回ログに出る。
+`--sql` で SQL だけ見られる。`@vids` `@chans` `@names` は配列パラメータ。
 
 ## 「まだ来ていない」と「もう来ない」を分ける
 
@@ -50,6 +63,8 @@ YouTube 側にチャットの記録そのものが無い。買い出しの日は
 
 import argparse
 import json
+import os
+import re
 import sys
 from pathlib import Path
 
@@ -73,22 +88,22 @@ BOT = "@あやとグルメアプリ"
 ICON_PX = 64
 
 SQL_STATS = f"""
--- 料理に紐づく配信ぜんぶ。{{vids}} は recipes.ts の videoId を並べたもの
+-- 料理に紐づく配信ぜんぶ。@vids は recipes.ts の videoId の配列
 SELECT video_id,
   COUNTIF(event_type='TEXT') AS msgs,
   COUNT(DISTINCT IF(event_type='TEXT', author_channel_id, NULL)) AS people,
   COUNTIF(event_type='PAID') AS paid,
   TIMESTAMP_DIFF(MAX(published_at), MIN(published_at), MINUTE) AS mins
 FROM `live-streaming-d3cac.youtube_chat.chat_messages`
-WHERE video_id IN ({{vids}}) AND author_name != '{BOT}'
+WHERE video_id IN UNNEST(@vids) AND author_name != '{BOT}'
 GROUP BY video_id
 """
 
 SQL_RESIDENTS = """
--- その配信にコメントした人のうち、島に絵のある人だけ。{chans} は residents.ts の channel
+-- その配信にコメントした人のうち、島に絵のある人だけ。@chans は residents.ts の channel の配列
 SELECT video_id, STRING_AGG(DISTINCT author_channel_id ORDER BY author_channel_id) AS chans
 FROM `live-streaming-d3cac.youtube_chat.chat_messages`
-WHERE event_type='TEXT' AND video_id IN ({vids}) AND author_channel_id IN ({chans})
+WHERE event_type='TEXT' AND video_id IN UNNEST(@vids) AND author_channel_id IN UNNEST(@chans)
 GROUP BY video_id
 """
 
@@ -101,19 +116,19 @@ FROM (
     REGEXP_EXTRACT(TO_JSON_STRING(raw_item_json),
       r'https://(?:yt[0-9]*[.]ggpht[.]com|lh3[.]googleusercontent[.]com)/[^"]+') AS u
   FROM `live-streaming-d3cac.youtube_chat.chat_messages`
-  WHERE event_type='TEXT' AND author_name IN ({names})
+  WHERE event_type='TEXT' AND author_name IN UNNEST(@names)
 )
 GROUP BY author_name
 """
 
 SQL_NOCHAT = """
--- チャットが**もう来ない**配信。{vids} は recipes.ts の videoId を並べたもの。
+-- チャットが**もう来ない**配信。@vids は recipes.ts の videoId の配列。
 -- `NO_CHAT_FILE` は YouTube 側にチャットの記録そのものが無いということなので、
 -- 待っても増えない。**取り込み待ち（PENDING / WAITING）はここに入れない。**
 SELECT video_id, status, last_error_code AS err,
   FORMAT_TIMESTAMP('%Y-%m-%d', actual_start_time, 'Asia/Tokyo') AS d
 FROM `live-streaming-d3cac.youtube_chat.videos`
-WHERE video_id IN ({vids})
+WHERE video_id IN UNNEST(@vids)
   AND status IN ('SKIPPED', 'FAILED') AND last_error_code = 'NO_CHAT_FILE'
 ORDER BY d
 """
@@ -192,7 +207,13 @@ def ts_str(s: str) -> str:
     return json.dumps(s, ensure_ascii=False)
 
 
-def build() -> None:
+def cook_day(r: dict) -> str | None:
+    """「その日」の配信。調理の日（無ければ最初の配信）。企画会議や買い出しは別の日なので混ぜない。"""
+    cook = [s for s in r["streams"] if s["label"] in ("調理", "リベンジ")]
+    return cook[0]["v"] if cook else (r["streams"][0]["v"] if r["streams"] else None)
+
+
+def build() -> list[str]:
     stats = {r["v"]: r for r in load("kitchen_video_stats.json")}
     res_by_video = load("kitchen_residents.json")
     icons = load("kitchen_icons.json")
@@ -204,9 +225,7 @@ def build() -> None:
     rows = []
     for r in recipes():
         slug = r["slug"]
-        # 「その日」は調理の日。企画会議や買い出しは別の日なので混ぜない
-        cook = [s for s in r["streams"] if s["label"] in ("調理", "リベンジ")]
-        day = cook[0]["v"] if cook else (r["streams"][0]["v"] if r["streams"] else None)
+        day = cook_day(r)
         st = stats.get(day, {})
         # 島に絵のある人だけ。順番は residents.ts の並び（よく来ている人が先）
         chans = [c for c in (res_by_video.get(day) or "").split(",") if c]
@@ -264,6 +283,150 @@ def build() -> None:
         # 「焼けている」と「中身がある」の区別がまた付かなくなる
         f"数字の取れない品 {sum(1 for x in rows if not x['people'])}"
     )
+    return unfilled(OUT_TS.read_text(encoding="utf-8"))
+
+
+def unfilled(baked: str) -> list[str]:
+    """**チャットが来る配信なのに、人数が 0 のまま焼かれている品。** 焼き込みの字から読む。
+
+    取り置きが古いまま焼くと、チャットの書き起こしがあるのに「0人・0コメント」が
+    本番に出る（2026-12 に6品がそうなっていた。BigQuery を引けないセッションで足した品で、
+    毎晩の焼き直しは取り置きを焼き直すだけだった）。**画面は赤くならない。**
+    なので焼く道具と `stale_content_watch.py` の両方から、この1つの判定を呼ぶ。
+
+    空でよいのは `kitchen_no_chat.json` の配信（YouTube 側にチャットの記録そのものが無い）だけ。
+    行そのものが無い品（取り込み待ち）は、ここでは数えない（凍りの見張りの `KEYS` が見る）。
+    """
+    gone = {r["v"] for r in load("kitchen_no_chat.json")}
+    day_of = {r["slug"]: cook_day(r) for r in recipes()}
+    out = []
+    # **字で読むのは `ts_read` の1本だけ**（正規表現を生やさない）
+    for slug, val in ts_read.read_map(baked, "KITCHEN_TALK"):
+        people = ts_read.fields(val).get("people", "")
+        if people.isdigit() and int(people) == 0 and day_of.get(slug) not in gone:
+            out.append(slug)
+    return out
+
+
+# ---------------------------------------------------------------- BigQuery から取り直す
+
+BYTES_CAP = 1_000_000_000  # 1回の SQL が読んでよい上限（1GB）
+DOWN, REFUSED, UNFILLED = 3, 4, 5
+
+
+class Refused(Exception):
+    """BigQuery には届いたが、取り置きに書いてはいけない中身だった。"""
+
+
+def _write_json(name: str, data) -> None:
+    (DATA / name).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def _write_no_chat(rows: list[dict]) -> None:
+    """`kitchen_no_chat.json` は1行1件の形で置いてある。その形のまま書く。"""
+    body = ",\n".join(
+        "  { " + ", ".join(f'"{k}": {ts_str(r[k])}' for k in ("v", "status", "err", "d")) + " }"
+        for r in rows
+    )
+    (DATA / "kitchen_no_chat.json").write_text("[\n" + body + "\n]\n" if rows else "[]\n", encoding="utf-8")
+
+
+def fetch(client=None, bq=None) -> dict:  # client / bq は見張りが偽物を渡すため
+    """4つの SQL を回して、**メモリの上で**結果を組む。ここでは1バイトも書かない。
+
+    返すのは `{"stats": …, "residents": …, "icons": …, "no_chat": …, "bytes": {…}}`。
+    書くのは `store()` で、4つとも取れたあとにまとめて。途中で落ちて
+    取り置きが半分だけ新しい、にしないため。
+    """
+    if bq is None:
+        from google.cloud import bigquery as bq  # noqa: PLC0415 引くときだけ要る
+    if client is None:
+        client = bq.Client(project=os.environ.get("BQ_PROJECT_ID") or "live-streaming-d3cac")
+
+    vids = sorted({s["v"] for r in recipes() for s in r["streams"]})
+    chans = sorted(set(resident_icons()))
+    names = sorted({q["name"] for qs in json.loads(PICKS.read_text(encoding="utf-8"))["picks"].values() for q in qs})
+    for v in vids:
+        if not re.fullmatch(r"[A-Za-z0-9_-]{11}", v):
+            raise Refused(f"videoId の形が違います: {v}")
+
+    used: dict[str, int] = {}
+
+    def run(tag: str, sql: str, **arrays) -> list:
+        params = [bq.ArrayQueryParameter(k, "STRING", v) for k, v in arrays.items()]
+        cfg = bq.QueryJobConfig(query_parameters=params, maximum_bytes_billed=BYTES_CAP)
+        job = client.query(sql, job_config=cfg)
+        rows = [dict(r) for r in job.result()]
+        used[tag] = int(job.total_bytes_billed or 0)
+        print(f"  {tag}: {len(rows)}行 / 課金 {used[tag] / 1e6:.1f}MB")
+        return rows
+
+    stats = run("stats", SQL_STATS, vids=vids)
+    residents = run("residents", SQL_RESIDENTS, vids=vids, chans=chans)
+    icons = run("icons", SQL_ICONS, names=names)
+    no_chat = run("no_chat", SQL_NOCHAT, vids=vids)
+    return {
+        "stats": stats, "residents": residents, "icons": icons, "no_chat": no_chat,
+        "vids": vids, "bytes": used,
+    }
+
+
+def store(got: dict) -> None:
+    """取れた中身を取り置きに書く。**書く前に、書いてはいけない形を断る**（`Refused`）。"""
+    old = {r["v"]: r for r in load("kitchen_video_stats.json")}
+    new = {
+        r["video_id"]: {"v": r["video_id"], "msgs": r["msgs"], "people": r["people"],
+                        "paid": r["paid"], "mins": r["mins"]}
+        for r in got["stats"]
+    }
+    # 0行で返った晩は、チャットが消えたのではなく、引けていない。0 を焼くと全品が空になる
+    if not new:
+        raise Refused("動画ごとの数字が0行で返りました（取り置きは前のまま）")
+    # 取り込み直しの途中などで大きく縮んだ晩は書かない。数字は増えるのが正常
+    shrunk = [v for v, o in old.items()
+              if v in got["vids"] and o["msgs"] >= 50 and new.get(v, {}).get("msgs", 0) < o["msgs"] * 0.5]
+    if shrunk:
+        raise Refused(f"コメント数が半分未満に縮んだ配信が {len(shrunk)}本あります: {', '.join(shrunk)}")
+
+    # 引いていない配信（recipes.ts から消えた品の分）は残す。引いたぶんは丸ごと入れ替える
+    stats = {**{v: o for v, o in old.items() if v not in got["vids"]}, **new}
+    _write_json("kitchen_video_stats.json",
+                sorted(stats.values(), key=lambda r: (-r["msgs"], r["v"])))
+
+    res_old = load("kitchen_residents.json")
+    res = {v: c for v, c in res_old.items() if v not in got["vids"]}
+    res.update({r["video_id"]: r["chans"] for r in got["residents"] if r["chans"]})
+    _write_json("kitchen_residents.json", dict(sorted(res.items())))
+
+    # アイコンは、取れた人だけ入れ替える（取れなかった人の前の URL は残す）
+    icons = load("kitchen_icons.json")
+    icons.update({r["author_name"]: r["pic"] for r in got["icons"] if r["pic"]})
+    _write_json("kitchen_icons.json", dict(sorted(icons.items())))
+
+    _write_no_chat([{"v": r["video_id"], "status": r["status"], "err": r["err"], "d": r["d"]}
+                    for r in got["no_chat"]])
+
+
+def refresh() -> int:
+    """取り直して、焼く。**落ちても、焼き直しの他の本を巻き込まない**（終わりかたは頭の表）。"""
+    code = 0
+    try:
+        got = fetch()
+        store(got)
+        total = sum(got["bytes"].values())
+        print(f"取り置きを取り直しました（課金 合計 {total / 1e6:.1f}MB / 上限 {BYTES_CAP / 1e6:.0f}MB・1回あたり）")
+    except Refused as e:
+        print(f"::warning::台所の取り置きを書きませんでした（前のまま）: {e}")
+        code = REFUSED
+    except Exception as e:  # noqa: BLE001 資格情報・通信・権限・上限超え。名前だけ出す
+        kind = type(e).__name__
+        print(f"::warning::BigQuery から台所の数字を取れませんでした（{kind}）。取り置きは前のままで焼きます")
+        code = REFUSED if "BadRequest" in kind else DOWN
+    bad = build()
+    if bad:
+        print(f"::error::チャットが来る配信なのに人数が 0 の品が {len(bad)} 品あります: {', '.join(bad)}")
+        return REFUSED if code == REFUSED else UNFILLED
+    return code
 
 
 HEADER = '''/**
@@ -310,10 +473,21 @@ export const kitchenTalk = (slug: string): KitchenTalk | undefined => KITCHEN_TA
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--build", action="store_true")
+    ap.add_argument("--refresh", action="store_true", help="BigQuery から取り置きを取り直して、焼く（毎晩）")
+    ap.add_argument("--build", action="store_true", help="取り置きのまま焼く")
+    ap.add_argument("--check", action="store_true", help="焼いてある kitchenTalk.ts の、空の品を数える")
     ap.add_argument("--sql", action="store_true", help="取り直す SQL を出す")
     a = ap.parse_args()
     if a.sql:
         print(SQL_STATS, SQL_RESIDENTS, SQL_ICONS, SQL_NOCHAT)
+    elif a.check:
+        bad = unfilled(OUT_TS.read_text(encoding="utf-8"))
+        print(f"チャットが来る配信なのに人数が 0 の品: {len(bad)}品 {', '.join(bad)}")
+        sys.exit(UNFILLED if bad else 0)
+    elif a.refresh:
+        sys.exit(refresh())
     else:
-        build()
+        bad = build()
+        if bad:
+            print(f"::error::チャットが来る配信なのに人数が 0 の品が {len(bad)} 品あります: {', '.join(bad)}")
+            sys.exit(UNFILLED)

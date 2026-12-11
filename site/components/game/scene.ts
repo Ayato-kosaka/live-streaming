@@ -62,7 +62,9 @@ import { bedLooks, farmStage, type BedLook, type FarmStage } from "./farm";
 import { KEEPERS, STORE_AT, STORE_LABEL, isKeeper } from "./keepers";
 import { rideOf } from "./rides";
 import { NAMES } from "./words";
-import { GROUND_RES, paintGround } from "./ground";
+import { GROUND_RES, paintGround, paintGroundAsync } from "./ground";
+import { sliceStart, tick as cut, yieldMain } from "./slice";
+import { hold } from "./hold";
 import type { Figure } from "./look";
 import { mockFlagOf, storeKey } from "./local";
 import {
@@ -282,6 +284,7 @@ type Dir = "side" | "front" | "back";
 /** 見えている世界の矩形（ワールド単位）。描くときの倍率は `W / w` */
 type View = { x0: number; y0: number; w: number; h: number };
 
+
 function loadImage(url: string): Promise<HTMLImageElement | null> {
   return new Promise((ok) => {
     if (!url) return ok(null);
@@ -463,6 +466,48 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /** 建物の絵の画素の置き場 → 絵の道（写しも元の絵も。近景の周りの建物を探すときに引く） */
   const srcUrl = new Map<unknown, string>();
 
+  /**
+   * 絵をこの場で GPU へ送る。送らずにおくと、最初の1枚を描く瞬間に全部の絵がまとめて送られ、
+   * 4 倍に絞った端末で約 2 秒、メインスレッドが止まる。絵が届くたびに送れば、1枚ぶんずつに割れる
+   */
+  function sendNow(t: Texture) {
+    try {
+      (renderer.texture as unknown as { initSource?: (s: unknown) => void }).initSource?.(t.source);
+    } catch {
+      /* 送れなくても、描くときに送られる */
+    }
+  }
+  const upQ: Texture[] = [];
+  let upRun: Promise<void> | null = null;
+  const nextFrame = () =>
+    new Promise<void>((ok) => {
+      let d = false;
+      const f = () => {
+        if (!d) {
+          d = true;
+          ok();
+        }
+      };
+      requestAnimationFrame(f);
+      setTimeout(f, 80);
+    });
+  async function pump() {
+    while (upQ.length) {
+      let px = 0;
+      while (upQ.length && px < 1e6) {
+        const t = upQ.shift()!;
+        sendNow(t);
+        px += t.source.pixelWidth * t.source.pixelHeight;
+      }
+      await nextFrame();
+    }
+    upRun = null;
+  }
+  function upload(t: Texture) {
+    upQ.push(t);
+    upRun ??= pump();
+  }
+
   /** 読んだ絵を、割合 `f`（読んだ絵の 1px に対する）まで縮めて画素の置き場にする。縮めなかったら `f` は 1 */
   function texOf(img: HTMLImageElement, f: number): { t: Texture; f: number } {
     if (f >= 0.8) return { t: new Texture({ source: new ImageSource({ resource: img, autoGenerateMipmaps: true }) }), f: 1 };
@@ -481,7 +526,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 建物の絵は、まず小さい写し（`art.ts` の `loOf`。1単位 2.5px 前後）を読む。引きと遠くの建物はこれで足り、
    * 近景のカメラの周りに入った建物だけ `stepSharp` が元の絵に差し替える（写しが読めなければ元の絵を読む）
    */
-  function need(url: string, k: number | ((px: number) => number)): Promise<Texture | null> {
+  function need0(url: string, k: number | ((px: number) => number)): Promise<Texture | null> {
     const had = tex.get(url);
     if (had) return Promise.resolve(had);
     const wait = loading.get(url);
@@ -494,6 +539,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       const kk = typeof k === "number" ? k : k(img.naturalHeight / base);
       const got = texOf(img, Math.min(1, (kk * pxMax * 1.1) / base));
       owned.push(got.t);
+      upload(got.t);
       tex.set(url, got.t);
       shrink.set(url, base * got.f);
       if (small) {
@@ -505,6 +551,19 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     });
     loading.set(url, p);
     return p;
+  }
+  /**
+   * 描き手を作るあいだ（`buildGate` が在るあいだ）は、絵が届いても、届いたあとの仕事（`.then`）を動かさない。
+   * 作る仕事は割れ目ごとに主導権を返す（`slice.ts`）ので、割れ目のあいだに `.then` が先に動くと、
+   * まだ宣言していない値を読んで落ちる。**読み込みは今まで通り先に始め**、続きだけを作り終わりまで待たせる
+   * （作り終わると同じ順で動く。割れ目が無かった頃は、作り終わるまで動けなかったのと同じ）
+   */
+  let buildGate: Promise<void> | null = null;
+  let openGate: () => void = () => {};
+  function need(url: string, k: number | ((px: number) => number)): Promise<Texture | null> {
+    const p = need0(url, k);
+    /* 作り終えて門が開いたとき、待たせていた続きを1つずつ別の仕事にする（まとめて動かすと、1回で 2 秒ほど止まる） */
+    return buildGate ? buildGate.then(yieldMain).then(() => p) : p;
   }
   const needArt = (a: Art) => need(a.src, a.k);
 
@@ -563,29 +622,46 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         Promise.race([document.fonts?.load(signFont(40), `${NAMES.errand}${NAMES.recipe}${NAMES.market}${NAMES.kitchen}工事中${NAMES.wear}${PLOTS.map((q) => q.name).join("")}`) ?? Promise.resolve(), new Promise((ok) => setTimeout(ok, 1500))]),
       );
     await Promise.all(first);
+    await (upRun as Promise<void> | null);
   }
+  /* ここから先は、割れ目ごとに主導権を返しながら作る（`slice.ts`）。割れ目のあいだ、絵の続きは動かさない（`buildGate`） */
+  buildGate = new Promise<void>((ok) => (openGate = ok));
+  sliceStart();
 
   /* ------------------------------------------------------------ 舞台 */
 
+  await cut(599);
   const stage = new Container();
+  await cut(601);
   const world = new Container();
+  await cut(603);
   stage.addChild(world);
   /** 島ぜんぶの地面の板（近景の細かい板が見える所を全部覆ったら隠す。同じ画面を2回塗らない） */
+  await cut(606);
   const baseGround: Sprite[] = [];
   /* 地面は1枚に描いて、4枚に切って貼る。1枚のままだと 2400px になり、
      古い端末の上限（2048px）を越える */
+  await cut(610);
   {
-    const full = paintGround(geo);
+    await cut(612);
+    const full = await paintGroundAsync(geo, cut);
+    await cut(614);
     const tw = Math.ceil(full.width / 2);
+    await cut(616);
     const th = Math.ceil(full.height / 2);
+    await cut(618);
     for (let j = 0; j < 2; j++) {
+      await cut(620);
       for (let i = 0; i < 2; i++) {
+        await cut(622);
         const cv = document.createElement("canvas");
         cv.width = Math.min(tw, full.width - i * tw);
         cv.height = Math.min(th, full.height - j * th);
         cv.getContext("2d")!.drawImage(full, -i * tw, -j * th);
         const t = new Texture({ source: new CanvasSource({ resource: cv }) });
         owned.push(t);
+        upload(t);
+        await cut(1);
         const g = new Sprite(t);
         g.position.set((i * tw) / GROUND_RES, (j * th) / GROUND_RES);
         g.scale.set(1 / GROUND_RES);
@@ -593,6 +669,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         baseGround.push(g);
       }
     }
+    await cut(638);
     full.width = full.height = 0;
   }
   /**
@@ -600,11 +677,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 近景のあいだだけ、見えている所のまわりを `FINE` 単位の板に切って、画面の画素に近い解像度で描き直して重ねる。
    * 描くのは手の空いたとき1枚ずつ（歩きのフレームを止めない）。遠くへ行った板は捨てる（`FINE_KEEP` 枚まで）
    */
+  await cut(639);
   const fine = new Container();
+  await cut(641);
   world.addChild(fine);
+  await cut(643);
   const fineTiles = new Map<string, { s: Sprite; t: Texture; used: number }>();
+  await cut(645);
   let fineRes = 0;
+  await cut(647);
   let finePending = false;
+  await cut(649);
   const FINE = 256;
   /** 持っておく板の数。板の画素の合計が約 48MB に収まる数（解像度 2 で 45枚・3.5 で 14枚）。行き来で描き直さない */
   const fineKeep = (R: number) => Math.max(12, Math.floor(48e6 / ((FINE * R) ** 2 * 4)));
@@ -678,16 +761,21 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     else setTimeout(paint, 0);
   }
   /** 平らな地面の絵（石だたみ・敷石・水路）。人や物より必ず下 */
+  await cut(723);
   const flat = new Container();
+  await cut(725);
   world.addChild(flat);
   /** 足元の影・押した印。物より下 */
+  await cut(728);
   const under = new Container();
+  await cut(730);
   world.addChild(under);
 
   /*
    * 空気（近景の作り込み）: 舞う雪と、家の窓・街灯の明かりが雪に落ちる暖かい光。どちらも静かに動くだけで、
    * 遊びの知らせには使わない。動きを減らす設定では雪を出さず、光は揺らさない（interaction.md 1.9）
    */
+  await cut(737);
   const glowTex = (() => {
     const cv = document.createElement("canvas");
     cv.width = 128;
@@ -704,6 +792,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     owned.push(t);
     return t;
   })();
+  await cut(754);
   const glows: { s: Sprite; a: number; ph: number }[] = [];
   const addGlow = (x: number, y: number, w: number, h: number, a: number) => {
     const g = new Sprite(glowTex);
@@ -714,13 +803,19 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     under.addChild(g);
     glows.push({ s: g, a, ph: (x * 0.013 + y * 0.007) % (Math.PI * 2) });
   };
+  await cut(765);
   for (const d of def.decor) if (d.art === "lamp-gas-snow" || d.art === "lamp") addGlow(d.x, d.y + 4, 84, 34, 0.32);
+  await cut(767);
   for (const h of [...Object.values(def.town), def.recipe, ...(wardrobe ? [wardrobe] : [])]) {
+    await cut(776);
     if (h) addGlow(h.x, h.y + 18, h.footprint.w * 1.05, 34, 0.24);
   }
   /** 舞う雪（画面に貼る。世界と一緒には動かない） */
+  await cut(772);
   const snowLayer = new Container();
+  await cut(774);
   stage.addChild(snowLayer);
+  await cut(776);
   const flakeTex = (() => {
     const cv = document.createElement("canvas");
     cv.width = cv.height = 16;
@@ -735,7 +830,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     owned.push(t);
     return t;
   })();
+  await cut(791);
   const flakes: { s: Sprite; x: number; y: number; v: number; ph: number; z: number }[] = [];
+  await cut(793);
   let snowT = 0;
   function stepSnow(dt: number, W: number, H: number) {
     const still = !!reduced?.matches;
@@ -768,28 +865,40 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
   }
   /** 行き方の足あと（地面の上・物の下。G-128） */
+  await cut(826);
   const routeDots = new Graphics();
+  await cut(828);
   routeDots.visible = false;
+  await cut(830);
   world.addChild(routeDots);
 
   /** 物。足元の線の y で奥から手前へ並べる */
+  await cut(834);
   const things = new Container();
+  await cut(836);
   things.sortableChildren = true;
+  await cut(838);
   world.addChild(things);
   /** 吹き出し・案内の矢印・工事の土ぼこり。物より上（絵ではなく、知らせの印） */
+  await cut(841);
   const over = new Container();
+  await cut(843);
   world.addChild(over);
 
+  await cut(846);
   const obstacles: Ob[] = [...def.blocks];
   /** 押したらその遊び場へ歩く、絵の範囲 */
+  await cut(849);
   const hitSprites: { spot: string; s: Container }[] = [];
   /** 案内の矢印を出す高さ（遊び場の鍵 → 矢印の足元の y） */
+  await cut(852);
   const markY = new Map<string, number>();
 
   /**
    * 前後を確かめる道具のための、物ごとの名前と「足元の線」（`__gameCam.things`）。描くのには使わない。
    * `legacy` は作り直しの前の描き手が付けていた前後（違うものだけ。確かめの表の「直す前」）
    */
+  await cut(859);
   const metas = new Map<Container, { label: string; kind: string; sort: () => number; legacy?: () => number }>();
   const tag = (c: Container, label: string, kind: string, sort: () => number, legacy?: () => number) => {
     if (probe) metas.set(c, { label, kind, sort, legacy });
@@ -849,10 +958,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
 
   /* 平らな地面の絵 */
+  await cut(919);
   for (const g of def.ground) place(ART[g.art], g.x, g.y, { flip: g.flip, parent: flat });
 
   /* ---- 家（街の9つの入口・レシピ屋・着せ替えの家）。その辺にありそうな家に、札と小物1つ（G-37） ---- */
+  await cut(923);
   for (const { id, spot, h, label } of houses) {
+    await cut(933);
     const art = townArt(h);
     const s = place(art, h.x, h.y, { flip: h.flip, label: `house:${id}`, kind: "house" });
     if (s) hitSprites.push({ spot, s });
@@ -897,15 +1009,21 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     things.addChild(w);
     tag(w, "fountain-water", "prop", () => s.zIndex + 0.01);
   }
+  await cut(969);
   if (cp) {
+    await cut(980);
     const s = put(cp.art, cp.x, cp.y, cp.r, "square");
+    await cut(982);
     if (s && cp.art === "fountain") water(s, cp.x, cp.y);
+    await cut(984);
     markY.set("square", cp.y - cp.h - 30);
   }
 
   /* 手で置く飾り（街灯・ベンチ・花箱・ぶどう棚・電球の綱・市場の屋台） */
+  await cut(977);
   for (const d of def.decor) {
     /* 広場の目印と同じ物が飾りにも書いてある定義（いまの噴水）は、二重に描かない */
+    await cut(992);
     if (cp && d.art === cp.art && Math.hypot(d.x - cp.x, d.y - cp.y) < 4) continue;
     const s = put(d.art, d.x, d.y, d.r ?? 0, d.spot, d.flip);
     if (s && d.art === "fountain") water(s, d.x, d.y);
@@ -913,14 +1031,19 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (posts) for (const px of posts) obstacles.push({ x: d.x + (d.flip ? -px : px), y: d.y - 4, r: 9 });
   }
   /* ベンチに座っている人（にぎわい。G-36: 人数や進み具合ではない）。座っているので、ベンチの上に描く */
+  await cut(987);
   {
+    await cut(1002);
     const benches = def.decor.filter((d) => d.art === "bench" || d.art === "bench-snow");
+    await cut(1004);
     const sitters: [number, string][] = [
       [0, "sit-a"],
       [3, "sit-b"],
       [benches.length - 1, "sit-a"],
     ];
+    await cut(1010);
     for (const [i, key] of sitters) {
+      await cut(1012);
       const b = benches[i];
       if (!b) continue;
       /*
@@ -1011,19 +1134,29 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     things.addChild(g);
     tag(g, `bridge:${b.id}`, "bridge", () => top - 1);
   }
+  await cut(1086);
   for (const b of def.bridges) if (!b.plot) drawBridge(b);
 
   /* 遊び場の札（市場・かまどの広場・冒険の入口）。家ではないので、立て札と門の梁に */
+  await cut(1090);
   const M = def.market;
   /* 札は屋台の並びの手前（左端の屋台の脇）。並びの右端の先に立てると、隣の工事中の橋が市場に見えた（レビュー第2周） */
+  await cut(1093);
   const stalls = M.stalls?.length ? M.stalls : null;
+  await cut(1095);
   const signX = M.sign?.[0] ?? (stalls ? Math.min(...stalls.map((p) => p[0])) - 44 : M.x + M.len / 2 + 40);
   /* 札は屋台の列の西の端の足元（通りの北のふち。屋台を通りへ出したので、根もとは屋台の足元にそろえる） */
+  await cut(1098);
   const signY = M.sign?.[1] ?? (stalls ? Math.max(...stalls.map((p) => p[1])) + 4 : M.y + 58);
+  await cut(1100);
   addSign({ label: NAMES.market, at: "stand", x: signX, y: signY, spot: "market" });
+  await cut(1102);
   obstacles.push({ x: signX, y: signY, r: 8 });
+  await cut(1104);
   markY.set("market", M.y - 140);
+  await cut(1106);
   addSign({ label: NAMES.kitchen, at: "hang", x: gate.x, y: gate.y - 106, z: gate.y + 14, spot: "kitchen" });
+  await cut(1108);
   markY.set("kitchen", def.kitchen.y - 190);
 
   /* かまど。開いた・閉じたで絵が替わる（1口に1枚ずつ） */
@@ -1036,8 +1169,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     open: boolean | null;
     endsAt: number | null;
   };
+  await cut(1121);
   const stoves = new Map<string, StoveV>();
+  await cut(1123);
   for (const st of STOVES) {
+    await cut(1142);
     const at = stoveAt[st.id];
     const s = slot(at.x, at.y, `stove:${st.id}`, "stove");
     hitSprites.push({ spot: "kitchen", s });
@@ -1094,14 +1230,22 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     cropKey: string | null;
     stage: FarmStage | null;
   };
+  await cut(1181);
   const farmDef = def.farm ?? null;
+  await cut(1183);
   const beds = new Map<string, BedV>();
   /** 押せる面 → 区画の id（柵・門・かかしは null） */
+  await cut(1186);
   const bedOfHit = new Map<Container, string | null>();
+  await cut(1188);
   if (farmDef) {
+    await cut(1208);
     const B = farmDef.box;
+    await cut(1210);
     const bd = farmDef.bed;
+    await cut(1212);
     for (const [id, at] of Object.entries(geo.fieldAt)) {
+      await cut(1214);
       const base = slot(at.x, at.y, `farm:${id}`, "farm");
       base.visible = false;
       const crop = new Sprite(Texture.EMPTY);
@@ -1148,44 +1292,64 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
       return sp;
     };
+    await cut(1261);
     const fence = farmArt("farm-fence-wattle");
+    await cut(1263);
     const fw = fence ? (gameSize("farm-fence-wattle")?.w ?? 0) * fence.k : 0;
+    await cut(1265);
     if (fence && fw > 4) {
       /*
        * 奥と手前の辺は、辺の幅を同じ長さの区切りに割って隙間なく並べる（1区切りの絵を横だけ少し伸び縮み）。
        * 東西の辺は奥へ向かう辺なので、正面向きの1区切りを横に細く畳んで（端から見た柵）縦に詰めて並べる。
        * 正面向きのまま縦に重ねると、辺が厚い壁に見える（第9周に絵を入れて撮って分かった）。門（東の辺の gate の上 24 単位）は空ける
        */
+      await cut(1272);
       const [gx, gy] = farmDef.gate;
+      await cut(1274);
       const W = B[2] - B[0];
+      await cut(1276);
       const n = Math.max(1, Math.round(W / fw));
+      await cut(1278);
       const step = W / n;
       const squeeze = (sp: Sprite | null, by: number) => {
         if (sp) sp.scale.x *= by;
       };
       /* 門が手前（南）の辺に在るときは、門の幅に掛かる区切りを空ける（第2版の畑は、門が通りに面した南の辺） */
+      await cut(1284);
       const gateArt = farmArt("farm-gate-wattle");
+      await cut(1286);
       const gateW = gateArt ? (gameSize("farm-gate-wattle")?.w ?? 0) * gateArt.k : 0;
+      await cut(1288);
       const southGate = Math.abs(gy - B[3]) < 2;
+      await cut(1290);
       for (let i = 0; i < n; i++) {
+        await cut(1292);
         const x = B[0] + step * (i + 0.5);
         squeeze(farmPut("farm-fence-wattle", x, B[1]), step / fw);
         if (!(southGate && Math.abs(x - gx) < (step + gateW) / 2 - 4)) squeeze(farmPut("farm-fence-wattle", x, B[3]), step / fw);
       }
+      await cut(1297);
       const side = Math.min(1, 9 / fw);
+      await cut(1299);
       for (let y = B[1] + 12; y < B[3]; y += 12) {
+        await cut(1301);
         squeeze(farmPut("farm-fence-wattle", B[0], y, true), side);
         if (!(Math.abs(gx - B[2]) < 2 && y > gy - 26 && y < gy + 2)) squeeze(farmPut("farm-fence-wattle", B[2], y), side);
       }
     }
+    await cut(1306);
     farmPut("farm-gate-wattle", farmDef.gate[0], farmDef.gate[1]);
+    await cut(1308);
     farmPut("farm-scarecrow-snow", farmDef.scarecrow[0], farmDef.scarecrow[1]);
     /* 柵の中を歩けるので（G-150）、かかしの足元だけは通り抜けない */
+    await cut(1311);
     obstacles.push({ x: farmDef.scarecrow[0], y: farmDef.scarecrow[1] - 2, r: 12 });
+    await cut(1313);
     markY.set("farm", B[1] - 24);
   }
 
   /** 雪が滑り落ちる（区画が開いたとき。前に見たときは閉じていて、いま開いた）。動きを減らす設定では出さない */
+  await cut(1277);
   const snowSlides: { g: Graphics; t: number }[] = [];
   function snowSlide(x: number, y: number, w: number) {
     if (reduced?.matches) return;
@@ -1282,6 +1446,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
   }
   /** 収穫した作物が跳ねてメニューへ飛ぶ（段4）。豊作なら跳ねが大きい */
+  await cut(1374);
   const flies: { s: Sprite; t: number; x0: number; y0: number; hop: number }[] = [];
   function harvestFx(field: string, art: string, bumper: boolean) {
     const b = beds.get(field);
@@ -1323,21 +1488,37 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
 
   /* 冒険の入口（おつかいの小鳥）。行き先の札の立った道しるべと、門の札で「ここから出かける」を見せる */
+  await cut(1416);
   const E = def.errand;
+  await cut(1418);
   put("errand-post", E.x, E.y, 16, "errand");
+  await cut(1420);
   put("signpost-flags", E.x - 58, E.y + 22, 10, "errand");
+  await cut(1422);
   addSign({ label: NAMES.errand, at: "hang", x: E.x - 6, y: E.y - 128, z: E.y + 0.3, spot: "errand" });
+  await cut(1424);
   markY.set("errand", E.y - 150);
+  await cut(1426);
   const birdHome = place(ART["errand-bird"], E.x + 44, E.y + 10, { label: "errand-bird" });
+  await cut(1428);
   const birdBack = place(ART["errand-bird-fly"], E.x + 44, E.y + 6, { label: "errand-bird-fly" });
+  await cut(1430);
   if (birdBack) birdBack.visible = false;
+  await cut(1432);
   if (birdHome) hitSprites.push({ spot: "errand", s: birdHome });
+  await cut(1434);
   const birdBubble = new Graphics();
+  await cut(1436);
   birdBubble.circle(0, 0, 13).fill(0xffd34d);
+  await cut(1438);
   birdBubble.roundRect(-2.5, -8, 5, 10, 2.5).fill(0x6b4a1f);
+  await cut(1440);
   birdBubble.circle(0, 6, 2.6).fill(0x6b4a1f);
+  await cut(1442);
   birdBubble.position.set(E.x + 44, E.y - 44);
+  await cut(1444);
   birdBubble.visible = false;
+  await cut(1446);
   over.addChild(birdBubble);
 
   /*
@@ -1350,57 +1531,97 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    */
   /* 停まる所は、桟橋（東のふち）と、かまどの広場の西の口のかまどのあいだ（約 80 単位）。乗り物はそこに収まる大きさに縮める。
      足元は巣箱と主人公の立つ所より奥（前は手前に停まって、主人公と巣箱を隠していた。第3周・配信の中） */
+  await cut(1459);
   const RIDE_Y = E.y + 4;
+  await cut(1461);
   const RIDE_STOP = E.x + 63;
   /* 停留所の柱（おつかいの板の「出かけている」画と同じ青い丸）。乗り物の前（西の端）の足元に立てる */
+  await cut(1464);
   {
+    await cut(1507);
     const px = RIDE_STOP - 46;
+    await cut(1509);
     const py = RIDE_Y + 10;
+    await cut(1511);
     const stop = new Graphics();
+    await cut(1513);
     stop.ellipse(0, 0, 7, 2.6).fill({ color: 0x2f3d26, alpha: 0.25 });
+    await cut(1515);
     stop.roundRect(-1.8, -46, 3.6, 46, 1.6).fill(0x5d6470);
+    await cut(1517);
     stop.circle(0, -50, 9.5).fill(0x2f6fd0).stroke({ color: 0xffffff, width: 2.2 });
+    await cut(1519);
     stop.roundRect(-4.5, -52, 9, 4, 1.5).fill(0xffffff);
+    await cut(1521);
     stop.position.set(px, py);
+    await cut(1523);
     stop.zIndex = py;
+    await cut(1525);
     things.addChild(stop);
+    await cut(1527);
     tag(stop, "errand-stop", "prop", () => py);
   }
+  await cut(1478);
   const RIDE_K = 0.78;
   /**
    * 来る・停まる・乗る（降りる）・去るの時刻（秒）。前は 120 来て 220 去る 3.8 秒で、停留所のそばで
    * ふっと現れてすぐ薄れて消えた（第3周・要望の高）。いまは遠くから走って来て停留所で停まり、
    * 小鳥が乗り降りしてから走り出し、遠くへ走り去ってから薄れる
    */
+  await cut(1485);
   const RIDE_IN = 2.6;
+  await cut(1487);
   const RIDE_BOARD = RIDE_IN + 0.5;
+  await cut(1489);
   const RIDE_GO = RIDE_IN + 1.7;
+  await cut(1491);
   const RIDE_END = RIDE_GO + 3.0;
   /**
    * 来る道のり・去る道のり（ワールド単位。停留所から東）。浜の道（beach-lane）からかまどの広場のまん中を抜け、
    * 東の口（han-east）まで。広場の西の2口（y 1071 と 1157）のあいだを通るので、かまどに重ならない
    */
+  await cut(1497);
   const RIDE_FROM = 440;
+  await cut(1499);
   const RIDE_AWAY = 500;
+  await cut(1501);
   const rideBox = new Container();
+  await cut(1503);
   rideBox.visible = false;
+  await cut(1505);
   rideBox.position.set(RIDE_STOP, RIDE_Y);
+  await cut(1507);
   rideBox.zIndex = RIDE_Y;
+  await cut(1509);
   things.addChild(rideBox);
+  await cut(1511);
   tag(rideBox, "errand-ride", "fx", () => RIDE_Y);
+  await cut(1513);
   const rideSmoke = new Graphics();
+  await cut(1515);
   rideBox.addChild(rideSmoke);
+  await cut(1517);
   const rideBody = new Container();
+  await cut(1519);
   rideBox.addChild(rideBody);
+  await cut(1521);
   const rideG = new Graphics();
+  await cut(1523);
   rideBody.addChild(rideG);
+  await cut(1525);
   const rideImg = new Sprite(Texture.EMPTY);
+  await cut(1527);
   rideBody.addChild(rideImg);
+  await cut(1529);
   const rideWheels = new Graphics();
+  await cut(1531);
   rideBox.addChild(rideWheels);
+  await cut(1533);
   let ride: { kind: "depart" | "arrive"; t: number; tier: string; len: number; wheels: number[]; r: number } | null = null;
   /** 前に見たおつかい（undefined はまだ見ていない。はじめの1回は動きを出さない） */
+  await cut(1536);
   let lastErrand: { endsAt: number; tier?: string } | null | undefined = undefined;
+  await cut(1538);
   let lastBack = false;
 
   function drawRide(tier: string) {
@@ -1517,6 +1738,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     /** 工事中の足元（土の区画と縄の柵）。建つ前のあいだだけ出す。橋と川に浮かぶ予定地は水の上なので持たない */
     yard: Graphics | null;
   };
+  await cut(1655);
   const plots = new Map<string, PlotV>();
   /**
    * 工事中の足元。土をならした区画と、杭に渡した縄の柵（第3周・デザインの高「工事中の建物が雪原に浮いた箱に見える」）。
@@ -1550,7 +1772,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     return g;
   }
   /* 置き場は定義の予定地と、空き地に割り当てた候補のうち絵の在るもの（`geo.sites`。layout.ts） */
+  await cut(1689);
   for (const p of geo.sites) {
+    await cut(1743);
     const name = PLOTS.find((q) => q.id === p.id)?.name ?? "";
     const s = slot(p.x, p.y, `plot:${p.id}`, "plot");
     /* 札は名所の名前（「予定地」は遊ぶ人の言葉ではない。decisions2 1-9）。橋の予定地は川の上なので立てない */
@@ -1577,9 +1801,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const onWater = !!p.bridge || p.terrainKind === "river";
     plots.set(p.id, { site: p, s, hit, ob, obR, front: null, sign, built: null, anim: -1, yard: onWater ? null : plotYard(p) });
   }
+  await cut(1717);
   const seenBuilt = poster ? new Set<string>() : readSeenBuilt(def.key);
   /** 工事の土ぼこりと、金づちの火花 */
+  await cut(1720);
   const dust = new Graphics();
+  await cut(1722);
   over.addChild(dust);
 
   /** 足元の当たり（歩けない所）。歩けるかと、当たりの外か */
@@ -1587,9 +1814,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     walkable(x, y) && obstacles.every((o) => Math.hypot(x - o.x, (y - o.y) * 2) >= o.r + pad);
 
   /* 木・茂み・花。種つきで毎回同じ所に。道・面・川と土手・丘の崖・家・予定地・空き地・橋をよける */
+  await cut(1730);
   {
+    await cut(1785);
     const T = def.trees;
+    await cut(1787);
     const r = rng(T.seed);
+    await cut(1789);
     const keep: Ob[] = [
       ...obstacles.map((o) => ({ ...o, r: o.r + 40 })),
       ...spots.map((s) => ({ x: s.x, y: s.y, r: 70 })),
@@ -1599,21 +1830,65 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const cleared = (x: number, y: number, pad: number) =>
       T.clear.some((c) => ((x - c.x) / (c.rx + pad)) ** 2 + ((y - c.y) / (c.ry + pad)) ** 2 < 1);
     /** 足場の四角（予定地・空き地）。空き地には木も植えない（reservedRule.drawing） */
+    await cut(1799);
     const lots = [...def.plotSites.map((p) => ({ x: p.x, y: p.y, w: p.w, d: p.d })), ...def.reservedSites.map((p) => ({ x: p.x, y: p.y, w: p.w, d: p.d }))];
+    /* 道ごとの外接の箱。点が箱から（幅＋余白）より遠ければ、折れ線の全部の線分を測らずに「十分遠い」と言える
+       （箱の外へ出た分は、折れ線までの距離の下限になる。答えは全部の線分を測ったときと同じ） */
+    await cut(1803);
+    const pathBox = def.paths.map((p) => {
+      let x0 = Infinity;
+      let y0 = Infinity;
+      let x1 = -Infinity;
+      let y1 = -Infinity;
+      for (const [px, py] of p.pts) {
+        x0 = Math.min(x0, px);
+        y0 = Math.min(y0, py);
+        x1 = Math.max(x1, px);
+        y1 = Math.max(y1, py);
+      }
+      return { pts: p.pts, w: p.w, x0, y0, x1, y1 };
+    });
+    const rp = geo.riverPath;
+    const riverBox =
+      rp.length > 1
+        ? {
+            x0: Math.min(...rp.map((q) => q.x)),
+            x1: Math.max(...rp.map((q) => q.x)),
+            y0: Math.min(...rp.map((q) => q.y)),
+            y1: Math.max(...rp.map((q) => q.y)),
+            w: Math.max(...rp.map((q) => q.w)),
+          }
+        : null;
+    /* 歩く島の木の置き場所の判定（毎回 5,000 回まで呼ばれる）。条件はどれも「当たったら置かない」の積なので、
+       安いものから見ても答えは同じ。距離を測る重いもの（道・川・橋）をいちばん最後に回す */
     const free = (x: number, y: number, pad: number) => {
       if (cleared(x, y, pad)) return false;
-      if (!keep.every((o) => Math.hypot(x - o.x, (y - o.y) * 1.3) > o.r + pad)) return false;
-      if (!def.paths.every((p) => nearPath(x, y, p.pts) > p.w / 2 + pad + 12)) return false;
-      const rv = riverDist(x, y);
-      if (rv.d < rv.w / 2 + 18 + 40 + pad) return false;
       if (def.areas.some((a) => ((x - a.x) / (a.rx + pad)) ** 2 + ((y - a.y) / (a.ry + pad)) ** 2 < 1)) return false;
       if (lots.some((l) => Math.abs(x - l.x) < l.w / 2 + pad + 10 && y > l.y - l.d - pad - 10 && y < l.y + pad + 20)) return false;
+      if (!keep.every((o) => Math.hypot(x - o.x, (y - o.y) * 1.3) > o.r + pad)) return false;
+      for (const b of pathBox) {
+        const m = b.w / 2 + pad + 12;
+        if (x < b.x0 - m || x > b.x1 + m || y < b.y0 - m || y > b.y1 + m) continue;
+        if (nearPath(x, y, b.pts) <= m) return false;
+      }
       if (def.hills.some((h) => h.blocks && inPoly(x, y, h.poly))) return false;
       if (def.bridges.some((b) => nearPath(x, y, b.ends) < b.artW / 2 + 30 + pad)) return false;
+      /* 川は、点が川の外接の箱から（最大の川幅の半分＋余白）より遠ければ、線分を測らずに「十分遠い」と言える */
+      if (riverBox) {
+        const m = riverBox.w / 2 + 18 + 40 + pad;
+        if (x >= riverBox.x0 - m && x <= riverBox.x1 + m && y >= riverBox.y0 - m && y <= riverBox.y1 + m) {
+          const rv = riverDist(x, y);
+          if (rv.d < rv.w / 2 + 18 + 40 + pad) return false;
+        }
+      }
       return true;
     };
+    await cut(1835);
     let n = 0;
+    await cut(1837);
     for (let i = 0; i < 5000 && n < T.count; i++) {
+      await cut(1839);
+      await cut(2);
       const a = r() * Math.PI * 2;
       const d = Math.sqrt(r());
       const x = def.shore.cx + Math.sin(a) * 1150 * d;
@@ -1627,8 +1902,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       keep.push({ x, y, r: 44 });
       n++;
     }
+    await cut(1854);
     n = 0;
+    await cut(1856);
     for (let i = 0; i < 5000 && n < T.small; i++) {
+      await cut(1858);
+      await cut(3);
       const x = 200 + r() * (WORLD.w - 400);
       const y = 160 + r() * (WORLD.h - 300);
       if (!onLand(x, y, def.sand + 20) || !free(x, y, 0)) continue;
@@ -1638,8 +1917,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       n++;
     }
     /* 浜の岩 */
+    await cut(1869);
     n = 0;
+    await cut(1871);
     for (let i = 0; i < 600 && n < T.rocks; i++) {
+      await cut(1873);
       const a = r() * Math.PI * 2;
       const x = def.shore.cx + Math.sin(a) * 1100;
       const y = def.shore.cy - Math.cos(a) * 1100 * def.shore.squash;
@@ -1678,12 +1960,16 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     /** 主人公が話しに近づいている（止まって待つ） */
     hold: boolean;
   };
+  await cut(1845);
   const folk: FolkV[] = [];
+  await cut(1847);
   if (!poster) {
+    await cut(1916);
     const r = rng(77);
     /* 歩く楕円を上から順に、上限まで割り当てる。最初の2人は降り立つ点の近くを家にし、
        その2人は最初の楕円（広場）の数に入れる（layout.json の residentsWander） */
     type Home = { x: number; y: number; hx: number; hy: number; rx: number; ry: number };
+    await cut(1921);
     const homes: Home[] = [];
     const pick = (hx: number, hy: number, rx: number, ry: number): { x: number; y: number } => {
       for (let k = 0; k < 40; k++) {
@@ -1695,13 +1981,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
       return { x: hx, y: hy };
     };
+    await cut(1933);
     for (let i = 0; i < 2; i++) {
+      await cut(1935);
       const c = pick(def.spawn.x, def.spawn.y + 10, NEAR_HOME, NEAR_HOME * 0.6);
       homes.push({ ...c, hx: c.x, hy: c.y, rx: NEAR_WANDER, ry: NEAR_WANDER * 0.6 });
     }
+    await cut(1939);
     def.residentsWander.forEach((w, wi) => {
       for (let j = wi === 0 ? 2 : 0; j < w.max; j++) homes.push({ ...pick(w.x, w.y, w.rx, w.ry), hx: w.x, hy: w.y, rx: w.rx, ry: w.ry });
     });
+    await cut(1943);
     opts.folk.slice(0, FOLK_MAX).forEach((f, i) => {
       const home = homes[i % homes.length];
       const p = charPlace(f.icon, CHAR_FIGURE);
@@ -1760,8 +2050,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 施設の主（実際に出会った2人。`keepers.ts`）。歩かない（楕円の幅 0）住人として並べ、近づくと「話す」。
    * 立つのは施設の入口の東の脇（入口の前の立つ所はふさがない）。絵は目録の鍵、届くまでは住人の仮の姿
    */
+  await cut(1929);
   if (!poster) {
+    await cut(2004);
     for (const k of KEEPERS) {
+      await cut(2006);
       const h = k.at === "recipe" ? def.recipe : def.store;
       const art = ART[k.id];
       if (!h || !art?.src) continue;
@@ -1868,10 +2161,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     /** 前に新しい位置が届いた時刻（秒。`performance.now`）。0 はまだ */
     seen: number;
   };
+  await cut(2038);
   const walkers = new Map<string, WalkerV>();
   /** ほかの人の大きさ（主人公に対して） */
+  await cut(2041);
   const WALKER_SCALE = 0.9;
   /** 見本の歩く人の絵の印（`art:villager-a` など。`walkers.ts` の `MOCK_BOT_ART`） */
+  await cut(2044);
   const WALKER_ART = "art:";
   function makeWalker(w: WalkerIn): WalkerV {
     const p = charPlace(w.icon, CHAR_FIGURE);
@@ -2049,6 +2345,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
 
   /* ---- あやとの歩く絵（遊ぶ人があやとの姿のときと、町の人としてのあやと） ---- */
+  await cut(2222);
   const ayatoFrames: Record<Dir, Texture[]> | null = (() => {
     const sheet = tex.get(AYATO_WALK_SRC);
     if (!sheet) return null;
@@ -2065,9 +2362,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     return frames;
   })();
+  await cut(2239);
   const AYATO_K = AVATAR_H / AYATO_WALK_FH;
 
   /* あやと（町の人）。遊ぶ人が自分のキャラクターで歩いているときだけ、家の前を行き来する */
+  await cut(2243);
   const npc = (() => {
     if (!ayatoFrames || poster) return null;
     const about = def.town.about;
@@ -2092,6 +2391,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   })();
 
   /* 遊ぶ人。1回目に近景へ降りるときは、降り立つ点で北（広場の目印）を向く（interaction.md 1.2） */
+  await cut(2268);
   const me = {
     x: def.spawn.x as number,
     y: def.spawn.y as number,
@@ -2106,22 +2406,38 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     replan: 0,
     arrive: null as string | null,
   };
+  await cut(2283);
   const avatar = new Container();
+  await cut(2285);
   avatar.position.set(me.x, me.y);
+  await cut(2287);
   avatar.zIndex = me.y + 0.5;
+  await cut(2289);
   things.addChild(avatar);
+  await cut(2291);
   tag(avatar, "me", "person", () => me.y + 0.5);
+  await cut(2293);
   const shadow = new Graphics();
+  await cut(2295);
   shadow.ellipse(2, 2, 17, 6).fill({ color: 0x2f3d26, alpha: 0.32 });
+  await cut(2297);
   under.addChild(shadow);
   /** 弾むのは体だけ（影は地面に残す） */
+  await cut(2300);
   const body = new Container();
+  await cut(2302);
   avatar.addChild(body);
+  await cut(2304);
   const fig = new Sprite(Texture.EMPTY);
+  await cut(2306);
   body.addChild(fig);
+  await cut(2308);
   const held = new Sprite(Texture.EMPTY);
+  await cut(2310);
   held.visible = false;
+  await cut(2312);
   body.addChild(held);
+  await cut(2314);
   let heldSlug: string | null = null;
   /** 身に付ける品の絵（料理か、めずらしい品。決定の記録 0061） */
   const heldSrc = (id: string) => {
@@ -2134,12 +2450,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 前後は足元の y で並べる（人と同じ決まり）。絵は右向き。左へ歩くときは左右を返す。
    * 歩きの絵が2コマあればコマを送り、1枚なら上下に弾ませる
    */
+  await cut(2327);
   const PET_H = 24;
+  await cut(2329);
   const PET_GAP = 30;
+  await cut(2331);
   const PET_SPEED = WALK_SPEED * 1.15;
   /** ペットと主人公の間の上限（ワールド単位）。こま落ちや短い移し（詰まって建物の前へ降ろした）で開いても、
    *  画面の幅によらずここまでで止める（オーナー確認 2026-12-09「390 でペットの間が 93 まで開く」） */
+  await cut(2335);
   const PET_LEASH = 46;
+  await cut(2337);
   const pet = {
     id: null as string | null,
     x: 0,
@@ -2150,15 +2471,25 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     walk: [] as Texture[],
     sit: null as Texture | null,
   };
+  await cut(2348);
   const petBox = new Container();
+  await cut(2350);
   petBox.visible = false;
+  await cut(2352);
   things.addChild(petBox);
+  await cut(2354);
   const petShadow = new Graphics();
+  await cut(2356);
   petShadow.ellipse(0, 1, 10, 3.5).fill({ color: 0x2f3d26, alpha: 0.28 });
+  await cut(2358);
   petShadow.visible = false;
+  await cut(2360);
   under.addChild(petShadow);
+  await cut(2362);
   const petFig = new Sprite(Texture.EMPTY);
+  await cut(2364);
   petFig.anchor.set(0.5, 0.97);
+  await cut(2366);
   petBox.addChild(petFig);
   function setPet(id: string | null) {
     if (id === pet.id) return;
@@ -2217,11 +2548,16 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     petShadow.visible = avatar.visible && !poster;
   }
   /** いまの姿（絵1枚のとき。絵の枠の背と横幅、ワールド単位）。あやとの姿のときは null */
+  await cut(2425);
   let figure: (Extract<Figure, { kind: "char" }> & { w: number }) | null = null;
+  await cut(2427);
   let isAyato = false;
+  await cut(2429);
   let lookSrc: string | null = null;
+  await cut(2431);
   avatar.visible = false;
   /* 最初の1枚には、あやと（遊ぶ人）を描かない（interaction.md 1.11） */
+  await cut(2434);
   shadow.visible = !poster;
 
   function setLook(f: Figure) {
@@ -2261,22 +2597,36 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
 
   /* 案内の矢印・押した印 */
+  await cut(2474);
   const guideMark = new Graphics();
+  await cut(2476);
   guideMark.poly([-14, -10, 14, -10, 0, 8]).fill(0xff8a3d);
+  await cut(2478);
   guideMark.roundRect(-6, -30, 12, 22, 5).fill(0xff8a3d);
+  await cut(2480);
   guideMark.visible = false;
+  await cut(2482);
   over.addChild(guideMark);
   /** 行き方の行き先が画面の外のとき、画面のふちに出す向きの矢印（画面の px で 1 倍。毎フレーム 1/倍率 に縮める） */
+  await cut(2485);
   const routeArrow = new Graphics();
+  await cut(2487);
   routeArrow.circle(0, 0, 19).fill({ color: 0xffffff, alpha: 0.92 });
+  await cut(2489);
   routeArrow.poly([-7, -10, 11, 0, -7, 10]).fill(0xff8a3d);
+  await cut(2491);
   routeArrow.visible = false;
+  await cut(2493);
   over.addChild(routeArrow);
   /** 行き方（G-128）。足あとは足元から 48 動くたびに引き直す（道さがしは押して歩くのと同じ `plan`） */
+  await cut(2496);
   let route: { id: string; x: number; y: number; fx: number; fy: number } | null = null;
+  await cut(2498);
   const ROUTE_STEP = 34;
+  await cut(2500);
   const ROUTE_REDRAW = 48;
   /** 「自動で歩く」で行き方の道を歩いている途中か。ジョイスティック・矢印・着いた・見わたすで止まる（G-128） */
+  await cut(2503);
   let autoRoute = false;
   const emitRoute = () => ev.onRoute?.(route ? { id: route.id, auto: autoRoute } : null);
   function setRoute(id: string | null) {
@@ -2354,15 +2704,22 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     routeArrow.alpha = 0.85 + 0.15 * Math.sin(t * 4);
     routeArrow.visible = true;
   }
+  await cut(2581);
   const ripple = new Graphics();
+  await cut(2583);
   ripple.visible = false;
+  await cut(2585);
   under.addChild(ripple);
+  await cut(2587);
   let rippleT = 1;
 
   /* ------------------------------------------------------------ 見た目の状態 */
 
+  await cut(2592);
   let view: SceneView | null = null;
+  await cut(2594);
   let viewReady = false;
+  await cut(2596);
   let lookReady = false;
   const serverNow = () => Date.now() + (view?.skew ?? 0);
 
@@ -2370,6 +2727,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 渡れる橋を替える。建った予定地の橋は、**建つ動きが終わってから**開く（工事の最中・まだ見ていない工事は渡れない）。
    * 開いた橋が替わったら、道さがしの升を引き直す
    */
+  await cut(2604);
   let openKey = "";
   function openBridges() {
     const open: Record<string, boolean> = {};
@@ -2528,7 +2886,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
 
   /** 持たせた品の、返していないときの左端と横の倍率（あやとの姿が右を向くと、絵ごと返す） */
+  await cut(2763);
   let heldAt = { x: 0, sx: 1 };
+  await cut(2765);
   let heldFlip = false;
   /**
    * 持たせた料理を、姿の絵の枠に対する割合で置く（`lib/held.ts`。島・図鑑・アラートと同じ決まり）。
@@ -2561,10 +2921,14 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   /* ------------------------------------------------------------ カメラ（interaction.md 1.3〜1.5・4.7） */
 
+  await cut(2798);
   let mode: Mode = "far";
   /** 島の枠が解いて渡した引きの解。まだ無いあいだは、ここで同じ関数を解いて使う */
+  await cut(2801);
   let far: FarOut | null = null;
+  await cut(2803);
   let farAuto: { W: number; H: number; out: FarOut } | null = null;
+  await cut(2805);
   let farInput: ReturnType<typeof farIn> | null = null;
   function farOut(): FarOut {
     if (far) return far;
@@ -2577,18 +2941,26 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     return farAuto.out;
   }
   /** 近景のカメラ（主人公を追う点）と、足元の縦の割合（持ち上げ・会話で動く） */
+  await cut(2818);
   const cam = { x: me.x, y: me.y };
+  await cut(2820);
   let foot: number = FOOT;
   /** 確かめる道具の `peek` の倍率（次の `setMode` まで） */
+  await cut(2823);
   let peekS: number | null = null;
   /** 切り替えの途中（見えている矩形を from から行き先の段へ補間する） */
+  await cut(2826);
   let tr: { from: View; target: Mode; t0: number; T: number } | null = null;
   /** 近景の大・小の切り替えの途中（見えている矩形を from からいまの近景へ補間する） */
+  await cut(2829);
   let zt: { from: View; t0: number; T: number } | null = null;
   /** 最後に描いた矩形と倍率 */
+  await cut(2832);
   let lastView: View = { x0: 0, y0: 0, w: 1, h: 1 };
+  await cut(2834);
   let lastS = 1;
   /** 動きを減らす設定（途中で替わっても効くように、生きたまま見る。interaction.md 1.9） */
+  await cut(2837);
   const reduced = typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
 
   function farView(): View {
@@ -2705,8 +3077,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
 
   /** 近景に降りた（1回目は降り立つ点、2回目からは最後に居た所） */
+  await cut(2954);
   let landed = false;
   /** 近景に降りた時刻（向こうから声をかけるのは、ページを開いてからではなく降りてから） */
+  await cut(2957);
   let landedAt = 0;
   function face(dx: number, dy: number) {
     if (Math.abs(dx) > Math.abs(dy) * 1.3) {
@@ -2718,6 +3092,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 降り立つ点。ページごとに小さくずらす（同時に入った人が同じ点に重なっていた。第3周・リアルタイムの中）。
    * ずらした先が歩けない・物に当たるときは、降り立つ点そのもの
    */
+  await cut(2969);
   let spawnAt: { x: number; y: number } | null = null;
   function spawnPoint(): { x: number; y: number } {
     if (spawnAt) return spawnAt;
@@ -2784,8 +3159,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
 
   /** 島をながめるボタンの点へ、動いたときだけ 4Hz まで知らせる */
+  await cut(3036);
   let moveAt = 0;
+  await cut(3038);
   let movedX = NaN;
+  await cut(3040);
   let movedY = NaN;
   function tellMove(now: number) {
     if (now - moveAt < 250) return;
@@ -2798,16 +3176,24 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   /* ------------------------------------------------------------ 指・マウス・キー */
 
+  await cut(3053);
   const stick = { x: 0, y: 0, active: false, id: -1 };
+  await cut(3055);
   const pointers = new Map<number, { x: number; y: number; t: number; x0: number; y0: number }>();
+  await cut(3057);
   let paused = false;
+  await cut(3059);
   const keys = new Set<string>();
   /** いま話している住人 */
+  await cut(3062);
   let talkF: FolkV | null = null;
   /** 話しに近づいている住人 */
+  await cut(3065);
   let approaching: FolkV | null = null;
   /** このページで、もう誰かと話した・向こうから声をかけた（1ページ1回） */
+  await cut(3068);
   let talkedOnce = false;
+  await cut(3070);
   let calledOut = false;
 
   /** 歩く入力（ジョイスティック・キー）を受けるか: 近景で、板・切り替え・会話の外 */
@@ -2827,6 +3213,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   /** 押した点のいちばん手前の物（足元の線が下のもの）。住人も入れるかは近景だけ */
   /** 最後に当たった物（畑のどの区画を押したかを見る） */
+  await cut(3090);
   let hitObj: Container | null = null;
   function topHit(sx: number, sy: number, withFolk: boolean): string | null {
     let hit: string | null = null;
@@ -2949,6 +3336,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (e.pointerId === stick.id) stickOff();
   }
 
+  await cut(3213);
   const KEYMAP: Record<string, string> = {
     KeyW: "up",
     ArrowUp: "up",
@@ -3010,6 +3398,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const noTouch = (e: TouchEvent) => {
     if (e.cancelable) e.preventDefault();
   };
+  await cut(3275);
   if (!poster) {
     surface.addEventListener("pointerdown", down);
     surface.addEventListener("pointermove", move);
@@ -3854,6 +4243,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   function frame(now: number) {
     if (!alive || !running) return;
+    /* 「島を歩く」を押した直後は、押した見た目を先に出すため、島の描き直しを飛ばす（`hold.ts`） */
+    if (!poster && hold.until > now) {
+      last = now;
+      raf = requestAnimationFrame(frame);
+      return;
+    }
     frameNo++;
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
@@ -4083,6 +4478,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     };
   }
   run();
+  /* 作り終えた。待たせていた絵の続きを、割れ目が無かった頃と同じ順で動かす */
+  buildGate = null;
+  openGate();
 
   return {
     setView: applyView,

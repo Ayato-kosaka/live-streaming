@@ -23,7 +23,7 @@ SQL は MCP から流す（`mcp__Google_Cloud_BigQuery__execute_sql_readonly`、
 project `live-streaming-d3cac`、dataset `youtube_chat`）。
 **`--sql` で SQL を出して MCP で流し、返った行を `--rows <file>` に渡せば、
 この箱でも焼ける**（`build_country_stats` `build_on_this_day` `build_city_streams`）。
-取り置きの JSON から焼くもの（`build_kitchen_talk` `build_voices` `build_shorts`
+取り置きの JSON から焼くもの（`build_voices` `build_shorts`
 `build_legend_days`）は**ここで走る。**
 
 ---
@@ -227,21 +227,26 @@ node tools/sprites/heroicon_selftest.mjs   # 0=実体がそろっている / 1=�
 
 ### 2-4. その日の台所（`kitchenTalk.ts`）を焼く
 
-`build_kitchen_talk.py` は BigQuery を引かない。**先に取り置きの4つを足す。**
+**数字・住人・アイコン・チャットの来ない配信は、毎晩の焼き直し（`rebake.yml`）が
+BigQuery から取り直す**（`build_kitchen_talk.py --refresh`。1回の SQL は 1GB まで）。
+**人がやるのは、品を `recipes.ts` に足すことと、引用を選ぶことだけ。**
+SQL を流して JSON に書き写さない。次の晩に数字が入る。
 
-```bash
-python /home/user/live-streaming/python/build_kitchen_talk.py --sql   # 4本の SQL が出る
-```
+| 取り置き（機械が書く。**手で直さない**） | 中身 |
+| --- | --- |
+| `python/data/kitchen_video_stats.json` | 動画ごとの msgs / people / paid / mins |
+| `python/data/kitchen_residents.json` | 動画ごとの、住人のチャンネルID |
+| `python/data/kitchen_icons.json` | 引用した人のアイコン（引用の名前から引く） |
+| `python/data/kitchen_no_chat.json` | **チャットがもう来ない配信**（`NO_CHAT_FILE`）。ここに在る品だけ、数字が空のまま行が残ってよい |
 
-`{vids}` に足した `videoId` を `'…'` で並べて MCP から流し、返った行を足す。
-**キーの名前が違う。書き写すときに直す。**
+**赤になったら:** 「チャットが来る配信なのに人数が 0 の品」と名指しで出る
+（`python/stale_content_watch.py` と、焼く道具の終了コード 5）。
+作った日の配信が**未取り込み**なので、`/nightly-check` で取り込みを見る。
+BigQuery に届かなかった晩は取り置きが前のままで、焼き直しの他の本は巻き込まない
+（Actions の要約に「台所の数字を BigQuery から取れませんでした」と出る）。
 
-| 置き場 | 形 | 注意 |
-| --- | --- | --- |
-| `python/data/kitchen_video_stats.json` | 配列 | SQL の `video_id` を **`v`** に直して足す |
-| `python/data/kitchen_residents.json` | `{videoId: "chan,chan,…"}` | `{chans}` には `residents.ts` の `channel` を並べる |
-| `python/data/kitchen_icons.json` | `{アカウント名: URL}` | 引用した人のぶんだけ。`{names}` に名前を並べる |
-| `python/data/kitchen_no_chat.json` | 配列 | **チャットがもう来ないと分かっている配信**（取り込みが `SKIPPED`/`FAILED` かつ `NO_CHAT_FILE`）。ここに在る品は、数字も引用も空のまま行を残す。**行ごと落とすと、見張りが「まだ焼いていない」と読んで永久に赤い**（`docs/island-misses.md` #138） |
+**すぐ要るとき**は Actions の「島の数字を焼き直す」を `scripts: build_kitchen_talk` /
+`dry_run: false` / `deploy: true` で押す。**この箱では引けない**（資格情報が無い）。
 
 引用は `python/kitchen_talk_picks.json` の `picks` に、**slug をキーにして**足す:
 
@@ -269,11 +274,8 @@ mcp__Google_Cloud_BigQuery__execute_sql_readonly
   query=SELECT author_name, message_text FROM `live-streaming-d3cac.youtube_chat.chat_messages` WHERE video_id = 'YjiWI5reVCo' AND event_type = 'TEXT' AND author_name != '@あやとグルメアプリ' AND CHAR_LENGTH(message_text) BETWEEN 12 AND 80 ORDER BY published_at LIMIT 200
 ```
 
-足したら焼く:
-
-```bash
-cd /home/user/live-streaming && python python/build_kitchen_talk.py --build
-```
+足したら、あとは次の晩を待つ（すぐなら上の Actions）。手元で焼くだけなら
+`python python/build_kitchen_talk.py --build`（取り置きのまま。数字は動かない）。
 
 ### 2-5. 確かめる
 
@@ -292,7 +294,7 @@ cd ../tools/sprites && node crawl.mjs        # 全ページの 絵・h1・JSエ�
 ```
 
 見るのは3つ。**足した絵が他と重なっていないか。番号が飛んでいないか。
-その日の台所が空になっていないか**（空なら 2-4 の JSON が足りていない）。
+その日の台所が空になっていないか**（空なら作った日の配信が未取り込み。2-4 の赤を見る）。
 
 終わったら開発サーバーは落とす（`lsof -ti:4321 | xargs -r kill -9`）。
 
