@@ -6,7 +6,7 @@
  * 画面の分かれ道の鍵をそのまま使う（`components/tip/back.ts` の `BackView`・`lib/auth.tsx` の `LinkWhy`）。
  *
  * 書きかたの決まりは `docs/spec/tip-help.md`。守れているかは `site/selftest/tiphelp_selftest.mjs` が数で止める
- * （パスワードを聞かない・払えたか分からない人に払い直させない・お金とアカウントの話は非公開へ・PayPay を使えると書かない・
+ * （パスワードを聞かない・払えたか分からない人に払い直させない・お金とアカウントの話は非公開へ・PayPay を使えると書かない（使わない。決定の記録 0076）・
  * 呼び名の断りは特商法の表記と同じ字・専門の言葉と絵文字を使わない・名指した画面の字が画面に在る）。
  * 人が読む一覧は `node tools/tip/tip_help_md.mjs` で出す（ここを写した文書を置かない）。
  */
@@ -1328,12 +1328,11 @@ export const TIP_HELP: readonly TipHelp[] = [
     cat: "pay",
     q: "どんな払いかたが使える？ PayPay やコンビニは？",
     cause: ["カードを持っていない・ほかの払いかたにしたい"],
-    say: "いまはカード（Apple Pay・Google Pay を含む）だけ。PayPay はまだ使えない。コンビニ払いや銀行振込は無い。",
+    say: "払いかたは、カード（Apple Pay・Google Pay を含む）だけ。PayPay・コンビニ払い・銀行振込は使えない。",
     steps: { all: ["クレジットカードかデビットカードを用意する", "デビットやプリペイドのカードは、カード会社によって使えないことがある"] },
     ask: "public",
     at: ["check", "stripe", "enter"],
     pages: ["tokushoho"],
-    gone: "PayPay が使えるようになった日（#1479）に、この件を直す",
   },
   {
     id: "p-wallet",
@@ -1530,11 +1529,11 @@ export const TIP_HELP: readonly TipHelp[] = [
     cat: "pay",
     q: "クレジットカードを持っていない",
     cause: ["カードを作っていない"],
-    say: "いまはカードで払う（Apple Pay・Google Pay もカードを使う）。デビットカードやプリペイドのカードも、カードの会社によっては使える。PayPay はまだ使えない。",
+    say: "払いかたは、カードだけ（Apple Pay・Google Pay もカードを使う）。デビットカードやプリペイドのカードも、カードの会社によっては使える。PayPay は使えない。",
     steps: {
       all: [
         "Visa・Mastercard・JCB などのマークが付いたデビットカードか、プリペイドのカードがあれば、それで払う",
-        "どれも無ければ、いまは応援所では払えない",
+        "どれも無ければ、応援所では払えない",
       ],
     },
     ask: "public",
@@ -1544,12 +1543,11 @@ export const TIP_HELP: readonly TipHelp[] = [
     id: "p-paypay",
     cat: "pay",
     q: "PayPay で払いたい（払いかた・残高・アプリ・QR コード）",
-    cause: ["PayPay は、まだ支払いの画面に出ない（支払いの会社の審査のあいだ）"],
-    say: "PayPay は、まだ使えない。いまはカード（Apple Pay・Google Pay を含む）で払ってね。",
-    steps: { all: ["PayPay は、まだ選べない", "カードか、Apple Pay・Google Pay で払う"] },
+    cause: ["応援所は PayPay を使わないので、支払いの画面に出ない"],
+    say: "応援所では、PayPay は使えない。カード（Apple Pay・Google Pay を含む）で払ってね。",
+    steps: { all: ["支払いの画面で、PayPay は選べない", "カードか、Apple Pay・Google Pay で払う"] },
     ask: "public",
     at: ["stripe", "form"],
-    gone: "PayPay が支払いの画面に出るようになった日（#1479）",
   },
   {
     id: "p-applepay",
