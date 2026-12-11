@@ -2467,7 +2467,7 @@
     "alcohol": false,
     "pork": false,
     "what": {
-     "text": "羊か牛の肉を、タラゴンとすもものような酸っぱい実で煮る。春に出る料理。",
+     "text": "羊か牛の肉を、タラゴンと酸っぱいすももで煮る。春に出る料理。",
      "src": [
       {
        "name": "Wikipedia「Georgian cuisine」",
@@ -2913,7 +2913,7 @@
     "alcohol": false,
     "pork": true,
     "what": {
-     "text": "豚肉のソーセージ。",
+     "text": "ふつうは豚肉で作るソーセージ。",
      "src": [
       {
        "name": "Wikipedia「Georgian cuisine」",
@@ -3038,7 +3038,7 @@
    },
    {
     "key": "pelamushi",
-    "name": "ペラムシ（ぶどうの汁のデザート）",
+    "name": "ペラムシ（甘いデザート）",
     "local": {
      "text": "ფელამუში",
      "roman": "ფელამუში",
@@ -3056,7 +3056,7 @@
     "alcohol": false,
     "pork": false,
     "what": {
-     "text": "レストランのマイシが載せる、ぶどうの甘いデザート。",
+     "text": "レストランのマイシの写真の説明に、メニューの1品として出てくる。",
      "src": [
       {
        "name": "HappyCow「Restaurant Maisi」",
