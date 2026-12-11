@@ -1,0 +1,35 @@
+{
+ "format": "shorts-ingest/1",
+ "key": "preview__sm7-p1-fix1211",
+ "mode": "preview",
+ "dest": "preview/sm7-p1-fix1211",
+ "video": null,
+ "channel": null,
+ "request": "shorts/preview/sm7-p1-fix1211.json",
+ "status": "ok",
+ "stages": {
+  "up": "ok"
+ },
+ "counts": {
+  "files": 3
+ },
+ "bytes": {
+  "plain": 109772,
+  "tar_gz": 100882,
+  "encrypted": 100896
+ },
+ "encrypted_files": [
+  {
+   "name": "payload.enc",
+   "bytes": 100896,
+   "sha256": "112f91d15f1ea43fb12ada94da766ba8f148247021ab13e90ec288e7a3fbe063"
+  }
+ ],
+ "hmac_sha256": "5e90bd692347f9f8e584f83e8c0978ee06602cbec690f14cf1cd55fdefc771f0",
+ "pubkey_sha256": "74d6a07d9716810ccde16a825f207ee7665e9b53b5dae87cb4ba94019740ebcd",
+ "cipher": "AES-256-CBC (openssl enc -K/-iv) + HMAC-SHA256 over ciphertext; keys (32+32+16 bytes) wrapped with RSA-OAEP(SHA-256, MGF1-SHA-256) in key.enc",
+ "run": "https://github.com/Ayato-kosaka/live-streaming/actions/runs/48691450457",
+ "created_at": "2026-12-11T01:40:40+00:00",
+ "nonce": "02a70ba70d9f2652a0d52a0b",
+ "place": "hosting"
+}
