@@ -66,6 +66,9 @@ description: 新しい面・道・表・机の道具・口・大きい機能を�
 - issue を立てる。本文は `/hand-off` の型（合格の条件・確かめかた・触ってよい範囲・出しかた）。合格の条件に、仕様の条の番号を書く
 - 3-B のときは、決定の記録と仕様の PR を先に出す。作る PR はそのあと
 - 出す前に `python3 python/route_spec_selftest.py` と `python3 python/docs_index_selftest.py` が通ること
+- **視聴者さんに見せる日の PR に、「島をなおしたところ」（`site/content/updates.ts`）の1行を入れる。** 作る段（下書き・noindex）の PR は
+  本文に `島をなおしたところ: なし（公開の PR で書く）`。公開の PR で書き、次の PR で消していないかも見る（`docs/island-standards.md` §32.18。
+  島のくらしの公開の行が次の PR で消えたまま出た。`docs/island-misses.md` #373）
 
 ## 6. あやとへの報告
 
