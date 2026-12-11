@@ -4,7 +4,7 @@ import { ymd } from "@/lib/seoText";
 import PageShell, { PageHead } from "@/components/ui/PageShell";
 import { crumbsOf } from "@/lib/pages";
 import Notes from "@/components/live/Notes";
-import { UPDATES } from "@/content/updates";
+import { UPDATES, dayOf } from "@/content/updates";
 import "./updates.css";
 
 export const metadata: Metadata = share({
@@ -16,17 +16,6 @@ export const metadata: Metadata = share({
 });
 
 /**
- * 日付を、読む形に。**年を落とさない。**
- *
- * 年の無い「10/9」は、来年の同じ日に書いたものと見分けが付かない。
- * この表は増えつづけるので、下まで送ると去年の行が並ぶ日が来る。
- */
-const day = (on: string) => {
-  const [y, m, d] = on.split("-");
-  return `${y}/${Number(m)}/${Number(d)}`;
-};
-
-/**
  * 島をなおしたところ。
  *
  * あやとの言葉（2026-10-13）:
@@ -36,9 +25,15 @@ const day = (on: string) => {
  *
  * ## さりげなく、とは
  *
- * **表紙に帯を立てない。島の上にも建てない。** 入口は「島のなか ぜんぶ」の
- * 棚に1行と、掲示板の「あやと島へ」の札から（`content/themes.ts`）。
- * 探しに来た人だけが着く場所で、島に降りた人の目の前には出てこない。
+ * **島の上には建てない。表紙には、いちばん下の章「見にいく」の終わりに1行だけ**（`app/page.tsx` の `.hupd`）。
+ * あやとの言葉（2026-12-11）:
+ *
+ * > 島をなおしたところにゲームの件書けてない。…トップページの見に行くの下にも導線欲しい。
+ *
+ * 前は「表紙に帯を立てない」として、入口を「島のなか ぜんぶ」の棚に1行と、掲示板の
+ * 「あやと島へ」の札（`content/themes.ts`）だけにしていた。探しに来た人しか着かず、
+ * 書き忘れても誰も気づかなかった（`docs/island-misses.md` #370）。
+ * 帯・絵・一言は付けない。押せる1行と、いちばん新しい日付だけ。
  *
  * 面の中も、厚みのある板を積まない。**日付と1行が並ぶだけ**にする。
  * 押せるものを1つも混ぜないので、行に厚みも付けない
@@ -54,8 +49,7 @@ const day = (on: string) => {
  * ## 中身は焼き込み
  *
  * `output: "export"` なので、この面に出るのは**焼いた時点の表**
- * （`content/updates.ts`）。足し忘れたら `python/upkeep_watch.py` が
- * 整備の札に出す。
+ * （`content/updates.ts`）。足し忘れた PR は `python/updates_gate.py` が出す前に止める。
  */
 export default function UpdatesPage() {
   return (
@@ -74,7 +68,7 @@ export default function UpdatesPage() {
                そこでの位置をいっしょに鍵にする */
             <li key={`${u.on}-${i}`}>
               <time className="upd-on" dateTime={u.on}>
-                {day(u.on)}
+                {dayOf(u.on)}
               </time>
               <p className="upd-t">{u.text}</p>
             </li>
