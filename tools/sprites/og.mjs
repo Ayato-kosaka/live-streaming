@@ -186,12 +186,19 @@ try {
      1枚も写らない。描き手が起きて（`data-live`）、住人が出てから撮る
    - 口は見本（`?gamemock=1`）。localhost でしか開かないので本番には効かない
      （`site/components/game/local.ts`）。**この道具は localhost を開く**ので足してよい */
-/* 枠の縦。**630 ではなく 640。** 看板（全景のロゴ）と一言の板は、枠の縦が 640 から出る
+/* 枠の縦。**630 ではなく 640。** 一言の板は、枠の縦が 640 から出る（これだけでは足りず、画面の縦も要る。下）
    （`hero.css` の「縦 640 未満は印」・`farLayout.ts` の表）。630 で解くと、小さい印しか
    出ず、帯の字が絵に写らない（2026-12-11 に実際そうなった）。下の 10px は撮る範囲の外 */
 const FRAME_H = 640;
 
+/* **画面の縦も 745。** 看板と一言の板の出し分けは枠の縦ではなく**画面の縦**で決まる
+   （`hero.css`: 幅 1024 から、縦 744.18px 以下は印だけで一言の板が消える）。枠だけ 640 に
+   しても、画面が 630 のままだと印のままだった（2026-12-11・2回目の撮り直しで確認）。
+   撮る範囲は上の 1200x630 だけなので、画面が高くても絵は変わらない */
+const VIEW_H = 745;
+
 async function prepGame() {
+  await p.setViewportSize({ width: W, height: VIEW_H });
   await p.addStyleTag({
     content: `.gi-frame,.gi-hold{--gi-h:${FRAME_H}px!important}${S.chrome}{display:none!important}`,
   });
