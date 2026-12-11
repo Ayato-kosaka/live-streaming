@@ -1,10 +1,10 @@
 /**
- * **歩ける島の「基本原則」5つを、遊ぶ島（`.gi-frame`。`site/components/game/`）で数で見張る。**
+ * **歩ける島の「基本原則」5つと、住人から話しかけてこないこと（F）を、遊ぶ島（`.gi-frame`。`site/components/game/`）で数で見張る。**
  *
  *   ORIGIN=http://127.0.0.1:4150 node tools/sprites/islewalk.mjs
  *   PAGES=/ W=1280 H=800 ORIGIN=... node tools/sprites/islewalk.mjs
  *   BREAK=1 PAGES=/ ORIGIN=... node tools/sprites/islewalk.mjs   # 対照: 守りを1つずつ外して、その判定だけが赤くなるか
- *   BREAK=C ORIGIN=... node tools/sprites/islewalk.mjs           # 1つだけ当てる（A B C D E）
+ *   BREAK=C ORIGIN=... node tools/sprites/islewalk.mjs           # 1つだけ当てる（A B C D D2 E F）
  *   DEBUG=1 ...                                                  # 測った数を全部出す
  *
  * 終了コード: 0＝通った / 1＝破れがあった / 2＝測れなかった（島が出ない・対照が落ちた・本番を指している）
@@ -25,6 +25,7 @@
  * | C | 建物を押しても面は変わらない | `.isle-hit` を押して行き先・板が変わらない | 近景で建物と地面を押して、行き先・板・足元・会話が変わらない。入るのは決めるボタンだけ | 押して歩く・話す口は外した: G-149・0070 |
  * | D | 字は画面の決まった場所に出る | 札と吹き出しの上辺が画面の上の1か所 | 会話の板（`.gt`）が下のまん中の1か所で、道具と重ならない。**島の上の札**（D2）は前の約束のまま | 会話の板が下のまん中: G-89・0053 決定5 |
  * | E | 札が上の道具を覆わない | 札が左上の「島をながめる」「島の地図」を隠さない | 引きは「島の地図」「島を歩く」、寄りは「島をながめる」と時計を、ほかの要素が覆わない（重なり順で見る） | 変えていない |
+ * | F | 住人から話しかけてこない | （前の島は降りて9秒で住人が声をかける作りで、測っていない） | 近景で住人のそばを矢印で歩き回り、止まって待っても、こちらが押さないかぎり会話の板（`.gt`）が1度も DOM に入らず、住人が手を振る（会話の）姿にならない。裏返しに、決めるボタンの「話す」を押せば板が開く | オーナー 2026-12-11「住人が話しかけてくる仕様がある？あれば消して欲しい」: G-89・0072 |
  *
  * ## 測りかたの決め
  *
@@ -67,11 +68,19 @@ const HOLD_TOL = Number(process.env.HOLD_TOL || 4);
 const HOUSES = Number(process.env.HOUSES || (process.env.BREAK ? 1 : 3));
 /** 会話の板が出る場所が動いてよい量（画面 px） */
 const SAY_TOL = Number(process.env.SAY_TOL || 2);
+/**
+ * F: 住人のそばを歩き回る長さ（ミリ秒）。前の声かけは近景に降りて 9 秒・96 単位以内で開いたので、それより長く。
+ * そのあと止まって待つ長さ（`F_STILL_MS`）
+ */
+const F_MS = Number(process.env.F_MS || (process.env.BREAK ? 11000 : 14000));
+const F_STILL_MS = Number(process.env.F_STILL_MS || 3000);
+/** 話せる近さ（`layout.ts` の TALK_REACH。縦は 1.4 倍に数える）。ここまで寄れたら「そばに居た」 */
+const TALK_REACH = 56;
 const BREAK = (process.env.BREAK || "").toUpperCase();
 const DEBUG = process.env.DEBUG === "1";
 
-/** 判定の札。A〜E は原則。D は 会話の板(D1)と島の上の札(D2) に分ける */
-const IDS = ["A", "B", "B2", "C", "D1", "D2", "E"];
+/** 判定の札。A〜E は原則。D は 会話の板(D1)と島の上の札(D2) に分ける。F は住人から話しかけてこない（G-89・0072） */
+const IDS = ["A", "B", "B2", "C", "D1", "D2", "E", "F"];
 const NAME = {
   A: "四方に歩ける",
   B: "主人公は決まった場所",
@@ -80,6 +89,7 @@ const NAME = {
   D1: "会話の板は決まった場所",
   D2: "寄りの島の上に札を貼らない",
   E: "上の道具を覆わない",
+  F: "住人から話しかけてこない",
 };
 
 const dbg = (...a) => DEBUG && console.log("   ·", ...a);
@@ -146,6 +156,35 @@ const COVER = `((sels) => {
   } finally { st.remove(); }
   return out;
 })`;
+
+/**
+ * 会話の板（`.gt`）が DOM に入った回数を、ページの中で数える（F）。読むたびに居るかを見るだけだと、
+ * 読むあいだに開いて閉じた板を見逃すので、入ったことそのものを数える
+ */
+const WATCH_TALK = `(() => {
+  if (window.__talkSeen) return true;
+  const seen = { n: 0 };
+  window.__talkSeen = seen;
+  new MutationObserver((ms) => {
+    for (const m of ms) for (const e of m.addedNodes)
+      if (e.nodeType === 1 && (e.matches(".gt") || (e.querySelector && e.querySelector(".gt")))) seen.n++;
+  }).observe(document.body, { childList: true, subtree: true });
+  return true;
+})()`;
+const TALK_SEEN = `(window.__talkSeen ? window.__talkSeen.n : -1)`;
+
+/** F: 主人公の足元・見えている住人（会話の姿か）・決めるボタンの字 */
+const FOLK_NOW = `(() => {
+  const sc = window.__gameScene, cam = window.__gameCam;
+  if (!sc || !cam || !cam.folk) return null;
+  const w = sc.where();
+  const act = document.querySelector(".play-act");
+  return {
+    x: w.x, y: w.y,
+    folk: cam.folk().map((f) => ({ icon: f.icon, x: f.x, y: f.y, talk: !!f.talk })),
+    act: act ? act.textContent.trim() : "",
+  };
+})()`;
 
 /** 会話の板の箱と、画面の道具が見えているか */
 const TALKBOX = `(() => {
@@ -222,8 +261,21 @@ const PLANT = {
     document.head.appendChild(st);
     return true;
   })()`,
+  /* F: 住人のほうから話しかけてくる（0072 より前の姿）。歩き回りの始めに仕掛ける（下の `CALL_PLANT`）。
+     ほかの判定の測りに混ざらないよう、ここでは何もしない */
+  F: `true`,
 };
-const PLANT_ID = { A: "A", B: "B", C: "C", D: "D1", D2: "D2", E: "E" };
+const PLANT_ID = { A: "A", B: "B", C: "C", D: "D1", D2: "D2", E: "E", F: "F" };
+/** F の仕込み: 4 秒たったら、いちばん近い住人に「着いた」ことにして会話の板を開く（前の声かけと同じ口） */
+const CALL_PLANT = `(() => {
+  setTimeout(() => {
+    const sc = window.__gameScene, cam = window.__gameCam;
+    const w = sc.where();
+    const f = cam.folk().slice().sort((a, b) => Math.hypot(a.x - w.x, a.y - w.y) - Math.hypot(b.x - w.x, b.y - w.y))[0];
+    if (f) sc.arrive("folk:" + f.icon);
+  }, 4000);
+  return true;
+})()`;
 
 /* ---- 入力 --------------------------------------------------------------- */
 
@@ -271,7 +323,7 @@ async function keyHold(p, dir, ms, done) {
   await p.keyboard.up(KEY[dir]);
 }
 
-/** 住人のほうから声をかけてきて板が開いたら閉じる（開いているあいだは歩けず、台も板に隠れる） */
+/** 会話の板が開いていたら閉じる（開いているあいだは歩けず、台も板に隠れる）。住人のほうからは開かない（F が数える）ので、ふだんは何もしない */
 async function shutTalk(p) {
   for (let i = 0; i < 3; i++) {
     if (!(await p.$(".gt"))) return;
@@ -280,7 +332,7 @@ async function shutTalk(p) {
   }
 }
 
-/** 別の遊び場の前へ降り直す。住人に声をかけられ続けて歩けないとき、住人から離れる */
+/** 別の遊び場の前へ降り直す。歩いている途中で板が開いて止められたとき、別の所で測り直す */
 async function relocate(p, k) {
   const ids = await p.evaluate(() => window.__gameScene.spots().map((s) => s.id));
   if (!ids.length) return;
@@ -337,8 +389,11 @@ async function run(ctx, view, plant) {
   dbg("引き", JSON.stringify(farCover));
 
   await enterNear(p);
+  await p.evaluate(WATCH_TALK);
   if (plant && PLANT[plant]) await p.evaluate(PLANT[plant]);
   const start = await R();
+  /** 押していないのに会話の板が開いた回（F）。四方へ歩くあいだ */
+  const seenA0 = await p.evaluate(TALK_SEEN);
   if (!start) {
     await p.close();
     return { skip: "確かめの口（__gameScene・__gameCam）が出ない" };
@@ -390,7 +445,7 @@ async function run(ctx, view, plant) {
         const now = await R();
         best = Math.max(best, Math.round(moved(dir, here, now)));
         if (best >= MIN_STEP) break;
-        /* 歩いている途中で住人が声をかけてきて板が開いた回は、歩けないのではなく止められた。別の所へ降りて測り直す */
+        /* 歩いている途中で板が開いた回は、歩けないのではなく止められた（押していないのに開いたことは F が数える）。別の所へ降りて測り直す */
         if (await p.$(".gt")) {
           interrupted++;
           await shutTalk(p);
@@ -410,6 +465,8 @@ async function run(ctx, view, plant) {
   for (const via of ["stick", "key"])
     for (const [d, v] of Object.entries(reach[via])) if (v < MIN_STEP) weak.push(`${via === "stick" ? "台" : "キー"}で${DIR_NAME[d]}(${v})`);
   if (weak.length) say.A.push(`歩けない向き ${weak.join("・")}`);
+  const seenA = (await p.evaluate(TALK_SEEN)) - seenA0;
+  if (seenA > 0) say.F.push(`四方へ歩いているあいだに、押していないのに会話の板が ${seenA} 回開いた`);
 
   /* B: 端でカメラが止まっていない回だけで、画面の位置が動かない。
      足元の割合（foot）が降り立ちと違う回（建物の前で足元が下がる）は B2 で見る */
@@ -525,7 +582,90 @@ async function run(ctx, view, plant) {
   /* 入ったあとは別の面・開いた板が残る。ここから先は開き直して、新しい状態で測る */
   await open(p, view.path);
   await enterNear(p);
+  await p.evaluate(WATCH_TALK);
   if (plant && PLANT[plant]) await p.evaluate(PLANT[plant]);
+
+  /* --- F: 住人のそばを歩き回っても、押さないかぎり会話の板が出ない ------------
+     降りた所のそばに住人が2人いる（`scene.ts` の NEAR_HOME）。いちばん近い人へ矢印で寄り、話せる近さまで来たら
+     その人のまわりを回る。前の声かけ（降りて9秒・96単位）より長く歩き、止まって待つ。押すのは矢印だけ */
+  {
+    const f0 = await p.evaluate(TALK_SEEN);
+    if (plant === "F") await p.evaluate(CALL_PLANT);
+    await p.evaluate(() => document.querySelector(".gi-surface")?.focus({ preventScroll: true }));
+    let minQ = Infinity;
+    let talkBtn = false;
+    let waving = 0;
+    let looks = 0;
+    let turn = 0;
+    const look = async () => {
+      const s = await p.evaluate(FOLK_NOW);
+      if (!s) return null;
+      looks++;
+      if (s.folk.some((f) => f.talk)) waving++;
+      if (s.act.includes("話す")) talkBtn = true;
+      let best = null;
+      for (const f of s.folk) {
+        const q = Math.hypot(f.x - s.x, (f.y - s.y) * 1.4) / TALK_REACH;
+        if (!best || q < best.q) best = { ...f, q };
+      }
+      if (best) minQ = Math.min(minQ, best.q);
+      return { s, best };
+    };
+    const t0 = Date.now();
+    while (Date.now() - t0 < F_MS) {
+      const r = await look();
+      if (!r || !r.best) {
+        await p.waitForTimeout(300);
+        continue;
+      }
+      const dx = r.best.x - r.s.x;
+      const dy = r.best.y - r.s.y;
+      let dir;
+      if (r.best.q > 0.6) dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "r" : "l") : dy > 0 ? "d" : "u";
+      else dir = ["u", "r", "d", "l"][turn++ % 4];
+      await p.keyboard.down(KEY[dir]);
+      await p.waitForTimeout(260);
+      await p.keyboard.up(KEY[dir]);
+    }
+    const t1 = Date.now();
+    while (Date.now() - t1 < F_STILL_MS) {
+      await look();
+      await p.waitForTimeout(250);
+    }
+    const seenF = (await p.evaluate(TALK_SEEN)) - f0;
+    note.callout = `歩き回り${Math.round(F_MS / 1000)}秒+待ち${Math.round(F_STILL_MS / 1000)}秒・住人への近さの最小 ${Number.isFinite(minQ) ? minQ.toFixed(2) : "-"}・板 ${seenF}回・会話の姿 ${waving}/${looks}`;
+    if (seenF > 0) say.F.push(`住人のそばを歩いて待っただけで、押していないのに会話の板が ${seenF} 回開いた`);
+    else if (waving > 0) say.F.push(`押していないのに、住人が会話の姿になった（${waving}/${looks} 回読んだうち）`);
+    if (!looks) say.F.push("住人を読めない（__gameCam.folk が無い。測れていない）");
+    else if (!talkBtn) say.F.push(`住人の話せる近さまで寄れていない（近さの最小 ${Number.isFinite(minQ) ? minQ.toFixed(2) : "-"}。測れていない）`);
+    /* 裏返し: 押していないのに開かないだけの緑は、会話が全部死んでいても緑。決めるボタンの「話す」を押せば開くことを見る */
+    await shutTalk(p);
+    if (talkBtn && !seenF) {
+      let opened = null;
+      for (let i = 0; i < 6 && opened === null; i++) {
+        const label = await p.evaluate(() => document.querySelector(".play-act")?.textContent?.trim() ?? "");
+        if (label.includes("話す")) {
+          const before = await p.evaluate(TALK_SEEN);
+          await p.click(".play-act");
+          await p.waitForTimeout(700);
+          opened = (await p.evaluate(TALK_SEEN)) > before && !!(await p.$(".gt"));
+          break;
+        }
+        /* 住人が歩いて離れた。いちばん近い人へ1歩寄る */
+        const r = await look();
+        if (!r || !r.best) break;
+        const dx = r.best.x - r.s.x;
+        const dy = r.best.y - r.s.y;
+        const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "r" : "l") : dy > 0 ? "d" : "u";
+        await p.keyboard.down(KEY[dir]);
+        await p.waitForTimeout(260);
+        await p.keyboard.up(KEY[dir]);
+      }
+      note.callout += `・「話す」を押したら ${opened === null ? "押せず" : opened ? "開いた" : "開かない"}`;
+      if (opened === false) say.F.push("決めるボタンの「話す」を押しても会話の板が開かない");
+      await shutTalk(p);
+    }
+  }
 
   /* --- D1: 会話の板は、下のまん中の1か所 ------------------------------ */
   const icons = await p.evaluate(() => window.__gameScene.folkIcons?.() ?? []);
@@ -652,7 +792,8 @@ const show = (view, r) => {
     `  ${view.path.padEnd(16)} ${view.w}x${view.h}  四方 台[${["u", "r", "d", "l"].map((d) => `${DIR_NAME[d]}${r.reach.stick[d]}`).join(" ")}] キー[${["u", "r", "d", "l"].map((d) => `${DIR_NAME[d]}${r.reach.key[d]}`).join(" ")}]` +
       `  定位置 ${n.hold.n ? `縦${n.hold.y} 横${n.hold.x} 足元${n.hold.foot}` : "-"}（端${n.hold.pinned}回）戸口の足元 ${n.doorFoot}` +
       `  押した ${n.keep}  入れた:${n.went}` +
-      `  会話の板 ${n.talks}枚 ${n.talkBox ?? "-"}  島の上の札 ${n.signs}枚  覆い見た ${n.coverSeen}`,
+      `  会話の板 ${n.talks}枚 ${n.talkBox ?? "-"}  島の上の札 ${n.signs}枚  覆い見た ${n.coverSeen}` +
+      `  住人のそば ${n.callout ?? "-"}`,
   );
   for (const k of IDS) for (const s of r.say[k]) console.log(`    ！ (${k} ${NAME[k]}) ${s}`);
   if (r.errs.length) console.log(`    ！ JSエラー${r.errs.length}: ${r.errs[0]}`);
