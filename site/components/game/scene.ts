@@ -64,7 +64,7 @@ import { rideOf } from "./rides";
 import { NAMES } from "./words";
 import { GROUND_RES, paintGround, paintGroundAsync } from "./ground";
 import { sliceStart, tick as cut, yieldMain } from "./slice";
-import { WO, hold } from "./hold";
+import { hold } from "./hold";
 import type { Figure } from "./look";
 import { mockFlagOf, storeKey } from "./local";
 import {
@@ -290,10 +290,7 @@ function loadImage(url: string): Promise<HTMLImageElement | null> {
     if (!url) return ok(null);
     const img = new Image();
     img.decoding = "async";
-    img.onload = () => {
-      if (WO.includes("dec")) img.decode().then(() => ok(img), () => ok(img));
-      else ok(img);
-    };
+    img.onload = () => ok(img);
     img.onerror = () => ok(null);
     img.src = url;
   });
@@ -497,7 +494,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   async function pump() {
     while (upQ.length) {
       let px = 0;
-      while (upQ.length && px < 0.5e6) {
+      while (upQ.length && px < 1e6) {
         const t = upQ.shift()!;
         sendNow(t);
         px += t.source.pixelWidth * t.source.pixelHeight;
@@ -507,8 +504,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     upRun = null;
   }
   function upload(t: Texture) {
-    if (WO.includes("nu")) return;
-    if (!WO.includes("q")) return sendNow(t);
     upQ.push(t);
     upRun ??= pump();
   }
@@ -1893,7 +1888,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     await cut(1837);
     for (let i = 0; i < 5000 && n < T.count; i++) {
       await cut(1839);
-      if ((i & 3) === 0) await cut(2);
+      await cut(2);
       const a = r() * Math.PI * 2;
       const d = Math.sqrt(r());
       const x = def.shore.cx + Math.sin(a) * 1150 * d;
@@ -1912,7 +1907,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     await cut(1856);
     for (let i = 0; i < 5000 && n < T.small; i++) {
       await cut(1858);
-      if ((i & 3) === 0) await cut(3);
+      await cut(3);
       const x = 200 + r() * (WORLD.w - 400);
       const y = 160 + r() * (WORLD.h - 300);
       if (!onLand(x, y, def.sand + 20) || !free(x, y, 0)) continue;
@@ -4249,7 +4244,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   function frame(now: number) {
     if (!alive || !running) return;
     /* 「島を歩く」を押した直後は、押した見た目を先に出すため、島の描き直しを飛ばす（`hold.ts`） */
-    if (!poster && WO.includes("hold") && hold.until > now) {
+    if (!poster && hold.until > now) {
       last = now;
       raf = requestAnimationFrame(frame);
       return;

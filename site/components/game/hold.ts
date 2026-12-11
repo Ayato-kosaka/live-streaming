@@ -7,9 +7,6 @@
  * （飛ばすのは島の絵だけ。時間は進むので、再開したとき歩きや動きが飛ぶことはない。`scene.ts` の dt は 0.05 秒で頭打ち）。
  */
 
-/* 実験の旗（使い捨て。`?wo=q,hold,dec`）。測り終えたら外す */
-export const WO = typeof location === "undefined" ? "" : (new URLSearchParams(location.search).get("wo") ?? "");
-
 export const hold = { until: 0 };
 
 /** これから `ms` ミリ秒のあいだ、島の描き直しを飛ばす */
