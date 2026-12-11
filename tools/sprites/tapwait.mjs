@@ -122,8 +122,10 @@ async function profStart(cdp) {
   await cdp.send("Profiler.setSamplingInterval", { interval: 2000 });
   await cdp.send("Profiler.start");
 }
+let lastProfile = null;
 async function profStop(cdp, n = 14) {
   const { profile } = await cdp.send("Profiler.stop");
+  lastProfile = profile;
   const byId = new Map(profile.nodes.map((x) => [x.id, x]));
   const self = new Map();
   profile.samples.forEach((id, i) => self.set(id, (self.get(id) || 0) + (profile.timeDeltas[i] || 0)));
@@ -272,6 +274,28 @@ async function idle(b, v) {
           const kids = evs.filter((k) => k.tid === e.tid && k.pid === e.pid && k.ts >= e.ts && k.ts + k.dur <= e.ts + e.dur && k !== e && k.name !== "RunTask").sort((x, y) => y.dur - x.dur);
           return `${Math.round((e.ts - t0) / 1000)}ms:${Math.round(e.dur / 1000)}ms:${kids[0]?.name ?? "-"}`;
         });
+      /* 1 秒を超えた仕事の中で、何の関数が自分の時間を使ったか（トレースと CPU プロファイルは同じ時計） */
+      if (lastProfile) {
+        const P = lastProfile;
+        const byId = new Map(P.nodes.map((x) => [x.id, x]));
+        let t = P.startTime;
+        const times = P.samples.map((_, i) => (t += P.timeDeltas[i] || 0));
+        r.longDetail = main
+          .filter((e) => e.dur > 1000000)
+          .sort((x, y) => x.ts - y.ts)
+          .slice(0, 6)
+          .map((e) => {
+            const agg = new Map();
+            P.samples.forEach((id, i) => {
+              if (times[i] < e.ts || times[i] > e.ts + e.dur) return;
+              const cf = byId.get(id).callFrame;
+              const k = `${cf.functionName || "(無名)"} ${cf.url.split("/").slice(-1)[0].slice(0, 20)}:${cf.columnNumber}`;
+              agg.set(k, (agg.get(k) || 0) + (P.timeDeltas[i] || 0));
+            });
+            const top = [...agg.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k, us]) => `${Math.round(us / 1000)}ms ${k}`);
+            return `@${Math.round((e.ts - t0) / 1000)}ms ${Math.round(e.dur / 1000)}ms: ${top.join(" | ")}`;
+          });
+      }
       /* 名前ごとの合計（入れ子の合計なので目安） */
       const sum = {};
       for (const e of evs) if (["Decode Image", "ImageDecodeTask", "Decode LazyPixelRef", "EvaluateScript", "v8.compile", "v8.run", "FunctionCall", "Layout", "Paint", "ParseHTML"].includes(e.name)) sum[e.name] = (sum[e.name] || 0) + e.dur / 1000;

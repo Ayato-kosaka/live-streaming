@@ -63,7 +63,7 @@ import { KEEPERS, STORE_AT, STORE_LABEL, isKeeper } from "./keepers";
 import { rideOf } from "./rides";
 import { NAMES } from "./words";
 import { GROUND_RES, paintGround, paintGroundAsync } from "./ground";
-import { sliceStart, tick as cut } from "./slice";
+import { sliceStart, tick as cut, yieldMain } from "./slice";
 import { WO, hold } from "./hold";
 import type { Figure } from "./look";
 import { mockFlagOf, storeKey } from "./local";
@@ -567,7 +567,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   let openGate: () => void = () => {};
   function need(url: string, k: number | ((px: number) => number)): Promise<Texture | null> {
     const p = need0(url, k);
-    return buildGate ? buildGate.then(() => p) : p;
+    /* 作り終えて門が開いたとき、待たせていた続きを1つずつ別の仕事にする（まとめて動かすと、1回で 2 秒ほど止まる） */
+    return buildGate ? buildGate.then(yieldMain).then(() => p) : p;
   }
   const needArt = (a: Art) => need(a.src, a.k);
 
