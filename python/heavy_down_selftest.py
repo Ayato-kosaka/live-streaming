@@ -154,7 +154,7 @@ jobs = (doc or {}).get("jobs") or {}
 ok("映す job が在る", "watch_down" in jobs, True)
 wd = jobs.get("watch_down") or {}
 needs = wd.get("needs") or []
-ok("見ているのは2本", sorted(needs), ["browserwatch", "reachwatch"])
+ok("見ているのは3本", sorted(needs), ["browserwatch", "gamemem", "reachwatch"])
 # **表と job 名がそろっているか。** 片方だけ直すと、落ちた job が
 # 「表に無い」として本文に出なくなる（赤くならずに情報だけ消える）
 ok("本文の表と job 名がそろっている", sorted(H.WHAT), sorted(needs))
