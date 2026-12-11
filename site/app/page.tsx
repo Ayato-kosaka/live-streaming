@@ -27,6 +27,8 @@ import Meishi from "@/components/home/Meishi";
 import Shelf from "@/components/home/Shelf";
 import Latest from "@/components/home/Latest";
 import Say, { SayRoom } from "@/components/ui/Say";
+import { UPDATES, dayOf } from "@/content/updates";
+import { hrefOf } from "@/content/kinds";
 import { selfOnly } from "@/lib/share";
 import { JsonLd, websiteLd } from "@/lib/jsonld";
 
@@ -400,6 +402,19 @@ export default function Home() {
               </a>
             ))}
           </div>
+          {/* 島をなおしたところへの1本（あやと 2026-12-11「トップページの見に行くの下にも導線欲しい」）。
+              ------------------------------------------------
+              **さりげなく。** 2026-10-13 の「気にしてる人少ないのでさりげなく」は残す——絵も一言も付けず、
+              押せる1行と、いちばん新しい日付だけ。外へ出る口（水色の `.hout`）の下に置くので、
+              色は島の中の行き先の金のふちにして、外へ出る口と取り違えさせない。
+              日付は焼いた時点の表のいちばん上。行は配るたびにしか増えないので、焼いたままで本当のことを言う。
+              字は面の題と同じ（`kinds.ts` の種類の名前・`app/updates/page.tsx` の h1） */}
+          <Link prefetch={false} className="hupd" href={hrefOf("/updates")}>
+            <Icon name="mailbox" size={22} className="hupd-art" />
+            <b>島をなおしたところ</b>
+            <time dateTime={UPDATES[0].on}>{dayOf(UPDATES[0].on)}</time>
+            <Icon name="right" size={14} className="hupd-go" />
+          </Link>
         </Chapter>
       </div>
       <IslandFooter />
