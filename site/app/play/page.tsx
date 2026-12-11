@@ -10,10 +10,10 @@ import { crumbsOf } from "@/lib/pages";
 import { AYATO_H_PX, AYATO_SRC, AYATO_W } from "@/lib/ayatoArt";
 import { hrefOf } from "@/content/kinds";
 import { recipeBySlug } from "@/content/recipes";
-import { THEMES } from "@/content/themes";
 import { GAME_RECIPES, STARTER, materialKey, recipePrice, type MaterialId } from "@/content/game";
 import { PLAY_DESCRIPTION, PLAY_LEAD_PARTS, PLAY_NAME } from "@/content/play";
 import GameRulesLink from "@/components/me/GameRulesLink";
+import Notes from "@/components/live/Notes";
 import { HEN_NAME, HOBBY_TILE, NAMES } from "@/components/game/words";
 import { STORE_LABEL } from "@/components/game/keepers";
 import { pic } from "./art";
@@ -63,11 +63,6 @@ export const metadata: Metadata = share({
 
 /** 歩く画面を直接起こす入口（`GameLive` が `?walk=1` を読んで外す。表紙で「島を歩く」をもう一度押させない） */
 const ISLAND = `${hrefOf("/")}?walk=1`;
-
-/** 付箋の宛先。島への「こうしてほしい」は「あやと島へ」の1つ（`content/themes.ts` の注） */
-const NOTE_THEME = THEMES.find((t) => t.id === "island");
-if (!NOTE_THEME) throw new Error("app/play/page.tsx: 付箋の宛先 island が content/themes.ts に無い");
-const NOTE_HREF = `${hrefOf("/board")}#${NOTE_THEME.id}`;
 
 /** はじめから持っている1品。**レシピがただで、はじめの配りもので作れる**ことを、ここで確かめる */
 const STARTER_DISH = (() => {
@@ -349,15 +344,16 @@ export default function PlayPage() {
           </Zone>
         </Sheet>
 
+        {/* **付箋の欄。宛先は「あやと島ゲーム」**（`content/themes.ts` の `game`。オーナー 2026-12-11
+            「遊び方ページに付箋のボードほしいです」）。遊び方を読み終えた流れで、そのまま書ける。
+            掲示板のこの宛先の札もこの面を指すので、どちらから貼っても入る棚は同じ1つ。
+            前はここに「あやと島へ」（`/board#island`）へ出るタイルを置いていた。残すと、この面の
+            「こうしてほしい」の書き先が2つ（ゲームあてとサイトあて）になり、読む人がどちらに書けばいいか
+            迷うので外した（`content/themes.ts` の `island` と `game` の注。2つはあやとが別の棚で読む）。
+            紙（`Sheet`）の中に板を混ぜないので、紙の外に置く */}
+        <Notes theme="game" title="こうしてほしい、を付箋に" />
+
         <div className="tiles pl-tiles">
-          <Link prefetch={false} className="tile" href={NOTE_HREF} style={{ ["--tile" as string]: "var(--roof-mint)" }}>
-            <img className="tile-icon" src="/sprites/signboard.webp" alt="" loading="lazy" decoding="async" />
-            <span className="tile-text">
-              <b>こうしてほしい、を付箋に</b>
-              <i>あやとと、あやと島案内鳥が読む</i>
-            </span>
-            <Icon name="right" size={15} className="tile-go" />
-          </Link>
           <Link prefetch={false} className="tile" href={hrefOf("/updates")} style={{ ["--tile" as string]: "var(--roof-wood)" }}>
             <img className="tile-icon" src="/sprites/mailbox.webp" alt="" loading="lazy" decoding="async" />
             <span className="tile-text">
