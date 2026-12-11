@@ -3828,6 +3828,11 @@ export const CITY_STREAMS: Record<string, Record<string, CityStream[]>> =
         "videoId": "aarhUj-otyI",
         "title": "🇷🇸セルビアでチャンネル登録2,000人記念のマイク買ってベオグラード要塞いこか！",
         "date": "2026-12-09"
+      },
+      {
+        "videoId": "Bh9SiYFRLiY",
+        "title": "🇷🇸セルビアでベオグラード要塞いこか！",
+        "date": "2026-12-10"
       }
     ]
   }
