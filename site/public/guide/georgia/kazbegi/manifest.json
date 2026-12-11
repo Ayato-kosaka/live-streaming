@@ -268,6 +268,15 @@
    "kind": "ai",
    "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
   },
+  "lobiani": {
+   "src": "/guide/georgia/kazbegi/food-lobiani-800.webp",
+   "src_small": "/guide/georgia/kazbegi/food-lobiani-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "丸く平たいパンを1切れ割った断面に、つぶした豆の詰め物が見えるロビアニ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
   "badrijani": {
    "src": "/guide/georgia/kazbegi/food-badrijani-800.webp",
    "src_small": "/guide/georgia/kazbegi/food-badrijani-400.webp",
@@ -286,6 +295,15 @@
    "kind": "ai",
    "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
   },
+  "ajapsandali": {
+   "src": "/guide/georgia/kazbegi/food-ajapsandali-800.webp",
+   "src_small": "/guide/georgia/kazbegi/food-ajapsandali-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "なす・トマト・ピーマンの赤い煮込みに緑の香草をのせたアジャプサンダリ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
   "kharcho": {
    "src": "/guide/georgia/kazbegi/food-kharcho-800.webp",
    "src_small": "/guide/georgia/kazbegi/food-kharcho-400.webp",
@@ -295,12 +313,48 @@
    "kind": "ai",
    "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
   },
+  "kupati": {
+   "src": "/guide/georgia/kazbegi/food-kupati-800.webp",
+   "src_small": "/guide/georgia/kazbegi/food-kupati-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "こんがり焼いた太いソーセージを斜めに切って並べたクパティ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "sulguni": {
+   "src": "/guide/georgia/kazbegi/food-sulguni-800.webp",
+   "src_small": "/guide/georgia/kazbegi/food-sulguni-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "白くて丸いスルグニの塊と、1切れ切った断面",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
   "churchkhela": {
    "src": "/guide/georgia/kazbegi/food-churchkhela-800.webp",
    "src_small": "/guide/georgia/kazbegi/food-churchkhela-400.webp",
    "w": 800,
    "h": 800,
    "alt": "くるみをぶどうの汁の膜で包んだ細長い棒が数本ぶら下がるチュルチヘラ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "tklapi": {
+   "src": "/guide/georgia/kazbegi/food-tklapi-800.webp",
+   "src_small": "/guide/georgia/kazbegi/food-tklapi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "薄く干した赤と橙の果物の板を、巻いたものと広げたもののトクラピ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "pelamushi": {
+   "src": "/guide/georgia/kazbegi/food-pelamushi-800.webp",
+   "src_small": "/guide/georgia/kazbegi/food-pelamushi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "濃い紫のとろりとしたぶどうのデザートに、くだいたくるみをのせたペラムシ",
    "kind": "ai",
    "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
   },
@@ -319,6 +373,24 @@
    "w": 800,
    "h": 800,
    "alt": "透きとおったチャチャの小さなグラスと、ぶどうの房",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "borjomi": {
+   "src": "/guide/georgia/kazbegi/food-borjomi-800.webp",
+   "src_small": "/guide/georgia/kazbegi/food-borjomi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "緑のガラスの小さな瓶と、水を注いだグラス",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "kazbegibeer": {
+   "src": "/guide/georgia/kazbegi/food-kazbegibeer-800.webp",
+   "src_small": "/guide/georgia/kazbegi/food-kazbegibeer-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "金色のビールを注いだグラスと、栓の開いた緑の瓶のカズベギ",
    "kind": "ai",
    "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
   },
@@ -375,6 +447,24 @@
    "w": 800,
    "h": 800,
    "alt": "箱に入った琥珀色のブランデーの瓶と、ふくらんだグラス",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "beer": {
+   "src": "/guide/georgia/kazbegi/buy-beer-800.webp",
+   "src_small": "/guide/georgia/kazbegi/buy-beer-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "緑のビールの瓶が3本並ぶ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "borjomi": {
+   "src": "/guide/georgia/kazbegi/buy-borjomi-800.webp",
+   "src_small": "/guide/georgia/kazbegi/buy-borjomi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "緑のガラスの小さな瓶が2本",
    "kind": "ai",
    "prompt_note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。"
   },
