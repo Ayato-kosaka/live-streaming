@@ -2089,5 +2089,5 @@ export const linesOf = (icon?: string, now: Date = new Date()): string[] => {
 export const greetOf = (icon: string | undefined, kind: "first" | "back"): string =>
   ((icon && BY_ICON.get(icon)?.greet) || COMMON_GREET)[kind];
 
-/** セリフを書いてある住人かどうか。話しかけられる印を出す人を選ぶのに使う。 */
+/** セリフを書いてある住人かどうか。`site/selftest/chatter_selftest.mjs` が、セリフの欠けている住人を数えるのに使う。 */
 export const hasVoice = (icon?: string): boolean => !!icon && BY_ICON.has(icon);

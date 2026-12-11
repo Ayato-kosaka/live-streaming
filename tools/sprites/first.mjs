@@ -178,8 +178,8 @@ for (const iso of DATES) {
       await p.screenshot({ path: `${dir}/${view}-quiet.png` });
       rows.push({ day, w: wname, view, when: "quiet", ...before, errs: errs.length });
 
-      /* 勝手に開く吹き出し（`callOut`）を待つ。到着から9秒。
-         出なければ自分で話しかける。**押してから開くまで歩く**ので、
+      /* 前は勝手に開く吹き出し（`callOut`。到着から9秒）を待っていた。2026-12-11 に外した
+         （決定の記録 0072）ので、ふつうは出ない。出なければ自分で話しかける。**押してから開くまで歩く**ので、
          1回押して 900ms で諦めると「出なかった」と読み違える */
       const wait = async (ms) => {
         for (let t = 0; t < ms; t += 400) {

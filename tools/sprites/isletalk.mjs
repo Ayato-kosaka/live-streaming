@@ -297,7 +297,7 @@ async function openIsle(b, w, h, { css = "" } = {}) {
     /* 揃わなかったぶんは下で数に出る（住人 N人 と 押しどころ の差） */
   }
   await p.waitForTimeout(1500);
-  // 初回の案内（`hint`）と、住人のほうから声をかけてくる1回を、先に片づける
+  // 初回の案内（`hint`）を先に片づける（住人のほうからの声かけは 2026-12-11 に外した。決定の記録 0072）
   await tapGround(p);
   await p.waitForTimeout(800);
   if (!(await p.evaluate(ON_ISLE))) {
