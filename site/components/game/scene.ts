@@ -71,13 +71,10 @@ import {
   CELL,
   FOOT,
   FOOT_TALK,
-  NEAR_LIFT_MAX,
   NEAR_SMALL_K,
-  PHONE_MAX,
   REACH,
   REACH_FARM,
   REACH_KITCHEN,
-  SIGN_PX_NEAR,
   SPAN_H,
   TALK_REACH,
   TRANSITION_MS,
@@ -125,8 +122,6 @@ const NEAR_HOME = 80;
 const NEAR_WANDER = 60;
 /** 話し終わった住人が、また歩き出すまでの間（秒。前の島の `hush` と同じ） */
 const FOLK_RESUME = 0.4;
-/** 近景の札の字の解像度（画面の 1px あたりの絵の px）。dpr 2 の端末でもにじまない */
-const SIGN_TEX = 2.5;
 /** 橋の絵を手前の欄干で2枚に分ける高さ（単位）。渡る人を、橋板の上・手前の欄干のうしろに描くため */
 const BRIDGE_RAIL = 16;
 /** ペット屋の札（決定の記録 0061） */
@@ -845,139 +840,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     return s;
   };
 
-  /* ---- 近景の札（板に字）。字は 2D で焼いて1枚の絵にする（Pixi の字の仕組みは読まない） ---- */
-  /**
-   * 札1枚。字の大きさは**画面で一定**（スマホ 16px・広い枠 17px。interaction.md 1.5）なので、
-   * 近景の倍率が替わる（スマホ↔広い枠・向き）たびに焼き直す。
-   * - hang … 軒（`y`）から綱で下げる。前後は持ち主の家の 0.2 手前（`z`）
-   * - stand … 杭2本の上の板。`top` なら板の上ふちを `y` に、そうでなければ杭の根もとを `y` に
-   */
-  type SignV = {
-    label: string;
-    small: boolean;
-    at: "hang" | "stand";
-    x: number;
-    y: number;
-    top: boolean;
-    z: number | null;
-    box: Container;
-    sprite: Sprite;
-    gfx: Graphics;
-    tex: Texture | null;
-    /** 出したい（建った予定地の札は出さない） */
-    want: boolean;
-  };
-  const signs: SignV[] = [];
-  /** 札を焼いたときの近景の倍率と字（替わったら焼き直す） */
-  let signAt = { s: 0, px: 0 };
+  /* ---- 札（近景では島の上に札を貼らない。island-design 3章。入る建物の名前は決めるボタンの字で伝える） ---- */
+  /** 札の足の杭が避ける円（`x`・`y`）と、建つ前だけ出す印（`want`）だけ残す。**描かない** */
+  type SignV = { x: number; y: number; want: boolean };
   function addSign(o: { label: string; at: "hang" | "stand"; x: number; y: number; top?: boolean; z?: number; small?: boolean; spot?: string }): SignV | null {
     if (poster || !o.label) return null;
-    const box = new Container();
-    const gfx = new Graphics();
-    const sprite = new Sprite(Texture.EMPTY);
-    box.addChild(gfx);
-    box.addChild(sprite);
-    box.visible = false;
-    things.addChild(box);
-    const sg: SignV = { label: o.label, small: !!o.small, at: o.at, x: o.x, y: o.y, top: !!o.top, z: o.z ?? null, box, sprite, gfx, tex: null, want: true };
-    signs.push(sg);
-    if (o.spot) hitSprites.push({ spot: o.spot, s: box });
-    tag(box, `sign:${o.label}`, "sign", () => box.zIndex);
-    return sg;
-  }
-  const signPx = (small: boolean) => {
-    const p = vw() < PHONE_MAX ? SIGN_PX_NEAR.phone : SIGN_PX_NEAR.wide;
-    return small ? Math.round(p * 0.82) : p;
-  };
-  function signCanvas(label: string, fs: number): HTMLCanvasElement {
-    const cv = document.createElement("canvas");
-    const c0 = cv.getContext("2d")!;
-    c0.font = signFont(fs);
-    const tw = c0.measureText(label).width;
-    const padX = fs * 0.62;
-    const bw = Math.ceil(tw + padX * 2);
-    const bh = Math.ceil(fs * 1.62);
-    const lip = Math.ceil(fs * 0.22);
-    cv.width = bw + 4;
-    cv.height = bh + lip + 4;
-    const c = cv.getContext("2d")!;
-    const r = bh * 0.34;
-    const rr = (x: number, y: number, w: number, h: number, rad: number) => {
-      c.beginPath();
-      c.moveTo(x + rad, y);
-      c.arcTo(x + w, y, x + w, y + h, rad);
-      c.arcTo(x + w, y + h, x, y + h, rad);
-      c.arcTo(x, y + h, x, y, rad);
-      c.arcTo(x, y, x + w, y, rad);
-      c.closePath();
-    };
-    /* 板の厚み（下の影）→ 板 → ふち → 字。輪郭線は使わず、明るさの差で板を見せる */
-    rr(2, 2 + lip, bw, bh, r);
-    c.fillStyle = "#9a6735";
-    c.fill();
-    rr(2, 2, bw, bh, r);
-    const g = c.createLinearGradient(0, 2, 0, 2 + bh);
-    g.addColorStop(0, "#fbe7bd");
-    g.addColorStop(1, "#efcf92");
-    c.fillStyle = g;
-    c.fill();
-    c.lineWidth = Math.max(2, fs * 0.12);
-    c.strokeStyle = "#b07a40";
-    c.stroke();
-    c.font = signFont(fs);
-    c.fillStyle = "#5a3818";
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    c.fillText(label, 2 + bw / 2, 2 + bh / 2 + fs * 0.04);
-    return cv;
-  }
-  /** 札を全部、いまの近景の倍率で焼き直して置き直す */
-  function paintSigns() {
-    if (!signs.length) return;
-    const s = sN();
-    signAt = { s, px: signPx(false) };
-    for (const sg of signs) {
-      const px = signPx(sg.small);
-      const cv = signCanvas(sg.label, px * SIGN_TEX);
-      const t = new Texture({ source: new CanvasSource({ resource: cv, autoGenerateMipmaps: true }) });
-      if (sg.tex) {
-        const i = owned.indexOf(sg.tex);
-        if (i >= 0) owned.splice(i, 1);
-        sg.tex.destroy(true);
-      }
-      sg.tex = t;
-      owned.push(t);
-      /* 絵の 1px = 1 / (倍率 × SIGN_TEX) 単位。画面では字が px の大きさになる */
-      const k = 1 / (s * SIGN_TEX);
-      const w = cv.width * k;
-      const h = cv.height * k;
-      /* 綱・杭の太さと長さは、字の大きさ（単位）に比べて決める（どの倍率でも同じ見た目） */
-      const em = px / s;
-      sg.sprite.texture = t;
-      sg.sprite.scale.set(k);
-      sg.gfx.clear();
-      if (sg.at === "hang") {
-        const rope = em * 0.5;
-        sg.gfx
-          .moveTo(-w * 0.3, 0)
-          .lineTo(-w * 0.26, rope + 1)
-          .moveTo(w * 0.3, 0)
-          .lineTo(w * 0.26, rope + 1)
-          .stroke({ width: Math.max(0.8, em * 0.11), color: 0x7a5228 });
-        sg.sprite.anchor.set(0.5, 0);
-        sg.sprite.position.set(0, rope);
-        sg.box.position.set(sg.x, sg.y);
-        sg.box.zIndex = sg.z ?? sg.y;
-      } else {
-        const legH = em * (sg.small ? 0.8 : 1.05);
-        for (const lx of [-w * 0.28, w * 0.28]) sg.gfx.roundRect(lx - em * 0.14, -legH - em * 0.25, em * 0.28, legH + em * 0.25, em * 0.12).fill(0x8a5a2b);
-        sg.sprite.anchor.set(0.5, 1);
-        sg.sprite.position.set(0, -legH);
-        const foot = sg.top ? sg.y + h + legH : sg.y;
-        sg.box.position.set(sg.x, foot);
-        sg.box.zIndex = foot;
-      }
-    }
+    return { x: o.x, y: o.y, want: true };
   }
 
   /* 平らな地面の絵 */
@@ -2779,7 +2647,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     zt = mode === "near" && !tr && !opt?.instant && !reduced?.matches ? { from, t0: performance.now(), T: TRANSITION_MS } : null;
     foot = footGoal();
-    paintSigns();
   }
   /**
    * 見わたしのカメラを動かす（単位）。カメラのまん中は島の外形（砂浜のふち）の内に止める:
@@ -2827,20 +2694,14 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (id === "square") return cp ? { x: cp.x, y: cp.y, h: cp.h } : { x: SQUARE.x, y: SQUARE.y, h: 0 };
     return null;
   }
-  /** 屋根を入れる持ち上げの的になる遊び場（家と予定地） */
-  const liftable = (id: string) => id.startsWith("town:") || id === "recipe" || id === "wardrobe" || id === "petshop" || id === STORE_AT || id.startsWith("plot:");
-  /** 持ち上げのいちばん近い遊び場（住人に焦点が移っても、屋根は入れたままにする） */
-  let liftSpot: string | null = null;
   /**
-   * 足元の行き先（interaction.md 1.5・4.7）。家・予定地の前では屋根の 8 単位上が入るまで足元を下げる
-   * （0.80 まで。それでも入らない高い名所は切れてよい）。会話中は板が下3割を覆うので 0.50
+   * 足元の行き先（interaction.md 1.5・4.7）。**どこでも `FOOT` で動かさない。** 歩くあいだ主人公は画面の決まった所に居て、
+   * 動くのは世界のほう（island-design 3章「歩く島の4原則」の1）。昔は家の前で屋根を入れるために 0.80 まで下げていて、
+   * 戸口に来るたび主人公が 150px ほど沈んだ。屋根が切れるのは、`FOOT` を選び直して受ける。
+   * 例外は会話中だけ（板が下3割を覆うので 0.50）
    */
   function footGoal(): number {
-    if (talkF) return FOOT_TALK;
-    const o = liftSpot && liftable(liftSpot) ? placeOf(liftSpot) : null;
-    if (!o) return FOOT;
-    const need = ((me.y - (o.y - o.h - 8)) * (peekS ?? sN())) / vh();
-    return clamp(need, FOOT, NEAR_LIFT_MAX);
+    return talkF ? FOOT_TALK : FOOT;
   }
 
   /** 近景に降りた（1回目は降り立つ点、2回目からは最後に居た所） */
@@ -2913,11 +2774,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       shadow.position.set(me.x, me.y);
       cam.x = me.x;
       cam.y = me.y;
-      liftSpot = nearestSpot().spot;
       foot = footGoal();
     } else {
       talkEnd();
-      liftSpot = null;
       setFocus(null, null);
     }
     tr = { from, target: m, t0: now, T: opt?.instant || reduced?.matches ? 0 : TRANSITION_MS };
@@ -3649,7 +3508,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (mode !== "near" || tr) return;
     if (talkF) return;
     const near = nearestSpot();
-    liftSpot = near.spot;
     let fBest: FolkV | null = null;
     let fRatio = 1;
     for (const f of folk) {
@@ -3820,7 +3678,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   let tick = 0;
   let posterUrl: string | null = null;
   /** 近景の札の濃さ（全景 0・近景 1。切り替えの端の 150ms で出し入れする） */
-  let signAlpha = -1;
   function signAlphaNow(now: number): number {
     if (poster) return 0;
     if (peekS !== null) return 1;
@@ -4092,39 +3949,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (birdBubble.visible) birdBubble.pivot.y = Math.sin(t * 3) * 3;
     if (birdBack?.visible) birdBack.pivot.y = Math.sin(t * 4) * 20;
 
-    /* 近景の札と案内の矢印（全景では HTML の札と輪が出すので、描き手は出さない） */
+    /* 案内の矢印（近景だけ。全景では HTML の輪が出す。札は島の上に貼らない） */
     const sa = signAlphaNow(now);
-    if (sa !== signAlpha) {
-      signAlpha = sa;
-      for (const sg of signs) {
-        sg.box.alpha = sa;
-        sg.box.visible = sg.want && sa > 0;
-      }
-    } else if ((tick & 15) === 1) for (const sg of signs) sg.box.visible = sg.want && sa > 0;
-    /* ジョイスティックに掛かる札は薄くする（指の下で字が読めず、札と取り違えるため。近景の作り込み） */
-    if (sa > 0 && (tick & 3) === 2) {
-      const cr = canvas.getBoundingClientRect();
-      const br = stickEls.base.getBoundingClientRect();
-      const on = br.width > 0 && br.height > 0;
-      const x0 = br.left - cr.left - 6;
-      const y0 = br.top - cr.top - 6;
-      const x1 = br.right - cr.left + 6;
-      const y1 = br.bottom - cr.top + 6;
-      /* 上の丸（島をながめる・時計・島の地図・近景の大小）の下にもぐる札は出さない。字が半分だけ見えて壊れて見えた
-         （「歩いた国」が「国」、「作った料理」が「だ料」。第3周・不具合の低） */
-      const huds: [number, number, number, number][] = [];
-      for (const e of hudEls()) {
-        const r = e.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) huds.push([r.left - cr.left - 4, r.top - cr.top - 4, r.right - cr.left + 4, r.bottom - cr.top + 4]);
-      }
-      for (const sg of signs) {
-        if (!sg.box.visible) continue;
-        const b = sg.box.getBounds();
-        const hit = on && b.x < x1 && b.x + b.width > x0 && b.y < y1 && b.y + b.height > y0;
-        const under = huds.some((h) => b.x < h[2] && b.x + b.width > h[0] && b.y < h[3] && b.y + b.height > h[1]);
-        sg.box.alpha = under ? 0 : hit ? sa * 0.2 : sa;
-      }
-    }
     const g = view?.guide ? spotOf(view.guide) : null;
     guideMark.visible = !!g && focus !== g.id && sa > 0;
     guideMark.alpha = sa;
@@ -4190,15 +4016,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const vis = () => (document.hidden ? stop() : run());
   document.addEventListener("visibilitychange", vis);
 
-  /* 大きさが変わったら描き直す（向き・アドレスバー・キーボード）。近景の札は画面で同じ字の大きさに焼き直す */
+  /* 大きさが変わったら描き直す（向き・アドレスバー・キーボード）。 */
   const ro = new ResizeObserver(() => {
     if (poster) return;
     renderer.resize(vw(), vh());
-    const s = sN();
-    if (signAt.s && (Math.abs(s - signAt.s) / signAt.s > 0.01 || signPx(false) !== signAt.px)) paintSigns();
   });
   ro.observe(host);
-  paintSigns();
   lastView = viewNow(performance.now());
   lastS = vw() / lastView.w;
   if (poster) setLook({ kind: "ayato" });
@@ -4220,7 +4043,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         far: farOut(),
         given: !!far,
         focus,
-        lift: liftSpot,
         talking: !!talkF,
       }),
       /** 引きの解を渡す（島の枠が渡すのと同じ口） */

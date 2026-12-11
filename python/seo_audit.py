@@ -1178,6 +1178,14 @@ PRESETS = {
         # リエージュ（記事だけの街。2026-12-10 に入口の面と記事3本の公開前の印を外した。ADR 0045）
         "jsonld:/travel/belgium/liege=BreadcrumbList+ItemList",
         "jsonld:/travel/belgium/liege/waffle=Article", "jsonld:/travel/belgium/liege/walk=Article", "jsonld:/travel/belgium/liege/outdoors=Article",
+        # ロンドン（行った街。2026-12-10 に公開前の印を外した。ソフィアと同じ線）と、イギリスの記事だけの街6つ（入口の面と記事。ADR 0045）
+        "jsonld:/travel/uk/london=Article+ItemList+FAQPage", "jsonld:/travel/uk/london/guard=Article",
+        "jsonld:/travel/uk/birmingham=BreadcrumbList+ItemList", "jsonld:/travel/uk/birmingham/balti=Article",
+        "jsonld:/travel/uk/liverpool=BreadcrumbList+ItemList", "jsonld:/travel/uk/liverpool/dock=Article",
+        "jsonld:/travel/uk/chester=BreadcrumbList+ItemList", "jsonld:/travel/uk/chester/walls=Article",
+        "jsonld:/travel/uk/glasgow=BreadcrumbList+ItemList", "jsonld:/travel/uk/glasgow/walk=Article",
+        "jsonld:/travel/uk/bath=BreadcrumbList+ItemList", "jsonld:/travel/uk/bath/roman-baths=Article",
+        "jsonld:/travel/uk/bristol=BreadcrumbList+ItemList", "jsonld:/travel/uk/bristol/walk=Article",
         # フランス（記事だけの街。2026-12-10 に入口の面2つと記事7本の公開前の印を外した。ADR 0045）
         "jsonld:/travel/france/south-france=BreadcrumbList+ItemList", "jsonld:/travel/france/paris=BreadcrumbList+ItemList",
         "jsonld:/travel/france/south-france/villages=Article", "jsonld:/travel/france/south-france/baux-collioure=Article",
