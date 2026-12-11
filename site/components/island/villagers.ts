@@ -66,8 +66,6 @@ export type Villager = {
   queue: number[];
   /** いま queue の何番目か */
   qi: number;
-  /** 話しかけて、と合図を出している最中か。数人ずつ順番に回す。 */
-  invite: boolean;
   /** いま居る場所 */
   x: number;
   y: number;
@@ -230,7 +228,6 @@ export function createVillagers(residents: Resident[], max = OUT_TODAY, today = 
       says: null,
       queue: shuffle(12),
       qi: 0,
-      invite: false,
       x, y, tx: x, ty: y,
       hx, hy, hr: post.r,
       px: hx, py: hy, pr: post.r,
@@ -466,7 +463,6 @@ export function talkTo(v: Villager, lines: string[]) {
   unpair(v);
   v.mood = "wave";
   v.left = 1400;
-  v.invite = false;
   if (!greeted) {
     greeted = true;
     const kind = greetingNow();
@@ -482,86 +478,17 @@ export function talkTo(v: Villager, lines: string[]) {
   v.says = lines[pick];
 }
 
-/* ---- 向こうから口を開く --------------------------------------------------
-   「参加してください」と呼びかけても、誰も押さない。
-   **こちらから声をかけて、応じてもらう。** 応じたことが、あとから能動に見える
-   （`docs/island-play.md` 3つの原理の3番）。
-
-   ただし、押していないのに喋りだすのは、やりすぎると邪魔になる。
-   かける条件は3つ全部そろったときだけ。
-     - 島に降りてしばらく経っている（降りた直後に喋られると島を見る時間が無い）
-     - 合図（!）を出している人が、すぐそばにいる
-     - まだ誰とも話していない
-   そして **1回だけ**。2回目からは、こちらから押してもらう。
-
-   使うのは `IslandStage` 側。毎フレーム呼んでよい（ほとんどの回は null を返す）。
-
-     const who = callOut(villagers, avatar.current, t - landedAt.current);
-     if (who) openTalkRef.current?.(villagers.indexOf(who));
-
-   声をかけた1言目は talkTo が greet に差し替えるので、
-   **島のほうから「はじめまして」「久しぶり」と言ってくる**形になる。
-   -------------------------------------------------------------------------- */
-
-/** 島に降りてから、声をかけるまでの間（ミリ秒） */
-const CALL_AFTER = 9000;
-/** どれだけ近づいたら声をかけるか（ワールド単位） */
-const CALL_NEAR = 96;
-/** このページで、もう声をかけたか */
-let called = false;
-
-/**
- * すぐそばまで来た人に、向こうから声をかけたい住人。いなければ null。
- * 1度返したら、そのページではもう返さない。
- * @param {Villager[]} vs 住人
- * @param {{ x: number; y: number }} me あやとの居場所
- * @param {number} sinceMs 島に降りてからの経過ミリ秒
- */
-export function callOut(vs: Villager[], me: { x: number; y: number }, sinceMs: number): Villager | null {
-  if (called || greeted || sinceMs < CALL_AFTER) return null;
-  for (const v of vs) {
-    if (!v.invite || v.says || !v.icon) continue;
-    if (Math.hypot(v.x - me.x, (v.y - me.y) * 1.3) > CALL_NEAR) continue;
-    called = true;
-    return v;
-  }
-  return null;
-}
+/* 住人の側からは口を開かない。話すのは、押してそばまで歩いたときだけ
+   （あやと 2026-12-11「住人が話しかけてくる仕様がある？あれば消して欲しい」。
+   決定の記録 0072・`docs/island-design.md` 3章の6）。
+   前はここに、そばに来た人へ向こうから声をかける callOut と、
+   その相手を数人ずつ選ぶ合図（invite・rotateInvites）があった。 */
 
 /** 吹き出しを閉じて、また歩きだしてもらう。 */
 export function hush(v: Villager) {
   v.says = null;
   v.mood = "think";
   v.left = 400;
-}
-
-/**
- * 「話しかけて」の合図を出す人を入れ替える。
- * 全員がいつも合図していると島がうるさいので、数人ずつ順番に回す。
- * **まだ話していない人を先に回す。** 同じ人ばかり合図していると、
- * 島を一周しても聞ける話が増えない。
- * @param {Villager[]} vs 住人
- * @param {number} tick いま何回目の入れ替えか
- * @param {(v: Villager) => boolean} canTalk セリフを持っている人か
- * @param {number} at 一度に合図する人数
- */
-export function rotateInvites(
-  vs: Villager[],
-  tick: number,
-  canTalk: (v: Villager) => boolean,
-  at = 3,
-) {
-  const able = vs.filter((v) => v.icon && canTalk(v));
-  able.forEach((v) => {
-    v.invite = false;
-  });
-  if (!able.length) return;
-  const fresh = able.filter((v) => v.qi === 0);
-  const pool = fresh.length >= at ? fresh : able;
-  for (let k = 0; k < at; k++) {
-    const v = pool[(tick * at + k) % pool.length];
-    if (v && !v.says) v.invite = true;
-  }
 }
 
 /** その位置にいちばん近い住人。押した所から離れていれば null。 */
