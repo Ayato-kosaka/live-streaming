@@ -1,0 +1,365 @@
+{
+ "cover": {
+  "src": "/guide/georgia/batumi/バトゥミ-観光ガイド-1600.webp",
+  "src_small": "/guide/georgia/batumi/バトゥミ-観光ガイド-800.webp",
+  "w": 1600,
+  "h": 900,
+  "alt": "バトゥミ観光ガイド「「黒海のラスベガス」と称えられた街」。夕暮れの黒海ぞいに続くヤシの並木の遊歩道と、らせんのアルファベットタワー。手前を歩く小さな後ろ姿。バトゥミの絵",
+  "kind": "ai",
+  "prompt_note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。アルファベットタワーと大通りは写真を形の手本として渡した。手前は字を重ねるための静かな遊歩道。3:2 で描かせて 16:9 に切った。字なし",
+  "titled": true,
+  "og": {
+   "src": "/guide/georgia/batumi/batumi-cover-1200x630.jpg",
+   "w": 1200,
+   "h": 630,
+   "alt": "夕暮れの黒海ぞいに続くヤシの並木の遊歩道と、らせんのアルファベットタワー。手前を歩く小さな後ろ姿。バトゥミの絵"
+  },
+  "ld": [
+   {
+    "src": "/guide/georgia/batumi/batumi-cover-16x9.jpg",
+    "w": 1200,
+    "h": 675
+   },
+   {
+    "src": "/guide/georgia/batumi/batumi-cover-4x3.jpg",
+    "w": 1200,
+    "h": 900
+   },
+   {
+    "src": "/guide/georgia/batumi/batumi-cover-1x1.jpg",
+    "w": 1200,
+    "h": 1200
+   }
+  ]
+ },
+ "cover_tall": {
+  "src": "/guide/georgia/batumi/バトゥミ-観光ガイド-縦-1600.webp",
+  "src_small": "/guide/georgia/batumi/バトゥミ-観光ガイド-縦-800.webp",
+  "w": 1600,
+  "h": 2000,
+  "alt": "バトゥミ観光ガイド「「黒海のラスベガス」と称えられた街」。夕暮れの黒海とヤシの並木の遊歩道、らせんのアルファベットタワー。バトゥミの絵",
+  "kind": "ai",
+  "prompt_note": "横と同じ頼みかたで縦に。2:3 で描かせて 4:5 に切った。字なし",
+  "titled": true
+ },
+ "areamap": {
+  "src": "/guide/georgia/batumi/バトゥミ-見どころマップ-地区分け-1200.webp",
+  "src_small": "/guide/georgia/batumi/バトゥミ-見どころマップ-地区分け-800.webp",
+  "w": 1200,
+  "h": 1500,
+  "alt": "バトゥミの見どころマップ（地区分け）。メデア女王像周辺・バトゥミ大通り周辺・5月6日公園周辺の3つの地区を色で分け、名前を書いた絵地図。アルファベットタワー・アリとニノの像・ヨーロッパ広場とメデア像・聖母大聖堂・公園の湖・イルカ館の目印の絵と名前つき",
+  "kind": "ai",
+  "prompt_note": "OpenStreetMap（OpenFreeMap のベクトルタイル）から作った字の無い下敷き（道・海・地区の色・目印6か所の番号。guide_art.py layout）を渡し、その配置どおりに、水彩の地図（#1228 の D2）として描かせた。北が上。地区の名前・題の帯・目印の名前は描かせず、こちらで面と同じ丸ゴシックで焼いた（#1262・#332。番号の点は足さない）。植物園・ペトラ要塞とコブレティ・ムティララ・マフンツェティ・ゴニオは地図の外（矢印）",
+  "baked": true,
+  "areas": [
+   {
+    "id": "medea",
+    "name": "メデア女王像周辺",
+    "label": [
+     "メデア女王像",
+     "周辺"
+    ],
+    "local": "ევროპის მოედანი",
+    "color": "#ffd98a",
+    "x": 0.83,
+    "y": 0.53,
+    "source": [
+     "https://4travel.jp/overseas/area/europe/georgia/batumi_ge/kankospot",
+     "https://en.wikipedia.org/wiki/Statue_of_Medea"
+    ],
+    "w": 0.3067,
+    "h": 0.108
+   },
+   {
+    "id": "boulevard",
+    "name": "バトゥミ大通り周辺",
+    "label": [
+     "バトゥミ大通り",
+     "周辺"
+    ],
+    "local": "ბათუმის ბულვარი",
+    "color": "#bfe3d0",
+    "x": 0.33,
+    "y": 0.41,
+    "source": [
+     "https://jp.trip.com/moments/detail/batumi-20813-143629873/",
+     "https://visitbatumi.com/en/blog/Batumi-Boulevard"
+    ],
+    "w": 0.3483,
+    "h": 0.108
+   },
+   {
+    "id": "park",
+    "name": "5月6日公園周辺",
+    "label": [
+     "5月6日公園",
+     "周辺"
+    ],
+    "local": "6 მაისი პარკი",
+    "color": "#d9ccf5",
+    "x": 0.27,
+    "y": 0.7,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Batumi",
+     "https://www.openstreetmap.org/relation/3164797"
+    ],
+    "w": 0.2637,
+    "h": 0.108
+   }
+  ],
+  "bbox": {
+   "west": 41.62,
+   "east": 41.645,
+   "south": 41.635,
+   "north": 41.663
+  },
+  "beyond": [
+   {
+    "id": "botanical",
+    "name": "バトゥミ植物園",
+    "local": "ბათუმის ბოტანიკური ბაღი",
+    "lat": 41.701387,
+    "lon": 41.719877,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Batumi"
+    ],
+    "x": 0.3,
+    "y": 0.1,
+    "dir": "n"
+   },
+   {
+    "id": "petra",
+    "name": "ペトラ要塞とコブレティ",
+    "local": "პეტრა",
+    "lat": 41.768285,
+    "lon": 41.753672,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Batumi"
+    ],
+    "x": 0.62,
+    "y": 0.1,
+    "dir": "n"
+   },
+   {
+    "id": "mtirala",
+    "name": "ムティララ国立公園",
+    "local": "მტირალა",
+    "lat": 41.659939,
+    "lon": 41.852101,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Batumi"
+    ],
+    "x": 0.92,
+    "y": 0.2,
+    "dir": "ne"
+   },
+   {
+    "id": "makhuntseti",
+    "name": "マフンツェティ",
+    "local": "მახუნცეთი",
+    "lat": 41.574938,
+    "lon": 41.858308,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Batumi"
+    ],
+    "x": 0.95,
+    "y": 0.5,
+    "dir": "e"
+   },
+   {
+    "id": "gonio",
+    "name": "ゴニオ要塞",
+    "local": "გონიო",
+    "lat": 41.573264,
+    "lon": 41.573816,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Batumi"
+    ],
+    "x": 0.15,
+    "y": 0.9,
+    "dir": "sw"
+   }
+  ],
+  "base": {
+   "by": "© OpenStreetMap contributors",
+   "licence": "https://www.openstreetmap.org/copyright"
+  },
+  "painted": [
+   {
+    "name": "バトゥミ 見どころマップ",
+    "x": 0.5,
+    "y": 0.0468,
+    "w": 1.0,
+    "h": 0.0936
+   },
+   {
+    "name": "アルファベットタワー",
+    "x": 0.6,
+    "y": 0.17,
+    "w": 0.2167,
+    "h": 0.0667
+   },
+   {
+    "name": "アリとニノの像",
+    "x": 0.86,
+    "y": 0.29,
+    "w": 0.2167,
+    "h": 0.0407
+   },
+   {
+    "name": "ヨーロッパ広場",
+    "x": 0.63,
+    "y": 0.45,
+    "w": 0.2167,
+    "h": 0.0407
+   },
+   {
+    "name": "聖母大聖堂",
+    "x": 0.72,
+    "y": 0.665,
+    "w": 0.1633,
+    "h": 0.0407
+   }
+  ]
+ },
+ "food": {},
+ "buy": {},
+ "do": {
+  "boulevard": {
+   "src": "/guide/georgia/batumi/do-boulevard-1200.webp",
+   "src_small": "/guide/georgia/batumi/do-boulevard-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "ヤシの並木が続く海ぞいの遊歩道と黒海。自転車道ぞいを歩く小さな後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の場所は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/georgia/batumi/do-boulevard-1200.webp",
+     "src_small": "/guide/georgia/batumi/do-boulevard-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "alinino": {
+   "src": "/guide/georgia/batumi/do-alinino-1200.webp",
+   "src_small": "/guide/georgia/batumi/do-alinino-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "夕暮れの海辺に向かい合って立つ、大きな金属のアリとニノの像。見上げる小さな後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の場所は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/georgia/batumi/do-alinino-1200.webp",
+     "src_small": "/guide/georgia/batumi/do-alinino-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "fountain": {
+   "src": "/guide/georgia/batumi/do-fountain-1200.webp",
+   "src_small": "/guide/georgia/batumi/do-fountain-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "夜の広場で、色とりどりに光って高く上がる噴水と、見つめる小さな後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の場所は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/georgia/batumi/do-fountain-1200.webp",
+     "src_small": "/guide/georgia/batumi/do-fountain-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "cablecar": {
+   "src": "/guide/georgia/batumi/do-cablecar-1200.webp",
+   "src_small": "/guide/georgia/batumi/do-cablecar-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "丘へ上るゴンドラの窓から、足もとの街と黒海の夕景を眺める小さな後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の場所は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/georgia/batumi/do-cablecar-1200.webp",
+     "src_small": "/guide/georgia/batumi/do-cablecar-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "botanical": {
+   "src": "/guide/georgia/batumi/do-botanical-1200.webp",
+   "src_small": "/guide/georgia/batumi/do-botanical-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "海を見下ろす丘の斜面の亜熱帯の木々と、遊歩道を歩く小さな後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の場所は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/georgia/batumi/do-botanical-1200.webp",
+     "src_small": "/guide/georgia/batumi/do-botanical-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "makhuntseti": {
+   "src": "/guide/georgia/batumi/do-makhuntseti-1200.webp",
+   "src_small": "/guide/georgia/batumi/do-makhuntseti-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "深い谷をまたぐ弧を描いた古い石橋と滝。橋の上の小さな後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の場所は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/georgia/batumi/do-makhuntseti-1200.webp",
+     "src_small": "/guide/georgia/batumi/do-makhuntseti-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "adjaruli": {
+   "src": "/guide/georgia/batumi/do-adjaruli-1200.webp",
+   "src_small": "/guide/georgia/batumi/do-adjaruli-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "舟の形に焼いたチーズのパンの、とろけたチーズに卵黄。縁をちぎる手元の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の場所は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/georgia/batumi/do-adjaruli-1200.webp",
+     "src_small": "/guide/georgia/batumi/do-adjaruli-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  },
+  "gonio": {
+   "src": "/guide/georgia/batumi/do-gonio-1200.webp",
+   "src_small": "/guide/georgia/batumi/do-gonio-600.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "海辺に残る古い石の城壁と四角い塔。城壁ぞいを歩く小さな後ろ姿の絵",
+   "kind": "ai",
+   "prompt_note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の場所は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+   "variants": {
+    "4:3": {
+     "src": "/guide/georgia/batumi/do-gonio-1200.webp",
+     "src_small": "/guide/georgia/batumi/do-gonio-600.webp",
+     "w": 1200,
+     "h": 900
+    }
+   }
+  }
+ }
+}
