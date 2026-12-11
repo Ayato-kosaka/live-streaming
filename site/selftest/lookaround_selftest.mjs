@@ -18,6 +18,8 @@
  * - 近景のカメラがあやとを追う分かれ道が見わたしを外す（追うと、動かしたカメラがすぐあやとへ戻る）
  * - Enter・Space の決めるボタンが見わたしの間は押されない。`PlayLayer.tsx` の決めるボタン・話すも、ちかくのときだけ出る
  * - 段を覚えない（歩く画面へ入るときはいつもちかく）。近景を離れたら、ちかくへ戻す
+ * - G-131 の近景の数（広い画面の縦・スマホの横の人ぶん）が、仕様と `layout.ts` で同じ。見わたすの広さは大の倍率に寄らない
+ *   （決定の記録 0073 で倍率を 0.95 倍にしたときに足した）
  *
  * ## 対照
  *
@@ -98,8 +100,60 @@ for (const [f, from, to] of BREAK) {
   if (!caught) bad++;
 }
 
+/*
+ * G-131 の近景の数が、仕様（`docs/island-game.md`）と `layout.ts` でぴったり同じか（決定の記録 0073。2026-12-11 に
+ * 倍率を 0.95 倍にしたとき、仕様の表だけ・写しだけが古いまま残らないように）。見わたす（小）の広さは家1軒 × 黄金比で、
+ * 大の倍率に寄らない（`NEAR_SMALL_K` が `ACROSS` で割る形のまま）ことも見る。字を数として読むのは仕様の太字と、定数の1行だけ
+ */
+const spec = read("../../docs/island-game.md");
+function g131(src) {
+  const at = src.indexOf("**G-131**");
+  if (at < 0) return { span: NaN, across: NaN };
+  const line = src.slice(at, src.indexOf("\n", at));
+  return {
+    span: Number(line.match(/\*\*(\d+(?:\.\d+)?) 単位\*\*/)?.[1]),
+    across: Number(line.match(/\*\*(\d+(?:\.\d+)?) 人ぶん\*\*/)?.[1]),
+  };
+}
+/** 定数の1行（`export const 名前 = 値;`）の値の字 */
+function rawOf(src, name) {
+  const head = `export const ${name} = `;
+  const at = src.indexOf(head);
+  return at < 0 ? "" : src.slice(at, src.indexOf(";", at) + 1);
+}
+const constOf = (src, name) => {
+  const line = rawOf(src, name);
+  return line ? Number(line.slice(`export const ${name} = `.length, -1)) : NaN;
+};
+function camMiss(sp, lay) {
+  const g = g131(sp);
+  const miss = [];
+  if (!(g.span > 0) || g.span !== constOf(lay, "SPAN_H_NEAR")) miss.push(`広い画面の縦: 仕様 ${g.span}・layout.ts ${constOf(lay, "SPAN_H_NEAR")}`);
+  if (!(g.across > 0) || g.across !== constOf(lay, "ACROSS")) miss.push(`スマホの横: 仕様 ${g.across}・layout.ts ${constOf(lay, "ACROSS")}`);
+  if (!lay.includes("export const NEAR_SMALL_K = (HOUSE_W * GOLDEN) / (FIGURE_W * ACROSS);")) miss.push("見わたすの広さが家1軒 × 黄金比でない");
+  return miss;
+}
+const cm = camMiss(spec, layout);
+const g = g131(spec);
+console.log(`${cm.length ? "✕" : "ok"}  G-131 の近景の数が仕様と layout.ts で同じ（縦 ${g.span} 単位・横 主人公 ${g.across} 人ぶん）${cm.length ? `: ${cm.join(" / ")}` : ""}`);
+if (cm.length) bad++;
+const CAM_BREAK = [
+  ["layout", rawOf(layout, "ACROSS"), "export const ACROSS = 3.8;"],
+  ["layout", rawOf(layout, "SPAN_H_NEAR"), "export const SPAN_H_NEAR = 190;"],
+  ["spec", `**${g.span} 単位**`, "**190 単位**"],
+  ["layout", "export const NEAR_SMALL_K = (HOUSE_W * GOLDEN) / (FIGURE_W * ACROSS);", "export const NEAR_SMALL_K = 3.08;"],
+];
+for (const [f, from, to] of CAM_BREAK) {
+  const src = f === "spec" ? spec : layout;
+  const n = src.split(from).length - 1;
+  const broken = src.replace(from, to);
+  const caught = n === 1 && (f === "spec" ? camMiss(broken, layout) : camMiss(spec, broken)).length > 0;
+  console.log(`[対照] ${f}: 「${from.slice(0, 48)}」を書き換えた写し → ${caught ? "○ 落ちる" : n !== 1 ? `✕ 書き換える字が ${n} か所（1か所のはず）` : "✕ 落ちない（確かめが効いていない）"}`);
+  if (!caught) bad++;
+}
+
 if (bad) {
   console.log("落ちた");
   process.exit(1);
 }
-console.log("見わたしのあいだ、あやとは歩かない");
+console.log("見わたしのあいだ、あやとは歩かない。近景の数は仕様と同じ");
