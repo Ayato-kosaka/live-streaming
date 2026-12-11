@@ -89,7 +89,7 @@
   "season": {
    "icon": "sun",
    "value": "5〜6月・9〜10月",
-   "lead": "平年の最高気温が20〜29℃",
+   "lead": "平年の最高気温が20.0〜28.5℃",
    "to": "#guide-season"
   },
   "safety": {

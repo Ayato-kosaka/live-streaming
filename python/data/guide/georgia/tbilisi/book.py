@@ -641,7 +641,7 @@ compose = {
               "mtatsminda": {"color": "#d9ccf5", "plan": [1, 2, 2]}, "chugureti": {"color": "#bfe3d0", "plan": [2, 2, 1]},
               "turtle": {"color": "#bcd9f2", "plan": [2, 2, 2]}},
     "summary": {
-        "season": {"icon": "sun", "value": "5〜6月・9〜10月", "lead": "平年の最高気温が20〜29℃", "to": "#guide-season"},
+        "season": {"icon": "sun", "value": "5〜6月・9〜10月", "lead": "平年の最高気温が20.0〜28.5℃", "to": "#guide-season"},
         "safety": {"icon": "key", "value": "タクシーに注意", "lead": "料金トラブルと野犬と荒い運転", "to": "#guide-safety"},
         "budget": {"icon": "currency", "label": "通貨のめやす", "value": "1ラリ＝約62円", "lead": "2026年12月10日のレート", "to": "#budget"},
         "transit": {"icon": "cablecar", "value": "ロープウェイあり", "lead": "地下鉄・バスにケーブルカーも", "to": "#guide-transit"},
