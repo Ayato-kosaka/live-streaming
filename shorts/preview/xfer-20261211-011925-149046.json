@@ -1,0 +1,14 @@
+{
+ "name": "xfer-20261211-011925-149046",
+ "place": "transfer",
+ "action": "up",
+ "files": [
+  {
+   "name": "00.jpg",
+   "bytes": 506607,
+   "sha256": "5a77382cc31408cb201c557f3a1192ba59c74ba9eec8ae8e9fa323d175b71162"
+  }
+ ],
+ "pubkey": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAmMdT0BB0vHskjNkl0TrE\nlyTGUBgv0B38gautle3IpsSynb9VZcPnGS0ai8Ex2qqxk9ZxXzAx/z/Qzk9557er\nDP8y6VwW3RTHYUlPfRoVXKlAtG7cpIHFyl5C0pF/t1ViMB4HOcYkK3YL8lmIp1oQ\neEvvHUjw5SKKjQKKk2WC+ESDLxhCnjRWYLbRm0pnoWQPEdPqkzndvNMVhWZ+YP+s\n/bu2YFel9CTv50PHEvuQOIKle3eXex4gqFsEuenaQKZ55wng3HIByiOU8fsW2W9n\nQSErnoNnzgwu/YgmBaZY/Jg9twE2QyH+VujR8dtwfLA5tucT9AwAd/BNp7Y3fYHn\n7QIG2uuo17mXEobGw50Gyp7QdvwDWOD84B4QxHZNjfEnGdvvHT2lW6+hHYshoLii\n5zp41udifsSr4k2y0T5sOwLvttmZ3AVOjcj2Ooor/zHJo9EiJxhKNIsb5QYgCheI\n0UhdFmimIs6iqqcLpkO+3i4YGJawWXoTS6TYoA/r/3QHAgMBAAE=\n-----END PUBLIC KEY-----\n",
+ "nonce": "2bf86b6f822aded139df64ba"
+}
