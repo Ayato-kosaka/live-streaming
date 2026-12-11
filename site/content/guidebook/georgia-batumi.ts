@@ -621,7 +621,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
       "text": "安全な地域とされるが、スリに気をつける"
      }
     ],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Batumi+Boulevard",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Batumi+Boulevard+Park",
     "todo": [
      "boulevard"
     ],
@@ -831,7 +831,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
     },
     "body": "標高約250mの近くの丘へ、まっすぐ上るロープウェイ。丘の上にレストランがあり、夜の眺めがいいとされる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Argo+Cable+Car+Batumi",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Argo+Cable+Car",
     "todo": [
      "cablecar"
     ],
@@ -1131,7 +1131,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ジョージアと外国の画家の絵・彫刻・装飾美術を展示する国立の美術館。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Adjara+State+Art+Museum+Batumi",
+    "maps": "https://www.google.com/maps/search/?api=1&query=State+Art+Museum+of+Adjara",
     "src": [
      {
       "name": "Wikivoyage「Batumi」",
@@ -1328,7 +1328,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
     },
     "body": "ジョージアでいちばん大きい、コンテナ・フェリー・一般貨物の港。石油・乾貨・コンテナ・鉄道フェリー・旅客の5つのターミナルを持つ。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Batumi+Sea+Port",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Batumi+Seaport",
     "src": [
      {
       "name": "Wikipedia「Batumi Seaport」",
@@ -1375,7 +1375,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
     },
     "body": "市の北9kmの黒海ぞい「緑の岬（ムツヴァネ・コンツヒ）」にある、広さ108ヘクタールの植物園。旧ソ連でも最大級で、亜熱帯の植物の研究と保存の中心。遊歩道から海が見渡せる。",
     "facts": [],
-    "maps": "https://www.google.com/maps/search/?api=1&query=Batumi+Botanical+Garden+Mtsvane+Kontskhi",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Batumi+Botanical+Garden",
     "todo": [
      "botanical"
     ],
@@ -1669,7 +1669,7 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
     "id": "botanical",
     "name": "バトゥミ植物園",
     "what": "",
-    "maps": "https://www.google.com/maps/search/?api=1&query=Batumi+Botanical+Garden+Mtsvane+Kontskhi",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Batumi+Botanical+Garden",
     "km": 8.9
    },
    {
@@ -1707,7 +1707,14 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
     "maps": "https://www.google.com/maps/search/?api=1&query=Kobuleti",
     "km": 21
    }
-  ]
+  ],
+  "map": {
+   "mid": "1-lQTVaAUXkJ_k2ZjhVung7yfXdyVpwE",
+   "title": "バトゥミ｜見たいもの",
+   "ll": "41.6463,41.6363",
+   "z": 13,
+   "pins": 23
+  }
  },
  "eat": {
   "kinds": [
@@ -2840,7 +2847,14 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
     ],
     "roman": "Hot Grill Shawarma"
    }
-  ]
+  ],
+  "map": {
+   "mid": "1ix1cF7awYir5gKpO9yfhZYxbABj_4CY",
+   "title": "バトゥミ｜食べたいもの",
+   "ll": "41.6424,41.6288",
+   "z": 13,
+   "pins": 9
+  }
  },
  "buy": {
   "items": [
@@ -3150,7 +3164,14 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
     "roman": "Magniti Batumi Pushkini",
     "went": false
    }
-  ]
+  ],
+  "map": {
+   "mid": "1X4zSrUf0jgDhwpMcCU-PPM-s4ygY_20",
+   "title": "バトゥミ｜買いたいもの",
+   "ll": "41.6413,41.6240",
+   "z": 14,
+   "pins": 4
+  }
  },
  "videos": {
   "streams": {
@@ -3725,6 +3746,6 @@ export const BATUMI: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-11",
  "updated": "2026-12-11",
- "hash": "dff9250795758aeb"
+ "hash": "96ec1384fe5e71b0"
 }
 /* END GUIDE */;
