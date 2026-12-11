@@ -249,7 +249,7 @@ def check_units() -> None:
 def check_table() -> None:
     real = gf.load_table(gf.TABLE)
     got = [gf.resolve_place(h, real) for h in
-           ["北マケドニア・スコピエ", "北マケドニア", "北マケドニア・滞在中の宿", "北マケドニア・オフリド", "ジョージア・トビリシ"]]
+           ["北マケドニア・スコピエ", "北マケドニア", "北マケドニア・滞在中の宿", "北マケドニア・オフリド", "モンゴル・ウランバートル"]]
     check("寄せる表（本物）: 北マケドニアの頭の書きかた", got,
           [("north-macedonia", "skopje", "名前"), ("north-macedonia", "skopje", "拠点"),
            ("north-macedonia", "skopje", "拠点"), ("north-macedonia", None, "表に無い街"), (None, None, "表に無い国")])
