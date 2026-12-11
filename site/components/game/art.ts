@@ -45,6 +45,7 @@ type Entry = {
   provisional?: boolean;
   k?: number;
   lo?: { src: string; w: number; h: number };
+  md?: { src: string; w: number; h: number };
 };
 const GAME = MANIFEST as unknown as Record<string, Entry>;
 
@@ -56,6 +57,14 @@ for (const e of Object.values(GAME)) if (e.src && e.lo?.src && !LO.has(e.src)) L
  * 建物だけ元の絵に差し替える（`scene.ts` の `stepSharp`。元の絵 62枚は 25MB あり、島に入るたびに全部は読めない）
  */
 export const loOf = (src: string) => LO.get(src) ?? null;
+/** 絵の道 → 中くらいの写し（1単位 5px）の道と、元の絵の 1px に対する画素の割合 */
+const MD = new Map<string, { src: string; f: number }>();
+for (const e of Object.values(GAME)) if (e.src && e.md?.src && !MD.has(e.src)) MD.set(e.src, { src: e.md.src, f: e.md.w / e.w });
+/**
+ * 建物の絵の中くらいの写し（無ければ null）。近景の細かさが1単位 5px で足りる端末（スマホ）は、近景の周りの建物を
+ * 元の絵ではなくこれに差し替える（元の絵は開くと1枚 31〜42MB で、スマホで近景を歩くと落ちた。#373・G-154）
+ */
+export const mdOf = (src: string) => MD.get(src) ?? null;
 /** 板・一覧に出す建物の絵の道（背 210px までの枠なので、写しで足りる）。写しの無い絵は元の道 */
 export const smallSrc = (src: string) => LO.get(src)?.src ?? src;
 const META = SPRITE_META as Record<string, { w: number; h: number; ox: number; oy: number; ow: number; oh: number }>;

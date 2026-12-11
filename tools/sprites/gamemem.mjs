@@ -5,8 +5,11 @@
  *   ORIGIN=https://ayato-arigato.com node tools/sprites/gamemem.mjs                             # 本番そのもの（Actions の上で）
  *   RUNS=3 OUT=/tmp/gm.json BUDGET=tools/sprites/gamemem_budget.json node tools/sprites/gamemem.mjs
  *   BREAK=1 BUDGET=tools/sprites/gamemem_budget.json ...                                       # 対照: わざと 4096×4096 を2枚足して、赤くなるか
+ *   CRASHED=1 ...                                                                              # 前の歩く画面が落ちた端末（軽くする段 1 で歩けるか）
+ *   CRASHED=3 ...                                                                              # 3回続けて落ちた端末（歩く画面を作らず、表紙のままか）
  *
- * 終了コード: 0＝予算の内（BUDGET が無ければ測れたら 0）/ 1＝予算を超えた・歩けなかった / 2＝測れなかった（島が出ない・ブラウザが無い）
+ * 終了コード: 0＝予算の内（BUDGET が無ければ測れたら 0）/ 1＝予算を超えた・歩けなかった（`CRASHED=3` は表紙のままでなかった）/
+ * 2＝測れなかった（島が出ない・ブラウザが無い）
  *
  * ## なぜ要るか（2026-12-11）
  *
@@ -40,6 +43,13 @@
  * 近景（`data-view="near"`）になったら、島の面に焦点がある状態で矢印キーを 4 方向へ 2.5 秒ずつ押し、
  * 「島をながめる」の小さい地図の自分の点（`.gi-look-dot`。主人公の足元が書き込まれる）が動いたかで見る。
  * 本番と同じ開きかたでは確かめの口（`window.__gameScene`）が出ないので、画面に出ている点を読む。
+ * 建物や柵に当たって動けない向きがあるので、**2 方向以上**動けたら歩けたとする。
+ *
+ * ## 落ちない逃げ道（`site/components/game/guard.ts`・決定の記録 0076）
+ *
+ * `CRASHED=n` は、ページを開く前に「前の歩く画面が落ちた」印（`gi-walk-run`）と、段 n−1 を置く。描き手はそれを読んで
+ * 段 n で始める。段 1・2 は軽くして歩けること、段 3 は歩く画面を作らず、表紙（止まった島と入口の札）のままで、
+ * 「島を歩く」が出ていないことを見る。
  */
 import { chromium } from "playwright-core";
 import fs from "node:fs";
@@ -64,6 +74,10 @@ const LABEL = process.env.LABEL || (LOCAL ? "手元の書き出し" : "本番");
 const PATH = process.env.PAGE || "/";
 /** 対照: 近景に入ったところで 4096×4096 を2枚（描き手の絵とキャンバス）足す。予算があれば必ず赤くなること */
 const BREAK = process.env.BREAK === "1";
+/** 前の歩く画面が何回続けて落ちた端末として開くか（`guard.ts` の段。0 はふつう） */
+const CRASHED = Math.max(0, Math.min(3, Number(process.env.CRASHED || 0)));
+/** 歩けたとする向きの数（4 方向のうち） */
+const WALK_MIN = 2;
 
 const MB = (b) => Math.round((b / 1e6) * 10) / 10;
 
@@ -330,6 +344,15 @@ async function once(n) {
       });
     }
     if (process.env.OFFLINE === "1") await (await import("./route.mjs")).offline(ctx);
+    if (CRASHED)
+      await ctx.addInitScript((n) => {
+        /* 1回目に開いたときだけ置く（印は描き手が読んで消す） */
+        if (sessionStorage.getItem("gm-seeded")) return;
+        sessionStorage.setItem("gm-seeded", "1");
+        const t = Date.now();
+        localStorage.setItem("gi-walk-run", JSON.stringify({ t }));
+        if (n > 1) localStorage.setItem("gi-walk-lite", JSON.stringify({ lv: n - 1, t }));
+      }, CRASHED);
     await ctx.addInitScript(INIT);
     const page = await ctx.newPage();
     const cdp = await ctx.newCDPSession(page);
@@ -356,6 +379,32 @@ async function once(n) {
     page.on("crash", () => errs.push("ページが落ちた（crash）"));
     const url = LOCAL ? at(PATH) : ORIGIN + PATH;
     await page.goto(url, { waitUntil: "commit", timeout: 120000 });
+    if (CRASHED >= 3) {
+      /* 歩く画面を作らない段: 表紙の止まった島が出て、「島を歩く」は隠れ、押しても近景にならない */
+      await page.waitForSelector(".gi-frame[data-still]", { timeout: 90000 });
+      await sleep(WAIT_S * 1000);
+      r.still = await page.evaluate(() => ({
+        walkShown: (() => {
+          const b = document.querySelector(".gi-walk");
+          return !!b && getComputedStyle(b).visibility !== "hidden";
+        })(),
+        view: document.querySelector(".gi-frame")?.getAttribute("data-view") || null,
+        canvases: document.querySelectorAll("canvas.play-canvas").length,
+        signs: document.querySelectorAll(".gi-frame a[href]").length,
+      }));
+      /* 隠れたボタンの位置を触ると下の入口の札を押してしまうので、ボタンそのものを押す */
+      await page.evaluate(() => document.querySelector(".gi-walk")?.click());
+      await sleep(3000);
+      r.still.afterTap = await page.evaluate(() => document.querySelector(".gi-frame")?.getAttribute("data-view") || null);
+      r.still.canvasesAfter = await page.evaluate(() => document.querySelectorAll("canvas.play-canvas").length);
+      r.walkedDirs = 0;
+      sampling = false;
+      await sampler;
+      r.heap = Object.fromEntries(Object.entries(heap).map(([k, v]) => [k, MB(v)]));
+      r.errors = errs.slice(0, 5);
+      await ctx.close();
+      return r;
+    }
     await page.waitForSelector(".gi-walk", { state: "visible", timeout: 90000 });
     await sleep(WAIT_S * 1000);
     /* 押す */
@@ -390,6 +439,13 @@ async function once(n) {
       prev = now;
     }
     r.walkedDirs = moved;
+    r.lite = await page.evaluate(() => {
+      try {
+        return JSON.parse(localStorage.getItem("gi-walk-lite") || "null")?.lv ?? 0;
+      } catch {
+        return null;
+      }
+    });
     r.walkMs = Date.now() - t0;
     await sleep(SETTLE_MS);
     sampling = false;
@@ -433,6 +489,20 @@ for (let i = 1; i <= RUNS; i++) {
 }
 if (OUT) fs.writeFileSync(OUT, JSON.stringify(rows, null, 1));
 
+if (CRASHED >= 3) {
+  /* 歩く画面を作らない段の合否: 表紙の止まった島のまま・「島を歩く」が出ていない・押しても近景にならない・描き手が無い */
+  let bad = 0;
+  console.log(`\n### ${LABEL}（3回続けて落ちた端末として開く。${W}x${H}・画素比${DPR}）\n`);
+  console.log("| 回 | 島を歩く | 近景になった | 描き手のキャンバス | 入口の札 | 合否 |\n| --- | --- | --- | ---: | ---: | --- |");
+  for (const r of rows) {
+    const s = r.still;
+    const pass = !r.error && s && !s.walkShown && s.view !== "near" && s.afterTap !== "near" && s.canvasesAfter === 0 && s.signs > 0;
+    if (!pass) bad++;
+    console.log(`| ${r.run} | ${s ? (s.walkShown ? "出ている" : "隠れている") : "—"} | ${s ? (s.afterTap === "near" ? "なった" : "ならない") : "—"} | ${s?.canvasesAfter ?? "—"} | ${s?.signs ?? "—"} | ${pass ? "通る" : `**落ちる**${r.error ? `（${r.error}）` : ""}`} |`);
+  }
+  process.exit(bad ? 1 : 0);
+}
+
 /* 表（中央の回） */
 const ok = rows.filter((r) => !r.error);
 if (!ok.length) {
@@ -453,14 +523,15 @@ line("開いた絵（累積）", (r, ph) => r.decoded[ph]);
 line("取りにいった", (r, ph) => r.bytes[ph]);
 line("長い仕事の最長（ms）", (r, ph) => r.long[ph].max);
 console.log(`\n- 合計の山（ヒープ＋キャンバス＋描き手の絵）: ${med((r) => r.sumPeak)} MB / 描くプロセスの山: ${med((r) => r.rssPeak) ?? "—"} MB / GPU プロセスの山: ${med((r) => r.gpuPeak) ?? "—"} MB`);
-console.log(`- 押してから近景: ${med((r) => r.nearMs)} ms / 歩けた向き: ${ok.map((r) => r.walkedDirs).join(",")}（4 が満点）/ 口を本番へ回した: ${ok.map((r) => r.proxied).join(",")} 件`);
+console.log(`- 押してから近景: ${med((r) => r.nearMs)} ms / 歩けた向き: ${ok.map((r) => r.walkedDirs).join(",")}（4 が満点。${WALK_MIN} 以上で歩けた）/ 口を本番へ回した: ${ok.map((r) => r.proxied).join(",")} 件`);
+if (CRASHED) console.log(`- 軽くする段（前の歩く画面が ${CRASHED} 回続けて落ちた端末として開いた）: ${ok.map((r) => r.lite).join(",")}`);
 console.log(`- 描き手のキャンバス: ${ok[0].playCanvas.join(",")} / 山の時の大きいキャンバス: ${ok[0].canvasTopAtPeak.join(", ")}`);
 console.log(`- 大きく開いた絵: ${ok[0].decodedTop.join(" / ")}`);
 const errs = ok.flatMap((r) => r.errors);
 if (errs.length) console.log(`- ページの誤り: ${errs.slice(0, 3).join(" | ")}`);
 
 let bad = rows.length - ok.length;
-for (const r of ok) if (r.walkedDirs < 4) bad++;
+for (const r of ok) if (r.walkedDirs < WALK_MIN || (CRASHED && r.lite !== CRASHED)) bad++;
 if (BUDGET) {
   const B = JSON.parse(fs.readFileSync(BUDGET, "utf8"));
   const got = {

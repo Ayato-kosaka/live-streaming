@@ -43,6 +43,7 @@ import { RESIDENTS } from "@/content/residents";
 import { greetOf, linesOf } from "@/content/chatter";
 import { GAME_ISLAND, PET, PETS, PLOTS, SKIP, STOVES, WALK_SPEED, WEAR_DEFAULT, findCrop, isPlaced, plotOrder, type ActResult, type HobbyId, type IslandState, type MarketBoard, type Me, type Why } from "@/content/game";
 import { realApi, type ActBody, type GameApi, type MarketBody } from "./api";
+import { liteLevel, markRunning } from "./guard";
 import { mockFlagOf } from "./local";
 import { holdBack, markDoor } from "./backStack";
 import { UI_ART, hasGameArt } from "./art";
@@ -622,6 +623,10 @@ export default function PlayLayer(props: PlayProps) {
   useEffect(() => {
     let dead = false;
     let made: Scene | null = null;
+    /* 歩く画面が動いているあいだの印（端末の中で落ちたら、次に開いたとき軽くして始める。`guard.ts`・0076）。
+       段は印を置く前に読む（置いた印を、前に落ちた印と読まない） */
+    const lite = poster ? 0 : liteLevel();
+    const unmark = poster ? null : markRunning();
     createScene({
       def,
       host: els.host,
@@ -630,6 +635,7 @@ export default function PlayLayer(props: PlayProps) {
       stick: { base: els.stickBase, knob: els.stickKnob },
       folk: roster.map((f) => ({ icon: f.icon, held: null })),
       poster: poster ? def.poster[poster] : undefined,
+      lite,
       ev: {
         onFocus: (id) => setFocus(id),
         onReady: () => {
@@ -668,6 +674,7 @@ export default function PlayLayer(props: PlayProps) {
       bindZoom?.(null);
       made?.destroy();
       scene.current = null;
+      unmark?.();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 描き手は1回だけ作る
   }, []);

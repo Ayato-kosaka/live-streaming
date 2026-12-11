@@ -38,6 +38,7 @@ import { UI } from "@/content/voice";
 import { doorBack, holdBack } from "./backStack";
 import { posterOf } from "./local";
 import { holdFrames } from "./hold";
+import { liteLevel } from "./guard";
 import type { FarBoot, FarOut, Hud, HudKey } from "./farLayout";
 import type { Rect } from "./islands/types";
 import type { PlayEls } from "./PlayLayer";
@@ -434,7 +435,13 @@ export default function GameLive({
   const fns = useRef<FarBoot | null>(null);
   const chapter = !cover;
 
-  const wake = useCallback(() => setWoke(true), []);
+  /* 歩く画面が続けて落ちた端末（`guard.ts` の段 3）は、描き手を起こさない。表紙の止まった島と入口の札のまま（0076） */
+  const wake = useCallback(() => {
+    if (liteLevel() < 3) setWoke(true);
+  }, []);
+  /** 歩く画面を作らない段（`guard.ts` の 3）。ボタンは箱を残したまま隠す（全景の札の解が変わらないように） */
+  const [still, setStill] = useState(false);
+  useEffect(() => setStill(liteLevel() >= 3), []);
 
   /*
    * ---- 押してから歩く画面が出るまで（第5周レビュー bugs 2） ----
@@ -458,6 +465,7 @@ export default function GameLive({
    * （第5周レビュー bugs 3。`backStack.ts` の `markDoor`）。紹介の面の「あやと島へ」（`/?walk=1`）も、ここで直接歩く画面を起こす
    */
   useEffect(() => {
+    if (liteLevel() >= 3) return;
     const at = doorBack();
     if (at) {
       setWoke(true);
@@ -484,7 +492,8 @@ export default function GameLive({
   const wokeRef = useRef(woke);
   wokeRef.current = woke;
   useEffect(() => {
-    if (wokeRef.current) return;
+    /* 歩く画面が端末の中で落ちたことのある端末（`guard.ts` の段 2 から）は、押すまで作らない */
+    if (wokeRef.current || liteLevel() >= 2) return;
     let idle = 0;
     let stop: (() => void) | null = null;
     let alive = true;
@@ -703,7 +712,7 @@ export default function GameLive({
 
   /* マウスのある広い画面は、画面が落ち着いたら待たずに島を動かす */
   useEffect(() => {
-    if (!window.matchMedia("(min-width: 640px) and (hover: hover) and (pointer: fine)").matches) return;
+    if (!window.matchMedia("(min-width: 640px) and (hover: hover) and (pointer: fine)").matches || liteLevel() >= 2) return;
     let idle = 0;
     const go = () => {
       const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
@@ -759,6 +768,7 @@ export default function GameLive({
       data-view={view}
       data-full={full ? "1" : undefined}
       data-talk={talk ? "1" : undefined}
+      data-still={still ? "1" : undefined}
     >
       <div className="gi-world" ref={host} />
       {/* 止まった1枚と、入口の札（`GameIsland.tsx` が焼く） */}
@@ -776,8 +786,8 @@ export default function GameLive({
         }}
         onClick={() => {
           holdFrames(250);
-          /* じゅんび中は押しても何もしない（二度押しで段の頼みが重ならないように） */
-          if (busy) return;
+          /* じゅんび中は押しても何もしない（二度押しで段の頼みが重ならないように）。歩く画面を作らない段も同じ */
+          if (busy || liteLevel() >= 3) return;
           focusNext.current = "surface";
           /* 押した見た目（ボタンの輪と字）を先に描く。描き手を起こす（歩く画面を組み立てる）のは、その1フレームが描かれたあと。
              同じ押下の中で起こすと、組み立ての分だけ押した見た目が遅れる（#944） */
