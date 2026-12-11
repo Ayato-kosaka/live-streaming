@@ -114,14 +114,18 @@ def bake(src: str, pos: str | None) -> dict:
     from PIL import Image
 
     im = Image.open(SITE / "public" / src.lstrip("/")).convert("RGB")
-    if im.width != 960 or not src.endswith("-960.webp"):
-        raise SystemExit(f"card_crop: {src} は幅 960 の -960.webp でない（{im.width}px）。切り方を足すまで止める")
+    # 元が 960 に届かない写真もある（Geograph の写真は長辺 640 が最大。グラスゴーの川）。
+    # 拡げると重さだけ増えて細部は増えないので、**元の幅を超えて拡げない**（-card-960 は元の幅のまま切る）。
+    # 480 に届かない元は、カードの小さい版すら作れないので止める
+    if not src.endswith("-960.webp") or im.width < 480:
+        raise SystemExit(f"card_crop: {src} は -960.webp で幅 480 以上の絵でない（{im.width}px）。切り方を足すまで止める")
     box = crop_box(im.width, im.height, pos)
     made = {}
     for w in WIDTHS:
-        h = round(w / RATIO)
-        dst = variant(src, w)
-        im.resize((w, h), Image.LANCZOS, box=box).save(SITE / "public" / dst.lstrip("/"), "WEBP", quality=QUALITY, method=6)
+        w_out = min(w, im.width)
+        h = round(w_out / RATIO)
+        dst = variant(src, w)  # 名前は面が指す道のまま（-card-960 / -card-480）
+        im.resize((w_out, h), Image.LANCZOS, box=box).save(SITE / "public" / dst.lstrip("/"), "WEBP", quality=QUALITY, method=6)
         made[w] = dst
     return {"src": made[960], "small": made[480]}
 
