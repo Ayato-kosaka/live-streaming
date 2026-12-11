@@ -447,9 +447,118 @@
    "alt": "深い赤のワインのグラスと、素焼きの甕、ぶどうの房",
    "kind": "ai",
    "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "chacha": {
+   "src": "/guide/georgia/batumi/food-chacha-800.webp",
+   "src_small": "/guide/georgia/batumi/food-chacha-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "透きとおったチャチャの小さなグラスと、ぶどうの房",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "borjomi": {
+   "src": "/guide/georgia/batumi/food-borjomi-800.webp",
+   "src_small": "/guide/georgia/batumi/food-borjomi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "緑のガラスの小さな瓶と、水を注いだグラス",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "tarkhuna": {
+   "src": "/guide/georgia/batumi/food-tarkhuna-800.webp",
+   "src_small": "/guide/georgia/batumi/food-tarkhuna-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "鮮やかな緑のタラゴンのレモネードのグラスと、タラゴンの葉",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
   }
  },
- "buy": {},
+ "buy": {
+  "churchkhela": {
+   "src": "/guide/georgia/batumi/buy-churchkhela-800.webp",
+   "src_small": "/guide/georgia/batumi/buy-churchkhela-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "くるみを包んだ茶色の細長い棒が束になって並ぶチュルチヘラ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "tklapi": {
+   "src": "/guide/georgia/batumi/buy-tklapi-800.webp",
+   "src_small": "/guide/georgia/batumi/buy-tklapi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "くるくる巻いた、赤と橙の果物の干した板トクラピ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "wine": {
+   "src": "/guide/georgia/batumi/buy-wine-800.webp",
+   "src_small": "/guide/georgia/batumi/buy-wine-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "赤ワインの瓶2本と、ぶどうの葉",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "chacha": {
+   "src": "/guide/georgia/batumi/buy-chacha-800.webp",
+   "src_small": "/guide/georgia/batumi/buy-chacha-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "透きとおった酒の瓶と、小さなグラス",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "cognac": {
+   "src": "/guide/georgia/batumi/buy-cognac-800.webp",
+   "src_small": "/guide/georgia/batumi/buy-cognac-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "箱に入った琥珀色のブランデーの瓶と、ふくらんだグラス",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "beer": {
+   "src": "/guide/georgia/batumi/buy-beer-800.webp",
+   "src_small": "/guide/georgia/batumi/buy-beer-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "緑のビールの瓶が3本並ぶ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "borjomi": {
+   "src": "/guide/georgia/batumi/buy-borjomi-800.webp",
+   "src_small": "/guide/georgia/batumi/buy-borjomi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "緑のガラスの小さな瓶が2本",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "tkemali": {
+   "src": "/guide/georgia/batumi/buy-tkemali-800.webp",
+   "src_small": "/guide/georgia/batumi/buy-tkemali-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "赤みがかった緑のすもものソースの小瓶と、すもも",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "adjika": {
+   "src": "/guide/georgia/batumi/buy-adjika-800.webp",
+   "src_small": "/guide/georgia/batumi/buy-adjika-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "赤い辛いペーストの小瓶と、赤い唐辛子",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。"
+  }
+ },
  "do": {
   "boulevard": {
    "src": "/guide/georgia/batumi/do-boulevard-1200.webp",
