@@ -641,6 +641,7 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
   ctx.globalAlpha = 0.2;
   yield 642;
   for (let i = 0; i < 140; i++) {
+    yield 644;
     const a = r() * Math.PI * 2;
     const rr = geo.shoreRadius(a) + 20 + r() * 110;
     const x = SHORE.cx + Math.sin(a) * rr;
@@ -673,6 +674,7 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
   ctx.globalAlpha = 0.35;
   yield 674;
   for (let i = 0; i < 520; i++) {
+    yield 677;
     const a = r() * Math.PI * 2;
     const rr = geo.shoreRadius(a) - r() * SAND;
     ellipse(ctx, SHORE.cx + Math.sin(a) * rr, SHORE.cy - Math.cos(a) * rr * SHORE.squash, 1.6 + r() * 2.2, 1 + r() * 1.2, r() < 0.5 ? "#c9c2b4" : "#b7ae9e");
@@ -729,6 +731,7 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
    */
   yield 730;
   for (let i = 0; i < 520; i++) {
+    yield 734;
     const x = 120 + r() * (WORLD.w - 240);
     const y = 100 + r() * (WORLD.h - 200);
     if (geo.inBank(x, y)) continue;
@@ -771,6 +774,7 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
   /* 丘。北西からの光で明るい面と影の面（青みの灰）に分け、崖（入れない丘）は南のふちを濃く、尾根と頂に雪 */
   yield 772;
   for (const h of def.hills) {
+    yield 777;
     const box = lineBox(h.poly, 4);
     const base = C.rock[h.kind] ?? C.snowTop;
     const cliff = C.cliff[h.kind] ?? C.snowShadow;
@@ -852,6 +856,7 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
   ctx.save();
   yield 853;
   for (const s of def.slopes) {
+    yield 859;
     const [ax, ay] = s.from;
     const [bx, by] = s.to;
     const len = Math.hypot(bx - ax, by - ay);
@@ -862,6 +867,7 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
     const half = Math.min(60, 20 + s.rise * 0.3);
     ctx.globalAlpha = 0.4;
     for (let i = 1; i < n; i++) {
+      yield 870;
       const t = i / n;
       const x = ax + (bx - ax) * t;
       const y = ay + (by - ay) * t;
@@ -880,25 +886,38 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
   /* 川。雪の土手 → 水 → 氷のふち → まん中の明るい筋。河口は海へ広げる（浜で切らない） */
   yield 881;
   if (geo.riverPath.length > 1) {
+    yield 889;
     const pts = geo.riverPath;
+    yield 891;
     const last = pts[pts.length - 1];
+    yield 893;
     const prev = pts[pts.length - 2];
+    yield 895;
     const len = Math.hypot(last.x - prev.x, last.y - prev.y) || 1;
+    yield 897;
     const dir = { x: (last.x - prev.x) / len, y: (last.y - prev.y) / len };
+    yield 899;
     const mouth: RiverPt[] = [...pts, { x: last.x + dir.x * 140, y: last.y + dir.y * 140, w: last.w * 1.8 }];
+    yield 901;
     const bank = def.river?.bank ?? 18;
+    yield 903;
     const rb = lineBox(
       mouth.map((p) => [p.x, p.y] as XY),
       Math.max(...mouth.map((p) => p.w)) + bank,
     );
+    yield 908;
     ctx.save();
+    yield 910;
     shorePath(ctx, geo, -40);
+    yield 912;
     ctx.clip();
+    yield 914;
     soft(ctx, 4, rb, (c) => {
       bandPath(c, mouth, bank);
       c.fillStyle = C.bank;
       c.fill();
     });
+    yield 920;
     soft(ctx, 2, rb, (c) => {
       bandPath(c, mouth, 3);
       c.fillStyle = C.ice;
@@ -914,8 +933,11 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
       c.fill();
     });
     /* 流れの白い筋（短い線を少しだけ） */
+    yield 936;
     ctx.globalAlpha = 0.5;
+    yield 938;
     for (let i = 2; i < pts.length - 2; i += 3) {
+      yield 940;
       const p = pts[i];
       const q = pts[i + 1];
       const o = (r() - 0.5) * p.w * 0.5;
@@ -930,6 +952,7 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
       ctx.strokeStyle = C.ice;
       ctx.stroke();
     }
+    yield 955;
     ctx.restore();
 
     /*
@@ -937,23 +960,41 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
      * 岸ぎわの深い色 → 流れに沿ったさざ波 → 岸に寄った薄氷のかけら → 光の粒。乱数は別の種で、1つにつき
      * 同じ数だけ引く（範囲の外で塗らないものも引く。板ごとに同じ川になり、前からの絵の乱数の順も変えない）
      */
+    yield 963;
     {
+      yield 965;
       const rw = rng(3907);
+      yield 967;
       ctx.save();
+      yield 969;
       shorePath(ctx, geo, -40);
+      yield 971;
       ctx.clip();
+      yield 973;
       bandPath(ctx, mouth, 0);
+      yield 975;
       ctx.clip();
+      yield 977;
       bandPath(ctx, mouth, 0);
+      yield 979;
       ctx.lineJoin = "round";
+      yield 981;
       ctx.lineWidth = 12;
+      yield 983;
       ctx.strokeStyle = "rgba(47, 138, 170, 0.22)";
+      yield 985;
       ctx.stroke();
+      yield 987;
       ctx.lineWidth = 5;
+      yield 989;
       ctx.strokeStyle = "rgba(38, 118, 152, 0.26)";
+      yield 991;
       ctx.stroke();
+      yield 993;
       ctx.lineCap = "round";
+      yield 995;
       for (let i = 0; i < pts.length - 1; i++) {
+        yield 997;
         const p = pts[i];
         const q = pts[i + 1];
         const l = Math.hypot(q.x - p.x, q.y - p.y) || 1;
@@ -961,6 +1002,7 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
         const ty = (q.y - p.y) / l;
         const n = Math.max(1, Math.round((l * (p.w + q.w)) / 2 / 260));
         for (let j = 0; j < n; j++) {
+          yield 1005;
           const t = rw();
           const side = rw() * 2 - 1;
           const kind = rw();
@@ -1002,14 +1044,20 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
           }
         }
       }
+      yield 1047;
       ctx.restore();
     }
 
     /* 滝（崖の白い筋）と滝つぼ（地形の当たりと同じ横長の楕円） */
+    yield 1052;
     const wf = def.river?.waterfall;
+    yield 1054;
     if (wf) {
+      yield 1056;
       const [tx, ty] = wf.top;
+      yield 1058;
       const { x: px, y: py, r: pr } = wf.pool;
+      yield 1060;
       soft(ctx, 3, lineBox([[tx, ty], [px, py]], pr + 10), (c) => {
         c.globalAlpha = 0.85;
         for (const o of [-12, -5, 2, 9]) stroke(c, [[tx + o * 0.6, ty], [px + o, py - pr * 0.4]], 5, "#ffffff");
@@ -1034,6 +1082,7 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
    */
   yield 1035;
   for (const p of [...def.paths, ...(def.aprons ?? [])]) {
+    yield 1085;
     if (p.surface === "boardwalk") continue;
     soft(ctx, 2.5, lineBox(p.pts, p.w / 2 + 14), (c) => {
       for (const side of [-1, 1]) {
@@ -1047,6 +1096,7 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
   }
   yield 1048;
   for (const a of def.areas) {
+    yield 1099;
     if (a.surface === "snow-lawn") continue;
     soft(ctx, 3, ebox(a.x, a.y, a.rx + 24, a.ry + 22), (c) => {
       c.beginPath();
@@ -1061,8 +1111,10 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
    */
   yield 1062;
   for (const a of def.areas) {
+    yield 1114;
     if (a.surface !== "snow-lawn") continue;
     for (let i = 0; i < Math.round((a.rx * a.ry) / 260); i++) {
+      yield 1117;
       const t = r2() * Math.PI * 2;
       const d = Math.sqrt(r2()) * 0.95;
       tuft(ctx, r2, a.x + Math.cos(t) * a.rx * d, a.y + Math.sin(t) * a.ry * d);
@@ -1118,10 +1170,12 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
   });
   yield 1119;
   for (const p of paths) {
+    yield 1173;
     if (p.surface === "packed-snow") {
       /* 轍の溝2本（踏み固めた雪の道） */
       ctx.globalAlpha = 0.55;
       for (const k of [-0.22, 0.22]) {
+        yield 1178;
         const off: XY[] = p.pts.map(([x, y], i) => {
           const a = p.pts[Math.max(0, i - 1)];
           const b = p.pts[Math.min(p.pts.length - 1, i + 1)];
@@ -1142,7 +1196,9 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
   /* 桟橋（冒険の入口の先。海の上の板の道）。杭・縄の手すり・板の厚み・先の足場（`paintPier`） */
   yield 1143;
   {
+    yield 1199;
     const { from, to, w } = def.errand.pier;
+    yield 1201;
     paintPier(ctx, from, to, w);
   }
 
@@ -1279,9 +1335,13 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
   /* 池（氷）と湯だまり */
   yield 1280;
   if (def.pond) {
+    yield 1338;
     const p = def.pond;
+    yield 1340;
     const box = ebox(p.x, p.y, p.rx + 10, p.ry + 8);
+    yield 1342;
     soft(ctx, 3, box, (c) => ellipse(c, p.x, p.y, p.rx + 6, p.ry + 5, C.bank));
+    yield 1344;
     soft(ctx, 1.5, box, (c) => {
       const g = c.createLinearGradient(0, p.y - p.ry, 0, p.y + p.ry);
       g.addColorStop(0, "#dff0f6");
@@ -1290,15 +1350,20 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
       ellipse(c, p.x - p.rx * 0.25, p.y - p.ry * 0.25, p.rx * 0.45, p.ry * 0.25, "rgba(255, 255, 255, 0.6)");
     });
     /* スケートの跡 */
+    yield 1353;
     ctx.save();
+    yield 1355;
     ctx.globalAlpha = 0.4;
+    yield 1357;
     for (let i = 0; i < 6; i++) {
+      yield 1359;
       ctx.beginPath();
       ctx.ellipse(p.x + (r() - 0.5) * p.rx * 0.6, p.y + (r() - 0.5) * p.ry * 0.5, p.rx * (0.3 + r() * 0.3), p.ry * (0.2 + r() * 0.3), 0, r() * 6, r() * 6 + 2);
       ctx.lineWidth = 1;
       ctx.strokeStyle = "#ffffff";
       ctx.stroke();
     }
+    yield 1366;
     ctx.restore();
   }
   /*
@@ -1307,8 +1372,11 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
    */
   yield 1308;
   if (def.hotSpring && SPRING_POOL) {
+    yield 1375;
     const s = def.hotSpring;
+    yield 1377;
     const box = ebox(s.x, s.y, s.r + 14, s.r + 12);
+    yield 1379;
     soft(ctx, 2, box, (c) => {
       ellipse(c, s.x, s.y, s.r + 9, s.r * 0.65 + 7, C.grey.edge);
       ellipse(c, s.x, s.y, s.r, s.r * 0.65, C.waterLight);
@@ -1319,6 +1387,7 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
   /* かまど8口の台座（灰の石の輪）。絵にしないで、かまどの置き場（`stoveAt`）に塗る（目録 assets.md 表7） */
   yield 1320;
   for (const at of Object.values(geo.stoveAt)) {
+    yield 1390;
     const box = ebox(at.x, at.y, 34, 20);
     soft(ctx, 1.5, box, (c) => {
       ellipse(c, at.x, at.y, 30, 17, C.grey.edge);
@@ -1329,6 +1398,7 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
   /* 戸口の前の雪かきした地 */
   yield 1330;
   for (const y of def.yards) {
+    yield 1401;
     const yb = ebox(y.x, y.y, y.rx + 8, y.ry + 6);
     soft(ctx, 4, yb, (c) => ellipse(c, y.x, y.y, y.rx + 6, y.ry + 4, C.yard));
     /* 雪かきした地のふちの土と枯れ草（近景の作り込み） */
@@ -1340,6 +1410,7 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
       c.stroke();
     });
     for (let i = 0; i < 16; i++) {
+      yield 1413;
       const t = r2() * Math.PI * 2;
       tuft(ctx, r2, y.x + Math.cos(t) * (y.rx + 3), y.y + Math.sin(t) * (y.ry + 2));
     }
@@ -1348,6 +1419,7 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
   /* 売店とペット屋も、街の家と同じ戸口の段とマットにそろえる（売店は石畳の口の上） */
   yield 1349;
   for (const h of [...Object.values(def.town), def.recipe, def.wardrobe, def.store, def.petShop]) {
+    yield 1422;
     if (!h) continue;
     const sw = Math.min(46, h.footprint.w * 0.34);
     const box = ebox(h.x, h.y + 8, h.footprint.w / 2 + 30, 26);
@@ -1380,6 +1452,7 @@ function* paintAll(geo: Geo, region?: GroundRegion): Generator<number, HTMLCanva
   /* 初日から在る橋の影（橋の絵は描き手が置く。建つと開く橋は、建つ前の姿の絵が影を持つ） */
   yield 1381;
   for (const b of geo.bridges) {
+    yield 1455;
     if (!b.dayOne) continue;
     const [[ax, ay], [bx, by]] = b.ends;
     const cx = (ax + bx) / 2 + 6;

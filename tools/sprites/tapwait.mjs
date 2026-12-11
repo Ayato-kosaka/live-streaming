@@ -44,7 +44,8 @@ const LATE_MAX = Number(process.env.LATE_MAX || 4000);
 const WALK_TIMEOUT = Number(process.env.WALK_TIMEOUT || 60000);
 const OUT = process.env.OUT || "";
 /* 手元の書き出しは拡張子なしの道が引けないので index.html を直に指す。見本の口（?gamemock=1）は手元の配りでだけ開く（`local.ts`） */
-const URL_ = LOCAL ? `${ORIGIN}/index.html?gamemock=1` : at("/");
+const QS = process.env.QS ? "&" + process.env.QS : "";
+const URL_ = LOCAL ? `${ORIGIN}/index.html?gamemock=1${QS}` : at("/");
 
 /** ページの中に置く計器。読み込みの最初から動かす */
 const INIT = () => {

@@ -283,12 +283,18 @@ type Dir = "side" | "front" | "back";
 /** 見えている世界の矩形（ワールド単位）。描くときの倍率は `W / w` */
 type View = { x0: number; y0: number; w: number; h: number };
 
+/* 実験の旗（使い捨て。`?wo=nu,dec,q`）。測り終えたら外す */
+const WO = typeof location === "undefined" ? "" : (new URLSearchParams(location.search).get("wo") ?? "");
+
 function loadImage(url: string): Promise<HTMLImageElement | null> {
   return new Promise((ok) => {
     if (!url) return ok(null);
     const img = new Image();
     img.decoding = "async";
-    img.onload = () => ok(img);
+    img.onload = () => {
+      if (WO.includes("dec")) img.decode().then(() => ok(img), () => ok(img));
+      else ok(img);
+    };
     img.onerror = () => ok(null);
     img.src = url;
   });
@@ -468,12 +474,44 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * 絵をこの場で GPU へ送る。送らずにおくと、最初の1枚を描く瞬間に全部の絵がまとめて送られ、
    * 4 倍に絞った端末で約 2 秒、メインスレッドが止まる。絵が届くたびに送れば、1枚ぶんずつに割れる
    */
-  function upload(t: Texture) {
+  function sendNow(t: Texture) {
     try {
       (renderer.texture as unknown as { initSource?: (s: unknown) => void }).initSource?.(t.source);
     } catch {
       /* 送れなくても、描くときに送られる */
     }
+  }
+  const upQ: Texture[] = [];
+  let upRun: Promise<void> | null = null;
+  const nextFrame = () =>
+    new Promise<void>((ok) => {
+      let d = false;
+      const f = () => {
+        if (!d) {
+          d = true;
+          ok();
+        }
+      };
+      requestAnimationFrame(f);
+      setTimeout(f, 80);
+    });
+  async function pump() {
+    while (upQ.length) {
+      let px = 0;
+      while (upQ.length && px < 1.5e6) {
+        const t = upQ.shift()!;
+        sendNow(t);
+        px += t.source.pixelWidth * t.source.pixelHeight;
+      }
+      await nextFrame();
+    }
+    upRun = null;
+  }
+  function upload(t: Texture) {
+    if (WO.includes("nu")) return;
+    if (!WO.includes("q")) return sendNow(t);
+    upQ.push(t);
+    upRun ??= pump();
   }
 
   /** 読んだ絵を、割合 `f`（読んだ絵の 1px に対する）まで縮めて画素の置き場にする。縮めなかったら `f` は 1 */
@@ -589,6 +627,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         Promise.race([document.fonts?.load(signFont(40), `${NAMES.errand}${NAMES.recipe}${NAMES.market}${NAMES.kitchen}工事中${NAMES.wear}${PLOTS.map((q) => q.name).join("")}`) ?? Promise.resolve(), new Promise((ok) => setTimeout(ok, 1500))]),
       );
     await Promise.all(first);
+    await (upRun as Promise<void> | null);
   }
   /* ここから先は、割れ目ごとに主導権を返しながら作る（`slice.ts`）。割れ目のあいだ、絵の続きは動かさない（`buildGate`） */
   buildGate = new Promise<void>((ok) => (openGate = ok));
@@ -609,11 +648,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
      古い端末の上限（2048px）を越える */
   await cut(610);
   {
+    await cut(612);
     const full = await paintGroundAsync(geo, cut);
+    await cut(614);
     const tw = Math.ceil(full.width / 2);
+    await cut(616);
     const th = Math.ceil(full.height / 2);
+    await cut(618);
     for (let j = 0; j < 2; j++) {
+      await cut(620);
       for (let i = 0; i < 2; i++) {
+        await cut(622);
         const cv = document.createElement("canvas");
         cv.width = Math.min(tw, full.width - i * tw);
         cv.height = Math.min(th, full.height - j * th);
@@ -629,6 +674,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         baseGround.push(g);
       }
     }
+    await cut(638);
     full.width = full.height = 0;
   }
   /**
@@ -766,6 +812,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   for (const d of def.decor) if (d.art === "lamp-gas-snow" || d.art === "lamp") addGlow(d.x, d.y + 4, 84, 34, 0.32);
   await cut(767);
   for (const h of [...Object.values(def.town), def.recipe, ...(wardrobe ? [wardrobe] : [])]) {
+    await cut(776);
     if (h) addGlow(h.x, h.y + 18, h.footprint.w * 1.05, 34, 0.24);
   }
   /** 舞う雪（画面に貼る。世界と一緒には動かない） */
@@ -922,6 +969,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /* ---- 家（街の9つの入口・レシピ屋・着せ替えの家）。その辺にありそうな家に、札と小物1つ（G-37） ---- */
   await cut(923);
   for (const { id, spot, h, label } of houses) {
+    await cut(933);
     const art = townArt(h);
     const s = place(art, h.x, h.y, { flip: h.flip, label: `house:${id}`, kind: "house" });
     if (s) hitSprites.push({ spot, s });
@@ -968,8 +1016,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
   await cut(969);
   if (cp) {
+    await cut(980);
     const s = put(cp.art, cp.x, cp.y, cp.r, "square");
+    await cut(982);
     if (s && cp.art === "fountain") water(s, cp.x, cp.y);
+    await cut(984);
     markY.set("square", cp.y - cp.h - 30);
   }
 
@@ -977,6 +1028,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   await cut(977);
   for (const d of def.decor) {
     /* 広場の目印と同じ物が飾りにも書いてある定義（いまの噴水）は、二重に描かない */
+    await cut(992);
     if (cp && d.art === cp.art && Math.hypot(d.x - cp.x, d.y - cp.y) < 4) continue;
     const s = put(d.art, d.x, d.y, d.r ?? 0, d.spot, d.flip);
     if (s && d.art === "fountain") water(s, d.x, d.y);
@@ -986,13 +1038,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /* ベンチに座っている人（にぎわい。G-36: 人数や進み具合ではない）。座っているので、ベンチの上に描く */
   await cut(987);
   {
+    await cut(1002);
     const benches = def.decor.filter((d) => d.art === "bench" || d.art === "bench-snow");
+    await cut(1004);
     const sitters: [number, string][] = [
       [0, "sit-a"],
       [3, "sit-b"],
       [benches.length - 1, "sit-a"],
     ];
+    await cut(1010);
     for (const [i, key] of sitters) {
+      await cut(1012);
       const b = benches[i];
       if (!b) continue;
       /*
@@ -1122,6 +1178,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const stoves = new Map<string, StoveV>();
   await cut(1123);
   for (const st of STOVES) {
+    await cut(1142);
     const at = stoveAt[st.id];
     const s = slot(at.x, at.y, `stove:${st.id}`, "stove");
     hitSprites.push({ spot: "kitchen", s });
@@ -1187,9 +1244,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const bedOfHit = new Map<Container, string | null>();
   await cut(1188);
   if (farmDef) {
+    await cut(1208);
     const B = farmDef.box;
+    await cut(1210);
     const bd = farmDef.bed;
+    await cut(1212);
     for (const [id, at] of Object.entries(geo.fieldAt)) {
+      await cut(1214);
       const base = slot(at.x, at.y, `farm:${id}`, "farm");
       base.visible = false;
       const crop = new Sprite(Texture.EMPTY);
@@ -1236,40 +1297,59 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
       return sp;
     };
+    await cut(1261);
     const fence = farmArt("farm-fence-wattle");
+    await cut(1263);
     const fw = fence ? (gameSize("farm-fence-wattle")?.w ?? 0) * fence.k : 0;
+    await cut(1265);
     if (fence && fw > 4) {
       /*
        * 奥と手前の辺は、辺の幅を同じ長さの区切りに割って隙間なく並べる（1区切りの絵を横だけ少し伸び縮み）。
        * 東西の辺は奥へ向かう辺なので、正面向きの1区切りを横に細く畳んで（端から見た柵）縦に詰めて並べる。
        * 正面向きのまま縦に重ねると、辺が厚い壁に見える（第9周に絵を入れて撮って分かった）。門（東の辺の gate の上 24 単位）は空ける
        */
+      await cut(1272);
       const [gx, gy] = farmDef.gate;
+      await cut(1274);
       const W = B[2] - B[0];
+      await cut(1276);
       const n = Math.max(1, Math.round(W / fw));
+      await cut(1278);
       const step = W / n;
       const squeeze = (sp: Sprite | null, by: number) => {
         if (sp) sp.scale.x *= by;
       };
       /* 門が手前（南）の辺に在るときは、門の幅に掛かる区切りを空ける（第2版の畑は、門が通りに面した南の辺） */
+      await cut(1284);
       const gateArt = farmArt("farm-gate-wattle");
+      await cut(1286);
       const gateW = gateArt ? (gameSize("farm-gate-wattle")?.w ?? 0) * gateArt.k : 0;
+      await cut(1288);
       const southGate = Math.abs(gy - B[3]) < 2;
+      await cut(1290);
       for (let i = 0; i < n; i++) {
+        await cut(1292);
         const x = B[0] + step * (i + 0.5);
         squeeze(farmPut("farm-fence-wattle", x, B[1]), step / fw);
         if (!(southGate && Math.abs(x - gx) < (step + gateW) / 2 - 4)) squeeze(farmPut("farm-fence-wattle", x, B[3]), step / fw);
       }
+      await cut(1297);
       const side = Math.min(1, 9 / fw);
+      await cut(1299);
       for (let y = B[1] + 12; y < B[3]; y += 12) {
+        await cut(1301);
         squeeze(farmPut("farm-fence-wattle", B[0], y, true), side);
         if (!(Math.abs(gx - B[2]) < 2 && y > gy - 26 && y < gy + 2)) squeeze(farmPut("farm-fence-wattle", B[2], y), side);
       }
     }
+    await cut(1306);
     farmPut("farm-gate-wattle", farmDef.gate[0], farmDef.gate[1]);
+    await cut(1308);
     farmPut("farm-scarecrow-snow", farmDef.scarecrow[0], farmDef.scarecrow[1]);
     /* 柵の中を歩けるので（G-150）、かかしの足元だけは通り抜けない */
+    await cut(1311);
     obstacles.push({ x: farmDef.scarecrow[0], y: farmDef.scarecrow[1] - 2, r: 12 });
+    await cut(1313);
     markY.set("farm", B[1] - 24);
   }
 
@@ -1463,16 +1543,27 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /* 停留所の柱（おつかいの板の「出かけている」画と同じ青い丸）。乗り物の前（西の端）の足元に立てる */
   await cut(1464);
   {
+    await cut(1507);
     const px = RIDE_STOP - 46;
+    await cut(1509);
     const py = RIDE_Y + 10;
+    await cut(1511);
     const stop = new Graphics();
+    await cut(1513);
     stop.ellipse(0, 0, 7, 2.6).fill({ color: 0x2f3d26, alpha: 0.25 });
+    await cut(1515);
     stop.roundRect(-1.8, -46, 3.6, 46, 1.6).fill(0x5d6470);
+    await cut(1517);
     stop.circle(0, -50, 9.5).fill(0x2f6fd0).stroke({ color: 0xffffff, width: 2.2 });
+    await cut(1519);
     stop.roundRect(-4.5, -52, 9, 4, 1.5).fill(0xffffff);
+    await cut(1521);
     stop.position.set(px, py);
+    await cut(1523);
     stop.zIndex = py;
+    await cut(1525);
     things.addChild(stop);
+    await cut(1527);
     tag(stop, "errand-stop", "prop", () => py);
   }
   await cut(1478);
@@ -1688,6 +1779,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /* 置き場は定義の予定地と、空き地に割り当てた候補のうち絵の在るもの（`geo.sites`。layout.ts） */
   await cut(1689);
   for (const p of geo.sites) {
+    await cut(1743);
     const name = PLOTS.find((q) => q.id === p.id)?.name ?? "";
     const s = slot(p.x, p.y, `plot:${p.id}`, "plot");
     /* 札は名所の名前（「予定地」は遊ぶ人の言葉ではない。decisions2 1-9）。橋の予定地は川の上なので立てない */
@@ -1729,8 +1821,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /* 木・茂み・花。種つきで毎回同じ所に。道・面・川と土手・丘の崖・家・予定地・空き地・橋をよける */
   await cut(1730);
   {
+    await cut(1785);
     const T = def.trees;
+    await cut(1787);
     const r = rng(T.seed);
+    await cut(1789);
     const keep: Ob[] = [
       ...obstacles.map((o) => ({ ...o, r: o.r + 40 })),
       ...spots.map((s) => ({ x: s.x, y: s.y, r: 70 })),
@@ -1740,9 +1835,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     const cleared = (x: number, y: number, pad: number) =>
       T.clear.some((c) => ((x - c.x) / (c.rx + pad)) ** 2 + ((y - c.y) / (c.ry + pad)) ** 2 < 1);
     /** 足場の四角（予定地・空き地）。空き地には木も植えない（reservedRule.drawing） */
+    await cut(1799);
     const lots = [...def.plotSites.map((p) => ({ x: p.x, y: p.y, w: p.w, d: p.d })), ...def.reservedSites.map((p) => ({ x: p.x, y: p.y, w: p.w, d: p.d }))];
     /* 道ごとの外接の箱。点が箱から（幅＋余白）より遠ければ、折れ線の全部の線分を測らずに「十分遠い」と言える
        （箱の外へ出た分は、折れ線までの距離の下限になる。答えは全部の線分を測ったときと同じ） */
+    await cut(1803);
     const pathBox = def.paths.map((p) => {
       let x0 = Infinity;
       let y0 = Infinity;
@@ -1774,8 +1871,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       if (rv.d < rv.w / 2 + 18 + 40 + pad) return false;
       return true;
     };
+    await cut(1835);
     let n = 0;
+    await cut(1837);
     for (let i = 0; i < 5000 && n < T.count; i++) {
+      await cut(1839);
       if ((i & 3) === 0) await cut(2);
       const a = r() * Math.PI * 2;
       const d = Math.sqrt(r());
@@ -1790,8 +1890,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       keep.push({ x, y, r: 44 });
       n++;
     }
+    await cut(1854);
     n = 0;
+    await cut(1856);
     for (let i = 0; i < 5000 && n < T.small; i++) {
+      await cut(1858);
       if ((i & 3) === 0) await cut(3);
       const x = 200 + r() * (WORLD.w - 400);
       const y = 160 + r() * (WORLD.h - 300);
@@ -1802,8 +1905,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       n++;
     }
     /* 浜の岩 */
+    await cut(1869);
     n = 0;
+    await cut(1871);
     for (let i = 0; i < 600 && n < T.rocks; i++) {
+      await cut(1873);
       const a = r() * Math.PI * 2;
       const x = def.shore.cx + Math.sin(a) * 1100;
       const y = def.shore.cy - Math.cos(a) * 1100 * def.shore.squash;
@@ -1846,10 +1952,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   const folk: FolkV[] = [];
   await cut(1847);
   if (!poster) {
+    await cut(1916);
     const r = rng(77);
     /* 歩く楕円を上から順に、上限まで割り当てる。最初の2人は降り立つ点の近くを家にし、
        その2人は最初の楕円（広場）の数に入れる（layout.json の residentsWander） */
     type Home = { x: number; y: number; hx: number; hy: number; rx: number; ry: number };
+    await cut(1921);
     const homes: Home[] = [];
     const pick = (hx: number, hy: number, rx: number, ry: number): { x: number; y: number } => {
       for (let k = 0; k < 40; k++) {
@@ -1861,13 +1969,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
       return { x: hx, y: hy };
     };
+    await cut(1933);
     for (let i = 0; i < 2; i++) {
+      await cut(1935);
       const c = pick(def.spawn.x, def.spawn.y + 10, NEAR_HOME, NEAR_HOME * 0.6);
       homes.push({ ...c, hx: c.x, hy: c.y, rx: NEAR_WANDER, ry: NEAR_WANDER * 0.6 });
     }
+    await cut(1939);
     def.residentsWander.forEach((w, wi) => {
       for (let j = wi === 0 ? 2 : 0; j < w.max; j++) homes.push({ ...pick(w.x, w.y, w.rx, w.ry), hx: w.x, hy: w.y, rx: w.rx, ry: w.ry });
     });
+    await cut(1943);
     opts.folk.slice(0, FOLK_MAX).forEach((f, i) => {
       const home = homes[i % homes.length];
       const p = charPlace(f.icon, CHAR_FIGURE);
@@ -1928,7 +2040,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    */
   await cut(1929);
   if (!poster) {
+    await cut(2004);
     for (const k of KEEPERS) {
+      await cut(2006);
       const h = k.at === "recipe" ? def.recipe : def.store;
       const art = ART[k.id];
       if (!h || !art?.src) continue;
