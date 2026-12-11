@@ -21,6 +21,7 @@ jobs:
       - run: pip install -r python/requirements.txt
       - name: 見張りの対照（直す前の取り置き）
         run: |
+          set +e
           mkdir -p /tmp/before && cp site/content/kitchenTalk.ts python/data/kitchen_*.json /tmp/before/
           echo "== 直す前: --check（6品が 0 なので赤 = 5 のはず）"
           python3 python/build_kitchen_talk.py --check; echo "rc=$?"
@@ -29,10 +30,12 @@ jobs:
       - name: 取り直して焼く（--refresh）
         run: |
           set +e
+          set +e
           python3 python/build_kitchen_talk.py --refresh; echo "rc=$?"
           git --no-pager diff --stat | tail -8
       - name: 直したあと
         run: |
+          set +e
           echo "== 直したあと: --check"
           python3 python/build_kitchen_talk.py --check; echo "rc=$?"
           echo "== 直したあと: stale_content_watch（kitchen と終了コード）"
@@ -67,6 +70,7 @@ jobs:
           PY
       - name: 届かない晩の対照（資格情報を壊す）
         run: |
+          set +e
           sha() { sha256sum site/content/kitchenTalk.ts python/data/kitchen_*.json | sha256sum; }
           a=$(sha)
           GOOGLE_APPLICATION_CREDENTIALS=/nonexistent/none.json python3 python/build_kitchen_talk.py --refresh; echo "rc=$?"
