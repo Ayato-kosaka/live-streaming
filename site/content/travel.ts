@@ -90,6 +90,8 @@ const WALKED_FIXED: { slug: string; card: ShareKey }[] = [
   { slug: "turkey", card: "map" },
   /* エレバンのガイドが同じ段に入った（2026-11-23）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "armenia", card: "map" },
+  /* カズベキのガイドが同じ段に入った（2026-12-11）。絵は `[slug]` のときと同じ地図の1枚 */
+  { slug: "georgia", card: "map" },
   /* シワのガイドが同じ段に入った（2026-12-04）。絵は `[slug]` のときと同じ地図の1枚 */
   { slug: "egypt", card: "map" },
   /* ケルンが記事だけの入口の面（`app/travel/germany/cologne/`）になったので、国の道を固定にする（2026-12-05。#1537）。絵は `[slug]` のときと同じ地図の1枚 */

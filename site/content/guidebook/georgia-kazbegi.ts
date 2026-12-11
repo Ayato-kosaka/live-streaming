@@ -1,0 +1,2796 @@
+/**
+ * カズベキのガイドブック（`/travel/georgia/kazbegi`）の中身。**自動生成。手で直さない。**
+ *
+ * 元は `python/data/guide/georgia/kazbegi/guidebook.json`（骨組みと事実）・`compose.json`（組み立て）・`streams/YYYY/MM/*.facts.json`。
+ * 直すならそちらを直して、`python3 python/guidebook_bake.py georgia/kazbegi` で焼き直す。
+ * 一言の字と場面の秒は facts から写している（組み立てには、どの項目の一言かしか無い）。
+ */
+import type { Guidebook } from "./types";
+
+export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
+{
+ "country": "georgia",
+ "city": "kazbegi",
+ "name": "カズベキ",
+ "kicker": "ジョージア",
+ "local": {
+  "text": "სტეფანწმინდა",
+  "lang": "ka",
+  "roman": "Stepantsminda"
+ },
+ "lead": "コーカサスの峰に抱かれた 山の町 カズベキ",
+ "cover": {
+  "src": "/guide/georgia/kazbegi/photos/gergeti-trinity-church-kazbegi-483e5fe9-960.webp",
+  "small": "/guide/georgia/kazbegi/photos/gergeti-trinity-church-kazbegi-483e5fe9-500.webp",
+  "w": 960,
+  "h": 640,
+  "alt": "緑の稜線の上に立つゲルゲティ三位一体教会",
+  "kind": "photo",
+  "credit": {
+   "by": "Stefan Wisselink",
+   "lic": "CC BY 2.0",
+   "page": "https://commons.wikimedia.org/wiki/File:Gergeti_Trinity_Church,_Kazbegi.jpg"
+  }
+ },
+ "title": "カズベキ観光ガイド【2026年】見どころマップ・やりたいこと・グルメ｜ジョージア",
+ "description": "ジョージアの山の町カズベキ（ステパンツミンダ）の観光ガイド。見どころマップと、やりたいこと8つ（ゲルゲティ三位一体教会まで歩く、ジュタの谷、グダウリ、ジョージア軍用道路）、ヒンカリとハチャプリ。",
+ "rate": {
+  "unit": "ラリ",
+  "yen": 62.32,
+  "date": "2026-12-10"
+ },
+ "about": {
+  "cards": [
+   {
+    "id": "name",
+    "icon": "signpost",
+    "q": "なぜ名前が違う？",
+    "a": "町の名は、修道士ステパンにちなむステパンツミンダ。1925年にカズベギ（カズベキ）と改められ、2006年に戻った。",
+    "src": [
+     {
+      "name": "Wikipedia「Stepantsminda」",
+      "url": "https://en.wikipedia.org/wiki/Stepantsminda",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "kazbek",
+    "icon": "mountain",
+    "q": "カズベク山って？",
+    "a": "標高5,054mの休火山。神々から火を盗んだアミラニが鎖でつながれた山と、民話は語る。",
+    "src": [
+     {
+      "name": "Wikipedia「Mount Kazbek」",
+      "url": "https://en.wikipedia.org/wiki/Mount_Kazbek",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "church",
+    "icon": "church",
+    "q": "なぜ山の上に教会？",
+    "a": "ゲルゲティ三位一体教会は、侵略のときに宝物庫になった。中世には聖ニノの十字架が隠された。",
+    "src": [
+     {
+      "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
+      "url": "https://georgia.travel/kazbegi",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "ジョージア国家観光局（georgia.travel）「Gergeti Trinity Church」",
+      "url": "https://georgia.travel/gergeti-trinity-church",
+      "seen": "2026-12-11"
+     }
+    ]
+   }
+  ],
+  "areas": [
+   {
+    "id": "town",
+    "name": "ステパンツミンダ",
+    "color": "#ffd98a",
+    "lead": "広場のまわりに、郷土史の博物館と食堂、民宿が集まる山の町",
+    "see": [],
+    "plan": [
+     2,
+     1,
+     2
+    ],
+    "src": [
+     {
+      "name": "Wikipedia「Stepantsminda」",
+      "url": "https://en.wikipedia.org/wiki/Stepantsminda",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
+      "url": "https://georgia.travel/kazbegi",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "OpenStreetMap「სტეფანწმინდა」",
+      "url": "https://www.openstreetmap.org/relation/15904860",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "OpenStreetMap「ალექსანდრე ყაზბეგის მოედანი」",
+      "url": "https://www.openstreetmap.org/node/12367474156",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "OpenStreetMap「სტეფანწმინდის ისტორიული მუზეუმი. ალექსანდრე ყაზბეგის სახლ-მუზეუმი」",
+      "url": "https://www.openstreetmap.org/way/293945171",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "OpenStreetMap「ყაზბეგი გუდ ფუდ」",
+      "url": "https://www.openstreetmap.org/node/1207165689",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "OpenStreetMap「Maisi」",
+      "url": "https://www.openstreetmap.org/way/1206948263",
+      "seen": "2026-12-11"
+     }
+    ],
+    "body": "カズベク山とゲルゲティ三位一体教会はここから見える。",
+    "local": {
+     "text": "სტეფანწმინდა",
+     "lang": "ka",
+     "roman": "Stepantsminda"
+    }
+   },
+   {
+    "id": "gergeti",
+    "name": "ゲルゲティ三位一体教会周辺",
+    "color": "#d9ccf5",
+    "lead": "町の上の丘に、標高2,170mのゲルゲティ三位一体教会が建つ",
+    "see": [
+     "gergeti"
+    ],
+    "plan": [
+     1,
+     2,
+     2
+    ],
+    "src": [
+     {
+      "name": "Wikipedia「Gergeti Trinity Church」",
+      "url": "https://en.wikipedia.org/wiki/Gergeti_Trinity_Church",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "ジョージア国家観光局（georgia.travel）「Gergeti Trinity Church」",
+      "url": "https://georgia.travel/gergeti-trinity-church",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "OpenStreetMap「გერგეთის სამების ეკლესია」",
+      "url": "https://www.openstreetmap.org/way/122024199",
+      "seen": "2026-12-11"
+     }
+    ],
+    "body": "うしろにカズベク山がそびえる。",
+    "local": {
+     "text": "გერგეთის სამების ეკლესია",
+     "lang": "ka",
+     "roman": "Gergetis Samebis eklesia"
+    }
+   },
+   {
+    "id": "dariali",
+    "name": "ダリアリ渓谷周辺",
+    "color": "#bfe3d0",
+    "lead": "町の北、ロシアとの国境へ向かう軍用道路ぞいの渓谷",
+    "see": [],
+    "plan": [
+     2,
+     2,
+     1
+    ],
+    "src": [
+     {
+      "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
+      "url": "https://georgia.travel/kazbegi",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikipedia「Darial Gorge」",
+      "url": "https://en.wikipedia.org/wiki/Dariali_Gorge",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "OpenStreetMap「დარიალის ხეობა」",
+      "url": "https://www.openstreetmap.org/node/2705926994",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "OpenStreetMap「გველეთის ჩანჩქერი」",
+      "url": "https://www.openstreetmap.org/node/10311278620",
+      "seen": "2026-12-11"
+     }
+    ],
+    "body": "グヴェレティの滝がある。",
+    "local": {
+     "text": "დარიალის ხეობა",
+     "lang": "ka",
+     "roman": "Darialis kheoba"
+    }
+   }
+  ]
+ },
+ "todo": [
+  {
+   "id": "gergeti",
+   "title": "ゲルゲティ三位一体教会まで歩きたい！",
+   "lead": "標高2,170m、カズベク山を背にした教会へ",
+   "what": "町から丘の上のゲルゲティ三位一体教会まで、歩いて上る。カズベク山を背に立つ14世紀の教会で、町のいちばんの名所。中世には聖ニノの十字架が隠された。いまはトビリシのシオニ教会にある。",
+   "how": "道は4つ。車道は約6kmで約2時間、いちばんなだらかな小道は約1時間45分、急な道は約1時間（冬は通れない）。",
+   "time": "片道1〜2時間で、400m以上を上る。一年じゅう歩ける。",
+   "money": "教会は入場無料。",
+   "tip": "教会の中は禁煙・撮影禁止で、きちんとした服装が要る。教会に入るときは、女性は髪をスカーフで隠すか、腰に巻いてスカートのようにする決まりが一般的。",
+   "route": "教会の裏の稜線を越えると、ゲルゲティ氷河の入口へ続く。",
+   "see": [
+    "gergeti",
+    "kazbek"
+   ],
+   "src": [
+    {
+     "name": "Wikivoyage「Kazbegi」",
+     "url": "https://en.wikivoyage.org/wiki/Kazbegi",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Gergeti Trinity Church」",
+     "url": "https://en.wikipedia.org/wiki/Gergeti_Trinity_Church",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "ジョージア国家観光局（georgia.travel）「Gergeti Trinity Church」",
+     "url": "https://georgia.travel/gergeti-trinity-church",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Trip.com「ステパンツミンダの観光スポット（2026更新）」",
+     "url": "https://jp.trip.com/travel-guide/attraction/stepantsminda-20815/tourist-attractions/type-all-of-cultural-institutions-70-53/",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+     "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+     "seen": "2026-12-11"
+    }
+   ]
+  },
+  {
+   "id": "khinkali",
+   "title": "ヒンカリを食べたい！",
+   "lead": "山の地方で生まれた、ねじった生地の肉汁の包み",
+   "what": "ねじった生地に肉と香辛料を包んで煮た、ジョージアのヒンカリを食べる。起こりは、ジョージア東部の山の地方。ペシャヴィ・ヘヴスレティ・ムティウレティの人びとが作ってきたとされる。ステパンツミンダでは、必ず食べたい料理に挙がる。",
+   "how": "ほとんどの食堂と民宿で食べられる。",
+   "time": "",
+   "money": "",
+   "tip": "手でつかみ、最初のひと口で汁をすすって、破れないようにする。フォークは使わない。上のねじった所は食べず、皿に残す。食べた数を数えるため。",
+   "route": "",
+   "see": [],
+   "src": [
+    {
+     "name": "Wikipedia「Khinkali」",
+     "url": "https://en.wikipedia.org/wiki/Khinkali",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Georgian cuisine」",
+     "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
+     "url": "https://georgia.travel/kazbegi",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "MileHacker「Best restaurants in Kazbegi」",
+     "url": "https://www.milehacker.com/travel/georgia/the-mountains/kazbegi/best-restaurants-in-kazbegi-food-dining-local-cuis/",
+     "seen": "2026-12-11"
+    }
+   ],
+   "eat": [
+    "khinkali",
+    "pkhlovana",
+    "lobio"
+   ]
+  },
+  {
+   "id": "gveleti",
+   "title": "グヴェレティの滝を見に行きたい！",
+   "lead": "ダリアリ渓谷の滝とハート形の湖",
+   "what": "ダリアリ渓谷にあるグヴェレティの滝へ行く。渓谷には、滝のほかにハート形の湖もあり、キャンプ場に決められた所もある。",
+   "how": "ステパンツミンダは、ダリアリ渓谷の約10km南にある。渓谷にはジョージア軍用道路が通る。",
+   "time": "",
+   "money": "",
+   "tip": "ロシアとの国境周辺地域について、外務省は不要不急の渡航を止めるよう呼びかけている（2025年2月10日）。出かける前に最新の情報を見る。",
+   "route": "",
+   "see": [
+    "gveleti",
+    "dariali"
+   ],
+   "src": [
+    {
+     "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
+     "url": "https://georgia.travel/kazbegi",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Stepantsminda」",
+     "url": "https://en.wikipedia.org/wiki/Stepantsminda",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Darial Gorge」",
+     "url": "https://en.wikipedia.org/wiki/Dariali_Gorge",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "外務省 海外安全ホームページ（ジョージア 危険情報。2025年2月10日）",
+     "url": "https://www.anzen.mofa.go.jp/info/pcinfectionspothazardinfo_200.html",
+     "seen": "2026-12-11"
+    }
+   ]
+  },
+  {
+   "id": "juta",
+   "title": "ジュタの谷を歩きたい！",
+   "lead": "スノ谷の奥の村で、山歩き",
+   "what": "スノ谷の奥にあるジュタ村とその谷を歩く。景色のいい山歩きで知られる。",
+   "how": "日帰りでも、登山口までの車が要る。ステパンツミンダからジープで上る。道は「長くてかなり怖い」が、行く価値があるとされる。",
+   "time": "町からジュタまで約15.5km。",
+   "money": "",
+   "tip": "",
+   "route": "手前のスノ村には、17世紀のスノ城がある。",
+   "see": [
+    "juta"
+   ],
+   "src": [
+    {
+     "name": "Wikivoyage「Kazbegi」",
+     "url": "https://en.wikivoyage.org/wiki/Kazbegi",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Trip.com「ステパンツミンダの観光スポット（2026更新）」",
+     "url": "https://jp.trip.com/travel-guide/attraction/stepantsminda-20815/tourist-attractions/type-all-of-cultural-institutions-70-53/",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Kazbegi National Park」",
+     "url": "https://en.wikipedia.org/wiki/Kazbegi_National_Park",
+     "seen": "2026-12-11"
+    }
+   ]
+  },
+  {
+   "id": "gudauri",
+   "title": "グダウリで雪山を滑りたい！",
+   "lead": "標高2,200mのスキーリゾート",
+   "what": "スキーリゾートのグダウリで滑る。斜面は木の生える限界より上にあり、雪崩が起きにくいとされる。滑走路は合わせて76km以上。",
+   "how": "トビリシの北約120km。トビリシのディドゥベ駅から、マルシュルートカが約1時間おきに出る。",
+   "time": "シーズンは12月から4月。リフトは10時〜16時（暖かい時期は9時〜17時）に動く。",
+   "money": "",
+   "tip": "パラグライダーやスピードライディングは、経験のある案内人がつく。",
+   "route": "ヘリスキーや、カズベク山一帯のスキーツアーもある。",
+   "see": [
+    "gudauri"
+   ],
+   "src": [
+    {
+     "name": "Wikipedia「Gudauri」",
+     "url": "https://en.wikipedia.org/wiki/Gudauri",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikivoyage「Gudauri」",
+     "url": "https://en.wikivoyage.org/wiki/Gudauri",
+     "seen": "2026-12-11"
+    }
+   ]
+  },
+  {
+   "id": "military",
+   "title": "ジョージア軍用道路を走りたい！",
+   "lead": "トビリシからカズベキへ、古い街道を北へ",
+   "what": "トビリシとロシアのウラジカフカスを結ぶ全長212kmの街道の、ジョージア側を走る。ロシア軍が1769年に初めて通り、いまの形の道の工事は1799年に始まった。ステパンツミンダから北のダリアル渓谷を抜けると、ロシアとの国境になる。",
+   "how": "途中に、アナヌリの要塞・ジュヴァリ峠（標高2,379m）・ロシア・ジョージア友好記念碑がある。",
+   "time": "トビリシから車で約2時間55分。",
+   "money": "",
+   "tip": "車の運転が荒く、道に穴があいている。夜や、路面が凍る冬の移動は避ける。",
+   "route": "私営のタクシーで、アナヌリの教会とロシア・ジョージア友好記念碑に寄る人もいる。",
+   "see": [
+    "jvari",
+    "friendship",
+    "travertine"
+   ],
+   "src": [
+    {
+     "name": "Wikipedia「Georgian Military Road」",
+     "url": "https://en.wikipedia.org/wiki/Georgian_Military_Road",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Darial Gorge」",
+     "url": "https://en.wikipedia.org/wiki/Dariali_Gorge",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
+     "url": "https://georgia.travel/kazbegi",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+     "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikivoyage「Kazbegi」",
+     "url": "https://en.wikivoyage.org/wiki/Kazbegi",
+     "seen": "2026-12-11"
+    }
+   ]
+  },
+  {
+   "id": "glacier",
+   "title": "ゲルゲティ氷河まで足をのばしたい！",
+   "lead": "教会のうしろの稜線を越えて、氷河の入口へ",
+   "what": "ゲルゲティ三位一体教会の裏の稜線を越えて、標高約3,000mのゲルゲティ氷河の入口まで歩く。カズベク山の氷河は合わせて約135平方km。",
+   "how": "",
+   "time": "",
+   "money": "",
+   "tip": "標高が高く、季節を問わず夜は冷える。防寒着を持つ。",
+   "route": "頂上を目指すなら、案内人をつけて登る。",
+   "see": [
+    "gergeti",
+    "kazbek"
+   ],
+   "src": [
+    {
+     "name": "Wikivoyage「Kazbegi」",
+     "url": "https://en.wikivoyage.org/wiki/Kazbegi",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Mount Kazbek」",
+     "url": "https://en.wikipedia.org/wiki/Mount_Kazbek",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
+     "url": "https://georgia.travel/kazbegi",
+     "seen": "2026-12-11"
+    }
+   ]
+  },
+  {
+   "id": "guesthouse",
+   "title": "民宿で家庭料理の晩ごはんを食べたい！",
+   "lead": "山の町の宿に泊まって、食卓を囲む",
+   "what": "ステパンツミンダは民宿が多い。泊まって、夕食を宿で食べる。民宿の家庭料理の夕食は、お得で、いちばん満足しやすいとされる。町のレストランは数が少なく、民宿の食事のほうが手軽で安いとされる。",
+   "how": "年配の宿主が、着いたマルシュルートカを迎えに来ることがある。",
+   "time": "",
+   "money": "",
+   "tip": "安い民宿は、川の向こう側に多い。",
+   "route": "",
+   "see": [],
+   "src": [
+    {
+     "name": "Wikivoyage「Kazbegi」",
+     "url": "https://en.wikivoyage.org/wiki/Kazbegi",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "MileHacker「Best restaurants in Kazbegi」",
+     "url": "https://www.milehacker.com/travel/georgia/the-mountains/kazbegi/best-restaurants-in-kazbegi-food-dining-local-cuis/",
+     "seen": "2026-12-11"
+    }
+   ],
+   "eat": [
+    "khinkali",
+    "lobio",
+    "pkhali"
+   ]
+  }
+ ],
+ "see": {
+  "items": [
+   {
+    "id": "gergeti",
+    "name": "ゲルゲティ三位一体教会（ツミンダ・サメバ教会）",
+    "local": {
+     "text": "გერგეთის სამების ეკლესია",
+     "lang": "ka",
+     "roman": "Gergetis Samebis eklesia"
+    },
+    "rank": 1,
+    "pic": {
+     "src": "/guide/georgia/kazbegi/photos/gergeti-trinity-church-kazbegi-483e5fe9-960.webp",
+     "small": "/guide/georgia/kazbegi/photos/gergeti-trinity-church-kazbegi-483e5fe9-500.webp",
+     "w": 960,
+     "h": 640,
+     "alt": "緑の稜線の上に立つゲルゲティ三位一体教会",
+     "kind": "photo",
+     "credit": {
+      "by": "Stefan Wisselink",
+      "lic": "CC BY 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Gergeti_Trinity_Church,_Kazbegi.jpg"
+     }
+    },
+    "body": "標高2,170mの丘にある14世紀の教会。濃い灰色の石を十字形に積み、鐘楼は別に建つ。昔の侵略のときは、司祭と信者が2階に隠れたと伝わる。",
+    "facts": [
+     {
+      "label": "入場",
+      "text": "入場は無料。教会の中は禁煙・撮影禁止で、きちんとした服装が求められる"
+     },
+     {
+      "label": "行き方",
+      "text": "町から歩いて片道1〜2時間（400m以上を上る）。タクシーで上ることもできる"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gergeti+Trinity+Church+Stepantsminda",
+    "todo": [
+     "gergeti",
+     "glacier"
+    ],
+    "src": [
+     {
+      "name": "Wikipedia「Gergeti Trinity Church」",
+      "url": "https://en.wikipedia.org/wiki/Gergeti_Trinity_Church",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "ジョージア国家観光局（georgia.travel）「Gergeti Trinity Church」",
+      "url": "https://georgia.travel/gergeti-trinity-church",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikivoyage「Kazbegi」",
+      "url": "https://en.wikivoyage.org/wiki/Kazbegi",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "OpenStreetMap「გერგეთის სამების ეკლესია」",
+      "url": "https://www.openstreetmap.org/way/122024199",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Gergeti_Trinity_Church,_Kazbegi.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "geo": {
+     "lat": 42.662386,
+     "lon": 44.62048
+    },
+    "area": "gergeti"
+   },
+   {
+    "id": "kazbek",
+    "name": "カズベク山",
+    "local": {
+     "text": "მყინვარწვერი",
+     "lang": "ka",
+     "roman": "Mqinvartsveri"
+    },
+    "rank": 1,
+    "pic": {
+     "src": "/guide/georgia/kazbegi/photos/snowcapped-mount-kazbek-mqinvart-87d7bcb3-960.webp",
+     "small": "/guide/georgia/kazbegi/photos/snowcapped-mount-kazbek-mqinvart-87d7bcb3-500.webp",
+     "w": 960,
+     "h": 638,
+     "alt": "雪をかぶったカズベク山の峰と、ふもとの町",
+     "kind": "photo",
+     "credit": {
+      "by": "Vyacheslav Argenberg",
+      "lic": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Snowcapped_Mount_Kazbek_(Mqinvartsveri)_under_setting_sun.jpg"
+     }
+    },
+    "body": "標高5,054mの休火山で、ジョージアで3番目に高い山。ロシアとの国境のすぐ南にあり、町のすぐ西にそびえる。民話では、神々から火を盗んだアミラニ（ギリシャのプロメテウスにあたる）が鎖でつながれた山とされる。",
+    "facts": [
+     {
+      "label": "登る",
+      "text": "頂上へは、案内人（ガイド）をつけて登る"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=Mount+Kazbek+Stepantsminda",
+    "todo": [
+     "glacier"
+    ],
+    "src": [
+     {
+      "name": "Wikipedia「Mount Kazbek」",
+      "url": "https://en.wikipedia.org/wiki/Mount_Kazbek",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikipedia「Stepantsminda」",
+      "url": "https://en.wikipedia.org/wiki/Stepantsminda",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikivoyage「Kazbegi」",
+      "url": "https://en.wikivoyage.org/wiki/Kazbegi",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "OpenStreetMap「მყინვარწვერი - Казбек」",
+      "url": "https://www.openstreetmap.org/node/427975406",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Snowcapped_Mount_Kazbek_(Mqinvartsveri)_under_setting_sun.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "geo": {
+     "lat": 42.696941,
+     "lon": 44.518111
+    },
+    "line": "中心から9.2km"
+   },
+   {
+    "id": "gveleti",
+    "name": "グヴェレティの滝",
+    "local": {
+     "text": "გველეთის ჩანჩქერი",
+     "lang": "ka",
+     "roman": "Gveletis chanchkeri"
+    },
+    "rank": 2,
+    "pic": {
+     "src": "/guide/georgia/kazbegi/photos/gveleti-waterfall-a2331cb5-960.webp",
+     "small": "/guide/georgia/kazbegi/photos/gveleti-waterfall-a2331cb5-500.webp",
+     "w": 960,
+     "h": 640,
+     "alt": "岩の割れ目を落ちるグヴェレティの滝",
+     "kind": "photo",
+     "credit": {
+      "by": "UG-GE",
+      "lic": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Gveleti_waterfall.jpg"
+     }
+    },
+    "body": "ダリアリ渓谷にある滝。同じ渓谷にハート形の湖もあり、キャンプ場に決められた所もある。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gveleti+Waterfall+Dariali",
+    "todo": [
+     "gveleti"
+    ],
+    "src": [
+     {
+      "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
+      "url": "https://georgia.travel/kazbegi",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "OpenStreetMap「გველეთის ჩანჩქერი」",
+      "url": "https://www.openstreetmap.org/node/10311278620",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Gveleti_waterfall.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "geo": {
+     "lat": 42.704829,
+     "lon": 44.61758
+    },
+    "line": "中心から4.7km"
+   },
+   {
+    "id": "dariali",
+    "name": "ダリアリ渓谷",
+    "local": {
+     "text": "დარიალის ხეობა",
+     "lang": "ka",
+     "roman": "Darialis kheoba"
+    },
+    "rank": 3,
+    "pic": {
+     "src": "/guide/georgia/kazbegi/photos/dariali-gorge-georgia-2013-67c36cab-960.webp",
+     "small": "/guide/georgia/kazbegi/photos/dariali-gorge-georgia-2013-67c36cab-500.webp",
+     "w": 960,
+     "h": 720,
+     "alt": "岩山と森にはさまれたダリアリ渓谷",
+     "kind": "photo",
+     "credit": {
+      "by": "Kober",
+      "lic": "CC BY-SA 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Dariali_Gorge,_Georgia._2013.jpg"
+     }
+    },
+    "body": "テレク川が削った長さ約13kmの渓谷で、花崗岩の壁は高さ1,800mに達する。ロシアとの国境にあたり、ジョージア軍用道路が通る。名前は「アラン人の門」を意味するペルシャ語から来た。",
+    "facts": [
+     {
+      "label": "注意",
+      "text": "外務省は、ロシアとの国境周辺地域に「レベル2（不要不急の渡航中止）」を出している（2025年2月10日）"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dariali+Gorge",
+    "todo": [
+     "gveleti",
+     "military"
+    ],
+    "src": [
+     {
+      "name": "Wikipedia「Darial Gorge」",
+      "url": "https://en.wikipedia.org/wiki/Dariali_Gorge",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "外務省 海外安全ホームページ（ジョージア 危険情報。2025年2月10日）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcinfectionspothazardinfo_200.html",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "OpenStreetMap「დარიალის ხეობა」",
+      "url": "https://www.openstreetmap.org/node/2705926994",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Dariali_Gorge,_Georgia._2013.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "geo": {
+     "lat": 42.736217,
+     "lon": 44.636671
+    },
+    "line": "中心から8.3km"
+   },
+   {
+    "id": "juta",
+    "name": "ジュタの谷",
+    "local": {
+     "text": "ჯუთა",
+     "lang": "ka",
+     "roman": "Juta"
+    },
+    "rank": 2,
+    "pic": {
+     "src": "/guide/georgia/kazbegi/photos/sadzele-pass-hiking-trail-to-jut-e02aefe4-960.webp",
+     "small": "/guide/georgia/kazbegi/photos/sadzele-pass-hiking-trail-to-jut-e02aefe4-500.webp",
+     "w": 960,
+     "h": 643,
+     "alt": "茶色い山肌が続く、ジュタへの道",
+     "kind": "photo",
+     "credit": {
+      "by": "Jelger Groeneveld",
+      "lic": "CC BY 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Sadzele_Pass_hiking_trail_to_Juta_(Kazbegi)_and_Mt_Roshkakhorkhi.jpg"
+     }
+    },
+    "body": "スノ谷の奥にあるジュタ村とその谷。景色のいい山歩きで知られる。町から約15.5km、ジープで上る道は「長くてかなり怖い」が、行く価値があるとされる。",
+    "facts": [
+     {
+      "label": "行き方",
+      "text": "日帰りで行くには、登山口までの車が要る。ステパンツミンダからジープで行く"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=Juta+Valley",
+    "todo": [
+     "juta"
+    ],
+    "src": [
+     {
+      "name": "Wikivoyage「Kazbegi」",
+      "url": "https://en.wikivoyage.org/wiki/Kazbegi",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Trip.com「ステパンツミンダの観光スポット（2026更新）」",
+      "url": "https://jp.trip.com/travel-guide/attraction/stepantsminda-20815/tourist-attractions/type-all-of-cultural-institutions-70-53/",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "OpenStreetMap「ჯუთა」",
+      "url": "https://www.openstreetmap.org/way/1412220164",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Sadzele_Pass_hiking_trail_to_Juta_(Kazbegi)_and_Mt_Roshkakhorkhi.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "geo": {
+     "lat": 42.578289,
+     "lon": 44.742106
+    },
+    "line": "中心から14km"
+   },
+   {
+    "id": "truso",
+    "name": "トルソ渓谷",
+    "local": {
+     "text": "თრუსოს ხეობა",
+     "lang": "ka",
+     "roman": "Trusos kheoba"
+    },
+    "rank": 3,
+    "pic": {
+     "src": "/guide/georgia/kazbegi/photos/2024-08-03-truso-valley-2-25c42640-960.webp",
+     "small": "/guide/georgia/kazbegi/photos/2024-08-03-truso-valley-2-25c42640-500.webp",
+     "w": 960,
+     "h": 640,
+     "alt": "緑の山にはさまれたトルソ渓谷",
+     "kind": "photo",
+     "credit": {
+      "by": "Alexkom000",
+      "lic": "CC BY 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2024-08-03_Truso_Valley_2.jpg"
+     }
+    },
+    "body": "カズベキ国立公園の中の、高い所にある谷で、テレク川の源。ほとんどの村は無人になり、いま住むのは29人ほど（多くは季節だけ）。",
+    "facts": [
+     {
+      "label": "注意",
+      "text": "谷の入口で検問があり、書類を見せる必要がある。国境が近く、2018年にはロシアの国境警備隊が、ハイキング中のジョージアの旅行者5人を拘束した"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=Truso+Valley",
+    "src": [
+     {
+      "name": "Wikipedia「Truso Valley」",
+      "url": "https://en.wikipedia.org/wiki/Truso_Valley",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "OpenStreetMap「თრუსოს ხეობა」",
+      "url": "https://www.openstreetmap.org/way/1313553559",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:2024-08-03_Truso_Valley_2.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "geo": {
+     "lat": 42.619413,
+     "lon": 44.349948
+    },
+    "line": "中心から23km"
+   },
+   {
+    "id": "friendship",
+    "name": "ロシア・ジョージア友好記念碑",
+    "local": {
+     "text": "Georgia-Russia Friendship Monument",
+     "lang": "ka",
+     "roman": "Georgia-Russia Friendship Monument"
+    },
+    "rank": 2,
+    "pic": {
+     "src": "/guide/georgia/kazbegi/photos/1983-monument-near-jvari-pass-ge-73efa695-960.webp",
+     "small": "/guide/georgia/kazbegi/photos/1983-monument-near-jvari-pass-ge-73efa695-500.webp",
+     "w": 960,
+     "h": 640,
+     "alt": "谷を見下ろす崖の上の友好記念碑（白黒の写真）",
+     "kind": "photo",
+     "credit": {
+      "by": "Hendrik Wieduwilt",
+      "lic": "CC BY 2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:1983_monument_near_Jvari_Pass,_Georgia.jpg"
+     }
+    },
+    "body": "ジョージア軍用道路の峠のすぐ先に建つ、コンクリートの大きな記念碑。1983年に、ゲオルギエフスク条約から200年を記念して建てた。",
+    "facts": [
+     {
+      "label": "入場",
+      "text": "町から24.3km。入場は無料"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=Georgia-Russia+Friendship+Monument+Gudauri",
+    "todo": [
+     "military"
+    ],
+    "src": [
+     {
+      "name": "Wikipedia「Georgian Military Road」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_Military_Road",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikipedia「Jvari Pass」",
+      "url": "https://en.wikipedia.org/wiki/Jvari_Pass",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Trip.com「ステパンツミンダの観光スポット（2026更新）」",
+      "url": "https://jp.trip.com/travel-guide/attraction/stepantsminda-20815/tourist-attractions/type-all-of-cultural-institutions-70-53/",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "OpenStreetMap「Georgia-Russia Friendship Monument」",
+      "url": "https://www.openstreetmap.org/relation/8379643",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:1983_monument_near_Jvari_Pass,_Georgia.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "geo": {
+     "lat": 42.492275,
+     "lon": 44.452905
+    },
+    "line": "中心から23km"
+   },
+   {
+    "id": "jvari",
+    "name": "ジュヴァリ峠（十字架峠）",
+    "local": {
+     "text": "ჯვრის უღელტეხილი",
+     "lang": "ka",
+     "roman": "Jvris ughelt'ekhili"
+    },
+    "rank": 3,
+    "pic": {
+     "src": "/guide/georgia/kazbegi/photos/georgia-jvari-pass-2395-m-56aa5d0e-960.webp",
+     "small": "/guide/georgia/kazbegi/photos/georgia-jvari-pass-2395-m-56aa5d0e-500.webp",
+     "w": 960,
+     "h": 637,
+     "alt": "ジュヴァリ峠の草の斜面に立つ十字架",
+     "kind": "photo",
+     "credit": {
+      "by": "Mursten",
+      "lic": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Georgia_-_Jvari_pass,_2395_m.jpg"
+     }
+    },
+    "body": "ジョージア軍用道路でいちばん高い所で、標高2,379m。クレストヴィ峠とも呼ばれる。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=Jvari+Pass+Gudauri",
+    "todo": [
+     "military"
+    ],
+    "src": [
+     {
+      "name": "Wikipedia「Georgian Military Road」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_Military_Road",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikipedia「Jvari Pass」",
+      "url": "https://en.wikipedia.org/wiki/Jvari_Pass",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "OpenStreetMap「ჯვრის უღელტეხილი」",
+      "url": "https://www.openstreetmap.org/node/308521444",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Georgia_-_Jvari_pass,_2395_m.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "geo": {
+     "lat": 42.504463,
+     "lon": 44.453732
+    },
+    "line": "中心から22km"
+   },
+   {
+    "id": "travertine",
+    "name": "ジュヴァリ峠の石灰の丘（天然記念物）",
+    "local": {
+     "text": "ჯვრის უღელტეხილის ტრავერტინის ბუნების ძეგლი",
+     "lang": "ka",
+     "roman": "Jvris ughelt'ekhilis travertinis bunebis dzegli"
+    },
+    "rank": 3,
+    "pic": {
+     "src": "/guide/georgia/kazbegi/photos/jvari-overpass-travertine-gruzia-3cf8b3b6-960.webp",
+     "small": "/guide/georgia/kazbegi/photos/jvari-overpass-travertine-gruzia-3cf8b3b6-500.webp",
+     "w": 960,
+     "h": 680,
+     "alt": "道ぞいの、黄色とオレンジ色の石灰の丘",
+     "kind": "photo",
+     "credit": {
+      "by": "Karelj",
+      "lic": "CC BY-SA 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Jvari_Overpass_Travertine_Gruzia_2019_1.jpg"
+     }
+    },
+    "body": "ジュヴァリ峠の手前、標高2,197mにある天然記念物。冷たい硫黄の泉が作った、石灰の丘。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=Jvari+Pass+Travertine+Gudauri",
+    "todo": [
+     "military"
+    ],
+    "src": [
+     {
+      "name": "Wikivoyage「Kazbegi」",
+      "url": "https://en.wikivoyage.org/wiki/Kazbegi",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "OpenStreetMap「ჯვრის უღელტეხილის ტრავერტინის ბუნების ძეგლი」",
+      "url": "https://www.openstreetmap.org/relation/21661506",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Jvari_Overpass_Travertine_Gruzia_2019_1.jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "geo": {
+     "lat": 42.531887,
+     "lon": 44.471268
+    },
+    "line": "中心から19km"
+   },
+   {
+    "id": "gudauri",
+    "name": "グダウリ（スキーリゾート）",
+    "local": {
+     "text": "გუდაური",
+     "lang": "ka",
+     "roman": "Gudauri"
+    },
+    "rank": 2,
+    "pic": {
+     "src": "/guide/georgia/kazbegi/photos/gudauri-ski-resort-gudauri-georg-ed73257f-960.webp",
+     "small": "/guide/georgia/kazbegi/photos/gudauri-ski-resort-gudauri-georg-ed73257f-500.webp",
+     "w": 960,
+     "h": 493,
+     "alt": "雪におおわれた斜面と山の峰",
+     "kind": "photo",
+     "credit": {
+      "by": "Alexey Okhrimenko alexeyok",
+      "lic": "CC0",
+      "page": "https://commons.wikimedia.org/wiki/File:Gudauri_Ski_Resort,_Gudauri,_Georgia_(Unsplash).jpg"
+     }
+    },
+    "body": "標高約2,200mのスキーリゾート。シーズンは12月から4月で、滑走路は合わせて76km以上。パラグライダーやスピードライディングの名所でもある。",
+    "facts": [
+     {
+      "label": "場所",
+      "text": "トビリシの北約120km。ステパンツミンダから約25km"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gudauri",
+    "todo": [
+     "gudauri"
+    ],
+    "src": [
+     {
+      "name": "Wikipedia「Gudauri」",
+      "url": "https://en.wikipedia.org/wiki/Gudauri",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Trip.com「ステパンツミンダの観光スポット（2026更新）」",
+      "url": "https://jp.trip.com/travel-guide/attraction/stepantsminda-20815/tourist-attractions/type-all-of-cultural-institutions-70-53/",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "OpenStreetMap「გუდაური」",
+      "url": "https://www.openstreetmap.org/way/537488614",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikimedia Commons（ファイルのページ）",
+      "url": "https://commons.wikimedia.org/wiki/File:Gudauri_Ski_Resort,_Gudauri,_Georgia_(Unsplash).jpg",
+      "seen": "2026-12-11"
+     }
+    ],
+    "geo": {
+     "lat": 42.476558,
+     "lon": 44.477029
+    },
+    "line": "中心から24km"
+   }
+  ],
+  "far": [
+   {
+    "id": "kazbek",
+    "name": "カズベク山",
+    "what": "",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Mount+Kazbek+Stepantsminda",
+    "km": 9.2
+   },
+   {
+    "id": "gveleti",
+    "name": "グヴェレティの滝",
+    "what": "",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gveleti+Waterfall+Dariali",
+    "km": 4.7
+   },
+   {
+    "id": "dariali",
+    "name": "ダリアリ渓谷",
+    "what": "",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Dariali+Gorge",
+    "km": 8.3
+   },
+   {
+    "id": "juta",
+    "name": "ジュタの谷",
+    "what": "",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Juta+Valley",
+    "km": 14
+   },
+   {
+    "id": "truso",
+    "name": "トルソ渓谷",
+    "what": "",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Truso+Valley",
+    "km": 23
+   },
+   {
+    "id": "friendship",
+    "name": "ロシア・ジョージア友好記念碑",
+    "what": "",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Georgia-Russia+Friendship+Monument+Gudauri",
+    "km": 23
+   },
+   {
+    "id": "jvari",
+    "name": "ジュヴァリ峠",
+    "what": "",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Jvari+Pass+Gudauri",
+    "km": 22
+   },
+   {
+    "id": "travertine",
+    "name": "ジュヴァリ峠の石灰の丘",
+    "what": "",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Jvari+Pass+Travertine+Gudauri",
+    "km": 19
+   },
+   {
+    "id": "gudauri",
+    "name": "グダウリ",
+    "what": "",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Gudauri",
+    "km": 24
+   }
+  ],
+  "map": {
+   "mid": "1WBBh-CWrlWuN1vLVuuOE83RfjllqoO4",
+   "title": "カズベキ｜見たいもの",
+   "ll": "42.6624,44.6205",
+   "z": 17,
+   "pins": 10
+  }
+ },
+ "eat": {
+  "kinds": [
+   {
+    "id": "local",
+    "label": "ジョージアの料理"
+   },
+   {
+    "id": "quick",
+    "label": "安く手早く"
+   },
+   {
+    "id": "sweets",
+    "label": "甘いもの"
+   },
+   {
+    "id": "drinks",
+    "label": "飲み物"
+   }
+  ],
+  "items": [
+   {
+    "id": "khinkali",
+    "name": "ヒンカリ（肉汁の包み）",
+    "local": {
+     "text": "ხინკალი",
+     "lang": "ka",
+     "roman": "ხინკალი"
+    },
+    "body": "ねじった生地に、肉や野菜と香辛料を包む。山の地方の古い形は、羊・牛・豚のひき肉と玉ねぎ・唐辛子・クミン。",
+    "facts": [
+     {
+      "label": "どこで",
+      "text": "カズベギ・グッド・フード（家庭料理の店）"
+     },
+     {
+      "label": "豚肉",
+      "text": "具は羊・牛・豚のどれか。豚を使わないものもある。"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%AE%E1%83%98%E1%83%9C%E1%83%99%E1%83%90%E1%83%9A%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "places": [
+     "goodfood"
+    ],
+    "kinds": [
+     "local"
+    ],
+    "src": [
+     {
+      "name": "Wikipedia「Khinkali」",
+      "url": "https://en.wikipedia.org/wiki/Khinkali",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "pkhlovana",
+    "name": "プフロヴァナ（ほうれん草入りのハチャプリ）",
+    "local": {
+     "text": "ფხლოვანა",
+     "lang": "ka",
+     "roman": "ფხლოვანა"
+    },
+    "body": "カズベキのあるヘヴィの地方の、チーズとほうれん草のハチャプリ。野菜の具は、ベジタリアンの人にも向く。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%A4%E1%83%AE%E1%83%9A%E1%83%9D%E1%83%95%E1%83%90%E1%83%9C%E1%83%90+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "kinds": [
+     "local",
+     "quick"
+    ],
+    "src": [
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
+      "url": "https://georgia.travel/kazbegi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "imeruli",
+    "name": "イメルリ・ハチャプリ（丸いチーズのパン）",
+    "local": {
+     "text": "იმერული ხაჭაპური",
+     "lang": "ka",
+     "roman": "იმერული ხაჭაპური"
+    },
+    "body": "丸いチーズのパンで、ハチャプリのなかでもいちばんよく見るものとされる。パン屋と食堂で食べられる。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%98%E1%83%9B%E1%83%94%E1%83%A0%E1%83%A3%E1%83%9A%E1%83%98+%E1%83%AE%E1%83%90%E1%83%AD%E1%83%90%E1%83%9E%E1%83%A3%E1%83%A0%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "kinds": [
+     "local",
+     "quick"
+    ],
+    "src": [
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "MileHacker「Best restaurants in Kazbegi」",
+      "url": "https://www.milehacker.com/travel/georgia/the-mountains/kazbegi/best-restaurants-in-kazbegi-food-dining-local-cuis/",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "adjaruli",
+    "name": "アジャルリ・ハチャプリ（舟形のチーズのパン）",
+    "local": {
+     "text": "აჭარული ხაჭაპური",
+     "lang": "ka",
+     "roman": "აჭარული ხაჭაპური"
+    },
+    "body": "生地を舟の形にして、熱いうちに卵黄とバターをのせる。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%90%E1%83%AD%E1%83%90%E1%83%A0%E1%83%A3%E1%83%9A%E1%83%98+%E1%83%AE%E1%83%90%E1%83%AD%E1%83%90%E1%83%9E%E1%83%A3%E1%83%A0%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "kinds": [
+     "local"
+    ],
+    "src": [
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "MileHacker「Best restaurants in Kazbegi」",
+      "url": "https://www.milehacker.com/travel/georgia/the-mountains/kazbegi/best-restaurants-in-kazbegi-food-dining-local-cuis/",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "mtsvadi",
+    "name": "ムツヴァディ（串焼き）",
+    "local": {
+     "text": "მწვადი",
+     "lang": "ka",
+     "roman": "მწვადი"
+    },
+    "body": "味つけした肉を串にさして、火で焼く。多くのレストランにある。",
+    "facts": [
+     {
+      "label": "豚肉",
+      "text": "何の肉かは、出どころに書かれていない。"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%9B%E1%83%AC%E1%83%95%E1%83%90%E1%83%93%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "kinds": [
+     "local"
+    ],
+    "src": [
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "MileHacker「Best restaurants in Kazbegi」",
+      "url": "https://www.milehacker.com/travel/georgia/the-mountains/kazbegi/best-restaurants-in-kazbegi-food-dining-local-cuis/",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "chakapuli",
+    "name": "チャカプリ（春の羊の煮込み）",
+    "local": {
+     "text": "ჩაქაფული",
+     "lang": "ka",
+     "roman": "ჩაქაფული"
+    },
+    "body": "羊か牛の肉を、タラゴンと酸っぱいすももで煮る。春に出る料理。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%A9%E1%83%90%E1%83%A5%E1%83%90%E1%83%A4%E1%83%A3%E1%83%9A%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "kinds": [
+     "local"
+    ],
+    "src": [
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "MileHacker「Best restaurants in Kazbegi」",
+      "url": "https://www.milehacker.com/travel/georgia/the-mountains/kazbegi/best-restaurants-in-kazbegi-food-dining-local-cuis/",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "ojakhuri",
+    "name": "オジャフリ（肉とじゃがいもの炒め）",
+    "local": {
+     "text": "ოჯახური",
+     "lang": "ka",
+     "roman": "ოჯახური"
+    },
+    "body": "揚げたじゃがいもと肉、玉ねぎを炒める家庭の料理。",
+    "facts": [
+     {
+      "label": "豚肉",
+      "text": "肉は豚が多いと書かれている。"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%9D%E1%83%AF%E1%83%90%E1%83%AE%E1%83%A3%E1%83%A0%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "kinds": [
+     "local"
+    ],
+    "src": [
+     {
+      "name": "MileHacker「Best restaurants in Kazbegi」",
+      "url": "https://www.milehacker.com/travel/georgia/the-mountains/kazbegi/best-restaurants-in-kazbegi-food-dining-local-cuis/",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "lobio",
+    "name": "ロビオ（豆の煮込み）",
+    "local": {
+     "text": "ლობიო",
+     "lang": "ka",
+     "roman": "ლობიო"
+    },
+    "body": "豆をつぶして香辛料で煮る。",
+    "facts": [
+     {
+      "label": "どこで",
+      "text": "カズベギ・グッド・フード（家庭料理の店）"
+     },
+     {
+      "label": "豚肉",
+      "text": "肉を加えるかは、出どころに書かれていない。"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%9A%E1%83%9D%E1%83%91%E1%83%98%E1%83%9D+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "places": [
+     "goodfood"
+    ],
+    "kinds": [
+     "local"
+    ],
+    "src": [
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "MileHacker「Best restaurants in Kazbegi」",
+      "url": "https://www.milehacker.com/travel/georgia/the-mountains/kazbegi/best-restaurants-in-kazbegi-food-dining-local-cuis/",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "lobiani",
+    "name": "ロビアニ（豆のパン）",
+    "local": {
+     "text": "ლობიანი",
+     "lang": "ka",
+     "roman": "ლობიანი"
+    },
+    "body": "豆を詰めたパン。町の広場の近くのパン屋で、焼きたてを売る。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%9A%E1%83%9D%E1%83%91%E1%83%98%E1%83%90%E1%83%9C%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "kinds": [
+     "local",
+     "quick"
+    ],
+    "src": [
+     {
+      "name": "MileHacker「Best restaurants in Kazbegi」",
+      "url": "https://www.milehacker.com/travel/georgia/the-mountains/kazbegi/best-restaurants-in-kazbegi-food-dining-local-cuis/",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "badrijani",
+    "name": "バドリジャニ・ニグヴジト（なすのくるみソース）",
+    "local": {
+     "text": "ბადრიჯანი ნიგვზით",
+     "lang": "ka",
+     "roman": "ბადრიჯანი ნიგვზით"
+    },
+    "body": "揚げたなすに、くるみのソースを添える。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%91%E1%83%90%E1%83%93%E1%83%A0%E1%83%98%E1%83%AF%E1%83%90%E1%83%9C%E1%83%98+%E1%83%9C%E1%83%98%E1%83%92%E1%83%95%E1%83%96%E1%83%98%E1%83%97+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "kinds": [
+     "local"
+    ],
+    "src": [
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "MileHacker「Best restaurants in Kazbegi」",
+      "url": "https://www.milehacker.com/travel/georgia/the-mountains/kazbegi/best-restaurants-in-kazbegi-food-dining-local-cuis/",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "pkhali",
+    "name": "プハリ（野菜のペースト）",
+    "local": {
+     "text": "ფხალი",
+     "lang": "ka",
+     "roman": "ფხალი"
+    },
+    "body": "ほうれん草・ビーツ・キャベツを刻んで丸め、ざくろの実をのせる。ベジタリアンの人にも向く。",
+    "facts": [
+     {
+      "label": "どこで",
+      "text": "カズベギ・グッド・フード（家庭料理の店）・マイシ（ジョージア料理のレストラン）"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%A4%E1%83%AE%E1%83%90%E1%83%9A%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "places": [
+     "goodfood",
+     "maisi"
+    ],
+    "kinds": [
+     "local"
+    ],
+    "src": [
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "ajapsandali",
+    "name": "アジャプサンダリ（野菜の煮込み）",
+    "local": {
+     "text": "აჯაფსანდალი",
+     "lang": "ka",
+     "roman": "აჯაფსანდალი"
+    },
+    "body": "なす・じゃがいも・トマト・玉ねぎと香草の煮込み。",
+    "facts": [
+     {
+      "label": "どこで",
+      "text": "マイシ（ジョージア料理のレストラン）"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%90%E1%83%AF%E1%83%90%E1%83%A4%E1%83%A1%E1%83%90%E1%83%9C%E1%83%93%E1%83%90%E1%83%9A%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "places": [
+     "maisi"
+    ],
+    "kinds": [
+     "local"
+    ],
+    "src": [
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "kharcho",
+    "name": "ハルチョ（牛肉のスープ）",
+    "local": {
+     "text": "ხარჩო",
+     "lang": "ka",
+     "roman": "ხარჩო"
+    },
+    "body": "牛肉と米を、すももとくるみで煮るスープ。",
+    "facts": [
+     {
+      "label": "どこで",
+      "text": "カズベギ・グッド・フード（家庭料理の店）"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%AE%E1%83%90%E1%83%A0%E1%83%A9%E1%83%9D+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "places": [
+     "goodfood"
+    ],
+    "kinds": [
+     "local"
+    ],
+    "src": [
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "kupati",
+    "name": "クパティ（ソーセージ）",
+    "local": {
+     "text": "კუპატი",
+     "lang": "ka",
+     "roman": "კუპატი"
+    },
+    "body": "ふつうは豚肉で作るソーセージ。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%99%E1%83%A3%E1%83%9E%E1%83%90%E1%83%A2%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "kinds": [
+     "local"
+    ],
+    "flags": {
+     "pork": true
+    },
+    "src": [
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "sulguni",
+    "name": "スルグニ（チーズ）",
+    "local": {
+     "text": "სულგუნი",
+     "lang": "ka",
+     "roman": "სულგუნი"
+    },
+    "body": "牛か水牛の乳で作るチーズ。ハチャプリの具にもなる。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%A1%E1%83%A3%E1%83%9A%E1%83%92%E1%83%A3%E1%83%9C%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "kinds": [
+     "local"
+    ],
+    "src": [
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "MileHacker「Best restaurants in Kazbegi」",
+      "url": "https://www.milehacker.com/travel/georgia/the-mountains/kazbegi/best-restaurants-in-kazbegi-food-dining-local-cuis/",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "churchkhela",
+    "name": "チュルチヘラ（くるみのぶどう菓子）",
+    "local": {
+     "text": "ჩურჩხელა",
+     "lang": "ka",
+     "roman": "ჩურჩხელა"
+    },
+    "body": "ぶどうの汁と小麦粉とくるみで作る菓子。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%A9%E1%83%A3%E1%83%A0%E1%83%A9%E1%83%AE%E1%83%94%E1%83%9A%E1%83%90+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "kinds": [
+     "sweets"
+    ],
+    "src": [
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "MileHacker「Best restaurants in Kazbegi」",
+      "url": "https://www.milehacker.com/travel/georgia/the-mountains/kazbegi/best-restaurants-in-kazbegi-food-dining-local-cuis/",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "tklapi",
+    "name": "トクラピ（果物の干した板）",
+    "local": {
+     "text": "ტყლაპი",
+     "lang": "ka",
+     "roman": "ტყლაპი"
+    },
+    "body": "ジョージアの土産の食べ物として、チュルチヘラと並んで挙がる。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%A2%E1%83%A7%E1%83%9A%E1%83%90%E1%83%9E%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "kinds": [
+     "sweets"
+    ],
+    "src": [
+     {
+      "name": "Wikivoyage「Georgia」",
+      "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "MileHacker「Best restaurants in Kazbegi」",
+      "url": "https://www.milehacker.com/travel/georgia/the-mountains/kazbegi/best-restaurants-in-kazbegi-food-dining-local-cuis/",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "pelamushi",
+    "name": "ペラムシ（甘いデザート）",
+    "local": {
+     "text": "ფელამუში",
+     "lang": "ka",
+     "roman": "ფელამუში"
+    },
+    "body": "レストランのマイシの写真の説明に、メニューの1品として出てくる。",
+    "facts": [
+     {
+      "label": "どこで",
+      "text": "マイシ（ジョージア料理のレストラン）"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%A4%E1%83%94%E1%83%9A%E1%83%90%E1%83%9B%E1%83%A3%E1%83%A8%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "places": [
+     "maisi"
+    ],
+    "kinds": [
+     "sweets"
+    ],
+    "src": [
+     {
+      "name": "HappyCow「Restaurant Maisi」",
+      "url": "https://www.happycow.net/reviews/restaurant-maisi-stepantsminda-299665",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "wine",
+    "name": "ジョージアのワイン",
+    "local": {
+     "text": "ღვინო",
+     "lang": "ka",
+     "roman": "ღვინო"
+    },
+    "body": "ジョージアは「ワインのゆりかご」と呼ばれる。赤はサペラヴィ・ムクザニ、白はツィナンダリ・ルカツィテリが知られる。クヴェヴリ（甕）の造りはユネスコの無形文化遺産。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%A6%E1%83%95%E1%83%98%E1%83%9C%E1%83%9D+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "kinds": [
+     "drinks"
+    ],
+    "flags": {
+     "alcohol": true
+    },
+    "src": [
+     {
+      "name": "Wikivoyage「Georgia」",
+      "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "chacha",
+    "name": "チャチャ（ぶどうの蒸留酒）",
+    "local": {
+     "text": "ჩაჩა",
+     "lang": "ka",
+     "roman": "ჩაჩა"
+    },
+    "body": "ぶどうの搾りかすで造る蒸留酒。店で売るものはアルコール40%ほどで、自家製は強い。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%A9%E1%83%90%E1%83%A9%E1%83%90+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "kinds": [
+     "drinks"
+    ],
+    "flags": {
+     "alcohol": true
+    },
+    "src": [
+     {
+      "name": "Wikivoyage「Georgia」",
+      "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "MileHacker「Best restaurants in Kazbegi」",
+      "url": "https://www.milehacker.com/travel/georgia/the-mountains/kazbegi/best-restaurants-in-kazbegi-food-dining-local-cuis/",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "borjomi",
+    "name": "ボルジョミ（ミネラルウォーター）",
+    "local": {
+     "text": "ბორჯომი",
+     "lang": "ka",
+     "roman": "ბორჯომი"
+    },
+    "body": "ジョージアでよく知られるミネラルウォーター。フッ素が多く、味に慣れが要る。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%91%E1%83%9D%E1%83%A0%E1%83%AF%E1%83%9D%E1%83%9B%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "kinds": [
+     "drinks"
+    ],
+    "src": [
+     {
+      "name": "Wikivoyage「Georgia」",
+      "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "MileHacker「Best restaurants in Kazbegi」",
+      "url": "https://www.milehacker.com/travel/georgia/the-mountains/kazbegi/best-restaurants-in-kazbegi-food-dining-local-cuis/",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "kazbegibeer",
+    "name": "カズベギ（ビール）",
+    "local": {
+     "text": "ყაზბეგი",
+     "lang": "ka",
+     "roman": "ყაზბეგი"
+    },
+    "body": "独立後に造りが復活したビールで、ジョージアで最初の、いちばん人気の銘柄。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%A7%E1%83%90%E1%83%96%E1%83%91%E1%83%94%E1%83%92%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "kinds": [
+     "drinks"
+    ],
+    "flags": {
+     "alcohol": true
+    },
+    "src": [
+     {
+      "name": "Wikivoyage「Georgia」",
+      "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "tarkhuna",
+    "name": "タルフナ（タラゴンのレモネード）",
+    "local": {
+     "text": "ტარხუნა",
+     "lang": "ka",
+     "roman": "ტარხუნა"
+    },
+    "body": "ラギゼの清涼飲料のなかで、いちばん人気の味の1つ。タラゴン（エストラゴン）の味。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%A2%E1%83%90%E1%83%A0%E1%83%AE%E1%83%A3%E1%83%9C%E1%83%90+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "kinds": [
+     "drinks"
+    ],
+    "src": [
+     {
+      "name": "Wikivoyage「Georgia」",
+      "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     }
+    ]
+   }
+  ],
+  "places": [
+   {
+    "id": "goodfood",
+    "name": "カズベギ・グッド・フード（家庭料理の店）",
+    "what": "家庭的なジョージア料理の店。品書きにヒンカリ・ハチャプリ・ロビオ・プハリ、スープのハルチョ。",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Kazbegi+Good+Food+Stepantsminda",
+    "src": [
+     {
+      "name": "Wheree「Kazbegi Good Food Menu (Updated 2026)」",
+      "url": "https://kazbegi-good-food.wheree.com/menu",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Restaurant Guru「Kazbegi Good Food」",
+      "url": "https://restaurantguru.com/Stepantsminda-Good-Food-Stepantsminda",
+      "seen": "2026-12-11"
+     }
+    ],
+    "roman": "Kazbegi Good Food",
+    "went": false
+   },
+   {
+    "id": "maisi",
+    "name": "マイシ（ジョージア料理のレストラン）",
+    "what": "ジョージア料理の店。ベジタリアン向けの品があり、アジャプサンダリとプハリ、サラダ、焼きたてのパンが並ぶ。品書きは日によって変わる。",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Restaurant+Maisi+Stepantsminda",
+    "src": [
+     {
+      "name": "HappyCow「Restaurant Maisi」",
+      "url": "https://www.happycow.net/reviews/restaurant-maisi-stepantsminda-299665",
+      "seen": "2026-12-11"
+     }
+    ],
+    "roman": "Restaurant Maisi",
+    "went": false
+   }
+  ],
+  "map": {
+   "mid": "1Km4FMjOagoL9HyZ2p4mief15EdoM4xk",
+   "title": "カズベキ｜食べたいもの",
+   "ll": "42.6626,44.6347",
+   "z": 15,
+   "pins": 2
+  }
+ },
+ "buy": {
+  "items": [
+   {
+    "id": "churchkhela",
+    "name": "チュルチヘラ",
+    "local": {
+     "text": "ჩურჩხელა",
+     "lang": "ka",
+     "roman": "Churchkhela"
+    },
+    "body": "ぶどうの汁・小麦粉・くるみで作る菓子。食べ物の土産に向くとされる。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%A9%E1%83%A3%E1%83%A0%E1%83%A9%E1%83%AE%E1%83%94%E1%83%9A%E1%83%90+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "src": [
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikivoyage「Georgia」",
+      "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "tklapi",
+    "name": "トクラピ",
+    "local": {
+     "text": "ტყლაპი",
+     "lang": "ka",
+     "roman": "Tklapi"
+    },
+    "body": "チュルチヘラと並んで、食べ物の土産に向くとされる。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%A2%E1%83%A7%E1%83%9A%E1%83%90%E1%83%9E%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "src": [
+     {
+      "name": "Wikivoyage「Georgia」",
+      "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "wine",
+    "name": "ジョージアのワイン",
+    "local": {
+     "text": "ღვინო",
+     "lang": "ka",
+     "roman": "Ghvino"
+    },
+    "body": "赤のサペラヴィやムクザニ、白のツィナンダリやルカツィテリが知られる。家で瓶に詰めたワインは、国から持ち出せない。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%A6%E1%83%95%E1%83%98%E1%83%9C%E1%83%9D+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "flags": {
+     "alcohol": true
+    },
+    "src": [
+     {
+      "name": "Wikivoyage「Georgia」",
+      "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "chacha",
+    "name": "チャチャ",
+    "local": {
+     "text": "ჩაჩა",
+     "lang": "ka",
+     "roman": "Chacha"
+    },
+    "body": "ぶどうの搾りかすで造る蒸留酒。市場や道ばたの店には自家製も並ぶ。買ったらすぐ味を見るとよい。酸っぱくなっていることがある。",
+    "facts": [
+     {
+      "label": "どこで",
+      "text": "マーケット・ミニ・ショップ（広場そばの小さな食料品店）"
+     }
+    ],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%A9%E1%83%90%E1%83%A9%E1%83%90+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "places": [
+     "ministore"
+    ],
+    "flags": {
+     "alcohol": true
+    },
+    "src": [
+     {
+      "name": "Wikivoyage「Georgia」",
+      "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "cognac",
+    "name": "ジョージアのコニャック（ブランデー）",
+    "local": {
+     "text": "კონიაკი",
+     "lang": "ka",
+     "roman": "Koniak"
+    },
+    "body": "土産の定番の1つ。「サラジシヴィリ」の「ティビリシ」がすすめられている。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%99%E1%83%9D%E1%83%9C%E1%83%98%E1%83%90%E1%83%99%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "flags": {
+     "alcohol": true
+    },
+    "src": [
+     {
+      "name": "Wikivoyage「Georgia」",
+      "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "beer",
+    "name": "カズベギ（ビール）",
+    "local": {
+     "text": "ყაზბეგი",
+     "lang": "ka",
+     "roman": "Kazbegi"
+    },
+    "body": "ジョージアで最初の、いちばん人気のビールの銘柄。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%A7%E1%83%90%E1%83%96%E1%83%91%E1%83%94%E1%83%92%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "flags": {
+     "alcohol": true
+    },
+    "src": [
+     {
+      "name": "Wikivoyage「Georgia」",
+      "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "borjomi",
+    "name": "ボルジョミ（ミネラルウォーター）",
+    "local": {
+     "text": "ბორჯომი",
+     "lang": "ka",
+     "roman": "Borjomi"
+    },
+    "body": "ボルジョミ・リカニ・ナベグラヴィがよく知られたミネラルウォーター。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%91%E1%83%9D%E1%83%A0%E1%83%AF%E1%83%9D%E1%83%9B%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "src": [
+     {
+      "name": "Wikivoyage「Georgia」",
+      "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "tkemali",
+    "name": "トケマリ（すもものソース）",
+    "local": {
+     "text": "ტყემალი",
+     "lang": "ka",
+     "roman": "Tkemali"
+    },
+    "body": "すももの一種で作る酸っぱいソース。肉料理に添える。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%A2%E1%83%A7%E1%83%94%E1%83%9B%E1%83%90%E1%83%9A%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "src": [
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "adjika",
+    "name": "アジカ（唐辛子のペースト）",
+    "local": {
+     "text": "აჯიკა",
+     "lang": "ka",
+     "roman": "Adjika"
+    },
+    "body": "辛い唐辛子で作るペースト。",
+    "facts": [],
+    "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%90%E1%83%AF%E1%83%98%E1%83%99%E1%83%90+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
+    "src": [
+     {
+      "name": "Wikipedia「Georgian cuisine」",
+      "url": "https://en.wikipedia.org/wiki/Georgian_cuisine",
+      "seen": "2026-12-11"
+     }
+    ]
+   }
+  ],
+  "places": [
+   {
+    "id": "ministore",
+    "name": "マーケット・ミニ・ショップ（広場そばの小さな食料品店）",
+    "what": "広場のそばの小さな食料品店。Wikivoyage は、自家製のチャチャが街角の小さな店・市場・道ばたで売られると書く。この店に置いているかは確かめていない。",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Market+Mini+Shop+Stepantsminda",
+    "src": [
+     {
+      "name": "Wikivoyage「Georgia」",
+      "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "OpenStreetMap「Market Mini Shop」",
+      "url": "https://www.openstreetmap.org/node/1207165762",
+      "seen": "2026-12-11"
+     }
+    ],
+    "roman": "Market Mini Shop"
+   }
+  ],
+  "map": {
+   "mid": "1XkBT08b_IN6kZCj6gQvrfSOFUFWI5cw",
+   "title": "カズベキ｜買いたいもの",
+   "ll": "42.6592,44.6421",
+   "z": 17,
+   "pins": 1
+  }
+ },
+ "videos": {
+  "streams": {
+   "country": "georgia",
+   "city": "カズベキ"
+  },
+  "shorts": []
+ },
+ "basics": {
+  "summary": [
+   {
+    "id": "season",
+    "icon": "sun",
+    "label": "旬の季節",
+    "value": "6〜9月",
+    "lead": "平年の最高気温が16.4〜20.2℃",
+    "to": "#guide-season"
+   },
+   {
+    "id": "safety",
+    "icon": "border",
+    "label": "治安",
+    "value": "国境が近い",
+    "lead": "外務省はレベル2を出している",
+    "to": "#guide-safety"
+   },
+   {
+    "id": "budget",
+    "icon": "wallet",
+    "label": "乗り物の目安",
+    "value": "トビリシへ15ラリ",
+    "lead": "広場からマルシュルートカで",
+    "to": "#budget"
+   },
+   {
+    "id": "transit",
+    "icon": "bus",
+    "label": "移動",
+    "value": "マルシュルートカ",
+    "lead": "朝は1時間おき、最終は18時",
+    "to": "#guide-transit"
+   }
+  ],
+  "guides": [
+   {
+    "id": "airport",
+    "icon": "bus",
+    "title": "トビリシから行く",
+    "lead": "トビリシのディドゥベ駅からマルシュルートカで",
+    "parts": [
+     {
+      "h": "",
+      "text": "トビリシから車で約2時間55分、クタイシから約5時間30分、バトゥミから約7時間40分。"
+     },
+     {
+      "h": "",
+      "text": "トビリシのディドゥベ駅から、マルシュルートカ（乗合バン）がほぼ1時間おきに出る。ほとんどは16時前。約2時間45分で、途中で10〜15分休む。"
+     },
+     {
+      "h": "",
+      "text": "ステパンツミンダからトビリシへは、広場から出る。朝は7時から12時まで1時間おき、午後は13時30分・15時30分・18時（最終）。15ラリ（約930円）で、大きな荷物は別に5ラリ（約310円）。1年じゅうは走らないと注意書きがある（2025年4月）。"
+     }
+    ],
+    "src": [
+     {
+      "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
+      "url": "https://georgia.travel/kazbegi",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikivoyage「Kazbegi」",
+      "url": "https://en.wikivoyage.org/wiki/Kazbegi",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "ジョージア国立銀行の為替レート（2026年12月10日）",
+      "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "transit",
+    "icon": "taxi",
+    "title": "町の中の足",
+    "lead": "町は歩ける。タクシーは乗る前に値段を決める",
+    "parts": [
+     {
+      "h": "",
+      "text": "町は歩けるが、傾いた斜面で、舗装されていない所もある。宿が上のほうなら、重い荷物はタクシーで。"
+     },
+     {
+      "h": "",
+      "text": "配車アプリの Bolt が町で使える。"
+     },
+     {
+      "h": "",
+      "text": "ジョージアのタクシーの多くはメーターが無い。乗る前に値段を決める。多くの場合、降りるときに数倍の料金を言われるトラブルが起きている。"
+     },
+     {
+      "h": "",
+      "text": "マルシュルートカは整備の悪い車や荒い運転の人もいる。夜と、路面が凍る冬の移動は避ける。"
+     }
+    ],
+    "src": [
+     {
+      "name": "Wikivoyage「Kazbegi」",
+      "url": "https://en.wikivoyage.org/wiki/Kazbegi",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "pay",
+    "icon": "currency",
+    "title": "払いかたとチップ",
+    "lead": "通貨はラリ。小さな札を持つ",
+    "parts": [
+     {
+      "h": "",
+      "text": "通貨はラリ（GEL）。1ラリは約62円（2026年12月10日のジョージア国立銀行のレート）。"
+     },
+     {
+      "h": "",
+      "text": "紙幣は1・2・5・10・20・50・100ラリで、200ラリはあまり使われない。大きな札は使いにくいので、小さな札を持つ。"
+     },
+     {
+      "h": "",
+      "text": "大きな町のレストランは、10%のサービス料を付けることが多い。品書きに書いていないこともあるので、聞いて確かめる。伝統的な店では、チップはほぼ要らない。"
+     },
+     {
+      "h": "",
+      "text": "30,000ラリ相当額以上の現金は、出入国のときに申告する。"
+     }
+    ],
+    "src": [
+     {
+      "name": "ジョージア国立銀行の為替レート（2026年12月10日）",
+      "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikivoyage「Georgia」",
+      "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "sim",
+    "icon": "sim",
+    "title": "ネットと SIM",
+    "lead": "電波はマグティ、連絡は WhatsApp",
+    "parts": [
+     {
+      "h": "",
+      "text": "トビリシの空港に、携帯の会社の窓口がある。"
+     },
+     {
+      "h": "",
+      "text": "マグティが電波のつながりがいちばんよいと言われる。出発前に、アプリで eSIM を設定することもできる。"
+     },
+     {
+      "h": "",
+      "text": "宿・運転手・レストランとの連絡は、WhatsApp が多い。"
+     },
+     {
+      "h": "",
+      "text": "ステパンツミンダの Wi-Fi は、おおむねよくつながる。"
+     }
+    ],
+    "src": [
+     {
+      "name": "Wikivoyage「Georgia」",
+      "url": "https://en.wikivoyage.org/wiki/Georgia_(country)",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "Wikivoyage「Kazbegi」",
+      "url": "https://en.wikivoyage.org/wiki/Kazbegi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "safety",
+    "icon": "key",
+    "title": "治安と山のコツ",
+    "lead": "国境の近さと、野犬と、荒い運転に気をつける",
+    "parts": [
+     {
+      "h": "",
+      "text": "ロシアとの国境周辺地域は、外務省が「レベル2（不要不急の渡航中止）」を出している（2025年2月10日）。出かける前に、最新の情報を見る。"
+     },
+     {
+      "h": "",
+      "text": "野犬が多い。毎年、日本人の旅行者がかまれている。近づかず、触らない。"
+     },
+     {
+      "h": "",
+      "text": "運転は荒く、信号を守らない車も多い。歩くときも、車に気をつける。"
+     },
+     {
+      "h": "",
+      "text": "標高が高く、季節を問わず夜は冷える。防寒着を持つ。"
+     },
+     {
+      "h": "水道水",
+      "text": "水道の水は、飲むには安全といえない。ボトル入りのミネラルウォーターがすすめられている。"
+     }
+    ],
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（ジョージア 危険情報。2025年2月10日）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcinfectionspothazardinfo_200.html",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+      "seen": "2026-12-11"
+     },
+     {
+      "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
+      "url": "https://georgia.travel/kazbegi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "id": "phrases",
+    "icon": "phrase",
+    "title": "ジョージア語のひとこと",
+    "lead": "გამარჯობა（ガマルジョバ）＝こんにちは",
+    "parts": [],
+    "src": [
+     {
+      "name": "Wikivoyage「Georgian phrasebook」",
+      "url": "https://en.wikivoyage.org/wiki/Georgian_phrasebook",
+      "seen": "2026-12-11"
+     }
+    ],
+    "words": [
+     {
+      "local": {
+       "text": "გამარჯობა",
+       "lang": "ka",
+       "roman": "gamarjoba",
+       "kana": "ガマルジョバ"
+      },
+      "jp": "こんにちは"
+     },
+     {
+      "local": {
+       "text": "დილა მშვიდობისა",
+       "lang": "ka",
+       "roman": "dila mshvidobisa",
+       "kana": "ディラ・ムシュヴィドビサ"
+      },
+      "jp": "おはようございます"
+     },
+     {
+      "local": {
+       "text": "საღამო მშვიდობისა",
+       "lang": "ka",
+       "roman": "saghamo mshvidobisa",
+       "kana": "サガモ・ムシュヴィドビサ"
+      },
+      "jp": "こんばんは"
+     },
+     {
+      "local": {
+       "text": "გმადლობთ",
+       "lang": "ka",
+       "roman": "gmadlobt",
+       "kana": "グマドロブト"
+      },
+      "jp": "ありがとう"
+     },
+     {
+      "local": {
+       "text": "დიახ",
+       "lang": "ka",
+       "roman": "diakh",
+       "kana": "ディアフ"
+      },
+      "jp": "はい"
+     },
+     {
+      "local": {
+       "text": "არა",
+       "lang": "ka",
+       "roman": "ara",
+       "kana": "アラ"
+      },
+      "jp": "いいえ"
+     },
+     {
+      "local": {
+       "text": "უკაცრავად",
+       "lang": "ka",
+       "roman": "ukatsravad",
+       "kana": "ウカツラヴァド"
+      },
+      "jp": "すみません（呼びかけ）"
+     },
+     {
+      "local": {
+       "text": "თუ შეიძლება",
+       "lang": "ka",
+       "roman": "tu sheidzleba",
+       "kana": "トゥ・シェイズレバ"
+      },
+      "jp": "お願いします"
+     },
+     {
+      "local": {
+       "text": "რა ღირს?",
+       "lang": "ka",
+       "roman": "ra ghirs",
+       "kana": "ラ・ギルス？"
+      },
+      "jp": "これはいくらですか？"
+     },
+     {
+      "local": {
+       "text": "ნახვამდის",
+       "lang": "ka",
+       "roman": "nakhvamdis",
+       "kana": "ナフヴァムディス"
+      },
+      "jp": "さようなら"
+     }
+    ]
+   }
+  ],
+  "season": {
+   "id": "season",
+   "icon": "sun",
+   "title": "季節と行事",
+   "lead": "歩きやすいのは6〜9月",
+   "parts": [
+    {
+     "h": "歩きやすい季節",
+     "text": "山が緑になるのは5月。平年の最高気温は6月17.5℃・7月と8月20.2℃・9月16.4℃。冬は氷点下で、雪は4月まで残ることがある。"
+    },
+    {
+     "h": "祝日",
+     "text": "ステパンツミンダには、アテンゲノバ・カズベゴバ・ゲルゲトバの祭りがある。旅行者も多く、バーやカフェもにぎわう。ゲルゲトバは7月16日で、トビリシのシオニ教会から聖母のイコンを運ぶ。"
+    },
+    {
+     "h": "時差",
+     "text": "ジョージアは UTC+4 で、日本より5時間遅い。"
+    }
+   ],
+   "src": [
+    {
+     "name": "Wikipedia「Stepantsminda」",
+     "url": "https://en.wikipedia.org/wiki/Stepantsminda",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikivoyage「Kazbegi」",
+     "url": "https://en.wikivoyage.org/wiki/Kazbegi",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
+     "url": "https://georgia.travel/kazbegi",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "ジョージア国家観光局（georgia.travel）「Gergeti Trinity Church」",
+     "url": "https://georgia.travel/gergeti-trinity-church",
+     "seen": "2026-12-11"
+    },
+    {
+     "name": "Wikipedia「Gudauri」",
+     "url": "https://en.wikipedia.org/wiki/Gudauri",
+     "seen": "2026-12-11"
+    }
+   ]
+  },
+  "budget": {
+   "rows": [],
+   "tips": [],
+   "days": [],
+   "extras": [
+    {
+     "label": "トビリシへのマルシュルートカ（ステパンツミンダの広場から）",
+     "local": "15ラリ",
+     "yen": "930円",
+     "src": [
+      {
+       "name": "Wikivoyage「Kazbegi」",
+       "url": "https://en.wikivoyage.org/wiki/Kazbegi",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月10日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-11"
+      }
+     ]
+    },
+    {
+     "label": "大きな荷物1つ（マルシュルートカ）",
+     "local": "5ラリ",
+     "yen": "310円",
+     "src": [
+      {
+       "name": "Wikivoyage「Kazbegi」",
+       "url": "https://en.wikivoyage.org/wiki/Kazbegi",
+       "seen": "2026-12-11"
+      },
+      {
+       "name": "ジョージア国立銀行の為替レート（2026年12月10日）",
+       "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+       "seen": "2026-12-11"
+      }
+     ]
+    }
+   ],
+   "rate": "1ラリは約62円。ジョージアのラリ（GEL）は変動相場で、円は100円＝1.6047ラリ・1ユーロ＝2.8128ラリ（2026年12月10日のジョージア国立銀行のレート）で直した。",
+   "rateSrc": [
+    {
+     "name": "ジョージア国立銀行の為替レート（2026年12月10日）",
+     "url": "https://nbg.gov.ge/en/monetary-policy/currency",
+     "seen": "2026-12-11"
+    }
+   ]
+  },
+  "pack": [
+   {
+    "icon": "passport",
+    "label": "パスポート",
+    "why": "日本の人は、査証なしで1年まで滞在できる。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "icon": "jacket",
+    "label": "防寒着",
+    "why": "標高が高く、季節を問わず夜は冷える。",
+    "src": [
+     {
+      "name": "ジョージア国家観光局（georgia.travel）「Kazbegi」",
+      "url": "https://georgia.travel/kazbegi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "icon": "shoes",
+    "label": "歩きやすい靴",
+    "why": "町は傾いた斜面で、舗装されていない道もある。教会へは400m以上を上る。",
+    "src": [
+     {
+      "name": "Wikivoyage「Kazbegi」",
+      "url": "https://en.wikivoyage.org/wiki/Kazbegi",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "icon": "bottle",
+    "label": "水のボトル",
+    "why": "水道の水は、飲むには安全といえない。ボトル入りのミネラルウォーターがすすめられている。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+      "seen": "2026-12-11"
+     }
+    ]
+   },
+   {
+    "icon": "firstaid",
+    "label": "海外旅行の保険",
+    "why": "医療機器は十分でなく、英語が通じる病院はほとんどない。",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+      "seen": "2026-12-11"
+     }
+    ]
+   }
+  ],
+  "climate": {
+   "months": [
+    {
+     "hi": -1.9,
+     "lo": -11.1,
+     "mm": 34
+    },
+    {
+     "hi": -1.5,
+     "lo": -10.7,
+     "mm": 38
+    },
+    {
+     "hi": 2.7,
+     "lo": -6.6,
+     "mm": 66
+    },
+    {
+     "hi": 8.8,
+     "lo": -2.7,
+     "mm": 103
+    },
+    {
+     "hi": 14.2,
+     "lo": 2.5,
+     "mm": 145
+    },
+    {
+     "hi": 17.5,
+     "lo": 5.2,
+     "mm": 132
+    },
+    {
+     "hi": 20.2,
+     "lo": 7.7,
+     "mm": 126
+    },
+    {
+     "hi": 20.2,
+     "lo": 7.7,
+     "mm": 149
+    },
+    {
+     "hi": 16.4,
+     "lo": 3.5,
+     "mm": 82
+    },
+    {
+     "hi": 11.4,
+     "lo": 0.0,
+     "mm": 69
+    },
+    {
+     "hi": 4.4,
+     "lo": -4.3,
+     "mm": 62
+    },
+    {
+     "hi": 0.0,
+     "lo": -8.5,
+     "mm": 37
+    }
+   ],
+   "note": "平均最高と平均最低。ステパンツミンダ（Climate-Data.org の値）",
+   "src": [
+    {
+     "name": "Wikipedia「Stepantsminda」",
+     "url": "https://en.wikipedia.org/wiki/Stepantsminda",
+     "seen": "2026-12-11"
+    }
+   ]
+  },
+  "help": {
+   "calls": [
+    {
+     "num": "112",
+     "label": "警察・救急・消防",
+     "note": "",
+     "src": [
+      {
+       "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+       "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+       "seen": "2026-12-11"
+      }
+     ]
+    }
+   ],
+   "embassy": {
+    "name": "在ジョージア日本国大使館",
+    "address": "64b Ilia Chavchavadze Avenue, Tbilisi 0162（9階）",
+    "tel": "（国番号995）32-275-2111",
+    "note": "大使館はトビリシにある。ステパンツミンダに窓口は無い。",
+    "maps": "https://www.google.com/maps/search/?api=1&query=Embassy+of+Japan+in+Georgia+Tbilisi",
+    "src": [
+     {
+      "name": "外務省 海外安全ホームページ（ジョージア 安全対策基礎データ。2024年9月10日更新）",
+      "url": "https://www.anzen.mofa.go.jp/info/pcsafetymeasure_200.html",
+      "seen": "2026-12-11"
+     }
+    ]
+   }
+  }
+ },
+ "published": "2026-12-11",
+ "updated": "2026-12-11",
+ "hash": "f47675da0a671070"
+}
+/* END GUIDE */;

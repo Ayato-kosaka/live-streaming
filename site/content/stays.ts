@@ -139,7 +139,7 @@ export const STAYS: Stay[] = [
   { country: "azerbaijan", cities: ["baku"], from: "2025-06-29", to: "2025-07-18" },
   {
     country: "georgia",
-    cities: ["トビリシ", "クタイシ", "ズグディディ", "メスティア", "カズベキ", "ボルジョミ", "バトゥミ"],
+    cities: ["トビリシ", "クタイシ", "ズグディディ", "メスティア", "kazbegi", "ボルジョミ", "バトゥミ"],
     from: "2025-07-19",
     to: "2026-04-18",
   },
@@ -158,7 +158,21 @@ export const STAYS: Stay[] = [
      `content/chapters.ts` のコーカサスの `to` と同じ日。
      **人が手で書き入れるのを待たない**——旅の17日間、あやとは画面を直せない
      （`docs/island-misses.md` #24）。 */
-  { country: "georgia", cities: ["トビリシ", "カズベキ"], from: "2026-05-23", to: "2026-09-11" },
+  {
+    country: "georgia",
+    cities: ["トビリシ", "kazbegi"],
+    from: "2026-05-23",
+    to: "2026-09-11",
+    guides: [
+      {
+        name: "ジョージア・カズベキ",
+        city: "kazbegi",
+        /* 頭はカズベキの面の表紙と同じキャッチ（`content/guidebook/georgia-kazbegi.ts` の `lead`）。後ろは面の題と同じ */
+        lead: "コーカサスの峰に抱かれた 山の町 カズベキ。観光ガイドと見どころマップ",
+        icon: "mountain",
+      },
+    ],
+  },
   /* 北欧周遊（2026-09-12 〜 09-27）。**旅程（`content/nordic.ts` の `ROUTE` の `enters` と `DAYS`）から
      出した値**で、`python/stays.py` が旅程から出すものと1日も違わない。境目の日は先に入った国が取る
      （タリン→ヘルシンキ→ストックホルムの 09-19 はフィンランドの1日） */
