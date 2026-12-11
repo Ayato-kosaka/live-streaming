@@ -160,9 +160,9 @@
 400	travel/turkey/istanbul	915字	137KB	travel/turkey/istanbul
 700	travel/turkey/istanbul	567字	72KB	travel/turkey/istanbul
 900	travel/turkey/istanbul	500字	57KB	travel/turkey/istanbul
-400	travel/uk/london	906字	137KB	travel/uk/london
-700	travel/uk/london	594字	79KB	travel/uk/london
-900	travel/uk/london	500字	58KB	travel/uk/london
+400	travel/uk/london	915字	139KB	travel/uk/london
+700	travel/uk/london	595字	79KB	travel/uk/london
+900	travel/uk/london	502字	58KB	travel/uk/london
 400	travel/turkey/istanbul/blue	481字	53KB	travel/turkey/istanbul/blue
 700	travel/turkey/istanbul/blue	386字	36KB	travel/turkey/istanbul/blue
 900	travel/turkey/istanbul/blue	388字	36KB	travel/turkey/istanbul/blue
@@ -316,6 +316,9 @@
 400	travel/uk/bristol/walk	482字	54KB	travel/uk/bristol/walk
 700	travel/uk/bristol/walk	378字	35KB	travel/uk/bristol/walk
 900	travel/uk/bristol/walk	392字	37KB	travel/uk/bristol/walk
+400	travel/uk/london/guard	508字	60KB	travel/uk/london/guard
+700	travel/uk/london/guard	384字	36KB	travel/uk/london/guard
+900	travel/uk/london/guard	392字	38KB	travel/uk/london/guard
 400	travel/belgium/liege/waffle	449字	48KB	travel/belgium/liege/waffle
 700	travel/belgium/liege/waffle	381字	36KB	travel/belgium/liege/waffle
 900	travel/belgium/liege/waffle	398字	39KB	travel/belgium/liege/waffle
