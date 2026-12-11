@@ -27,6 +27,11 @@ TRIP_AREAS = {"gonio": "Gonio", "botanical": "Mtsvane Kontskhi", "makhuntseti": 
               "petra": "Tsikhisdziri", "kobuleti": "Kobuleti"}
 DISH_LOCAL_SRC = "gcuis"
 
+
+def mq(q):
+    """Google の札の名前そのままで探す（街の名前を足さない）。足すと一覧（Results）になる所だけ使う（2026-12-11 に EC2 の Chrome で開いて確かめた）"""
+    return maps_link.search(q, "")
+
 SRC = {
     "wvb": ("Wikivoyage「Batumi」", "https://en.wikivoyage.org/wiki/Batumi"),
     "wvge": ("Wikivoyage「Georgia」", "https://en.wikivoyage.org/wiki/Georgia_(country)"),
@@ -134,7 +139,7 @@ see = [
      "rank": 1, "what": t("海岸ぞいに続く長さ約7kmの遊歩道。自転車道があり、ビーチと、浜にも内陸側にもレストランとバーが並ぶ。", "vb", "wvb"),
      "went": False, **at("boulevard"),
      "info": [{"label": "注意", "text": "安全な地域とされるが、スリに気をつける", "src": s("wvb")}],
-     "maps": maps("Batumi Boulevard"), "links": {"todo": ["boulevard"]},
+     "maps": mq("Batumi Boulevard Park"), "links": {"todo": ["boulevard"]},
      "photo": photo("boulevard", "並木と遊歩道が続くバトゥミ大通り")},
     {"key": "alphabetic", "town": "batumi", "name": "アルファベットタワー", "local": loc("ანბანის კოშკი", "Anbanis k'osh'ki", "o_alphabetic"),
      "rank": 1, "what": t("高さ130mの塔。DNAの二重らせんの形に、ジョージア文字33字（1字4m、アルミ製）を2本の帯で並べた。真ん中に頂上へ上るエレベーターがあり、てっぺんに銀の大きな球がある。", "alph"),
@@ -151,7 +156,7 @@ see = [
      "photo": photo("fountain", "夜に光る、バトゥミの踊る噴水")},
     {"key": "cablecar", "town": "batumi", "name": "アルゴ・ケーブルカー", "local": loc("საბაგირო \"არგო\"", "Sabagiro \"Argo\"", "o_cablecar"),
      "rank": 2, "what": t("標高約250mの近くの丘へ、まっすぐ上るロープウェイ。丘の上にレストランがあり、夜の眺めがいいとされる。", "wvb"),
-     "went": False, **at("cablecar"), "info": [], "maps": maps("Argo Cable Car"), "links": {"todo": ["cablecar"]},
+     "went": False, **at("cablecar"), "info": [], "maps": mq("Argo Cable Car"), "links": {"todo": ["cablecar"]},
      "photo": photo("cablecar", "丘へ上るアルゴ・ケーブルカーのゴンドラ")},
     {"key": "cathedral", "town": "batumi", "name": "聖母大聖堂", "local": loc("ღვთისმშობლის შობის სახელობის საკათედრო ტაძარი", "Ghvtismshoblis shobis sakhelobis sak'atedro t'adzari", "o_cathedral"),
      "rank": 2, "what": t("ジョージア正教の大聖堂。1898〜1903年にカトリック教会として建てた、ゴシック・リバイバルの建物。ソ連の時代は高電圧の研究室になり、1989年に正教会へ移された。", "cath"),
@@ -177,7 +182,7 @@ see = [
      "photo": photo("archaeo", "バトゥミ考古学博物館の建物")},
     {"key": "artmuseum", "town": "batumi", "name": "アジャラ美術館", "local": loc("ხელოვნების მუზეუმი", "Khelovnebis muzeumi", "o_artmuseum"),
      "rank": 3, "what": t("ジョージアと外国の画家の絵・彫刻・装飾美術を展示する国立の美術館。", "wvb"),
-     "went": False, **at("artmuseum"), "info": [], "maps": maps("Adjara State Art Museum"),
+     "went": False, **at("artmuseum"), "info": [], "maps": mq("State Art Museum of Adjara"),
      "photo": photo("artmuseum", "アジャラ美術館の建物")},
     {"key": "park6may", "town": "batumi", "name": "5月6日公園（ヌリゲリ湖）", "local": loc("6 მაისი პარკი", "6 Maisi p'arki", "o_park6may"),
      "rank": 2, "what": t("まん中にヌリゲリ湖がある公園。北のすみに動物園のコーナーがあるが、サルなど狭い檻に入れられた動物がいて、動物好きには向かないとされる。", "wvb"),
@@ -193,11 +198,11 @@ see = [
      "photo": photo("lighthouse", "バトゥミの灯台")},
     {"key": "port", "town": "batumi", "name": "バトゥミ港", "local": loc("ბათუმის საზღვაო ნავსადგური", "Batumis sazghvao navsadguri", "o_port"),
      "rank": 3, "what": t("ジョージアでいちばん大きい、コンテナ・フェリー・一般貨物の港。石油・乾貨・コンテナ・鉄道フェリー・旅客の5つのターミナルを持つ。", "seap"),
-     "went": False, **at("port"), "info": [], "maps": maps("Batumi Sea Port"),
+     "went": False, **at("port"), "info": [], "maps": mq("Batumi Seaport"),
      "photo": photo("port", "バトゥミ港のクレーンと船")},
     {"key": "botanical", "town": "botanical", "name": "バトゥミ植物園（緑の岬）", "local": loc("ბათუმის ბოტანიკური ბაღი", "Batumis botanikuri bagi", "o_botanical"),
      "rank": 1, "what": t("市の北9kmの黒海ぞい「緑の岬（ムツヴァネ・コンツヒ）」にある、広さ108ヘクタールの植物園。旧ソ連でも最大級で、亜熱帯の植物の研究と保存の中心。遊歩道から海が見渡せる。", "bbg", "tripm"),
-     "went": False, **at("botanical"), "info": [], "maps": maps("Batumi Botanical Garden", "botanical"), "links": {"todo": ["botanical"]},
+     "went": False, **at("botanical"), "info": [], "maps": mq("Batumi Botanical Garden"), "links": {"todo": ["botanical"]},
      "photo": photo("botanical", "緑の岬の植物園の木々")},
     {"key": "gonio", "town": "gonio", "name": "ゴニオ要塞（アプサロス）", "local": loc("გონიოს ციხე", "Gonios tsikhe", "o_gonio"),
      "rank": 2, "what": t("バトゥミの南15km、チョロヒ川の河口にあるローマ時代の要塞。トルコ国境から北へ4km。使徒マティアの墓がこの中にあると信じられている（確かめられてはいない）。", "gon"),

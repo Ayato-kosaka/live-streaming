@@ -1534,7 +1534,7 @@
      ]
     }
    ],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Batumi+Boulevard",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Batumi+Boulevard+Park",
    "links": {
     "todo": [
      "boulevard"
@@ -1790,7 +1790,7 @@
     }
    ],
    "info": [],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Argo+Cable+Car+Batumi",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Argo+Cable+Car",
    "links": {
     "todo": [
      "cablecar"
@@ -2166,7 +2166,7 @@
     }
    ],
    "info": [],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Adjara+State+Art+Museum+Batumi",
+   "maps": "https://www.google.com/maps/search/?api=1&query=State+Art+Museum+of+Adjara",
    "photo": {
     "file": "State Art Museum of Adjara.jpg",
     "by": "Yasuhiro Kojima",
@@ -2407,7 +2407,7 @@
     }
    ],
    "info": [],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Batumi+Sea+Port",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Batumi+Seaport",
    "photo": {
     "file": "Batumi Sea Port, Georgia (51304468923).jpg",
     "by": "Andrew Milligan sumo",
@@ -2471,7 +2471,7 @@
     }
    ],
    "info": [],
-   "maps": "https://www.google.com/maps/search/?api=1&query=Batumi+Botanical+Garden+Mtsvane+Kontskhi",
+   "maps": "https://www.google.com/maps/search/?api=1&query=Batumi+Botanical+Garden",
    "links": {
     "todo": [
      "botanical"
