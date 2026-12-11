@@ -521,16 +521,16 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     return p;
   }
   /**
-   * 描き手を作るあいだ（`gate` が在るあいだ）は、絵が届いても、届いたあとの仕事（`.then`）を動かさない。
+   * 描き手を作るあいだ（`buildGate` が在るあいだ）は、絵が届いても、届いたあとの仕事（`.then`）を動かさない。
    * 作る仕事は割れ目ごとに主導権を返す（`slice.ts`）ので、割れ目のあいだに `.then` が先に動くと、
    * まだ宣言していない値を読んで落ちる。**読み込みは今まで通り先に始め**、続きだけを作り終わりまで待たせる
    * （作り終わると同じ順で動く。割れ目が無かった頃は、作り終わるまで動けなかったのと同じ）
    */
-  let gate: Promise<void> | null = null;
+  let buildGate: Promise<void> | null = null;
   let openGate: () => void = () => {};
   function need(url: string, k: number | ((px: number) => number)): Promise<Texture | null> {
     const p = need0(url, k);
-    return gate ? gate.then(() => p) : p;
+    return buildGate ? buildGate.then(() => p) : p;
   }
   const needArt = (a: Art) => need(a.src, a.k);
 
@@ -590,8 +590,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       );
     await Promise.all(first);
   }
-  /* ここから先は、割れ目ごとに主導権を返しながら作る（`slice.ts`）。割れ目のあいだ、絵の続きは動かさない（`gate`） */
-  gate = new Promise<void>((ok) => (openGate = ok));
+  /* ここから先は、割れ目ごとに主導権を返しながら作る（`slice.ts`）。割れ目のあいだ、絵の続きは動かさない（`buildGate`） */
+  buildGate = new Promise<void>((ok) => (openGate = ok));
   sliceStart();
 
   /* ------------------------------------------------------------ 舞台 */
@@ -3314,16 +3314,12 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
      まっすぐ行けるところは升を飛ばす（見通しの効く点まで一直線）。
      押したところ・案内の行き先が木や建物の向こうでも、回りこんで着く。
      升は石の橋が開いたときに引き直す（`openBridges`） */
-  await tick(3317);
   const GW = Math.ceil(WORLD.w / CELL);
-  await tick(3319);
   const GH = Math.ceil(WORLD.h / CELL);
-  await tick(3321);
   const free = new Uint8Array(GW * GH);
   function buildGrid() {
     for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) free[j * GW + i] = clearOf((i + 0.5) * CELL, (j + 0.5) * CELL, 8) ? 1 : 0;
   }
-  await tick(3326);
   buildGrid();
   const cellOf = (x: number, y: number) => [Math.max(0, Math.min(GW - 1, Math.floor(x / CELL))), Math.max(0, Math.min(GH - 1, Math.floor(y / CELL)))];
   function nearestFree(i: number, j: number): number | null {
@@ -3711,9 +3707,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   /* ------------------------------------------------------------ 近づいた遊び場・住人・着いた */
 
-  await tick(3714);
   let focus: string | null = null;
-  await tick(3716);
   let folkNear: FolkV | null = null;
   /** いちばん近い遊び場と、近さ ÷ その届く距離（1 未満なら届いている） */
   function nearestSpot(): { spot: string | null; ratio: number } {
@@ -3758,9 +3752,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
   }
   /** いま決めるボタンが効く畑の区画（柵の中で、足元から区画のまん中まで `BED_REACH` 以内のいちばん近いもの） */
-  await tick(3761);
   let bedFocus: string | null = null;
-  await tick(3763);
   const BED_REACH = 70;
   function bedUnderfoot(): string | null {
     if (!farmDef || geo.farmDist(me.x, me.y) > 0) return null;
@@ -3940,21 +3932,13 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
 
   /* ------------------------------------------------------------ 毎フレーム */
 
-  await tick(3943);
   let raf = 0;
-  await tick(3945);
   let last = performance.now();
-  await tick(3947);
   const born = last;
-  await tick(3949);
   let alive = true;
-  await tick(3951);
   let running = false;
-  await tick(3953);
   let ready = false;
-  await tick(3955);
   let tick = 0;
-  await tick(3957);
   let posterUrl: string | null = null;
   /** 近景の札の濃さ（全景 0・近景 1。切り替えの端の 150ms で出し入れする） */
   function signAlphaNow(now: number): number {
@@ -3974,7 +3958,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
    * ほかで濃さを動かしている物（乗り物・建つ前の姿など）は触らない（濃さが 1 の物だけを透かし、透かした物だけを戻す）
    */
   /** かまどの口が開いたときに舞う布（白い布が回りながら上がって薄れる）。動きを減らす設定では出さない */
-  await tick(3977);
   const cloths: { g: Graphics; t: number }[] = [];
   function clothFly(x: number, y: number) {
     if (reduced?.matches) return;
@@ -4001,7 +3984,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
   }
   /** 近景の上の丸（`GameLive.tsx`）。3つそろうまでは探し直す（あとから出る丸がある） */
-  await tick(4004);
   let hudCache: HTMLElement[] = [];
   function hudEls(): HTMLElement[] {
     if (hudCache.length >= 4 && hudCache.every((e) => e.isConnected)) return hudCache;
@@ -4066,7 +4048,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (i >= 0) owned.splice(i, 1);
     hi.t.destroy(true);
   }
-  await tick(4069);
   let sharpAt = -1e9;
   /**
    * 近景のカメラの周り（画面の外の1画面ぶんまで）に入った建物だけ、元の絵（1単位 10px）に差し替える。
@@ -4098,9 +4079,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     for (const url of [...hiTex.keys()]) if (!keep.has(url)) blunt(url);
   }
 
-  await tick(4101);
   const SEE_A = 0.45;
-  await tick(4103);
   const seeThrough = new Set<Sprite>();
   function stepSeeThrough(dt: number) {
     const k = Math.min(1, dt * 10);
@@ -4274,7 +4253,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
 
   /* 見えていないあいだ（ページを送って島が画面の外・タブが裏）は回さない */
-  await tick(4277);
   let onScreen = true;
   function run() {
     if (running || !alive || document.hidden || !onScreen) return;
@@ -4289,7 +4267,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     keys.clear();
   }
   /* 描き始めを早めるため、60px 手前から「見えている」とする（キーはこれで決めない。`hostOnScreen`） */
-  await tick(4292);
   const io = new IntersectionObserver(
     ([e]) => {
       onScreen = e.isIntersecting;
@@ -4298,29 +4275,21 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     },
     { rootMargin: "60px" },
   );
-  await tick(4301);
   if (!poster) io.observe(host);
   const vis = () => (document.hidden ? stop() : run());
-  await tick(4304);
   document.addEventListener("visibilitychange", vis);
 
   /* 大きさが変わったら描き直す（向き・アドレスバー・キーボード）。 */
-  await tick(4308);
   const ro = new ResizeObserver(() => {
     if (poster) return;
     renderer.resize(vw(), vh());
   });
-  await tick(4313);
   ro.observe(host);
-  await tick(4315);
   lastView = viewNow(performance.now());
-  await tick(4317);
   lastS = vw() / lastView.w;
-  await tick(4319);
   if (poster) setLook({ kind: "ayato" });
 
   /* 確かめる道具の口（モックサーバーのときだけ。interaction.md 7.2 の受け入れを測る） */
-  await tick(4323);
   if (probe) {
     (window as unknown as { __gameCam?: unknown }).__gameCam = {
       /** いま描いている視野・倍率・段・足元の割合 */
@@ -4376,12 +4345,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       },
     };
   }
-  await tick(4379);
   run();
   /* 作り終えた。待たせていた絵の続きを、割れ目が無かった頃と同じ順で動かす */
-  await tick(4382);
-  gate = null;
-  await tick(4384);
+  buildGate = null;
   openGate();
 
   return {
