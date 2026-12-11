@@ -561,6 +561,50 @@
   color: var(--ink-2);
 }
 
+/* ───────── 島をなおしたところへの1行 ───────── */
+
+/* 「見にいく」の終わりに置く、さりげない1行（あやと 2026-12-11。`app/page.tsx` の注）。
+   上の外へ出る口より小さく、絵も一言も持たない。真ん中に寄せて、章の締めの1行に見せる。
+   押せる合図は厚みだけ（docs/island-design.md 3-3）。押しどころは 48px（同 3-2）なので厚みは --pop-d3。
+   色は島の中の行き先の金のふち（.hjoin と同じ）。水色は外へ出る口の色なので使わない（docs/island-world.md 3.2） */
+.hupd {
+  display: grid;
+  grid-template-columns: 22px auto auto 14px;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 48px;
+  margin: 18px auto 0;
+  padding: 6px 14px 6px 12px;
+  border-radius: var(--r-2);
+  background: var(--paper);
+  box-shadow: inset 0 0 0 2px var(--frame),
+    0 var(--pop-d3) 0 var(--frame-dark);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 90ms ease, box-shadow 90ms ease;
+}
+.hupd:active {
+  transform: translateY(4px);
+  box-shadow: inset 0 0 0 2px var(--frame), 0 1px 0 var(--frame-dark);
+}
+.hupd b {
+  font-size: 13.5px;
+  letter-spacing: var(--ls-head);
+}
+/* 日付は添え（`app/updates/updates.css` の .upd-on と同じ考え）。太さは本文の 400——
+   表紙の 700 の束に「/」が無いので、太くすると端末の書体に落ちる（`tools/fonts/weights.json`） */
+.hupd time {
+  font-size: var(--fs-min);
+  font-weight: 400;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.hupd-go {
+  color: var(--ink-2);
+}
+
 /* ───────── 広い画面 ───────── */
 
 @media (min-width: 720px) {
@@ -618,6 +662,7 @@
   .mei-go,
   .shelf-box,
   .hout,
+  .hupd,
   .hjoin-go {
     transition: none;
   }

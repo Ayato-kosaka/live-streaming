@@ -132,7 +132,8 @@ const shut = async () => {
 if (process.env.TALK === "keep") {
   /* **喋りが出るまで待って、そのまま撮る。** 島に降りて9秒すると住人のほうから
      声をかけてきて（folk.ts の CALL_AFTER）、そのあいだ押しどころが全部止まる。
-     「12秒のうち後半が丸ごと 0 になる」のを絵で見せるための撮り方。 */
+     「12秒のうち後半が丸ごと 0 になる」のを絵で見せるための撮り方。
+     **声かけは 2026-12-11 に外した（決定の記録 0072）ので、いまは喋りが出ないまま待ち切って撮る。** */
   for (let i = 0; i < 30; i++) {
     const t = await pg.evaluate(() => document.querySelector(".isle")?.classList.contains("is-talking") ?? false);
     if (t) break;

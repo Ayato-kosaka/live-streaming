@@ -41,7 +41,6 @@ export type Folk = {
   says: string | null;
   queue: number[];
   qi: number;
-  invite: boolean;
   x: number;
   y: number;
   tx: number;
@@ -147,7 +146,6 @@ export function createFolk(
       says: null,
       queue: shuffle(12),
       qi: 0,
-      invite: false,
       x,
       y,
       tx: x,
@@ -302,7 +300,6 @@ export function talkTo(v: Folk, lines: string[], greet?: string) {
   unpair(v);
   v.mood = "wave";
   v.left = 1400;
-  v.invite = false;
   if (greet && !greeted) {
     greeted = true;
     v.says = greet;
@@ -321,54 +318,10 @@ export function hush(v: Folk) {
   v.left = 400;
 }
 
-/**
- * 「話しかけて」の合図を出す人を入れ替える。
- * 全員がいつも合図していると島がうるさいので、数人ずつ順番に回す。
- */
-export function rotateInvites(vs: Folk[], tick: number, canTalk: (v: Folk) => boolean, at = 3) {
-  const able = vs.filter((v) => canTalk(v));
-  able.forEach((v) => {
-    v.invite = false;
-  });
-  if (!able.length) return;
-  // まだ話していない人を先に回す。同じ人ばかり合図していると、
-  // 島を一周しても聞ける話が増えない
-  const fresh = able.filter((v) => v.qi === 0);
-  const pool = fresh.length >= at ? fresh : able;
-  for (let k = 0; k < at; k++) {
-    const v = pool[(tick * at + k) % pool.length];
-    if (v && !v.says) v.invite = true;
-  }
-}
-
-/** そのページで、もう向こうから声をかけたか */
-let called = false;
-/** 島に降りてから、声をかけるまでの間（ミリ秒） */
-const CALL_AFTER = 9000;
-/** どれだけ近づいたら声をかけるか（ワールド単位） */
-const CALL_NEAR = 96;
-
-/**
- * すぐそばまで来た人に、向こうから声をかけたい住人。いなければ null。
- *
- * 「参加してください」と呼びかけても誰も押さない。**こちらから声をかけて、
- * 応じてもらう**（`docs/island-play.md` 3つの原理の3番）。1来訪に1回だけ。
- */
-export function callOut(vs: Folk[], me: { x: number; y: number }, sinceMs: number): Folk | null {
-  if (called || greeted || sinceMs < CALL_AFTER) return null;
-  for (const v of vs) {
-    if (!v.invite || v.says) continue;
-    if (Math.hypot(v.x - me.x, (v.y - me.y) * 1.3) > CALL_NEAR) continue;
-    called = true;
-    return v;
-  }
-  return null;
-}
-
-/** 島を移ったら、挨拶と声かけの控えをまっさらにする */
+/** 島を移ったら、挨拶の控えをまっさらにする。
+ *  住人の側からは話しかけない（あやと 2026-12-11。決定の記録 0072）。話すのは押したときだけ */
 export function resetTalk() {
   greeted = false;
-  called = false;
   pairLeft = 0;
 }
 

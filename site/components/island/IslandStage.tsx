@@ -9,7 +9,7 @@ import { Sprite, spriteWidth } from "./Sprite";
 import { AYATO_HOME, BY_DEPTH as DOORS, GRASS_INSET, ISLAND, SPOTS, type Spot, type SpotId } from "./layout";
 import { inset, insideRadii, rng } from "./geometry";
 import { LIVE, UI } from "@/content/voice";
-import { hasVoice, linesOf } from "@/content/chatter";
+import { linesOf } from "@/content/chatter";
 import { Gull } from "./Guide";
 import Today from "@/components/today/Today";
 import { rememberVisit, VISITED } from "@/components/today/visit";
@@ -29,12 +29,10 @@ import Say from "@/components/ui/Say";
 import { nights } from "@/content/nights";
 import { opensByItself, todayNews, YOUTUBE, type TodayNews } from "@/lib/todayNews";
 import {
-  callOut,
   createVillagers,
   stepVillagers,
   talkTo,
   hush,
-  rotateInvites,
   villagerAt,
   villagerPose,
   type Resident,
@@ -402,27 +400,8 @@ export default function IslandStage({ residents = [] }: { residents?: Resident[]
   const skipArrive = useRef(false);
   /** 建物に入るときの立ち位置。戻ってきたらここから始める */
   const leaveAt = useRef<{ x: number; y: number } | null>(null);
-  /**
-   * 島に降り立った時刻。住人が向こうから声をかけるまでの間を数えるのに使う。
-   * まだ降りていないあいだは Infinity にしておく。
-   * 引き算が -Infinity になって、条件が勝手に成立しない。
-   */
-  const landedAt = useRef(Infinity);
-  /**
-   * この来訪で、島のほうから一度でも口を開いたか。
-   *
-   * **1回の来訪で、向こうから話しかけてくるのは1回だけ。**
-   * カモメの名乗り（初めて来た人）と、住人の「はじめまして／久しぶり」は
-   * どちらも「世界のほうが先に口を開く」仕掛けで、狙っている相手が違う。
-   *   カモメ … 初めて来た人。この人が誰で何をしているかに答える
-   *   住人   … 2回目以降の人。前に来たことを覚えている、を伝える
-   * 初めての人には両方あたるので、そこだけカモメを優先して住人を黙らせる。
-   * 10秒のあいだに知らない相手が2回話しかけてくるのは、島ではなく客引きになる。
-   */
-  const spokeFirst = useRef(false);
   const dice = useRef(rng(777));
   const clock = useRef(0);
-  const inviteSlot = useRef(-1);
   const boxRef = useRef(box);
   boxRef.current = box;
   /* 毎フレームの計算が見るものは ref に置く。state を見に行くと、
@@ -583,22 +562,14 @@ export default function IslandStage({ residents = [] }: { residents?: Resident[]
       skipArrive.current = true;
       snapCam.current = true;
       setArriving(false);
-      landedAt.current = performance.now();
       remember();
-      if (greet) {
-        spokeFirst.current = true;
-        setTalking({ i: GUIDE, text: greeting() });
-      }
+      if (greet) setTalking({ i: GUIDE, text: greeting() });
       return;
     }
     const t = setTimeout(() => {
       setArriving(false);
-      landedAt.current = performance.now();
       remember();
-      if (greet) {
-        spokeFirst.current = true;
-        setTalking({ i: GUIDE, text: greeting() });
-      }
+      if (greet) setTalking({ i: GUIDE, text: greeting() });
     }, 3000);
     return () => clearTimeout(t);
   }, []);
@@ -817,11 +788,6 @@ export default function IslandStage({ residents = [] }: { residents?: Resident[]
         stepVillagers(villagers, castWait, dice.current);
         castWait = 0;
       }
-      const slot = Math.floor(t / 9000);
-      if (slot !== inviteSlot.current) {
-        inviteSlot.current = slot;
-        rotateInvites(villagers, slot, (v) => hasVoice(v.icon));
-      }
 
       // --- あやたを動かす ---
       const me = avatar.current;
@@ -860,17 +826,8 @@ export default function IslandStage({ residents = [] }: { residents?: Resident[]
       }
       setAyatoDir(ayatoRef.current, turn.current.dir);
 
-      /* --- 向こうから口を開く ---
-         そばに来た人に、住人のほうから声をかける（`docs/island-play.md` 3つの原理の3番）。
-         条件が3つそろった1回だけで、あとは毎回 null が返るので毎フレーム呼んでよい。
-         カモメが名乗った来訪では黙ってもらう（向こうから話しかけるのは1来訪に1回）。 */
-      if (!spokeFirst.current) {
-        const who = callOut(villagers, avatar.current, t - landedAt.current);
-        if (who) {
-          spokeFirst.current = true;
-          openTalkRef.current?.(villagers.indexOf(who));
-        }
-      }
+      /* 住人の側からは話しかけない。話すのは、押してそばまで歩いたときだけ
+         （あやと 2026-12-11。決定の記録 0072・`docs/island-design.md` 3章の6） */
 
       // --- 話しかけに行った相手のそばまで来たか ---
       if (walkingTo.current !== null) {
@@ -1086,7 +1043,7 @@ export default function IslandStage({ residents = [] }: { residents?: Resident[]
         if (w) {
           w.style.display = off ? "none" : "";
           // 合図を出しているかどうかは、絵に出さない（足元の光をやめた）。
-          // 誰が話したがっているかは、その人が向こうから口を開くことで伝わる。
+          // 12人とも押せば話せるので、選ぶための印は要らない（住人の側からは話しかけない。0072）。
           if (!off) w.style.transform = `translate(${sx(v.x).toFixed(1)}px, ${sy(v.y).toFixed(1)}px)`;
         }
       }
