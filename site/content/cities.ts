@@ -95,7 +95,7 @@ export const CITIES: CityRow[] = [
   { country: "uk", slug: "bristol", name: "ブリストル", entry: true },
   /* 行った街（2025-03-21〜03-27）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。公開前の印を付けておき、運営が出すときに外す */
   /* 行った街（2024-11-13〜11-18。ヨーロッパ周遊の1回目）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。公開前の印を付けておき、運営が出すときに外す */
-  { country: "belgium", slug: "brussels", name: "ブリュッセル", entry: true, draft: true },
+  { country: "belgium", slug: "brussels", name: "ブリュッセル", entry: true },
   { country: "belgium", slug: "liege", name: "リエージュ", entry: true },
   /* 行った街（2025-03-28〜03-30 のうちケルン）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。
      2026-12-10 に公開した（#1615）。ベルリン（2024-12）は別の行 */
