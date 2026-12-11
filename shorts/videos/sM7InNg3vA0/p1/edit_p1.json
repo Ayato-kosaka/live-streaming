@@ -8,12 +8,12 @@
    "footage": "f9b29bf788"
   },
   "c08": {
-   "path": "/dev/shm/w1664/ingest/sM7InNg3vA0/clips/08_1-49-00_1-56-30.mp4",
+   "path": "/dev/shm/m1664/sM7InNg3vA0/clips/08_1-49-00_1-56-30.mp4",
    "watermark": "prism_live",
    "t0": 6540.0
   },
   "c2_01": {
-   "path": "/dev/shm/w1664/art/01_fred_kitchen.mp4",
+   "path": "/dev/shm/tmp/cas/8c5ab618b91f8c8ec0cd59fa85ab28ab232cd42c0765e9ff9d32da5a536bbb3d.mp4",
    "watermark": "prism_live",
    "t0": 0.0
   },
@@ -21,7 +21,7 @@
    "footage": "feb20a6018"
   },
   "c05": {
-   "path": "/dev/shm/w1664/ingest/sM7InNg3vA0/clips/05_0-57-15_1-00-45.mp4",
+   "path": "/dev/shm/m1664/sM7InNg3vA0/clips/05_0-57-15_1-00-45.mp4",
    "watermark": "prism_live",
    "t0": 3435.0
   },
@@ -32,17 +32,17 @@
    "footage": "f4e87e93e0"
   },
   "c2_02": {
-   "path": "/dev/shm/w1664/art/02_pot_done.mp4",
+   "path": "/dev/shm/tmp/cas/2352aa250cc504cdc0c9758d42f4de013474ee7a976b66e1866a14494baf2b07.mp4",
    "watermark": "prism_live",
    "t0": 60.0
   },
   "c07": {
-   "path": "/dev/shm/w1664/ingest/sM7InNg3vA0/clips/07_1-18-15_1-21-00.mp4",
+   "path": "/dev/shm/m1664/sM7InNg3vA0/clips/07_1-18-15_1-21-00.mp4",
    "watermark": "prism_live",
    "t0": 4695.0
   },
   "c2_03": {
-   "path": "/dev/shm/w1664/art/03_bowl_rice.mp4",
+   "path": "/dev/shm/tmp/cas/24deb4d7c0c023e6dd94fc8d4e961df156602bfa73f6e85923168c70a2765d6c.mp4",
    "watermark": "prism_live",
    "t0": 120.0
   }
@@ -80,7 +80,7 @@
   {
    "src": "c05",
    "in": 5700,
-   "out": 5738,
+   "out": 5744,
    "row": 2,
    "note": "鍋の鶏肉",
    "shows": "鍋の鶏肉と白菜（湯気の無い秒）"
@@ -88,7 +88,7 @@
   {
    "src": "f_feb20a6018",
    "in": 0,
-   "out": 46,
+   "out": 54,
    "row": 2,
    "note": "あやとが撮った動画（0:22）。鶏肉の袋が写る",
    "shows": "ネギと醤油と袋の鶏肉・白菜",
@@ -112,27 +112,29 @@
    "kind": "footage"
   },
   {
-   "src": "c05",
-   "in": 1740,
-   "out": 1777,
    "row": 4,
-   "zoom": {
-    "from": 1.0,
-    "to": 1.12,
-    "x": 0.5,
-    "y": 0.3
-   },
-   "note": "閉まらない",
-   "shows": "圧力鍋の蓋と格闘する手"
-  },
-  {
    "src": "f_f51f468683",
    "in": 72,
-   "out": 109,
+   "out": 107,
+   "kind": "footage",
+   "shows": "背の高い圧力鍋（本体）に割り下を注ぐ（あやとが撮った動画）",
+   "note": "「圧力鍋に替えたら」。圧力鍋の本体がいちばんくっきり写る画"
+  },
+  {
    "row": 4,
-   "note": "あやとが撮った動画（0:51）。圧力鍋が写る",
-   "shows": "背の高い圧力鍋に割り下を注ぐ",
-   "kind": "footage"
+   "src": "c05",
+   "in": 1290,
+   "out": 1329,
+   "zoom": {
+    "from": 1.75,
+    "to": 1.95,
+    "x": 0.35,
+    "y": 0.27,
+    "sx": 0.5,
+    "sy": 0.45
+   },
+   "shows": "圧力鍋の蓋を押し込んでも閉まらない手",
+   "note": "「その蓋が閉まらへん」。配信 0:57:58。手前の野菜の鍋を外し、圧力鍋と蓋だけに寄せる"
   },
   {
    "src": "c05",
@@ -171,26 +173,12 @@
    "shows": "タオルで鍋をつかむ手"
   },
   {
+   "row": 7,
    "src": "c05",
-   "in": 5160,
-   "out": 5204,
-   "row": 7,
-   "note": "全部移す",
-   "shows": "圧力鍋から大きい鍋に注ぐ"
-  },
-  {
-   "src": "c2_02",
-   "in": 15,
-   "out": 58,
-   "shows": "大きい鍋のすき焼き・春雨と白菜（あやとが撮った写真）",
-   "row": 7,
-   "kind": "card",
-   "zoom": {
-    "from": 1.34,
-    "to": 1.5,
-    "x": 0.5,
-    "y": 0.62
-   }
+   "in": 5325,
+   "out": 5412,
+   "shows": "圧力鍋を傾けて、中身を全部大きい鍋に注ぐ・注ぎ終えて圧力鍋を上げる",
+   "note": "配信 1:00:12.5〜1:00:15.4。移している所そのもの"
   },
   {
    "src": "f_f9b29bf788",
@@ -327,105 +315,117 @@
   "lines": [
    {
     "text": "人生初のすき焼きを、ルーマニアの友達に作ったら「料理の達人」って言われた！",
-    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/01.wav",
     "tts_text": "[excited]人生初のすき焼きを、ルーマニアの友達に作ったら「料理の達人」って言われた！",
     "caption": "",
-    "at": 0
+    "at": 0,
+    "file": "/dev/shm/tmp/cas/c6514017b1d26b063fa06d4835331b537a02f42c0eb40b9d289d2c67ac8f802b.wav",
+    "baked": true
    },
    {
     "text": "友達フレッドに、料理うまいとこ見せたい！",
-    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/02.wav",
     "tts_text": "[happy]友達フレッドに、料理うまいとこ見せたい！",
-    "at": 128
+    "at": 128,
+    "file": "/dev/shm/tmp/cas/1635de15ed5ca977d6e0e40d0bfa336e1d84001fed328cb20e72e3e77b60c414.wav",
+    "baked": true
    },
    {
-    "text": "牛肉は鶏の5倍ぐらいするから、鶏肉で作る。",
-    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/03.wav",
-    "tts_text": "[confident]牛肉は鶏の5倍ぐらいするから、鶏肉で作る。",
+    "text": "牛肉は鶏肉の5倍くらいの値段するから、鶏肉で作る。",
+    "audio": "/tmp/claude-0/s/130715366494/scratchpad/f1664/voice/out/p1/03.wav",
+    "tts_text": "[confident]牛肉は鶏肉の5倍くらいの値段するから、鶏肉で作る。",
     "at": 197
    },
    {
     "text": "初めてやから、教わった通りに蓋して煮たい。でも、合う蓋が無い。",
-    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/04.wav",
     "tts_text": "[worried]初めてやから、教わった通りに蓋して煮たい。でも、合う蓋が無い。",
-    "at": 281
+    "at": 295,
+    "file": "/dev/shm/tmp/cas/480649d4e78002637d3df8a55ffc7609801c2f7cba56843f5f2c53a26939ef1e.wav",
+    "baked": true
    },
    {
     "text": "圧力鍋に替えたら、その蓋が閉まらへん…",
-    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/05.wav",
     "tts_text": "[nervous]圧力鍋に替えたら、その蓋が閉まらへん…",
-    "at": 396
+    "at": 410,
+    "file": "/dev/shm/tmp/cas/b1a8217e09e5c1c01c192a71b66770b9d2de098d053531c93729b3d64e801b9a.wav",
+    "baked": true
    },
    {
     "text": "蓋と格闘してたら、なんか燃えてる！？",
     "orig_voice": true,
-    "file": "edit_p1.narr/orig_p1_05.wav",
-    "at": 470,
+    "file": "/dev/shm/tmp/cas/b1b7c9dd03f07734f505c1b77d8bc85feec7d4d2b304f625ebd5e1fc6a8e174a.wav",
+    "at": 484,
     "mood": "tense_shake"
    },
    {
     "text": "燃えてたのは、タオルやった…",
-    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/07.wav",
     "tts_text": "[embarrassed]燃えてたのは、タオルやった…",
-    "at": 582
+    "at": 596,
+    "file": "/dev/shm/tmp/cas/3875b05f95713e3f2c705d6e99dc979075f718c39707bb2437afd7c5114fa10b.wav",
+    "baked": true
    },
    {
     "text": "もう圧力鍋はやめて、大きい鍋に全部移した！",
-    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/08.wav",
     "tts_text": "[relaxed]もう圧力鍋はやめて、大きい鍋に全部移した！",
-    "at": 639
+    "at": 653,
+    "file": "/dev/shm/tmp/cas/422f11be19d04f6eb6ee470a187f7d932df511c7bf6cde1d3da9220d0b3a962b.wav",
+    "baked": true
    },
    {
     "text": "ここまで、味はいい感じやった。",
-    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/09.wav",
     "tts_text": "[satisfied]ここまで、味はいい感じやった。",
-    "at": 726
+    "at": 740,
+    "file": "/dev/shm/tmp/cas/1ce9a0d88a3a12af8c2b5b7baab5c095596b33dba4d0e68439950ce2310207a5.wav",
+    "baked": true
    },
    {
     "text": "なのに、醤油が余ってたから全部入れて、味見したら…",
-    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/10.wav",
     "tts_text": "[curious]なのに、醤油が余ってたから全部入れて、味見したら…",
-    "at": 784
+    "at": 798,
+    "file": "/dev/shm/tmp/cas/318c97b45f7997315b1b847fecb8340182ba2c26905fe93c522323d2261380ff.wav",
+    "baked": true
    },
    {
     "text": "めっちゃ醤油の味する！",
     "orig_voice": true,
-    "file": "edit_p1.narr/orig_p1_10.wav",
-    "at": 874,
+    "file": "/dev/shm/tmp/cas/be9ac701983fb879d33821ea5a4aed76f5a739a62a881550b99e7c70cd9761a0.wav",
+    "at": 888,
     "mood": "tense_tilt"
    },
    {
     "text": "蜂蜜を足して、なんとか味をごまかす。",
-    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/12.wav",
     "tts_text": "[determined]蜂蜜を足して、なんとか味をごまかす。",
-    "at": 986
+    "at": 1000,
+    "file": "/dev/shm/tmp/cas/f561e368826f963762f81407f5af501dfe02a9bbb730042bdf13f257d4f2202a.wav",
+    "baked": true
    },
    {
     "text": "食べたフレッドが、「もう料理の達人だよ」って！",
-    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/13.wav",
     "tts_text": "[delighted]食べたフレッドが、「もう料理の達人だよ」って！",
-    "at": 1055,
-    "mood": "up_pop"
+    "at": 1069,
+    "mood": "up_pop",
+    "file": "/dev/shm/tmp/cas/328bc5e680d75753c53213baa5dd9ee48faf47b2ea91699596a7df7d2112156d.wav",
+    "baked": true
    },
    {
     "text": "いや、すごいのは僕じゃなくて、すき焼きなんよ！",
-    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/14.wav",
     "tts_text": "[embarrassed]いや、すごいのは僕じゃなくて、すき焼きなんよ！",
-    "at": 1137
+    "at": 1151,
+    "file": "/dev/shm/tmp/cas/e77f83654c6a20790193d90553a55650d54bbc481577a0f54f6ff05587f4d821.wav",
+    "baked": true
    },
    {
     "text": "みんなは、海外で日本料理作ったことある？",
-    "audio": "/dev/shm/w1664/voice/sm7-p1-v1/p1/15.wav",
     "tts_text": "[curious]みんなは、海外で日本料理作ったことある？",
-    "at": 1220
+    "at": 1234,
+    "file": "/dev/shm/tmp/cas/a9ac24e99d6c75f8e0d483b574e294882e86411fb94eec8716eb315b554f3ddb.wav",
+    "baked": true
    }
   ]
  },
  "meta": {
   "spec": "/dev/shm/w1664/repo/shorts/videos/sM7InNg3vA0/p1/spec.json",
   "fps": 30,
-  "frames": 1310,
-  "seconds": 43.667,
+  "frames": 1324,
+  "seconds": 44.133,
   "rows": [
    {
     "row": 0,
@@ -453,18 +453,18 @@
    {
     "row": 2,
     "from": 197,
-    "frames": 84,
-    "voice_frames": 76,
+    "frames": 98,
+    "voice_frames": 90,
     "cuts": [
      "feb20a6018 0.00+1.53s",
      "1:00:19.5+1.27s"
     ],
-    "line": "牛肉は鶏の5倍ぐらいするから、鶏肉で作る。",
+    "line": "牛肉は鶏肉の5倍くらいの値段するから、鶏肉で作る。",
     "telop": null
    },
    {
     "row": 3,
-    "from": 281,
+    "from": 295,
     "frames": 115,
     "voice_frames": 107,
     "cuts": [
@@ -476,19 +476,19 @@
    },
    {
     "row": 4,
-    "from": 396,
+    "from": 410,
     "frames": 74,
     "voice_frames": 66,
     "cuts": [
-     "f51f468683 2.40+1.23s",
-     "0:58:13.0+1.23s"
+     "f51f468683 2.40+1.17s",
+     "0:57:58.0+1.30s"
     ],
     "line": "圧力鍋に替えたら、その蓋が閉まらへん…",
     "telop": null
    },
    {
     "row": 5,
-    "from": 470,
+    "from": 484,
     "frames": 112,
     "voice_frames": 104,
     "cuts": [
@@ -501,7 +501,7 @@
    },
    {
     "row": 6,
-    "from": 582,
+    "from": 596,
     "frames": 57,
     "voice_frames": 49,
     "cuts": [
@@ -512,19 +512,18 @@
    },
    {
     "row": 7,
-    "from": 639,
+    "from": 653,
     "frames": 87,
     "voice_frames": 79,
     "cuts": [
-     "1:00:07.0+1.47s",
-     "f4e87e93e0 0.00+1.43s"
+     "1:00:12.5+2.90s"
     ],
     "line": "もう圧力鍋はやめて、大きい鍋に全部移した！",
     "telop": null
    },
    {
     "row": 8,
-    "from": 726,
+    "from": 740,
     "frames": 58,
     "voice_frames": 50,
     "cuts": [
@@ -535,7 +534,7 @@
    },
    {
     "row": 9,
-    "from": 784,
+    "from": 798,
     "frames": 90,
     "voice_frames": 82,
     "cuts": [
@@ -547,7 +546,7 @@
    },
    {
     "row": 10,
-    "from": 874,
+    "from": 888,
     "frames": 112,
     "voice_frames": 104,
     "cuts": [
@@ -560,7 +559,7 @@
    },
    {
     "row": 11,
-    "from": 986,
+    "from": 1000,
     "frames": 69,
     "voice_frames": 61,
     "cuts": [
@@ -572,7 +571,7 @@
    },
    {
     "row": 12,
-    "from": 1055,
+    "from": 1069,
     "frames": 82,
     "voice_frames": 74,
     "cuts": [
@@ -583,7 +582,7 @@
    },
    {
     "row": 13,
-    "from": 1137,
+    "from": 1151,
     "frames": 83,
     "voice_frames": 75,
     "cuts": [
@@ -594,7 +593,7 @@
    },
    {
     "row": 14,
-    "from": 1220,
+    "from": 1234,
     "frames": 90,
     "voice_frames": 67,
     "cuts": [
@@ -617,7 +616,7 @@
   }
  },
  "bgm": {
-  "path": "/dev/shm/w1664/bgm/pocket_csikos.mp3",
+  "path": "/dev/shm/tmp/cas/3a7d863ae14207dedc5ddd1c611dd3c4ea8e9a719c55347f80d96fc9084c62eb.mp3",
   "db": 0.0
  }
 }

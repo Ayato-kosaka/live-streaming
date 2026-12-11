@@ -21,10 +21,10 @@
   "key": "p1/03",
   "plan": "p1",
   "n": 3,
-  "caption": "牛肉は鶏の5倍ぐらいするから、鶏肉で作る。",
+  "caption": "牛肉は鶏肉の5倍くらいの値段するから、鶏肉で作る。",
   "emotion": "confident",
-  "tts_text": "[confident]牛肉は鶏の5倍ぐらいするから、鶏肉で作る。",
-  "bytes": 72
+  "tts_text": "[confident]牛肉は鶏肉の5倍くらいの値段するから、鶏肉で作る。",
+  "bytes": 84
  },
  {
   "key": "p1/04",
