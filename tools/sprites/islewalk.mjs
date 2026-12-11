@@ -302,7 +302,15 @@ const urlOf = (path) => {
   return u + (u.includes("?") ? "&" : "?") + "gamemock=1";
 };
 
+/**
+ * 面を開く。開き直すときは、いちど空のページを挟む（2026-12-11。run 48800473927）。
+ * 決めるボタンで扉に入った直後は、まだ同じ道（`/`）に居ることがある。そこへ同じ道で開き直すと、ブラウザは読み直しとして
+ * 履歴の状態（近景の段と入った扉の控え）を残し、島は「戻るで扉の前へ帰ってきた」（`backStack.ts` の `doorBack`）として
+ * 自分で近景へ降り始める。そのあいだ「島を歩く」は組み立て中（`aria-disabled`）で押せず、遅い CI の 1280×800 では
+ * 組み立てが 30 秒を超えて落ちていた。測りたいのは表紙からなので、履歴を持ち越さない
+ */
 async function open(p, path) {
+  if (p.url() !== "about:blank") await p.goto("about:blank").catch(() => {});
   await p.goto(urlOf(path), { waitUntil: "load", timeout: 60000 }).catch(() => {});
   await p.waitForSelector(".gi-frame", { timeout: 30000 });
 }
