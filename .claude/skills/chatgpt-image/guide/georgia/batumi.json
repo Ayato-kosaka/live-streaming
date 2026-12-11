@@ -277,7 +277,7 @@
           "タワー"
         ],
         "x": 0.55,
-        "y": 0.4
+        "y": 0.47
       },
       {
         "id": "alinino",
@@ -378,7 +378,7 @@
           "https://en.wikivoyage.org/wiki/Batumi"
         ],
         "x": 0.3,
-        "y": 0.28,
+        "y": 0.33,
         "dir": "n"
       },
       {
@@ -404,7 +404,7 @@
           "https://en.wikivoyage.org/wiki/Batumi"
         ],
         "x": 0.95,
-        "y": 0.29,
+        "y": 0.31,
         "dir": "e"
       },
       {
