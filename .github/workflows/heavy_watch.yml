@@ -672,6 +672,29 @@ jobs:
           echo "── reachwatch 終了コード ${rc}"
           exit "$rc"
 
+      # **押せそうに見えて何も起きない、を数える**（`tools/sprites/gametap.mjs`。G-155・決定の記録 0074・記録 #372）。
+      #
+      # オーナーの指摘（2026-12-11）「押せない場所が多い。…建設前オブジェがないのでバグってるように見える」で、
+      # 島のくらしの建物・名所の区画・遊び場を近景と全景（390・1280幅）で1つずつ押すと、何も起きないものが 71件あった。
+      # 0件にしたのを、毎晩ここで守る。道具は本物を数える前に対照（雪原 → 何も起きない・街の入口 → 反応あり）を
+      # 当て、外れたら 2 で落ちる。手元で 248秒（2026-12-11）。上の reachwatch が赤くても回す
+      - name: 押せそうに見えて何も起きないを数える（島のくらし）
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        run: |
+          set -uo pipefail
+          python3 -m http.server 4216 --directory site/.next-ci >/tmp/serve-gt.log 2>&1 &
+          sv=$!
+          trap 'kill "$sv" 2>/dev/null || true' EXIT
+          for _ in $(seq 30); do
+            curl -sf -o /dev/null "http://127.0.0.1:4216/index.html" && break
+            sleep 1
+          done
+          rc=0
+          ORIGIN=http://127.0.0.1:4216 node tools/sprites/gametap.mjs || rc=$?
+          echo "── gametap 終了コード ${rc}"
+          exit "$rc"
+
 
   # **遊ぶ島の記憶の予算**（`tools/sprites/gamemem.mjs`。決定の記録 0076）。
   #
