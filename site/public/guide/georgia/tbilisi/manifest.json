@@ -112,7 +112,7 @@
     ],
     "local": "ჭუღურეთი",
     "color": "#bfe3d0",
-    "x": 0.67,
+    "x": 0.44,
     "y": 0.34,
     "source": [
      "https://eurasia.travel/ja/georgia/tbilisi/",
@@ -157,7 +157,7 @@
      "https://en.wikivoyage.org/wiki/Tbilisi"
     ],
     "x": 0.2,
-    "y": 0.1,
+    "y": 0.2,
     "dir": "n"
    },
    {
@@ -169,8 +169,8 @@
     "source": [
      "https://en.wikivoyage.org/wiki/Tbilisi"
     ],
-    "x": 0.78,
-    "y": 0.1,
+    "x": 0.85,
+    "y": 0.2,
     "dir": "n"
    },
    {
@@ -183,7 +183,7 @@
      "https://en.wikivoyage.org/wiki/Kakheti"
     ],
     "x": 0.95,
-    "y": 0.3,
+    "y": 0.33,
     "dir": "e"
    }
   ],
@@ -232,13 +232,6 @@
     "x": 0.5,
     "y": 0.645,
     "w": 0.2433,
-    "h": 0.0407
-   },
-   {
-    "name": "デゼルテリ市場",
-    "x": 0.65,
-    "y": 0.255,
-    "w": 0.2167,
     "h": 0.0407
    },
    {
