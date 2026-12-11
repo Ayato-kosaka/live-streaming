@@ -1,0 +1,9 @@
+ognight 終了コード=0
+ site/public/og.png          | Bin 550986 -> 934578 bytes
+ tools/sprites/og-stamp.json |  19 +++++++------------
+ 2 files changed, 7 insertions(+), 12 deletions(-)
+ognight 2回目 終了コード=0
+116:字は前のままです。絵は据え置きます（og-stamp.json）
+BREAK=gameless 終了コード=2
+根っこ無し 終了コード=2
+island.mjs 終了コード=1
