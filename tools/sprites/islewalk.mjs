@@ -487,7 +487,9 @@ async function run(ctx, view, plant) {
     const [x0, y0, x1, y1] = hb.b;
     const cx = o.ox + (x0 + x1) / 2;
     const cy = o.oy + (y0 + y1) / 2;
-    const pt = await surfacePoint([[cx, cy], [cx, cy + (y1 - y0) * 0.2], [cx, cy - (y1 - y0) * 0.2], [cx - (x1 - x0) * 0.25, cy], [cx + (x1 - x0) * 0.25, cy]]);
+    const pt = await surfacePoint([[cx, cy], [cx, cy + (y1 - y0) * 0.2], [cx, cy - (y1 - y0) * 0.2], [cx - (x1 - x0) * 0.25, cy], [cx + (x1 - x0) * 0.25, cy],
+      /* 上のまん中の帯が建物の真ん中に掛かる広い枠でも押せる点を探せるよう、建物の下のほうも候補にする（点を探すだけ。判定は変えない） */
+      [cx, y1 - (y1 - y0) * 0.12], [cx, y1 - (y1 - y0) * 0.3], [cx - (x1 - x0) * 0.25, y1 - (y1 - y0) * 0.2], [cx + (x1 - x0) * 0.25, y1 - (y1 - y0) * 0.2]]);
     if (!pt) continue;
     houses++;
     await pressed(`建物（${id.slice(5)}）`, pt[0], pt[1]);
