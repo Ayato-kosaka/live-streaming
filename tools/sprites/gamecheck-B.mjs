@@ -17,7 +17,7 @@
  * 1. 全景: 描き手の倍率と中心が、引きの解（`farLayout`）と ±0.5 単位で合う。いまの定義の外形と、
  *    並びの正本（layout.json）の外形の両方で解いて渡す（`setFar`）
  * 2. 近景（降り立つ点）: あやとの絵の高さ 101±2px / 147±2px、390 で広場の目印の頂が画面に入る
- * 3. 配信の家の前（1280）: 持ち上げで足元 ≥ 0.70、屋根の 8 単位上が画面に入る
+ * 3. 配信の家の前（1280）: 足元は動かない（0.62 のまま。屋根を入れる持ち上げはしない。island-design 3章の原則 B）。屋根の切れは参考
  * 4. 切り替え: 200ms の途中を撮る・400±50ms・動きを減らす設定では1フレーム
  * 5. 全景で押す: 市場 → 市場の立つ所へ近景で降りる、家の絵 → 何も起きない
  * 6. 住人: 近づくと onFolk、離れると null、talk(icon) で止まってカメラが2人のまん中へ
@@ -208,7 +208,7 @@ async function checkNear() {
   }
 }
 
-/* ------------------------------------------------------------ 3. 配信の家の前（持ち上げ） */
+/* ------------------------------------------------------------ 3. 配信の家の前（足元は動かない） */
 
 async function checkLift() {
   for (const [W, H] of FRAMES) {
@@ -222,14 +222,13 @@ async function checkLift() {
     });
     const roof = a.p.y - a.p.h - 8;
     const onScreen = roof >= a.c.y0;
-    const sotNeed = ((SOT.streams.y + SOT.streams.stand - (SOT.streams.y - SOT.streams.h - 8)) * a.w.s) / a.c.H;
-    const ok = a.c.lift === "town:streams" && a.c.foot >= 0.7 - 1e-3 && onScreen;
+    const ok = Math.abs(a.c.foot - 0.62) < 1e-3;
     row(
-      "3 配信の家の前 持ち上げ",
+      "3 配信の家の前 足元は動かない",
       `${W}x${a.c.H}`,
-      W < 640 ? (onScreen ? "参考" : false) : ok ? true : onScreen ? "一部" : false,
-      `焦点 ${a.c.lift}・足元 ${r3(a.c.foot)}・屋根の8単位上 y=${r1(roof)} / 画面の上 y=${r1(a.c.y0)} → ${onScreen ? "入る" : "切れる"}（いまの定義の家は背 ${a.p.h}）／正本の家（背 175）で屋根を入れるのに要る足元 ${r3(sotNeed)}`,
-      W < 640 ? "（1280 の行が基準）" : "足元 ≥ 0.70・屋根の8単位上が入る",
+      ok ? true : false,
+      `足元 ${r3(a.c.foot)}（広場と同じ 0.62 であること）・屋根の8単位上 y=${r1(roof)} / 画面の上 y=${r1(a.c.y0)} → ${onScreen ? "入る" : "切れる（参考。足元は動かさない）"}`,
+      "足元 0.62（動かさない）",
     );
     await o.page.screenshot({ path: join(SHOTS, `near-streams-${W}.png`) });
     await o.close();

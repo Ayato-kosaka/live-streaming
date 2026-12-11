@@ -50,7 +50,7 @@ const COUNTRY_STATS: Record<string, CountryStat> = {
   "north-macedonia": { lives: 35, people: 189, msgs: 14083, days: 31, top: ["2026-10-23", "vZ2O8pabk1g", "【緊急】ホステル追い出されました", 42] },
   "poland": { lives: 6, people: 57, msgs: 2624, days: 2, top: ["2026-09-12", "hrXYXcu9IDE", "【一日目】親友に会いにスウェーデンまで、ワルシャワまで", 44] },
   "romania": { lives: 16, people: 92, msgs: 6088, days: 15, top: ["2026-11-28", "Al2BOIKF7Ns", "🇷🇴ルーマニアで月末配信や！！今月も楽しすぎた！", 35] },
-  "serbia": { lives: 3, people: 35, msgs: 904, days: 3, top: ["2026-12-09", "aarhUj-otyI", "🇷🇸セルビアでチャンネル登録2,000人記念のマイク買ってベオグラード要塞いこか！", 21] },
+  "serbia": { lives: 4, people: 41, msgs: 1070, days: 4, top: ["2026-12-09", "aarhUj-otyI", "🇷🇸セルビアでチャンネル登録2,000人記念のマイク買ってベオグラード要塞いこか！", 21] },
   "slovakia": { lives: 2, people: 7, msgs: 52, days: 2, top: ["2024-12-03", "uylUHvF_1WM", "チェコに着いたので、魅力を探りませう", 5] },
   "sweden": { lives: 8, people: 76, msgs: 3732, days: 8, top: ["2026-09-20", "GBYHxJQGlCY", "【到着日日】親友に会いにスウェーデンまでヒッチハイクします。スウェーデン🇸🇪ストックホルム", 38] },
   "turkey": { lives: 16, people: 69, msgs: 5469, days: 15, top: ["2025-04-11", "UULcHjBHSJM", "【神回】トルコ🇹🇷イスタンブールでアジア側にいってみた", 25] },

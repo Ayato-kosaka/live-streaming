@@ -244,6 +244,7 @@ PAGES: dict[str, str] = {
     "turkey-istanbul.ts": "イスタンブールのガイドブック（/travel/turkey/istanbul）の、行った所の場面・一言のリンク",
     "armenia-yerevan.ts": "エレバンのガイドブック（/travel/armenia/yerevan）の、行った所の場面・一言のリンク",
     "egypt-siwa.ts": "シワのガイドブック（/travel/egypt/siwa）の、行った所の場面・一言のリンク",
+    "uk-london.ts": "ロンドンのガイドブック（/travel/uk/london）の、行った所の場面・一言のリンク",
     # 手で組んだ街のガイドブックの「行った」だけ（焼くのは `python/guidebook_went.py`）
     "bulgaria-sofia-went.ts": "ソフィアのガイドブック（/travel/bulgaria/sofia）の、行った所の場面・一言のリンク",
     # 旅のガイドの記事（`content/travel/<国>/<街>-<話>.ts`。焼くのは `python/guide_article.py`）
@@ -326,6 +327,13 @@ PAGES: dict[str, str] = {
     "baku-old-town.ts": "バクーの旧市街とカスピ海沿いを歩いてきたの記事（/travel/azerbaijan/baku/old-town）の、一言と場面のリンク",
     "baku-food.ts": "バクーで食べてきたものの記事（/travel/azerbaijan/baku/food）の、一言と場面のリンク",
     "baku-border-bus.ts": "バクーからジョージア国境までバスで行ったの記事（/travel/azerbaijan/baku/border-bus）の、一言と場面のリンク",
+    "birmingham-balti.ts": "バーミンガムでバルティカレーを食べてきたの記事（/travel/uk/birmingham/balti）の、一言と場面のリンク",
+    "liverpool-dock.ts": "リバプールの港を歩いてきたの記事（/travel/uk/liverpool/dock）の、一言と場面のリンク",
+    "chester-walls.ts": "チェスターの城壁を歩いてきたの記事（/travel/uk/chester/walls）の、一言と場面のリンク",
+    "glasgow-walk.ts": "グラスゴーを歩いてきたの記事（/travel/uk/glasgow/walk）の、一言と場面のリンク",
+    "bath-roman-baths.ts": "バースのローマン・バスに行ってきたの記事（/travel/uk/bath/roman-baths）の、一言と場面のリンク",
+    "bristol-walk.ts": "ブリストルのマーケットと港を歩いてきたの記事（/travel/uk/bristol/walk）の、一言と場面のリンク",
+    "london-guard.ts": "ロンドンのバッキンガム宮殿の衛兵交代式を見てきたの記事（/travel/uk/london/guard）の、一言と場面のリンク",
     "liege-waffle.ts": "リエージュでワッフルを食べ比べたの記事（/travel/belgium/liege/waffle）の、一言と場面のリンク",
     "liege-walk.ts": "リエージュの階段と旧市街を歩いたの記事（/travel/belgium/liege/walk）の、一言と場面のリンク",
     "liege-outdoors.ts": "リエージュの公園と川べりを歩いたの記事（/travel/belgium/liege/outdoors）の、一言と場面のリンク",
@@ -352,7 +360,7 @@ PAGES: dict[str, str] = {
 # 街のガイドも押し出す側。一言も額も「押せば、その場面で本人がそう言っている」が証拠で、
 # 行き先はその1本しかない
 FRONT = ("projects.ts", "countries.ts", "recipes.ts", "apps.ts", "voices.ts",
-         "countryStats.ts", "nordic.ts", "north-macedonia-skopje.ts", "albania-tirana.ts", "armenia-yerevan.ts", "egypt-siwa.ts", "bulgaria-sofia-went.ts",
+         "countryStats.ts", "nordic.ts", "north-macedonia-skopje.ts", "albania-tirana.ts", "armenia-yerevan.ts", "egypt-siwa.ts", "uk-london.ts", "bulgaria-sofia-went.ts",
          "skopje-prices.ts", "sofia-prices.ts", "skopje-matka.ts", "skopje-vodno.ts", "skopje-kale.ts", "sofia-yogurt.ts",
          "sofia-xmas.ts", "sofia-banitsa.ts", "sofia-hotspring.ts", "sofia-nevsky.ts", "sofia-mekitsa.ts", "sofia-biryani.ts", "sofia-xmas-hotwine.ts", "sofia-flixbus.ts",
          "bucharest-couscous.ts", "bucharest-nightlife.ts", "bucharest-starbucks.ts", "bucharest-curry.ts", "bucharest-sukiyaki.ts", "bucharest-military-museum.ts", "bucharest-sarmale.ts", "bucharest-papanasi.ts", "timisoara-mcdonalds.ts", "belgrade-ice.ts", "skopje-stray-cats.ts", "skopje-cookie.ts",
@@ -363,6 +371,7 @@ FRONT = ("projects.ts", "countries.ts", "recipes.ts", "apps.ts", "voices.ts",
                   "baku-old-town.ts", "baku-food.ts", "baku-border-bus.ts", "liege-waffle.ts", "liege-walk.ts", "liege-outdoors.ts", "brussels-choco-moules.ts", "brussels-saturday.ts",
                   "berlin-arrival.ts", "berlin-wall.ts", "berlin-sweets.ts",
                   "cologne-arrival.ts", "cologne-cathedral.ts", "cologne-airport.ts",
+                  "birmingham-balti.ts", "liverpool-dock.ts", "chester-walls.ts", "glasgow-walk.ts", "bath-roman-baths.ts", "bristol-walk.ts", "london-guard.ts", 
          "siwa-lake.ts", "siwa-sunset.ts", "dead-sea-beach.ts", "amman-food.ts", "amman-walk.ts", "amman-citadel.ts", "amman-arrival.ts", "petra-town.ts", "petra-dinner.ts", "petra-ruins.ts",
          "larnaca-airport.ts", "larnaca-after-egypt.ts", "nicosia-first-week.ts", "nicosia-old-town.ts",
          "south-france-villages.ts", "south-france-baux-collioure.ts", "paris-arrival.ts", "paris-walk.ts", "paris-baguette.ts", "paris-seine-cruise.ts", "paris-first-week.ts",

@@ -385,6 +385,12 @@ name: 管理スクリプトを実行
 #   live_probe       … その Cloud Logging が読めないとき（#236 の IAM 待ち）に、
 #                      collectLiveChat と同じ順で鍵→トークン→配信→コメントを
 #                      自分でなぞって、どこで止まるかを見る。**読むだけ**
+#
+# 島のくらし（docs/island-api.md 15章）。
+#   game_jewels_owner … あやとのくらしに運営のジュエルを付ける
+#                      {"n":1,"op":"owner-gift-20261211"}。口（POST /game/jewels）を
+#                      あやとの札で叩く。**同じ op では1回しか付かない。**
+#                      前後のジュエルの数だけ出す（uid・札は出さない）
 on:
   workflow_dispatch:
     inputs:

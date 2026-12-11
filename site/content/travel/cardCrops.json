@@ -31,9 +31,17 @@
   "small": "/guide/turkey/istanbul/photos/hagia-sophia-mars-2013-22d15ac0-card-480.webp",
   "src": "/guide/turkey/istanbul/photos/hagia-sophia-mars-2013-22d15ac0-card-960.webp"
  },
+ "/guide/uk/london/photos/tower-bridge-at-dawn-59519638-960.webp": {
+  "small": "/guide/uk/london/photos/tower-bridge-at-dawn-59519638-card-480.webp",
+  "src": "/guide/uk/london/photos/tower-bridge-at-dawn-59519638-card-960.webp"
+ },
  "/travel/azerbaijan/baku/oldtown-960.webp": {
   "small": "/travel/azerbaijan/baku/oldtown-card-480.webp",
   "src": "/travel/azerbaijan/baku/oldtown-card-960.webp"
+ },
+ "/travel/belgium/brussels/gallery-960.webp": {
+  "small": "/travel/belgium/brussels/gallery-card-480.webp",
+  "src": "/travel/belgium/brussels/gallery-card-960.webp"
  },
  "/travel/cyprus/nicosia/walls-960.webp": {
   "small": "/travel/cyprus/nicosia/walls-card-480.webp",
@@ -42,6 +50,14 @@
  "/travel/egypt/luxor/street-960.webp": {
   "small": "/travel/egypt/luxor/street-card-480.webp",
   "src": "/travel/egypt/luxor/street-card-960.webp"
+ },
+ "/travel/france/paris/night-960.webp": {
+  "small": "/travel/france/paris/night-card-480.webp",
+  "src": "/travel/france/paris/night-card-960.webp"
+ },
+ "/travel/france/south-france/eze-960.webp": {
+  "small": "/travel/france/south-france/eze-card-480.webp",
+  "src": "/travel/france/south-france/eze-card-960.webp"
  },
  "/travel/germany/berlin/station-960.webp": {
   "small": "/travel/germany/berlin/station-card-480.webp",
@@ -66,5 +82,29 @@
  "/travel/north-macedonia/skopje/bridge-960.webp": {
   "small": "/travel/north-macedonia/skopje/bridge-card-480.webp",
   "src": "/travel/north-macedonia/skopje/bridge-card-960.webp"
+ },
+ "/travel/uk/bath/baths-960.webp": {
+  "small": "/travel/uk/bath/baths-card-480.webp",
+  "src": "/travel/uk/bath/baths-card-960.webp"
+ },
+ "/travel/uk/birmingham/balti-960.webp": {
+  "small": "/travel/uk/birmingham/balti-card-480.webp",
+  "src": "/travel/uk/birmingham/balti-card-960.webp"
+ },
+ "/travel/uk/bristol/art-960.webp": {
+  "small": "/travel/uk/bristol/art-card-480.webp",
+  "src": "/travel/uk/bristol/art-card-960.webp"
+ },
+ "/travel/uk/chester/walls-960.webp": {
+  "small": "/travel/uk/chester/walls-card-480.webp",
+  "src": "/travel/uk/chester/walls-card-960.webp"
+ },
+ "/travel/uk/glasgow/clyde-960.webp": {
+  "small": "/travel/uk/glasgow/clyde-card-480.webp",
+  "src": "/travel/uk/glasgow/clyde-card-960.webp"
+ },
+ "/travel/uk/liverpool/dock-960.webp": {
+  "small": "/travel/uk/liverpool/dock-card-480.webp",
+  "src": "/travel/uk/liverpool/dock-card-960.webp"
  }
 }

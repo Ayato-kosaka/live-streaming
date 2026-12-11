@@ -46,6 +46,18 @@ try {
   process.exit(2);
 }
 
+/* **表紙が遊ぶ島（`.gi-frame`）のときは、この道具では測れない。** ここは章の島の
+   寄り・引き（`data-view` の `close` / `wide`）を切り替えて fps を見る作りで、遊ぶ島は
+   `far` / `near`（歩く）で、近景は描き手（pixi）を起こしてから。黙って 0 で終わらず、
+   2 で止まって、代わりの道具を言う（2026-12-11）。
+     遊ぶ島の操作性 … islewalk.mjs / 1フレームの CPU … framecpu.mjs */
+if (S.kind === "game") {
+  console.error("表紙は遊ぶ島（.gi-frame）です。この道具は章の島（.isle / .stage）の寄り・引き用なので測れません。" +
+    "遊ぶ島は tools/sprites/islewalk.mjs（操作）と framecpu.mjs（CPU）で測る");
+  await b.close();
+  process.exit(2);
+}
+
 const marks = await p.$$eval(S.mark, n => n.length);
 const badges = await p.$$eval(S.badge, n => n.map(x => x.textContent));
 console.log(`島 ${S.kind}（${S.root}）  view ${await p.getAttribute(S.root, "data-view")}  cam ${await p.getAttribute(S.root, "data-cam")}`);

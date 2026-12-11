@@ -121,7 +121,7 @@ export const STAYS: Stay[] = [
   { country: "germany", cities: ["berlin"], from: "2024-12-10", to: "2024-12-25" },
   {
     country: "uk",
-    cities: ["london", "エディンバラ", "グラスゴー", "リバプール", "チェスター", "バーミンガム", "バース", "ブリストル"],
+    cities: ["london", "エディンバラ", "glasgow", "liverpool", "chester", "birmingham", "bath", "bristol"],
     from: "2025-01-03",
     to: "2025-03-03",
   },

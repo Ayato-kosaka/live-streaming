@@ -71,17 +71,33 @@ export function mayWarm(): boolean {
   return true;
 }
 
-/** 置き場を温める。返す関数で、まだ始まっていない分を取りやめる */
-export function warmArt(srcs: string[]): () => void {
+/**
+ * 置き場を温める。返す関数で、まだ始まっていない分を取りやめる。
+ * `done` は、取りにいった分が全部（落ちたものも含めて）終わったときに1回だけ呼ぶ（取りやめたときは呼ばない）
+ */
+export function warmArt(srcs: string[], done?: () => void): () => void {
   let stop = false;
   let i = 0;
+  let live = 0;
+  let fin = false;
   /* 一度に 4 枚まで（ページのほかの取りにいくものを押しのけない） */
   const next = () => {
-    if (stop || i >= srcs.length) return;
+    if (stop) return;
+    if (i >= srcs.length) {
+      if (live === 0 && !fin) {
+        fin = true;
+        done?.();
+      }
+      return;
+    }
+    live++;
     const img = new Image();
     img.decoding = "async";
     (img as HTMLImageElement & { fetchPriority?: string }).fetchPriority = "low";
-    img.onload = img.onerror = next;
+    img.onload = img.onerror = () => {
+      live--;
+      next();
+    };
     img.src = srcs[i++];
   };
   for (let k = 0; k < 4; k++) next();
