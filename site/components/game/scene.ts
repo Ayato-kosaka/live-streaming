@@ -17,7 +17,7 @@
  * - **全景**は島の上に据えたカメラ。中心と倍率は引きの解（`farLayout` の `FarOut`。島の枠が `setFar` で渡す）に
  *   そのまま従う（`sx = (x − cx)·s + W/2`）。あやとは追わない。家の絵を押しても何もしない（入口は HTML の札が持つ）。
  *   遊びの場所・予定地・ツリーを押しても何も起きない（ワープを置かない。G-128・G-129。降りるのは「島を歩く」だけ）
- * - **近景**は主人公を追うカメラ。倍率は `sNear`（画面の横幅にあやと 5.6人ぶん）、足元は画面の縦の `foot`。
+ * - **近景**は主人公を追うカメラ。倍率は `sNear`（画面の横幅に主人公 `ACROSS` 人ぶん。G-131）、足元は画面の縦の `foot`。
  *   家・予定地の前では屋根が入るまで足元を下げる（持ち上げ）。住人と話すあいだは2人のまん中を追う
  * - 切り替えは見えている世界の矩形を 400ms で補間する。動きを減らす設定では1フレームで替える
  *
@@ -59,7 +59,7 @@ import {
 } from "@/lib/ayatoArt";
 import { ART, FARM_BED_W, bridgeArt, farmArt, gameSize, hasGameArt, loOf, plotArt, plotKitArt, rideArt, sceneDish, spriteArt, stoveArt, townArt, unplaced, type Art } from "./art";
 import { bedLooks, farmStage, type BedLook, type FarmStage } from "./farm";
-import { KEEPERS, STORE_AT, STORE_LABEL, isKeeper } from "./keepers";
+import { KEEPERS, STORE_AT, STORE_LABEL } from "./keepers";
 import { rideOf } from "./rides";
 import { NAMES } from "./words";
 import { GROUND_RES, paintGround, paintGroundAsync } from "./ground";
@@ -116,9 +116,6 @@ const SEEN_KEY = "island-game:built-seen";
 const FADE_MS = 150;
 /** 住人を押したとき、その人のこの手前で止まって話す（interaction.md 4.2） */
 const TALK_GAP = 40;
-/** 向こうから声をかける（前の島の `callOut` と同じ数。近景に降りてからの時間と近さ。interaction.md 4.2） */
-const CALL_AFTER = 9000;
-const CALL_NEAR = 96;
 /** 最初の2人は降り立つ点のこの近さを家にし、この半径で歩く（近景に降りてすぐ話せる。interaction.md 4.1） */
 const NEAR_HOME = 80;
 const NEAR_WANDER = 60;
@@ -185,7 +182,7 @@ export type SceneEvents = {
   onFocus: (spot: string | null) => void;
   onReady: () => void;
   onAction: () => void;
-  /** 押した建物・遊び場の前に着いた。住人なら `folk:<icon>`（押して近づいた・向こうから声をかけた） */
+  /** 押した建物・遊び場の前に着いた。住人なら `folk:<icon>`（押して近づいた。住人の側からは話しかけない。G-89） */
   onArrive: (spot: string) => void;
   /** @deprecated 寄せ引きの段。+/− は無くした（interaction.md 5章）。描き手はもう呼ばない。統合の最後に消す */
   onZoom?: (i: number, n: number) => void;
@@ -201,7 +198,7 @@ export type SceneEvents = {
   onRoute?: (route: { id: string; auto: boolean } | null) => void;
   /**
    * 全景で建物・区画・遊びの場所を押した（遊び場の鍵）。降りない・歩かない（G-128・G-129）。受け手が板かお知らせを出す
-   * （押せそうに見えて何も起きない、を残さない。G-155・記録 #369）
+   * （押せそうに見えて何も起きない、を残さない。G-155・記録 #372）
    */
   onFarTap?: (spot: string) => void;
 };
@@ -238,6 +235,11 @@ export type Scene = {
   setView: (v: SceneView) => void;
   /** 遊ぶ人の姿を替える（`look.ts` の `figureOf`） */
   setLook: (f: Figure) => void;
+  /**
+   * 本人と結び付いた住人の絵（結び付けが取れない人は null）。本人が島にいるあいだ、その住人は出さない
+   * （同じ人が2人に見えない。G-102・決定の記録 0073）
+   */
+  setSelf: (icon: string | null) => void;
   /** 住人の持たせている料理が届いたら差し替える */
   setHeld: (m: Map<string, Held>) => void;
   /** 板が開いているあいだは歩かない */
@@ -1729,7 +1731,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   }
 
   /*
-   * ---- 予定地。3つの姿（G-154。記録 #369）:
+   * ---- 予定地。3つの姿（G-154。記録 #372）:
    * 工事まえ（まだ島に置かれていない）は、雪をならして縄と杭で囲った区画に、布をかけた足場の一式。
    * 工事中は名所ごとの「建つ前」の姿（足場をかけた淡い建物）と、土の区画。建ったら名所（工事の動きのあとに出る） ----
    */
@@ -1792,7 +1794,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     return g;
   }
   /**
-   * 工事まえの区画（記録 #369・G-154）。区画の足元（歩けない矩形。`layout.ts`）の雪を少しならし、ふちに杭を打って縄を渡す。
+   * 工事まえの区画（記録 #372・G-154）。区画の足元（歩けない矩形。`layout.ts`）の雪を少しならし、ふちに杭を打って縄を渡す。
    * 四隅の杭には赤い目印の布。何も無い雪原に見えない壁がある、を止める（オーナー 2026-12-11「建設前オブジェがないのでバグってるように見える」）
    */
   function plotLot(p: PlotSite): Graphics {
@@ -2054,6 +2056,20 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   };
   await cut(1845);
   const folk: FolkV[] = [];
+  /*
+   * 住人と同じ人が島に居るあいだ、その住人は出さない（G-102・決定の記録 0073。オーナー 2026-12-11 の指摘: 住人の本人が
+   * ログインすると、街にその人の住人も居て二重になる）。同じ人は2通り: 本人（自分の画面。`setSelf`。全景でも近景でも）と、
+   * 近景で歩いて見えるほかの人（`setWalkers`。離れたら戻す）。話している・話しに近づいている住人は、話し終わるまで隠さない
+   */
+  let selfIcon: string | null = null;
+  let walkerIcons = new Set<string>();
+  const isTwin = (f: FolkV) => (f.icon === selfIcon || walkerIcons.has(f.icon)) && !f.talk && !f.hold;
+  function showFolk() {
+    for (const f of folk) {
+      if (isTwin(f)) f.box.visible = false;
+      else if (f.fig.texture !== Texture.EMPTY && !f.box.visible) f.box.visible = true;
+    }
+  }
   await cut(1847);
   if (!poster) {
     await cut(1916);
@@ -2133,7 +2149,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         fig.texture = t;
         fig.anchor.set(v.foot[0], v.foot[1]);
         fig.scale.set(v.fh / t.height);
-        box.visible = true;
+        /* 絵が届くのが、本人・歩く人の印より後のことがある（届いたときに出すと、同じ人が2人に戻る） */
+        box.visible = !isTwin(v);
         layoutFolkHeld(v);
       });
     });
@@ -2391,14 +2408,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       v.box.destroy({ children: true });
       walkers.delete(k);
     }
-    /* 同じ絵の住人を隠す（いま歩いている本人が、日替わりの住人と2人に見えない） */
-    const live = new Set([...walkers.values()].map((v) => v.icon));
-    for (const f of folk) {
-      /* 話している・話しに近づいている住人は、話し終わるまで隠さない */
-      const hide = live.has(f.icon) && !f.talk && !f.hold;
-      if (hide) f.box.visible = false;
-      else if (f.fig.texture !== Texture.EMPTY && !f.box.visible) f.box.visible = true;
-    }
+    /* 同じ絵の住人を隠す（いま歩いている本人が、日替わりの住人と2人に見えない）。離れたら戻す */
+    walkerIcons = new Set([...walkers.values()].map((v) => v.icon));
+    showFolk();
   }
   function stepWalkers(dt: number) {
     const show = mode === "near" || !!tr;
@@ -2908,7 +2920,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       if (!here) {
         /*
          * まだ島に置かれていない（工事まえ）。建つ物の姿は出さず、区画に建設前の置き物（縄と杭の区画・布をかけた足場）を置き、
-         * 押せば何が建つ予定か・どうすれば建つかの板が開く（G-154。前は雪原のまま押せず、足元だけ見えない壁だった。記録 #369）
+         * 押せば何が建つ予定か・どうすれば建つかの板が開く（G-154。前は雪原のまま押せず、足元だけ見えない壁だった。記録 #372）
          */
         pl.stage = "yet";
         pl.built = null;
@@ -3130,8 +3142,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (!looking) {
       cam.x = me.x;
       cam.y = me.y;
-      /* 見わたしから戻った直後に住人が話しかけてこないよう、声かけの待ちを数え直す */
-      landedAt = performance.now();
     }
     zt = mode === "near" && !tr && !opt?.instant && !reduced?.matches ? { from, t0: performance.now(), T: TRANSITION_MS } : null;
     foot = footGoal();
@@ -3195,9 +3205,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /** 近景に降りた（1回目は降り立つ点、2回目からは最後に居た所） */
   await cut(2954);
   let landed = false;
-  /** 近景に降りた時刻（向こうから声をかけるのは、ページを開いてからではなく降りてから） */
-  await cut(2957);
-  let landedAt = 0;
   function face(dx: number, dy: number) {
     if (Math.abs(dx) > Math.abs(dy) * 1.3) {
       me.dir = "side";
@@ -3306,11 +3313,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   /** 話しに近づいている住人 */
   await cut(3065);
   let approaching: FolkV | null = null;
-  /** このページで、もう誰かと話した・向こうから声をかけた（1ページ1回） */
-  await cut(3068);
-  let talkedOnce = false;
-  await cut(3070);
-  let calledOut = false;
 
   /** 歩く入力（ジョイスティック・キー）を受けるか: 近景で、板・切り替え・会話の外 */
   const canWalk = () => mode === "near" && !tr && !paused && !talkF;
@@ -3358,7 +3360,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
        押して歩く口があると、ジョイスティックを離した指や置き直した指が「押した」に取られ、行き先が勝手に替わっていた（あやと 2026-12-09） */
     if (mode === "near") return;
     /* 引きで押しても降りない・歩かない（遊びの場所へ降りるワープを置かない。G-128・G-129）。押した建物・区画・遊びの場所は
-       受け手へ渡し、板（区画）かお知らせ（施設の名前）を出してもらう（G-155。前は街の入口のほかは何も起きなかった。記録 #369） */
+       受け手へ渡し、板（区画）かお知らせ（施設の名前）を出してもらう（G-155。前は街の入口のほかは何も起きなかった。記録 #372） */
     if (peekS === null && mode === "far") {
       const hit = topHit(sx, sy, false);
       if (hit) ev.onFarTap?.(hit);
@@ -4014,7 +4016,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     }
     return best;
   }
-  function stepFocus(now: number) {
+  function stepFocus() {
     if (mode !== "near" || tr) return;
     if (talkF) return;
     const near = nearestSpot();
@@ -4056,17 +4058,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
     }
 
-    /* 向こうから声をかける（近景に降りて 9 秒・96 単位以内・まだ誰とも話していない・1ページ1回・見わたしでない）。
-       会話を開くのは住人を押して着いたときと同じ口（onArrive("folk:<icon>")） */
-    if (!calledOut && !talkedOnce && !paused && !looking && !me.target && now - landedAt >= CALL_AFTER) {
-      for (const f of folk) {
-        if (!f.box.visible || isKeeper(f.icon) || Math.hypot(f.x - me.x, (f.y - me.y) * 1.3) > CALL_NEAR) continue;
-        calledOut = true;
-        f.wait = Math.max(f.wait, 1.5);
-        ev.onArrive(`folk:${f.icon}`);
-        break;
-      }
-    }
+    /* 住人の側からは話しかけない（G-89。オーナー 2026-12-11「住人が話しかけてくる仕様がある？あれば消して欲しい」）。
+       会話が始まるのは、こちらが決めるボタンの「話す」を押したときだけ（近づいた・待った・降りただけでは開かない） */
   }
 
   /* ------------------------------------------------------------ 会話（interaction.md 4.3・4.7） */
@@ -4079,6 +4072,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       talkF.wait = FOLK_RESUME;
     }
     talkF = null;
+    /* 話しているあいだ隠さなかった同じ人の住人を、話し終わったら隠す */
+    showFolk();
   }
   function talk(icon: string | null) {
     if (poster) return;
@@ -4092,7 +4087,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (talkF && talkF !== f) talkEnd();
     stopInput();
     talkF = f;
-    talkedOnce = true;
     f.talk = true;
     f.hold = false;
     f.tx = f.x;
@@ -4379,7 +4373,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       stepFolk(dt, t);
       stepWalkers(dt);
       stepNpc(dt);
-      stepFocus(now);
+      stepFocus();
       stepBuild(dt, t);
       stepRide(dt);
       stepCloth(dt);
@@ -4487,7 +4481,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     if (tr && (tr.T === 0 || now - tr.t0 >= tr.T)) {
       const m = tr.target;
       tr = null;
-      if (m === "near") landedAt = now;
       ev.onMode(m, "end");
     }
 
@@ -4606,6 +4599,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   return {
     setView: applyView,
     setLook,
+    setSelf(icon) {
+      selfIcon = icon;
+      showFolk();
+    },
     setHeld(m) {
       for (const f of folk) {
         const h = m.get(f.icon) ?? null;

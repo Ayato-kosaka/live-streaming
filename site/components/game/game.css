@@ -235,7 +235,7 @@
 .gm-panel button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .gm-panel img { -webkit-user-drag: none; }
 
-/* 見出しの行: 自分の姿・名前・コインとジュエル・右に「？」 */
+/* 見出しの行: 自分の姿・名前・ジュエルとコイン・右に とじる（「？」は置かない。G-139） */
 .gm-head { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 2px 10px; }
 .gm-me {
   flex: none;
@@ -252,47 +252,6 @@
 .gm-who { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .gm-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 900; }
 .gm-purse { display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 900; }
-
-/* 「？」。押すとその場に小さな吹き出し（決定 1-1） */
-.gm-help { position: relative; flex: none; margin-left: auto; }
-.gm-help-btn {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-}
-.gm-help-btn span {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border: 2px solid var(--frame-dark);
-  border-radius: 50%;
-  background: var(--paper);
-  font-size: 16px;
-  font-weight: 900;
-  line-height: 1;
-}
-.gm-help-btn[aria-expanded="true"] span { background: #ffe08a; }
-.gm-help-pop {
-  position: absolute;
-  z-index: 2;
-  top: 46px;
-  right: 0;
-  width: min(270px, calc(100vw - 48px));
-  padding: 10px 12px;
-  border: 2px solid var(--frame);
-  border-radius: 14px;
-  background: var(--paper);
-  box-shadow: 0 6px 16px rgba(40, 60, 90, 0.18);
-}
-.gm-help-pop ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-.gm-help-pop li { display: grid; gap: 1px; font-size: 12.5px; line-height: 1.45; }
-.gm-help-pop b { font-size: 13px; font-weight: 900; }
 
 /* タイルは6枚を 3×2（G-139。遊び方は下の段に行き方と並べる）。1つ 88×96 以上（絵 64px・字 13.5px） */
 .gm-tiles { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
@@ -314,8 +273,7 @@
 .gm-tile span { font-size: 13.5px; font-weight: 900; line-height: 1.2; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
 .gm-tile:active { transform: translateY(2px); }
 .gm-tile:focus-visible,
-.gm-close:focus-visible,
-.gm-help-btn:focus-visible { outline: 3px solid var(--sea-deep); outline-offset: 2px; }
+.gm-close:focus-visible { outline: 3px solid var(--sea-deep); outline-offset: 2px; }
 /* 新しいものがある印。色だけに頼らない（読み上げは「新しいものがあります」） */
 .gm-tile-dot {
   position: absolute;
@@ -332,9 +290,11 @@
 .gm-today .today-line em { font-size: 12px; letter-spacing: 0.04em; }
 .gm-today .today-line b { font-size: 13px; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; word-break: auto-phrase; }
 .gm-tagline { margin: 8px 2px 0; font-size: 12.5px; font-weight: 800; color: var(--ink-2); line-height: 1.5; }
-/* とじる: 見出しの右の小さな × （外を押しても閉じるので、重いボタンにしない） */
+/* とじる: 見出しの右の小さな × （外を押しても閉じるので、重いボタンにしない）。ログインしていない人は名前の行が無いので、
+   右へは自分で寄せる（前は右の「？」が寄せていた） */
 .gm-close {
   flex: none;
+  margin-left: auto;
   display: grid;
   place-items: center;
   width: 44px;

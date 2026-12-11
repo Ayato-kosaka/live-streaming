@@ -90,21 +90,6 @@ export const HOBBY_HELP: Readonly<Record<HobbyId, string>> = {
   pet: "連れて歩いた子に、自分で作った料理をあげると、ペットのレベルが上がります。レベルが上がると、迎えられる子がふえます。",
 };
 
-/** メニューのパネル右上の「？」（H9。タイルごとに1行。タイルと同じ並び）。メニューを組む側（`PlayLayer.tsx`）が読む */
-export const MENU_HELP: readonly (readonly [string, string])[] = [
-  [NAMES.bag, "いま持っている材料と料理"],
-  [HOBBY_TILE.errand, "冒険のレベル・持ち帰った品・野鳥"],
-  [HOBBY_TILE.farm, "園芸のレベル・収穫した作物・畑"],
-  [HOBBY_TILE.cook, "クッキングのレベル・料理図鑑・かまど"],
-  [HOBBY_TILE.pet, "ペットのレベル・迎えた子・ご飯"],
-  [NAMES.quest, "配信で見た建物と、島のみんなで進める工事"],
-  [NAMES.route, "行きたい所までの足あと"],
-  [NAMES.howto, "あやと島の遊び方"],
-  /* 並びはジュエル、コイン（G-152） */
-  ["ジュエル", "かまどや冒険の待ち時間を、すぐ終わらせる石"],
-  ["コイン", "冒険や売店で手に入り、レシピや買い物に使うお金"],
-];
-
 /** 「？」ボタンの読み上げ名 */
 export const helpLabel = (name: string) => `${name}って？`;
 

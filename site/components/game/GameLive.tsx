@@ -729,7 +729,7 @@ export default function GameLive({
   };
   /*
    * 描き手が描けるまでに全景で押された所（最初の1回だけ）。描けたら同じ所を押したことにして、区画なら板、店ならお知らせを返す
-   * （表紙の絵を押して何も起きない、を残さない。G-155・記録 #369）。指で送った・引いたは押したに数えない（click だけ）
+   * （表紙の絵を押して何も起きない、を残さない。G-155・記録 #372）。指で送った・引いたは押したに数えない（click だけ）
    */
   const [firstTap, setFirstTap] = useState<{ x: number; y: number } | null>(null);
   const onTap = (e: MouseEvent<HTMLDivElement>) => {
