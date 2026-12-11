@@ -66,6 +66,8 @@ export const CITIES: CityRow[] = [
   { country: "croatia", slug: "split", name: "スプリト" },
   /* 行った街（2025-08・2026-08 に滞在）。小さな町（人口1,326人。ADR 0046）。公開前の印は公開の枝で外す（運営が確かめてから出す。#1536） */
   { country: "georgia", slug: "kazbegi", name: "カズベキ", draft: true },
+  /* 行った街（2025-09〜2026-02 に長く滞在）。人口24万人あまりの港町。公開前の印は公開の枝で外す（運営が確かめてから出す。#1536） */
+  { country: "georgia", slug: "batumi", name: "バトゥミ", draft: true },
   /* 行った街（2025-04-24〜05-21 のうちカイロ・ルクソール）。ガイドは書かず記事だけ（入口の面。#1534・ADR 0045）。
      2026-12-05 に公開前の印を外した（運営が本番の390幅・記事を見て） */
   { country: "egypt", slug: "cairo", name: "カイロ", entry: true },

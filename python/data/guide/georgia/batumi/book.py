@@ -244,7 +244,7 @@ todos = [
         "why": [t("夜、噴水が音楽に合わせて動く、見ごたえのある見せもの。", "wvb")],
         "tips": [t("海ぞいの大通りの夜は、にぎわう。スリには気をつける。", "wvb")],
     }, link_see=["fountain", "europe"], ph="do"),
-    todo("cablecar", "ロープウェイで丘に上って街と海を見下ろしたい！", "標高約250mの丘へ、まっすぐ上る", {
+    todo("cablecar", "ロープウェイで街と海を見下ろしたい！", "標高約250mの丘へ、まっすぐ上る", {
         "what": [t("アルゴ・ケーブルカーで近くの丘に上り、街と海岸線を見渡す。", "tripm", "wvb")],
         "why": [t("丘の上から、街と海岸線を一望できる。", "tripm"),
                 t("夜の眺めがいいとされる。", "wvb")],
@@ -588,7 +588,7 @@ compose = {
     "areas": {"medea": {"color": "#ffd98a", "plan": [2, 1, 2]}, "boulevard": {"color": "#bfe3d0", "plan": [1, 2, 2]},
               "park": {"color": "#d9ccf5", "plan": [2, 2, 1]}},
     "summary": {
-        "season": {"icon": "sun", "value": "6〜9月", "lead": "平年の最高気温が26.1〜31.1℃", "to": "#guide-season"},
+        "season": {"icon": "sun", "value": "7〜8月", "lead": "平年の最高気温が31.1℃・30.9℃", "to": "#guide-season"},
         "safety": {"icon": "key", "value": "おおむね安全", "lead": "ピアッツァの南はスリに注意", "to": "#guide-safety"},
         "budget": {"icon": "wallet", "label": "食事の目安", "value": "ハチャプリ18ラリ", "lead": "ドヴェリ・アンバリの Wolt の品書き", "to": "#budget"},
         "transit": {"icon": "bus", "value": "歩ける街", "lead": "市バスはカードで乗る", "to": "#guide-transit"},

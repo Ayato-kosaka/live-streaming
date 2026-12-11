@@ -347,6 +347,7 @@ SOLO = [
     "travel/turkey/istanbul/arrival",
     "travel/armenia/yerevan",
     "travel/georgia/kazbegi",
+    "travel/georgia/batumi",
     "travel/armenia/yerevan/sevan",
     "travel/armenia/yerevan/bus",
     "travel/armenia/yerevan/lake",
