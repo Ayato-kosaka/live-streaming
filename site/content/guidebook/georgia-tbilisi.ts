@@ -90,7 +90,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "see": [],
     "plan": [
      2,
-     1,
+     3,
      2
     ],
     "src": [
@@ -154,8 +154,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "lead": "自由広場から続く大通りのまわりに、国立博物館・オペラ劇場・教会が並ぶ",
     "see": [],
     "plan": [
-     1,
-     1,
+     2,
+     2,
      2
     ],
     "src": [
@@ -211,7 +211,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "plan": [
      1,
      2,
-     2
+     1
     ],
     "src": [
      {
@@ -265,8 +265,8 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "see": [],
     "plan": [
      2,
-     2,
-     1
+     1,
+     2
     ],
     "src": [
      {
@@ -324,9 +324,9 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
     "lead": "街の西の丘の上に、湖とヴァケ公園がある",
     "see": [],
     "plan": [
-     2,
-     2,
-     2
+     1,
+     1,
+     1
     ],
     "src": [
      {
@@ -3991,6 +3991,6 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-11",
  "updated": "2026-12-11",
- "hash": "9aca6fd1386fb48c"
+ "hash": "c2974aeacc11d721"
 }
 /* END GUIDE */;

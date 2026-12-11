@@ -637,9 +637,9 @@ compose = {
     "items": {},
     "about": {"name": {"q": "なぜ「暖かい場所」？", "icon": "hotspring"}, "falcon": {"q": "ハヤブサが都を決めた？", "icon": "bird"},
               "mother": {"q": "カルトリの母が持つものは？", "icon": "statue"}},
-    "areas": {"old": {"color": "#ffd98a", "plan": [2, 1, 2]}, "rustaveli": {"color": "#ffc4d2", "plan": [1, 1, 2]},
-              "mtatsminda": {"color": "#d9ccf5", "plan": [1, 2, 2]}, "chugureti": {"color": "#bfe3d0", "plan": [2, 2, 1]},
-              "turtle": {"color": "#bcd9f2", "plan": [2, 2, 2]}},
+    "areas": {"old": {"color": "#ffd98a", "plan": [2, 3, 2]}, "rustaveli": {"color": "#ffc4d2", "plan": [2, 2, 2]},
+              "mtatsminda": {"color": "#d9ccf5", "plan": [1, 2, 1]}, "chugureti": {"color": "#bfe3d0", "plan": [2, 1, 2]},
+              "turtle": {"color": "#bcd9f2", "plan": [1, 1, 1]}},
     "summary": {
         "season": {"icon": "sun", "value": "5〜6月・9〜10月", "lead": "平年の最高気温が20.0〜28.5℃", "to": "#guide-season"},
         "safety": {"icon": "key", "value": "タクシーに注意", "lead": "料金トラブルと野犬と荒い運転", "to": "#guide-safety"},
