@@ -280,14 +280,6 @@
         "y": 0.47
       },
       {
-        "id": "alinino",
-        "label": [
-          "アリとニノの像"
-        ],
-        "x": 0.87,
-        "y": 0.43
-      },
-      {
         "id": "europe",
         "label": [
           "ヨーロッパ広場"
@@ -404,7 +396,7 @@
           "https://en.wikivoyage.org/wiki/Batumi"
         ],
         "x": 0.95,
-        "y": 0.31,
+        "y": 0.46,
         "dir": "e"
       },
       {
