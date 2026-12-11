@@ -174,6 +174,8 @@ export const STAYS: Stay[] = [
       {
         name: "ジョージア・カズベキ",
         city: "kazbegi",
+        /* トビリシの案内（滞在の頭 2026-05-23 から）に続いて、カズベキに居はじめた日（配信の最初の回 2026-08-01）から替わる */
+        from: "2026-08-01",
         /* 頭はカズベキの面の表紙と同じキャッチ（`content/guidebook/georgia-kazbegi.ts` の `lead`）。後ろは面の題と同じ */
         lead: "コーカサスの峰に抱かれた 山の町 カズベキ。観光ガイドと見どころマップ",
         icon: "mountain",
