@@ -1,0 +1,677 @@
+{
+  "ja": "バトゥミ",
+  "items": {
+    "guidebook": "python/data/guide/georgia/batumi/guidebook.json"
+  },
+  "ec2_dir": "/home/ubuntu/chatgpt/batumi",
+  "stitch": "Georgian",
+  "style": "editorial",
+  "style_ref": ".claude/skills/chatgpt-image/guide/bulgaria/sofia-style.webp",
+  "scene": "Scene: Batumi, a Black Sea resort city in Georgia, at sunset. On the right of the picture, tall and slim, stands the Alphabet Tower: a futuristic slender tower made of a double helix of two interlocking spiral strands in pale silver-white metal, with a small round glass-and-steel pod near its top, faithful to the photo, rising into a warm apricot and soft pink sky. On the left and in the middle ground, a long seaside promenade lined with tall palm trees curves away toward the tower, with a few low pale buildings and glowing street lamps behind the palms. Beyond the promenade the calm Black Sea is a deep blue band with a soft golden reflection of the sunset. The foreground is a calm, simple stretch of pale paved promenade and a low strip of dark green shrubs, empty except for one tiny walker seen from behind. Warm low sun from the left, long soft shadows, the first neon-like lights just coming on. Palette: sea blue, palm green, warm apricot and pink, pale silver.",
+  "title": {
+    "name": "バトゥミ",
+    "label": "観光ガイド",
+    "catch": "「黒海のラスベガス」と称えられた街",
+    "kicker": "ジョージア"
+  },
+  "cover": {
+    "v": 1,
+    "bias": 0.5,
+    "file": "バトゥミ-観光ガイド",
+    "title": {
+      "x": 0.04,
+      "y": 0.955,
+      "anchor": "bl",
+      "scale": 0.85
+    },
+    "alt": "夕暮れの黒海ぞいに続くヤシの並木の遊歩道と、らせんのアルファベットタワー。手前を歩く小さな後ろ姿。バトゥミの絵",
+    "note": "案2「大人の画集」の調子（ソフィアと同じ手本の1枚を渡した）。アルファベットタワーと大通りは写真を形の手本として渡した。手前は字を重ねるための静かな遊歩道。3:2 で描かせて 16:9 に切った。字なし",
+    "photos": [
+      "site/public/guide/georgia/batumi/photos/alphabet-tower-batumi-95e12c69-500.webp",
+      "site/public/guide/georgia/batumi/photos/batumi-boulevard-alley-a401d370-500.webp"
+    ]
+  },
+  "cover_tall": {
+    "v": 1,
+    "bias": 0.5,
+    "file": "バトゥミ-観光ガイド-縦",
+    "title": {
+      "x": 0.5,
+      "y": 0.955,
+      "anchor": "bc",
+      "scale": 1.2
+    },
+    "alt": "夕暮れの黒海とヤシの並木の遊歩道、らせんのアルファベットタワー。バトゥミの絵",
+    "note": "横と同じ頼みかたで縦に。2:3 で描かせて 4:5 に切った。字なし",
+    "photos": [
+      "site/public/guide/georgia/batumi/photos/alphabet-tower-batumi-95e12c69-500.webp",
+      "site/public/guide/georgia/batumi/photos/batumi-boulevard-alley-a401d370-500.webp"
+    ]
+  },
+  "areamap": {
+    "v": 1,
+    "layout": "layout1.png",
+    "file": "バトゥミ-見どころマップ-地区分け",
+    "ratio": 0.8,
+    "sizes": [
+      1200,
+      800
+    ],
+    "fix": "POSITIONS MATTER MORE THAN DECORATION. Before painting, trace the layout: the sea, the long seaside boulevard, every road and the three district colors must stay where they are in the layout, and each landmark sits exactly on its numbered dot. Keep every icon small so that it fits on its own dot and does not cover its neighbours. Leave the middle of each district calm and empty (only the wash and the roads): names will be placed there later. ",
+    "prompt": "Paint an illustrated sightseeing map of central Batumi, Georgia, as a tall portrait image (2:3, 1024x1536), using the attached layout as the exact base. North is up. Keep the blue sea, every white road, every green area and the three colored districts in exactly the same place and the same shape as in the layout; do not move, add or remove roads or districts. This is a calm, clean picture map: do NOT draw any houses, buildings, rooftops, trees, people, boats or cars, except for the six landmarks below. The land between the roads stays flat warm cream paper with a faint watercolor texture; green areas are flat soft green watercolor washes; the sea is a soft blue watercolor wash; roads are clean cream-white ribbons. Paint the three districts as flat translucent watercolor washes in their own colors from the layout (warm yellow for the Medea statue old-town district, soft mint green for the seaside boulevard district, soft lavender for the 6 May Park district), with gently darker soft edges, so the roads inside them stay visible. At each numbered dark dot in the layout, draw ONE small cute illustrated landmark (about 7% of the image width), standing exactly on its dot with a soft contact shadow; do NOT draw the numbers or the dots themselves: 1 the Alphabet Tower (a slim tower made of a double helix of two spiral strands in pale silver, with a small round pod near the top); 2 the Ali and Nino statue (two tall abstract metal figures facing each other, in dark steel, on a small base by the sea); 3 Europe Square with the Medea statue (a small round paved square with a slim golden column topped by a tiny golden figure holding a fleece); 4 the Cathedral of the Mother of God (a small pale stone church with a tall slender bell-tower spire); 5 the 6 May Park lake (a small blue lake with two tiny palm trees on its shore); 6 the Dolphinarium (a small round grey-roofed building with a tiny leaping dolphin). These six landmarks are the only drawn objects on the map.",
+    "alt": "バトゥミの見どころマップ（地区分け）。メデア女王像周辺・バトゥミ大通り周辺・5月6日公園周辺の3つの地区を色で分け、名前を書いた絵地図。アルファベットタワー・アリとニノの像・ヨーロッパ広場とメデア像・聖母大聖堂・公園の湖・イルカ館の目印の絵と名前つき",
+    "note": "OpenStreetMap（OpenFreeMap のベクトルタイル）から作った字の無い下敷き（道・海・地区の色・目印6か所の番号。guide_art.py layout）を渡し、その配置どおりに、水彩の地図（#1228 の D2）として描かせた。北が上。地区の名前・題の帯・目印の名前は描かせず、こちらで面と同じ丸ゴシックで焼いた（#1262・#332。番号の点は足さない）。植物園・ペトラ要塞とコブレティ・ムティララ・マフンツェティ・ゴニオは地図の外（矢印）",
+    "bbox": {
+      "west": 41.62,
+      "east": 41.645,
+      "south": 41.633,
+      "north": 41.661
+    },
+    "districts": [
+      {
+        "id": "medea",
+        "color": "#ffd98a",
+        "poly": [
+          [
+            41.65196,
+            41.63562
+          ],
+          [
+            41.65309,
+            41.63904
+          ],
+          [
+            41.65233,
+            41.64271
+          ],
+          [
+            41.65014,
+            41.64454
+          ],
+          [
+            41.64704,
+            41.64454
+          ],
+          [
+            41.64603,
+            41.64197
+          ],
+          [
+            41.64572,
+            41.64051
+          ],
+          [
+            41.64518,
+            41.63855
+          ],
+          [
+            41.64554,
+            41.63685
+          ],
+          [
+            41.64795,
+            41.63709
+          ],
+          [
+            41.64995,
+            41.63611
+          ]
+        ]
+      },
+      {
+        "id": "boulevard",
+        "color": "#bfe3d0",
+        "poly": [
+          [
+            41.6484,
+            41.62
+          ],
+          [
+            41.65123,
+            41.6261
+          ],
+          [
+            41.65406,
+            41.63099
+          ],
+          [
+            41.6571,
+            41.6366
+          ],
+          [
+            41.65685,
+            41.641
+          ],
+          [
+            41.6557,
+            41.64441
+          ],
+          [
+            41.65451,
+            41.64417
+          ],
+          [
+            41.65357,
+            41.64295
+          ],
+          [
+            41.65357,
+            41.63904
+          ],
+          [
+            41.65251,
+            41.63611
+          ],
+          [
+            41.65174,
+            41.63367
+          ],
+          [
+            41.65092,
+            41.63147
+          ],
+          [
+            41.6501,
+            41.62879
+          ],
+          [
+            41.64864,
+            41.62415
+          ],
+          [
+            41.64709,
+            41.62
+          ]
+        ]
+      },
+      {
+        "id": "park",
+        "color": "#d9ccf5",
+        "poly": [
+          [
+            41.64786,
+            41.62256
+          ],
+          [
+            41.6495,
+            41.62854
+          ],
+          [
+            41.64886,
+            41.62964
+          ],
+          [
+            41.64749,
+            41.6305
+          ],
+          [
+            41.64667,
+            41.62977
+          ],
+          [
+            41.64594,
+            41.62732
+          ],
+          [
+            41.6459,
+            41.6261
+          ],
+          [
+            41.64572,
+            41.62366
+          ],
+          [
+            41.64676,
+            41.62244
+          ]
+        ]
+      }
+    ],
+    "marks": [
+      {
+        "n": 1,
+        "what": "アルファベットタワー",
+        "lat": 41.655963,
+        "lon": 41.63935
+      },
+      {
+        "n": 2,
+        "what": "アリとニノの像",
+        "lat": 41.655576,
+        "lon": 41.643066
+      },
+      {
+        "n": 3,
+        "what": "ヨーロッパ広場とメデア像",
+        "lat": 41.651222,
+        "lon": 41.636482
+      },
+      {
+        "n": 4,
+        "what": "聖母大聖堂",
+        "lat": 41.646285,
+        "lon": 41.638567
+      },
+      {
+        "n": 5,
+        "what": "5月6日公園の湖",
+        "lat": 41.647743,
+        "lon": 41.629189
+      },
+      {
+        "n": 6,
+        "what": "イルカ館",
+        "lat": 41.647718,
+        "lon": 41.623528
+      }
+    ],
+    "title": {
+      "name": "バトゥミ",
+      "label": "見どころマップ"
+    },
+    "names": [
+      {
+        "id": "tower",
+        "label": [
+          "アルファベット",
+          "タワー"
+        ],
+        "x": 0.6,
+        "y": 0.2
+      },
+      {
+        "id": "alinino",
+        "label": [
+          "アリとニノの像"
+        ],
+        "x": 0.85,
+        "y": 0.2
+      },
+      {
+        "id": "europe",
+        "label": [
+          "ヨーロッパ広場"
+        ],
+        "x": 0.63,
+        "y": 0.37
+      },
+      {
+        "id": "cathedral",
+        "label": [
+          "聖母大聖堂"
+        ],
+        "x": 0.74,
+        "y": 0.58
+      }
+    ],
+    "areas": [
+      {
+        "id": "medea",
+        "name": "メデア女王像周辺",
+        "label": [
+          "メデア女王像",
+          "周辺"
+        ],
+        "local": "ევროპის მოედანი",
+        "color": "#ffd98a",
+        "x": 0.86,
+        "y": 0.47,
+        "source": [
+          "https://4travel.jp/overseas/area/europe/georgia/batumi_ge/kankospot",
+          "https://en.wikipedia.org/wiki/Statue_of_Medea"
+        ]
+      },
+      {
+        "id": "boulevard",
+        "name": "バトゥミ大通り周辺",
+        "label": [
+          "バトゥミ大通り",
+          "周辺"
+        ],
+        "local": "ბათუმის ბულვარი",
+        "color": "#bfe3d0",
+        "x": 0.4,
+        "y": 0.28,
+        "source": [
+          "https://jp.trip.com/moments/detail/batumi-20813-143629873/",
+          "https://visitbatumi.com/en/blog/Batumi-Boulevard"
+        ]
+      },
+      {
+        "id": "park",
+        "name": "5月6日公園周辺",
+        "label": [
+          "5月6日公園",
+          "周辺"
+        ],
+        "local": "6 მაისი პარკი",
+        "color": "#d9ccf5",
+        "x": 0.27,
+        "y": 0.6,
+        "source": [
+          "https://en.wikivoyage.org/wiki/Batumi",
+          "https://www.openstreetmap.org/relation/3164797"
+        ]
+      }
+    ],
+    "beyond": [
+      {
+        "id": "botanical",
+        "name": "バトゥミ植物園",
+        "local": "ბათუმის ბოტანიკური ბაღი",
+        "lat": 41.701387,
+        "lon": 41.719877,
+        "source": [
+          "https://en.wikivoyage.org/wiki/Batumi"
+        ],
+        "x": 0.3,
+        "y": 0.1,
+        "dir": "n"
+      },
+      {
+        "id": "petra",
+        "name": "ペトラ要塞とコブレティ",
+        "local": "პეტრა",
+        "lat": 41.768285,
+        "lon": 41.753672,
+        "source": [
+          "https://en.wikivoyage.org/wiki/Batumi"
+        ],
+        "x": 0.62,
+        "y": 0.1,
+        "dir": "n"
+      },
+      {
+        "id": "mtirala",
+        "name": "ムティララ国立公園",
+        "local": "მტირალა",
+        "lat": 41.659939,
+        "lon": 41.852101,
+        "source": [
+          "https://en.wikivoyage.org/wiki/Batumi"
+        ],
+        "x": 0.92,
+        "y": 0.2,
+        "dir": "ne"
+      },
+      {
+        "id": "makhuntseti",
+        "name": "マフンツェティ",
+        "local": "მახუნცეთი",
+        "lat": 41.574938,
+        "lon": 41.858308,
+        "source": [
+          "https://en.wikivoyage.org/wiki/Batumi"
+        ],
+        "x": 0.95,
+        "y": 0.5,
+        "dir": "e"
+      },
+      {
+        "id": "gonio",
+        "name": "ゴニオ要塞",
+        "local": "გონიო",
+        "lat": 41.573264,
+        "lon": 41.573816,
+        "source": [
+          "https://en.wikivoyage.org/wiki/Batumi"
+        ],
+        "x": 0.15,
+        "y": 0.9,
+        "dir": "sw"
+      }
+    ],
+    "base": {
+      "by": "© OpenStreetMap contributors",
+      "licence": "https://www.openstreetmap.org/copyright"
+    }
+  },
+  "food": {
+    "model": "bulgaria/sofia:food-shopska-salata",
+    "note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。",
+    "items": {
+      "khinkali": {
+        "desc": "Georgian khinkali: five or six big plump dumplings with a twisted, pleated knot of dough on top pointing up, steaming, on a plain round white plate, one dumpling cut open to show the juicy minced-meat filling and a little broth, a few cracks of black pepper on top.",
+        "alt": "白い皿に盛ったヒンカリ。ねじった生地の頭が上を向き、1つは割って肉汁の詰め物が見える"
+      },
+      "adjaruli": {
+        "desc": "Adjaruli khachapuri: a boat-shaped baked bread with crisp golden edges, the open middle filled with melted white cheese, a glossy orange egg yolk in the center and a small cube of butter melting on it, on a round board.",
+        "alt": "舟の形のパンに、とろけたチーズと卵黄とバターをのせたアジャルリ・ハチャプリ"
+      },
+      "imeruli": {
+        "desc": "Imeruli khachapuri: a round flat golden-brown cheese bread, one wedge cut away to show the stretchy melted white cheese filling inside, on a wooden board, a small piece of butter melting on top.",
+        "alt": "丸く平たいイメルリ・ハチャプリ。1切れ切り分けた断面にとろけたチーズ"
+      },
+      "megruli": {
+        "desc": "Megruli khachapuri: a round flat cheese bread with a golden-brown crust, with an extra thick layer of melted white cheese baked on top, bubbling and lightly browned in spots, a slice lifted to show a stretch of cheese, on a plain round white plate.",
+        "alt": "丸いチーズのパンの上に、さらにとろけたチーズがたっぷりのったメグルリ・ハチャプリ"
+      },
+      "guruli": {
+        "desc": "Guruli gavezhi: a big half-moon pie folded over a filling and baked golden with a glossy crust, cut open at one end to show a boiled egg half and white cheese inside, on a plain round brown ceramic plate.",
+        "alt": "半月に折ったパイの切り口に、ゆで卵とチーズがのぞくグルリ・ガヴェジ"
+      },
+      "borano": {
+        "desc": "Borano: a small round black cast-iron pan of white cheese melted in golden butter, stretchy and bubbling, a few cubes of white bread beside it for dipping, a sprinkle of dill.",
+        "alt": "熱いバターの中でとろけた白いチーズの小さな鍋と、横のパン、ボラノ"
+      },
+      "mtsvadi": {
+        "desc": "Georgian mtsvadi: two metal skewers of charcoal-grilled pork chunks with browned, slightly charred edges, laid across a long plain plate with sliced raw red onion rings and a few sprigs of fresh herbs.",
+        "alt": "炭火で焼いた肉の串2本と、輪切りの玉ねぎのムツヴァディ"
+      },
+      "kababi": {
+        "desc": "Georgian kababi: three long, finger-shaped minced-meat skewers grilled with dark char marks, laid on a plain white plate with a small heap of sliced raw red onion, fresh green herbs and a scatter of bright red pomegranate seeds.",
+        "alt": "こんがり焼いた細長いひき肉の串と、ざくろの実のカバビ"
+      },
+      "kupati": {
+        "desc": "Georgian kupati: a thick, browned, crisp-skinned sausage, cut on the diagonal into thick slices and fanned out on a plain round plate, with slices of raw onion and a small bowl of dark red sauce beside it.",
+        "alt": "こんがり焼いた太いソーセージを斜めに切って並べたクパティ"
+      },
+      "ojakhuri": {
+        "desc": "Georgian ojakhuri: a wide flat ceramic bowl heaped with golden fried potato pieces, browned chunks of pork and soft caramelised onion, sprinkled with chopped green herbs, a little dark-red adjika on the side.",
+        "alt": "こんがり揚げたじゃがいもと肉と玉ねぎを平たい鉢に盛ったオジャフリ"
+      },
+      "lobio": {
+        "desc": "Georgian lobio: a small round brown clay pot of thick reddish-brown stewed kidney beans with a little steam, beside a golden round piece of cornbread (mchadi) and a few thin slices of red onion and a sprig of coriander.",
+        "alt": "素焼きの小さな壺に入った豆の煮込みと、トウモロコシのパンのロビオ"
+      },
+      "lobiani": {
+        "desc": "Lobiani: a round flat golden baked bread with one wedge cut away, showing the thick filling of mashed brown beans, on a wooden board, glossy brushed crust with tiny blisters.",
+        "alt": "丸く平たいパンを1切れ割った断面に、つぶした豆の詰め物が見えるロビアニ"
+      },
+      "badrijani": {
+        "desc": "Badrijani nigvzit: six thin fried eggplant slices rolled around a pale beige walnut paste, arranged in a row on a plain white oval plate, topped with bright red pomegranate seeds and a few coriander leaves.",
+        "alt": "細長く揚げたなすにくるみのペーストを巻き、ざくろの実をのせたバドリジャニ"
+      },
+      "pkhali": {
+        "desc": "Georgian pkhali: three small round dumplings of minced vegetable and walnut paste, one bright green (spinach), one deep magenta-red (beetroot) and one pale green, each topped with ruby pomegranate seeds, on a plain white plate with a sprig of coriander.",
+        "alt": "緑とえんじ色の小さな丸い団子に、ざくろの実をのせて並べたプハリ"
+      },
+      "kharcho": {
+        "desc": "Georgian kharcho: a deep round ceramic bowl of a reddish-orange beef soup with tender beef pieces and rice, topped with chopped fresh coriander, a thin sheen of red oil on top, steam rising, a spoon resting in it.",
+        "alt": "赤みのあるスープに牛肉と米、刻んだ香草を盛ったハルチョの深い鉢"
+      },
+      "chikhirtma": {
+        "desc": "Chikhirtma: a deep round white bowl of silky pale-yellow chicken and egg soup, a few shreds of chicken visible, with chopped green parsley floating on top and a wooden spoon resting beside it.",
+        "alt": "とろりと黄色い鶏と卵のスープの器。パセリが浮かぶチヒルトマ"
+      },
+      "chakapuli": {
+        "desc": "Georgian chakapuli: a round dark clay pot of lamb stew with a green broth, full of fresh tarragon and parsley leaves and a few small sour green plums floating among tender pieces of meat, a ladle resting on the rim, steam rising.",
+        "alt": "緑の香草と小さな酸っぱい緑の実が浮かぶ、肉の煮込みの鍋チャカプリ"
+      },
+      "shkmeruli": {
+        "desc": "Shkmeruli: a small round dark brown clay pan of golden-browned chicken pieces in a thick white garlic cream sauce, still bubbling, with whole garlic cloves and a sprinkle of fresh herbs.",
+        "alt": "素焼きの鍋の中の、白いにんにくクリームで煮た鶏のシュクメルリ"
+      },
+      "kubdari": {
+        "desc": "Kubdari: a thick round flat bread with a golden crust cut in half to show a dense spiced minced-meat filling inside, one half propped against the other, on a plain round wooden board.",
+        "alt": "厚い丸いパンを割った切り口に、味つけした肉の具が詰まったクブダリ"
+      },
+      "chvishtari": {
+        "desc": "Chvishtari: two small round yellow cornbread cakes, one broken open to show melted white cheese stretching from the middle, on a plain round white plate.",
+        "alt": "黄色い小さなコーンのパンの中から、とろけたチーズがのぞくチヴィシタリ"
+      },
+      "shawarma": {
+        "desc": "A shawarma wrap: a thin flatbread rolled tight around grilled sliced meat, cut diagonally in the middle to show the filling of meat, cabbage, tomato and a little white sauce, held in a half sleeve of plain paper, on a plain round plate.",
+        "alt": "薄い皮で巻いた焼いた肉の軽食シャワルマ。切り口から野菜がのぞく"
+      },
+      "churchkhela": {
+        "desc": "Churchkhela: three long candle-shaped sticks hanging from a string, each made of walnuts threaded on a string and dipped in a thick glossy brown-purple grape-juice coating, one cut across to show the walnuts inside, on a wooden surface.",
+        "alt": "くるみをぶどうの汁の膜で包んだ細長い棒が数本ぶら下がるチュルチヘラ"
+      },
+      "pelamushi": {
+        "desc": "Pelamushi: a small round glass dessert bowl of thick, glossy dark-purple grape pudding, topped with crushed walnuts, a spoon resting beside it and a small bunch of dark grapes.",
+        "alt": "濃い紫のとろりとしたぶどうのデザートに、くだいたくるみをのせたペラムシ"
+      },
+      "gozinaki": {
+        "desc": "Gozinaki: a small stack of glossy golden diamond-shaped bars of chopped walnuts set in honey, a few whole walnuts and a small jar of honey with a wooden dipper beside them, on a plain round plate.",
+        "alt": "刻んだくるみをはちみつで固めた、ひし形のゴズィナキ"
+      },
+      "wine": {
+        "desc": "Georgian wine: a glass of deep ruby-red wine, a round terracotta clay jar (qvevri) with a narrow neck standing behind it, and a bunch of dark purple grapes with a green leaf in front.",
+        "alt": "深い赤のワインのグラスと、素焼きの甕、ぶどうの房"
+      },
+      "chacha": {
+        "desc": "Chacha: a small clear shot glass filled with transparent grape spirit, next to a small bunch of pale green grapes and a few grape leaves, on a plain wooden surface.",
+        "alt": "透きとおったチャチャの小さなグラスと、ぶどうの房"
+      },
+      "borjomi": {
+        "desc": "Borjomi mineral water: a small green glass bottle with a plain silver cap and a plain unlabeled body, next to a tall glass of sparkling water with bubbles and a slice of lemon. No label text.",
+        "alt": "緑のガラスの小さな瓶と、水を注いだグラス"
+      },
+      "tarkhuna": {
+        "desc": "Tarkhuna: a tall clear glass of bright emerald-green tarragon lemonade with ice cubes and bubbles, a few fresh tarragon sprigs and a lemon slice on the rim.",
+        "alt": "鮮やかな緑のタラゴンのレモネードのグラスと、タラゴンの葉"
+      }
+    }
+  },
+  "buy": {
+    "model": "bulgaria/sofia:buy-rose-oil",
+    "note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。",
+    "items": {
+      "churchkhela": {
+        "desc": "A bundle of five long churchkhela sticks, tied together at the top with a plain string and standing slightly fanned out: each is a candle-shaped stick of walnuts coated in a glossy dark brown-purple grape-juice skin, one cut open at the end to show the walnuts inside.",
+        "alt": "くるみを包んだ茶色の細長い棒が束になって並ぶチュルチヘラ"
+      },
+      "tklapi": {
+        "desc": "Three tightly rolled tubes of tklapi dried fruit leather in deep red and orange-yellow, tied with a plain string, with a loose unrolled sheet leaning behind them.",
+        "alt": "くるくる巻いた、赤と橙の果物の干した板トクラピ"
+      },
+      "wine": {
+        "desc": "Two bottles of Georgian red wine, dark green glass with plain unlabeled bodies and corks, standing side by side with a few dark purple grapes and a green vine leaf in front.",
+        "alt": "赤ワインの瓶2本と、ぶどうの葉"
+      },
+      "chacha": {
+        "desc": "One clear glass bottle of chacha grape spirit with a plain cork and a plain unlabeled body, and a small clear shot glass beside it, a little bunch of pale grapes in front.",
+        "alt": "透きとおった酒の瓶と、小さなグラス"
+      },
+      "cognac": {
+        "desc": "A Georgian brandy in a clear bottle of amber liquid with a plain unlabeled body standing in an open plain dark cardboard gift box, with a round brandy glass holding a little amber brandy beside it.",
+        "alt": "箱に入った琥珀色のブランデーの瓶と、ふくらんだグラス"
+      },
+      "beer": {
+        "desc": "Three green glass beer bottles standing side by side, plain unlabeled bodies with silver crown caps, a few drops of condensation on the glass.",
+        "alt": "緑のビールの瓶が3本並ぶ"
+      },
+      "borjomi": {
+        "desc": "Two small green glass bottles of Borjomi mineral water, plain unlabeled bodies with silver caps, standing side by side with a few drops of condensation.",
+        "alt": "緑のガラスの小さな瓶が2本"
+      },
+      "tkemali": {
+        "desc": "A small glass jar of tkemali plum sauce, a reddish-green thick sauce, with a plain cap, and three fresh blue-purple and green plums with a leaf beside it.",
+        "alt": "赤みがかった緑のすもものソースの小瓶と、すもも"
+      },
+      "adjika": {
+        "desc": "A small glass jar of adjika, a thick glossy red chili paste, with a plain screw cap, and a few fresh red chili peppers lying in front of it.",
+        "alt": "赤い辛いペーストの小瓶と、赤い唐辛子"
+      }
+    }
+  },
+  "do": {
+    "note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の場所は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+    "shape": "card43",
+    "items": {
+      "boulevard": {
+        "ja": "黒海ぞいの大通りを歩きたい",
+        "desc": "the long seaside boulevard of Batumi; the palm-lined promenade is the hero. Composition: a wide pale paved promenade running diagonally from the lower left toward the upper right, with a separate red-brown bicycle lane beside it, tall palm trees in a row on the left side, low railings and the calm Black Sea on the right under a wide pale sky with a few soft clouds, faithful to the photo's mood of a broad park-like promenade. In the lower middle, one tiny walker with a light jacket, seen from behind, strolls along the path. Light: soft bright late-afternoon sun from the right, long palm shadows across the pavement. Palette: palm green, sea blue, warm sand-pink paving.",
+        "alt": "ヤシの並木が続く海ぞいの遊歩道と黒海。自転車道ぞいを歩く小さな後ろ姿の絵",
+        "photos": [
+          "site/public/guide/georgia/batumi/photos/batumi-boulevard-alley-a401d370-500.webp"
+        ],
+        "ref": [
+          "site/public/guide/georgia/batumi/photos/batumi-boulevard-alley-a401d370-500.webp"
+        ]
+      },
+      "alinino": {
+        "ja": "動くアリとニノの像を見たい",
+        "desc": "the Ali and Nino statue by the sea at dusk; the two huge figures are the hero. Composition: seen from a low angle, two very tall abstract figures made of dark flat steel strips, a man and a woman, face each other on a low circular base at the lower center, drawing close to one another as they move, faithful to the photo; behind them a calm band of dark blue sea and a deep violet-and-orange dusk sky, with a few small glowing lights of the promenade. In the lower left one tiny visitor, seen from behind, looks up at them. Light: last orange light behind the figures, soft rim light on the steel, the first lamps just switching on. Palette: deep violet, dusk orange, dark steel blue.",
+        "alt": "夕暮れの海辺に向かい合って立つ、大きな金属のアリとニノの像。見上げる小さな後ろ姿の絵",
+        "photos": [
+          "site/public/guide/georgia/batumi/photos/ali-and-nino-1-603b15a5-500.webp"
+        ],
+        "ref": [
+          "site/public/guide/georgia/batumi/photos/ali-and-nino-1-603b15a5-500.webp"
+        ]
+      },
+      "fountain": {
+        "ja": "音楽に合わせて踊る噴水を見たい",
+        "desc": "the dancing fountains of Batumi at night; the glowing water jets are the hero. Composition: a wide dark round pool in the lower middle with many slender jets of water rising in graceful arcs to different heights, lit in warm gold, pink and cool blue, mirrored in the black water, faithful to the photo; a few palm silhouettes and soft lights of a distant promenade at the edges. At the lower right, one tiny spectator, seen from behind, stands at the edge of the pool. Light: night, saturated colored light from the jets on the water and spray. Palette: night navy, gold, magenta pink, aqua blue.",
+        "alt": "夜の広場で、色とりどりに光って高く上がる噴水と、見つめる小さな後ろ姿の絵",
+        "photos": [
+          "site/public/guide/georgia/batumi/photos/dancing-fountain-batumi-20f4d2b5-500.webp"
+        ],
+        "ref": [
+          "site/public/guide/georgia/batumi/photos/dancing-fountain-batumi-20f4d2b5-500.webp"
+        ]
+      },
+      "cablecar": {
+        "ja": "ロープウェイで街と海を見下ろしたい",
+        "desc": "the Argo cable car above Batumi; the gondola and the view are the hero. Composition: a small red-and-white cabin hangs on a thin cable climbing diagonally up from the lower left toward a green hilltop at the upper right, faithful to the photo; far below, the whole city with its modern towers and the curved shore, and the wide Black Sea to the horizon. Inside the cabin window, one tiny passenger seen from behind looks out. Light: golden hour, warm light from the right. Palette: sea blue, hill green, warm gold, a touch of red.",
+        "alt": "丘へ上るゴンドラの窓から、足もとの街と黒海の夕景を眺める小さな後ろ姿の絵",
+        "photos": [
+          "site/public/guide/georgia/batumi/photos/argo-cable-car-batumi-5115478835-c156240f-500.webp"
+        ],
+        "ref": [
+          "site/public/guide/georgia/batumi/photos/argo-cable-car-batumi-5115478835-c156240f-500.webp"
+        ]
+      },
+      "botanical": {
+        "ja": "植物園で黒海を見ながら歩きたい",
+        "desc": "the Batumi Botanical Garden on a cape; the green terraced hillside above the sea is the hero. Composition: a steep hillside of lush subtropical plants (tall palms, bamboo, ferns, flowering shrubs) stepping down in terraces toward the sea, with a narrow stone-edged path curving through the middle and the Black Sea filling the upper right, faithful to the photo's mood. On the path, one tiny walker with a sun hat, seen from behind, walks downhill. Light: bright clear midday sun, deep green shade pools under the palms. Palette: rich greens, sea turquoise, pale stone, flower pink.",
+        "alt": "海を見下ろす丘の斜面の亜熱帯の木々と、遊歩道を歩く小さな後ろ姿の絵",
+        "photos": [
+          "site/public/guide/georgia/batumi/photos/mtsvane-kontskhi-batumi-botanica-1445899b-500.webp"
+        ],
+        "ref": [
+          "site/public/guide/georgia/batumi/photos/mtsvane-kontskhi-batumi-botanica-1445899b-500.webp"
+        ]
+      },
+      "makhuntseti": {
+        "ja": "タマル女王の橋と滝へ半日で出かけたい",
+        "desc": "Queen Tamar's Bridge and the waterfall at Makhuntseti; the arched stone bridge is the hero. Composition: a narrow single high arch of old pale stone spanning a deep green river gorge in the middle, with a white waterfall falling beside it over dark mossy rock into a pool, dense forest on both slopes, faithful to the photo. On the bridge, one tiny visitor, seen from behind, leans on the parapet. Light: soft cool overcast morning, mist near the waterfall, shafts of light on the stone. Palette: forest green, pale stone grey, waterfall white, a little river turquoise.",
+        "alt": "深い谷をまたぐ弧を描いた古い石橋と滝。橋の上の小さな後ろ姿の絵",
+        "photos": [
+          "site/public/guide/georgia/batumi/photos/tamari-bridge-in-makhuntseti-vil-81683c8b-500.webp"
+        ],
+        "ref": [
+          "site/public/guide/georgia/batumi/photos/tamari-bridge-in-makhuntseti-vil-81683c8b-500.webp"
+        ]
+      },
+      "adjaruli": {
+        "ja": "アジャルリ・ハチャプリを食べたい",
+        "desc": "a boat-shaped Adjaruli khachapuri on a table, being eaten; the hot cheese boat is the hero. Composition: a top-down three-quarter view of a long boat-shaped bread with a glossy golden crust curling up at both pointed ends, filled with bubbling molten white cheese, a glowing orange egg yolk in the center and a melting knob of butter, set on a plain round dark wooden board. From the right, one hand tears a piece of crust at the end and drags it through the yolk. A small glass of red wine and a few fresh herbs at the edge of the table. Light: warm lamp light from the upper left, soft steam rising. Palette: golden crust, yolk orange, cheese cream, wine red.",
+        "alt": "舟の形に焼いたチーズのパンの、とろけたチーズに卵黄。縁をちぎる手元の絵"
+      },
+      "gonio": {
+        "ja": "ゴニオ要塞まで足をのばしたい",
+        "desc": "the Gonio fortress by the Black Sea; the old stone walls and square towers are the hero. Composition: a long stretch of weathered pale-brown stone wall with regular square towers and a heavy gate tower in the middle ground, set on a flat green lawn, with the blue sea band and a few soft clouds behind, faithful to the photo. In the lower left on the grass, one tiny visitor, seen from behind, walks along the wall. Light: bright late-morning sun from the left, crisp shadows under the battlements. Palette: sandy stone, lawn green, sea blue, pale sky.",
+        "alt": "海辺に残る古い石の城壁と四角い塔。城壁ぞいを歩く小さな後ろ姿の絵",
+        "photos": [
+          "site/public/guide/georgia/batumi/photos/gonio-fortress-2-60e1fdc0-500.webp"
+        ],
+        "ref": [
+          "site/public/guide/georgia/batumi/photos/gonio-fortress-2-60e1fdc0-500.webp"
+        ]
+      }
+    }
+  }
+}
