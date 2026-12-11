@@ -9,13 +9,12 @@ import Flag from "@/components/ui/Flag";
 import Fold from "@/components/ui/Fold";
 import Icon from "@/components/ui/Icon";
 import WorldRoute from "@/components/atlas/WorldRoute";
-import { stayClosedOn, stayNow, stayWord, travelNow, tripDayWord, type StayNow, type TravelNow } from "@/lib/stay";
-import { chapterNow, tripDate } from "@/content/chapters";
-import { countryNameBySlug } from "@/content/countries";
-import { STAYS } from "@/content/stays";
+import { stayClosedOn, stayNow, stayWord, travelNow, tripDayWord } from "@/lib/stay";
+import { chapterNow } from "@/content/chapters";
 import { BUILT_AT } from "@/lib/builtAt";
+import { guideDay } from "@/lib/guideDay";
 import { NOT_YET, useToday } from "@/lib/useToday";
-import { tripPageOf } from "@/content/trip";
+import { mapLead, type MapLead } from "./lead";
 
 /**
  * 「歩いた国」のうち、**いまどこにいるか**を言っているところ。
@@ -33,44 +32,25 @@ import { tripPageOf } from "@/content/trip";
 const LEAD =
   "2024年10月28日、パリで「日本語を話したい」と言いながら配信を始めました。そこからヨーロッパを回って、中東に降りて、";
 
-/**
- * その日までに入った、いちばん新しい国の名前（滞在の表の、着いた日がいちばん新しい行）。
- *
- * 前はここに国の地方（`region`。「コーカサス」）を渡していた。地域は種類ではない（`docs/spec/model.md` M-5）ので、
- * 国の名前で言う。歩き終わった国の表（`COUNTRIES`）からではなく滞在の表から引くのは、いま歩いている国
- * （記録をまだ持たない国）まで言うため。
- */
-const lastCountry = (now: Date): string => {
-  const day = tripDate(now);
-  const s = [...STAYS].filter((x) => x.from <= day).sort((a, b) => a.from.localeCompare(b.from)).at(-1);
-  return s ? (countryNameBySlug(s.country)?.name ?? s.name ?? "") : "";
-};
-
 /** 面の頭。**最後の1文だけが「いま」を言う。** */
 export function MapHead() {
   /* 最初の描画は**焼いた時刻**で引く（`docs/island-misses.md` #30）。
-     引数なしで呼ぶと、焼いた HTML とブラウザの最初の描画で答えが変わる。 */
-  const [trip, setTrip] = useState<TravelNow | null>(() => travelNow(BUILT_AT));
-  /* **「いまどこ」を名乗れない日がある。** 旅から帰って、次の島がまだ始まって
-     いない日がそれ。前はそこで「いまはコーカサスにいます」に落ちていて、
-     もう居ない国を「いま」と言っていた（`docs/island-misses.md` #24 と同じ形）。
-     言えない日は、言わない。 */
-  const [stay, setStay] = useState<StayNow | null>(() => stayNow(BUILT_AT));
-  /* **旅の名前から、その旅の面へ送る。** ここは「いまは北欧周遊のとちゅうです」と
+     引数なしで呼ぶと、焼いた HTML とブラウザの最初の描画で答えが変わる。
+     **焼くときと画面が出たあとで、同じ式（`./lead.ts` の `mapLead`）を呼ぶ。**
+     式が2つあると、焼いた日と読んだ日が同じでも字が割れる。
+
+     **「いまどこ」を名乗れない日がある**（`stay` も `trip` も無い日）。旅から帰って、
+     次の島がまだ始まっていない日がそれ。前はそこで「いまはコーカサスにいます」に落ちていて、
+     もう居ない国を「いま」と言っていた（`docs/island-misses.md` #24 と同じ形）。言えない日は、言わない。
+
+     **旅の名前から、その旅の面へ送る**（`dest`）。ここは「いまは北欧周遊のとちゅうです」と
      書きながら、そこへ行く道を1本も持っていなかった。名前を出しておいて
      行けないのは、書いていないより悪い（`docs/island-misses.md` #12）。
      旅の面を持たない章もあるので、無ければ字のまま出す。
      **この字が出ているあいだは、旅が終わっていても押せる。** 名前と行き先を
      別の条件で出しわけると、名前だけ残って行けない日がまた来る。 */
-  const [dest, setDest] = useState<string | null>(() => tripPageOf(travelNow(BUILT_AT)?.slug));
-  const [region, setRegion] = useState(() => lastCountry(BUILT_AT));
-  useEffect(() => {
-    const now = new Date();
-    setTrip(travelNow(now));
-    setStay(stayNow(now));
-    setDest(tripPageOf(travelNow(now)?.slug));
-    setRegion(lastCountry(now));
-  }, []);
+  const [{ trip, stay, dest, region }, setLead] = useState<MapLead>(() => mapLead(BUILT_AT));
+  useEffect(() => setLead(mapLead(new Date())), []);
   const lead = trip ? (
     <>
       {LEAD}
@@ -295,14 +275,15 @@ const period = (from: string, to: string) => `${from.replace(/-/g, "/")} –${to
  *
  * **出すのは今日までに入った国だけ**（滞在の表には着く予定の行も書ける）。国境を越えた日に1行増える。
  * 焼いた日の答えで描いてから、画面が出たら今日で引き直す（`docs/island-misses.md` #30）。
- * 旅の日付は現地の暦で切る（`tripDate`）。
+ * 日は日本時間で切る（`guideDay`）。面の頭の国（［いまここ］）と歩いた国の数（`content/walked.ts`）と同じ切りかたで、
+ * 前は旅の暦（UTC+2）で切っていたので、国を移る日の日本時間 00:00〜07:00 に表紙の「いま」と年表が割れた（`docs/island-misses.md` #376）。
  */
 export function TripList({ trips }: { trips: TripGroup[] }) {
-  const [day, setDay] = useState(() => tripDate(BUILT_AT));
+  const [day, setDay] = useState(() => guideDay(BUILT_AT));
   const [now, setNow] = useState(() => chapterNow(BUILT_AT).slug);
   useEffect(() => {
     const t = new Date();
-    setDay(tripDate(t));
+    setDay(guideDay(t));
     setNow(chapterNow(t).slug);
   }, []);
 
