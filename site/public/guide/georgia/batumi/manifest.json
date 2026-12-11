@@ -124,7 +124,7 @@
      "https://en.wikivoyage.org/wiki/Batumi"
     ],
     "x": 0.17,
-    "y": 0.16,
+    "y": 0.18,
     "dir": "n"
    },
    {
@@ -137,7 +137,7 @@
      "https://en.wikivoyage.org/wiki/Batumi"
     ],
     "x": 0.3,
-    "y": 0.265,
+    "y": 0.28,
     "dir": "n"
    },
    {
@@ -150,7 +150,7 @@
      "https://en.wikivoyage.org/wiki/Batumi"
     ],
     "x": 0.8,
-    "y": 0.16,
+    "y": 0.18,
     "dir": "ne"
    },
    {
@@ -163,7 +163,7 @@
      "https://en.wikivoyage.org/wiki/Batumi"
     ],
     "x": 0.95,
-    "y": 0.27,
+    "y": 0.29,
     "dir": "e"
    },
    {
@@ -195,7 +195,7 @@
    {
     "name": "アルファベットタワー",
     "x": 0.55,
-    "y": 0.385,
+    "y": 0.4,
     "w": 0.2167,
     "h": 0.0667
    },
