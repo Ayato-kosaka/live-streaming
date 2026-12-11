@@ -386,18 +386,17 @@ step が落ちたかどうか**だけ。しきい値を2か所に置くと、片
 
 | 焼くもの | スクリプト | 待っているもの |
 | --- | --- | --- |
-| `kitchenTalk.ts` | `build_kitchen_talk.py` | `recipes.ts` と、手で選んだ引用 |
+| `kitchenTalk.ts` | `build_kitchen_talk.py` | `recipes.ts` と、手で選んだ引用（**数字は毎晩 BigQuery から入る**。2026-12 から） |
 | `legendDays.ts` | `build_legend_days.py` | 企画の表（`projects.ts`）に足された伝説 |
 
 **上流が止まっていれば、下流も止まる。** `recipes.ts` の料理名も `projects.ts` の
 「どれを伝説と呼ぶか」も、人しか決められない。そこが増えるまで下流も動かない。
 
-**この2本は BigQuery を引かない。** ここが `cityStreams.ts` との違いで、
+**この表のうち `build_legend_days` は BigQuery を引かない**（`build_kitchen_talk` は 2026-12 から毎晩引く）。ここが `cityStreams.ts` との違いで、
 毎晩に入れなかった理由でもある。
 
 | | BigQuery を引くか | 引かないなら、元は何か |
 | --- | --- | --- |
-| `build_kitchen_talk` | **引かない** | `python/data/kitchen_*.json`（4つ） |
 | `build_legend_days` | **引かない**（`bigquery` を import すらしていない） | `python/data/legend_*.json`（2つ） |
 
 **`build_country_stats` はここから①へ移した**（2026-09-16）。頭に

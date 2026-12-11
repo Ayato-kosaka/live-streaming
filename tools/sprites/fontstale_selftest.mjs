@@ -46,6 +46,7 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { allCss } from "./fontfaces.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CSS = join(ROOT, "site", "app", "css", "fonts.css");
@@ -136,7 +137,8 @@ function judge(rows, label) {
   return bad;
 }
 
-const css = readFileSync(CSS, "utf8");
+/* 全面の fonts.css に加えて、面ひとりぶんの1枚（site/public/fonts/solo/）が覆う字も「焼いてある」に数える */
+const css = allCss();
 const cov = covered(css);
 /* 無ければ空のまま数える（字形の無い字のぶん多く出るだけで、見落としには倒れない） */
 const absent = new Set();

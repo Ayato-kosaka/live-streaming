@@ -1176,6 +1176,9 @@ PRESETS = {
         # ケルン（記事だけの街。2026-12-05 に入口の面と記事3本の公開前の印を外した。ADR 0045）
         "jsonld:/travel/germany/cologne=BreadcrumbList+ItemList",
         "jsonld:/travel/germany/cologne/arrival=Article", "jsonld:/travel/germany/cologne/cathedral=Article", "jsonld:/travel/germany/cologne/airport=Article",
+        # ベルリン（記事だけの街。2026-12-10 に入口の面と記事3本の公開前の印を外した。ADR 0045）
+        "jsonld:/travel/germany/berlin=BreadcrumbList+ItemList",
+        "jsonld:/travel/germany/berlin/arrival=Article", "jsonld:/travel/germany/berlin/wall=Article", "jsonld:/travel/germany/berlin/sweets=Article",
         # リエージュ（記事だけの街。2026-12-10 に入口の面と記事3本の公開前の印を外した。ADR 0045）
         "jsonld:/travel/belgium/liege=BreadcrumbList+ItemList",
         "jsonld:/travel/belgium/liege/waffle=Article", "jsonld:/travel/belgium/liege/walk=Article", "jsonld:/travel/belgium/liege/outdoors=Article",
@@ -1187,6 +1190,14 @@ PRESETS = {
         "jsonld:/travel/uk/glasgow=BreadcrumbList+ItemList", "jsonld:/travel/uk/glasgow/walk=Article",
         "jsonld:/travel/uk/bath=BreadcrumbList+ItemList", "jsonld:/travel/uk/bath/roman-baths=Article",
         "jsonld:/travel/uk/bristol=BreadcrumbList+ItemList", "jsonld:/travel/uk/bristol/walk=Article",
+        # フランス（記事だけの街。2026-12-10 に入口の面2つと記事7本の公開前の印を外した。ADR 0045）
+        "jsonld:/travel/france/south-france=BreadcrumbList+ItemList", "jsonld:/travel/france/paris=BreadcrumbList+ItemList",
+        "jsonld:/travel/france/south-france/villages=Article", "jsonld:/travel/france/south-france/baux-collioure=Article",
+        "jsonld:/travel/france/paris/arrival=Article", "jsonld:/travel/france/paris/walk=Article", "jsonld:/travel/france/paris/baguette=Article",
+        "jsonld:/travel/france/paris/seine-cruise=Article", "jsonld:/travel/france/paris/first-week=Article",
+        # ブリュッセル（記事だけの街。2026-12-10 に入口の面と記事2本の公開前の印を外した。ADR 0045）
+        "jsonld:/travel/belgium/brussels=BreadcrumbList+ItemList",
+        "jsonld:/travel/belgium/brussels/choco-moules=Article", "jsonld:/travel/belgium/brussels/saturday=Article",
         "jsonld-bad=0", "crumbs=jsonld", "time-plain<=1", "tools-noindex=all",
         # img-main-blank: 58 → 40（2026-11-18。国の面の配信の小さな絵に alt。#1296）→ 29（2026-12-08。国の面・北欧の面の写真に alt。
         # 手元の書き出しで測った値。配ったあとの本番も同じになる）

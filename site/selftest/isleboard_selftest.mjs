@@ -276,9 +276,14 @@ for (const b of boards) {
    誘い先はこの旅ではない。字で見分けると、次に別の言い回しが入った日に黙る
    （`docs/island-standards.md` 15章の「並べたものしか拾えない」）。
    板は `aim` を自分で名乗るので、**その名乗りが本当かだけ**を数える。 */
+/* **板を組んだのと同じ「いま」で数える。** 島の板は焼くときに `now` を渡さない（`components/isle/board.ts` の
+   `boardPlate`。閉じる日は画面が出てからの時計だけで見る決まり）。こちらだけ今日で数えると、宛先の閉じる日
+   （`closesOn`）の0時から翌日まで、焼いた板は here・今日の表は away と食い違って毎回落ちる
+   （2026-12-12 0時（日本時間）にセルビアあてが閉じ、master の selftest が赤になった） */
+const BAKED = null;
 for (const b of boards) {
-  const here = b.board.themes.filter((t) => isOpenTheme(t, TODAY));
-  const away = THEMES.filter((t) => !b.board.themes.some((x) => x.id === t.id) && isOpenTheme(t, TODAY));
+  const here = b.board.themes.filter((t) => isOpenTheme(t, BAKED));
+  const away = THEMES.filter((t) => !b.board.themes.some((x) => x.id === t.id) && isOpenTheme(t, BAKED));
   const aim = b.board.aim;
   const want = here.length ? "here" : away.length ? "away" : "none";
   check(

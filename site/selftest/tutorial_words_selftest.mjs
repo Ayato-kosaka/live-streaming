@@ -86,6 +86,8 @@ function fill(expr) {
   let m;
   if ((m = /^NAMES\.(\w+)$/.exec(e))) return NAMES[m[1]];
   if ((m = /^HOBBY_TILE\.(\w+)$/.exec(e))) return HOBBY_TILE?.[m[1]] ?? null;
+  /* 全景で押した店・遊びの場所の名前（PlayLayer の farTap。行き方の表の店の名前＝NAMES のどれか） */
+  if (e === "name") return longest(Object.values(NAMES));
   if (/^(FIRST_ERRAND|tier)\.name$/.test(e)) return L.tier;
   if (/^rideOf\(.*\)\.name$/.test(e)) return L.ride;
   if (/^dishName\(/.test(e)) return L.dish;

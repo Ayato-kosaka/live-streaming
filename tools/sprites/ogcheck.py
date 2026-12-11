@@ -157,6 +157,14 @@ def kind(r: int, g: int, b: int) -> str:
     `g < b + 60` は黄への寄りの止め——これが無いと、青みがかった草まで
     水になる。
     """
+    # **雪の陸。** 表紙が遊ぶ島（`.gi-frame`。#1650）になって、冬の章の島は
+    # 草ではなく雪で覆われている（`site/public/game/poster/`）。草の緑しか
+    # 「陸」と読まないと、雪の島は陸が 2% で毎晩落ちる。雪は明るく彩りが
+    # 小さい（実測 233,240,246 ほか。日陰で青へ寄っても 200 台）。
+    # **海より先に聞く**——日陰の雪は b が r より 20 ほど高く、後ろへ回すと水になる。
+    # 水は r が低い（シアン 58,168,200）ので、ここには掛からない
+    if min(r, g, b) >= 185 and max(r, g, b) - min(r, g, b) <= 48:
+        return "land"
     if b > r + 24 and b > g + 6:
         return "sea"
     if b > r + 48 and g < b + 60:
@@ -374,6 +382,26 @@ def plates(d: ImageDraw.ImageDraw) -> None:
     d.rounded_rectangle([860, 500, 1176, 600], 16, fill=(246, 231, 186), outline=(120, 80, 40), width=4)
 
 
+def fake_snow_island() -> Image.Image:
+    """**陸が雪の島（水はシアン）。通る側の対照。** 遊ぶ島の冬の章がこれ。
+
+    色は本物の最初の1枚（`site/public/game/poster/balkans-wide.webp`）から取ってある——
+    水は 58,168,200、雪は 236,242,248、日陰の雪は 206,222,240。
+    草の緑しか陸と読まない判定は、この1枚を「陸 2%」で落とす。
+    """
+    im = fake_island(sea=(58, 168, 200), sand=(222, 232, 244), grass=(236, 242, 248))
+    d = ImageDraw.Draw(im)
+    noise(d, (W // 2 - 190, 20, W // 2 + 190, 590), (206, 222, 240), 400)
+    return im
+
+
+def fake_snow_only() -> Image.Image:
+    """雪だけで、水が1画素も写っていない。海の足だけが捕まえる（`fake_no_sea` の雪版）。"""
+    im = wash((W, H), (236, 242, 248))
+    plates(ImageDraw.Draw(im))
+    return im
+
+
 def fake_island(
     *,
     land_w=470,
@@ -516,7 +544,9 @@ def controls() -> list[tuple[str, Image.Image, bool]]:
         ("島が端に寄っている", fake_off_center(), False),
         ("翡翠の島の草だけ（水が無い）", fake_lake_grass_only(), False),
         ("右はしに縦のつなぎ目", fake_seam_island(), False),
+        ("雪だけ（水が無い）", fake_snow_only(), False),
         ("島のかたち", fake_island(), True),
+        ("島のかたち（陸が雪）", fake_snow_island(), True),
         ("島のかたち（水が翡翠）", fake_jade_island(), True),
     ]
 

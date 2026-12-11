@@ -102,8 +102,11 @@
 | 2026-12-08 | **配信アーカイブの説明欄に島へのリンクを、毎晩ひとりでに**（ADR 0048・0049・M-35。#1641）。頭に 📍 その日にいた街のガイドか国の面（北欧旅のあいだは北欧旅の面）、末尾に 📝 その動画を貼っている記事（最大2本）と 🏝 島のトップ。PRISM のひな形の「北欧旅ナウ」・古い家・`#PRISMLiveStudio` は消す。測った日の説明欄が島を指していたのは 737本中26本 | 週の表の「外からのリンク」・`yt-desc-down` の issue・`python/yt_desc_selftest.py` |
 | 2026-12-08 | **Bing Webmaster Tools に入った**（あやとが「無料ならやって」#1641。EC2 の Chrome で Google でログイン → あやとがスマホで承認 → Search Console から `ayato-arigato.com` を取り込んで確認済み。sitemap を出し、同じ日に Success・228 URL。Search Console のほかの設定は変えていない）。URL は前から IndexNow で届いている。増えたのは、Bing の側の検索の数と AI の回答に出た数（AI Performance）が読めること | Bing Webmaster Tools の画面（2週ほどで数が出る）。週の表にはまだ入れていない |
 | 2026-12-05 | **ケルンを検索に出した**（入口の面 `/travel/germany/cologne`・記事 `cologne/{arrival,cathedral,airport}` の公開前の印を外した。記事だけの街で、本文は配信の facts から、表紙はあやと島カードの写真。ベルリンは議事録が無く書いていない。運営が本番の390幅と重い見張りを見て決めた。#1537） |
+| 2026-12-10 | **ベルリンを検索に出した**（入口の面 `/travel/germany/berlin`・記事 `berlin/{arrival,wall,sweets}` の公開前の印を外した。記事だけの街で、2024年12月のヨーロッパ周遊。本文は配信の facts から。運営が本番の390幅（5面とも横あふれ0・壊れた絵0）と重い見張りを見て決めた。#1537） |
 | 2026-12-10 | **リエージュを検索に出した**（入口の面 `/travel/belgium/liege`・記事 `liege/{waffle,walk,outdoors}` の公開前の印を外した。記事だけの街で、本文は配信の facts から。運営が本番の390幅（5面とも横あふれ0・壊れた絵0）と重い見張りを見て決めた。2024年のブリュッセルは別に書く。#1537） |
 | 2026-12-10 | **ロンドンとイギリス6街を検索に出した**（ガイド `/travel/uk/london`、国の面 `/travel/uk`、入口の面 `/travel/uk/{birmingham,liverpool,chester,glasgow,bath,bristol}`・記事 `birmingham/balti` `liverpool/dock` `chester/walls` `glasgow/walk` `bath/roman-baths` `bristol/walk` の公開前の印を外した。行った街（2025-01〜03）。ロンドンは運営が本番の390幅・型の数・見張りを見て、確かめ表6行とも合格で出した。ロンドンの「行った」記事 `london/guard`（衛兵交代式）も同じ PR で印を外した。#1535・#1363）
+| 2026-12-10 | **フランス（南フランス・パリ）を検索に出した**（入口の面 `/travel/france/{south-france,paris}`・記事 `south-france/{villages,baux-collioure}`・`paris/{arrival,walk,baguette,seine-cruise,first-week}` の公開前の印を外した。記事だけの街で、本文は配信の facts から。運営が本番の390幅と重い見張りを見て決めた。#1537） |
+| 2026-12-10 | **ブリュッセルを検索に出した**（入口の面 `/travel/belgium/brussels`・記事 `brussels/{choco-moules,saturday}` の公開前の印を外した。記事だけの街で、2024年11月のヨーロッパ周遊1回目。本文は配信の facts から。運営が本番の390幅と重い見張りを見て決めた。#1537） |
 
 
 ---

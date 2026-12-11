@@ -121,6 +121,11 @@ ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / "site"
 OUT_FONTS = SITE / "public" / "fonts"
 OUT_CSS = SITE / "app" / "css" / "fonts.css"
+# 面ひとりぶん（`SOLO`）の @font-face と当たり判定は、全面の `fonts.css` には入れない。
+# その面が自分で読む1枚（`/fonts/solo/<面>.css`）に書く（下の `SOLO` の見出し）
+OUT_SOLO_CSS = OUT_FONTS / "solo"
+# どの面が1枚を持つかの一覧。`app/_solo/SoloFont.tsx` が読む（自動生成。手で直さない）
+OUT_SOLO_TS = SITE / "app" / "_solo" / "solo-pages.ts"
 REPORT = Path(__file__).resolve().parent / "buckets.txt"
 # 面ごと・太さごとに「画面に出る字」。`tools/sprites/fontweigh.mjs` が書く
 SEEN = Path(__file__).resolve().parent / "weights.json"
@@ -256,6 +261,19 @@ STRUT_FILL = {"0"}
 #
 # 見積もりのほうが重いのは、閉じた窓（`<dialog>`）の字も数えるから（読む人は開く）。
 # 同じ面を前と後で撮り比べて、島の字は1画素も違わなかった（違ったのは埋め込みの地図だけ）。
+#
+# **@font-face と当たり判定は、全面の `fonts.css` に置かない（2026-12-11）。**
+# 面ごとに太さ3本ぶんの @font-face が全面の CSS に入っていたので、**面を1つ足すたびに、
+# 関係のない面（トップ・ふつうの面）まで CSS を払った。** 106面で 318本、足した12面で
+# トップの最初の1画面が +4.9KB 伸びて上限（810KB）を越えた。1面ぶんは小さくても、
+# 街と国の面はこれからも増える（#1363）ので、足すたびに越える。
+#
+# そこで**面ごとに1枚の CSS** を焼く（`site/public/fonts/solo/<面>.css`。3太さの @font-face と
+# 当たり判定）。その面の書き出しだけが `<link rel="stylesheet">` で読む——
+# `app/_solo/SoloFont.tsx` が `usePathname()` で面を知って足す。どの面が持つかの一覧
+# （`app/_solo/solo-pages.ts`）もここが書く。**手で直すファイルは増やさない**。
+# 部品は、面を持つ段の layout（いまは `travel/` と `legends/`）に置いてある。
+# 並べた面の段に layout が無い・部品が無いと、ここで落とす。
 #
 # **ここに並べた面は束の切り分け（`plan()`）に入れない。** 入れると、その面の
 # 字の並びが束の形を決めるのに、その面はもう束を引かない——ほかの面が
@@ -421,6 +439,15 @@ def stale(css: Path = OUT_CSS, table: Path = SEEN, tool: Path = Path(__file__)) 
 
 def solo_family(page: str) -> str:
     return f"{FAMILY} {page}"
+
+
+def solo_slug(page: str) -> str:
+    return page.replace("/", "_")
+
+
+def solo_css_href(page: str) -> str:
+    """面ひとりぶんの @font-face と当たり判定を持つ1枚の置き場（`app/_solo/SoloFont.tsx` が同じ綴りで引く）"""
+    return f"/fonts/solo/{solo_slug(page)}.css"
 
 
 def solo_file(page: str, weight: str) -> str:
@@ -856,6 +883,18 @@ def main() -> None:
     print(f"数えた面 {len(pages)} 枚")
     # **表に無い面を、ひとりぶんで焼かない。** 黙って飛ばすと、その面は束のほうで
     # 重いまま出て、並べた人は軽くなったつもりでいる
+    # 1枚を読ませる部品（`app/_solo/SoloFont.tsx`）は、その段の layout に置いてある。置いていない段の面は、
+    # 書体の宣言を1つも持たないまま出る（字は端末の書体に落ちる。赤くならない）
+    bare = sorted({p.split("/")[0] for p in SOLO
+                   if "SoloFont" not in (SITE / "app" / p.split("/")[0] / "layout.tsx").read_text(encoding="utf8")
+                   if (SITE / "app" / p.split("/")[0] / "layout.tsx").exists()} |
+                  {p.split("/")[0] for p in SOLO if not (SITE / "app" / p.split("/")[0] / "layout.tsx").exists()})
+    if bare:
+        print(f"✕ SOLO の面を持つ段 {', '.join(bare)} の layout に SoloFont が無い（app/_solo/SoloFont.tsx を置く）", file=sys.stderr)
+        sys.exit(2)
+    if len(set(SOLO)) != len(SOLO):
+        print("✕ SOLO に同じ面が2回ある", file=sys.stderr)
+        sys.exit(2)
     unknown = [p for p in SOLO if p not in per["400"]]
     if unknown:
         print(f"✕ SOLO に並べた面が表に無い: {', '.join(unknown)}（先に fontweigh.mjs で数える）", file=sys.stderr)
@@ -916,6 +955,9 @@ def main() -> None:
     if not args.dry:
         for old in OUT_FONTS.glob("maru-*.woff2"):
             old.unlink()
+        if OUT_SOLO_CSS.exists():
+            for old in OUT_SOLO_CSS.glob("*.css"):
+                old.unlink()
 
     faces, report, total = [], [], 0
     # 面ごとの合計を出すための控え。{太さ: [(使う面, 字, 大きさ)]}
@@ -947,6 +989,7 @@ def main() -> None:
 
     # 面ひとりぶんの1本。束のあとに並べる（家族が違うので、並びは引く順に効かない）
     solo_baked: dict[str, dict[str, int]] = {p: {} for p in SOLO}
+    solo_faces: dict[str, list[str]] = {p: [] for p in SOLO}
     for p in SOLO:
         for w in WEIGHTS:
             chars = solo[w][p]
@@ -956,7 +999,7 @@ def main() -> None:
             print(f"  {p} {w}  {len(chars):5}字  {size // 1024:4}KB"
                   + ("" if shown[w][p] else "（この太さは1字も描かない。太さ合わせのためだけに置く）"))
             report.append(f"{w}\t{p}\t{len(chars)}字\t{size // 1024}KB\t{p}")
-            faces.append(
+            solo_faces[p].append(
                 f'@font-face {{\n'
                 f'  font-family: "{solo_family(p)}";\n'
                 f'  font-style: normal;\n'
@@ -966,7 +1009,8 @@ def main() -> None:
                 f'  unicode-range: {unicode_range(chars)};\n'
                 f'}}'
             )
-    faces.extend(solo_rule(p) for p in SOLO)
+    # 面ごとに1枚。全面の `fonts.css`（`faces`）には入れない
+    solo_css = {p: "\n".join(solo_faces[p] + [solo_rule(p)]) + "\n" for p in SOLO}
 
     def paid(f: str) -> int:
         """その面が払う量の見積もり。ひとりぶんの面は、描く太さの1本ずつ"""
@@ -998,13 +1042,28 @@ def main() -> None:
         " * 切り分け（島じゅうの漢字）を背負っていたのを切り離してある（#692）。\n"
         " *\n"
         " * 字の多い面（subset.py の SOLO）は、その面の字だけを焼いた1本を太さごとに持ち、\n"
-        " * その面でだけ body の並びの頭に足す（いちばん下の :root:has(...)）。\n"
+        " * その面の1枚（public/fonts/solo/<面>.css）に置き、その面だけが読む\n"
+        " * （app/_solo/SoloFont.tsx）。**ここには入れない**——入れると、面を足すたびに全面が太る。\n"
         " *\n"
         " * ここに無い字（掲示板や付箋に視聴者さんが書いた字）は、tokens.css の\n"
         " * font-family の次 — 端末の丸ゴシック（iPhone・Mac は Hiragino Maru\n"
         " * Gothic ProN）— に落ちる。Google の切り分けを2本目に置くのはやめた。\n"
         " * @font-face が 367 本増えて、最初の Layout が 203ms → 1,543ms になっていた。\n"
         " */\n" + "\n".join(faces) + "\n",
+        encoding="utf8",
+    )
+    OUT_SOLO_CSS.mkdir(parents=True, exist_ok=True)
+    for p in SOLO:
+        (OUT_SOLO_CSS / f"{solo_slug(p)}.css").write_text(solo_css[p], encoding="utf8")
+    OUT_SOLO_TS.write_text(
+        "/*\n"
+        " * 面ひとりぶんの書体（`tools/fonts/subset.py` の `SOLO`）を持つ面の一覧。**自動生成。手で直さない。**\n"
+        " *   python3 tools/fonts/subset.py --export site/.next-3250\n"
+        " * 置き場の綴り（`/fonts/solo/<面の / を _ にしたもの>.css`）は `subset.py` の `solo_css_href()` と同じ。\n"
+        " */\n"
+        "export const SOLO_PAGES: ReadonlySet<string> = new Set([\n"
+        + "".join(f'  "{p}",\n' for p in SOLO)
+        + "]);\n",
         encoding="utf8",
     )
     REPORT.write_text("\n".join(report) + "\n", encoding="utf8")
@@ -1019,6 +1078,7 @@ def main() -> None:
     print(f"全部で {total // 1024}KB / {sum(len(v) for v in baked.values()) + len(SOLO) * len(WEIGHTS)} 本"
           f"（うち冷たい束 {sum(1 for v in baked.values() for mask, _, _ in v if not mask)} 本。先には取りに行かれない。"
           f"ひとりぶん {len(SOLO) * len(WEIGHTS)} 本）")
+    print(f"面ごとの1枚 {len(SOLO)} 枚: {OUT_SOLO_CSS.relative_to(ROOT)}/, {OUT_SOLO_TS.relative_to(ROOT)}")
     print(f"書いた: {OUT_CSS.relative_to(ROOT)}, {REPORT.relative_to(ROOT)}, {ABSENT.relative_to(ROOT)}")
 
 

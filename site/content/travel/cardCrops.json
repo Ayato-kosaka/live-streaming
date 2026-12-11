@@ -39,6 +39,10 @@
   "small": "/travel/azerbaijan/baku/oldtown-card-480.webp",
   "src": "/travel/azerbaijan/baku/oldtown-card-960.webp"
  },
+ "/travel/belgium/brussels/gallery-960.webp": {
+  "small": "/travel/belgium/brussels/gallery-card-480.webp",
+  "src": "/travel/belgium/brussels/gallery-card-960.webp"
+ },
  "/travel/cyprus/nicosia/walls-960.webp": {
   "small": "/travel/cyprus/nicosia/walls-card-480.webp",
   "src": "/travel/cyprus/nicosia/walls-card-960.webp"
@@ -46,6 +50,18 @@
  "/travel/egypt/luxor/street-960.webp": {
   "small": "/travel/egypt/luxor/street-card-480.webp",
   "src": "/travel/egypt/luxor/street-card-960.webp"
+ },
+ "/travel/france/paris/night-960.webp": {
+  "small": "/travel/france/paris/night-card-480.webp",
+  "src": "/travel/france/paris/night-card-960.webp"
+ },
+ "/travel/france/south-france/eze-960.webp": {
+  "small": "/travel/france/south-france/eze-card-480.webp",
+  "src": "/travel/france/south-france/eze-card-960.webp"
+ },
+ "/travel/germany/berlin/station-960.webp": {
+  "small": "/travel/germany/berlin/station-card-480.webp",
+  "src": "/travel/germany/berlin/station-card-960.webp"
  },
  "/travel/germany/cologne/sunset-960.webp": {
   "small": "/travel/germany/cologne/sunset-card-480.webp",

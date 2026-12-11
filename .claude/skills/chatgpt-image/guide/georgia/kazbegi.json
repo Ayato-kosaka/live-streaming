@@ -1,0 +1,562 @@
+{
+ "ja": "カズベキ",
+ "items": {
+  "guidebook": "python/data/guide/georgia/kazbegi/guidebook.json"
+ },
+ "ec2_dir": "/home/ubuntu/chatgpt/kazbegi",
+ "stitch": "Georgian",
+ "style": "editorial",
+ "style_ref": ".claude/skills/chatgpt-image/guide/bulgaria/sofia-style.webp",
+ "scene": "Scene: Kazbegi (Stepantsminda), a mountain town in the Caucasus of Georgia, on a clear early-September morning. In the middle ground, on a rounded green hill, stands the Gergeti Trinity Church: a small, simple church of pale grey stone blocks with a steep grey stone roof, a short stone dome drum, and a slim stone bell tower beside it. Behind it, very tall and filling the upper right of the picture, rises snow-capped Mount Kazbek, a huge rounded white-and-blue mountain with a smooth glacier-white summit and dark rocky flanks, with a few soft clouds around the peak. The foreground is a calm, simple green meadow slope with short grass and a few small yellow wildflowers, and a pale dirt path winding up toward the church where one tiny hiker, seen from behind, walks. Fresh cool morning light, clear pale-blue sky. Palette: cold mountain blue, grass green, pale stone grey.",
+ "title": {
+  "name": "カズベキ",
+  "label": "観光ガイド",
+  "catch": "コーカサスの峰に抱かれた 山の町 カズベキ",
+  "kicker": "ジョージア"
+ },
+ "cover": {
+  "v": 1,
+  "bias": 0.5,
+  "file": "カズベキ-観光ガイド",
+  "title": {
+   "x": 0.95,
+   "y": 0.94,
+   "anchor": "br",
+   "scale": 0.85
+  },
+  "alt": "朝の光の丘の上に立つ、灰色の石のゲルゲティ三位一体教会と鐘楼。うしろに雪をかぶったカズベク山がそびえる。草の斜面の道を上る小さな旅人の後ろ姿。カズベキの絵",
+  "note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。ゲルゲティ三位一体教会とカズベク山は写真を形の手本として渡した。手前は字を重ねるための静かな草の斜面。3:2 で描かせて 16:9 に切った。字なし",
+  "photos": [
+   "site/public/guide/georgia/kazbegi/photos/gergeti-trinity-church-kazbegi-483e5fe9-500.webp",
+   "site/public/guide/georgia/kazbegi/photos/snowcapped-mount-kazbek-mqinvart-87d7bcb3-500.webp"
+  ]
+ },
+ "cover_tall": {
+  "v": 1,
+  "bias": 0.5,
+  "file": "カズベキ-観光ガイド-縦",
+  "title": {
+   "x": 0.5,
+   "y": 0.955,
+   "anchor": "bc",
+   "scale": 1.2
+  },
+  "alt": "朝の光の丘の上に立つ、灰色の石のゲルゲティ三位一体教会と、うしろの雪をかぶったカズベク山。カズベキの絵",
+  "note": "横と同じ頼みかたで縦に。2:3 で描かせて 4:5 に切った。字なし",
+  "photos": [
+   "site/public/guide/georgia/kazbegi/photos/gergeti-trinity-church-kazbegi-483e5fe9-500.webp",
+   "site/public/guide/georgia/kazbegi/photos/snowcapped-mount-kazbek-mqinvart-87d7bcb3-500.webp"
+  ]
+ },
+ "areamap": {
+  "v": 2,
+  "layout": "layout1.png",
+  "file": "カズベキ-見どころマップ-地区分け",
+  "ratio": 0.8,
+  "sizes": [
+   1200,
+   800
+  ],
+  "fix": "POSITIONS MATTER MORE THAN DECORATION. Before painting, trace the layout: the river, every road and the three district colors must stay where they are in the layout, and each landmark sits exactly on its numbered dot. The town (1) is at the lower right, on the river; the Gergeti Trinity Church (2) is on a hill just west of the town, in the lilac district; the Gveleti waterfall (3) is in the middle of the picture beside the long road going north; the Dariali gorge (4) is at the top in the green district. Keep every icon small so that it fits on its own dot and does not cover its neighbours. Leave the middle of each district calm and empty (only the wash and the roads): names will be placed there later. ",
+  "prompt": "Paint an illustrated sightseeing map of the Kazbegi (Stepantsminda) area, Georgia, as a tall portrait image (2:3, 1024x1536), using the attached layout as the exact base. North is up. Keep every white road, the blue river, every green area and the three colored districts in exactly the same place and the same shape as in the layout; do not move, add or remove roads or districts. This is a calm, clean picture map: do NOT draw any houses, buildings, rooftops, trees, people or cars, except for the four landmarks below. The ground between the roads stays flat warm cream paper with a faint watercolor texture; green areas are flat soft green watercolor washes; the river is a soft blue ribbon; roads are clean cream-white ribbons. Paint the three districts as flat translucent watercolor washes in their own colors from the layout (warm yellow for the town at the lower right, soft lavender for the Gergeti church area west of it, soft mint green for the Dariali gorge area at the top), with gently darker soft edges, so the roads inside them stay visible. At each numbered dark dot in the layout, draw ONE small cute illustrated landmark (about 7% of the image width), standing exactly on its dot with a soft contact shadow; do NOT draw the numbers or the dots themselves: 1 the town square of Stepantsminda (a few small grey stone buildings with dark grey roofs around a little square); 2 the Gergeti Trinity Church (a tiny church of grey stone with a steep stone roof and a slim bell tower, on a small green hill); 3 the Gveleti waterfall (a thin white waterfall falling down a grey rock face into a small pool); 4 the Dariali gorge (two steep grey rock walls with a road running between them). These four landmarks are the only drawn objects on the map.",
+  "alt": "カズベキの見どころマップ（地区分け）。ステパンツミンダの町・ゲルゲティ三位一体教会周辺・ダリアリ渓谷周辺の3つの地区を色で分け、名前を書いた絵地図。町・ゲルゲティ三位一体教会・グヴェレティの滝・ダリアリ渓谷の目印の絵と名前つき",
+  "note": "OpenStreetMap（OpenFreeMap のベクトルタイル）から作った字の無い下敷き（道・川・地区の色・目印4か所の番号。guide_art.py layout）を渡し、その配置どおりに、水彩の地図（#1228 の D2）として描かせた。北が上。地区の名前・題の帯・目印の名前は描かせず、こちらで面と同じ丸ゴシックで焼いた（#1262・#332。番号の点は足さない）。ジュタ・トルソ渓谷・グダウリは地図の外（矢印）。カズベク山は地図の西の外",
+  "bbox": {
+   "west": 44.569,
+   "east": 44.685,
+   "south": 42.64,
+   "north": 42.768
+  },
+  "districts": [
+   {
+    "id": "town",
+    "color": "#ffd98a",
+    "poly": [
+     [
+      42.6535,
+      44.6335
+     ],
+     [
+      42.6535,
+      44.6465
+     ],
+     [
+      42.6575,
+      44.6515
+     ],
+     [
+      42.6635,
+      44.6485
+     ],
+     [
+      42.665,
+      44.64
+     ],
+     [
+      42.6615,
+      44.633
+     ],
+     [
+      42.6565,
+      44.632
+     ]
+    ]
+   },
+   {
+    "id": "gergeti",
+    "color": "#d9ccf5",
+    "poly": [
+     [
+      42.656,
+      44.606
+     ],
+     [
+      42.656,
+      44.624
+     ],
+     [
+      42.66,
+      44.629
+     ],
+     [
+      42.6685,
+      44.627
+     ],
+     [
+      42.672,
+      44.615
+     ],
+     [
+      42.668,
+      44.604
+     ],
+     [
+      42.66,
+      44.602
+     ]
+    ]
+   },
+   {
+    "id": "dariali",
+    "color": "#bfe3d0",
+    "poly": [
+     [
+      42.698,
+      44.608
+     ],
+     [
+      42.698,
+      44.633
+     ],
+     [
+      42.72,
+      44.638
+     ],
+     [
+      42.74,
+      44.645
+     ],
+     [
+      42.753,
+      44.642
+     ],
+     [
+      42.754,
+      44.618
+     ],
+     [
+      42.74,
+      44.609
+     ],
+     [
+      42.72,
+      44.604
+     ]
+    ]
+   }
+  ],
+  "marks": [
+   {
+    "n": 1,
+    "what": "ステパンツミンダの町",
+    "lat": 42.65799,
+    "lon": 44.640808
+   },
+   {
+    "n": 2,
+    "what": "ゲルゲティ三位一体教会",
+    "lat": 42.662386,
+    "lon": 44.62048
+   },
+   {
+    "n": 3,
+    "what": "グヴェレティの滝",
+    "lat": 42.704829,
+    "lon": 44.61758
+   },
+   {
+    "n": 4,
+    "what": "ダリアリ渓谷",
+    "lat": 42.7416,
+    "lon": 44.6289
+   }
+  ],
+  "title": {
+   "name": "カズベキ",
+   "label": "見どころマップ"
+  },
+  "names": [
+   {
+    "id": "town",
+    "label": [
+     "ステパンツミンダ"
+    ],
+    "x": 0.66,
+    "y": 0.78
+   },
+   {
+    "id": "gergeti",
+    "label": [
+     "ゲルゲティ",
+     "三位一体教会"
+    ],
+    "x": 0.4,
+    "y": 0.75
+   },
+   {
+    "id": "gveleti",
+    "label": [
+     "グヴェレティの滝"
+    ],
+    "x": 0.6,
+    "y": 0.5
+   },
+   {
+    "id": "dariali",
+    "label": [
+     "ダリアリ渓谷"
+    ],
+    "x": 0.64,
+    "y": 0.235
+   }
+  ],
+  "areas": [
+   {
+    "id": "town",
+    "name": "ステパンツミンダ",
+    "label": [
+     "ステパンツミンダ"
+    ],
+    "local": "სტეფანწმინდა",
+    "color": "#ffd98a",
+    "x": 0.8,
+    "y": 0.7,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Kazbegi",
+     "https://en.wikipedia.org/wiki/Stepantsminda"
+    ]
+   },
+   {
+    "id": "gergeti",
+    "name": "ゲルゲティ三位一体教会周辺",
+    "label": [
+     "ゲルゲティ",
+     "教会周辺"
+    ],
+    "local": "გერგეთი",
+    "color": "#d9ccf5",
+    "x": 0.17,
+    "y": 0.72,
+    "source": [
+     "https://en.wikipedia.org/wiki/Gergeti_Trinity_Church",
+     "https://en.wikivoyage.org/wiki/Kazbegi"
+    ]
+   },
+   {
+    "id": "dariali",
+    "name": "ダリアリ渓谷周辺",
+    "label": [
+     "ダリアリ",
+     "渓谷周辺"
+    ],
+    "local": "დარიალი",
+    "color": "#bfe3d0",
+    "x": 0.25,
+    "y": 0.33,
+    "source": [
+     "https://en.wikipedia.org/wiki/Dariali_Gorge",
+     "https://en.wikivoyage.org/wiki/Kazbegi"
+    ]
+   }
+  ],
+  "beyond": [
+   {
+    "id": "juta",
+    "name": "ジュタの谷",
+    "local": "ჯუთა",
+    "lat": 42.5958,
+    "lon": 44.7367,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Kazbegi"
+    ],
+    "x": 0.95,
+    "y": 0.4,
+    "dir": "e"
+   },
+   {
+    "id": "truso",
+    "name": "トルソ渓谷",
+    "local": "თრუსო",
+    "lat": 42.658,
+    "lon": 44.46,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Kazbegi"
+    ],
+    "x": 0.1,
+    "y": 0.5,
+    "dir": "w"
+   },
+   {
+    "id": "gudauri",
+    "name": "グダウリ",
+    "local": "გუდაური",
+    "lat": 42.4766,
+    "lon": 44.477,
+    "source": [
+     "https://en.wikivoyage.org/wiki/Kazbegi"
+    ],
+    "x": 0.12,
+    "y": 0.94,
+    "dir": "sw"
+   }
+  ],
+  "base": {
+   "by": "© OpenStreetMap contributors",
+   "licence": "https://www.openstreetmap.org/copyright"
+  }
+ },
+ "food": {
+  "model": "bulgaria/sofia:food-shopska-salata",
+  "note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。",
+  "items": {
+   "khinkali": {
+    "desc": "Georgian khinkali: five or six big plump dumplings with a twisted, pleated knot of dough on top pointing up, steaming, on a plain round white plate, one dumpling cut open to show the juicy minced-meat filling and a little broth, a few cracks of black pepper on top.",
+    "alt": "白い皿に盛ったヒンカリ。ねじった生地の頭が上を向き、1つは割って肉汁の詰め物が見える"
+   },
+   "pkhlovana": {
+    "desc": "Georgian pkhlovana: a square-folded flat baked bread cut in half, showing a filling of melted white cheese mixed with bright green spinach, golden-brown glossy crust, on a round brown glazed ceramic plate, a few spinach leaves beside it.",
+    "alt": "四角に折った平たいパンの切り口から、チーズと緑のほうれん草がのぞくプフロヴァナ"
+   },
+   "imeruli": {
+    "desc": "Imeruli khachapuri: a round flat golden-brown cheese bread, one wedge cut away to show the stretchy melted white cheese filling inside, on a wooden board, a small piece of butter melting on top.",
+    "alt": "丸く平たいイメルリ・ハチャプリ。1切れ切り分けた断面にとろけたチーズ"
+   },
+   "adjaruli": {
+    "desc": "Adjaruli khachapuri: a boat-shaped baked bread with crisp golden edges, the open middle filled with melted white cheese, a glossy orange egg yolk in the center and a small cube of butter melting on it, on a round board.",
+    "alt": "舟の形のパンに、とろけたチーズと卵黄とバターをのせたアジャルリ・ハチャプリ"
+   },
+   "mtsvadi": {
+    "desc": "Georgian mtsvadi: two metal skewers of charcoal-grilled pork chunks with browned, slightly charred edges, laid across a long plain plate with sliced raw red onion rings and a few sprigs of fresh herbs.",
+    "alt": "炭火で焼いた肉の串2本と、輪切りの玉ねぎのムツヴァディ"
+   },
+   "chakapuli": {
+    "desc": "Georgian chakapuli: a round dark clay pot of lamb stew with a green broth, full of fresh tarragon and parsley leaves and a few small sour green plums floating among tender pieces of meat, a ladle resting on the rim, steam rising.",
+    "alt": "緑の香草と小さな酸っぱい緑の実が浮かぶ、肉の煮込みの鍋チャカプリ"
+   },
+   "ojakhuri": {
+    "desc": "Georgian ojakhuri: a wide flat ceramic bowl heaped with golden fried potato pieces, browned chunks of pork and soft caramelised onion, sprinkled with chopped green herbs, a little dark-red adjika on the side.",
+    "alt": "こんがり揚げたじゃがいもと肉と玉ねぎを平たい鉢に盛ったオジャフリ"
+   },
+   "lobio": {
+    "desc": "Georgian lobio: a small round brown clay pot of thick reddish-brown stewed kidney beans with a little steam, beside a golden round piece of cornbread (mchadi) and a few thin slices of red onion and a sprig of coriander.",
+    "alt": "素焼きの小さな壺に入った豆の煮込みと、トウモロコシのパンのロビオ"
+   },
+   "lobiani": {
+    "desc": "Lobiani: a round flat golden baked bread with one wedge cut away, showing the thick filling of mashed brown beans, on a wooden board, glossy brushed crust with tiny blisters.",
+    "alt": "丸く平たいパンを1切れ割った断面に、つぶした豆の詰め物が見えるロビアニ"
+   },
+   "badrijani": {
+    "desc": "Badrijani nigvzit: six thin fried eggplant slices rolled around a pale beige walnut paste, arranged in a row on a plain white oval plate, topped with bright red pomegranate seeds and a few coriander leaves.",
+    "alt": "細長く揚げたなすにくるみのペーストを巻き、ざくろの実をのせたバドリジャニ"
+   },
+   "pkhali": {
+    "desc": "Georgian pkhali: three small round dumplings of minced vegetable and walnut paste, one bright green (spinach), one deep magenta-red (beetroot) and one pale green, each topped with ruby pomegranate seeds, on a plain white plate with a sprig of coriander.",
+    "alt": "緑とえんじ色の小さな丸い団子に、ざくろの実をのせて並べたプハリ"
+   },
+   "ajapsandali": {
+    "desc": "Georgian ajapsandali: a small round brown ceramic bowl of a glossy red-orange vegetable stew of eggplant, tomato and bell pepper chunks, topped with chopped fresh coriander and basil leaves.",
+    "alt": "なす・トマト・ピーマンの赤い煮込みに緑の香草をのせたアジャプサンダリ"
+   },
+   "kharcho": {
+    "desc": "Georgian kharcho: a deep round ceramic bowl of a reddish-orange beef soup with tender beef pieces and rice, topped with chopped fresh coriander, a thin sheen of red oil on top, steam rising, a spoon resting in it.",
+    "alt": "赤みのあるスープに牛肉と米、刻んだ香草を盛ったハルチョの深い鉢"
+   },
+   "kupati": {
+    "desc": "Georgian kupati: a thick, browned, crisp-skinned sausage, cut on the diagonal into thick slices and fanned out on a plain round plate, with slices of raw onion and a small bowl of dark red sauce beside it.",
+    "alt": "こんがり焼いた太いソーセージを斜めに切って並べたクパティ"
+   },
+   "sulguni": {
+    "desc": "Sulguni cheese: a round white pressed cheese wheel with a wedge cut out, showing the smooth, slightly layered, glossy white inside, on a small wooden board with a few green herb leaves.",
+    "alt": "白くて丸いスルグニの塊と、1切れ切った断面"
+   },
+   "churchkhela": {
+    "desc": "Churchkhela: three long candle-shaped sticks hanging from a string, each made of walnuts threaded on a string and dipped in a thick glossy brown-purple grape-juice coating, one cut across to show the walnuts inside, on a wooden surface.",
+    "alt": "くるみをぶどうの汁の膜で包んだ細長い棒が数本ぶら下がるチュルチヘラ"
+   },
+   "tklapi": {
+    "desc": "Tklapi: thin sheets of dried fruit leather, one rolled into a tube and one unrolled, flat, in deep red and orange-yellow shades, on a small round wooden board with two fresh plums beside them.",
+    "alt": "薄く干した赤と橙の果物の板を、巻いたものと広げたもののトクラピ"
+   },
+   "pelamushi": {
+    "desc": "Pelamushi: a small round glass dessert bowl of thick, glossy dark-purple grape pudding, topped with crushed walnuts, a spoon resting beside it and a small bunch of dark grapes.",
+    "alt": "濃い紫のとろりとしたぶどうのデザートに、くだいたくるみをのせたペラムシ"
+   },
+   "wine": {
+    "desc": "Georgian wine: a glass of deep ruby-red wine, a round terracotta clay jar (qvevri) with a narrow neck standing behind it, and a bunch of dark purple grapes with a green leaf in front.",
+    "alt": "深い赤のワインのグラスと、素焼きの甕、ぶどうの房"
+   },
+   "chacha": {
+    "desc": "Chacha: a small clear shot glass filled with transparent grape spirit, next to a small bunch of pale green grapes and a few grape leaves, on a plain wooden surface.",
+    "alt": "透きとおったチャチャの小さなグラスと、ぶどうの房"
+   },
+   "borjomi": {
+    "desc": "Borjomi mineral water: a small green glass bottle with a plain silver cap and a plain unlabeled body, next to a tall glass of sparkling water with bubbles and a slice of lemon. No label text.",
+    "alt": "緑のガラスの小さな瓶と、水を注いだグラス"
+   },
+   "kazbegibeer": {
+    "desc": "Kazbegi beer: a tall glass of golden beer with a creamy white foam head, and an open green glass bottle with a plain unlabeled body beside it, a few drops of condensation. No label text.",
+    "alt": "金色のビールを注いだグラスと、栓の開いた緑の瓶のカズベギ"
+   },
+   "tarkhuna": {
+    "desc": "Tarkhuna: a tall clear glass of bright emerald-green tarragon lemonade with ice cubes and bubbles, a few fresh tarragon sprigs and a lemon slice on the rim.",
+    "alt": "鮮やかな緑のタラゴンのレモネードのグラスと、タラゴンの葉"
+   }
+  }
+ },
+ "buy": {
+  "model": "bulgaria/sofia:buy-rose-oil",
+  "note": "ソフィアの1枚（バラのオイル）を手本に渡した。布は描かせない（NOCLOTH）。",
+  "items": {
+   "churchkhela": {
+    "desc": "A bundle of five long churchkhela sticks, tied together at the top with a plain string and standing slightly fanned out: each is a candle-shaped stick of walnuts coated in a glossy dark brown-purple grape-juice skin, one cut open at the end to show the walnuts inside.",
+    "alt": "くるみを包んだ茶色の細長い棒が束になって並ぶチュルチヘラ"
+   },
+   "tklapi": {
+    "desc": "Three tightly rolled tubes of tklapi dried fruit leather in deep red and orange-yellow, tied with a plain string, with a loose unrolled sheet leaning behind them.",
+    "alt": "くるくる巻いた、赤と橙の果物の干した板トクラピ"
+   },
+   "wine": {
+    "desc": "Two bottles of Georgian red wine, dark green glass with plain unlabeled bodies and corks, standing side by side with a few dark purple grapes and a green vine leaf in front.",
+    "alt": "赤ワインの瓶2本と、ぶどうの葉"
+   },
+   "chacha": {
+    "desc": "One clear glass bottle of chacha grape spirit with a plain cork and a plain unlabeled body, and a small clear shot glass beside it, a little bunch of pale grapes in front.",
+    "alt": "透きとおった酒の瓶と、小さなグラス"
+   },
+   "cognac": {
+    "desc": "A Georgian brandy in a clear bottle of amber liquid with a plain unlabeled body standing in an open plain dark cardboard gift box, with a round brandy glass holding a little amber brandy beside it.",
+    "alt": "箱に入った琥珀色のブランデーの瓶と、ふくらんだグラス"
+   },
+   "beer": {
+    "desc": "Three green glass beer bottles standing side by side, plain unlabeled bodies with silver crown caps, a few drops of condensation on the glass.",
+    "alt": "緑のビールの瓶が3本並ぶ"
+   },
+   "borjomi": {
+    "desc": "Two small green glass bottles of Borjomi mineral water, plain unlabeled bodies with silver caps, standing side by side with a few drops of condensation.",
+    "alt": "緑のガラスの小さな瓶が2本"
+   },
+   "tkemali": {
+    "desc": "A small glass jar of tkemali plum sauce, a reddish-green thick sauce, with a plain cap, and three fresh blue-purple and green plums with a leaf beside it.",
+    "alt": "赤みがかった緑のすもものソースの小瓶と、すもも"
+   },
+   "adjika": {
+    "desc": "A small glass jar of adjika, a thick glossy red chili paste, with a plain screw cap, and a few fresh red chili peppers lying in front of it.",
+    "alt": "赤い辛いペーストの小瓶と、赤い唐辛子"
+   }
+  }
+ },
+ "do": {
+  "note": "案2「大人の画集」の調子（ガッシュ調の大人のエディトリアル。ソフィアと同じ手本の1枚を渡した）。人は小さく、後ろ姿か手元だけ。8枚で主役・構図・時間と光・色の基調を変えた。実在の場所は写真を形の手本として渡した（写真のふりはさせない）。3:2 で描かせて 4:3 に切った。字なし",
+  "shape": "card43",
+  "items": {
+   "gergeti": {
+    "ja": "ゲルゲティ三位一体教会まで歩きたい",
+    "desc": "the walk up to Gergeti Trinity Church above Kazbegi; the small church on its hill is the hero. Composition: a low-angle view up a steep green grass slope with a pale winding dirt path; at the top of the hill, in the upper middle, the small church of pale grey stone blocks with a steep grey stone roof, a short dome drum and a slim bell tower beside it, faithful to the photo; far behind it, rising into the upper right, huge snow-capped Mount Kazbek with a few clouds. In the lower left on the path, one tiny hiker with a small backpack, seen from behind, climbs toward the church. Light: clear cool early-morning sun from the left, long soft shadows on the grass, the snow glowing pale pink-white. Palette: grass green, cold mountain blue, pale stone grey, a little warm yellow in the wildflowers.",
+    "alt": "緑の草の斜面の道を上る小さな旅人の後ろ姿と、丘の上の灰色の石のゲルゲティ三位一体教会、うしろの雪のカズベク山の絵",
+    "photos": [
+     "site/public/guide/georgia/kazbegi/photos/gergeti-trinity-church-kazbegi-483e5fe9-500.webp",
+     "site/public/guide/georgia/kazbegi/photos/snowcapped-mount-kazbek-mqinvart-87d7bcb3-500.webp"
+    ],
+    "ref": [
+     "site/public/guide/georgia/kazbegi/photos/gergeti-trinity-church-kazbegi-483e5fe9-500.webp",
+     "site/public/guide/georgia/kazbegi/photos/snowcapped-mount-kazbek-mqinvart-87d7bcb3-500.webp"
+    ]
+   },
+   "khinkali": {
+    "ja": "ヒンカリを食べたい",
+    "desc": "a family meal of khinkali, close to the table; the food is the hero. Composition: a top-down three-quarter view of a rustic dark wooden table; in the middle a large round white enamel plate piled with eight big steaming khinkali, the twisted dough knots pointing up, one of them bitten open with rich broth glistening on the plate; a hand holding a pepper grinder above, seen from the side, with black pepper falling; on the left a small dish of coarse salt and a few green herbs, on the right two hands (a man's and a woman's, seen from the side) reaching in, each holding a khinkali by its knot. Light: warm evening lamplight with soft steam rising and a cool blue dusk coming in from the left. Palette: creamy white, warm brown wood, soft golden light, a touch of herb green. No cloth on the table.",
+    "alt": "木の卓に盛った、湯気の立つヒンカリの皿。胡椒をふる手元と、割った1つから汁がこぼれる絵"
+   },
+   "gveleti": {
+    "ja": "グヴェレティの滝を見に行きたい",
+    "desc": "Gveleti waterfall near Kazbegi, a short walk from the road; the waterfall is the hero. Composition: a tall, narrow view of a grey-brown rock cliff stepped like stairs, with a thin white waterfall falling in several drops into a rocky pool and a clear stream flowing toward the viewer, faithful to the photo; in the lower middle a small plank wooden bridge with a rail crosses the stream; on the bridge one tiny visitor, seen from behind, looks up at the falls. Mossy green tufts and a few small birch trees cling to the cliff sides. Light: soft overcast midday light with a pale mist near the falls, a cool and fresh mood. Palette: slate grey, mossy green, white water, a little teal in the pool.",
+    "alt": "岩の段を落ちる細い白い滝と、ふもとの小さな木の橋。滝を見上げる小さな後ろ姿の絵",
+    "photos": [
+     "site/public/guide/georgia/kazbegi/photos/gveleti-waterfall-a2331cb5-500.webp"
+    ],
+    "ref": [
+     "site/public/guide/georgia/kazbegi/photos/gveleti-waterfall-a2331cb5-500.webp"
+    ]
+   },
+   "juta": {
+    "ja": "ジュタの谷を歩きたい",
+    "desc": "the Juta valley below the jagged Chaukhi peaks; the valley is the hero. Composition: a wide panorama from a hillside path in the lower left: a green alpine valley floor with a clear stream and a few small stone houses with grey slate roofs scattered along it, and behind them a huge wall of jagged, saw-toothed dark grey rock peaks with streaks of snow, taking up the upper half of the picture, faithful to the photo; sheep as tiny white dots on the slopes. On the path in the lower left foreground, one tiny hiker with a backpack, seen from behind, walks down into the valley. Light: bright high afternoon sun with small shadows of white clouds sliding over the meadows. Palette: fresh grass green, dark slate grey, white snow, a bright blue sky.",
+    "alt": "ぎざぎざの岩峰に囲まれた緑の谷と、石造りの小さな家々。谷への道を行く小さな旅人の後ろ姿の絵",
+    "photos": [
+     "site/public/guide/georgia/kazbegi/photos/sadzele-pass-hiking-trail-to-jut-e02aefe4-500.webp"
+    ],
+    "ref": [
+     "site/public/guide/georgia/kazbegi/photos/sadzele-pass-hiking-trail-to-jut-e02aefe4-500.webp"
+    ]
+   },
+   "gudauri": {
+    "ja": "グダウリで雪山を滑りたい",
+    "desc": "skiing at Gudauri in winter; the white mountain is the hero. Composition: a wide view of a huge, smooth, sunlit white snow slope sweeping down from the upper right to the lower left, with a few thin ski tracks, faithful to the photo's mountains; a line of colourful gondola cabins hangs from a cable running diagonally across the slope on slim pylons; in the lower left foreground, at the foot of a lift station, a few pairs of skis stand upright in the snow, and one tiny skier in a red jacket, seen from behind, looks down the slope. Light: crisp bright winter morning sun, blue shadows on the snow. Palette: white and ice blue, with small spots of red and orange on the gondolas and jacket, a deep blue sky.",
+    "alt": "白い大きな雪の斜面と、ゴンドラのリフト。足もとに並ぶスキー板と、斜面を見下ろす小さな後ろ姿の絵",
+    "photos": [
+     "site/public/guide/georgia/kazbegi/photos/gudauri-ski-resort-gudauri-georg-ed73257f-500.webp"
+    ],
+    "ref": [
+     "site/public/guide/georgia/kazbegi/photos/gudauri-ski-resort-gudauri-georg-ed73257f-500.webp"
+    ]
+   },
+   "military": {
+    "ja": "ジョージア軍用道路を走りたい",
+    "desc": "driving the Georgian Military Road near the Jvari Pass; the road and the great monument are the heroes. Composition: a mountain road with a few hairpin bends climbs a steep green slope from the lower left to the upper right, and on a roadside viewpoint stands a huge round stone monument with a colourful mosaic frieze of mountains and figures in its curved wall, faithful to the photo, in the middle; a single small old green car drives along the road toward the pass. Far behind, layered blue ridges with a little snow. Light: low golden late-afternoon sun from the right, warm on the monument and the road, long shadows. Palette: olive green, warm ochre and terracotta in the mosaic, dusky blue mountains.",
+    "alt": "山の斜面にうねる一本道と、道ばたの大きな石の記念碑。峠へ向かう小さな車の絵",
+    "photos": [
+     "site/public/guide/georgia/kazbegi/photos/1983-monument-near-jvari-pass-ge-73efa695-500.webp"
+    ],
+    "ref": [
+     "site/public/guide/georgia/kazbegi/photos/1983-monument-near-jvari-pass-ge-73efa695-500.webp"
+    ]
+   },
+   "glacier": {
+    "ja": "ゲルゲティ氷河まで足をのばしたい",
+    "desc": "a long hike up to the Gergeti Glacier under Mount Kazbek; the glacier is the hero. Composition: seen from a high, bare, stony ridge in the lower foreground, a narrow ridge line of grey rocks and tough short grass leads toward the upper middle, where the blue-white tongue of the Gergeti Glacier hangs between dark rock flanks beneath the huge snow dome of Mount Kazbek, faithful to the photo; far below to the left a small speck of the church on its hill and a green valley in haze. On the ridge, one tiny hiker with trekking poles, seen from behind, stands looking up. Light: cold, very clear noon light, deep blue sky, a thin cloud scarf on the peak. Palette: glacier blue and white, dark basalt grey, pale dry-grass yellow, a little green in the valley.",
+    "alt": "稜線の向こうの青白い氷河と、雪をかぶったカズベク山。稜線に立つ小さな後ろ姿の絵",
+    "photos": [
+     "site/public/guide/georgia/kazbegi/photos/snowcapped-mount-kazbek-mqinvart-87d7bcb3-500.webp"
+    ],
+    "ref": [
+     "site/public/guide/georgia/kazbegi/photos/snowcapped-mount-kazbek-mqinvart-87d7bcb3-500.webp"
+    ]
+   },
+   "guesthouse": {
+    "ja": "民宿で家庭料理の晩ごはんを食べたい",
+    "desc": "dinner at a family guesthouse in Kazbegi; the table and the window are the heroes. Composition: an interior seen from slightly above across a long plain wooden table filling the lower half: several shared home-cooked dishes in rustic ceramic bowls and plates (a basket of fresh bread, a bowl of red bean stew, a plate of sliced cheese and tomatoes, a jug of wine, small glasses), and the hands of three or four diners reaching in or pouring wine, seen from the side, no faces. Behind the table a big window with simple white curtains tied back opens on a dusky mountain valley with a snow peak turning pink at sunset, and a small oil lamp glows on the sill. Light: warm yellow indoor lamplight against the cool violet-blue dusk outside. Palette: honey wood, warm red and cream, indigo blue window. No cloth on the table.",
+    "alt": "木の卓に並ぶ家庭料理の皿とワインを囲む人の手元。窓の外に、夕暮れの山と雪の峰が見える絵"
+   }
+  }
+ }
+}

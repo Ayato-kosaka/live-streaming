@@ -17,8 +17,16 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const POSTER = join(ROOT, "site", "public", "game", "poster");
 const ART = join(ROOT, "site", "public", "game", "art.json");
 
-/** 目録の指紋（`gameposter.mjs` と同じ式） */
-export const artPrint = (buf) => createHash("sha256").update(buf).digest("hex").slice(0, 16);
+/**
+ * 目録の指紋（`gameposter.mjs` と同じ式）。行ごとの中くらいの写し（`md`）は外して数える: 最初の1枚は描き手の
+ * `poster` の段で描き、その段は小さい写し（`lo`）か元の絵しか読まない（`scene.ts` の `stepSharp` は `poster` で返る）。
+ * `md` を足しただけで「古い目録で焼かれている」と言わない（2026-12-11。#375・G-156 で `md` を足した）
+ */
+export const artPrint = (buf) => {
+  const art = JSON.parse(String(buf));
+  if (art && typeof art === "object") for (const e of Object.values(art)) if (e && typeof e === "object") delete e.md;
+  return createHash("sha256").update(JSON.stringify(art)).digest("hex").slice(0, 16);
+};
 
 /** 島ごとの食い違い（無ければ空） */
 export function stale(posterDir, artBuf) {
@@ -46,6 +54,12 @@ export function stale(posterDir, artBuf) {
   const a = Buffer.from('{"x":1}');
   if (artPrint(a) !== artPrint(Buffer.from('{"x":1}'))) throw new Error("対照: 同じ中身の指紋が違う");
   if (artPrint(a) === artPrint(Buffer.from('{"x":2}'))) throw new Error("対照: 違う中身の指紋が同じ");
+  /* 中くらいの写しを足しただけなら同じ、小さい写しが変われば違う */
+  const lo = '{"k":{"src":"/a.webp","lo":{"src":"/lo/a.webp","w":1}}}';
+  if (artPrint(Buffer.from(lo)) !== artPrint(Buffer.from('{"k":{"src":"/a.webp","lo":{"src":"/lo/a.webp","w":1},"md":{"src":"/md/a.webp","w":2}}}')))
+    throw new Error("対照: md を足しただけで指紋が変わる");
+  if (artPrint(Buffer.from(lo)) === artPrint(Buffer.from('{"k":{"src":"/a.webp","lo":{"src":"/lo/a.webp","w":2}}}')))
+    throw new Error("対照: lo が変わったのに指紋が同じ");
 }
 
 const bad = stale(POSTER, readFileSync(ART));
