@@ -1167,7 +1167,14 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
     "maps": "https://www.google.com/maps/search/?api=1&query=Gudauri",
     "km": 24
    }
-  ]
+  ],
+  "map": {
+   "mid": "1WBBh-CWrlWuN1vLVuuOE83RfjllqoO4",
+   "title": "カズベキ｜見たいもの",
+   "ll": "42.6624,44.6205",
+   "z": 17,
+   "pins": 10
+  }
  },
  "eat": {
   "kinds": [
@@ -1351,7 +1358,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      "lang": "ka",
      "roman": "ჩაქაფული"
     },
-    "body": "羊か牛の肉を、タラゴンとすもものような酸っぱい実で煮る。春に出る料理。",
+    "body": "羊か牛の肉を、タラゴンと酸っぱいすももで煮る。春に出る料理。",
     "facts": [],
     "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%A9%E1%83%90%E1%83%A5%E1%83%90%E1%83%A4%E1%83%A3%E1%83%9A%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
     "kinds": [
@@ -1595,7 +1602,7 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
      "lang": "ka",
      "roman": "კუპატი"
     },
-    "body": "豚肉のソーセージ。",
+    "body": "ふつうは豚肉で作るソーセージ。",
     "facts": [],
     "maps": "https://www.google.com/maps/search/?api=1&query=%E1%83%99%E1%83%A3%E1%83%9E%E1%83%90%E1%83%A2%E1%83%98+%E1%83%A1%E1%83%A2%E1%83%94%E1%83%A4%E1%83%90%E1%83%9C%E1%83%AC%E1%83%9B%E1%83%98%E1%83%9C%E1%83%93%E1%83%90",
     "kinds": [
@@ -1700,13 +1707,13 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
    },
    {
     "id": "pelamushi",
-    "name": "ペラムシ（ぶどうの汁のデザート）",
+    "name": "ペラムシ（甘いデザート）",
     "local": {
      "text": "ფელამუში",
      "lang": "ka",
      "roman": "ფელამუში"
     },
-    "body": "レストランのマイシが載せる、ぶどうの甘いデザート。",
+    "body": "レストランのマイシの写真の説明に、メニューの1品として出てくる。",
     "facts": [
      {
       "label": "どこで",
@@ -1924,7 +1931,14 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
     "roman": "Restaurant Maisi",
     "went": false
    }
-  ]
+  ],
+  "map": {
+   "mid": "1Km4FMjOagoL9HyZ2p4mief15EdoM4xk",
+   "title": "カズベキ｜食べたいもの",
+   "ll": "42.6626,44.6347",
+   "z": 15,
+   "pins": 2
+  }
  },
  "buy": {
   "items": [
@@ -2160,7 +2174,14 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
     ],
     "roman": "Market Mini Shop"
    }
-  ]
+  ],
+  "map": {
+   "mid": "1XkBT08b_IN6kZCj6gQvrfSOFUFWI5cw",
+   "title": "カズベキ｜買いたいもの",
+   "ll": "42.6592,44.6421",
+   "z": 17,
+   "pins": 1
+  }
  },
  "videos": {
   "streams": {
@@ -2770,6 +2791,6 @@ export const KAZBEGI: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-11",
  "updated": "2026-12-11",
- "hash": "880b3830e315e287"
+ "hash": "77f582100223ed6f"
 }
 /* END GUIDE */;
