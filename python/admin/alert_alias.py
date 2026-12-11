@@ -31,10 +31,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from _fs import args, db, log, need, readonly
-from tip_alias import roster, write
+from tip_alias import CHARACTERS, MAX_CHARACTERS, roster, write
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from alertbox_names import keys_of  # noqa: E402
+from alertbox_names import keys_of, norm_key  # noqa: E402
 from logsafe import mask  # noqa: E402
 
 PROJECT = "live-streaming-d3cac"
@@ -89,8 +89,19 @@ def main() -> None:
         log.error("図鑑が1件も返りませんでした。**何も書いていません**")
         raise SystemExit(2)
 
+    # **配信の OBS と同じ見かたでも引く。** OBS は鍵（lookupKeys）ではなく、チャンネル名と呼び名の
+    # 生の字を正規化して当てる（`matching.utils.ts`）。鍵が焼き直されていない人は、鍵では引けないのに
+    # 配信では当たる（`alertbox_names.py` の頭）。どちらかで当たった人を持ち主とする
+    raw: dict = {}
+    q = src.collection(CHARACTERS).select(["channelName", "aliases"]).limit(MAX_CHARACTERS)
+    for d in q.get():
+        v = d.to_dict() or {}
+        for n in [v.get("channelName"), *(v.get("aliases") or [])]:
+            if isinstance(n, str) and norm_key(n):
+                raw.setdefault(norm_key(n), set()).add(d.id)
+
     def who(name: str) -> set:
-        hit: set = set()
+        hit: set = set(raw.get(norm_key(name), set()))
         for k in keys_of(name):
             hit |= owners.get(k, set())
         return hit
