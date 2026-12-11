@@ -21,7 +21,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "src": "/travel/georgia/borjomi/bus-960.webp",
   "srcSet": "/travel/georgia/borjomi/bus-480.webp 480w, /travel/georgia/borjomi/bus-960.webp 960w",
   "w": 960,
-  "h": 720,
+  "h": 664,
   "alt": "白い乗り合いバスの前の扉が開いている。ジョージアのバスターミナルに停まる、ツカルトゥボからクタイシへ向かう線の車で、本人が乗ったバスではない",
   "by": "Marcin Konsek",
   "lic": "CC BY-SA 4.0",
@@ -202,6 +202,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-11",
  "updated": "2026-12-11",
- "hash": "594eef410a548e77"
+ "hash": "bab1ca74ffbd8883"
 }
 /* END GUIDE */;

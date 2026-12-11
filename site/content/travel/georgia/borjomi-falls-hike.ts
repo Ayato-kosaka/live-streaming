@@ -21,7 +21,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "src": "/travel/georgia/borjomi/falls-960.webp",
   "srcSet": "/travel/georgia/borjomi/falls-480.webp 480w, /travel/georgia/borjomi/falls-960.webp 960w",
   "w": 960,
-  "h": 720,
+  "h": 960,
   "alt": "ボルジョミの滝。緑の斜面を白い水が流れ落ち、手前には噴水と石像、ベンチがある",
   "by": "Teo Demetrashvili",
   "lic": "CC BY-SA 4.0",
@@ -181,6 +181,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-11",
  "updated": "2026-12-11",
- "hash": "c964e1afd0c30711"
+ "hash": "c580046bd4779d28"
 }
 /* END GUIDE */;

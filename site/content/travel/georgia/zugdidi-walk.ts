@@ -21,7 +21,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "src": "/travel/georgia/zugdidi/market-960.webp",
   "srcSet": "/travel/georgia/zugdidi/market-480.webp 480w, /travel/georgia/zugdidi/market-960.webp 960w",
   "w": 960,
-  "h": 720,
+  "h": 599,
   "alt": "ズグディディの市場の前の道。スイカを積んだ荷台のそばに、車と歩く人、奥には牛が見える。本人が歩いた日の景色ではない",
   "by": "deguonis from Lithuania",
   "lic": "CC BY 2.0",
@@ -288,6 +288,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-11",
  "updated": "2026-12-11",
- "hash": "6867d80c296fb65f"
+ "hash": "c9d0bf733cdd4de7"
 }
 /* END GUIDE */;

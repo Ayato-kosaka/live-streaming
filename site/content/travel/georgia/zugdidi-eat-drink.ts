@@ -21,7 +21,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "src": "/travel/georgia/zugdidi/horn-960.webp",
   "srcSet": "/travel/georgia/zugdidi/horn-480.webp 480w, /travel/georgia/zugdidi/horn-960.webp 960w",
   "w": 960,
-  "h": 720,
+  "h": 1521,
   "alt": "石の壁の棚に置かれた、ジョージアのワイン用の角杯（カンツィ）。黒い角と茶色い角が1本ずつ、小さな壺が2つ。本人が飲んだ器とは限らない",
   "by": "Giorgi Abdaladze",
   "lic": "CC BY-SA 4.0",
@@ -226,6 +226,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-11",
  "updated": "2026-12-11",
- "hash": "df2f011ad8eddb2a"
+ "hash": "d71fc06adb0d6be4"
 }
 /* END GUIDE */;

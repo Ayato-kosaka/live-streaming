@@ -21,7 +21,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "src": "/travel/georgia/kutaisi/cheese-960.webp",
   "srcSet": "/travel/georgia/kutaisi/cheese-480.webp 480w, /travel/georgia/kutaisi/cheese-960.webp 960w",
   "w": 960,
-  "h": 720,
+  "h": 964,
   "alt": "ジョージアのチーズパン（ハチャプリ）。薄い生地を丸く焼き、四つに切り分けてある。本人が買ったパンそのものではない",
   "by": "Jon Gudorf Photography",
   "lic": "CC BY-SA 2.0",
@@ -185,6 +185,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-11",
  "updated": "2026-12-11",
- "hash": "8a33e45a82f78e79"
+ "hash": "a6f4da48d7b05e96"
 }
 /* END GUIDE */;

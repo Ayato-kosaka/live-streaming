@@ -21,7 +21,7 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
   "src": "/travel/georgia/mestia/towers-960.webp",
   "srcSet": "/travel/georgia/mestia/towers-480.webp 480w, /travel/georgia/mestia/towers-960.webp 960w",
   "w": 960,
-  "h": 720,
+  "h": 643,
   "alt": "雲のかかった山の斜面に、石の塔がいくつも立つメスティアの街並み。本人が見た日の景色ではない",
   "by": "Jelger Groeneveld",
   "lic": "CC BY 2.0",
@@ -259,6 +259,6 @@ export const ARTICLE: GuideArticle = /* BEGIN GUIDE */
  ],
  "published": "2026-12-11",
  "updated": "2026-12-11",
- "hash": "f4cc8623b0fd5125"
+ "hash": "ed741f5396e35dca"
 }
 /* END GUIDE */;
