@@ -117,12 +117,8 @@ export const NEAR_SMALL_K = (HOUSE_W * GOLDEN) / (FIGURE_W * ACROSS);
  */
 /** 寄りで、広い枠の縦に見せる世界（ワールド単位。G-131）。主人公が画面の縦の約 0.32。家1軒（300）は縦に収まりきらない近さ */
 export const SPAN_H_NEAR = 190;
-/** 焦点の建物の屋根を入れるため、足元を下げてよい上限（持ち上げ。interaction.md 1.5） */
-export const NEAR_LIFT_MAX = 0.8;
 /** 会話中の足元の割合。板が下3割を覆うので、2人を上の6割に置く（interaction.md 4.7） */
 export const FOOT_TALK = 0.5;
-/** 寄りの札（Pixi・軒）の字の大きさ（画面の px で一定。interaction.md 1.5） */
-export const SIGN_PX_NEAR = { phone: 16, wide: 17 } as const;
 /** 引きの倍率の下限（px/単位。G-131）。建物2倍で、0.20 でも家は約 60px */
 export const FAR_MIN = 0.2;
 /** 広い枠で島ぜんぶを入れるときの外周の余白（8%） */

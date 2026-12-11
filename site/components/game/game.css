@@ -66,6 +66,40 @@
 .play-band-go:active { transform: translateY(3px); box-shadow: none; }
 @keyframes play-in { from { opacity: 0; transform: translateY(-6px); } }
 
+/* 入る建物の名前。**画面の上の決まった1か所**（帯と同じ top。出ているあいだ上辺は動かない）。島の上には貼らない。
+   左上の「島をながめる」・右上の時計（どちらも 80px 幅）の間に収める。帯は名前の下へ下がる（名前が出ているときだけ） */
+.gi-play { --play-name-h: 38px; --play-top: calc(8px + env(safe-area-inset-top)); }
+.play-name {
+  position: absolute;
+  top: var(--play-top);
+  left: 80px;
+  right: 80px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 1;
+}
+.play-name span {
+  max-width: 100%;
+  min-height: var(--play-name-h);
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 14px;
+  border: 2.5px solid #b07a40;
+  border-radius: 14px;
+  background: linear-gradient(#fbe7bd, #efcf92);
+  box-shadow: 0 3px 0 #9a6735;
+  color: #5a3818;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.gi-play[data-name] .play-band { top: calc(var(--play-top) + var(--play-name-h) + 8px); }
+
 /* ---------------------------------------------------------------- 決めるボタン */
 
 /* 決めるボタン。**近づいた遊び場の1つだけ**が、右下に大きく出る（左下はジョイスティック） */
@@ -157,6 +191,9 @@
 
 /* 広い画面も上のまん中（近景では看板が透けて消えているので、上は空いている）。左右の丸（88px）を避ける */
 @media (min-width: 640px) {
+  .gi-play { --play-top: calc(14px + env(safe-area-inset-top)); }
+  .play-name { left: 96px; right: 96px; }
+  .play-name span { font-size: 17px; }
   .play-band {
     top: calc(14px + env(safe-area-inset-top));
     bottom: auto;
@@ -547,7 +584,7 @@
  * 島の枠の CSS（`app/css/gameisle.css`）も持つが、この束が来ていないと会話は起きないので、ここにも書いて
  * 確かに隠す（同じ `visibility:hidden` なので、両方あっても変わらない）
  */
-.gi-frame[data-talk] :is(.gi-stick, .gm, .gi-look, .gi-zoom, .play-band, .play-act, .play-auto, .gm-toast) { visibility: hidden; }
+.gi-frame[data-talk] :is(.gi-stick, .gm, .gi-look, .gi-zoom, .play-band, .play-name, .play-act, .play-auto, .gm-toast) { visibility: hidden; }
 
 /* ---------------------------------------------------------------- 板（ページの上に出す） */
 
