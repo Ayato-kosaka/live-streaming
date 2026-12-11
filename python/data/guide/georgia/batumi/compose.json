@@ -1,0 +1,134 @@
+{
+ "_meta": {
+  "何か": "バトゥミのガイドブックの面（/travel/georgia/batumi）の組み立て。材料（guidebook.json）にあるのは事実で、ここにあるのは選びかたと並べかただけ。焼くのは python/guidebook_bake.py",
+  "行った": "行った箱（カード・話・一言）はまだ無い（行った担当が足す）",
+  "どんな街": "問いは日本語の頁がバトゥミを語る3つ（材料の about.why_src）。前の街の問いを写していない",
+  "題": "「バトゥミ観光ガイド」が頭（docs/island-misses.md #332・#333）"
+ },
+ "title": "バトゥミ観光ガイド【2026年】見どころマップ・やりたいこと・グルメ｜ジョージア",
+ "description": {
+  "text": "ジョージアの黒海の港町バトゥミの観光ガイド。見どころマップと、やりたいこと{todo}つ（海ぞいの大通り、動くアリとニノの像、ケーブルカー、植物園、タマル女王の橋）、アジャルリ・ハチャプリとヒンカリ。",
+  "facts": []
+ },
+ "persona": [
+  "コーカサスを周る20〜30代の個人旅行者。トビリシから西へ移動してきて、バトゥミに何日いて何をするか決めかねている（いちばん大事な読み手）",
+  "黒海の海辺とヤシ並木を歩きながら、夜の噴水とアリとニノの像を見たい人",
+  "植物園・ゴニオ要塞・タマル女王の橋など、バトゥミからの日帰りの行き先を探している人"
+ ],
+ "terms": [
+  "バトゥミ 観光",
+  "バトゥミ 見どころ",
+  "バトゥミ 地図",
+  "バトゥミ グルメ",
+  "バトゥミ トビリシ 移動"
+ ],
+ "published": "2026-12-11",
+ "cover": {
+  "catch": 0
+ },
+ "cards": {},
+ "say": {},
+ "items": {},
+ "about": {
+  "vegas": {
+   "q": "なぜ「黒海のラスベガス」？",
+   "icon": "night"
+  },
+  "alinino": {
+   "q": "なぜ像が動く？",
+   "icon": "statue"
+  },
+  "medea": {
+   "q": "なぜメデアの像？",
+   "icon": "crown"
+  }
+ },
+ "areas": {
+  "medea": {
+   "color": "#ffd98a",
+   "plan": [
+    2,
+    1,
+    2
+   ]
+  },
+  "boulevard": {
+   "color": "#bfe3d0",
+   "plan": [
+    1,
+    2,
+    2
+   ]
+  },
+  "park": {
+   "color": "#d9ccf5",
+   "plan": [
+    2,
+    2,
+    1
+   ]
+  }
+ },
+ "summary": {
+  "season": {
+   "icon": "sun",
+   "value": "6〜9月",
+   "lead": "平年の最高気温が26.1〜31.1℃",
+   "to": "#guide-season"
+  },
+  "safety": {
+   "icon": "key",
+   "value": "おおむね安全",
+   "lead": "ピアッツァの南はスリに注意",
+   "to": "#guide-safety"
+  },
+  "budget": {
+   "icon": "wallet",
+   "label": "食事の目安",
+   "value": "ハチャプリ18ラリ",
+   "lead": "ドヴェリ・アンバリの Wolt の品書き",
+   "to": "#budget"
+  },
+  "transit": {
+   "icon": "bus",
+   "value": "歩ける街",
+   "lead": "市バスはカードで乗る",
+   "to": "#guide-transit"
+  }
+ },
+ "guides": {
+  "airport": {
+   "icon": "train",
+   "lead": "トビリシから鉄道かバスで6〜7時間"
+  },
+  "transit": {
+   "icon": "bus",
+   "lead": "中心は歩ける。タクシーは乗る前に値段を決める"
+  },
+  "pay": {
+   "icon": "currency",
+   "lead": "通貨はラリ。小さな札を持つ"
+  },
+  "sim": {
+   "icon": "sim",
+   "lead": "電波はマグティ、連絡は WhatsApp"
+  },
+  "safety": {
+   "icon": "key",
+   "lead": "スリと、野犬と、荒い運転に気をつける"
+  },
+  "phrases": {
+   "icon": "phrase"
+  }
+ },
+ "season": {
+  "lead": "海に入るなら夏。雨は秋に多い"
+ },
+ "pack": {
+  "passport": "passport",
+  "rain": "umbrella",
+  "sun": "sunglasses",
+  "bottle": "bottle",
+  "insurance": "firstaid"
+ }
+}
