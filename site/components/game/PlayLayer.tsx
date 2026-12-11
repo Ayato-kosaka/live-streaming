@@ -649,6 +649,7 @@ export default function PlayLayer(props: PlayProps) {
           farmBed.current = field;
         },
         onRoute: (r) => setRouteNow(r),
+        onFarTap: (id) => farTap.current(id),
       },
     })
       .then((s) => {
@@ -671,6 +672,9 @@ export default function PlayLayer(props: PlayProps) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 描き手は1回だけ作る
   }, []);
+
+  /** 全景で押した建物・区画（G-155）。中身は遊び場の動き（`doSpot`）と行き方の名前が揃ってから入れる */
+  const farTap = useRef<(id: string) => void>(() => {});
 
   /* 描き手を呼んだ「押した」へ歩く（表紙の絵を押した人を、押したところへ連れていく） */
   const tapped = useRef(false);
@@ -1100,13 +1104,15 @@ export default function PlayLayer(props: PlayProps) {
         /* 決めるボタンは2行まで。長い名前（「スケート場のクリスマスマーケット…」）は『…』で切れるので、
            名前を外して動詞だけにする（名前は建物の看板と、開いた板の見出しに出る。§33.3） */
         const built = builtOf(pl.id);
+        /* 工事まえ（縄で囲った区画と、布をかけた足場。G-154）は、何が建つ予定かを見る */
+        if (!built && !isPlaced(island ?? { open: {} }, pl.id)) return { label: "工事の予定を見る", run, tone: "main" };
         if (pl.name.length > 8) return { label: built ? "建物を見る" : "工事を見る", run, tone: "main" };
         return { label: built ? `${pl.name}を見る` : `${pl.name}の工事を見る`, run, tone: "main" };
       }
     }
     return null;
     // eslint-disable-next-line react-hooks/exhaustive-deps -- farmWake は畑の作物が実った時刻に字を替えるためだけ
-  }, [focus, folkNear, mode, geo, doSpot, openTalk, openWardrobe, builtOf, me, now, farmWake]);
+  }, [focus, folkNear, mode, geo, doSpot, openTalk, openWardrobe, builtOf, me, now, farmWake, island]);
   runAction.current = () => action?.run();
 
   /* Esc: 会話がいちばん先、次に板（島そのものは閉じない。出るボタンも無い）。メニューの Esc は `Menu.tsx` */
@@ -1208,6 +1214,16 @@ export default function PlayLayer(props: PlayProps) {
       { name: "名所", items: pick(placed.map((x) => [`plot:${x.id}`, x.name])) },
     ];
   }, [has, island]);
+  /*
+   * 全景で押した建物・区画（G-155。記録 #369）。区画は板（工事まえ・工事中・建った名所）、街の入口はその面へ（札のリンクと同じ）。
+   * 店と遊びの場所は降りずに、名前と入りかたをお知らせで返す（ワープを置かない。G-128・G-129）
+   */
+  farTap.current = (id) => {
+    const s = geo.spotById(id);
+    if (s?.kind === "plot" || s?.kind === "town") return doSpot(id);
+    const name = routes.flatMap((g) => g.items).find((x) => x.id === id)?.name;
+    if (name) say(`${name}。島を歩いて、戸口から入ってね`);
+  };
 
   /* 枠の大きさ（パネルの中の「今日の島」と一言を、近景と低い広い枠でだけ出す） */
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);

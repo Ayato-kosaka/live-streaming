@@ -377,6 +377,17 @@ export function plotArt(id: string, built: boolean, h?: number): Art {
   }
   return built ? game(`${id}:built`, K_PLOT) : game(`${id}:plan`, K_SCAFFOLD);
 }
+/**
+ * 工事まえ（まだ島に置かれていない）の区画に置く、布をかけた足場の一式（`plot-scaffold`。工事中の姿に重ねてある足場と同じ絵）。
+ * `h` は置き物の背（単位）。建つ物の姿は見せない（工事中から見せる。G-117・G-154）
+ */
+export function plotKitArt(h: number): Art {
+  const e = GAME["plot-scaffold"];
+  const src = e?.src ?? "/game/plot/scaffold.webp";
+  const foot: readonly [number, number] = e?.anchor ?? [0.479, 0.982];
+  const tall = (e?.h ?? 1024) * foot[1];
+  return { src, foot, k: h / tall };
+}
 /** 予定地の建った絵が在るか。**無い予定地は島に出さない**（一覧では足場の絵。建てられる順で後ろ） */
 export const hasPlotArt = (id: string) => hasGameArt(`${id}:built`);
 /**
