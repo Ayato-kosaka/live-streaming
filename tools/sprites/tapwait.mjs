@@ -213,7 +213,7 @@ async function tapOnce(b, v, waitS) {
   const lts = (tw?.lt || []).map((x) => x.d);
   r.longMax = lts.length ? Math.max(...lts) : 0;
   r.longN = lts.length;
-  r.over = (tw?.over || []).slice(0, 8);
+  r.over = [...(tw?.over || [])].sort((a, b) => b[2] - a[2]).slice(0, 8);
   const early = waitS < 12;
   const lim = early ? EARLY_MAX : LATE_MAX;
   r.ok = r.feedback != null && r.feedback <= FEEDBACK_MAX && r.walk != null && r.walk <= lim;
@@ -239,7 +239,7 @@ async function idle(b, v) {
   r.longN = lts.length;
   r.longAll = tw.lt.length ? Math.max(...tw.lt.map((x) => x.d)) : 0;
   if (prof) r.prof = prof;
-  r.over = tw.over.slice(0, 10);
+  r.over = [...tw.over].sort((a, b) => b[2] - a[2]).slice(0, 10);
   r.loafTop = [...tw.loaf].sort((a, b) => b.d - a.d).slice(0, 4);
   if (ev?.stream) {
     let txt = "";

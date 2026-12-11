@@ -9,7 +9,7 @@
  * - 割れ目は `tick()`。**前の割れ目から `SLICE_MS` 経っていないときは何もしない**（呼ぶだけなら `performance.now()` 1回）
  * - `tick` を呼べるのは `async` の中だけ。生成器（`ground.ts`）は `yield` で割れ目の場所を返し、呼ぶ側が `tick` する
  * - 時間の上限（`SLICE_MS`）を越えて割れ目が来なかった所は `window.__sliceOver` に残す（`tools/sprites/tapwait.mjs` が読む。
- *   「どの割れ目の間が長いか」を測って、次に割る所を決めるため。上限 60 件）
+ *   「どの割れ目の間が長いか」を測って、次に割る所を決めるため。上限 100 件。100ms を越えた所だけ）
  */
 
 /** 1コマの長さ（ミリ秒）。入力が押されてから最初に応えるまでの待ちの上限に近い */
@@ -38,10 +38,10 @@ export function yieldMain(): Promise<void> {
 /** 割れ目。前から `SLICE_MS` 経っていたら主導権を返す。`id` は場所の印（見つけやすいように行番号） */
 export async function tick(id = 0): Promise<void> {
   const now = performance.now();
-  if (calledAt > 0 && now - calledAt > 50) {
+  if (calledAt > 0 && now - calledAt > 100) {
     const w = window as unknown as { __sliceOver?: [number, number, number][] };
     const a = (w.__sliceOver ??= []);
-    if (a.length < 60) a.push([calledId, id, Math.round(now - calledAt)]);
+    if (a.length < 100) a.push([calledId, id, Math.round(now - calledAt)]);
   }
   calledAt = now;
   calledId = id;

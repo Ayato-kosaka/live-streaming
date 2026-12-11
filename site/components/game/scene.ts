@@ -497,7 +497,7 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   async function pump() {
     while (upQ.length) {
       let px = 0;
-      while (upQ.length && px < 1.5e6) {
+      while (upQ.length && px < 0.5e6) {
         const t = upQ.shift()!;
         sendNow(t);
         px += t.source.pixelWidth * t.source.pixelHeight;
@@ -1852,6 +1852,17 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
       return { pts: p.pts, w: p.w, x0, y0, x1, y1 };
     });
+    const rp = geo.riverPath;
+    const riverBox =
+      rp.length > 1
+        ? {
+            x0: Math.min(...rp.map((q) => q.x)),
+            x1: Math.max(...rp.map((q) => q.x)),
+            y0: Math.min(...rp.map((q) => q.y)),
+            y1: Math.max(...rp.map((q) => q.y)),
+            w: Math.max(...rp.map((q) => q.w)),
+          }
+        : null;
     /* 歩く島の木の置き場所の判定（毎回 5,000 回まで呼ばれる）。条件はどれも「当たったら置かない」の積なので、
        安いものから見ても答えは同じ。距離を測る重いもの（道・川・橋）をいちばん最後に回す */
     const free = (x: number, y: number, pad: number) => {
@@ -1866,8 +1877,14 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       }
       if (def.hills.some((h) => h.blocks && inPoly(x, y, h.poly))) return false;
       if (def.bridges.some((b) => nearPath(x, y, b.ends) < b.artW / 2 + 30 + pad)) return false;
-      const rv = riverDist(x, y);
-      if (rv.d < rv.w / 2 + 18 + 40 + pad) return false;
+      /* 川は、点が川の外接の箱から（最大の川幅の半分＋余白）より遠ければ、線分を測らずに「十分遠い」と言える */
+      if (riverBox) {
+        const m = riverBox.w / 2 + 18 + 40 + pad;
+        if (x >= riverBox.x0 - m && x <= riverBox.x1 + m && y >= riverBox.y0 - m && y <= riverBox.y1 + m) {
+          const rv = riverDist(x, y);
+          if (rv.d < rv.w / 2 + 18 + 40 + pad) return false;
+        }
+      }
       return true;
     };
     await cut(1835);
