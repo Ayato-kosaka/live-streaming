@@ -1,0 +1,389 @@
+{
+ "town": {
+  "q": "Tbilisi, Georgia",
+  "lat": 41.693459,
+  "lon": 44.801449,
+  "name": "Tbilisi",
+  "osm": "https://www.openstreetmap.org/relation/1996871",
+  "type": "administrative",
+  "addr": "Tbilisi, Georgia"
+ },
+ "narikala": {
+  "q": "Narikala Fortress, Tbilisi",
+  "lat": 41.687729,
+  "lon": 44.809111,
+  "name": "ნარიყალა",
+  "osm": "https://www.openstreetmap.org/relation/9820020",
+  "type": "castle",
+  "addr": "ნარიყალა, დათა გულუას აღმართი, ხარფუხი, კალა, ორთაჭალა, კრწანისის რაიონი, Tbilisi, 0114, Georgia"
+ },
+ "baths": {
+  "q": "Orbeliani Baths, Tbilisi",
+  "lat": 41.687454,
+  "lon": 44.810772,
+  "name": "ჭრელი აბანო",
+  "osm": "https://www.openstreetmap.org/way/503326365",
+  "type": "sauna",
+  "addr": "ჭრელი აბანო, 2, აბანოს ქუჩა, აბანოთუბანი, კალა, ორთაჭალა, კრწანისის რაიონი, Tbilisi, 0114, Georgia"
+ },
+ "peace": {
+  "q": "Bridge of Peace, Tbilisi",
+  "lat": 41.692977,
+  "lon": 44.808057,
+  "name": "მშვიდობის ხიდი",
+  "osm": "https://www.openstreetmap.org/way/1207561125",
+  "type": "bridge",
+  "addr": "მშვიდობის ხიდი, რიყე, კალა, ორთაჭალა, კრწანისის რაიონი, Tbilisi, 0144, Georgia"
+ },
+ "sioni": {
+  "q": "Sioni Cathedral, Tbilisi",
+  "lat": 41.691314,
+  "lon": 44.807525,
+  "name": "სიონის ღვთისმშობლის მიძინების ტაძარი",
+  "osm": "https://www.openstreetmap.org/way/77895547",
+  "type": "place_of_worship",
+  "addr": "სიონის ღვთისმშობლის მიძინების ტაძარი, სიონის ქუჩა, კალა, ორთაჭალა, კრწანისის რაიონი, Tbilisi, 0108, Georgia"
+ },
+ "anchiskhati": {
+  "q": "Anchiskhati Basilica, Tbilisi",
+  "lat": 41.695502,
+  "lon": 44.806873,
+  "name": "ანჩისხატის ღვთისმშობლის ტაძრადმიყვანების ეკლესია",
+  "osm": "https://www.openstreetmap.org/way/337365208",
+  "type": "place_of_worship",
+  "addr": "ანჩისხატის ღვთისმშობლის ტაძრადმიყვანების ეკლესია, იოანე შავთელის შესახვევი, კალა, ორთაჭალა, კრწანისის რაიონი, Tbilisi, 0"
+ },
+ "metekhi": {
+  "q": "Metekhi Church, Tbilisi",
+  "lat": 41.690152,
+  "lon": 44.811248,
+  "name": "მეტეხის ეკლესია",
+  "osm": "https://www.openstreetmap.org/way/1064270003",
+  "type": "place_of_worship",
+  "addr": "მეტეხის ეკლესია, მეტეხის ხიდი, ავლაბარი, ზემო ავლაბარი, მეტრომშენი, ისნის რაიონი, Tbilisi, 0144, Georgia"
+ },
+ "clock": {
+  "q": "Rezo Gabriadze Marionette Theatre, Tbilisi",
+  "lat": 41.695838,
+  "lon": 44.80657,
+  "name": "რეზო გაბრიაძის მარიონეტების თეატრი",
+  "osm": "https://www.openstreetmap.org/node/1567308849",
+  "type": "theatre",
+  "addr": "რეზო გაბრიაძის მარიონეტების თეატრი, 13, იოანე შავთელის ქუჩა, კალა, ორთაჭალა, კრწანისის რაიონი, Tbilisi, 0108, Georgia"
+ },
+ "kartlis": {
+  "q": "Kartlis Deda, Tbilisi",
+  "lat": 41.68812,
+  "lon": 44.804603,
+  "name": "ქართვლის დედა",
+  "osm": "https://www.openstreetmap.org/way/1063062536",
+  "type": "monument",
+  "addr": "ქართვლის დედა, სოლოლაკის ხეივანი, კალა, ორთაჭალა, კრწანისის რაიონი, Tbilisi, 0114, Georgia"
+ },
+ "botanical": {
+  "q": "National Botanical Garden of Georgia, Tbilisi",
+  "lat": 41.685066,
+  "lon": 44.802658,
+  "name": "ეროვნული ბოტანიკური ბაღი",
+  "osm": "https://www.openstreetmap.org/relation/19630635",
+  "type": "garden",
+  "addr": "ეროვნული ბოტანიკური ბაღი, კრწანისის რაიონი, Tbilisi, Georgia"
+ },
+ "rike": {
+  "q": "Rike Park, Tbilisi",
+  "lat": 41.693199,
+  "lon": 44.809987,
+  "name": "რიყის პარკი",
+  "osm": "https://www.openstreetmap.org/relation/9868102",
+  "type": "park",
+  "addr": "რიყის პარკი, ისნის რაიონი, Tbilisi, Georgia"
+ },
+ "freedom": {
+  "q": "Freedom Square, Tbilisi",
+  "lat": 41.693652,
+  "lon": 44.80115,
+  "name": "თავისუფლების მოედანი",
+  "osm": "https://www.openstreetmap.org/way/1485695671",
+  "type": "primary",
+  "addr": "თავისუფლების მოედანი, მთაწმინდა, სოლოლაკი, მთაწმინდის რაიონი, Tbilisi, 0108, Georgia"
+ },
+ "museum": {
+  "q": "Georgian National Museum Rustaveli Avenue 3, Tbilisi",
+  "lat": 41.696607,
+  "lon": 44.800298,
+  "name": "საქართველოს ეროვნული მუზეუმის ადმინისტრაცია",
+  "osm": "https://www.openstreetmap.org/node/13261802201",
+  "type": "government",
+  "addr": "საქართველოს ეროვნული მუზეუმის ადმინისტრაცია, 3/10, შოთა რუსთაველის გამზირი, მთაწმინდა, სოლოლაკი, მთაწმინდის რაიონი, Tbil"
+ },
+ "kashveti": {
+  "q": "Kashveti Church, Tbilisi",
+  "lat": 41.697989,
+  "lon": 44.799315,
+  "name": "ქაშვეთის წმინდა გიორგის სახელობის ტაძარი",
+  "osm": "https://www.openstreetmap.org/way/65299828",
+  "type": "place_of_worship",
+  "addr": "ქაშვეთის წმინდა გიორგის სახელობის ტაძარი, 9, თავისუფლების მოედანი, მთაწმინდა, სოლოლაკი, მთაწმინდის რაიონი, Tbilisi, 0108"
+ },
+ "opera": {
+  "q": "Tbilisi Opera and Ballet Theatre",
+  "lat": 41.701107,
+  "lon": 44.796309,
+  "name": "თბილისის ოპერისა და ბალეტის თეატრი",
+  "osm": "https://www.openstreetmap.org/way/59151604",
+  "type": "theatre",
+  "addr": "თბილისის ოპერისა და ბალეტის თეატრი, 25, შოთა რუსთაველის გამზირი, მთაწმინდა, სოლოლაკი, მთაწმინდის რაიონი, Tbilisi, 0108, "
+ },
+ "mtatsminda": {
+  "q": "Mtatsminda Park, Tbilisi",
+  "lat": 41.69304,
+  "lon": 44.779477,
+  "name": "მთაწმინდის პარკი",
+  "osm": "https://www.openstreetmap.org/relation/13443464",
+  "type": "park",
+  "addr": "მთაწმინდის პარკი, მთაწმინდის რაიონი, Tbilisi, Georgia"
+ },
+ "funicular": {
+  "q": "Funicular Complex Mtatsminda, Tbilisi",
+  "lat": 41.694934,
+  "lon": 44.786622,
+  "name": "ფუნიკულიორის კომპლექსი",
+  "osm": "https://www.openstreetmap.org/way/25699467",
+  "type": "commercial",
+  "addr": "ფუნიკულიორის კომპლექსი, ბომბორას ქუჩა, მთაწმინდა, სოლოლაკი, მთაწმინდის რაიონი, Tbilisi, 0114, Georgia"
+ },
+ "pantheon": {
+  "q": "Mtatsminda Pantheon, Tbilisi",
+  "lat": 41.695887,
+  "lon": 44.789002,
+  "name": "მთაწმინდის პანთეონი",
+  "osm": "https://www.openstreetmap.org/relation/9841336",
+  "type": "attraction",
+  "addr": "მთაწმინდის პანთეონი, მამა დავითის აღმართი, მთაწმინდა, სოლოლაკი, მთაწმინდის რაიონი, Tbilisi, 0179, Georgia"
+ },
+ "tvtower": {
+  "q": "Tbilisi TV Broadcasting Tower",
+  "lat": 41.695812,
+  "lon": 44.785003,
+  "name": "თბილისის ტელეანძა",
+  "osm": "https://www.openstreetmap.org/way/437940450",
+  "type": "yes",
+  "addr": "თბილისის ტელეანძა, ბომბორას ქუჩა, მთაწმინდა, სოლოლაკი, მთაწმინდის რაიონი, Tbilisi, 0179, Georgia"
+ },
+ "sameba": {
+  "q": "Holy Trinity Cathedral of Tbilisi",
+  "lat": 41.697547,
+  "lon": 44.816522,
+  "name": "წმინდა სამების საკათედრო ტაძარი",
+  "osm": "https://www.openstreetmap.org/way/585352693",
+  "type": "place_of_worship",
+  "addr": "წმინდა სამების საკათედრო ტაძარი, 19, სამრეკლოს ქუჩა, ავლაბარი, ზემო ავლაბარი, მეტრომშენი, ისნის რაიონი, Tbilisi, 0144, G"
+ },
+ "fabrika": {
+  "q": "Fabrika Tbilisi",
+  "lat": 41.709559,
+  "lon": 44.802776,
+  "name": "Fabrika",
+  "osm": "https://www.openstreetmap.org/way/548795814",
+  "type": "hostel",
+  "addr": "Fabrika, 8, ეგნატე ნინოშვილის ქუჩა, პლეხანოვი, ქვედა ჩუღურეთი, ჩუღურეთის რაიონი, Tbilisi, 0102, Georgia"
+ },
+ "turtle": {
+  "q": "Turtle Lake, Tbilisi",
+  "lat": 41.700391,
+  "lon": 44.754455,
+  "name": "კუს ტბა",
+  "osm": "https://www.openstreetmap.org/way/28043570",
+  "type": "lake",
+  "addr": "კუს ტბა, ვაკე, ვაკის რაიონი, Tbilisi, Georgia"
+ },
+ "vake": {
+  "q": "Vake Park, Tbilisi",
+  "lat": 41.708538,
+  "lon": 44.747792,
+  "name": "ვაკის პარკი",
+  "osm": "https://www.openstreetmap.org/relation/17233994",
+  "type": "park",
+  "addr": "ვაკის პარკი, ვაკის რაიონი, Tbilisi, Georgia"
+ },
+ "chronicle": {
+  "q": "Chronicle of Georgia, Tbilisi",
+  "lat": 41.770666,
+  "lon": 44.810398,
+  "name": "საქართველოს მატიანე",
+  "osm": "https://www.openstreetmap.org/way/707446533",
+  "type": "monument",
+  "addr": "საქართველოს მატიანე, უცნობ გმირთა ქუჩა, თემქა, ნაძალადევის რაიონი, Tbilisi, 0178, Georgia"
+ },
+ "jvari": {
+  "q": "Jvari Monastery, Mtskheta",
+  "lat": 41.838341,
+  "lon": 44.733527,
+  "name": "ჯვრის მონასტერი",
+  "osm": "https://www.openstreetmap.org/relation/21668876",
+  "type": "monastery",
+  "addr": "ჯვრის მონასტერი, შ 152, მცხეთის მუნიციპალიტეტი, მცხეთა-მთიანეთი, 3300, Georgia"
+ },
+ "svetitskhoveli": {
+  "q": "Svetitskhoveli Cathedral, Mtskheta",
+  "lat": 41.842273,
+  "lon": 44.720986,
+  "name": "სვეტიცხოვლის საკათდრო ტაძარი",
+  "osm": "https://www.openstreetmap.org/way/20593299",
+  "type": "place_of_worship",
+  "addr": "სვეტიცხოვლის საკათდრო ტაძარი, არსუკიძის ქუჩა, მცხეთა, მცხეთის მუნიციპალიტეტი, მცხეთა-მთიანეთი, 3300, Georgia"
+ },
+ "mtskheta": {
+  "q": "Mtskheta, Georgia",
+  "lat": 41.846295,
+  "lon": 44.719559,
+  "name": "მცხეთა",
+  "osm": "https://www.openstreetmap.org/relation/8374155",
+  "type": "administrative",
+  "addr": "მცხეთა, მცხეთის მუნიციპალიტეტი, მცხეთა-მთიანეთი, Georgia"
+ },
+ "sighnaghi": {
+  "q": "Sighnaghi, Georgia",
+  "lat": 41.618993,
+  "lon": 45.922812,
+  "name": "სიღნაღი",
+  "osm": "https://www.openstreetmap.org/relation/16768135",
+  "type": "town",
+  "addr": "სიღნაღი, სიღნაღის მუნიციპალიტეტი, კახეთი, Georgia"
+ },
+ "rustaveli_ave": {
+  "q": "Shota Rustaveli Avenue, Tbilisi",
+  "lat": 41.695203,
+  "lon": 44.800361,
+  "name": "შოთა რუსთაველის გამზირი",
+  "osm": "https://www.openstreetmap.org/way/523254379",
+  "type": "primary",
+  "addr": "შოთა რუსთაველის გამზირი, მთაწმინდა, სოლოლაკი, მთაწმინდის რაიონი, Tbilisi, 0108, Georgia"
+ },
+ "drybridge": {
+  "q": "Dry Bridge, Tbilisi",
+  "lat": 41.700505,
+  "lon": 44.802592,
+  "name": "მშრალი ხიდი",
+  "osm": "https://www.openstreetmap.org/way/1150481713",
+  "type": "bridge",
+  "addr": "მშრალი ხიდი, ზვიად გამსახურდიას სანაპირო, მთაწმინდა, სოლოლაკი, მთაწმინდის რაიონი, Tbilisi, 0108, Georgia"
+ },
+ "station": {
+  "q": "Tbilisi Central Railway Station",
+  "lat": 41.722693,
+  "lon": 44.799103,
+  "name": "თბილისი-ცენტრალი",
+  "osm": "https://www.openstreetmap.org/relation/17526363",
+  "type": "station",
+  "addr": "თბილისი-ცენტრალი, ცოტნე დადიანის II შესახვევი, ძველი ნაძალადევი, ნაძალადევის რაიონი, Tbilisi, 0101, Georgia"
+ },
+ "salobie": {
+  "q": "Salobie Bia, Rustaveli Avenue, Tbilisi",
+  "lat": 41.699605,
+  "lon": 44.797431,
+  "name": "სალობიე ბია",
+  "osm": "https://www.openstreetmap.org/node/8696822314",
+  "type": "restaurant",
+  "addr": "სალობიე ბია, 17, შოთა რუსთაველის გამზირი, მთაწმინდა, სოლოლაკი, მთაწმინდის რაიონი, Tbilisi, 0108, Georgia"
+ },
+ "mapshalia": {
+  "q": "Mapshalia, Aghmashenebeli Avenue, Tbilisi",
+  "lat": 41.715526,
+  "lon": 44.793111,
+  "name": "მაფშალია",
+  "osm": "https://www.openstreetmap.org/node/9645753697",
+  "type": "restaurant",
+  "addr": "მაფშალია, 137, დავით აღმაშენებლის გამზირი, ჩუღურეთი, ქვედა ჩუღურეთი, ჩუღურეთის რაიონი, Tbilisi, 0102, Georgia"
+ },
+ "retro": {
+  "q": "Retro Restaurant, Gamrekeli Street, Tbilisi",
+  "lat": 41.721192,
+  "lon": 44.770553,
+  "name": "რეტრო",
+  "osm": "https://www.openstreetmap.org/node/4921000340",
+  "type": "restaurant",
+  "addr": "რეტრო, დავით გამრეკელის ქუჩა, საბურთალო, კოსტავა, ბახტრიონი, დოლიძე, ხილიანი, საბურთალოს რაიონი, Tbilisi, 0160, Georgia"
+ },
+ "ninia": {
+  "q": "Ninia's Garden, Uznadze Street, Tbilisi",
+  "lat": 41.711533,
+  "lon": 44.793278,
+  "name": "ნინიას ბაღი",
+  "osm": "https://www.openstreetmap.org/node/9549814382",
+  "type": "restaurant",
+  "addr": "ნინიას ბაღი, 97, დიმიტრი უზნაძის ქუჩა, ჩუღურეთი, ქვედა ჩუღურეთი, ჩუღურეთის რაიონი, Tbilisi, 0102, Georgia"
+ },
+ "kade": {
+  "q": "Kade restaurant Tsinamdzghvrishvili Tbilisi",
+  "lat": 41.71141,
+  "lon": 44.799135,
+  "name": "ყადე",
+  "osm": "https://www.openstreetmap.org/node/14407337608",
+  "type": "restaurant",
+  "addr": "ყადე, მიხეილ წინამძღვრიშვილის ქუჩა, პლეხანოვი, ქვედა ჩუღურეთი, ჩუღურეთის რაიონი, Tbilisi, 0102, Georgia"
+ },
+ "dezerter": {
+  "q": "Dezerter Bazaar, Tbilisi",
+  "lat": 41.721198,
+  "lon": 44.794198,
+  "name": "დეზერტირების ბაზრობა",
+  "osm": "https://www.openstreetmap.org/way/236526369",
+  "type": "marketplace",
+  "addr": "დეზერტირების ბაზრობა, 135, მიხეილ წინამძღვრიშვილის ქუჩა, ჩუღურეთი, დიდუბე, დიდუბის რაიონი, Tbilisi, 0119, Georgia"
+ },
+ "meidan": {
+  "q": "Meidan Square, Tbilisi",
+  "lat": 41.689811,
+  "lon": 44.808875,
+  "name": "I love Tbilisi",
+  "osm": "https://www.openstreetmap.org/node/4303096590",
+  "type": "artwork",
+  "addr": "I love Tbilisi, ვახტანგ გორგასალის მოედანი, ბეთლემი, კალა, ორთაჭალა, კრწანისის რაიონი, Tbilisi, 0108, Georgia"
+ },
+ "asi": {
+  "q": "Asi Khinkali",
+  "lat": 41.690452,
+  "lon": 44.806065,
+  "name": "ასი ხინკალი",
+  "osm": "https://www.openstreetmap.org/node/6601879528",
+  "type": "restaurant",
+  "addr": "ასი ხინკალი, იერუსალიმის ქუჩა, კალა, ორთაჭალა, კრწანისის რაიონი, Tbilisi, 0108, Georgia"
+ },
+ "honore": {
+  "q": "Honoré restaurant Tbilisi",
+  "lat": 41.716761,
+  "lon": 44.797587,
+  "name": "ონორე",
+  "osm": "https://www.openstreetmap.org/node/10079034718",
+  "type": "restaurant",
+  "addr": "ონორე, ეგნატე ნინოშვილის ქუჩა, ჩუღურეთი, ქვედა ჩუღურეთი, ჩუღურეთის რაიონი, Tbilisi, 0112, Georgia"
+ },
+ "khashkhash": {
+  "q": "Khash-Khash Tbilisi",
+  "lat": 41.708978,
+  "lon": 44.803644,
+  "name": "ხაშ-ხაშ",
+  "osm": "https://www.openstreetmap.org/node/11371075900",
+  "type": "restaurant",
+  "addr": "ხაშ-ხაშ, 33, გიორგი მაზნიაშვილის ქუჩა, პლეხანოვი, ქვედა ჩუღურეთი, ჩუღურეთის რაიონი, Tbilisi, 0102, Georgia"
+ },
+ "kaklebi": {
+  "q": "Kaklebi restaurant Tbilisi",
+  "lat": 41.712114,
+  "lon": 44.701847,
+  "name": "კაკლები",
+  "osm": "https://www.openstreetmap.org/node/12670063418",
+  "type": "restaurant",
+  "addr": "კაკლები, წყნეთის გზატკეცილი, კაკლები, წყნეთი, ვაკის რაიონი, Tbilisi, 0168, Georgia"
+ },
+ "daphna_cafe": {
+  "q": "Cafe Daphna Tbilisi",
+  "lat": 41.69991,
+  "lon": 44.802201,
+  "name": "კაფე დაფნა თბილისი",
+  "osm": "https://www.openstreetmap.org/node/8432033717",
+  "type": "restaurant",
+  "addr": "კაფე დაფნა თბილისი, იტალიას ქუჩა, გარეთუბანი, მთაწმინდა, სოლოლაკი, მთაწმინდის რაიონი, Tbilisi, 0108, Georgia"
+ }
+}
