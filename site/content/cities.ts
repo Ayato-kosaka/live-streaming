@@ -74,9 +74,9 @@ export const CITIES: CityRow[] = [
   { country: "cyprus", slug: "larnaca", name: "ラルナカ", entry: true },
   /* 行った街（2025-05-27〜06-25）のうちペトラ。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。公開前の印を付けておき、運営が出すときに外す */
   /* 行った街（2025-03-04〜03-19 のうち南フランスとパリ）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。
-     ルーアンとモン・サン・ミシェルは記事に届く厚さが無く、街の面を作らない。南フランスは街ごとでは800字に届かず、ニースからコリウールまでを1つにまとめた。公開前の印を付けておき、運営が出すときに外す */
-  { country: "france", slug: "south-france", name: "南フランス", entry: true, draft: true },
-  { country: "france", slug: "paris", name: "パリ", entry: true, draft: true },
+     ルーアンとモン・サン・ミシェルは記事に届く厚さが無く、街の面を作らない。南フランスは街ごとでは800字に届かず、ニースからコリウールまでを1つにまとめた。2026-12-10 に公開した */
+  { country: "france", slug: "south-france", name: "南フランス", entry: true },
+  { country: "france", slug: "paris", name: "パリ", entry: true },
   { country: "jordan", slug: "amman", name: "アンマン", entry: true },
   { country: "jordan", slug: "petra", name: "ペトラ", entry: true },
   { country: "jordan", slug: "dead-sea", name: "死海", entry: true },
