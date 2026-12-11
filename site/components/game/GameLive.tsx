@@ -32,7 +32,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { rememberVisit } from "@/components/today/visit";
 import { UI } from "@/content/voice";
 import { doorBack, holdBack } from "./backStack";
@@ -727,6 +727,16 @@ export default function GameLive({
     if (e.button > 0) return;
     wake();
   };
+  /*
+   * 描き手が描けるまでに全景で押された所（最初の1回だけ）。描けたら同じ所を押したことにして、区画なら板、店ならお知らせを返す
+   * （表紙の絵を押して何も起きない、を残さない。G-155・記録 #372）。指で送った・引いたは押したに数えない（click だけ）
+   */
+  const [firstTap, setFirstTap] = useState<{ x: number; y: number } | null>(null);
+  const onTap = (e: MouseEvent<HTMLDivElement>) => {
+    if (live || near || firstTap || e.button > 0) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    setFirstTap({ x: e.clientX - r.left, y: e.clientY - r.top });
+  };
 
   const onReady = useCallback(() => setLive(true), []);
 
@@ -827,6 +837,7 @@ export default function GameLive({
         aria-label={near ? "島" : undefined}
         aria-hidden={near ? undefined : true}
         onPointerDown={onDown}
+        onClick={onTap}
         onPointerMove={(e) => e.pointerType === "mouse" && wake()}
         onFocus={wake}
       />
@@ -882,7 +893,7 @@ export default function GameLive({
           island={island}
           els={els}
           folk={folk}
-          firstTap={null}
+          firstTap={firstTap}
           poster={poster}
           onReady={onReady}
           mode={want}

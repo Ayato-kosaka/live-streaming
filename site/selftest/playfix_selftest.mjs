@@ -20,7 +20,7 @@
  * - 近景で島を押しても、歩かない・話しかけない（`tapAt` が、住人や建物を引く前に返す。G-149）
  * - 自動で歩く（G-128）: 見わたしと引きでは歩かない・ジョイスティックや着いたら止まる・行き先が替わったら前の道を捨てる・
  *   ボタンはちかくで、板・会話・メニューの外だけ
- * - ジュエル、コインの順（持ち物・メニューの見出し・増減の +N・メニューの「？」。G-152）
+ * - ジュエル、コインの順（持ち物・メニューの見出し・増減の +N。G-152。メニューの「？」は 0072 で外した）
  * - 建築観察に「工事まえ」の字を出さない（G-151）
  * - 病院の板は、病気でない子にも病院代を出す（G-127）
  * - キャラクターの無い人も着せ替えられる（板を開く・見本はあやとの姿・島のあやとの姿に持たせる。G-28）
@@ -41,7 +41,6 @@ const files = {
   layout: read("../components/game/layout.ts"),
   bag: read("../components/game/BagSheet.tsx"),
   menu: read("../components/game/Menu.tsx"),
-  words: read("../components/game/words.ts"),
   island: read("../components/game/IslandSheet.tsx"),
   vet: read("../components/game/VetSheet.tsx"),
   wear: read("../components/game/WearSheet.tsx"),
@@ -81,7 +80,6 @@ const ORDER = [
   ["持ち物: ジュエル、コインの順", "bag", null, "<Jewel n={me.jewels.n} size={20} />", "<Coin n={me.coins} size={20} />"],
   ["メニューの見出し: ジュエル、コインの順", "menu", null, "<Jewel n={me.jewels.n} size={16} />", "<Coin n={me.coins} size={18} />"],
   ["増減の +N: ジュエル、コインの順", "play", null, '<PurseDiff kind="jewel"', '<PurseDiff kind="coin"'],
-  ["メニューの「？」: ジュエル、コインの順", "words", null, '["ジュエル", ', '["コイン", '],
 ];
 /** 在ってはいけない字 */
 const MUST_NOT = [
@@ -132,7 +130,6 @@ const BREAK = [
     '            {purse.jewels !== 0 && <PurseDiff kind="jewel" n={purse.jewels} />}\n            {purse.coins !== 0 && <PurseDiff kind="coin" n={purse.coins} />}',
     '            {purse.coins !== 0 && <PurseDiff kind="coin" n={purse.coins} />}\n            {purse.jewels !== 0 && <PurseDiff kind="jewel" n={purse.jewels} />}',
   ],
-  ["words", '  ["ジュエル", "かまどや冒険の待ち時間を、すぐ終わらせる石"],\n  ["コイン", "冒険や売店で手に入り、レシピや買い物に使うお金"],', '  ["コイン", "冒険や売店で手に入り、レシピや買い物に使うお金"],\n  ["ジュエル", "かまどや冒険の待ち時間を、すぐ終わらせる石"],'],
   ["island", 'yet: "順番待ち"', 'yet: "工事まえ"'],
 ];
 for (const [k, from, to] of BREAK) {
