@@ -19,6 +19,8 @@ jobs:
       - name: 書き出す
         working-directory: site
         run: npx next build
+      - name: Pillow
+        run: pip install pillow
       - name: 撮る（rebake と同じ ognight.sh）
         env:
           DIST: site/out
