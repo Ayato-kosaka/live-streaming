@@ -209,6 +209,12 @@ const PLANT = {
     document.head.appendChild(st);
     return true;
   })()`,
+  /* D2: 近景の島の上に札が貼られる（読む口 things に札を1枚足す。読む口が札を拾えるかを見る） */
+  D2: `(() => {
+    const cam = window.__gameCam, o = cam.things;
+    cam.things = () => [...o(), { label: "sign:対照", kind: "sign", z: 0, sort: 0, legacy: null, b: [10, 10, 60, 40] }];
+    return true;
+  })()`,
   /* E: 「見わたす」の札を左上へ寄せて、「島をながめる」を覆う（新しい道具を左上に置いた日の姿） */
   E: `(() => {
     const st = document.createElement("style");
@@ -217,7 +223,7 @@ const PLANT = {
     return true;
   })()`,
 };
-const PLANT_ID = { A: "A", B: "B", C: "C", D: "D1", E: "E" };
+const PLANT_ID = { A: "A", B: "B", C: "C", D: "D1", D2: "D2", E: "E" };
 
 /* ---- 入力 --------------------------------------------------------------- */
 

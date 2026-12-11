@@ -244,8 +244,6 @@ export type Scene = {
   setRoute: (spot: string | null) => void;
   /** 行き方の道を自動で歩く（G-128。見わたしのあいだは何もしない） */
   walkRoute: () => void;
-  /** 遊び場の名前（決めるボタンで入る建物の名前。島の上に札は貼らないので、画面の上に React が出す）。無ければ null */
-  nameOf: (spot: string) => string | null;
   /** 島の枠の中の点を押したのと同じ（描き手が届く前に押された1回を、届いてから渡す） */
   tapAt: (sx: number, sy: number) => void;
   /** @deprecated 寄せ引き。+/− は無くした（interaction.md 5章）。描き手はもう持たない。統合の最後に消す */
@@ -842,17 +840,11 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     return s;
   };
 
-  /* ---- 札の名前（近景では島の上に札を貼らない。名前は画面の上の1か所に React が出す。island-design 3章） ---- */
-  /**
-   * 遊び場の鍵 → 札の名前。**描かない。** 昔は近景の札を島の上に貼っていたが、カメラが寄るあいだ滑り、
-   * 入口の上に乗るので、名前は画面に固定した札（`PlayLayer.tsx` の `.play-name`）に移した。
-   * 札の足の杭が避ける円（`x`・`y`）と、建つ前だけ出す印（`want`）は残す
-   */
+  /* ---- 札（近景では島の上に札を貼らない。island-design 3章。入る建物の名前は決めるボタンの字で伝える） ---- */
+  /** 札の足の杭が避ける円（`x`・`y`）と、建つ前だけ出す印（`want`）だけ残す。**描かない** */
   type SignV = { x: number; y: number; want: boolean };
-  const signNames = new Map<string, string>();
   function addSign(o: { label: string; at: "hang" | "stand"; x: number; y: number; top?: boolean; z?: number; small?: boolean; spot?: string }): SignV | null {
     if (poster || !o.label) return null;
-    if (o.spot) signNames.set(o.spot, o.label);
     return { x: o.x, y: o.y, want: true };
   }
 
@@ -4109,7 +4101,6 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
     },
     walkTo,
     setRoute,
-    nameOf: (spot) => signNames.get(spot) ?? null,
     walkRoute,
     tapAt,
     setMode,

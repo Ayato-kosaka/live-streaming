@@ -1109,9 +1109,6 @@ export default function PlayLayer(props: PlayProps) {
   }, [focus, folkNear, mode, geo, doSpot, openTalk, openWardrobe, builtOf, me, now, farmWake]);
   runAction.current = () => action?.run();
 
-  /* 決めるボタンで入る建物の名前。島の上には貼らず、画面の上の決まった1か所に出す（island-design 3章 D。住人の「話す」には出さない） */
-  const doorName = action && !folkNear && !sheet && !talk && mode === "near" && zoom === "big" && focus ? scene.current?.nameOf(focus) ?? null : null;
-
   /* Esc: 会話がいちばん先、次に板（島そのものは閉じない。出るボタンも無い）。メニューの Esc は `Menu.tsx` */
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -1358,12 +1355,7 @@ export default function PlayLayer(props: PlayProps) {
   );
 
   return (
-    <div className="gi-play" data-ready={ready ? "1" : undefined} data-sheet={sheet ? "1" : undefined} data-name={doorName ? "1" : undefined}>
-      {doorName && (
-        <div className="play-name" aria-hidden="true">
-          <span>{doorName}</span>
-        </div>
-      )}
+    <div className="gi-play" data-ready={ready ? "1" : undefined} data-sheet={sheet ? "1" : undefined}>
       {line && ready && (
         <div className={toast ? "play-band is-say" : "play-band"} role="status" aria-live="polite">
           <img src="/tip/bird-s.webp" alt="" width={34} height={34} />
