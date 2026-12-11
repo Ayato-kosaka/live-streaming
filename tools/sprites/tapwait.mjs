@@ -139,7 +139,17 @@ async function open(b, v) {
   const cdp = await ctx.newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: RATE });
   await page.goto(URL_, { waitUntil: "commit", timeout: 120000 });
-  await page.waitForSelector(".gi-walk", { state: "visible", timeout: 180000 });
+  const logs = [];
+  page.on("pageerror", (e) => logs.push("pageerror " + String(e).slice(0, 200)));
+  page.on("console", (m) => m.type() === "error" && logs.push("console " + m.text().slice(0, 200)));
+  page.on("requestfailed", (r) => logs.push("requestfailed " + r.url().slice(-80)));
+  try {
+    await page.waitForSelector(".gi-walk", { state: "visible", timeout: Number(process.env.OPEN_TIMEOUT || 90000) });
+  } catch (e) {
+    const info = await page.evaluate(() => ({ frame: !!document.querySelector(".gi-frame"), walk: !!document.querySelector(".gi-walk"), h1: document.querySelector("h1")?.textContent?.slice(0, 40), url: location.href })).catch(() => null);
+    console.error("島が出ない:", JSON.stringify(info), logs.slice(0, 8).join(" | "));
+    throw e;
+  }
   const visAt = await page.evaluate(() => performance.now());
   return { ctx, page, cdp, visAt };
 }
