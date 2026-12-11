@@ -1,7 +1,7 @@
 # **書体の束を master で1回だけ焼いて積む**（`tools/fonts/subset.py` の頭「焼いたものは PR に入れない」）。
 #
 # PR が持つのは入力だけ——表（`tools/fonts/weights.json`）と `subset.py`。焼いたもの
-# （`site/public/fonts/*.woff2`・`site/app/css/fonts.css`・`tools/fonts/buckets.txt`・`tools/fonts/absent.json`）を
+# （`site/public/fonts/*.woff2`・`site/app/css/fonts.css`・`site/app/_solo/solo-pages.ts`・`tools/fonts/buckets.txt`・`tools/fonts/absent.json`）を
 # PR ごとに焼いてコミットしていた頃は、並行する PR の片方がマージされるたびに、もう片方が必ずぶつかった
 # （#1324 は4回、記事15本の担当は9回焼き直した）。
 #
@@ -88,7 +88,7 @@ jobs:
           git checkout -- site/tsconfig.json site/next-env.d.ts 2>/dev/null || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A site/public/fonts site/app/css/fonts.css tools/fonts/buckets.txt tools/fonts/absent.json
+          git add -A site/public/fonts site/app/css/fonts.css site/app/_solo/solo-pages.ts tools/fonts/buckets.txt tools/fonts/absent.json
           extra="$(git status --porcelain | grep -v '^[MADR] ' || true)"
           if [ -n "$extra" ]; then echo "::error::焼いたもの以外が変わった:"; echo "$extra"; exit 1; fi
           if git diff --cached --quiet; then echo "焼いたものは同じバイト列。積むものが無い"; exit 0; fi
