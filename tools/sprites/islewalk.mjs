@@ -1,466 +1,707 @@
 /**
- * **歩ける島の「基本原則」を4つ、数で見張る。**
+ * **歩ける島の「基本原則」5つを、遊ぶ島（`.gi-frame`。`site/components/game/`）で数で見張る。**
  *
  *   ORIGIN=http://127.0.0.1:4150 node tools/sprites/islewalk.mjs
- *   node tools/sprites/islewalk.mjs                 # 既定は本番（prod.mjs）
- *   W=1280 node tools/sprites/islewalk.mjs
- *   PAGES=/ node tools/sprites/islewalk.mjs
- *   BREAK=1 ORIGIN=... node tools/sprites/islewalk.mjs   # 仕込みを当てて、赤くなることを見る
+ *   PAGES=/ W=1280 H=800 ORIGIN=... node tools/sprites/islewalk.mjs
+ *   BREAK=1 PAGES=/ ORIGIN=... node tools/sprites/islewalk.mjs   # 対照: 守りを1つずつ外して、その判定だけが赤くなるか
+ *   BREAK=C ORIGIN=... node tools/sprites/islewalk.mjs           # 1つだけ当てる（A B C D E）
+ *   DEBUG=1 ...                                                  # 測った数を全部出す
  *
- * 終了コード: 0＝通った / 1＝破れがあった / 2＝測れなかった（対照が落ちた・島が無い）
+ * 終了コード: 0＝通った / 1＝破れがあった / 2＝測れなかった（島が出ない・対照が落ちた・本番を指している）
  *
- * ## 何を見るか
+ * ## これは何を見る道具か
  *
  * あやとの言葉（2026-10-14・本番のスマホ）:
- * 「あやと島の寄りの時の歩く操作性がとても悪い。…基本原則が守られてない印象」
+ * 「あやと島の寄りの時の歩く操作性がとても悪い。…基本原則が守られてない印象」。
+ * そこで決めた原則5つ（`docs/island-design.md` 3章「歩く島の4原則」と、その後の E）を、
+ * **島を作り直した（#1650・`docs/adr/0053`）あとの遊ぶ島**で、同じ約束のまま測る。
+ * 前の島（`.isle`・`g.ayato`）は表紙から外れたので、前の版は `/：島が出ていない` で
+ * 何も測れなくなっていた（2026-12-09 から赤。後ろの step も1本も回らなかった）。
  *
- * そこで決めた原則を、そのまま4つの判定にした。
- *
- *   (A) **四方に歩ける。** 地面を押して、上・下・左・右へ world 座標が動く
- *   (B) **主人公は画面の決まった場所に居る。** 歩いているあいだ、あやとの
- *       足元が枠の同じ高さ・同じ横位置から動かない。**例外は島の端だけ**で、
- *       そこは `.isle[data-rim]` が立っている回として別に数える
- *   (C) **建物を押しても面は変わらない。** `.isle-hit` を押して、行き先
- *       （`location.pathname`）も板（`.isle-sheet`）も変わらないこと
- *   (D) **字は画面の上にだけ出る。** 札（`.isle-going`）と吹き出し
- *       （`.isle-talk`）の上辺が、出ているあいだ**1か所から動かない**こと
- *   (E) **札が、左上の道具を覆わない。** 札は画面の幅いっぱいに置くので、
- *       上へ寄せすぎると「島をながめる」「島の地図」をまるごと隠す。
- *       **札は指を取る**ので、覆ったら押せない。2026-10-14 に実際にそうした
- *
- * ## ほかの道具と仕事が重ならないか
- *
- * | 道具 | 見ているもの |
- * | --- | --- |
- * | `islereach.mjs` | 降り立った位置で、入口に**指が届くか** |
- * | `islecover.mjs` | 入口が**ほかの読みものに覆われていないか** |
- * | `islenav.mjs` | 隅の道具の重なり・引きの札6枚・**南の地面に指が届くか** |
- * | ここ | **カメラと主人公の約束**（歩ける向き・定位置・面が変わらない・字の場所） |
- *
- * `islenav.mjs` の (C) と近いが、あちらは「南の地面に**指が届くか**」で、
- * 届いたあと世界がどう動くかは見ていない（1点でも南へ動けば通す）。
- * ここは**四方ぶん、どこまで動いたかを world 座標で出す。**
+ * | | 原則 | 前の島で測っていたもの | いまの島で測るもの | 約束を変えたところの出どころ |
+ * | --- | --- | --- | --- | --- |
+ * | A | 四方に歩ける | 地面を押して上下左右へ world 座標が動く | **ジョイスティックと矢印キー**で上下左右へ動く | 押して歩く口は外した: G-81・G-149・0070 |
+ * | B | 主人公は画面の決まった場所に居る | `.isle` の中の足元の高さ・横位置 | `__gameCam.toScreen` で出した足元が、止まるたびに同じ画面位置 | 変えていない（G-82「寄りは主人公を追い、島の端で止まる」） |
+ * | C | 建物を押しても面は変わらない | `.isle-hit` を押して行き先・板が変わらない | 近景で建物と地面を押して、行き先・板・足元・会話が変わらない。入るのは決めるボタンだけ | 押して歩く・話す口は外した: G-149・0070 |
+ * | D | 字は画面の決まった場所に出る | 札と吹き出しの上辺が画面の上の1か所 | 会話の板（`.gt`）が下のまん中の1か所で、道具と重ならない。**島の上の札**（D2）は前の約束のまま | 会話の板が下のまん中: G-89・0053 決定5 |
+ * | E | 札が上の道具を覆わない | 札が左上の「島をながめる」「島の地図」を隠さない | 引きは「島の地図」「島を歩く」、寄りは「島をながめる」と時計を、ほかの要素が覆わない（重なり順で見る） | 変えていない |
  *
  * ## 測りかたの決め
  *
- * - **world 座標は `g.ayato` の `transform` から読む。** 画面の見た目から
- *   逆算しない。カメラが止まっているときと動いているときで答えが変わる
- * - **押すのは地面だけ。** `[data-ui]` の上を押すと歩かずに札が開く
- * - **喋っていたら閉じてから測る。** 喋っているあいだはどこを押しても
- *   閉じるだけで、あやとは1歩も歩かない（`islereach.mjs` が同じ罠を踏んだ）
- * - **1回押して決めない。** 1回のタップは「押した点まで」なので、
- *   その向きの限界は出ない。同じ向きを何度も押して、動かなくなるまで見る
+ * - **口の見本（`?gamemock=1`）で開く。** 見本の口は手元の配り（127.0.0.1・localhost）でだけ開く
+ *   （`site/components/game/local.ts`）ので、本番を指しているときは測れず 2 で落ちる。
+ *   歩く位置・カメラ・建物の画面の矩形は、見本の口のときだけ出る確かめの口
+ *   （`window.__gameScene`・`window.__gameCam`。`PlayLayer.tsx`・`scene.ts`）から読む
+ * - **押すのは実際の入力で。** ジョイスティックは台を押して離すまでを `mouse` で、矢印はキーで。
+ *   確かめの口で位置を書き換えない（読むだけ。降りる所を決める `mode("near", 場所)` だけは使う）
+ * - **覆われているかは、重なり順で見る。** 指を通す設定（`pointer-events: none`）の札は
+ *   `elementFromPoint` に出てこないので、全要素の指を一時的に通して `elementsFromPoint` を読み、
+ *   道具より上にある**絵の付いた**要素を数える
+ * - **「何も起きない」だけを見る判定は、全部が死んでいても緑。** 建物を押して面が変わらないことと、
+ *   決めるボタンで**入れる**ことを対で見る
  */
 import { chromium } from "playwright-core";
-import { at, net } from "./islereachsite.mjs";
+import { at, net, LOCAL } from "./islereachsite.mjs";
 import { ORIGIN } from "./prod.mjs";
 import { offline } from "./route.mjs";
-import { AYATO_BOX_FN } from "./ayatobox.mjs";
 
-const W = Number(process.env.W || 390);
-const H = Number(process.env.H || 844);
-const PAGES = (process.env.PAGES || "/,/island/caucasus,/island/europe,/island/iran-walk,/island/middle-east")
-  .split(",")
-  .filter(Boolean);
-/** 1方向あたり、何回押すか */
-const PUSH = Number(process.env.PUSH || 7);
-/** その向きへ「歩けた」と言える最小の移動量（ワールド単位）。あやとの背丈の半分 */
+const PAGES = (process.env.PAGES || "/,/island/balkans").split(",").filter(Boolean);
+const W = Number(process.env.W || 0);
+const H = Number(process.env.H || 0);
+/** 画面の大きさ。既定はスマホ（390×844）の2面と、広い枠（1280×800）の表紙 */
+const VIEWS = W
+  ? PAGES.map((p) => ({ path: p, w: W, h: H || 844 }))
+  : [...PAGES.map((p) => ({ path: p, w: 390, h: 844 })), ...(PAGES.includes("/") && process.env.WIDE !== "0" ? [{ path: "/", w: 1280, h: 800 }] : [])];
+/** 1方向を押している時間（ミリ秒）。歩く速さは 110 単位/秒（`layout.ts` の WALK_SPEED）なので約 77 単位 */
+const HOLD_MS = Number(process.env.HOLD_MS || 2500);
+/** 押し終えてから、カメラが追いつくのを待つ（ease は 1 秒あたり 12 と 6。0.9 秒で 99%） */
+const SETTLE_MS = Number(process.env.SETTLE_MS || 900);
+/** その向きへ「歩けた」と言える最小の移動量（ワールド単位）。主人公の背（60）と同じ */
 const MIN_STEP = Number(process.env.MIN_STEP || 30);
-/** 定位置からのずれを、どこまで許すか（画面px）。ease の行き過ぎぶん */
-const HOLD_TOL = Number(process.env.HOLD_TOL || 14);
-/** 「みる」を押して入れることまで見る軒数。1軒ごとに開き直すので全軒は高い */
-const GO_CHECK = Number(process.env.GO_CHECK || 3);
-/** 字の出る場所が動いてよい量（画面px） */
+/** 1方向あたり、動けなかったときにもう一度試す回数 */
+/* 対照（BREAK）の回は、判定が赤くなるかだけ見ればよいので、試す回数を減らして短くする */
+const TRIES = Number(process.env.TRIES || (process.env.BREAK ? 2 : 3));
+/** 定位置からのずれを、どこまで許すか（画面 px） */
+const HOLD_TOL = Number(process.env.HOLD_TOL || 4);
+/** 押して確かめる建物の軒数 */
+const HOUSES = Number(process.env.HOUSES || (process.env.BREAK ? 1 : 3));
+/** 会話の板が出る場所が動いてよい量（画面 px） */
 const SAY_TOL = Number(process.env.SAY_TOL || 2);
-/** 仕込みを当てて、判定が赤くなることを見る */
-const BREAK = process.env.BREAK === "1";
+const BREAK = (process.env.BREAK || "").toUpperCase();
+const DEBUG = process.env.DEBUG === "1";
+
+/** 判定の札。A〜E は原則。D は 会話の板(D1)と島の上の札(D2) に分ける */
+const IDS = ["A", "B", "B2", "C", "D1", "D2", "E"];
+const NAME = {
+  A: "四方に歩ける",
+  B: "主人公は決まった場所",
+  B2: "建物の前でも足元は動かない",
+  C: "建物を押しても面は変わらない",
+  D1: "会話の板は決まった場所",
+  D2: "寄りの島の上に札を貼らない",
+  E: "上の道具を覆わない",
+};
+
+const dbg = (...a) => DEBUG && console.log("   ·", ...a);
 
 /* ---- 島の中を読む ------------------------------------------------------- */
 
-/** あやとの world 座標・画面での居場所・字の箱・端で止めているか、を1回ぶん */
+/** 歩く位置・カメラ・足元の画面位置・出ている板を1回ぶん。口の見本が無ければ null */
 const READ = `(() => {
-  ${AYATO_BOX_FN}
-  const isle = document.querySelector(".isle");
-  if (!isle) return null;
-  const ib = isle.getBoundingClientRect();
-  const g = document.querySelector("g.ayato");
-  if (!g) return null;
-  const m = /translate\\(([-\\d.]+) ([-\\d.]+)\\)/.exec(g.getAttribute("transform") || "");
-  /* 見えている箱。g の箱は、歩くときの窓の外（シートの残り11コマ）まで含む（ayatobox.mjs） */
-  const mb = ayatoBox(g);
-  const say = (sel) => {
-    const el = document.querySelector(sel);
-    if (!el) return null;
-    const cs = getComputedStyle(el);
-    if (cs.visibility === "hidden" || Number(cs.opacity) === 0) return null;
-    const b = el.getBoundingClientRect();
-    if (b.width < 4 || b.height < 4) return null;
-    return { top: Math.round(b.top - ib.top), bottom: Math.round(b.bottom - ib.top) };
-  };
+  const sc = window.__gameScene, cam = window.__gameCam;
+  if (!sc || !cam) return null;
+  const w = sc.where(), c = cam.get();
+  const hero = cam.toScreen(w.x, w.y);
+  const world = document.querySelector(".gi-world").getBoundingClientRect();
   return {
-    wx: m ? Number(m[1]) : null,
-    wy: m ? Number(m[2]) : null,
-    /* 足元＝絵の下辺。あやとの絵は足元で地面に接している（y=-AYATO_H から描く） */
-    footY: Math.round(mb.bottom - ib.top),
-    midX: Math.round(mb.left + mb.width / 2 - ib.left),
-    isleH: Math.round(ib.height),
-    isleW: Math.round(ib.width),
-    meH: Math.round(mb.height),
-    meW: Math.round(mb.width),
-    rim: isle.getAttribute("data-rim") || "",
-    talking: isle.classList.contains("is-talking"),
-    sheet: !!document.querySelector(".isle-sheet"),
-    going: say(".isle-going .isle-mark"),
-    talk: say(".isle-talk"),
-    /* (E) 左上の道具（島をながめる／島の地図）が、札に隠れていないか。
-       札（.isle-going）は画面の幅いっぱいに置くので、上へ寄せすぎると
-       道具をまるごう覆う。2026-10-14 に実際にそうした
-       （札 上10〜60 / 道具 上12〜60 でちょうど重なった）。
-       あやとの指摘:「あなたの対応だと、左上のボタンが押せなくなって困るのよ」。
-
-       当たりでは拾えない。札は指を通す設定（pointer-events:none）なので
-       elementFromPoint は道具を返す——押せてはいる。隠れているだけ。
-       見えないものは押せないので、絵の重なりで見る。 */
-    tools: (() => {
-      const card = document.querySelector(".isle-going .isle-mark");
-      if (!card) return [];
-      const cs = getComputedStyle(card);
-      if (cs.visibility === "hidden" || Number(cs.opacity) < 0.05) return [];
-      const c = card.getBoundingClientRect();
-      if (c.width < 4 || c.height < 4) return [];
-      const zOf = (x) => { let n = x, z = 0; while (n && n !== document.body) {
-        const v = getComputedStyle(n).zIndex; if (v !== "auto") { z = Number(v); break; } n = n.parentElement; } return z; };
-      const zc = zOf(card);
-      return [[".isle-view", "島をながめる"], [".isle-atlas", "島の地図"]].map((pair) => {
-        const el = document.querySelector(pair[0]);
-        if (!el) return null;
-        const b = el.getBoundingClientRect();
-        if (b.width < 4 || b.height < 4) return null;
-        const ix = Math.min(c.right, b.right) - Math.max(c.left, b.left);
-        const iy = Math.min(c.bottom, b.bottom) - Math.max(c.top, b.top);
-        if (ix <= 0 || iy <= 0) return null;
-        if (zc <= zOf(el)) return null;
-        const 割 = Math.round((ix * iy) / (b.width * b.height) * 100);
-        return pair[1] + " の " + 割 + "% を札が隠している";
-      }).filter(Boolean);
-    })(),
-    /** 島の上に浮いている札。**寄りでは1枚も出ない約束**（字は上の帯だけ） */
-    onIsle: [...document.querySelectorAll(".isle-spot .isle-mark")].filter((el) => {
-      const cs = getComputedStyle(el);
-      return cs.visibility !== "hidden" && Number(cs.opacity) > 0.02;
-    }).length,
+    wx: w.x, wy: w.y, mode: w.mode, looking: !!w.looking,
+    camx: w.cam.x, camy: w.cam.y,
+    hx: hero.x, hy: hero.y, W: c.W, H: c.H, foot: c.foot, lift: c.lift, moving: !!c.moving,
+    ox: world.left, oy: world.top,
+    path: location.pathname,
+    sheet: !!document.querySelector(".play-sheets"),
+    talk: !!document.querySelector(".gt"),
+    act: !!document.querySelector(".play-act"),
   };
 })()`;
 
-/** 喋っていたら閉じる。閉じないと、押しても歩かない */
-async function shut(p) {
-  for (let i = 0; i < 3; i++) {
-    const on = await p.evaluate(() => !!document.querySelector(".isle.is-talking")).catch(() => false);
-    if (!on) return;
-    await p.mouse.click(5, 5).catch(() => {});
-    await p.waitForTimeout(250);
-  }
-}
+/** 道具が、ほかの絵の付いた要素に覆われていないか。全要素の指を一時的に通して、重なり順で読む */
+const COVER = `((sels) => {
+  const st = document.createElement("style");
+  st.textContent = "*{pointer-events:auto!important}";
+  document.head.appendChild(st);
+  const painted = (e) => {
+    const c = getComputedStyle(e);
+    if (c.visibility === "hidden" || Number(c.opacity) < 0.05 || c.display === "none") return false;
+    if (/^(IMG|SVG|CANVAS|VIDEO)$/i.test(e.tagName)) return true;
+    const bg = c.backgroundColor;
+    if (bg && !/^(transparent|rgba\\(\\s*0,\\s*0,\\s*0,\\s*0\\s*\\))$/.test(bg)) return true;
+    if (c.backgroundImage !== "none") return true;
+    for (const n of e.childNodes) if (n.nodeType === 3 && n.textContent.trim()) return true;
+    return false;
+  };
+  const name = (e) => (typeof e.className === "string" && e.className.trim().split(/\\s+/)[0]) || e.tagName.toLowerCase();
+  const out = [];
+  try {
+    for (const sel of sels) {
+      const t = document.querySelector(sel);
+      if (!t) { out.push({ sel, state: "無い" }); continue; }
+      const cs = getComputedStyle(t);
+      if (cs.display === "none" || cs.visibility === "hidden" || Number(cs.opacity) < 0.05) { out.push({ sel, state: "見えない" }); continue; }
+      const r = t.getBoundingClientRect();
+      if (r.width < 4 || r.height < 4) { out.push({ sel, state: "見えない" }); continue; }
+      const by = {};
+      for (const fx of [0.2, 0.5, 0.8]) for (const fy of [0.2, 0.5, 0.8]) {
+        const x = r.left + r.width * fx, y = r.top + r.height * fy;
+        if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) continue;
+        const stack = document.elementsFromPoint(x, y);
+        const i = stack.findIndex((e) => t.contains(e));
+        for (const e of i < 0 ? stack : stack.slice(0, i)) {
+          if (e.contains(t) || !painted(e)) continue;
+          by[name(e)] = (by[name(e)] || 0) + 1;
+        }
+      }
+      out.push({ sel, state: "見える", by });
+    }
+  } finally { st.remove(); }
+  return out;
+})`;
 
-/** その向きの端を押す。押せる地面が無ければ false */
-async function pushGround(p, dir) {
-  const pt = await p.evaluate((d) => {
-    const isle = document.querySelector(".isle");
-    if (!isle) return null;
-    const b = isle.getBoundingClientRect();
-    /* 向きごとに、枠のその側を内から外へ探す。**[data-ui] の上は押さない**
-       （押すと歩かずに札が開く。`islecover.mjs` の GROUND と同じ見かた） */
-    const cx = b.left + b.width / 2;
-    const cy = b.top + b.height / 2;
-    const tries = [];
-    for (let k = 46; k >= 8; k -= 6) {
-      const f = k / 100;
-      if (d === "d") for (const ox of [0, -0.22, 0.22]) tries.push([cx + b.width * ox, cy + b.height * f]);
-      if (d === "u") for (const ox of [0, -0.22, 0.22]) tries.push([cx + b.width * ox, cy - b.height * f]);
-      if (d === "l") for (const oy of [0, -0.18, 0.18]) tries.push([cx - b.width * f, cy + b.height * oy]);
-      if (d === "r") for (const oy of [0, -0.18, 0.18]) tries.push([cx + b.width * f, cy + b.height * oy]);
-    }
-    for (const [x, y] of tries) {
-      if (x < 1 || y < 1 || x > innerWidth - 1 || y > innerHeight - 1) continue;
-      const el = document.elementFromPoint(x, y);
-      if (!el || !isle.contains(el)) continue;
-      if (el.closest("[data-ui]")) continue;
-      return { x: Math.round(x), y: Math.round(y) };
-    }
-    return null;
-  }, dir);
-  if (!pt) return false;
-  await p.mouse.click(pt.x, pt.y);
-  return true;
-}
+/** 会話の板の箱と、画面の道具が見えているか */
+const TALKBOX = `(() => {
+  const g = document.querySelector(".gt");
+  if (!g) return null;
+  const b = g.getBoundingClientRect();
+  const fr = document.querySelector(".gi-frame").getBoundingClientRect();
+  const vis = (s) => { const e = document.querySelector(s); if (!e) return false; const c = getComputedStyle(e);
+    if (c.visibility === "hidden" || Number(c.opacity) < 0.05 || c.display === "none") return false;
+    const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 &&
+      Math.min(r.right, b.right) - Math.max(r.left, b.left) > 0 && Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) > 0; };
+  return {
+    top: Math.round(b.top - fr.top), bottom: Math.round(b.bottom - fr.top),
+    mid: Math.round((b.left + b.right) / 2 - fr.left), w: Math.round(b.width),
+    FW: Math.round(fr.width), FH: Math.round(fr.height),
+    overlap: [".gi-look", ".gm-watch", ".gi-stick", ".gi-zoom", ".play-act"].filter(vis),
+  };
+})()`;
+
+/** 寄りで、島の上に出ている札（絵の札。`scene.ts` の addSign）。枠の中に入っているものだけ */
+const SIGNS = `(() => {
+  const cam = window.__gameCam;
+  if (!cam) return null;
+  const c = cam.get();
+  return cam.things().filter((t) => t.kind === "sign" && t.b[2] > 0 && t.b[0] < c.W && t.b[3] > 0 && t.b[1] < c.H).map((t) => t.label);
+})()`;
 
 /* ---- 仕込み（対照）------------------------------------------------------
    **「なんでも緑と言う道具」になっていないことまで見る。**
-   4つの判定それぞれに、その判定だけが落ちるはずの仕込みを当てる。
+   5つの原則それぞれに、その判定だけが落ちるはずの仕込みを当てる。
    ------------------------------------------------------------------------ */
-const PLANT = `(() => {
-  /* (A) 地面を押しても歩かない。**建物（[data-ui]）の押しどころは残す**
-     ——残さないと (C) の仕込みまで効かなくなる */
-  document.addEventListener("click", (e) => {
-    const t = e.target;
-    if (t && t.closest && t.closest("[data-ui]")) return;
-    e.stopPropagation();
-  }, true);
-  /* (B) 主人公が画面の上で揺れる。CSS の animation は inline style より強いので、
-     島が毎フレーム書いている transform を上書きできる */
-  const st = document.createElement("style");
-  st.textContent =
-    "@keyframes isleWalkPlant { from { transform: translateY(0) } to { transform: translateY(90px) } }" +
-    ".isle-svg { animation: isleWalkPlant 0.9s linear infinite alternate !important }" +
-    /* (D) 字が下に出る */
-    ".isle-going, .isle-talk { top: auto !important; bottom: 20px !important }" +
-    /* (E) 札が左上の道具を覆う（上へ寄せすぎた日の姿） */
-    ".isle-going { top: 10px !important; bottom: auto !important }" +
-    ".isle-going .isle-mark { max-width: none !important; width: 94vw !important }";
-  document.head.appendChild(st);
-  /* (C) 建物を押すと面が変わる */
-  document.querySelectorAll(".isle-hit").forEach((b) => {
-    b.addEventListener("click", () => { location.href = "/about.html"; });
+const PLANT = {
+  /* A: ジョイスティックの台と矢印キーが効かない（歩けない） */
+  A: `(() => {
+    document.addEventListener("pointerdown", (e) => { if (e.target.closest && e.target.closest(".gi-stick")) e.stopImmediatePropagation(); }, true);
+    document.addEventListener("keydown", (e) => { if (/^(Arrow|Key[WASD])/.test(e.code)) e.stopImmediatePropagation(); }, true);
+    return true;
+  })()`,
+  /* B: 歩いたぶんだけ、主人公が画面の上でずれていく（カメラが追わない日の姿）。
+     本物のカメラは壊せないので、読む口（toScreen）を歪める。道具が「ずれ」を拾えるかだけを見る */
+  B: `(() => {
+    const cam = window.__gameCam, sc = window.__gameScene, o = cam.toScreen;
+    let k0 = null;
+    cam.toScreen = (x, y) => { const r = o(x, y); const w = sc.where(); k0 = k0 || { x: w.x, y: w.y };
+      return { x: r.x + (w.x - k0.x) * 0.6, y: r.y + (w.y - k0.y) * 0.6 }; };
+    return true;
+  })()`,
+  /* C: 島を押すと歩き出し、面（行き先）まで変わる。0070 より前の姿 */
+  C: `(() => {
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest || !e.target.closest(".gi-surface")) return;
+      window.__gameScene.walkTo("market", false);
+      history.pushState({}, "", "/about");
+    }, true);
+    return true;
+  })()`,
+  /* D: 会話の板が上へ出る（下のまん中の約束を破る） */
+  D: `(() => {
+    const st = document.createElement("style");
+    st.textContent = ".gt { top: 8px !important; bottom: auto !important }";
+    document.head.appendChild(st);
+    return true;
+  })()`,
+  /* E: 「見わたす」の札を左上へ寄せて、「島をながめる」を覆う（新しい道具を左上に置いた日の姿） */
+  E: `(() => {
+    const st = document.createElement("style");
+    st.textContent = ".gi-zoom { left: 0 !important; top: 0 !important; right: auto !important; bottom: auto !important; z-index: 9 !important; display: block !important; visibility: visible !important; opacity: 1 !important }";
+    document.head.appendChild(st);
+    return true;
+  })()`,
+};
+const PLANT_ID = { A: "A", B: "B", C: "C", D: "D1", E: "E" };
+
+/* ---- 入力 --------------------------------------------------------------- */
+
+const VEC = { u: [0, -1], d: [0, 1], l: [-1, 0], r: [1, 0] };
+const KEY = { u: "ArrowUp", d: "ArrowDown", l: "ArrowLeft", r: "ArrowRight" };
+const DIR_NAME = { d: "下", u: "上", l: "左", r: "右" };
+
+/**
+ * 押している間の待ち。`done()` が true になるか、ms が過ぎるまで。
+ * **時間ではなく動いた量で待つ**: 描き手は 1 フレームを 0.05 秒までしか進めない（`scene.ts` の dt）ので、
+ * ソフトウェア描画の遅い箱では同じ 0.7 秒でも歩く量が 1/4 になり、「歩けない」に見える（4方向とも 22 単位で止まった）
+ */
+async function holdWait(p, ms, done) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    await p.waitForTimeout(150);
+    if (done && (await done())) return;
+  }
+}
+
+/** ジョイスティックの台を押して、向きへ倒したまま ms 待って離す */
+async function stickHold(p, dir, ms, done) {
+  const c = await p.evaluate(() => {
+    const e = document.querySelector(".gi-stick");
+    if (!e) return null;
+    const r = e.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, vw: innerWidth, vh: innerHeight };
   });
+  if (!c) return false;
+  const [vx, vy] = VEC[dir];
+  /* 台が画面の下ふちに近いと、40px 倒した先が画面の外になって指が届かない。入る分だけ倒す */
+  const room = vx > 0 ? c.vw - 2 - c.x : vx < 0 ? c.x - 2 : vy > 0 ? c.vh - 2 - c.y : c.y - 2;
+  const R = Math.max(14, Math.min(40, room));
+  await p.mouse.move(c.x, c.y);
+  await p.mouse.down();
+  await p.mouse.move(c.x + vx * R, c.y + vy * R, { steps: 3 });
+  await holdWait(p, ms, done);
+  await p.mouse.up();
   return true;
-})()`;
+}
+async function keyHold(p, dir, ms, done) {
+  await p.evaluate(() => document.querySelector(".gi-surface")?.focus({ preventScroll: true }));
+  await p.keyboard.down(KEY[dir]);
+  await holdWait(p, ms, done);
+  await p.keyboard.up(KEY[dir]);
+}
+
+/** 住人のほうから声をかけてきて板が開いたら閉じる（開いているあいだは歩けず、台も板に隠れる） */
+async function shutTalk(p) {
+  for (let i = 0; i < 3; i++) {
+    if (!(await p.$(".gt"))) return;
+    await p.click(".gt-close", { timeout: 1500 }).catch(() => {});
+    await p.waitForTimeout(450);
+  }
+}
+
+/** 別の遊び場の前へ降り直す。住人に声をかけられ続けて歩けないとき、住人から離れる */
+async function relocate(p, k) {
+  const ids = await p.evaluate(() => window.__gameScene.spots().map((s) => s.id));
+  if (!ids.length) return;
+  await p.evaluate(() => window.__gameScene.mode("far"));
+  await p.waitForTimeout(700);
+  await p.evaluate((i) => window.__gameScene.mode("near", i), ids[(k * 4 + 1) % ids.length]);
+  await p.waitForTimeout(1500);
+  await shutTalk(p);
+}
+
+/** 動いた量（その向きへ） */
+const moved = (dir, a, b) =>
+  dir === "d" ? b.wy - a.wy : dir === "u" ? a.wy - b.wy : dir === "l" ? a.wx - b.wx : b.wx - a.wx;
+
+/* ---- 島に入る ----------------------------------------------------------- */
+
+const urlOf = (path) => {
+  const u = at(path);
+  return u + (u.includes("?") ? "&" : "?") + "gamemock=1";
+};
+
+async function open(p, path) {
+  await p.goto(urlOf(path), { waitUntil: "load", timeout: 60000 }).catch(() => {});
+  await p.waitForSelector(".gi-frame", { timeout: 30000 });
+}
+async function enterNear(p) {
+  await p.waitForSelector(".gi-walk", { state: "visible", timeout: 30000 });
+  await p.click(".gi-walk");
+  await p.waitForFunction(
+    () => {
+      const f = document.querySelector(".gi-frame");
+      return !!(f && f.dataset.view === "near" && f.dataset.live && window.__gameCam && window.__gameScene && !window.__gameCam.get().moving);
+    },
+    null,
+    { timeout: 60000 },
+  );
+  await p.waitForTimeout(1200);
+}
 
 /* ---- 1面ぶん ------------------------------------------------------------ */
 
-async function run(ctx, path) {
+async function run(ctx, view, plant) {
   const p = await ctx.newPage();
   const errs = [];
   p.on("pageerror", (e) => errs.push(String(e).slice(0, 90)));
-  await p.goto(at(path), { waitUntil: "networkidle", timeout: 60000 }).catch(() => {});
-  await p.waitForTimeout(2200);
-  if (!(await p.$(".isle"))) {
-    await p.close();
-    return { skip: "島が出ていない" };
-  }
-  const start = await p.evaluate(READ);
-  if (!start || start.wx === null) {
-    await p.close();
-    return { skip: "あやとの居場所が読めない" };
-  }
-  if (BREAK) await p.evaluate(PLANT);
-  await shut(p);
+  await open(p, view.path);
+  const R = () => p.evaluate(READ);
+  /** 記録。判定の札 → 言い分 */
+  const say = Object.fromEntries(IDS.map((k) => [k, []]));
+  const note = {};
 
-  const samples = [];
-  const take = async () => {
-    const r = await p.evaluate(READ).catch(() => null);
-    if (r && !r.sheet) samples.push(r);
+  /* --- E（引き）: 島の地図と「島を歩く」が覆われていない ---------------- */
+  const farCover = await p.evaluate(`${COVER}(${JSON.stringify([".gi-atlas", ".gi-walk"])})`);
+  dbg("引き", JSON.stringify(farCover));
+
+  await enterNear(p);
+  if (plant && PLANT[plant]) await p.evaluate(PLANT[plant]);
+  const start = await R();
+  if (!start) {
+    await p.close();
+    return { skip: "確かめの口（__gameScene・__gameCam）が出ない" };
+  }
+  note.size = `${start.W}x${start.H}`;
+
+  /* --- A と B: 四方へ歩く。止まるたびに主人公の画面位置を測る ------------- */
+  const holds = [];
+  /** カメラが追いつくまで待って読む（位置と足元の割合が動かなくなるまで。上限 SETTLE_MS×3） */
+  const settleRead = async () => {
+    let r = null;
+    for (let i = 0; i < Math.ceil((SETTLE_MS * 5) / 150); i++) {
+      await p.waitForTimeout(150);
+      const n = await R();
+      if (!n) return r;
+      const calm = r && Math.abs(n.hx - r.hx) < 0.4 && Math.abs(n.hy - r.hy) < 0.4 && Math.abs(n.foot - r.foot) < 0.001 && i * 150 >= 300;
+      r = n;
+      if (calm) break;
+    }
     return r;
   };
-  await take();
-
-  /* --- (C) 建物を押しても面は変わらない --------------------------------- */
-  const keep = [];
-  /** 「みる」を押したら入れたか。**裏返しの見張り**（下の `GO_CHECK`） */
-  const went = [];
-  const n = await p.evaluate(() => document.querySelectorAll(".isle-spot .isle-hit").length);
-  const path0 = new URL(at(path)).pathname;
-  for (let i = 0; i < n; i++) {
-    await shut(p);
-    const hit = await p.evaluate((k) => {
-      const sp = document.querySelectorAll(".isle-spot")[k];
-      const el = sp?.querySelector(".isle-hit");
-      if (!el) return null;
-      const cs = getComputedStyle(el);
-      if (cs.pointerEvents === "none") return null;
-      const b = el.getBoundingClientRect();
-      const x = Math.round(b.left + b.width / 2);
-      const y = Math.round(b.top + b.height / 2);
-      if (x < 1 || y < 1 || x > innerWidth - 1 || y > innerHeight - 1) return null;
-      const top = document.elementFromPoint(x, y);
-      if (!top || !(top === el || el.contains(top))) return null;
-      return { x, y, name: (el.getAttribute("aria-label") || "?").replace(/をみる$/, "") };
-    }, i);
-    if (!hit) continue;
-    await p.mouse.click(hit.x, hit.y);
-    await p.waitForTimeout(520);
-    const now = await p.evaluate(() => ({
-      path: location.pathname,
-      sheet: !!document.querySelector(".isle-sheet"),
-      said: document.querySelector(".isle-going .isle-mark b")?.textContent || "",
-    })).catch(() => null);
-    if (!now) continue;
-    keep.push({
-      name: hit.name,
-      moved: now.path !== path0 || now.sheet,
-      said: now.said,
-    });
-    if (now.path !== path0) {
-      // 出ていってしまった。戻して続ける（残りの建物も見る）
-      await p.goto(at(path), { waitUntil: "networkidle", timeout: 60000 }).catch(() => {});
-      await p.waitForTimeout(1800);
-      if (BREAK) await p.evaluate(PLANT);
-      await take();
-      continue;
-    }
-    if (now.sheet) {
-      await p.keyboard.press("Escape").catch(() => {});
-      await p.waitForTimeout(400);
-    }
-    await take();
-
-    /* --- 裏返しも見る。「みる」を押したら、ちゃんと入れること ------------
-       **「押しても何も起きない」だけを見る見張りは、全部が死んでいても緑。**
-       行き先が1つも無くなった島は、建物を押しても面が変わらない。
-       最初の数軒だけ、札の「みる」を押して**入れること**まで確かめる
-       （1軒ごとに開き直すので、全軒ぶんは高い）。 */
-    if (went.length < GO_CHECK) {
-      const go = await p.evaluate(() => {
-        const el = document.querySelector(".isle-going .isle-go");
-        if (!el) return null;
-        const b = el.getBoundingClientRect();
-        const x = Math.round(b.left + b.width / 2);
-        const y = Math.round(b.top + b.height / 2);
-        if (x < 1 || y < 1 || x > innerWidth - 1 || y > innerHeight - 1) return null;
-        return { x, y, name: document.querySelector(".isle-going .isle-mark b")?.textContent || "?" };
-      });
-      if (go) {
-        await p.mouse.click(go.x, go.y);
-        await p.waitForTimeout(700);
-        const after = await p.evaluate(() => ({
-          path: location.pathname,
-          sheet: !!document.querySelector(".isle-sheet"),
-        })).catch(() => ({ path: path0, sheet: false }));
-        went.push({ name: go.name, in: after.path !== path0 || after.sheet });
-        await p.goto(at(path), { waitUntil: "networkidle", timeout: 60000 }).catch(() => {});
-        await p.waitForTimeout(1800);
-        if (BREAK) await p.evaluate(PLANT);
-        await take();
-      }
-    }
-  }
-
-  /* --- (A) 四方（建物を見たあと。カメラの位置は問わない）---------------
-     1方向ずつ、押して → 測って を繰り返す。**毎回いちばん端を押し直す**
-     （カメラが動くので、前に押した点はもう端ではない） */
-  const reach = {};
-  /* **順は 上 → 右 → 下 → 左。** あやとは浜の船着き場に降りるので、
-     いきなり下を試すと「島の南のふち」に当たって 0 と出る（世界が尽きたのを
-     「歩けない」と読むのは、#85 の「測れないものを、届かないものと混ぜない」
-     と同じ間違い）。先に北へ上がってから、南を試す */
-  for (const dir of ["u", "r", "d", "l"]) {
-    const from = await p.evaluate(READ);
-    if (!from) break;
-    let best = 0;
-    for (let i = 0; i < PUSH; i++) {
-      await shut(p);
-      if (!(await pushGround(p, dir))) break;
-      await p.waitForTimeout(430);
-      const now = await take();
-      if (!now || now.wx === null) continue;
-      const d =
-        dir === "d" ? now.wy - from.wy
-        : dir === "u" ? from.wy - now.wy
-        : dir === "l" ? from.wx - now.wx
-        : now.wx - from.wx;
-      best = Math.max(best, Math.round(d));
-    }
-    reach[dir] = best;
-    /* 次の向きへ行く前に、押した向きとは逆へ戻しておく必要は無い。
-       どの向きも「いまいる所から、その向きへ動けるか」を見るので */
-  }
-
-  await p.close();
-
-  /* --- まとめ ----------------------------------------------------------- */
-  const free = samples.filter((s) => !s.rim); // 島の端で止めていない回だけ
-  const pinned = samples.filter((s) => s.rim);
-  const foot = free.map((s) => s.footY);
-  const midx = free.map((s) => s.midX);
-  const says = samples.flatMap((s) => [s.going, s.talk].filter(Boolean));
-  /* (E) どの場面でも、取られていたら挙げる */
-  const toolsBad = samples.flatMap((s) => s.tools || []);
-  const sayTops = says.map((q) => q.top);
-  const isleH = samples[0]?.isleH ?? 0;
-  const isleW = samples[0]?.isleW ?? 0;
-  return {
-    reach,
-    me: { w: samples[0]?.meW ?? 0, h: samples[0]?.meH ?? 0 },
-    across: samples[0]?.meW ? +(isleW / samples[0].meW).toFixed(2) : 0,
-    isleH,
-    hold: foot.length
-      ? { n: foot.length, loY: Math.min(...foot), hiY: Math.max(...foot), loX: Math.min(...midx), hiX: Math.max(...midx) }
-      : null,
-    pinned: pinned.length,
-    pinnedFoot: pinned.length ? { lo: Math.min(...pinned.map((s) => s.footY)), hi: Math.max(...pinned.map((s) => s.footY)) } : null,
-    say: sayTops.length ? { n: sayTops.length, lo: Math.min(...sayTops), hi: Math.max(...sayTops) } : null,
-    tools: toolsBad,
-    onIsle: Math.max(0, ...samples.map((s) => s.onIsle)),
-    keep,
-    went,
-    errs,
-    looked: samples.length,
+  const stopAt = async (label) => {
+    const r = await settleRead();
+    /* 会話中は足元の割合が別（板が下を覆う）。歩いている回ではない */
+    if (!r || r.talk) return;
+    const free = Math.abs(r.camx - r.wx) < 1 && Math.abs(r.camy - r.wy) < 1; // 端でカメラが止まっていない回
+    holds.push({ label, free, hx: r.hx, hy: r.hy, W: r.W, H: r.H, foot: r.foot, lift: r.lift });
   };
+  await stopAt("降り立ち");
+  const reach = { stick: {}, key: {} };
+  for (const via of ["stick", "key"]) {
+    /* **順は 上 → 右 → 下 → 左。** 降り立つのは広場のまん中だが、先に北へ上がってから南を試す
+       （世界の端に当たって 0 と出たのを「歩けない」と読まない。前の版の決めと同じ） */
+    for (const dir of ["u", "r", "d", "l"]) {
+      let best = 0;
+      let interrupted = 0;
+      for (let i = 0; i < TRIES; i++) {
+        /* 毎回、いまの足元から測り直す（行き止まりで動けなかったら、反対へ少し戻してから試す） */
+        const here = await R();
+        await shutTalk(p);
+        const done = async () => {
+          const n = await R();
+          return moved(dir, here, n) >= MIN_STEP * 2 || !!(await p.$(".gt"));
+        };
+        if (via === "stick") {
+          if (!(await stickHold(p, dir, HOLD_MS, done))) break;
+        } else await keyHold(p, dir, HOLD_MS, done);
+        await stopAt(`${via === "stick" ? "台" : "キー"}${DIR_NAME[dir]}`);
+        const now = await R();
+        best = Math.max(best, Math.round(moved(dir, here, now)));
+        if (best >= MIN_STEP) break;
+        /* 歩いている途中で住人が声をかけてきて板が開いた回は、歩けないのではなく止められた。別の所へ降りて測り直す */
+        if (await p.$(".gt")) {
+          interrupted++;
+          await shutTalk(p);
+          await relocate(p, interrupted);
+          continue;
+        }
+        const back = { u: "d", d: "u", l: "r", r: "l" }[dir];
+        await shutTalk(p);
+        if (via === "stick") await stickHold(p, back, 1200);
+        else await keyHold(p, back, 1200);
+      }
+      reach[via][dir] = best;
+    }
+  }
+  dbg("四方", JSON.stringify(reach));
+  const weak = [];
+  for (const via of ["stick", "key"])
+    for (const [d, v] of Object.entries(reach[via])) if (v < MIN_STEP) weak.push(`${via === "stick" ? "台" : "キー"}で${DIR_NAME[d]}(${v})`);
+  if (weak.length) say.A.push(`歩けない向き ${weak.join("・")}`);
+
+  /* B: 端でカメラが止まっていない回だけで、画面の位置が動かない。
+     足元の割合（foot）が降り立ちと違う回（建物の前で足元が下がる）は B2 で見る */
+  const foot0 = holds.length ? holds[0].foot : 0;
+  const free = holds.filter((h) => h.free && Math.abs(h.foot - foot0) <= 0.01);
+  const pinned = holds.filter((h) => !h.free).length;
+  note.hold = free.length ? { n: free.length, pinned } : { n: 0, pinned };
+  /* 歩けなかった（A が赤い）ときは、止まる位置が増えないので B は測れない。A の赤に任せて B は赤にしない */
+  if (free.length < 3) {
+    if (!weak.length) say.B.push(`定位置を測れた回が少ない（${free.length}回。端で止めた回は${pinned}回）`);
+  }
+  else {
+    const ys = free.map((h) => h.hy);
+    const xs = free.map((h) => h.hx);
+    const dy = Math.max(...ys) - Math.min(...ys);
+    const dx = Math.max(...xs) - Math.min(...xs);
+    const off = Math.max(...free.map((h) => Math.abs(h.hx - h.W / 2)));
+    note.hold.y = `${Math.round(Math.min(...ys))}〜${Math.round(Math.max(...ys))}`;
+    note.hold.x = `${Math.round(Math.min(...xs))}〜${Math.round(Math.max(...xs))}`;
+    note.hold.foot = foot0.toFixed(2);
+    if (dy > HOLD_TOL || dx > HOLD_TOL) say.B.push(`主人公が動く 縦${Math.round(dy)}px 横${Math.round(dx)}px（端で止めた回は除く）`);
+    if (off > HOLD_TOL) say.B.push(`主人公が横のまん中に居ない（ずれ ${Math.round(off)}px）`);
+  }
+  dbg("定位置", JSON.stringify(holds.map((h) => [h.label, h.free ? "" : "端", Math.round(h.hx), Math.round(h.hy), h.foot.toFixed(2), h.lift])));
+
+  /* --- C: 近景で押しても、歩かない・話さない・面が変わらない ---------------- */
+  const keep = [];
+  const path0 = new URL(urlOf(view.path)).pathname;
+  const pressed = async (name, x, y) => {
+    await shutTalk(p);
+    const a = await R();
+    await p.mouse.click(x, y);
+    await p.waitForTimeout(700);
+    const b = await R().catch(() => null);
+    if (!b) return;
+    const gone = Math.hypot(b.wx - a.wx, b.wy - a.wy);
+    keep.push({ name, walked: gone > 3, path: b.path !== a.path, sheet: b.sheet && !a.sheet, talk: b.talk && !a.talk });
+    if (b.path !== a.path) await p.evaluate((q) => history.replaceState({}, "", q), a.path).catch(() => {});
+  };
+  /** 画面の点のうち、島の面（`.gi-surface`）がいちばん上にあるもの */
+  const surfacePoint = (cands) =>
+    p.evaluate((cs) => {
+      for (const [x, y] of cs) {
+        if (x < 4 || y < 4 || x > innerWidth - 4 || y > innerHeight - 4) continue;
+        const e = document.elementFromPoint(x, y);
+        if (e && e.classList.contains("gi-surface")) return [Math.round(x), Math.round(y)];
+      }
+      return null;
+    }, cands);
+  {
+    const r = await R();
+    const gx = r.ox + r.hx;
+    const gy = r.oy + r.hy;
+    for (const [name, dx, dy] of [["地面（左）", -90, -40], ["地面（右）", 90, -40], ["地面（上）", 0, -170], ["地面（下）", 0, 90]]) {
+      const pt = await surfacePoint([[gx + dx, gy + dy], [gx + dx * 1.4, gy + dy * 1.2], [gx + dx * 0.6, gy + dy * 0.8]]);
+      if (pt) await pressed(name, pt[0], pt[1]);
+    }
+  }
+  /* 建物: その前に降りて、建物の絵の真ん中を押す */
+  const spots = await p.evaluate(() => window.__gameScene.spots().map((s) => s.id).filter((id) => id.startsWith("town:")));
+  let houses = 0;
+  for (const id of spots) {
+    if (houses >= HOUSES) break;
+    await p.evaluate(() => window.__gameScene.mode("far"));
+    await p.waitForTimeout(700);
+    await p.evaluate((i) => window.__gameScene.mode("near", i), id);
+    await p.waitForTimeout(1500);
+    const hb = await p.evaluate((label) => {
+      const c = window.__gameCam;
+      const k = c.things().filter((t) => t.label === label)[0];
+      return k ? { b: k.b, ox: document.querySelector(".gi-world").getBoundingClientRect() } : null;
+    }, `house:${id.slice(5)}`);
+    if (!hb) continue;
+    const o = await R();
+    const [x0, y0, x1, y1] = hb.b;
+    const cx = o.ox + (x0 + x1) / 2;
+    const cy = o.oy + (y0 + y1) / 2;
+    const pt = await surfacePoint([[cx, cy], [cx, cy + (y1 - y0) * 0.2], [cx, cy - (y1 - y0) * 0.2], [cx - (x1 - x0) * 0.25, cy], [cx + (x1 - x0) * 0.25, cy]]);
+    if (!pt) continue;
+    houses++;
+    await pressed(`建物（${id.slice(5)}）`, pt[0], pt[1]);
+  }
+  note.keep = `${keep.length}か所（建物${houses}軒）`;
+  for (const k of keep) {
+    if (k.walked) say.C.push(`押したら歩いた ${k.name}`);
+    if (k.path) say.C.push(`押したら面が変わった ${k.name}`);
+    if (k.sheet) say.C.push(`押したら板が開いた ${k.name}`);
+    if (k.talk) say.C.push(`押したら話し出した ${k.name}`);
+  }
+  if (!houses) say.C.push("押せる建物が1軒も見つからない（測れていない）");
+
+  /* 裏返し: 決めるボタンで、ちゃんと入れること。**押しても何も起きないだけの緑は、全部が死んでいても緑** */
+  let went = null;
+  if (spots.length) {
+    await p.evaluate(() => window.__gameScene.mode("far"));
+    await p.waitForTimeout(700);
+    await p.evaluate((i) => window.__gameScene.mode("near", i), spots[0]);
+    await p.waitForTimeout(1500);
+    const hasAct = await p.waitForSelector(".play-act", { state: "visible", timeout: 6000 }).then(() => true).catch(() => false);
+    if (hasAct) {
+      const before = await R();
+      await p.click(".play-act");
+      await p.waitForTimeout(1500);
+      const after = await R().catch(() => null);
+      went = { in: !after || after.path !== before.path || after.sheet };
+    }
+  }
+  if (went === null) say.C.push("決めるボタンが出ない（建物の戸口に降りても出ていない）");
+  else if (!went.in) say.C.push("決めるボタンを押しても入れない");
+  note.went = went === null ? "押せず" : went.in ? "入れた" : "入れず";
+  /* 入ったあとは別の面・開いた板が残る。ここから先は開き直して、新しい状態で測る */
+  await open(p, view.path);
+  await enterNear(p);
+  if (plant && PLANT[plant]) await p.evaluate(PLANT[plant]);
+
+  /* --- D1: 会話の板は、下のまん中の1か所 ------------------------------ */
+  const icons = await p.evaluate(() => window.__gameScene.folkIcons?.() ?? []);
+  const talks = [];
+  for (const icon of icons.slice(0, 6)) {
+    if (talks.length >= (BREAK ? 4 : 6)) break;
+    await p.evaluate((i) => window.__gameScene.arrive(`folk:${i}`), icon);
+    await p.waitForTimeout(500);
+    /* 板の出る動き（gt-in。0.14 秒・8px）が終わってから測る。混んでいると始まりが遅れ、途中の 8px を拾う */
+    await p
+      .waitForFunction(() => { const g = document.querySelector(".gt"); return !!g && g.getAnimations().length === 0; }, null, { timeout: 4000 })
+      .catch(() => {});
+    await p.waitForTimeout(200);
+    const a = await p.evaluate(TALKBOX);
+    if (!a) continue;
+    await p.waitForTimeout(500);
+    const b = await p.evaluate(TALKBOX);
+    talks.push(a, b || a);
+    await p.click(".gt-close", { timeout: 1500 }).catch(() => {});
+    await p.waitForTimeout(500);
+    if (await p.$(".gt")) await p.evaluate(() => document.querySelector(".gt-close")?.click());
+    await p.waitForTimeout(300);
+  }
+  dbg("会話の板", JSON.stringify(talks.map((t) => [t.top, t.bottom, t.mid, t.w])));
+  note.talks = talks.length / 2;
+  if (!talks.length) say.D1.push("会話の板が1枚も出ない（測れていない）");
+  else {
+    const tops = talks.map((t) => t.top);
+    const bots = talks.map((t) => t.bottom);
+    const lo = Math.min(...tops);
+    const hi = Math.max(...tops);
+    const blo = Math.min(...bots);
+    const bhi = Math.max(...bots);
+    const FH = talks[0].FH;
+    const FW = talks[0].FW;
+    note.talkBox = `上辺${lo}〜${hi}px 下辺${Math.min(...bots)}〜${Math.max(...bots)}px（枠 ${FW}x${FH}）`;
+    /* 板は下に据えて、字の行数で上へ伸びる。**動かないのは下辺**（上辺は行数で変わる） */
+    if (bhi - blo > SAY_TOL) say.D1.push(`会話の板の出る場所が動く 下辺${blo}〜${bhi}px`);
+    if (lo < FH * 0.5) say.D1.push(`会話の板が下に無い（上辺 ${lo}px / 枠 ${FH}px）`);
+    const off = Math.max(...talks.map((t) => Math.abs(t.mid - t.FW / 2)));
+    if (off > 12) say.D1.push(`会話の板が横のまん中に無い（ずれ ${off}px）`);
+    const ov = [...new Set(talks.flatMap((t) => t.overlap))];
+    if (ov.length) say.D1.push(`会話の板が道具と重なっている ${ov.join("・")}`);
+  }
+
+  /* --- D2: 寄りの島の上に札を貼らない ---------------------------------- */
+  let signs = await p.evaluate(SIGNS);
+  /* 建物の戸口でも見る（札は建物の名前。広場だけでは出ないことがある） */
+  if (spots.length) {
+    await p.evaluate(() => window.__gameScene.mode("far"));
+    await p.waitForTimeout(700);
+    await p.evaluate((i) => window.__gameScene.mode("near", i), spots[0]);
+    await p.waitForTimeout(1500);
+    const s2 = await p.evaluate(SIGNS);
+    if (s2 && (!signs || s2.length > signs.length)) signs = s2;
+  }
+  note.signs = signs ? signs.length : -1;
+  if (signs && signs.length) say.D2.push(`寄りなのに島の上に札が ${signs.length}枚（${signs.slice(0, 3).map((s) => s.replace(/^sign:/, "")).join("・")}${signs.length > 3 ? "…" : ""}）`);
+
+  /* --- E（寄り）: 「島をながめる」と時計が、覆われていない ---------------- */
+  const nearTools = [".gi-look", ".gm-watch"];
+  const covers = [["引き", farCover]];
+  covers.push(["寄り", await p.evaluate(`${COVER}(${JSON.stringify(nearTools)})`)]);
+  /* +N の札が出ているとき */
+  await p.evaluate(() => window.__gameMock?.coins?.(25));
+  await p.evaluate(() => window.__gameScene.reload?.());
+  await p.waitForTimeout(500);
+  covers.push(["+N が出ているとき", await p.evaluate(`${COVER}(${JSON.stringify(nearTools)})`)]);
+  /* 決めるボタンが出ているとき（建物の戸口） */
+  if (spots.length) {
+    await p.evaluate(() => window.__gameScene.mode("far"));
+    await p.waitForTimeout(700);
+    await p.evaluate((i) => window.__gameScene.mode("near", i), spots[0]);
+    await p.waitForSelector(".play-act", { state: "visible", timeout: 6000 }).catch(() => {});
+    const door = await settleRead();
+    /* B2: 建物の前（決めるボタンが出る所）でも、足元が降り立ちの高さのまま */
+    const dyDoor = door ? Math.round(Math.abs(door.foot - foot0) * door.H) : 0;
+    note.doorFoot = door ? `${door.foot.toFixed(2)}（広場 ${foot0.toFixed(2)}）` : "-";
+    if (door && dyDoor > HOLD_TOL) say.B2.push(`建物の戸口で主人公の足元が画面の縦 ${dyDoor}px ずれる（足元 ${door.foot.toFixed(2)} / 広場 ${foot0.toFixed(2)}。屋根を入れる持ち上げ）`);
+    if (!door) say.B2.push("戸口で足元を測れていない");
+    covers.push(["決めるボタンが出ているとき", await p.evaluate(`${COVER}(${JSON.stringify(nearTools)})`)]);
+  }
+  let seen = 0;
+  for (const [when, list] of covers)
+    for (const t of list) {
+      dbg("覆い", when, JSON.stringify(t));
+      if (t.state === "見える") seen++;
+      const by = Object.entries(t.by || {});
+      if (by.length) say.E.push(`${when}: ${t.sel} が覆われている（${by.map(([k, n]) => `${k} ${n}/9点`).join("・")}）`);
+    }
+  note.coverSeen = seen;
+  if (!seen) say.E.push("道具が1つも見えていない（測れていない）");
+
+  const errsKept = errs.filter(Boolean);
+  await p.close();
+  return { say, note, errs: errsKept, reach };
 }
 
 /* ---- 回す --------------------------------------------------------------- */
 
+if (!LOCAL) {
+  console.log(`！ ${ORIGIN} は手元の配りではない。口の見本（?gamemock=1）は 127.0.0.1・localhost でしか開かないので、測れない（site/components/game/local.ts）`);
+  console.log("  ORIGIN=http://127.0.0.1:<ポート> を渡す（書き出しを `python3 -m http.server` で配る）");
+  process.exit(2);
+}
+
 const b = await chromium.launch({
   executablePath: "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
-  args: ["--no-sandbox"],
+  args: ["--no-sandbox", "--use-gl=swiftshader", "--enable-unsafe-swiftshader"],
 });
-console.log(`${ORIGIN}  幅${W}px${BREAK ? "  ★仕込みあり（赤くなるのが正しい）" : ""}`);
+
+async function once(view, plant) {
+  const ctx = await b.newContext({ viewport: { width: view.w, height: view.h }, deviceScaleFactor: 2 });
+  await net(ctx);
+  await offline(ctx);
+  const r = await run(ctx, view, plant).catch((e) => ({ skip: String(e).slice(0, 120) }));
+  await ctx.close();
+  return r;
+}
+const redOf = (r) => IDS.filter((k) => r.say[k].length);
+const show = (view, r) => {
+  const n = r.note;
+  console.log(
+    `  ${view.path.padEnd(16)} ${view.w}x${view.h}  四方 台[${["u", "r", "d", "l"].map((d) => `${DIR_NAME[d]}${r.reach.stick[d]}`).join(" ")}] キー[${["u", "r", "d", "l"].map((d) => `${DIR_NAME[d]}${r.reach.key[d]}`).join(" ")}]` +
+      `  定位置 ${n.hold.n ? `縦${n.hold.y} 横${n.hold.x} 足元${n.hold.foot}` : "-"}（端${n.hold.pinned}回）戸口の足元 ${n.doorFoot}` +
+      `  押した ${n.keep}  入れた:${n.went}` +
+      `  会話の板 ${n.talks}枚 ${n.talkBox ?? "-"}  島の上の札 ${n.signs}枚  覆い見た ${n.coverSeen}`,
+  );
+  for (const k of IDS) for (const s of r.say[k]) console.log(`    ！ (${k} ${NAME[k]}) ${s}`);
+  if (r.errs.length) console.log(`    ！ JSエラー${r.errs.length}: ${r.errs[0]}`);
+};
+
+console.log(`${ORIGIN}${BREAK ? `  ★対照（${BREAK === "1" ? "守りを1つずつ外す" : "仕込み " + BREAK}。赤くなるのが正しい）` : ""}`);
+
+if (BREAK) {
+  /* 対照: 元の姿を測ってから、守りを1つずつ外して、**その判定だけが増えて赤くなる**ことを見る */
+  const view = VIEWS[0];
+  const base = await once(view, "");
+  if (base.skip) {
+    console.log(`！ 元の姿を測れない: ${base.skip}`);
+    await b.close();
+    process.exit(2);
+  }
+  show(view, base);
+  const baseRed = new Set(redOf(base));
+  console.log(`  元の姿で赤い判定: ${baseRed.size ? [...baseRed].join(" ") : "なし"}`);
+  const todo = BREAK === "1" ? Object.keys(PLANT) : BREAK.split("").filter((k) => PLANT[k]);
+  let bad = 0;
+  for (const k of todo) {
+    const r = await once(view, k);
+    if (r.skip) {
+      console.log(`  ${k} ${NAME[PLANT_ID[k]]}: 測れなかった（${r.skip}）`);
+      bad++;
+      continue;
+    }
+    const want = PLANT_ID[k];
+    const red = new Set(redOf(r));
+    const added = [...red].filter((x) => !baseRed.has(x));
+    const ok = baseRed.has(want) ? false : added.length === 1 && added[0] === want;
+    console.log(`  仕込み ${k}（${NAME[want]}）→ 増えて赤くなった判定: ${added.length ? added.join(" ") : "なし"}  ${ok ? "OK（その判定だけ）" : baseRed.has(want) ? "NG（元から赤くて、対照にならない）" : "NG"}`);
+    if (DEBUG || !ok) for (const x of added) for (const s of r.say[x]) console.log(`       ${x}: ${s}`);
+    if (!ok) bad++;
+  }
+  await b.close();
+  if (bad) {
+    console.log("！ 対照が外れた。道具のほうが壊れている（docs/island-standards.md §15）");
+    process.exit(2);
+  }
+  console.log(`対照：守りを1つずつ外したら、その判定だけが赤くなった（${todo.map((k) => PLANT_ID[k]).join(" ")}）`);
+  process.exit(0);
+}
+
 let 破れ = 0;
 let 測れた面 = 0;
 const 飛ばした = [];
-for (const path of PAGES) {
-  const ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });
-  await net(ctx);
-  await offline(ctx);
-  const r = await run(ctx, path).catch((e) => ({ skip: String(e).slice(0, 80) }));
-  await ctx.close();
+for (const view of VIEWS) {
+  const r = await once(view, "");
   if (r.skip) {
-    飛ばした.push(`${path}：${r.skip}`);
+    飛ばした.push(`${view.path} ${view.w}x${view.h}：${r.skip}`);
     continue;
   }
   測れた面++;
-  const 言 = [];
-  // (A)
-  const dirName = { d: "下", u: "上", l: "左", r: "右" };
-  const 足りない = Object.entries(r.reach).filter(([, v]) => v < MIN_STEP);
-  if (足りない.length) 言.push(`歩けない向き ${足りない.map(([k, v]) => `${dirName[k]}(${v})`).join("・")}`);
-  // (B)
-  if (!r.hold) 言.push("定位置を1回も測れていない");
-  else {
-    const dy = r.hold.hiY - r.hold.loY;
-    const dx = r.hold.hiX - r.hold.loX;
-    if (dy > HOLD_TOL || dx > HOLD_TOL) 言.push(`主人公が動く 縦${dy}px 横${dx}px（端で止めた回は除く）`);
-  }
-  // (C)
-  const 出た = r.keep.filter((k) => k.moved);
-  if (出た.length) 言.push(`押したら面が変わった ${出た.map((k) => k.name).join("・")}`);
-  // (D)
-  if (r.say && r.say.hi - r.say.lo > SAY_TOL) 言.push(`字の出る場所が動く ${r.say.lo}〜${r.say.hi}px`);
-  if (r.say && r.say.hi > r.isleH * 0.45) 言.push(`字が上に無い（上辺 ${r.say.hi}px / 島 ${r.isleH}px）`);
-  if (r.onIsle) 言.push(`寄りなのに島の上に札が ${r.onIsle}枚`);
-  // (E) 左上の道具。**札を出したあとの回で1度でも取られていたら赤**
-  if (r.tools && r.tools.length) 言.push(`左上の道具が札に隠れている ${[...new Set(r.tools)].join("・")}`);
-  // 裏返し。**「みる」で入れなくなっていたら、(C) の緑は意味が無い**
-  if (!r.went.length) 言.push("「みる」を1回も押せていない（札が出ていない）");
-  else {
-    const 入れない = r.went.filter((k) => !k.in);
-    if (入れない.length) 言.push(`「みる」を押しても入れない ${入れない.map((k) => k.name).join("・")}`);
-  }
-  if (r.errs.length) 言.push(`JSエラー${r.errs.length}`);
-
-  if (言.length) 破れ += 言.length;
-  console.log(
-    `  ${path.padEnd(20)} 四方 下${String(r.reach.d ?? "-").padStart(4)} 上${String(r.reach.u ?? "-").padStart(4)}` +
-      ` 左${String(r.reach.l ?? "-").padStart(4)} 右${String(r.reach.r ?? "-").padStart(4)}（ワールド単位）` +
-      `  主人公 ${r.me.w}x${r.me.h}px＝横に${r.across}人` +
-      `  定位置 ${r.hold ? `縦${r.hold.loY}〜${r.hold.hiY} 横${r.hold.loX}〜${r.hold.hiX}` : "-"}` +
-      `  端で止めた${r.pinned}回${r.pinnedFoot ? `（足元 ${r.pinnedFoot.lo}〜${r.pinnedFoot.hi}）` : ""}` +
-      `  字 ${r.say ? `上辺${r.say.lo}〜${r.say.hi}px ${r.say.n}回` : "出なかった"}` +
-      `  左上の道具 ${r.tools.length ? "**" + r.tools.length + "件 隠れている**" : "ぜんぶ見えている"}` +
-      `  建物${r.keep.length}軒 面が変わった${出た.length}軒` +
-      `  みるで入れた${r.went.filter((k) => k.in).length}/${r.went.length}軒` +
-      `  ${r.looked}回見た`,
-  );
-  if (言.length) for (const s of 言) console.log(`    ！ ${s}`);
+  show(view, r);
+  破れ += IDS.reduce((n, k) => n + r.say[k].length, 0) + r.errs.length;
 }
 await b.close();
 
@@ -468,19 +709,11 @@ if (飛ばした.length) {
   console.log(`  測れなかった面 ${飛ばした.length}:`);
   for (const s of 飛ばした) console.log(`    - ${s}`);
 }
-console.log(`  ${測れた面}面を測って、破れ ${破れ}件${BREAK ? "（仕込みを当てているので、0件なら道具が壊れている）" : ""}`);
-
+console.log(`  ${測れた面}面を測って、破れ ${破れ}件`);
 if (!測れた面) {
   console.log("！ 1面も測れていない。「破れ0」ではない（docs/island-standards.md §15）");
   process.exit(2);
 }
-if (BREAK) {
-  /* 仕込みの回は、**赤くならないほうが異常。** 4つの判定が全部落ちることまで見る */
-  if (破れ < 4 * 測れた面) {
-    console.log("！ 仕込みを当てたのに、拾えていない判定がある");
-    process.exit(2);
-  }
-  console.log("対照：仕込みを当てたら、4つとも赤くなった");
-  process.exit(0);
-}
+/* 1面でも測れなかったら、緑にしない（測れていない面を「通った」と読まない） */
+if (飛ばした.length && !破れ) process.exit(2);
 process.exit(破れ ? 1 : 0);
