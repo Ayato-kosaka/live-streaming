@@ -40,23 +40,37 @@ jobs:
           tools/sprites/ognight.sh > /tmp/res/og2.log 2>&1 && code2=0 || code2=$?
           echo "ognight 2回目 終了コード=$code2" | tee -a /tmp/res/summary.txt
           grep -n "字は前のまま\|字が変わり\|差し替え" /tmp/res/og2.log | tee -a /tmp/res/summary.txt
-      - name: 対照（探し方を外す / 根っこの無い書き出し）
+      - name: 対照1 探し方を外す（BREAK=gameless）
+        continue-on-error: true
         run: |
-          set -uo pipefail
-          python3 -m http.server 4520 --directory site/out >/dev/null 2>&1 &
-          sleep 2
-          BREAK=gameless PORT=4520 OUT=/tmp/res/og-break.png node tools/sprites/og.mjs > /tmp/res/break1.log 2>&1; echo "BREAK=gameless 終了コード=$?" | tee -a /tmp/res/summary.txt; tail -n 3 /tmp/res/break1.log
-          # 根っこの無い書き出し: .gi-frame を含む class を別名にして配る
+          mkdir -p /tmp/res
+          (python3 -m http.server 4520 --directory site/out >/dev/null 2>&1 &)
+          sleep 3
+          set +e
+          BREAK=gameless PORT=4520 OUT=/tmp/res/og-break.png node tools/sprites/og.mjs > /tmp/res/break1.log 2>&1
+          echo "BREAK=gameless 終了コード=$?" | tee -a /tmp/res/summary.txt
+          tail -n 3 /tmp/res/break1.log
+          exit 0
+      - name: 対照2 根っこの無い書き出し
+        continue-on-error: true
+        run: |
           rm -rf /tmp/noframe && cp -r site/out /tmp/noframe
-          grep -rl 'gi-frame' /tmp/noframe --include=*.html --include=*.js | xargs -r sed -i 's/gi-frame/xx-frame/g'
-          python3 -m http.server 4521 --directory /tmp/noframe >/dev/null 2>&1 &
-          sleep 2
-          PORT=4521 OUT=/tmp/res/og-noframe.png node tools/sprites/og.mjs > /tmp/res/break2.log 2>&1; echo "根っこ無し 終了コード=$?" | tee -a /tmp/res/summary.txt; tail -n 3 /tmp/res/break2.log
-          python3 tools/sprites/ogcheck.py > /tmp/res/ogcheck-selftest.log 2>&1 || true
-          # island.mjs は新しい島で何になるか
-          PORT=4519 python3 -m http.server 4519 --directory site/out >/dev/null 2>&1 &
-          sleep 2
-          PORT=4519 node tools/sprites/island.mjs > /tmp/res/island.log 2>&1; echo "island.mjs 終了コード=$?" | tee -a /tmp/res/summary.txt; tail -n 3 /tmp/res/island.log
+          grep -rl 'gi-frame' /tmp/noframe | xargs -r sed -i 's/gi-frame/xx-frame/g'
+          (python3 -m http.server 4521 --directory /tmp/noframe >/dev/null 2>&1 &)
+          sleep 3
+          set +e
+          PORT=4521 OUT=/tmp/res/og-noframe.png node tools/sprites/og.mjs > /tmp/res/break2.log 2>&1
+          echo "根っこ無し 終了コード=$?" | tee -a /tmp/res/summary.txt
+          tail -n 3 /tmp/res/break2.log
+          exit 0
+      - name: island.mjs
+        continue-on-error: true
+        run: |
+          set +e
+          PORT=4520 node tools/sprites/island.mjs > /tmp/res/island.log 2>&1
+          echo "island.mjs 終了コード=$?" | tee -a /tmp/res/summary.txt
+          tail -n 3 /tmp/res/island.log
+          exit 0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
