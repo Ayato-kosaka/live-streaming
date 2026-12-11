@@ -17,7 +17,7 @@
  * - **全景**は島の上に据えたカメラ。中心と倍率は引きの解（`farLayout` の `FarOut`。島の枠が `setFar` で渡す）に
  *   そのまま従う（`sx = (x − cx)·s + W/2`）。あやとは追わない。家の絵を押しても何もしない（入口は HTML の札が持つ）。
  *   遊びの場所・予定地・ツリーを押しても何も起きない（ワープを置かない。G-128・G-129。降りるのは「島を歩く」だけ）
- * - **近景**は主人公を追うカメラ。倍率は `sNear`（画面の横幅にあやと 5.6人ぶん）、足元は画面の縦の `foot`。
+ * - **近景**は主人公を追うカメラ。倍率は `sNear`（画面の横幅に主人公 `ACROSS` 人ぶん。G-131）、足元は画面の縦の `foot`。
  *   家・予定地の前では屋根が入るまで足元を下げる（持ち上げ）。住人と話すあいだは2人のまん中を追う
  * - 切り替えは見えている世界の矩形を 400ms で補間する。動きを減らす設定では1フレームで替える
  *
@@ -233,6 +233,11 @@ export type Scene = {
   setView: (v: SceneView) => void;
   /** 遊ぶ人の姿を替える（`look.ts` の `figureOf`） */
   setLook: (f: Figure) => void;
+  /**
+   * 本人と結び付いた住人の絵（結び付けが取れない人は null）。本人が島にいるあいだ、その住人は出さない
+   * （同じ人が2人に見えない。G-102・決定の記録 0073）
+   */
+  setSelf: (icon: string | null) => void;
   /** 住人の持たせている料理が届いたら差し替える */
   setHeld: (m: Map<string, Held>) => void;
   /** 板が開いているあいだは歩かない */
@@ -1962,6 +1967,20 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   };
   await cut(1845);
   const folk: FolkV[] = [];
+  /*
+   * 住人と同じ人が島に居るあいだ、その住人は出さない（G-102・決定の記録 0073。オーナー 2026-12-11 の指摘: 住人の本人が
+   * ログインすると、街にその人の住人も居て二重になる）。同じ人は2通り: 本人（自分の画面。`setSelf`。全景でも近景でも）と、
+   * 近景で歩いて見えるほかの人（`setWalkers`。離れたら戻す）。話している・話しに近づいている住人は、話し終わるまで隠さない
+   */
+  let selfIcon: string | null = null;
+  let walkerIcons = new Set<string>();
+  const isTwin = (f: FolkV) => (f.icon === selfIcon || walkerIcons.has(f.icon)) && !f.talk && !f.hold;
+  function showFolk() {
+    for (const f of folk) {
+      if (isTwin(f)) f.box.visible = false;
+      else if (f.fig.texture !== Texture.EMPTY && !f.box.visible) f.box.visible = true;
+    }
+  }
   await cut(1847);
   if (!poster) {
     await cut(1916);
@@ -2041,7 +2060,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
         fig.texture = t;
         fig.anchor.set(v.foot[0], v.foot[1]);
         fig.scale.set(v.fh / t.height);
-        box.visible = true;
+        /* 絵が届くのが、本人・歩く人の印より後のことがある（届いたときに出すと、同じ人が2人に戻る） */
+        box.visible = !isTwin(v);
         layoutFolkHeld(v);
       });
     });
@@ -2299,14 +2319,9 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       v.box.destroy({ children: true });
       walkers.delete(k);
     }
-    /* 同じ絵の住人を隠す（いま歩いている本人が、日替わりの住人と2人に見えない） */
-    const live = new Set([...walkers.values()].map((v) => v.icon));
-    for (const f of folk) {
-      /* 話している・話しに近づいている住人は、話し終わるまで隠さない */
-      const hide = live.has(f.icon) && !f.talk && !f.hold;
-      if (hide) f.box.visible = false;
-      else if (f.fig.texture !== Texture.EMPTY && !f.box.visible) f.box.visible = true;
-    }
+    /* 同じ絵の住人を隠す（いま歩いている本人が、日替わりの住人と2人に見えない）。離れたら戻す */
+    walkerIcons = new Set([...walkers.values()].map((v) => v.icon));
+    showFolk();
   }
   function stepWalkers(dt: number) {
     const show = mode === "near" || !!tr;
@@ -3958,6 +3973,8 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
       talkF.wait = FOLK_RESUME;
     }
     talkF = null;
+    /* 話しているあいだ隠さなかった同じ人の住人を、話し終わったら隠す */
+    showFolk();
   }
   function talk(icon: string | null) {
     if (poster) return;
@@ -4485,6 +4502,10 @@ export async function createScene(opts: SceneOpts): Promise<Scene> {
   return {
     setView: applyView,
     setLook,
+    setSelf(icon) {
+      selfIcon = icon;
+      showFolk();
+    },
     setHeld(m) {
       for (const f of folk) {
         const h = m.get(f.icon) ?? null;

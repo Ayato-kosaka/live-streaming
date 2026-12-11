@@ -177,7 +177,7 @@ export type GameSceneHook = {
   arrive?: (id: string) => void;
   /** いまの会話（話していなければ null） */
   talking?: () => TalkNow | null;
-  /** 今日島を歩いている住人の icon */
+  /** 今日島を歩いている住人の icon（本人と結び付いた住人は出さないので除く） */
   folkIcons?: () => string[];
   /**
    * 住人の言葉（絵文字0・名前0の確かめ）。raw は元の字ぜんぶ、live は名簿の全員がいま言いうるもの、
@@ -698,6 +698,8 @@ export default function PlayLayer(props: PlayProps) {
   talkRef.current = talk;
   const rosterRef = useRef(roster);
   rosterRef.current = roster;
+  const selfRef = useRef(charId);
+  selfRef.current = charId;
   /* 見本の口のときだけ、確かめる道具に主人公の居場所と読み直しを渡す（本物の口では出さない） */
   useEffect(() => {
     if (mockFlag === null) return;
@@ -719,7 +721,8 @@ export default function PlayLayer(props: PlayProps) {
       folk: (icon) => folkSeen.current(icon ? { icon } : null),
       arrive: (id) => arrive.current(id),
       talking: () => talkRef.current,
-      folkIcons: () => rosterRef.current.map((f) => f.icon),
+      /* 本人と結び付いた住人は出さないので、話しかけられる顔ぶれから外す（G-102・決定の記録 0073） */
+      folkIcons: () => rosterRef.current.map((f) => f.icon).filter((i) => i !== selfRef.current),
       sayings: () => {
         const live: string[] = [];
         for (const r of RESIDENTS) {
@@ -798,6 +801,11 @@ export default function PlayLayer(props: PlayProps) {
     if (look) scene.current?.setLook(figureOf(look));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 姿が替わったときだけ置き直す
   }, [lookId, tick]);
+  /* 本人と結び付いた住人は、本人が島にいるあいだ出さない（G-102・決定の記録 0073）。結び付けは姿と同じ引き当て。
+     描いた姿の無い人（あやとの姿で歩く）でも、結び付いていれば本人が島にいるので出さない */
+  useEffect(() => {
+    scene.current?.setSelf(charId ?? null);
+  }, [charId, tick]);
 
   /*
    * いまログインしているほかの人（近景だけ。`walkers.ts`・G-102〜G-104）。読むのはログインした人、
