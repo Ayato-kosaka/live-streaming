@@ -222,7 +222,233 @@
    }
   ]
  },
- "food": {},
+ "food": {
+  "khinkali": {
+   "src": "/guide/georgia/batumi/food-khinkali-800.webp",
+   "src_small": "/guide/georgia/batumi/food-khinkali-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "白い皿に盛ったヒンカリ。ねじった生地の頭が上を向き、1つは割って肉汁の詰め物が見える",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "adjaruli": {
+   "src": "/guide/georgia/batumi/food-adjaruli-800.webp",
+   "src_small": "/guide/georgia/batumi/food-adjaruli-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "舟の形のパンに、とろけたチーズと卵黄とバターをのせたアジャルリ・ハチャプリ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "imeruli": {
+   "src": "/guide/georgia/batumi/food-imeruli-800.webp",
+   "src_small": "/guide/georgia/batumi/food-imeruli-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "丸く平たいイメルリ・ハチャプリ。1切れ切り分けた断面にとろけたチーズ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "megruli": {
+   "src": "/guide/georgia/batumi/food-megruli-800.webp",
+   "src_small": "/guide/georgia/batumi/food-megruli-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "丸いチーズのパンの上に、さらにとろけたチーズがたっぷりのったメグルリ・ハチャプリ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "guruli": {
+   "src": "/guide/georgia/batumi/food-guruli-800.webp",
+   "src_small": "/guide/georgia/batumi/food-guruli-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "半月に折ったパイの切り口に、ゆで卵とチーズがのぞくグルリ・ガヴェジ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "borano": {
+   "src": "/guide/georgia/batumi/food-borano-800.webp",
+   "src_small": "/guide/georgia/batumi/food-borano-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "熱いバターの中でとろけた白いチーズの小さな鍋と、横のパン、ボラノ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "mtsvadi": {
+   "src": "/guide/georgia/batumi/food-mtsvadi-800.webp",
+   "src_small": "/guide/georgia/batumi/food-mtsvadi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "炭火で焼いた肉の串2本と、輪切りの玉ねぎのムツヴァディ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "kababi": {
+   "src": "/guide/georgia/batumi/food-kababi-800.webp",
+   "src_small": "/guide/georgia/batumi/food-kababi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "こんがり焼いた細長いひき肉の串と、ざくろの実のカバビ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "kupati": {
+   "src": "/guide/georgia/batumi/food-kupati-800.webp",
+   "src_small": "/guide/georgia/batumi/food-kupati-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "こんがり焼いた太いソーセージを斜めに切って並べたクパティ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "ojakhuri": {
+   "src": "/guide/georgia/batumi/food-ojakhuri-800.webp",
+   "src_small": "/guide/georgia/batumi/food-ojakhuri-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "こんがり揚げたじゃがいもと肉と玉ねぎを平たい鉢に盛ったオジャフリ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "lobio": {
+   "src": "/guide/georgia/batumi/food-lobio-800.webp",
+   "src_small": "/guide/georgia/batumi/food-lobio-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "素焼きの小さな壺に入った豆の煮込みと、トウモロコシのパンのロビオ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "lobiani": {
+   "src": "/guide/georgia/batumi/food-lobiani-800.webp",
+   "src_small": "/guide/georgia/batumi/food-lobiani-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "丸く平たいパンを1切れ割った断面に、つぶした豆の詰め物が見えるロビアニ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "badrijani": {
+   "src": "/guide/georgia/batumi/food-badrijani-800.webp",
+   "src_small": "/guide/georgia/batumi/food-badrijani-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "細長く揚げたなすにくるみのペーストを巻き、ざくろの実をのせたバドリジャニ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "pkhali": {
+   "src": "/guide/georgia/batumi/food-pkhali-800.webp",
+   "src_small": "/guide/georgia/batumi/food-pkhali-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "緑とえんじ色の小さな丸い団子に、ざくろの実をのせて並べたプハリ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "kharcho": {
+   "src": "/guide/georgia/batumi/food-kharcho-800.webp",
+   "src_small": "/guide/georgia/batumi/food-kharcho-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "赤みのあるスープに牛肉と米、刻んだ香草を盛ったハルチョの深い鉢",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "chikhirtma": {
+   "src": "/guide/georgia/batumi/food-chikhirtma-800.webp",
+   "src_small": "/guide/georgia/batumi/food-chikhirtma-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "とろりと黄色い鶏と卵のスープの器。パセリが浮かぶチヒルトマ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "chakapuli": {
+   "src": "/guide/georgia/batumi/food-chakapuli-800.webp",
+   "src_small": "/guide/georgia/batumi/food-chakapuli-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "緑の香草と小さな酸っぱい緑の実が浮かぶ、肉の煮込みの鍋チャカプリ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "shkmeruli": {
+   "src": "/guide/georgia/batumi/food-shkmeruli-800.webp",
+   "src_small": "/guide/georgia/batumi/food-shkmeruli-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "素焼きの鍋の中の、白いにんにくクリームで煮た鶏のシュクメルリ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "kubdari": {
+   "src": "/guide/georgia/batumi/food-kubdari-800.webp",
+   "src_small": "/guide/georgia/batumi/food-kubdari-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "厚い丸いパンを割った切り口に、味つけした肉の具が詰まったクブダリ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "chvishtari": {
+   "src": "/guide/georgia/batumi/food-chvishtari-800.webp",
+   "src_small": "/guide/georgia/batumi/food-chvishtari-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "黄色い小さなコーンのパンの中から、とろけたチーズがのぞくチヴィシタリ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "shawarma": {
+   "src": "/guide/georgia/batumi/food-shawarma-800.webp",
+   "src_small": "/guide/georgia/batumi/food-shawarma-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "薄い皮で巻いた焼いた肉の軽食シャワルマ。切り口から野菜がのぞく",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "churchkhela": {
+   "src": "/guide/georgia/batumi/food-churchkhela-800.webp",
+   "src_small": "/guide/georgia/batumi/food-churchkhela-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "くるみをぶどうの汁の膜で包んだ細長い棒が数本ぶら下がるチュルチヘラ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "pelamushi": {
+   "src": "/guide/georgia/batumi/food-pelamushi-800.webp",
+   "src_small": "/guide/georgia/batumi/food-pelamushi-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "濃い紫のとろりとしたぶどうのデザートに、くだいたくるみをのせたペラムシ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "gozinaki": {
+   "src": "/guide/georgia/batumi/food-gozinaki-800.webp",
+   "src_small": "/guide/georgia/batumi/food-gozinaki-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "刻んだくるみをはちみつで固めた、ひし形のゴズィナキ",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  },
+  "wine": {
+   "src": "/guide/georgia/batumi/food-wine-800.webp",
+   "src_small": "/guide/georgia/batumi/food-wine-400.webp",
+   "w": 800,
+   "h": 800,
+   "alt": "深い赤のワインのグラスと、素焼きの甕、ぶどうの房",
+   "kind": "ai",
+   "prompt_note": "ソフィアの1枚目（ショプスカ・サラダ）を手本に渡した。布は描かせない（NOCLOTH）。"
+  }
+ },
  "buy": {},
  "do": {
   "boulevard": {
