@@ -228,7 +228,7 @@ PR の本文に `Closes #NNN` が在れば、**マージした瞬間に GitHub �
 - **あやとの机（`site/app/me`）も見ない。** 読む人の画面は何も変わらない
 - **PR を止めるのは、こちらではなく関所**（2026-12-11 から。決定の記録 0075・`docs/island-standards.md` §32.18）。
   日付1つでは「全部書いたか」は言えず、島のくらしの公開の行が消えても、同じ日に記事の行があって鳴らなかった
-  （`docs/island-misses.md` #370）。いまは `島をなおしたところの関所`（`python/updates_gate.py`）が、見える置き場を
+  （`docs/island-misses.md` #373）。いまは `島をなおしたところの関所`（`python/updates_gate.py`）が、見える置き場を
   触った PR に「行を足す」か「本文に `島をなおしたところ: なし（理由）`」を求め、行を消した PR も止める。
   内側だけの PR では鳴らない。ここ（毎晩）は、PR を通らずに入ったもののための裏の網
 - `.github/workflows/upkeep_watch.yml` の checkout に `fetch-depth: 300` が要る。

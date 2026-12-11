@@ -64,4 +64,3 @@ export const KEEPERS: readonly Keeper[] = [
 ];
 
 export const keeperOf = (id: string): Keeper | undefined => KEEPERS.find((k) => k.id === id);
-export const isKeeper = (id: string) => KEEPERS.some((k) => k.id === id);

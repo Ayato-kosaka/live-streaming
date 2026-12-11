@@ -620,7 +620,7 @@ def updates_behind(w: World) -> list[Gap]:
 
     **日付1つでは「全部書いたか」は言えない。** 2026-12-09 に島のくらしの公開の行を
     次の PR が消したまま出し、そのあとの直しも1行も書かれなかったが、同じ日に記事の行が
-    足されていたので、ここは鳴らなかった（`docs/island-misses.md` #370）。
+    足されていたので、ここは鳴らなかった（`docs/island-misses.md` #373）。
 
     いまは PR ごとの関所（`python/updates_gate.py`・`.github/workflows/updates_gate.yml`。
     決定の記録 0075）が、見える置き場を触った PR に「行を足す」か「書かない理由」を求めて止める。
