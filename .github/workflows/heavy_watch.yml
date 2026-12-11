@@ -958,7 +958,7 @@ jobs:
           echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
           git checkout -- site/tsconfig.json site/next-env.d.ts 2>/dev/null || true
           # 焼いた束は積まない（PR どうしがぶつかる元。`tools/fonts/subset.py` の頭）
-          git checkout -- site/public/fonts site/app/css/fonts.css tools/fonts/buckets.txt tools/fonts/absent.json
+          git checkout -- site/public/fonts site/app/css/fonts.css site/app/_solo/solo-pages.ts tools/fonts/buckets.txt tools/fonts/absent.json
           git clean -fdq -- site/public/fonts
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
