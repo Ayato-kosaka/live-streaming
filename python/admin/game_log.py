@@ -8,6 +8,7 @@
 ARGS 例:
   {"since": "2026-12-10T22:00:00Z", "until": "2026-12-11T04:00:00Z"}
   {"since": "...", "until": "...", "heads": ["game", "me"]}    数える口の頭（既定は game だけ）
+  {"since": "...", "until": "...", "every": "YouTube"}          その種類の端末ごとに、要求の並びを出す（"all" で全部）
 
 出すもの（全部、数と形だけ）:
   1. 口の形 × 応答の番号ごとの回数・かかった時間の中央値／95%／最長、10秒・12秒（画面が待つ上限）を超えた回数
@@ -141,12 +142,14 @@ def summarize(entries, heads: list, salt: bytes) -> dict:
                     slow12[key] += 1
             hr = ts[:13]
             hourly[hr]["要求"] += 1
+            k0 = ua_kind(h.get("userAgent", ""))
+            hourly[hr][k0] += 1
             if st.startswith("5"):
                 hourly[hr]["5xx"] += 1
             k = ua_kind(h.get("userAgent", ""))
             kinds[k] += 1
             fp = hashlib.sha256(salt + (h.get("remoteIp", "") + "|" + h.get("userAgent", "")).encode()).hexdigest()
-            seq[fp].append((ts, p, st))
+            seq[fp].append((ts, p, st, s))
             who_kind[fp] = k
             continue
         if "varlog%2Fsystem" in ln or ln.endswith("system"):
@@ -183,14 +186,16 @@ def summarize(entries, heads: list, salt: bytes) -> dict:
             span = (t[-1] - t[0]).total_seconds()
             calls = Counter(r[1] + " " + r[2] for r in rows)
             repeats.append({"kind": who_kind[fp], "island": len(isl), "best15": best, "span_s": span,
-                            "first": isl[0][0][:19], "calls": dict(calls.most_common(6))})
+                            "first": isl[0][0][:19], "calls": ", ".join(f"{k}×{n}" for k, n in calls.most_common(6))})
     repeats.sort(key=lambda r: (-r["best15"], r["first"]))
-    return {"req": req, "lat": lat, "slow10": slow10, "slow12": slow12, "hourly": hourly, "kinds": kinds,
+    # 端末ごとの並び（時刻・口・番号・秒）。最初の時刻の順
+    seqs = sorted(({"kind": who_kind[fp], "rows": rows} for fp, rows in seq.items()), key=lambda x: x["rows"][0][0])
+    return {"seqs": seqs, "req": req, "lat": lat, "slow10": slow10, "slow12": slow12, "hourly": hourly, "kinds": kinds,
             "sev": sev, "msgs": msgs, "starts": starts, "repeats": repeats, "clients": len(seq),
             "first": first_ts, "last": last_ts}
 
 
-def report(r: dict, since: str, until: str) -> None:
+def report(r: dict, since: str, until: str, every: str = "") -> None:
     log.info("窓 %s 〜 %s（読めた行の最初 %s・最後 %s）", since, until, r["first"][:19] or "なし", r["last"][:19] or "なし")
     total = sum(r["req"].values())
     log.info("要求 %d 回・端末 %d（IP と UA の指紋。出さない）", total, r["clients"])
@@ -202,7 +207,8 @@ def report(r: dict, since: str, until: str) -> None:
     log.info("── 1時間ごと（UTC）")
     for hr in sorted(r["hourly"]):
         c = r["hourly"][hr]
-        log.info("  %s  要求 %d  5xx %d  入れ物の起動 %d", hr, c["要求"], c["5xx"], r["starts"].get(hr, 0))
+        kk = " / ".join(f"{k} {n}" for k, n in c.most_common() if k not in ("要求", "5xx"))
+        log.info("  %s  要求 %d  5xx %d  入れ物の起動 %d  （%s）", hr, c["要求"], c["5xx"], r["starts"].get(hr, 0), kk)
     log.info("── 端末の種類")
     for k, n in r["kinds"].most_common():
         log.info("  %-28s %d", k, n)
@@ -210,7 +216,13 @@ def report(r: dict, since: str, until: str) -> None:
     for i, x in enumerate(r["repeats"][:30], 1):
         log.info("  #%d %s  island %d回（15分の中で最大 %d）・最初 %s・幅 %.0f秒  %s", i, x["kind"], x["island"], x["best15"],
                  x["first"], x["span_s"], x["calls"])
-    log.info("── アプリの行（重さごと）: %s", dict(r["sev"]))
+    if every:
+        pick = [x for x in r["seqs"] if every == "all" or every in x["kind"]]
+        log.info("── 端末ごとの並び（%s。%d 台。時刻・口・番号・秒）", every, len(pick))
+        for i, x in enumerate(pick[:60], 1):
+            line = "  ".join(f"{t[11:19]} {p} {st} {sec if sec is not None else '?'}" for t, p, st, sec in x["rows"][:12])
+            log.info("  @%d %s  %s", i, x["kind"], line)
+    log.info("── アプリの行（重さごと）: %s", " / ".join(f"{k} {n}" for k, n in r["sev"].most_common()))
     for (sv, t), n in r["msgs"].most_common(40):
         log.info("  %-8s %4d  %s", sv, n, t)
 
@@ -265,7 +277,7 @@ def main() -> None:
 
     rows = list(pull())
     log.info("読めた行 %d（要求・アプリ・入れ物の行を合わせて）", len(rows))
-    report(summarize(rows, heads, secrets.token_bytes(16)), since, until)
+    report(summarize(rows, heads, secrets.token_bytes(16)), since, until, str(a.get("every", "")))
 
 
 if __name__ == "__main__":
