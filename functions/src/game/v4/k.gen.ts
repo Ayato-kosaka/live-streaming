@@ -139,7 +139,7 @@ export const K = {
   /** 時間短縮1回で進める量と、広告の1日の回数の上限 */
   "K-65": {"adMin":30,"jewelMin":15,"adPerDay":3},
   /** はじめの配りもの（最初のレシピ・その材料・コイン） */
-  "K-66": {"recipe":"R01","pick":9,"shake":0,"coins":300},
+  "K-66": {"recipe":"raisin-walnut-bread","pick":9,"shake":0,"coins":300},
   /** 切り替えで、開いた畑の区画を振り替える施設と段 */
   "K-67": {"to":"tripSlot","overflow":"stove","skipInitial":true,"notTo":"editSlot"},
   /** クッキングの1品の秒と合図の数（レシピが開く習熟度のレベルごと） */

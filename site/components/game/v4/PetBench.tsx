@@ -80,8 +80,11 @@ const petSrc = (art: string | null) => (art ? (gameSize(art)?.src ?? "") : "");
 function doneLine(r: Res4, p: Pet4): string | null {
   if (!r.ok) return null;
   const got = r.got as Record<string, unknown> | undefined;
-  const a = got?.adopted as { pet: string; price: number } | undefined;
-  if (a) return `${p.shop.find((x) => x.id === a.pet)?.name ?? a.pet}を迎えました（コイン −${a.price}）`;
+  const a = got?.adopted as { pet: string; price: number; bonus?: number } | undefined;
+  if (a) {
+    const xp = a.bonus ? `・ペットの経験値 +${a.bonus}` : "";
+    return `${p.shop.find((x) => x.id === a.pet)?.name ?? a.pet}を迎えました（コイン −${a.price}${xp}）`;
+  }
   const c = (got?.cared ?? got?.fed) as { pet: string; kind: string; bond: number; xp: number; trick: string | null } | undefined;
   if (!c) return null;
   const name = p.pets.find((x) => x.id === c.pet)?.name ?? c.pet;
