@@ -21,7 +21,7 @@
  * 画面とサーバーを知らない純粋な関数だけを置く。
  */
 
-import {PLOTS, QUEST, plotOrder} from "../rules.gen";
+import {PLOTS, QUEST, plotOrder, type Plot} from "../rules.gen";
 import {
   carryOf,
   goal4,
@@ -32,6 +32,7 @@ import {
   weight4,
   type Project4,
 } from "./catalog";
+import {islandPlots4} from "./chapter";
 import {K} from "./k.gen";
 import {COUNTS4, isObj, type Count4} from "./shape";
 
@@ -231,19 +232,35 @@ export function buildingOf4(
 }
 
 /**
+ * 名所の予定地の並び（章の島を渡せばその島で見たものだけ。無ければ絵のある予定地の全部）。
+ * @param {string | undefined} island 章の島
+ * @return {Plot[]} 予定地（見た日の順）
+ */
+function plotsOf(island: string | undefined): Plot[] {
+  return island === undefined ? plotOrder() : islandPlots4(island);
+}
+
+/**
  * **数え札のまとめで、共同クエストを進める**（純粋な関数。`now` が開いた時刻と始まった時刻になる）。
  *
  * 1. 島で最初の数えが入ったまとめを `first` にする。それまでは何も始めない（G-35 と同じ）
  * 2. 種類ごとに次の1つを始める（`base` にそのときの数え・`people` にそのときの人数。一度書いたら
  *    変えない）。島が始まったまとめで始める計画は、0 から数える（島の数えは、はじめから全部が島の遊び）
  * 3. 届いたら `open` に時刻を書き、超えた分を次の計画に持ち越す（1回のまとめで何段でも開く）
- * 4. 名所は、建設中が無いときだけ、見た日の順の次の予定地を置く
+ * 4. 名所は、建設中が無いときだけ、見た日の順の次の予定地を置く。`island` を渡せば、その章の島で
+ *    見た予定地だけを置く（`chapter.ts` の `islandPlots4`。前の章の名所を次の章の島に出さない。V-G04-4）
  * @param {Book4} prev いままでの島の書類
  * @param {Sum4} sum 数え札を足し合わせたもの
  * @param {number} now いま
+ * @param {string} island 章の島（無ければ、絵のある予定地の全部）
  * @return {Book4} 次の島の書類
  */
-export function step4(prev: Book4, sum: Sum4, now: number): Book4 {
+export function step4(
+  prev: Book4,
+  sum: Sum4,
+  now: number,
+  island?: string,
+): Book4 {
   const open = {...prev.open};
   const base: Record<string, Record<string, number>> = {};
   for (const [id, b] of Object.entries(prev.base)) base[id] = {...b};
@@ -300,7 +317,7 @@ export function step4(prev: Book4, sum: Sum4, now: number): Book4 {
       carry = left;
     }
     if (building.length > opened) break;
-    const next = plotOrder().find((x) =>
+    const next = plotsOf(island).find((x) =>
       open[x.id] === undefined && base[x.id] === undefined);
     const p = next ? landmark4(next.id) : null;
     if (!p) break;
@@ -372,18 +389,20 @@ function ratioOf(b: Book4, p: Project4): number {
  * （旅枠 `tripSlotsOf`・コンロ K-70・同時処理枠 `editLanesOf`）と同じものを渡す。
  * @param {Book4} b 島の書類（まとめたもの）
  * @param {object} now いまの数（島の様子）
+ * @param {string} island 章の島（無ければ、絵のある予定地の全部から次の名所を見る）
  * @return {CoopView4} 板
  */
 export function coopView4(
   b: Book4,
   now: {landmarks: number; tripSlots: number; stoves: number; lanes: number},
+  island?: string,
 ): CoopView4 {
   const byTier = K["K-70"].byTier;
   const rows: CoopRow4[] = [];
   const building = buildingOf4(b);
   const mark = building[0] ?? null;
   rows.push({kind: "landmark", now: now.landmarks,
-    next: plotOrder().some((p) => b.open[p.id] === undefined) ?
+    next: plotsOf(island).some((p) => b.open[p.id] === undefined) ?
       now.landmarks + 1 : null,
     ratio: mark ? Math.max(...building.map((p) => ratioOf(b, p))) : 0,
     by: [...COUNTS4].filter((k) => weight4(k) > 0)});

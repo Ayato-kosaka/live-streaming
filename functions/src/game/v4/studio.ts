@@ -166,6 +166,32 @@ function fill(e: Edit4, id: string, at: number, ms: number): void {
 }
 
 /**
+ * 処理中の1本が `at` に仕上がって枠を出たあと、列の先頭を1本だけ入れる（V-G04-4）。**処理中の数が枠の数に
+ * 届いていれば入れない**（前の章から持ち越した、番号が枠の数を超える枠の分も数える）。入れる枠は、出た枠が
+ * 枠の数の中ならその枠、外なら空いている枠の番号の小さいもの。同じ島のあいだは、処理中がどれも枠の中なので、
+ * 出た枠にそのまま入れる（前と同じ答え）。
+ * @param {Edit4} e 編集所（書き換える。出た枠は消してから呼ぶ）
+ * @param {string} id 出た枠の id
+ * @param {number} lanes 枠の数
+ * @param {number} at 入る時刻
+ * @param {number} ms 1本の時間
+ */
+function refill(
+  e: Edit4,
+  id: string,
+  lanes: number,
+  at: number,
+  ms: number,
+): void {
+  if (busyLanes(e).length >= lanes) return;
+  let to: string | null = laneNo(id) <= lanes ? id : null;
+  for (let n = 1; !to && n <= lanes; n++) {
+    if (!e.lanes[laneId(n)]) to = laneId(n);
+  }
+  if (to) fill(e, to, at, ms);
+}
+
+/**
  * 付せんの印を特典に換える（V-A06-4・K-73）。過ぎた日の印は消す。
  * @param {Edit4} e 編集所（書き換える）
  * @param {number} now いま
@@ -210,8 +236,8 @@ function useBoost(e: Edit4, lanes: number, now: number, ms: number): void {
     if (left >= rest) {
       e.done.push({key: l.key, at: now});
       e.boost = left - rest;
-      if (laneNo(id) <= lanes) fill(e, id, now, ms);
-      else delete e.lanes[id];
+      delete e.lanes[id];
+      refill(e, id, lanes, now, ms);
     } else {
       e.lanes[id] = {...l, endsAt: l.endsAt - left};
       e.boost = 0;
@@ -238,10 +264,11 @@ export function settleEdit(s: Life4, lanes: number, now: number): boolean {
     if (!first || first[1].endsAt > now) break;
     const [id, l] = first;
     e.done.push({key: l.key, at: l.endsAt});
-    if (laneNo(id) <= lanes) fill(e, id, l.endsAt, ms);
-    else delete e.lanes[id];
+    delete e.lanes[id];
+    refill(e, id, lanes, l.endsAt, ms);
   }
   for (let n = 1; n <= lanes && e.queue.length; n++) {
+    if (busyLanes(e).length >= lanes) break;
     if (!e.lanes[laneId(n)]) fill(e, laneId(n), now, ms);
   }
   takeTips(e, now);
@@ -429,6 +456,9 @@ export type EditView4 = {
 
 /**
  * 列が全部できあがる時刻の見込み（いまのレベルの時間で。試算の `editDrainSec` と同じ数え方）。
+ * 列の品は、処理中の数が枠の数より少ないときだけ入る（`refill`）ので、枠の数ぶんの入口は「空いている枠
+ * （いま）と処理中の終わる時刻」のうち遅いほうから枠の数だけ（持ち越した枠が多いあいだは、それが出るまで
+ * 待つ。V-G04-4）。同じ島のあいだは、枠ごとの終わる時刻（空いていればいま）と同じ。
  * @param {Edit4} e 編集所
  * @param {number} lanes 枠の数
  * @param {number} now いま
@@ -443,18 +473,17 @@ export function lastAtOf(
 ): number | null {
   const busy = busyLanes(e);
   if (!busy.length && !e.queue.length) return null;
-  const ends: number[] = [];
-  for (let n = 1; n <= lanes; n++) {
-    const l = e.lanes[laneId(n)];
-    ends.push(l ? Math.max(l.endsAt, now) : now);
-  }
-  for (const [id, l] of busy) if (laneNo(id) > lanes) ends.push(l.endsAt);
+  const all = busy.map(([, l]) => Math.max(l.endsAt, now));
+  for (let n = busy.length; n < lanes; n++) all.push(now);
+  all.sort((a, b) => a - b);
+  const ends = all.slice(Math.max(0, all.length - lanes));
+  const last = all.length ? Math.max(...all) : now;
   for (let i = 0; i < e.queue.length; i++) {
     let j = 0;
-    for (let x = 1; x < lanes; x++) if (ends[x] < ends[j]) j = x;
+    for (let x = 1; x < ends.length; x++) if (ends[x] < ends[j]) j = x;
     ends[j] = Math.max(ends[j], now) + ms;
   }
-  return Math.max(...ends);
+  return Math.max(last, ...ends);
 }
 
 /**

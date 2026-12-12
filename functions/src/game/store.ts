@@ -51,6 +51,9 @@ import {
   type Life,
   type Shard,
 } from "./reducer";
+/* くらしの書類とジュエルの台帳は、章の島でなく台帳の接頭辞で引く（V-G04-6・VM-1・VM-2。
+   章が変わっても同じ書類と台帳。島の書類と市場は章の島のまま） */
+import {LEDGER_PREFIX} from "./v4/shape";
 import {
   boardOf,
   fill,
@@ -153,7 +156,8 @@ const OWN_MAX = MARKET.maxUnclaimed * 3;
 export type Out = {ok: true; got?: Got} | {ok: false; why: Why};
 
 const players = () => db.collection(PLAYERS);
-const playerRef = (uid: string) => players().doc(playerId(GAME_ISLAND, uid));
+const playerRef = (uid: string) =>
+  players().doc(playerId(LEDGER_PREFIX, uid));
 const islandRef = () => db.collection(ISLANDS).doc(GAME_ISLAND);
 const listings = () => db.collection(LISTINGS);
 
@@ -340,7 +344,7 @@ async function newLife(
   seed: number,
   now: number,
 ): Promise<Born> {
-  const life = starterLife(GAME_ISLAND, uid, seed, now, had);
+  const life = starterLife(LEDGER_PREFIX, uid, seed, now, had);
   const lot = await tx.get(ref.collection(JEWELS).doc(STARTER_GRANT));
   if (lot.exists || !(SKIP.starterJewels > 0)) return {life, starter: null};
   const g = lotDoc({
@@ -724,7 +728,7 @@ export async function grantByOperator(
 ): Promise<boolean> {
   const id = `${source}_${op}`;
   return runTx(async (tx) => {
-    const book = await readBook(tx, db, GAME_ISLAND, uid, now);
+    const book = await readBook(tx, db, LEDGER_PREFIX, uid, now);
     const g = await tx.get(book.player.collection(JEWELS).doc(id));
     if (g.exists) return false;
     addGrant(tx, book, {id, n, source, ref: op, now, days: SKIP.jewelDays});

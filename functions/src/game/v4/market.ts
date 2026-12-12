@@ -244,6 +244,22 @@ export function listingsOf4(
 }
 
 /**
+ * 読んだ行を、**どの章の島の出品も**出品にする（自分の出品の受け取り・取り下げ・口数の数え）。出した品と
+ * 売れたコインは人ごとの資産なので、章が進んでも、いま居る島から受け取れる（V-G04-4・V-G04-5）。売り台と
+ * 買うのは、いま居る島の出品だけ（`listingsOf4`）。
+ * @param {Row4[] | undefined} rows 行
+ * @return {Listing4[]} 出品
+ */
+export function ownListings4(rows: readonly Row4[] | undefined): Listing4[] {
+  const out: Listing4[] = [];
+  for (const r of rows ?? []) {
+    const l = listingOf4(r);
+    if (l) out.push(l);
+  }
+  return out;
+}
+
+/**
  * 買える出品か（売り台にあって、期限の前で、残りがある）。
  * @param {Listing4} l 出品
  * @param {number} now いま

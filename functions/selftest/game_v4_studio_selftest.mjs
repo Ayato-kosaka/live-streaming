@@ -847,7 +847,7 @@ const breaks = {
     patches: B("game/v4/studio", "const m = /^lane-(\\d{1,3})$/.exec(id);", "const m = null;"),
     red: ["ED-3"]},
   "ed-wait": {why: "次の1本を、前の1本の終わった時刻でなく読んだ時刻から始める",
-    patches: B("game/v4/studio", "fill(e, id, l.endsAt, ms);\n        else", "fill(e, id, now, ms);\n        else"),
+    patches: B("game/v4/studio", "refill(e, id, lanes, l.endsAt, ms);", "refill(e, id, lanes, now, ms);"),
     red: ["ED-4", "ED-5", "ED-6", "ED-7", "FT-2", "LO-1", "SIM-1"]},
   "ed-level": {why: "処理中の1本の終わる時刻を、いまのレベルで書き直す",
     patches: B("game/v4/studio", "const ms = (0, gourmet_1.editMs4)((0, gourmet_1.gourmetLevel)(s));\n    for (let guard",

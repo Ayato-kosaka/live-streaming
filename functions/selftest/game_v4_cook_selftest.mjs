@@ -1264,7 +1264,7 @@ const breaks = {
     patches: B("game/v4/parts/cook", "(0, bag_1.takeItem4)(s, isl, `m:${f}`, n);", ""),
     red: ["CK-1", "CK-2", "JD-3", "RS-1"]},
   "ck-stove": {why: "開いていないコンロでも始める",
-    patches: B("game/v4/parts/cook", "if (!open && b.stove > (0, cook_1.stovesOpen)(c.world)) {", "if (false) {"),
+    patches: B("game/v4/parts/cook", "if (!open && (b.stove > (0, cook_1.stovesOpen)(c.world) ||", "if (!open && (false ||"),
     red: ["CK-2"]},
   "ck-k70": {why: "島の発展の段を見ず、コンロをいつもはじめの台数にする",
     patches: B("game/v4/cook", "return by[Math.min(tier, by.length - 1)];", "return by[0];"),

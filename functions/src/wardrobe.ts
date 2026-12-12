@@ -42,6 +42,8 @@
 
 import {logger} from "firebase-functions";
 import {GAME_ISLAND, WEAR_RANGE, findRare} from "./game/rules.gen";
+/* くらしの書類は章の島でなく台帳の接頭辞で引く（V-G04-6・VM-1。章が変わっても同じ書類） */
+import {LEDGER_PREFIX} from "./game/v4/shape";
 import * as admin from "firebase-admin";
 import {randomUUID} from "crypto";
 import {
@@ -95,7 +97,7 @@ const PLAYERS = admin.firestore().collection("gamePlayers");
  * @param {string} uid ログインしている人
  * @return {FirebaseFirestore.DocumentReference} くらしの書類
  */
-const playerDoc = (uid: string) => PLAYERS.doc(`${GAME_ISLAND}_${uid}`);
+const playerDoc = (uid: string) => PLAYERS.doc(`${LEDGER_PREFIX}_${uid}`);
 
 /** 呼ぶ側から借りるもの。「誰か」を見るところを増やさない。 */
 export type WardrobeDeps = {

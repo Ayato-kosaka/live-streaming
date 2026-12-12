@@ -24,6 +24,7 @@ import {
   type HobbyId,
 } from "../rules.gen";
 import {BUFF_APPS4} from "./buff";
+import {islandOfDate4, islandPlots4} from "./chapter";
 import {CITY_FOODS4, NEW_DISHES4, NEW_RARES4} from "./content4";
 import {K} from "./k.gen";
 import {QUIZ_DISHES4} from "./quiz.gen";
@@ -355,16 +356,18 @@ export function carryOf(p: Project4): Count4 {
 
 /**
  * いまの名所（予定地）の id を、Ver.4 の名所の計画にする。名所の id はそのまま
- * （VM-26）で、条件の量は見た日の順（`plotOrder`）の何番目かで K-60 の名所の行を引く
- * （K-60 の名所より後ろは、K-60 の最後の名所の量）。
+ * （VM-26）で、条件の量は、**その予定地を見た章の島の予定地**（`chapter.ts` の `islandPlots4`。
+ * 見た日の順）の何番目かで K-60 の名所の行を引く（K-60 の名所より後ろは、K-60 の最後の名所の量）。
+ * 次の章の島の名所は、その島の1軒目から K-60 の頭の量で建つ（表8-8）。
  * @param {string} id 予定地の id
  * @return {Project4 | null} 計画（名所でなければ null）
  */
 export function landmark4(id: string): Project4 | null {
-  if (!PLOTS.some((p) => p.id === id)) return null;
+  const plot = PLOTS.find((p) => p.id === id);
+  if (!plot) return null;
   const marks = projects4().filter((p) => p.kind === "landmark");
   if (!marks.length) return null;
-  const order = plotOrder().map((p) => p.id);
+  const order = islandPlots4(islandOfDate4(plot.seen.date)).map((p) => p.id);
   const i = order.indexOf(id);
   const row = marks[Math.min(i < 0 ? marks.length - 1 : i, marks.length - 1)];
   return {...row, id};

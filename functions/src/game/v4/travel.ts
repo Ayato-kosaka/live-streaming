@@ -174,13 +174,18 @@ export function tripSlotsOf(
 }
 
 /**
- * 空いている旅枠（番号の小さい順の最初の1つ。無ければ null）。
+ * 空いている旅枠（番号の小さい順の最初の1つ。無ければ null）。**出ている旅の数が旅枠の数に届いていれば、
+ * 空いた番号があっても null**（V-G04-4: 前の章から持ち越した旅は、次の章の島の枠を超えていても終わるまで
+ * 続け、新しく出すのは枠が空いてから）。同じ島のあいだは、出ている旅がどれも枠の中なので、空いた番号が
+ * 在れば数も届いていない（前と同じ答え）。
  * @param {Life4} s 書類
  * @param {number} slots 旅枠の数
  * @return {string | null} 旅枠
  */
 export function freeSlot(s: Life4, slots: number): string | null {
   const trips = isObj(s.trips) ? s.trips : {};
+  const out = Object.values(trips).filter((t) => isObj(t)).length;
+  if (out >= slots) return null;
   for (let n = 1; n <= slots; n++) if (!trips[slotId(n)]) return slotId(n);
   return null;
 }

@@ -291,6 +291,12 @@ export type Life4 = {
   /** ミニゲームの途中。クッキングはコンロの番号ごと（`play.cook.<コンロの番号>`。表1-7・V-C03-8） */
   play: {cook?: Record<string, Play4>; gourmet?: Play4; photo?: Play4};
   local: Record<string, Local4>;
+  /**
+   * 訪ねている前の章の島（V-G04-5。`chapter.ts` の `pastIslands4` に在る島だけを読む。いまの章の
+   * 島に居るあいだは欄を置かない）。訪ねているあいだの店・名所・採集・数えはその島、施設はいまの
+   * 章の島（`serve.ts` の `awayWorld4`。表8-8 で足した欄）
+   */
+  away?: string;
   daily?: {day: string; at: number; tasks: DailyTask4[]};
   /** 美食家で、料理ごとに直近に解いた問題（古い順。K-36 の `avoidRecent` 件まで。段6で足した欄） */
   quizRecent?: Record<string, string[]>;

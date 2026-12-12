@@ -19,6 +19,9 @@
  *   出した人の書類は書かず、売り上げは出品に貯める（G-94）。同時に同じ出品を買っても、取引が
  *   読み直して数え直すので、品もコインも増えない
  *
+ * - 売り台と買うのは、いま居る章の島の出品だけ。**自分の出品（口数の数え・取り下げ・受け取り）は、どの章の
+ *   島で出したものも**扱う（出した品と売り上げは人ごとの資産。章が進んでも取り上げない。V-G04-4・V-G04-5）
+ *
  * 画面に返す欄 `market`（売り台・自分の出品・出せる品の段の値段）は、取引のあとで読む（`look`）。
  */
 
@@ -44,6 +47,7 @@ import {
   marketPrices4,
   mediaName4,
   myListing4,
+  ownListings4,
   type Listing4,
   type MyListing4,
 } from "../market";
@@ -89,7 +93,7 @@ const listOp = defineOp<ListBody>({
   reads: (_b, c) => [ownRead("own", c.uid)],
   run(s, b, c) {
     const island = c.world.island;
-    const mine = listingsOf4(c.side?.own, island);
+    const mine = ownListings4(c.side?.own);
     const openNow = mine.filter((l) => l.status === "open" &&
       l.expiresAt > c.now).length;
     if (openNow >= MARKET_SLOTS4) return {ok: false, why: "listing-limit"};
@@ -120,7 +124,7 @@ const cancelOp = defineOp<{id: string}>({
     {id: b.id} : null,
   reads: (b) => [{name: "one", col: "listings", id: b.id}],
   run(s, b, c) {
-    const [l] = listingsOf4(c.side?.one, c.world.island);
+    const [l] = ownListings4(c.side?.one);
     /* **自分のものだけ。** ほかの人のものは「無い」と同じに答える */
     if (!l || l.id !== b.id || l.seller !== c.uid || l.status !== "open") {
       return {ok: false, why: "gone"};
@@ -203,7 +207,7 @@ const claimOp = defineOp<Record<string, never>>({
     let coins = 0;
     let n = 0;
     const puts: Put4[] = [];
-    for (const l of listingsOf4(c.side?.own, island)) {
+    for (const l of ownListings4(c.side?.own)) {
       const expired = l.status === "open" && l.expiresAt <= c.now;
       const back = expired || l.status !== "open" ? l.left : 0;
       if (l.proceeds <= 0 && back <= 0) continue;
@@ -251,7 +255,7 @@ export type MarketView4 = {
  */
 export function marketView4(s: Life4, c: Ctx4): MarketView4 {
   const island = c.world.island;
-  const mine = listingsOf4(c.side?.own, island)
+  const mine = ownListings4(c.side?.own)
     .filter((l) => l.seller === c.uid)
     .sort((a, b) => a.createdAt - b.createdAt || (a.id < b.id ? -1 : 1));
   const board = board4(listingsOf4(c.side?.board, island), c.uid, c.now)
