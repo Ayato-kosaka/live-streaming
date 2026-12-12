@@ -181,7 +181,7 @@ function life(env, {c = ctx(), media = {}} = {}) {
   const K = env.K;
   const s = env.en.fresh4(c.uid, c.now);
   s.daily = {day: env.day.day4(c.now), at: c.now, tasks: []};
-  s.intro = {done: Object.fromEntries(K["K-04"].map((x) => [x.ev, c.now])), seen: {}};
+  s.intro = {done: Object.fromEntries(K["K-77"].map((x) => [x.ev, c.now])), seen: {}};
   const out = env.en.me4(s, c, env.reg).s;
   out.hobbies = Object.fromEntries(["travel", "gourmet", "photo"].map((h) => [h, {at: c.now, by: "level"}]));
   for (const [key, n] of Object.entries(media)) env.bag.addItem4(out, out.island, key, n, c.now);

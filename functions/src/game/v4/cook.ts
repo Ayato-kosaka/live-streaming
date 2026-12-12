@@ -37,7 +37,7 @@
  *
  * **調理の時計**（`cookClock`）は、始めた時刻・押した合図から、サーバーの時計で進める。合図はサーバーが
  * ひとりでには出さず、島にいる画面が `cook.show` で出す。島を離れているあいだ（ほかの画面・ログアウト）は
- * 合図が出ないので、時計は次の合図の手前（`COOK_PROTO.holdMs`）で止まって待ち、戻ってから合図が出る
+ * 合図が出ないので、時計は次の合図の手前（K-80 の `holdMs`）で止まって待ち、戻ってから合図が出る
  * （V-C03-11）。合図が残っていなければ1品の長さまで進んで、できあがる。出ていた合図は、締め切り
  * （出た時刻 + 猶予 + 通信の幅）を過ぎたら次の取引の頭で「逃した」にする（VM-10）。
  *
@@ -49,8 +49,9 @@
  * 地域の素材として読む。
  * 食べた戻りは段3の `eatGain`（K-14）に材料の数を渡す。
  *
- * 画面とサーバーを知らない純粋な関数だけを置く。数は K（`k.gen.ts`）からだけ読む。K に無い値
- * （止まる位置・出すのが早すぎるときの幅・通信の幅）は `COOK_PROTO` の1か所に置く。
+ * 画面とサーバーを知らない純粋な関数だけを置く。数は K（`k.gen.ts`）からだけ読む。試作の台で確かめた
+ * 止まる位置・出すのが早すぎるときの幅・通信の幅は K-80（2026-12-13 に、この本に置いていた値を、
+ * 値を変えずに K に移した。画面の試作の `COOK_HOLD_MS` は K-80 の `holdMs` の写し）。
  */
 
 import {GAME_RECIPES, recipeLevel} from "../rules.gen";
@@ -68,20 +69,6 @@ import {K} from "./k.gen";
 import {type World4} from "./level";
 import {starCap, starMult} from "./quality";
 import {type Life4, type Play4} from "./shape";
-
-/* ======================================================= K に無い値 */
-
-/**
- * **K に無い値**（画面の試作 `site/components/game/v4/cook.ts` の `COOK_HOLD_MS` と
- * 同じ）と、通信の幅。
- * - `holdMs`: 島を離れているあいだ、次の合図のどれだけ手前で止まるか（戻ってから合図が出るまでの間）
- * - `earlyMs`: 合図を出す・できあがりを受け取る呼び出しが、サーバーの時計より早く届いてよい幅
- *   （画面の時計は、始めた返事が届いてから回るので、ふつうはサーバーより遅れる）
- * - `netMs`: 出した合図の締め切りに足す、通信の幅（押してから届くまで。判定には使わない）
- */
-export const COOK_PROTO = {
-  holdMs: 3000, earlyMs: 1000, netMs: 5000,
-} as const;
 
 /* ======================================================= レシピ */
 
@@ -421,7 +408,7 @@ function anchorOf(p: Play4, plan: CookPlan): {clock: number; at: number} {
 
 /**
  * **調理の時計**（ms）。サーバーの時計 `now` で見積もる。合図が出ていれば、出た時刻からの経過。
- * 出ていなければ、最後に判定の済んだ合図から進め、次の合図の手前（`COOK_PROTO.holdMs`）で止める
+ * 出ていなければ、最後に判定の済んだ合図から進め、次の合図の手前（K-80 の `holdMs`）で止める
  * （`hold` が false なら止めない。合図を出してよいかを見るときに使う）。合図が残っていなければ
  * 1品の長さで止める（V-C03-11）。
  * @param {Play4} p 1品
@@ -439,7 +426,7 @@ export function cookClock(p: Play4, plan: CookPlan, now: number, hold = true):
   const a = anchorOf(p, plan);
   const raw = a.clock + Math.max(0, now - a.at);
   const left = !failedOf(p) && i < plan.n;
-  const near = Math.max(a.clock, plan.at[i] - COOK_PROTO.holdMs);
+  const near = Math.max(a.clock, plan.at[i] - K["K-80"].holdMs);
   const stop = left ? (hold ? near : Infinity) : plan.durMs;
   return Math.min(raw, stop);
 }
@@ -454,7 +441,7 @@ export function cookClock(p: Play4, plan: CookPlan, now: number, hold = true):
 export function doneOf(p: Play4, plan: CookPlan, now: number): boolean {
   if (failedOf(p)) return true;
   return p.steps.length >= plan.n &&
-    cookClock(p, plan, now) >= plan.durMs - COOK_PROTO.earlyMs;
+    cookClock(p, plan, now) >= plan.durMs - K["K-80"].earlyMs;
 }
 
 /**
@@ -489,7 +476,7 @@ export function cookDeadline(plan: Play4["plan"], _i: number, shownAt: number):
   number | null {
   const x = plan as Partial<CookPlan>;
   if (typeof x.grace !== "number") return null;
-  return shownAt + x.grace + COOK_PROTO.netMs;
+  return shownAt + x.grace + K["K-80"].netMs;
 }
 
 /**

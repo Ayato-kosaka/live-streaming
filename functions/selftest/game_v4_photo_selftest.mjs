@@ -902,7 +902,7 @@ add("WD-1 撮る対象は、島の書類（open）で建った名所から引く
 const SIM = await import(pathToFileURL(join(REPO, "tools/game/v4sim/sim.mjs")).href);
 const KSRC = await import(pathToFileURL(join(REPO, "tools/game/v4sim/k.mjs")).href);
 const CONTENT = await import(pathToFileURL(join(REPO, "tools/game/v4sim/content.mjs")).href);
-const SIM_KS = ["K-12", "K-16", "K-39", "K-40", "K-41", "K-45", "K-46", "K-51", "K-52", "K-53", "K-54", "K-55"];
+const SIM_KS = ["K-12", "K-16", "K-39", "K-40", "K-41", "K-45", "K-46", "K-51", "K-52", "K-53", "K-54", "K-55", "K-79"];
 
 add("SIM-1 判定の秒の幅と当たりの割合は K-40 と試算に一致: ふつうの腕前（ずれ 492ms）で、どのレベルでも1回の当たりは試算の shotStar の p、星 k 以上の割合は starDist を寄せた割合。Lv1 の当たりは 0.61", (env) => {
   const K = env.K;
@@ -1057,7 +1057,7 @@ const breaks = {
     patches: B("game/v4/photo", "return Math.min(star, cap);", "return star;"),
     red: ["PH-5", "PH-8"]},
   "ph-slow": {why: "習熟度が上がってもカメラを遅くしない",
-    patches: B("game/v4/photo", "return c.cameraSpeed * Math.max(exports.PHOTO_PROTO.minRate, 1 - c.cameraSlowPerLevel * (Math.max(1, lv) - 1));",
+    patches: B("game/v4/photo", "return c.cameraSpeed * Math.max(k_gen_1.K[\"K-79\"].minRate, 1 - c.cameraSlowPerLevel * (Math.max(1, lv) - 1));",
       "return c.cameraSpeed;"),
     red: ["PH-6"]},
   "ph-hard": {why: "珍しい名所ほど、判定の幅を狭める",
@@ -1111,10 +1111,10 @@ const breaks = {
     patches: B("game/v4/parts/photo", "events: r.star > 0 ? [\"photo\"] : []", "events: [\"photo\"]"),
     red: ["EV-1"]},
   "tm-freeze": {why: "撮ったあとの間（700ms）を見ない",
-    patches: B("game/v4/photo", "if (prev !== null && !(t >= prev + exports.PHOTO_PROTO.freezeMs)) {", "if (false) {"),
+    patches: B("game/v4/photo", "if (prev !== null && !(t >= prev + k_gen_1.K[\"K-79\"].freezeMs)) {", "if (false) {"),
     red: ["TM-1"]},
   "tm-future": {why: "始めてからの時間より先の時刻も受ける",
-    patches: B("game/v4/photo", "if (t > now - p.startedAt + exports.PHOTO_PROTO.netMs)", "if (false)"),
+    patches: B("game/v4/photo", "if (t > now - p.startedAt + k_gen_1.K[\"K-79\"].netMs)", "if (false)"),
     red: ["TM-1"]},
   "qt-photo": {why: "撮るを、始める呼び出しと同じ game4-act の枠で数える",
     patches: B("game/v4/parts/photo", "type: \"photo.shoot\",\n    hobby: \"photo\",\n    inPlay: true,", "type: \"photo.shoot\",\n    hobby: \"photo\","),
@@ -1124,7 +1124,7 @@ const breaks = {
       "type: \"photo.shoot\",\n    hobby: \"photo\",\n    stamina: \"photo\",\n    inPlay: true,"),
     red: ["ST-1"]},
   "sim-sd": {why: "判定の幅のもとの腕前のずれを 492ms から 400ms にする",
-    patches: B("game/v4/photo", "skillSdMs: 492,", "skillSdMs: 400,"),
+    patches: B("game/v4/k.gen", "\"skillSdMs\": 492,", "\"skillSdMs\": 400,"),
     red: ["PH-5", "PH-8", "PH-10", "PH-12", "SIM-1"]},
   "sim-up": {why: "習熟度で高い星へ寄せない（highPerLevel を読まない）",
     patches: B("game/v4/photo", "const up = c.highPerLevel * (Math.max(1, lv) - 1);", "const up = 0;"),
@@ -1134,8 +1134,8 @@ const breaks = {
       "const k = Math.max(0, Math.floor((s - c.first) / c.period));"),
     red: ["PH-5", "PH-8", "CAM"]},
   "cam-edge": {why: "通り過ぎの周期を、当たりの縁で離れが 0.9 になる長さにしない（asin を使わない）",
-    patches: B("game/v4/photo", "return Math.PI * half /\n        Math.asin(Math.min(1, exports.PHOTO_PROTO.hitR / (2 * exports.PHOTO_PROTO.swing)));",
-      "return Math.PI * half / (exports.PHOTO_PROTO.hitR / 2);"),
+    patches: B("game/v4/photo", "return Math.PI * half /\n        Math.asin(Math.min(1, k_gen_1.K[\"K-79\"].hitR / (2 * k_gen_1.K[\"K-79\"].swing)));",
+      "return Math.PI * half / (k_gen_1.K[\"K-79\"].hitR / 2);"),
     red: ["CAM"]},
 };
 

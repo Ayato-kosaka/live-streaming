@@ -9,7 +9,7 @@
  * 値は全部 `k.mjs` から読む。ここに数を書かない（書いてあるのは、歩く秒・操作の秒などの試算の仮定だけで、頭の `ASSUME` に置く）。
  */
 
-import { CITIES, RECIPES, STREETS, LANDMARKS, PET_CARES, PET_TRICKS } from "./content.mjs";
+import { CITIES, RECIPES, STREETS, LANDMARKS, PET_CARES, PET_TRICKS, STORY_WAIT_SEC } from "./content.mjs";
 import { v } from "./k.mjs";
 
 /** 試算の仮定（K ではない。配置と操作の秒は8段目と試作で決まる） */
@@ -70,12 +70,9 @@ export function levelBonus(k, level) {
   return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
 }
 
-/**
- * 島民経験値の累計 → 島民レベル（上限なし）。試算の中は K-78 を渡す。既定の K-01（廃止予定）は、いまの実装の自己検査
- * （functions/selftest/game_v4_level_selftest.mjs。実装はまだ K-01 を読む）が突き合わせるために残している
- */
-export function islandLevel(k, xp, id = "K-01") {
-  const { need, growAfter } = v(k, id);
+/** 島民経験値の累計 → 島民レベル（K-78。上限なし）。実装（functions/src/game/v4/level.ts）の自己検査も突き合わせる */
+export function islandLevel(k, xp) {
+  const { need, growAfter } = v(k, "K-78");
   let lv = 1, at = 0;
   for (let i = 0; ; i++) {
     const n = i < need.length ? need[i] : need[need.length - 1] + growAfter * (i - need.length + 1);
@@ -115,35 +112,6 @@ export function eatRestore(k, r, star) {
   const e = v(k, "K-14");
   return e.perIngredient * (r.pick + r.shake + r.reg) * e.starMult[star - 1];
 }
-
-/* ---------------- 廃止予定のクッキング（K-27〜K-30。実装の手直しで外す）
- * 画面を切り替えて合図の上手さで星を決める前の形。試算はもう読まない。いまの実装の自己検査
- * （functions/selftest/game_v4_cook_selftest.mjs・game_v4_level_selftest.mjs）が、実装と突き合わせるために残している */
-
-/** 調理1回の出来（K-27〜K-30）。0 は失敗。廃止予定 */
-export function cookOutcome(k, lv, tier, skill, R) {
-  const w = v(k, "K-28");
-  const n = v(k, "K-27").signalsByTier[tier - 1];
-  const s = skill / 0.6;
-  const pPerf = Math.min(w.perfectMax, (w.perfectBase + w.perfectPerLevel * (lv - 1)) * s);
-  const pMiss = Math.max(w.missMin, (w.missBase - w.missPerLevel * (lv - 1)) * (1.6 - skill));
-  let perf = 0, miss = 0, ok = 0;
-  for (let i = 0; i < n; i++) {
-    const x = R();
-    if (x < pMiss) miss++;
-    else if (x < pMiss + pPerf) perf++;
-    else ok++;
-  }
-  if (miss >= v(k, "K-29")) return 0;
-  const score = (2 * perf + ok) / (2 * n);
-  const at = v(k, "K-30").starAt;
-  let star = 1;
-  for (let i = 0; i < at.length; i++) if (score >= at[i]) star = i + 1;
-  return Math.min(star, starCap(k, lv));
-}
-
-/** 1回の長さ（K-27）。廃止予定 */
-export const cookSec = (k, tier) => v(k, "K-27").baseSec + v(k, "K-27").secPerSignal * v(k, "K-27").signalsByTier[tier - 1];
 
 /* ---------------- クッキング（K-68〜K-71。ハートピアの形: 島のコンロで時間をかけて進み、合図が消える前に1回押せば成功） */
 
@@ -232,7 +200,7 @@ export const dineSec = (k) => ASSUME.walkStreet + v(k, "K-34").questions * v(k, 
 /** 撮影1回（3回撮る）の星。0 は3回とも失敗（K-40） */
 export function shotStar(k, lv, skill, R) {
   const c = v(k, "K-40");
-  const p = Math.min(0.95, (c.hitBase + c.hitPerLevel * (lv - 1)) * Math.sqrt(skill / 0.6));
+  const p = Math.min(v(k, "K-79").hitMax, (c.hitBase + c.hitPerLevel * (lv - 1)) * Math.sqrt(skill / 0.6));
   if (R() >= p) return 0;
   const d = c.starDist.slice();
   const up = c.highPerLevel * (lv - 1);
@@ -392,6 +360,9 @@ function initState(k, persona, R) {
     shopCook: { coinsIn: 0, coinsOut: 0 },
     unlockDay: {},
     events: [],
+    // 物語で開くレシピの進み（時刻。storyTick）。c3=第3話で開いた・c3done=第3話を終えた・knead=パンをこねた・
+    // lid=ふたを開けた・bread=パンが開いた
+    story: {},
     seen: new Set(),
     idleWhy: {},
     xpByDay: [],
@@ -400,8 +371,9 @@ function initState(k, persona, R) {
     const lv = persona.startLevel ?? 6;
     const cum = v(k, "K-51").cum;
     for (const h of HOBBIES) { st.xp[h] = cum[lv - 1]; st.open[h] = true; }
-    st.ixp = 1450; st.ilv = islandLevel(k, st.ixp, "K-78"); st.introAt = v(k, "K-77").length;
+    st.ixp = 1450; st.ilv = islandLevel(k, st.ixp); st.introAt = v(k, "K-77").length;
     for (const r of RECIPES) if (r.tier <= lv) st.recipes.add(r.id);
+    st.story = { c3: 0, c3done: 0, knead: 0, lid: 0, bread: 0 };   // 物語も終えている
     st.coins = 3000;
     st.inv.pick = 10; st.inv.shake = 6; st.inv.reg = [4, 4, 4, 4, 4, 4];
     st.pets.push(newPet(k, 0));
@@ -445,7 +417,7 @@ function gainXp(st, h, n) {
 function gainIxp(st, n) {
   const k = st.k;
   st.ixp += n;
-  const lv = islandLevel(k, st.ixp, "K-78");
+  const lv = islandLevel(k, st.ixp);
   while (st.ilv < lv) {
     st.ilv++;
     const c = v(k, "K-02").base + v(k, "K-02").perLevel * st.ilv;
@@ -503,6 +475,35 @@ const introNow = (st) => {
   const s = steps[st.introAt];
   return s.stage <= stageOf(st) ? s.ev : null;
 };
+
+/**
+ * **物語で開くレシピ**（V-C03-7・物語の仕様 VS-13・VS-15・VS-19・VS-20。実装 `functions/src/game/v4/story.ts` の章の骨組み `STORY`）。
+ * レシピ屋に並ばず（`buyRecipe`）、コインを動かさず、島民経験値も出さない。開いている回の1歩ごとと、開いた回の頭に見る。
+ * - 第3話（`story: "c3"`）: 第2話（初めて旅に出す。`dispatch`）を終え、クッキングが開いていれば始まり、頭の3手順
+ *   （台所へ歩く・シェフおじと話す・レシピを受け取る）ですぐ開く
+ * - 第3話を終えるのは、料理を作る・食べる・旅から受け取る（`cook`・`eat`・`receiveTrip`）を全部したとき。
+ *   間の画面だけの手順（図鑑を開く・作った料理を着せ替えに付ける）は、作ったあとならいつでも済むので待たない
+ * - ほったらかしパン（`story: "bread"`）: 第3話を終えたあと、小麦を2つ持っていればこねて（試算は拾う食材を種類で
+ *   分けないので、拾う食材2つで読む。持っているかを見るだけで減らさない）、発酵を待つ（8時間）。待ちが明けたあとの
+ *   開いている回でふたを開け、もう一度待って（2時間）焼くと開く
+ * 物語の会話・歩く・画面だけの手順の秒は数えない（導入クエストの手順の秒に含める仮定。手順は K-77 に重ねてある。VS-12）
+ */
+function storyTick(st) {
+  const S = st.story;
+  if (S.c3 === undefined && st.open.cook && st.seen.has("dispatch")) S.c3 = openStory(st, "c3");
+  if (S.c3 === undefined) return;
+  if (S.c3done === undefined && ["cook", "eat", "receiveTrip"].every((e) => st.seen.has(e))) S.c3done = st.t;
+  if (S.c3done === undefined || S.bread !== undefined) return;
+  if (S.knead === undefined) { if (st.inv.pick >= 2) S.knead = st.t; return; }
+  if (S.lid === undefined) { if (st.t >= S.knead + STORY_WAIT_SEC.ferment) S.lid = st.t; return; }
+  if (st.t >= S.lid + STORY_WAIT_SEC.rest) S.bread = openStory(st, "bread");
+}
+
+function openStory(st, chapter) {
+  for (const r of RECIPES) if (r.story === chapter) st.recipes.add(r.id);
+  st.events.push({ t: st.t, ev: `story:${chapter}` });
+  return st.t;
+}
 
 /* ------------------------------------------------------------ 時間で進むもの */
 
@@ -875,8 +876,8 @@ function sellOneMedia(st) {
 function buyRecipe(st) {
   const k = st.k, lv = lvOf(st, "cook");
   if (!st.open.cook) return 0;
-  // 低い段から。同じ段なら、地域の素材の要らないものから（手元の食材ですぐ作れる）
-  const cand = RECIPES.filter((r) => !st.recipes.has(r.id) && r.tier <= lv).sort((a, b) => a.tier - b.tier || a.reg - b.reg);
+  // 低い段から。同じ段なら、地域の素材の要らないものから（手元の食材ですぐ作れる）。物語で開くレシピは並ばない（V-C03-7）
+  const cand = RECIPES.filter((r) => !st.recipes.has(r.id) && !r.story && r.tier <= lv).sort((a, b) => a.tier - b.tier || a.reg - b.reg);
   for (const r of cand) {
     const price = v(k, "K-33").byTier[r.tier - 1];
     if (st.coins < price + ASSUME.coinReserve) return 0;
@@ -919,6 +920,7 @@ function buyBuffs(st) {
 
 function choose(st, t1, nextGap) {
   const k = st.k, pol = st.persona.policy;
+  storyTick(st);
   // 0. 導入クエストのいまの手順を先にする（手順を見て遊ぶ人）
   const now = introNow(st);
   if (now === "sellShop" && st.open.cook) {
@@ -1093,6 +1095,7 @@ export function simulate(k, persona0, seed) {
     enqueue(st);
     m.unqueued = st.inv.media.length;
     while (adoptPet(st));
+    storyTick(st);
     while (buyRecipe(st));
     sellSurplus(st, false);
     m.picks = st.counts.gather - picks0;

@@ -60,7 +60,6 @@ import {
   starOfSeed,
   starterRecipe,
   stovesOpen,
-  COOK_PROTO,
   RECIPES4,
   STOVES_MAX,
   type CookPlan,
@@ -241,7 +240,7 @@ const showOp = defineOp<{stove: number; i: number}>({
     }
     /* 調理の時計が合図の時刻に届く前には出せない（早く出して1品を縮める道を作らない） */
     if (p.shownAt === null &&
-      cookClock(p, plan, c.now, false) < plan.at[b.i] - COOK_PROTO.earlyMs) {
+      cookClock(p, plan, c.now, false) < plan.at[b.i] - K["K-80"].earlyMs) {
       return {ok: false, why: "early"};
     }
     markShown(s, stoveSlot(b.stove), c.now);

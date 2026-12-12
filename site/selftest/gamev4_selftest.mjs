@@ -44,7 +44,7 @@ const TSC = join(SITE, "node_modules", ".bin", "tsc");
 const V4 = join(SITE, "components", "game", "v4");
 const FILES = ["k.ts", "run.ts", "cook.ts", "photo.ts", "quiz.ts", "quizStock.ts", "log.ts"];
 const SRC = Object.fromEntries(FILES.map((f) => [f, readFileSync(join(V4, f), "utf8")]));
-/** 数の正（K-01〜K-78）。試作の k.ts は写しなので、オーナーが決めた値を片方だけ直していないかを見る */
+/** 数の正（tools/game/v4sim/k.mjs。外した番号は REMOVED）。試作の k.ts は写しなので、オーナーが決めた値を片方だけ直していないかを見る */
 const KSRC = (await import(pathToFileURL(join(ROOT, "tools", "game", "v4sim", "k.mjs")).href)).cloneK();
 
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */

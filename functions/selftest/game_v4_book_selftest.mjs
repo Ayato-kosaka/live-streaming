@@ -181,7 +181,7 @@ function life(env, c = ctx()) {
   const K = env.K;
   const s = env.en.fresh4(c.uid, c.now, ISL);
   s.daily = {day: env.day.day4(c.now), at: c.now, tasks: []};
-  const evs = [...(K["K-04"] ?? []), ...(K["K-77"] ?? [])].map((x) => x.ev);
+  const evs = K["K-77"].map((x) => x.ev);
   s.intro = {done: Object.fromEntries(evs.map((ev) => [ev, c.now])), seen: {}};
   s.hobbies = Object.fromEntries(["travel", "cook", "gourmet", "photo"]
     .map((h) => [h, {at: c.now, by: "level"}]));

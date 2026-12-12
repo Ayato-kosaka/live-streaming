@@ -10,14 +10,16 @@
  * ## 何を見るか
  *
  *   1. **同じ種なら同じ結果**（2回回して突き合わせる）
- *   2. **K-01 からいちばん大きい番号まで欠けずに在る**（`k.mjs`）。試作で確定のものは仮の範囲を持つ
- *   3. **制約と対照が揃っている**: 制約ごとに対照が1つ以上・`k.mjs` が名指す制約が在る・(a)〜(k) が全部制約になっている
+ *   2. **K-01 からいちばん大きい番号まで、外した番号（`REMOVED`）を除いて欠けずに在る**（`k.mjs`）。外した番号は
+ *      使い直さない。試作で確定のものは仮の範囲を持つ
+ *   3. **制約と対照が揃っている**: 制約ごとに対照が1つ以上・`k.mjs` が名指す制約が在る・(a)〜(k) が全部制約になっている。
+ *      どの制約にも効かない K は、ほかに確かめる場所（`check`）を名指す
  *   4. **素の値で全部の制約が合格**（落ちたら 1。数値の仕様 3章と食い違う）
  *   5. **対照が狙いどおりに落ちる**: `BREAK=` の値で、狙った制約が落ち、ほかは落ちない（申告した結びつきだけは一緒に
  *      落ちてよい）。狙いが落ちない対照は、測りが数えていない（2）
  *   6. **数値の仕様の表が揃っている**: `docs/island-game-v4-balance.md` の 2章に全部の K、1章に BAL の全部
  *   7. **試作で確定の値は、仮の範囲の端でも全部の制約が合格する**（`k.mjs` の `edges` を1つずつ当てる。落ちたら 1。
- *      端を持たない試作の値は名前を出す）
+ *      端を持たない試作の値は名前を出す。試算に入らず実装の自己テストで確かめる値〈`check` を持つ〉は別に出す）
  *
  * 対照が効かないときは、数を出さずに 2 で止まる（`docs/island-standards.md` §15。0件はいちばん合格に見える）。
  */
@@ -25,7 +27,7 @@
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { cloneK, K_IDS } from "./k.mjs";
+import { cloneK, K_IDS, REMOVED } from "./k.mjs";
 import { CHECKS, BREAKS, evaluate, runBreak } from "./checks.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -45,19 +47,22 @@ const say = (ok, msg) => console.log(`${ok ? "ok  " : "NG  "} ${msg}`);
 // 2. K-01 からいちばん大きい番号まで
 {
   // K-01 から、いちばん大きい番号まで欠けずに在る（番号は振り直さない。意味が変わった K は新しい番号を足し、古い番号は
-  // `retired`〈廃止予定。実装の手直しで外す〉を付けて残す）
+  // `retired`〈廃止予定。実装の手直しで外す〉を付けて残す。外したら `REMOVED` に移し、その番号は使い直さない）
   const top = Math.max(67, ...K_IDS.map((x) => Number(x.slice(2))));
-  const want = Array.from({ length: top }, (_, i) => `K-${String(i + 1).padStart(2, "0")}`);
+  const want = Array.from({ length: top }, (_, i) => `K-${String(i + 1).padStart(2, "0")}`).filter((x) => !(x in REMOVED));
   const missing = want.filter((x) => !K_IDS.includes(x));
   const extra = K_IDS.filter((x) => !want.includes(x));
   const k = cloneK();
+  /* 外した番号の置き換え先は、いま在る K でなければならない（置き換え先も外したら、行き先を書き直す） */
+  const lost = Object.entries(REMOVED).filter(([, to]) => !K_IDS.includes(to)).map(([id, to]) => `${id}→${to}`);
+  extra.push(...lost);
   const bad = K_IDS.filter((id) => {
     const e = k[id];
     if (!e.what || e.value === undefined || !e.basis) return true;
     if (e.how !== "試算で確定" && e.how !== "試作で確定") return true;
     return e.how === "試作で確定" && !e.range;
   });
-  say(!missing.length && !extra.length && !bad.length, `K の表 ${K_IDS.length} 件（欠け ${missing.length}・余り ${extra.length}・書きかけ ${bad.length}）`);
+  say(!missing.length && !extra.length && !bad.length, `K の表 ${K_IDS.length} 件・外した番号 ${Object.keys(REMOVED).length} 件（欠け ${missing.length}・余り ${extra.length}・書きかけ ${bad.length}）`);
   if (missing.length || extra.length || bad.length) problems.push(`K の表: 欠け ${missing.join(" ")} 余り ${extra.join(" ")} 書きかけ ${bad.join(" ")}`);
 }
 
@@ -69,7 +74,7 @@ const say = (ok, msg) => console.log(`${ok ? "ok  " : "NG  "} ${msg}`);
   const dangling = [...new Set(K_IDS.flatMap((id) => k[id].bal))].filter((b) => !ids.has(b));
   const letters = new Set(CHECKS.map((c) => c.letter).filter(Boolean));
   const lackLetters = "abcdefghijk".split("").filter((x) => !letters.has(x));
-  const unlinked = K_IDS.filter((id) => !k[id].bal.length && id !== "K-36" && !k[id].retired);
+  const unlinked = K_IDS.filter((id) => !k[id].bal.length && !k[id].check && !k[id].retired);
   const ok = !noBreak.length && !dangling.length && !lackLetters.length && !unlinked.length;
   say(ok, `制約 ${ids.size}・対照の無い制約 ${noBreak.length}・在らない制約を名指す K ${dangling.length}・制約になっていない (a)〜(k) ${lackLetters.length}・どの制約にも効かない K ${unlinked.length}`);
   if (!ok) problems.push(`制約と対照: 対照なし ${noBreak.join(" ")} 宙に浮いた名指し ${dangling.join(" ")} 無い項目 ${lackLetters.join(" ")} 効かない K ${unlinked.join(" ")}`);
@@ -110,11 +115,11 @@ if (baseFails.size) problems.push(`素の値で落ちた制約: ${[...baseFails]
 // 7. 仮の範囲の端
 {
   const k0 = cloneK();
-  const tried = [], bad = [], noEdge = [];
+  const tried = [], bad = [], noEdge = [], elsewhere = [];
   for (const id of K_IDS) {
     const e = k0[id];
     if (e.how !== "試作で確定" || e.retired) continue;
-    if (!e.edges) { noEdge.push(id); continue; }
+    if (!e.edges) { (e.check ? elsewhere : noEdge).push(id); continue; }
     for (const edge of e.edges) {
       /* オーナーが確定した欄（fixed）は、端で動かさない（動かすと、確定した値の外を確かめてしまう） */
       const moved = Object.keys(edge).filter((x) => e.fixed?.keys.includes(x));
@@ -127,7 +132,7 @@ if (baseFails.size) problems.push(`素の値で落ちた制約: ${[...baseFails]
       if (fails.length) bad.push(`${id} ${JSON.stringify(edge)} → ${fails.join("・")}`);
     }
   }
-  say(!bad.length, `仮の範囲の端 ${tried.length} 通り（K ${new Set(tried).size} 件）: 落ちた ${bad.length}・端を持たない試作の値 ${noEdge.join("・") || "なし"}`);
+  say(!bad.length, `仮の範囲の端 ${tried.length} 通り（K ${new Set(tried).size} 件）: 落ちた ${bad.length}・端を持たない試作の値 ${noEdge.join("・") || "なし"}・実装の自己テストで確かめる値 ${elsewhere.join("・") || "なし"}`);
   if (bad.length) problems.push(`仮の範囲の端で落ちた: ${bad.join(" / ")}`);
 }
 

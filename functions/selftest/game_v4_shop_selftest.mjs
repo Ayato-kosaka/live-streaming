@@ -188,7 +188,7 @@ function quiet(env, {open = ["travel", "gourmet", "photo"], coins = 5000, c = ct
   const K = env.K;
   const s = env.en.fresh4(c.uid, c.now);
   s.daily = {day: env.day.day4(c.now), at: c.now, tasks: []};
-  s.intro = {done: Object.fromEntries(K["K-04"].map((x) => [x.ev, c.now])), seen: {}};
+  s.intro = {done: Object.fromEntries(K["K-77"].map((x) => [x.ev, c.now])), seen: {}};
   s.coins = coins;
   if (travelLv) s.xp = {...s.xp, travel: K["K-51"].cum[travelLv - 1]};
   const out = me(env, s, c);

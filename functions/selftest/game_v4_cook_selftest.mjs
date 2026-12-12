@@ -413,7 +413,7 @@ add("CK-2 コンロははじめ3台（K-70 の最初の段）で、島の発展�
 });
 
 add("CK-3 3台を並行して回す: 合図はコンロごとに出て、1台で押す・逃す・離れて戻るは、ほかのコンロに響かない。離れているあいだ、合図の出ていないコンロは次の合図の手前で止まって待ち、合図の残っていないコンロはできあがり、出ていた合図は逃した扱い（V-C03-8・V-C03-11・V-X08-4）", (env) => {
-  const hold = env.cook.COOK_PROTO.holdMs;
+  const hold = env.K["K-80"].holdMs;
   let s = cook(env, {bag: stock(env, BREAD, 3)});
   const t0 = [T0, T0 + 1000, T0 + 2000];
   for (const no of [1, 2, 3]) {
@@ -671,7 +671,7 @@ add("RS-1 途中で離れて戻っても、同じコンロの1品を続きから
 
 add("RS-2 合図が出ていたあいだに離れて戻ると、その合図は逃した扱い（失敗）。合図の出ていないあいだに離れると、時計は次の合図の手前で止まって待ち、戻ってから合図を出す。合図が残っていなければ、離れていてもできあがる（V-C03-11・V-X08-4）", (env) => {
   const K = env.K;
-  const hold = env.cook.COOK_PROTO.holdMs;
+  const hold = env.K["K-80"].holdMs;
   const s0 = cook(env, {xp: xpOf(K, 6), recipes: [BIG], bag: stock(env, BIG, 1)});
   const a = act(env, s0, {type: "cook.start", stove: 1, recipe: BIG});
   const {at, durMs} = pl(a.s).plan;
@@ -718,7 +718,7 @@ add("RS-3 出した合図の締め切り（出した時刻 + 猶予 + 通信の�
   const shownAt = T0 + plan.at[0];
   const b = act(env, a.s, {type: "cook.show", stove: 1, i: 0}, ctx({now: shownAt}));
   need(pl(b.s).shownAt === shownAt, "出した時刻をサーバーの時計で控えない");
-  const due = shownAt + graceWant(env.K, 1) + env.cook.COOK_PROTO.netMs;
+  const due = shownAt + graceWant(env.K, 1) + env.K["K-80"].netMs;
   const onDue = me(env, b.s, ctx({now: due}));
   need(pl(onDue).steps.length === 0 && pl(onDue).shownAt === shownAt, "締め切りの前に逃した扱いにした");
   const after = me(env, b.s, ctx({now: due + 1}));
@@ -730,7 +730,7 @@ add("RS-3 出した合図の締め切り（出した時刻 + 猶予 + 通信の�
 
 add("RS-4 押した言い分には限りを置く: 合図の時刻より前には出せず、出していない合図は押せず、順番を飛ばせず、合図より前・前に押した時刻より前の時刻は断る。出し直しで締め切りを延ばせない。できあがる前には終えられない（V-X08-2）", (env) => {
   const K = env.K;
-  const early = env.cook.COOK_PROTO.earlyMs;
+  const early = env.K["K-80"].earlyMs;
   const s0 = cook(env, {xp: xpOf(K, 6), recipes: [BIG], bag: stock(env, BIG, 1)});
   const a = act(env, s0, {type: "cook.start", stove: 1, recipe: BIG});
   const {at} = pl(a.s).plan;
@@ -1004,9 +1004,9 @@ add("STORY-2 レシピを1つ開く関数（openStoryRecipe）は、印のある
   return true;
 });
 
-/* ---------------- 行動の数え（K-04・V-G02） ---------------- */
+/* ---------------- 行動の数え（K-77・V-G02） ---------------- */
 
-add("EV-1 成功した調理は cook（最初のレシピでなければ cook2 も）として数え、失敗は数えない。買う・食べる・売るも、その行動として数える（K-04）", (env) => {
+add("EV-1 成功した調理は cook（最初のレシピでなければ cook2 も）として数え、失敗は数えない。買う・食べる・売るも、その行動として数える（K-77）", (env) => {
   const seen = (s, ev) => s.intro?.seen?.[ev] ?? 0;
   /* 最初のレシピは K-66 の料理（レーズンとくるみのパン）。物語で開いたパンは2つ目のレシピ */
   const s0 = cook(env, {bag: stockAll(env, [[STARTER, 2], [BREAD, 1]]), recipes: [STARTER, BREAD]});
@@ -1217,7 +1217,7 @@ add("PROTO-1 合図の数・1品の長さ・合図の時刻・猶予・星の式
     same(ck.signalsByLevel, K["K-68"].signalsByLevel) && ck.graceSec === K["K-69"].baseSec &&
     ck.widenLv2 === K["K-69"].widenLv2 && ck.widenLv10 === K["K-69"].widenLv10 && ck.stoves === K["K-70"].byTier[0] &&
     same(ck.starDist, K["K-71"].starDist) && ck.highPerLevel === K["K-71"].highPerLevel &&
-    P.COOK_HOLD_MS === env.cook.COOK_PROTO.holdMs, "試作の値が K と違う");
+    P.COOK_HOLD_MS === env.K["K-80"].holdMs, "試作の値が K と違う");
   for (let level = 1; level <= K["K-68"].signalsByLevel.length; level++) {
     const n = P.signalsFor(ck, level);
     const dur = P.dishMs(ck, n);
@@ -1326,10 +1326,10 @@ const breaks = {
       "const stop = left ? Infinity : plan.durMs;"),
     red: ["CK-3", "RS-2", "PROTO-1"]},
   "rs-deadline": {why: "出した合図に締め切りを置かない",
-    patches: B("game/v4/cook", "return shownAt + x.grace + exports.COOK_PROTO.netMs;", "return null;"),
+    patches: B("game/v4/cook", "return shownAt + x.grace + k_gen_1.K[\"K-80\"].netMs;", "return null;"),
     red: ["CK-3", "RS-3"]},
   "rs-early": {why: "合図の時刻より前でも、合図を出せる",
-    patches: B("game/v4/parts/cook", "< plan.at[b.i] - cook_1.COOK_PROTO.earlyMs) {", "< -1) {"),
+    patches: B("game/v4/parts/cook", "< plan.at[b.i] - k_gen_1.K[\"K-80\"].earlyMs) {", "< -1) {"),
     red: ["CK-3", "RS-4"]},
   "rs-noshow": {why: "出していない合図も押せる",
     patches: B("game/v4/parts/cook", "if (p.shownAt === null || b.t < floor || early) {", "if (b.t < floor || early) {"),

@@ -277,16 +277,15 @@ function clone<T>(v: T): T {
 }
 
 /**
- * **始めた人の書類**（表1-3 の形。`v` は 4）。はじめの配りもの（V-B04-3）のコイン（K-66）と、
- * 最初のレシピとその材料（段5。`cook.ts` の `giveStarter`）を渡す。
+ * **書類の形の素**（表1-3 の形。`v` は 4）。欄は全部そろっていて、持ち物とコインは空。
+ * 始めた人の書類（`fresh4`）と、欄の欠けた書類をそろえる（`fill4`）の両方がここから組む
+ * （形を2か所に書かない。片方だけに欄を足すと、欠けた人の画面だけが崩れる）。
  * @param {string} uid 本人
  * @param {number} now いま
- * @param {string} island 章の島（はじめの配りものを置く先。持ち物は章をまたいで書類の直下に持つ。U-06）
  * @return {Life4} 書類
  */
-export function fresh4(uid: string, now: number,
-  island: string = LEDGER_PREFIX): Life4 {
-  const s: Life4 = {
+export function blank4(uid: string, now: number): Life4 {
+  return {
     island: LEDGER_PREFIX,
     uid,
     made: now,
@@ -312,7 +311,7 @@ export function fresh4(uid: string, now: number,
     decks: {},
     intro: {done: {}, seen: {}},
     story: {done: {}},
-    coins: K["K-66"].coins,
+    coins: 0,
     bag: {},
     bagAt: {},
     stamina: {v: K["K-11"], at: now},
@@ -323,8 +322,81 @@ export function fresh4(uid: string, now: number,
     local: {},
     stall: {day: "", n: 0, sold: 0, coins: 0},
   };
+}
+
+/**
+ * **始めた人の書類**（表1-3 の形。`v` は 4）。はじめの配りもの（V-B04-3）のコイン（K-66）と、
+ * 最初のレシピとその材料（段5。`cook.ts` の `giveStarter`）を渡す。
+ * @param {string} uid 本人
+ * @param {number} now いま
+ * @param {string} island 章の島（はじめの配りものを置く先。持ち物は章をまたいで書類の直下に持つ。U-06）
+ * @return {Life4} 書類
+ */
+export function fresh4(uid: string, now: number,
+  island: string = LEDGER_PREFIX): Life4 {
+  const s = blank4(uid, now);
+  s.coins = K["K-66"].coins;
   giveStarter(s, island, now);
   return s;
+}
+
+/**
+ * 中まで欄をそろえる欄（決まった欄を持つもの）。ほかの入れ物の欄（`dex`・`bag` など。鍵が人ごとに違う）は、
+ * 入れ物であることだけをそろえる
+ */
+const STRUCT4 = new Set(["xp", "wear", "intro", "story", "stamina", "edit",
+  "stall"]);
+
+/**
+ * 素の欄と同じ種類の値か。素が null の欄（`wear.item`・`wear.pet`）は、null か字なら同じとみなす。
+ * @param {unknown} v 書類の値
+ * @param {unknown} d 素の値
+ * @return {boolean} 同じ種類なら true
+ */
+function sameKind(v: unknown, d: unknown): boolean {
+  if (d === null) return v === null || typeof v === "string";
+  if (Array.isArray(d)) return Array.isArray(v);
+  if (isObj(d)) return isObj(v);
+  if (typeof d === "number") return typeof v === "number" && Number.isFinite(v);
+  return typeof v === typeof d;
+}
+
+/**
+ * **欄の欠けた書類・形の違う欄を、素の形にそろえる。**（再発防止。2026-12-11 の
+ * 「画面が一部しか表示されない」の調べで、Ver.4 の読み出しは欄が欠けても落ちないが、
+ * コイン・島民経験値・持つ位置が欠けた人には、画面に返す形からその欄ごと消えると分かった）
+ * 値の入っている欄は触らない。欠けた欄・種類の違う欄だけを素の値（空・0・決まった位置）にする。
+ * はじめの配りもの（コイン K-66・最初のレシピ）は配らない（作り直しで2度配らない）。
+ * 今日のデイリーが壊れていれば捨てる（取引の頭の `ensureDaily` が作り直す）。
+ * @param {Life4} s 書類の写し（書き換える）
+ * @param {string} uid 本人
+ * @param {number} now いま
+ * @return {number} そろえた欄の数
+ */
+export function fill4(s: Life4, uid: string, now: number): number {
+  const t = s as unknown as Json;
+  const base = blank4(uid, now) as unknown as Json;
+  let n = 0;
+  for (const [k, d] of Object.entries(base)) {
+    if (!sameKind(t[k], d)) {
+      t[k] = clone(d);
+      n++;
+      continue;
+    }
+    if (!STRUCT4.has(k)) continue;
+    const cur = t[k] as Json;
+    for (const [k2, d2] of Object.entries(d as Json)) {
+      if (sameKind(cur[k2], d2)) continue;
+      cur[k2] = clone(d2);
+      n++;
+    }
+  }
+  if (t.daily !== undefined &&
+    !(isObj(t.daily) && Array.isArray(t.daily.tasks))) {
+    delete t.daily;
+    n++;
+  }
+  return n;
 }
 
 /* ======================================================= 行動の数え */
@@ -445,6 +517,7 @@ export function prepare(raw: Json | null, c: Ctx4, reg: Reg4): Life4 | null {
     return null;
   } else {
     s = clone(raw) as unknown as Life4;
+    fill4(s, c.uid, c.now);
   }
   const p = noProgress();
   const lv0 = residentLevel(s.residentXp);
