@@ -11,11 +11,11 @@
                **件数はここに書かない**——足した日に古くなる。焼くと最後に数が出る |
 | `fill.json`  | 料理の豚／酒／肉と、見どころの入場料 |
 | `taste.json` | **あやとの好み。議事録から実測したもの**（全件、本人の発言の引用つき） |
-| `places.json`| 地図の日本語の札と、料理・土産がひもづく実在の店・市場 |
+| `places.json`| 料理・土産がひもづく実在の店・市場 |
 
-出すのは `site/content/bulgaria.ts` と `site/content/bulgaria/map.json`。
+出すのは `site/content/bulgaria.ts` だけ。
 
-## 地図は節ごとに3枚（2026-11-13）
+## 地図はマイマップ（2026-11-13。#1193・#1194）
 
 あやと（ソフィア滞在中）:
 
@@ -24,9 +24,9 @@
 > 日本語のマップに変えてほしいです。Googleマップが使いやすかった。
 > でアルクコースのセクションはいらないです。
 
-地の絵（`city.png`）は1枚のまま、**切り抜く枠だけを節ごとに変える。**
-載る数が減れば縮尺が上がり、**日本語の札を置く場所ができる**（`place_labels`）。
-札が1枚でも重ならずに置けなければ、**焼かずに落ちる。**
+地図は節ごとに3枚の **Google マイマップ**（`docs/mymaps.md`）。ここが焼くのは、その id と
+開いた時点の中心・縮尺（`BG_MYMAPS`）だけ。**前の形（OSM のタイルを合成した絵に、日本語の札を
+重ならないように置く仕掛け）は 2026-12-12 に消した**——マイマップに替えてから1か月、戻す話が出なかったため。
 
 **歩くコースは焼いていない。** 材料（`fill.json` の `course`）は残してある
 ——理由はあちらの `_course_why`。
@@ -69,7 +69,6 @@ from maps_link import search as maps_search  # noqa: E402  Google マップの�
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "python" / "data" / "bulgaria"
 OUT_TS = ROOT / "site" / "content" / "bulgaria.ts"
-OUT_MAP = ROOT / "site" / "content" / "bulgaria" / "map.json"
 
 #: Google マイマップの埋め込みの id（`docs/mymaps.md`）。
 #: **面に直書きしない。** 3枚の地図は材料から焼いた CSV を取り込んで作ってあり、
@@ -85,14 +84,12 @@ FILL = json.loads((SRC / "fill.json").read_text(encoding="utf-8"))
 _PH = SRC / "photos.json"
 PHOTOS = json.loads(_PH.read_text(encoding="utf-8")) if _PH.exists() else {}
 
-#: 本物の街の地図（OpenStreetMap のタイルを合成したもの）。
-#: `python/build_bulgaria_map.py` が焼く。**無ければ自前の丸だけの絵に落ちる**
-_TL = SRC / "tiles.json"
-TILES = json.loads(_TL.read_text(encoding="utf-8")) if _TL.exists() else None
+#: 中心部の枠（緯度経度）。**この中に入る見どころ・店だけに記号を振り、外は「中心から◯km」で出す。**
+#: 前の街の地図（OSM のタイルを合成した絵。2026-12-12 に消した）が写していた範囲をそのまま持つ——
+#: 枠を変えると、一覧の記号（A・B・C…）と「中心から◯km」の出る件が動くため
+CENTER_BOX = {"west": 23.308625, "east": 23.334115, "south": 42.69026, "north": 42.703139}
 
-#: 地図の日本語の札と、料理・土産がひもづく実在の店・市場。
-#: あやと（2026-11-13）:「マップが日本語じゃなくて見にくい」。
-#: OSM のタイルに焼かれた字はブルガリア語のままなので、**こちらの札を日本語で描く。**
+#: 料理・土産がひもづく実在の店・市場
 PLACES = json.loads((SRC / "places.json").read_text(encoding="utf-8"))
 
 #: Google マップの検索に足す街の名前（現地の字）と、足さない見どころ（街の外にあるもの）
@@ -137,125 +134,6 @@ def near_maps(d: dict) -> str:
     検索は店を並べるだけで、どれかを選んで渡してはいない。
     """
     return maps_search(first_name(d.get("cyr", ""), d.get("roman", "")), CITY)
-
-
-# ---------------------------------------------------------------------------
-# 地図の札（日本語）を、重ならない場所へ置く
-#
-# **寸法の単位は地図の目盛り（viewBox）で、画素ではない。** SVG はまるごと同じ
-# 倍率で縮むので、**ここで重なっていなければ、どの画面幅でも重ならない。**
-# 画素で考えるのは「スマホで何 px に見えるか」を決める下の3つだけ。
-# ---------------------------------------------------------------------------
-
-#: 札の字が、横 430px のスマホで何 CSS px に見えるか
-LABEL_PX = 10.0
-#: そのときの地図の幅（430 − 左右の余白 16px ずつ）
-MAP_CSS_W = 398.0
-#: ピンの丸の半径（CSS px）
-PIN_PX = 13.0
-
-#: 札を置きにいく向き。**右・左・下・上を先に試す**——斜めは線が長くなって読みにくい。
-#: 角度は SVG の座標なので、90度が「下」
-_DIRS = [0, 180, 90, 270, 30, 150, 210, 330, 60, 120, 240, 300,
-         15, 165, 195, 345, 45, 135, 225, 315, 75, 105, 255, 285]
-
-
-def text_units(s: str, font: float) -> float:
-    """札の字の幅。**全角は1em・半角は0.5em**で見積もる（日本語の札なのでほぼ全角）"""
-    return sum(0.5 if 0x20 <= ord(ch) <= 0x7e else 1.0 for ch in s) * font
-
-
-def _hit(a, b, m=0.0) -> bool:
-    """2つの矩形が（余白 m ぶん膨らませて）ぶつかるか"""
-    return not (a[0] >= b[2] + m or a[2] <= b[0] - m
-                or a[1] >= b[3] + m or a[3] <= b[1] - m)
-
-
-def place_labels(pins, box, font, pin_r) -> bool:
-    """札を、どれとも重ならない場所に置く。**1つでも置けなければ False。**
-
-    置けなかったぶんを「札なし」で出すことはしない——地図の上で名前が読めないピンは、
-    あやとが現地で見ても何なのか分からない。呼ぶ側が縮尺か字の大きさを変えて測り直す。
-    """
-    pad = 0.38 * font
-    gap = pin_r + 0.30 * font
-    taken = [(p["x"] - pin_r, p["y"] - pin_r, p["x"] + pin_r, p["y"] + pin_r)
-             for p in pins]
-    for p in sorted(pins, key=lambda q: (q["prio"], q["id"])):
-        w = text_units(p["text"], font) + 2 * pad
-        h = font * 1.5
-        got = None
-        for far in (1.0, 1.8, 2.8, 4.0):
-            for a in _DIRS:
-                ux, uy = math.cos(math.radians(a)), math.sin(math.radians(a))
-                # 札の「手前の辺」がピンから gap×far だけ離れる位置に、箱の中心を置く
-                t = far * gap + (abs(ux) * w + abs(uy) * h) / 2
-                cx2, cy2 = p["x"] + ux * t, p["y"] + uy * t
-                r = (cx2 - w / 2, cy2 - h / 2, cx2 + w / 2, cy2 + h / 2)
-                if r[0] < box[0] or r[1] < box[1] or r[2] > box[2] or r[3] > box[3]:
-                    continue
-                if any(_hit(r, q, 0.12 * font) for q in taken):
-                    continue
-                got = (r, far)
-                break
-            if got:
-                break
-        if not got:
-            return False
-        r, far = got
-        taken.append(r)
-        p.update(lx=round(r[0], 1), ly=round(r[1], 1),
-                 lw=round(w, 1), lh=round(h, 1),
-                 lcx=round((r[0] + r[2]) / 2, 1), lcy=round((r[1] + r[3]) / 2, 1),
-                 lead=far > 1.0)
-    return True
-
-
-def _fit_box(pins, W, H, mx, my, aspect, min_w):
-    """ピンを囲む切り抜きの枠。**絵の外にはみ出さない**ように寄せる"""
-    xs = [p["x"] for p in pins]
-    ys = [p["y"] for p in pins]
-    w = max(max(xs) - min(xs) + 2 * mx, min_w)
-    h = max(ys) - min(ys) + 2 * my
-    if w / h < aspect:
-        w = h * aspect
-    else:
-        h = w / aspect
-    if w > W:
-        w, h = W, W / aspect
-    if h > H:
-        h, w = H, min(W, H * aspect)
-    cx2 = (min(xs) + max(xs)) / 2
-    cy2 = (min(ys) + max(ys)) / 2
-    x0 = min(max(cx2 - w / 2, 0.0), W - w)
-    y0 = min(max(cy2 - h / 2, 0.0), H - h)
-    return x0, y0, w, h
-
-
-def bake_map(pins, W, H, art, far, aspect=1.15, min_w=520.0):
-    """節ひとつぶんの地図。
-
-    **節ごとに、その節の場所だけを載せる**（あやと 2026-11-13）。ピンが減ったぶん
-    縮尺を上げられるので、日本語の札を置く場所ができる。
-
-    札が置けなければ、**字を少しずつ小さく・枠を少しずつ広く**して測り直す。
-    それでも置けなければ呼び出し側に None を返す（焼かずに落ちる）。
-    """
-    for shrink in (1.0, 0.94, 0.88, 0.82, 0.76, 0.70):
-        for grow in (1.0, 1.15, 1.3, 1.5):
-            x0, y0, w, h = _fit_box(pins, W, H, 60.0 * grow, 40.0 * grow,
-                                    aspect, min_w * grow)
-            font = LABEL_PX * shrink * w / MAP_CSS_W
-            pin_r = PIN_PX * w / MAP_CSS_W
-            box = (x0 + 0.2 * font, y0 + 0.2 * font,
-                   x0 + w - 0.2 * font, y0 + h - 0.2 * font)
-            trial = [dict(p) for p in pins]
-            if place_labels(trial, box, font, pin_r):
-                return {"x": round(x0, 1), "y": round(y0, 1),
-                        "w": round(w, 1), "h": round(h, 1),
-                        "font": round(font, 2), "r": round(pin_r, 2),
-                        "art": art, "pins": trial, "far": far}
-    return None
 
 
 #: 写真の欄。**出どころ（`cm`）と撮った人（`by`）とライセンス（`lic`）を必ず連れてくる。**
@@ -313,7 +191,7 @@ def main() -> None:
         spots.append({**s, "fee": g.get("fee", ""), "feesrc": g.get("src", ""),
                       "maps": spot_maps(s),
                       **photo_of("spots", s["name"])})
-    # 距離は下で地図を組むときに出す（同じ計算を2回書かない）
+    # 距離は下でまとめて出す（同じ計算を2回書かない）
     for d in F["food"]:
         g = fill_food[d["jp"]]
         # **豚と酒は事実として持つ**（好みの印にしない。#1228）
@@ -328,18 +206,8 @@ def main() -> None:
         buy.append({**x, "alcohol": x["what"] in alcohol, "near": near_maps(x),
                     **photo_of("buy", x["what"])})
 
-    # ---- 街の地図。**緯度経度から座標を出すのはここだけ。**
+    # ---- 中心からの距離と、中心部の枠。**緯度経度から距離を出すのはここだけ。**
     # 面の側で出し直さない（`python/build_world_route.py` の国の寄りの地図と同じ決まり）
-    #
-    # ## 節ごとに1枚（2026-11-13・あやと）
-    #
-    # > 見たいもの、食べたいもの、買いたいもののところにマップを入れてほしくて、
-    # > どこにあるのか分かるようにしてほしい
-    #
-    # 1枚の地図に全部を載せるのをやめた。**節ごとに、その節の場所だけ**を載せる。
-    # 載るものが減れば縮尺を上げられて、**日本語の札を置く場所ができる。**
-    # 地の絵（`city.png`）は3枚で共有し、切り抜く枠だけを変える——
-    # 絵を3枚焼くと、読む人が3枚ぶん払うことになる。
     c = F["center"]
     # 1.5km 四方の狭い範囲なので、経度を cos(緯度) で縮めれば十分に合う
     k = math.cos(math.radians(c["lat"]))
@@ -349,40 +217,22 @@ def main() -> None:
         return math.hypot((s["lat"] - c["lat"]) * 111.0,
                           (s["lon"] - c["lon"]) * 111.0 * k)
 
-    if not TILES:
-        raise SystemExit("地図の絵が無い（python3 python/build_bulgaria_map.py）")
+    def in_center(s) -> bool:
+        """中心部の枠（`CENTER_BOX`）の中に入っているか。**外のものには記号を振らない**"""
+        b = CENTER_BOX
+        return b["west"] <= s["lon"] <= b["east"] and b["south"] <= s["lat"] <= b["north"]
 
-    # web-mercator。**緯度を線形で割らない**（焼いたほうと同じ式にする）
-    def _merc(lat):
-        return math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
-
-    T, W, H = TILES, float(TILES["w"]), float(TILES["h"])
-    _ny, _sy = _merc(T["north"]), _merc(T["south"])
-
-    def at(s):
-        return (round((s["lon"] - T["west"]) / (T["east"] - T["west"]) * W, 1),
-                round((_ny - _merc(s["lat"])) / (_ny - _sy) * H, 1))
-
-    def on_art(s) -> bool:
-        """地の絵の中に入っているか。**外のものはピンにしない**
-        （絵の無いところに印だけ置くと、どこを指しているのか読めない）"""
-        x, y = at(s)
-        return 0 <= x <= W and 0 <= y <= H
-
-    art = {"png": T["png"], "png2x": T.get("png2x", ""), "w": W, "h": H,
-           "credit": T["attribution"], "licence": T["licence"]}
-
-    # ---- 見どころ。**中心から1km の中だけ**を街の地図に載せる。
+    # ---- 見どころ。**中心から1km の中だけ**に記号を振る。
     # 外へ広げるほど中心の印が潰れる——リラ修道院（62km）まで入れた最初の版は
     # 1000x10359 の紙になった。**1.0 は恣意的な線ではない**: 距離を並べると
     # 0.95km（ネフスキー大聖堂）と 1.34km（NDK）のあいだに切れ目がある
     WALK_KM = 1.0
-    near = [s for s in spots if km(s) <= WALK_KM and on_art(s)]
-    # **近い順。** 絵の下に出す1行が「近いものから」で読めるようにする
+    near = [s for s in spots if km(s) <= WALK_KM and in_center(s)]
+    # **近い順。** 地図の下に出す1行が「近いものから」で読めるようにする
     # **同着は名前で切る。** 並びが入力の順に左右されると、同じ材料から
     # 違う焼き上がりが出て、凍りの見張りが字面の差を「新しくなった」と読む
     far = sorted(({**s, "km": round(km(s), 1)} for s in spots
-                  if km(s) > WALK_KM or not on_art(s)),
+                  if km(s) > WALK_KM or not in_center(s)),
                  key=lambda s: (s["km"], s["name"]))
 
     # ---- 記号（A・B・C…）。**一覧と地図が同じ字で対応する**のが、るるぶの要。
@@ -394,10 +244,6 @@ def main() -> None:
 
     # ---- 店・市場。**`where` に名前の出てくるものだけ**をピンにする。
     # 「どのレストランにもある」を1軒に落とすと、現地で探して見つからない
-    labels = PLACES["labels"]
-    miss_l = [s["name"] for s in spots if s["name"] not in labels]
-    if miss_l:
-        raise SystemExit("地図の札が無い見どころ: %s" % miss_l[:5])
     by_spot = {s["name"]: s for s in spots}
     places = []
     for i, p in enumerate(PLACES["places"]):
@@ -413,7 +259,7 @@ def main() -> None:
                        "roman": p.get("roman", ""), "what": p["what"],
                        "lat": lat, "lon": lon, "maps": place_maps(p),
                        "km": round(km({"lat": lat, "lon": lon}), 1),
-                       "on": on_art({"lat": lat, "lon": lon})})
+                       "on": in_center({"lat": lat, "lon": lon})})
     by_key = {p["key"]: p for p in places}
 
     def tie(table: dict, rows: list, key: str):
@@ -433,50 +279,7 @@ def main() -> None:
 
     used_eat = tie(PLACES["food"], food, "jp")
 
-    def map_of(keys, prio_of):
-        """節ひとつぶんの地図。**絵の中に入るものだけ**をピンにして、外は下の一覧へ"""
-        seen, pins, out_far = set(), [], []
-        for key in keys:
-            if key in seen:
-                continue
-            seen.add(key)
-            p = by_key[key]
-            if p["on"]:
-                x, y = at(p)
-                pins.append({"id": p["key"], "letter": str(p["n"]), "name": p["label"],
-                             "label": p["label"],
-                             "text": "%d %s" % (p["n"], p["label"]),
-                             "mark": "place", "star": 0,
-                             "x": x, "y": y, "prio": prio_of(p)})
-            else:
-                out_far.append({"name": p["label"], "km": p["km"], "maps": p["maps"]})
-        return pins, out_far
-
-    maps = {}
-    see_pins = [{"id": s["roman"], "letter": s["letter"], "name": s["name"],
-                 "label": labels[s["name"]],
-                 # **札にも記号を入れる。** 丸が近いと、どの札がどの丸のものか
-                 # 近さだけでは決まらない（実際に読めない組が出た）
-                 "text": "%s %s" % (s["letter"], labels[s["name"]]),
-                 "mark": "spot", "star": s["rank"],
-                 "x": at(s)[0], "y": at(s)[1], "prio": s["rank"]} for s in near]
-    maps["see"] = bake_map(
-        see_pins, W, H, art,
-        [{"name": s["name"], "km": s["km"], "maps": s["maps"]} for s in far])
-    eat_pins, eat_far = map_of(used_eat, lambda p: p["n"])
-    maps["eat"] = bake_map(eat_pins, W, H, art, eat_far)
     used_buy = tie(PLACES["buy"], buy, "what")
-    buy_pins, buy_far = map_of(used_buy, lambda p: p["n"])
-    maps["buy"] = bake_map(buy_pins, W, H, art, buy_far)
-
-    stuck = [n for n, m in maps.items() if m is None]
-    if stuck:
-        raise SystemExit("札が重ならずに置けない地図: %s" % stuck)
-
-    OUT_MAP.parent.mkdir(parents=True, exist_ok=True)
-    OUT_MAP.write_text(json.dumps(
-        {"art": art, "center": c, "maps": maps},
-        ensure_ascii=False, indent=1), encoding="utf-8")
 
     ts = ['/** ソフィアの調べた事実（`/travel/bulgaria/sofia` の材料）。',
           ' *',
@@ -620,10 +423,6 @@ def main() -> None:
     print("焼いた %s（見どころ %d・食べもの %d／豚あり %d・酒 %d）"
           % (OUT_TS.name, len(spots), len(food),
              sum(1 for x in food if x["pork"]), sum(1 for x in food if x["alcohol"])))
-    print("焼いた %s（%s）" % (OUT_MAP.name, "／".join(
-        "%s ピン%d本・札%d枚・地図に入らないもの%d件"
-        % (n, len(m["pins"]), sum(1 for p in m["pins"] if p.get("lw")), len(m["far"]))
-        for n, m in maps.items())))
 
 
 if __name__ == "__main__":
