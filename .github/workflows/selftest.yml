@@ -204,6 +204,18 @@ jobs:
         working-directory: functions
         run: npm ci --no-audit --no-fund
 
+      # **`functions/lib/` を、見張りを並べる前に1回だけ書き出す。**
+      #
+      # `functions/selftest/game_harness.mjs` は、見張り1本ごとに `tsc -b` を回してから `lib/` を読む。
+      # 回し役は CPU の数だけ見張りを並べるので、`lib/` がまだ無いと、何本もの `tsc -b` が同時に
+      # `lib/` を書き、ほかの見張りが**書きかけの `lib/` を読む**。2026-12-12 に PR #1806 で
+      # `game_v4_gourmet` が1本だけ赤になり（手元では5回とも緑、再実行も緑）、手元で `lib/` を消して
+      # 並べて回すと `game_v4_cook` でも同じ形の赤が出た。
+      # ここで書き出しておけば、見張りの `tsc -b` は「もう新しい」と判断して何も書かない
+      - name: functions の lib を1回だけ書き出す（見張りが並んで書きかけの lib を読み合わないように）
+        working-directory: functions
+        run: node_modules/.bin/tsc -b
+
       # 回し役は `--only-drill` を渡さなくても対照を先に回す。
       # ここで**別の step として**もう一度回しておくのは、対照が外れた回に
       # 「どこで落ちたか」がログの先頭で分かるようにするため

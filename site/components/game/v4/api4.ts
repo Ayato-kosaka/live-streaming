@@ -42,6 +42,45 @@ export type View4 = {
   travel: Travel4;
   /** 試しの書類のときだけ（押せる行動の並び） */
   trial?: { events: string[] } | null;
+  /** 物語（`story.ts` の `storyView`。物語の部品が入る前の口は返さない） */
+  story?: Story4;
+};
+
+/** 物語の章のいまの手順（`story.ts` の `StoryStep4`） */
+export type StoryStep4 = {
+  chapter: string;
+  step: string;
+  /** 待つ手順なら、待ちの締め切りの時刻（サーバーの時計） */
+  until: number | null;
+  /** 導入クエストの手順なら、その進み（料理を40回作るの「12/40」） */
+  progress?: { n: number; need: number };
+  /** 3択の問いなら、選択肢（正解は返らない） */
+  choices?: string[];
+};
+
+/** 物語の欄（`story.ts` の `StoryView4`） */
+export type Story4 = {
+  /** いまのメインの章（第7話まで終えていれば null） */
+  chapter: string | null;
+  /** その章が始まっているか（段の趣味が開いていなければ false） */
+  ready: boolean;
+  /** 始まっていなければ、段の趣味が開く島民レベル */
+  level: number | null;
+  /** いまのメインの章のいまの手順 */
+  step: StoryStep4 | null;
+  /** 始まっていて、まだ終えていない章（パンを含む）と、それぞれのいまの手順 */
+  open: StoryStep4[];
+  /** 終えた章 */
+  done: string[];
+};
+
+/** 物語の手順を1つ進めた結果（`story.ts` の `Stepped4`。`got.story`） */
+export type Stepped4 = {
+  chapter: string;
+  step: string;
+  recipe?: string;
+  finished: boolean;
+  sealed: string[];
 };
 
 /** 採集ポイントの種類（拾う・揺する。揺するの中に掘るがある） */
