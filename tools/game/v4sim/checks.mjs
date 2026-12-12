@@ -13,11 +13,14 @@ import { v, cloneK } from "./k.mjs";
 import { RECIPES, LANDMARKS, STREETS, CITIES } from "./content.mjs";
 import {
   simulate, rng, ASSUME, DAY, hobbyLevel, starCap, dishValue, editReward, cookOutcome, cookSec, quizStar, dineSec,
-  shotStar, photoStar, photoSec, editSec, landmarkPool, dishPool,
+  shotStar, photoStar, photoSec, editSec, landmarkPool, dishPool, levelBonus,
 } from "./sim.mjs";
 
 export const SEEDS = [1, 2, 3];
 const MC = 4000;
+
+/** 旅歩きのレベルの上乗せ（K-22 の levelBonus。V-C02-7）の、いちばん大きい数（上限のレベルまで） */
+const maxLevelBonus = (k) => Math.max(0, ...Array.from({ length: v(k, "K-51").cap }, (_, i) => levelBonus(k, i + 1)));
 
 /* ------------------------------------------------------------ 遊ぶ人の型（0章） */
 
@@ -180,7 +183,8 @@ export const CHECKS = [
       const photo = Math.max(0, o.recoverMin * 60 - o.count * photoSec());
       const dine = Math.max(0, f.recoverMin * 60 - f.streets * f.seatsPerStreet * dineSec(k));
       const w = Math.max(photo, dine);
-      return { value: `撮影 ${photo}秒・入店 ${dine}秒`, ok: w <= v(k, "K-64").mediaWaitMaxSec };
+      /* 1問の秒（K-34）は小数を持つので、字にするときだけ 0.1秒に丸める（判定は丸めない） */
+      return { value: `撮影 ${+photo.toFixed(1)}秒・入店 ${+dine.toFixed(1)}秒`, ok: w <= v(k, "K-64").mediaWaitMaxSec };
     },
   },
   {
@@ -226,7 +230,7 @@ export const CHECKS = [
   {
     id: "BAL-07", axis: "素材", letter: "d",
     title: "旅歩きと基本採集の、どちらかが常に得にならない",
-    persona: "P6G と計算", metric: "①採集だけを2時間回す人の1日の採集の値打ち ÷ 旅の値打ち ②いまから10分で手に入る基本の食材: 採集 ÷ 徒歩の旅",
+    persona: "P6G と計算", metric: "①採集だけを2時間回す人の1日の採集の値打ち ÷ 旅の値打ち ②いまから10分で手に入る基本の食材: 採集 ÷ 徒歩の旅（旅歩きのレベルの上乗せがいちばん大きいとき）",
     pass: "① 1.0 以下（採集は旅より得にならない）② 1.0 より大きい（いますぐ要るときは採集が早い）",
     basis: "V-D01-5（採集は旅より常に得にならない）と、Ver.4 15節（どちらかが常に得にならない）を両側の線にした",
     ks: ["K-08", "K-09", "K-10", "K-22", "K-57"],
@@ -235,26 +239,31 @@ export const CHECKS = [
       const r1 = Math.max(...ctx.run("P6G").map((r) => r.st.gatherValue / r.st.travelValue));
       const g = v(k, "K-08"), spots = Math.round(g.pickSpots * g.activeShare);
       const now = spots * Math.min(1, 10 / v(k, "K-09").pickMin) * v(k, "K-10").perPick;
-      const r2 = now / v(k, "K-22").items.walk;
+      // 徒歩の旅は、旅歩きのレベルの上乗せ（V-C02-7）がいちばん大きいレベルで比べる（採集に分の悪い側）
+      const r2 = now / (v(k, "K-22").items.walk + maxLevelBonus(k));
       return { value: `① ${f2(r1)} ② ${f2(r2)}`, ok: r1 <= 1.0 && r2 > 1.0 };
     },
   },
   {
     id: "BAL-08", axis: "素材",
     title: "旅の4段は、帰ってくるまでの間ごとに別の段が得になる",
-    persona: "計算", metric: "段ごとの持ち帰りの値打ち（食材は買い取り値で換算＋コイン）と、1時間あたりの値打ち",
-    pass: "値打ちは長いほど大きく、1時間あたりは長いほど小さい（4段とも）",
-    basis: "V-C02-5。開いている人は短い旅を回し、ログアウトする人は戻るまでに収まる一番長い旅を出す。どの段も使われる",
+    persona: "計算", metric: "段ごとの持ち帰りの値打ち（食材は買い取り値で換算＋コイン）と、1時間あたりの値打ち。旅歩きのレベルの上乗せ（K-22 の levelBonus）が無いときと、いちばん大きいとき",
+    pass: "値打ちは長いほど大きく、1時間あたりは長いほど小さい（4段とも。上乗せが無いときも、いちばん大きいときも）",
+    basis: "V-C02-5。開いている人は短い旅を回し、ログアウトする人は戻るまでに収まる一番長い旅を出す。どの段も使われる。V-C02-7 の上乗せは決まった数をどの段にも足し、短い段ほど割合が大きいので、いちばん大きいときでも並びが崩れないかを見る",
     ks: ["K-21", "K-22", "K-23", "K-57"],
     measure(ctx) {
       const k = ctx.k, D = v(k, "K-21"), T = v(k, "K-22"), d = v(k, "K-23").deck, bb = v(k, "K-57").buyback;
       const per = ((d.pick + d.shake) * bb.basic + (d.regionalA + d.regionalB) * bb.regional) / (d.pick + d.shake + d.regionalA + d.regionalB);
       const L = ["walk", "bus", "mini", "flix"];
-      const val = L.map((x) => T.items[x] * per + T.coins[x]);
-      const hr = L.map((x, i) => val[i] / (D[x] / 60));
       let ok = true;
-      for (let i = 1; i < 4; i++) ok = ok && val[i] > val[i - 1] && hr[i] < hr[i - 1] && D[L[i]] > D[L[i - 1]];
-      return { value: L.map((x, i) => `${x} ${Math.round(val[i])}（${Math.round(hr[i])}/時）`).join("・"), ok };
+      const shown = [];
+      for (const plus of [...new Set([0, maxLevelBonus(k)])]) {
+        const val = L.map((x) => (T.items[x] + plus) * per + T.coins[x]);
+        const hr = L.map((x, i) => val[i] / (D[x] / 60));
+        for (let i = 1; i < 4; i++) ok = ok && val[i] > val[i - 1] && hr[i] < hr[i - 1] && D[L[i]] > D[L[i - 1]];
+        shown.push(`${plus ? `上乗せ +${plus}: ` : ""}${L.map((x, i) => `${x} ${Math.round(val[i])}（${Math.round(hr[i])}/時）`).join("・")}`);
+      }
+      return { value: shown.join("／"), ok };
     },
   },
   {
@@ -597,7 +606,7 @@ export const CHECKS = [
       const audio = (u.audioGuideUses * r.photo * photoSec() / 60) / p.audioGuide;
       const nani = (u.nanitabeyoUses * r.gourmet * dineSec(k) / 60) / p.nanitabeyo;
       const dp = v(k, "K-24").flix * (u.spelieveRareMult - 1);
-      const T = v(k, "K-22"), flix = T.items.flix * 9.5 + T.coins.flix;
+      const T = v(k, "K-22"), flix = (T.items.flix + levelBonus(k, 6)) * 9.5 + T.coins.flix;
       const spe = (p.spelieve / dp) / flix;
       return { value: `オーディオ ${f2(audio)}・なに食べよ ${f2(nani)}・スペリーブ ${f2(spe)}`, ok: [audio, nani].every((x) => x >= 0.6 && x <= 1.3) && spe >= 1 && spe <= 5 };
     },
@@ -616,7 +625,7 @@ export const CHECKS = [
       const spots = { pick: Math.round(g.pickSpots * g.activeShare), shake: Math.round(g.shakeSpots * g.activeShare) };
       const sec = {
         pick: ASSUME.walkPick + ASSUME.actPick, shake: ASSUME.walkPick + ASSUME.actPick, trip: ASSUME.dispatch,
-        cook: ASSUME.walkStove + cookSec(k, 1) + 3 * (ASSUME.walkPick + ASSUME.actPick), dine: dineSec(k), photo: photoSec() / 0.6,
+        cook: ASSUME.walkStove + cookSec(k, 1) + 3 * (ASSUME.walkPick + ASSUME.actPick), dine: dineSec(k), photo: photoSec() / v(k, "K-40").hitBase,
         edit: ASSUME.admin + photoSec(), pet: ASSUME.petCare,
       };
       const typeOf = { gather: ["pick", "shake"], trip: ["trip"], cook: ["cook"], dine: ["dine"], photo: ["photo"], edit: ["edit"], pet: ["pet"] };
@@ -787,12 +796,12 @@ export const BREAKS = {
   "BAL-09": { kind: "値", note: "K-22 後の都市ほど量を 5% ずつ増やす", apply: (k) => { k["K-22"].value.citySizeStep = 0.05; } },
   "BAL-10": { kind: "値", note: "K-57 基本の食材の販売値を 13 に", apply: (k) => { k["K-57"].value.sale.basic = 13; } },
   "BAL-11": { kind: "値", note: "K-58 手数料を 0 に", apply: (k) => { k["K-58"].value.fee = 0; } },
-  "BAL-12": { kind: "値", note: "K-45 写真の編集の基礎を 25 に（名所写真家の割合が5割を超える）", apply: (k) => { k["K-45"].value.base.photo = 25; } },
+  "BAL-12": { kind: "値", alsoFails: ["BAL-15"], note: "K-45 写真の編集の基礎を 25 に・K-22 の旅のコインを1割減らす（名所写真家の割合が5割を超える）。BAL-15 も一緒に落ちる（写真の1分の稼ぎが外食の2倍を超えるため。外食の1問を 16.7秒に延ばしてから結びついた）", apply: (k) => { k["K-45"].value.base.photo = 25; for (const x of Object.keys(k["K-22"].value.coins)) k["K-22"].value.coins[x] = Math.round(k["K-22"].value.coins[x] * 0.9); } },
   "BAL-13": { kind: "値", note: "K-33 レシピと K-47 ペットの値段を 1/10 に", apply: (k) => { k["K-33"].value.byTier = k["K-33"].value.byTier.map((x) => x / 10); k["K-47"].value.byOrder = k["K-47"].value.byOrder.map((x) => x / 10); } },
   "BAL-14": { kind: "値", note: "K-47 はじめのペットを 2400 に", apply: (k) => { k["K-47"].value.byOrder[0] = 2400; } },
   "BAL-15": { kind: "値", alsoFails: ["BAL-16"], note: "K-27 合図1つの秒を 26 に（クッキングが遅い）。BAL-16 も一緒に落ちる（料理が減り、2時間の型の1時間の稼ぎが下がるため）", apply: (k) => { k["K-27"].value.secPerSignal = 26; } },
   "BAL-16": { kind: "値", note: "K-15 空席の戻りを 3分に（外食の上限が時間だけで決まる）", apply: (k) => { k["K-15"].value.recoverMin = 3; } },
-  "BAL-17": { kind: "値", note: "K-57 地域の素材の買い取りを 40・K-22 徒歩とバスのコインを 5・15 に（ログアウト型だけが得をする）", apply: (k) => { k["K-57"].value.buyback.regional = 40; k["K-22"].value.coins.walk = 5; k["K-22"].value.coins.bus = 15; } },
+  "BAL-17": { kind: "値", alsoFails: ["BAL-12"], note: "K-57 地域の素材の買い取りを 40・K-22 徒歩とバスのコインを 5・15 に（ログアウト型だけが得をする）。BAL-12 も一緒に落ちる（地域の素材の買い取りが上がり、30分の型の稼ぎの中で旅の割合が5割を超えるため。旅歩きの上乗せ（levelBonus）と、外食の1問を 16.7秒に延ばしたのが重なってから結びついた）", apply: (k) => { k["K-57"].value.buyback.regional = 40; k["K-22"].value.coins.walk = 5; k["K-22"].value.coins.bus = 15; } },
   "BAL-18": { kind: "値", note: "K-49 元気を使わない世話の経験値を 1〜2 に", apply: (k) => { Object.assign(k["K-49"].value.xp, { pet: 1, feed: 2, bath: 2, walk: 2 }); } },
   "BAL-19": { kind: "値", note: "K-44 編集1本の基礎を 30分に", apply: (k) => { k["K-44"].value.baseMin = 30; } },
   "BAL-20": { kind: "値", note: "K-44 美食家のレベルでの短縮を Lv ごと 1% に", apply: (k) => { k["K-44"].value.cutPerLevel = 0.01; } },

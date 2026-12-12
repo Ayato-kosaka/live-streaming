@@ -469,6 +469,10 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "georgia", city: "zugdidi", slug: "walk", crumb: "市場と宮殿の庭" },
   { country: "georgia", city: "zugdidi", slug: "eat-drink", crumb: "ワインとピザ" },
   { country: "georgia", city: "mestia", slug: "first-days", crumb: "乗り合い車と石の塔" },
+  /* トビリシの記事（街の面は公開済み。#1536） */
+  { country: "georgia", city: "tbilisi", slug: "ropeway", crumb: "ロープウェイで上まで", draft: true },
+  { country: "georgia", city: "tbilisi", slug: "botanical", crumb: "国立植物園", draft: true },
+  { country: "georgia", city: "tbilisi", slug: "hill", crumb: "山頂の遊園地と夜景", draft: true },
   /* カズベキの記事（#1228。マトカ渓谷と同じ型。街の面は公開済み。企画「カズベキ遠征」の伝説の面と重ならない2本。公開前の印を付けて出し、運営が公開の PR で外す） */
   { country: "georgia", city: "kazbegi", slug: "bus", draft: true, crumb: "雨のバス停" },
   { country: "georgia", city: "kazbegi", slug: "valley", draft: true, crumb: "谷までの道" },

@@ -1,0 +1,204 @@
+/*
+ * 確かめ台のクッキングの欄（`CookBench`）。遊ぶ枠（かまど・合図の輪・判定の字・合図の点）は試作の `v4.css` を
+ * そのまま使い、ここは欄の並びだけを持つ。色と厚みは島の札（`app/css/tokens.css`）から引く。押す的は 48px 以上。
+ */
+
+.ck4 {
+  --gv4-h: 470px;
+  --gv4-leaf: #3fae5a;
+  --gv4-miss: #8b8fa3;
+}
+
+.ck4-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: baseline;
+}
+.ck4-lv {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-note);
+  font-weight: 700;
+}
+.ck4-cap {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.ck4-note {
+  margin: 10px 0 0;
+  padding: 10px 14px;
+  border-radius: var(--r-2);
+  background: #e3f7df;
+  font-weight: 700;
+}
+.ck4-note.is-bad {
+  background: #ffe3ea;
+}
+
+.ck4-cols {
+  display: grid;
+  gap: 16px;
+  margin: 12px 0 0;
+}
+@media (min-width: 900px) {
+  .ck4-cols {
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+  }
+}
+
+.ck4-meta {
+  color: var(--ink-2);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.ck4-side {
+  min-width: 0;
+}
+
+.ck4-h {
+  margin: 14px 0 6px;
+  font-size: var(--fs-body);
+  font-weight: 900;
+}
+.ck4-h:first-child {
+  margin-top: 0;
+}
+
+.ck4-recipes {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* 2列にするのは、欄が1列で幅のあるときだけ（PC の右の列は狭いので、料理の名前を切らないよう1列） */
+@media (min-width: 640px) and (max-width: 899px) {
+  .ck4-recipes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ck4-recipe {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  padding: 6px 12px 6px 8px;
+  border: 2.5px solid var(--frame);
+  border-radius: var(--r-2);
+  background: var(--paper);
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-dark);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ck4-recipe.is-on {
+  border-color: var(--frame-dark);
+  background: linear-gradient(#fff6d0 0 46%, #ffe9a6);
+}
+.ck4-recipe:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.ck4-recipe img {
+  object-fit: contain;
+}
+.ck4-rmain {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ck4-rmain b {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ck4-uses {
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.ck4-can {
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ck4-can.is-zero {
+  color: var(--ink-3);
+}
+
+.ck4-plates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 10px 0 0;
+}
+.ck4-plates .lv4-sub {
+  margin: 0;
+}
+
+.ck4-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ck4-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  min-height: 52px;
+  padding: 6px 0;
+  border-bottom: 1.5px solid var(--rule);
+}
+.ck4-list li:last-child {
+  border-bottom: 0;
+}
+.ck4-list img {
+  flex: none;
+  object-fit: contain;
+}
+.ck4-grow {
+  flex: 1;
+  min-width: 8em;
+}
+.ck4-grow .gv4-stars {
+  margin-left: 6px;
+}
+.ck4-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ck4-nw {
+  white-space: nowrap;
+}
+.ck4-memo {
+  display: block;
+  margin: 2px 0 0;
+  color: var(--ink-2);
+  font-size: 12.5px;
+}
+
+/* 絵がまだ無い皿（旅歩きの中身が足した皿）は、同じ大きさの空き（確かめ台では絵なしで出してよい） */
+.ck4-noart {
+  display: inline-block;
+  flex: none;
+  border-radius: 10px;
+  background: rgba(120, 80, 20, 0.08);
+}
