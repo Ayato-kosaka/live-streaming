@@ -181,6 +181,7 @@ export type Local4 = {
    * 一度も採っていないポイントは書かず、本人と島から決まる始めの場所に出る（`gather.ts`）
    */
   spots?: Record<string, number>;
+  /** 飲食店街 → 席の番号の順に、使った時刻（使っていない席は 0。段6で読み方を決めた。`gourmet.ts`） */
   seats: Record<string, number[]>;
   shots: Record<string, number>;
   /** U-06 が C のときだけ: 章の島ごとの持ち物 */
@@ -262,6 +263,8 @@ export type Life4 = {
   play: Partial<Record<"cook" | "gourmet" | "photo", Play4>>;
   local: Record<string, Local4>;
   daily?: {day: string; at: number; tasks: DailyTask4[]};
+  /** 美食家で、料理ごとに直近に解いた問題（古い順。K-36 の `avoidRecent` 件まで。段6で足した欄） */
+  quizRecent?: Record<string, string[]>;
   playDay?: {day: string; n: number};
   stall: {day: string; n: number; sold: number; coins: number};
   ads?: unknown;
