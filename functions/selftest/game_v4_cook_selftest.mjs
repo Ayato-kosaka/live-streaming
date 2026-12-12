@@ -605,6 +605,8 @@ add("EAT-1 料理を食べると K-14（材料の数 × 星の倍率）だけ戻
     `戻りが K-14 と違う（${r.got?.ate?.gain}／${gain}）`);
   need(r.s.bag[dk(STARTER, star)] === 1, "食べても料理が減らない");
   const full = cook(env, {bag: {[dk(STARTER, star)]: 1}});
+  /* 上限は島民レベルで増える（K-11 ＋ K-74）ので、その人の上限で満タンにしておく */
+  full.stamina = {v: env.st.staminaRuleOf(full).max, at: T0};
   const f = act(env, full, {type: "dish.eat", key: dk(STARTER, star)});
   need(!f.ok && f.why === "full" && f.s.bag[dk(STARTER, star)] === 1 && !f.write, `上限で食べた・料理を減らした（${f.why}）`);
   const none = act(env, s0, {type: "dish.eat", key: dk(STARTER, 5)});

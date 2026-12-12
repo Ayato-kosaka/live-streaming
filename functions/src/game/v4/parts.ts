@@ -9,6 +9,7 @@
  * | 2 | `level` | `choose`（選ぶ段で選ぶ） |
  * | 2 | `trial` | `trial.event`・`trial.xp`・`trial.reset`（切り替えの前の試しだけ） |
  * | 3 | `gather` | `gather`（基本採集。揺する・掘るはスタミナ K-12） |
+ * | 3 | `rest` | `rest.start`・`rest.stop`（島の休む場所で休む・立つ。K-75。表8-1 T-08） |
  * | 4 | `travel` | `trip.go`・`trip.take`（旅歩き。スタミナを使わない） |
  * | 5 | `cook` | `cook.start`・`cook.show`・`cook.step`・`cook.end`・ |
  * | | | `recipe.buy`・`dish.eat`・`shop.sell`（クッキング・食べる・売店） |
@@ -24,13 +25,14 @@ import {gatherPart} from "./parts/gather";
 import {gourmetPart} from "./parts/gourmet";
 import {levelPart} from "./parts/level";
 import {photoPart} from "./parts/photo";
+import {restPart} from "./parts/rest";
 import {shopPart} from "./parts/shop";
 import {trialPart} from "./parts/trial";
 import {travelPart} from "./parts/travel";
 
 /** 部品の並び（順は画面に足す欄の順） */
 export const PARTS: readonly Part4[] = [levelPart, gatherPart, trialPart,
-  travelPart, cookPart, gourmetPart, photoPart, shopPart];
+  travelPart, cookPart, gourmetPart, photoPart, restPart, shopPart];
 
 /** 口が使う並び */
 export const REG4 = registry(PARTS);

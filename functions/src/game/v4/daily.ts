@@ -5,10 +5,15 @@
  * - その日の最初の取引（読み出しを含む）で、日付と本人の uid とそのときの状態だけから
  *   **決定的に**作り、同じ取引で `daily` を書き換える。同じ日の2度目からは作らない。
  *   前の日の依頼は残さない（持ち越さない。V-G02-3）。毎晩の一括の処理は置かない
- * - 件数は K-05、型ごとの量の幅は K-07。**1件は K-07 の `maxMin` 分以内、合計は
- *   `totalMaxMin` 分以内**に収める（V-G02-5 の「長い拘束」を求めない）
+ * - 件数は K-05（5件）。その日に出せる種類の数がそれより少ないときは、種類の数まで（同じ種類を
+ *   2件出さない。拾うと揺する・掘るは別の種類。はじめの日は3件。V-G02-8）
+ * - 型ごとの量の幅は K-07。**1件は K-07 の `maxMin` 分以内、合計は `totalMaxMin` 分以内**に
+ *   収める（V-G02-5 の「長い拘束」を求めない）。縮めても合計に収まらない依頼は、まだ出していない
+ *   基本採集の種類に替え、替えられなければ外す（同じ種類を重ねない）
  * - 出すのは、そのときの状態で達成できる型だけ（開いている趣味・建っている名所・迎えた
- *   ペット・持っているレシピ）。足りなければ基本採集で埋める（V-G02-5）
+ *   ペット・持っているレシピ。V-G02-5）
+ * - 1件の報酬はコインと島民経験値（K-06）。島民経験値は、3つ目より先の趣味を開く主な入口になる
+ *   （V-A05-3・V-G02-8。報酬を付けるのは `engine.ts` の `credit`）
  * - 進みは、その日のデイリーを作ったあとの行動だけを数える。1つの行動は、条件に合う依頼の
  *   並びの上の1件にだけ数える。達成した行動の取引の中で報酬（K-06）を付け、受け取りの
  *   ボタンを置かない（V-G02-4）
@@ -65,6 +70,7 @@ export const OP_SEC = {
   walkPick: 12,
   actPick: 3,
   walkStove: 10,
+  startSec: 3,
   walkStreet: 15,
   walkDeck: 15,
   shotSec: 12,
@@ -74,14 +80,23 @@ export const OP_SEC = {
 } as const;
 
 /**
- * その種類の1回にかかる秒（数値の仕様 BAL-30 と同じ式）。
+ * はじめのレシピ（習熟度 Lv1 で開く）の1品が上がるまでの秒（K-68。数値の試算の `dishSec`）。
+ * @return {number} 秒
+ */
+export function firstDishSec(): number {
+  const k = K["K-68"];
+  return k.baseSec + k.perSignalSec * k.signalsByLevel[0];
+}
+
+/**
+ * その種類の1回にかかる秒（数値の仕様 BAL-30 と同じ式）。料理は、コンロまで歩き・材料を入れ・
+ * はじめのレシピの1品が上がるのを待ち・取り出し、材料の3つを拾う秒（K-68）。
  * @param {Kind} kind 種類
  * @return {number} 秒
  */
 export function unitSec(kind: Kind): number {
   const pick = OP_SEC.walkPick + OP_SEC.actPick;
   const photo = OP_SEC.walkDeck + 3 * OP_SEC.shotSec;
-  const k27 = K["K-27"];
   const k34 = K["K-34"];
   switch (kind.type) {
   case "gather":
@@ -89,8 +104,8 @@ export function unitSec(kind: Kind): number {
   case "trip":
     return OP_SEC.dispatch;
   case "cook":
-    return OP_SEC.walkStove + k27.baseSec +
-      k27.secPerSignal * k27.signalsByTier[0] + 3 * pick;
+    return OP_SEC.walkStove + OP_SEC.startSec + firstDishSec() +
+      OP_SEC.admin + 3 * pick;
   case "dine":
     return OP_SEC.walkStreet + k34.questions * k34.secPerQuestion;
   case "photo":
@@ -218,18 +233,15 @@ export function makeDaily(
 ): Daily4 {
   const day = day4(now);
   const r = rng(seedOf(`${day}:${uid}`));
-  const count = Math.max(0, Math.floor(K["K-05"]));
   const D = K["K-07"];
   const pool = KINDS.filter((k) => kindOk(k, s, world)).slice();
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(r() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
   }
-  const gatherKinds = KINDS.filter((k) => k.type === "gather");
+  /* K-05 件。出せる種類の数がそれより少ない日は、種類の数まで（同じ種類を重ねない。V-G02-8） */
+  const count = Math.min(Math.max(0, Math.floor(K["K-05"])), pool.length);
   const picks: Kind[] = pool.slice(0, count);
-  for (let i = 0; picks.length < count; i++) {
-    picks.push(gatherKinds[i % gatherKinds.length]);
-  }
   const rows = picks.map((kind) => {
     const [lo, hi] = rangeOf(kind);
     let need = lo + Math.floor(r() * (hi - lo + 1));
@@ -237,17 +249,25 @@ export function makeDaily(
     return {kind, need};
   });
   const total = () => rows.reduce((a, x) => a + taskMin(x.kind, x.need), 0);
-  for (let guard = 0; total() > D.totalMaxMin && guard < 1000; guard++) {
+  const same = (a: Kind, b: Kind) => a.type === b.type && a.target === b.target;
+  for (let guard = 0; total() > D.totalMaxMin && rows.length && guard < 1000;
+    guard++) {
     const longest = rows.reduce((a, x) =>
       taskMin(x.kind, x.need) > taskMin(a.kind, a.need) ? x : a);
     const [lo] = rangeOf(longest.kind);
     if (longest.need > lo) {
       longest.need -= 1;
-    } else if (longest.kind.type !== "gather") {
-      longest.kind = gatherKinds[0];
-      longest.need = rangeOf(gatherKinds[0])[0];
+      continue;
+    }
+    /* 縮めきった依頼は、まだ出していない基本採集の種類に替え、無ければ外す（同じ種類を重ねない） */
+    const spare = longest.kind.type === "gather" ? undefined :
+      KINDS.find((k) => k.type === "gather" && kindOk(k, s, world) &&
+        !rows.some((x) => same(x.kind, k)));
+    if (spare) {
+      longest.kind = spare;
+      longest.need = rangeOf(spare)[0];
     } else {
-      break;
+      rows.splice(rows.indexOf(longest), 1);
     }
   }
   const tasks: DailyTask4[] = rows.map((x, i) => ({

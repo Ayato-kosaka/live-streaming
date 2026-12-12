@@ -12,7 +12,8 @@
  * **採集とスタミナの式は、数値の試算（`tools/game/v4sim/`）と突き合わせる**（SIM-1・SIM-2。試算と実装で
  * 数が違うと、試算の制約が通っても本番で崩れるため）。
  *
- * 足（確かめ）は条ごと。名前の頭は 基本採集 GA・スタミナ ST・あとの段が払う口 PAY・試算との突き合わせ SIM。
+ * 足（確かめ）は条ごと。名前の頭は 基本採集 GA・スタミナ ST（島の休む場所で休む K-75 を含む）・
+ * あとの段が払う口 PAY・試算との突き合わせ SIM。
  *
  * ## 対照
  *
@@ -225,6 +226,14 @@ function samplePart(env) {
       return {ok: true};
     },
   });
+  /* 休み始めた時刻を前にずらして書く（休んだことにして戻す。受け口が断るはず） */
+  const rest = en.defineOp({
+    type: "bad.rest", parse: () => ({}),
+    run(s, _b, c) {
+      s.rest = {at: c.now - H};
+      return {ok: true};
+    },
+  });
   const eat = en.defineOp({
     type: "good.eat", stamina: "eat", parse: () => ({}),
     run(s, _b, c) {
@@ -235,7 +244,7 @@ function samplePart(env) {
     name: "sample",
     ops: [start("paid.dine", "gourmet", "dine"), start("paid.photo", "photo", "photo"),
       end("paid.dineEnd", "gourmet"), end("paid.photoEnd", "photo"),
-      drain("bad.drain", null, 5), drain("bad.wrong", "dine", 5), buy, eat],
+      drain("bad.drain", null, 5), drain("bad.wrong", "dine", 5), buy, rest, eat],
   };
 }
 
@@ -518,8 +527,10 @@ add("GA-8 ログインしていない人の採集は signin で断り、何も�
 
 /* ---------------- スタミナ（7章） ---------------- */
 
-add("ST-1 スタミナの上限は K-11 で、始めた人は満タン。島民レベルでは変わらない（V-D03-1）", (env) => {
+add("ST-1 スタミナの上限は K-11（島民 Lv1）に、島民レベルで K-74 ずつ足した値（足す分の上限つき）。始めた人は満タン。上がった瞬間には満タンにしない（V-D03-1）", (env) => {
   const K = env.K;
+  const g = K["K-74"];
+  const cap = (lv) => K["K-11"] + Math.min(g.maxBonus, g.perLevel * (lv - 1));
   const s = quiet(env);
   need(env.cd.staminaRule().max === K["K-11"], "上限が K-11 でない");
   need(env.st.staminaNow(s, T0) === K["K-11"], "始めた人が満タンでない");
@@ -527,9 +538,20 @@ add("ST-1 スタミナの上限は K-11 で、始めた人は満タン。島民�
   lvUp.residentXp = 50_000;
   lvUp.stamina = {v: 0, at: T0};
   const late = T0 + 30 * DAY;
+  const lv = env.lv.residentLevel(lvUp.residentXp);
   const v = env.en.view4(me(env, lvUp, ctx({now: late})), ctx({now: late}), env.reg).stamina;
-  need(env.lv.residentLevel(lvUp.residentXp) > 10 && v.max === K["K-11"] && v.v === K["K-11"],
-    `島民レベルで上限が変わった（${v.v}/${v.max}）`);
+  need(lv > 10 && v.max === cap(lv) && v.v === cap(lv) && cap(lv) === K["K-11"] + g.maxBonus,
+    `島民 Lv${lv} の上限が K-11＋K-74 でない（${v.v}/${v.max}）`);
+  /* 上限で長く止まっていた人が、導入クエストの手順で Lv2 に上がる: 上がった瞬間は前の上限のまま、
+     そこから時間で1つずつ戻る（止まっていた時間を、新しい上限の分の戻りに数えない） */
+  const full = structuredClone(s);
+  full.stamina = {v: K["K-11"], at: T0 - 10 * H};
+  const step = stepMs(K);
+  let t = full;
+  for (const e of ["pick", "shake", "dispatch"]) t = act(env, t, {type: "trial.event", ev: e}).s;
+  need(env.lv.residentLevel(t.residentXp) === 2, "見本の前提: Lv2 に上がらない");
+  need(env.st.staminaNow(t, T0) === K["K-11"] && env.st.staminaNow(t, T0 + step) === K["K-11"] + 1 &&
+    env.st.staminaNow(t, T0 + 10 * step) === cap(2), `上がった瞬間に満タンにした（${env.st.staminaNow(t, T0)}）`);
   return true;
 });
 
@@ -671,6 +693,53 @@ add("ST-6 コイン・ジュエル・広告でスタミナを戻さない。戻�
   return true;
 });
 
+add("ST-7 島の休む場所で休むと、時間の戻り（K-13）に K-75 の速さが足され、上限で止まる。休み始め・立つ瞬間に読んだ値は変わらず、上限のときは休み始めない（V-D03-4・K-75）", (env) => {
+  const K = env.K;
+  const s13 = stepMs(K);
+  const s75 = K["K-75"].secPerPoint * 1000;
+  const s0 = quiet(env);
+  /* 上限のときは休み始めない・休んでいないのに立てない */
+  const f = act(env, s0, {type: "rest.start"});
+  need(!f.ok && f.why === "full" && !f.write, `上限で休み始めた（${f.why}）`);
+  const nn = act(env, s0, {type: "rest.stop"});
+  need(!nn.ok && nn.why === "not-now", `休んでいないのに立てた（${nn.why}）`);
+  const low = structuredClone(s0);
+  low.stamina = {v: 10, at: T0};
+  const r = act(env, low, {type: "rest.start"});
+  need(r.ok && r.s.rest?.at === T0 && env.st.staminaNow(r.s, T0) === 10, `休み始めで値が変わった（${r.why}）`);
+  const v0 = env.en.view4(r.s, ctx(), env.reg).stamina;
+  need(v0.restAt === T0 && v0.nextAt === T0 + Math.ceil(1 / (1 / s13 + 1 / s75)),
+    `休んでいるあいだの次の1つの時刻が違う（${v0.nextAt - T0} ms）`);
+  /* 休んでいるあいだは、K-13 と K-75 の速さを足して戻り、上限で止まる */
+  const cap = K["K-11"];
+  for (let ms = 0; ms <= 3 * H; ms += 37_000) {
+    const cont = 10 + ms / s13 + ms / s75;
+    const lo = Math.min(cap, Math.floor(cont - 1e-6));
+    const hi = Math.min(cap, Math.floor(cont + 1e-6));
+    const got = env.st.staminaNow(r.s, T0 + ms);
+    need(got >= lo && got <= hi, `休んで ${ms / 1000} 秒で ${got}（${lo} のはず）`);
+  }
+  /* 読み出しでは立たない。立つ瞬間に値は変わらず、立ったあとは K-13 だけで戻る */
+  const t1 = T0 + 60_000;
+  const read = me(env, r.s, ctx({now: t1}));
+  need(read.rest?.at === T0, "読み出しで立った");
+  const at1 = env.st.staminaNow(r.s, t1);
+  const st1 = act(env, r.s, {type: "rest.stop"}, ctx({now: t1}));
+  need(st1.ok && st1.s.rest === undefined && env.st.staminaNow(st1.s, t1) === at1 &&
+    env.st.staminaNow(st1.s, t1 + 2 * s13 - 1) <= at1 + 2 && env.st.staminaNow(st1.s, t1 + 10 * s75) <= at1 + 1,
+  `立ったあとも休む速さで戻る・立つ瞬間に値が変わった（${at1} → ${env.st.staminaNow(st1.s, t1)}）`);
+  /* ほかの操作をしたら、その操作の前に立つ。断られた操作では立たない */
+  const pick = view(env, r.s, ctx({now: t1})).points.find((p) => p.kind === "pick");
+  const g1 = act(env, r.s, gather(pick), ctx({now: t1}));
+  need(g1.ok && g1.s.rest === undefined && env.st.staminaNow(g1.s, t1) === at1, "ほかの操作で立たない・値が変わった");
+  const bad = act(env, r.s, {type: "bad.drain"}, ctx({now: t1}));
+  need(!bad.ok && bad.s.rest?.at === T0, "断られた操作で立った");
+  /* 休み始めた時刻を前にずらして書く操作は、受け口の見張りが断る */
+  const forged = act(env, low, {type: "bad.rest"});
+  need(!forged.ok && forged.why === "stamina-guard" && !forged.write, `休んだことにして戻す操作を通した（${forged.why}）`);
+  return true;
+});
+
 /* ---------------- あとの段が払う口（V-X08-4・V-C04-5・V-C07-2） ---------------- */
 
 add("PAY-1 入店・撮影の機会は、新しい1回を始めるときに1度だけ払う。続きから戻っても・同じ番号の2度目でも・開き直しても払わない", (env) => {
@@ -731,13 +800,10 @@ add("PAY-2 足りなければ始めない: make を呼ばず、1回を作らず�
 const SIM = await import(pathToFileURL(join(REPO, "tools/game/v4sim/sim.mjs")).href);
 const KSRC = await import(pathToFileURL(join(REPO, "tools/game/v4sim/k.mjs")).href);
 const CONTENT = await import(pathToFileURL(join(REPO, "tools/game/v4sim/content.mjs")).href);
-const SIM_KS = ["K-08", "K-09", "K-10", "K-11", "K-12", "K-13", "K-14"];
+const SIM_KS = ["K-08", "K-09", "K-10", "K-11", "K-12", "K-13", "K-14", "K-74", "K-78"];
 
 add("SIM-1 採集とスタミナの式は試算と同じ: 試算と同じ遊び方（採集だけ）で、回ごとに採れた数と最後のスタミナが一致する", (env) => {
   const k = KSRC.cloneK();
-  /* 島民レベルでスタミナの上限が増える形（K-74。2026-12-12）は、実装の手直しで入れる。それまでは増え方を 0 にして突き合わせる
-     （移行の文書の「実装の手直しの一覧」。手直しのときにこの行を外す） */
-  k["K-74"].value.perLevel = 0;
   for (const id of SIM_KS) need(same(k[id].value, env.K[id]), `${id} の写しが正本と違う`);
   /* 旅枠と編集の枠を 0 にして、試算の「採集だけを回す人」を採集だけにする。開き方の違う3つの回を2日 */
   const persona = {label: "採集だけ（見張り）", days: 2, policy: "gatherMax", start: "allOpen",
@@ -747,6 +813,10 @@ add("SIM-1 採集とスタミナの式は試算と同じ: 試算と同じ遊び�
   const A = SIM.ASSUME;
   const take = Math.max(A.tick, Math.ceil((A.walkPick + A.actPick) / A.tick) * A.tick);
   let s = quiet(env, ctx());
+  /* 試算の「趣味を全部開いた人」と同じ島民経験値にする（スタミナの上限は島民レベルで決まる。K-74） */
+  s.residentXp = sim.st.ixp;
+  need(env.lv.residentLevel(s.residentXp) === sim.st.ilv && sim.st.ilv > 1,
+    `見本の前提: 島民レベルが試算と違う・Lv1（実装 ${env.lv.residentLevel(s.residentXp)} / 試算 ${sim.st.ilv}）`);
   const got = [];
   let lastT = 0;
   for (let d = 0; d < persona.days; d++) {
@@ -774,7 +844,7 @@ add("SIM-1 採集とスタミナの式は試算と同じ: 試算と同じ遊び�
   }
   const want = sim.sessions.map((m) => m.picks);
   need(same(got, want), `回ごとの採れた数が試算と違う: 実装 [${got}] / 試算 [${want}]`);
-  const simSta = SIM.stamina({k, sta: sim.st.sta, staT: sim.st.staT, t: lastT});
+  const simSta = SIM.stamina({k, sta: sim.st.sta, staT: sim.st.staT, t: lastT, ilv: sim.st.ilv});
   const implSta = env.st.staminaNow(s, T0 + lastT * 1000);
   need(implSta === Math.floor(simSta + 1e-9), `最後のスタミナが試算と違う: 実装 ${implSta} / 試算 ${simSta}`);
   return true;
@@ -790,7 +860,7 @@ add("SIM-2 スタミナの読み・使う・食べる式は試算と同じ: 試�
         `${r.id} 星${star} の食べた戻りが試算と違う`);
     }
   }
-  /* 試算の状態（`sim.mjs` の setStamina は sta と staTを置き直すだけ）と、実装の書類を並べて進める */
+  /* 試算の状態（`sim.mjs` の setStamina は sta と staTを置き直すだけ）と、実装の書類を並べて進める（どちらも島民 Lv1） */
   const sim = {k, sta: K["K-11"], staT: 0, t: 0};
   const s = quiet(env);
   const R = rand(21);
@@ -837,7 +907,7 @@ const breaks = {
   "ga-pickfree": {why: "拾うにもスタミナを使う",
     patches: B("game/v4/gather", "if (p.kind === \"shake\" && !(0, stamina_1.payStamina)(s, \"shake\", now)) {",
       "if (!(0, stamina_1.payStamina)(s, \"shake\", now)) {"),
-    red: ["GA-2", "GA-3", "GA-4", "GA-7", "ST-3", "SIM-1"]},
+    red: ["GA-2", "GA-3", "GA-4", "GA-7", "ST-3", "SIM-1", "ST-7"]},
   "ga-overlap": {why: "戻る場所を、ほかのポイントの居る場所からも選び、読むときも重なりを直さない",
     patches: {"game/v4/gather": [["if (!others.has(x))", "if (true)"],
       ["if (Number.isInteger(v) && v >= 0 && v < total && !used.has(v)) {",
@@ -865,18 +935,34 @@ const breaks = {
   "ga-signin": {why: "ログインしていない人の操作も通す",
     patches: B("game/v4/http4", "if (!who) {", "if (false) {"), red: ["GA-8"]},
   "st-max": {why: "スタミナの上限を K-11 と違う値で読む",
-    patches: B("game/v4/cooldown", "return { max: k_gen_1.K[\"K-11\"],", "return { max: k_gen_1.K[\"K-11\"] + 10,"),
-    red: ["ST-1", "ST-4", "ST-5", "SIM-1", "SIM-2"]},
+    patches: B("game/v4/cooldown", "return k_gen_1.K[\"K-11\"] + Math.min(", "return k_gen_1.K[\"K-11\"] + 10 + Math.min("),
+    red: ["ST-1", "ST-4", "ST-5", "SIM-1", "SIM-2", "ST-7"]},
+  "st-grow": {why: "スタミナの上限を島民レベルで増やさない（K-74 を読まない）",
+    patches: B("game/v4/cooldown", "return k_gen_1.K[\"K-11\"] + Math.min(g.maxBonus, g.perLevel * (lv - 1));",
+      "return k_gen_1.K[\"K-11\"];"),
+    red: ["ST-1", "SIM-1"]},
+  "st-pin": {why: "島民レベルが上がった瞬間に、新しい上限で読む（止まっていた時間を戻りに数える）",
+    patches: B("game/v4/engine", "(0, stamina_1.pinStamina)(s, lv0, c.now);", ""),
+    red: ["ST-1"]},
+  "st-rest-rate": {why: "休んで戻る速さを K-75 の半分で読む",
+    patches: B("game/v4/stamina", "k_gen_1.K[\"K-75\"].secPerPoint * 1000", "k_gen_1.K[\"K-75\"].secPerPoint * 2000"),
+    red: ["ST-7"]},
+  "st-rest-full": {why: "上限のときも休み始める",
+    patches: B("game/v4/stamina", "if (staminaNow(s, now) >= staminaRuleOf(s).max)\n        return \"full\";", ""),
+    red: ["ST-7"]},
+  "st-rest-stand": {why: "休んでいる人がほかの操作をしても立たせない",
+    patches: B("game/v4/parts/rest", "if (!REST_OPS.has(type))", "if (false)"),
+    red: ["ST-7"]},
   "st-guard": {why: "受け口のスタミナの見張りを外す",
     patches: B("game/v4/engine", "if (guard)\n        return headOnly(false, { why: guard });", ""),
-    red: ["ST-2", "ST-6"]},
+    red: ["ST-2", "ST-6", "ST-7"]},
   "st-zero": {why: "スタミナが 0 のとき、全部の操作を断る",
     patches: B("game/v4/engine", "const work = clone(s);",
       "if ((0, stamina_1.staminaNow)(s, c.now) < 1) return headOnly(false, { why: \"stamina\" }); const work = clone(s);"),
     red: ["GA-2", "GA-3", "GA-4", "GA-7", "ST-3", "SIM-1"]},
   "st-rate": {why: "時間の戻りを K-13 の倍の速さで読む",
     patches: B("game/v4/cooldown", "stepMs: k_gen_1.K[\"K-13\"].secPerPoint * 1000", "stepMs: k_gen_1.K[\"K-13\"].secPerPoint * 500"),
-    red: ["ST-4", "ST-5", "PAY-1", "SIM-1", "SIM-2"]},
+    red: ["ST-4", "ST-5", "PAY-1", "SIM-1", "SIM-2", "ST-1", "ST-7"]},
   "st-eatfull": {why: "上限のときも食べられる",
     patches: B("game/v4/stamina", "if ((0, cooldown_1.meterRead)(s.stamina, rule, now).v >= rule.max)\n        return false;", ""),
     red: ["ST-5"]},
@@ -886,7 +972,7 @@ const breaks = {
     red: ["ST-5", "SIM-2"]},
   "st-up": {why: "書いていない操作がスタミナを戻しても通す",
     patches: B("game/v4/stamina", "return use === \"eat\" ? null : \"stamina-guard\";", "return null;"),
-    red: ["ST-6"]},
+    red: ["ST-6", "ST-7"]},
   "pay-twice": {why: "続きから戻るたびにも払う",
     patches: B("game/v4/stamina", "return (0, play_1.beginPlay)(s, slot, now, () => {",
       "if (s.play && s.play[slot]) payStamina(s, act, now); return (0, play_1.beginPlay)(s, slot, now, () => {"),
