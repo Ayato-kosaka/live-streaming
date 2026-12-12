@@ -642,8 +642,8 @@ add("L-1 一覧から外した素材は lifeOf が落とし、移行はその鍵
   const cut = env.with({
     "game/reducer": [[`MATERIAL_IDS = new Set(rules_gen_1.MATERIALS${drop})`,
       `MATERIAL_IDS = new Set(rules_gen_1.MATERIALS${cut0})`]],
-    "game/v4/catalog": [[`exports.FOODS4 = rules_gen_1.MATERIALS${drop};`,
-      `exports.FOODS4 = rules_gen_1.MATERIALS${cut0};`]],
+    "game/v4/catalog": [[`exports.FOODS4 = rules_gen_1.MATERIALS${drop}\n`,
+      `exports.FOODS4 = rules_gen_1.MATERIALS${cut0}\n`]],
   });
   const raw = player("l1", {bag: {"m:rice": 2, "m:flour": 1}});
   const life = cut.reducer.lifeOf(structuredClone(raw));

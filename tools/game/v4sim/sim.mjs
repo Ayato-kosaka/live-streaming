@@ -59,6 +59,18 @@ export function hobbyLevel(k, xp) {
 }
 
 /**
+ * 旅歩きのレベルの、持ち帰る食材の上乗せ（K-22 の `levelBonus`。レベル → 枚数。V-C02-7）。
+ * 決まった数で、確率にしない。どの乗り物の段にも同じ数を足し、上乗せの札も山札の続きからめくる（いまの G-111 の形）。
+ * 表より上のレベルは表の最後の数。実装 `functions/src/game/v4/travel.ts` の `levelBonus` と同じ読み
+ */
+export function levelBonus(k, level) {
+  const t = v(k, "K-22").levelBonus;
+  if (!Array.isArray(t) || !t.length) return 0;
+  const n = Number(t[Math.min(Math.max(1, Math.floor(level)), t.length) - 1]);
+  return Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
+}
+
+/**
  * 島民経験値の累計 → 島民レベル（上限なし）。試算の中は K-78 を渡す。既定の K-01（廃止予定）は、いまの実装の自己検査
  * （functions/selftest/game_v4_level_selftest.mjs。実装はまだ K-01 を読む）が突き合わせるために残している
  */
@@ -740,7 +752,8 @@ function dispatch(st, len) {
   const i = st.trips.indexOf(null);
   if (i < 0) return 0;
   const city = chooseCity(st);
-  const n = Math.round(v(k, "K-22").items[len] * (1 + v(k, "K-22").citySizeStep * city));
+  // 量は乗り物の段で決まり（都市によらない。V-C02-1）、旅歩きのレベルの上乗せ（V-C02-7）は出発のときのレベルで足す
+  const n = Math.round(v(k, "K-22").items[len] * (1 + v(k, "K-22").citySizeStep * city)) + levelBonus(k, lvOf(st, "travel"));
   const coins = Math.round(v(k, "K-22").coins[len] * (1 + v(k, "K-22").citySizeStep * city));
   const items = [];
   const dk = st.decks[city];

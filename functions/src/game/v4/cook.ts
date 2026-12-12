@@ -6,6 +6,9 @@
  *
  * - レシピは、配信で実際に作った料理だけ。**いまの料理の表（`rules.gen.ts` の `GAME_RECIPES`）を
  *   そのまま読む**（料理の id は いまの slug。毎週料理が足されても、ここを直さずに並ぶ）
+ * - どの都市の素材も、少なくとも1皿が使う（BAL-09）。旅歩きの中身（`content4.ts`）の `DISH_SWAPS4` で、
+ *   いまの料理の材料をその都市の素材に替え（例: ビリヤニのミルク → ブルガリアのヨーグルト）、いまの表に
+ *   使う皿が無い都市には `NEW_DISHES4` の1皿（配信で作った料理。段は表に書いた値）を表の後ろに足す
  * - 難しさの段（1〜6。K-27 の合図の数と K-33 の値段の段）は、いまのレシピ屋に並ぶクッキングのレベル
  *   （`recipeLevel`。いまの G-113 の形）をそのまま使い、K-33 の段の数で頭を打つ
  * - 材料は食材だけ（V-C03-1「食材をコンロに入れ」）。いまの表の「添える料理」（アヒージョのパン）は読まない
@@ -29,7 +32,8 @@
  *
  * 売値は数値の試算（`tools/game/v4sim/sim.mjs` の `dishValue`）と同じ式: K-56 × 材料の買い取り値
  * （K-57: 基本の食材 `basic`・地域の素材 `regional`）× 星の倍率（K-54）。基本の食材は基本採集で出る
- * 食材（`gather.ts` の `GATHER_FOODS`）で、それ以外（鶏肉・ミルクとチーズ・お米）は地域の素材として読む。
+ * 食材（`gather.ts` の `GATHER_FOODS`）で、それ以外（鶏肉・ミルクとチーズ・お米と、都市でしか出ない素材）は
+ * 地域の素材として読む。
  * 食べた戻りは段3の `eatGain`（K-14）に材料の数を渡す。
  *
  * 画面とサーバーを知らない純粋な関数だけを置く。数は K（`k.gen.ts`）からだけ読む。K に無い試作の
@@ -39,6 +43,7 @@
 import {GAME_RECIPES, recipeLevel} from "../rules.gen";
 import {addItem4} from "./bag";
 import {food4, level4} from "./catalog";
+import {DISH_SWAPS4, NEW_DISHES4} from "./content4";
 import {rng} from "./daily";
 import {GATHER_FOODS} from "./gather";
 import {K} from "./k.gen";
@@ -92,13 +97,40 @@ function foodsOf(uses: Readonly<Record<string, number | undefined>>):
   return out;
 }
 
-/** **Ver.4 のレシピの表**（いまの料理の表の並びのまま） */
+/**
+ * 料理の材料を、その都市の素材に替える（`DISH_SWAPS4`。`instead` の数が足りなければ、その分は足すだけ）。
+ * @param {string} id 料理
+ * @param {Record<string, number>} uses 材料（書き換える）
+ * @return {Record<string, number>} 材料
+ */
+function swapCityFoods(id: string, uses: Record<string, number>):
+  Record<string, number> {
+  for (const w of DISH_SWAPS4) {
+    if (w.dish !== id) continue;
+    if (w.instead) {
+      const left = (uses[w.instead] ?? 0) - w.n;
+      if (left > 0) uses[w.instead] = left;
+      else delete uses[w.instead];
+    }
+    uses[w.food] = (uses[w.food] ?? 0) + w.n;
+  }
+  return uses;
+}
+
+/**
+ * **Ver.4 のレシピの表**（いまの料理の表の並びのまま、材料を都市の素材に替えたもの。後ろに足す料理）
+ */
 export const RECIPES4: readonly Recipe4[] = GAME_RECIPES.map((r) => ({
   id: r.slug,
   tier: Math.min(TIERS, Math.max(1, recipeLevel(r.slug))),
-  uses: foodsOf(r.uses),
+  uses: swapCityFoods(r.slug, foodsOf(r.uses)),
   starter: !!r.starter,
-}));
+})).concat(NEW_DISHES4.map((d) => ({
+  id: d.id,
+  tier: Math.min(TIERS, Math.max(1, d.tier)),
+  uses: {...d.uses},
+  starter: false,
+})));
 
 const BY_ID = new Map(RECIPES4.map((r) => [r.id, r]));
 
