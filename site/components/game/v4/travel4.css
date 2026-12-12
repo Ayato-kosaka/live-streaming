@@ -1,0 +1,164 @@
+/*
+ * 確かめ台の旅歩きの欄（`TravelBench`）。色と厚みは島の札（`app/css/tokens.css`）から引く。
+ * 旅枠を縦に並べ、行き先と乗り物は札（押すと選ぶ）で並べる。押す的は 48px 以上。
+ */
+
+.tr4-lv {
+  margin-left: 6px;
+  padding: 2px 10px;
+  border: 2px solid var(--frame);
+  border-radius: var(--r-pill);
+  background: #fff1c2;
+  font-size: var(--fs-note);
+  font-weight: 800;
+}
+
+.tr4-got {
+  margin: 10px 0 0;
+  padding: 12px;
+  border: 2.5px solid var(--frame-dark);
+  border-radius: var(--r-2);
+  background: #fffbe8;
+}
+.tr4-got-h {
+  margin: 0;
+  font-weight: 900;
+}
+.tr4-up {
+  margin: 6px 0 0;
+  font-weight: 800;
+}
+
+/* 珍品は食材より先に、大きく（V-E04-3） */
+.tr4-rare {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  gap: 2px 12px;
+  align-items: center;
+  margin: 0 0 10px;
+}
+.tr4-rare img {
+  grid-row: 1 / 3;
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+.tr4-rare-tag {
+  justify-self: start;
+  padding: 1px 10px;
+  border-radius: var(--r-pill);
+  background: var(--gold);
+  font-size: var(--fs-note);
+  font-weight: 900;
+}
+.tr4-rare-name {
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.tr4-trips {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tr4-trip {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 4px 12px;
+  align-items: center;
+  min-height: 56px;
+  padding: 6px 12px;
+  border: 2px solid var(--frame);
+  border-radius: var(--r-2);
+  background: var(--paper);
+}
+.tr4-trip.is-empty {
+  border-style: dashed;
+  border-color: var(--rule);
+  background: transparent;
+}
+.tr4-trip.is-ready {
+  background: #f4ffe9;
+}
+.tr4-slot {
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-size: var(--fs-note);
+  font-weight: 800;
+}
+.tr4-where,
+.tr4-when {
+  display: grid;
+  min-width: 0;
+}
+.tr4-when {
+  justify-items: end;
+  text-align: right;
+}
+.tr4-when b {
+  font-variant-numeric: tabular-nums;
+}
+
+.tr4-pick {
+  margin: 14px 0 0;
+}
+.tr4-k {
+  margin: 10px 0 0;
+  font-weight: 900;
+}
+.tr4-chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 6px 0 0;
+}
+@media (min-width: 700px) {
+  .tr4-chips {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .tr4-chips.is-ride {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.tr4-chip {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  min-height: 56px;
+  padding: 4px 6px;
+  border: 2.5px solid var(--frame);
+  border-radius: var(--r-2);
+  background: var(--paper);
+  box-shadow: 0 var(--pop-d1) 0 var(--frame-dark);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.tr4-chip b {
+  font-size: 14px;
+  line-height: 1.2;
+}
+.tr4-chip.is-on {
+  border-color: var(--frame-dark);
+  background: linear-gradient(#ffe08a 0 46%, var(--gold));
+  box-shadow: 0 var(--pop-d2) 0 var(--frame-deep);
+}
+.tr4-chip:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.tr4-chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.tr4-chip-sub {
+  color: var(--ink-2);
+  font-size: 11px;
+  font-weight: 700;
+}
+.tr4-full {
+  align-self: center;
+}

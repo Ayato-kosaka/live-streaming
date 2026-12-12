@@ -9,10 +9,12 @@
  *  1. cook-judge  クッキングの合図の判定（ちょうど・間に合った・逃した。K-28 の幅と、習熟度で広がること）と、合図の数・1回の長さ（K-27）
  *  2. cook-star   出来から星（K-30）・習熟度の上限（K-52）・逃した数で失敗（K-29。数値の仕様の「2つ逃すと失敗」）
  *  3. cook-leave  合図が出ているあいだに離れたら、その合図は逃した扱い。まだ出ていない合図は残り、時計は進まない（V-X08-4）
- *  4. photo-best  撮影の1回の星（K-40）と、3回のいちばん良い出来を採ること・上限（V-C06-4・V-C06-5）
+ *  4. photo-best  撮影の1回の星（K-40）と、3回のいちばん良い出来を採ること・上限（V-C06-4・V-C06-5）。
+ *                 カメラの速さが正（`tools/game/v4sim/k.mjs` の K-40 cameraSpeed・cameraSlowPerLevel）と同じ
  *  5. photo-fail  3回とも失敗なら写真は無く、正体を明かさない。1回でも成功なら明かす（V-C06-4）
  *  6. quiz-score  クイズの段階の点（K-35: 正しい項目 +1・誤り −1、0〜正しい項目の数）と星。全部まちがえても星1（V-C05-4）
  *  7. quiz-stock  問題の在庫: 1品 K-36 の下限以上・A と B の両方・根拠のファイルと節が在る・視聴者さんを指す字が無い・
+ *                 問題の数・選択肢・1問の制限時間が正（k.mjs の K-34）と同じ・
  *                 機械の検査（`auditQuestion`）が悪い問題を落とす・出す問題の引き方（A と B・選択肢の数・直近を避ける）
  *  8. resume      途中で離れて開き直すと、同じ1回の続きになる（3つとも）。中身（合図の並び・撮る対象・問いと選択肢）は
  *                 引き直さず、判定の済んだ段を保ち、材料・機会・席は重ねて使わない。終えるまで次の1回を始めない（V-X08-4）
@@ -39,6 +41,8 @@ const TSC = join(SITE, "node_modules", ".bin", "tsc");
 const V4 = join(SITE, "components", "game", "v4");
 const FILES = ["k.ts", "run.ts", "cook.ts", "photo.ts", "quiz.ts", "quizStock.ts", "log.ts"];
 const SRC = Object.fromEntries(FILES.map((f) => [f, readFileSync(join(V4, f), "utf8")]));
+/** 数の正（K-01〜K-67）。試作の k.ts は写しなので、オーナーが決めた値を片方だけ直していないかを見る */
+const KSRC = (await import(pathToFileURL(join(ROOT, "tools", "game", "v4sim", "k.mjs")).href)).cloneK();
 
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
 const CONTROLS = [
@@ -180,7 +184,9 @@ function check(m) {
     const b = m.photoResult([S(4), S(2), S(null)]);
     const c = m.photoResult([S(2), S(5), S(3)]);
     ok("photo-best", a.star === 4 && a.best === 2 && b.star === 4 && b.best === 0 && c.star === 5 && c.best === 1, "3回のいちばん良い星を採る（何回目でも）");
-    ok("photo-best", m.camSpeed(PK, 1) === 1 && Math.abs(m.camSpeed(PK, 10) - 0.55) < 1e-9, "カメラは Lv1 で速さ1、Lv10 で 0.55（遅くなる）");
+    const K40 = KSRC["K-40"].value;
+    ok("photo-best", PK.speed === K40.cameraSpeed && PK.slowPerLevel === K40.cameraSlowPerLevel, `カメラの速さは正の K-40 と同じ（Lv1 ${K40.cameraSpeed}・Lv ごとに ${K40.cameraSlowPerLevel}）`);
+    ok("photo-best", m.camSpeed(PK, 1) === PK.speed && Math.abs(m.camSpeed(PK, 10) - PK.speed * 0.55) < 1e-9, "カメラは Lv10 で Lv1 の 0.55倍（遅くなる）");
     const subjects = [{ id: "a", name: "A", shape: "", photo: "", card: false, place: "", date: "", v: "" }];
     let run = m.newPhoto(3, subjects, 6, PK, 0);
     const t0 = [0, 400, 800];
@@ -258,6 +264,8 @@ function check(m) {
     ok("quiz-stock", m.auditQuestion({ ...good, wrong: ["a", "d", "e", "f"] }, { choices: 5, correct: 2 }).length > 0, "正しい項目と誤りの項目が重なる問題を落とす");
     ok("quiz-stock", m.auditQuestion({ ...good, wrong: ["c", "d"] }, { choices: 5, correct: 2 }).length > 0, "誤りの項目が足りない問題を落とす");
     const QK = m.QUIZ_K;
+    const K34 = KSRC["K-34"].value;
+    ok("quiz-stock", ["questions", "choices", "correct", "secPerQuestion"].every((key) => QK[key] === K34[key]), `問題の数・選択肢・1問の制限時間は正の K-34 と同じ（1問 ${K34.secPerQuestion}秒）`);
     const plan = m.quizPlan(9, "tavche", stock, [], QK);
     ok("quiz-stock", plan.length === QK.questions, "問題の数は K-34");
     ok("quiz-stock", plan.some((a) => a.kind === "A") && plan.some((a) => a.kind === "B"), "A と B を両方出す");

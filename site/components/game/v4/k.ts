@@ -65,7 +65,7 @@ export const COOK_K: CookK = {
 
 /** 名所写真家（K-40）。距離は撮影の枠の半分の大きさを 1 とした、枠の真ん中から対象の真ん中まで */
 export type PhotoK = {
-  /** カメラの揺れの速さ（Lv1。1 で、いちばん大きい揺れが約3秒で1往復） */
+  /** カメラの揺れの速さ（Lv1。K-40 cameraSpeed。1 で、いちばん大きい揺れが約3秒で1往復） */
   speed: number;
   /** 習熟度が1つ上がるごとに、カメラが遅くなる割合（K-40 cameraSlowPerLevel） */
   slowPerLevel: number;
@@ -78,7 +78,8 @@ export type PhotoK = {
 };
 
 export const PHOTO_K: PhotoK = {
-  speed: 1,
+  /* あやと 2026-12-12「難しさ 0.95 倍」（#1713）。正は k.mjs の K-40 cameraSpeed */
+  speed: 0.95,
   slowPerLevel: 0.05,
   hitR: 0.9,
   starR: [0.6, 0.4, 0.25, 0.12],
@@ -107,7 +108,8 @@ export const QUIZ_K: QuizK = {
   questions: 3,
   choices: 5,
   correct: 2,
-  secPerQuestion: 15,
+  /* あやと 2026-12-12「速さ 0.9 倍」で 15 ÷ 0.9 ≒ 16.7秒（#1713）。正は k.mjs の K-34 */
+  secPerQuestion: 16.7,
   starAt: [2, 3, 5, 6],
   minStock: 12,
   avoidRecent: 6,
@@ -128,7 +130,7 @@ export const COOK_KNOBS: readonly Knob[] = [
 ];
 
 export const PHOTO_KNOBS: readonly Knob[] = [
-  { key: "speed", k: "K-40", label: "カメラの速さ（Lv1）", min: 0.5, max: 1.6, step: 0.1, unit: "倍" },
+  { key: "speed", k: "K-40", label: "カメラの速さ（Lv1）", min: 0.5, max: 1.6, step: 0.05, unit: "倍" },
   { key: "slowPerLevel", k: "K-40", label: "Lv ごとに遅くなる", min: 0.03, max: 0.06, step: 0.01, unit: "割" },
   { key: "hitR", k: "K-40", label: "撮れる距離", min: 0.6, max: 1.2, step: 0.05, unit: "枠" },
 ];
@@ -137,7 +139,7 @@ export const QUIZ_KNOBS: readonly Knob[] = [
   { key: "questions", k: "K-34", label: "問題の数", min: 2, max: 4, step: 1, unit: "問" },
   { key: "choices", k: "K-34", label: "選択肢の数", min: 4, max: 6, step: 1, unit: "つ" },
   { key: "correct", k: "K-34", label: "正しい選択肢の数", min: 1, max: 3, step: 1, unit: "つ" },
-  { key: "secPerQuestion", k: "K-34", label: "1問の制限時間（0 は無し）", min: 0, max: 30, step: 5, unit: "秒" },
+  { key: "secPerQuestion", k: "K-34", label: "1問の制限時間（0 は無し）", min: 0, max: 30, step: 0.1, unit: "秒" },
   { key: "avoidRecent", k: "K-36", label: "直近を避ける数", min: 0, max: 9, step: 1, unit: "問" },
   { key: "minStock", k: "K-36", label: "在庫の下限", min: 6, max: 15, step: 1, unit: "問" },
 ];
