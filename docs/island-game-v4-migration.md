@@ -1128,7 +1128,7 @@
 | T-13 | **済み（段13。#1774）。** コンロの段を K-70 の台数（3・4・5・6台）で開く。ペットの施設を共同クエストで開かない（U-05 は A） | 共同クエストの段（#1774） | V-F02-1・V-C09-6・K-70 | T-06 |
 | T-14 | 章の切り替えで、コイン・素材・進んでいる旅と編集を全部持ち越し、前の章の島を訪ねて遊べるようにする（U-06 は A）。章はご指示があるまでバルカンのまま | 章の切り替えの手入れ（#664） | V-G04-4・M-1 | — |
 | T-15 | **済み（島民レベルの分は #1804。`game_v4_level`。クッキングの分は #1806。`game_v4_cook` の SIM-1 が K-68〜K-71 を突き合わせる）。** 実装の自己テストのうち、廃止予定の K を読む突き合わせを新しい番号に替える（`game_v4_level` の島民レベル・`game_v4_cook` の SIM-1 の出来と秒） | `functions/selftest/game_v4_level_selftest.mjs`・`game_v4_cook_selftest.mjs` | K-77・K-78・K-68〜K-71 | T-05・T-06 |
-| T-16 | **済み（__PR__）。** 試算の廃止予定の関数（`cookOutcome`・`cookSec`・`islandLevel` の既定の K-01）と、`k.mjs` の廃止予定の7件を外し、`k.gen.ts` を作り直す。外した番号は使い直さない（`k.mjs` の `REMOVED`。表8-8） | `tools/game/v4sim/sim.mjs`・`k.mjs`・`functions/src/game/v4/k.gen.ts`（`functions/tools/v4k.mjs --write`） | 数値の仕様 2-1 | T-04〜T-07・T-15 |
+| T-16 | **済み（#1827）。** 試算の廃止予定の関数（`cookOutcome`・`cookSec`・`islandLevel` の既定の K-01）と、`k.mjs` の廃止予定の7件を外し、`k.gen.ts` を作り直す。外した番号は使い直さない（`k.mjs` の `REMOVED`。表8-8） | `tools/game/v4sim/sim.mjs`・`k.mjs`・`functions/src/game/v4/k.gen.ts`（`functions/tools/v4k.mjs --write`） | 数値の仕様 2-1 | T-04〜T-07・T-15 |
 | T-17 | **済み（#1804）。** 作る道具の頭の注（K-01〜K-67）を、件数から出す形にする | `functions/tools/v4k.mjs` | — | — |
 | T-18 | 切り替えの日時を決め、表3-1 の T・表3-3 の文・当日の手順書に入れる（配信の無い日の日本時間0時。章の切り替えとは別の日） | この文書 3.5・目印 `gameConfig/switch` の `cutoverAt` | VM-29・VM-37 | T-01〜T-16 |
 | T-19 | いまの版の決まりのうち、切り替えで置き換わる条（ペットの満腹と病気 G-125〜G-127・日の切れ目）に、置き換えの印を付ける | `docs/island-game.md` | V-C08-6・V-G02-2 | 切り替え |
