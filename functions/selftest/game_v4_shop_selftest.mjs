@@ -318,9 +318,14 @@ add("BF-2 スペリーブは使ったあとに出発する旅1回に付き、珍
   let r = act(env, s, {type: "trip.go", city: "tirana", ride: "walk"}, c);
   need(r.ok && r.s.trips["trip-1"].buff === null && same(r.s.buffs.spelieve, {at: T0, left: 1, trip: null}),
     "珍品を全部持っている都市への旅にスペリーブが付いた");
-  /* 珍品の無い都市（ブカレスト）にも付かない */
+  /* 2本目も、珍品の残っていない都市（ブカレスト。都市の表の珍品を全部持たせる）には付かず、次まで残る。
+     どの都市にも珍品が在る（V-C02-3・#1798）ので「珍品の無い都市」は作らず、全部持っている形で見る */
+  const bucharest = tr.CITIES4.find((x) => x.id === "bucharest");
+  need(bucharest && bucharest.rares.length > 0, "見本の前提が崩れた（ブカレストに珍品が無い）");
+  r.s.rares = {...r.s.rares, ...Object.fromEntries(bucharest.rares.map((x) => [x, 1]))};
   r = act(env, r.s, {type: "trip.go", city: "bucharest", ride: "walk"}, c);
-  need(r.ok && r.s.trips["trip-2"].buff === null && r.s.buffs.spelieve.trip === null, "珍品の無い都市への旅にスペリーブが付いた");
+  need(r.ok && r.s.trips["trip-2"].buff === null && same(r.s.buffs.spelieve, {at: T0, left: 1, trip: null}),
+    "珍品を全部持っている2つ目の都市への旅にスペリーブが付いた");
   /* 珍品の残っている都市（スコピエ）の旅に付く */
   r = act(env, r.s, {type: "trip.go", city: "skopje", ride: "flix"}, c);
   need(r.ok && r.s.trips["trip-3"].buff === "spelieve" && same(r.s.buffs.spelieve, {at: T0, left: 0, trip: "trip-3"}),

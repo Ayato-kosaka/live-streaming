@@ -92,6 +92,7 @@ function envOf(patches) {
     ga: one("game/v4/gather"),
     part: one("game/v4/parts/cook"),
     rules: one("game/rules.gen"),
+    c4: one("game/v4/content4"),
     h4: one("game/v4/http4", {crypto: fixedCrypto(7)}),
   };
   env.reg = env.en.registry(env.parts.PARTS);
@@ -110,6 +111,18 @@ const ME = "uidSELFTESTCOOKCOOKCOOKCOOK";
 const W1 = {island: ISL, landmarks: 1};
 /** いまの表の最初のレシピ（はじめの配りもの）と、段1のもう1品 */
 const STARTER = "hottarakashi-bread";
+/**
+ * レシピの難しさの段の元（いまの料理は `recipeLevel`、旅歩きの中身が足した皿は表に書いた段）。
+ * @param {object} env 一式
+ * @param {string} id 料理
+ * @return {number} 段（頭打ちの前）
+ */
+function levelOf(env, id) {
+  const add = env.c4.NEW_DISHES4.find((d) => d.id === id);
+  return add ? add.tier : env.rules.recipeLevel(id);
+}
+/** レシピの表の料理（いまの料理の表の後ろに、旅歩きの中身が足した皿。BAL-09） */
+const dishIds = (env) => [...env.rules.GAME_RECIPES.map((r) => r.slug), ...env.c4.NEW_DISHES4.map((d) => d.id)];
 const SECOND = "raisin-walnut-bread";
 /** クッキングが開く島民経験値（K-03 の cook の段に届く量。多めに） */
 const OPEN_XP = 5000;
@@ -423,9 +436,9 @@ add("JD-6 合図の数と長さはレシピの難しさで決まり（K-27）、
   need(same(env.part.cookPart.ops.map((o) => o.type),
     ["cook.start", "cook.show", "cook.step", "cook.end", "recipe.buy", "dish.eat", "shop.sell"]), "料理ごとの操作がある・操作が足りない");
   const all = env.cook.RECIPES4;
-  need(all.length === env.rules.GAME_RECIPES.length, "レシピの表が、いまの料理の表と同じ数でない");
+  need(same(all.map((r) => r.id), dishIds(env)), "レシピの表が、いまの料理の表と足した皿の並びでない");
   for (const r of all) {
-    const tier = Math.min(k27.signalsByTier.length, Math.max(1, env.rules.recipeLevel(r.id)));
+    const tier = Math.min(k27.signalsByTier.length, Math.max(1, levelOf(env, r.id)));
     const s0 = cook(env, {recipes: [r.id], bag: stock(env, r.id, 1)});
     const a = act(env, s0, {type: "cook.start", recipe: r.id});
     need(a.ok, `${r.id}: 始められない（${a.why}）`);
@@ -551,12 +564,12 @@ add("RS-4 押した時刻の言い分には限りを置く: 出していない�
 add("RC-1 レシピ屋に並ぶのは、持っていない・難しさがクッキングの習熟度以下のレシピで、値段は K-33。買うとコインが減ってレシピが増える。習熟度が上がると幅が広がる（V-C03-7・U-07 A・16章）", (env) => {
   const K = env.K;
   const tiers = K["K-33"].byTier.length;
-  const tierOf = (id) => Math.min(tiers, Math.max(1, env.rules.recipeLevel(id)));
+  const tierOf = (id) => Math.min(tiers, Math.max(1, levelOf(env, id)));
   let prev = -1;
   for (let lv = 1; lv <= 6; lv++) {
     const s = cook(env, {xp: xpOf(K, lv)});
     const shelf = view(env, s).shelf;
-    const want = env.rules.GAME_RECIPES.map((r) => r.slug).filter((id) => id !== STARTER && tierOf(id) <= lv);
+    const want = dishIds(env).filter((id) => id !== STARTER && tierOf(id) <= lv);
     need(same(shelf.map((x) => x.id).sort(), [...want].sort()), `Lv${lv}: 並ぶレシピが違う（${shelf.map((x) => x.id)}）`);
     need(shelf.every((x) => x.price === K["K-33"].byTier[tierOf(x.id) - 1]), `Lv${lv}: 値段が K-33 でない`);
     need(shelf.length >= prev, `Lv${lv}: 習熟度が上がって並ぶ幅が狭くなった`);
