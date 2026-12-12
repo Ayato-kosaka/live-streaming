@@ -11,6 +11,7 @@ import { ISLE_STREAM_CHAPTERS } from "@/components/chain/route";
 import { chapterHref } from "@/content/chapters";
 import { hrefOf } from "@/content/kinds";
 import { crumbsOf } from "@/lib/pages";
+import { streamNth } from "@/lib/streamPart";
 
 /**
  * 過去の島の配信だけを並べる面。
@@ -124,9 +125,13 @@ export default async function ChapterStreams({
     const key = `${date}\u0000${title}`;
     sameDay.set(key, [...(sameDay.get(key) ?? []), videoId]);
   }
+  /* **順番は始まった時刻で決める**（`lib/streamPart.ts`。街の配信の一覧は始まった時刻で並んでいる）。
+     この表の同じ日の並びは動画の ID 順で、トビリシ 2026-06-07 の組は1本目と2本目が逆に読まれていた（#1398）。
+     街の一覧に無い組だけ、この表の並びで数える（読み上げの名前にだけ足し、目に見える字にはしない。逆のことがあるため） */
   const nthOf = (date: string, videoId: string, title: string) => {
     const ids = sameDay.get(`${date}\u0000${title}`);
-    return ids && ids.length > 1 ? ids.indexOf(videoId) + 1 : undefined;
+    if (!ids || ids.length < 2) return undefined;
+    return streamNth(videoId) ?? ids.indexOf(videoId) + 1;
   };
 
   // 月ごとにまとめる。焼いてある表はもう新しい順なので、並べ替えない
@@ -168,6 +173,7 @@ export default async function ChapterStreams({
             date={date}
             tag={card(people)}
             nth={nthOf(date, videoId, title)}
+            nthShown={streamNth(videoId) !== undefined}
           />
         ))}
       </div>
@@ -186,6 +192,7 @@ export default async function ChapterStreams({
                       date={date}
                       tag={card(people)}
                       nth={nthOf(date, videoId, title)}
+                      nthShown={streamNth(videoId) !== undefined}
                     />
                   ))}
                 </div>

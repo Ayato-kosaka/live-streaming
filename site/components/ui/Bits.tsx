@@ -10,7 +10,8 @@ import { isoDay } from "@/lib/isoDay";
  * あって（止まって立て直した回。2025-05-10 のエジプト・シワがそれ）、
  * 読み上げがリンクの字だけを並べて読むと、2枚が1文字も違わない。
  * 題名は YouTube に実在するものなので直せない（`docs/island-design.md` 1章の
- * 唯一の例外）ので、**読み上げる名前のほうに順番を足して見分けをつける。**
+ * 唯一の例外）ので、**題の外に順番を足して見分けをつける**（読み上げる名前と、日付の横の小さな字。
+ * 読み上げだけだと目には同じ札が2枚に見える。#1398）。
  * ぶつかっていない配信には渡さない——どの配信にも「1本目」が付くと、
  * 読み上げがうるさいだけで何も分からない。
  */
@@ -20,6 +21,7 @@ export function StreamCard({
   date,
   tag,
   nth,
+  nthShown,
   alt,
 }: {
   videoId: string;
@@ -27,6 +29,9 @@ export function StreamCard({
   date?: string;
   tag?: string;
   nth?: number;
+  /** 何本目かを目にも見せるか。**始まった時刻で数えた順のときだけ** true にする（`lib/streamPart.ts` の `streamNth` で引けたとき）。
+      動画の ID の並びで数えた順は逆のことがあるので、目に見える字にはしない（#1398） */
+  nthShown?: boolean;
   /** 小さな絵の説明。**渡さなければ空**（横に題名が在るので、読み上げには飾り）。画像検索と、絵しか読まない
       読み手に「何の配信の絵か」を言いたい面だけが渡す（国の面。#1262・#332） */
   alt?: string;
@@ -52,10 +57,12 @@ export function StreamCard({
         </span>
       </span>
       <span className="scard-body">
-        {(tag || date) && (
+        {(tag || date || (nth && nthShown)) && (
           <span className="scard-meta">
             {tag && <em>{tag}</em>}
             {date && <time dateTime={isoDay(date)}>{date.replace(/-/g, "/")}</time>}
+            {/* 何本目かは、読み上げの名前だけでなく目にも見せる。題も日付も同じ2枚が、見た目では見分けられなかった（#1398） */}
+            {nth && nthShown && <span>この日の{nth}本目</span>}
           </span>
         )}
         {/* YouTube に実在する題名。**引用なので直さない**

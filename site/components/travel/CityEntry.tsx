@@ -13,6 +13,7 @@ import { travelCityCrumbs, travelCityShare, travelPage } from "@/content/travel"
 import { entryOf } from "@/content/travel/entry";
 import { JsonLd, abs } from "@/lib/jsonld";
 import { fitTitle, lead, ym } from "@/lib/seoText";
+import { streamNth } from "@/lib/streamPart";
 
 import "@/components/travel/article/article.css";
 
@@ -74,9 +75,11 @@ export default function CityEntry({ country, city }: { country: string; city: st
     const key = `${v.date}\u0000${v.title}`;
     sameDay.set(key, [...(sameDay.get(key) ?? []), v.videoId]);
   }
+  /* 順番は始まった時刻で（`lib/streamPart.ts`。#1398） */
   const nthOf = (v: { date: string; videoId: string; title: string }) => {
     const ids = sameDay.get(`${v.date}\u0000${v.title}`);
-    return ids && ids.length > 1 ? ids.indexOf(v.videoId) + 1 : undefined;
+    if (!ids || ids.length < 2) return undefined;
+    return streamNth(v.videoId) ?? ids.indexOf(v.videoId) + 1;
   };
   const period = e.spans.map((s, i) => spanJa(s.from, s.to, i > 0 && e.spans[i - 1].to.slice(0, 4) === s.from.slice(0, 4))).join("・");
   return (
@@ -119,14 +122,14 @@ export default function CityEntry({ country, city }: { country: string; city: st
           <h2>{e.city.name}からの配信</h2>
           <div className="scards">
             {streams.slice(0, STREAMS_SHOWN).map((v) => (
-              <StreamCard key={v.videoId} videoId={v.videoId} title={v.title} date={v.date} nth={nthOf(v)} />
+              <StreamCard key={v.videoId} videoId={v.videoId} title={v.title} date={v.date} nth={nthOf(v)} nthShown={streamNth(v.videoId) !== undefined} />
             ))}
           </div>
           {streams.length > STREAMS_SHOWN && (
             <Fold title="ほかの配信" note={`${streams.length - STREAMS_SHOWN}本`}>
               <div className="scards">
                 {streams.slice(STREAMS_SHOWN).map((v) => (
-                  <StreamCard key={v.videoId} videoId={v.videoId} title={v.title} date={v.date} nth={nthOf(v)} />
+                  <StreamCard key={v.videoId} videoId={v.videoId} title={v.title} date={v.date} nth={nthOf(v)} nthShown={streamNth(v.videoId) !== undefined} />
                 ))}
               </div>
             </Fold>

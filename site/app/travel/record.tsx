@@ -42,6 +42,7 @@ import Writer from "@/components/travel/article/Writer";
 // （docs/island-world.md 4.2「同じ場所に絵を2つ作らない」）。
 import { ArtStamp } from "@/components/streams/Art";
 import { miniSprite } from "@/lib/miniSprite";
+import { streamNth } from "@/lib/streamPart";
 
 /**
  * **国の面（`/travel/<国>`）の型。歩き終わった国も、いま歩いている旅の国も、この1つで描く。**
@@ -452,9 +453,11 @@ export function CountryRecordPage({ r, children }: { r: CountryRecord; children?
   for (const t of r.towns) if (!t.guide) for (const v of t.streams) seen(v.date, v.videoId, v.title);
   for (const h of r.highlights) if (h.videoId) seen(h.date, h.videoId, h.title);
   for (const v of r.stayStreams) seen(v.date, v.videoId, v.title);
+  /* 順番は始まった時刻で（`lib/streamPart.ts`）。この面に出る順は街と出来事をまたぐので、出た順では数えない（#1398） */
   const nthOf = (date: string | undefined, videoId: string, title: string) => {
     const ids = sameDay.get(`${date ?? ""}\u0000${title}`);
-    return ids && ids.length > 1 ? ids.indexOf(videoId) + 1 : undefined;
+    if (!ids || ids.length < 2) return undefined;
+    return streamNth(videoId) ?? ids.indexOf(videoId) + 1;
   };
 
   return (
@@ -664,6 +667,7 @@ export function CountryRecordPage({ r, children }: { r: CountryRecord; children?
                         title={v.title}
                         date={v.date}
                         nth={nthOf(v.date, v.videoId, v.title)}
+                        nthShown={streamNth(v.videoId) !== undefined}
                         alt={thumbAlt(r.name, v.date, v.title)}
                       />
                     ))}
@@ -705,6 +709,7 @@ export function CountryRecordPage({ r, children }: { r: CountryRecord; children?
                         title={h.title}
                         date={h.date}
                         nth={nthOf(h.date, h.videoId, h.title)}
+                        nthShown={streamNth(h.videoId) !== undefined}
                         alt={thumbAlt(r.name, h.date, h.title)}
                       />
                     </div>
@@ -729,6 +734,7 @@ export function CountryRecordPage({ r, children }: { r: CountryRecord; children?
                       title={v.title}
                       date={v.date}
                       nth={nthOf(v.date, v.videoId, v.title)}
+                      nthShown={streamNth(v.videoId) !== undefined}
                       alt={thumbAlt(r.name, v.date, v.title)}
                     />
                   </div>

@@ -32,8 +32,14 @@ const PART: Map<string, number> = (() => {
   return out;
 })();
 
+/** 何本目か（1から）。ぶつかっていない配信と、街の配信の一覧に無い配信は undefined。
+    **始まった時刻の順**で数える——動画の ID の並びで数えると、トビリシ 2026-06-07 の組は1本目と2本目が逆になる（#1398） */
+export function streamNth(videoId: string): number | undefined {
+  return PART.get(videoId);
+}
+
 /** 題の外に添える字（「この日の2本目」）。ぶつかっていない配信は undefined */
 export function streamPart(videoId: string): string | undefined {
-  const n = PART.get(videoId);
+  const n = streamNth(videoId);
   return n ? `この日の${n}本目` : undefined;
 }
