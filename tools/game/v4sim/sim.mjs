@@ -613,10 +613,13 @@ function dispatch(st, len) {
   st.tripLens[len]++;
   const firstCity = !st.tripCities.has(city);
   st.tripCities.add(city); st.lastCity = city;
+  const again = st.plays.travel > 0;
   st.plays.travel++;
   intro(st, "dispatch");
   if (st.tripCities.size >= 2 && firstCity) intro(st, "trip2city");
-  intro(st, "dispatch2");
+  // 「もう一度旅に出す」は名前のとおり2本目から数える（実装 `functions/src/game/v4/travel.ts` の `dispatchTrip` と同じ。
+  // 移行の文書の表2-9）
+  if (again) intro(st, "dispatch2");
   return ASSUME.dispatch;
 }
 

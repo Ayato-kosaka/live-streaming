@@ -874,6 +874,8 @@ add("SIM-2 旅と習熟度の K は試算の写しと同じで、レベルの表
     "end: st.t + v(k, \"K-21\")[len] * 60",
     "if (!st.dex.city.has(tr.city)) { st.dex.city.add(tr.city); gainXp(st, \"travel\", v(k, \"K-55\")); }",
     "gainXp(st, \"travel\", v(k, \"K-26\")[tr.len]);",
+    /* 「もう一度旅に出す」を2本目から数える（EV-1 と同じ読み。表2-9） */
+    "if (again) intro(st, \"dispatch2\");",
   ]) {
     need(SIM_SRC.includes(src), `試算の式が変わった（この見張りの写しを直す）: ${src}`);
   }
