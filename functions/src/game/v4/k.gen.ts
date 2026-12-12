@@ -75,7 +75,7 @@ export const K = {
   /** レシピの値段 */
   "K-33": {"byTier":[150,300,450,600,800,1000]},
   /** 美食家のクイズの問題数・選択肢の数・制限時間 */
-  "K-34": {"questions":3,"choices":5,"correct":2,"secPerQuestion":15},
+  "K-34": {"questions":3,"choices":5,"correct":2,"secPerQuestion":16.7},
   /** 選んだ正誤から星への段階の点 */
   "K-35": {"perQuestion":"正しい項目 +1・誤り −1（0〜2点）","starAt":[0,2,3,5,6]},
   /** 問題の在庫の最少の数と、直近に解いた問題を避ける範囲 */
@@ -87,7 +87,7 @@ export const K = {
   /** 名所の抽選の出現率 */
   "K-39": {"weights":{"common":6,"uncommon":3,"rare":1},"newerWeightBonus":0,"unlockLvStep":2},
   /** 撮影のミニゲームの速さ・判定・星 */
-  "K-40": {"hitBase":0.6,"hitPerLevel":0.03,"starDist":[0.27,0.3,0.25,0.13,0.05],"highPerLevel":0.006,"cameraSlowPerLevel":0.05},
+  "K-40": {"cameraSpeed":0.95,"hitBase":0.61,"hitPerLevel":0.03,"starDist":[0.27,0.3,0.25,0.13,0.05],"highPerLevel":0.006,"cameraSlowPerLevel":0.05},
   /** 名所写真家の経験値 */
   "K-41": {"base":7,"perStar":2},
   /** 編集所の予約の枠 */
