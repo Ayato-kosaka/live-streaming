@@ -748,6 +748,45 @@ add("H-1 口を通しても、1回の呼び出しは1取引で、画面に返す
   return true;
 });
 
+add("QT-1 1日の枠は始めた1回で数える: 合図を出した・押した・終えるの段の呼び出しは game4-act を使わず、game4-play（K-63 × 1回の段の呼び出しの上限）で数える。始める呼び出しは game4-act（V-X08-2・K-63）", async (env) => {
+  const tc = ctx({uid: UID.t});
+  const doc = cook(env, {bag: {"m:flour": 2}, c: tc});
+  const f = makeDb();
+  f.docs.set(`gameTrial/${ISL}_${UID.t}`, {v: structuredClone(doc), ver: 0});
+  const {call, quota, clock} = v4Caller(env, f);
+  const post = async (body) => {
+    const r = await call("POST", "/game/v4/act", "Bearer t", {op: newOp(), ...body});
+    need(r.status === 200 && r.body.ok, `${body.type} が通らない（${r.status} ${r.body?.why}）`);
+    return r.body;
+  };
+  const st = await post({type: "cook.start", recipe: STARTER});
+  let nx = st.got.cook.play.next;
+  let n = 0;
+  while (nx) {
+    await post({type: "cook.show", i: nx.i});
+    clock.t += 100;
+    const r = await post({type: "cook.step", i: nx.i, t: nx.at});
+    n++;
+    nx = r.got.cook.play?.next ?? null;
+  }
+  await post({type: "cook.end"});
+  const used = (kind) => quota.get(`${kind}_${UID.t}`) ?? 0;
+  need(used("game4-act") === 1, `始める1回のほかに game4-act を使った（${used("game4-act")}）`);
+  need(used("game4-play") === 2 * n + 1, `段の呼び出しを game4-play で数えない（${used("game4-play")} / ${2 * n + 1}）`);
+  const inPlay = Object.values(env.reg.ops).filter((o) => o.inPlay).map((o) => o.type).sort();
+  need(same(inPlay, ["cook.end", "cook.show", "cook.step"]), `段の呼び出しの印が違う: ${inPlay.join(",")}`);
+  const cap = env.h4.V4_QUOTA["game4-play"];
+  need(cap === env.K["K-63"] * env.h4.PLAY_CALLS && env.h4.PLAY_CALLS >= 2 * Math.max(...env.K["K-27"].signalsByTier) + 1,
+    `game4-play の上限が K-63 × 1回の段の呼び出しでない（${cap}）`);
+  /* 1日の枠を使い切っても、始めた1回の続きは game4-act の残りと関係なく進む（逆に段の枠は始める枠を使わない） */
+  quota.set(`game4-act_${UID.t}`, env.h4.V4_QUOTA["game4-act"]);
+  const more = cook(env, {bag: {"m:flour": 2}, c: tc});
+  f.docs.set(`gameTrial/${ISL}_${UID.t}`, {v: structuredClone(more), ver: 1});
+  const no = await call("POST", "/game/v4/act", "Bearer t", {op: newOp(), type: "cook.start", recipe: STARTER});
+  need(no.status === 429, `game4-act を使い切ったのに始められた（${no.status}）`);
+  return true;
+});
+
 /* ---------------- 数値の試算との突き合わせ ---------------- */
 
 const SIM = await import(pathToFileURL(join(REPO, "tools/game/v4sim/sim.mjs")).href);
@@ -965,6 +1004,10 @@ const breaks = {
   "gift-none": {why: "始めた人に最初のレシピと材料を渡さない",
     patches: B("game/v4/engine", "(0, cook_1.giveStarter)(s, island, now);", ""),
     red: ["GIFT-1"]},
+  "qt-act": {why: "段の呼び出しも game4-act の枠で数える",
+    patches: B("game/v4/http4",
+      "(parsed === null || parsed === void 0 ? void 0 : parsed.def.inPlay) ? \"game4-play\" : \"game4-act\"", "\"game4-act\""),
+    red: ["QT-1"]},
   "ev-cook2": {why: "2つ目のレシピの調理を cook2 に数えない",
     patches: B("game/v4/parts/cook", "const second = !!starter && dish !== starter.id;", "const second = false;"),
     red: ["EV-1"]},

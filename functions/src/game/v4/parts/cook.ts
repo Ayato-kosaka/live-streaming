@@ -20,6 +20,9 @@
  * - 1回の形は `play.ts`（始める・段・締め切り・終える）。途中で離れて戻ったときは、判定の済んだ合図を
  *   保ち、合図の並びを引き直さず、材料を重ねて使わない（V-X08-4・V-C03-11）。続きを開く呼び出し
  *   （2度目の `cook.start`）は、出ていた合図を逃した扱いにする（出ていたあいだに離れたのと同じ）
+ * - `cook.show`・`cook.step`・`cook.end` は始めた1回の中の段の呼び出し
+ *   （`inPlay`）。1日の枠は `game4-act` を使わず `game4-play` で数える
+ *   （V-X08-2。1回の数は `cook.start` の K-63 で数える。`http4.ts`）
  * - **スタミナを使わない**（V-D03-2・V-D03-3）。スタミナに触るのは食べる `dish.eat` だけで、`stamina: "eat"`
  *   を書く（受け口の見張りが、ほかの操作がスタミナを動かしたら断る）
  * - 共同クエストの数え（V-C03-12「島で作られた料理の数」）は、数え札を書く段（13段目）が `cook` の
@@ -192,6 +195,7 @@ const startOp = defineOp<{recipe: string | null; plates: number}>({
 const showOp = defineOp<{i: number}>({
   type: "cook.show",
   hobby: "cook",
+  inPlay: true,
   parse: (b) => typeof b.i === "number" && Number.isInteger(b.i) && b.i >= 0 &&
     b.i < 100 ? {i: b.i} : null,
   run(s, b, c) {
@@ -208,6 +212,7 @@ const showOp = defineOp<{i: number}>({
 const stepOp = defineOp<{i: number; t: number | null}>({
   type: "cook.step",
   hobby: "cook",
+  inPlay: true,
   parse(b) {
     const okI = typeof b.i === "number" && Number.isInteger(b.i) &&
       b.i >= 0 && b.i < 100;
@@ -261,6 +266,7 @@ export type Cooked4 = {
 const endOp = defineOp<Record<string, never>>({
   type: "cook.end",
   hobby: "cook",
+  inPlay: true,
   parse: () => ({}),
   run(s, _b, c) {
     const x = cur(s);

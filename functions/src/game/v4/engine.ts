@@ -98,6 +98,11 @@ export type OpDef4<B> = {
    * 操作がスタミナを動かしたら、受け口が断る**（段3。試しだけの操作は見張りの外）
    */
   stamina?: StaminaUse;
+  /**
+   * 始めた1回の中の段の呼び出し（合図を出した・押した・終える）。1日の枠は `game4-act` でなく
+   * `game4-play`（K-63 × 1回の段の呼び出しの上限）で数える（V-X08-2。段5）
+   */
+  inPlay?: boolean;
   /** 書類の写しを書き換える。断るときは `{ok: false}`（写しは捨てる） */
   run(s: Life4, body: B, c: Ctx4): Done4;
 };
@@ -109,6 +114,7 @@ export type AnyOp4 = {
   trialOnly?: boolean;
   hobby?: Hobby4;
   stamina?: StaminaUse;
+  inPlay?: boolean;
   run(s: Life4, body: unknown, c: Ctx4): Done4;
 };
 
