@@ -1,6 +1,6 @@
 /**
  * **島のくらし Ver.4 の章の切り替え（#664）が、仕様（`docs/island-game-v4.md` 24章 V-G04-1〜V-G04-6・
- * M-1・U-06、移行の仕様 VM-1・VM-2・VM-38・表8-9・表8-10）どおりか。**（表8-1 T-14）
+ * M-1・U-06、移行の仕様 VM-1・VM-2・VM-38・表8-10・表8-11）どおりか。**（表8-1 T-14）
  *
  *     node functions/selftest/game_v4_chapter_selftest.mjs
  *     BREAK=ch-slot node functions/selftest/game_v4_chapter_selftest.mjs   # 対照を1本だけ
@@ -12,8 +12,8 @@
  *
  * - `prod`: 手を入れない（いまの本番の設定。章はバルカン。M-1）
  * - `bal`: 章の島の並び（`CHAPTERS4`）に、仮の次の島 `next` を足しただけ（次の章の中身を先に足した、
- *   切り替えの前の日。表8-10 の1）
- * - `nxt`: `bal` と同じ並びで、章の設定の1か所（`GAME_ISLAND`）を `next` にした（切り替えた日。表8-10 の2）
+ *   切り替えの前の日。表8-11 の1）
+ * - `nxt`: `bal` と同じ並びで、章の設定の1か所（`GAME_ISLAND`）を `next` にした（切り替えた日。表8-11 の2）
  *
  * バルカンで施設を開き、旅・編集・調理を枠いっぱいに出したまま `bal` → `nxt` に移り、持ち越し・前の章の
  * 記録・枠を超えた用事の終わり方・前の章の都市と図鑑・前の章の島を訪ねる・資産を下げない・鍵の切り離しを見る。
@@ -101,7 +101,7 @@ const LIST_NEXT = "exports.CHAPTERS4 = [\n    { id: \"balkans\", from: \"2026-09
   `    { id: "${NEXT}", from: "${NEXT_FROM}" },\n];`;
 const ISLAND_TEXT = "exports.GAME_ISLAND = \"balkans\";";
 
-/** 一式ごとの細工（表8-10 の1と2） */
+/** 一式ごとの細工（表8-11 の1と2） */
 const BASE = {
   prod: {},
   bal: {"game/v4/chapter": [[LIST_TEXT, LIST_NEXT]]},
@@ -419,7 +419,7 @@ add("CH-1 本番の章はバルカンのまま（M-1）: 章の設定の1か所�
   return true;
 });
 
-add("CH-2 Ver.4 の章の島の並び（CHAPTERS4）は、site/content/chapters.ts の章と同じ字・同じ始まりの日で、章の順（表8-10 の1。名所の予定地の割り当ての基準）", async (env) => {
+add("CH-2 Ver.4 の章の島の並び（CHAPTERS4）は、site/content/chapters.ts の章と同じ字・同じ始まりの日で、章の順（表8-11 の1。名所の予定地の割り当ての基準）", async (env) => {
   const src = readFileSync(join(REPO, "site/content/chapters.ts"), "utf8");
   const list = env.prod.ch.CHAPTERS4;
   need(list.length >= 1, "並びが空");
@@ -440,7 +440,7 @@ add("CH-2 Ver.4 の章の島の並び（CHAPTERS4）は、site/content/chapters.
 
 /* ---------------- V-G04-2: 施設・名所・共同クエストは島ごと ---------------- */
 
-add("CH-3 施設（旅枠・コンロ・同時処理枠）と名所・共同クエストの数えは、章の島ごとに持つ。次の章の島は初めの数から始まり、前の章の島の施設と名所の記録は消さない。次の章の島に置く名所は、その島で見た予定地だけで、条件の量はその島の1軒目から引く（V-G04-2・表8-9）。書くのは試しの置き場だけ（VM-38）", async (env) => {
+add("CH-3 施設（旅枠・コンロ・同時処理枠）と名所・共同クエストの数えは、章の島ごとに持つ。次の章の島は初めの数から始まり、前の章の島の施設と名所の記録は消さない。次の章の島に置く名所は、その島で見た予定地だけで、条件の量はその島の1軒目から引く（V-G04-2・表8-10）。書くのは試しの置き場だけ（VM-38）", async (env) => {
   const p = await switched(env);
   const K = env.K;
   const bm = p.balMe;
@@ -592,7 +592,7 @@ add("CH-8 前の章の都市は、章が進んでも開いたまま残り、旅�
 
 /* ---------------- V-G04-4・V-G04-5: 前の章の島を訪ねる ---------------- */
 
-add("CH-9 前の章の島を訪ねると、その島の店（飲食店街）で外食し、その島の名所を撮れる（次の章の島には出さない）。訪ねているあいだの数えはその島に入り、施設の枠はいまの章の島のまま。戻れば次の章の島（V-G04-4・V-G04-5・表8-9）", async (env) => {
+add("CH-9 前の章の島を訪ねると、その島の店（飲食店街）で外食し、その島の名所を撮れる（次の章の島には出さない）。訪ねているあいだの数えはその島に入り、施設の枠はいまの章の島のまま。戻れば次の章の島（V-G04-4・V-G04-5・表8-10）", async (env) => {
   const p = await switched(env);
   need(same(p.nxtMe.region, {chapter: NEXT, here: NEXT, past: [BAL]}), `region: ${JSON.stringify(p.nxtMe.region)}`);
   need(!(p.nxtMe.gourmet?.streets ?? []).length, "次の島に前の章の飲食店街が出る");
@@ -631,7 +631,7 @@ add("CH-9 前の章の島を訪ねると、その島の店（飲食店街）で�
   return true;
 });
 
-add("CH-13 行き先は、いまの章の島と、それより前の章の島だけ。まだ来ていない島・並びに無い島には行けず、何も書かない。形の違う行き先は断る（V-G04-5・表8-9）", async (env) => {
+add("CH-13 行き先は、いまの章の島と、それより前の章の島だけ。まだ来ていない島・並びに無い島には行けず、何も書かない。形の違う行き先は断る（V-G04-5・表8-10）", async (env) => {
   const p = await switched(env);
   const pre = await p.bal.post({type: "region.go", island: NEXT});
   need(pre.ok === false && pre.why === "closed", `切り替えの前に次の島へ行けた: ${JSON.stringify(pre).slice(0, 120)}`);
@@ -696,7 +696,7 @@ add("CH-11 人ごとの書類とジュエルの台帳を引く鍵は章の島か
 
 /* ---------------- 市場: 自分の出品は章をまたぐ ---------------- */
 
-add("CH-12 市場の自分の出品は、どの章の島で出したものも、次の章で一覧に出て、取り下げて品を戻せる。売り台は、いま居る島の出品だけ（次の章の島には前の章の島の出品を出さず、前の章の島を訪ねればその島の売り台）（V-G04-4・V-G04-5・表8-9）", async (env) => {
+add("CH-12 市場の自分の出品は、どの章の島で出したものも、次の章で一覧に出て、取り下げて品を戻せる。売り台は、いま居る島の出品だけ（次の章の島には前の章の島の出品を出さず、前の章の島を訪ねればその島の売り台）（V-G04-4・V-G04-5・表8-10）", async (env) => {
   const p = await before(env);
   const key = Object.keys(p.doc(DOC).bag).find((k) => /^m:/.test(k));
   need(key, "見本の前提が違う（食材を持っていない）");
@@ -794,7 +794,7 @@ for (const c of checks) {
 }
 
 await runAll({
-  title: "島のくらし Ver.4 の章の切り替え（#664・表8-9・表8-10）",
+  title: "島のくらし Ver.4 の章の切り替え（#664・表8-10・表8-11）",
   checks,
   breaks,
   envOf,
