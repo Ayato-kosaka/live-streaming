@@ -130,6 +130,8 @@ const ISL = "balkans";
 const ME = "uidSELFTESTBOOKBOOKBOOKBOOK";
 /** 名所が8つ建った島（名所写真家が撮れる） */
 const W8 = {island: ISL, landmarks: 8, tripSlots: 1};
+/** 見本の料理（ペットのご飯の印があり、手に持つ絵もある）。#1817 で K-66 のはじめのレシピから外れ、物語で開く
+ *  レシピになったので、書類（`life`）に開いた形で持たせる */
 const STARTER = "hottarakashi-bread";
 const SLOT = "trip-1";
 
@@ -186,6 +188,7 @@ function life(env, c = ctx()) {
     .map((h) => [h, {at: c.now, by: "level"}]));
   s.xp = {...s.xp, photo: K["K-51"].cum[5]};
   s.coins = 5000;
+  s.recipes = [...new Set([...(s.recipes ?? []), STARTER])];
   return env.en.me4(s, c, env.reg).s;
 }
 
