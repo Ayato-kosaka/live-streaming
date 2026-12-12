@@ -473,6 +473,9 @@ const ARTICLES: Omit<TravelArticle, "href">[] = [
   { country: "georgia", city: "tbilisi", slug: "ropeway", crumb: "ロープウェイで上まで", draft: true },
   { country: "georgia", city: "tbilisi", slug: "botanical", crumb: "国立植物園", draft: true },
   { country: "georgia", city: "tbilisi", slug: "hill", crumb: "山頂の遊園地と夜景", draft: true },
+  /* バトゥミの行った記事（#1536）。公開の枝で draft を外す */
+  { country: "georgia", city: "batumi", slug: "sunset", crumb: "黒海の夕日", draft: true },
+  { country: "georgia", city: "batumi", slug: "night", crumb: "夜の広場と噴水", draft: true },
 ];
 
 /* 街の面が無い記事を立てない（`travelCity` が止める）。パンくずの1つ上が行き止まりになる */
