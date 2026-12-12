@@ -347,7 +347,7 @@ export const CHECKS = [
     id: "BAL-14", axis: "コインの収支",
     title: "はじめのペットとレシピに、無理なく手が届く",
     persona: "P2（30日）", metric: "ペットが開いてから1匹目を迎えるまでの日数・30日で持っているレシピの数",
-    pass: "2日以内・全部（20）",
+    pass: `2日以内・全部（${RECIPES.length}。物語で開く ${RECIPES.filter((r) => r.story).length} つを含む）`,
     basis: "調査 H4（確認済み: はじめの1匹はコインで迎える）。30分の型が置いていかれない（原則6）",
     ks: ["K-33", "K-47"],
     measure(ctx) {
@@ -417,9 +417,11 @@ export const CHECKS = [
     persona: "計算", metric: "元気を使わない世話の種類と、その経験値の速さ ÷ 全部の世話の経験値の速さ",
     pass: "3種類以上・0.4 以上",
     basis: "V-C08-3（元気が0でも、なでる・ご飯・お風呂・散歩はできる）。ペットはコインを稼がない（世話の楽しみ）",
-    ks: ["K-17", "K-18", "K-49"],
+    ks: ["K-17", "K-18", "K-49", "K-72"],
     measure(ctx) {
-      const k = ctx.k, iv = v(k, "K-18"), xp = v(k, "K-49").xp, en = v(k, "K-17");
+      // 世話ごとの間隔（分）。ご飯は間隔でなく満腹度で区切る（K-72）ので、満腹度が1皿ぶん下がるまでの分で読む
+      const k = ctx.k, F = v(k, "K-72"), xp = v(k, "K-49").xp, en = v(k, "K-17");
+      const iv = { ...v(k, "K-18"), feed: (F.perDish / F.lossPerHour) * 60 };
       const costs = { play: en.play, trick: en.trick };
       const rate = (c) => xp[c] / iv[c];
       const all = Object.keys(iv).reduce((s, c) => s + rate(c), 0);
@@ -581,7 +583,7 @@ export const CHECKS = [
     ks: ["K-12", "K-13", "K-66"],
     measure(ctx) {
       const k = ctx.k, c = v(k, "K-12");
-      const pickOnly = RECIPES.filter((r) => r.tier === 1 && r.shake === 0 && r.reg === 0).length;
+      const pickOnly = RECIPES.filter((r) => !r.story && r.tier === 1 && r.shake === 0 && r.reg === 0).length;  // 物語で開くレシピは、はじめは持っていないので数えない
       const sec = v(k, "K-13").secPerPoint * Math.max(c.dine, c.photo);
       return { value: `① ${c.pick}・${pickOnly}つ ② ${Math.round(sec / 60)}分`, ok: c.pick === 0 && pickOnly >= 1 && sec <= 1800 };
     },
@@ -884,17 +886,17 @@ export const CHECKS = [
  */
 export const BREAKS = {
   "BAL-01": { kind: "線", note: "K-64 の idleMax を -0.01 に（2時間の型の測りが効いているか）", apply: (k) => { k["K-64"].value.idleMax = -0.01; } },
-  "BAL-02": { kind: "値", note: "K-09 揺する・掘るの戻りを 40分に（拾う食材が尽きたあと、揺するで手が埋まらない）", apply: (k) => { k["K-09"].value.shakeMin = 40; } },
+  "BAL-02": { kind: "値", note: "K-09 揺する・掘るの戻りを 30分に（拾う食材が尽きたあと、揺するで手が埋まらない）。2026-12-13 に物語で開く2レシピを試算に入れてから、40分では BAL-01 も一緒に落ちるようになったので、狙いの1つだけが落ちる 30分に替えた", apply: (k) => { k["K-09"].value.shakeMin = 30; } },
   "BAL-03": { kind: "値", note: "K-16 撮影の機会の戻りを 12分に", apply: (k) => { k["K-16"].value.recoverMin = 12; } },
   "BAL-04": { kind: "線", note: "K-64 の idleMaxShort を -0.01 に（5分・30分の型の測りが効いているか）", apply: (k) => { k["K-64"].value.idleMaxShort = -0.01; } },
   "BAL-05": { kind: "値", note: "K-65 広告の1日の回数を 30 に", apply: (k) => { k["K-65"].value.adPerDay = 30; } },
   "BAL-06": { kind: "値", note: "K-63 を 100回に", apply: (k) => { k["K-63"].value = 100; } },
-  "BAL-07": { kind: "値", note: "K-22 旅で持ち帰る食材を半分に（採集だけを回す人が旅より得になる。2026-12-12 の並べたコンロと旅歩きの上乗せが重なり、拾う採集の戻りを縮める壊し方は BAL-25 ③ も落とすようになったので替えた）", apply: (k) => { for (const x in k["K-22"].value.items) k["K-22"].value.items[x] = Math.round(k["K-22"].value.items[x] * 0.5); } },
-  "BAL-08": { kind: "値", note: "K-22 バスの持ち帰りを 食材1・コイン5 に（徒歩より少ない）", apply: (k) => { k["K-22"].value.items.bus = 1; k["K-22"].value.coins.bus = 5; } },
+  "BAL-07": { kind: "値", note: "K-08 出ている採集の場所を、いつも全部にする（採集だけを回す人が旅より得になる）。2026-12-12 の並べたコンロと旅歩きの上乗せが重なり、拾う採集の戻りを縮める壊し方は BAL-25 ③ も落とすようになり、旅の持ち帰りを半分にする壊し方は 2026-12-13 に物語で開く2レシピを入れてから BAL-04 も一緒に落ちるようになったので、採集の側を太らせる形に替えた", apply: (k) => { k["K-08"].value.activeShare = 1; } },
+  "BAL-08": { kind: "値", note: "K-22 ミニ旅行のコインを 250 に（いちばん短い旅が、1分あたりバスより得になる）。2026-12-13 に物語で開く2レシピを入れてから、バスの持ち帰りを減らす壊し方では BAL-02・BAL-04 も一緒に落ちるようになったので、反対の側（ミニ旅行を太らせる）から壊す形に替えた", apply: (k) => { k["K-22"].value.coins.mini = 250; } },
   "BAL-09": { kind: "値", note: "K-22 後の都市ほど量を 5% ずつ増やす", apply: (k) => { k["K-22"].value.citySizeStep = 0.05; } },
   "BAL-10": { kind: "値", note: "K-57 基本の食材の販売値を 13 に", apply: (k) => { k["K-57"].value.sale.basic = 13; } },
   "BAL-11": { kind: "値", note: "K-58 手数料を 0 に", apply: (k) => { k["K-58"].value.fee = 0; } },
-  "BAL-12": { kind: "値", alsoFails: ["BAL-15"], note: "K-45 写真の編集の基礎を 25 に・K-22 の旅のコインを1割減らす（名所写真家の割合が5割を超える）。BAL-15 も一緒に落ちる（写真の1分の稼ぎが外食の2倍を超えるため。外食の1問を 16.7秒に延ばしてから結びついた）", apply: (k) => { k["K-45"].value.base.photo = 25; for (const x of Object.keys(k["K-22"].value.coins)) k["K-22"].value.coins[x] = Math.round(k["K-22"].value.coins[x] * 0.9); } },
+  "BAL-12": { kind: "値", alsoFails: ["BAL-15"], note: "K-45 写真の編集の基礎を 26 に・K-22 の旅のコインを3割減らす（名所写真家の割合が5割を超える）。BAL-15 も一緒に落ちる（写真の1分の稼ぎが外食の2倍を超えるため。外食の1問を 16.7秒に延ばしてから結びついた）。2026-12-13 に物語で開く2レシピを入れてから、25・1割減では 48.8% で5割に届かなくなったので強めた。写真の側だけを太らせると BAL-15・BAL-16 が、旅の側だけを細らせると BAL-07 が先に落ちるので、2つを組んで壊す", apply: (k) => { k["K-45"].value.base.photo = 26; for (const x of Object.keys(k["K-22"].value.coins)) k["K-22"].value.coins[x] = Math.round(k["K-22"].value.coins[x] * 0.7); } },
   "BAL-13": { kind: "値", note: "K-33 レシピと K-47 ペットの値段を 1/10 に", apply: (k) => { k["K-33"].value.byTier = k["K-33"].value.byTier.map((x) => x / 10); k["K-47"].value.byOrder = k["K-47"].value.byOrder.map((x) => x / 10); } },
   "BAL-14": { kind: "値", note: "K-47 はじめのペットを 6000 に", apply: (k) => { k["K-47"].value.byOrder[0] = 6000; } },
   "BAL-15": { kind: "値", note: "K-70 はじめの島のコンロを 8台に（クッキングが1分あたり稼ぎすぎる）", apply: (k) => { k["K-70"].value.byTier[0] = 8; } },
@@ -913,7 +915,7 @@ export const BREAKS = {
   "BAL-28": { kind: "値", note: "K-12 揺するのスタミナを 7 に", apply: (k) => { k["K-12"].value.shake = 7; } },
   "BAL-29": { kind: "値", note: "K-19 オーディオガイドを 1000 に", apply: (k) => { k["K-19"].value.audioGuide = 1000; } },
   "BAL-30": { kind: "値", note: "K-07 撮影の依頼の量を 6〜8 回に（1件が10分を超える）", apply: (k) => { k["K-07"].value.types.photo = [6, 8]; } },
-  "BAL-31": { kind: "値", note: "K-06 デイリー1件のコインを 70 に", apply: (k) => { k["K-06"].value.coins = 70; } },
+  "BAL-31": { kind: "値", note: "K-06 デイリー1件のコインを 100 に。2026-12-13 に物語で開く2レシピを入れてから、70 では BAL-02 も一緒に落ちるようになったので、BAL-02 に響かない 100 に替えた", apply: (k) => { k["K-06"].value.coins = 100; } },
   "BAL-32": { kind: "値", note: "K-59 人数の係数を 1.5 に", apply: (k) => { k["K-59"].value.alpha = 1.5; } },
   "BAL-33": { kind: "値", note: "K-60 計画の基準を全部 1/20 に", apply: (k) => { for (const p of k["K-60"].value.projects) p.base /= 20; } },
   "BAL-34": { kind: "値", note: "K-78 Lv2→3 に要る量を 700 に（導入クエストだけでは3つ目の趣味に届かない）", apply: (k) => { k["K-78"].value.need[1] = 700; } },
