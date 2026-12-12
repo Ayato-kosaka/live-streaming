@@ -1,6 +1,7 @@
 /**
  * 島のくらし Ver.4 の**クッキング**（`docs/island-game-v4.md` 11章 V-C03-1〜V-C03-13・
- * 16章のクッキングの行・18章 V-E01-3〜V-E01-6。段5。#1766）。
+ * 16章のクッキングの行・18章 V-E01-3〜V-E01-6。段5。#1766。島のコンロで作る形は
+ * 決定の記録 0082・移行の文書 表8-1 の T-06）。
  *
  * ## レシピ（V-C03-7。中身の表）
  *
@@ -9,24 +10,32 @@
  * - どの都市の素材も、少なくとも1皿が使う（BAL-09）。旅歩きの中身（`content4.ts`）の `DISH_SWAPS4` で、
  *   いまの料理の材料をその都市の素材に替え（例: ビリヤニのミルク → ブルガリアのヨーグルト）、いまの表に
  *   使う皿が無い都市には `NEW_DISHES4` の1皿（配信で作った料理。段は表に書いた値）を表の後ろに足す
- * - 難しさの段（1〜6。K-27 の合図の数と K-33 の値段の段）は、いまのレシピ屋に並ぶクッキングのレベル
- *   （`recipeLevel`。いまの G-113 の形）をそのまま使い、K-33 の段の数で頭を打つ
+ * - **レシピが開く習熟度**（`tier`。1〜6。K-68 の合図の数と K-33 の値段の段）は、いまのレシピ屋に並ぶ
+ *   クッキングのレベル（`recipeLevel`。いまの G-113 の形）をそのまま使い、K-33 の段の数で頭を打つ。
+ *   レシピに「難しさ」の段は置かない（V-C03-6）
  * - 材料は食材だけ（V-C03-1「食材をコンロに入れ」）。いまの表の「添える料理」（アヒージョのパン）は読まない
  * - 最初のレシピ（V-B04-3）は、いまの表で `starter` の1品（ほったらかしパン。小麦だけ）。K-66 の
  *   `recipe` は試算の仮の id（`R01`）で、実装はこの1品として読む
- * - レシピ屋に並ぶ幅は、クッキングの習熟度で決まる（段 ≦ レベル。いまの G-113 の形）。値段は K-33
+ * - レシピ屋に並ぶ幅は、クッキングの習熟度で決まる（開く習熟度 ≦ レベル。いまの G-113 の形）。値段は K-33
  *
- * ## 調理の1回（V-C03-1〜V-C03-6・V-C03-8・V-C03-11・V-X08）
+ * ## 島のコンロの1品（V-C03-1〜V-C03-6・V-C03-8・V-C03-11・V-X08）
  *
- * 判定の式は試作（`site/components/game/v4/cook.ts`）の純粋な関数を写したもの: 合図の並び
- * （`planSignals`）・判定の幅（`windows`）・判定（`judgeDt`）・出来と星（`cookOutcome`）。
- * **判定はサーバーが行う**（V-X08-1）: 合図の並び・判定の幅・習熟度は始めたときにサーバーが決めて
- * 1回（`play.cook.plan`）に持ち、画面は「その合図を押した、遊んでいる時間の時刻」だけを送る。
- * サーバーが差から「ちょうど・間に合った・逃した」を付け、星を決める。画面の言う判定や星は読まない。
+ * コンロは島に並べて置き、1台に1品ずつ入れる（はじめ3台。K-70）。1品は時間をかけて進み（K-68）、
+ * ときどき合図が出る。**合図が出ているうちに1回押せば成功、1つ逃すと失敗**（V-C03-3・V-C03-4）。
+ * 押した時刻の精度は判定しない。**星は押す上手さでは決めず、習熟度で決まる確率（K-71）で、
+ * 終える取引で決める**（V-C03-5）。式は数値の試算（`tools/game/v4sim/sim.mjs` の `signalsOf`・
+ * `dishSec`・`signalTimes`・`signalWindow`・`stovesOf`・`cookStar`）と同じ
+ * （自己テスト SIM-1）。
  *
- * 1回の呼び出しは `始める（材料を使う）→ 合図を出した → 押した（判定）→ … → 終える` で、
- * 合図を出した時刻をサーバーの時計で控え（`play.ts` の `markShown`）、締め切り（出した時刻 +
- * 押すまでの長さ + 間に合った幅 + 通信の幅）を過ぎたら、次の取引の頭で「逃した」にする（VM-10）。
+ * **判定はサーバーが行う**（V-X08-1）: 合図の数と出る時刻・猶予・習熟度は始めたときにサーバーが決めて
+ * 1品（`play.cook.<コンロの番号>.plan`）に持ち、画面は「合図が出た」と「押した、調理の時計の時刻」だけを
+ * 送る。押した時刻が合図の出ているあいだなら「押せた」、過ぎていれば「逃した」。画面の言う判定や星は読まない。
+ *
+ * **調理の時計**（`cookClock`）は、始めた時刻・押した合図から、サーバーの時計で進める。合図はサーバーが
+ * ひとりでには出さず、島にいる画面が `cook.show` で出す。島を離れているあいだ（ほかの画面・ログアウト）は
+ * 合図が出ないので、時計は次の合図の手前（`COOK_PROTO.holdMs`）で止まって待ち、戻ってから合図が出る
+ * （V-C03-11）。合図が残っていなければ1品の長さまで進んで、できあがる。出ていた合図は、締め切り
+ * （出た時刻 + 猶予 + 通信の幅）を過ぎたら次の取引の頭で「逃した」にする（VM-10）。
  *
  * ## 料理の値打ち（V-C03-13・V-E01-5・V-B07-3）
  *
@@ -36,8 +45,8 @@
  * 地域の素材として読む。
  * 食べた戻りは段3の `eatGain`（K-14）に材料の数を渡す。
  *
- * 画面とサーバーを知らない純粋な関数だけを置く。数は K（`k.gen.ts`）からだけ読む。K に無い試作の
- * 値（合図が見えてから押すまでの長さなど）は `COOK_PROTO` の1か所に置く（PR の依頼事項）。
+ * 画面とサーバーを知らない純粋な関数だけを置く。数は K（`k.gen.ts`）からだけ読む。K に無い値
+ * （止まる位置・出すのが早すぎるときの幅・通信の幅）は `COOK_PROTO` の1か所に置く。
  */
 
 import {GAME_RECIPES, recipeLevel} from "../rules.gen";
@@ -51,18 +60,18 @@ import {type World4} from "./level";
 import {starCap, starMult} from "./quality";
 import {type Life4, type Play4} from "./shape";
 
-/* ======================================================= 試作の値 */
+/* ======================================================= K に無い値 */
 
 /**
- * **K に無い、試作の値**（`site/components/game/v4/k.ts` の `COOK_K.leadMs` と、`cook.ts` の
- * `planSignals` の頭と終わりの空き）と、通信の幅。数値の仕様に足すかは PR の依頼事項。
- * - `leadMs`: 合図が見えてから、押す時刻まで（試作の既定 1200）
- * - `headMs`・`tailMs`: 1回の頭と終わりの、合図を置かない空き（試作 2500・2000。頭には `leadMs`、
- *   終わりには Lv1 の「間に合った」の幅を足す）
+ * **K に無い値**（画面の試作 `site/components/game/v4/cook.ts` の `COOK_HOLD_MS` と
+ * 同じ）と、通信の幅。
+ * - `holdMs`: 島を離れているあいだ、次の合図のどれだけ手前で止まるか（戻ってから合図が出るまでの間）
+ * - `earlyMs`: 合図を出す・できあがりを受け取る呼び出しが、サーバーの時計より早く届いてよい幅
+ *   （画面の時計は、始めた返事が届いてから回るので、ふつうはサーバーより遅れる）
  * - `netMs`: 出した合図の締め切りに足す、通信の幅（押してから届くまで。判定には使わない）
  */
 export const COOK_PROTO = {
-  leadMs: 1200, headMs: 2500, tailMs: 2000, netMs: 5000,
+  holdMs: 3000, earlyMs: 1000, netMs: 5000,
 } as const;
 
 /* ======================================================= レシピ */
@@ -71,7 +80,7 @@ export const COOK_PROTO = {
 export type Recipe4 = {
   /** 料理（いまの slug） */
   id: string;
-  /** 難しさの段（1〜K-33 の段の数） */
+  /** レシピが開く習熟度（1〜K-33 の段の数。K-68 の合図の数と K-33 の値段を決める） */
   tier: number;
   /** 食材 → 個数（1皿ぶん） */
   uses: Readonly<Record<string, number>>;
@@ -79,7 +88,7 @@ export type Recipe4 = {
   starter: boolean;
 };
 
-/** 段の数（K-33 の値段の段。K-27 の合図の数の段と同じ長さ） */
+/** 段の数（K-33 の値段の段。K-68 の合図の数の段と同じ長さ） */
 const TIERS = K["K-33"].byTier.length;
 
 /**
@@ -225,196 +234,206 @@ export function dishValue(r: Recipe4, star: number): number {
   return Math.round(dishBase(r) * starMult(star));
 }
 
-/* ======================================================= 調理の1回 */
+/* ======================================================= コンロの1品 */
 
-/** 合図の判定 */
-export type Grade = "perfect" | "ok" | "miss";
-const GRADES: readonly Grade[] = ["perfect", "ok", "miss"];
+/** 合図の判定（押せた・逃した。V-C03-3） */
+export type Grade = "hit" | "miss";
+const GRADES: readonly Grade[] = ["hit", "miss"];
 
-/** 判定の幅（± ms） */
-export type Win = {perfect: number; ok: number};
-
-/** 始めたときに決めた中身（`play.cook.plan`。表1-7） */
+/** 始めたときに決めた中身（`play.cook.<コンロの番号>.plan`。表1-7） */
 export type CookPlan = {
   recipe: string;
-  /** 皿数（V-C03-8） */
-  plates: number;
+  /** レシピが開く習熟度（K-68 の合図の数を決める） */
   tier: number;
-  /** 合図の数（K-27） */
+  /** 合図の数（K-68） */
   n: number;
-  /** 1回の長さ（遊んでいる時間の ms。K-27） */
+  /** 1品の長さ（調理の時計の ms。K-68） */
   durMs: number;
-  /** 合図ごとの、押す時刻（遊んでいる時間の ms）。**出す段になるまで画面に返さない** */
+  /** 合図ごとの、出る時刻（調理の時計の ms）。**出す段になるまで画面に返さない** */
   at: number[];
-  /** 始めたときのクッキングの習熟度（判定の幅と星の上限を決める） */
+  /** 始めたときのクッキングの習熟度（猶予と星を決める） */
   lv: number;
-  /** 判定の幅（K-28。始めたときの習熟度で広げた値） */
-  win: Win;
-  /** 合図が見えてから押す時刻まで（`COOK_PROTO.leadMs`） */
-  lead: number;
+  /** 合図が出ているあいだ（押せる猶予の ms。K-69。始めたときの習熟度で広げた値） */
+  grace: number;
 };
 
 /**
- * レシピの難しさの合図の数（K-27 `signalsByTier`）。
- * @param {number} tier 段
+ * そのレシピの合図の数（K-68 `signalsByLevel`。レシピが開く習熟度で増える。試算の `signalsOf`）。
+ * @param {number} tier レシピが開く習熟度
  * @return {number} 合図の数
  */
 export function signalsOf(tier: number): number {
-  const by = K["K-27"].signalsByTier;
+  const by = K["K-68"].signalsByLevel;
   const i = Math.min(by.length - 1, Math.max(0, Math.round(tier) - 1));
   return Math.max(1, Math.round(by[i]));
 }
 
 /**
- * 1回の長さ（K-27: 土台 + 合図1つあたり × 合図の数。遊んでいる時間の ms）。
+ * 1品の長さ（K-68: 土台 + 合図1つあたり × 合図の数。試算の `dishSec` を ms にしたもの）。
  * @param {number} n 合図の数
  * @return {number} ms
  */
-export function cookDurMs(n: number): number {
-  const k = K["K-27"];
-  return Math.round((k.baseSec + k.secPerSignal * n) * 1000);
+export function dishMs(n: number): number {
+  const k = K["K-68"];
+  return Math.round((k.baseSec + k.perSignalSec * n) * 1000);
 }
 
 /**
- * 判定の幅（K-28: Lv1 の幅を、習熟度が1つ上がるごとに `widenPerLevel` ずつ広げる。V-C03-3）。
+ * 合図が出ているあいだ（押せる猶予。K-69。試算の `signalWindow` を ms にして丸めたもの）。Lv1 で `baseSec`、
+ * Lv2 で `widenLv2`、Lv10 で `widenLv10` だけ広がり、そのあいだは等しく伸びる（V-C03-3）。
  * @param {number} lv クッキングの習熟度
- * @return {Win} 幅
+ * @return {number} ms
  */
-export function windows(lv: number): Win {
-  const k = K["K-28"];
-  const f = 1 + k.widenPerLevel * (Math.max(1, lv) - 1);
-  return {perfect: k.windowMs.perfect * f, ok: k.windowMs.ok * f};
+export function graceMs(lv: number): number {
+  const w = K["K-69"];
+  const widen = lv <= 1 ? 0 :
+    w.widenLv2 + (w.widenLv10 - w.widenLv2) * Math.min(1, (lv - 2) / 8);
+  return Math.round(w.baseSec * (1 + widen) * 1000);
 }
 
 /**
- * 差 dt（押した時刻 − 合図の時刻。ms）の判定。
- * @param {number} dt 差
- * @param {Win} w 幅
- * @return {Grade} 判定
- */
-export function judgeDt(dt: number, w: Win): Grade {
-  const a = Math.abs(dt);
-  if (a <= w.perfect) return "perfect";
-  if (a <= w.ok) return "ok";
-  return "miss";
-}
-
-/**
- * 合図の並び（試作の `planSignals` と同じ式）。はじめと終わりを空け、残りを合図の数で等しく割って、
- * 区画の真ん中から少しずらす。種が同じなら同じ並び（V-C03-11: 引き直さない）。
- * @param {number} seed 種
+ * 合図の出る時刻（試算の `signalTimes` を ms にしたもの: 1品の長さを合図の数 + 1 に等しく割った区切り）。
+ * 種で動かさない（どの料理も同じ操作。V-C03-6）。
  * @param {number} n 合図の数
- * @param {number} durMs 1回の長さ
- * @return {number[]} 押す時刻
+ * @param {number} durMs 1品の長さ
+ * @return {number[]} 時刻
  */
-export function planSignals(seed: number, n: number, durMs: number): number[] {
-  const r = rng(seed);
-  const head = COOK_PROTO.headMs + COOK_PROTO.leadMs;
-  const tail = COOK_PROTO.tailMs + K["K-28"].windowMs.ok;
-  const slot = Math.max(1, durMs - head - tail) / n;
-  const out: number[] = [];
-  for (let i = 0; i < n; i++) {
-    out.push(Math.round(head + slot * (i + 0.5) + (r() - 0.5) * slot * 0.5));
-  }
-  return out;
+export function signalTimes(n: number, durMs: number): number[] {
+  return Array.from({length: n},
+    (_, j) => Math.round((durMs * (j + 1)) / (n + 1)));
 }
 
 /**
- * 1回の中身を作る（材料は呼ぶ側が使う）。
- * @param {Recipe4} r レシピ
- * @param {number} plates 皿数
- * @param {number} lv クッキングの習熟度
+ * **料理の星**（K-71。試算の `cookStar` と同じ式）。Lv1 の配分から、習熟度が1つ上がるごとに星4・星5 を
+ * `highPerLevel` ずつ増やし、星1 をその2倍減らす。引いた数 `x`（0 以上 1 未満）で配分を上から読み、
+ * 習熟度の星の上限（K-52・V-E01-4）で頭打ちにする（V-C03-5）。押す上手さは使わない。
+ * @param {number} lv 始めたときの習熟度
+ * @param {number} x 引いた数
+ * @return {number} 星
+ */
+export function cookStar(lv: number, x: number): number {
+  const c = K["K-71"];
+  const d = c.starDist.slice();
+  const up = c.highPerLevel * (lv - 1);
+  d[3] += up;
+  d[4] += up;
+  d[0] -= 2 * up;
+  let star = 1;
+  for (let i = 0; i < 5; i++) {
+    if (x < d[i]) {
+      star = i + 1;
+      break;
+    }
+    x -= d[i];
+    star = i + 1;
+  }
+  return Math.min(star, starCap(lv));
+}
+
+/**
+ * 1品の星を、始めたときの種で引く（種は画面に返さないので、始めたあとで引き直せない。V-X08-4）。
+ * @param {number} lv 始めたときの習熟度
  * @param {number} seed 種
+ * @return {number} 星
+ */
+export function starOfSeed(lv: number, seed: number): number {
+  return cookStar(lv, rng(seed)());
+}
+
+/**
+ * 1品の中身を作る（材料は呼ぶ側が使う）。
+ * @param {Recipe4} r レシピ
+ * @param {number} lv クッキングの習熟度
  * @return {CookPlan} 中身
  */
-export function makePlan(
-  r: Recipe4,
-  plates: number,
-  lv: number,
-  seed: number,
-): CookPlan {
+export function makePlan(r: Recipe4, lv: number): CookPlan {
   const n = signalsOf(r.tier);
-  const durMs = cookDurMs(n);
-  return {recipe: r.id, plates, tier: r.tier, n, durMs,
-    at: planSignals(seed, n, durMs), lv, win: windows(lv),
-    lead: COOK_PROTO.leadMs};
+  const durMs = dishMs(n);
+  return {recipe: r.id, tier: r.tier, n, durMs, at: signalTimes(n, durMs),
+    lv, grace: graceMs(lv)};
 }
 
 /**
- * 書類の1回の中身を読む（形が違えば null）。
- * @param {Play4} p 1回
+ * 書類の1品の中身を読む（形が違えば null。前の形の中身も null）。
+ * @param {Play4} p 1品
  * @return {CookPlan | null} 中身
  */
 export function planOf(p: Play4): CookPlan | null {
   const x = p.plan as Partial<CookPlan>;
   if (typeof x.recipe !== "string" || !Array.isArray(x.at) ||
-    typeof x.n !== "number" || x.at.length !== x.n || !x.win ||
-    typeof x.lead !== "number" || typeof x.lv !== "number") return null;
+    typeof x.n !== "number" || x.at.length !== x.n ||
+    typeof x.durMs !== "number" || typeof x.grace !== "number" ||
+    typeof x.lv !== "number") return null;
   return x as CookPlan;
 }
 
-/** 出来（K-30）と星 */
-export type CookOutcome = {
-  failed: boolean;
-  perfect: number;
-  ok: number;
-  miss: number;
-  /** (2×ちょうど + 間に合った) ÷ (2×合図の数) */
-  score: number;
-  /** 星（失敗なら null）。習熟度の上限（K-52）で頭打ち */
-  star: number | null;
-};
-
 /**
- * **出来と星**（試算の `cookOutcome` の後半と同じ式）。逃した数が K-29 に**届いたら**失敗
- * （V-C03-4。K-29 の「失敗になる、逃した合図の数」）。成功なら、出来（K-30 `score`）が `starAt` の
- * 各段以上で星を上げ、習熟度の星の上限（K-52・V-E01-4）で頭打ちにする（V-C03-5）。
- * @param {string[]} judges 判定の済んだ合図
- * @param {number} n 合図の数
- * @param {number} lv 始めたときの習熟度
- * @return {CookOutcome} 出来
- */
-export function cookOutcome(judges: readonly string[], n: number, lv: number):
-  CookOutcome {
-  let perfect = 0;
-  let ok = 0;
-  let miss = 0;
-  for (const g of judges) {
-    if (g === "perfect") perfect++;
-    else if (g === "ok") ok++;
-    else miss++;
-  }
-  const score = (2 * perfect + ok) / (2 * Math.max(1, n));
-  const failed = miss >= K["K-29"];
-  if (failed) return {failed, perfect, ok, miss, score, star: null};
-  const at = K["K-30"].starAt;
-  let star = 1;
-  for (let i = 0; i < at.length; i++) if (score >= at[i]) star = i + 1;
-  return {failed, perfect, ok, miss, score, star: Math.min(star, starCap(lv))};
-}
-
-/**
- * 1回が失敗に届いているか（逃した数が K-29 以上。そのあとの合図は出さない）。
- * @param {Play4} p 1回
- * @return {boolean} 届いているか
+ * 合図を1つでも逃したか（逃したら失敗。そのあとの合図は出さない。V-C03-4）。
+ * @param {Play4} p 1品
+ * @return {boolean} 逃したか
  */
 export function failedOf(p: Play4): boolean {
-  return p.steps.filter((x) => x.judge === "miss").length >= K["K-29"];
+  return p.steps.some((x) => x.judge === "miss");
 }
 
 /**
- * 1回が終えられるか（失敗に届いたか、全部の合図の判定が済んだ）。
- * @param {Play4} p 1回
+ * 最後に判定の済んだ合図（無ければ始めたとき）の、調理の時計の時刻とサーバーの時刻。押せた合図は
+ * 押した時刻（合図の出ているあいだに限る）、逃した合図は出ていたあいだの終わり。
+ * @param {Play4} p 1品
  * @param {CookPlan} plan 中身
+ * @return {{clock: number, at: number}} 時刻
+ */
+function anchorOf(p: Play4, plan: CookPlan): {clock: number; at: number} {
+  const last = p.steps[p.steps.length - 1];
+  if (!last) return {clock: 0, at: p.startedAt};
+  const t = (last.input as {t?: unknown} | null)?.t;
+  const end = plan.at[last.i] + plan.grace;
+  const clock = last.judge === "hit" && typeof t === "number" ?
+    Math.min(end, Math.max(plan.at[last.i], t)) : end;
+  return {clock, at: last.at};
+}
+
+/**
+ * **調理の時計**（ms）。サーバーの時計 `now` で見積もる。合図が出ていれば、出た時刻からの経過。
+ * 出ていなければ、最後に判定の済んだ合図から進め、次の合図の手前（`COOK_PROTO.holdMs`）で止める
+ * （`hold` が false なら止めない。合図を出してよいかを見るときに使う）。合図が残っていなければ
+ * 1品の長さで止める（V-C03-11）。
+ * @param {Play4} p 1品
+ * @param {CookPlan} plan 中身
+ * @param {number} now いま
+ * @param {boolean} hold 次の合図の手前で止めるか
+ * @return {number} 時刻
+ */
+export function cookClock(p: Play4, plan: CookPlan, now: number, hold = true):
+  number {
+  const i = p.steps.length;
+  if (p.shownAt !== null && i < plan.n) {
+    return plan.at[i] + Math.max(0, now - p.shownAt);
+  }
+  const a = anchorOf(p, plan);
+  const raw = a.clock + Math.max(0, now - a.at);
+  const left = !failedOf(p) && i < plan.n;
+  const near = Math.max(a.clock, plan.at[i] - COOK_PROTO.holdMs);
+  const stop = left ? (hold ? near : Infinity) : plan.durMs;
+  return Math.min(raw, stop);
+}
+
+/**
+ * 1品が終えられるか（逃して失敗したか、全部の合図を押せて1品の長さまで進んだ）。
+ * @param {Play4} p 1品
+ * @param {CookPlan} plan 中身
+ * @param {number} now いま
  * @return {boolean} 終えられるか
  */
-export function doneOf(p: Play4, plan: CookPlan): boolean {
-  return failedOf(p) || p.steps.length >= plan.n;
+export function doneOf(p: Play4, plan: CookPlan, now: number): boolean {
+  if (failedOf(p)) return true;
+  return p.steps.length >= plan.n &&
+    cookClock(p, plan, now) >= plan.durMs - COOK_PROTO.earlyMs;
 }
 
 /**
- * 押した入力の判定（形が違えば null）。`t` は押した、遊んでいる時間の時刻（ms）。`null` は押さずに
- * 過ぎた・出ているあいだに離れた（逃した）。
+ * 押した入力の判定（形が違えば null）。`t` は押した、調理の時計の時刻（ms）。`null` は押さずに
+ * 過ぎた・出ているあいだに離れた（逃した）。合図の出ているあいだ（出た時刻から猶予まで）なら押せた。
  * @param {CookPlan} plan 中身
  * @param {number} i 合図
  * @param {unknown} input 入力
@@ -429,13 +448,13 @@ export function judgeInput(
   const t = (input as {t?: unknown}).t;
   if (t === null) return "miss";
   if (typeof t !== "number" || !Number.isFinite(t)) return null;
-  return judgeDt(t - plan.at[i], plan.win);
+  return t >= plan.at[i] && t <= plan.at[i] + plan.grace ? "hit" : "miss";
 }
 
 /**
- * 出した合図の締め切り（サーバーの時計。出した時刻 + 押すまで + 間に合った幅 + 通信の幅）。
+ * 出した合図の締め切り（サーバーの時計。出した時刻 + 猶予 + 通信の幅）。
  * 過ぎたら次の取引の頭で「逃した」にする（V-X08-4・VM-10）。
- * @param {object} plan 1回の中身
+ * @param {object} plan 1品の中身
  * @param {number} _i 合図
  * @param {number} shownAt 出した時刻
  * @return {number | null} 締め切り
@@ -443,24 +462,8 @@ export function judgeInput(
 export function cookDeadline(plan: Play4["plan"], _i: number, shownAt: number):
   number | null {
   const x = plan as Partial<CookPlan>;
-  if (typeof x.lead !== "number" || !x.win || typeof x.win.ok !== "number") {
-    return null;
-  }
-  return shownAt + x.lead + x.win.ok + COOK_PROTO.netMs;
-}
-
-/**
- * 続きから戻る、遊んでいる時間の時刻（最後に判定の済んだ合図の、押した時刻か、逃した合図の幅の終わり）。
- * まだ出ていない合図は、戻ってから出す（V-X08-4: 離れているあいだ、時間を進めない）。
- * @param {Play4} p 1回
- * @param {CookPlan} plan 中身
- * @return {number} 時刻
- */
-export function resumeClock(p: Play4, plan: CookPlan): number {
-  const last = p.steps[p.steps.length - 1];
-  if (!last) return 0;
-  const t = (last.input as {t?: unknown} | null)?.t;
-  return typeof t === "number" ? t : plan.at[last.i] + plan.win.ok;
+  if (typeof x.grace !== "number") return null;
+  return shownAt + x.grace + COOK_PROTO.netMs;
 }
 
 /**
@@ -498,17 +501,20 @@ export function cookLevel(s: Life4): number {
 /* ======================================================= コンロとレシピ屋 */
 
 /**
- * 開いたコンロの数（同時に作れる皿数の上限。K-31・V-C03-8）。島の様子に `stoves`（共同クエストで
- * 開いたコンロの数。共同クエストの段が足す）が無ければ、はじめのコンロの数（K-31 の最初の段）。
+ * 島に並んだコンロの台数（K-70・V-C03-8。試算の `stovesOf`）。島の様子に `stoveTier`（共同クエストで
+ * 開いたコンロの段。0 から。共同クエストの段が足す）が無ければ、はじめの台数（K-70 の最初の段）。
  * @param {World4} world 島の様子
- * @return {number} 数
+ * @return {number} 台数
  */
 export function stovesOpen(world: World4): number {
-  const tiers = K["K-31"].tiers;
-  const max = Math.max(...tiers);
-  const n = Number((world as World4 & {stoves?: unknown}).stoves);
-  return Number.isInteger(n) && n >= 1 ? Math.min(max, n) : tiers[0];
+  const by = K["K-70"].byTier;
+  const t = Number((world as World4 & {stoveTier?: unknown}).stoveTier);
+  const tier = Number.isInteger(t) && t >= 0 ? t : 0;
+  return by[Math.min(tier, by.length - 1)];
 }
+
+/** コンロの台数のいちばん多い段（K-70） */
+export const STOVES_MAX = Math.max(...K["K-70"].byTier);
 
 /**
  * レシピの値段（K-33）。
@@ -520,9 +526,9 @@ export function recipePrice4(r: Recipe4): number {
 }
 
 /**
- * レシピ屋にいま並ぶレシピ（持っていない・段がクッキングの習熟度以下。V-C03-7）。
+ * レシピ屋にいま並ぶレシピ（持っていない・開く習熟度がクッキングの習熟度以下。V-C03-7）。
  * @param {Life4} s 書類
- * @return {Recipe4[]} 並び（段の低い順、同じ段は表の順）
+ * @return {Recipe4[]} 並び（開く習熟度の低い順、同じ段は表の順）
  */
 export function shelf(s: Life4): Recipe4[] {
   const lv = cookLevel(s);

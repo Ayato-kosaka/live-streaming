@@ -19,8 +19,8 @@ export type LogEntry = {
   lv: number;
   /** 何を作った・撮った・食べたか */
   what: string;
-  /** レシピの難しさ（クッキングだけ） */
-  tier?: number;
+  /** 合図の数（クッキングだけ。K-68 でレシピの習熟度から決まる） */
+  signals?: number;
   /** 1回を始めたときの K の値 */
   k: object;
   /** 段ごとの判定（クッキング: 合図・撮影: 3回・クイズ: 問い） */
@@ -65,9 +65,9 @@ export function entryOf(run: CookRun | PhotoRun | QuizRun): LogEntry | null {
       ms: Math.round(run.elapsed),
       lv: run.lv,
       what: run.recipe.id,
-      tier: run.recipe.tier,
+      signals: run.at.length,
       k: run.k,
-      steps: run.marks.map((m, i) => ({ at: run.at[i], g: m?.g ?? null, dt: m?.dt ?? null, by: m?.by ?? null })),
+      steps: run.marks.map((m, i) => ({ at: run.at[i], g: m?.g ?? null, t: m && m.t !== null ? Math.round(m.t) : null, by: m?.by ?? null })),
       taps: run.taps,
       star: run.result.star,
       failed: run.result.failed,
@@ -105,8 +105,8 @@ export function entryOf(run: CookRun | PhotoRun | QuizRun): LogEntry | null {
 export type LogRow = {
   game: Game;
   lv: number;
-  /** レシピの難しさ（クッキングだけ。難しさが違えば合図の数が違うので、別の束にする） */
-  tier?: number;
+  /** 合図の数（クッキングだけ。合図の数が違えば1品の秒数も違うので、別の束にする） */
+  signals?: number;
   k: object;
   n: number;
   /** 平均の星（失敗・写真無しは 0 として数える） */
@@ -119,12 +119,12 @@ export type LogRow = {
   avgSec: number;
 };
 
-/** 同じ趣味・同じ習熟度・同じ難しさ・同じ K の値ごとに束ねる（新しく遊んだ束が上） */
+/** 同じ趣味・同じ習熟度・同じ合図の数・同じ K の値ごとに束ねる（新しく遊んだ束が上） */
 export function summarize(entries: readonly LogEntry[]): LogRow[] {
   const rows = new Map<string, LogRow & { last: number }>();
   for (const e of entries) {
-    const key = `${e.game}|${e.lv}|${e.tier ?? ""}|${kKey(e.k)}`;
-    const row = rows.get(key) ?? { game: e.game, lv: e.lv, tier: e.tier, k: e.k, n: 0, avgStar: 0, fails: 0, dist: [0, 0, 0, 0, 0, 0], avgSec: 0, last: 0 };
+    const key = `${e.game}|${e.lv}|${e.signals ?? ""}|${kKey(e.k)}`;
+    const row = rows.get(key) ?? { game: e.game, lv: e.lv, signals: e.signals, k: e.k, n: 0, avgStar: 0, fails: 0, dist: [0, 0, 0, 0, 0, 0], avgSec: 0, last: 0 };
     const s = e.star ?? 0;
     row.avgStar = (row.avgStar * row.n + s) / (row.n + 1);
     row.avgSec = (row.avgSec * row.n + e.ms / 1000) / (row.n + 1);

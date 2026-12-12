@@ -31,43 +31,46 @@ export type RunBase = {
   startedAt: number;
   /** 終わった壁の時計（終わるまで null） */
   doneAt: number | null;
+  /** 置き場の番号（クッキングはコンロの番号。コンロごとに1品。V-C03-8）。無ければ趣味に1つ */
+  slot?: string;
 };
 
-const KEY = (game: Game) => `gv4.run.${game}`;
+const KEY = (game: Game, slot?: string) => (slot ? `gv4.run.${game}.${slot}` : `gv4.run.${game}`);
 
-/** 保存してある1回を読む（壊れていたら無いものとして扱う） */
-export function loadRun<R extends RunBase>(store: Store, game: Game): R | null {
-  const raw = store.get(KEY(game));
+/** 保存してある1回を読む（壊れていたら無いものとして扱う）。`slot` はコンロの番号など */
+export function loadRun<R extends RunBase>(store: Store, game: Game, slot?: string): R | null {
+  const raw = store.get(KEY(game, slot));
   if (!raw) return null;
   try {
     const r = JSON.parse(raw) as R;
-    return r && r.v === 1 && r.game === game ? r : null;
+    return r && r.v === 1 && r.game === game && (r.slot ?? undefined) === slot ? r : null;
   } catch {
     return null;
   }
 }
 
 export function saveRun(store: Store, run: RunBase): void {
-  store.set(KEY(run.game), JSON.stringify(run));
+  store.set(KEY(run.game, run.slot), JSON.stringify(run));
 }
 
 /** 終わった1回を片づける（次の1回を始められる形にする） */
-export function clearRun(store: Store, game: Game): void {
-  store.del(KEY(game));
+export function clearRun(store: Store, game: Game, slot?: string): void {
+  store.del(KEY(game, slot));
 }
 
 /** 終わっていない1回があるか（始めるボタンを出すかどうか） */
-export function hasOpenRun(store: Store, game: Game): boolean {
-  const r = loadRun(store, game);
+export function hasOpenRun(store: Store, game: Game, slot?: string): boolean {
+  const r = loadRun(store, game, slot);
   return !!r && r.doneAt === null;
 }
 
 /**
  * **1回を始める。終わっていない1回が在れば、それを返す（続きから再開）。**
  * `make` は新しい1回を作る。`spend` は新しい1回でだけ1度呼ぶ（材料・席・機会・スタミナを使う）。
+ * `slot` を渡すと、その置き場（クッキングはコンロ）ごとに1回を持つ。`make` の作る1回にも同じ `slot` を入れる
  */
-export function begin<R extends RunBase>(store: Store, game: Game, make: () => R, spend?: (run: R) => void): { run: R; resumed: boolean } {
-  const prev = loadRun<R>(store, game);
+export function begin<R extends RunBase>(store: Store, game: Game, make: () => R, spend?: (run: R) => void, slot?: string): { run: R; resumed: boolean } {
+  const prev = loadRun<R>(store, game, slot);
   if (prev && prev.doneAt === null) return { run: prev, resumed: true };
   const run = make();
   saveRun(store, run);
