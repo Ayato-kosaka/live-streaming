@@ -65,7 +65,7 @@ export const CITIES: CityRow[] = [
   /* 行く前の街（2026-12-12〜12-19 に滞在。#1618）。国の面はまだ無い（`travel.ts` の `CITY_ONLY`）。公開前の印は公開の枝で外した（運営が確かめてから出す） */
   { country: "croatia", slug: "split", name: "スプリト" },
   /* 行った街（2025-08・2026-08 に滞在）。小さな町（人口1,326人。ADR 0046）。公開前の印は公開の枝で外す（運営が確かめてから出す。#1536） */
-  { country: "georgia", slug: "kazbegi", name: "カズベキ", draft: true },
+  { country: "georgia", slug: "kazbegi", name: "カズベキ" },
   /* 行った街（2025-08〜09 に滞在）。ガイドは書かず記事だけ（入口の面。#1536・ADR 0045）。公開前の印は公開の枝で外す（運営が確かめてから出す） */
   { country: "georgia", slug: "kutaisi", name: "クタイシ", entry: true },
   { country: "georgia", slug: "borjomi", name: "ボルジョミ", entry: true },
@@ -100,13 +100,13 @@ export const CITIES: CityRow[] = [
   { country: "uk", slug: "bristol", name: "ブリストル", entry: true },
   /* 行った街（2025-03-21〜03-27）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。公開前の印を付けておき、運営が出すときに外す */
   /* 行った街（2024-11-13〜11-18。ヨーロッパ周遊の1回目）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。公開前の印を付けておき、運営が出すときに外す */
-  { country: "belgium", slug: "brussels", name: "ブリュッセル", entry: true, draft: true },
+  { country: "belgium", slug: "brussels", name: "ブリュッセル", entry: true },
   { country: "belgium", slug: "liege", name: "リエージュ", entry: true },
   /* 行った街（2025-03-28〜03-30 のうちケルン）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。
      2026-12-10 に公開した（#1615）。ベルリン（2024-12）は別の行 */
   { country: "germany", slug: "cologne", name: "ケルン", entry: true },
-  /* 行った街（2024-12-10〜12-25 のうちベルリン）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。公開前の印を付けておき、運営が出すときに外す */
-  { country: "germany", slug: "berlin", name: "ベルリン", entry: true, draft: true },
+  /* 行った街（2024-12-10〜12-25 のうちベルリン）。ガイドは書かず記事だけ（入口の面。#1537・ADR 0045）。2026-12-10 に公開した */
+  { country: "germany", slug: "berlin", name: "ベルリン", entry: true },
 ];
 
 /** 名簿の街。無ければ `undefined` */

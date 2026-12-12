@@ -19,6 +19,10 @@
   "small": "/guide/egypt/siwa/photos/shali-historic-center-of-siwa-02-07b5153c-card-480.webp",
   "src": "/guide/egypt/siwa/photos/shali-historic-center-of-siwa-02-07b5153c-card-960.webp"
  },
+ "/guide/georgia/kazbegi/photos/gergeti-trinity-church-kazbegi-483e5fe9-960.webp": {
+  "small": "/guide/georgia/kazbegi/photos/gergeti-trinity-church-kazbegi-483e5fe9-card-480.webp",
+  "src": "/guide/georgia/kazbegi/photos/gergeti-trinity-church-kazbegi-483e5fe9-card-960.webp"
+ },
  "/guide/romania/bucharest/photos/ateneo-rumano-bucarest-rumania-2-0b72e4bc-960.webp": {
   "small": "/guide/romania/bucharest/photos/ateneo-rumano-bucarest-rumania-2-0b72e4bc-card-480.webp",
   "src": "/guide/romania/bucharest/photos/ateneo-rumano-bucarest-rumania-2-0b72e4bc-card-960.webp"
@@ -39,6 +43,10 @@
   "small": "/travel/azerbaijan/baku/oldtown-card-480.webp",
   "src": "/travel/azerbaijan/baku/oldtown-card-960.webp"
  },
+ "/travel/belgium/brussels/gallery-960.webp": {
+  "small": "/travel/belgium/brussels/gallery-card-480.webp",
+  "src": "/travel/belgium/brussels/gallery-card-960.webp"
+ },
  "/travel/cyprus/nicosia/walls-960.webp": {
   "small": "/travel/cyprus/nicosia/walls-card-480.webp",
   "src": "/travel/cyprus/nicosia/walls-card-960.webp"
@@ -54,6 +62,10 @@
  "/travel/france/south-france/eze-960.webp": {
   "small": "/travel/france/south-france/eze-card-480.webp",
   "src": "/travel/france/south-france/eze-card-960.webp"
+ },
+ "/travel/germany/berlin/station-960.webp": {
+  "small": "/travel/germany/berlin/station-card-480.webp",
+  "src": "/travel/germany/berlin/station-card-960.webp"
  },
  "/travel/germany/cologne/sunset-960.webp": {
   "small": "/travel/germany/cologne/sunset-card-480.webp",

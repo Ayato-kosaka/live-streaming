@@ -40,8 +40,12 @@ const QUALITY = 0.8;
 const OUT = join(repoRoot(), "site", "public", "game", "poster");
 
 mkdirSync(OUT, { recursive: true });
-/** 目録の指紋（見張りと同じ式。`gameposter_selftest.mjs`） */
-const artPrint = () => createHash("sha256").update(readFileSync(join(repoRoot(), "site", "public", "game", "art.json"))).digest("hex").slice(0, 16);
+/** 目録の指紋（見張りと同じ式。`gameposter_selftest.mjs`。最初の1枚が読まない中くらいの写し `md` は外して数える） */
+const artPrint = () => {
+  const art = JSON.parse(readFileSync(join(repoRoot(), "site", "public", "game", "art.json"), "utf8"));
+  for (const e of Object.values(art)) if (e && typeof e === "object") delete e.md;
+  return createHash("sha256").update(JSON.stringify(art)).digest("hex").slice(0, 16);
+};
 const browser = await chromium.launch({
   executablePath: "/opt/pw-browsers/chromium-1194/chrome-linux/chrome",
   args: ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"],

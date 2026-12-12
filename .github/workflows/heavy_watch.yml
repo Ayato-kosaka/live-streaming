@@ -107,6 +107,21 @@ on:
         required: false
         default: ""
         type: string
+      gamemem_only:
+        description: "遊ぶ島の記憶の予算（gamemem）だけを回す（browserwatch・reachwatch を飛ばす）"
+        required: false
+        default: false
+        type: boolean
+      gamemem_base:
+        description: "gamemem で、比べる前の版（枝の名前か、省略しない sha）も同じ道具で測る（空なら測らない）"
+        required: false
+        default: ""
+        type: string
+      gamemem_prod:
+        description: "gamemem で、本番そのもの（https://ayato-arigato.com）も測る"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -150,7 +165,7 @@ jobs:
   browserwatch:
     # 街のガイドを回した回は、積み戻したあとの head を見る（`guide` が無い回は飛ばされて、すぐ走る）
     needs: [guide]
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && !inputs.gamemem_only }}
     runs-on: ubuntu-24.04  # Playwright 1.56 は ubuntu-26.04 に Chromium を入れられない
     # 141面を JS 切り／入りで2回ずつ開くぶん（`preclaim`）を足したので 25 → 35。
     # 日を進めた2枚めの書き出し（`datebake`）で 35 → 40（手元で書き出し 1分17秒
@@ -587,7 +602,7 @@ jobs:
 
   reachwatch:
     needs: [guide]
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && !inputs.gamemem_only }}
     runs-on: ubuntu-24.04  # Playwright 1.56 は ubuntu-26.04 に Chromium を入れられない
     timeout-minutes: 30
 
@@ -656,6 +671,191 @@ jobs:
           DIST=site/.next-ci PORT=4213 JOBS=3 node tools/sprites/reachwatch.mjs || rc=$?
           echo "── reachwatch 終了コード ${rc}"
           exit "$rc"
+
+      # **押せそうに見えて何も起きない、を数える**（`tools/sprites/gametap.mjs`。G-155・決定の記録 0074・記録 #372）。
+      #
+      # オーナーの指摘（2026-12-11）「押せない場所が多い。…建設前オブジェがないのでバグってるように見える」で、
+      # 島のくらしの建物・名所の区画・遊び場を近景と全景（390・1280幅）で1つずつ押すと、何も起きないものが 71件あった。
+      # 0件にしたのを、毎晩ここで守る。道具は本物を数える前に対照（雪原 → 何も起きない・街の入口 → 反応あり）を
+      # 当て、外れたら 2 で落ちる。手元で 248秒（2026-12-11）。上の reachwatch が赤くても回す
+      - name: 押せそうに見えて何も起きないを数える（島のくらし）
+        if: ${{ !cancelled() }}
+        timeout-minutes: 15
+        run: |
+          set -uo pipefail
+          python3 -m http.server 4216 --directory site/.next-ci >/tmp/serve-gt.log 2>&1 &
+          sv=$!
+          trap 'kill "$sv" 2>/dev/null || true' EXIT
+          for _ in $(seq 30); do
+            curl -sf -o /dev/null "http://127.0.0.1:4216/index.html" && break
+            sleep 1
+          done
+          rc=0
+          ORIGIN=http://127.0.0.1:4216 node tools/sprites/gametap.mjs || rc=$?
+          echo "── gametap 終了コード ${rc}"
+          exit "$rc"
+
+
+  # **遊ぶ島の記憶の予算**（`tools/sprites/gamemem.mjs`。決定の記録 0076）。
+  #
+  # ## なぜ在るか（2026-12-11）
+  #
+  # 視聴者さんの報告:「ゲームしようとしたんだけど、準備中になって、その後クルクルになって、YouTube の画面に戻っちゃう」。
+  # アプリの中のブラウザは記憶の上限が低く、超えるとページの処理ごと落とされて閉じる。押してからの**速さ**は
+  # `tapwait.mjs` が測っていたが、**どれだけ抱えたか**はどこも数えていなかった（`docs/island-misses.md` #375）。
+  #
+  # 低めのスマホ（390×844・画素比3・CPU 4倍絞り・低い端末のふるまい）で、表紙 →「島を歩く」→ 近景で4方向へ歩く、
+  # までの山（描き手の絵・キャンバス・JS ヒープ）を3回測り、中央の回を予算（`tools/sprites/gamemem_budget.json`）と比べる。
+  # 見本の口は使わない（本番と同じ開きかた。口は本番へ回す）。
+  #
+  # ## 対照が先
+  #
+  # 近景に入ったところで 4096×4096 を2枚わざと足した回（`BREAK=1`）が**赤くなる**のを見てから、本物を測る。
+  # 赤くならなければ、本物の数字は出さずに 2 で落ちる（`docs/island-standards.md` §15）。
+  #
+  # ## 落ちない逃げ道も通す
+  #
+  # 歩く画面が端末の中で落ちた端末は、次に開いたとき軽くして始め、3回続いたら表紙の止まった島のままにする
+  # （`site/components/game/guard.ts`）。前に1回落ちた端末として開いて予算の内で歩けるか（`CRASHED=1`）と、
+  # 3回続けて落ちた端末として開いて歩く画面を作らないか（`CRASHED=3`）も見る。
+  #
+  # 手で押すとき: `gh workflow run heavy_watch.yml --ref <枝> -f gamemem_only=true [-f gamemem_base=<sha>] [-f gamemem_prod=true]`。
+  # 表は job の要約に出る。
+  gamemem:
+    needs: [guide]
+    if: ${{ !cancelled() && (github.event_name != 'workflow_dispatch' || inputs.guide == '') }}
+    runs-on: ubuntu-24.04  # Playwright 1.56 は ubuntu-26.04 に Chromium を入れられない
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.guide.outputs.sha || github.sha }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+
+      - name: site の依存を入れる
+        working-directory: site
+        run: npm ci --no-audit --no-fund
+
+      # **開発サーバーでは測らない。** 先読みも束ね方も本番と違う（`CLAUDE.md`）
+      - name: 書き出す
+        working-directory: site
+        env:
+          NEXT_DIST_DIR: .next-gm
+        run: npx next build
+
+      # 比べる前の版も、同じ書き出しかた・同じ道具で測る（`docs/island-standards.md` §23.1）
+      - name: 比べる前の版を書き出す
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.gamemem_base != '' }}
+        env:
+          BASE: ${{ inputs.gamemem_base }}
+        run: |
+          set -euo pipefail
+          # 履歴を全部は取らない（このリポジトリは重い）。比べる版の1つだけを取る。sha は省略しない形で渡す
+          git fetch --no-tags --depth 1 origin "$BASE"
+          git worktree add /tmp/gm-base FETCH_HEAD
+          cd /tmp/gm-base/site
+          npm ci --no-audit --no-fund
+          NEXT_DIST_DIR=.next-gm npx next build
+
+      - name: 確認用の道具の依存を入れる（playwright-core）
+        working-directory: tools/sprites
+        run: npm ci --no-audit --no-fund
+
+      - name: ブラウザを入れる
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: /opt/pw-browsers
+        run: |
+          set -euo pipefail
+          sudo mkdir -p /opt/pw-browsers
+          sudo chown "$(id -u):$(id -g)" /opt/pw-browsers
+          node tools/sprites/node_modules/playwright-core/cli.js install --with-deps chromium
+          chrome=/opt/pw-browsers/chromium-1194/chrome-linux/chrome
+          if [ ! -x "$chrome" ]; then
+            echo "::error::$chrome が無い。道具が名指ししている場所と違う"
+            exit 2
+          fi
+
+      # 終了コードで読む（0=予算の内 / 1=超えた・歩けなかった / 2=測れなかった）。`| tail` を挟まない（#124）
+      - name: 遊ぶ島の記憶の予算（対照 → 本物）
+        env:
+          BASE: ${{ github.event_name == 'workflow_dispatch' && inputs.gamemem_base || '' }}
+          PROD: ${{ github.event_name == 'workflow_dispatch' && inputs.gamemem_prod && '1' || '' }}
+        run: |
+          set -uo pipefail
+          python3 -m http.server 4214 --directory site/.next-gm >/tmp/serve-gm.log 2>&1 &
+          sv=$!
+          sb=""
+          if [ -n "$BASE" ]; then
+            python3 -m http.server 4215 --directory /tmp/gm-base/site/.next-gm >/tmp/serve-gmb.log 2>&1 &
+            sb=$!
+          fi
+          trap 'kill $sv $sb 2>/dev/null || true' EXIT
+          for _ in $(seq 30); do
+            curl -sf -o /dev/null "http://127.0.0.1:4214/index.html" && break
+            sleep 1
+          done
+          B=tools/sprites/gamemem_budget.json
+          sum="$GITHUB_STEP_SUMMARY"
+          # 対照が先。**赤くならなければ、本物の数字は出さない**
+          rc0=0
+          BREAK=1 RUNS=1 BUDGET=$B LABEL="対照（4096×4096 を2枚足した）" ORIGIN=http://127.0.0.1:4214 \
+            node tools/sprites/gamemem.mjs > /tmp/gm-break.txt || rc0=$?
+          echo "── 対照 終了コード ${rc0}"
+          grep -v '^{' /tmp/gm-break.txt | tee -a "$sum"
+          if [ "$rc0" != 1 ]; then
+            echo "::error::対照が赤くならなかった（${rc0}）。数える仕掛けか予算の比べかたが壊れている"
+            exit 2
+          fi
+          rc=0
+          RUNS=3 BUDGET=$B LABEL="この版" ORIGIN=http://127.0.0.1:4214 \
+            node tools/sprites/gamemem.mjs > /tmp/gm-head.txt || rc=$?
+          echo "── この版 終了コード ${rc}"
+          grep -v '^{' /tmp/gm-head.txt | tee -a "$sum"
+          # 落ちない逃げ道: 1回落ちた端末（軽くして歩ける）・3回続けて落ちた端末（表紙のまま）
+          rc1=0
+          CRASHED=1 RUNS=1 BUDGET=$B LABEL="この版・前に1回落ちた端末" ORIGIN=http://127.0.0.1:4214 \
+            node tools/sprites/gamemem.mjs > /tmp/gm-lite1.txt || rc1=$?
+          echo "── 1回落ちた端末 終了コード ${rc1}"
+          grep -v '^{' /tmp/gm-lite1.txt | tee -a "$sum"
+          rc3=0
+          CRASHED=3 RUNS=1 LABEL="この版・3回続けて落ちた端末" ORIGIN=http://127.0.0.1:4214 \
+            node tools/sprites/gamemem.mjs > /tmp/gm-lite3.txt || rc3=$?
+          echo "── 3回続けて落ちた端末 終了コード ${rc3}"
+          grep -v '^{' /tmp/gm-lite3.txt | tee -a "$sum"
+          [ "$rc" = 0 ] && rc=$rc1
+          [ "$rc" = 0 ] && rc=$rc3
+          if [ -n "$BASE" ]; then
+            for _ in $(seq 30); do
+              curl -sf -o /dev/null "http://127.0.0.1:4215/index.html" && break
+              sleep 1
+            done
+            rcb=0
+            RUNS=3 BUDGET=$B LABEL="比べる前（${BASE:0:12}）" ORIGIN=http://127.0.0.1:4215 \
+              node tools/sprites/gamemem.mjs > /tmp/gm-base.txt || rcb=$?
+            echo "── 比べる前 終了コード ${rcb}（合否には入れない）"
+            grep -v '^{' /tmp/gm-base.txt | tee -a "$sum"
+          fi
+          if [ -n "$PROD" ]; then
+            rcp=0
+            RUNS=3 BUDGET=$B LABEL="本番そのもの" ORIGIN=https://ayato-arigato.com \
+              node tools/sprites/gamemem.mjs > /tmp/gm-prod.txt || rcp=$?
+            echo "── 本番 終了コード ${rcp}（合否には入れない）"
+            grep -v '^{' /tmp/gm-prod.txt | tee -a "$sum"
+          fi
+          exit "$rc"
+
+      - name: 測った行を残す
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gamemem
+          path: /tmp/gm-*.txt
+          if-no-files-found: ignore
+          retention-days: 14
 
 
   # **書体の測り直しと焼き直し**（手で押したときだけ。`fonts` を入れる。街のガイドは下の `guide` が全部の面を測る）。
@@ -1079,7 +1279,7 @@ jobs:
   # 赤くなるのは**この仕組みそのものが動いていない**とき（GitHub に届かない・
   # 権限が無い）だけ（`run_watch.act()`）。
   watch_down:
-    needs: [browserwatch, reachwatch]
+    needs: [browserwatch, reachwatch, gamemem]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -1125,7 +1325,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
-          RESULTS: "browserwatch=${{ needs.browserwatch.result }},reachwatch=${{ needs.reachwatch.result }}"
+          RESULTS: "browserwatch=${{ needs.browserwatch.result }},reachwatch=${{ needs.reachwatch.result }},gamemem=${{ needs.gamemem.result }}"
           RUN_URL: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           # 手で押した回の既定は「見るだけ」。押し間違えても issue は動かない。
           # **押す人のいない回（push・繋ぎ・cron）だけ書く**
