@@ -811,7 +811,7 @@ const breaks = {
     patches: B("game/v4/story", "out.choices = [...q.choices];", "out.choices = [...q.choices]; out.answer = q.answer;"),
     red: ["ST-8"]},
   "st-reward": {why: "報酬の手順でレシピを開かない",
-    patches: B("game/v4/story", "        openRecipe(s, slug);\n", ""),
+    patches: B("game/v4/story", "        (0, cook_1.openStoryRecipe)(s, slug);\n", ""),
     red: ["ST-3", "ST-12"]},
   "st-own": {why: "袋の個数を見ない",
     patches: B("game/v4/story", "(0, bag_1.itemCount4)(s, island, o.key) < o.n", "false"),
