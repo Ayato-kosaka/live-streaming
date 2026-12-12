@@ -59,12 +59,15 @@ export function bookKind4(key: string): BookKind4 | null {
  * **図鑑を書く操作の一覧**（操作 → 載せる鍵の頭）。図鑑を書く遊びの部品を足したら、ここに1行足す。
  * 自己テスト（`game_v4_book_selftest.mjs` の BK-6）が、`firstDex` を呼ぶ部品とこの表を突き合わせ、
  * 表の操作ごとに「初めて載った回と、もう載っていた回の差は、趣味の経験値の上乗せ（K-55）と図鑑の欄だけ」を見る
+ * （ペットの図鑑は上乗せを足さないので、差は図鑑の欄だけ。移行の文書 表2-15）
  */
 export const BOOK_OPS4: Readonly<Record<string, readonly string[]>> = {
   "cook.end": ["d"],
   "gourmet.finish": ["o"],
   "photo.finish": ["l"],
   "trip.take": ["t", "m", "r"],
+  "pet.adopt": ["p"],
+  "pet.care": ["k"],
 };
 
 /**

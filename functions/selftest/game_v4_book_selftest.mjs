@@ -108,6 +108,7 @@ function envOf(patches) {
     tr: one("game/v4/travel"),
     ph: one("game/v4/photo"),
     sh: one("game/v4/shop"),
+    pet: one("game/v4/pet"),
     en: one("game/v4/engine"),
     parts: one("game/v4/parts"),
     h4: one("game/v4/http4", {crypto: fixedCrypto(7)}),
@@ -283,13 +284,53 @@ function tripBefore(env, s, c) {
   return {s: cur, c, body: {type: "trip.take", slot: SLOT}};
 }
 
+/**
+ * ペット: 趣味を開いた、はじめの子を迎える手前。迎える決まりはペットの見張り（`game_v4_pet`）が見る。
+ * @param {object} env 一式
+ * @param {object} s 書類
+ * @param {object} c 文脈
+ * @return {object} `{s, c, body}`
+ */
+function adoptBefore(env, s, c) {
+  const cur = clone(s);
+  cur.hobbies = {...cur.hobbies, pet: {at: c.now, by: "level"}};
+  return {s: cur, c, body: {type: "pet.adopt", pet: env.rules.PETS[0].id}};
+}
+
+/**
+ * ペットの芸: 迎えた子が、はじめの芸をあと1回の練習で覚える、芸の練習の手前。
+ * @param {object} env 一式
+ * @param {object} s 書類
+ * @param {object} c 文脈
+ * @return {object} `{s, c, body}`
+ */
+function trickBefore(env, s, c) {
+  const a = adoptBefore(env, s, c);
+  const cur = clone(finish(env, a).s);
+  const id = a.body.pet;
+  const first = env.c4.PET_TRICKS4[0].id;
+  cur.petState[id].tricks = {[first]: env.pet.trickNeed(1) - 1};
+  return {s: cur, c, body: {type: "pet.care", pet: id, kind: "trick"}};
+}
+
 /** 図鑑を書く操作ごとの、終える手前までの道具（`BOOK_OPS4` の操作に1つずつ） */
 const BEFORE = {
   "cook.end": cookBefore,
   "gourmet.finish": gourmetBefore,
   "photo.finish": (env, s, c) => photoBefore(env, s, c),
   "trip.take": tripBefore,
+  "pet.adopt": adoptBefore,
+  "pet.care": trickBefore,
 };
+
+/**
+ * 図鑑に初めて載っても、趣味の経験値を上乗せしない操作（ペットの芸。移行の文書 表2-15・表2-16 の
+ * V-C10-4・K-55。迎えた子は、ほかの部と同じく上乗せする）。
+ * 芸は、図鑑に載った芸の次を練習するので、もう載っていた回は次の芸の練習の数が進む（その子の様子
+ * `petState` だけが違う。報酬ではない）
+ */
+const NO_BONUS = new Set(["pet.care"]);
+const OWN_STATE = {"pet.care": ["petState"]};
 
 /**
  * 終える操作を通す。
@@ -311,20 +352,23 @@ const rest = (s) => {
 };
 
 /**
- * 図鑑のすべての鍵（影絵も含む）。
- * @param {object} book 図鑑の欄
+ * 図鑑のすべての鍵（まだのものも）。画面は影絵の鍵を返さないので、一覧から別に組む（移行の文書 表1-5）。
+ * @param {object} env 一式
  * @return {string[]} 鍵
  */
-function allKeys(book) {
-  const out = new Set();
-  const walk = (xs) => {
-    for (const x of xs) {
-      out.add(x.key);
-      if (x.items) walk(x.items);
-    }
-  };
-  for (const p of book.parts) walk(p.items);
-  return [...out];
+function allKeys(env) {
+  const cities = env.c4.CITIES4;
+  const pets = env.rules.PETS.map((p) => p.id);
+  return [...new Set([
+    ...env.ck.RECIPES4.map((r) => `d:${r.id}`),
+    ...env.qg.QUIZ_DISHES4.map((d) => `o:${d.id}`),
+    ...env.ph.landmarks4().map((m) => `l:${m.plot.id}`),
+    ...cities.map((c) => `t:${c.id}`),
+    ...cities.flatMap((c) => c.regional.map((f) => `m:${f}`)),
+    ...cities.flatMap((c) => c.rares.map((r) => `r:${r}`)),
+    ...pets.map((id) => `p:${id}`),
+    ...pets.flatMap((id) => env.c4.PET_TRICKS4.map((t) => `k:${id}.${t.id}`)),
+  ])];
 }
 /** 図鑑の項目を鍵で引く（入れ子も） */
 function findItem(book, key) {
@@ -393,7 +437,7 @@ add("BK-1 図鑑の部は料理・外食・名所・旅の記録・ペットの5
   const trip = cities.length + new Set(cities.flatMap((c) => c.regional)).size +
     new Set(cities.flatMap((c) => c.rares)).size;
   const want = {cook: env.ck.RECIPES4.length, dine: env.qg.QUIZ_DISHES4.length, sight: env.ph.landmarks4().length,
-    trip, pet: env.rules.PETS.length};
+    trip, pet: env.rules.PETS.length * (1 + env.c4.PET_TRICKS4.length)};
   need(same(of, want), `分母が一覧の数と違う: ${JSON.stringify(of)} / ${JSON.stringify(want)}`);
   need(b.total.of === Object.values(want).reduce((a, x) => a + x, 0) && b.total.got === 0, "全体の数が部の和でない");
   return true;
@@ -476,6 +520,15 @@ add("BK-3 最高品質は下がらず、載った時刻も動かない。品を�
   const bag = Object.keys(s.bag).filter((k) => /^(d|v|f):/.test(k));
   need(bag.length >= 3, `持ち物の料理・素材が足りない: ${bag}`);
   const dishKey = bag.find((k) => k.startsWith("d:"));
+  /* ご飯にあげる（迎えた子の満腹度を空にして、同じ皿をもう1皿持たせてから） */
+  const pre = adoptBefore(env, s, c3);
+  s = finish(env, pre).s;
+  const pet = pre.body.pet;
+  s.petState[pet] = {...s.petState[pet], full: 0, fullAt: c3.now};
+  s.bag[dishKey] += 1;
+  const fed = act(env, s, {type: "pet.feed", pet, key: dishKey}, c3);
+  need(fed.ok, `ご飯にあげられない（${fed.why}）`);
+  s = fed.s;
   const eat = act(env, s, {type: "dish.eat", key: dishKey}, c3);
   if (eat.ok) s = eat.s;
   const list = act(env, s, {type: "market.list", key: dishKey, lot: 1, step: 0}, c3);
@@ -498,7 +551,7 @@ add("BK-3 最高品質は下がらず、載った時刻も動かない。品を�
 
 add("BK-4 図鑑の項目は、元になった配信（日付と動画）を持つ。外食・名所・旅の記録はサーバーが返し、どれも streams/ の議事録に在る配信。料理は料理の記録（site/content/recipes.ts）の配信で、全部のレシピに在る（V-E03-5・V-E03-4）", (env) => {
   const s = life(env);
-  const keys = allKeys(view(env, s).book);
+  const keys = allKeys(env);
   s.dex = Object.fromEntries(keys.map((k, i) => [k, T0 - i * MIN]));
   const b = view(env, s).book;
   need(b.total.got === b.total.of, "全部を載せても数が分母に届かない");
@@ -527,7 +580,7 @@ add("BK-4 図鑑の項目は、元になった配信（日付と動画）を持�
 
 /* ---------------- 並び・影絵・分母（V-E03-4） ---------------- */
 
-add("BK-5 載ったものは載った時刻の新しい順に先頭、まだのものはそのあとに、もとの並び（料理はレシピの値段の順・名所は見た日の順）で影絵にする。影絵は鍵だけで、名前・出典・絵・星を返さない（料理の失敗の記録だけ付く）（V-E03-4・いまの G-141）", (env) => {
+add("BK-5 載ったものは載った時刻の新しい順に先頭、まだのものはそのあとに、もとの並び（料理はレシピの値段の順・名所は見た日の順）で影絵にする。影絵は鍵も名前・出典・絵・星も返さない（料理の失敗の記録だけ付く。名所の正体は撮れるまで明かさない）（V-E03-4・V-C06-2・いまの G-141）", (env) => {
   const K = env.K;
   const s = life(env);
   const rs = env.ck.RECIPES4;
@@ -545,27 +598,33 @@ add("BK-5 載ったものは載った時刻の新しい順に先頭、まだの�
   const priceOf = (r) => K["K-33"].byTier[r.tier - 1];
   const rest0 = rs.map((r, i) => ({r, i})).filter(({r}) => !got.includes(r.id))
     .sort((x, y) => priceOf(x.r) - priceOf(y.r) || x.i - y.i).map(({r}) => `d:${r.id}`);
-  const want = [...[...got].reverse().map((id) => `d:${id}`), ...rest0];
+  const want = [...[...got].reverse().map((id) => `d:${id}`), ...rest0.map(() => null)];
   need(same(cook.items.map((x) => x.key), want), `料理の並び: ${cook.items.map((x) => x.key).slice(0, 5)}`);
   need(cook.got === 3 && cook.of === rs.length, `料理の数: ${cook.got}/${cook.of}`);
-  for (const x of cook.items.filter((y) => y.at === null)) {
+  /* 失敗の印は、もとの並び（値段の順）の、その料理の位置の影絵に付く */
+  const shadows = cook.items.filter((y) => y.at === null);
+  shadows.forEach((x, i) => {
     const extra = Object.keys(x).filter((k) => !["key", "at", "failed"].includes(k));
-    need(!extra.length, `影絵に ${extra} が付いた（${x.key}）`);
-    need(!!x.failed === (x.key === `d:${failed}`), `失敗の記録の印が違う（${x.key}）`);
-  }
+    need(!extra.length, `影絵に ${extra} が付いた（${i}）`);
+    need(!!x.failed === (rest0[i] === `d:${failed}`), `失敗の記録の印が違う（${rest0[i]}）`);
+  });
   const sight = b.parts.find((p) => p.id === "sight");
-  const byDate = ms.map((m, i) => ({m, i})).filter(({i}) => i !== 2)
-    .sort((x, y) => x.m.plot.seen.date.localeCompare(y.m.plot.seen.date) || x.i - y.i).map(({m}) => `l:${m.plot.id}`);
-  need(same(sight.items.map((x) => x.key), [`l:${ms[2].plot.id}`, ...byDate]), "名所の並びが見た日の順でない");
+  need(same(sight.items.map((x) => x.key), [`l:${ms[2].plot.id}`, ...ms.slice(1).map(() => null)]),
+    "名所の並びが、撮った名所が先頭・ほかは影絵でない");
+  /* 影絵は、どの部でも鍵・名前・出典・絵・星を返さない。撮っていない名所の id は答えのどこにも無い */
   for (const p of b.parts) {
     const walk = (xs) => xs.forEach((x) => {
       if (x.at === null) {
-        need(!("name" in x) && !("src" in x) && !("art" in x) && !("best" in x), `影絵が中身を返す（${x.key}）`);
+        need(x.key === null && !("name" in x) && !("src" in x) && !("art" in x) && !("best" in x),
+          `影絵が中身を返す（${p.id}: ${JSON.stringify(x).slice(0, 80)}）`);
       }
       if (x.items) walk(x.items);
     });
     walk(p.items);
   }
+  const text = JSON.stringify(b);
+  const leak = ms.filter((m, i) => i !== 2 && text.includes(`"l:${m.plot.id}"`)).map((m) => m.plot.id);
+  need(!leak.length, `撮っていない名所の鍵が答えに在る: ${leak.slice(0, 3)}`);
   return true;
 });
 
@@ -604,9 +663,15 @@ add("BK-6 図鑑を書く操作の一覧（BOOK_OPS4）は、入口を呼ぶ部�
     need(Object.keys(B.s.dex).length === Object.keys(pre2.s.dex).length, `${op}: もう載っていたのに増えた`);
     need(A.s.coins === B.s.coins && A.s.residentXp === B.s.residentXp, `${op}: 初めて載ったときにコインか島民経験値が増えた`);
     need(same(A.got.progress ?? null, B.got.progress ?? null), `${op}: 進み（導入クエスト・デイリー・島民レベル）が違う`);
-    need(same(rest(A.s), rest(B.s)), `${op}: 図鑑と経験値のほかの欄が違う`);
+    const own = (x) => {
+      const o = rest(x);
+      for (const k of OWN_STATE[op] ?? []) delete o[k];
+      return o;
+    };
+    need(same(own(A.s), own(B.s)), `${op}: 図鑑と経験値のほかの欄が違う`);
     const diff = Object.keys(A.s.xp).map((h) => [h, A.s.xp[h] - B.s.xp[h]]).filter(([, d]) => d !== 0);
-    need(diff.length === 1 && diff[0][1] === K["K-55"], `${op}: 上乗せが K-55（${K["K-55"]}）の1つでない: ${JSON.stringify(diff)}`);
+    if (NO_BONUS.has(op)) need(!diff.length, `${op}: ペットの芸に上乗せが入った: ${JSON.stringify(diff)}`);
+    else need(diff.length === 1 && diff[0][1] === K["K-55"], `${op}: 上乗せが K-55（${K["K-55"]}）の1つでない: ${JSON.stringify(diff)}`);
   }
   return true;
 });
@@ -770,7 +835,7 @@ add("CD-2 ゲームの素材を手に入れても、記念のカード・投げ�
 add("CD-3 ゲームの口の答えは、素材の絵と出典（配信と日付）だけを返し、カードの持ち主・視聴者さんの名前・チャンネル・uid を返さない（V-H03-5）", async (env) => {
   const p = v4Caller(env);
   const s = life(env, ctx({uid: UID.a}));
-  const ks = allKeys(view(env, s).book);
+  const ks = allKeys(env);
   s.dex = Object.fromEntries(ks.map((k, i) => [k, T0 - i * MIN]));
   p.f.docs.set(`gameTrial/${ISL}_${UID.a}`, {v: s, ver: 0});
   const body = await p.me("Bearer a");
@@ -830,10 +895,14 @@ const breaks = {
     patches: B("game/v4/bookview", ".sort((a, b) => Number(b.x.at) - Number(a.x.at) || a.i - b.i)",
       ".sort((a, b) => Number(a.x.at) - Number(b.x.at) || a.i - b.i)"),
     red: ["BK-5"]},
-  "bk-leak": {why: "影絵に名前と出典を付ける",
-    patches: B("game/v4/bookview", "if (at === undefined)\n        return { key: e.key, at: null };",
-      "if (at === undefined)\n        return Object.assign({ key: e.key, at: null }, e.fill());"),
+  "bk-leak": {why: "影絵に鍵と名前と出典を残す",
+    patches: B("game/v4/bookview", "        if (x.at !== null)\n            return Object.assign(Object.assign({}, x), kids);",
+      "        if (true)\n            return Object.assign(Object.assign({}, x), kids);"),
     red: ["BK-5"]},
+  "bk-pet": {why: "迎えた子が図鑑に初めて載っても、上乗せ（K-55）を足さない",
+    patches: B("game/v4/pet", "(0, mastery_1.gainHobbyXp)(s, \"pet\", (0, mastery_1.dexBonus)()).xp : 0;",
+      "(0, mastery_1.gainHobbyXp)(s, \"pet\", 0).xp : 0;"),
+    red: ["BK-6"]},
   "bk-coin": {why: "図鑑に初めて載ったら、コインを10付ける",
     patches: B("game/v4/book", "if (first)\n        s.dex = ", "if (first)\n        s.coins = (Number(s.coins) || 0) + 10, s.dex = "),
     red: ["BK-6"]},
@@ -866,8 +935,8 @@ const breaks = {
     patches: B("game/v4/parts/book", "name: \"book\",", "name: \"book\", side: \"islandCards\","),
     red: ["CD-2"]},
   "cd-uid": {why: "図鑑の項目に、持ち主の uid を付ける",
-    patches: B("game/v4/bookview", "return Object.assign(Object.assign(Object.assign({ key: e.key, at: Number(at) || 0 }, e.fill())",
-      "return Object.assign(Object.assign(Object.assign({ key: e.key, at: Number(at) || 0, owner: s.uid }, e.fill())"),
+    patches: B("game/v4/bookview", "{ key: e.key, at: got ? Number(at) || 0 : null }",
+      "{ key: e.key, at: got ? Number(at) || 0 : null, owner: s.uid }"),
     red: ["CD-3"]},
 };
 

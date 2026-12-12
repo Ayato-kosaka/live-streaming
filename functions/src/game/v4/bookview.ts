@@ -4,8 +4,8 @@
  *
  * - 図鑑の5つの部（料理・外食・名所・旅の記録・ペット）を、全部の対象（分母）と、載った対象で並べる。
  *   載った対象は、載った時刻の新しい順に先頭（いまの G-141）。まだのものは、そのあとに、もとの並び
- *   （料理はレシピの値段の順・名所は見た日の順・ほかは一覧の順）で影絵にする（V-E03-4）。**影絵には鍵の
- *   ほか何も付けない**（名前・出典・絵・星は、載ったものだけ）
+ *   （料理はレシピの値段の順・名所は見た日の順・ほかは一覧の順）で影絵にする（V-E03-4）。**影絵は鍵も
+ *   返さない**（鍵・名前・出典・絵・星は、載ったものだけ。名所の正体は撮れるまで明かさない。V-C06-2）
  * - 項目ごとに、元になった配信（日付と動画の id）を持つ（V-E03-5）。外食は美食家の在庫（`quiz.gen.ts`）、
  *   名所は予定地の `seen`、旅の記録は `content4.ts` の `src`。**料理は、名前と同じく画面が料理の
  *   記録（`site/content/recipes.ts` の `streams`）から引く**（サーバーは料理の slug だけを持つ。
@@ -28,6 +28,7 @@ import {
   CITIES4,
   CITY_FOODS4,
   NEW_RARES4,
+  PET_TRICKS4,
   RARE_SRC4,
   type StreamSrc4,
 } from "./content4";
@@ -112,9 +113,12 @@ export function canWear4(s: Life4, key: string): boolean {
 
 /* ======================================================= 図鑑の並び */
 
-/** 図鑑の項目1つ（まだのものは `key` と `at: null` だけ。料理は失敗の記録も） */
+/**
+ * 図鑑の項目1つ。まだのもの（影絵）は `key: null` と `at: null` だけ（料理は失敗の記録も、旅の記録と
+ * ペットは子の項目も）。影絵からは対象を辿れない（名所の正体は撮れるまで明かさない。V-C06-2）
+ */
 export type BookItem4 = {
-  key: string;
+  key: string | null;
   /** 載った時刻（まだなら null） */
   at: number | null;
   name?: string;
@@ -147,18 +151,33 @@ export type BookSection4 = {
 type Entry = {key: string; fill: () => Omit<BookItem4, "key" | "at">};
 
 /**
- * 1つの項目にする（まだのものは影絵: 鍵と時刻だけ）。
+ * 1つの項目にする（まだのものも中身を付けて数え・並べ、画面に返す前に `veil` が影絵にする）。
  * @param {Life4} s 書類
  * @param {Entry} e 一覧の1行
  * @return {BookItem4} 項目
  */
 function itemOf(s: Life4, e: Entry): BookItem4 {
   const at = s.dex?.[e.key];
-  if (at === undefined) return {key: e.key, at: null};
-  const b = bookKind4(e.key)?.best ? Number(s.best?.[e.key]) || 0 : 0;
-  return {key: e.key, at: Number(at) || 0, ...e.fill(),
+  const got = at !== undefined;
+  const b = got && bookKind4(e.key)?.best ? Number(s.best?.[e.key]) || 0 : 0;
+  return {key: e.key, at: got ? Number(at) || 0 : null, ...e.fill(),
     ...(b > 0 ? {best: b} : {}),
     ...(canWear4(s, e.key) ? {wear: true as const} : {})};
+}
+
+/**
+ * **影絵にする。** まだのものから、鍵・名前・出典・絵を外す（料理の失敗の印と、子の項目だけ残す）。
+ * 画面に返す図鑑は、必ずここを通す（V-E03-4・V-C06-2）。
+ * @param {BookItem4[]} items 並べた項目
+ * @return {BookItem4[]} 画面に返す項目
+ */
+function veil(items: BookItem4[]): BookItem4[] {
+  return items.map((x) => {
+    const kids = x.items ? {items: veil(x.items)} : {};
+    if (x.at !== null) return {...x, ...kids};
+    return {key: null, at: null, ...(x.failed ? {failed: true as const} : {}),
+      ...kids};
+  });
 }
 
 /**
@@ -250,32 +269,17 @@ function tripItems(s: Life4): BookItem4[] {
 }
 
 /**
- * ペットの部（迎えた動物と、覚えた芸）。芸は、ペットの段が書く図鑑の `k:<ペット>.<芸>` を、覚えた順に
- * 並べる（芸の一覧の分母は、ペットの段の芸の並びを読む。`PET_TRICKS` を渡されたときだけ影絵を出す）。
+ * ペットの部（迎えた動物と、覚えた芸）。芸は、ペットの段が書く図鑑の `k:<ペット>.<芸>` を、芸の並び
+ * （`PET_TRICKS4`。覚える順）で子に並べる。まだ迎えていない子の芸も影絵で並べ、分母に入れる。
  * @param {Life4} s 書類
- * @param {object[] | null} tricks 芸の並び（`{id, name}`。無ければ null）
  * @return {BookItem4[]} 項目
  */
-function petItems(
-  s: Life4,
-  tricks: readonly {id: string; name: string}[] | null,
-): BookItem4[] {
+function petItems(s: Life4): BookItem4[] {
   return PETS.map((p) => {
+    const items = PET_TRICKS4.map((t) => itemOf(s, {key: `k:${p.id}.${t.id}`,
+      fill: () => ({name: t.name})}));
     const it = itemOf(s, {key: `p:${p.id}`, fill: () => ({name: p.name})});
-    if (it.at === null) return it;
-    if ((s.pets ?? []).includes(p.id)) it.walk = true;
-    const pre = `k:${p.id}.`;
-    const learned = Object.keys(s.dex ?? {}).filter((k) => k.startsWith(pre))
-      .map((k) => ({k, at: Number(s.dex[k]) || 0}))
-      .sort((a, b) => a.at - b.at || a.k.localeCompare(b.k));
-    const named = (id: string) => tricks?.find((t) => t.id === id)?.name ?? id;
-    const items: BookItem4[] = learned.map(({k, at}) =>
-      ({key: k, at, name: named(k.slice(pre.length))}));
-    for (const t of tricks ?? []) {
-      if (!items.some((x) => x.key === `${pre}${t.id}`)) {
-        items.push({key: `${pre}${t.id}`, at: null});
-      }
-    }
+    if (it.at !== null && (s.pets ?? []).includes(p.id)) it.walk = true;
     return {...it, items};
   });
 }
@@ -289,7 +293,8 @@ function countOf(items: BookItem4[]): {got: number; of: number} {
   const all = new Map<string, boolean>();
   const walk = (xs: BookItem4[]) => {
     for (const x of xs) {
-      all.set(x.key, (all.get(x.key) ?? false) || x.at !== null);
+      const k = String(x.key);
+      all.set(k, (all.get(k) ?? false) || x.at !== null);
       if (x.items) walk(x.items);
     }
   };
@@ -323,22 +328,18 @@ export const BOOK_PARTS4: readonly BookPart4[] =
 /**
  * **画面に返す図鑑の欄。**
  * @param {Life4} s 書類
- * @param {object[] | null} tricks ペットの芸の並び（`{id, name}`。無ければ null）
  * @return {BookView4} 形
  */
-export function bookView4(
-  s: Life4,
-  tricks: readonly {id: string; name: string}[] | null = null,
-): BookView4 {
+export function bookView4(s: Life4): BookView4 {
   const raw: Record<BookPart4, BookItem4[]> = {
     cook: cookItems(s),
     dine: dineItems(s),
     sight: sightItems(s),
     trip: tripItems(s),
-    pet: petItems(s, tricks),
+    pet: petItems(s),
   };
   const parts = BOOK_PARTS4.map((id) => ({id, ...countOf(raw[id]),
-    items: g141(raw[id])}));
+    items: veil(g141(raw[id]))}));
   const total = parts.reduce((a, p) => ({got: a.got + p.got, of: a.of + p.of}),
     {got: 0, of: 0});
   const w = s.wear ?? {item: null, x: 0, y: 0, s: 0, pet: null};
