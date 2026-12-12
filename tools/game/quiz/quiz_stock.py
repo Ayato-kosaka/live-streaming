@@ -204,7 +204,10 @@ def dish_list() -> list[dict]:
             elif art.exists():
                 a = json_block(art.read_text(encoding="utf-8"))
                 vids = (a.get("streams") or {}).get("videos") or []
-                out.append({**it, "why": "記事", "v": vids[0] if vids else "", "date": (a.get("cover") or {}).get("day", ""), "file": rel(art)})
+                v = vids[0] if vids else ""
+                md = stream_files(v)["md"] if v else None
+                day = (a.get("cover") or {}).get("day", "") or (md.name[:10] if md else "")
+                out.append({**it, "why": "記事", "v": v, "date": day, "file": rel(art)})
     return out
 
 
