@@ -15,6 +15,7 @@
  * | | | `recipe.buy`・`dish.eat`・`shop.sell`（クッキング・食べる・売店） |
  * | 6 | `gourmet` | `gourmet.enter`・`.answer`・`.finish`（美食家。入店はスタミナ K-12） |
  * | 11 | `shop` | `shop.buy`・`buff.use`（売店で食材とアプリのバフを買う・バフを使う。スタミナを使わない） |
+ * | 9 | `pet` | `pet.adopt`・`pet.care`・`pet.feed`（ペットを迎える・世話・ご飯。スタミナを使わない） |
  */
 
 import {registry, type Part4} from "./engine";
@@ -22,6 +23,7 @@ import {cookPart} from "./parts/cook";
 import {gatherPart} from "./parts/gather";
 import {gourmetPart} from "./parts/gourmet";
 import {levelPart} from "./parts/level";
+import {petPart} from "./parts/pet";
 import {restPart} from "./parts/rest";
 import {shopPart} from "./parts/shop";
 import {trialPart} from "./parts/trial";
@@ -29,7 +31,8 @@ import {travelPart} from "./parts/travel";
 
 /** 部品の並び（順は画面に足す欄の順） */
 export const PARTS: readonly Part4[] = [levelPart, gatherPart, trialPart,
-  travelPart, cookPart, gourmetPart, restPart, shopPart];
+  travelPart, cookPart, gourmetPart, restPart, shopPart,
+  petPart];
 
 /** 口が使う並び */
 export const REG4 = registry(PARTS);
