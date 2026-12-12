@@ -28,6 +28,7 @@
 import {OPS_KEEP, OP_ID} from "../reducer";
 import {WEAR_DEFAULT} from "../rules.gen";
 import {level4} from "./catalog";
+import {giveStarter} from "./cook";
 import {dailyHit, ensureDaily} from "./daily";
 import {day4} from "./day";
 import {K} from "./k.gen";
@@ -97,6 +98,11 @@ export type OpDef4<B> = {
    * 操作がスタミナを動かしたら、受け口が断る**（段3。試しだけの操作は見張りの外）
    */
   stamina?: StaminaUse;
+  /**
+   * 始めた1回の中の段の呼び出し（合図を出した・押した・終える）。1日の枠は `game4-act` でなく
+   * `game4-play`（K-63 × 1回の段の呼び出しの上限）で数える（V-X08-2。段5）
+   */
+  inPlay?: boolean;
   /** 書類の写しを書き換える。断るときは `{ok: false}`（写しは捨てる） */
   run(s: Life4, body: B, c: Ctx4): Done4;
 };
@@ -108,6 +114,7 @@ export type AnyOp4 = {
   trialOnly?: boolean;
   hobby?: Hobby4;
   stamina?: StaminaUse;
+  inPlay?: boolean;
   run(s: Life4, body: unknown, c: Ctx4): Done4;
 };
 
@@ -193,15 +200,16 @@ function clone<T>(v: T): T {
 }
 
 /**
- * **始めた人の書類**（表1-3 の形。`v` は 4）。はじめの配りもの（V-B04-3）のうち、
- * ここで渡すのはコイン（K-66）だけ。最初のレシピとその材料は、レシピを本物の料理に決める
- * クッキングの段（5段目）がここに足す。
+ * **始めた人の書類**（表1-3 の形。`v` は 4）。はじめの配りもの（V-B04-3）のコイン（K-66）と、
+ * 最初のレシピとその材料（段5。`cook.ts` の `giveStarter`）を渡す。
  * @param {string} uid 本人
  * @param {number} now いま
+ * @param {string} island 章の島（持ち物の置き場。U-06 が C のときだけ効く）
  * @return {Life4} 書類
  */
-export function fresh4(uid: string, now: number): Life4 {
-  return {
+export function fresh4(uid: string, now: number,
+  island: string = LEDGER_PREFIX): Life4 {
+  const s: Life4 = {
     island: LEDGER_PREFIX,
     uid,
     made: now,
@@ -238,6 +246,8 @@ export function fresh4(uid: string, now: number): Life4 {
     local: {},
     stall: {day: "", n: 0, sold: 0, coins: 0},
   };
+  giveStarter(s, island, now);
+  return s;
 }
 
 /* ======================================================= 行動の数え */
@@ -344,7 +354,7 @@ export type Out4 =
 export function prepare(raw: Json | null, c: Ctx4, reg: Reg4): Life4 | null {
   let s: Life4;
   if (!raw || typeof raw.made !== "number") {
-    s = {...clone(raw ?? {}), ...fresh4(c.uid, c.now)} as Life4;
+    s = {...clone(raw ?? {}), ...fresh4(c.uid, c.now, c.world.island)} as Life4;
   } else if (raw.v !== DATA_VERSION) {
     return null;
   } else {
