@@ -86,10 +86,16 @@ function progressLine(p: Progress4 | undefined): string | null {
   return out.length ? out.join("・") : null;
 }
 
+/** 試しの操作の並び（遊びの流れの順。名前の無いものは後ろ） */
+function eventOrder(events: string[]): string[] {
+  const known = Object.keys(EV).filter((e) => events.includes(e));
+  return [...known, ...events.filter((e) => !EV[e])];
+}
+
 function nextLine(v: View4): string {
   const n = v.next;
   if (!n) return `すべての趣味が開いています。次の島民レベルで コイン ${v.resident.nextCoins}`;
-  const what = n.what === "choice" ? "美食家か名所写真家を選ぶ" : `${HOBBY[n.what]}が開く`;
+  const what = n.what === "choice" ? "次の趣味を選べる" : `${HOBBY[n.what]}が開く`;
   return n.xpLeft > 0 ? `島民レベル ${n.level} で${what}（あと ${n.xpLeft}）` : `いま${what}`;
 }
 
@@ -199,7 +205,7 @@ export default function LevelBench() {
         <section className="lv4-card" aria-labelledby="lv4-daily">
           <h2 id="lv4-daily" className="lv4-h">今日のデイリー</h2>
           <p className="lv4-sub">
-            1件ごとに コイン {view.daily.reward.coins}・島民経験値 {view.daily.reward.xp}。やらなくても減りません。
+            1件ごとに コイン {view.daily.reward.coins}・島民経験値 {view.daily.reward.xp}
           </p>
           <ul className="lv4-list">
             {view.daily.tasks.map((t) => (
@@ -238,7 +244,7 @@ export default function LevelBench() {
           </ul>
           {view.choice.length ? (
             <div className="lv4-choice">
-              <p className="lv4-sub">次に始める趣味を1つ選んでください。もう1つは島民レベル {view.next?.level ?? ""} で開きます。</p>
+              <p className="lv4-sub">次に始める趣味を1つ選んでください。</p>
               <div className="lv4-row">
                 {view.choice.map((h) => (
                   <button key={h} type="button" className="lv4-btn is-gold" disabled={busy}
@@ -257,7 +263,7 @@ export default function LevelBench() {
           <h2 id="lv4-ops" className="lv4-h">試しの操作</h2>
           <p className="lv4-sub">遊びができるまでの代わりに、行動を1つ数えます。</p>
           <div className="lv4-row">
-            {view.trial.events.map((ev) => (
+            {eventOrder(view.trial.events).map((ev) => (
               <button key={ev} type="button" className="lv4-btn" disabled={busy}
                 onClick={() => void send({ type: "trial.event", ev })}>
                 {EV[ev] ?? ev}
