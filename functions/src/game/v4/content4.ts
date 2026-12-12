@@ -79,12 +79,12 @@ export const CITIES4: readonly City4[] = [
     src: {date: "2026-11-21", v: "A_cJ9CNM0G8"}},
   {id: "timisoara", name: "ティミショアラ",
     pick: ["flour", "honey", "paprika"], shake: ["potato", "garlic"],
-    regional: ["egg", "milk"], rares: ["carousel"],
+    regional: ["sarmale-cabbage", "milk"], rares: ["carousel"],
     from: "2026-12-06 ルーマニア（セルビアへの乗り換え）",
     src: {date: "2026-12-06", v: "j1xXGb6KfDc"}},
   {id: "belgrade", name: "ベオグラード",
     pick: ["honey", "flour", "tomato"], shake: ["garlic", "olive"],
-    regional: ["banana", "rice"], rares: ["commemorative-mic"],
+    regional: ["danube-fish", "rice"], rares: ["commemorative-mic"],
     from: "2026-12-06〜12-12 セルビア",
     src: {date: "2026-12-07", v: "L0B8yAUmF04"}},
 ];
@@ -112,11 +112,11 @@ export const CITY_FOODS4: readonly CityFood4[] = [
   {id: "romanian-honey", name: "ルーマニアのはちみつ", city: "bucharest",
     from: "2026-12-02 すき焼きの砂糖のかわり・12-03 カレーの隠し味に使った（sM7InNg3vA0・PVvrm5ddR3M）",
     src: {date: "2026-12-02", v: "sM7InNg3vA0"}},
-  {id: "egg", name: "たまご", city: "timisoara",
-    from: "2026-12-06 乗り換え待ちの朝に、チーズマックマフィン（ウィズエッグ）を食べた（j1xXGb6KfDc）",
+  {id: "sarmale-cabbage", name: "サルマーレのキャベツ", city: "timisoara",
+    from: "2026-12-06 乗り換え待ちに、ルーマニアのサルマーレ（ロールキャベツ）の話をした（j1xXGb6KfDc）",
     src: {date: "2026-12-06", v: "j1xXGb6KfDc"}},
-  {id: "banana", name: "バナナ", city: "belgrade",
-    from: "2026-12-07 誕生日のお祝いに、カフェで味が未知のバナナケーキを選んだ（L0B8yAUmF04）",
+  {id: "danube-fish", name: "ドナウの川魚", city: "belgrade",
+    from: "2026-12-07 旧市街の店先で、川が大きいから魚が取れると話した（L0B8yAUmF04）",
     src: {date: "2026-12-07", v: "L0B8yAUmF04"}},
 ];
 
@@ -198,12 +198,12 @@ export type NewDish4 = {
   from: string;
 };
 
-/** **足す料理**（ティミショアラのたまご・ベオグラードのバナナを使う皿） */
+/** **足す料理**（ティミショアラのキャベツ・ベオグラードの川魚を使う皿） */
 export const NEW_DISHES4: readonly NewDish4[] = [
-  {id: "egg-sandwich", tier: 1, uses: {"egg": 2, "flour": 1},
-    from: "2025-02-03 イギリス・チェスター。コンロが無く、卵サンドで乗り切った（u9jY4KyIHKQ）"},
-  {id: "fruit-juice", tier: 2, uses: {"banana": 2, "milk": 1, "honey": 1},
-    from: "2026-08-20 ジョージア。ほぼバナナジュースになったフルーツジュース（qMmJYgQww8Y）"},
+  {id: "okonomiyaki", tier: 1, uses: {"sarmale-cabbage": 2, "flour": 1},
+    from: "2026-06-12 ジョージア。キャベツと小麦粉で、ソースから自作したお好み焼き（7msFTwtmLrE）"},
+  {id: "acqua-pazza", tier: 2, uses: {"danube-fish": 2, "tomato": 1, "olive": 1},
+    from: "2026-08-07 ジョージア・カズベキ。白身魚をトマトとオリーブオイルで煮た（dkmw3DHDMX4）"},
 ];
 
 /* ======================================================= 物語で開くレシピ */
@@ -242,8 +242,8 @@ export type PetFood4 = {ok: boolean; why: string};
 export const PET_FOOD4: Readonly<Record<string, PetFood4>> = {
   "hottarakashi-bread": {ok: true, why: "小麦だけのパン"},
   "cheese-olive-focaccia": {ok: true, why: "小麦・オリーブ・チーズのパン"},
-  "egg-sandwich": {ok: true, why: "たまごと小麦"},
-  "fruit-juice": {ok: true, why: "バナナとミルク"},
+  "okonomiyaki": {ok: true, why: "キャベツ・小麦・卵・チーズ（玉ねぎ・にんにくなし）"},
+  "acqua-pazza": {ok: false, why: "にんにくをオリーブオイルで炒め、唐辛子も入れた"},
   "assassins-pasta": {ok: false, why: "唐辛子で辛く焼くパスタ"},
   "choco-cheesecake": {ok: false, why: "チョコレート"},
   "chicken-cream-stew": {ok: false, why: "玉ねぎを煮込む"},

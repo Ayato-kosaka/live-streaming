@@ -120,8 +120,8 @@ const BREAD = "hottarakashi-bread";
 const STARTER = "raisin-walnut-bread";
 /** 物語で開くレシピ（V-C03-7。第3話の暗殺者のパスタ・レシピの物語のほったらかしパン） */
 const STORY_DISHES = ["assassins-pasta", "hottarakashi-bread"];
-/** レシピ屋で買う段1の1品（旅歩きの中身が足した卵サンド） */
-const BUY = "egg-sandwich";
+/** レシピ屋で買う段1の1品（旅歩きの中身が足したお好み焼き） */
+const BUY = "okonomiyaki";
 /**
  * レシピの難しさの段の元（いまの料理は `recipeLevel`、旅歩きの中身が足した皿は表に書いた段）。
  * @param {object} env 一式
