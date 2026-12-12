@@ -233,6 +233,9 @@ function initState(k, persona, R) {
     buff: { spelieve: 0, audio: 0, nani: 0 },
     ledger: { in: {}, out: {} },
     counts: { cook: 0, trip: 0, dine: 0, photo: 0, gather: 0, edit: 0 },
+    // 趣味を遊んだ回数（導入クエストの段の終わりの "n:" の条件で読む。U-13 の C）。実装の PLAY_EV と同じ行動を数える:
+    // 旅歩き＝旅に出す・クッキング＝作れた・美食家＝入って食べた・名所写真家＝撮れた・ペット＝世話
+    plays: { travel: 0, cook: 0, gourmet: 0, photo: 0, pet: 0 },
     rarity: { common: 0, uncommon: 0, rare: 0 },
     tripLens: { walk: 0, bus: 0, mini: 0, flix: 0 },
     actSec: { cook: 0, gourmet: 0, photo: 0, gather: 0, pet: 0, admin: 0 },
@@ -333,13 +336,18 @@ function intro(st, ev) {
   }
 }
 
-/** 手順が済んだか。"lv:<趣味>:<Lv>" はその趣味のレベル（choice は選んだ趣味・second は残りの趣味） */
+/**
+ * 手順が済んだか（実装 `functions/src/game/v4/level.ts` の `condOf` と同じ読み）。
+ * "lv:<趣味>:<Lv>" はその趣味のレベル（U-13 の B）、"n:<趣味>:<回数>" はその趣味を遊んだ回数（U-13 の C。
+ * はじめから数える）。choice は選んだ趣味・second は残りの趣味。どちらでもなければ1度の行動
+ */
 function stepDone(st, s) {
-  if (!s.ev.startsWith("lv:")) return st.seen.has(s.ev);
-  const [, h0, lv] = s.ev.split(":");
+  const m = /^(lv|n):([a-z]+):(\d+)$/.exec(s.ev);
+  if (!m) return st.seen.has(s.ev);
+  const [, kind, h0, n] = m;
   const first = st.persona.choice, second = first === "photo" ? "gourmet" : "photo";
   const h = h0 === "choice" ? first : h0 === "second" ? second : h0;
-  return lvOf(st, h) >= Number(lv);
+  return (kind === "lv" ? lvOf(st, h) : st.plays[h]) >= Number(n);
 }
 
 const introNow = (st) => {
@@ -414,6 +422,7 @@ function doCook(st, r) {
   st.dex.recipe.set(r.id, Math.max(st.dex.recipe.get(r.id) ?? 0, star));
   gainXp(st, "cook", v(k, "K-32").base + v(k, "K-32").perStar * (star - 1));
   st.counts.cook++;
+  st.plays.cook++;
   if (r.id !== v(k, "K-66").recipe) intro(st, "cook2");
   intro(st, "cook");
   return sec;
@@ -485,6 +494,7 @@ function doDine(st) {
   st.dex.dine.set(d.id, Math.max(st.dex.dine.get(d.id) ?? 0, star));
   gainXp(st, "gourmet", v(k, "K-38").base + v(k, "K-38").perStar * (star - 1));
   st.counts.dine++;
+  st.plays.gourmet++;
   const sec = dineSec(k);
   st.actSec.gourmet += sec;
   intro(st, st.persona.choice === "gourmet" ? "media1" : "media2");
@@ -515,6 +525,7 @@ function doPhoto(st) {
   st.dex.landmark.set(m.id, Math.max(st.dex.landmark.get(m.id) ?? 0, star));
   gainXp(st, "photo", v(k, "K-41").base + v(k, "K-41").perStar * (star - 1));
   st.counts.photo++;
+  st.plays.photo++;
   intro(st, st.persona.choice === "photo" ? "media1" : "media2");
   return sec;
 }
@@ -540,6 +551,7 @@ function petCare(st) {
         if (p.trickPractice >= need) { p.tricks++; p.trickPractice = 0; }
       }
       st.actSec.pet += ASSUME.petCare;
+      st.plays.pet++;
       intro(st, "petCare");
       return ASSUME.petCare;
     }
@@ -601,6 +613,7 @@ function dispatch(st, len) {
   st.tripLens[len]++;
   const firstCity = !st.tripCities.has(city);
   st.tripCities.add(city); st.lastCity = city;
+  st.plays.travel++;
   intro(st, "dispatch");
   if (st.tripCities.size >= 2 && firstCity) intro(st, "trip2city");
   intro(st, "dispatch2");
