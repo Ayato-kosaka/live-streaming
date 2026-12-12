@@ -128,6 +128,14 @@ const CITY_Q: Record<string, Line> = {
         "ガルニ ゲガルド geghard エチミアジン ホル・ヴィラップ khor virap セヴァン sevanavank ホロヴァツ khorovats ラヴァシュ lavash ドラム コーカサス",
     ),
   },
+  /* 2026-12-12 に公開した行った街（首都）。探し言葉は面に在る語だけ */
+  "georgia/tbilisi": {
+    note: "どんな街か・やりたいこと8選・見どころ・食べもの・買いもの・ことば",
+    q: q(
+      "ジョージア georgia トビリシ tbilisi ナリカラ要塞 narikala 硫黄温泉 アバノトゥバニ 平和橋 旧市街 ルスタヴェリ通り ムタツミンダ " +
+        "ドライブリッジ 蚤の市 ムツヘタ mtskheta シグナギ ヒンカリ khinkali ハチャプリ khachapuri チュルチヘラ ワイン ラリ コーカサス",
+    ),
+  },
   /* 2026-12-11 に公開した行った街。探し言葉は面に在る語だけ */
   "georgia/batumi": {
     note: "どんな街か・やりたいこと8選・見どころ・食べもの・買いもの・ことば",
