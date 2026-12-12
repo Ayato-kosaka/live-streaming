@@ -34,6 +34,7 @@
  */
 
 import {itemCount4} from "./bag";
+import {openStoryRecipe} from "./cook";
 import {K} from "./k.gen";
 import {
   STAGES,
@@ -394,21 +395,6 @@ export function waitUntil(s: Life4, ch: Chapter4): number | null {
 /* ======================================================= 進める */
 
 /**
- * **物語で開くレシピを1つ開く**（V-C03-7・VS-15・VS-19）。袋・コイン・島民経験値には触らない。
- * いまの書類のレシピの欄（`recipes`。持っているレシピの slug の並び）に足すだけ。
- * TODO(物語): Ver.4 のレシピ屋の側の「レシピを1つ開く関数」ができたら差し替える。
- * @param {Life4} s 書類（書き換える）
- * @param {string} slug レシピ
- * @return {boolean} 新しく開いたら true（持っていれば false）
- */
-export function openRecipe(s: Life4, slug: string): boolean {
-  const own = Array.isArray(s.recipes) ? s.recipes : [];
-  if (own.includes(slug)) return false;
-  s.recipes = [...own, slug];
-  return true;
-}
-
-/**
  * 手順を記録する。
  * @param {Life4} s 書類（書き換える）
  * @param {Chapter4} ch 章
@@ -486,7 +472,8 @@ export function takeStep(
   } else if (k === "reward") {
     const slug = rewardOf(step);
     if (!slug) return {why: "bad-request"};
-    openRecipe(s, slug);
+    // 物語で開くレシピを1つ開く（V-C03-7・VS-15・VS-19。もう持っていれば記録だけ進める）
+    openStoryRecipe(s, slug);
     recipe = slug;
   }
   mark(s, ch, step, now);

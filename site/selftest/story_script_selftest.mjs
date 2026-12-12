@@ -28,9 +28,9 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -46,8 +46,8 @@ const VIEW_SRC = [
   ...readdirSync(STORY_DIR).filter((f) => f.endsWith(".tsx")).map((f) => readFileSync(join(STORY_DIR, f), "utf8")),
   readFileSync(BENCH, "utf8"),
 ];
-const SERVER_DIR = join(ROOT, "functions", "src", "game", "v4");
-const SERVER_FILES = ["story.ts", "bag.ts", "k.gen.ts", "level.ts", "shape.ts"];
+/** サーバーの章の骨組みの入口。読み込む先（`./`・`../`）は、ここから辿って全部いっしょに通す */
+const SERVER_ENTRY = join(ROOT, "functions", "src", "game", "v4", "story.ts");
 const SPEC = readFileSync(join(ROOT, "docs", "island-game-v4-story.md"), "utf8");
 
 /** 守りを1つずつ外す写し。[名前, 落ちるはずの足, ファイル, 元の字, 置き換える字] */
@@ -100,8 +100,51 @@ async function build(ctl) {
   return { m: await compile(ctl ? ctl[0] : "clean", files), texts: [...Object.values(files), ...VIEW_SRC] };
 }
 
+/**
+ * 入口のファイルから、相対の読み込み（`./`・`../`）を辿った一式を、置き場の形のまま tsc に通して読む。
+ * ファイルの名前を表で持たない。持つと、`story.ts` が読み込む先を足した日に、ここが黙って通らなくなる（#1821）。
+ * @param {string} tag 置き場の名前
+ * @param {string} entry 入口のファイル
+ * @return {Promise<object>} 入口の export
+ */
+async function compileTree(tag, entry) {
+  const base = dirname(entry);
+  const dir = mkdtempSync(join(tmpdir(), `story-${tag}-`));
+  const seen = new Map();
+  const walk = (file) => {
+    if (seen.has(file)) return;
+    const src = readFileSync(file, "utf8");
+    seen.set(file, src);
+    for (const m of src.matchAll(/from "(\.{1,2}\/[\w./-]+)"/g)) {
+      const next = resolve(dirname(file), `${m[1]}.ts`);
+      if (!existsSync(next)) throw new Error(`読み込む先が無い: ${m[1]}（${relative(ROOT, file)}）`);
+      walk(next);
+    }
+  };
+  walk(entry);
+  /* 置き場の形を保つため、いちばん上の共通の親（`functions/src`）から写す */
+  const top = [...seen.keys()].reduce((a, f) => {
+    let d = a;
+    while (!f.startsWith(d + sep)) d = dirname(d);
+    return d;
+  }, base);
+  const out = [];
+  for (const [file, src] of seen) {
+    const to = join(dir, relative(top, file));
+    mkdirSync(dirname(to), { recursive: true });
+    writeFileSync(to, src.replace(/from "(\.{1,2}\/[\w./-]+)"/g, 'from "$1.js"'));
+    out.push(to);
+  }
+  execFileSync(
+    TSC,
+    ["--target", "es2022", "--module", "es2022", "--moduleResolution", "bundler", "--lib", "es2022,dom", "--skipLibCheck", ...out],
+    { stdio: "inherit" },
+  );
+  return import(pathToFileURL(join(dir, relative(top, entry)).replace(/\.ts$/, ".js")).href);
+}
+
 /* サーバーの章の骨組みは一度だけ読む（対照は画面の側だけを壊す） */
-const SERVER = await compile("server", Object.fromEntries(SERVER_FILES.map((f) => [f, readFileSync(join(SERVER_DIR, f), "utf8")])));
+const SERVER = await compileTree("server", SERVER_ENTRY);
 
 /* ======================================================= 仕様の表を読む */
 
