@@ -94,7 +94,7 @@ for _k, _v in _GEO.items():
 
 STORES = {
     "asi": store("asi", "アシ・ヒンカリ（ヒンカリの店）", "Asi Khinkali", "old", "asi",
-                 "ヒンカリの店。wander-lush は、店のおすすめにシェフのヒンカリ・ジョージア風サラダ・ハチョエルボを挙げる。",
+                 "ヒンカリの店。wander-lush は、店の名物にシェフのヒンカリ・ジョージア風サラダ・ハチョエルボを挙げる。",
                  s("wl")),
     "daphna": store("daphna", "カフェ・ダフナ（ヒンカリの店）", "Cafe Daphna", "rustaveli", "daphna_cafe",
                     "ヒンカリとジョージア風サラダの店。wander-lush は、ヒンカリを食べる店に挙げる。ドライブリッジのそばにも店がある。",

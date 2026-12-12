@@ -3008,7 +3008,7 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
    {
     "id": "asi",
     "name": "アシ・ヒンカリ（ヒンカリの店）",
-    "what": "ヒンカリの店。wander-lush は、店のおすすめにシェフのヒンカリ・ジョージア風サラダ・ハチョエルボを挙げる。",
+    "what": "ヒンカリの店。wander-lush は、店の名物にシェフのヒンカリ・ジョージア風サラダ・ハチョエルボを挙げる。",
     "maps": "https://www.google.com/maps/search/?api=1&query=Asi+Khinkali+Tbilisi",
     "src": [
      {
@@ -3991,6 +3991,6 @@ export const TBILISI: Guidebook = /* BEGIN GUIDE */
  },
  "published": "2026-12-11",
  "updated": "2026-12-12",
- "hash": "03f5a4008849bd1b"
+ "hash": "950cb0d88b4b11c9"
 }
 /* END GUIDE */;
