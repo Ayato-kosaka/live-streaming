@@ -22,6 +22,10 @@
  *    上がったら、上がる前の上限で読んだスタミナを書いておく（`pinStamina`。V-D03-1）
  * 5. 操作の番号と結果を控え（直近 `OPS_KEEP` 件）、`rev` と `updatedAt` を進める
  *
+ * 人ごとの書類のほかの書類（市場の出品。段12）は、操作の `reads` が取引の中で読む問いを出し、
+ * 口が読んで `c.side` に入れ、`run` が書くもの（`puts`）を返し、口が同じ取引で書く。ここは
+ * 問いと書くものを受け渡すだけで、置き場を知らない。
+ *
  * 画面に返す形は `view4`（種・操作の控え・デイリーの操作の番号は返さない）。
  *
  * firebase の部品を読まない（読み書きは `serve.ts`）。
@@ -83,12 +87,49 @@ export type Ctx4 = {
   /** 操作の番号（`me` のときは空） */
   op: string;
   place: Place4;
+  /**
+   * 人ごとの書類のほかに読んだ書類（段12。市場の出品）。操作の `reads` は取引の中で、
+   * 部品の `look` は取引のあとで読む。名前は `Read4` の `name`
+   */
+  side?: Readonly<Record<string, readonly Row4[]>>;
 };
+
+/* ============================================ 人ごとの書類のほかの書類（段12） */
+
+/**
+ * 人ごとの書類のほかに読み書きする入れ物（段12。#1773）。道は行き先（試し・本番）ごとに
+ * `serve.ts` が決める（部品は道を知らない）
+ */
+export type SideCol4 = "listings";
+
+/** 読む問い。`id` があれば1件、無ければ条件で引く */
+export type Read4 = {
+  /** 読んだものを入れる名前（`c.side[name]`） */
+  name: string;
+  col: SideCol4;
+  id?: string;
+  where?: readonly (readonly [string, "==" | "<=",
+    string | number | boolean])[];
+  order?: readonly (readonly [string, "asc" | "desc"])[];
+  limit?: number;
+  /** 取引の外の読みを、温かいインスタンスで持つ時間（ms。古くてよい売り台だけ） */
+  cacheMs?: number;
+};
+
+/** 読んだ1件 */
+export type Row4 = {id: string; data: Json};
+
+/** 書く1件（中身の全部を書く。同じ取引で読んだものに重ねて作る） */
+export type Put4 = {col: SideCol4; id: string; data: Json};
 
 /** 部品の `run` が返す結果 */
 export type Done4 =
-  | {ok: true; got?: Json; events?: string[]}
-  | {ok: false; why: string};
+  | {ok: true; got?: Json; events?: string[]; puts?: Put4[]}
+  /**
+   * 断っても書くもの（`puts`）は、人の書類を変えない片付けだけ（期限の過ぎた出品を売り台から
+   * 下げる。G-44）。書いた回は、口が同じ操作を1度だけやり直す（`serve.ts`）
+   */
+  | {ok: false; why: string; puts?: Put4[]};
 
 /** 操作の部品の1つ（`B` は形を見たあとの本文） */
 export type OpDef4<B> = {
@@ -110,6 +151,11 @@ export type OpDef4<B> = {
    * `game4-play`（K-63 × 1回の段の呼び出しの上限）で数える（V-X08-2。段5）
    */
   inPlay?: boolean;
+  /**
+   * 取引の中で、人ごとの書類のほかに読む書類（段12。市場の出品）。読んだものは `c.side` に入り、
+   * `run` が返す `puts` を同じ取引で書く
+   */
+  reads?(body: B, c: Ctx4): Read4[];
   /** 書類の写しを書き換える。断るときは `{ok: false}`（写しは捨てる） */
   run(s: Life4, body: B, c: Ctx4): Done4;
 };
@@ -122,6 +168,7 @@ export type AnyOp4 = {
   hobby?: Hobby4;
   stamina?: StaminaUse;
   inPlay?: boolean;
+  reads?(body: unknown, c: Ctx4): Read4[];
   run(s: Life4, body: unknown, c: Ctx4): Done4;
 };
 
@@ -152,6 +199,11 @@ export type Part4 = {
   beforeOp?: (s: Life4, type: string, now: number) => void;
   /** 画面に返す形に足す欄（鍵は部品の名前） */
   view?: (s: Life4, c: Ctx4) => unknown;
+  /**
+   * 画面に返す形のために、取引のあとで読む書類（取引の外。段12。市場の売り台と自分の出品）。
+   * 読んだものは `view` の `c.side` に入る
+   */
+  look?: (c: Ctx4) => Read4[];
 };
 
 /** 部品をまとめた並び */
@@ -360,6 +412,8 @@ export type Out4 =
       got?: Json;
       /** 同じ番号の2度目だった */
       again?: boolean;
+      /** 人ごとの書類のほかに書くもの（段12。同じ取引で書く） */
+      puts: Put4[];
     };
 
 /**
@@ -419,7 +473,7 @@ export function me4(raw: Json | null, c: Ctx4, reg: Reg4): Out4 {
   if (!s) return {kind: "maintenance"};
   const write = changed(s, raw);
   if (write) stamp(s, c.now);
-  return {kind: "done", s, write, ok: true};
+  return {kind: "done", s, write, ok: true, puts: []};
 }
 
 /**
@@ -443,7 +497,7 @@ export function act4(
   const headOnly = (ok: boolean, extra: Partial<Out4> = {}): Out4 => {
     const write = changed(s, raw);
     if (write) stamp(s, c.now);
-    return {kind: "done", s, write, ok, ...extra} as Out4;
+    return {kind: "done", s, write, ok, puts: [], ...extra} as Out4;
   };
   const prev = (s.ops ?? []).find((o) => isObj(o) && o.op === act.op);
   if (prev) {
@@ -460,7 +514,7 @@ export function act4(
   const before = new Set(Object.keys(work.hobbies ?? {}));
   for (const part of reg.parts) part.beforeOp?.(work, act.type, c.now);
   const r = def.run(work, act.body, c);
-  if (!r.ok) return headOnly(false, {why: r.why});
+  if (!r.ok) return headOnly(false, {why: r.why, puts: r.puts ?? []});
   const guard = def.trialOnly ? null :
     staminaGuard(def.stamina, s, work, c.now);
   if (guard) return headOnly(false, {why: guard});
@@ -473,7 +527,8 @@ export function act4(
   const got: Json = {...(r.got ?? {}), ...(moved ? {progress: p} : {})};
   work.ops = [...(work.ops ?? []), {op: act.op, got}].slice(-OPS_KEEP);
   stamp(work, c.now);
-  return {kind: "done", s: work, write: true, ok: true, got};
+  return {kind: "done", s: work, write: true, ok: true, got,
+    puts: r.puts ?? []};
 }
 
 /* ======================================================= 画面に返す形 */
