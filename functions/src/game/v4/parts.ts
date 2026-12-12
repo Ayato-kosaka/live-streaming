@@ -27,12 +27,14 @@
  * | 短縮 | `boost` | `boost.jewel`・`boost.ticket`・`boost.ad`・`trial.jewels` |
  * | | | （旅1つと編集の1本をジュエルか広告で縮める。ジュエルの台帳を |
  * | | | 同じ取引で読み書きする。スタミナを使わない。表8-6） |
+ * | 13 | `coop` | なし（共同クエストは遊びの数えだけで進む。島の発展の板とアラートの札を返す） |
  */
 
 import {registry, type Part4} from "./engine";
 import {bookPart} from "./parts/book";
 import {boostPart} from "./parts/boost";
 import {cookPart} from "./parts/cook";
+import {coopPart} from "./parts/coop";
 import {gatherPart} from "./parts/gather";
 import {gourmetPart} from "./parts/gourmet";
 import {levelPart} from "./parts/level";
@@ -49,7 +51,7 @@ import {travelPart} from "./parts/travel";
 /** 部品の並び（順は画面に足す欄の順） */
 export const PARTS: readonly Part4[] = [levelPart, gatherPart, trialPart,
   travelPart, cookPart, gourmetPart, photoPart, restPart, shopPart, marketPart,
-  petPart, studioPart, storyPart, bookPart, boostPart];
+  petPart, studioPart, storyPart, bookPart, boostPart, coopPart];
 
 /** 口が使う並び */
 export const REG4 = registry(PARTS);

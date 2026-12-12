@@ -5,7 +5,7 @@
  *
  * 物語（第1話〜第7話・ほったらかしパン。`StoryBench`）と、
  * 島民レベル・趣味の解放とロードマップ・導入クエスト・その日のデイリー・スタミナ・基本採集（段3。`GatherBench`）を、
- * 旅歩き（段4。`TravelBench`）を、島の地区の配置と休む場所（段14。`DistrictBench`）を、名所写真家（段7。`PhotoBench`）を、ショート編集所（段8。`StudioBench`）を、売店とアプリのバフ（段11。`ShopBench`）を、市場（段12。`MarketBench`）を、ペット（段9。`PetBench`）を、図鑑と着せ替え（段10。`BookBench`）を、本物の口（`/island-api/game/v4/*`）から読んで並べる。切り替えの前は、運営とテスターだけが試しの書類（`gameTrial`）で
+ * 旅歩き（段4。`TravelBench`）を、島の地区の配置と休む場所（段14。`DistrictBench`）を、名所写真家（段7。`PhotoBench`）を、ショート編集所（段8。`StudioBench`）を、売店とアプリのバフ（段11。`ShopBench`）を、市場（段12。`MarketBench`）を、ペット（段9。`PetBench`）を、図鑑と着せ替え（段10。`BookBench`）を、島の発展とアラートに出る姿（段13。`CoopBench`）を、本物の口（`/island-api/game/v4/*`）から読んで並べる。切り替えの前は、運営とテスターだけが試しの書類（`gameTrial`）で
  * 動かせる。試しの書類のときだけ、行動を1つ数える・趣味の経験値を足す・始めからやり直す、の操作を出す（あとの段の
  * 遊びができるまでの代わり。本物の操作ができた行動（拾う・揺する・旅に出す・受け取る）は、試しの操作から外す）。
  *
@@ -31,6 +31,7 @@ import MarketBench, { marketLine } from "./MarketBench";
 import { V4Defs } from "./ui";
 import PetBench from "./PetBench";
 import BookBench from "./BookBench";
+import CoopBench from "./CoopBench";
 import StoryBench from "./StoryBench";
 import DistrictBench from "./DistrictBench";
 import "./level4.css";
@@ -298,6 +299,7 @@ export default function LevelBench() {
       <MarketBench v={view} busy={busy} onSend={send} />
       <PetBench v={view} busy={busy} setBusy={setBusy} api={api} setView={setView} />
       <BookBench v={view} busy={busy} setBusy={setBusy} api={api} setView={setView} />
+      <CoopBench v={view} />
 
       <div className="lv4-cols">
         <section className="lv4-card" aria-labelledby="lv4-daily">

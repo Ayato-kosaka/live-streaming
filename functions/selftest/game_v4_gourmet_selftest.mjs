@@ -1098,8 +1098,11 @@ const breaks = {
   "gm-seatms": {why: "席が戻るまでの時間を K-15 の倍にする",
     patches: B("game/v4/gourmet", "return (0, cooldown_1.recoverMs)(\"seat\");", "return (0, cooldown_1.recoverMs)(\"seat\") * 2;"),
     red: ["GM-2", "GM-3", "SIM-3"]},
-  "gm-reroll": {why: "席に出る料理を、決まった種でなく乱数で引く",
-    patches: B("game/v4/gourmet", "const x = (0, daily_1.rng)((0, daily_1.seedOf)(key))();", "const x = Math.random();"),
+  "gm-reroll": {why: "席に出る料理を、決まった種でなく呼ぶたびに変わる数で引く",
+    /* Math.random だと、まれに GM-2 が偶然そろって赤にならない（2026-12-13 に1回）。
+     * 呼ぶたびに進む決まった列なら、毎回同じ赤になる */
+    patches: B("game/v4/gourmet", "const x = (0, daily_1.rng)((0, daily_1.seedOf)(key))();",
+      "const x = (globalThis.__gmRe = (Math.imul(globalThis.__gmRe ?? 0x9e3779b9, 1103515245) + 12345) >>> 0) / 4294967296;"),
     red: ["GM-2", "GM-3", "GM-4"]},
   "gm-unlock": {why: "習熟度で開く希少度（K-37 の unlockLv）を見ない",
     patches: B("game/v4/gourmet", "if (lv < g.unlockLv[rarity])\n        return 0;", ""),
