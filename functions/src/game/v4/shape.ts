@@ -3,10 +3,12 @@
  *
  * - 型は表1-3（人ごとの書類）・表1-6（島の書類）・表1-7（ミニゲームの途中）・
  *   表1-8（デイリー）のまま。置き場の名前は表1-2
- * - **切り替えまで、どの口からも読まない**（`http.ts`・`index.ts` から辿れない）。
- *   いまの遊びの動きは1つも変えない
- * - 新しい入れ物は2つだけ: 切り替えの目印 `gameConfig/switch`（VM-8）と、
- *   移行の実行の記録 `gameMigration/{実行の番号}`（VM-7）
+ * - 口から辿れるのは Ver.4 の口（`/game/v4/*`。`http.ts` が道の頭だけを見て `http4.ts` へ
+ *   渡す。段2）だけ。**切り替えまで、Ver.4 の口はいまの遊ぶ人の書類に書かない**（試しの書類
+ *   `gameTrial` にだけ書く）。いまの遊びの口の動きは1つも変えない
+ * - 新しい入れ物は3つだけ: 切り替えの目印 `gameConfig/switch`（VM-8）と、
+ *   移行の実行の記録 `gameMigration/{実行の番号}`（VM-7）と、切り替えの前の試しの書類
+ *   `gameTrial/{接頭辞}_{uid}`（VM-38。段2）
  *
  * 数は `k.gen.ts`（K の写し）だけを使う。ここに書いてある数は版の番号だけ。
  *
@@ -38,6 +40,12 @@ export const NAMES = {
   switchDoc: "switch",
   /** 新: 移行の実行の記録。**人を指す字を持たない** */
   migrations: "gameMigration",
+  /**
+   * 新（段2）: **切り替えの前の試しの書類**（`gameTrial/{接頭辞}_{uid}`。形は人ごとの書類と同じ）。
+   * 切り替えの目印が立つまで、Ver.4 の口はあやとと `GAME_TESTERS` の分をここにだけ書く
+   * （いまの遊ぶ人の書類 `gamePlayers` に1つも書かない）。移行は読まない・写さない
+   */
+  trial: "gameTrial",
 } as const;
 
 /**
@@ -223,7 +231,11 @@ export type Life4 = {
   petState: Record<string, PetState4>;
   rares: Record<string, number>;
   decks: Record<string, {seed: number; drawn: number; count: number}>;
-  intro: {done: Record<string, number>};
+  /**
+   * 【暫定】導入クエスト（V-G01-2）。`done` は終えた手順 → 時刻、`seen` は手順の行動を
+   * した回数（先にやってあった手順を、出たときにすぐ済みにするため。段2で足した欄）
+   */
+  intro: {done: Record<string, number>; seen?: Record<string, number>};
   story: {done: Record<string, number>};
   coins: number;
   bag: Record<ItemKey4, number>;
