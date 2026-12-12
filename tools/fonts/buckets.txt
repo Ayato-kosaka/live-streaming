@@ -184,7 +184,7 @@
 400	travel/georgia/kazbegi	812字	116KB	travel/georgia/kazbegi
 700	travel/georgia/kazbegi	562字	71KB	travel/georgia/kazbegi
 900	travel/georgia/kazbegi	502字	56KB	travel/georgia/kazbegi
-400	travel/georgia/tbilisi	889字	132KB	travel/georgia/tbilisi
+400	travel/georgia/tbilisi	890字	132KB	travel/georgia/tbilisi
 700	travel/georgia/tbilisi	694字	97KB	travel/georgia/tbilisi
 900	travel/georgia/tbilisi	518字	60KB	travel/georgia/tbilisi
 400	travel/georgia/batumi	816字	118KB	travel/georgia/batumi
