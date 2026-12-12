@@ -19,6 +19,7 @@ import { useAuth } from "@/lib/auth";
 import { onLocal } from "../local";
 import { realApi4, type Body4, type Gathered4, type Hobby4, type Progress4, type Res4, type View4 } from "./api4";
 import GatherBench, { clock, foodName } from "./GatherBench";
+import GourmetBench from "./GourmetBench";
 import "./level4.css";
 
 const HOBBY: Record<Hobby4, string> = {
@@ -92,7 +93,7 @@ function progressLine(p: Progress4 | undefined): string | null {
 }
 
 /** 本物の操作ができた行動（試しの操作には出さない） */
-const REAL = new Set(["pick", "shake"]);
+const REAL = new Set(["pick", "shake", "dine"]);
 
 /** 試しの操作の並び（遊びの流れの順。名前の無いものは後ろ。本物の操作ができた行動は外す） */
 function eventOrder(events: string[]): string[] {
@@ -246,6 +247,7 @@ export default function LevelBench() {
 
       <GatherBench g={view.gather} stamina={view.stamina} busy={busy}
         onTake={(point) => void send({ type: "gather", point })} />
+      <GourmetBench v={view} busy={busy} setBusy={setBusy} api={api} setView={setView} />
 
       <div className="lv4-cols">
         <section className="lv4-card" aria-labelledby="lv4-daily">
