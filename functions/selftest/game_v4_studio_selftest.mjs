@@ -37,6 +37,7 @@ import {
   makeDb,
   runAll,
 } from "./game_harness.mjs";
+import {must, readArray} from "../../tools/sprites/tsread.mjs";
 
 build();
 
@@ -581,7 +582,9 @@ function tipDb(env, s) {
   };
 }
 const SHORTS = "shorts";
-const THEMES = [...readFileSync(join(REPO, "site/content/themes.ts"), "utf8").matchAll(/^ {4}id: "([a-z0-9-]+)",$/gm)].map((x) => x[1]);
+/* TS の表は字で読まない。島じゅうで1本の読み方（`tools/sprites/tsread.mjs`）を通す */
+const THEMES = must(readArray(readFileSync(join(REPO, "site/content/themes.ts"), "utf8"), "THEME_ROWS",
+  {keys: ["id"], idKey: "id"}), "themes.ts の THEME_ROWS").map((x) => x.id);
 /** 日本時間の日時 */
 const jst = (y, mo, d, h, mi = 0) => Date.UTC(y, mo - 1, d, h - 9, mi);
 
