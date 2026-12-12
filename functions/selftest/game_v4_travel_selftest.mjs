@@ -590,7 +590,7 @@ add("XP-2 習熟度のレベルは経験値だけで決まり（U-03 推奨 A: �
   return true;
 });
 
-const K51 = "\"K-51\": { \"cum\": [0, 60, 160, 320, 600, 1200, 2000, 3200, 5000, 8000], \"cap\": 10 },";
+const K51 = "\"K-51\": { \"cum\": [0, 60, 160, 320, 600, 1200, 2300, 4000, 6600, 10500], \"cap\": 10 },";
 add("XP-3 J-7 の答えが B になっても、K-51 の差し替えだけで、レベルと開く都市・乗り物が替わる", (env) => {
   const fast = [0, 30, 80, 160, 300, 600, 1000, 1600, 2500, 4000];
   const e2 = env.with({"game/v4/k.gen": [[K51, `"K-51": { "cum": ${JSON.stringify(fast)}, "cap": 10 },`]]});
@@ -967,7 +967,7 @@ const breaks = {
     red: ["XP-2"]},
   "xp-fixed": {why: "レベルの表を K-51 でなく、いまの値の写しで読む",
     patches: B("game/v4/mastery", "return (0, catalog_1.level4)(Number((_a = s.xp) === null || _a === void 0 ? void 0 : _a[h]) || 0);",
-      "{ const x = Number((_a = s.xp) === null || _a === void 0 ? void 0 : _a[h]) || 0; return [0, 60, 160, 320, 600, 1200, 2000, 3200, 5000, 8000].filter((c) => x >= c).length; }"),
+      "{ const x = Number((_a = s.xp) === null || _a === void 0 ? void 0 : _a[h]) || 0; return [0, 60, 160, 320, 600, 1200, 2300, 4000, 6600, 10500].filter((c) => x >= c).length; }"),
     red: ["XP-3"]},
   "ev-take": {why: "受け取っても行動を数えない",
     patches: B("game/v4/parts/travel", "events: [\"receiveTrip\"] };", "events: [] };"),

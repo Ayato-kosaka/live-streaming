@@ -25,11 +25,11 @@ const OUT = join(HERE, "results");
 
 /** K の値を表の1セルに収まる字にする */
 export function fmtValue(id, value) {
-  if (id === "K-04") {
+  if (id === "K-04" || id === "K-77") {
     const by = {};
     for (const s of value) by[s.stage] = (by[s.stage] ?? 0) + s.xp;
     const ends = value.filter((s) => /^(lv|n):/.test(s.ev)).map((s) => `段${s.stage} ${s.ev}`).join("・");
-    return `${value.length}手順。段ごとの合計 ${Object.entries(by).map(([s, x]) => `段${s} ${x}`).join("・")}。段の終わり ${ends || "なし"}（手順は k.mjs）`;
+    return `${value.length}手順。段ごとの合計 ${Object.entries(by).map(([s, x]) => `段${s} ${x}`).join("・")}。回数・レベルの条件 ${ends || "なし"}（手順は k.mjs）`;
   }
   if (id === "K-60") {
     const w = Object.entries(value.weights).map(([a, b]) => `${a} ${b}`).join("・");
@@ -45,7 +45,7 @@ function kTable(k) {
   const rows = ["| 番号 | 何を決める値か | 案の値 | 決め方 | 仮の範囲 | 効く制約 | 根拠 |", "| --- | --- | --- | --- | --- | --- | --- |"];
   for (const id of K_IDS) {
     const e = k[id];
-    rows.push(`| ${id} | ${e.what} | ${fmtValue(id, e.value).replace(/\|/g, "／")} | ${e.how}${e.by ? `。決めた人: ${e.by}` : ""} | ${e.range ?? "—"} | ${e.bal.length ? e.bal.join("・") : "確かめ表"} | ${e.basis} |`);
+    rows.push(`| ${id} | ${e.what} | ${fmtValue(id, e.value).replace(/\|/g, "／")} | ${e.how}${e.by ? `。決めた人: ${e.by}` : ""} | ${e.range ?? "—"} | ${e.retired ? `—（${e.retired} に置き換え）` : e.bal.length ? e.bal.join("・") : "確かめ表"} | ${e.basis} |`);
   }
   return rows.join("\n");
 }
