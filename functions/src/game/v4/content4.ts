@@ -20,6 +20,12 @@
 
 /* ======================================================= 都市 */
 
+/**
+ * 元になった配信（日付と動画の id。図鑑の項目ごとの出典。V-E03-5・段10。#1771）。`streams/` の議事録の
+ * ファイル名（`<日付>_<時刻>_<id>.md`）に在る配信だけを書く（自己テスト BK-4 が突き合わせる）
+ */
+export type StreamSrc4 = {date: string; v: string};
+
 /** 都市1つ（V-C02-3: 持ち帰る食材の中身と出やすさ・地域の素材・珍品） */
 export type City4 = {
   id: string;
@@ -37,6 +43,8 @@ export type City4 = {
   rares: readonly string[];
   /** 配信で行った日（並びの出どころ。V-C02-2） */
   from: string;
+  /** その都市へ向かった、または着いた日の配信（図鑑の旅の記録の出典。V-E03-5） */
+  src: StreamSrc4;
 };
 
 /**
@@ -47,48 +55,64 @@ export const CITIES4: readonly City4[] = [
   {id: "tirana", name: "ティラナ",
     pick: ["flour", "tomato", "spice"], shake: ["olive", "garlic"],
     regional: ["albanian-cheese", "milk"], rares: ["dragon-shaver"],
-    from: "2026-09-28〜10-11 アルバニア"},
+    from: "2026-09-28〜10-11 アルバニア",
+    src: {date: "2026-09-28", v: "zjHZucyfrq8"}},
   {id: "skopje", name: "スコピエ",
     pick: ["paprika", "tomato", "spice"], shake: ["onion", "potato"],
     regional: ["white-beans", "chicken"], rares: ["gear"],
-    from: "2026-10-12〜11-11 北マケドニア"},
+    from: "2026-10-12〜11-11 北マケドニア",
+    src: {date: "2026-10-12", v: "yk-by7R7iPA"}},
   {id: "sofia", name: "ソフィア",
     pick: ["spice", "paprika", "flour"], shake: ["onion", "carrot"],
     regional: ["bulgarian-yogurt", "rice"], rares: ["strawberry-yogurt"],
-    from: "2026-11-12〜11-20 ブルガリア"},
+    from: "2026-11-12〜11-20 ブルガリア",
+    src: {date: "2026-11-12", v: "4izd3enURM8"}},
   {id: "bucharest", name: "ブカレスト",
     pick: ["honey", "spice", "tomato"], shake: ["carrot", "onion"],
     regional: ["romanian-honey", "chicken"], rares: ["papanasi"],
-    from: "2026-11-21〜12-05 ルーマニア"},
+    from: "2026-11-21〜12-05 ルーマニア",
+    src: {date: "2026-11-21", v: "A_cJ9CNM0G8"}},
   {id: "timisoara", name: "ティミショアラ",
     pick: ["flour", "honey", "paprika"], shake: ["potato", "garlic"],
     regional: ["egg", "milk"], rares: ["carousel"],
-    from: "2026-12-06 ルーマニア（セルビアへの乗り換え）"},
+    from: "2026-12-06 ルーマニア（セルビアへの乗り換え）",
+    src: {date: "2026-12-06", v: "j1xXGb6KfDc"}},
   {id: "belgrade", name: "ベオグラード",
     pick: ["honey", "flour", "tomato"], shake: ["garlic", "olive"],
     regional: ["banana", "rice"], rares: ["commemorative-mic"],
-    from: "2026-12-06〜12-12 セルビア"},
+    from: "2026-12-06〜12-12 セルビア",
+    src: {date: "2026-12-07", v: "L0B8yAUmF04"}},
 ];
 
 /* ======================================================= その都市でしか出ない素材 */
 
 /** その都市でしか出ない素材（地域の素材。K-57 の買い取り値は `regional`） */
-export type CityFood4 = {id: string; name: string; city: string; from: string};
+export type CityFood4 = {
+  id: string; name: string; city: string; from: string;
+  /** 元になった配信（`from` の日付と動画。図鑑の出典。V-E03-5） */
+  src: StreamSrc4;
+};
 
 /** **その都市でしか出ない素材**（V-C02-4。並びは都市の順） */
 export const CITY_FOODS4: readonly CityFood4[] = [
   {id: "albanian-cheese", name: "アルバニアのチーズ", city: "tirana",
-    from: "2026-10-08 チーズケーキの買い出しで、店を変えてクリームチーズを手に入れた（0BqO781Gq2Q）"},
+    from: "2026-10-08 チーズケーキの買い出しで、店を変えてクリームチーズを手に入れた（0BqO781Gq2Q）",
+    src: {date: "2026-10-08", v: "0BqO781Gq2Q"}},
   {id: "white-beans", name: "白インゲン豆", city: "skopje",
-    from: "2026-11-09 タヴチェ・グラフチェの白インゲンを、じっくりゆでて作った（WiSPWzjqZZA）"},
+    from: "2026-11-09 タヴチェ・グラフチェの白インゲンを、じっくりゆでて作った（WiSPWzjqZZA）",
+    src: {date: "2026-11-09", v: "WiSPWzjqZZA"}},
   {id: "bulgarian-yogurt", name: "ブルガリアのヨーグルト", city: "sofia",
-    from: "2026-11-18 ビリヤニの鶏肉を、ヨーグルトとスパイスで一晩漬けた（sOvaH0tBzSg）"},
+    from: "2026-11-18 ビリヤニの鶏肉を、ヨーグルトとスパイスで一晩漬けた（sOvaH0tBzSg）",
+    src: {date: "2026-11-18", v: "sOvaH0tBzSg"}},
   {id: "romanian-honey", name: "ルーマニアのはちみつ", city: "bucharest",
-    from: "2026-12-02 すき焼きの砂糖のかわり・12-03 カレーの隠し味に使った（sM7InNg3vA0・PVvrm5ddR3M）"},
+    from: "2026-12-02 すき焼きの砂糖のかわり・12-03 カレーの隠し味に使った（sM7InNg3vA0・PVvrm5ddR3M）",
+    src: {date: "2026-12-02", v: "sM7InNg3vA0"}},
   {id: "egg", name: "たまご", city: "timisoara",
-    from: "2026-12-06 乗り換え待ちの朝に、チーズマックマフィン（ウィズエッグ）を食べた（j1xXGb6KfDc）"},
+    from: "2026-12-06 乗り換え待ちの朝に、チーズマックマフィン（ウィズエッグ）を食べた（j1xXGb6KfDc）",
+    src: {date: "2026-12-06", v: "j1xXGb6KfDc"}},
   {id: "banana", name: "バナナ", city: "belgrade",
-    from: "2026-12-07 誕生日のお祝いに、カフェで味が未知のバナナケーキを選んだ（L0B8yAUmF04）"},
+    from: "2026-12-07 誕生日のお祝いに、カフェで味が未知のバナナケーキを選んだ（L0B8yAUmF04）",
+    src: {date: "2026-12-07", v: "L0B8yAUmF04"}},
 ];
 
 /* ======================================================= 珍品 */
@@ -99,17 +123,34 @@ export const CITY_FOODS4: readonly CityFood4[] = [
  */
 export type NewRare4 = {
   id: string; name: string; city: string; art: string | null; from: string;
+  /** 元になった配信（`from` の日付と動画。図鑑の出典。V-E03-5） */
+  src: StreamSrc4;
 };
 
 /** **新しい珍品**（ブカレスト・ティミショアラ・ベオグラード。前の3都市は、いまの珍品を置く） */
 export const NEW_RARES4: readonly NewRare4[] = [
   {id: "papanasi", name: "パパナシ", city: "bucharest", art: null,
-    from: "2026-12-05 ルーマニアの最後の日に、パパナシの店で食べた（1wQXy-RaWN4）"},
+    from: "2026-12-05 ルーマニアの最後の日に、パパナシの店で食べた（1wQXy-RaWN4）",
+    src: {date: "2026-12-05", v: "1wQXy-RaWN4"}},
   {id: "carousel", name: "回転木馬", city: "timisoara", art: null,
-    from: "2026-12-06 クリスマスマーケットで、ブルガリアで見たのと同じ回転木馬を見た（j1xXGb6KfDc）"},
+    from: "2026-12-06 クリスマスマーケットで、ブルガリアで見たのと同じ回転木馬を見た（j1xXGb6KfDc）",
+    src: {date: "2026-12-06", v: "j1xXGb6KfDc"}},
   {id: "commemorative-mic", name: "2000人記念のマイク", city: "belgrade", art: null,
-    from: "2026-12-09 チャンネル登録2,000人の記念に、マイクを買いに行った（aarhUj-otyI）"},
+    from: "2026-12-09 チャンネル登録2,000人の記念に、マイクを買いに行った（aarhUj-otyI）",
+    src: {date: "2026-12-09", v: "aarhUj-otyI"}},
 ];
+
+/**
+ * **いまの珍品の、元になった配信**（いまの珍品の一覧 `rules.gen.ts` の `RARE_ITEMS` は配信を持たないので、
+ * 図鑑の出典だけをここに置く。V-E03-5・段10。#1771）。どれも、その都市の配信で実際にあったこと:
+ * ドラゴンの髭剃り（ティラナで髭剃りの入ったポーチを盗まれた）・ギア（スコピエの市場で車の変速レバーに
+ * 盛り上がった）・いちごヨーグルト（ソフィアの乳製品の店で、いちご味のアイランを買った）
+ */
+export const RARE_SRC4: Readonly<Record<string, StreamSrc4>> = {
+  "dragon-shaver": {date: "2026-10-09", v: "yGEacTlskmY"},
+  "gear": {date: "2026-11-07", v: "XcZ21zrUY3g"},
+  "strawberry-yogurt": {date: "2026-11-13", v: "jnKVIXn4qQs"},
+};
 
 /* ======================================================= レシピ（BAL-09） */
 

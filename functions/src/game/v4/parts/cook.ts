@@ -31,6 +31,7 @@
  */
 
 import {addItem4, bagEntries4, itemCount4, takeItem4} from "../bag";
+import {firstDex} from "../book";
 import {FOODS4} from "../catalog";
 import {
   cookDeadline,
@@ -290,9 +291,8 @@ const endOp = defineOp<Record<string, never>>({
     const star = out.star;
     addItem4(s, c.world.island, dishKey(dish, star), plan.plates, c.now);
     const dk = `d:${dish}`;
-    const first = s.dex?.[dk] === undefined;
-    if (first) s.dex = {...s.dex, [dk]: c.now};
-    s.best = {...s.best, [dk]: Math.max(Number(s.best?.[dk]) || 0, star)};
+    /* 図鑑と最高品質の入口は `book.ts` の1本（段10） */
+    const first = firstDex(s, dk, c.now, star);
     s.cooked = {...s.cooked, [dish]: (Number(s.cooked?.[dish]) || 0) + 1};
     const xp = cookXp(star, first);
     s.xp = {...s.xp, cook: (Number(s.xp?.cook) || 0) + xp};
