@@ -46,6 +46,34 @@ export const LITE_MAX: Lite = 3;
 
 let read: Lite | null = null;
 
+/**
+ * 段を上げたことの知らせ先（画面の出来事の記録。`components/clientlog/ClientLog.tsx` がサイトで1回つなぐ。決定の記録 0086）。
+ * `lite` は前に落ちた印から段を上げて始めたとき、`gl-lost` は描く置き場を失って戻らず段を上げたとき。
+ * **このファイルは import を持たない**（見張り `site/selftest/game_lost_selftest.mjs` がこの1枚だけを読む）ので、
+ * 送る側は外から差し込む。つなぐ前に起きた段上げは控えておき、つないだときに渡す
+ */
+export type Raise = (kind: "lite" | "gl-lost", lv: Lite) => void;
+let tell: Raise | null = null;
+const early: [kind: "lite" | "gl-lost", lv: Lite][] = [];
+
+function raised(kind: "lite" | "gl-lost", lv: Lite) {
+  try {
+    if (tell) tell(kind, lv);
+    else if (early.length < 4) early.push([kind, lv]);
+  } catch {
+    /* 知らせ先が落ちても、段上げは止めない */
+  }
+}
+
+/** 段上げの知らせ先をつなぐ（控えてあった分もここで渡す）。返す関数で外す */
+export function onRaise(fn: Raise): () => void {
+  tell = fn;
+  for (const [kind, lv] of early.splice(0)) raised(kind, lv);
+  return () => {
+    if (tell === fn) tell = null;
+  };
+}
+
 function get<T>(k: string): T | null {
   try {
     return JSON.parse(window.localStorage.getItem(k) || "null") as T | null;
@@ -73,12 +101,14 @@ export function liteLevel(): Lite {
   const kept = get<{ lv: number; t: number }>(LITE);
   let lv = kept && now - kept.t < KEEP_MS ? Math.max(0, Math.min(LITE_MAX, kept.lv | 0)) : 0;
   const run = get<{ t: number }>(RUN);
-  if (run && now - run.t < STALE_MS) {
+  const up = !!run && now - run.t < STALE_MS;
+  if (up) {
     lv = Math.min(LITE_MAX, lv + 1);
     put(LITE, { lv, t: now });
   } else if (kept && now - kept.t >= KEEP_MS) put(LITE, null);
   put(RUN, null);
   read = lv as Lite;
+  if (up) raised("lite", read);
   return read;
 }
 
@@ -122,6 +152,7 @@ export function watchLost(host: HTMLElement, giveUp: () => void): () => void {
       const lv = Math.min(LITE_MAX, liteLevel() + 1) as Lite;
       put(LITE, { lv, t: Date.now() });
       read = lv;
+      raised("gl-lost", lv);
       giveUp();
     }, LOST_MS);
   };

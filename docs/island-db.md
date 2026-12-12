@@ -384,6 +384,7 @@ YouTube を100人ぶん引き直す**ので、すぐ前の `channel_alias` に�
 | 島の見え方の設定 | Firestore `islandUsers` | 本人（島での見え方を保存する口） | 島の状態が返す `residents` | 本人が入れ直せる |
 | どねID とチャンネルの対応 | Firestore `islandDonors` | 毎朝の種＋あやとが手で結ぶ | 投げ銭台帳の `channelId` | **手で結んだぶんは戻らない** |
 | 島で受けた投げ銭 | Firestore `islandSiteTips`（決定の記録 0017・#1405） | `functions/src/tip.ts` の `recordPaid` 1本（呼ぶのは Stripe の知らせ・`GET /tip/status`・1時間ごとの照合。決定の記録 0023）と、返金・払い戻し請求の知らせ（`status` だけ） | 投げ銭台帳・アラートの1枚・貯金箱・机の履歴と内訳（`GET /fund/feed`・`/fund/desk`）・キャラクターの洗い出しの今日のぶん（`python/admin/characters_gap.py`） | 額と時刻は Stripe に残る。**メッセージは Stripe の `metadata` にも写すので戻る** |
+| 画面で起きた出来事（描画のエラー・未処理の例外・描く置き場の喪失・歩く画面の段上げ） | Cloud Logging の既定の置き場（`clientlog` の印の行。30日。決定の記録 0086） | 口 `POST /clientlog`（`docs/island-api.md` 16章）。サイトの送る側は島の道だけ | 運営が `python/admin/clientlog_read.py`（Actions。字と uid は暗号化して受け取る） | **戻らない。** 30日で消える。困りごとの調べにだけ使う |
 | 手で書くコンテンツ | Git `site/content/*.ts` | 人（レビューあり） | 島の全ページ | Git に履歴がある |
 | 島のくらし（コイン・袋・レシピ・用事・趣味の経験値・図鑑・種の袋・ペット・着せ替え・山札・操作の控え） | Firestore `gamePlayers/{島}_{uid}`（#1633・4.2 の h） | 口の取引だけ（`POST /game/act`・`/game/market`。`functions/src/game/store.ts`）。はじめては `GET /game/me` が `STARTER` で作る | `GET /game/me`（画面・着せ替え・アラート） | **戻らない。** 遊んだ進みは誰も控えていない |
 | ジュエル（1件ずつ） | Firestore `gamePlayers/{id}/jewels/{grantId}` | 付ける: 島の投げ銭を書く取引（`tip.ts` の `recordPaid`。`GAME_JEWEL_TIPS` が "1" のときだけ）・あやとの `POST /game/jewels`。減らす: `POST /game/act` の時短。取り消す: 返金・払い戻し請求の知らせ | `GET /game/me` の `jewels` | 投げ銭のぶんは `islandSiteTips` と Stripe から数え直せる。**テスト・運営のぶんと、使った数は戻らない** |
