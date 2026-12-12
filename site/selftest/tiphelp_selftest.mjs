@@ -8,7 +8,7 @@
  *
  * 困りごとを読むのは、IT に慣れていない人が多い（Doneru で、ログインの仕方・押す所・払い方が分からない人が多かった）。
  * 1件の字の誤りが、そのままお金とアカウントの事故になる: 払えたか分からない人に「もう一度払って」と言う・
- * パスワードを島に書かせる・二重の支払いを誰でも読める付箋に書かせる・まだ使えない PayPay を使えると書く。
+ * パスワードを島に書かせる・二重の支払いを誰でも読める付箋に書かせる・使わない PayPay を使えると書く（決定の記録 0077）。
  * **字の注意書きでは守れない**（`docs/island-standards.md` 29.1）ので、件を足すたびにここが数で止める。
  *
  * ## 見るもの（条は `docs/spec/tip-help.md`）
@@ -22,7 +22,7 @@
  * | `パスワード` | パスワード・確認コード・カードの番号を、島に書かせる・教えさせる文が無い。忘れた人の件が公式の復元とヘルプを指す（TH-5） |
  * | `払い直し` | 「もう一度払う」と言う文には、必ず打ち消しが付く。払えたか分からない件は、打ち消しと3つの確かめる道を持つ（TH-6） |
  * | `非公開` | お金・アカウント・メールアドレス・返金・二重の支払いの件は、非公開で聞く（TH-7） |
- * | `PayPay` | PayPay と書くなら「まだ」が付く（TH-8） |
+ * | `PayPay` | PayPay と書く文には「使えない」が付き、「まだ」「審査」が付かない（TH-8。PayPay は使わない） |
  * | `断り` | 呼び名の断りの件は、特商法の表記（`app/tokushoho/page.tsx`）と同じ字（TH-9） |
  * | `リンク` | 公式のヘルプの置き場だけ・https・見た日を持つ（TH-11） |
  * | `画面の字` | `says` の字が、いまの画面の部品に在る（TH-12） |
@@ -100,6 +100,9 @@ const PASSWORD_LINKS = [
   "https://support.google.com/youtube/troubleshooter/3219097?hl=ja",
 ];
 const SAY_MAX = 160;
+/** PayPay と書く文に付ける打ち消し（TH-8）。「まだ」「審査」は、いつか使えると読めるので付けない */
+const NO_PAY = /使えない|使わない|選べない|出ない/;
+const SOMEDAY = /まだ|審査/;
 
 /** 件の字を全部（手順は端末ごと） */
 const stepsOf = (h) => Object.values(h.steps ?? {}).flat();
@@ -173,7 +176,12 @@ function problems(m, ctx) {
     if (PRIVATE_Q.test(h.q ?? "") && h.ask !== "private") bad("非公開", id, `「${h.q}」は非公開で聞く`);
 
     /* PayPay（問いは読む人の問いなので数えない） */
-    for (const t of textsOf(h).slice(1)) if (/PayPay/i.test(t) && !/まだ/.test(t)) bad("PayPay", id, `使えると読める: ${t}`);
+    for (const t of textsOf(h).slice(1))
+      for (const s of sentences(t)) {
+        if (!/PayPay/i.test(s)) continue;
+        if (!NO_PAY.test(s)) bad("PayPay", id, `使えると読める: ${s}`);
+        if (SOMEDAY.test(s)) bad("PayPay", id, `いつか使えると読める: ${s}`);
+      }
 
     /* リンク */
     for (const l of h.links ?? []) {
@@ -275,6 +283,8 @@ const DRILLS = [
   ["確かめる道からメールを外す", (m) => (byId(m, "p-unsure").steps = { all: ["「確認する」を押す", "カードの明細を見る"] }), "払い直し"],
   ["二重の支払いを公開で", (m) => (byId(m, "p-double").ask = "public"), "非公開"],
   ["PayPay を使えると書く", (m) => (byId(m, "p-methods").say = "カードと PayPay で払える。"), "PayPay"],
+  ["PayPay に「まだ」を添える", (m) => (byId(m, "p-paypay").say = "PayPay は、まだ使えない。"), "PayPay"],
+  ["打ち消しが別の文にだけ在る", (m) => (byId(m, "p-methods").say = "PayPay で払える。コンビニ払いは使えない。"), "PayPay"],
   ["断りの字を変える", (m) => (byId(m, "o-inaba").say = "関係ないです。"), "断り"],
   ["http のリンク", (m) => (byId(m, "a-password").links[0] = { ...byId(m, "a-password").links[0], href: "http://accounts.google.com/signin/recovery" }), "リンク"],
   ["公式でない置き場", (m) => byId(m, "p-unknown").links.push({ label: "x", href: "https://example.com/x", seen: "2026-11-28" }), "リンク"],

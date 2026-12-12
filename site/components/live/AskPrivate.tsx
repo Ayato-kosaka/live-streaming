@@ -147,7 +147,7 @@ export default function AskPrivate({
           onChange={(e) => setText(e.target.value)}
           rows={4}
           maxLength={limits.note}
-          placeholder="例）PayPay で払ったのに、応援所に出てこない"
+          placeholder="例）払ったのに、応援所に出てこない"
         />
       </label>
       <p className="ap-no">
