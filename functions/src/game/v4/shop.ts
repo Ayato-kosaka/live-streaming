@@ -12,12 +12,12 @@
  * - **売店が買い取る（遊ぶ人が売る）**。上限はどれも `buybackCapPerDay`（受け取ったコイン）
  *   - 食材・料理（`parts/cook.ts` の `shop.sell`。段5）。値段は K-57 `buyback`・K-56
  *   - 動画素材 `v:<外食の料理>:<星>`（段11で足した）。値段は K-45 × K-54 × 希少度 × K-46
+ *   - 写真素材 `f:<名所>:<星>`（段7で足した）。値段は動画素材と同じ式で、K-45 の `photo`・名所の希少度
  *
  * - 売店は料理・珍品・メディア素材・地域の素材を売らない（V-B07-4。K-57 に販売値の無い品は売らない）
  * - 同じ品の買い取り値は販売値を超えない（V-B07-3）。売店で買った食材だけで作った料理を売っても、
  *   買った値を超えない（K-56・K-54。自己テスト `game_v4_shop_selftest.mjs` の SH-3 が全レシピ×全星で確かめる）
  * - 買うとコインが島から出ていく（V-B05-1 の出口）。売店で買うことでコインは生まれない（V-B04-2）
- * - 写真素材 `f:` の買い取りは、名所写真家の段（段7）がこの `mediaPrice` に `photo` を足す
  *
  * 画面とサーバーを知らない純粋な関数だけを置く。数は K（`k.gen.ts`）からだけ読む。
  */
@@ -41,6 +41,7 @@ import {foodClass} from "./cook";
 import {day4} from "./day";
 import {RARITY4, dishOf, type Rarity4} from "./gourmet";
 import {K} from "./k.gen";
+import {landmarkOf} from "./photo";
 import {isStar, starMult} from "./quality";
 import {isObj, type Hobby4, type Life4} from "./shape";
 
@@ -186,18 +187,35 @@ export function editReward4(
   return Math.round(e.base[kind] * starMult(star) * e.rarityMult[rarity]);
 }
 
+/** メディア素材1つ（動画素材は外食の料理、写真素材は名所） */
+export type Media4 = {
+  kind: "video" | "photo";
+  /** 外食の料理か名所の id（動画素材の画面の欄 `dish` と同じ） */
+  dish: string;
+  star: number;
+  rarity: Rarity4;
+  name: string;
+};
+
 /**
- * 動画素材の鍵（`v:<外食の料理>:<星>`）を読む。形が違う・在庫に無い料理なら null。
+ * メディア素材の鍵（動画素材 `v:<外食の料理>:<星>`・写真素材 `f:<名所>:<星>`）を読む。
+ * 形が違う・在庫に無い料理・撮れない名所なら null。
  * @param {string} key 鍵
- * @return {{dish: string, star: number} | null} 料理と星
+ * @return {Media4 | null} 素材
  */
-export function parseMediaKey(
-  key: string,
-): {dish: string; star: number} | null {
-  const m = /^v:([a-z0-9-]+):(\d+)$/.exec(key);
+export function parseMediaKey(key: string): Media4 | null {
+  const m = /^([vf]):([a-z0-9-]+):(\d+)$/.exec(key);
   if (!m) return null;
-  const star = Number(m[2]);
-  return dishOf(m[1]) && isStar(star) ? {dish: m[1], star} : null;
+  const star = Number(m[3]);
+  if (!isStar(star)) return null;
+  if (m[1] === "v") {
+    const d = dishOf(m[2]);
+    return d ? {kind: "video", dish: m[2], star,
+      rarity: RARITY4[m[2]] ?? "common", name: d.name} : null;
+  }
+  const l = landmarkOf(m[2]);
+  return l ? {kind: "photo", dish: m[2], star, rarity: l.rarity,
+    name: l.plot.name} : null;
 }
 
 /**
@@ -209,8 +227,7 @@ export function parseMediaKey(
 export function mediaPrice(key: string): number | null {
   const v = parseMediaKey(key);
   if (!v) return null;
-  const rarity = RARITY4[v.dish] ?? "common";
-  return Math.round(editReward4("video", v.star, rarity) *
+  return Math.round(editReward4(v.kind, v.star, v.rarity) *
     K["K-46"].directShare);
 }
 
@@ -241,9 +258,9 @@ export type ShopView4 = {
   /** その日に受け取ったコインと上限（K-57） */
   sold: {coins: number; cap: number};
   buffs: BuffView4[];
-  /** 売れるメディア素材（いまは動画素材。`name` は外食の料理の名前） */
-  media: {key: string; dish: string; name: string; star: number; n: number;
-    value: number}[];
+  /** 売れるメディア素材（`name` は外食の料理か名所の名前） */
+  media: {key: string; kind: Media4["kind"]; dish: string; name: string;
+    star: number; n: number; value: number}[];
 };
 
 /**
@@ -259,11 +276,12 @@ export function shopView(s: Life4, island: string, now: number): ShopView4 {
     const v = parseMediaKey(key);
     const value = mediaPrice(key);
     if (v && value !== null) {
-      media.push({key, dish: v.dish, name: dishOf(v.dish)?.name ?? v.dish,
+      media.push({key, kind: v.kind, dish: v.dish, name: v.name,
         star: v.star, n, value});
     }
   }
-  media.sort((a, b) => a.dish.localeCompare(b.dish) || b.star - a.star);
+  media.sort((a, b) => b.kind.localeCompare(a.kind) ||
+    a.dish.localeCompare(b.dish) || b.star - a.star);
   return {
     foods: saleFoods4().map((f) => ({key: `m:${f}`, food: f,
       price: foodSalePrice(f) as number,

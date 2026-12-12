@@ -14,6 +14,8 @@
  * | 5 | `cook` | `cook.start`・`cook.show`・`cook.step`・`cook.end`・ |
  * | | | `recipe.buy`・`dish.eat`・`shop.sell`（クッキング・食べる・売店） |
  * | 6 | `gourmet` | `gourmet.enter`・`.answer`・`.finish`（美食家。入店はスタミナ K-12） |
+ * | 7 | `photo` | `photo.start`・`.shoot`・`.finish` |
+ * | | | （名所写真家。始めるで撮影の機会とスタミナ K-12 を使う） |
  * | 11 | `shop` | `shop.buy`・`buff.use`（売店で食材とアプリのバフを買う・バフを使う。スタミナを使わない） |
  * | 9 | `pet` | `pet.adopt`・`pet.care`・`pet.feed`（ペットを迎える・世話・ご飯。スタミナを使わない） |
  */
@@ -23,6 +25,7 @@ import {cookPart} from "./parts/cook";
 import {gatherPart} from "./parts/gather";
 import {gourmetPart} from "./parts/gourmet";
 import {levelPart} from "./parts/level";
+import {photoPart} from "./parts/photo";
 import {petPart} from "./parts/pet";
 import {restPart} from "./parts/rest";
 import {shopPart} from "./parts/shop";
@@ -31,7 +34,7 @@ import {travelPart} from "./parts/travel";
 
 /** 部品の並び（順は画面に足す欄の順） */
 export const PARTS: readonly Part4[] = [levelPart, gatherPart, trialPart,
-  travelPart, cookPart, gourmetPart, restPart, shopPart,
+  travelPart, cookPart, gourmetPart, photoPart, restPart, shopPart,
   petPart];
 
 /** 口が使う並び */
