@@ -810,7 +810,7 @@ export const BREAKS = {
   "BAL-32": { kind: "値", note: "K-59 人数の係数を 1.5 に", apply: (k) => { k["K-59"].value.alpha = 1.5; } },
   "BAL-33": { kind: "値", note: "K-60 計画の基準を全部 1/20 に", apply: (k) => { for (const p of k["K-60"].value.projects) p.base /= 20; } },
   "BAL-34": { kind: "値", note: "K-01 Lv4→5 に要る量を 600 に（導入クエストでは届かない）", apply: (k) => { k["K-01"].value.need[3] = 600; } },
-  "BAL-35": { kind: "値", note: "K-04 Lv3 にする手順を外す（30分の型が初日に全部開く）", apply: (k) => { k["K-04"].value = k["K-04"].value.filter((x) => !x.ev.startsWith("lv:")); let need = [0, 0, 0, 0]; for (const x of k["K-04"].value) if (x.stage < 5) need[x.stage - 1] += x.xp; k["K-01"].value.need = [...need, k["K-01"].value.need[4]]; } },
+  "BAL-35": { kind: "値", note: "K-04 段の終わりの回数を1に（仕様 27章 U-13 の A の形。30分の型が初日に全部開く）", apply: (k) => { k["K-04"].value = k["K-04"].value.map((x) => ({ ...x, ev: x.ev.replace(/^(lv|n):([a-z]+):\d+$/, "n:$2:1") })); } },
   "BAL-36": { kind: "値", note: "K-61 既定の星を 4 に", apply: (k) => { k["K-61"].value = 4; } },
 };
 

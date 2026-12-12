@@ -611,10 +611,12 @@ add("IQ-2 先にやってあった手順は、出たときにすぐ済みにす�
   return true;
 });
 
-add("IQ-3 段の終わりの条件は K-04 の書き方で読む（lv: はレベル・n: は回数）。値を差し替えるだけで替わる", (env) => {
-  /* いまの K-04（B の形）: 「クッキングを Lv3」 は経験値で終わり、回数では終わらない */
-  const st = env.K["K-04"].find((x) => x.ev.startsWith("lv:cook:"));
-  need(!!st, "K-04 に lv:cook が無い（見本の前提）");
+add("IQ-3 段の終わりの条件は K-04 の書き方で読む（n: は回数・lv: はレベル）。値を差し替えるだけで替わる", (env) => {
+  /* いまの K-04（U-13 の推奨 C の形）: 「料理を N 回作る」は回数で終わり、レベルでは終わらない */
+  const st = env.K["K-04"].find((x) => x.ev.startsWith("n:cook:"));
+  need(!!st, "K-04 に n:cook が無い（U-13 の推奨 C の形でない）");
+  const N = Number(st.ev.split(":")[2]);
+  need(N >= 2, `段の終わりの回数 ${N}（見本の前提: 先に作った1回のあとに、まだ届かない回が要る）`);
   /* その段の、条件つきの手順の前までを本人の操作で終える */
   const toLv = (e, s0) => {
     let s = s0;
@@ -626,29 +628,29 @@ add("IQ-3 段の終わりの条件は K-04 の書き方で読む（lv: はレベ
     return s;
   };
   let s = toLv(env, quiet(env));
-  s = drive(env, s, [ev("cook"), ev("cook"), ev("cook"), ev("cook")]);
-  need(s.intro.done[st.ev] === undefined, "B の形なのに回数で終えた");
-  s = drive(env, s, [xpTo(env, "cook", 3)]);
-  need(s.intro.done[st.ev] !== undefined, "B の形でレベルに届いて終えない");
-  /* C の形（U-13 の推奨）に値だけ差し替える: 「クッキングを3回」（先に作った1回も数える） */
-  const c = env.with({"game/v4/k.gen": [[`"ev": "${st.ev}"`, "\"ev\": \"n:cook:3\""]]});
-  let t = toLv(c, quiet(c));
-  t = drive(c, t, [xpTo(c, "cook", 6)]);
-  need(t.intro.done["n:cook:3"] === undefined, "C の形なのにレベルで終えた");
-  const have = t.intro.seen?.cook ?? 0;
-  need(have >= 1 && have < 3, `先に作った回数 ${have}（見本の前提）`);
-  const before = t.residentXp;
-  t = drive(c, t, Array.from({length: 2 - have}, () => ev("cook")));
-  need(t.intro.done["n:cook:3"] === undefined, "C の形で回数に届く前に終えた");
-  t = drive(c, t, [ev("cook")]);
-  need(t.intro.done["n:cook:3"] !== undefined && t.residentXp - before === st.xp,
+  s = drive(env, s, [xpTo(env, "cook", 6)]);
+  need(s.intro.done[st.ev] === undefined, "C の形なのにレベルで終えた");
+  /* 回数ははじめから数える: 手順「初めて料理を作る」の1回も入る */
+  const have = s.intro.seen?.cook ?? 0;
+  need(have >= 1 && have < N, `先に作った回数 ${have}（見本の前提）`);
+  const before = s.residentXp;
+  s = drive(env, s, Array.from({length: N - 1 - have}, () => ev("cook")));
+  need(s.intro.done[st.ev] === undefined, "C の形で回数に届く前に終えた");
+  s = drive(env, s, [ev("cook")]);
+  need(s.intro.done[st.ev] !== undefined && s.residentXp - before === st.xp,
     "C の形で回数に届いて終えない");
-  /* A の形（段の終わりを置かない）は手順を外すだけ: 外した手順を待たずに次の段の頭を出す */
-  const row = `{ "stage": ${st.stage}, "ev": "${st.ev}", "xp": ${st.xp}, "label": "${st.label}" }, `;
-  const a = env.with({"game/v4/k.gen": [[row, ""]]});
-  const u = toLv(a, quiet(a));
-  need(!a.K["K-04"].some((x) => x.ev === st.ev) && a.lv.introNext(u)?.stage === st.stage + 1,
-    `A の形で次の段の頭を出さない: ${JSON.stringify(a.lv.introNext(u))}`);
+  /* B の形（U-13 の答えが B）に値だけ差し替える: 「クッキングを Lv3」は経験値で終わり、回数では終わらない */
+  const b = env.with({"game/v4/k.gen": [[`"ev": "${st.ev}"`, "\"ev\": \"lv:cook:3\""]]});
+  let u = toLv(b, quiet(b));
+  u = drive(b, u, Array.from({length: N}, () => ev("cook")));
+  need(u.intro.done["lv:cook:3"] === undefined, "B の形なのに回数で終えた");
+  u = drive(b, u, [xpTo(b, "cook", 3)]);
+  need(u.intro.done["lv:cook:3"] !== undefined, "B の形でレベルに届いて終えない");
+  /* A の形（U-13 の答えが A）は回数を1にするだけ: 開いた趣味を一度遊べば、待たずに次の段の頭を出す */
+  const a = env.with({"game/v4/k.gen": [[`"ev": "${st.ev}"`, "\"ev\": \"n:cook:1\""]]});
+  const w = toLv(a, quiet(a));
+  need(w.intro.done["n:cook:1"] !== undefined && a.lv.introNext(w)?.stage === st.stage + 1,
+    `A の形で次の段の頭を出さない: ${JSON.stringify(a.lv.introNext(w))}`);
   return true;
 });
 
@@ -1132,6 +1134,10 @@ const breaks = {
     red: ["IQ-1", "IQ-2", "IQ-3", "IQ-4", "IQ-5", "LV-3"]},
   "iq-cond": {why: "段の終わりの条件を読まない（全部1度の行動として読む）",
     patches: B("game/v4/level", "/^(lv|n):([a-z]+):(\\d+)$/", "/^$/"),
+    red: ["IQ-1", "IQ-3", "IQ-4", "LV-3"]},
+  "iq-count": {why: "回数の条件をレベルで読む（U-13 の C を B として読む）",
+    patches: B("game/v4/level", "const got = c.kind === \"lv\" ?", "const got = c.kind !== \"once\" ?"),
+    /* いまの K-04 が C の形なので、導入クエストを最後まで歩く確かめ（IQ-1・IQ-4・LV-3）も赤くなる */
     red: ["IQ-1", "IQ-3", "IQ-4", "LV-3"]},
   "iq-xp": {why: "手順を終えても島民経験値を付けない",
     patches: B("game/v4/level", "gainResident(s, st.xp)", "gainResident(s, 0)"),

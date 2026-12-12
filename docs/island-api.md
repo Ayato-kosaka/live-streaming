@@ -1302,6 +1302,8 @@ ID トークンに印が載らなかったとき・支払い画面が `cs_live_`
 | `POST` | `/game/act` | ログイン済み・関所つき | 1操作（`Act`）→ `ActResult`。操作の一覧は下の「操作（`POST /game/act`）」。歩いた距離（`pet.walk`）だけは、1日の枠をほかの操作と分ける（`game-walk`） |
 | `POST` | `/game/market` | ログイン済み・関所つき | 市場の1操作（`MarketAct`: `list` / `cancel` / `buy` / `claim`）→ `ActResult` |
 | `POST` | `/game/jewels` | あやとだけ | テスト・運営のジュエルを付ける（下） |
+| `GET` | `/game/v4/me` | ログイン済み。**切り替えまではあやとと `GAME_TESTERS` だけ**（下の「Ver.4 の口」） | Ver.4 のくらし。**名前は仮** |
+| `POST` | `/game/v4/act` | 同じ | Ver.4 の1操作。**名前は仮** |
 
 ### 操作（`POST /game/act`。第2版。決定の記録 0068）
 
@@ -1400,10 +1402,12 @@ ID トークンに印が載らなかったとき・支払い画面が `cs_live_`
 | `game-walk` | 3000 | `POST /game/act` の `pet.walk`（歩いているあいだ30秒に1回。16時間歩き続けて1,920回。歩いてほかの操作の枠を使い切らない） |
 | `game-market` | 300 | `POST /game/market` |
 | `game-jewels` | 100 | `POST /game/jewels`（あやと） |
+| `game4-me` | 1500 | `GET /game/v4/me`（Ver.4 の口。いまの口の枠と分ける） |
+| `game4-act` | 800 | `POST /game/v4/act`（同じ） |
 
 15分の冒険と開いたかまどを、起きているあいだ回し続けても届かない数にしてある。
 近景の印（`gameWalk/{島}/walkers/{uid}`）はこの口を通らずブラウザが直接書く（`firestore.rules`。1秒に1回まで・位置 x・y は −500〜20,000。島を広げる分まで受ける。決定の記録 0068）。**ルールは `ship.yml` では出ない。手で配る**（`/island-ship` の5章）。
-数は `functions/src/game/http.ts` の `GAME_QUOTA`。
+数は `functions/src/game/http.ts` の `GAME_QUOTA`（Ver.4 の口の2つは `functions/src/game/v4/http4.ts` の `V4_QUOTA`）。
 
 ### テスト・運営のジュエルを付ける（`POST /game/jewels`。あやとだけ）
 
@@ -1422,8 +1426,35 @@ curl -sS -X POST "https://<島のホスト>/island-api/game/jewels" \
 - まだ遊び始めていない人にも付けられる（はじめて `/game/me` を開いたときに見える）
 - 形が違えば 400、あやとでなければ 403。どちらも何も書かない
 
+### Ver.4 の口（`/game/v4/*`。段2 #1763・PR #1785。**名前は仮**）
+
+島のくらし Ver.4（`docs/island-game-v4.md`）の口。いまの口（`game/http.ts`）は、道が `/game/v4/` で始まるときだけ
+`functions/src/game/v4/http4.ts` へ渡し、ほかの道の動きは変えない。**道の名前と書類の置き場は仮で、切り替えの決定の記録で決める**
+（移行の仕様 `docs/island-game-v4-migration.md` VM-7・`docs/island-game-v4.md` V-X07-6）。運営とテスターの確かめ台は `/me/game-v4`（索引に載せない）。
+
+| メソッド | パス | 誰が | 何を |
+| --- | --- | --- | --- |
+| `GET` | `/game/v4/me` | ログイン済み。**切り替えまではあやとと `GAME_TESTERS` だけ**（下の表） | くらし（`{ok, me}`）。はじめての人には書類を作り、その日の初回にデイリーを作る（同じ日の2度目は作らず書かない。VM-11） |
+| `POST` | `/game/v4/act` | 同じ | 1操作（`{op, type, …}`。部品は `functions/src/game/v4/parts.ts`）→ `{ok, got?, me}`。同じ `op` の2度目は前の答えを返し、何も足さない（G-92）。段2 の操作は `choose`（選ぶ段）と、試しの書類だけで受ける `trial.event`・`trial.xp`・`trial.reset` |
+
+どの書類を読み書きするかは、切り替えの目印 `gameConfig/switch` と、叩いた人で決まる（`functions/src/game/v4/serve.ts` の `routeOf`。移行の仕様 VM-8・VM-38）。
+
+| 目印 | あやと | `GAME_TESTERS` | ほかの人 |
+| --- | --- | --- | --- |
+| 無い・`v3`（**いま**） | 試しの書類 `gameTrial/{接頭辞}_{uid}` | 試しの書類 | 403 `closed`（1日の枠を使わず、何も書かない） |
+| `stop`・読めない・形が違う | 503 `maintenance` | 503 `maintenance` | 503 `maintenance` |
+| `check` | 本番の書類 `gamePlayers` | 503 `maintenance` | 503 `maintenance` |
+| `v4` | 本番の書類 | 本番の書類 | 本番の書類（`GAME_OPEN` のとき。いまの口と同じ関所） |
+
+- **切り替えの目印が立つまで、いまの遊ぶ人の書類（`gamePlayers`）には1つも書かない。** 試しの書類は退避しない（`python/backup/plan.py` の `SKIP`）。ブラウザからは読み書きできない（`firestore.rules` の終わりの全部拒否）
+- 断りの番号はいまの口と同じ（401 `signin`・403 `closed`・400 `bad-request`・429 `limit`）。足したのは 503 `maintenance` だけ。形の違う要求と、本番の書類で試しだけの操作（403 `closed`）は、**1日の枠を使わず何も書かない**（G-95）。遊びの決まりで断ったもの（`locked`・`not-now`）は 200
+- 目印は取引の外で1度読んで行き先を決め（枠を使う前に断るため）、取引の中でもう一度読む。食い違えば何も書かずに 503 `maintenance`
+- 1日の枠は `game4-me`・`game4-act`（上の「1日の上限」の表）。いまの口の `game-me`・`game-act` とは分けて数える
+- 見張りは `node functions/selftest/game_v4_level_selftest.mjs`（切り替えの前に書く先・関所・保守中・いまの口の道を変えないこと。SW-1〜SW-4・OP-1〜OP-6）
+
 ### 見張り
 
+- `node functions/selftest/game_v4_level_selftest.mjs` — Ver.4 の口: 切り替えの前は試しの書類にだけ書く・関所・保守中・いまの口の道を変えない・島民レベルと導入クエスト（K-04 の段の終わりの書き方 A・B・C）・デイリー・クールダウン・ミニゲームの途中の保存（段2。条ごとの確かめと、守りを1本ずつ外した対照）
 - `node functions/selftest/game_play_selftest.mjs` — はじめての配り（はじめのジュエルつき）・二重送信・できる前の受け取り・レシピ（クッキングのレベルの関所・値段）・調理の時短と経験値と図鑑・かまど・種を返さない・持ち帰り・形の違う要求（外した `deliver`・`order` も 400）・関所・島の開き・名所（置かれたときの数と人数から数える）・冒険の長さを島で数える・野鳥（同時に出す・行ける長さ・上がったレベル）・第1版のくらしの読み替え・案内の時短（はじめのジュエル。`tutorial` は 400）・着せ替え・キャラクターの無い人の着せ替え（通って写さない。本物の `hasCharacter`）・はじめのジュエルは1回だけ（同時の2通・くらしの作り直し）
 - `node functions/selftest/game_market_selftest.mjs` — 最後の1個の取り合い・取り下げと買いのぶつかり・残高・自分の出品・出品の上限・売り上げと手数料と期限・売り台・形の違う要求・売る順・期限切れで埋まった買いの窓・受け取っていない出品の上限・売り台の控え
 - `node functions/selftest/game_jewel_selftest.mjs` — ジュエルの期限・使う順・返金の負い目・投げ銭の止めと上限なし（¥20,000 で 200）・広告の券と1日の上限・広告の止め・運営のジュエル・広告の券の最短・一部の返金・ジュエルの窓・閉じた取引のやり直し・はじめのジュエルの期限
