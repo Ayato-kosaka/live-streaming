@@ -4,7 +4,7 @@
  * **島のくらし Ver.4 の確かめ台（`/me/game-v4` の中身）。**（#1763）
  *
  * 島民レベル・趣味の解放とロードマップ・導入クエスト・その日のデイリー・スタミナ・基本採集（段3。`GatherBench`）を、
- * 旅歩き（段4。`TravelBench`）を、本物の口（`/island-api/game/v4/*`）から読んで並べる。切り替えの前は、運営とテスターだけが試しの書類（`gameTrial`）で
+ * 旅歩き（段4。`TravelBench`）を、売店とアプリのバフ（段11。`ShopBench`）を、本物の口（`/island-api/game/v4/*`）から読んで並べる。切り替えの前は、運営とテスターだけが試しの書類（`gameTrial`）で
  * 動かせる。試しの書類のときだけ、行動を1つ数える・趣味の経験値を足す・始めからやり直す、の操作を出す（あとの段の
  * 遊びができるまでの代わり。本物の操作ができた行動（拾う・揺する・旅に出す・受け取る）は、試しの操作から外す）。
  *
@@ -22,6 +22,7 @@ import GatherBench, { clock, foodName } from "./GatherBench";
 import TravelBench, { travelLine } from "./TravelBench";
 import CookBench, { COOK_EVENTS } from "./CookBench";
 import GourmetBench from "./GourmetBench";
+import ShopBench, { shopLine } from "./ShopBench";
 import "./level4.css";
 
 const HOBBY: Record<Hobby4, string> = {
@@ -83,6 +84,10 @@ const WHY: Record<string, string> = {
   "not-yet": "その旅は、まだ帰っていません。",
   "no-trip": "その旅枠に旅は出ていません。",
   down: "島に届きませんでした。電波の良いところで、もう一度押してください。",
+  coins: "コインが足りません。",
+  limit: "今日の分の上限に届きました。",
+  active: "同じバフが効いています。使い切ってから使えます。",
+  "no-item": "持っていません。",
 };
 
 /** 進んだものを1行に */
@@ -99,7 +104,7 @@ function progressLine(p: Progress4 | undefined): string | null {
 }
 
 /** 本物の操作ができた行動（試しの操作には出さない） */
-const REAL = new Set(["pick", "shake", "dispatch", "receiveTrip", "trip2city", "dispatch2", ...COOK_EVENTS, "dine"]);
+const REAL = new Set(["pick", "shake", "dispatch", "receiveTrip", "trip2city", "dispatch2", ...COOK_EVENTS, "dine", "sellMedia"]);
 
 /** 試しの操作の並び（遊びの流れの順。名前の無いものは後ろ。本物の操作ができた行動は外す） */
 function eventOrder(events: string[]): string[] {
@@ -146,7 +151,7 @@ export default function LevelBench() {
     if (r.me) setView(r.me);
     if (r.ok) {
       setWhy(null);
-      const got = gatheredLine(r.got?.gathered as Gathered4 | undefined) ?? travelLine(r.got);
+      const got = gatheredLine(r.got?.gathered as Gathered4 | undefined) ?? travelLine(r.got) ?? shopLine(r.got);
       const moved = progressLine(r.got?.progress);
       setNote([got, moved].filter(Boolean).join("・") || "数えました（進みはありません）");
     } else {
@@ -258,6 +263,7 @@ export default function LevelBench() {
       <TravelBench t={view.travel} busy={busy} onSend={send} />
       <CookBench view={view} api={api} onView={setView} />
       <GourmetBench v={view} busy={busy} setBusy={setBusy} api={api} setView={setView} />
+      <ShopBench v={view} busy={busy} onSend={send} />
 
       <div className="lv4-cols">
         <section className="lv4-card" aria-labelledby="lv4-daily">

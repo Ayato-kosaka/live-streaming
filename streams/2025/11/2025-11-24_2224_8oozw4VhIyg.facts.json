@@ -1,0 +1,22 @@
+{
+ "schema": 1,
+ "video_id": "8oozw4VhIyg",
+ "start_jst": "2025-11-24 22:24",
+ "date_local": "2025-11-24",
+ "country": "georgia",
+ "city": "batumi",
+ "place_line": "ジョージア・バトゥミ",
+ "items": [
+  {
+   "kind": "fact",
+   "text": "「なに食べよ」を使ってご飯屋さんに行き、食べたいものが見つかったと話した。",
+   "t": 990,
+   "src": {
+    "lines": [
+     "0:16:30"
+    ],
+    "notes": "[0:16:30] 「なに食べよ」を一から紹介"
+   }
+  }
+ ]
+}
