@@ -294,7 +294,7 @@ export type Life4 = {
   /**
    * 訪ねている前の章の島（V-G04-5。`chapter.ts` の `pastIslands4` に在る島だけを読む。いまの章の
    * 島に居るあいだは欄を置かない）。訪ねているあいだの店・名所・採集・数えはその島、施設はいまの
-   * 章の島（`serve.ts` の `awayWorld4`。表8-8 で足した欄）
+   * 章の島（`serve.ts` の `awayWorld4`。表8-9 で足した欄）
    */
   away?: string;
   daily?: {day: string; at: number; tasks: DailyTask4[]};

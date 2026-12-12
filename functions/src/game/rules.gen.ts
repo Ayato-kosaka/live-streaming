@@ -35,7 +35,7 @@
  * いま遊びの定義が在る島（島の書類・数え札・市場の置き場の名前にも使う）。表紙の島は章（`chapters.ts`）の
  * 「いま」の島で、遊べるのは、その章に遊びの定義（`components/game/islands/`）が在るときだけ（決定の記録 0051 決定1）。
  * くらしの書類とジュエルの台帳は、この字でなく台帳の接頭辞（`balkans` に固定）で引く（Ver.4 の仕様 V-G04-6・移行の VM-1・VM-2）。
- * Ver.4 では、章が移ったあとも前の章の島を訪ねて遊べる（V-G04-4）。章を移す手順は `docs/island-game-v4-migration.md` 表8-9（#664）。
+ * Ver.4 では、章が移ったあとも前の章の島を訪ねて遊べる（V-G04-4）。章を移す手順は `docs/island-game-v4-migration.md` 表8-10（#664）。
  */
 export const GAME_ISLAND = "balkans";
 
