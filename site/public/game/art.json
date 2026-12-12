@@ -1653,20 +1653,20 @@
  },
  "npc-takashi": {
   "src": "/game/npc/npc-takashi.webp",
-  "w": 179,
-  "h": 362,
+  "w": 185,
+  "h": 368,
   "anchor": [
-   0.503,
-   0.97
+   0.449,
+   0.954
   ]
  },
  "npc-takashi-side": {
   "src": "/game/npc/npc-takashi-side.webp",
-  "w": 177,
-  "h": 358,
+  "w": 185,
+  "h": 370,
   "anchor": [
-   0.5,
-   0.978
+   0.489,
+   0.949
   ]
  },
  "oldtown-terrace:before": {
