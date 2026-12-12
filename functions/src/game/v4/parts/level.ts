@@ -10,7 +10,7 @@
  * **あとの段の担当へ: 操作の部品はこの形で作る。** `defineOp` で `type`・`parse`（形だけ）・
  * `run`（書類の写しを書き換えて `{ok, got, events}` を返す）を書き、`Part4` にまとめて
  * `parts.ts` の並びに1行足す。行動（`events`）の名前は `daily.ts` の `EV_TO_KIND` と
- * K-04 の `ev`（`pick`・`dispatch`・`receiveTrip`・`cook`・`dine`・`photo` など）にそろえる。
+ * K-77 の `ev`（`pick`・`dispatch`・`receiveTrip`・`cook`・`dine`・`photo` など）にそろえる。
  */
 
 import {defineOp, type Part4} from "../engine";

@@ -1,24 +1,29 @@
 /**
- * 島のくらし Ver.4 の**1日の切れ目**（V-G02-2・`docs/island-game-v4-migration.md` 表1-8）。
+ * 島のくらし Ver.4 の**1日の切れ目**（V-G02-2・K-76・
+ * `docs/island-game-v4-migration.md` 表1-8・VM-37）。
  *
- * - ゲームの日は、いまのゲームの日の区切り `adDay`（日本時間の朝4時で切る）に**そろえる**。
- *   売店の日ごとの上限・広告の日ごとの回数・デイリー・ミニゲームを始めた回数（K-63）を、
- *   同じ1本の区切りで数える（原則7 シンプル — 日の区切りを1つにする）
+ * - ゲームの日は、島の記録の日付と同じ**日本時間の K-76 時**（0時）で替わる。売店の日ごとの上限・
+ *   広告の日ごとの回数・デイリー・ミニゲームを始めた回数（K-63）・付せんの特典を、同じ1本の
+ *   区切りで数える（原則7 シンプル — 日の区切りを1つにする。BAL-40）
+ * - いまの版の区切り（`rules.gen.ts` の `adDay`。日本時間の朝4時）は**呼ばない**。いまの版は
+ *   切り替えまで朝4時を使い、その式は正本（`site/content/game.ts`）ごと切り替えまで変えない（表8-1 T-03）
  * - 日ごとの数えは `{day, n}` の形で持ち、**読むときに日付を見る**。毎晩の一括の処理で
  *   0 に戻さない（VM-6）
- *
- * 区切りの式はここに写さない（`rules.gen.ts` の `adDay` を呼ぶだけ）。写すと2本になる。
  */
 
-import {adDay} from "../rules.gen";
+import {K} from "./k.gen";
+
+/** 日本時間の時差（夏時間は無い） */
+const JST_MS = 9 * 3_600_000;
 
 /**
- * ゲームの日（`YYYY-MM-DD`。日本時間の朝4時で替わる）。
+ * ゲームの日（`YYYY-MM-DD`。日本時間の K-76 時で替わる）。
  * @param {number} now いま（epoch ms）
  * @return {string} 日付
  */
 export function day4(now: number): string {
-  return adDay(now);
+  const d = new Date(now + JST_MS - K["K-76"].hourJst * 3_600_000);
+  return d.toISOString().slice(0, 10);
 }
 
 /** 日ごとの数え（`playDay`・`stall` の頭の形） */

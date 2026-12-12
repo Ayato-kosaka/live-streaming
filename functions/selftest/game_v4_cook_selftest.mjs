@@ -605,6 +605,8 @@ add("EAT-1 料理を食べると K-14（材料の数 × 星の倍率）だけ戻
     `戻りが K-14 と違う（${r.got?.ate?.gain}／${gain}）`);
   need(r.s.bag[dk(STARTER, star)] === 1, "食べても料理が減らない");
   const full = cook(env, {bag: {[dk(STARTER, star)]: 1}});
+  /* 上限は島民レベルで増える（K-11 ＋ K-74）ので、その人の上限で満タンにしておく */
+  full.stamina = {v: env.st.staminaRuleOf(full).max, at: T0};
   const f = act(env, full, {type: "dish.eat", key: dk(STARTER, star)});
   need(!f.ok && f.why === "full" && f.s.bag[dk(STARTER, star)] === 1 && !f.write, `上限で食べた・料理を減らした（${f.why}）`);
   const none = act(env, s0, {type: "dish.eat", key: dk(STARTER, 5)});
@@ -787,8 +789,10 @@ add("QT-1 1日の枠は始めた1回で数える: 合図を出した・押した
   need(used("game4-act") === 1, `始める1回のほかに game4-act を使った（${used("game4-act")}）`);
   need(used("game4-play") === 2 * n + 1, `段の呼び出しを game4-play で数えない（${used("game4-play")} / ${2 * n + 1}）`);
   const inPlay = Object.values(env.reg.ops).filter((o) => o.inPlay).map((o) => o.type).sort();
-  /* 段の呼び出しの印を付けてよい操作（段ごとに1行足す。段6で美食家の答える・終えるを足した） */
-  const steps = ["cook.end", "cook.show", "cook.step", "gourmet.answer", "gourmet.finish"];
+  /* 段の呼び出しの印を付けてよい操作（段ごとに1行足す。段6で美食家の答える・終えるを、
+     段7で名所写真家の撮る・終えるを足した） */
+  const steps = ["cook.end", "cook.show", "cook.step", "gourmet.answer", "gourmet.finish",
+    "photo.finish", "photo.shoot"];
   need(same(inPlay, [...steps].sort()), `段の呼び出しの印が違う: ${inPlay.join(",")}`);
   const cap = env.h4.V4_QUOTA["game4-play"];
   need(cap === env.K["K-63"] * env.h4.PLAY_CALLS && env.h4.PLAY_CALLS >= 2 * Math.max(...env.K["K-27"].signalsByTier) + 1,
