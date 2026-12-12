@@ -23,6 +23,7 @@ import {
   plotOrder,
   type HobbyId,
 } from "../rules.gen";
+import {BUFF_APPS4} from "./buff";
 import {CITY_FOODS4, NEW_DISHES4, NEW_RARES4} from "./content4";
 import {K} from "./k.gen";
 import {QUIZ_DISHES4} from "./quiz.gen";
@@ -56,6 +57,8 @@ const PET_SET = new Set(PETS4);
 const RARE_SET = new Set(RARES4);
 /** 外食の料理（動画素材 `v:` の鍵。美食家の在庫の店と料理。段6） */
 const DINE_SET = new Set(QUIZ_DISHES4.map((d) => d.id));
+/** アプリのバフの品（表1-4 の `b:<アプリ>`。段11） */
+const BUFF_SET = new Set<string>(BUFF_APPS4);
 
 /**
  * 食材の名前（いまの素材の一覧、無ければ都市でしか出ない素材）。どちらにも無ければ id のまま。
@@ -119,6 +122,7 @@ export function knownBagKey4(key: string): boolean {
   const [kind, id, star, ...rest] = key.split(":");
   if (rest.length) return false;
   if (kind === "m") return star === undefined && FOOD_SET.has(id);
+  if (kind === "b") return star === undefined && BUFF_SET.has(id);
   if (kind === "d" || kind === "v") {
     const n = Number(star);
     return (kind === "d" ? DISH_SET : DINE_SET).has(id) &&

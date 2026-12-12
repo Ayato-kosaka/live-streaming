@@ -109,6 +109,8 @@ import { ARTICLE as MESTIA_FIRST_DAYS } from "./georgia/mestia-first-days";
 import { ARTICLE as TBILISI_ROPEWAY } from "./georgia/tbilisi-ropeway";
 import { ARTICLE as TBILISI_BOTANICAL } from "./georgia/tbilisi-botanical";
 import { ARTICLE as TBILISI_HILL } from "./georgia/tbilisi-hill";
+import { ARTICLE as BATUMI_SUNSET } from "./georgia/batumi-sunset";
+import { ARTICLE as BATUMI_NIGHT } from "./georgia/batumi-night";
 
 /**
  * 記事（`/travel/<国>/<街>/<話>`）の中身（焼いたもの）の名簿。鍵は `<国>/<街>/<話>`。
@@ -226,6 +228,8 @@ const ARTICLES: Record<string, GuideArticle> = {
   "georgia/tbilisi/ropeway": TBILISI_ROPEWAY,
   "georgia/tbilisi/botanical": TBILISI_BOTANICAL,
   "georgia/tbilisi/hill": TBILISI_HILL,
+  "georgia/batumi/sunset": BATUMI_SUNSET,
+  "georgia/batumi/night": BATUMI_NIGHT,
 };
 
 /** 記事の中身。**無ければ書き出しを止める**（名簿に在るのに中身の無い記事を黙って出さない） */

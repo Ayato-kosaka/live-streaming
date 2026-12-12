@@ -1,0 +1,154 @@
+/*
+ * 確かめ台の売店とアプリのバフの欄（`ShopBench`）。色と厚みは島の札（`app/css/tokens.css`）から引く。
+ * バフは札を縦に（広い画面では3つ横に）並べ、食材は1行ずつ。押す的は 48px 以上。
+ */
+
+.sh4-h {
+  margin: 14px 0 4px;
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.sh4-buffs {
+  display: grid;
+  gap: 10px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 900px) {
+  .sh4-buffs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.sh4-buff {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px;
+  border: 2.5px solid var(--frame);
+  border-radius: var(--r-2);
+  background: var(--paper);
+}
+.sh4-buff.is-on {
+  border-color: var(--frame-dark);
+  background: #fffbe8;
+}
+.sh4-buff.is-locked {
+  border-style: dashed;
+  background: transparent;
+}
+.sh4-app {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+.sh4-app img {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.sh4-app-t {
+  display: grid;
+  min-width: 0;
+}
+.sh4-app-t b {
+  font-size: 16px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.sh4-tag {
+  justify-self: start;
+  margin-top: 2px;
+  padding: 0 10px;
+  border-radius: var(--r-pill);
+  background: #fff1c2;
+  font-size: var(--fs-note);
+  font-weight: 800;
+}
+.sh4-eff {
+  margin: 0;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.sh4-tagline {
+  margin: 0;
+}
+.sh4-state {
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: var(--r-2);
+  background: #f4ffe9;
+  font-weight: 800;
+}
+.sh4-later {
+  margin: 0;
+}
+/* 持っている数を1行に、買う・使うを同じ幅で並べる（3つ横の狭い札でも、ボタンが段違いにならない） */
+.sh4-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-items: center;
+}
+.sh4-have {
+  grid-column: 1 / -1;
+  color: var(--ink-2);
+  font-size: var(--fs-note);
+  font-weight: 800;
+}
+.sh4-row .lv4-btn {
+  width: 100%;
+  white-space: nowrap;
+}
+.sh4-link {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: var(--ink-2);
+  font-size: var(--fs-note);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sh4-foods {
+  display: grid;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 700px) {
+  .sh4-foods {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.sh4-foods li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  min-height: 56px;
+  padding: 4px 4px 4px 12px;
+  border: 2px solid var(--frame);
+  border-radius: var(--r-2);
+  background: var(--paper);
+}
+.sh4-foods .lv4-btn {
+  flex: none;
+  white-space: nowrap;
+}
+.sh4-grow {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  align-items: center;
+  min-width: 0;
+}
